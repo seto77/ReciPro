@@ -4131,9 +4131,13 @@ public partial class FormEBSD : FormBase
             //        : $" | WARNING: made with physics version {(string.IsNullOrEmpty(info.PhysicsVersion) ? "(not recorded)" : info.PhysicsVersion)}, now {MasterPatternFile.PhysicsVersion}. Build again for the current physics."),
             // 261127Cl 変更 (作者の決定 11-27、ビーム候補の列挙の既定を C に = 版 261127。文言は codex2 の査読 e6: 測った条件の外へ一般化しない):
             //   261118 (v.4.954) と 261124 (未公開の中間版) は列挙の既定の替わりを知らせ、261118 には従来の六方晶の注意も続ける
+            // 261128Cl 変更 (作者の決定 11-28、弾性の散乱因子の表の既定を Kirkland に = 版 261128): 261127 も NOTE に入れ、替わった中身を版ごとに並べる
+            //   旧: info.PhysicsVersion is "261118" or "261124" && MasterPatternFile.PhysicsVersion == "261127"、文 = "(now 261127). The default beam-candidate enumeration changed in 261127. …"
             + (info.PhysicsVersion == MasterPatternFile.PhysicsVersion ? ""
-                : info.PhysicsVersion is "261118" or "261124" && MasterPatternFile.PhysicsVersion == "261127"
-                    ? $" | NOTE: made with physics version {info.PhysicsVersion} (now 261127). The default beam-candidate enumeration changed in 261127. At a fixed beam count, the selected reflections and intensities can change."
+                : info.PhysicsVersion is "261118" or "261124" or "261127" && MasterPatternFile.PhysicsVersion == "261128"
+                    ? $" | NOTE: made with physics version {info.PhysicsVersion} (now 261128)."
+                      + (info.PhysicsVersion == "261127" ? "" : " The default beam-candidate enumeration changed in 261127. At a fixed beam count, the selected reflections and intensities can change.")
+                      + " The elastic scattering factors of neutral atoms changed from Peng (1996) to Kirkland (2010) in 261128 (closer to relativistic Dirac-Hartree-Fock, especially at high angles)."
                       + " Rebuild with matching settings for quantitative comparison."
                       + (info.PhysicsVersion == "261118" ? " Also, if the crystal uses hexagonal axes with a [210] or [120] two-fold axis (or a mirror or glide plane normal to it)"
                         + " and anisotropic displacement parameters, build again before quantitative comparison." : "")

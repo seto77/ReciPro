@@ -985,7 +985,9 @@ public partial class FormDiffractionSimulator : FormBase
         return (c, string.Join("|", Energy.ToString("R", inv), numericBoxThickness.Value.ToString("R", inv),
             c.RotationMatrix.Tuple.ToString(), radioButtonBeamPrecessionElectron.Checked, numericBoxPED_Semiangle.Value.ToString("R", inv), numericBoxPED_Step.ValueInteger,
             FormDiffractionSimulatorCBED.Visible ? FormDiffractionSimulatorCBED.MaxNumOfBloch : numericBoxNumOfBlochWave.ValueInteger,
-            c.Bethe.Surface.Tuple.ToString(), BetheMethod.ElasticIonModel, BetheMethod.AbsorptionElasticModel, BetheMethod.BeamCandidateCut, BetheMethod.BeamCandidateMultiplier, BetheMethod.BeamBoundaryTieMode));
+            // c.Bethe.Surface.Tuple.ToString(), BetheMethod.ElasticIonModel, BetheMethod.AbsorptionElasticModel, BetheMethod.BeamCandidateCut, BetheMethod.BeamCandidateMultiplier, BetheMethod.BeamBoundaryTieMode)); // 261128Cl 変更前
+            c.Bethe.Surface.Tuple.ToString(), BetheMethod.ElasticIonModel, BetheMethod.AbsorptionElasticModel, BetheMethod.BeamCandidateCut, BetheMethod.BeamCandidateMultiplier, BetheMethod.BeamBoundaryTieMode,
+            BetheMethod.ElasticFactorTable)); // 261128Cl 追加: 弾性の散乱因子の表も計算結果の鍵に
     }
 
     /// <summary>回折スポットおよび指数ラベルの描画</summary>

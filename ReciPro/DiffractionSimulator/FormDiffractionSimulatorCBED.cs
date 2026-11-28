@@ -133,6 +133,7 @@ public partial class FormDiffractionSimulatorCBED : FormBase
         return (Crystal, string.Join("|", Voltage.ToString("R", inv), Crystal?.RotationMatrix.Tuple.ToString(), legacyN, MaxNumOfBloch,
             AlphaMax.ToString("R", inv), Division, string.Join(";", (ThicknessArray ?? []).Select(t => t.ToString("R", inv))), LACBED, checkBoxDressedTail.Checked,
             BetheMethod.BeamCandidateCut, BetheMethod.BeamCandidateMultiplier, BetheMethod.BeamBoundaryTieMode, BetheMethod.ElasticIonModel, BetheMethod.AbsorptionElasticModel,
+            BetheMethod.ElasticFactorTable, // 261128Cl 追加: 弾性の散乱因子の表も計算結果の鍵に
             bethe?.Surface.Tuple.ToString(), bethe?.UseLocalSurfacePerBeamDirection, bethe?.UseNonLocalAbsorption, comboBoxSolver.Text));
     }
     private Vector3DBase[] completedDirections;
