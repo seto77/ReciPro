@@ -7,6 +7,7 @@ Last updated: 2026-11-28
 ### Daily (最大14日保持)
 | Date | Total Views | Unique Visitors |
 | ---- | ---- | ---- |
+| 2026-11-27 | 35 | 25 |
 | 2026-11-26 | 189 | 27 |
 | 2026-11-25 | 56 | 34 |
 | 2026-11-24 | 68 | 28 |
@@ -23,7 +24,7 @@ Last updated: 2026-11-28
 ### Weekly (最大14週保持)
 | Period | Total Views | Unique Visitors |
 | ---- | ---- | ---- |
-| 2026-W48 | 396 | 114 |
+| 2026-W48 | 431 | 139 |
 | 2026-W47 | 352 | 187 |
 | 2026-W46 | 344 | 200 |
 | 2026-W45 | 361 | 185 |
@@ -41,7 +42,7 @@ Last updated: 2026-11-28
 ### Monthly (最大12か月保持)
 | Period | Total Views | Unique Visitors |
 | ---- | ---- | ---- |
-| 2026-11 | 1479 | 702 |
+| 2026-11 | 1514 | 727 |
 | 2026-10 | 1305 | 759 |
 | 2026-09 | 1710 | 780 |
 | 2026-08 | 1619 | 693 |
@@ -54,13 +55,14 @@ Last updated: 2026-11-28
 ### Yearly (無制限)
 | Period | Total Views | Unique Visitors |
 | ---- | ---- | ---- |
-| 2026 | 12200 | 5817 |
+| 2026 | 12235 | 5842 |
 
 ## Clones
 
 ### Daily (最大14日保持)
 | Date | Total Clones | Unique Cloners |
 | ---- | ---- | ---- |
+| 2026-11-27 | 27 | 12 |
 | 2026-11-26 | 86 | 37 |
 | 2026-11-25 | 98 | 45 |
 | 2026-11-24 | 107 | 41 |
@@ -77,7 +79,7 @@ Last updated: 2026-11-28
 ### Weekly (最大14週保持)
 | Period | Total Clones | Unique Cloners |
 | ---- | ---- | ---- |
-| 2026-W48 | 343 | 149 |
+| 2026-W48 | 370 | 161 |
 | 2026-W47 | 507 | 162 |
 | 2026-W46 | 5750 | 80 |
 | 2026-W45 | 12336 | 231 |
@@ -95,7 +97,7 @@ Last updated: 2026-11-28
 ### Monthly (最大12か月保持)
 | Period | Total Clones | Unique Cloners |
 | ---- | ---- | ---- |
-| 2026-11 | 18953 | 635 |
+| 2026-11 | 18980 | 647 |
 | 2026-10 | 656 | 338 |
 | 2026-09 | 2087 | 280 |
 | 2026-08 | 4965 | 3719 |
@@ -108,7 +110,7 @@ Last updated: 2026-11-28
 ### Yearly (無制限)
 | Period | Total Clones | Unique Cloners |
 | ---- | ---- | ---- |
-| 2026 | 32329 | 7497 |
+| 2026 | 32356 | 7509 |
 
 ## Referrers
 
@@ -415,9 +417,9 @@ Last updated: 2026-11-28
 
 | Release Tag | Release Date | Asset Name | Download Count |
 | ---- | ---- | ---- | ---- |
-| v.4.954 | 2026-11-24 | ReciPro-setup.msi | 88 |
-| v.4.954 | 2026-11-24 | ReciPro-setup_arm64.msi | 5 |
-| v.4.954 | 2026-11-24 | ReciPro-v.4.954.zip | 19 |
+| v.4.954 | 2026-11-24 | ReciPro-setup.msi | 95 |
+| v.4.954 | 2026-11-24 | ReciPro-setup_arm64.msi | 7 |
+| v.4.954 | 2026-11-24 | ReciPro-v.4.954.zip | 27 |
 | v.4.954 | 2026-11-24 | ReciPro-v.4.954_arm64.zip | 4 |
 | v.4.954 | 2026-11-24 | ReciProSetup.msi | 6 |
 | v.4.953 | 2026-11-21 | ReciPro-setup.msi | 75 |
@@ -518,7 +520,7 @@ Last updated: 2026-11-28
 | v.4.926 | 2026-04-25 | ReciProSetup.msi | 141 |
 | v.4.925 | 2026-04-20 | ReciProSetup.msi | 154 |
 
-**TOTAL: 7245**
+**TOTAL: 7262**
 
 ## Stats
 
