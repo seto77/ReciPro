@@ -372,14 +372,14 @@ public partial class FormDiffractionSimulatorDynamicCompression : FormBase
             // (3) 温度因子は揺れの大きさ (Å²) を保つ (DiffuseScatteringFactor.Deform、作者の方針 2026-11-05)。原子表の原子 (= 今の結晶の原子) に先に入れておくと、
             //     GenerateFromInterface がそれを複製して新しい結晶を作る
             var newCell = (a.Length / 10, b.Length / 10, c.Length / 10, Vector3DBase.AngleBetVectors(b, c), Vector3DBase.AngleBetVectors(c, a), Vector3DBase.AngleBetVectors(a, b));
-            // 261129Cl 変更前 (6 行。今の結晶の原子 (= 原子表の原子) に変形した B を入れてから作り直していた。古い結晶を持つ画面に「旧格子と新しい B」が見えた)
+            // 261130Cl 変更前 (6 行。今の結晶の原子 (= 原子表の原子) に変形した B を入れてから作り直していた。古い結晶を持つ画面に「旧格子と新しい B」が見えた)
             //var tableAtoms = CrystalControl.Crystal.Atoms;
             //if (tableAtoms.Length == unstrainedDsf.Count)
             //    for (int k = 0; k < tableAtoms.Length; k++)
             //        tableAtoms[k].Dsf = unstrainedDsf[k]?.Deform(OriginalCrystal.CellValue, newCell);
             //CrystalControl.CellConstants = newCell;
             //CrystalControl.GenerateFromInterface();
-            // 261129Cl 変更 (コード 8、codex2 第 15・16 回の中): 公開済みの結晶の原子は書き換えず、作り直しで複製した原子にだけ変形した B を入れる
+            // 261130Cl 変更 (コード 8、codex2 第 15・16 回の中): 公開済みの結晶の原子は書き換えず、作り直しで複製した原子にだけ変形した B を入れる
             var deformDsf = CrystalControl.Crystal.Atoms.Length == unstrainedDsf.Count
                 ? (Action<Atoms, int>)((atom, k) => { if (k < unstrainedDsf.Count) atom.Dsf = unstrainedDsf[k]?.Deform(OriginalCrystal.CellValue, newCell); })
                 : null;

@@ -2200,7 +2200,7 @@ public partial class FormSpotIDV2 : FormBase
     #region Refine thickness and direction機能
     /// <summary>261105Cl 追加 (監査 I11): 精密化を計算している結晶。完了ハンドラは、その間に主窓の結晶が替わっても、この結晶の Bethe から結果を読む</summary>
     private Crystal refineCrystal;
-    /// <summary>261129Cl 追加 (コード 8、codex2 第 15 回の高): 精密化を受理した時点の結晶の構造の版。完了の時点で違えば (計算中に B・占有率などを書き換えた)、結果を適用しない</summary>
+    /// <summary>261130Cl 追加 (コード 8、codex2 第 15 回の高): 精密化を受理した時点の結晶の構造の版。完了の時点で違えば (計算中に B・占有率などを書き換えた)、結果を適用しない</summary>
     private long refineStructureVersion;
     /// <summary>261118Cl 追加 (codex2 の単位 5): 受理された精密化の CBED の run (進捗の分母) と、開始時に選んでいた粒 (完了の処理で読み直さない)</summary>
     private BetheMethod.CbedRunInfo refineRun;
@@ -2237,7 +2237,7 @@ public partial class FormSpotIDV2 : FormBase
             return; // 261105Cl 追加
         }
         refineCrystal = FormMain.Crystal; // 261105Cl 追加
-        refineStructureVersion = refineCrystal.StructureVersion; // 261129Cl 追加 (コード 8)
+        refineStructureVersion = refineCrystal.StructureVersion; // 261130Cl 追加 (コード 8)
         clearStatusLabel();
         sw.Restart(); // 261105Cl 追加: 進捗表示の経過時間をこの計算の開始から数える (旧はスポット検出・同定のときの時刻からの経過を表示していた)
 
@@ -2392,7 +2392,7 @@ public partial class FormSpotIDV2 : FormBase
         // 261105Cl 追加: 方位の精密化。BeamDirections[r] は、結晶を grain.Rotation で回した状態での入射方向 (画面座標系: 右 +X、上 +Y、手前 +Z。基準は (0,0,-1))。
         //  bestDirection を (0,0,-1) へ重ねる最小の回転 (軸 = bestDirection × (0,0,-1) で面内、角度 = 傾き) を grain.Rotation に左から掛ける
         //  (FormMain の回転ボタンと同じく、画面座標系の回転を左から掛ける流儀)。軸が面内なので、面内の回転 (スポットの位置) は 1 次では変わらない
-        // 261129Cl 追加 (コード 8、codex2 第 15 回の高): 計算中に同じ結晶の構造 (B・占有率・原子・格子) を書き換えたら、編集前の構造の結果なので
+        // 261130Cl 追加 (コード 8、codex2 第 15 回の高): 計算中に同じ結晶の構造 (B・占有率・原子・格子) を書き換えたら、編集前の構造の結果なので
         //  粒の方位・主画面の方位・厚さのどれにも適用しない (主画面の結晶の参照・格子・空間群が同じでも、構造の版で見分ける)
         if (refineCrystal.StructureVersion != refineStructureVersion)
         {
