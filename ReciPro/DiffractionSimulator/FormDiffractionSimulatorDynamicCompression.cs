@@ -373,12 +373,18 @@ public partial class FormDiffractionSimulatorDynamicCompression : FormBase
             //     GenerateFromInterface がそれを複製して新しい結晶を作る
             var newCell = (a.Length / 10, b.Length / 10, c.Length / 10, Vector3DBase.AngleBetVectors(b, c), Vector3DBase.AngleBetVectors(c, a), Vector3DBase.AngleBetVectors(a, b));
             var tableAtoms = CrystalControl.Crystal.Atoms;
+            var (oldCrystal, oldDsf) = (CrystalControl.Crystal, tableAtoms.Select(t => t.Dsf).ToArray()); // 261129Cl 追加 (コード 8、codex2 第 15 回の中)
             if (tableAtoms.Length == unstrainedDsf.Count)
                 for (int k = 0; k < tableAtoms.Length; k++)
                     tableAtoms[k].Dsf = unstrainedDsf[k]?.Deform(OriginalCrystal.CellValue, newCell);
-            CrystalControl.Crystal.NotifyStructureChanged(); // 261129Cl 追加 (コード 8): 今の結晶の原子の B を直接書き換えたので、この結晶を使う解のキャッシュを捨てる (下で新しい結晶に作り直す)
+            // CrystalControl.Crystal.NotifyStructureChanged(); // 261129Cl 変更前 (古い結晶に新しい格子用の B を入れたまま通知していた)
             CrystalControl.CellConstants = newCell;
             CrystalControl.GenerateFromInterface();
+            // 261129Cl 追加 (コード 8、codex2 第 15 回の中): 新しい結晶 (原子は複製) に作り直したら、古い結晶の原子の B を元に戻す (古い結晶は書き換えないまま残す。
+            //  原子表は GenerateFromInterface の最後に新しい結晶の原子に置き換わる)
+            if (!ReferenceEquals(CrystalControl.Crystal, oldCrystal))
+                for (int k = 0; k < tableAtoms.Length; k++)
+                    tableAtoms[k].Dsf = oldDsf[k];
 
             var corrRot = newAxes * new Matrix3D(CrystalControl.Crystal.A_Axis * 10, CrystalControl.Crystal.B_Axis * 10, CrystalControl.Crystal.C_Axis * 10).Inverse();
 
