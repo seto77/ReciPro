@@ -83,6 +83,9 @@ ReciPro bietet vier Quellen für $f_e(s)$ — drei angepasste Parametrisierungen
 
 **Auswahl eines Modells.** Die drei Anpassungen zielen auf denselben zugrunde liegenden $f_e(s)$ und stimmen bei niedrigem $s$ eng überein; sie unterscheiden sich hauptsächlich im Bereich und darin, wie der Atomrumpf dargestellt wird. **Peng** (neutrale Atome und gängige Ionen; die Tabellen sind bis $s \le 6$ Å⁻¹ angepasst, aber da Gauß-Ausläufer schneller abfallen als die wahre Kurve, ist die Anpassung effektiv nur bis $s \lesssim 2$ Å⁻¹ genau) ist der übliche Standard für SAED-/CBED-Strukturfaktoren; **Kirkland** reicht mit einem Lorentz-Rumpfterm bis zu höheren $s$ und ist für HRTEM/STEM geeignet (beachte $q=2s$); **8-Gaussians** ist für Reflexe gedacht, die sehr hohe $s$ erreichen. Für ein leichtes Element sind die drei nahezu ununterscheidbar; die Unterschiede treten bei schweren Elementen bei großem Winkel auf. **Temari** steht daneben: Es ist an nichts angepasst und dient daher als Referenz, an der sich messen lässt, wie weit eine Anpassung abgedriftet ist — um den Preis, nur neutrale Atome abzudecken.
 
+!!! note "Was ReciPro verwendet (ab v.4.955)"
+    Für die elastische Streuung neutraler Atome verwenden kinematische wie dynamische Elektronenrechnungen standardmäßig **Kirkland** (Physikversion 261128). Für Ionen wird **Peng** verwendet. Die zuvor für neutrale Atome verwendete Peng-Tabelle ist die Anpassung von 1996 für $s \le 2$ Å⁻¹ (ITC Vol. C, Table 4.3.2.2), die jenseits von $s \approx 2{,}5$ Å⁻¹ deutlich unter dem wahren $f_e$ liegt. Das absorptive (TDS-)Potential ist davon nicht betroffen (siehe Anhang A3). <!-- 261129Cl Kirkland の既定化 (物理の版 261128) -->
+
 ---
 
 ## Neutronen — Streuung am Kern

@@ -235,7 +235,7 @@ ReciPro 启动时会显示主窗口。在这个窗口中，您可以选择晶体
 | 辐射 | 来源 / 设置 |
 |-----------|------|
 | X-ray | 包含离子化合价的散射因子（International Tables for Crystallography, Vol. C）。 |
-| Electron | 电子散射因子 —— 中性原子取自 Peng, Ren, Dudarev & Whelan (1996), *Acta Cryst.* **A52**, 257–276；离子取自 Peng (1998), *Acta Cryst.* **A54**, 481–485。 |
+| Electron | 电子散射因子 —— 中性原子取自 Kirkland (2010), *Advanced Computing in Electron Microscopy*, 2nd ed. (Springer), Appendix C（自 v.4.955 起为默认；此前为 Peng, Ren, Dudarev & Whelan (1996), *Acta Cryst.* **A52**, 257–276 中适用于 s ≤ 2 Å⁻¹ 的拟合）；离子取自 Peng (1998), *Acta Cryst.* **A54**, 481–485。在动力学计算中，除非开启 **使用离子散射因子**，指定了离子电荷态的原子也按中性原子计算。 <!-- 261129Cl Kirkland の既定化 (物理の版 261128) に合わせた --> |
 | Neutron | 中子散射长度。可选择 **Natural isotope abundance** 或 **Custom isotope abundance**（任意同位素组成）。 |
 
 ### 文献选项卡 {#reference-tab}

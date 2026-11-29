@@ -235,7 +235,7 @@
 | Излучение | Источник / настройка |
 |-----------|------|
 | X-ray | Факторы рассеяния, включая ионную валентность (International Tables for Crystallography, Vol. C). |
-| Electron | Факторы рассеяния электронов — для нейтральных атомов из Peng, Ren, Dudarev & Whelan (1996), *Acta Cryst.* **A52**, 257–276; для ионов из Peng (1998), *Acta Cryst.* **A54**, 481–485. |
+| Electron | Факторы рассеяния электронов — для нейтральных атомов Kirkland (2010), *Advanced Computing in Electron Microscopy*, 2nd ed. (Springer), Appendix C (по умолчанию с v.4.955; до этого Peng, Ren, Dudarev & Whelan (1996), *Acta Cryst.* **A52**, 257–276, аппроксимация для s ≤ 2 Å⁻¹); для ионов Peng (1998), *Acta Cryst.* **A54**, 481–485. В динамических расчётах атомы с назначенным ионным зарядом считаются нейтральными, пока не включено **Использовать ионные факторы рассеяния**. <!-- 261129Cl Kirkland の既定化 (物理の版 261128) に合わせた --> |
 | Neutron | Длины рассеяния нейтронов. Выберите **Natural isotope abundance** или **Custom isotope abundance** (произвольный изотопный состав). |
 
 ### Вкладка Лит. {#reference-tab}

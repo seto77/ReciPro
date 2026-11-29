@@ -3495,7 +3495,7 @@ crystals show four-index Miller-Bravais indices.</value>
   </data>
   <data name="toolStripMenuItemIonicScattering.ToolTipText" xml:space="preserve">
     <value>Use ionic (full Peng) electron scattering factors in dynamical
-calculations instead of neutral atoms. Off = neutral-atom IAM (default).</value>
+calculations instead of neutral atoms. Off = neutral-atom IAM with Kirkland factors (default).</value>
   </data>
   <data name="toolStripMenuItemUseMKL.Size" type="System.Drawing.Size, System.Drawing">
     <value>397, 22</value>

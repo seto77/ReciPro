@@ -235,7 +235,7 @@ Haga clic con el botón derecho en una fila de átomo y elija **Mostrar posicion
 | Radiación | Fuente / ajuste |
 |-----------|------|
 | Rayos X | Factores de dispersión incluida la valencia iónica (International Tables for Crystallography, Vol. C). |
-| Electrones | Factores de dispersión de electrones: átomos neutros según Peng, Ren, Dudarev & Whelan (1996), *Acta Cryst.* **A52**, 257–276; iones según Peng (1998), *Acta Cryst.* **A54**, 481–485. |
+| Electrones | Factores de dispersión de electrones: átomos neutros según Kirkland (2010), *Advanced Computing in Electron Microscopy*, 2nd ed. (Springer), Appendix C (predeterminado desde v.4.955; antes, Peng, Ren, Dudarev & Whelan (1996), *Acta Cryst.* **A52**, 257–276, el ajuste para s ≤ 2 Å⁻¹); iones según Peng (1998), *Acta Cryst.* **A54**, 481–485. En los cálculos dinámicos, los átomos con un estado de carga iónico asignado se tratan como neutros salvo que **Usar factores de dispersión iónicos** esté activado. <!-- 261129Cl Kirkland の既定化 (物理の版 261128) に合わせた --> |
 | Neutrones | Longitudes de dispersión de neutrones. Elija **Natural isotope abundance** o **Custom isotope abundance** (una composición isotópica arbitraria). |
 
 ### Pestaña Ref. {#reference-tab}

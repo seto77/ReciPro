@@ -464,7 +464,7 @@ v2</value>
   </data>
   <data name="toolStripMenuItemIonicScattering.ToolTipText" xml:space="preserve">
     <value>動力学計算で中性原子の代わりにイオン (完全 Peng) の
-電子散乱因子を使う。OFF = 中性原子 IAM (既定)。</value>
+電子散乱因子を使う。OFF = 中性原子 IAM、Kirkland の因子 (既定)。</value>
   </data>
   <data name="toolStripMenuItemDarkMode.Text" xml:space="preserve">
     <value>ダークモード</value>

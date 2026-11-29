@@ -83,6 +83,9 @@ ReciPro propose quatre sources pour $f_e(s)$ — trois paramétrisations ajusté
 
 **Choisir un modèle.** Les trois ajustements visent le même $f_e(s)$ sous-jacent et concordent étroitement à bas $s$ ; ils diffèrent principalement par la plage et par la manière dont le cœur atomique est représenté. **Peng** (atomes neutres et ions courants ; les tables sont ajustées jusqu'à $s \le 6$ Å⁻¹, mais comme les queues gaussiennes tombent plus vite que la courbe réelle, l'ajustement n'est effectivement précis que jusqu'à $s \lesssim 2$ Å⁻¹) est le choix par défaut habituel pour les facteurs de structure SAED/CBED ; **Kirkland** s'étend à des $s$ plus élevés avec un terme de cœur lorentzien, adapté au HRTEM/STEM (rappel : $q=2s$) ; **8-Gaussians** est destiné aux réflexions atteignant des $s$ très élevés. Pour un élément léger, les trois sont quasiment indiscernables ; les différences apparaissent pour les éléments lourds à grand angle. **Temari** se situe à part : il n'est ajusté sur rien, et constitue donc la référence à laquelle comparer un ajustement pour savoir de combien il a dérivé — au prix de ne couvrir que les atomes neutres.
 
+!!! note "Ce qu'utilise ReciPro (depuis v.4.955)"
+    Pour la diffusion élastique des atomes neutres, les calculs électroniques cinématiques comme dynamiques utilisent **Kirkland** par défaut (version de physique 261128). **Peng** est utilisé pour les ions. La table de Peng que ReciPro utilisait auparavant pour les atomes neutres est l'ajustement de 1996 pour $s \le 2$ Å⁻¹ (ITC Vol. C, Table 4.3.2.2), nettement inférieur au vrai $f_e$ au-delà de $s \approx 2{,}5$ Å⁻¹. Le potentiel d'absorption (TDS) n'est pas concerné (voir l'annexe A3). <!-- 261129Cl Kirkland の既定化 (物理の版 261128) -->
+
 ---
 
 ## Neutrons — diffusion par le noyau

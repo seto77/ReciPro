@@ -439,7 +439,7 @@ STEM 为扫描透射电子显微镜。</value>
   </data>
   <data name="toolStripMenuItemIonicScattering.ToolTipText" xml:space="preserve">
     <value>在动力学计算中使用离子（完整 Peng）电子散射因子，
-而非中性原子。关闭 = 中性原子 IAM（默认）。</value>
+而非中性原子。关闭 = 中性原子 IAM，使用 Kirkland 因子（默认）。</value>
   </data>
   <data name="buttonDuplicate.ToolTip" xml:space="preserve">
     <value>复制选定的晶体。</value>

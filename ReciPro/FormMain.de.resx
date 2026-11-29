@@ -441,7 +441,7 @@ Nach dem Download wird MKL bei großen Matrixberechnungen automatisch verwendet.
   </data>
   <data name="toolStripMenuItemIonicScattering.ToolTipText" xml:space="preserve">
     <value>Verwendet in dynamischen Rechnungen ionische (vollständige Peng) Elektronen-Streufaktoren
-anstelle neutraler Atome. Aus = IAM mit neutralen Atomen (Standard).</value>
+anstelle neutraler Atome. Aus = IAM mit neutralen Atomen, Kirkland-Faktoren (Standard).</value>
   </data>
   <data name="buttonDuplicate.ToolTip" xml:space="preserve">
     <value>Dupliziert den ausgewählten Kristall.</value>

@@ -438,7 +438,7 @@ Una vez descargada, MKL se usa automáticamente en cálculos matriciales grandes
   </data>
   <data name="toolStripMenuItemIonicScattering.ToolTipText" xml:space="preserve">
     <value>Usa factores de dispersión de electrones iónicos (Peng completo) en los cálculos
-dinámicos en lugar de átomos neutros. Off = IAM de átomos neutros (predeterminado).</value>
+dinámicos en lugar de átomos neutros. Off = IAM de átomos neutros con factores de Kirkland (predeterminado).</value>
   </data>
   <data name="buttonDuplicate.ToolTip" xml:space="preserve">
     <value>Duplica el cristal seleccionado.</value>

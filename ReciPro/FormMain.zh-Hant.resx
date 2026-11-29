@@ -436,7 +436,7 @@
   </data>
   <data name="toolStripMenuItemIonicScattering.ToolTipText" xml:space="preserve">
     <value>在動力學計算中使用離子（完整 Peng）電子散射因子，
-而非中性原子。關閉 = 中性原子 IAM（預設）。</value>
+而非中性原子。關閉 = 中性原子 IAM，使用 Kirkland 因子（預設）。</value>
   </data>
   <data name="buttonDuplicate.ToolTip" xml:space="preserve">
     <value>複製選取的晶體。</value>

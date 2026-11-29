@@ -235,7 +235,7 @@ Klicken Sie mit der rechten Maustaste auf eine Atomzeile und wählen Sie **Äqui
 | Strahlung | Quelle / Einstellung |
 |-----------|------|
 | X-ray | Streufaktoren einschließlich Ionenwertigkeit (International Tables for Crystallography, Vol. C). |
-| Electron | Elektronen-Streufaktoren — neutrale Atome nach Peng, Ren, Dudarev & Whelan (1996), *Acta Cryst.* **A52**, 257–276; Ionen nach Peng (1998), *Acta Cryst.* **A54**, 481–485. |
+| Electron | Elektronen-Streufaktoren — neutrale Atome nach Kirkland (2010), *Advanced Computing in Electron Microscopy*, 2nd ed. (Springer), Appendix C (Standard ab v.4.955; davor Peng, Ren, Dudarev & Whelan (1996), *Acta Cryst.* **A52**, 257–276, die Anpassung für s ≤ 2 Å⁻¹); Ionen nach Peng (1998), *Acta Cryst.* **A54**, 481–485. In dynamischen Rechnungen werden Atome mit zugewiesenem Ionenladungszustand als neutral behandelt, solange **Ionische Streufaktoren verwenden** nicht aktiviert ist. <!-- 261129Cl Kirkland の既定化 (物理の版 261128) に合わせた --> |
 | Neutron | Neutronen-Streulängen. Wählen Sie **Natural isotope abundance** oder **Custom isotope abundance** (eine beliebige Isotopenzusammensetzung). |
 
 ### Registerkarte Lit. {#reference-tab}

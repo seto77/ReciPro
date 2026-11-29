@@ -252,7 +252,7 @@ UI 言語を切り替えます。English・日本語・Deutsch・Français・Esp
 | 波 | 出典・設定 |
 |----|-----------|
 | X線 | イオン価数を含む散乱因子（International Tables for Crystallography, Vol. C）。 |
-| 電子線 | 電子線用散乱因子。中性原子は Peng, Ren, Dudarev & Whelan (1996), *Acta Cryst.* **A52**, 257–276、イオンは Peng (1998), *Acta Cryst.* **A54**, 481–485。 |
+| 電子線 | 電子線用散乱因子。中性原子は Kirkland (2010), *Advanced Computing in Electron Microscopy*, 2nd ed. (Springer), Appendix C (v.4.955 から既定。それより前は Peng, Ren, Dudarev & Whelan (1996), *Acta Cryst.* **A52**, 257–276 の s ≤ 2 Å⁻¹ 用の当てはめ)、イオンは Peng (1998), *Acta Cryst.* **A54**, 481–485。動力学計算では、**イオン散乱因子を使用** がオフのとき、イオンを割り当てた原子も中性原子として計算します。 <!-- 261129Cl Kirkland の既定化 (物理の版 261128) に合わせた --> |
 | 中性子線 | 中性子散乱長。**Natural isotope abundance**（天然同位体存在比）または **Custom isotope abundance**（任意の同位体組成）を選択。 |
 
 ### 引用文献 タブ

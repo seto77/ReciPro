@@ -244,7 +244,7 @@ Right-click an atom row and choose **Show equivalent atom positions** to open a 
 | Radiation | Source / setting |
 |-----------|------|
 | X-ray | Scattering factors including ionic valence (International Tables for Crystallography, Vol. C). |
-| Electron | Electron scattering factors — neutral atoms from Peng, Ren, Dudarev & Whelan (1996), *Acta Cryst.* **A52**, 257–276; ions from Peng (1998), *Acta Cryst.* **A54**, 481–485. |
+| Electron | Electron scattering factors — neutral atoms from Kirkland (2010), *Advanced Computing in Electron Microscopy*, 2nd ed. (Springer), Appendix C (default from v.4.955; before that Peng, Ren, Dudarev & Whelan (1996), *Acta Cryst.* **A52**, 257–276, the fit for s ≤ 2 Å⁻¹); ions from Peng (1998), *Acta Cryst.* **A54**, 481–485. In dynamical calculations, atoms assigned an ionic charge state are treated as neutral unless **Use ionic scattering factors** is on. <!-- 261129Cl Kirkland の既定化 (物理の版 261128) に合わせた --> |
 | Neutron | Neutron scattering lengths. Choose **Natural isotope abundance** or **Custom isotope abundance** (an arbitrary isotope composition). |
 
 ### Ref. tab {#reference-tab}

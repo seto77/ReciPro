@@ -235,7 +235,7 @@ UI 언어를 전환합니다. English, 日本語, Deutsch, Français, Español, 
 | 방사선 | 출처 / 설정 |
 |-----------|------|
 | X-ray | 이온 원자가를 포함한 산란 인자 (International Tables for Crystallography, Vol. C). |
-| Electron | 전자 산란 인자 — 중성 원자는 Peng, Ren, Dudarev & Whelan (1996), *Acta Cryst.* **A52**, 257–276; 이온은 Peng (1998), *Acta Cryst.* **A54**, 481–485. |
+| Electron | 전자 산란 인자 — 중성 원자는 Kirkland (2010), *Advanced Computing in Electron Microscopy*, 2nd ed. (Springer), Appendix C (v.4.955부터 기본값. 그 전에는 Peng, Ren, Dudarev & Whelan (1996), *Acta Cryst.* **A52**, 257–276의 s ≤ 2 Å⁻¹용 피팅); 이온은 Peng (1998), *Acta Cryst.* **A54**, 481–485. 동역학적 계산에서는 **이온 산란 인자 사용**가 꺼져 있으면 이온을 지정한 원자도 중성 원자로 계산합니다. <!-- 261129Cl Kirkland の既定化 (物理の版 261128) に合わせた --> |
 | Neutron | 중성자 산란 길이. **Natural isotope abundance** 또는 **Custom isotope abundance** (임의의 동위원소 조성)을 선택합니다. |
 
 ### 참고 탭 {#reference-tab}

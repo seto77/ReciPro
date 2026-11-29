@@ -83,6 +83,9 @@ ReciPro offre quattro sorgenti per $f_e(s)$: tre parametrizzazioni adattate e un
 
 **Quale scegliere.** I tre adattamenti mirano allo stesso $f_e(s)$ sottostante e concordano strettamente a piccolo $s$; differiscono principalmente nell'intervallo e nel modo in cui è rappresentato il core atomico. **Peng** (atomi neutri e ioni comuni; le tabelle sono adattate fino a $s \le 6$ Å⁻¹, ma poiché le code gaussiane cadono più in fretta della curva reale, l'adattamento è effettivamente accurato solo fino a $s \lesssim 2$ Å⁻¹) è il valore predefinito usuale per i fattori di struttura SAED/CBED; **Kirkland** si estende a $s$ più elevati con un termine di core Lorentziano, adatto a HRTEM/STEM (ricorda $q=2s$); **8-Gaussians** è per riflessioni che raggiungono $s$ molto elevati. Per un elemento leggero i tre sono pressoché indistinguibili; le differenze emergono per gli elementi pesanti ad angolo elevato. **Temari** sta a parte: non è adattato a nulla, quindi è il riferimento con cui confrontare un adattamento quando si vuole sapere di quanto è derivato, al prezzo di coprire soltanto atomi neutri.
 
+!!! note "Che cosa usa ReciPro (da v.4.955)"
+    Per la diffusione elastica degli atomi neutri, sia i calcoli elettronici cinematici sia quelli dinamici usano **Kirkland** come predefinito (versione della fisica 261128). Per gli ioni si usa **Peng**. La tabella di Peng usata in precedenza da ReciPro per gli atomi neutri è il fit del 1996 per $s \le 2$ Å⁻¹ (ITC Vol. C, Table 4.3.2.2), che oltre $s \approx 2{,}5$ Å⁻¹ resta molto sotto il vero $f_e$. Il potenziale di assorbimento (TDS) non è interessato (vedi l'appendice A3). <!-- 261129Cl Kirkland の既定化 (物理の版 261128) -->
+
 ---
 
 ## Neutroni — diffusione da parte del nucleo

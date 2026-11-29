@@ -235,7 +235,7 @@
 | Radiation | 來源 / 設定 |
 |-----------|------|
 | X-ray | 含離子價數的散射因子（International Tables for Crystallography, Vol. C）。 |
-| Electron | 電子散射因子 —— 中性原子取自 Peng, Ren, Dudarev & Whelan (1996), *Acta Cryst.* **A52**, 257–276；離子取自 Peng (1998), *Acta Cryst.* **A54**, 481–485。 |
+| Electron | 電子散射因子 —— 中性原子取自 Kirkland (2010), *Advanced Computing in Electron Microscopy*, 2nd ed. (Springer), Appendix C（自 v.4.955 起為預設；此前為 Peng, Ren, Dudarev & Whelan (1996), *Acta Cryst.* **A52**, 257–276 中適用於 s ≤ 2 Å⁻¹ 的擬合）；離子取自 Peng (1998), *Acta Cryst.* **A54**, 481–485。在動力學計算中，除非開啟 **使用離子散射因子**，指定了離子電荷態的原子也按中性原子計算。 <!-- 261129Cl Kirkland の既定化 (物理の版 261128) に合わせた --> |
 | Neutron | 中子散射長度。選擇 **Natural isotope abundance** 或 **Custom isotope abundance**（任意同位素組成）。 |
 
 ### 文獻 索引標籤 {#reference-tab}

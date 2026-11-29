@@ -83,6 +83,9 @@ ReciPro offers four sources for $f_e(s)$ — three fitted parametrisations and o
 
 **Choosing one.** The three fits target the same underlying $f_e(s)$ and agree closely at low $s$; they differ mainly in range and in how the atomic core is represented. **Peng** (neutral atoms and common ions; the tables are fitted to $s \le 6$ Å⁻¹, but since Gaussian tails fall off faster than the true curve, the fit is effectively accurate only to $s \lesssim 2$ Å⁻¹) is the usual default for SAED/CBED structure factors; **Kirkland** extends to higher $s$ with a Lorentzian core term, suited to HRTEM/STEM (recall $q=2s$); **8-Gaussians** is for reflections reaching very high $s$. For a light element the three are nearly indistinguishable; the differences show up for heavy elements at high angle. **Temari** stands apart: it is not fitted to anything, so it is the reference to compare a fit against when you want to know how far it has drifted — at the cost of covering neutral atoms only.
 
+!!! note "What ReciPro uses (from v.4.955)"
+    For the elastic scattering of neutral atoms, both kinematic and dynamical electron calculations use **Kirkland** by default (physics version 261128). **Peng** is used for ions. The Peng neutral-atom table that ReciPro used before is the 1996 fit for $s \le 2$ Å⁻¹ (ITC Vol. C, Table 4.3.2.2), which falls well below the true $f_e$ beyond $s \approx 2.5$ Å⁻¹. The absorptive (TDS) potential is not affected (see Appendix A3). <!-- 261129Cl Kirkland の既定化 (物理の版 261128) -->
+
 ---
 
 ## Neutrons — scattering by the nucleus

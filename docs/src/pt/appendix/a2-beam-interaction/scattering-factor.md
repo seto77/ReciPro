@@ -83,6 +83,9 @@ O ReciPro oferece quatro fontes para $f_e(s)$: três parametrizações ajustadas
 
 **Escolhendo um.** Os três ajustes visam o mesmo $f_e(s)$ subjacente e concordam estreitamente em $s$ baixo; eles diferem principalmente na faixa e em como o caroço atômico é representado. **Peng** (átomos neutros e íons comuns; as tabelas são ajustadas até $s \le 6$ Å⁻¹, mas como as caudas gaussianas caem mais rápido que a curva real, o ajuste só é efetivamente preciso até $s \lesssim 2$ Å⁻¹) é o padrão usual para fatores de estrutura de SAED/CBED; **Kirkland** estende-se a $s$ mais altos com um termo de caroço Lorentziano, adequado para HRTEM/STEM (lembre-se de $q=2s$); **8-Gaussians** é para reflexões que alcançam $s$ muito elevados. Para um elemento leve, os três são quase indistinguíveis; as diferenças aparecem para elementos pesados em ângulos altos. **Temari** é de outra natureza: não é ajustado a nada, portanto é a referência com que comparar um ajuste quando se quer saber o quanto ele se desviou — ao custo de cobrir apenas átomos neutros.
 
+!!! note "O que o ReciPro usa (a partir da v.4.955)"
+    Para o espalhamento elástico de átomos neutros, os cálculos de elétrons cinemáticos e dinâmicos usam **Kirkland** por padrão (versão da física 261128). **Peng** é usado para íons. A tabela de Peng que o ReciPro usava antes para átomos neutros é o ajuste de 1996 para $s \le 2$ Å⁻¹ (ITC Vol. C, Table 4.3.2.2), que fica bem abaixo do $f_e$ real além de $s \approx 2{,}5$ Å⁻¹. O potencial absortivo (TDS) não é afetado (veja o apêndice A3). <!-- 261129Cl Kirkland の既定化 (物理の版 261128) -->
+
 ---
 
 ## Nêutrons — espalhamento pelo núcleo

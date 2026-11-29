@@ -441,7 +441,7 @@ STEM은 주사 투과 전자현미경법입니다.</value>
   </data>
   <data name="toolStripMenuItemIonicScattering.ToolTipText" xml:space="preserve">
     <value>동역학적 계산에서 중성 원자 대신 이온(완전 Peng) 전자 산란
-인자를 사용합니다. OFF = 중성 원자 IAM(기본값).</value>
+인자를 사용합니다. OFF = 중성 원자 IAM, Kirkland 인자(기본값).</value>
   </data>
   <data name="buttonDuplicate.ToolTip" xml:space="preserve">
     <value>선택한 결정을 복제합니다.</value>

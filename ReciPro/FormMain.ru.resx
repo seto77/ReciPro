@@ -441,7 +441,7 @@ STEM — сканирующая просвечивающая электронн�
   </data>
   <data name="toolStripMenuItemIonicScattering.ToolTipText" xml:space="preserve">
     <value>Использовать ионные (полные Peng) факторы электронного рассеяния в динамических
-расчётах вместо нейтральных атомов. Выкл = IAM нейтральных атомов (по умолчанию).</value>
+расчётах вместо нейтральных атомов. Выкл = IAM нейтральных атомов с факторами Kirkland (по умолчанию).</value>
   </data>
   <data name="buttonDuplicate.ToolTip" xml:space="preserve">
     <value>Дублировать выбранный кристалл.</value>

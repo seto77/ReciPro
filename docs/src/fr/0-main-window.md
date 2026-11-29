@@ -235,7 +235,7 @@ Faites un clic droit sur une ligne d'atome et choisissez **Afficher les position
 | Rayonnement | Source / réglage |
 |-----------|------|
 | Rayons X | Facteurs de diffusion incluant la valence ionique (International Tables for Crystallography, Vol. C). |
-| Électrons | Facteurs de diffusion électronique — atomes neutres d'après Peng, Ren, Dudarev & Whelan (1996), *Acta Cryst.* **A52**, 257–276 ; ions d'après Peng (1998), *Acta Cryst.* **A54**, 481–485. |
+| Électrons | Facteurs de diffusion électronique — atomes neutres d'après Kirkland (2010), *Advanced Computing in Electron Microscopy*, 2nd ed. (Springer), Appendix C (par défaut depuis v.4.955 ; auparavant Peng, Ren, Dudarev & Whelan (1996), *Acta Cryst.* **A52**, 257–276, l'ajustement pour s ≤ 2 Å⁻¹) ; ions d'après Peng (1998), *Acta Cryst.* **A54**, 481–485. Dans les calculs dynamiques, les atomes auxquels un état de charge ionique est attribué sont traités comme neutres tant que **Utiliser les facteurs de diffusion ioniques** n'est pas activé. <!-- 261129Cl Kirkland の既定化 (物理の版 261128) に合わせた --> |
 | Neutrons | Longueurs de diffusion des neutrons. Choisissez **Natural isotope abundance** ou **Custom isotope abundance** (une composition isotopique arbitraire). |
 
 ### Onglet Réf. {#reference-tab}

@@ -235,7 +235,7 @@ Clique com o botão direito em uma linha de átomo e escolha **Mostrar posiçõe
 | Radiação | Fonte / configuração |
 |-----------|------|
 | Raios X | Fatores de espalhamento incluindo a valência iônica (International Tables for Crystallography, Vol. C). |
-| Elétrons | Fatores de espalhamento de elétrons — átomos neutros de Peng, Ren, Dudarev & Whelan (1996), *Acta Cryst.* **A52**, 257–276; íons de Peng (1998), *Acta Cryst.* **A54**, 481–485. |
+| Elétrons | Fatores de espalhamento de elétrons — átomos neutros de Kirkland (2010), *Advanced Computing in Electron Microscopy*, 2nd ed. (Springer), Appendix C (padrão a partir da v.4.955; antes, Peng, Ren, Dudarev & Whelan (1996), *Acta Cryst.* **A52**, 257–276, o ajuste para s ≤ 2 Å⁻¹); íons de Peng (1998), *Acta Cryst.* **A54**, 481–485. Nos cálculos dinâmicos, átomos com um estado de carga iônico atribuído são tratados como neutros a menos que **Usar fatores de dispersão iônicos** esteja ativado. <!-- 261129Cl Kirkland の既定化 (物理の版 261128) に合わせた --> |
 | Nêutrons | Comprimentos de espalhamento de nêutrons. Escolha **Natural isotope abundance** ou **Custom isotope abundance** (uma composição isotópica arbitrária). |
 
 ### Aba Ref. {#reference-tab}

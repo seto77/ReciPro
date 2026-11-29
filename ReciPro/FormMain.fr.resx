@@ -435,7 +435,7 @@ Une fois téléchargée, MKL est utilisée automatiquement pour les grands calcu
   </data>
   <data name="toolStripMenuItemIonicScattering.ToolTipText" xml:space="preserve">
     <value>Utilise les facteurs de diffusion électronique ioniques (Peng complet) dans les calculs
-dynamiques au lieu des atomes neutres. Désactivé = IAM atomes neutres (par défaut).</value>
+dynamiques au lieu des atomes neutres. Désactivé = IAM atomes neutres, facteurs de Kirkland (par défaut).</value>
   </data>
   <data name="buttonDuplicate.ToolTip" xml:space="preserve">
     <value>Duplique le cristal sélectionné.</value>

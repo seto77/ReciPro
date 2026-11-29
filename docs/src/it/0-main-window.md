@@ -235,7 +235,7 @@ Fai clic con il tasto destro su una riga di atomo e scegli **Mostra posizioni at
 | Radiazione | Sorgente / impostazione |
 |-----------|------|
 | Raggi X | Fattori di diffusione inclusa la valenza ionica (International Tables for Crystallography, Vol. C). |
-| Elettroni | Fattori di diffusione elettronica — atomi neutri da Peng, Ren, Dudarev & Whelan (1996), *Acta Cryst.* **A52**, 257–276; ioni da Peng (1998), *Acta Cryst.* **A54**, 481–485. |
+| Elettroni | Fattori di diffusione elettronica — atomi neutri da Kirkland (2010), *Advanced Computing in Electron Microscopy*, 2nd ed. (Springer), Appendix C (predefinito da v.4.955; prima Peng, Ren, Dudarev & Whelan (1996), *Acta Cryst.* **A52**, 257–276, il fit per s ≤ 2 Å⁻¹); ioni da Peng (1998), *Acta Cryst.* **A54**, 481–485. Nei calcoli dinamici gli atomi con uno stato di carica ionico assegnato sono trattati come neutri finché **Usa fattori di diffusione ionici** non è attivo. <!-- 261129Cl Kirkland の既定化 (物理の版 261128) に合わせた --> |
 | Neutroni | Lunghezze di diffusione neutronica. Scegli **Natural isotope abundance** o **Custom isotope abundance** (una composizione isotopica arbitraria). |
 
 ### Scheda Rif. {#reference-tab}

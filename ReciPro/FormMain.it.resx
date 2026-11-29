@@ -432,7 +432,7 @@ Una volta scaricata, MKL viene usata automaticamente per i calcoli matriciali di
   </data>
   <data name="toolStripMenuItemIonicScattering.ToolTipText" xml:space="preserve">
     <value>Usa i fattori di diffusione elettronica ionici (Peng completo) nei calcoli
-dinamici invece degli atomi neutri. Off = IAM ad atomi neutri (predefinito).</value>
+dinamici invece degli atomi neutri. Off = IAM ad atomi neutri con fattori di Kirkland (predefinito).</value>
   </data>
   <data name="buttonDuplicate.ToolTip" xml:space="preserve">
     <value>Duplica il cristallo selezionato.</value>
