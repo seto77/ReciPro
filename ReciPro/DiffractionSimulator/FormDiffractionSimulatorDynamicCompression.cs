@@ -376,6 +376,7 @@ public partial class FormDiffractionSimulatorDynamicCompression : FormBase
             if (tableAtoms.Length == unstrainedDsf.Count)
                 for (int k = 0; k < tableAtoms.Length; k++)
                     tableAtoms[k].Dsf = unstrainedDsf[k]?.Deform(OriginalCrystal.CellValue, newCell);
+            CrystalControl.Crystal.NotifyStructureChanged(); // 261129Cl 追加 (コード 8): 今の結晶の原子の B を直接書き換えたので、この結晶を使う解のキャッシュを捨てる (下で新しい結晶に作り直す)
             CrystalControl.CellConstants = newCell;
             CrystalControl.GenerateFromInterface();
 

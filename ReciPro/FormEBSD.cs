@@ -3621,7 +3621,8 @@ public partial class FormEBSD : FormBase
                         a.Dsf.Iso = a.Dsf.OriginalType == DiffuseScatteringFactor.Type.B ? defaultBAng2 / 100.0 : defaultBAng2 / 100.0 / (8 * Math.PI * Math.PI); // Å² → nm² (U 型は B/8π²)
                 }
             // 同じ結晶オブジェクトを書き換えたので、回折・像シミュレータが使う crystal.Bethe の U キャッシュ (電圧が変わるまで残る) と固有解 (回転・電圧が同じなら再利用) を捨てる
-            crystal.Bethe?.ClearUCache();
+            // crystal.Bethe?.ClearUCache(); // 261129Cl 変更前 (遅延生成の Bethe だけ。同じ結晶で new BetheMethod(crystal) した解は古いまま)
+            crystal.NotifyStructureChanged(); // 261129Cl 変更 (コード 8、codex2 第 13 回の B): この結晶を使う全部の BetheMethod の U と固有解の再利用を捨て、構造の版を進める
             if (crystal.Bethe != null)
                 crystal.Bethe.EigenValues = null;
             FormMain.Crystal = crystal; // 原子表の表示を更新し、各フォームへ変更を伝える (SetCrystal で B=0 の旧 MasterPattern も破棄される)

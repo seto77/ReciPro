@@ -134,6 +134,7 @@ public partial class FormDiffractionSimulatorCBED : FormBase
             AlphaMax.ToString("R", inv), Division, string.Join(";", (ThicknessArray ?? []).Select(t => t.ToString("R", inv))), LACBED, checkBoxDressedTail.Checked,
             BetheMethod.BeamCandidateCut, BetheMethod.BeamCandidateMultiplier, BetheMethod.BeamBoundaryTieMode, BetheMethod.ElasticIonModel, BetheMethod.AbsorptionElasticModel,
             BetheMethod.ElasticFactorTable, // 261128Cl 追加: 弾性の散乱因子の表も計算結果の鍵に
+            Crystal?.StructureVersion, // 261129Cl 追加 (コード 8、codex2 第 13 回の B): 同じ結晶の参照のまま B・占有率などを書き換えたら別の条件 (計算中に書き換えた run の完了も今の結果にしない)
             bethe?.Surface.Tuple.ToString(), bethe?.UseLocalSurfacePerBeamDirection, bethe?.UseNonLocalAbsorption, comboBoxSolver.Text));
     }
     private Vector3DBase[] completedDirections;
