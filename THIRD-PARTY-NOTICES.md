@@ -33,13 +33,13 @@ These ship as managed assemblies inside the MSI (packaged through the ReciPro pu
 | MathNet.Numerics | 6.0.0-beta2 | Numerical / scientific computing | Bundled (DLL) | https://numerics.mathdotnet.com/ | MIT | No (third-party) | Pre-release (beta) version. Used across all four shipping projects. |
 | MathNet.Numerics.Providers.MKL | 6.0.0-beta2 | Math.NET MKL provider glue/shim | Bundled (managed shim DLL) | https://numerics.mathdotnet.com/ | MIT (glue only) | No (third-party) | Glue is MIT. The Intel MKL native package (`MathNet.Numerics.MKL.Win-x64`) was removed from the build (260405Cl); no native `mkl_rt.dll` is vendored or present in the build output. `TODO: confirm` whether an Intel Simplified Software License (ISSL) notice is required for any runtime-downloaded MKL native binaries. |
 | OpenTK | 4.9.4 | OpenGL/OpenAL/OpenCL bindings | Bundled (DLL) | https://github.com/opentk/opentk | MIT | No (third-party) | Used across all four shipping projects. Ships `glfw3.dll` (zlib/libpng license) as a runtime native asset **for win-x64 only** (via `OpenTK.redist.glfw`, restored version 3.4.0.44); the win-arm64 build instead bundles a self-built `glfw3.dll` — see [GLFW](#glfw-bundled-native-windowing-library) under Native libraries. |
-| MemoryPack | 1.21.4 | Zero-encoding binary serializer (Cysharp) | Bundled (DLL) | https://github.com/Cysharp/MemoryPack | MIT | No (third-party) | Used by Crystallography (`.cdb4` crystal-database serialization). |
-| PureHDF | 2.1.2 | Pure C# HDF5 reader/writer | Bundled (DLL) | https://github.com/Apollo3zehn/PureHDF | MIT | No (third-party) | Used by Crystallography. |
+| MemoryPack | 1.22.0 | Zero-encoding binary serializer (Cysharp) | Bundled (DLL) | https://github.com/Cysharp/MemoryPack | MIT | No (third-party) | Used by Crystallography (`.cdb4` crystal-database serialization). |
+| PureHDF | 2.2.0 | Pure C# HDF5 reader/writer | Bundled (DLL) | https://github.com/Apollo3zehn/PureHDF | MIT | No (third-party) | Used by Crystallography. |
 | WpfMath | 2.1.0 | WPF LaTeX math rendering (LabelTex/LabelLaTeX) | Bundled (DLL) | https://github.com/ForNeVeR/wpf-math | MIT | No (third-party) | Used by Crystallography.Controls. |
-| System.Management | 10.0.8 | WMI access (Microsoft official package) | Bundled (DLL) | https://github.com/dotnet/runtime | MIT | No (third-party) | Used by Crystallography.OpenGL. |
+| System.Management | 11.0.0 | WMI access (Microsoft official package) | Bundled (DLL) | https://github.com/dotnet/runtime | MIT | No (third-party) | Used by Crystallography.OpenGL. |
 | System.Numerics.Tensors | 11.0.0 | SIMD-accelerated span math (`TensorPrimitives`; used for large `double` sums) | Bundled (DLL) | https://github.com/dotnet/runtime | MIT | No (third-party) | Microsoft official package. Used by Crystallography (shared by all four shipping projects) and ReciPro. Added 261111Cl when SimdLinq / ZLinq were removed. |
 
-Target framework: `net10.0-windows` for all four shipping projects (ReciPro, Crystallography, Crystallography.Controls, Crystallography.OpenGL).
+Target framework: `net11.0-windows` for all four shipping projects (ReciPro, Crystallography, Crystallography.Controls, Crystallography.OpenGL).
 
 Notes on inventory completeness:
 
@@ -102,12 +102,12 @@ Consequences:
 | Signed by ReciPro? | N/A (data file, not code) — ships inside the ReciPro-signed installer. |
 | Redistribution status | **Permitted.** Redistribution permission was obtained from one of the AMCSD maintainers. The underlying crystal-structure data are scientific facts published in peer-reviewed journals and are openly distributed by AMCSD/RRUFF (e.g. https://www.rruff.net/). Attribution is provided via the Downs & Hall-Wallace (2003) citation. The `.cdb4` carries no embedded attribution; attribution is satisfied via README/manuals/this file (an in-app citation on the Crystal Database window would further strengthen it). |
 
-### COD (downloaded on first use)
+### COD (downloaded on demand)
 
 | Item | Detail |
 |------|--------|
 | Name | Crystallography Open Database (COD) |
-| Bundled or downloaded | **Downloaded on first use**, NOT bundled. ~880 MB (~525,000 structures), fetched on first COD use into the user app-data folder. Same proprietary `.cdb4` (Brotli + MemoryPack) format as AMCSD, re-packaged by the author. |
+| Bundled or downloaded | **Downloaded on demand**, NOT bundled. More than 880 MB (about 535,000 structures), fetched into the user app-data folder when COD is loaded and the local copy is missing or is not the latest. Same proprietary `.cdb4` (Brotli + MemoryPack) format as AMCSD, re-packaged by the author. |
 | Download source | The **author's own GitHub mirror**: `https://github.com/seto77/CSManager/raw/master/COD/` (downloads `COD.cdb4` manifest, then parallel-downloads split parts `COD/COD.000 … COD.NNN`). Not streamed live from crystallography.net. |
 | Upstream URL | https://www.crystallography.net/cod/ |
 | License | COD data are released to the **public domain** / open terms; redistribution (including the author's CSManager mirror) is **permitted**. |
