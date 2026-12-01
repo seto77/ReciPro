@@ -62,9 +62,16 @@ $$U'_{g,h} = \gamma\,\frac{1}{\pi\Omega}\sum_k f'_k(\mathbf g,\mathbf h)\,\exp\!
 其中**吸收散射因子**是將彈性散射因子 $f_e$ 在 Ewald 球面上摺積的積分：
 
 $$f'_k(\mathbf g,\mathbf h) = \frac{\gamma\,k_{vac}}{2}\oint_{|\mathbf K|=k_{vac}} f_{e,k}(s_-)\,f_{e,k}(s_+)\left[1-\exp\!\left\{M_k\left(\frac{|\mathbf g-\mathbf h|^2}{4}-s_-^2-s_+^2\right)\right\}\right]\mathrm d\Omega,
-\qquad s_\mp=\frac{1}{2}\left|\mathbf q\mp\frac{\mathbf g-\mathbf h}{2}\right|,\qquad \mathbf q=\mathbf K-\mathbf k_{vac}+\frac{\mathbf g+\mathbf h}{2}$$
+\qquad s_\mp=\frac{1}{2}\left|\mathbf q\mp\frac{\mathbf g-\mathbf h}{2}\right|,\qquad \mathbf q=\mathbf K-\mathbf k_{vac}-\frac{\mathbf g+\mathbf h}{2}$$
 
 此處 $\mathbf K$ 是*散射*波向量，在球面 $|\mathbf K| = k_{vac}$ 上取值，$\mathrm d\Omega$ 是其立體角元，因此 $\mathbf K-\mathbf k_{vac}$ 即該方向的散射向量。等價地，兩個引數可寫成 $s_- = \lvert(\mathbf K-\mathbf k_{vac})-\mathbf g\rvert/2$ 與 $s_+ = \lvert(\mathbf K-\mathbf k_{vac})-\mathbf h\rvert/2$，這正是 ReciPro 實際計算的形式。ReciPro 以 Gauss–Legendre 求積數值計算此積分（被積函數在前向有尖銳峰值，因此將極角按散射向量模長的等比區間分割以解析它）。對於 STEM 環形偵測器收集的 TDS，或 EBSD 中的背向散射 TDS，則將**同一被積函數**改為在偵測器的角度範圍（環形區域或後半球）內積分。
+
+!!! note "具有各向異性原子位移參數的原子"
+    本徵值問題中的吸收使用上式積分的局域形式，即把 $\mathbf g$ 與 $\mathbf h$ 換成 $\pm\mathbf G/2$（$\mathbf G=\mathbf g-\mathbf h$），因此只取決於 $\mathbf G$；其中 $M_k$ 是純量。對於具有各向異性位移張量 $\mathbf U_k$ 的原子，平行束（SAED）、HRTEM 與進動（PED）計算改為對每個散射向量直接使用該張量。原子 $k$ 的貢獻（含 Debye–Waller 因子）為
+
+    $$f'_k\,T_k = \frac{\gamma\,k_{vac}}{2}\oint_{|\mathbf K|=k_{vac}} f_{e,k}\!\left(\tfrac{|\mathbf q_-|}{2}\right) f_{e,k}\!\left(\tfrac{|\mathbf q_+|}{2}\right)\left[e^{-W_k(\mathbf G)}-e^{-W_k(\mathbf q_-)-W_k(\mathbf q_+)}\right]\mathrm d\Omega,\qquad \mathbf q_\mp=\mathbf K-\mathbf k_{vac}\mp\frac{\mathbf G}{2},\qquad W_k(\mathbf q)=2\pi^2\,\mathbf q^{t}\mathbf U_k\,\mathbf q$$
+
+    該值不僅取決於 $\mathbf G$，也取決於入射方向。在 PED 中對每個入射方向分別計算；為平均後的反射顯示的 $U'_g$ 是進動軸上的值。關閉 **選項 ▸ 吸收中直接使用原子位移張量** 時，與 v.4.954 及以前的吸收一樣，在整個積分中使用沿 $\mathbf G$ 方向的純量 $M_k$。該形式不是熱位移勢的變異數，因此對各向異性很強的原子，吸收矩陣可能出現非物理的負本徵值。該選項不作用於其他計算（CBED、STEM、EBSD、ALCHEMI、菊池線，包括 Spot ID 的動力學精修與運動學 **繞射點詳情** 中的 $U'_g$）。所有位點的位移參數均為各向同性的晶體，在兩種情況下結果相同。
 
 被積函數中的彈性因子 $f_{e,k}$ 由兩個來源組成。對 **$Z = 1\text{–}86$ 的中性原子**，在 $0 \le s \le 6$ Å⁻¹ 範圍內使用 **Temari** dataset-factors v2.0.0（[DOI 10.5281/zenodo.22820415](https://doi.org/10.5281/zenodo.22820415)；參見[散射因子頁面](../a2-beam-interaction/scattering-factor.md)）的第一原理 $f_e$，超過 $s = 6$ Å⁻¹ 則使用以 Waasmaier–Kirfel X 光因子 $f_0(s)$ 直接計算的 **Mott–Bethe 關係式**；**6 Å⁻¹ 以外的部分不是 Temari 的計算值**。兩者在 $s = 6$ Å⁻¹ 處不作數值匹配而直接銜接（該處的跳變對 Si、Fe、Au 為 0.005–0.041 %）。對於 dataset-factors v2.0.0 未收錄的**離子條目**與 $Z = 87\text{–}98$，低 $s$ 部分使用 **Peng 5-Gaussian 擬合**，並在 $1.5$ 至 $2.5$ Å⁻¹ 之間平滑過渡到同一條 Mott–Bethe 尾部。在動力學計算中，只有在主視窗中啟用 **選項 ▸ 使用離子散射因子** 時才會使用離子條目；預設情況下，指定為離子的原子在動力學計算中也以中性原子處理，因此對 $Z = 1\text{–}86$ 同樣使用上述 Temari 的 $f_e$。之所以需要尾部，是因為 Gaussian 和在 $s \gtrsim 2$ Å⁻¹ 之外衰減過快（Gaussian 尾部呈指數消失，而真實的 $f_e$ 具有 $1/s^2$ 尾部），在 $s$ 達到 $k_{vac}$ 量級（200 kV 時約 40 Å⁻¹）的背向散射中會低估許多個數量級。兩個實作細節：$f_0(s)$ 被限制在 $[0, Z]$ 內（某些擬合形式在擬合範圍外發散），且離子條目也使用中性原子的 $f_0$（高 $s$ 處只能看到核電荷，而非電子雲）。
 

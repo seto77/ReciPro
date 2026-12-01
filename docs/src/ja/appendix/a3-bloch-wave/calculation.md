@@ -62,9 +62,16 @@ $$U'_{g,h} = \gamma\,\frac{1}{\pi\Omega}\sum_k f'_k(\mathbf g,\mathbf h)\,\exp\!
 であり、**吸収散乱因子** は、弾性散乱因子 $f_e$ を Ewald 球面上で畳み込む積分
 
 $$f'_k(\mathbf g,\mathbf h) = \frac{\gamma\,k_{vac}}{2}\oint_{|\mathbf K|=k_{vac}} f_{e,k}(s_-)\,f_{e,k}(s_+)\left[1-\exp\!\left\{M_k\left(\frac{|\mathbf g-\mathbf h|^2}{4}-s_-^2-s_+^2\right)\right\}\right]\mathrm d\Omega,
-\qquad s_\mp=\frac{1}{2}\left|\mathbf q\mp\frac{\mathbf g-\mathbf h}{2}\right|,\qquad \mathbf q=\mathbf K-\mathbf k_{vac}+\frac{\mathbf g+\mathbf h}{2}$$
+\qquad s_\mp=\frac{1}{2}\left|\mathbf q\mp\frac{\mathbf g-\mathbf h}{2}\right|,\qquad \mathbf q=\mathbf K-\mathbf k_{vac}-\frac{\mathbf g+\mathbf h}{2}$$
 
 です。$\mathbf K$ は半径 $k_{vac}$ の球面上を走る **散乱後の** 波数ベクトル、$\mathrm d\Omega$ はその立体角要素で、$\mathbf K-\mathbf k_{vac}$ がその方向の散乱ベクトルにあたります。同じことですが、2 つの引数は $s_- = \lvert(\mathbf K-\mathbf k_{vac})-\mathbf g\rvert/2$、$s_+ = \lvert(\mathbf K-\mathbf k_{vac})-\mathbf h\rvert/2$ であり、ReciPro が評価しているのはこの形です。ReciPro はこの積分を Gauss–Legendre 求積で数値的に評価します（被積分関数は前方に鋭くピークするため、極角は散乱ベクトルの大きさの等比区間に分割して解像します）。STEM の環状検出器に入る TDS や EBSD の後方散乱 TDS を表すときは、**同じ被積分関数** を検出器の角度範囲（環状領域や後方半球）に制限して積分します。
+
+!!! note "異方性の原子変位パラメータを持つ原子"
+    固有値問題の吸収には、上の積分の $\mathbf g$ と $\mathbf h$ を $\pm\mathbf G/2$（$\mathbf G=\mathbf g-\mathbf h$）に置き替えた局所の形を使うので、値は $\mathbf G$ だけで決まります。そこでの $M_k$ はスカラーです。異方性の変位テンソル $\mathbf U_k$ を持つ原子では、平行ビーム（SAED）・HRTEM・歳差（PED）の計算は、代わりに、すべての散乱ベクトルにテンソルをそのまま使います。原子 $k$ の寄与は、Debye–Waller 因子を含めて
+
+    $$f'_k\,T_k = \frac{\gamma\,k_{vac}}{2}\oint_{|\mathbf K|=k_{vac}} f_{e,k}\!\left(\tfrac{|\mathbf q_-|}{2}\right) f_{e,k}\!\left(\tfrac{|\mathbf q_+|}{2}\right)\left[e^{-W_k(\mathbf G)}-e^{-W_k(\mathbf q_-)-W_k(\mathbf q_+)}\right]\mathrm d\Omega,\qquad \mathbf q_\mp=\mathbf K-\mathbf k_{vac}\mp\frac{\mathbf G}{2},\qquad W_k(\mathbf q)=2\pi^2\,\mathbf q^{t}\mathbf U_k\,\mathbf q$$
+
+    です。値は $\mathbf G$ だけでなく、入射の向きにも依ります。PED では入射の向きごとに計算し、平均した反射に示す $U'_g$ は歳差の軸での値です。**オプション ▸ 吸収に原子変位テンソルをそのまま使う** をオフにすると、v.4.954 以前の吸収と同じく、$\mathbf G$ の方向のスカラー $M_k$ を積分の全体に使います。その形は、熱で揺れるポテンシャルの分散の形にならないので、異方性の強い原子では、吸収の行列に物理的でない負の固有値が現れることがあります。この設定は、ほかの計算（CBED・STEM・EBSD・ALCHEMI・菊池線。Spot ID の動力学の精密化と、運動学の **スポットの詳細情報** の $U'_g$ を含む）には作用しません。すべてのサイトの変位パラメータが等方性の結晶では、どちらでも同じ値です。
 
 被積分関数の $f_{e,k}$ は 2 つの出典から組み立てます。**$Z = 1\text{–}86$ の中性原子**では、$0 \le s \le 6$ Å⁻¹ は **Temari** dataset-factors v2.0.0（[DOI 10.5281/zenodo.22820415](https://doi.org/10.5281/zenodo.22820415)。[電子散乱因子](../a2-beam-interaction/scattering-factor.md)を参照）の第一原理 $f_e$ を、$s > 6$ Å⁻¹ は **Mott–Bethe の関係式** を Waasmaier–Kirfel の X 線因子 $f_0(s)$ で直接評価した値を使います。**6 Å⁻¹ より先は Temari の計算値ではありません。** 両者は $s = 6$ Å⁻¹ で値を合わせずにつなぎます（そこでの跳びは Si・Fe・Au で 0.005〜0.041 %）。dataset-factors v2.0.0 が収録していない**イオンのエントリ**と $Z = 87\text{–}98$ では、低 $s$ 側に **Peng の 5-Gaussian 近似** を使い、$1.5\text{–}2.5$ Å⁻¹ の間で同じ Mott–Bethe の裾へ滑らかに補間します。動力学計算でイオンのエントリが使われるのは、メインウィンドウの **オプション ▸ イオン散乱因子を使用** を有効にしたときだけです。既定では、イオンを割り当てた原子も動力学計算では中性原子として扱うので、$Z = 1\text{–}86$ では上の Temari の $f_e$ を使います。そもそも裾が要るのは、Gauss 和が $s \gtrsim 2$ Å⁻¹ で実際の散乱因子より急速に小さくなり（Gauss 型の裾は指数的に消えるが、実際の $f_e$ は $1/s^2$ の裾を持つ）、$s$ が $k_{vac}$ 程度（200 kV で約 40 Å⁻¹）に達する後方散乱では桁違いの過小評価になるためです。なお実装では、Mott–Bethe 側の $f_0(s)$ は当てはめ範囲外で負に発散し得るため $[0, Z]$ にクランプし、イオンのエントリでも中性原子の $f_0$ を使います（高 $s$ では電子雲は効かず核電荷だけが見えるため）。
 

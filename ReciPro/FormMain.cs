@@ -197,6 +197,13 @@ public partial class FormMain : FormBase
         set => toolStripMenuItemIonicScattering.Checked = value;
     }
 
+    // 261201Cl 追加 (B1): SAED・HRTEM・歳差 (PED) の吸収に、異方性の原子の変位テンソルをそのまま使うか。ON(既定) = Tensor、OFF = 従来 (反射の方向の B)。レジストリに保存。
+    public bool UseTensorAbsorption
+    {
+        get => toolStripMenuItemTensorAbsorption == null || toolStripMenuItemTensorAbsorption.Checked;
+        set => toolStripMenuItemTensorAbsorption.Checked = value;
+    }
+
     /// <summary>UseMillerBravais が有効かつ現在結晶が 4 指数対応の場合のみ true</summary>
     // 260607Cl: 起動時の Registry(Read) で UseMillerBravais が復元されると結晶ロード前に
     // CheckedChanged → UpdatePlaneIndices が走り、Crystal が null で NRE になっていた。null ガードを追加。
@@ -588,6 +595,7 @@ public partial class FormMain : FormBase
         //260613Cl イオン散乱因子: Registry 復元後に static モデルを確定させ、以降のユーザー操作では Σq 警告を出す (起動復元では出さない)。
         BetheMethod.ElasticIonModel = UseIonicScattering ? ElasticIonModel.IonFull : ElasticIonModel.Neutral;
         ionMenuReady = true;
+        BetheMethod.AnisotropicAbsorption = UseTensorAbsorption ? AnisotropicAbsorptionModel.Tensor : AnisotropicAbsorptionModel.DirectionalB; // 261201Cl 追加 (B1)
 
         // 260420Cl 追加: レジストリから復元した Bounds が画面外 (モニタ構成変更や最小化 Bounds=-32000 の残存) の場合にプライマリ画面へ再配置する (#55 関連)。
         WindowLocation.EnsureVisible(this);
@@ -799,6 +807,9 @@ public partial class FormMain : FormBase
 
             //260613Cl 動力学計算でイオン散乱因子 (Peng IonFull) を使うかどうか
             rw(() => UseIonicScattering);
+
+            //261201Cl 追加 (B1): 吸収に変位テンソルをそのまま使うかどうか (SAED・HRTEM・PED)
+            rw(() => UseTensorAbsorption);
 
             //260723Cl 外部マクロ命令の Named Pipe リスナーを有効にするか (commonDialog 生成後 = メニュー構築後のみ到達)
             rw(() => MacroPipeListenerEnabled);
@@ -2114,6 +2125,15 @@ public partial class FormMain : FormBase
                     ja ? "イオン散乱因子" : "Ionic scattering factor", MessageBoxButtons.OK, MessageBoxIcon.Information);
             }
         }
+    }
+
+    // 261201Cl 追加 (B1): 吸収の形の切替。BetheMethod.AnisotropicAbsorption は static で、SAED・HRTEM・PED が計算の始めに読む (固有解の使い回しの条件に入っている)。
+    //  ほかの計算 (CBED・STEM・EBSD など) と等方の結晶の値は変わらない。回折シミュレータが開いていれば描き直す (動力学の SAED・PED の反射を新しい形で計算する)
+    private void toolStripMenuItemTensorAbsorption_CheckedChanged(object sender, EventArgs e)
+    {
+        BetheMethod.AnisotropicAbsorption = UseTensorAbsorption ? AnisotropicAbsorptionModel.Tensor : AnisotropicAbsorptionModel.DirectionalB;
+        if (FormDiffractionSimulator != null && FormDiffractionSimulator.Visible)
+            FormDiffractionSimulator.Draw();
     }
 
     // 260428Cl 追加: ダークモード切替ハンドラ。レジストリに保存し、再起動を促す。

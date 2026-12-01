@@ -987,7 +987,9 @@ public partial class FormDiffractionSimulator : FormBase
             FormDiffractionSimulatorCBED.Visible ? FormDiffractionSimulatorCBED.MaxNumOfBloch : numericBoxNumOfBlochWave.ValueInteger,
             // c.Bethe.Surface.Tuple.ToString(), BetheMethod.ElasticIonModel, BetheMethod.AbsorptionElasticModel, BetheMethod.BeamCandidateCut, BetheMethod.BeamCandidateMultiplier, BetheMethod.BeamBoundaryTieMode)); // 261128Cl 変更前
             c.Bethe.Surface.Tuple.ToString(), BetheMethod.ElasticIonModel, BetheMethod.AbsorptionElasticModel, BetheMethod.BeamCandidateCut, BetheMethod.BeamCandidateMultiplier, BetheMethod.BeamBoundaryTieMode,
-            BetheMethod.ElasticFactorTable)); // 261128Cl 追加: 弾性の散乱因子の表も計算結果の鍵に
+            // BetheMethod.ElasticFactorTable)); // 261128Cl 追加: 弾性の散乱因子の表も計算結果の鍵に // 261201Cl 変更前
+            BetheMethod.ElasticFactorTable, // 261128Cl 追加: 弾性の散乱因子の表も計算結果の鍵に
+            BetheMethod.AnisotropicAbsorption, c.StructureVersion)); // 261201Cl 追加 (B1): 異方性の原子の吸収の形と、結晶の構造の版 (その場の編集の後、描き直す前の反射を今の結果として返さない)
     }
 
     /// <summary>回折スポットおよび指数ラベルの描画</summary>
@@ -1105,6 +1107,7 @@ public partial class FormDiffractionSimulator : FormBase
         string betheFailure = null; // 261118Cl 追加 (codex2 第 9 回): 動力学の計算の数値の失敗 (後の結晶の成功の時間で上書きしない)
         string mainCrystalFailure = null; // 261118Cl 追加 (codex2 第 10 回): 主の結晶 (formMain.Crystal、反射の表とマクロの SpotInfo の対象) の失敗
         BetheMethod.Beam[] mainCrystalBeams = null; // 261118Cl 追加 (codex2 第 11 回): 主の結晶の反射の写し
+        var startConditions = bethe && formMain.Crystal != null ? CurrentDynamicalConditions() : null; // 261201Cl 追加 (B1、codex2 第 31 回): 反射の条件は計算を始める前に控える (計算の間に設定・構造が変わったら、その反射を新しい条件の結果として返さない)
         foreach (var crystal in formMain.Crystals)
         {
             List<Vector3D> gVector;
@@ -1437,7 +1440,8 @@ public partial class FormDiffractionSimulator : FormBase
         MainCrystalDynamicalBeams = mainCrystalFailure == null && mainCrystalBeams != null
             ? [.. mainCrystalBeams.Select(b => new BetheMethod.Beam(b.Index, b.Vec, (b.Ureal, b.Uimag), (b.Q, b.P)) { Psi = b.Psi, intensity = b.intensity, Lenz = b.Lenz })]
             : null;
-        mainCrystalDynamicalConditions = bethe && formMain.Crystal != null ? CurrentDynamicalConditions() : null; // 261118Cl 追加 (codex2 第 12 回): 反射を計算した条件
+        // mainCrystalDynamicalConditions = bethe && formMain.Crystal != null ? CurrentDynamicalConditions() : null; // 261118Cl 追加 (codex2 第 12 回): 反射を計算した条件 // 261201Cl 変更前
+        mainCrystalDynamicalConditions = startConditions; // 261201Cl 変更
         if (radioButtonBeamBackLaue.Checked) // 261105Cl 追加 (監査 C17): Back Laue のダイレクトスポット (入射ビームの穴) は全結晶を描いた後に 1 回だけ描く (旧は 1 つ目の結晶のループ内)
         {
             var origin = ConvertReciprocalToDetector(new Vector3DBase(0, 0, 0)); // 261105Cl

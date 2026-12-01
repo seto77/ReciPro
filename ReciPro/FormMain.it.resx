@@ -200,6 +200,9 @@
   <data name="toolStripMenuItemUseMKL.Text" xml:space="preserve">
     <value>Scarica libreria MKL</value>
   </data>
+  <data name="toolStripMenuItemTensorAbsorption.Text" xml:space="preserve">
+    <value>Usa il tensore di spostamento completo per l'assorbimento (SAED, HRTEM, PED)</value>
+  </data>
   <data name="toolStripMenuItemIonicScattering.Text" xml:space="preserve">
     <value>Usa fattori di diffusione ionici</value>
   </data>
@@ -429,6 +432,13 @@ Se è specificato anche un indice di piano, quella direzione di piano è mostrat
   <data name="toolStripMenuItemUseMKL.ToolTipText" xml:space="preserve">
     <value>Scarica la libreria nativa Intel MKL (~55MB).
 Una volta scaricata, MKL viene usata automaticamente per i calcoli matriciali di grandi dimensioni.</value>
+  </data>
+  <data name="toolStripMenuItemTensorAbsorption.ToolTipText" xml:space="preserve">
+    <value>Per gli atomi con parametri di spostamento anisotropi, calcola l'assorbimento da diffusione diffusa termica
+con il tensore di spostamento completo nelle simulazioni SAED, HRTEM e di precessione (PED) (predefinito).
+Disattivato = metodo di assorbimento precedente, che usa il valore B lungo ogni riflessione; la matrice di assorbimento
+può allora avere autovalori negativi non fisici. Le simulazioni CBED, STEM ed EBSD, e i cristalli con parametri solo
+isotropi, non cambiano. Ricalcolare le immagini HRTEM e di potenziale dopo il cambio.</value>
   </data>
   <data name="toolStripMenuItemIonicScattering.ToolTipText" xml:space="preserve">
     <value>Usa i fattori di diffusione elettronica ionici (Peng completo) nei calcoli

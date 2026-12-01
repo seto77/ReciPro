@@ -203,6 +203,9 @@
   <data name="toolStripMenuItemUseMKL.Text" xml:space="preserve">
     <value>Télécharger la bibliothèque MKL</value>
   </data>
+  <data name="toolStripMenuItemTensorAbsorption.Text" xml:space="preserve">
+    <value>Utiliser le tenseur de déplacement complet pour l'absorption (SAED, HRTEM, PED)</value>
+  </data>
   <data name="toolStripMenuItemIonicScattering.Text" xml:space="preserve">
     <value>Utiliser les facteurs de diffusion ioniques</value>
   </data>
@@ -432,6 +435,13 @@ Si un indice de plan est également spécifié, cette direction de plan est affi
   <data name="toolStripMenuItemUseMKL.ToolTipText" xml:space="preserve">
     <value>Télécharge la bibliothèque native Intel MKL (~55 Mo).
 Une fois téléchargée, MKL est utilisée automatiquement pour les grands calculs matriciels.</value>
+  </data>
+  <data name="toolStripMenuItemTensorAbsorption.ToolTipText" xml:space="preserve">
+    <value>Pour les atomes à paramètres de déplacement anisotropes, calcule l'absorption par diffusion diffuse thermique
+avec le tenseur de déplacement complet dans les simulations SAED, HRTEM et de précession (PED) (par défaut).
+Désactivé = méthode d'absorption antérieure, qui utilise la valeur B dans la direction de chaque réflexion ; la matrice
+d'absorption peut alors avoir des valeurs propres négatives non physiques. Les simulations CBED, STEM et EBSD, et les
+cristaux à paramètres tous isotropes, ne changent pas. Recalculez les images HRTEM et de potentiel après le changement.</value>
   </data>
   <data name="toolStripMenuItemIonicScattering.ToolTipText" xml:space="preserve">
     <value>Utilise les facteurs de diffusion électronique ioniques (Peng complet) dans les calculs

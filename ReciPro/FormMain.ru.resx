@@ -209,6 +209,9 @@
   <data name="toolStripMenuItemUseMKL.Text" xml:space="preserve">
     <value>Скачать библиотеку MKL</value>
   </data>
+  <data name="toolStripMenuItemTensorAbsorption.Text" xml:space="preserve">
+    <value>Использовать полный тензор смещений в поглощении (SAED, HRTEM, PED)</value>
+  </data>
   <data name="toolStripMenuItemIonicScattering.Text" xml:space="preserve">
     <value>Использовать ионные факторы рассеяния</value>
   </data>
@@ -438,6 +441,13 @@ STEM — сканирующая просвечивающая электронн�
   <data name="toolStripMenuItemUseMKL.ToolTipText" xml:space="preserve">
     <value>Загружает нативную библиотеку Intel MKL (~55MB).
 После загрузки MKL автоматически используется для больших матричных расчётов.</value>
+  </data>
+  <data name="toolStripMenuItemTensorAbsorption.ToolTipText" xml:space="preserve">
+    <value>Для атомов с анизотропными параметрами смещения поглощение из-за теплового диффузного рассеяния
+в моделировании SAED, HRTEM и прецессии (PED) рассчитывается с полным тензором смещений (по умолчанию).
+Выкл. = прежний метод поглощения со значением B вдоль направления каждого рефлекса; матрица поглощения может
+тогда иметь нефизичные отрицательные собственные значения. Моделирование CBED, STEM и EBSD и кристаллы, у которых
+все параметры смещения изотропны, не меняются. После переключения пересчитайте изображения HRTEM и потенциала.</value>
   </data>
   <data name="toolStripMenuItemIonicScattering.ToolTipText" xml:space="preserve">
     <value>Использовать ионные (полные Peng) факторы электронного рассеяния в динамических

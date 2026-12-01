@@ -206,6 +206,9 @@
   <data name="toolStripMenuItemUseMKL.Text" xml:space="preserve">
     <value>Baixar biblioteca MKL</value>
   </data>
+  <data name="toolStripMenuItemTensorAbsorption.Text" xml:space="preserve">
+    <value>Usar o tensor de deslocamento completo na absorção (SAED, HRTEM, PED)</value>
+  </data>
   <data name="toolStripMenuItemIonicScattering.Text" xml:space="preserve">
     <value>Usar fatores de dispersão iônicos</value>
   </data>
@@ -435,6 +438,13 @@ Se um índice de plano também for especificado, essa direção de plano é most
   <data name="toolStripMenuItemUseMKL.ToolTipText" xml:space="preserve">
     <value>Baixa a biblioteca nativa Intel MKL (~55MB).
 Depois de baixada, o MKL é usado automaticamente em cálculos de matriz grandes.</value>
+  </data>
+  <data name="toolStripMenuItemTensorAbsorption.ToolTipText" xml:space="preserve">
+    <value>Para átomos com parâmetros de deslocamento anisotrópicos, calcula a absorção por espalhamento difuso térmico
+com o tensor de deslocamento completo nas simulações SAED, HRTEM e de precessão (PED) (padrão).
+Desativado = método de absorção anterior, que usa o valor B na direção de cada reflexão; a matriz de absorção pode
+então ter autovalores negativos não físicos. As simulações CBED, STEM e EBSD, e cristais com parâmetros apenas
+isotrópicos, não mudam. Recalcule as imagens HRTEM e de potencial após a troca.</value>
   </data>
   <data name="toolStripMenuItemIonicScattering.ToolTipText" xml:space="preserve">
     <value>Usa fatores de espalhamento de elétrons iônicos (Peng completo) nos cálculos

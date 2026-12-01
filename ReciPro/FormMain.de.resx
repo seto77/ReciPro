@@ -209,6 +209,9 @@
   <data name="toolStripMenuItemUseMKL.Text" xml:space="preserve">
     <value>MKL-Bibliothek herunterladen</value>
   </data>
+  <data name="toolStripMenuItemTensorAbsorption.Text" xml:space="preserve">
+    <value>Vollen Auslenkungstensor für die Absorption verwenden (SAED, HRTEM, PED)</value>
+  </data>
   <data name="toolStripMenuItemIonicScattering.Text" xml:space="preserve">
     <value>Ionische Streufaktoren verwenden</value>
   </data>
@@ -438,6 +441,13 @@ Wenn zusätzlich ein Ebenenindex angegeben ist, wird diese Ebenenrichtung nach o
   <data name="toolStripMenuItemUseMKL.ToolTipText" xml:space="preserve">
     <value>Lädt die native Intel-MKL-Bibliothek (ca. 55 MB) herunter.
 Nach dem Download wird MKL bei großen Matrixberechnungen automatisch verwendet.</value>
+  </data>
+  <data name="toolStripMenuItemTensorAbsorption.ToolTipText" xml:space="preserve">
+    <value>Berechnet für Atome mit anisotropen Auslenkungsparametern die Absorption durch thermisch diffuse Streuung
+in SAED-, HRTEM- und Präzessionssimulationen (PED) mit dem vollen Auslenkungstensor (Standard).
+Aus = frühere Absorptionsmethode mit dem B-Wert in Richtung jedes Reflexes; die Absorptionsmatrix kann dann
+unphysikalische negative Eigenwerte haben. CBED-, STEM- und EBSD-Simulationen sowie Kristalle mit ausschließlich
+isotropen Auslenkungsparametern ändern sich nicht. HRTEM- und Potentialbilder nach dem Umschalten neu berechnen.</value>
   </data>
   <data name="toolStripMenuItemIonicScattering.ToolTipText" xml:space="preserve">
     <value>Verwendet in dynamischen Rechnungen ionische (vollständige Peng) Elektronen-Streufaktoren

@@ -148,6 +148,7 @@
             toolStripSeparator11 = new System.Windows.Forms.ToolStripSeparator();
             toolStripMenuItemUseMillerBravais = new System.Windows.Forms.ToolStripMenuItem();
             toolStripMenuItemIonicScattering = new System.Windows.Forms.ToolStripMenuItem();
+            toolStripMenuItemTensorAbsorption = new System.Windows.Forms.ToolStripMenuItem();
             toolStripMenuItemUseMKL = new System.Windows.Forms.ToolStripMenuItem();
             toolStripMenuItemMacroPipeListener = new System.Windows.Forms.ToolStripMenuItem();
             toolStripSeparatorCapture = new System.Windows.Forms.ToolStripSeparator();
@@ -1040,7 +1041,7 @@
             // optionToolStripMenuItem
             // 
             captureExtender.SetCapture(optionToolStripMenuItem, true);
-            optionToolStripMenuItem.DropDownItems.AddRange(new System.Windows.Forms.ToolStripItem[] { toolTipToolStripMenuItem, toolStripMenuItemDarkMode, toolStripSeparator11, toolStripMenuItemUseMillerBravais, toolStripMenuItemIonicScattering, toolStripMenuItemUseMKL, toolStripMenuItemMacroPipeListener, toolStripSeparatorCapture, resetRegistryToolStripMenuItem, toolStripMenuItemDisableNative, disableOpneGLToolStripMenuItem, toolStripMenuItemDisableTextRendering, toolStripSeparator23, captureGUIToolStripMenuItem, powderDiffractionFunctionToolStripMenuItem });
+            optionToolStripMenuItem.DropDownItems.AddRange(new System.Windows.Forms.ToolStripItem[] { toolTipToolStripMenuItem, toolStripMenuItemDarkMode, toolStripSeparator11, toolStripMenuItemUseMillerBravais, toolStripMenuItemIonicScattering, toolStripMenuItemTensorAbsorption, toolStripMenuItemUseMKL, toolStripMenuItemMacroPipeListener, toolStripSeparatorCapture, resetRegistryToolStripMenuItem, toolStripMenuItemDisableNative, disableOpneGLToolStripMenuItem, toolStripMenuItemDisableTextRendering, toolStripSeparator23, captureGUIToolStripMenuItem, powderDiffractionFunctionToolStripMenuItem });
             optionToolStripMenuItem.Name = "optionToolStripMenuItem";
             resources.ApplyResources(optionToolStripMenuItem, "optionToolStripMenuItem");
             // 
@@ -1078,6 +1079,15 @@
             toolStripMenuItemIonicScattering.Name = "toolStripMenuItemIonicScattering";
             resources.ApplyResources(toolStripMenuItemIonicScattering, "toolStripMenuItemIonicScattering");
             toolStripMenuItemIonicScattering.CheckedChanged += toolStripMenuItemIonicScattering_CheckedChanged;
+            // 
+            // toolStripMenuItemTensorAbsorption
+            // 
+            toolStripMenuItemTensorAbsorption.Checked = true;
+            toolStripMenuItemTensorAbsorption.CheckOnClick = true;
+            toolStripMenuItemTensorAbsorption.CheckState = System.Windows.Forms.CheckState.Checked;
+            toolStripMenuItemTensorAbsorption.Name = "toolStripMenuItemTensorAbsorption";
+            resources.ApplyResources(toolStripMenuItemTensorAbsorption, "toolStripMenuItemTensorAbsorption");
+            toolStripMenuItemTensorAbsorption.CheckedChanged += toolStripMenuItemTensorAbsorption_CheckedChanged;
             // 
             // toolStripMenuItemUseMKL
             // 
@@ -1483,6 +1493,7 @@
         private System.Windows.Forms.ToolStripMenuItem toolStripMenuItemMacroPipeListener; // 260723Cl 追加
         private System.Windows.Forms.ToolStripMenuItem toolStripMenuItemUseMKL;
         private System.Windows.Forms.ToolStripMenuItem toolStripMenuItemIonicScattering; // 260613Cl 追加
+        private System.Windows.Forms.ToolStripMenuItem toolStripMenuItemTensorAbsorption; // 261201Cl 追加 (B1)
         private System.Windows.Forms.ToolStripMenuItem toolStripMenuItemDarkMode; // 260428Cl 追加
         private System.Windows.Forms.ToolStripMenuItem toolStripMenuItemUseMillerBravais;                                                                 // 260421Cl 追加
         private System.Windows.Forms.ToolStripSeparator toolStripSeparatorCapture; // 260323Cl 追加

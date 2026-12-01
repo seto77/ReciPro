@@ -459,8 +459,17 @@ v2</value>
     <value>Intel MKL ネイティブライブラリ (約55MB) をダウンロードします。
 ダウンロード後は大規模な行列計算で自動的に使用されます。</value>
   </data>
+  <data name="toolStripMenuItemTensorAbsorption.Text" xml:space="preserve">
+    <value>吸収に原子変位テンソルをそのまま使う (SAED・HRTEM・PED)</value>
+  </data>
   <data name="toolStripMenuItemIonicScattering.Text" xml:space="preserve">
     <value>イオン散乱因子を使用</value>
+  </data>
+  <data name="toolStripMenuItemTensorAbsorption.ToolTipText" xml:space="preserve">
+    <value>異方性の原子変位パラメータを持つ原子の、熱散漫散乱による吸収を、SAED・HRTEM・歳差 (PED) の計算で、
+変位テンソルをそのまま使って求める (既定)。OFF = 従来の吸収の方法 (反射ごとに、その方向の B を使う。
+吸収の行列に、物理的でない負の固有値が現れることがある)。CBED・STEM・EBSD の計算と、変位パラメータが
+すべて等方性の結晶は変わらない。切り替えた後、HRTEM とポテンシャルの像は計算し直す。</value>
   </data>
   <data name="toolStripMenuItemIonicScattering.ToolTipText" xml:space="preserve">
     <value>動力学計算で中性原子の代わりにイオン (完全 Peng) の

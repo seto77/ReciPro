@@ -3497,6 +3497,19 @@ crystals show four-index Miller-Bravais indices.</value>
     <value>Use ionic (full Peng) electron scattering factors in dynamical
 calculations instead of neutral atoms. Off = neutral-atom IAM with Kirkland factors (default).</value>
   </data>
+  <data name="toolStripMenuItemTensorAbsorption.Size" type="System.Drawing.Size, System.Drawing">
+    <value>397, 22</value>
+  </data>
+  <data name="toolStripMenuItemTensorAbsorption.Text" xml:space="preserve">
+    <value>Use the full displacement tensor for absorption (SAED, HRTEM, PED)</value>
+  </data>
+  <data name="toolStripMenuItemTensorAbsorption.ToolTipText" xml:space="preserve">
+    <value>For atoms with anisotropic displacement parameters, calculate the absorption by thermal diffuse scattering
+from the full displacement tensor in SAED, HRTEM and precession (PED) simulations (default).
+Off = the earlier absorption method, which uses the B value along each reflection; the absorption matrix can then
+have unphysical negative eigenvalues. The CBED, STEM and EBSD simulations, and crystals with only isotropic
+displacement parameters, do not change. Calculate HRTEM and potential images again after switching.</value>
+  </data>
   <data name="toolStripMenuItemUseMKL.Size" type="System.Drawing.Size, System.Drawing">
     <value>397, 22</value>
   </data>
@@ -4353,6 +4366,12 @@ Note: when enabled, any process of the same user can execute macro code in ReciP
     <value>toolStripMenuItemIonicScattering</value>
   </data>
   <data name="&gt;&gt;toolStripMenuItemIonicScattering.Type" xml:space="preserve">
+    <value>System.Windows.Forms.ToolStripMenuItem, System.Windows.Forms, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </data>
+  <data name="&gt;&gt;toolStripMenuItemTensorAbsorption.Name" xml:space="preserve">
+    <value>toolStripMenuItemTensorAbsorption</value>
+  </data>
+  <data name="&gt;&gt;toolStripMenuItemTensorAbsorption.Type" xml:space="preserve">
     <value>System.Windows.Forms.ToolStripMenuItem, System.Windows.Forms, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
   </data>
   <data name="&gt;&gt;toolStripMenuItemUseMKL.Name" xml:space="preserve">
