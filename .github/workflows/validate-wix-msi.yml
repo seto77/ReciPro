@@ -262,7 +262,7 @@ jobs:
           if ($prods.Count -ne 1) { throw "expected exactly 1 product after upgrade (ARP must be replaced), got $($prods.Count): $($prods | ConvertTo-Json -Compress)" }
           if ($prods[0].Version -ne '${{ steps.version.outputs.test_product_version }}') { throw "upgraded version mismatch: $($prods[0].Version)" }
           Write-Host "upgraded: v$($prods[0].Version) $($prods[0].Code)"
-          foreach ($f in 'ReciPro.exe','Crystallography.Native.dll','Crystallography.Native.avx2.dll','Crystallography.Native.avx512.dll','initial.xml','AMCSD.cdb3','LICENSE.rtf','REQUIREMENT.rtf') {
+          foreach ($f in 'ReciPro.exe','Crystallography.Native.dll','Crystallography.Native.avx2.dll','Crystallography.Native.avx512.dll','initial.xml','AMCSD.cdb4','LICENSE.rtf','REQUIREMENT.rtf') {
             if (-not (Test-Path "$appDir\$f")) { throw "upgrade: $f missing in install dir" }
           }
           if (-not (Test-Path $desktopLnk)) { throw "upgrade: desktop shortcut missing" }

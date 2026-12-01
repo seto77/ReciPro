@@ -3,7 +3,7 @@
 O **Banco de dados de cristais** oferece funções para pesquisar e importar estruturas cristalinas de duas fontes, selecionáveis com as caixas de seleção **AMCSD** e **COD**:
 
 - **AMCSD** : o [American Mineralogist Crystal Structure Database](https://www.rruff.net/) incluído (mais de 20.000 estruturas).
-- **COD** : o [Crystallography Open Database](https://www.crystallography.net/cod/). Como o arquivo é grande, ele não é incluído no instalador; o arquivo do banco de dados é baixado automaticamente na primeira utilização. Quando o arquivo é atualizado no servidor, você é solicitado a baixá-lo novamente.
+- **COD** : o [Crystallography Open Database](https://www.crystallography.net/cod/). Como o arquivo é grande, ele não é incluído no instalador; o arquivo do banco de dados é baixado automaticamente na primeira utilização. Se o arquivo no servidor for mais recente, ele é baixado novamente sem perguntar.
 
 Por favor, cite as seguintes referências ao utilizar esses bancos de dados.
 

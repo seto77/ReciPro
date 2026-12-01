@@ -3,7 +3,7 @@
 **결정 데이터베이스**는 **AMCSD** 및 **COD** 확인란으로 선택할 수 있는 두 가지 출처에서 결정 구조를 검색하고 가져오는 기능을 제공합니다.
 
 - **AMCSD** : 기본 포함된 [American Mineralogist Crystal Structure Database](https://www.rruff.net/) (20,000개 이상의 구조).
-- **COD** : [Crystallography Open Database](https://www.crystallography.net/cod/). 파일이 크기 때문에 설치 프로그램에는 포함되어 있지 않습니다. 데이터베이스 파일은 처음 사용할 때 자동으로 다운로드됩니다. 서버에서 파일이 갱신되면 다시 다운로드하라는 메시지가 표시됩니다.
+- **COD** : [Crystallography Open Database](https://www.crystallography.net/cod/). 파일이 크기 때문에 설치 프로그램에는 포함되어 있지 않습니다. 데이터베이스 파일은 처음 사용할 때 자동으로 다운로드됩니다. 서버의 파일이 더 최신이면 확인 없이 다시 다운로드합니다.
 
 이 데이터베이스를 사용할 때는 다음 참고 문헌을 인용해 주십시오.
 

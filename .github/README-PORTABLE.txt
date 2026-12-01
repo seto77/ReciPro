@@ -18,7 +18,7 @@ How to run
 
 3. Do not run ReciPro.exe directly from inside the ZIP viewer.
    Extract the full folder first so that the native compute libraries
-   (Crystallography.Native*.dll), the crystal database (AMCSD.cdb3),
+   (Crystallography.Native*.dll), the crystal database (AMCSD.cdb4),
    and the other data files remain next to ReciPro.exe.
 
 Runtime

@@ -3,7 +3,7 @@
 **晶體資料庫**提供從兩個來源搜尋與匯入晶體結構的功能，可透過 **AMCSD** 與 **COD** 核取方塊選擇：
 
 - **AMCSD**：內建的 [American Mineralogist Crystal Structure Database](https://www.rruff.net/)（超過 20,000 筆結構）。
-- **COD**：[Crystallography Open Database](https://www.crystallography.net/cod/)。由於檔案龐大，並未隨安裝程式一併提供；資料庫檔案會在首次使用時自動下載。當伺服器上的檔案更新時，系統會提示您重新下載。
+- **COD**：[Crystallography Open Database](https://www.crystallography.net/cod/)。由於檔案龐大，並未隨安裝程式一併提供；資料庫檔案會在首次使用時自動下載。伺服器上的檔案較新時，會直接重新下載，不再詢問。
 
 使用這些資料庫時，請引用下列參考文獻。
 

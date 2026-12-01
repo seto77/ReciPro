@@ -580,7 +580,8 @@ public partial class FormMain : FormBase
 
         commonDialog.Progress = ("Now Loading...Setting crystal database.", 0.90);
         //AMCSDをコピー
-        File.Copy(appPath + "AMCSD.cdb3", UserAppDataPath + "AMCSD.cdb3", true);
+        // File.Copy(appPath + "AMCSD.cdb3", UserAppDataPath + "AMCSD.cdb3", true); // 261201Cl 変更前
+        File.Copy(appPath + "AMCSD.cdb4", UserAppDataPath + "AMCSD.cdb4", true); // 261201Cl 変更 (cdb4)
 
         //UserAppDataPathに空フォルダがあったら削除
         foreach (var dir in Directory.GetDirectories(UserAppDataPath))

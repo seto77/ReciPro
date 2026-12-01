@@ -1,0 +1,24 @@
+{
+  "runtimeOptions": {
+    "tfm": "net11.0",
+    "frameworks": [
+      {
+        "name": "Microsoft.NETCore.App",
+        "version": "11.0.0"
+      },
+      {
+        "name": "Microsoft.WindowsDesktop.App",
+        "version": "11.0.0"
+      }
+    ],
+    "configProperties": {
+      "System.GC.DynamicAdaptationMode": 0,
+      "System.GC.Server": true,
+      "System.Reflection.Metadata.MetadataUpdater.IsSupported": false,
+      "System.Runtime.Serialization.EnableUnsafeBinaryFormatterSerialization": false,
+      "System.Runtime.TieredCompilation": true,
+      "System.Runtime.TieredPGO": true,
+      "CSWINRT_USE_WINDOWS_UI_XAML_PROJECTIONS": false
+    }
+  }
+}

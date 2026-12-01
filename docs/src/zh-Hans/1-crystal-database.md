@@ -3,7 +3,7 @@
 **晶体数据库** 提供从两个来源搜索并导入晶体结构的功能，可通过 **AMCSD** 和 **COD** 复选框进行选择：
 
 - **AMCSD** ：随软件捆绑的 [American Mineralogist Crystal Structure Database](https://www.rruff.net/)（超过 20,000 个结构）。
-- **COD** ：[Crystallography Open Database](https://www.crystallography.net/cod/)。由于文件较大，它不随安装程序一起捆绑；数据库文件会在首次使用时自动下载。当该文件在服务器上更新时，会提示您重新下载。
+- **COD** ：[Crystallography Open Database](https://www.crystallography.net/cod/)。由于文件较大，它不随安装程序一起捆绑；数据库文件会在首次使用时自动下载。服务器上的文件较新时，会直接重新下载，不再询问。
 
 使用这些数据库时，请引用以下文献。
 

@@ -3,7 +3,7 @@
 Die **Kristalldatenbank** bietet Funktionen zum Suchen und Importieren von Kristallstrukturen aus zwei Quellen, die über die Kontrollkästchen **AMCSD** und **COD** ausgewählt werden:
 
 - **AMCSD** : die mitgelieferte [American Mineralogist Crystal Structure Database](https://www.rruff.net/) (mehr als 20.000 Strukturen).
-- **COD** : die [Crystallography Open Database](https://www.crystallography.net/cod/). Da die Datei groß ist, wird sie nicht mit dem Installationsprogramm mitgeliefert; die Datenbankdatei wird bei der ersten Verwendung automatisch heruntergeladen. Wenn die Datei auf dem Server aktualisiert wird, werden Sie aufgefordert, sie erneut herunterzuladen.
+- **COD** : die [Crystallography Open Database](https://www.crystallography.net/cod/). Da die Datei groß ist, wird sie nicht mit dem Installationsprogramm mitgeliefert; die Datenbankdatei wird bei der ersten Verwendung automatisch heruntergeladen. Ist die Datei auf dem Server neuer, wird sie ohne Rückfrage erneut heruntergeladen.
 
 Bitte zitieren Sie die folgenden Referenzen, wenn Sie diese Datenbanken verwenden.
 

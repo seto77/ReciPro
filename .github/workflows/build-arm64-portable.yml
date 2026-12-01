@@ -179,7 +179,7 @@ jobs:
           # 必須ファイルの存在検査 (方針 §6.3。欠落は「ビルド緑・実行時死亡」型なのでここで止める)。
           # 260611Cl single-file 化に伴い改訂: ランタイム (coreclr/hostfxr 等)・libxrl・glfw は exe に埋め込まれ、
           # 外に残るのは ReciPro.exe + 外置き native (Crystallography.Native.dll) + コンテンツのみ
-          $required = @("ReciPro.exe", "Crystallography.Native.dll", "AMCSD.cdb3", "initial.xml")
+          $required = @("ReciPro.exe", "Crystallography.Native.dll", "AMCSD.cdb4", "initial.xml")
           foreach ($f in $required) {
             if (-not (Test-Path (Join-Path $publishDir $f))) { throw "Required file missing from publish output: $f" }
           }
