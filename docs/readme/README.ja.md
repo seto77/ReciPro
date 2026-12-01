@@ -38,7 +38,7 @@
 ## インストール
 
 * [*ReciPro-setup.msi*](https://github.com/seto77/ReciPro/releases/latest/download/ReciPro-setup.msi)（最新版への直接リンク）をダウンロードして実行してください。[リリースページ](https://github.com/seto77/ReciPro/releases/latest) からも入手できます。（v.4.939までは *ReciProSetup.msi* という名前でした。）
-* *ReciPro* は ***.Net Desktop Runtime 10.0***（***.Net Runtime 10.0*** ではありません）がインストールされたWindows OSで動作します。ランタイムは [こちら](https://dotnet.microsoft.com/download/dotnet/10.0) から入手できます。
+* *ReciPro* は ***.Net Desktop Runtime 11.0***（***.Net Runtime 11.0*** ではありません）がインストールされたWindows OSで動作します。ランタイムは [こちら](https://dotnet.microsoft.com/download/dotnet/11.0) から入手できます。
 * 権限が制限されたPCなどでインストーラを実行できない場合は、**ポータブル版ZIP** パッケージ（*ReciPro-v.X.XXX.zip*）もリリースページで配布しています。自己完結型で、インストールも.NETランタイムも不要です。解凍して実行するだけで使えます。
 * *ReciPro* は **MITライセンス** で配布されています（誰でも自由に使用・改変・再配布できます）。
 * コード署名の状況とインストーラの検証方法については [コード署名ポリシー](../../CODE_SIGNING.md) をご覧ください。
@@ -70,7 +70,7 @@ v.4.942以降、リリース成果物（*ReciPro-setup.msi* インストーラ�
 *ReciPro* が行うネットワーク接続は、ユーザーが自ら開始する任意のダウンロードのみであり、いずれもユーザーのデータをアップロードすることはありません。
 
 * **更新の確認**（メニューコマンド）: インストール済みのバージョンと最新のGitHubリリースを比較し、ユーザーが選択した場合に公式の [GitHub Releases](https://github.com/seto77/ReciPro/releases/latest) ページから新しいインストーラをダウンロードします。
-* **CODデータベース**（Crystallography Open Database）: 初回使用時に著者のGitHubミラーからダウンロード（約880 MB）し、以降はオフラインで使用します。
+* **CODデータベース**（Crystallography Open Database）: 読み込むときに著者のGitHubミラーにある小さな見出しを確かめ、手元に無い、または最新でない場合だけダウンロードします（約970 MB）。手元のデータベースはオフラインでも使えます。
 * **Intel MKLライブラリ**（任意の高速化）: *Use MKL* オプションを有効にした場合のみ [nuget.org](https://www.nuget.org/) からダウンロード（約55 MB）し、動力学的回折計算を高速化します。
 
 同梱のAMCSDデータベースとすべての中核機能は、完全にオフラインで動作します。
@@ -85,11 +85,11 @@ v.4.942以降、リリース成果物（*ReciPro-setup.msi* インストーラ�
 ### 結晶データベース
 
 * **AMCSD**（American Mineralogist Crystal Structure Database）: 21,000件を超える結晶構造を内蔵しており、インストール直後から利用できます。
-  * データベースは高度に圧縮されており（約5 MB）、インストールファイルに含まれているため、オフライン環境でも利用できます。
+  * データベースは高度に圧縮されており（約7.5 MB）、インストールファイルに含まれているため、オフライン環境でも利用できます。
   * 名称、化学組成、格子定数、密度、対称性、含まれる元素で結晶を検索できます。
   * 文献: [Downs & Hall-Wallace, 2003, *American Mineralogist* **88**, 247-250](https://www.geo.arizona.edu/xtal/group/pdf/am88_247.pdf)
-* **COD**（Crystallography Open Database）: 有機結晶を含む約525,000件の結晶構造も利用できます。
-  * 初回使用時に自動的にダウンロードされ（約880 MB）、以降はオフラインで利用できます。
+* **COD**（Crystallography Open Database）: 有機結晶を含む約535,000件の結晶構造も利用できます。
+  * 読み込むときに、手元に無い、または最新でない場合は自動的にダウンロードします（約970 MB）。手元のデータベースはオフラインでも利用できます。
   * 文献: [Gražulis et al., 2009, *J. Appl. Cryst.* **42**, 726-729](https://doi.org/10.1107/S0021889809016690); [Gražulis et al., 2012, *Nucleic Acids Res.* **40**, D420-D427](https://doi.org/10.1093/nar/gkr900)
 * CIF形式・AMC形式ファイルの読み込みと書き出しに対応。
 
@@ -155,7 +155,7 @@ v.4.942以降、リリース成果物（*ReciPro-setup.msi* インストーラ�
   * **ベーテ固有値法**: ブロッホ固有状態の固有値・固有ベクトルを行列対角化により求めます。試料厚さを変化させる場合に適しています。
   * **散乱行列法**: パデ近似を用いたスケーリング・スクエアリング法により行列指数関数を直接計算します。単一の厚さを高速に計算する場合に適しています。
 * 最速のアルゴリズムと最適な数学ライブラリ（Eigen、Intel MKL、Math.NET）が自動的に選択されます。
-* 熱散漫散乱（TDS）の吸収ポテンシャルは、高速化のため解析的に計算されます。
+* 熱散漫散乱（TDS）の吸収ポテンシャルを考慮します。異方性の原子変位パラメータでは、SAED・HRTEM・PED は変位テンソルをそのまま使います。
 
 * **SAED**（制限視野電子回折）: 動力学的散乱効果を含む平行ビーム電子回折のシミュレーション。
 * **PED**（歳差電子回折）: 歳差角と方位角分解能を指定してPEDパターンをシミュレーションします。結晶構造解析や、準運動学的なPED条件の最適化に有用です。

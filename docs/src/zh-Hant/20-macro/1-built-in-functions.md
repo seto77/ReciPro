@@ -12,7 +12,7 @@ ReciPro 巨集中可用的類別與函式完整參考。
 | `File.GetFileName()` | 顯示檔案選擇對話方塊，傳回所選路徑 |
 | `File.GetFileNames()` | 顯示多檔案選擇對話方塊，傳回路徑清單 |
 | `File.ReadCrystalList(filename)` | 載入晶體清單檔 (*.xml)；省略 `filename` 則開啟對話方塊 |
-| `File.ReadCrystal(filename)` | 載入 CIF/AMC 晶體檔；省略 `filename` 則開啟對話方塊 |
+| `File.ReadCrystal(filename)` | 載入 CIF/AMC 晶體檔；省略 `filename` 則開啟對話方塊。若指定的檔案無法讀取，巨集會以錯誤停止，目前的晶體維持不變 |
 | `File.ExportAsCIF(filename)` | 將目前晶體匯出為 CIF；省略 `filename` 則開啟對話方塊 |
 | `File.ReadText(filename)` | 以 UTF-8 讀取文字檔並以字串傳回；省略 `filename` 則開啟對話方塊。與 `Crystal.LoadCifText()` / `SaveText()` 搭配使用 |
 | `File.SaveText(textData, filename)` | 將文字資料儲存到檔案；以 UTF-8 寫出 `textData`，省略 `filename` 則開啟儲存對話方塊 |

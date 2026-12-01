@@ -12,7 +12,7 @@ Referencia completa de las clases y funciones disponibles en las macros de ReciP
 | `File.GetFileName()` | Mostrar el diálogo de selección de archivo y devolver la ruta elegida |
 | `File.GetFileNames()` | Mostrar el diálogo de selección de múltiples archivos y devolver la lista de rutas |
 | `File.ReadCrystalList(filename)` | Cargar un archivo de lista de cristales (*.xml); omite `filename` para abrir un diálogo |
-| `File.ReadCrystal(filename)` | Cargar un archivo de cristal CIF/AMC; omite `filename` para abrir un diálogo |
+| `File.ReadCrystal(filename)` | Cargar un archivo de cristal CIF/AMC; omite `filename` para abrir un diálogo. Si el archivo indicado no se puede leer, la macro se detiene con un error y el cristal actual no cambia |
 | `File.ExportAsCIF(filename)` | Exportar el cristal actual como CIF; omite `filename` para abrir un diálogo |
 | `File.ReadText(filename)` | Leer un archivo de texto como UTF-8 y devolverlo como cadena; omite `filename` para abrir un diálogo. Se combina con `Crystal.LoadCifText()` / `SaveText()` |
 | `File.SaveText(textData, filename)` | Guardar datos de texto en un archivo; escribe `textData` en UTF-8 y, si se omite `filename`, abre un diálogo de guardado |

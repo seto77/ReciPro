@@ -25,7 +25,7 @@ Runtime
 -------
 
 This portable package is self-contained for Windows x64. A separate .NET
-Desktop Runtime 10 installation is not required: the .NET runtime and most
+Desktop Runtime 11 installation is not required: the .NET runtime and most
 libraries are embedded inside ReciPro.exe (single-file publish), which is
 why the folder contains only a handful of files. When Microsoft releases
 .NET runtime security updates, this package should be rebuilt and
@@ -43,7 +43,7 @@ when OpenGL initialization fails.
 
 On Windows on ARM devices this x64 package runs under the built-in x64
 emulation; an experimental native ARM64 portable package
-(ReciPro-*-arm64.zip) is also available on the
+(ReciPro-v.*_arm64.zip) is also available on the
 GitHub Releases page. (260612Cl)
 
 Notes for managed PCs

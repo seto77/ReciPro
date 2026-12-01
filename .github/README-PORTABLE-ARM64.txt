@@ -18,7 +18,7 @@ How to run
    the downloaded ZIP -> Properties -> check "Unblock" -> OK, before
    extracting. In PowerShell the same can be done with:
 
-     Unblock-File .\ReciPro-*-arm64.zip
+     Unblock-File .\ReciPro-v.*_arm64.zip
 
    If you already extracted a blocked ZIP, unblock the extracted files:
 

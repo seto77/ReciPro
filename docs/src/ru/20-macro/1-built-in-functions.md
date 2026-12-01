@@ -12,7 +12,7 @@
 | `File.GetFileName()` | Показать диалог выбора файла, вернуть выбранный путь |
 | `File.GetFileNames()` | Показать диалог выбора нескольких файлов, вернуть список путей |
 | `File.ReadCrystalList(filename)` | Загрузить файл списка кристаллов (*.xml); без `filename` откроется диалог |
-| `File.ReadCrystal(filename)` | Загрузить файл кристалла CIF/AMC; без `filename` откроется диалог |
+| `File.ReadCrystal(filename)` | Загрузить файл кристалла CIF/AMC; без `filename` откроется диалог. Если указанный файл не удаётся прочитать, макрос останавливается с ошибкой, а текущий кристалл не меняется |
 | `File.ExportAsCIF(filename)` | Экспортировать текущий кристалл как CIF; без `filename` откроется диалог |
 | `File.ReadText(filename)` | Прочитать текстовый файл как UTF-8 и вернуть строкой; без `filename` откроется диалог. Используется в паре с `Crystal.LoadCifText()` / `SaveText()` |
 | `File.SaveText(textData, filename)` | Сохранить текстовые данные в файл; записывает `textData` в UTF-8, без `filename` откроется диалог сохранения |

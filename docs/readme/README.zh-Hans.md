@@ -38,7 +38,7 @@
 ## 安装
 
 * 下载 [*ReciPro-setup.msi*](https://github.com/seto77/ReciPro/releases/latest/download/ReciPro-setup.msi)（最新版本的直接链接）并运行。也可在[发布页面](https://github.com/seto77/ReciPro/releases/latest)找到。（v.4.939 之前，安装程序名为 *ReciProSetup.msi*。）
-* *ReciPro* 需要在安装了 ***.Net Desktop Runtime 10.0***（不是 ***.Net Runtime 10.0***）的 Windows 系统上运行，运行时可从[此处](https://dotnet.microsoft.com/download/dotnet/10.0)安装。
+* *ReciPro* 需要在安装了 ***.Net Desktop Runtime 11.0***（不是 ***.Net Runtime 11.0***）的 Windows 系统上运行，运行时可从[此处](https://dotnet.microsoft.com/download/dotnet/11.0)安装。
 * 如果无法运行安装程序（例如在权限受限的电脑上），发布页面还提供 **便携版 ZIP** 包（*ReciPro-v.X.XXX.zip*）：自包含，无需安装、无需 .NET 运行时，解压即可运行。
 * *ReciPro* 以 **MIT 许可证**发布（任何人都可自由使用、修改和再分发）。
 * 有关代码签名状态与安装程序验证方法，请参阅[代码签名策略](../../CODE_SIGNING.md)。
@@ -70,7 +70,7 @@
 *ReciPro* 建立的唯一网络连接是用户主动发起的可选下载，其中没有任何操作会上传您的数据：
 
 * **检查更新**（菜单命令）：将已安装版本与最新的 GitHub 发布版本进行比较，若您选择更新，则从官方 [GitHub Releases](https://github.com/seto77/ReciPro/releases/latest) 页面下载新的安装程序。
-* **COD 数据库**（Crystallography Open Database）：首次使用时从作者的 GitHub 镜像下载（约 880 MB），之后即可离线使用。
+* **COD 数据库**（Crystallography Open Database）：读取时检查作者的 GitHub 镜像上的一个小型文件头，仅当本地不存在或不是最新时才下载数据库（约 970 MB）；本地数据库也可离线使用。
 * **Intel MKL 库**（可选加速）：仅在启用 *Use MKL* 选项时，从 [nuget.org](https://www.nuget.org/) 下载（约 55 MB），用于加速动力学衍射计算。
 
 随附的 AMCSD 数据库以及所有核心功能均可完全离线工作。
@@ -85,11 +85,11 @@
 ### 晶体数据库
 
 * **AMCSD**（American Mineralogist Crystal Structure Database）：内置 21,000 余种晶体结构，安装后即可使用。
-  * 数据库经过高度压缩（约 5 MB）并包含在安装文件中，因此在离线环境下也可使用。
+  * 数据库经过高度压缩（约 7.5 MB）并包含在安装文件中，因此在离线环境下也可使用。
   * 可按名称、化学组成、点阵参数、密度、对称性以及所含元素检索晶体。
   * 参考文献：[Downs & Hall-Wallace, 2003, *American Mineralogist* **88**, 247-250](https://www.geo.arizona.edu/xtal/group/pdf/am88_247.pdf)
-* **COD**（Crystallography Open Database）：另可使用约 525,000 种晶体结构，包括有机晶体。
-  * 首次使用时自动下载（约 880 MB），之后可离线使用。
+* **COD**（Crystallography Open Database）：另可使用约 535,000 种晶体结构，包括有机晶体。
+  * 读取时，若本地不存在或不是最新则自动下载（约 970 MB）；本地数据库可离线使用。
   * 参考文献：[Gražulis et al., 2009, *J. Appl. Cryst.* **42**, 726-729](https://doi.org/10.1107/S0021889809016690)；[Gražulis et al., 2012, *Nucleic Acids Res.* **40**, D420-D427](https://doi.org/10.1093/nar/gkr900)
 * 支持 CIF 与 AMC 格式文件的导入/导出。
 
@@ -155,7 +155,7 @@
   * **Bethe 本征值法**：通过矩阵对角化求布洛赫本征态的本征值/本征矢，适合改变试样厚度的情形。
   * **散射矩阵法**：采用缩放平方法结合 Padé 近似直接计算矩阵指数，适合单一厚度的快速计算。
 * 自动选择最快的算法与最合适的数学库（Eigen、Intel MKL 或 Math.NET）。
-* 热漫散射（TDS）吸收势采用解析方法计算，以获得高性能。
+* 计入热漫散射（TDS）吸收势；对于各向异性原子位移参数，SAED、HRTEM 和 PED 直接使用位移张量。
 
 * **SAED**（选区电子衍射）：包含动力学散射效应的平行束电子衍射模拟。
 * **PED**（进动电子衍射）：通过指定进动角与方位角分辨率模拟 PED 图样。可用于晶体结构分析以及准运动学 PED 条件的优化。

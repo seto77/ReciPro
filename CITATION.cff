@@ -175,8 +175,8 @@ references:
     year: 2009
     doi: "10.1107/S0021889809016690"
     notes: >-
-      Cite when using the COD crystal database, which ReciPro downloads on first
-      use rather than bundling. COD asks that further papers be cited as well -
+      Cite when using the COD crystal database, which ReciPro downloads on
+      demand rather than bundling. COD asks that further papers be cited as well -
       see https://www.crystallography.net/cod/citing.html .
   - type: article
     title: >-

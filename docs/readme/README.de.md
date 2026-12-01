@@ -38,7 +38,7 @@ Sie können bei Bedarf auch das Software-Repository selbst zitieren:
 ## Installation
 
 * Laden Sie [*ReciPro-setup.msi*](https://github.com/seto77/ReciPro/releases/latest/download/ReciPro-setup.msi) herunter (direkter Link zur neuesten Version) und führen Sie die Datei aus. Sie finden sie auch auf der [Releases-Seite](https://github.com/seto77/ReciPro/releases/latest). (Bis v.4.939 hieß der Installer *ReciProSetup.msi*.)
-* *ReciPro* läuft unter Windows mit ***.Net Desktop Runtime 10.0*** (NICHT ***.Net Runtime 10.0***); diese kann [hier](https://dotnet.microsoft.com/download/dotnet/10.0) installiert werden.
+* *ReciPro* läuft unter Windows mit ***.Net Desktop Runtime 11.0*** (NICHT ***.Net Runtime 11.0***); diese kann [hier](https://dotnet.microsoft.com/download/dotnet/11.0) installiert werden.
 * Falls Sie keinen Installer ausführen können (z. B. auf PCs mit eingeschränkten Rechten), steht auf der Releases-Seite auch ein **portables ZIP-Paket** (*ReciPro-v.X.XXX.zip*) bereit: eigenständig, ohne Installation und ohne .NET-Runtime — einfach entpacken und starten.
 * *ReciPro* wird unter der **MIT-Lizenz** vertrieben (frei für alle zur Nutzung, Änderung und Weitergabe).
 * Informationen zur Codesignatur und zur Überprüfung des Installers finden Sie unter [Codesignatur-Richtlinie](../../CODE_SIGNING.md).
@@ -70,7 +70,7 @@ Seit v.4.942 werden die Release-Artefakte (der Installer *ReciPro-setup.msi* und
 Die einzigen Netzwerkverbindungen von *ReciPro* sind optionale, von der Nutzerin bzw. dem Nutzer angestoßene Downloads; keine davon lädt Ihre Daten hoch:
 
 * **Auf Updates prüfen** (Menübefehl): vergleicht Ihre installierte Version mit dem neuesten GitHub-Release und lädt auf Wunsch den neuen Installer von der offiziellen Seite [GitHub Releases](https://github.com/seto77/ReciPro/releases/latest) herunter.
-* **COD-Datenbank** (Crystallography Open Database): wird bei der ersten Verwendung (~880 MB) vom GitHub-Spiegel des Autors heruntergeladen und danach offline genutzt.
+* **COD-Datenbank** (Crystallography Open Database): beim Laden prüft ReciPro eine kleine Kopfdatei auf dem GitHub-Spiegel des Autors und lädt die Datenbank (~970 MB) nur herunter, wenn die lokale Kopie fehlt oder nicht aktuell ist; die lokale Kopie ist auch offline nutzbar.
 * **Intel-MKL-Bibliothek** (optionale Beschleunigung): wird nur bei aktivierter Option *Use MKL* von [nuget.org](https://www.nuget.org/) heruntergeladen (~55 MB), um Berechnungen zur dynamischen Beugung zu beschleunigen.
 
 Die mitgelieferte AMCSD-Datenbank und alle Kernfunktionen arbeiten vollständig offline.
@@ -85,11 +85,11 @@ Die mitgelieferte AMCSD-Datenbank und alle Kernfunktionen arbeiten vollständig 
 ### Kristalldatenbank
 
 * **AMCSD** (American Mineralogist Crystal Structure Database): Über 21.000 Kristallstrukturen sind integriert und unmittelbar nach der Installation verfügbar.
-  * Die Datenbank ist stark komprimiert (~5 MB) und in der Installationsdatei enthalten, sodass sie auch in Offline-Umgebungen zur Verfügung steht.
+  * Die Datenbank ist stark komprimiert (~7,5 MB) und in der Installationsdatei enthalten, sodass sie auch in Offline-Umgebungen zur Verfügung steht.
   * Kristalle lassen sich nach Name, chemischer Zusammensetzung, Gitterparametern, Dichte, Symmetrie und enthaltenen Elementen suchen.
   * Referenz: [Downs & Hall-Wallace, 2003, *American Mineralogist* **88**, 247-250](https://www.geo.arizona.edu/xtal/group/pdf/am88_247.pdf)
-* **COD** (Crystallography Open Database): ~525.000 Kristallstrukturen einschließlich organischer Kristalle sind ebenfalls verfügbar.
-  * Wird bei der ersten Verwendung automatisch heruntergeladen (~880 MB) und ist danach offline nutzbar.
+* **COD** (Crystallography Open Database): ~535.000 Kristallstrukturen einschließlich organischer Kristalle sind ebenfalls verfügbar.
+  * Wird beim Laden automatisch heruntergeladen (~970 MB), wenn die lokale Kopie fehlt oder nicht aktuell ist; die lokale Kopie ist offline nutzbar.
   * Referenzen: [Gražulis et al., 2009, *J. Appl. Cryst.* **42**, 726-729](https://doi.org/10.1107/S0021889809016690); [Gražulis et al., 2012, *Nucleic Acids Res.* **40**, D420-D427](https://doi.org/10.1093/nar/gkr900)
 * Import und Export von Dateien im CIF- und AMC-Format.
 
@@ -155,7 +155,7 @@ Die mitgelieferte AMCSD-Datenbank und alle Kernfunktionen arbeiten vollständig 
   * **Bethe-Eigenwertmethode**: Matrixdiagonalisierung für Eigenwerte/Eigenvektoren der Bloch-Eigenzustände. Geeignet, wenn die Probendicke variiert wird.
   * **Streumatrix-Methode**: Direkte Berechnung von Matrixexponentialen mit dem Scaling-and-Squaring-Verfahren und Padé-Approximation. Geeignet für schnelle Berechnungen bei einer einzelnen Dicke.
 * Der schnellste Algorithmus und die jeweils beste mathematische Bibliothek (Eigen, Intel MKL oder Math.NET) werden automatisch ausgewählt.
-* Das Absorptionspotential der thermisch diffusen Streuung (TDS) wird aus Performance-Gründen analytisch berechnet.
+* Das Absorptionspotential der thermisch diffusen Streuung (TDS) wird berücksichtigt; bei anisotropen Auslenkungsparametern verwenden SAED, HRTEM und PED den vollen Auslenkungstensor.
 
 * **SAED** (Feinbereichs-Elektronenbeugung): Simulation der Elektronenbeugung mit parallelem Strahl unter Berücksichtigung dynamischer Streueffekte.
 * **PED** (Präzessions-Elektronenbeugung): Simuliert PED-Aufnahmen durch Angabe von Präzessionswinkel und azimutaler Winkelauflösung. Nützlich für die Kristallstrukturanalyse und die Optimierung quasi-kinematischer PED-Bedingungen.

@@ -96,7 +96,7 @@ Consequences:
 |------|--------|
 | Name | American Mineralogist Crystal Structure Database (AMCSD) |
 | Bundled or downloaded | **Bundled** — `AMCSD.cdb4` (~7.5 MB; single-file Brotli + MemoryPack compressed; proprietary `.cdb4` format, not raw AMC/CIF). Shipped via `ReciPro.csproj` `<Content Include="AMCSD.cdb4">` and copied to the user app-data folder at startup. |
-| Content | "Over 21,000 crystal structures" (README); AMCSD DB last updated 2025/12/10 (per `Version.cs`). |
+| Content | "Over 21,000 crystal structures" (README); 21,588 structures; the database was rebuilt from the AMCSD source on 2026-12-02 (`.cdb4`, with powder diffraction lines). |
 | Upstream URL | http://rruff.geo.arizona.edu/AMS/amcsd.php |
 | Required citation | Downs, R. T. & Hall-Wallace, M. (2003). The American Mineralogist Crystal Structure Database. *American Mineralogist*, **88**, 247-250. (Already cited in README, both manuals, and this file.) |
 | Signed by ReciPro? | N/A (data file, not code) — ships inside the ReciPro-signed installer. |
@@ -107,7 +107,7 @@ Consequences:
 | Item | Detail |
 |------|--------|
 | Name | Crystallography Open Database (COD) |
-| Bundled or downloaded | **Downloaded on demand**, NOT bundled. More than 880 MB (about 535,000 structures), fetched into the user app-data folder when COD is loaded and the local copy is missing or is not the latest. Same proprietary `.cdb4` (Brotli + MemoryPack) format as AMCSD, re-packaged by the author. |
+| Bundled or downloaded | **Downloaded on demand**, NOT bundled. About 970 MB (about 535,000 structures), fetched into the user app-data folder when COD is loaded and the local copy is missing or is not the latest. Same proprietary `.cdb4` (Brotli + MemoryPack) format as AMCSD, re-packaged by the author. |
 | Download source | The **author's own GitHub mirror**: `https://github.com/seto77/CSManager/raw/master/COD/` (downloads `COD.cdb4` manifest, then parallel-downloads split parts `COD/COD.000 … COD.NNN`). Not streamed live from crystallography.net. |
 | Upstream URL | https://www.crystallography.net/cod/ |
 | License | COD data are released to the **public domain** / open terms; redistribution (including the author's CSManager mirror) is **permitted**. |
@@ -121,7 +121,7 @@ Consequences:
 |------|-------------------|--------|
 | X-ray atomic scattering factors | Waasmaier & Kirfel (1995) *Acta Cryst.* **A51**, 416-431 (also RHF/HF analytic forms, International Tables-style) | Cited in `AtomStatic.cs`. Also used (2026-08-11) as the f_x in the Mott-Bethe high-s tail of the electron absorptive (TDS) scattering factor. |
 | Electron scattering factors | Peng et al. (1996, 1998) | Cited in `AtomStatic.cs`. |
-| Electron scattering factors (Lorentzian + Gaussian) | Kirkland, E. J. (2010) *Advanced Computing in Electron Microscopy*, 2nd ed., Springer, Appendix C | Compiled into `AtomStatic.cs` as an alternative parameterization; also served (2026-08-11) as the independent high-s referee when the Peng-to-Mott-Bethe join of the absorptive tail was chosen. |
+| Electron scattering factors (Lorentzian + Gaussian) | Kirkland, E. J. (2010) *Advanced Computing in Electron Microscopy*, 2nd ed., Springer, Appendix C | Compiled into `AtomStatic.cs`; the default elastic scattering factors of neutral atoms in the electron calculations (from v.4.955, ions use Peng et al.); also served (2026-08-11) as the independent high-s referee when the Peng-to-Mott-Bethe join of the absorptive tail was chosen. |
 | X-ray and electron scattering factors (first-principles, **not** a fit) | Temari dataset-factors v2.0.0 — see "Atomic scattering factor tables" below. | **Not hardcoded**: embedded binary resource `Crystallography.TemariFactors.bin`, read by `AtomStatic.TemariScattering`. Offered in FormBeamInteraction alongside Waasmaier-Kirfel (X-ray) and Peng / Kirkland / 8-Gaussian (electron). |
 | Neutron coherent scattering lengths | Updated (2026-05-31) from the `periodictable` 2.1.0 neutron scattering table (`b_c`, fm), which is reproduced from Rauch, H. & Waschkowski, W. (2003). "Neutron Scattering Lengths" in *ILL Neutron Data Booklet*, 2nd ed., A.-J. Dianoux & G. Lander (eds.), pp. 1.1-1 to 1.1-17, with newer corrections/measurements noted by the `periodictable` project. Complex imaginary parts are derived in the same way as `periodictable`: `b_c - i sigma_a/(2000 lambda)` at lambda = 1.798 Å. See https://periodictable.readthedocs.io/en/latest/api/nsf.html. | Compiled into `AtomStatic.cs`; no runtime dependency on `periodictable`. Previous Sears (1992) / NIST NCNR values were replaced to avoid mixing old and newer recommended tables. |
 | X-ray mass / linear absorption coefficients | NIST FFAST (Chantler), http://www.nist.gov/pml/data/ffast/index.cfm | Public-domain US-gov data; attribution recommended. |

@@ -46,7 +46,7 @@ com $\mathbf U_j$ o tensor de deslocamento e $\mathbf g$ o vetor da rede recípr
 
 $$\langle u^2\rangle = \frac{3\hbar^2}{M k_B \Theta_D}\left[\frac14 + \left(\frac{T}{\Theta_D}\right)^2\!\int_0^{\Theta_D/T}\frac{x}{e^x-1}\,dx\right],$$
 
-de modo que $B$ aumenta com a temperatura e diminui para átomos pesados. O ReciPro usa diretamente os $B_j$ tabulados ou informados, em vez de calculá-los. Como $T_j$ multiplica o fator de espalhamento, a aba **Fatores de dispersão** pode aplicar o mesmo amortecimento $e^{-Bs^2}$ às curvas plotadas. O amortecimento cresce com a temperatura e com $s$, razão pela qual o espalhamento térmico difuso (intensidade retirada dos feixes de Bragg coerentes e redistribuída em um fundo difuso) alimenta o potencial absortivo na teoria dinâmica ([Apêndice A3](../a3-bloch-wave/index.md)).
+de modo que $B$ aumenta com a temperatura e diminui para átomos pesados. O ReciPro usa diretamente os $B_j$ tabulados ou informados, em vez de calculá-los. Um $B_j$ negativo (um $U_\mathrm{iso}$ negativo, ou um tensor anisotrópico que não é definido positivo na direção do vetor de espalhamento) é tratado como 0, de modo que $T_j$ nunca ultrapassa 1 (cálculos cinemáticos e dinâmicos, a partir da v.4.955). Como $T_j$ multiplica o fator de espalhamento, a aba **Fatores de dispersão** pode aplicar o mesmo amortecimento $e^{-Bs^2}$ às curvas plotadas. O amortecimento cresce com a temperatura e com $s$, razão pela qual o espalhamento térmico difuso (intensidade retirada dos feixes de Bragg coerentes e redistribuída em um fundo difuso) alimenta o potencial absortivo na teoria dinâmica ([Apêndice A3](../a3-bloch-wave/index.md)).
 
 ---
 

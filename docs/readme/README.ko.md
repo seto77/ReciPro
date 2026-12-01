@@ -38,7 +38,7 @@
 ## 설치
 
 * [*ReciPro-setup.msi*](https://github.com/seto77/ReciPro/releases/latest/download/ReciPro-setup.msi)(최신 버전 직접 링크)를 내려받아 실행하세요. [릴리스 페이지](https://github.com/seto77/ReciPro/releases/latest)에서도 찾을 수 있습니다. (v.4.939 까지는 설치 파일 이름이 *ReciProSetup.msi* 였습니다.)
-* *ReciPro* 는 ***.Net Desktop Runtime 10.0***(***.Net Runtime 10.0*** 이 아님)이 설치된 Windows에서 동작하며, 런타임은 [여기](https://dotnet.microsoft.com/download/dotnet/10.0)에서 설치할 수 있습니다.
+* *ReciPro* 는 ***.Net Desktop Runtime 11.0***(***.Net Runtime 11.0*** 이 아님)이 설치된 Windows에서 동작하며, 런타임은 [여기](https://dotnet.microsoft.com/download/dotnet/11.0)에서 설치할 수 있습니다.
 * 권한이 제한된 PC 등에서 설치 프로그램을 실행할 수 없는 경우, 릴리스 페이지에서 **포터블 ZIP** 패키지(*ReciPro-v.X.XXX.zip*)도 제공합니다. 자체 완결형이며 설치도 .NET 런타임도 필요 없이 압축을 풀고 실행하기만 하면 됩니다.
 * *ReciPro* 는 **MIT 라이선스**로 배포됩니다(누구나 자유롭게 사용·수정·재배포할 수 있습니다).
 * 코드 서명 현황과 설치 파일 검증 방법은 [코드 서명 정책](../../CODE_SIGNING.md)을 참고하세요.
@@ -70,7 +70,7 @@ v.4.942 부터 릴리스 산출물(*ReciPro-setup.msi* 설치 파일과 포터�
 *ReciPro* 가 수행하는 네트워크 연결은 사용자가 직접 시작하는 선택적 다운로드뿐이며, 어느 것도 사용자의 데이터를 업로드하지 않습니다.
 
 * **업데이트 확인**(메뉴 명령): 설치된 버전과 최신 GitHub 릴리스를 비교하고, 사용자가 선택하면 공식 [GitHub Releases](https://github.com/seto77/ReciPro/releases/latest) 페이지에서 새 설치 파일을 내려받습니다.
-* **COD 데이터베이스**(Crystallography Open Database): 최초 사용 시 개발자의 GitHub 미러에서 내려받고(약 880 MB), 이후에는 오프라인으로 사용합니다.
+* **COD 데이터베이스**(Crystallography Open Database): 불러올 때 개발자의 GitHub 미러에 있는 작은 헤더를 확인하여, 로컬에 없거나 최신이 아닌 경우에만 데이터베이스(약 970 MB)를 내려받습니다. 로컬 데이터베이스는 오프라인에서도 사용할 수 있습니다.
 * **Intel MKL 라이브러리**(선택적 가속): *Use MKL* 옵션을 켠 경우에만 [nuget.org](https://www.nuget.org/)에서 내려받아(약 55 MB) 동력학적 회절 계산을 가속합니다.
 
 내장된 AMCSD 데이터베이스와 모든 핵심 기능은 완전히 오프라인으로 동작합니다.
@@ -85,11 +85,11 @@ v.4.942 부터 릴리스 산출물(*ReciPro-setup.msi* 설치 파일과 포터�
 ### 결정 데이터베이스
 
 * **AMCSD**(American Mineralogist Crystal Structure Database): 21,000종 이상의 결정 구조가 내장되어 있어 설치 직후부터 사용할 수 있습니다.
-  * 데이터베이스는 고도로 압축되어 있고(약 5 MB) 설치 파일에 포함되므로 오프라인 환경에서도 사용할 수 있습니다.
+  * 데이터베이스는 고도로 압축되어 있고(약 7.5 MB) 설치 파일에 포함되므로 오프라인 환경에서도 사용할 수 있습니다.
   * 이름, 화학 조성, 격자 상수, 밀도, 대칭성, 포함 원소로 결정을 검색할 수 있습니다.
   * 참고 문헌: [Downs & Hall-Wallace, 2003, *American Mineralogist* **88**, 247-250](https://www.geo.arizona.edu/xtal/group/pdf/am88_247.pdf)
-* **COD**(Crystallography Open Database): 유기 결정을 포함한 약 525,000종의 결정 구조도 이용할 수 있습니다.
-  * 최초 사용 시 자동으로 내려받으며(약 880 MB), 이후에는 오프라인으로 이용할 수 있습니다.
+* **COD**(Crystallography Open Database): 유기 결정을 포함한 약 535,000종의 결정 구조도 이용할 수 있습니다.
+  * 불러올 때 로컬에 없거나 최신이 아니면 자동으로 내려받습니다(약 970 MB). 로컬 데이터베이스는 오프라인에서도 이용할 수 있습니다.
   * 참고 문헌: [Gražulis et al., 2009, *J. Appl. Cryst.* **42**, 726-729](https://doi.org/10.1107/S0021889809016690); [Gražulis et al., 2012, *Nucleic Acids Res.* **40**, D420-D427](https://doi.org/10.1093/nar/gkr900)
 * CIF 및 AMC 형식 파일의 가져오기/내보내기를 지원합니다.
 
@@ -155,7 +155,7 @@ v.4.942 부터 릴리스 산출물(*ReciPro-setup.msi* 설치 파일과 포터�
   * **베테 고유값법**: 블로흐 고유 상태의 고유값·고유 벡터를 행렬 대각화로 구합니다. 시료 두께를 변화시킬 때 적합합니다.
   * **산란 행렬법**: 파데 근사를 이용한 스케일링·제곱법으로 행렬 지수를 직접 계산합니다. 단일 두께를 빠르게 계산할 때 적합합니다.
 * 가장 빠른 알고리즘과 최적의 수학 라이브러리(Eigen, Intel MKL, Math.NET)가 자동으로 선택됩니다.
-* 열확산 산란(TDS) 흡수 퍼텐셜은 높은 성능을 위해 해석적으로 계산됩니다.
+* 열확산 산란(TDS) 흡수 퍼텐셜을 고려합니다. 이방성 변위 파라미터의 경우 SAED·HRTEM·PED는 변위 텐서를 그대로 사용합니다.
 
 * **SAED**(제한 시야 전자 회절): 동력학적 산란 효과를 포함한 평행 빔 전자 회절 시뮬레이션.
 * **PED**(세차 전자 회절): 세차각과 방위각 분해능을 지정해 PED 패턴을 시뮬레이션합니다. 결정 구조 해석과 준운동학적 PED 조건 최적화에 유용합니다.

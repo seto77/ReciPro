@@ -12,7 +12,7 @@ Referência completa das classes e funções disponíveis nas macros do ReciPro.
 | `File.GetFileName()` | Exibir diálogo de seleção de arquivo, retornar o caminho selecionado |
 | `File.GetFileNames()` | Exibir diálogo de seleção de múltiplos arquivos, retornar a lista de caminhos |
 | `File.ReadCrystalList(filename)` | Carregar um arquivo de lista de cristais (*.xml); omita `filename` para abrir um diálogo |
-| `File.ReadCrystal(filename)` | Carregar um arquivo de cristal CIF/AMC; omita `filename` para abrir um diálogo |
+| `File.ReadCrystal(filename)` | Carregar um arquivo de cristal CIF/AMC; omita `filename` para abrir um diálogo. Se o arquivo indicado não puder ser lido, a macro para com um erro e o cristal atual não muda |
 | `File.ExportAsCIF(filename)` | Exportar o cristal atual como CIF; omita `filename` para abrir um diálogo |
 | `File.ReadText(filename)` | Ler um arquivo de texto como UTF-8 e devolvê-lo como string; omita `filename` para abrir um diálogo. Combina com `Crystal.LoadCifText()` / `SaveText()` |
 | `File.SaveText(textData, filename)` | Salvar dados de texto em um arquivo; grava `textData` em UTF-8 e, se `filename` for omitido, abre um diálogo de salvamento |

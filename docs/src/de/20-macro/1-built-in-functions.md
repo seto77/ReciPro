@@ -12,7 +12,7 @@ Vollständige Referenz der in ReciPro-Makros verfügbaren Klassen und Funktionen
 | `File.GetFileName()` | Dateiauswahldialog anzeigen, gewählten Pfad zurückgeben |
 | `File.GetFileNames()` | Mehrfachdateiauswahldialog anzeigen, Liste der Pfade zurückgeben |
 | `File.ReadCrystalList(filename)` | Eine Kristalllistendatei (*.xml) laden; ohne `filename` öffnet sich ein Dialog |
-| `File.ReadCrystal(filename)` | Eine CIF-/AMC-Kristalldatei laden; ohne `filename` öffnet sich ein Dialog |
+| `File.ReadCrystal(filename)` | Eine CIF-/AMC-Kristalldatei laden; ohne `filename` öffnet sich ein Dialog. Kann die angegebene Datei nicht gelesen werden, bricht das Makro mit einem Fehler ab und der aktuelle Kristall bleibt unverändert |
 | `File.ExportAsCIF(filename)` | Den aktuellen Kristall als CIF exportieren; ohne `filename` öffnet sich ein Dialog |
 | `File.ReadText(filename)` | Textdatei als UTF-8 lesen und als Zeichenkette zurückgeben; ohne `filename` öffnet sich ein Dialog. Passt zu `Crystal.LoadCifText()` / `SaveText()` |
 | `File.SaveText(textData, filename)` | Textdaten in eine Datei speichern; schreibt `textData` als UTF-8, ohne `filename` öffnet sich ein Speicherdialog |

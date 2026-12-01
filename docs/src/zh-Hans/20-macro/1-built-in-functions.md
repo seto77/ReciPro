@@ -12,7 +12,7 @@ ReciPro 宏中可用的类与函数完整参考。
 | `File.GetFileName()` | 显示文件选择对话框，返回所选路径 |
 | `File.GetFileNames()` | 显示多文件选择对话框，返回路径列表 |
 | `File.ReadCrystalList(filename)` | 加载晶体列表文件 (*.xml)；省略 `filename` 则打开对话框 |
-| `File.ReadCrystal(filename)` | 加载 CIF/AMC 晶体文件；省略 `filename` 则打开对话框 |
+| `File.ReadCrystal(filename)` | 加载 CIF/AMC 晶体文件；省略 `filename` 则打开对话框。若指定的文件无法读取，宏将报错并停止，当前晶体保持不变 |
 | `File.ExportAsCIF(filename)` | 将当前晶体导出为 CIF；省略 `filename` 则打开对话框 |
 | `File.ReadText(filename)` | 以 UTF-8 读取文本文件并作为字符串返回；省略 `filename` 则打开对话框。与 `Crystal.LoadCifText()` / `SaveText()` 配合使用 |
 | `File.SaveText(textData, filename)` | 将文本数据保存到文件；以 UTF-8 写出 `textData`，省略 `filename` 则打开保存对话框 |

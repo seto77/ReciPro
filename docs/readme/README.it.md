@@ -38,7 +38,7 @@ Se opportuno, è possibile citare anche il repository del software:
 ## Installazione
 
 * Scarica [*ReciPro-setup.msi*](https://github.com/seto77/ReciPro/releases/latest/download/ReciPro-setup.msi) (collegamento diretto alla versione più recente) ed eseguilo. Lo trovi anche nella [pagina delle versioni](https://github.com/seto77/ReciPro/releases/latest). (Fino alla v.4.939 il programma di installazione si chiamava *ReciProSetup.msi*.)
-* *ReciPro* funziona su Windows con ***.Net Desktop Runtime 10.0*** (NON ***.Net Runtime 10.0***), installabile da [qui](https://dotnet.microsoft.com/download/dotnet/10.0).
+* *ReciPro* funziona su Windows con ***.Net Desktop Runtime 11.0*** (NON ***.Net Runtime 11.0***), installabile da [qui](https://dotnet.microsoft.com/download/dotnet/11.0).
 * Se non puoi eseguire un programma di installazione (ad esempio su PC con permessi limitati), nella pagina delle versioni è disponibile anche un pacchetto **ZIP portatile** (*ReciPro-v.X.XXX.zip*): autosufficiente, senza installazione e senza runtime .NET — basta estrarlo ed eseguirlo.
 * *ReciPro* è distribuito con **licenza MIT** (chiunque può usarlo, modificarlo e ridistribuirlo liberamente).
 * Per lo stato della firma del codice e la verifica del programma di installazione, vedi la [politica di firma del codice](../../CODE_SIGNING.md).
@@ -70,7 +70,7 @@ Dalla v.4.942 gli artefatti di rilascio (il programma di installazione *ReciPro-
 Le uniche connessioni di rete effettuate da *ReciPro* sono download facoltativi avviati dall'utente e nessuno di essi carica i tuoi dati:
 
 * **Controlla aggiornamenti** (comando di menu): confronta la versione installata con l'ultima release su GitHub e, se lo desideri, scarica il nuovo programma di installazione dalla pagina ufficiale [GitHub Releases](https://github.com/seto77/ReciPro/releases/latest).
-* **Banca dati COD** (Crystallography Open Database): scaricata al primo utilizzo (~880 MB) dal mirror GitHub dell'autore e poi usata offline.
+* **Banca dati COD** (Crystallography Open Database): al caricamento ReciPro controlla una piccola intestazione sul mirror GitHub dell'autore e scarica la banca dati (~970 MB) solo se la copia locale manca o non è aggiornata; la copia locale funziona anche offline.
 * **Libreria Intel MKL** (accelerazione facoltativa): scaricata (~55 MB) da [nuget.org](https://www.nuget.org/) solo se attivi l'opzione *Use MKL*, per velocizzare i calcoli di diffrazione dinamica.
 
 La banca dati AMCSD inclusa e tutte le funzioni principali funzionano interamente offline.
@@ -85,11 +85,11 @@ La banca dati AMCSD inclusa e tutte le funzioni principali funzionano interament
 ### Banca dati cristallografica
 
 * **AMCSD** (American Mineralogist Crystal Structure Database): oltre 21.000 strutture cristalline integrate e disponibili subito dopo l'installazione.
-  * La banca dati è fortemente compressa (~5 MB) ed è inclusa nel file di installazione, quindi è utilizzabile anche in ambienti offline.
+  * La banca dati è fortemente compressa (~7,5 MB) ed è inclusa nel file di installazione, quindi è utilizzabile anche in ambienti offline.
   * I cristalli si possono cercare per nome, composizione chimica, parametri reticolari, densità, simmetria ed elementi contenuti.
   * Riferimento: [Downs & Hall-Wallace, 2003, *American Mineralogist* **88**, 247-250](https://www.geo.arizona.edu/xtal/group/pdf/am88_247.pdf)
-* **COD** (Crystallography Open Database): sono disponibili anche circa 525.000 strutture cristalline, inclusi cristalli organici.
-  * Scaricata automaticamente al primo utilizzo (~880 MB) e successivamente disponibile offline.
+* **COD** (Crystallography Open Database): sono disponibili anche circa 535.000 strutture cristalline, inclusi cristalli organici.
+  * Scaricata automaticamente (~970 MB) al caricamento se la copia locale manca o non è aggiornata; la copia locale è disponibile offline.
   * Riferimenti: [Gražulis et al., 2009, *J. Appl. Cryst.* **42**, 726-729](https://doi.org/10.1107/S0021889809016690); [Gražulis et al., 2012, *Nucleic Acids Res.* **40**, D420-D427](https://doi.org/10.1093/nar/gkr900)
 * Importazione ed esportazione di file in formato CIF e AMC.
 
@@ -155,7 +155,7 @@ La banca dati AMCSD inclusa e tutte le funzioni principali funzionano interament
   * **Metodo degli autovalori di Bethe**: diagonalizzazione matriciale per autovalori/autovettori degli autostati di Bloch. Adatto quando si varia lo spessore del campione.
   * **Metodo della matrice di scattering**: calcolo diretto degli esponenziali di matrice con il metodo scaling and squaring e approssimazione di Padé. Adatto per calcoli rapidi a spessore singolo.
 * L'algoritmo più veloce e la libreria matematica migliore (Eigen, Intel MKL o Math.NET) vengono selezionati automaticamente.
-* Il potenziale di assorbimento dovuto allo scattering diffuso termico (TDS) è calcolato analiticamente per garantire prestazioni elevate.
+* Il potenziale di assorbimento dovuto allo scattering diffuso termico (TDS) è incluso; con parametri di spostamento anisotropi, SAED, HRTEM e PED usano il tensore di spostamento completo.
 
 * **SAED** (diffrazione elettronica ad area selezionata): simulazione della diffrazione elettronica a fascio parallelo con effetti di scattering dinamico.
 * **PED** (diffrazione elettronica in precessione): simula figure PED specificando l'angolo di precessione e la risoluzione angolare azimutale. Utile per l'analisi strutturale e per ottimizzare condizioni PED quasi cinematiche.

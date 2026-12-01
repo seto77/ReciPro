@@ -46,7 +46,7 @@ con $\mathbf U_j$ el tensor de desplazamiento y $\mathbf g$ el vector de la red 
 
 $$\langle u^2\rangle = \frac{3\hbar^2}{M k_B \Theta_D}\left[\frac14 + \left(\frac{T}{\Theta_D}\right)^2\!\int_0^{\Theta_D/T}\frac{x}{e^x-1}\,dx\right],$$
 
-de modo que $B$ aumenta con la temperatura y disminuye para los átomos pesados. ReciPro emplea directamente los $B_j$ tabulados o introducidos en lugar de calcularlos. Dado que $T_j$ multiplica al factor de dispersión, la pestaña **Factores de dispersión** puede aplicar el mismo amortiguamiento $e^{-Bs^2}$ a las curvas representadas. El amortiguamiento crece con la temperatura y con $s$, razón por la cual la dispersión térmica difusa (intensidad sustraída de los haces de Bragg coherentes y redistribuida en un fondo difuso) alimenta el potencial absortivo en la teoría dinámica ([Apéndice A3](../a3-bloch-wave/index.md)).
+de modo que $B$ aumenta con la temperatura y disminuye para los átomos pesados. ReciPro emplea directamente los $B_j$ tabulados o introducidos en lugar de calcularlos. Un $B_j$ negativo (un $U_\mathrm{iso}$ negativo, o un tensor anisótropo que no es definido positivo en la dirección del vector de dispersión) se trata como 0, de modo que $T_j$ nunca supera 1 (cálculos cinemáticos y dinámicos, desde la v.4.955). Dado que $T_j$ multiplica al factor de dispersión, la pestaña **Factores de dispersión** puede aplicar el mismo amortiguamiento $e^{-Bs^2}$ a las curvas representadas. El amortiguamiento crece con la temperatura y con $s$, razón por la cual la dispersión térmica difusa (intensidad sustraída de los haces de Bragg coherentes y redistribuida en un fondo difuso) alimenta el potencial absortivo en la teoría dinámica ([Apéndice A3](../a3-bloch-wave/index.md)).
 
 ---
 

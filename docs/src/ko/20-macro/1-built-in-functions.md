@@ -12,7 +12,7 @@ ReciPro 매크로에서 사용할 수 있는 클래스와 함수의 전체 레�
 | `File.GetFileName()` | 파일 선택 대화 상자를 표시하고 선택한 경로를 반환 |
 | `File.GetFileNames()` | 다중 파일 선택 대화 상자를 표시하고 경로 목록을 반환 |
 | `File.ReadCrystalList(filename)` | 결정 목록 파일(*.xml)을 불러오기. `filename` 을 생략하면 대화 상자를 연다 |
-| `File.ReadCrystal(filename)` | CIF/AMC 결정 파일을 불러오기. `filename` 을 생략하면 대화 상자를 연다 |
+| `File.ReadCrystal(filename)` | CIF/AMC 결정 파일을 불러오기. `filename` 을 생략하면 대화 상자를 연다. 지정한 파일을 읽을 수 없으면 오류로 매크로를 중단하며 현재 결정은 그대로이다 |
 | `File.ExportAsCIF(filename)` | 현재 결정을 CIF로 내보내기. `filename` 을 생략하면 대화 상자를 연다 |
 | `File.ReadText(filename)` | 텍스트 파일을 UTF-8 로 읽어 문자열로 반환. `filename` 을 생략하면 대화 상자를 연다. `Crystal.LoadCifText()` / `SaveText()` 와 짝으로 사용 |
 | `File.SaveText(textData, filename)` | 텍스트 데이터를 파일에 저장. `textData` 를 UTF-8 로 기록하며, `filename` 을 생략하면 저장 대화 상자를 연다 |
