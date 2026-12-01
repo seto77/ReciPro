@@ -4135,11 +4135,13 @@ public partial class FormEBSD : FormBase
             // 261128Cl 変更 (作者の決定 11-28、弾性の散乱因子の表の既定を Kirkland に = 版 261128): 261127 も NOTE に入れ、替わった中身を版ごとに並べる
             //   旧: info.PhysicsVersion is "261118" or "261124" && MasterPatternFile.PhysicsVersion == "261127"、文 = "(now 261127). The default beam-candidate enumeration changed in 261127. …"
             + (info.PhysicsVersion == MasterPatternFile.PhysicsVersion ? ""
-                : info.PhysicsVersion is "261118" or "261124" or "261127" && MasterPatternFile.PhysicsVersion == "261128"
-                    ? $" | NOTE: made with physics version {info.PhysicsVersion} (now 261128)."
-                      + (info.PhysicsVersion == "261127" ? "" : " The default beam-candidate enumeration changed in 261127. At a fixed beam count, the selected reflections and intensities can change.")
-                      + " The elastic scattering factors of neutral atoms changed from Peng (1996) to Kirkland (2010) in 261128 (closer to relativistic Dirac-Hartree-Fock, especially at high angles)."
-                      + " Rebuild with matching settings for quantitative comparison."
+                // 261201Cl 変更 (作者の決定 12-01、負の B を 0 とみなす = 版 261201): 261128 も NOTE に入れ、その変更が効く結晶を書く (旧の 2 行の条件は is "261118" or "261124" or "261127" && == "261128"、文は (now 261128))
+                : info.PhysicsVersion is "261118" or "261124" or "261127" or "261128" && MasterPatternFile.PhysicsVersion == "261201"
+                    ? $" | NOTE: made with physics version {info.PhysicsVersion} (now 261201)."
+                      + " Since 261201, a negative B (an anisotropic displacement tensor that is negative along a reflection) is treated as 0 in the dynamical calculation; for this change, build again only if the crystal has one."
+                      + (info.PhysicsVersion is "261127" or "261128" ? "" : " The default beam-candidate enumeration changed in 261127. At a fixed beam count, the selected reflections and intensities can change.")
+                      + (info.PhysicsVersion == "261128" ? "" : " The elastic scattering factors of neutral atoms changed from Peng (1996) to Kirkland (2010) in 261128 (closer to relativistic Dirac-Hartree-Fock, especially at high angles)."
+                      + " Rebuild with matching settings for quantitative comparison.") // 261201Cl 変更: 261128 のファイルには出さない
                       + (info.PhysicsVersion == "261118" ? " Also, if the crystal uses hexagonal axes with a [210] or [120] two-fold axis (or a mirror or glide plane normal to it)"
                         + " and anisotropic displacement parameters, build again before quantitative comparison." : "")
                       + (MasterPatternFile.FingerprintIncludesIonModel(info) ? "" : " Files of this version do not record the elastic ion model (Neutral or ion); build again if it may differ from the current one.") // 261125Cl 追加: 旧い指紋はイオン模型を含まない (今の模型が中性でも出す。codex2 の査読 L2 §1)
