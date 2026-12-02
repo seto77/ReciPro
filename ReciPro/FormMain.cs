@@ -584,9 +584,16 @@ public partial class FormMain : FormBase
         File.Copy(appPath + "AMCSD.cdb4", UserAppDataPath + "AMCSD.cdb4", true); // 261201Cl 変更 (cdb4)
 
         //UserAppDataPathに空フォルダがあったら削除
+        // foreach (var dir in Directory.GetDirectories(UserAppDataPath)) // 261202Cl 変更前 (3 行): 2 つ同時に起動すると、もう一方が消したフォルダーを調べて例外になり、起動が途中で止まった
+        //     if (!Directory.EnumerateFileSystemEntries(dir).Any())
+        //         Directory.Delete(dir);
         foreach (var dir in Directory.GetDirectories(UserAppDataPath))
-            if (!Directory.EnumerateFileSystemEntries(dir).Any())
-                Directory.Delete(dir);
+            try
+            {
+                if (!Directory.EnumerateFileSystemEntries(dir).Any())
+                    Directory.Delete(dir);
+            }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { } // 261202Cl 追加 (作者の決定): 消せなくても起動は続ける
 
 
         commonDialog.Progress = ("Now Loading...Reading registries again.", 0.98);
@@ -613,7 +620,8 @@ public partial class FormMain : FormBase
         if (commonDialog.AutomaticallyClose)
             commonDialog.Visible = false;
 
-        toolStripStatusLabel.Text = $"Startup time: {StatusBarHelper.FormatElapsed(sw.Elapsed)}";// 260520Cl 時間表記を StatusBarHelper.FormatElapsed で統一
+        if (!defaultCrystalListUnreadable) // 261202Cl 追加 (作者の決定): 結晶リストを読めなかった知らせを上書きしない
+            toolStripStatusLabel.Text = $"Startup time: {StatusBarHelper.FormatElapsed(sw.Elapsed)}";// 260520Cl 時間表記を StatusBarHelper.FormatElapsed で統一
 
         //if (disableOpneGLToolStripMenuItem.Checked) // 261105Cl 変更前
         if (disableOpneGLToolStripMenuItem.Checked || disableOpenGLThisLaunch) // 261105Cl
@@ -737,8 +745,13 @@ public partial class FormMain : FormBase
         // 261124Cl 変更 (PDIndexer の査読 C-03 のアプリ側): 保存は書き切ってから置き換えるようになった (失敗しても前回の default.xml は残る)。失敗したらそのことを知らせる
         //if (!ConvertCrystalData.SaveCrystalListXml(listBox.Items.Cast<Crystal>().ToArray(), UserAppDataPath + "default.xml")) // 261125Cl 変更前
         // 261125Cl 変更: 起動時に default.xml を読めなかったセッションでは原本を上書きせず、別名 (default_recovered_日時.xml) に保存する
-        if (!ConvertCrystalData.SaveCrystalListXml(listBox.Items.Cast<Crystal>().ToArray(),
-            UserAppDataPath + (defaultCrystalListUnreadable ? $"default_recovered_{DateTime.Now:yyyyMMdd_HHmmss}.xml" : "default.xml")))
+        // if (!ConvertCrystalData.SaveCrystalListXml(listBox.Items.Cast<Crystal>().ToArray(), // 261202Cl 変更前 (2 行)
+        //     UserAppDataPath + (defaultCrystalListUnreadable ? $"default_recovered_{DateTime.Now:yyyyMMdd_HHmmss}.xml" : "default.xml")))
+        // 261202Cl 変更 (作者の決定): リストを空にして終了したときは、空のリストを保存する (次の起動は初期リスト。261124Cl から「保存できませんでした」と出て、消したリストが戻っていた)
+        var crystals = listBox.Items.Cast<Crystal>().ToArray();
+        var listPath = UserAppDataPath + (defaultCrystalListUnreadable ? $"default_recovered_{DateTime.Now:yyyyMMdd_HHmmss}.xml" : "default.xml");
+        if (!(crystals.Length > 0 ? ConvertCrystalData.SaveCrystalListXml(crystals, listPath)
+            : defaultCrystalListUnreadable || XYFile.SaveReplacing(listPath, fs => new System.Xml.Serialization.XmlSerializer(typeof(Crystal[])).Serialize(fs, crystals))))
             MessageBox.Show(this, Crystallography.Localization.Loc(
                 en: "Could not save the crystal list (default.xml). The changes made in this session are lost; the previous list is kept.",
                 ja: "結晶リスト (default.xml) を保存できませんでした。今回の変更は失われます (前回のリストは残っています)。",
