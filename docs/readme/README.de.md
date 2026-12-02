@@ -70,7 +70,7 @@ Seit v.4.942 werden die Release-Artefakte (der Installer *ReciPro-setup.msi* und
 Die einzigen Netzwerkverbindungen von *ReciPro* sind optionale, von der Nutzerin bzw. dem Nutzer angestoßene Downloads; keine davon lädt Ihre Daten hoch:
 
 * **Auf Updates prüfen** (Menübefehl): vergleicht Ihre installierte Version mit dem neuesten GitHub-Release und lädt auf Wunsch den neuen Installer von der offiziellen Seite [GitHub Releases](https://github.com/seto77/ReciPro/releases/latest) herunter.
-* **COD-Datenbank** (Crystallography Open Database): beim Laden prüft ReciPro eine kleine Kopfdatei auf dem GitHub-Spiegel des Autors und lädt die Datenbank (~970 MB) nur herunter, wenn die lokale Kopie fehlt oder nicht aktuell ist; die lokale Kopie ist auch offline nutzbar.
+* **COD-Datenbank** (Crystallography Open Database): beim Laden prüft ReciPro eine kleine Kopfdatei auf dem GitHub-Spiegel des Autors und lädt nur die fehlenden oder geänderten Teile herunter (insgesamt ~970 MB); die lokale Kopie ist auch offline nutzbar.
 * **Intel-MKL-Bibliothek** (optionale Beschleunigung): wird nur bei aktivierter Option *Use MKL* von [nuget.org](https://www.nuget.org/) heruntergeladen (~55 MB), um Berechnungen zur dynamischen Beugung zu beschleunigen.
 
 Die mitgelieferte AMCSD-Datenbank und alle Kernfunktionen arbeiten vollständig offline.
@@ -89,7 +89,7 @@ Die mitgelieferte AMCSD-Datenbank und alle Kernfunktionen arbeiten vollständig 
   * Kristalle lassen sich nach Name, chemischer Zusammensetzung, Gitterparametern, Dichte, Symmetrie und enthaltenen Elementen suchen.
   * Referenz: [Downs & Hall-Wallace, 2003, *American Mineralogist* **88**, 247-250](https://www.geo.arizona.edu/xtal/group/pdf/am88_247.pdf)
 * **COD** (Crystallography Open Database): ~535.000 Kristallstrukturen einschließlich organischer Kristalle sind ebenfalls verfügbar.
-  * Wird beim Laden automatisch heruntergeladen (~970 MB), wenn die lokale Kopie fehlt oder nicht aktuell ist; die lokale Kopie ist offline nutzbar.
+  * Wird beim Laden automatisch heruntergeladen (beim ersten Mal ~970 MB, danach nur fehlende oder geänderte Teile); die lokale Kopie ist offline nutzbar.
   * Referenzen: [Gražulis et al., 2009, *J. Appl. Cryst.* **42**, 726-729](https://doi.org/10.1107/S0021889809016690); [Gražulis et al., 2012, *Nucleic Acids Res.* **40**, D420-D427](https://doi.org/10.1093/nar/gkr900)
 * Import und Export von Dateien im CIF- und AMC-Format.
 
@@ -155,7 +155,7 @@ Die mitgelieferte AMCSD-Datenbank und alle Kernfunktionen arbeiten vollständig 
   * **Bethe-Eigenwertmethode**: Matrixdiagonalisierung für Eigenwerte/Eigenvektoren der Bloch-Eigenzustände. Geeignet, wenn die Probendicke variiert wird.
   * **Streumatrix-Methode**: Direkte Berechnung von Matrixexponentialen mit dem Scaling-and-Squaring-Verfahren und Padé-Approximation. Geeignet für schnelle Berechnungen bei einer einzelnen Dicke.
 * Der schnellste Algorithmus und die jeweils beste mathematische Bibliothek (Eigen, Intel MKL oder Math.NET) werden automatisch ausgewählt.
-* Das Absorptionspotential der thermisch diffusen Streuung (TDS) wird berücksichtigt; bei anisotropen Auslenkungsparametern verwenden SAED, HRTEM und PED den vollen Auslenkungstensor.
+* Das Absorptionspotential der thermisch diffusen Streuung (TDS) wird berücksichtigt; bei anisotropen Auslenkungsparametern verwenden SAED, HRTEM und PED standardmäßig den vollen Auslenkungstensor.
 
 * **SAED** (Feinbereichs-Elektronenbeugung): Simulation der Elektronenbeugung mit parallelem Strahl unter Berücksichtigung dynamischer Streueffekte.
 * **PED** (Präzessions-Elektronenbeugung): Simuliert PED-Aufnahmen durch Angabe von Präzessionswinkel und azimutaler Winkelauflösung. Nützlich für die Kristallstrukturanalyse und die Optimierung quasi-kinematischer PED-Bedingungen.

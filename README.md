@@ -71,7 +71,7 @@ Since v.4.942, release artifacts (the *ReciPro-setup.msi* installer and the port
 The only network connections *ReciPro* makes are optional, user-initiated downloads, and none of them upload your data:
 
 * **Check for updates** (menu command): compares your installed version with the latest GitHub release and, if you choose, downloads the new installer from the official [GitHub Releases](https://github.com/seto77/ReciPro/releases/latest) page.
-* **COD database** (Crystallography Open Database): when you load it, ReciPro checks a small header on the author's GitHub mirror and downloads the database (~970 MB) only if the local copy is missing or is not the latest; the local copy also works offline.
+* **COD database** (Crystallography Open Database): when you load it, ReciPro checks a small header on the author's GitHub mirror and downloads only the parts that are missing or have changed (~970 MB in all); the local copy also works offline.
 * **Intel MKL library** (optional acceleration): downloaded (~55 MB) from [nuget.org](https://www.nuget.org/) only if you enable the *Use MKL* option, to speed up dynamical-diffraction calculations.
 
 The bundled AMCSD database and all core features work entirely offline.
@@ -90,7 +90,7 @@ The bundled AMCSD database and all core features work entirely offline.
   * Users can search for crystals by name, chemical composition, lattice parameters, density, symmetry, and contained elements.
   * Reference: [Downs & Hall-Wallace, 2003, *American Mineralogist* **88**, 247-250](https://www.geo.arizona.edu/xtal/group/pdf/am88_247.pdf)
 * **COD** (Crystallography Open Database): ~535,000 crystal structures including organic crystals are also available.
-  * Downloaded automatically (~970 MB) when you load it if the local copy is missing or is not the latest; the local copy is available offline.
+  * Downloaded automatically when you load it (~970 MB the first time; afterwards only the parts that are missing or have changed); the local copy is available offline.
   * References: [Gražulis et al., 2009, *J. Appl. Cryst.* **42**, 726-729](https://doi.org/10.1107/S0021889809016690); [Gražulis et al., 2012, *Nucleic Acids Res.* **40**, D420-D427](https://doi.org/10.1093/nar/gkr900)
 * Import/export CIF and AMC format files.
 
@@ -156,7 +156,7 @@ The bundled AMCSD database and all core features work entirely offline.
   * **Bethe eigenvalue method**: Matrix diagonalization for eigenvalues/eigenvectors of Bloch eigenstates. Suitable when varying sample thickness.
   * **Scattering matrix method**: Direct calculation of matrix exponentials using the scaling and squaring method with Padé approximation. Suitable for fast single-thickness calculations.
 * The fastest algorithm and the best mathematical library (Eigen, Intel MKL, or Math.NET) are automatically selected.
-* The thermal diffuse scattering (TDS) absorptive potential is included; for anisotropic displacement parameters, SAED, HRTEM and PED use the full displacement tensor.
+* The thermal diffuse scattering (TDS) absorptive potential is included; for anisotropic displacement parameters, SAED, HRTEM and PED use the full displacement tensor by default.
 
 * **SAED** (Selected Area Electron Diffraction): Parallel-beam electron diffraction simulation with dynamical scattering effects.
 * **PED** (Precession Electron Diffraction): Simulates PED patterns by specifying precession angle and azimuthal angular resolution. Useful for crystal structure analysis and optimization of quasi-kinematic PED conditions.

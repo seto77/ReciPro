@@ -70,7 +70,7 @@ Desde la v.4.942, los artefactos de las versiones (el instalador *ReciPro-setup.
 Las únicas conexiones de red que realiza *ReciPro* son descargas opcionales iniciadas por el usuario, y ninguna de ellas envía sus datos:
 
 * **Buscar actualizaciones** (comando de menú): compara la versión instalada con la última publicada en GitHub y, si así lo decide, descarga el nuevo instalador desde la página oficial de [GitHub Releases](https://github.com/seto77/ReciPro/releases/latest).
-* **Base de datos COD** (Crystallography Open Database): al cargarla, ReciPro comprueba una pequeña cabecera en el espejo de GitHub del autor y descarga la base de datos (~970 MB) solo si la copia local falta o no es la más reciente; la copia local también funciona sin conexión.
+* **Base de datos COD** (Crystallography Open Database): al cargarla, ReciPro comprueba una pequeña cabecera en el espejo de GitHub del autor y descarga solo las partes que faltan o han cambiado (~970 MB en total); la copia local también funciona sin conexión.
 * **Biblioteca Intel MKL** (aceleración opcional): se descarga (~55 MB) desde [nuget.org](https://www.nuget.org/) solo si activa la opción *Use MKL*, para acelerar los cálculos de difracción dinámica.
 
 La base de datos AMCSD incluida y todas las funciones principales funcionan por completo sin conexión.
@@ -89,7 +89,7 @@ La base de datos AMCSD incluida y todas las funciones principales funcionan por 
   * Los cristales pueden buscarse por nombre, composición química, parámetros de red, densidad, simetría y elementos contenidos.
   * Referencia: [Downs & Hall-Wallace, 2003, *American Mineralogist* **88**, 247-250](https://www.geo.arizona.edu/xtal/group/pdf/am88_247.pdf)
 * **COD** (Crystallography Open Database): también están disponibles unas 535 000 estructuras cristalinas, incluidos cristales orgánicos.
-  * Se descarga automáticamente (~970 MB) al cargarla si la copia local falta o no es la más reciente; la copia local está disponible sin conexión.
+  * Se descarga automáticamente al cargarla (~970 MB la primera vez; después, solo las partes que faltan o han cambiado); la copia local está disponible sin conexión.
   * Referencias: [Gražulis et al., 2009, *J. Appl. Cryst.* **42**, 726-729](https://doi.org/10.1107/S0021889809016690); [Gražulis et al., 2012, *Nucleic Acids Res.* **40**, D420-D427](https://doi.org/10.1093/nar/gkr900)
 * Importación y exportación de archivos en formato CIF y AMC.
 
@@ -155,7 +155,7 @@ La base de datos AMCSD incluida y todas las funciones principales funcionan por 
   * **Método de autovalores de Bethe**: diagonalización matricial para obtener autovalores y autovectores de los autoestados de Bloch. Adecuado cuando se varía el espesor de la muestra.
   * **Método de la matriz de dispersión**: cálculo directo de exponenciales de matrices mediante el método de escalado y elevación al cuadrado con aproximación de Padé. Adecuado para cálculos rápidos con un único espesor.
 * El algoritmo más rápido y la mejor biblioteca matemática (Eigen, Intel MKL o Math.NET) se seleccionan automáticamente.
-* Se incluye el potencial de absorción por dispersión difusa térmica (TDS); con parámetros de desplazamiento anisótropos, SAED, HRTEM y PED usan el tensor de desplazamiento completo.
+* Se incluye el potencial de absorción por dispersión difusa térmica (TDS); con parámetros de desplazamiento anisótropos, SAED, HRTEM y PED usan por defecto el tensor de desplazamiento completo.
 
 * **SAED** (difracción de electrones de área seleccionada): simulación de difracción de electrones con haz paralelo incluyendo efectos de dispersión dinámica.
 * **PED** (difracción de electrones por precesión): simula patrones PED especificando el ángulo de precesión y la resolución angular acimutal. Útil para el análisis de estructuras cristalinas y la optimización de condiciones PED cuasicinemáticas.

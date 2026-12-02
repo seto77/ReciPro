@@ -70,7 +70,7 @@
 *ReciPro* 唯一會建立的網路連線，是由使用者主動觸發的選擇性下載，且皆不會上傳您的資料：
 
 * **檢查更新**（功能表指令）：比較已安裝版本與 GitHub 上的最新發佈版本，若您選擇更新，則從官方 [GitHub Releases](https://github.com/seto77/ReciPro/releases/latest) 頁面下載新的安裝程式。
-* **COD 資料庫**（Crystallography Open Database）：讀取時檢查作者的 GitHub 鏡像上的一個小型檔頭，僅在本機沒有或不是最新時才下載資料庫（約 970 MB）；本機資料庫亦可離線使用。
+* **COD 資料庫**（Crystallography Open Database）：讀取時檢查作者的 GitHub 鏡像上的一個小型檔頭，僅下載缺少或有變動的部分（全部約 970 MB）；本機資料庫亦可離線使用。
 * **Intel MKL 函式庫**（選用的加速功能）：僅在啟用 *Use MKL* 選項時，由 [nuget.org](https://www.nuget.org/) 下載（約 55 MB），用以加速動力學繞射計算。
 
 隨附的 AMCSD 資料庫與所有核心功能皆可完全離線運作。
@@ -89,7 +89,7 @@
   * 可依名稱、化學組成、晶格參數、密度、對稱性與所含元素搜尋晶體。
   * 參考文獻：[Downs & Hall-Wallace, 2003, *American Mineralogist* **88**, 247-250](https://www.geo.arizona.edu/xtal/group/pdf/am88_247.pdf)
 * **COD**（Crystallography Open Database）：另可使用約 535,000 種晶體結構，包括有機晶體。
-  * 讀取時，若本機沒有或不是最新則自動下載（約 970 MB）；本機資料庫可離線使用。
+  * 讀取時自動下載（首次約 970 MB，之後僅下載缺少或有變動的部分）；本機資料庫可離線使用。
   * 參考文獻：[Gražulis et al., 2009, *J. Appl. Cryst.* **42**, 726-729](https://doi.org/10.1107/S0021889809016690)；[Gražulis et al., 2012, *Nucleic Acids Res.* **40**, D420-D427](https://doi.org/10.1093/nar/gkr900)
 * 支援 CIF 與 AMC 格式檔案的匯入/匯出。
 
@@ -155,7 +155,7 @@
   * **Bethe 特徵值法**：以矩陣對角化求布洛赫本徵態的特徵值/特徵向量，適合改變試樣厚度的情形。
   * **散射矩陣法**：以縮放平方法搭配 Padé 近似直接計算矩陣指數，適合單一厚度的快速計算。
 * 自動選擇最快的演算法與最合適的數學函式庫（Eigen、Intel MKL 或 Math.NET）。
-* 計入熱漫散射（TDS）吸收位能；對於異向性原子位移參數，SAED、HRTEM 與 PED 直接使用位移張量。
+* 計入熱漫散射（TDS）吸收位能；對於異向性原子位移參數，SAED、HRTEM 與 PED 預設直接使用位移張量。
 
 * **SAED**（選區電子繞射）：含動力學散射效應的平行束電子繞射模擬。
 * **PED**（旋進電子繞射）：指定旋進角與方位角解析度即可模擬 PED 圖樣。可用於晶體結構解析以及準運動學 PED 條件的最佳化。

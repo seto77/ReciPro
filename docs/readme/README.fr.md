@@ -70,7 +70,7 @@ Depuis la v.4.942, les artefacts de version (l'installeur *ReciPro-setup.msi* et
 Les seules connexions réseau effectuées par *ReciPro* sont des téléchargements facultatifs, déclenchés par l'utilisateur, et aucun d'eux n'envoie vos données :
 
 * **Rechercher les mises à jour** (commande de menu) : compare votre version installée à la dernière version publiée sur GitHub et, si vous le choisissez, télécharge le nouvel installeur depuis la page officielle [GitHub Releases](https://github.com/seto77/ReciPro/releases/latest).
-* **Base de données COD** (Crystallography Open Database) : lors du chargement, ReciPro vérifie un petit en-tête sur le miroir GitHub de l'auteur et ne télécharge la base (~970 Mo) que si la copie locale est absente ou n'est pas à jour ; la copie locale fonctionne aussi hors ligne.
+* **Base de données COD** (Crystallography Open Database) : lors du chargement, ReciPro vérifie un petit en-tête sur le miroir GitHub de l'auteur et ne télécharge que les parties manquantes ou modifiées (~970 Mo au total) ; la copie locale fonctionne aussi hors ligne.
 * **Bibliothèque Intel MKL** (accélération facultative) : téléchargée (~55 Mo) depuis [nuget.org](https://www.nuget.org/) uniquement si vous activez l'option *Use MKL*, afin d'accélérer les calculs de diffraction dynamique.
 
 La base de données AMCSD incluse et toutes les fonctions principales fonctionnent entièrement hors ligne.
@@ -89,7 +89,7 @@ La base de données AMCSD incluse et toutes les fonctions principales fonctionne
   * Les cristaux peuvent être recherchés par nom, composition chimique, paramètres de maille, densité, symétrie et éléments présents.
   * Référence : [Downs & Hall-Wallace, 2003, *American Mineralogist* **88**, 247-250](https://www.geo.arizona.edu/xtal/group/pdf/am88_247.pdf)
 * **COD** (Crystallography Open Database) : environ 535 000 structures cristallines, y compris des cristaux organiques, sont également disponibles.
-  * Téléchargée automatiquement (~970 Mo) lors du chargement si la copie locale est absente ou n'est pas à jour ; la copie locale est disponible hors ligne.
+  * Téléchargée automatiquement lors du chargement (~970 Mo la première fois ; ensuite, seulement les parties manquantes ou modifiées) ; la copie locale est disponible hors ligne.
   * Références : [Gražulis et al., 2009, *J. Appl. Cryst.* **42**, 726-729](https://doi.org/10.1107/S0021889809016690) ; [Gražulis et al., 2012, *Nucleic Acids Res.* **40**, D420-D427](https://doi.org/10.1093/nar/gkr900)
 * Import/export de fichiers aux formats CIF et AMC.
 
@@ -155,7 +155,7 @@ La base de données AMCSD incluse et toutes les fonctions principales fonctionne
   * **Méthode aux valeurs propres de Bethe** : diagonalisation matricielle pour les valeurs et vecteurs propres des états de Bloch. Adaptée lorsque l'on fait varier l'épaisseur de l'échantillon.
   * **Méthode de la matrice de diffusion** : calcul direct des exponentielles de matrices par la méthode de mise à l'échelle et élévation au carré avec approximation de Padé. Adaptée aux calculs rapides à épaisseur unique.
 * L'algorithme le plus rapide et la meilleure bibliothèque mathématique (Eigen, Intel MKL ou Math.NET) sont sélectionnés automatiquement.
-* Le potentiel d'absorption lié à la diffusion diffuse thermique (TDS) est pris en compte ; pour des paramètres de déplacement anisotropes, SAED, HRTEM et PED utilisent le tenseur de déplacement complet.
+* Le potentiel d'absorption lié à la diffusion diffuse thermique (TDS) est pris en compte ; pour des paramètres de déplacement anisotropes, SAED, HRTEM et PED utilisent par défaut le tenseur de déplacement complet.
 
 * **SAED** (diffraction électronique en aire sélectionnée) : simulation de diffraction électronique en faisceau parallèle avec effets de diffusion dynamique.
 * **PED** (diffraction électronique en précession) : simule les clichés PED à partir de l'angle de précession et de la résolution angulaire azimutale. Utile pour l'analyse structurale et l'optimisation de conditions PED quasi cinématiques.
