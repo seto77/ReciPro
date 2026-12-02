@@ -7,6 +7,19 @@
 
 This page describes what changed in each version of ReciPro. The [release page on GitHub](https://github.com/seto77/ReciPro/releases) gives only a one-line summary and the download links for each version; the details are written here. Versions from v.4.919 on have a section of their own; older versions are listed with their one-line summary.
 
+## v.4.955 (2026-12-02)
+
+Electron scattering factors of neutral atoms default to Kirkland; SAED/HRTEM/PED absorption uses the full displacement tensor; crystal databases use the new cdb4 format (COD is downloaded again); fixed negative and hexagonal ADPs.
+
+Several calculations changed or were corrected; recalculate results made under the conditions below. Update ReciPro, PDIndexer, CSManager and IPAnalyzer together.
+
+- **Electron scattering**: the elastic scattering factors of neutral atoms now default to Kirkland (2010) instead of the s ≤ 2 Å⁻¹ fit of Peng et al. (ions stay Peng). Kinematical and dynamical electron results change (e.g. 0.2–0.5 % in 20 keV EBSD yields). Dynamical beams are counted completely in order of |g|, so symmetry-equivalent directions use the same set of beams.
+- **Absorption (SAED, HRTEM, PED)**: for crystals with anisotropic displacement parameters, the thermal-diffuse absorption is computed from the full displacement tensor by default; diffraction intensities, HRTEM images and the shown U′ change (in two test crystals, 5–22 % at 20 keV and 0.7–3 % at 200 keV for 100 nm SAED). To use the former method, turn off **Options ▸ Use the full displacement tensor for absorption (SAED, HRTEM, PED)**.
+- **Crystal data (fix)**: a negative B (negative U_iso, or a negative value of an anisotropic tensor along a reflection) is treated as 0 in kinematical and dynamical calculations; before, high-angle intensities grew or calculations failed. Anisotropic displacements were swapped between the operations along the hexagonal [210] and [120] directions. Coordinates near multiples of 1/12 lost their sign or integer part when trigonal and hexagonal crystals were read (reload such crystals). Some reflections of strongly oblique cells, and indices above 255, were wrong.
+- **Crystal database**: new cdb4 format with powder diffraction lines (.cdb3 files are no longer read); the bundled AMCSD was rebuilt. COD is downloaded without asking when the local copy is missing or not the latest (about 970 MB the first time; an interrupted download resumes). The d-spacing search uses the 16 strongest Cu Kα lines. Crystals passed between applications need the new versions of all of them.
+- **Spot ID v2 and EBSD**: identification uses the crystal as currently edited in the main window, and orientations are written back only to the same crystal. The 2D pseudo-Voigt function is normalized (A is the integrated intensity, η the Lorentzian area fraction); older CSV files are read without conversion. EBSD master pattern files from older versions are read with a note of what changed; the crystal stored in a v.4.954 file cannot be restored, so select it first.
+- **Other fixes and changes**: File.ReadCrystal stops a macro when the file cannot be read; STEM refuses a second run in the same window; Reset registry settings on exit keeps the macros; the crystal list is saved safely, an unreadable list is kept, and an emptied list no longer reports a false error; two instances started together no longer stop; truncated TIFF files are reported; dynamical results are not reused after structure edits.
+
 ## v.4.954 (2026-11-24)
 
 Spot ID v2 measures the angle of three spots (Shift+click) and reads LZW/Deflate/PackBits TIFF; EBSD saves and loads master patterns (compact new format) and has a File menu; unified mouse zoom and menus, with Shortcut hints menus.
