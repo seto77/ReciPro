@@ -210,7 +210,7 @@
     <value>MKL 라이브러리 다운로드</value>
   </data>
   <data name="toolStripMenuItemTensorAbsorption.Text" xml:space="preserve">
-    <value>흡수에 원자 변위 텐서를 그대로 사용 (SAED, HRTEM, PED)</value>
+    <value>흡수에 원자 변위 텐서를 그대로 사용 (SAED, HRTEM, PED, CBED)</value>
   </data>
   <data name="toolStripMenuItemIonicScattering.Text" xml:space="preserve">
     <value>이온 산란 인자 사용</value>
@@ -443,10 +443,10 @@ STEM은 주사 투과 전자현미경법입니다.</value>
 다운로드 후에는 대규모 행렬 계산에 자동으로 사용됩니다.</value>
   </data>
   <data name="toolStripMenuItemTensorAbsorption.ToolTipText" xml:space="preserve">
-    <value>비등방성 원자 변위 파라미터를 가진 원자의 열 확산 산란에 의한 흡수를, SAED, HRTEM, 세차 (PED) 시뮬레이션에서
+    <value>비등방성 원자 변위 파라미터를 가진 원자의 열 확산 산란에 의한 흡수를, SAED, HRTEM, 세차 (PED), CBED 시뮬레이션에서
 변위 텐서를 그대로 사용하여 계산합니다 (기본값). 끄면 이전 흡수 방식 (반사마다 그 방향의 B 값을 사용)이며,
-흡수 행렬에 물리적이지 않은 음의 고윳값이 나타날 수 있습니다. CBED, STEM, EBSD 시뮬레이션과 변위 파라미터가
-모두 등방성인 결정은 바뀌지 않습니다. 전환한 뒤 HRTEM 및 퍼텐셜 이미지를 다시 계산하십시오.</value>
+흡수 행렬에 물리적이지 않은 음의 고윳값이 나타날 수 있습니다. STEM, EBSD 시뮬레이션과 변위 파라미터가
+모두 등방성인 결정은 바뀌지 않습니다. 전환한 뒤 HRTEM, CBED 및 퍼텐셜 이미지를 다시 계산하십시오.</value>
   </data>
   <data name="toolStripMenuItemIonicScattering.ToolTipText" xml:space="preserve">
     <value>동역학적 계산에서 중성 원자 대신 이온(완전 Peng) 전자 산란

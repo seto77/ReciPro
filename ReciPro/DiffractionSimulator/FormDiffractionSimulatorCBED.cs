@@ -135,7 +135,9 @@ public partial class FormDiffractionSimulatorCBED : FormBase
             BetheMethod.BeamCandidateCut, BetheMethod.BeamCandidateMultiplier, BetheMethod.BeamBoundaryTieMode, BetheMethod.ElasticIonModel, BetheMethod.AbsorptionElasticModel,
             BetheMethod.ElasticFactorTable, // 261128Cl 追加: 弾性の散乱因子の表も計算結果の鍵に
             Crystal?.StructureVersion, // 261129Cl 追加 (コード 8、codex2 第 13 回の B): 同じ結晶の参照のまま B・占有率などを書き換えたら別の条件 (計算中に書き換えた run の完了も今の結果にしない)
-            bethe?.Surface.Tuple.ToString(), bethe?.UseLocalSurfacePerBeamDirection, bethe?.UseNonLocalAbsorption, comboBoxSolver.Text));
+            // bethe?.Surface.Tuple.ToString(), bethe?.UseLocalSurfacePerBeamDirection, bethe?.UseNonLocalAbsorption, comboBoxSolver.Text)); // 261202Cl 変更前
+            bethe?.Surface.Tuple.ToString(), bethe?.UseLocalSurfacePerBeamDirection, bethe?.UseNonLocalAbsorption, comboBoxSolver.Text,
+            BetheMethod.AnisotropicAbsorption)); // 261202Cl 追加 (B1 の続き): 異方性の原子の吸収の形 (CBED も Tensor を使う。切り替えたら前の円盤を今の結果にしない)
     }
     private Vector3DBase[] completedDirections;
     private double completedAlphaMax;

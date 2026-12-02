@@ -204,7 +204,7 @@
     <value>Télécharger la bibliothèque MKL</value>
   </data>
   <data name="toolStripMenuItemTensorAbsorption.Text" xml:space="preserve">
-    <value>Utiliser le tenseur de déplacement complet pour l'absorption (SAED, HRTEM, PED)</value>
+    <value>Utiliser le tenseur de déplacement complet pour l'absorption (SAED, HRTEM, PED, CBED)</value>
   </data>
   <data name="toolStripMenuItemIonicScattering.Text" xml:space="preserve">
     <value>Utiliser les facteurs de diffusion ioniques</value>
@@ -438,10 +438,10 @@ Une fois téléchargée, MKL est utilisée automatiquement pour les grands calcu
   </data>
   <data name="toolStripMenuItemTensorAbsorption.ToolTipText" xml:space="preserve">
     <value>Pour les atomes à paramètres de déplacement anisotropes, calcule l'absorption par diffusion diffuse thermique
-avec le tenseur de déplacement complet dans les simulations SAED, HRTEM et de précession (PED) (par défaut).
+avec le tenseur de déplacement complet dans les simulations SAED, HRTEM, de précession (PED) et CBED (par défaut).
 Désactivé = méthode d'absorption antérieure, qui utilise la valeur B dans la direction de chaque réflexion ; la matrice
-d'absorption peut alors avoir des valeurs propres négatives non physiques. Les simulations CBED, STEM et EBSD, et les
-cristaux à paramètres tous isotropes, ne changent pas. Recalculez les images HRTEM et de potentiel après le changement.</value>
+d'absorption peut alors avoir des valeurs propres négatives non physiques. Les simulations STEM et EBSD, et les
+cristaux à paramètres tous isotropes, ne changent pas. Recalculez les images HRTEM, CBED et de potentiel après le changement.</value>
   </data>
   <data name="toolStripMenuItemIonicScattering.ToolTipText" xml:space="preserve">
     <value>Utilise les facteurs de diffusion électronique ioniques (Peng complet) dans les calculs
