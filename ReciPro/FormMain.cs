@@ -552,11 +552,15 @@ public partial class FormMain : FormBase
         // 通常配置でも exe のフォルダを返す
         var appPath = AppContext.BaseDirectory;
         //default.xmlをinitial.xmlとしてコピー
-        File.Copy(appPath + "initial.xml", UserAppDataPath + "initial.xml", true);
+        // File.Copy(appPath + "initial.xml", UserAppDataPath + "initial.xml", true); // 261202Cl 変更前
+        try { File.Copy(appPath + "initial.xml", UserAppDataPath + "initial.xml", true); } // 261202Cl 変更 (作者の決定): 別の ReciPro が同時に写している・読んでいるときも起動を続ける (手元の写しを使う)
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { }
 
         //ユーザーパスにdefault.xmlが存在しない場合、あるいは壊れている場合は、実行フォルダのinitial.xmlをdefault.xmlとしてユーザーパスにコピー
         if (!File.Exists(UserAppDataPath + "default.xml") || new FileInfo(UserAppDataPath + "default.xml").Length < 200)
-            File.Copy(appPath + "initial.xml", UserAppDataPath + "default.xml", true);
+            // File.Copy(appPath + "initial.xml", UserAppDataPath + "default.xml", true); // 261202Cl 変更前
+            try { File.Copy(appPath + "initial.xml", UserAppDataPath + "default.xml", true); } // 261202Cl 変更 (作者の決定): 同時の起動で写せなくても続ける
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { }
 
         //初期結晶リストを読み込み
         ReadCrystalList(UserAppDataPath + "default.xml", false, true);
@@ -581,7 +585,9 @@ public partial class FormMain : FormBase
         commonDialog.Progress = ("Now Loading...Setting crystal database.", 0.90);
         //AMCSDをコピー
         // File.Copy(appPath + "AMCSD.cdb3", UserAppDataPath + "AMCSD.cdb3", true); // 261201Cl 変更前
-        File.Copy(appPath + "AMCSD.cdb4", UserAppDataPath + "AMCSD.cdb4", true); // 261201Cl 変更 (cdb4)
+        // File.Copy(appPath + "AMCSD.cdb4", UserAppDataPath + "AMCSD.cdb4", true); // 261201Cl 変更 (cdb4) // 261202Cl 変更前
+        try { File.Copy(appPath + "AMCSD.cdb4", UserAppDataPath + "AMCSD.cdb4", true); } // 261202Cl 変更 (作者の決定): 別の ReciPro がデータベースを読んでいる間 (や同時の起動) は写せない。起動は続け、手元の写しを使う
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { }
 
         //UserAppDataPathに空フォルダがあったら削除
         // foreach (var dir in Directory.GetDirectories(UserAppDataPath)) // 261202Cl 変更前 (3 行): 2 つ同時に起動すると、もう一方が消したフォルダーを調べて例外になり、起動が途中で止まった
