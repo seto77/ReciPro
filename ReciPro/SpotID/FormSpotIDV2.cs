@@ -2202,6 +2202,8 @@ public partial class FormSpotIDV2 : FormBase
     private Crystal refineCrystal;
     /// <summary>261130Cl 追加 (コード 8、codex2 第 15 回の高): 精密化を受理した時点の結晶の構造の版。完了の時点で違えば (計算中に B・占有率などを書き換えた)、結果を適用しない</summary>
     private long refineStructureVersion;
+    /// <summary>261202Cl 追加 (B1 の続き、codex2 第 44 回): 精密化を受理した時点の異方性の吸収の形 (CBED も Tensor を使う)。完了の時点で違えば (計算中にオプションを切り替えた)、結果を適用しない</summary>
+    private AnisotropicAbsorptionModel refineAbsorption;
     /// <summary>261118Cl 追加 (codex2 の単位 5): 受理された精密化の CBED の run (進捗の分母) と、開始時に選んでいた粒 (完了の処理で読み直さない)</summary>
     private BetheMethod.CbedRunInfo refineRun;
     private Grain refineGrain;
@@ -2238,6 +2240,7 @@ public partial class FormSpotIDV2 : FormBase
         }
         refineCrystal = FormMain.Crystal; // 261105Cl 追加
         refineStructureVersion = refineCrystal.StructureVersion; // 261130Cl 追加 (コード 8)
+        refineAbsorption = BetheMethod.AnisotropicAbsorption; // 261202Cl 追加 (B1 の続き): RunCBED が受理のときに読む値と同じ
         clearStatusLabel();
         sw.Restart(); // 261105Cl 追加: 進捗表示の経過時間をこの計算の開始から数える (旧はスポット検出・同定のときの時刻からの経過を表示していた)
 
@@ -2399,6 +2402,14 @@ public partial class FormSpotIDV2 : FormBase
             toolStripStatusLabelRefine.Text = Localization.Loc(
                 en: "Refinement not applied: the crystal's structure (atoms, occupancies, B, or cell) was edited during the calculation. Refine again.",
                 ja: "精密化の結果は適用しませんでした。計算の間に結晶の構造 (原子・占有率・B・格子) が編集されました。もう一度精密化してください。");
+            return;
+        }
+        // 261202Cl 追加 (B1 の続き、codex2 第 44 回): 計算中に吸収の形 (オプション ▸ 吸収に原子変位テンソルをそのまま使う) を切り替えたら、前の形の結果なので適用しない
+        if (BetheMethod.AnisotropicAbsorption != refineAbsorption)
+        {
+            toolStripStatusLabelRefine.Text = Localization.Loc(
+                en: "Refinement not applied: the absorption option (full displacement tensor) was switched during the calculation. Refine again.",
+                ja: "精密化の結果は適用しませんでした。計算の間に吸収のオプション (原子変位テンソル) が切り替えられました。もう一度精密化してください。");
             return;
         }
         var tilt = Math.Asin(Math.Min(1, Math.Sqrt(bestDirection.X * bestDirection.X + bestDirection.Y * bestDirection.Y))); // 261105Cl 追加

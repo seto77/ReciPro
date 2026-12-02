@@ -301,6 +301,9 @@ public partial class FormDiffractionSpotInfo : FormBase
                 FormDiffractionSimulator.BeamModes.PrecessionXray => "Precession (X-ray)",
                 _ => "Convergent beam (CBED)",
             })); // 261105Cl
+        // 261202Cl 追加 (B1 の続き、codex2 第 44 回): CBED では U'g は円盤の公称の中心の入射の向きの値 (変位テンソルの吸収では円盤の中で向きにより変わる)
+        if (sim != null && sim.CalcMode == FormDiffractionSimulator.CalcModes.Dynamical && !sim.IsBackLaue && sim.BeamMode == FormDiffractionSimulator.BeamModes.Convergence)
+            condition("U'g", "value at the disk-center beam direction (CBED)");
 
         //260421Cl h, k に加えて i もスペース区切りに含める (l が h k l グループの最後のためタブで閉じる)
         //260422Cl 列メタ情報 (visible / header / スペース区切りか) をループ外で一度だけ取得

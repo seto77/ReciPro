@@ -407,6 +407,12 @@ public partial class FormDiffractionSimulatorCBED : FormBase
                 toolStripStatusLabel1.Text += $".   Beam selection: conventional (the dressed-tail method was not used: {result.FallbackReason})";
             toolStripStatusLabel1.ToolTipText = result.Used == BetheMethod.CbedBeamSelectionMethod.DressedTail ? result.Detail : "";
             if (!string.IsNullOrEmpty(result.SymmetryDetail)) toolStripStatusLabel1.Text += $".   Zone-axis {result.SymmetryDetail}"; // 261111Cl 追加: 晶帯軸の対称で代表の方向だけを解いたとき
+            // 261202Cl 追加 (B1 の続き、codex2 第 44 回): 異方性の原子の吸収に実際に使った形 (Tensor・着衣の裾で従来のまま・方向ごとに直接求めた数)。欄は短く、詳細はツールチップ
+            if (!string.IsNullOrEmpty(result.AbsorptionDetail))
+            {
+                toolStripStatusLabel1.Text += result.AbsorptionDetail.StartsWith("tensor") ? ".   Absorption: displacement tensor" : ".   Absorption: directional B";
+                toolStripStatusLabel1.ToolTipText = string.Join("\n", new[] { toolStripStatusLabel1.ToolTipText, "Absorption: " + result.AbsorptionDetail }.Where(x => !string.IsNullOrEmpty(x)));
+            }
 
             groupBoxOutput.Enabled = true;
             try { generateImage(); } // 261118Cl 変更 (codex2 第 14 回): 画像の生成の失敗は「公開中」のまま残さず失敗として確定する
