@@ -35,6 +35,7 @@ internal static class Program
     [STAThread]
     private static void Main(string[] args)
     {
+        // 261203Cl 変更前 (MKL 廃止前の設定):
         // 260711Cl 追加 (作者仕様): MathNet provider の一元初期化。MKL native DLL がダウンロード済みなら内側スレッド数 1 で
         // ロードし、大きい bLen の STEM で自動的に MKL EVD が使われる (BetheMethod.MklStemBlenThreshold)。未ダウンロードなら
         // managed を明示。旧: 各 static ctor の無条件 probe が「Use MKL」メニュー状態と食い違っていた (codex 調査)
@@ -42,6 +43,7 @@ internal static class Program
         // 261203Cl 変更: MKL の provider は廃止した (ダウンロードの機能も)。MathNet は常に managed で、大きな密行列の計算は Crystallography.Native の
         //   検査つきの入口が受け持つ (複素 EVD は同梱の ZGEEV か Eigen、CBED の着衣の裾は C/Z GEMM と一般化固有値問題)。
         //   以前にダウンロードされた MKL の DLL が実行フォルダに残っていても、ロードしない・消さない
+        // 261203Cl: STEM Auto は旧 MKL の閾値 (MklStemBlenThreshold、撤去) を参照しない。固定核入りの親は実効次元で Eigen / ZGEEV を選ぶ。
         // MathNetProviderManager.Initialize(useMkl: MathNetProviderManager.MklNativeFilesExist()); // 261203Cl 変更前
         MathNetProviderManager.Initialize();
 
