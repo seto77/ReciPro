@@ -75,11 +75,13 @@ jobs:
         with:
           name: zgeev-haswell-flang-review
           if-no-files-found: warn
+          # 261203Cl 追加: actual upstream C and ASM commands for the size audit.
           path: |
             ${{ runner.temp }}/f6-build-a/zgeev-s.lib
             ${{ runner.temp }}/f6-build-a/members.sha256
             ${{ runner.temp }}/f6-build-b/zgeev-s.lib
             ${{ runner.temp }}/f6-build-b/members.sha256
+            ${{ runner.temp }}/f6-build-*/packing-build.txt
             ${{ runner.temp }}/f6-build-*/ninja/CMakeFiles/rules.ninja
             ${{ runner.temp }}/f6-smoke/smoke-imports.txt
             Crystallography.Native/vendor/zgeev/recipe/members.sha256
