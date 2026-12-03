@@ -1,4 +1,11 @@
 # 261203Cl 追加: Dedicated dependency update; ordinary product builds consume the checked-in archive.
+# 261203Cl 変更 (codex2 見直し第 2 回 §2.1、査読のワークフロー): 一度も走らせていなかった段を直した。
+#   - vswhere の行: 版の範囲を引用符で囲むと、バッククォートの中に引用符の対が 2 つになり、for /f の子の cmd が先頭と末尾の引用符を
+#     剥がして 'C:\Program' is not recognized になる (必ず落ちる)。範囲はキャレットで逃がし、見つからなければその場で止める。
+#     (手元で GitHub Actions と同じ `cmd /D /E:ON /V:OFF /S /C "CALL "file.cmd""` で確かめた: [18.0,19.0) は VS のパス、[19.0,20.0) は空)
+#   - build.py は conda の base の Python で走らせる (裸の python は runner の別の Python を拾い得る)。繰り返しの中の失敗はその場で止める。
+#   - 期待の SHA-256 は直書きせず vendor/zgeev/win-x64/SHA256SUMS から読む (正本は 1 か所)。
+#   - 失敗したときこそ診断が要るので、artifact は取り消し以外では必ず保存する (a・b の .lib とメンバーの表、rules.ninja、smoke の import 表)。
 name: Build fixed HASWELL EVD and GEMM archive
 on: workflow_dispatch
 permissions:
@@ -13,6 +20,7 @@ jobs:
       - uses: conda-incubator/setup-miniconda@v3
         with:
           auto-activate-base: false
+          activate-environment: '' # 261203Cl 追加: 固定の環境は下で --prefix に作る。既定の環境 "test" は作らない
       - name: Prepare pinned compiler environment and source
         shell: pwsh
         run: |
@@ -30,21 +38,50 @@ jobs:
           $urls | Set-Content "$dir/explicit.txt" -Encoding ascii
           conda create --yes --offline --no-default-packages --prefix "$env:RUNNER_TEMP/f6-env" --file "$dir/explicit.txt"
           Invoke-WebRequest 'https://codeload.github.com/OpenMathLib/OpenBLAS/tar.gz/refs/tags/v0.3.34' -OutFile "$dir/openblas.tar.gz"
+      # 261203Cl 変更前 (36 行): for /f "usebackq tokens=*" %%I in (`"…\vswhere.exe" -latest -version "[18.0,19.0)" -property installationPath`) do set "V6=%%I"
+      # 261203Cl 変更前 (39 行): for %%V in (a b) do python -B "%RECIPE%\build.py" … --vsroot "%V6%" || exit /b 1
+      # 261203Cl 変更前 (43 行): python -c "…; assert h=='be12fd01…7dfd'" || exit /b 1  (SHA の直書き。下の pwsh の段へ)
       - name: Clean rebuild in two directories
         shell: cmd
         run: |
-          for /f "usebackq tokens=*" %%I in (`"%ProgramFiles(x86)%\Microsoft Visual Studio\Installer\vswhere.exe" -latest -version "[18.0,19.0)" -property installationPath`) do set "V6=%%I"
+          set "V6="
+          for /f "usebackq tokens=*" %%I in (`"%ProgramFiles(x86)%\Microsoft Visual Studio\Installer\vswhere.exe" -latest -version [18.0^,19.0^) -property installationPath`) do set "V6=%%I"
+          if not defined V6 (echo Visual Studio 18 was not found & exit /b 1)
           call "%V6%\VC\Auxiliary\Build\vcvars64.bat" || exit /b 1
+          "%V6%\VC\Tools\Llvm\x64\bin\clang-cl.exe" --version
+          "%RUNNER_TEMP%\f6-env\Library\bin\flang.exe" --version
           set "RECIPE=Crystallography.Native\vendor\zgeev\recipe"
-          for %%V in (a b) do python -B "%RECIPE%\build.py" "%RUNNER_TEMP%\f6-inputs\openblas.tar.gz" "%RUNNER_TEMP%\f6-build-%%V" "%RUNNER_TEMP%\f6-env" --vsroot "%V6%" || exit /b 1
+          for %%V in (a b) do (
+            "%CONDA%\python.exe" -B "%RECIPE%\build.py" "%RUNNER_TEMP%\f6-inputs\openblas.tar.gz" "%RUNNER_TEMP%\f6-build-%%V" "%RUNNER_TEMP%\f6-env" --vsroot "%V6%"
+            if errorlevel 1 exit /b 1
+          )
           fc /b "%RUNNER_TEMP%\f6-build-a\zgeev-s.lib" "%RUNNER_TEMP%\f6-build-b\zgeev-s.lib" || exit /b 1
           set "PATH=%V6%\VC\Tools\Llvm\x64\bin;%CONDA%\Scripts;%PATH%"
           call "%RECIPE%\smoke.bat" "%RUNNER_TEMP%\f6-build-a\zgeev-s.lib" "%RUNNER_TEMP%\f6-smoke" || exit /b 1
-          python -c "import hashlib,os,pathlib; p=pathlib.Path(os.environ['RUNNER_TEMP'],'f6-build-a','zgeev-s.lib'); h=hashlib.sha256(p.read_bytes()).hexdigest(); print(h); assert h=='be12fd017df3b3dfd93e05c6b634f27aee3415e35bcb948fbd85502914977dfd'" || exit /b 1
+      - name: Compare the rebuilt archive with the checked-in one
+        shell: pwsh
+        run: |
+          $expected = ((Get-Content Crystallography.Native/vendor/zgeev/win-x64/SHA256SUMS -Raw).Trim() -split '\s+')[0]
+          $checkedIn = (Get-FileHash Crystallography.Native/vendor/zgeev/win-x64/zgeev-s.lib -Algorithm SHA256).Hash.ToLowerInvariant()
+          $rebuilt = (Get-FileHash "$env:RUNNER_TEMP/f6-build-a/zgeev-s.lib" -Algorithm SHA256).Hash.ToLowerInvariant()
+          "SHA256SUMS $expected"
+          "checked-in $checkedIn"
+          "rebuilt    $rebuilt"
+          # 261203Cl 追加: チェックインした .lib そのものも照合する (SHA256SUMS だけ新しくして .lib を入れ替え忘れても合格していた。査読のワークフロー 12-03)
+          if ($expected -notmatch '^[0-9a-f]{64}$' -or $checkedIn -ne $expected) { throw "vendor/zgeev/win-x64/zgeev-s.lib does not match SHA256SUMS." }
+          if ($rebuilt -ne $expected) { throw "The rebuilt archive differs from vendor/zgeev/win-x64/zgeev-s.lib." }
       - uses: actions/upload-artifact@v4
+        if: ${{ !cancelled() }}
         with:
           name: zgeev-haswell-flang-review
+          if-no-files-found: warn
           path: |
             ${{ runner.temp }}/f6-build-a/zgeev-s.lib
             ${{ runner.temp }}/f6-build-a/members.sha256
+            ${{ runner.temp }}/f6-build-b/zgeev-s.lib
+            ${{ runner.temp }}/f6-build-b/members.sha256
+            ${{ runner.temp }}/f6-build-*/ninja/CMakeFiles/rules.ninja
+            ${{ runner.temp }}/f6-smoke/smoke-imports.txt
+            Crystallography.Native/vendor/zgeev/recipe/members.sha256
+            Crystallography.Native/vendor/zgeev/win-x64/SHA256SUMS
             Crystallography.Native/vendor/zgeev/licenses/zgeev

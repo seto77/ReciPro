@@ -38,6 +38,9 @@ internal static class Program
         // 260711Cl 追加 (作者仕様): MathNet provider の一元初期化。MKL native DLL がダウンロード済みなら内側スレッド数 1 で
         // ロードし、大きい bLen の STEM で自動的に MKL EVD が使われる (BetheMethod.MklStemBlenThreshold)。未ダウンロードなら
         // managed を明示。旧: 各 static ctor の無条件 probe が「Use MKL」メニュー状態と食い違っていた (codex 調査)
+        // 261203Cl 追記: 上の「大きい bLen の STEM で自動的に MKL」は 12-03 に廃止した (STEM・SAED・PED の Auto は native を使い、大きい N の EVD は
+        //   native の親が同梱の ZGEEV か Eigen を選ぶ)。この 3 つの EVD の選択で MKL が使われるのは、MKL のソルバーを明示したときと native が無いときだけ
+        //   (CBED の着衣の裾の密な積・Cholesky は今も MathNet の provider を通るので、MKL が読み込まれていれば MKL)
         // 260712Cl 変更 (codex 指摘): --capture/--diagnose も通常起動と同じ provider 条件になるよう Main 冒頭へ移動
         MathNetProviderManager.Initialize(useMkl: MathNetProviderManager.MklNativeFilesExist());
 
