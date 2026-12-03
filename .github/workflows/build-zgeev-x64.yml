@@ -1,0 +1,50 @@
+# 261203Cl 追加: Dedicated dependency update; ordinary product builds consume the checked-in archive.
+name: Build fixed HASWELL EVD and GEMM archive
+on: workflow_dispatch
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: windows-2025-vs2026
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive
+      - uses: conda-incubator/setup-miniconda@v3
+        with:
+          auto-activate-base: false
+      - name: Prepare pinned compiler environment and source
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $PSNativeCommandUseErrorActionPreference = $true
+          $recipe = (Resolve-Path Crystallography.Native/vendor/zgeev/recipe).Path
+          $dir = [IO.Directory]::CreateDirectory("$env:RUNNER_TEMP/f6-inputs").FullName
+          $urls = @('@EXPLICIT')
+          foreach ($pkg in (Get-Content "$recipe/conda-lock.json" -Raw | ConvertFrom-Json)) {
+              $file = Join-Path $dir ([IO.Path]::GetFileName(([uri]$pkg.url).AbsolutePath))
+              Invoke-WebRequest $pkg.url -OutFile $file
+              if ((Get-FileHash $file -Algorithm SHA256).Hash -ne $pkg.sha256) { throw "Wrong hash for $($pkg.name)" }
+              $urls += ([uri]::new($file)).AbsoluteUri
+          }
+          $urls | Set-Content "$dir/explicit.txt" -Encoding ascii
+          conda create --yes --offline --no-default-packages --prefix "$env:RUNNER_TEMP/f6-env" --file "$dir/explicit.txt"
+          Invoke-WebRequest 'https://codeload.github.com/OpenMathLib/OpenBLAS/tar.gz/refs/tags/v0.3.34' -OutFile "$dir/openblas.tar.gz"
+      - name: Clean rebuild in two directories
+        shell: cmd
+        run: |
+          for /f "usebackq tokens=*" %%I in (`"%ProgramFiles(x86)%\Microsoft Visual Studio\Installer\vswhere.exe" -latest -version "[18.0,19.0)" -property installationPath`) do set "V6=%%I"
+          call "%V6%\VC\Auxiliary\Build\vcvars64.bat" || exit /b 1
+          set "RECIPE=Crystallography.Native\vendor\zgeev\recipe"
+          for %%V in (a b) do python -B "%RECIPE%\build.py" "%RUNNER_TEMP%\f6-inputs\openblas.tar.gz" "%RUNNER_TEMP%\f6-build-%%V" "%RUNNER_TEMP%\f6-env" --vsroot "%V6%" || exit /b 1
+          fc /b "%RUNNER_TEMP%\f6-build-a\zgeev-s.lib" "%RUNNER_TEMP%\f6-build-b\zgeev-s.lib" || exit /b 1
+          set "PATH=%V6%\VC\Tools\Llvm\x64\bin;%CONDA%\Scripts;%PATH%"
+          call "%RECIPE%\smoke.bat" "%RUNNER_TEMP%\f6-build-a\zgeev-s.lib" "%RUNNER_TEMP%\f6-smoke" || exit /b 1
+          python -c "import hashlib,os,pathlib; p=pathlib.Path(os.environ['RUNNER_TEMP'],'f6-build-a','zgeev-s.lib'); h=hashlib.sha256(p.read_bytes()).hexdigest(); print(h); assert h=='be12fd017df3b3dfd93e05c6b634f27aee3415e35bcb948fbd85502914977dfd'" || exit /b 1
+      - uses: actions/upload-artifact@v4
+        with:
+          name: zgeev-haswell-flang-review
+          path: |
+            ${{ runner.temp }}/f6-build-a/zgeev-s.lib
+            ${{ runner.temp }}/f6-build-a/members.sha256
+            Crystallography.Native/vendor/zgeev/licenses/zgeev

@@ -202,6 +202,10 @@ jobs:
       - name: Build native runtime binaries
         shell: pwsh
         run: |
+          # 261203Cl 追加: Verify the fixed archive before compiling either x64 parent.
+          $fixed = "Crystallography.Native/vendor/zgeev/win-x64"
+          $expected = ((Get-Content "$fixed/SHA256SUMS" -Raw).Trim() -split '\s+')[0]
+          if ($expected -notmatch '^[0-9a-f]{64}$' -or (Get-FileHash "$fixed/zgeev-s.lib").Hash -ne $expected) { throw "Fixed numerical archive hash mismatch." }
           $log = Join-Path $env:RUNNER_TEMP "devenv-native.log"
           & "${{ steps.devenv.outputs.cli }}" "ReciPro.sln" /Build "Release|x64" /Project "Crystallography.Native" /Out $log
           if (Test-Path $log) { Get-Content $log }
@@ -225,6 +229,9 @@ jobs:
           $native = Get-ChildItem "ReciPro\bin\Release" -Filter "Crystallography.Native*.dll" -File
           if ($native.Count -ne 3) { throw "native DLL count != 3: $($native.Count)" }
           $native | Copy-Item -Destination $s
+          # 261203Cl 追加: ship the notices once beside the two static x64 parents.
+          $licenses = New-Item -ItemType Directory -Force (Join-Path $s "licenses")
+          Copy-Item "Crystallography.Native/vendor/zgeev/licenses/zgeev" $licenses.FullName -Recurse -Force -ErrorAction Stop
           # 261012Cl WiX プロジェクトを ReciProSetup.Wix\ → .github\installer\ へ移動 (トップ階層の整理。旧パス: ReciProSetup.Wix\…)
           Copy-Item .github\installer\LICENSE.rtf, .github\installer\REQUIREMENT.rtf $s
           # 旧 vdproj MSI と内容を揃える: 参照プロジェクトの分離 pdb は同梱しない (portable ZIP と同方針)
@@ -330,6 +337,9 @@ jobs:
           $natives = Get-ChildItem -Path $nativeDir -Filter "Crystallography.Native*.dll" -ErrorAction SilentlyContinue
           if (-not $natives) { throw "Native DLLs (Crystallography.Native*.dll) were not found in $nativeDir." }
           foreach ($n in $natives) { Copy-Item $n.FullName $publishDir -Force; Write-Host "Bundled native: $($n.Name)" }
+          # 261203Cl 追加: ship the notices once beside the two static x64 parents.
+          $licenses = New-Item -ItemType Directory -Force (Join-Path $publishDir "licenses")
+          Copy-Item "Crystallography.Native/vendor/zgeev/licenses/zgeev" $licenses.FullName -Recurse -Force -ErrorAction Stop
 
           Copy-Item "LICENSE.md" $publishDir -Force
           # 260703Cl リポジトリトップページの整理のため README-PORTABLE*.txt を .github/ へ移動 (配布 ZIP 内の名前は不変)
@@ -366,8 +376,11 @@ jobs:
             if ($result -notmatch [regex]::Escape($expect)) { throw "--smoke (auto) output missing expected '$expect'." }
           }
           # 各 flavor を強制して数値と DLL 名だけを要求する
-          $flavors = @("generic", "avx2")
-          if ([System.Runtime.Intrinsics.X86.Avx512F]::IsSupported) { $flavors += "avx512" } else { Write-Host "::warning::This runner has no AVX-512; the avx512 flavor is not smoke-tested." }
+          # 261203Cl 変更: force only parents executable on this runner, as in NativeWrapper.
+          $flavors = @("generic")
+          $haswell = [System.Runtime.Intrinsics.X86.Avx2]::IsSupported -and [System.Runtime.Intrinsics.X86.Fma]::IsSupported -and [System.Runtime.Intrinsics.X86.Popcnt]::IsSupported -and [System.Runtime.Intrinsics.X86.Bmi1+X64]::IsSupported -and [System.Runtime.Intrinsics.X86.Bmi2+X64]::IsSupported
+          if ($haswell) { $flavors += "avx2" }
+          if ($haswell -and [System.Runtime.Intrinsics.X86.Avx512F]::IsSupported -and [System.Runtime.Intrinsics.X86.Avx512F+VL]::IsSupported -and [System.Runtime.Intrinsics.X86.Avx512BW]::IsSupported -and [System.Runtime.Intrinsics.X86.Avx512DQ]::IsSupported) { $flavors += "avx512" } else { Write-Host "::warning::This runner has no AVX-512; the avx512 flavor is not smoke-tested." }
           foreach ($flavor in $flavors) {
             $out = Join-Path $env:RUNNER_TEMP "smoke-x64-$flavor.txt"
             if (Test-Path $out) { Remove-Item $out -Force }
