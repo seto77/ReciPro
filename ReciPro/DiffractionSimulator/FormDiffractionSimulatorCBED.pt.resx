@@ -130,14 +130,14 @@
   </data>
   <data name="comboBoxSolver.ToolTip" xml:space="preserve">
     <value>Escolha como as equações de ondas de Bloch são resolvidas
-(problema de autovalores ou exponencial de matriz; biblioteca
-Eigen ou MKL). Os resultados devem coincidir, mas a velocidade
+(problema de autovalores ou exponencial de matriz).
+Os resultados devem coincidir, mas a velocidade
 difere; use Auto, exceto para fins de benchmark.</value>
   </data>
   <data name="label13.ToolTip" xml:space="preserve">
     <value>Escolha como as equações de ondas de Bloch são resolvidas
-(problema de autovalores ou exponencial de matriz; biblioteca
-Eigen ou MKL). Os resultados devem coincidir, mas a velocidade
+(problema de autovalores ou exponencial de matriz).
+Os resultados devem coincidir, mas a velocidade
 difere; use Auto, exceto para fins de benchmark.</value>
   </data>
   <data name="numericBoxThread.ToolTip" xml:space="preserve">
@@ -299,7 +299,7 @@ relacionadas pela simetria do cristal são resolvidas uma única vez.
 Para Si, as intensidades dos discos são cerca de 200 a 600 vezes mais
 precisas do que com os 64 feixes convencionais, mas o cálculo demora
 de várias a dezenas de vezes mais conforme as condições (cerca de 20 a 40 vezes em
-medições sem simetria; mais cerca de 4 vezes sem a biblioteca MKL).
+medições sem simetria).
 O número de ondas difratadas passa a ser o número base de feixes
 (padrão 300). A absorção não local não é suportada; nesse caso, ou se a
 memória não for suficiente, usa-se o método convencional (o motivo

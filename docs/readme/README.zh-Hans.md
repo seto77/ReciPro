@@ -71,7 +71,6 @@
 
 * **检查更新**（菜单命令）：将已安装版本与最新的 GitHub 发布版本进行比较，若您选择更新，则从官方 [GitHub Releases](https://github.com/seto77/ReciPro/releases/latest) 页面下载新的安装程序。
 * **COD 数据库**（Crystallography Open Database）：读取时检查作者的 GitHub 镜像上的一个小型文件头，仅下载缺失或有变化的部分（全部约 970 MB）；本地数据库也可离线使用。
-* **Intel MKL 库**（可选加速）：仅在启用 *Use MKL* 选项时，从 [nuget.org](https://www.nuget.org/) 下载（约 55 MB），用于加速动力学衍射计算。
 
 随附的 AMCSD 数据库以及所有核心功能均可完全离线工作。
 
@@ -154,7 +153,7 @@
 * 提供两种计算方法：
   * **Bethe 本征值法**：通过矩阵对角化求布洛赫本征态的本征值/本征矢，适合改变试样厚度的情形。
   * **散射矩阵法**：采用缩放平方法结合 Padé 近似直接计算矩阵指数，适合单一厚度的快速计算。
-* 自动选择最快的算法与最合适的数学库（Eigen、Intel MKL 或 Math.NET）。
+* 自动选择最快的算法与最合适的数学库（Eigen、OpenBLAS 或 Math.NET）。
 * 计入热漫散射（TDS）吸收势；对于各向异性原子位移参数，SAED、HRTEM 和 PED 默认直接使用位移张量。
 
 * **SAED**（选区电子衍射）：包含动力学散射效应的平行束电子衍射模拟。

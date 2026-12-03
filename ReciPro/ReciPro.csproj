@@ -166,7 +166,7 @@
     <PackageReference Include="IronPython" Version="3.4.2" />
     <PackageReference Include="MathNet.Numerics" Version="6.0.0-beta2" />
     <!--260405Cl MathNet.Numerics.MKL.Win-x64 を削除 (オプション化。ネイティブDLLは実行時にダウンロード)-->
-    <PackageReference Include="MathNet.Numerics.Providers.MKL" Version="6.0.0-beta2" />
+    <!-- 261203Cl 削除 (MKL の provider の廃止。実行時のダウンロードも無くした): <PackageReference Include="MathNet.Numerics.Providers.MKL" Version="6.0.0-beta2" /> -->
     <PackageReference Include="OpenTK" Version="4.9.4" />
     <!--<PackageReference Include="SimdLinq" Version="1.3.2" />--><!-- 261111Cl 削除 (作者判断): 標準 LINQ に戻す -->
     <!-- 261106Ch: <PackageReference Include="System.Management" Version="10.0.14" /> -->

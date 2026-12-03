@@ -130,14 +130,14 @@
   </data>
   <data name="comboBoxSolver.ToolTip" xml:space="preserve">
     <value>Elija cómo se resuelven las ecuaciones de ondas de Bloch
-(problema de autovalores o exponencial de matriz; biblioteca
-Eigen o MKL). Los resultados deben coincidir, pero la velocidad
+(problema de autovalores o exponencial de matriz).
+Los resultados deben coincidir, pero la velocidad
 difiere; use Auto salvo que esté comparando rendimiento.</value>
   </data>
   <data name="label13.ToolTip" xml:space="preserve">
     <value>Elija cómo se resuelven las ecuaciones de ondas de Bloch
-(problema de autovalores o exponencial de matriz; biblioteca
-Eigen o MKL). Los resultados deben coincidir, pero la velocidad
+(problema de autovalores o exponencial de matriz).
+Los resultados deben coincidir, pero la velocidad
 difiere; use Auto salvo que esté comparando rendimiento.</value>
   </data>
   <data name="numericBoxThread.ToolTip" xml:space="preserve">
@@ -299,8 +299,8 @@ zona, las direcciones relacionadas por la simetría del cristal se
 resuelven una sola vez. Para Si, las intensidades de los discos son
 unas 200 a 600 veces más precisas que con los 64 haces convencionales,
 pero el cálculo tarda de varias a decenas de veces más según las condiciones (unas
-20 a 40 veces en mediciones sin simetría; y unas 4 veces más sin la
-biblioteca MKL). El número de ondas difractadas pasa a ser el número
+20 a 40 veces en mediciones sin simetría).
+El número de ondas difractadas pasa a ser el número
 base de haces (300 por defecto). No admite la absorción no local; en
 ese caso, o si la memoria no basta, se usa el método convencional (el
 motivo se muestra en la barra de estado).</value>

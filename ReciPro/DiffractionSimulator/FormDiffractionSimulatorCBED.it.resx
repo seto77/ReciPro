@@ -133,14 +133,14 @@
   </data>
   <data name="comboBoxSolver.ToolTip" xml:space="preserve">
     <value>Sceglie come vengono risolte le equazioni delle onde di Bloch
-(problema agli autovalori o esponenziale di matrice; libreria Eigen
-o MKL). I risultati dovrebbero coincidere, ma la velocità
+(problema agli autovalori o esponenziale di matrice).
+I risultati dovrebbero coincidere, ma la velocità
 cambia; usare Auto salvo nel benchmarking.</value>
   </data>
   <data name="label13.ToolTip" xml:space="preserve">
     <value>Sceglie come vengono risolte le equazioni delle onde di Bloch
-(problema agli autovalori o esponenziale di matrice; libreria Eigen
-o MKL). I risultati dovrebbero coincidere, ma la velocità
+(problema agli autovalori o esponenziale di matrice).
+I risultati dovrebbero coincidere, ma la velocità
 cambia; usare Auto salvo nel benchmarking.</value>
   </data>
   <data name="numericBoxThread.ToolTip" xml:space="preserve">
@@ -301,8 +301,8 @@ onde di Bloch eccitate. In un asse di zona le direzioni legate dalla
 simmetria del cristallo sono risolte una sola volta. Per Si le intensità
 dei dischi sono circa 200-600 volte più accurate che con i 64 fasci
 convenzionali, ma il calcolo richiede da alcune a decine di volte più tempo a
-seconda delle condizioni (circa 20-40 volte in misure senza simmetria;
-circa 4 volte di più senza la libreria MKL). Il numero di onde diffratte
+seconda delle condizioni (circa 20-40 volte in misure senza simmetria).
+Il numero di onde diffratte
 diventa il numero base di fasci (predefinito 300). L'assorbimento non
 locale non è supportato; in quel caso, o se la memoria non basta, si usa
 il metodo convenzionale (il motivo è mostrato nella barra di stato).</value>

@@ -200,7 +200,7 @@ Oui — il existe deux voies :
 
 Remarques sur le paquet ARM64 natif :
 
-- Intel MKL n'existe pas pour ARM64, c'est pourquoi les options de solveur et les éléments de menu correspondants sont masqués. Les calculs dynamiques utilisent la bibliothèque native optimisée pour NEON fournie ; dans des cas de validation représentatifs, ses résultats ont correspondu au build x64 dans la tolérance en virgule flottante attendue.
+- Les calculs dynamiques utilisent la bibliothèque native optimisée pour NEON fournie ; dans des cas de validation représentatifs, ses résultats ont correspondu au build x64 dans la tolérance en virgule flottante attendue.
 - Les vues 3D (Visualiseur de structure et fenêtres associées) peuvent fonctionner, mais Windows on ARM ne fournit OpenGL qu'à travers une couche de traduction Direct3D 12 (GLOn12 / Mesa), de sorte que le rendu 3D est nettement plus lent que sur un PC doté d'un pilote OpenGL natif — il s'agit d'une limitation de la plateforme, pas d'un bogue, et un build ARM64 natif ne peut rien y changer. Le mode de transparence **High quality (Per-Pixel Linked List)** du Visualiseur de structure est particulièrement lent sur cette pile de pilotes ; le mode **Approximate** par défaut est recommandé. Si les vues 3D ne démarrent pas, installez le "OpenCL, OpenGL, and Vulkan Compatibility Pack" depuis le Microsoft Store.
 - Le paquet ARM64 ne s'exécute **pas** sous macOS + Wine (voir la question précédente). Sur un Mac, utilisez le ZIP portable win-x64.
 

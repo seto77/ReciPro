@@ -452,13 +452,6 @@ v2</value>
   <data name="toolStripMenuItemDisableTextRendering.Text" xml:space="preserve">
     <value>OpenGLによるテキストレンダリングを無効化 (要再起動)</value>
   </data>
-  <data name="toolStripMenuItemUseMKL.Text" xml:space="preserve">
-    <value>MKL ライブラリをダウンロード</value>
-  </data>
-  <data name="toolStripMenuItemUseMKL.ToolTipText" xml:space="preserve">
-    <value>Intel MKL ネイティブライブラリ (約55MB) をダウンロードします。
-ダウンロード後は大規模な行列計算で自動的に使用されます。</value>
-  </data>
   <data name="toolStripMenuItemTensorAbsorption.Text" xml:space="preserve">
     <value>吸収に原子変位テンソルをそのまま使う (SAED・HRTEM・PED・CBED)</value>
   </data>

@@ -49,9 +49,6 @@ The bundled native compute library ships as a single NEON-optimized
 binary (Crystallography.Native.dll). Unlike the x64 package there are
 no AVX2 / AVX512 flavors; this is expected and not an error.
 
-Intel MKL is not available on ARM64; the corresponding solver options
-and menu items are hidden in this build.
-
 3D views (Structure Viewer and related windows) use OpenGL, which
 Windows on ARM provides through a Direct3D 12 translation layer
 (GLOn12 / Mesa). If 3D views fail to start, install "OpenCL, OpenGL,

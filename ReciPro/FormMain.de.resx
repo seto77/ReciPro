@@ -206,9 +206,6 @@
   <data name="saveCrystalDataToolStripMenuItem.Text" xml:space="preserve">
     <value>Kri&amp;stallliste speichern...</value>
   </data>
-  <data name="toolStripMenuItemUseMKL.Text" xml:space="preserve">
-    <value>MKL-Bibliothek herunterladen</value>
-  </data>
   <data name="toolStripMenuItemTensorAbsorption.Text" xml:space="preserve">
     <value>Vollen Auslenkungstensor für die Absorption verwenden (SAED, HRTEM, PED, CBED)</value>
   </data>
@@ -437,10 +434,6 @@ Wenn zusätzlich ein Ebenenindex angegeben ist, wird diese Ebenenrichtung nach o
   </data>
   <data name="toolStripButtonBeamInteraction.ToolTipText" xml:space="preserve">
     <value>Strahlwechselwirkung öffnen</value>
-  </data>
-  <data name="toolStripMenuItemUseMKL.ToolTipText" xml:space="preserve">
-    <value>Lädt die native Intel-MKL-Bibliothek (ca. 55 MB) herunter.
-Nach dem Download wird MKL bei großen Matrixberechnungen automatisch verwendet.</value>
   </data>
   <data name="toolStripMenuItemTensorAbsorption.ToolTipText" xml:space="preserve">
     <value>Berechnet für Atome mit anisotropen Auslenkungsparametern die Absorption durch thermisch diffuse Streuung

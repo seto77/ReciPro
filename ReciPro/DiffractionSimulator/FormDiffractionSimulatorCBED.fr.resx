@@ -130,14 +130,14 @@
   </data>
   <data name="comboBoxSolver.ToolTip" xml:space="preserve">
     <value>Choisir la méthode de résolution des équations des ondes de Bloch
-(problème aux valeurs propres ou exponentielle de matrice ; bibliothèque
-Eigen ou MKL). Les résultats devraient coïncider, mais la vitesse
+(problème aux valeurs propres ou exponentielle de matrice).
+Les résultats devraient coïncider, mais la vitesse
 diffère ; utilisez Auto sauf pour des essais de performance.</value>
   </data>
   <data name="label13.ToolTip" xml:space="preserve">
     <value>Choisir la méthode de résolution des équations des ondes de Bloch
-(problème aux valeurs propres ou exponentielle de matrice ; bibliothèque
-Eigen ou MKL). Les résultats devraient coïncider, mais la vitesse
+(problème aux valeurs propres ou exponentielle de matrice).
+Les résultats devraient coïncider, mais la vitesse
 diffère ; utilisez Auto sauf pour des essais de performance.</value>
   </data>
   <data name="numericBoxThread.ToolTip" xml:space="preserve">
@@ -299,8 +299,8 @@ Sur un axe de zone, les directions reliées par la symétrie du cristal
 ne sont résolues qu'une seule fois. Pour Si, les intensités des disques
 sont environ 200 à 600 fois plus précises qu'avec les 64 faisceaux
 conventionnels, mais le calcul est de plusieurs à des dizaines de fois plus long selon
-les conditions (environ 20 à 40 fois dans des mesures sans symétrie ;
-encore environ 4 fois sans la bibliothèque MKL). Le nombre d'ondes
+les conditions (environ 20 à 40 fois dans des mesures sans symétrie).
+Le nombre d'ondes
 diffractées devient le nombre de base de faisceaux (300 par défaut).
 L'absorption non locale n'est pas prise en charge ; dans ce cas, ou si
 la mémoire est insuffisante, la méthode conventionnelle est utilisée

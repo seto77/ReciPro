@@ -156,7 +156,7 @@
             comboBoxSolver.DropDownStyle = System.Windows.Forms.ComboBoxStyle.DropDownList;
             resources.ApplyResources(comboBoxSolver, "comboBoxSolver");
             comboBoxSolver.FormattingEnabled = true;
-            comboBoxSolver.Items.AddRange(new object[] { resources.GetString("comboBoxSolver.Items"), resources.GetString("comboBoxSolver.Items1"), resources.GetString("comboBoxSolver.Items2"), resources.GetString("comboBoxSolver.Items3"), resources.GetString("comboBoxSolver.Items4") });
+            comboBoxSolver.Items.AddRange(new object[] { resources.GetString("comboBoxSolver.Items"), resources.GetString("comboBoxSolver.Items1"), resources.GetString("comboBoxSolver.Items2") });
             comboBoxSolver.Name = "comboBoxSolver";
             toolTip.SetToolTip(comboBoxSolver, resources.GetString("comboBoxSolver.ToolTip"));
             comboBoxSolver.SelectedIndexChanged += ComboBoxSolver_SelectedIndexChanged;

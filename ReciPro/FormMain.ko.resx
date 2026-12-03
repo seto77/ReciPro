@@ -206,9 +206,6 @@
   <data name="saveCrystalDataToolStripMenuItem.Text" xml:space="preserve">
     <value>결정 목록 저장...(&amp;S)</value>
   </data>
-  <data name="toolStripMenuItemUseMKL.Text" xml:space="preserve">
-    <value>MKL 라이브러리 다운로드</value>
-  </data>
   <data name="toolStripMenuItemTensorAbsorption.Text" xml:space="preserve">
     <value>흡수에 원자 변위 텐서를 그대로 사용 (SAED, HRTEM, PED, CBED)</value>
   </data>
@@ -437,10 +434,6 @@ STEM은 주사 투과 전자현미경법입니다.</value>
   </data>
   <data name="toolStripButtonBeamInteraction.ToolTipText" xml:space="preserve">
     <value>빔 상호작용 열기</value>
-  </data>
-  <data name="toolStripMenuItemUseMKL.ToolTipText" xml:space="preserve">
-    <value>Intel MKL 네이티브 라이브러리(약 55MB)를 다운로드합니다.
-다운로드 후에는 대규모 행렬 계산에 자동으로 사용됩니다.</value>
   </data>
   <data name="toolStripMenuItemTensorAbsorption.ToolTipText" xml:space="preserve">
     <value>비등방성 원자 변위 파라미터를 가진 원자의 열 확산 산란에 의한 흡수를, SAED, HRTEM, 세차 (PED), CBED 시뮬레이션에서

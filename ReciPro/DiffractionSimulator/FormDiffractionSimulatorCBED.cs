@@ -159,19 +159,23 @@ public partial class FormDiffractionSimulatorCBED : FormBase
         HelpPage = "7-diffraction-simulator/3-cbed-simulation"; //260623Cl: 実ページ名へ修正 (HelpCulture flip で 9 言語に 404 波及するため)
         NumericBoxDivision_ValueChanged(this, EventArgs.Empty);
 
-        //260611Cl 追加: ARM64 には MKL ネイティブが存在しない (x86/x64 専用) ため、MKL の選択肢自体を出さない
-        if (System.Runtime.InteropServices.RuntimeInformation.ProcessArchitecture == System.Runtime.InteropServices.Architecture.Arm64)
-            for (var i = comboBoxSolver.Items.Count - 1; i >= 0; i--)
-                if ($"{comboBoxSolver.Items[i]}".Contains("MKL"))
-                    comboBoxSolver.Items.RemoveAt(i);
-
+        // 261203Cl 変更前 (MKL の provider の廃止で、選択肢は Auto / Eigenproblem / Matrix exponential の 3 つになった):
+        ////260611Cl 追加: ARM64 には MKL ネイティブが存在しない (x86/x64 専用) ため、MKL の選択肢自体を出さない
+        //if (System.Runtime.InteropServices.RuntimeInformation.ProcessArchitecture == System.Runtime.InteropServices.Architecture.Arm64)
+        //    for (var i = comboBoxSolver.Items.Count - 1; i >= 0; i--)
+        //        if ($"{comboBoxSolver.Items[i]}".Contains("MKL"))
+        //            comboBoxSolver.Items.RemoveAt(i);
+        //
+        //if (!BetheMethod.EigenEnabled)
+        //{
+        //    //260611Cl 固定インデックスは ARM64 の MKL 項目除去後にずれるため、内容ベースの除去に変更
+        //    for (var i = comboBoxSolver.Items.Count - 1; i >= 0; i--)
+        //        if ($"{comboBoxSolver.Items[i]}".Contains("Eigen lib"))
+        //            comboBoxSolver.Items.RemoveAt(i);
+        //}
+        // 261203Cl 変更: native が無いときは Auto だけを残す (残りの 2 つは native の解法。Auto は MathNet の managed の固有値問題で解く)
         if (!BetheMethod.EigenEnabled)
-        {
-            //260611Cl 固定インデックスは ARM64 の MKL 項目除去後にずれるため、内容ベースの除去に変更
-            for (var i = comboBoxSolver.Items.Count - 1; i >= 0; i--)
-                if ($"{comboBoxSolver.Items[i]}".Contains("Eigen lib"))
-                    comboBoxSolver.Items.RemoveAt(i);
-        }
+            while (comboBoxSolver.Items.Count > 1) comboBoxSolver.Items.RemoveAt(comboBoxSolver.Items.Count - 1);
         comboBoxSolver.SelectedIndex = 0;
         comboBoxScale.SelectedIndex = 0;
         comboBoxGradient.SelectedIndex = 0;
@@ -232,11 +236,14 @@ public partial class FormDiffractionSimulatorCBED : FormBase
             }
 
 
-        BetheMethod.Solver solver;
-        if (comboBoxSolver.Text.Contains("Eigenproblem"))
-            solver = comboBoxSolver.Text.Contains("MKL") ? BetheMethod.Solver.Eigen_MKL : BetheMethod.Solver.Eigen_Eigen;
-        else
-            solver = comboBoxSolver.Text.Contains("MKL") ? BetheMethod.Solver.MtxExp_MKL : BetheMethod.Solver.MtxExp_Eigen;
+        // 261203Cl 変更前 (項目の文字列で選んでいた。Auto は else の枝で MtxExp_Eigen になり、native が無ければ RunCBED の中で Auto と同じ扱いになった):
+        //BetheMethod.Solver solver;
+        //if (comboBoxSolver.Text.Contains("Eigenproblem"))
+        //    solver = comboBoxSolver.Text.Contains("MKL") ? BetheMethod.Solver.Eigen_MKL : BetheMethod.Solver.Eigen_Eigen;
+        //else
+        //    solver = comboBoxSolver.Text.Contains("MKL") ? BetheMethod.Solver.MtxExp_MKL : BetheMethod.Solver.MtxExp_Eigen;
+        // 261203Cl 変更: 項目の順で選ぶ (0 = Auto、1 = 固有値問題、2 = 行列指数。項目の名前は言語ごとに訳すので、文字列では選ばない)
+        var solver = comboBoxSolver.SelectedIndex switch { 1 => BetheMethod.Solver.Eigen_Eigen, 2 => BetheMethod.Solver.MtxExp_Eigen, _ => BetheMethod.Solver.Auto };
 
         // 261110Cl 追加: ビーム選択の方式。新方式では「回折波の数」の欄 = E1 の基準の本数 N (既定 300、遅い反射の繰り上げで明示は増える)
         // runningBethe.CbedBeamSelection = checkBoxDressedTail.Checked ? BetheMethod.CbedBeamSelectionMethod.DressedTail : BetheMethod.CbedBeamSelectionMethod.Legacy; // 261118Cl 変更前 (3 行。所有元に残り続けた)
@@ -627,7 +634,8 @@ public partial class FormDiffractionSimulatorCBED : FormBase
     private void ComboBoxSolver_SelectedIndexChanged(object sender, EventArgs e)
     {
         numericBoxThread.Enabled = comboBoxSolver.SelectedIndex != 0;
-        numericBoxThread.Value = comboBoxSolver.Text.Contains("MKL") ? Math.Max(1, Environment.ProcessorCount / 4) : Environment.ProcessorCount;//260717Cl: 冗長な二重代入 (…: numericBoxThread.Value = …) を整理
+        //numericBoxThread.Value = comboBoxSolver.Text.Contains("MKL") ? Math.Max(1, Environment.ProcessorCount / 4) : Environment.ProcessorCount;//260717Cl: 冗長な二重代入 (…: numericBoxThread.Value = …) を整理 // 261203Cl 変更前
+        numericBoxThread.Value = Environment.ProcessorCount; // 261203Cl 変更: MKL の選択肢は無くなった
     }
     #endregion
 

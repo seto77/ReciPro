@@ -200,7 +200,7 @@ ReciPro 已啟動（在工作管理員中可見），但其視窗始終不在螢
 
 關於原生 ARM64 套件的說明：
 
-- Intel MKL 沒有 ARM64 版本，因此相應的求解器選項和選單項目被隱藏。動力學計算使用隨附的經 NEON 最佳化的原生程式庫；在具有代表性的驗證案例中，其結果在預期的浮點容差範圍內與 x64 組建一致。
+- 動力學計算使用隨附的經 NEON 最佳化的原生程式庫；在具有代表性的驗證案例中，其結果在預期的浮點容差範圍內與 x64 組建一致。
 - 3D 檢視（結構檢視器及相關視窗）可以執行，但 Windows on ARM 僅透過 Direct3D 12 轉換層（GLOn12 / Mesa）提供 OpenGL，因此 3D 算繪明顯慢於配備原生 OpenGL 驅動程式的 PC——這是平台限制，並非缺陷，原生 ARM64 組建也無法改變這一點。結構檢視器中的 **High quality (Per-Pixel Linked List)** 透明模式在此驅動程式堆疊上尤其緩慢；建議使用預設的 **Approximate** 模式。如果 3D 檢視無法啟動，請從 Microsoft Store 安裝「OpenCL, OpenGL, and Vulkan Compatibility Pack」。
 - ARM64 套件**不能**在 macOS + Wine 下執行（參見上一個問題）。在 Mac 上請使用 win-x64 portable ZIP。
 

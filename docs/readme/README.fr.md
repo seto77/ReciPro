@@ -71,7 +71,6 @@ Les seules connexions réseau effectuées par *ReciPro* sont des téléchargemen
 
 * **Rechercher les mises à jour** (commande de menu) : compare votre version installée à la dernière version publiée sur GitHub et, si vous le choisissez, télécharge le nouvel installeur depuis la page officielle [GitHub Releases](https://github.com/seto77/ReciPro/releases/latest).
 * **Base de données COD** (Crystallography Open Database) : lors du chargement, ReciPro vérifie un petit en-tête sur le miroir GitHub de l'auteur et ne télécharge que les parties manquantes ou modifiées (~970 Mo au total) ; la copie locale fonctionne aussi hors ligne.
-* **Bibliothèque Intel MKL** (accélération facultative) : téléchargée (~55 Mo) depuis [nuget.org](https://www.nuget.org/) uniquement si vous activez l'option *Use MKL*, afin d'accélérer les calculs de diffraction dynamique.
 
 La base de données AMCSD incluse et toutes les fonctions principales fonctionnent entièrement hors ligne.
 
@@ -154,7 +153,7 @@ La base de données AMCSD incluse et toutes les fonctions principales fonctionne
 * Deux approches de calcul sont proposées :
   * **Méthode aux valeurs propres de Bethe** : diagonalisation matricielle pour les valeurs et vecteurs propres des états de Bloch. Adaptée lorsque l'on fait varier l'épaisseur de l'échantillon.
   * **Méthode de la matrice de diffusion** : calcul direct des exponentielles de matrices par la méthode de mise à l'échelle et élévation au carré avec approximation de Padé. Adaptée aux calculs rapides à épaisseur unique.
-* L'algorithme le plus rapide et la meilleure bibliothèque mathématique (Eigen, Intel MKL ou Math.NET) sont sélectionnés automatiquement.
+* L'algorithme le plus rapide et la meilleure bibliothèque mathématique (Eigen, OpenBLAS ou Math.NET) sont sélectionnés automatiquement.
 * Le potentiel d'absorption lié à la diffusion diffuse thermique (TDS) est pris en compte ; pour des paramètres de déplacement anisotropes, SAED, HRTEM et PED utilisent par défaut le tenseur de déplacement complet.
 
 * **SAED** (diffraction électronique en aire sélectionnée) : simulation de diffraction électronique en faisceau parallèle avec effets de diffusion dynamique.

@@ -206,9 +206,6 @@
   <data name="saveCrystalDataToolStripMenuItem.Text" xml:space="preserve">
     <value>С&amp;охранить список кристаллов...</value>
   </data>
-  <data name="toolStripMenuItemUseMKL.Text" xml:space="preserve">
-    <value>Скачать библиотеку MKL</value>
-  </data>
   <data name="toolStripMenuItemTensorAbsorption.Text" xml:space="preserve">
     <value>Использовать полный тензор смещений в поглощении (SAED, HRTEM, PED, CBED)</value>
   </data>
@@ -437,10 +434,6 @@ STEM — сканирующая просвечивающая электронн�
   </data>
   <data name="toolStripButtonBeamInteraction.ToolTipText" xml:space="preserve">
     <value>Открыть «Взаимодействие пучка»</value>
-  </data>
-  <data name="toolStripMenuItemUseMKL.ToolTipText" xml:space="preserve">
-    <value>Загружает нативную библиотеку Intel MKL (~55MB).
-После загрузки MKL автоматически используется для больших матричных расчётов.</value>
   </data>
   <data name="toolStripMenuItemTensorAbsorption.ToolTipText" xml:space="preserve">
     <value>Для атомов с анизотропными параметрами смещения поглощение из-за теплового диффузного рассеяния

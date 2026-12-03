@@ -203,9 +203,6 @@
   <data name="saveCrystalDataToolStripMenuItem.Text" xml:space="preserve">
     <value>&amp;Salvar lista de cristais...</value>
   </data>
-  <data name="toolStripMenuItemUseMKL.Text" xml:space="preserve">
-    <value>Baixar biblioteca MKL</value>
-  </data>
   <data name="toolStripMenuItemTensorAbsorption.Text" xml:space="preserve">
     <value>Usar o tensor de deslocamento completo na absorção (SAED, HRTEM, PED, CBED)</value>
   </data>
@@ -434,10 +431,6 @@ Se um índice de plano também for especificado, essa direção de plano é most
   </data>
   <data name="toolStripButtonBeamInteraction.ToolTipText" xml:space="preserve">
     <value>Abrir Interação do Feixe</value>
-  </data>
-  <data name="toolStripMenuItemUseMKL.ToolTipText" xml:space="preserve">
-    <value>Baixa a biblioteca nativa Intel MKL (~55MB).
-Depois de baixada, o MKL é usado automaticamente em cálculos de matriz grandes.</value>
   </data>
   <data name="toolStripMenuItemTensorAbsorption.ToolTipText" xml:space="preserve">
     <value>Para átomos com parâmetros de deslocamento anisotrópicos, calcula a absorção por espalhamento difuso térmico

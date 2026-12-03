@@ -71,7 +71,6 @@ Las únicas conexiones de red que realiza *ReciPro* son descargas opcionales ini
 
 * **Buscar actualizaciones** (comando de menú): compara la versión instalada con la última publicada en GitHub y, si así lo decide, descarga el nuevo instalador desde la página oficial de [GitHub Releases](https://github.com/seto77/ReciPro/releases/latest).
 * **Base de datos COD** (Crystallography Open Database): al cargarla, ReciPro comprueba una pequeña cabecera en el espejo de GitHub del autor y descarga solo las partes que faltan o han cambiado (~970 MB en total); la copia local también funciona sin conexión.
-* **Biblioteca Intel MKL** (aceleración opcional): se descarga (~55 MB) desde [nuget.org](https://www.nuget.org/) solo si activa la opción *Use MKL*, para acelerar los cálculos de difracción dinámica.
 
 La base de datos AMCSD incluida y todas las funciones principales funcionan por completo sin conexión.
 
@@ -154,7 +153,7 @@ La base de datos AMCSD incluida y todas las funciones principales funcionan por 
 * Hay dos enfoques de cálculo disponibles:
   * **Método de autovalores de Bethe**: diagonalización matricial para obtener autovalores y autovectores de los autoestados de Bloch. Adecuado cuando se varía el espesor de la muestra.
   * **Método de la matriz de dispersión**: cálculo directo de exponenciales de matrices mediante el método de escalado y elevación al cuadrado con aproximación de Padé. Adecuado para cálculos rápidos con un único espesor.
-* El algoritmo más rápido y la mejor biblioteca matemática (Eigen, Intel MKL o Math.NET) se seleccionan automáticamente.
+* El algoritmo más rápido y la mejor biblioteca matemática (Eigen, OpenBLAS o Math.NET) se seleccionan automáticamente.
 * Se incluye el potencial de absorción por dispersión difusa térmica (TDS); con parámetros de desplazamiento anisótropos, SAED, HRTEM y PED usan por defecto el tensor de desplazamiento completo.
 
 * **SAED** (difracción de electrones de área seleccionada): simulación de difracción de electrones con haz paralelo incluyendo efectos de dispersión dinámica.

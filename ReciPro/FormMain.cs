@@ -330,8 +330,9 @@ public partial class FormMain : FormBase
         //260712Cl 変更 (codex 指摘): 判定を「ファイル存在」でなく「実ロード成功 (MklActive)」に変更。
         //DLL が存在してもロードに失敗した環境ではメニューを残し、再ダウンロード (修復) の導線とする
         //if (RuntimeInformation.ProcessArchitecture == Architecture.Arm64 || MklFilesExist()) //260712Cl 変更前
-        if (RuntimeInformation.ProcessArchitecture == Architecture.Arm64 || MathNetProviderManager.MklActive || MathNetProviderManager.MklDisabledByEnvironment)
-            toolStripMenuItemUseMKL.Visible = false;
+        // 261203Cl 廃止: Download MKL のメニューごと無くした (MKL の provider の廃止。Crystallography の MathNetProviderManager を参照)
+        //if (RuntimeInformation.ProcessArchitecture == Architecture.Arm64 || MathNetProviderManager.MklActive || MathNetProviderManager.MklDisabledByEnvironment)
+        //    toolStripMenuItemUseMKL.Visible = false;
 
 
         if (DesignMode)
@@ -2377,103 +2378,104 @@ public partial class FormMain : FormBase
 
     }
 
-    //260405Cl 追加: MKLライブラリのダウンロードと有効化
-    private static readonly string[] MklFileNames = ["libMathNetNumericsMKL.dll", "libiomp5md.dll"];
-    private static string MklDirectory => AppDomain.CurrentDomain.BaseDirectory;
-
-    private static bool MklFilesExist() => MklFileNames.All(f => File.Exists(Path.Combine(MklDirectory, f)));
-
-    //260711Cl 変更 (作者仕様): 「Use MKL」(CheckOnClick トグル) → 「Download MKL」(クリック=ダウンロード実行) へ。
-    //260712Cl 変更 (codex レビュー反映): DL 直後の provider 即時切替を廃止し「次回起動から有効」方式に。
-    //provider は process-global のため、他フォームの計算 (BackgroundWorker) が走っている最中の切替は危険。
-    //起動時の MathNetProviderManager.Initialize (Program.cs) が次回から自動有効化する。
-    //DL 済みだがロード失敗している環境ではメニューが残る (可視性判定が MklActive ベース) ので、再 DL = 修復の導線になる
-    private async void toolStripMenuItemUseMKL_Click(object sender, EventArgs e)
-    {
-        var repair = MklFilesExist();//存在するのにここへ来た = 前回ロード失敗 → 再ダウンロードで修復
-        var result = MessageBox.Show(
-            repair ? "MKL files exist but failed to load. Re-download Intel MKL native library (~55 MB)?"
-                   : "Download Intel MKL native library (~55 MB)?\r\nOnce downloaded, MKL will be used automatically for large computations (from the next launch).",
-            //"Download MKL Library", MessageBoxButtons.YesNo, MessageBoxIcon.Question); // 261105Cl 変更前
-            "Download MKL library", MessageBoxButtons.YesNo, MessageBoxIcon.Question); // 261105Cl 変更 (作者決定 K5: メニュー項目の名前 (sentence case) と揃える)
-        if (result != DialogResult.Yes)
-            return;
-
-        toolStripMenuItemUseMKL.Enabled = false;//260712Cl 追加 (codex 指摘: 二重クリックによる多重ダウンロード防止)
-        toolStripProgressBar.Visible = true;
-        swDownload.Restart(); //260801Cl 変更: 起動時間計測用の sw との共有をやめる (旧: sw.Restart())
-        try
-        {
-            var progress = new Progress<(long Current, long Total, long ElapsedMilliseconds, string Message)>(p => ip.Report(p));
-            await DownloadAndExtractMklAsync(progress);
-            toolStripProgressBar.Visible = false;
-            //260712Cl: 即時有効化はしない (上記コメント参照)。次回起動時に Program.cs の Initialize が有効化する
-            toolStripStatusLabel.Text = "MKL library downloaded. It will be used automatically from the next launch.";
-            MessageBox.Show("MKL library was downloaded.\r\nIt will be used automatically for large computations from the next launch.",
-                //"Download MKL Library", MessageBoxButtons.OK, MessageBoxIcon.Information); // 261105Cl 変更前
-                "Download MKL library", MessageBoxButtons.OK, MessageBoxIcon.Information); // 261105Cl 変更 (作者決定 K5: メニュー項目の名前 (sentence case) と揃える)
-            toolStripMenuItemUseMKL.Visible = false;
-        }
-        catch (Exception ex)
-        {
-            toolStripProgressBar.Visible = false;
-            MessageBox.Show($"Failed to download MKL library.\r\n{ex.Message}", "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
-        }
-        finally
-        {
-            toolStripMenuItemUseMKL.Enabled = true;
-        }
-    }
-
-    private static readonly System.Net.Http.HttpClient mklHttpClient = new();
-
-    private async Task DownloadAndExtractMklAsync(IProgress<(long Current, long Total, long ElapsedMilliseconds, string Message)> progress)
-    {
-        var nupkgUrl = "https://www.nuget.org/api/v2/package/MathNet.Numerics.MKL.Win-x64/3.0.0";
-        var tempFile = Path.Combine(Path.GetTempPath(), "MathNet.Numerics.MKL.Win-x64.3.0.0.nupkg");
-
-        try
-        {
-            // NuGetパッケージをダウンロード
-            using (var response = await mklHttpClient.GetAsync(new Uri(nupkgUrl), System.Net.Http.HttpCompletionOption.ResponseHeadersRead))
-            {
-                response.EnsureSuccessStatusCode();
-                var totalBytes = response.Content.Headers.ContentLength ?? -1;
-                using var contentStream = await response.Content.ReadAsStreamAsync();
-                using var fileStream = new FileStream(tempFile, FileMode.Create, FileAccess.Write, FileShare.None, 8192, true);
-                var buffer = new byte[8192];
-                long bytesRead = 0;
-                int read;
-                long counter = 0;
-                while ((read = await contentStream.ReadAsync(buffer)) > 0)
-                {
-                    await fileStream.WriteAsync(buffer.AsMemory(0, read));
-                    bytesRead += read;
-                    if (counter++ % 10 == 0)
-                        progress?.Report(ProgramUpdates.ProgressMessage(bytesRead, totalBytes, swDownload));
-                }
-            }
-
-            // nupkgはZIPファイルなので展開してDLLを取り出す
-            using var archive = System.IO.Compression.ZipFile.OpenRead(tempFile);
-            foreach (var fileName in MklFileNames)
-            {
-                var entry = archive.GetEntry($"runtimes/win-x64/native/{fileName}");
-                if (entry != null)
-                {
-                    var destPath = Path.Combine(MklDirectory, fileName);
-                    using var entryStream = entry.Open();
-                    using var destStream = new FileStream(destPath, FileMode.Create, FileAccess.Write, FileShare.None);
-                    entryStream.CopyTo(destStream);
-                }
-            }
-        }
-        finally
-        {
-            if (File.Exists(tempFile))
-                File.Delete(tempFile);
-        }
-    }
+    // 261203Cl 廃止 (ここから DownloadAndExtractMklAsync の終わりまで): MKL のダウンロード。MKL の provider を廃止し、大きな密行列の計算は Crystallography.Native が受け持つ
+    ////260405Cl 追加: MKLライブラリのダウンロードと有効化
+    //private static readonly string[] MklFileNames = ["libMathNetNumericsMKL.dll", "libiomp5md.dll"];
+    //private static string MklDirectory => AppDomain.CurrentDomain.BaseDirectory;
+    //
+    //private static bool MklFilesExist() => MklFileNames.All(f => File.Exists(Path.Combine(MklDirectory, f)));
+    //
+    ////260711Cl 変更 (作者仕様): 「Use MKL」(CheckOnClick トグル) → 「Download MKL」(クリック=ダウンロード実行) へ。
+    ////260712Cl 変更 (codex レビュー反映): DL 直後の provider 即時切替を廃止し「次回起動から有効」方式に。
+    ////provider は process-global のため、他フォームの計算 (BackgroundWorker) が走っている最中の切替は危険。
+    ////起動時の MathNetProviderManager.Initialize (Program.cs) が次回から自動有効化する。
+    ////DL 済みだがロード失敗している環境ではメニューが残る (可視性判定が MklActive ベース) ので、再 DL = 修復の導線になる
+    //private async void toolStripMenuItemUseMKL_Click(object sender, EventArgs e)
+    //{
+    //    var repair = MklFilesExist();//存在するのにここへ来た = 前回ロード失敗 → 再ダウンロードで修復
+    //    var result = MessageBox.Show(
+    //        repair ? "MKL files exist but failed to load. Re-download Intel MKL native library (~55 MB)?"
+    //               : "Download Intel MKL native library (~55 MB)?\r\nOnce downloaded, MKL will be used automatically for large computations (from the next launch).",
+    //        //"Download MKL Library", MessageBoxButtons.YesNo, MessageBoxIcon.Question); // 261105Cl 変更前
+    //        "Download MKL library", MessageBoxButtons.YesNo, MessageBoxIcon.Question); // 261105Cl 変更 (作者決定 K5: メニュー項目の名前 (sentence case) と揃える)
+    //    if (result != DialogResult.Yes)
+    //        return;
+    //
+    //    toolStripMenuItemUseMKL.Enabled = false;//260712Cl 追加 (codex 指摘: 二重クリックによる多重ダウンロード防止)
+    //    toolStripProgressBar.Visible = true;
+    //    swDownload.Restart(); //260801Cl 変更: 起動時間計測用の sw との共有をやめる (旧: sw.Restart())
+    //    try
+    //    {
+    //        var progress = new Progress<(long Current, long Total, long ElapsedMilliseconds, string Message)>(p => ip.Report(p));
+    //        await DownloadAndExtractMklAsync(progress);
+    //        toolStripProgressBar.Visible = false;
+    //        //260712Cl: 即時有効化はしない (上記コメント参照)。次回起動時に Program.cs の Initialize が有効化する
+    //        toolStripStatusLabel.Text = "MKL library downloaded. It will be used automatically from the next launch.";
+    //        MessageBox.Show("MKL library was downloaded.\r\nIt will be used automatically for large computations from the next launch.",
+    //            //"Download MKL Library", MessageBoxButtons.OK, MessageBoxIcon.Information); // 261105Cl 変更前
+    //            "Download MKL library", MessageBoxButtons.OK, MessageBoxIcon.Information); // 261105Cl 変更 (作者決定 K5: メニュー項目の名前 (sentence case) と揃える)
+    //        toolStripMenuItemUseMKL.Visible = false;
+    //    }
+    //    catch (Exception ex)
+    //    {
+    //        toolStripProgressBar.Visible = false;
+    //        MessageBox.Show($"Failed to download MKL library.\r\n{ex.Message}", "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+    //    }
+    //    finally
+    //    {
+    //        toolStripMenuItemUseMKL.Enabled = true;
+    //    }
+    //}
+    //
+    //private static readonly System.Net.Http.HttpClient mklHttpClient = new();
+    //
+    //private async Task DownloadAndExtractMklAsync(IProgress<(long Current, long Total, long ElapsedMilliseconds, string Message)> progress)
+    //{
+    //    var nupkgUrl = "https://www.nuget.org/api/v2/package/MathNet.Numerics.MKL.Win-x64/3.0.0";
+    //    var tempFile = Path.Combine(Path.GetTempPath(), "MathNet.Numerics.MKL.Win-x64.3.0.0.nupkg");
+    //
+    //    try
+    //    {
+    //        // NuGetパッケージをダウンロード
+    //        using (var response = await mklHttpClient.GetAsync(new Uri(nupkgUrl), System.Net.Http.HttpCompletionOption.ResponseHeadersRead))
+    //        {
+    //            response.EnsureSuccessStatusCode();
+    //            var totalBytes = response.Content.Headers.ContentLength ?? -1;
+    //            using var contentStream = await response.Content.ReadAsStreamAsync();
+    //            using var fileStream = new FileStream(tempFile, FileMode.Create, FileAccess.Write, FileShare.None, 8192, true);
+    //            var buffer = new byte[8192];
+    //            long bytesRead = 0;
+    //            int read;
+    //            long counter = 0;
+    //            while ((read = await contentStream.ReadAsync(buffer)) > 0)
+    //            {
+    //                await fileStream.WriteAsync(buffer.AsMemory(0, read));
+    //                bytesRead += read;
+    //                if (counter++ % 10 == 0)
+    //                    progress?.Report(ProgramUpdates.ProgressMessage(bytesRead, totalBytes, swDownload));
+    //            }
+    //        }
+    //
+    //        // nupkgはZIPファイルなので展開してDLLを取り出す
+    //        using var archive = System.IO.Compression.ZipFile.OpenRead(tempFile);
+    //        foreach (var fileName in MklFileNames)
+    //        {
+    //            var entry = archive.GetEntry($"runtimes/win-x64/native/{fileName}");
+    //            if (entry != null)
+    //            {
+    //                var destPath = Path.Combine(MklDirectory, fileName);
+    //                using var entryStream = entry.Open();
+    //                using var destStream = new FileStream(destPath, FileMode.Create, FileAccess.Write, FileShare.None);
+    //                entryStream.CopyTo(destStream);
+    //            }
+    //        }
+    //    }
+    //    finally
+    //    {
+    //        if (File.Exists(tempFile))
+    //            File.Delete(tempFile);
+    //    }
+    //}
 
     /// <summary>進捗状況を更新 (Progress&lt;T&gt; 経由で UI スレッドから呼ばれる)</summary>
     // 260520Cl digit 引数を廃止 (SetProgress の正準書式に移行し未使用化)

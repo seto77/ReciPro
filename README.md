@@ -72,7 +72,6 @@ The only network connections *ReciPro* makes are optional, user-initiated downlo
 
 * **Check for updates** (menu command): compares your installed version with the latest GitHub release and, if you choose, downloads the new installer from the official [GitHub Releases](https://github.com/seto77/ReciPro/releases/latest) page.
 * **COD database** (Crystallography Open Database): when you load it, ReciPro checks a small header on the author's GitHub mirror and downloads only the parts that are missing or have changed (~970 MB in all); the local copy also works offline.
-* **Intel MKL library** (optional acceleration): downloaded (~55 MB) from [nuget.org](https://www.nuget.org/) only if you enable the *Use MKL* option, to speed up dynamical-diffraction calculations.
 
 The bundled AMCSD database and all core features work entirely offline.
 
@@ -155,7 +154,7 @@ The bundled AMCSD database and all core features work entirely offline.
 * Two calculation approaches are available:
   * **Bethe eigenvalue method**: Matrix diagonalization for eigenvalues/eigenvectors of Bloch eigenstates. Suitable when varying sample thickness.
   * **Scattering matrix method**: Direct calculation of matrix exponentials using the scaling and squaring method with Padé approximation. Suitable for fast single-thickness calculations.
-* The fastest algorithm and the best mathematical library (Eigen, Intel MKL, or Math.NET) are automatically selected.
+* The fastest algorithm and the best mathematical library (Eigen, OpenBLAS, or Math.NET) are automatically selected.
 * The thermal diffuse scattering (TDS) absorptive potential is included; for anisotropic displacement parameters, SAED, HRTEM and PED use the full displacement tensor by default.
 
 * **SAED** (Selected Area Electron Diffraction): Parallel-beam electron diffraction simulation with dynamical scattering effects.

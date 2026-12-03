@@ -3510,16 +3510,6 @@ Off = the earlier absorption method, which uses the B value along each reflectio
 have unphysical negative eigenvalues. The STEM and EBSD simulations, and crystals with only isotropic
 displacement parameters, do not change. Calculate HRTEM, CBED and potential images again after switching.</value>
   </data>
-  <data name="toolStripMenuItemUseMKL.Size" type="System.Drawing.Size, System.Drawing">
-    <value>397, 22</value>
-  </data>
-  <data name="toolStripMenuItemUseMKL.Text" xml:space="preserve">
-    <value>Download MKL library</value>
-  </data>
-  <data name="toolStripMenuItemUseMKL.ToolTipText" xml:space="preserve">
-    <value>Download the Intel MKL native library (~55MB).
-Once downloaded, MKL is used automatically for large matrix calculations.</value>
-  </data>
   <data name="toolStripMenuItemMacroPipeListener.Size" type="System.Drawing.Size, System.Drawing">
     <value>397, 22</value>
   </data>
@@ -4372,12 +4362,6 @@ Note: when enabled, any process of the same user can execute macro code in ReciP
     <value>toolStripMenuItemTensorAbsorption</value>
   </data>
   <data name="&gt;&gt;toolStripMenuItemTensorAbsorption.Type" xml:space="preserve">
-    <value>System.Windows.Forms.ToolStripMenuItem, System.Windows.Forms, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
-  </data>
-  <data name="&gt;&gt;toolStripMenuItemUseMKL.Name" xml:space="preserve">
-    <value>toolStripMenuItemUseMKL</value>
-  </data>
-  <data name="&gt;&gt;toolStripMenuItemUseMKL.Type" xml:space="preserve">
     <value>System.Windows.Forms.ToolStripMenuItem, System.Windows.Forms, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
   </data>
   <data name="&gt;&gt;toolStripMenuItemMacroPipeListener.Name" xml:space="preserve">

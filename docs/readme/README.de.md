@@ -71,7 +71,6 @@ Die einzigen Netzwerkverbindungen von *ReciPro* sind optionale, von der Nutzerin
 
 * **Auf Updates prüfen** (Menübefehl): vergleicht Ihre installierte Version mit dem neuesten GitHub-Release und lädt auf Wunsch den neuen Installer von der offiziellen Seite [GitHub Releases](https://github.com/seto77/ReciPro/releases/latest) herunter.
 * **COD-Datenbank** (Crystallography Open Database): beim Laden prüft ReciPro eine kleine Kopfdatei auf dem GitHub-Spiegel des Autors und lädt nur die fehlenden oder geänderten Teile herunter (insgesamt ~970 MB); die lokale Kopie ist auch offline nutzbar.
-* **Intel-MKL-Bibliothek** (optionale Beschleunigung): wird nur bei aktivierter Option *Use MKL* von [nuget.org](https://www.nuget.org/) heruntergeladen (~55 MB), um Berechnungen zur dynamischen Beugung zu beschleunigen.
 
 Die mitgelieferte AMCSD-Datenbank und alle Kernfunktionen arbeiten vollständig offline.
 
@@ -154,7 +153,7 @@ Die mitgelieferte AMCSD-Datenbank und alle Kernfunktionen arbeiten vollständig 
 * Zwei Berechnungsansätze stehen zur Verfügung:
   * **Bethe-Eigenwertmethode**: Matrixdiagonalisierung für Eigenwerte/Eigenvektoren der Bloch-Eigenzustände. Geeignet, wenn die Probendicke variiert wird.
   * **Streumatrix-Methode**: Direkte Berechnung von Matrixexponentialen mit dem Scaling-and-Squaring-Verfahren und Padé-Approximation. Geeignet für schnelle Berechnungen bei einer einzelnen Dicke.
-* Der schnellste Algorithmus und die jeweils beste mathematische Bibliothek (Eigen, Intel MKL oder Math.NET) werden automatisch ausgewählt.
+* Der schnellste Algorithmus und die jeweils beste mathematische Bibliothek (Eigen, OpenBLAS oder Math.NET) werden automatisch ausgewählt.
 * Das Absorptionspotential der thermisch diffusen Streuung (TDS) wird berücksichtigt; bei anisotropen Auslenkungsparametern verwenden SAED, HRTEM und PED standardmäßig den vollen Auslenkungstensor.
 
 * **SAED** (Feinbereichs-Elektronenbeugung): Simulation der Elektronenbeugung mit parallelem Strahl unter Berücksichtigung dynamischer Streueffekte.

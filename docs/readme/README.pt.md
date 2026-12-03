@@ -71,7 +71,6 @@ As únicas conexões de rede feitas pelo *ReciPro* são downloads opcionais inic
 
 * **Verificar atualizações** (comando de menu): compara a versão instalada com a última versão publicada no GitHub e, se você escolher, baixa o novo instalador da página oficial [GitHub Releases](https://github.com/seto77/ReciPro/releases/latest).
 * **Base de dados COD** (Crystallography Open Database): ao carregá-la, o ReciPro verifica um pequeno cabeçalho no espelho do autor no GitHub e baixa apenas as partes ausentes ou alteradas (~970 MB no total); a cópia local também funciona off-line.
-* **Biblioteca Intel MKL** (aceleração opcional): baixada (~55 MB) do [nuget.org](https://www.nuget.org/) apenas se você ativar a opção *Use MKL*, para acelerar os cálculos de difração dinâmica.
 
 A base de dados AMCSD incluída e todos os recursos principais funcionam inteiramente off-line.
 
@@ -154,7 +153,7 @@ A base de dados AMCSD incluída e todos os recursos principais funcionam inteira
 * Há duas abordagens de cálculo disponíveis:
   * **Método de autovalores de Bethe**: diagonalização matricial para obter autovalores/autovetores dos autoestados de Bloch. Adequado quando se varia a espessura da amostra.
   * **Método da matriz de espalhamento**: cálculo direto de exponenciais de matrizes pelo método de escalonamento e elevação ao quadrado com aproximação de Padé. Adequado para cálculos rápidos com uma única espessura.
-* O algoritmo mais rápido e a melhor biblioteca matemática (Eigen, Intel MKL ou Math.NET) são selecionados automaticamente.
+* O algoritmo mais rápido e a melhor biblioteca matemática (Eigen, OpenBLAS ou Math.NET) são selecionados automaticamente.
 * O potencial de absorção do espalhamento difuso térmico (TDS) é considerado; com parâmetros de deslocamento anisotrópicos, SAED, HRTEM e PED usam, por padrão, o tensor de deslocamento completo.
 
 * **SAED** (difração de elétrons de área selecionada): simulação de difração de elétrons com feixe paralelo, incluindo efeitos de espalhamento dinâmico.

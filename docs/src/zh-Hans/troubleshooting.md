@@ -200,7 +200,7 @@ ReciPro 已启动（在任务管理器中可见），但其窗口始终不在屏
 
 关于原生 ARM64 软件包的说明：
 
-- Intel MKL 没有 ARM64 版本，因此相应的求解器选项和菜单项被隐藏。动力学计算使用随附的经 NEON 优化的原生库；在具有代表性的验证案例中，其结果在预期的浮点容差范围内与 x64 构建一致。
+- 动力学计算使用随附的经 NEON 优化的原生库；在具有代表性的验证案例中，其结果在预期的浮点容差范围内与 x64 构建一致。
 - 3D 视图（结构查看器及相关窗口）可以运行，但 Windows on ARM 仅通过 Direct3D 12 转换层（GLOn12 / Mesa）提供 OpenGL，因此 3D 渲染明显慢于配备原生 OpenGL 驱动程序的 PC——这是平台限制，并非缺陷，原生 ARM64 构建也无法改变这一点。结构查看器中的 **High quality (Per-Pixel Linked List)** 透明模式在此驱动栈上尤其缓慢；推荐使用默认的 **Approximate** 模式。如果 3D 视图无法启动，请从 Microsoft Store 安装 “OpenCL, OpenGL, and Vulkan Compatibility Pack”。
 - ARM64 软件包**不能**在 macOS + Wine 下运行（参见上一个问题）。在 Mac 上请使用 win-x64 portable ZIP。
 

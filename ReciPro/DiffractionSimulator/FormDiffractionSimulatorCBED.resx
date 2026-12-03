@@ -433,9 +433,8 @@
   </data>
   <data name="label13.ToolTip" xml:space="preserve">
     <value>Choose how the Bloch-wave equations are solved
-(eigenproblem or matrix exponential; Eigen or
-MKL library). Results should match, but speed
-differs; use Auto unless benchmarking.</value>
+(eigenproblem or matrix exponential). Results should
+match, but speed differs; use Auto unless benchmarking.</value>
   </data>
   <data name="comboBoxSolver.Font" type="System.Drawing.Font, System.Drawing">
     <value>Segoe UI, 8.25pt</value>
@@ -444,16 +443,10 @@ differs; use Auto unless benchmarking.</value>
     <value>Auto</value>
   </data>
   <data name="comboBoxSolver.Items1" xml:space="preserve">
-    <value>Eigenproblem with Eigen lib.</value>
+    <value>Eigenproblem</value>
   </data>
   <data name="comboBoxSolver.Items2" xml:space="preserve">
-    <value>Eigenproblem with MKL lib.</value>
-  </data>
-  <data name="comboBoxSolver.Items3" xml:space="preserve">
-    <value>Matrix exp. with Eigen lib.</value>
-  </data>
-  <data name="comboBoxSolver.Items4" xml:space="preserve">
-    <value>Matrix exp. with MKL lib.</value>
+    <value>Matrix exponential</value>
   </data>
   <data name="comboBoxSolver.Location" type="System.Drawing.Point, System.Drawing">
     <value>46, 2</value>
@@ -469,9 +462,8 @@ differs; use Auto unless benchmarking.</value>
   </data>
   <data name="comboBoxSolver.ToolTip" xml:space="preserve">
     <value>Choose how the Bloch-wave equations are solved
-(eigenproblem or matrix exponential; Eigen or
-MKL library). Results should match, but speed
-differs; use Auto unless benchmarking.</value>
+(eigenproblem or matrix exponential). Results should
+match, but speed differs; use Auto unless benchmarking.</value>
   </data>
   <data name="numericBoxThread.Enabled" type="System.Boolean, mscorlib">
     <value>False</value>
@@ -2126,8 +2118,8 @@ patch are propagated. At a zone axis, directions related by the crystal
 symmetry are solved only once. For Si the disk intensities are about
 200 to 600 times more accurate than with the conventional 64 beams, but
 the computation takes several to tens of times longer depending on the conditions
-(about 20 to 40 times in measurements without symmetry; about 4 times
-longer again without the MKL library). The number of diffracted waves is
+(about 20 to 40 times in measurements without symmetry).
+The number of diffracted waves is
 then the base number of beams (default 300). Non-local absorption is not
 supported; in that case, or when the memory is not enough, the
 conventional method is used (the reason is shown in the status bar).</value>

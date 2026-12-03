@@ -206,9 +206,6 @@
   <data name="saveCrystalDataToolStripMenuItem.Text" xml:space="preserve">
     <value>儲存晶體清單...(&amp;S)</value>
   </data>
-  <data name="toolStripMenuItemUseMKL.Text" xml:space="preserve">
-    <value>下載 MKL 程式庫</value>
-  </data>
   <data name="toolStripMenuItemTensorAbsorption.Text" xml:space="preserve">
     <value>吸收中直接使用原子位移張量（SAED、HRTEM、PED、CBED）</value>
   </data>
@@ -432,10 +429,6 @@
   </data>
   <data name="toolStripButtonBeamInteraction.ToolTipText" xml:space="preserve">
     <value>開啟「電子束交互作用」</value>
-  </data>
-  <data name="toolStripMenuItemUseMKL.ToolTipText" xml:space="preserve">
-    <value>下載 Intel MKL 原生程式庫（約 55MB）。
-下載後將在大規模矩陣計算中自動使用。</value>
   </data>
   <data name="toolStripMenuItemTensorAbsorption.ToolTipText" xml:space="preserve">
     <value>對具有各向異性原子位移參數的原子，在 SAED、HRTEM、進動（PED）與 CBED 模擬中，

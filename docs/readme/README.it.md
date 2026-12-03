@@ -71,7 +71,6 @@ Le uniche connessioni di rete effettuate da *ReciPro* sono download facoltativi 
 
 * **Controlla aggiornamenti** (comando di menu): confronta la versione installata con l'ultima release su GitHub e, se lo desideri, scarica il nuovo programma di installazione dalla pagina ufficiale [GitHub Releases](https://github.com/seto77/ReciPro/releases/latest).
 * **Banca dati COD** (Crystallography Open Database): al caricamento ReciPro controlla una piccola intestazione sul mirror GitHub dell'autore e scarica solo le parti mancanti o modificate (~970 MB in totale); la copia locale funziona anche offline.
-* **Libreria Intel MKL** (accelerazione facoltativa): scaricata (~55 MB) da [nuget.org](https://www.nuget.org/) solo se attivi l'opzione *Use MKL*, per velocizzare i calcoli di diffrazione dinamica.
 
 La banca dati AMCSD inclusa e tutte le funzioni principali funzionano interamente offline.
 
@@ -154,7 +153,7 @@ La banca dati AMCSD inclusa e tutte le funzioni principali funzionano interament
 * Sono disponibili due approcci di calcolo:
   * **Metodo degli autovalori di Bethe**: diagonalizzazione matriciale per autovalori/autovettori degli autostati di Bloch. Adatto quando si varia lo spessore del campione.
   * **Metodo della matrice di scattering**: calcolo diretto degli esponenziali di matrice con il metodo scaling and squaring e approssimazione di Padé. Adatto per calcoli rapidi a spessore singolo.
-* L'algoritmo più veloce e la libreria matematica migliore (Eigen, Intel MKL o Math.NET) vengono selezionati automaticamente.
+* L'algoritmo più veloce e la libreria matematica migliore (Eigen, OpenBLAS o Math.NET) vengono selezionati automaticamente.
 * Il potenziale di assorbimento dovuto allo scattering diffuso termico (TDS) è incluso; con parametri di spostamento anisotropi, SAED, HRTEM e PED usano per impostazione predefinita il tensore di spostamento completo.
 
 * **SAED** (diffrazione elettronica ad area selezionata): simulazione della diffrazione elettronica a fascio parallelo con effetti di scattering dinamico.
