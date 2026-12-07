@@ -75,7 +75,7 @@ ReciProを起動すると、メインウィンドウが表示されます。こ�
 | ダークモード | ライト／ダークのカラーテーマを切り替え |
 | ミラー・ブラベー指数 (hkil) を使う <!-- 261105Cl 監査 (組 K): FormMain.ja.resx toolStripMenuItemUseMillerBravais ほかを訳した --> | 三方晶・六方晶系で面指数をプログラム全体で4指数  \((hkil)\) 表記にする |
 | イオン散乱因子を使用 | 動力学（Bloch 波）電子線計算（菊池プロファイルを含む）で、各原子に割り当てたイオンの電子線散乱因子（Peng）を使う。$g \neq 0$ の単極子項は弾性の $U_g$ にだけ加え、TDS 吸収と菊池の TDS 源は有限部分を使う。オフのときは中性原子の散乱因子。単位胞が電荷中性でない（$\Sigma q \neq 0$）場合は単極子項を落とし、有限部分（遮蔽イオン形）だけを使う（オンにした時点でその旨を通知） <!-- 261105Cl コードから起こした修正。別担当がコードと再照合済み (誤りは訂正) (根拠: FormMain.cs:toolStripMenuItemIonicScattering_CheckedChanged, BetheMethod.cs:ElasticIonModel) --> |
-| 吸収に原子変位テンソルをそのまま使う (SAED・HRTEM・PED・CBED) | 異方性の原子変位パラメータを持つ原子の、熱散漫散乱による吸収を、平行ビーム（SAED）・HRTEM・歳差（PED）・CBED（LACBED と Spot ID の動力学の精密化を含む）の計算で、変位テンソルをそのまま使って求める（既定でオン）。オフのときは従来の吸収の方法（反射ごとに、その方向の B を使う。SAED・HRTEM・PED は v.4.954 以前、CBED は v.4.955 以前と同じ）で、吸収の行列に物理的でない負の固有値が現れることがある。STEM・EBSD の計算と、変位パラメータがすべて等方性の結晶は変わらない。切り替えた後、HRTEM・CBED とポテンシャルの像は計算し直す。式は [動力学計算](appendix/a3-bloch-wave/calculation.md) を参照 |
+| 吸収に原子変位テンソルをそのまま使う (SAED・HRTEM・PED・CBED・STEM) | 異方性の原子変位パラメータを持つ原子の、熱散漫散乱による吸収を、平行ビーム（SAED）・HRTEM・歳差（PED）・CBED（LACBED と Spot ID の動力学の精密化を含む）・STEM（プローブの伝播）の計算で、変位テンソルをそのまま使って求める（既定でオン）。オフのときは従来の吸収の方法（反射ごとに、その方向の B を使う。SAED・HRTEM・PED は v.4.954 以前、CBED・STEM は v.4.955 以前と同じ）で、吸収の行列に物理的でない負の固有値が現れることがある。EBSD の計算と、STEM の環状の検出器・EDX の信号の吸収と、変位パラメータがすべて等方性の結晶は変わらない。切り替えた後、HRTEM・CBED・STEM とポテンシャルの像は計算し直す。式は [動力学計算](appendix/a3-bloch-wave/calculation.md) を参照 |
 | 外部からのマクロ命令を受け付ける (Named Pipe) | Named Pipe `ReciPro.Macro.v1` で待ち受け、外部プログラムから送られたマクロを実行 — [外部制御](20-macro/3-external-control.md) を参照 |
 | レジストリを初期化 (要再起動) | 次回起動時にウィンドウサイズ・波長・カメラ長等の設定をリセット (登録したマクロは残す) |
 | Crystallography.Native.dll を無効化 (要再起動) | ネイティブ(C++)ライブラリの読込に失敗する場合にマネージドコードで代替 |

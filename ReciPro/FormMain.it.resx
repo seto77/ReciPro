@@ -198,7 +198,7 @@
     <value>&amp;Salva elenco cristalli...</value>
   </data>
   <data name="toolStripMenuItemTensorAbsorption.Text" xml:space="preserve">
-    <value>Usa il tensore di spostamento completo per l'assorbimento (SAED, HRTEM, PED, CBED)</value>
+    <value>Usa il tensore di spostamento completo per l'assorbimento (SAED, HRTEM, PED, CBED, STEM)</value>
   </data>
   <data name="toolStripMenuItemIonicScattering.Text" xml:space="preserve">
     <value>Usa fattori di diffusione ionici</value>
@@ -428,10 +428,10 @@ Se è specificato anche un indice di piano, quella direzione di piano è mostrat
   </data>
   <data name="toolStripMenuItemTensorAbsorption.ToolTipText" xml:space="preserve">
     <value>Per gli atomi con parametri di spostamento anisotropi, calcola l'assorbimento da diffusione diffusa termica
-con il tensore di spostamento completo nelle simulazioni SAED, HRTEM, di precessione (PED) e CBED (predefinito).
+con il tensore di spostamento completo nelle simulazioni SAED, HRTEM, di precessione (PED), CBED e STEM (propagazione della sonda) (predefinito).
 Disattivato = metodo di assorbimento precedente, che usa il valore B lungo ogni riflessione; la matrice di assorbimento
-può allora avere autovalori negativi non fisici. Le simulazioni STEM ed EBSD, e i cristalli con parametri solo
-isotropi, non cambiano. Ricalcolare le immagini HRTEM, CBED e di potenziale dopo il cambio.</value>
+può allora avere autovalori negativi non fisici. Le simulazioni EBSD e i cristalli con parametri solo
+isotropi non cambiano. Ricalcolare le immagini HRTEM, CBED, STEM e di potenziale dopo il cambio.</value>
   </data>
   <data name="toolStripMenuItemIonicScattering.ToolTipText" xml:space="preserve">
     <value>Usa i fattori di diffusione elettronica ionici (Peng completo) nei calcoli

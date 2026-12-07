@@ -204,7 +204,7 @@
     <value>&amp;Guardar lista de cristales...</value>
   </data>
   <data name="toolStripMenuItemTensorAbsorption.Text" xml:space="preserve">
-    <value>Usar el tensor de desplazamiento completo en la absorción (SAED, HRTEM, PED, CBED)</value>
+    <value>Usar el tensor de desplazamiento completo en la absorción (SAED, HRTEM, PED, CBED, STEM)</value>
   </data>
   <data name="toolStripMenuItemIonicScattering.Text" xml:space="preserve">
     <value>Usar factores de dispersión iónicos</value>
@@ -434,10 +434,10 @@ Si también se especifica un índice de plano, esa dirección del plano se muest
   </data>
   <data name="toolStripMenuItemTensorAbsorption.ToolTipText" xml:space="preserve">
     <value>Para los átomos con parámetros de desplazamiento anisótropos, calcula la absorción por dispersión difusa térmica
-con el tensor de desplazamiento completo en las simulaciones SAED, HRTEM, de precesión (PED) y CBED (predeterminado).
+con el tensor de desplazamiento completo en las simulaciones SAED, HRTEM, de precesión (PED), CBED y STEM (propagación de la sonda) (predeterminado).
 Desactivado = método de absorción anterior, que usa el valor B en la dirección de cada reflexión; la matriz de absorción
-puede tener entonces valores propios negativos no físicos. Las simulaciones STEM y EBSD, y los cristales con
-parámetros solo isótropos, no cambian. Vuelva a calcular las imágenes HRTEM, CBED y de potencial después de cambiar.</value>
+puede tener entonces valores propios negativos no físicos. Las simulaciones EBSD y los cristales con
+parámetros solo isótropos no cambian. Vuelva a calcular las imágenes HRTEM, CBED, STEM y de potencial después de cambiar.</value>
   </data>
   <data name="toolStripMenuItemIonicScattering.ToolTipText" xml:space="preserve">
     <value>Usa factores de dispersión de electrones iónicos (Peng completo) en los cálculos

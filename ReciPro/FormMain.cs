@@ -2151,6 +2151,7 @@ public partial class FormMain : FormBase
     // 261201Cl 追加 (B1): 吸収の形の切替。BetheMethod.AnisotropicAbsorption は static で、SAED・HRTEM・PED が計算の始めに読む (固有解の使い回しの条件に入っている)。
     //  ほかの計算 (CBED・STEM・EBSD など) と等方の結晶の値は変わらない。回折シミュレータが開いていれば描き直す (動力学の SAED・PED の反射を新しい形で計算する)
     //  261202Cl 追記 (B1 の続き): CBED (LACBED・Spot ID の動力学の精密化を含む) も受理のときに読む。CBED の画面は結果の鍵に入れたので、切り替えた後の古い円盤は今の結果にしない (計算し直す)。STEM・EBSD は従来のまま
+    //  261207Cl 追記 (B1 の STEM): STEM のプローブの伝播も受理のときに読む (環状の検出器の TDS と EDX の核は従来のまま)。STEM の像は実行ごとに作り直すので、切り替えた後は計算し直す。EBSD は従来のまま
     private void toolStripMenuItemTensorAbsorption_CheckedChanged(object sender, EventArgs e)
     {
         BetheMethod.AnisotropicAbsorption = UseTensorAbsorption ? AnisotropicAbsorptionModel.Tensor : AnisotropicAbsorptionModel.DirectionalB;

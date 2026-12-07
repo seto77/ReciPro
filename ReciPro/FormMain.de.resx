@@ -207,7 +207,7 @@
     <value>Kri&amp;stallliste speichern...</value>
   </data>
   <data name="toolStripMenuItemTensorAbsorption.Text" xml:space="preserve">
-    <value>Vollen Auslenkungstensor für die Absorption verwenden (SAED, HRTEM, PED, CBED)</value>
+    <value>Vollen Auslenkungstensor für die Absorption verwenden (SAED, HRTEM, PED, CBED, STEM)</value>
   </data>
   <data name="toolStripMenuItemIonicScattering.Text" xml:space="preserve">
     <value>Ionische Streufaktoren verwenden</value>
@@ -437,10 +437,10 @@ Wenn zusätzlich ein Ebenenindex angegeben ist, wird diese Ebenenrichtung nach o
   </data>
   <data name="toolStripMenuItemTensorAbsorption.ToolTipText" xml:space="preserve">
     <value>Berechnet für Atome mit anisotropen Auslenkungsparametern die Absorption durch thermisch diffuse Streuung
-in SAED-, HRTEM-, Präzessions- (PED) und CBED-Simulationen mit dem vollen Auslenkungstensor (Standard).
+in SAED-, HRTEM-, Präzessions- (PED), CBED- und STEM-Simulationen (Ausbreitung der Sonde) mit dem vollen Auslenkungstensor (Standard).
 Aus = frühere Absorptionsmethode mit dem B-Wert in Richtung jedes Reflexes; die Absorptionsmatrix kann dann
-unphysikalische negative Eigenwerte haben. STEM- und EBSD-Simulationen sowie Kristalle mit ausschließlich
-isotropen Auslenkungsparametern ändern sich nicht. HRTEM-, CBED- und Potentialbilder nach dem Umschalten neu berechnen.</value>
+unphysikalische negative Eigenwerte haben. EBSD-Simulationen sowie Kristalle mit ausschließlich
+isotropen Auslenkungsparametern ändern sich nicht. HRTEM-, CBED-, STEM- und Potentialbilder nach dem Umschalten neu berechnen.</value>
   </data>
   <data name="toolStripMenuItemIonicScattering.ToolTipText" xml:space="preserve">
     <value>Verwendet in dynamischen Rechnungen ionische (vollständige Peng) Elektronen-Streufaktoren

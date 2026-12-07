@@ -1265,6 +1265,13 @@ public partial class FormImageSimulator : FormBase
                 toolStripStatusLabel1.Text = $"Completed! Total elapsed time: {(s1 + s2 + s3 + s4 + s5) / 1000.0:f1} s"; // 260520Cl: typo fix (ellapsed → elapsed)
                 toolStripStatusLabel1.Text += $"  Stage 1: {s1 / 1000.0:f1} s  Stage 2: {s2 / 1000.0:f1} s  Stage 3: {s3 / 1000.0:f1} s  Stage 4: {s4 / 1000.0:f1} s";
                 if (s5 > 0) toolStripStatusLabel1.Text += $"  Stage 5 (EDX): {s5 / 1000.0:f1} s";//260801Cl 追加
+                // 261207Cl 追加 (B1 の STEM): 異方性の原子のプローブの伝播に使った吸収の形。欄は短く、詳細はツールチップ (CBED と同じ)
+                if (!string.IsNullOrEmpty(displayedStemResult?.AbsorptionDetail))
+                {
+                    toolStripStatusLabel1.Text += "  Absorption: displacement tensor";
+                    toolStripStatusLabel1.ToolTipText = "Absorption: " + displayedStemResult.AbsorptionDetail;
+                }
+                else toolStripStatusLabel1.ToolTipText = "";
 
             }
             else

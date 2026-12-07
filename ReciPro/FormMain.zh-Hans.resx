@@ -207,7 +207,7 @@
     <value>保存晶体列表...(&amp;S)</value>
   </data>
   <data name="toolStripMenuItemTensorAbsorption.Text" xml:space="preserve">
-    <value>吸收中直接使用原子位移张量（SAED、HRTEM、PED、CBED）</value>
+    <value>吸收中直接使用原子位移张量（SAED、HRTEM、PED、CBED、STEM）</value>
   </data>
   <data name="toolStripMenuItemIonicScattering.Text" xml:space="preserve">
     <value>使用离子散射因子</value>
@@ -434,10 +434,10 @@ STEM 为扫描透射电子显微镜。</value>
     <value>打开射束相互作用</value>
   </data>
   <data name="toolStripMenuItemTensorAbsorption.ToolTipText" xml:space="preserve">
-    <value>对具有各向异性原子位移参数的原子，在 SAED、HRTEM、进动（PED）和 CBED 模拟中，
+    <value>对具有各向异性原子位移参数的原子，在 SAED、HRTEM、进动（PED）、CBED 和 STEM（探针传播）模拟中，
 直接用完整的位移张量计算热漫散射引起的吸收（默认）。
 关闭 = 以前的吸收方法：每个反射使用其方向上的 B 值，吸收矩阵可能出现非物理的负本征值。
-STEM、EBSD 模拟以及位移参数全部为各向同性的晶体不受影响。切换后请重新计算 HRTEM 像、CBED 图样和势像。</value>
+EBSD 模拟以及位移参数全部为各向同性的晶体不受影响。切换后请重新计算 HRTEM 像、CBED 图样、STEM 像和势像。</value>
   </data>
   <data name="toolStripMenuItemIonicScattering.ToolTipText" xml:space="preserve">
     <value>在动力学计算中使用离子（完整 Peng）电子散射因子，
