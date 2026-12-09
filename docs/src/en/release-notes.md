@@ -7,6 +7,16 @@
 
 This page describes what changed in each version of ReciPro. The [release page on GitHub](https://github.com/seto77/ReciPro/releases) gives only a one-line summary and the download links for each version; the details are written here. Versions from v.4.919 on have a section of their own; older versions are listed with their one-line summary.
 
+## v.4.956 (2026-12-09)
+
+Fixed the diffraction simulator closing on some AMD GPUs (OpenGL transparency is prepared only when needed); CBED and STEM follow the displacement-tensor absorption option; the MKL download is removed and large eigenproblems use a bundled ZGEEV.
+
+- **Diffraction simulator on AMD GPUs (fix)**: on some AMD GPUs, ReciPro closed as soon as the diffraction simulator was opened ([#75](https://github.com/seto77/ReciPro/issues/75)). The simulator now prepares the high-quality transparency (per-pixel linked list) only when its 3D view first needs it, with a buffer of the requested size (169 MiB instead of 844 MiB). The structure viewer prepares the high-quality modes only when one is selected, and **Options ▸ Disable all OpenGL rendering (requires restart)** now applies to every window.
+- **Crash guard for OpenGL**: if ReciPro ends while preparing a high-quality transparency mode (per-pixel linked list or dual depth peeling), the next start says so and uses the approximate mode (Z depth sorting) on that PC. The mode is tried again after the graphics driver is updated.
+- **Absorption (CBED, STEM)**: CBED and the STEM probe propagation now also follow **Options ▸ Use the full displacement tensor for absorption (SAED, HRTEM, PED, CBED, STEM)**, so CBED patterns and STEM images of crystals with anisotropic displacement parameters change. The status bar shows the absorption used.
+- **Solvers (MKL removed)**: the Intel MKL download and the MKL choices of the CBED solver are removed (the solver offers Auto, Eigenproblem and Matrix exponential). Large complex eigenproblems use a bundled ZGEEV (OpenBLAS) and smaller ones Eigen; sizes that are multiples of 256, which took 3.2–3.4 times longer than their neighbours, no longer do. SAED and PED solve only the boundary coefficients, and PED uses all processors for its beam directions.
+- **Other changes**: the EBSD and Spot ID v2 images no longer flash white while they redraw. A Spot ID v2 refinement is not applied when the absorption option was switched during the calculation.
+
 ## v.4.955 (2026-12-02)
 
 Electron scattering factors of neutral atoms default to Kirkland; SAED/HRTEM/PED absorption uses the full displacement tensor; crystal databases use the new cdb4 format (COD is downloaded again); fixed negative and hexagonal ADPs.
