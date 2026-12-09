@@ -300,6 +300,7 @@ These three image-simulation classes share many members. To avoid repetition, th
 | `STEM.DisplayBoth()` | Show both elastic and TDS components |
 | `STEM.DisplayElastic()` | Show the elastic component only |
 | `STEM.DisplayTDS()` | Show the TDS (inelastic) component only |
+| `STEM.GetImageValues(thicknessIndex, defocusIndex)` | Return the raw values of the displayed STEM signal (Both, Elastic, TDS or the selected EDX map) of the last calculation as a list, row by row (width × height), before the display normalization and blur. Both, Elastic and TDS are the fraction of incident electrons that reach the detector. `thicknessIndex` and `defocusIndex` (from 0) follow the order of the serial images; omit them for a single image |
 
 ### Save image
 

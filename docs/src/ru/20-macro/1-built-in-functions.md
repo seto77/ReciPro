@@ -300,6 +300,7 @@ ReciPro.StructureViewer.Export3DModel('D:/print/NaCl_edges.stl', maxSizeInMM=60,
 | `STEM.DisplayBoth()` | Показать и упругую, и TDS-компоненту |
 | `STEM.DisplayElastic()` | Показать только упругую компоненту |
 | `STEM.DisplayTDS()` | Показать только TDS-(неупругую) компоненту |
+| `STEM.GetImageValues(thicknessIndex, defocusIndex)` | Возвращает исходные значения отображаемого STEM-сигнала (Both, Elastic, TDS или выбранная карта EDX) последнего расчёта в виде списка, построчно (ширина × высота), до нормировки и размытия при отображении. Both, Elastic и TDS — доля падающих электронов, достигающих детектора. `thicknessIndex` и `defocusIndex` (с 0) следуют порядку серии изображений; для одного изображения их можно опустить |
 
 ### Сохранение изображения
 

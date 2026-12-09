@@ -140,6 +140,9 @@ Der Anzeigeschalter unten links im Fenster wählt aus, welche Streukomponente de
 !!! note
     Alle drei Bilder werden aus dem Realteil der Fourier-Summe rekonstruiert, sodass **Elastisch & TDS** exakt die Summe der beiden anderen ist. Bis Version 4.944 wurde stattdessen der Betrag genommen, was diese Identität zerstörte und die dunklen Pixel leicht aufhellte. Siehe [Rekonstruktion eines reellen Bildes](../appendix/a3-bloch-wave/stem.md#real-image-reconstruction).
 
+!!! note "Pixelwerte"
+    **Elastisch**, **TDS** und **Elastisch & TDS** geben den Anteil der einfallenden Elektronen an, der den Detektor erreicht; ein Detektor, der alle Winkel abdeckt, ergibt bei der Dicke 0 den Wert 1. Diese Werte werden in TIFF geschrieben, wenn **Min** / **Max** unter *Normierung* deaktiviert sind, und von der Makrofunktion `STEM.GetImageValues()` zurückgegeben. Bis Version 4.956 wurde durch (div/2)² geteilt (div ist die Zahl der Sondenrichtungen entlang einer Seite des Gitters, `Grid: div²` unter **Winkelauflösung**) statt durch die Zahl der Einfallsrichtungen; die Werte waren daher etwa 2,7-mal größer, mit einem leicht von div abhängigen Faktor. Die angezeigten Bilder ändern sich nicht. Der Detektorbereich schließt seinen inneren Winkel ein und seinen äußeren aus, sodass sich die Bilder benachbarter Ringdetektoren exakt addieren.
+
 ---
 
 ## STEM-EDX-Elementverteilungen {#stem-edx}

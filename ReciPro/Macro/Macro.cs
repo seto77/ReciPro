@@ -1503,7 +1503,8 @@ public class Macro : MacroBase
         // public void SaveImageAsPng(string filename = null) => sim.Save(FormImageSimulator.FormatEnum.PNG, FormImageSimulator.ActionEnum.Save, filename); // 261118Cl 変更前 (codex2 第 12 回、下の 2 つも)
         public void SaveImageAsPng(string filename = null) { RequireImage(); sim.Save(FormImageSimulator.FormatEnum.PNG, FormImageSimulator.ActionEnum.Save, filename); }
         /// <summary>261118Cl 追加 (codex2 第 12 回): 直前の像の計算が今回の像を作っていなければ (取消・失敗・未計算) 保存しない</summary>
-        private void RequireImage()
+        //private void RequireImage() // 261209Cl 変更前
+        private protected void RequireImage() // 261209Cl 変更: STEM.GetImageValues からも使う
         {
             if (!sim.LastSimulationCompleted)
                 throw new InvalidOperationException("The image was not saved: " + (sim.LastSimulationFailure ?? "the last simulation did not produce an image."));
@@ -1608,8 +1609,16 @@ public class Macro : MacroBase
         [Help("Displays only the elastic component.")]
         public void DisplayElastic() => sim.STEM_Mode = FormImageSimulator.STEM_ModeEnum.Elastic;
         
-        [Help("Displays only the TDS (inelastic) component.")] 
+        [Help("Displays only the TDS (inelastic) component.")]
         public void DisplayTDS() => sim.STEM_Mode = FormImageSimulator.STEM_ModeEnum.TDS;
+
+        // 261209Cl 追加: 像の生値を読む口 (TIFF は既定で表示の正規化の後の値なので、強度を数で比べる手段が無かった)
+        [Help("Returns the raw values of the displayed STEM signal (Both, Elastic, TDS, or the selected EDX map) of the last STEM calculation, row by row (width × height), before the display normalization and blur. Both, Elastic and TDS are the fraction of incident electrons that reach the detector. The indices (from 0) follow the thicknesses and defocus values of the serial images; use 0, 0 for a single image.", "int thicknessIndex, int defocusIndex")]
+        public double[] GetImageValues(int thicknessIndex = 0, int defocusIndex = 0)
+        {
+            RequireImage();
+            return Execute(() => sim.GetStemImageValues(thicknessIndex, defocusIndex));
+        }
     }
     #endregion
 

@@ -300,6 +300,7 @@ ReciPro.StructureViewer.Export3DModel('D:/print/NaCl_edges.stl', maxSizeInMM=60,
 | `STEM.DisplayBoth()` | 同時顯示彈性與 TDS 分量 |
 | `STEM.DisplayElastic()` | 僅顯示彈性分量 |
 | `STEM.DisplayTDS()` | 僅顯示 TDS（非彈性）分量 |
+| `STEM.GetImageValues(thicknessIndex, defocusIndex)` | 以清單形式逐列（寬 × 高）傳回最近一次計算中目前顯示的 STEM 訊號（Both、Elastic、TDS 或所選 EDX 圖）的原始值（顯示正規化與模糊之前）。Both、Elastic、TDS 為到達偵測器的入射電子比例。`thicknessIndex` 與 `defocusIndex`（從 0 開始）依系列影像的順序；單張影像可省略 |
 
 ### 儲存影像
 

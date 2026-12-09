@@ -615,6 +615,24 @@ public partial class FormImageSimulator : FormBase
         }
     }
 
+    /// <summary>261209Cl 追加 (マクロ STEM.GetImageValues): 表示中の STEM の像 (Both・Elastic・TDS・選んでいる EDX) の**生値**を、
+    /// 表示の正規化とぼかしの前の値で返す (TIFF は既定で正規化の後の値なので、強度を数で比べる手段が無かった)。並びは行ごと (幅 × 高さ)。
+    /// ADF (Both・Elastic・TDS) は入射電子 1 個あたりの検出確率。厚さ・デフォーカスの番号は計算した系列の順 (0 から)</summary>
+    public double[] GetStemImageValues(int thicknessIndex, int defocusIndex)
+    {
+        var result = displayedStemResult ?? throw new InvalidOperationException("No STEM image has been calculated.");
+        var stack = radioButtonSTEM_target_EDX.Checked ? SelectedEdxSignal?.Image
+            : radioButtonSTEM_target_elas.Checked ? result.ImageEla
+            : radioButtonSTEM_target_TDS.Checked ? result.ImageTDS
+            : result.ImageBoth;
+        if (stack is null)
+            throw new InvalidOperationException("No EDX map is selected.");
+        if ((uint)thicknessIndex >= (uint)stack.ThicknessCount || (uint)defocusIndex >= (uint)stack.DefocusCount)
+            throw new ArgumentOutOfRangeException(nameof(thicknessIndex),
+                $"thicknessIndex must be 0 to {stack.ThicknessCount - 1} and defocusIndex 0 to {stack.DefocusCount - 1}.");
+        return [.. stack.Planes[thicknessIndex][defocusIndex]];
+    }
+
     /// <summary>特性 X 線の ComboBox を「公開済み結果に含まれる EDX 信号」で作り直す。run 完了時に呼ぶ。
     /// 260802Cl 変更 (作者指示): EDX は Both/Elastic/TDS と並ぶ 4 つ目の表示信号になったので、ここでは
     /// **ラジオの選択可否**も決める。EDX 結果を持たない run を表示中に EDX を選べてしまうと空表示になるため。</summary>

@@ -138,6 +138,9 @@ A chave de exibição no canto inferior esquerdo da janela seleciona qual compon
 !!! note
     As três imagens são reconstruídas a partir da parte real da soma de Fourier, de modo que **Elastic & TDS** é exatamente a soma das outras duas. Até a versão 4.944 tomava-se o módulo, o que quebrava essa identidade e clareava levemente os pixels escuros. Veja [Reconstrução de uma imagem real](../appendix/a3-bloch-wave/stem.md#real-image-reconstruction).
 
+!!! note "Valores dos pixels"
+    **Elástico**, **TDS** e **Elastic & TDS** dão a fração de elétrons incidentes que chega ao detector, de modo que um detector que cobre todos os ângulos dá 1 com espessura 0. Esses valores são gravados no TIFF quando **Min** / **Max** em *Normalização* estão desmarcados, e são retornados pela função de macro `STEM.GetImageValues()`. Até a versão 4.956 dividia-se por (div/2)², onde div é o número de direções da sonda ao longo de um lado da grade (`Grid: div²` em **Resolução angular**), em vez do número de direções incidentes; por isso os valores eram cerca de 2,7 vezes maiores, por um fator que depende levemente de div. As imagens exibidas não mudam. A faixa do detector inclui seu ângulo interno e exclui o externo, de modo que as imagens de detectores anulares adjacentes se somam exatamente.
+
 ---
 
 ## Mapas elementares STEM-EDX {#stem-edx}

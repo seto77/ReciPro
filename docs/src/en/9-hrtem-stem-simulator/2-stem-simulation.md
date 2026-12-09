@@ -144,6 +144,9 @@ The display switch at the bottom-left of the window selects which scattering com
 !!! note
     All three images are reconstructed from the real part of the Fourier sum, so **Elastic & TDS** is exactly the sum of the other two. Versions up to 4.944 took the magnitude instead, which broke that identity and slightly brightened the dark pixels. See [Reconstructing a real image](../appendix/a3-bloch-wave/stem.md#real-image-reconstruction).
 
+!!! note "Pixel values"
+    **Elastic**, **TDS** and **Elastic & TDS** give the fraction of incident electrons that reach the detector, so a detector covering all angles gives 1 at zero thickness. These values are written to TIFF when **Min** / **Max** under *Normalization* are unchecked, and are returned by the macro function `STEM.GetImageValues()`. Versions up to 4.956 divided by (div/2)², where div is the number of probe directions along one side of the grid (`Grid: div²` under **Angular resolution**), instead of by the number of incident directions, so their values were about 2.7 times larger, by a factor that depends slightly on div; the displayed images are unchanged. The detector range includes its inner angle and excludes its outer angle, so the images of adjacent annular detectors add up exactly.
+
 ---
 
 ## STEM-EDX elemental maps {#stem-edx}

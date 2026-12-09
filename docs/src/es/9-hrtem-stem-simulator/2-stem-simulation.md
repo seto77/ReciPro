@@ -138,6 +138,9 @@ El conmutador de visualización situado abajo a la izquierda de la ventana selec
 !!! note
     Las tres imágenes se reconstruyen a partir de la parte real de la suma de Fourier, de modo que **Elástico & TDS** es exactamente la suma de las otras dos. Hasta la versión 4.944 se tomaba el módulo, lo que rompía esa identidad y aclaraba ligeramente los píxeles oscuros. Véase [Reconstrucción de una imagen real](../appendix/a3-bloch-wave/stem.md#real-image-reconstruction).
 
+!!! note "Valores de píxel"
+    **Elástico**, **TDS** y **Elástico & TDS** dan la fracción de electrones incidentes que llega al detector, de modo que un detector que cubre todos los ángulos da 1 con espesor 0. Estos valores se escriben en TIFF cuando **Min** / **Max** de *Normalización* están desmarcados, y los devuelve la función de macro `STEM.GetImageValues()`. Hasta la versión 4.956 se dividía por (div/2)², donde div es el número de direcciones de la sonda a lo largo de un lado de la malla (`Grid: div²` en **Resolución angular**), en lugar de por el número de direcciones incidentes, por lo que los valores eran unas 2,7 veces mayores, con un factor que depende ligeramente de div; las imágenes mostradas no cambian. El rango del detector incluye su ángulo interior y excluye el exterior, de modo que las imágenes de detectores anulares adyacentes se suman exactamente.
+
 ---
 
 ## Mapas elementales STEM-EDX {#stem-edx}

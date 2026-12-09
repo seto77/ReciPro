@@ -324,6 +324,7 @@ ReciPro.StructureViewer.Export3DModel('D:/print/NaCl_edges.stl', maxSizeInMM=60,
 | `STEM.DisplayBoth()` | 弾性 + TDS を表示 |
 | `STEM.DisplayElastic()` | 弾性のみ表示 |
 | `STEM.DisplayTDS()` | TDS（非弾性）のみ表示 |
+| `STEM.GetImageValues(thicknessIndex, defocusIndex)` | 最後の計算の、表示中の STEM 信号（Both・Elastic・TDS・選んでいる EDX マップ）の生の値を、表示の正規化とぼかしの前の値で、行ごと（幅 × 高さ）のリストで返す。Both・Elastic・TDS は検出器に届く入射電子の割合。`thicknessIndex`・`defocusIndex`（0 から）はシリーズ画像の順。1 枚の画像では省略する |
 
 ### 画像の保存
 

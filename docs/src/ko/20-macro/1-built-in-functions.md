@@ -300,6 +300,7 @@ ReciPro.StructureViewer.Export3DModel('D:/print/NaCl_edges.stl', maxSizeInMM=60,
 | `STEM.DisplayBoth()` | 탄성 성분과 TDS 성분을 모두 표시 |
 | `STEM.DisplayElastic()` | 탄성 성분만 표시 |
 | `STEM.DisplayTDS()` | TDS (비탄성) 성분만 표시 |
+| `STEM.GetImageValues(thicknessIndex, defocusIndex)` | 마지막 계산에서 표시 중인 STEM 신호(Both, Elastic, TDS 또는 선택한 EDX 맵)의 원시 값을, 표시 정규화와 흐림 적용 전의 값으로 행 단위(폭 × 높이)의 리스트로 반환. Both, Elastic, TDS는 검출기에 도달하는 입사 전자의 비율. `thicknessIndex`와 `defocusIndex`(0부터)는 연속 이미지의 순서를 따르며, 단일 이미지에서는 생략 |
 
 ### 이미지 저장
 

@@ -300,6 +300,7 @@ Ces trois classes de simulation d'image partagent de nombreux membres. Pour évi
 | `STEM.DisplayBoth()` | Afficher à la fois la composante élastique et la composante TDS |
 | `STEM.DisplayElastic()` | Afficher uniquement la composante élastique |
 | `STEM.DisplayTDS()` | Afficher uniquement la composante TDS (inélastique) |
+| `STEM.GetImageValues(thicknessIndex, defocusIndex)` | Renvoie les valeurs brutes du signal STEM affiché (Both, Elastic, TDS ou la carte EDX sélectionnée) du dernier calcul sous forme de liste, ligne par ligne (largeur × hauteur), avant la normalisation et le flou de l’affichage. Both, Elastic et TDS sont la fraction des électrons incidents qui atteint le détecteur. `thicknessIndex` et `defocusIndex` (à partir de 0) suivent l’ordre des images en série ; omettez-les pour une image unique |
 
 ### Enregistrer l'image
 
