@@ -419,6 +419,11 @@ public partial class FormMain : FormBase
         if (Environment.GetEnvironmentVariable("CRYSTALLOGRAPHY_DISABLE_OPENGL") == "1")
             //DisableOpenGL = true; // 261105Cl 変更前
             disableOpenGLThisLaunch = true; // 261105Cl
+        // 261209Cl 追加 (issue #75): 旧はメニューの「OpenGLによる全てのレンダリングを無効化」・Ctrl 起動が、主画面の軸表示と構造ビューア・回転のボタンにしか効かず、
+        //  回折シミュレータ・EBSD・ステレオネットなどは GL の部品を作り続けていた (GLControlAlpha.DisablingOpenGL が立たない)。
+        //  次の行が GLControlAlpha に最初に触れる所 (静的初期化が GL のコンテキストを作って版を調べる) なので、その前にスイッチで渡し、判定ごと飛ばす
+        if (disableOpneGLToolStripMenuItem.Checked || disableOpenGLThisLaunch)
+            AppContext.SetSwitch(GLControlAlpha.DisableOpenGLSwitch, true);
         GLControlAlpha.DisableTextRendering = DisableTextRendering;
 
         #region ここでglControlコントロールを追加. Mac環境の対応のため。
@@ -463,6 +468,7 @@ public partial class FormMain : FormBase
                 MessageBox.Show(ex.Message);
                 //disableOpneGLToolStripMenuItem.Checked = true; // 261105Cl 変更前: 保存値が無ければ終了時に保存されて以後ずっと無効、保存値があれば Load 末尾の Registry(Read) で戻されて 3D ボタンが無効にならなかった
                 disableOpenGLThisLaunch = true; // 261105Cl 変更 (作者決定): 今回の起動だけ。メニューのチェック (保存される設定) には触らない
+                GLControlAlpha.DisablingOpenGL = true; // 261209Cl 追加 (issue #75): 案内のとおり今回の起動ではほかの窓 (回折シミュレータ・EBSD・ステレオネットなど) も GL を使わない
             }
         }
 

@@ -50,7 +50,7 @@ Si rien de tout cela n'aide, la cause peut être l'environnement du système d'e
 - Pour désactiver OpenGL pour ce lancement seulement, maintenez **Ctrl** enfoncé au démarrage de ReciPro.
 - Pour le désactiver durablement, cochez **Options ▸ Désactiver tout le rendu OpenGL (redémarrage requis)** et redémarrez ReciPro.
 
-Tant qu'OpenGL est désactivé, les boutons **Visualiseur de structure** et **Géométrie de rotation** de la fenêtre principale sont indisponibles et les axes 3D de la fenêtre principale sont masqués.
+Tant qu'OpenGL est désactivé, les boutons **Visualiseur de structure** et **Géométrie de rotation** de la fenêtre principale sont indisponibles et les axes 3D de la fenêtre principale sont masqués. Les vues 3D des autres fenêtres, comme le **Simulateur de diffraction**, le **Stéréonet** et le **Simulateur EBSD**, restent également vides.
 
 ### Symptôme : Un GPU intégré ou ancien (Intel/AMD) ne parvient pas à effectuer le rendu
 

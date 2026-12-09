@@ -50,7 +50,7 @@ If none of these help, the cause may be the OS environment itself; please [open 
 - To disable OpenGL for one launch only, hold **Ctrl** while starting ReciPro.
 - To keep it disabled, check **Options ▸ Disable all OpenGL rendering (requires restart)** and restart ReciPro.
 
-While OpenGL is disabled, the **Structure Viewer** and **Rotation Geometry** buttons of the main window are unavailable and the 3D axes of the main window are hidden.
+While OpenGL is disabled, the **Structure Viewer** and **Rotation Geometry** buttons of the main window are unavailable and the 3D axes of the main window are hidden. The 3D views of the other windows, such as the **Diffraction Simulator**, **Stereonet** and **EBSD Simulator**, also stay blank.
 
 ### Symptom: Integrated or older GPU (Intel/AMD) fails to render
 

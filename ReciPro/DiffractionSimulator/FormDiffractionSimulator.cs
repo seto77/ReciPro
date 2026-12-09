@@ -493,22 +493,25 @@ public partial class FormDiffractionSimulator : FormBase
 
         WaveLengthControl_WaveSourceChanged(sender, e);
 
-        glControlPPLL = new GLControlAlpha(GLControlAlpha.FragShaders.PPLL)
-        {
-            AllowMouseRotation = true,
-            AllowMouseScaling = true,
-            AllowMouseTranslating = true,
-            Name = "glControlAxes",
-            ProjectionMode = GLControlAlpha.ProjectionModes.Orhographic,
-            ProjWidth = 20,
-            NodeCoefficient = 2,
-            MaxHeight = 1440,
-            MaxWidth = 2560,
-            RotationMode = GLControlAlpha.RotationModes.Object,
-            Dock = DockStyle.Fill,
-            LightPosition = new V3(100, 100, 100),
-            BorderStyle = BorderStyle.Fixed3D,
-        };
+        // 261209Cl 変更 (issue #75): PPLL の部品は「指数を表示」を外したときに初めて作る (checkBox3D_ShowIndices_CheckedChanged)。
+        //  作るだけで GL 4.3 のコンテキスト・シェーダー・約 844 MiB の SSBO を用意するので、初期表示で使わないのに開いた瞬間に重く、
+        //  AMD Radeon Vega 9 (Surface Laptop 3) では回折シミュレータを開くと落ちていた
+        //glControlPPLL = new GLControlAlpha(GLControlAlpha.FragShaders.PPLL)
+        //{
+        //    AllowMouseRotation = true,
+        //    AllowMouseScaling = true,
+        //    AllowMouseTranslating = true,
+        //    Name = "glControlAxes",
+        //    ProjectionMode = GLControlAlpha.ProjectionModes.Orhographic,
+        //    ProjWidth = 20,
+        //    NodeCoefficient = 2,
+        //    MaxHeight = 1440,
+        //    MaxWidth = 2560,
+        //    RotationMode = GLControlAlpha.RotationModes.Object,
+        //    Dock = DockStyle.Fill,
+        //    LightPosition = new V3(100, 100, 100),
+        //    BorderStyle = BorderStyle.Fixed3D,
+        //};
 
         glControlZsort = new GLControlAlpha() //(GLControlAlpha.FragShaders.ZSORT)
         {
@@ -4194,8 +4197,41 @@ public partial class FormDiffractionSimulator : FormBase
             g1.ProjectionMode = g2.ProjectionMode;
         });
 
-        var gNew = checkBox3D_ShowIndices.Checked ? glControlZsort : glControlPPLL;
-        var gOld = checkBox3D_ShowIndices.Checked ? glControlPPLL : glControlZsort;
+        // 261209Cl 追加 (issue #75): PPLL の部品は初めて要るときに作る (旧は Load で作っていた)。作れなければ ZSORT のまま続ける
+        if (!checkBox3D_ShowIndices.Checked && glControlPPLL == null)
+            try
+            {
+                glControlPPLL = new GLControlAlpha(GLControlAlpha.FragShaders.PPLL)
+                {
+                    AllowMouseRotation = true,
+                    AllowMouseScaling = true,
+                    AllowMouseTranslating = true,
+                    Name = "glControlAxes",
+                    ProjectionMode = GLControlAlpha.ProjectionModes.Orhographic,
+                    ProjWidth = 20,
+                    NodeCoefficient = 2,
+                    MaxHeight = 1440,
+                    MaxWidth = 2560,
+                    RotationMode = GLControlAlpha.RotationModes.Object,
+                    Dock = DockStyle.Fill,
+                    LightPosition = new V3(100, 100, 100),
+                    BorderStyle = BorderStyle.Fixed3D,
+                };
+            }
+            catch (Exception ex)
+            {
+                Debug.WriteLine($"FormDiffractionSimulator: PPLL control could not be created, staying with ZSORT: {ex.Message}");
+            }
+
+        //var gNew = checkBox3D_ShowIndices.Checked ? glControlZsort : glControlPPLL; // 261209Cl 変更前 (2 行)
+        //var gOld = checkBox3D_ShowIndices.Checked ? glControlPPLL : glControlZsort;
+        var gNew = checkBox3D_ShowIndices.Checked || glControlPPLL == null ? glControlZsort : glControlPPLL; // 261209Cl 変更: PPLL を作れなかったときは ZSORT
+        if (gNew == glControl) // 261209Cl 追加: 入れ替える相手が無い (PPLL を作れなかった後の切り替え)
+        {
+            Draw3D();
+            return;
+        }
+        var gOld = glControl; // 261209Cl 変更: いま表示している方
 
         gOld.Visible = false;
         splitContainer1.Panel2.Controls.Remove(gOld);

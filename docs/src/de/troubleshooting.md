@@ -50,7 +50,7 @@ Wenn nichts davon hilft, kann die Ursache in der Betriebssystemumgebung selbst l
 - Um OpenGL nur für diesen Start zu deaktivieren, halten Sie beim Start von ReciPro **Ctrl** gedrückt.
 - Um es dauerhaft zu deaktivieren, aktivieren Sie **Optionen ▸ Gesamtes OpenGL-Rendering deaktivieren (Neustart erforderlich)** und starten ReciPro neu.
 
-Solange OpenGL deaktiviert ist, sind die Schaltflächen **Struktur-Ansicht** und **Rotations-Geometrie** im Hauptfenster nicht verfügbar, und die 3D-Achsen des Hauptfensters werden ausgeblendet.
+Solange OpenGL deaktiviert ist, sind die Schaltflächen **Struktur-Ansicht** und **Rotations-Geometrie** im Hauptfenster nicht verfügbar, und die 3D-Achsen des Hauptfensters werden ausgeblendet. Auch die 3D-Ansichten der anderen Fenster, etwa **Beugungs-Simulator**, **Stereonetz** und **EBSD-Simulator**, bleiben leer.
 
 ### Symptom: Integrierte oder ältere GPU (Intel/AMD) rendert nicht
 
