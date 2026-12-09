@@ -494,8 +494,9 @@ public partial class FormDiffractionSimulator : FormBase
         WaveLengthControl_WaveSourceChanged(sender, e);
 
         // 261209Cl 変更 (issue #75): PPLL の部品は「指数を表示」を外したときに初めて作る (checkBox3D_ShowIndices_CheckedChanged)。
-        //  作るだけで GL 4.3 のコンテキスト・シェーダー・約 844 MiB の SSBO を用意するので、初期表示で使わないのに開いた瞬間に重く、
-        //  AMD Radeon Vega 9 (Surface Laptop 3) では回折シミュレータを開くと落ちていた
+        //  作るだけで GL 4.3 のコンテキストとシェーダーを用意し、当時は約 844 MiB の SSBO も確保していた (下の NodeCoefficient = 2 が効いておらず既定の 10 のまま)。
+        //  AMD Radeon Vega 9 (Surface Laptop 3) で回折シミュレータを開くと落ちる件の、原因の候補 (確かめてはいない)。
+        //  SSBO は GLControlAlpha が最初の描画で NodeCoefficient の値どおりに確保するように改めた (2 × 2560 × 1440 × 24 B ≒ 169 MiB)
         //glControlPPLL = new GLControlAlpha(GLControlAlpha.FragShaders.PPLL)
         //{
         //    AllowMouseRotation = true,
