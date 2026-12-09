@@ -426,6 +426,26 @@ public partial class FormMain : FormBase
             AppContext.SetSwitch(GLControlAlpha.DisableOpenGLSwitch, true);
         GLControlAlpha.DisableTextRendering = DisableTextRendering;
 
+        // 261209Cl 追加 (issue #75、作者の決定「段階の記録＋自動の切り替え」): 高品質の透明描画 (PPLL・DDP) の準備中にプロセスが消えたら、次の起動でその方式を止める。
+        //  印のファイルは UserAppDataPath に置く (GLCrashGuard.*.txt)。止めた記録はドライバの版ごとで、ドライバが変われば試し直す
+        GLControlAlpha.CrashGuardDirectory = UserAppDataPath;
+        //  マクロ (/m・/x) や撮影 (--capture など) の無人の起動では、知らせの窓で止めない (止める記録はそのまま残る)
+        if (GLControlAlpha.CrashGuardTrippedStage != null
+            && !Environment.GetCommandLineArgs().Any(a => a is "/m" or "/x" || a.StartsWith("--capture") || a == "--diagnose"))
+            MessageBox.Show(Crystallography.Localization.Loc(
+                en: "The previous ReciPro session ended while preparing high-quality transparency rendering with OpenGL. On this PC, that rendering mode is no longer used and the approximate mode (Z sorting) is used instead. It will be tried again after the graphics driver is updated.",
+                ja: "前回の ReciPro は、OpenGL による高品質な透明描画を準備している途中で終了しました。この PC では、その描画方式を使わず、近似の方式 (Z ソート) で描きます。グラフィックスのドライバーを更新すると、もう一度試します。",
+                de: "Die vorige ReciPro-Sitzung wurde beendet, während die hochwertige Transparenzdarstellung mit OpenGL vorbereitet wurde. Auf diesem PC wird dieser Darstellungsmodus nicht mehr verwendet, stattdessen der Näherungsmodus (Z-Sortierung). Nach einer Aktualisierung des Grafiktreibers wird er erneut versucht.",
+                fr: "La session précédente de ReciPro s'est terminée pendant la préparation du rendu de transparence haute qualité avec OpenGL. Sur ce PC, ce mode de rendu n'est plus utilisé ; le mode approximatif (tri en Z) est utilisé à la place. Il sera de nouveau essayé après la mise à jour du pilote graphique.",
+                es: "La sesión anterior de ReciPro terminó mientras se preparaba el renderizado de transparencia de alta calidad con OpenGL. En este PC ya no se usa ese modo de renderizado y se usa el modo aproximado (ordenación en Z). Se volverá a probar después de actualizar el controlador gráfico.",
+                pt: "A sessão anterior do ReciPro terminou enquanto preparava a renderização de transparência de alta qualidade com OpenGL. Neste PC, esse modo de renderização não é mais usado; em vez dele, usa-se o modo aproximado (ordenação em Z). Ele será testado novamente depois que o driver gráfico for atualizado.",
+                it: "La sessione precedente di ReciPro si è chiusa durante la preparazione del rendering della trasparenza ad alta qualità con OpenGL. Su questo PC quella modalità di rendering non viene più usata e si usa invece la modalità approssimata (ordinamento in Z). Verrà provata di nuovo dopo l'aggiornamento del driver grafico.",
+                ru: "Предыдущий сеанс ReciPro завершился во время подготовки высококачественной отрисовки прозрачности с OpenGL. На этом ПК этот режим отрисовки больше не используется; вместо него используется приближённый режим (сортировка по Z). Он будет снова опробован после обновления графического драйвера.",
+                zhHans: "上次的 ReciPro 在准备 OpenGL 高质量透明渲染时结束。此电脑上将不再使用该渲染方式，改用近似方式（Z 排序）。更新显卡驱动程序后会再次尝试。",
+                zhHant: "上次的 ReciPro 在準備 OpenGL 高品質透明算繪時結束。此電腦上將不再使用該算繪方式，改用近似方式（Z 排序）。更新顯示卡驅動程式後會再次嘗試。",
+                ko: "이전 ReciPro 세션이 OpenGL 고품질 투명 렌더링을 준비하는 중에 종료되었습니다. 이 PC에서는 해당 렌더링 방식을 사용하지 않고 근사 방식(Z 정렬)을 사용합니다. 그래픽 드라이버를 업데이트하면 다시 시도합니다.")
+                + "\r\n\r\n(" + GLControlAlpha.CrashGuardTrippedStage + ")", "ReciPro");
+
         #region ここでglControlコントロールを追加. Mac環境の対応のため。
         //if (!disableOpneGLToolStripMenuItem.Checked) // 261105Cl 変更前
         if (!disableOpneGLToolStripMenuItem.Checked && !disableOpenGLThisLaunch) // 261105Cl

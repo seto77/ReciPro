@@ -201,59 +201,61 @@ public partial class FormStructureViewer : FormBase
         glControlMainZsort.ProjWidthChanged += glControlMain_ProjWidthChanged; // 260703Cl 追加: ズーム操作(右ドラッグ/ホイール)で numericBoxProjWidth を同期
         glControlMainZsort.ProjectionModeChanged += glControlMain_ProjectionModeChanged; // 261105Cl 追加: CTRL+右ダブルクリックの投影モード切替をコンボへ反映
 
-        // glControlMainDDP
-        glControlMainDDP = new GLControlAlpha(GLControlAlpha.FragShaders.DDP) // (260319Ch) DDP を StructureViewer の比較対象へ追加
-        {
-            AllowMouseRotation = false,
-            AllowMouseScaling = true,
-            AllowMouseTranslating = true,
-            BorderStyle = BorderStyle.Fixed3D,
-            MaxHeight = 1440,
-            MaxWidth = 2560,
-            Name = "glControlMainDDP",
-            NodeCoefficient = 1,
-            ProjectionMode = GLControlAlpha.ProjectionModes.Orhographic,
-            ProjWidth = 4D,
-            RotationMode = GLControlAlpha.RotationModes.Object,
-            TranslatingMode = GLControlAlpha.TranslatingModes.View,
-            PostAntiAliasing = GLControlAlpha.PostAntiAliasingModes.FXAA, // (260319Ch) DDP でも MSAA の代わりに軽い後段 FXAA を既定で試す
-            Dock = DockStyle.Fill
-        };
-        glControlMainDDP.SuspendLayout();
-        glControlMainDDP.MouseDown += glControlMain_MouseDown;
-        glControlMainDDP.MouseMove += glControlMain_MouseMove;
-        glControlMainDDP.ProjWidthChanged += glControlMain_ProjWidthChanged; // 260703Cl 追加
-        glControlMainDDP.ProjectionModeChanged += glControlMain_ProjectionModeChanged; // 261105Cl 追加
-        glControlMainDDP.Visible = false;
+        // 261209Cl 変更 (ReciPro issue #75、作者の決定「遅らせる」): DDP・PPLL の主表示は、透明描画の方式でそれを初めて選んだときに作る (createMainControl)。
+        //  旧は開くたびに両方を作っており、PPLL は GL 4.3 のシェーダーの準備と約 844 MiB の確保まで行っていた (AMD の APU で開いた瞬間に落ちる疑い)。旧のコードは下に残す
+        //// glControlMainDDP
+        //glControlMainDDP = new GLControlAlpha(GLControlAlpha.FragShaders.DDP) // (260319Ch) DDP を StructureViewer の比較対象へ追加
+        //{
+        //    AllowMouseRotation = false,
+        //    AllowMouseScaling = true,
+        //    AllowMouseTranslating = true,
+        //    BorderStyle = BorderStyle.Fixed3D,
+        //    MaxHeight = 1440,
+        //    MaxWidth = 2560,
+        //    Name = "glControlMainDDP",
+        //    NodeCoefficient = 1,
+        //    ProjectionMode = GLControlAlpha.ProjectionModes.Orhographic,
+        //    ProjWidth = 4D,
+        //    RotationMode = GLControlAlpha.RotationModes.Object,
+        //    TranslatingMode = GLControlAlpha.TranslatingModes.View,
+        //    PostAntiAliasing = GLControlAlpha.PostAntiAliasingModes.FXAA, // (260319Ch) DDP でも MSAA の代わりに軽い後段 FXAA を既定で試す
+        //    Dock = DockStyle.Fill
+        //};
+        //glControlMainDDP.SuspendLayout();
+        //glControlMainDDP.MouseDown += glControlMain_MouseDown;
+        //glControlMainDDP.MouseMove += glControlMain_MouseMove;
+        //glControlMainDDP.ProjWidthChanged += glControlMain_ProjWidthChanged; // 260703Cl 追加
+        //glControlMainDDP.ProjectionModeChanged += glControlMain_ProjectionModeChanged; // 261105Cl 追加
+        //glControlMainDDP.Visible = false;
 
-        #region ARM64環境の対応待ちのため、PPLLは一旦コメントアウト (2025/12/10)
-        //glControlMainPPLL = new GLControlAlpha();
-        //comboBoxTransparency.Enabled = false;
-        glControlMainPPLL = new GLControlAlpha(GLControlAlpha.FragShaders.PPLL) // (260319Ch) ZSORT/PPLL 切替テストのため PPLL control を復帰
-        {
-            AllowMouseRotation = false,
-            AllowMouseScaling = true,
-            AllowMouseTranslating = true,
-            BorderStyle = BorderStyle.Fixed3D,
-            MaxHeight = 1440,
-            MaxWidth = 2560,
-            Name = "glControlMainPPLL",
-            NodeCoefficient = 10,
-            ProjectionMode = GLControlAlpha.ProjectionModes.Orhographic,
-            ProjWidth = 4D,
-            RotationMode = GLControlAlpha.RotationModes.Object,
-            TranslatingMode = GLControlAlpha.TranslatingModes.View,
-            PostAntiAliasing = GLControlAlpha.PostAntiAliasingModes.FXAA, // (260319Ch) PPLL は MSAA の代わりに軽い後段 FXAA を既定で試す
-            Dock = DockStyle.Fill
-        };
+        //#region ARM64環境の対応待ちのため、PPLLは一旦コメントアウト (2025/12/10)
+        ////glControlMainPPLL = new GLControlAlpha();
+        ////comboBoxTransparency.Enabled = false;
+        //glControlMainPPLL = new GLControlAlpha(GLControlAlpha.FragShaders.PPLL) // (260319Ch) ZSORT/PPLL 切替テストのため PPLL control を復帰
+        //{
+        //    AllowMouseRotation = false,
+        //    AllowMouseScaling = true,
+        //    AllowMouseTranslating = true,
+        //    BorderStyle = BorderStyle.Fixed3D,
+        //    MaxHeight = 1440,
+        //    MaxWidth = 2560,
+        //    Name = "glControlMainPPLL",
+        //    NodeCoefficient = 10,
+        //    ProjectionMode = GLControlAlpha.ProjectionModes.Orhographic,
+        //    ProjWidth = 4D,
+        //    RotationMode = GLControlAlpha.RotationModes.Object,
+        //    TranslatingMode = GLControlAlpha.TranslatingModes.View,
+        //    PostAntiAliasing = GLControlAlpha.PostAntiAliasingModes.FXAA, // (260319Ch) PPLL は MSAA の代わりに軽い後段 FXAA を既定で試す
+        //    Dock = DockStyle.Fill
+        //};
         comboBoxTransparency.Enabled = true; // (260319Ch) PPLL 非対応環境では SelectedIndexChanged 側で警告して ZSORT に戻す
-        glControlMainPPLL.SuspendLayout();
-        glControlMainPPLL.MouseDown += glControlMain_MouseDown;
-        glControlMainPPLL.MouseMove += glControlMain_MouseMove;
-        glControlMainPPLL.ProjWidthChanged += glControlMain_ProjWidthChanged; // 260703Cl 追加
-        glControlMainPPLL.ProjectionModeChanged += glControlMain_ProjectionModeChanged; // 261105Cl 追加
-        glControlMainPPLL.Visible = false;
-        #endregion
+        //glControlMainPPLL.SuspendLayout();
+        //glControlMainPPLL.MouseDown += glControlMain_MouseDown;
+        //glControlMainPPLL.MouseMove += glControlMain_MouseMove;
+        //glControlMainPPLL.ProjWidthChanged += glControlMain_ProjWidthChanged; // 260703Cl 追加
+        //glControlMainPPLL.ProjectionModeChanged += glControlMain_ProjectionModeChanged; // 261105Cl 追加
+        //glControlMainPPLL.Visible = false;
+        //#endregion
 
         glControlMain = glControlMainZsort;
 
@@ -350,8 +352,8 @@ public partial class FormStructureViewer : FormBase
 
         #region ResumuLayout()
 
-        glControlMainPPLL.ResumeLayout();
-        glControlMainDDP.ResumeLayout();
+        //glControlMainPPLL.ResumeLayout(); // 261209Cl 変更前 (2 行): DDP・PPLL は使うときに作る (createMainControl)
+        //glControlMainDDP.ResumeLayout();
 
         glControlMainZsort.ResumeLayout();
         glControlLight.ResumeLayout();
@@ -408,7 +410,8 @@ public partial class FormStructureViewer : FormBase
             transparencyModeItems.AddRange(comboBoxTransparency.Items.Cast<object>());
 
         // ddpDeveloperModeEnabled = true; // (260319Ch) 旧案: DDP を常に表示していた
-        ddpDeveloperModeEnabled = !GLControlAlpha.PpllEnabled; // (260319Ch) PPLL が使えない環境では DDP を既定で出し、使える環境では隠す
+        //ddpDeveloperModeEnabled = !GLControlAlpha.PpllEnabled; // (260319Ch) PPLL が使えない環境では DDP を既定で出し、使える環境では隠す // 261209Cl 変更前
+        ddpDeveloperModeEnabled = !GLControlAlpha.PpllEnabled && GLControlAlpha.DdpEnabled; // 261209Cl 変更: DDP も使えない (前の起動が DDP の準備中に落ちた) ときは出さない
         updateDdpDeveloperMenuState();
     }
 
@@ -2210,6 +2213,40 @@ public partial class FormStructureViewer : FormBase
             SetGLObjects(formMain.crystalControl.Crystal);
     }
 
+    /// <summary>261209Cl 追加 (ReciPro issue #75): 透明描画の DDP・PPLL の主表示を作る。透明描画の方式でそれを初めて選んだときに呼ぶ (旧は Load で両方作っていた)。
+    /// 設定は旧 Load と同じ。DDP の peel の回数は描画品質のコンボに合わせる (comboBoxRenderingQuality_SelectedIndexChanged と同じ値)</summary>
+    private GLControlAlpha createMainControl(TransparencyModes mode)
+    {
+        var ppll = mode == TransparencyModes.PPLL;
+        var control = new GLControlAlpha(ppll ? GLControlAlpha.FragShaders.PPLL : GLControlAlpha.FragShaders.DDP)
+        {
+            AllowMouseRotation = false,
+            AllowMouseScaling = true,
+            AllowMouseTranslating = true,
+            BorderStyle = BorderStyle.Fixed3D,
+            MaxHeight = 1440,
+            MaxWidth = 2560,
+            Name = ppll ? "glControlMainPPLL" : "glControlMainDDP",
+            NodeCoefficient = ppll ? 10 : 1,
+            ProjectionMode = GLControlAlpha.ProjectionModes.Orhographic,
+            ProjWidth = 4D,
+            RotationMode = GLControlAlpha.RotationModes.Object,
+            TranslatingMode = GLControlAlpha.TranslatingModes.View,
+            PostAntiAliasing = GLControlAlpha.PostAntiAliasingModes.FXAA, // (260319Ch) PPLL・DDP は MSAA の代わりに軽い後段 FXAA を既定で試す
+            Dock = DockStyle.Fill,
+            Visible = false,
+        };
+        if (control.Program < 1) // GL の窓 (CreateGraphics) を用意できなかった: 何も描けない部品を成功として残さない (呼び出し元が知らせて元の方式に戻す)
+            throw new InvalidOperationException("the OpenGL control could not be prepared.");
+        if (!ppll)
+            control.DualDepthPeelingPasses = comboBoxRenderingQuality.SelectedIndex switch { 0 => 24, 1 => 48, _ => 96 };
+        control.MouseDown += glControlMain_MouseDown;
+        control.MouseMove += glControlMain_MouseMove;
+        control.ProjWidthChanged += glControlMain_ProjWidthChanged; // 260703Cl 追加
+        control.ProjectionModeChanged += glControlMain_ProjectionModeChanged; // 261105Cl 追加
+        return control;
+    }
+
     private void enableDDPToolStripMenuItem_Click(object sender, EventArgs e)
     {
         var currentMode = glControlMain == null ? TransparencyModes.ZSORT : getTransparencyModeFromControl(glControlMain);
@@ -2249,8 +2286,22 @@ public partial class FormStructureViewer : FormBase
         });
 
         // var gNew = comboBoxTransparency.SelectedIndex == 0 ? glControlMainZsort : glControlMainPPLL;
-        var gNew = selectedMode == TransparencyModes.ZSORT ? glControlMainZsort :
-            selectedMode == TransparencyModes.DDP ? glControlMainDDP : glControlMainPPLL; // (260319Ch) combo の見た目 index ではなく論理モードで切り替える
+        //var gNew = selectedMode == TransparencyModes.ZSORT ? glControlMainZsort :
+        //    selectedMode == TransparencyModes.DDP ? glControlMainDDP : glControlMainPPLL; // (260319Ch) combo の見た目 index ではなく論理モードで切り替える // 261209Cl 変更前
+        // 261209Cl 変更 (issue #75): DDP・PPLL の主表示は、初めて選んだときにここで作る。作れなければ (シェーダーの失敗など) 知らせて ZSORT に戻す
+        GLControlAlpha gNew;
+        try
+        {
+            gNew = selectedMode == TransparencyModes.ZSORT ? glControlMainZsort :
+                selectedMode == TransparencyModes.DDP ? glControlMainDDP ??= createMainControl(TransparencyModes.DDP) :
+                glControlMainPPLL ??= createMainControl(TransparencyModes.PPLL);
+        }
+        catch (Exception ex)
+        {
+            MessageBox.Show($"The {selectedMode} rendering could not be prepared:\r\n{ex.Message}", "Caution!");
+            comboBoxTransparency.SelectedIndex = getComboIndexFromTransparencyMode(getTransparencyModeFromControl(glControlMain));
+            return;
+        }
         var gOld = glControlMain;
 
         gOld.Visible = false;

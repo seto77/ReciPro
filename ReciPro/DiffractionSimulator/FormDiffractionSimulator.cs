@@ -4199,7 +4199,8 @@ public partial class FormDiffractionSimulator : FormBase
         });
 
         // 261209Cl 追加 (issue #75): PPLL の部品は初めて要るときに作る (旧は Load で作っていた)。作れなければ ZSORT のまま続ける
-        if (!checkBox3D_ShowIndices.Checked && glControlPPLL == null)
+        //if (!checkBox3D_ShowIndices.Checked && glControlPPLL == null) // 261209Cl 変更前
+        if (!checkBox3D_ShowIndices.Checked && glControlPPLL == null && GLControlAlpha.PpllEnabled) // 261209Cl 変更 (codex2 の査読): PPLL を使えない (版・前の起動で落ちた) ときは作らず ZSORT のまま
             try
             {
                 glControlPPLL = new GLControlAlpha(GLControlAlpha.FragShaders.PPLL)
@@ -4218,6 +4219,8 @@ public partial class FormDiffractionSimulator : FormBase
                     LightPosition = new V3(100, 100, 100),
                     BorderStyle = BorderStyle.Fixed3D,
                 };
+                if (glControlPPLL.Program < 1) // 261209Cl 追加 (codex2 の査読): GL の窓を用意できなかった部品は使わない (ZSORT のまま)
+                    glControlPPLL = null;
             }
             catch (Exception ex)
             {
