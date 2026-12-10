@@ -14,14 +14,17 @@ public sealed class McpServerProcess : IDisposable
     {
         get
         {
+            // RECIPRO_EXE は絶対パスか、リポジトリの根 (この試験の出力から上へたどる) からの相対パス。無ければ ReciPro\bin\Release\ReciPro.exe
+            // (261211Cl: CI の相対パスが試験の作業フォルダーから解釈され、7 件とも exe が見つからなかった)
             var env = Environment.GetEnvironmentVariable("RECIPRO_EXE");
-            if (!string.IsNullOrEmpty(env)) return Path.GetFullPath(env);
+            if (!string.IsNullOrEmpty(env) && Path.IsPathFullyQualified(env)) return env;
+            var relative = string.IsNullOrEmpty(env) ? Path.Combine("ReciPro", "bin", "Release", "ReciPro.exe") : env;
             for (var dir = new DirectoryInfo(AppContext.BaseDirectory); dir != null; dir = dir.Parent)
             {
-                var p = Path.Combine(dir.FullName, "ReciPro", "bin", "Release", "ReciPro.exe");
+                var p = Path.Combine(dir.FullName, relative);
                 if (File.Exists(p)) return p;
             }
-            throw new FileNotFoundException("ReciPro.exe not found; build ReciPro (Release, x64) or set RECIPRO_EXE.");
+            throw new FileNotFoundException($"ReciPro.exe not found ({relative}); build ReciPro (Release, x64) or set RECIPRO_EXE.");
         }
     }
 
