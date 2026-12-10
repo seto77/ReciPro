@@ -1,0 +1,125 @@
+---
+title: Berechnungen aus KI-Assistenten (MCP)
+---
+
+<!-- 261211Cl 追加: MCP サーバー (ReciPro.exe --mcp) の説明 (設計 ReciPro_AI連携_MCP設計_261211 §9)。実装した道具だけを載せる -->
+
+# Berechnungen aus KI-Assistenten (MCP) — Vorschau
+
+`ReciPro.exe --mcp` startet ReciPro als **MCP-Server** (Model Context Protocol, der offene Standard, über den KI-Assistenten externe Werkzeuge aufrufen). Nach der Registrierung kann ein Assistent wie **Claude Code**, **Claude Desktop** oder **Codex** Berechnungen von ReciPro für Sie ausführen und die Ergebnisse im Chat zeigen.
+
+- Das ReciPro-Fenster muss nicht geöffnet sein. Der Assistent startet einen eigenen ReciPro-Prozess (ohne Fenster) und beendet ihn am Ende der Sitzung.
+- Dies ist eine **Vorschau**. Die erste Version berechnet **dynamische SAED-Muster** (Bloch-Wellen-Methode) und ihre **Dickenabhängigkeit** für einige **Standardkristalle**. Weitere Berechnungen folgen.
+
+---
+
+## Beispiel
+
+Bitten Sie den Assistenten in gewöhnlichen Worten, zum Beispiel:
+
+> Zeige das dynamische SAED-Muster von Quarz entlang [0001] bei 200 kV und wie sich die Intensitäten mit der Dicke von 10 bis 200 nm ändern.
+
+Der Assistent sucht den Kristall, startet die Berechnung, wartet auf ihr Ende und zeigt zwei Abbildungen und eine Zusammenfassung. Die Berechnung selbst dauert etwa eine Sekunde.
+
+![SAED-Muster von Quarz entlang [0001]](../../assets/mcp/quartz-0001-pattern.png){ width="420" }
+![Intensitäten gegen die Dicke](../../assets/mcp/quartz-0001-thickness-curves.png){ width="420" }
+
+- Reflexe, deren Intensitäten bei jeder Dicke übereinstimmen (symmetrisch äquivalente Reflexe), werden als eine Kurve gezeichnet; die Beschriftung zeigt, wie viele sie teilen (z. B. ×6).
+- Die Intensität ist |ψg|² an der Austrittsfläche für eine einfallende Welle der Amplitude 1. Sie ist nicht pro Dicke normiert.
+- Der Assistent gibt auch **Hinweise (notes)** weiter: welcher Datensatz und welche Bedingungen verwendet und welche Standardwerte ergänzt wurden. Bei Quarz wird zum Beispiel die rechtshändige Form verwendet, sofern Sie nicht nach linkshändigem Quarz fragen.
+
+---
+
+## ReciPro bei einem Assistenten registrieren
+
+Sie registrieren einmal den Pfad von `ReciPro.exe` mit dem Argument `--mcp`. Bei Installation mit dem Installer (MSI) lautet der Pfad
+
+```
+%LOCALAPPDATA%\Crystallography Software\ReciPro\ReciPro.exe
+```
+
+Beim portablen ZIP verwenden Sie den Ordner, in den Sie es entpackt haben.
+
+### Claude Code
+
+In PowerShell:
+
+```powershell
+claude mcp add --transport stdio --scope user recipro -- "$env:LOCALAPPDATA\Crystallography Software\ReciPro\ReciPro.exe" --mcp
+```
+
+### Codex
+
+In PowerShell:
+
+```powershell
+codex mcp add recipro -- "$env:LOCALAPPDATA\Crystallography Software\ReciPro\ReciPro.exe" --mcp
+```
+
+### Claude Desktop
+
+Öffnen Sie **Settings → Developer → Edit Config** und fügen Sie ReciPro unter `mcpServers` in `claude_desktop_config.json` hinzu (ersetzen Sie `<you>` durch Ihren Benutzernamen; in JSON werden Backslashes verdoppelt). Starten Sie Claude Desktop neu.
+
+```json
+{
+  "mcpServers": {
+    "recipro": {
+      "command": "C:\\Users\\<you>\\AppData\\Local\\Crystallography Software\\ReciPro\\ReciPro.exe",
+      "args": ["--mcp"]
+    }
+  }
+}
+```
+
+Andere MCP-Clients funktionieren genauso: Der Befehl ist `ReciPro.exe`, das einzige Argument ist `--mcp` (stdio-Transport).
+
+---
+
+## Was der Assistent aufrufen kann
+
+| Werkzeug | Funktion |
+|----------|----------|
+| `resolve_crystal` | Sucht einen Kristall nach Name oder Formel (Englisch oder Japanisch, z. B. "quartz", "石英", "SiO2") und gibt eine `crystal_id` zurück. |
+| `simulate_saed` | Startet eine dynamische SAED-Berechnung: Zonenachse (drei oder vier Indizes, z. B. [0001]), Beschleunigungsspannung (Standard 200 kV), Anzahl der Strahlen (Standard 240) und eine Dicke oder eine Reihe (Anfang, Ende, Schritt; bis zu 1001 Punkte). |
+| `job_status` | Meldet den Fortschritt einer Berechnung. |
+| `job_cancel` | Bricht eine Berechnung ab. |
+| `job_result` | Gibt die Abbildungen, die Zusammenfassung und die Tabelle einer abgeschlossenen Berechnung zurück. |
+
+**Kristalle in dieser Version**: Quarz (standardmäßig rechtshändig; linkshändig auf Wunsch) und Silizium. Jede Antwort enthält den Datensatz (AMCSD-Nummer), die Literaturangabe und die Bedingungen (Temperatur, Debye-Waller-Faktor). Eigene Kristalle können noch nicht verwendet werden.
+
+Falsche Eingaben werden nicht erraten: Eine ungültige Zonenachse, eine „obere“ Ebene, die nicht in der Zone liegt, oder eine Dickenreihe, deren Schritt den Bereich nicht teilt, kommt als Fehler mit dem betroffenen Feld und einem Vorschlag zurück, und der Assistent kann sie korrigieren.
+
+---
+
+## Wo die Ergebnisse gespeichert werden
+
+Jede Berechnung wird auf Ihrem Rechner gespeichert unter
+
+```
+%LOCALAPPDATA%\ReciPro\Mcp\jobs\<job_id>\
+```
+
+| Datei | Inhalt |
+|-------|--------|
+| `pattern.png` | Beugungsmuster bei der letzten Dicke der Reihe |
+| `thickness_curves.png` | Intensitäten gegen die Dicke |
+| `reflections.csv` | Jeder Reflex bei jeder Dicke: h, k, l, d, g<sub>x</sub>, g<sub>y</sub>, Dicke, Intensität |
+| `manifest.json` | Protokoll der Berechnung: ReciPro-Version, native Bibliothek, angeforderte und verwendete Bedingungen, Definitionen der Größen und die Hashes der Dateien |
+
+---
+
+## Hinweise
+
+- **Was an die KI gesendet wird**: Die Abbildungen, Zusammenfassungen und Tabellen, die ReciPro zurückgibt, werden an das Modell des Assistenten übergeben, das meist in der Cloud läuft. In dieser Version können nur die mitgelieferten öffentlichen Kristalle verwendet werden.
+- **Aktualisierungen**: Der Assistent startet immer die `ReciPro.exe` am registrierten Pfad; nach einer Aktualisierung von ReciPro verwendet die nächste Sitzung die neue Version. Schließen Sie die Sitzung des Assistenten vor der Aktualisierung, da die Datei in Gebrauch sein kann. Wenn Sie den portablen Ordner verschieben, registrieren Sie den neuen Pfad.
+- Berechnungen laufen nacheinander mit niedrigerer Prozesspriorität als normal, sodass der Rechner bedienbar bleibt.
+- Um die Registrierung zu prüfen, bitten Sie den Assistenten, die Werkzeuge von `recipro` aufzulisten. Wenn er ReciPro nicht starten kann, prüfen Sie zuerst den Pfad; Meldungen von ReciPro erscheinen im MCP-Protokoll des Clients (stderr).
+
+---
+
+## Siehe auch
+
+- [20. Makro](index.md)
+- [20.3. Externe Steuerung (Kommandozeile & Named Pipe)](3-external-control.md)
+- [7.1. SAED-Simulation](../7-diffraction-simulator/1-saed-simulation.md)
+- [Anhang A3.1. Dynamische Berechnung](../appendix/a3-bloch-wave/calculation.md)

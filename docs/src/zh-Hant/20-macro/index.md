@@ -163,3 +163,4 @@ NameError: name 'abc' is not defined
 - [20.1. 內建函式](1-built-in-functions.md)
 - [20.2. 範例](2-examples.md)
 - [20.3. 外部控制（命令列・具名管道）](3-external-control.md)
+- [20.4. 從 AI 助理進行計算（MCP）](4-ai-mcp.md)

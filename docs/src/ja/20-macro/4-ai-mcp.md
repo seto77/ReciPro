@@ -1,0 +1,125 @@
+---
+title: AI からの計算 (MCP)
+---
+
+<!-- 261211Cl 追加: MCP サーバー (ReciPro.exe --mcp) の説明 (設計 ReciPro_AI連携_MCP設計_261211 §9)。実装した道具だけを載せる -->
+
+# AI からの計算 (MCP) — プレビュー
+
+`ReciPro.exe --mcp` で起動すると、ReciPro は **MCP サーバー** として動きます。MCP (Model Context Protocol) は、AI アシスタントが外部の道具を呼び出すための公開の規格です。一度登録しておけば、**Claude Code**・**Claude Desktop**・**Codex** などのアシスタントが ReciPro の計算を代わりに実行し、結果をチャットに示します。
+
+- ReciPro の画面を開いておく必要はありません。アシスタントが画面の無い ReciPro を自分で起動し、会話の終わりに閉じます。
+- いまは **プレビュー** です。最初の版でできるのは、少数の **標準の結晶** についての **動力学的な SAED 図形** (Bloch 波法) と、その **厚さ依存性** の計算です。ほかの計算も順に足していきます。
+
+---
+
+## 使用例
+
+アシスタントにふつうの言葉で頼みます。たとえば:
+
+> 石英の [0001] 入射、200 kV の動力学的な SAED 図形と、厚さ 10〜200 nm での強度の変化を見せて。
+
+アシスタントが結晶を探し、計算を始め、終わるのを待って、図 2 枚と要約を示します。計算そのものは 1 秒ほどです。
+
+![石英の [0001] 入射の SAED 図形](../../assets/mcp/quartz-0001-pattern.png){ width="420" }
+![厚さに対する強度](../../assets/mcp/quartz-0001-thickness-curves.png){ width="420" }
+
+- すべての厚さで強度が一致する反射 (対称で等価な反射) は 1 本の曲線にまとめ、何本が重なっているかを凡例に示します (例: ×6)。
+- 強度は、振幅 1 の入射波に対する出射面での |ψg|² です。厚さごとの規格化はしていません。
+- アシスタントは **注記 (notes)** も伝えます。使ったレコードと条件、補った既定値です。たとえば石英は、左水晶と頼まない限り右水晶を使います。
+
+---
+
+## アシスタントへの登録
+
+`ReciPro.exe` のパスを、引数 `--mcp` とともに一度だけ登録します。インストーラー (MSI) で入れた場合のパスは次のとおりです。
+
+```
+%LOCALAPPDATA%\Crystallography Software\ReciPro\ReciPro.exe
+```
+
+ポータブル版 (ZIP) では、展開したフォルダーのパスを使います。
+
+### Claude Code
+
+PowerShell で:
+
+```powershell
+claude mcp add --transport stdio --scope user recipro -- "$env:LOCALAPPDATA\Crystallography Software\ReciPro\ReciPro.exe" --mcp
+```
+
+### Codex
+
+PowerShell で:
+
+```powershell
+codex mcp add recipro -- "$env:LOCALAPPDATA\Crystallography Software\ReciPro\ReciPro.exe" --mcp
+```
+
+### Claude Desktop
+
+**Settings → Developer → Edit Config** を開き、`claude_desktop_config.json` の `mcpServers` に ReciPro を足します (`<you>` はユーザー名に置き換えます。JSON では `\` を 2 つ重ねます)。そのあと Claude Desktop を再起動します。
+
+```json
+{
+  "mcpServers": {
+    "recipro": {
+      "command": "C:\\Users\\<you>\\AppData\\Local\\Crystallography Software\\ReciPro\\ReciPro.exe",
+      "args": ["--mcp"]
+    }
+  }
+}
+```
+
+ほかの MCP クライアントでも同じです。コマンドは `ReciPro.exe`、引数は `--mcp` だけです (stdio 接続)。
+
+---
+
+## アシスタントが呼べる道具
+
+| 道具 | すること |
+|------|----------|
+| `resolve_crystal` | 名前か化学式 (英語・日本語。例: "quartz"・"石英"・"SiO2") で結晶を探し、`crystal_id` を返します。 |
+| `simulate_saed` | 動力学的な SAED の計算を始めます。晶帯軸 (3 指数か 4 指数。例: [0001])、加速電圧 (既定 200 kV)、ビーム数 (既定 240)、厚さ 1 つか系列 (始め・終わり・刻み。最大 1001 点) を指定します。 |
+| `job_status` | 計算の進みを返します。 |
+| `job_cancel` | 計算を取り消します。 |
+| `job_result` | 終わった計算の図・要約・表を返します。 |
+
+**この版で使える結晶**: 石英 (既定は右水晶。頼めば左水晶) とシリコン。答えには、使ったレコード (AMCSD の番号)・文献・条件 (温度・Debye–Waller 因子) が付きます。利用者自身の結晶はまだ使えません。
+
+誤った入力を推測で補うことはしません。不正な晶帯軸、晶帯に属さない「上向きの面」、刻みで割り切れない厚さの範囲などは、どの欄が誤りかと直し方の案を添えたエラーとして返り、アシスタントが直して頼み直せます。
+
+---
+
+## 結果の保存先
+
+計算はすべて、手元の次のフォルダーに保存されます。
+
+```
+%LOCALAPPDATA%\ReciPro\Mcp\jobs\<job_id>\
+```
+
+| ファイル | 内容 |
+|----------|------|
+| `pattern.png` | 厚さの系列の最後の厚さでの回折図形 |
+| `thickness_curves.png` | 厚さに対する強度 |
+| `reflections.csv` | すべての反射・すべての厚さの表: h, k, l, d, g<sub>x</sub>, g<sub>y</sub>, 厚さ, 強度 |
+| `manifest.json` | 計算の記録: ReciPro の版、ネイティブライブラリ、求めた条件と実際に使った条件、量の定義、ファイルのハッシュ |
+
+---
+
+## 注意
+
+- **AI に渡るもの**: ReciPro が返した図・要約・表は、アシスタントのモデル (ふつうはクラウドで動いています) に渡ります。この版で使えるのは、同梱の公開の結晶だけです。
+- **更新**: アシスタントは登録したパスの `ReciPro.exe` を毎回起動するので、ReciPro を更新すれば次の会話から新しい版が使われます。ファイルが使用中になることがあるので、更新の前にアシスタントの会話を閉じてください。ポータブル版のフォルダーを移したら、新しいパスを登録し直します。
+- 計算は 1 つずつ、通常より低いプロセスの優先度で走るので、PC の操作は重くなりにくくなっています。
+- 登録を確かめるには、アシスタントに `recipro` の道具の一覧を尋ねます。ReciPro が起動しないときは、まずパスを確かめてください。ReciPro からのメッセージは、クライアントの MCP のログ (stderr) に出ます。
+
+---
+
+## 関連項目
+
+- [20. マクロ](index.md)
+- [20.3. 外部制御 (コマンドライン / Named Pipe)](3-external-control.md)
+- [7.1. SAEDシミュレーション](../7-diffraction-simulator/1-saed-simulation.md)
+- [付録 A3.1. 動力学計算](../appendix/a3-bloch-wave/calculation.md)

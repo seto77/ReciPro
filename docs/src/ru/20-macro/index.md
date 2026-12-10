@@ -163,3 +163,4 @@ NameError: name 'abc' is not defined
 - [20.1. Встроенные функции](1-built-in-functions.md)
 - [20.2. Примеры](2-examples.md)
 - [20.3. Внешнее управление (командная строка и именованный канал)](3-external-control.md)
+- [20.4. Расчёты из ИИ-ассистентов (MCP)](4-ai-mcp.md)

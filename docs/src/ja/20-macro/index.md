@@ -162,3 +162,4 @@ NameError: name 'abc' is not defined
 - [組み込み関数一覧](1-built-in-functions.md)
 - [マクロの使用例](2-examples.md)
 - [外部制御 (コマンドライン / Named Pipe)](3-external-control.md)
+- [AI からの計算 (MCP)](4-ai-mcp.md)

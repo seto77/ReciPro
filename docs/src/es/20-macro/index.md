@@ -163,3 +163,4 @@ El editor selecciona automáticamente la línea indicada en el traceback (el mar
 - [20.1. Funciones integradas](1-built-in-functions.md)
 - [20.2. Ejemplos](2-examples.md)
 - [20.3. Control externo (línea de comandos y canalización con nombre)](3-external-control.md)
+- [20.4. Cálculos desde asistentes de IA (MCP)](4-ai-mcp.md)

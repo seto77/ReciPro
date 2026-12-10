@@ -1,0 +1,125 @@
+---
+title: 從 AI 助理進行計算（MCP）
+---
+
+<!-- 261211Cl 追加: MCP サーバー (ReciPro.exe --mcp) の説明 (設計 ReciPro_AI連携_MCP設計_261211 §9)。実装した道具だけを載せる -->
+
+# 從 AI 助理進行計算（MCP）— 預覽版
+
+`ReciPro.exe --mcp` 會把 ReciPro 作為 **MCP 伺服器** 啟動。MCP（Model Context Protocol）是 AI 助理呼叫外部工具的開放標準。註冊一次之後，**Claude Code**、**Claude Desktop**、**Codex** 等助理就可以替您執行 ReciPro 的計算，並在對話中顯示結果。
+
+- 不需要開啟 ReciPro 的視窗。助理會自行啟動一個沒有視窗的 ReciPro 程序，並在工作階段結束時關閉它。
+- 目前是 **預覽版**。第一版可以對少數 **標準晶體** 計算 **動力學 SAED 繞射圖形**（Bloch 波法）及其 **厚度相依性**。其他計算將陸續加入。
+
+---
+
+## 範例
+
+用日常語言向助理提出請求，例如：
+
+> 請顯示石英沿 [0001]、200 kV 的動力學 SAED 繞射圖形，以及厚度從 10 到 200 nm 時強度的變化。
+
+助理會尋找晶體、開始計算、等待計算結束，然後顯示兩張圖和一份摘要。計算本身大約需要 1 秒。
+
+![石英沿 [0001] 的 SAED 繞射圖形](../../assets/mcp/quartz-0001-pattern.png){ width="420" }
+![強度隨厚度的變化](../../assets/mcp/quartz-0001-thickness-curves.png){ width="420" }
+
+- 在所有厚度下強度都相同的繞射（對稱等價的繞射）畫成一條曲線；標籤顯示有幾條重合（例如 ×6）。
+- 強度是振幅為 1 的入射波在出射面上的 |ψg|²，沒有依厚度正規化。
+- 助理也會轉達 **說明（notes）**：使用了哪筆紀錄和哪些條件，補上了哪些預設值。例如對於石英，除非您要求左旋石英，否則使用右旋石英。
+
+---
+
+## 在助理中註冊 ReciPro
+
+只需註冊一次 `ReciPro.exe` 的路徑和參數 `--mcp`。使用安裝程式（MSI）安裝時，路徑為
+
+```
+%LOCALAPPDATA%\Crystallography Software\ReciPro\ReciPro.exe
+```
+
+使用可攜版 ZIP 時，請使用解壓縮後的資料夾。
+
+### Claude Code
+
+在 PowerShell 中：
+
+```powershell
+claude mcp add --transport stdio --scope user recipro -- "$env:LOCALAPPDATA\Crystallography Software\ReciPro\ReciPro.exe" --mcp
+```
+
+### Codex
+
+在 PowerShell 中：
+
+```powershell
+codex mcp add recipro -- "$env:LOCALAPPDATA\Crystallography Software\ReciPro\ReciPro.exe" --mcp
+```
+
+### Claude Desktop
+
+開啟 **Settings → Developer → Edit Config**，在 `claude_desktop_config.json` 的 `mcpServers` 中加入 ReciPro（把 `<you>` 換成您的使用者名稱；在 JSON 中反斜線要寫兩次）。然後重新啟動 Claude Desktop。
+
+```json
+{
+  "mcpServers": {
+    "recipro": {
+      "command": "C:\\Users\\<you>\\AppData\\Local\\Crystallography Software\\ReciPro\\ReciPro.exe",
+      "args": ["--mcp"]
+    }
+  }
+}
+```
+
+其他 MCP 用戶端也一樣：命令是 `ReciPro.exe`，唯一的參數是 `--mcp`（stdio 傳輸）。
+
+---
+
+## 助理可以呼叫的工具
+
+| 工具 | 作用 |
+|------|------|
+| `resolve_crystal` | 依名稱或化學式（英文或日文，例如 "quartz"、"石英"、"SiO2"）尋找晶體，並傳回 `crystal_id`。 |
+| `simulate_saed` | 開始動力學 SAED 計算：晶帶軸（三指數或四指數，例如 [0001]）、加速電壓（預設 200 kV）、波束數（預設 240），以及一個厚度或一個系列（起點、終點、間距；最多 1001 點）。 |
+| `job_status` | 回報計算的進度。 |
+| `job_cancel` | 取消計算。 |
+| `job_result` | 傳回已完成計算的圖、摘要和表格。 |
+
+**此版本可用的晶體**：石英（預設右旋；可要求左旋）和矽。每個回答都附有所用的紀錄（AMCSD 編號）、文獻和條件（溫度、Debye–Waller 因子）。目前還不能使用您自己的晶體。
+
+錯誤的輸入不會被猜測補全：無效的晶帶軸、不屬於該晶帶的「朝上」晶面、間距無法整除範圍的厚度系列等，都會作為錯誤傳回，並指出出錯的欄位和修正建議，助理可以據此更正。
+
+---
+
+## 結果的儲存位置
+
+每次計算都儲存在您電腦上的以下資料夾中：
+
+```
+%LOCALAPPDATA%\ReciPro\Mcp\jobs\<job_id>\
+```
+
+| 檔案 | 內容 |
+|------|------|
+| `pattern.png` | 厚度系列中最後一個厚度的繞射圖形 |
+| `thickness_curves.png` | 強度隨厚度的變化 |
+| `reflections.csv` | 所有繞射在所有厚度下的表格：h, k, l, d, g<sub>x</sub>, g<sub>y</sub>, 厚度, 強度 |
+| `manifest.json` | 計算紀錄：ReciPro 版本、原生程式庫、要求的條件與實際使用的條件、各量的定義，以及檔案的雜湊值 |
+
+---
+
+## 注意事項
+
+- **傳送給 AI 的內容**：ReciPro 傳回的圖、摘要和表格會傳給助理的模型，而該模型通常在雲端執行。此版本只能使用內建的公開晶體。
+- **更新**：助理每次都啟動註冊路徑下的 `ReciPro.exe`，因此更新 ReciPro 後，下一次工作階段就會使用新版本。由於檔案可能正在使用中，請在更新前關閉助理的工作階段。如果移動了可攜版的資料夾，請重新註冊新路徑。
+- 計算逐一進行，並以低於正常的程序優先順序執行，因此電腦的操作不容易變慢。
+- 要確認註冊，可以請助理列出 `recipro` 的工具。如果助理無法啟動 ReciPro，請先檢查路徑；ReciPro 的訊息會顯示在用戶端的 MCP 記錄（stderr）中。
+
+---
+
+## 另請參閱
+
+- [20. 巨集](index.md)
+- [20.3. 外部控制（命令列和具名管道）](3-external-control.md)
+- [7.1. SAED 模擬](../7-diffraction-simulator/1-saed-simulation.md)
+- [附錄 A3.1. 動力學計算](../appendix/a3-bloch-wave/calculation.md)

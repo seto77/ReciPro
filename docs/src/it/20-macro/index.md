@@ -163,3 +163,4 @@ L'editor seleziona automaticamente la riga segnalata nel traceback (il frame pi√
 - [20.1. Funzioni integrate](1-built-in-functions.md)
 - [20.2. Esempi](2-examples.md)
 - [20.3. Controllo esterno (riga di comando e named pipe)](3-external-control.md)
+- [20.4. Calcoli da assistenti IA (MCP)](4-ai-mcp.md)

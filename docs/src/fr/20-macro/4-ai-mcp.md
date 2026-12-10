@@ -1,0 +1,125 @@
+---
+title: Calculs depuis un assistant IA (MCP)
+---
+
+<!-- 261211Cl 追加: MCP サーバー (ReciPro.exe --mcp) の説明 (設計 ReciPro_AI連携_MCP設計_261211 §9)。実装した道具だけを載せる -->
+
+# Calculs depuis un assistant IA (MCP) — Aperçu
+
+`ReciPro.exe --mcp` démarre ReciPro comme **serveur MCP** (Model Context Protocol, la norme ouverte par laquelle les assistants IA appellent des outils externes). Une fois enregistré, un assistant tel que **Claude Code**, **Claude Desktop** ou **Codex** peut exécuter les calculs de ReciPro pour vous et afficher les résultats dans la conversation.
+
+- La fenêtre de ReciPro n'a pas besoin d'être ouverte. L'assistant démarre son propre processus ReciPro (sans fenêtre) et l'arrête à la fin de la session.
+- Il s'agit d'un **aperçu**. La première version calcule des **clichés SAED dynamiques** (méthode des ondes de Bloch) et leur **dépendance en épaisseur** pour quelques **cristaux standard**. D'autres calculs suivront.
+
+---
+
+## Exemple
+
+Demandez simplement à l'assistant, par exemple :
+
+> Montre le cliché SAED dynamique du quartz selon [0001] à 200 kV, et l'évolution des intensités avec l'épaisseur de 10 à 200 nm.
+
+L'assistant trouve le cristal, lance le calcul, attend sa fin et affiche deux figures et un résumé. Le calcul lui-même dure environ une seconde.
+
+![Cliché SAED du quartz selon [0001]](../../assets/mcp/quartz-0001-pattern.png){ width="420" }
+![Intensités en fonction de l'épaisseur](../../assets/mcp/quartz-0001-thickness-curves.png){ width="420" }
+
+- Les réflexions dont les intensités coïncident à toutes les épaisseurs (équivalentes par symétrie) sont tracées comme une seule courbe ; l'étiquette indique combien la partagent (par ex. ×6).
+- L'intensité est |ψg|² à la face de sortie pour une onde incidente d'amplitude unité. Elle n'est pas normalisée par épaisseur.
+- L'assistant transmet aussi des **remarques (notes)** : l'enregistrement et les conditions utilisés et les valeurs par défaut complétées. Pour le quartz, par exemple, la forme droite est utilisée, sauf si vous demandez le quartz gauche.
+
+---
+
+## Enregistrer ReciPro auprès d'un assistant
+
+Enregistrez une fois le chemin de `ReciPro.exe` avec l'argument `--mcp`. Avec l'installateur (MSI), le chemin est
+
+```
+%LOCALAPPDATA%\Crystallography Software\ReciPro\ReciPro.exe
+```
+
+Avec le ZIP portable, utilisez le dossier où vous l'avez extrait.
+
+### Claude Code
+
+Dans PowerShell :
+
+```powershell
+claude mcp add --transport stdio --scope user recipro -- "$env:LOCALAPPDATA\Crystallography Software\ReciPro\ReciPro.exe" --mcp
+```
+
+### Codex
+
+Dans PowerShell :
+
+```powershell
+codex mcp add recipro -- "$env:LOCALAPPDATA\Crystallography Software\ReciPro\ReciPro.exe" --mcp
+```
+
+### Claude Desktop
+
+Ouvrez **Settings → Developer → Edit Config** et ajoutez ReciPro dans `mcpServers` de `claude_desktop_config.json` (remplacez `<you>` par votre nom d'utilisateur ; en JSON les barres obliques inverses sont doublées). Redémarrez Claude Desktop.
+
+```json
+{
+  "mcpServers": {
+    "recipro": {
+      "command": "C:\\Users\\<you>\\AppData\\Local\\Crystallography Software\\ReciPro\\ReciPro.exe",
+      "args": ["--mcp"]
+    }
+  }
+}
+```
+
+Les autres clients MCP fonctionnent de la même façon : la commande est `ReciPro.exe` et le seul argument est `--mcp` (transport stdio).
+
+---
+
+## Ce que l'assistant peut appeler
+
+| Outil | Rôle |
+|-------|------|
+| `resolve_crystal` | Trouve un cristal par son nom ou sa formule (anglais ou japonais, par ex. "quartz", "石英", "SiO2") et renvoie un `crystal_id`. |
+| `simulate_saed` | Lance un calcul SAED dynamique : axe de zone (trois ou quatre indices, par ex. [0001]), tension d'accélération (200 kV par défaut), nombre de faisceaux (240 par défaut) et une épaisseur ou une série (début, fin, pas ; jusqu'à 1001 points). |
+| `job_status` | Indique l'avancement d'un calcul. |
+| `job_cancel` | Annule un calcul. |
+| `job_result` | Renvoie les figures, le résumé et le tableau d'un calcul terminé. |
+
+**Cristaux de cette version** : quartz (droit par défaut ; gauche sur demande) et silicium. Chaque réponse indique l'enregistrement (numéro AMCSD), la référence bibliographique et les conditions (température, facteur de Debye–Waller). Vos propres cristaux ne peuvent pas encore être utilisés.
+
+Une entrée erronée n'est pas devinée : un axe de zone invalide, un plan « vers le haut » hors de la zone ou une série d'épaisseurs dont le pas ne divise pas l'intervalle revient comme une erreur indiquant le champ et une suggestion, et l'assistant peut la corriger.
+
+---
+
+## Où les résultats sont enregistrés
+
+Chaque calcul est enregistré sur votre ordinateur dans
+
+```
+%LOCALAPPDATA%\ReciPro\Mcp\jobs\<job_id>\
+```
+
+| Fichier | Contenu |
+|---------|---------|
+| `pattern.png` | Cliché de diffraction à la dernière épaisseur de la série |
+| `thickness_curves.png` | Intensités en fonction de l'épaisseur |
+| `reflections.csv` | Chaque réflexion à chaque épaisseur : h, k, l, d, g<sub>x</sub>, g<sub>y</sub>, épaisseur, intensité |
+| `manifest.json` | Trace du calcul : version de ReciPro, bibliothèque native, conditions demandées et utilisées, définitions des grandeurs et empreintes (hash) des fichiers |
+
+---
+
+## Remarques
+
+- **Ce qui est envoyé à l'IA** : les figures, résumés et tableaux renvoyés par ReciPro sont transmis au modèle de l'assistant, qui fonctionne généralement dans le cloud. Dans cette version, seuls les cristaux publics intégrés peuvent être utilisés.
+- **Mises à jour** : l'assistant démarre toujours le `ReciPro.exe` du chemin enregistré ; après une mise à jour de ReciPro, la session suivante utilise la nouvelle version. Fermez la session de l'assistant avant la mise à jour, car le fichier peut être en cours d'utilisation. Si vous déplacez le dossier portable, enregistrez le nouveau chemin.
+- Les calculs s'exécutent un par un avec une priorité de processus inférieure à la normale, afin que l'ordinateur reste réactif.
+- Pour vérifier l'enregistrement, demandez à l'assistant de lister les outils de `recipro`. S'il ne parvient pas à démarrer ReciPro, vérifiez d'abord le chemin ; les messages de ReciPro apparaissent dans le journal MCP du client (stderr).
+
+---
+
+## Voir aussi
+
+- [20. Macro](index.md)
+- [20.3. Contrôle externe (ligne de commande et tube nommé)](3-external-control.md)
+- [7.1. Simulation SAED](../7-diffraction-simulator/1-saed-simulation.md)
+- [Annexe A3.1. Calcul dynamique](../appendix/a3-bloch-wave/calculation.md)

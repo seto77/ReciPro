@@ -163,3 +163,4 @@ L'éditeur sélectionne automatiquement la ligne signalée dans le traceback (le
 - [20.1. Fonctions intégrées](1-built-in-functions.md)
 - [20.2. Exemples](2-examples.md)
 - [20.3. Contrôle externe (ligne de commande et tube nommé)](3-external-control.md)
+- [20.4. Calculs depuis un assistant IA (MCP)](4-ai-mcp.md)

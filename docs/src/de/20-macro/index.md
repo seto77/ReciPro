@@ -163,3 +163,4 @@ Der Editor wählt automatisch die im Traceback gemeldete Zeile aus (den innerste
 - [20.1. Integrierte Funktionen](1-built-in-functions.md)
 - [20.2. Beispiele](2-examples.md)
 - [20.3. Externe Steuerung (Kommandozeile & Named Pipe)](3-external-control.md)
+- [20.4. Berechnungen aus KI-Assistenten (MCP)](4-ai-mcp.md)

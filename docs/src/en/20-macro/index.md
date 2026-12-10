@@ -163,3 +163,4 @@ The editor automatically selects the line reported in the traceback (the innermo
 - [20.1. Built-in functions](1-built-in-functions.md)
 - [20.2. Examples](2-examples.md)
 - [20.3. External control (command line & named pipe)](3-external-control.md)
+- [20.4. Calculations from AI assistants (MCP)](4-ai-mcp.md)

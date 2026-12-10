@@ -163,3 +163,4 @@ NameError: name 'abc' is not defined
 - [20.1. 내장 함수](1-built-in-functions.md)
 - [20.2. 예제](2-examples.md)
 - [20.3. 외부 제어 (명령줄 및 명명된 파이프)](3-external-control.md)
+- [20.4. AI 어시스턴트에서 계산 (MCP)](4-ai-mcp.md)

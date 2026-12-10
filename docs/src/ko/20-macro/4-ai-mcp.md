@@ -1,0 +1,125 @@
+---
+title: AI 어시스턴트에서 계산 (MCP)
+---
+
+<!-- 261211Cl 追加: MCP サーバー (ReciPro.exe --mcp) の説明 (設計 ReciPro_AI連携_MCP設計_261211 §9)。実装した道具だけを載せる -->
+
+# AI 어시스턴트에서 계산 (MCP) — 미리 보기
+
+`ReciPro.exe --mcp` 로 실행하면 ReciPro 가 **MCP 서버** 로 동작합니다. MCP (Model Context Protocol) 는 AI 어시스턴트가 외부 도구를 호출하기 위한 공개 표준입니다. 한 번 등록해 두면 **Claude Code**, **Claude Desktop**, **Codex** 등의 어시스턴트가 ReciPro 의 계산을 대신 실행하고 결과를 채팅에 보여 줍니다.
+
+- ReciPro 창을 열어 둘 필요는 없습니다. 어시스턴트가 창이 없는 ReciPro 프로세스를 직접 시작하고, 세션이 끝나면 닫습니다.
+- 현재는 **미리 보기** 입니다. 첫 버전에서는 몇 가지 **표준 결정** 에 대해 **동역학적 SAED 패턴** (Bloch 파 방법) 과 그 **두께 의존성** 을 계산할 수 있습니다. 다른 계산도 차례로 추가할 예정입니다.
+
+---
+
+## 사용 예
+
+어시스턴트에게 평소의 말로 부탁합니다. 예를 들면:
+
+> 석영의 [0001] 입사, 200 kV 의 동역학적 SAED 패턴과 두께 10〜200 nm 에서 강도가 어떻게 변하는지 보여 줘.
+
+어시스턴트는 결정을 찾고, 계산을 시작하고, 끝나기를 기다린 뒤 그림 2 장과 요약을 보여 줍니다. 계산 자체는 1 초 정도 걸립니다.
+
+![석영의 [0001] 입사 SAED 패턴](../../assets/mcp/quartz-0001-pattern.png){ width="420" }
+![두께에 따른 강도](../../assets/mcp/quartz-0001-thickness-curves.png){ width="420" }
+
+- 모든 두께에서 강도가 일치하는 반사 (대칭적으로 등가인 반사) 는 하나의 곡선으로 그리고, 몇 개가 겹쳐 있는지 범례에 표시합니다 (예: ×6).
+- 강도는 진폭 1 의 입사파에 대한 출사면에서의 |ψg|² 입니다. 두께별로 정규화하지 않습니다.
+- 어시스턴트는 **주석 (notes)** 도 전달합니다. 사용한 레코드와 조건, 채워 넣은 기본값입니다. 예를 들어 석영은 좌수정을 요청하지 않는 한 우수정을 사용합니다.
+
+---
+
+## 어시스턴트에 ReciPro 등록
+
+`ReciPro.exe` 의 경로를 인수 `--mcp` 와 함께 한 번만 등록합니다. 설치 프로그램 (MSI) 으로 설치한 경우 경로는 다음과 같습니다.
+
+```
+%LOCALAPPDATA%\Crystallography Software\ReciPro\ReciPro.exe
+```
+
+포터블 ZIP 의 경우 압축을 푼 폴더를 사용합니다.
+
+### Claude Code
+
+PowerShell 에서:
+
+```powershell
+claude mcp add --transport stdio --scope user recipro -- "$env:LOCALAPPDATA\Crystallography Software\ReciPro\ReciPro.exe" --mcp
+```
+
+### Codex
+
+PowerShell 에서:
+
+```powershell
+codex mcp add recipro -- "$env:LOCALAPPDATA\Crystallography Software\ReciPro\ReciPro.exe" --mcp
+```
+
+### Claude Desktop
+
+**Settings → Developer → Edit Config** 를 열고 `claude_desktop_config.json` 의 `mcpServers` 에 ReciPro 를 추가합니다 (`<you>` 는 사용자 이름으로 바꿉니다. JSON 에서는 `\` 를 두 번 씁니다). 그런 다음 Claude Desktop 을 다시 시작합니다.
+
+```json
+{
+  "mcpServers": {
+    "recipro": {
+      "command": "C:\\Users\\<you>\\AppData\\Local\\Crystallography Software\\ReciPro\\ReciPro.exe",
+      "args": ["--mcp"]
+    }
+  }
+}
+```
+
+다른 MCP 클라이언트도 마찬가지입니다. 명령은 `ReciPro.exe`, 인수는 `--mcp` 하나뿐입니다 (stdio 전송).
+
+---
+
+## 어시스턴트가 호출할 수 있는 도구
+
+| 도구 | 하는 일 |
+|------|---------|
+| `resolve_crystal` | 이름이나 화학식 (영어 또는 일본어. 예: "quartz", "石英", "SiO2") 으로 결정을 찾아 `crystal_id` 를 반환합니다. |
+| `simulate_saed` | 동역학적 SAED 계산을 시작합니다. 정대축 (3 지수 또는 4 지수. 예: [0001]), 가속 전압 (기본 200 kV), 빔 수 (기본 240), 두께 하나 또는 계열 (시작, 끝, 간격. 최대 1001 점) 을 지정합니다. |
+| `job_status` | 계산의 진행 상황을 반환합니다. |
+| `job_cancel` | 계산을 취소합니다. |
+| `job_result` | 끝난 계산의 그림, 요약, 표를 반환합니다. |
+
+**이 버전에서 사용할 수 있는 결정**: 석영 (기본은 우수정. 요청하면 좌수정) 과 실리콘. 답에는 사용한 레코드 (AMCSD 번호), 문헌, 조건 (온도, Debye–Waller 인자) 이 붙습니다. 사용자 자신의 결정은 아직 사용할 수 없습니다.
+
+잘못된 입력을 추측으로 보완하지 않습니다. 잘못된 정대축, 정대에 속하지 않는 "위쪽 면", 간격으로 나누어떨어지지 않는 두께 범위 등은 어느 항목이 잘못되었는지와 수정 방법을 덧붙인 오류로 반환되며, 어시스턴트가 고쳐서 다시 요청할 수 있습니다.
+
+---
+
+## 결과의 저장 위치
+
+모든 계산은 컴퓨터의 다음 폴더에 저장됩니다.
+
+```
+%LOCALAPPDATA%\ReciPro\Mcp\jobs\<job_id>\
+```
+
+| 파일 | 내용 |
+|------|------|
+| `pattern.png` | 두께 계열의 마지막 두께에서의 회절 패턴 |
+| `thickness_curves.png` | 두께에 따른 강도 |
+| `reflections.csv` | 모든 반사, 모든 두께의 표: h, k, l, d, g<sub>x</sub>, g<sub>y</sub>, 두께, 강도 |
+| `manifest.json` | 계산 기록: ReciPro 버전, 네이티브 라이브러리, 요청한 조건과 실제로 사용한 조건, 양의 정의, 파일의 해시 |
+
+---
+
+## 주의
+
+- **AI 에 전달되는 것**: ReciPro 가 반환한 그림, 요약, 표는 어시스턴트의 모델 (보통 클라우드에서 동작) 에 전달됩니다. 이 버전에서 사용할 수 있는 것은 내장된 공개 결정뿐입니다.
+- **업데이트**: 어시스턴트는 등록한 경로의 `ReciPro.exe` 를 매번 시작하므로, ReciPro 를 업데이트하면 다음 세션부터 새 버전이 사용됩니다. 파일이 사용 중일 수 있으므로 업데이트 전에 어시스턴트의 세션을 닫아 주세요. 포터블 폴더를 옮겼다면 새 경로를 다시 등록합니다.
+- 계산은 하나씩, 보통보다 낮은 프로세스 우선순위로 실행되므로 PC 조작이 무거워지기 어렵습니다.
+- 등록을 확인하려면 어시스턴트에게 `recipro` 의 도구 목록을 물어보세요. ReciPro 가 시작되지 않으면 먼저 경로를 확인하세요. ReciPro 의 메시지는 클라이언트의 MCP 로그 (stderr) 에 나타납니다.
+
+---
+
+## 관련 항목
+
+- [20. 매크로](index.md)
+- [20.3. 외부 제어 (명령줄 및 명명된 파이프)](3-external-control.md)
+- [7.1. SAED 시뮬레이션](../7-diffraction-simulator/1-saed-simulation.md)
+- [부록 A3.1. 동역학적 계산](../appendix/a3-bloch-wave/calculation.md)

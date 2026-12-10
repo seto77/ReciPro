@@ -27,6 +27,8 @@ internal static partial class McpHost
             return 2;
         }
         MathNetProviderManager.Initialize(); // 通常の起動と同じ provider の条件 (Program.Main を参照)
+        // 計算は利用者の作業の邪魔をしない優先度で (設計 §4)。Idle だと混んだ機械で job_status の応答まで止まりうるので BelowNormal
+        try { Process.GetCurrentProcess().PriorityClass = ProcessPriorityClass.BelowNormal; } catch (Exception e) { Console.Error.WriteLine($"[recipro-mcp] priority: {e.Message}"); }
 
         if (Environment.GetEnvironmentVariable(TestNoiseEnv) == "1")
             EmitTestNoise();

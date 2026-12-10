@@ -249,6 +249,12 @@ jobs:
           if ($missingSat) { throw "satellite assemblies missing for culture(s): $($missingSat -join ', ')" }
           Write-Host "MSI staging OK: $((Get-ChildItem $s -Recurse -File).Count) files"
 
+      # 261211Cl 追加: MCP サーバー (ReciPro.exe --mcp) の受入試験 (設計 §9.1・§9.6 の 1)。MSI に入る実体 (framework-dependent) で
+      #   石英の [0001] の動力学 SAED を計算させ、stdout の全行が MCP であること・native が有効であることを確かめる。
+      - name: "Smoke x64: MCP server (MSI staging)"
+        shell: pwsh
+        run: pwsh -NoProfile -File .github/scripts/mcp_smoke.ps1 -Exe artifacts\staging-msi-x64\ReciPro.exe -ExpectNative
+
       # 260613Cl vdproj→WiX 移行 (Phase B) で以下 4 ステップを廃止 (本文は git 履歴 b6340c74 以前を参照):
       #   - Update installer version in vdproj (regex で ProductVersion/ProductCode/PackageCode 書換)
       #     → WiX では -p:ProductVersion 注入 + ProductCode 自動生成で代替 (UpgradeCode は Package.wxs に固定)
@@ -396,6 +402,11 @@ jobs:
               if ($result -notmatch [regex]::Escape($expect)) { throw "--smoke ($flavor) output missing expected '$expect'." }
             }
           }
+
+      # 261211Cl 追加: 同じ MCP の受入試験を portable の実体 (self-contained の single-file) で。
+      - name: "Smoke x64: MCP server (portable payload)"
+        shell: pwsh
+        run: pwsh -NoProfile -File .github/scripts/mcp_smoke.ps1 -Exe "${{ steps.portable.outputs.publish_dir }}\ReciPro.exe" -ExpectNative
 
       # 260613Cl 「Generate release checksums」ステップを廃止 (SHA256SUMS.txt の公開をやめる)。
       #   理由: 同一チャネル (同じ release ページ) に置く checksum は改竄対策にならず、
@@ -639,6 +650,11 @@ jobs:
           foreach ($expect in @("arch=Arm64", "nativeEnabled=True", "xraylibEnabled=True", "glfwEnabled=True", "numericChecks=True", "numericSelfTest=True")) { # 261118Cl: 数値の自己検査 (codex2 第 15 回)
             if ($result -notmatch [regex]::Escape($expect)) { throw "--smoke output missing expected '$expect'." }
           }
+
+      # 261211Cl 追加: MCP サーバーの受入試験を arm64 の実機で (Smoke 2 と同じ portable の実体)。
+      - name: "Smoke 2b: MCP server (ReciPro.exe --mcp)"
+        shell: pwsh
+        run: pwsh -NoProfile -File .github/scripts/mcp_smoke.ps1 -Exe (Join-Path $env:RUNNER_TEMP "arm64-artifact/ReciPro/ReciPro.exe") -ExpectNative
 
       - name: "Smoke 3: GUI launch (main window appears and survives)"
         shell: pwsh

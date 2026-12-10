@@ -107,7 +107,10 @@ internal static class ResultStore
             if (File.Exists(p)) native["sha256"] = Convert.ToHexStringLower(SHA256.HashData(File.ReadAllBytes(p)));
         }
         else
+        {
             native["backend"] = "managed";
+            native["reason"] = NativeWrapper.DisabledByRequest ? "disabled by CRYSTALLOGRAPHY_NATIVE_FLAVOR=none" : NativeWrapper.LastLoadError;
+        }
         return new JsonObject
         {
             ["recipro"] = Version.VersionAndDate,
@@ -119,6 +122,7 @@ internal static class ResultStore
             ["arch"] = RuntimeInformation.ProcessArchitecture.ToString(),
             ["dotnet"] = RuntimeInformation.FrameworkDescription,
             ["processor_count"] = Environment.ProcessorCount,
+            ["process_priority"] = Process.GetCurrentProcess().PriorityClass.ToString(),
         };
     }
 }

@@ -1,0 +1,125 @@
+---
+title: Cálculos a partir de assistentes de IA (MCP)
+---
+
+<!-- 261211Cl 追加: MCP サーバー (ReciPro.exe --mcp) の説明 (設計 ReciPro_AI連携_MCP設計_261211 §9)。実装した道具だけを載せる -->
+
+# Cálculos a partir de assistentes de IA (MCP) — Prévia
+
+`ReciPro.exe --mcp` inicia o ReciPro como **servidor MCP** (Model Context Protocol, o padrão aberto com que assistentes de IA chamam ferramentas externas). Depois de registrado, um assistente como **Claude Code**, **Claude Desktop** ou **Codex** pode executar os cálculos do ReciPro por você e mostrar os resultados no chat.
+
+- A janela do ReciPro não precisa estar aberta. O assistente inicia seu próprio processo do ReciPro (sem janela) e o encerra no fim da sessão.
+- Esta é uma **prévia**. A primeira versão calcula **padrões SAED dinâmicos** (método de ondas de Bloch) e sua **dependência com a espessura** para alguns **cristais padrão**. Outros cálculos virão.
+
+---
+
+## Exemplo
+
+Peça ao assistente com palavras comuns, por exemplo:
+
+> Mostre o padrão SAED dinâmico do quartzo ao longo de [0001] a 200 kV e como as intensidades mudam com a espessura de 10 a 200 nm.
+
+O assistente encontra o cristal, inicia o cálculo, espera que termine e mostra duas figuras e um resumo. O cálculo em si leva cerca de um segundo.
+
+![Padrão SAED do quartzo ao longo de [0001]](../../assets/mcp/quartz-0001-pattern.png){ width="420" }
+![Intensidades em função da espessura](../../assets/mcp/quartz-0001-thickness-curves.png){ width="420" }
+
+- Reflexões cujas intensidades coincidem em todas as espessuras (equivalentes por simetria) são desenhadas como uma única curva; o rótulo mostra quantas a compartilham (p. ex. ×6).
+- A intensidade é |ψg|² na face de saída para uma onda incidente de amplitude unitária. Não é normalizada por espessura.
+- O assistente também repassa **observações (notes)**: qual registro e quais condições foram usados e quais valores padrão foram preenchidos. Para o quartzo, por exemplo, usa-se a forma dextrógira, a menos que você peça o quartzo levógiro.
+
+---
+
+## Registrar o ReciPro em um assistente
+
+Registre uma vez o caminho do `ReciPro.exe` com o argumento `--mcp`. Com o instalador (MSI), o caminho é
+
+```
+%LOCALAPPDATA%\Crystallography Software\ReciPro\ReciPro.exe
+```
+
+Com o ZIP portátil, use a pasta onde você o extraiu.
+
+### Claude Code
+
+No PowerShell:
+
+```powershell
+claude mcp add --transport stdio --scope user recipro -- "$env:LOCALAPPDATA\Crystallography Software\ReciPro\ReciPro.exe" --mcp
+```
+
+### Codex
+
+No PowerShell:
+
+```powershell
+codex mcp add recipro -- "$env:LOCALAPPDATA\Crystallography Software\ReciPro\ReciPro.exe" --mcp
+```
+
+### Claude Desktop
+
+Abra **Settings → Developer → Edit Config** e adicione o ReciPro em `mcpServers` de `claude_desktop_config.json` (substitua `<you>` pelo seu nome de usuário; em JSON as barras invertidas são duplicadas). Reinicie o Claude Desktop.
+
+```json
+{
+  "mcpServers": {
+    "recipro": {
+      "command": "C:\\Users\\<you>\\AppData\\Local\\Crystallography Software\\ReciPro\\ReciPro.exe",
+      "args": ["--mcp"]
+    }
+  }
+}
+```
+
+Outros clientes MCP funcionam da mesma forma: o comando é `ReciPro.exe` e o único argumento é `--mcp` (transporte stdio).
+
+---
+
+## O que o assistente pode chamar
+
+| Ferramenta | O que faz |
+|------------|-----------|
+| `resolve_crystal` | Encontra um cristal pelo nome ou fórmula (inglês ou japonês, p. ex. "quartz", "石英", "SiO2") e devolve um `crystal_id`. |
+| `simulate_saed` | Inicia um cálculo SAED dinâmico: eixo de zona (três ou quatro índices, p. ex. [0001]), tensão de aceleração (padrão 200 kV), número de feixes (padrão 240) e uma espessura ou uma série (início, fim, passo; até 1001 pontos). |
+| `job_status` | Informa o andamento de um cálculo. |
+| `job_cancel` | Cancela um cálculo. |
+| `job_result` | Devolve as figuras, o resumo e a tabela de um cálculo concluído. |
+
+**Cristais nesta versão**: quartzo (dextrógiro por padrão; levógiro a pedido) e silício. Cada resposta traz o registro (número AMCSD), a referência bibliográfica e as condições (temperatura, fator de Debye–Waller). Ainda não é possível usar cristais próprios.
+
+Uma entrada errada não é adivinhada: um eixo de zona inválido, um plano «para cima» fora da zona ou uma série de espessuras cujo passo não divide o intervalo volta como erro com o campo e uma sugestão, e o assistente pode corrigi-lo.
+
+---
+
+## Onde os resultados são salvos
+
+Cada cálculo é salvo no seu computador em
+
+```
+%LOCALAPPDATA%\ReciPro\Mcp\jobs\<job_id>\
+```
+
+| Arquivo | Conteúdo |
+|---------|----------|
+| `pattern.png` | Padrão de difração na última espessura da série |
+| `thickness_curves.png` | Intensidades em função da espessura |
+| `reflections.csv` | Cada reflexão em cada espessura: h, k, l, d, g<sub>x</sub>, g<sub>y</sub>, espessura, intensidade |
+| `manifest.json` | Registro do cálculo: versão do ReciPro, biblioteca nativa, condições pedidas e usadas, definições das grandezas e os hashes dos arquivos |
+
+---
+
+## Observações
+
+- **O que é enviado à IA**: as figuras, resumos e tabelas que o ReciPro devolve são passados ao modelo do assistente, que normalmente roda na nuvem. Nesta versão só podem ser usados os cristais públicos incluídos.
+- **Atualizações**: o assistente sempre inicia o `ReciPro.exe` do caminho registrado; depois de atualizar o ReciPro, a sessão seguinte usa a nova versão. Feche a sessão do assistente antes de atualizar, pois o arquivo pode estar em uso. Se você mover a pasta portátil, registre o novo caminho.
+- Os cálculos rodam um de cada vez com prioridade de processo abaixo do normal, para que o computador continue responsivo.
+- Para verificar o registro, peça ao assistente que liste as ferramentas de `recipro`. Se ele não conseguir iniciar o ReciPro, verifique primeiro o caminho; as mensagens do ReciPro aparecem no log MCP do cliente (stderr).
+
+---
+
+## Veja também
+
+- [20. Macro](index.md)
+- [20.3. Controle externo (linha de comando e named pipe)](3-external-control.md)
+- [7.1. Simulação SAED](../7-diffraction-simulator/1-saed-simulation.md)
+- [Apêndice A3.1. Cálculo dinâmico](../appendix/a3-bloch-wave/calculation.md)

@@ -1,0 +1,125 @@
+---
+title: Calculations from AI assistants (MCP)
+---
+
+<!-- 261211Cl 追加: MCP サーバー (ReciPro.exe --mcp) の説明 (設計 ReciPro_AI連携_MCP設計_261211 §9)。実装した道具だけを載せる -->
+
+# Calculations from AI assistants (MCP) — Preview
+
+`ReciPro.exe --mcp` starts ReciPro as an **MCP server** (Model Context Protocol, the open standard by which AI assistants call outside tools). Once it is registered, an assistant such as **Claude Code**, **Claude Desktop** or **Codex** can run ReciPro's calculations for you and show the results in the chat.
+
+- The ReciPro window does not need to be open. The assistant starts its own ReciPro process (no window) and ends it when the session ends.
+- This is a **preview**. The first version can compute **dynamical SAED patterns** (Bloch-wave method) and their **thickness dependence** for a few **standard crystals**. More calculations will follow.
+
+---
+
+## Example
+
+Ask the assistant in plain words, for example:
+
+> Show the dynamical SAED pattern of quartz along [0001] at 200 kV, and how the intensities change with thickness from 10 to 200 nm.
+
+The assistant finds the crystal, starts the calculation, waits for it and shows two figures and a summary. The whole calculation takes about one second.
+
+![SAED pattern of quartz along [0001]](../../assets/mcp/quartz-0001-pattern.png){ width="420" }
+![Intensities against thickness](../../assets/mcp/quartz-0001-thickness-curves.png){ width="420" }
+
+- Reflections whose intensities agree at every thickness (equivalent by symmetry) are drawn as one curve; the label shows how many share it (e.g. ×6).
+- The intensity is |ψg|² at the exit surface for an incident wave of unit amplitude. It is not normalized per thickness.
+- The assistant also passes on **notes**: which record and conditions were used and which defaults were filled in. For quartz, for example, the right-handed form is used unless you ask for left-handed quartz.
+
+---
+
+## Registering ReciPro with an assistant
+
+You register the path of `ReciPro.exe` with the argument `--mcp` once. With the installer (MSI) the path is
+
+```
+%LOCALAPPDATA%\Crystallography Software\ReciPro\ReciPro.exe
+```
+
+With the portable ZIP, use the folder where you extracted it.
+
+### Claude Code
+
+In PowerShell:
+
+```powershell
+claude mcp add --transport stdio --scope user recipro -- "$env:LOCALAPPDATA\Crystallography Software\ReciPro\ReciPro.exe" --mcp
+```
+
+### Codex
+
+In PowerShell:
+
+```powershell
+codex mcp add recipro -- "$env:LOCALAPPDATA\Crystallography Software\ReciPro\ReciPro.exe" --mcp
+```
+
+### Claude Desktop
+
+Open **Settings → Developer → Edit Config** and add ReciPro to `mcpServers` in `claude_desktop_config.json` (replace `<you>` with your user name; backslashes are doubled in JSON). Restart Claude Desktop.
+
+```json
+{
+  "mcpServers": {
+    "recipro": {
+      "command": "C:\\Users\\<you>\\AppData\\Local\\Crystallography Software\\ReciPro\\ReciPro.exe",
+      "args": ["--mcp"]
+    }
+  }
+}
+```
+
+Other MCP clients work the same way: the command is `ReciPro.exe` and the only argument is `--mcp` (stdio transport).
+
+---
+
+## What the assistant can call
+
+| Tool | What it does |
+|------|--------------|
+| `resolve_crystal` | Finds a crystal by name or formula (English or Japanese, e.g. "quartz", "石英", "SiO2") and returns a `crystal_id`. |
+| `simulate_saed` | Starts a dynamical SAED calculation: zone axis (three or four indices, e.g. [0001]), accelerating voltage (default 200 kV), number of beams (default 240), and one thickness or a series (start, stop, step; up to 1001 points). |
+| `job_status` | Reports the progress of a calculation. |
+| `job_cancel` | Cancels a calculation. |
+| `job_result` | Returns the figures, the summary and the table of a finished calculation. |
+
+**Crystals in this version**: quartz (right-handed by default; left-handed on request) and silicon. Each answer carries the record (AMCSD number), the literature reference and the conditions (temperature, Debye–Waller factor). Crystals of your own cannot be used yet.
+
+Wrong input is not guessed at: an invalid zone axis, an "up" plane not in the zone, or a thickness series whose step does not divide the range comes back as an error with the field and a suggestion, and the assistant can correct it.
+
+---
+
+## Where the results are saved
+
+Every calculation is saved on your computer in
+
+```
+%LOCALAPPDATA%\ReciPro\Mcp\jobs\<job_id>\
+```
+
+| File | Content |
+|------|---------|
+| `pattern.png` | Diffraction pattern at the last thickness of the series |
+| `thickness_curves.png` | Intensities against thickness |
+| `reflections.csv` | Every reflection at every thickness: h, k, l, d, g<sub>x</sub>, g<sub>y</sub>, thickness, intensity |
+| `manifest.json` | Record of the calculation: ReciPro version, native library, the conditions requested and used, the definitions of the quantities, and the hashes of the files |
+
+---
+
+## Notes
+
+- **What is sent to the AI**: the figures, summaries and tables that ReciPro returns are passed to the assistant's model, which usually runs in the cloud. In this version only the built-in public crystals can be used.
+- **Updates**: the assistant always starts the `ReciPro.exe` at the registered path, so after updating ReciPro the next session uses the new version. Close the assistant's session before updating, since the file may be in use. If you move the portable folder, register the new path.
+- Calculations run one at a time at below-normal process priority, so the computer stays responsive.
+- To check the registration, ask the assistant to list the tools of `recipro`. If it cannot start ReciPro, first check the path; messages from ReciPro appear in the client's MCP log (stderr).
+
+---
+
+## See also
+
+- [20. Macro](index.md)
+- [20.3. External control (command line & named pipe)](3-external-control.md)
+- [7.1. SAED simulation](../7-diffraction-simulator/1-saed-simulation.md)
+- [Appendix A3.1. Dynamical calculation](../appendix/a3-bloch-wave/calculation.md)
