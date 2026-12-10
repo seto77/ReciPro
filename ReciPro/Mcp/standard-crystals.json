@@ -1,0 +1,62 @@
+{
+  "schema_version": 1,
+  "comment": "261211Cl: standard crystals of the ReciPro MCP server. Each material names one record of the bundled AMCSD.cdb4 (or a builtin record made from one). temperature_k / pressure_gpa are read from the AMCSD original files; null means the record does not state it.",
+  "materials": [
+    {
+      "key": "quartz",
+      "aliases": [ "石英", "水晶", "右水晶", "α石英", "α-石英", "quartz", "α-quartz", "alpha-quartz", "alpha quartz", "low quartz", "right-handed quartz", "right quartz" ],
+      "formula": "SiO2",
+      "preferred_record": "amcsd:0006362",
+      "temperature_k": 298,
+      "pressure_gpa": null,
+      "handedness": "right",
+      "citation": "K. Kihara, Eur. J. Mineral. 2 (1990) 63-77 (AMCSD 0006362)",
+      "notes": [
+        {
+          "code": "HANDEDNESS_CHOSEN",
+          "message": "Quartz: the right-handed form was used (Kihara 1990, AMCSD 0006362, P3_2 21, 298 K). Ask for \"left-handed quartz\" to use the left-handed form (AMCSD 0011007).",
+          "message_ja": "石英は右水晶 (Kihara 1990、AMCSD 0006362、P3₂21、298 K) を使いました。左水晶は「左水晶」と指定してください (AMCSD 0011007)。"
+        }
+      ]
+    },
+    {
+      "key": "quartz-left",
+      "aliases": [ "左水晶", "左石英", "left-handed quartz", "left quartz" ],
+      "formula": "SiO2",
+      "preferred_record": "amcsd:0011007",
+      "temperature_k": null,
+      "pressure_gpa": 0.0,
+      "handedness": "left",
+      "citation": "J. Glinnemann et al., Z. Kristallogr. 198 (1992) 177-212 (AMCSD 0011007)",
+      "notes": [
+        {
+          "code": "HANDEDNESS_CHOSEN",
+          "message": "Quartz: the left-handed form was used (Glinnemann et al. 1992, AMCSD 0011007, P3_1 21, 0.0 GPa; the record states no temperature).",
+          "message_ja": "石英は左水晶 (Glinnemann ら 1992、AMCSD 0011007、P3₁21、0.0 GPa。温度の記載なし) を使いました。"
+        }
+      ]
+    },
+    {
+      "key": "silicon",
+      "aliases": [ "シリコン", "ケイ素", "珪素", "silicon", "Si" ],
+      "formula": "Si",
+      "preferred_record": "builtin:si-room-adp",
+      "builtin": {
+        "base_record": "amcsd:0012843",
+        "biso_angstrom2": 0.4691,
+        "comment": "Two sources (author's decision 2026-12-11): the bundled room-temperature diamond-Si records have no ADP, so the structure of AMCSD 0012843 (25 °C, a = 5.430941 Å) is combined with the lattice-dynamical B = 8π²<u²> = 0.4691 ± 0.0016 Å² (<u²> = 0.005941 Å², 293 K) of Flensburg & Stewart."
+      },
+      "temperature_k": 293,
+      "pressure_gpa": null,
+      "handedness": null,
+      "citation": "Structure: T. Hom, W. Kiszenick, B. Post, J. Appl. Cryst. 8 (1975) 457-458 (AMCSD 0012843, 25 °C); B_iso: C. Flensburg, R. F. Stewart, Phys. Rev. B 60 (1999) 284-291 (293 K)",
+      "notes": [
+        {
+          "code": "ADP_FROM_SECOND_SOURCE",
+          "message": "Silicon: the bundled records have no temperature factor, so the structure (AMCSD 0012843, Hom et al. 1975, 25 °C) was combined with the isotropic B = 0.4691 Å² at 293 K of Flensburg & Stewart (1999).",
+          "message_ja": "Si の温度因子は同梱のレコードに無いので、構造 (AMCSD 0012843、Hom ら 1975、25 ℃) と Flensburg–Stewart (1999) の 293 K の等方の B = 0.4691 Å² を合わせた標準で計算しました。"
+        }
+      ]
+    }
+  ]
+}

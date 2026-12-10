@@ -1,0 +1,213 @@
+﻿using ModelContextProtocol.Protocol;
+using System.Collections.Concurrent;
+using System.Collections.Generic;
+using System.Diagnostics;
+using System.IO;
+using System.Linq;
+using System.Security.Cryptography;
+using System.Text.Json.Nodes;
+using System.Threading;
+using System.Threading.Tasks;
+
+namespace ReciPro.Mcp;
+
+/// <summary>261211Cl 追加: 計算の仕事 1 つ。状態は queued → running → succeeded / failed / cancelled (取消の受付中は cancelling)</summary>
+internal sealed class McpJob
+{
+    public required string Id { get; init; }
+    public required string Tool { get; init; }
+    /// <summary>入力の由来。1 つでも user なら user (設計 §9.3)。結果を作るときに固定する</summary>
+    public required string Origin { get; init; }
+    public string Directory => ResultStore.JobDirectory(Id);
+    public readonly CancellationTokenSource Cts = new();
+    public readonly Stopwatch Watch = new();
+
+    readonly Lock gate = new();
+    public string State { get; private set; } = "queued";
+    public string Stage { get; private set; } = "queued";
+    public int Completed { get; private set; }
+    public int? Total { get; private set; }
+    public McpError Error { get; private set; }
+
+    // 成功したときだけ入る (取消・失敗の仕事は前の成功の結果を返さない。仕事ごとに別のフォルダー)
+    public JsonObject Summary { get; private set; }
+    public IReadOnlyList<McpArtifact> Artifacts { get; private set; } = [];
+    public McpTable Table { get; private set; }
+    public IReadOnlyList<McpNote> Notes { get; private set; } = [];
+
+    public void Progress(string stage, int completed, int? total) { lock (gate) (Stage, Completed, Total) = (stage, completed, total); }
+    public void MarkRunning() { lock (gate) { if (State == "queued") State = "running"; } Watch.Start(); }
+    public void Succeed(JsonObject summary, IReadOnlyList<McpArtifact> artifacts, McpTable table, IReadOnlyList<McpNote> notes)
+    { lock (gate) (Summary, Artifacts, Table, Notes, State, Stage) = (summary, artifacts, table, notes, "succeeded", "done"); Watch.Stop(); }
+    public void Fail(McpError e) { lock (gate) (Error, State, Stage) = (e, "failed", "failed"); Watch.Stop(); }
+    public void MarkCancelled() { lock (gate) (State, Stage) = ("cancelled", "cancelled"); Watch.Stop(); }
+    public void RequestCancel()
+    {
+        lock (gate) { if (State is "queued" or "running") State = "cancelling"; }
+        Cts.Cancel();
+    }
+
+    public JsonObject StatusJson()
+    {
+        lock (gate)
+        {
+            var o = new JsonObject
+            {
+                ["job_id"] = Id, ["tool"] = Tool, ["state"] = State, ["stage"] = Stage,
+                ["completed"] = Completed, ["total"] = Total, ["elapsed_s"] = Math.Round(Watch.Elapsed.TotalSeconds, 2),
+            };
+            if (Error != null) o["error"] = new JsonObject { ["code"] = Error.Code, ["message"] = Error.Message, ["field"] = Error.Field, ["retryable"] = Error.Retryable };
+            return o;
+        }
+    }
+}
+
+/// <summary>261211Cl 追加: 仕事の開始・照会・取消・結果 (job_status / job_cancel / job_result)。
+/// 計算は 1 本ずつ (利用者ごとに 1 本、設計 §4)。P0 は接続の終わりで進行中の仕事を取り消し、完成した結果はフォルダーに残す</summary>
+internal static class McpJobs
+{
+    static readonly ConcurrentDictionary<string, McpJob> jobs = new();
+    static readonly SemaphoreSlim oneAtATime = new(1, 1);
+
+    /// <summary>仕事の本体が返すもの</summary>
+    internal sealed record Output(JsonObject Summary, List<McpArtifact> Artifacts, McpTable Table, List<McpNote> Notes);
+
+    public static McpJob Start(string tool, string origin, Func<McpJob, CancellationToken, Output> work)
+    {
+        var job = new McpJob { Id = "job_" + Convert.ToHexStringLower(RandomNumberGenerator.GetBytes(6)), Tool = tool, Origin = origin };
+        jobs[job.Id] = job;
+        _ = Task.Factory.StartNew(() =>
+        {
+            var ct = job.Cts.Token;
+            try
+            {
+                oneAtATime.Wait(ct);
+                try
+                {
+                    ct.ThrowIfCancellationRequested();
+                    job.MarkRunning();
+                    var o = work(job, ct);
+                    ct.ThrowIfCancellationRequested();
+                    job.Succeed(o.Summary, o.Artifacts, o.Table, o.Notes);
+                }
+                finally { oneAtATime.Release(); }
+            }
+            catch (OperationCanceledException) { job.MarkCancelled(); }
+            catch (McpToolException e) { job.Fail(e.Error); }
+            catch (NumericFailureException e) { job.Fail(new McpError("NUMERIC_FAILURE", e.Message, Retryable: false)); }
+            catch (Exception e)
+            {
+                Console.Error.WriteLine($"[recipro-mcp] job {job.Id} ({tool}): {e}");
+                job.Fail(new McpError("INTERNAL_ERROR", $"{e.GetType().Name}: {e.Message}"));
+            }
+        }, CancellationToken.None, TaskCreationOptions.LongRunning, TaskScheduler.Default);
+        return job;
+    }
+
+    public static void CancelAll() { foreach (var j in jobs.Values) j.RequestCancel(); }
+
+    static McpJob Get(McpArgs args)
+    {
+        var id = args.String("job_id", 1, 64, required: true);
+        return jobs.TryGetValue(id, out var j) ? j
+            : throw new McpToolException(new McpError("UNKNOWN_JOB_ID", $"Unknown job_id '{id}'.", "/job_id",
+                Suggestion: "Job ids live while this server process runs; start the calculation again if the client was restarted."));
+    }
+
+    const string JobIdSchema = """
+        {
+          "type": "object",
+          "properties": { "job_id": { "type": "string", "minLength": 1, "maxLength": 64 } },
+          "required": ["job_id"],
+          "additionalProperties": false
+        }
+        """;
+
+    public static readonly McpToolEntry JobStatusTool = new(
+        McpToolCatalog.MakeTool("job_status", "Job status",
+            "Progress of a calculation started by a simulate_* tool: state (queued, running, cancelling, succeeded, failed, cancelled), stage, completed/total (total is null when unknown), elapsed_s, and error when it failed.",
+            JobIdSchema, readOnly: true, idempotent: true),
+        (args, ct) =>
+        {
+            var j = Get(args);
+            var s = j.StatusJson();
+            return ValueTask.FromResult(McpToolCatalog.Ok(s, $"Job {j.Id} ({j.Tool}): {s["state"]}, {s["stage"]} {s["completed"]}/{s["total"]?.ToString() ?? "?"}, {s["elapsed_s"]} s."
+                + (j.Error != null ? $" Error {j.Error.Code}: {j.Error.Message}" : "")));
+        },
+        ["job_id"]);
+
+    public static readonly McpToolEntry JobCancelTool = new(
+        McpToolCatalog.MakeTool("job_cancel", "Cancel a job",
+            "Cancel a calculation. Repeatable. state cancelling means the request was accepted; cancelled means it has stopped. A cancelled job never returns results.",
+            JobIdSchema, readOnly: false, idempotent: true),
+        (args, ct) =>
+        {
+            var j = Get(args);
+            j.RequestCancel();
+            return ValueTask.FromResult(McpToolCatalog.Ok(new JsonObject { ["job_id"] = j.Id, ["state"] = j.State }, $"Job {j.Id}: {j.State}."));
+        },
+        ["job_id"]);
+
+    public static readonly McpToolEntry JobResultTool = new(
+        McpToolCatalog.MakeTool("job_result", "Job result",
+            "Results of a finished calculation: summary, artifacts (figures as PNG, tables as CSV, manifest.json with every condition), and the table page by page (offset/limit). " +
+            "Figures come as image content. Results computed from user files return only a summary unless the user changed the server setting. Pass notes[] on to the user.",
+            """
+            {
+              "type": "object",
+              "properties": {
+                "job_id": { "type": "string", "minLength": 1, "maxLength": 64 },
+                "artifact_id": { "type": "string", "minLength": 1, "maxLength": 64, "description": "Return only this artifact (a figure as an image, or the table)." },
+                "offset": { "type": "integer", "minimum": 0, "default": 0, "description": "First table row." },
+                "limit": { "type": "integer", "minimum": 1, "maximum": 1000, "default": 200, "description": "Number of table rows." }
+              },
+              "required": ["job_id"],
+              "additionalProperties": false
+            }
+            """, readOnly: true, idempotent: true),
+        (args, ct) => ValueTask.FromResult(ReadForClient(Get(args), args.String("artifact_id", 1, 64), args.Int("offset", 0, int.MaxValue, 0), args.Int("limit", 1, 1000, 200))),
+        ["job_id", "artifact_id", "offset", "limit"]);
+
+    /// <summary>261211Cl 追加: 外へ返すところはここだけ (由来と設定で返す中身を決める。設計 §9.3)</summary>
+    static CallToolResult ReadForClient(McpJob j, string artifactId, int offset, int limit)
+    {
+        if (j.State != "succeeded")
+        {
+            var s = j.StatusJson();
+            if (j.State is "failed" && j.Error != null)
+                return McpToolCatalog.Error(j.Error with { Message = $"Job {j.Id} failed: {j.Error.Message}" });
+            return McpToolCatalog.Ok(s, $"Job {j.Id} is {j.State}; no results" + (j.State is "queued" or "running" or "cancelling" ? " yet. Call job_status until it ends." : "."));
+        }
+        var full = j.Origin == "public" || ResultStore.ReturnPolicy == "all";
+        var o = new JsonObject
+        {
+            ["job_id"] = j.Id, ["state"] = j.State, ["disclosure"] = full ? "full" : "summary",
+            ["origin"] = j.Origin, ["summary"] = j.Summary.DeepClone(), ["result_directory"] = full ? j.Directory : null,
+        };
+        var images = new List<ContentBlock>();
+        if (full)
+        {
+            var arts = artifactId == null ? j.Artifacts : [.. j.Artifacts.Where(a => a.Id == artifactId)];
+            if (artifactId != null && arts.Count == 0)
+                return McpToolCatalog.Error(new McpError("UNKNOWN_ARTIFACT_ID", $"Job {j.Id} has no artifact '{artifactId}'.", "/artifact_id",
+                    Expected: string.Join(", ", j.Artifacts.Select(a => a.Id))));
+            o["artifacts"] = new JsonArray([.. j.Artifacts.Select(a => (JsonNode)a.ToJson())]);
+            foreach (var a in arts.Where(a => a.Mime == "image/png"))
+                images.Add(ImageContentBlock.FromBytes(File.ReadAllBytes(Path.Combine(j.Directory, a.RelativePath)), "image/png"));
+            if (j.Table != null && (artifactId == null || arts.Any(a => a.Role == "table")))
+            {
+                var rows = j.Table.Rows.Skip(offset).Take(limit).ToList();
+                o["table"] = new JsonObject
+                {
+                    ["columns"] = new JsonArray([.. j.Table.Columns.Select(c => (JsonNode)new JsonObject { ["name"] = c.Name, ["type"] = c.Type, ["unit"] = c.Unit })]),
+                    ["rows"] = new JsonArray([.. rows.Select(r => (JsonNode)new JsonArray([.. r.Select(v => JsonValue.Create(v))]))]),
+                    ["offset"] = offset, ["total_rows"] = j.Table.Rows.Count,
+                };
+                if (offset + rows.Count < j.Table.Rows.Count) o["next_offset"] = offset + rows.Count;
+            }
+        }
+        var text = (string)j.Summary["text"] ?? $"Job {j.Id} succeeded.";
+        if (!full) text += " The detailed results stay on this computer (computed from user files).";
+        return McpToolCatalog.Ok(o, text, j.Notes, images);
+    }
+}

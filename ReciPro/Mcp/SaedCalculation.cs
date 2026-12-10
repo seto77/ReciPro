@@ -1,0 +1,492 @@
+﻿using MathNet.Numerics; // Complex.MagnitudeSquared
+using System.Collections.Generic;
+using System.Drawing;
+using System.Drawing.Drawing2D;
+using System.Drawing.Imaging;
+using System.Globalization;
+using System.IO;
+using System.Linq;
+using System.Text.Json;
+using System.Text.Json.Nodes;
+using System.Threading;
+using System.Threading.Tasks;
+
+namespace ReciPro.Mcp;
+
+/// <summary>261211Cl 追加: simulate_saed (動力学の制限視野電子回折、Bloch 波法)。厚さの系列は固有解を 1 回だけ作り、
+/// 各厚さで HKL と |ψg|² を数値の行に写してから次の厚さへ進む (核は Beams[i].Psi を厚さごとに上書きするので、Beam の配列を時系列として持たない)</summary>
+internal static class SaedCalculation
+{
+    const double DefaultVoltageKv = 200, DefaultThicknessNm = 50;
+    const int DefaultBeams = 240, MaxThicknessPoints = 1001;
+
+    public static readonly McpToolEntry SimulateSaedTool = new(
+        McpToolCatalog.MakeTool("simulate_saed", "Simulate SAED (dynamical)",
+            "Start a dynamical selected-area electron diffraction calculation (Bloch-wave method) for a crystal_id from resolve_crystal. " +
+            "zone is a zone axis [u,v,w] or, for hexagonal axes, [U,V,T,W] with U+V+T=0 (e.g. [0,0,0,1]). " +
+            "thickness_nm is one value or a series {start, stop, step} (end points included, up to 1001 points); a series is computed from one eigen solution. " +
+            "intensity is |psi_g|^2 for a unit incident amplitude (not normalized per thickness). Returns a job_id at once: poll job_status, then call job_result. " +
+            "Defaults the server fills in are reported in notes[]; pass them on to the user.",
+            """
+            {
+              "type": "object",
+              "properties": {
+                "crystal_id": { "type": "string", "minLength": 1, "maxLength": 160 },
+                "zone": { "type": "array", "items": { "type": "integer", "minimum": -999, "maximum": 999 }, "minItems": 3, "maxItems": 4, "default": [0, 0, 1],
+                          "description": "Zone axis [u,v,w], or [U,V,T,W] (hexagonal axes, U+V+T=0). Points to the viewer; electrons travel along -Z." },
+                "up_hkl": { "type": "array", "items": { "type": "integer", "minimum": -999, "maximum": 999 }, "minItems": 3, "maxItems": 3,
+                            "description": "Plane (hkl) whose normal points up (+Y) in the pattern; must satisfy hu+kv+lw=0. Omitted: the same rule as the ReciPro window ([001] -> (100))." },
+                "voltage_kv": { "type": "number", "minimum": 1, "maximum": 1000, "default": 200 },
+                "model": { "type": "string", "enum": ["dynamical"], "default": "dynamical" },
+                "beams": { "type": "integer", "minimum": 8, "maximum": 1000, "default": 240, "description": "Number of Bloch waves (beams) in the basis." },
+                "thickness_nm": {
+                  "oneOf": [
+                    { "type": "number", "minimum": 0, "maximum": 10000 },
+                    { "type": "object",
+                      "properties": { "start": { "type": "number", "minimum": 0, "maximum": 10000 }, "stop": { "type": "number", "minimum": 0, "maximum": 10000 }, "step": { "type": "number", "exclusiveMinimum": 0, "maximum": 10000 } },
+                      "required": ["start", "stop", "step"], "additionalProperties": false }
+                  ],
+                  "default": 50
+                },
+                "reflections": { "type": "array", "minItems": 1, "maxItems": 64,
+                                 "items": { "type": "array", "items": { "type": "integer" }, "minItems": 3, "maxItems": 3 },
+                                 "description": "Only these reflections (h,k,l) in the table and the curves. A reflection outside the basis is an error, never intensity 0." }
+              },
+              "required": ["crystal_id"],
+              "additionalProperties": false
+            }
+            """, readOnly: false, idempotent: false),
+        (args, ct) => ValueTask.FromResult(Start(args)),
+        ["crystal_id", "zone", "up_hkl", "voltage_kv", "model", "beams", "thickness_nm", "reflections"]);
+
+    /// <summary>入力を確かめ、既定を補って、仕事を始める</summary>
+    static ModelContextProtocol.Protocol.CallToolResult Start(McpArgs args)
+    {
+        var crystal = CrystalCatalog.Get(args.String("crystal_id", 1, 160, required: true));
+        var notes = new List<McpNote>(crystal.Material?.Notes ?? []);
+        var defaults = new List<string>();
+
+        // 方位
+        var zoneIn = args.IntArray("zone", [3, 4], -999, 999);
+        if (zoneIn == null) { zoneIn = [0, 0, 1]; defaults.Add("zone axis [001]"); }
+        if (zoneIn.All(x => x == 0))
+            throw new McpToolException(new McpError("INVALID_ZONE_AXIS", "The zone axis must not be zero.", "/zone"));
+        (int U, int V, int W) axis;
+        if (zoneIn.Length == 4)
+        {
+            var (a, b, _, _, _, g) = crystal.Record.CellOnlyValue;
+            if (Math.Abs(a - b) > 1e-6 * a || Math.Abs(g - 120) > 1e-6)
+                throw new McpToolException(new McpError("INVALID_ZONE_AXIS", "Four-index directions need hexagonal axes (a = b, gamma = 120°).", "/zone",
+                    Expected: "[u,v,w]"));
+            if (zoneIn[0] + zoneIn[1] + zoneIn[2] != 0)
+            {
+                var t = -(zoneIn[0] + zoneIn[1]);
+                throw new McpToolException(new McpError("INVALID_ZONE_AXIS", $"[{string.Join(",", zoneIn)}] is not a four-index direction.", "/zone",
+                    Expected: "U+V+T=0", Suggestion: $"Did you mean [{zoneIn[0]},{zoneIn[1]},{t},{zoneIn[3]}]?"));
+            }
+            axis = CrystalOrientation.FromFourIndex(zoneIn[0], zoneIn[1], zoneIn[2], zoneIn[3]);
+            notes.Add(new McpNote("ZONE_CONVERTED",
+                $"The four-index zone axis [{string.Join(" ", zoneIn)}] was converted to the three-index direction [{axis.U} {axis.V} {axis.W}].",
+                $"4 指数の晶帯軸 [{string.Join(" ", zoneIn)}] を 3 指数の [{axis.U} {axis.V} {axis.W}] に直して計算しました。", "/zone"));
+        }
+        else
+            axis = CrystalOrientation.Reduce(zoneIn[0], zoneIn[1], zoneIn[2]);
+
+        var upIn = args.IntArray("up_hkl", [3], -999, 999);
+        if (upIn != null && (upIn.All(x => x == 0) || upIn[0] * axis.U + upIn[1] * axis.V + upIn[2] * axis.W != 0))
+            throw new McpToolException(new McpError("INVALID_UP_PLANE", $"The plane ({string.Join(" ", upIn)}) does not contain the zone axis [{axis.U} {axis.V} {axis.W}].", "/up_hkl",
+                Expected: "non-zero (hkl) with hu+kv+lw=0"));
+
+        // 条件
+        var voltage = args.Number("voltage_kv", 1, 1000, double.NaN);
+        if (double.IsNaN(voltage)) { voltage = DefaultVoltageKv; defaults.Add($"accelerating voltage {DefaultVoltageKv} kV"); }
+        // model は "dynamical" だけ (Schema の enum)。P1 で kinematical を足す
+        if (args.Has("model") && args.String("model", 1, 32) != "dynamical")
+            throw new McpToolException(new McpError("INVALID_ARGUMENT", "Only model 'dynamical' is available in this version.", "/model", Expected: "dynamical"));
+        var beams = args.Int("beams", 8, 1000, -1);
+        if (beams < 0) { beams = DefaultBeams; defaults.Add($"{DefaultBeams} beams (Bloch waves)"); }
+
+        double[] thicknesses;
+        JsonNode thicknessRequest;
+        if (!args.Has("thickness_nm")) { thicknesses = [DefaultThicknessNm]; thicknessRequest = null; defaults.Add($"thickness {DefaultThicknessNm} nm"); }
+        else
+        {
+            var t = args.Raw("thickness_nm");
+            thicknessRequest = JsonNode.Parse(t.GetRawText());
+            thicknesses = t.ValueKind == JsonValueKind.Object ? ThicknessSeries(t) : [McpArgs.NumberOf(t, "thickness_nm", 0, 10000)];
+        }
+
+        int[][] reflections = null;
+        if (args.Has("reflections"))
+        {
+            var r = args.Raw("reflections");
+            if (r.ValueKind != JsonValueKind.Array) throw new McpToolException(new McpError("INVALID_ARGUMENT", "reflections must be an array of [h,k,l].", "/reflections"));
+            reflections = [.. r.EnumerateArray().Select((x, i) =>
+                x.ValueKind == JsonValueKind.Array && x.GetArrayLength() == 3 && x.EnumerateArray().All(v => v.ValueKind == JsonValueKind.Number && v.TryGetInt32(out _))
+                    ? x.EnumerateArray().Select(v => v.GetInt32()).ToArray()
+                    : throw new McpToolException(new McpError("INVALID_ARGUMENT", "Each reflection is [h,k,l] (three integers).", $"/reflections/{i}")))];
+            if (reflections.Length is < 1 or > 64) throw new McpToolException(new McpError("INVALID_ARGUMENT", "1 to 64 reflections.", "/reflections"));
+            if (reflections.Select(x => (x[0], x[1], x[2])).Distinct().Count() != reflections.Length)
+                throw new McpToolException(new McpError("INVALID_ARGUMENT", "reflections has duplicates.", "/reflections"));
+        }
+
+        if (defaults.Count > 0)
+            notes.Add(new McpNote("DEFAULT_APPLIED", "Defaults used: " + string.Join(", ", defaults) + ".",
+                "既定で補いました: " + string.Join("、", defaults.Select(JapaneseDefault)) + "。"));
+
+        var request = new Request(crystal, zoneIn, axis, upIn == null ? default : (upIn[0], upIn[1], upIn[2]), voltage, beams, thicknesses, thicknessRequest, reflections,
+            args.ToJson());
+        var job = McpJobs.Start("simulate_saed", crystal.Origin, (job, ct) => Run(request, notes, job, ct));
+        var o = new JsonObject { ["job_id"] = job.Id, ["state"] = job.State, ["thickness_points"] = thicknesses.Length };
+        return McpToolCatalog.Ok(o, $"Started job {job.Id} (SAED, {thicknesses.Length} thickness point(s)). Poll job_status, then call job_result.");
+    }
+
+    static string JapaneseDefault(string en) => en switch
+    {
+        "zone axis [001]" => "晶帯軸 [001]",
+        _ when en.StartsWith("accelerating voltage") => $"加速電圧 {DefaultVoltageKv} kV",
+        _ when en.EndsWith("beams (Bloch waves)") => $"ビーム (Bloch 波) {DefaultBeams} 本",
+        _ when en.StartsWith("thickness") => $"厚さ {DefaultThicknessNm} nm",
+        _ => en,
+    };
+
+    /// <summary>{start, stop, step} の各点 (端を含む)。点の数は 10 進の値で決める (2 進の丸めで 1 点ずれない)</summary>
+    static double[] ThicknessSeries(JsonElement t)
+    {
+        foreach (var p in t.EnumerateObject())
+            if (p.Name is not ("start" or "stop" or "step"))
+                throw new McpToolException(new McpError("UNKNOWN_ARGUMENT", $"Unknown field '{p.Name}' in thickness_nm.", "/thickness_nm/" + p.Name, Expected: "start, stop, step"));
+        double get(string n) => t.TryGetProperty(n, out var v) ? McpArgs.NumberOf(v, "thickness_nm/" + n, 0, 10000, minExclusive: n == "step")
+            : throw new McpToolException(new McpError("MISSING_ARGUMENT", $"thickness_nm.{n} is required.", "/thickness_nm/" + n));
+        decimal start = (decimal)get("start"), stop = (decimal)get("stop"), step = (decimal)get("step");
+        if (stop < start) throw new McpToolException(new McpError("INVALID_ARGUMENT", "thickness_nm.stop must not be smaller than start.", "/thickness_nm/stop"));
+        var n = (stop - start) / step;
+        if (n != decimal.Truncate(n))
+        {
+            var fixedStop = start + decimal.Truncate(n) * step;
+            throw new McpToolException(new McpError("THICKNESS_STEP_MISMATCH", $"({stop} - {start}) is not a multiple of the step {step}.", "/thickness_nm",
+                Expected: "stop = start + k·step", Suggestion: $"Use stop {fixedStop} or {fixedStop + step}, or another step."));
+        }
+        if (n + 1 > MaxThicknessPoints)
+            throw new McpToolException(new McpError("TOO_MANY_POINTS", $"{n + 1} thickness points; at most {MaxThicknessPoints}.", "/thickness_nm", Suggestion: "Use a larger step."));
+        return [.. Enumerable.Range(0, (int)n + 1).Select(i => (double)(start + i * step))];
+    }
+
+    sealed record Request(ResolvedCrystal Crystal, int[] ZoneInput, (int U, int V, int W) Axis, (int H, int K, int L) Up, double VoltageKv, int Beams,
+        double[] Thicknesses, JsonNode ThicknessRequest, int[][] Reflections, JsonNode RawArguments);
+
+    /// <summary>計算の本体 (仕事の糸で動く)</summary>
+    static McpJobs.Output Run(Request q, List<McpNote> notes, McpJob job, CancellationToken ct)
+    {
+        var started = DateTime.UtcNow;
+        var crystal = q.Crystal.CreateCrystal();
+        var (rotation, up) = CrystalOrientation.FromZoneAxis(crystal, q.Axis, q.Up);
+        var bethe = new BetheMethod(crystal);
+        var nT = q.Thicknesses.Length;
+
+        (int H, int K, int L)[] hkl = null;
+        double[][] gxy = null; // 画面の座標の逆格子ベクトル (1/nm): X, Y
+        double?[] dNm = null; // 透過波 000 は null (d = ∞ は JSON にできない)
+        double[][] intensity = null; // [beam][thickness]
+        for (int i = 0; i < nT; i++)
+        {
+            ct.ThrowIfCancellationRequested();
+            job.Progress(i == 0 ? "eigen solution and thickness 1" : $"thickness {i + 1}", i, nT);
+            var beams = bethe.GetDifractedBeamAmpriltudes(q.Beams, q.VoltageKv, rotation, q.Thicknesses[i]);
+            if (i == 0)
+            {
+                hkl = [.. beams.Select(b => b.Index)];
+                gxy = [.. beams.Select(b => new[] { b.Vec.X, b.Vec.Y })];
+                dNm = [.. beams.Select(b => b.Vec.Length > 0 ? 1 / b.Vec.Length : (double?)null)];
+                intensity = [.. beams.Select(_ => new double[nT])];
+            }
+            else if (beams.Length != hkl.Length || beams.Where((b, j) => b.Index != hkl[j]).Any())
+                throw new InvalidOperationException("The beam basis changed within a thickness series."); // 同じ固有解のはず (起きれば核の不具合)
+            for (int j = 0; j < beams.Length; j++)
+                intensity[j][i] = beams[j].Psi.MagnitudeSquared(); // ここで写す (次の厚さで Psi は上書きされる)
+        }
+        job.Progress("writing results", nT, nT);
+        if (hkl == null || hkl.Length == 0)
+            throw new McpToolException(new McpError("NO_REFLECTIONS", "No beams were found for this orientation."));
+
+        // 表に載せる反射
+        var index = hkl.Select((x, j) => (x, j)).ToDictionary(p => p.x, p => p.j);
+        int[] selected;
+        if (q.Reflections != null)
+        {
+            selected = new int[q.Reflections.Length];
+            for (int r = 0; r < q.Reflections.Length; r++)
+            {
+                var key = (q.Reflections[r][0], q.Reflections[r][1], q.Reflections[r][2]);
+                if (!index.TryGetValue(key, out selected[r]))
+                    throw new McpToolException(new McpError("REFLECTION_OUTSIDE_BASIS",
+                        $"Reflection ({key.Item1} {key.Item2} {key.Item3}) is not in the basis of {hkl.Length} beams for this orientation.", $"/reflections/{r}",
+                        Suggestion: "Raise beams, or ask for a reflection of the zone (h·u + k·v + l·w = 0)."));
+            }
+        }
+        else
+            selected = [.. Enumerable.Range(0, hkl.Length)];
+        // 並び: 透過波 000 を先頭に、系列の中の最大の強度の大きい順 (同じなら h,k,l の辞書順)
+        var maxOf = intensity.Select(x => x.Max()).ToArray();
+        var order = selected.OrderBy(j => hkl[j] == (0, 0, 0) ? 0 : 1).ThenByDescending(j => maxOf[j]).ThenBy(j => hkl[j]).ToArray();
+        // 曲線図と要約の上位 5 組: 透過以外を最大の強度の順に並べ、全厚さで同じ曲線 (対称で等価な反射) は 1 組にまとめる (線が重なって見えないため)。
+        //   許容は回折波の最大の強度の 0.1 % (非中心対称の結晶では吸収で Friedel 対が 1e-4 程度ずれるが、図では見分けられない)。表には全部の値が残る
+        var groups = new List<List<int>>();
+        const double curveTolerance = 1e-3;
+        var tol = curveTolerance * Math.Max(1e-300, Enumerable.Range(0, hkl.Length).Where(j => hkl[j] != (0, 0, 0)).Select(j => maxOf[j]).DefaultIfEmpty(0).Max());
+        foreach (var j in Enumerable.Range(0, hkl.Length).Where(j => selected.Contains(j) && hkl[j] != (0, 0, 0)).OrderByDescending(j => maxOf[j]).ThenBy(j => hkl[j]))
+        {
+            var g = groups.FirstOrDefault(g => Enumerable.Range(0, nT).All(i => Math.Abs(intensity[g[0]][i] - intensity[j][i]) <= tol));
+            if (g != null) g.Add(j);
+            else if (groups.Count < 5) groups.Add([j]);
+            else if (maxOf[j] < maxOf[groups[^1][0]] - tol) break;
+        }
+        var top5 = groups.Select(g => g[0]).ToArray();
+
+        var table = new McpTable(
+            [("h", "integer", ""), ("k", "integer", ""), ("l", "integer", ""), ("d", "number", "nm"), ("g_x", "number", "1/nm"), ("g_y", "number", "1/nm"),
+             ("thickness", "number", "nm"), ("intensity", "number", "|psi_g|^2 for unit incident amplitude")],
+            [.. order.SelectMany(j => Enumerable.Range(0, nT).Select(i => new object[]
+                { hkl[j].H, hkl[j].K, hkl[j].L, dNm[j], gxy[j][0], gxy[j][1], q.Thicknesses[i], intensity[j][i] }))]);
+
+        // 成果物
+        var dir = job.Directory;
+        var hexLabels = q.ZoneInput.Length == 4;
+        string label((int H, int K, int L) x) => hexLabels ? $"{x.H} {x.K} {-(x.H + x.K)} {x.L}" : $"{x.H} {x.K} {x.L}";
+        var zoneText = "[" + string.Join(" ", q.ZoneInput) + "]";
+        var name = q.Crystal.Record.name?.Trim();
+        var artifacts = new List<McpArtifact>();
+        var patternThicknessIndex = nT - 1;
+        artifacts.Add(ResultStore.Write(dir, "pattern", "figure", "image/png", "pattern.png",
+            DrawPattern(hkl, gxy, intensity.Select(x => x[patternThicknessIndex]).ToArray(), label, x => x.H * q.Axis.U + x.K * q.Axis.V + x.L * q.Axis.W == 0,
+                $"{name}  {zoneText}  {q.VoltageKv:0.###} kV  t = {q.Thicknesses[patternThicknessIndex]:0.###} nm"),
+            new JsonObject { ["thickness_nm"] = q.Thicknesses[patternThicknessIndex], ["description"] = "Diffraction pattern; spot area proportional to intensity^0.5, labels on the strongest spots." }));
+        if (nT > 1 && top5.Length > 0)
+            artifacts.Add(ResultStore.Write(dir, "curves", "figure", "image/png", "thickness_curves.png",
+                DrawCurves(q.Thicknesses, [.. groups.Select(g => (label(hkl[g[0]]) + (g.Count > 1 ? $") ×{g.Count}" : ")"), intensity[g[0]]))], $"{name}  {zoneText}  {q.VoltageKv:0.###} kV"),
+                new JsonObject { ["description"] = "Intensity versus thickness of the five strongest non-transmitted reflections; reflections with the same curve (symmetry equivalents) share one line, marked ×n." }));
+        artifacts.Add(ResultStore.WriteCsv(dir, "table", table, "reflections.csv"));
+
+        // 要約
+        var inv = CultureInfo.InvariantCulture;
+        var rot = new[] { rotation.E11, rotation.E12, rotation.E13, rotation.E21, rotation.E22, rotation.E23, rotation.E31, rotation.E32, rotation.E33 };
+        var summary = new JsonObject
+        {
+            ["crystal_id"] = q.Crystal.CrystalId,
+            ["crystal_name"] = name,
+            ["zone_input"] = new JsonArray([.. q.ZoneInput.Select(x => (JsonNode)x)]),
+            ["zone_used"] = new JsonArray(q.Axis.U, q.Axis.V, q.Axis.W),
+            ["up_hkl_used"] = new JsonArray(up.H, up.K, up.L),
+            ["rotation_row_major"] = new JsonArray([.. rot.Select(x => (JsonNode)x)]),
+            ["voltage_kv"] = q.VoltageKv,
+            ["beams_requested"] = q.Beams,
+            ["beams_used"] = hkl.Length,
+            ["thickness_points"] = nT,
+            ["thickness_nm_first"] = q.Thicknesses[0],
+            ["thickness_nm_last"] = q.Thicknesses[^1],
+            ["intensity_definition"] = "|psi_g|^2 for unit incident amplitude at the exit surface; not normalized per thickness.",
+            ["index_note"] = hexLabels ? "Table indices are (h k l); the four-index form is (h k i l) with i = -(h+k)." : null,
+            ["curve_grouping"] = $"Reflections whose intensities agree at every thickness within {curveTolerance:P1} of the strongest diffracted intensity share one entry (same_curve_hkl); the table keeps every reflection.",
+            ["strongest_reflections"] = new JsonArray([.. groups.Select(g => g[0]).Select((j, gi) => (JsonNode)new JsonObject
+            {
+                ["hkl"] = new JsonArray(hkl[j].H, hkl[j].K, hkl[j].L), ["label"] = label(hkl[j]), ["d_nm"] = dNm[j],
+                ["same_curve_hkl"] = new JsonArray([.. groups[gi].Skip(1).Select(x => (JsonNode)new JsonArray(hkl[x].H, hkl[x].K, hkl[x].L))]),
+                ["max_intensity"] = maxOf[j], ["thickness_nm_at_max"] = q.Thicknesses[Array.IndexOf(intensity[j], maxOf[j])],
+                ["intensity_last"] = intensity[j][^1],
+            })]),
+            ["transmitted_intensity_last"] = index.TryGetValue((0, 0, 0), out var t0) ? intensity[t0][^1] : null,
+        };
+        summary["text"] = $"SAED of {name} ({q.Crystal.RecordKey}) along {zoneText}" + (hexLabels ? $" (= [{q.Axis.U} {q.Axis.V} {q.Axis.W}])" : "")
+            + $", {q.VoltageKv.ToString(inv)} kV, {hkl.Length} beams, "
+            + (nT == 1 ? $"thickness {q.Thicknesses[0].ToString(inv)} nm." : $"{nT} thicknesses {q.Thicknesses[0].ToString(inv)}–{q.Thicknesses[^1].ToString(inv)} nm.")
+            + " Strongest diffracted beams: " + string.Join(", ", groups.Select(g => $"({label(hkl[g[0]])})" + (g.Count > 1 ? $" and {g.Count - 1} equivalent" : "") + $" max {maxOf[g[0]].ToString("0.####", inv)} at {q.Thicknesses[Array.IndexOf(intensity[g[0]], maxOf[g[0]])].ToString(inv)} nm")) + ".";
+
+        // manifest (最後に確定)
+        var bethSettings = new JsonObject
+        {
+            ["method"] = "Bloch wave (BetheMethod.GetDifractedBeamAmpriltudes)",
+            ["elastic_ion_model"] = BetheMethod.ElasticIonModel.ToString(),
+            ["elastic_factor_table"] = BetheMethod.ElasticFactorTable.ToString(),
+            ["absorption_model"] = BetheMethod.AbsorptionElasticModel.ToString(),
+            ["anisotropic_absorption"] = BetheMethod.AnisotropicAbsorption.ToString(),
+            ["beam_candidate_multiplier"] = BetheMethod.BeamCandidateMultiplier,
+            ["surface_normal"] = new JsonArray(bethe.Surface.X, bethe.Surface.Y, bethe.Surface.Z),
+        };
+        var manifest = new JsonObject
+        {
+            ["schema_version"] = 1,
+            ["job_id"] = job.Id,
+            ["tool"] = "simulate_saed",
+            ["state"] = "succeeded",
+            ["started_utc"] = started.ToString("O"),
+            ["finished_utc"] = DateTime.UtcNow.ToString("O"),
+            ["software"] = ResultStore.Software(),
+            ["inputs"] = new JsonObject
+            {
+                ["crystal_id"] = q.Crystal.CrystalId, ["record_key"] = q.Crystal.RecordKey, ["content_sha256"] = q.Crystal.ContentSha256,
+                ["source"] = "AMCSD.cdb4 (bundled)", ["citation"] = q.Crystal.Material?.Citation,
+                ["temperature_k"] = q.Crystal.Material?.TemperatureK, ["pressure_gpa"] = q.Crystal.Material?.PressureGpa,
+                ["handedness"] = q.Crystal.Material?.Handedness,
+            },
+            ["provenance"] = new JsonObject { ["origin"] = q.Crystal.Origin },
+            ["requested"] = q.RawArguments,
+            ["effective"] = new JsonObject
+            {
+                ["zone_input"] = summary["zone_input"]!.DeepClone(), ["zone_used"] = summary["zone_used"]!.DeepClone(),
+                ["up_hkl_used"] = summary["up_hkl_used"]!.DeepClone(), ["rotation_row_major"] = summary["rotation_row_major"]!.DeepClone(),
+                ["axes"] = "+Z = zone axis toward the viewer (electrons travel along -Z), +Y = normal of up_hkl, +X = Y x Z",
+                ["voltage_kv"] = q.VoltageKv, ["beams_requested"] = q.Beams, ["beams_used"] = hkl.Length,
+                ["thickness_nm"] = new JsonArray([.. q.Thicknesses.Select(x => (JsonNode)x)]),
+                ["model"] = "dynamical", ["calculation"] = bethSettings,
+            },
+            ["quantity"] = new JsonObject { ["intensity"] = summary["intensity_definition"]!.DeepClone(), ["g"] = "reciprocal vector in the screen frame (1/nm)" },
+            ["notes"] = new JsonArray([.. notes.Select(n => (JsonNode)n.ToJson())]),
+            ["artifacts"] = new JsonArray([.. artifacts.Select(a => (JsonNode)a.ToJson())]),
+        };
+        ResultStore.CommitManifest(dir, manifest);
+        artifacts.Add(new McpArtifact("manifest", "manifest", "application/json", "manifest.json", new FileInfo(Path.Combine(dir, "manifest.json")).Length, null));
+        return new McpJobs.Output(summary, artifacts, table, notes);
+    }
+
+    #region 図 (論理 400×300 などの大きさを 3 倍で描く)
+    const float Scale = 3;
+    static readonly Color Ink = ColorTranslator.FromHtml("#191919"), Ink2 = ColorTranslator.FromHtml("#666666"),
+        Grid = ColorTranslator.FromHtml("#e7e7e7"), Axis = ColorTranslator.FromHtml("#c2c2c2");
+    /// <summary>系列の色 (固定の順。dataviz の既定の 1〜5、明るい面で検証済み。背景との対比が 3:1 未満の色があるので線の端に名前を書き、表も出す)</summary>
+    static readonly Color[] Series = [.. new[] { "#257de0", "#f47230", "#00b894", "#f2a600", "#ee7fac" }.Select(ColorTranslator.FromHtml)];
+
+    static byte[] Png(Bitmap bmp) { using var ms = new MemoryStream(); bmp.Save(ms, ImageFormat.Png); return ms.ToArray(); }
+
+    static Graphics Begin(Bitmap bmp)
+    {
+        var g = Graphics.FromImage(bmp);
+        g.SmoothingMode = SmoothingMode.AntiAlias;
+        g.TextRenderingHint = System.Drawing.Text.TextRenderingHint.AntiAliasGridFit;
+        g.Clear(Color.White);
+        g.ScaleTransform(Scale, Scale);
+        return g;
+    }
+
+    /// <summary>回折図 (論理 320×340)。斑点の面積 ∝ 強度^0.5、強い斑点に指数</summary>
+    static byte[] DrawPattern((int H, int K, int L)[] hkl, double[][] gxy, double[] I, Func<(int H, int K, int L), string> label, Func<(int H, int K, int L), bool> zolz, string title)
+    {
+        const float W = 320, H = 340, top = 24, size = 300;
+        using var bmp = new Bitmap((int)(W * Scale), (int)(H * Scale));
+        using var g = Begin(bmp);
+        using var font = new Font("Segoe UI", 7.5f, GraphicsUnit.Point);
+        using var fontSmall = new Font("Segoe UI", 6f, GraphicsUnit.Point);
+        using var ink = new SolidBrush(Ink);
+        using var ink2 = new SolidBrush(Ink2);
+        g.DrawString(title, font, ink, 8, 6);
+
+        var iMaxDiff = Enumerable.Range(0, I.Length).Where(j => hkl[j] != (0, 0, 0)).Select(j => I[j]).DefaultIfEmpty(0).Max();
+        var shown = Enumerable.Range(0, I.Length).Where(j => hkl[j] == (0, 0, 0) || (iMaxDiff > 0 && I[j] >= 1e-4 * iMaxDiff)).ToArray();
+        double gLen(int j) => Math.Sqrt(gxy[j][0] * gxy[j][0] + gxy[j][1] * gxy[j][1]);
+        // 縮尺は 0 次ラウエ帯の強い 40 本の範囲で決める (遠い高次ラウエ帯の輪に引っ張られて中心が潰れないように)。外の斑点は描かない
+        var gMax = 1.1 * shown.Where(j => hkl[j] != (0, 0, 0) && zolz(hkl[j])).OrderByDescending(j => I[j]).Take(40).Select(gLen).DefaultIfEmpty(0).Max();
+        if (!(gMax > 0)) gMax = 1.1 * shown.Where(j => hkl[j] != (0, 0, 0)).OrderByDescending(j => I[j]).Take(40).Select(gLen).DefaultIfEmpty(1).Max();
+        var hidden = shown.Count(j => gLen(j) > gMax);
+        if (!(gMax > 0)) gMax = 1;
+        shown = [.. shown.Where(j => gLen(j) <= gMax)];
+        var cx = W / 2; var cy = top + size / 2; var k = (float)((size / 2 - 14) / gMax);
+        using (var gridPen = new Pen(Grid, 0.5f)) { g.DrawLine(gridPen, cx - size / 2, cy, cx + size / 2, cy); g.DrawLine(gridPen, cx, top, cx, top + size); }
+        float radius(double v) => (float)(0.8 + 5 * Math.Pow(Math.Clamp(iMaxDiff > 0 ? v / iMaxDiff : 0, 0, 1), 0.25)); // 面積 ∝ 強度^0.5
+        foreach (var j in shown.OrderBy(j => I[j]))
+        {
+            var (x, y) = (cx + (float)gxy[j][0] * k, cy - (float)gxy[j][1] * k);
+            var r = hkl[j] == (0, 0, 0) ? radius(iMaxDiff) : radius(I[j]);
+            g.FillEllipse(ink, x - r, y - r, 2 * r, 2 * r);
+        }
+        // 指数は強い順に、ほかの指数・透過波と重ならない所にだけ書く (最大 12)
+        var used = new List<RectangleF> { new(cx - radius(iMaxDiff), cy - radius(iMaxDiff), 2 * radius(iMaxDiff), 2 * radius(iMaxDiff)) };
+        int labeled = 0;
+        foreach (var j in shown.Where(j => hkl[j] != (0, 0, 0)).OrderByDescending(j => I[j]))
+        {
+            if (labeled >= 12) break;
+            var (x, y) = (cx + (float)gxy[j][0] * k, cy - (float)gxy[j][1] * k);
+            var text = label(hkl[j]);
+            var sz = g.MeasureString(text, fontSmall);
+            var rect = new RectangleF(x + radius(I[j]) + 0.5f, y - sz.Height / 2, sz.Width, sz.Height);
+            if (rect.Right > W || used.Any(u => u.IntersectsWith(rect))) continue;
+            used.Add(rect);
+            g.DrawString(text, fontSmall, ink2, rect.X, rect.Y);
+            labeled++;
+        }
+        // 目盛り (5 1/nm または近い切りのよい長さ)
+        var bar = new[] { 1, 2, 5, 10, 20, 50 }.Select(v => (double)v).LastOrDefault(v => v * k < size / 3, 1);
+        using (var axisPen = new Pen(Ink2, 1)) g.DrawLine(axisPen, 12, top + size - 6, 12 + (float)(bar * k), top + size - 6);
+        g.DrawString($"{bar} nm⁻¹", fontSmall, ink2, 12, top + size - 18);
+        g.DrawString($"spot area ∝ √I; |g| ≤ {gMax:0.#} nm⁻¹ shown" + (hidden > 0 ? $"; {hidden} outer spots in the table" : ""), fontSmall, ink2, 8, H - 14);
+        return Png(bmp);
+    }
+
+    /// <summary>厚さの曲線 (論理 400×300)。1 本の縦軸、線の端に名前、凡例</summary>
+    static byte[] DrawCurves(double[] t, (string Label, double[] I)[] series, string title)
+    {
+        const float W = 400, H = 300, left = 46, right = 70, top = 30, bottom = 34;
+        using var bmp = new Bitmap((int)(W * Scale), (int)(H * Scale));
+        using var g = Begin(bmp);
+        using var font = new Font("Segoe UI", 7.5f, GraphicsUnit.Point);
+        using var fontSmall = new Font("Segoe UI", 6.5f, GraphicsUnit.Point);
+        using var ink = new SolidBrush(Ink);
+        using var ink2 = new SolidBrush(Ink2);
+        g.DrawString("Intensity |ψg|² vs thickness — " + title, font, ink, 8, 6);
+        var (x0, x1) = (t[0], t[^1]);
+        var yMax = series.SelectMany(s => s.I).DefaultIfEmpty(1).Max();
+        yMax = NiceCeiling(yMax > 0 ? yMax : 1);
+        float px(double v) => left + (float)((v - x0) / (x1 - x0)) * (W - left - right);
+        float py(double v) => H - bottom - (float)(v / yMax) * (H - top - bottom);
+        using var gridPen = new Pen(Grid, 0.5f);
+        using var axisPen = new Pen(Axis, 0.75f);
+        var fmt = CultureInfo.InvariantCulture;
+        for (int i = 0; i <= 4; i++)
+        {
+            var v = yMax * i / 4; var y = py(v);
+            g.DrawLine(i == 0 ? axisPen : gridPen, left, y, W - right, y);
+            var s = v.ToString(yMax < 0.01 ? "0.0E0" : "0.###", fmt);
+            g.DrawString(s, fontSmall, ink2, left - 4 - g.MeasureString(s, fontSmall).Width, y - 5);
+        }
+        foreach (var v in NiceTicks(x0, x1))
+        {
+            var x = px(v); var s = v.ToString("0.###", fmt);
+            g.DrawLine(axisPen, x, H - bottom, x, H - bottom + 3);
+            g.DrawString(s, fontSmall, ink2, x - g.MeasureString(s, fontSmall).Width / 2, H - bottom + 4);
+        }
+        g.DrawString("thickness (nm)", fontSmall, ink2, (left + W - right) / 2 - 24, H - 14);
+        // 線 (2 px)、端に名前 (重ならないよう縦にずらす)
+        var ends = new List<(float Y, int S)>();
+        for (int s = 0; s < series.Length; s++)
+        {
+            using var pen = new Pen(Series[s], 1.5f / 1f) { LineJoin = LineJoin.Round };
+            var pts = t.Select((v, i) => new PointF(px(v), py(series[s].I[i]))).ToArray();
+            if (pts.Length >= 2) g.DrawLines(pen, pts);
+            ends.Add((pts[^1].Y, s));
+        }
+        float last = float.NegativeInfinity;
+        foreach (var (y, s) in ends.OrderBy(e => e.Y))
+        {
+            var yy = Math.Max(y - 5, last + 9); last = yy;
+            using var b = new SolidBrush(Series[s]);
+            g.FillRectangle(b, W - right + 4, yy + 3, 6, 3);
+            g.DrawString($"({series[s].Label}", fontSmall, ink, W - right + 12, yy - 1);
+        }
+        return Png(bmp);
+    }
+
+    static double NiceCeiling(double v)
+    {
+        var e = Math.Pow(10, Math.Floor(Math.Log10(v)));
+        foreach (var m in new[] { 1, 1.2, 1.5, 2, 2.5, 3, 4, 5, 6, 8, 10 })
+            if (m * e >= v * (1 - 1e-12)) return m * e;
+        return 10 * e;
+    }
+
+    static IEnumerable<double> NiceTicks(double a, double b)
+    {
+        var span = b - a; if (!(span > 0)) { yield return a; yield break; }
+        var raw = span / 5; var e = Math.Pow(10, Math.Floor(Math.Log10(raw)));
+        var step = new[] { 1, 2, 2.5, 5, 10 }.Select(m => m * e).First(s => s >= raw);
+        for (var v = Math.Ceiling(a / step - 1e-9) * step; v <= b + 1e-9 * span; v += step) yield return Math.Round(v, 10);
+    }
+    #endregion
+}

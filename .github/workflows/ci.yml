@@ -64,6 +64,13 @@ jobs:
           RECIPRO_BEAM_ENUMERATION: B
         run: dotnet test Crystallography\tests\Crystallography.Tests\Crystallography.Tests.csproj -c Release --no-build --filter "FullyQualifiedName~BeamCandidateShellCut|FullyQualifiedName~EbsdBackSourceBlockAxis|FullyQualifiedName~QuadraticBeamEnumeration|FullyQualifiedName~HklKey" --logger "trx;LogFileName=crystallography-tests-enum-b.trx" --results-directory TestResults
 
+      # 261211Cl 追加: MCP サーバー (ReciPro.exe の引数 mcp、AI 連携) の受入試験。上の Build の完成 exe を子プロセスで起動し、stdio でつなぐ
+      #   (tools/list → resolve_crystal → simulate_saed → job_result、stdout が全行 MCP、[0001]=[001]、厚さの系列=単独の厚さ、取消)。native はここでは組まないので managed で動く
+      - name: Test (ReciPro.Tests, MCP server over stdio)
+        env:
+          RECIPRO_EXE: ReciPro\bin\Release\ReciPro.exe
+        run: dotnet test ReciPro.Tests\ReciPro.Tests.csproj -c Release --logger "trx;LogFileName=recipro-tests.trx" --results-directory TestResults
+
       - name: Upload test results (TRX)
         if: always()
         uses: actions/upload-artifact@v6 # release.yml と同じ版

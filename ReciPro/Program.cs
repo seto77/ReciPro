@@ -30,11 +30,19 @@ internal static class Program
     //260807Cl 追加: 単一フォームを画面なしで撮る開発者向けモードの引数 (GuiCapture.CaptureSingleForm)
     private const string CaptureFormArg = "--capture-form";
 
+    // 261211Cl 追加: MCP サーバー (AI 連携) の引数。ReciPro.exe --mcp で、画面を出さずに stdio の MCP サーバーとして動く (Mcp/McpHost.cs)
+    private const string McpArg = "--mcp";
+
     /// <summary>アプリケーションのメイン エントリ ポイントです。</summary>
     // private static void Main() // 260521Cl 旧シグネチャ (--capture 引数対応のため string[] args を追加)
     [STAThread]
     private static void Main(string[] args)
     {
+        // 261211Cl 追加: --mcp は最初に分岐する。stdout を MCP 専用にする前に何も読み込まない・書かない (native の DLL・MathNet の初期化もその後)。
+        //   GUI の初期化・レジストリ (ダークモードの記録など) には一切触れない。完全一致の引数だけ (ほかの引数と組み合わせない)
+        if (args.Length >= 1 && args[0] == McpArg)
+            Environment.Exit(Mcp.McpHost.Run(args));
+
         // 261203Cl 変更前 (MKL 廃止前の設定):
         // 260711Cl 追加 (作者仕様): MathNet provider の一元初期化。MKL native DLL がダウンロード済みなら内側スレッド数 1 で
         // ロードし、大きい bLen の STEM で自動的に MKL EVD が使われる (BetheMethod.MklStemBlenThreshold)。未ダウンロードなら

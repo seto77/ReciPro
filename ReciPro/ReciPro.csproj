@@ -129,6 +129,7 @@
     <Content Include="initial.xml">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </Content>
+    <EmbeddedResource Include="Mcp\standard-crystals.json" LogicalName="ReciPro.Mcp.standard-crystals.json" /><!-- 261211Cl 追加: MCP の標準の結晶の表 (別名・採るレコード・出典)。AMCSD.cdb4 は二重に同梱しない -->
     <Content Include="AMCSD.cdb4">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </Content>
@@ -165,6 +166,7 @@
     <!-- 260530Cl FFMediaToolkit 廃止 (Media Foundation へ移行) -->
     <PackageReference Include="IronPython" Version="3.4.2" />
     <PackageReference Include="MathNet.Numerics" Version="6.0.0-beta2" />
+    <PackageReference Include="ModelContextProtocol.Core" Version="2.4.1" /><!-- 261211Cl 追加 (作者の決定 12-11): ReciPro.exe の MCP サーバー (AI 連携、引数 mcp)。Core だけ (属性走査・Generic Host は使わない)。設計は .project-guidance/ReciPro/ReciPro_AI連携_MCP設計_261211.md -->
     <!--260405Cl MathNet.Numerics.MKL.Win-x64 を削除 (オプション化。ネイティブDLLは実行時にダウンロード)-->
     <!-- 261203Cl 削除 (MKL の provider の廃止。実行時のダウンロードも無くした): <PackageReference Include="MathNet.Numerics.Providers.MKL" Version="6.0.0-beta2" /> -->
     <PackageReference Include="OpenTK" Version="4.9.4" />

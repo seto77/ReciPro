@@ -1277,22 +1277,25 @@ public partial class FormMain : FormBase
         //軸を立てるとき
         if (((Button)sender).Name == "buttonSetAxis" && !(u == 0 && v == 0 && w == 0))
         {
-            //まず立てる軸のベクトルを探す
-            zVector = u * aAxis + v * bAxis + w * cAxis;
-            zVector.NormarizeThis();
-            //上向きのベクトルを決める
-            if (u * h + v * k + w * l != 0 || (h == 0 && k == 0 && l == 0))//正しく設定されていないときはhkl面を設定してやる
-            {
-                if (u == 0 && v != 0 && w != 0) { h = 1; k = 0; l = 0; }
-                else if (u != 0 && v == 0 && w != 0) { h = 0; k = 1; l = 0; }
-                else if (u != 0 && v != 0 && w == 0) { h = 0; k = 0; l = 1; }
-                else if (u == 0 && v == 0 && w != 0) { h = 1; k = 0; l = 0; }
-                else if (u != 0 && v == 0 && w == 0) { h = 0; k = 1; l = 0; }
-                else if (u == 0 && v != 0 && w == 0) { h = 0; k = 0; l = 1; }
-                else { h = v; k = -u; l = 0; }
-            }
-            yVector = h * aStar + k * bStar + l * cStar;
-            yVector.NormarizeThis();
+            // 261211Cl 変更: 晶帯軸から行列を作る処理を核の CrystalOrientation.FromZoneAxis へ移した (MCP サーバーと同じ則を使うため)。値は同じ
+            SetRotation(CrystalOrientation.FromZoneAxis(Crystal, (u, v, w), (h, k, l)).Rotation);
+            return;
+            ////まず立てる軸のベクトルを探す // 261211Cl 変更前 (ここから)
+            //zVector = u * aAxis + v * bAxis + w * cAxis;
+            //zVector.NormarizeThis();
+            ////上向きのベクトルを決める
+            //if (u * h + v * k + w * l != 0 || (h == 0 && k == 0 && l == 0))//正しく設定されていないときはhkl面を設定してやる
+            //{
+            //    if (u == 0 && v != 0 && w != 0) { h = 1; k = 0; l = 0; }
+            //    else if (u != 0 && v == 0 && w != 0) { h = 0; k = 1; l = 0; }
+            //    else if (u != 0 && v != 0 && w == 0) { h = 0; k = 0; l = 1; }
+            //    else if (u == 0 && v == 0 && w != 0) { h = 1; k = 0; l = 0; }
+            //    else if (u != 0 && v == 0 && w == 0) { h = 0; k = 1; l = 0; }
+            //    else if (u == 0 && v != 0 && w == 0) { h = 0; k = 0; l = 1; }
+            //    else { h = v; k = -u; l = 0; }
+            //}
+            //yVector = h * aStar + k * bStar + l * cStar;
+            //yVector.NormarizeThis(); // 261211Cl 変更前 (ここまで)
         }//面を立てるとき
         else if (((Button)sender).Name == "buttonSetPlane" && !(h == 0 && k == 0 && l == 0))
         {

@@ -1,0 +1,124 @@
+﻿using System.Collections.Generic;
+using System.Diagnostics;
+using System.IO;
+using System.Linq;
+using System.Reflection;
+using System.Runtime.InteropServices;
+using System.Security.Cryptography;
+using System.Text;
+using System.Text.Json;
+using System.Text.Json.Nodes;
+
+namespace ReciPro.Mcp;
+
+/// <summary>261211Cl 追加: 成果物 1 つ (manifest の artifacts の 1 行)</summary>
+internal sealed record McpArtifact(string Id, string Role, string Mime, string RelativePath, long Bytes, string Sha256, JsonObject Meta = null)
+{
+    public JsonObject ToJson()
+    {
+        var o = new JsonObject { ["id"] = Id, ["role"] = Role, ["mime"] = Mime, ["relative_path"] = RelativePath, ["bytes"] = Bytes, ["sha256"] = Sha256 };
+        if (Meta != null) foreach (var kv in Meta) o[kv.Key] = kv.Value?.DeepClone();
+        return o;
+    }
+}
+
+/// <summary>261211Cl 追加: 数表 (job_result でページに分けて返す)。列は {name,type,unit}</summary>
+internal sealed record McpTable((string Name, string Type, string Unit)[] Columns, List<object[]> Rows);
+
+/// <summary>261211Cl 追加: 仕事の成果物の保存先と manifest の確定 (設計 §9.2)。
+/// 既定は %LOCALAPPDATA%\ReciPro\Mcp\jobs\&lt;job_id&gt;\ (環境変数 RECIPRO_MCP_HOME で変えられる。試験が空の一時領域を使うため)。
+/// 書いている間は「.partial」の名で、全部を閉じてハッシュを取ってから正式の名にし、manifest を最後に書く</summary>
+internal static class ResultStore
+{
+    internal const string HomeEnv = "RECIPRO_MCP_HOME";
+
+    public static string Home
+    {
+        get
+        {
+            var env = Environment.GetEnvironmentVariable(HomeEnv);
+            return !string.IsNullOrEmpty(env) ? env
+                : Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "ReciPro", "Mcp");
+        }
+    }
+
+    public static string JobDirectory(string jobId) => Path.Combine(Home, "jobs", jobId);
+
+    /// <summary>return_policy (by_origin / all)。設定ファイルだけで変える (MCP からは変えられない)。返すたびに読む</summary>
+    public static string ReturnPolicy
+    {
+        get
+        {
+            try
+            {
+                var path = Path.Combine(Home, "settings.json");
+                if (File.Exists(path) && JsonNode.Parse(File.ReadAllText(path))?["return_policy"]?.GetValue<string>() == "all") return "all";
+            }
+            catch (Exception e) { Console.Error.WriteLine($"[recipro-mcp] settings.json: {e.Message}"); }
+            return "by_origin";
+        }
+    }
+
+    /// <summary>成果物を書く。書き終えてから正式の名にする</summary>
+    public static McpArtifact Write(string dir, string id, string role, string mime, string fileName, byte[] bytes, JsonObject meta = null)
+    {
+        Directory.CreateDirectory(dir);
+        var final = Path.Combine(dir, fileName);
+        var partial = final + ".partial";
+        File.WriteAllBytes(partial, bytes);
+        File.Move(partial, final, overwrite: false);
+        return new McpArtifact(id, role, mime, fileName, bytes.Length, Convert.ToHexStringLower(SHA256.HashData(bytes)), meta);
+    }
+
+    public static McpArtifact WriteCsv(string dir, string id, McpTable table, string fileName)
+    {
+        var inv = System.Globalization.CultureInfo.InvariantCulture;
+        var sb = new StringBuilder();
+        sb.AppendJoin(',', table.Columns.Select(c => string.IsNullOrEmpty(c.Unit) ? c.Name : $"{c.Name} ({c.Unit})")).Append('\n');
+        foreach (var r in table.Rows)
+            sb.AppendJoin(',', r.Select(v => v switch { double d => d.ToString("R", inv), IFormattable f => f.ToString(null, inv), _ => v?.ToString() })).Append('\n');
+        var meta = new JsonObject { ["columns"] = new JsonArray([.. table.Columns.Select(c => (JsonNode)new JsonObject { ["name"] = c.Name, ["type"] = c.Type, ["unit"] = c.Unit })]), ["rows"] = table.Rows.Count };
+        return Write(dir, id, "table", "text/csv", fileName, Encoding.UTF8.GetBytes(sb.ToString()), meta);
+    }
+
+    /// <summary>manifest.json を最後に確定する</summary>
+    public static void CommitManifest(string dir, JsonObject manifest)
+    {
+        var path = Path.Combine(dir, "manifest.json");
+        File.WriteAllText(path + ".partial", manifest.ToJsonString(new JsonSerializerOptions { WriteIndented = true, Encoder = System.Text.Encodings.Web.JavaScriptEncoder.UnsafeRelaxedJsonEscaping }));
+        File.Move(path + ".partial", path, overwrite: true);
+    }
+
+    /// <summary>manifest の software の欄: アプリ・核の版、native の DLL と SHA-256、OS・CPU・.NET・SDK</summary>
+    public static JsonObject Software()
+    {
+        static JsonObject asm(Assembly a) => new()
+        {
+            ["name"] = a.GetName().Name,
+            ["file_version"] = a.GetCustomAttribute<AssemblyFileVersionAttribute>()?.Version,
+            ["informational_version"] = a.GetCustomAttribute<AssemblyInformationalVersionAttribute>()?.InformationalVersion,
+            ["mvid"] = a.ManifestModule.ModuleVersionId.ToString(),
+        };
+        var native = new JsonObject { ["enabled"] = NativeWrapper.Enabled };
+        if (NativeWrapper.Enabled && NativeWrapper.LoadedNativeLibrary is { } lib)
+        {
+            native["library"] = lib;
+            var p = Path.Combine(AppContext.BaseDirectory, lib);
+            if (File.Exists(p)) native["sha256"] = Convert.ToHexStringLower(SHA256.HashData(File.ReadAllBytes(p)));
+        }
+        else
+            native["backend"] = "managed";
+        return new JsonObject
+        {
+            ["recipro"] = Version.VersionAndDate,
+            ["app"] = asm(typeof(ResultStore).Assembly),
+            ["core"] = asm(typeof(Crystal).Assembly),
+            ["mcp_sdk"] = asm(typeof(ModelContextProtocol.Server.McpServer).Assembly),
+            ["native"] = native,
+            ["os"] = RuntimeInformation.OSDescription,
+            ["arch"] = RuntimeInformation.ProcessArchitecture.ToString(),
+            ["dotnet"] = RuntimeInformation.FrameworkDescription,
+            ["processor_count"] = Environment.ProcessorCount,
+        };
+    }
+}

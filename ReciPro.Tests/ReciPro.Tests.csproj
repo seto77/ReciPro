@@ -1,0 +1,24 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- 261211Cl 新規: ReciPro.exe の受入試験 (xUnit)。完成した exe を子プロセスで起動して確かめる (MCP サーバー: ReciPro.exe 引数 mcp)。
+       exe はプロジェクト参照せず、環境変数 RECIPRO_EXE (無ければ ReciPro\bin\Release\ReciPro.exe) を起動する。
+       実行: dotnet build ReciPro\ReciPro.csproj -c Release -p:Platform=x64 の後に dotnet test ReciPro.Tests -c Release
+       ReciPro.sln には入れない (Crystallography.Tests と同じ扱い)。 -->
+  <PropertyGroup>
+    <TargetFramework>net11.0-windows</TargetFramework>
+    <LangVersion>15.0</LangVersion>
+    <Platforms>x64</Platforms>
+    <PlatformTarget>x64</PlatformTarget>
+    <IsPackable>false</IsPackable>
+    <IsTestProject>true</IsTestProject>
+    <Nullable>disable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.12.0" />
+    <PackageReference Include="xunit" Version="2.9.2" />
+    <PackageReference Include="xunit.runner.visualstudio" Version="2.8.2" />
+  </ItemGroup>
+
+</Project>
