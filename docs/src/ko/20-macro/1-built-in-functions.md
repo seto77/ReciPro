@@ -274,7 +274,7 @@ ReciPro.StructureViewer.Export3DModel('D:/print/NaCl_edges.stl', maxSizeInMM=60,
 | `#.ImageResolution` | 이미지 해상도 (nm/pixel) |
 | `STEM.AngularResolution` | 수렴빔의 각도 해상도 (mrad) |
 | `STEM.SliceThickness` | TDS 계산을 위한 슬라이스 두께 (nm) |
-| `STEM.HolzBothSides` | 실험적. 빔 기저에 0층 양쪽의 고차 라우에 영역(HOLZ)을 넣는다(true/false, 기본값 false). 기본 선택은 그대로 두고, 선택한 각 빔 g에 −g를 더한다. 빔 수는 최대 약 2배로 늘고, 계산 시간은 빔 수보다 빠르게 늘어난다(고유값 문제는 빔 수의 세제곱에 비례한다). 저장하지 않음 |
+| `STEM.HolzBothSides` | 빔 기저에 0층 양쪽의 고차 라우에 영역(HOLZ)을 넣는다(true/false, 기본값 true). 후보 빔을 g → −g로 닫고 \|g\|가 작은 껍질부터 지정한 수까지 취하므로, 빔 수와 계산 시간은 한쪽 기저와 거의 같다. false는 한쪽 기저(주로 에발트 구 쪽)로, 빔 수를 늘려도 TDS가 몇 % 작게 나온다. 저장하지 않음 |
 | `STEM.TdsKernel` | 실험적. TDS 계산의 검출기 커널: `"local"`(국소, 기본값) 또는 `"midpoint"`(중점, 비국소: 검출기 고리를 각 빔 쌍의 평균 운동량만큼 옮겨, 깊은 층에서 확산 전자의 생성을 물리에 가깝게 한다. 시간은 국소와 거의 같다. 생성된 확산 전자의 재분배는 다루지 않으므로, 40–85 mrad 부근의 출사 상은 동결 포논 참조에서 벗어날 수 있다). 저장하지 않음 |
 | `STEM.Threads` | STEM 계산에 사용하는 스레드 수의 상한(0 = 모든 논리 프로세서, 기본값 0). 양의 값은 병렬 작업을 제한한다(다른 무거운 프로그램과 동시에 실행할 때 등). 계산 시간은 늘어나지만 상은 변하지 않는다(반올림 오차 범위). 저장하지 않음 |
 | `HRTEM.Mode_LinearImage()` | 선형 이미지 (준-가간섭성) 모델 사용 |

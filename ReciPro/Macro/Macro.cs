@@ -1626,10 +1626,13 @@ public class Macro : MacroBase
         }
 
         // 261210Cl 追加 (作者の判断 (2)、12-10): HOLZ を両側に入れる基底 (実験的。画面には出さない。起動ごとに既定の片側へ戻る)
-        [Help("Experimental. Gets or sets whether the STEM beam basis includes the higher-order Laue zones on both sides of the zero layer. When true, the default selection is kept and every selected beam g is joined by its Friedel mate -g, so the basis has as many beams in layer -l as in layer +l (the default basis keeps mainly the Ewald-sphere side). The number of beams grows up to about twice, and the time grows faster than the number of beams (the eigenvalue problem scales as the cube of the number of beams). Not saved; resets to false when ReciPro starts (unless the environment variable RECIPRO_STEM_HOLZ_BOTHSIDES=1 is set).")]
+        // 261211Cl 変更 (作者の判断 12-11): 既定を両側 (規則つき = 閉じた後の総数が要求の本数) に。false で旧の片側。起動ごとに既定の true へ戻る
+        // [Help("Experimental. Gets or sets whether the STEM beam basis includes the higher-order Laue zones on both sides of the zero layer. When true, the default selection is kept and every selected beam g is joined by its Friedel mate -g, so the basis has as many beams in layer -l as in layer +l (the default basis keeps mainly the Ewald-sphere side). The number of beams grows up to about twice, and the time grows faster than the number of beams (the eigenvalue problem scales as the cube of the number of beams). Not saved; resets to false when ReciPro starts (unless the environment variable RECIPRO_STEM_HOLZ_BOTHSIDES=1 is set).")] // 261211Cl 変更前
+        [Help("Gets or sets whether the STEM beam basis includes the higher-order Laue zones on both sides of the zero layer (default true). When true, the candidate beams are closed under g -> -g (every beam g is joined by its Friedel mate -g) and the smallest |g| shells are taken up to the requested number of beams, so the basis has as many beams in layer -l as in layer +l and about the same number of beams (and time) as the one-sided basis. When false, the beams are taken in |g| order in the Ewald-shell window, which keeps the HOLZ mainly on the Ewald-sphere side; this one-sided basis underestimates the thermal diffuse scattering by a few percent however many beams are used. Not saved; resets to true when ReciPro starts (unless the environment variable RECIPRO_STEM_HOLZ_BOTHSIDES=0 is set).")]
         public bool HolzBothSides
         {
-            get => sim.STEM_HolzBothSides ?? Environment.GetEnvironmentVariable("RECIPRO_STEM_HOLZ_BOTHSIDES") == "1";
+            // get => sim.STEM_HolzBothSides ?? Environment.GetEnvironmentVariable("RECIPRO_STEM_HOLZ_BOTHSIDES") == "1"; // 261211Cl 変更前
+            get => sim.STEM_HolzBothSides ?? Environment.GetEnvironmentVariable("RECIPRO_STEM_HOLZ_BOTHSIDES") != "0"; // 261211Cl 変更: 既定 true
             set => sim.STEM_HolzBothSides = value;
         }
 

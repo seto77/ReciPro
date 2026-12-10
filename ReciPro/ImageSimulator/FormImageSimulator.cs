@@ -328,7 +328,8 @@ public partial class FormImageSimulator : FormBase
     public double STEM_SliceThickness { get => numericBoxSTEM_SliceThicknessForInelastic.Value; set => numericBoxSTEM_SliceThicknessForInelastic.Value = value; }
 
     /// <summary>261210Cl 追加 (作者の判断 (2)、12-10): STEM で HOLZ を両側に入れる基底 (実験的)。画面には出さず、マクロ STEM.HolzBothSides から設定する。
-    /// null = 研究用の環境変数 RECIPRO_STEM_HOLZ_BOTHSIDES=1 を読む (無ければ既定の片側)。保存しない (起動ごとに null)</summary>
+    /// null = 研究用の環境変数 RECIPRO_STEM_HOLZ_BOTHSIDES=1 を読む (無ければ既定の片側)。保存しない (起動ごとに null)
+    /// 261211Cl 変更 (作者の判断 12-11): null の既定は両側 (規則つき)。片側は false か環境変数 RECIPRO_STEM_HOLZ_BOTHSIDES=0</summary>
     public bool? STEM_HolzBothSides { get; set; }
 
     /// <summary>261210Cl 追加 (作者の判断 (3)、12-10): STEM の TDS の検出器の核 (実験的)。画面には出さず、マクロ STEM.TdsKernel から設定する。
@@ -531,9 +532,12 @@ public partial class FormImageSimulator : FormBase
                     it: "Base usata: {0} fasci ({1})", ru: "Использованный базис, пучков: {0} ({1})", zhHans: "所用基组: {0} 个衍射束（{1}）",
                     zhHant: "所用基組: {0} 個繞射束（{1}）", ko: "사용한 기저: 빔 {0}개 ({1})")
                 .Replace("{0}", basis.BeamCount.ToString()).Replace("{1}", layers)
-                + (basis.HolzBothSides ? Loc(en: ", HOLZ both sides", ja: "、HOLZ 両側", de: ", HOLZ beidseitig", fr: ", HOLZ des deux côtés",
-                    es: ", HOLZ en ambos lados", pt: ", HOLZ dos dois lados", it: ", HOLZ su entrambi i lati", ru: ", HOLZ с обеих сторон",
-                    zhHans: "，HOLZ 双侧", zhHant: "，HOLZ 雙側", ko: ", HOLZ 양쪽") : "")
+                // + (basis.HolzBothSides ? Loc(en: ", HOLZ both sides", ja: "、HOLZ 両側", de: ", HOLZ beidseitig", fr: ", HOLZ des deux côtés", // 261211Cl 変更前 (3 行)
+                //     es: ", HOLZ en ambos lados", pt: ", HOLZ dos dois lados", it: ", HOLZ su entrambi i lati", ru: ", HOLZ с обеих сторон",
+                //     zhHans: "，HOLZ 双侧", zhHant: "，HOLZ 雙側", ko: ", HOLZ 양쪽") : "")
+                + (!basis.HolzBothSides ? Loc(en: ", HOLZ one side", ja: "、HOLZ 片側", de: ", HOLZ einseitig", fr: ", HOLZ d'un seul côté", // 261211Cl 変更 (作者の判断 12-11): 既定が両側になったので、片側のときだけ句を足す
+                    es: ", HOLZ en un solo lado", pt: ", HOLZ de um só lado", it: ", HOLZ su un solo lato", ru: ", HOLZ с одной стороны",
+                    zhHans: "，HOLZ 单侧", zhHant: "，HOLZ 單側", ko: ", HOLZ 한쪽") : "")
                 + (basis.TdsKernel == StemTdsKernel.Midpoint ? Loc(en: ", TDS kernel: midpoint", ja: "、TDS の核: 中点", de: ", TDS-Kern: Mittelpunkt",
                     fr: ", noyau TDS : point milieu", es: ", núcleo TDS: punto medio", pt: ", núcleo TDS: ponto médio", it: ", nucleo TDS: punto medio",
                     ru: ", ядро TDS: средняя точка", zhHans: "，TDS 核: 中点", zhHant: "，TDS 核: 中點", ko: ", TDS 커널: 중점") : "");
