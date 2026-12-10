@@ -276,6 +276,7 @@ These three image-simulation classes share many members. To avoid repetition, th
 | `STEM.SliceThickness` | Slice thickness for TDS calculation (nm) |
 | `STEM.HolzBothSides` | Experimental. Include the higher-order Laue zones on both sides of the zero layer in the beam basis (true/false; default false). The default selection is kept and every selected beam g is joined by −g. The number of beams grows up to about twice, and the time grows faster than the number of beams (the eigenvalue problem scales as the cube of the number of beams). Not saved |
 | `STEM.TdsKernel` | Experimental. Detector kernel of the TDS calculation: `"local"` (default) or `"midpoint"` (non-local: the detector ring is shifted by the mean momentum of each beam pair, which brings the generation of diffuse electrons in deep layers closer to the physics; the time is about the same. The diffuse electrons are not redistributed after they are generated, so the exit image near 40–85 mrad can move away from a frozen-phonon reference). Not saved |
+| `STEM.Threads` | Maximum number of threads of the STEM calculation (0 = all logical processors; default 0). A positive value caps the parallel work, e.g. when other heavy programs run at the same time; the calculation takes longer, but the image does not change (within round-off). Not saved |
 | `HRTEM.Mode_LinearImage()` | Use the linear-image (quasi-coherent) model |
 | `HRTEM.Mode_TCC()` | Use the TCC (transmission cross coefficient) model |
 

@@ -1646,6 +1646,14 @@ public class Macro : MacroBase
             };
         }
 
+        // 261210Cl 追加 (作者の指示 12-10「マクロの項目も足してください」): STEM の計算の並列の本数の上限 (画面には出さない。起動ごとに 0 = 全 CPU へ戻る)
+        [Help("Gets or sets the maximum number of threads used by the STEM calculation. 0 (default) uses all logical processors. A positive value caps the parallel work, which helps when other heavy programs run at the same time; the calculation takes longer, but the image does not change (within round-off). Not saved; resets to 0 when ReciPro starts.")]
+        public int Threads
+        {
+            get => sim.STEM_Thread;
+            set => sim.STEM_Thread = value >= 0 ? value : throw new ArgumentException("Threads must be 0 (all logical processors) or a positive number.");
+        }
+
         // 261210Cl 追加 (作者の判断 (1)、12-10): 表示中の STEM の像で使った基底の要約
         [Help("Returns a summary of the beam basis used for the STEM image of the last STEM calculation (the image GetImageValues reads): the number of beams (and the number requested), the zone axis and its deviation from the incident beam, the number of beams in each Laue-zone layer l with their in-plane range, the number of elastic beams centered inside the detector ring, and the options used (HolzBothSides, TdsKernel). Lines are separated by line breaks.")]
         public string BasisSummary()

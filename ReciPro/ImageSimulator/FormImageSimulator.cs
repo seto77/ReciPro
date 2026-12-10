@@ -335,6 +335,10 @@ public partial class FormImageSimulator : FormBase
     /// null = 研究用の環境変数 RECIPRO_STEM_TDS_NONLOCAL=1 を読む (無ければ既定の局所)。保存しない (起動ごとに null)</summary>
     public StemTdsKernel? STEM_TdsKernel { get; set; }
 
+    /// <summary>261210Cl 追加 (作者の指示 12-10「マクロの項目も足してください」): STEM の計算の並列の本数の上限。0 (既定) = 全 CPU。
+    /// 画面には出さず、マクロ STEM.Threads から設定する。像は本数に依らない (丸め誤差の範囲)。保存しない (起動ごとに 0)</summary>
+    public int STEM_Thread { get; set; }
+
 
     /// <summary>表示する STEM 信号。260802Cl 変更 (作者指示): EDX を 4 つ目として追加 (末尾追加なので既存値は不変)。
     /// EDX を選べるのは公開済み結果が EDX 信号を含むときだけ (それ以外は setter が無視する)。</summary>
@@ -1125,6 +1129,7 @@ public partial class FormImageSimulator : FormBase
                 STEM_ConvergenceAngle,
                 STEM_DetectorInnerAngle,
                 STEM_DetectorOuterAngle,
+                thread: STEM_Thread, // 261210Cl 追加: マクロ STEM.Threads の値 (0 = 全 CPU)
                 ionizations: edxRequests,
                 holzBothSides: STEM_HolzBothSides, // 261210Cl 追加 (作者の判断 (2)): マクロで設定したときだけ値がある (null = 環境変数か既定)
                 tdsKernel: STEM_TdsKernel // 261210Cl 追加 (作者の判断 (3))

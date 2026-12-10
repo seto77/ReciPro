@@ -300,6 +300,7 @@ ReciPro.StructureViewer.Export3DModel('D:/print/NaCl_edges.stl', maxSizeInMM=60,
 | `STEM.SliceThickness` | TDS計算用のスライス厚さ (nm) |
 | `STEM.HolzBothSides` | 実験的。ビームの基底に、0 層の両側の高次ラウエ帯 (HOLZ) を入れる (true/false、既定は false)。既定の選びはそのままに、選んだ各ビーム g に −g を加える。ビームの数は最大で約 2 倍になり、時間はビームの数より速く増える (固有値の問題の時間はビームの数の 3 乗で増える)。保存しない |
 | `STEM.TdsKernel` | 実験的。TDS の計算の検出器の核: `"local"` (局所、既定) または `"midpoint"` (中点・非局所。検出器の環を各ビームの組の平均の運動量だけずらし、深い層での散漫な電子の生成を物理に近づける。時間は局所とほぼ同じ。生成の後の散漫な電子の再分配は扱わないので、40–85 mrad あたりの出口の像は frozen-phonon の参照から離れることがある)。保存しない |
+| `STEM.Threads` | STEM の計算で使う並列の本数の上限 (0 = 全 CPU、既定は 0)。正の値で並列を抑える (ほかの重い計算と同時に走らせるときなど)。時間は延びるが、像は変わらない (丸め誤差の範囲)。保存しない |
 | `HRTEM.Mode_LinearImage()` | 線形像（準コヒーレント）モデルを使用 |
 | `HRTEM.Mode_TCC()` | TCC（透過交差係数）モデルを使用 |
 

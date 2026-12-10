@@ -276,6 +276,7 @@ ReciPro.StructureViewer.Export3DModel('D:/print/NaCl_edges.stl', maxSizeInMM=60,
 | `STEM.SliceThickness` | TDS 计算的切片厚度 (nm) |
 | `STEM.HolzBothSides` | 实验性。在衍射束基组中加入零层两侧的高阶劳厄带 (HOLZ)（true/false，默认 false）。保留默认的选取，并为每个选中的束 g 补上 −g。束数最多增至约 2 倍，计算时间的增长快于束数（本征值问题的耗时与束数的三次方成正比）。不保存 |
 | `STEM.TdsKernel` | 实验性。TDS 计算的探测器核：`"local"`（局域，默认）或 `"midpoint"`（中点，非局域：将探测器环按每对束的平均动量平移，使深层中漫散射电子的产生更接近物理；耗时与局域核大致相同。漫散射电子产生后不再重新分配，因此 40–85 mrad 附近的出射像可能偏离冻结声子的参考）。不保存 |
+| `STEM.Threads` | STEM 计算使用的线程数上限（0 = 全部逻辑处理器，默认 0）。正值限制并行计算，例如与其他繁重程序同时运行时；计算耗时变长，但像不变（在舍入误差范围内）。不保存 |
 | `HRTEM.Mode_LinearImage()` | 使用线性成像（准相干）模型 |
 | `HRTEM.Mode_TCC()` | 使用 TCC（透射交叉系数）模型 |
 
