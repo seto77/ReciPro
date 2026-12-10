@@ -50,6 +50,12 @@ namespace ReciPro
         // flowLayoutPanel14 -> flowLayoutPanelModeSelection
         // flowLayoutPanel16 -> flowLayoutPanelImageType
         // panel4 -> panelSimulationActions
+        // 261210Cl 追加 (査読 12-10、FormEBSD の GitHub issue #68 と同じ対処): toolStripStatusLabel1.Spring = true + AutoToolTip = true
+        //   (+ resx 側で AutoSize=False / TextAlign=MiddleLeft、Size の幅は小さく)。StatusStrip は、欄の本来の幅 (= 文の長さ) が入らないと欄を丸ごと隠す。
+        //   STEM の完了の文に基底の句を足すと、既定の窓幅 (984 px) で約 780〜920 px になり、欄が完了の文ごと消えた。AutoSize を切って本来の幅を小さく見せ、
+        //   Spring で残りの幅いっぱいに伸ばすと、長い文も右端で切れて途中まで出る。全文はマウスを載せたときのツールチップで見せる
+        //   (AutoToolTip は ToolTipText が空のとき Text を出す。STEM の完了では、欄の全文と基底の詳細を ToolTipText に入れる)。
+        //   VS デザイナで保存し直すと resx の Size にレイアウト後の幅が書かれるので、コンストラクタで毎回幅を 1 に戻す (FormEBSD と同じ)
         private void InitializeComponent()
         {
             components = new System.ComponentModel.Container();
@@ -162,6 +168,8 @@ namespace ReciPro
             numericBoxSTEM_AngleResolution = new NumericBox();
             labelEdxProbeGrid = new System.Windows.Forms.Label();
             numericBoxSTEM_SliceThicknessForInelastic = new NumericBox();
+            labelStemBasis = new System.Windows.Forms.Label();
+            labelStemRingBeams = new System.Windows.Forms.Label();
             groupBoxHREMoption2 = new System.Windows.Forms.GroupBox();
             flowLayoutPanel10 = new System.Windows.Forms.FlowLayoutPanel();
             radioButtonModeQuasiCoherent = new System.Windows.Forms.RadioButton();
@@ -1351,6 +1359,8 @@ namespace ReciPro
             flowLayoutPanel11.Controls.Add(numericBoxSTEM_AngleResolution);
             flowLayoutPanel11.Controls.Add(labelEdxProbeGrid);
             flowLayoutPanel11.Controls.Add(numericBoxSTEM_SliceThicknessForInelastic);
+            flowLayoutPanel11.Controls.Add(labelStemBasis);
+            flowLayoutPanel11.Controls.Add(labelStemRingBeams);
             flowLayoutPanel11.Name = "flowLayoutPanel11";
             toolTip.SetToolTip(flowLayoutPanel11, resources.GetString("flowLayoutPanel11.ToolTip"));
             // 
@@ -1390,7 +1400,17 @@ namespace ReciPro
             numericBoxSTEM_SliceThicknessForInelastic.Value = 1D;
             numericBoxSTEM_SliceThicknessForInelastic.ValueBoxWidth = 36;
             numericBoxSTEM_SliceThicknessForInelastic.ValueFontSize = 9F;
-            // 
+            //
+            // labelStemBasis
+            //
+            resources.ApplyResources(labelStemBasis, "labelStemBasis");
+            labelStemBasis.Name = "labelStemBasis";
+            //
+            // labelStemRingBeams
+            //
+            resources.ApplyResources(labelStemRingBeams, "labelStemRingBeams");
+            labelStemRingBeams.Name = "labelStemRingBeams";
+            //
             // groupBoxHREMoption2
             // 
             resources.ApplyResources(groupBoxHREMoption2, "groupBoxHREMoption2");
@@ -2486,6 +2506,7 @@ namespace ReciPro
             resources.ApplyResources(statusStrip1, "statusStrip1");
             statusStrip1.Items.AddRange(new System.Windows.Forms.ToolStripItem[] { toolStripProgressBar, toolStripStatusLabel1, toolStripStatusLabel2, toolStripStatusLabel3 });
             statusStrip1.Name = "statusStrip1";
+            statusStrip1.ShowItemToolTips = true;
             toolTip.SetToolTip(statusStrip1, resources.GetString("statusStrip1.ToolTip"));
             // 
             // toolStripProgressBar
@@ -2496,7 +2517,9 @@ namespace ReciPro
             // toolStripStatusLabel1
             // 
             resources.ApplyResources(toolStripStatusLabel1, "toolStripStatusLabel1");
+            toolStripStatusLabel1.AutoToolTip = true;
             toolStripStatusLabel1.Name = "toolStripStatusLabel1";
+            toolStripStatusLabel1.Spring = true;
             // 
             // toolStripStatusLabel2
             // 
@@ -2869,6 +2892,8 @@ namespace ReciPro
         private System.Windows.Forms.CheckBox checkBoxCalculateEdx;
         private System.Windows.Forms.Label labelEdxSummary;
         private System.Windows.Forms.Label labelEdxProbeGrid;
+        private System.Windows.Forms.Label labelStemBasis;//261210Cl 追加 (作者の判断 (1)): 使った基底の読み出し
+        private System.Windows.Forms.Label labelStemRingBeams;//261210Cl 追加 (作者の判断 (1)): 検出の環へ届く弾性のビームの読み出し
         //260802Cl 追加: EDX 検出器ジオメトリ (現状は Enabled = false の場所取り)
         private System.Windows.Forms.FlowLayoutPanel flowLayoutPanelEdxDetector;
         private System.Windows.Forms.CheckBox checkBoxEdxSelfAbsorption;

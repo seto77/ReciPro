@@ -274,6 +274,8 @@ Essas três classes de simulação de imagem compartilham muitos membros. Para e
 | `#.ImageResolution` | Resolução da imagem (nm/pixel) |
 | `STEM.AngularResolution` | Resolução angular do feixe convergente (mrad) |
 | `STEM.SliceThickness` | Espessura da fatia para o cálculo de TDS (nm) |
+| `STEM.HolzBothSides` | Experimental. Inclui na base de feixes as zonas de Laue de ordem superior dos dois lados da camada zero (true/false; padrão false). A seleção padrão é mantida e cada feixe g escolhido ganha o par −g. O número de feixes cresce até cerca do dobro, e o tempo cresce mais depressa que o número de feixes (o problema de autovalores escala com o cubo do número de feixes). Não é salvo |
+| `STEM.TdsKernel` | Experimental. Núcleo de detector do cálculo de TDS: `"local"` (padrão) ou `"midpoint"` (não local: o anel do detector é deslocado pelo momento médio de cada par de feixes, o que aproxima da física a geração de elétrons difusos nas camadas profundas; o tempo é praticamente o mesmo. Os elétrons difusos não são redistribuídos depois de gerados, de modo que a imagem de saída em torno de 40–85 mrad pode se afastar de uma referência de fônons congelados). Não é salvo |
 | `HRTEM.Mode_LinearImage()` | Usar o modelo de imagem linear (quase coerente) |
 | `HRTEM.Mode_TCC()` | Usar o modelo TCC (coeficiente cruzado de transmissão) |
 
@@ -301,6 +303,7 @@ Essas três classes de simulação de imagem compartilham muitos membros. Para e
 | `STEM.DisplayElastic()` | Exibir apenas a componente elástica |
 | `STEM.DisplayTDS()` | Exibir apenas a componente TDS (inelástica) |
 | `STEM.GetImageValues(thicknessIndex, defocusIndex)` | Retorna os valores brutos do sinal STEM exibido (Both, Elastic, TDS ou o mapa EDX selecionado) do último cálculo como lista, linha por linha (largura × altura), antes da normalização e do desfoque da exibição. Both, Elastic e TDS são a fração de elétrons incidentes que chega ao detector. `thicknessIndex` e `defocusIndex` (a partir de 0) seguem a ordem das imagens seriais; omita-os para uma única imagem |
+| `STEM.BasisSummary()` | Retorna um resumo da base de feixes do último cálculo STEM (a imagem que `STEM.GetImageValues` lê): número de feixes (e número solicitado), eixo de zona e seu desvio em relação ao feixe incidente, feixes de cada camada l da zona de Laue com sua faixa no plano, feixes elásticos centrados no anel do detector e opções usadas |
 
 ### Salvar imagem
 

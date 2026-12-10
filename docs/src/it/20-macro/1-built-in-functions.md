@@ -274,6 +274,8 @@ Queste tre classi di simulazione delle immagini condividono molti membri. Per ev
 | `#.ImageResolution` | Risoluzione dell'immagine (nm/pixel) |
 | `STEM.AngularResolution` | Risoluzione angolare del fascio convergente (mrad) |
 | `STEM.SliceThickness` | Spessore della fetta per il calcolo TDS (nm) |
+| `STEM.HolzBothSides` | Sperimentale. Include nella base di fasci le zone di Laue di ordine superiore su entrambi i lati dello strato zero (true/false; predefinito false). La selezione predefinita resta invariata e a ogni fascio g scelto si aggiunge −g. Il numero di fasci cresce fino a circa il doppio, e il tempo cresce più rapidamente del numero di fasci (il problema agli autovalori cresce come il cubo del numero di fasci). Non salvato |
+| `STEM.TdsKernel` | Sperimentale. Nucleo del rivelatore del calcolo TDS: `"local"` (predefinito) o `"midpoint"` (non locale: l’anello del rivelatore è spostato dell’impulso medio di ogni coppia di fasci, il che avvicina alla fisica la generazione degli elettroni diffusi negli strati profondi; il tempo è circa lo stesso. Gli elettroni diffusi non vengono ridistribuiti dopo la loro generazione, quindi l’immagine in uscita intorno a 40–85 mrad può allontanarsi da un riferimento a fononi congelati). Non salvato |
 | `HRTEM.Mode_LinearImage()` | Usa il modello a immagine lineare (quasi coerente) |
 | `HRTEM.Mode_TCC()` | Usa il modello TCC (transmission cross coefficient) |
 
@@ -301,6 +303,7 @@ Queste tre classi di simulazione delle immagini condividono molti membri. Per ev
 | `STEM.DisplayElastic()` | Mostra solo la componente elastica |
 | `STEM.DisplayTDS()` | Mostra solo la componente TDS (anelastica) |
 | `STEM.GetImageValues(thicknessIndex, defocusIndex)` | Restituisce i valori grezzi del segnale STEM visualizzato (Both, Elastic, TDS o la mappa EDX selezionata) dell’ultimo calcolo come lista, riga per riga (larghezza × altezza), prima della normalizzazione e della sfocatura della visualizzazione. Both, Elastic e TDS sono la frazione di elettroni incidenti che raggiunge il rivelatore. `thicknessIndex` e `defocusIndex` (da 0) seguono l’ordine delle immagini seriali; ometterli per un’immagine singola |
+| `STEM.BasisSummary()` | Restituisce un riepilogo della base di fasci dell’ultimo calcolo STEM (l’immagine letta da `STEM.GetImageValues`): numero di fasci (e numero richiesto), asse di zona e sua deviazione dal fascio incidente, fasci di ogni strato l della zona di Laue con il loro intervallo nel piano, fasci elastici centrati nell’anello del rivelatore e opzioni usate |
 
 ### Salva immagine
 

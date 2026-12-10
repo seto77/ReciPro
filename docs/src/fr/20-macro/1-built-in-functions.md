@@ -274,6 +274,8 @@ Ces trois classes de simulation d'image partagent de nombreux membres. Pour évi
 | `#.ImageResolution` | Résolution de l'image (nm/pixel) |
 | `STEM.AngularResolution` | Résolution angulaire du faisceau convergent (mrad) |
 | `STEM.SliceThickness` | Épaisseur de tranche pour le calcul TDS (nm) |
+| `STEM.HolzBothSides` | Expérimental. Inclut dans la base de faisceaux les zones de Laue d’ordre supérieur des deux côtés de la couche zéro (true/false ; false par défaut). La sélection par défaut est conservée et chaque faisceau g choisi est complété par −g. Le nombre de faisceaux augmente jusqu’à environ le double, et le temps augmente plus vite que le nombre de faisceaux (le problème aux valeurs propres croît comme le cube du nombre de faisceaux). Non enregistré |
+| `STEM.TdsKernel` | Expérimental. Noyau de détecteur du calcul TDS : `"local"` (par défaut) ou `"midpoint"` (non local : l’anneau du détecteur est décalé de l’impulsion moyenne de chaque paire de faisceaux, ce qui rapproche de la physique la génération des électrons diffus dans les couches profondes ; le temps est à peu près le même. Les électrons diffus ne sont pas redistribués après leur génération, de sorte que l’image de sortie vers 40–85 mrad peut s’écarter d’une référence en phonons gelés). Non enregistré |
 | `HRTEM.Mode_LinearImage()` | Utiliser le modèle d'image linéaire (quasi-cohérent) |
 | `HRTEM.Mode_TCC()` | Utiliser le modèle TCC (transmission cross coefficient) |
 
@@ -301,6 +303,7 @@ Ces trois classes de simulation d'image partagent de nombreux membres. Pour évi
 | `STEM.DisplayElastic()` | Afficher uniquement la composante élastique |
 | `STEM.DisplayTDS()` | Afficher uniquement la composante TDS (inélastique) |
 | `STEM.GetImageValues(thicknessIndex, defocusIndex)` | Renvoie les valeurs brutes du signal STEM affiché (Both, Elastic, TDS ou la carte EDX sélectionnée) du dernier calcul sous forme de liste, ligne par ligne (largeur × hauteur), avant la normalisation et le flou de l’affichage. Both, Elastic et TDS sont la fraction des électrons incidents qui atteint le détecteur. `thicknessIndex` et `defocusIndex` (à partir de 0) suivent l’ordre des images en série ; omettez-les pour une image unique |
+| `STEM.BasisSummary()` | Renvoie un résumé de la base de faisceaux du dernier calcul STEM (l’image que lit `STEM.GetImageValues`) : nombre de faisceaux (et nombre demandé), axe de zone et son écart par rapport au faisceau incident, faisceaux de chaque couche l de zone de Laue avec leur étendue dans le plan, faisceaux élastiques centrés dans l’anneau du détecteur et options utilisées |
 
 ### Enregistrer l'image
 

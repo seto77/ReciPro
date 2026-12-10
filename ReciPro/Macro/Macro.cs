@@ -1504,12 +1504,16 @@ public class Macro : MacroBase
         public void SaveImageAsPng(string filename = null) { RequireImage(); sim.Save(FormImageSimulator.FormatEnum.PNG, FormImageSimulator.ActionEnum.Save, filename); }
         /// <summary>261118Cl 追加 (codex2 第 12 回): 直前の像の計算が今回の像を作っていなければ (取消・失敗・未計算) 保存しない</summary>
         //private void RequireImage() // 261209Cl 変更前
-        private protected void RequireImage() // 261209Cl 変更: STEM.GetImageValues からも使う
+        //private protected void RequireImage() // 261209Cl 変更: STEM.GetImageValues からも使う // 261210Cl 変更前
+        /// <param name="failure">261210Cl 追加 (査読 12-10): 例外の文の頭。保存しない読み出し (GetImageValues・BasisSummary) は "The image was not saved" と書かない</param>
+        private protected void RequireImage(string failure = "The image was not saved")
         {
             if (!sim.LastSimulationCompleted)
-                throw new InvalidOperationException("The image was not saved: " + (sim.LastSimulationFailure ?? "the last simulation did not produce an image."));
+                // throw new InvalidOperationException("The image was not saved: " + (sim.LastSimulationFailure ?? "the last simulation did not produce an image.")); // 261210Cl 変更前
+                throw new InvalidOperationException(failure + ": " + (sim.LastSimulationFailure ?? "the last simulation did not produce an image."));
             if (sim.LastCompletedImageMode != Mode) // 261118Cl 追加 (codex2 第 13 回): 別のモードの像を、このモードの像として保存しない
-                throw new InvalidOperationException($"The image was not saved: the last completed image is {sim.LastCompletedImageMode}, not {Mode}.");
+                // throw new InvalidOperationException($"The image was not saved: the last completed image is {sim.LastCompletedImageMode}, not {Mode}."); // 261210Cl 変更前
+                throw new InvalidOperationException($"{failure}: the last completed image is {sim.LastCompletedImageMode}, not {Mode}.");
         }
         
         [Help("Saves the simulated image as a TIFF file. If 'filename' is omitted, opens a save dialog.", "string filename")]//260805Cl: Argument 追加 
@@ -1616,8 +1620,39 @@ public class Macro : MacroBase
         [Help("Returns the raw values of the displayed STEM signal (Both, Elastic, TDS, or the selected EDX map) of the last STEM calculation, row by row (width × height), before the display normalization and blur. Both, Elastic and TDS are the fraction of incident electrons that reach the detector. The indices (from 0) follow the thicknesses and defocus values of the serial images; use 0, 0 for a single image.", "int thicknessIndex, int defocusIndex")]
         public double[] GetImageValues(int thicknessIndex = 0, int defocusIndex = 0)
         {
-            RequireImage();
+            // RequireImage(); // 261210Cl 変更前
+            RequireImage("No STEM image is available"); // 261210Cl 変更 (査読 12-10): 保存しない読み出しなので「保存しなかった」と書かない
             return Execute(() => sim.GetStemImageValues(thicknessIndex, defocusIndex));
+        }
+
+        // 261210Cl 追加 (作者の判断 (2)、12-10): HOLZ を両側に入れる基底 (実験的。画面には出さない。起動ごとに既定の片側へ戻る)
+        [Help("Experimental. Gets or sets whether the STEM beam basis includes the higher-order Laue zones on both sides of the zero layer. When true, the default selection is kept and every selected beam g is joined by its Friedel mate -g, so the basis has as many beams in layer -l as in layer +l (the default basis keeps mainly the Ewald-sphere side). The number of beams grows up to about twice, and the time grows faster than the number of beams (the eigenvalue problem scales as the cube of the number of beams). Not saved; resets to false when ReciPro starts (unless the environment variable RECIPRO_STEM_HOLZ_BOTHSIDES=1 is set).")]
+        public bool HolzBothSides
+        {
+            get => sim.STEM_HolzBothSides ?? Environment.GetEnvironmentVariable("RECIPRO_STEM_HOLZ_BOTHSIDES") == "1";
+            set => sim.STEM_HolzBothSides = value;
+        }
+
+        // 261210Cl 追加 (作者の判断 (3)、12-10): TDS の検出器の核 (実験的。画面には出さない)
+        [Help("Experimental. Gets or sets the detector kernel of the TDS calculation: \"local\" (default; the kernel depends only on the momentum transfer q + g_i - g_j of each cross term, as if every beam travelled along the optical axis) or \"midpoint\" (non-local; the detector ring is shifted by the mean momentum (g_i + g_j)/2 of each beam pair). The midpoint kernel brings the generation of diffuse electrons in deep layers closer to the physics, but ReciPro does not redistribute the diffuse electrons after they are generated, so the exit image near 40-85 mrad can move away from a frozen-phonon reference. The time is about the same as with the local kernel. Not saved; resets to \"local\" when ReciPro starts (unless the environment variable RECIPRO_STEM_TDS_NONLOCAL=1 is set).", "string kernel")]
+        public string TdsKernel
+        {
+            get => (sim.STEM_TdsKernel ?? (Environment.GetEnvironmentVariable("RECIPRO_STEM_TDS_NONLOCAL") == "1" ? StemTdsKernel.Midpoint : StemTdsKernel.Local)) == StemTdsKernel.Midpoint ? "midpoint" : "local";
+            set => sim.STEM_TdsKernel = value?.Trim().ToLowerInvariant() switch
+            {
+                "local" => StemTdsKernel.Local,
+                "midpoint" => StemTdsKernel.Midpoint,
+                _ => throw new ArgumentException("TdsKernel must be \"local\" or \"midpoint\".")
+            };
+        }
+
+        // 261210Cl 追加 (作者の判断 (1)、12-10): 表示中の STEM の像で使った基底の要約
+        [Help("Returns a summary of the beam basis used for the STEM image of the last STEM calculation (the image GetImageValues reads): the number of beams (and the number requested), the zone axis and its deviation from the incident beam, the number of beams in each Laue-zone layer l with their in-plane range, the number of elastic beams centered inside the detector ring, and the options used (HolzBothSides, TdsKernel). Lines are separated by line breaks.")]
+        public string BasisSummary()
+        {
+            // RequireImage(); // 261210Cl 変更前
+            RequireImage("No STEM image is available"); // 261210Cl 変更 (査読 12-10)
+            return Execute(() => sim.GetStemBasisSummary());
         }
     }
     #endregion

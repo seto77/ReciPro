@@ -274,6 +274,8 @@ These three image-simulation classes share many members. To avoid repetition, th
 | `#.ImageResolution` | Image resolution (nm/pixel) |
 | `STEM.AngularResolution` | Angular resolution of the convergent beam (mrad) |
 | `STEM.SliceThickness` | Slice thickness for TDS calculation (nm) |
+| `STEM.HolzBothSides` | Experimental. Include the higher-order Laue zones on both sides of the zero layer in the beam basis (true/false; default false). The default selection is kept and every selected beam g is joined by −g. The number of beams grows up to about twice, and the time grows faster than the number of beams (the eigenvalue problem scales as the cube of the number of beams). Not saved |
+| `STEM.TdsKernel` | Experimental. Detector kernel of the TDS calculation: `"local"` (default) or `"midpoint"` (non-local: the detector ring is shifted by the mean momentum of each beam pair, which brings the generation of diffuse electrons in deep layers closer to the physics; the time is about the same. The diffuse electrons are not redistributed after they are generated, so the exit image near 40–85 mrad can move away from a frozen-phonon reference). Not saved |
 | `HRTEM.Mode_LinearImage()` | Use the linear-image (quasi-coherent) model |
 | `HRTEM.Mode_TCC()` | Use the TCC (transmission cross coefficient) model |
 
@@ -301,6 +303,7 @@ These three image-simulation classes share many members. To avoid repetition, th
 | `STEM.DisplayElastic()` | Show the elastic component only |
 | `STEM.DisplayTDS()` | Show the TDS (inelastic) component only |
 | `STEM.GetImageValues(thicknessIndex, defocusIndex)` | Return the raw values of the displayed STEM signal (Both, Elastic, TDS or the selected EDX map) of the last calculation as a list, row by row (width × height), before the display normalization and blur. Both, Elastic and TDS are the fraction of incident electrons that reach the detector. `thicknessIndex` and `defocusIndex` (from 0) follow the order of the serial images; omit them for a single image |
+| `STEM.BasisSummary()` | Return a summary of the beam basis of the last STEM calculation (the image that `STEM.GetImageValues` reads): the number of beams (and the number requested), the zone axis and its deviation from the incident beam, the beams in each Laue-zone layer l with their in-plane range, the elastic beams centered in the detector ring, and the options used |
 
 ### Save image
 

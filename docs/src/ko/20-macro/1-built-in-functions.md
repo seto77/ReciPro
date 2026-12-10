@@ -274,6 +274,8 @@ ReciPro.StructureViewer.Export3DModel('D:/print/NaCl_edges.stl', maxSizeInMM=60,
 | `#.ImageResolution` | 이미지 해상도 (nm/pixel) |
 | `STEM.AngularResolution` | 수렴빔의 각도 해상도 (mrad) |
 | `STEM.SliceThickness` | TDS 계산을 위한 슬라이스 두께 (nm) |
+| `STEM.HolzBothSides` | 실험적. 빔 기저에 0층 양쪽의 고차 라우에 영역(HOLZ)을 넣는다(true/false, 기본값 false). 기본 선택은 그대로 두고, 선택한 각 빔 g에 −g를 더한다. 빔 수는 최대 약 2배로 늘고, 계산 시간은 빔 수보다 빠르게 늘어난다(고유값 문제는 빔 수의 세제곱에 비례한다). 저장하지 않음 |
+| `STEM.TdsKernel` | 실험적. TDS 계산의 검출기 커널: `"local"`(국소, 기본값) 또는 `"midpoint"`(중점, 비국소: 검출기 고리를 각 빔 쌍의 평균 운동량만큼 옮겨, 깊은 층에서 확산 전자의 생성을 물리에 가깝게 한다. 시간은 국소와 거의 같다. 생성된 확산 전자의 재분배는 다루지 않으므로, 40–85 mrad 부근의 출사 상은 동결 포논 참조에서 벗어날 수 있다). 저장하지 않음 |
 | `HRTEM.Mode_LinearImage()` | 선형 이미지 (준-가간섭성) 모델 사용 |
 | `HRTEM.Mode_TCC()` | TCC (transmission cross coefficient) 모델 사용 |
 
@@ -301,6 +303,7 @@ ReciPro.StructureViewer.Export3DModel('D:/print/NaCl_edges.stl', maxSizeInMM=60,
 | `STEM.DisplayElastic()` | 탄성 성분만 표시 |
 | `STEM.DisplayTDS()` | TDS (비탄성) 성분만 표시 |
 | `STEM.GetImageValues(thicknessIndex, defocusIndex)` | 마지막 계산에서 표시 중인 STEM 신호(Both, Elastic, TDS 또는 선택한 EDX 맵)의 원시 값을, 표시 정규화와 흐림 적용 전의 값으로 행 단위(폭 × 높이)의 리스트로 반환. Both, Elastic, TDS는 검출기에 도달하는 입사 전자의 비율. `thicknessIndex`와 `defocusIndex`(0부터)는 연속 이미지의 순서를 따르며, 단일 이미지에서는 생략 |
+| `STEM.BasisSummary()` | 마지막 STEM 계산(`STEM.GetImageValues`가 읽는 상)에 사용한 빔 기저의 요약을 반환: 빔 수(및 요청한 수), 정대축과 입사빔으로부터의 어긋남 각, 라우에 영역 층 l별 빔 수와 면내 범위, 중심이 검출기 고리 안에 들어가는 탄성 빔 수, 사용한 옵션 |
 
 ### 이미지 저장
 

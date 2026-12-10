@@ -274,6 +274,8 @@ ReciPro.StructureViewer.Export3DModel('D:/print/NaCl_edges.stl', maxSizeInMM=60,
 | `#.ImageResolution` | 影像解析度 (nm/pixel) |
 | `STEM.AngularResolution` | 會聚束的角解析度 (mrad) |
 | `STEM.SliceThickness` | TDS 計算的切片厚度 (nm) |
+| `STEM.HolzBothSides` | 實驗性。在繞射束基組中加入零層兩側的高階勞厄帶 (HOLZ)（true/false，預設 false）。保留預設的選取，並為每個選中的束 g 補上 −g。束數最多增至約 2 倍，計算時間的增長快於束數（本徵值問題的耗時與束數的三次方成正比）。不儲存 |
+| `STEM.TdsKernel` | 實驗性。TDS 計算的偵測器核：`"local"`（局域，預設）或 `"midpoint"`（中點，非局域：將偵測器環按每對束的平均動量平移，使深層中漫散射電子的產生更接近物理；耗時與局域核大致相同。漫散射電子產生後不再重新分配，因此 40–85 mrad 附近的出射像可能偏離凍結聲子的參考）。不儲存 |
 | `HRTEM.Mode_LinearImage()` | 使用線性成像（準同調）模型 |
 | `HRTEM.Mode_TCC()` | 使用 TCC（透射交叉係數）模型 |
 
@@ -301,6 +303,7 @@ ReciPro.StructureViewer.Export3DModel('D:/print/NaCl_edges.stl', maxSizeInMM=60,
 | `STEM.DisplayElastic()` | 僅顯示彈性分量 |
 | `STEM.DisplayTDS()` | 僅顯示 TDS（非彈性）分量 |
 | `STEM.GetImageValues(thicknessIndex, defocusIndex)` | 以清單形式逐列（寬 × 高）傳回最近一次計算中目前顯示的 STEM 訊號（Both、Elastic、TDS 或所選 EDX 圖）的原始值（顯示正規化與模糊之前）。Both、Elastic、TDS 為到達偵測器的入射電子比例。`thicknessIndex` 與 `defocusIndex`（從 0 開始）依系列影像的順序；單張影像可省略 |
+| `STEM.BasisSummary()` | 傳回最近一次 STEM 計算（即 `STEM.GetImageValues` 讀取的像）所用繞射束基組的摘要：束數（及要求的束數）、晶帶軸及其與入射束的偏離角、各勞厄帶層 l 的束數及其面內範圍、中心落在偵測器環內的彈性束數，以及所用選項 |
 
 ### 儲存影像
 

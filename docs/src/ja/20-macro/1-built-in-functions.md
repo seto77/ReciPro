@@ -298,6 +298,8 @@ ReciPro.StructureViewer.Export3DModel('D:/print/NaCl_edges.stl', maxSizeInMM=60,
 | `#.ImageResolution` | 画像解像度 (nm/pixel) |
 | `STEM.AngularResolution` | 収束ビームの角度分解能 (mrad) |
 | `STEM.SliceThickness` | TDS計算用のスライス厚さ (nm) |
+| `STEM.HolzBothSides` | 実験的。ビームの基底に、0 層の両側の高次ラウエ帯 (HOLZ) を入れる (true/false、既定は false)。既定の選びはそのままに、選んだ各ビーム g に −g を加える。ビームの数は最大で約 2 倍になり、時間はビームの数より速く増える (固有値の問題の時間はビームの数の 3 乗で増える)。保存しない |
+| `STEM.TdsKernel` | 実験的。TDS の計算の検出器の核: `"local"` (局所、既定) または `"midpoint"` (中点・非局所。検出器の環を各ビームの組の平均の運動量だけずらし、深い層での散漫な電子の生成を物理に近づける。時間は局所とほぼ同じ。生成の後の散漫な電子の再分配は扱わないので、40–85 mrad あたりの出口の像は frozen-phonon の参照から離れることがある)。保存しない |
 | `HRTEM.Mode_LinearImage()` | 線形像（準コヒーレント）モデルを使用 |
 | `HRTEM.Mode_TCC()` | TCC（透過交差係数）モデルを使用 |
 
@@ -325,6 +327,7 @@ ReciPro.StructureViewer.Export3DModel('D:/print/NaCl_edges.stl', maxSizeInMM=60,
 | `STEM.DisplayElastic()` | 弾性のみ表示 |
 | `STEM.DisplayTDS()` | TDS（非弾性）のみ表示 |
 | `STEM.GetImageValues(thicknessIndex, defocusIndex)` | 最後の計算の、表示中の STEM 信号（Both・Elastic・TDS・選んでいる EDX マップ）の生の値を、表示の正規化とぼかしの前の値で、行ごと（幅 × 高さ）のリストで返す。Both・Elastic・TDS は検出器に届く入射電子の割合。`thicknessIndex`・`defocusIndex`（0 から）はシリーズ画像の順。1 枚の画像では省略する |
+| `STEM.BasisSummary()` | 最後の STEM の計算 (`STEM.GetImageValues` が読む像) で使ったビームの基底の要約を返す: ビームの数 (と要求した数)・晶帯軸と入射からのずれの角・ラウエ帯の層 l ごとのビームの数と面内の範囲・中心が検出器の環に入る弾性のビームの数・使ったオプション |
 
 ### 画像の保存
 

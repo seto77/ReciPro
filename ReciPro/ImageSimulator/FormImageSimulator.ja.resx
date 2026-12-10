@@ -785,6 +785,12 @@ through-thickness シリーズ) を生成します。</value>
   <data name="labelEdxProbeGrid.Font" type="System.Drawing.Font, System.Drawing">
     <value>Yu Gothic UI, 9pt</value>
   </data>
+  <data name="labelStemBasis.Font" type="System.Drawing.Font, System.Drawing">
+    <value>Yu Gothic UI, 9pt</value>
+  </data>
+  <data name="labelStemRingBeams.Font" type="System.Drawing.Font, System.Drawing">
+    <value>Yu Gothic UI, 9pt</value>
+  </data>
   <data name="labelEdxProbeGrid.ToolTip" xml:space="preserve">
     <value />
   </data>

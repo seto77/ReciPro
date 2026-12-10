@@ -274,6 +274,8 @@ Diese drei Bildsimulationsklassen teilen sich viele Mitglieder. Um Wiederholunge
 | `#.ImageResolution` | Bildauflösung (nm/Pixel) |
 | `STEM.AngularResolution` | Winkelauflösung des konvergenten Strahls (mrad) |
 | `STEM.SliceThickness` | Schichtdicke für die TDS-Berechnung (nm) |
+| `STEM.HolzBothSides` | Experimentell. Nimmt die Laue-Zonen höherer Ordnung auf beiden Seiten der nullten Schicht in die Strahlbasis auf (true/false; Standard false). Die Standardauswahl bleibt erhalten, und zu jedem gewählten Strahl g kommt −g hinzu. Die Strahlanzahl wächst auf bis zu etwa das Doppelte, die Rechenzeit stärker als die Strahlanzahl (das Eigenwertproblem skaliert mit der dritten Potenz der Strahlanzahl). Wird nicht gespeichert |
+| `STEM.TdsKernel` | Experimentell. Detektorkern der TDS-Berechnung: `"local"` (Standard) oder `"midpoint"` (nichtlokal: der Detektorring wird um den mittleren Impuls jedes Strahlpaars verschoben, was die Erzeugung diffuser Elektronen in tiefen Schichten näher an die Physik bringt; die Rechenzeit ist etwa gleich. Die diffusen Elektronen werden nach ihrer Erzeugung nicht umverteilt, daher kann das Austrittsbild um 40–85 mrad von einer Frozen-Phonon-Referenz abweichen). Wird nicht gespeichert |
 | `HRTEM.Mode_LinearImage()` | Das Modell des linearen Bildes (quasi-kohärent) verwenden |
 | `HRTEM.Mode_TCC()` | Das TCC-Modell (Transmissions-Kreuzkoeffizient) verwenden |
 
@@ -301,6 +303,7 @@ Diese drei Bildsimulationsklassen teilen sich viele Mitglieder. Um Wiederholunge
 | `STEM.DisplayElastic()` | Nur die elastische Komponente anzeigen |
 | `STEM.DisplayTDS()` | Nur die TDS-(inelastische) Komponente anzeigen |
 | `STEM.GetImageValues(thicknessIndex, defocusIndex)` | Gibt die Rohwerte des angezeigten STEM-Signals (Both, Elastic, TDS oder die gewählte EDX-Karte) der letzten Berechnung als Liste zurück, zeilenweise (Breite × Höhe), vor der Normierung und Weichzeichnung der Anzeige. Both, Elastic und TDS sind der Anteil der einfallenden Elektronen, der den Detektor erreicht. `thicknessIndex` und `defocusIndex` (ab 0) folgen der Reihenfolge der Serienbilder; bei einem Einzelbild weglassen |
+| `STEM.BasisSummary()` | Gibt eine Zusammenfassung der Strahlbasis der letzten STEM-Berechnung zurück (des Bildes, das `STEM.GetImageValues` liest): Anzahl der Strahlen (und angeforderte Anzahl), Zonenachse und ihre Abweichung vom einfallenden Strahl, Strahlen je Laue-Zonen-Schicht l mit ihrem Bereich in der Ebene, elastische Strahlen mit Mitte im Detektorring und die verwendeten Optionen |
 
 ### Bild speichern
 

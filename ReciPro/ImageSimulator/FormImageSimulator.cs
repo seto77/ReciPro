@@ -327,6 +327,14 @@ public partial class FormImageSimulator : FormBase
     /// <summary>STEMモードの時のみ有効. TDS計算の際の、サンプルのスライス厚み.　(nm単位)</summary>
     public double STEM_SliceThickness { get => numericBoxSTEM_SliceThicknessForInelastic.Value; set => numericBoxSTEM_SliceThicknessForInelastic.Value = value; }
 
+    /// <summary>261210Cl 追加 (作者の判断 (2)、12-10): STEM で HOLZ を両側に入れる基底 (実験的)。画面には出さず、マクロ STEM.HolzBothSides から設定する。
+    /// null = 研究用の環境変数 RECIPRO_STEM_HOLZ_BOTHSIDES=1 を読む (無ければ既定の片側)。保存しない (起動ごとに null)</summary>
+    public bool? STEM_HolzBothSides { get; set; }
+
+    /// <summary>261210Cl 追加 (作者の判断 (3)、12-10): STEM の TDS の検出器の核 (実験的)。画面には出さず、マクロ STEM.TdsKernel から設定する。
+    /// null = 研究用の環境変数 RECIPRO_STEM_TDS_NONLOCAL=1 を読む (無ければ既定の局所)。保存しない (起動ごとに null)</summary>
+    public StemTdsKernel? STEM_TdsKernel { get; set; }
+
 
     /// <summary>表示する STEM 信号。260802Cl 変更 (作者指示): EDX を 4 つ目として追加 (末尾追加なので既存値は不変)。
     /// EDX を選べるのは公開済み結果が EDX 信号を含むときだけ (それ以外は setter が無視する)。</summary>
@@ -491,6 +499,72 @@ public partial class FormImageSimulator : FormBase
         labelEdxProbeGrid.ForeColor = edx && division < StemIonizationRequest.RecommendedProbeDivision
             ? Color.DarkOrange : SystemColors.ControlText;
     }
+
+    /// <summary>261210Cl 追加 (作者の判断 (1)、12-10): 『STEM オプション』の末尾に、表示中の STEM の像で使ったビームの基底を 2 行で出す
+    /// (本数と HOLZ の層ごとの内訳・中心が検出の環に入る弾性のビームの数)。計算の前は「—」。詳しい内訳は状態の欄のツールチップとマクロ STEM.BasisSummary()</summary>
+    private void RenewStemBasisLabels()
+    {
+        if (labelStemBasis is null || labelStemRingBeams is null) return;
+        var basis = displayedStemResult?.Basis;
+        if (basis is null)
+        {
+            labelStemBasis.Text = Loc(en: "Basis used: —", ja: "使った基底: —", de: "Verwendete Basis: —", fr: "Base utilisée : —",
+                es: "Base usada: —", pt: "Base usada: —", it: "Base usata: —", ru: "Использованный базис: —",
+                zhHans: "所用基组: —", zhHant: "所用基組: —", ko: "사용한 기저: —");
+            labelStemRingBeams.Text = Loc(en: "Elastic beams in the ring: —", ja: "環へ届く弾性: —", de: "Elastische Strahlen im Ring: —",
+                fr: "Faisceaux élastiques dans l'anneau : —", es: "Haces elásticos en el anillo: —", pt: "Feixes elásticos no anel: —",
+                it: "Fasci elastici nell'anello: —", ru: "Упругие пучки в кольце: —", zhHans: "落在环内的弹性束: —",
+                zhHant: "落在環內的彈性束: —", ko: "고리에 들어가는 탄성 빔: —");
+        }
+        else
+        {
+            var layers = basis.ZoneAxis is null
+                ? Loc(en: "off zone axis", ja: "晶帯軸から外れている", de: "abseits der Zonenachse", fr: "hors axe de zone", es: "fuera del eje de zona",
+                      pt: "fora do eixo de zona", it: "fuori asse di zona", ru: "вне оси зоны", zhHans: "偏离晶带轴", zhHant: "偏離晶帶軸", ko: "정대축에서 벗어남")
+                : basis.LayerText;
+            labelStemBasis.Text = Loc(en: "Basis used: {0} beams ({1})", ja: "使った基底: {0} 本 ({1})", de: "Verwendete Basis: {0} Strahlen ({1})",
+                    fr: "Base utilisée : {0} faisceaux ({1})", es: "Base usada: {0} haces ({1})", pt: "Base usada: {0} feixes ({1})",
+                    it: "Base usata: {0} fasci ({1})", ru: "Использованный базис, пучков: {0} ({1})", zhHans: "所用基组: {0} 个衍射束（{1}）",
+                    zhHant: "所用基組: {0} 個繞射束（{1}）", ko: "사용한 기저: 빔 {0}개 ({1})")
+                .Replace("{0}", basis.BeamCount.ToString()).Replace("{1}", layers)
+                + (basis.HolzBothSides ? Loc(en: ", HOLZ both sides", ja: "、HOLZ 両側", de: ", HOLZ beidseitig", fr: ", HOLZ des deux côtés",
+                    es: ", HOLZ en ambos lados", pt: ", HOLZ dos dois lados", it: ", HOLZ su entrambi i lati", ru: ", HOLZ с обеих сторон",
+                    zhHans: "，HOLZ 双侧", zhHant: "，HOLZ 雙側", ko: ", HOLZ 양쪽") : "")
+                + (basis.TdsKernel == StemTdsKernel.Midpoint ? Loc(en: ", TDS kernel: midpoint", ja: "、TDS の核: 中点", de: ", TDS-Kern: Mittelpunkt",
+                    fr: ", noyau TDS : point milieu", es: ", núcleo TDS: punto medio", pt: ", núcleo TDS: ponto médio", it: ", nucleo TDS: punto medio",
+                    ru: ", ядро TDS: средняя точка", zhHans: "，TDS 核: 中点", zhHant: "，TDS 核: 中點", ko: ", TDS 커널: 중점") : "");
+            labelStemRingBeams.Text = (basis.RingHolzBeams >= 0
+                    ? Loc(en: "Elastic beams in the ring: {0} (HOLZ {1})", ja: "環へ届く弾性: {0} 本 (うち HOLZ {1} 本)",
+                        de: "Elastische Strahlen im Ring: {0} (HOLZ {1})", fr: "Faisceaux élastiques dans l'anneau : {0} (HOLZ {1})",
+                        es: "Haces elásticos en el anillo: {0} (HOLZ {1})", pt: "Feixes elásticos no anel: {0} (HOLZ {1})",
+                        it: "Fasci elastici nell'anello: {0} (HOLZ {1})", ru: "Упругие пучки в кольце: {0} (HOLZ {1})",
+                        zhHans: "落在环内的弹性束: {0}（其中 HOLZ {1}）", zhHant: "落在環內的彈性束: {0}（其中 HOLZ {1}）",
+                        ko: "고리에 들어가는 탄성 빔: {0}개 (HOLZ {1}개)")
+                    : Loc(en: "Elastic beams in the ring: {0}", ja: "環へ届く弾性: {0} 本", de: "Elastische Strahlen im Ring: {0}",
+                        fr: "Faisceaux élastiques dans l'anneau : {0}", es: "Haces elásticos en el anillo: {0}", pt: "Feixes elásticos no anel: {0}",
+                        it: "Fasci elastici nell'anello: {0}", ru: "Упругие пучки в кольце: {0}", zhHans: "落在环内的弹性束: {0}",
+                        zhHant: "落在環內的彈性束: {0}", ko: "고리에 들어가는 탄성 빔: {0}개"))
+                .Replace("{0}", basis.RingBeams.ToString()).Replace("{1}", basis.RingHolzBeams.ToString());
+        }
+        var tip = Loc(
+            en: "The beam basis used for the displayed STEM image. l is the Laue-zone layer of each beam with respect to the zone axis (positive on the Ewald-sphere side, where the HOLZ ring appears), followed by the number of beams in each layer. The second line counts the elastic beams whose centers fall inside the detector ring. After the calculation, point to the status bar for the full breakdown, or use the macro STEM.BasisSummary().",
+            ja: "表示中の STEM の像を計算したときに使ったビームの基底です。l は晶帯軸に対する各ビームのラウエ帯の層の番号 (HOLZ の環が出るエワルド球の側が正) で、続く数は各層のビームの本数です。2 行目は、中心が検出器の環に入る弾性のビームの数です。詳しい内訳は、計算の後に下の状態の欄にマウスを載せると出ます (マクロ STEM.BasisSummary() でも読めます)。",
+            de: "Die Strahlbasis, mit der das angezeigte STEM-Bild berechnet wurde. l ist die Laue-Zonen-Schicht jedes Strahls bezüglich der Zonenachse (positiv auf der Seite der Ewald-Kugel, wo der HOLZ-Ring erscheint), gefolgt von der Anzahl der Strahlen je Schicht. Die zweite Zeile zählt die elastischen Strahlen, deren Mitte im Detektorring liegt. Nach der Berechnung erscheint die vollständige Aufschlüsselung beim Zeigen auf die Statusleiste; das Makro STEM.BasisSummary() liefert sie ebenfalls.",
+            fr: "Base de faisceaux utilisée pour l'image STEM affichée. l est la couche de zone de Laue de chaque faisceau par rapport à l'axe de zone (positive du côté de la sphère d'Ewald, où apparaît l'anneau HOLZ), suivie du nombre de faisceaux par couche. La deuxième ligne compte les faisceaux élastiques dont le centre tombe dans l'anneau du détecteur. Après le calcul, survolez la barre d'état pour le détail complet, ou utilisez la macro STEM.BasisSummary().",
+            es: "Base de haces usada para la imagen STEM mostrada. l es la capa de zona de Laue de cada haz respecto al eje de zona (positiva en el lado de la esfera de Ewald, donde aparece el anillo HOLZ), seguida del número de haces por capa. La segunda línea cuenta los haces elásticos cuyo centro cae dentro del anillo del detector. Tras el cálculo, sitúe el puntero sobre la barra de estado para ver el desglose completo, o use la macro STEM.BasisSummary().",
+            pt: "Base de feixes usada na imagem STEM exibida. l é a camada da zona de Laue de cada feixe em relação ao eixo de zona (positiva do lado da esfera de Ewald, onde aparece o anel HOLZ), seguida do número de feixes por camada. A segunda linha conta os feixes elásticos cujo centro cai dentro do anel do detector. Após o cálculo, aponte para a barra de status para ver o detalhamento completo, ou use a macro STEM.BasisSummary().",
+            it: "Base di fasci usata per l'immagine STEM visualizzata. l è lo strato della zona di Laue di ciascun fascio rispetto all'asse di zona (positivo dal lato della sfera di Ewald, dove compare l'anello HOLZ), seguito dal numero di fasci per strato. La seconda riga conta i fasci elastici il cui centro cade nell'anello del rivelatore. Dopo il calcolo, puntare sulla barra di stato per il dettaglio completo, oppure usare la macro STEM.BasisSummary().",
+            ru: "Базис пучков, использованный для показанного STEM-изображения. l — слой зоны Лауэ каждого пучка относительно оси зоны (положительный со стороны сферы Эвальда, где появляется кольцо HOLZ), за ним — число пучков в каждом слое. Вторая строка — число упругих пучков, центр которых попадает в кольцо детектора. Подробная разбивка появляется после расчёта при наведении на строку состояния; её также возвращает макрос STEM.BasisSummary().",
+            zhHans: "计算当前显示的 STEM 像时所用的衍射束基组。l 是各束相对于晶带轴的劳厄带层号（出现 HOLZ 环的埃瓦尔德球一侧为正），其后是各层的束数。第二行是中心落在探测器环内的弹性束数。计算后将鼠标移到状态栏可查看完整明细，也可用宏 STEM.BasisSummary() 读取。",
+            zhHant: "計算目前顯示的 STEM 像時所用的繞射束基組。l 是各束相對於晶帶軸的勞厄帶層號（出現 HOLZ 環的厄瓦爾德球一側為正），其後是各層的束數。第二行是中心落在偵測器環內的彈性束數。計算後將滑鼠移到狀態列可查看完整明細，也可用巨集 STEM.BasisSummary() 讀取。",
+            ko: "표시 중인 STEM 상을 계산할 때 사용한 빔 기저입니다. l은 정대축에 대한 각 빔의 라우에 영역 층 번호(HOLZ 고리가 나타나는 에발트 구 쪽이 양수)이고, 이어지는 수는 층별 빔 수입니다. 둘째 줄은 중심이 검출기 고리 안에 들어가는 탄성 빔의 수입니다. 계산 후 상태 표시줄에 마우스를 올리면 전체 내역이 나타나며, 매크로 STEM.BasisSummary()로도 읽을 수 있습니다.");
+        toolTip.SetToolTip(labelStemBasis, tip);
+        toolTip.SetToolTip(labelStemRingBeams, tip);
+    }
+
+    /// <summary>261210Cl 追加 (作者の判断 (1)): 表示中の STEM の結果で使った基底の詳しい要約 (英語、複数行。マクロ STEM.BasisSummary)</summary>
+    public string GetStemBasisSummary()
+        => (displayedStemResult ?? throw new InvalidOperationException("No STEM image has been calculated.")).Basis?.DetailText ?? "";
 
     /// <summary>計算対象チャネルを backend 要求へ変換する。EDX OFF なら null (= EDX なし run)。
     /// 260802Cl 変更 (作者指示): 選択ではなく「この結晶・この電圧で利用可能なもの全部」。
@@ -784,6 +858,9 @@ public partial class FormImageSimulator : FormBase
     public FormImageSimulator()
     {
         InitializeComponent();
+        // 261210Cl 追加 (査読 12-10、FormEBSD の issue #68 と同じ): 状態の欄 (AutoSize=False + Spring) の幅を小さく戻す。この幅が「本来ほしい幅」になり、
+        //   入らないと欄が丸ごと隠れる。VS デザイナで保存し直すと resx の Size にレイアウト後の幅が書かれるので、ここで毎回戻す
+        toolStripStatusLabel1.Size = new Size(1, toolStripStatusLabel1.Height);
         HelpPage = "9-hrtem-stem-simulator"; //260529Cl 追加
         defaultSetting = new ImageSimulatorSetting("", this);//261105Cl 追加: 初期状態を控える (TEM パラメータのファイルに無い項目の既定値)
 
@@ -858,6 +935,7 @@ public partial class FormImageSimulator : FormBase
         radioButtonSTEM_target_EDX.Enabled = false;
         checkBoxEdxCommonScale.Visible = false;
         RenewEdxSummary();//261105Cl 追加: 要約の初期表示 (EDX を計算しないなら空、計算するならチャネルの一覧)
+        RenewStemBasisLabels();//261210Cl 追加: 基底の 2 行の初期表示 (「—」。モードを切り替える前に撮るときも空の行にしない)
 
         //260802Cl 変更: 検出器角が STEM 参照像専用である旨 (§5.9.1-4) は、Load でツールチップへ実行時追記していたのをやめ、
         //11 言語 resx の numericBoxSTEM_Detector*Angle.ToolTip 本文へ直接書いた (Designer コントロールの静的な文は resx = 方式①。
@@ -938,6 +1016,7 @@ public partial class FormImageSimulator : FormBase
             return;
         }
         toolStripStatusLabel1.Text = "";
+        toolStripStatusLabel1.ToolTipText = ""; // 261210Cl 追加 (査読 12-10): 前の STEM の基底の詳細を、HRTEM・ポテンシャルや次の計算の間に出さない
         toolStripProgressBar.Value = 0;
 
         if (ImageMode == ImageModes.HRTEM)
@@ -1046,7 +1125,9 @@ public partial class FormImageSimulator : FormBase
                 STEM_ConvergenceAngle,
                 STEM_DetectorInnerAngle,
                 STEM_DetectorOuterAngle,
-                ionizations: edxRequests
+                ionizations: edxRequests,
+                holzBothSides: STEM_HolzBothSides, // 261210Cl 追加 (作者の判断 (2)): マクロで設定したときだけ値がある (null = 環境変数か既定)
+                tdsKernel: STEM_TdsKernel // 261210Cl 追加 (作者の判断 (3))
                 );
         }
         catch (Exception ex)
@@ -1284,12 +1365,30 @@ public partial class FormImageSimulator : FormBase
                 toolStripStatusLabel1.Text += $"  Stage 1: {s1 / 1000.0:f1} s  Stage 2: {s2 / 1000.0:f1} s  Stage 3: {s3 / 1000.0:f1} s  Stage 4: {s4 / 1000.0:f1} s";
                 if (s5 > 0) toolStripStatusLabel1.Text += $"  Stage 5 (EDX): {s5 / 1000.0:f1} s";//260801Cl 追加
                 // 261207Cl 追加 (B1 の STEM): 異方性の原子のプローブの伝播に使った吸収の形。欄は短く、詳細はツールチップ (CBED と同じ)
+                //if (!string.IsNullOrEmpty(displayedStemResult?.AbsorptionDetail))
+                //{
+                //    toolStripStatusLabel1.Text += "  Absorption: displacement tensor";
+                //    toolStripStatusLabel1.ToolTipText = "Absorption: " + displayedStemResult.AbsorptionDetail;
+                //}
+                //else toolStripStatusLabel1.ToolTipText = "";
+                // 261210Cl 変更 (作者の判断 (1)): 使った基底の短い句を欄の末尾に足し、詳しい内訳を吸収の詳細と並べてツールチップへ
+                var tips = new List<string>();
                 if (!string.IsNullOrEmpty(displayedStemResult?.AbsorptionDetail))
                 {
                     toolStripStatusLabel1.Text += "  Absorption: displacement tensor";
-                    toolStripStatusLabel1.ToolTipText = "Absorption: " + displayedStemResult.AbsorptionDetail;
+                    tips.Add("Absorption: " + displayedStemResult.AbsorptionDetail);
                 }
-                else toolStripStatusLabel1.ToolTipText = "";
+                if (displayedStemResult?.Basis is { } basis)
+                {
+                    toolStripStatusLabel1.Text += "  " + basis.ShortText;
+                    tips.Add(basis.DetailText);
+                }
+                // 261210Cl 追加 (codex2 第 11 回 §2): プローブの伝播で晶帯軸の対称を使ったとき、解いた代表の方向の数
+                if (!string.IsNullOrEmpty(displayedStemResult?.SymmetryDetail))
+                    tips.Add("Probe propagation: " + displayedStemResult.SymmetryDetail);
+                tips.Insert(0, toolStripStatusLabel1.Text.Trim()); // 261210Cl 追加 (査読 12-10): 欄の全文 (Spring の欄は右端で切れるので)
+                toolStripStatusLabel1.ToolTipText = string.Join(Environment.NewLine + Environment.NewLine, tips);
+                RenewStemBasisLabels();
 
             }
             else
@@ -2107,7 +2206,10 @@ public partial class FormImageSimulator : FormBase
             checkBoxEdxCommonScale.Visible = isStem && radioButtonSTEM_target_EDX.Checked
                 && (displayedStemResult?.EdxSignals.Length ?? 0) > 1;
             if (isStem)
+            {
                 RenewProbeGridLabel();//260802Cl 追加: EDX off で STEM に入ったときも読み出しを出す
+                RenewStemBasisLabels();//261210Cl 追加 (作者の判断 (1)): 計算の前は「—」、計算の後は使った基底
+            }
             if (isStem && checkBoxCalculateEdx.Checked)
                 RenewEdxChannelList();
 
