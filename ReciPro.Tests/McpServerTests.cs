@@ -152,6 +152,18 @@ public class McpServerTests
         e = Err("job_result", new() { ["job_id"] = jobId });
         Assert.Equal("REFLECTION_OUTSIDE_BASIS", (string)e["code"]);
         Assert.Equal("/reflections/1", (string)e["field"]);
+
+        // 261211Cl 追加 (codex2 査読): 系列も単値と同じ上下限 (HAADF 1000 nm・CBED は正)、刻みは 1e-6 nm 以上、CBED の容量の拒否
+        e = Err("simulate_haadf", new() { ["crystal_id"] = id, ["thickness_nm"] = Range(1500, 1500, 1) });
+        Assert.Equal("/thickness_nm/start", (string)e["field"]);
+        e = Err("simulate_saed", new() { ["crystal_id"] = id, ["thickness_nm"] = Range(1, 2, 1e-30) });
+        Assert.Equal("/thickness_nm/step", (string)e["field"]);
+        e = Err("simulate_cbed", new() { ["crystal_id"] = id, ["thickness_nm"] = 0 });
+        Assert.Equal("/thickness_nm", (string)e["field"]);
+        e = Err("simulate_cbed", new() { ["crystal_id"] = id, ["thickness_nm"] = Range(0, 50, 50) });
+        Assert.Equal("/thickness_nm/start", (string)e["field"]);
+        e = Err("simulate_cbed", new() { ["crystal_id"] = id, ["convergence_mrad"] = 30, ["angular_step_mrad"] = 0.1, ["beams"] = 1000, ["thickness_nm"] = Range(10, 50, 10) });
+        Assert.Equal("TOO_LARGE", (string)e["code"]);
     }
 
     [Fact]
@@ -288,6 +300,14 @@ public class McpServerTests
         var headerLength = BitConverter.ToUInt16(bytes, 8);
         Assert.Equal(0, (10 + headerLength) % 64);
         Assert.Equal(10 + headerLength + 2L * nB * div * div * 4, bytes.Length);
+        // 261211Cl 追加 (codex2 査読): disks.csv は全行が 10 列 (単位の欄のコンマは引用する)。省いた上向きの面は注記に指数で
+        foreach (var line in File.ReadAllLines(Path.Combine((string)r["result_directory"], "disks.csv")))
+        {
+            int fields = 1; var quoted = false;
+            foreach (var ch in line) { if (ch == '"') quoted = !quoted; else if (ch == ',' && !quoted) fields++; }
+            Assert.Equal(10, fields);
+        }
+        Assert.Contains(r["notes"]!.AsArray(), n => (string)n!["code"] == "DEFAULT_APPLIED" && ((string)n["message"]).Contains("up plane ("));
 
         // HAADF: 全体 = 弾性 + TDS、原子の柱で明るい (最大 > 最小の 5 倍)
         jobId = (string)s.CallOk("simulate_haadf", new JsonObject

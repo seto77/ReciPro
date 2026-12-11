@@ -21,7 +21,7 @@ internal static class CbedCalculation
 {
     const double DefaultVoltageKv = 200, DefaultThicknessNm = 50, DefaultConvergenceMrad = 6, DefaultStepMrad = 0.1;
     const int DefaultBeams = 64, MaxThicknessPoints = 41, MaxDivision = 600;
-    /// <summary>振幅の配列 (方向ごとの振幅・円盤の生の振幅・重なりを除いた振幅の 3 組) の見積もりの上限</summary>
+    /// <summary>振幅の配列 (方向ごとの振幅・円盤の生の振幅・重なりを足した振幅の 3 組と disks.npy) の見積もりの上限</summary>
     const long MaxAmplitudeBytes = 2L << 30;
 
     public static readonly McpToolEntry SimulateCbedTool = new(
@@ -48,9 +48,9 @@ internal static class CbedCalculation
                 "beams": { "type": "integer", "minimum": 8, "maximum": 1000, "default": 64, "description": "Number of Bloch waves (beams) in the basis; each beam is one disk." },
                 "thickness_nm": {
                   "oneOf": [
-                    { "type": "number", "minimum": 0, "maximum": 10000 },
+                    { "type": "number", "exclusiveMinimum": 0, "maximum": 10000 },
                     { "type": "object",
-                      "properties": { "start": { "type": "number", "minimum": 0, "maximum": 10000 }, "stop": { "type": "number", "minimum": 0, "maximum": 10000 }, "step": { "type": "number", "exclusiveMinimum": 0, "maximum": 10000 } },
+                      "properties": { "start": { "type": "number", "exclusiveMinimum": 0, "maximum": 10000 }, "stop": { "type": "number", "exclusiveMinimum": 0, "maximum": 10000 }, "step": { "type": "number", "minimum": 0.000001, "maximum": 10000 } },
                       "required": ["start", "stop", "step"], "additionalProperties": false }
                   ],
                   "default": 50
@@ -103,13 +103,17 @@ internal static class CbedCalculation
         else
         {
             var t = args.Raw("thickness_nm");
-            thicknesses = t.ValueKind == JsonValueKind.Object ? SaedCalculation.ThicknessSeries(t, MaxThicknessPoints) : [McpArgs.NumberOf(t, "thickness_nm", 0, 10000)];
+            // thicknesses = t.ValueKind == JsonValueKind.Object ? SaedCalculation.ThicknessSeries(t, MaxThicknessPoints) : [McpArgs.NumberOf(t, "thickness_nm", 0, 10000)]; // 261211Cl 変更前 (codex2 査読 #3)
+            // 261211Cl 変更: 厚さは正 (核は先頭の厚さの振幅が 0 の画素を円盤の外と見て重なりを足さない。厚さ 0 では回折の円盤が全部 0)
+            thicknesses = t.ValueKind == JsonValueKind.Object ? SaedCalculation.ThicknessSeries(t, MaxThicknessPoints, 10000, positive: true) : [McpArgs.NumberOf(t, "thickness_nm", 0, 10000, minExclusive: true)];
         }
 
         var directions = Enumerable.Range(0, division * division).Count(i => Inside(i, division));
-        var bytes = 3L * 16 * beams * directions * thicknesses.Length;
+        // var bytes = 3L * 16 * beams * directions * thicknesses.Length; // 261211Cl 変更前 (codex2 査読 #6: 円盤の 2 組は正方形の全画素で持つ)
+        // 261211Cl 変更: 方向ごとの振幅 (円の中) + 円盤の生の振幅と重なりを足した振幅 (正方形の全画素) + disks.npy の float32
+        var bytes = 16L * beams * thicknesses.Length * (directions + 2L * division * division) + 4L * beams * thicknesses.Length * division * division;
         if (bytes > MaxAmplitudeBytes)
-            throw new McpToolException(new McpError("TOO_LARGE", $"About {bytes / (1 << 20):#,0} MiB of amplitudes ({beams} beams x {directions:#,0} directions x {thicknesses.Length} thicknesses); at most {MaxAmplitudeBytes / (1 << 20):#,0} MiB.",
+            throw new McpToolException(new McpError("TOO_LARGE", $"About {bytes / (1 << 20):#,0} MiB of amplitudes ({beams} beams x {division} x {division} pixels x {thicknesses.Length} thicknesses); at most {MaxAmplitudeBytes / (1 << 20):#,0} MiB.",
                 "/thickness_nm", Suggestion: "Use fewer thicknesses, fewer beams, or a larger angular_step_mrad."));
 
         if (defaults.Count > 0)
@@ -143,7 +147,8 @@ internal static class CbedCalculation
                 dirs[h * div + w] = new Vector3DBase(x, y, -Math.Sqrt(1 - x * x - y * y));
             }
         var threads = McpJobs.ThreadCap;
-        var solver = BetheMethod.EigenEnabled ? BetheMethod.Solver.Eigen_Eigen : BetheMethod.Solver.Auto; // Auto は native が無いとき managed で解く (本数は全 CPU)
+        // var solver = BetheMethod.EigenEnabled ? BetheMethod.Solver.Eigen_Eigen : BetheMethod.Solver.Auto; // Auto は native が無いとき managed で解く (本数は全 CPU) // 261211Cl 変更前 (codex2 査読 #8)
+        var solver = BetheMethod.EigenEnabled ? BetheMethod.Solver.Eigen_Eigen : BetheMethod.Solver.Eigen_MKL; // 261211Cl 変更: native が無いときは managed (MathNet、名は旧い) を名指す。Auto は本数を全 CPU に上書きする
         BetheMethod.CbedRunInfo info = null;
         void progress(object s, ProgressChangedEventArgs e)
         {
@@ -213,27 +218,34 @@ internal static class CbedCalculation
         var table = new McpTable(
             [("disk_index", "integer", "index of the disk in disks.npy"), ("h", "integer", ""), ("k", "integer", ""), ("l", "integer", ""), ("d", "number", "nm"),
              ("g_x", "number", "1/nm"), ("g_y", "number", "1/nm"), ("thickness", "number", "nm"),
-             ("mean_intensity", "number", "|psi_g|^2 averaged over the incident directions in the probe cone"), ("max_intensity", "number", "|psi_g|^2, brightest pixel of the disk")],
+             // ("mean_intensity", "number", "|psi_g|^2 averaged over the incident directions in the probe cone"), ("max_intensity", "number", "|psi_g|^2, brightest pixel of the disk")], // 261211Cl 変更前 (codex2 査読: 単位の欄のコンマ・平均の意味)
+             ("mean_intensity", "number", "|psi_g|^2 averaged with equal weights over the computed incident directions (grid points inside the circle)"), ("max_intensity", "number", "|psi_g|^2 at the brightest pixel of the disk")],
             [.. order.SelectMany(j => Enumerable.Range(0, nT).Select(i => new object[]
                 { j, hkl[j].H, hkl[j].K, hkl[j].L, dNm[j], gxy[j][0], gxy[j][1], q.Thicknesses[i], mean[j][i], peak[j][i] }))]);
 
-        // 円盤の重なり (0 次ラウエ帯の最も近い円盤の中心の距離が直径より小さい)
         var kvac = UniversalConstants.Convert.EnergyToElectronWaveNumber(q.VoltageKv); // 1/nm (= 1/λ)
         var diskRadius = kvac * sin;
         var zolz = new Func<(int H, int K, int L), bool>(x => x.H * q.Axis.U + x.K * q.Axis.V + x.L * q.Axis.W == 0);
-        var nearest = Enumerable.Range(0, nB).Where(j => hkl[j] != (0, 0, 0) && zolz(hkl[j])).OrderBy(j => Math.Sqrt(gxy[j][0] * gxy[j][0] + gxy[j][1] * gxy[j][1])).DefaultIfEmpty(-1).First();
         var hexLabels = q.ZoneInput.Length == 4;
         string label((int H, int K, int L) x) => hexLabels ? $"{x.H} {x.K} {-(x.H + x.K)} {x.L}" : $"{x.H} {x.K} {x.L}";
-        if (nearest >= 0)
-        {
-            var gNear = Math.Sqrt(gxy[nearest][0] * gxy[nearest][0] + gxy[nearest][1] * gxy[nearest][1]);
-            if (gNear < 2 * diskRadius)
+        // 261211Cl 変更 (codex2 査読 #1・#2): 円盤の中心と半径は画面 (FormDiffractionSimulatorCBED.setDisks) と同じ投影。カメラ長 1 の平面で中心 = (gX, gY) / (k − gZ)、
+        //   半径 = tan α。図はそれを k 倍して 1/nm の目盛りにする (0 次ラウエ帯では g と同じ、高次ラウエ帯の円盤は k/(k − gZ) だけ外へ)。
+        //   重なりは表示する全円盤の組で判定する (以前は 000 と最も近い 0 次ラウエ帯の 1 組だけ)
+        var proj = r.Beams.Select(b => new[] { b.Vec.X * kvac / (kvac - b.Vec.Z), b.Vec.Y * kvac / (kvac - b.Vec.Z) }).ToArray();
+        var projRadius = kvac * Math.Tan(q.ConvergenceMrad / 1000);
+        (int A, int B, double D) closest = (-1, -1, double.PositiveInfinity);
+        for (int a = 0; a < nB; a++)
+            for (int c = a + 1; c < nB; c++)
             {
-                var braggMrad = Math.Asin(gNear / kvac / 2) * 1000;
-                notes.Add(new McpNote("DISKS_OVERLAP",
-                    $"The disks overlap: the convergence semi-angle {q.ConvergenceMrad:0.###} mrad exceeds the Bragg angle {braggMrad:0.###} mrad of ({label(hkl[nearest])}). The pattern shows one disk where disks overlap; the table and disks.npy keep every disk whole.",
-                    $"円盤が重なっています: 収束半角 {q.ConvergenceMrad:0.###} mrad が ({label(hkl[nearest])}) の Bragg 角 {braggMrad:0.###} mrad を超えています。図は重なる所に 1 つの円盤だけを描きます。表と disks.npy には各円盤の全体が残ります。"));
+                double dx = proj[a][0] - proj[c][0], dy = proj[a][1] - proj[c][1], d = Math.Sqrt(dx * dx + dy * dy);
+                if (d < closest.D) closest = (a, c, d);
             }
+        if (closest.A >= 0 && closest.D < 2 * projRadius)
+        {
+            var sepMrad = Math.Atan(closest.D / kvac) * 1000;
+            notes.Add(new McpNote("DISKS_OVERLAP",
+                $"The disks overlap: ({label(hkl[closest.A])}) and ({label(hkl[closest.B])}) are {sepMrad:0.###} mrad apart, less than twice the convergence semi-angle {q.ConvergenceMrad:0.###} mrad. Where disks overlap, pattern.png shows the sum of their intensities (as the ReciPro window does); disks.csv and disks.npy keep each disk's own intensity.",
+                $"円盤が重なっています: ({label(hkl[closest.A])}) と ({label(hkl[closest.B])}) の中心は {sepMrad:0.###} mrad 離れ、収束半角 {q.ConvergenceMrad:0.###} mrad の 2 倍より近い。重なる所の pattern.png は各円盤の強度の和です (ReciPro の画面と同じ)。disks.csv と disks.npy は円盤ごとの強度です。"));
         }
 
         // 成果物
@@ -242,16 +254,19 @@ internal static class CbedCalculation
         var name = q.Crystal.Record.name?.Trim();
         var artifacts = new List<McpArtifact>();
         var last = nT - 1;
-        var (patternPng, window, hidden) = DrawPattern(r.Disks[last], div, sin, kvac, hkl, gxy, mean.Select(m => m[last]).ToArray(), label, zolz,
+        // var (patternPng, window, hidden) = DrawPattern(r.Disks[last], div, sin, kvac, hkl, gxy, mean.Select(m => m[last]).ToArray(), label, zolz, // 261211Cl 変更前
+        var (patternPng, window, hidden) = DrawPattern(r.Disks[last], div, projRadius, hkl, proj, mean.Select(m => m[last]).ToArray(), label, zolz, // 261211Cl 変更: 画面と同じ投影
             $"{name}  {zoneText}  {q.VoltageKv:0.###} kV  α = {q.ConvergenceMrad:0.###} mrad  t = {q.Thicknesses[last]:0.###} nm");
         artifacts.Add(ResultStore.Write(dir, "pattern", "figure", "image/png", "pattern.png", patternPng,
-            new JsonObject { ["thickness_nm"] = q.Thicknesses[last], ["description"] = $"CBED pattern, gray level ∝ intensity^0.5 (common to all disks); |g| ≤ {window:0.##} nm⁻¹ shown; labels on the strongest disks." }));
+            // new JsonObject { ["thickness_nm"] = q.Thicknesses[last], ["description"] = $"CBED pattern, gray level ∝ intensity^0.5 (common to all disks); |g| ≤ {window:0.##} nm⁻¹ shown; labels on the strongest disks." })); // 261211Cl 変更前
+            new JsonObject { ["thickness_nm"] = q.Thicknesses[last], ["description"] = $"CBED pattern, gray level ∝ intensity^0.5 (common to all disks); disk centers k·(g_x, g_y)/(k − g_z) and radius k·tan(alpha) as in the ReciPro window; |g| ≤ {window:0.##} nm⁻¹ shown; overlaps show the sum of intensities; labels on the strongest disks." })); // 261211Cl 変更
         var zero = Array.FindIndex(hkl, x => x == (0, 0, 0));
         if (zero >= 0)
             artifacts.Add(ResultStore.Write(dir, "bright_field", "figure", "image/png", "bright_field.png",
                 DrawBrightField(r.Disks, zero, div, q.Thicknesses, $"{name}  {zoneText}  000 disk"),
                 new JsonObject { ["description"] = "The 000 (bright-field) disk at each thickness, linear gray scale with one maximum for all thicknesses." }));
-        artifacts.Add(ResultStore.Write(dir, "disks", "data", "application/x-npy", "disks.npy", ResultStore.Npy(cube, [nT, nB, div, div]),
+        // artifacts.Add(ResultStore.Write(dir, "disks", "data", "application/x-npy", "disks.npy", ResultStore.Npy(cube, [nT, nB, div, div]), // 261211Cl 変更前 (codex2 査読 #6: 配列全体の写しを作っていた)
+        artifacts.Add(ResultStore.WriteNpy(dir, "disks", "data", "disks.npy", cube, [nT, nB, div, div],
             new JsonObject
             {
                 ["shape"] = new JsonArray(nT, nB, div, div), ["dtype"] = "float32",
@@ -281,7 +296,8 @@ internal static class CbedCalculation
             ["thickness_points"] = nT,
             ["thickness_nm_first"] = q.Thicknesses[0],
             ["thickness_nm_last"] = q.Thicknesses[^1],
-            ["intensity_definition"] = "|psi_g|^2 for a unit incident amplitude in each incident direction; mean_intensity averages it over the probe cone.",
+            // ["intensity_definition"] = "|psi_g|^2 for a unit incident amplitude in each incident direction; mean_intensity averages it over the probe cone.", // 261211Cl 変更前
+            ["intensity_definition"] = "|psi_g|^2 for a unit incident amplitude in each incident direction; mean_intensity averages it with equal weights over the computed directions (the points of the square grid inside the circle; on a coarse grid they need not lie within the convergence semi-angle).",
             ["index_note"] = hexLabels ? "Table indices are (h k l); the four-index form is (h k i l) with i = -(h+k)." : null,
             ["symmetry_used"] = string.IsNullOrEmpty(r.SymmetryDetail) ? null : r.SymmetryDetail,
             ["disk_grouping"] = $"Disks whose mean intensities agree at every thickness within {groupTolerance:P0} of the strongest diffracted disk share one entry (same_intensity_hkl); the square grid of directions breaks 3- and 6-fold symmetry slightly. The table keeps every disk.",
@@ -299,7 +315,8 @@ internal static class CbedCalculation
             + $", {q.VoltageKv.ToString(inv)} kV, convergence {q.ConvergenceMrad.ToString(inv)} mrad ({nIn:#,0} directions), {nB} beams, "
             + (nT == 1 ? $"thickness {q.Thicknesses[0].ToString(inv)} nm." : $"{nT} thicknesses {q.Thicknesses[0].ToString(inv)}–{q.Thicknesses[^1].ToString(inv)} nm.")
             + (zero >= 0 ? $" Bright-field disk mean {mean[zero][^1].ToString("0.####", inv)} at the last thickness." : "")
-            + " Strongest diffracted disks (mean over the cone): " + string.Join(", ", groups.Select(gr => $"({label(hkl[gr[0]])})" + (gr.Count > 1 ? $" and {gr.Count - 1} equivalent" : "")
+            // + " Strongest diffracted disks (mean over the cone): " + string.Join(", ", groups.Select(gr => $"({label(hkl[gr[0]])})" + (gr.Count > 1 ? $" and {gr.Count - 1} equivalent" : "") // 261211Cl 変更前 (codex2 査読: 等価とは確かめていない)
+            + " Strongest diffracted disks (mean over the cone): " + string.Join(", ", groups.Select(gr => $"({label(hkl[gr[0]])})" + (gr.Count > 1 ? $" and {gr.Count - 1} more of the same mean intensity" : "")
                 + $" max {maxOf[gr[0]].ToString("0.####", inv)} at {q.Thicknesses[Array.IndexOf(mean[gr[0]], maxOf[gr[0]])].ToString(inv)} nm")) + ".";
 
         // manifest (最後に確定)
@@ -334,7 +351,8 @@ internal static class CbedCalculation
                 {
                     ["method"] = "Bloch wave (BetheMethod.RunCBED), one eigen solution per incident direction",
                     ["beam_selection_requested"] = r.Requested.ToString(), ["beam_selection_used"] = r.Used.ToString(),
-                    ["solver"] = r.Solver, ["threads"] = BetheMethod.EigenEnabled ? threads : Environment.ProcessorCount,
+                    // ["solver"] = r.Solver, ["threads"] = BetheMethod.EigenEnabled ? threads : Environment.ProcessorCount, // 261211Cl 変更前
+                    ["solver"] = r.Solver, ["threads"] = threads, // 261211Cl 変更 (円盤の組み立ての並列は核が全 CPU で行う)
                     ["zone_axis_symmetry"] = string.IsNullOrEmpty(r.SymmetryDetail) ? "not used" : r.SymmetryDetail,
                     ["elastic_ion_model"] = BetheMethod.ElasticIonModel.ToString(),
                     ["elastic_factor_table"] = BetheMethod.ElasticFactorTable.ToString(),
@@ -349,21 +367,25 @@ internal static class CbedCalculation
             ["notes"] = new JsonArray([.. notes.Select(n => (JsonNode)n.ToJson())]),
             ["artifacts"] = new JsonArray([.. artifacts.Select(a => (JsonNode)a.ToJson())]),
         };
-        ResultStore.CommitManifest(dir, manifest);
-        artifacts.Add(new McpArtifact("manifest", "manifest", "application/json", "manifest.json", new FileInfo(Path.Combine(dir, "manifest.json")).Length, null));
-        return new McpJobs.Output(summary, artifacts, table, notes);
+        // ResultStore.CommitManifest(dir, manifest); // 261211Cl 変更前 (codex2 査読 #5: manifest は取消の受付と同じ鍵の中で McpJobs が確定する)
+        // artifacts.Add(new McpArtifact("manifest", "manifest", "application/json", "manifest.json", new FileInfo(Path.Combine(dir, "manifest.json")).Length, null));
+        // return new McpJobs.Output(summary, artifacts, table, notes); // 261211Cl 変更前
+        return new McpJobs.Output(summary, artifacts, table, notes, manifest); // 261211Cl 変更
     }
 
     #region 図
     /// <summary>CBED の図 (論理 320×340、黒地に灰色)。灰色の濃さ ∝ 強度^0.5 (全円盤で共通の最大)。重なる所は核の重なりの処理 (Amplitudes) に従い 1 つの円盤だけ。
     /// 縮尺は 0 次ラウエ帯の強い 24 枚の円盤が入る範囲。強い円盤に指数</summary>
-    static (byte[] Png, double Window, int Hidden) DrawPattern(BetheMethod.CBED_Disk[] disks, int div, double sinAlpha, double kvac, (int H, int K, int L)[] hkl, double[][] gxy, double[] meanI,
+    // static (byte[] Png, double Window, int Hidden) DrawPattern(BetheMethod.CBED_Disk[] disks, int div, double sinAlpha, double kvac, (int H, int K, int L)[] hkl, double[][] gxy, double[] meanI, // 261211Cl 変更前
+    /// <param name="gxy">261211Cl 変更: 円盤の中心 (画面と同じ投影 k·(gX, gY)/(k − gZ)、1/nm)</param>
+    /// <param name="rDisk">261211Cl 変更: 円盤の半径 k·tan α (1/nm)</param>
+    static (byte[] Png, double Window, int Hidden) DrawPattern(BetheMethod.CBED_Disk[] disks, int div, double rDisk, (int H, int K, int L)[] hkl, double[][] gxy, double[] meanI,
         Func<(int H, int K, int L), string> label, Func<(int H, int K, int L), bool> zolz, string title)
     {
         const float W = 320, H = 340, top = 24, size = 300;
         var S = SaedCalculation.Scale;
         int bw = (int)(W * S), bh = (int)(H * S), side = (int)(size * S), x0 = (int)((W - size) / 2 * S), y0 = (int)(top * S);
-        double rDisk = kvac * sinAlpha;
+        // double rDisk = kvac * sinAlpha; // 261211Cl 変更前 (引数へ)
         double gLen(int j) => Math.Sqrt(gxy[j][0] * gxy[j][0] + gxy[j][1] * gxy[j][1]);
         var maxDiff = Enumerable.Range(0, hkl.Length).Where(j => hkl[j] != (0, 0, 0)).Select(j => meanI[j]).DefaultIfEmpty(0).Max();
         var window = Enumerable.Range(0, hkl.Length).Where(j => hkl[j] != (0, 0, 0) && zolz(hkl[j]) && meanI[j] >= 1e-3 * maxDiff)

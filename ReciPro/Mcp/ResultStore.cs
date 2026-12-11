@@ -74,28 +74,70 @@ internal static class ResultStore
     {
         var inv = System.Globalization.CultureInfo.InvariantCulture;
         var sb = new StringBuilder();
-        sb.AppendJoin(',', table.Columns.Select(c => string.IsNullOrEmpty(c.Unit) ? c.Name : $"{c.Name} ({c.Unit})")).Append('\n');
+        // sb.AppendJoin(',', table.Columns.Select(c => string.IsNullOrEmpty(c.Unit) ? c.Name : $"{c.Name} ({c.Unit})")).Append('\n'); // 261211Cl 変更前 (codex2 査読: コンマを含む欄を引用していなかった)
+        // foreach (var r in table.Rows)
+        //     sb.AppendJoin(',', r.Select(v => v switch { double d => d.ToString("R", inv), IFormattable f => f.ToString(null, inv), _ => v?.ToString() })).Append('\n');
+        // 261211Cl 変更: RFC 4180 の引用 (コンマ・二重引用符・改行を含む欄は "…" で囲み、" は "" に)
+        static string quote(string s) => s != null && s.AsSpan().IndexOfAny(",\"\r\n") >= 0 ? "\"" + s.Replace("\"", "\"\"") + "\"" : s;
+        sb.AppendJoin(',', table.Columns.Select(c => quote(string.IsNullOrEmpty(c.Unit) ? c.Name : $"{c.Name} ({c.Unit})"))).Append('\n');
         foreach (var r in table.Rows)
-            sb.AppendJoin(',', r.Select(v => v switch { double d => d.ToString("R", inv), IFormattable f => f.ToString(null, inv), _ => v?.ToString() })).Append('\n');
+            sb.AppendJoin(',', r.Select(v => quote(v switch { double d => d.ToString("R", inv), IFormattable f => f.ToString(null, inv), _ => v?.ToString() }))).Append('\n');
         var meta = new JsonObject { ["columns"] = new JsonArray([.. table.Columns.Select(c => (JsonNode)new JsonObject { ["name"] = c.Name, ["type"] = c.Type, ["unit"] = c.Unit })]), ["rows"] = table.Rows.Count };
         return Write(dir, id, "table", "text/csv", fileName, Encoding.UTF8.GetBytes(sb.ToString()), meta);
     }
 
-    /// <summary>261211Cl 追加: NumPy の .npy (版 1.0、little-endian、C の順) のバイト列。data は float[] か double[]</summary>
-    public static byte[] Npy(Array data, int[] shape)
+    // 261211Cl 変更前 (codex2 査読 #6: 配列全体のバイト列の写しを作っていた。WriteNpy へ)
+    // /// <summary>261211Cl 追加: NumPy の .npy (版 1.0、little-endian、C の順) のバイト列。data は float[] か double[]</summary>
+    // public static byte[] Npy(Array data, int[] shape)
+    // {
+    //     var (descr, size) = data switch { float[] => ("<f4", 4), double[] => ("<f8", 8), _ => throw new ArgumentException("float[] or double[]", nameof(data)) };
+    //     if (shape.Aggregate(1L, (a, b) => a * b) != data.Length) throw new ArgumentException("shape does not match the data length", nameof(shape));
+    //     if (!BitConverter.IsLittleEndian) throw new PlatformNotSupportedException("big-endian");
+    //     var header = $"{{'descr': '{descr}', 'fortran_order': False, 'shape': ({string.Join(", ", shape)}{(shape.Length == 1 ? "," : "")}), }}";
+    //     header += new string(' ', (64 - (10 + header.Length + 1) % 64) % 64) + "\n"; // 頭の長さ (改行まで) を 64 の倍数に
+    //     var head = Encoding.ASCII.GetBytes(header);
+    //     var bytes = new byte[10 + head.Length + (long)data.Length * size];
+    //     bytes[0] = 0x93; "NUMPY"u8.CopyTo(bytes.AsSpan(1)); bytes[6] = 1; bytes[7] = 0;
+    //     BitConverter.TryWriteBytes(bytes.AsSpan(8), (ushort)head.Length);
+    //     head.CopyTo(bytes, 10);
+    //     Buffer.BlockCopy(data, 0, bytes, 10 + head.Length, data.Length * size);
+    //     return bytes;
+    // }
+
+    /// <summary>261211Cl 追加: NumPy の .npy (版 1.0、little-endian、C の順) を書く。data は float[] か double[]。頭と本体を少しずつ書き、ハッシュも書きながら取る
+    /// (配列全体の写しを作らない)。書き終えてから正式の名にする</summary>
+    public static McpArtifact WriteNpy(string dir, string id, string role, string fileName, Array data, int[] shape, JsonObject meta = null)
     {
-        var (descr, size) = data switch { float[] => ("<f4", 4), double[] => ("<f8", 8), _ => throw new ArgumentException("float[] or double[]", nameof(data)) };
-        if (shape.Aggregate(1L, (a, b) => a * b) != data.Length) throw new ArgumentException("shape does not match the data length", nameof(shape));
+        var descr = data switch { float[] => "<f4", double[] => "<f8", _ => throw new ArgumentException("float[] or double[]", nameof(data)) };
+        if (shape.Aggregate(1L, (a, b) => a * b) != data.LongLength) throw new ArgumentException("shape does not match the data length", nameof(shape));
         if (!BitConverter.IsLittleEndian) throw new PlatformNotSupportedException("big-endian");
         var header = $"{{'descr': '{descr}', 'fortran_order': False, 'shape': ({string.Join(", ", shape)}{(shape.Length == 1 ? "," : "")}), }}";
         header += new string(' ', (64 - (10 + header.Length + 1) % 64) % 64) + "\n"; // 頭の長さ (改行まで) を 64 の倍数に
         var head = Encoding.ASCII.GetBytes(header);
-        var bytes = new byte[10 + head.Length + (long)data.Length * size];
-        bytes[0] = 0x93; "NUMPY"u8.CopyTo(bytes.AsSpan(1)); bytes[6] = 1; bytes[7] = 0;
-        BitConverter.TryWriteBytes(bytes.AsSpan(8), (ushort)head.Length);
-        head.CopyTo(bytes, 10);
-        Buffer.BlockCopy(data, 0, bytes, 10 + head.Length, data.Length * size);
-        return bytes;
+        var pre = new byte[10];
+        pre[0] = 0x93; "NUMPY"u8.CopyTo(pre.AsSpan(1)); pre[6] = 1; pre[7] = 0;
+        BitConverter.TryWriteBytes(pre.AsSpan(8), (ushort)head.Length);
+
+        Directory.CreateDirectory(dir);
+        var final = Path.Combine(dir, fileName);
+        var partial = final + ".partial";
+        using var sha = IncrementalHash.CreateHash(HashAlgorithmName.SHA256);
+        long length;
+        using (var fs = new FileStream(partial, FileMode.CreateNew, FileAccess.Write, FileShare.None, 1 << 20))
+        {
+            void put(ReadOnlySpan<byte> s) { fs.Write(s); sha.AppendData(s); }
+            put(pre); put(head);
+            const int chunk = 1 << 22; // 要素の数
+            for (long o = 0; o < data.LongLength; o += chunk)
+            {
+                var n = (int)Math.Min(chunk, data.LongLength - o);
+                if (data is float[] f) put(MemoryMarshal.AsBytes(f.AsSpan((int)o, n)));
+                else put(MemoryMarshal.AsBytes(((double[])data).AsSpan((int)o, n)));
+            }
+            length = fs.Length;
+        }
+        File.Move(partial, final, overwrite: false);
+        return new McpArtifact(id, role, "application/x-npy", fileName, length, Convert.ToHexStringLower(sha.GetHashAndReset()), meta);
     }
 
     /// <summary>manifest.json を最後に確定する</summary>

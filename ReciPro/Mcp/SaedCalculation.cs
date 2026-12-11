@@ -48,7 +48,7 @@ internal static class SaedCalculation
                   "oneOf": [
                     { "type": "number", "minimum": 0, "maximum": 10000 },
                     { "type": "object",
-                      "properties": { "start": { "type": "number", "minimum": 0, "maximum": 10000 }, "stop": { "type": "number", "minimum": 0, "maximum": 10000 }, "step": { "type": "number", "exclusiveMinimum": 0, "maximum": 10000 } },
+                      "properties": { "start": { "type": "number", "minimum": 0, "maximum": 10000 }, "stop": { "type": "number", "minimum": 0, "maximum": 10000 }, "step": { "type": "number", "minimum": 0.000001, "maximum": 10000 } },
                       "required": ["start", "stop", "step"], "additionalProperties": false }
                   ],
                   "default": 50
@@ -153,9 +153,11 @@ internal static class SaedCalculation
             (int U, int V, int W) axis;
             if (zoneIn.Length == 4)
             {
-                var (a, b, _, _, _, g) = crystal.Record.CellOnlyValue;
-                if (Math.Abs(a - b) > 1e-6 * a || Math.Abs(g - 120) > 1e-6)
-                    throw new McpToolException(new McpError("INVALID_ZONE_AXIS", "Four-index directions need hexagonal axes (a = b, gamma = 120°).", "/zone",
+                // var (a, b, _, _, _, g) = crystal.Record.CellOnlyValue; // 261211Cl 変更前 (codex2 査読: α・β を見ていなかった)
+                // if (Math.Abs(a - b) > 1e-6 * a || Math.Abs(g - 120) > 1e-6)
+                var (a, b, _, al, be, g) = crystal.Record.CellOnlyValue;
+                if (Math.Abs(a - b) > 1e-6 * a || Math.Abs(g - 120) > 1e-6 || Math.Abs(al - 90) > 1e-6 || Math.Abs(be - 90) > 1e-6)
+                    throw new McpToolException(new McpError("INVALID_ZONE_AXIS", "Four-index directions need hexagonal axes (a = b, alpha = beta = 90°, gamma = 120°).", "/zone",
                         Expected: "[u,v,w]"));
                 if (zoneIn[0] + zoneIn[1] + zoneIn[2] != 0)
                 {
@@ -175,6 +177,11 @@ internal static class SaedCalculation
             if (upIn != null && (upIn.All(x => x == 0) || upIn[0] * axis.U + upIn[1] * axis.V + upIn[2] * axis.W != 0))
                 throw new McpToolException(new McpError("INVALID_UP_PLANE", $"The plane ({string.Join(" ", upIn)}) does not contain the zone axis [{axis.U} {axis.V} {axis.W}].", "/up_hkl",
                     Expected: "non-zero (hkl) with hu+kv+lw=0"));
+            if (upIn == null) // 261211Cl 追加 (codex2 査読): 自動で選んだ面を注記に指数で
+            {
+                var (_, upAuto) = CrystalOrientation.FromZoneAxis(crystal.CreateCrystal(), axis, default);
+                addDefault($"up plane ({upAuto.H} {upAuto.K} {upAuto.L}) by the rule of the ReciPro window", $"上向きの面 ({upAuto.H} {upAuto.K} {upAuto.L}) (画面と同じ則)");
+            }
         return (zoneIn, axis, upIn);
     }
 
@@ -185,17 +192,21 @@ internal static class SaedCalculation
         _ when en.EndsWith("beams (Bloch waves)") => $"ビーム (Bloch 波) {DefaultBeams} 本",
         _ when en.StartsWith("thickness") => $"厚さ {DefaultThicknessNm} nm",
         _ when en.StartsWith("g_max") => $"|g| の上限 {DefaultGMax} nm⁻¹", // 261211Cl
+        _ when en.StartsWith("up plane") => "上向きの面 " + en[9..(en.IndexOf(')') + 1)] + " (画面と同じ則)", // 261211Cl 追加
         _ => en,
     };
 
     /// <summary>{start, stop, step} の各点 (端を含む)。点の数は 10 進の値で決める (2 進の丸めで 1 点ずれない)</summary>
     // static double[] ThicknessSeries(JsonElement t) // 261211Cl 変更前
-    internal static double[] ThicknessSeries(JsonElement t, int maxPoints = MaxThicknessPoints) // 261211Cl 変更: CBED・HAADF と共有し、点の上限を道具ごとに
+    // internal static double[] ThicknessSeries(JsonElement t, int maxPoints = MaxThicknessPoints) // 261211Cl 変更: CBED・HAADF と共有し、点の上限を道具ごとに // 261211Cl 変更前 (codex2 査読)
+    /// <summary>261211Cl 変更 (codex2 査読): 厚さの上限 maxNm と、0 を許すか (positive) を道具ごとに単値と同じにする。刻みは 1e-6 nm 以上 (decimal で 0 にならない)</summary>
+    internal static double[] ThicknessSeries(JsonElement t, int maxPoints = MaxThicknessPoints, double maxNm = 10000, bool positive = false)
     {
         foreach (var p in t.EnumerateObject())
             if (p.Name is not ("start" or "stop" or "step"))
                 throw new McpToolException(new McpError("UNKNOWN_ARGUMENT", $"Unknown field '{p.Name}' in thickness_nm.", "/thickness_nm/" + p.Name, Expected: "start, stop, step"));
-        double get(string n) => t.TryGetProperty(n, out var v) ? McpArgs.NumberOf(v, "thickness_nm/" + n, 0, 10000, minExclusive: n == "step")
+        // double get(string n) => t.TryGetProperty(n, out var v) ? McpArgs.NumberOf(v, "thickness_nm/" + n, 0, 10000, minExclusive: n == "step") // 261211Cl 変更前
+        double get(string n) => t.TryGetProperty(n, out var v) ? (n == "step" ? McpArgs.NumberOf(v, "thickness_nm/step", 1e-6, maxNm) : McpArgs.NumberOf(v, "thickness_nm/" + n, 0, maxNm, minExclusive: positive))
             : throw new McpToolException(new McpError("MISSING_ARGUMENT", $"thickness_nm.{n} is required.", "/thickness_nm/" + n));
         decimal start = (decimal)get("start"), stop = (decimal)get("stop"), step = (decimal)get("step");
         if (stop < start) throw new McpToolException(new McpError("INVALID_ARGUMENT", "thickness_nm.stop must not be smaller than start.", "/thickness_nm/stop"));
@@ -388,9 +399,10 @@ internal static class SaedCalculation
             ["notes"] = new JsonArray([.. notes.Select(n => (JsonNode)n.ToJson())]),
             ["artifacts"] = new JsonArray([.. artifacts.Select(a => (JsonNode)a.ToJson())]),
         };
-        ResultStore.CommitManifest(dir, manifest);
-        artifacts.Add(new McpArtifact("manifest", "manifest", "application/json", "manifest.json", new FileInfo(Path.Combine(dir, "manifest.json")).Length, null));
-        return new McpJobs.Output(summary, artifacts, table, notes);
+        // ResultStore.CommitManifest(dir, manifest); // 261211Cl 変更前 (codex2 査読 #5: manifest は取消の受付と同じ鍵の中で McpJobs が確定する)
+        // artifacts.Add(new McpArtifact("manifest", "manifest", "application/json", "manifest.json", new FileInfo(Path.Combine(dir, "manifest.json")).Length, null));
+        // return new McpJobs.Output(summary, artifacts, table, notes); // 261211Cl 変更前
+        return new McpJobs.Output(summary, artifacts, table, notes, manifest); // 261211Cl 変更
     }
 
     /// <summary>261211Cl 追加: 運動学の SAED。0 次ラウエ帯 (hu+kv+lw = 0) の反射のうち |g| ≤ g_max のものについて、電子線の構造因子 |F_g|² と励起誤差を返す。
@@ -535,10 +547,11 @@ internal static class SaedCalculation
             ["notes"] = new JsonArray([.. notes.Select(n => (JsonNode)n.ToJson())]),
             ["artifacts"] = new JsonArray([.. artifacts.Select(a => (JsonNode)a.ToJson())]),
         };
-        ResultStore.CommitManifest(dir, manifest);
-        artifacts.Add(new McpArtifact("manifest", "manifest", "application/json", "manifest.json", new FileInfo(Path.Combine(dir, "manifest.json")).Length, null));
+        // ResultStore.CommitManifest(dir, manifest); // 261211Cl 変更前 (codex2 査読 #5: manifest は取消の受付と同じ鍵の中で McpJobs が確定する)
+        // artifacts.Add(new McpArtifact("manifest", "manifest", "application/json", "manifest.json", new FileInfo(Path.Combine(dir, "manifest.json")).Length, null));
         job.Progress("done", 1, 1);
-        return new McpJobs.Output(summary, artifacts, table, notes);
+        // return new McpJobs.Output(summary, artifacts, table, notes); // 261211Cl 変更前
+        return new McpJobs.Output(summary, artifacts, table, notes, manifest); // 261211Cl 変更
     }
 
     #region 図 (論理 400×300 などの大きさを 3 倍で描く)

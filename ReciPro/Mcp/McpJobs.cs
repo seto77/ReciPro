@@ -38,14 +38,33 @@ internal sealed class McpJob
 
     public void Progress(string stage, int completed, int? total) { lock (gate) (Stage, Completed, Total) = (stage, completed, total); }
     public void MarkRunning() { lock (gate) { if (State == "queued") State = "running"; } Watch.Start(); }
-    public void Succeed(JsonObject summary, IReadOnlyList<McpArtifact> artifacts, McpTable table, IReadOnlyList<McpNote> notes)
-    { lock (gate) (Summary, Artifacts, Table, Notes, State, Stage) = (summary, artifacts, table, notes, "succeeded", "done"); Watch.Stop(); }
+    // public void Succeed(JsonObject summary, IReadOnlyList<McpArtifact> artifacts, McpTable table, IReadOnlyList<McpNote> notes) // 261211Cl 変更前 (codex2 査読 #5)
+    // { lock (gate) (Summary, Artifacts, Table, Notes, State, Stage) = (summary, artifacts, table, notes, "succeeded", "done"); Watch.Stop(); }
+    /// <summary>261211Cl 追加 (codex2 査読 #5): 成功の確定。取消の受付 (RequestCancel) と同じ鍵の中で、まだ running のときだけ commit (manifest を正式の名で書く) を呼んで成功にする。
+    /// 取消が先に来ていれば何も公開せず false (取消済みの仕事のフォルダーに成功の manifest を残さない)</summary>
+    public bool TrySucceed(JsonObject summary, IReadOnlyList<McpArtifact> artifacts, McpTable table, IReadOnlyList<McpNote> notes, Action commit)
+    {
+        lock (gate)
+        {
+            if (State != "running" || Cts.IsCancellationRequested) return false;
+            commit?.Invoke();
+            (Summary, Artifacts, Table, Notes, State, Stage) = (summary, artifacts, table, notes, "succeeded", "done");
+        }
+        Watch.Stop();
+        return true;
+    }
     public void Fail(McpError e) { lock (gate) (Error, State, Stage) = (e, "failed", "failed"); Watch.Stop(); }
     public void MarkCancelled() { lock (gate) (State, Stage) = ("cancelled", "cancelled"); Watch.Stop(); }
     public void RequestCancel()
     {
-        lock (gate) { if (State is "queued" or "running") State = "cancelling"; }
-        Cts.Cancel();
+        // lock (gate) { if (State is "queued" or "running") State = "cancelling"; } // 261211Cl 変更前 (codex2 査読 #5)
+        // Cts.Cancel();
+        lock (gate) // 261211Cl 変更: 確定 (TrySucceed) と同じ鍵の中で取消を受ける。確定した後の取消は何もしない
+        {
+            if (State is not ("queued" or "running")) return;
+            State = "cancelling";
+            Cts.Cancel();
+        }
     }
 
     public JsonObject StatusJson()
@@ -71,7 +90,9 @@ internal static class McpJobs
     static readonly SemaphoreSlim oneAtATime = new(1, 1);
 
     /// <summary>仕事の本体が返すもの</summary>
-    internal sealed record Output(JsonObject Summary, List<McpArtifact> Artifacts, McpTable Table, List<McpNote> Notes);
+    // internal sealed record Output(JsonObject Summary, List<McpArtifact> Artifacts, McpTable Table, List<McpNote> Notes); // 261211Cl 変更前 (codex2 査読 #5)
+    /// <summary>Manifest は McpJobs が成功の確定と同じ鍵の中で書く (null なら書かない)</summary>
+    internal sealed record Output(JsonObject Summary, List<McpArtifact> Artifacts, McpTable Table, List<McpNote> Notes, JsonObject Manifest = null);
 
     public static McpJob Start(string tool, string origin, Func<McpJob, CancellationToken, Output> work)
     {
@@ -89,7 +110,14 @@ internal static class McpJobs
                     job.MarkRunning();
                     var o = work(job, ct);
                     ct.ThrowIfCancellationRequested();
-                    job.Succeed(o.Summary, o.Artifacts, o.Table, o.Notes);
+                    // job.Succeed(o.Summary, o.Artifacts, o.Table, o.Notes); // 261211Cl 変更前 (codex2 査読 #5)
+                    var arts = o.Artifacts;
+                    if (!job.TrySucceed(o.Summary, arts, o.Table, o.Notes, o.Manifest == null ? null : () =>
+                        {
+                            ResultStore.CommitManifest(job.Directory, o.Manifest);
+                            arts.Add(new McpArtifact("manifest", "manifest", "application/json", "manifest.json", new FileInfo(Path.Combine(job.Directory, "manifest.json")).Length, null));
+                        }))
+                        throw new OperationCanceledException(ct);
                 }
                 finally { oneAtATime.Release(); }
             }
@@ -109,7 +137,9 @@ internal static class McpJobs
 
     /// <summary>261211Cl 追加: 1 つの仕事が使う並列の本数の上限 (設計 §4 の初期案 max(1, min(4, 論理 CPU 数 / 2)))。
     /// 環境変数 RECIPRO_MCP_THREADS (正の整数) で変えられる。作者は複数の計算を並行して走らせるので、既定は控えめにする</summary>
-    public static int ThreadCap => int.TryParse(Environment.GetEnvironmentVariable("RECIPRO_MCP_THREADS"), out var n) && n > 0 ? n
+    // public static int ThreadCap => int.TryParse(Environment.GetEnvironmentVariable("RECIPRO_MCP_THREADS"), out var n) && n > 0 ? n // 261211Cl 変更前 (codex2 査読 #8: 513 で STEM の PLINQ が落ちる)
+    //     : Math.Max(1, Math.Min(4, Environment.ProcessorCount / 2));
+    public static int ThreadCap => int.TryParse(Environment.GetEnvironmentVariable("RECIPRO_MCP_THREADS"), out var n) && n > 0 ? Math.Min(n, Environment.ProcessorCount) // 261211Cl 変更: 論理 CPU の数まで
         : Math.Max(1, Math.Min(4, Environment.ProcessorCount / 2));
 
     /// <summary>261211Cl 追加: BackgroundWorker で走る核の計算 (CBED・STEM) を始めて、仕事の糸で終わるまで待つ。取消は cancel を呼び、核が止まるのを待ってから

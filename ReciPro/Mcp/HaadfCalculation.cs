@@ -52,7 +52,7 @@ internal static class HaadfCalculation
                   "oneOf": [
                     { "type": "number", "exclusiveMinimum": 0, "maximum": 1000 },
                     { "type": "object",
-                      "properties": { "start": { "type": "number", "exclusiveMinimum": 0, "maximum": 1000 }, "stop": { "type": "number", "exclusiveMinimum": 0, "maximum": 1000 }, "step": { "type": "number", "exclusiveMinimum": 0, "maximum": 1000 } },
+                      "properties": { "start": { "type": "number", "exclusiveMinimum": 0, "maximum": 1000 }, "stop": { "type": "number", "exclusiveMinimum": 0, "maximum": 1000 }, "step": { "type": "number", "minimum": 0.000001, "maximum": 1000 } },
                       "required": ["start", "stop", "step"], "additionalProperties": false }
                   ],
                   "default": 20
@@ -120,8 +120,9 @@ internal static class HaadfCalculation
         else
         {
             var t = args.Raw("thickness_nm");
-            thicknesses = t.ValueKind == JsonValueKind.Object ? SaedCalculation.ThicknessSeries(t, MaxThicknessPoints) : [McpArgs.NumberOf(t, "thickness_nm", 0, 1000, minExclusive: true)];
-            if (thicknesses[0] <= 0) throw new McpToolException(new McpError("INVALID_ARGUMENT", "thickness_nm must be positive.", "/thickness_nm"));
+            // thicknesses = t.ValueKind == JsonValueKind.Object ? SaedCalculation.ThicknessSeries(t, MaxThicknessPoints) : [McpArgs.NumberOf(t, "thickness_nm", 0, 1000, minExclusive: true)]; // 261211Cl 変更前 (codex2 査読: 系列だけ 1000 nm を超えられた)
+            // if (thicknesses[0] <= 0) throw new McpToolException(new McpError("INVALID_ARGUMENT", "thickness_nm must be positive.", "/thickness_nm"));
+            thicknesses = t.ValueKind == JsonValueKind.Object ? SaedCalculation.ThicknessSeries(t, MaxThicknessPoints, 1000, positive: true) : [McpArgs.NumberOf(t, "thickness_nm", 0, 1000, minExclusive: true)];
         }
 
         var field = args.Number("field_nm", 0, 20, double.NaN, minExclusive: true);
@@ -135,8 +136,26 @@ internal static class HaadfCalculation
         var defocus = args.Number("defocus_nm", -1000, 1000, 0);
         var cs = args.Number("cs_mm", -10, 10, 0);
         var source = args.Number("source_fwhm_nm", 0, 1, 0);
+        // if (!args.Has("defocus_nm") && !args.Has("cs_mm") && !args.Has("source_fwhm_nm")) // 261211Cl 変更前 (codex2 査読: 1 つだけ指定すると残りの既定が注記から消えた)
+        //     addDefault("an ideal corrected probe (Cs 0, defocus 0, point source)", "理想の補正プローブ (Cs 0・デフォーカス 0・点光源)");
         if (!args.Has("defocus_nm") && !args.Has("cs_mm") && !args.Has("source_fwhm_nm"))
             addDefault("an ideal corrected probe (Cs 0, defocus 0, point source)", "理想の補正プローブ (Cs 0・デフォーカス 0・点光源)");
+        else // 261211Cl 追加: 省いたものを 1 つずつ
+        {
+            if (!args.Has("cs_mm")) addDefault("Cs 0 mm", "Cs 0 mm");
+            if (!args.Has("defocus_nm")) addDefault("defocus 0 nm", "デフォーカス 0 nm");
+            if (!args.Has("source_fwhm_nm")) addDefault("point source (source size 0)", "点光源 (光源の大きさ 0)");
+        }
+
+        // 261211Cl 追加 (codex2 査読 #7): 核の作業域の下限の見積もり。核は全スライスの透過係数 16·S·K·N と、固有ベクトル 16·K'·N² (K' = 対称で減らした代表の方向) の
+        //   小さい方の経路を選べる。K' は最大で 1/48 まで減るので、それでも物理メモリの半分を超える要求は走らせても終わらない
+        var dirsInCone = Enumerable.Range(0, division * division).Count(i => { double r = division / 2.0, x = i % division - r + 0.5, y = i / division - r + 0.5; return x * x + y * y <= r * r; });
+        var slices = thicknesses.Sum(t => Math.Ceiling(t / SliceNm));
+        var lowerBound = 16.0 * Math.Min(slices * dirsInCone * beams, dirsInCone / 48.0 * beams * beams);
+        var physical = (double)GC.GetGCMemoryInfo().TotalAvailableMemoryBytes;
+        if (lowerBound > physical / 2)
+            throw new McpToolException(new McpError("TOO_LARGE", $"The calculation needs at least about {lowerBound / (1 << 30):0.#} GiB of working memory ({dirsInCone:#,0} incident directions, {beams} beams, {slices:#,0} slices); this computer has {physical / (1 << 30):0.#} GiB.",
+                "/angular_step_mrad", Suggestion: "Use a larger angular_step_mrad, fewer beams, or fewer or thinner thicknesses."));
 
         if (defaults.Count > 0)
             notes.Add(new McpNote("DEFAULT_APPLIED", $"Defaults used (preset {Preset}): " + string.Join(", ", defaults.Select(d => d.En)) + ".",
@@ -217,9 +236,12 @@ internal static class HaadfCalculation
 
         // 基底の開示 (検出器の中の HOLZ の環の帯が基底に半分も入っていない)
         if (r.Basis is { HolzRingUndercovered: true } basis)
+            // notes.Add(new McpNote("HOLZ_RING_UNDERCOVERED", // 261211Cl 変更前 (codex2 査読: 誤差の向きと大きさは本数からは決まらない。Au で TDS が高めになった例がある)
+            //     $"Few beams of the HOLZ ring reaching the detector are in the basis ({basis.HolzRingText}); the elastic intensity of that ring is missing and the image may be a few percent low. Check by raising beams.",
+            //     $"検出器に届く HOLZ の環のビームが基底にあまり入っていません ({basis.HolzRingText})。その環の弾性の強度が欠け、像が数 % 低めになることがあります。ビームの数を増やして確かめてください。"));
             notes.Add(new McpNote("HOLZ_RING_UNDERCOVERED",
-                $"Few beams of the HOLZ ring reaching the detector are in the basis ({basis.HolzRingText}); the elastic intensity of that ring is missing and the image may be a few percent low. Check by raising beams.",
-                $"検出器に届く HOLZ の環のビームが基底にあまり入っていません ({basis.HolzRingText})。その環の弾性の強度が欠け、像が数 % 低めになることがあります。ビームの数を増やして確かめてください。"));
+                $"Few beams of the HOLZ ring reaching the detector are in the basis ({basis.HolzRingText}); that ring's elastic intensity is missing and the elastic and TDS parts can both be off (often by a few percent, in either direction). Raise beams until the result stops changing.",
+                $"検出器に届く HOLZ の環のビームが基底にあまり入っていません ({basis.HolzRingText})。その環の弾性の強度が欠け、弾性と TDS の両方がずれることがあります (多くは数 %、向きは場合による)。結果が変わらなくなるまでビームの数を増やして確かめてください。"));
 
         // 成果物
         var dir = job.Directory;
@@ -237,7 +259,8 @@ internal static class HaadfCalculation
             DrawImages([(plane(r.ImageBoth, last), "total"), (plane(r.ImageEla, last), "elastic"), (plane(r.ImageTDS, last), "TDS")], n, q.PixelNm,
                 $"{name}  {zoneText}  t = {q.Thicknesses[last].ToString("0.###", inv)} nm"),
             new JsonObject { ["thickness_nm"] = q.Thicknesses[last], ["description"] = "Total, elastic and TDS parts at the last thickness; each panel has its own minimum-maximum stretch." }));
-        artifacts.Add(ResultStore.Write(dir, "images", "data", "application/x-npy", "haadf.npy", ResultStore.Npy(cube, [nT, 3, n, n]),
+        // artifacts.Add(ResultStore.Write(dir, "images", "data", "application/x-npy", "haadf.npy", ResultStore.Npy(cube, [nT, 3, n, n]), // 261211Cl 変更前 (codex2 査読 #6)
+        artifacts.Add(ResultStore.WriteNpy(dir, "images", "data", "haadf.npy", cube, [nT, 3, n, n],
             new JsonObject
             {
                 ["shape"] = new JsonArray(nT, 3, n, n), ["dtype"] = "float64",
@@ -321,6 +344,13 @@ internal static class HaadfCalculation
                 {
                     ["method"] = "Bloch wave (BetheMethod.RunSTEM): elastic image plus thermal diffuse scattering (TDS) from the absorptive potential, integrated over the detector",
                     ["threads"] = threads,
+                    // 261211Cl 追加 (codex2 査読): 核の TDS の積分を変える研究用の環境変数 (空 = 既定。深さの位相あり・方位角 48 点の周期則)
+                    ["environment"] = new JsonObject
+                    {
+                        ["RECIPRO_STEM_TDS_ZPHASE"] = Environment.GetEnvironmentVariable("RECIPRO_STEM_TDS_ZPHASE"),
+                        ["RECIPRO_STEM_TDS_PHI"] = Environment.GetEnvironmentVariable("RECIPRO_STEM_TDS_PHI"),
+                        ["RECIPRO_STEM_ALLSLICE"] = Environment.GetEnvironmentVariable("RECIPRO_STEM_ALLSLICE"),
+                    },
                     ["basis"] = b?.DetailText,
                     ["incident_directions_used"] = r.IncidentDirectionCount,
                     ["zone_axis_symmetry"] = string.IsNullOrEmpty(r.SymmetryDetail) ? "not used" : r.SymmetryDetail,
@@ -338,9 +368,10 @@ internal static class HaadfCalculation
             ["notes"] = new JsonArray([.. notes.Select(x => (JsonNode)x.ToJson())]),
             ["artifacts"] = new JsonArray([.. artifacts.Select(a => (JsonNode)a.ToJson())]),
         };
-        ResultStore.CommitManifest(dir, manifest);
-        artifacts.Add(new McpArtifact("manifest", "manifest", "application/json", "manifest.json", new FileInfo(Path.Combine(dir, "manifest.json")).Length, null));
-        return new McpJobs.Output(summary, artifacts, table, notes);
+        // ResultStore.CommitManifest(dir, manifest); // 261211Cl 変更前 (codex2 査読 #5: manifest は取消の受付と同じ鍵の中で McpJobs が確定する)
+        // artifacts.Add(new McpArtifact("manifest", "manifest", "application/json", "manifest.json", new FileInfo(Path.Combine(dir, "manifest.json")).Length, null));
+        // return new McpJobs.Output(summary, artifacts, table, notes); // 261211Cl 変更前
+        return new McpJobs.Output(summary, artifacts, table, notes, manifest); // 261211Cl 変更
     }
 
     #region 図
