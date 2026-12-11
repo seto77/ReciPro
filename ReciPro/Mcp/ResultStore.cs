@@ -37,7 +37,8 @@ internal static class ResultStore
         get
         {
             var env = Environment.GetEnvironmentVariable(HomeEnv);
-            return !string.IsNullOrEmpty(env) ? env
+            // return !string.IsNullOrEmpty(env) ? env // 261211Cl 変更前 (codex 査読 r_usability2: 相対パスだと、show_result が起こす窓が別の作業フォルダーから読もうとした)
+            return !string.IsNullOrEmpty(env) ? Path.GetFullPath(env) // 261211Cl 変更
                 : Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "ReciPro", "Mcp");
         }
     }

@@ -81,6 +81,8 @@ codex mcp add recipro -- "$env:LOCALAPPDATA\Crystallography Software\ReciPro\Rec
 |------|------|
 | `resolve_crystal` | 查找晶体并返回 `crystal_id`：标准晶体按名称查找（英文或日文，例如 "quartz"、"石英"），内置的整个 AMCSD 数据库（约 22,000 条记录）按英文矿物名（"corundum"）、化学式（"Mg2SiO4"）或记录编号（"amcsd:0000501"）查找。 |
 | `import_input` | 从您计算机上的 CIF 文件读取晶体结构（给出完整路径），并返回供其他工具使用的 `crystal_id`。关于该晶体返回哪些内容，由下面的隐私设置决定。 |
+| `list_imported_crystals` | 列出从您自己的文件读取的晶体（包括以前的会话中读取的）及其 `crystal_id`（显示哪些内容取决于下方的隐私设置）。 |
+| `forget_imported_crystal` | 删除 ReciPro 为以后的会话保留的这类晶体的副本。已计算的结果保留。 |
 | `crystal_structure` | 返回晶胞、空间群和原子位置（坐标、占有率、Wyckoff 字母、位置对称性、位移参数），并将结构保存为 CIF 文件。 |
 | `crystal_geometry` | 对晶面 (hkl) 和方向 [uvw] 返回晶面间距、布拉格角、禁止反射、等价的晶面和方向、结构因子（电子和 X 射线）、相互的夹角和晶带轴。以六方轴（a = b、γ = 120°）描述的晶体也可用四指数。立即回答。 |
 | `index_spot_pattern` | 标定实测的斑点花样并为候选物相排序：由两个斑点的晶面间距及其夹角，为每个晶体返回带评分的候选晶带轴和斑点指数，并按几何吻合程度排列晶体。立即回答。 |
@@ -93,6 +95,7 @@ codex mcp add recipro -- "$env:LOCALAPPDATA\Crystallography Software\ReciPro\Rec
 | `job_status` | 报告计算的进度。 |
 | `job_cancel` | 取消计算。 |
 | `job_result` | 返回已完成计算的图、摘要和表格。 |
+| `show_result` | 在 ReciPro 自己的窗口中打开已完成的计算（SAED、CBED、HAADF、HRTEM），保持其晶体、取向和条件，便于您查看并在那里继续。HRTEM 会立即计算；HAADF 等待您按下 Simulate；CBED 只沿用晶体和取向。计算未规定的设置保持您上次使用的值；如果窗口无法准确接受某个值，窗口会提示。 |
 
 **可用的晶体**：标准晶体石英（默认右旋；可要求左旋）和硅，以及内置 AMCSD 数据库的全部记录。一个物相有多条记录时，ReciPro 会推荐一条（在室温常压、或在您指定的温度或压力附近测得、带有位移参数的结构），并列出其他记录；像 SiO2 这样有多个物相的化学式，会按物相各返回一个候选供您选择。每个回答都附有记录（AMCSD 编号）、文献和条件。如果记录没有位移参数（Debye–Waller 因子），会告知计算使用 B = 0。您自己的晶体可用 `import_input` 从 CIF 文件读取（见下文）。
 
@@ -107,6 +110,8 @@ codex mcp add recipro -- "$env:LOCALAPPDATA\Crystallography Software\ReciPro\Rec
 > 读取 C:\Users\me\Desktop\sample.cif，并显示它沿 [110] 的 SAED 图样。
 
 `import_input` 读取文件，并返回所有计算都接受的 `crystal_id`。不读取网络路径。如果文件有多个数据块，则使用含有晶胞和原子位置的那个，或由您指定。不使用原子类型中的电荷（如 Fe3+），所有原子都按中性计算。
+
+ReciPro 会把读取的数据块副本保存在 `%LOCALAPPDATA%\ReciPro\Mcp\crystals\`，因此 `crystal_id` 在以后的会话中也能使用，即使文件已被移动。请让助手列出它们（`list_imported_crystals`）或忘记其中一个（`forget_imported_crystal`）；删除该文件夹即全部忘记。
 
 由您自己的文件计算的结果是**私有的**：ReciPro 把结果保存在您的计算机上，只向助手返回设置所允许的内容。该设置是 `%LOCALAPPDATA%\ReciPro\Mcp\settings.json` 中的 `return_policy`（如果文件不存在，请创建）。助手无法更改它。
 
@@ -144,6 +149,7 @@ codex mcp add recipro -- "$env:LOCALAPPDATA\Crystallography Software\ReciPro\Rec
 | `haadf.png`、`components.png` | HAADF：各厚度的像；总强度、弹性和 TDS 部分 |
 | `haadf.npy`、`thickness.csv` | HAADF：像的 NumPy 数组；各厚度的平均值、最小值和最大值 |
 | `hrtem.png`、`hrtem.npy`、`images.csv` | HRTEM：像（厚度和离焦都变化时，行为厚度，列为离焦）；像的 NumPy 数组 [厚度, 离焦, 行, 列]；各像的平均值、最小值、最大值和衬度 |
+| `show_*.cif`, `show_*.mcr` | 由 `show_result` 写入：晶体，以及设置 ReciPro 窗口的宏 |
 | `manifest.json` | 计算记录：ReciPro 版本、原生库、请求的条件与实际使用的条件、各量的定义，以及文件的哈希值 |
 
 ---

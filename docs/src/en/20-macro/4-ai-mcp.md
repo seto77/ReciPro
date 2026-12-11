@@ -81,6 +81,8 @@ Other MCP clients work the same way: the command is `ReciPro.exe` and the only a
 |------|--------------|
 | `resolve_crystal` | Finds a crystal and returns a `crystal_id`: the standard crystals by name (English or Japanese, e.g. "quartz", "石英"), and the whole bundled AMCSD database (about 22,000 records) by English mineral name ("corundum"), chemical formula ("Mg2SiO4") or record number ("amcsd:0000501"). |
 | `import_input` | Reads a crystal structure from a CIF file on your computer (give the full path) and returns a `crystal_id` for the other tools. What it returns about the crystal depends on the privacy setting below. |
+| `list_imported_crystals` | Lists the crystals read from your own files, in this and earlier sessions, with their `crystal_id`s (what it shows follows the privacy setting below). |
+| `forget_imported_crystal` | Deletes the copy of such a crystal that ReciPro keeps for later sessions. Results already computed are kept. |
 | `crystal_structure` | Returns the unit cell, space group and atom sites (coordinates, occupancy, Wyckoff letter, site symmetry, displacement parameters), and saves the structure as a CIF file. |
 | `crystal_geometry` | For planes (hkl) and directions [uvw]: d-spacings, Bragg angles, forbidden reflections, equivalent planes and directions, structure factors (electron and X-ray), the angles between them and zone axes. Crystals on hexagonal axes (a = b, γ = 120°) also accept four indices. Answers at once. |
 | `index_spot_pattern` | Indexes a measured spot pattern and ranks candidate phases: from the d-spacings of two spots and the angle between them, returns candidate zone axes and spot indices with a score for each crystal, and ranks the crystals by geometric fit. Answers at once. |
@@ -93,6 +95,7 @@ Other MCP clients work the same way: the command is `ReciPro.exe` and the only a
 | `job_status` | Reports the progress of a calculation. |
 | `job_cancel` | Cancels a calculation. |
 | `job_result` | Returns the figures, the summary and the table of a finished calculation. |
+| `show_result` | Opens a finished calculation (SAED, CBED, HAADF, HRTEM) in ReciPro's own window with its crystal, orientation and conditions, so that you can look at it and go on there. HRTEM is computed at once; HAADF waits for you to press Simulate; for CBED only the crystal and orientation are carried over. Settings that the calculation does not fix keep your last values; if the window cannot take a value exactly, it says so. |
 
 **Crystals**: the standard crystals quartz (right-handed by default; left-handed on request) and silicon, and every record of the bundled AMCSD database. When a phase has many records, ReciPro recommends one (a measured structure near room conditions, or near a temperature or pressure you give, with displacement parameters) and lists the others; a formula with several phases, such as SiO2, gives one candidate per phase to choose from. Each answer carries the record (AMCSD number), the literature reference and the conditions. If a record has no displacement parameters (Debye–Waller factors), you are told that B = 0 is used. Your own crystals are read from CIF files with `import_input` (see below).
 
@@ -107,6 +110,8 @@ Give the assistant the full path of a CIF file, for example:
 > Read C:\Users\me\Desktop\sample.cif and show its SAED pattern along [110].
 
 `import_input` reads the file and returns a `crystal_id` that every calculation accepts. Network paths are not read. If the file has several data blocks, the one with the cell and atom sites is used, or you say which one. Charges in the atom types (such as Fe3+) are not used: every atom is computed as neutral.
+
+ReciPro keeps a copy of the data block it read in `%LOCALAPPDATA%\ReciPro\Mcp\crystals\`, so the `crystal_id` also works in later sessions, even after the file has been moved. Ask the assistant to list them (`list_imported_crystals`) or to forget one (`forget_imported_crystal`); deleting the folder forgets them all.
 
 Results computed from your own files are **private**: ReciPro saves them on your computer and returns to the assistant only what the setting allows. The setting is `return_policy` in `%LOCALAPPDATA%\ReciPro\Mcp\settings.json` (create the file if it does not exist). The assistant cannot change it.
 
@@ -144,6 +149,7 @@ Every calculation is saved on your computer in
 | `haadf.png`, `components.png` | HAADF: the image at each thickness; the total, elastic and TDS parts |
 | `haadf.npy`, `thickness.csv` | HAADF: the images as a NumPy array; mean, minimum and maximum at each thickness |
 | `hrtem.png`, `hrtem.npy`, `images.csv` | HRTEM: the images (when both thickness and defocus vary, rows are thicknesses and columns defocuses); the images as a NumPy array [thickness, defocus, row, column]; mean, minimum, maximum and contrast of each image |
+| `show_*.cif`, `show_*.mcr` | Written by `show_result`: the crystal, and the macro that sets up ReciPro's window |
 | `manifest.json` | Record of the calculation: ReciPro version, native library, the conditions requested and used, the definitions of the quantities, and the hashes of the files |
 
 ---

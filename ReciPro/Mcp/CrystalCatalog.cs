@@ -292,17 +292,36 @@ internal static class CrystalCatalog
         // var id = $"user:{sha[..16]}"; // 261211Cl 変更前 (3 行)
         // var r = new ResolvedCrystal(id, "user", sha, c, null, "user", null, [.. notes], source, fileSha256);
         // resolved[id] = r; // 同じ内容をもう一度読んだら、新しい出所で置き換える
-        var id = "user:" + Convert.ToHexStringLower(SHA256.HashData(Encoding.UTF8.GetBytes($"{fileSha256}#{blockNumber}")))[..16]; // 261211Cl 変更
+        // var id = "user:" + Convert.ToHexStringLower(SHA256.HashData(Encoding.UTF8.GetBytes($"{fileSha256}#{blockNumber}")))[..16]; // 261211Cl 変更 // 261211Cl 変更前 (機能 6: UserId へ。写しの読み直しも同じ式で確かめる)
+        var id = UserId(fileSha256, blockNumber);
         return resolved.GetOrAdd(id, _ => new ResolvedCrystal(id, "user", sha, c, null, "user", null, [.. notes], source, fileSha256));
     }
+
+    /// <summary>261211Cl 追加 (機能 6): 利用者の結晶の ID = user:&lt;(ファイルの SHA-256, ブロックの番号) のハッシュの先頭 16 桁&gt;</summary>
+    internal static string UserId(string fileSha256, int blockNumber) =>
+        "user:" + Convert.ToHexStringLower(SHA256.HashData(Encoding.UTF8.GetBytes($"{fileSha256}#{blockNumber}")))[..16];
+
+    /// <summary>261211Cl 追加 (機能 6): forget_imported_crystal。この接続で解決した利用者の結晶を忘れる (知っていたら true)</summary>
+    internal static bool ForgetUser(string crystalId) => crystalId.StartsWith("user:", StringComparison.Ordinal) && resolved.TryRemove(crystalId, out _);
 
     /// <summary>261211Cl 追加: crystal_id から結晶を引く。このプロセスで解決していなくても、住所から読み直して版 (ハッシュ) が合えば受ける (クライアントが前の接続の ID を使う場合)</summary>
     public static ResolvedCrystal Get(string crystalId, string field = "/crystal_id")
     {
-        if (resolved.TryGetValue(crystalId, out var r)) return r;
-        if (crystalId.StartsWith("user:", StringComparison.Ordinal)) // 261211Cl 追加: 利用者の結晶はこのプロセスの間だけ
-            throw new McpToolException(new McpError("UNKNOWN_CRYSTAL_ID", $"Unknown crystal_id '{crystalId}'.", field,
-                Expected: "an id returned by import_input in this session", Suggestion: "Crystals from user files live while this server runs; call import_input with the file again."));
+        // if (resolved.TryGetValue(crystalId, out var r)) return r; // 261211Cl 変更前 (機能 6: 別の接続が忘れた結晶を使い続けていた)
+        if (resolved.TryGetValue(crystalId, out var r))
+        {
+            if (!UserCrystals.Forgotten(crystalId)) return r;
+            ForgetUser(crystalId); // 別の接続が forget_imported_crystal で消した
+            throw new McpToolException(new McpError("UNKNOWN_CRYSTAL_ID", $"The crystal '{crystalId}' has been forgotten (forget_imported_crystal).", field,
+                Suggestion: "Call import_input with the file again if it is still needed."));
+        }
+        // if (crystalId.StartsWith("user:", StringComparison.Ordinal)) // 261211Cl 追加: 利用者の結晶はこのプロセスの間だけ // 261211Cl 変更前 (機能 6 の前)
+        //     throw new McpToolException(new McpError("UNKNOWN_CRYSTAL_ID", $"Unknown crystal_id '{crystalId}'.", field,
+        //         Expected: "an id returned by import_input in this session", Suggestion: "Crystals from user files live while this server runs; call import_input with the file again."));
+        if (crystalId.StartsWith("user:", StringComparison.Ordinal)) // 261211Cl 変更 (機能 6): 前の接続で読んだ結晶は、残した写しから読み直す
+            return UserCrystals.Restore(crystalId, field) ?? throw new McpToolException(new McpError("UNKNOWN_CRYSTAL_ID", $"Unknown crystal_id '{crystalId}'.", field,
+                Expected: "an id returned by import_input or list_imported_crystals",
+                Suggestion: "Call list_imported_crystals to see the crystals kept on this computer, or import_input with the file again."));
         var at = crystalId.IndexOf('@');
         var key = at > 0 ? crystalId[..at] : crystalId;
         var m = standards.Value.FirstOrDefault(s => s.PreferredRecord == key);

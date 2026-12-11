@@ -81,6 +81,8 @@ codex mcp add recipro -- "$env:LOCALAPPDATA\Crystallography Software\ReciPro\Rec
 |------|----------|
 | `resolve_crystal` | 結晶を探して `crystal_id` を返します。標準の結晶は名前 (英語・日本語。例: "quartz"・"石英") で、同梱の AMCSD 全体 (約 2 万 2 千件) は英語の鉱物名 ("corundum")・化学式 ("Mg2SiO4")・レコードの番号 ("amcsd:0000501") で探せます。 |
 | `import_input` | 自分のコンピューターにある CIF ファイルから結晶構造を読み (フルパスで指定)、ほかの道具に渡す `crystal_id` を返します。その結晶について何を返すかは、下の私有の設定で決まります。 |
+| `list_imported_crystals` | 自分のファイルから読んだ結晶 (前の接続で読んだものも) を `crystal_id` とともに一覧します (何を示すかは下の私有の設定に従います)。 |
+| `forget_imported_crystal` | ReciPro が次の接続のために残している結晶の写しを消します。計算済みの結果は消しません。 |
 | `crystal_structure` | 単位胞・空間群・原子の席 (座標・占有率・Wyckoff 記号・席の対称・変位パラメータ) を返し、構造を CIF ファイルに保存します。 |
 | `crystal_geometry` | 面 (hkl) と方向 [uvw] について、面間隔・Bragg 角・禁制反射・等価な面と方向・構造因子 (電子と X 線)・互いのなす角・晶帯軸を返します。六方軸 (a = b、γ = 120°) で表した結晶は 4 指数も使えます。その場で答えます。 |
 | `index_spot_pattern` | 実測の斑点の図形の指数づけと、候補の相の順位づけ。2 つの斑点の面間隔となす角から、結晶ごとに晶帯軸と斑点の指数の候補を点数つきで返し、結晶を幾何の当てはまりの順に並べます。その場で答えます。 |
@@ -93,6 +95,7 @@ codex mcp add recipro -- "$env:LOCALAPPDATA\Crystallography Software\ReciPro\Rec
 | `job_status` | 計算の進みを返します。 |
 | `job_cancel` | 計算を取り消します。 |
 | `job_result` | 終わった計算の図・要約・表を返します。 |
+| `show_result` | 終わった計算 (SAED・CBED・HAADF・HRTEM) を、その結晶・向き・条件のまま ReciPro の窓で開きます。窓で見て、そのまま続けられます。HRTEM はすぐに計算します。HAADF は Simulate を押すまで待ちます。CBED は結晶と向きだけを引き継ぎます。計算が決めない設定は、前に使った値のままです。窓が値をそのまま受け付けられないときは、窓がそう知らせます。 |
 
 **使える結晶**: 標準の結晶 (石英。既定は右水晶で、頼めば左水晶。シリコン) と、同梱の AMCSD のすべてのレコード。1 つの相に多くのレコードがあるときは、ReciPro が 1 件を推し (室温・常圧、または指定した温度・圧力に近い、変位パラメータのある測定の構造)、ほかのレコードも並べます。SiO2 のように複数の相がある化学式では、相ごとに 1 件の候補を返すので、そこから選びます。答えには、レコード (AMCSD の番号)・文献・条件が付きます。変位パラメータ (Debye–Waller 因子) の無いレコードでは、B = 0 で計算することを伝えます。自分の結晶は、CIF ファイルから `import_input` で読めます (下を参照)。
 
@@ -107,6 +110,8 @@ CIF ファイルのフルパスをアシスタントに伝えます。例:
 > C:\Users\me\Desktop\sample.cif を読んで、[110] の SAED 図形を見せて。
 
 `import_input` がファイルを読み、どの計算にも使える `crystal_id` を返します。ネットワーク上のパスは読みません。データブロックが複数あるファイルでは、セルと原子の席を持つブロックを使うか、どれを使うかを指定します。原子の型の電荷 (Fe3+ など) は使わず、全ての原子を中性として計算します。
+
+ReciPro は読んだデータブロックの写しを `%LOCALAPPDATA%\ReciPro\Mcp\crystals\` に残すので、`crystal_id` は次の接続でも、ファイルを動かした後でも使えます。一覧 (`list_imported_crystals`) や、ある結晶を忘れること (`forget_imported_crystal`) はアシスタントに頼んでください。フォルダーを消すと全部を忘れます。
 
 自分のファイルから計算した結果は**私有**です。ReciPro は結果を自分のコンピューターに保存し、アシスタントには設定で許した分だけを返します。設定は `%LOCALAPPDATA%\ReciPro\Mcp\settings.json` の `return_policy` です (ファイルが無ければ作ります)。アシスタントからは変えられません。
 
@@ -144,6 +149,7 @@ CIF ファイルのフルパスをアシスタントに伝えます。例:
 | `haadf.png`・`components.png` | HAADF: 厚さごとの像と、全体・弾性・TDS の内訳 |
 | `haadf.npy`・`thickness.csv` | HAADF: 像の数値 (NumPy の配列) と、厚さごとの平均・最小・最大 |
 | `hrtem.png`・`hrtem.npy`・`images.csv` | HRTEM: 像 (厚さとデフォーカスの両方を変えたときは、行が厚さ、列がデフォーカス)、像の数値 (NumPy の配列 [厚さ, デフォーカス, 行, 列])、各像の平均・最小・最大・コントラスト |
+| `show_*.cif`, `show_*.mcr` | `show_result` が書くもの: 結晶と、ReciPro の窓を設定するマクロ |
 | `manifest.json` | 計算の記録: ReciPro の版、ネイティブライブラリ、求めた条件と実際に使った条件、量の定義、ファイルのハッシュ |
 
 ---

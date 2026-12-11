@@ -81,6 +81,8 @@ Otros clientes MCP funcionan igual: el comando es `ReciPro.exe` y el único argu
 |-------------|----------|
 | `resolve_crystal` | Busca un cristal y devuelve un `crystal_id`: los cristales estándar por nombre (inglés o japonés, p. ej. "quartz", "石英") y toda la base de datos AMCSD incluida (unos 22 000 registros) por nombre de mineral en inglés ("corundum"), fórmula química ("Mg2SiO4") o número de registro ("amcsd:0000501"). |
 | `import_input` | Lee una estructura cristalina de un archivo CIF de su ordenador (ruta completa) y devuelve un `crystal_id` para las demás herramientas. Lo que devuelve sobre el cristal depende del ajuste de privacidad de abajo. |
+| `list_imported_crystals` | Enumera los cristales leídos de sus propios archivos, también en sesiones anteriores, con sus `crystal_id` (lo que muestra sigue el ajuste de privacidad de abajo). |
+| `forget_imported_crystal` | Borra la copia de uno de esos cristales que ReciPro guarda para sesiones posteriores. Los resultados ya calculados se conservan. |
 | `crystal_structure` | Devuelve la celda unidad, el grupo espacial y las posiciones atómicas (coordenadas, ocupación, letra de Wyckoff, simetría del sitio, parámetros de desplazamiento), y guarda la estructura en un archivo CIF. |
 | `crystal_geometry` | Para planos (hkl) y direcciones [uvw]: distancias interplanares, ángulos de Bragg, reflexiones prohibidas, planos y direcciones equivalentes, factores de estructura (electrones y rayos X), los ángulos entre ellos y ejes de zona. Los cristales descritos con ejes hexagonales (a = b, γ = 120°) también aceptan cuatro índices. Responde al instante. |
 | `index_spot_pattern` | Indexa un patrón de puntos medido y ordena las fases candidatas: a partir de las distancias interplanares de dos puntos y el ángulo entre ellos, devuelve para cada cristal los ejes de zona e índices candidatos con una puntuación, y ordena los cristales por ajuste geométrico. Responde al instante. |
@@ -93,6 +95,7 @@ Otros clientes MCP funcionan igual: el comando es `ReciPro.exe` y el único argu
 | `job_status` | Informa del progreso de un cálculo. |
 | `job_cancel` | Cancela un cálculo. |
 | `job_result` | Devuelve las figuras, el resumen y la tabla de un cálculo terminado. |
+| `show_result` | Abre un cálculo terminado (SAED, CBED, HAADF, HRTEM) en una ventana de ReciPro con su cristal, orientación y condiciones, para que pueda verlo y seguir allí. El HRTEM se calcula de inmediato; el HAADF espera a que pulse Simulate; en el CBED solo se transfieren el cristal y la orientación. Los ajustes que el cálculo no fija conservan sus últimos valores; si la ventana no puede tomar un valor exactamente, lo avisa. |
 
 **Cristales**: los cristales estándar cuarzo (dextrógiro por defecto; levógiro a petición) y silicio, y cada registro de la base de datos AMCSD incluida. Cuando una fase tiene muchos registros, ReciPro recomienda uno (una estructura medida cerca de las condiciones ambiente, o de la temperatura o presión indicadas, con parámetros de desplazamiento) y enumera los demás; una fórmula con varias fases, como SiO2, da un candidato por fase para elegir. Cada respuesta incluye el registro (número AMCSD), la referencia bibliográfica y las condiciones. Si un registro no tiene parámetros de desplazamiento (factores de Debye–Waller), se indica que se usa B = 0. Los cristales propios se leen de archivos CIF con `import_input` (véase abajo).
 
@@ -107,6 +110,8 @@ Indique al asistente la ruta completa de un archivo CIF, por ejemplo:
 > Lee C:\Users\me\Desktop\sample.cif y muestra su patrón SAED a lo largo de [110].
 
 `import_input` lee el archivo y devuelve un `crystal_id` que aceptan todos los cálculos. No se leen rutas de red. Si el archivo tiene varios bloques de datos, se usa el que tiene la celda y los sitios atómicos, o usted indica cuál. Las cargas de los tipos atómicos (como Fe3+) no se usan: todos los átomos se calculan como neutros.
+
+ReciPro guarda una copia del bloque de datos leído en `%LOCALAPPDATA%\ReciPro\Mcp\crystals\`, de modo que el `crystal_id` también funciona en sesiones posteriores, aunque el archivo se haya movido. Pida al asistente que los enumere (`list_imported_crystals`) o que olvide uno (`forget_imported_crystal`); al borrar la carpeta se olvidan todos.
 
 Los resultados calculados a partir de sus propios archivos son **privados**: ReciPro los guarda en su ordenador y devuelve al asistente solo lo que permite el ajuste. El ajuste es `return_policy` en `%LOCALAPPDATA%\ReciPro\Mcp\settings.json` (cree el archivo si no existe). El asistente no puede cambiarlo.
 
@@ -144,6 +149,7 @@ Cada cálculo se guarda en su ordenador en
 | `haadf.png`, `components.png` | HAADF: la imagen en cada espesor; partes total, elástica y TDS |
 | `haadf.npy`, `thickness.csv` | HAADF: las imágenes como matriz NumPy; media, mínimo y máximo en cada espesor |
 | `hrtem.png`, `hrtem.npy`, `images.csv` | HRTEM: las imágenes (si varían el espesor y el desenfoque: filas espesores, columnas desenfoques); las imágenes como matriz NumPy [espesor, desenfoque, fila, columna]; media, mínimo, máximo y contraste de cada imagen |
+| `show_*.cif`, `show_*.mcr` | Escritos por `show_result`: el cristal y la macro que prepara la ventana de ReciPro |
 | `manifest.json` | Registro del cálculo: versión de ReciPro, biblioteca nativa, condiciones solicitadas y utilizadas, definiciones de las magnitudes y los hash de los archivos |
 
 ---

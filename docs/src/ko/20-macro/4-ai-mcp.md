@@ -81,6 +81,8 @@ codex mcp add recipro -- "$env:LOCALAPPDATA\Crystallography Software\ReciPro\Rec
 |------|---------|
 | `resolve_crystal` | 결정을 찾아 `crystal_id` 를 반환합니다. 표준 결정은 이름 (영어 또는 일본어. 예: "quartz", "石英") 으로, 내장된 AMCSD 전체 (약 22,000 건) 는 영어 광물명 ("corundum"), 화학식 ("Mg2SiO4"), 레코드 번호 ("amcsd:0000501") 로 찾을 수 있습니다. |
 | `import_input` | 컴퓨터에 있는 CIF 파일에서 결정 구조를 읽고 (전체 경로로 지정) 다른 도구에 넘길 `crystal_id` 를 반환합니다. 그 결정에 대해 무엇을 반환할지는 아래의 비공개 설정으로 정해집니다. |
+| `list_imported_crystals` | 자신의 파일에서 읽은 결정(이전 세션에서 읽은 것 포함)을 `crystal_id`와 함께 나열합니다(무엇을 보여 줄지는 아래의 개인정보 설정을 따릅니다). |
+| `forget_imported_crystal` | ReciPro가 이후 세션을 위해 보관하는 그런 결정의 사본을 삭제합니다. 이미 계산된 결과는 유지됩니다. |
 | `crystal_structure` | 단위포, 공간군, 원자 자리(좌표, 점유율, Wyckoff 기호, 자리 대칭, 변위 매개변수)를 돌려주고 구조를 CIF 파일로 저장합니다. |
 | `crystal_geometry` | 면 (hkl)과 방향 [uvw]에 대해 면간 거리, Bragg 각, 금지 반사, 등가인 면과 방향, 구조 인자 (전자와 X선), 서로 이루는 각, 정대축을 반환합니다. 육방 축 (a = b, γ = 120°)으로 나타낸 결정은 4지수도 쓸 수 있습니다. 바로 답합니다. |
 | `index_spot_pattern` | 측정한 스폿 패턴의 지수화와 후보 상의 순위. 두 스폿의 면간 거리와 사잇각으로부터 결정마다 정대축과 스폿 지수의 후보를 점수와 함께 반환하고, 결정을 기하학적 일치도 순으로 정렬합니다. 바로 답합니다. |
@@ -93,6 +95,7 @@ codex mcp add recipro -- "$env:LOCALAPPDATA\Crystallography Software\ReciPro\Rec
 | `job_status` | 계산의 진행 상황을 반환합니다. |
 | `job_cancel` | 계산을 취소합니다. |
 | `job_result` | 끝난 계산의 그림, 요약, 표를 반환합니다. |
+| `show_result` | 끝난 계산(SAED, CBED, HAADF, HRTEM)을 그 결정·방위·조건 그대로 ReciPro의 창에서 엽니다. 창에서 보고 그대로 이어서 작업할 수 있습니다. HRTEM은 바로 계산합니다. HAADF는 Simulate를 누를 때까지 기다립니다. CBED는 결정과 방위만 넘깁니다. 계산이 정하지 않는 설정은 마지막으로 쓴 값을 유지합니다. 창이 값을 정확히 받을 수 없으면 창이 알려 줍니다. |
 
 **사용할 수 있는 결정**: 표준 결정 (석영. 기본은 우수정, 요청하면 좌수정. 실리콘) 과 내장된 AMCSD 의 모든 레코드. 한 상에 레코드가 많으면 ReciPro 가 1 건을 추천하고 (실온·상압, 또는 지정한 온도·압력에 가까운, 변위 파라미터가 있는 측정 구조) 다른 레코드도 나열합니다. SiO2 처럼 여러 상이 있는 화학식에서는 상마다 후보 1 건을 반환하므로 그중에서 고릅니다. 답에는 레코드 (AMCSD 번호), 문헌, 조건이 붙습니다. 변위 파라미터 (Debye–Waller 인자) 가 없는 레코드는 B = 0 으로 계산한다는 것을 알려 줍니다. 사용자 자신의 결정은 CIF 파일에서 `import_input` 으로 읽을 수 있습니다 (아래 참조).
 
@@ -107,6 +110,8 @@ CIF 파일의 전체 경로를 어시스턴트에 알려 줍니다. 예:
 > C:\Users\me\Desktop\sample.cif 를 읽고 [110] 방향의 SAED 패턴을 보여 줘.
 
 `import_input` 이 파일을 읽고 모든 계산에 쓸 수 있는 `crystal_id` 를 반환합니다. 네트워크 경로는 읽지 않습니다. 데이터 블록이 여러 개인 파일에서는 셀과 원자 자리를 가진 블록을 쓰거나, 어느 블록인지 지정합니다. 원자 유형의 전하 (Fe3+ 등)는 쓰지 않고, 모든 원자를 중성으로 계산합니다.
+
+ReciPro는 읽은 데이터 블록의 사본을 `%LOCALAPPDATA%\ReciPro\Mcp\crystals\`에 보관하므로, `crystal_id`는 이후 세션에서도, 파일을 옮긴 뒤에도 쓸 수 있습니다. 목록(`list_imported_crystals`)이나 결정 하나를 잊는 것(`forget_imported_crystal`)은 어시스턴트에게 요청하십시오. 폴더를 지우면 모두 잊습니다.
 
 사용자 자신의 파일로 계산한 결과는 **비공개** 입니다. ReciPro 는 결과를 컴퓨터에 저장하고, 어시스턴트에는 설정이 허용하는 만큼만 반환합니다. 설정은 `%LOCALAPPDATA%\ReciPro\Mcp\settings.json` 의 `return_policy` 입니다 (파일이 없으면 만듭니다). 어시스턴트는 이를 바꿀 수 없습니다.
 
@@ -144,6 +149,7 @@ CIF 파일의 전체 경로를 어시스턴트에 알려 줍니다. 예:
 | `haadf.png`, `components.png` | HAADF: 두께마다의 상과, 전체·탄성·TDS 성분 |
 | `haadf.npy`, `thickness.csv` | HAADF: 상의 수치 (NumPy 배열) 와, 두께마다의 평균·최소·최대 |
 | `hrtem.png`, `hrtem.npy`, `images.csv` | HRTEM: 상 (두께와 디포커스를 모두 바꾸면 행이 두께, 열이 디포커스), 상의 수치 (NumPy 배열 [두께, 디포커스, 행, 열]), 각 상의 평균·최소·최대·콘트라스트 |
+| `show_*.cif`, `show_*.mcr` | `show_result`가 쓰는 것: 결정과 ReciPro의 창을 설정하는 매크로 |
 | `manifest.json` | 계산 기록: ReciPro 버전, 네이티브 라이브러리, 요청한 조건과 실제로 사용한 조건, 양의 정의, 파일의 해시 |
 
 ---

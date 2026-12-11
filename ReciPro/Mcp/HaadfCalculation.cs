@@ -211,11 +211,17 @@ internal static class HaadfCalculation
         }
         bethe.StemProgressChanged += progress;
         var sw = System.Diagnostics.Stopwatch.StartNew();
+        // 261211Cl 追加 (codex 査読 r_usability): HOLZ の基底と TDS の核は、核と同じ規則 (研究用の環境変数、無ければ既定) でここで決めて渡し、manifest に残す (show_result が画面に同じ値を渡す)
+        var holzBothSides = Environment.GetEnvironmentVariable("RECIPRO_STEM_HOLZ_BOTHSIDES") != "0";
+        var tdsKernel = Environment.GetEnvironmentVariable("RECIPRO_STEM_TDS_NONLOCAL") == "1" ? StemTdsKernel.Midpoint : StemTdsKernel.Local;
         try
         {
             McpJobs.RunWorker(h => bethe.StemCompleted += h, h => bethe.StemCompleted -= h,
+                // () => bethe.RunSTEM(q.Beams, q.VoltageKv, q.CsMm * 1e6, 0, SliceNm, new Size(q.ImagePixels, q.ImagePixels), q.PixelNm, q.SourceFwhmNm, // 261211Cl 変更前
+                //     rotation, q.Thicknesses, [q.DefocusNm], dirs, q.ConvergenceMrad / 1000, q.InnerMrad / 1000, q.OuterMrad / 1000, thread: threads),
                 () => bethe.RunSTEM(q.Beams, q.VoltageKv, q.CsMm * 1e6, 0, SliceNm, new Size(q.ImagePixels, q.ImagePixels), q.PixelNm, q.SourceFwhmNm,
-                    rotation, q.Thicknesses, [q.DefocusNm], dirs, q.ConvergenceMrad / 1000, q.InnerMrad / 1000, q.OuterMrad / 1000, thread: threads),
+                    rotation, q.Thicknesses, [q.DefocusNm], dirs, q.ConvergenceMrad / 1000, q.InnerMrad / 1000, q.OuterMrad / 1000, thread: threads,
+                    holzBothSides: holzBothSides, tdsKernel: tdsKernel), // 261211Cl 変更
                 bethe.CancelSTEM, ct);
         }
         finally { bethe.StemProgressChanged -= progress; }
@@ -352,12 +358,16 @@ internal static class HaadfCalculation
                 {
                     ["method"] = "Bloch wave (BetheMethod.RunSTEM): elastic image plus thermal diffuse scattering (TDS) from the absorptive potential, integrated over the detector",
                     ["threads"] = threads,
+                    ["holz_both_sides"] = holzBothSides, ["tds_kernel"] = tdsKernel == StemTdsKernel.Midpoint ? "midpoint" : "local", // 261211Cl 追加 (codex 査読 r_usability)
                     // 261211Cl 追加 (codex2 査読): 核の TDS の積分を変える研究用の環境変数 (空 = 既定。深さの位相あり・方位角 48 点の周期則)
                     ["environment"] = new JsonObject
                     {
                         ["RECIPRO_STEM_TDS_ZPHASE"] = Environment.GetEnvironmentVariable("RECIPRO_STEM_TDS_ZPHASE"),
                         ["RECIPRO_STEM_TDS_PHI"] = Environment.GetEnvironmentVariable("RECIPRO_STEM_TDS_PHI"),
                         ["RECIPRO_STEM_ALLSLICE"] = Environment.GetEnvironmentVariable("RECIPRO_STEM_ALLSLICE"),
+                        ["RECIPRO_STEM_HOLZ_BOTHSIDES"] = Environment.GetEnvironmentVariable("RECIPRO_STEM_HOLZ_BOTHSIDES"), // 261211Cl 追加
+                        ["RECIPRO_STEM_TDS_NONLOCAL"] = Environment.GetEnvironmentVariable("RECIPRO_STEM_TDS_NONLOCAL"), // 261211Cl 追加
+                        ["RECIPRO_STEM_HOLZ_TOTAL"] = Environment.GetEnvironmentVariable("RECIPRO_STEM_HOLZ_TOTAL"), // 261211Cl 追加 (研究用の両側の本数の規則。show_result は引き継がない)
                     },
                     ["basis"] = b?.DetailText,
                     ["incident_directions_used"] = r.IncidentDirectionCount,

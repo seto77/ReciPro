@@ -986,6 +986,127 @@ public class McpServerTests
     }
 
     /// <summary>261211Cl 追加: 数の配列を許容幅で比べる</summary>
+    /// <summary>261211Cl 追加 (機能 6 使い勝手): 読み込んだ結晶を接続をまたいで覚える (写しから読み直す・一覧・忘れる)、show_result のマクロ (ReciPro は起こさない)</summary>
+    [Fact]
+    public void KeepCrystalsAndShowResult()
+    {
+        var noLaunch = new Dictionary<string, string> { ["RECIPRO_MCP_NO_LAUNCH"] = "1" };
+        using var s = new McpServerProcess(noLaunch);
+        s.Initialize();
+        string Code(JsonNode r) => (string)r["structuredContent"]!["error"]!["code"];
+        void Policy(string v) => File.WriteAllText(Path.Combine(s.Home, "settings.json"), v == null ? "{}" : $"{{\"return_policy\":\"{v}\"}}");
+        var work = Path.Combine(s.Home, "work");
+        Directory.CreateDirectory(work);
+        var mine = Path.Combine(work, "mine.cif");
+        File.Copy((string)s.CallOk("crystal_structure", new JsonObject { ["crystal_id"] = s.ResolveId("Si") })["files"]!["cif"]!, mine);
+        Assert.Equal(0, (int)s.CallOk("list_imported_crystals", new JsonObject())["total"]!);
+        var id = (string)s.CallOk("import_input", new JsonObject { ["file_ref"] = mine })["crystal_id"];
+        s.CallOk("import_input", new JsonObject { ["file_ref"] = mine }); // 2 回目は同じ ID・1 件のまま
+
+        // 一覧: 既定 (by_origin) は化学式・空間群まで、strict は ID と数だけ、all は名前とパスも
+        var l = s.CallOk("list_imported_crystals", new JsonObject());
+        Assert.Equal(1, (int)l["total"]!);
+        var e0 = l["crystals"]![0]!;
+        Assert.Equal(id, (string)e0["crystal_id"]);
+        Assert.Equal(227, (int)e0["space_group_number"]!);
+        Assert.Null(e0["source"]); Assert.Null(e0["name"]);
+        Policy("strict");
+        e0 = s.CallOk("list_imported_crystals", new JsonObject())["crystals"]![0]!;
+        Assert.Null(e0["formula"]); Assert.Null(e0["space_group"]);
+        Assert.Equal("present", (string)e0["adp"]);
+        Policy("all");
+        Assert.Contains("mine.cif", (string)s.CallOk("list_imported_crystals", new JsonObject())["crystals"]![0]!["source"]!);
+        Policy(null);
+
+        // HRTEM の仕事 → show_result のマクロ (結晶の CIF・向き・条件・計算)
+        var job = (string)s.CallOk("simulate_hrtem", new JsonObject
+        {
+            ["crystal_id"] = id, ["zone"] = A(1, 1, 0), ["field_nm"] = 0.4, ["pixel_nm"] = 0.02, ["beams"] = 30, ["thickness_nm"] = Range(5, 10, 5), ["defocus_nm"] = -40,
+        })["job_id"];
+        Assert.Equal("succeeded", (string)s.Wait(job, 600)["state"]);
+        var shown = s.CallOk("show_result", new JsonObject { ["job_id"] = job });
+        Assert.False((bool)shown["launched"]!);
+        Assert.DoesNotContain(".mcr", shown.ToJsonString()); // 応答にパスを出さない
+        Assert.DoesNotContain(".cif", shown.ToJsonString());
+        Assert.DoesNotContain(Path.GetFileName(s.Home), shown.ToJsonString());
+        string Macro(string j) => File.ReadAllText(Directory.GetFiles(Path.Combine(s.Home, "jobs", j), "show_*.mcr").OrderBy(x => File.GetLastWriteTimeUtc(x)).Last());
+        var macro = Macro(job);
+        Assert.Contains("ReciPro.File.ReadCrystal(", macro);
+        Assert.Contains("ReciPro.Dir.SetRotationMatrix(", macro);
+        Assert.Contains("h.SerialImageMode(True, False)", macro);
+        Assert.Contains("_set(h, 'SerialImageThicknessStep', 5)", macro);
+        Assert.Contains("_set(h, 'Defocus', -40)", macro);
+        Assert.Contains("h.ImageSize(20, 20)", macro);
+        Assert.Contains("MessageBox.Show(", macro); // 窓が値を受け付けなかったら知らせる
+        Assert.EndsWith("h.Open()\nif _bad:", macro[..(macro.IndexOf("if _bad:") + 8)]);
+        Assert.EndsWith("h.Simulate()\n", macro);
+        Assert.Single(Directory.GetFiles(Path.Combine(s.Home, "jobs", job), "show_*.cif"));
+        s.CallOk("show_result", new JsonObject { ["job_id"] = job }); // 2 回目は別の名 (上書きしない)
+        Assert.Equal(2, Directory.GetFiles(Path.Combine(s.Home, "jobs", job), "show_*.mcr").Length);
+
+        // 次の接続 (同じ保存先): 元のファイルを消しても、写しから同じ ID で計算でき、前の仕事も開ける
+        File.Delete(mine);
+        using var s2 = new McpServerProcess(new Dictionary<string, string>(noLaunch) { ["RECIPRO_MCP_HOME"] = s.Home });
+        s2.Initialize();
+        var j2 = (string)s2.CallOk("simulate_saed", new JsonObject { ["crystal_id"] = id, ["beams"] = 30, ["thickness_nm"] = Range(10, 20, 10) })["job_id"];
+        Assert.Equal("succeeded", (string)s2.Wait(j2)["state"]);
+        Assert.Equal(id, (string)s2.CallOk("list_imported_crystals", new JsonObject())["crystals"]![0]!["crystal_id"]);
+        s2.CallOk("show_result", new JsonObject { ["job_id"] = job });
+        s2.CallOk("show_result", new JsonObject { ["job_id"] = j2 });
+        Assert.Contains("d.Calc_Dynamical()", Macro(j2));
+        Assert.Contains("_set(d, 'Thickness', 20)", Macro(j2)); // 図 (pattern.png) と同じ最後の厚さ
+
+        // 写しが書き換えられていたら受けない
+        var kept = Path.Combine(s.Home, "crystals", id[5..] + ".cif");
+        var original = File.ReadAllBytes(kept);
+        File.AppendAllText(kept, "\n# edited\n");
+        using (var s3 = new McpServerProcess(new Dictionary<string, string>(noLaunch) { ["RECIPRO_MCP_HOME"] = s.Home }))
+        {
+            s3.Initialize();
+            Assert.Equal("UNKNOWN_CRYSTAL_ID", Code(s3.Call("simulate_saed", new JsonObject { ["crystal_id"] = id })));
+        }
+        File.WriteAllBytes(kept, original);
+        var summary = Path.ChangeExtension(kept, ".json"); // 要約が壊れていても (配列) 内部の誤りにしない
+        var summaryText = File.ReadAllText(summary);
+        File.WriteAllText(summary, "[]");
+        using (var s3 = new McpServerProcess(new Dictionary<string, string>(noLaunch) { ["RECIPRO_MCP_HOME"] = s.Home }))
+        {
+            s3.Initialize();
+            Assert.Equal("UNKNOWN_CRYSTAL_ID", Code(s3.Call("simulate_saed", new JsonObject { ["crystal_id"] = id })));
+            Assert.Equal(0, (int)s3.CallOk("list_imported_crystals", new JsonObject())["total"]!);
+        }
+        File.WriteAllText(summary, summaryText);
+
+        // 型の壊れた要約は一覧を壊さない
+        File.WriteAllText(Path.Combine(s.Home, "crystals", "0123456789abcdef.json"), "{\"crystal_id\": 5, \"last_imported_utc\": []}");
+        Assert.Equal(1, (int)s2.CallOk("list_imported_crystals", new JsonObject())["total"]!);
+
+        // 忘れる: 写しが消え、ID は受けない (すでに使っている別の接続でも)。前の仕事は開けない。2 回目は何もしない
+        Assert.Equal(227, (int)s.CallOk("crystal_structure", new JsonObject { ["crystal_id"] = id })["space_group_number"]!);
+        Assert.True((bool)s2.CallOk("forget_imported_crystal", new JsonObject { ["crystal_id"] = id })["forgotten"]!);
+        Assert.Equal("UNKNOWN_CRYSTAL_ID", Code(s.Call("crystal_structure", new JsonObject { ["crystal_id"] = id })));
+        Assert.False(File.Exists(kept));
+        Assert.Equal(0, (int)s2.CallOk("list_imported_crystals", new JsonObject())["total"]!);
+        Assert.Equal("UNKNOWN_CRYSTAL_ID", Code(s2.Call("simulate_saed", new JsonObject { ["crystal_id"] = id })));
+        Assert.Equal("UNKNOWN_CRYSTAL_ID", Code(s2.Call("show_result", new JsonObject { ["job_id"] = job })));
+        Assert.False((bool)s2.CallOk("forget_imported_crystal", new JsonObject { ["crystal_id"] = id })["forgotten"]!);
+        Assert.Equal("INVALID_ARGUMENT", Code(s2.Call("forget_imported_crystal", new JsonObject { ["crystal_id"] = "pub:0123456789abcdef" })));
+
+        // show_result の誤り
+        Assert.Equal("INVALID_ARGUMENT", Code(s2.Call("show_result", new JsonObject { ["job_id"] = "job_../../xxxxx" })));
+        Assert.Equal("UNKNOWN_JOB_ID", Code(s2.Call("show_result", new JsonObject { ["job_id"] = "job_0123456789ab" })));
+
+        // 写しを残せないとき (保存先がファイル): 読み込みは成功し、この接続だけで使えると注記する
+        using var s4 = new McpServerProcess(noLaunch);
+        s4.Initialize();
+        File.WriteAllText(Path.Combine(s4.Home, "crystals"), "");
+        var copy = Path.Combine(s4.Home, "si.cif");
+        File.Copy((string)s4.CallOk("crystal_structure", new JsonObject { ["crystal_id"] = s4.ResolveId("Si") })["files"]!["cif"]!, copy);
+        var r4 = s4.CallOk("import_input", new JsonObject { ["file_ref"] = copy });
+        Assert.Contains(r4["notes"]!.AsArray(), n => (string)n!["code"] == "CRYSTAL_NOT_KEPT");
+        Assert.Equal(227, (int)s4.CallOk("crystal_structure", new JsonObject { ["crystal_id"] = (string)r4["crystal_id"] })["space_group_number"]!);
+    }
+
     sealed class Tol(double eps) : IEqualityComparer<double>
     {
         public bool Equals(double x, double y) => Math.Abs(x - y) <= eps;

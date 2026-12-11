@@ -47,6 +47,8 @@ internal static class McpToolCatalog
         "To tilt a double-tilt holder to a zone axis from the current pattern, holder_tilt. " + // 261211Cl 追加
         "For powder (polycrystal) diffraction peaks with X-rays, neutrons or electrons, powder_pattern. " + // 261211Cl 追加
         "For high-resolution TEM images (thickness-defocus maps included), simulate_hrtem. " + // 261211Cl 追加
+        "To let the user look at a finished job in ReciPro's own window (and go on there), show_result. " + // 261211Cl 追加 (機能 6)
+        "Crystals imported from the user's files are kept on this computer for later sessions: list_imported_crystals shows their crystal_ids, forget_imported_crystal deletes one. " + // 261211Cl 追加 (機能 6)
         "Results computed from the user's files may be returned only in part, by the user's privacy setting; then tell the user where the full results are. " + // 261211Cl 追加
         "Every result may carry notes[] (conditions the server filled in, the record or source it chose). Always pass these notes on to the user, in the user's language.";
 
@@ -54,6 +56,8 @@ internal static class McpToolCatalog
     [
         CrystalCatalog.ResolveCrystalTool,
         InputImport.ImportInputTool, // 261211Cl 追加
+        UserCrystals.ListTool, // 261211Cl 追加 (機能 6: 読み込んだ結晶を接続をまたいで覚える)
+        UserCrystals.ForgetTool, // 261211Cl 追加 (機能 6)
         CrystalStructure.CrystalStructureTool, // 261211Cl 追加
         CrystalGeometryTool.Tool, // 261211Cl 追加 (結晶の幾何)
         IndexSpotPatternTool.Tool, // 261211Cl 追加 (斑点の図形の指数づけ・相の同定)
@@ -66,6 +70,7 @@ internal static class McpToolCatalog
         McpJobs.JobStatusTool,
         McpJobs.JobCancelTool,
         McpJobs.JobResultTool,
+        ShowResult.Tool, // 261211Cl 追加 (機能 6: 終わった仕事を ReciPro の画面で開く)
     ];
 
     static readonly Dictionary<string, McpToolEntry> byName = entries.ToDictionary(e => e.Tool.Name);
@@ -97,7 +102,8 @@ internal static class McpToolCatalog
         {
             // 予期しない例外: 型名と短い文だけ返す (スタックやパスは stderr へ)
             Console.Error.WriteLine($"[recipro-mcp] {p.Name}: {e}");
-            return Error(new McpError("INTERNAL_ERROR", $"{e.GetType().Name}: {e.Message}", Retryable: false));
+            // return Error(new McpError("INTERNAL_ERROR", $"{e.GetType().Name}: {e.Message}", Retryable: false)); // 261211Cl 変更前 (codex 査読 r_usability: ファイルの例外の文はパスを含む)
+            return Error(new McpError("INTERNAL_ERROR", e is System.IO.IOException or UnauthorizedAccessException ? $"{e.GetType().Name} (a file could not be read or written; details are in the server log)." : $"{e.GetType().Name}: {e.Message}", Retryable: false)); // 261211Cl 変更
         }
     }
 

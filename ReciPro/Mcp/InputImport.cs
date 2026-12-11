@@ -21,6 +21,7 @@ internal static class InputImport
         McpToolCatalog.MakeTool("import_input", "Import a user file",
             "Read a crystal structure from a CIF file on this computer and return a crystal_id that every other tool accepts (simulate_saed, simulate_cbed, simulate_haadf, crystal_structure). " +
             "file_ref is an absolute local path (network paths are refused). If the file has several data blocks, pass block_index (1 = first). " +
+            "A copy of the data block read is kept on this computer, so the crystal_id also works in later sessions (list_imported_crystals; forget_imported_crystal deletes it). " + // 261211Cl 追加 (機能 6)
             "Data from user files stay private by the user's setting: depending on it, this tool and the results computed from the crystal return everything, " +
             "only the formula, space group and cell, or only the id and counts. Tell the user where the full results are when they are not returned.",
             """
@@ -209,6 +210,22 @@ internal static class InputImport
                 $"ファイルにはデータブロックが {blocks.Count} 個あり、セルと原子の席を持つ唯一のブロック {withAtoms[0].i + 1} を読みました。"));
         }
 
+        var (c2, crystal) = ParseBlock(block, notes); // 261211Cl 変更: 読み込みと検査は ParseBlock へ (保存した結晶を次の接続で読み直すときも同じ検査を通す)
+
+        // var r = CrystalCatalog.RegisterUser(c2, crystal, $"user file: {file.FullName}", fileSha, notes); // 261211Cl 変更前
+        // return Respond(r, crystal);
+        var r = CrystalCatalog.RegisterUser(c2, crystal, $"user file: {full} (data block {blockNumber})", fileSha, blockNumber, notes); // 261211Cl 変更
+        // 261211Cl 追加 (機能 6): 接続をまたいで使えるよう、読んだブロックの写しをローカルに残す。残せなければ注記 (この接続だけで使える)
+        if (!UserCrystals.Save(r, crystal, block, blockNumber))
+            r = r with { Notes = [.. r.Notes, new McpNote("CRYSTAL_NOT_KEPT", "A copy of the crystal could not be kept on this computer; this crystal_id works only in this session.",
+                "結晶の写しをこのコンピューターに残せませんでした。この crystal_id はこの接続の間だけ使えます。")] };
+        return Respond(r, crystal, ResultStore.ReturnPolicy);
+    }
+
+    /// <summary>261211Cl 追加 (機能 6、Import から移した): CIF のデータブロック 1 つを読み、計算に渡せるかを確かめる。
+    /// 読めないときは McpToolException (文面にファイルの中身を含めない)。注記 (格子の補正・電荷) は notes に足す</summary>
+    internal static (Crystal2, Crystal) ParseBlock(string block, List<McpNote> notes)
+    {
         Crystal2 c2;
         var skipped = new List<string>(); // 261211Cl 追加: 元素を決められずに落ちた席
         // try { c2 = ConvertCrystalData.ConvertFromCifText(block); } // 261211Cl 変更前
@@ -247,10 +264,7 @@ internal static class InputImport
                 "Some atom types in the file carry charges (such as Fe3+ or O2-); ReciPro reads every atom as neutral and uses neutral-atom scattering factors.",
                 "ファイルの原子の型に電荷 (Fe3+ や O2- など) があります。ReciPro は全ての原子を中性として読み、中性原子の散乱因子を使います。"));
 
-        // var r = CrystalCatalog.RegisterUser(c2, crystal, $"user file: {file.FullName}", fileSha, notes); // 261211Cl 変更前
-        // return Respond(r, crystal);
-        var r = CrystalCatalog.RegisterUser(c2, crystal, $"user file: {full} (data block {blockNumber})", fileSha, blockNumber, notes); // 261211Cl 変更
-        return Respond(r, crystal, ResultStore.ReturnPolicy);
+        return (c2, crystal);
     }
 
     /// <summary>return_policy に従って返す。crystal_structure も私有の結晶ではこれを返す (extra は文の後ろに足す)。
@@ -298,7 +312,7 @@ internal static class InputImport
 
     /// <summary>261211Cl 追加: by_origin でも文面をそのまま返してよい注記 (AI が渡した条件か、by_origin で返す量だけを書く)</summary>
     static readonly HashSet<string> plainNoteCodes =
-        ["DEFAULT_APPLIED", "ZONE_CONVERTED", "ARGUMENT_IGNORED", "ADP_MISSING", "ADP_PARTIAL", "CIF_BLOCK_CHOSEN", "CELL_ADJUSTED", "CIF_CHARGES_IGNORED", "NO_SCHERZER_DEFOCUS"]; // 261211Cl CIF_CHARGES_IGNORED を足した (文はファイルの中身を含まない)。NO_SCHERZER_DEFOCUS (HRTEM、入力だけの文) も
+        ["DEFAULT_APPLIED", "ZONE_CONVERTED", "ARGUMENT_IGNORED", "ADP_MISSING", "ADP_PARTIAL", "CIF_BLOCK_CHOSEN", "CELL_ADJUSTED", "CIF_CHARGES_IGNORED", "NO_SCHERZER_DEFOCUS", "CRYSTAL_NOT_KEPT"]; // 261211Cl CRYSTAL_NOT_KEPT (機能 6、定型の文) も。 CIF_CHARGES_IGNORED を足した (文はファイルの中身を含まない)。NO_SCHERZER_DEFOCUS (HRTEM、入力だけの文) も
 
     /// <summary>261211Cl 追加: by_origin で定型の文に替える注記 (席のラベル・計算で選んだ指数・基底の内訳などを書くもの)</summary>
     static readonly Dictionary<string, (string En, string Ja)> genericNotes = new()
