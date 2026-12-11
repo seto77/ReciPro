@@ -748,6 +748,114 @@ public class McpServerTests
         Assert.Equal("WITHHELD_BY_SETTING", Code(Ask(id, 0, 90)));
     }
 
+    /// <summary>261211Cl 追加: powder_pattern (X 線・電子・中性子の粉末のピーク、強度の比を crystal_geometry の |F| と角度の因子から独立に、面間隔の等しい反射の結合、
+    /// 六方の 4 指数、極性の結晶の Friedel の対、打ち切り、誤りと私有の結晶の扱い)</summary>
+    [Fact]
+    public void PowderPattern()
+    {
+        using var s = new McpServerProcess();
+        s.Initialize();
+        var si = s.ResolveId("silicon");
+        string Code(JsonObject a) => (string)s.Call("powder_pattern", a)["structuredContent"]!["error"]!["code"];
+        static int[] Hkl(JsonNode x) => [.. x["hkl"]!.AsArray().Select(v => (int)v!)];
+
+        // Si、Cu Kα1、2θ ≤ 140°: 11 本。(200) は空間群で禁制、(222) は空間群では許されるが原子の位置で強度 0 なので出ない。(511) と (333) は 1 本 (多重度 24 + 8)
+        var r = s.CallOk("powder_pattern", new JsonObject { ["crystal_id"] = si, ["two_theta_max_deg"] = 140, ["anomalous_dispersion"] = false });
+        var p = r["peaks"]!.AsArray();
+        Assert.Equal(11, p.Count);
+        Assert.Equal(1.540593, (double)r["wavelength_angstrom"]!, 5);
+        Assert.Equal([1, 1, 1], Hkl(p[0]!["reflections"]![0]!));
+        Assert.Equal(8, (int)p[0]!["multiplicity"]!);
+        Assert.Equal(100, (double)p[0]!["relative_intensity"]!, 9);
+        Assert.Equal(2 * Math.Asin((double)r["wavelength_angstrom"]! / 2 / (double)p[0]!["d_angstrom"]!) * 180 / Math.PI, (double)p[0]!["two_theta_deg"]!, 9);
+        Assert.Equal(28.44, (double)p[0]!["two_theta_deg"]!, 2);
+        Assert.DoesNotContain(p, x => x!["reflections"]!.AsArray().Any(q => Hkl(q!).SequenceEqual([2, 0, 0]) || Hkl(q!).SequenceEqual([2, 2, 2])));
+        var p6 = p[6]!["reflections"]!.AsArray();
+        Assert.Equal(2, p6.Count);
+        Assert.Equal(32, (int)p[6]!["multiplicity"]!);
+        Assert.Equal((double)p[6]!["relative_intensity"]!, p6.Sum(x => (double)x!["relative_intensity"]!), 9);
+        // 強度の比 (220)/(111) = |F|² × 多重度 × (1 + cos²2θ)/(sin2θ sinθ) の比 (|F| は crystal_geometry の X 線、異常分散なし)
+        var g = s.CallOk("crystal_geometry", new JsonObject { ["crystal_id"] = si, ["planes"] = new JsonArray(A(1, 1, 1), A(2, 2, 0)) })["planes"]!.AsArray();
+        double Lp(double tt) { var t = tt * Math.PI / 180; return (1 + Math.Cos(t) * Math.Cos(t)) / Math.Sin(t) / Math.Sin(t / 2); }
+        double I(int i, int m) => Math.Pow((double)g[i]!["f_xray"]!["amplitude_electrons"]!, 2) * m * Lp((double)p[i]!["two_theta_deg"]!);
+        Assert.Equal(I(1, 12) / I(0, 8) * 100, (double)p[1]!["relative_intensity"]!, 6);
+        Assert.False((bool)r["anomalous_dispersion_applied"]!);
+
+        // 電子 (既定の 200 kV・d ≥ 0.8 Å): 2θ は mrad でも、強度は 1/(sin2θ sinθ) で (220) が X 線より弱い
+        var e = s.CallOk("powder_pattern", new JsonObject { ["crystal_id"] = si, ["radiation"] = "electron" });
+        var ep = e["peaks"]!.AsArray();
+        Assert.Equal(11, ep.Count);
+        Assert.Equal(1000 * 2 * Math.Asin((double)e["wavelength_angstrom"]! / 2 / 3.1356), (double)ep[0]!["two_theta_mrad"]!, 2);
+        Assert.InRange((double)ep[1]!["relative_intensity"]!, 20, 50);
+        Assert.Contains(e["notes"]!.AsArray(), n => (string)n!["code"] == "DEFAULT_APPLIED");
+
+        // 並べ方と絞り込み
+        var si2 = s.CallOk("powder_pattern", new JsonObject { ["crystal_id"] = si, ["sort_by"] = "intensity", ["min_relative_intensity"] = 15, ["max_peaks"] = 3 });
+        Assert.Equal(3, (int)si2["returned_peaks"]!);
+        Assert.True(si2["peaks"]!.AsArray().Select(x => (double)x!["relative_intensity"]!).Zip(si2["peaks"]!.AsArray().Skip(1).Select(x => (double)x!["relative_intensity"]!)).All(t => t.First >= t.Second));
+
+        // 石英: 4 指数で、d の等しい (1 0 -1 1) と (0 1 -1 1) (Laue 群 -3m1 で非等価) を 1 本に、最強
+        var q = s.CallOk("powder_pattern", new JsonObject { ["crystal_id"] = s.ResolveId("石英"), ["two_theta_max_deg"] = 30 })["peaks"]!.AsArray();
+        Assert.Equal(2, q.Count);
+        Assert.Equal(4, q[0]!["reflections"]![0]!["hkl"]!.AsArray().Count);
+        Assert.Equal(2, q[1]!["reflections"]!.AsArray().Count);
+        Assert.Equal(12, (int)q[1]!["multiplicity"]!);
+        Assert.Equal(100, (double)q[1]!["relative_intensity"]!, 9);
+        // 極性の GaAs (-43m): (111) と (-1-1-1) は 1 つの反射 (多重度 8)。異常分散は入る
+        var ga = s.CallOk("powder_pattern", new JsonObject { ["crystal_id"] = s.ResolveId("GaAs"), ["two_theta_max_deg"] = 30 });
+        Assert.Equal(8, (int)ga["peaks"]![0]!["reflections"]![0]!["multiplicity"]!);
+        Assert.Single(ga["peaks"]![0]!["reflections"]!.AsArray());
+        // 極性の ZnO (6mm): (1 0 -1 1) と (-1 0 1 -1) は別の点群の軌道だが 1 つの反射 (多重度 12)
+        var zn = s.CallOk("powder_pattern", new JsonObject { ["crystal_id"] = s.ResolveId("zincite"), ["two_theta_max_deg"] = 37 })["peaks"]!.AsArray();
+        Assert.Equal([1, 0, -1, 1], Hkl(zn[^1]!["reflections"]![0]!));
+        Assert.Equal(12, (int)zn[^1]!["multiplicity"]!);
+        // 範囲は両端を含む ((111) の d ちょうど)、大文字小文字によらない線の名前、高いエネルギーの X 線の既定の範囲は散乱因子の範囲の端で止める
+        var d111 = (double)p[0]!["d_angstrom"]!;
+        var one = s.CallOk("powder_pattern", new JsonObject { ["crystal_id"] = si, ["xray_line"] = "cu kα1", ["d_min_angstrom"] = d111, ["d_max_angstrom"] = d111 })["peaks"]!.AsArray();
+        Assert.Equal([1, 1, 1], Hkl(Assert.Single(one)!["reflections"]![0]!));
+        var hard = s.CallOk("powder_pattern", new JsonObject { ["crystal_id"] = si, ["energy_kev"] = 100 });
+        Assert.Equal(1 / 12.0, (double)hard["d_min_angstrom"]!, 6);
+        Assert.Contains(hard["notes"]!.AsArray(), x => (string)x!["code"] == "DEFAULT_APPLIED" && ((string)x!["message"]!).Contains("scattering-factor"));
+        // 中性子の散乱長は s によらないので、1/12 Å より小さい d も
+        Assert.Contains(s.CallOk("powder_pattern", new JsonObject { ["crystal_id"] = si, ["radiation"] = "neutron", ["wavelength_angstrom"] = 0.1, ["d_min_angstrom"] = 0.07, ["d_max_angstrom"] = 0.08 })["peaks"]!.AsArray(), x => (double)x!["d_angstrom"]! < 1 / 12.0);
+        // 中性子は波長が要る。範囲の打ち切り (ざくろ石の小さい d)
+        Assert.Equal("MISSING_ARGUMENT", Code(new JsonObject { ["crystal_id"] = si, ["radiation"] = "neutron" }));
+        var n = s.CallOk("powder_pattern", new JsonObject { ["crystal_id"] = si, ["radiation"] = "neutron", ["wavelength_angstrom"] = 1.5 });
+        Assert.Equal([1, 1, 1], Hkl(n["peaks"]![0]!["reflections"]![0]!));
+        var big = s.CallOk("powder_pattern", new JsonObject { ["crystal_id"] = s.ResolveId("pyrope"), ["radiation"] = "electron", ["d_min_angstrom"] = 0.0834, ["max_peaks"] = 1 });
+        Assert.Contains(big["notes"]!.AsArray(), x => (string)x!["code"] == "RANGE_TRUNCATED");
+
+        foreach (var a in new[]
+        {
+            new JsonObject { ["crystal_id"] = si, ["two_theta_max_deg"] = 60, ["d_min_angstrom"] = 1 }, // 範囲を 2 通りで
+            new JsonObject { ["crystal_id"] = si, ["xray_line"] = "CuKa1", ["energy_kev"] = 8 }, // 波長を 2 通りで
+            new JsonObject { ["crystal_id"] = si, ["xray_line"] = "XxKa1" },
+            new JsonObject { ["crystal_id"] = si, ["radiation"] = "electron", ["energy_kev"] = 10 },
+            new JsonObject { ["crystal_id"] = si, ["radiation"] = "neutron", ["wavelength_angstrom"] = 1.5, ["anomalous_dispersion"] = true },
+            new JsonObject { ["crystal_id"] = si, ["two_theta_min_deg"] = 50, ["two_theta_max_deg"] = 40 },
+            new JsonObject { ["crystal_id"] = si, ["radiation"] = "electron", ["d_min_angstrom"] = 0.05 }, // 散乱因子の範囲の外
+            new JsonObject { ["crystal_id"] = si, ["radiation"] = "gamma" },
+        })
+            Assert.Equal("INVALID_ARGUMENT", Code(a));
+        string Field(JsonObject a) => (string)s.Call("powder_pattern", a)["structuredContent"]!["error"]!["field"];
+        Assert.Equal("/two_theta_min_deg", Field(new JsonObject { ["crystal_id"] = si, ["radiation"] = "electron", ["two_theta_min_deg"] = 10 })); // 電子の既定 d ≥ 0.8 Å (2θ ≲ 1.8°) より上
+        Assert.Equal("/d_max_angstrom", Field(new JsonObject { ["crystal_id"] = s.ResolveId("pyrope"), ["radiation"] = "neutron", ["wavelength_angstrom"] = 0.2, ["d_min_angstrom"] = 0.14, ["d_max_angstrom"] = 0.145 })); // 範囲の内側の格子点が多すぎる
+
+        // 私有の結晶: by_origin は位置・指数・多重度だけ、all は強度も、strict は断る
+        var cif = (string)s.CallOk("crystal_structure", new JsonObject { ["crystal_id"] = si })["files"]!["cif"];
+        var id = (string)s.CallOk("import_input", new JsonObject { ["file_ref"] = cif })["crystal_id"];
+        var u = s.CallOk("powder_pattern", new JsonObject { ["crystal_id"] = id, ["two_theta_max_deg"] = 140 });
+        Assert.False((bool)u["intensities_returned"]!);
+        Assert.Equal(13, u["peaks"]!.AsArray().Count); // 強度を見ないので、原子の位置で強度 0 の (222)・(442) も並ぶ (空間群では許される)
+        Assert.Contains(u["peaks"]!.AsArray(), x => Hkl(x!["reflections"]![0]!).SequenceEqual([2, 2, 2]));
+        Assert.Null(u["peaks"]![0]!["relative_intensity"]);
+        Assert.Null(u["peaks"]![0]!["reflections"]![0]!["relative_intensity"]);
+        File.WriteAllText(Path.Combine(s.Home, "settings.json"), "{\"return_policy\":\"all\"}");
+        Assert.Equal(100, (double)s.CallOk("powder_pattern", new JsonObject { ["crystal_id"] = id })["peaks"]![0]!["relative_intensity"]!, 9);
+        File.WriteAllText(Path.Combine(s.Home, "settings.json"), "{\"return_policy\":\"strict\"}");
+        Assert.Equal("WITHHELD_BY_SETTING", Code(new JsonObject { ["crystal_id"] = id }));
+    }
+
     /// <summary>261211Cl 追加: 数の配列を許容幅で比べる</summary>
     sealed class Tol(double eps) : IEqualityComparer<double>
     {

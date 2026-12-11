@@ -622,6 +622,41 @@ public class Macro : MacroBase
         public double[][] FindZoneAxes(double d1, double d2, double angle, double dTolPercent = 2, double angleTolDeg = 2, int maxResults = 10, double d3 = 0, bool includeForbidden = false) // 261211Cl 追加
             => [.. SpotIndexing.Search(main.Crystal, d1, d2, angle, dTolPercent / 100, angleTolDeg, d3 == 0 ? double.NaN : d3, includeForbidden, maxResults) // 入力の検査は Search (有限性・範囲)
                 .Select(s => new double[] { s.Zone.U, s.Zone.V, s.Zone.W, s.G1.H, s.G1.K, s.G1.L, s.G2.H, s.G2.K, s.G2.L, s.D1, s.D2, s.AngleDeg, s.Score })];
+
+        [Help("Gets the powder (polycrystal) diffraction peaks of the current crystal, as rows [peak, h, k, l, multiplicity, d, twoTheta, peakIntensity, reflectionIntensity]: " +
+            "one row per reflection, in order of decreasing d-spacing (angstroms); peak numbers the peaks from 1, and the reflections with the same d-spacing share the peak number, twoTheta (degrees) and peakIntensity. " +
+            "Intensities are relative (strongest peak in the range = 100), kinematical, with the Lorentz-polarization factor for X-rays (unpolarized, no monochromator) and 1/(sin 2theta sin theta) for neutrons and electrons (for electrons, per unit length of the ring), including displacement parameters; " +
+            "no absorption, preferred orientation, extinction or peak profile. Reflections forbidden by the space group and peaks below 1e-6 of the strongest are left out; reflections equivalent under the Laue class (Friedel pairs included) are one row. " +
+            "radiation = 'xray' (default), 'neutron' or 'electron'. wavelengthInAng = the wavelength in angstroms (0 = Cu Ka1 for X-rays, 200 kV for electrons; required for neutrons; " +
+            "for electrons at another voltage, e.g. DifSim.Wavelength * 10 after setting DifSim.Energy). The range: 2theta up to twoThetaMaxDeg (default 120), and d down to dMinInAng (0 = not used; for electrons the default is 0.8). " +
+            "anomalousDispersion: X-rays only, include f' and f'' at the photon energy. Intensities are NaN when they cannot be computed (no atoms). Raises an error when the range holds more than 20000 reflections. The same calculation as the MCP tool powder_pattern.",
+            "string radiation, double wavelengthInAng, double twoThetaMaxDeg, double dMinInAng, bool anomalousDispersion")]
+        public double[][] GetPowderPeaks(string radiation = "xray", double wavelengthInAng = 0, double twoThetaMaxDeg = 120, double dMinInAng = 0, bool anomalousDispersion = true) // 261211Cl 追加
+        {
+            var crystal = main.Crystal ?? throw new InvalidOperationException("GetPowderPeaks: no crystal is selected.");
+            var source = radiation?.ToLowerInvariant() switch
+            {
+                "xray" or "x-ray" => WaveSource.Xray,
+                "neutron" => WaveSource.Neutron,
+                "electron" => WaveSource.Electron,
+                _ => throw new ArgumentException("radiation must be 'xray', 'neutron' or 'electron'."),
+            };
+            if (!(wavelengthInAng == 0 || wavelengthInAng >= 0.001) || !double.IsFinite(wavelengthInAng)) throw new ArgumentException("wavelengthInAng must be 0 (default) or at least 0.001.");
+            if (!(twoThetaMaxDeg > 0 && twoThetaMaxDeg <= 180)) throw new ArgumentException("twoThetaMaxDeg must be in (0, 180].");
+            if (!(dMinInAng >= 0) || !double.IsFinite(dMinInAng)) throw new ArgumentException("dMinInAng must be 0 (not used) or a positive number.");
+            var lambdaNm = wavelengthInAng > 0 ? wavelengthInAng / 10 : source switch
+            {
+                WaveSource.Xray => PowderPattern.CuKa1Nm,
+                WaveSource.Electron => UniversalConstants.Convert.EnergyToElectronWaveLength(200),
+                _ => throw new ArgumentException("For neutrons, give wavelengthInAng."),
+            };
+            var dMinNm = dMinInAng > 0 ? dMinInAng / 10 : source == WaveSource.Electron ? 0.08 : 0;
+            dMinNm = Math.Max(dMinNm, lambdaNm / (2 * Math.Sin(twoThetaMaxDeg * Math.PI / 360)));
+            var res = PowderPattern.Compute(crystal, source, lambdaNm, dMinNm, anomalousDispersion: anomalousDispersion);
+            if (res.Truncated) throw new InvalidOperationException($"GetPowderPeaks: more than {PowderPattern.MaxPlanes} reflections in the range; raise dMinInAng above {res.DMinReachedNm * 10:0.####} angstroms.");
+            return [.. res.Peaks.SelectMany((p, i) => p.Reflections.Select(x => new double[]
+                { i + 1, x.Hkl.H, x.Hkl.K, x.Hkl.L, x.Multiplicity, p.DNm * 10, p.TwoThetaRad * 180 / Math.PI, p.Intensity, x.Intensity }))];
+        }
         #endregion
 
         [Help("Gets whether a pending crystal draft (started by BeginCreate(), BeginEdit(), or LoadCifText()) is open.")]

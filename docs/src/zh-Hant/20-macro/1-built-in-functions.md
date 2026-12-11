@@ -44,6 +44,7 @@ ReciPro 巨集中可用的類別與函式完整參考。
 | `Crystal.GetExtinctionRule(h, k, l)` | 禁止 (hkl) 的消光規則（允許時為 `''`） |
 | `Crystal.GetStructureFactor(h, k, l, source)` | 含位移參數的運動學結構因子 `[振幅, 相位（度）]`；`source` 為 `'electron'`（Å，預設）或 `'xray'`（電子數） |
 | `Crystal.FindZoneAxes(d1, d2, angle, dTolPercent, angleTolDeg, maxResults, d3, includeForbidden)` | 標定實測的斑點花樣：由兩個斑點的晶面間距（Å）及以透射斑為頂點的夾角（度），按吻合程度從好到差傳回候選晶帶軸，每列為 `[u, v, w, h1, k1, l1, h2, k2, l2, d1, d2, angle, score]`（計算值）。每個候選的各項誤差都在容差內，`score` 用於排序。預設 2 %、2°、10 個結果；`d3`（兩個斑點之間的距離換算成的晶面間距）是可省略的核對；除非 `includeForbidden`，否則排除禁止的斑點 |
+| `Crystal.GetPowderPeaks(radiation, wavelengthInAng, twoThetaMaxDeg, dMinInAng, anomalousDispersion)` | 目前晶體的粉末繞射峰，每個反射一列：`[peak, h, k, l, multiplicity, d, twoTheta, peakIntensity, reflectionIntensity]`（d 單位為 Å，2θ 單位為度，強度為以最強峰 = 100 的相對值），依 d 由大到小排列；d 相同的反射共用同一峰號。`radiation` 為 `'xray'`（預設）、`'neutron'` 或 `'electron'`；`wavelengthInAng` 為 0 時 X 射線用 Cu Kα1、電子用 200 kV（中子必須給出）；範圍為 2θ ≤ `twoThetaMaxDeg`（預設 120°）和 d ≥ `dMinInAng`（電子預設 0.8 Å）。強度為運動學強度，X 射線含勞倫茲-偏振因子；省略空間群禁止的反射 |
 
 ### 建立與編輯（草稿 → Commit）
 

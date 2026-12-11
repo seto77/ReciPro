@@ -44,6 +44,7 @@ ReciPro 매크로에서 사용할 수 있는 클래스와 함수의 전체 레�
 | `Crystal.GetExtinctionRule(h, k, l)` | (hkl)을 금지하는 소멸칙 (허용되면 `''`) |
 | `Crystal.GetStructureFactor(h, k, l, source)` | 변위 파라미터를 포함한 운동학적 구조 인자 `[진폭, 위상 (도)]`. `source`는 `'electron'` (Å, 기본값) 또는 `'xray'` (전자 수) |
 | `Crystal.FindZoneAxes(d1, d2, angle, dTolPercent, angleTolDeg, maxResults, d3, includeForbidden)` | 측정한 스폿 패턴을 지수화합니다. 두 스폿의 면간 거리 (Å)와 투과 스폿을 꼭짓점으로 하는 사잇각 (도)으로부터 정대축 후보를 잘 맞는 순서로 행 `[u, v, w, h1, k1, l1, h2, k2, l2, d1, d2, angle, score]` (계산값)로 반환합니다. 모든 후보는 각 오차가 허용 범위 안이며, `score`는 순위용입니다. 기본값은 2 %, 2°, 10개. `d3` (두 스폿 사이의 거리를 면간 거리로 나타낸 값)은 생략할 수 있는 확인입니다. 금지 스폿은 `includeForbidden`이 아니면 제외합니다 |
+| `Crystal.GetPowderPeaks(radiation, wavelengthInAng, twoThetaMaxDeg, dMinInAng, anomalousDispersion)` | 선택한 결정의 분말 회절 피크를 반사마다 한 행 `[peak, h, k, l, multiplicity, d, twoTheta, peakIntensity, reflectionIntensity]` (d는 Å, 2θ는 도, 강도는 가장 강한 피크를 100으로 한 상대값)으로, d가 큰 순서로 반환합니다. d가 같은 반사는 같은 피크 번호입니다. `radiation`은 `'xray'` (기본값), `'neutron'`, `'electron'`; `wavelengthInAng`가 0이면 X선은 Cu Kα1, 전자는 200 kV (중성자는 필수); 범위는 2θ ≤ `twoThetaMaxDeg` (기본값 120°)와 d ≥ `dMinInAng` (전자의 기본값 0.8 Å)입니다. 강도는 운동학적이며 X선은 로렌츠-편광 인자를 포함합니다. 공간군으로 금지된 반사는 제외합니다 |
 
 ### 생성과 편집 (초안 → Commit)
 
