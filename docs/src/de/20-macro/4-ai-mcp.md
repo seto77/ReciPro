@@ -83,7 +83,7 @@ Andere MCP-Clients funktionieren genauso: Der Befehl ist `ReciPro.exe`, das einz
 | `import_input` | Liest eine Kristallstruktur aus einer CIF-Datei auf Ihrem Computer (vollständiger Pfad) und gibt eine `crystal_id` für die anderen Werkzeuge zurück. Was es über den Kristall zurückgibt, hängt von der Datenschutzeinstellung unten ab. |
 | `crystal_structure` | Gibt Elementarzelle, Raumgruppe und Atomlagen (Koordinaten, Besetzung, Wyckoff-Buchstabe, Lagesymmetrie, Auslenkungsparameter) zurück und speichert die Struktur als CIF-Datei. |
 | `crystal_geometry` | Für Ebenen (hkl) und Richtungen [uvw]: Netzebenenabstände, Bragg-Winkel, verbotene Reflexe, äquivalente Ebenen und Richtungen, Strukturfaktoren (Elektronen und Röntgen), die Winkel zwischen ihnen und Zonenachsen. Kristalle mit hexagonalen Achsen (a = b, γ = 120°) akzeptieren auch vier Indizes. Antwortet sofort. |
-| `index_spot_pattern` | Indiziert ein gemessenes Reflexmuster und bestimmt die Phase: Aus den Netzebenenabständen zweier Reflexe und dem Winkel zwischen ihnen liefert es für jeden Kristall mögliche Zonenachsen und Reflexindizes mit einer Bewertung und ordnet die Kristalle. Antwortet sofort. |
+| `index_spot_pattern` | Indiziert ein gemessenes Reflexmuster und ordnet mögliche Phasen: Aus den Netzebenenabständen zweier Reflexe und dem Winkel zwischen ihnen liefert es für jeden Kristall mögliche Zonenachsen und Reflexindizes mit einer Bewertung und ordnet die Kristalle nach der geometrischen Übereinstimmung. Antwortet sofort. |
 | `simulate_saed` | Startet eine dynamische SAED-Berechnung: Zonenachse (drei oder vier Indizes, z. B. [0001]), Beschleunigungsspannung (Standard 200 kV), Anzahl der Strahlen (Standard 240) und eine Dicke oder eine Reihe (Anfang, Ende, Schritt; bis zu 1001 Punkte). Mit `model` = `kinematical` liefert es stattdessen die quadrierten Strukturfaktoren der Reflexe der nullten Laue-Zone (unabhängig von der Dicke). |
 | `simulate_cbed` | Startet eine dynamische CBED-Berechnung (Bloch-Wellen-Methode, eine Lösung je Einfallsrichtung): Zonenachse, Beschleunigungsspannung, Konvergenzhalbwinkel (Standard 6 mrad), Winkelschritt der Scheibenpixel (Standard 0,1 mrad), Anzahl der Strahlen (Standard 64) und eine Dicke oder eine Reihe (bis zu 41 Punkte). Liefert das Muster, die 000-Scheibe bei jeder Dicke und alle Scheiben als Zahlen. |
 | `simulate_haadf` | Startet eine HAADF-STEM-Bildberechnung (Bloch-Wellen-Methode, elastische plus thermisch diffuse Streuung). Die Standardwerte bilden ein benanntes Preset (haadf-261211): Konvergenz 25 mrad, Detektor 80–250 mrad, eine ideale korrigierte Sonde, 80 Strahlen, 20 nm und ein Bildfeld von 2 nm mit 0,01 nm pro Pixel. Die Intensität ist der Anteil der einfallenden Elektronen, der den Detektor erreicht. Datensätze ohne Auslenkungsparameter werden abgelehnt. |
@@ -103,13 +103,13 @@ Nennen Sie dem Assistenten den vollständigen Pfad einer CIF-Datei, zum Beispiel
 
 > Lies C:\Users\me\Desktop\sample.cif und zeige das SAED-Muster entlang [110].
 
-`import_input` liest die Datei und gibt eine `crystal_id` zurück, die jede Berechnung akzeptiert. Netzwerkpfade werden nicht gelesen. Hat die Datei mehrere Datenblöcke, wird der Block mit Zelle und Atomlagen verwendet, oder Sie geben an, welcher.
+`import_input` liest die Datei und gibt eine `crystal_id` zurück, die jede Berechnung akzeptiert. Netzwerkpfade werden nicht gelesen. Hat die Datei mehrere Datenblöcke, wird der Block mit Zelle und Atomlagen verwendet, oder Sie geben an, welcher. Ladungen in den Atomtypen (etwa Fe3+) werden nicht verwendet: Jedes Atom wird als neutral gerechnet.
 
 Ergebnisse aus Ihren eigenen Dateien sind **privat**: ReciPro speichert sie auf Ihrem Computer und gibt dem Assistenten nur zurück, was die Einstellung erlaubt. Die Einstellung ist `return_policy` in `%LOCALAPPDATA%\ReciPro\Mcp\settings.json` (legen Sie die Datei an, falls sie fehlt). Der Assistent kann sie nicht ändern.
 
 | `return_policy` | Was der Assistent über Ihre eigenen Kristalle erhält |
 |------|--------------|
-| `by_origin` (Standard) | Formel, Raumgruppe und Zelle sowie die Bedingungen und Größen der Berechnungen. Keine Atomkoordinaten, Abbildungen, Tabellen oder Intensitäten. |
+| `by_origin` (Standard) | Formel, Raumgruppe und Zelle sowie die Bedingungen und Größen der Berechnungen. Keine Atomkoordinaten, Abbildungen, Tabellen oder Intensitäten. Geometrie, die allein durch Zelle und Raumgruppe bestimmt ist (`crystal_geometry` ohne Strukturfaktoren, `index_spot_pattern`), wird ebenfalls zurückgegeben. |
 | `strict` | Nur die `crystal_id`, die Zahl der Atomlagen, ob Auslenkungsparameter vorhanden sind, und die Codes der Hinweise. |
 | `all` | Alles, wie bei den öffentlichen Kristallen. |
 

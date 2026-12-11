@@ -241,6 +241,11 @@ internal static class InputImport
             notes.Add(new McpNote("CELL_ADJUSTED",
                 $"The cell in the file (a = {A:0.####}, b = {B:0.####}, c = {C:0.####} Å, α = {Alpha:0.###}, β = {Beta:0.###}, γ = {Gamma:0.###}°) does not fit the space group; the calculations use the cell adjusted to it (returned in cell_angstrom_degree).",
                 $"ファイルの格子 (a = {A:0.####}, b = {B:0.####}, c = {C:0.####} Å, α = {Alpha:0.###}, β = {Beta:0.###}, γ = {Gamma:0.###}°) が空間群に合わないため、空間群に合わせた格子で計算します (cell_angstrom_degree の値)。"));
+        // 261211Cl 追加 (作者の判断 12-11、codex 査読 r_geom): 型の記号の電荷 (Na1+・O2- など) は読み込みで捨て、全ての原子に中性原子の散乱因子を使う (以前からの仕様のまま)。黙らずに知らせる
+        if (System.Text.RegularExpressions.Regex.IsMatch(block, @"(?m)(?:^|\s)[A-Z][a-z]?\d*[+-](?=\s|$)"))
+            notes.Add(new McpNote("CIF_CHARGES_IGNORED",
+                "Some atom types in the file carry charges (such as Fe3+ or O2-); ReciPro reads every atom as neutral and uses neutral-atom scattering factors.",
+                "ファイルの原子の型に電荷 (Fe3+ や O2- など) があります。ReciPro は全ての原子を中性として読み、中性原子の散乱因子を使います。"));
 
         // var r = CrystalCatalog.RegisterUser(c2, crystal, $"user file: {file.FullName}", fileSha, notes); // 261211Cl 変更前
         // return Respond(r, crystal);
@@ -293,7 +298,7 @@ internal static class InputImport
 
     /// <summary>261211Cl 追加: by_origin でも文面をそのまま返してよい注記 (AI が渡した条件か、by_origin で返す量だけを書く)</summary>
     static readonly HashSet<string> plainNoteCodes =
-        ["DEFAULT_APPLIED", "ZONE_CONVERTED", "ARGUMENT_IGNORED", "ADP_MISSING", "ADP_PARTIAL", "CIF_BLOCK_CHOSEN", "CELL_ADJUSTED"];
+        ["DEFAULT_APPLIED", "ZONE_CONVERTED", "ARGUMENT_IGNORED", "ADP_MISSING", "ADP_PARTIAL", "CIF_BLOCK_CHOSEN", "CELL_ADJUSTED", "CIF_CHARGES_IGNORED"]; // 261211Cl CIF_CHARGES_IGNORED を足した (文はファイルの中身を含まない)
 
     /// <summary>261211Cl 追加: by_origin で定型の文に替える注記 (席のラベル・計算で選んだ指数・基底の内訳などを書くもの)</summary>
     static readonly Dictionary<string, (string En, string Ja)> genericNotes = new()

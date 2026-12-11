@@ -83,7 +83,7 @@ Outros clientes MCP funcionam da mesma forma: o comando é `ReciPro.exe` e o ún
 | `import_input` | Lê uma estrutura cristalina de um arquivo CIF no seu computador (caminho completo) e devolve um `crystal_id` para as outras ferramentas. O que devolve sobre o cristal depende da configuração de privacidade abaixo. |
 | `crystal_structure` | Devolve a célula unitária, o grupo espacial e os sítios atômicos (coordenadas, ocupação, letra de Wyckoff, simetria do sítio, parâmetros de deslocamento) e salva a estrutura em um arquivo CIF. |
 | `crystal_geometry` | Para planos (hkl) e direções [uvw]: distâncias interplanares, ângulos de Bragg, reflexões proibidas, planos e direções equivalentes, fatores de estrutura (elétrons e raios X), os ângulos entre eles e eixos de zona. Cristais descritos em eixos hexagonais (a = b, γ = 120°) também aceitam quatro índices. Responde na hora. |
-| `index_spot_pattern` | Indexa um padrão de pontos medido e identifica a fase: a partir das distâncias interplanares de dois pontos e do ângulo entre eles, devolve para cada cristal os eixos de zona e índices candidatos com uma pontuação, e ordena os cristais. Responde na hora. |
+| `index_spot_pattern` | Indexa um padrão de pontos medido e ordena as fases candidatas: a partir das distâncias interplanares de dois pontos e do ângulo entre eles, devolve para cada cristal os eixos de zona e índices candidatos com uma pontuação, e ordena os cristais pelo ajuste geométrico. Responde na hora. |
 | `simulate_saed` | Inicia um cálculo SAED dinâmico: eixo de zona (três ou quatro índices, p. ex. [0001]), tensão de aceleração (padrão 200 kV), número de feixes (padrão 240) e uma espessura ou uma série (início, fim, passo; até 1001 pontos). Com `model` = `kinematical`, fornece em vez disso o quadrado dos fatores de estrutura das reflexões da zona de Laue de ordem zero (sem dependência da espessura). |
 | `simulate_cbed` | Inicia um cálculo CBED dinâmico (método de ondas de Bloch, uma solução por direção incidente): eixo de zona, tensão de aceleração, semiângulo de convergência (padrão 6 mrad), passo angular dos pixels do disco (padrão 0,1 mrad), número de feixes (padrão 64) e uma espessura ou uma série (até 41 pontos). Devolve o padrão, o disco 000 em cada espessura e todos os discos em forma numérica. |
 | `simulate_haadf` | Inicia um cálculo de imagem HAADF-STEM (método de ondas de Bloch, espalhamento elástico mais espalhamento difuso térmico). Os padrões formam uma predefinição nomeada (haadf-261211): convergência 25 mrad, detector 80–250 mrad, sonda corrigida ideal, 80 feixes, 20 nm e um campo de 2 nm a 0,01 nm por pixel. A intensidade é a fração dos elétrons incidentes que chega ao detector. Registros sem parâmetros de deslocamento são recusados. |
@@ -103,13 +103,13 @@ Informe ao assistente o caminho completo de um arquivo CIF, por exemplo:
 
 > Leia C:\Users\me\Desktop\sample.cif e mostre o padrão SAED ao longo de [110].
 
-`import_input` lê o arquivo e devolve um `crystal_id` aceito por todos os cálculos. Caminhos de rede não são lidos. Se o arquivo tiver vários blocos de dados, usa-se o que tem a célula e os sítios atômicos, ou você indica qual.
+`import_input` lê o arquivo e devolve um `crystal_id` aceito por todos os cálculos. Caminhos de rede não são lidos. Se o arquivo tiver vários blocos de dados, usa-se o que tem a célula e os sítios atômicos, ou você indica qual. As cargas dos tipos atômicos (como Fe3+) não são usadas: todos os átomos são calculados como neutros.
 
 Os resultados calculados a partir dos seus próprios arquivos são **privados**: o ReciPro os salva no seu computador e devolve ao assistente apenas o que a configuração permite. A configuração é `return_policy` em `%LOCALAPPDATA%\ReciPro\Mcp\settings.json` (crie o arquivo se ele não existir). O assistente não pode alterá-la.
 
 | `return_policy` | O que o assistente recebe sobre os seus cristais |
 |------|--------------|
-| `by_origin` (padrão) | Fórmula, grupo espacial e célula, e as condições e tamanhos dos cálculos. Não as coordenadas atômicas, figuras, tabelas ou intensidades. |
+| `by_origin` (padrão) | Fórmula, grupo espacial e célula, e as condições e tamanhos dos cálculos. Não as coordenadas atômicas, figuras, tabelas ou intensidades. Também se devolve a geometria fixada pela célula e pelo grupo espacial (`crystal_geometry` sem fatores de estrutura, `index_spot_pattern`). |
 | `strict` | Apenas o `crystal_id`, o número de sítios atômicos, se há parâmetros de deslocamento e os códigos das notas. |
 | `all` | Tudo, como para os cristais públicos. |
 

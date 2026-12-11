@@ -83,7 +83,7 @@ Gli altri client MCP funzionano allo stesso modo: il comando è `ReciPro.exe` e 
 | `import_input` | Legge una struttura cristallina da un file CIF sul computer (percorso completo) e restituisce un `crystal_id` per gli altri strumenti. Ciò che restituisce sul cristallo dipende dall'impostazione di riservatezza qui sotto. |
 | `crystal_structure` | Restituisce la cella elementare, il gruppo spaziale e i siti atomici (coordinate, occupazione, lettera di Wyckoff, simmetria di sito, parametri di spostamento) e salva la struttura in un file CIF. |
 | `crystal_geometry` | Per piani (hkl) e direzioni [uvw]: distanze interplanari, angoli di Bragg, riflessi proibiti, piani e direzioni equivalenti, fattori di struttura (elettroni e raggi X), gli angoli tra loro e gli assi di zona. I cristalli descritti in assi esagonali (a = b, γ = 120°) accettano anche quattro indici. Risponde subito. |
-| `index_spot_pattern` | Indicizza un pattern di spot misurato e identifica la fase: dalle distanze interplanari di due spot e dall'angolo tra loro, restituisce per ogni cristallo gli assi di zona e gli indici candidati con un punteggio, e ordina i cristalli. Risponde subito. |
+| `index_spot_pattern` | Indicizza un pattern di spot misurato e ordina le fasi candidate: dalle distanze interplanari di due spot e dall'angolo tra loro, restituisce per ogni cristallo gli assi di zona e gli indici candidati con un punteggio, e ordina i cristalli per accordo geometrico. Risponde subito. |
 | `simulate_saed` | Avvia un calcolo SAED dinamico: asse di zona (tre o quattro indici, ad es. [0001]), tensione di accelerazione (predefinita 200 kV), numero di fasci (predefinito 240) e uno spessore o una serie (inizio, fine, passo; fino a 1001 punti). Con `model` = `kinematical` fornisce invece il quadrato dei fattori di struttura delle riflessioni della zona di Laue di ordine zero (senza dipendenza dallo spessore). |
 | `simulate_cbed` | Avvia un calcolo CBED dinamico (metodo delle onde di Bloch, una soluzione per direzione incidente): asse di zona, tensione di accelerazione, semiangolo di convergenza (predefinito 6 mrad), passo angolare dei pixel del disco (predefinito 0,1 mrad), numero di fasci (predefinito 64) e uno spessore o una serie (fino a 41 punti). Restituisce la figura, il disco 000 a ogni spessore e tutti i dischi in forma numerica. |
 | `simulate_haadf` | Avvia un calcolo di immagine HAADF-STEM (metodo delle onde di Bloch, diffusione elastica più diffusione diffusa termica). I valori predefiniti formano un preset con nome (haadf-261211): convergenza 25 mrad, rivelatore 80–250 mrad, sonda corretta ideale, 80 fasci, 20 nm e un campo di 2 nm a 0,01 nm per pixel. L'intensità è la frazione di elettroni incidenti che raggiunge il rivelatore. I record senza parametri di spostamento vengono rifiutati. |
@@ -103,13 +103,13 @@ Indicate all'assistente il percorso completo di un file CIF, per esempio:
 
 > Leggi C:\Users\me\Desktop\sample.cif e mostra la sua figura SAED lungo [110].
 
-`import_input` legge il file e restituisce un `crystal_id` accettato da ogni calcolo. I percorsi di rete non vengono letti. Se il file ha più blocchi di dati, si usa quello con la cella e i siti atomici, oppure indicate quale.
+`import_input` legge il file e restituisce un `crystal_id` accettato da ogni calcolo. I percorsi di rete non vengono letti. Se il file ha più blocchi di dati, si usa quello con la cella e i siti atomici, oppure indicate quale. Le cariche dei tipi atomici (come Fe3+) non vengono usate: ogni atomo è calcolato come neutro.
 
 I risultati calcolati dai propri file sono **privati**: ReciPro li salva sul computer e restituisce all'assistente solo ciò che l'impostazione consente. L'impostazione è `return_policy` in `%LOCALAPPDATA%\ReciPro\Mcp\settings.json` (create il file se non esiste). L'assistente non può modificarla.
 
 | `return_policy` | Che cosa riceve l'assistente sui vostri cristalli |
 |------|--------------|
-| `by_origin` (predefinito) | Formula, gruppo spaziale e cella, e le condizioni e dimensioni dei calcoli. Non le coordinate atomiche, le figure, le tabelle o le intensità. |
+| `by_origin` (predefinito) | Formula, gruppo spaziale e cella, e le condizioni e dimensioni dei calcoli. Non le coordinate atomiche, le figure, le tabelle o le intensità. Viene restituita anche la geometria fissata da cella e gruppo spaziale (`crystal_geometry` senza fattori di struttura, `index_spot_pattern`). |
 | `strict` | Solo il `crystal_id`, il numero di siti atomici, la presenza di parametri di spostamento e i codici delle note. |
 | `all` | Tutto, come per i cristalli pubblici. |
 

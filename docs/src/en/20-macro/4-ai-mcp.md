@@ -83,7 +83,7 @@ Other MCP clients work the same way: the command is `ReciPro.exe` and the only a
 | `import_input` | Reads a crystal structure from a CIF file on your computer (give the full path) and returns a `crystal_id` for the other tools. What it returns about the crystal depends on the privacy setting below. |
 | `crystal_structure` | Returns the unit cell, space group and atom sites (coordinates, occupancy, Wyckoff letter, site symmetry, displacement parameters), and saves the structure as a CIF file. |
 | `crystal_geometry` | For planes (hkl) and directions [uvw]: d-spacings, Bragg angles, forbidden reflections, equivalent planes and directions, structure factors (electron and X-ray), the angles between them and zone axes. Crystals on hexagonal axes (a = b, γ = 120°) also accept four indices. Answers at once. |
-| `index_spot_pattern` | Indexes a measured spot pattern and identifies the phase: from the d-spacings of two spots and the angle between them, returns candidate zone axes and spot indices with a score for each crystal, and ranks the crystals. Answers at once. |
+| `index_spot_pattern` | Indexes a measured spot pattern and ranks candidate phases: from the d-spacings of two spots and the angle between them, returns candidate zone axes and spot indices with a score for each crystal, and ranks the crystals by geometric fit. Answers at once. |
 | `simulate_saed` | Starts a dynamical SAED calculation: zone axis (three or four indices, e.g. [0001]), accelerating voltage (default 200 kV), number of beams (default 240), and one thickness or a series (start, stop, step; up to 1001 points). With `model` = `kinematical`, it gives the squared structure factors of the zero-order Laue zone reflections instead (no thickness dependence). |
 | `simulate_cbed` | Starts a dynamical CBED calculation (Bloch-wave method, one solution per incident direction): zone axis, accelerating voltage, convergence semi-angle (default 6 mrad), angular step of the disk pixels (default 0.1 mrad), number of beams (default 64), and one thickness or a series (up to 41 points). Returns the pattern, the 000 disk at each thickness, and every disk as numbers. |
 | `simulate_haadf` | Starts a HAADF-STEM image calculation (Bloch-wave method, elastic plus thermal diffuse scattering). The defaults are one named preset (haadf-261211): convergence 25 mrad, detector 80–250 mrad, an ideal corrected probe, 80 beams, 20 nm, and a 2 nm field at 0.01 nm per pixel. Intensity is the fraction of incident electrons that reach the detector. Records without displacement parameters are refused. |
@@ -103,13 +103,13 @@ Give the assistant the full path of a CIF file, for example:
 
 > Read C:\Users\me\Desktop\sample.cif and show its SAED pattern along [110].
 
-`import_input` reads the file and returns a `crystal_id` that every calculation accepts. Network paths are not read. If the file has several data blocks, the one with the cell and atom sites is used, or you say which one.
+`import_input` reads the file and returns a `crystal_id` that every calculation accepts. Network paths are not read. If the file has several data blocks, the one with the cell and atom sites is used, or you say which one. Charges in the atom types (such as Fe3+) are not used: every atom is computed as neutral.
 
 Results computed from your own files are **private**: ReciPro saves them on your computer and returns to the assistant only what the setting allows. The setting is `return_policy` in `%LOCALAPPDATA%\ReciPro\Mcp\settings.json` (create the file if it does not exist). The assistant cannot change it.
 
 | `return_policy` | What the assistant receives about your own crystals |
 |------|--------------|
-| `by_origin` (default) | Formula, space group and cell, and the conditions and sizes of the calculations. Not the atom coordinates, figures, tables or intensities. |
+| `by_origin` (default) | Formula, space group and cell, and the conditions and sizes of the calculations. Not the atom coordinates, figures, tables or intensities. Geometry fixed by the cell and space group (`crystal_geometry` without structure factors, `index_spot_pattern`) is also returned. |
 | `strict` | Only the `crystal_id`, the number of atom sites, whether displacement parameters are present, and the codes of the notes. |
 | `all` | Everything, as for the public crystals. |
 

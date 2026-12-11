@@ -83,7 +83,7 @@ Les autres clients MCP fonctionnent de la même façon : la commande est `ReciPr
 | `import_input` | Lit une structure cristalline dans un fichier CIF de votre ordinateur (chemin complet) et renvoie un `crystal_id` pour les autres outils. Ce qu'il renvoie sur le cristal dépend du réglage de confidentialité ci-dessous. |
 | `crystal_structure` | Renvoie la maille, le groupe d'espace et les sites atomiques (coordonnées, occupation, lettre de Wyckoff, symétrie de site, paramètres de déplacement), et enregistre la structure dans un fichier CIF. |
 | `crystal_geometry` | Pour des plans (hkl) et des directions [uvw] : distances interréticulaires, angles de Bragg, réflexions interdites, plans et directions équivalents, facteurs de structure (électrons et rayons X), les angles entre eux et les axes de zone. Les cristaux décrits en axes hexagonaux (a = b, γ = 120°) acceptent aussi quatre indices. Répond immédiatement. |
-| `index_spot_pattern` | Indexe un cliché de taches mesuré et identifie la phase : à partir des distances interréticulaires de deux taches et de l'angle entre elles, renvoie pour chaque cristal les axes de zone et indices candidats avec un score, et classe les cristaux. Répond immédiatement. |
+| `index_spot_pattern` | Indexe un cliché de taches mesuré et classe les phases candidates : à partir des distances interréticulaires de deux taches et de l'angle entre elles, renvoie pour chaque cristal les axes de zone et indices candidats avec un score, et classe les cristaux selon l'accord géométrique. Répond immédiatement. |
 | `simulate_saed` | Lance un calcul SAED dynamique : axe de zone (trois ou quatre indices, par ex. [0001]), tension d'accélération (200 kV par défaut), nombre de faisceaux (240 par défaut) et une épaisseur ou une série (début, fin, pas ; jusqu'à 1001 points). Avec `model` = `kinematical`, il donne à la place le carré des facteurs de structure des réflexions de la zone de Laue d'ordre zéro (sans dépendance en épaisseur). |
 | `simulate_cbed` | Lance un calcul CBED dynamique (méthode des ondes de Bloch, une solution par direction incidente) : axe de zone, tension d'accélération, demi-angle de convergence (6 mrad par défaut), pas angulaire des pixels du disque (0,1 mrad par défaut), nombre de faisceaux (64 par défaut) et une épaisseur ou une série (jusqu'à 41 points). Renvoie le cliché, le disque 000 à chaque épaisseur et tous les disques sous forme numérique. |
 | `simulate_haadf` | Lance un calcul d'image HAADF-STEM (méthode des ondes de Bloch, diffusion élastique plus diffusion diffuse thermique). Les valeurs par défaut forment un préréglage nommé (haadf-261211) : convergence 25 mrad, détecteur 80–250 mrad, sonde corrigée idéale, 80 faisceaux, 20 nm et un champ de 2 nm à 0,01 nm par pixel. L'intensité est la fraction des électrons incidents qui atteignent le détecteur. Les fiches sans paramètres de déplacement sont refusées. |
@@ -103,13 +103,13 @@ Donnez à l'assistant le chemin complet d'un fichier CIF, par exemple :
 
 > Lis C:\Users\me\Desktop\sample.cif et montre son cliché SAED selon [110].
 
-`import_input` lit le fichier et renvoie un `crystal_id` accepté par tous les calculs. Les chemins réseau ne sont pas lus. Si le fichier contient plusieurs blocs de données, celui qui a la maille et les sites atomiques est utilisé, ou vous indiquez lequel.
+`import_input` lit le fichier et renvoie un `crystal_id` accepté par tous les calculs. Les chemins réseau ne sont pas lus. Si le fichier contient plusieurs blocs de données, celui qui a la maille et les sites atomiques est utilisé, ou vous indiquez lequel. Les charges des types atomiques (comme Fe3+) ne sont pas utilisées : chaque atome est calculé comme neutre.
 
 Les résultats calculés à partir de vos propres fichiers sont **privés** : ReciPro les enregistre sur votre ordinateur et ne renvoie à l'assistant que ce que le réglage autorise. Le réglage est `return_policy` dans `%LOCALAPPDATA%\ReciPro\Mcp\settings.json` (créez le fichier s'il n'existe pas). L'assistant ne peut pas le modifier.
 
 | `return_policy` | Ce que l'assistant reçoit sur vos propres cristaux |
 |------|--------------|
-| `by_origin` (par défaut) | Formule, groupe d'espace et maille, ainsi que les conditions et tailles des calculs. Ni coordonnées atomiques, ni figures, tableaux ou intensités. |
+| `by_origin` (par défaut) | Formule, groupe d'espace et maille, ainsi que les conditions et tailles des calculs. Ni coordonnées atomiques, ni figures, tableaux ou intensités. La géométrie fixée par la maille et le groupe d'espace (`crystal_geometry` sans facteurs de structure, `index_spot_pattern`) est aussi renvoyée. |
 | `strict` | Seulement le `crystal_id`, le nombre de sites atomiques, la présence ou non de paramètres de déplacement et les codes des notes. |
 | `all` | Tout, comme pour les cristaux publics. |
 

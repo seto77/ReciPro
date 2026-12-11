@@ -611,19 +611,17 @@ public class Macro : MacroBase
             return [f.Magnitude, f.Magnitude > 1e-10 ? f.Phase * 180 / Math.PI : 0];
         }
 
-        [Help("Indexes a measured spot pattern of the current crystal: from the d-spacings (angstroms) of two spots and the angle (degrees) between them, seen from the direct beam, " +
+        [Help("Indexes a measured spot pattern of the current crystal: from the d-spacings (angstroms) of two spots and the angle (degrees, 0 < angle < 180) between them, with the direct beam as the vertex, " +
             "returns candidate zone axes, best first, as rows [u, v, w, h1, k1, l1, h2, k2, l2, d1, d2, angle, score] with the calculated d-spacings and angle. " +
-            "score is the root mean square of the errors divided by the tolerances (1 or less: all within the tolerances). zone axis = g1 x g2; solutions equivalent under the Laue class are listed once. " +
-            "dTolPercent and angleTolDeg are the tolerances (default 2 % and 2 degrees). d3 (optional, 0 = not used) is the d-spacing of g1 - g2, the distance between the two spots. " +
-            "Spots forbidden by the space group are excluded unless includeForbidden is true. The same search as the MCP tool index_spot_pattern.",
+            "Every candidate has each error within its tolerance; score (root mean square of the errors divided by the tolerances) ranks them. zone axis = g1 x g2 (its sign follows the order of the spots); " +
+            "assignments equivalent under the Laue class are listed once. dTolPercent and angleTolDeg are the tolerances (default 2 % and 2 degrees). " +
+            "d3 (optional, 0 = not used) is the d-spacing of g1 - g2 (the distance between the two spots), a closure check that filters candidates. " +
+            "Spots forbidden by the space group are excluded unless includeForbidden is true (then screw-axis and glide-plane absences are allowed; lattice-centring absences stay excluded). " +
+            "Raises an error when the search is too large or two spots cannot single out a zone axis. The same search as the MCP tool index_spot_pattern.",
             "double d1, double d2, double angle, double dTolPercent, double angleTolDeg, int maxResults, double d3, bool includeForbidden")]
         public double[][] FindZoneAxes(double d1, double d2, double angle, double dTolPercent = 2, double angleTolDeg = 2, int maxResults = 10, double d3 = 0, bool includeForbidden = false) // 261211Cl 追加
-        {
-            if (!(d1 > 0 && d2 > 0 && angle >= 0 && angle <= 180 && dTolPercent > 0 && dTolPercent < 100 && angleTolDeg > 0 && maxResults > 0 && d3 >= 0))
-                throw new ArgumentException("d1, d2 > 0; 0 <= angle <= 180; tolerances > 0; maxResults > 0; d3 >= 0.");
-            return [.. SpotIndexing.Search(main.Crystal, d1, d2, angle, dTolPercent / 100, angleTolDeg, d3 > 0 ? d3 : double.NaN, includeForbidden, maxResults)
+            => [.. SpotIndexing.Search(main.Crystal, d1, d2, angle, dTolPercent / 100, angleTolDeg, d3 == 0 ? double.NaN : d3, includeForbidden, maxResults) // 入力の検査は Search (有限性・範囲)
                 .Select(s => new double[] { s.Zone.U, s.Zone.V, s.Zone.W, s.G1.H, s.G1.K, s.G1.L, s.G2.H, s.G2.K, s.G2.L, s.D1, s.D2, s.AngleDeg, s.Score })];
-        }
         #endregion
 
         [Help("Gets whether a pending crystal draft (started by BeginCreate(), BeginEdit(), or LoadCifText()) is open.")]
