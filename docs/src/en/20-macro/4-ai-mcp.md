@@ -82,6 +82,8 @@ Other MCP clients work the same way: the command is `ReciPro.exe` and the only a
 | `resolve_crystal` | Finds a crystal and returns a `crystal_id`: the standard crystals by name (English or Japanese, e.g. "quartz", "石英"), and the whole bundled AMCSD database (about 22,000 records) by English mineral name ("corundum"), chemical formula ("Mg2SiO4") or record number ("amcsd:0000501"). |
 | `crystal_structure` | Returns the unit cell, space group and atom sites (coordinates, occupancy, Wyckoff letter, site symmetry, displacement parameters), and saves the structure as a CIF file. |
 | `simulate_saed` | Starts a dynamical SAED calculation: zone axis (three or four indices, e.g. [0001]), accelerating voltage (default 200 kV), number of beams (default 240), and one thickness or a series (start, stop, step; up to 1001 points). With `model` = `kinematical`, it gives the squared structure factors of the zero-order Laue zone reflections instead (no thickness dependence). |
+| `simulate_cbed` | Starts a dynamical CBED calculation (Bloch-wave method, one solution per incident direction): zone axis, accelerating voltage, convergence semi-angle (default 6 mrad), angular step of the disk pixels (default 0.1 mrad), number of beams (default 64), and one thickness or a series (up to 41 points). Returns the pattern, the 000 disk at each thickness, and every disk as numbers. |
+| `simulate_haadf` | Starts a HAADF-STEM image calculation (Bloch-wave method, elastic plus thermal diffuse scattering). The defaults are one named preset (haadf-261211): convergence 25 mrad, detector 80–250 mrad, an ideal corrected probe, 80 beams, 20 nm, and a 2 nm field at 0.01 nm per pixel. Intensity is the fraction of incident electrons that reach the detector. Records without displacement parameters are refused. |
 | `job_status` | Reports the progress of a calculation. |
 | `job_cancel` | Cancels a calculation. |
 | `job_result` | Returns the figures, the summary and the table of a finished calculation. |
@@ -105,6 +107,10 @@ Every calculation is saved on your computer in
 | `pattern.png` | Diffraction pattern at the last thickness of the series |
 | `thickness_curves.png` | Intensities against thickness |
 | `reflections.csv` | Every reflection at every thickness: h, k, l, d, g<sub>x</sub>, g<sub>y</sub>, thickness, intensity |
+| `bright_field.png` | CBED: the 000 (bright-field) disk at each thickness |
+| `disks.csv`, `disks.npy` | CBED: the disk-averaged intensity of every disk at every thickness; every disk pixel as a NumPy array |
+| `haadf.png`, `components.png` | HAADF: the image at each thickness; the total, elastic and TDS parts |
+| `haadf.npy`, `thickness.csv` | HAADF: the images as a NumPy array; mean, minimum and maximum at each thickness |
 | `manifest.json` | Record of the calculation: ReciPro version, native library, the conditions requested and used, the definitions of the quantities, and the hashes of the files |
 
 ---
@@ -123,4 +129,6 @@ Every calculation is saved on your computer in
 - [20. Macro](index.md)
 - [20.3. External control (command line & named pipe)](3-external-control.md)
 - [7.1. SAED simulation](../7-diffraction-simulator/1-saed-simulation.md)
+- [7.3. CBED simulation](../7-diffraction-simulator/3-cbed-simulation.md)
+- [9.2. STEM simulation](../9-hrtem-stem-simulator/2-stem-simulation.md)
 - [Appendix A3.1. Dynamical calculation](../appendix/a3-bloch-wave/calculation.md)

@@ -82,6 +82,8 @@ codex mcp add recipro -- "$env:LOCALAPPDATA\Crystallography Software\ReciPro\Rec
 | `resolve_crystal` | 結晶を探して `crystal_id` を返します。標準の結晶は名前 (英語・日本語。例: "quartz"・"石英") で、同梱の AMCSD 全体 (約 2 万 2 千件) は英語の鉱物名 ("corundum")・化学式 ("Mg2SiO4")・レコードの番号 ("amcsd:0000501") で探せます。 |
 | `crystal_structure` | 単位胞・空間群・原子の席 (座標・占有率・Wyckoff 記号・席の対称・変位パラメータ) を返し、構造を CIF ファイルに保存します。 |
 | `simulate_saed` | 動力学的な SAED の計算を始めます。晶帯軸 (3 指数か 4 指数。例: [0001])、加速電圧 (既定 200 kV)、ビーム数 (既定 240)、厚さ 1 つか系列 (始め・終わり・刻み。最大 1001 点) を指定します。`model` を `kinematical` にすると、代わりに 0 次ラウエ帯の反射の構造因子の 2 乗を返します (厚さによりません)。 |
+| `simulate_cbed` | 動力学的な CBED の計算を始めます (Bloch 波法、入射の方向ごとに解きます)。晶帯軸・加速電圧・収束半角 (既定 6 mrad)・円盤の画素の角度の刻み (既定 0.1 mrad)・ビーム数 (既定 64)・厚さ 1 つか系列 (最大 41 点) を指定します。図形・厚さごとの 000 の円盤・すべての円盤の数値を返します。 |
+| `simulate_haadf` | HAADF-STEM 像の計算を始めます (Bloch 波法、弾性 + 熱散漫散乱)。既定は名前つきのプリセット 1 つ (haadf-261211) で、収束 25 mrad・検出器 80〜250 mrad・理想の補正プローブ・ビーム 80 本・厚さ 20 nm・視野 2 nm (画素 0.01 nm) です。強度は検出器に届く入射電子の割合です。変位パラメータの無いレコードは断ります。 |
 | `job_status` | 計算の進みを返します。 |
 | `job_cancel` | 計算を取り消します。 |
 | `job_result` | 終わった計算の図・要約・表を返します。 |
@@ -105,6 +107,10 @@ codex mcp add recipro -- "$env:LOCALAPPDATA\Crystallography Software\ReciPro\Rec
 | `pattern.png` | 厚さの系列の最後の厚さでの回折図形 |
 | `thickness_curves.png` | 厚さに対する強度 |
 | `reflections.csv` | すべての反射・すべての厚さの表: h, k, l, d, g<sub>x</sub>, g<sub>y</sub>, 厚さ, 強度 |
+| `bright_field.png` | CBED: 厚さごとの 000 (明視野) の円盤 |
+| `disks.csv`・`disks.npy` | CBED: すべての円盤・すべての厚さの円盤の平均強度の表と、円盤の全画素 (NumPy の配列) |
+| `haadf.png`・`components.png` | HAADF: 厚さごとの像と、全体・弾性・TDS の内訳 |
+| `haadf.npy`・`thickness.csv` | HAADF: 像の数値 (NumPy の配列) と、厚さごとの平均・最小・最大 |
 | `manifest.json` | 計算の記録: ReciPro の版、ネイティブライブラリ、求めた条件と実際に使った条件、量の定義、ファイルのハッシュ |
 
 ---
@@ -123,4 +129,6 @@ codex mcp add recipro -- "$env:LOCALAPPDATA\Crystallography Software\ReciPro\Rec
 - [20. マクロ](index.md)
 - [20.3. 外部制御 (コマンドライン / Named Pipe)](3-external-control.md)
 - [7.1. SAEDシミュレーション](../7-diffraction-simulator/1-saed-simulation.md)
+- [7.3. CBED シミュレーション](../7-diffraction-simulator/3-cbed-simulation.md)
+- [9.2. STEM シミュレーション](../9-hrtem-stem-simulator/2-stem-simulation.md)
 - [付録 A3.1. 動力学計算](../appendix/a3-bloch-wave/calculation.md)

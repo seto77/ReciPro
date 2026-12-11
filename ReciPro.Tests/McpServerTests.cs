@@ -257,6 +257,59 @@ public class McpServerTests
         Assert.DoesNotContain(rows, x => Math.Abs((int)x![0]!) == 0 && Math.Abs((int)x[1]!) == 0 && Math.Abs((int)x[2]!) == 2);
     }
 
+    /// <summary>261211Cl 追加: 小さな CBED (Si [111]) と HAADF (Si [110])。native が無くても走る大きさ。ADP の無いレコードの HAADF は断る</summary>
+    [Fact]
+    public void CbedAndHaadfSmall()
+    {
+        using var s = new McpServerProcess();
+        s.Initialize();
+        var si = s.ResolveId("Si");
+
+        // CBED: {220} が最も強く、6 枚が同じ強度。各厚さで円盤の平均の和は 1 以下 (入射の振幅 1、吸収あり)。disks.npy の大きさ
+        var jobId = (string)s.CallOk("simulate_cbed", new JsonObject
+        {
+            ["crystal_id"] = si, ["zone"] = A(1, 1, 1), ["beams"] = 24, ["convergence_mrad"] = 3, ["angular_step_mrad"] = 0.25, ["thickness_nm"] = Range(50, 100, 50),
+        })["job_id"];
+        Assert.Equal("succeeded", (string)s.Wait(jobId)["state"]);
+        var r = s.CallOk("job_result", new JsonObject { ["job_id"] = jobId, ["limit"] = 1000 });
+        var top = r["summary"]!["strongest_disks"]![0]!;
+        Assert.Equal([0, 2, 2], top["hkl"]!.AsArray().Select(x => Math.Abs((int)x!)).Order().ToArray());
+        Assert.Equal(5, top["same_intensity_hkl"]!.AsArray().Count);
+        var rows = r["table"]!["rows"]!.AsArray();
+        foreach (var t in new[] { 50.0, 100.0 })
+        {
+            var sum = rows.Where(x => (double)x![7]! == t).Sum(x => (double)x![8]!);
+            Assert.InRange(sum, 0.5, 1.0 + 1e-9);
+        }
+        int nB = (int)r["summary"]!["beams_used"]!, div = (int)r["summary"]!["disk_pixels_across"]!;
+        Assert.Equal(24, div);
+        var npy = Path.Combine((string)r["result_directory"], "disks.npy");
+        var bytes = File.ReadAllBytes(npy);
+        var headerLength = BitConverter.ToUInt16(bytes, 8);
+        Assert.Equal(0, (10 + headerLength) % 64);
+        Assert.Equal(10 + headerLength + 2L * nB * div * div * 4, bytes.Length);
+
+        // HAADF: 全体 = 弾性 + TDS、原子の柱で明るい (最大 > 最小の 5 倍)
+        jobId = (string)s.CallOk("simulate_haadf", new JsonObject
+        {
+            ["crystal_id"] = si, ["zone"] = A(1, 1, 0), ["beams"] = 40, ["angular_step_mrad"] = 2, ["field_nm"] = 0.8, ["pixel_nm"] = 0.02, ["thickness_nm"] = 5,
+        })["job_id"];
+        Assert.Equal("succeeded", (string)s.Wait(jobId, 600)["state"]);
+        r = s.CallOk("job_result", new JsonObject { ["job_id"] = jobId });
+        var row = r["table"]!["rows"]![0]!.AsArray().Select(x => (double)x!).ToArray(); // thickness, total_mean, total_min, total_max, elastic_mean, tds_mean
+        Assert.Equal(5, row[0]);
+        Assert.Equal(row[1], row[4] + row[5], 1e-12);
+        Assert.True(row[3] > 5 * row[2], $"contrast {row[2]}-{row[3]}");
+        Assert.Equal("haadf-261211", (string)r["summary"]!["preset"]);
+        Assert.True(File.Exists(Path.Combine((string)r["result_directory"], "haadf.npy")));
+
+        // 変位パラメータの無いレコード (岩塩 AMCSD 0007956)
+        var halite = s.ResolveId("amcsd:0007956");
+        var e = s.Call("simulate_haadf", new JsonObject { ["crystal_id"] = halite });
+        Assert.True(e["isError"]!.GetValue<bool>());
+        Assert.Equal("MISSING_ADP", (string)e["structuredContent"]!["error"]!["code"]);
+    }
+
     /// <summary>取り消した仕事は結果を返さない (前の成功の像も返さない)</summary>
     [Fact]
     public void CancelledJobReturnsNoResults()

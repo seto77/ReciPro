@@ -82,6 +82,8 @@ codex mcp add recipro -- "$env:LOCALAPPDATA\Crystallography Software\ReciPro\Rec
 | `resolve_crystal` | 결정을 찾아 `crystal_id` 를 반환합니다. 표준 결정은 이름 (영어 또는 일본어. 예: "quartz", "石英") 으로, 내장된 AMCSD 전체 (약 22,000 건) 는 영어 광물명 ("corundum"), 화학식 ("Mg2SiO4"), 레코드 번호 ("amcsd:0000501") 로 찾을 수 있습니다. |
 | `crystal_structure` | 단위포, 공간군, 원자 자리(좌표, 점유율, Wyckoff 기호, 자리 대칭, 변위 매개변수)를 돌려주고 구조를 CIF 파일로 저장합니다. |
 | `simulate_saed` | 동역학적 SAED 계산을 시작합니다. 정대축 (3 지수 또는 4 지수. 예: [0001]), 가속 전압 (기본 200 kV), 빔 수 (기본 240), 두께 하나 또는 계열 (시작, 끝, 간격. 최대 1001 점) 을 지정합니다. `model`을 `kinematical`로 하면 대신 0차 라우에 대 반사의 구조 인자 제곱을 줍니다(두께와 무관). |
+| `simulate_cbed` | 동역학적 CBED 계산을 시작합니다 (블로흐파 방법, 입사 방향마다 풉니다). 정대축, 가속 전압, 수렴 반각 (기본 6 mrad), 디스크 화소의 각도 간격 (기본 0.1 mrad), 빔 수 (기본 64), 두께 하나 또는 계열 (최대 41 점) 을 지정합니다. 회절 도형, 두께마다의 000 디스크, 모든 디스크의 수치를 돌려줍니다. |
+| `simulate_haadf` | HAADF-STEM 상 계산을 시작합니다 (블로흐파 방법, 탄성 + 열 산만 산란). 기본값은 이름 붙은 프리셋 하나 (haadf-261211) 로, 수렴 25 mrad, 검출기 80–250 mrad, 이상적인 보정 프로브, 빔 80 개, 두께 20 nm, 시야 2 nm (화소 0.01 nm) 입니다. 강도는 검출기에 닿는 입사 전자의 비율입니다. 변위 매개변수가 없는 레코드는 거절합니다. |
 | `job_status` | 계산의 진행 상황을 반환합니다. |
 | `job_cancel` | 계산을 취소합니다. |
 | `job_result` | 끝난 계산의 그림, 요약, 표를 반환합니다. |
@@ -105,6 +107,10 @@ codex mcp add recipro -- "$env:LOCALAPPDATA\Crystallography Software\ReciPro\Rec
 | `pattern.png` | 두께 계열의 마지막 두께에서의 회절 패턴 |
 | `thickness_curves.png` | 두께에 따른 강도 |
 | `reflections.csv` | 모든 반사, 모든 두께의 표: h, k, l, d, g<sub>x</sub>, g<sub>y</sub>, 두께, 강도 |
+| `bright_field.png` | CBED: 두께마다의 000 (명시야) 디스크 |
+| `disks.csv`, `disks.npy` | CBED: 모든 디스크·모든 두께의 디스크 평균 강도 표와, 디스크의 모든 화소 (NumPy 배열) |
+| `haadf.png`, `components.png` | HAADF: 두께마다의 상과, 전체·탄성·TDS 성분 |
+| `haadf.npy`, `thickness.csv` | HAADF: 상의 수치 (NumPy 배열) 와, 두께마다의 평균·최소·최대 |
 | `manifest.json` | 계산 기록: ReciPro 버전, 네이티브 라이브러리, 요청한 조건과 실제로 사용한 조건, 양의 정의, 파일의 해시 |
 
 ---
@@ -123,4 +129,6 @@ codex mcp add recipro -- "$env:LOCALAPPDATA\Crystallography Software\ReciPro\Rec
 - [20. 매크로](index.md)
 - [20.3. 외부 제어 (명령줄 및 명명된 파이프)](3-external-control.md)
 - [7.1. SAED 시뮬레이션](../7-diffraction-simulator/1-saed-simulation.md)
+- [7.3. CBED 시뮬레이션](../7-diffraction-simulator/3-cbed-simulation.md)
+- [9.2. STEM 시뮬레이션](../9-hrtem-stem-simulator/2-stem-simulation.md)
 - [부록 A3.1. 동역학적 계산](../appendix/a3-bloch-wave/calculation.md)

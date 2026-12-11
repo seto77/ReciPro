@@ -142,7 +142,8 @@ internal static class CrystalCatalog
     }
 
     /// <summary>261211Cl 追加: 変位パラメータの無い席の数・席の数・異方性の席があるか。計算と同じ規則 (Dsf.BisoEffective: 値の無い B = NaN と負の B は 0) で数える</summary>
-    static (int Missing, int Total, bool Aniso) AdpStats(Crystal crystal)
+    // static (int Missing, int Total, bool Aniso) AdpStats(Crystal crystal) // 261211Cl 変更前
+    internal static (int Missing, int Total, bool Aniso) AdpStats(Crystal crystal) // 261211Cl 変更: HAADF が変位パラメータの有無を見る
     {
         var atoms = crystal.Atoms;
         return (atoms.Count(a => a.Dsf.BisoEffective == 0), atoms.Length, atoms.Any(a => !a.Dsf.UseIso && a.Dsf.BisoEffective > 0));

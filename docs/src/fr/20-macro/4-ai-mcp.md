@@ -82,6 +82,8 @@ Les autres clients MCP fonctionnent de la même façon : la commande est `ReciPr
 | `resolve_crystal` | Trouve un cristal et renvoie un `crystal_id` : les cristaux standard par leur nom (anglais ou japonais, par ex. "quartz", "石英"), et toute la base AMCSD intégrée (environ 22 000 enregistrements) par nom de minéral anglais ("corundum"), formule chimique ("Mg2SiO4") ou numéro d'enregistrement ("amcsd:0000501"). |
 | `crystal_structure` | Renvoie la maille, le groupe d'espace et les sites atomiques (coordonnées, occupation, lettre de Wyckoff, symétrie de site, paramètres de déplacement), et enregistre la structure dans un fichier CIF. |
 | `simulate_saed` | Lance un calcul SAED dynamique : axe de zone (trois ou quatre indices, par ex. [0001]), tension d'accélération (200 kV par défaut), nombre de faisceaux (240 par défaut) et une épaisseur ou une série (début, fin, pas ; jusqu'à 1001 points). Avec `model` = `kinematical`, il donne à la place le carré des facteurs de structure des réflexions de la zone de Laue d'ordre zéro (sans dépendance en épaisseur). |
+| `simulate_cbed` | Lance un calcul CBED dynamique (méthode des ondes de Bloch, une solution par direction incidente) : axe de zone, tension d'accélération, demi-angle de convergence (6 mrad par défaut), pas angulaire des pixels du disque (0,1 mrad par défaut), nombre de faisceaux (64 par défaut) et une épaisseur ou une série (jusqu'à 41 points). Renvoie le cliché, le disque 000 à chaque épaisseur et tous les disques sous forme numérique. |
+| `simulate_haadf` | Lance un calcul d'image HAADF-STEM (méthode des ondes de Bloch, diffusion élastique plus diffusion diffuse thermique). Les valeurs par défaut forment un préréglage nommé (haadf-261211) : convergence 25 mrad, détecteur 80–250 mrad, sonde corrigée idéale, 80 faisceaux, 20 nm et un champ de 2 nm à 0,01 nm par pixel. L'intensité est la fraction des électrons incidents qui atteignent le détecteur. Les fiches sans paramètres de déplacement sont refusées. |
 | `job_status` | Indique l'avancement d'un calcul. |
 | `job_cancel` | Annule un calcul. |
 | `job_result` | Renvoie les figures, le résumé et le tableau d'un calcul terminé. |
@@ -105,6 +107,10 @@ Chaque calcul est enregistré sur votre ordinateur dans
 | `pattern.png` | Cliché de diffraction à la dernière épaisseur de la série |
 | `thickness_curves.png` | Intensités en fonction de l'épaisseur |
 | `reflections.csv` | Chaque réflexion à chaque épaisseur : h, k, l, d, g<sub>x</sub>, g<sub>y</sub>, épaisseur, intensité |
+| `bright_field.png` | CBED : le disque 000 (champ clair) à chaque épaisseur |
+| `disks.csv`, `disks.npy` | CBED : intensités moyennées sur chaque disque, pour tous les disques et toutes les épaisseurs ; tous les pixels des disques en tableau NumPy |
+| `haadf.png`, `components.png` | HAADF : l'image à chaque épaisseur ; parts totale, élastique et TDS |
+| `haadf.npy`, `thickness.csv` | HAADF : les images en tableau NumPy ; moyenne, minimum et maximum à chaque épaisseur |
 | `manifest.json` | Trace du calcul : version de ReciPro, bibliothèque native, conditions demandées et utilisées, définitions des grandeurs et empreintes (hash) des fichiers |
 
 ---
@@ -123,4 +129,6 @@ Chaque calcul est enregistré sur votre ordinateur dans
 - [20. Macro](index.md)
 - [20.3. Contrôle externe (ligne de commande et tube nommé)](3-external-control.md)
 - [7.1. Simulation SAED](../7-diffraction-simulator/1-saed-simulation.md)
+- [7.3. Simulation CBED](../7-diffraction-simulator/3-cbed-simulation.md)
+- [9.2. Simulation STEM](../9-hrtem-stem-simulator/2-stem-simulation.md)
 - [Annexe A3.1. Calcul dynamique](../appendix/a3-bloch-wave/calculation.md)

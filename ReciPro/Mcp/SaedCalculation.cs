@@ -73,36 +73,8 @@ internal static class SaedCalculation
         var notes = new List<McpNote>(crystal.Notes); // 261211Cl: 標準の表の注記に加え、AMCSD のレコードの注記 (変位パラメータ無し・モデルの構造)
         var defaults = new List<string>();
 
-        // 方位
-        var zoneIn = args.IntArray("zone", [3, 4], -999, 999);
-        if (zoneIn == null) { zoneIn = [0, 0, 1]; defaults.Add("zone axis [001]"); }
-        if (zoneIn.All(x => x == 0))
-            throw new McpToolException(new McpError("INVALID_ZONE_AXIS", "The zone axis must not be zero.", "/zone"));
-        (int U, int V, int W) axis;
-        if (zoneIn.Length == 4)
-        {
-            var (a, b, _, _, _, g) = crystal.Record.CellOnlyValue;
-            if (Math.Abs(a - b) > 1e-6 * a || Math.Abs(g - 120) > 1e-6)
-                throw new McpToolException(new McpError("INVALID_ZONE_AXIS", "Four-index directions need hexagonal axes (a = b, gamma = 120°).", "/zone",
-                    Expected: "[u,v,w]"));
-            if (zoneIn[0] + zoneIn[1] + zoneIn[2] != 0)
-            {
-                var t = -(zoneIn[0] + zoneIn[1]);
-                throw new McpToolException(new McpError("INVALID_ZONE_AXIS", $"[{string.Join(",", zoneIn)}] is not a four-index direction.", "/zone",
-                    Expected: "U+V+T=0", Suggestion: $"Did you mean [{zoneIn[0]},{zoneIn[1]},{t},{zoneIn[3]}]?"));
-            }
-            axis = CrystalOrientation.FromFourIndex(zoneIn[0], zoneIn[1], zoneIn[2], zoneIn[3]);
-            notes.Add(new McpNote("ZONE_CONVERTED",
-                $"The four-index zone axis [{string.Join(" ", zoneIn)}] was converted to the three-index direction [{axis.U} {axis.V} {axis.W}].",
-                $"4 指数の晶帯軸 [{string.Join(" ", zoneIn)}] を 3 指数の [{axis.U} {axis.V} {axis.W}] に直して計算しました。", "/zone"));
-        }
-        else
-            axis = CrystalOrientation.Reduce(zoneIn[0], zoneIn[1], zoneIn[2]);
-
-        var upIn = args.IntArray("up_hkl", [3], -999, 999);
-        if (upIn != null && (upIn.All(x => x == 0) || upIn[0] * axis.U + upIn[1] * axis.V + upIn[2] * axis.W != 0))
-            throw new McpToolException(new McpError("INVALID_UP_PLANE", $"The plane ({string.Join(" ", upIn)}) does not contain the zone axis [{axis.U} {axis.V} {axis.W}].", "/up_hkl",
-                Expected: "non-zero (hkl) with hu+kv+lw=0"));
+        // 方位 (261211Cl 移動: 読み取りの本体を ReadOrientation へ。CBED・HAADF と共有する)
+        var (zoneIn, axis, upIn) = ReadOrientation(args, crystal, notes, (en, ja) => defaults.Add(en));
 
         // 条件
         var voltage = args.Number("voltage_kv", 1, 1000, double.NaN);
@@ -170,6 +142,42 @@ internal static class SaedCalculation
             : $"Started job {job.Id} (SAED, {thicknesses.Length} thickness point(s)). Poll job_status, then call job_result.");
     }
 
+    /// <summary>261211Cl 追加 (Start から移した): zone と up_hkl を読み、4 指数の晶帯軸を 3 指数に直す (ZONE_CONVERTED の注記を足す)。SAED・CBED・HAADF で共有。
+    /// addDefault は既定で補った条件 (英語, 日本語)</summary>
+    internal static (int[] ZoneInput, (int U, int V, int W) Axis, int[] UpInput) ReadOrientation(McpArgs args, ResolvedCrystal crystal, List<McpNote> notes, Action<string, string> addDefault)
+    {
+            var zoneIn = args.IntArray("zone", [3, 4], -999, 999);
+            if (zoneIn == null) { zoneIn = [0, 0, 1]; addDefault("zone axis [001]", "晶帯軸 [001]"); }
+            if (zoneIn.All(x => x == 0))
+                throw new McpToolException(new McpError("INVALID_ZONE_AXIS", "The zone axis must not be zero.", "/zone"));
+            (int U, int V, int W) axis;
+            if (zoneIn.Length == 4)
+            {
+                var (a, b, _, _, _, g) = crystal.Record.CellOnlyValue;
+                if (Math.Abs(a - b) > 1e-6 * a || Math.Abs(g - 120) > 1e-6)
+                    throw new McpToolException(new McpError("INVALID_ZONE_AXIS", "Four-index directions need hexagonal axes (a = b, gamma = 120°).", "/zone",
+                        Expected: "[u,v,w]"));
+                if (zoneIn[0] + zoneIn[1] + zoneIn[2] != 0)
+                {
+                    var t = -(zoneIn[0] + zoneIn[1]);
+                    throw new McpToolException(new McpError("INVALID_ZONE_AXIS", $"[{string.Join(",", zoneIn)}] is not a four-index direction.", "/zone",
+                        Expected: "U+V+T=0", Suggestion: $"Did you mean [{zoneIn[0]},{zoneIn[1]},{t},{zoneIn[3]}]?"));
+                }
+                axis = CrystalOrientation.FromFourIndex(zoneIn[0], zoneIn[1], zoneIn[2], zoneIn[3]);
+                notes.Add(new McpNote("ZONE_CONVERTED",
+                    $"The four-index zone axis [{string.Join(" ", zoneIn)}] was converted to the three-index direction [{axis.U} {axis.V} {axis.W}].",
+                    $"4 指数の晶帯軸 [{string.Join(" ", zoneIn)}] を 3 指数の [{axis.U} {axis.V} {axis.W}] に直して計算しました。", "/zone"));
+            }
+            else
+                axis = CrystalOrientation.Reduce(zoneIn[0], zoneIn[1], zoneIn[2]);
+
+            var upIn = args.IntArray("up_hkl", [3], -999, 999);
+            if (upIn != null && (upIn.All(x => x == 0) || upIn[0] * axis.U + upIn[1] * axis.V + upIn[2] * axis.W != 0))
+                throw new McpToolException(new McpError("INVALID_UP_PLANE", $"The plane ({string.Join(" ", upIn)}) does not contain the zone axis [{axis.U} {axis.V} {axis.W}].", "/up_hkl",
+                    Expected: "non-zero (hkl) with hu+kv+lw=0"));
+        return (zoneIn, axis, upIn);
+    }
+
     static string JapaneseDefault(string en) => en switch
     {
         "zone axis [001]" => "晶帯軸 [001]",
@@ -181,7 +189,8 @@ internal static class SaedCalculation
     };
 
     /// <summary>{start, stop, step} の各点 (端を含む)。点の数は 10 進の値で決める (2 進の丸めで 1 点ずれない)</summary>
-    static double[] ThicknessSeries(JsonElement t)
+    // static double[] ThicknessSeries(JsonElement t) // 261211Cl 変更前
+    internal static double[] ThicknessSeries(JsonElement t, int maxPoints = MaxThicknessPoints) // 261211Cl 変更: CBED・HAADF と共有し、点の上限を道具ごとに
     {
         foreach (var p in t.EnumerateObject())
             if (p.Name is not ("start" or "stop" or "step"))
@@ -197,8 +206,10 @@ internal static class SaedCalculation
             throw new McpToolException(new McpError("THICKNESS_STEP_MISMATCH", $"({stop} - {start}) is not a multiple of the step {step}.", "/thickness_nm",
                 Expected: "stop = start + k·step", Suggestion: $"Use stop {fixedStop} or {fixedStop + step}, or another step."));
         }
-        if (n + 1 > MaxThicknessPoints)
-            throw new McpToolException(new McpError("TOO_MANY_POINTS", $"{n + 1} thickness points; at most {MaxThicknessPoints}.", "/thickness_nm", Suggestion: "Use a larger step."));
+        // if (n + 1 > MaxThicknessPoints) // 261211Cl 変更前 (2 行)
+        //     throw new McpToolException(new McpError("TOO_MANY_POINTS", $"{n + 1} thickness points; at most {MaxThicknessPoints}.", "/thickness_nm", Suggestion: "Use a larger step."));
+        if (n + 1 > maxPoints)
+            throw new McpToolException(new McpError("TOO_MANY_POINTS", $"{n + 1} thickness points; at most {maxPoints}.", "/thickness_nm", Suggestion: "Use a larger step."));
         return [.. Enumerable.Range(0, (int)n + 1).Select(i => (double)(start + i * step))];
     }
 
@@ -531,15 +542,15 @@ internal static class SaedCalculation
     }
 
     #region 図 (論理 400×300 などの大きさを 3 倍で描く)
-    const float Scale = 3;
-    static readonly Color Ink = ColorTranslator.FromHtml("#191919"), Ink2 = ColorTranslator.FromHtml("#666666"),
+    internal const float Scale = 3; // 261211Cl 変更: 図の道具を CBED・HAADF と共有 (internal に。以下同じ)
+    internal static readonly Color Ink = ColorTranslator.FromHtml("#191919"), Ink2 = ColorTranslator.FromHtml("#666666"),
         Grid = ColorTranslator.FromHtml("#e7e7e7"), Axis = ColorTranslator.FromHtml("#c2c2c2");
     /// <summary>系列の色 (固定の順。dataviz の既定の 1〜5、明るい面で検証済み。背景との対比が 3:1 未満の色があるので線の端に名前を書き、表も出す)</summary>
     static readonly Color[] Series = [.. new[] { "#257de0", "#f47230", "#00b894", "#f2a600", "#ee7fac" }.Select(ColorTranslator.FromHtml)];
 
-    static byte[] Png(Bitmap bmp) { using var ms = new MemoryStream(); bmp.Save(ms, ImageFormat.Png); return ms.ToArray(); }
+    internal static byte[] Png(Bitmap bmp) { using var ms = new MemoryStream(); bmp.Save(ms, ImageFormat.Png); return ms.ToArray(); }
 
-    static Graphics Begin(Bitmap bmp)
+    internal static Graphics Begin(Bitmap bmp)
     {
         var g = Graphics.FromImage(bmp);
         g.SmoothingMode = SmoothingMode.AntiAlias;
@@ -603,7 +614,7 @@ internal static class SaedCalculation
     }
 
     /// <summary>厚さの曲線 (論理 400×300)。1 本の縦軸、線の端に名前、凡例</summary>
-    static byte[] DrawCurves(double[] t, (string Label, double[] I)[] series, string title)
+    internal static byte[] DrawCurves(double[] t, (string Label, double[] I)[] series, string title)
     {
         const float W = 400, H = 300, left = 46, right = 70, top = 30, bottom = 34;
         using var bmp = new Bitmap((int)(W * Scale), (int)(H * Scale));
@@ -655,7 +666,7 @@ internal static class SaedCalculation
         return Png(bmp);
     }
 
-    static double NiceCeiling(double v)
+    internal static double NiceCeiling(double v)
     {
         var e = Math.Pow(10, Math.Floor(Math.Log10(v)));
         foreach (var m in new[] { 1, 1.2, 1.5, 2, 2.5, 3, 4, 5, 6, 8, 10 })
@@ -663,7 +674,7 @@ internal static class SaedCalculation
         return 10 * e;
     }
 
-    static IEnumerable<double> NiceTicks(double a, double b)
+    internal static IEnumerable<double> NiceTicks(double a, double b)
     {
         var span = b - a; if (!(span > 0)) { yield return a; yield break; }
         var raw = span / 5; var e = Math.Pow(10, Math.Floor(Math.Log10(raw)));

@@ -82,6 +82,8 @@ Outros clientes MCP funcionam da mesma forma: o comando é `ReciPro.exe` e o ún
 | `resolve_crystal` | Encontra um cristal e devolve um `crystal_id`: os cristais padrão pelo nome (inglês ou japonês, p. ex. "quartz", "石英") e todo o banco de dados AMCSD incluído (cerca de 22 000 registros) pelo nome do mineral em inglês ("corundum"), fórmula química ("Mg2SiO4") ou número do registro ("amcsd:0000501"). |
 | `crystal_structure` | Devolve a célula unitária, o grupo espacial e os sítios atômicos (coordenadas, ocupação, letra de Wyckoff, simetria do sítio, parâmetros de deslocamento) e salva a estrutura em um arquivo CIF. |
 | `simulate_saed` | Inicia um cálculo SAED dinâmico: eixo de zona (três ou quatro índices, p. ex. [0001]), tensão de aceleração (padrão 200 kV), número de feixes (padrão 240) e uma espessura ou uma série (início, fim, passo; até 1001 pontos). Com `model` = `kinematical`, fornece em vez disso o quadrado dos fatores de estrutura das reflexões da zona de Laue de ordem zero (sem dependência da espessura). |
+| `simulate_cbed` | Inicia um cálculo CBED dinâmico (método de ondas de Bloch, uma solução por direção incidente): eixo de zona, tensão de aceleração, semiângulo de convergência (padrão 6 mrad), passo angular dos pixels do disco (padrão 0,1 mrad), número de feixes (padrão 64) e uma espessura ou uma série (até 41 pontos). Devolve o padrão, o disco 000 em cada espessura e todos os discos em forma numérica. |
+| `simulate_haadf` | Inicia um cálculo de imagem HAADF-STEM (método de ondas de Bloch, espalhamento elástico mais espalhamento difuso térmico). Os padrões formam uma predefinição nomeada (haadf-261211): convergência 25 mrad, detector 80–250 mrad, sonda corrigida ideal, 80 feixes, 20 nm e um campo de 2 nm a 0,01 nm por pixel. A intensidade é a fração dos elétrons incidentes que chega ao detector. Registros sem parâmetros de deslocamento são recusados. |
 | `job_status` | Informa o andamento de um cálculo. |
 | `job_cancel` | Cancela um cálculo. |
 | `job_result` | Devolve as figuras, o resumo e a tabela de um cálculo concluído. |
@@ -105,6 +107,10 @@ Cada cálculo é salvo no seu computador em
 | `pattern.png` | Padrão de difração na última espessura da série |
 | `thickness_curves.png` | Intensidades em função da espessura |
 | `reflections.csv` | Cada reflexão em cada espessura: h, k, l, d, g<sub>x</sub>, g<sub>y</sub>, espessura, intensidade |
+| `bright_field.png` | CBED: o disco 000 (campo claro) em cada espessura |
+| `disks.csv`, `disks.npy` | CBED: intensidades médias de cada disco, para todos os discos e espessuras; todos os pixels dos discos como array NumPy |
+| `haadf.png`, `components.png` | HAADF: a imagem em cada espessura; partes total, elástica e TDS |
+| `haadf.npy`, `thickness.csv` | HAADF: as imagens como array NumPy; média, mínimo e máximo em cada espessura |
 | `manifest.json` | Registro do cálculo: versão do ReciPro, biblioteca nativa, condições pedidas e usadas, definições das grandezas e os hashes dos arquivos |
 
 ---
@@ -123,4 +129,6 @@ Cada cálculo é salvo no seu computador em
 - [20. Macro](index.md)
 - [20.3. Controle externo (linha de comando e named pipe)](3-external-control.md)
 - [7.1. Simulação SAED](../7-diffraction-simulator/1-saed-simulation.md)
+- [7.3. Simulação CBED](../7-diffraction-simulator/3-cbed-simulation.md)
+- [9.2. Simulação STEM](../9-hrtem-stem-simulator/2-stem-simulation.md)
 - [Apêndice A3.1. Cálculo dinâmico](../appendix/a3-bloch-wave/calculation.md)

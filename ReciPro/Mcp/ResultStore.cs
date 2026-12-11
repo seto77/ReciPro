@@ -81,6 +81,23 @@ internal static class ResultStore
         return Write(dir, id, "table", "text/csv", fileName, Encoding.UTF8.GetBytes(sb.ToString()), meta);
     }
 
+    /// <summary>261211Cl 追加: NumPy の .npy (版 1.0、little-endian、C の順) のバイト列。data は float[] か double[]</summary>
+    public static byte[] Npy(Array data, int[] shape)
+    {
+        var (descr, size) = data switch { float[] => ("<f4", 4), double[] => ("<f8", 8), _ => throw new ArgumentException("float[] or double[]", nameof(data)) };
+        if (shape.Aggregate(1L, (a, b) => a * b) != data.Length) throw new ArgumentException("shape does not match the data length", nameof(shape));
+        if (!BitConverter.IsLittleEndian) throw new PlatformNotSupportedException("big-endian");
+        var header = $"{{'descr': '{descr}', 'fortran_order': False, 'shape': ({string.Join(", ", shape)}{(shape.Length == 1 ? "," : "")}), }}";
+        header += new string(' ', (64 - (10 + header.Length + 1) % 64) % 64) + "\n"; // 頭の長さ (改行まで) を 64 の倍数に
+        var head = Encoding.ASCII.GetBytes(header);
+        var bytes = new byte[10 + head.Length + (long)data.Length * size];
+        bytes[0] = 0x93; "NUMPY"u8.CopyTo(bytes.AsSpan(1)); bytes[6] = 1; bytes[7] = 0;
+        BitConverter.TryWriteBytes(bytes.AsSpan(8), (ushort)head.Length);
+        head.CopyTo(bytes, 10);
+        Buffer.BlockCopy(data, 0, bytes, 10 + head.Length, data.Length * size);
+        return bytes;
+    }
+
     /// <summary>manifest.json を最後に確定する</summary>
     public static void CommitManifest(string dir, JsonObject manifest)
     {

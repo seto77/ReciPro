@@ -82,6 +82,8 @@ Otros clientes MCP funcionan igual: el comando es `ReciPro.exe` y el único argu
 | `resolve_crystal` | Busca un cristal y devuelve un `crystal_id`: los cristales estándar por nombre (inglés o japonés, p. ej. "quartz", "石英") y toda la base de datos AMCSD incluida (unos 22 000 registros) por nombre de mineral en inglés ("corundum"), fórmula química ("Mg2SiO4") o número de registro ("amcsd:0000501"). |
 | `crystal_structure` | Devuelve la celda unidad, el grupo espacial y las posiciones atómicas (coordenadas, ocupación, letra de Wyckoff, simetría del sitio, parámetros de desplazamiento), y guarda la estructura en un archivo CIF. |
 | `simulate_saed` | Inicia un cálculo SAED dinámico: eje de zona (tres o cuatro índices, p. ej. [0001]), tensión de aceleración (por defecto 200 kV), número de haces (por defecto 240) y un espesor o una serie (inicio, fin, paso; hasta 1001 puntos). Con `model` = `kinematical`, da en su lugar el cuadrado de los factores de estructura de las reflexiones de la zona de Laue de orden cero (sin dependencia del espesor). |
+| `simulate_cbed` | Inicia un cálculo CBED dinámico (método de ondas de Bloch, una solución por dirección incidente): eje de zona, tensión de aceleración, semiángulo de convergencia (por defecto 6 mrad), paso angular de los píxeles del disco (por defecto 0,1 mrad), número de haces (por defecto 64) y un espesor o una serie (hasta 41 puntos). Devuelve el patrón, el disco 000 en cada espesor y todos los discos como números. |
+| `simulate_haadf` | Inicia un cálculo de imagen HAADF-STEM (método de ondas de Bloch, dispersión elástica más dispersión difusa térmica). Los valores por defecto forman un preajuste con nombre (haadf-261211): convergencia 25 mrad, detector 80–250 mrad, una sonda corregida ideal, 80 haces, 20 nm y un campo de 2 nm a 0,01 nm por píxel. La intensidad es la fracción de electrones incidentes que llega al detector. Se rechazan los registros sin parámetros de desplazamiento. |
 | `job_status` | Informa del progreso de un cálculo. |
 | `job_cancel` | Cancela un cálculo. |
 | `job_result` | Devuelve las figuras, el resumen y la tabla de un cálculo terminado. |
@@ -105,6 +107,10 @@ Cada cálculo se guarda en su ordenador en
 | `pattern.png` | Patrón de difracción en el último espesor de la serie |
 | `thickness_curves.png` | Intensidades frente al espesor |
 | `reflections.csv` | Cada reflexión en cada espesor: h, k, l, d, g<sub>x</sub>, g<sub>y</sub>, espesor, intensidad |
+| `bright_field.png` | CBED: el disco 000 (campo claro) en cada espesor |
+| `disks.csv`, `disks.npy` | CBED: intensidades promediadas en cada disco, para todos los discos y espesores; todos los píxeles de los discos como matriz NumPy |
+| `haadf.png`, `components.png` | HAADF: la imagen en cada espesor; partes total, elástica y TDS |
+| `haadf.npy`, `thickness.csv` | HAADF: las imágenes como matriz NumPy; media, mínimo y máximo en cada espesor |
 | `manifest.json` | Registro del cálculo: versión de ReciPro, biblioteca nativa, condiciones solicitadas y utilizadas, definiciones de las magnitudes y los hash de los archivos |
 
 ---
@@ -123,4 +129,6 @@ Cada cálculo se guarda en su ordenador en
 - [20. Macro](index.md)
 - [20.3. Control externo (línea de comandos y canalización con nombre)](3-external-control.md)
 - [7.1. Simulación SAED](../7-diffraction-simulator/1-saed-simulation.md)
+- [7.3. Simulación CBED](../7-diffraction-simulator/3-cbed-simulation.md)
+- [9.2. Simulación STEM](../9-hrtem-stem-simulator/2-stem-simulation.md)
 - [Apéndice A3.1. Cálculo dinámico](../appendix/a3-bloch-wave/calculation.md)

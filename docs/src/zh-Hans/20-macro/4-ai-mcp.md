@@ -82,6 +82,8 @@ codex mcp add recipro -- "$env:LOCALAPPDATA\Crystallography Software\ReciPro\Rec
 | `resolve_crystal` | 查找晶体并返回 `crystal_id`：标准晶体按名称查找（英文或日文，例如 "quartz"、"石英"），内置的整个 AMCSD 数据库（约 22,000 条记录）按英文矿物名（"corundum"）、化学式（"Mg2SiO4"）或记录编号（"amcsd:0000501"）查找。 |
 | `crystal_structure` | 返回晶胞、空间群和原子位置（坐标、占有率、Wyckoff 字母、位置对称性、位移参数），并将结构保存为 CIF 文件。 |
 | `simulate_saed` | 开始动力学 SAED 计算：晶带轴（三指数或四指数，例如 [0001]）、加速电压（默认 200 kV）、波束数（默认 240），以及一个厚度或一个系列（起点、终点、步长；最多 1001 点）。将 `model` 设为 `kinematical` 时，改为给出零阶劳厄带反射的结构因子平方（与厚度无关）。 |
+| `simulate_cbed` | 开始动力学 CBED 计算（布洛赫波法，每个入射方向求解一次）：晶带轴、加速电压、会聚半角（默认 6 mrad）、衍射盘像素的角度步长（默认 0.1 mrad）、波束数（默认 64），以及一个厚度或一个系列（最多 41 点）。返回衍射花样、各厚度的 000 盘，以及所有衍射盘的数值。 |
+| `simulate_haadf` | 开始 HAADF-STEM 像计算（布洛赫波法，弹性散射加热漫散射）。默认值是一个带名称的预设（haadf-261211）：会聚角 25 mrad、探测器 80–250 mrad、理想校正探针、80 个波束、20 nm、视场 2 nm（像素 0.01 nm）。强度是到达探测器的入射电子的比例。没有位移参数的记录会被拒绝。 |
 | `job_status` | 报告计算的进度。 |
 | `job_cancel` | 取消计算。 |
 | `job_result` | 返回已完成计算的图、摘要和表格。 |
@@ -105,6 +107,10 @@ codex mcp add recipro -- "$env:LOCALAPPDATA\Crystallography Software\ReciPro\Rec
 | `pattern.png` | 厚度系列中最后一个厚度的衍射花样 |
 | `thickness_curves.png` | 强度随厚度的变化 |
 | `reflections.csv` | 所有衍射在所有厚度下的表格：h, k, l, d, g<sub>x</sub>, g<sub>y</sub>, 厚度, 强度 |
+| `bright_field.png` | CBED：各厚度的 000（明场）盘 |
+| `disks.csv`、`disks.npy` | CBED：所有衍射盘在所有厚度下的盘内平均强度；衍射盘全部像素的 NumPy 数组 |
+| `haadf.png`、`components.png` | HAADF：各厚度的像；总强度、弹性和 TDS 部分 |
+| `haadf.npy`、`thickness.csv` | HAADF：像的 NumPy 数组；各厚度的平均值、最小值和最大值 |
 | `manifest.json` | 计算记录：ReciPro 版本、原生库、请求的条件与实际使用的条件、各量的定义，以及文件的哈希值 |
 
 ---
@@ -123,4 +129,6 @@ codex mcp add recipro -- "$env:LOCALAPPDATA\Crystallography Software\ReciPro\Rec
 - [20. 宏](index.md)
 - [20.3. 外部控制（命令行和命名管道）](3-external-control.md)
 - [7.1. SAED 模拟](../7-diffraction-simulator/1-saed-simulation.md)
+- [7.3. CBED 模拟](../7-diffraction-simulator/3-cbed-simulation.md)
+- [9.2. STEM 模拟](../9-hrtem-stem-simulator/2-stem-simulation.md)
 - [附录 A3.1. 动力学计算](../appendix/a3-bloch-wave/calculation.md)

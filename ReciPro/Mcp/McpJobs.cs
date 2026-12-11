@@ -1,6 +1,7 @@
 ﻿using ModelContextProtocol.Protocol;
 using System.Collections.Concurrent;
 using System.Collections.Generic;
+using System.ComponentModel; // 261211Cl 追加: RunWorkerCompletedEventArgs
 using System.Diagnostics;
 using System.IO;
 using System.Linq;
@@ -105,6 +106,31 @@ internal static class McpJobs
     }
 
     public static void CancelAll() { foreach (var j in jobs.Values) j.RequestCancel(); }
+
+    /// <summary>261211Cl 追加: 1 つの仕事が使う並列の本数の上限 (設計 §4 の初期案 max(1, min(4, 論理 CPU 数 / 2)))。
+    /// 環境変数 RECIPRO_MCP_THREADS (正の整数) で変えられる。作者は複数の計算を並行して走らせるので、既定は控えめにする</summary>
+    public static int ThreadCap => int.TryParse(Environment.GetEnvironmentVariable("RECIPRO_MCP_THREADS"), out var n) && n > 0 ? n
+        : Math.Max(1, Math.Min(4, Environment.ProcessorCount / 2));
+
+    /// <summary>261211Cl 追加: BackgroundWorker で走る核の計算 (CBED・STEM) を始めて、仕事の糸で終わるまで待つ。取消は cancel を呼び、核が止まるのを待ってから
+    /// OperationCanceledException を投げる (止まる前に戻ると、次の仕事と核の計算が重なる)。核の例外はそのまま投げ直す (NumericFailureException を失敗の符号に写すため)。
+    /// 仕事の糸には SynchronizationContext が無いので、完了の通知はスレッドプールで来る</summary>
+    internal static void RunWorker(Action<RunWorkerCompletedEventHandler> add, Action<RunWorkerCompletedEventHandler> remove, Action start, Action cancel, CancellationToken ct)
+    {
+        using var done = new ManualResetEventSlim();
+        RunWorkerCompletedEventArgs result = null;
+        void Completed(object s, RunWorkerCompletedEventArgs e) { result = e; done.Set(); }
+        ct.ThrowIfCancellationRequested();
+        add(Completed);
+        try
+        {
+            start();
+            using (ct.Register(cancel)) done.Wait();
+        }
+        finally { remove(Completed); }
+        if (result.Error != null) System.Runtime.ExceptionServices.ExceptionDispatchInfo.Capture(result.Error).Throw();
+        if (result.Cancelled || ct.IsCancellationRequested) throw new OperationCanceledException(ct);
+    }
 
     static McpJob Get(McpArgs args)
     {

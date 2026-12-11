@@ -82,6 +82,8 @@ Andere MCP-Clients funktionieren genauso: Der Befehl ist `ReciPro.exe`, das einz
 | `resolve_crystal` | Sucht einen Kristall und gibt eine `crystal_id` zurück: die Standardkristalle nach Name (Englisch oder Japanisch, z. B. "quartz", "石英") und die gesamte mitgelieferte AMCSD-Datenbank (etwa 22 000 Datensätze) nach englischem Mineralnamen ("corundum"), chemischer Formel ("Mg2SiO4") oder Datensatznummer ("amcsd:0000501"). |
 | `crystal_structure` | Gibt Elementarzelle, Raumgruppe und Atomlagen (Koordinaten, Besetzung, Wyckoff-Buchstabe, Lagesymmetrie, Auslenkungsparameter) zurück und speichert die Struktur als CIF-Datei. |
 | `simulate_saed` | Startet eine dynamische SAED-Berechnung: Zonenachse (drei oder vier Indizes, z. B. [0001]), Beschleunigungsspannung (Standard 200 kV), Anzahl der Strahlen (Standard 240) und eine Dicke oder eine Reihe (Anfang, Ende, Schritt; bis zu 1001 Punkte). Mit `model` = `kinematical` liefert es stattdessen die quadrierten Strukturfaktoren der Reflexe der nullten Laue-Zone (unabhängig von der Dicke). |
+| `simulate_cbed` | Startet eine dynamische CBED-Berechnung (Bloch-Wellen-Methode, eine Lösung je Einfallsrichtung): Zonenachse, Beschleunigungsspannung, Konvergenzhalbwinkel (Standard 6 mrad), Winkelschritt der Scheibenpixel (Standard 0,1 mrad), Anzahl der Strahlen (Standard 64) und eine Dicke oder eine Reihe (bis zu 41 Punkte). Liefert das Muster, die 000-Scheibe bei jeder Dicke und alle Scheiben als Zahlen. |
+| `simulate_haadf` | Startet eine HAADF-STEM-Bildberechnung (Bloch-Wellen-Methode, elastische plus thermisch diffuse Streuung). Die Standardwerte bilden ein benanntes Preset (haadf-261211): Konvergenz 25 mrad, Detektor 80–250 mrad, eine ideale korrigierte Sonde, 80 Strahlen, 20 nm und ein Bildfeld von 2 nm mit 0,01 nm pro Pixel. Die Intensität ist der Anteil der einfallenden Elektronen, der den Detektor erreicht. Datensätze ohne Auslenkungsparameter werden abgelehnt. |
 | `job_status` | Meldet den Fortschritt einer Berechnung. |
 | `job_cancel` | Bricht eine Berechnung ab. |
 | `job_result` | Gibt die Abbildungen, die Zusammenfassung und die Tabelle einer abgeschlossenen Berechnung zurück. |
@@ -105,6 +107,10 @@ Jede Berechnung wird auf Ihrem Rechner gespeichert unter
 | `pattern.png` | Beugungsmuster bei der letzten Dicke der Reihe |
 | `thickness_curves.png` | Intensitäten gegen die Dicke |
 | `reflections.csv` | Jeder Reflex bei jeder Dicke: h, k, l, d, g<sub>x</sub>, g<sub>y</sub>, Dicke, Intensität |
+| `bright_field.png` | CBED: die 000-Scheibe (Hellfeld) bei jeder Dicke |
+| `disks.csv`, `disks.npy` | CBED: über die Scheibe gemittelte Intensitäten aller Scheiben bei allen Dicken; alle Scheibenpixel als NumPy-Array |
+| `haadf.png`, `components.png` | HAADF: das Bild bei jeder Dicke; Gesamt-, elastischer und TDS-Anteil |
+| `haadf.npy`, `thickness.csv` | HAADF: die Bilder als NumPy-Array; Mittelwert, Minimum und Maximum bei jeder Dicke |
 | `manifest.json` | Protokoll der Berechnung: ReciPro-Version, native Bibliothek, angeforderte und verwendete Bedingungen, Definitionen der Größen und die Hashes der Dateien |
 
 ---
@@ -123,4 +129,6 @@ Jede Berechnung wird auf Ihrem Rechner gespeichert unter
 - [20. Makro](index.md)
 - [20.3. Externe Steuerung (Kommandozeile & Named Pipe)](3-external-control.md)
 - [7.1. SAED-Simulation](../7-diffraction-simulator/1-saed-simulation.md)
+- [7.3. CBED-Simulation](../7-diffraction-simulator/3-cbed-simulation.md)
+- [9.2. STEM-Simulation](../9-hrtem-stem-simulator/2-stem-simulation.md)
 - [Anhang A3.1. Dynamische Berechnung](../appendix/a3-bloch-wave/calculation.md)
