@@ -276,6 +276,8 @@ ReciPro.StructureViewer.Export3DModel('D:/print/NaCl_edges.stl', maxSizeInMM=60,
 | `HRTEM.ApertureSemiangle` | 物鏡光闌半角（弧度） |
 | `HRTEM.ApertureShiftX` / `HRTEM.ApertureShiftY` | 物鏡光闌位移（弧度） |
 | `HRTEM.OpenAperture` | 物鏡光闌開啟 (true/false) |
+| `HRTEM.PointResolution` | 點解析度 0.66 \|Cs\|<sup>1/4</sup> λ<sup>3/4</sup>（nm，唯讀；Cs = 0 時為 NaN） |
+| `HRTEM.InformationLimit` | 資訊極限 √(πλΔ/2)，即時間相干包絡降到 e<sup>−2</sup> 處（nm，唯讀；Δ 是由 Cc 與 ΔV 得到的焦距展寬；其中之一為 0 時為 NaN） |
 
 ### 模擬屬性
 
@@ -318,6 +320,7 @@ ReciPro.StructureViewer.Export3DModel('D:/print/NaCl_edges.stl', maxSizeInMM=60,
 | `STEM.DisplayTDS()` | 僅顯示 TDS（非彈性）分量 |
 | `STEM.GetImageValues(thicknessIndex, defocusIndex)` | 以清單形式逐列（寬 × 高）傳回最近一次計算中目前顯示的 STEM 訊號（Both、Elastic、TDS 或所選 EDX 圖）的原始值（顯示正規化與模糊之前）。Both、Elastic、TDS 為到達偵測器的入射電子比例。`thicknessIndex` 與 `defocusIndex`（從 0 開始）依系列影像的順序；單張影像可省略 |
 | `STEM.BasisSummary()` | 傳回最近一次 STEM 計算（即 `STEM.GetImageValues` 讀取的像）所用繞射束基組的摘要：束數（及要求的束數）、晶帶軸及其與入射束的偏離角、各勞厄帶層 l 的束數及其面內範圍、中心落在偵測器環內的彈性束數、偵測器內最低的 HOLZ 環及其環帶在基組內的束數，以及所用選項 |
+| `HRTEM.GetImageValues(thicknessIndex, defocusIndex)` | 以列表形式按列（寬 × 高，第 0 列在上）傳回最近一次 HRTEM 影像的原始值，即顯示正規化與模糊之前、以入射束 = 1 的強度。`thicknessIndex` 與 `defocusIndex`（從 0 開始）依連續影像的順序；單張影像時省略。這是影像模擬器中最近一次完成計算的 HRTEM 影像；若最近一次計算不是 HRTEM 影像或未完成，則呼叫失敗 |
 
 ### 儲存影像
 

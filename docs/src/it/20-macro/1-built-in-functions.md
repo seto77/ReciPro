@@ -276,6 +276,8 @@ Queste tre classi di simulazione delle immagini condividono molti membri. Per ev
 | `HRTEM.ApertureSemiangle` | Semiangolo dell'apertura obiettivo (radianti) |
 | `HRTEM.ApertureShiftX` / `HRTEM.ApertureShiftY` | Spostamento dell'apertura obiettivo (radianti) |
 | `HRTEM.OpenAperture` | Apertura obiettivo aperta (true/false) |
+| `HRTEM.PointResolution` | Risoluzione puntuale 0,66 \|Cs\|<sup>1/4</sup> λ<sup>3/4</sup> (nm, sola lettura; NaN se Cs = 0) |
+| `HRTEM.InformationLimit` | Limite di informazione √(πλΔ/2), dove l'inviluppo di coerenza temporale scende a e<sup>−2</sup> (nm, sola lettura; Δ è la dispersione di fuoco da Cc e ΔV; NaN se uno dei due è 0) |
 
 ### Proprietà di simulazione
 
@@ -318,6 +320,7 @@ Queste tre classi di simulazione delle immagini condividono molti membri. Per ev
 | `STEM.DisplayTDS()` | Mostra solo la componente TDS (anelastica) |
 | `STEM.GetImageValues(thicknessIndex, defocusIndex)` | Restituisce i valori grezzi del segnale STEM visualizzato (Both, Elastic, TDS o la mappa EDX selezionata) dell’ultimo calcolo come lista, riga per riga (larghezza × altezza), prima della normalizzazione e della sfocatura della visualizzazione. Both, Elastic e TDS sono la frazione di elettroni incidenti che raggiunge il rivelatore. `thicknessIndex` e `defocusIndex` (da 0) seguono l’ordine delle immagini seriali; ometterli per un’immagine singola |
 | `STEM.BasisSummary()` | Restituisce un riepilogo della base di fasci dell’ultimo calcolo STEM (l’immagine letta da `STEM.GetImageValues`): numero di fasci (e numero richiesto), asse di zona e sua deviazione dal fascio incidente, fasci di ogni strato l della zona di Laue con il loro intervallo nel piano, fasci elastici centrati nell’anello del rivelatore, anello HOLZ più basso nel rivelatore con il numero di fasci della sua banda nella base, e opzioni usate |
+| `HRTEM.GetImageValues(thicknessIndex, defocusIndex)` | Restituisce i valori grezzi dell'ultima immagine HRTEM come lista, riga per riga (larghezza × altezza, riga 0 in alto), prima della normalizzazione di visualizzazione e della sfocatura: l'intensità con il fascio incidente = 1. `thicknessIndex` e `defocusIndex` (da 0) seguono l'ordine della serie di immagini; omettili per un'immagine singola; è l'ultima immagine HRTEM calcolata nel simulatore di immagini, e la chiamata non riesce se l'ultimo calcolo non era un'immagine HRTEM o non è terminato |
 
 ### Salva immagine
 

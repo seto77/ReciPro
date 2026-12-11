@@ -89,6 +89,7 @@ Outros clientes MCP funcionam da mesma forma: o comando é `ReciPro.exe` e o ún
 | `simulate_saed` | Inicia um cálculo SAED dinâmico: eixo de zona (três ou quatro índices, p. ex. [0001]), tensão de aceleração (padrão 200 kV), número de feixes (padrão 240) e uma espessura ou uma série (início, fim, passo; até 1001 pontos). Com `model` = `kinematical`, fornece em vez disso o quadrado dos fatores de estrutura das reflexões da zona de Laue de ordem zero (sem dependência da espessura). |
 | `simulate_cbed` | Inicia um cálculo CBED dinâmico (método de ondas de Bloch, uma solução por direção incidente): eixo de zona, tensão de aceleração, semiângulo de convergência (padrão 6 mrad), passo angular dos pixels do disco (padrão 0,1 mrad), número de feixes (padrão 64) e uma espessura ou uma série (até 41 pontos). Devolve o padrão, o disco 000 em cada espessura e todos os discos em forma numérica. |
 | `simulate_haadf` | Inicia um cálculo de imagem HAADF-STEM (método de ondas de Bloch, espalhamento elástico mais espalhamento difuso térmico). Os padrões formam uma predefinição nomeada (haadf-261211): convergência 25 mrad, detector 80–250 mrad, sonda corrigida ideal, 80 feixes, 20 nm e um campo de 2 nm a 0,01 nm por pixel. A intensidade é a fração dos elétrons incidentes que chega ao detector. Registros sem parâmetros de deslocamento são recusados. |
+| `simulate_hrtem` | Inicia um cálculo de imagem HRTEM (onda de saída pelo método de ondas de Bloch e depois a lente objetiva: aberração esférica, desfocagem, abertura objetiva e coerência parcial; o mesmo cálculo da janela HRTEM). Os padrões formam um preset nomeado (hrtem-261211, baseado nos padrões ópticos da janela): Cs 1 mm, Cc 1,4 mm, dispersão de energia 0,8 eV, abertura objetiva 12 mrad, desfocagem de Scherzer, 80 feixes, 20 nm e um campo de 2 nm a 0,01 nm por pixel. A espessura e a desfocagem são cada uma um valor ou uma série, de modo que um mapa espessura-desfocagem (até 64 imagens) é uma única chamada. Também retorna a desfocagem de Scherzer, a resolução pontual e o limite de informação. A intensidade é relativa ao feixe incidente (1). |
 | `job_status` | Informa o andamento de um cálculo. |
 | `job_cancel` | Cancela um cálculo. |
 | `job_result` | Devolve as figuras, o resumo e a tabela de um cálculo concluído. |
@@ -142,6 +143,7 @@ Cada cálculo é salvo no seu computador em
 | `disks.csv`, `disks.npy` | CBED: intensidades médias de cada disco, para todos os discos e espessuras; todos os pixels dos discos como array NumPy |
 | `haadf.png`, `components.png` | HAADF: a imagem em cada espessura; partes total, elástica e TDS |
 | `haadf.npy`, `thickness.csv` | HAADF: as imagens como array NumPy; média, mínimo e máximo em cada espessura |
+| `hrtem.png`, `hrtem.npy`, `images.csv` | HRTEM: as imagens (se a espessura e a desfocagem variam: linhas espessuras, colunas desfocagens); as imagens como matriz NumPy [espessura, desfocagem, linha, coluna]; média, mínimo, máximo e contraste de cada imagem |
 | `manifest.json` | Registro do cálculo: versão do ReciPro, biblioteca nativa, condições pedidas e usadas, definições das grandezas e os hashes dos arquivos |
 
 ---

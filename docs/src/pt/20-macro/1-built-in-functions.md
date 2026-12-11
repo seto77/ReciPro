@@ -276,6 +276,8 @@ Essas três classes de simulação de imagem compartilham muitos membros. Para e
 | `HRTEM.ApertureSemiangle` | Semiângulo da abertura objetiva (radianos) |
 | `HRTEM.ApertureShiftX` / `HRTEM.ApertureShiftY` | Deslocamento da abertura objetiva (radianos) |
 | `HRTEM.OpenAperture` | Abertura objetiva aberta (true/false) |
+| `HRTEM.PointResolution` | Resolução pontual 0,66 \|Cs\|<sup>1/4</sup> λ<sup>3/4</sup> (nm, somente leitura; NaN se Cs = 0) |
+| `HRTEM.InformationLimit` | Limite de informação √(πλΔ/2), onde o envelope de coerência temporal cai para e<sup>−2</sup> (nm, somente leitura; Δ é o espalhamento de foco a partir de Cc e ΔV; NaN se algum deles for 0) |
 
 ### Propriedades da simulação
 
@@ -318,6 +320,7 @@ Essas três classes de simulação de imagem compartilham muitos membros. Para e
 | `STEM.DisplayTDS()` | Exibir apenas a componente TDS (inelástica) |
 | `STEM.GetImageValues(thicknessIndex, defocusIndex)` | Retorna os valores brutos do sinal STEM exibido (Both, Elastic, TDS ou o mapa EDX selecionado) do último cálculo como lista, linha por linha (largura × altura), antes da normalização e do desfoque da exibição. Both, Elastic e TDS são a fração de elétrons incidentes que chega ao detector. `thicknessIndex` e `defocusIndex` (a partir de 0) seguem a ordem das imagens seriais; omita-os para uma única imagem |
 | `STEM.BasisSummary()` | Retorna um resumo da base de feixes do último cálculo STEM (a imagem que `STEM.GetImageValues` lê): número de feixes (e número solicitado), eixo de zona e seu desvio em relação ao feixe incidente, feixes de cada camada l da zona de Laue com sua faixa no plano, feixes elásticos centrados no anel do detector, anel HOLZ mais baixo dentro do detector com o número de feixes da sua faixa na base, e opções usadas |
+| `HRTEM.GetImageValues(thicknessIndex, defocusIndex)` | Retorna os valores brutos da última imagem HRTEM como lista, linha por linha (largura × altura, linha 0 no topo), antes da normalização de exibição e do desfoque: a intensidade com o feixe incidente = 1. `thicknessIndex` e `defocusIndex` (a partir de 0) seguem a ordem da série de imagens; omita-os para uma única imagem; é a última imagem HRTEM calculada no simulador de imagens, e a chamada falha se o último cálculo não foi uma imagem HRTEM ou não terminou |
 
 ### Salvar imagem
 

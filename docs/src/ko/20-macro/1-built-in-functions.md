@@ -276,6 +276,8 @@ ReciPro.StructureViewer.Export3DModel('D:/print/NaCl_edges.stl', maxSizeInMM=60,
 | `HRTEM.ApertureSemiangle` | 대물 조리개 반각 (라디안) |
 | `HRTEM.ApertureShiftX` / `HRTEM.ApertureShiftY` | 대물 조리개 이동 (라디안) |
 | `HRTEM.OpenAperture` | 대물 조리개 열림 (true/false) |
+| `HRTEM.PointResolution` | 점 분해능 0.66 \|Cs\|<sup>1/4</sup> λ<sup>3/4</sup> (nm, 읽기 전용. Cs = 0이면 NaN) |
+| `HRTEM.InformationLimit` | 정보 한계 √(πλΔ/2). 시간적 가간섭성의 포락선이 e<sup>−2</sup>로 떨어지는 곳 (nm, 읽기 전용. Δ는 Cc와 ΔV에서 오는 초점 퍼짐. 둘 중 하나가 0이면 NaN) |
 
 ### 시뮬레이션 속성
 
@@ -318,6 +320,7 @@ ReciPro.StructureViewer.Export3DModel('D:/print/NaCl_edges.stl', maxSizeInMM=60,
 | `STEM.DisplayTDS()` | TDS (비탄성) 성분만 표시 |
 | `STEM.GetImageValues(thicknessIndex, defocusIndex)` | 마지막 계산에서 표시 중인 STEM 신호(Both, Elastic, TDS 또는 선택한 EDX 맵)의 원시 값을, 표시 정규화와 흐림 적용 전의 값으로 행 단위(폭 × 높이)의 리스트로 반환. Both, Elastic, TDS는 검출기에 도달하는 입사 전자의 비율. `thicknessIndex`와 `defocusIndex`(0부터)는 연속 이미지의 순서를 따르며, 단일 이미지에서는 생략 |
 | `STEM.BasisSummary()` | 마지막 STEM 계산(`STEM.GetImageValues`가 읽는 상)에 사용한 빔 기저의 요약을 반환: 빔 수(및 요청한 수), 정대축과 입사빔으로부터의 어긋남 각, 라우에 영역 층 l별 빔 수와 면내 범위, 중심이 검출기 고리 안에 들어가는 탄성 빔 수, 검출기 안의 가장 낮은 HOLZ 고리와 그 띠의 빔 중 기저에 들어 있는 수, 사용한 옵션 |
+| `HRTEM.GetImageValues(thicknessIndex, defocusIndex)` | 마지막 HRTEM 상의 원시 값을 행 단위 (폭 × 높이, 행 0이 위) 리스트로 반환합니다. 표시용 정규화와 흐림 전의 값이며, 입사 빔을 1로 한 강도입니다. `thicknessIndex`와 `defocusIndex` (0부터)는 연속 상의 순서이며, 단일 상에서는 생략합니다. 상 시뮬레이터에서 마지막으로 계산을 마친 HRTEM 상이며, 마지막 계산이 HRTEM이 아니거나 끝나지 않았으면 실패합니다 |
 
 ### 이미지 저장
 

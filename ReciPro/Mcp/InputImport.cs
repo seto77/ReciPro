@@ -298,7 +298,7 @@ internal static class InputImport
 
     /// <summary>261211Cl 追加: by_origin でも文面をそのまま返してよい注記 (AI が渡した条件か、by_origin で返す量だけを書く)</summary>
     static readonly HashSet<string> plainNoteCodes =
-        ["DEFAULT_APPLIED", "ZONE_CONVERTED", "ARGUMENT_IGNORED", "ADP_MISSING", "ADP_PARTIAL", "CIF_BLOCK_CHOSEN", "CELL_ADJUSTED", "CIF_CHARGES_IGNORED"]; // 261211Cl CIF_CHARGES_IGNORED を足した (文はファイルの中身を含まない)
+        ["DEFAULT_APPLIED", "ZONE_CONVERTED", "ARGUMENT_IGNORED", "ADP_MISSING", "ADP_PARTIAL", "CIF_BLOCK_CHOSEN", "CELL_ADJUSTED", "CIF_CHARGES_IGNORED", "NO_SCHERZER_DEFOCUS"]; // 261211Cl CIF_CHARGES_IGNORED を足した (文はファイルの中身を含まない)。NO_SCHERZER_DEFOCUS (HRTEM、入力だけの文) も
 
     /// <summary>261211Cl 追加: by_origin で定型の文に替える注記 (席のラベル・計算で選んだ指数・基底の内訳などを書くもの)</summary>
     static readonly Dictionary<string, (string En, string Ja)> genericNotes = new()
@@ -307,6 +307,8 @@ internal static class InputImport
             "いくつかの席の異方性変位パラメータがファイルで席の対称性を破っているため、席の対称操作で平均しました。"),
         ["DISKS_OVERLAP"] = ("Some disks overlap (closer than twice the convergence semi-angle); where they overlap, pattern.png shows the sum of their intensities.",
             "円盤が重なっています (中心の間隔が収束半角の 2 倍より近い)。重なる所の pattern.png は各円盤の強度の和です。"),
+        ["IMAGE_UNDERSAMPLED"] = ("Beams passing the aperture can make fringes finer than twice the pixel size; such fringes may appear with a wrong period (aliasing). Use a smaller pixel_nm.", // 261211Cl 追加 (HRTEM)
+            "絞りを通るビームが画素の 2 倍より細かい格子縞を作りうるため、違う周期で写ることがあります (折り返し)。pixel_nm を小さくしてください。"),
         ["HOLZ_RING_UNDERCOVERED"] = ("Few beams of the HOLZ ring reaching the detector are in the basis; the elastic and TDS parts can both be off. Raise beams until the result stops changing.",
             "検出器に届く HOLZ の環のビームが基底にあまり入っていません。弾性と TDS の両方がずれることがあります。結果が変わらなくなるまでビームの数を増やして確かめてください。"),
     };

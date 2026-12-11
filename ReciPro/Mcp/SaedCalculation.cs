@@ -157,8 +157,10 @@ internal static class SaedCalculation
             {
                 // var (a, b, _, _, _, g) = crystal.Record.CellOnlyValue; // 261211Cl 変更前 (codex2 査読: α・β を見ていなかった)
                 // if (Math.Abs(a - b) > 1e-6 * a || Math.Abs(g - 120) > 1e-6)
-                var (a, b, _, al, be, g) = crystal.Record.CellOnlyValue;
-                if (Math.Abs(a - b) > 1e-6 * a || Math.Abs(g - 120) > 1e-6 || Math.Abs(al - 90) > 1e-6 || Math.Abs(be - 90) > 1e-6)
+                // var (a, b, _, al, be, g) = crystal.Record.CellOnlyValue; // 261211Cl 変更前 (codex 査読: 計算に使う格子 (補正後) でなく、ファイルの格子で判定していた)
+                // if (Math.Abs(a - b) > 1e-6 * a || Math.Abs(g - 120) > 1e-6 || Math.Abs(al - 90) > 1e-6 || Math.Abs(be - 90) > 1e-6)
+                var c = crystal.CreateCrystal();
+                if (Math.Abs(c.A - c.B) > 1e-6 * c.A || Math.Abs(c.Gamma - 2 * Math.PI / 3) > 1e-8 || Math.Abs(c.Alpha - Math.PI / 2) > 1e-8 || Math.Abs(c.Beta - Math.PI / 2) > 1e-8)
                     throw new McpToolException(new McpError("INVALID_ZONE_AXIS", "Four-index directions need hexagonal axes (a = b, alpha = beta = 90°, gamma = 120°).", "/zone",
                         Expected: "[u,v,w]"));
                 if (zoneIn[0] + zoneIn[1] + zoneIn[2] != 0)
@@ -212,6 +214,8 @@ internal static class SaedCalculation
             : throw new McpToolException(new McpError("MISSING_ARGUMENT", $"thickness_nm.{n} is required.", "/thickness_nm/" + n));
         decimal start = (decimal)get("start"), stop = (decimal)get("stop"), step = (decimal)get("step");
         if (stop < start) throw new McpToolException(new McpError("INVALID_ARGUMENT", "thickness_nm.stop must not be smaller than start.", "/thickness_nm/stop"));
+        if (positive && start <= 0) // 261211Cl 追加 (codex 査読): 1e-30 のような正の値は decimal で 0 になり、厚さ 0 を通していた
+            throw new McpToolException(new McpError("INVALID_ARGUMENT", "thickness_nm.start is too small.", "/thickness_nm/start", Expected: "> 0"));
         var n = (stop - start) / step;
         if (n != decimal.Truncate(n))
         {

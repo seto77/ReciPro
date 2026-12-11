@@ -1848,6 +1848,24 @@ public class Macro : MacroBase
 
         [Help("Uses the TCC (transmission cross coefficient) model for partial-coherency calculations.")]
         public void Mode_TCC() => sim.HRTEM_Mode = FormImageSimulator.HRTEM_Modes.TCC;
+
+        #region 261211Cl 追加: HRTEM の像の生値と光学の量 (計算は HrtemImaging。MCP の simulate_hrtem と同じ)
+        // [Help("Returns the raw values of the last HRTEM image, row by row (width × height, row 0 at the top), before the display normalization and blur: the intensity with the incident beam = 1. " +
+        //     "thicknessIndex and defocusIndex select the image in serial-image mode (0 in single-image mode).", "int thicknessIndex, int defocusIndex")] // 261211Cl 変更前 (codex 査読)
+        [Help("Returns the raw values of the last HRTEM image calculated in the image simulator, row by row (width × height, row 0 at the top), before the display normalization and blur: the intensity with the incident beam = 1. " +
+            "thicknessIndex and defocusIndex select the image in serial-image mode (0 in single-image mode). Fails if the last calculation was not an HRTEM image, did not finish, or was made for another crystal than the current one.", "int thicknessIndex, int defocusIndex")]
+        public double[] GetImageValues(int thicknessIndex = 0, int defocusIndex = 0)
+        {
+            RequireImage("No HRTEM image is available");
+            return Execute(() => sim.GetHrtemImageValues(thicknessIndex, defocusIndex));
+        }
+
+        [Help("Gets the Scherzer point resolution 0.66 Cs^(1/4) lambda^(3/4) in nm for the current Cs and voltage (NaN when Cs = 0).")]
+        public double PointResolution => HrtemImaging.PointResolutionNm(sim.Cs, sim.Lambda);
+
+        [Help("Gets the information limit in nm for the current Cc, energy spread and voltage: sqrt(pi lambda Delta / 2), where the temporal-coherence envelope falls to exp(-2) (NaN when Cc or the energy spread is 0).")]
+        public double InformationLimit => HrtemImaging.InformationLimitNm(sim.Delta, sim.Lambda);
+        #endregion
     }
     #endregion
 

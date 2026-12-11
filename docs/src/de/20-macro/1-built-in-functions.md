@@ -276,6 +276,8 @@ Diese drei Bildsimulationsklassen teilen sich viele Mitglieder. Um Wiederholunge
 | `HRTEM.ApertureSemiangle` | Objektivblenden-Halbwinkel (Bogenmaß) |
 | `HRTEM.ApertureShiftX` / `HRTEM.ApertureShiftY` | Objektivblenden-Verschiebung (Bogenmaß) |
 | `HRTEM.OpenAperture` | Objektivblende offen (true/false) |
+| `HRTEM.PointResolution` | Punktauflösung 0,66 \|Cs\|<sup>1/4</sup> λ<sup>3/4</sup> (nm, nur lesen; NaN bei Cs = 0) |
+| `HRTEM.InformationLimit` | Informationslimit √(πλΔ/2), wo die Einhüllende der zeitlichen Kohärenz auf e<sup>−2</sup> fällt (nm, nur lesen; Δ ist die Fokusverbreiterung aus Cc und ΔV; NaN, wenn eines davon 0 ist) |
 
 ### Simulationseigenschaften
 
@@ -318,6 +320,7 @@ Diese drei Bildsimulationsklassen teilen sich viele Mitglieder. Um Wiederholunge
 | `STEM.DisplayTDS()` | Nur die TDS-(inelastische) Komponente anzeigen |
 | `STEM.GetImageValues(thicknessIndex, defocusIndex)` | Gibt die Rohwerte des angezeigten STEM-Signals (Both, Elastic, TDS oder die gewählte EDX-Karte) der letzten Berechnung als Liste zurück, zeilenweise (Breite × Höhe), vor der Normierung und Weichzeichnung der Anzeige. Both, Elastic und TDS sind der Anteil der einfallenden Elektronen, der den Detektor erreicht. `thicknessIndex` und `defocusIndex` (ab 0) folgen der Reihenfolge der Serienbilder; bei einem Einzelbild weglassen |
 | `STEM.BasisSummary()` | Gibt eine Zusammenfassung der Strahlbasis der letzten STEM-Berechnung zurück (des Bildes, das `STEM.GetImageValues` liest): Anzahl der Strahlen (und angeforderte Anzahl), Zonenachse und ihre Abweichung vom einfallenden Strahl, Strahlen je Laue-Zonen-Schicht l mit ihrem Bereich in der Ebene, elastische Strahlen mit Mitte im Detektorring, der niedrigste HOLZ-Ring im Detektor mit der Anzahl der Strahlen seines Bandes in der Basis und die verwendeten Optionen |
+| `HRTEM.GetImageValues(thicknessIndex, defocusIndex)` | Gibt die Rohwerte des letzten HRTEM-Bildes als Liste zeilenweise zurück (Breite × Höhe, Zeile 0 oben), vor Anzeige-Normierung und Unschärfe: die Intensität mit dem einfallenden Strahl = 1. `thicknessIndex` und `defocusIndex` (ab 0) folgen der Reihenfolge der Bildserie; bei einem Einzelbild weglassen; es ist das zuletzt im Bildsimulator berechnete HRTEM-Bild, und der Aufruf schlägt fehl, wenn die letzte Berechnung kein HRTEM-Bild war oder nicht abgeschlossen wurde |
 
 ### Bild speichern
 

@@ -276,6 +276,8 @@ These three image-simulation classes share many members. To avoid repetition, th
 | `HRTEM.ApertureSemiangle` | Objective-aperture semi-angle (radians) |
 | `HRTEM.ApertureShiftX` / `HRTEM.ApertureShiftY` | Objective-aperture shift (radians) |
 | `HRTEM.OpenAperture` | Objective aperture open (true/false) |
+| `HRTEM.PointResolution` | Point resolution 0.66 \|Cs\|<sup>1/4</sup> λ<sup>3/4</sup> (nm, get only; NaN when Cs = 0) |
+| `HRTEM.InformationLimit` | Information limit √(πλΔ/2), where the temporal-coherence envelope falls to e<sup>−2</sup> (nm, get only; Δ is the focus spread from Cc and ΔV; NaN when either is 0) |
 
 ### Simulation properties
 
@@ -318,6 +320,7 @@ These three image-simulation classes share many members. To avoid repetition, th
 | `STEM.DisplayTDS()` | Show the TDS (inelastic) component only |
 | `STEM.GetImageValues(thicknessIndex, defocusIndex)` | Return the raw values of the displayed STEM signal (Both, Elastic, TDS or the selected EDX map) of the last calculation as a list, row by row (width × height), before the display normalization and blur. Both, Elastic and TDS are the fraction of incident electrons that reach the detector. `thicknessIndex` and `defocusIndex` (from 0) follow the order of the serial images; omit them for a single image |
 | `STEM.BasisSummary()` | Return a summary of the beam basis of the last STEM calculation (the image that `STEM.GetImageValues` reads): the number of beams (and the number requested), the zone axis and its deviation from the incident beam, the beams in each Laue-zone layer l with their in-plane range, the elastic beams centered in the detector ring, the lowest HOLZ ring inside the detector with the number of beams of its band in the basis, and the options used |
+| `HRTEM.GetImageValues(thicknessIndex, defocusIndex)` | Return the raw values of the last HRTEM image as a list, row by row (width × height, row 0 at the top), before the display normalization and blur: the intensity with the incident beam = 1. `thicknessIndex` and `defocusIndex` (from 0) follow the order of the serial images; omit them for a single image; this is the last HRTEM image calculated in the image simulator, and the call fails if the last calculation was not an HRTEM image or did not finish |
 
 ### Save image
 

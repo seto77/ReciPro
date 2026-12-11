@@ -77,10 +77,12 @@ public partial class FormImageSimulator : FormBase
     public double DeltaVolFWHM { get => numericBoxDeltaV.Value / 1000; set => numericBoxDeltaV.Value = value * 1000; }
 
     /// <summary>Δ</summary>
-    public double Delta => Cc * DeltaVol / AccVol;
+    // public double Delta => Cc * DeltaVol / AccVol; // 261211Cl 変更前
+    public double Delta => HrtemImaging.FocusSpreadNm(Cc, DeltaVolFWHM, AccVol); // 261211Cl 変更: 共通部 (MCP の simulate_hrtem と同じ式。値は同じ)
 
     /// <summary>Scherzer focus (nm) getのみ</summary>
-    public double Scherzer => Cs > 0 ? -Sqrt(4.0 / 3.0 * Cs * Lambda) : Sqrt(4.0 / 3.0 * -Cs * Lambda);
+    // public double Scherzer => Cs > 0 ? -Sqrt(4.0 / 3.0 * Cs * Lambda) : Sqrt(4.0 / 3.0 * -Cs * Lambda); // 261211Cl 変更前
+    public double Scherzer => HrtemImaging.ScherzerNm(Cs, Lambda); // 261211Cl 変更: 共通部 (値は同じ)
 
     #endregion
 
@@ -719,6 +721,27 @@ public partial class FormImageSimulator : FormBase
             var i = comboBoxEdxDisplay.SelectedIndex;
             return i >= 0 && i < signals.Length ? signals[i] : null;
         }
+    }
+
+    /// <summary>261211Cl 追加: この画面で最後に計算し終えた HRTEM の像 ([厚さ][デフォーカス][画素])。結晶を切り替えても、その結晶の古い像を読まない (codex 査読)</summary>
+    private double[][][] displayedHrtemImages;
+
+    /// <summary>261211Cl 追加: 直前の HRTEM の像の生値 (入射を 1 とした強度、表示の正規化とぼかしの前、行 0 が上)。マクロ HRTEM.GetImageValues の口</summary>
+    public double[] GetHrtemImageValues(int thicknessIndex, int defocusIndex)
+    {
+        // var r = FormMain.Crystal.Bethe.ResultHRTEM; // 261211Cl 変更前 (codex 査読: 結晶を切り替えると、その結晶で前に計算した像を返した)
+        // if (r.Image is null) throw new InvalidOperationException("No HRTEM image has been calculated.");
+        // if ((uint)thicknessIndex >= (uint)r.Image.Length || (uint)defocusIndex >= (uint)r.Image[0].Length)
+        //     throw new ArgumentOutOfRangeException(nameof(thicknessIndex), $"thicknessIndex must be 0 to {r.Image.Length - 1} and defocusIndex 0 to {r.Image[0].Length - 1}.");
+        // return [.. r.Image[thicknessIndex][defocusIndex]];
+        var images = displayedHrtemImages ?? throw new InvalidOperationException("No HRTEM image has been calculated.");
+        if (!ReferenceEquals(images, FormMain.Crystal.Bethe.ResultHRTEM.Image)) // 261211Cl 追加 (codex 再査読): 画面の描き直しは今の結晶の結果を描く。食い違うときは返さない
+            throw new InvalidOperationException("The last HRTEM image was calculated for another crystal; run HRTEM.Simulate() again.");
+        if ((uint)thicknessIndex >= (uint)images.Length)
+            throw new ArgumentOutOfRangeException(nameof(thicknessIndex), $"thicknessIndex must be 0 to {images.Length - 1}.");
+        if ((uint)defocusIndex >= (uint)images[0].Length)
+            throw new ArgumentOutOfRangeException(nameof(defocusIndex), $"defocusIndex must be 0 to {images[0].Length - 1}.");
+        return [.. images[thicknessIndex][defocusIndex]];
     }
 
     /// <summary>261209Cl 追加 (マクロ STEM.GetImageValues): 表示中の STEM の像 (Both・Elastic・TDS・選んでいる EDX) の**生値**を、
@@ -1509,6 +1532,7 @@ public partial class FormImageSimulator : FormBase
         //回転のたびに文字列が伸び続けていた。ポテンシャル像と同じ書き方)
         toolStripStatusLabel1.Text = $"Generation of HRTEM images: {sw1.ElapsedMilliseconds} ms,   ";
 
+        displayedHrtemImages = FormMain.Crystal.Bethe.ResultHRTEM.Image; // 261211Cl 追加 (マクロ HRTEM.GetImageValues が読む)
         GeneratePseudBitmap();
 
         toolStripStatusLabel1.Text += $"Drawing: {sw1.ElapsedMilliseconds - temp} ms";

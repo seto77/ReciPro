@@ -89,6 +89,7 @@ Other MCP clients work the same way: the command is `ReciPro.exe` and the only a
 | `simulate_saed` | Starts a dynamical SAED calculation: zone axis (three or four indices, e.g. [0001]), accelerating voltage (default 200 kV), number of beams (default 240), and one thickness or a series (start, stop, step; up to 1001 points). With `model` = `kinematical`, it gives the squared structure factors of the zero-order Laue zone reflections instead (no thickness dependence). |
 | `simulate_cbed` | Starts a dynamical CBED calculation (Bloch-wave method, one solution per incident direction): zone axis, accelerating voltage, convergence semi-angle (default 6 mrad), angular step of the disk pixels (default 0.1 mrad), number of beams (default 64), and one thickness or a series (up to 41 points). Returns the pattern, the 000 disk at each thickness, and every disk as numbers. |
 | `simulate_haadf` | Starts a HAADF-STEM image calculation (Bloch-wave method, elastic plus thermal diffuse scattering). The defaults are one named preset (haadf-261211): convergence 25 mrad, detector 80–250 mrad, an ideal corrected probe, 80 beams, 20 nm, and a 2 nm field at 0.01 nm per pixel. Intensity is the fraction of incident electrons that reach the detector. Records without displacement parameters are refused. |
+| `simulate_hrtem` | Starts an HRTEM image calculation (Bloch-wave exit wave, then the objective lens: spherical aberration, defocus, objective aperture and partial coherence; the same calculation as the HRTEM window). The defaults are one named preset (hrtem-261211, based on the window's optical defaults): Cs 1 mm, Cc 1.4 mm, energy spread 0.8 eV, objective aperture 12 mrad, Scherzer defocus, 80 beams, 20 nm, and a 2 nm field at 0.01 nm per pixel. Thickness and defocus are each one value or a series, so a thickness-defocus map (up to 64 images) is one call. Also returns the Scherzer defocus, point resolution and information limit. Intensity is relative to the incident beam (1). |
 | `job_status` | Reports the progress of a calculation. |
 | `job_cancel` | Cancels a calculation. |
 | `job_result` | Returns the figures, the summary and the table of a finished calculation. |
@@ -142,6 +143,7 @@ Every calculation is saved on your computer in
 | `disks.csv`, `disks.npy` | CBED: the disk-averaged intensity of every disk at every thickness; every disk pixel as a NumPy array |
 | `haadf.png`, `components.png` | HAADF: the image at each thickness; the total, elastic and TDS parts |
 | `haadf.npy`, `thickness.csv` | HAADF: the images as a NumPy array; mean, minimum and maximum at each thickness |
+| `hrtem.png`, `hrtem.npy`, `images.csv` | HRTEM: the images (when both thickness and defocus vary, rows are thicknesses and columns defocuses); the images as a NumPy array [thickness, defocus, row, column]; mean, minimum, maximum and contrast of each image |
 | `manifest.json` | Record of the calculation: ReciPro version, native library, the conditions requested and used, the definitions of the quantities, and the hashes of the files |
 
 ---

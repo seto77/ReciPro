@@ -46,6 +46,7 @@ internal static class McpToolCatalog
         "To index a measured spot pattern or identify the phase, index_spot_pattern with the candidate crystal_ids. " + // 261211Cl 追加
         "To tilt a double-tilt holder to a zone axis from the current pattern, holder_tilt. " + // 261211Cl 追加
         "For powder (polycrystal) diffraction peaks with X-rays, neutrons or electrons, powder_pattern. " + // 261211Cl 追加
+        "For high-resolution TEM images (thickness-defocus maps included), simulate_hrtem. " + // 261211Cl 追加
         "Results computed from the user's files may be returned only in part, by the user's privacy setting; then tell the user where the full results are. " + // 261211Cl 追加
         "Every result may carry notes[] (conditions the server filled in, the record or source it chose). Always pass these notes on to the user, in the user's language.";
 
@@ -61,6 +62,7 @@ internal static class McpToolCatalog
         SaedCalculation.SimulateSaedTool,
         CbedCalculation.SimulateCbedTool, // 261211Cl 追加
         HaadfCalculation.SimulateHaadfTool, // 261211Cl 追加
+        HrtemCalculation.SimulateHrtemTool, // 261211Cl 追加 (HRTEM)
         McpJobs.JobStatusTool,
         McpJobs.JobCancelTool,
         McpJobs.JobResultTool,

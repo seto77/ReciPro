@@ -384,10 +384,14 @@ internal static class HaadfCalculation
 
     #region 図
     /// <summary>像を横に並べる (論理 幅 400、最大 4 列)。各像は自分の最小 (黒) 〜 最大 (白) に伸ばし、下に名前と値の範囲。1 枚目の下に目盛り</summary>
-    static byte[] DrawImages((double[] Image, string Label)[] panels, int n, double pixelNm, string title)
+    // static byte[] DrawImages((double[] Image, string Label)[] panels, int n, double pixelNm, string title) // 261211Cl 変更前
+    internal static byte[] DrawImages((double[] Image, string Label)[] panels, int n, double pixelNm, string title, int maxCols = 4, float minTile = 0) // 261211Cl 変更: simulate_hrtem と共有 (厚さ × デフォーカスの格子は列の数を変える。minTile は像の最小の幅で、足りなければ図を広げる)
     {
-        int count = panels.Length, cols = Math.Min(4, count), rows = (count + cols - 1) / cols;
-        const float W = 400, top = 24, pad = 6, caption = 20;
+        // int count = panels.Length, cols = Math.Min(4, count), rows = (count + cols - 1) / cols; // 261211Cl 変更前
+        int count = panels.Length, cols = Math.Min(maxCols, count), rows = (count + cols - 1) / cols;
+        // const float W = 400, top = 24, pad = 6, caption = 20; // 261211Cl 変更前
+        const float top = 24, pad = 6, caption = 20;
+        var W = Math.Max(400f, pad + cols * (minTile + pad));
         var tile = Math.Min(count == 1 ? 260f : 190f, (W - pad * (cols + 1)) / cols);
         var H = top + rows * (tile + caption + pad) + 6;
         var S = SaedCalculation.Scale;
@@ -431,7 +435,8 @@ internal static class HaadfCalculation
         }
         // 目盛り (1 枚目の左下、白地の線の上に黒)
         var fieldNm = n * pixelNm;
-        var bar = new[] { 0.1, 0.2, 0.5, 1, 2, 5 }.LastOrDefault(v => v / fieldNm * tile < tile / 2.5, 0.1);
+        // var bar = new[] { 0.1, 0.2, 0.5, 1, 2, 5 }.LastOrDefault(v => v / fieldNm * tile < tile / 2.5, 0.1); // 261211Cl 変更前 (codex 査読: 0.1 nm より狭い視野で目盛りがはみ出た)
+        var bar = new[] { 0.001, 0.002, 0.005, 0.01, 0.02, 0.05, 0.1, 0.2, 0.5, 1, 2, 5 }.LastOrDefault(v => v / fieldNm * tile < tile / 2.5, 0.001);
         var barLen = (float)(bar / fieldNm * tile);
         var barText = $"{bar.ToString(inv)} nm";
         using (var back = new SolidBrush(Color.FromArgb(0xc0, 255, 255, 255))) g.FillRectangle(back, pad + 3, top + tile - 17, Math.Max(barLen, g.MeasureString(barText, fontSmall).Width) + 4, 15);

@@ -276,6 +276,8 @@ Estas tres clases de simulación de imágenes comparten muchos miembros. Para ev
 | `HRTEM.ApertureSemiangle` | Semiángulo del diafragma objetivo (radianes) |
 | `HRTEM.ApertureShiftX` / `HRTEM.ApertureShiftY` | Desplazamiento del diafragma objetivo (radianes) |
 | `HRTEM.OpenAperture` | Diafragma objetivo abierto (true/false) |
+| `HRTEM.PointResolution` | Resolución puntual 0,66 \|Cs\|<sup>1/4</sup> λ<sup>3/4</sup> (nm, solo lectura; NaN si Cs = 0) |
+| `HRTEM.InformationLimit` | Límite de información √(πλΔ/2), donde la envolvente de coherencia temporal cae a e<sup>−2</sup> (nm, solo lectura; Δ es la dispersión de foco a partir de Cc y ΔV; NaN si alguno es 0) |
 
 ### Propiedades de simulación
 
@@ -318,6 +320,7 @@ Estas tres clases de simulación de imágenes comparten muchos miembros. Para ev
 | `STEM.DisplayTDS()` | Mostrar solo la componente de TDS (inelástica) |
 | `STEM.GetImageValues(thicknessIndex, defocusIndex)` | Devuelve los valores brutos de la señal STEM mostrada (Both, Elastic, TDS o el mapa EDX seleccionado) del último cálculo como lista, fila por fila (ancho × alto), antes de la normalización y el desenfoque de la visualización. Both, Elastic y TDS son la fracción de electrones incidentes que llega al detector. `thicknessIndex` y `defocusIndex` (desde 0) siguen el orden de las imágenes en serie; omítalos para una sola imagen |
 | `STEM.BasisSummary()` | Devuelve un resumen de la base de haces del último cálculo STEM (la imagen que lee `STEM.GetImageValues`): número de haces (y número solicitado), eje de zona y su desviación respecto del haz incidente, haces de cada capa l de zona de Laue con su rango en el plano, haces elásticos centrados en el anillo del detector, anillo HOLZ más bajo dentro del detector con el número de haces de su banda en la base, y opciones usadas |
+| `HRTEM.GetImageValues(thicknessIndex, defocusIndex)` | Devuelve los valores brutos de la última imagen HRTEM como lista, fila por fila (ancho × alto, fila 0 arriba), antes de la normalización de la visualización y el desenfoque: la intensidad con el haz incidente = 1. `thicknessIndex` y `defocusIndex` (desde 0) siguen el orden de la serie de imágenes; omítalos para una sola imagen; es la última imagen HRTEM calculada en el simulador de imágenes, y la llamada falla si el último cálculo no fue una imagen HRTEM o no terminó |
 
 ### Guardar imagen
 

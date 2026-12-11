@@ -856,6 +856,135 @@ public class McpServerTests
         Assert.Equal("WITHHELD_BY_SETTING", Code(new JsonObject { ["crystal_id"] = id }));
     }
 
+    /// <summary>261211Cl 追加: simulate_hrtem (高分解能 TEM 像)。既定 (Scherzer・光学の値)、薄い位相物体 (Cs 0・焦点 0 でほぼ一様、±Δf で明暗が反転)、
+    /// 厚さ × デフォーカスの系列が単発と一致、入力の誤り</summary>
+    [Fact]
+    public void HrtemImage()
+    {
+        using var s = new McpServerProcess();
+        s.Initialize();
+        var si = s.ResolveId("Si");
+        JsonNode Run(JsonObject args)
+        {
+            var job = (string)s.CallOk("simulate_hrtem", args)["job_id"];
+            Assert.Equal("succeeded", (string)s.Wait(job, 600)["state"]);
+            return s.CallOk("job_result", new JsonObject { ["job_id"] = job, ["limit"] = 1000 });
+        }
+        double[] Npy(JsonNode r)
+        {
+            var b = File.ReadAllBytes(Path.Combine((string)r["result_directory"]!, "hrtem.npy"));
+            var off = 10 + BitConverter.ToUInt16(b, 8);
+            return [.. Enumerable.Range(0, (b.Length - off) / 8).Select(i => BitConverter.ToDouble(b, off + 8 * i))];
+        }
+
+        // 既定: 200 kV・Cs 1 mm の Scherzer = −√(4/3 Cs λ) ≈ −57.83 nm、点分解能 0.66 Cs^¼ λ^¾ ≈ 0.234 nm、12 mrad の絞りで Si [110] は 000・111×4・002×2 の 7 本
+        var r = Run(new JsonObject { ["crystal_id"] = si, ["zone"] = A(1, 1, 0), ["field_nm"] = 0.8, ["pixel_nm"] = 0.02 });
+        var sum = r["summary"]!;
+        Assert.Equal("hrtem-261211", (string)sum["preset"]);
+        Assert.Equal(-57.83, (double)sum["optics"]!["scherzer_defocus_nm"]!, 2);
+        Assert.Equal(-57.83, (double)sum["defocus_nm"]![0]!, 2);
+        Assert.Equal(0.234, (double)sum["optics"]!["point_resolution_nm"]!, 3);
+        Assert.Equal(7, (int)sum["beams_in_aperture"]!);
+        Assert.Contains(r["notes"]!.AsArray(), n => (string)n!["code"] == "DEFAULT_APPLIED" && ((string)n["message"]).Contains("Scherzer defocus -57.83 nm"));
+
+        // 薄い位相物体 (0.5 nm・Cs 0・広がり 0・絞り開放): 焦点 0 ではほぼ一様 (平均 ≈ 1)、±10 nm では縞が出て、明暗が反転する (I(+Δf) − 1 ≈ −(I(−Δf) − 1))
+        r = Run(new JsonObject
+        {
+            ["crystal_id"] = si, ["zone"] = A(1, 1, 0), ["aperture_mrad"] = "open", ["cs_mm"] = 0, ["energy_spread_ev"] = 0, ["thickness_nm"] = 0.5,
+            ["defocus_nm"] = Range(-10, 10, 10), ["field_nm"] = 0.8, ["pixel_nm"] = 0.02,
+        });
+        var rows = r["table"]!["rows"]!.AsArray().Select(x => x!.AsArray().Select(v => (double)v!).ToArray()).ToArray(); // thickness, defocus, mean, min, max, contrast
+        Assert.Equal(new double[] { -10, 0, 10 }, rows.Select(x => x[1]).ToArray());
+        Assert.Equal(1, rows[1][2], 0.01);
+        Assert.True(rows[1][5] < 0.06, $"in-focus contrast {rows[1][5]}");
+        Assert.True(rows[0][5] > 2 * rows[1][5] && rows[2][5] > 2 * rows[1][5], $"contrast {rows[0][5]} {rows[1][5]} {rows[2][5]}");
+        var img = Npy(r);
+        int px = 40 * 40;
+        Assert.Equal(3 * px, img.Length);
+        double dot = 0, norm = 0;
+        for (int i = 0; i < px; i++) { dot += (img[i] - 1) * (img[2 * px + i] - 1); norm += (img[i] - 1) * (img[i] - 1); }
+        Assert.True(dot < -0.5 * norm, $"over/under-focus correlation {dot / norm}");
+
+        // 厚さ × デフォーカスの系列は単発と同じ像
+        var grid = Run(new JsonObject { ["crystal_id"] = si, ["zone"] = A(1, 1, 0), ["thickness_nm"] = Range(5, 10, 5), ["defocus_nm"] = Range(-60, -40, 20), ["field_nm"] = 0.8, ["pixel_nm"] = 0.02, ["coherence_model"] = "tcc" });
+        var one = Run(new JsonObject { ["crystal_id"] = si, ["zone"] = A(1, 1, 0), ["thickness_nm"] = 10, ["defocus_nm"] = -40, ["field_nm"] = 0.8, ["pixel_nm"] = 0.02, ["coherence_model"] = "tcc" });
+        var g = Npy(grid); var o = Npy(one);
+        Assert.Equal(4 * px, g.Length);
+        Assert.Equal(o, g[(3 * px)..], new Tol(1e-9));
+        // 261211Cl 追加 (codex 査読): npy の形 [厚さ, デフォーカス, 行, 列] と、4 面とも単発と同じ (面の順の取り違えを見る)
+        var header = System.Text.Encoding.ASCII.GetString(File.ReadAllBytes(Path.Combine((string)grid["result_directory"]!, "hrtem.npy")), 10, 100);
+        Assert.Contains("'shape': (2, 2, 40, 40)", header);
+        foreach (var (t, d, k) in new[] { (5.0, -60.0, 0), (5.0, -40.0, 1), (10.0, -60.0, 2) })
+            Assert.Equal(Npy(Run(new JsonObject { ["crystal_id"] = si, ["zone"] = A(1, 1, 0), ["thickness_nm"] = t, ["defocus_nm"] = d, ["field_nm"] = 0.8, ["pixel_nm"] = 0.02, ["coherence_model"] = "tcc" })),
+                g[(k * px)..((k + 1) * px)], new Tol(1e-9));
+
+        // 261211Cl 追加 (codex 査読): 光学の量 (既定の Δ = Cc σ/V ≈ 2.3781 nm、情報限界 √(πλΔ/2) ≈ 0.09679 nm)、Cs 0・ΔE 0 で null と注記、粗い画素で折り返しの注記
+        Assert.Equal(2.3781, (double)sum["optics"]!["focus_spread_nm"]!, 4);
+        Assert.Equal(0.09679, (double)sum["optics"]!["information_limit_nm"]!, 5);
+        r = Run(new JsonObject { ["crystal_id"] = si, ["zone"] = A(1, 1, 0), ["cs_mm"] = 0, ["energy_spread_ev"] = 0, ["defocus_nm"] = "scherzer", ["field_nm"] = 0.8, ["pixel_nm"] = 0.02 });
+        Assert.Null(r["summary"]!["optics"]!["scherzer_defocus_nm"]);
+        Assert.Null(r["summary"]!["optics"]!["point_resolution_nm"]);
+        Assert.Null(r["summary"]!["optics"]!["information_limit_nm"]);
+        Assert.Equal(0, (double)r["summary"]!["defocus_nm"]![0]!);
+        Assert.Contains(r["notes"]!.AsArray(), n => (string)n!["code"] == "NO_SCHERZER_DEFOCUS");
+        Assert.DoesNotContain(r["notes"]!.AsArray(), n => (string)n!["code"] == "IMAGE_UNDERSAMPLED");
+        r = Run(new JsonObject { ["crystal_id"] = si, ["zone"] = A(1, 1, 0), ["aperture_mrad"] = "open", ["field_nm"] = 0.8, ["pixel_nm"] = 0.05 });
+        Assert.Contains(r["notes"]!.AsArray(), n => (string)n!["code"] == "IMAGE_UNDERSAMPLED");
+
+        // 261211Cl 追加 (codex 査読): デフォーカスの符号と像の中心。単位胞 (0.4 nm) の中心に Au を 1 つ置いた結晶の [001] (薄い・Cs 0・開放) では、
+        // 像の中心 (行 20・列 20) が原子の柱。不足焦点 (−10 nm) で暗く、過焦点 (+10 nm) で明るい (弱位相物体の像 1 + 2σV sin χ、χ = πλΔf q²)
+        File.WriteAllText(Path.Combine(s.Home, "settings.json"), "{\"return_policy\":\"all\"}");
+        var cif = Path.Combine(s.Home, "au_center.cif");
+        File.WriteAllText(cif, "data_center\n_cell_length_a 4.0\n_cell_length_b 4.0\n_cell_length_c 4.0\n_cell_angle_alpha 90\n_cell_angle_beta 90\n_cell_angle_gamma 90\n" +
+            "_symmetry_space_group_name_H-M 'P 1'\nloop_\n_atom_site_label\n_atom_site_type_symbol\n_atom_site_fract_x\n_atom_site_fract_y\n_atom_site_fract_z\n_atom_site_U_iso_or_equiv\nAu1 Au 0.5 0.5 0.5 0.005\n");
+        var au = (string)s.CallOk("import_input", new JsonObject { ["file_ref"] = cif })["crystal_id"];
+        img = Npy(Run(new JsonObject
+        {
+            ["crystal_id"] = au, ["zone"] = A(0, 0, 1), ["aperture_mrad"] = "open", ["cs_mm"] = 0, ["energy_spread_ev"] = 0, ["thickness_nm"] = 0.5,
+            ["defocus_nm"] = Range(-10, 10, 20), ["field_nm"] = 0.8, ["pixel_nm"] = 0.02,
+        }));
+        double centre(int k) => img[k * px + 20 * 40 + 20];
+        double mean(int k) => img[(k * px)..((k + 1) * px)].Average();
+        Assert.True(centre(0) < mean(0) - 0.1, $"underfocus: column {centre(0)}, mean {mean(0)}");
+        Assert.True(centre(1) > mean(1) + 0.1, $"overfocus: column {centre(1)}, mean {mean(1)}");
+        // 261211Cl 追加 (codex 査読): 4 指数の可否は計算に使う格子 (補正後) で判定する。b がわずかに違う六方の CIF でも [1 0 -1 0] を受ける
+        var hexCif = Path.Combine(s.Home, "hex.cif");
+        File.WriteAllText(hexCif, "data_hex\n_cell_length_a 2.46\n_cell_length_b 2.47\n_cell_length_c 6.7\n_cell_angle_alpha 90\n_cell_angle_beta 90\n_cell_angle_gamma 120\n" +
+            "_symmetry_space_group_name_H-M 'P 6/m m m'\nloop_\n_atom_site_label\n_atom_site_type_symbol\n_atom_site_fract_x\n_atom_site_fract_y\n_atom_site_fract_z\n_atom_site_U_iso_or_equiv\nC1 C 0 0 0 0.005\n");
+        var hex = s.CallOk("import_input", new JsonObject { ["file_ref"] = hexCif });
+        Assert.Contains(hex["notes"]!.AsArray(), n => (string)n!["code"] == "CELL_ADJUSTED");
+        r = Run(new JsonObject { ["crystal_id"] = (string)hex["crystal_id"], ["zone"] = new JsonArray(1, 0, -1, 0), ["field_nm"] = 0.5, ["pixel_nm"] = 0.02 });
+        Assert.Equal(new[] { 2, 1, 0 }, r["summary"]!["zone_used"]!.AsArray().Select(x => (int)x!).ToArray());
+        File.WriteAllText(Path.Combine(s.Home, "settings.json"), "{}");
+
+        // 入力の誤り
+        string Code(JsonObject a) { var e = s.Call("simulate_hrtem", a); Assert.True(e["isError"]!.GetValue<bool>()); return (string)e["structuredContent"]!["error"]!["code"]; }
+        Assert.Equal("TOO_MANY_POINTS", Code(new JsonObject { ["crystal_id"] = si, ["thickness_nm"] = Range(1, 21, 1), ["defocus_nm"] = Range(-100, 0, 10) }));
+        Assert.Equal("TOO_MANY_POINTS", Code(new JsonObject { ["crystal_id"] = si, ["defocus_nm"] = Range(-1000, 1000, 10) }));
+        Assert.Equal("INVALID_ARGUMENT", Code(new JsonObject { ["crystal_id"] = si, ["defocus_nm"] = "gaussian" }));
+        Assert.Equal("INVALID_ARGUMENT", Code(new JsonObject { ["crystal_id"] = si, ["field_nm"] = 10, ["pixel_nm"] = 0.01 }));
+        Assert.Equal("INVALID_ARGUMENT", Code(new JsonObject { ["crystal_id"] = si, ["coherence_model"] = "full" }));
+        // 261211Cl 追加 (codex 査読): 画素が少なすぎるときの案内、0 に丸まる厚さ、画素 × 像の上限
+        var few = s.Call("simulate_hrtem", new JsonObject { ["crystal_id"] = si, ["field_nm"] = 0.07, ["pixel_nm"] = 0.01 });
+        Assert.Contains("at most", (string)few["structuredContent"]!["error"]!["suggestion"]);
+        Assert.Equal("INVALID_ARGUMENT", Code(new JsonObject { ["crystal_id"] = si, ["thickness_nm"] = Range(1e-30, 1e-30, 1) }));
+        Assert.Equal("TOO_MANY_POINTS", Code(new JsonObject { ["crystal_id"] = si, ["field_nm"] = 5.12, ["thickness_nm"] = Range(10, 50, 10), ["defocus_nm"] = Range(-60, 0, 20) }));
+        // 261211Cl 追加 (codex 再査読): 仕事量 (画素 × 像 × 項) の上限 5e10。512² × 16 枚 (画素 × 像の上限ちょうど) × TCC の 1 万 6 千項 → 仕事が TOO_MANY_POINTS で失敗
+        var heavy = (string)s.CallOk("simulate_hrtem", new JsonObject
+        {
+            ["crystal_id"] = si, ["zone"] = A(1, 1, 0), ["beams"] = 400, ["aperture_mrad"] = "open", ["coherence_model"] = "tcc", ["field_nm"] = 5.12,
+            ["thickness_nm"] = Range(10, 40, 10), ["defocus_nm"] = Range(-60, 0, 20),
+        })["job_id"];
+        var hs = s.Wait(heavy, 600);
+        Assert.Equal("failed", (string)hs["state"]);
+        Assert.Equal("TOO_MANY_POINTS", (string)hs["error"]!["code"]);
+        // 絞りを通るのが 000 だけ → 仕事が INVALID_ARGUMENT で失敗
+        var failed = (string)s.CallOk("simulate_hrtem", new JsonObject { ["crystal_id"] = si, ["zone"] = A(1, 1, 0), ["aperture_mrad"] = 2 })["job_id"];
+        var st = s.Wait(failed);
+        Assert.Equal("failed", (string)st["state"]);
+        Assert.Equal("INVALID_ARGUMENT", (string)st["error"]!["code"]);
+    }
+
     /// <summary>261211Cl 追加: 数の配列を許容幅で比べる</summary>
     sealed class Tol(double eps) : IEqualityComparer<double>
     {

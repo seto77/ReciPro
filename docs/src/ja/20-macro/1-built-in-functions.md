@@ -300,6 +300,8 @@ ReciPro.StructureViewer.Export3DModel('D:/print/NaCl_edges.stl', maxSizeInMM=60,
 | `HRTEM.ApertureSemiangle` | 対物絞り半角 (ラジアン) |
 | `HRTEM.ApertureShiftX` / `HRTEM.ApertureShiftY` | 対物絞りシフト (ラジアン) |
 | `HRTEM.OpenAperture` | 対物絞りの開放 (true/false) |
+| `HRTEM.PointResolution` | 点分解能 0.66 \|Cs\|<sup>1/4</sup> λ<sup>3/4</sup> (nm、取得のみ。Cs = 0 では NaN) |
+| `HRTEM.InformationLimit` | 情報限界 √(πλΔ/2)。時間的コヒーレンスの包絡が e<sup>−2</sup> に落ちるところ (nm、取得のみ。Δ は Cc と ΔV からの焦点の広がり。どちらかが 0 なら NaN) |
 
 ### シミュレーション設定
 
@@ -342,6 +344,7 @@ ReciPro.StructureViewer.Export3DModel('D:/print/NaCl_edges.stl', maxSizeInMM=60,
 | `STEM.DisplayTDS()` | TDS（非弾性）のみ表示 |
 | `STEM.GetImageValues(thicknessIndex, defocusIndex)` | 最後の計算の、表示中の STEM 信号（Both・Elastic・TDS・選んでいる EDX マップ）の生の値を、表示の正規化とぼかしの前の値で、行ごと（幅 × 高さ）のリストで返す。Both・Elastic・TDS は検出器に届く入射電子の割合。`thicknessIndex`・`defocusIndex`（0 から）はシリーズ画像の順。1 枚の画像では省略する |
 | `STEM.BasisSummary()` | 最後の STEM の計算 (`STEM.GetImageValues` が読む像) で使ったビームの基底の要約を返す: ビームの数 (と要求した数)・晶帯軸と入射からのずれの角・ラウエ帯の層 l ごとのビームの数と面内の範囲・中心が検出器の環に入る弾性のビームの数・検出器の中の最も低い HOLZ の環とその帯のビームが基底に入る数・使ったオプション |
+| `HRTEM.GetImageValues(thicknessIndex, defocusIndex)` | 最後の HRTEM の像の生の値を、行ごと (幅 × 高さ、行 0 が上) のリストで返す。表示の規格化とぼかしの前の値で、入射を 1 とした強度。`thicknessIndex` と `defocusIndex` (0 から) は連続像の順。1 枚の像では省く。像シミュレーターで最後に計算し終えた HRTEM の像で、最後の計算が HRTEM でないか終わらなかったときは失敗する |
 
 ### 画像の保存
 

@@ -89,6 +89,7 @@ codex mcp add recipro -- "$env:LOCALAPPDATA\Crystallography Software\ReciPro\Rec
 | `simulate_saed` | 開始動力學 SAED 計算：晶帶軸（三指數或四指數，例如 [0001]）、加速電壓（預設 200 kV）、波束數（預設 240），以及一個厚度或一個系列（起點、終點、間距；最多 1001 點）。將 `model` 設為 `kinematical` 時，改為給出零階勞厄帶反射的結構因子平方（與厚度無關）。 |
 | `simulate_cbed` | 開始動力學 CBED 計算（布洛赫波法，每個入射方向求解一次）：晶帶軸、加速電壓、會聚半角（預設 6 mrad）、繞射盤像素的角度間距（預設 0.1 mrad）、波束數（預設 64），以及一個厚度或一個系列（最多 41 點）。傳回繞射圖樣、各厚度的 000 盤，以及所有繞射盤的數值。 |
 | `simulate_haadf` | 開始 HAADF-STEM 影像計算（布洛赫波法，彈性散射加熱漫散射）。預設值是一個具名的預設組（haadf-261211）：會聚角 25 mrad、偵測器 80–250 mrad、理想校正探針、80 個波束、20 nm、視野 2 nm（像素 0.01 nm）。強度是到達偵測器的入射電子比例。沒有位移參數的記錄會被拒絕。 |
+| `simulate_hrtem` | 開始 HRTEM 影像計算（布洛赫波法的出射波，再加上物鏡的球面像差、離焦、物鏡光闌與部分相干；與 HRTEM 視窗相同的計算）。預設值是一個帶名稱的預設組（hrtem-261211，基於視窗的光學預設值）：Cs 1 mm、Cc 1.4 mm、能量展寬 0.8 eV、物鏡光闌 12 mrad、Scherzer 離焦、80 個波束、20 nm、視野 2 nm（像素 0.01 nm）。厚度與離焦各為一個值或一個序列，因此一次呼叫即可得到厚度 × 離焦的圖（最多 64 張）。同時傳回 Scherzer 離焦、點解析度與資訊極限。強度以入射束為 1。 |
 | `job_status` | 回報計算的進度。 |
 | `job_cancel` | 取消計算。 |
 | `job_result` | 傳回已完成計算的圖、摘要和表格。 |
@@ -142,6 +143,7 @@ codex mcp add recipro -- "$env:LOCALAPPDATA\Crystallography Software\ReciPro\Rec
 | `disks.csv`、`disks.npy` | CBED：所有繞射盤在所有厚度下的盤內平均強度；繞射盤全部像素的 NumPy 陣列 |
 | `haadf.png`、`components.png` | HAADF：各厚度的影像；總強度、彈性與 TDS 部分 |
 | `haadf.npy`、`thickness.csv` | HAADF：影像的 NumPy 陣列；各厚度的平均值、最小值與最大值 |
+| `hrtem.png`、`hrtem.npy`、`images.csv` | HRTEM：影像（厚度與離焦都變化時，列為厚度，行為離焦）；影像的 NumPy 陣列 [厚度, 離焦, 列, 行]；各影像的平均值、最小值、最大值與對比 |
 | `manifest.json` | 計算紀錄：ReciPro 版本、原生程式庫、要求的條件與實際使用的條件、各量的定義，以及檔案的雜湊值 |
 
 ---
