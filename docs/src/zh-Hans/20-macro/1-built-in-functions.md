@@ -304,7 +304,7 @@ ReciPro.StructureViewer.Export3DModel('D:/print/NaCl_edges.stl', maxSizeInMM=60,
 | `STEM.DisplayElastic()` | 仅显示弹性分量 |
 | `STEM.DisplayTDS()` | 仅显示 TDS（非弹性）分量 |
 | `STEM.GetImageValues(thicknessIndex, defocusIndex)` | 以列表形式按行（宽 × 高）返回最近一次计算中当前显示的 STEM 信号（Both、Elastic、TDS 或所选 EDX 图）的原始值（显示归一化与模糊之前）。Both、Elastic、TDS 为到达探测器的入射电子比例。`thicknessIndex` 与 `defocusIndex`（从 0 开始）按系列图像的顺序；单幅图像可省略 |
-| `STEM.BasisSummary()` | 返回最近一次 STEM 计算（即 `STEM.GetImageValues` 读取的像）所用衍射束基组的摘要：束数（及要求的束数）、晶带轴及其与入射束的偏离角、各劳厄带层 l 的束数及其面内范围、中心落在探测器环内的弹性束数，以及所用选项 |
+| `STEM.BasisSummary()` | 返回最近一次 STEM 计算（即 `STEM.GetImageValues` 读取的像）所用衍射束基组的摘要：束数（及要求的束数）、晶带轴及其与入射束的偏离角、各劳厄带层 l 的束数及其面内范围、中心落在探测器环内的弹性束数、探测器内最低的 HOLZ 环及其环带在基组内的束数，以及所用选项 |
 
 ### 保存图像
 

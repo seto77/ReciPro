@@ -304,7 +304,7 @@ Ces trois classes de simulation d'image partagent de nombreux membres. Pour évi
 | `STEM.DisplayElastic()` | Afficher uniquement la composante élastique |
 | `STEM.DisplayTDS()` | Afficher uniquement la composante TDS (inélastique) |
 | `STEM.GetImageValues(thicknessIndex, defocusIndex)` | Renvoie les valeurs brutes du signal STEM affiché (Both, Elastic, TDS ou la carte EDX sélectionnée) du dernier calcul sous forme de liste, ligne par ligne (largeur × hauteur), avant la normalisation et le flou de l’affichage. Both, Elastic et TDS sont la fraction des électrons incidents qui atteint le détecteur. `thicknessIndex` et `defocusIndex` (à partir de 0) suivent l’ordre des images en série ; omettez-les pour une image unique |
-| `STEM.BasisSummary()` | Renvoie un résumé de la base de faisceaux du dernier calcul STEM (l’image que lit `STEM.GetImageValues`) : nombre de faisceaux (et nombre demandé), axe de zone et son écart par rapport au faisceau incident, faisceaux de chaque couche l de zone de Laue avec leur étendue dans le plan, faisceaux élastiques centrés dans l’anneau du détecteur et options utilisées |
+| `STEM.BasisSummary()` | Renvoie un résumé de la base de faisceaux du dernier calcul STEM (l’image que lit `STEM.GetImageValues`) : nombre de faisceaux (et nombre demandé), axe de zone et son écart par rapport au faisceau incident, faisceaux de chaque couche l de zone de Laue avec leur étendue dans le plan, faisceaux élastiques centrés dans l’anneau du détecteur, plus bas anneau HOLZ dans le détecteur avec le nombre de faisceaux de sa bande dans la base, et options utilisées |
 
 ### Enregistrer l'image
 

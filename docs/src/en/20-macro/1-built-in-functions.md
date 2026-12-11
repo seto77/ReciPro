@@ -304,7 +304,7 @@ These three image-simulation classes share many members. To avoid repetition, th
 | `STEM.DisplayElastic()` | Show the elastic component only |
 | `STEM.DisplayTDS()` | Show the TDS (inelastic) component only |
 | `STEM.GetImageValues(thicknessIndex, defocusIndex)` | Return the raw values of the displayed STEM signal (Both, Elastic, TDS or the selected EDX map) of the last calculation as a list, row by row (width × height), before the display normalization and blur. Both, Elastic and TDS are the fraction of incident electrons that reach the detector. `thicknessIndex` and `defocusIndex` (from 0) follow the order of the serial images; omit them for a single image |
-| `STEM.BasisSummary()` | Return a summary of the beam basis of the last STEM calculation (the image that `STEM.GetImageValues` reads): the number of beams (and the number requested), the zone axis and its deviation from the incident beam, the beams in each Laue-zone layer l with their in-plane range, the elastic beams centered in the detector ring, and the options used |
+| `STEM.BasisSummary()` | Return a summary of the beam basis of the last STEM calculation (the image that `STEM.GetImageValues` reads): the number of beams (and the number requested), the zone axis and its deviation from the incident beam, the beams in each Laue-zone layer l with their in-plane range, the elastic beams centered in the detector ring, the lowest HOLZ ring inside the detector with the number of beams of its band in the basis, and the options used |
 
 ### Save image
 

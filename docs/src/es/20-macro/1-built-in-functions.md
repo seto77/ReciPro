@@ -304,7 +304,7 @@ Estas tres clases de simulación de imágenes comparten muchos miembros. Para ev
 | `STEM.DisplayElastic()` | Mostrar solo la componente elástica |
 | `STEM.DisplayTDS()` | Mostrar solo la componente de TDS (inelástica) |
 | `STEM.GetImageValues(thicknessIndex, defocusIndex)` | Devuelve los valores brutos de la señal STEM mostrada (Both, Elastic, TDS o el mapa EDX seleccionado) del último cálculo como lista, fila por fila (ancho × alto), antes de la normalización y el desenfoque de la visualización. Both, Elastic y TDS son la fracción de electrones incidentes que llega al detector. `thicknessIndex` y `defocusIndex` (desde 0) siguen el orden de las imágenes en serie; omítalos para una sola imagen |
-| `STEM.BasisSummary()` | Devuelve un resumen de la base de haces del último cálculo STEM (la imagen que lee `STEM.GetImageValues`): número de haces (y número solicitado), eje de zona y su desviación respecto del haz incidente, haces de cada capa l de zona de Laue con su rango en el plano, haces elásticos centrados en el anillo del detector y opciones usadas |
+| `STEM.BasisSummary()` | Devuelve un resumen de la base de haces del último cálculo STEM (la imagen que lee `STEM.GetImageValues`): número de haces (y número solicitado), eje de zona y su desviación respecto del haz incidente, haces de cada capa l de zona de Laue con su rango en el plano, haces elásticos centrados en el anillo del detector, anillo HOLZ más bajo dentro del detector con el número de haces de su banda en la base, y opciones usadas |
 
 ### Guardar imagen
 

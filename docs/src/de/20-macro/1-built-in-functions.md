@@ -304,7 +304,7 @@ Diese drei Bildsimulationsklassen teilen sich viele Mitglieder. Um Wiederholunge
 | `STEM.DisplayElastic()` | Nur die elastische Komponente anzeigen |
 | `STEM.DisplayTDS()` | Nur die TDS-(inelastische) Komponente anzeigen |
 | `STEM.GetImageValues(thicknessIndex, defocusIndex)` | Gibt die Rohwerte des angezeigten STEM-Signals (Both, Elastic, TDS oder die gewählte EDX-Karte) der letzten Berechnung als Liste zurück, zeilenweise (Breite × Höhe), vor der Normierung und Weichzeichnung der Anzeige. Both, Elastic und TDS sind der Anteil der einfallenden Elektronen, der den Detektor erreicht. `thicknessIndex` und `defocusIndex` (ab 0) folgen der Reihenfolge der Serienbilder; bei einem Einzelbild weglassen |
-| `STEM.BasisSummary()` | Gibt eine Zusammenfassung der Strahlbasis der letzten STEM-Berechnung zurück (des Bildes, das `STEM.GetImageValues` liest): Anzahl der Strahlen (und angeforderte Anzahl), Zonenachse und ihre Abweichung vom einfallenden Strahl, Strahlen je Laue-Zonen-Schicht l mit ihrem Bereich in der Ebene, elastische Strahlen mit Mitte im Detektorring und die verwendeten Optionen |
+| `STEM.BasisSummary()` | Gibt eine Zusammenfassung der Strahlbasis der letzten STEM-Berechnung zurück (des Bildes, das `STEM.GetImageValues` liest): Anzahl der Strahlen (und angeforderte Anzahl), Zonenachse und ihre Abweichung vom einfallenden Strahl, Strahlen je Laue-Zonen-Schicht l mit ihrem Bereich in der Ebene, elastische Strahlen mit Mitte im Detektorring, der niedrigste HOLZ-Ring im Detektor mit der Anzahl der Strahlen seines Bandes in der Basis und die verwendeten Optionen |
 
 ### Bild speichern
 
