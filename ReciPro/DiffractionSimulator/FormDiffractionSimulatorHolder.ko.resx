@@ -195,12 +195,12 @@
 홀더 기울기 각도(도)입니다.</value>
   </data>
   <data name="numericBoxTiltXDirection.ToolTip" xml:space="preserve">
-    <value>스테레오넷 상에서 기울기 X(주축)의
-방위각(도)입니다.</value>
+    <value>양의 기울기 X로 홀더 표시가 스테레오넷 위에서 움직이는
+방향(도)입니다. 기울기 X의 회전축은 거기서 90°입니다.</value>
   </data>
   <data name="label1.ToolTip" xml:space="preserve">
-    <value>스테레오넷 상에서 기울기 X(주축)의
-방위각(도)입니다.</value>
+    <value>양의 기울기 X로 홀더 표시가 스테레오넷 위에서 움직이는
+방향(도)입니다. 기울기 X의 회전축은 거기서 90°입니다.</value>
   </data>
   <data name="radioButtonTiltY_Minus.ToolTip" xml:space="preserve">
     <value>기울기 Y(부축)의 극성을 음(−)으로 사용합니다.</value>

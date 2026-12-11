@@ -199,12 +199,12 @@
 夹持器倾斜角（度）。</value>
   </data>
   <data name="numericBoxTiltXDirection.ToolTip" xml:space="preserve">
-    <value>极网上倾转 X（主轴）的
-方位方向（度）。</value>
+    <value>正的倾转 X 使样品台标记在极网上
+移动的方向（度）。倾转 X 的转轴与之成 90°。</value>
   </data>
   <data name="label1.ToolTip" xml:space="preserve">
-    <value>极网上倾转 X（主轴）的
-方位方向（度）。</value>
+    <value>正的倾转 X 使样品台标记在极网上
+移动的方向（度）。倾转 X 的转轴与之成 90°。</value>
   </data>
   <data name="radioButtonTiltY_Minus.ToolTip" xml:space="preserve">
     <value>对倾转 Y（副轴）使用负极性。</value>

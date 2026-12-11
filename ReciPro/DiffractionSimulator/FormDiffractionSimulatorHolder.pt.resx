@@ -199,12 +199,12 @@ eixo secundário (Tilt Y), em graus.</value>
 eixo secundário (Tilt Y), em graus.</value>
   </data>
   <data name="numericBoxTiltXDirection.ToolTip" xml:space="preserve">
-    <value>Direção azimutal (em graus) do
-eixo Tilt X (primário) no estereograma.</value>
+    <value>Direção (em graus) no estereograma para a qual um Tilt X positivo
+move a marca do suporte; seu eixo de rotação fica a 90°.</value>
   </data>
   <data name="label1.ToolTip" xml:space="preserve">
-    <value>Direção azimutal (em graus) do
-eixo Tilt X (primário) no estereograma.</value>
+    <value>Direção (em graus) no estereograma para a qual um Tilt X positivo
+move a marca do suporte; seu eixo de rotação fica a 90°.</value>
   </data>
   <data name="radioButtonTiltY_Minus.ToolTip" xml:space="preserve">
     <value>Usa polaridade negativa para o eixo Tilt Y (secundário).</value>

@@ -198,12 +198,12 @@
 的傾斜角，以度為單位。</value>
   </data>
   <data name="numericBoxTiltXDirection.ToolTip" xml:space="preserve">
-    <value>立體網上傾斜X（主軸）的
-方位方向（以度為單位）。</value>
+    <value>正的傾斜X 使試樣台標記在立體網上
+移動的方向（以度為單位）。傾斜X 的轉軸與之成 90°。</value>
   </data>
   <data name="label1.ToolTip" xml:space="preserve">
-    <value>立體網上傾斜X（主軸）的
-方位方向（以度為單位）。</value>
+    <value>正的傾斜X 使試樣台標記在立體網上
+移動的方向（以度為單位）。傾斜X 的轉軸與之成 90°。</value>
   </data>
   <data name="radioButtonTiltY_Minus.ToolTip" xml:space="preserve">
     <value>對傾斜Y（副軸）使用負極性。</value>

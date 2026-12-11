@@ -116,7 +116,7 @@ for k in range(-2, 3):
 | `Dir.GetEulerInDeg()` | 取得目前取向的 Z-X-Z 尤拉角 `[phi, theta, psi]`（度） |
 | `Dir.GetRotationMatrix()` | 以 9 元素陣列 `[R11, R12, R13, R21, R22, R23, R31, R32, R33]` 取得目前旋轉矩陣（與 `SpotID.CandidateList()` 相同的約定） |
 | `Dir.SetRotationMatrix(r11, r12, r13, r21, r22, r23, r31, r32, r33)` | 由旋轉矩陣的 9 個元素設定取向（套用前經過驗證與再正交化） |
-| `Dir.HolderTilts(u, v, w, tiltX, tiltY, tiltXDirection, tiltYPlus, limitX, limitY, includeEquivalent)` | 雙傾試樣台的傾轉指引：把目前取向視為傾角 `tiltX`、`tiltY`（度）時的取向，傳回使晶帶軸 [uvw]（若 `includeEquivalent` 也包括等價軸）沿電子束的 Tilt X 和 Tilt Y，每列為 `[u, v, w, tiltX, tiltY, angle, reachable]`，可到達的在前、近的在前。試樣台設定與 TEM 試樣台模擬視窗相同（預設：Tilt X 方向 −29°、極性 +、限度 ±30°） |
+| `Dir.HolderTilts(u, v, w, tiltX, tiltY, tiltXDirection, tiltYPlus, limitX, limitY, includeEquivalent)` | 雙傾試樣台的傾轉指引：把目前取向視為傾角 `tiltX`、`tiltY`（度）時的取向，傳回使晶帶軸 [uvw]（若 `includeEquivalent` 也包括含反演的等價軸）沿電子束的 Tilt X 和 Tilt Y，每列為 `[u, v, w, tiltX, tiltY, angle, reachable]`（角度單位為度，`reachable` 為 1 或 0），可到達的在前、近的在前。試樣台設定與 TEM 試樣台模擬視窗相同：`tiltXDirection` 是正的 傾斜X 使電子束在晶體上移動的螢幕方向（預設 −29°；轉軸與之成 90°），`tiltYPlus` 是 Tilt Y 的極性，限度預設為 ±30°（參考值） |
 | `Dir.ReachableZoneAxes(maxIndex, tiltX, tiltY, tiltXDirection, tiltYPlus, limitX, limitY, maxResults)` | 在傾角限度內可到達、指數不超過 `maxIndex`（1–6）的晶帶軸，按由近到遠，以與 `HolderTilts` 相同的列傳回（預設 20 個） |
 
 尤拉角在萬向節位置（θ = 0 或 180°）並不唯一：`Euler()` 之後的 `GetEuler()` 會重現相同的姿態，但不一定是相同的數值。要精確儲存與還原取向，請使用 `Dir.GetRotationMatrix()` / `Dir.SetRotationMatrix()`。完整約定見[旋轉幾何](../4-rotation-geometry.md)。

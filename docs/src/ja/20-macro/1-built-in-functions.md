@@ -122,7 +122,7 @@ for k in range(-2, 3):
 | `Dir.GetEulerInDeg()` | 現在の方位を Z-X-Z オイラー角 `[phi, theta, psi]`（度）で取得 |
 | `Dir.GetRotationMatrix()` | 現在の回転行列を 9 要素配列 `[R11, R12, R13, R21, R22, R23, R31, R32, R33]` で取得（`SpotID.CandidateList()` と同じ規約） |
 | `Dir.SetRotationMatrix(r11, r12, r13, r21, r22, r23, r31, r32, r33)` | 回転行列の 9 要素から方位を設定（検証と再直交化を経て適用） |
-| `Dir.HolderTilts(u, v, w, tiltX, tiltY, tiltXDirection, tiltYPlus, limitX, limitY, includeEquivalent)` | 二軸傾斜ホルダーの傾斜の案内。今の方位を傾き `tiltX`・`tiltY` (度) のときの方位とみなし、晶帯軸 [uvw] (`includeEquivalent` なら等価な軸も) をビームに沿わせる Tilt X・Tilt Y を、行 `[u, v, w, tiltX, tiltY, angle, reachable]` で返します (届くものを先に、近い順)。ホルダーの設定は TEMホルダーシミュレーションの窓と同じです (既定: Tilt X の向き −29°・極性 +・限界 ±30°) |
+| `Dir.HolderTilts(u, v, w, tiltX, tiltY, tiltXDirection, tiltYPlus, limitX, limitY, includeEquivalent)` | 二軸傾斜ホルダーの傾斜の案内。今の方位を傾き `tiltX`・`tiltY` (度) のときの方位とみなし、晶帯軸 [uvw] (`includeEquivalent` なら反転を含む等価な軸も) をビームに沿わせる Tilt X・Tilt Y を、行 `[u, v, w, tiltX, tiltY, angle, reachable]` (角度は度、`reachable` は 1 か 0) で返します (届くものを先に、近い順)。ホルダーの設定は TEMホルダーシミュレーションの窓と同じで、`tiltXDirection` は正の Tilt X でビームが結晶の上を動く画面上の向き (既定 −29°。回転の軸はそこから 90°)、`tiltYPlus` は Tilt Y の極性、限界は既定で ±30° (目安) です |
 | `Dir.ReachableZoneAxes(maxIndex, tiltX, tiltY, tiltXDirection, tiltYPlus, limitX, limitY, maxResults)` | 指数が `maxIndex` (1〜6) 以下で、傾きの限界の中で届く晶帯軸を、近い順に `HolderTilts` と同じ行で返します (既定 20 件) |
 
 オイラー角はジンバル位置（θ = 0, 180°）で一意に決まらないため、`Euler()` の後の `GetEuler()` は同じ姿勢を再現しますが、同じ数値列になるとは限りません。方位を正確に保存・復元するには `Dir.GetRotationMatrix()` / `Dir.SetRotationMatrix()` を使ってください。 規約の詳細は[回転ジオメトリ](../4-rotation-geometry.md)を参照してください。

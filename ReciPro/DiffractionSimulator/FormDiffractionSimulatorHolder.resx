@@ -187,8 +187,8 @@ to tilt the holder toward that direction.</value>
 Tilt X</value>
   </data>
   <data name="label1.ToolTip" xml:space="preserve">
-    <value>Azimuthal direction (in degrees) of the
-Tilt X (primary) axis on the stereonet.</value>
+    <value>Direction (degrees) on the stereonet toward which a positive
+Tilt X moves the holder mark; the Tilt X rotation axis is 90° from it.</value>
   </data>
   <data name="&gt;&gt;label1.Name" xml:space="preserve">
     <value>label1</value>
@@ -2011,8 +2011,8 @@ primary (Tilt X) axis, in degrees.</value>
 secondary (Tilt Y) axis, in degrees.</value>
   </data>
   <data name="numericBoxTiltXDirection.ToolTip" xml:space="preserve">
-    <value>Azimuthal direction (in degrees) of the
-Tilt X (primary) axis on the stereonet.</value>
+    <value>Direction (degrees) on the stereonet toward which a positive
+Tilt X moves the holder mark; the Tilt X rotation axis is 90° from it.</value>
   </data>
   <data name="numericBoxLinkTiltX.ToolTip" xml:space="preserve">
     <value>Target Tilt X angle (in degrees)

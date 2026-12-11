@@ -199,12 +199,12 @@ l'axe secondaire (Tilt Y), en degrés.</value>
 l'axe secondaire (Tilt Y), en degrés.</value>
   </data>
   <data name="numericBoxTiltXDirection.ToolTip" xml:space="preserve">
-    <value>Direction azimutale (en degrés) de l'axe
-Tilt X (primaire) sur le stéréogramme.</value>
+    <value>Direction (en degrés) sur le stéréogramme vers laquelle un Tilt X
+positif déplace la marque du porte-objet ; son axe de rotation est à 90°.</value>
   </data>
   <data name="label1.ToolTip" xml:space="preserve">
-    <value>Direction azimutale (en degrés) de l'axe
-Tilt X (primaire) sur le stéréogramme.</value>
+    <value>Direction (en degrés) sur le stéréogramme vers laquelle un Tilt X
+positif déplace la marque du porte-objet ; son axe de rotation est à 90°.</value>
   </data>
   <data name="radioButtonTiltY_Minus.ToolTip" xml:space="preserve">
     <value>Utiliser une polarité négative pour l'axe Tilt Y (secondaire).</value>

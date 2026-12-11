@@ -249,8 +249,8 @@ Y を矢印ステップ分だけ変化させます。
     <value>ホルダーの副軸（Tilt Y）まわりの傾斜角（度）を設定します。</value>
   </data>
   <data name="numericBoxTiltXDirection.ToolTip" xml:space="preserve">
-    <value>ステレオネット上での Tilt
-X（主軸）の方位（度）を設定します。</value>
+    <value>正の Tilt X でホルダーの印がステレオネット上を動く向き（度）。
+Tilt X の回転の軸はそこから 90° です。</value>
   </data>
   <data name="radioButtonTiltY_Minus.ToolTip" xml:space="preserve">
     <value>Tilt Y（副軸）の極性を負（−）に設定します。</value>
@@ -259,8 +259,8 @@ X（主軸）の方位（度）を設定します。</value>
     <value>Tilt Y（副軸）の極性を正（＋）に設定します。</value>
   </data>
   <data name="label1.ToolTip" xml:space="preserve">
-    <value>ステレオネット上での Tilt
-X（主軸）の方位（度）を設定します。</value>
+    <value>正の Tilt X でホルダーの印がステレオネット上を動く向き（度）。
+Tilt X の回転の軸はそこから 90° です。</value>
   </data>
   <data name="label4.ToolTip" xml:space="preserve">
     <value>Tilt Y（副軸）の極性（符号）を設定します。

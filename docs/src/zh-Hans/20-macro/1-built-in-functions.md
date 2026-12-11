@@ -116,7 +116,7 @@ for k in range(-2, 3):
 | `Dir.GetEulerInDeg()` | 获取当前取向的 Z-X-Z 欧拉角 `[phi, theta, psi]`（度） |
 | `Dir.GetRotationMatrix()` | 以 9 元素数组 `[R11, R12, R13, R21, R22, R23, R31, R32, R33]` 获取当前旋转矩阵（与 `SpotID.CandidateList()` 相同的约定） |
 | `Dir.SetRotationMatrix(r11, r12, r13, r21, r22, r23, r31, r32, r33)` | 由旋转矩阵的 9 个元素设置取向（应用前经过校验与再正交化） |
-| `Dir.HolderTilts(u, v, w, tiltX, tiltY, tiltXDirection, tiltYPlus, limitX, limitY, includeEquivalent)` | 双倾样品台的倾转指引：把当前取向视为倾角 `tiltX`、`tiltY`（度）时的取向，返回使晶带轴 [uvw]（若 `includeEquivalent` 也包括等价轴）沿电子束的 Tilt X 和 Tilt Y，每行为 `[u, v, w, tiltX, tiltY, angle, reachable]`，可到达的在前、近的在前。样品台设置与 TEM 样品台模拟窗口相同（默认：Tilt X 方向 −29°、极性 +、限度 ±30°） |
+| `Dir.HolderTilts(u, v, w, tiltX, tiltY, tiltXDirection, tiltYPlus, limitX, limitY, includeEquivalent)` | 双倾样品台的倾转指引：把当前取向视为倾角 `tiltX`、`tiltY`（度）时的取向，返回使晶带轴 [uvw]（若 `includeEquivalent` 也包括含反演的等价轴）沿电子束的 Tilt X 和 Tilt Y，每行为 `[u, v, w, tiltX, tiltY, angle, reachable]`（角度单位为度，`reachable` 为 1 或 0），可到达的在前、近的在前。样品台设置与 TEM 样品台模拟窗口相同：`tiltXDirection` 是正的倾转 X 使电子束在晶体上移动的屏幕方向（默认 −29°；转轴与之成 90°），`tiltYPlus` 是 Tilt Y 的极性，限度默认为 ±30°（参考值） |
 | `Dir.ReachableZoneAxes(maxIndex, tiltX, tiltY, tiltXDirection, tiltYPlus, limitX, limitY, maxResults)` | 在倾角限度内可到达、指数不超过 `maxIndex`（1–6）的晶带轴，按由近到远，以与 `HolderTilts` 相同的行返回（默认 20 个） |
 
 欧拉角在万向节位置（θ = 0 或 180°）不唯一：`Euler()` 之后的 `GetEuler()` 会再现相同的姿态，但不一定是相同的数值。要精确保存和恢复取向，请使用 `Dir.GetRotationMatrix()` / `Dir.SetRotationMatrix()`。完整约定见[旋转几何](../4-rotation-geometry.md)。

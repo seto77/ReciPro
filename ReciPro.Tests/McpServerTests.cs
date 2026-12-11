@@ -655,10 +655,21 @@ public class McpServerTests
         Assert.Equal(new[] { 0.0, 0 }, Tilt(t[2]!["solutions"]![0]!), new Tol(1e-6));
         Assert.True((bool)t[0]!["solutions"]![0]!["reachable"]!);
         Assert.Equal(45, (double)t[0]!["solutions"]![0]!["angle_from_current_deg"]!, 6);
-        // 目印: [001] で最も短い許された反射は {220} ((200) は禁制)、最も小さい向きは (220) の 45°
-        var check = t[2]!["solutions"]![0]!["check_spot"]!;
-        Assert.Equal(new[] { 2, 2, 0 }, check["hkl"]!.AsArray().Select(x => (int)x!));
-        Assert.Equal(45, (double)check["screen_angle_deg"]!, 6);
+        // 目印: [001] で最も短い許された反射は {220} ((200) は禁制)、最も小さい向きは (220) の 45°、平行でない次は (-220) の 135°
+        var checks = t[2]!["solutions"]![0]!["check_spots"]!.AsArray();
+        Assert.Equal(2, checks.Count);
+        Assert.Equal(new[] { 2, 2, 0 }, checks[0]!["hkl"]!.AsArray().Select(x => (int)x!));
+        Assert.Equal(45, (double)checks[0]!["screen_angle_deg"]!, 6);
+        Assert.Equal(new[] { -2, 2, 0 }, checks[1]!["hkl"]!.AsArray().Select(x => (int)x!));
+        Assert.Equal(135, (double)checks[1]!["screen_angle_deg"]!, 6);
+        // 261211Cl 追加 (codex 査読 r_tilt): φ は正の Tilt X でビームが動く向き。φ = 90° なら上の [011] は Tilt X +45°、右の [101] は Tilt Y −45° (極性 + は φ + 90° = 左へ)
+        var up = s.CallOk("holder_tilt", Ask(si, 0, 90, o => { o["tilt_x_direction_deg"] = 90; o["targets"] = new JsonArray(A(0, 1, 1), A(1, 0, 1)); o["include_equivalent"] = false; }))["targets"]!.AsArray();
+        Assert.Equal(new[] { 45.0, 0 }, Tilt(up[0]!["solutions"]![0]!), new Tol(1e-6));
+        Assert.Equal(new[] { 0, -45.0 }, Tilt(up[1]!["solutions"]![0]!), new Tol(1e-6));
+        // Tilt Y = −90° の特異点: [0-10] へは Tilt X は任意なので今の Tilt X のまま、限界 90° なら届く
+        var pole = s.CallOk("holder_tilt", Ask(si, 0, 90, o => { o["tilt_x_limit_deg"] = 90; o["tilt_y_limit_deg"] = 90; o["targets"] = new JsonArray(A(0, -1, 0)); o["include_equivalent"] = false; }));
+        Assert.Equal(new[] { 0, -90.0 }, Tilt(First(pole)), new Tol(1e-6));
+        Assert.True((bool)First(pole)["reachable"]!);
         // 目標の方位では [011] が +Z (回転行列の 3 行目と (0,1,1)/√2 の内積が 1)
         var rot = t[1]!["solutions"]![0]!["rotation_row_major"]!.AsArray().Select(x => (double)x!).ToArray();
         Assert.Equal(1, (rot[7] + rot[8]) / Math.Sqrt(2), 9);
@@ -672,6 +683,14 @@ public class McpServerTests
         var eq = s.CallOk("holder_tilt", Ask(si, 0, 90, o => o["targets"] = new JsonArray(A(1, 0, 1))))["targets"]![0]!;
         Assert.Equal(12, (int)eq["equivalent_axes"]!);
         Assert.Equal(4, (int)eq["reachable"]!);
+        // 件数の上限 1 でも、指定した符号の軸 [00-1] の解は requested に (等価な [001] が先に並ぶ)
+        var req = s.CallOk("holder_tilt", Ask(si, 0, 90, o => { o["targets"] = new JsonArray(A(0, 0, -1)); o["max_results"] = 1; }))["targets"]![0]!;
+        Assert.Equal(new[] { 0, 0, 1 }, req["solutions"]![0]!["zone_axis"]!.AsArray().Select(x => (int)x!));
+        Assert.Equal(new[] { 0, 0, -1 }, req["requested"]!["zone_axis"]!.AsArray().Select(x => (int)x!));
+        Assert.False((bool)req["requested"]!["reachable"]!);
+        // 今の傾きが限界の外なら注記
+        var beyond = s.CallOk("holder_tilt", Ask(si, 0, 90, o => { o["current_tilt_x_deg"] = 50; o["targets"] = new JsonArray(A(0, 0, 1)); }));
+        Assert.Contains(beyond["notes"]!.AsArray(), n => (string)n!["code"] == "CURRENT_TILT_BEYOND_LIMITS");
         // 今の傾きのもとでの方位なら、今の晶帯軸へはその傾きのまま
         var back = s.CallOk("holder_tilt", Ask(si, 0, 90, o => { o["current_tilt_x_deg"] = 10; o["current_tilt_y_deg"] = 5; o["targets"] = new JsonArray(A(0, 0, 1)); o["include_equivalent"] = false; }));
         Assert.Equal(new[] { 10.0, 5 }, Tilt(First(back)), new Tol(1e-6));
@@ -698,6 +717,7 @@ public class McpServerTests
         var mis = s.Call("holder_tilt", Ask(si, 0, 80, o => o["targets"] = new JsonArray(A(1, 0, 1))));
         Assert.Equal(-10, (double)mis["structuredContent"]!["current"]!["reference_misfit_deg"]!, 6);
         Assert.Contains("misfit is large", (string)mis["content"]![0]!["text"]);
+        Assert.Contains(mis["structuredContent"]!["notes"]!.AsArray(), n => (string)n!["code"] == "REFERENCE_MISFIT");
 
         // 六方: 石英の (10-10) と (01-10) が 60° なら [0001]。目標も 4 指数で
         var qz = s.ResolveId("石英");
@@ -712,6 +732,8 @@ public class McpServerTests
         Assert.Equal("INVALID_ARGUMENT", Code(Ask(si, 0, 90, o => o["current_rotation_row_major"] = new JsonArray(1, 0, 0, 0, 1, 0, 0, 0, 1))));
         Assert.Equal("INVALID_ARGUMENT", Code(Ask(si, 0, 90, g2: [4, 0, 0]))); // 平行な面
         Assert.Equal("INVALID_ARGUMENT", Code(Ask(si, 30, 30))); // 同じ向き
+        Assert.Equal("INVALID_ARGUMENT", Code(Ask(si, 0, 5))); // 測った開きが 10° 未満
+        Assert.Equal("INVALID_ARGUMENT", Code(Ask(si, 0, 90, g1: [8, 0, 0], g2: [8, 1, 0]))); // 計算の開きが 7°
         Assert.Equal("INVALID_ARGUMENT", Code(new JsonObject { ["crystal_id"] = si, ["current_rotation_row_major"] = new JsonArray(1, 0, 0, 0, 1, 0, 0, 0, -1) })); // 鏡映
         Assert.Equal("INVALID_ARGUMENT", Code(Ask(si, 0, 90, o => o["tilt_y_polarity"] = "x")));
         Assert.Equal("INVALID_ARGUMENT", Code(Ask(si, 0, 90, o => { o["targets"] = new JsonArray(A(0, 0, 1)); o["search_max_index"] = 2; })));

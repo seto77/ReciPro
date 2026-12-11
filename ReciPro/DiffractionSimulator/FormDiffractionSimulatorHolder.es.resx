@@ -199,12 +199,12 @@ eje secundario (Tilt Y), en grados.</value>
 eje secundario (Tilt Y), en grados.</value>
   </data>
   <data name="numericBoxTiltXDirection.ToolTip" xml:space="preserve">
-    <value>Dirección azimutal (en grados) del eje
-Tilt X (primario) en el estereograma.</value>
+    <value>Dirección (en grados) en el estereograma hacia la que un Tilt X
+positivo mueve la marca del portamuestras; su eje de giro está a 90°.</value>
   </data>
   <data name="label1.ToolTip" xml:space="preserve">
-    <value>Dirección azimutal (en grados) del eje
-Tilt X (primario) en el estereograma.</value>
+    <value>Dirección (en grados) en el estereograma hacia la que un Tilt X
+positivo mueve la marca del portamuestras; su eje de giro está a 90°.</value>
   </data>
   <data name="radioButtonTiltY_Minus.ToolTip" xml:space="preserve">
     <value>Usa polaridad negativa para el eje Tilt Y (secundario).</value>

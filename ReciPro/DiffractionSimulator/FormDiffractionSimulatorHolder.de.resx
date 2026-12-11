@@ -199,12 +199,12 @@ Nebenachse (Kippung Y), in Grad.</value>
 Nebenachse (Kippung Y), in Grad.</value>
   </data>
   <data name="numericBoxTiltXDirection.ToolTip" xml:space="preserve">
-    <value>Azimutale Richtung (in Grad) der
-Kippung-X- (Haupt-) Achse auf dem Stereonetz.</value>
+    <value>Richtung (in Grad) auf dem Stereonetz, in die eine positive
+Kippung X die Haltermarke bewegt; die Drehachse liegt 90° dazu.</value>
   </data>
   <data name="label1.ToolTip" xml:space="preserve">
-    <value>Azimutale Richtung (in Grad) der
-Kippung-X- (Haupt-) Achse auf dem Stereonetz.</value>
+    <value>Richtung (in Grad) auf dem Stereonetz, in die eine positive
+Kippung X die Haltermarke bewegt; die Drehachse liegt 90° dazu.</value>
   </data>
   <data name="radioButtonTiltY_Minus.ToolTip" xml:space="preserve">
     <value>Negative Polarität für die Kippung-Y- (Neben-) Achse verwenden.</value>

@@ -15,21 +15,26 @@ namespace ReciPro.Mcp;
 internal static class HolderTiltTool
 {
     const int MaxTargets = 16;
+    /// <summary>参照の斑点の角度の残差の閾値 (度)。超えたら REFERENCE_MISFIT</summary>
+    const double MaxMisfitDeg = 3;
 
     public static readonly McpToolEntry Tool = new(
         McpToolCatalog.MakeTool("holder_tilt", "Tilt to a zone axis",
             "Double-tilt holder guide: the Tilt X and Tilt Y that bring a target zone axis along the beam, from the current orientation. Give the current orientation by two indexed spots of the current pattern " +
             "with their directions on the screen (e.g. from index_spot_pattern), or by rotation_row_major from simulate_saed, together with the current tilts. " +
-            "With targets, each target and (by default) its equivalent axes are listed, reachable ones first, nearest first; without targets, the reachable zone axes up to search_max_index, nearest first. " +
-            "Each solution has a check spot (the shortest allowed reflection of that zone and where it should appear on the screen) to confirm the arrival. " +
-            "The holder model is that of the TEM holder window of ReciPro's diffraction simulator (Tilt X primary, Tilt Y secondary): set tilt_x_direction_deg and tilt_y_polarity as calibrated there for your microscope. Answers at once (no job).",
+            "The current pattern should be at (or near) a zone axis, with its spot directions measured on an unmirrored screen frame as in ReciPro (a mirrored camera image reverses the sign of the zone axis, which no residual can detect). " +
+            "With targets, each target (as 'requested') and, by default, its equivalent axes under the Laue class (inversion included, so [uvw] and [-u -v -w] both) are listed, reachable ones first, nearest first; " +
+            "without targets, the reachable zone axes up to search_max_index (three-index), nearest first. " +
+            "Each solution has check spots (up to two non-parallel reflections of that zone not forbidden by the space group, with where they should appear on the screen) to confirm the arrival; intensities are not judged. " +
+            "The holder model is that of the TEM holder window of ReciPro's diffraction simulator (Tilt X primary, Tilt Y secondary). tilt_x_direction_deg is the screen direction toward which a positive Tilt X moves the beam over the crystal " +
+            "(crystal directions lying that way come onto the beam axis); the Tilt X rotation axis is 90 degrees from it. Calibrate it and tilt_y_polarity for your microscope and camera length. Answers at once (no job).",
             """
             {
               "type": "object",
               "properties": {
                 "crystal_id": { "type": "string", "minLength": 1, "maxLength": 160 },
                 "reference_spots": { "type": "array", "minItems": 2, "maxItems": 2,
-                  "description": "Two non-collinear spots of the current pattern: indices and direction on the screen (degrees counterclockwise from +X = right, +Y = up, viewed as in ReciPro's pattern). Their turning sense fixes the sign of the zone axis.",
+                  "description": "Two spots of the current pattern, 10 to 170 degrees apart: indices and direction on the screen (degrees counterclockwise from +X = right, +Y = up, viewed as in ReciPro's pattern, not mirrored). Their turning sense fixes the sign of the zone axis. If the image is rotated, rotate the spot angles and tilt_x_direction_deg alike.",
                   "items": { "type": "object", "properties": {
                     "hkl": { "type": "array", "minItems": 3, "maxItems": 4, "items": { "type": "integer", "minimum": -99, "maximum": 99 } },
                     "angle_deg": { "type": "number", "minimum": -360, "maximum": 360 } },
@@ -38,13 +43,13 @@ internal static class HolderTiltTool
                   "description": "Instead of reference_spots: the crystal orientation (crystal to screen frame) as returned by simulate_saed." },
                 "current_tilt_x_deg": { "type": "number", "minimum": -90, "maximum": 90, "default": 0, "description": "Tilt X at which the current orientation holds." },
                 "current_tilt_y_deg": { "type": "number", "minimum": -90, "maximum": 90, "default": 0 },
-                "tilt_x_direction_deg": { "type": "number", "minimum": -360, "maximum": 360, "default": -29, "description": "Direction of the Tilt X axis on the screen (degrees counterclockwise from +X), as in the TEM holder window." },
-                "tilt_y_polarity": { "type": "string", "enum": ["+", "-"], "default": "+" },
-                "tilt_x_limit_deg": { "type": "number", "minimum": 0, "maximum": 90, "default": 30 },
+                "tilt_x_direction_deg": { "type": "number", "minimum": -360, "maximum": 360, "default": -29, "description": "Screen direction (degrees counterclockwise from +X) toward which a positive Tilt X moves the beam over the crystal, as 'Direction of Tilt X' in the TEM holder window. The rotation axis of Tilt X is 90 degrees from it." },
+                "tilt_y_polarity": { "type": "string", "enum": ["+", "-"], "default": "+", "description": "'+': a positive Tilt Y moves the beam toward tilt_x_direction_deg + 90; '-': toward tilt_x_direction_deg - 90." },
+                "tilt_x_limit_deg": { "type": "number", "minimum": 0, "maximum": 90, "default": 30, "description": "Guide value; give your holder's limit." },
                 "tilt_y_limit_deg": { "type": "number", "minimum": 0, "maximum": 90, "default": 30 },
                 "targets": { "type": "array", "minItems": 1, "maxItems": 16, "description": "Target zone axes [u v w], or [u v t w] for hexagonal axes.",
                   "items": { "type": "array", "minItems": 3, "maxItems": 4, "items": { "type": "integer", "minimum": -99, "maximum": 99 } } },
-                "include_equivalent": { "type": "boolean", "default": true, "description": "Also list the axes equivalent under the Laue class." },
+                "include_equivalent": { "type": "boolean", "default": true, "description": "Also list the axes equivalent under the Laue class (inversion included). Use false when the sign of the axis matters (polar crystals)." },
                 "search_max_index": { "type": "integer", "minimum": 1, "maximum": 6, "default": 3, "description": "Without targets: largest |u|, |v|, |w| of the zone axes searched." },
                 "max_results": { "type": "integer", "minimum": 1, "maximum": 50, "default": 10, "description": "Per target, or in total without targets." }
               },
@@ -89,6 +94,7 @@ internal static class HolderTiltTool
         int[] axisOut((int U, int V, int W) z) { if (!hex) return [z.U, z.V, z.W]; var a = CrystalGeometry.AxisTo4(z); return [a.U, a.V, a.T, a.W]; }
         int[] planeOut((int H, int K, int L) p) { if (!hex) return [p.H, p.K, p.L]; var a = CrystalGeometry.PlaneTo4(p); return [a.H, a.K, a.I, a.L]; }
         var defaults = new List<(string En, string Ja)>();
+        var notes = new List<McpNote>();
 
         // 今の方位
         var hasSpots = args.Has("reference_spots");
@@ -117,8 +123,12 @@ internal static class HolderTiltTool
             currentJson["zone_axis"] = Arr(axisOut(fit.Zone));
             currentJson["reference_misfit_deg"] = fit.MisfitDeg;
             text.Append($"Current zone axis [{string.Join(" ", axisOut(fit.Zone))}] (from the two spots; their measured angle differs from the calculated one by {F(fit.MisfitDeg, "0.##")}°).\n");
-            if (Math.Abs(fit.MisfitDeg) > 3)
+            if (Math.Abs(fit.MisfitDeg) > MaxMisfitDeg)
+            {
                 text.Append("The misfit is large: check the indices of the reference spots (or whether they belong to the same zone pattern) before tilting.\n");
+                notes.Add(new McpNote("REFERENCE_MISFIT", $"The measured angle between the reference spots differs from the calculated one by {F(fit.MisfitDeg, "0.##")}° (more than {MaxMisfitDeg}°): the indices or the screen directions may be wrong.",
+                    $"参照の 2 つの斑点の測った角度が計算と {F(fit.MisfitDeg, "0.##")}° 違います ({MaxMisfitDeg}° を超える)。指数か画面の向きが違うかもしれません。", "/reference_spots"));
+            }
         }
         else
         {
@@ -151,6 +161,9 @@ internal static class HolderTiltTool
         var limX = number("tilt_x_limit_deg", 0, 90, HolderTilt.DefaultLimitDeg, $"Tilt X limit ±{HolderTilt.DefaultLimitDeg}°", $"Tilt X の限界 ±{HolderTilt.DefaultLimitDeg}°");
         var limY = number("tilt_y_limit_deg", 0, 90, HolderTilt.DefaultLimitDeg, $"Tilt Y limit ±{HolderTilt.DefaultLimitDeg}°", $"Tilt Y の限界 ±{HolderTilt.DefaultLimitDeg}°");
         var settings = new HolderTilt.Settings(dir, polarity == "+", limX, limY);
+        if (Math.Abs(tx0) > limX || Math.Abs(ty0) > limY)
+            notes.Add(new McpNote("CURRENT_TILT_BEYOND_LIMITS", $"The current tilts ({F(tx0)}°, {F(ty0)}°) are beyond the limits (±{F(limX)}°, ±{F(limY)}°); check the limits.",
+                $"今の傾き ({F(tx0)}°・{F(ty0)}°) が限界 (±{F(limX)}°・±{F(limY)}°) の外です。限界を確かめてください。", "/current_tilt_x_deg"));
         currentJson["tilt_deg"] = new JsonArray(tx0, ty0);
         currentJson["rotation_row_major"] = new JsonArray([.. current.ToArrayRowMajorOrder().Select(x => (JsonNode)x)]);
 
@@ -166,16 +179,16 @@ internal static class HolderTiltTool
                 ["zone_axis"] = Arr(axisOut(s.Zone)), ["tilt_deg"] = new JsonArray(s.TiltXDeg, s.TiltYDeg), ["change_deg"] = new JsonArray(s.ChangeXDeg, s.ChangeYDeg),
                 ["angle_from_current_deg"] = s.AngleFromCurrentDeg, ["reachable"] = s.Reachable,
             };
-            if (HolderTilt.CheckSpot(c, s.Rotation, s.Zone) is { } k)
-                o["check_spot"] = new JsonObject { ["hkl"] = Arr(planeOut(k.Hkl)), ["d_angstrom"] = k.DNm * 10, ["screen_angle_deg"] = k.ScreenAngleDeg };
+            o["check_spots"] = new JsonArray([.. HolderTilt.CheckSpots(c, s.Rotation, s.Zone).Select(k => (JsonNode)new JsonObject
+                { ["hkl"] = Arr(planeOut(k.Hkl)), ["d_angstrom"] = k.DNm * 10, ["screen_angle_deg"] = k.ScreenAngleDeg })]);
             o["rotation_row_major"] = new JsonArray([.. s.Rotation.ToArrayRowMajorOrder().Select(x => (JsonNode)x)]);
             return o;
         }
         string line(HolderTilt.Solution s)
         {
-            var k = HolderTilt.CheckSpot(c, s.Rotation, s.Zone);
+            var k = HolderTilt.CheckSpots(c, s.Rotation, s.Zone);
             return $"  [{string.Join(" ", axisOut(s.Zone))}]: Tilt X {F(s.TiltXDeg)}°, Tilt Y {F(s.TiltYDeg)}° (change {F(s.ChangeXDeg)}°, {F(s.ChangeYDeg)}°), {F(s.AngleFromCurrentDeg)}° away" +
-                (s.Reachable ? "" : ", beyond the limits") + (k is { } q ? $"; check ({string.Join(" ", planeOut(q.Hkl))}) at {F(q.ScreenAngleDeg)}° on the screen" : "") + "\n";
+                (s.Reachable ? "" : ", beyond the limits") + (k.Count > 0 ? "; check " + string.Join(" and ", k.Select(q => $"({string.Join(" ", planeOut(q.Hkl))}) at {F(q.ScreenAngleDeg)}°")) + " on the screen" : "") + "\n";
         }
         static IEnumerable<HolderTilt.Solution> order(IEnumerable<HolderTilt.Solution> x) => x.OrderBy(s => !s.Reachable).ThenBy(s => s.AngleFromCurrentDeg).ThenBy(s => Math.Abs(s.ChangeXDeg) + Math.Abs(s.ChangeYDeg));
 
@@ -194,12 +207,13 @@ internal static class HolderTiltTool
                 var t = CrystalOrientation.Reduce(u, v, w);
                 var zones = equivalent ? CrystalGeometry.EquivalentAxes(c, t) : [t];
                 var sols = order(HolderTilt.Solve(c, current, tx0, ty0, settings, zones)).ToList();
+                var requested = sols.First(x => x.Zone == t); // 261211Cl 追加 (codex 査読): 指定した符号の軸の解は件数の上限に関わらず返す
                 var reach = sols.Count(s => s.Reachable);
                 text.Append($"Target [{string.Join(" ", axisOut(t))}]" + (equivalent ? $" and equivalents ({zones.Length} axes, {reach} reachable)" : reach > 0 ? "" : " (beyond the limits)") + ":\n");
                 foreach (var s in sols.Take(Math.Min(max, 5))) text.Append(line(s));
                 targets.Add(new JsonObject
                 {
-                    ["target"] = Arr(axisOut(t)), ["equivalent_axes"] = zones.Length, ["reachable"] = reach,
+                    ["target"] = Arr(axisOut(t)), ["requested"] = sol(requested), ["equivalent_axes"] = zones.Length, ["reachable"] = reach,
                     ["solutions"] = new JsonArray([.. sols.Take(max).Select(s => (JsonNode)sol(s))]),
                 });
             }
@@ -222,10 +236,12 @@ internal static class HolderTiltTool
         result["conventions"] = "Screen frame: +X right, +Y up, +Z toward the viewer (electrons travel along -Z); angles on the screen are counterclockwise from +X. " +
             "Holder rotation H = Rz(phi) Ry(tilt_x) Rx(s tilt_y) Rz(phi)^-1 with phi = tilt_x_direction_deg and s = -1 for polarity '+', +1 for '-' (the TEM holder window of ReciPro); " +
             "the crystal orientation is H^-1 N, N being the orientation at zero tilt. A zone axis is reached when it points along +Z (toward the viewer); [uvw] and [-u -v -w] are different targets. " +
-            "With reference_spots, the zone axis pointing to the viewer is g1 x g2 if g2 is counterclockwise from g1 (else g2 x g1), and the in-plane rotation is the mean of the two spot directions. " +
-            "angle_from_current_deg is the angle between the current beam direction and the target axis in the crystal. Ideal eucentric holder; no lens rotation between the stage and the screen beyond tilt_x_direction_deg.";
+            "With reference_spots, the zone axis pointing to the viewer is g1 x g2 if g2 is counterclockwise from g1 (else g2 x g1), and the in-plane rotation is the circular mean of the rotations each spot requires. " +
+            "tilt_x_direction_deg is where a positive Tilt X moves the beam over the crystal (the Tilt X rotation axis is 90 degrees from it); a positive Tilt Y moves it toward tilt_x_direction_deg + 90 for polarity '+' and - 90 for '-'. " +
+            "angle_from_current_deg is the angle between the current beam direction (beam_direction_uvw, pointing to the viewer) and the target axis in the crystal; solutions are ordered by it, then by the tilt change. " +
+            "reachable means the target tilts lie within the given limits in this ideal model (eucentric holder, no lens rotation between the stage and the screen beyond tilt_x_direction_deg). " +
+            "check_spots are the shortest reflections of the zone not forbidden by the space group (indices up to 6), not judged for intensity. Spot angles from a mirrored image give the opposite zone-axis sign; rotating the spot angles and tilt_x_direction_deg alike leaves the answer unchanged.";
 
-        var notes = new List<McpNote>();
         if (defaults.Count > 0)
             notes.Add(new McpNote("DEFAULT_APPLIED", "Defaults used: " + string.Join(", ", defaults.Select(d => d.En)) + ".", "既定で補いました: " + string.Join("、", defaults.Select(d => d.Ja)) + "。"));
         notes.AddRange(InputImport.PrivateNotes(r.Notes, r.Origin, policy));

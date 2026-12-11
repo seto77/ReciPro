@@ -1119,15 +1119,17 @@ public class Macro : MacroBase
 
         [Help("Double-tilt holder guide: the Tilt X and Tilt Y (degrees) that bring the zone axis [uvw] (and, if includeEquivalent, its equivalents under the Laue class) along the beam, " +
             "taking the current crystal orientation as the orientation at the current tilts (tiltX, tiltY). Returns rows [u, v, w, Tilt X, Tilt Y, angle from the current beam direction, reachable (1 or 0)], " +
-            "reachable ones first and nearest first. The holder model is that of the TEM holder window: tiltXDirection is the direction of the Tilt X axis on the screen (default -29 degrees), " +
-            "tiltYPlus the polarity of Tilt Y, limitX and limitY the tilt limits (default 30 degrees). [uvw] and [-u -v -w] are different targets. The same calculation as the MCP tool holder_tilt.",
+            "reachable ones first and nearest first (angles in degrees). The holder model is that of the TEM holder window: tiltXDirection is the screen direction toward which a positive Tilt X moves the beam over the crystal " +
+            "(default -29 degrees; the Tilt X rotation axis is 90 degrees from it), tiltYPlus the polarity of Tilt Y (true: a positive Tilt Y moves the beam toward tiltXDirection + 90), limitX and limitY the tilt limits (default 30 degrees, a guide value). " +
+            "[uvw] and [-u -v -w] are different targets; the equivalents include the inversion. The same calculation as the MCP tool holder_tilt.",
             "int u, int v, int w, double tiltX, double tiltY, double tiltXDirection, bool tiltYPlus, double limitX, double limitY, bool includeEquivalent")]
         public double[][] HolderTilts(int u, int v, int w, double tiltX = 0, double tiltY = 0, double tiltXDirection = HolderTilt.DefaultTiltXDirectionDeg, bool tiltYPlus = true,
             double limitX = HolderTilt.DefaultLimitDeg, double limitY = HolderTilt.DefaultLimitDeg, bool includeEquivalent = true)
         {
             var settings = holderSettings(tiltX, tiltY, tiltXDirection, tiltYPlus, limitX, limitY);
             if ((u, v, w) == (0, 0, 0)) throw new ArgumentException("The zone axis [0 0 0] has no direction.");
-            var c = main.Crystal;
+            if (Math.Abs((long)u) > 999 || Math.Abs((long)v) > 999 || Math.Abs((long)w) > 999) throw new ArgumentException("The indices are from -999 to 999.");
+            var c = main.Crystal ?? throw new InvalidOperationException("No crystal is selected.");
             var t = CrystalOrientation.Reduce(u, v, w);
             var zones = includeEquivalent ? CrystalGeometry.EquivalentAxes(c, t) : [t];
             return holderRows(HolderTilt.Solve(c, c.RotationMatrix, tiltX, tiltY, settings, zones), int.MaxValue);
@@ -1143,7 +1145,7 @@ public class Macro : MacroBase
             var settings = holderSettings(tiltX, tiltY, tiltXDirection, tiltYPlus, limitX, limitY);
             if (maxIndex is < 1 or > 6) throw new ArgumentException("maxIndex is from 1 to 6.");
             if (maxResults < 1) throw new ArgumentException("maxResults is 1 or more.");
-            var c = main.Crystal;
+            var c = main.Crystal ?? throw new InvalidOperationException("No crystal is selected.");
             return holderRows(HolderTilt.Solve(c, c.RotationMatrix, tiltX, tiltY, settings, HolderTilt.LowIndexAxes(maxIndex)).Where(s => s.Reachable), maxResults);
         }
         #endregion

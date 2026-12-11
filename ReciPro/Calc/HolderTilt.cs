@@ -6,6 +6,8 @@ namespace ReciPro;
 /// <summary>261211Cl 追加: 二軸傾斜ホルダーの傾斜の案内。いまの方位から目標の晶帯軸へ行くための Tilt X・Tilt Y を返す。
 /// MCP の道具 holder_tilt とマクロの Dir の関数が共に使い、画面の TEM holder 窓 (<see cref="FormDiffractionSimulatorHolder"/>) も同じ回転の式を使う (計算は 1 か所)。
 /// ホルダーの回転 H = Rz(φ)·Ry(Tilt X)·Rx(s·Tilt Y)·Rz(φ)⁻¹ (φ = Tilt X の向き、s = 極性 + なら −1・− なら +1)。結晶の方位 = H⁻¹·N (N は傾けていないときの方位)。
+/// φ は「正の Tilt X でホルダーの印 (H·ẑ) がステレオ投影の上で動く向き」= その向きにある結晶の方向が正の Tilt X でビームに来る向き。Tilt X の回転の軸は φ + 90° の線
+/// (codex 査読 r_tilt: 窓の説明の「Tilt X の軸の向き」は 90° ずれて読める)。正の Tilt Y で印が動く向きは極性 + で φ + 90°、− で φ − 90°。
 /// 画面の座標は +X が右・+Y が上・+Z が観察者へ (電子は −Z へ進む)。目標の晶帯軸は H⁻¹·N·r が +Z に向く傾き (H·ẑ = N·r/|r|) で、|Tilt Y| ≤ 90° の解は 1 つ</summary>
 internal static class HolderTilt
 {
@@ -27,15 +29,18 @@ internal static class HolderTilt
 
     const double Deg = Math.PI / 180;
 
-    /// <summary>H·ẑ = d/|d| となる傾き (度)。|Tilt Y| ≤ 90° の解 (Tilt X は −180〜180°)。d は傾けていないときの座標</summary>
-    public static (double TiltXDeg, double TiltYDeg) TiltsFor(Vector3DBase d, double tiltXDirectionDeg, bool tiltYPlus)
+    /// <summary>H·ẑ = d/|d| となる傾き (度)。|Tilt Y| ≤ 90° の解 (Tilt X は −180〜180°)。d は傾けていないときの座標。
+    /// Tilt Y = ±90° (d が Tilt X の回転の軸に沿う) では Tilt X は任意なので preferTiltXDeg (今の Tilt X) を返す (codex 査読)。
+    /// 窓のダブルクリック (convertSrcToHolder) とは投影の円の中 (d·ẑ > 0) で同じ答え (円の外は窓が描かない)</summary>
+    public static (double TiltXDeg, double TiltYDeg) TiltsFor(Vector3DBase d, double tiltXDirectionDeg, bool tiltYPlus, double preferTiltXDeg = 0)
     {
         d /= d.Length;
         var (sin, cos) = Math.SinCos(-tiltXDirectionDeg * Deg);
         double x = cos * d.X - sin * d.Y, y = sin * d.X + cos * d.Y, z = d.Z;
         // φ = 0 で H·ẑ = (sin Tx cos a, −sin a, cos Tx cos a)、a = s·Ty
         var a = Math.Asin(Math.Clamp(-y, -1, 1));
-        return (Math.Atan2(x, z) / Deg + 0.0, (tiltYPlus ? -1 : 1) * a / Deg + 0.0); // + 0.0 で −0 を 0 に
+        var tx = Math.Sqrt(x * x + z * z) < 1e-12 ? preferTiltXDeg : Math.Atan2(x, z) / Deg;
+        return (tx + 0.0, (tiltYPlus ? -1 : 1) * a / Deg + 0.0); // + 0.0 で −0 を 0 に
     }
 
     /// <summary>晶帯軸ごとに、今の方位 current (傾き tx0, ty0 のとき) からその軸を +Z に向ける傾き。並びは入力の順</summary>
@@ -48,7 +53,7 @@ internal static class HolderTilt
         foreach (var z in zones)
         {
             var d = neutral * CrystalGeometry.R(c, z);
-            var (tx, ty) = TiltsFor(d, s.TiltXDirectionDeg, s.TiltYPlus);
+            var (tx, ty) = TiltsFor(d, s.TiltXDirectionDeg, s.TiltYPlus, tx0Deg);
             var reachable = Math.Abs(tx) <= s.LimitXDeg + 1e-9 && Math.Abs(ty) <= s.LimitYDeg + 1e-9;
             list.Add(new Solution(z, tx, ty, tx - tx0Deg, ty - ty0Deg, CrystalGeometry.AngleDeg(d, beam0), reachable, RotationDeg(s, tx, ty).Inverse() * neutral));
         }
@@ -67,14 +72,18 @@ internal static class HolderTilt
 
     /// <summary>今の図形の 2 つの斑点 (指数と画面での向き、度、+X から反時計回り) から結晶の方位を作る。晶帯軸の符号は g1 から g2 へ回る向きで決まる
     /// (反時計回りなら g1 × g2 が観察者へ)。面内の回転は 2 つの斑点の向きの平均。misfit は測った g1→g2 の角度から計算の角度を引いたもの (度)。
-    /// 平行な面・同じ向き (0° か 180°) は <see cref="ArgumentException"/></summary>
+    /// 前提は晶帯軸に (ほぼ) 沿った図形で、向きは鏡映していない画面 (ReciPro の図と同じ、観察者の側から見た図) で測ること (鏡映した写真では晶帯軸の符号が逆になり、misfit では見分けられない)。
+    /// 261211Cl 変更 (codex 査読): 計算か測った g1→g2 の角度が 10° 未満か 170° を超えると (測角の誤差で回る向きが決まらない) <see cref="ArgumentException"/></summary>
     public static (Matrix3D Rotation, (int U, int V, int W) Zone, double MisfitDeg) FromTwoSpots(Crystal c, (int H, int K, int L) g1, double angle1Deg, (int H, int K, int L) g2, double angle2Deg)
     {
         (int U, int V, int W) zone = CrystalGeometry.Cross(g1, g2);
         if (zone == (0, 0, 0)) throw new ArgumentException("The two reference spots are parallel planes; they do not fix a zone axis.");
+        var calc = CrystalGeometry.AngleDeg(CrystalGeometry.G(c, g1), CrystalGeometry.G(c, g2));
+        if (calc < MinSpotAngleDeg || calc > 180 - MinSpotAngleDeg)
+            throw new ArgumentException($"The two reference spots are {calc:0.#}° apart by calculation; choose two spots between {MinSpotAngleDeg}° and {180 - MinSpotAngleDeg}° apart, so that their turning sense is clear.");
         var delta = Wrap(angle2Deg - angle1Deg);
-        if (Math.Abs(delta) < 1e-6 || Math.Abs(Math.Abs(delta) - 180) < 1e-6)
-            throw new ArgumentException("The two reference spots point the same or opposite ways on the screen; they do not fix the orientation.");
+        if (Math.Abs(delta) < MinSpotAngleDeg || Math.Abs(delta) > 180 - MinSpotAngleDeg)
+            throw new ArgumentException($"The two reference spots are {Math.Abs(delta):0.#}° apart on the screen; choose two spots between {MinSpotAngleDeg}° and {180 - MinSpotAngleDeg}° apart, so that their turning sense is clear.");
         if (delta < 0) zone = (-zone.U, -zone.V, -zone.W);
 
         Vector3DBase G1 = CrystalGeometry.G(c, g1), G2 = CrystalGeometry.G(c, g2), Z = CrystalGeometry.R(c, zone);
@@ -87,10 +96,15 @@ internal static class HolderTilt
         return (Matrix3D.RotZ(psi) * r0, zone, Wrap(delta - alpha2));
     }
 
-    /// <summary>晶帯の中で最も短い許された反射 (指数 ±6 まで) と、方位 rotation での画面の向き (度、0〜360)。同じ長さなら向きの小さい方。無ければ null。目標に着いたかを確かめる目印</summary>
-    public static ((int H, int K, int L) Hkl, double DNm, double ScreenAngleDeg)? CheckSpot(Crystal c, Matrix3D rotation, (int U, int V, int W) zone)
+    /// <summary>g1→g2 の角度の下限 (と 180° からの差の下限)、度</summary>
+    public const double MinSpotAngleDeg = 10;
+
+    /// <summary>目標に着いたかを確かめる目印: 晶帯の中で、指数 ±6 までで空間群の消滅則で禁制でない反射のうち最も短いものと、それと平行でない次に短いもの (あれば) を、
+    /// 方位 rotation での画面の向き (度、0〜360) と共に。同じ長さなら向きの小さい方。強度・見えるかは判定しない。
+    /// 261211Cl 変更 (codex 査読): 1 つの斑点では方位が決まらないので 2 つに</summary>
+    public static List<((int H, int K, int L) Hkl, double DNm, double ScreenAngleDeg)> CheckSpots(Crystal c, Matrix3D rotation, (int U, int V, int W) zone)
     {
-        ((int, int, int) Hkl, double Len, double Ang)? best = null;
+        var all = new List<((int H, int K, int L) Hkl, Vector3DBase V, double Len, double Ang)>();
         const int n = 6;
         for (int h = -n; h <= n; h++)
             for (int k = -n; k <= n; k++)
@@ -98,12 +112,18 @@ internal static class HolderTilt
                 {
                     if ((h, k, l) == (0, 0, 0) || h * zone.U + k * zone.V + l * zone.W != 0 || CrystalGeometry.ExtinctionRule(c, (h, k, l)) != null) continue;
                     var v = rotation * CrystalGeometry.G(c, (h, k, l));
-                    var len = v.Length;
                     var ang = Math.Atan2(v.Y, v.X) / Deg;
-                    if (ang < 0) ang += 360;
-                    if (best is not { } b || len < b.Len * (1 - 1e-9) || (len <= b.Len * (1 + 1e-9) && ang < b.Ang)) best = ((h, k, l), len, ang);
+                    all.Add(((h, k, l), v, v.Length, ang < 0 ? ang + 360 : ang));
                 }
-        return best is { } r ? (r.Hkl, 1 / r.Len, r.Ang) : null;
+        // 長さは丸めの差を 1e-9 の相対で同じとみなす
+        var sorted = all.OrderBy(x => Math.Round(Math.Log(x.Len) * 1e9)).ThenBy(x => x.Ang).ToList();
+        var list = new List<((int H, int K, int L), double, double)>();
+        if (sorted.Count == 0) return list;
+        var first = sorted[0];
+        list.Add((first.Hkl, 1 / first.Len, first.Ang));
+        if (sorted.FirstOrDefault(x => x.V.Cross(first.V).Length > 1e-6 * x.Len * first.Len) is { Len: > 0 } second)
+            list.Add((second.Hkl, 1 / second.Len, second.Ang));
+        return list;
     }
 
     /// <summary>行優先の 9 個の数 (結晶から画面への回転) を、直交で行列式 +1 か (許容 0.01) 確かめ、直交化して返す。違えば <see cref="ArgumentException"/>
