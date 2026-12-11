@@ -117,6 +117,8 @@ codex mcp add recipro -- "$env:LOCALAPPDATA\Crystallography Software\ReciPro\Rec
 
 無論哪種設定，每次計算的檔案都儲存在下方的結果資料夾中，您可以自己開啟。從檔案讀取的晶體在助理的工作階段期間可用；在新的工作階段中，請重新讀取檔案。
 
+用您自己的檔案進行的計算失敗時，助理只收到錯誤代碼（設定為 `all` 時除外）；完整的訊息在工作資料夾的 `error.json` 中。`settings.json` 無法讀取或含有未知的值時，使用 `strict`。
+
 ---
 
 ## 結果的儲存位置

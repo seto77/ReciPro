@@ -117,6 +117,8 @@ Les résultats calculés à partir de vos propres fichiers sont **privés** : Re
 
 Quel que soit le réglage, les fichiers de chaque calcul sont enregistrés dans le dossier des résultats ci-dessous ; vous pouvez les ouvrir vous-même. Un cristal lu depuis un fichier reste disponible pendant la session de l'assistant ; dans une nouvelle session, relisez le fichier.
 
+Si un calcul à partir de votre propre fichier échoue, l'assistant ne reçoit que le code de l'erreur (sauf avec le réglage `all`) ; le message complet se trouve dans `error.json`, dans le dossier de la tâche. Si `settings.json` ne peut pas être lu ou contient une valeur inconnue, `strict` est utilisé.
+
 ---
 
 ## Où les résultats sont enregistrés

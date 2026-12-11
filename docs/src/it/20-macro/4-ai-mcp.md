@@ -117,6 +117,8 @@ I risultati calcolati dai propri file sono **privati**: ReciPro li salva sul com
 
 Con qualsiasi impostazione, i file di ogni calcolo sono salvati nella cartella dei risultati qui sotto, così potete aprirli voi stessi. Un cristallo letto da un file resta disponibile per tutta la sessione dell'assistente; in una nuova sessione, leggete di nuovo il file.
 
+Se un calcolo dal vostro file non riesce, l'assistente riceve solo il codice dell'errore (salvo con l'impostazione `all`); il messaggio completo è in `error.json`, nella cartella del lavoro. Se `settings.json` non si può leggere o contiene un valore sconosciuto, si usa `strict`.
+
 ---
 
 ## Dove vengono salvati i risultati

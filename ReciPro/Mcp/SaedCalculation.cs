@@ -138,7 +138,9 @@ internal static class SaedCalculation
         var job = McpJobs.Start("simulate_saed", crystal.Origin, (job, ct) => kinematical ? RunKinematical(request, notes, job, ct) : Run(request, notes, job, ct)); // 261211Cl
         var o = new JsonObject { ["job_id"] = job.Id, ["state"] = job.State, ["model"] = model };
         if (!kinematical) o["thickness_points"] = thicknesses.Length;
-        return McpToolCatalog.Ok(o, kinematical ? $"Started job {job.Id} (kinematical SAED). Poll job_status, then call job_result."
+        // return McpToolCatalog.Ok(o, kinematical ? $"Started job {job.Id} (kinematical SAED). Poll job_status, then call job_result." // 261211Cl 変更前 (2 行)
+        //     : $"Started job {job.Id} (SAED, {thicknesses.Length} thickness point(s)). Poll job_status, then call job_result.");
+        return McpJobs.Started(job, o, kinematical ? $"Started job {job.Id} (kinematical SAED). Poll job_status, then call job_result." // 261211Cl 変更: strict の私有は ID だけ
             : $"Started job {job.Id} (SAED, {thicknesses.Length} thickness point(s)). Poll job_status, then call job_result.");
     }
 

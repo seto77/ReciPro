@@ -67,17 +67,24 @@ internal sealed class McpJob
         }
     }
 
-    public JsonObject StatusJson()
+    // public JsonObject StatusJson() // 261211Cl 変更前
+    /// <summary>261211Cl 変更 (codex2 査読 r_import): policy は応答ごとに 1 回読んだ return_policy。私有の失敗は McpJobs.PublicError の形で、strict の私有は進捗の数も返さない</summary>
+    public JsonObject StatusJson(string policy)
     {
         lock (gate)
         {
-            var o = new JsonObject
-            {
-                ["job_id"] = Id, ["tool"] = Tool, ["state"] = State, ["stage"] = Stage,
-                ["completed"] = Completed, ["total"] = Total, ["elapsed_s"] = Math.Round(Watch.Elapsed.TotalSeconds, 2),
-            };
+            // var o = new JsonObject // 261211Cl 変更前 (4 行)
+            // {
+            //     ["job_id"] = Id, ["tool"] = Tool, ["state"] = State, ["stage"] = Stage,
+            //     ["completed"] = Completed, ["total"] = Total, ["elapsed_s"] = Math.Round(Watch.Elapsed.TotalSeconds, 2),
+            // };
+            var o = new JsonObject { ["job_id"] = Id, ["tool"] = Tool, ["state"] = State, ["stage"] = Stage };
+            if (!(Origin == "user" && policy == "strict")) (o["completed"], o["total"]) = (Completed, Total);
+            o["elapsed_s"] = Math.Round(Watch.Elapsed.TotalSeconds, 2);
             // if (Error != null) o["error"] = new JsonObject { ["code"] = Error.Code, ["message"] = Error.Message, ["field"] = Error.Field, ["retryable"] = Error.Retryable }; // 261211Cl 変更前
-            if (Error != null) o["error"] = new JsonObject { ["code"] = Error.Code, ["message"] = McpJobs.ErrorMessageFor(this, Error), ["field"] = Error.Field, ["retryable"] = Error.Retryable }; // 261211Cl 変更: strict の私有は文面を返さない
+            // if (Error != null) o["error"] = new JsonObject { ["code"] = Error.Code, ["message"] = McpJobs.ErrorMessageFor(this, Error), ["field"] = Error.Field, ["retryable"] = Error.Retryable }; // 261211Cl 変更前
+            if (McpJobs.PublicError(this, Error, policy) is { } e)
+                o["error"] = new JsonObject { ["code"] = e.Code, ["message"] = e.Message, ["field"] = e.Field, ["retryable"] = e.Retryable };
             return o;
         }
     }
@@ -123,16 +130,40 @@ internal static class McpJobs
                 finally { oneAtATime.Release(); }
             }
             catch (OperationCanceledException) { job.MarkCancelled(); }
-            catch (McpToolException e) { job.Fail(e.Error); }
-            catch (NumericFailureException e) { job.Fail(new McpError("NUMERIC_FAILURE", e.Message, Retryable: false)); }
+            // catch (McpToolException e) { job.Fail(e.Error); } // 261211Cl 変更前 (2 行と下の job.Fail)
+            // catch (NumericFailureException e) { job.Fail(new McpError("NUMERIC_FAILURE", e.Message, Retryable: false)); }
+            catch (McpToolException e) { Failed(job, e.Error); } // 261211Cl 変更: 失敗の全文を仕事のフォルダー (ローカル) にも書く
+            catch (NumericFailureException e) { Failed(job, new McpError("NUMERIC_FAILURE", e.Message, Retryable: false)); }
             catch (Exception e)
             {
                 Console.Error.WriteLine($"[recipro-mcp] job {job.Id} ({tool}): {e}");
-                job.Fail(new McpError("INTERNAL_ERROR", $"{e.GetType().Name}: {e.Message}"));
+                // job.Fail(new McpError("INTERNAL_ERROR", $"{e.GetType().Name}: {e.Message}"));
+                Failed(job, new McpError("INTERNAL_ERROR", $"{e.GetType().Name}: {e.Message}"));
             }
         }, CancellationToken.None, TaskCreationOptions.LongRunning, TaskScheduler.Default);
         return job;
     }
+
+    /// <summary>261211Cl 追加: 失敗を記録する。全文 (field・expected・suggestion も) を仕事のフォルダーの error.json に書く (私有の結果では外へ返さない文面を、利用者がローカルで読めるように)</summary>
+    static void Failed(McpJob job, McpError e)
+    {
+        try
+        {
+            Directory.CreateDirectory(job.Directory);
+            File.WriteAllText(Path.Combine(job.Directory, "error.json"), new JsonObject
+            {
+                ["job_id"] = job.Id, ["tool"] = job.Tool, ["code"] = e.Code, ["message"] = e.Message, ["field"] = e.Field, ["expected"] = e.Expected, ["suggestion"] = e.Suggestion,
+            }.ToJsonString(new System.Text.Json.JsonSerializerOptions { WriteIndented = true, Encoder = System.Text.Encodings.Web.JavaScriptEncoder.UnsafeRelaxedJsonEscaping }));
+        }
+        catch (Exception x) { Console.Error.WriteLine($"[recipro-mcp] job {job.Id}: error.json not written ({x.GetType().Name})"); }
+        job.Fail(e);
+    }
+
+    /// <summary>261211Cl 追加: 計算を始めたときの応答。由来が user で strict なら、仕事の ID と状態だけ (計算の条件・寸法の数も返さない)</summary>
+    internal static CallToolResult Started(McpJob job, JsonObject o, string text) =>
+        job.Origin == "user" && ResultStore.ReturnPolicy == "strict"
+            ? McpToolCatalog.Ok(new JsonObject { ["job_id"] = job.Id, ["state"] = job.State }, $"Started job {job.Id}. Poll job_status, then call job_result.")
+            : McpToolCatalog.Ok(o, text);
 
     public static void CancelAll() { foreach (var j in jobs.Values) j.RequestCancel(); }
 
@@ -187,9 +218,13 @@ internal static class McpJobs
         (args, ct) =>
         {
             var j = Get(args);
-            var s = j.StatusJson();
-            return ValueTask.FromResult(McpToolCatalog.Ok(s, $"Job {j.Id} ({j.Tool}): {s["state"]}, {s["stage"]} {s["completed"]}/{s["total"]?.ToString() ?? "?"}, {s["elapsed_s"]} s."
-                + (j.Error != null ? $" Error {j.Error.Code}: {j.Error.Message}" : "")));
+            // var s = j.StatusJson(); // 261211Cl 変更前 (3 行。本文は j.Error.Message をそのまま足していた → strict の私有でも核の文面 (結晶の名前など) が出た)
+            // return ValueTask.FromResult(McpToolCatalog.Ok(s, $"Job {j.Id} ({j.Tool}): {s["state"]}, {s["stage"]} {s["completed"]}/{s["total"]?.ToString() ?? "?"}, {s["elapsed_s"]} s."
+            //     + (j.Error != null ? $" Error {j.Error.Code}: {j.Error.Message}" : "")));
+            var s = j.StatusJson(ResultStore.ReturnPolicy); // 261211Cl 変更: 本文も構造化の応答 (私有の形に直した後) から作る
+            var progress = s.ContainsKey("completed") ? $" {s["completed"]}/{s["total"]?.ToString() ?? "?"}" : "";
+            return ValueTask.FromResult(McpToolCatalog.Ok(s, $"Job {j.Id} ({j.Tool}): {s["state"]}, {s["stage"]}{progress}, {s["elapsed_s"]} s."
+                + (s["error"] is JsonObject e ? $" Error {e["code"]}: {e["message"]}" : "")));
         },
         ["job_id"]);
 
@@ -225,11 +260,19 @@ internal static class McpJobs
         (args, ct) => ValueTask.FromResult(ReadForClient(Get(args), args.String("artifact_id", 1, 64), args.Int("offset", 0, int.MaxValue, 0), args.Int("limit", 1, 1000, 200))),
         ["job_id", "artifact_id", "offset", "limit"]);
 
-    /// <summary>261211Cl 追加: 失敗の文面。由来が user で return_policy が strict なら符号だけ (核の文面に反射や原子の名前が入る)</summary>
-    internal static string ErrorMessageFor(McpJob j, McpError e) =>
-        j.Origin == "user" && ResultStore.ReturnPolicy == "strict" ? $"The calculation failed ({e.Code}); details stay on this computer." : e.Message;
+    // /// <summary>261211Cl 追加: 失敗の文面。由来が user で return_policy が strict なら符号だけ (核の文面に反射や原子の名前が入る)</summary> // 261211Cl 変更前 (PublicError へ)
+    // internal static string ErrorMessageFor(McpJob j, McpError e) =>
+    //     j.Origin == "user" && ResultStore.ReturnPolicy == "strict" ? $"The calculation failed ({e.Code}); details stay on this computer." : e.Message;
+
+    /// <summary>261211Cl 追加 (codex2 査読 r_import): 外へ返す失敗。由来が user で全部を返す設定でなければ、符号と定型の文だけ
+    /// (核の文面には結晶の名前・反射の指数・基底の本数が入り、field・expected・suggestion も結晶から決まることがある)。全文は仕事のフォルダーの error.json</summary>
+    internal static McpError PublicError(McpJob j, McpError e, string policy) =>
+        e == null || j.Origin != "user" || policy == "all" ? e
+        : new McpError(e.Code, $"The calculation failed ({e.Code}). It was computed from a user file, so by the user's setting the details stay on this computer " +
+            $"(%LOCALAPPDATA%\\ReciPro\\Mcp\\jobs\\{j.Id}\\error.json).", Retryable: e.Retryable);
 
     /// <summary>261211Cl 追加 (利用者の CIF): 由来が user で全部を返さないときに返す要約の欄 (計算の条件・寸法・点数。AI が渡した値か、結晶の中身を含まない量)</summary>
+    // 261211Cl 追記 (codex2 査読 r_import): strict は下の strictSummaryKeys だけ
     static readonly string[] privateSummaryKeys =
     [
         "crystal_id", "model", "preset", "zone_input", "zone_used", "up_hkl_used", "voltage_kv", "convergence_mrad", "angular_step_mrad", "detector_mrad",
@@ -237,18 +280,25 @@ internal static class McpJobs
         "image_pixels", "pixel_nm", "field_nm", "reflections", "elapsed_s",
     ];
 
-    /// <summary>261211Cl 追加: 外へ返すところはここだけ (由来と設定で返す中身を決める。設計 §9.3)</summary>
+    /// <summary>261211Cl 追加 (codex2 査読 r_import): strict の私有の結果で返す要約の欄 (ID と経過の秒だけ)</summary>
+    static readonly string[] strictSummaryKeys = ["crystal_id", "elapsed_s"];
+
+    /// <summary>261211Cl 追加: 外へ返すところはここだけ (由来と設定で返す中身を決める。設計 §9.3)。261211Cl: 設定は応答ごとに 1 回だけ読む</summary>
     static CallToolResult ReadForClient(McpJob j, string artifactId, int offset, int limit)
     {
+        var policy = ResultStore.ReturnPolicy; // 261211Cl 追加
         if (j.State != "succeeded")
         {
-            var s = j.StatusJson();
+            // var s = j.StatusJson(); // 261211Cl 変更前
+            var s = j.StatusJson(policy);
             if (j.State is "failed" && j.Error != null)
                 // return McpToolCatalog.Error(j.Error with { Message = $"Job {j.Id} failed: {j.Error.Message}" }); // 261211Cl 変更前
-                return McpToolCatalog.Error(j.Error with { Message = $"Job {j.Id} failed: {ErrorMessageFor(j, j.Error)}" }); // 261211Cl 変更
+                // return McpToolCatalog.Error(j.Error with { Message = $"Job {j.Id} failed: {ErrorMessageFor(j, j.Error)}" }); // 261211Cl 変更前 (field・suggestion は元のまま返っていた)
+                return McpToolCatalog.Error(PublicError(j, j.Error, policy) is var e ? e with { Message = $"Job {j.Id} failed: {e.Message}" } : null); // 261211Cl 変更
             return McpToolCatalog.Ok(s, $"Job {j.Id} is {j.State}; no results" + (j.State is "queued" or "running" or "cancelling" ? " yet. Call job_status until it ends." : "."));
         }
-        var full = j.Origin == "public" || ResultStore.ReturnPolicy == "all";
+        // var full = j.Origin == "public" || ResultStore.ReturnPolicy == "all"; // 261211Cl 変更前
+        var full = j.Origin == "public" || policy == "all";
         // var o = new JsonObject // 261211Cl 変更前 (私有の結果も要約を全部返していた)
         // {
         //     ["job_id"] = j.Id, ["state"] = j.State, ["disclosure"] = full ? "full" : "summary",
@@ -256,7 +306,8 @@ internal static class McpJobs
         // };
         // 261211Cl 変更 (利用者の CIF): 私有の結果は要約を白リストの欄だけにする (強度・指数・像の統計は返さない)
         var summary = full ? (JsonObject)j.Summary.DeepClone()
-            : new JsonObject([.. privateSummaryKeys.Where(k => j.Summary.ContainsKey(k)).Select(k => KeyValuePair.Create(k, j.Summary[k]?.DeepClone()))]);
+            // : new JsonObject([.. privateSummaryKeys.Where(k => j.Summary.ContainsKey(k)).Select(k => KeyValuePair.Create(k, j.Summary[k]?.DeepClone()))]); // 261211Cl 変更前
+            : new JsonObject([.. (policy == "strict" ? strictSummaryKeys : privateSummaryKeys).Where(k => j.Summary.ContainsKey(k)).Select(k => KeyValuePair.Create(k, j.Summary[k]?.DeepClone()))]); // 261211Cl 変更
         var o = new JsonObject
         {
             ["job_id"] = j.Id, ["state"] = j.State, ["disclosure"] = full ? "full" : "summary",
@@ -291,6 +342,7 @@ internal static class McpJobs
         var text = full ? (string)j.Summary["text"] ?? $"Job {j.Id} succeeded."
             : $"Job {j.Id} ({j.Tool}) succeeded. It was computed from a user file, so by the user's setting the images, tables and intensities stay on this computer, " +
               $"in the ReciPro MCP results folder (%LOCALAPPDATA%\\ReciPro\\Mcp\\jobs\\{j.Id}).";
-        return McpToolCatalog.Ok(o, text, InputImport.PrivateNotes(j.Notes, j.Origin), images);
+        // return McpToolCatalog.Ok(o, text, InputImport.PrivateNotes(j.Notes, j.Origin), images); // 261211Cl 変更前
+        return McpToolCatalog.Ok(o, text, InputImport.PrivateNotes(j.Notes, j.Origin, policy), images);
     }
 }

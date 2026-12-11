@@ -394,6 +394,99 @@ public class McpServerTests
         Assert.Equal("UNKNOWN_CRYSTAL_ID", (string)s.Call("simulate_saed", new JsonObject { ["crystal_id"] = "user:0123456789abcdef" })["structuredContent"]!["error"]!["code"]);
     }
 
+    /// <summary>261211Cl 追加 (codex2 査読 r_import): 私有の結晶の失敗・注記・strict の欄・保存先・パスと CIF の検査。応答は本文と構造化の両方と stderr を見る</summary>
+    [Fact]
+    public void ImportUserCifPrivacy()
+    {
+        using var s = new McpServerProcess();
+        s.Initialize();
+        var work = Path.Combine(s.Home, "work");
+        Directory.CreateDirectory(work);
+        void Policy(string v) => File.WriteAllText(Path.Combine(s.Home, "settings.json"), v == null ? "{}" : $"{{\"return_policy\":\"{v}\"}}");
+        const string nacl = "data_SecretBlock\n_chemical_name_mineral 'SecretName123'\n_cell_length_a 5.64\n_cell_length_b 5.64\n_cell_length_c 5.64\n" +
+            "_cell_angle_alpha 90\n_cell_angle_beta 90\n_cell_angle_gamma 90\n_symmetry_space_group_name_H-M 'F m -3 m'\n" +
+            "loop_\n_atom_site_label\n_atom_site_type_symbol\n_atom_site_fract_x\n_atom_site_fract_y\n_atom_site_fract_z\n_atom_site_U_iso_or_equiv\n" +
+            "SecretNa Na 0 0 0 0.01\nSecretCl Cl 0.5 0.5 0.5 0.01\n";
+        string W(string name, string text) { var f = Path.Combine(work, name); File.WriteAllText(f, text); return f; }
+        string Code(JsonNode r) => (string)r["structuredContent"]!["error"]!["code"];
+        var mine = W("nacl.cif", nacl);
+
+        // CIF の検査: ブロックの分け方 (複数行の文字列の中の data_・大文字・CR だけの改行)・空間群・元素・座標・格子
+        var multi = s.CallOk("import_input", new JsonObject { ["file_ref"] = W("multi.cif", ("data_first\n_publ_section_title\n;\ndata_fake\n_atom_site_fract_x\n_cell_length_a\n;\n\n" +
+            nacl.Replace("data_SecretBlock", "  DATA_SecretBlock")).Replace("\n", "\r")) });
+        Assert.Equal("CIF_BLOCK_CHOSEN", (string)multi["notes"]![0]!["code"]);
+        foreach (var (text, code) in new[]
+        {
+            ("global_\n" + nacl, "CIF_PARSE_FAILED"),
+            (nacl.Replace("_symmetry_space_group_name_H-M 'F m -3 m'", "_symmetry_Int_Tables_number 225"), "CIF_UNKNOWN_SPACE_GROUP"),
+            (nacl.Replace("SecretCl Cl", "Qq1 Qq"), "CIF_UNKNOWN_ELEMENT"),
+            (nacl.Replace("SecretCl Cl 0.5 0.5 0.5", "SecretCl Cl ? 0.5 0.5"), "CIF_INVALID_SITE"),
+            (nacl.Replace("_cell_angle_alpha 90", "_cell_angle_alpha 200"), "CIF_INVALID_CELL"),
+        })
+            Assert.Equal(code, Code(s.Call("import_input", new JsonObject { ["file_ref"] = W("bad.cif", text) })));
+        var cub = s.CallOk("import_input", new JsonObject { ["file_ref"] = W("cub.cif", nacl.Replace("_cell_length_b 5.64", "_cell_length_b 5.70")) });
+        Assert.Equal("CELL_ADJUSTED", (string)cub["notes"]![0]!["code"]);
+        Assert.Equal(5.64, (double)cub["cell_angstrom_degree"]![1]!, 6); // 計算に使う格子を返す
+
+        // パス: 別のデータの流れ・フォルダー・8 MiB を超えるファイル
+        Assert.Equal("INPUT_NOT_ALLOWED", Code(s.Call("import_input", new JsonObject { ["file_ref"] = mine + ":stream", ["kind"] = "cif" })));
+        Assert.Equal("INPUT_READ_FAILED", Code(s.Call("import_input", new JsonObject { ["file_ref"] = work, ["kind"] = "cif" })));
+        var big = Path.Combine(work, "big.cif");
+        File.WriteAllBytes(big, new byte[(8 << 20) + 1]);
+        Assert.Equal("INPUT_TOO_LARGE", Code(s.Call("import_input", new JsonObject { ["file_ref"] = big })));
+
+        // ID はファイルとブロックごと: 同じ中身の写しは同じ ID、1 行違うファイルは別の ID (先の ID の出所は変わらない)
+        var id = (string)s.CallOk("import_input", new JsonObject { ["file_ref"] = mine })["crystal_id"];
+        Assert.Equal(id, (string)s.CallOk("import_input", new JsonObject { ["file_ref"] = W("copy.cif", nacl) })["crystal_id"]);
+        Assert.NotEqual(id, (string)s.CallOk("import_input", new JsonObject { ["file_ref"] = W("other.cif", "# edited\n" + nacl) })["crystal_id"]);
+
+        // 失敗の文面: 全部を返す設定でなければ、本文・構造化の応答とも符号と定型の文だけ (反射の指数・基底の本数・field を返さない)。全文はローカルの error.json
+        foreach (var policy in new[] { null, "strict", "all" })
+        {
+            Policy(policy);
+            var start = s.CallOk("simulate_saed", new JsonObject { ["crystal_id"] = id, ["beams"] = 20, ["reflections"] = new JsonArray(A(9, 9, 9)) });
+            var job = (string)start["job_id"];
+            Assert.Equal(policy == "strict", start["model"] == null); // strict は開始の応答も ID と状態だけ
+            s.Wait(job);
+            var status = s.Call("job_status", new JsonObject { ["job_id"] = job });
+            var result = s.Call("job_result", new JsonObject { ["job_id"] = job });
+            foreach (var r in new[] { status, result })
+                Assert.Equal(policy == "all", r.ToJsonString().Contains("9 9 9"));
+            Assert.Equal(policy == "strict", status["structuredContent"]!["completed"] == null);
+            Assert.Equal(policy == "all", result["structuredContent"]!["error"]!["field"] != null);
+            Assert.Contains("9 9 9", File.ReadAllText(Path.Combine(s.Home, "jobs", job, "error.json")));
+        }
+
+        // 注記: by_origin では計算で選んだ指数・間隔を書かない。strict は符号だけ。要約の欄は strict で ID と経過の秒だけ
+        foreach (var policy in new[] { null, "strict", "all" })
+        {
+            Policy(policy);
+            var job = (string)s.CallOk("simulate_cbed", new JsonObject { ["crystal_id"] = id, ["zone"] = A(0, 0, 1), ["convergence_mrad"] = 12, ["thickness_nm"] = 50, ["beams"] = 30 })["job_id"];
+            Assert.Equal("succeeded", (string)s.Wait(job)["state"]);
+            var res = s.Call("job_result", new JsonObject { ["job_id"] = job });
+            var overlap = res["structuredContent"]!["notes"]!.AsArray().Single(n => (string)n!["code"] == "DISKS_OVERLAP")!;
+            Assert.Equal(policy == "all", ((string)overlap["message"]!).Contains("mrad apart"));
+            Assert.Equal(policy == "all", res.ToJsonString().Contains("mrad apart")); // 本文にも出ない
+            if (policy == "strict")
+            {
+                Assert.Equal("DISKS_OVERLAP", (string)overlap["message"]);
+                Assert.Equal(new[] { "crystal_id", "elapsed_s" }, res["structuredContent"]!["summary"]!.AsObject().Select(kv => kv.Key).Order());
+            }
+        }
+
+        // 保存先: 私有の結晶の CIF は公開の結晶と別のフォルダー。公開のファイルに私有の名前・ラベルは入らない
+        Policy("all");
+        var pub = (string)s.CallOk("crystal_structure", new JsonObject { ["crystal_id"] = s.ResolveId("halite") })["files"]!["cif"];
+        var priv = (string)s.CallOk("crystal_structure", new JsonObject { ["crystal_id"] = id })["files"]!["cif"];
+        Assert.NotEqual(Path.GetDirectoryName(pub), Path.GetDirectoryName(priv));
+        Assert.DoesNotContain("Secret", File.ReadAllText(pub));
+        Assert.Contains("SecretNa", File.ReadAllText(priv));
+        Policy(null);
+
+        // stderr にも私有の中身を書かない
+        Assert.DoesNotContain(s.StderrLines, l => l.Contains("Secret"));
+    }
+
     /// <summary>取り消した仕事は結果を返さない (前の成功の像も返さない)</summary>
     [Fact]
     public void CancelledJobReturnsNoResults()

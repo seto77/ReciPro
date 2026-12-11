@@ -117,6 +117,8 @@ Ergebnisse aus Ihren eigenen Dateien sind **privat**: ReciPro speichert sie auf 
 
 Unabhängig von der Einstellung werden die Dateien jeder Berechnung im unten genannten Ergebnisordner gespeichert, sodass Sie sie selbst öffnen können. Ein aus einer Datei gelesener Kristall bleibt verfügbar, solange die Sitzung des Assistenten dauert; lesen Sie die Datei in einer neuen Sitzung erneut.
 
+Schlägt eine Berechnung aus Ihrer eigenen Datei fehl, erhält der Assistent nur den Fehlercode (außer bei der Einstellung `all`); die vollständige Meldung steht in `error.json` im Ordner des Auftrags. Kann `settings.json` nicht gelesen werden oder enthält sie einen unbekannten Wert, gilt `strict`.
+
 ---
 
 ## Wo die Ergebnisse gespeichert werden

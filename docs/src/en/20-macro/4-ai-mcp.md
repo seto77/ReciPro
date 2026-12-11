@@ -117,6 +117,8 @@ Results computed from your own files are **private**: ReciPro saves them on your
 
 Whatever the setting, the files of every calculation are saved in the results folder below, so you can open them yourself. A crystal read from a file stays available while the assistant's session lasts; in a new session, read the file again.
 
+If a calculation from your own file fails, the assistant receives only the error code (unless the setting is `all`); the full message is in `error.json` in the job's folder. If `settings.json` cannot be read or has an unknown value, `strict` is used.
+
 ---
 
 ## Where the results are saved

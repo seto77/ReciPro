@@ -44,21 +44,31 @@ internal static class ResultStore
 
     public static string JobDirectory(string jobId) => Path.Combine(Home, "jobs", jobId);
 
-    /// <summary>return_policy (by_origin / all / strict)。設定ファイル (RECIPRO_MCP_HOME\settings.json) だけで変える (MCP からは変えられない)。返すたびに読む。
+    /// <summary>return_policy (by_origin / all / strict)。設定ファイル (RECIPRO_MCP_HOME\settings.json) だけで変える (MCP からは変えられない)。応答ごとに 1 回読む (呼ぶ側が値を渡し回す)。
     /// 261211Cl 変更 (作者の回答 12-11): strict を足した。利用者のファイルから作ったものについて、all = 全部、by_origin (既定) = 化学式・空間群・格子と計算の条件・寸法まで、
     /// strict = ID・由来・席の数・ADP の有無・注記の符号だけ。公開のデータだけの結果はどれでも全部</summary>
     public static string ReturnPolicy
     {
         get
         {
+            // 261211Cl 変更前 (codex2 査読 r_import: 読めないときは by_origin に戻っていた。strict の設定を書き換え中に読むと、その瞬間だけ化学式・格子が出る)
+            // try
+            // {
+            //     var path = Path.Combine(Home, "settings.json");
+            //     if (File.Exists(path) && JsonNode.Parse(File.ReadAllText(path))?["return_policy"]?.GetValue<string>() is var v && v is "all" or "strict") return v;
+            // }
+            // catch (Exception e) { Console.Error.WriteLine($"[recipro-mcp] settings.json: {e.Message}"); }
+            // return "by_origin";
+            // 261211Cl 変更: ファイルが無い・項目が無いときだけ既定 (by_origin)。ファイルが読めない・知らない値のときは安全側 (strict)
+            var path = Path.Combine(Home, "settings.json");
             try
             {
-                var path = Path.Combine(Home, "settings.json");
-                // if (File.Exists(path) && JsonNode.Parse(File.ReadAllText(path))?["return_policy"]?.GetValue<string>() == "all") return "all"; // 261211Cl 変更前
-                if (File.Exists(path) && JsonNode.Parse(File.ReadAllText(path))?["return_policy"]?.GetValue<string>() is var v && v is "all" or "strict") return v; // 261211Cl 変更
+                if (!File.Exists(path) || JsonNode.Parse(File.ReadAllText(path))?["return_policy"] is not { } node) return "by_origin";
+                if (node.GetValue<string>() is var v && v is "all" or "strict" or "by_origin") return v;
+                Console.Error.WriteLine("[recipro-mcp] settings.json: unknown return_policy; using strict.");
             }
-            catch (Exception e) { Console.Error.WriteLine($"[recipro-mcp] settings.json: {e.Message}"); }
-            return "by_origin";
+            catch (Exception e) { Console.Error.WriteLine($"[recipro-mcp] settings.json could not be read ({e.GetType().Name}); using strict."); }
+            return "strict";
         }
     }
 

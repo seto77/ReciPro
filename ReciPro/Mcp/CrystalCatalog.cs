@@ -190,7 +190,9 @@ internal static class CrystalCatalog
     internal static string ContentSha256(Crystal2 c)
     {
         var inv = CultureInfo.InvariantCulture;
-        string val(string text) => text == null ? "-" : Crystal2.Decompose(text, c.sym).Value.ToString("R", inv);
+        // string val(string text) => text == null ? "-" : Crystal2.Decompose(text, c.sym).Value.ToString("R", inv); // 261211Cl 変更前 (codex2 査読 r_import: 六方晶の分数の近似を格子・占有率・ADP にも当てていた → 違う値が同じ ID になりえた)
+        string val(string text) => text == null ? "-" : Crystal2.Decompose(text, false).Value.ToString("R", inv); // 261211Cl 変更: 分数の近似は座標だけ (計算と同じ)
+        string pos(string text) => text == null ? "-" : Crystal2.Decompose(text, c.sym).Value.ToString("R", inv); // 261211Cl 追加
         var sym = SymmetryStatic.Symmetries[c.sym];
         var sb = new StringBuilder();
         sb.Append("recipro-crystal-v1\n");
@@ -198,7 +200,8 @@ internal static class CrystalCatalog
         sb.Append("sg:").Append(sym.SpaceGroupHallStr).Append('|').Append(sym.SpaceGroupHMfullStr).Append('\n');
         var atoms = (c.atoms ?? []).Select(a => string.Join(';',
             $"Z={a.AtomNo}", $"sx={a.SubXray}", $"se={a.SubElectron}",
-            "pos=" + string.Join(',', (a.PositionTexts ?? []).Select(val)),
+            // "pos=" + string.Join(',', (a.PositionTexts ?? []).Select(val)), // 261211Cl 変更前
+            "pos=" + string.Join(',', (a.PositionTexts ?? []).Select(pos)), // 261211Cl 変更
             "occ=" + val(a.OccText), $"iso={a.IsIso}", $"U={a.IsU}", "b=" + val(a.IsoText),
             "aniso=" + (a.AnisoTexts == null ? "-" : string.Join(',', a.AnisoTexts.Select(val)))))
             .OrderBy(s => s, StringComparer.Ordinal);
@@ -261,9 +264,12 @@ internal static class CrystalCatalog
         return r;
     }
 
-    /// <summary>261211Cl 追加: 利用者のファイルの結晶を登録する (import_input)。crystal_id = user:&lt;内容のハッシュの先頭 16 桁&gt;。由来は user。
-    /// このプロセスの間だけ持つ (読み直しは import_input をもう一度)。注記は名前・原本の番号を書かない</summary>
-    internal static ResolvedCrystal RegisterUser(Crystal2 c, Crystal crystal, string source, string fileSha256, List<McpNote> notes)
+    /// <summary>261211Cl 追加: 利用者のファイルの結晶を登録する (import_input)。由来は user。
+    /// このプロセスの間だけ持つ (読み直しは import_input をもう一度)。注記は名前・原本の番号を書かない。
+    /// 261211Cl 変更 (codex2 査読 r_import): crystal_id = user:&lt;ファイルの SHA-256 とブロックの番号のハッシュの先頭 16 桁&gt;。
+    /// 内容のハッシュで ID を作ると、同じ構造を別のファイルから読んだときに既存の ID の出所・注記が黙って入れ替わっていた。同じ ID の 2 回目は最初の登録を返す</summary>
+    // internal static ResolvedCrystal RegisterUser(Crystal2 c, Crystal crystal, string source, string fileSha256, List<McpNote> notes) // 261211Cl 変更前
+    internal static ResolvedCrystal RegisterUser(Crystal2 c, Crystal crystal, string source, string fileSha256, int blockNumber, List<McpNote> notes)
     {
         var sha = ContentSha256(c);
         var (missing, total, _) = AdpStats(crystal);
@@ -279,10 +285,11 @@ internal static class CrystalCatalog
             notes.Add(new McpNote("ADP_SYMMETRIZED",
                 $"The anisotropic displacement parameters of {string.Join(", ", sym)} break the site symmetry in the file and were averaged over the site-symmetry operations.",
                 $"{string.Join(", ", sym)} の異方性変位パラメータがファイルで席の対称性を破っているため、席の対称操作で平均しました。"));
-        var id = $"user:{sha[..16]}";
-        var r = new ResolvedCrystal(id, "user", sha, c, null, "user", null, [.. notes], source, fileSha256);
-        resolved[id] = r; // 同じ内容をもう一度読んだら、新しい出所で置き換える
-        return r;
+        // var id = $"user:{sha[..16]}"; // 261211Cl 変更前 (3 行)
+        // var r = new ResolvedCrystal(id, "user", sha, c, null, "user", null, [.. notes], source, fileSha256);
+        // resolved[id] = r; // 同じ内容をもう一度読んだら、新しい出所で置き換える
+        var id = "user:" + Convert.ToHexStringLower(SHA256.HashData(Encoding.UTF8.GetBytes($"{fileSha256}#{blockNumber}")))[..16]; // 261211Cl 変更
+        return resolved.GetOrAdd(id, _ => new ResolvedCrystal(id, "user", sha, c, null, "user", null, [.. notes], source, fileSha256));
     }
 
     /// <summary>261211Cl 追加: crystal_id から結晶を引く。このプロセスで解決していなくても、住所から読み直して版 (ハッシュ) が合えば受ける (クライアントが前の接続の ID を使う場合)</summary>

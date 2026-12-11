@@ -117,6 +117,8 @@ Os resultados calculados a partir dos seus próprios arquivos são **privados**:
 
 Com qualquer configuração, os arquivos de cada cálculo são salvos na pasta de resultados abaixo, para que você mesmo possa abri-los. Um cristal lido de um arquivo fica disponível enquanto durar a sessão do assistente; em uma nova sessão, leia o arquivo de novo.
 
+Se um cálculo a partir do seu próprio arquivo falhar, o assistente recebe apenas o código do erro (exceto com a configuração `all`); a mensagem completa está em `error.json`, na pasta do trabalho. Se `settings.json` não puder ser lido ou tiver um valor desconhecido, `strict` é usado.
+
 ---
 
 ## Onde os resultados são salvos

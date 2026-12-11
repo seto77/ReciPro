@@ -117,6 +117,8 @@ Los resultados calculados a partir de sus propios archivos son **privados**: Rec
 
 Con cualquier ajuste, los archivos de cada cálculo se guardan en la carpeta de resultados de abajo, para que pueda abrirlos usted mismo. Un cristal leído de un archivo sigue disponible mientras dure la sesión del asistente; en una sesión nueva, vuelva a leer el archivo.
 
+Si falla un cálculo de su propio archivo, el asistente recibe solo el código del error (salvo con el ajuste `all`); el mensaje completo está en `error.json`, en la carpeta del trabajo. Si `settings.json` no se puede leer o tiene un valor desconocido, se usa `strict`.
+
 ---
 
 ## Dónde se guardan los resultados

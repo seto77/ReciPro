@@ -123,7 +123,8 @@ internal static class CbedCalculation
         var request = new Request(crystal, zoneIn, axis, upIn == null ? default : (upIn[0], upIn[1], upIn[2]), voltage, conv, step, division, beams, thicknesses, args.ToJson());
         var job = McpJobs.Start("simulate_cbed", crystal.Origin, (job, ct) => Run(request, notes, job, ct));
         var o = new JsonObject { ["job_id"] = job.Id, ["state"] = job.State, ["directions"] = directions, ["disk_pixels_across"] = division, ["thickness_points"] = thicknesses.Length };
-        return McpToolCatalog.Ok(o, $"Started job {job.Id} (CBED, {directions:#,0} incident directions, {thicknesses.Length} thickness point(s)). Poll job_status, then call job_result.");
+        // return McpToolCatalog.Ok(o, $"Started job {job.Id} (CBED, ...)"); // 261211Cl 変更前
+        return McpJobs.Started(job, o, $"Started job {job.Id} (CBED, {directions:#,0} incident directions, {thicknesses.Length} thickness point(s)). Poll job_status, then call job_result.");
     }
 
     /// <summary>計算の本体 (仕事の糸で動く)</summary>

@@ -65,7 +65,9 @@ internal static class CrystalStructure
              ("U11", "number", "Å^2"), ("U22", "number", "Å^2"), ("U33", "number", "Å^2"), ("U12", "number", "Å^2"), ("U13", "number", "Å^2"), ("U23", "number", "Å^2")], rows);
 
         // ファイル (内容が同じなら同じフォルダ。既にあれば書かない)
-        var dir = Path.Combine(ResultStore.Home, "structures", r.ContentSha256[..16]);
+        // var dir = Path.Combine(ResultStore.Home, "structures", r.ContentSha256[..16]); // 261211Cl 変更前 (codex2 査読 r_import: 計算の値が同じで名前・ラベルの違う公開と私有の結晶が同じフォルダーを使い、公開の応答が私有のファイルを指しえた)
+        var dirName = r.Origin == "user" ? "user_" + r.CrystalId["user:".Length..] : r.ContentSha256[..16]; // 261211Cl 変更: 私有は別のフォルダー (crystal_id ごと)
+        var dir = Path.Combine(ResultStore.Home, "structures", dirName);
         var cifPath = Path.Combine(dir, "structure.cif");
         var csvPath = Path.Combine(dir, "atoms.csv");
         if (!File.Exists(cifPath))
@@ -74,8 +76,10 @@ internal static class CrystalStructure
             ResultStore.WriteCsv(dir, "atoms", table, "atoms.csv");
 
         // 261211Cl 追加 (利用者の CIF): 私有の結晶は、全部を返す設定でなければ原子の表・ファイルの場所を返さない (ファイルはローカルに書く)
-        if (r.Origin == "user" && ResultStore.ReturnPolicy != "all")
-            return InputImport.Respond(r, c, $" The atom table and a CIF are saved on this computer (ReciPro MCP folder, structures\\{r.ContentSha256[..16]}).");
+        // if (r.Origin == "user" && ResultStore.ReturnPolicy != "all") // 261211Cl 変更前 (2 行)
+        //     return InputImport.Respond(r, c, $" The atom table and a CIF are saved on this computer (ReciPro MCP folder, structures\\{r.ContentSha256[..16]}).");
+        if (r.Origin == "user" && ResultStore.ReturnPolicy is var policy && policy != "all") // 261211Cl 変更: 設定は 1 回だけ読む
+            return InputImport.Respond(r, c, policy, $" The atom table and a CIF are saved on this computer (ReciPro MCP folder, structures\\{dirName}).");
 
         var name = r.Record.name?.Trim();
         var o2 = new JsonObject

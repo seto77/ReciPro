@@ -171,7 +171,8 @@ internal static class HaadfCalculation
             pixels, pixel, defocus, cs, source, args.ToJson());
         var job = McpJobs.Start("simulate_haadf", crystal.Origin, (job, ct) => Run(request, notes, job, ct));
         var o = new JsonObject { ["job_id"] = job.Id, ["state"] = job.State, ["probe_grid_across"] = division, ["image_pixels"] = new JsonArray(pixels, pixels), ["thickness_points"] = thicknesses.Length };
-        return McpToolCatalog.Ok(o, $"Started job {job.Id} (HAADF-STEM, {pixels} x {pixels} pixels, {thicknesses.Length} thickness point(s)). This may take minutes. Poll job_status, then call job_result.");
+        // return McpToolCatalog.Ok(o, $"Started job {job.Id} (HAADF-STEM, ...)"); // 261211Cl 変更前
+        return McpJobs.Started(job, o, $"Started job {job.Id} (HAADF-STEM, {pixels} x {pixels} pixels, {thicknesses.Length} thickness point(s)). This may take minutes. Poll job_status, then call job_result.");
     }
 
     /// <summary>計算の本体 (仕事の糸で動く)</summary>
