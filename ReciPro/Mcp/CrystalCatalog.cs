@@ -223,7 +223,9 @@ internal static class CrystalCatalog
         var notes = new List<McpNote>(m?.Notes ?? []);
         var num = baseKey.StartsWith("amcsd:", StringComparison.Ordinal) ? baseKey[6..] : baseKey;
         // if (c.ToCrystal().Atoms.All(a => a.Dsf.IsZero)) // 261211Cl 変更前: 値の無い B は NaN で、IsZero が false になり注記が出なかった
-        var (missing, total, _) = AdpStats(c.ToCrystal());
+        // var (missing, total, _) = AdpStats(c.ToCrystal()); // 261211Cl 変更前
+        var crystal = c.ToCrystal(); // 261211Cl 変更: 席の対称化の有無も見るので 1 回だけ作る
+        var (missing, total, _) = AdpStats(crystal);
         if (missing == total)
             notes.Add(new McpNote("ADP_MISSING",
                 $"{c.name} (AMCSD {num}) has no atomic displacement parameters (Debye–Waller factors); dynamical intensities are computed for a static lattice (B = 0), which overestimates high-angle reflections.",
@@ -236,6 +238,16 @@ internal static class CrystalCatalog
             notes.Add(new McpNote("MODEL_STRUCTURE",
                 $"{c.name} (AMCSD {num}) is a hypothetical or model structure, not a measured one: {entry.RecordNotes}",
                 $"{c.name} (AMCSD {num}) は測定ではなく、仮想・モデルの構造です: {entry.RecordNotes}"));
+        // 261211Cl 追加: 原本の異方性 ADP の誤りを読み込みで直した (列の順・0 と書かれた従属の成分・別の席の値)
+        if (c.note?.Contains("ReciPro: ", StringComparison.Ordinal) == true)
+            notes.Add(new McpNote("ADP_REPAIRED",
+                $"{c.name} (AMCSD {num}): the anisotropic displacement parameters in the source record are inconsistent with the site symmetry and were repaired on reading. {c.note}",
+                $"{c.name} (AMCSD {num}): 原本の異方性変位パラメータが席の対称性と合わないため、読み込みで直しました (列の順・0 と書かれた従属の成分・別の席の値のいずれか)。"));
+        // 261211Cl 追加: 席の対称性を 5 % を超えて破る異方性 ADP を、席の対称操作で平均した
+        if (crystal.Atoms.Where(a => a.AdpSymmetrized).Select(a => a.Label).ToArray() is { Length: > 0 } sym)
+            notes.Add(new McpNote("ADP_SYMMETRIZED",
+                $"{c.name} (AMCSD {num}): the anisotropic displacement parameters of {string.Join(", ", sym)} break the site symmetry in the source record and were averaged over the site-symmetry operations.",
+                $"{c.name} (AMCSD {num}): {string.Join(", ", sym)} の異方性変位パラメータが原本で席の対称性を破っているため、席の対称操作で平均しました。"));
         var r = new ResolvedCrystal($"{recordKey}@{sha[..16]}", recordKey, sha, c, m, "public", entry, [.. notes]);
         resolved.TryAdd(r.CrystalId, r);
         return r;
