@@ -9,7 +9,7 @@ title: Cálculos a partir de assistentes de IA (MCP)
 `ReciPro.exe --mcp` inicia o ReciPro como **servidor MCP** (Model Context Protocol, o padrão aberto com que assistentes de IA chamam ferramentas externas). Depois de registrado, um assistente como **Claude Code**, **Claude Desktop** ou **Codex** pode executar os cálculos do ReciPro por você e mostrar os resultados no chat.
 
 - A janela do ReciPro não precisa estar aberta. O assistente inicia seu próprio processo do ReciPro (sem janela) e o encerra no fim da sessão.
-- Esta é uma **prévia**. A primeira versão calcula **padrões SAED dinâmicos** (método de ondas de Bloch) e sua **dependência com a espessura** para alguns **cristais padrão**. Outros cálculos virão.
+- Esta é uma **prévia**. A primeira versão calcula **padrões SAED dinâmicos** (método de ondas de Bloch) e sua **dependência com a espessura** para os cristais do banco de dados **AMCSD** incluído (cerca de 22 000 registros). Outros cálculos virão.
 
 ---
 
@@ -79,13 +79,13 @@ Outros clientes MCP funcionam da mesma forma: o comando é `ReciPro.exe` e o ún
 
 | Ferramenta | O que faz |
 |------------|-----------|
-| `resolve_crystal` | Encontra um cristal pelo nome ou fórmula (inglês ou japonês, p. ex. "quartz", "石英", "SiO2") e devolve um `crystal_id`. |
+| `resolve_crystal` | Encontra um cristal e devolve um `crystal_id`: os cristais padrão pelo nome (inglês ou japonês, p. ex. "quartz", "石英") e todo o banco de dados AMCSD incluído (cerca de 22 000 registros) pelo nome do mineral em inglês ("corundum"), fórmula química ("Mg2SiO4") ou número do registro ("amcsd:0000501"). |
 | `simulate_saed` | Inicia um cálculo SAED dinâmico: eixo de zona (três ou quatro índices, p. ex. [0001]), tensão de aceleração (padrão 200 kV), número de feixes (padrão 240) e uma espessura ou uma série (início, fim, passo; até 1001 pontos). |
 | `job_status` | Informa o andamento de um cálculo. |
 | `job_cancel` | Cancela um cálculo. |
 | `job_result` | Devolve as figuras, o resumo e a tabela de um cálculo concluído. |
 
-**Cristais nesta versão**: quartzo (dextrógiro por padrão; levógiro a pedido) e silício. Cada resposta traz o registro (número AMCSD), a referência bibliográfica e as condições (temperatura, fator de Debye–Waller). Ainda não é possível usar cristais próprios.
+**Cristais**: os cristais padrão quartzo (dextrógiro por padrão; levógiro a pedido) e silício, e todos os registros do banco de dados AMCSD incluído. Quando uma fase tem muitos registros, o ReciPro recomenda um (uma estrutura medida próxima das condições ambiente, ou da temperatura ou pressão indicadas, com parâmetros de deslocamento) e lista os demais; uma fórmula com várias fases, como SiO2, dá um candidato por fase para escolher. Cada resposta traz o registro (número AMCSD), a referência bibliográfica e as condições. Se um registro não tem parâmetros de deslocamento (fatores de Debye–Waller), informa-se que é usado B = 0. Ainda não é possível usar cristais próprios.
 
 Uma entrada errada não é adivinhada: um eixo de zona inválido, um plano «para cima» fora da zona ou uma série de espessuras cujo passo não divide o intervalo volta como erro com o campo e uma sugestão, e o assistente pode corrigi-lo.
 

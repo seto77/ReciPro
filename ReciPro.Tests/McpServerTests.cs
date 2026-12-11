@@ -182,6 +182,57 @@ public class McpServerTests
         Assert.Equal(s.ResolveId("石英"), s2.ResolveId("quartz"));
     }
 
+    /// <summary>261211Cl 追加: 同梱の AMCSD 全体の検索 (鉱物名・化学式・住所・条件の指定・綴りの誤り)。
+    /// 温度因子の無いレコードは注記 ADP_MISSING を付け、SAED の結果にも同じ注記が届く</summary>
+    [Fact]
+    public void ResolveSearchesWholeAmcsd()
+    {
+        using var s = new McpServerProcess();
+        s.Initialize();
+        // 鉱物名: 1 つの相に多くのレコード。推すのは変位パラメータのある測定の構造で、選んだ理由を notes で伝える
+        var r = s.CallOk("resolve_crystal", new JsonObject { ["query"] = "Corundum" });
+        Assert.Equal("exact", (string)r["resolution"]);
+        Assert.Equal("name", (string)r["match"]);
+        Assert.True((int)r["records_in_phase"]! > 10);
+        Assert.All(r["candidates"]!.AsArray(), c => Assert.Equal("Corundum", (string)c!["name"]));
+        Assert.NotEqual("none", (string)r["candidates"]![0]!["adp"]);
+        Assert.Contains(r["notes"]!.AsArray(), n => (string)n!["code"] == "RECORD_CHOSEN");
+        // 化学式: 複数の相 (多形) は ambiguous で、相ごとに 1 件
+        r = s.CallOk("resolve_crystal", new JsonObject { ["query"] = "Mg2SiO4" });
+        Assert.Equal("ambiguous", (string)r["resolution"]);
+        var names = r["candidates"]!.AsArray().Select(c => (string)c!["name"]).ToList();
+        Assert.Contains("Forsterite", names);
+        Assert.Contains("Ringwoodite", names);
+        Assert.Equal(names.Count, names.Distinct().Count());
+        // 化学式の標準 (石英) は相の代表で先頭に立つ
+        r = s.CallOk("resolve_crystal", new JsonObject { ["query"] = "SiO2", ["limit"] = 10 });
+        Assert.Equal("amcsd:0006362", (string)r["candidates"]![0]!["record_key"]);
+        Assert.Contains(r["candidates"]!.AsArray(), c => (string)c!["name"] == "Coesite");
+        // 住所
+        r = s.CallOk("resolve_crystal", new JsonObject { ["query"] = "amcsd:0000501" });
+        Assert.Equal("exact", (string)r["resolution"]);
+        Assert.Equal("Periclase", (string)r["candidates"]![0]!["name"]);
+        // 温度の指定: 近い条件のレコードが先
+        r = s.CallOk("resolve_crystal", new JsonObject { ["query"] = "periclase", ["temperature_k"] = 1000 });
+        Assert.InRange((double)r["candidates"]![0]!["temperature_k"]!, 900, 1100);
+        // 同じ名前の高圧相 (Silicon の Ia-3 など) は、相で多い空間群の後ろ
+        r = s.CallOk("resolve_crystal", new JsonObject { ["query"] = "Si", ["limit"] = 3 });
+        Assert.All(r["candidates"]!.AsArray(), c => Assert.Equal(227, (int)c!["space_group_number"]!));
+        // 綴りの誤り
+        r = s.CallOk("resolve_crystal", new JsonObject { ["query"] = "corrundum" });
+        Assert.Equal("not_found", (string)r["resolution"]);
+        Assert.Contains("Corundum", r["did_you_mean"]!.AsArray().Select(x => (string)x!));
+
+        // 温度因子の無いレコード (Si の構造の元 AMCSD 0012843) → 解決と SAED の両方に ADP_MISSING
+        r = s.CallOk("resolve_crystal", new JsonObject { ["query"] = "amcsd:0012843" });
+        Assert.Equal("none", (string)r["candidates"]![0]!["adp"]);
+        Assert.Contains(r["notes"]!.AsArray(), n => (string)n!["code"] == "ADP_MISSING");
+        var jobId = (string)s.CallOk("simulate_saed", new JsonObject { ["crystal_id"] = (string)r["candidates"]![0]!["crystal_id"], ["beams"] = 60 })["job_id"];
+        Assert.Equal("succeeded", (string)s.Wait(jobId)["state"]);
+        var sc = s.CallOk("job_result", new JsonObject { ["job_id"] = jobId });
+        Assert.Contains(sc["notes"]!.AsArray(), n => (string)n!["code"] == "ADP_MISSING");
+    }
+
     /// <summary>取り消した仕事は結果を返さない (前の成功の像も返さない)</summary>
     [Fact]
     public void CancelledJobReturnsNoResults()

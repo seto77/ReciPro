@@ -63,7 +63,8 @@ internal static class SaedCalculation
     static ModelContextProtocol.Protocol.CallToolResult Start(McpArgs args)
     {
         var crystal = CrystalCatalog.Get(args.String("crystal_id", 1, 160, required: true));
-        var notes = new List<McpNote>(crystal.Material?.Notes ?? []);
+        // var notes = new List<McpNote>(crystal.Material?.Notes ?? []); // 261211Cl 変更前
+        var notes = new List<McpNote>(crystal.Notes); // 261211Cl: 標準の表の注記に加え、AMCSD のレコードの注記 (変位パラメータ無し・モデルの構造)
         var defaults = new List<string>();
 
         // 方位
@@ -324,8 +325,10 @@ internal static class SaedCalculation
             ["inputs"] = new JsonObject
             {
                 ["crystal_id"] = q.Crystal.CrystalId, ["record_key"] = q.Crystal.RecordKey, ["content_sha256"] = q.Crystal.ContentSha256,
-                ["source"] = "AMCSD.cdb4 (bundled)", ["citation"] = q.Crystal.Material?.Citation,
-                ["temperature_k"] = q.Crystal.Material?.TemperatureK, ["pressure_gpa"] = q.Crystal.Material?.PressureGpa,
+                // ["source"] = "AMCSD.cdb4 (bundled)", ["citation"] = q.Crystal.Material?.Citation, // 261211Cl 変更前
+                // ["temperature_k"] = q.Crystal.Material?.TemperatureK, ["pressure_gpa"] = q.Crystal.Material?.PressureGpa,
+                ["source"] = "AMCSD.cdb4 (bundled)", ["citation"] = q.Crystal.Citation, // 261211Cl: AMCSD のレコードは著者・誌名から
+                ["temperature_k"] = q.Crystal.TemperatureK, ["pressure_gpa"] = q.Crystal.PressureGpa,
                 ["handedness"] = q.Crystal.Material?.Handedness,
             },
             ["provenance"] = new JsonObject { ["origin"] = q.Crystal.Origin },

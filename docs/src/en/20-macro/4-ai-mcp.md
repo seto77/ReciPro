@@ -9,7 +9,7 @@ title: Calculations from AI assistants (MCP)
 `ReciPro.exe --mcp` starts ReciPro as an **MCP server** (Model Context Protocol, the open standard by which AI assistants call outside tools). Once it is registered, an assistant such as **Claude Code**, **Claude Desktop** or **Codex** can run ReciPro's calculations for you and show the results in the chat.
 
 - The ReciPro window does not need to be open. The assistant starts its own ReciPro process (no window) and ends it when the session ends.
-- This is a **preview**. The first version can compute **dynamical SAED patterns** (Bloch-wave method) and their **thickness dependence** for a few **standard crystals**. More calculations will follow.
+- This is a **preview**. The first version can compute **dynamical SAED patterns** (Bloch-wave method) and their **thickness dependence** for the crystals of the bundled **AMCSD database** (about 22,000 records). More calculations will follow.
 
 ---
 
@@ -79,13 +79,13 @@ Other MCP clients work the same way: the command is `ReciPro.exe` and the only a
 
 | Tool | What it does |
 |------|--------------|
-| `resolve_crystal` | Finds a crystal by name or formula (English or Japanese, e.g. "quartz", "石英", "SiO2") and returns a `crystal_id`. |
+| `resolve_crystal` | Finds a crystal and returns a `crystal_id`: the standard crystals by name (English or Japanese, e.g. "quartz", "石英"), and the whole bundled AMCSD database (about 22,000 records) by English mineral name ("corundum"), chemical formula ("Mg2SiO4") or record number ("amcsd:0000501"). |
 | `simulate_saed` | Starts a dynamical SAED calculation: zone axis (three or four indices, e.g. [0001]), accelerating voltage (default 200 kV), number of beams (default 240), and one thickness or a series (start, stop, step; up to 1001 points). |
 | `job_status` | Reports the progress of a calculation. |
 | `job_cancel` | Cancels a calculation. |
 | `job_result` | Returns the figures, the summary and the table of a finished calculation. |
 
-**Crystals in this version**: quartz (right-handed by default; left-handed on request) and silicon. Each answer carries the record (AMCSD number), the literature reference and the conditions (temperature, Debye–Waller factor). Crystals of your own cannot be used yet.
+**Crystals**: the standard crystals quartz (right-handed by default; left-handed on request) and silicon, and every record of the bundled AMCSD database. When a phase has many records, ReciPro recommends one (a measured structure near room conditions, or near a temperature or pressure you give, with displacement parameters) and lists the others; a formula with several phases, such as SiO2, gives one candidate per phase to choose from. Each answer carries the record (AMCSD number), the literature reference and the conditions. If a record has no displacement parameters (Debye–Waller factors), you are told that B = 0 is used. Crystals of your own cannot be used yet.
 
 Wrong input is not guessed at: an invalid zone axis, an "up" plane not in the zone, or a thickness series whose step does not divide the range comes back as an error with the field and a suggestion, and the assistant can correct it.
 

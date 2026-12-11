@@ -9,7 +9,7 @@ title: Berechnungen aus KI-Assistenten (MCP)
 `ReciPro.exe --mcp` startet ReciPro als **MCP-Server** (Model Context Protocol, der offene Standard, über den KI-Assistenten externe Werkzeuge aufrufen). Nach der Registrierung kann ein Assistent wie **Claude Code**, **Claude Desktop** oder **Codex** Berechnungen von ReciPro für Sie ausführen und die Ergebnisse im Chat zeigen.
 
 - Das ReciPro-Fenster muss nicht geöffnet sein. Der Assistent startet einen eigenen ReciPro-Prozess (ohne Fenster) und beendet ihn am Ende der Sitzung.
-- Dies ist eine **Vorschau**. Die erste Version berechnet **dynamische SAED-Muster** (Bloch-Wellen-Methode) und ihre **Dickenabhängigkeit** für einige **Standardkristalle**. Weitere Berechnungen folgen.
+- Dies ist eine **Vorschau**. Die erste Version berechnet **dynamische SAED-Muster** (Bloch-Wellen-Methode) und ihre **Dickenabhängigkeit** für die Kristalle der mitgelieferten **AMCSD-Datenbank** (etwa 22 000 Datensätze). Weitere Berechnungen folgen.
 
 ---
 
@@ -79,13 +79,13 @@ Andere MCP-Clients funktionieren genauso: Der Befehl ist `ReciPro.exe`, das einz
 
 | Werkzeug | Funktion |
 |----------|----------|
-| `resolve_crystal` | Sucht einen Kristall nach Name oder Formel (Englisch oder Japanisch, z. B. "quartz", "石英", "SiO2") und gibt eine `crystal_id` zurück. |
+| `resolve_crystal` | Sucht einen Kristall und gibt eine `crystal_id` zurück: die Standardkristalle nach Name (Englisch oder Japanisch, z. B. "quartz", "石英") und die gesamte mitgelieferte AMCSD-Datenbank (etwa 22 000 Datensätze) nach englischem Mineralnamen ("corundum"), chemischer Formel ("Mg2SiO4") oder Datensatznummer ("amcsd:0000501"). |
 | `simulate_saed` | Startet eine dynamische SAED-Berechnung: Zonenachse (drei oder vier Indizes, z. B. [0001]), Beschleunigungsspannung (Standard 200 kV), Anzahl der Strahlen (Standard 240) und eine Dicke oder eine Reihe (Anfang, Ende, Schritt; bis zu 1001 Punkte). |
 | `job_status` | Meldet den Fortschritt einer Berechnung. |
 | `job_cancel` | Bricht eine Berechnung ab. |
 | `job_result` | Gibt die Abbildungen, die Zusammenfassung und die Tabelle einer abgeschlossenen Berechnung zurück. |
 
-**Kristalle in dieser Version**: Quarz (standardmäßig rechtshändig; linkshändig auf Wunsch) und Silizium. Jede Antwort enthält den Datensatz (AMCSD-Nummer), die Literaturangabe und die Bedingungen (Temperatur, Debye-Waller-Faktor). Eigene Kristalle können noch nicht verwendet werden.
+**Kristalle**: die Standardkristalle Quarz (standardmäßig rechtshändig; linkshändig auf Wunsch) und Silizium sowie jeder Datensatz der mitgelieferten AMCSD-Datenbank. Hat eine Phase viele Datensätze, empfiehlt ReciPro einen (eine gemessene Struktur nahe Raumbedingungen oder nahe einer angegebenen Temperatur bzw. einem angegebenen Druck, mit Auslenkungsparametern) und listet die übrigen auf; eine Formel mit mehreren Phasen wie SiO2 liefert je Phase einen Kandidaten zur Auswahl. Jede Antwort enthält den Datensatz (AMCSD-Nummer), die Literaturangabe und die Bedingungen. Hat ein Datensatz keine Auslenkungsparameter (Debye-Waller-Faktoren), wird mitgeteilt, dass B = 0 verwendet wird. Eigene Kristalle können noch nicht verwendet werden.
 
 Falsche Eingaben werden nicht erraten: Eine ungültige Zonenachse, eine „obere“ Ebene, die nicht in der Zone liegt, oder eine Dickenreihe, deren Schritt den Bereich nicht teilt, kommt als Fehler mit dem betroffenen Feld und einem Vorschlag zurück, und der Assistent kann sie korrigieren.
 

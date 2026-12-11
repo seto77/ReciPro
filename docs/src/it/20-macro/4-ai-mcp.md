@@ -9,7 +9,7 @@ title: Calcoli da assistenti IA (MCP)
 `ReciPro.exe --mcp` avvia ReciPro come **server MCP** (Model Context Protocol, lo standard aperto con cui gli assistenti IA richiamano strumenti esterni). Una volta registrato, un assistente come **Claude Code**, **Claude Desktop** o **Codex** può eseguire i calcoli di ReciPro al posto tuo e mostrare i risultati nella chat.
 
 - Non serve tenere aperta la finestra di ReciPro. L'assistente avvia un proprio processo ReciPro (senza finestra) e lo chiude a fine sessione.
-- Questa è un'**anteprima**. La prima versione calcola **figure SAED dinamiche** (metodo delle onde di Bloch) e la loro **dipendenza dallo spessore** per alcuni **cristalli standard**. Altri calcoli seguiranno.
+- Questa è un'**anteprima**. La prima versione calcola **figure SAED dinamiche** (metodo delle onde di Bloch) e la loro **dipendenza dallo spessore** per i cristalli del database **AMCSD** incluso (circa 22 000 record). Altri calcoli seguiranno.
 
 ---
 
@@ -79,13 +79,13 @@ Gli altri client MCP funzionano allo stesso modo: il comando è `ReciPro.exe` e 
 
 | Strumento | Che cosa fa |
 |-----------|-------------|
-| `resolve_crystal` | Trova un cristallo per nome o formula (inglese o giapponese, ad es. "quartz", "石英", "SiO2") e restituisce un `crystal_id`. |
+| `resolve_crystal` | Trova un cristallo e restituisce un `crystal_id`: i cristalli standard per nome (inglese o giapponese, ad es. "quartz", "石英") e l'intero database AMCSD incluso (circa 22 000 record) per nome inglese del minerale ("corundum"), formula chimica ("Mg2SiO4") o numero di record ("amcsd:0000501"). |
 | `simulate_saed` | Avvia un calcolo SAED dinamico: asse di zona (tre o quattro indici, ad es. [0001]), tensione di accelerazione (predefinita 200 kV), numero di fasci (predefinito 240) e uno spessore o una serie (inizio, fine, passo; fino a 1001 punti). |
 | `job_status` | Riporta l'avanzamento di un calcolo. |
 | `job_cancel` | Annulla un calcolo. |
 | `job_result` | Restituisce le figure, il riepilogo e la tabella di un calcolo concluso. |
 
-**Cristalli in questa versione**: quarzo (destrorso per impostazione predefinita; sinistrorso su richiesta) e silicio. Ogni risposta riporta il record (numero AMCSD), il riferimento bibliografico e le condizioni (temperatura, fattore di Debye–Waller). Non è ancora possibile usare cristalli propri.
+**Cristalli**: i cristalli standard quarzo (destrorso per impostazione predefinita; sinistrorso su richiesta) e silicio, e ogni record del database AMCSD incluso. Quando una fase ha molti record, ReciPro ne consiglia uno (una struttura misurata vicina alle condizioni ambiente, o alla temperatura o pressione indicate, con parametri di spostamento) ed elenca gli altri; una formula con più fasi, come SiO2, fornisce un candidato per fase tra cui scegliere. Ogni risposta riporta il record (numero AMCSD), il riferimento bibliografico e le condizioni. Se un record non ha parametri di spostamento (fattori di Debye–Waller), viene segnalato che si usa B = 0. Non è ancora possibile usare cristalli propri.
 
 Un input errato non viene indovinato: un asse di zona non valido, un piano «verso l'alto» non appartenente alla zona o una serie di spessori il cui passo non divide l'intervallo tornano come errore con il campo e un suggerimento, e l'assistente può correggerli.
 
