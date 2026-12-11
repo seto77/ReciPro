@@ -554,6 +554,59 @@ public class Macro : MacroBase
         [Help("Gets the International Tables space-group number (1-230) of the current crystal.")]
         public int SpaceGroupNumber => main.Crystal.Symmetry.SpaceGroupNumber;
 
+        #region 261211Cl 追加: 結晶の幾何 (計算は CrystalGeometry に 1 か所。MCP の crystal_geometry と同じ値)
+        [Help("Gets the d-spacing of the plane (h k l) of the current crystal in angstroms.", "int h, int k, int l")]
+        public double GetDSpacingInAng(int h, int k, int l) => 10 / CrystalGeometry.G(main.Crystal, (h, k, l)).Length;
+
+        [Help("Gets the angle in degrees between the normals of the planes (h1 k1 l1) and (h2 k2 l2) of the current crystal (0 = parallel, 180 = antiparallel).", "int h1, int k1, int l1, int h2, int k2, int l2")]
+        public double GetAngleBetweenPlanes(int h1, int k1, int l1, int h2, int k2, int l2)
+            => CrystalGeometry.AngleDeg(CrystalGeometry.G(main.Crystal, (h1, k1, l1)), CrystalGeometry.G(main.Crystal, (h2, k2, l2)));
+
+        [Help("Gets the angle in degrees between the directions [u1 v1 w1] and [u2 v2 w2] of the current crystal.", "int u1, int v1, int w1, int u2, int v2, int w2")]
+        public double GetAngleBetweenAxes(int u1, int v1, int w1, int u2, int v2, int w2)
+            => CrystalGeometry.AngleDeg(CrystalGeometry.R(main.Crystal, (u1, v1, w1)), CrystalGeometry.R(main.Crystal, (u2, v2, w2)));
+
+        [Help("Gets the angle in degrees between the normal of the plane (h k l) and the direction [u v w] of the current crystal (90 = the direction lies in the plane).", "int h, int k, int l, int u, int v, int w")]
+        public double GetAngleBetweenPlaneAndAxis(int h, int k, int l, int u, int v, int w)
+            => CrystalGeometry.AngleDeg(CrystalGeometry.G(main.Crystal, (h, k, l)), CrystalGeometry.R(main.Crystal, (u, v, w)));
+
+        [Help("Gets the zone axis [u, v, w] = (h1 k1 l1) x (h2 k2 l2) of two planes, as the smallest integers; [0, 0, 0] if the planes are parallel.", "int h1, int k1, int l1, int h2, int k2, int l2")]
+        public int[] GetZoneAxis(int h1, int k1, int l1, int h2, int k2, int l2)
+        {
+            var (u, v, w) = CrystalGeometry.Cross((h1, k1, l1), (h2, k2, l2));
+            return [u, v, w];
+        }
+
+        [Help("Gets the plane (h, k, l) = [u1 v1 w1] x [u2 v2 w2] that contains two directions, as the smallest integers; [0, 0, 0] if the directions are parallel.", "int u1, int v1, int w1, int u2, int v2, int w2")]
+        public int[] GetPlaneOfAxes(int u1, int v1, int w1, int u2, int v2, int w2)
+        {
+            var (h, k, l) = CrystalGeometry.Cross((u1, v1, w1), (u2, v2, w2));
+            return [h, k, l];
+        }
+
+        [Help("Gets the planes equivalent to (h k l) under the Laue class of the current crystal (point group plus inversion) as an array of [h, k, l]; its length is the multiplicity.", "int h, int k, int l")]
+        public int[][] GetEquivalentPlanes(int h, int k, int l) => [.. CrystalGeometry.EquivalentPlanes(main.Crystal, (h, k, l)).Select(p => new[] { p.H, p.K, p.L })];
+
+        [Help("Gets the directions equivalent to [u v w] under the Laue class of the current crystal (point group plus inversion) as an array of [u, v, w].", "int u, int v, int w")]
+        public int[][] GetEquivalentAxes(int u, int v, int w) => [.. CrystalGeometry.EquivalentAxes(main.Crystal, (u, v, w)).Select(d => new[] { d.U, d.V, d.W })];
+
+        [Help("Gets the extinction rule of the space group that forbids the reflection (h k l), or an empty string if the reflection is allowed.", "int h, int k, int l")]
+        public string GetExtinctionRule(int h, int k, int l) => CrystalGeometry.ExtinctionRule(main.Crystal, (h, k, l)) ?? "";
+
+        [Help("Gets the kinematical structure factor of (h k l) of the current crystal as [amplitude, phase in degrees], including the displacement parameters. " +
+            "source = 'electron' (amplitude in angstroms; Kirkland factors for neutral atoms, Peng for ions) or 'xray' (amplitude in electrons, without anomalous dispersion).", "int h, int k, int l, string source")]
+        public double[] GetStructureFactor(int h, int k, int l, string source = "electron")
+        {
+            var f = CrystalGeometry.StructureFactor(main.Crystal, (h, k, l), source?.ToLowerInvariant() switch
+            {
+                "electron" => WaveSource.Electron,
+                "xray" or "x-ray" => WaveSource.Xray,
+                _ => throw new ArgumentException("source must be 'electron' or 'xray'."),
+            });
+            return [f.Magnitude, f.Magnitude > 1e-10 ? f.Phase * 180 / Math.PI : 0];
+        }
+        #endregion
+
         [Help("Gets whether a pending crystal draft (started by BeginCreate(), BeginEdit(), or LoadCifText()) is open.")]
         public bool HasPending => pending != null;
 

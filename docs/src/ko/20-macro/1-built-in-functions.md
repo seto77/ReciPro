@@ -34,6 +34,15 @@ ReciPro 매크로에서 사용할 수 있는 클래스와 함수의 전체 레�
 | `Crystal.SpaceGroupName` | 공간군의 Hermann–Mauguin 기호(설정이 여러 개인 군에서는 `:2`, `:H` 등의 설정 접미사 포함) |
 | `Crystal.SpaceGroupNumber` | International Tables 공간군 번호(1–230) |
 | `Crystal.HasPending` | pending 초안이 열려 있는지 |
+| `Crystal.GetDSpacingInAng(h, k, l)` | (hkl)의 면간 거리 (Å) |
+| `Crystal.GetAngleBetweenPlanes(h1, k1, l1, h2, k2, l2)` | 두 면의 법선이 이루는 각 (도. 180은 반평행) |
+| `Crystal.GetAngleBetweenAxes(u1, v1, w1, u2, v2, w2)` | 두 방향이 이루는 각 (도) |
+| `Crystal.GetAngleBetweenPlaneAndAxis(h, k, l, u, v, w)` | 면의 법선과 방향이 이루는 각 (도. 90이면 방향이 면 안에 있음) |
+| `Crystal.GetZoneAxis(h1, k1, l1, h2, k2, l2)` | 두 면의 정대축 `[u, v, w]` (최소 정수. 평행하면 `[0, 0, 0]`) |
+| `Crystal.GetPlaneOfAxes(u1, v1, w1, u2, v2, w2)` | 두 방향을 포함하는 면 `[h, k, l]` |
+| `Crystal.GetEquivalentPlanes(h, k, l)` / `Crystal.GetEquivalentAxes(u, v, w)` | Laue 군에서 등가인 면·방향 (개수가 다중도) |
+| `Crystal.GetExtinctionRule(h, k, l)` | (hkl)을 금지하는 소멸칙 (허용되면 `''`) |
+| `Crystal.GetStructureFactor(h, k, l, source)` | 변위 파라미터를 포함한 운동학적 구조 인자 `[진폭, 위상 (도)]`. `source`는 `'electron'` (Å, 기본값) 또는 `'xray'` (전자 수) |
 
 ### 생성과 편집 (초안 → Commit)
 

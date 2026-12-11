@@ -487,6 +487,57 @@ public class McpServerTests
         Assert.DoesNotContain(s.StderrLines, l => l.Contains("Secret"));
     }
 
+    /// <summary>261211Cl 追加: crystal_geometry (面間隔・角度・晶帯軸・等価な面・消滅則・構造因子、六方の 4 指数、私有の結晶の扱い)</summary>
+    [Fact]
+    public void CrystalGeometry()
+    {
+        using var s = new McpServerProcess();
+        s.Initialize();
+        var si = s.ResolveId("silicon");
+        var r = s.CallOk("crystal_geometry", new JsonObject
+        {
+            ["crystal_id"] = si, ["planes"] = new JsonArray(A(1, 1, 1), A(1, -1, 1), A(2, 0, 0), A(-1, -1, -1)), ["directions"] = new JsonArray(A(1, 1, 0), A(0, 0, 1)),
+        });
+        var p = r["planes"]!.AsArray();
+        Assert.Equal(5.43094 / Math.Sqrt(3), (double)p[0]!["d_angstrom"]!, 3);
+        Assert.Equal(8, (int)p[0]!["multiplicity"]!);
+        Assert.Null(p[0]!["forbidden_by"]);
+        Assert.NotNull(p[2]!["forbidden_by"]); // Fd-3m の (200)
+        Assert.Equal(18.2, (double)p[0]!["f_electron"]!["amplitude_angstrom"]!, 1); // Si (111): 4√2 f_e (Å)
+        Assert.Equal(58.9, (double)p[0]!["f_xray"]!["amplitude_electrons"]!, 1); // 4√2 f_x (電子)
+        Assert.True((double)p[2]!["f_electron"]!["amplitude_angstrom"]! < 1e-9);
+        JsonNode Pair(string a, string b) => r["pairs"]!.AsArray().Single(x => (string)x!["a"] == a && (string)x!["b"] == b)!;
+        Assert.Equal(70.5288, (double)Pair("(1 1 1)", "(1 -1 1)")["angle_deg"]!, 3);
+        Assert.Equal([1, 0, -1], Pair("(1 1 1)", "(1 -1 1)")["zone_axis"]!.AsArray().Select(x => (int)x!));
+        Assert.Equal(180, (double)Pair("(1 1 1)", "(-1 -1 -1)")["angle_deg"]!, 6); // 反平行は 180°
+        Assert.True((bool)Pair("(1 -1 1)", "[1 1 0]")["direction_in_plane"]!);
+        Assert.Equal([1, -1, 0], Pair("[1 1 0]", "[0 0 1]")["common_plane"]!.AsArray().Select(x => (int)x!));
+
+        // 六方の 4 指数: 返す指数も 4 指数
+        var q = s.CallOk("crystal_geometry", new JsonObject
+        {
+            ["crystal_id"] = s.ResolveId("石英"), ["planes"] = new JsonArray(A(1, 0, -1, 1), A(0, 1, -1, 1)), ["directions"] = new JsonArray(A(2, -1, -1, 0), A(0, 0, 0, 1)),
+        });
+        Assert.Equal(4, q["planes"]![0]!["equivalents"]![0]!.AsArray().Count);
+        Assert.Equal(90, (double)q["pairs"]!.AsArray().Single(x => (string)x!["a"] == "[2 -1 -1 0]")!["angle_deg"]!, 6);
+        foreach (var (args, field) in new[]
+        {
+            (new JsonObject { ["crystal_id"] = si }, "/planes"),
+            (new JsonObject { ["crystal_id"] = si, ["planes"] = new JsonArray(A(0, 0, 0)) }, "/planes/0"),
+            (new JsonObject { ["crystal_id"] = si, ["planes"] = new JsonArray(A(1, 0, -1, 1)) }, "/planes/0"), // 立方晶に 4 指数
+        })
+            Assert.Equal(field, (string)s.Call("crystal_geometry", args)["structuredContent"]!["error"]!["field"]);
+
+        // 私有の結晶: by_origin は構造因子を返さない、strict は何も返さない
+        var cif = (string)s.CallOk("crystal_structure", new JsonObject { ["crystal_id"] = si })["files"]!["cif"];
+        var id = (string)s.CallOk("import_input", new JsonObject { ["file_ref"] = cif })["crystal_id"];
+        var u = s.CallOk("crystal_geometry", new JsonObject { ["crystal_id"] = id, ["planes"] = new JsonArray(A(1, 1, 1)) });
+        Assert.Equal(5.43094 / Math.Sqrt(3), (double)u["planes"]![0]!["d_angstrom"]!, 3);
+        Assert.Null(u["planes"]![0]!["f_electron"]);
+        File.WriteAllText(Path.Combine(s.Home, "settings.json"), "{\"return_policy\":\"strict\"}");
+        Assert.Equal("WITHHELD_BY_SETTING", (string)s.Call("crystal_geometry", new JsonObject { ["crystal_id"] = id, ["planes"] = new JsonArray(A(1, 1, 1)) })["structuredContent"]!["error"]!["code"]);
+    }
+
     /// <summary>取り消した仕事は結果を返さない (前の成功の像も返さない)</summary>
     [Fact]
     public void CancelledJobReturnsNoResults()

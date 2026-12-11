@@ -34,6 +34,15 @@ Liest den aktuell gewählten Kristall und erzeugt bzw. bearbeitet Kristalle übe
 | `Crystal.SpaceGroupName` | Hermann-Mauguin-Symbol der Raumgruppe, ggf. mit Einstellungssuffix (`:2`, `:H`, …) |
 | `Crystal.SpaceGroupNumber` | Raumgruppennummer der International Tables (1–230) |
 | `Crystal.HasPending` | Ob ein Entwurf offen ist |
+| `Crystal.GetDSpacingInAng(h, k, l)` | Netzebenenabstand von (hkl) in Å |
+| `Crystal.GetAngleBetweenPlanes(h1, k1, l1, h2, k2, l2)` | Winkel zwischen den Normalen zweier Ebenen (Grad; 180 = antiparallel) |
+| `Crystal.GetAngleBetweenAxes(u1, v1, w1, u2, v2, w2)` | Winkel zwischen zwei Richtungen (Grad) |
+| `Crystal.GetAngleBetweenPlaneAndAxis(h, k, l, u, v, w)` | Winkel zwischen einer Ebenennormalen und einer Richtung (Grad; 90 = die Richtung liegt in der Ebene) |
+| `Crystal.GetZoneAxis(h1, k1, l1, h2, k2, l2)` | Zonenachse `[u, v, w]` zweier Ebenen (kleinste ganze Zahlen; `[0, 0, 0]`, wenn parallel) |
+| `Crystal.GetPlaneOfAxes(u1, v1, w1, u2, v2, w2)` | Ebene `[h, k, l]`, die zwei Richtungen enthält |
+| `Crystal.GetEquivalentPlanes(h, k, l)` / `Crystal.GetEquivalentAxes(u, v, w)` | Äquivalente Ebenen / Richtungen der Laue-Klasse; ihre Anzahl ist die Multiplizität |
+| `Crystal.GetExtinctionRule(h, k, l)` | Die Auslöschungsregel, die (hkl) verbietet, oder `''`, wenn erlaubt |
+| `Crystal.GetStructureFactor(h, k, l, source)` | Kinematischer Strukturfaktor `[Betrag, Phase (Grad)]` mit Auslenkungsparametern; `source` = `'electron'` (Å, Standard) oder `'xray'` (Elektronen) |
 
 ### Erzeugen und Bearbeiten (Entwurf → Commit)
 

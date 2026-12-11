@@ -34,6 +34,15 @@ ReciPro 宏中可用的类与函数完整参考。
 | `Crystal.SpaceGroupName` | 空间群的 Hermann–Mauguin 记号（有多个设置的群带 `:2`、`:H` 等设置后缀） |
 | `Crystal.SpaceGroupNumber` | International Tables 空间群编号（1–230） |
 | `Crystal.HasPending` | 是否有打开的 pending 草稿 |
+| `Crystal.GetDSpacingInAng(h, k, l)` | (hkl) 的晶面间距（Å） |
+| `Crystal.GetAngleBetweenPlanes(h1, k1, l1, h2, k2, l2)` | 两个晶面法线的夹角（度；180 为反平行） |
+| `Crystal.GetAngleBetweenAxes(u1, v1, w1, u2, v2, w2)` | 两个方向的夹角（度） |
+| `Crystal.GetAngleBetweenPlaneAndAxis(h, k, l, u, v, w)` | 晶面法线与方向的夹角（度；90 表示方向位于晶面内） |
+| `Crystal.GetZoneAxis(h1, k1, l1, h2, k2, l2)` | 两个晶面的晶带轴 `[u, v, w]`（最小整数；平行时为 `[0, 0, 0]`） |
+| `Crystal.GetPlaneOfAxes(u1, v1, w1, u2, v2, w2)` | 包含两个方向的晶面 `[h, k, l]` |
+| `Crystal.GetEquivalentPlanes(h, k, l)` / `Crystal.GetEquivalentAxes(u, v, w)` | 在劳厄群下等价的晶面 / 方向；个数即多重度 |
+| `Crystal.GetExtinctionRule(h, k, l)` | 禁止 (hkl) 的消光规则（允许时为 `''`） |
+| `Crystal.GetStructureFactor(h, k, l, source)` | 含位移参数的运动学结构因子 `[振幅, 相位（度）]`；`source` 为 `'electron'`（Å，默认）或 `'xray'`（电子数） |
 
 ### 创建与编辑（草稿 → Commit）
 

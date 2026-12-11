@@ -34,6 +34,15 @@ Reads the currently selected crystal and, through a pending draft, creates and e
 | `Crystal.SpaceGroupName` | Hermann–Mauguin space-group symbol, with the setting suffix (`:2`, `:H`, …) where applicable |
 | `Crystal.SpaceGroupNumber` | International Tables space-group number (1–230) |
 | `Crystal.HasPending` | Whether a pending draft is open |
+| `Crystal.GetDSpacingInAng(h, k, l)` | d-spacing of (hkl) in Å |
+| `Crystal.GetAngleBetweenPlanes(h1, k1, l1, h2, k2, l2)` | Angle between the normals of two planes (degrees; 180 = antiparallel) |
+| `Crystal.GetAngleBetweenAxes(u1, v1, w1, u2, v2, w2)` | Angle between two directions (degrees) |
+| `Crystal.GetAngleBetweenPlaneAndAxis(h, k, l, u, v, w)` | Angle between a plane normal and a direction (degrees; 90 = the direction lies in the plane) |
+| `Crystal.GetZoneAxis(h1, k1, l1, h2, k2, l2)` | Zone axis `[u, v, w]` of two planes (smallest integers; `[0, 0, 0]` if parallel) |
+| `Crystal.GetPlaneOfAxes(u1, v1, w1, u2, v2, w2)` | Plane `[h, k, l]` containing two directions |
+| `Crystal.GetEquivalentPlanes(h, k, l)` / `Crystal.GetEquivalentAxes(u, v, w)` | Equivalent planes / directions under the Laue class; their number is the multiplicity |
+| `Crystal.GetExtinctionRule(h, k, l)` | The extinction rule that forbids (hkl), or `''` if allowed |
+| `Crystal.GetStructureFactor(h, k, l, source)` | Kinematical structure factor `[amplitude, phase (degrees)]` with displacement parameters; `source` = `'electron'` (Å, default) or `'xray'` (electrons) |
 
 ### Creating and editing (draft → Commit)
 

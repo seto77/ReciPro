@@ -41,7 +41,8 @@ internal static class McpToolCatalog
         // "ReciPro computes electron diffraction of crystals. Typical flow: resolve_crystal (a name such as \"quartz\" or \"石英\") -> simulate_saed with the returned crystal_id -> job_status until the job ends -> job_result. " + // 261211Cl 変更前
         // "ReciPro computes electron diffraction of crystals. Typical flow: resolve_crystal (a name such as \"quartz\" or \"石英\") -> crystal_structure for the cell and atoms, or simulate_saed (model dynamical or kinematical) with the returned crystal_id -> job_status until the job ends -> job_result. " + // 261211Cl 変更前 (CBED の前)
         // "ReciPro computes electron diffraction of crystals. Typical flow: resolve_crystal (a name such as \"quartz\" or \"石英\") -> crystal_structure for the cell and atoms, or simulate_saed (model dynamical or kinematical) or simulate_cbed or simulate_haadf with the returned crystal_id -> job_status until the job ends -> job_result. " + // 261211Cl CBED・HAADF を足した // 261211Cl 変更前 (利用者の CIF)
-        "ReciPro computes electron diffraction of crystals. Typical flow: resolve_crystal (a name such as \"quartz\" or \"石英\"), or import_input (the user's own CIF file) -> crystal_structure for the cell and atoms, or simulate_saed (model dynamical or kinematical) or simulate_cbed or simulate_haadf with the returned crystal_id -> job_status until the job ends -> job_result. " + // 261211Cl 変更
+        // "ReciPro computes electron diffraction of crystals. Typical flow: resolve_crystal (a name such as \"quartz\" or \"石英\"), or import_input (the user's own CIF file) -> crystal_structure for the cell and atoms, or simulate_saed (model dynamical or kinematical) or simulate_cbed or simulate_haadf with the returned crystal_id -> job_status until the job ends -> job_result. " + // 261211Cl 変更 // 261211Cl 変更前 (結晶の幾何の前)
+        "ReciPro computes electron diffraction of crystals. Typical flow: resolve_crystal (a name such as \"quartz\" or \"石英\"), or import_input (the user's own CIF file) -> crystal_structure for the cell and atoms, crystal_geometry for d-spacings, angles, zone axes and structure factors, or simulate_saed (model dynamical or kinematical) or simulate_cbed or simulate_haadf with the returned crystal_id -> job_status until the job ends -> job_result. " + // 261211Cl 変更
         "Results computed from the user's files may be returned only in part, by the user's privacy setting; then tell the user where the full results are. " + // 261211Cl 追加
         "Every result may carry notes[] (conditions the server filled in, the record or source it chose). Always pass these notes on to the user, in the user's language.";
 
@@ -50,6 +51,7 @@ internal static class McpToolCatalog
         CrystalCatalog.ResolveCrystalTool,
         InputImport.ImportInputTool, // 261211Cl 追加
         CrystalStructure.CrystalStructureTool, // 261211Cl 追加
+        CrystalGeometryTool.Tool, // 261211Cl 追加 (結晶の幾何)
         SaedCalculation.SimulateSaedTool,
         CbedCalculation.SimulateCbedTool, // 261211Cl 追加
         HaadfCalculation.SimulateHaadfTool, // 261211Cl 追加

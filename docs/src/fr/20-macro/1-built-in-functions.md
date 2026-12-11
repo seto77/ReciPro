@@ -34,6 +34,15 @@ Lit le cristal sélectionné et, via un brouillon en attente, crée et modifie d
 | `Crystal.SpaceGroupName` | Symbole Hermann–Mauguin du groupe d'espace, avec le suffixe de configuration (`:2`, `:H`, …) le cas échéant |
 | `Crystal.SpaceGroupNumber` | Numéro du groupe d'espace des International Tables (1–230) |
 | `Crystal.HasPending` | Si un brouillon est ouvert |
+| `Crystal.GetDSpacingInAng(h, k, l)` | Distance interréticulaire de (hkl) en Å |
+| `Crystal.GetAngleBetweenPlanes(h1, k1, l1, h2, k2, l2)` | Angle entre les normales de deux plans (degrés ; 180 = antiparallèles) |
+| `Crystal.GetAngleBetweenAxes(u1, v1, w1, u2, v2, w2)` | Angle entre deux directions (degrés) |
+| `Crystal.GetAngleBetweenPlaneAndAxis(h, k, l, u, v, w)` | Angle entre la normale d'un plan et une direction (degrés ; 90 = la direction est dans le plan) |
+| `Crystal.GetZoneAxis(h1, k1, l1, h2, k2, l2)` | Axe de zone `[u, v, w]` de deux plans (plus petits entiers ; `[0, 0, 0]` s'ils sont parallèles) |
+| `Crystal.GetPlaneOfAxes(u1, v1, w1, u2, v2, w2)` | Plan `[h, k, l]` contenant deux directions |
+| `Crystal.GetEquivalentPlanes(h, k, l)` / `Crystal.GetEquivalentAxes(u, v, w)` | Plans / directions équivalents dans la classe de Laue ; leur nombre est la multiplicité |
+| `Crystal.GetExtinctionRule(h, k, l)` | La règle d'extinction qui interdit (hkl), ou `''` si la réflexion est permise |
+| `Crystal.GetStructureFactor(h, k, l, source)` | Facteur de structure cinématique `[amplitude, phase (degrés)]` avec les paramètres de déplacement ; `source` = `'electron'` (Å, par défaut) ou `'xray'` (électrons) |
 
 ### Création et édition (brouillon → Commit)
 

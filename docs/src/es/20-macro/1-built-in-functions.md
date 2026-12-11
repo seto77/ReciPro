@@ -34,6 +34,15 @@ Lee el cristal seleccionado y, mediante un borrador pendiente, crea y edita cris
 | `Crystal.SpaceGroupName` | Símbolo Hermann–Mauguin del grupo espacial, con el sufijo de configuración (`:2`, `:H`, …) cuando corresponde |
 | `Crystal.SpaceGroupNumber` | Número del grupo espacial de las International Tables (1–230) |
 | `Crystal.HasPending` | Si hay un borrador abierto |
+| `Crystal.GetDSpacingInAng(h, k, l)` | Distancia interplanar de (hkl) en Å |
+| `Crystal.GetAngleBetweenPlanes(h1, k1, l1, h2, k2, l2)` | Ángulo entre las normales de dos planos (grados; 180 = antiparalelos) |
+| `Crystal.GetAngleBetweenAxes(u1, v1, w1, u2, v2, w2)` | Ángulo entre dos direcciones (grados) |
+| `Crystal.GetAngleBetweenPlaneAndAxis(h, k, l, u, v, w)` | Ángulo entre la normal de un plano y una dirección (grados; 90 = la dirección está en el plano) |
+| `Crystal.GetZoneAxis(h1, k1, l1, h2, k2, l2)` | Eje de zona `[u, v, w]` de dos planos (enteros mínimos; `[0, 0, 0]` si son paralelos) |
+| `Crystal.GetPlaneOfAxes(u1, v1, w1, u2, v2, w2)` | Plano `[h, k, l]` que contiene dos direcciones |
+| `Crystal.GetEquivalentPlanes(h, k, l)` / `Crystal.GetEquivalentAxes(u, v, w)` | Planos / direcciones equivalentes según la clase de Laue; su número es la multiplicidad |
+| `Crystal.GetExtinctionRule(h, k, l)` | La regla de extinción que prohíbe (hkl), o `''` si está permitida |
+| `Crystal.GetStructureFactor(h, k, l, source)` | Factor de estructura cinemático `[amplitud, fase (grados)]` con parámetros de desplazamiento; `source` = `'electron'` (Å, por defecto) o `'xray'` (electrones) |
 
 ### Creación y edición (borrador → Commit)
 

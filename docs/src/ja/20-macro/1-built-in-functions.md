@@ -36,6 +36,15 @@ ReciProマクロで使用可能な組み込みクラスと関数の一覧です�
 | `Crystal.SpaceGroupName` | 空間群の Hermann–Mauguin 記号（複数設定がある群では `:2`、`:H` などの設定サフィックス付き） |
 | `Crystal.SpaceGroupNumber` | International Tables の空間群番号（1–230） |
 | `Crystal.HasPending` | pending 下書きが開いているか |
+| `Crystal.GetDSpacingInAng(h, k, l)` | (hkl) の面間隔 (Å) |
+| `Crystal.GetAngleBetweenPlanes(h1, k1, l1, h2, k2, l2)` | 2 つの面の法線のなす角 (度。180 は反平行) |
+| `Crystal.GetAngleBetweenAxes(u1, v1, w1, u2, v2, w2)` | 2 つの方向のなす角 (度) |
+| `Crystal.GetAngleBetweenPlaneAndAxis(h, k, l, u, v, w)` | 面の法線と方向のなす角 (度。90 なら方向は面の中) |
+| `Crystal.GetZoneAxis(h1, k1, l1, h2, k2, l2)` | 2 つの面の晶帯軸 `[u, v, w]` (最小の整数。平行なら `[0, 0, 0]`) |
+| `Crystal.GetPlaneOfAxes(u1, v1, w1, u2, v2, w2)` | 2 つの方向を含む面 `[h, k, l]` |
+| `Crystal.GetEquivalentPlanes(h, k, l)` / `Crystal.GetEquivalentAxes(u, v, w)` | Laue 群で等価な面・方向 (数が多重度) |
+| `Crystal.GetExtinctionRule(h, k, l)` | (hkl) を禁制にする消滅則 (許されれば `''`) |
+| `Crystal.GetStructureFactor(h, k, l, source)` | 変位パラメータを含む運動学の構造因子 `[振幅, 位相 (度)]`。`source` は `'electron'` (Å、既定) か `'xray'` (電子の数) |
 
 ### 生成・編集 (下書き → Commit)
 

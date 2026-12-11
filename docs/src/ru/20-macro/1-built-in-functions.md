@@ -34,6 +34,15 @@
 | `Crystal.SpaceGroupName` | Символ Германа-Могена пространственной группы, с суффиксом установки (`:2`, `:H`, …) где применимо |
 | `Crystal.SpaceGroupNumber` | Номер пространственной группы по International Tables (1–230) |
 | `Crystal.HasPending` | Открыт ли черновик |
+| `Crystal.GetDSpacingInAng(h, k, l)` | Межплоскостное расстояние (hkl) в Å |
+| `Crystal.GetAngleBetweenPlanes(h1, k1, l1, h2, k2, l2)` | Угол между нормалями двух плоскостей (градусы; 180 = антипараллельны) |
+| `Crystal.GetAngleBetweenAxes(u1, v1, w1, u2, v2, w2)` | Угол между двумя направлениями (градусы) |
+| `Crystal.GetAngleBetweenPlaneAndAxis(h, k, l, u, v, w)` | Угол между нормалью плоскости и направлением (градусы; 90 = направление лежит в плоскости) |
+| `Crystal.GetZoneAxis(h1, k1, l1, h2, k2, l2)` | Ось зоны `[u, v, w]` двух плоскостей (наименьшие целые; `[0, 0, 0]`, если параллельны) |
+| `Crystal.GetPlaneOfAxes(u1, v1, w1, u2, v2, w2)` | Плоскость `[h, k, l]`, содержащая два направления |
+| `Crystal.GetEquivalentPlanes(h, k, l)` / `Crystal.GetEquivalentAxes(u, v, w)` | Эквивалентные плоскости / направления в классе Лауэ; их число — кратность |
+| `Crystal.GetExtinctionRule(h, k, l)` | Правило погасания, запрещающее (hkl), или `''`, если отражение разрешено |
+| `Crystal.GetStructureFactor(h, k, l, source)` | Кинематический структурный фактор `[амплитуда, фаза (градусы)]` с параметрами смещения; `source` = `'electron'` (Å, по умолчанию) или `'xray'` (электроны) |
 
 ### Создание и редактирование (черновик → Commit)
 
