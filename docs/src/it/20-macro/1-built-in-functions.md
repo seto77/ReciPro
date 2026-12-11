@@ -35,7 +35,7 @@ Legge il cristallo selezionato e, tramite una bozza pendente, crea e modifica cr
 | `Crystal.SpaceGroupNumber` | Numero del gruppo spaziale delle International Tables (1–230) |
 | `Crystal.HasPending` | Se è aperta una bozza |
 | `Crystal.GetDSpacingInAng(h, k, l)` | Distanza interplanare di (hkl) in Å |
-| `Crystal.GetAngleBetweenPlanes(h1, k1, l1, h2, k2, l2)` | Angolo tra le normali di due piani (gradi; 180 = antiparalleli) |
+| `Crystal.GetAngleBetweenPlanes(h1, k1, l1, h2, k2, l2)` | Angolo tra le normali di due piani (gradi; 180 = antiparallele) |
 | `Crystal.GetAngleBetweenAxes(u1, v1, w1, u2, v2, w2)` | Angolo tra due direzioni (gradi) |
 | `Crystal.GetAngleBetweenPlaneAndAxis(h, k, l, u, v, w)` | Angolo tra la normale di un piano e una direzione (gradi; 90 = la direzione giace nel piano) |
 | `Crystal.GetZoneAxis(h1, k1, l1, h2, k2, l2)` | Asse di zona `[u, v, w]` di due piani (interi minimi; `[0, 0, 0]` se paralleli) |
@@ -43,6 +43,7 @@ Legge il cristallo selezionato e, tramite una bozza pendente, crea e modifica cr
 | `Crystal.GetEquivalentPlanes(h, k, l)` / `Crystal.GetEquivalentAxes(u, v, w)` | Piani / direzioni equivalenti nella classe di Laue; il loro numero è la molteplicità |
 | `Crystal.GetExtinctionRule(h, k, l)` | La regola di estinzione che vieta (hkl), oppure `''` se è permessa |
 | `Crystal.GetStructureFactor(h, k, l, source)` | Fattore di struttura cinematico `[ampiezza, fase (gradi)]` con i parametri di spostamento; `source` = `'electron'` (Å, predefinito) o `'xray'` (elettroni) |
+| `Crystal.FindZoneAxes(d1, d2, angle, dTolPercent, angleTolDeg, maxResults, d3, includeForbidden)` | Indicizza un pattern di spot misurato: dalle distanze interplanari (Å) di due spot e dall'angolo (gradi) tra loro, restituisce gli assi di zona candidati, il migliore per primo, come righe `[u, v, w, h1, k1, l1, h2, k2, l2, d1, d2, angle, score]` (valori calcolati; score ≤ 1 significa tutto entro le tolleranze). Predefiniti: 2 %, 2°, 10 risultati; `d3` (la distanza tra gli spot come distanza interplanare) è facoltativo |
 
 ### Creazione e modifica (bozza → Commit)
 

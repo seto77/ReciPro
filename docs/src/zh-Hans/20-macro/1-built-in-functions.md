@@ -43,6 +43,7 @@ ReciPro 宏中可用的类与函数完整参考。
 | `Crystal.GetEquivalentPlanes(h, k, l)` / `Crystal.GetEquivalentAxes(u, v, w)` | 在劳厄群下等价的晶面 / 方向；个数即多重度 |
 | `Crystal.GetExtinctionRule(h, k, l)` | 禁止 (hkl) 的消光规则（允许时为 `''`） |
 | `Crystal.GetStructureFactor(h, k, l, source)` | 含位移参数的运动学结构因子 `[振幅, 相位（度）]`；`source` 为 `'electron'`（Å，默认）或 `'xray'`（电子数） |
+| `Crystal.FindZoneAxes(d1, d2, angle, dTolPercent, angleTolDeg, maxResults, d3, includeForbidden)` | 标定实测的斑点花样：由两个斑点的晶面间距（Å）及其夹角（度），按吻合程度从好到差返回候选晶带轴，每行为 `[u, v, w, h1, k1, l1, h2, k2, l2, d1, d2, angle, score]`（计算值；score ≤ 1 表示全部在容差内）。默认 2 %、2°、10 个结果；`d3`（两个斑点之间的距离换算成的晶面间距）可省略 |
 
 ### 创建与编辑（草稿 → Commit）
 

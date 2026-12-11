@@ -45,6 +45,7 @@ ReciProマクロで使用可能な組み込みクラスと関数の一覧です�
 | `Crystal.GetEquivalentPlanes(h, k, l)` / `Crystal.GetEquivalentAxes(u, v, w)` | Laue 群で等価な面・方向 (数が多重度) |
 | `Crystal.GetExtinctionRule(h, k, l)` | (hkl) を禁制にする消滅則 (許されれば `''`) |
 | `Crystal.GetStructureFactor(h, k, l, source)` | 変位パラメータを含む運動学の構造因子 `[振幅, 位相 (度)]`。`source` は `'electron'` (Å、既定) か `'xray'` (電子の数) |
+| `Crystal.FindZoneAxes(d1, d2, angle, dTolPercent, angleTolDeg, maxResults, d3, includeForbidden)` | 実測の斑点の図形を指数づけします。2 つの斑点の面間隔 (Å) となす角 (度) から、晶帯軸の候補を当てはまりのよい順に、行 `[u, v, w, h1, k1, l1, h2, k2, l2, d1, d2, angle, score]` (計算値。score が 1 以下なら全部が許容幅の中) で返します。既定は 2 %・2°・10 件。`d3` (2 つの斑点の間の距離を面間隔にしたもの) は省略できます |
 
 ### 生成・編集 (下書き → Commit)
 

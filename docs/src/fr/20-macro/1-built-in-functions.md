@@ -43,6 +43,7 @@ Lit le cristal sélectionné et, via un brouillon en attente, crée et modifie d
 | `Crystal.GetEquivalentPlanes(h, k, l)` / `Crystal.GetEquivalentAxes(u, v, w)` | Plans / directions équivalents dans la classe de Laue ; leur nombre est la multiplicité |
 | `Crystal.GetExtinctionRule(h, k, l)` | La règle d'extinction qui interdit (hkl), ou `''` si la réflexion est permise |
 | `Crystal.GetStructureFactor(h, k, l, source)` | Facteur de structure cinématique `[amplitude, phase (degrés)]` avec les paramètres de déplacement ; `source` = `'electron'` (Å, par défaut) ou `'xray'` (électrons) |
+| `Crystal.FindZoneAxes(d1, d2, angle, dTolPercent, angleTolDeg, maxResults, d3, includeForbidden)` | Indexe un cliché de taches mesuré : à partir des distances interréticulaires (Å) de deux taches et de l'angle (degrés) entre elles, renvoie les axes de zone candidats, le meilleur d'abord, sous forme de lignes `[u, v, w, h1, k1, l1, h2, k2, l2, d1, d2, angle, score]` (valeurs calculées ; score ≤ 1 signifie tout dans les tolérances). Par défaut : 2 %, 2°, 10 résultats ; `d3` (la distance entre les taches exprimée en distance interréticulaire) est facultatif |
 
 ### Création et édition (brouillon → Commit)
 

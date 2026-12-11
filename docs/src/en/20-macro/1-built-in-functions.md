@@ -43,6 +43,7 @@ Reads the currently selected crystal and, through a pending draft, creates and e
 | `Crystal.GetEquivalentPlanes(h, k, l)` / `Crystal.GetEquivalentAxes(u, v, w)` | Equivalent planes / directions under the Laue class; their number is the multiplicity |
 | `Crystal.GetExtinctionRule(h, k, l)` | The extinction rule that forbids (hkl), or `''` if allowed |
 | `Crystal.GetStructureFactor(h, k, l, source)` | Kinematical structure factor `[amplitude, phase (degrees)]` with displacement parameters; `source` = `'electron'` (Å, default) or `'xray'` (electrons) |
+| `Crystal.FindZoneAxes(d1, d2, angle, dTolPercent, angleTolDeg, maxResults, d3, includeForbidden)` | Indexes a measured spot pattern: from the d-spacings (Å) of two spots and the angle (degrees) between them, returns candidate zone axes, best first, as rows `[u, v, w, h1, k1, l1, h2, k2, l2, d1, d2, angle, score]` (calculated values; score ≤ 1 means all within the tolerances). Defaults: 2 %, 2°, 10 results; `d3` (the distance between the spots as a d-spacing) is optional |
 
 ### Creating and editing (draft → Commit)
 

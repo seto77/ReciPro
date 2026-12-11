@@ -73,7 +73,7 @@ internal static class CrystalGeometryTool
             if (v.Length == 4)
             {
                 if (!hex)
-                    throw new McpToolException(new McpError("INVALID_ARGUMENT", "Four-index notation is for hexagonal cells (α = β = 90°, γ = 120°).", field));
+                    throw new McpToolException(new McpError("INVALID_ARGUMENT", "Four-index notation is for hexagonal axes (a = b, α = β = 90°, γ = 120°).", field)); // 261211Cl 変更: a = b も
                 var three = isPlane ? CrystalGeometry.PlaneFrom4((v[0], v[1], v[2], v[3])) : CrystalGeometry.AxisFrom4((v[0], v[1], v[2], v[3]));
                 idx = three ?? throw new McpToolException(new McpError("INVALID_ARGUMENT",
                     isPlane ? "In (h k i l), i must be −(h + k)." : "In [u v t w], u + v + t must be 0.", field));
@@ -95,7 +95,8 @@ internal static class CrystalGeometryTool
         var withF = r.Origin == "public" || policy == "all";
         var c = r.CreateCrystal();
         const double deg = 180 / Math.PI;
-        var hex = Math.Abs(c.Alpha * deg - 90) < 1e-6 && Math.Abs(c.Beta * deg - 90) < 1e-6 && Math.Abs(c.Gamma * deg - 120) < 1e-6;
+        // var hex = Math.Abs(c.Alpha * deg - 90) < 1e-6 && Math.Abs(c.Beta * deg - 90) < 1e-6 && Math.Abs(c.Gamma * deg - 120) < 1e-6; // 261211Cl 変更前 (codex 査読: a = b を見ていなかった)
+        var hex = CrystalGeometry.IsHexagonalAxes(c); // 261211Cl 変更
         var kv = args.Number("voltage_kv", 1, 3000, 200);
         List<Item> items = [.. Read(args, "planes", true, hex), .. Read(args, "directions", false, hex)];
         if (items.Count == 0)
@@ -126,12 +127,20 @@ internal static class CrystalGeometryTool
                     ["equivalents"] = new JsonArray([.. eq.Select(e => (JsonNode)Arr(new Item(true, e, it.Four).Index))]),
                 };
                 var line = $"{it.Label}: d = {F(d * 10)} Å, |g| = {F(g, "0.####")} nm⁻¹, Bragg angle {(double.IsFinite(theta) ? F(theta * 1000, "0.###") + " mrad" : "none (λ > 2d)")}, multiplicity {eq.Length}" + (rule != null ? $", forbidden ({rule})" : "");
-                if (withF)
+                // if (withF) // 261211Cl 変更前
+                if (withF && !CrystalGeometry.InScatteringFactorRange(c, p)) // 261211Cl 追加 (codex 査読): 散乱因子の当てはめの範囲の外では F を返さない
+                {
+                    o["f_omitted"] = $"sin(theta)/lambda = {F(g / 20, "0.##")} 1/Å is beyond the range of the scattering-factor fits ({CrystalGeometry.MaxS} 1/Å).";
+                    line += ", no F (beyond the range of the scattering-factor fits)";
+                }
+                else if (withF)
                 {
                     var fe = CrystalGeometry.StructureFactor(c, p, WaveSource.Electron);
                     var fx = CrystalGeometry.StructureFactor(c, p, WaveSource.Xray);
-                    o["f_electron"] = new JsonObject { ["amplitude_angstrom"] = fe.Magnitude, ["phase_deg"] = fe.Magnitude > 1e-10 ? fe.Phase * deg : 0 };
-                    o["f_xray"] = new JsonObject { ["amplitude_electrons"] = fx.Magnitude, ["phase_deg"] = fx.Magnitude > 1e-10 ? fx.Phase * deg : 0 };
+                    // o["f_electron"] = new JsonObject { ["amplitude_angstrom"] = fe.Magnitude, ["phase_deg"] = fe.Magnitude > 1e-10 ? fe.Phase * deg : 0 }; // 261211Cl 変更前
+                    // o["f_xray"] = new JsonObject { ["amplitude_electrons"] = fx.Magnitude, ["phase_deg"] = fx.Magnitude > 1e-10 ? fx.Phase * deg : 0 };
+                    o["f_electron"] = new JsonObject { ["amplitude_angstrom"] = fe.Magnitude, ["phase_deg"] = fe.Magnitude > 1e-10 ? fe.Phase * deg : null }; // 261211Cl 変更 (codex 査読): 振幅 0 の位相は決まらないので null
+                    o["f_xray"] = new JsonObject { ["amplitude_electrons"] = fx.Magnitude, ["phase_deg"] = fx.Magnitude > 1e-10 ? fx.Phase * deg : null };
                     line += $", |F| electron {F(fe.Magnitude, "0.####")} Å, X-ray {F(fx.Magnitude, "0.###")} e";
                 }
                 planes.Add(o);
@@ -140,7 +149,8 @@ internal static class CrystalGeometryTool
             else
             {
                 var u = it.Index3;
-                var len = CrystalGeometry.R(c, u).Length * 10; // Å
+                // var len = CrystalGeometry.R(c, u).Length * 10; // Å // 261211Cl 変更前 (codex 査読: 格子心と約分を考えていなかった。Si [110] で 2 倍)
+                var len = CrystalGeometry.RepeatNm(c, u) * 10; // Å。261211Cl 変更: その向きの最短の格子の並進
                 var eq = CrystalGeometry.EquivalentAxes(c, u);
                 dirs.Add(new JsonObject
                 {
@@ -185,8 +195,13 @@ internal static class CrystalGeometryTool
         {
             ["crystal_id"] = r.CrystalId, ["voltage_kv"] = kv, ["electron_wavelength_pm"] = lambdaNm * 1000,
             ["planes"] = planes, ["directions"] = dirs, ["pairs"] = pairs,
+            // ["conventions"] = "Angles between plane normals (reciprocal vectors) and/or directions (lattice vectors); zone axis = (h1 k1 l1) x (h2 k2 l2). Equivalents under the Laue class (point group plus inversion). " +
+            //     "F is kinematical, with displacement parameters: electron = sum of electron scattering factors (Kirkland for neutral atoms, Peng for ions), X-ray = sum of X-ray scattering factors without anomalous dispersion.", // 261211Cl 変更前
             ["conventions"] = "Angles between plane normals (reciprocal vectors) and/or directions (lattice vectors); zone axis = (h1 k1 l1) x (h2 k2 l2). Equivalents under the Laue class (point group plus inversion). " +
-                "F is kinematical, with displacement parameters: electron = sum of electron scattering factors (Kirkland for neutral atoms, Peng for ions), X-ray = sum of X-ray scattering factors without anomalous dispersion.",
+                "repeat_angstrom = the shortest lattice translation along [uvw], including lattice centring. forbidden_by = the identifier of the space-group extinction rule (e.g. 'F' for the lattice, '4sub1//[100]' for a screw axis). " +
+                "F is kinematical, with displacement parameters, the phase for exp(-2 pi i (hx+ky+lz)) with the crystal's origin, and exactly 0 for systematic absences (phase null when |F| = 0): " +
+                "electron = sum of electron scattering factors (Kirkland for neutral atoms; Peng's fit for ions, without the 1/s^2 charge term), X-ray = sum of X-ray scattering factors (Waasmaier-Kirfel) without anomalous dispersion. " +
+                "F is omitted beyond sin(theta)/lambda = 6 1/Å, the range of the fits.", // 261211Cl 変更 (codex 査読): 周期・消滅則の識別子・位相・イオン・範囲
         };
         if (!withF) text.Append("Structure factors are not returned for crystals from user files (user's setting).");
         return McpToolCatalog.Ok(result, text.ToString().TrimEnd(), InputImport.PrivateNotes(r.Notes, r.Origin, policy));

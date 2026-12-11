@@ -43,6 +43,7 @@ ReciPro 매크로에서 사용할 수 있는 클래스와 함수의 전체 레�
 | `Crystal.GetEquivalentPlanes(h, k, l)` / `Crystal.GetEquivalentAxes(u, v, w)` | Laue 군에서 등가인 면·방향 (개수가 다중도) |
 | `Crystal.GetExtinctionRule(h, k, l)` | (hkl)을 금지하는 소멸칙 (허용되면 `''`) |
 | `Crystal.GetStructureFactor(h, k, l, source)` | 변위 파라미터를 포함한 운동학적 구조 인자 `[진폭, 위상 (도)]`. `source`는 `'electron'` (Å, 기본값) 또는 `'xray'` (전자 수) |
+| `Crystal.FindZoneAxes(d1, d2, angle, dTolPercent, angleTolDeg, maxResults, d3, includeForbidden)` | 측정한 스폿 패턴을 지수화합니다. 두 스폿의 면간 거리 (Å)와 둘이 이루는 각 (도)으로부터 정대축 후보를 잘 맞는 순서로 행 `[u, v, w, h1, k1, l1, h2, k2, l2, d1, d2, angle, score]` (계산값. score가 1 이하이면 모두 허용 범위 안)로 반환합니다. 기본값은 2 %, 2°, 10개. `d3` (두 스폿 사이의 거리를 면간 거리로 나타낸 값)은 생략할 수 있습니다 |
 
 ### 생성과 편집 (초안 → Commit)
 

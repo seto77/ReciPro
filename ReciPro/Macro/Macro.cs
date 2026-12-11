@@ -590,11 +590,15 @@ public class Macro : MacroBase
         [Help("Gets the directions equivalent to [u v w] under the Laue class of the current crystal (point group plus inversion) as an array of [u, v, w].", "int u, int v, int w")]
         public int[][] GetEquivalentAxes(int u, int v, int w) => [.. CrystalGeometry.EquivalentAxes(main.Crystal, (u, v, w)).Select(d => new[] { d.U, d.V, d.W })];
 
-        [Help("Gets the extinction rule of the space group that forbids the reflection (h k l), or an empty string if the reflection is allowed.", "int h, int k, int l")]
+        // [Help("Gets the extinction rule of the space group that forbids the reflection (h k l), or an empty string if the reflection is allowed.", "int h, int k, int l")] // 261211Cl 変更前
+        [Help("Gets the identifier of the space-group extinction rule that forbids the reflection (h k l) (e.g. 'F' for the lattice, '4sub1//[100]' for a screw axis), or an empty string if no space-group rule forbids it.", "int h, int k, int l")] // 261211Cl 変更 (codex 査読): 識別子の例
         public string GetExtinctionRule(int h, int k, int l) => CrystalGeometry.ExtinctionRule(main.Crystal, (h, k, l)) ?? "";
 
-        [Help("Gets the kinematical structure factor of (h k l) of the current crystal as [amplitude, phase in degrees], including the displacement parameters. " +
-            "source = 'electron' (amplitude in angstroms; Kirkland factors for neutral atoms, Peng for ions) or 'xray' (amplitude in electrons, without anomalous dispersion).", "int h, int k, int l, string source")]
+        // [Help("Gets the kinematical structure factor of (h k l) of the current crystal as [amplitude, phase in degrees], including the displacement parameters. " +
+        //     "source = 'electron' (amplitude in angstroms; Kirkland factors for neutral atoms, Peng for ions) or 'xray' (amplitude in electrons, without anomalous dispersion).", "int h, int k, int l, string source")] // 261211Cl 変更前
+        [Help("Gets the kinematical structure factor of (h k l) of the current crystal as [amplitude, phase in degrees], including the displacement parameters; the phase is for exp(-2 pi i (hx+ky+lz)) with the crystal's origin. " +
+            "source = 'electron' (default; amplitude in angstroms; Kirkland factors for neutral atoms, Peng's fit for ions without the 1/s^2 charge term) or 'xray' (amplitude in electrons, Waasmaier-Kirfel, without anomalous dispersion). " +
+            "Systematic absences give exactly [0, 0] (the phase is 0 whenever the amplitude is 0). Beyond sin(theta)/lambda = 6 1/angstrom, the range of the scattering-factor fits, returns [NaN, NaN].", "int h, int k, int l, string source")] // 261211Cl 変更 (codex 査読)
         public double[] GetStructureFactor(int h, int k, int l, string source = "electron")
         {
             var f = CrystalGeometry.StructureFactor(main.Crystal, (h, k, l), source?.ToLowerInvariant() switch
@@ -603,7 +607,22 @@ public class Macro : MacroBase
                 "xray" or "x-ray" => WaveSource.Xray,
                 _ => throw new ArgumentException("source must be 'electron' or 'xray'."),
             });
+            if (!CrystalGeometry.InScatteringFactorRange(main.Crystal, (h, k, l))) return [double.NaN, double.NaN]; // 261211Cl 追加 (codex 査読): 当てはめの範囲の外
             return [f.Magnitude, f.Magnitude > 1e-10 ? f.Phase * 180 / Math.PI : 0];
+        }
+
+        [Help("Indexes a measured spot pattern of the current crystal: from the d-spacings (angstroms) of two spots and the angle (degrees) between them, seen from the direct beam, " +
+            "returns candidate zone axes, best first, as rows [u, v, w, h1, k1, l1, h2, k2, l2, d1, d2, angle, score] with the calculated d-spacings and angle. " +
+            "score is the root mean square of the errors divided by the tolerances (1 or less: all within the tolerances). zone axis = g1 x g2; solutions equivalent under the Laue class are listed once. " +
+            "dTolPercent and angleTolDeg are the tolerances (default 2 % and 2 degrees). d3 (optional, 0 = not used) is the d-spacing of g1 - g2, the distance between the two spots. " +
+            "Spots forbidden by the space group are excluded unless includeForbidden is true. The same search as the MCP tool index_spot_pattern.",
+            "double d1, double d2, double angle, double dTolPercent, double angleTolDeg, int maxResults, double d3, bool includeForbidden")]
+        public double[][] FindZoneAxes(double d1, double d2, double angle, double dTolPercent = 2, double angleTolDeg = 2, int maxResults = 10, double d3 = 0, bool includeForbidden = false) // 261211Cl 追加
+        {
+            if (!(d1 > 0 && d2 > 0 && angle >= 0 && angle <= 180 && dTolPercent > 0 && dTolPercent < 100 && angleTolDeg > 0 && maxResults > 0 && d3 >= 0))
+                throw new ArgumentException("d1, d2 > 0; 0 <= angle <= 180; tolerances > 0; maxResults > 0; d3 >= 0.");
+            return [.. SpotIndexing.Search(main.Crystal, d1, d2, angle, dTolPercent / 100, angleTolDeg, d3 > 0 ? d3 : double.NaN, includeForbidden, maxResults)
+                .Select(s => new double[] { s.Zone.U, s.Zone.V, s.Zone.W, s.G1.H, s.G1.K, s.G1.L, s.G2.H, s.G2.K, s.G2.L, s.D1, s.D2, s.AngleDeg, s.Score })];
         }
         #endregion
 

@@ -512,6 +512,14 @@ public class McpServerTests
         Assert.Equal(180, (double)Pair("(1 1 1)", "(-1 -1 -1)")["angle_deg"]!, 6); // 反平行は 180°
         Assert.True((bool)Pair("(1 -1 1)", "[1 1 0]")["direction_in_plane"]!);
         Assert.Equal([1, -1, 0], Pair("[1 1 0]", "[0 0 1]")["common_plane"]!.AsArray().Select(x => (int)x!));
+        // 261211Cl 追加 (codex 査読): 消滅則で禁制なら F は厳密に 0 で位相は null、周期は格子心を考える (F 格子の [110] は a/√2)、範囲の外では F を返さない
+        Assert.Equal(0, (double)p[2]!["f_electron"]!["amplitude_angstrom"]!);
+        Assert.Null(p[2]!["f_electron"]!["phase_deg"]);
+        Assert.Equal(5.43094 / Math.Sqrt(2), (double)r["directions"]![0]!["repeat_angstrom"]!, 3);
+        var far = s.CallOk("crystal_geometry", new JsonObject { ["crystal_id"] = si, ["planes"] = new JsonArray(A(99, 99, 99)), ["directions"] = new JsonArray(A(2, 2, 0)) });
+        Assert.Null(far["planes"]![0]!["f_electron"]);
+        Assert.NotNull(far["planes"]![0]!["f_omitted"]);
+        Assert.Equal(5.43094 / Math.Sqrt(2), (double)far["directions"]![0]!["repeat_angstrom"]!, 3);
 
         // 六方の 4 指数: 返す指数も 4 指数
         var q = s.CallOk("crystal_geometry", new JsonObject
@@ -519,6 +527,7 @@ public class McpServerTests
             ["crystal_id"] = s.ResolveId("石英"), ["planes"] = new JsonArray(A(1, 0, -1, 1), A(0, 1, -1, 1)), ["directions"] = new JsonArray(A(2, -1, -1, 0), A(0, 0, 0, 1)),
         });
         Assert.Equal(4, q["planes"]![0]!["equivalents"]![0]!.AsArray().Count);
+        Assert.Equal([-1, -1, 2, 3], q["pairs"]!.AsArray().Single(x => (string)x!["a"] == "(1 0 -1 1)" && (string)x!["b"] == "(0 1 -1 1)")!["zone_axis"]!.AsArray().Select(x => (int)x!)); // 261211Cl 追加 (codex 査読)
         Assert.Equal(90, (double)q["pairs"]!.AsArray().Single(x => (string)x!["a"] == "[2 -1 -1 0]")!["angle_deg"]!, 6);
         foreach (var (args, field) in new[]
         {
@@ -536,6 +545,44 @@ public class McpServerTests
         Assert.Null(u["planes"]![0]!["f_electron"]);
         File.WriteAllText(Path.Combine(s.Home, "settings.json"), "{\"return_policy\":\"strict\"}");
         Assert.Equal("WITHHELD_BY_SETTING", (string)s.Call("crystal_geometry", new JsonObject { ["crystal_id"] = id, ["planes"] = new JsonArray(A(1, 1, 1)) })["structuredContent"]!["error"]!["code"]);
+    }
+
+    /// <summary>261211Cl 追加: index_spot_pattern (2 つの斑点の d となす角から晶帯軸、複数の結晶の順位、六方の 4 指数、誤りと私有の結晶の扱い)</summary>
+    [Fact]
+    public void IndexSpotPattern()
+    {
+        using var s = new McpServerProcess();
+        s.Initialize();
+        var si = s.ResolveId("silicon");
+        var qz = s.ResolveId("石英");
+        // Si の (111) と (-111) は 70.53° で晶帯軸 <110>。石英には当てはまらない
+        var r = s.CallOk("index_spot_pattern", new JsonObject { ["crystal_ids"] = new JsonArray(qz, si), ["d1_angstrom"] = 3.1355, ["d2_angstrom"] = 3.1355, ["angle_deg"] = 70.53 });
+        Assert.Equal(si, (string)r["ranking"]![0]!["crystal_id"]);
+        Assert.Null(r["ranking"]![1]!["best_score"]);
+        var sol = r["crystals"]!.AsArray().Single(c => (string)c!["crystal_id"] == si)!["solutions"]!.AsArray();
+        Assert.Single(sol); // 対称で移り合う解は 1 つ
+        var zone = sol[0]!["zone_axis"]!.AsArray().Select(x => Math.Abs((int)x!)).OrderBy(x => x).ToArray();
+        Assert.Equal(new[] { 0, 1, 1 }, zone);
+        Assert.True((double)sol[0]!["score"]! < 0.1);
+        Assert.Equal(5.43094 / 2, (double)sol[0]!["d3_angstrom"]!, 3); // g1 − g2 = {200}
+        // d3 を与えて合わなければ解なし
+        var none = s.CallOk("index_spot_pattern", new JsonObject { ["crystal_ids"] = new JsonArray(si), ["d1_angstrom"] = 3.1355, ["d2_angstrom"] = 3.1355, ["angle_deg"] = 70.53, ["d3_angstrom"] = 2.0 });
+        Assert.Empty(none["crystals"]![0]!["solutions"]!.AsArray());
+        // 石英の (10-10) 2 つが 60° なら [0001]、4 指数も返す
+        var q = s.CallOk("index_spot_pattern", new JsonObject { ["crystal_ids"] = new JsonArray(qz), ["d1_angstrom"] = 4.255, ["d2_angstrom"] = 4.255, ["angle_deg"] = 60 });
+        var qs = q["crystals"]![0]!["solutions"]![0]!;
+        Assert.Equal(new[] { 0, 0, 1 }, qs["zone_axis"]!.AsArray().Select(x => Math.Abs((int)x!)));
+        Assert.Equal(4, qs["zone_axis_4"]!.AsArray().Count);
+        // 誤り: 必須の欠け、小さすぎる d (探索が大きすぎる)
+        Assert.Equal("MISSING_ARGUMENT", (string)s.Call("index_spot_pattern", new JsonObject { ["crystal_ids"] = new JsonArray(si), ["d2_angstrom"] = 3.0, ["angle_deg"] = 60 })["structuredContent"]!["error"]!["code"]);
+        Assert.Equal("INVALID_ARGUMENT", (string)s.Call("index_spot_pattern", new JsonObject { ["crystal_ids"] = new JsonArray(si), ["d1_angstrom"] = 0.05, ["d2_angstrom"] = 0.05, ["angle_deg"] = 60 })["structuredContent"]!["error"]!["code"]);
+        // 私有の結晶: by_origin は指数づけを返す、strict は断る
+        var cif = (string)s.CallOk("crystal_structure", new JsonObject { ["crystal_id"] = si })["files"]!["cif"];
+        var id = (string)s.CallOk("import_input", new JsonObject { ["file_ref"] = cif })["crystal_id"];
+        var u = new JsonObject { ["crystal_ids"] = new JsonArray(id), ["d1_angstrom"] = 3.1355, ["d2_angstrom"] = 3.1355, ["angle_deg"] = 70.53 };
+        Assert.Single(s.CallOk("index_spot_pattern", (JsonObject)u.DeepClone())["crystals"]![0]!["solutions"]!.AsArray());
+        File.WriteAllText(Path.Combine(s.Home, "settings.json"), "{\"return_policy\":\"strict\"}");
+        Assert.Equal("WITHHELD_BY_SETTING", (string)s.Call("index_spot_pattern", (JsonObject)u.DeepClone())["structuredContent"]!["error"]!["code"]);
     }
 
     /// <summary>取り消した仕事は結果を返さない (前の成功の像も返さない)</summary>
