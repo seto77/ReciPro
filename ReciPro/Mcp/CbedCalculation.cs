@@ -332,7 +332,8 @@ internal static class CbedCalculation
             ["inputs"] = new JsonObject
             {
                 ["crystal_id"] = q.Crystal.CrystalId, ["record_key"] = q.Crystal.RecordKey, ["content_sha256"] = q.Crystal.ContentSha256,
-                ["source"] = "AMCSD.cdb4 (bundled)", ["citation"] = q.Crystal.Citation,
+                // ["source"] = "AMCSD.cdb4 (bundled)", ["citation"] = q.Crystal.Citation, // 261211Cl 変更前 (利用者の CIF)
+                ["source"] = q.Crystal.SourceText, ["source_sha256"] = q.Crystal.SourceSha256, ["citation"] = q.Crystal.Citation, // 261211Cl 変更
                 ["temperature_k"] = q.Crystal.TemperatureK, ["pressure_gpa"] = q.Crystal.PressureGpa,
                 ["handedness"] = q.Crystal.Material?.Handedness,
             },

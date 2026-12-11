@@ -73,6 +73,10 @@ internal static class CrystalStructure
         if (!File.Exists(csvPath))
             ResultStore.WriteCsv(dir, "atoms", table, "atoms.csv");
 
+        // 261211Cl 追加 (利用者の CIF): 私有の結晶は、全部を返す設定でなければ原子の表・ファイルの場所を返さない (ファイルはローカルに書く)
+        if (r.Origin == "user" && ResultStore.ReturnPolicy != "all")
+            return InputImport.Respond(r, c, $" The atom table and a CIF are saved on this computer (ReciPro MCP folder, structures\\{r.ContentSha256[..16]}).");
+
         var name = r.Record.name?.Trim();
         var o2 = new JsonObject
         {

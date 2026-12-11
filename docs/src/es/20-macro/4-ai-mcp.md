@@ -80,6 +80,7 @@ Otros clientes MCP funcionan igual: el comando es `ReciPro.exe` y el único argu
 | Herramienta | Qué hace |
 |-------------|----------|
 | `resolve_crystal` | Busca un cristal y devuelve un `crystal_id`: los cristales estándar por nombre (inglés o japonés, p. ej. "quartz", "石英") y toda la base de datos AMCSD incluida (unos 22 000 registros) por nombre de mineral en inglés ("corundum"), fórmula química ("Mg2SiO4") o número de registro ("amcsd:0000501"). |
+| `import_input` | Lee una estructura cristalina de un archivo CIF de su ordenador (ruta completa) y devuelve un `crystal_id` para las demás herramientas. Lo que devuelve sobre el cristal depende del ajuste de privacidad de abajo. |
 | `crystal_structure` | Devuelve la celda unidad, el grupo espacial y las posiciones atómicas (coordenadas, ocupación, letra de Wyckoff, simetría del sitio, parámetros de desplazamiento), y guarda la estructura en un archivo CIF. |
 | `simulate_saed` | Inicia un cálculo SAED dinámico: eje de zona (tres o cuatro índices, p. ej. [0001]), tensión de aceleración (por defecto 200 kV), número de haces (por defecto 240) y un espesor o una serie (inicio, fin, paso; hasta 1001 puntos). Con `model` = `kinematical`, da en su lugar el cuadrado de los factores de estructura de las reflexiones de la zona de Laue de orden cero (sin dependencia del espesor). |
 | `simulate_cbed` | Inicia un cálculo CBED dinámico (método de ondas de Bloch, una solución por dirección incidente): eje de zona, tensión de aceleración, semiángulo de convergencia (por defecto 6 mrad), paso angular de los píxeles del disco (por defecto 0,1 mrad), número de haces (por defecto 64) y un espesor o una serie (hasta 41 puntos). Devuelve el patrón, el disco 000 en cada espesor y todos los discos como números. |
@@ -88,9 +89,33 @@ Otros clientes MCP funcionan igual: el comando es `ReciPro.exe` y el único argu
 | `job_cancel` | Cancela un cálculo. |
 | `job_result` | Devuelve las figuras, el resumen y la tabla de un cálculo terminado. |
 
-**Cristales**: los cristales estándar cuarzo (dextrógiro por defecto; levógiro a petición) y silicio, y cada registro de la base de datos AMCSD incluida. Cuando una fase tiene muchos registros, ReciPro recomienda uno (una estructura medida cerca de las condiciones ambiente, o de la temperatura o presión indicadas, con parámetros de desplazamiento) y enumera los demás; una fórmula con varias fases, como SiO2, da un candidato por fase para elegir. Cada respuesta incluye el registro (número AMCSD), la referencia bibliográfica y las condiciones. Si un registro no tiene parámetros de desplazamiento (factores de Debye–Waller), se indica que se usa B = 0. Todavía no se pueden usar cristales propios.
+**Cristales**: los cristales estándar cuarzo (dextrógiro por defecto; levógiro a petición) y silicio, y cada registro de la base de datos AMCSD incluida. Cuando una fase tiene muchos registros, ReciPro recomienda uno (una estructura medida cerca de las condiciones ambiente, o de la temperatura o presión indicadas, con parámetros de desplazamiento) y enumera los demás; una fórmula con varias fases, como SiO2, da un candidato por fase para elegir. Cada respuesta incluye el registro (número AMCSD), la referencia bibliográfica y las condiciones. Si un registro no tiene parámetros de desplazamiento (factores de Debye–Waller), se indica que se usa B = 0. Los cristales propios se leen de archivos CIF con `import_input` (véase abajo).
 
 Una entrada errónea no se adivina: un eje de zona no válido, un plano «hacia arriba» fuera de la zona o una serie de espesores cuyo paso no divide el intervalo vuelve como un error con el campo y una sugerencia, y el asistente puede corregirlo.
+
+---
+
+## Cristales propios (CIF) y privacidad
+
+Indique al asistente la ruta completa de un archivo CIF, por ejemplo:
+
+> Lee C:\Users\me\Desktop\sample.cif y muestra su patrón SAED a lo largo de [110].
+
+`import_input` lee el archivo y devuelve un `crystal_id` que aceptan todos los cálculos. No se leen rutas de red. Si el archivo tiene varios bloques de datos, se usa el que tiene la celda y los sitios atómicos, o usted indica cuál.
+
+Los resultados calculados a partir de sus propios archivos son **privados**: ReciPro los guarda en su ordenador y devuelve al asistente solo lo que permite el ajuste. El ajuste es `return_policy` en `%LOCALAPPDATA%\ReciPro\Mcp\settings.json` (cree el archivo si no existe). El asistente no puede cambiarlo.
+
+| `return_policy` | Lo que recibe el asistente sobre sus propios cristales |
+|------|--------------|
+| `by_origin` (por defecto) | Fórmula, grupo espacial y celda, y las condiciones y tamaños de los cálculos. No las coordenadas atómicas, figuras, tablas ni intensidades. |
+| `strict` | Solo el `crystal_id`, el número de sitios atómicos, si hay parámetros de desplazamiento y los códigos de las notas. |
+| `all` | Todo, como para los cristales públicos. |
+
+```json
+{ "return_policy": "strict" }
+```
+
+Con cualquier ajuste, los archivos de cada cálculo se guardan en la carpeta de resultados de abajo, para que pueda abrirlos usted mismo. Un cristal leído de un archivo sigue disponible mientras dure la sesión del asistente; en una sesión nueva, vuelva a leer el archivo.
 
 ---
 
@@ -117,7 +142,7 @@ Cada cálculo se guarda en su ordenador en
 
 ## Notas
 
-- **Qué se envía a la IA**: las figuras, resúmenes y tablas que devuelve ReciPro pasan al modelo del asistente, que normalmente funciona en la nube. En esta versión solo se pueden usar los cristales públicos incluidos.
+- **Qué se envía a la IA**: las figuras, resúmenes y tablas que devuelve ReciPro pasan al modelo del asistente, que normalmente funciona en la nube. Para los resultados calculados a partir de sus propios archivos, lo que se devuelve depende del ajuste de privacidad (véase abajo).
 - **Actualizaciones**: el asistente siempre inicia el `ReciPro.exe` de la ruta registrada; tras actualizar ReciPro, la siguiente sesión usa la nueva versión. Cierre la sesión del asistente antes de actualizar, ya que el archivo puede estar en uso. Si mueve la carpeta portátil, registre la nueva ruta.
 - Los cálculos se ejecutan de uno en uno con una prioridad de proceso inferior a la normal, para que el ordenador siga respondiendo.
 - Para comprobar el registro, pida al asistente que liste las herramientas de `recipro`. Si no consigue iniciar ReciPro, compruebe primero la ruta; los mensajes de ReciPro aparecen en el registro MCP del cliente (stderr).

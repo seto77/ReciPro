@@ -80,9 +80,15 @@ internal static class HaadfCalculation
         var crystal = CrystalCatalog.Get(args.String("crystal_id", 1, 160, required: true));
         var (missing, total, _) = CrystalCatalog.AdpStats(crystal.CreateCrystal());
         if (missing == total)
-            throw new McpToolException(new McpError("MISSING_ADP",
-                $"{crystal.Record.name?.Trim()} ({crystal.RecordKey}) has no atomic displacement parameters; HAADF needs them (thermal diffuse scattering is most of the signal).", "/crystal_id",
-                Suggestion: "Choose a record of the same phase with displacement parameters (resolve_crystal reports adp for each candidate)."));
+            // throw new McpToolException(new McpError("MISSING_ADP", // 261211Cl 変更前 (利用者の CIF: 名前を返さない・案内を分ける)
+            //     $"{crystal.Record.name?.Trim()} ({crystal.RecordKey}) has no atomic displacement parameters; HAADF needs them (thermal diffuse scattering is most of the signal).", "/crystal_id",
+            //     Suggestion: "Choose a record of the same phase with displacement parameters (resolve_crystal reports adp for each candidate)."));
+            throw new McpToolException(crystal.Origin == "user"
+                ? new McpError("MISSING_ADP", "The imported structure has no atomic displacement parameters; HAADF needs them (thermal diffuse scattering is most of the signal).", "/crystal_id",
+                    Suggestion: "Add displacement parameters (_atom_site_U_iso_or_equiv or B_iso, or the aniso loop) to the CIF and import it again.")
+                : new McpError("MISSING_ADP",
+                    $"{crystal.Record.name?.Trim()} ({crystal.RecordKey}) has no atomic displacement parameters; HAADF needs them (thermal diffuse scattering is most of the signal).", "/crystal_id",
+                    Suggestion: "Choose a record of the same phase with displacement parameters (resolve_crystal reports adp for each candidate)."));
         var notes = new List<McpNote>(crystal.Notes);
         var defaults = new List<(string En, string Ja)>();
         void addDefault(string en, string ja) => defaults.Add((en, ja));
@@ -320,7 +326,8 @@ internal static class HaadfCalculation
             ["inputs"] = new JsonObject
             {
                 ["crystal_id"] = q.Crystal.CrystalId, ["record_key"] = q.Crystal.RecordKey, ["content_sha256"] = q.Crystal.ContentSha256,
-                ["source"] = "AMCSD.cdb4 (bundled)", ["citation"] = q.Crystal.Citation,
+                // ["source"] = "AMCSD.cdb4 (bundled)", ["citation"] = q.Crystal.Citation, // 261211Cl 変更前 (利用者の CIF)
+                ["source"] = q.Crystal.SourceText, ["source_sha256"] = q.Crystal.SourceSha256, ["citation"] = q.Crystal.Citation, // 261211Cl 変更
                 ["temperature_k"] = q.Crystal.TemperatureK, ["pressure_gpa"] = q.Crystal.PressureGpa,
                 ["handedness"] = q.Crystal.Material?.Handedness,
             },

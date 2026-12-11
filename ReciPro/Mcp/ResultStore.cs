@@ -44,7 +44,9 @@ internal static class ResultStore
 
     public static string JobDirectory(string jobId) => Path.Combine(Home, "jobs", jobId);
 
-    /// <summary>return_policy (by_origin / all)。設定ファイルだけで変える (MCP からは変えられない)。返すたびに読む</summary>
+    /// <summary>return_policy (by_origin / all / strict)。設定ファイル (RECIPRO_MCP_HOME\settings.json) だけで変える (MCP からは変えられない)。返すたびに読む。
+    /// 261211Cl 変更 (作者の回答 12-11): strict を足した。利用者のファイルから作ったものについて、all = 全部、by_origin (既定) = 化学式・空間群・格子と計算の条件・寸法まで、
+    /// strict = ID・由来・席の数・ADP の有無・注記の符号だけ。公開のデータだけの結果はどれでも全部</summary>
     public static string ReturnPolicy
     {
         get
@@ -52,7 +54,8 @@ internal static class ResultStore
             try
             {
                 var path = Path.Combine(Home, "settings.json");
-                if (File.Exists(path) && JsonNode.Parse(File.ReadAllText(path))?["return_policy"]?.GetValue<string>() == "all") return "all";
+                // if (File.Exists(path) && JsonNode.Parse(File.ReadAllText(path))?["return_policy"]?.GetValue<string>() == "all") return "all"; // 261211Cl 変更前
+                if (File.Exists(path) && JsonNode.Parse(File.ReadAllText(path))?["return_policy"]?.GetValue<string>() is var v && v is "all" or "strict") return v; // 261211Cl 変更
             }
             catch (Exception e) { Console.Error.WriteLine($"[recipro-mcp] settings.json: {e.Message}"); }
             return "by_origin";

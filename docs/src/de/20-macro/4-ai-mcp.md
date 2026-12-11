@@ -80,6 +80,7 @@ Andere MCP-Clients funktionieren genauso: Der Befehl ist `ReciPro.exe`, das einz
 | Werkzeug | Funktion |
 |----------|----------|
 | `resolve_crystal` | Sucht einen Kristall und gibt eine `crystal_id` zurück: die Standardkristalle nach Name (Englisch oder Japanisch, z. B. "quartz", "石英") und die gesamte mitgelieferte AMCSD-Datenbank (etwa 22 000 Datensätze) nach englischem Mineralnamen ("corundum"), chemischer Formel ("Mg2SiO4") oder Datensatznummer ("amcsd:0000501"). |
+| `import_input` | Liest eine Kristallstruktur aus einer CIF-Datei auf Ihrem Computer (vollständiger Pfad) und gibt eine `crystal_id` für die anderen Werkzeuge zurück. Was es über den Kristall zurückgibt, hängt von der Datenschutzeinstellung unten ab. |
 | `crystal_structure` | Gibt Elementarzelle, Raumgruppe und Atomlagen (Koordinaten, Besetzung, Wyckoff-Buchstabe, Lagesymmetrie, Auslenkungsparameter) zurück und speichert die Struktur als CIF-Datei. |
 | `simulate_saed` | Startet eine dynamische SAED-Berechnung: Zonenachse (drei oder vier Indizes, z. B. [0001]), Beschleunigungsspannung (Standard 200 kV), Anzahl der Strahlen (Standard 240) und eine Dicke oder eine Reihe (Anfang, Ende, Schritt; bis zu 1001 Punkte). Mit `model` = `kinematical` liefert es stattdessen die quadrierten Strukturfaktoren der Reflexe der nullten Laue-Zone (unabhängig von der Dicke). |
 | `simulate_cbed` | Startet eine dynamische CBED-Berechnung (Bloch-Wellen-Methode, eine Lösung je Einfallsrichtung): Zonenachse, Beschleunigungsspannung, Konvergenzhalbwinkel (Standard 6 mrad), Winkelschritt der Scheibenpixel (Standard 0,1 mrad), Anzahl der Strahlen (Standard 64) und eine Dicke oder eine Reihe (bis zu 41 Punkte). Liefert das Muster, die 000-Scheibe bei jeder Dicke und alle Scheiben als Zahlen. |
@@ -88,9 +89,33 @@ Andere MCP-Clients funktionieren genauso: Der Befehl ist `ReciPro.exe`, das einz
 | `job_cancel` | Bricht eine Berechnung ab. |
 | `job_result` | Gibt die Abbildungen, die Zusammenfassung und die Tabelle einer abgeschlossenen Berechnung zurück. |
 
-**Kristalle**: die Standardkristalle Quarz (standardmäßig rechtshändig; linkshändig auf Wunsch) und Silizium sowie jeder Datensatz der mitgelieferten AMCSD-Datenbank. Hat eine Phase viele Datensätze, empfiehlt ReciPro einen (eine gemessene Struktur nahe Raumbedingungen oder nahe einer angegebenen Temperatur bzw. einem angegebenen Druck, mit Auslenkungsparametern) und listet die übrigen auf; eine Formel mit mehreren Phasen wie SiO2 liefert je Phase einen Kandidaten zur Auswahl. Jede Antwort enthält den Datensatz (AMCSD-Nummer), die Literaturangabe und die Bedingungen. Hat ein Datensatz keine Auslenkungsparameter (Debye-Waller-Faktoren), wird mitgeteilt, dass B = 0 verwendet wird. Eigene Kristalle können noch nicht verwendet werden.
+**Kristalle**: die Standardkristalle Quarz (standardmäßig rechtshändig; linkshändig auf Wunsch) und Silizium sowie jeder Datensatz der mitgelieferten AMCSD-Datenbank. Hat eine Phase viele Datensätze, empfiehlt ReciPro einen (eine gemessene Struktur nahe Raumbedingungen oder nahe einer angegebenen Temperatur bzw. einem angegebenen Druck, mit Auslenkungsparametern) und listet die übrigen auf; eine Formel mit mehreren Phasen wie SiO2 liefert je Phase einen Kandidaten zur Auswahl. Jede Antwort enthält den Datensatz (AMCSD-Nummer), die Literaturangabe und die Bedingungen. Hat ein Datensatz keine Auslenkungsparameter (Debye-Waller-Faktoren), wird mitgeteilt, dass B = 0 verwendet wird. Eigene Kristalle werden mit `import_input` aus CIF-Dateien gelesen (siehe unten).
 
 Falsche Eingaben werden nicht erraten: Eine ungültige Zonenachse, eine „obere“ Ebene, die nicht in der Zone liegt, oder eine Dickenreihe, deren Schritt den Bereich nicht teilt, kommt als Fehler mit dem betroffenen Feld und einem Vorschlag zurück, und der Assistent kann sie korrigieren.
+
+---
+
+## Eigene Kristalle (CIF) und Datenschutz
+
+Nennen Sie dem Assistenten den vollständigen Pfad einer CIF-Datei, zum Beispiel:
+
+> Lies C:\Users\me\Desktop\sample.cif und zeige das SAED-Muster entlang [110].
+
+`import_input` liest die Datei und gibt eine `crystal_id` zurück, die jede Berechnung akzeptiert. Netzwerkpfade werden nicht gelesen. Hat die Datei mehrere Datenblöcke, wird der Block mit Zelle und Atomlagen verwendet, oder Sie geben an, welcher.
+
+Ergebnisse aus Ihren eigenen Dateien sind **privat**: ReciPro speichert sie auf Ihrem Computer und gibt dem Assistenten nur zurück, was die Einstellung erlaubt. Die Einstellung ist `return_policy` in `%LOCALAPPDATA%\ReciPro\Mcp\settings.json` (legen Sie die Datei an, falls sie fehlt). Der Assistent kann sie nicht ändern.
+
+| `return_policy` | Was der Assistent über Ihre eigenen Kristalle erhält |
+|------|--------------|
+| `by_origin` (Standard) | Formel, Raumgruppe und Zelle sowie die Bedingungen und Größen der Berechnungen. Keine Atomkoordinaten, Abbildungen, Tabellen oder Intensitäten. |
+| `strict` | Nur die `crystal_id`, die Zahl der Atomlagen, ob Auslenkungsparameter vorhanden sind, und die Codes der Hinweise. |
+| `all` | Alles, wie bei den öffentlichen Kristallen. |
+
+```json
+{ "return_policy": "strict" }
+```
+
+Unabhängig von der Einstellung werden die Dateien jeder Berechnung im unten genannten Ergebnisordner gespeichert, sodass Sie sie selbst öffnen können. Ein aus einer Datei gelesener Kristall bleibt verfügbar, solange die Sitzung des Assistenten dauert; lesen Sie die Datei in einer neuen Sitzung erneut.
 
 ---
 
@@ -117,7 +142,7 @@ Jede Berechnung wird auf Ihrem Rechner gespeichert unter
 
 ## Hinweise
 
-- **Was an die KI gesendet wird**: Die Abbildungen, Zusammenfassungen und Tabellen, die ReciPro zurückgibt, werden an das Modell des Assistenten übergeben, das meist in der Cloud läuft. In dieser Version können nur die mitgelieferten öffentlichen Kristalle verwendet werden.
+- **Was an die KI gesendet wird**: Die Abbildungen, Zusammenfassungen und Tabellen, die ReciPro zurückgibt, werden an das Modell des Assistenten übergeben, das meist in der Cloud läuft. Was von Ergebnissen aus Ihren eigenen Dateien zurückgegeben wird, hängt von der Datenschutzeinstellung ab (siehe unten).
 - **Aktualisierungen**: Der Assistent startet immer die `ReciPro.exe` am registrierten Pfad; nach einer Aktualisierung von ReciPro verwendet die nächste Sitzung die neue Version. Schließen Sie die Sitzung des Assistenten vor der Aktualisierung, da die Datei in Gebrauch sein kann. Wenn Sie den portablen Ordner verschieben, registrieren Sie den neuen Pfad.
 - Berechnungen laufen nacheinander mit niedrigerer Prozesspriorität als normal, sodass der Rechner bedienbar bleibt.
 - Um die Registrierung zu prüfen, bitten Sie den Assistenten, die Werkzeuge von `recipro` aufzulisten. Wenn er ReciPro nicht starten kann, prüfen Sie zuerst den Pfad; Meldungen von ReciPro erscheinen im MCP-Protokoll des Clients (stderr).

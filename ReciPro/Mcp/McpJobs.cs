@@ -76,7 +76,8 @@ internal sealed class McpJob
                 ["job_id"] = Id, ["tool"] = Tool, ["state"] = State, ["stage"] = Stage,
                 ["completed"] = Completed, ["total"] = Total, ["elapsed_s"] = Math.Round(Watch.Elapsed.TotalSeconds, 2),
             };
-            if (Error != null) o["error"] = new JsonObject { ["code"] = Error.Code, ["message"] = Error.Message, ["field"] = Error.Field, ["retryable"] = Error.Retryable };
+            // if (Error != null) o["error"] = new JsonObject { ["code"] = Error.Code, ["message"] = Error.Message, ["field"] = Error.Field, ["retryable"] = Error.Retryable }; // 261211Cl 変更前
+            if (Error != null) o["error"] = new JsonObject { ["code"] = Error.Code, ["message"] = McpJobs.ErrorMessageFor(this, Error), ["field"] = Error.Field, ["retryable"] = Error.Retryable }; // 261211Cl 変更: strict の私有は文面を返さない
             return o;
         }
     }
@@ -224,6 +225,18 @@ internal static class McpJobs
         (args, ct) => ValueTask.FromResult(ReadForClient(Get(args), args.String("artifact_id", 1, 64), args.Int("offset", 0, int.MaxValue, 0), args.Int("limit", 1, 1000, 200))),
         ["job_id", "artifact_id", "offset", "limit"]);
 
+    /// <summary>261211Cl 追加: 失敗の文面。由来が user で return_policy が strict なら符号だけ (核の文面に反射や原子の名前が入る)</summary>
+    internal static string ErrorMessageFor(McpJob j, McpError e) =>
+        j.Origin == "user" && ResultStore.ReturnPolicy == "strict" ? $"The calculation failed ({e.Code}); details stay on this computer." : e.Message;
+
+    /// <summary>261211Cl 追加 (利用者の CIF): 由来が user で全部を返さないときに返す要約の欄 (計算の条件・寸法・点数。AI が渡した値か、結晶の中身を含まない量)</summary>
+    static readonly string[] privateSummaryKeys =
+    [
+        "crystal_id", "model", "preset", "zone_input", "zone_used", "up_hkl_used", "voltage_kv", "convergence_mrad", "angular_step_mrad", "detector_mrad",
+        "beams_requested", "beams_used", "thickness_points", "thickness_nm_first", "thickness_nm_last", "incident_directions", "disk_pixels_across",
+        "image_pixels", "pixel_nm", "field_nm", "reflections", "elapsed_s",
+    ];
+
     /// <summary>261211Cl 追加: 外へ返すところはここだけ (由来と設定で返す中身を決める。設計 §9.3)</summary>
     static CallToolResult ReadForClient(McpJob j, string artifactId, int offset, int limit)
     {
@@ -231,14 +244,23 @@ internal static class McpJobs
         {
             var s = j.StatusJson();
             if (j.State is "failed" && j.Error != null)
-                return McpToolCatalog.Error(j.Error with { Message = $"Job {j.Id} failed: {j.Error.Message}" });
+                // return McpToolCatalog.Error(j.Error with { Message = $"Job {j.Id} failed: {j.Error.Message}" }); // 261211Cl 変更前
+                return McpToolCatalog.Error(j.Error with { Message = $"Job {j.Id} failed: {ErrorMessageFor(j, j.Error)}" }); // 261211Cl 変更
             return McpToolCatalog.Ok(s, $"Job {j.Id} is {j.State}; no results" + (j.State is "queued" or "running" or "cancelling" ? " yet. Call job_status until it ends." : "."));
         }
         var full = j.Origin == "public" || ResultStore.ReturnPolicy == "all";
+        // var o = new JsonObject // 261211Cl 変更前 (私有の結果も要約を全部返していた)
+        // {
+        //     ["job_id"] = j.Id, ["state"] = j.State, ["disclosure"] = full ? "full" : "summary",
+        //     ["origin"] = j.Origin, ["summary"] = j.Summary.DeepClone(), ["result_directory"] = full ? j.Directory : null,
+        // };
+        // 261211Cl 変更 (利用者の CIF): 私有の結果は要約を白リストの欄だけにする (強度・指数・像の統計は返さない)
+        var summary = full ? (JsonObject)j.Summary.DeepClone()
+            : new JsonObject([.. privateSummaryKeys.Where(k => j.Summary.ContainsKey(k)).Select(k => KeyValuePair.Create(k, j.Summary[k]?.DeepClone()))]);
         var o = new JsonObject
         {
             ["job_id"] = j.Id, ["state"] = j.State, ["disclosure"] = full ? "full" : "summary",
-            ["origin"] = j.Origin, ["summary"] = j.Summary.DeepClone(), ["result_directory"] = full ? j.Directory : null,
+            ["origin"] = j.Origin, ["summary"] = summary, ["result_directory"] = full ? j.Directory : null,
         };
         var images = new List<ContentBlock>();
         if (full)
@@ -262,8 +284,13 @@ internal static class McpJobs
                 if (offset + rows.Count < j.Table.Rows.Count) o["next_offset"] = offset + rows.Count;
             }
         }
-        var text = (string)j.Summary["text"] ?? $"Job {j.Id} succeeded.";
-        if (!full) text += " The detailed results stay on this computer (computed from user files).";
-        return McpToolCatalog.Ok(o, text, j.Notes, images);
+        // var text = (string)j.Summary["text"] ?? $"Job {j.Id} succeeded."; // 261211Cl 変更前
+        // if (!full) text += " The detailed results stay on this computer (computed from user files).";
+        // return McpToolCatalog.Ok(o, text, j.Notes, images);
+        // 261211Cl 変更: 私有の結果は要約の文 (強度・指数を含む) を返さず、置き場所を案内する
+        var text = full ? (string)j.Summary["text"] ?? $"Job {j.Id} succeeded."
+            : $"Job {j.Id} ({j.Tool}) succeeded. It was computed from a user file, so by the user's setting the images, tables and intensities stay on this computer, " +
+              $"in the ReciPro MCP results folder (%LOCALAPPDATA%\\ReciPro\\Mcp\\jobs\\{j.Id}).";
+        return McpToolCatalog.Ok(o, text, InputImport.PrivateNotes(j.Notes, j.Origin), images);
     }
 }

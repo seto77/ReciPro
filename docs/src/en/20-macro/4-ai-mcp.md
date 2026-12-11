@@ -80,6 +80,7 @@ Other MCP clients work the same way: the command is `ReciPro.exe` and the only a
 | Tool | What it does |
 |------|--------------|
 | `resolve_crystal` | Finds a crystal and returns a `crystal_id`: the standard crystals by name (English or Japanese, e.g. "quartz", "石英"), and the whole bundled AMCSD database (about 22,000 records) by English mineral name ("corundum"), chemical formula ("Mg2SiO4") or record number ("amcsd:0000501"). |
+| `import_input` | Reads a crystal structure from a CIF file on your computer (give the full path) and returns a `crystal_id` for the other tools. What it returns about the crystal depends on the privacy setting below. |
 | `crystal_structure` | Returns the unit cell, space group and atom sites (coordinates, occupancy, Wyckoff letter, site symmetry, displacement parameters), and saves the structure as a CIF file. |
 | `simulate_saed` | Starts a dynamical SAED calculation: zone axis (three or four indices, e.g. [0001]), accelerating voltage (default 200 kV), number of beams (default 240), and one thickness or a series (start, stop, step; up to 1001 points). With `model` = `kinematical`, it gives the squared structure factors of the zero-order Laue zone reflections instead (no thickness dependence). |
 | `simulate_cbed` | Starts a dynamical CBED calculation (Bloch-wave method, one solution per incident direction): zone axis, accelerating voltage, convergence semi-angle (default 6 mrad), angular step of the disk pixels (default 0.1 mrad), number of beams (default 64), and one thickness or a series (up to 41 points). Returns the pattern, the 000 disk at each thickness, and every disk as numbers. |
@@ -88,9 +89,33 @@ Other MCP clients work the same way: the command is `ReciPro.exe` and the only a
 | `job_cancel` | Cancels a calculation. |
 | `job_result` | Returns the figures, the summary and the table of a finished calculation. |
 
-**Crystals**: the standard crystals quartz (right-handed by default; left-handed on request) and silicon, and every record of the bundled AMCSD database. When a phase has many records, ReciPro recommends one (a measured structure near room conditions, or near a temperature or pressure you give, with displacement parameters) and lists the others; a formula with several phases, such as SiO2, gives one candidate per phase to choose from. Each answer carries the record (AMCSD number), the literature reference and the conditions. If a record has no displacement parameters (Debye–Waller factors), you are told that B = 0 is used. Crystals of your own cannot be used yet.
+**Crystals**: the standard crystals quartz (right-handed by default; left-handed on request) and silicon, and every record of the bundled AMCSD database. When a phase has many records, ReciPro recommends one (a measured structure near room conditions, or near a temperature or pressure you give, with displacement parameters) and lists the others; a formula with several phases, such as SiO2, gives one candidate per phase to choose from. Each answer carries the record (AMCSD number), the literature reference and the conditions. If a record has no displacement parameters (Debye–Waller factors), you are told that B = 0 is used. Your own crystals are read from CIF files with `import_input` (see below).
 
 Wrong input is not guessed at: an invalid zone axis, an "up" plane not in the zone, or a thickness series whose step does not divide the range comes back as an error with the field and a suggestion, and the assistant can correct it.
+
+---
+
+## Your own crystals (CIF) and privacy
+
+Give the assistant the full path of a CIF file, for example:
+
+> Read C:\Users\me\Desktop\sample.cif and show its SAED pattern along [110].
+
+`import_input` reads the file and returns a `crystal_id` that every calculation accepts. Network paths are not read. If the file has several data blocks, the one with the cell and atom sites is used, or you say which one.
+
+Results computed from your own files are **private**: ReciPro saves them on your computer and returns to the assistant only what the setting allows. The setting is `return_policy` in `%LOCALAPPDATA%\ReciPro\Mcp\settings.json` (create the file if it does not exist). The assistant cannot change it.
+
+| `return_policy` | What the assistant receives about your own crystals |
+|------|--------------|
+| `by_origin` (default) | Formula, space group and cell, and the conditions and sizes of the calculations. Not the atom coordinates, figures, tables or intensities. |
+| `strict` | Only the `crystal_id`, the number of atom sites, whether displacement parameters are present, and the codes of the notes. |
+| `all` | Everything, as for the public crystals. |
+
+```json
+{ "return_policy": "strict" }
+```
+
+Whatever the setting, the files of every calculation are saved in the results folder below, so you can open them yourself. A crystal read from a file stays available while the assistant's session lasts; in a new session, read the file again.
 
 ---
 
@@ -117,7 +142,7 @@ Every calculation is saved on your computer in
 
 ## Notes
 
-- **What is sent to the AI**: the figures, summaries and tables that ReciPro returns are passed to the assistant's model, which usually runs in the cloud. In this version only the built-in public crystals can be used.
+- **What is sent to the AI**: the figures, summaries and tables that ReciPro returns are passed to the assistant's model, which usually runs in the cloud. For results computed from your own files, what is returned depends on the privacy setting (see below).
 - **Updates**: the assistant always starts the `ReciPro.exe` at the registered path, so after updating ReciPro the next session uses the new version. Close the assistant's session before updating, since the file may be in use. If you move the portable folder, register the new path.
 - Calculations run one at a time at below-normal process priority, so the computer stays responsive.
 - To check the registration, ask the assistant to list the tools of `recipro`. If it cannot start ReciPro, first check the path; messages from ReciPro appear in the client's MCP log (stderr).

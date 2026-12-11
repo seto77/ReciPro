@@ -330,6 +330,70 @@ public class McpServerTests
         Assert.Equal("MISSING_ADP", (string)e["structuredContent"]!["error"]!["code"]);
     }
 
+    /// <summary>261211Cl 追加: 利用者の CIF (import_input)。由来は user、return_policy (既定 by_origin・strict・all) で返す中身が変わる。
+    /// 公開の CIF を利用者のファイルとして入れ直しても user (設計 §9.6 の 4)。読めないファイルの中身はエラー文に出ない</summary>
+    [Fact]
+    public void ImportUserCif()
+    {
+        using var s = new McpServerProcess();
+        s.Initialize();
+        var cif = (string)s.CallOk("crystal_structure", new JsonObject { ["crystal_id"] = s.ResolveId("石英") })["files"]!["cif"];
+        var work = Path.Combine(s.Home, "work");
+        Directory.CreateDirectory(work);
+        var mine = Path.Combine(work, "mine.cif");
+        File.Copy(cif, mine);
+        void Policy(string v) => File.WriteAllText(Path.Combine(s.Home, "settings.json"), v == null ? "{}" : $"{{\"return_policy\":\"{v}\"}}");
+
+        // 既定 (by_origin): 化学式・空間群・格子まで、名前は返さない
+        var r = s.CallOk("import_input", new JsonObject { ["file_ref"] = mine });
+        var id = (string)r["crystal_id"];
+        Assert.StartsWith("user:", id);
+        Assert.Equal("user", (string)r["origin"]);
+        Assert.Equal("basic", (string)r["disclosure"]);
+        Assert.Equal(154, (int)r["space_group_number"]);
+        Assert.Null(r["name"]);
+        Assert.Equal(2, (int)r["atom_sites"]);
+        // crystal_structure も原子の表を返さない
+        Assert.Null(s.CallOk("crystal_structure", new JsonObject { ["crystal_id"] = id })["atoms"]);
+
+        // 計算の結果は白リストの要約だけ (図・表・強度・結果の場所なし)。manifest はローカルに出所を持つ
+        var job = (string)s.CallOk("simulate_saed", new JsonObject { ["crystal_id"] = id, ["beams"] = 40 })["job_id"];
+        Assert.Equal("succeeded", (string)s.Wait(job)["state"]);
+        var full = s.Call("job_result", new JsonObject { ["job_id"] = job });
+        var sc = full["structuredContent"]!;
+        Assert.Equal("summary", (string)sc["disclosure"]);
+        Assert.Null(sc["table"]); Assert.Null(sc["artifacts"]); Assert.Null(sc["result_directory"]);
+        Assert.Null(sc["summary"]!["strongest_reflections"]); Assert.Null(sc["summary"]!["text"]);
+        Assert.DoesNotContain(full["content"]!.AsArray(), c => (string)c!["type"] == "image");
+        var manifest = JsonNode.Parse(File.ReadAllText(Path.Combine(s.Home, "jobs", job, "manifest.json")))!;
+        Assert.Equal("user", (string)manifest["provenance"]!["origin"]);
+        Assert.Contains("mine.cif", (string)manifest["inputs"]!["source"]);
+
+        // strict: 化学式も返さない。注記は符号だけ
+        Policy("strict");
+        r = s.CallOk("import_input", new JsonObject { ["file_ref"] = mine });
+        Assert.Equal("minimal", (string)r["disclosure"]);
+        Assert.Null(r["formula"]); Assert.Null(r["space_group"]);
+        // all: 全部 (結果の図と表も)。設定は返すたびに読む
+        Policy("all");
+        sc = s.CallOk("job_result", new JsonObject { ["job_id"] = job });
+        Assert.Equal("full", (string)sc["disclosure"]);
+        Assert.NotNull(sc["table"]);
+        Policy(null);
+        Assert.Equal("summary", (string)s.CallOk("job_result", new JsonObject { ["job_id"] = job })["disclosure"]);
+
+        // 誤り: CIF でない中身は文に出さない・相対パス・UNC・知らない user の ID
+        var secret = Path.Combine(work, "secret.cif");
+        File.WriteAllText(secret, "password = hunter2\n");
+        var e = s.Call("import_input", new JsonObject { ["file_ref"] = secret });
+        Assert.True(e["isError"]!.GetValue<bool>());
+        Assert.Equal("CIF_PARSE_FAILED", (string)e["structuredContent"]!["error"]!["code"]);
+        Assert.DoesNotContain("hunter2", e.ToJsonString());
+        foreach (var (path, code) in new[] { ("mine.cif", "INPUT_NOT_ALLOWED"), (@"\\server\share\a.cif", "INPUT_NOT_ALLOWED"), (Path.Combine(work, "none.cif"), "INPUT_NOT_FOUND") })
+            Assert.Equal(code, (string)s.Call("import_input", new JsonObject { ["file_ref"] = path })["structuredContent"]!["error"]!["code"]);
+        Assert.Equal("UNKNOWN_CRYSTAL_ID", (string)s.Call("simulate_saed", new JsonObject { ["crystal_id"] = "user:0123456789abcdef" })["structuredContent"]!["error"]!["code"]);
+    }
+
     /// <summary>取り消した仕事は結果を返さない (前の成功の像も返さない)</summary>
     [Fact]
     public void CancelledJobReturnsNoResults()

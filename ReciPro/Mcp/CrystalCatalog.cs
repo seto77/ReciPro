@@ -28,9 +28,16 @@ internal sealed record AmcsdEntry(string Key, string Name, string NameKey, strin
 
 /// <summary>261211Cl 追加: 解決した結晶。CrystalId = 住所 (RecordKey) + 計算に使う値の版 (ContentHash の先頭 16 桁)</summary>
 // internal sealed record ResolvedCrystal(string CrystalId, string RecordKey, string ContentSha256, Crystal2 Record, StandardMaterial Material, string Origin) // 261211Cl 変更前 (AMCSD 全体の検索で索引と注記を持たせた)
+// internal sealed record ResolvedCrystal(string CrystalId, string RecordKey, string ContentSha256, Crystal2 Record, StandardMaterial Material, string Origin, // 261211Cl 変更前 (利用者の CIF の出所を足した)
+//     AmcsdEntry Entry, McpNote[] Notes)
+/// <param name="Source">261211Cl 追加: 入力の出所 (manifest の inputs.source)。null は同梱の AMCSD。利用者のファイルはパス (manifest はローカルに残るだけ)</param>
+/// <param name="SourceSha256">261211Cl 追加: 利用者のファイルのバイト列の SHA-256</param>
 internal sealed record ResolvedCrystal(string CrystalId, string RecordKey, string ContentSha256, Crystal2 Record, StandardMaterial Material, string Origin,
-    AmcsdEntry Entry, McpNote[] Notes)
+    AmcsdEntry Entry, McpNote[] Notes, string Source = null, string SourceSha256 = null)
 {
+    /// <summary>261211Cl 追加: manifest の inputs.source</summary>
+    public string SourceText => Source ?? "AMCSD.cdb4 (bundled)";
+
     /// <summary>計算ごとに新しい Crystal を作る (仕事どうしで状態を共有しない)</summary>
     public Crystal CreateCrystal() => Record.ToCrystal();
 
@@ -254,10 +261,37 @@ internal static class CrystalCatalog
         return r;
     }
 
+    /// <summary>261211Cl 追加: 利用者のファイルの結晶を登録する (import_input)。crystal_id = user:&lt;内容のハッシュの先頭 16 桁&gt;。由来は user。
+    /// このプロセスの間だけ持つ (読み直しは import_input をもう一度)。注記は名前・原本の番号を書かない</summary>
+    internal static ResolvedCrystal RegisterUser(Crystal2 c, Crystal crystal, string source, string fileSha256, List<McpNote> notes)
+    {
+        var sha = ContentSha256(c);
+        var (missing, total, _) = AdpStats(crystal);
+        if (missing == total)
+            notes.Add(new McpNote("ADP_MISSING",
+                "The imported structure has no atomic displacement parameters (Debye–Waller factors); dynamical intensities are computed for a static lattice (B = 0), which overestimates high-angle reflections. simulate_haadf needs them.",
+                "読み込んだ構造には原子変位パラメータ (Debye–Waller 因子) がありません。動力学強度は静止した格子 (B = 0) で計算するため、高角の反射を強めに見積もります。simulate_haadf には必要です。"));
+        else if (missing > 0)
+            notes.Add(new McpNote("ADP_PARTIAL",
+                $"{missing} of {total} atom sites of the imported structure have no displacement parameters; B = 0 is used for them.",
+                $"読み込んだ構造の {total} 席のうち {missing} 席に変位パラメータがありません。これらは B = 0 で計算します。"));
+        if (crystal.Atoms.Where(a => a.AdpSymmetrized).Select(a => a.Label).ToArray() is { Length: > 0 } sym)
+            notes.Add(new McpNote("ADP_SYMMETRIZED",
+                $"The anisotropic displacement parameters of {string.Join(", ", sym)} break the site symmetry in the file and were averaged over the site-symmetry operations.",
+                $"{string.Join(", ", sym)} の異方性変位パラメータがファイルで席の対称性を破っているため、席の対称操作で平均しました。"));
+        var id = $"user:{sha[..16]}";
+        var r = new ResolvedCrystal(id, "user", sha, c, null, "user", null, [.. notes], source, fileSha256);
+        resolved[id] = r; // 同じ内容をもう一度読んだら、新しい出所で置き換える
+        return r;
+    }
+
     /// <summary>261211Cl 追加: crystal_id から結晶を引く。このプロセスで解決していなくても、住所から読み直して版 (ハッシュ) が合えば受ける (クライアントが前の接続の ID を使う場合)</summary>
     public static ResolvedCrystal Get(string crystalId, string field = "/crystal_id")
     {
         if (resolved.TryGetValue(crystalId, out var r)) return r;
+        if (crystalId.StartsWith("user:", StringComparison.Ordinal)) // 261211Cl 追加: 利用者の結晶はこのプロセスの間だけ
+            throw new McpToolException(new McpError("UNKNOWN_CRYSTAL_ID", $"Unknown crystal_id '{crystalId}'.", field,
+                Expected: "an id returned by import_input in this session", Suggestion: "Crystals from user files live while this server runs; call import_input with the file again."));
         var at = crystalId.IndexOf('@');
         var key = at > 0 ? crystalId[..at] : crystalId;
         var m = standards.Value.FirstOrDefault(s => s.PreferredRecord == key);

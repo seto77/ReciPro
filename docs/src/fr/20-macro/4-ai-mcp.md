@@ -80,6 +80,7 @@ Les autres clients MCP fonctionnent de la même façon : la commande est `ReciPr
 | Outil | Rôle |
 |-------|------|
 | `resolve_crystal` | Trouve un cristal et renvoie un `crystal_id` : les cristaux standard par leur nom (anglais ou japonais, par ex. "quartz", "石英"), et toute la base AMCSD intégrée (environ 22 000 enregistrements) par nom de minéral anglais ("corundum"), formule chimique ("Mg2SiO4") ou numéro d'enregistrement ("amcsd:0000501"). |
+| `import_input` | Lit une structure cristalline dans un fichier CIF de votre ordinateur (chemin complet) et renvoie un `crystal_id` pour les autres outils. Ce qu'il renvoie sur le cristal dépend du réglage de confidentialité ci-dessous. |
 | `crystal_structure` | Renvoie la maille, le groupe d'espace et les sites atomiques (coordonnées, occupation, lettre de Wyckoff, symétrie de site, paramètres de déplacement), et enregistre la structure dans un fichier CIF. |
 | `simulate_saed` | Lance un calcul SAED dynamique : axe de zone (trois ou quatre indices, par ex. [0001]), tension d'accélération (200 kV par défaut), nombre de faisceaux (240 par défaut) et une épaisseur ou une série (début, fin, pas ; jusqu'à 1001 points). Avec `model` = `kinematical`, il donne à la place le carré des facteurs de structure des réflexions de la zone de Laue d'ordre zéro (sans dépendance en épaisseur). |
 | `simulate_cbed` | Lance un calcul CBED dynamique (méthode des ondes de Bloch, une solution par direction incidente) : axe de zone, tension d'accélération, demi-angle de convergence (6 mrad par défaut), pas angulaire des pixels du disque (0,1 mrad par défaut), nombre de faisceaux (64 par défaut) et une épaisseur ou une série (jusqu'à 41 points). Renvoie le cliché, le disque 000 à chaque épaisseur et tous les disques sous forme numérique. |
@@ -88,9 +89,33 @@ Les autres clients MCP fonctionnent de la même façon : la commande est `ReciPr
 | `job_cancel` | Annule un calcul. |
 | `job_result` | Renvoie les figures, le résumé et le tableau d'un calcul terminé. |
 
-**Cristaux** : les cristaux standard quartz (droit par défaut ; gauche sur demande) et silicium, ainsi que chaque enregistrement de la base AMCSD intégrée. Lorsqu'une phase compte de nombreux enregistrements, ReciPro en recommande un (une structure mesurée proche des conditions ambiantes, ou d'une température ou pression indiquée, avec paramètres de déplacement) et liste les autres ; une formule à plusieurs phases, comme SiO2, donne un candidat par phase parmi lesquels choisir. Chaque réponse indique l'enregistrement (numéro AMCSD), la référence bibliographique et les conditions. Si un enregistrement n'a pas de paramètres de déplacement (facteurs de Debye–Waller), il est signalé que B = 0 est utilisé. Vos propres cristaux ne peuvent pas encore être utilisés.
+**Cristaux** : les cristaux standard quartz (droit par défaut ; gauche sur demande) et silicium, ainsi que chaque enregistrement de la base AMCSD intégrée. Lorsqu'une phase compte de nombreux enregistrements, ReciPro en recommande un (une structure mesurée proche des conditions ambiantes, ou d'une température ou pression indiquée, avec paramètres de déplacement) et liste les autres ; une formule à plusieurs phases, comme SiO2, donne un candidat par phase parmi lesquels choisir. Chaque réponse indique l'enregistrement (numéro AMCSD), la référence bibliographique et les conditions. Si un enregistrement n'a pas de paramètres de déplacement (facteurs de Debye–Waller), il est signalé que B = 0 est utilisé. Vos propres cristaux se lisent depuis des fichiers CIF avec `import_input` (voir ci-dessous).
 
 Une entrée erronée n'est pas devinée : un axe de zone invalide, un plan « vers le haut » hors de la zone ou une série d'épaisseurs dont le pas ne divise pas l'intervalle revient comme une erreur indiquant le champ et une suggestion, et l'assistant peut la corriger.
+
+---
+
+## Vos propres cristaux (CIF) et confidentialité
+
+Donnez à l'assistant le chemin complet d'un fichier CIF, par exemple :
+
+> Lis C:\Users\me\Desktop\sample.cif et montre son cliché SAED selon [110].
+
+`import_input` lit le fichier et renvoie un `crystal_id` accepté par tous les calculs. Les chemins réseau ne sont pas lus. Si le fichier contient plusieurs blocs de données, celui qui a la maille et les sites atomiques est utilisé, ou vous indiquez lequel.
+
+Les résultats calculés à partir de vos propres fichiers sont **privés** : ReciPro les enregistre sur votre ordinateur et ne renvoie à l'assistant que ce que le réglage autorise. Le réglage est `return_policy` dans `%LOCALAPPDATA%\ReciPro\Mcp\settings.json` (créez le fichier s'il n'existe pas). L'assistant ne peut pas le modifier.
+
+| `return_policy` | Ce que l'assistant reçoit sur vos propres cristaux |
+|------|--------------|
+| `by_origin` (par défaut) | Formule, groupe d'espace et maille, ainsi que les conditions et tailles des calculs. Ni coordonnées atomiques, ni figures, tableaux ou intensités. |
+| `strict` | Seulement le `crystal_id`, le nombre de sites atomiques, la présence ou non de paramètres de déplacement et les codes des notes. |
+| `all` | Tout, comme pour les cristaux publics. |
+
+```json
+{ "return_policy": "strict" }
+```
+
+Quel que soit le réglage, les fichiers de chaque calcul sont enregistrés dans le dossier des résultats ci-dessous ; vous pouvez les ouvrir vous-même. Un cristal lu depuis un fichier reste disponible pendant la session de l'assistant ; dans une nouvelle session, relisez le fichier.
 
 ---
 
@@ -117,7 +142,7 @@ Chaque calcul est enregistré sur votre ordinateur dans
 
 ## Remarques
 
-- **Ce qui est envoyé à l'IA** : les figures, résumés et tableaux renvoyés par ReciPro sont transmis au modèle de l'assistant, qui fonctionne généralement dans le cloud. Dans cette version, seuls les cristaux publics intégrés peuvent être utilisés.
+- **Ce qui est envoyé à l'IA** : les figures, résumés et tableaux renvoyés par ReciPro sont transmis au modèle de l'assistant, qui fonctionne généralement dans le cloud. Pour les résultats calculés à partir de vos propres fichiers, ce qui est renvoyé dépend du réglage de confidentialité (voir ci-dessous).
 - **Mises à jour** : l'assistant démarre toujours le `ReciPro.exe` du chemin enregistré ; après une mise à jour de ReciPro, la session suivante utilise la nouvelle version. Fermez la session de l'assistant avant la mise à jour, car le fichier peut être en cours d'utilisation. Si vous déplacez le dossier portable, enregistrez le nouveau chemin.
 - Les calculs s'exécutent un par un avec une priorité de processus inférieure à la normale, afin que l'ordinateur reste réactif.
 - Pour vérifier l'enregistrement, demandez à l'assistant de lister les outils de `recipro`. S'il ne parvient pas à démarrer ReciPro, vérifiez d'abord le chemin ; les messages de ReciPro apparaissent dans le journal MCP du client (stderr).
