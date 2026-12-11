@@ -623,6 +623,116 @@ public class McpServerTests
         Assert.Equal("/crystal_ids/2", (string)s.Call("index_spot_pattern", Ask(new JsonArray(si, si, id), 3.1355, 3.1355, 70.53))["structuredContent"]!["error"]!["field"]);
     }
 
+    /// <summary>261211Cl 追加: holder_tilt (二軸傾斜ホルダーの傾斜の案内)。Si の [001] で (200) が右・(020) が上なら、φ = 0 で [101] は Tilt X 45°・[011] は Tilt Y 45° (極性 +)。
+    /// φ を回して斑点も同じだけ回せば答えは同じ・晶帯軸の符号は斑点の回る向き・今の傾きから戻る・回転行列の往復・六方の 4 指数・誤り・私有の結晶</summary>
+    [Fact]
+    public void HolderTilt()
+    {
+        using var s = new McpServerProcess();
+        s.Initialize();
+        var si = s.ResolveId("silicon");
+        static JsonArray A(params int[] v) => [.. v.Select(x => (JsonNode)x)];
+        JsonObject Ask(string id, double a1, double a2, Action<JsonObject> more = null, int[] g1 = null, int[] g2 = null)
+        {
+            var o = new JsonObject
+            {
+                ["crystal_id"] = id,
+                ["reference_spots"] = new JsonArray(new JsonObject { ["hkl"] = A(g1 ?? [2, 0, 0]), ["angle_deg"] = a1 }, new JsonObject { ["hkl"] = A(g2 ?? [0, 2, 0]), ["angle_deg"] = a2 }),
+                ["tilt_x_direction_deg"] = 0, ["tilt_y_polarity"] = "+", ["tilt_x_limit_deg"] = 45, ["tilt_y_limit_deg"] = 45,
+            };
+            more?.Invoke(o);
+            return o;
+        }
+        JsonNode First(JsonObject r) => r["targets"]![0]!["solutions"]![0]!;
+        double[] Tilt(JsonNode sol) => [.. sol["tilt_deg"]!.AsArray().Select(x => (double)x!)];
+
+        var r = s.CallOk("holder_tilt", Ask(si, 0, 90, o => { o["targets"] = new JsonArray(A(1, 0, 1), A(0, 1, 1), A(0, 0, 1)); o["include_equivalent"] = false; }));
+        Assert.Equal(new[] { 0, 0, 1 }, r["current"]!["zone_axis"]!.AsArray().Select(x => (int)x!));
+        Assert.Equal(0, (double)r["current"]!["reference_misfit_deg"]!, 6);
+        var t = r["targets"]!.AsArray();
+        Assert.Equal(new[] { 45.0, 0 }, Tilt(t[0]!["solutions"]![0]!), new Tol(1e-6));
+        Assert.Equal(new[] { 0, 45.0 }, Tilt(t[1]!["solutions"]![0]!), new Tol(1e-6));
+        Assert.Equal(new[] { 0.0, 0 }, Tilt(t[2]!["solutions"]![0]!), new Tol(1e-6));
+        Assert.True((bool)t[0]!["solutions"]![0]!["reachable"]!);
+        Assert.Equal(45, (double)t[0]!["solutions"]![0]!["angle_from_current_deg"]!, 6);
+        // 目印: [001] で最も短い許された反射は {220} ((200) は禁制)、最も小さい向きは (220) の 45°
+        var check = t[2]!["solutions"]![0]!["check_spot"]!;
+        Assert.Equal(new[] { 2, 2, 0 }, check["hkl"]!.AsArray().Select(x => (int)x!));
+        Assert.Equal(45, (double)check["screen_angle_deg"]!, 6);
+        // 目標の方位では [011] が +Z (回転行列の 3 行目と (0,1,1)/√2 の内積が 1)
+        var rot = t[1]!["solutions"]![0]!["rotation_row_major"]!.AsArray().Select(x => (double)x!).ToArray();
+        Assert.Equal(1, (rot[7] + rot[8]) / Math.Sqrt(2), 9);
+        // 極性 − なら Tilt Y の符号が反転
+        var minus = s.CallOk("holder_tilt", Ask(si, 0, 90, o => { o["tilt_y_polarity"] = "-"; o["targets"] = new JsonArray(A(0, 1, 1)); o["include_equivalent"] = false; }));
+        Assert.Equal(new[] { 0, -45.0 }, Tilt(First(minus)), new Tol(1e-6));
+        // φ を −29° にして斑点も −29° 回せば同じ答え (画面の TEM holder 窓の既定)
+        var rotated = s.CallOk("holder_tilt", Ask(si, -29, 61, o => { o["tilt_x_direction_deg"] = -29; o["targets"] = new JsonArray(A(1, 0, 1)); o["include_equivalent"] = false; }));
+        Assert.Equal(new[] { 45.0, 0 }, Tilt(First(rotated)), new Tol(1e-6));
+        // 等価な <110> は 12 本、限界 45° で届くのは [001] から 45° の 4 本
+        var eq = s.CallOk("holder_tilt", Ask(si, 0, 90, o => o["targets"] = new JsonArray(A(1, 0, 1))))["targets"]![0]!;
+        Assert.Equal(12, (int)eq["equivalent_axes"]!);
+        Assert.Equal(4, (int)eq["reachable"]!);
+        // 今の傾きのもとでの方位なら、今の晶帯軸へはその傾きのまま
+        var back = s.CallOk("holder_tilt", Ask(si, 0, 90, o => { o["current_tilt_x_deg"] = 10; o["current_tilt_y_deg"] = 5; o["targets"] = new JsonArray(A(0, 0, 1)); o["include_equivalent"] = false; }));
+        Assert.Equal(new[] { 10.0, 5 }, Tilt(First(back)), new Tol(1e-6));
+        Assert.Equal(new[] { 0.0, 0 }, First(back)["change_deg"]!.AsArray().Select(x => (double)x!).ToArray(), new Tol(1e-6));
+        // 回転行列で渡しても同じ
+        var viaRot = s.CallOk("holder_tilt", new JsonObject
+        {
+            ["crystal_id"] = si, ["current_rotation_row_major"] = r["current"]!["rotation_row_major"]!.DeepClone(), ["tilt_x_direction_deg"] = 0, ["tilt_y_polarity"] = "+",
+            ["tilt_x_limit_deg"] = 45, ["tilt_y_limit_deg"] = 45, ["targets"] = new JsonArray(A(1, 0, 1)), ["include_equivalent"] = false,
+        });
+        Assert.Equal(new[] { 45.0, 0 }, Tilt(First(viaRot)), new Tol(1e-6));
+        // 斑点が時計回りなら晶帯軸は [00-1]、[001] は 180° 先で届かない
+        var flip = s.CallOk("holder_tilt", Ask(si, 0, -90, o => { o["targets"] = new JsonArray(A(0, 0, 1)); o["include_equivalent"] = false; }));
+        Assert.Equal(new[] { 0, 0, -1 }, flip["current"]!["zone_axis"]!.AsArray().Select(x => (int)x!));
+        Assert.False((bool)First(flip)["reachable"]!);
+        Assert.Equal(180, (double)First(flip)["angle_from_current_deg"]!, 6);
+        // 目標なし: 届く晶帯軸を近い順に (先頭は今の [001])。既定の注記
+        var search = s.CallOk("holder_tilt", new JsonObject { ["crystal_id"] = si, ["reference_spots"] = Ask(si, 0, 90)["reference_spots"]!.DeepClone(), ["search_max_index"] = 2 });
+        Assert.Equal(new[] { 0, 0, 1 }, search["zone_axes"]![0]!["zone_axis"]!.AsArray().Select(x => (int)x!));
+        Assert.All(search["zone_axes"]!.AsArray(), z => Assert.True((bool)z!["reachable"]!));
+        Assert.Contains(search["notes"]!.AsArray(), n => (string)n!["code"] == "DEFAULT_APPLIED");
+        Assert.Equal(-29, (double)search["holder"]!["tilt_x_direction_deg"]!);
+        // 測った角度が計算と 10° 違えば知らせる
+        var mis = s.Call("holder_tilt", Ask(si, 0, 80, o => o["targets"] = new JsonArray(A(1, 0, 1))));
+        Assert.Equal(-10, (double)mis["structuredContent"]!["current"]!["reference_misfit_deg"]!, 6);
+        Assert.Contains("misfit is large", (string)mis["content"]![0]!["text"]);
+
+        // 六方: 石英の (10-10) と (01-10) が 60° なら [0001]。目標も 4 指数で
+        var qz = s.ResolveId("石英");
+        var q = s.CallOk("holder_tilt", Ask(qz, 0, 60, o => o["targets"] = new JsonArray(A(2, -1, -1, 0)), g1: [1, 0, -1, 0], g2: [0, 1, -1, 0]));
+        Assert.Equal(new[] { 0, 0, 0, 1 }, q["current"]!["zone_axis"]!.AsArray().Select(x => (int)x!));
+        Assert.Equal(4, First(q)["zone_axis"]!.AsArray().Count);
+        Assert.Equal(0, (double)q["current"]!["reference_misfit_deg"]!, 6);
+
+        // 誤り
+        string Code(JsonObject args) => (string)s.Call("holder_tilt", args)["structuredContent"]!["error"]!["code"];
+        Assert.Equal("MISSING_ARGUMENT", Code(new JsonObject { ["crystal_id"] = si }));
+        Assert.Equal("INVALID_ARGUMENT", Code(Ask(si, 0, 90, o => o["current_rotation_row_major"] = new JsonArray(1, 0, 0, 0, 1, 0, 0, 0, 1))));
+        Assert.Equal("INVALID_ARGUMENT", Code(Ask(si, 0, 90, g2: [4, 0, 0]))); // 平行な面
+        Assert.Equal("INVALID_ARGUMENT", Code(Ask(si, 30, 30))); // 同じ向き
+        Assert.Equal("INVALID_ARGUMENT", Code(new JsonObject { ["crystal_id"] = si, ["current_rotation_row_major"] = new JsonArray(1, 0, 0, 0, 1, 0, 0, 0, -1) })); // 鏡映
+        Assert.Equal("INVALID_ARGUMENT", Code(Ask(si, 0, 90, o => o["tilt_y_polarity"] = "x")));
+        Assert.Equal("INVALID_ARGUMENT", Code(Ask(si, 0, 90, o => { o["targets"] = new JsonArray(A(0, 0, 1)); o["search_max_index"] = 2; })));
+        Assert.Equal("INVALID_ARGUMENT", Code(Ask(si, 0, 90, o => o["targets"] = new JsonArray(A(1, 0, -1, 0))))); // 立方に 4 指数
+        Assert.Equal("INVALID_ARGUMENT", Code(new JsonObject { ["crystal_id"] = si, ["reference_spots"] = new JsonArray(new JsonObject { ["hkl"] = A(2, 0, 0) }, new JsonObject { ["hkl"] = A(0, 2, 0), ["angle_deg"] = 90 }) }));
+
+        // 私有の結晶: by_origin は返す、strict は断る
+        var cif = (string)s.CallOk("crystal_structure", new JsonObject { ["crystal_id"] = si })["files"]!["cif"];
+        var id = (string)s.CallOk("import_input", new JsonObject { ["file_ref"] = cif })["crystal_id"];
+        Assert.Equal(new[] { 45.0, 0 }, Tilt(First(s.CallOk("holder_tilt", Ask(id, 0, 90, o => { o["targets"] = new JsonArray(A(1, 0, 1)); o["include_equivalent"] = false; })))), new Tol(1e-6));
+        File.WriteAllText(Path.Combine(s.Home, "settings.json"), "{\"return_policy\":\"strict\"}");
+        Assert.Equal("WITHHELD_BY_SETTING", Code(Ask(id, 0, 90)));
+    }
+
+    /// <summary>261211Cl 追加: 数の配列を許容幅で比べる</summary>
+    sealed class Tol(double eps) : IEqualityComparer<double>
+    {
+        public bool Equals(double x, double y) => Math.Abs(x - y) <= eps;
+        public int GetHashCode(double x) => 0;
+    }
+
     /// <summary>取り消した仕事は結果を返さない (前の成功の像も返さない)</summary>
     [Fact]
     public void CancelledJobReturnsNoResults()

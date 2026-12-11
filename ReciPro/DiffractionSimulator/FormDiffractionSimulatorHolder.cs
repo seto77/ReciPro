@@ -63,11 +63,13 @@ public partial class FormDiffractionSimulatorHolder : FormBase, IMessageFilter
     private Matrix3D expectedRotation = Matrix3D.IdentityMatrix;
     private Crystal expectedCrystal;
 
-    private Matrix3D HolderRotation =>
-        Matrix3D.RotZ(numericBoxTiltXDirection.RadianValue) *
-        Matrix3D.RotY(numericBoxTiltX.RadianValue) *
-        Matrix3D.RotX((radioButtonTiltY_Plus.Checked ? -1 : 1) * numericBoxTiltY.RadianValue) *
-        Matrix3D.RotZ(numericBoxTiltXDirection.RadianValue).Inverse();
+    // 261211Cl 変更前: 同じ式を MCP の holder_tilt・マクロの Dir.HolderTilts と共有するため HolderTilt.Rotation へ移した (値は同じ)
+    //private Matrix3D HolderRotation =>
+    //    Matrix3D.RotZ(numericBoxTiltXDirection.RadianValue) *
+    //    Matrix3D.RotY(numericBoxTiltX.RadianValue) *
+    //    Matrix3D.RotX((radioButtonTiltY_Plus.Checked ? -1 : 1) * numericBoxTiltY.RadianValue) *
+    //    Matrix3D.RotZ(numericBoxTiltXDirection.RadianValue).Inverse();
+    private Matrix3D HolderRotation => HolderTilt.Rotation(numericBoxTiltXDirection.RadianValue, numericBoxTiltX.RadianValue, numericBoxTiltY.RadianValue, radioButtonTiltY_Plus.Checked); // 261211Cl
 
     /// <summary>Trigonometric Function Table</summary>
     private readonly List<(double Sin, double Cos, double Tan)> TF =

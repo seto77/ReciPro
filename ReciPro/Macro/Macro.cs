@@ -1099,6 +1099,54 @@ public class Macro : MacroBase
             main.SetRotation(new Matrix3D { E11 = r11, E12 = r12, E13 = r13, E21 = r21, E22 = r22, E23 = r23, E31 = r31, E32 = r32, E33 = r33 });
             Application.DoEvents();
         }
+
+        #region 261211Cl 追加: 二軸傾斜ホルダーの傾斜の案内 (計算は HolderTilt。MCP の holder_tilt・画面の TEM holder 窓と同じ式)
+        /// <summary>傾斜の案内の入力の検査と設定。今の方位は主窓の結晶の方位 (傾き tiltX, tiltY のときの方位とみなす)</summary>
+        private HolderTilt.Settings holderSettings(double tiltX, double tiltY, double tiltXDirection, bool tiltYPlus, double limitX, double limitY)
+        {
+            if (!double.IsFinite(tiltX) || !double.IsFinite(tiltY) || Math.Abs(tiltX) > 90 || Math.Abs(tiltY) > 90)
+                throw new ArgumentException("The current tilts are finite numbers from -90 to 90 degrees.");
+            if (!double.IsFinite(tiltXDirection))
+                throw new ArgumentException("tiltXDirection is a finite number (degrees).");
+            if (!(limitX is >= 0 and <= 90) || !(limitY is >= 0 and <= 90))
+                throw new ArgumentException("The tilt limits are numbers from 0 to 90 degrees.");
+            return new HolderTilt.Settings(tiltXDirection, tiltYPlus, limitX, limitY);
+        }
+
+        private static double[][] holderRows(IEnumerable<HolderTilt.Solution> sols, int maxResults) =>
+            [.. sols.OrderBy(s => !s.Reachable).ThenBy(s => s.AngleFromCurrentDeg).ThenBy(s => Math.Abs(s.ChangeXDeg) + Math.Abs(s.ChangeYDeg)).Take(maxResults)
+                .Select(s => new double[] { s.Zone.U, s.Zone.V, s.Zone.W, s.TiltXDeg, s.TiltYDeg, s.AngleFromCurrentDeg, s.Reachable ? 1 : 0 })];
+
+        [Help("Double-tilt holder guide: the Tilt X and Tilt Y (degrees) that bring the zone axis [uvw] (and, if includeEquivalent, its equivalents under the Laue class) along the beam, " +
+            "taking the current crystal orientation as the orientation at the current tilts (tiltX, tiltY). Returns rows [u, v, w, Tilt X, Tilt Y, angle from the current beam direction, reachable (1 or 0)], " +
+            "reachable ones first and nearest first. The holder model is that of the TEM holder window: tiltXDirection is the direction of the Tilt X axis on the screen (default -29 degrees), " +
+            "tiltYPlus the polarity of Tilt Y, limitX and limitY the tilt limits (default 30 degrees). [uvw] and [-u -v -w] are different targets. The same calculation as the MCP tool holder_tilt.",
+            "int u, int v, int w, double tiltX, double tiltY, double tiltXDirection, bool tiltYPlus, double limitX, double limitY, bool includeEquivalent")]
+        public double[][] HolderTilts(int u, int v, int w, double tiltX = 0, double tiltY = 0, double tiltXDirection = HolderTilt.DefaultTiltXDirectionDeg, bool tiltYPlus = true,
+            double limitX = HolderTilt.DefaultLimitDeg, double limitY = HolderTilt.DefaultLimitDeg, bool includeEquivalent = true)
+        {
+            var settings = holderSettings(tiltX, tiltY, tiltXDirection, tiltYPlus, limitX, limitY);
+            if ((u, v, w) == (0, 0, 0)) throw new ArgumentException("The zone axis [0 0 0] has no direction.");
+            var c = main.Crystal;
+            var t = CrystalOrientation.Reduce(u, v, w);
+            var zones = includeEquivalent ? CrystalGeometry.EquivalentAxes(c, t) : [t];
+            return holderRows(HolderTilt.Solve(c, c.RotationMatrix, tiltX, tiltY, settings, zones), int.MaxValue);
+        }
+
+        [Help("Double-tilt holder guide: the zone axes with |u|, |v|, |w| up to maxIndex (1 to 6) that can be reached within the tilt limits, nearest first, " +
+            "taking the current crystal orientation as the orientation at the current tilts (tiltX, tiltY). Returns rows [u, v, w, Tilt X, Tilt Y, angle from the current beam direction, 1]. " +
+            "See HolderTilts for the holder settings. The same search as the MCP tool holder_tilt without targets.",
+            "int maxIndex, double tiltX, double tiltY, double tiltXDirection, bool tiltYPlus, double limitX, double limitY, int maxResults")]
+        public double[][] ReachableZoneAxes(int maxIndex = 3, double tiltX = 0, double tiltY = 0, double tiltXDirection = HolderTilt.DefaultTiltXDirectionDeg, bool tiltYPlus = true,
+            double limitX = HolderTilt.DefaultLimitDeg, double limitY = HolderTilt.DefaultLimitDeg, int maxResults = 20)
+        {
+            var settings = holderSettings(tiltX, tiltY, tiltXDirection, tiltYPlus, limitX, limitY);
+            if (maxIndex is < 1 or > 6) throw new ArgumentException("maxIndex is from 1 to 6.");
+            if (maxResults < 1) throw new ArgumentException("maxResults is 1 or more.");
+            var c = main.Crystal;
+            return holderRows(HolderTilt.Solve(c, c.RotationMatrix, tiltX, tiltY, settings, HolderTilt.LowIndexAxes(maxIndex)).Where(s => s.Reachable), maxResults);
+        }
+        #endregion
     }
     #endregion
 

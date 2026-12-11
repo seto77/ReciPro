@@ -116,6 +116,8 @@ for k in range(-2, 3):
 | `Dir.GetEulerInDeg()` | 현재 방위를 Z-X-Z 오일러 각 `[phi, theta, psi]`(도)로 가져오기 |
 | `Dir.GetRotationMatrix()` | 현재 회전 행렬을 9 요소 배열 `[R11, R12, R13, R21, R22, R23, R31, R32, R33]` 로 가져오기(`SpotID.CandidateList()` 와 같은 규약) |
 | `Dir.SetRotationMatrix(r11, r12, r13, r21, r22, r23, r31, r32, r33)` | 회전 행렬의 9 요소로 방위를 설정(검증과 재직교화를 거쳐 적용) |
+| `Dir.HolderTilts(u, v, w, tiltX, tiltY, tiltXDirection, tiltYPlus, limitX, limitY, includeEquivalent)` | 이축 경사 홀더의 경사 안내. 현재 방위를 경사 `tiltX`, `tiltY` (도)에서의 방위로 보고, 정대축 [uvw] (`includeEquivalent`이면 등가인 축도)을 빔에 맞추는 Tilt X, Tilt Y를 행 `[u, v, w, tiltX, tiltY, angle, reachable]`로 반환합니다 (도달 가능한 것을 먼저, 가까운 순). 홀더 설정은 TEM 홀더 시뮬레이션 창과 같습니다 (기본값: Tilt X 방향 −29°, 극성 +, 한계 ±30°) |
+| `Dir.ReachableZoneAxes(maxIndex, tiltX, tiltY, tiltXDirection, tiltYPlus, limitX, limitY, maxResults)` | 지수가 `maxIndex` (1–6) 이하이고 경사 한계 안에서 도달할 수 있는 정대축을 가까운 순으로 `HolderTilts`와 같은 행으로 반환합니다 (기본 20개) |
 
 오일러 각은 짐벌 위치(θ = 0 또는 180°)에서 유일하지 않으므로, `Euler()` 뒤의 `GetEuler()` 는 같은 자세를 재현하지만 같은 숫자가 된다고는 보장하지 않습니다. 방위를 정확히 저장·복원하려면 `Dir.GetRotationMatrix()` / `Dir.SetRotationMatrix()` 를 사용하십시오. 전체 규약은 [회전 기하학](../4-rotation-geometry.md) 에 설명되어 있습니다.
 

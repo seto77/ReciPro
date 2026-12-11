@@ -44,6 +44,7 @@ internal static class McpToolCatalog
         // "ReciPro computes electron diffraction of crystals. Typical flow: resolve_crystal (a name such as \"quartz\" or \"石英\"), or import_input (the user's own CIF file) -> crystal_structure for the cell and atoms, or simulate_saed (model dynamical or kinematical) or simulate_cbed or simulate_haadf with the returned crystal_id -> job_status until the job ends -> job_result. " + // 261211Cl 変更 // 261211Cl 変更前 (結晶の幾何の前)
         "ReciPro computes electron diffraction of crystals. Typical flow: resolve_crystal (a name such as \"quartz\" or \"石英\"), or import_input (the user's own CIF file) -> crystal_structure for the cell and atoms, crystal_geometry for d-spacings, angles, zone axes and structure factors, or simulate_saed (model dynamical or kinematical) or simulate_cbed or simulate_haadf with the returned crystal_id -> job_status until the job ends -> job_result. " + // 261211Cl 変更
         "To index a measured spot pattern or identify the phase, index_spot_pattern with the candidate crystal_ids. " + // 261211Cl 追加
+        "To tilt a double-tilt holder to a zone axis from the current pattern, holder_tilt. " + // 261211Cl 追加
         "Results computed from the user's files may be returned only in part, by the user's privacy setting; then tell the user where the full results are. " + // 261211Cl 追加
         "Every result may carry notes[] (conditions the server filled in, the record or source it chose). Always pass these notes on to the user, in the user's language.";
 
@@ -54,6 +55,7 @@ internal static class McpToolCatalog
         CrystalStructure.CrystalStructureTool, // 261211Cl 追加
         CrystalGeometryTool.Tool, // 261211Cl 追加 (結晶の幾何)
         IndexSpotPatternTool.Tool, // 261211Cl 追加 (斑点の図形の指数づけ・相の同定)
+        HolderTiltTool.Tool, // 261211Cl 追加 (二軸傾斜ホルダーの傾斜の案内)
         SaedCalculation.SimulateSaedTool,
         CbedCalculation.SimulateCbedTool, // 261211Cl 追加
         HaadfCalculation.SimulateHaadfTool, // 261211Cl 追加
