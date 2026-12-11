@@ -80,7 +80,8 @@ Andere MCP-Clients funktionieren genauso: Der Befehl ist `ReciPro.exe`, das einz
 | Werkzeug | Funktion |
 |----------|----------|
 | `resolve_crystal` | Sucht einen Kristall und gibt eine `crystal_id` zurück: die Standardkristalle nach Name (Englisch oder Japanisch, z. B. "quartz", "石英") und die gesamte mitgelieferte AMCSD-Datenbank (etwa 22 000 Datensätze) nach englischem Mineralnamen ("corundum"), chemischer Formel ("Mg2SiO4") oder Datensatznummer ("amcsd:0000501"). |
-| `simulate_saed` | Startet eine dynamische SAED-Berechnung: Zonenachse (drei oder vier Indizes, z. B. [0001]), Beschleunigungsspannung (Standard 200 kV), Anzahl der Strahlen (Standard 240) und eine Dicke oder eine Reihe (Anfang, Ende, Schritt; bis zu 1001 Punkte). |
+| `crystal_structure` | Gibt Elementarzelle, Raumgruppe und Atomlagen (Koordinaten, Besetzung, Wyckoff-Buchstabe, Lagesymmetrie, Auslenkungsparameter) zurück und speichert die Struktur als CIF-Datei. |
+| `simulate_saed` | Startet eine dynamische SAED-Berechnung: Zonenachse (drei oder vier Indizes, z. B. [0001]), Beschleunigungsspannung (Standard 200 kV), Anzahl der Strahlen (Standard 240) und eine Dicke oder eine Reihe (Anfang, Ende, Schritt; bis zu 1001 Punkte). Mit `model` = `kinematical` liefert es stattdessen die quadrierten Strukturfaktoren der Reflexe der nullten Laue-Zone (unabhängig von der Dicke). |
 | `job_status` | Meldet den Fortschritt einer Berechnung. |
 | `job_cancel` | Bricht eine Berechnung ab. |
 | `job_result` | Gibt die Abbildungen, die Zusammenfassung und die Tabelle einer abgeschlossenen Berechnung zurück. |

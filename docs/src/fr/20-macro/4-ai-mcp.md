@@ -80,7 +80,8 @@ Les autres clients MCP fonctionnent de la même façon : la commande est `ReciPr
 | Outil | Rôle |
 |-------|------|
 | `resolve_crystal` | Trouve un cristal et renvoie un `crystal_id` : les cristaux standard par leur nom (anglais ou japonais, par ex. "quartz", "石英"), et toute la base AMCSD intégrée (environ 22 000 enregistrements) par nom de minéral anglais ("corundum"), formule chimique ("Mg2SiO4") ou numéro d'enregistrement ("amcsd:0000501"). |
-| `simulate_saed` | Lance un calcul SAED dynamique : axe de zone (trois ou quatre indices, par ex. [0001]), tension d'accélération (200 kV par défaut), nombre de faisceaux (240 par défaut) et une épaisseur ou une série (début, fin, pas ; jusqu'à 1001 points). |
+| `crystal_structure` | Renvoie la maille, le groupe d'espace et les sites atomiques (coordonnées, occupation, lettre de Wyckoff, symétrie de site, paramètres de déplacement), et enregistre la structure dans un fichier CIF. |
+| `simulate_saed` | Lance un calcul SAED dynamique : axe de zone (trois ou quatre indices, par ex. [0001]), tension d'accélération (200 kV par défaut), nombre de faisceaux (240 par défaut) et une épaisseur ou une série (début, fin, pas ; jusqu'à 1001 points). Avec `model` = `kinematical`, il donne à la place le carré des facteurs de structure des réflexions de la zone de Laue d'ordre zéro (sans dépendance en épaisseur). |
 | `job_status` | Indique l'avancement d'un calcul. |
 | `job_cancel` | Annule un calcul. |
 | `job_result` | Renvoie les figures, le résumé et le tableau d'un calcul terminé. |

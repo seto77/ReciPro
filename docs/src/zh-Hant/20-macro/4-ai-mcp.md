@@ -80,7 +80,8 @@ codex mcp add recipro -- "$env:LOCALAPPDATA\Crystallography Software\ReciPro\Rec
 | 工具 | 作用 |
 |------|------|
 | `resolve_crystal` | 尋找晶體並傳回 `crystal_id`：標準晶體依名稱尋找（英文或日文，例如 "quartz"、"石英"），內建的整個 AMCSD 資料庫（約 22,000 筆紀錄）依英文礦物名（"corundum"）、化學式（"Mg2SiO4"）或紀錄編號（"amcsd:0000501"）尋找。 |
-| `simulate_saed` | 開始動力學 SAED 計算：晶帶軸（三指數或四指數，例如 [0001]）、加速電壓（預設 200 kV）、波束數（預設 240），以及一個厚度或一個系列（起點、終點、間距；最多 1001 點）。 |
+| `crystal_structure` | 傳回晶胞、空間群和原子位置（座標、佔有率、Wyckoff 字母、位置對稱性、位移參數），並將結構儲存為 CIF 檔案。 |
+| `simulate_saed` | 開始動力學 SAED 計算：晶帶軸（三指數或四指數，例如 [0001]）、加速電壓（預設 200 kV）、波束數（預設 240），以及一個厚度或一個系列（起點、終點、間距；最多 1001 點）。將 `model` 設為 `kinematical` 時，改為給出零階勞厄帶反射的結構因子平方（與厚度無關）。 |
 | `job_status` | 回報計算的進度。 |
 | `job_cancel` | 取消計算。 |
 | `job_result` | 傳回已完成計算的圖、摘要和表格。 |

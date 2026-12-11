@@ -38,12 +38,14 @@ internal sealed record McpToolEntry(Tool Tool, Func<McpArgs, CancellationToken, 
 internal static class McpToolCatalog
 {
     public const string ServerInstructions =
-        "ReciPro computes electron diffraction of crystals. Typical flow: resolve_crystal (a name such as \"quartz\" or \"石英\") -> simulate_saed with the returned crystal_id -> job_status until the job ends -> job_result. " +
+        // "ReciPro computes electron diffraction of crystals. Typical flow: resolve_crystal (a name such as \"quartz\" or \"石英\") -> simulate_saed with the returned crystal_id -> job_status until the job ends -> job_result. " + // 261211Cl 変更前
+        "ReciPro computes electron diffraction of crystals. Typical flow: resolve_crystal (a name such as \"quartz\" or \"石英\") -> crystal_structure for the cell and atoms, or simulate_saed (model dynamical or kinematical) with the returned crystal_id -> job_status until the job ends -> job_result. " + // 261211Cl
         "Every result may carry notes[] (conditions the server filled in, the record or source it chose). Always pass these notes on to the user, in the user's language.";
 
     static readonly McpToolEntry[] entries =
     [
         CrystalCatalog.ResolveCrystalTool,
+        CrystalStructure.CrystalStructureTool, // 261211Cl 追加
         SaedCalculation.SimulateSaedTool,
         McpJobs.JobStatusTool,
         McpJobs.JobCancelTool,

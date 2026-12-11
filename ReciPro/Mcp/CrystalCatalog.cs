@@ -318,7 +318,8 @@ internal static class CrystalCatalog
     static string FormulaKey(string s) => FormulaCounts(s) is { } d ? FormulaKeyOf(d) : null;
 
     /// <summary>ReciPro の HM 記号の書き方 ("P3sub221" = P3₂21) を Unicode の下付きに</summary>
-    static string PlainHM(string s) => System.Text.RegularExpressions.Regex.Replace(s ?? "", @"sub(\d)", m => ((char)('₀' + (m.Groups[1].Value[0] - '0'))).ToString());
+    // static string PlainHM(string s) => System.Text.RegularExpressions.Regex.Replace(s ?? "", @"sub(\d)", m => ((char)('₀' + (m.Groups[1].Value[0] - '0'))).ToString()); // 261211Cl 変更前
+    internal static string PlainHM(string s) => System.Text.RegularExpressions.Regex.Replace(s ?? "", @"sub(\d)", m => ((char)('₀' + (m.Groups[1].Value[0] - '0'))).ToString()); // 261211Cl 変更: crystal_structure からも使う
 
     static JsonObject Describe(ResolvedCrystal r)
     {

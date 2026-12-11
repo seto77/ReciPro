@@ -233,6 +233,30 @@ public class McpServerTests
         Assert.Contains(sc["notes"]!.AsArray(), n => (string)n!["code"] == "ADP_MISSING");
     }
 
+    /// <summary>261211Cl 追加: crystal_structure と運動学の SAED (Si [110]: 禁制の 002 は無く、最強は {111} の 4 本で同じ強度)</summary>
+    [Fact]
+    public void KinematicalSaedAndStructure()
+    {
+        using var s = new McpServerProcess();
+        s.Initialize();
+        var si = (string)s.CallOk("resolve_crystal", new JsonObject { ["query"] = "Si" })["candidates"]![0]!["crystal_id"];
+        var st = s.CallOk("crystal_structure", new JsonObject { ["crystal_id"] = si });
+        Assert.Equal(227, (int)st["space_group"]!["number"]!);
+        Assert.Single(st["atoms"]!.AsArray());
+        Assert.Equal(8, (int)st["atoms"]![0]!["multiplicity"]!);
+        Assert.True(System.IO.File.Exists((string)st["files"]!["cif"]));
+
+        var jobId = (string)s.CallOk("simulate_saed", new JsonObject { ["crystal_id"] = si, ["zone"] = new JsonArray(1, 1, 0), ["model"] = "kinematical" })["job_id"];
+        Assert.Equal("succeeded", (string)s.Wait(jobId)["state"]);
+        var r = s.CallOk("job_result", new JsonObject { ["job_id"] = jobId });
+        var top = r["summary"]!["strongest_reflections"]![0]!;
+        Assert.Equal([1, 1, 1], top["hkl"]!.AsArray().Select(x => Math.Abs((int)x!)).ToArray());
+        Assert.Equal(4, (int)top["equivalents"]!);
+        Assert.True((int)r["summary"]!["forbidden_reflections_omitted"]! > 0);
+        var rows = r["table"]!["rows"]!.AsArray();
+        Assert.DoesNotContain(rows, x => Math.Abs((int)x![0]!) == 0 && Math.Abs((int)x[1]!) == 0 && Math.Abs((int)x[2]!) == 2);
+    }
+
     /// <summary>取り消した仕事は結果を返さない (前の成功の像も返さない)</summary>
     [Fact]
     public void CancelledJobReturnsNoResults()

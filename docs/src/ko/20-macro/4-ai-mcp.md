@@ -80,7 +80,8 @@ codex mcp add recipro -- "$env:LOCALAPPDATA\Crystallography Software\ReciPro\Rec
 | 도구 | 하는 일 |
 |------|---------|
 | `resolve_crystal` | 결정을 찾아 `crystal_id` 를 반환합니다. 표준 결정은 이름 (영어 또는 일본어. 예: "quartz", "石英") 으로, 내장된 AMCSD 전체 (약 22,000 건) 는 영어 광물명 ("corundum"), 화학식 ("Mg2SiO4"), 레코드 번호 ("amcsd:0000501") 로 찾을 수 있습니다. |
-| `simulate_saed` | 동역학적 SAED 계산을 시작합니다. 정대축 (3 지수 또는 4 지수. 예: [0001]), 가속 전압 (기본 200 kV), 빔 수 (기본 240), 두께 하나 또는 계열 (시작, 끝, 간격. 최대 1001 점) 을 지정합니다. |
+| `crystal_structure` | 단위포, 공간군, 원자 자리(좌표, 점유율, Wyckoff 기호, 자리 대칭, 변위 매개변수)를 돌려주고 구조를 CIF 파일로 저장합니다. |
+| `simulate_saed` | 동역학적 SAED 계산을 시작합니다. 정대축 (3 지수 또는 4 지수. 예: [0001]), 가속 전압 (기본 200 kV), 빔 수 (기본 240), 두께 하나 또는 계열 (시작, 끝, 간격. 최대 1001 점) 을 지정합니다. `model`을 `kinematical`로 하면 대신 0차 라우에 대 반사의 구조 인자 제곱을 줍니다(두께와 무관). |
 | `job_status` | 계산의 진행 상황을 반환합니다. |
 | `job_cancel` | 계산을 취소합니다. |
 | `job_result` | 끝난 계산의 그림, 요약, 표를 반환합니다. |
