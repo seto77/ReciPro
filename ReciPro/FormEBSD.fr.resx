@@ -247,6 +247,16 @@ même cristal et la même tension d'accélération. Si le fichier contient
 les électrons Monte-Carlo et que l'inclinaison de l'échantillon et le
 seuil d'énergie sont identiques, le calcul Monte-Carlo est omis.</value>
   </data>
+  <data name="buttonFillMissingB.Text" xml:space="preserve">
+    <value>Compléter B</value>
+  </data>
+  <data name="buttonFillMissingB.ToolTip" xml:space="preserve">
+    <value>Écrit B = 0,5 Å² dans le cristal lui-même pour les sites
+atomiques sans paramètre de déplacement (B), afin que les autres
+calculs l'utilisent aussi. Le master pattern n'en a pas besoin :
+il utilise B = 0,5 Å² pour ces sites sans modifier le cristal.
+Affiché seulement si de tels sites existent.</value>
+  </data>
   <data name="fileToolStripMenuItem.Text" xml:space="preserve">
     <value>Fichier</value>
   </data>

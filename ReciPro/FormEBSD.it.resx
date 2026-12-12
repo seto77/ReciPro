@@ -246,6 +246,16 @@ cristallo e la stessa tensione di accelerazione. Se il file contiene
 gli elettroni Monte Carlo e l'inclinazione del campione e la soglia
 di energia coincidono, il calcolo Monte Carlo viene saltato.</value>
   </data>
+  <data name="buttonFillMissingB.Text" xml:space="preserve">
+    <value>Completa B</value>
+  </data>
+  <data name="buttonFillMissingB.ToolTip" xml:space="preserve">
+    <value>Scrive B = 0,5 Å² nel cristallo stesso per i siti atomici
+senza parametro di spostamento (B), così che anche gli altri
+calcoli lo usino. Il master pattern non ne ha bisogno: usa
+B = 0,5 Å² per questi siti senza modificare il cristallo.
+Visibile solo se esistono siti di questo tipo.</value>
+  </data>
   <data name="fileToolStripMenuItem.Text" xml:space="preserve">
     <value>File</value>
   </data>

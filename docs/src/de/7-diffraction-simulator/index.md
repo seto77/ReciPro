@@ -224,7 +224,7 @@ Aktiv, wenn Kikuchi-Linien in der Symbolleiste aktiviert sind.
     - **Kontrast** : Anzeigeverstärkung des Bandkontrasts vor der Kompression.
     - **Skala** : Helligkeitskompressionskurve (Linear / Log / Tanh; Standard Tanh) – Darstellungstransformationen, keine physikalischen Kameraantworten.
     - **Helligkeit fix** : Friert die Helligkeitsnormierung ein, z. B. zum Vergleich verschiedener Orientierungen oder Dicken.
-    - Die graue Hinweiszeile zeigt den Quelle/Verlust-Hinweis, die Zahl der gezeichneten Bänder und Diagnosen. *B→0.5 in source* bedeutet, dass für Atome, deren *B* nicht gesetzt oder praktisch null ist, *B* = 0,5 Å² nur in der diffusen Quelle verwendet wird; die Absorption während der Ausbreitung behält den ursprünglichen Wert.
+    - Die graue Hinweiszeile zeigt den Quelle/Verlust-Hinweis, die Zahl der gezeichneten Bänder und Diagnosen. *B→0.5 Å²* bedeutet, dass für Atome, deren *B* nicht gesetzt oder praktisch null ist, *B* = 0,5 Å² sowohl in der diffusen Quelle als auch für die Absorption während der Ausbreitung verwendet wird. Der Kristall selbst bleibt unverändert.
 - (Den früheren separaten Parameter **Threshold** gibt es nicht mehr; die Reflexe werden nur durch die obige Auswahl begrenzt.)
 
 ### Debye-Ringe

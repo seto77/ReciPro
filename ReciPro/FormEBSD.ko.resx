@@ -245,6 +245,16 @@
 을 불러옵니다. 파일에 몬테카를로 전자가 있고 시료 기울기와
 에너지 문턱값이 지금과 같으면 몬테카를로를 실행하지 않습니다.</value>
   </data>
+  <data name="buttonFillMissingB.Text" xml:space="preserve">
+    <value>B 채우기</value>
+  </data>
+  <data name="buttonFillMissingB.ToolTip" xml:space="preserve">
+    <value>원자 변위 매개변수(B)가 없는 원자 위치에 B = 0.5 Å²를 넣어
+결정 자체에 기록합니다. 다른 계산에서도 같은 값을 쓰고 싶을 때
+누르십시오. 마스터 패턴 생성에는 필요하지 않습니다(결정을
+바꾸지 않고 B = 0.5 Å²로 계산합니다). 해당 위치가 있을 때만
+표시됩니다.</value>
+  </data>
   <data name="fileToolStripMenuItem.Text" xml:space="preserve">
     <value>파일</value>
   </data>

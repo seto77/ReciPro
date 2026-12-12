@@ -1203,9 +1203,9 @@ Tanh = tanh(x)；平滑軟限幅（預設）。
 unbalanced」：本版本的吸收與漫散射源並非由同一散射核導出，
 因此只有輪廓的相對形狀有意義；
 弱帶的過剩/虧損不對稱僅供參考。
-「B→0.5 in source」：對 B 未設定或實際為零的原子，
-僅在漫散射源中使用 B = 0.5 Å²（0.005 nm²）；
-傳播過程中的吸收仍按原值計算。</value>
+「B→0.5 Å²」：對 B 未設定或實際為零的原子，
+漫散射源與傳播過程中的吸收都使用 B = 0.5 Å²
+（0.005 nm²）。晶體本身的值不變。</value>
   </data>
   <data name="colorControlKikuchiLine.FooterText" xml:space="preserve">
     <value>菊池線顏色</value>

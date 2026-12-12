@@ -568,6 +568,16 @@ Cold-Warm / Spectrum / Fire)を選択します。</value>
 あり、試料傾斜と打ち切りエネルギーが今と同じなら、
 Monte-Carlo を走らせません。</value>
   </data>
+  <data name="buttonFillMissingB.Text" xml:space="preserve">
+    <value>B を補う</value>
+  </data>
+  <data name="buttonFillMissingB.ToolTip" xml:space="preserve">
+    <value>原子変位パラメータ (B) が未設定の原子サイトに、B = 0.5 Å² を
+入れて結晶そのものに書き込みます。ほかの計算でも同じ値を
+使いたいときに押してください。マスターパターンの構築には
+不要です (結晶を変えずに B = 0.5 Å² で計算します)。
+該当するサイトがあるときだけ表示されます。</value>
+  </data>
   <data name="fileToolStripMenuItem.Text" xml:space="preserve">
     <value>ファイル</value>
   </data>
@@ -1454,6 +1464,9 @@ E_c を編集した後は、分布を切り替えても入力値を保持しま�
     <value>Yu Gothic UI, 9.75pt</value>
   </data>
   <data name="buttonLoadMasterPattern.Font" type="System.Drawing.Font, System.Drawing">
+    <value>Yu Gothic UI, 9.75pt</value>
+  </data>
+  <data name="buttonFillMissingB.Font" type="System.Drawing.Font, System.Drawing">
     <value>Yu Gothic UI, 9.75pt</value>
   </data>
   <data name="buttonMasterPattern2DCopy.Font" type="System.Drawing.Font, System.Drawing">

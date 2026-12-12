@@ -160,6 +160,7 @@
             buttonCreateMasterPattern = new System.Windows.Forms.Button();
             buttonSaveMasterPattern = new System.Windows.Forms.Button();
             buttonLoadMasterPattern = new System.Windows.Forms.Button();
+            buttonFillMissingB = new System.Windows.Forms.Button();
             buttonMasterPattern2DCopy = new System.Windows.Forms.Button();
             buttonMasterPattern3DCopy = new System.Windows.Forms.Button();
             checkBoxMasterPattern3DAxisLabel = new System.Windows.Forms.CheckBox();
@@ -1124,6 +1125,14 @@
             toolTip.SetToolTip(buttonLoadMasterPattern, resources.GetString("buttonLoadMasterPattern.ToolTip"));
             buttonLoadMasterPattern.UseVisualStyleBackColor = true;
             buttonLoadMasterPattern.Click += buttonLoadMasterPattern_Click;
+            // 
+            // buttonFillMissingB
+            // 
+            resources.ApplyResources(buttonFillMissingB, "buttonFillMissingB");
+            buttonFillMissingB.Name = "buttonFillMissingB";
+            toolTip.SetToolTip(buttonFillMissingB, resources.GetString("buttonFillMissingB.ToolTip"));
+            buttonFillMissingB.UseVisualStyleBackColor = true;
+            buttonFillMissingB.Click += buttonFillMissingB_Click;
             // 
             // buttonMasterPattern2DCopy
             // 
@@ -2154,6 +2163,7 @@
             flowLayoutPanelMasterPatternButtons.Controls.Add(buttonCreateMasterPattern);
             flowLayoutPanelMasterPatternButtons.Controls.Add(buttonSaveMasterPattern);
             flowLayoutPanelMasterPatternButtons.Controls.Add(buttonLoadMasterPattern);
+            flowLayoutPanelMasterPatternButtons.Controls.Add(buttonFillMissingB);
             flowLayoutPanelMasterPatternButtons.Controls.Add(buttonStop);
             flowLayoutPanelMasterPatternButtons.Controls.Add(buttonFitNistElasticSampler);
             flowLayoutPanelMasterPatternButtons.Name = "flowLayoutPanelMasterPatternButtons";
@@ -2728,6 +2738,7 @@
         private System.Windows.Forms.Button buttonCreateMasterPattern;
         private System.Windows.Forms.Button buttonSaveMasterPattern;
         private System.Windows.Forms.Button buttonLoadMasterPattern;
+        private System.Windows.Forms.Button buttonFillMissingB;
         // private System.Windows.Forms.Label labelMasterPatternInfo; // 260406Cl 廃止
         private System.Windows.Forms.FlowLayoutPanel flowLayoutPanelMasterPatternSelectors;
         private System.Windows.Forms.GroupBox groupBoxMasterPattern;

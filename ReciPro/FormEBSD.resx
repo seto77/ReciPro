@@ -475,7 +475,7 @@ with PCHIP interpolation and emit generated source.</value>
     <value>flowLayoutPanelMasterPatternButtons</value>
   </data>
   <data name="&gt;&gt;buttonFitNistElasticSampler.ZOrder" xml:space="preserve">
-    <value>4</value>
+    <value>5</value>
   </data>
   <data name="checkBoxDrawAxesInStereonet.Anchor" type="System.Windows.Forms.AnchorStyles, System.Windows.Forms">
     <value>Top, Right</value>
@@ -1604,7 +1604,7 @@ Start, End and Step define the depth slices.</value>
     <value>flowLayoutPanelMasterPatternButtons</value>
   </data>
   <data name="&gt;&gt;buttonStop.ZOrder" xml:space="preserve">
-    <value>3</value>
+    <value>4</value>
   </data>
   <data name="numericBoxEnergy.FooterPadding" type="System.Windows.Forms.Padding, System.Windows.Forms">
     <value>0, 4, 0, 0</value>
@@ -3132,6 +3132,52 @@ threshold are the same, the Monte-Carlo run is skipped.</value>
   </data>
   <data name="&gt;&gt;buttonLoadMasterPattern.ZOrder" xml:space="preserve">
     <value>2</value>
+  </data>
+  <data name="buttonFillMissingB.AutoSize" type="System.Boolean, mscorlib">
+    <value>True</value>
+  </data>
+  <data name="buttonFillMissingB.AutoSizeMode" type="System.Windows.Forms.AutoSizeMode, System.Windows.Forms">
+    <value>GrowAndShrink</value>
+  </data>
+  <data name="buttonFillMissingB.Font" type="System.Drawing.Font, System.Drawing">
+    <value>Segoe UI, 9.75pt</value>
+  </data>
+  <data name="buttonFillMissingB.Location" type="System.Drawing.Point, System.Drawing">
+    <value>249, 0</value>
+  </data>
+  <data name="buttonFillMissingB.Margin" type="System.Windows.Forms.Padding, System.Windows.Forms">
+    <value>3, 0, 3, 0</value>
+  </data>
+  <data name="buttonFillMissingB.Size" type="System.Drawing.Size, System.Drawing">
+    <value>95, 27</value>
+  </data>
+  <data name="buttonFillMissingB.TabIndex" type="System.Int32, mscorlib">
+    <value>7</value>
+  </data>
+  <data name="buttonFillMissingB.Text" xml:space="preserve">
+    <value>Set missing B</value>
+  </data>
+  <data name="buttonFillMissingB.ToolTip" xml:space="preserve">
+    <value>Write B = 0.5 Å² into the crystal itself for the atom sites
+that have no atomic displacement parameter (B), so that the
+other calculations use it as well. The master pattern does not
+need this: the build uses B = 0.5 Å² for these sites without
+changing the crystal. Shown only when such sites exist.</value>
+  </data>
+  <data name="buttonFillMissingB.Visible" type="System.Boolean, mscorlib">
+    <value>False</value>
+  </data>
+  <data name="&gt;&gt;buttonFillMissingB.Name" xml:space="preserve">
+    <value>buttonFillMissingB</value>
+  </data>
+  <data name="&gt;&gt;buttonFillMissingB.Type" xml:space="preserve">
+    <value>System.Windows.Forms.Button, System.Windows.Forms, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </data>
+  <data name="&gt;&gt;buttonFillMissingB.Parent" xml:space="preserve">
+    <value>flowLayoutPanelMasterPatternButtons</value>
+  </data>
+  <data name="&gt;&gt;buttonFillMissingB.ZOrder" xml:space="preserve">
+    <value>3</value>
   </data>
   <data name="buttonMasterPattern2DCopy.AutoSize" type="System.Boolean, mscorlib">
     <value>True</value>

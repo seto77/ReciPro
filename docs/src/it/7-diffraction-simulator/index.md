@@ -224,7 +224,7 @@ Attiva quando le linee di Kikuchi sono abilitate nella barra degli strumenti.
     - **Contrasto** : Guadagno di visualizzazione applicato al contrasto di banda prima della compressione.
     - **Scala** : Curva di compressione della luminosità (Linear / Log / Tanh; predefinito Tanh). Sono trasformazioni di visualizzazione, non risposte fisiche della camera.
     - **Luminosità fissa** : Blocca la normalizzazione della luminosità, ad es. per confrontare orientazioni o spessori diversi.
-    - La riga di avviso grigia riporta la nota di squilibrio sorgente/perdita, il numero di bande disegnate e diagnostiche. *B→0.5 in source* significa che, per gli atomi il cui *B* non è impostato o è praticamente nullo, *B* = 0,5 Å² è usato solo nella sorgente diffusa; l'assorbimento durante la propagazione mantiene il valore originale.
+    - La riga di avviso grigia riporta la nota di squilibrio sorgente/perdita, il numero di bande disegnate e diagnostiche. *B→0.5 Å²* significa che, per gli atomi il cui *B* non è impostato o è praticamente nullo, *B* = 0,5 Å² è usato sia nella sorgente diffusa sia nell'assorbimento durante la propagazione. Il cristallo non viene modificato.
 - (Il precedente parametro separato **Threshold** non esiste più; i riflessi sono limitati solo dalla selezione sopra.)
 
 ### Anelli di Debye

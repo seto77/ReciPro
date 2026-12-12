@@ -243,6 +243,16 @@ mismo cristal y el mismo voltaje de aceleración. Si el archivo
 contiene los electrones de Monte Carlo y la inclinación de la muestra
 y el umbral de energía coinciden, se omite el cálculo de Monte Carlo.</value>
   </data>
+  <data name="buttonFillMissingB.Text" xml:space="preserve">
+    <value>Completar B</value>
+  </data>
+  <data name="buttonFillMissingB.ToolTip" xml:space="preserve">
+    <value>Escribe B = 0,5 Å² en el propio cristal para los sitios
+atómicos sin parámetro de desplazamiento (B), de modo que los
+demás cálculos también lo usen. El patrón maestro no lo
+necesita: usa B = 0,5 Å² en esos sitios sin modificar el
+cristal. Solo aparece cuando existen tales sitios.</value>
+  </data>
   <data name="fileToolStripMenuItem.Text" xml:space="preserve">
     <value>Archivo</value>
   </data>

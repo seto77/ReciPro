@@ -1096,6 +1096,7 @@ public partial class FormEBSD : FormBase
             graphControlDepthProfile.ClearProfile();
         }
         masterPatternBWarning = ""; // 260919Cl 追加
+        toolStripStatusLabelDetail.Text = ""; // 261212Cl 追加 (Q3、codex2 査読): 前の結晶の結果の説明 (B の注記など) を残さない。理由を出す呼び手は、この後で書く
         // tabPageOutputParameter.Enabled = false; // 261105Cl 変更前
         // 261105Cl 変更 (監査 F16・作者決定): タブ全体ではなく、パターンの表示の欄 (Polarity・Color・平坦化、明るさ・コントラスト、BSE 分布の有無とスライス) だけを
         //   構築まで無効にする。同じタブの MC の設定欄 (源の深さ・損失によるコントラスト・蛍光体重み・非晶質層・フィルター・ヒストグラム) は
@@ -1328,9 +1329,18 @@ public partial class FormEBSD : FormBase
     /// <summary>260923Cl 追加 (案 d §2.2): 源の深さを「最後のコヒーレンス破壊事象」で取るモードでは、MC の深さ分布に入っている熱散漫の
     /// 生存確率とマスターパターンの平均吸収が同じものを 2 回掛けるので、Bloch 波の平均吸収長 λ_abs(E) を分布へ渡して取り除く。
     /// 他のモード (既定 = 最後の非弾性) では null (従来どおり)。</summary>
-    private double[] McAbsorptionLengthNm(double[] energies, MonteCarloDistributionDepthMode mode)
-        => mode == MonteCarloDistributionDepthMode.LastDecoherenceEventDepth && Crystal != null && energies != null && energies.Length > 0
-            ? new BetheMethod(Crystal).MeanAbsorptionLengthNm(energies) : null;
+    // private double[] McAbsorptionLengthNm(double[] energies, MonteCarloDistributionDepthMode mode) // 261212Cl 旧シグネチャ
+    //     => mode == MonteCarloDistributionDepthMode.LastDecoherenceEventDepth && Crystal != null && energies != null && energies.Length > 0
+    //         ? new BetheMethod(Crystal).MeanAbsorptionLengthNm(energies) : null;
+    // 261212Cl 変更 (Q3、codex2 査読): B 未設定の席を、MC・マスターパターンと同じ 0.5 Å² で補った写しで求める (元の結晶のままだと全席 B = 0 で吸収長が ∞ になり、補正が効かない)。
+    //   crystal = MC に使った写し (ワーカーから呼ぶとき。画面の結晶を読まない)。null なら今の結晶
+    private double[] McAbsorptionLengthNm(double[] energies, MonteCarloDistributionDepthMode mode, Crystal crystal = null)
+    {
+        if (mode != MonteCarloDistributionDepthMode.LastDecoherenceEventDepth || energies == null || energies.Length == 0 || (crystal ?? Crystal) == null) return null;
+        var copy = new Crystal(crystal ?? Crystal);
+        copy.FillMissingB();
+        return new BetheMethod(copy).MeanAbsorptionLengthNm(energies);
+    }
 
     /// <summary>BSE 重みを使う前に、mcDistribution の (energy × depth) 格子を現在の MasterPattern へ揃える。260727Cl 追加。
     /// MC は MasterPattern 構築とは別のタイミングでも走る (Calc BSE / 再ビニング / build 中止) ので、
@@ -1454,16 +1464,18 @@ public partial class FormEBSD : FormBase
     /// <summary>直近に表示した EBSD 描画ステータス (経過時間を除いた部分)。260726Cl 追加:
     /// 同じ内容の再描画でステータスバーを書き換えないための鍵。パン・ズーム・回転が完了メッセージを潰さないようにする</summary>
     string lastEbsdRenderStatusKey = null;
-    /// <summary>260919Cl 追加: 直近に構築した MasterPattern の B=0 警告 ("WARNING: ... | " または空)。完了時のステータスは直後の preview 描画
+    /// <summary>260919Cl 追加: 直近に構築した MasterPattern の B の注記 (261212Cl: 補ったときは "B = 0.5 Å² assumed at ... | "、補った記録の無い B 未設定のファイルでは "WARNING: ... | "、または空)。完了時のステータスは直後の preview 描画
     /// (DrawMasterPattern2D の "MasterPattern preview" 行) に上書きされるので、preview 側の行にも同じ警告を付ける。
     /// 261104Cl 変更: 末尾 → 文頭へ。詳細欄は狭いと右端で切れるので (Designer 冒頭の 261104Cl 注記)、警告を先に置いて残す</summary>
     string masterPatternBWarning = "";
-    /// <summary>261104Cl 追加: 自動実行 (PrepareCaptureForGuiAudit) からの構築では B=0 の確認ダイアログを出さない (モーダルで止まるため)</summary>
+    /// <summary>261212Cl 追加 (Q3): 補った B の記録 (Crystal.FillMissingB) から、状態の欄の文頭に置く短い注記を作る (席の名前は省く)</summary>
+    static string BNotice(string assumedB) => assumedB == "" ? "" : $"{assumedB.Split(':')[0]} (B not set) | ";
+    /// <summary>261104Cl 追加: 自動実行 (PrepareCaptureForGuiAudit) からの構築ではダイアログを出さない (モーダルで止まるため。261212Cl: B の確認は廃止したので、残りは範囲の不正の知らせ)</summary>
     bool skipDisplacementParameterPrompt;
-    /// <summary>261118Cl 追加: 撮影ハーネス (GuiCapture) 用。true のとき、自動実行の構築でも B=0 のサイトに確認の OK と同じ 0.5 Å² を入れてから組む (ダイアログは出さない)。
-    /// 既定 false = 従来どおり B=0 のまま組む (tools のハーネスの挙動は変えない。EbsdIndexTune は PrepareCaptureForGuiAudit を引数なしの反射で呼ぶので、引数でなく欄にした)。
-    /// 2026-11-18 の /pages で DB の結晶 (B=0) のまま組み、マスターパターンと EBSD パターンが真っ黒に撮れた</summary>
-    internal bool CaptureFillZeroB;
+    // <summary>261118Cl 追加: 撮影ハーネス (GuiCapture) 用。true のとき、自動実行の構築でも B=0 のサイトに確認の OK と同じ 0.5 Å² を入れてから組む (ダイアログは出さない)。
+    // 既定 false = 従来どおり B=0 のまま組む (tools のハーネスの挙動は変えない。EbsdIndexTune は PrepareCaptureForGuiAudit を引数なしの反射で呼ぶので、引数でなく欄にした)。
+    // 2026-11-18 の /pages で DB の結晶 (B=0) のまま組み、マスターパターンと EBSD パターンが真っ黒に撮れた</summary>
+    // internal bool CaptureFillZeroB; // 261212Cl 廃止 (Q3): 構築がいつも写しの中で補う
     /// <summary>261118Cl 追加: 撮影ハーネス (GuiCapture) 用。「背景を平坦化」を入れる。作者決定 (2026-11-18): 既定 (コントラスト 0・平坦化なし) のままでは
     /// BSE の背景が明るく、バンドが背景の 3 % ほどでマニュアルの図で見えない。撮影のときだけで、既定は変えない</summary>
     internal void CaptureFlattenBackground() => checkBoxFlattenBackground.Checked = true;
@@ -2627,6 +2639,7 @@ public partial class FormEBSD : FormBase
         sw.Start();
 
         var crystal = FormMain.Crystal;
+        buttonFillMissingB.Visible = crystal.Atoms.Any(a => DiffuseScatteringFactor.IsMissing(a.Dsf)); // 261212Cl 追加 (Q3): B 未設定の席があるときだけ出す。ここは結晶の変更と、窓を開いたときの両方で通る
         crystal.SetVectorOfG(0, 2 / WaveLength, waveLengthControl.WaveSource);
 
         //260717Cl 変更: 3 本の Where 走査 (ExtinctionRule の null / lattice 一致 / 不一致で結局 null 以外は全て false) を単一 foreach に。未使用の width/height も削除
@@ -3300,7 +3313,10 @@ public partial class FormEBSD : FormBase
         System.Threading.CancellationToken cancellationToken = default) // 260406Cl CancellationToken 追加
     {
         var cry = FormMain.Crystal;
-        cry.GetFormulaAndDensity();
+        // cry.GetFormulaAndDensity(); // 261212Cl 変更前: 元の結晶の組成・密度を計算し直していた (写しを作るときに計算される)
+        var fingerprint = MasterPatternFile.CrystalFingerprint(cry); // 261212Cl 追加 (codex2 査読): 開始時の結晶の中身 (完了時に、同じ結晶が書き換えられていないかを見る)
+        var mcCrystal = new Crystal(cry); // 261212Cl 追加 (作者の決定 12-09 Q3): MC に渡す原子は写し。B 未設定の席はマスターパターンの構築と同じ 0.5 Å² にする (MC はコヒーレンスを失う深さに B を使う)
+        var assumedB = mcCrystal.FillMissingB();
         // 260612Cl z(平均原子番号)/a(平均原子量)/valenceElectronCount は MonteCarlo.GetMeanAtomicParameters (Multiplicity×Occ 加重) に集約。
         // 旧: sum1/sum2/sum3 + EstimateAverageValenceElectronCount を直書きし、Multiplicity のみで Occ 抜け (部分占有・固溶体で実組成とずれた)。
         //var sum1 = cry.Atoms.Sum(a => AtomStatic.AtomicWeight(a.AtomicNumber) * a.Multiplicity * a.AtomicNumber);
@@ -3309,10 +3325,10 @@ public partial class FormEBSD : FormBase
         //double z = sum1 / sum2, a = sum2 / sum3;
         //var valenceElectronCount = MonteCarlo.EstimateAverageValenceElectronCount(
         //    cry.Atoms.Select(atom => (atom.AtomicNumber, AtomStatic.AtomicWeight(atom.AtomicNumber) * atom.Multiplicity))); // (260331Ch)
-        var (z, a, valenceElectronCount, meanJEv) = MonteCarlo.GetMeanAtomicParameters(cry.Atoms);//260612Cl
+        var (z, a, valenceElectronCount, meanJEv) = MonteCarlo.GetMeanAtomicParameters(mcCrystal.Atoms);//260612Cl // 261212Cl: cry → mcCrystal (次の rho も)
         //260921Cl 変更: 重み付けの不整合を修正し J (Bragg 則) を受け取るようにした。旧シグネチャは 3 要素で J 無し
         // var (z, a, valenceElectronCount) = MonteCarlo.GetMeanAtomicParameters(cry.Atoms);
-        double rho = cry.Density;
+        double rho = mcCrystal.Density;
         // double energy = Voltage, ..., detectorR = DetR, ...; // 260723Cl 変更前: 円形検出器 (半径)
         // double energy = Voltage, sampleTilt = SmpTilt, detectorTilt = DetTilt, detectorX = DetX, detectorY = DetY, detectorZ = DetZ, detectorHalfW = DetHalfWidth, detectorHalfH = DetHalfHeight, energyThreshold = EnergyThreshold; // 260723Cl 変更: 矩形検出器 (半幅・半高) + 中心 X //260921Cl 変更前
         double energy = Voltage, sampleTilt = SmpTilt, energyThreshold = EnergyThreshold; //260921Cl (/simplify): MC 分布が検出器に依存しなくなり、検出器ローカルは未使用になった
@@ -3345,7 +3361,8 @@ public partial class FormEBSD : FormBase
                     elasticScatteringModel: MonteCarlo.ElasticScatteringModels.MottNistSampler2023,
                     inelasticScatteringModel: MonteCarlo.InelasticScatteringModels.DiscreteBulkDiimfpApproximation,
                     valenceElectronCount: valenceElectronCount,
-                    atoms: cry.Atoms,
+                    // atoms: cry.Atoms, // 261212Cl 変更前
+                    atoms: mcCrystal.Atoms, // 261212Cl 変更
                     meanIonizationPotentialEv: meanJEv); // (260331Ch) // 260921Cl J を明示
                 var bses = EbsdBackscatterSimulator.Run(monte, loop, energyThreshold, sampleRotation, (completed, total) => //260726Cl: 本体は Crystallography/EBSD へ移設
                     progress.Report(((int)Math.Round(90.0 * completed / total), "MonteCarlo")), cancellationToken); // (260327Ch) fitting 分を残して 90% まで使う // 260406Cl cancellationToken 追加
@@ -3381,7 +3398,7 @@ public partial class FormEBSD : FormBase
                     //grid.energies, grid.depths, amorphousLayerNm: amorphousLayerNm, energyWeightDeadKeV: energyWeightDeadKeV,
                     //energyFilterMinKeV: energyFilterMinKeV, absorptionLengthNm: McAbsorptionLengthNm(grid.energies, depthMode)); // 260919Cl 表面非晶質層 + エネルギー重み (試行)。260922Cl エネルギーフィルター追加。260923Cl dec モードの二重計上の除去 //260925Cl 変更前
                     grid.energies, grid.depths, amorphousLayerNm: amorphousLayerNm, energyWeightDeadKeV: energyWeightDeadKeV,
-                    energyFilterMinKeV: energyFilterMinKeV, absorptionLengthNm: McAbsorptionLengthNm(grid.energies, depthMode),
+                    energyFilterMinKeV: energyFilterMinKeV, absorptionLengthNm: McAbsorptionLengthNm(grid.energies, depthMode, mcCrystal), // 261212Cl: mcCrystal 追加
                     energyHistogram: energyHistogram); // 260919Cl 表面非晶質層 + エネルギー重み (試行)。260922Cl エネルギーフィルター追加。260923Cl dec モードの二重計上の除去。260925Cl エネルギー分布のヒストグラム
                 return (Bses: bses, Distribution: distribution, Energies: grid.energies, Depths: grid.depths, grid.energyStart, grid.energyEnd, grid.energyStep, grid.depthStart, grid.depthEnd, grid.depthStep);
             }, cancellationToken); // 260406Cl cancellationToken を Task.Run にも渡す
@@ -3390,7 +3407,10 @@ public partial class FormEBSD : FormBase
             //   窓を開いていれば SetCrystal・電圧の変更で MC は止まるが、窓を閉じている間は SetCrystal が呼ばれないので最後まで走ってここへ来る
             // if (!ReferenceEquals(cry, FormMain.Crystal) || energy != Voltage) // 261105Cl 変更前
             // 261105Cl 変更 (監査 F17): 試料傾斜が替わっていても使わない (傾斜の変更は MC を止めるが、止める前に終わっていた結果がここへ来うる)
-            if (!ReferenceEquals(cry, FormMain.Crystal) || energy != Voltage || sampleTilt != SmpTilt)
+            // if (!ReferenceEquals(cry, FormMain.Crystal) || energy != Voltage || sampleTilt != SmpTilt) // 261212Cl 変更前
+            // 261212Cl 変更 (codex2 査読): 電子の追跡が終わった後 (分布の当てはめの間) に止めても、ここまで来て結果を登録していた。同じ結晶を書き換えたとき (B の編集など) も使わない
+            cancellationToken.ThrowIfCancellationRequested();
+            if (!ReferenceEquals(cry, FormMain.Crystal) || fingerprint != MasterPatternFile.CrystalFingerprint(cry) || energy != Voltage || sampleTilt != SmpTilt)
             {
                 masterPatternMonteCarloElapsedMilliseconds = monteCarloStopwatch.ElapsedMilliseconds;
                 toolStripProgressBar.Value = 0;
@@ -3458,7 +3478,8 @@ public partial class FormEBSD : FormBase
             toolStripStatusLabelSummary.Text = $"{statusPrefix}: MonteCarlo finished"; // (260401Ch)
             StatusBarHelper.SetProgress(toolStripProgressBar, toolStripStatusLabelProgress, 1.0, "", TimeSpan.FromMilliseconds(masterPatternMonteCarloElapsedMilliseconds));// 260520Cl SetProgress化 (完了)
             // labelMasterPatternInfo.Text = completedInfoText; // (260401Ch) // 260406Cl 廃止
-            toolStripStatusLabelDetail.Text = completedInfoText; // 260406Cl labelMasterPatternInfo廃止: 完了メッセージをLabel3へ移動
+            // toolStripStatusLabelDetail.Text = completedInfoText; // 260406Cl labelMasterPatternInfo廃止: 完了メッセージをLabel3へ移動 // 261212Cl 変更前
+            toolStripStatusLabelDetail.Text = BNotice(assumedB) + completedInfoText; // 261212Cl 変更 (Q3): MC だけを走らせたときも、補った B を知らせる
             return true;
         }
         catch (OperationCanceledException) // 260406Cl 追加: Stop ボタンで MC がキャンセルされた場合
@@ -3482,7 +3503,7 @@ public partial class FormEBSD : FormBase
     /// 260524Cl 追加: --capture 用。Show しただけでは MasterPattern が無いため、Build MasterPattern を起動するだけ。
     /// build は非同期かつ重い (MonteCarlo + Bethe) が、完了判定は凝ったことをせず、GuiCapture 側が
     /// 「画面が変化しなくなったら完了」と見なす (5秒ごとの画面比較)。通常操作には影響させず、呼び出し元は GuiCapture に限定する。
-    /// 261104Cl 追記: B=0 の確認ダイアログは出さない (B=0 のまま構築し、完了時のステータスの警告だけ)。tools のハーネスもここを通る。
+    /// 261212Cl 変更: ここからの構築ではダイアログを出さない (範囲の不正など)。B 未設定の席は、手で押したときと同じく写しの中で 0.5 Å² になる。tools のハーネスもここを通る。
     /// </summary>
     internal void PrepareCaptureForGuiAudit() // 260919Cl: 外部ハーネスは InternalsVisibleTo で internal のまま使う
     {
@@ -3502,7 +3523,7 @@ public partial class FormEBSD : FormBase
     /// <summary>
     /// UI 上の設定値を読み取り、MasterPattern の作成を開始する。
     /// 実際の計算本体は Crystallography.EBSD に委譲し、このメソッドでは UI の状態遷移だけを扱う。
-    /// 261104Cl 追記: 例外として、構築前に B=0 のサイトを確認し、ユーザーが OK したら結晶へ B=0.5 Å² を書き込む (結晶を変更する唯一の箇所)。
+    /// 261212Cl 変更: 結晶は変更しない (旧 261104Cl: B=0 のサイトを確認し、OK なら結晶へ B=0.5 Å² を書き込んでいた)。
     /// 260527Cl: 直上に PrepareCaptureForGuiAudit を挿入した際に当メソッドの doc が剥がれていたので戻した。
     /// </summary>
     private async void buttonCreateMasterPattern_Click(object sender, EventArgs e)
@@ -3589,44 +3610,43 @@ public partial class FormEBSD : FormBase
             manualDepths = ThicknessArray;
         }
 
-        // 261104Cl 追加 (GitHub issue #68): B=0 の原子があると吸収ポテンシャル U' がゼロで、非局所源 ON では MasterPattern が全面 0 (真っ黒) になる。
-        //   B=0 (静止格子) は非物理なのでそのまま計算せず、構築前に確認する。完了時のステータスバー警告は、ウィンドウ幅が足りないと
-        //   詳細欄ごと消えて (StatusStrip は収まらない欄を丸ごと隠す) 見落とされていた。標準値 0.5 Å² は作者決定 (室温の無機結晶の目安。Si 0.46 Å²)。
-        //   OK のときは結晶そのものに書き込む (作者決定: MC・Bethe・MasterPattern ファイルの照合・他の計算が同じ B を使うように)。
-        //   異方性 (Bij 入力済み) のサイトは対象外: GUI の異方性入力は Iso=0 のまま渡るので BisoEffective が 0 を返すが、上書きすると Bij が失われる。
-        //   ダイアログ表示中もメイン画面は操作できるので、結晶が切り替わっていたら書き込まずに抜ける。
+        // 261212Cl 変更 (作者の決定 12-09 Q3。261104Cl の決定「確認して元の結晶に書き込む」を改めた): B 未設定の席があっても確認を出さず、MC も構築も
+        //   計算用の写しの中だけ 0.5 Å² にして計算し、補った席を状態の欄と .rpmp に記録する (Crystal.FillMissingB)。元の結晶に書き込むのは buttonFillMissingB_Click だけ。
+        //   経緯: B=0 の席は吸収も非局所の源も 0 で、全部の席が B=0 だとマスターパターンが真っ黒になる (GitHub issue #68)
         var crystal = Crystal;
-        var zeroBSites = crystal.Atoms.Where(a => (a.Dsf?.BisoEffective ?? 0) <= 0 && a.Dsf is not { UseIso: false, IsZero: false }).ToArray();
-        // if (zeroBSites.Length > 0 && !skipDisplacementParameterPrompt) // 261118Cl 変更前
-        if (zeroBSites.Length > 0 && (!skipDisplacementParameterPrompt || CaptureFillZeroB)) // 261118Cl 変更: 撮影では確認なしで OK と同じ処理をする
-        {
-            const double defaultBAng2 = 0.5;
-            var message = $"{zeroBSites.Length} of {crystal.Atoms.Length} atom site(s) in \"{crystal.Name}\" have B = 0 (the atomic displacement parameter is not set).\r\n\r\n"
-                + "With B = 0 these sites cause no thermal diffuse scattering, so they add no absorption and no non-local backscatter source. If every site has B = 0, the master pattern with the non-local source is blank.\r\n\r\n"
-                //+ $"OK: set B = {defaultBAng2.ToString(CultureInfo.InvariantCulture)} Å² (isotropic) for these site(s) and build. You can change the value later in the atom list of the main window.\r\n" // 261105Cl 変更前 (2 行)
-                //+ "Cancel: do not build (set B yourself in the main window).";
-                // 261105Cl 変更 (作者決定 K1-A7): 案内先を画面のタブ名で書く (主画面の原子の欄 › 原子変位 (B) タブ。en の名前は "Atomic displacement (B)")
-                + $"OK: set B = {defaultBAng2.ToString(CultureInfo.InvariantCulture)} Å² (isotropic) for these site(s) and build. You can change the value later in the main window: atom list › Atomic displacement (B) tab.\r\n"
-                + "Cancel: do not build (set B yourself in the main window: atom list › Atomic displacement (B) tab).";
-            // if (MessageBox.Show(this, message, "Atomic displacement parameter B", MessageBoxButtons.OKCancel, MessageBoxIcon.Warning) != DialogResult.OK || !ReferenceEquals(crystal, Crystal)) // 261118Cl 変更前
-            if (!skipDisplacementParameterPrompt && (MessageBox.Show(this, message, "Atomic displacement parameter B", MessageBoxButtons.OKCancel, MessageBoxIcon.Warning) != DialogResult.OK || !ReferenceEquals(crystal, Crystal))) // 261118Cl 変更: 撮影 (CaptureFillZeroB) では聞かずに OK 扱い
-                return;
-            foreach (var a in zeroBSites)
-                if (a.Dsf == null)
-                    a.Dsf = new DiffuseScatteringFactor(DiffuseScatteringFactor.Type.B, true, defaultBAng2 / 100.0, 0, new double[6], new double[6], crystal.CellValue); // Å² → nm²
-                else
-                {   // 既存の型 (U/B)・Bij・誤差は残し、等方に切り替えて Iso だけ入れる。異方性指定で Bij が全部 0 でも Iso に正の値があればそれを使う
-                    a.Dsf.UseIso = true;
-                    if (!(a.Dsf.Iso > 0))
-                        a.Dsf.Iso = a.Dsf.OriginalType == DiffuseScatteringFactor.Type.B ? defaultBAng2 / 100.0 : defaultBAng2 / 100.0 / (8 * Math.PI * Math.PI); // Å² → nm² (U 型は B/8π²)
-                }
-            // 同じ結晶オブジェクトを書き換えたので、回折・像シミュレータが使う crystal.Bethe の U キャッシュ (電圧が変わるまで残る) と固有解 (回転・電圧が同じなら再利用) を捨てる
-            // crystal.Bethe?.ClearUCache(); // 261129Cl 変更前 (遅延生成の Bethe だけ。同じ結晶で new BetheMethod(crystal) した解は古いまま)
-            crystal.NotifyStructureChanged(); // 261129Cl 変更 (コード 8、codex2 第 13 回の B): この結晶を使う全部の BetheMethod の U と固有解の再利用を捨て、構造の版を進める
-            if (crystal.Bethe != null)
-                crystal.Bethe.EigenValues = null;
-            FormMain.Crystal = crystal; // 原子表の表示を更新し、各フォームへ変更を伝える (SetCrystal で B=0 の旧 MasterPattern も破棄される)
-        }
+        #region 261212Cl 変更前: 確認して元の結晶に書き込む
+        //var zeroBSites = crystal.Atoms.Where(a => (a.Dsf?.BisoEffective ?? 0) <= 0 && a.Dsf is not { UseIso: false, IsZero: false }).ToArray();
+        //// if (zeroBSites.Length > 0 && !skipDisplacementParameterPrompt) // 261118Cl 変更前
+        //if (zeroBSites.Length > 0 && (!skipDisplacementParameterPrompt || CaptureFillZeroB)) // 261118Cl 変更: 撮影では確認なしで OK と同じ処理をする
+        //{
+        //    const double defaultBAng2 = 0.5;
+        //    var message = $"{zeroBSites.Length} of {crystal.Atoms.Length} atom site(s) in \"{crystal.Name}\" have B = 0 (the atomic displacement parameter is not set).\r\n\r\n"
+        //        + "With B = 0 these sites cause no thermal diffuse scattering, so they add no absorption and no non-local backscatter source. If every site has B = 0, the master pattern with the non-local source is blank.\r\n\r\n"
+        //        //+ $"OK: set B = {defaultBAng2.ToString(CultureInfo.InvariantCulture)} Å² (isotropic) for these site(s) and build. You can change the value later in the atom list of the main window.\r\n" // 261105Cl 変更前 (2 行)
+        //        //+ "Cancel: do not build (set B yourself in the main window).";
+        //        // 261105Cl 変更 (作者決定 K1-A7): 案内先を画面のタブ名で書く (主画面の原子の欄 › 原子変位 (B) タブ。en の名前は "Atomic displacement (B)")
+        //        + $"OK: set B = {defaultBAng2.ToString(CultureInfo.InvariantCulture)} Å² (isotropic) for these site(s) and build. You can change the value later in the main window: atom list › Atomic displacement (B) tab.\r\n"
+        //        + "Cancel: do not build (set B yourself in the main window: atom list › Atomic displacement (B) tab).";
+        //    // if (MessageBox.Show(this, message, "Atomic displacement parameter B", MessageBoxButtons.OKCancel, MessageBoxIcon.Warning) != DialogResult.OK || !ReferenceEquals(crystal, Crystal)) // 261118Cl 変更前
+        //    if (!skipDisplacementParameterPrompt && (MessageBox.Show(this, message, "Atomic displacement parameter B", MessageBoxButtons.OKCancel, MessageBoxIcon.Warning) != DialogResult.OK || !ReferenceEquals(crystal, Crystal))) // 261118Cl 変更: 撮影 (CaptureFillZeroB) では聞かずに OK 扱い
+        //        return;
+        //    foreach (var a in zeroBSites)
+        //        if (a.Dsf == null)
+        //            a.Dsf = new DiffuseScatteringFactor(DiffuseScatteringFactor.Type.B, true, defaultBAng2 / 100.0, 0, new double[6], new double[6], crystal.CellValue); // Å² → nm²
+        //        else
+        //        {   // 既存の型 (U/B)・Bij・誤差は残し、等方に切り替えて Iso だけ入れる。異方性指定で Bij が全部 0 でも Iso に正の値があればそれを使う
+        //            a.Dsf.UseIso = true;
+        //            if (!(a.Dsf.Iso > 0))
+        //                a.Dsf.Iso = a.Dsf.OriginalType == DiffuseScatteringFactor.Type.B ? defaultBAng2 / 100.0 : defaultBAng2 / 100.0 / (8 * Math.PI * Math.PI); // Å² → nm² (U 型は B/8π²)
+        //        }
+        //    // 同じ結晶オブジェクトを書き換えたので、回折・像シミュレータが使う crystal.Bethe の U キャッシュ (電圧が変わるまで残る) と固有解 (回転・電圧が同じなら再利用) を捨てる
+        //    // crystal.Bethe?.ClearUCache(); // 261129Cl 変更前 (遅延生成の Bethe だけ。同じ結晶で new BetheMethod(crystal) した解は古いまま)
+        //    crystal.NotifyStructureChanged(); // 261129Cl 変更 (コード 8、codex2 第 13 回の B): この結晶を使う全部の BetheMethod の U と固有解の再利用を捨て、構造の版を進める
+        //    if (crystal.Bethe != null)
+        //        crystal.Bethe.EigenValues = null;
+        //    FormMain.Crystal = crystal; // 原子表の表示を更新し、各フォームへ変更を伝える (SetCrystal で B=0 の旧 MasterPattern も破棄される)
+        //}
+        #endregion
 
         masterPatternBasis = (MasterPatternFile.CrystalFingerprint(crystal), Voltage); // 261105Cl 追加 (監査 #15): この構築の結晶・電圧を控える (開き直し・完了時に照合)
         buttonCreateMasterPattern.Enabled = false; // (260327Ch) MC 前処理中の多重起動を防ぐ
@@ -3638,7 +3658,7 @@ public partial class FormEBSD : FormBase
         toolStripStatusLabelSummary.Text = "MasterPattern: MonteCarlo";
         StatusBarHelper.SetProgress(toolStripProgressBar, toolStripStatusLabelProgress, 0, "", TimeSpan.Zero, showRemaining: true);// 260520Cl SetProgress化 (canonical進捗行)
         toolStripStatusLabelDetail.Text = ""; // (260327Ch) 前回の完了時間表示をクリア
-        masterPatternBWarning = ""; // 260919Cl 追加
+        // masterPatternBWarning = ""; // 260919Cl 追加 // 261212Cl 廃止 (codex2 査読): MC の途中で止めると前のマスターパターンが残るので、注記も残す (構築の完了と SetCrystal で替わる)
         // labelMasterPatternInfo.Text = "Preparing MasterPattern by Monte Carlo..."; // 260406Cl 廃止: Label2 "MasterPattern: MonteCarlo" で代替
         sw2.Restart(); // (260327Ch) MasterPattern 全体の経過時間
         masterPatternMonteCarloElapsedMilliseconds = 0;
@@ -3771,6 +3791,33 @@ public partial class FormEBSD : FormBase
         sw1.Restart();
     }
 
+    /// <summary>261212Cl 追加 (作者の決定 12-09 Q3): B 未設定の席に 0.5 Å² を入れて、**元の結晶**に書き込む (利用者が明示に選んだときだけ)。
+    /// マスターパターンの構築には要らない (写しの中で補う)。ほかの計算 (STEM・CBED など) にも同じ B を使わせたいときのため</summary>
+    private void buttonFillMissingB_Click(object sender, EventArgs e)
+    {
+        if (masterPatternFileBusy) return; // マスターパターンの保存・読み込みの最中は結晶を変えない (Save・Load と同じ)
+        var crystal = Crystal;
+        int missing = crystal.Atoms.Count(a => DiffuseScatteringFactor.IsMissing(a.Dsf)), all = crystal.Atoms.Length;
+        if (missing == 0) { buttonFillMissingB.Visible = false; return; }
+        var message = Localization.Loc(
+            en: $"{missing} of {all} atom sites in \"{crystal.Name}\" have no atomic displacement parameter (B).\n\nOK writes B = 0.5 Å² (isotropic) to these sites of the crystal itself, so every calculation uses it. The master pattern and the Monte Carlo result are cleared; build the master pattern again.\n\nThe master pattern does not need this: the build already uses B = 0.5 Å² for these sites without changing the crystal.",
+            ja: $"「{crystal.Name}」の {all} サイトのうち {missing} サイトに、原子変位パラメータ (B) がありません。\n\nOK を押すと、この結晶そのものの該当するサイトに B = 0.5 Å² (等方) を書き込み、すべての計算で使います。マスターパターンと Monte Carlo の結果は消えるので、構築し直してください。\n\nマスターパターンのためだけなら不要です。構築では、結晶を変えずに、これらのサイトに B = 0.5 Å² を使っています。",
+            de: $"{missing} von {all} Atomplätzen in „{crystal.Name}“ haben keinen Auslenkungsparameter (B).\n\nOK schreibt B = 0,5 Å² (isotrop) für diese Plätze in den Kristall selbst, sodass jede Berechnung diesen Wert verwendet. Das Master-Pattern und das Monte-Carlo-Ergebnis werden gelöscht; erstellen Sie das Master-Pattern neu.\n\nFür das Master-Pattern ist dies nicht nötig: Die Berechnung verwendet für diese Plätze bereits B = 0,5 Å², ohne den Kristall zu ändern.",
+            fr: $"{missing} des {all} sites atomiques de « {crystal.Name} » n'ont pas de paramètre de déplacement atomique (B).\n\nOK écrit B = 0,5 Å² (isotrope) pour ces sites dans le cristal lui-même, de sorte que tous les calculs l'utilisent. Le master pattern et le résultat Monte-Carlo sont effacés ; recréez le master pattern.\n\nLe master pattern n'en a pas besoin : sa création utilise déjà B = 0,5 Å² pour ces sites sans modifier le cristal.",
+            es: $"{missing} de {all} sitios atómicos de «{crystal.Name}» no tienen parámetro de desplazamiento atómico (B).\n\nAceptar escribe B = 0,5 Å² (isótropo) en esos sitios del propio cristal, de modo que todos los cálculos lo usen. Se borran el patrón maestro y el resultado de Monte Carlo; vuelva a crear el patrón maestro.\n\nEl patrón maestro no lo necesita: su cálculo ya usa B = 0,5 Å² en esos sitios sin modificar el cristal.",
+            pt: $"{missing} de {all} sítios atômicos de \"{crystal.Name}\" não têm parâmetro de deslocamento atômico (B).\n\nOK grava B = 0,5 Å² (isotrópico) nesses sítios do próprio cristal, para que todos os cálculos o usem. O master pattern e o resultado de Monte Carlo são apagados; crie o master pattern novamente.\n\nO master pattern não precisa disso: o cálculo já usa B = 0,5 Å² nesses sítios sem alterar o cristal.",
+            it: $"{missing} dei {all} siti atomici di \"{crystal.Name}\" non hanno un parametro di spostamento atomico (B).\n\nOK scrive B = 0,5 Å² (isotropo) per questi siti nel cristallo stesso, così che ogni calcolo lo usi. Il master pattern e il risultato Monte Carlo vengono cancellati; creare di nuovo il master pattern.\n\nPer il master pattern non è necessario: il calcolo usa già B = 0,5 Å² per questi siti senza modificare il cristallo.",
+            ru: $"У {missing} из {all} атомных позиций кристалла «{crystal.Name}» не задан параметр атомных смещений (B).\n\nКнопка OK записывает B = 0,5 Å² (изотропный) для этих позиций в сам кристалл, и его будут использовать все расчёты. Мастер-картина и результат Монте-Карло удаляются; создайте мастер-картину заново.\n\nДля мастер-картины это не нужно: расчёт уже использует B = 0,5 Å² для этих позиций, не изменяя кристалл.",
+            zhHans: $"“{crystal.Name}”的 {all} 个原子位点中有 {missing} 个没有原子位移参数 (B)。\n\n点击“确定”会将 B = 0.5 Å²（各向同性）写入晶体本身的这些位点，所有计算都将使用该值。主花样和 Monte Carlo 结果将被清除，请重新构建主花样。\n\n仅为主花样则不需要：构建时已对这些位点使用 B = 0.5 Å²，而不改变晶体。",
+            zhHant: $"「{crystal.Name}」的 {all} 個原子位點中有 {missing} 個沒有原子位移參數 (B)。\n\n按「確定」會將 B = 0.5 Å²（等向性）寫入晶體本身的這些位點，所有計算都會使用該值。主圖樣與 Monte Carlo 結果將被清除，請重新建立主圖樣。\n\n僅為主圖樣則不需要：建立時已對這些位點使用 B = 0.5 Å²，而不改變晶體。",
+            ko: $"\"{crystal.Name}\"의 원자 위치 {all}개 중 {missing}개에 원자 변위 매개변수(B)가 없습니다.\n\n확인을 누르면 결정 자체의 해당 위치에 B = 0.5 Å²(등방성)를 기록하여 모든 계산에서 사용합니다. 마스터 패턴과 Monte Carlo 결과는 지워지므로 마스터 패턴을 다시 생성하십시오.\n\n마스터 패턴만을 위해서라면 필요하지 않습니다. 생성할 때 결정을 바꾸지 않고 이 위치들에 이미 B = 0.5 Å²를 사용합니다.");
+        // 確認の間も主画面は操作できるので、結晶が替わっていたら書き込まない
+        if (MessageBox.Show(this, message, buttonFillMissingB.Text, MessageBoxButtons.OKCancel, MessageBoxIcon.Question) != DialogResult.OK || !ReferenceEquals(crystal, Crystal) || masterPatternFileBusy) return;
+        crystal.FillMissingB();
+        if (crystal.Bethe != null) crystal.Bethe.EigenValues = null; // 回折・像シミュレータの固有解の再利用を捨てる (旧 261104Cl の書き込みと同じ)
+        FormMain.Crystal = crystal; // 原子の表の表示を更新し、各フォームへ変更を伝える (SetCrystal で旧いマスターパターンと MC を破棄し、このボタンも隠れる)
+    }
+
     /// <summary>Crystallography.EBSD から届いた進捗を UI 表示へ反映する。</summary>
     private void MasterPattern_EBSD_ProgressChanged(object sender, EBSD.MasterPatternProgressChangedEventArgs e)
     {
@@ -3897,9 +3944,13 @@ public partial class FormEBSD : FormBase
         // 260919Cl 追加 (codex 助言): 原子変位パラメータ未設定 (B=0) の原子があると吸収ポテンシャル U' がゼロ (吸収なし・非局所源ゼロ・再注入ゼロ) なので明示する。DB の初期結晶は Dsf が空のものが多い。
         //   後続の DrawMasterPattern2D が preview 行でステータスを上書きするので、文字列はフィールドに持ち両方の行に付ける (ハーネス実測: 完了行は数百 ms で消えていた)
         // int sitesWithoutB = Crystal.Atoms.Count(a => (a.Dsf?.BisoEffective ?? 0) <= 0); // 261104Cl 変更前
-        int sitesWithoutB = Crystal.Atoms.Count(a => (a.Dsf?.BisoEffective ?? 0) <= 0 && a.Dsf is not { UseIso: false, IsZero: false }); // 261104Cl 変更: 構築前の確認と同じ判定 (Bij 入力済みの異方性サイトは「B 未設定」と言わない)
+        // int sitesWithoutB = Crystal.Atoms.Count(a => (a.Dsf?.BisoEffective ?? 0) <= 0 && a.Dsf is not { UseIso: false, IsZero: false }); // 261104Cl 変更: 構築前の確認と同じ判定 (Bij 入力済みの異方性サイトは「B 未設定」と言わない)
         // masterPatternBWarning = sitesWithoutB > 0 ? $" | WARNING: {sitesWithoutB} atom site(s) have B = 0 (no absorption). Set the atomic displacement parameter B." : ""; // 261104Cl 変更前
-        masterPatternBWarning = sitesWithoutB > 0 ? $"WARNING: B = 0 at {sitesWithoutB} atom site(s) (no absorption). Set B in the atom list of the main window. | " : ""; // 261104Cl 変更: 文頭に置く形へ (切れても先頭が残るよう要点を前に)
+        // masterPatternBWarning = sitesWithoutB > 0 ? $"WARNING: B = 0 at {sitesWithoutB} atom site(s) (no absorption). Set B in the atom list of the main window. | " : ""; // 261104Cl 変更: 文頭に置く形へ (切れても先頭が残るよう要点を前に)
+        // 261212Cl 変更 (Q3): 構築は B 未設定の席を 0.5 Å² で補うので、補ったことを知らせる (席の名前は .rpmp に残る)。補った記録の無いファイルを B 未設定の結晶に読み込んだときだけ警告
+        int sitesWithoutB = Crystal.Atoms.Count(a => DiffuseScatteringFactor.IsMissing(a.Dsf));
+        masterPatternBWarning = MasterPattern.AssumedB != "" ? BNotice(MasterPattern.AssumedB)
+            : sitesWithoutB > 0 ? $"WARNING: B is not set at {sitesWithoutB} atom site(s), and this master pattern has no record of the value used. Build it again. | " : "";
         InvalidateIndexingResults(); //260725Ch: 新しい MasterPattern に対して旧候補・実行中探索を適用させない
         UpdateMasterPatternSelectors();
         trackBarMasterPatternDepth.Value = MasterPattern.Depths.Length / 2; // 260725Ch: build直後は低コントラストな最小depthではなく中央付近を初期表示

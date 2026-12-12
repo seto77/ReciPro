@@ -224,7 +224,7 @@ Actif lorsque les lignes de Kikuchi sont activées dans la barre d'outils.
     - **Contraste** : Gain d'affichage appliqué au contraste des bandes avant compression.
     - **Échelle** : Courbe de compression de luminosité (Linear / Log / Tanh ; Tanh par défaut). Ce sont des transformations de visualisation, pas des réponses physiques de caméra.
     - **Luminosité fixe** : Fige la normalisation de luminosité, p. ex. pour comparer différentes orientations ou épaisseurs.
-    - La ligne de note grise indique la mention de déséquilibre source/perte, le nombre de bandes tracées et des diagnostics. *B→0.5 in source* signifie que, pour les atomes dont le *B* n'est pas défini ou est pratiquement nul, *B* = 0,5 Å² n'est utilisé que dans la source diffuse ; l'absorption pendant la propagation garde la valeur d'origine.
+    - La ligne de note grise indique la mention de déséquilibre source/perte, le nombre de bandes tracées et des diagnostics. *B→0.5 Å²* signifie que, pour les atomes dont le *B* n'est pas défini ou est pratiquement nul, *B* = 0,5 Å² est utilisé à la fois dans la source diffuse et pour l'absorption pendant la propagation. Le cristal lui-même n'est pas modifié.
 - (L'ancien paramètre distinct **Threshold** n'existe plus ; les réflexions ne sont limitées que par la sélection ci-dessus.)
 
 ### Anneaux de Debye

@@ -224,7 +224,7 @@ Activa cuando las líneas de Kikuchi están habilitadas en la barra de herramien
     - **Contraste** : Ganancia de visualización aplicada al contraste de banda antes de la compresión.
     - **Escala** : Curva de compresión de brillo (Linear / Log / Tanh; por defecto Tanh). Son transformaciones de visualización, no respuestas físicas de cámara.
     - **Brillo fijo** : Congela la normalización de brillo, p. ej. para comparar orientaciones o espesores distintos.
-    - La línea de aviso gris indica la marca de desequilibrio fuente/pérdida, el número de bandas dibujadas y diagnósticos. *B→0.5 in source* significa que, para los átomos cuyo *B* no está definido o es prácticamente nulo, se usa *B* = 0,5 Å² solo en la fuente difusa; la absorción durante la propagación conserva el valor original.
+    - La línea de aviso gris indica la marca de desequilibrio fuente/pérdida, el número de bandas dibujadas y diagnósticos. *B→0.5 Å²* significa que, para los átomos cuyo *B* no está definido o es prácticamente nulo, se usa *B* = 0,5 Å² tanto en la fuente difusa como en la absorción durante la propagación. El cristal no se modifica.
 - (El antiguo parámetro independiente de umbral ya no existe; los reflejos se limitan únicamente mediante la selección anterior.)
 
 ### Anillos de Debye

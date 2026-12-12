@@ -1245,10 +1245,10 @@ absorção e a fonte difusa não derivam do mesmo núcleo
 de espalhamento, por isso só são significativas as
 formas relativas dos perfis; considere a assimetria
 excesso/deficiente das bandas fracas apenas como
-indicação. «B→0.5 in source»: para átomos cujo B não
-está definido ou é praticamente nulo, B = 0,5 Å² (0,005
-nm²) é usado apenas na fonte difusa; a absorção durante
-a propagação mantém o valor original.</value>
+indicação. «B→0.5 Å²»: para átomos cujo B não está
+definido ou é praticamente nulo, B = 0,5 Å² (0,005 nm²)
+é usado tanto na fonte difusa como na absorção durante
+a propagação. O cristal não é alterado.</value>
   </data>
   <data name="colorControlKikuchiLine.FooterText" xml:space="preserve">
     <value>Cor das linhas de Kikuchi</value>

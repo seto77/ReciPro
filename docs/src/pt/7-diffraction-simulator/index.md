@@ -224,7 +224,7 @@ Ativa quando as linhas de Kikuchi estão habilitadas na barra de ferramentas.
     - **Contraste** : Ganho de exibição aplicado ao contraste da banda antes da compressão.
     - **Escala** : Curva de compressão de brilho (Linear / Log / Tanh; padrão Tanh). São transformações de visualização, não respostas físicas de câmera.
     - **Brilho fixo** : Congela a normalização de brilho, p. ex. para comparar orientações ou espessuras diferentes.
-    - A linha de aviso cinza indica a marca de desequilíbrio fonte/perda, o número de bandas desenhadas e diagnósticos. *B→0.5 in source* significa que, para átomos cujo *B* não está definido ou é praticamente nulo, *B* = 0,5 Å² é usado apenas na fonte difusa; a absorção durante a propagação mantém o valor original.
+    - A linha de aviso cinza indica a marca de desequilíbrio fonte/perda, o número de bandas desenhadas e diagnósticos. *B→0.5 Å²* significa que, para átomos cujo *B* não está definido ou é praticamente nulo, *B* = 0,5 Å² é usado tanto na fonte difusa como na absorção durante a propagação. O cristal em si não é alterado.
 - (O antigo parâmetro separado **Threshold** não existe mais; os reflexos são limitados apenas pela seleção acima.)
 
 ### Anéis de Debye

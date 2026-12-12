@@ -234,7 +234,7 @@ Active when Kikuchi lines are enabled on the toolbar.
     - **Contrast** : Display gain applied to the band contrast before compression.
     - **Scale** : Brightness-compression curve (Linear / Log / Tanh; default Tanh). These are visualization transforms, not physical camera responses.
     - **Lock brightness** : Freezes the brightness normalization, e.g. to compare different orientations or thicknesses.
-    - The grey notice line reports the source/loss mismatch tag, the number of bands drawn, and diagnostics. *B→0.5 in source* means that for atoms whose *B* is unset or practically zero, *B* = 0.5 Å² is used in the diffuse source only; the absorption during propagation keeps the original value.
+    - The grey notice line reports the source/loss mismatch tag, the number of bands drawn, and diagnostics. *B→0.5 Å²* means that for atoms whose *B* is unset or practically zero, *B* = 0.5 Å² is used in both the diffuse source and the absorption during propagation. The crystal itself is not changed.
 - (The former separate **Threshold** parameter no longer exists; reflections are limited only by the selection above.) <!-- 261105Cl コードから起こした修正。別担当がコードと再照合済み (誤りは訂正) (根拠: FormDiffractionSimulator.Designer.cs:tabPageKikuchi (旧 Threshold コントロールは存在しない)) -->
 
 ### Debye rings
