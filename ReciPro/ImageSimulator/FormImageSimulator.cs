@@ -1538,6 +1538,10 @@ public partial class FormImageSimulator : FormBase
         toolStripStatusLabel1.Text += $"Drawing: {sw1.ElapsedMilliseconds - temp} ms";
         LastSimulationCompleted = true; // 261118Cl 追加 (codex2 第 11 回): 今回の像を作り終えた
         LastCompletedImageMode = ImageModes.HRTEM; // 261118Cl 追加 (codex2 第 13 回)
+
+        // 261212Cl 追加: 開いている表を今の像の条件に揃える (連続膜厚のリストの変更は、ここまで表に届かない)。リアルタイムの回転では RotationChanged が直後に呼ぶ
+        if (!realtimeMode && FormDiffractionSpotInfo.Visible)
+            CalculateInsideSpotInfo(false);
     }
     #endregion
 
@@ -2051,7 +2055,13 @@ public partial class FormImageSimulator : FormBase
     /// <summary>試料厚みが変更されたとき。シリアルモードの試料厚み開始値変更</summary>
     /// <param name="sender"></param>
     /// <param name="e"></param>
-    private void NumericBoxThickness_ValueChanged(object sender, EventArgs e) => numericBoxThicknessStart.Value = numericBoxThickness.Value;
+    // private void NumericBoxThickness_ValueChanged(object sender, EventArgs e) => numericBoxThicknessStart.Value = numericBoxThickness.Value; // 261212Cl 変更前
+    private void NumericBoxThickness_ValueChanged(object sender, EventArgs e)
+    {
+        numericBoxThicknessStart.Value = numericBoxThickness.Value;
+        if (FormDiffractionSpotInfo is { Visible: true }) // 261212Cl 追加: 開いている表の Φ を新しい厚さに (固有解は使い回す)
+            CalculateInsideSpotInfo(false);
+    }
 
     /// <summary>対物絞りの半径やシフトが変更されたとき。絞り半径のnm^-1換算値を設定、内側ビームの個数計算</summary>
     /// <param name="sender"></param>
@@ -2116,7 +2126,13 @@ public partial class FormImageSimulator : FormBase
     {
         // 261118Cl 追加 (codex2 第 9 回): 数値の失敗は操作全体で受ける (反射の詳細の表を更新しない)
         try { CalculateInsideSpotInfoCore(redrawDiffraction); }
-        catch (NumericFailureException ex) { toolStripStatusLabel1.Text = $"Spot information failed: {ex.Message}"; }
+        // catch (NumericFailureException ex) { toolStripStatusLabel1.Text = $"Spot information failed: {ex.Message}"; } // 261212Cl 変更前: 開いている表に前の条件の値が残った
+        catch (NumericFailureException ex)
+        {
+            toolStripStatusLabel1.Text = $"Spot information failed: {ex.Message}";
+            if (FormDiffractionSpotInfo.Visible) // 261212Cl 追加: 表は今の条件で解いた値か、空 (理由つき) のどちらか
+                FormDiffractionSpotInfo.SetTable(AccVol, [], toolStripStatusLabel1.Text);
+        }
     }
 
     /// <summary>261118Cl 追加: CalculateInsideSpotInfo の本体 (旧の中身)</summary>
@@ -2124,9 +2140,13 @@ public partial class FormImageSimulator : FormBase
     {
         if (!this.Visible)
             return;
-        var beams = FormMain.Crystal.Bethe.Find_gVectors(FormMain.Crystal.RotationMatrix, new Vector3DBase(0, 0, -1 / Lambda), BlochNum);
-        BeamsInside = BetheMethod.ExtractInsideBeams(beams, AccVol, HRTEM_ObjAperRadius, HRTEM_ObjAperX, HRTEM_ObjAperY);
-        textBoxNumOfSpots.Text = BeamsInside.Length.ToString();
+        // 261212Cl 変更 (束 S1.1、C4・C11): 表は必ず今の条件で解いた値 (Φ・U'g) で作り、本数の欄も同じ組から数える。
+        //  旧は、表を閉じたまま回転や N の変更をすると未求解の候補 (Φ = 0・U'g は DirectionalB の値) を BeamsInside に入れ、次に表を開くとそれを出していた。
+        //  表が閉じているときは本数だけが要るので、EVD はせずに候補を数える (k0 は本計算と同じく屈折込み。旧は真空の 1/λ)
+        // var beams = FormMain.Crystal.Bethe.Find_gVectors(FormMain.Crystal.RotationMatrix, new Vector3DBase(0, 0, -1 / Lambda), BlochNum); // 261212Cl 変更前
+        // BeamsInside = BetheMethod.ExtractInsideBeams(beams, AccVol, HRTEM_ObjAperRadius, HRTEM_ObjAperX, HRTEM_ObjAperY);
+        // textBoxNumOfSpots.Text = BeamsInside.Length.ToString();
+        var bethe = FormMain.Crystal.Bethe;
 
         //if (FormDiffractionSpotInfo.Visible) // 261105Cl 変更前 (下の Beams の行も)
         //{
@@ -2135,9 +2155,21 @@ public partial class FormImageSimulator : FormBase
         //  そのときはスポット詳細の表を更新しない (リストが不正なことは ThicknessArray がメッセージで知らせる)
         if (FormDiffractionSpotInfo.Visible && ThicknessArray is { Length: > 0 } thicknesses)
         {
-            Beams = FormMain.Crystal.Bethe.GetDifractedBeamAmpriltudes(BlochNum, AccVol, FormMain.Crystal.RotationMatrix, thicknesses[0]);
+            Beams = bethe.GetDifractedBeamAmpriltudes(BlochNum, AccVol, FormMain.Crystal.RotationMatrix, thicknesses[0]);
             BeamsInside = BetheMethod.ExtractInsideBeams(Beams, AccVol, HRTEM_ObjAperRadius, HRTEM_ObjAperX, HRTEM_ObjAperY);
-            FormDiffractionSpotInfo.SetTable(AccVol, BeamsInside);
+            textBoxNumOfSpots.Text = BeamsInside.Length.ToString(); // 261212Cl 追加
+            // FormDiffractionSpotInfo.SetTable(AccVol, BeamsInside); // 261212Cl 変更前
+            // 261212Cl 変更: 表には写しを渡す。Bethe は同じ Beam の Psi を厚さごとに書き換えるので、別の厚さの計算 (連続膜厚の像・回折シミュレータ) の後に
+            //  表の単位 (Vg/Ug) を切り替えると、その厚さの Φ に入れ替わっていた
+            FormDiffractionSpotInfo.SetTable(AccVol, [.. BeamsInside.Select(b => new BetheMethod.Beam(b.Index, b.Vec, (b.Ureal, b.Uimag), (b.Q, b.P)) { Psi = b.Psi })]);
+        }
+        else // 261212Cl 追加
+        {
+            var vecK0 = bethe.getVecK0(UniversalConstants.Convert.EnergyToElectronWaveNumber(AccVol), bethe.getU(AccVol).Real.Real);
+            var candidates = bethe.Find_gVectors(FormMain.Crystal.RotationMatrix, vecK0, BlochNum);
+            textBoxNumOfSpots.Text = BetheMethod.ExtractInsideBeams(candidates, AccVol, HRTEM_ObjAperRadius, HRTEM_ObjAperX, HRTEM_ObjAperY).Length.ToString();
+            if (FormDiffractionSpotInfo.Visible) // 厚さのリストが不正か空
+                FormDiffractionSpotInfo.SetTable(AccVol, [], "The thickness list is empty or invalid.");
         }
 
         //if (FormMain.FormDiffractionSimulator.Visible) // 261111Cl 変更前
@@ -2181,8 +2213,9 @@ public partial class FormImageSimulator : FormBase
     /// <param name="e"></param>
     private void ButtonDetailsOfSpots_Click(object sender, EventArgs e)
     {
-        FormDiffractionSpotInfo.SetTable(AccVol, BeamsInside);
+        // FormDiffractionSpotInfo.SetTable(AccVol, BeamsInside); // 261212Cl 変更前: BeamsInside が未求解のことがあった
         FormDiffractionSpotInfo.Visible = true;
+        CalculateInsideSpotInfo(false); // 261212Cl 追加: 開いてから今の条件で解く (条件が前の計算と同じなら固有解を使い回す)
     }
     #endregion
 
