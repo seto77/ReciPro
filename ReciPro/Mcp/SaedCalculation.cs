@@ -359,7 +359,8 @@ internal static class SaedCalculation
         summary["text"] = $"SAED of {name} ({q.Crystal.RecordKey}) along {zoneText}" + (hexLabels ? $" (= [{q.Axis.U} {q.Axis.V} {q.Axis.W}])" : "")
             + $", {q.VoltageKv.ToString(inv)} kV, {hkl.Length} beams, "
             + (nT == 1 ? $"thickness {q.Thicknesses[0].ToString(inv)} nm." : $"{nT} thicknesses {q.Thicknesses[0].ToString(inv)}–{q.Thicknesses[^1].ToString(inv)} nm.")
-            + " Strongest diffracted beams: " + string.Join(", ", groups.Select(g => $"({label(hkl[g[0]])})" + (g.Count > 1 ? $" and {g.Count - 1} equivalent" : "") + $" max {maxOf[g[0]].ToString("0.####", inv)} at {q.Thicknesses[Array.IndexOf(intensity[g[0]], maxOf[g[0]])].ToString(inv)} nm")) + ".";
+            // + " Strongest diffracted beams: " + string.Join(", ", groups.Select(g => $"({label(hkl[g[0]])})" + (g.Count > 1 ? $" and {g.Count - 1} equivalent" : "") + $" max {maxOf[g[0]].ToString("0.####", inv)} at {q.Thicknesses[Array.IndexOf(intensity[g[0]], maxOf[g[0]])].ToString(inv)} nm")) + "."; // 261212Cl 変更前 (小さい値が 0 と出た)
+            + " Strongest diffracted beams: " + string.Join(", ", groups.Select(g => $"({label(hkl[g[0]])})" + (g.Count > 1 ? $" and {g.Count - 1} equivalent" : "") + $" max {maxOf[g[0]].ToString("G4", inv)} at {q.Thicknesses[Array.IndexOf(intensity[g[0]], maxOf[g[0]])].ToString(inv)} nm")) + "."; // 261212Cl 変更
 
         // manifest (最後に確定)
         var bethSettings = new JsonObject

@@ -315,10 +315,12 @@ internal static class CbedCalculation
         summary["text"] = $"CBED of {name} ({q.Crystal.RecordKey}) along {zoneText}" + (hexLabels ? $" (= [{q.Axis.U} {q.Axis.V} {q.Axis.W}])" : "")
             + $", {q.VoltageKv.ToString(inv)} kV, convergence {q.ConvergenceMrad.ToString(inv)} mrad ({nIn:#,0} directions), {nB} beams, "
             + (nT == 1 ? $"thickness {q.Thicknesses[0].ToString(inv)} nm." : $"{nT} thicknesses {q.Thicknesses[0].ToString(inv)}–{q.Thicknesses[^1].ToString(inv)} nm.")
-            + (zero >= 0 ? $" Bright-field disk mean {mean[zero][^1].ToString("0.####", inv)} at the last thickness." : "")
+            // + (zero >= 0 ? $" Bright-field disk mean {mean[zero][^1].ToString("0.####", inv)} at the last thickness." : "") // 261212Cl 変更前 (小さい値が 0 と出た)
+            + (zero >= 0 ? $" Bright-field disk mean {mean[zero][^1].ToString("G4", inv)} at the last thickness." : "") // 261212Cl 変更
             // + " Strongest diffracted disks (mean over the cone): " + string.Join(", ", groups.Select(gr => $"({label(hkl[gr[0]])})" + (gr.Count > 1 ? $" and {gr.Count - 1} equivalent" : "") // 261211Cl 変更前 (codex2 査読: 等価とは確かめていない)
             + " Strongest diffracted disks (mean over the cone): " + string.Join(", ", groups.Select(gr => $"({label(hkl[gr[0]])})" + (gr.Count > 1 ? $" and {gr.Count - 1} more of the same mean intensity" : "")
-                + $" max {maxOf[gr[0]].ToString("0.####", inv)} at {q.Thicknesses[Array.IndexOf(mean[gr[0]], maxOf[gr[0]])].ToString(inv)} nm")) + ".";
+                // + $" max {maxOf[gr[0]].ToString("0.####", inv)} at {q.Thicknesses[Array.IndexOf(mean[gr[0]], maxOf[gr[0]])].ToString(inv)} nm")) + "."; // 261212Cl 変更前 (小さい値が 0 と出た)
+                + $" max {maxOf[gr[0]].ToString("G4", inv)} at {q.Thicknesses[Array.IndexOf(mean[gr[0]], maxOf[gr[0]])].ToString(inv)} nm")) + "."; // 261212Cl 変更
 
         // manifest (最後に確定)
         var manifest = new JsonObject
@@ -518,7 +520,8 @@ internal static class CbedCalculation
             var sz = g.MeasureString(text, fontSmall);
             g.DrawString(text, fontSmall, ink2, pad + c * (tile + pad) + (tile - sz.Width) / 2, top + rw * (tile + caption + pad) + tile);
         }
-        g.DrawString($"linear gray scale, white = {max.ToString("0.####", inv)} (common to all thicknesses)", fontSmall, ink2, 8, H - 13);
+        // g.DrawString($"linear gray scale, white = {max.ToString("0.####", inv)} (common to all thicknesses)", fontSmall, ink2, 8, H - 13); // 261212Cl 変更前 (小さい値が 0 と出た)
+        g.DrawString($"linear gray scale, white = {max.ToString("G4", inv)} (common to all thicknesses)", fontSmall, ink2, 8, H - 13); // 261212Cl 変更
         return SaedCalculation.Png(bmp);
     }
     #endregion

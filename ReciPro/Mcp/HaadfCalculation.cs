@@ -317,8 +317,10 @@ internal static class HaadfCalculation
             + $", {q.VoltageKv.ToString(inv)} kV, convergence {q.ConvergenceMrad.ToString(inv)} mrad, detector {q.InnerMrad.ToString(inv)}–{q.OuterMrad.ToString(inv)} mrad, {b?.BeamCount} beams, "
             + $"{n} x {n} pixels of {q.PixelNm.ToString(inv)} nm, "
             + (nT == 1 ? $"thickness {q.Thicknesses[0].ToString(inv)} nm." : $"{nT} thicknesses {q.Thicknesses[0].ToString(inv)}–{q.Thicknesses[^1].ToString(inv)} nm.")
-            + $" At {q.Thicknesses[last].ToString(inv)} nm the detector receives {mean(r.ImageBoth).ToString("0.####", inv)} of the incident electrons on average"
-            + $" (elastic {mean(r.ImageEla).ToString("0.####", inv)}, TDS {mean(r.ImageTDS).ToString("0.####", inv)}); image range {plane(r.ImageBoth, last).Min().ToString("0.####", inv)}–{plane(r.ImageBoth, last).Max().ToString("0.####", inv)}.";
+            // + $" At {q.Thicknesses[last].ToString(inv)} nm the detector receives {mean(r.ImageBoth).ToString("0.####", inv)} of the incident electrons on average" // 261212Cl 変更前 (小さい値が 0 と出た)
+            + $" At {q.Thicknesses[last].ToString(inv)} nm the detector receives {mean(r.ImageBoth).ToString("G4", inv)} of the incident electrons on average" // 261212Cl 変更
+            // + $" (elastic {mean(r.ImageEla).ToString("0.####", inv)}, TDS {mean(r.ImageTDS).ToString("0.####", inv)}); image range {plane(r.ImageBoth, last).Min().ToString("0.####", inv)}–{plane(r.ImageBoth, last).Max().ToString("0.####", inv)}."; // 261212Cl 変更前 (小さい値が 0 と出た)
+            + $" (elastic {mean(r.ImageEla).ToString("G4", inv)}, TDS {mean(r.ImageTDS).ToString("G4", inv)}); image range {plane(r.ImageBoth, last).Min().ToString("G4", inv)}–{plane(r.ImageBoth, last).Max().ToString("G4", inv)}."; // 261212Cl 変更
 
         // manifest (最後に確定)
         var manifest = new JsonObject
@@ -441,7 +443,8 @@ internal static class HaadfCalculation
         {
             float ox = pad + i % cols * (tile + pad), oy = top + i / cols * (tile + caption + pad);
             g.DrawString(panels[i].Label, fontSmall, ink, ox, oy + tile + 1);
-            g.DrawString($"{ranges[i].Min.ToString("0.####", inv)}–{ranges[i].Max.ToString("0.####", inv)}", fontSmall, ink2, ox, oy + tile + 9);
+            // g.DrawString($"{ranges[i].Min.ToString("0.####", inv)}–{ranges[i].Max.ToString("0.####", inv)}", fontSmall, ink2, ox, oy + tile + 9); // 261212Cl 変更前 (小さい値が 0 と出た)
+            g.DrawString($"{ranges[i].Min.ToString("G4", inv)}–{ranges[i].Max.ToString("G4", inv)}", fontSmall, ink2, ox, oy + tile + 9); // 261212Cl 変更
         }
         // 目盛り (1 枚目の左下、白地の線の上に黒)
         var fieldNm = n * pixelNm;

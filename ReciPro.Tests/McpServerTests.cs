@@ -326,6 +326,11 @@ public class McpServerTests
         Assert.True(row[3] > 5 * row[2], $"contrast {row[2]}-{row[3]}");
         Assert.Equal("haadf-261211", (string)r["summary"]!["preset"]);
         Assert.True(File.Exists(Path.Combine((string)r["result_directory"], "haadf.npy")));
+        // 261212Cl 追加: 要約の文の平均は有効 4 桁 (小数 4 桁では、薄い試料や弾性の小さい値が 0 と出た)
+        var means = System.Text.RegularExpressions.Regex.Match((string)r["summary"]!["text"], @"receives (\S+) of .*\(elastic (\S+), TDS ([^\s)]+)\)");
+        Assert.True(means.Success);
+        foreach (var (group, column) in new[] { (1, 1), (2, 4), (3, 5) })
+            Assert.Equal(row[column], double.Parse(means.Groups[group].Value, System.Globalization.CultureInfo.InvariantCulture), Math.Abs(row[column]) * 1e-3);
 
         // 変位パラメータの無いレコード (岩塩 AMCSD 0007956)
         var halite = s.ResolveId("amcsd:0007956");
