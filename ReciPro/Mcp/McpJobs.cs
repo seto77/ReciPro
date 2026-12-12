@@ -36,6 +36,9 @@ internal sealed partial class McpJob
     public McpTable Table { get; private set; }
     public IReadOnlyList<McpNote> Notes { get; private set; } = [];
 
+    /// <summary>261212Cl 追加: 経過の秒。保存先から読んだ仕事では記録された値</summary>
+    internal double ElapsedSeconds => Elapsed ?? Math.Round(Watch.Elapsed.TotalSeconds, 2);
+
     public void Progress(string stage, int completed, int? total) { lock (gate) (Stage, Completed, Total) = (stage, completed, total); }
     public void MarkRunning() { lock (gate) { if (State == "queued") State = "running"; } Watch.Start(); }
     // public void Succeed(JsonObject summary, IReadOnlyList<McpArtifact> artifacts, McpTable table, IReadOnlyList<McpNote> notes) // 261211Cl 変更前 (codex2 査読 #5)
@@ -81,7 +84,8 @@ internal sealed partial class McpJob
             var o = new JsonObject { ["job_id"] = Id, ["tool"] = Tool, ["state"] = State, ["stage"] = Stage };
             if (!(Origin == "user" && policy == "strict")) (o["completed"], o["total"]) = (Completed, Total);
             else o["stage"] = State; // 261212Ch 追加。段階名にも厚さの通し番号を含むことがある。
-            o["elapsed_s"] = Elapsed ?? Math.Round(Watch.Elapsed.TotalSeconds, 2); // 261212Ch 変更前は Watch のみ
+            // o["elapsed_s"] = Elapsed ?? Math.Round(Watch.Elapsed.TotalSeconds, 2); // 261212Ch 変更前は Watch のみ // 261212Cl 変更前
+            o["elapsed_s"] = ElapsedSeconds; // 261212Cl
             // if (Error != null) o["error"] = new JsonObject { ["code"] = Error.Code, ["message"] = Error.Message, ["field"] = Error.Field, ["retryable"] = Error.Retryable }; // 261211Cl 変更前
             // if (Error != null) o["error"] = new JsonObject { ["code"] = Error.Code, ["message"] = McpJobs.ErrorMessageFor(this, Error), ["field"] = Error.Field, ["retryable"] = Error.Retryable }; // 261211Cl 変更前
             if (McpJobs.PublicError(this, Error, policy) is { } e)
@@ -92,7 +96,7 @@ internal sealed partial class McpJob
 }
 
 /// <summary>261211Cl 追加: 仕事の開始・照会・取消・結果 (job_status / job_cancel / job_result)。
-/// 計算は 1 本ずつ (利用者ごとに 1 本、設計 §4)。261212Ch 接続終了後も実行し、保存先から照会する</summary>
+/// 261212Ch 計算は同じ利用者・保存先で各列 1 本ずつ。接続終了後も実行し、保存先から照会する</summary>
 internal static class McpJobs
 {
     // 261212Ch 変更前: static readonly ConcurrentDictionary<string, McpJob> jobs = new();
@@ -152,10 +156,12 @@ internal static class McpJobs
         try
         {
             Directory.CreateDirectory(job.Directory);
-            File.WriteAllText(Path.Combine(job.Directory, "error.json"), new JsonObject
+            // File.WriteAllText(Path.Combine(job.Directory, "error.json"), new JsonObject // 261212Ch 変更前
+            ResultStore.Replace(Path.Combine(job.Directory, "error.json"), System.Text.Json.JsonSerializer.SerializeToUtf8Bytes(new JsonObject // 261212Ch: 失敗の確定も原子的に
             {
                 ["job_id"] = job.Id, ["tool"] = job.Tool, ["code"] = e.Code, ["message"] = e.Message, ["field"] = e.Field, ["expected"] = e.Expected, ["suggestion"] = e.Suggestion,
-            }.ToJsonString(new System.Text.Json.JsonSerializerOptions { WriteIndented = true, Encoder = System.Text.Encodings.Web.JavaScriptEncoder.UnsafeRelaxedJsonEscaping }));
+            // }.ToJsonString(new System.Text.Json.JsonSerializerOptions { WriteIndented = true, Encoder = System.Text.Encodings.Web.JavaScriptEncoder.UnsafeRelaxedJsonEscaping })); // 261212Ch 変更前
+            }, new System.Text.Json.JsonSerializerOptions { WriteIndented = true, Encoder = System.Text.Encodings.Web.JavaScriptEncoder.UnsafeRelaxedJsonEscaping }));
         }
         catch (Exception x) { Console.Error.WriteLine($"[recipro-mcp] job {job.Id}: error.json not written ({x.GetType().Name})"); }
         job.Fail(e);
@@ -214,7 +220,9 @@ internal static class McpJobs
 
     public static readonly McpToolEntry JobStatusTool = new(
         McpToolCatalog.MakeTool("job_status", "Job status",
-            "Progress of a calculation started by a simulate_* tool: state (queued, running, cancelling, succeeded, failed, cancelled), stage, completed/total (total is null when unknown), elapsed_s, and error when it failed.",
+            // "Progress of a calculation started by a simulate_* tool: state (queued, running, cancelling, succeeded, failed, cancelled), stage, completed/total (total is null when unknown), elapsed_s, and error when it failed.", // 261212Cl 変更前
+            "Progress of a calculation started by a simulate_* tool: state (queued, running, cancelling, succeeded, failed, cancelled), stage, completed/total (total is null when unknown), elapsed_s, and error when it failed. " +
+            "For a queued job, waiting_for lists jobs in the same queue that appear to be running or finishing, including those stopping after cancellation. It may be empty.", // 261212Ch
             JobIdSchema, readOnly: true, idempotent: true),
         (args, ct) =>
         {
@@ -224,10 +232,90 @@ internal static class McpJobs
             //     + (j.Error != null ? $" Error {j.Error.Code}: {j.Error.Message}" : "")));
             var s = j.StatusJson(ResultStore.ReturnPolicy); // 261211Cl 変更: 本文も構造化の応答 (私有の形に直した後) から作る
             var progress = s.ContainsKey("completed") ? $" {s["completed"]}/{s["total"]?.ToString() ?? "?"}" : "";
-            return ValueTask.FromResult(McpToolCatalog.Ok(s, $"Job {j.Id} ({j.Tool}): {s["state"]}, {s["stage"]}{progress}, {s["elapsed_s"]} s."
+            // 261212Cl 追加: 待っている仕事には、同じ列で先に走っている仕事を返す (忘れた長い計算に気づけるように)
+            var waiting = "";
+            if (j.State == "queued")
+            {
+                var before = Find(true, int.MaxValue, out _).Where(x => x.Id != j.Id && x.State != "queued" && x.Stage != "queued" && JobWorker.Lane(x.Tool) == JobWorker.Lane(j.Tool)).ToList(); // 261212Ch: 待機中の取消は stage が queued
+                s["waiting_for"] = new JsonArray([.. before.Select(x => (JsonNode)new JsonObject { ["job_id"] = x.Id, ["tool"] = x.Tool, ["state"] = x.State, ["elapsed_s"] = x.ElapsedSeconds })]);
+                if (before.Count > 0) waiting = " Waiting for " + string.Join(", ", before.Select(x => $"{x.Id} ({x.Tool}, {x.State} for {x.ElapsedSeconds} s)")) + ".";
+            }
+            return ValueTask.FromResult(McpToolCatalog.Ok(s, $"Job {j.Id} ({j.Tool}): {s["state"]}, {s["stage"]}{progress}, {s["elapsed_s"]} s." + waiting
                 + (s["error"] is JsonObject e ? $" Error {e["code"]}: {e["message"]}" : "")));
         },
         ["job_id"]);
+
+    /// <summary>261212Cl 追加: 保存先の仕事を新しい順に max 件まで読む。activeOnly なら待ち・実行中・取消中だけ。読めない記録は数だけ返す</summary>
+    // static List<McpJob> Find(bool activeOnly, int max, out int unreadable) // 261212Ch 変更前
+    static List<McpJob> Find(bool activeOnly, int max, out int unreadable, int offset = 0) // 261212Ch
+    {
+        var found = new List<McpJob>();
+        unreadable = 0;
+        var root = new DirectoryInfo(Path.GetDirectoryName(ResultStore.JobDirectory("x")));
+        if (!root.Exists) return found;
+        foreach (var d in root.EnumerateDirectories("job_*").OrderByDescending(d => d.CreationTimeUtc).ThenBy(d => d.Name, StringComparer.Ordinal)) // 261212Ch: 同時刻でもページ間の順序を固定
+        {
+            if (found.Count >= max) break;
+            // 成功と失敗は印のファイルで分かるので、中身を読まずに飛ばす
+            if (activeOnly && (File.Exists(Path.Combine(d.FullName, "manifest.json")) || File.Exists(Path.Combine(d.FullName, "error.json")))) continue;
+            try
+            {
+                var j = McpJob.Read(d.Name);
+                if (activeOnly && j.State is not ("queued" or "running" or "cancelling")) continue;
+                if (offset > 0) { offset--; continue; } // 261212Ch: 条件に合う仕事だけ数える
+                found.Add(j);
+            }
+            catch (McpToolException e) when (e.Error.Code is "UNKNOWN_JOB_ID" or "INVALID_ARGUMENT") { } // 始まる途中の仕事・記録を残す前の版の失敗のフォルダー・仕事でないフォルダーは数えない
+            catch (Exception) { unreadable++; } // 1 件が開けなくても、残りは返す
+        }
+        return found;
+    }
+
+    /// <summary>261212Cl 追加: 仕事の一覧。job_id を控えていなくても、以前の接続の計算を探して結果の取得・取消ができる。
+    /// 利用者の結晶の仕事は、既定 (by_origin) では AI が渡した引数まで、strict では ID・状態・時刻だけ</summary>
+    public static readonly McpToolEntry JobListTool = new(
+        McpToolCatalog.MakeTool("job_list", "List jobs",
+            "Calculations kept on this computer, newest first, including those started in earlier sessions: job_id, tool, state, submitted time, elapsed_s, crystal ID, public crystal name and arguments when allowed by return_policy and available. " + // 261212Ch
+            "Use it when a job_id is lost, or with state = active to see what is running or queued. Continue with job_status, job_result or job_cancel.",
+            """
+            {
+              "type": "object",
+              "properties": {
+                "state": { "type": "string", "enum": ["all", "active"], "default": "all", "description": "active: only queued, running or cancelling jobs." },
+                "offset": { "type": "integer", "minimum": 0, "default": 0, "description": "Skip this many matching jobs, newest first." },
+                "limit": { "type": "integer", "minimum": 1, "maximum": 100, "default": 20 }
+              },
+              "additionalProperties": false
+            }
+            """, readOnly: true, idempotent: true),
+        (args, ct) =>
+        {
+            var state = args.String("state", 1, 16, "all");
+            if (state is not ("all" or "active")) throw new McpToolException(new McpError("INVALID_ARGUMENT", "Argument 'state' is invalid.", "/state", Expected: "all or active"));
+            var offset = args.Int("offset", 0, int.MaxValue, 0); // 261212Ch
+            var limit = args.Int("limit", 1, 100, 20);
+            var policy = ResultStore.ReturnPolicy;
+            var found = Find(state == "active", limit + 1, out var unreadable, offset); // 1 件多く読んで、続きの有無を知る
+            var list = found.Take(limit).Select(j =>
+            {
+                var o = new JsonObject
+                {
+                    ["job_id"] = j.Id, ["tool"] = j.Tool, ["state"] = j.State, ["submitted"] = j.Submitted.ToLocalTime().ToString("yyyy-MM-ddTHH:mm:sszzz", System.Globalization.CultureInfo.InvariantCulture),
+                    ["elapsed_s"] = j.ElapsedSeconds, ["crystal_id"] = j.Arguments?["crystal_id"]?.DeepClone(), ["origin"] = j.Origin,
+                };
+                if (j.Origin == "public" && j.CrystalName != null) o["crystal"] = j.CrystalName; // 261212Ch
+                if (j.Origin == "public" || policy != "strict")
+                    o["arguments"] = j.Arguments == null ? null : new JsonObject([.. j.Arguments.Where(kv => kv.Key != "crystal_id").Select(kv => KeyValuePair.Create(kv.Key, kv.Value?.DeepClone()))]);
+                if (j.Error != null) o["error_code"] = j.Error.Code;
+                return o;
+            }).ToList();
+            var r = new JsonObject { ["jobs"] = new JsonArray([.. list]), ["more"] = found.Count > limit };
+            if (unreadable > 0) r["unreadable"] = unreadable;
+            return ValueTask.FromResult(McpToolCatalog.Ok(r, (list.Count == 0 ? (offset > 0 ? "No more matching jobs." : state == "active" ? "No calculation is queued or running." : "No jobs are kept.")
+                : string.Join("\n", list.Select(o => $"{o["job_id"]}: {o["tool"]}, {o["state"]}, {o["submitted"]}, {o["elapsed_s"]} s, {o["crystal"] ?? o["crystal_id"]}{(o["arguments"] is JsonObject a && a.Count > 0 ? " " + a.ToJsonString() : "")}")))
+                + (found.Count > limit ? $"\nOlder jobs are not shown. Use offset = {offset + limit} with the same state to see the next page." : "") + (unreadable > 0 ? $"\n{unreadable} job record(s) could not be read." : "")));
+        },
+        ["state", "offset", "limit"]); // 261212Ch
 
     public static readonly McpToolEntry JobCancelTool = new(
         McpToolCatalog.MakeTool("job_cancel", "Cancel a job",

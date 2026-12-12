@@ -134,7 +134,9 @@ internal static class Program
         // ・ここ (適用点) で記録するので、再起動前にメニューをトグルして元へ戻したケースでは切替扱いにならない。
         // ・LastApplied 未記録 (旧バージョンからの更新直後) は切替扱いにしない。
         ColorModeChangedAtStartup = Registry.GetValue(DarkModeRegPath, DarkModeLastAppliedRegName, null) is int last && (last is 1) != darkMode;
-        Registry.SetValue(DarkModeRegPath, DarkModeLastAppliedRegName, darkMode ? 1 : 0, RegistryValueKind.DWord);
+        // Registry.SetValue(DarkModeRegPath, DarkModeLastAppliedRegName, darkMode ? 1 : 0, RegistryValueKind.DWord); // 261212Ch 変更前
+        if (Environment.GetEnvironmentVariable("RECIPRO_MACRO_TEST_NO_SAVE") != "1" || !args.Contains("/x")) // 261212Ch
+            Registry.SetValue(DarkModeRegPath, DarkModeLastAppliedRegName, darkMode ? 1 : 0, RegistryValueKind.DWord);
         // 260428Cl 追加: 言語別 UI フォント (Designer 未指定コントロール用のデフォルト)。
         // Designer/resx で明示指定されたコントロールには適用されない (それらは文字列置換で対応済み)。
         Application.SetDefaultFont(Crystallography.Controls.FontHelper.GetUIFont());

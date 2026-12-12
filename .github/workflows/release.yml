@@ -408,6 +408,11 @@ jobs:
         shell: pwsh
         run: pwsh -NoProfile -File .github/scripts/mcp_smoke.ps1 -Exe "${{ steps.portable.outputs.publish_dir }}\ReciPro.exe" -ExpectNative
 
+      # 261212Cl 追加: マクロを走らせて終わるとき (/m /o /x) の終了コード。v.4.956 の単一ファイル版は、終了時に 0xE0434352 で落ちていた。
+      - name: "Smoke x64: command-line macro and clean exit (portable payload)"
+        shell: pwsh
+        run: pwsh -NoProfile -File .github/scripts/macro_smoke.ps1 -Exe "${{ steps.portable.outputs.publish_dir }}\ReciPro.exe"
+
       # 260613Cl 「Generate release checksums」ステップを廃止 (SHA256SUMS.txt の公開をやめる)。
       #   理由: 同一チャネル (同じ release ページ) に置く checksum は改竄対策にならず、
       #   リリースページで初心者を惑わす悪影響の方が大きい (作者決定)。真正性保証は SignPath 署名 (Phase D) で行う。
@@ -655,6 +660,11 @@ jobs:
       - name: "Smoke 2b: MCP server (ReciPro.exe --mcp)"
         shell: pwsh
         run: pwsh -NoProfile -File .github/scripts/mcp_smoke.ps1 -Exe (Join-Path $env:RUNNER_TEMP "arm64-artifact/ReciPro/ReciPro.exe") -ExpectNative
+
+      # 261212Cl 追加: x64 と同じ、マクロの終了の検査を arm64 の実機で。
+      - name: "Smoke 2c: command-line macro and clean exit"
+        shell: pwsh
+        run: pwsh -NoProfile -File .github/scripts/macro_smoke.ps1 -Exe (Join-Path $env:RUNNER_TEMP "arm64-artifact/ReciPro/ReciPro.exe")
 
       - name: "Smoke 3: GUI launch (main window appears and survives)"
         shell: pwsh

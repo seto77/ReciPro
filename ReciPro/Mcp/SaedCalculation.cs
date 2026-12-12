@@ -101,7 +101,14 @@ internal static class SaedCalculation
         double[] thicknesses;
         JsonNode thicknessRequest;
         // if (!args.Has("thickness_nm")) { thicknesses = [DefaultThicknessNm]; thicknessRequest = null; defaults.Add($"thickness {DefaultThicknessNm} nm"); } // 261211Cl 変更前
-        if (kinematical) { thicknesses = [DefaultThicknessNm]; thicknessRequest = null; } // 261211Cl: 運動学では使わない
+        // if (kinematical) { thicknesses = [DefaultThicknessNm]; thicknessRequest = null; } // 261211Cl: 運動学では使わない // 261212Cl 変更前
+        if (kinematical) // 261211Cl: 運動学では使わない
+        {
+            // 261212Cl 追加: 使わない値も形は検査する (引数は manifest と job_list に残るので、数でないものを受け取らない)
+            if (args.Has("thickness_nm") && args.Raw("thickness_nm") is var unused)
+                _ = unused.ValueKind == JsonValueKind.Object ? ThicknessSeries(unused) : [McpArgs.NumberOf(unused, "thickness_nm", 0, 10000)];
+            thicknesses = [DefaultThicknessNm]; thicknessRequest = null;
+        }
         else if (!args.Has("thickness_nm")) { thicknesses = [DefaultThicknessNm]; thicknessRequest = null; defaults.Add($"thickness {DefaultThicknessNm} nm"); }
         else
         {

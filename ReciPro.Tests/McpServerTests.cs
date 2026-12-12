@@ -480,6 +480,12 @@ public class McpServerTests
             Assert.Equal(policy == "strict", status["structuredContent"]!["completed"] == null);
             Assert.Equal(policy == "all", result["structuredContent"]!["error"]!["field"] != null);
             Assert.Contains("9 9 9", File.ReadAllText(Path.Combine(s.Home, "jobs", job, "error.json")));
+            // 261212Ch: 私有の名前・原子・パスと strict の引数を、本文と構造化データの両方で調べる
+            var listing = s.Call("job_list", new());
+            Assert.Contains(job, listing["content"].ToJsonString());
+            Assert.DoesNotContain("Secret", listing.ToJsonString());
+            Assert.DoesNotContain("nacl.cif", listing.ToJsonString());
+            Assert.Equal(policy != "strict", listing["content"].ToJsonString().Contains("reflections"));
         }
 
         // 注記: by_origin では計算で選んだ指数・間隔を書かない。strict は符号だけ。要約の欄は strict で ID と経過の秒だけ
@@ -1175,6 +1181,15 @@ public class McpServerTests
         var status = s.CallOk("job_status", new() { ["job_id"] = id });
         Assert.Equal("failed", (string)status["state"]);
         Assert.Equal("WORKER_EXITED", (string)status["error"]["code"]);
+        // 261212Cl 追加: 最後の状態を書けずに終わっても、失敗の理由と取消は残ったファイルから分かる (私有なので文面は返さない)
+        File.WriteAllText(Path.Combine(dir.FullName, "error.json"), """{ "code": "NUMERIC_FAILURE", "message": "secret phase" }""");
+        status = s.CallOk("job_status", new() { ["job_id"] = id });
+        Assert.Equal("NUMERIC_FAILURE", (string)status["error"]["code"]);
+        Assert.DoesNotContain("secret", status.ToJsonString());
+        File.WriteAllBytes(Path.Combine(dir.FullName, "cancel"), []);
+        Assert.Equal("failed", (string)s.CallOk("job_status", new() { ["job_id"] = id })["state"]); // 261212Ch: 確定した失敗を優先
+        File.Delete(Path.Combine(dir.FullName, "error.json"));
+        Assert.Equal("cancelled", (string)s.CallOk("job_status", new() { ["job_id"] = id })["state"]);
         File.WriteAllText(path, "{");
         Assert.Equal("RESULT_INVALID", (string)s.Call("job_result", new() { ["job_id"] = id })["structuredContent"]["error"]["code"]);
     }
@@ -1191,7 +1206,8 @@ public class McpServerTests
         var mine = (string)first.CallOk("import_input", new() { ["file_ref"] = input })["crystal_id"];
         using var second = new McpServerProcess(new Dictionary<string, string> { ["RECIPRO_MCP_HOME"] = first.Home });
         second.Initialize();
-        using var serial = new Mutex(false, @"Local\ReciPro.Mcp.Calculate." + System.Security.Principal.WindowsIdentity.GetCurrent().User.Value);
+        // using var serial = new Mutex(false, @"Local\ReciPro.Mcp.Calculate." + System.Security.Principal.WindowsIdentity.GetCurrent().User.Value); // 261212Cl 変更前
+        using var serial = LaneMutex(first.Home, "quick"); // 261212Cl: 列は 2 つ、保存先ごと
         string id, privateId;
         serial.WaitOne();
         try
@@ -1237,6 +1253,199 @@ public class McpServerTests
         Assert.Equal("INVALID_ARGUMENT", (string)third.Call("job_status", new() { ["job_id"] = "../other" })["structuredContent"]["error"]["code"]);
     }
 
+    /// <summary>261212Cl 追加: 計算の列の mutex (JobWorker.LaneName と同じ名前)</summary>
+    static Mutex LaneMutex(string home, string lane) => new(false, $"ReciPro.Mcp.Calculate.{lane}." + Convert.ToHexStringLower(System.Security.Cryptography.SHA256.HashData(
+        System.Text.Encoding.UTF8.GetBytes(System.Security.Principal.WindowsIdentity.GetCurrent().User.Value + "|" + Path.GetFullPath(home).ToUpperInvariant())))[..16], new NamedWaitHandleOptions { CurrentUserOnly = true, CurrentSessionOnly = false });
+
+    /// <summary>261212Cl 追加: 長い計算の列が塞がっていても SAED は終わる。待つ仕事は先の仕事を示し、job_list は別の接続の仕事も見せる (strict の私有は引数を返さない)</summary>
+    [Fact]
+    public void JobListAndLanes()
+    {
+        using var first = new McpServerProcess();
+        first.Initialize();
+        Assert.Empty(first.CallOk("job_list", new())["jobs"].AsArray());
+        var cid = first.ResolveId("Si");
+        var input = Path.Combine(first.Home, "mine.cif");
+        File.Copy((string)first.CallOk("crystal_structure", new() { ["crystal_id"] = cid })["files"]["cif"], input);
+        var mine = (string)first.CallOk("import_input", new() { ["file_ref"] = input })["crystal_id"];
+        using var second = new McpServerProcess(new Dictionary<string, string> { ["RECIPRO_MCP_HOME"] = first.Home });
+        second.Initialize();
+        List<JsonObject> list(JsonObject a) => [.. second.CallOk("job_list", a)["jobs"].AsArray().Select(x => x.AsObject())];
+        string cbed, saed;
+        using var busy = LaneMutex(first.Home, "long");
+        busy.WaitOne();
+        try
+        {
+            // 走っている長い計算の記録 (この試験のプロセスを計算の担い手に見せる)
+            const string running = "job_0123456789ab";
+            var dir = Directory.CreateDirectory(Path.Combine(first.Home, "jobs", running)).FullName;
+            using (var me = System.Diagnostics.Process.GetCurrentProcess())
+                File.WriteAllText(Path.Combine(dir, "job.json"), new JsonObject
+                {
+                    ["Id"] = running, ["Tool"] = "simulate_haadf", ["Origin"] = "public", ["State"] = "running", ["Stage"] = "x",
+                    ["Pid"] = me.Id, ["Start"] = me.StartTime.ToUniversalTime().Ticks, ["Seconds"] = 12.5,
+                }.ToJsonString());
+
+            cbed = (string)first.CallOk("simulate_cbed", new() { ["crystal_id"] = mine, ["zone"] = A(1, 1, 0), ["beams"] = 10, ["convergence_mrad"] = 2, ["angular_step_mrad"] = 0.5 })["job_id"];
+            saed = (string)first.CallOk("simulate_saed", new() { ["crystal_id"] = cid, ["zone"] = A(1, 1, 0), ["beams"] = 30 })["job_id"];
+            Assert.Equal("succeeded", (string)second.Wait(saed, 60)["state"]);
+
+            var status = second.CallOk("job_status", new() { ["job_id"] = cbed });
+            Assert.Equal("queued", (string)status["state"]);
+            var before = Assert.Single(status["waiting_for"].AsArray());
+            Assert.Equal(running, (string)before["job_id"]);
+            Assert.Equal(12.5, (double)before["elapsed_s"]);
+
+            Assert.Equal(new[] { cbed, running }.Order(), list(new() { ["state"] = "active" }).Select(o => (string)o["job_id"]).Order());
+            var all = list([]);
+            Assert.Equal(3, all.Count);
+            var pub = all.Single(o => (string)o["job_id"] == saed);
+            Assert.Equal("succeeded", (string)pub["state"]);
+            Assert.Equal(cid, (string)pub["crystal_id"]);
+            Assert.Equal("Silicon", (string)pub["crystal"], ignoreCase: true);
+            Assert.Equal(30, (int)pub["arguments"]["beams"]);
+            var priv = all.Single(o => (string)o["job_id"] == cbed);
+            Assert.Equal(mine, (string)priv["crystal_id"]);
+            Assert.Equal(2, (double)priv["arguments"]["convergence_mrad"]);
+            Assert.Null(priv["crystal"]);
+            File.WriteAllText(Path.Combine(first.Home, "settings.json"), """{ "return_policy": "strict" }""");
+            all = list([]);
+            Assert.False(all.Single(o => (string)o["job_id"] == cbed).ContainsKey("arguments"));
+            Assert.Equal(30, (int)all.Single(o => (string)o["job_id"] == saed)["arguments"]["beams"]);
+
+            // 新しい順・件数の上限・続きの有無・読めない記録の数
+            var one = second.CallOk("job_list", new() { ["limit"] = 1 });
+            Assert.Equal(saed, (string)one["jobs"][0]["job_id"]);
+            Assert.True((bool)one["more"]);
+            // 261212Ch: 絞り込んだ後で offset 件飛ばす。最大値でも件数に加算してあふれない
+            Assert.Equal(cbed, (string)Assert.Single(list(new() { ["limit"] = 1, ["offset"] = 1 }))["job_id"]);
+            Assert.Equal(running, (string)Assert.Single(list(new() { ["state"] = "active", ["offset"] = 1 }))["job_id"]);
+            Assert.Empty(list(new() { ["offset"] = int.MaxValue }));
+            Assert.Equal("INVALID_ARGUMENT", (string)second.Call("job_list", new() { ["offset"] = -1 })["structuredContent"]["error"]["code"]);
+            // 261212Ch: 待ちのまま取り消された子は実行枠を占めていない
+            var record = JsonNode.Parse(File.ReadAllText(Path.Combine(dir, "job.json")));
+            record["State"] = "queued";
+            record["Stage"] = "queued";
+            File.WriteAllText(Path.Combine(dir, "job.json"), record.ToJsonString());
+            second.CallOk("job_cancel", new() { ["job_id"] = running });
+            Assert.Empty(second.CallOk("job_status", new() { ["job_id"] = cbed })["waiting_for"].AsArray());
+            File.WriteAllText(Path.Combine(dir, "job.json"), "{");
+            Assert.Equal(1, (int)second.CallOk("job_list", [])["unreadable"]);
+            Assert.Equal("INVALID_ARGUMENT", (string)second.Call("job_list", new() { ["state"] = "done" })["structuredContent"]["error"]["code"]);
+        }
+        finally { busy.ReleaseMutex(); }
+        Assert.Equal("succeeded", (string)second.Wait(cbed, 120)["state"]);
+        Assert.Empty(list(new() { ["state"] = "active" }));
+
+        // 261212Ch: 古い manifest から未検査の引数を拾わず、私有の記録に名前が残っていても表示しない
+        var jobDir = Path.Combine(first.Home, "jobs", cbed);
+        var path = Path.Combine(jobDir, "job.json");
+        var saved = JsonNode.Parse(File.ReadAllText(path)).AsObject();
+        saved.Remove("Arguments");
+        saved["CrystalName"] = "SecretName";
+        File.WriteAllText(path, saved.ToJsonString());
+        var manifestPath = Path.Combine(jobDir, "manifest.json");
+        var m = JsonNode.Parse(File.ReadAllText(manifestPath));
+        m["requested"]["thickness_nm"] = "SecretPath.cif";
+        File.WriteAllText(manifestPath, m.ToJsonString());
+        File.Delete(Path.Combine(first.Home, "settings.json"));
+        var result = second.Call("job_list", new());
+        Assert.Contains(cbed, result["content"].ToJsonString());
+        Assert.DoesNotContain("Secret", result.ToJsonString());
+        Assert.Null(result["structuredContent"]["jobs"].AsArray().Single(o => (string)o["job_id"] == cbed)["arguments"]);
+    }
+
+    /// <summary>261212Ch 追加: 最終状態の置換が妨げられたことを確認してから解放する。cancel からの復元だけでは合格しない。</summary>
+    [Fact]
+    public void QueuedCancellationRetriesStatusWrite()
+    {
+        using var s = new McpServerProcess();
+        s.Initialize();
+        var id = s.ResolveId("Si");
+        using var serial = LaneMutex(s.Home, "quick");
+        serial.WaitOne();
+        try
+        {
+            var job = (string)s.CallOk("simulate_saed", new() { ["crystal_id"] = id, ["beams"] = 30 })["job_id"];
+            var dir = Path.Combine(s.Home, "jobs", job);
+            var path = Path.Combine(dir, "job.json");
+            using (new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.ReadWrite))
+            {
+                s.CallOk("job_cancel", new() { ["job_id"] = job });
+                Assert.True(SpinWait.SpinUntil(() => File.Exists(path + ".partial"), 15000));
+                Thread.Sleep(250); // 最初の置換を確実に妨げる
+            }
+            Assert.Equal("cancelled", (string)s.Wait(job, 15)["state"]);
+            Assert.Equal("cancelled", (string)JsonNode.Parse(File.ReadAllText(path))["State"]);
+            Assert.False(File.Exists(Path.Combine(dir, "error.json")));
+        }
+        finally { serial.ReleaseMutex(); }
+
+        // 使わない引数も、数でないものは受け取らない (manifest と job_list に残るため)
+        var bad = s.Call("simulate_saed", new() { ["crystal_id"] = id, ["model"] = "kinematical", ["thickness_nm"] = "C:\\private\\phase.cif" });
+        Assert.Equal("INVALID_ARGUMENT", (string)bad["structuredContent"]["error"]["code"]);
+    }
+
+    /// <summary>261212Ch 追加: error.json を確定し job.json の置換に失敗した直後。まだ生きている子を試験プロセスで代用する。</summary>
+    [Fact]
+    public void CommittedFailureRejectsCancellation()
+    {
+        using var s = new McpServerProcess();
+        s.Initialize();
+        const string id = "job_0123456789ab";
+        var dir = Directory.CreateDirectory(Path.Combine(s.Home, "jobs", id)).FullName;
+        using var me = System.Diagnostics.Process.GetCurrentProcess();
+        File.WriteAllText(Path.Combine(dir, "job.json"), new JsonObject
+        {
+            ["Id"] = id, ["Tool"] = "simulate_saed", ["Origin"] = "user", ["State"] = "running",
+            ["Pid"] = me.Id, ["Start"] = me.StartTime.ToUniversalTime().Ticks,
+        }.ToJsonString());
+        File.WriteAllText(Path.Combine(dir, "error.json"), """{ "code": "NUMERIC_FAILURE", "message": "secret phase" }""");
+        Assert.Equal("failed", (string)s.CallOk("job_cancel", new() { ["job_id"] = id })["state"]);
+        Assert.False(File.Exists(Path.Combine(dir, "cancel")));
+        var status = s.Call("job_status", new() { ["job_id"] = id });
+        Assert.Equal("NUMERIC_FAILURE", (string)status["structuredContent"]["error"]["code"]);
+        Assert.DoesNotContain("secret", status.ToJsonString());
+    }
+
+    /// <summary>261212Ch 追加: 両列の子を起こしてから一緒に解放し、計算時間の重なりと SAED 全反射の強度を確認する。</summary>
+    [Fact]
+    public void SaedMatchesSoloRunWhileCbedRuns()
+    {
+        using var s = new McpServerProcess();
+        s.Initialize();
+        var id = s.ResolveId("Si");
+        var args = new JsonObject { ["crystal_id"] = id, ["zone"] = A(1, 1, 0), ["beams"] = 160, ["thickness_nm"] = 80 };
+        var (solo, _) = s.Saed(args.DeepClone().AsObject());
+        Assert.NotEmpty(solo);
+        using var quick = LaneMutex(s.Home, "quick");
+        using var slow = LaneMutex(s.Home, "long");
+        string saed, cbed;
+        quick.WaitOne();
+        slow.WaitOne();
+        try
+        {
+            cbed = (string)s.CallOk("simulate_cbed", new() { ["crystal_id"] = id, ["zone"] = A(1, 1, 1), ["beams"] = 40, ["convergence_mrad"] = 4, ["angular_step_mrad"] = 0.2 })["job_id"];
+            saed = (string)s.CallOk("simulate_saed", args)["job_id"];
+        }
+        finally { slow.ReleaseMutex(); quick.ReleaseMutex(); }
+        Assert.Equal("succeeded", (string)s.Wait(saed, 120)["state"]);
+        Assert.Equal("succeeded", (string)s.Wait(cbed, 120)["state"]);
+        var a = JsonNode.Parse(File.ReadAllText(Path.Combine(s.Home, "jobs", saed, "manifest.json")));
+        var b = JsonNode.Parse(File.ReadAllText(Path.Combine(s.Home, "jobs", cbed, "manifest.json")));
+        Assert.True(a["started_utc"].GetValue<DateTime>() < b["finished_utc"].GetValue<DateTime>() &&
+                    b["started_utc"].GetValue<DateTime>() < a["finished_utc"].GetValue<DateTime>(), "SAED and CBED did not overlap.");
+        var rows = s.CallOk("job_result", new() { ["job_id"] = saed, ["limit"] = 1000 })["table"]["rows"].AsArray();
+        var tolerance = 1e-9 * solo.Values.Max();
+        foreach (var row in rows)
+        {
+            var key = ((int)row[0], (int)row[1], (int)row[2], (double)row[6]);
+            Assert.True(solo.Remove(key, out var value), $"Unexpected reflection {key}");
+            Assert.InRange(Math.Abs(value - (double)row[7]), 0, tolerance);
+        }
+        Assert.Empty(solo);
+    }
+
     /// <summary>取り消した仕事は結果を返さない (前の成功の像も返さない)</summary>
     [Fact]
     public void CancelledJobReturnsNoResults()
@@ -1253,5 +1462,6 @@ public class McpServerTests
         Assert.Null(r["artifacts"]);
         Assert.Null(r["table"]);
         Assert.False(File.Exists(Path.Combine(s.Home, "jobs", jobId, "manifest.json")));
+        Assert.False(File.Exists(Path.Combine(s.Home, "jobs", jobId, "error.json"))); // 261212Ch
     }
 }

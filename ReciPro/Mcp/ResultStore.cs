@@ -158,8 +158,23 @@ internal static class ResultStore
     public static void CommitManifest(string dir, JsonObject manifest)
     {
         var path = Path.Combine(dir, "manifest.json");
-        File.WriteAllText(path + ".partial", manifest.ToJsonString(new JsonSerializerOptions { WriteIndented = true, Encoder = System.Text.Encodings.Web.JavaScriptEncoder.UnsafeRelaxedJsonEscaping }));
-        File.Move(path + ".partial", path, overwrite: true);
+        // File.WriteAllText(path + ".partial", manifest.ToJsonString(new JsonSerializerOptions { WriteIndented = true, Encoder = System.Text.Encodings.Web.JavaScriptEncoder.UnsafeRelaxedJsonEscaping })); // 261212Cl 変更前 (2 行)
+        // File.Move(path + ".partial", path, overwrite: true);
+        Replace(path, Encoding.UTF8.GetBytes(manifest.ToJsonString(new JsonSerializerOptions { WriteIndented = true, Encoder = System.Text.Encodings.Web.JavaScriptEncoder.UnsafeRelaxedJsonEscaping }))); // 261212Cl
+    }
+
+    /// <summary>261212Cl 追加: 「.partial」に書いてから置き換える。ほかのプログラム (ウイルス対策・閲覧) が一瞬開いているだけで計算の結果や状態を失わないよう、2 秒ほどやり直す</summary>
+    // internal static void Replace(string path, byte[] bytes) // 261212Ch 変更前
+    internal static void Replace(string path, byte[] bytes, bool retry = true) // 261212Ch: 進捗は次回の通知に任せる
+    {
+        for (int i = 0; ; i++)
+            try
+            {
+                File.WriteAllBytes(path + ".partial", bytes);
+                File.Move(path + ".partial", path, overwrite: true);
+                return;
+            }
+            catch (Exception e) when (retry && i < 20 && e is IOException or UnauthorizedAccessException) { System.Threading.Thread.Sleep(100); }
     }
 
     /// <summary>261212Cl 追加: ファイルの SHA-256。プロセスの間はファイルが変わらない前提で 1 回だけ数える (単一ファイル版の exe は 200 MB を超える)。無ければ null</summary>

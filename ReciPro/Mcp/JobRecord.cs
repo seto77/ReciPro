@@ -20,9 +20,17 @@ internal sealed partial class McpJob
     double? Elapsed;
     JsonObject manifest;
 
+    /// <summary>261212Cl 追加 (job_list): AI が渡した引数 (crystal_id を含む)</summary>
+    internal JsonObject Arguments { get; init; }
+    /// <summary>261212Cl 追加 (job_list): 公開の結晶の名前。利用者の結晶では記録しない</summary>
+    internal string CrystalName { get; init; }
+    /// <summary>261212Cl 追加 (job_list): 受け付けた時刻 (UTC)</summary>
+    internal DateTime Submitted { get; private init; }
+
     // 261212Ch 追加
     sealed record Snapshot(string Id, string Tool, string Origin, int Pid, long Start, string State, string Stage,
-        int Completed, int? Total, double Seconds, McpError Error);
+        // int Completed, int? Total, double Seconds, McpError Error); // 261212Cl 変更前
+        int Completed, int? Total, double Seconds, McpError Error, JsonNode Arguments = null, string CrystalName = null); // 261212Cl
 
     // 261212Ch 追加
     internal void SaveStatus(Process worker) => JobWorker.Locked(Id, () =>
@@ -30,10 +38,14 @@ internal sealed partial class McpJob
         lock (gate)
         {
             var s = new Snapshot(Id, Tool, Origin, worker.Id, worker.StartTime.ToUniversalTime().Ticks,
-                State, Stage, Completed, Total, Math.Round(Watch.Elapsed.TotalSeconds, 2), Error);
+                State, Stage, Completed, Total, Math.Round(Watch.Elapsed.TotalSeconds, 2), Error, Arguments, CrystalName); // 261212Cl 2 つ追加
             var path = Path.Combine(Directory, "job.json");
-            File.WriteAllBytes(path + ".partial", JsonSerializer.SerializeToUtf8Bytes(s));
-            File.Move(path + ".partial", path, true);
+            // File.WriteAllBytes(path + ".partial", JsonSerializer.SerializeToUtf8Bytes(s)); // 261212Cl 変更前 (2 行)
+            // File.Move(path + ".partial", path, true);
+            // 261212Ch: 最終状態だけ再試行する。途中の進捗を保存できなくても計算を続ける。
+            var progress = State is "running" or "cancelling";
+            try { ResultStore.Replace(path, JsonSerializer.SerializeToUtf8Bytes(s), retry: State is "succeeded" or "failed" or "cancelled"); }
+            catch (Exception e) when (progress && e is IOException or UnauthorizedAccessException) { }
         }
         return true;
     });
@@ -73,17 +85,20 @@ internal sealed partial class McpJob
                     (origin == "public" ? !(cid.StartsWith("builtin:", StringComparison.Ordinal) || cid.StartsWith("amcsd:", StringComparison.Ordinal))
                                         : origin != "user" || !cid.StartsWith("user:", StringComparison.Ordinal))) throw Broken();
                 s ??= new Snapshot(id, (string)m["tool"], origin, 0, 0, "succeeded", "done", 0, null, 0, null);
-                if (s.Tool != (string)m["tool"] || s.Origin != origin || s.State is not ("running" or "succeeded") || s.Error != null) throw Broken();
+                // if (s.Tool != (string)m["tool"] || s.Origin != origin || s.State is not ("running" or "succeeded") || s.Error != null) throw Broken(); // 261212Ch 変更前
+                if (s.Tool != (string)m["tool"] || s.Origin != origin || s.State is not ("queued" or "running" or "succeeded") || s.Error != null) throw Broken(); // 261212Ch: 進捗を一度も保存できなかった場合
                 s = s with { State = "succeeded", Stage = "done" };
             }
             if (s == null)
-                throw new McpToolException(new McpError("UNKNOWN_JOB_ID", "No such job is kept on this computer.", "/job_id"));
+                throw new McpToolException(new McpError("UNKNOWN_JOB_ID", "No such job is kept on this computer.", "/job_id", Suggestion: "job_list shows the jobs kept here.")); // 261212Cl Suggestion を追加
             if (s.Id != id || s.Origin is not ("user" or "public") ||
                 s.Tool is not ("simulate_saed" or "simulate_cbed" or "simulate_hrtem" or "simulate_haadf") ||
                 s.State is not ("queued" or "running" or "cancelling" or "cancelled" or "failed" or "succeeded") ||
                 s.State == "succeeded" && m == null || (s.State == "failed") != (s.Error != null)) throw Broken();
             var job = new McpJob { Id = id, Origin = s.Origin, Tool = s.Tool, State = s.State, Stage = s.Stage,
-                Completed = s.Completed, Total = s.Total, Elapsed = s.Seconds, Error = s.Error, manifest = m };
+                Completed = s.Completed, Total = s.Total, Elapsed = s.Seconds, Error = s.Error, manifest = m,
+                Arguments = s.Arguments as JsonObject, CrystalName = s.CrystalName, // 261212Ch: 旧 manifest の未検査の引数は返さない
+                Submitted = s.Start > 0 ? new DateTime(s.Start, DateTimeKind.Utc) : System.IO.Directory.GetCreationTimeUtc(dir) };
             if (worker != null)
             {
                 if (worker.Id != s.Pid || worker.StartTime.ToUniversalTime().Ticks != s.Start || s.State != "queued") throw Broken();
@@ -91,6 +106,14 @@ internal sealed partial class McpJob
             }
             else if (job.State is "running" or "queued" or "cancelling")
             {
+                // 261212Ch: error.json の確定後は、子がまだ生きていても取消を受け付けない。
+                var error = Path.Combine(dir, "error.json");
+                if (File.Exists(error))
+                {
+                    var e = JsonNode.Parse(File.ReadAllText(error)).AsObject();
+                    job.Fail(new McpError((string)e["code"], (string)e["message"], (string)e["field"], (string)e["expected"], (string)e["suggestion"]));
+                    return job;
+                }
                 var alive = false;
                 try
                 {
@@ -100,7 +123,9 @@ internal sealed partial class McpJob
                 catch (Exception e) when (e is ArgumentException or InvalidOperationException or System.ComponentModel.Win32Exception) { }
                 if (!alive)
                 {
-                    job.Fail(new McpError("WORKER_EXITED", "The calculation process stopped unexpectedly. Run it again.", Retryable: true));
+                    // job.Fail(new McpError("WORKER_EXITED", "The calculation process stopped unexpectedly. Run it again.", Retryable: true)); // 261212Cl 変更前
+                    if (File.Exists(job.CancelFile)) job.MarkCancelled(); // 261212Ch: 失敗の確定を先に確認済み
+                    else job.Fail(new McpError("WORKER_EXITED", "The calculation process stopped before it finished (the computer restarted, or the MCP client also ended its child processes). Run it again.", Retryable: true));
                 }
                 else if (File.Exists(job.CancelFile)) job.State = "cancelling";
             }
