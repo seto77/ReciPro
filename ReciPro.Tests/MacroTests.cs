@@ -23,14 +23,16 @@ public class MacroTests
             {
                 UseShellExecute = false, WindowStyle = ProcessWindowStyle.Hidden,
                 ArgumentList = { "/m", input, "/o", output, "/x" },
-                Environment = { ["RECIPRO_MACRO_TEST_NO_SAVE"] = "1" }
+                // Environment = { ["RECIPRO_MACRO_TEST_NO_SAVE"] = "1" } // 261212Cl 変更前
+                // 261212Cl 変更: GPU の無い CI では OpenGL の判定がエラーの窓を出し、答えを待って止まった (release.yml の Smoke 3 と同じ)
+                Environment = { ["RECIPRO_MACRO_TEST_NO_SAVE"] = "1", ["CRYSTALLOGRAPHY_DISABLE_OPENGL"] = "1" }
             };
             using var p = Process.Start(start);
-            if (!p.WaitForExit(90000))
+            if (!p.WaitForExit(300000)) // 261212Cl 90 秒から延長 (CI の初回の起動は遅い)
             {
                 p.Kill();
                 p.WaitForExit();
-                throw new TimeoutException("Macro took longer than 90 seconds.");
+                throw new TimeoutException("Macro took longer than 300 seconds.");
             }
             var text = File.Exists(output) ? File.ReadAllText(output) : "No macro output";
             Assert.True(p.ExitCode == 0 && File.Exists(output) && string.IsNullOrWhiteSpace(text), text);
