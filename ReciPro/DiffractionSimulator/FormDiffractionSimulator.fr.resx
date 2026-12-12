@@ -1238,11 +1238,11 @@ unbalanced » : dans cette version, l'absorption et la
 source diffuse ne dérivent pas du même noyau de
 diffusion ; seules les formes relatives des profils
 sont significatives, et l'asymétrie excès/déficit des
-bandes faibles n'est qu'une indication. « B→0.5 in
-source » : pour les atomes dont le B n'est pas défini
-ou est pratiquement nul, B = 0,5 Å² (0,005 nm²) n'est
-utilisé que dans la source diffuse ; l'absorption
-pendant la propagation garde la valeur d'origine.</value>
+bandes faibles n'est qu'une indication. « B→0.5 Å² » :
+pour les atomes dont le B n'est pas défini ou est
+pratiquement nul, B = 0,5 Å² (0,005 nm²) est utilisé à
+la fois dans la source diffuse et pour l'absorption
+pendant la propagation. Le cristal n'est pas modifié.</value>
   </data>
   <data name="colorControlKikuchiLine.FooterText" xml:space="preserve">
     <value>Couleur des lignes de Kikuchi</value>

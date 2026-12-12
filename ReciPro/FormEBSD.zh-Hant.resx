@@ -243,6 +243,15 @@
 若檔案包含蒙地卡羅電子, 且試料傾斜與能量閾值與目前相同,
 則不再執行蒙地卡羅。</value>
   </data>
+  <data name="buttonFillMissingB.Text" xml:space="preserve">
+    <value>補全 B</value>
+  </data>
+  <data name="buttonFillMissingB.ToolTip" xml:space="preserve">
+    <value>將 B = 0.5 Å² 寫入晶體本身中沒有原子位移參數 (B) 的原子位點，
+使其他計算也使用該值。建立主圖樣不需要此操作
+（建立時不改變晶體，直接以 B = 0.5 Å² 計算）。
+僅在存在此類位點時顯示。</value>
+  </data>
   <data name="fileToolStripMenuItem.Text" xml:space="preserve">
     <value>檔案</value>
   </data>

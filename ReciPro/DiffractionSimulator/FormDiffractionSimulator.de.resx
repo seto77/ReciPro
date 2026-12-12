@@ -1248,11 +1248,11 @@ unbalanced“: In dieser Version stammen Absorption und
 diffuse Quelle nicht aus demselben Streukern;
 aussagekräftig sind daher nur die relativen
 Profilformen; die Überschuss-/Defizit-Asymmetrie
-schwacher Bänder ist nur ein Anhaltspunkt. „B→0.5 in
-source“: Für Atome, deren B nicht gesetzt oder
-praktisch null ist, wird B = 0,5 Å² (0,005 nm²) nur in
-der diffusen Quelle verwendet; die Absorption während
-der Ausbreitung behält den ursprünglichen Wert.</value>
+schwacher Bänder ist nur ein Anhaltspunkt. „B→0.5 Å²“:
+Für Atome, deren B nicht gesetzt oder praktisch null
+ist, wird B = 0,5 Å² (0,005 nm²) sowohl in der diffusen
+Quelle als auch für die Absorption während der
+Ausbreitung verwendet. Der Kristall bleibt unverändert.</value>
   </data>
   <data name="colorControlKikuchiLine.FooterText" xml:space="preserve">
     <value>Kikuchi-Linienfarbe</value>

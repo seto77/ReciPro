@@ -247,6 +247,16 @@ Kristall und dieselbe Beschleunigungsspannung gespeichert wurde.
 Enthält sie die Monte-Carlo-Elektronen und stimmen Probenkippung
 und Energieschwelle überein, entfällt der Monte-Carlo-Lauf.</value>
   </data>
+  <data name="buttonFillMissingB.Text" xml:space="preserve">
+    <value>B ergänzen</value>
+  </data>
+  <data name="buttonFillMissingB.ToolTip" xml:space="preserve">
+    <value>Schreibt B = 0,5 Å² für Atomplätze ohne Auslenkungsparameter
+(B) in den Kristall selbst, damit auch die anderen Berechnungen
+diesen Wert verwenden. Für das Master-Pattern ist das nicht
+nötig: Dort wird für diese Plätze B = 0,5 Å² verwendet, ohne
+den Kristall zu ändern. Nur sichtbar, wenn es solche Plätze gibt.</value>
+  </data>
   <data name="fileToolStripMenuItem.Text" xml:space="preserve">
     <value>Datei</value>
   </data>

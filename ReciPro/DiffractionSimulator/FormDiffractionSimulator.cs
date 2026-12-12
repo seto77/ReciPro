@@ -1775,6 +1775,7 @@ public partial class FormDiffractionSimulator : FormBase
     /// </summary>
     private bool DrawKikuchiDynamicalBands(Graphics graphics)
     {
+        if (kikuchiLines is not { Count: > 0 }) { kikuchiBandCount = -1; UpdateKikuchiNotice(); } // 261212Cl 追加 (Q3、codex2 査読): 前の結果の帯の数と B の注記を残さない
         if (kikuchiLines == null || kikuchiLines.Count == 0) // 261118Cl 追加 (codex2 第 12 回): 候補が無いのは今回の正常な空 (前のプロファイルの帯を描かない)
             return false;
         ScheduleKikuchiComputeIfStale();
@@ -1980,7 +1981,8 @@ public partial class FormDiffractionSimulator : FormBase
         kikuchiScaleDirty = !checkBoxKikuchiFixedScale.Checked; //Auto 再決定は計算完了時のみ (ドラッグ中の明るさポンピング防止)
         //260805Cl 追加: worker の結果を注記ラベルで可視化 (バンド数 0 や B 代用の診断が GUI だけで付くように)
         kikuchiBandCount = profiles.Count;
-        kikuchiUsedDefaultBiso = (snap.Kernel as KikuchiTdsEinsteinKernel)?.UsedDefaultBiso == true;
+        // kikuchiUsedDefaultBiso = (snap.Kernel as KikuchiTdsEinsteinKernel)?.UsedDefaultBiso == true; // 261212Cl 変更前
+        kikuchiUsedDefaultBiso = snap.AssumedB != ""; // 261212Cl 変更 (作者の決定 12-09 Q3): 源と伝播の両方で補う
         UpdateKikuchiNotice();
         Draw();
     }
@@ -2317,6 +2319,8 @@ public partial class FormDiffractionSimulator : FormBase
         //モード遷移処理まで走らせると、将来ここに状態リセット等を足したとき事故になる
         UpdateKikuchiModeVisibility();
         UpdateKikuchiNotice();
+        if (ReferenceEquals(sender, comboBoxKikuchiMode) && Source == WaveSource.Electron && formMain?.Crystal?.Atoms.Any(a => DiffuseScatteringFactor.IsMissing(a.Dsf)) == true)
+            SetVector(); // 261212Cl 追加 (Q3): B 未設定の席があると、候補の反射がモードで変わる (強度スケールの変更では作り直さない)
         Draw();
     }
 
@@ -2355,7 +2359,7 @@ public partial class FormDiffractionSimulator : FormBase
         //B の単位 Å² はラベルから落としたぶんツールチップ側で補っている
         var bands = kikuchiBandCount < 0 ? "" :
             //$" ({kikuchiBandCount}{Crystallography.Localization.Loc(en: " bands", ja: " バンド")}{(kikuchiUsedDefaultBiso ? ", B→0.5" : "")})"; // 261212Cl 変更前
-            $" ({kikuchiBandCount}{Crystallography.Localization.Loc(en: " bands", ja: " バンド")}{(kikuchiUsedDefaultBiso ? Crystallography.Localization.Loc(en: ", B→0.5 in source", ja: ", 源の B→0.5") : "")})"; // 261212Cl 変更: 代用は散漫散乱の源だけ (吸収は元の B)。"…(999 bands, B→0.5 in source)" は実測 238 px で 247 px に収まる
+            $" ({kikuchiBandCount}{Crystallography.Localization.Loc(en: " bands", ja: " バンド")}{(kikuchiUsedDefaultBiso ? ", B→0.5 Å²" : "")})"; // 261212Cl 変更 (Q3): 源と伝播の両方に 0.5 Å² を使う
         labelKikuchiNotice.Text = Crystallography.Localization.Loc(
             en: "source-loss unbalanced", ja: "源と吸収が非整合") + bands;
     }
@@ -2465,18 +2469,27 @@ public partial class FormDiffractionSimulator : FormBase
 
         if (toolStripButtonKikuchiLines.Checked)
         {
+            // 261212Cl 追加 (Q3、codex2 査読): 動力学のバンドでは、候補の反射を選ぶ構造因子も、B 未設定の席を 0.5 Å² で補った写しから求める (プロファイルの計算と同じ B)。
+            //   元の結晶の VectorOfG (スポットと幾何・運動学の線) は変えない
+            var lineCrystal = formMain.Crystal;
+            if (KikuchiModeSelected == KikuchiMode.DynamicalBand && Source == WaveSource.Electron && lineCrystal.Atoms.Any(a => DiffuseScatteringFactor.IsMissing(a.Dsf)))
+            {
+                lineCrystal = new Crystal(lineCrystal);
+                lineCrystal.FillMissingB();
+                lineCrystal.SetVectorOfG(minD, maxD, Source);
+            }
             // 261105Cl 変更 (監査 C8): formMain.Crystal.VectorOfG_KikuchiLine (EBSD と共有) でなく、この画面の kikuchiLines に入れる
             if (radioButtonKikuchiThresholdOfLength.Checked)
             {
                 //formMain.Crystal.VectorOfG_KikuchiLine = // 261105Cl 変更前
                 kikuchiLines = // 261105Cl
-                [.. formMain.Crystal.VectorOfG.Where(g => g.Length < numericBoxKikuchiThresholdOfLength.Value).OrderByDescending(g => g.Length)];
+                [.. lineCrystal.VectorOfG.Where(g => g.Length < numericBoxKikuchiThresholdOfLength.Value).OrderByDescending(g => g.Length)]; // 261212Cl (Q3): formMain.Crystal → lineCrystal
             }
             else
             {
-                var list = formMain.Crystal.VectorOfG.OrderByDescending(g => g.RelativeIntensity).ToList();
-                var max = Math.Min(numericBoxKikuchiThresholdOfStructureFactor.ValueInteger, formMain.Crystal.VectorOfG.Length);
-                while (max + 1 < formMain.Crystal.VectorOfG.Length)
+                var list = lineCrystal.VectorOfG.OrderByDescending(g => g.RelativeIntensity).ToList(); // 261212Cl (Q3): formMain.Crystal → lineCrystal
+                var max = Math.Min(numericBoxKikuchiThresholdOfStructureFactor.ValueInteger, lineCrystal.VectorOfG.Length); // 261212Cl (Q3)
+                while (max + 1 < lineCrystal.VectorOfG.Length) // 261212Cl (Q3)
                 {
                     if (SymmetryStatic.CheckEquivalentPlanes(list[max - 1].Index, list[max].Index, formMain.Crystal.Symmetry))
                         max++;

@@ -243,6 +243,15 @@
 若文件包含蒙特卡罗电子, 且样品倾斜和能量阈值与当前相同,
 则不再运行蒙特卡罗。</value>
   </data>
+  <data name="buttonFillMissingB.Text" xml:space="preserve">
+    <value>补全 B</value>
+  </data>
+  <data name="buttonFillMissingB.ToolTip" xml:space="preserve">
+    <value>将 B = 0.5 Å² 写入晶体本身中没有原子位移参数 (B) 的原子位点，
+使其他计算也使用该值。构建主花样不需要此操作
+（构建时不改变晶体，直接以 B = 0.5 Å² 计算）。
+仅在存在此类位点时显示。</value>
+  </data>
   <data name="fileToolStripMenuItem.Text" xml:space="preserve">
     <value>文件</value>
   </data>

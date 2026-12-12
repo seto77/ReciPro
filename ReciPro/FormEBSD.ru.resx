@@ -247,6 +247,16 @@
 электроны Монте-Карло, а наклон образца и порог энергии совпадают,
 расчёт Монте-Карло не выполняется.</value>
   </data>
+  <data name="buttonFillMissingB.Text" xml:space="preserve">
+    <value>Задать B</value>
+  </data>
+  <data name="buttonFillMissingB.ToolTip" xml:space="preserve">
+    <value>Записывает B = 0,5 Å² в сам кристалл для атомных позиций без
+параметра смещений (B), чтобы его использовали и другие
+расчёты. Для мастер-картины это не нужно: она рассчитывается с
+B = 0,5 Å² для этих позиций без изменения кристалла. Кнопка
+видна, только если такие позиции есть.</value>
+  </data>
   <data name="fileToolStripMenuItem.Text" xml:space="preserve">
     <value>Файл</value>
   </data>

@@ -411,9 +411,9 @@ Tanh = tanh(x)。滑らかなソフトリミッタ (既定)。
 本バージョンは吸収と拡散源を同一の散乱カーネルから
 導いていないため、意味を持つのは相対的な形だけです。
 弱いバンドの excess/deficient の左右差は目安です。
-「源の B→0.5」: B が未設定か実質 0 の原子には、
-散漫散乱の源にだけ B = 0.5 Å² (0.005 nm²) を使います。
-伝播の吸収は元の値のまま計算します。</value>
+「B→0.5 Å²」: B が未設定か実質 0 の原子には、
+散漫散乱の源と伝播の吸収の両方で B = 0.5 Å²
+(0.005 nm²) を使います。結晶の値は変えません。</value>
   </data>
   <data name="radioButtonKikuchiThresholdOfLength.Text" xml:space="preserve">
     <value>1/d の閾値</value>

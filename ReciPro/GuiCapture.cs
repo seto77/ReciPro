@@ -130,7 +130,7 @@ internal sealed class GuiCapture : GuiCaptureHarness
                     trace($"{form.GetType().Name}\tINFO\tprepared trajectory simulation");
                     break;
                 case FormEBSD ebsd:
-                    ebsd.CaptureFillZeroB = true; // 261118Cl 追加: DB の結晶は B=0 なので、確認の OK と同じ 0.5 Å² を入れて組む (B=0 のままだとマスターパターンが真っ黒)
+                    // ebsd.CaptureFillZeroB = true; // 261212Cl 廃止 (Q3: 構築がいつも写しの中で補う) // 261118Cl 追加: DB の結晶は B=0 なので、確認の OK と同じ 0.5 Å² を入れて組む (B=0 のままだとマスターパターンが真っ黒)
                     ebsd.PrepareCaptureForGuiAudit(); // 260524Cl: Build MasterPattern を起動
                     trace($"{form.GetType().Name}\tINFO\ttriggered EBSD master pattern build");
                     // 261117Cl 追加: 先に MC と構築の終わりを待つ (上限 300 秒)。画面安定待ちだけだと MC の途中で「完了」と見て撮り、

@@ -1244,11 +1244,11 @@ absorción y la fuente difusa no derivan del mismo
 núcleo de dispersión, por lo que solo son
 significativas las formas relativas de los perfiles;
 tome la asimetría exceso/deficiente de las bandas
-débiles solo como orientación. «B→0.5 in source»: para
+débiles solo como orientación. «B→0.5 Å²»: para
 los átomos cuyo B no está definido o es prácticamente
-nulo, se usa B = 0,5 Å² (0,005 nm²) solo en la fuente
-difusa; la absorción durante la propagación conserva el
-valor original.</value>
+nulo, se usa B = 0,5 Å² (0,005 nm²) tanto en la fuente
+difusa como en la absorción durante la propagación. El
+cristal no se modifica.</value>
   </data>
   <data name="colorControlKikuchiLine.FooterText" xml:space="preserve">
     <value>Color de las líneas de Kikuchi</value>

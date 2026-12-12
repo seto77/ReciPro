@@ -162,7 +162,7 @@ Spots in FFT images are sharp, so making the **Fitting range (radius)** smaller 
 
 ### Q. The master pattern is black after the calculation
 
-**A.** A site without a valid atomic displacement parameter does not contribute to the **non-local backscattering source**, which comes from thermal diffuse scattering. If this is true for **all sites**, a master pattern that uses this source (the default) is black. From v.4.950, if even one site has B = 0 (sites with a valid anisotropic displacement are excluded), ReciPro tells you before building the master pattern and offers to set an isotropic B = 0.5 Å² in the crystal data of those sites. If you know the actual values, cancel and enter them in the atom fields. (Issue [#68](https://github.com/seto77/ReciPro/issues/68))
+**A.** A site without a valid atomic displacement parameter does not contribute to the **non-local backscattering source**, which comes from thermal diffuse scattering. If this is true for **all sites**, a master pattern that uses this source (the default) is black. From v.4.957, sites whose B is unset or practically zero (except sites with a valid anisotropic displacement) are calculated with an isotropic B = 0.5 Å², without changing the crystal data, and the status bar says so. If you know the actual values, enter them in the atom fields. v.4.950 to v.4.956 asked before building and wrote the value into the crystal data. (Issue [#68](https://github.com/seto77/ReciPro/issues/68))
 
 ### Q. Does the EBSD calculation use the GPU?
 

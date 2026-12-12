@@ -246,6 +246,16 @@ cristal e a mesma tensão de aceleração. Se o arquivo contiver os
 elétrons de Monte Carlo e a inclinação da amostra e o limiar de
 energia forem iguais, o cálculo de Monte Carlo é omitido.</value>
   </data>
+  <data name="buttonFillMissingB.Text" xml:space="preserve">
+    <value>Completar B</value>
+  </data>
+  <data name="buttonFillMissingB.ToolTip" xml:space="preserve">
+    <value>Grava B = 0,5 Å² no próprio cristal para os sítios atômicos
+sem parâmetro de deslocamento (B), para que os outros cálculos
+também o usem. O master pattern não precisa disso: usa
+B = 0,5 Å² nesses sítios sem alterar o cristal. Aparece
+somente quando existem tais sítios.</value>
+  </data>
   <data name="fileToolStripMenuItem.Text" xml:space="preserve">
     <value>Arquivo</value>
   </data>

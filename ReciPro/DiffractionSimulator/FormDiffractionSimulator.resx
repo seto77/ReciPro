@@ -1692,11 +1692,11 @@ positive color, deficient = negative color).
 absorption and the diffuse source are not derived from
 the same scattering kernel, so only relative profile
 shapes are meaningful; treat the excess/deficient
-asymmetry of weak bands as a guide only. "B→0.5 in
-source": for atoms whose B is unset or practically
-zero, B = 0.5 Å² (0.005 nm²) is used in the diffuse
-source only; the absorption during propagation keeps
-the original value.</value>
+asymmetry of weak bands as a guide only. "B→0.5 Å²":
+for atoms whose B is unset or practically zero,
+B = 0.5 Å² (0.005 nm²) is used in both the diffuse
+source and the absorption during propagation. The
+crystal itself is not changed.</value>
   </data>
   <data name="&gt;&gt;labelKikuchiNotice.Name" xml:space="preserve">
     <value>labelKikuchiNotice</value>

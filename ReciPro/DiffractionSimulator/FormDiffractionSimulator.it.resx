@@ -1243,11 +1243,11 @@ sorgente diffusa non derivano dallo stesso kernel di
 diffusione, quindi sono significative solo le forme
 relative dei profili; considerare l'asimmetria
 eccesso/deficiente delle bande deboli solo come
-indicazione. «B→0.5 in source»: per gli atomi il cui B
-non è impostato o è praticamente nullo, B = 0,5 Å²
-(0,005 nm²) è usato solo nella sorgente diffusa;
-l'assorbimento durante la propagazione mantiene il
-valore originale.</value>
+indicazione. «B→0.5 Å²»: per gli atomi il cui B non è
+impostato o è praticamente nullo, B = 0,5 Å² (0,005 nm²)
+è usato sia nella sorgente diffusa sia nell'assorbimento
+durante la propagazione. Il cristallo non viene
+modificato.</value>
   </data>
   <data name="colorControlKikuchiLine.FooterText" xml:space="preserve">
     <value>Colore delle linee di Kikuchi</value>
