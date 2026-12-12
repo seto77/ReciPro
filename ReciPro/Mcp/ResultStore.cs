@@ -162,22 +162,45 @@ internal static class ResultStore
         File.Move(path + ".partial", path, overwrite: true);
     }
 
+    /// <summary>261212Cl 追加: ファイルの SHA-256。プロセスの間はファイルが変わらない前提で 1 回だけ数える (単一ファイル版の exe は 200 MB を超える)。無ければ null</summary>
+    static readonly System.Collections.Concurrent.ConcurrentDictionary<string, string> fileSha = new(StringComparer.OrdinalIgnoreCase);
+    static string FileSha(string path) => string.IsNullOrEmpty(path) || !File.Exists(path) ? null
+        : fileSha.GetOrAdd(path, p => { using var fs = File.OpenRead(p); return Convert.ToHexStringLower(SHA256.HashData(fs)); });
+
     /// <summary>manifest の software の欄: アプリ・核の版、native の DLL と SHA-256、OS・CPU・.NET・SDK</summary>
+    /// <remarks>261212Cl: 管理 DLL の SHA-256 と exe の SHA-256 を足した。単一ファイル版では DLL が exe の中にあり
+    /// Location が空なので、DLL の sha256 は書かず bundled = true とし、exe の sha256 が中身ごと特定する。</remarks>
     public static JsonObject Software()
     {
-        static JsonObject asm(Assembly a) => new()
+        // static JsonObject asm(Assembly a) => new()
+        // {
+        //     ["name"] = a.GetName().Name,
+        //     ["file_version"] = a.GetCustomAttribute<AssemblyFileVersionAttribute>()?.Version,
+        //     ["informational_version"] = a.GetCustomAttribute<AssemblyInformationalVersionAttribute>()?.InformationalVersion,
+        //     ["mvid"] = a.ManifestModule.ModuleVersionId.ToString(),
+        // };
+#pragma warning disable IL3000 // 単一ファイル版で Location が空になるのは承知の上 (bundled で区別する)
+        static JsonObject asm(Assembly a)
         {
-            ["name"] = a.GetName().Name,
-            ["file_version"] = a.GetCustomAttribute<AssemblyFileVersionAttribute>()?.Version,
-            ["informational_version"] = a.GetCustomAttribute<AssemblyInformationalVersionAttribute>()?.InformationalVersion,
-            ["mvid"] = a.ManifestModule.ModuleVersionId.ToString(),
-        };
+            var o = new JsonObject
+            {
+                ["name"] = a.GetName().Name,
+                ["file_version"] = a.GetCustomAttribute<AssemblyFileVersionAttribute>()?.Version,
+                ["informational_version"] = a.GetCustomAttribute<AssemblyInformationalVersionAttribute>()?.InformationalVersion,
+                ["mvid"] = a.ManifestModule.ModuleVersionId.ToString(),
+            };
+            if (string.IsNullOrEmpty(a.Location)) o["bundled"] = true;
+            else if (FileSha(a.Location) is { } s) o["sha256"] = s;
+            return o;
+        }
+#pragma warning restore IL3000
         var native = new JsonObject { ["enabled"] = NativeWrapper.Enabled };
         if (NativeWrapper.Enabled && NativeWrapper.LoadedNativeLibrary is { } lib)
         {
             native["library"] = lib;
-            var p = Path.Combine(AppContext.BaseDirectory, lib);
-            if (File.Exists(p)) native["sha256"] = Convert.ToHexStringLower(SHA256.HashData(File.ReadAllBytes(p)));
+            // var p = Path.Combine(AppContext.BaseDirectory, lib);
+            // if (File.Exists(p)) native["sha256"] = Convert.ToHexStringLower(SHA256.HashData(File.ReadAllBytes(p)));
+            if (FileSha(Path.Combine(AppContext.BaseDirectory, lib)) is { } s) native["sha256"] = s; // 261212Cl 1 回だけ数える
         }
         else
         {
@@ -191,6 +214,8 @@ internal static class ResultStore
             ["core"] = asm(typeof(Crystal).Assembly),
             ["mcp_sdk"] = asm(typeof(ModelContextProtocol.Server.McpServer).Assembly),
             ["native"] = native,
+            // 261212Cl 追加: 起動した exe (名前だけ。場所は書かない)
+            ["executable"] = new JsonObject { ["name"] = Path.GetFileName(Environment.ProcessPath), ["sha256"] = FileSha(Environment.ProcessPath) },
             ["os"] = RuntimeInformation.OSDescription,
             ["arch"] = RuntimeInformation.ProcessArchitecture.ToString(),
             ["dotnet"] = RuntimeInformation.FrameworkDescription,

@@ -106,6 +106,10 @@ public class McpServerTests
             var (rows, r) = s.Saed(new JsonObject { ["crystal_id"] = s.ResolveId("quartz"), ["beams"] = 120, ["thickness_nm"] = Range(20, 100, 40) });
             var manifest = JsonNode.Parse(File.ReadAllText(Path.Combine((string)r["result_directory"]!, "manifest.json")))!;
             native = manifest["software"]!["native"]!.DeepClone();
+            // 261212Cl 追加: 管理 DLL と exe の SHA-256 (試験は単一ファイル版でないので DLL の分もある)
+            Assert.Matches("^[0-9a-f]{64}$", (string)manifest["software"]!["app"]!["sha256"]!);
+            Assert.Matches("^[0-9a-f]{64}$", (string)manifest["software"]!["core"]!["sha256"]!);
+            Assert.Matches("^[0-9a-f]{64}$", (string)manifest["software"]!["executable"]!["sha256"]!);
             return rows;
         }
         var managed = Run(new() { ["CRYSTALLOGRAPHY_NATIVE_FLAVOR"] = "none" }, out var nm);
