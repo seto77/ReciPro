@@ -1025,7 +1025,8 @@ public partial class FormImageSimulator : FormBase
 
     #region PseudoBitmapに格納する情報
     public class ImageInfo(int width, int height, double resolution, Matrix3D mat, string text, bool lockIntensity = false,
-        ImageRole role = ImageRole.Reference, string signalKey = null)//260802Cl role/signalKey 追加
+        //ImageRole role = ImageRole.Reference, string signalKey = null)//260802Cl role/signalKey 追加 // 261212Cl 変更前
+        ImageRole role = ImageRole.Reference, string signalKey = null, string valueMeaning = null)//260802Cl role/signalKey 追加 //261212Cl valueMeaning 追加
     {
         public int Width = width, Height = height;
         public double Resolution = resolution;
@@ -1037,6 +1038,10 @@ public partial class FormImageSimulator : FormBase
         public ImageRole Role = role;
         /// <summary>260802Cl 追加: 個別保存のファイル名に使う安定キー (翻訳文字列を使わない)。例 "Reference-Both" / "EDX-Z08-K"</summary>
         public string SignalKey = signalKey;
+        /// <summary>261212Cl 追加: 画素の値の意味 (量と単位、表示用に規格化したか)。像を作った時点で決め、TIFF の ImageDescription に書く。英語・ASCII だけ</summary>
+        public string ValueMeaning = valueMeaning;
+        /// <summary>261212Cl 追加: 掛かっているぼかしの FWHM (pm)。0 = なし</summary>
+        public double BlurFwhmPm = 0;
     }
     #endregion PseudoBitmapに格納する情報
 
@@ -1538,10 +1543,6 @@ public partial class FormImageSimulator : FormBase
         toolStripStatusLabel1.Text += $"Drawing: {sw1.ElapsedMilliseconds - temp} ms";
         LastSimulationCompleted = true; // 261118Cl 追加 (codex2 第 11 回): 今回の像を作り終えた
         LastCompletedImageMode = ImageModes.HRTEM; // 261118Cl 追加 (codex2 第 13 回)
-
-        // 261212Cl 追加: 開いている表を今の像の条件に揃える (連続膜厚のリストの変更は、ここまで表に届かない)。リアルタイムの回転では RotationChanged が直後に呼ぶ
-        if (!realtimeMode && FormDiffractionSpotInfo.Visible)
-            CalculateInsideSpotInfo(false);
     }
     #endregion
 
@@ -1622,7 +1623,7 @@ public partial class FormImageSimulator : FormBase
                     MaxValue = j == 0 ? max : 180,
                     MinValue = j == 0 ? min : -180,
                     //Tag = new ImageInfo(width, height, ImageResolution, mat, text, j == 1), // 261105Cl 変更前
-                    Tag = new ImageInfo(width, height, resolution, mat, text, j == 1), // 261105Cl 変更: 計算したときの解像度
+                    Tag = new ImageInfo(width, height, resolution, mat, text, j == 1, valueMeaning: $"{text} of the crystal potential in {(j == 0 ? "nm^-2" : "degrees")}"), // 261105Cl 変更: 計算したときの解像度 // 261212Cl valueMeaning
                     Scale = j == 0 ?
                     (comboBoxScaleColorScale.SelectedIndex == 0 ? PseudoBitmap.Scales.GrayLinear : PseudoBitmap.Scales.ColdWarmLinear) :
                     PseudoBitmap.Scales.RotationLinear
@@ -1636,7 +1637,7 @@ public partial class FormImageSimulator : FormBase
                     MaxValue = max,
                     MinValue = min,
                     //Tag = new ImageInfo(width, height, ImageResolution, mat, text), // 261105Cl 変更前
-                    Tag = new ImageInfo(width, height, resolution, mat, text), // 261105Cl 変更: 計算したときの解像度
+                    Tag = new ImageInfo(width, height, resolution, mat, text, valueMeaning: $"{text} of the crystal potential in nm^-2"), // 261105Cl 変更: 計算したときの解像度 // 261212Cl valueMeaning
                     Scale = comboBoxScaleColorScale.SelectedIndex == 0 ? PseudoBitmap.Scales.GrayLinear : PseudoBitmap.Scales.ColdWarmLinear
                 };
 
@@ -1757,9 +1758,14 @@ public partial class FormImageSimulator : FormBase
         double min = checkBoxIntensityMin.Checked ? numericBoxIntensityMin.Value : _images.Min();
         if (max <= min) max = min + 1;//定数画像でも表示できるようにする (0 除算・全黒回避)
 
+        // 261212Cl 追加 (束 S1.2): 画素の値の意味。規格化を掛けた像は計算の強度そのものではない
+        var meaning = signalKey == "HRTEM" ? "HRTEM intensity (incident beam = 1)" : $"STEM {(signalKey == "Both" ? "Elastic+TDS" : signalKey)}, fraction of the incident electrons that reach the detector";
+        if (checkBoxIntensityMin.Checked || checkBoxIntensityMax.Checked)
+            meaning += $"; rescaled for display ({(checkBoxNormarizeIndividually.Checked ? "each image" : "all images together")}), not the computed values";
+
         SetPseudoBitamap(BuildPseudoGrid(_images, size, resolution, mat, thicknesses, defocusses,
             ImageRole.Reference, signalKey, (_, _) => (min, max),
-            comboBoxScaleColorScale.SelectedIndex == 0 ? PseudoBitmap.Scales.GrayLinear : PseudoBitmap.Scales.ColdWarmLinear));
+            comboBoxScaleColorScale.SelectedIndex == 0 ? PseudoBitmap.Scales.GrayLinear : PseudoBitmap.Scales.ColdWarmLinear, meaning)); // 261212Cl meaning
         SetAdjustRange(min, max);
     }
 
@@ -1804,14 +1810,16 @@ public partial class FormImageSimulator : FormBase
             (t, d) => (0, Math.Max(tdMax is null ? allMax : tdMax[t, d], double.Epsilon)),
             //EDX 既定は Gray (非負量に ColdWarm は不適、§5.9-5)。ラジオを EDX へ切り替えたとき comboBoxScaleColorScale を
             //Gray へ寄せてあるので、ここは素直に ComboBox に従えばよい (ユーザーが明示的に ColdWarm を選べば従う)
-            comboBoxScaleColorScale.SelectedIndex == 0 ? PseudoBitmap.Scales.GrayLinear : PseudoBitmap.Scales.ColdWarmLinear));
+            comboBoxScaleColorScale.SelectedIndex == 0 ? PseudoBitmap.Scales.GrayLinear : PseudoBitmap.Scales.ColdWarmLinear,
+            $"STEM-EDX Z={edx.Channel.Z} {edx.Channel.Shell}, {(edx.Quantity == SignalQuantity.IonizationVacanciesGenerated ? "inner-shell vacancies" : "X-ray photons")} generated per incident electron")); // 261212Cl 追加: 値の意味
         SetAdjustRange(0, Math.Max(allMax, double.Epsilon));
     }
 
     /// <summary>260802Cl 追加: [t][d][pix] から表示用の PseudoBitmap 行列を組む (折返しを含む)。</summary>
     private PseudoBitmap[,] BuildPseudoGrid(double[][][] images, Size size, double resolution, Matrix3D mat,
         double[] thicknesses, double[] defocusses, ImageRole role, string signalKey,
-        Func<int, int, (double Min, double Max)> range, PseudoBitmap.Scales scale)
+        //Func<int, int, (double Min, double Max)> range, PseudoBitmap.Scales scale) // 261212Cl 変更前
+        Func<int, int, (double Min, double Max)> range, PseudoBitmap.Scales scale, string valueMeaning = null)
     {
         int tLen = thicknesses.Length, dLen = defocusses.Length;
         var horizontalDefocus = radioButtonHorizontalDefocus.Checked;
@@ -1825,7 +1833,8 @@ public partial class FormImageSimulator : FormBase
                 {
                     //ラベルは表示中 result の厚み・デフォーカス (旧: 現在の GUI 入力値 ThicknessArray/DefocusArray)
                     Tag = new ImageInfo(size.Width, size.Height, resolution, mat,
-                        $"t={thicknesses[t]:f2}\r\nf={defocusses[d]:f2}", false, role, $"{signalKey} t{t:d3}-d{d:d3}"),
+                        $"t={thicknesses[t]:f2}\r\nf={defocusses[d]:f2}", false, role, $"{signalKey} t{t:d3}-d{d:d3}",
+                        FormattableString.Invariant($"{valueMeaning}; thickness {thicknesses[t]:g6} nm; defocus {defocusses[d]:g6} nm")), // 261212Cl valueMeaning
                     MaxValue = max,
                     MinValue = min,
                     Scale = scale
@@ -2140,35 +2149,36 @@ public partial class FormImageSimulator : FormBase
     {
         if (!this.Visible)
             return;
-        // 261212Cl 変更 (束 S1.1、C4・C11): 表は必ず今の条件で解いた値 (Φ・U'g) で作り、本数の欄も同じ組から数える。
-        //  旧は、表を閉じたまま回転や N の変更をすると未求解の候補 (Φ = 0・U'g は DirectionalB の値) を BeamsInside に入れ、次に表を開くとそれを出していた。
-        //  表が閉じているときは本数だけが要るので、EVD はせずに候補を数える (k0 は本計算と同じく屈折込み。旧は真空の 1/λ)
+        // 261212Cl 変更 (束 S1.1、C4・C11): 表は必ず今の条件で解いた値 (Φ・U'g) で作る。旧は、表を閉じたまま回転や N の変更をすると
+        //  未求解の候補 (Φ = 0・U'g は DirectionalB の値) を BeamsInside に入れ、次に表を開くとそれを出していた。
+        //  本数の欄は候補を数える (EVD は不要)。k0 は本計算と同じく屈折込み (旧は真空の 1/λ)
         // var beams = FormMain.Crystal.Bethe.Find_gVectors(FormMain.Crystal.RotationMatrix, new Vector3DBase(0, 0, -1 / Lambda), BlochNum); // 261212Cl 変更前
         // BeamsInside = BetheMethod.ExtractInsideBeams(beams, AccVol, HRTEM_ObjAperRadius, HRTEM_ObjAperX, HRTEM_ObjAperY);
         // textBoxNumOfSpots.Text = BeamsInside.Length.ToString();
         var bethe = FormMain.Crystal.Bethe;
+        var vecK0 = bethe.getVecK0(UniversalConstants.Convert.EnergyToElectronWaveNumber(AccVol), bethe.getU(AccVol).Real.Real);
+        var candidates = bethe.Find_gVectors(FormMain.Crystal.RotationMatrix, vecK0, BlochNum);
+        textBoxNumOfSpots.Text = BetheMethod.ExtractInsideBeams(candidates, AccVol, HRTEM_ObjAperRadius, HRTEM_ObjAperX, HRTEM_ObjAperY).Length.ToString();
 
         //if (FormDiffractionSpotInfo.Visible) // 261105Cl 変更前 (下の Beams の行も)
         //{
         //    Beams = FormMain.Crystal.Bethe.GetDifractedBeamAmpriltudes(BlochNum, AccVol, FormMain.Crystal.RotationMatrix, ThicknessArray[0]);
         // 261105Cl 変更 (監査 E): シリーズの厚みリストが不正 (null) や空のとき、回転のたびに NullReferenceException / IndexOutOfRange になっていた。
-        //  そのときはスポット詳細の表を更新しない (リストが不正なことは ThicknessArray がメッセージで知らせる)
-        if (FormDiffractionSpotInfo.Visible && ThicknessArray is { Length: > 0 } thicknesses)
+        // if (FormDiffractionSpotInfo.Visible && ThicknessArray is { Length: > 0 } thicknesses) // 261212Cl 変更前
+        if (FormDiffractionSpotInfo.Visible) // 261212Cl 変更
         {
-            Beams = bethe.GetDifractedBeamAmpriltudes(BlochNum, AccVol, FormMain.Crystal.RotationMatrix, thicknesses[0]);
-            BeamsInside = BetheMethod.ExtractInsideBeams(Beams, AccVol, HRTEM_ObjAperRadius, HRTEM_ObjAperX, HRTEM_ObjAperY);
-            textBoxNumOfSpots.Text = BeamsInside.Length.ToString(); // 261212Cl 追加
-            // FormDiffractionSpotInfo.SetTable(AccVol, BeamsInside); // 261212Cl 変更前
-            // 261212Cl 変更: 表には写しを渡す。Bethe は同じ Beam の Psi を厚さごとに書き換えるので、別の厚さの計算 (連続膜厚の像・回折シミュレータ) の後に
-            //  表の単位 (Vg/Ug) を切り替えると、その厚さの Φ に入れ替わっていた
-            FormDiffractionSpotInfo.SetTable(AccVol, [.. BeamsInside.Select(b => new BetheMethod.Beam(b.Index, b.Vec, (b.Ureal, b.Uimag), (b.Q, b.P)) { Psi = b.Psi })]);
-        }
-        else // 261212Cl 追加
-        {
-            var vecK0 = bethe.getVecK0(UniversalConstants.Convert.EnergyToElectronWaveNumber(AccVol), bethe.getU(AccVol).Real.Real);
-            var candidates = bethe.Find_gVectors(FormMain.Crystal.RotationMatrix, vecK0, BlochNum);
-            textBoxNumOfSpots.Text = BetheMethod.ExtractInsideBeams(candidates, AccVol, HRTEM_ObjAperRadius, HRTEM_ObjAperX, HRTEM_ObjAperY).Length.ToString();
-            if (FormDiffractionSpotInfo.Visible) // 厚さのリストが不正か空
+            // ThicknessArray と同じ値。ただし入力の途中でも呼ばれるので、リストが不正でもメッセージは出さない
+            double[] thicknesses = radioButtonSingleMode.Checked || !checkBoxSerialThickness.Checked ? [numericBoxThickness.Value] : SerialImageThicknessList;
+            if (thicknesses is { Length: > 0 })
+            {
+                Beams = bethe.GetDifractedBeamAmpriltudes(BlochNum, AccVol, FormMain.Crystal.RotationMatrix, thicknesses[0]);
+                BeamsInside = BetheMethod.ExtractInsideBeams(Beams, AccVol, HRTEM_ObjAperRadius, HRTEM_ObjAperX, HRTEM_ObjAperY);
+                // FormDiffractionSpotInfo.SetTable(AccVol, BeamsInside); // 261212Cl 変更前
+                // 261212Cl 変更: 表には写しを渡す。Bethe は同じ Beam の Psi を厚さごとに書き換えるので、別の厚さの計算 (連続膜厚の像・回折シミュレータ) の後に
+                //  表の単位 (Vg/Ug) を切り替えると、その厚さの Φ に入れ替わっていた
+                FormDiffractionSpotInfo.SetTable(AccVol, [.. BeamsInside.Select(b => new BetheMethod.Beam(b.Index, b.Vec, (b.Ureal, b.Uimag), (b.Q, b.P)) { Psi = b.Psi })]);
+            }
+            else
                 FormDiffractionSpotInfo.SetTable(AccVol, [], "The thickness list is empty or invalid.");
         }
 
@@ -2195,7 +2205,8 @@ public partial class FormImageSimulator : FormBase
         // 261111Cl 変更: 呼び出し元 (FormMain.SetRotation / crystalControl_CrystalChanged) は、この直前に回折シミュレータを
         //  RotationChanged→Draw / SetCrystal→Draw で最新の方位・結晶で描いている。ここで描き直すと 1 回の回転で 2 回描いていた。
         //  回折シミュレータが読むのは絞りの半径・位置 (数値欄の値) だけで、ここで計算する BeamsInside は読まないので、描き直しは要らない
-        if (ImageMode == ImageModes.HRTEM)
+        // if (ImageMode == ImageModes.HRTEM) // 261212Cl 変更前: 表を開いたまま STEM・Potential に替えると、回転・結晶の変更が表に届かなかった
+        if (ImageMode == ImageModes.HRTEM || FormDiffractionSpotInfo.Visible)
             CalculateInsideSpotInfo(false);
 
         //260802Cl 追加: FormMain はこのメソッドを結晶切替 (crystalControl_CrystalChanged) でも呼ぶ。
@@ -2234,6 +2245,16 @@ public partial class FormImageSimulator : FormBase
 
         groupBoxSampleProperty.Enabled = !(radioButtonSerialMode.Checked && checkBoxSerialThickness.Checked);
         numericBoxDefocus.Enabled = !(radioButtonSerialMode.Checked && checkBoxSerialDefocus.Checked);
+
+        if (FormDiffractionSpotInfo is { Visible: true }) // 261212Cl 追加: 単一・連続の切り替えで表の厚さが変わる
+            CalculateInsideSpotInfo(false);
+    }
+
+    /// <summary>261212Cl 追加: 連続膜厚のリストの変更を、開いているスポットの表に伝える</summary>
+    private void TextBoxThicknessList_TextChanged(object sender, EventArgs e)
+    {
+        if (radioButtonSerialMode.Checked && checkBoxSerialThickness.Checked && FormDiffractionSpotInfo is { Visible: true })
+            CalculateInsideSpotInfo(false);
     }
 
     private void CheckBoxShowLabel_CheckedChanged(object sender, EventArgs e)
@@ -2316,6 +2337,9 @@ public partial class FormImageSimulator : FormBase
         }
 
         FormCTF.Renew();
+
+        if (ImageMode == ImageModes.HRTEM) // 261212Cl 追加: ほかのモードの間の回転・結晶の変更は、本数の欄に届いていない
+            CalculateInsideSpotInfo(false);
     }
 
     #endregion
@@ -2520,8 +2544,17 @@ public partial class FormImageSimulator : FormBase
         else if (format == FormatEnum.TIFF)//Tiff形式 個別保存のみ。**表示レンジではなく生値**を書き出す契約は従来どおり
         {
             foreach (var cell in cells)
+            {
+                // Tiff.Writer(cells.Length == 1 ? filename : Path.Combine(dir, $"{stem} ({CellName(cell)}).tif"),
+                //     cell.SrcValuesGray, 3, width); // 261212Cl 変更前
+                // 261212Cl 変更 (束 S1.2): 画素の値の意味を ImageDescription に書く (像を作った時点の値。今の画面の設定は読まない)
+                Tiff.IFD[] tags = cell.Tag is ImageInfo { ValueMeaning: { } meaning } info
+                    ? [new(270, typeof(string), [FormattableString.Invariant($"ReciPro: {meaning}; pixel size {info.Resolution:g6} nm")
+                        + (info.BlurFwhmPm > 0 ? FormattableString.Invariant($"; Gaussian blur FWHM {info.BlurFwhmPm:g6} pm") : "")])]
+                    : null;
                 Tiff.Writer(cells.Length == 1 ? filename : Path.Combine(dir, $"{stem} ({CellName(cell)}).tif"),
-                    cell.SrcValuesGray, 3, width);
+                    cell.SrcValuesGray, 3, width, tags);
+            }
         }
     }
 
@@ -2770,6 +2803,7 @@ public partial class FormImageSimulator : FormBase
                     box.PseudoBitmap.SetBlurImage(numericBoxGaussianBlurRadius.Value / (info.Resolution * 1000) / 2, PseudoBitmap.BlurModeEnum.Gaussian);
                 else
                     box.PseudoBitmap.SetOriginalGray();
+                info.BlurFwhmPm = checkBoxGaussianBlur.Checked ? numericBoxGaussianBlurRadius.Value : 0; // 261212Cl 追加
             }
     }
     #endregion 画像の輝度、カラースケール、ガウシアンぼかし

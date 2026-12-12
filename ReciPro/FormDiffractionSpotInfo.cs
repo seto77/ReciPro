@@ -68,6 +68,9 @@ public partial class FormDiffractionSpotInfo : FormBase
     }
 
 
+    /// <summary>261212Cl 追加: 今の表 (Beams) が空である理由。null = 正常</summary>
+    private string currentFailure;
+
     // public void SetTable(double acc = 0, BetheMethod.Beam[] beams = null) // 261118Cl 変更前
     /// <param name="failureMessage">261118Cl 追加 (codex2 第 10 回): 動力学の計算が失敗したときの文 (状態の欄に出す。表は呼び出し側が空にして渡す)</param>
     public void SetTable(double acc = 0, BetheMethod.Beam[] beams = null, string failureMessage = null)
@@ -78,7 +81,7 @@ public partial class FormDiffractionSpotInfo : FormBase
         if (acc != 0)
             AccVol = acc;
         if (beams != null)
-            Beams = beams;
+            (Beams, currentFailure) = (beams, failureMessage); // 261212Cl 変更: 理由も表と一緒に持つ (旧: Beams = beams;)
         if (Beams == null)
             return;
         var electron = (FormDiffractionSimulator?.Source ?? WaveSource.Electron) == WaveSource.Electron; // 261105Cl 追加 (監査 C5)
@@ -218,8 +221,9 @@ public partial class FormDiffractionSpotInfo : FormBase
             dataGridView.DataMember = "DataTableBethe";
             toolStripStatusLabel1.Text += $"Time for displaying table: {StatusBarHelper.FormatElapsed(sw.Elapsed)}.  ";
         }
-        if (failureMessage != null) // 261118Cl 追加 (codex2 第 10 回)
-            toolStripStatusLabel1.Text = failureMessage;
+        // if (failureMessage != null) toolStripStatusLabel1.Text = failureMessage; // 261118Cl 追加 (codex2 第 10 回) // 261212Cl 変更前: 単位の切り替え (引数なしの呼び出し) で理由が消えた
+        if (currentFailure != null) // 261212Cl 変更
+            toolStripStatusLabel1.Text = currentFailure;
     }
 
     private void FormDiffractionSimulatorTable_FormClosing(object sender, FormClosingEventArgs e)

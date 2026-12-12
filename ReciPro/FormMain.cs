@@ -2175,6 +2175,7 @@ public partial class FormMain : FormBase
                     ja ? "イオン散乱因子" : "Ionic scattering factor", MessageBoxButtons.OK, MessageBoxIcon.Information);
             }
         }
+        FormImageSimulator?.CalculateInsideSpotInfo(false); // 261212Cl 追加: HRTEM のスポットの表と本数 (画面が閉じていれば何もしない)
     }
 
     // 261201Cl 追加 (B1): 吸収の形の切替。BetheMethod.AnisotropicAbsorption は static で、SAED・HRTEM・PED が計算の始めに読む (固有解の使い回しの条件に入っている)。
@@ -2184,6 +2185,7 @@ public partial class FormMain : FormBase
     private void toolStripMenuItemTensorAbsorption_CheckedChanged(object sender, EventArgs e)
     {
         BetheMethod.AnisotropicAbsorption = UseTensorAbsorption ? AnisotropicAbsorptionModel.Tensor : AnisotropicAbsorptionModel.DirectionalB;
+        FormImageSimulator?.CalculateInsideSpotInfo(false); // 261212Cl 追加: HRTEM のスポットの表の U'g・Φ (画面が閉じていれば何もしない)
         if (FormDiffractionSimulator != null && FormDiffractionSimulator.Visible)
             FormDiffractionSimulator.Draw();
     }

@@ -1007,6 +1007,7 @@ namespace ReciPro
             resources.ApplyResources(textBoxThicknessList, "textBoxThicknessList");
             textBoxThicknessList.Name = "textBoxThicknessList";
             toolTip.SetToolTip(textBoxThicknessList, resources.GetString("textBoxThicknessList.ToolTip"));
+            textBoxThicknessList.TextChanged += TextBoxThicknessList_TextChanged;
             // 
             // panelSerialSettings
             // 
