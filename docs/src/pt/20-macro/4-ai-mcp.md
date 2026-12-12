@@ -9,7 +9,7 @@ title: Cálculos a partir de assistentes de IA (MCP)
 `ReciPro.exe --mcp` inicia o ReciPro como **servidor MCP** (Model Context Protocol, o padrão aberto com que assistentes de IA chamam ferramentas externas). Depois de registrado, um assistente como **Claude Code**, **Claude Desktop** ou **Codex** pode executar os cálculos do ReciPro por você e mostrar os resultados no chat.
 
 - A janela do ReciPro não precisa estar aberta. O assistente inicia seu próprio processo do ReciPro (sem janela) e o encerra no fim da sessão.
-- Esta é uma **prévia**. A primeira versão calcula **padrões SAED dinâmicos** (método de ondas de Bloch) e sua **dependência com a espessura** para os cristais do banco de dados **AMCSD** incluído (cerca de 22 000 registros). Outros cálculos virão.
+- Esta é uma **prévia**. Ela abrange estruturas cristalinas e sua geometria, a indexação de padrões de pontos, os ângulos de um porta-amostras de dupla inclinação, a difração de pó e os cálculos de **SAED, CBED, HAADF-STEM e HRTEM** (método de ondas de Bloch), para os cristais do banco de dados **AMCSD** incluído (cerca de 22 000 registros) e para **seus próprios arquivos CIF**. As ferramentas estão listadas na tabela abaixo.
 
 ---
 
@@ -125,7 +125,7 @@ Os resultados calculados a partir dos seus próprios arquivos são **privados**:
 { "return_policy": "strict" }
 ```
 
-Com qualquer configuração, os arquivos de cada cálculo são salvos na pasta de resultados abaixo, para que você mesmo possa abri-los. Um cristal lido de um arquivo fica disponível enquanto durar a sessão do assistente; em uma nova sessão, leia o arquivo de novo.
+Com qualquer configuração, os arquivos de cada cálculo são salvos na pasta de resultados abaixo, para que você mesmo possa abri-los.
 
 Se um cálculo a partir do seu próprio arquivo falhar, o assistente recebe apenas o código do erro (exceto com a configuração `all`); a mensagem completa está em `error.json`, na pasta do trabalho. Se `settings.json` não puder ser lido ou tiver um valor desconhecido, `strict` é usado.
 
@@ -156,7 +156,7 @@ Cada cálculo é salvo no seu computador em
 
 ## Observações
 
-- **O que é enviado à IA**: as figuras, resumos e tabelas que o ReciPro devolve são passados ao modelo do assistente, que normalmente roda na nuvem. Para resultados calculados a partir dos seus próprios arquivos, o que é devolvido depende da configuração de privacidade (veja abaixo).
+- **O que é enviado à IA**: as figuras, resumos e tabelas que o ReciPro devolve são passados ao modelo do assistente, que normalmente roda na nuvem. Para resultados calculados a partir dos seus próprios arquivos, o que é devolvido depende da configuração de privacidade (veja acima).
 - **Atualizações**: o assistente sempre inicia o `ReciPro.exe` do caminho registrado; depois de atualizar o ReciPro, a sessão seguinte usa a nova versão. Feche a sessão do assistente antes de atualizar, pois o arquivo pode estar em uso. Se você mover a pasta portátil, registre o novo caminho.
 - Os cálculos rodam um de cada vez com prioridade de processo abaixo do normal, para que o computador continue responsivo.
 - Para verificar o registro, peça ao assistente que liste as ferramentas de `recipro`. Se ele não conseguir iniciar o ReciPro, verifique primeiro o caminho; as mensagens do ReciPro aparecem no log MCP do cliente (stderr).

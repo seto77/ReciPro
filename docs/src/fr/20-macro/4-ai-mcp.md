@@ -9,7 +9,7 @@ title: Calculs depuis un assistant IA (MCP)
 `ReciPro.exe --mcp` démarre ReciPro comme **serveur MCP** (Model Context Protocol, la norme ouverte par laquelle les assistants IA appellent des outils externes). Une fois enregistré, un assistant tel que **Claude Code**, **Claude Desktop** ou **Codex** peut exécuter les calculs de ReciPro pour vous et afficher les résultats dans la conversation.
 
 - La fenêtre de ReciPro n'a pas besoin d'être ouverte. L'assistant démarre son propre processus ReciPro (sans fenêtre) et l'arrête à la fin de la session.
-- Il s'agit d'un **aperçu**. La première version calcule des **clichés SAED dynamiques** (méthode des ondes de Bloch) et leur **dépendance en épaisseur** pour les cristaux de la base **AMCSD** intégrée (environ 22 000 enregistrements). D'autres calculs suivront.
+- Il s'agit d'un **aperçu**. Il couvre les structures cristallines et leur géométrie, l'indexation des clichés de taches, les angles d'un porte-objet double inclinaison, la diffraction des poudres et les calculs **SAED, CBED, HAADF-STEM et HRTEM** (méthode des ondes de Bloch), pour les cristaux de la base **AMCSD** intégrée (environ 22 000 enregistrements) et pour **vos propres fichiers CIF**. Les outils sont énumérés dans le tableau ci-dessous.
 
 ---
 
@@ -125,7 +125,7 @@ Les résultats calculés à partir de vos propres fichiers sont **privés** : Re
 { "return_policy": "strict" }
 ```
 
-Quel que soit le réglage, les fichiers de chaque calcul sont enregistrés dans le dossier des résultats ci-dessous ; vous pouvez les ouvrir vous-même. Un cristal lu depuis un fichier reste disponible pendant la session de l'assistant ; dans une nouvelle session, relisez le fichier.
+Quel que soit le réglage, les fichiers de chaque calcul sont enregistrés dans le dossier des résultats ci-dessous ; vous pouvez les ouvrir vous-même.
 
 Si un calcul à partir de votre propre fichier échoue, l'assistant ne reçoit que le code de l'erreur (sauf avec le réglage `all`) ; le message complet se trouve dans `error.json`, dans le dossier de la tâche. Si `settings.json` ne peut pas être lu ou contient une valeur inconnue, `strict` est utilisé.
 
@@ -156,7 +156,7 @@ Chaque calcul est enregistré sur votre ordinateur dans
 
 ## Remarques
 
-- **Ce qui est envoyé à l'IA** : les figures, résumés et tableaux renvoyés par ReciPro sont transmis au modèle de l'assistant, qui fonctionne généralement dans le cloud. Pour les résultats calculés à partir de vos propres fichiers, ce qui est renvoyé dépend du réglage de confidentialité (voir ci-dessous).
+- **Ce qui est envoyé à l'IA** : les figures, résumés et tableaux renvoyés par ReciPro sont transmis au modèle de l'assistant, qui fonctionne généralement dans le cloud. Pour les résultats calculés à partir de vos propres fichiers, ce qui est renvoyé dépend du réglage de confidentialité (voir ci-dessus).
 - **Mises à jour** : l'assistant démarre toujours le `ReciPro.exe` du chemin enregistré ; après une mise à jour de ReciPro, la session suivante utilise la nouvelle version. Fermez la session de l'assistant avant la mise à jour, car le fichier peut être en cours d'utilisation. Si vous déplacez le dossier portable, enregistrez le nouveau chemin.
 - Les calculs s'exécutent un par un avec une priorité de processus inférieure à la normale, afin que l'ordinateur reste réactif.
 - Pour vérifier l'enregistrement, demandez à l'assistant de lister les outils de `recipro`. S'il ne parvient pas à démarrer ReciPro, vérifiez d'abord le chemin ; les messages de ReciPro apparaissent dans le journal MCP du client (stderr).

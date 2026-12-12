@@ -9,7 +9,7 @@ title: Berechnungen aus KI-Assistenten (MCP)
 `ReciPro.exe --mcp` startet ReciPro als **MCP-Server** (Model Context Protocol, der offene Standard, über den KI-Assistenten externe Werkzeuge aufrufen). Nach der Registrierung kann ein Assistent wie **Claude Code**, **Claude Desktop** oder **Codex** Berechnungen von ReciPro für Sie ausführen und die Ergebnisse im Chat zeigen.
 
 - Das ReciPro-Fenster muss nicht geöffnet sein. Der Assistent startet einen eigenen ReciPro-Prozess (ohne Fenster) und beendet ihn am Ende der Sitzung.
-- Dies ist eine **Vorschau**. Die erste Version berechnet **dynamische SAED-Muster** (Bloch-Wellen-Methode) und ihre **Dickenabhängigkeit** für die Kristalle der mitgelieferten **AMCSD-Datenbank** (etwa 22 000 Datensätze). Weitere Berechnungen folgen.
+- Dies ist eine **Vorschau**. Sie umfasst Kristallstrukturen und ihre Geometrie, die Indizierung von Punktmustern, die Winkel eines Doppelkipphalters, Pulverbeugung sowie **SAED-, CBED-, HAADF-STEM- und HRTEM-Berechnungen** (Bloch-Wellen-Methode), für die Kristalle der mitgelieferten **AMCSD-Datenbank** (etwa 22 000 Datensätze) und für **Ihre eigenen CIF-Dateien**. Die Werkzeuge sind unten in der Tabelle aufgeführt.
 
 ---
 
@@ -125,7 +125,7 @@ Ergebnisse aus Ihren eigenen Dateien sind **privat**: ReciPro speichert sie auf 
 { "return_policy": "strict" }
 ```
 
-Unabhängig von der Einstellung werden die Dateien jeder Berechnung im unten genannten Ergebnisordner gespeichert, sodass Sie sie selbst öffnen können. Ein aus einer Datei gelesener Kristall bleibt verfügbar, solange die Sitzung des Assistenten dauert; lesen Sie die Datei in einer neuen Sitzung erneut.
+Unabhängig von der Einstellung werden die Dateien jeder Berechnung im unten genannten Ergebnisordner gespeichert, sodass Sie sie selbst öffnen können.
 
 Schlägt eine Berechnung aus Ihrer eigenen Datei fehl, erhält der Assistent nur den Fehlercode (außer bei der Einstellung `all`); die vollständige Meldung steht in `error.json` im Ordner des Auftrags. Kann `settings.json` nicht gelesen werden oder enthält sie einen unbekannten Wert, gilt `strict`.
 
@@ -156,7 +156,7 @@ Jede Berechnung wird auf Ihrem Rechner gespeichert unter
 
 ## Hinweise
 
-- **Was an die KI gesendet wird**: Die Abbildungen, Zusammenfassungen und Tabellen, die ReciPro zurückgibt, werden an das Modell des Assistenten übergeben, das meist in der Cloud läuft. Was von Ergebnissen aus Ihren eigenen Dateien zurückgegeben wird, hängt von der Datenschutzeinstellung ab (siehe unten).
+- **Was an die KI gesendet wird**: Die Abbildungen, Zusammenfassungen und Tabellen, die ReciPro zurückgibt, werden an das Modell des Assistenten übergeben, das meist in der Cloud läuft. Was von Ergebnissen aus Ihren eigenen Dateien zurückgegeben wird, hängt von der Datenschutzeinstellung ab (siehe oben).
 - **Aktualisierungen**: Der Assistent startet immer die `ReciPro.exe` am registrierten Pfad; nach einer Aktualisierung von ReciPro verwendet die nächste Sitzung die neue Version. Schließen Sie die Sitzung des Assistenten vor der Aktualisierung, da die Datei in Gebrauch sein kann. Wenn Sie den portablen Ordner verschieben, registrieren Sie den neuen Pfad.
 - Berechnungen laufen nacheinander mit niedrigerer Prozesspriorität als normal, sodass der Rechner bedienbar bleibt.
 - Um die Registrierung zu prüfen, bitten Sie den Assistenten, die Werkzeuge von `recipro` aufzulisten. Wenn er ReciPro nicht starten kann, prüfen Sie zuerst den Pfad; Meldungen von ReciPro erscheinen im MCP-Protokoll des Clients (stderr).

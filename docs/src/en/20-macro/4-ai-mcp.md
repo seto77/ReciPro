@@ -9,7 +9,7 @@ title: Calculations from AI assistants (MCP)
 `ReciPro.exe --mcp` starts ReciPro as an **MCP server** (Model Context Protocol, the open standard by which AI assistants call outside tools). Once it is registered, an assistant such as **Claude Code**, **Claude Desktop** or **Codex** can run ReciPro's calculations for you and show the results in the chat.
 
 - The ReciPro window does not need to be open. The assistant starts its own ReciPro process (no window) and ends it when the session ends.
-- This is a **preview**. The first version can compute **dynamical SAED patterns** (Bloch-wave method) and their **thickness dependence** for the crystals of the bundled **AMCSD database** (about 22,000 records). More calculations will follow.
+- This is a **preview**. It covers crystal structures and their geometry, indexing of spot patterns, double-tilt holder angles, powder diffraction, and **SAED, CBED, HAADF-STEM and HRTEM** calculations (Bloch-wave method), for the crystals of the bundled **AMCSD database** (about 22,000 records) and for **your own CIF files**. The tools are listed in the table below.
 
 ---
 
@@ -125,7 +125,7 @@ Results computed from your own files are **private**: ReciPro saves them on your
 { "return_policy": "strict" }
 ```
 
-Whatever the setting, the files of every calculation are saved in the results folder below, so you can open them yourself. A crystal read from a file stays available while the assistant's session lasts; in a new session, read the file again.
+Whatever the setting, the files of every calculation are saved in the results folder below, so you can open them yourself.
 
 If a calculation from your own file fails, the assistant receives only the error code (unless the setting is `all`); the full message is in `error.json` in the job's folder. If `settings.json` cannot be read or has an unknown value, `strict` is used.
 
@@ -156,7 +156,7 @@ Every calculation is saved on your computer in
 
 ## Notes
 
-- **What is sent to the AI**: the figures, summaries and tables that ReciPro returns are passed to the assistant's model, which usually runs in the cloud. For results computed from your own files, what is returned depends on the privacy setting (see below).
+- **What is sent to the AI**: the figures, summaries and tables that ReciPro returns are passed to the assistant's model, which usually runs in the cloud. For results computed from your own files, what is returned depends on the privacy setting (see above).
 - **Updates**: the assistant always starts the `ReciPro.exe` at the registered path, so after updating ReciPro the next session uses the new version. Close the assistant's session before updating, since the file may be in use. If you move the portable folder, register the new path.
 - Calculations run one at a time at below-normal process priority, so the computer stays responsive.
 - To check the registration, ask the assistant to list the tools of `recipro`. If it cannot start ReciPro, first check the path; messages from ReciPro appear in the client's MCP log (stderr).
