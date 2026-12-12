@@ -105,7 +105,7 @@ Restringe as ondas difratadas que passam pela abertura da objetiva. O próprio c
 Seleciona como a coerência parcial (β e a dispersão de foco δ) é incluída. A onda de saída é calculada para uma única direção incidente (o eixo do feixe); a dispersão da iluminação e a dispersão de energia entram apenas por meio das funções envelope abaixo.
 
 - **Imagem linear** (modelo quase coerente) : computacionalmente barato. Cada onda difratada $\psi_g$ da onda de saída dinâmica é multiplicada por $\exp[-i\chi(g)]\,E_\text{s}(g)\,E_\text{c}(g)$ e as ondas são somadas coerentemente: $I(\mathbf{r}) = \left|\sum_g \psi_g\,e^{-i\chi(g)}\,E_\text{s}(g)\,E_\text{c}(g)\,e^{2\pi i\,\mathbf{g}\cdot\mathbf{r}}\right|^2$. Preciso quando a imagem é dominada pela interferência com o feixe transmitido (amostras finas).
-- **Coef. cruz. de transm.** (coeficiente de transmissão cruzada) : computacionalmente caro, porém mais preciso. Cada par de feixes $(g,h)$ é somado com o envelope mútuo (o coeficiente de transmissão cruzada completo), e é o modelo a usar para espalhadores fortes que excitam muitas ondas difratadas intensas. O custo cresce com o quadrado do número de feixes dentro da abertura.
+- **Coef. cruz. de transm.** (coeficiente de transmissão cruzada) : computacionalmente caro, porém mais preciso. Cada par de feixes $(g,h)$ é somado com o envelope mútuo, e é o modelo a usar para espalhadores fortes que excitam muitas ondas difratadas intensas. O custo cresce com o quadrado do número de feixes dentro da abertura.
 
 Para mais detalhes, consulte o [Apêndice A3.2 — Formação da imagem HRTEM](../appendix/a3-bloch-wave/hrtem.md).
 
@@ -143,7 +143,7 @@ Varrer espessura e desfoco produz uma matriz de imagens linhas × colunas. **Nú
 
 ![Ondas](../../assets/cap-pt-auto/FormImageSimulator.splitContainer1.groupBoxSimulation.panelModeOptions.panelImageProperties.groupBoxDiffractedWaves.png)
 
-- Número máximo de ondas de Bloch usadas no método de Bethe (cálculo dinâmico), 80 por padrão. Um número maior melhora a precisão, mas o problema de autovalores leva um tempo $O(N^3)$ para ser resolvido.
+- Número solicitado de ondas de Bloch para o método de Bethe (cálculo dinâmico), 80 por padrão. Um número maior melhora a precisão, mas o problema de autovalores leva um tempo $O(N^3)$ para ser resolvido.
 
 ---
 

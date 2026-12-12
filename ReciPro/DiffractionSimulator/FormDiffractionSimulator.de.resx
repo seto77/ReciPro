@@ -1246,10 +1246,13 @@ Tanh) in Deckkraft komprimiert (Überschuss = positive
 Farbe, Defizit = negative Farbe). „source-loss
 unbalanced“: In dieser Version stammen Absorption und
 diffuse Quelle nicht aus demselben Streukern;
-aussagekräftig sind daher nur relative Profilformen und
-die Überschuss-/Defizit-Vorzeichen. „B→0.5“: Für Atome
-mit B-Faktor null wurde ein isotropes Standard-B von
-0,5 Å² (0,005 nm²) eingesetzt.</value>
+aussagekräftig sind daher nur die relativen
+Profilformen; die Überschuss-/Defizit-Asymmetrie
+schwacher Bänder ist nur ein Anhaltspunkt. „B→0.5 in
+source“: Für Atome, deren B nicht gesetzt oder
+praktisch null ist, wird B = 0,5 Å² (0,005 nm²) nur in
+der diffusen Quelle verwendet; die Absorption während
+der Ausbreitung behält den ursprünglichen Wert.</value>
   </data>
   <data name="colorControlKikuchiLine.FooterText" xml:space="preserve">
     <value>Kikuchi-Linienfarbe</value>

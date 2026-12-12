@@ -76,7 +76,7 @@ $$N=\left\lceil\frac{2\alpha\times1.05}{\Delta\alpha}\right\rceil$$
 
 sodass die Zahl der Richtungen — und damit der zu lösenden Eigenwertprobleme — wie $N^{2}$ wächst. Dieses Gitter hat nichts mit der Zahl der Rasterpunkte zu tun: es diskretisiert die *Richtungen innerhalb der Sonde*, nicht die *Positionen der Sonde*.
 
-Es ist außerdem die einzige Quelle des oben beschriebenen hermiteschen Residuums, was dieses Residuum zu einem praktischen Konvergenzindikator macht. Die folgenden Werte wurden für SrTiO₃ [001] bei 200 kV mit $\alpha=25$ mrad, 128 Strahlen und 32×32 Rasterpunkten gemessen. „Residuum“ ist $\max_{\mathbf q}\lvert I(\mathbf q)-I(-\mathbf q)^{*}\rvert$ bezogen auf $I(\mathbf 0)$; die letzten beiden Spalten geben die Aufhellung an, die die Betragssumme am hellsten Pixel hinzugefügt hätte.
+Es ist außerdem die einzige Quelle des oben beschriebenen hermiteschen Residuums, was dieses Residuum zu einem praktischen Konvergenzindikator macht. Die folgenden Werte wurden für SrTiO₃ [001] bei 200 kV mit $\alpha=25$ mrad, 128 Strahlen und 32×32 Rasterpunkten gemessen (mit einer früheren Strahlbasis). „Residuum“ ist $\max_{\mathbf q}\lvert I(\mathbf q)-I(-\mathbf q)^{*}\rvert$ bezogen auf $I(\mathbf 0)$; die letzten beiden Spalten geben die Aufhellung an, die die Betragssumme am hellsten Pixel hinzugefügt hätte.
 
 | $N$ | Richtungen | Elastisches Residuum | TDS-Residuum | Betragsfehler, elastisch | Betragsfehler, TDS |
 |----:|-----------:|-----------------:|-------------:|------------------------:|--------------------:|
@@ -125,6 +125,8 @@ Das Absorptionspotential kann auf zwei Hauptarten behandelt werden.
 | Nichtlokale Form | Verwendet $U'(\mathbf r,\mathbf r')$ oder Matrixelemente $U'_{\mathbf g,\mathbf h}$, die von Paaren ein- und auslaufender Wellen abhängen. | Genauer für schmale Detektoren, schwere Elemente oder niedrige Beschleunigungsspannungen, aber deutlich aufwendiger. |
 
 In der lokalen Näherung lassen sich die Matrixelemente aus Differenzen reziproker Vektoren wie $U'_{\mathbf g-\mathbf h}$ auswerten. In der nichtlokalen Form erfordert jedes Paar $(\mathbf g,\mathbf h)$ eine eigene Winkelintegration, sodass der Aufwand mit der Strahlzahl rasch wächst.
+
+Standardmäßig verwendet das TDS-Signal des Ringdetektors eine lokale Näherung des Detektorkerns. In Tests mit wenigen Strahlen (32) bei 30 nm Dicke und 15 mrad Konvergenz wich der Bildmittelwert von einer Rechnung mit dem vollständigen nichtlokalen Kern um −7 bis −11 % für Si und Au bei 200 kV und um +38 % für Au bei 20 kV ab. Die Referenz war in den Strahlrichtungen nicht konvergiert; die Zahlen geben daher nur Vorzeichen und Größenordnung an. Berücksichtige dies, wenn du absolute HAADF-Intensitäten verwendest.
 
 ---
 

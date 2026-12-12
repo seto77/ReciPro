@@ -1,6 +1,6 @@
 # HRTEM-Bildentstehung
 
-Das HRTEM-Bild entsteht aus der Wellenfunktion an der Austrittsfläche — den Transmissionskoeffizienten $T_{\mathbf g}$ aus dem [dynamischen Kern](calculation.md) —, indem diese durch die Objektivlinse geführt wird. ReciPro bietet zwei Modelle: die schnelle **quasi-kohärente** Näherung und das strengere Modell des **Transmissions-Kreuzkoeffizienten (TCC)**. Siehe auch die GUI-Seite [HRTEM-Simulator](../../9-hrtem-stem-simulator/1-hrtem-simulation.md).
+Das HRTEM-Bild entsteht aus der Wellenfunktion an der Austrittsfläche — den Transmissionskoeffizienten $T_{\mathbf g}$ aus dem [dynamischen Kern](calculation.md) —, indem diese durch die Objektivlinse geführt wird. ReciPro bietet zwei Modelle: die schnelle **quasi-kohärente** Näherung und das Modell des **Transmissions-Kreuzkoeffizienten (TCC)**, das die Interferenz zwischen allen Strahlenpaaren beibehält. Siehe auch die GUI-Seite [HRTEM-Simulator](../../9-hrtem-stem-simulator/1-hrtem-simulation.md).
 
 ---
 
@@ -47,7 +47,7 @@ $$E_c(\mathbf u) = \exp\!\left[-\tfrac{1}{2}\left(\pi\lambda\Delta_0\, u^2\right
 
 ## Modell des Transmissions-Kreuzkoeffizienten (TCC)
 
-Die strenge Behandlung der partiellen Kohärenz: jedes Strahlenpaar $(\mathbf g, \mathbf h)$ interferiert über den Transmissions-Kreuzkoeffizienten.
+Dieses Modell behandelt die partielle Kohärenz jedes Strahlenpaars $(\mathbf g, \mathbf h)$, das über den Transmissions-Kreuzkoeffizienten interferiert. Die beiden Einhüllenden werden multipliziert; die Kopplung zwischen Fokusstreuung und Beleuchtungswinkelstreuung wird daher vernachlässigt, ebenso die Wirkung der Beleuchtungswinkelstreuung am Rand der Objektivblende.
 
 $$I(\mathbf R) = \sum_{\mathbf g}\sum_{\mathbf h} T_{\mathbf g}\,T_{\mathbf h}^{*}\,\exp\!\left[2\pi i(\mathbf G-\mathbf H)\cdot\mathbf R\right]\mathrm{TCC}(\mathbf K+\mathbf G,\ \mathbf K+\mathbf H)$$
 

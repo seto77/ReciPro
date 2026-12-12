@@ -157,7 +157,9 @@ $$R_{\mathbf g}=|\mathbf g|\,Q_{\mathbf g}^{\,2}$$
 
 e i fasci con $R_{\mathbf g}$ minore vengono inclusi per primi. Ciò favorisce i fasci con vettori del reticolo reciproco corti che siano anche vicini alla sfera di Ewald.
 
-Nei calcoli pratici, è importante verificare quanto cambia l'intensità o l'immagine al crescere del numero massimo di onde di Bloch. Condizioni di asse di zona intense e pattern CBED con dettaglio delle linee HOLZ possono richiedere diverse centinaia di fasci, mentre le condizioni fuori asse di zona possono convergere con un numero inferiore di fasci.
+L'ordinamento si applica a un insieme limitato di candidati: al massimo circa $8N$ riflessioni che soddisfano un criterio di vicinanza alla sfera di Ewald, raccolte a partire dall'origine verso l'esterno. Gli $N$ fasci comprendono il fascio incidente, e i fasci equivalenti alla fine dell'elenco vengono presi insieme, quindi il loro numero può superare $N$. Aumentare $N$ alza il limite del numero di candidati ma non allenta il criterio di vicinanza, per cui il confronto tra diversi $N$ non mostra l'effetto di tale criterio. Descrivere lo stesso cristallo con un'altra cella (ad esempio una cella F come P1) cambia sia il criterio sia la ricerca, e può cambiare la base. STEM usa una regola diversa; vedere [9.2. Simulazione STEM](../../9-hrtem-stem-simulator/2-stem-simulation.md).
+
+Nei calcoli pratici, è importante verificare quanto cambia l'intensità o l'immagine al crescere del numero richiesto di onde di Bloch. Condizioni di asse di zona intense e pattern CBED con dettaglio delle linee HOLZ possono richiedere diverse centinaia di fasci, mentre le condizioni fuori asse di zona possono convergere con un numero inferiore di fasci.
 
 ---
 

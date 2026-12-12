@@ -157,7 +157,9 @@ $$R_{\mathbf g}=|\mathbf g|\,Q_{\mathbf g}^{\,2}$$
 
 et les faisceaux dont le $R_{\mathbf g}$ est plus petit sont inclus en premier. Cela privilégie les faisceaux dont les vecteurs du réseau réciproque sont courts et qui sont en même temps proches de la sphère d'Ewald.
 
-Dans les calculs pratiques, il est important de vérifier dans quelle mesure l'intensité ou l'image change lorsque le nombre maximal d'ondes de Bloch est augmenté. Les conditions d'axe de zone fortes et les clichés CBED présentant des détails de lignes HOLZ peuvent nécessiter plusieurs centaines de faisceaux, tandis que les conditions hors axe de zone peuvent converger avec moins de faisceaux.
+Le classement s'applique à un ensemble limité de candidats : au plus environ $8N$ réflexions qui satisfont un critère de proximité à la sphère d'Ewald, recueillies à partir de l'origine vers l'extérieur. Les $N$ faisceaux comprennent le faisceau incident, et les faisceaux équivalents en fin de liste sont pris ensemble ; leur nombre peut donc dépasser $N$. Augmenter $N$ relève la limite du nombre de candidats mais n'assouplit pas le critère de proximité ; comparer différents $N$ ne montre donc pas l'effet de ce critère. Décrire le même cristal avec une autre maille (par exemple une maille F en P1) change à la fois le critère et la recherche, et peut changer la base. STEM utilise une autre règle ; voir [9.2. Simulation STEM](../../9-hrtem-stem-simulator/2-stem-simulation.md).
+
+Dans les calculs pratiques, il est important de vérifier dans quelle mesure l'intensité ou l'image change lorsque le nombre demandé d'ondes de Bloch est augmenté. Les conditions d'axe de zone fortes et les clichés CBED présentant des détails de lignes HOLZ peuvent nécessiter plusieurs centaines de faisceaux, tandis que les conditions hors axe de zone peuvent converger avec moins de faisceaux.
 
 ---
 

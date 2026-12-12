@@ -1201,9 +1201,11 @@ Tanh = tanh(x)；平滑軟限幅（預設）。
 壓縮為不透明度（過剩 = 正色，虧損 = 負色）。
 「source-loss
 unbalanced」：本版本的吸收與漫散射源並非由同一散射核導出，
-因此只有輪廓的相對形狀和過剩/虧損的符號有意義。
-「B→0.5」：對 B 因子為零的原子代用了預設等向性 B = 0.5
-Å²（0.005 nm²）。</value>
+因此只有輪廓的相對形狀有意義；
+弱帶的過剩/虧損不對稱僅供參考。
+「B→0.5 in source」：對 B 未設定或實際為零的原子，
+僅在漫散射源中使用 B = 0.5 Å²（0.005 nm²）；
+傳播過程中的吸收仍按原值計算。</value>
   </data>
   <data name="colorControlKikuchiLine.FooterText" xml:space="preserve">
     <value>菊池線顏色</value>

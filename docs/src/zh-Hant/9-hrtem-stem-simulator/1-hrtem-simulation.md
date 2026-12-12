@@ -105,7 +105,7 @@ $$E_\text{s}(u)=\exp\!\left[-\pi^2\beta^2u^2\left(\Delta f+C_s\lambda^2u^2\right
 選擇如何納入部分同調（β 與焦點擴展 δ）。出射波只針對單一入射方向（光軸）計算；照明的發散與能量擴展只透過下列的包絡函式納入。
 
 - **線性影像**（準同調模型）：計算成本低。動力學出射波的每個繞射波 $\psi_g$ 都乘上 $\exp[-i\chi(g)]\,E_\text{s}(g)\,E_\text{c}(g)$，各波以同調方式相加：$I(\mathbf{r}) = \left|\sum_g \psi_g\,e^{-i\chi(g)}\,E_\text{s}(g)\,E_\text{c}(g)\,e^{2\pi i\,\mathbf{g}\cdot\mathbf{r}}\right|^2$。當影像主要由與穿透束的干涉構成時（薄試樣）是準確的。
-- **穿透交叉係數** ：計算成本高但較準確。每一對繞射束 $(g,h)$ 都以相互包絡（完整的穿透交叉係數）加總，適用於會激發許多強繞射波的強散射體。計算成本隨光圈內繞射束數的平方增加。
+- **穿透交叉係數** ：計算成本高但較準確。每一對繞射束 $(g,h)$ 都以相互包絡加總，適用於會激發許多強繞射波的強散射體。計算成本隨光圈內繞射束數的平方增加。
 
 詳情請參閱[附錄 A3.2 — HRTEM 成像](../appendix/a3-bloch-wave/hrtem.md)。
 
@@ -143,7 +143,7 @@ $$E_\text{s}(u)=\exp\!\left[-\pi^2\beta^2u^2\left(\Delta f+C_s\lambda^2u^2\right
 
 ![繞射波](../../assets/cap-zh-Hant-auto/FormImageSimulator.splitContainer1.groupBoxSimulation.panelModeOptions.panelImageProperties.groupBoxDiffractedWaves.png)
 
-- Bethe 法（動力學計算）所用布洛赫波的最大數量，預設為 80。數量越多準確度越高，但本徵值問題的求解時間為 $O(N^3)$。
+- Bethe 法（動力學計算）所用布洛赫波的指定數目，預設為 80。數量越多準確度越高，但本徵值問題的求解時間為 $O(N^3)$。
 
 ---
 

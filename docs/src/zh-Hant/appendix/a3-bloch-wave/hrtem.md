@@ -1,6 +1,6 @@
 # HRTEM 像的形成
 
-HRTEM 像由出射面波函數——即由[動力學核心](calculation.md)求得的透射係數 $T_{\mathbf g}$——通過物鏡成像而形成。ReciPro 提供兩種模型：快速的**準同調**近似，以及更嚴格的**透射交叉係數（TCC）**模型。另請參閱 GUI 說明頁面 [HRTEM 模擬器](../../9-hrtem-stem-simulator/1-hrtem-simulation.md)。
+HRTEM 像由出射面波函數——即由[動力學核心](calculation.md)求得的透射係數 $T_{\mathbf g}$——通過物鏡成像而形成。ReciPro 提供兩種模型：快速的**準同調**近似，以及保留所有束對之間干涉的**透射交叉係數（TCC）**模型。另請參閱 GUI 說明頁面 [HRTEM 模擬器](../../9-hrtem-stem-simulator/1-hrtem-simulation.md)。
 
 ---
 
@@ -47,7 +47,7 @@ $$E_c(\mathbf u) = \exp\!\left[-\tfrac{1}{2}\left(\pi\lambda\Delta_0\, u^2\right
 
 ## 透射交叉係數（TCC）模型
 
-對部分同調的嚴格處理：每一對束 $(\mathbf g, \mathbf h)$ 都通過透射交叉係數發生干涉。
+此模型逐對處理束 $(\mathbf g, \mathbf h)$ 的部分同調性，各束對通過透射交叉係數發生干涉。由於採用兩個包絡的乘積，離焦展寬與照明角展寬之間的耦合被忽略，照明角展寬在物鏡光圈邊緣的影響也被忽略。
 
 $$I(\mathbf R) = \sum_{\mathbf g}\sum_{\mathbf h} T_{\mathbf g}\,T_{\mathbf h}^{*}\,\exp\!\left[2\pi i(\mathbf G-\mathbf H)\cdot\mathbf R\right]\mathrm{TCC}(\mathbf K+\mathbf G,\ \mathbf K+\mathbf H)$$
 

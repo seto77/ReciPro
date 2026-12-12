@@ -215,7 +215,7 @@ Activa cuando las líneas de Kikuchi están habilitadas en la barra de herramien
 - **Modo** : Cómo se dibujan las líneas de Kikuchi (por defecto **Cinemático**). Los ajustes bajo el cuadro combinado cambian con el modo.
     - **Geométrico** : todas las líneas seleccionadas en un color fijo.
     - **Cinemático** : la oscuridad de la línea sigue la intensidad relativa cinemática de cada reflexión.
-    - **Dinámico** : perfiles de banda exceso/deficiente dinámicos de dos haces alimentados por dispersión térmica difusa, calculados en segundo plano. Las bandas de exceso aparecen en el lado de ángulos altos y los rasgos deficientes hacia el haz directo; el espesor de la muestra se comparte con los ajustes de intensidad. Mientras dura el cálculo se dibujan las líneas geométricas. Las bandas dinámicas solo se calculan para un haz de **Electrones**; para rayos X y neutrones las líneas se dibujan como líneas geométricas y el aviso indica *Solo electrones: como líneas*. <!-- 261105Cl 監査: DrawKikuchiLine / UpdateKikuchiNotice -->
+    - **Dinámico** : perfiles de banda exceso/deficiente dinámicos de dos haces alimentados por dispersión térmica difusa, calculados en segundo plano. Las bandas de exceso aparecen en el lado de ángulos altos y los rasgos deficientes hacia el haz directo; el espesor de la muestra se comparte con los ajustes de intensidad. Mientras dura el cálculo se dibujan las líneas geométricas. Las bandas dinámicas solo se calculan para un haz de **Electrones**; para rayos X y neutrones las líneas se dibujan como líneas geométricas y el aviso indica *Solo electrones: como líneas*. Solo son significativas las formas relativas de los perfiles; tome la asimetría exceso/deficiente de las bandas débiles solo como orientación. <!-- 261105Cl 監査: DrawKikuchiLine / UpdateKikuchiNotice -->
 - **Ajustes Geométrico / Cinemático** : **Color de las líneas de Kikuchi** y **Anchura de línea**.
 - **Ajustes Dinámico** :
     - **Exceso** / **Deficiente** : colores del lado claro (contraste positivo) y oscuro (contraste negativo) de las bandas.
@@ -224,7 +224,7 @@ Activa cuando las líneas de Kikuchi están habilitadas en la barra de herramien
     - **Contraste** : Ganancia de visualización aplicada al contraste de banda antes de la compresión.
     - **Escala** : Curva de compresión de brillo (Linear / Log / Tanh; por defecto Tanh). Son transformaciones de visualización, no respuestas físicas de cámara.
     - **Brillo fijo** : Congela la normalización de brillo, p. ej. para comparar orientaciones o espesores distintos.
-    - La línea de aviso gris indica la marca de desequilibrio fuente/pérdida, el número de bandas dibujadas y diagnósticos (p. ej. factor *B* por defecto sustituido en átomos con *B* = 0).
+    - La línea de aviso gris indica la marca de desequilibrio fuente/pérdida, el número de bandas dibujadas y diagnósticos. *B→0.5 in source* significa que, para los átomos cuyo *B* no está definido o es prácticamente nulo, se usa *B* = 0,5 Å² solo en la fuente difusa; la absorción durante la propagación conserva el valor original.
 - (El antiguo parámetro independiente de umbral ya no existe; los reflejos se limitan únicamente mediante la selección anterior.)
 
 ### Anillos de Debye

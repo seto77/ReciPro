@@ -215,7 +215,7 @@ Aktiv, wenn Kikuchi-Linien in der Symbolleiste aktiviert sind.
 - **Modus** : Wie die Kikuchi-Linien gezeichnet werden (Standard **Kinematisch**). Die Einstellungen unter dem Kombinationsfeld wechseln mit dem Modus.
     - **Geometrisch** : alle gewählten Linien in einer festen Farbe.
     - **Kinematisch** : Die Liniendunkelheit folgt der kinematischen relativen Intensität jedes Reflexes.
-    - **Dynamisch** : Zweistrahl-dynamische Überschuss-/Defizit-Bandprofile mit thermisch-diffuser Streuung als Quelle, im Hintergrund berechnet. Überschuss-Bänder erscheinen auf der Hochwinkelseite, Defizit-Merkmale zum Direktstrahl hin; die Probendicke wird mit den Intensitätseinstellungen geteilt. Während der Berechnung werden geometrische Linien als Übergang gezeichnet. Dynamische Bänder werden nur mit der Quelle **Elektron** berechnet; bei Röntgenstrahlen und Neutronen werden die Linien als geometrische Linien gezeichnet, und der Hinweis lautet *Nur Elektronen: als Linien*. <!-- 261105Cl 監査: DrawKikuchiLine / UpdateKikuchiNotice -->
+    - **Dynamisch** : Zweistrahl-dynamische Überschuss-/Defizit-Bandprofile mit thermisch-diffuser Streuung als Quelle, im Hintergrund berechnet. Überschuss-Bänder erscheinen auf der Hochwinkelseite, Defizit-Merkmale zum Direktstrahl hin; die Probendicke wird mit den Intensitätseinstellungen geteilt. Während der Berechnung werden geometrische Linien als Übergang gezeichnet. Dynamische Bänder werden nur mit der Quelle **Elektron** berechnet; bei Röntgenstrahlen und Neutronen werden die Linien als geometrische Linien gezeichnet, und der Hinweis lautet *Nur Elektronen: als Linien*. Aussagekräftig sind nur die relativen Profilformen; die Überschuss-/Defizit-Asymmetrie schwacher Bänder ist nur ein Anhaltspunkt. <!-- 261105Cl 監査: DrawKikuchiLine / UpdateKikuchiNotice -->
 - **Einstellungen für Geometrisch / Kinematisch** : **Kikuchi-Linienfarbe** und **Linienbreite**.
 - **Einstellungen für Dynamisch** :
     - **Überschuss** / **Defizit** : Farben der hellen (positiver Kontrast) und dunklen (negativer Kontrast) Bandseite.
@@ -224,7 +224,7 @@ Aktiv, wenn Kikuchi-Linien in der Symbolleiste aktiviert sind.
     - **Kontrast** : Anzeigeverstärkung des Bandkontrasts vor der Kompression.
     - **Skala** : Helligkeitskompressionskurve (Linear / Log / Tanh; Standard Tanh) – Darstellungstransformationen, keine physikalischen Kameraantworten.
     - **Helligkeit fix** : Friert die Helligkeitsnormierung ein, z. B. zum Vergleich verschiedener Orientierungen oder Dicken.
-    - Die graue Hinweiszeile zeigt den Quelle/Verlust-Hinweis, die Zahl der gezeichneten Bänder und Diagnosen (z. B. Ersatz-*B*-Faktor für Atome mit *B* = 0).
+    - Die graue Hinweiszeile zeigt den Quelle/Verlust-Hinweis, die Zahl der gezeichneten Bänder und Diagnosen. *B→0.5 in source* bedeutet, dass für Atome, deren *B* nicht gesetzt oder praktisch null ist, *B* = 0,5 Å² nur in der diffusen Quelle verwendet wird; die Absorption während der Ausbreitung behält den ursprünglichen Wert.
 - (Den früheren separaten Parameter **Threshold** gibt es nicht mehr; die Reflexe werden nur durch die obige Auswahl begrenzt.)
 
 ### Debye-Ringe

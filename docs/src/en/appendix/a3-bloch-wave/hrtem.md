@@ -1,6 +1,6 @@
 # HRTEM Image Formation
 
-The HRTEM image is formed from the exit-surface wavefunction — the transmission coefficients $T_{\mathbf g}$ obtained from the [dynamical core](calculation.md) — by passing it through the objective lens. ReciPro offers two models: the fast **quasi-coherent** approximation and the more rigorous **transmission cross coefficient (TCC)** model. See also the [HRTEM simulator](../../9-hrtem-stem-simulator/1-hrtem-simulation.md) GUI page.
+The HRTEM image is formed from the exit-surface wavefunction — the transmission coefficients $T_{\mathbf g}$ obtained from the [dynamical core](calculation.md) — by passing it through the objective lens. ReciPro offers two models: the fast **quasi-coherent** approximation and the **transmission cross coefficient (TCC)** model, which keeps the interference between all pairs of beams. See also the [HRTEM simulator](../../9-hrtem-stem-simulator/1-hrtem-simulation.md) GUI page.
 
 ---
 
@@ -47,7 +47,7 @@ $$E_c(\mathbf u) = \exp\!\left[-\tfrac{1}{2}\left(\pi\lambda\Delta_0\, u^2\right
 
 ## Transmission cross coefficient (TCC) model
 
-The rigorous treatment of partial coherence: every pair of beams $(\mathbf g, \mathbf h)$ interferes through the transmission cross coefficient.
+This model treats the partial coherence of every pair of beams $(\mathbf g, \mathbf h)$, which interfere through the transmission cross coefficient. The two envelopes are multiplied, so the coupling between the focus spread and the illumination spread is neglected, and so is the effect of the illumination spread at the edge of the objective aperture.
 
 $$I(\mathbf R) = \sum_{\mathbf g}\sum_{\mathbf h} T_{\mathbf g}\,T_{\mathbf h}^{*}\,\exp\!\left[2\pi i(\mathbf G-\mathbf H)\cdot\mathbf R\right]\mathrm{TCC}(\mathbf K+\mathbf G,\ \mathbf K+\mathbf H)$$
 

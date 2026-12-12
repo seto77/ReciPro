@@ -215,7 +215,7 @@ Ativa quando as linhas de Kikuchi estão habilitadas na barra de ferramentas.
 - **Modo** : Como as linhas de Kikuchi são desenhadas (padrão **Cinemático**). Os ajustes abaixo da caixa de combinação mudam com o modo.
     - **Geométrico** : todas as linhas selecionadas em uma cor fixa.
     - **Cinemático** : a escuridão da linha segue a intensidade relativa cinemática de cada reflexão.
-    - **Dinâmico** : perfis de banda excesso/deficiente dinâmicos de dois feixes alimentados por espalhamento térmico difuso, calculados em segundo plano. As bandas de excesso aparecem no lado de ângulos altos e os traços deficientes na direção do feixe direto; a espessura da amostra é compartilhada com os ajustes de intensidade. As linhas geométricas são desenhadas enquanto o cálculo decorre.
+    - **Dinâmico** : perfis de banda excesso/deficiente dinâmicos de dois feixes alimentados por espalhamento térmico difuso, calculados em segundo plano. As bandas de excesso aparecem no lado de ângulos altos e os traços deficientes na direção do feixe direto; a espessura da amostra é compartilhada com os ajustes de intensidade. As linhas geométricas são desenhadas enquanto o cálculo decorre. As bandas dinâmicas são calculadas apenas para um feixe de **Elétrons**; para raios X e nêutrons, as linhas são desenhadas como linhas geométricas e o aviso indica *Só elétrons: como linhas*. Apenas as formas relativas dos perfis são significativas; considere a assimetria excesso/deficiente das bandas fracas apenas como indicação. <!-- 261105Cl 監査: DrawKikuchiLine / UpdateKikuchiNotice -->
 - **Ajustes Geométrico / Cinemático** : **Cor das linhas de Kikuchi** e **Largura da linha**.
 - **Ajustes Dinâmico** :
     - **Excesso** / **Deficiente** : cores do lado claro (contraste positivo) e escuro (contraste negativo) das bandas.
@@ -224,7 +224,7 @@ Ativa quando as linhas de Kikuchi estão habilitadas na barra de ferramentas.
     - **Contraste** : Ganho de exibição aplicado ao contraste da banda antes da compressão.
     - **Escala** : Curva de compressão de brilho (Linear / Log / Tanh; padrão Tanh). São transformações de visualização, não respostas físicas de câmera.
     - **Brilho fixo** : Congela a normalização de brilho, p. ex. para comparar orientações ou espessuras diferentes.
-    - A linha de aviso cinza indica a marca de desequilíbrio fonte/perda, o número de bandas desenhadas e diagnósticos (p. ex. fator *B* padrão substituído em átomos com *B* = 0).
+    - A linha de aviso cinza indica a marca de desequilíbrio fonte/perda, o número de bandas desenhadas e diagnósticos. *B→0.5 in source* significa que, para átomos cujo *B* não está definido ou é praticamente nulo, *B* = 0,5 Å² é usado apenas na fonte difusa; a absorção durante a propagação mantém o valor original.
 - (O antigo parâmetro separado **Threshold** não existe mais; os reflexos são limitados apenas pela seleção acima.)
 
 ### Anéis de Debye

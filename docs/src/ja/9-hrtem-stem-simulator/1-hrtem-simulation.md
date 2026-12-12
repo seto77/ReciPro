@@ -112,7 +112,7 @@ $$E_\text{s}(u)=\exp\!\left[-\pi^2\beta^2u^2\left(\Delta f+C_s\lambda^2u^2\right
 
 <!-- 261105Cl コードから起こした修正。別担当がコードと再照合済み (誤りは訂正) (根拠: BetheMethod.cs:GetHRTEMImage (quasiMode)) -->
 - **線形イメージ** : 準コヒーレント近似のモデルで計算コストが低い。動力学計算で得た出射波の各回折波 $\psi_g$ に $\exp[-i\chi(g)]\,E_\text{s}(g)\,E_\text{c}(g)$ を掛けてコヒーレントに足し合わせ、$I(\mathbf{r}) = \left|\sum_g \psi_g\,e^{-i\chi(g)}\,E_\text{s}(g)\,E_\text{c}(g)\,e^{2\pi i\,\mathbf{g}\cdot\mathbf{r}}\right|^2$ を像とします。透過波との干渉が像を支配する場合（薄い試料）に正確です。
-- **透過交差係数** (TCC) : 計算コストが高いがより正確。すべてのビーム対 $(g,h)$ を相互のエンベロープ（完全な透過交差係数）付きで足し合わせます。多くの強い回折波を励起する強散乱体に使うべきモデルです。計算量は絞り内のビーム数の 2 乗で増えます。
+- **透過交差係数** (TCC) : 計算コストが高いがより正確。すべてのビーム対 $(g,h)$ を相互のエンベロープ付きで足し合わせます。多くの強い回折波を励起する強散乱体に使うべきモデルです。計算量は絞り内のビーム数の 2 乗で増えます。
 
 詳細は [Appendix A3.2 — HRTEM 像形成](../appendix/a3-bloch-wave/hrtem.md) を参照。
 
@@ -151,7 +151,7 @@ $$E_\text{s}(u)=\exp\!\left[-\pi^2\beta^2u^2\left(\Delta f+C_s\lambda^2u^2\right
 
 ![回折波の数](../../assets/cap-ja-auto/FormImageSimulator.splitContainer1.groupBoxSimulation.panelModeOptions.panelImageProperties.groupBoxDiffractedWaves.png)
 
-- **最大ブロッホ波数** : ベーテ法（Dynamical 計算）で使用するブロッホ波の最大数（既定 80）。多くするほど精度が上がりますが、固有値問題の解法時間が $O(N^3)$ で増加します。
+- **ブロッホ波数** : ベーテ法（Dynamical 計算）で使用するブロッホ波の指定本数（既定 80）。多くするほど精度が上がりますが、固有値問題の解法時間が $O(N^3)$ で増加します。
 
 ---
 

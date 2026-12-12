@@ -1236,10 +1236,13 @@ puis compressé une fois par la courbe d'échelle choisie
 positive, déficit = couleur négative). « source-loss
 unbalanced » : dans cette version, l'absorption et la
 source diffuse ne dérivent pas du même noyau de
-diffusion ; seules les formes relatives des profils et
-les signes excès/déficit sont significatifs. « B→0.5
-» : un B isotrope par défaut de 0,5 Å² (0,005 nm²) a
-été substitué aux atomes dont le facteur B est nul.</value>
+diffusion ; seules les formes relatives des profils
+sont significatives, et l'asymétrie excès/déficit des
+bandes faibles n'est qu'une indication. « B→0.5 in
+source » : pour les atomes dont le B n'est pas défini
+ou est pratiquement nul, B = 0,5 Å² (0,005 nm²) n'est
+utilisé que dans la source diffuse ; l'absorption
+pendant la propagation garde la valeur d'origine.</value>
   </data>
   <data name="colorControlKikuchiLine.FooterText" xml:space="preserve">
     <value>Couleur des lignes de Kikuchi</value>

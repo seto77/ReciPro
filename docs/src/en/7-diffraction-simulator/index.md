@@ -225,7 +225,7 @@ Active when Kikuchi lines are enabled on the toolbar.
 - **Mode** : How the Kikuchi lines are drawn (default **Kinematical**). The settings below the combo box change with the mode.
     - **Geometric** : all selected lines in a single fixed colour.
     - **Kinematical** : line darkness follows the kinematical relative intensity of each reflection.
-    - **Dynamical** : two-beam dynamical excess/deficient band profiles fed by a thermal-diffuse-scattering source, computed in a background thread. Excess bands appear on the high-angle side and deficient features toward the direct beam; the specimen thickness is shared with the intensity settings. Geometric lines are drawn as a fallback while the computation runs. Dynamical bands are computed for an **Electron** beam only; for X-rays and neutrons the lines are drawn as geometric lines and the notice reads *Electron beam only: drawn as lines*. <!-- 261105Cl 監査: DrawKikuchiLine / UpdateKikuchiNotice -->
+    - **Dynamical** : two-beam dynamical excess/deficient band profiles fed by a thermal-diffuse-scattering source, computed in a background thread. Excess bands appear on the high-angle side and deficient features toward the direct beam; the specimen thickness is shared with the intensity settings. Geometric lines are drawn as a fallback while the computation runs. Dynamical bands are computed for an **Electron** beam only; for X-rays and neutrons the lines are drawn as geometric lines and the notice reads *Electron beam only: drawn as lines*. Only the relative profile shapes are meaningful; treat the excess/deficient asymmetry of weak bands as a guide only. <!-- 261105Cl 監査: DrawKikuchiLine / UpdateKikuchiNotice -->
 - **Geometric / Kinematical settings** : **Kikuchi line color** and **Line width**.
 - **Dynamical settings** :
     - **Excess** / **Deficient** : Colours of the bright (positive contrast) and dark (negative contrast) sides of the bands.
@@ -234,7 +234,7 @@ Active when Kikuchi lines are enabled on the toolbar.
     - **Contrast** : Display gain applied to the band contrast before compression.
     - **Scale** : Brightness-compression curve (Linear / Log / Tanh; default Tanh). These are visualization transforms, not physical camera responses.
     - **Lock brightness** : Freezes the brightness normalization, e.g. to compare different orientations or thicknesses.
-    - The grey notice line reports the source/loss mismatch tag, the number of bands drawn, and diagnostics such as a default *B* factor substituted for atoms with *B* = 0.
+    - The grey notice line reports the source/loss mismatch tag, the number of bands drawn, and diagnostics. *B→0.5 in source* means that for atoms whose *B* is unset or practically zero, *B* = 0.5 Å² is used in the diffuse source only; the absorption during propagation keeps the original value.
 - (The former separate **Threshold** parameter no longer exists; reflections are limited only by the selection above.) <!-- 261105Cl コードから起こした修正。別担当がコードと再照合済み (誤りは訂正) (根拠: FormDiffractionSimulator.Designer.cs:tabPageKikuchi (旧 Threshold コントロールは存在しない)) -->
 
 ### Debye rings

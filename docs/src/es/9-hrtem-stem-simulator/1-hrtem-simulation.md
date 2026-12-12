@@ -105,7 +105,7 @@ Limita las ondas difractadas que atraviesan el diafragma objetivo. El propio cá
 Selecciona cómo se incluye la coherencia parcial (β y la dispersión del foco δ). La onda de salida se calcula para una única dirección de incidencia (el eje del haz); la dispersión de la iluminación y la dispersión de energía solo intervienen a través de las funciones envolventes siguientes.
 
 - **Imagen lineal** (modelo cuasicoherente) : de bajo coste computacional. Cada onda difractada $\psi_g$ de la onda de salida dinámica se multiplica por $\exp[-i\chi(g)]\,E_\text{s}(g)\,E_\text{c}(g)$ y las ondas se suman coherentemente: $I(\mathbf{r}) = \left|\sum_g \psi_g\,e^{-i\chi(g)}\,E_\text{s}(g)\,E_\text{c}(g)\,e^{2\pi i\,\mathbf{g}\cdot\mathbf{r}}\right|^2$. Es precisa cuando la imagen está dominada por la interferencia con el haz transmitido (muestras delgadas).
-- **Coef. cruz. de transm.** (coeficiente de transmisión cruzada) : de alto coste computacional pero más preciso. Se suma cada par de haces $(g,h)$ con la envolvente mutua (el coeficiente de transmisión cruzada completo), y es el modelo que debe usarse con dispersores fuertes que excitan muchas ondas difractadas intensas. El coste crece con el cuadrado del número de haces dentro del diafragma.
+- **Coef. cruz. de transm.** (coeficiente de transmisión cruzada) : de alto coste computacional pero más preciso. Se suma cada par de haces $(g,h)$ con la envolvente mutua, y es el modelo que debe usarse con dispersores fuertes que excitan muchas ondas difractadas intensas. El coste crece con el cuadrado del número de haces dentro del diafragma.
 
 Para más detalles, consulte el [Apéndice A3.2 — Formación de la imagen HRTEM](../appendix/a3-bloch-wave/hrtem.md).
 
@@ -143,7 +143,7 @@ Barrer a la vez el espesor y el desenfoque produce una matriz de imágenes de fi
 
 ![Ondas](../../assets/cap-es-auto/FormImageSimulator.splitContainer1.groupBoxSimulation.panelModeOptions.panelImageProperties.groupBoxDiffractedWaves.png)
 
-- Número máximo de ondas de Bloch utilizadas en el método de Bethe (cálculo dinámico); 80 por defecto. Un número mayor mejora la precisión, pero la resolución del problema de valores propios requiere un tiempo $O(N^3)$.
+- Número solicitado de ondas de Bloch para el método de Bethe (cálculo dinámico); 80 por defecto. Un número mayor mejora la precisión, pero la resolución del problema de valores propios requiere un tiempo $O(N^3)$.
 
 ---
 

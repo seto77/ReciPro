@@ -215,7 +215,7 @@ Actif lorsque les lignes de Kikuchi sont activées dans la barre d'outils.
 - **Mode** : Manière de tracer les lignes de Kikuchi (**Cinématique** par défaut). Les réglages sous la liste déroulante changent avec le mode.
     - **Géométrique** : toutes les lignes sélectionnées dans une couleur fixe.
     - **Cinématique** : l'obscurité des lignes suit l'intensité relative cinématique de chaque réflexion.
-    - **Dynamique** : profils de bandes excès/déficit dynamiques à deux ondes alimentés par la diffusion thermique diffuse, calculés en arrière-plan. Les bandes excédentaires apparaissent du côté des grands angles et les traits déficitaires vers le faisceau direct ; l'épaisseur de l'échantillon est partagée avec les réglages d'intensité. Les lignes géométriques sont tracées en attendant la fin du calcul. Les bandes dynamiques ne sont calculées que pour un faisceau d'**Électrons** ; pour les rayons X et les neutrons, les lignes sont tracées comme des lignes géométriques et l'avis indique *Électrons seulement : lignes*. <!-- 261105Cl 監査: DrawKikuchiLine / UpdateKikuchiNotice -->
+    - **Dynamique** : profils de bandes excès/déficit dynamiques à deux ondes alimentés par la diffusion thermique diffuse, calculés en arrière-plan. Les bandes excédentaires apparaissent du côté des grands angles et les traits déficitaires vers le faisceau direct ; l'épaisseur de l'échantillon est partagée avec les réglages d'intensité. Les lignes géométriques sont tracées en attendant la fin du calcul. Les bandes dynamiques ne sont calculées que pour un faisceau d'**Électrons** ; pour les rayons X et les neutrons, les lignes sont tracées comme des lignes géométriques et l'avis indique *Électrons seulement : lignes*. Seules les formes relatives des profils sont significatives ; ne considérez l'asymétrie excès/déficit des bandes faibles que comme une indication. <!-- 261105Cl 監査: DrawKikuchiLine / UpdateKikuchiNotice -->
 - **Réglages Géométrique / Cinématique** : **Couleur des lignes de Kikuchi** et **Largeur de ligne**.
 - **Réglages Dynamique** :
     - **Excès** / **Déficit** : couleurs du côté clair (contraste positif) et sombre (contraste négatif) des bandes.
@@ -224,7 +224,7 @@ Actif lorsque les lignes de Kikuchi sont activées dans la barre d'outils.
     - **Contraste** : Gain d'affichage appliqué au contraste des bandes avant compression.
     - **Échelle** : Courbe de compression de luminosité (Linear / Log / Tanh ; Tanh par défaut). Ce sont des transformations de visualisation, pas des réponses physiques de caméra.
     - **Luminosité fixe** : Fige la normalisation de luminosité, p. ex. pour comparer différentes orientations ou épaisseurs.
-    - La ligne de note grise indique la mention de déséquilibre source/perte, le nombre de bandes tracées et des diagnostics (p. ex. facteur *B* par défaut substitué aux atomes avec *B* = 0).
+    - La ligne de note grise indique la mention de déséquilibre source/perte, le nombre de bandes tracées et des diagnostics. *B→0.5 in source* signifie que, pour les atomes dont le *B* n'est pas défini ou est pratiquement nul, *B* = 0,5 Å² n'est utilisé que dans la source diffuse ; l'absorption pendant la propagation garde la valeur d'origine.
 - (L'ancien paramètre distinct **Threshold** n'existe plus ; les réflexions ne sont limitées que par la sélection ci-dessus.)
 
 ### Anneaux de Debye

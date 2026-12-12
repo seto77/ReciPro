@@ -105,7 +105,7 @@ Beschränkt die gebeugten Wellen, die die Objektivblende passieren. Die Bloch-We
 Wählt, wie die Teilkohärenz (β und die Fokusstreuung δ) berücksichtigt wird. Die Austrittswelle wird für eine einzige Einfallsrichtung (die Strahlachse) berechnet; Beleuchtungs- und Energiebreite gehen nur über die unten genannten Einhüllenden ein.
 
 - **Lineares Bild** (quasikohärentes Modell) : rechnerisch günstig. Jede gebeugte Welle $\psi_g$ der dynamischen Austrittswelle wird mit $\exp[-i\chi(g)]\,E_\text{s}(g)\,E_\text{c}(g)$ multipliziert, und die Wellen werden kohärent summiert: $I(\mathbf{r}) = \left|\sum_g \psi_g\,e^{-i\chi(g)}\,E_\text{s}(g)\,E_\text{c}(g)\,e^{2\pi i\,\mathbf{g}\cdot\mathbf{r}}\right|^2$. Genau, wenn das Bild von der Interferenz mit dem durchgehenden Strahl dominiert wird (dünne Proben).
-- **Transmissions-Kreuzkoeffizient** : rechnerisch aufwendig, aber genauer. Jedes Strahlpaar $(g,h)$ wird mit der gemeinsamen Einhüllenden (dem vollständigen Transmissions-Kreuzkoeffizienten) summiert; dies ist das Modell der Wahl für stark streuende Proben, in denen viele starke gebeugte Wellen angeregt werden. Der Aufwand wächst quadratisch mit der Anzahl der Strahlen innerhalb der Blende.
+- **Transmissions-Kreuzkoeffizient** : rechnerisch aufwendig, aber genauer. Jedes Strahlpaar $(g,h)$ wird mit der gemeinsamen Einhüllenden summiert; dies ist das Modell der Wahl für stark streuende Proben, in denen viele starke gebeugte Wellen angeregt werden. Der Aufwand wächst quadratisch mit der Anzahl der Strahlen innerhalb der Blende.
 
 Einzelheiten siehe [Anhang A3.2 — HRTEM-Bildentstehung](../appendix/a3-bloch-wave/hrtem.md).
 
@@ -143,7 +143,7 @@ Werden Dicke und Defokus beide variiert, entsteht eine Bildmatrix aus Zeilen × 
 
 ![Wellen](../../assets/cap-de-auto/FormImageSimulator.splitContainer1.groupBoxSimulation.panelModeOptions.panelImageProperties.groupBoxDiffractedWaves.png)
 
-- Maximale Anzahl der in der Bethe-Methode (dynamische Berechnung) verwendeten Bloch-Wellen, standardmäßig 80. Eine größere Anzahl verbessert die Genauigkeit, aber das Eigenwertproblem benötigt $O(N^3)$ Zeit.
+- Angeforderte Anzahl der in der Bethe-Methode (dynamische Berechnung) verwendeten Bloch-Wellen, standardmäßig 80. Eine größere Anzahl verbessert die Genauigkeit, aber das Eigenwertproblem benötigt $O(N^3)$ Zeit.
 
 ---
 

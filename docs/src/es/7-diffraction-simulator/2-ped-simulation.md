@@ -14,9 +14,9 @@ Condiciones de la GUI: **Fuente de ondas = Electrones, Óptica = Precesión (ele
 
 En la PED, el haz de electrones se hace precesar sobre un cono alrededor del eje óptico, y los patrones de difracción obtenidos para cada dirección del haz sobre el cono de precesión se integran. En comparación con la SAED convencional, esto ofrece las siguientes ventajas:
 
-- Los efectos dinámicos se promedian, produciendo datos de intensidad próximos a las relaciones de intensidad cinemáticas
+- Los efectos dinámicos se reducen al promediar sobre las direcciones del haz, pero no desaparecen: las intensidades siguen dependiendo del espesor y no son intensidades cinemáticas
 - Las reflexiones de zonas de Laue de orden superior (HOLZ) se observan con mayor claridad
-- Se pueden obtener datos de intensidad adecuados para el análisis estructural
+- Las intensidades suelen ser más adecuadas para el análisis estructural que las de SAED
 
 ---
 
@@ -46,8 +46,8 @@ Defina la forma y el muestreo del cono de precesión.
 
 | Parámetro | Descripción | Recomendado |
 |-----------|-------------|-------------|
-| **Áng. prec.** | Ángulo de precesión, es decir, el semiángulo del vértice del cono de precesión (mrad; 0.1–500, por defecto 50) <!-- 261106Cl 仕上げ R3 D1: 欄名 Semiángulo → Áng. prec. --> | 10–40 mrad |
-| **Paso** | Número de direcciones de haz paralelo muestreadas sobre el cono de precesión (2–1080, por defecto 36). Los valores mayores producen una integración más suave, pero aumentan el tiempo de cálculo linealmente | 36–72 |
+| **Áng. prec.** | Ángulo de precesión, es decir, el semiángulo del vértice del cono de precesión (mrad; 0.1–500, por defecto 50) <!-- 261106Cl 仕上げ R3 D1: 欄名 Semiángulo → Áng. prec. -->. El valor por defecto de 50 mrad está por encima del intervalo recomendado; introduzca el ángulo de su experimento | 10–40 mrad |
+| **Paso** | Número de direcciones de haz paralelo muestreadas sobre el cono de precesión (2–1080, por defecto 36). Los valores mayores producen una integración más suave, pero aumentan el tiempo de cálculo linealmente. Las muestras gruesas necesitan más direcciones: en pruebas con Si y GaAs a 200 kV y 17,5 mrad con 64 y 128 ondas, pasar de 32 a 64 direcciones cambió el conjunto de intensidades menos de un 0,05 % a 20 nm, pero un 7–8 % a 100 nm (diferencia L2 relativa, incluido el haz directo) | 36–72 |
 
 ---
 
@@ -59,7 +59,7 @@ En el momento en que se selecciona **Precesión (electrones)**, el **Cálculo de
 
 | Parámetro | Descripción | Recomendado |
 |-----------|-------------|-------------|
-| **Número de ondas difractadas** | Número de ondas de Bloch incluidas en el problema de valores propios (8–1000, por defecto 240). Los valores mayores producen intensidades más precisas, pero el tiempo de cálculo crece como $O(N^3)$ | 50–200 |
+| **Número de ondas difractadas** | Número de ondas de Bloch incluidas en el problema de valores propios (8–1000, por defecto 240). Los valores mayores producen intensidades más precisas, pero el tiempo de cálculo crece como $O(N^3)$ | Empezar con el valor por defecto y comprobar aumentándolo |
 | **Espesor** | Espesor de la muestra utilizado en el cálculo dinámico (nm; 0.01–10000, por defecto 50) | — |
 
 El coste computacional equivale aproximadamente a "número de pasos × cálculo de ondas de Bloch por dirección". Para más detalles sobre el cálculo dinámico, consulte [Cálculo dinámico (método de ondas de Bloch)](../appendix/a3-bloch-wave/calculation.md).
@@ -88,7 +88,7 @@ Controla cómo se dibuja cada reflejo de difracción.
 | Haz | Paralelo, fijo | En precesión (barrido cónico) |
 | Efectos dinámicos | Grandes | Promediados, menores |
 | Reflexiones HOLZ | Débiles | Aparecen con fuerza |
-| Fiabilidad de la intensidad | Puede ser insuficiente para el análisis estructural | Adecuada para el análisis estructural |
+| Fiabilidad de la intensidad | Puede ser insuficiente para el análisis estructural | A menudo más adecuada para el análisis estructural que la de SAED |
 | Tiempo de cálculo | Corto | Largo |
 
 ---

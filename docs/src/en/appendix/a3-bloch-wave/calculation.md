@@ -157,7 +157,9 @@ $$R_{\mathbf g}=|\mathbf g|\,Q_{\mathbf g}^{\,2}$$
 
 and beams with smaller $R_{\mathbf g}$ are included first. This favours beams with short reciprocal-lattice vectors that are also close to the Ewald sphere.
 
-In practical calculations, it is important to check how much the intensity or image changes as the maximum number of Bloch waves is increased. Strong zone-axis conditions and CBED patterns with HOLZ-line detail can require several hundred beams, while off-zone conditions may converge with fewer beams.
+The ranking is applied to a limited set of candidates: at most about $8N$ reflections that pass a closeness test to the Ewald sphere, collected outward from the origin. The $N$ beams include the incident beam, and equivalent beams at the end of the list are taken together, so the number can exceed $N$. Raising $N$ raises the limit on the number of candidates but does not relax the closeness test, so comparing different $N$ does not show the effect of that test. Describing the same crystal with a different cell (for example an F cell as P1) changes both the test and the search, and can change the basis. STEM uses a different rule; see [9.2. STEM simulation](../../9-hrtem-stem-simulator/2-stem-simulation.md).
+
+In practical calculations, it is important to check how much the intensity or image changes as the requested number of Bloch waves is increased. Strong zone-axis conditions and CBED patterns with HOLZ-line detail can require several hundred beams, while off-zone conditions may converge with fewer beams.
 
 ---
 

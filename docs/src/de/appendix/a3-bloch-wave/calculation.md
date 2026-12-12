@@ -157,7 +157,9 @@ $$R_{\mathbf g}=|\mathbf g|\,Q_{\mathbf g}^{\,2}$$
 
 und Strahlen mit kleinerem $R_{\mathbf g}$ werden zuerst aufgenommen. Dies bevorzugt Strahlen mit kurzen reziproken Gittervektoren, die zugleich nahe an der Ewald-Kugel liegen.
 
-In praktischen Berechnungen ist es wichtig zu prüfen, wie stark sich die Intensität oder das Bild ändert, wenn die maximale Zahl der Bloch-Wellen erhöht wird. Starke Zonenachsenbedingungen und CBED-Muster mit HOLZ-Linien-Details können mehrere hundert Strahlen erfordern, während Bedingungen abseits der Zonenachse bereits mit weniger Strahlen konvergieren können.
+Die Reihung wird auf eine begrenzte Kandidatenmenge angewandt: höchstens etwa $8N$ Reflexe, die eine Bedingung für die Nähe zur Ewald-Kugel erfüllen und vom Ursprung nach außen gesammelt werden. Die $N$ Strahlen schließen den einfallenden Strahl ein, und äquivalente Strahlen am Ende der Liste werden gemeinsam aufgenommen, sodass die Anzahl $N$ überschreiten kann. Ein größeres $N$ erhöht die Obergrenze für die Kandidatenzahl, lockert aber nicht die Nähebedingung; der Vergleich verschiedener $N$ zeigt deren Einfluss daher nicht. Wird derselbe Kristall mit einer anderen Zelle beschrieben (zum Beispiel eine F-Zelle als P1), ändern sich sowohl die Bedingung als auch die Suche, und die Basis kann sich ändern. STEM verwendet eine andere Regel; siehe [9.2. STEM-Simulation](../../9-hrtem-stem-simulator/2-stem-simulation.md).
+
+In praktischen Berechnungen ist es wichtig zu prüfen, wie stark sich die Intensität oder das Bild ändert, wenn die angeforderte Zahl der Bloch-Wellen erhöht wird. Starke Zonenachsenbedingungen und CBED-Muster mit HOLZ-Linien-Details können mehrere hundert Strahlen erfordern, während Bedingungen abseits der Zonenachse bereits mit weniger Strahlen konvergieren können.
 
 ---
 

@@ -1,6 +1,6 @@
 # HRTEM 상 형성
 
-HRTEM 상은 출사면 파동함수 — [동역학적 코어](calculation.md)에서 얻은 투과 계수 $T_{\mathbf g}$ — 를 대물렌즈를 통과시켜 형성된다. ReciPro는 두 가지 모델을 제공한다: 빠른 **준가간섭(quasi-coherent)** 근사와 보다 엄밀한 **투과 교차 계수(transmission cross coefficient, TCC)** 모델이다. [HRTEM 시뮬레이터](../../9-hrtem-stem-simulator/1-hrtem-simulation.md) GUI 페이지도 참조하라.
+HRTEM 상은 출사면 파동함수 — [동역학적 코어](calculation.md)에서 얻은 투과 계수 $T_{\mathbf g}$ — 를 대물렌즈를 통과시켜 형성된다. ReciPro는 두 가지 모델을 제공한다: 빠른 **준가간섭(quasi-coherent)** 근사와 모든 빔 쌍의 간섭을 유지하는 **투과 교차 계수(transmission cross coefficient, TCC)** 모델이다. [HRTEM 시뮬레이터](../../9-hrtem-stem-simulator/1-hrtem-simulation.md) GUI 페이지도 참조하라.
 
 ---
 
@@ -47,7 +47,7 @@ $$E_c(\mathbf u) = \exp\!\left[-\tfrac{1}{2}\left(\pi\lambda\Delta_0\, u^2\right
 
 ## 투과 교차 계수(TCC) 모델
 
-부분 가간섭성의 엄밀한 처리: 모든 빔 쌍 $(\mathbf g, \mathbf h)$ 이 투과 교차 계수를 통해 간섭한다.
+이 모델은 부분 가간섭성을 빔 쌍 $(\mathbf g, \mathbf h)$ 마다 다루며, 각 쌍은 투과 교차 계수를 통해 간섭한다. 두 포락선을 곱하므로 초점 퍼짐과 조명각 퍼짐의 결합은 무시되며, 대물 조리개 가장자리에서 조명각 퍼짐이 주는 효과도 무시된다.
 
 $$I(\mathbf R) = \sum_{\mathbf g}\sum_{\mathbf h} T_{\mathbf g}\,T_{\mathbf h}^{*}\,\exp\!\left[2\pi i(\mathbf G-\mathbf H)\cdot\mathbf R\right]\mathrm{TCC}(\mathbf K+\mathbf G,\ \mathbf K+\mathbf H)$$
 

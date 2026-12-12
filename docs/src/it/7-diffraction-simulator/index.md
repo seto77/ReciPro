@@ -215,7 +215,7 @@ Attiva quando le linee di Kikuchi sono abilitate nella barra degli strumenti.
 - **Modalità** : Come vengono disegnate le linee di Kikuchi (predefinito **Cinematico**). Le impostazioni sotto la casella combinata cambiano con la modalità.
     - **Geometrico** : tutte le linee selezionate in un colore fisso.
     - **Cinematico** : la scurezza della linea segue l'intensità relativa cinematica di ogni riflessione.
-    - **Dinamico** : profili di banda eccesso/deficiente dinamici a due onde alimentati dalla diffusione termica diffusa, calcolati in background. Le bande di eccesso compaiono sul lato degli angoli alti e i tratti deficienti verso il fascio diretto; lo spessore del campione è condiviso con le impostazioni di intensità. Durante il calcolo vengono disegnate le linee geometriche. Le bande dinamiche sono calcolate solo per un fascio di **Elettroni**; per raggi X e neutroni le linee sono disegnate come linee geometriche e l'avviso indica *Solo elettroni: come linee*. <!-- 261105Cl 監査: DrawKikuchiLine / UpdateKikuchiNotice -->
+    - **Dinamico** : profili di banda eccesso/deficiente dinamici a due onde alimentati dalla diffusione termica diffusa, calcolati in background. Le bande di eccesso compaiono sul lato degli angoli alti e i tratti deficienti verso il fascio diretto; lo spessore del campione è condiviso con le impostazioni di intensità. Durante il calcolo vengono disegnate le linee geometriche. Le bande dinamiche sono calcolate solo per un fascio di **Elettroni**; per raggi X e neutroni le linee sono disegnate come linee geometriche e l'avviso indica *Solo elettroni: come linee*. Sono significative solo le forme relative dei profili; considerare l'asimmetria eccesso/deficiente delle bande deboli solo come indicazione. <!-- 261105Cl 監査: DrawKikuchiLine / UpdateKikuchiNotice -->
 - **Impostazioni Geometrico / Cinematico** : **Colore delle linee di Kikuchi** e **Spessore linea**.
 - **Impostazioni Dinamico** :
     - **Eccesso** / **Deficiente** : colori del lato chiaro (contrasto positivo) e scuro (contrasto negativo) delle bande.
@@ -224,7 +224,7 @@ Attiva quando le linee di Kikuchi sono abilitate nella barra degli strumenti.
     - **Contrasto** : Guadagno di visualizzazione applicato al contrasto di banda prima della compressione.
     - **Scala** : Curva di compressione della luminosità (Linear / Log / Tanh; predefinito Tanh). Sono trasformazioni di visualizzazione, non risposte fisiche della camera.
     - **Luminosità fissa** : Blocca la normalizzazione della luminosità, ad es. per confrontare orientazioni o spessori diversi.
-    - La riga di avviso grigia riporta la nota di squilibrio sorgente/perdita, il numero di bande disegnate e diagnostiche (ad es. fattore *B* predefinito sostituito negli atomi con *B* = 0).
+    - La riga di avviso grigia riporta la nota di squilibrio sorgente/perdita, il numero di bande disegnate e diagnostiche. *B→0.5 in source* significa che, per gli atomi il cui *B* non è impostato o è praticamente nullo, *B* = 0,5 Å² è usato solo nella sorgente diffusa; l'assorbimento durante la propagazione mantiene il valore originale.
 - (Il precedente parametro separato **Threshold** non esiste più; i riflessi sono limitati solo dalla selezione sopra.)
 
 ### Anelli di Debye

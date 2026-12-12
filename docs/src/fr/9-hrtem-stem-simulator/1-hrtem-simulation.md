@@ -105,7 +105,7 @@ Limite les ondes diffractées qui traversent le diaphragme objectif. Le calcul d
 Sélectionne la manière dont la cohérence partielle (β et l'étalement de focalisation δ) est prise en compte. L'onde de sortie est calculée pour une seule direction incidente (l'axe du faisceau) ; la divergence de l'illumination et la dispersion en énergie n'interviennent qu'à travers les fonctions enveloppes ci-dessous.
 
 - **Image linéaire** (modèle quasi cohérent) : peu coûteux en calcul. Chaque onde diffractée $\psi_g$ de l'onde de sortie dynamique est multipliée par $\exp[-i\chi(g)]\,E_\text{s}(g)\,E_\text{c}(g)$ et les ondes sont sommées de façon cohérente : $I(\mathbf{r}) = \left|\sum_g \psi_g\,e^{-i\chi(g)}\,E_\text{s}(g)\,E_\text{c}(g)\,e^{2\pi i\,\mathbf{g}\cdot\mathbf{r}}\right|^2$. Précis lorsque l'image est dominée par l'interférence avec le faisceau transmis (échantillons minces).
-- **Coef. transm. croisée** : coûteux en calcul mais plus précis. Chaque paire de faisceaux $(g,h)$ est sommée avec l'enveloppe mutuelle (le coefficient de transmission croisée complet) ; c'est le modèle à utiliser pour les diffuseurs forts qui excitent de nombreuses ondes diffractées intenses. Le coût croît comme le carré du nombre de faisceaux à l'intérieur du diaphragme.
+- **Coef. transm. croisée** : coûteux en calcul mais plus précis. Chaque paire de faisceaux $(g,h)$ est sommée avec l'enveloppe mutuelle ; c'est le modèle à utiliser pour les diffuseurs forts qui excitent de nombreuses ondes diffractées intenses. Le coût croît comme le carré du nombre de faisceaux à l'intérieur du diaphragme.
 
 Pour plus de détails, voir l'[Annexe A3.2 — Formation de l'image HRTEM](../appendix/a3-bloch-wave/hrtem.md).
 
@@ -143,7 +143,7 @@ Faire varier à la fois l'épaisseur et la défocalisation produit une matrice d
 
 ![Ondes](../../assets/cap-fr-auto/FormImageSimulator.splitContainer1.groupBoxSimulation.panelModeOptions.panelImageProperties.groupBoxDiffractedWaves.png)
 
-- Nombre maximal d'ondes de Bloch utilisées dans la méthode de Bethe (calcul dynamique), 80 par défaut. Un nombre plus élevé améliore la précision, mais la résolution du problème aux valeurs propres prend un temps en $O(N^3)$.
+- Nombre demandé d'ondes de Bloch pour la méthode de Bethe (calcul dynamique), 80 par défaut. Un nombre plus élevé améliore la précision, mais la résolution du problème aux valeurs propres prend un temps en $O(N^3)$.
 
 ---
 

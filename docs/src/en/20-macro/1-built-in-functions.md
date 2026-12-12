@@ -283,13 +283,13 @@ These three image-simulation classes share many members. To avoid repetition, th
 
 | Property / Function | Description |
 |---------------------|-------------|
-| `#.NumberOfDiffractedWaves` | Max number of diffracted (Bloch) waves |
+| `#.NumberOfDiffractedWaves` | Requested number of diffracted (Bloch) waves |
 | `#.ImageWidth` / `#.ImageHeight` | Image size (pixels) |
 | `#.ImageSize(width, height)` | Set the image size (pixels) |
 | `#.ImageResolution` | Image resolution (nm/pixel) |
 | `STEM.AngularResolution` | Angular resolution of the convergent beam (mrad) |
 | `STEM.SliceThickness` | Slice thickness for TDS calculation (nm) |
-| `STEM.HolzBothSides` | Include the higher-order Laue zones on both sides of the zero layer in the beam basis (true/false; default true). The candidate beams are closed under g → −g and the smallest \|g\| shells are taken up to the requested number, so the number of beams and the time stay about the same as the one-sided basis. false = the one-sided basis (mainly the Ewald-sphere side), which underestimates the TDS by a few percent however many beams are used. Not saved |
+| `STEM.HolzBothSides` | Include the higher-order Laue zones on both sides of the zero layer in the beam basis (true/false; default true). The candidate beams are closed under g → −g and each pair (g, −g) is ranked by the sum of the estimated importance of its two beams; the ranking fixes the number of beams in each Laue layer, up to about the requested number. For the same number of beams the calculation can take longer than with the one-sided basis. false = the one-sided basis (mainly the Ewald-sphere side), which underestimates the TDS by a few percent however many beams are used. Not saved |
 | `STEM.TdsKernel` | Experimental. Detector kernel of the TDS calculation: `"local"` (default) or `"midpoint"` (non-local: the detector ring is shifted by the mean momentum of each beam pair, which brings the generation of diffuse electrons in deep layers closer to the physics; the time is about the same. The diffuse electrons are not redistributed after they are generated, so the exit image near 40–85 mrad can move away from a frozen-phonon reference). Not saved |
 | `STEM.Threads` | Maximum number of threads of the STEM calculation (0 = all logical processors; default 0). A positive value caps the parallel work, e.g. when other heavy programs run at the same time; the calculation takes longer, but the image does not change (within round-off). Not saved |
 | `HRTEM.Mode_LinearImage()` | Use the linear-image (quasi-coherent) model |

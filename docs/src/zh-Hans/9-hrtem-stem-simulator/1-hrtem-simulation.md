@@ -105,7 +105,7 @@ $$E_\text{s}(u)=\exp\!\left[-\pi^2\beta^2u^2\left(\Delta f+C_s\lambda^2u^2\right
 选择如何计入部分相干性（β 和焦点展宽 δ）。出射波只针对单一入射方向（束轴）计算；照明发散和能量展宽仅通过下面的包络函数计入。
 
 - **线性图像**（准相干模型） ：计算量小。动力学出射波的每个衍射波 $\psi_g$ 乘以 $\exp[-i\chi(g)]\,E_\text{s}(g)\,E_\text{c}(g)$，并将各波相干叠加：$I(\mathbf{r}) = \left|\sum_g \psi_g\,e^{-i\chi(g)}\,E_\text{s}(g)\,E_\text{c}(g)\,e^{2\pi i\,\mathbf{g}\cdot\mathbf{r}}\right|^2$。当图像以与透射束的干涉为主时（薄样品）是准确的。
-- **透射交叉系数** ：计算量大，但更精确。对每一对束 $(g,h)$ 以互包络（完整的透射交叉系数）求和，适用于会激发许多强衍射波的强散射体。计算量随光阑内束数的平方增长。
+- **透射交叉系数** ：计算量大，但更精确。对每一对束 $(g,h)$ 以互包络求和，适用于会激发许多强衍射波的强散射体。计算量随光阑内束数的平方增长。
 
 详情请参见[附录 A3.2 — HRTEM 成像](../appendix/a3-bloch-wave/hrtem.md)。
 
@@ -143,7 +143,7 @@ $$E_\text{s}(u)=\exp\!\left[-\pi^2\beta^2u^2\left(\Delta f+C_s\lambda^2u^2\right
 
 ![衍射波](../../assets/cap-zh-Hans-auto/FormImageSimulator.splitContainer1.groupBoxSimulation.panelModeOptions.panelImageProperties.groupBoxDiffractedWaves.png)
 
-- Bethe 法（动力学计算）中使用的布洛赫波最大数量，默认为 80。数量越大精度越高，但求解本征值问题需要 $O(N^3)$ 的时间。
+- Bethe 法（动力学计算）中使用的布洛赫波指定数目，默认为 80。数量越大精度越高，但求解本征值问题需要 $O(N^3)$ 的时间。
 
 ---
 

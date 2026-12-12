@@ -872,9 +872,9 @@ through-thickness シリーズ) を生成します。</value>
     <value />
   </data>
   <data name="numericBoxNumOfBlochWave.ToolTip" xml:space="preserve">
-    <value>ベーテ法で使用するブロッホ波の最大数。
+    <value>ベーテ法で使うブロッホ波の指定本数。
 値が大きいほど計算は遅くなり、一般に精度は上がります。個々の値は本数で上下することがあります。
-STEM の ADF/HAADF 像の目安: Si [001]・200 kV (40〜120 mrad) で 80 では約 1.5 %、200 では約 0.5 % ずれます。重い元素・高い角度 (SrTiO₃、64〜200 mrad) では 200 で約 7 %、500 で約 1 % ずれます。単位胞が大きい結晶 (直方輝石など) や、HOLZ の環が検出器の角度に入る結晶 (磁鉄鉱 [001] など) では、1000 以上が要ることがあります。</value>
+既定の値は手早く様子を見るためのものです。HAADF 像の目安 (200 kV・収束半角 25 mrad・80〜200 mrad・晶帯軸) では、像の平均の誤差は、80 本で Si [001] 4 %・SrTiO₃ [001] 22 %、300 本で 2 %・4 %、600 本でどちらも 1 % です。単位胞の大きい結晶では 1000 以上が要ることがあります。</value>
   </data>
   <data name="groupBoxDiffractedWaves.Font" type="System.Drawing.Font, System.Drawing">
     <value>Yu Gothic UI, 9.75pt</value>

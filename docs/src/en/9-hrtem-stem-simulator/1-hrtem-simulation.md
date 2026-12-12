@@ -111,7 +111,7 @@ Selects how partial coherence (β and the focus spread δ) is included. The exit
 
 <!-- 261105Cl コードから起こした修正。別担当がコードと再照合済み (誤りは訂正) (根拠: BetheMethod.cs:GetHRTEMImage (quasiMode)) -->
 - **Linear image** (quasi-coherent model) : computationally cheap. Each diffracted wave $\psi_g$ of the dynamical exit wave is multiplied by $\exp[-i\chi(g)]\,E_\text{s}(g)\,E_\text{c}(g)$ and the waves are summed coherently: $I(\mathbf{r}) = \left|\sum_g \psi_g\,e^{-i\chi(g)}\,E_\text{s}(g)\,E_\text{c}(g)\,e^{2\pi i\,\mathbf{g}\cdot\mathbf{r}}\right|^2$. Accurate when the image is dominated by interference with the transmitted beam (thin specimens).
-- **Transmission cross coefficient** : computationally expensive but more accurate. Every beam pair $(g,h)$ is summed with the mutual envelope (the full transmission cross coefficient), and is the model to use for strong scatterers that excite many strong diffracted waves. The cost grows as the square of the number of beams inside the aperture.
+- **Transmission cross coefficient** : computationally expensive but more accurate. Every beam pair $(g,h)$ is summed with the mutual envelope, and is the model to use for strong scatterers that excite many strong diffracted waves. The cost grows as the square of the number of beams inside the aperture.
 
 For details, see [Appendix A3.2 — HRTEM image formation](../appendix/a3-bloch-wave/hrtem.md).
 
@@ -150,7 +150,7 @@ Sweeping both thickness and defocus produces a row × column matrix of images. <
 <!-- 261105Cl コードから起こした修正。別担当がコードと再照合済み (誤りは訂正) (根拠: FormImageSimulator.resx:groupBoxDiffractedWaves.Text) -->
 ![Diffracted waves](../../assets/cap-en-auto/FormImageSimulator.splitContainer1.groupBoxSimulation.panelModeOptions.panelImageProperties.groupBoxDiffractedWaves.png)
 
-- Maximum number of Bloch waves used in the Bethe method (dynamical calculation), 80 by default. A larger number improves accuracy, but the eigenvalue problem takes $O(N^3)$ time to solve.
+- Requested number of Bloch waves for the Bethe method (dynamical calculation), 80 by default. A larger number improves accuracy, but the eigenvalue problem takes $O(N^3)$ time to solve.
 
 ---
 

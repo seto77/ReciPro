@@ -14,9 +14,9 @@ Condições da GUI: **Fonte de ondas = Elétrons, Óptica = Precessão (elétron
 
 Na PED, o feixe de elétrons é colocado em precessão em um cone ao redor do eixo óptico, e os padrões de difração obtidos para cada direção do feixe sobre o cone de precessão são integrados. Em comparação com a SAED convencional, isso oferece as seguintes vantagens:
 
-- Os efeitos dinâmicos são eliminados por média, produzindo dados de intensidade próximos às razões de intensidade cinemática
+- Os efeitos dinâmicos são reduzidos pela média sobre as direções do feixe, mas não eliminados: as intensidades ainda dependem da espessura e não são intensidades cinemáticas
 - As reflexões de zonas de Laue de ordem superior (HOLZ) são observadas com mais clareza
-- Podem ser obtidos dados de intensidade adequados para análise de estrutura
+- As intensidades costumam ser mais adequadas para análise de estrutura do que as de SAED
 
 ---
 
@@ -46,8 +46,8 @@ Defina a forma e a amostragem do cone de precessão.
 
 | Parâmetro | Descrição | Recomendado |
 |-----------|-------------|-------------|
-| **Âng. prec.** | Ângulo de precessão, isto é, o semiângulo de abertura do cone de precessão (mrad; 0.1–500, padrão 50) <!-- 261106Cl 仕上げ R3 D1: 欄名 Semiângulo → Âng. prec. --> | 10–40 mrad |
-| **Passo** | Número de direções de feixe paralelo amostradas sobre o cone de precessão (2–1080, padrão 36). Valores maiores produzem uma integração mais suave, mas aumentam o tempo de cálculo linearmente | 36–72 |
+| **Âng. prec.** | Ângulo de precessão, isto é, o semiângulo de abertura do cone de precessão (mrad; 0.1–500, padrão 50) <!-- 261106Cl 仕上げ R3 D1: 欄名 Semiângulo → Âng. prec. -->. O padrão de 50 mrad está acima da faixa recomendada; insira o ângulo do seu experimento | 10–40 mrad |
+| **Passo** | Número de direções de feixe paralelo amostradas sobre o cone de precessão (2–1080, padrão 36). Valores maiores produzem uma integração mais suave, mas aumentam o tempo de cálculo linearmente. Amostras espessas precisam de mais direções: em testes com Si e GaAs a 200 kV e 17,5 mrad com 64 e 128 ondas, passar de 32 para 64 direções mudou o conjunto de intensidades em menos de 0,05 % a 20 nm, mas em 7–8 % a 100 nm (diferença L2 relativa, incluindo o feixe direto) | 36–72 |
 
 ---
 
@@ -59,7 +59,7 @@ No momento em que **Precessão (elétrons)** é selecionada, o **Cálculo de int
 
 | Parâmetro | Descrição | Recomendado |
 |-----------|-------------|-------------|
-| **Número de ondas difratadas** | Número de ondas de Bloch incluídas no problema de autovalores (8–1000, padrão 240). Valores maiores produzem intensidades mais precisas, mas o tempo de cálculo cresce como $O(N^3)$ | 50–200 |
+| **Número de ondas difratadas** | Número de ondas de Bloch incluídas no problema de autovalores (8–1000, padrão 240). Valores maiores produzem intensidades mais precisas, mas o tempo de cálculo cresce como $O(N^3)$ | Começar pelo padrão e verificar aumentando-o |
 | **Espessura** | Espessura da amostra usada no cálculo dinâmico (nm; 0.01–10000, padrão 50) | — |
 
 O custo computacional é aproximadamente "número de passos × cálculo de ondas de Bloch por direção". Para detalhes do cálculo dinâmico, consulte [Cálculo dinâmico (método de ondas de Bloch)](../appendix/a3-bloch-wave/calculation.md).
@@ -86,9 +86,9 @@ Controla como cada ponto de difração é desenhado.
 | Característica | SAED | PED |
 |---------|------|-----|
 | Feixe | Paralelo, fixo | Em precessão (varredura cônica) |
-| Efeitos dinâmicos | Grandes | Eliminados por média, menores |
+| Efeitos dinâmicos | Grandes | Reduzidos pela média, mas não eliminados |
 | Reflexões HOLZ | Fracas | Aparecem fortemente |
-| Confiabilidade da intensidade | Pode ser insuficiente para análise de estrutura | Adequada para análise de estrutura |
+| Confiabilidade da intensidade | Pode ser insuficiente para análise de estrutura | Muitas vezes mais adequada para análise de estrutura do que a de SAED |
 | Tempo de cálculo | Curto | Longo |
 
 ---

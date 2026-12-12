@@ -1241,10 +1241,13 @@ deficiente = colore negativo). «source-loss
 unbalanced»: in questa versione l'assorbimento e la
 sorgente diffusa non derivano dallo stesso kernel di
 diffusione, quindi sono significative solo le forme
-relative dei profili e i segni eccesso/deficiente.
-«B→0.5»: agli atomi con fattore B nullo è stato
-sostituito un B isotropo predefinito di 0,5 Å² (0,005
-nm²).</value>
+relative dei profili; considerare l'asimmetria
+eccesso/deficiente delle bande deboli solo come
+indicazione. «B→0.5 in source»: per gli atomi il cui B
+non è impostato o è praticamente nullo, B = 0,5 Å²
+(0,005 nm²) è usato solo nella sorgente diffusa;
+l'assorbimento durante la propagazione mantiene il
+valore originale.</value>
   </data>
   <data name="colorControlKikuchiLine.FooterText" xml:space="preserve">
     <value>Colore delle linee di Kikuchi</value>

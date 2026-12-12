@@ -1,6 +1,6 @@
 # Formação da imagem HRTEM
 
-A imagem HRTEM é formada a partir da função de onda na superfície de saída — os coeficientes de transmissão $T_{\mathbf g}$ obtidos do [núcleo dinâmico](calculation.md) —, fazendo-a passar pela lente objetiva. O ReciPro oferece dois modelos: a rápida aproximação **quase coerente** e o modelo mais rigoroso do **coeficiente cruzado de transmissão (TCC)**. Veja também a página de GUI do [Simulador HRTEM](../../9-hrtem-stem-simulator/1-hrtem-simulation.md).
+A imagem HRTEM é formada a partir da função de onda na superfície de saída — os coeficientes de transmissão $T_{\mathbf g}$ obtidos do [núcleo dinâmico](calculation.md) —, fazendo-a passar pela lente objetiva. O ReciPro oferece dois modelos: a rápida aproximação **quase coerente** e o modelo do **coeficiente cruzado de transmissão (TCC)**, que mantém a interferência entre todos os pares de feixes. Veja também a página de GUI do [Simulador HRTEM](../../9-hrtem-stem-simulator/1-hrtem-simulation.md).
 
 ---
 
@@ -47,7 +47,7 @@ $$E_c(\mathbf u) = \exp\!\left[-\tfrac{1}{2}\left(\pi\lambda\Delta_0\, u^2\right
 
 ## Modelo do coeficiente cruzado de transmissão (TCC)
 
-O tratamento rigoroso da coerência parcial: cada par de feixes $(\mathbf g, \mathbf h)$ interfere por meio do coeficiente cruzado de transmissão.
+Este modelo trata a coerência parcial de cada par de feixes $(\mathbf g, \mathbf h)$, que interfere por meio do coeficiente cruzado de transmissão. Os dois envelopes são multiplicados; assim, despreza-se o acoplamento entre a dispersão de foco e a dispersão angular da iluminação, bem como o efeito desta última na borda da abertura da objetiva.
 
 $$I(\mathbf R) = \sum_{\mathbf g}\sum_{\mathbf h} T_{\mathbf g}\,T_{\mathbf h}^{*}\,\exp\!\left[2\pi i(\mathbf G-\mathbf H)\cdot\mathbf R\right]\mathrm{TCC}(\mathbf K+\mathbf G,\ \mathbf K+\mathbf H)$$
 

@@ -1243,10 +1243,12 @@ opacidade (excesso = cor positiva, deficiente = cor
 negativa). «source-loss unbalanced»: nesta versão a
 absorção e a fonte difusa não derivam do mesmo núcleo
 de espalhamento, por isso só são significativas as
-formas relativas dos perfis e os sinais
-excesso/deficiente. «B→0.5»: foi substituído um B
-isotrópico padrão de 0,5 Å² (0,005 nm²) nos átomos cujo
-fator B é zero.</value>
+formas relativas dos perfis; considere a assimetria
+excesso/deficiente das bandas fracas apenas como
+indicação. «B→0.5 in source»: para átomos cujo B não
+está definido ou é praticamente nulo, B = 0,5 Å² (0,005
+nm²) é usado apenas na fonte difusa; a absorção durante
+a propagação mantém o valor original.</value>
   </data>
   <data name="colorControlKikuchiLine.FooterText" xml:space="preserve">
     <value>Cor das linhas de Kikuchi</value>

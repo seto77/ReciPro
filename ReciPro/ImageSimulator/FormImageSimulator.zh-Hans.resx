@@ -528,14 +528,14 @@
     <value>模拟图像的分辨率（pm/像素）</value>
   </data>
   <data name="numericBoxNumOfBlochWave.ToolTip" xml:space="preserve">
-    <value>贝特法中使用的布洛赫波的最大数量。
+    <value>贝特法所请求的布洛赫波数目。
 数值越大，计算越慢，精度一般越高；个别数值可能随数目增减而升降。
-STEM ADF/HAADF 像的参考：Si [001]、200 kV（40～120 mrad）时，80 个偏差约 1.5 %，200 个约 0.5 %；重元素且检测器角度高时（SrTiO₃，64～200 mrad），200 个偏差约 7 %，500 个约 1 %。晶胞较大的晶体（如斜方辉石）或 HOLZ 环落在检测器角度范围内的晶体（如磁铁矿 [001]）可能需要 1000 个以上。</value>
+默认值用于快速查看。HAADF 像的参考（200 kV、会聚半角 25 mrad、80～200 mrad、晶带轴）：像平均值的误差在 80 个束时为 Si [001] 4 %、SrTiO₃ [001] 22 %，300 个束时为 2 % 和 4 %，600 个束时均为 1 %。晶胞较大的晶体可能需要 1000 个以上。</value>
   </data>
   <data name="numericBoxNumOfBlochWave.ToolTip1" xml:space="preserve">
-    <value>贝特法中使用的布洛赫波的最大数量。
+    <value>贝特法所请求的布洛赫波数目。
 数值越大，计算越慢，精度一般越高；个别数值可能随数目增减而升降。
-STEM ADF/HAADF 像的参考：Si [001]、200 kV（40～120 mrad）时，80 个偏差约 1.5 %，200 个约 0.5 %；重元素且检测器角度高时（SrTiO₃，64～200 mrad），200 个偏差约 7 %，500 个约 1 %。晶胞较大的晶体（如斜方辉石）或 HOLZ 环落在检测器角度范围内的晶体（如磁铁矿 [001]）可能需要 1000 个以上。</value>
+默认值用于快速查看。HAADF 像的参考（200 kV、会聚半角 25 mrad、80～200 mrad、晶带轴）：像平均值的误差在 80 个束时为 Si [001] 4 %、SrTiO₃ [001] 22 %，300 个束时为 2 % 和 4 %，600 个束时均为 1 %。晶胞较大的晶体可能需要 1000 个以上。</value>
   </data>
   <data name="numericBoxSTEM_DetectorOuterAngle.ToolTip" xml:space="preserve">
     <value>环形 STEM 探测器的外收集半角（mrad）；

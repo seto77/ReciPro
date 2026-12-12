@@ -105,7 +105,7 @@ Limita le onde diffratte che attraversano l'apertura obiettivo. Il calcolo delle
 Seleziona come viene inclusa la coerenza parziale (β e la dispersione del fuoco δ). L'onda uscente è calcolata per un'unica direzione di incidenza (l'asse del fascio); la divergenza dell'illuminazione e la dispersione in energia intervengono solo attraverso le funzioni di inviluppo indicate sotto.
 
 - **Immagine lineare** (modello quasi coerente) : calcolo poco costoso. Ciascuna onda diffratta $\psi_g$ dell'onda uscente dinamica viene moltiplicata per $\exp[-i\chi(g)]\,E_\text{s}(g)\,E_\text{c}(g)$ e le onde vengono sommate in modo coerente: $I(\mathbf{r}) = \left|\sum_g \psi_g\,e^{-i\chi(g)}\,E_\text{s}(g)\,E_\text{c}(g)\,e^{2\pi i\,\mathbf{g}\cdot\mathbf{r}}\right|^2$. È accurato quando l'immagine è dominata dall'interferenza con il fascio trasmesso (campioni sottili).
-- **Coef. trasmiss. incr.** (coefficiente di trasmissione incrociato) : calcolo costoso ma più accurato. Ogni coppia di fasci $(g,h)$ viene sommata con l'inviluppo mutuo (il coefficiente di trasmissione incrociato completo); è il modello da usare per diffusori forti che eccitano molte onde diffratte intense. Il costo cresce come il quadrato del numero di fasci all'interno dell'apertura.
+- **Coef. trasmiss. incr.** (coefficiente di trasmissione incrociato) : calcolo costoso ma più accurato. Ogni coppia di fasci $(g,h)$ viene sommata con l'inviluppo mutuo; è il modello da usare per diffusori forti che eccitano molte onde diffratte intense. Il costo cresce come il quadrato del numero di fasci all'interno dell'apertura.
 
 Per i dettagli, vedere [Appendice A3.2 — Formazione dell'immagine HRTEM](../appendix/a3-bloch-wave/hrtem.md).
 
@@ -143,7 +143,7 @@ Facendo variare sia lo spessore sia il defocus si ottiene una matrice di immagin
 
 ![Onde](../../assets/cap-it-auto/FormImageSimulator.splitContainer1.groupBoxSimulation.panelModeOptions.panelImageProperties.groupBoxDiffractedWaves.png)
 
-- Numero massimo di onde di Bloch utilizzate nel metodo di Bethe (calcolo dinamico), 80 per impostazione predefinita. Un numero maggiore migliora l'accuratezza, ma la risoluzione del problema agli autovalori richiede un tempo $O(N^3)$.
+- Numero richiesto di onde di Bloch per il metodo di Bethe (calcolo dinamico), 80 per impostazione predefinita. Un numero maggiore migliora l'accuratezza, ma la risoluzione del problema agli autovalori richiede un tempo $O(N^3)$.
 
 ---
 

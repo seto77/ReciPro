@@ -283,13 +283,13 @@ ReciPro.StructureViewer.Export3DModel('D:/print/NaCl_edges.stl', maxSizeInMM=60,
 
 | 属性 / 函数 | 说明 |
 |---------------------|-------------|
-| `#.NumberOfDiffractedWaves` | 衍射（布洛赫）波的最大数目 |
+| `#.NumberOfDiffractedWaves` | 衍射（布洛赫）波的指定数目 |
 | `#.ImageWidth` / `#.ImageHeight` | 图像尺寸（像素） |
 | `#.ImageSize(width, height)` | 设置图像尺寸（像素） |
 | `#.ImageResolution` | 图像分辨率 (nm/pixel) |
 | `STEM.AngularResolution` | 会聚束的角分辨率 (mrad) |
 | `STEM.SliceThickness` | TDS 计算的切片厚度 (nm) |
-| `STEM.HolzBothSides` | 在衍射束基组中加入零层两侧的高阶劳厄带 (HOLZ)（true/false，默认 true）。候选束在 g → −g 下闭合，并从 \|g\| 最小的壳层取到指定的数目，因此束数和计算时间与单侧基组大致相同。false 为单侧基组（主要是埃瓦尔德球一侧），无论用多少束，TDS 都会偏低几个百分点。不保存 |
+| `STEM.HolzBothSides` | 在衍射束基组中加入零层两侧的高阶劳厄带 (HOLZ)（true/false，默认 true）。候选束在 g → −g 下闭合并对每一对（g，−g）按两束估计重要度之和排序，由此决定各劳厄层的束数，总数约为指定的数目。束数相同时，计算时间可能比单侧基组更长。false 为单侧基组（主要是埃瓦尔德球一侧），无论用多少束，TDS 强度都会相对偏低百分之几。不保存 |
 | `STEM.TdsKernel` | 实验性。TDS 计算的探测器核：`"local"`（局域，默认）或 `"midpoint"`（中点，非局域：将探测器环按每对束的平均动量平移，使深层中漫散射电子的产生更接近物理；耗时与局域核大致相同。漫散射电子产生后不再重新分配，因此 40–85 mrad 附近的出射像可能偏离冻结声子的参考）。不保存 |
 | `STEM.Threads` | STEM 计算使用的线程数上限（0 = 全部逻辑处理器，默认 0）。正值限制并行计算，例如与其他繁重程序同时运行时；计算耗时变长，但像不变（在舍入误差范围内）。不保存 |
 | `HRTEM.Mode_LinearImage()` | 使用线性成像（准相干）模型 |

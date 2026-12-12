@@ -14,9 +14,9 @@ GUI conditions: **Wave source = Electron, Optics = Precession (electron), Intens
 
 In PED the electron beam is precessed in a cone around the optic axis, and the diffraction patterns obtained for each beam direction on the precession cone are integrated. Compared with conventional SAED, this offers the following advantages:
 
-- Dynamical effects are averaged out, yielding intensity data close to kinematical intensity ratios
+- Dynamical effects are reduced by averaging over the beam directions, but not removed: the intensities still depend on thickness and are not kinematical intensities
 - Higher-order Laue zone (HOLZ) reflections are observed more clearly
-- Intensity data suitable for structure analysis can be obtained
+- The intensities are often better suited to structure analysis than SAED intensities
 
 ---
 
@@ -47,8 +47,8 @@ Set the shape and sampling of the precession cone.
 <!-- 261105Cl コードから起こした修正。別担当がコードと再照合済み (誤りは訂正) (根拠: FormDiffractionSimulator.Designer.cs:numericBoxPED_Semiangle, numericBoxPED_Step) -->
 | Parameter | Description | Recommended |
 |-----------|-------------|-------------|
-| **Prec. angle** | Precession angle, i.e. the half-apex angle of the precession cone (mrad; 0.1–500, default 50) <!-- 261106Cl 仕上げ R3 D1: 欄名 Semi-angle → Prec. angle --> | 10–40 mrad |
-| **Step** | Number of parallel-beam directions sampled on the precession cone (2–1080, default 36). Larger values give smoother integration but increase the computation time linearly | 36–72 |
+| **Prec. angle** | Precession angle, i.e. the half-apex angle of the precession cone (mrad; 0.1–500, default 50) <!-- 261106Cl 仕上げ R3 D1: 欄名 Semi-angle → Prec. angle -->. The default of 50 mrad lies above the recommended range; enter the angle of your experiment | 10–40 mrad |
+| **Step** | Number of parallel-beam directions sampled on the precession cone (2–1080, default 36). Larger values give smoother integration but increase the computation time linearly. Thick specimens need more directions: in tests on Si and GaAs at 200 kV and 17.5 mrad with 64 and 128 waves, going from 32 to 64 directions changed the set of intensities by less than 0.05 % at 20 nm but by 7–8 % at 100 nm (relative L2 difference including the direct beam) | 36–72 |
 
 ---
 
@@ -61,7 +61,7 @@ The moment **Precession (electron)** is selected, **Intensity calculation** is f
 <!-- 261105Cl コードから起こした修正。別担当がコードと再照合済み (誤りは訂正) (根拠: FormDiffractionSimulator.Designer.cs:numericBoxNumOfBlochWave, numericBoxThickness) -->
 | Parameter | Description | Recommended |
 |-----------|-------------|-------------|
-| **Diffracted waves** | Number of Bloch waves included in the eigenvalue problem (8–1000, default 240). Larger values give more accurate intensities but the computation time grows as $O(N^3)$ | 50–200 |
+| **Diffracted waves** | Number of Bloch waves included in the eigenvalue problem (8–1000, default 240). Larger values give more accurate intensities but the computation time grows as $O(N^3)$ | Start from the default and check by raising it |
 | **Thickness** | Specimen thickness used in the dynamical calculation (nm; 0.01–10000, default 50) | — |
 
 The computational cost is roughly "number of steps × Bloch-wave calculation per direction". For details of the dynamical calculation, see [Dynamical calculation (Bloch-wave method)](../appendix/a3-bloch-wave/calculation.md).
@@ -90,7 +90,7 @@ Controls how each diffraction spot is drawn.
 | Beam | Parallel, fixed | Precessing (cone scan) |
 | Dynamical effects | Large | Averaged, smaller |
 | HOLZ reflections | Weak | Appear strongly |
-| Intensity reliability | May be insufficient for structure analysis | Suitable for structure analysis |
+| Intensity reliability | May be insufficient for structure analysis | Often better suited to structure analysis than SAED |
 | Computation time | Short | Long |
 
 ---

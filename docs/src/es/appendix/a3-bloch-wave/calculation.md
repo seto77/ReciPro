@@ -157,7 +157,9 @@ $$R_{\mathbf g}=|\mathbf g|\,Q_{\mathbf g}^{\,2}$$
 
 y los haces con menor $R_{\mathbf g}$ se incluyen primero. Esto favorece los haces con vectores de la red recíproca cortos que, además, están cerca de la esfera de Ewald.
 
-En los cálculos prácticos, es importante comprobar cuánto cambia la intensidad o la imagen al aumentar el número máximo de ondas de Bloch. Las condiciones intensas de eje de zona y los patrones CBED con detalle de líneas HOLZ pueden requerir varios cientos de haces, mientras que las condiciones fuera del eje de zona pueden converger con menos haces.
+La ordenación se aplica a un conjunto limitado de candidatos: como máximo unas $8N$ reflexiones que cumplen una condición de cercanía a la esfera de Ewald, recogidas desde el origen hacia fuera. Los $N$ haces incluyen el haz incidente, y los haces equivalentes del final de la lista se toman juntos, por lo que el número puede superar $N$. Aumentar $N$ eleva el límite del número de candidatos, pero no relaja la condición de cercanía, de modo que comparar distintos $N$ no muestra el efecto de esa condición. Describir el mismo cristal con otra celda (por ejemplo, una celda F como P1) cambia tanto la condición como la búsqueda, y puede cambiar la base. STEM usa otra regla; véase [9.2. Simulación STEM](../../9-hrtem-stem-simulator/2-stem-simulation.md).
+
+En los cálculos prácticos, es importante comprobar cuánto cambia la intensidad o la imagen al aumentar el número solicitado de ondas de Bloch. Las condiciones intensas de eje de zona y los patrones CBED con detalle de líneas HOLZ pueden requerir varios cientos de haces, mientras que las condiciones fuera del eje de zona pueden converger con menos haces.
 
 ---
 

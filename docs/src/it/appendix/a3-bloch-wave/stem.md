@@ -76,7 +76,7 @@ $$N=\left\lceil\frac{2\alpha\times1.05}{\Delta\alpha}\right\rceil$$
 
 cosicché il numero di direzioni, e quindi di problemi agli autovalori da risolvere, cresce come $N^{2}$. Questa griglia non ha nulla a che vedere con il numero di punti di scansione: discretizza le *direzioni all'interno della sonda*, non le *posizioni della sonda*.
 
-È inoltre l'unica sorgente del residuo hermitiano descritto sopra, il che rende quel residuo un comodo indicatore di convergenza. I valori seguenti sono stati misurati per SrTiO₃ [001] a 200 kV con $\alpha=25$ mrad, 128 fasci e 32×32 punti di scansione. Il «residuo» è $\max_{\mathbf q}\lvert I(\mathbf q)-I(-\mathbf q)^{*}\rvert$ rapportato a $I(\mathbf 0)$, e le ultime due colonne danno lo schiarimento che la somma in modulo avrebbe aggiunto al pixel più luminoso.
+È inoltre l'unica sorgente del residuo hermitiano descritto sopra, il che rende quel residuo un comodo indicatore di convergenza. I valori seguenti sono stati misurati per SrTiO₃ [001] a 200 kV con $\alpha=25$ mrad, 128 fasci e 32×32 punti di scansione (misurati con una base di fasci precedente). Il «residuo» è $\max_{\mathbf q}\lvert I(\mathbf q)-I(-\mathbf q)^{*}\rvert$ rapportato a $I(\mathbf 0)$, e le ultime due colonne danno lo schiarimento che la somma in modulo avrebbe aggiunto al pixel più luminoso.
 
 | $N$ | Direzioni | Residuo elastico | Residuo TDS | Bias di modulo, elastico | Bias di modulo, TDS |
 |----:|-----------:|-----------------:|-------------:|------------------------:|--------------------:|
@@ -125,6 +125,8 @@ Il potenziale di assorbimento può essere trattato in due modi principali.
 | Forma non locale | Utilizza $U'(\mathbf r,\mathbf r')$ o elementi di matrice $U'_{\mathbf g,\mathbf h}$ che dipendono da coppie di onde entranti e uscenti. | Più accurata per rivelatori stretti, elementi pesanti o basse tensioni di accelerazione, ma molto più onerosa. |
 
 Nell'approssimazione locale, gli elementi di matrice possono essere valutati a partire da differenze di vettori reciproci come $U'_{\mathbf g-\mathbf h}$. Nella forma non locale, ogni coppia $(\mathbf g,\mathbf h)$ richiede una propria integrazione angolare, per cui il costo cresce rapidamente con il numero di fasci.
+
+Per impostazione predefinita, il segnale TDS del rivelatore anulare usa un'approssimazione locale del nucleo del rivelatore. In prove con pochi fasci (32), a 30 nm e con convergenza di 15 mrad, la media dell'immagine si scostava da un calcolo con il nucleo non locale completo da −7 a −11 % per Si e Au a 200 kV e di +38 % per Au a 20 kV. Il riferimento non era a convergenza rispetto alle direzioni del fascio, quindi questi numeri indicano solo il segno e l'entità. Tenerne conto quando si usano intensità HAADF assolute.
 
 ---
 

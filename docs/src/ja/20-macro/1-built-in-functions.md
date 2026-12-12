@@ -307,13 +307,13 @@ ReciPro.StructureViewer.Export3DModel('D:/print/NaCl_edges.stl', maxSizeInMM=60,
 
 | プロパティ/関数 | 説明 |
 |----------------|------|
-| `#.NumberOfDiffractedWaves` | 計算に取り入れる回折波(ブロッホ波)の最大数 |
+| `#.NumberOfDiffractedWaves` | 計算に取り入れる回折波(ブロッホ波)の指定本数 |
 | `#.ImageWidth` / `#.ImageHeight` | 画像サイズ (pixel) |
 | `#.ImageSize(width, height)` | 画像サイズを設定 (pixel) |
 | `#.ImageResolution` | 画像解像度 (nm/pixel) |
 | `STEM.AngularResolution` | 収束ビームの角度分解能 (mrad) |
 | `STEM.SliceThickness` | TDS計算用のスライス厚さ (nm) |
-| `STEM.HolzBothSides` | ビームの基底に、0 層の両側の高次ラウエ帯 (HOLZ) を入れる (true/false、既定は true)。候補のビームを g → −g で閉じ、\|g\| の小さい殻から指定の数まで採るので、ビームの数と時間は片側の基底とほぼ同じ。false は片側の基底 (主にエワルド球の側) で、ビームの数を増やしても TDS が数 % 小さく出る。保存しない |
+| `STEM.HolzBothSides` | ビームの基底に、0 層の両側の高次ラウエ帯 (HOLZ) を入れる (true/false、既定は true)。候補のビームを g → −g で閉じ、g と −g の組ごとに、見積もった重要度の和で順位をつけて、ほぼ指定の数になるように各ラウエ層の本数を決める。同じ本数でも、計算の時間は片側の基底より長くなることがある。false は片側の基底 (主にエワルド球の側) で、ビームの数を増やしても TDS が数 % 小さく出る。保存しない |
 | `STEM.TdsKernel` | 実験的。TDS の計算の検出器の核: `"local"` (局所、既定) または `"midpoint"` (中点・非局所。検出器の環を各ビームの組の平均の運動量だけずらし、深い層での散漫な電子の生成を物理に近づける。時間は局所とほぼ同じ。生成の後の散漫な電子の再分配は扱わないので、40–85 mrad あたりの出口の像は frozen-phonon の参照から離れることがある)。保存しない |
 | `STEM.Threads` | STEM の計算で使う並列の本数の上限 (0 = 全 CPU、既定は 0)。正の値で並列を抑える (ほかの重い計算と同時に走らせるときなど)。時間は延びるが、像は変わらない (丸め誤差の範囲)。保存しない |
 | `HRTEM.Mode_LinearImage()` | 線形像（準コヒーレント）モデルを使用 |

@@ -1691,9 +1691,12 @@ positive color, deficient = negative color).
 "source-loss unbalanced": in this version the
 absorption and the diffuse source are not derived from
 the same scattering kernel, so only relative profile
-shapes and excess/deficient signs are meaningful.
-"B→0.5": a default isotropic B of 0.5 Å² (0.005 nm²)
-was substituted for atoms whose B factor is zero.</value>
+shapes are meaningful; treat the excess/deficient
+asymmetry of weak bands as a guide only. "B→0.5 in
+source": for atoms whose B is unset or practically
+zero, B = 0.5 Å² (0.005 nm²) is used in the diffuse
+source only; the absorption during propagation keeps
+the original value.</value>
   </data>
   <data name="&gt;&gt;labelKikuchiNotice.Name" xml:space="preserve">
     <value>labelKikuchiNotice</value>

@@ -2354,7 +2354,8 @@ public partial class FormDiffractionSimulator : FormBase
         //(実測 Segoe UI 7pt / ラベル 247px: 最長ケース "…(99 bands, B→0.5)" が収まる)。
         //B の単位 Å² はラベルから落としたぶんツールチップ側で補っている
         var bands = kikuchiBandCount < 0 ? "" :
-            $" ({kikuchiBandCount}{Crystallography.Localization.Loc(en: " bands", ja: " バンド")}{(kikuchiUsedDefaultBiso ? ", B→0.5" : "")})";
+            //$" ({kikuchiBandCount}{Crystallography.Localization.Loc(en: " bands", ja: " バンド")}{(kikuchiUsedDefaultBiso ? ", B→0.5" : "")})"; // 261212Cl 変更前
+            $" ({kikuchiBandCount}{Crystallography.Localization.Loc(en: " bands", ja: " バンド")}{(kikuchiUsedDefaultBiso ? Crystallography.Localization.Loc(en: ", B→0.5 in source", ja: ", 源の B→0.5") : "")})"; // 261212Cl 変更: 代用は散漫散乱の源だけ (吸収は元の B)。"…(999 bands, B→0.5 in source)" は実測 238 px で 247 px に収まる
         labelKikuchiNotice.Text = Crystallography.Localization.Loc(
             en: "source-loss unbalanced", ja: "源と吸収が非整合") + bands;
     }

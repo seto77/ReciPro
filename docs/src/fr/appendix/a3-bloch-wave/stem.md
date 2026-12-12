@@ -76,7 +76,7 @@ $$N=\left\lceil\frac{2\alpha\times1.05}{\Delta\alpha}\right\rceil$$
 
 de sorte que le nombre de directions, et donc de problèmes aux valeurs propres à résoudre, croît comme $N^{2}$. Cette grille est sans rapport avec le nombre de points de balayage : elle discrétise les *directions à l'intérieur de la sonde*, et non les *positions de la sonde*.
 
-Elle est aussi la seule source du résidu hermitien décrit plus haut, ce qui fait de ce résidu un indicateur de convergence commode. Les valeurs suivantes ont été mesurées pour SrTiO₃ [001] à 200 kV avec $\alpha=25$ mrad, 128 faisceaux et 32×32 points de balayage. Le « résidu » est $\max_{\mathbf q}\lvert I(\mathbf q)-I(-\mathbf q)^{*}\rvert$ rapporté à $I(\mathbf 0)$, et les deux dernières colonnes donnent l'éclaircissement que la somme en module aurait ajouté au pixel le plus brillant.
+Elle est aussi la seule source du résidu hermitien décrit plus haut, ce qui fait de ce résidu un indicateur de convergence commode. Les valeurs suivantes ont été mesurées pour SrTiO₃ [001] à 200 kV avec $\alpha=25$ mrad, 128 faisceaux et 32×32 points de balayage (mesures faites avec une base de faisceaux antérieure). Le « résidu » est $\max_{\mathbf q}\lvert I(\mathbf q)-I(-\mathbf q)^{*}\rvert$ rapporté à $I(\mathbf 0)$, et les deux dernières colonnes donnent l'éclaircissement que la somme en module aurait ajouté au pixel le plus brillant.
 
 | $N$ | Directions | Résidu élastique | Résidu TDS | Biais de module, élastique | Biais de module, TDS |
 |----:|-----------:|-----------------:|-------------:|------------------------:|--------------------:|
@@ -125,6 +125,8 @@ Le potentiel d'absorption peut être traité de deux manières principales.
 | Forme non locale | Utilise $U'(\mathbf r,\mathbf r')$ ou des éléments de matrice $U'_{\mathbf g,\mathbf h}$ qui dépendent de paires d'ondes entrantes et sortantes. | Plus précise pour les détecteurs étroits, les éléments lourds ou les faibles tensions d'accélération, mais nettement plus coûteuse. |
 
 Dans l'approximation locale, les éléments de matrice peuvent être évalués à partir de différences de vecteurs réciproques telles que $U'_{\mathbf g-\mathbf h}$. Dans la forme non locale, chaque paire $(\mathbf g,\mathbf h)$ requiert sa propre intégration angulaire, de sorte que le coût croît rapidement avec le nombre de faisceaux.
+
+Par défaut, le signal TDS du détecteur annulaire utilise une approximation locale du noyau de détection. Dans des essais avec peu de faisceaux (32), à 30 nm et avec une convergence de 15 mrad, la moyenne de l'image s'écartait d'un calcul avec le noyau non local complet de −7 à −11 % pour Si et Au à 200 kV et de +38 % pour Au à 20 kV. La référence n'était pas convergée selon les directions du faisceau ; ces chiffres n'indiquent donc que le signe et l'ordre de grandeur. Tenez-en compte lorsque vous utilisez des intensités HAADF absolues.
 
 ---
 

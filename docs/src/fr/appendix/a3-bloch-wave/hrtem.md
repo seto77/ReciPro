@@ -1,6 +1,6 @@
 # Formation de l'image HRTEM
 
-L'image HRTEM se forme à partir de la fonction d'onde à la surface de sortie — les coefficients de transmission $T_{\mathbf g}$ issus du [cœur dynamique](calculation.md) — en la faisant passer à travers la lentille objectif. ReciPro propose deux modèles : l'approximation rapide **quasi-cohérente** et le modèle plus rigoureux du **coefficient de transmission croisé (TCC)**. Voir aussi la page de l'interface [Simulateur HRTEM](../../9-hrtem-stem-simulator/1-hrtem-simulation.md).
+L'image HRTEM se forme à partir de la fonction d'onde à la surface de sortie — les coefficients de transmission $T_{\mathbf g}$ issus du [cœur dynamique](calculation.md) — en la faisant passer à travers la lentille objectif. ReciPro propose deux modèles : l'approximation rapide **quasi-cohérente** et le modèle du **coefficient de transmission croisé (TCC)**, qui conserve l'interférence entre toutes les paires de faisceaux. Voir aussi la page de l'interface [Simulateur HRTEM](../../9-hrtem-stem-simulator/1-hrtem-simulation.md).
 
 ---
 
@@ -47,7 +47,7 @@ $$E_c(\mathbf u) = \exp\!\left[-\tfrac{1}{2}\left(\pi\lambda\Delta_0\, u^2\right
 
 ## Modèle du coefficient de transmission croisé (TCC)
 
-Le traitement rigoureux de la cohérence partielle : chaque paire de faisceaux $(\mathbf g, \mathbf h)$ interfère par l'intermédiaire du coefficient de transmission croisé.
+Ce modèle traite la cohérence partielle de chaque paire de faisceaux $(\mathbf g, \mathbf h)$, qui interfère par l'intermédiaire du coefficient de transmission croisé. Les deux enveloppes sont multipliées ; le couplage entre l'étalement de la mise au point et l'étalement angulaire de l'illumination est donc négligé, de même que l'effet de ce dernier au bord du diaphragme d'objectif.
 
 $$I(\mathbf R) = \sum_{\mathbf g}\sum_{\mathbf h} T_{\mathbf g}\,T_{\mathbf h}^{*}\,\exp\!\left[2\pi i(\mathbf G-\mathbf H)\cdot\mathbf R\right]\mathrm{TCC}(\mathbf K+\mathbf G,\ \mathbf K+\mathbf H)$$
 

@@ -283,13 +283,13 @@ Ces trois classes de simulation d'image partagent de nombreux membres. Pour évi
 
 | Propriété / Fonction | Description |
 |---------------------|-------------|
-| `#.NumberOfDiffractedWaves` | Nombre maximal d'ondes diffractées (de Bloch) |
+| `#.NumberOfDiffractedWaves` | Nombre demandé d'ondes diffractées (de Bloch) |
 | `#.ImageWidth` / `#.ImageHeight` | Taille de l'image (pixels) |
 | `#.ImageSize(width, height)` | Définir la taille de l'image (pixels) |
 | `#.ImageResolution` | Résolution de l'image (nm/pixel) |
 | `STEM.AngularResolution` | Résolution angulaire du faisceau convergent (mrad) |
 | `STEM.SliceThickness` | Épaisseur de tranche pour le calcul TDS (nm) |
-| `STEM.HolzBothSides` | Inclut dans la base de faisceaux les zones de Laue d’ordre supérieur des deux côtés de la couche zéro (true/false ; true par défaut). Les faisceaux candidats sont fermés sous g → −g et les couches de plus petit \|g\| sont prises jusqu’au nombre demandé, de sorte que le nombre de faisceaux et le temps restent à peu près ceux de la base d’un seul côté. false = base d’un seul côté (surtout le côté de la sphère d’Ewald), qui sous-estime le TDS de quelques pour cent quel que soit le nombre de faisceaux. Non enregistré |
+| `STEM.HolzBothSides` | Inclut dans la base de faisceaux les zones de Laue d’ordre supérieur des deux côtés de la couche zéro (true/false ; true par défaut). Les faisceaux candidats sont fermés sous g → −g et chaque paire (g, −g) est classée selon la somme de l’importance estimée de ses deux faisceaux ; ce classement fixe le nombre de faisceaux de chaque couche de Laue, jusqu’à environ le nombre demandé. À nombre de faisceaux égal, le calcul peut être plus long qu’avec la base d’un seul côté. false = base d’un seul côté (surtout le côté de la sphère d’Ewald), qui sous-estime le TDS de quelques pour cent quel que soit le nombre de faisceaux. Non enregistré |
 | `STEM.TdsKernel` | Expérimental. Noyau de détecteur du calcul TDS : `"local"` (par défaut) ou `"midpoint"` (non local : l’anneau du détecteur est décalé de l’impulsion moyenne de chaque paire de faisceaux, ce qui rapproche de la physique la génération des électrons diffus dans les couches profondes ; le temps est à peu près le même. Les électrons diffus ne sont pas redistribués après leur génération, de sorte que l’image de sortie vers 40–85 mrad peut s’écarter d’une référence en phonons gelés). Non enregistré |
 | `STEM.Threads` | Nombre maximal de threads du calcul STEM (0 = tous les processeurs logiques ; 0 par défaut). Une valeur positive limite le travail en parallèle, par exemple lorsque d’autres programmes lourds tournent en même temps ; le calcul prend plus de temps, mais l’image ne change pas (aux erreurs d’arrondi près). Non enregistré |
 | `HRTEM.Mode_LinearImage()` | Utiliser le modèle d'image linéaire (quasi-cohérent) |

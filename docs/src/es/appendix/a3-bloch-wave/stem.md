@@ -76,7 +76,7 @@ $$N=\left\lceil\frac{2\alpha\times1.05}{\Delta\alpha}\right\rceil$$
 
 de modo que el número de direcciones, y por tanto de problemas de autovalores a resolver, crece como $N^{2}$. Esta rejilla no tiene relación con el número de puntos de barrido: discretiza las *direcciones dentro de la sonda*, no las *posiciones de la sonda*.
 
-Es además la única fuente del residuo hermítico descrito arriba, lo que convierte a ese residuo en un cómodo indicador de convergencia. Los valores siguientes se midieron para SrTiO₃ [001] a 200 kV con $\alpha=25$ mrad, 128 haces y 32×32 puntos de barrido. El «residuo» es $\max_{\mathbf q}\lvert I(\mathbf q)-I(-\mathbf q)^{*}\rvert$ relativo a $I(\mathbf 0)$, y las dos últimas columnas dan el aclarado que la suma en módulo habría añadido al píxel más brillante.
+Es además la única fuente del residuo hermítico descrito arriba, lo que convierte a ese residuo en un cómodo indicador de convergencia. Los valores siguientes se midieron para SrTiO₃ [001] a 200 kV con $\alpha=25$ mrad, 128 haces y 32×32 puntos de barrido (medidos con una base de haces anterior). El «residuo» es $\max_{\mathbf q}\lvert I(\mathbf q)-I(-\mathbf q)^{*}\rvert$ relativo a $I(\mathbf 0)$, y las dos últimas columnas dan el aclarado que la suma en módulo habría añadido al píxel más brillante.
 
 | $N$ | Direcciones | Residuo elástico | Residuo TDS | Sesgo de módulo, elástico | Sesgo de módulo, TDS |
 |----:|-----------:|-----------------:|-------------:|------------------------:|--------------------:|
@@ -125,6 +125,8 @@ El potencial de absorción puede tratarse de dos maneras principales.
 | Forma no local | Utiliza $U'(\mathbf r,\mathbf r')$ o elementos de matriz $U'_{\mathbf g,\mathbf h}$ que dependen de pares de ondas entrantes y salientes. | Más precisa para detectores estrechos, elementos pesados o tensiones de aceleración bajas, pero mucho más costosa. |
 
 En la aproximación local, los elementos de matriz pueden evaluarse a partir de diferencias de vectores recíprocos como $U'_{\mathbf g-\mathbf h}$. En la forma no local, cada par $(\mathbf g,\mathbf h)$ requiere su propia integración angular, de modo que el coste crece rápidamente con el número de haces.
+
+De forma predeterminada, la señal TDS del detector anular usa una aproximación local del núcleo del detector. En pruebas con pocos haces (32), a 30 nm y con una convergencia de 15 mrad, la media de la imagen difirió de un cálculo con el núcleo no local completo entre −7 y −11 % para Si y Au a 200 kV, y en +38 % para Au a 20 kV. La referencia no estaba convergida en las direcciones del haz, por lo que estas cifras solo indican el signo y el tamaño. Téngalo en cuenta al usar intensidades HAADF absolutas.
 
 ---
 

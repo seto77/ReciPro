@@ -1,6 +1,6 @@
 # Formación de la imagen HRTEM
 
-La imagen HRTEM se forma a partir de la función de onda en la superficie de salida —los coeficientes de transmisión $T_{\mathbf g}$ obtenidos del [núcleo dinámico](calculation.md)— haciéndola pasar a través de la lente objetivo. ReciPro ofrece dos modelos: la rápida aproximación **cuasi-coherente** y el modelo más riguroso del **coeficiente de transmisión cruzada (TCC)**. Véase también la página de la interfaz del [simulador HRTEM](../../9-hrtem-stem-simulator/1-hrtem-simulation.md).
+La imagen HRTEM se forma a partir de la función de onda en la superficie de salida —los coeficientes de transmisión $T_{\mathbf g}$ obtenidos del [núcleo dinámico](calculation.md)— haciéndola pasar a través de la lente objetivo. ReciPro ofrece dos modelos: la rápida aproximación **cuasi-coherente** y el modelo del **coeficiente de transmisión cruzada (TCC)**, que conserva la interferencia entre todos los pares de haces. Véase también la página de la interfaz del [simulador HRTEM](../../9-hrtem-stem-simulator/1-hrtem-simulation.md).
 
 ---
 
@@ -47,7 +47,7 @@ $$E_c(\mathbf u) = \exp\!\left[-\tfrac{1}{2}\left(\pi\lambda\Delta_0\, u^2\right
 
 ## Modelo del coeficiente de transmisión cruzada (TCC)
 
-El tratamiento riguroso de la coherencia parcial: cada par de haces $(\mathbf g, \mathbf h)$ interfiere a través del coeficiente de transmisión cruzada.
+Este modelo trata la coherencia parcial de cada par de haces $(\mathbf g, \mathbf h)$, que interfiere a través del coeficiente de transmisión cruzada. Las dos envolventes se multiplican, por lo que se desprecia el acoplamiento entre la dispersión de foco y la dispersión angular de la iluminación, así como el efecto de esta última en el borde del diafragma de objetivo.
 
 $$I(\mathbf R) = \sum_{\mathbf g}\sum_{\mathbf h} T_{\mathbf g}\,T_{\mathbf h}^{*}\,\exp\!\left[2\pi i(\mathbf G-\mathbf H)\cdot\mathbf R\right]\mathrm{TCC}(\mathbf K+\mathbf G,\ \mathbf K+\mathbf H)$$
 

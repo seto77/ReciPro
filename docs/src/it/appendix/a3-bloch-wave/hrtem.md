@@ -1,6 +1,6 @@
 # Formazione dell'immagine HRTEM
 
-L'immagine HRTEM si forma a partire dalla funzione d'onda sulla superficie di uscita — i coefficienti di trasmissione $T_{\mathbf g}$ ottenuti dal [nucleo dinamico](calculation.md) — facendola passare attraverso la lente obiettivo. ReciPro offre due modelli: la rapida approssimazione **quasi-coerente** e il modello più rigoroso del **coefficiente di trasmissione incrociata (TCC)**. Vedere anche la pagina GUI [Simulatore HRTEM](../../9-hrtem-stem-simulator/1-hrtem-simulation.md).
+L'immagine HRTEM si forma a partire dalla funzione d'onda sulla superficie di uscita — i coefficienti di trasmissione $T_{\mathbf g}$ ottenuti dal [nucleo dinamico](calculation.md) — facendola passare attraverso la lente obiettivo. ReciPro offre due modelli: la rapida approssimazione **quasi-coerente** e il modello del **coefficiente di trasmissione incrociata (TCC)**, che conserva l'interferenza tra tutte le coppie di fasci. Vedere anche la pagina GUI [Simulatore HRTEM](../../9-hrtem-stem-simulator/1-hrtem-simulation.md).
 
 ---
 
@@ -47,7 +47,7 @@ $$E_c(\mathbf u) = \exp\!\left[-\tfrac{1}{2}\left(\pi\lambda\Delta_0\, u^2\right
 
 ## Modello del coefficiente di trasmissione incrociata (TCC)
 
-Il trattamento rigoroso della coerenza parziale: ogni coppia di fasci $(\mathbf g, \mathbf h)$ interferisce attraverso il coefficiente di trasmissione incrociata.
+Questo modello tratta la coerenza parziale di ogni coppia di fasci $(\mathbf g, \mathbf h)$, che interferisce attraverso il coefficiente di trasmissione incrociata. I due inviluppi vengono moltiplicati, quindi si trascura l'accoppiamento tra la dispersione del fuoco e la dispersione angolare dell'illuminazione, così come l'effetto di quest'ultima al bordo dell'apertura dell'obiettivo.
 
 $$I(\mathbf R) = \sum_{\mathbf g}\sum_{\mathbf h} T_{\mathbf g}\,T_{\mathbf h}^{*}\,\exp\!\left[2\pi i(\mathbf G-\mathbf H)\cdot\mathbf R\right]\mathrm{TCC}(\mathbf K+\mathbf G,\ \mathbf K+\mathbf H)$$
 

@@ -76,7 +76,7 @@ $$N=\left\lceil\frac{2\alpha\times1.05}{\Delta\alpha}\right\rceil$$
 
 de modo que o número de direções, e portanto de problemas de autovalores a resolver, cresce como $N^{2}$. Essa grade não tem relação com o número de pontos de varredura: ela discretiza as *direções dentro da sonda*, não as *posições da sonda*.
 
-Ela é também a única fonte do resíduo hermitiano descrito acima, o que torna esse resíduo um indicador de convergência conveniente. Os valores a seguir foram medidos para SrTiO₃ [001] a 200 kV com $\alpha=25$ mrad, 128 feixes e 32×32 pontos de varredura. O «resíduo» é $\max_{\mathbf q}\lvert I(\mathbf q)-I(-\mathbf q)^{*}\rvert$ relativo a $I(\mathbf 0)$, e as duas últimas colunas dão o clareamento que a soma em módulo teria acrescentado ao pixel mais brilhante.
+Ela é também a única fonte do resíduo hermitiano descrito acima, o que torna esse resíduo um indicador de convergência conveniente. Os valores a seguir foram medidos para SrTiO₃ [001] a 200 kV com $\alpha=25$ mrad, 128 feixes e 32×32 pontos de varredura (medidos com uma base de feixes anterior). O «resíduo» é $\max_{\mathbf q}\lvert I(\mathbf q)-I(-\mathbf q)^{*}\rvert$ relativo a $I(\mathbf 0)$, e as duas últimas colunas dão o clareamento que a soma em módulo teria acrescentado ao pixel mais brilhante.
 
 | $N$ | Direções | Resíduo elástico | Resíduo TDS | Viés de módulo, elástico | Viés de módulo, TDS |
 |----:|-----------:|-----------------:|-------------:|------------------------:|--------------------:|
@@ -125,6 +125,8 @@ O potencial de absorção pode ser tratado de duas maneiras principais.
 | Forma não local | Usa $U'(\mathbf r,\mathbf r')$ ou elementos de matriz $U'_{\mathbf g,\mathbf h}$ que dependem de pares de ondas incidentes e emergentes. | Mais precisa para detectores estreitos, elementos pesados ou baixas tensões de aceleração, mas muito mais custosa. |
 
 Na aproximação local, os elementos de matriz podem ser avaliados a partir de diferenças de vetores recíprocos como $U'_{\mathbf g-\mathbf h}$. Na forma não local, cada par $(\mathbf g,\mathbf h)$ requer sua própria integração angular, de modo que o custo cresce rapidamente com o número de feixes.
+
+Por padrão, o sinal TDS do detector anular usa uma aproximação local do núcleo do detector. Em testes com poucos feixes (32), a 30 nm e com convergência de 15 mrad, a média da imagem diferiu de um cálculo com o núcleo não local completo em −7 a −11 % para Si e Au a 200 kV e em +38 % para Au a 20 kV. A referência não estava convergida nas direções do feixe; portanto, esses números indicam apenas o sinal e a ordem de grandeza. Leve isso em conta ao usar intensidades HAADF absolutas.
 
 ---
 

@@ -283,13 +283,13 @@ Diese drei Bildsimulationsklassen teilen sich viele Mitglieder. Um Wiederholunge
 
 | Eigenschaft / Funktion | Beschreibung |
 |---------------------|-------------|
-| `#.NumberOfDiffractedWaves` | Maximale Anzahl der gebeugten (Bloch-)Wellen |
+| `#.NumberOfDiffractedWaves` | Angeforderte Anzahl der gebeugten (Bloch-)Wellen |
 | `#.ImageWidth` / `#.ImageHeight` | Bildgröße (Pixel) |
 | `#.ImageSize(width, height)` | Die Bildgröße festlegen (Pixel) |
 | `#.ImageResolution` | Bildauflösung (nm/Pixel) |
 | `STEM.AngularResolution` | Winkelauflösung des konvergenten Strahls (mrad) |
 | `STEM.SliceThickness` | Schichtdicke für die TDS-Berechnung (nm) |
-| `STEM.HolzBothSides` | Nimmt die Laue-Zonen höherer Ordnung auf beiden Seiten der nullten Schicht in die Strahlbasis auf (true/false; Standard true). Die Kandidatenstrahlen werden unter g → −g abgeschlossen und die Schalen mit kleinstem \|g\| bis zur angeforderten Anzahl genommen, sodass Strahlanzahl und Rechenzeit etwa wie bei der einseitigen Basis bleiben. false = einseitige Basis (vorwiegend die Seite der Ewald-Kugel), die den TDS um einige Prozent unterschätzt, gleich wie viele Strahlen verwendet werden. Wird nicht gespeichert |
+| `STEM.HolzBothSides` | Nimmt die Laue-Zonen höherer Ordnung auf beiden Seiten der nullten Schicht in die Strahlbasis auf (true/false; Standard true). Die Kandidatenstrahlen werden unter g → −g abgeschlossen, und jedes Paar (g, −g) wird nach der Summe der geschätzten Bedeutung seiner beiden Strahlen eingestuft; diese Rangfolge legt die Anzahl der Strahlen in jeder Laue-Schicht fest, bis etwa zur angeforderten Anzahl. Bei gleicher Strahlanzahl kann die Rechnung länger dauern als mit der einseitigen Basis. false = einseitige Basis (vorwiegend die Seite der Ewald-Kugel), die den TDS um einige Prozent unterschätzt, gleich wie viele Strahlen verwendet werden. Wird nicht gespeichert |
 | `STEM.TdsKernel` | Experimentell. Detektorkern der TDS-Berechnung: `"local"` (Standard) oder `"midpoint"` (nichtlokal: der Detektorring wird um den mittleren Impuls jedes Strahlpaars verschoben, was die Erzeugung diffuser Elektronen in tiefen Schichten näher an die Physik bringt; die Rechenzeit ist etwa gleich. Die diffusen Elektronen werden nach ihrer Erzeugung nicht umverteilt, daher kann das Austrittsbild um 40–85 mrad von einer Frozen-Phonon-Referenz abweichen). Wird nicht gespeichert |
 | `STEM.Threads` | Höchstzahl der Threads der STEM-Berechnung (0 = alle logischen Prozessoren; Standard 0). Ein positiver Wert begrenzt die parallele Arbeit, z. B. wenn gleichzeitig andere rechenintensive Programme laufen; die Rechnung dauert länger, das Bild ändert sich aber nicht (bis auf Rundungsfehler). Wird nicht gespeichert |
 | `HRTEM.Mode_LinearImage()` | Das Modell des linearen Bildes (quasi-kohärent) verwenden |

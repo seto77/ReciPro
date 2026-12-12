@@ -76,7 +76,7 @@ $$N=\left\lceil\frac{2\alpha\times1.05}{\Delta\alpha}\right\rceil$$
 
 so the number of directions, and hence the eigenvalue problems to be solved, grows as $N^{2}$. This grid is unrelated to the number of scan points: it discretises the *directions inside the probe*, not the *positions of the probe*.
 
-It is also the only source of the Hermitian residual described above, which makes that residual a convenient convergence indicator. The following values were measured for SrTiO₃ [001] at 200 kV with $\alpha=25$ mrad, 128 beams and 32×32 scan points. "Residual" is $\max_{\mathbf q}\lvert I(\mathbf q)-I(-\mathbf q)^{*}\rvert$ relative to $I(\mathbf 0)$, and the last two columns give the brightening that the magnitude sum would have added at the brightest pixel.
+It is also the only source of the Hermitian residual described above, which makes that residual a convenient convergence indicator. The following values were measured for SrTiO₃ [001] at 200 kV with $\alpha=25$ mrad, 128 beams and 32×32 scan points (measured with an earlier beam basis). "Residual" is $\max_{\mathbf q}\lvert I(\mathbf q)-I(-\mathbf q)^{*}\rvert$ relative to $I(\mathbf 0)$, and the last two columns give the brightening that the magnitude sum would have added at the brightest pixel.
 
 | $N$ | Directions | Elastic residual | TDS residual | Magnitude bias, elastic | Magnitude bias, TDS |
 |----:|-----------:|-----------------:|-------------:|------------------------:|--------------------:|
@@ -125,6 +125,8 @@ The absorptive potential can be treated in two main ways.
 | Nonlocal form | Uses $U'(\mathbf r,\mathbf r')$ or matrix elements $U'_{\mathbf g,\mathbf h}$ that depend on pairs of incoming and outgoing waves. | More accurate for narrow detectors, heavy elements, or low accelerating voltages, but much more expensive. |
 
 In the local approximation, matrix elements can be evaluated from reciprocal-vector differences such as $U'_{\mathbf g-\mathbf h}$. In the nonlocal form, each $(\mathbf g,\mathbf h)$ pair requires its own angular integration, so the cost grows rapidly with the number of beams.
+
+By default, the annular TDS signal uses a local approximation of the detector kernel. In tests with few beams (32) at 30 nm and a 15 mrad probe, the image mean differed from a calculation with the full nonlocal kernel by −7 to −11 % for Si and Au at 200 kV and by +38 % for Au at 20 kV. The reference was not converged in the beam directions, so these numbers indicate sign and size only. Use absolute HAADF intensities with this in mind.
 
 ---
 

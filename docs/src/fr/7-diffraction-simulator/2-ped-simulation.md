@@ -14,9 +14,9 @@ Conditions GUI : **Source d'onde = Électrons, Optique = Précession (électrons
 
 En PED, le faisceau électronique est mis en précession sur un cône autour de l'axe optique, et les clichés de diffraction obtenus pour chaque direction de faisceau sur le cône de précession sont intégrés. Par rapport à la SAED conventionnelle, cela offre les avantages suivants :
 
-- Les effets dynamiques sont moyennés, ce qui donne des données d'intensité proches des rapports d'intensité cinématiques
+- Les effets dynamiques sont réduits par la moyenne sur les directions du faisceau, mais pas supprimés : les intensités dépendent toujours de l'épaisseur et ne sont pas des intensités cinématiques
 - Les réflexions des zones de Laue d'ordre supérieur (HOLZ) sont observées plus clairement
-- Des données d'intensité adaptées à l'analyse structurale peuvent être obtenues
+- Les intensités conviennent souvent mieux à l'analyse structurale que celles de SAED
 
 ---
 
@@ -46,8 +46,8 @@ Définissez la forme et l'échantillonnage du cône de précession.
 
 | Paramètre | Description | Recommandé |
 |-----------|-------------|-------------|
-| **Angle préc.** | Angle de précession, c'est-à-dire le demi-angle au sommet du cône de précession (mrad ; 0.1–500, 50 par défaut) <!-- 261106Cl 仕上げ R3 D1: 欄名 Demi-angle → Angle préc. --> | 10–40 mrad |
-| **Pas** | Nombre de directions de faisceau parallèle échantillonnées sur le cône de précession (2–1080, 36 par défaut). Des valeurs plus grandes donnent une intégration plus lisse mais augmentent linéairement le temps de calcul | 36–72 |
+| **Angle préc.** | Angle de précession, c'est-à-dire le demi-angle au sommet du cône de précession (mrad ; 0.1–500, 50 par défaut) <!-- 261106Cl 仕上げ R3 D1: 欄名 Demi-angle → Angle préc. -->. La valeur par défaut de 50 mrad dépasse la plage recommandée ; saisissez l'angle de votre expérience | 10–40 mrad |
+| **Pas** | Nombre de directions de faisceau parallèle échantillonnées sur le cône de précession (2–1080, 36 par défaut). Des valeurs plus grandes donnent une intégration plus lisse mais augmentent linéairement le temps de calcul. Les échantillons épais demandent plus de directions : dans des essais sur Si et GaAs à 200 kV et 17,5 mrad avec 64 et 128 ondes, passer de 32 à 64 directions changeait l'ensemble des intensités de moins de 0,05 % à 20 nm, mais de 7–8 % à 100 nm (différence L2 relative, faisceau direct compris) | 36–72 |
 
 ---
 
@@ -59,7 +59,7 @@ Dès que **Précession (électrons)** est sélectionné, **Calcul d'intensité**
 
 | Paramètre | Description | Recommandé |
 |-----------|-------------|-------------|
-| **Nombre d'ondes diffractées** | Nombre d'ondes de Bloch incluses dans le problème aux valeurs propres (8–1000, 240 par défaut). Des valeurs plus grandes donnent des intensités plus précises, mais le temps de calcul croît en $O(N^3)$ | 50–200 |
+| **Nombre d'ondes diffractées** | Nombre d'ondes de Bloch incluses dans le problème aux valeurs propres (8–1000, 240 par défaut). Des valeurs plus grandes donnent des intensités plus précises, mais le temps de calcul croît en $O(N^3)$ | Partir de la valeur par défaut et vérifier en l'augmentant |
 | **Épaisseur** | Épaisseur de l'échantillon utilisée dans le calcul dynamique (nm ; 0.01–10000, 50 par défaut) | — |
 
 Le coût de calcul correspond à peu près à « nombre d'étapes × calcul des ondes de Bloch par direction ». Pour les détails du calcul dynamique, consultez [Calcul dynamique (méthode des ondes de Bloch)](../appendix/a3-bloch-wave/calculation.md).
@@ -88,7 +88,7 @@ Contrôle la manière dont chaque tache de diffraction est dessinée.
 | Faisceau | Parallèle, fixe | En précession (balayage conique) |
 | Effets dynamiques | Importants | Moyennés, plus faibles |
 | Réflexions HOLZ | Faibles | Apparaissent fortement |
-| Fiabilité de l'intensité | Peut être insuffisante pour l'analyse structurale | Adaptée à l'analyse structurale |
+| Fiabilité de l'intensité | Peut être insuffisante pour l'analyse structurale | Convient souvent mieux à l'analyse structurale que SAED |
 | Temps de calcul | Court | Long |
 
 ---

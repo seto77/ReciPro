@@ -14,9 +14,9 @@ Condizioni GUI: **Sorgente d'onda = Elettroni, Ottica = Precessione (elettroni),
 
 Nella PED il fascio elettronico viene fatto precessare lungo un cono attorno all'asse ottico, e i pattern di diffrazione ottenuti per ciascuna direzione del fascio sul cono di precessione vengono integrati. Rispetto alla SAED convenzionale, ciò offre i seguenti vantaggi:
 
-- Gli effetti dinamici vengono mediati, fornendo dati di intensità prossimi ai rapporti di intensità cinematici
+- Gli effetti dinamici sono ridotti dalla media sulle direzioni del fascio, ma non eliminati: le intensità dipendono ancora dallo spessore e non sono intensità cinematiche
 - Le riflessioni delle zone di Laue di ordine superiore (HOLZ) si osservano più chiaramente
-- È possibile ottenere dati di intensità adatti all'analisi strutturale
+- Le intensità sono spesso più adatte all'analisi strutturale di quelle SAED
 
 ---
 
@@ -46,8 +46,8 @@ Impostare la forma e il campionamento del cono di precessione (gruppo **Propriet
 
 | Parametro | Descrizione | Consigliato |
 |-----------|-------------|-------------|
-| **Ang. prec.** | Angolo di precessione = semiapertura del cono di precessione (mrad; 0.1–500, predefinito 50) <!-- 261106Cl 作者の決定 D1 --> | 10–40 mrad |
-| **Passo** | Numero di direzioni di fascio parallelo campionate sul cono di precessione (2–1080, predefinito 36). Valori maggiori danno un'integrazione più regolare ma aumentano linearmente il tempo di calcolo | 36–72 |
+| **Ang. prec.** | Angolo di precessione = semiapertura del cono di precessione (mrad; 0.1–500, predefinito 50) <!-- 261106Cl 作者の決定 D1 -->. Il valore predefinito di 50 mrad è superiore all'intervallo consigliato; inserire l'angolo del proprio esperimento | 10–40 mrad |
+| **Passo** | Numero di direzioni di fascio parallelo campionate sul cono di precessione (2–1080, predefinito 36). Valori maggiori danno un'integrazione più regolare ma aumentano linearmente il tempo di calcolo. I campioni spessi richiedono più direzioni: in prove su Si e GaAs a 200 kV e 17,5 mrad con 64 e 128 onde, passare da 32 a 64 direzioni ha cambiato l'insieme delle intensità di meno dello 0,05 % a 20 nm, ma del 7–8 % a 100 nm (differenza L2 relativa, fascio diretto incluso) | 36–72 |
 
 ---
 
@@ -59,7 +59,7 @@ Nel momento in cui si seleziona **Precessione (elettroni)**, **Calcolo intensit�
 
 | Parametro | Descrizione | Consigliato |
 |-----------|-------------|-------------|
-| **Numero di onde diffratte** | Numero di onde di Bloch incluse nel problema agli autovalori (8–1000, predefinito 240). Valori maggiori danno intensità più accurate ma il tempo di calcolo cresce come $O(N^3)$ | 50–200 |
+| **Numero di onde diffratte** | Numero di onde di Bloch incluse nel problema agli autovalori (8–1000, predefinito 240). Valori maggiori danno intensità più accurate ma il tempo di calcolo cresce come $O(N^3)$ | Partire dal valore predefinito e verificare aumentandolo |
 | **Spessore** | Spessore del campione usato nel calcolo dinamico (nm; 0.01–10000, predefinito 50) | — |
 
 Il costo computazionale è all'incirca "numero di passi × calcolo delle onde di Bloch per direzione". Per i dettagli del calcolo dinamico, vedere [Calcolo dinamico (metodo delle onde di Bloch)](../appendix/a3-bloch-wave/calculation.md).
@@ -88,7 +88,7 @@ Controlla il modo in cui viene disegnato ciascuno spot di diffrazione (gruppo **
 | Fascio | Parallelo, fisso | In precessione (scansione conica) |
 | Effetti dinamici | Grandi | Mediati, minori |
 | Riflessioni HOLZ | Deboli | Compaiono marcate |
-| Affidabilità dell'intensità | Può essere insufficiente per l'analisi strutturale | Adatta all'analisi strutturale |
+| Affidabilità dell'intensità | Può essere insufficiente per l'analisi strutturale | Spesso più adatta all'analisi strutturale di quella SAED |
 | Tempo di calcolo | Breve | Lungo |
 
 ---

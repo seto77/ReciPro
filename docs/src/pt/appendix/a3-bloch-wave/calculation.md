@@ -157,7 +157,9 @@ $$R_{\mathbf g}=|\mathbf g|\,Q_{\mathbf g}^{\,2}$$
 
 e os feixes com $R_{\mathbf g}$ menor são incluídos primeiro. Isso favorece feixes com vetores da rede recíproca curtos que também estão próximos da esfera de Ewald.
 
-Em cálculos práticos, é importante verificar quanto a intensidade ou a imagem muda à medida que o número máximo de ondas de Bloch é aumentado. Condições de eixo de zona fortes e padrões CBED com detalhes de linhas HOLZ podem exigir várias centenas de feixes, enquanto condições fora do eixo de zona podem convergir com menos feixes.
+A ordenação é aplicada a um conjunto limitado de candidatos: no máximo cerca de $8N$ reflexões que satisfazem um critério de proximidade à esfera de Ewald, coletadas a partir da origem para fora. Os $N$ feixes incluem o feixe incidente, e os feixes equivalentes no fim da lista são tomados juntos, de modo que o número pode exceder $N$. Aumentar $N$ eleva o limite do número de candidatos, mas não relaxa o critério de proximidade; por isso, comparar diferentes $N$ não mostra o efeito desse critério. Descrever o mesmo cristal com outra célula (por exemplo, uma célula F como P1) muda tanto o critério quanto a busca, e pode mudar a base. O STEM usa outra regra; veja [9.2. Simulação STEM](../../9-hrtem-stem-simulator/2-stem-simulation.md).
+
+Em cálculos práticos, é importante verificar quanto a intensidade ou a imagem muda à medida que o número solicitado de ondas de Bloch é aumentado. Condições de eixo de zona fortes e padrões CBED com detalhes de linhas HOLZ podem exigir várias centenas de feixes, enquanto condições fora do eixo de zona podem convergir com menos feixes.
 
 ---
 

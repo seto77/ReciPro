@@ -105,7 +105,7 @@ $$E_\text{s}(u)=\exp\!\left[-\pi^2\beta^2u^2\left(\Delta f+C_s\lambda^2u^2\right
 부분 가간섭성(β 와 초점 퍼짐 δ)을 어떻게 포함할지 선택합니다. 출사파는 단일 입사 방향(빔 축)에 대해서만 계산되며, 조명 퍼짐과 에너지 퍼짐은 아래의 포락선 함수를 통해서만 들어갑니다.
 
 - **선형 이미지** (준결맞음(quasi-coherent) 모델) : 계산 비용이 작습니다. 동역학적 출사파의 각 회절파 $\psi_g$ 에 $\exp[-i\chi(g)]\,E_\text{s}(g)\,E_\text{c}(g)$ 를 곱하고, 파들을 결맞게 더합니다: $I(\mathbf{r}) = \left|\sum_g \psi_g\,e^{-i\chi(g)}\,E_\text{s}(g)\,E_\text{c}(g)\,e^{2\pi i\,\mathbf{g}\cdot\mathbf{r}}\right|^2$. 이미지가 투과빔과의 간섭으로 지배될 때(얇은 시료) 정확합니다.
-- **투과 교차 계수** : 계산 비용이 크지만 더 정확합니다. 모든 빔 쌍 $(g,h)$ 을 상호 포락선(전체 투과 교차 계수)과 함께 합산하며, 강한 회절파가 많이 여기되는 강산란체에 사용해야 하는 모델입니다. 계산 비용은 조리개 안의 빔 수의 제곱으로 늘어납니다.
+- **투과 교차 계수** : 계산 비용이 크지만 더 정확합니다. 모든 빔 쌍 $(g,h)$ 을 상호 포락선과 함께 합산하며, 강한 회절파가 많이 여기되는 강산란체에 사용해야 하는 모델입니다. 계산 비용은 조리개 안의 빔 수의 제곱으로 늘어납니다.
 
 자세한 내용은 [부록 A3.2 — HRTEM 이미지 형성](../appendix/a3-bloch-wave/hrtem.md)을 참조하십시오.
 
@@ -143,7 +143,7 @@ $$E_\text{s}(u)=\exp\!\left[-\pi^2\beta^2u^2\left(\Delta f+C_s\lambda^2u^2\right
 
 ![회절파](../../assets/cap-ko-auto/FormImageSimulator.splitContainer1.groupBoxSimulation.panelModeOptions.panelImageProperties.groupBoxDiffractedWaves.png)
 
-- Bethe 방법(동역학적 계산)에 사용되는 블로흐파의 최대 개수로, 기본값은 80입니다. 개수가 많을수록 정확도가 높아지지만, 고유값 문제를 푸는 데 $O(N^3)$ 의 시간이 걸립니다.
+- Bethe 방법(동역학적 계산)에 사용할 블로흐파의 지정 개수로, 기본값은 80입니다. 개수가 많을수록 정확도가 높아지지만, 고유값 문제를 푸는 데 $O(N^3)$ 의 시간이 걸립니다.
 
 ---
 

@@ -283,13 +283,13 @@ Estas tres clases de simulación de imágenes comparten muchos miembros. Para ev
 
 | Propiedad / Función | Descripción |
 |---------------------|-------------|
-| `#.NumberOfDiffractedWaves` | Número máximo de ondas difractadas (de Bloch) |
+| `#.NumberOfDiffractedWaves` | Número solicitado de ondas difractadas (de Bloch) |
 | `#.ImageWidth` / `#.ImageHeight` | Tamaño de imagen (píxeles) |
 | `#.ImageSize(width, height)` | Establecer el tamaño de imagen (píxeles) |
 | `#.ImageResolution` | Resolución de imagen (nm/píxel) |
 | `STEM.AngularResolution` | Resolución angular del haz convergente (mrad) |
 | `STEM.SliceThickness` | Espesor de capa para el cálculo de TDS (nm) |
-| `STEM.HolzBothSides` | Incluye en la base de haces las zonas de Laue de orden superior a ambos lados de la capa cero (true/false; por defecto true). Los haces candidatos se cierran bajo g → −g y se toman las capas de menor \|g\| hasta el número pedido, de modo que el número de haces y el tiempo son casi los de la base de un solo lado. false = base de un solo lado (sobre todo el lado de la esfera de Ewald), que subestima el TDS en un pequeño porcentaje sea cual sea el número de haces. No se guarda |
+| `STEM.HolzBothSides` | Incluye en la base de haces las zonas de Laue de orden superior a ambos lados de la capa cero (true/false; por defecto true). Los haces candidatos se cierran bajo g → −g y cada par (g, −g) se ordena por la suma de la importancia estimada de sus dos haces; esta ordenación fija el número de haces de cada capa de Laue, hasta aproximadamente el número pedido. Con el mismo número de haces, el cálculo puede tardar más que con la base de un solo lado. false = base de un solo lado (sobre todo el lado de la esfera de Ewald), que subestima el TDS en un pequeño porcentaje sea cual sea el número de haces. No se guarda |
 | `STEM.TdsKernel` | Experimental. Núcleo de detector del cálculo de TDS: `"local"` (por defecto) o `"midpoint"` (no local: el anillo del detector se desplaza según el momento medio de cada par de haces, lo que acerca a la física la generación de electrones difusos en las capas profundas; el tiempo es aproximadamente el mismo. Los electrones difusos no se redistribuyen después de generarse, por lo que la imagen de salida en torno a 40–85 mrad puede alejarse de una referencia de fonones congelados). No se guarda |
 | `STEM.Threads` | Número máximo de hilos del cálculo STEM (0 = todos los procesadores lógicos; por defecto 0). Un valor positivo limita el trabajo en paralelo, por ejemplo cuando otros programas pesados se ejecutan a la vez; el cálculo tarda más, pero la imagen no cambia (salvo errores de redondeo). No se guarda |
 | `HRTEM.Mode_LinearImage()` | Usar el modelo de imagen lineal (cuasi-coherente) |

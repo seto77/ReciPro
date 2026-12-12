@@ -283,13 +283,13 @@ Queste tre classi di simulazione delle immagini condividono molti membri. Per ev
 
 | Proprietà / Funzione | Descrizione |
 |---------------------|-------------|
-| `#.NumberOfDiffractedWaves` | Numero massimo di onde diffratte (di Bloch) |
+| `#.NumberOfDiffractedWaves` | Numero richiesto di onde diffratte (di Bloch) |
 | `#.ImageWidth` / `#.ImageHeight` | Dimensione dell'immagine (pixel) |
 | `#.ImageSize(width, height)` | Imposta la dimensione dell'immagine (pixel) |
 | `#.ImageResolution` | Risoluzione dell'immagine (nm/pixel) |
 | `STEM.AngularResolution` | Risoluzione angolare del fascio convergente (mrad) |
 | `STEM.SliceThickness` | Spessore della fetta per il calcolo TDS (nm) |
-| `STEM.HolzBothSides` | Include nella base di fasci le zone di Laue di ordine superiore su entrambi i lati dello strato zero (true/false; predefinito true). I fasci candidati sono chiusi rispetto a g → −g e si prendono i gusci di \|g\| più piccolo fino al numero richiesto, così il numero di fasci e il tempo restano circa quelli della base su un solo lato. false = base su un solo lato (soprattutto il lato della sfera di Ewald), che sottostima il TDS di qualche percento qualunque sia il numero di fasci. Non salvato |
+| `STEM.HolzBothSides` | Include nella base di fasci le zone di Laue di ordine superiore su entrambi i lati dello strato zero (true/false; predefinito true). I fasci candidati sono chiusi rispetto a g → −g e ogni coppia (g, −g) è ordinata secondo la somma dell’importanza stimata dei suoi due fasci; questo ordinamento fissa il numero di fasci in ogni strato di Laue, fino a circa il numero richiesto. A parità di numero di fasci, il calcolo può richiedere più tempo che con la base su un solo lato. false = base su un solo lato (soprattutto il lato della sfera di Ewald), che sottostima il TDS di qualche percento qualunque sia il numero di fasci. Non salvato |
 | `STEM.TdsKernel` | Sperimentale. Nucleo del rivelatore del calcolo TDS: `"local"` (predefinito) o `"midpoint"` (non locale: l’anello del rivelatore è spostato dell’impulso medio di ogni coppia di fasci, il che avvicina alla fisica la generazione degli elettroni diffusi negli strati profondi; il tempo è circa lo stesso. Gli elettroni diffusi non vengono ridistribuiti dopo la loro generazione, quindi l’immagine in uscita intorno a 40–85 mrad può allontanarsi da un riferimento a fononi congelati). Non salvato |
 | `STEM.Threads` | Numero massimo di thread del calcolo STEM (0 = tutti i processori logici; predefinito 0). Un valore positivo limita il lavoro in parallelo, ad esempio quando altri programmi pesanti girano contemporaneamente; il calcolo richiede più tempo, ma l’immagine non cambia (a meno degli errori di arrotondamento). Non salvato |
 | `HRTEM.Mode_LinearImage()` | Usa il modello a immagine lineare (quasi coerente) |

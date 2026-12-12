@@ -409,10 +409,11 @@ Tanh = tanh(x)。滑らかなソフトリミッタ (既定)。
 で一度だけ不透明度へ圧縮しています (excess =
 正の色、deficient = 負の色)。 「源と吸収が非整合」:
 本バージョンは吸収と拡散源を同一の散乱カーネルから
-導いていないため、意味を持つのは相対的なプロファイル形状と
-excess/deficient の符号までです。 「B→0.5」: B = 0
-の原子に既定の等方 B = 0.5 Å² (0.005 nm²)
-を代用しました。</value>
+導いていないため、意味を持つのは相対的な形だけです。
+弱いバンドの excess/deficient の左右差は目安です。
+「源の B→0.5」: B が未設定か実質 0 の原子には、
+散漫散乱の源にだけ B = 0.5 Å² (0.005 nm²) を使います。
+伝播の吸収は元の値のまま計算します。</value>
   </data>
   <data name="radioButtonKikuchiThresholdOfLength.Text" xml:space="preserve">
     <value>1/d の閾値</value>
