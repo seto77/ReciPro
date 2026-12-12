@@ -129,12 +129,13 @@ ReciPro.File.*         # File I/O helpers
 ReciPro.Crystal.*      # 현재 결정: 읽기·생성·편집
 ReciPro.CrystalList.*  # Manage the crystal list
 ReciPro.Dir.*          # Crystal orientation (Euler, zone-axis, rotation)
-ReciPro.DifSim.*       # Diffraction simulator
+ReciPro.DifSim.*       # Diffraction simulator (SetHolderTilts, SetCBED, SimulateCBED, TIFF, EMF)
 ReciPro.SpotID.*       # Spot ID (v2): 스폿 검출과 방위 동정
 ReciPro.StructureViewer.*  # 결정 구조 뷰어: 이미지와 3D 프린트 모델 출력
 ReciPro.HRTEM.*        # HRTEM simulation
 ReciPro.STEM.*         # STEM simulation
 ReciPro.Potential.*    # Potential simulation
+ReciPro.ApiVersion     # 매크로 API 버전 (int)
 ReciPro.Sleep(ms)      # Pause execution (milliseconds)
 ```
 

@@ -77,6 +77,10 @@ public class Macro : MacroBase
     public static void Sleep(int millisec) => Thread.Sleep(millisec);
 
 
+    // 261212Ch 追加。マクロ API の拡張時に整数を増やす。
+    [Help("Gets the macro API revision as an integer. Revision 1 includes CrystalList.SelectByName. Revision 2 adds DifSim holder tilts, CBED, TIFF and EMF.")]
+    public int ApiVersion => 2;
+
     #region マクロサンプル集
     // 260415Cl 改修 英語/日本語を隣接ペア配置、1-2行の短いサンプルを統合、行幅を約1.5倍に拡大 (旧: 並列2配列・15件)
     // 260415Cl 言語判定は ReciPro 全体と統一して FormMain.Language を使用 (旧: 個別の CultureInfo 判定)
@@ -986,6 +990,22 @@ public class Macro : MacroBase
         [Help("Gets or sets the index of the selected crystal in the crystal list.")]
         public int SelectedIndex { get => main.SelectedCrystalIndex; set => main.SelectedCrystalIndex = value; }
 
+        // 261212Ch 追加。探索中に選択を変えず、複数選択モードでも一致した 1 件だけを選ぶ。
+        [Help("Selects the first exact, case-sensitive crystal name. Returns true on success or false without changing the selection if no name matches.", "string name")]
+        public bool SelectByName(string name) => Execute(() =>
+        {
+            if (string.IsNullOrWhiteSpace(name)) return false;
+            var list = main.listBox;
+            for (int i = 0; i < list.Items.Count; i++)
+                if (list.Items[i] is Crystal item && string.Equals(item.Name, name, StringComparison.Ordinal))
+                {
+                    list.ClearSelected();
+                    list.SelectedIndex = i;
+                    return true;
+                }
+            return false;
+        });
+
         // 260415Cl 追加 結晶リスト全件数 (マクロサンプル 05 等で利用)
         // 注: main.Crystals は選択中の結晶のみを返すので使用不可。listBox.Items.Count を返す main.CrystalCount を使う。
         [Help("Gets the number of crystals currently in the crystal list.")]
@@ -1242,6 +1262,42 @@ public class Macro : MacroBase
         [Help("Uses dynamical theory for intensity calculations.")]
         public void Calc_Dynamical() => difSim.CalcMode = FormDiffractionSimulator.CalcModes.Dynamical;
 
+        // 261212Ch 追加
+        [Help("Sets absolute holder tilts in degrees and returns the applied [X, Y]. Direction and polarity follow Dir.HolderTilts. With linkOnly=True, associate the current orientation with these tilts without rotating.", "double tiltX, double tiltY, double tiltXDirection, bool tiltYPlus, bool linkOnly")]
+        public double[] SetHolderTiltsInDeg(double tiltX, double tiltY, double tiltXDirection = HolderTilt.DefaultTiltXDirectionDeg, bool tiltYPlus = true, bool linkOnly = false)
+            => Execute(() => difSim.FormDiffractionSimulatorHolder.SetMacroTilts(tiltX, tiltY, tiltXDirection, tiltYPlus, linkOnly));
+
+        // 261212Ch 追加
+        [Help("Same as SetHolderTiltsInDeg with all angles (including the returned pair) in radians.", "double tiltX, double tiltY, double tiltXDirection, bool tiltYPlus, bool linkOnly")]
+        public double[] SetHolderTilts(double tiltX, double tiltY, double tiltXDirection = HolderTilt.DefaultTiltXDirectionDeg * Math.PI / 180, bool tiltYPlus = true, bool linkOnly = false)
+            => Array.ConvertAll(SetHolderTiltsInDeg(tiltX * 180 / Math.PI, tiltY * 180 / Math.PI, tiltXDirection * 180 / Math.PI, tiltYPlus, linkOnly), x => x * Math.PI / 180);
+
+        // 261212Ch 追加
+        [Help("Sets the convergence semi-angle and angular step (mrad), thickness (nm), beam count (64), optional last thickness and step (nm), threads (1), LACBED and guide circles (both false). Call SimulateCBED to run.", "double convergenceMrad, double angularStepMrad, double thicknessNm, int beams, double endNm, double stepNm, int threads, bool lacbed, bool guideCircles")]
+        public void SetCBED(double convergenceMrad, double angularStepMrad, double thicknessNm, int beams = 64, double endNm = double.NaN, double stepNm = 1, int threads = 1, bool lacbed = false, bool guideCircles = false)
+            => Execute(() => difSim.FormDiffractionSimulatorCBED.ConfigureMacro(convergenceMrad, angularStepMrad, thicknessNm, beams, endNm, stepNm, threads, lacbed, guideCircles));
+
+        // 261212Ch 追加
+        [Help("Opens the simulator in convergent electron mode, runs the CBED calculation to completion and returns the number of thicknesses. The first thickness is displayed.")]
+        public int SimulateCBED() => Execute(() =>
+        {
+            difSim.Visible = true; // 初回 Load が平行ビームに戻すのでモードの設定はその後。
+            difSim.BeamMode = FormDiffractionSimulator.BeamModes.Convergence;
+            difSim.FormDiffractionSimulatorCBED.Visible = true;
+            return difSim.FormDiffractionSimulatorCBED.RunMacro();
+        });
+
+        // 261212Ch 追加
+        [Help("Displays one thickness from the completed CBED series by zero-based index and returns its value in nm.", "int index")]
+        public double SelectCBEDThickness(int index) => Execute(() =>
+        {
+            var cbed = difSim.FormDiffractionSimulatorCBED;
+            if (!cbed.Visible || cbed.CurrentTableBeams.Reason != null) throw new InvalidOperationException("Run SimulateCBED first with the current settings.");
+            if ((uint)index >= cbed.CompletedThicknesses.Length) throw new ArgumentOutOfRangeException(nameof(index));
+            cbed.trackBarOutputThickness.Value = index;
+            return cbed.CompletedThicknesses[index];
+        });
+
         [Help("Gets or sets the image resolution in mm/pixel.")]
         public double ImageResolutionInMM
         {
@@ -1312,6 +1368,14 @@ public class Macro : MacroBase
 
 
 
+
+        // 261212Ch 追加
+        [Help("Saves the rendered pattern (including overlays) as TIFF. Omit filename for a dialog. Pixel values are display colors.", "string filename")]
+        public void SaveAsTif(string filename = "") => Execute(() => difSim.SaveOrCopy(true, true, true, filename, failOnDynamicalFailure: true, tiff: true));
+
+        // 261212Ch 追加
+        [Help("Saves the rendered pattern as an enhanced metafile. Omit filename for a dialog.", "string filename")]
+        public void SaveAsEmf(string filename = "") => Execute(() => difSim.SaveOrCopy(true, false, true, filename, failOnDynamicalFailure: true));
 
         // 260723Cl Help文言更新 (旧: "Returns spot information for the current dynamical calculation as CSV text.")
         //   Kinematical/Excitation モード対応と検出器座標列 (detX, detY) の追加に伴い記述を拡張。

@@ -169,7 +169,8 @@ internal static class HaadfCalculation
 
         var request = new Request(crystal, zoneIn, axis, upIn == null ? default : (upIn[0], upIn[1], upIn[2]), voltage, conv, inner, outer, step, division, beams, thicknesses,
             pixels, pixel, defocus, cs, source, args.ToJson());
-        var job = McpJobs.Start("simulate_haadf", crystal.Origin, (job, ct) => Run(request, notes, job, ct));
+        // var job = McpJobs.Start("simulate_haadf", crystal.Origin, (job, ct) => Run(request, notes, job, ct)); // 261212Ch 変更前
+        var job = McpJobs.Start("simulate_haadf", crystal, (job, ct) => Run(request, notes, job, ct), request.RawArguments); // 261212Ch
         var o = new JsonObject { ["job_id"] = job.Id, ["state"] = job.State, ["probe_grid_across"] = division, ["image_pixels"] = new JsonArray(pixels, pixels), ["thickness_points"] = thicknesses.Length };
         // return McpToolCatalog.Ok(o, $"Started job {job.Id} (HAADF-STEM, ...)"); // 261211Cl 変更前
         return McpJobs.Started(job, o, $"Started job {job.Id} (HAADF-STEM, {pixels} x {pixels} pixels, {thicknesses.Length} thickness point(s)). This may take minutes. Poll job_status, then call job_result.");

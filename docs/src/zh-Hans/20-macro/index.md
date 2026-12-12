@@ -129,12 +129,13 @@ ReciPro.File.*         # File I/O helpers
 ReciPro.Crystal.*      # 当前晶体：读取、创建、编辑
 ReciPro.CrystalList.*  # Manage the crystal list
 ReciPro.Dir.*          # Crystal orientation (Euler, zone-axis, rotation)
-ReciPro.DifSim.*       # Diffraction simulator
+ReciPro.DifSim.*       # Diffraction simulator (SetHolderTilts, SetCBED, SimulateCBED, TIFF, EMF)
 ReciPro.SpotID.*       # Spot ID (v2)：斑点检测与取向标定
 ReciPro.StructureViewer.*  # 结构查看器：图像与 3D 打印模型导出
 ReciPro.HRTEM.*        # HRTEM simulation
 ReciPro.STEM.*         # STEM simulation
 ReciPro.Potential.*    # Potential simulation
+ReciPro.ApiVersion     # 宏 API 版本号 (int)
 ReciPro.Sleep(ms)      # Pause execution (milliseconds)
 ```
 

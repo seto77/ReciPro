@@ -88,6 +88,7 @@ After a successful `Commit()`, the next `BeginEdit()` starts from the **updated*
 | Function / Property | Description |
 |---------------------|-------------|
 | `CrystalList.SelectedIndex` | Get/set selected crystal index |
+| `CrystalList.SelectByName(name)` | Selects only the first exact match (case-sensitive) and returns True. A blank or missing name returns False and leaves the selection unchanged. |
 | `CrystalList.Count` | Number of crystals currently in the list |
 | `CrystalList.Add()` | Append current crystal to list |
 | `CrystalList.Replace()` | Replace selected crystal |
@@ -171,12 +172,38 @@ Euler angles are not unique at gimbal positions (θ = 0 or 180°): `GetEuler()` 
 | `Phi` / `PhiInDeg` | Detector rotation axis φ (rad / deg) |
 | `Foot(x, y)` | <!-- 261105Cl コードから起こした修正。別担当がコードと再照合済み (誤りは訂正) (根拠: Macro.cs:DifSimClass.Foot / FormDiffractionSimulator.cs:Foot) --> Position (mm) of the foot of the perpendicular from the sample to the detector, measured from the image centre; the image centre itself is at detector coordinates (−x, −y). `Foot(0, 0)` puts the foot at the image centre |
 
+### Holder tilts and CBED
+
+| Function | Description |
+|----------|-------------|
+| `SetHolderTiltsInDeg(tiltX, tiltY, tiltXDirection, tiltYPlus, linkOnly)` | Set absolute X and Y tilts (degrees) and return the applied pair. The direction and polarity follow Dir.HolderTilts. With `linkOnly=True` the current orientation is assigned to those readings without rotating the crystal. `tiltXDirection=-29`, `tiltYPlus=True`, `linkOnly=False` |
+| `SetHolderTilts(tiltX, tiltY, tiltXDirection, tiltYPlus, linkOnly)` | Same operation, all angles in radians. `tiltXDirection=-29*math.pi/180` |
+| `SetCBED(convergenceMrad, angularStepMrad, thicknessNm, beams, endNm, stepNm, threads, lacbed, guideCircles)` | Set the convergence semi-angle and step (mrad), first thickness (nm) and beam count. Omit endNm for one thickness. For a series, stepNm must divide the range exactly. `beams=64`, `stepNm=1`, `threads=1`, `lacbed=False`, `guideCircles=False` |
+| `SimulateCBED()` | Open the electron diffraction window, run CBED and wait. Returns the number of thicknesses and displays the first. |
+| `SelectCBEDThickness(index)` | Display the thickness at the zero-based index and return its value in nm. |
+
+CBED · `0 < convergenceMrad ≤ 100` · `0.001 ≤ angularStepMrad ≤ 100` · Samples across a disk 2–600 · `thicknessNm`, `endNm`, `stepNm` 1–1000 nm · `beams` 1–2048 · `threads` 1–128
+
 ### Output
 
 | Function | Description |
 |----------|-------------|
+| `SaveAsTif(filename)` | Save the displayed colors and overlays as a TIFF image. Omit filename for a dialog. |
+| `SaveAsEmf(filename)` | Save the rendered pattern and overlays as an enhanced metafile. Omit filename for a dialog. |
 | `SaveAsPng(filename)` | Save current pattern as PNG; omit `filename` to open a dialog |
 | `SpotInfo()` | Get spot data as CSV string |
+
+This example saves three rendered TIFF images at 10, 20 and 30 nm for the current crystal.
+
+```python
+d = ReciPro.DifSim
+d.Source_Electron()
+d.Energy = 200
+d.SetCBED(2, 0.5, 10, 64, 30, 10)
+for i in range(d.SimulateCBED()):
+    nm = d.SelectCBEDThickness(i)
+    d.SaveAsTif("cbed_%g_nm.tif" % nm)
+```
 
 ---
 
@@ -339,6 +366,7 @@ These three image-simulation classes share many members. To avoid repetition, th
 
 | Function | Description |
 |----------|-------------|
+| `ReciPro.ApiVersion` | Macro API revision (int). `ReciPro.ApiVersion >= 1` → `CrystalList.SelectByName`. `ReciPro.ApiVersion >= 2` → `DifSim.SimulateCBED`, TIFF, EMF |
 | `ReciPro.Sleep(ms)` | <!-- 261105Cl コードから起こした修正。別担当がコードと再照合済み (誤りは訂正) (根拠: Macro.cs:Macro.Sleep / Macro ctor (addHelp は子クラスのみ)) --> Wait for specified milliseconds. Called as `ReciPro.Sleep(ms)` <!-- 261105Cl 監査: エディタの関数表にも出るようになった (41cb5a7b) --> |
 
 ---

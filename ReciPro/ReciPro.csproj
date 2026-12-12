@@ -288,4 +288,17 @@
     <Warning Condition="!Exists('$(Arm64NativeSrc)')" Text="Crystallography.Native.dll (ARM64) not found at $(Arm64NativeSrc) - build Crystallography.Native Release|ARM64 first." />
   </Target>
 
+  <!-- 261212Ch 追加。.NET 11 の混合モード DLL とそのローダーは exe 横に置く。
+       同梱すると /m /o /x の終了時に DirectWriteForwarder で BadImageFormatException。
+       同 DLL だけ外に出しても FileNotFoundException。dotnet/windowsdesktop#6183 参照。 -->
+  <Target Name="KeepDesktopMixedModeLibrariesBesideExe" AfterTargets="ComputeResolvedFilesToPublishList" Condition="'$(PublishSingleFile)' == 'true'">
+    <ItemGroup>
+      <ResolvedFileToPublish Condition="'%(ResolvedFileToPublish.RelativePath)' == 'DirectWriteForwarder.dll' Or
+                                        '%(ResolvedFileToPublish.RelativePath)' == 'System.Printing.dll' Or
+                                        '%(ResolvedFileToPublish.RelativePath)' == 'ijwhost.dll'">
+        <ExcludeFromSingleFile>true</ExcludeFromSingleFile>
+      </ResolvedFileToPublish>
+    </ItemGroup>
+  </Target>
+
 </Project>

@@ -77,8 +77,14 @@ public partial class FormDiffractionSimulatorCBED : FormBase
         get
         {
             var thicknessArray = new List<double>();
-            for (double thickness = numericBoxWholeThicknessStart.Value; thickness <= numericBoxThicknessEnd.Value; thickness += numericBoxThicknessStep.Value)
-                thicknessArray.Add(thickness);
+            // for (double thickness = numericBoxWholeThicknessStart.Value; thickness <= numericBoxThicknessEnd.Value; thickness += numericBoxThicknessStep.Value)
+            //     thicknessArray.Add(thickness); // 261212Ch 変更前
+            // 261212Ch MCP と同じく十進で刻み、1 + 3 × 1.1 nm のような終点を落とさない。
+            double start = numericBoxWholeThicknessStart.Value, end = numericBoxThicknessEnd.Value, step = numericBoxThicknessStep.Value;
+            if (!(start >= 1 && start <= end && end <= 1000 && step is >= 1 and <= 1000)) return [];
+            decimal last = ParameterSeries.AsDecimal(end), increment = ParameterSeries.AsDecimal(step);
+            for (decimal t = ParameterSeries.AsDecimal(start); t <= last; t += increment)
+                thicknessArray.Add((double)t);
             return thicknessArray.ToArray();
         }
     }
@@ -192,6 +198,69 @@ public partial class FormDiffractionSimulatorCBED : FormBase
     #endregion
 
     #region 実行/停止ボタン
+    // 261212Ch 追加。方向、厚さ、スレッド数を一括して設定する。画面の範囲を外れる値は丸めずに拒む。
+    internal void ConfigureMacro(double convergenceMrad, double angularStepMrad, double thicknessNm, int beams,
+        double endNm, double stepNm, int threads, bool lacbed, bool guideCircles)
+    {
+        if (runningBethe != null || macroRunning) throw new InvalidOperationException("CBED is already running.");
+        if (double.IsNaN(endNm)) endNm = thicknessNm;
+        if (!(convergenceMrad > 0 && convergenceMrad <= 100 && angularStepMrad >= 0.001 && angularStepMrad <= 100 &&
+              Math.Ceiling(2 * convergenceMrad / angularStepMrad) is >= 2 and <= CbedGrid.MaxDivision))
+            throw new ArgumentException("CBED requires a semi-angle in (0, 100] mrad, a step in [0.001, 100] mrad and 2 to 600 pixels across a disk.");
+        if (beams is < 1 or > 2048 || threads is < 1 or > 128)
+            throw new ArgumentException("CBED requires 1 to 2048 beams and 1 to 128 threads.");
+        if (!(1 <= thicknessNm && thicknessNm <= endNm && endNm <= 1000 && stepNm is >= 1 and <= 1000))
+            throw new ArgumentException("CBED requires 1 <= thicknessNm <= endNm <= 1000 and stepNm in [1, 1000].");
+        // var intervals = (endNm - thicknessNm) / stepNm;
+        // if (Math.Abs(intervals - Math.Round(intervals)) > 1e-9) // 261212Ch 変更前
+        var intervals = (ParameterSeries.AsDecimal(endNm) - ParameterSeries.AsDecimal(thicknessNm)) / ParameterSeries.AsDecimal(stepNm);
+        if (intervals != decimal.Truncate(intervals))
+            throw new ArgumentException("stepNm must divide the thickness range.");
+        numericBoxDiskResolution.Value = angularStepMrad;
+        numericBoxAlphaMax.Value = convergenceMrad;
+        numericBoxMaxNumOfG.Value = beams;
+        numericBoxWholeThicknessStart.Value = thicknessNm;
+        numericBoxThicknessEnd.Value = endNm;
+        numericBoxThicknessStep.Value = stepNm;
+        numericBoxThread.Value = threads;
+        checkBoxDrawGuideCircles.Checked = guideCircles;
+        (lacbed ? radioButtonLACBED : radioButtonCBED).Checked = true;
+        var thicknesses = ThicknessArray;
+        if (numericBoxAlphaMax.Value != convergenceMrad || numericBoxDiskResolution.Value != angularStepMrad ||
+            thicknesses.Length != (int)Math.Round(intervals) + 1 || Math.Abs(thicknesses[^1] - endNm) > 1e-8)
+            throw new ArgumentException("The CBED controls cannot represent the requested angles or thickness series.");
+    }
+
+    bool macroRunning;
+    // 261212Ch 追加。画面の実行ボタンと同じ経路。完了・途中停止の通知は UI スレッドで処理する。
+    internal int RunMacro()
+    {
+        if (runningBethe != null || macroRunning) throw new InvalidOperationException("CBED is already running.");
+        if (Crystal == null) throw new InvalidOperationException("Select a crystal first.");
+        if (Division is < 2 or > CbedGrid.MaxDivision || ThicknessArray.Length == 0 ||
+            CbedGrid.AmplitudeBytes(MaxNumOfBloch, ThicknessArray.Length, DivisionNumber, Division) > CbedGrid.MaxAmplitudeBytes)
+            throw new ArgumentException("CBED needs 2 to 600 pixels across a disk, at least one thickness and at most 2 GiB of amplitudes.");
+        // 261212Ch 追加。完了通知とマクロ復帰の間に別の実行を受け付けない。Stop はそのまま使える。
+        var enabled = buttonSimulate.Enabled;
+        buttonSimulate.Enabled = false;
+        macroRunning = true;
+        try
+        {
+            buttonSimulate_Click(buttonSimulate, EventArgs.Empty);
+            while (runningBethe != null)
+            {
+                Application.DoEvents();
+                Thread.Sleep(10);
+            }
+            if (!Visible || !FormDiffractionSimulator.Visible || FormDiffractionSimulator.BeamMode != FormDiffractionSimulator.BeamModes.Convergence)
+                throw new InvalidOperationException("The CBED window or beam mode changed during calculation.");
+            if (CurrentTableBeams.Reason is { } reason) throw new InvalidOperationException(reason);
+            trackBarOutputThickness.Value = 0;
+            return CompletedThicknesses.Length;
+        }
+        finally { macroRunning = false; buttonSimulate.Enabled = enabled; }
+    }
+
     private void buttonSimulate_Click(object sender, EventArgs e)
     {
         //if (Crystal.Bethe.IsCBED_Busy) return; // 261105Cl 変更前
@@ -225,6 +294,7 @@ public partial class FormDiffractionSimulatorCBED : FormBase
 
         //ローテーション配列を作る //一辺が2.の正方形の中に一辺1/Nのピクセルを詰め込み、中心ピクセルが、円の中心とちょうど一致するような問題を考える
         //260717Cl 変更: List+spread を固定長配列の直接構築に (要素数 = Division² で既知)
+        /* 261212Ch 変更前。共通の CbedGrid に移動
         var radius = Division / 2.0;
         Directions = new Vector3DBase[Division * Division];
         for (int h = 0; h < Division; h++)
@@ -234,8 +304,8 @@ public partial class FormDiffractionSimulatorCBED : FormBase
                 var y = -(h - radius + 0.5) / (radius - 0.5) * Math.Sin(AlphaMax);//結晶の座標系は、X軸が右、Y軸が上、Z軸が手前なのでYを反転
                 Directions[h * Division + w] = new Vector3DBase(x, y, -Math.Sqrt(1 - x * x - y * y));
             }
-
-
+        */
+        Directions = CbedGrid.Directions(Division, AlphaMax);
         // 261203Cl 変更前 (項目の文字列で選んでいた。Auto は else の枝で MtxExp_Eigen になり、native が無ければ RunCBED の中で Auto と同じ扱いになった):
         //BetheMethod.Solver solver;
         //if (comboBoxSolver.Text.Contains("Eigenproblem"))
@@ -244,6 +314,9 @@ public partial class FormDiffractionSimulatorCBED : FormBase
         //    solver = comboBoxSolver.Text.Contains("MKL") ? BetheMethod.Solver.MtxExp_MKL : BetheMethod.Solver.MtxExp_Eigen;
         // 261203Cl 変更: 項目の順で選ぶ (0 = Auto、1 = 固有値問題、2 = 行列指数。項目の名前は言語ごとに訳すので、文字列では選ばない)
         var solver = comboBoxSolver.SelectedIndex switch { 1 => BetheMethod.Solver.Eigen_Eigen, 2 => BetheMethod.Solver.MtxExp_Eigen, _ => BetheMethod.Solver.Auto };
+        // 261212Ch 追加。Auto は核で全 CPU を指定するため、マクロでは同じ解法を明示し threads を守る。
+        if (macroRunning && solver == BetheMethod.Solver.Auto)
+            solver = BetheMethod.EigenEnabled ? BetheMethod.Solver.MtxExp_Eigen : BetheMethod.Solver.Eigen_MKL;
 
         // 261110Cl 追加: ビーム選択の方式。新方式では「回折波の数」の欄 = E1 の基準の本数 N (既定 300、遅い反射の繰り上げで明示は増える)
         // runningBethe.CbedBeamSelection = checkBoxDressedTail.Checked ? BetheMethod.CbedBeamSelectionMethod.DressedTail : BetheMethod.CbedBeamSelectionMethod.Legacy; // 261118Cl 変更前 (3 行。所有元に残り続けた)

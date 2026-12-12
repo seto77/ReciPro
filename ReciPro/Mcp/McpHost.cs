@@ -47,8 +47,9 @@ internal static partial class McpHost
         using var cts = new CancellationTokenSource();
         var transport = new StreamServerTransport(input, output, "recipro");
         var server = McpServer.Create(transport, options);
-        try { server.RunAsync(cts.Token).GetAwaiter().GetResult(); }
-        finally { McpJobs.CancelAll(); }
+        // try { server.RunAsync(cts.Token).GetAwaiter().GetResult(); } // 261212Ch 変更前
+        server.RunAsync(cts.Token).GetAwaiter().GetResult(); // 261212Ch
+        // finally { McpJobs.CancelAll(); } // 261212Ch 接続終了後もワーカーは計算を続ける。
         return 0;
     }
 

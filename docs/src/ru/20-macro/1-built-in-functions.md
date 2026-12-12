@@ -88,6 +88,7 @@ for k in range(-2, 3):
 | Функция / Свойство | Описание |
 |---------------------|-------------|
 | `CrystalList.SelectedIndex` | Получить/задать индекс выбранного кристалла |
+| `CrystalList.SelectByName(name)` | Выбирает только первое точное совпадение с учётом регистра и возвращает True. Если имя пусто или не найдено, возвращает False, сохраняя выбор. |
 | `CrystalList.Count` | Число кристаллов в списке |
 | `CrystalList.Add()` | Добавить текущий кристалл в список |
 | `CrystalList.Replace()` | Заменить выбранный кристалл |
@@ -171,12 +172,38 @@ for k in range(-2, 3):
 | `Phi` / `PhiInDeg` | Ось поворота детектора φ (rad / градусы) |
 | `Foot(x, y)` | Положение (mm) основания перпендикуляра, опущенного из образца на детектор, отсчитываемое от центра изображения; сам центр изображения находится в координатах детектора (−x, −y). `Foot(0, 0)` помещает основание перпендикуляра в центр изображения |
 
+### Наклон держателя и CBED
+
+| Функция | Описание |
+|----------|-------------|
+| `SetHolderTiltsInDeg(tiltX, tiltY, tiltXDirection, tiltYPlus, linkOnly)` | Задаёт абсолютные углы наклона X и Y в градусах и возвращает применённую пару. Направление и полярность как у Dir.HolderTilts. При `linkOnly=True` текущая ориентация связывается с заданными углами без поворота кристалла. `tiltXDirection=-29`, `tiltYPlus=True`, `linkOnly=False` |
+| `SetHolderTilts(tiltX, tiltY, tiltXDirection, tiltYPlus, linkOnly)` | Та же операция со всеми углами в радианах. `tiltXDirection=-29*math.pi/180` |
+| `SetCBED(convergenceMrad, angularStepMrad, thicknessNm, beams, endNm, stepNm, threads, lacbed, guideCircles)` | Задаёт полуугол сходимости и шаг (мрад), начальную толщину (нм) и число пучков. Без endNm используется одна толщина. Для серии интервал должен делиться на stepNm без остатка. `beams=64`, `stepNm=1`, `threads=1`, `lacbed=False`, `guideCircles=False` |
+| `SimulateCBED()` | Открывает окно электронной дифракции и ждёт завершения расчёта CBED. Возвращает число толщин и показывает первую. |
+| `SelectCBEDThickness(index)` | Показывает толщину по индексу от 0 и возвращает её значение в нм. |
+
+CBED · `0 < convergenceMrad ≤ 100` · `0.001 ≤ angularStepMrad ≤ 100` · Пиксели по диаметру диска 2–600 · `thicknessNm`, `endNm`, `stepNm` 1–1000 nm · `beams` 1–2048 · `threads` 1–128
+
 ### Вывод
 
 | Функция | Описание |
 |----------|-------------|
+| `SaveAsTif(filename)` | TIFF. Сохраняет картину с наложениями в экранных цветах. Если имя файла опущено, открывается диалог. |
+| `SaveAsEmf(filename)` | EMF. Сохраняет картину с наложениями в экранных цветах. Если имя файла опущено, открывается диалог. |
 | `SaveAsPng(filename)` | Сохранить текущую картину как PNG; без `filename` откроется диалог |
 | `SpotInfo()` | Получить данные о рефлексах в виде строки CSV |
+
+В примере для текущего кристалла сохраняются три изображения TIFF при толщине 10, 20 и 30 нм.
+
+```python
+d = ReciPro.DifSim
+d.Source_Electron()
+d.Energy = 200
+d.SetCBED(2, 0.5, 10, 64, 30, 10)
+for i in range(d.SimulateCBED()):
+    nm = d.SelectCBEDThickness(i)
+    d.SaveAsTif("cbed_%g_nm.tif" % nm)
+```
 
 ---
 
@@ -339,6 +366,7 @@ ReciPro.StructureViewer.Export3DModel('D:/print/NaCl_edges.stl', maxSizeInMM=60,
 
 | Функция | Описание |
 |----------|-------------|
+| `ReciPro.ApiVersion` | Версия API макросов (int). `ReciPro.ApiVersion >= 1` → `CrystalList.SelectByName`. `ReciPro.ApiVersion >= 2` → `DifSim.SimulateCBED`, TIFF, EMF |
 | `ReciPro.Sleep(ms)` | Ожидать указанное число миллисекунд. Вызывается как `ReciPro.Sleep(ms)` <!-- 261105Cl 監査: エディタの関数表にも出るようになった (41cb5a7b) --> |
 
 ---

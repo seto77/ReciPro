@@ -1,0 +1,172 @@
+using System.Collections.Generic;
+using System.Diagnostics;
+using System.Globalization;
+using System.IO;
+using System.Linq;
+using System.Security.Cryptography;
+using System.Text.Json;
+using System.Text.Json.Nodes;
+using System.Text.RegularExpressions;
+
+namespace ReciPro.Mcp;
+
+// 261212Ch 追加。仕事の状態はワーカーだけが書き換える。取消要求は別のファイルに置く。
+// 結果は manifest から読み、私有の結果を外に返す判断は従来通り ReadForClient に集める。
+internal sealed partial class McpJob
+{
+    // 261212Ch 追加
+    internal string CancelFile => Path.Combine(Directory, "cancel");
+    internal int TotalRows;
+    double? Elapsed;
+    JsonObject manifest;
+
+    // 261212Ch 追加
+    sealed record Snapshot(string Id, string Tool, string Origin, int Pid, long Start, string State, string Stage,
+        int Completed, int? Total, double Seconds, McpError Error);
+
+    // 261212Ch 追加
+    internal void SaveStatus(Process worker) => JobWorker.Locked(Id, () =>
+    {
+        lock (gate)
+        {
+            var s = new Snapshot(Id, Tool, Origin, worker.Id, worker.StartTime.ToUniversalTime().Ticks,
+                State, Stage, Completed, Total, Math.Round(Watch.Elapsed.TotalSeconds, 2), Error);
+            var path = Path.Combine(Directory, "job.json");
+            File.WriteAllBytes(path + ".partial", JsonSerializer.SerializeToUtf8Bytes(s));
+            File.Move(path + ".partial", path, true);
+        }
+        return true;
+    });
+
+    // 261212Ch 追加
+    static McpToolException Broken() => new(new McpError("RESULT_INVALID", "The saved job is incomplete or inconsistent. Run the calculation again.", "/job_id"));
+
+    // 261212Ch 追加。worker は起動した当人だけ。PID 再利用は開始時刻で区別する。
+    internal static McpJob Read(string id, Process worker = null)
+    {
+        if (!Regex.IsMatch(id, @"\Ajob_[a-f0-9]{12}\z", RegexOptions.CultureInvariant))
+            throw new McpToolException(new McpError("INVALID_ARGUMENT", "Expected job_ followed by 12 lowercase hexadecimal digits.", "/job_id"));
+        return JobWorker.Locked(id, () => ReadLocked(id, worker));
+    }
+
+    // 261212Ch 追加。同じ区間で状態と manifest を読み、成功確定中に両者が食い違わないようにする。
+    static McpJob ReadLocked(string id, Process worker)
+    {
+        var dir = ResultStore.JobDirectory(id);
+        var path = Path.Combine(dir, "job.json");
+        var result = Path.Combine(dir, "manifest.json");
+        try
+        {
+            Snapshot s = null;
+            if (File.Exists(path))
+            {
+                using var fs = File.Open(path, FileMode.Open, FileAccess.Read, FileShare.Read | FileShare.Delete);
+                s = JsonSerializer.Deserialize<Snapshot>(fs) ?? throw Broken();
+            }
+            JsonObject m = null;
+            if (worker == null && File.Exists(result))
+            {
+                m = JsonNode.Parse(File.ReadAllText(result)).AsObject();
+                var origin = (string)m["provenance"]?["origin"];
+                var cid = (string)m["inputs"]?["crystal_id"];
+                if ((string)m["job_id"] != id || (string)m["state"] != "succeeded" || cid == null ||
+                    (origin == "public" ? !(cid.StartsWith("builtin:", StringComparison.Ordinal) || cid.StartsWith("amcsd:", StringComparison.Ordinal))
+                                        : origin != "user" || !cid.StartsWith("user:", StringComparison.Ordinal))) throw Broken();
+                s ??= new Snapshot(id, (string)m["tool"], origin, 0, 0, "succeeded", "done", 0, null, 0, null);
+                if (s.Tool != (string)m["tool"] || s.Origin != origin || s.State is not ("running" or "succeeded") || s.Error != null) throw Broken();
+                s = s with { State = "succeeded", Stage = "done" };
+            }
+            if (s == null)
+                throw new McpToolException(new McpError("UNKNOWN_JOB_ID", "No such job is kept on this computer.", "/job_id"));
+            if (s.Id != id || s.Origin is not ("user" or "public") ||
+                s.Tool is not ("simulate_saed" or "simulate_cbed" or "simulate_hrtem" or "simulate_haadf") ||
+                s.State is not ("queued" or "running" or "cancelling" or "cancelled" or "failed" or "succeeded") ||
+                s.State == "succeeded" && m == null || (s.State == "failed") != (s.Error != null)) throw Broken();
+            var job = new McpJob { Id = id, Origin = s.Origin, Tool = s.Tool, State = s.State, Stage = s.Stage,
+                Completed = s.Completed, Total = s.Total, Elapsed = s.Seconds, Error = s.Error, manifest = m };
+            if (worker != null)
+            {
+                if (worker.Id != s.Pid || worker.StartTime.ToUniversalTime().Ticks != s.Start || s.State != "queued") throw Broken();
+                job.Elapsed = null;
+            }
+            else if (job.State is "running" or "queued" or "cancelling")
+            {
+                var alive = false;
+                try
+                {
+                    using var p = Process.GetProcessById(s.Pid);
+                    alive = p.StartTime.ToUniversalTime().Ticks == s.Start && !p.HasExited;
+                }
+                catch (Exception e) when (e is ArgumentException or InvalidOperationException or System.ComponentModel.Win32Exception) { }
+                if (!alive)
+                {
+                    job.Fail(new McpError("WORKER_EXITED", "The calculation process stopped unexpectedly. Run it again.", Retryable: true));
+                }
+                else if (File.Exists(job.CancelFile)) job.State = "cancelling";
+            }
+            return job;
+        }
+        catch (McpToolException) { throw; }
+        catch (Exception) { throw Broken(); }
+    }
+
+    // 261212Ch 追加。表は全件をメモリに戻さず、要求された数値行だけを復元する。
+    internal void LoadResult(bool full, string artifactId, int offset, int limit)
+    {
+        try
+        {
+            var m = manifest;
+            var cid = (string)m["inputs"]["crystal_id"];
+            Summary = m["summary"]?.AsObject() ?? new JsonObject { ["crystal_id"] = cid };
+            if ((string)Summary["crystal_id"] != cid) throw Broken();
+            Notes = [.. m["notes"].AsArray().Select(n => new McpNote((string)n["code"], (string)n["message"], (string)n["message_ja"], (string)n["field"]))];
+            if (!full) return;
+            var artifacts = new List<McpArtifact>();
+            foreach (var a in m["artifacts"].AsArray())
+            {
+                var name = (string)a["relative_path"];
+                if (!Regex.IsMatch(name, @"\A[a-z0-9_]+\.(png|csv|npy)\z") || (File.GetAttributes(Path.Combine(Directory, name)) & FileAttributes.ReparsePoint) != 0)
+                    throw Broken();
+                var art = new McpArtifact((string)a["id"], (string)a["role"], (string)a["mime"], name, (long)a["bytes"], (string)a["sha256"], a.AsObject());
+                artifacts.Add(art);
+                if (art.Role != "table" || artifactId != null && art.Id != artifactId) continue;
+                var columns = a["columns"].AsArray().Select(c => (Name: (string)c["name"], Type: (string)c["type"], Unit: (string)c["unit"])).ToArray();
+                TotalRows = (int)a["rows"];
+                Table = new McpTable(columns, []);
+                using var stream = File.OpenRead(Path.Combine(Directory, name));
+                if (stream.Length != art.Bytes || Convert.ToHexStringLower(SHA256.HashData(stream)) != art.Sha256) throw Broken();
+                stream.Position = 0;
+                using var reader = new StreamReader(stream);
+                reader.ReadLine(); // 単位にコンマを含むヘッダーは manifest の列定義を使う。
+                for (int i = 0; i < TotalRows && Table.Rows.Count < limit; i++)
+                {
+                    var line = reader.ReadLine() ?? throw Broken();
+                    if (i < offset) continue;
+                    var cells = line.Split(',');
+                    if (cells.Length != columns.Length) throw Broken();
+                    var row = new object[cells.Length];
+                    for (int k = 0; k < cells.Length; k++)
+                        if (cells[k].Length != 0)
+                            row[k] = columns[k].Type == "integer" ? (object)int.Parse(cells[k], CultureInfo.InvariantCulture)
+                                : double.Parse(cells[k], CultureInfo.InvariantCulture);
+                    Table.Rows.Add(row);
+                }
+            }
+            artifacts.Add(new McpArtifact("manifest", "manifest", "application/json", "manifest.json", new FileInfo(Path.Combine(Directory, "manifest.json")).Length, null));
+            Artifacts = artifacts;
+        }
+        catch (Exception) { throw Broken(); }
+    }
+
+    // 261212Ch 追加
+    internal byte[] Image(McpArtifact art)
+    {
+        try
+        {
+            var bytes = File.ReadAllBytes(Path.Combine(Directory, art.RelativePath));
+            if (bytes.Length != art.Bytes || Convert.ToHexStringLower(SHA256.HashData(bytes)) != art.Sha256) throw Broken();
+            return bytes;
+        }
+        catch (Exception) { throw Broken(); }
+    }
+}

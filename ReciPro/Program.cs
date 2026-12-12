@@ -40,6 +40,9 @@ internal static class Program
     {
         // 261211Cl 追加: --mcp は最初に分岐する。stdout を MCP 専用にする前に何も読み込まない・書かない (native の DLL・MathNet の初期化もその後)。
         //   GUI の初期化・レジストリ (ダークモードの記録など) には一切触れない。完全一致の引数だけ (ほかの引数と組み合わせない)
+        // 261212Ch 追加。計算専用の子プロセス。専用のパイプで親から 1 件の要求を受け取る。
+        if (args is ["--mcp-worker", var jobId, var pipeName])
+            Environment.Exit(Mcp.JobWorker.Run(jobId, pipeName));
         if (args.Length >= 1 && args[0] == McpArg)
             Environment.Exit(Mcp.McpHost.Run(args));
 

@@ -3750,33 +3750,48 @@ public partial class FormDiffractionSimulator : FormBase
     // public void SaveOrCopy(bool save, bool isImage, bool drawOverlappedImage, string filename = "") // 261118Cl 変更前
     /// <param name="failOnDynamicalFailure">261118Cl 追加 (codex2 第 10 回): true なら描いた結果に動力学の計算の失敗 (<see cref="LastDynamicalFailure"/>) があるとき、
     /// 保存・コピーせずに <see cref="InvalidOperationException"/> を投げる (マクロ用。対話の操作は状態の欄に出して従来どおり保存する)</param>
-    public void SaveOrCopy(bool save, bool isImage, bool drawOverlappedImage, string filename = "", bool failOnDynamicalFailure = false)
+    // public void SaveOrCopy(bool save, bool isImage, bool drawOverlappedImage, string filename = "", bool failOnDynamicalFailure = false) // 261212Ch 変更前
+    public void SaveOrCopy(bool save, bool isImage, bool drawOverlappedImage, string filename = "", bool failOnDynamicalFailure = false, bool tiff = false)
     {
+        // 261212Ch 追加。TIFF と EMF も PNG と同じ描画の成否を保存前に確かめる。
+        void Render(Graphics g)
+        {
+            Draw(g, true, drawOverlappedImage);
+            if (failOnDynamicalFailure && LastDrawStatus is { } status && (!status.Completed || status.LayerFailure != null))
+                throw new InvalidOperationException($"The image was not saved: {(status.Completed ? status.LayerFailure : status.Reason)}");
+        }
         if (isImage)
         {
             //var bmp = new Bitmap(graphicsBox.ClientSize.Width, graphicsBox.ClientSize.Height); // 旧: 保存・永続コピー後も Bitmap が未解放
             using var bmp = new Bitmap(graphicsBox.ClientSize.Width, graphicsBox.ClientSize.Height); // (260715Ch)
             //var g = Graphics.FromImage(bmp); // (260611Ch) 旧: Graphics が未解放
             using (var g = Graphics.FromImage(bmp)) // (260611Ch) Bitmap は Clipboard に渡す場合があるため Graphics だけ先に解放
-                Draw(g, true, drawOverlappedImage);
+                Render(g); // 261212Ch 旧 Draw(g, true, drawOverlappedImage);
             // if (failOnDynamicalFailure && LastDynamicalFailure is { } failure) // 261118Cl 追加 (codex2 第 10 回) // 261118Cl 変更前 (第 11 回: 保存する描画と失敗の印を付けた描画が同じとは限らなかった)
             //     throw new InvalidOperationException($"The image was not saved: {failure.Trim()}");
             // 261118Cl 変更 (codex2 第 11 回): この Bitmap を描いた Draw の結果で決める (描かなかった・今回の条件の結果を出せなかった層がある)
-            if (failOnDynamicalFailure && LastDrawStatus is { } status && (!status.Completed || status.LayerFailure != null))
-                throw new InvalidOperationException($"The image was not saved: {(status.Completed ? status.LayerFailure : status.Reason)}");
+            // 261212Ch 上の Render に移した。
             if (save)
             {
                 if (filename == "")
                 {
                     //SaveFileDialog dlg = new() { Filter = "*.png|*.png" }; // 旧: ダイアログが未解放
-                    using SaveFileDialog dlg = new() { Filter = "*.png|*.png" }; // (260715Ch)
+                    using SaveFileDialog dlg = new() { Filter = tiff ? "*.tif|*.tif;*.tiff" : "*.png|*.png" }; // (260715Ch)
                     if (dlg.ShowDialog() != DialogResult.OK)
                         return; // (260715Ch) キャンセル後に空ファイル名を処理しない
                     filename = dlg.FileName;
                 }
 
                 //if (!filename.EndsWith(".png")) // 旧: 大文字拡張子を重複付加
-                if (!filename.EndsWith(".png", StringComparison.OrdinalIgnoreCase)) // (260715Ch)
+                // if (!filename.EndsWith(".png", StringComparison.OrdinalIgnoreCase)) // 261212Ch 変更前
+                if (tiff)
+                {
+                    if (!filename.EndsWith(".tif", StringComparison.OrdinalIgnoreCase) && !filename.EndsWith(".tiff", StringComparison.OrdinalIgnoreCase))
+                        filename += ".tif";
+                    bmp.Save(filename, ImageFormat.Tiff);
+                    return;
+                }
+                if (!filename.EndsWith(".png", StringComparison.OrdinalIgnoreCase))
                     filename += ".png";
 
                 //if (Path.Exists(Path.GetDirectoryName(filename))) // 旧: 相対ファイル名は DirectoryName が空になり保存されない
@@ -3809,7 +3824,8 @@ public partial class FormDiffractionSimulator : FormBase
                 if (!filename.EndsWith(".emf", StringComparison.OrdinalIgnoreCase)) // (260715Ch)
                     filename += ".emf";
             }
-            ClipboardMetafileHelper.SaveOrCopyDrawingAsEnhMetafile(this.Handle, g => Draw(g, true, drawOverlappedImage), save ? filename : ""); // 260716Cl
+            // ClipboardMetafileHelper.SaveOrCopyDrawingAsEnhMetafile(this.Handle, g => Draw(g, true, drawOverlappedImage), save ? filename : ""); // 261212Ch 変更前
+            ClipboardMetafileHelper.SaveOrCopyDrawingAsEnhMetafile(Handle, Render, save ? filename : "");
         }
     }
 

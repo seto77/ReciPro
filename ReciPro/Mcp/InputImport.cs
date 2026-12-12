@@ -214,7 +214,8 @@ internal static class InputImport
 
         // var r = CrystalCatalog.RegisterUser(c2, crystal, $"user file: {file.FullName}", fileSha, notes); // 261211Cl 変更前
         // return Respond(r, crystal);
-        var r = CrystalCatalog.RegisterUser(c2, crystal, $"user file: {full} (data block {blockNumber})", fileSha, blockNumber, notes); // 261211Cl 変更
+        // var r = CrystalCatalog.RegisterUser(c2, crystal, $"user file: {full} (data block {blockNumber})", fileSha, blockNumber, notes); // 261211Cl 変更 // 261212Ch 変更前
+        var r = CrystalCatalog.RegisterUser(c2, crystal, $"user file: {full} (data block {blockNumber})", fileSha, blockNumber, notes, block); // 261211Cl 変更 // 261212Ch
         // 261211Cl 追加 (機能 6): 接続をまたいで使えるよう、読んだブロックの写しをローカルに残す。残せなければ注記 (この接続だけで使える)
         if (!UserCrystals.Save(r, crystal, block, blockNumber))
             r = r with { Notes = [.. r.Notes, new McpNote("CRYSTAL_NOT_KEPT", "A copy of the crystal could not be kept on this computer; this crystal_id works only in this session.",

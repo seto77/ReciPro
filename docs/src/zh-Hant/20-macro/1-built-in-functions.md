@@ -88,6 +88,7 @@ for k in range(-2, 3):
 | 函式 / 屬性 | 說明 |
 |---------------------|-------------|
 | `CrystalList.SelectedIndex` | 取得/設定所選晶體的索引 |
+| `CrystalList.SelectByName(name)` | 僅選取第一個名稱完全相符的晶體（區分大小寫），並傳回 True。名稱空白或找不到時，保留原選取狀態並傳回 False。 |
 | `CrystalList.Count` | 晶體清單中登錄的晶體數量 |
 | `CrystalList.Add()` | 將目前晶體附加到清單 |
 | `CrystalList.Replace()` | 取代所選晶體 |
@@ -171,12 +172,38 @@ for k in range(-2, 3):
 | `Phi` / `PhiInDeg` | 偵測器旋轉軸 φ（rad / deg） |
 | `Foot(x, y)` | 由試樣向偵測器所作垂線之垂足（foot）的位置（mm），從影像中心起算；影像中心本身位於偵測器座標 (−x, −y)。`Foot(0, 0)` 使垂足位於影像中心 |
 
+### 樣品桿傾轉與 CBED
+
+| 函式 | 說明 |
+|----------|-------------|
+| `SetHolderTiltsInDeg(tiltX, tiltY, tiltXDirection, tiltYPlus, linkOnly)` | 設定 X、Y 的絕對傾角（度）並傳回實際角度對。方向和極性與 Dir.HolderTilts 相同。`linkOnly=True` 時，將目前取向與指定傾角連結，晶體保持不動。 `tiltXDirection=-29`, `tiltYPlus=True`, `linkOnly=False` |
+| `SetHolderTilts(tiltX, tiltY, tiltXDirection, tiltYPlus, linkOnly)` | 功能相同，所有角度均以弧度表示。 `tiltXDirection=-29*math.pi/180` |
+| `SetCBED(convergenceMrad, angularStepMrad, thicknessNm, beams, endNm, stepNm, threads, lacbed, guideCircles)` | 設定會聚半角及角度間距（mrad）、起始厚度（nm）和束數。省略 endNm 時僅計算一個厚度。計算序列時，stepNm 必須能整除厚度區間。 `beams=64`, `stepNm=1`, `threads=1`, `lacbed=False`, `guideCircles=False` |
+| `SimulateCBED()` | 開啟電子繞射視窗並等待 CBED 計算完成。傳回厚度點數並顯示第一個厚度。 |
+| `SelectCBEDThickness(index)` | 依從 0 開始的索引顯示厚度並傳回其值（nm）。 |
+
+CBED · `0 < convergenceMrad ≤ 100` · `0.001 ≤ angularStepMrad ≤ 100` · 圓盤直徑方向的像素數 2–600 · `thicknessNm`, `endNm`, `stepNm` 1–1000 nm · `beams` 1–2048 · `threads` 1–128
+
 ### 輸出
 
 | 函式 | 說明 |
 |----------|-------------|
+| `SaveAsTif(filename)` | TIFF. 儲存包含疊加內容的顯示圖樣，像素值為顯示色彩。省略檔名時開啟對話方塊。 |
+| `SaveAsEmf(filename)` | EMF. 儲存包含疊加內容的顯示圖樣，像素值為顯示色彩。省略檔名時開啟對話方塊。 |
 | `SaveAsPng(filename)` | 將目前圖樣儲存為 PNG；省略 `filename` 則開啟對話方塊 |
 | `SpotInfo()` | 以 CSV 字串取得繞射點資料 |
+
+本例將目前晶體在厚度為 10、20、30 nm 時的顯示影像分別儲存為 TIFF 檔案。
+
+```python
+d = ReciPro.DifSim
+d.Source_Electron()
+d.Energy = 200
+d.SetCBED(2, 0.5, 10, 64, 30, 10)
+for i in range(d.SimulateCBED()):
+    nm = d.SelectCBEDThickness(i)
+    d.SaveAsTif("cbed_%g_nm.tif" % nm)
+```
 
 ---
 
@@ -339,6 +366,7 @@ ReciPro.StructureViewer.Export3DModel('D:/print/NaCl_edges.stl', maxSizeInMM=60,
 
 | 函式 | 說明 |
 |----------|-------------|
+| `ReciPro.ApiVersion` | 巨集 API 版本號 (int). `ReciPro.ApiVersion >= 1` → `CrystalList.SelectByName`. `ReciPro.ApiVersion >= 2` → `DifSim.SimulateCBED`, TIFF, EMF |
 | `ReciPro.Sleep(ms)` | 等待指定的毫秒數。以 `ReciPro.Sleep(ms)` 呼叫 <!-- 261105Cl 監査: エディタの関数表にも出るようになった (41cb5a7b) --> |
 
 ---

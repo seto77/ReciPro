@@ -13,7 +13,7 @@ using System.Threading.Tasks;
 namespace ReciPro.Mcp;
 
 /// <summary>261211Cl 追加: 計算の仕事 1 つ。状態は queued → running → succeeded / failed / cancelled (取消の受付中は cancelling)</summary>
-internal sealed class McpJob
+internal sealed partial class McpJob
 {
     public required string Id { get; init; }
     public required string Tool { get; init; }
@@ -80,7 +80,8 @@ internal sealed class McpJob
             // };
             var o = new JsonObject { ["job_id"] = Id, ["tool"] = Tool, ["state"] = State, ["stage"] = Stage };
             if (!(Origin == "user" && policy == "strict")) (o["completed"], o["total"]) = (Completed, Total);
-            o["elapsed_s"] = Math.Round(Watch.Elapsed.TotalSeconds, 2);
+            else o["stage"] = State; // 261212Ch 追加。段階名にも厚さの通し番号を含むことがある。
+            o["elapsed_s"] = Elapsed ?? Math.Round(Watch.Elapsed.TotalSeconds, 2); // 261212Ch 変更前は Watch のみ
             // if (Error != null) o["error"] = new JsonObject { ["code"] = Error.Code, ["message"] = Error.Message, ["field"] = Error.Field, ["retryable"] = Error.Retryable }; // 261211Cl 変更前
             // if (Error != null) o["error"] = new JsonObject { ["code"] = Error.Code, ["message"] = McpJobs.ErrorMessageFor(this, Error), ["field"] = Error.Field, ["retryable"] = Error.Retryable }; // 261211Cl 変更前
             if (McpJobs.PublicError(this, Error, policy) is { } e)
@@ -91,61 +92,62 @@ internal sealed class McpJob
 }
 
 /// <summary>261211Cl 追加: 仕事の開始・照会・取消・結果 (job_status / job_cancel / job_result)。
-/// 計算は 1 本ずつ (利用者ごとに 1 本、設計 §4)。P0 は接続の終わりで進行中の仕事を取り消し、完成した結果はフォルダーに残す</summary>
+/// 計算は 1 本ずつ (利用者ごとに 1 本、設計 §4)。261212Ch 接続終了後も実行し、保存先から照会する</summary>
 internal static class McpJobs
 {
-    static readonly ConcurrentDictionary<string, McpJob> jobs = new();
-    static readonly SemaphoreSlim oneAtATime = new(1, 1);
+    // 261212Ch 変更前: static readonly ConcurrentDictionary<string, McpJob> jobs = new();
+    // 261212Ch 変更前: static readonly SemaphoreSlim oneAtATime = new(1, 1);
 
     /// <summary>仕事の本体が返すもの</summary>
     // internal sealed record Output(JsonObject Summary, List<McpArtifact> Artifacts, McpTable Table, List<McpNote> Notes); // 261211Cl 変更前 (codex2 査読 #5)
-    /// <summary>Manifest は McpJobs が成功の確定と同じ鍵の中で書く (null なら書かない)</summary>
-    internal sealed record Output(JsonObject Summary, List<McpArtifact> Artifacts, McpTable Table, List<McpNote> Notes, JsonObject Manifest = null);
+    /// <summary>261212Ch 変更。Manifest はワーカーが取消と同じ鍵の中で成功時に確定する。</summary>
+    // internal sealed record Output(JsonObject Summary, List<McpArtifact> Artifacts, McpTable Table, List<McpNote> Notes, JsonObject Manifest = null); // 261212Ch 変更前
+    internal sealed record Output(JsonObject Summary, List<McpArtifact> Artifacts, McpTable Table, List<McpNote> Notes, JsonObject Manifest);
 
-    public static McpJob Start(string tool, string origin, Func<McpJob, CancellationToken, Output> work)
-    {
-        var job = new McpJob { Id = "job_" + Convert.ToHexStringLower(RandomNumberGenerator.GetBytes(6)), Tool = tool, Origin = origin };
-        jobs[job.Id] = job;
-        _ = Task.Factory.StartNew(() =>
-        {
-            var ct = job.Cts.Token;
-            try
-            {
-                oneAtATime.Wait(ct);
-                try
-                {
-                    ct.ThrowIfCancellationRequested();
-                    job.MarkRunning();
-                    var o = work(job, ct);
-                    ct.ThrowIfCancellationRequested();
-                    // job.Succeed(o.Summary, o.Artifacts, o.Table, o.Notes); // 261211Cl 変更前 (codex2 査読 #5)
-                    var arts = o.Artifacts;
-                    if (!job.TrySucceed(o.Summary, arts, o.Table, o.Notes, o.Manifest == null ? null : () =>
-                        {
-                            ResultStore.CommitManifest(job.Directory, o.Manifest);
-                            arts.Add(new McpArtifact("manifest", "manifest", "application/json", "manifest.json", new FileInfo(Path.Combine(job.Directory, "manifest.json")).Length, null));
-                        }))
-                        throw new OperationCanceledException(ct);
-                }
-                finally { oneAtATime.Release(); }
-            }
-            catch (OperationCanceledException) { job.MarkCancelled(); }
-            // catch (McpToolException e) { job.Fail(e.Error); } // 261211Cl 変更前 (2 行と下の job.Fail)
-            // catch (NumericFailureException e) { job.Fail(new McpError("NUMERIC_FAILURE", e.Message, Retryable: false)); }
-            catch (McpToolException e) { Failed(job, e.Error); } // 261211Cl 変更: 失敗の全文を仕事のフォルダー (ローカル) にも書く
-            catch (NumericFailureException e) { Failed(job, new McpError("NUMERIC_FAILURE", e.Message, Retryable: false)); }
-            catch (Exception e)
-            {
-                Console.Error.WriteLine($"[recipro-mcp] job {job.Id} ({tool}): {e}");
-                // job.Fail(new McpError("INTERNAL_ERROR", $"{e.GetType().Name}: {e.Message}"));
-                Failed(job, new McpError("INTERNAL_ERROR", $"{e.GetType().Name}: {e.Message}"));
-            }
-        }, CancellationToken.None, TaskCreationOptions.LongRunning, TaskScheduler.Default);
-        return job;
-    }
+    // public static McpJob Start(string tool, string origin, Func<McpJob, CancellationToken, Output> work)
+    // {
+    //     var job = new McpJob { Id = "job_" + Convert.ToHexStringLower(RandomNumberGenerator.GetBytes(6)), Tool = tool, Origin = origin };
+    //     jobs[job.Id] = job;
+    //     _ = Task.Factory.StartNew(() =>
+    //     {
+    //         var ct = job.Cts.Token;
+    //         try
+    //         {
+    //             oneAtATime.Wait(ct);
+    //             try
+    //             {
+    //                 ct.ThrowIfCancellationRequested();
+    //                 job.MarkRunning();
+    //                 var o = work(job, ct);
+    //                 ct.ThrowIfCancellationRequested();
+    //                 var arts = o.Artifacts;
+    //                 if (!job.TrySucceed(o.Summary, arts, o.Table, o.Notes, o.Manifest == null ? null : () =>
+    //                     {
+    //                         ResultStore.CommitManifest(job.Directory, o.Manifest);
+    //                         arts.Add(new McpArtifact("manifest", "manifest", "application/json", "manifest.json", new FileInfo(Path.Combine(job.Directory, "manifest.json")).Length, null));
+    //                     }))
+    //                     throw new OperationCanceledException(ct);
+    //             }
+    //             finally { oneAtATime.Release(); }
+    //         }
+    //         catch (OperationCanceledException) { job.MarkCancelled(); }
+    //         catch (McpToolException e) { Failed(job, e.Error); } // 261211Cl 変更: 失敗の全文を仕事のフォルダー (ローカル) にも書く
+    //         catch (NumericFailureException e) { Failed(job, new McpError("NUMERIC_FAILURE", e.Message, Retryable: false)); }
+    //         catch (Exception e)
+    //         {
+    //             Console.Error.WriteLine($"[recipro-mcp] job {job.Id} ({tool}): {e}");
+    //             Failed(job, new McpError("INTERNAL_ERROR", $"{e.GetType().Name}: {e.Message}"));
+    //         }
+    //     }, CancellationToken.None, TaskCreationOptions.LongRunning, TaskScheduler.Default);
+    //     return job;
+    // }
+    // 261212Ch 変更。上のプロセス内キューを独立ワーカーに移した。
+    public static McpJob Start(string tool, ResolvedCrystal crystal, Func<McpJob, CancellationToken, Output> work, JsonNode arguments = null)
+        => JobWorker.Start(tool, crystal, work, arguments);
 
     /// <summary>261211Cl 追加: 失敗を記録する。全文 (field・expected・suggestion も) を仕事のフォルダーの error.json に書く (私有の結果では外へ返さない文面を、利用者がローカルで読めるように)</summary>
-    static void Failed(McpJob job, McpError e)
+    // static void Failed(McpJob job, McpError e) // 261212Ch 変更前
+    internal static void Failed(McpJob job, McpError e)
     {
         try
         {
@@ -165,7 +167,7 @@ internal static class McpJobs
             ? McpToolCatalog.Ok(new JsonObject { ["job_id"] = job.Id, ["state"] = job.State }, $"Started job {job.Id}. Poll job_status, then call job_result.")
             : McpToolCatalog.Ok(o, text);
 
-    public static void CancelAll() { foreach (var j in jobs.Values) j.RequestCancel(); }
+    // 261212Ch 変更前: public static void CancelAll() { foreach (var j in jobs.Values) j.RequestCancel(); }
 
     /// <summary>261211Cl 追加: 1 つの仕事が使う並列の本数の上限 (設計 §4 の初期案 max(1, min(4, 論理 CPU 数 / 2)))。
     /// 環境変数 RECIPRO_MCP_THREADS (正の整数) で変えられる。作者は複数の計算を並行して走らせるので、既定は控えめにする</summary>
@@ -197,9 +199,8 @@ internal static class McpJobs
     static McpJob Get(McpArgs args)
     {
         var id = args.String("job_id", 1, 64, required: true);
-        return jobs.TryGetValue(id, out var j) ? j
-            : throw new McpToolException(new McpError("UNKNOWN_JOB_ID", $"Unknown job_id '{id}'.", "/job_id",
-                Suggestion: "Job ids live while this server process runs; start the calculation again if the client was restarted."));
+        // return jobs.TryGetValue(id, out var j) ? j : throw ...; // 261212Ch 変更前
+        return McpJob.Read(id);
     }
 
     const string JobIdSchema = """
@@ -235,7 +236,17 @@ internal static class McpJobs
         (args, ct) =>
         {
             var j = Get(args);
-            j.RequestCancel();
+            // j.RequestCancel(); // 261212Ch 変更前
+            j = JobWorker.Locked(j.Id, () =>
+            {
+                var latest = Get(args);
+                if (latest.State is "running" or "queued")
+                {
+                    File.WriteAllBytes(latest.CancelFile, []);
+                    latest.RequestCancel();
+                }
+                return latest;
+            });
             return ValueTask.FromResult(McpToolCatalog.Ok(new JsonObject { ["job_id"] = j.Id, ["state"] = j.State }, $"Job {j.Id}: {j.State}."));
         },
         ["job_id"]);
@@ -299,6 +310,7 @@ internal static class McpJobs
         }
         // var full = j.Origin == "public" || ResultStore.ReturnPolicy == "all"; // 261211Cl 変更前
         var full = j.Origin == "public" || policy == "all";
+        j.LoadResult(full, artifactId, offset, limit); // 261212Ch 追加
         // var o = new JsonObject // 261211Cl 変更前 (私有の結果も要約を全部返していた)
         // {
         //     ["job_id"] = j.Id, ["state"] = j.State, ["disclosure"] = full ? "full" : "summary",
@@ -322,17 +334,19 @@ internal static class McpJobs
                     Expected: string.Join(", ", j.Artifacts.Select(a => a.Id))));
             o["artifacts"] = new JsonArray([.. j.Artifacts.Select(a => (JsonNode)a.ToJson())]);
             foreach (var a in arts.Where(a => a.Mime == "image/png"))
-                images.Add(ImageContentBlock.FromBytes(File.ReadAllBytes(Path.Combine(j.Directory, a.RelativePath)), "image/png"));
+                // images.Add(ImageContentBlock.FromBytes(File.ReadAllBytes(Path.Combine(j.Directory, a.RelativePath)), "image/png")); // 261212Ch 変更前
+                images.Add(ImageContentBlock.FromBytes(j.Image(a), "image/png"));
             if (j.Table != null && (artifactId == null || arts.Any(a => a.Role == "table")))
             {
-                var rows = j.Table.Rows.Skip(offset).Take(limit).ToList();
+                // var rows = j.Table.Rows.Skip(offset).Take(limit).ToList(); // 261212Ch 変更前
+                var rows = j.Table.Rows; // 読み込み時にページを選んだ
                 o["table"] = new JsonObject
                 {
                     ["columns"] = new JsonArray([.. j.Table.Columns.Select(c => (JsonNode)new JsonObject { ["name"] = c.Name, ["type"] = c.Type, ["unit"] = c.Unit })]),
                     ["rows"] = new JsonArray([.. rows.Select(r => (JsonNode)new JsonArray([.. r.Select(v => JsonValue.Create(v))]))]),
-                    ["offset"] = offset, ["total_rows"] = j.Table.Rows.Count,
+                    ["offset"] = offset, ["total_rows"] = j.TotalRows,
                 };
-                if (offset + rows.Count < j.Table.Rows.Count) o["next_offset"] = offset + rows.Count;
+                if (offset + rows.Count < j.TotalRows) o["next_offset"] = offset + rows.Count;
             }
         }
         // var text = (string)j.Summary["text"] ?? $"Job {j.Id} succeeded."; // 261211Cl 変更前

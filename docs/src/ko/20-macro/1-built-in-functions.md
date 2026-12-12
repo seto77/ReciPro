@@ -88,6 +88,7 @@ for k in range(-2, 3):
 | 함수 / 속성 | 설명 |
 |---------------------|-------------|
 | `CrystalList.SelectedIndex` | 선택한 결정의 인덱스를 가져오기/설정 |
+| `CrystalList.SelectByName(name)` | 대소문자를 구분하여 이름이 정확히 일치하는 첫 번째 항목만 선택하고 True를 반환합니다. 이름이 비어 있거나 일치하는 항목이 없으면 선택을 유지하고 False를 반환합니다. |
 | `CrystalList.Count` | 결정 목록에 등록된 결정의 수 |
 | `CrystalList.Add()` | 현재 결정을 목록에 추가 |
 | `CrystalList.Replace()` | 선택한 결정을 교체 |
@@ -171,12 +172,38 @@ for k in range(-2, 3):
 | `Phi` / `PhiInDeg` | 검출기 회전축 φ (rad / deg) |
 | `Foot(x, y)` | 시료에서 검출기로 내린 수선의 발 위치 (mm, 이미지 중심 기준). 이미지 중심 자체는 검출기 좌표 (−x, −y)에 있습니다. `Foot(0, 0)`이면 수선의 발이 이미지 중심에 옵니다 |
 
+### 홀더 기울기 및 CBED
+
+| 함수 | 설명 |
+|----------|-------------|
+| `SetHolderTiltsInDeg(tiltX, tiltY, tiltXDirection, tiltYPlus, linkOnly)` | X와 Y의 절대 경사각을 도 단위로 설정하고 적용된 각도 쌍을 반환합니다. 방향과 극성은 Dir.HolderTilts와 같습니다. `linkOnly=True`이면 결정을 회전하지 않고 현재 방위를 지정한 경사각에 연결합니다. `tiltXDirection=-29`, `tiltYPlus=True`, `linkOnly=False` |
+| `SetHolderTilts(tiltX, tiltY, tiltXDirection, tiltYPlus, linkOnly)` | 모든 각도를 라디안으로 처리합니다. `tiltXDirection=-29*math.pi/180` |
+| `SetCBED(convergenceMrad, angularStepMrad, thicknessNm, beams, endNm, stepNm, threads, lacbed, guideCircles)` | 수렴 반각과 각도 간격(mrad), 첫 두께(nm), 빔 수를 설정합니다. endNm을 생략하면 한 두께만 사용합니다. 연속 계산 시 범위를 stepNm으로 정확히 나눌 수 있어야 합니다. `beams=64`, `stepNm=1`, `threads=1`, `lacbed=False`, `guideCircles=False` |
+| `SimulateCBED()` | 전자 회절 창을 열고 CBED 계산이 끝날 때까지 기다립니다. 두께 개수를 반환하고 첫 두께를 표시합니다. |
+| `SelectCBEDThickness(index)` | 0부터 시작하는 인덱스로 두께를 선택하고 그 값(nm)을 반환합니다. |
+
+CBED · `0 < convergenceMrad ≤ 100` · `0.001 ≤ angularStepMrad ≤ 100` · 디스크 지름 방향의 픽셀 수 2–600 · `thicknessNm`, `endNm`, `stepNm` 1–1000 nm · `beams` 1–2048 · `threads` 1–128
+
 ### 출력
 
 | 함수 | 설명 |
 |----------|-------------|
+| `SaveAsTif(filename)` | TIFF. 겹쳐 그린 요소와 화면 색상을 포함한 패턴을 저장합니다. 파일 이름을 생략하면 대화 상자가 열립니다. |
+| `SaveAsEmf(filename)` | EMF. 겹쳐 그린 요소와 화면 색상을 포함한 패턴을 저장합니다. 파일 이름을 생략하면 대화 상자가 열립니다. |
 | `SaveAsPng(filename)` | 현재 패턴을 PNG로 저장. `filename` 을 생략하면 대화 상자를 연다 |
 | `SpotInfo()` | 스폿 데이터를 CSV 문자열로 가져오기 |
+
+이 예에서는 현재 결정의 두께가 10, 20, 30 nm일 때 표시되는 이미지를 각각 TIFF로 저장합니다.
+
+```python
+d = ReciPro.DifSim
+d.Source_Electron()
+d.Energy = 200
+d.SetCBED(2, 0.5, 10, 64, 30, 10)
+for i in range(d.SimulateCBED()):
+    nm = d.SelectCBEDThickness(i)
+    d.SaveAsTif("cbed_%g_nm.tif" % nm)
+```
 
 ---
 
@@ -339,6 +366,7 @@ ReciPro.StructureViewer.Export3DModel('D:/print/NaCl_edges.stl', maxSizeInMM=60,
 
 | 함수 | 설명 |
 |----------|-------------|
+| `ReciPro.ApiVersion` | 매크로 API 버전 (int). `ReciPro.ApiVersion >= 1` → `CrystalList.SelectByName`. `ReciPro.ApiVersion >= 2` → `DifSim.SimulateCBED`, TIFF, EMF |
 | `ReciPro.Sleep(ms)` | 지정한 밀리초만큼 대기. `ReciPro.Sleep(ms)`로 호출한다 <!-- 261105Cl 監査: エディタの関数表にも出るようになった (41cb5a7b) --> |
 
 ---

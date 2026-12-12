@@ -134,7 +134,8 @@ internal static class UserCrystals
                 Suggestion: "Call import_input with the file again.", Retryable: false));
         }
         if (!File.Exists(stem + ".json")) return null; // 読んでいる間に別の接続が forget した
-        var r = CrystalCatalog.RegisterUser(c2, crystal, Str(o["source"]), fileSha, block, notes);
+        // var r = CrystalCatalog.RegisterUser(c2, crystal, Str(o["source"]), fileSha, block, notes); // 261212Ch 変更前
+        var r = CrystalCatalog.RegisterUser(c2, crystal, Str(o["source"]), fileSha, block, notes, Encoding.UTF8.GetString(cif)); // 261212Ch
         kept[crystalId] = 0;
         return r;
     }

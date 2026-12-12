@@ -128,12 +128,13 @@ ReciPro.File.*         # ファイル I/O ヘルパー
 ReciPro.Crystal.*      # 現在の結晶 (読み取り・生成・編集)
 ReciPro.CrystalList.*  # 結晶リストの操作
 ReciPro.Dir.*          # 結晶方位 (オイラー角、晶帯軸、回転)
-ReciPro.DifSim.*       # 回折シミュレータ
+ReciPro.DifSim.*       # 回折シミュレータ (SetHolderTilts, SetCBED, SimulateCBED, TIFF, EMF)
 ReciPro.SpotID.*       # Spot ID (v2): スポット検出と方位同定
 ReciPro.StructureViewer.*  # 結晶構造ビューア: 画像と 3D プリント模型の出力
 ReciPro.HRTEM.*        # HRTEM シミュレーション
 ReciPro.STEM.*         # STEM シミュレーション
 ReciPro.Potential.*    # ポテンシャルシミュレーション
+ReciPro.ApiVersion     # マクロ API の版番号 (int)
 ReciPro.Sleep(ms)      # 実行を一時停止 (ミリ秒)
 ```
 

@@ -20,9 +20,9 @@ namespace ReciPro.Mcp;
 internal static class CbedCalculation
 {
     const double DefaultVoltageKv = 200, DefaultThicknessNm = 50, DefaultConvergenceMrad = 6, DefaultStepMrad = 0.1;
-    const int DefaultBeams = 64, MaxThicknessPoints = 41, MaxDivision = 600;
+    const int DefaultBeams = 64, MaxThicknessPoints = 41, MaxDivision = CbedGrid.MaxDivision; // 261212Ch 旧値 600
     /// <summary>振幅の配列 (方向ごとの振幅・円盤の生の振幅・重なりを足した振幅の 3 組と disks.npy) の見積もりの上限</summary>
-    const long MaxAmplitudeBytes = 2L << 30;
+    const long MaxAmplitudeBytes = CbedGrid.MaxAmplitudeBytes; // 261212Ch 旧値 2L << 30
 
     public static readonly McpToolEntry SimulateCbedTool = new(
         McpToolCatalog.MakeTool("simulate_cbed", "Simulate CBED",
@@ -111,7 +111,8 @@ internal static class CbedCalculation
         var directions = Enumerable.Range(0, division * division).Count(i => Inside(i, division));
         // var bytes = 3L * 16 * beams * directions * thicknesses.Length; // 261211Cl 変更前 (codex2 査読 #6: 円盤の 2 組は正方形の全画素で持つ)
         // 261211Cl 変更: 方向ごとの振幅 (円の中) + 円盤の生の振幅と重なりを足した振幅 (正方形の全画素) + disks.npy の float32
-        var bytes = 16L * beams * thicknesses.Length * (directions + 2L * division * division) + 4L * beams * thicknesses.Length * division * division;
+        // var bytes = 16L * beams * thicknesses.Length * (directions + 2L * division * division) + 4L * beams * thicknesses.Length * division * division; // 261212Ch 変更前
+        var bytes = CbedGrid.AmplitudeBytes(beams, thicknesses.Length, directions, division);
         if (bytes > MaxAmplitudeBytes)
             throw new McpToolException(new McpError("TOO_LARGE", $"About {bytes / (1 << 20):#,0} MiB of amplitudes ({beams} beams x {division} x {division} pixels x {thicknesses.Length} thicknesses); at most {MaxAmplitudeBytes / (1 << 20):#,0} MiB.",
                 "/thickness_nm", Suggestion: "Use fewer thicknesses, fewer beams, or a larger angular_step_mrad."));
@@ -121,7 +122,8 @@ internal static class CbedCalculation
                 "既定で補いました: " + string.Join("、", defaults.Select(d => d.Ja)) + "。"));
 
         var request = new Request(crystal, zoneIn, axis, upIn == null ? default : (upIn[0], upIn[1], upIn[2]), voltage, conv, step, division, beams, thicknesses, args.ToJson());
-        var job = McpJobs.Start("simulate_cbed", crystal.Origin, (job, ct) => Run(request, notes, job, ct));
+        // var job = McpJobs.Start("simulate_cbed", crystal.Origin, (job, ct) => Run(request, notes, job, ct)); // 261212Ch 変更前
+        var job = McpJobs.Start("simulate_cbed", crystal, (job, ct) => Run(request, notes, job, ct), request.RawArguments); // 261212Ch
         var o = new JsonObject { ["job_id"] = job.Id, ["state"] = job.State, ["directions"] = directions, ["disk_pixels_across"] = division, ["thickness_points"] = thicknesses.Length };
         // return McpToolCatalog.Ok(o, $"Started job {job.Id} (CBED, ...)"); // 261211Cl 変更前
         return McpJobs.Started(job, o, $"Started job {job.Id} (CBED, {directions:#,0} incident directions, {thicknesses.Length} thickness point(s)). Poll job_status, then call job_result.");
@@ -138,6 +140,7 @@ internal static class CbedCalculation
 
         // 入射の方向 (画面の buttonSimulate_Click と同じ格子)
         int div = q.Division;
+        /* 261212Ch 変更前。共通の CbedGrid に移動
         double sin = Math.Sin(q.ConvergenceMrad / 1000), radius = div / 2.0;
         var dirs = new Vector3DBase[div * div];
         for (int h = 0; h < div; h++)
@@ -147,6 +150,8 @@ internal static class CbedCalculation
                 var y = -(h - radius + 0.5) / (radius - 0.5) * sin; // 結晶の座標系は X 右・Y 上・Z 手前なので Y を反転
                 dirs[h * div + w] = new Vector3DBase(x, y, -Math.Sqrt(1 - x * x - y * y));
             }
+        */
+        var dirs = CbedGrid.Directions(div, q.ConvergenceMrad / 1000);
         var threads = McpJobs.ThreadCap;
         // var solver = BetheMethod.EigenEnabled ? BetheMethod.Solver.Eigen_Eigen : BetheMethod.Solver.Auto; // Auto は native が無いとき managed で解く (本数は全 CPU) // 261211Cl 変更前 (codex2 査読 #8)
         var solver = BetheMethod.EigenEnabled ? BetheMethod.Solver.Eigen_Eigen : BetheMethod.Solver.Eigen_MKL; // 261211Cl 変更: native が無いときは managed (MathNet、名は旧い) を名指す。Auto は本数を全 CPU に上書きする
@@ -225,7 +230,8 @@ internal static class CbedCalculation
                 { j, hkl[j].H, hkl[j].K, hkl[j].L, dNm[j], gxy[j][0], gxy[j][1], q.Thicknesses[i], mean[j][i], peak[j][i] }))]);
 
         var kvac = UniversalConstants.Convert.EnergyToElectronWaveNumber(q.VoltageKv); // 1/nm (= 1/λ)
-        var diskRadius = kvac * sin;
+        // var diskRadius = kvac * sin; // 261212Ch 変更前
+        var diskRadius = kvac * Math.Sin(q.ConvergenceMrad / 1000);
         var zolz = new Func<(int H, int K, int L), bool>(x => x.H * q.Axis.U + x.K * q.Axis.V + x.L * q.Axis.W == 0);
         var hexLabels = q.ZoneInput.Length == 4;
         string label((int H, int K, int L) x) => hexLabels ? $"{x.H} {x.K} {-(x.H + x.K)} {x.L}" : $"{x.H} {x.K} {x.L}";

@@ -88,6 +88,7 @@ Após um `Commit()` bem-sucedido, o próximo `BeginEdit()` parte do cristal **at
 | Função / Propriedade | Descrição |
 |---------------------|-------------|
 | `CrystalList.SelectedIndex` | Obter/definir o índice do cristal selecionado |
+| `CrystalList.SelectByName(name)` | Seleciona apenas a primeira correspondência exata, diferenciando maiúsculas de minúsculas, e retorna True. Se o nome estiver em branco ou não for encontrado, retorna False sem alterar a seleção. |
 | `CrystalList.Count` | Número de cristais presentes na lista |
 | `CrystalList.Add()` | Anexar o cristal atual à lista |
 | `CrystalList.Replace()` | Substituir o cristal selecionado |
@@ -171,12 +172,38 @@ Os ângulos de Euler não são únicos nas posições de bloqueio do cardan (θ 
 | `Phi` / `PhiInDeg` | Eixo de rotação do detector φ (rad / graus) |
 | `Foot(x, y)` | Posição (mm) do pé da perpendicular da amostra ao detector, medida a partir do centro da imagem; o próprio centro da imagem fica nas coordenadas do detector (−x, −y). `Foot(0, 0)` coloca o pé no centro da imagem |
 
+### Inclinação do porta-amostras e CBED
+
+| Função | Descrição |
+|----------|-------------|
+| `SetHolderTiltsInDeg(tiltX, tiltY, tiltXDirection, tiltYPlus, linkOnly)` | Define as inclinações absolutas X e Y em graus e retorna o par aplicado. A direção e a polaridade seguem Dir.HolderTilts. Com `linkOnly=True`, associa a orientação atual às leituras sem girar o cristal. `tiltXDirection=-29`, `tiltYPlus=True`, `linkOnly=False` |
+| `SetHolderTilts(tiltX, tiltY, tiltXDirection, tiltYPlus, linkOnly)` | Mesma operação com todos os ângulos em radianos. `tiltXDirection=-29*math.pi/180` |
+| `SetCBED(convergenceMrad, angularStepMrad, thicknessNm, beams, endNm, stepNm, threads, lacbed, guideCircles)` | Define o semiângulo de convergência e o passo (mrad), a espessura inicial (nm) e o número de feixes. Sem endNm, usa uma única espessura. Para uma série, stepNm deve dividir o intervalo exatamente. `beams=64`, `stepNm=1`, `threads=1`, `lacbed=False`, `guideCircles=False` |
+| `SimulateCBED()` | Abre a janela de difração de elétrons e aguarda o cálculo CBED. Retorna o número de espessuras e mostra a primeira. |
+| `SelectCBEDThickness(index)` | Mostra a espessura no índice indicado (a partir de 0) e retorna o valor em nm. |
+
+CBED · `0 < convergenceMrad ≤ 100` · `0.001 ≤ angularStepMrad ≤ 100` · Pixels no diâmetro do disco 2–600 · `thicknessNm`, `endNm`, `stepNm` 1–1000 nm · `beams` 1–2048 · `threads` 1–128
+
 ### Saída
 
 | Função | Descrição |
 |----------|-------------|
+| `SaveAsTif(filename)` | TIFF. Salva o padrão com as sobreposições e cores exibidas. Sem nome de arquivo, abre uma caixa de diálogo. |
+| `SaveAsEmf(filename)` | EMF. Salva o padrão com as sobreposições e cores exibidas. Sem nome de arquivo, abre uma caixa de diálogo. |
 | `SaveAsPng(filename)` | Salvar o padrão atual como PNG; omita `filename` para abrir um diálogo |
 | `SpotInfo()` | Obter os dados dos pontos como string CSV |
+
+Este exemplo salva uma imagem TIFF do cristal atual para cada espessura de 10, 20 e 30 nm.
+
+```python
+d = ReciPro.DifSim
+d.Source_Electron()
+d.Energy = 200
+d.SetCBED(2, 0.5, 10, 64, 30, 10)
+for i in range(d.SimulateCBED()):
+    nm = d.SelectCBEDThickness(i)
+    d.SaveAsTif("cbed_%g_nm.tif" % nm)
+```
 
 ---
 
@@ -339,6 +366,7 @@ Essas três classes de simulação de imagem compartilham muitos membros. Para e
 
 | Função | Descrição |
 |----------|-------------|
+| `ReciPro.ApiVersion` | Versão da API de macros (int). `ReciPro.ApiVersion >= 1` → `CrystalList.SelectByName`. `ReciPro.ApiVersion >= 2` → `DifSim.SimulateCBED`, TIFF, EMF |
 | `ReciPro.Sleep(ms)` | Aguardar o número de milissegundos especificado. É chamado como `ReciPro.Sleep(ms)` <!-- 261105Cl 監査: エディタの関数表にも出るようになった (41cb5a7b) --> |
 
 ---

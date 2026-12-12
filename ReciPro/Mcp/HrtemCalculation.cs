@@ -86,7 +86,8 @@ internal static class HrtemCalculation
                 throw new McpToolException(new McpError("UNKNOWN_ARGUMENT", $"Unknown field '{p.Name}' in defocus_nm.", "/defocus_nm/" + p.Name, Expected: "start, stop, step"));
         double get(string n) => t.TryGetProperty(n, out var v) ? (n == "step" ? McpArgs.NumberOf(v, "defocus_nm/step", 1e-6, 20000) : McpArgs.NumberOf(v, "defocus_nm/" + n, -10000, 10000))
             : throw new McpToolException(new McpError("MISSING_ARGUMENT", $"defocus_nm.{n} is required.", "/defocus_nm/" + n));
-        decimal start = (decimal)get("start"), stop = (decimal)get("stop"), step = (decimal)get("step");
+        // decimal start = (decimal)get("start"), stop = (decimal)get("stop"), step = (decimal)get("step"); // 261212Ch 変更前
+        decimal start = ParameterSeries.AsDecimal(get("start")), stop = ParameterSeries.AsDecimal(get("stop")), step = ParameterSeries.AsDecimal(get("step"));
         if (stop < start) throw new McpToolException(new McpError("INVALID_ARGUMENT", "defocus_nm.stop must not be smaller than start.", "/defocus_nm/stop"));
         var n = (stop - start) / step;
         if (n != decimal.Truncate(n))
@@ -171,7 +172,8 @@ internal static class HrtemCalculation
 
         var settings = new HrtemImaging.Settings(beams, voltage, cs * 1e6, cc * 1e6, spread / 1000, beta / 1000, aperture / 1000, thicknesses, defocuses, pixels, pixel, model == "linear");
         var request = new Request(crystal, zoneIn, axis, upIn == null ? default : (upIn[0], upIn[1], upIn[2]), settings, cs, cc, spread, beta, aperture, isScherzer, args.ToJson());
-        var job = McpJobs.Start("simulate_hrtem", crystal.Origin, (job, ct) => Run(request, notes, job, ct));
+        // var job = McpJobs.Start("simulate_hrtem", crystal.Origin, (job, ct) => Run(request, notes, job, ct)); // 261212Ch 変更前
+        var job = McpJobs.Start("simulate_hrtem", crystal, (job, ct) => Run(request, notes, job, ct), request.RawArguments); // 261212Ch
         var o = new JsonObject { ["job_id"] = job.Id, ["state"] = job.State, ["image_pixels"] = new JsonArray(pixels, pixels), ["thickness_points"] = thicknesses.Length, ["defocus_points"] = defocuses.Length };
         return McpJobs.Started(job, o, $"Started job {job.Id} (HRTEM, {pixels} x {pixels} pixels, {thicknesses.Length} thickness x {defocuses.Length} defocus image(s)). Poll job_status, then call job_result.");
     }

@@ -92,6 +92,7 @@ for k in range(-2, 3):
 | 関数/プロパティ | 説明 |
 |----------------|------|
 | `CrystalList.SelectedIndex` | 選択中の結晶のインデックス（取得/設定） |
+| `CrystalList.SelectByName(name)` | 大文字・小文字を区別して完全一致する先頭の 1 件だけを選び、True を返します。空白だけ、空文字、または該当なしの場合は選択を変えずに False を返します。 |
 | `CrystalList.Count` | 結晶リストに登録されている結晶の数 |
 | `CrystalList.Add()` | 現在の結晶をリスト末尾に追加 |
 | `CrystalList.Replace()` | 選択中の結晶を現在の結晶で置換 |
@@ -195,12 +196,38 @@ for k in range(-2, 3):
 | `DifSim.Phi` / `PhiInDeg` | 検出器回転軸方向 φ（ラジアン/度） |
 | `DifSim.Foot(x, y)` | <!-- 261105Cl コードから起こした修正。別担当がコードと再照合済み (誤りは訂正) (根拠: Macro.cs:DifSimClass.Foot / FormDiffractionSimulator.cs:Foot) --> 試料から検出器に下ろした垂線の足 (Foot) の、画像中心から見た位置 (mm)。画像中心そのものは検出器座標の (−x, −y) にある。`Foot(0, 0)` で垂線の足が画像中心に来る |
 
+### ホルダー傾斜と CBED
+
+| 関数 | 説明 |
+|------|------|
+| `DifSim.SetHolderTiltsInDeg(tiltX, tiltY, tiltXDirection, tiltYPlus, linkOnly)` | X・Y の絶対傾斜角（度）を設定し、適用した角度の組を返します。方向と極性は Dir.HolderTilts と共通です。`linkOnly=True` では結晶を回さず、現在の方位を指定した傾斜に対応付けます。 `tiltXDirection=-29`, `tiltYPlus=True`, `linkOnly=False` |
+| `DifSim.SetHolderTilts(tiltX, tiltY, tiltXDirection, tiltYPlus, linkOnly)` | 入出力の角度をすべてラジアンで扱います。 `tiltXDirection=-29*math.pi/180` |
+| `DifSim.SetCBED(convergenceMrad, angularStepMrad, thicknessNm, beams, endNm, stepNm, threads, lacbed, guideCircles)` | 収束半角と角度刻み（mrad）、最初の厚さ（nm）、ビーム数を設定します。endNm 省略で厚さは 1 点です。系列では範囲を等分できる stepNm を指定します。 `beams=64`, `stepNm=1`, `threads=1`, `lacbed=False`, `guideCircles=False` |
+| `DifSim.SimulateCBED()` | 電子回折の画面を開き、CBED の計算完了を待って厚さの点数を返します。最初の厚さを表示します。 |
+| `DifSim.SelectCBEDThickness(index)` | 0 から始まる番号で表示する厚さを選び、その値（nm）を返します。 |
+
+CBED · `0 < convergenceMrad ≤ 100` · `0.001 ≤ angularStepMrad ≤ 100` · 円盤の直径方向の画素数 2–600 · `thicknessNm`, `endNm`, `stepNm` 1–1000 nm · `beams` 1–2048 · `threads` 1–128
+
 ### 出力
 
 | 関数 | 説明 |
 |------|------|
+| `DifSim.SaveAsTif(filename)` | 重ね描きを含む表示像を TIFF で保存します。画素値は表示色です。ファイル名を省略するとダイアログを開きます。 |
+| `DifSim.SaveAsEmf(filename)` | 重ね描きを含む表示像を拡張メタファイル（EMF）で保存します。ファイル名を省略するとダイアログを開きます。 |
 | `DifSim.SaveAsPng(filename)` | 現在の回折パターンをPNGファイルとして保存。`filename` を省略するとダイアログを開く |
 | `DifSim.SpotInfo()` | スポット情報をCSV形式で取得 |
+
+この例では現在の結晶について、厚さ 10、20、30 nm の表示像を TIFF で 1 枚ずつ保存します。
+
+```python
+d = ReciPro.DifSim
+d.Source_Electron()
+d.Energy = 200
+d.SetCBED(2, 0.5, 10, 64, 30, 10)
+for i in range(d.SimulateCBED()):
+    nm = d.SelectCBEDThickness(i)
+    d.SaveAsTif("cbed_%g_nm.tif" % nm)
+```
 
 ---
 
@@ -363,6 +390,7 @@ ReciPro.StructureViewer.Export3DModel('D:/print/NaCl_edges.stl', maxSizeInMM=60,
 
 | 関数 | 説明 |
 |------|------|
+| `ReciPro.ApiVersion` | マクロ API の版番号 (int). `ReciPro.ApiVersion >= 1` → `CrystalList.SelectByName`. `ReciPro.ApiVersion >= 2` → `DifSim.SimulateCBED`, TIFF, EMF |
 | `ReciPro.Sleep(ms)` | <!-- 261105Cl コードから起こした修正。別担当がコードと再照合済み (誤りは訂正) (根拠: Macro.cs:Macro.Sleep / Macro ctor (addHelp は子クラスのみ)) --> 指定ミリ秒だけ待機。`ReciPro.Sleep(ms)` の形で呼ぶ <!-- 261105Cl 監査: エディタの関数表にも出るようになった (41cb5a7b) --> |
 
 ---

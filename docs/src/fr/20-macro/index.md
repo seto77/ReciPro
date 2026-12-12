@@ -129,12 +129,13 @@ ReciPro.File.*         # File I/O helpers
 ReciPro.Crystal.*      # Cristal courant : lire, créer, modifier
 ReciPro.CrystalList.*  # Manage the crystal list
 ReciPro.Dir.*          # Crystal orientation (Euler, zone-axis, rotation)
-ReciPro.DifSim.*       # Diffraction simulator
+ReciPro.DifSim.*       # Diffraction simulator (SetHolderTilts, SetCBED, SimulateCBED, TIFF, EMF)
 ReciPro.SpotID.*       # Spot ID (v2) : détection des taches et recherche d'orientation
 ReciPro.StructureViewer.*  # Visionneuse de structure : export d'image et de modèle 3D
 ReciPro.HRTEM.*        # HRTEM simulation
 ReciPro.STEM.*         # STEM simulation
 ReciPro.Potential.*    # Potential simulation
+ReciPro.ApiVersion     # Version de l’API des macros (int)
 ReciPro.Sleep(ms)      # Pause execution (milliseconds)
 ```
 

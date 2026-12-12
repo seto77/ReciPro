@@ -88,6 +88,7 @@ Nach einem erfolgreichen `Commit()` startet das nächste `BeginEdit()` vom **akt
 | Funktion / Eigenschaft | Beschreibung |
 |---------------------|-------------|
 | `CrystalList.SelectedIndex` | Index des gewählten Kristalls abrufen/setzen |
+| `CrystalList.SelectByName(name)` | Wählt nur den ersten exakten Treffer unter Beachtung der Groß- und Kleinschreibung und gibt True zurück. Bei leerem Namen oder ohne Treffer bleibt die Auswahl unverändert und das Ergebnis ist False. |
 | `CrystalList.Count` | Anzahl der Kristalle in der Liste |
 | `CrystalList.Add()` | Aktuellen Kristall an die Liste anhängen |
 | `CrystalList.Replace()` | Gewählten Kristall ersetzen |
@@ -171,12 +172,38 @@ Eulerwinkel sind an Gimbal-Positionen (θ = 0 oder 180°) nicht eindeutig: `GetE
 | `Phi` / `PhiInDeg` | Detektor-Rotationsachse φ (rad / Grad) |
 | `Foot(x, y)` | Position (mm) des Fußpunkts des Lots von der Probe auf den Detektor, gemessen von der Bildmitte; die Bildmitte selbst liegt bei den Detektorkoordinaten (−x, −y). `Foot(0, 0)` legt den Fußpunkt in die Bildmitte |
 
+### Halterneigung und CBED
+
+| Funktion | Beschreibung |
+|----------|-------------|
+| `SetHolderTiltsInDeg(tiltX, tiltY, tiltXDirection, tiltYPlus, linkOnly)` | Stellt die absoluten Neigungswinkel X und Y in Grad ein und gibt das angewandte Wertepaar zurück. Richtung und Polarität wie bei Dir.HolderTilts. Mit `linkOnly=True` wird die aktuelle Orientierung diesen Werten ohne Drehung zugeordnet. `tiltXDirection=-29`, `tiltYPlus=True`, `linkOnly=False` |
+| `SetHolderTilts(tiltX, tiltY, tiltXDirection, tiltYPlus, linkOnly)` | Gleiche Funktion mit allen Winkeln im Bogenmaß. `tiltXDirection=-29*math.pi/180` |
+| `SetCBED(convergenceMrad, angularStepMrad, thicknessNm, beams, endNm, stepNm, threads, lacbed, guideCircles)` | Konvergenzhalbwinkel und Schrittweite (mrad), erste Dicke (nm) und Strahlzahl einstellen. Ohne endNm gilt eine Dicke. Für eine Serie muss stepNm den Bereich gleichmäßig teilen. `beams=64`, `stepNm=1`, `threads=1`, `lacbed=False`, `guideCircles=False` |
+| `SimulateCBED()` | Öffnet die Elektronenbeugung und wartet auf die CBED-Berechnung. Gibt die Anzahl der Dicken zurück und zeigt die erste an. |
+| `SelectCBEDThickness(index)` | Zeigt die Dicke am angegebenen Index (ab 0) an und gibt sie in nm zurück. |
+
+CBED · `0 < convergenceMrad ≤ 100` · `0.001 ≤ angularStepMrad ≤ 100` · Pixel über den Scheibendurchmesser 2–600 · `thicknessNm`, `endNm`, `stepNm` 1–1000 nm · `beams` 1–2048 · `threads` 1–128
+
 ### Ausgabe
 
 | Funktion | Beschreibung |
 |----------|-------------|
+| `SaveAsTif(filename)` | TIFF. Speichert das angezeigte Muster mit Überlagerungen in Anzeigefarben. Ohne Dateinamen öffnet sich ein Dialog. |
+| `SaveAsEmf(filename)` | EMF. Speichert das angezeigte Muster mit Überlagerungen in Anzeigefarben. Ohne Dateinamen öffnet sich ein Dialog. |
 | `SaveAsPng(filename)` | Aktuelles Muster als PNG speichern; ohne `filename` öffnet sich ein Dialog |
 | `SpotInfo()` | Reflexdaten als CSV-String abrufen |
+
+Dieses Beispiel speichert für den aktuellen Kristall je ein TIFF-Bild bei 10, 20 und 30 nm Dicke.
+
+```python
+d = ReciPro.DifSim
+d.Source_Electron()
+d.Energy = 200
+d.SetCBED(2, 0.5, 10, 64, 30, 10)
+for i in range(d.SimulateCBED()):
+    nm = d.SelectCBEDThickness(i)
+    d.SaveAsTif("cbed_%g_nm.tif" % nm)
+```
 
 ---
 
@@ -339,6 +366,7 @@ Diese drei Bildsimulationsklassen teilen sich viele Mitglieder. Um Wiederholunge
 
 | Funktion | Beschreibung |
 |----------|-------------|
+| `ReciPro.ApiVersion` | Version der Makro-API (int). `ReciPro.ApiVersion >= 1` → `CrystalList.SelectByName`. `ReciPro.ApiVersion >= 2` → `DifSim.SimulateCBED`, TIFF, EMF |
 | `ReciPro.Sleep(ms)` | Die angegebene Anzahl Millisekunden warten. Aufruf als `ReciPro.Sleep(ms)` <!-- 261105Cl 監査: エディタの関数表にも出るようになった (41cb5a7b) --> |
 
 ---

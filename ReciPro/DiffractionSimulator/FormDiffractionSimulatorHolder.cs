@@ -340,6 +340,31 @@ public partial class FormDiffractionSimulatorHolder : FormBase, IMessageFilter
     }
     #endregion
 
+    // 261212Ch 追加。linkOnly は現在の方位をその傾斜に対応付ける。通常は現在の傾斜から一度だけ回す。
+    internal double[] SetMacroTilts(double x, double y, double direction, bool plus, bool linkOnly)
+    {
+        if (crystal == null) throw new InvalidOperationException("Select a crystal first.");
+        if (!(Math.Abs(x) <= 180 && Math.Abs(y) <= 180 && Math.Abs(direction) <= 180))
+            throw new ArgumentException("Holder tilts and the Tilt X direction must be within ±180 degrees.");
+        numericBoxTiltXDirection.Value = direction;
+        (plus ? radioButtonTiltY_Plus : radioButtonTiltY_Minus).Checked = true;
+        NeutralDirection = HolderRotation * crystal.RotationMatrix;
+        skipEventFromThis = true;
+        try
+        {
+            numericBoxTiltX.Value = x;
+            numericBoxTiltY.Value = y;
+        }
+        finally { skipEventFromThis = false; }
+        if (linkOnly)
+        {
+            NeutralDirection = HolderRotation * crystal.RotationMatrix;
+            if (Visible) Draw();
+        }
+        else numericBoxTilt_ValueChanged(this, EventArgs.Empty);
+        return [numericBoxTiltX.Value, numericBoxTiltY.Value];
+    }
+
     private void buttonLink_Click(object sender, EventArgs e)
     {
         skipEventFromThis = true;

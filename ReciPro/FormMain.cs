@@ -742,6 +742,9 @@ public partial class FormMain : FormBase
         // 260723Cl 追加: Named Pipe リスナー停止 (Join しないのでデッドロックしない)。
         // 設定保存より前に止め、終了処理中に新しいリクエストを受け付けない (codex 指摘)
         macroPipeListener?.Stop();
+        // (261212Ch) CLI 受入試験の結晶リストや設定で利用者の保存内容を上書きしない。
+        if (Environment.GetEnvironmentVariable("RECIPRO_MACRO_TEST_NO_SAVE") == "1" && Environment.GetCommandLineArgs().Contains("/x"))
+            return;
         // 260420Cl 追加: 最小化状態で閉じると Bounds = {-32000, -32000, ...} が保存されて次回起動時に画面外になる (#55 関連)。
         // 最小化/最大化時は WindowState を一旦 Normal に戻し、RestoreBounds 相当を保存する。
         if (WindowState != FormWindowState.Normal)

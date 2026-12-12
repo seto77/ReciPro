@@ -93,6 +93,10 @@ public class McpServerTests
         // 規格化しない: 吸収があるので 200 nm の総和は 1 より小さい
         var total200 = hkls.Sum(h => series[(h.H, h.K, h.L, 200.0)]);
         Assert.InRange(total200, 0.1, 0.999);
+
+        // 261212Ch 追加。1 + 3 × 1.1 nm が終点。十進で割り切れ、表示と同じ 4 点になる。
+        var (fractional, _) = s.Saed(new JsonObject { ["crystal_id"] = id, ["beams"] = 30, ["thickness_nm"] = Range(1, 4.3, 1.1) });
+        Assert.Equal(new[] { 1.0, 2.1, 3.2, 4.3 }, fractional.Keys.Select(k => k.Item4).Distinct().Order().ToArray());
     }
 
     /// <summary>§9.6 の 3: CRYSTALLOGRAPHY_NATIVE_FLAVOR=none で managed の計算が通り、manifest が managed を記録し、強度が native と合う</summary>
@@ -106,9 +110,21 @@ public class McpServerTests
             var (rows, r) = s.Saed(new JsonObject { ["crystal_id"] = s.ResolveId("quartz"), ["beams"] = 120, ["thickness_nm"] = Range(20, 100, 40) });
             var manifest = JsonNode.Parse(File.ReadAllText(Path.Combine((string)r["result_directory"]!, "manifest.json")))!;
             native = manifest["software"]!["native"]!.DeepClone();
-            // 261212Cl 追加: 管理 DLL と exe の SHA-256 (試験は単一ファイル版でないので DLL の分もある)
-            Assert.Matches("^[0-9a-f]{64}$", (string)manifest["software"]!["app"]!["sha256"]!);
-            Assert.Matches("^[0-9a-f]{64}$", (string)manifest["software"]!["core"]!["sha256"]!);
+            // 261212Ch 変更。通常版は管理 DLL と exe、単一ファイル版は格納の印と exe の SHA-256 を検査する。
+            if (File.Exists(Path.Combine(Path.GetDirectoryName(McpServerProcess.ExePath)!, "ReciPro.dll")))
+            {
+                // 261212Cl 追加: 管理 DLL と exe の SHA-256
+                Assert.Matches("^[0-9a-f]{64}$", (string)manifest["software"]!["app"]!["sha256"]!);
+                Assert.Matches("^[0-9a-f]{64}$", (string)manifest["software"]!["core"]!["sha256"]!);
+            }
+            else
+            {
+                foreach (var assembly in new[] { "app", "core" })
+                {
+                    Assert.True((bool)manifest["software"]![assembly]!["bundled"]!);
+                    Assert.Null(manifest["software"]![assembly]!["sha256"]);
+                }
+            }
             Assert.Matches("^[0-9a-f]{64}$", (string)manifest["software"]!["executable"]!["sha256"]!);
             return rows;
         }
@@ -896,6 +912,10 @@ public class McpServerTests
         Assert.Equal(7, (int)sum["beams_in_aperture"]!);
         Assert.Contains(r["notes"]!.AsArray(), n => (string)n!["code"] == "DEFAULT_APPLIED" && ((string)n["message"]).Contains("Scherzer defocus -57.83 nm"));
 
+        // 261212Ch 追加。負のデフォーカスの小数刻みも終点を含む。
+        var fractional = Run(new JsonObject { ["crystal_id"] = si, ["zone"] = A(1, 1, 0), ["defocus_nm"] = Range(-4.3, -1, 1.1), ["field_nm"] = 0.8, ["pixel_nm"] = 0.02 });
+        Assert.Equal(new[] { -4.3, -3.2, -2.1, -1.0 }, fractional["summary"]["defocus_nm"].AsArray().Select(v => (double)v).ToArray());
+
         // 薄い位相物体 (0.5 nm・Cs 0・広がり 0・絞り開放): 焦点 0 ではほぼ一様 (平均 ≈ 1)、±10 nm では縞が出て、明暗が反転する (I(+Δf) − 1 ≈ −(I(−Δf) − 1))
         r = Run(new JsonObject
         {
@@ -1033,6 +1053,22 @@ public class McpServerTests
             ["crystal_id"] = id, ["zone"] = A(1, 1, 0), ["field_nm"] = 0.4, ["pixel_nm"] = 0.02, ["beams"] = 30, ["thickness_nm"] = Range(5, 10, 5), ["defocus_nm"] = -40,
         })["job_id"];
         Assert.Equal("succeeded", (string)s.Wait(job, 600)["state"]);
+        // 261212Ch 追加。計算した接続と違う設定で、同じ結果を開く。
+        using (var reader = new McpServerProcess(new Dictionary<string, string> { ["RECIPRO_MCP_HOME"] = s.Home }))
+        {
+            reader.Initialize();
+            Policy("strict");
+            var request = new JsonObject { ["job_id"] = job };
+            var limited = reader.Call("job_result", request);
+            Assert.DoesNotContain("mine.cif", limited.ToJsonString());
+            Assert.Null(limited["structuredContent"]["artifacts"]);
+            Assert.Null(limited["structuredContent"]["summary"]["image_pixels"]);
+            Assert.Null(reader.CallOk("job_status", request.DeepClone().AsObject())["completed"]);
+            Policy("all");
+            Assert.NotNull(reader.CallOk("job_result", request.DeepClone().AsObject())["table"]);
+            Policy(null);
+            Assert.Null(reader.CallOk("job_result", request.DeepClone().AsObject())["table"]);
+        }
         var shown = s.CallOk("show_result", new JsonObject { ["job_id"] = job });
         Assert.False((bool)shown["launched"]!);
         Assert.DoesNotContain(".mcr", shown.ToJsonString()); // 応答にパスを出さない
@@ -1120,6 +1156,85 @@ public class McpServerTests
     {
         public bool Equals(double x, double y) => Math.Abs(x - y) <= eps;
         public int GetHashCode(double x) => 0;
+    }
+
+    // 261212Ch 追加。実プロセスは止めず、PID が再利用された記録と壊れた記録を再現する。
+    [Fact]
+    public void InterruptedJobDoesNotStayRunning()
+    {
+        using var s = new McpServerProcess();
+        s.Initialize();
+        const string id = "job_123456abcdef";
+        var dir = Directory.CreateDirectory(Path.Combine(s.Home, "jobs", id));
+        var path = Path.Combine(dir.FullName, "job.json");
+        File.WriteAllText(path, new JsonObject
+        {
+            ["Id"] = id, ["Tool"] = "simulate_saed", ["Origin"] = "user", ["State"] = "running",
+            ["Stage"] = "preparing", ["Pid"] = Environment.ProcessId, ["Start"] = 1,
+        }.ToJsonString());
+        var status = s.CallOk("job_status", new() { ["job_id"] = id });
+        Assert.Equal("failed", (string)status["state"]);
+        Assert.Equal("WORKER_EXITED", (string)status["error"]["code"]);
+        File.WriteAllText(path, "{");
+        Assert.Equal("RESULT_INVALID", (string)s.Call("job_result", new() { ["job_id"] = id })["structuredContent"]["error"]["code"]);
+    }
+
+    // 261212Ch 追加。計算枠を取っておき、開始元が終了してから動き出すようにする。
+    [Fact]
+    public void ReconnectToJobs()
+    {
+        using var first = new McpServerProcess();
+        first.Initialize();
+        var cid = first.ResolveId("Si");
+        var input = Path.Combine(first.Home, "mine.cif");
+        File.Copy((string)first.CallOk("crystal_structure", new() { ["crystal_id"] = cid })["files"]["cif"], input);
+        var mine = (string)first.CallOk("import_input", new() { ["file_ref"] = input })["crystal_id"];
+        using var second = new McpServerProcess(new Dictionary<string, string> { ["RECIPRO_MCP_HOME"] = first.Home });
+        second.Initialize();
+        using var serial = new Mutex(false, @"Local\ReciPro.Mcp.Calculate." + System.Security.Principal.WindowsIdentity.GetCurrent().User.Value);
+        string id, privateId;
+        serial.WaitOne();
+        try
+        {
+            id = (string)first.CallOk("simulate_saed", new() { ["crystal_id"] = cid, ["beams"] = 30, ["thickness_nm"] = 0 })["job_id"];
+            var cancel = (string)first.CallOk("simulate_saed", new() { ["crystal_id"] = cid })["job_id"];
+            privateId = (string)first.CallOk("simulate_saed", new() { ["crystal_id"] = mine, ["beams"] = 30 })["job_id"];
+            File.Delete(input);
+            first.CallOk("forget_imported_crystal", new() { ["crystal_id"] = mine });
+            Assert.Equal(0, first.CloseAndWait(10));
+            Assert.Equal("queued", (string)second.CallOk("job_status", new() { ["job_id"] = id })["state"]);
+            second.CallOk("job_cancel", new() { ["job_id"] = cancel });
+            Assert.Equal("cancelled", (string)second.Wait(cancel, 15)["state"]);
+            Assert.Equal("cancelled", (string)second.CallOk("job_cancel", new() { ["job_id"] = cancel })["state"]);
+            Assert.False(File.Exists(Path.Combine(first.Home, "jobs", cancel, "manifest.json")));
+        }
+        finally { serial.ReleaseMutex(); }
+        Assert.Equal("succeeded", (string)second.Wait(privateId)["state"]);
+        var restricted = second.CallOk("job_result", new() { ["job_id"] = privateId });
+        Assert.Equal("summary", (string)restricted["disclosure"]);
+        Assert.Null(restricted["table"]);
+        Assert.Equal(mine, (string)restricted["summary"]["crystal_id"]);
+        Assert.Equal("succeeded", (string)second.Wait(id)["state"]);
+        var page = second.CallOk("job_result", new() { ["job_id"] = id, ["limit"] = 1 });
+        Assert.Equal(1, (int)page["next_offset"]);
+        Assert.Equal(1, (double)page["table"]["rows"][0][7], 8);
+        Assert.Null(page["table"]["rows"][0][3]);
+        Assert.Equal("succeeded", (string)second.CallOk("job_cancel", new() { ["job_id"] = id })["state"]);
+        using var third = new McpServerProcess(new Dictionary<string, string> { ["RECIPRO_MCP_HOME"] = first.Home });
+        third.Initialize();
+        var args = new JsonObject { ["job_id"] = id, ["artifact_id"] = "table", ["offset"] = 1, ["limit"] = 1 };
+        Assert.Equal(0, (double)third.CallOk("job_result", args)["table"]["rows"][0][7], 8);
+        var dir = Path.Combine(first.Home, "jobs", id);
+        // job.json や新しい要約が無い既存の manifest からもページを復元する。
+        var manifestPath = Path.Combine(dir, "manifest.json");
+        var manifest = JsonNode.Parse(File.ReadAllText(manifestPath)).AsObject();
+        manifest.Remove("summary");
+        File.Delete(Path.Combine(dir, "job.json"));
+        File.WriteAllText(manifestPath, manifest.ToJsonString());
+        Assert.Equal(1, (int)third.CallOk("job_result", args.DeepClone().AsObject())["table"]["offset"]);
+        File.AppendAllText(Path.Combine(dir, "reflections.csv"), "bad");
+        Assert.Equal("RESULT_INVALID", (string)third.Call("job_result", args.DeepClone().AsObject())["structuredContent"]["error"]["code"]);
+        Assert.Equal("INVALID_ARGUMENT", (string)third.Call("job_status", new() { ["job_id"] = "../other" })["structuredContent"]["error"]["code"]);
     }
 
     /// <summary>取り消した仕事は結果を返さない (前の成功の像も返さない)</summary>

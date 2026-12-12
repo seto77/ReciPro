@@ -31,6 +31,7 @@ public sealed class McpServerProcess : IDisposable
     readonly Process p;
     readonly ConcurrentDictionary<long, TaskCompletionSource<JsonObject>> pending = new();
     readonly Task reader;
+    readonly ManualResetEventSlim stderrClosed = new(); // 261212Ch 追加
     long nextId;
     public string Home { get; }
     public ConcurrentQueue<string> BadStdoutLines { get; } = new();
@@ -48,7 +49,8 @@ public sealed class McpServerProcess : IDisposable
         psi.Environment["RECIPRO_MCP_HOME"] = Home;
         if (env != null) foreach (var kv in env) psi.Environment[kv.Key] = kv.Value;
         p = Process.Start(psi)!;
-        p.ErrorDataReceived += (_, e) => { if (e.Data != null) StderrLines.Enqueue(e.Data); };
+        // p.ErrorDataReceived += (_, e) => { if (e.Data != null) StderrLines.Enqueue(e.Data); }; // 261212Ch 変更前
+        p.ErrorDataReceived += (_, e) => { if (e.Data != null) StderrLines.Enqueue(e.Data); else stderrClosed.Set(); };
         p.BeginErrorReadLine();
         reader = Task.Run(ReadLoop);
     }
@@ -158,7 +160,9 @@ public sealed class McpServerProcess : IDisposable
     {
         p.StandardInput.Close();
         if (!p.WaitForExit(timeoutSeconds * 1000)) { p.Kill(true); throw new TimeoutException("The server did not exit after stdin closed."); }
-        reader.Wait(TimeSpan.FromSeconds(10));
+        // reader.Wait(TimeSpan.FromSeconds(10)); // 261212Ch 変更前。ワーカーへのパイプ継承も検出する。
+        if (!reader.Wait(TimeSpan.FromSeconds(10)) || !stderrClosed.Wait(TimeSpan.FromSeconds(10)))
+            throw new TimeoutException("A worker kept the server's output pipe open.");
         p.WaitForExit(); // 非同期の stderr の読み取りを終わらせる
         return p.ExitCode;
     }

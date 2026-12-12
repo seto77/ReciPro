@@ -135,7 +135,8 @@ internal static class SaedCalculation
         // return McpToolCatalog.Ok(o, $"Started job {job.Id} (SAED, {thicknesses.Length} thickness point(s)). Poll job_status, then call job_result.");
         var request = new Request(crystal, zoneIn, axis, upIn == null ? default : (upIn[0], upIn[1], upIn[2]), voltage, beams, thicknesses, thicknessRequest, reflections,
             args.ToJson(), model, gMax); // 261211Cl
-        var job = McpJobs.Start("simulate_saed", crystal.Origin, (job, ct) => kinematical ? RunKinematical(request, notes, job, ct) : Run(request, notes, job, ct)); // 261211Cl
+        // var job = McpJobs.Start("simulate_saed", crystal.Origin, (job, ct) => kinematical ? RunKinematical(request, notes, job, ct) : Run(request, notes, job, ct)); // 261211Cl // 261212Ch 変更前
+        var job = McpJobs.Start("simulate_saed", crystal, (job, ct) => kinematical ? RunKinematical(request, notes, job, ct) : Run(request, notes, job, ct), request.RawArguments); // 261211Cl // 261212Ch
         var o = new JsonObject { ["job_id"] = job.Id, ["state"] = job.State, ["model"] = model };
         if (!kinematical) o["thickness_points"] = thicknesses.Length;
         // return McpToolCatalog.Ok(o, kinematical ? $"Started job {job.Id} (kinematical SAED). Poll job_status, then call job_result." // 261211Cl 変更前 (2 行)
@@ -212,7 +213,8 @@ internal static class SaedCalculation
         // double get(string n) => t.TryGetProperty(n, out var v) ? McpArgs.NumberOf(v, "thickness_nm/" + n, 0, 10000, minExclusive: n == "step") // 261211Cl 変更前
         double get(string n) => t.TryGetProperty(n, out var v) ? (n == "step" ? McpArgs.NumberOf(v, "thickness_nm/step", 1e-6, maxNm) : McpArgs.NumberOf(v, "thickness_nm/" + n, 0, maxNm, minExclusive: positive))
             : throw new McpToolException(new McpError("MISSING_ARGUMENT", $"thickness_nm.{n} is required.", "/thickness_nm/" + n));
-        decimal start = (decimal)get("start"), stop = (decimal)get("stop"), step = (decimal)get("step");
+        // decimal start = (decimal)get("start"), stop = (decimal)get("stop"), step = (decimal)get("step"); // 261212Ch 変更前
+        decimal start = ParameterSeries.AsDecimal(get("start")), stop = ParameterSeries.AsDecimal(get("stop")), step = ParameterSeries.AsDecimal(get("step"));
         if (stop < start) throw new McpToolException(new McpError("INVALID_ARGUMENT", "thickness_nm.stop must not be smaller than start.", "/thickness_nm/stop"));
         if (positive && start <= 0) // 261211Cl 追加 (codex 査読): 1e-30 のような正の値は decimal で 0 になり、厚さ 0 を通していた
             throw new McpToolException(new McpError("INVALID_ARGUMENT", "thickness_nm.start is too small.", "/thickness_nm/start", Expected: "> 0"));

@@ -33,7 +33,8 @@ internal sealed record AmcsdEntry(string Key, string Name, string NameKey, strin
 /// <param name="Source">261211Cl 追加: 入力の出所 (manifest の inputs.source)。null は同梱の AMCSD。利用者のファイルはパス (manifest はローカルに残るだけ)</param>
 /// <param name="SourceSha256">261211Cl 追加: 利用者のファイルのバイト列の SHA-256</param>
 internal sealed record ResolvedCrystal(string CrystalId, string RecordKey, string ContentSha256, Crystal2 Record, StandardMaterial Material, string Origin,
-    AmcsdEntry Entry, McpNote[] Notes, string Source = null, string SourceSha256 = null)
+    // AmcsdEntry Entry, McpNote[] Notes, string Source = null, string SourceSha256 = null) // 261212Ch 変更前
+    AmcsdEntry Entry, McpNote[] Notes, string Source = null, string SourceSha256 = null, string InputBlock = null, int BlockNumber = 0) // 261212Ch
 {
     /// <summary>261211Cl 追加: manifest の inputs.source</summary>
     public string SourceText => Source ?? "AMCSD.cdb4 (bundled)";
@@ -271,7 +272,8 @@ internal static class CrystalCatalog
     /// 261211Cl 変更 (codex2 査読 r_import): crystal_id = user:&lt;ファイルの SHA-256 とブロックの番号のハッシュの先頭 16 桁&gt;。
     /// 内容のハッシュで ID を作ると、同じ構造を別のファイルから読んだときに既存の ID の出所・注記が黙って入れ替わっていた。同じ ID の 2 回目は最初の登録を返す</summary>
     // internal static ResolvedCrystal RegisterUser(Crystal2 c, Crystal crystal, string source, string fileSha256, List<McpNote> notes) // 261211Cl 変更前
-    internal static ResolvedCrystal RegisterUser(Crystal2 c, Crystal crystal, string source, string fileSha256, int blockNumber, List<McpNote> notes)
+    // internal static ResolvedCrystal RegisterUser(Crystal2 c, Crystal crystal, string source, string fileSha256, int blockNumber, List<McpNote> notes) // 261212Ch 変更前
+    internal static ResolvedCrystal RegisterUser(Crystal2 c, Crystal crystal, string source, string fileSha256, int blockNumber, List<McpNote> notes, string inputBlock = null, McpNote[] originalNotes = null) // 261212Ch
     {
         var sha = ContentSha256(c);
         var (missing, total, _) = AdpStats(crystal);
@@ -294,7 +296,8 @@ internal static class CrystalCatalog
         // resolved[id] = r; // 同じ内容をもう一度読んだら、新しい出所で置き換える
         // var id = "user:" + Convert.ToHexStringLower(SHA256.HashData(Encoding.UTF8.GetBytes($"{fileSha256}#{blockNumber}")))[..16]; // 261211Cl 変更 // 261211Cl 変更前 (機能 6: UserId へ。写しの読み直しも同じ式で確かめる)
         var id = UserId(fileSha256, blockNumber);
-        return resolved.GetOrAdd(id, _ => new ResolvedCrystal(id, "user", sha, c, null, "user", null, [.. notes], source, fileSha256));
+        // return resolved.GetOrAdd(id, _ => new ResolvedCrystal(id, "user", sha, c, null, "user", null, [.. notes], source, fileSha256)); // 261212Ch 変更前
+        return resolved.GetOrAdd(id, _ => new ResolvedCrystal(id, "user", sha, c, null, "user", null, originalNotes ?? [.. notes], source, fileSha256, inputBlock, blockNumber)); // 261212Ch
     }
 
     /// <summary>261211Cl 追加 (機能 6): 利用者の結晶の ID = user:&lt;(ファイルの SHA-256, ブロックの番号) のハッシュの先頭 16 桁&gt;</summary>
