@@ -726,7 +726,22 @@ public partial class FormImageSimulator : FormBase
     }
 
     /// <summary>261211Cl 追加: この画面で最後に計算し終えた HRTEM の像 ([厚さ][デフォーカス][画素])。結晶を切り替えても、その結晶の古い像を読まない (codex 査読)</summary>
-    private double[][][] displayedHrtemImages;
+    // private double[][][] displayedHrtemImages; // 261212Cl 変更前
+    // 261212Cl 変更 (束 S1.4、codex2 の査読): 像だけでなく格子・条件も 1 組で持ち、描き直しもこの組から (STEM の displayedStemResult と同じ形)。
+    //  旧は描き直しが「今の結晶の結果」を読んだので、別の結晶を選んで表示の設定を変えると、その結晶の前の像に入れ替わり、マクロはそれを最後に計算した像として保存した
+    private (Size Size, double Resolution, double[] Thicknesses, double[] Defocusses, Matrix3D Mat, double[][][] Image, RunInfo Run)? displayedHrtem;
+
+    /// <summary>261212Cl 追加 (束 S1.4): 最後に計算した STEM・HRTEM の像の、状態の欄のツールチップ。像の差し替え (SetPseudoBitamap) のときに、表示する種類のものに替える</summary>
+    private string stemStatusTip = "", hrtemStatusTip = "";
+
+    /// <summary>261212Cl 追加 (束 S1.4): 最後に計算した STEM・HRTEM の像の条件の全文 (英語、複数行)。マクロ STEM.RunInfo()・HRTEM.RunInfo() の口。
+    /// GetStemImageValues・GetHrtemImageValues が読む像と同じ計算のもの</summary>
+    public string GetRunInfo(ImageModes mode)
+    {
+        if (mode == ImageModes.STEM)
+            return (displayedStemResult ?? throw new InvalidOperationException("No STEM image has been calculated.")).Run?.DetailText ?? "";
+        return (displayedHrtem ?? throw new InvalidOperationException("No HRTEM image has been calculated.")).Run?.DetailText ?? "";
+    }
 
     /// <summary>261211Cl 追加: 直前の HRTEM の像の生値 (入射を 1 とした強度、表示の正規化とぼかしの前、行 0 が上)。マクロ HRTEM.GetImageValues の口</summary>
     public double[] GetHrtemImageValues(int thicknessIndex, int defocusIndex)
@@ -736,9 +751,10 @@ public partial class FormImageSimulator : FormBase
         // if ((uint)thicknessIndex >= (uint)r.Image.Length || (uint)defocusIndex >= (uint)r.Image[0].Length)
         //     throw new ArgumentOutOfRangeException(nameof(thicknessIndex), $"thicknessIndex must be 0 to {r.Image.Length - 1} and defocusIndex 0 to {r.Image[0].Length - 1}.");
         // return [.. r.Image[thicknessIndex][defocusIndex]];
-        var images = displayedHrtemImages ?? throw new InvalidOperationException("No HRTEM image has been calculated.");
-        if (!ReferenceEquals(images, FormMain.Crystal.Bethe.ResultHRTEM.Image)) // 261211Cl 追加 (codex 再査読): 画面の描き直しは今の結晶の結果を描く。食い違うときは返さない
-            throw new InvalidOperationException("The last HRTEM image was calculated for another crystal; run HRTEM.Simulate() again.");
+        // var images = displayedHrtemImages ?? throw new InvalidOperationException("No HRTEM image has been calculated."); // 261212Cl 変更前 (4 行)
+        // if (!ReferenceEquals(images, FormMain.Crystal.Bethe.ResultHRTEM.Image)) // 261211Cl 追加 (codex 再査読): 画面の描き直しは今の結晶の結果を描く。食い違うときは返さない
+        //     throw new InvalidOperationException("The last HRTEM image was calculated for another crystal; run HRTEM.Simulate() again.");
+        var images = (displayedHrtem ?? throw new InvalidOperationException("No HRTEM image has been calculated.")).Image; // 261212Cl 変更: 描き直しも同じ組から描くので、結晶を選び直しても食い違わない
         if ((uint)thicknessIndex >= (uint)images.Length)
             throw new ArgumentOutOfRangeException(nameof(thicknessIndex), $"thicknessIndex must be 0 to {images.Length - 1}.");
         if ((uint)defocusIndex >= (uint)images[0].Length)
@@ -1044,6 +1060,8 @@ public partial class FormImageSimulator : FormBase
         public string ValueMeaning = valueMeaning;
         /// <summary>261212Cl 追加: 掛かっているぼかしの FWHM (pm)。0 = なし</summary>
         public double BlurFwhmPm = 0;
+        /// <summary>261212Cl 追加 (束 S1.4): この像を計算した条件 (RunInfo.AsciiText。英語・ASCII・1 行)。TIFF の ImageDescription に書く。無ければ null</summary>
+        public string Conditions;
     }
     #endregion PseudoBitmapに格納する情報
 
@@ -1436,10 +1454,16 @@ public partial class FormImageSimulator : FormBase
                 //else toolStripStatusLabel1.ToolTipText = "";
                 // 261210Cl 変更 (作者の判断 (1)): 使った基底の短い句を欄の末尾に足し、詳しい内訳を吸収の詳細と並べてツールチップへ
                 var tips = new List<string>();
-                if (!string.IsNullOrEmpty(displayedStemResult?.AbsorptionDetail))
+                //if (!string.IsNullOrEmpty(displayedStemResult?.AbsorptionDetail)) // 261212Cl 変更前 (5 行)
+                //{
+                //    toolStripStatusLabel1.Text += "  Absorption: displacement tensor";
+                //    tips.Add("Absorption: " + displayedStemResult.AbsorptionDetail);
+                //}
+                // 261212Cl 変更 (束 S1.4): 変位テンソルの吸収に加えて、既定と違う設定 (イオンの散乱因子・研究用の環境変数など) も欄に出し、条件の全文をツールチップに
+                if (displayedStemResult?.Run is { } run)
                 {
-                    toolStripStatusLabel1.Text += "  Absorption: displacement tensor";
-                    tips.Add("Absorption: " + displayedStemResult.AbsorptionDetail);
+                    if (run.ShortText != "") toolStripStatusLabel1.Text += "  " + run.ShortText;
+                    tips.Add(run.DetailText);
                 }
                 if (displayedStemResult?.Basis is { } basis)
                 {
@@ -1450,7 +1474,8 @@ public partial class FormImageSimulator : FormBase
                 if (!string.IsNullOrEmpty(displayedStemResult?.SymmetryDetail))
                     tips.Add("Probe propagation: " + displayedStemResult.SymmetryDetail);
                 tips.Insert(0, toolStripStatusLabel1.Text.Trim()); // 261210Cl 追加 (査読 12-10): 欄の全文 (Spring の欄は右端で切れるので)
-                toolStripStatusLabel1.ToolTipText = string.Join(Environment.NewLine + Environment.NewLine, tips);
+                // toolStripStatusLabel1.ToolTipText = string.Join(Environment.NewLine + Environment.NewLine, tips); // 261212Cl 変更前
+                toolStripStatusLabel1.ToolTipText = stemStatusTip = string.Join(Environment.NewLine + Environment.NewLine, tips); // 261212Cl 変更
                 RenewStemBasisLabels();
 
             }
@@ -1487,6 +1512,8 @@ public partial class FormImageSimulator : FormBase
     public bool LastSimulationCompleted { get; private set; }
     /// <summary>261118Cl 追加 (codex2 第 13 回): 最後に作り終えた像のモード (HRTEM・ポテンシャル・STEM)。マクロの保存はモードも照合する</summary>
     public ImageModes? LastCompletedImageMode { get; private set; }
+    /// <summary>261212Cl 追加 (束 S1.4): 今グリッドに表示している (保存する) 像の種類。最後に計算した種類と違うことがある (モードを戻して表示だけを作り直したとき)</summary>
+    public ImageModes? DisplayedImageMode { get; private set; }
 
     public void SimulateHRTEM(bool realtimeMode = false)
     {
@@ -1539,10 +1566,18 @@ public partial class FormImageSimulator : FormBase
         //回転のたびに文字列が伸び続けていた。ポテンシャル像と同じ書き方)
         toolStripStatusLabel1.Text = $"Generation of HRTEM images: {sw1.ElapsedMilliseconds} ms,   ";
 
-        displayedHrtemImages = FormMain.Crystal.Bethe.ResultHRTEM.Image; // 261211Cl 追加 (マクロ HRTEM.GetImageValues が読む)
+        // displayedHrtemImages = FormMain.Crystal.Bethe.ResultHRTEM.Image; // 261211Cl 追加 (マクロ HRTEM.GetImageValues が読む) // 261212Cl 変更前
+        var r = FormMain.Crystal.Bethe.ResultHRTEM; // 261212Cl 変更: 描き直しとマクロが読む 1 組
+        displayedHrtem = (r.Size, r.Resolution, r.Thicknesses, r.Defocusses, r.rot * FormMain.Crystal.MatrixReal, r.Image, FormMain.Crystal.Bethe.HrtemRunInfo);
         GeneratePseudBitmap();
 
         toolStripStatusLabel1.Text += $"Drawing: {sw1.ElapsedMilliseconds - temp} ms";
+        // 261212Cl 追加 (束 S1.4): 既定と違う設定を欄に、条件の全文をツールチップに (STEM と同じ)
+        if (displayedHrtem?.Run is { } run)
+        {
+            if (run.ShortText != "") toolStripStatusLabel1.Text += "  " + run.ShortText;
+            toolStripStatusLabel1.ToolTipText = hrtemStatusTip = toolStripStatusLabel1.Text.Trim() + "\r\n\r\n" + run.DetailText;
+        }
         LastSimulationCompleted = true; // 261118Cl 追加 (codex2 第 11 回): 今回の像を作り終えた
         LastCompletedImageMode = ImageModes.HRTEM; // 261118Cl 追加 (codex2 第 13 回)
     }
@@ -1693,7 +1728,7 @@ public partial class FormImageSimulator : FormBase
         if (ImageMode == ImageModes.POTENTIAL)
             return;
 
-        var bethe = FormMain.Crystal.Bethe;
+        // var bethe = FormMain.Crystal.Bethe; // 261212Cl 変更前
         if (ImageMode == ImageModes.STEM)
         {
             var result = displayedStemResult;
@@ -1715,15 +1750,18 @@ public partial class FormImageSimulator : FormBase
                     radioButtonSTEM_target_elas.Checked ? (result.ImageEla.Planes, "Elastic") :
                     radioButtonSTEM_target_TDS.Checked ? (result.ImageTDS.Planes, "TDS") :
                                                          (result.ImageBoth.Planes, "Both");
-                FillReferenceGrid(planes, result.Size, result.Resolution, mat, result.Thicknesses, result.Defocusses, key);
+                FillReferenceGrid(planes, result.Size, result.Resolution, mat, result.Thicknesses, result.Defocusses, key, result.Run); // 261212Cl Run
             }
         }
         else if (ImageMode == ImageModes.HRTEM)
         {
-            if (bethe.ResultHRTEM.Image == null)
+            // if (bethe.ResultHRTEM.Image == null) // 261212Cl 変更前 (4 行)
+            //     return;
+            // var r = bethe.ResultHRTEM;
+            // FillReferenceGrid(r.Image, r.Size, r.Resolution, r.rot * FormMain.Crystal.MatrixReal, r.Thicknesses, r.Defocusses, "HRTEM");
+            if (displayedHrtem is not { } r) // 261212Cl 変更 (束 S1.4、codex2 の査読): 今の結晶の結果ではなく、最後に計算し終えた像
                 return;
-            var r = bethe.ResultHRTEM;
-            FillReferenceGrid(r.Image, r.Size, r.Resolution, r.rot * FormMain.Crystal.MatrixReal, r.Thicknesses, r.Defocusses, "HRTEM");
+            FillReferenceGrid(r.Image, r.Size, r.Resolution, r.Mat, r.Thicknesses, r.Defocusses, "HRTEM", r.Run);
         }
 
         //261105Cl 追加: ぼかしにチェックが入っていれば、作り直した像にも掛ける (旧: 新しい像はぼけないまま表示・保存されていた)
@@ -1739,7 +1777,8 @@ public partial class FormImageSimulator : FormBase
     /// <summary>260802Cl 追加: 弾性・TDS・その合成 / HRTEM 像の生成。従来どおり値そのものを Normalize してから
     /// 1 本の表示レンジを与える (既存の輝度調整 UI の意味を変えない)。</summary>
     private void FillReferenceGrid(double[][][] images, Size size, double resolution, Matrix3D mat,
-        double[] thicknesses, double[] defocusses, string signalKey)
+        // double[] thicknesses, double[] defocusses, string signalKey) // 261212Cl 変更前
+        double[] thicknesses, double[] defocusses, string signalKey, RunInfo run)
     {
         int tLen = thicknesses.Length, dLen = defocusses.Length;
         var _images = new double[tLen][][];
@@ -1767,7 +1806,7 @@ public partial class FormImageSimulator : FormBase
 
         SetPseudoBitamap(BuildPseudoGrid(_images, size, resolution, mat, thicknesses, defocusses,
             ImageRole.Reference, signalKey, (_, _) => (min, max),
-            comboBoxScaleColorScale.SelectedIndex == 0 ? PseudoBitmap.Scales.GrayLinear : PseudoBitmap.Scales.ColdWarmLinear, meaning)); // 261212Cl meaning
+            comboBoxScaleColorScale.SelectedIndex == 0 ? PseudoBitmap.Scales.GrayLinear : PseudoBitmap.Scales.ColdWarmLinear, meaning, run)); // 261212Cl meaning・run
         SetAdjustRange(min, max);
     }
 
@@ -1813,7 +1852,7 @@ public partial class FormImageSimulator : FormBase
             //EDX 既定は Gray (非負量に ColdWarm は不適、§5.9-5)。ラジオを EDX へ切り替えたとき comboBoxScaleColorScale を
             //Gray へ寄せてあるので、ここは素直に ComboBox に従えばよい (ユーザーが明示的に ColdWarm を選べば従う)
             comboBoxScaleColorScale.SelectedIndex == 0 ? PseudoBitmap.Scales.GrayLinear : PseudoBitmap.Scales.ColdWarmLinear,
-            $"STEM-EDX Z={edx.Channel.Z} {edx.Channel.Shell}, {(edx.Quantity == SignalQuantity.IonizationVacanciesGenerated ? "inner-shell vacancies" : "X-ray photons")} generated per incident electron")); // 261212Cl 追加: 値の意味
+            $"STEM-EDX Z={edx.Channel.Z} {edx.Channel.Shell}, {(edx.Quantity == SignalQuantity.IonizationVacanciesGenerated ? "inner-shell vacancies" : "X-ray photons")} generated per incident electron", result.Run)); // 261212Cl 追加: 値の意味・計算の条件
         SetAdjustRange(0, Math.Max(allMax, double.Epsilon));
     }
 
@@ -1821,12 +1860,13 @@ public partial class FormImageSimulator : FormBase
     private PseudoBitmap[,] BuildPseudoGrid(double[][][] images, Size size, double resolution, Matrix3D mat,
         double[] thicknesses, double[] defocusses, ImageRole role, string signalKey,
         //Func<int, int, (double Min, double Max)> range, PseudoBitmap.Scales scale) // 261212Cl 変更前
-        Func<int, int, (double Min, double Max)> range, PseudoBitmap.Scales scale, string valueMeaning = null)
+        Func<int, int, (double Min, double Max)> range, PseudoBitmap.Scales scale, string valueMeaning = null, RunInfo run = null)
     {
         int tLen = thicknesses.Length, dLen = defocusses.Length;
         var horizontalDefocus = radioButtonHorizontalDefocus.Checked;
         var pseudo = horizontalDefocus ? new PseudoBitmap[tLen, dLen] : new PseudoBitmap[dLen, tLen];
 
+        var conditions = run?.AsciiText; // 261212Cl 追加: 全部のセルで同じ文
         for (int t = 0; t < tLen; t++)
             for (int d = 0; d < dLen; d++)
             {
@@ -1836,7 +1876,7 @@ public partial class FormImageSimulator : FormBase
                     //ラベルは表示中 result の厚み・デフォーカス (旧: 現在の GUI 入力値 ThicknessArray/DefocusArray)
                     Tag = new ImageInfo(size.Width, size.Height, resolution, mat,
                         $"t={thicknesses[t]:f2}\r\nf={defocusses[d]:f2}", false, role, $"{signalKey} t{t:d3}-d{d:d3}",
-                        FormattableString.Invariant($"{valueMeaning}; thickness {thicknesses[t]:g6} nm; defocus {defocusses[d]:g6} nm")), // 261212Cl valueMeaning
+                        FormattableString.Invariant($"{valueMeaning}; thickness {thicknesses[t]:g6} nm; defocus {defocusses[d]:g6} nm")) { Conditions = conditions }, // 261212Cl valueMeaning・Conditions
                     MaxValue = max,
                     MinValue = min,
                     Scale = scale
@@ -1907,6 +1947,8 @@ public partial class FormImageSimulator : FormBase
     //セル数・折返しが変わったときだけ作り直す。折返しで空くセル (null) も許容する。
     private void SetPseudoBitamap(PseudoBitmap[,] image)
     {
+        DisplayedImageMode = ImageMode; // 261212Cl 追加 (束 S1.4)
+        toolStripStatusLabel1.ToolTipText = ImageMode switch { ImageModes.STEM => stemStatusTip, ImageModes.HRTEM => hrtemStatusTip, _ => "" }; // 261212Cl 追加 (束 S1.4): 表示する像と別の計算の条件を残さない
         var row = image.GetLength(0);
         var col = image.GetLength(1);
 
@@ -2552,7 +2594,8 @@ public partial class FormImageSimulator : FormBase
                 // 261212Cl 変更 (束 S1.2): 画素の値の意味を ImageDescription に書く (像を作った時点の値。今の画面の設定は読まない)
                 Tiff.IFD[] tags = cell.Tag is ImageInfo { ValueMeaning: { } meaning } info
                     ? [new(270, typeof(string), [FormattableString.Invariant($"ReciPro: {meaning}; pixel size {info.Resolution:g6} nm")
-                        + (info.BlurFwhmPm > 0 ? FormattableString.Invariant($"; Gaussian blur FWHM {info.BlurFwhmPm:g6} pm") : "")])]
+                        + (info.BlurFwhmPm > 0 ? FormattableString.Invariant($"; Gaussian blur FWHM {info.BlurFwhmPm:g6} pm") : "")
+                        + (info.Conditions is { } conditions ? $"; {conditions}; ReciPro {Version.VersionAndDate}" : "")])] // 261212Cl 追加 (束 S1.4): 計算の条件と版
                     : null;
                 Tiff.Writer(cells.Length == 1 ? filename : Path.Combine(dir, $"{stem} ({CellName(cell)}).tif"),
                     cell.SrcValuesGray, 3, width, tags);

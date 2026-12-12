@@ -2176,6 +2176,9 @@ public partial class FormMain : FormBase
             }
         }
         FormImageSimulator?.CalculateInsideSpotInfo(false); // 261212Cl 追加: HRTEM のスポットの表と本数 (画面が閉じていれば何もしない)
+        // 261212Cl 追加 (束 S1.4): 回折の窓も描き直す (吸収の形の切り替えと同じ)。以前は次に描き直すまで、切り替える前の因子の絵が残った
+        if (FormDiffractionSimulator != null && FormDiffractionSimulator.Visible)
+            FormDiffractionSimulator.Draw();
     }
 
     // 261201Cl 追加 (B1): 吸収の形の切替。BetheMethod.AnisotropicAbsorption は static で、SAED・HRTEM・PED が計算の始めに読む (固有解の使い回しの条件に入っている)。

@@ -1662,14 +1662,19 @@ public class Macro : MacroBase
         //private void RequireImage() // 261209Cl 変更前
         //private protected void RequireImage() // 261209Cl 変更: STEM.GetImageValues からも使う // 261210Cl 変更前
         /// <param name="failure">261210Cl 追加 (査読 12-10): 例外の文の頭。保存しない読み出し (GetImageValues・BasisSummary) は "The image was not saved" と書かない</param>
-        private protected void RequireImage(string failure = "The image was not saved")
+        //private protected void RequireImage(string failure = "The image was not saved") // 261212Cl 変更前
+        private protected void RequireImage(string failure = null) // 261212Cl 変更: null = 保存 (表示している像の種類も確かめる)
         {
+            bool saving = failure == null; failure ??= "The image was not saved";
             if (!sim.LastSimulationCompleted)
                 // throw new InvalidOperationException("The image was not saved: " + (sim.LastSimulationFailure ?? "the last simulation did not produce an image.")); // 261210Cl 変更前
                 throw new InvalidOperationException(failure + ": " + (sim.LastSimulationFailure ?? "the last simulation did not produce an image."));
             if (sim.LastCompletedImageMode != Mode) // 261118Cl 追加 (codex2 第 13 回): 別のモードの像を、このモードの像として保存しない
                 // throw new InvalidOperationException($"The image was not saved: the last completed image is {sim.LastCompletedImageMode}, not {Mode}."); // 261210Cl 変更前
                 throw new InvalidOperationException($"{failure}: the last completed image is {sim.LastCompletedImageMode}, not {Mode}.");
+            // 261212Cl 追加 (束 S1.4、codex2 の査読): 計算の後で別のモードに戻すと、そのモードの前の像を表示し直すことがある。その像をこのモードの像として保存しない
+            if (saving && sim.DisplayedImageMode != Mode)
+                throw new InvalidOperationException($"{failure}: the displayed image is {sim.DisplayedImageMode}, not {Mode}. Run {Mode}.Simulate() again.");
         }
         
         [Help("Saves the simulated image as a TIFF file. If 'filename' is omitted, opens a save dialog.", "string filename")]//260805Cl: Argument 追加 
@@ -1738,6 +1743,14 @@ public class Macro : MacroBase
         // public int SerialImageDefocusNum { get => sim.SerialImageDefocusNum; set => sim.SerialImageDefocusStep = value; } // (260414Ch) 旧実装: setter が個数ではなく step を書き換えていた
         [Help("Gets or sets the number of defocus values in serial-image mode.")]
         public int SerialImageDefocusNum { get => sim.SerialImageDefocusNum; set => sim.SerialImageDefocusNum = value; }
+
+        // 261212Cl 追加 (束 S1.4): 最後に計算した像の条件の記録
+        [Help("Returns the conditions of the last ### calculation as text: the crystal (with an identifier of its structure), voltage, requested and actual number of beams, optics, crystal rotation, scattering-factor and absorption models, solver, and the settings of the model that differ from the default. These are the conditions used in that calculation, not the current ones. Fails if the last calculation was not a ### image or did not finish. The TIFF files contain the same items on one line.")]
+        public string RunInfo()
+        {
+            RequireImage($"No {Mode} image is available");
+            return Execute(() => sim.GetRunInfo(Mode));
+        }
     }
     #endregion
 
@@ -1855,7 +1868,7 @@ public class Macro : MacroBase
         // [Help("Returns the raw values of the last HRTEM image, row by row (width × height, row 0 at the top), before the display normalization and blur: the intensity with the incident beam = 1. " +
         //     "thicknessIndex and defocusIndex select the image in serial-image mode (0 in single-image mode).", "int thicknessIndex, int defocusIndex")] // 261211Cl 変更前 (codex 査読)
         [Help("Returns the raw values of the last HRTEM image calculated in the image simulator, row by row (width × height, row 0 at the top), before the display normalization and blur: the intensity with the incident beam = 1. " +
-            "thicknessIndex and defocusIndex select the image in serial-image mode (0 in single-image mode). Fails if the last calculation was not an HRTEM image, did not finish, or was made for another crystal than the current one.", "int thicknessIndex, int defocusIndex")]
+            "thicknessIndex and defocusIndex select the image in serial-image mode (0 in single-image mode). Fails if the last calculation was not an HRTEM image or did not finish.", "int thicknessIndex, int defocusIndex")] // 261212Cl 変更: 結晶を選び直しても、最後に計算した像の値を返す
         public double[] GetImageValues(int thicknessIndex = 0, int defocusIndex = 0)
         {
             RequireImage("No HRTEM image is available");
