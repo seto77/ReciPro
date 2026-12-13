@@ -497,4 +497,11 @@ EBSD(전자 후방산란 회절) 시뮬레이터를
   <data name="toolStripMenuItemMacroPipeListener.Text" xml:space="preserve">
     <value>외부 매크로 명령 수락 (명명된 파이프)</value>
   </data>
+  <!-- 261213Ch 追加 -->
+  <data name="toolStripMenuItemMcpSetup.Text" xml:space="preserve">
+    <value>AI 연동 설정 (MCP)…</value>
+  </data>
+  <data name="toolStripMenuItemMcpSetup.ToolTipText" xml:space="preserve">
+    <value>AI 도우미에 ReciPro 등록 관리</value>
+  </data>
 </root>

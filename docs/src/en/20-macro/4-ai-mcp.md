@@ -32,6 +32,12 @@ The assistant finds the crystal, starts the calculation, waits for it and shows 
 
 ## Registering ReciPro with an assistant
 
+### Register from the window
+
+Close the assistant. In ReciPro, open **Options → AI integration (MCP)…** (or run `ReciPro.exe --mcp-setup`). Select **Register**, check the paths, then select **Apply**. Restart the assistant. Use **Update** if you move ReciPro, or **Remove** to unregister it if it has no additional settings.
+
+### Manual setup
+
 You register the path of `ReciPro.exe` with the argument `--mcp` once. With the installer (MSI) the path is
 
 ```

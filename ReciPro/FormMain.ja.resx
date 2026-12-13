@@ -718,4 +718,11 @@ v2</value>
   <data name="languageToolStripMenuItem.Text" xml:space="preserve">
     <value>言語(&amp;L)</value>
   </data>
+  <!-- 261213Ch 追加 -->
+  <data name="toolStripMenuItemMcpSetup.Text" xml:space="preserve">
+    <value>AI 連携の設定 (MCP)…</value>
+  </data>
+  <data name="toolStripMenuItemMcpSetup.ToolTipText" xml:space="preserve">
+    <value>AI アシスタントへの登録を管理します</value>
+  </data>
 </root>

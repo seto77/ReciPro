@@ -32,6 +32,12 @@ El asistente busca el cristal, inicia el cálculo, espera a que termine y muestr
 
 ## Registrar ReciPro en un asistente
 
+### Registro desde la ventana
+
+Cierre el asistente. En ReciPro, abra **Opciones → Integración con IA (MCP)…** o ejecute `ReciPro.exe --mcp-setup`. Elija **Registrar**, compruebe las rutas y pulse **Aplicar**. Reinicie el asistente. Si mueve ReciPro, elija **Actualizar**. Para eliminar un registro sin ajustes adicionales, elija **Quitar**.
+
+### Registro manual
+
 Registre una vez la ruta de `ReciPro.exe` con el argumento `--mcp`. Con el instalador (MSI) la ruta es
 
 ```

@@ -495,4 +495,11 @@ EBSD 模拟以及位移参数全部为各向同性的晶体不受影响。切换
   <data name="toolStripMenuItemMacroPipeListener.Text" xml:space="preserve">
     <value>接受外部宏命令 (命名管道)</value>
   </data>
+  <!-- 261213Ch 追加 -->
+  <data name="toolStripMenuItemMcpSetup.Text" xml:space="preserve">
+    <value>AI 集成设置 (MCP)…</value>
+  </data>
+  <data name="toolStripMenuItemMcpSetup.ToolTipText" xml:space="preserve">
+    <value>管理 AI 助手中的 ReciPro 注册</value>
+  </data>
 </root>

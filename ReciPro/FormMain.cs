@@ -1989,6 +1989,14 @@ public partial class FormMain : FormBase
         return help == "en" ? "https://seto77.github.io/ReciPro/" : $"https://seto77.github.io/ReciPro/{help}/";
     }
 
+    // 261213Ch 追加。手動で開いたときだけクライアントを探索する。
+    private void toolStripMenuItemMcpSetup_Click(object sender, EventArgs e)
+    {
+        using var setup = new FormMcpSetup();
+        setup.RefreshClients();
+        setup.ShowDialog(this);
+    }
+
     private void helpwebToolStripMenuItem_Click(object sender, EventArgs e)
     {
         // 260602Cl: yseto.net 旧 web マニュアル(現在は GitHub Pages への移転スタブ)と同梱の旧 PDF(2023年版) を廃止し、

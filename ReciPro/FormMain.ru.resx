@@ -498,4 +498,11 @@ STEM — сканирующая просвечивающая электронн�
   <data name="toolStripMenuItemMacroPipeListener.Text" xml:space="preserve">
     <value>Принимать внешние команды макросов (именованный канал)</value>
   </data>
+  <!-- 261213Ch 追加 -->
+  <data name="toolStripMenuItemMcpSetup.Text" xml:space="preserve">
+    <value>Интеграция с ИИ (MCP)…</value>
+  </data>
+  <data name="toolStripMenuItemMcpSetup.ToolTipText" xml:space="preserve">
+    <value>Настроить ReciPro для ИИ-ассистентов</value>
+  </data>
 </root>

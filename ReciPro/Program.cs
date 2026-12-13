@@ -46,6 +46,28 @@ internal static class Program
         if (args.Length >= 1 && args[0] == McpArg)
             Environment.Exit(Mcp.McpHost.Run(args));
 
+        // 261213Ch 追加。通常の起動処理や設定の保存をせずに、登録画面だけを開く。
+        if (args is ["--mcp-setup"])
+        {
+            if (Environment.GetEnvironmentVariable("RECIPRO_MCP_SETUP_HOME") != null)
+            {
+                if (Environment.GetEnvironmentVariable("RECIPRO_MCP_SETUP_CULTURE") is string language)
+                    System.Globalization.CultureInfo.CurrentUICulture = new(SupportedCultures.Resolve(language).Name);
+            }
+            else
+            {
+                using var key = Registry.CurrentUser.OpenSubKey(@"Software\Crystallography\ReciPro");
+                if (key != null) Reg.RW(key, Reg.Mode.Read, () => System.Threading.Thread.CurrentThread.CurrentUICulture.Name);
+            }
+            ApplicationConfiguration.Initialize();
+            Application.SetColorMode(ReadDarkMode() ? SystemColorMode.Dark : SystemColorMode.Classic);
+            Application.SetDefaultFont(FontHelper.GetUIFont());
+            using var setup = new FormMcpSetup();
+            setup.RefreshClients();
+            Application.Run(setup);
+            return;
+        }
+
         // 261203Cl 変更前 (MKL 廃止前の設定):
         // 260711Cl 追加 (作者仕様): MathNet provider の一元初期化。MKL native DLL がダウンロード済みなら内側スレッド数 1 で
         // ロードし、大きい bLen の STEM で自動的に MKL EVD が使われる (BetheMethod.MklStemBlenThreshold)。未ダウンロードなら

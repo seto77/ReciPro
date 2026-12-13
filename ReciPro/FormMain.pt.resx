@@ -495,4 +495,11 @@ acima pelo novo cristal abaixo.</value>
   <data name="toolStripMenuItemMacroPipeListener.Text" xml:space="preserve">
     <value>Aceitar comandos de macro externos (pipe nomeado)</value>
   </data>
+  <!-- 261213Ch 追加 -->
+  <data name="toolStripMenuItemMcpSetup.Text" xml:space="preserve">
+    <value>Integração com IA (MCP)…</value>
+  </data>
+  <data name="toolStripMenuItemMcpSetup.ToolTipText" xml:space="preserve">
+    <value>Configurar o ReciPro em assistentes de IA</value>
+  </data>
 </root>

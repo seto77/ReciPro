@@ -32,6 +32,12 @@ Der Assistent sucht den Kristall, startet die Berechnung, wartet auf ihr Ende un
 
 ## ReciPro bei einem Assistenten registrieren
 
+### Im Fenster registrieren
+
+Beenden Sie den Assistenten. Öffnen Sie in ReciPro **Optionen → KI-Anbindung (MCP)…** oder starten Sie `ReciPro.exe --mcp-setup`. Wählen Sie **Registrieren**, prüfen Sie die Pfade und klicken Sie auf **Anwenden**. Starten Sie den Assistenten neu. Nach einem Ordnerwechsel wählen Sie **Aktualisieren**, zum Aufheben einer Registrierung ohne zusätzliche Einstellungen **Entfernen**.
+
+### Manuelle Einrichtung
+
 Sie registrieren einmal den Pfad von `ReciPro.exe` mit dem Argument `--mcp`. Bei Installation mit dem Installer (MSI) lautet der Pfad
 
 ```

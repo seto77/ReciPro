@@ -498,4 +498,11 @@ Kristall durch den neuen Kristall unten.</value>
   <data name="toolStripMenuItemMacroPipeListener.Text" xml:space="preserve">
     <value>Externe Makrobefehle annehmen (Named Pipe)</value>
   </data>
+  <!-- 261213Ch 追加 -->
+  <data name="toolStripMenuItemMcpSetup.Text" xml:space="preserve">
+    <value>KI-Anbindung (MCP)…</value>
+  </data>
+  <data name="toolStripMenuItemMcpSetup.ToolTipText" xml:space="preserve">
+    <value>ReciPro für KI-Assistenten einrichten</value>
+  </data>
 </root>
