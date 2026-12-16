@@ -1,0 +1,391 @@
+using ReciPro.Atomistics.Dynamics;
+using ReciPro.Atomistics.Forces;
+using ReciPro.Atomistics.Model;
+using ReciPro.Atomistics.Neighbors;
+using ReciPro.Atomistics.Numerics;
+
+namespace ReciPro.Atomistics.Runs;
+
+/// <summary>261217Cl 追加 (M5a-1、codex2 I26-D D118・I26-P P119): 標準の加熱実験の進行。
+/// AwaitingHeating は低温の統計を閉じて利用者の Heat か Extend を待つ (進めない)。HeatingPending は Heat を受け付けたが、高温の目標での最初の歩がまだ成功していない。
+/// Completed は高温の統計を閉じた (Extend で続けられる)。Faulted は積分の失敗か観測者の例外で止まった (M5a-1 では再開しない)</summary>
+public enum HeatingPhase
+{
+    LowEquilibration,
+    LowStatistics,
+    AwaitingHeating,
+    HeatingPending,
+    HighEquilibration,
+    HighStatistics,
+    Completed,
+    Faulted,
+}
+
+/// <summary>261217Cl 追加 (M5a-1): 完成した歩が属する区間</summary>
+public enum RunSegment
+{
+    LowEquilibration,
+    LowStatistics,
+    HighEquilibration,
+    HighStatistics,
+}
+
+/// <summary>261217Cl 追加 (M5a-1、codex2 I26-D D117・I26-P P118): 実行の進行の値 (画面にも渡せる)。区間は (b, e] で、b = <see cref="SegmentBaseStep"/> (区間の最初の歩を試みる直前の完成歩)、
+/// e = <see cref="SegmentEndStep"/> (最後に含める完成歩)。区間内の番号は Step − b。<see cref="Segment"/> は進めている区間 (AwaitingHeating・Completed・Faulted では最後の区間)。
+/// 加熱の要求の歩と、高温の目標で最初に成功した歩 (確定) を別に持つ (成功の前は null)</summary>
+public readonly record struct RunProgress(long Step, double TimeFs, HeatingPhase Phase, RunSegment Segment, long SegmentBaseStep, long SegmentEndStep,
+    long? HeatRequestedAtStep, long? HeatAppliedAtStep)
+{
+    /// <summary>261217Cl 追加: 区間内の番号 Step − b</summary>
+    public long StepInSegment => Step - SegmentBaseStep;
+}
+
+/// <summary>261217Cl 追加 (M5a-1): <see cref="MdRunCore.AdvanceUntilBoundary"/> が止まった理由。予算の最後と区間の最後が重なれば区間の側 (I26-D D122)</summary>
+public enum AdvanceStopReason
+{
+    StepLimit,
+    SegmentBoundary,
+    AwaitingHeating,
+    Completed,
+    Faulted,
+}
+
+/// <summary>261217Cl 追加 (M5a-1): <see cref="MdRunCore.AdvanceUntilBoundary"/> の結果。AdvancedSteps は今回成功した歩数</summary>
+public readonly record struct AdvanceResult(long AdvancedSteps, AdvanceStopReason Reason, long Step, HeatingPhase Phase);
+
+/// <summary>261217Cl 追加 (M5a-1、codex2 I26-D D119・I26-P P120): 実行が止まった原因。Integration は積分の失敗 (完成状態は n のまま、Step は試みた n + 1、Failure にその内容)、
+/// Observer は確定した歩 n + 1 の観測者の例外 (完成状態は n + 1、Step は n + 1、Exception にその例外。同じ歩を積分し直さない)</summary>
+internal sealed record RunFault(RunFaultKind Kind, long Step, StepFailure? Failure, Exception? Exception);
+
+/// <summary>261217Cl 追加 (M5a-1)</summary>
+internal enum RunFaultKind
+{
+    Integration,
+    Observer,
+}
+
+/// <summary>261217Cl 追加 (M5a-1、codex2 I26-D D119): 成功した 1 歩の完成状態を、計算スレッドの中で同期的に読む観測者。
+/// 観測者は読むだけで、積分器・浴の条件を変えられない (stepper を渡さない)。観測の中から <see cref="MdRunCore"/> の操作を呼べば InvalidOperationException。
+/// 例外を投げれば実行は Faulted になり (その歩は確定したまま)、例外は TryStep の呼び出し側へそのまま出る</summary>
+internal interface IStepObserver
+{
+    /// <summary>261217Cl 追加: 確定した歩ごとに 1 回 (積分の失敗した歩では呼ばない)</summary>
+    void OnCompleted(in CompletedStepView step);
+}
+
+/// <summary>261217Cl 追加 (M5a-1、codex2 I26-D D119): 確定した 1 歩の観測 (その歩が属する区間・番号と、完成状態)。
+/// 配列の ReadOnlySpan は次の歩の始まりまで有効 (<see cref="EnsembleStepper"/> の契約)。ref struct なので保存できない (保存・別スレッドには写して渡す)</summary>
+internal readonly ref struct CompletedStepView
+{
+    readonly EnsembleStepper s;
+
+    /// <summary>261217Cl 追加</summary>
+    internal CompletedStepView(EnsembleStepper stepper, RunSegment segment, long segmentBaseStep, long segmentEndStep, long neighborListGeneration)
+        => (s, Segment, SegmentBaseStep, SegmentEndStep, NeighborListGeneration) = (stepper, segment, segmentBaseStep, segmentEndStep, neighborListGeneration);
+
+    /// <summary>261217Cl 追加: その歩が属する区間と (b, e]</summary>
+    public RunSegment Segment { get; }
+
+    /// <summary>261217Cl 追加</summary>
+    public long SegmentBaseStep { get; }
+
+    /// <summary>261217Cl 追加</summary>
+    public long SegmentEndStep { get; }
+
+    /// <summary>261217Cl 追加: 近接リストの世代 (作り直しの数え上げ用)</summary>
+    public long NeighborListGeneration { get; }
+
+    /// <summary>261217Cl 追加: 完成した歩と区間内の番号 (1 から)、区間の最後の歩か、統計の区間か</summary>
+    public long Step => s.Step;
+
+    /// <summary>261217Cl 追加</summary>
+    public long StepInSegment => s.Step - SegmentBaseStep;
+
+    /// <summary>261217Cl 追加</summary>
+    public bool IsSegmentEnd => s.Step == SegmentEndStep;
+
+    /// <summary>261217Cl 追加</summary>
+    public bool IsStatistics => Segment is RunSegment.LowStatistics or RunSegment.HighStatistics;
+
+    /// <summary>261217Cl 追加: 完成状態 (<see cref="EnsembleStepper"/> の同名の性質)</summary>
+    public double TimeFs => s.TimeFs;
+
+    /// <summary>261217Cl 追加</summary>
+    public Cell Cell => s.Cell;
+
+    /// <summary>261217Cl 追加</summary>
+    public int AtomCount => s.AtomCount;
+
+    /// <summary>261217Cl 追加</summary>
+    public ReadOnlySpan<double> X => s.X;
+
+    /// <summary>261217Cl 追加</summary>
+    public ReadOnlySpan<double> Y => s.Y;
+
+    /// <summary>261217Cl 追加</summary>
+    public ReadOnlySpan<double> Z => s.Z;
+
+    /// <summary>261217Cl 追加</summary>
+    public ReadOnlySpan<int> ImageX => s.ImageX;
+
+    /// <summary>261217Cl 追加</summary>
+    public ReadOnlySpan<int> ImageY => s.ImageY;
+
+    /// <summary>261217Cl 追加</summary>
+    public ReadOnlySpan<int> ImageZ => s.ImageZ;
+
+    /// <summary>261217Cl 追加</summary>
+    public ReadOnlySpan<double> Vx => s.Vx;
+
+    /// <summary>261217Cl 追加</summary>
+    public ReadOnlySpan<double> Vy => s.Vy;
+
+    /// <summary>261217Cl 追加</summary>
+    public ReadOnlySpan<double> Vz => s.Vz;
+
+    /// <summary>261217Cl 追加</summary>
+    public ReadOnlySpan<double> MassesU => s.MassesU;
+
+    /// <summary>261217Cl 追加</summary>
+    public double KineticEv => s.KineticEv;
+
+    /// <summary>261217Cl 追加</summary>
+    public double PotentialEv => s.PotentialEv;
+
+    /// <summary>261217Cl 追加</summary>
+    public double TemperatureK => s.TemperatureK;
+
+    /// <summary>261217Cl 追加</summary>
+    public double? VirialEv => s.VirialEv;
+
+    /// <summary>261217Cl 追加</summary>
+    public double? PressureEvPerA3 => s.PressureEvPerA3;
+
+    /// <summary>261217Cl 追加</summary>
+    public double EffectiveEnergyEv => s.EffectiveEnergyEv;
+
+    /// <summary>261217Cl 追加: 1 歩ごとの H_eff の変化の累計 (区間の漂いは、この値と区間の b の歩の値との差。I26-D D117)</summary>
+    public double EffectiveEnergyDriftEv => s.EffectiveEnergyDriftEv;
+
+    /// <summary>261217Cl 追加: 確定して使った熱浴・圧力浴</summary>
+    public ThermostatConditions? Thermostat => s.Thermostat;
+
+    /// <summary>261217Cl 追加</summary>
+    public BarostatConditions? Barostat => s.Barostat;
+
+    /// <summary>261217Cl 追加: 乱数の状態 (再現の照合用)</summary>
+    public RandomStreamState ThermostatRandomState => s.ThermostatRandomState;
+
+    /// <summary>261217Cl 追加</summary>
+    public RandomStreamState BarostatRandomState => s.BarostatRandomState;
+}
+
+/// <summary>261217Cl 追加 (M5a-1、設計書 §8.12、codex2 I26-D D116〜D122・I26-P P117〜P120): 標準の加熱実験の同期実行の核。積分器・近接リスト・乱数を所有し、外へ出さない。
+/// 区間は (b, e] (<see cref="RunProgress"/>): 標準では低温の平衡化 (0, 10,000]・低温の統計 (10,000, 50,000]・高温の平衡化 (50,000, 60,000]・高温の統計 (60,000, 100,000]。
+/// 歩が属する区間は**進める前に**決める (10,000 歩目は平衡化の最後、50,000 歩目は低温の統計の最後)。
+///
+/// 1 歩 (<see cref="TryStep"/>) の順: 再入と進められる段階かの検査 → この試行の区間 → <see cref="EnsembleStepper.TryAdvance"/> →
+/// 失敗なら LastFailure を記録して Faulted (観測者は呼ばない) → 成功なら加熱の確定 (HeatingPending → HighEquilibration) → 観測者を 1 回 → 区間の最後なら次の段階へ。
+/// 加熱 (<see cref="Heat"/>) は熱浴の目標温度だけを変える (速度・乱数・近接リストは作り直さない。圧力浴は熱浴の目標を使う)。
+/// 延長 (<see cref="Extend"/>) は同じ統計の区間を続ける (b・観測の位相を保つ)。
+///
+/// 契約: スレッド安全ではない (1 つの計算スレッドから順に呼ぶ)。観測者の中から TryStep・Heat・Extend・AdvanceUntilBoundary を呼べば InvalidOperationException。
+/// 進められない段階 (AwaitingHeating・Completed・Faulted) の TryStep、許されない段階の Heat・Extend も InvalidOperationException。TryStep の false は積分の数値の失敗だけ。
+/// Faulted の後は自動で再試行しない (同じ状態・条件・乱数からは同じ失敗になる。利用者の再開は M6a)</summary>
+internal sealed class MdRunCore
+{
+    readonly EnsembleStepper stepper;
+    readonly VerletList list;
+    readonly IStepObserver? observer;
+    HeatingPhase phase = HeatingPhase.LowEquilibration;
+    RunSegment segment = RunSegment.LowEquilibration;
+    long segmentBase, segmentEnd;
+    bool busy;
+
+    /// <summary>261217Cl 追加: 条件 (検査済み)</summary>
+    public StandardHeatingPlan Plan { get; }
+
+    /// <summary>261217Cl 追加: 進行の段階</summary>
+    public HeatingPhase Phase => phase;
+
+    /// <summary>261217Cl 追加: 最後に確定した歩</summary>
+    public long Step => stepper.Step;
+
+    /// <summary>261217Cl 追加: 加熱を要求したときの完成歩と、高温の目標で最初に成功した歩 (成功の前は null)</summary>
+    public long? HeatRequestedAtStep { get; private set; }
+
+    /// <summary>261217Cl 追加</summary>
+    public long? HeatAppliedAtStep { get; private set; }
+
+    /// <summary>261217Cl 追加: 最後に観測者が正常に終えた歩 (観測者が無い、またはまだ無ければ null)</summary>
+    public long? LastObservedStep { get; private set; }
+
+    /// <summary>261217Cl 追加: 最後の積分の失敗 (Faulted の原因が積分のとき)</summary>
+    public StepFailure? LastFailure { get; private set; }
+
+    /// <summary>261217Cl 追加: 止まった原因 (Faulted の間だけ)</summary>
+    public RunFault? Fault { get; private set; }
+
+    /// <summary>261217Cl 追加: 進行の値</summary>
+    public RunProgress Progress => new(stepper.Step, stepper.TimeFs, phase, segment, segmentBase, segmentEnd, HeatRequestedAtStep, HeatAppliedAtStep);
+
+    /// <summary>261217Cl 追加: いまの完成状態 (歩 0 は初期状態。区間の情報は <see cref="Progress"/> と同じ)。観測者の中からも読める</summary>
+    public CompletedStepView Current => new(stepper, segment, segmentBase, segmentEnd, list.Generation);
+
+    /// <summary>261217Cl 追加: 標準の加熱実験を組み立てる (歩 0 の F⁰ まで評価する)。初速度は系列 0 で低温の温度から引き (重心は除く、温度は合わせない)、
+    /// 熱浴は低温の目標、圧力浴は P₀、守りは停止の距離と 1 歩の移動の上限。wrapForces は試験用に力場を包む口 (失敗を注入する。公開の API には出さない)</summary>
+    internal MdRunCore(StandardHeatingPlan plan, IStepObserver? observer = null, Func<IForceProvider, IForceProvider>? wrapForces = null)
+    {
+        ArgumentNullException.ThrowIfNull(plan);
+        Plan = plan;
+        this.observer = observer;
+        var nc = plan.CellsPerEdge;
+        var lattice = FccLattice.Build(plan.LatticeConstantA, nc, nc, nc);
+        var n = lattice.PositionsA.Length;
+        var masses = new double[n];
+        Array.Fill(masses, plan.Scale.MassU);
+        var v = new Vec3d[n];
+        var random = RandomStream.Create(plan.Seed, RandomStreams.InitialVelocity);
+        InitialVelocities.Generate(v, masses, plan.LowTemperatureK, ref random, exactTemperature: false);
+        var lj = new LennardJonesTS(plan.Scale, plan.CutoffInSigma, plan.StopDistanceInSigma);
+        list = new VerletList(lj.CutoffA, plan.SkinA);
+        stepper = new EnsembleStepper(wrapForces is null ? lj : wrapForces(lj), lattice.Cell, lattice.PositionsA, v, masses, plan.TimeStepFs, list,
+            thermostat: plan.Thermostat(high: false), randomSeed: plan.Seed, barostat: plan.Barostat, maxDriftA: plan.MaxDriftA);
+        segmentEnd = plan.EquilibrationSteps;
+    }
+
+    /// <summary>261217Cl 追加: 1 歩進める。成功なら true (観測者を 1 回呼び、区間の最後なら次の段階へ)。積分の失敗なら false で Faulted (完成状態は n のまま、LastFailure・Fault に記録)。
+    /// 観測者の例外は Faulted にして (歩は確定したまま) そのまま投げ直す。進められない段階・再入は InvalidOperationException</summary>
+    public bool TryStep()
+    {
+        Enter();
+        if (phase is HeatingPhase.AwaitingHeating or HeatingPhase.Completed or HeatingPhase.Faulted)
+        {
+            busy = false;
+            throw new InvalidOperationException($"The run cannot advance in phase {phase}.");
+        }
+        try
+        {
+            // この試行が属する区間 (segment・segmentBase・segmentEnd) は、前の歩の終わりか Heat・Extend で決まっている
+            if (!stepper.TryAdvance(out var failure))
+            {
+                (LastFailure, Fault, phase) = (failure, new RunFault(RunFaultKind.Integration, failure.AttemptedStep, failure, null), HeatingPhase.Faulted);
+                return false;
+            }
+            if (phase == HeatingPhase.HeatingPending) (HeatAppliedAtStep, phase) = (stepper.Step, HeatingPhase.HighEquilibration);
+            if (observer is not null)
+            {
+                try
+                {
+                    observer.OnCompleted(Current);
+                }
+                catch (Exception e)
+                {
+                    (Fault, phase) = (new RunFault(RunFaultKind.Observer, stepper.Step, null, e), HeatingPhase.Faulted);
+                    throw;
+                }
+                LastObservedStep = stepper.Step;
+            }
+            if (stepper.Step == segmentEnd) CloseSegment();
+            return true;
+        }
+        finally
+        {
+            busy = false;
+        }
+    }
+
+    /// <summary>261217Cl 追加: 区間の最後の歩の後の遷移 (平衡化 → 統計は次の区間を開く。低温の統計 → 加熱待ち、高温の統計 → 完了は区間を保つ)</summary>
+    void CloseSegment()
+    {
+        var step = stepper.Step;
+        switch (phase)
+        {
+            case HeatingPhase.LowEquilibration:
+                (phase, segment, segmentBase, segmentEnd) = (HeatingPhase.LowStatistics, RunSegment.LowStatistics, step, checked(step + Plan.StatisticsSteps));
+                break;
+            case HeatingPhase.LowStatistics:
+                phase = HeatingPhase.AwaitingHeating;
+                break;
+            case HeatingPhase.HighEquilibration:
+                (phase, segment, segmentBase, segmentEnd) = (HeatingPhase.HighStatistics, RunSegment.HighStatistics, step, checked(step + Plan.StatisticsSteps));
+                break;
+            case HeatingPhase.HighStatistics:
+                phase = HeatingPhase.Completed;
+                break;
+        }
+    }
+
+    /// <summary>261217Cl 追加: 加熱を要求する (AwaitingHeating だけ)。熱浴の目標を高温にし、高温の平衡化の区間 (b = いまの歩) を開いて HeatingPending にする。
+    /// 確定は次の歩の成功 (<see cref="HeatAppliedAtStep"/>)。その歩が失敗すれば Faulted のまま区間を進めない</summary>
+    public void Heat()
+    {
+        Enter();
+        try
+        {
+            if (phase != HeatingPhase.AwaitingHeating) throw new InvalidOperationException($"Heat is accepted only while awaiting heating (phase {phase}).");
+            var step = stepper.Step;
+            var end = checked(step + Plan.EquilibrationSteps);
+            stepper.SetThermostat(Plan.Thermostat(high: true));
+            (HeatRequestedAtStep, phase, segment, segmentBase, segmentEnd) = (step, HeatingPhase.HeatingPending, RunSegment.HighEquilibration, step, end);
+        }
+        finally
+        {
+            busy = false;
+        }
+    }
+
+    /// <summary>261217Cl 追加: 統計の区間を <see cref="StandardHeatingPlan.ExtensionSteps"/> 歩延ばす。LowStatistics・HighStatistics は終わりを延ばし、
+    /// AwaitingHeating は LowStatistics に、Completed は HighStatistics に戻す (区間の b・観測の位相を保つ)。ほかの段階は InvalidOperationException</summary>
+    public void Extend()
+    {
+        Enter();
+        try
+        {
+            var next = phase switch
+            {
+                HeatingPhase.LowStatistics or HeatingPhase.AwaitingHeating => HeatingPhase.LowStatistics,
+                HeatingPhase.HighStatistics or HeatingPhase.Completed => HeatingPhase.HighStatistics,
+                _ => throw new InvalidOperationException($"Only a statistics interval can be extended (phase {phase})."),
+            };
+            (segmentEnd, phase) = (checked(segmentEnd + Plan.ExtensionSteps), next);
+        }
+        finally
+        {
+            busy = false;
+        }
+    }
+
+    /// <summary>261217Cl 追加: 最大 maxSteps 歩、区間の境目か失敗まで進める (I26-D D122)。進められない段階なら 0 歩でその理由。
+    /// 予算の最後の歩が区間の最後でもあれば境目の理由を返す。観測者の例外はそのまま出る (Faulted)。maxSteps が負なら ArgumentOutOfRangeException</summary>
+    public AdvanceResult AdvanceUntilBoundary(long maxSteps)
+    {
+        ArgumentOutOfRangeException.ThrowIfNegative(maxSteps);
+        if (busy) throw new InvalidOperationException("The run was re-entered from its observer.");
+        long done = 0;
+        while (true)
+        {
+            var stopped = phase switch
+            {
+                HeatingPhase.AwaitingHeating => AdvanceStopReason.AwaitingHeating,
+                HeatingPhase.Completed => AdvanceStopReason.Completed,
+                HeatingPhase.Faulted => AdvanceStopReason.Faulted,
+                _ => (AdvanceStopReason?)null,
+            };
+            if (stopped is { } reason) return new(done, reason, stepper.Step, phase);
+            if (done == maxSteps) return new(done, AdvanceStopReason.StepLimit, stepper.Step, phase);
+            var boundary = stepper.Step + 1 == segmentEnd;
+            if (!TryStep()) return new(done, AdvanceStopReason.Faulted, stepper.Step, phase);
+            done++;
+            if (boundary && phase is not (HeatingPhase.AwaitingHeating or HeatingPhase.Completed)) return new(done, AdvanceStopReason.SegmentBoundary, stepper.Step, phase);
+        }
+    }
+
+    /// <summary>261217Cl 追加: 操作の入口 (再入と Faulted の検査)。Faulted では TryStep・Heat・Extend とも InvalidOperationException (I26-D D121)</summary>
+    void Enter()
+    {
+        if (busy) throw new InvalidOperationException("The run was re-entered from its observer.");
+        if (phase == HeatingPhase.Faulted) throw new InvalidOperationException("The run has faulted; it cannot continue (restart is planned for M6a).");
+        busy = true;
+    }
+}
