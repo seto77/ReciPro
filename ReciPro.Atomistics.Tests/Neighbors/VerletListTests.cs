@@ -859,10 +859,13 @@ public class VerletListTests
 
     /// <summary>261216Cl 追加 (M4c、codex2 I22-P P88 の反例): H_b の非対角に 2⁻¹⁰⁷⁴ があり、H_t = 0.5·H_b でそれが 0 に丸まる。真の D₀₁ = −2⁻¹⁰⁷⁵ は FMA で −0 になるが、
     /// β は非正規数の絶対の丸めを覆う: 真の ‖D·H_b⁻¹‖₂ ≈ 2⁻¹⁰⁷⁵/h_b は、幅 16 では最後の 1 ulp (2⁻¹⁰⁷⁴) に収まるが、幅 0.01 では約 50·2⁻¹⁰⁷⁴ で、
-    /// sum の 16·2⁻¹⁰⁷⁴ が無いと覆えない (変異 no_subnormal_beta)。H が同じなら β = 0・λ = 1 (どちらも正確)</summary>
+    /// sum の 16·2⁻¹⁰⁷⁴ が無いと覆えない (変異 no_subnormal_beta)。幅 64 では真の値 2⁻¹⁰⁸¹ &gt; 0 が、16·2⁻¹⁰⁷⁴/64 も 0 に丸まるので最後の 1 ulp だけで正に保たれる
+    /// (変異 no_beta_bitincrement。codex2 I24-P P102。この幅では右辺の 2⁻¹⁰⁷⁴/(2·width) も 0 に丸まるので β &gt; 0 を別に確かめる)。
+    /// H が同じなら λ = 1 (正確) で、β は正の余裕だけの非正規数 (<see cref="VerletList"/> の CanReuse の同じセルの経路では β を使わず 0。I24-P P103)</summary>
     [Theory]
     [InlineData(16.0)]
     [InlineData(0.01)]
+    [InlineData(64.0)]
     public void BetaCoversSubnormalRounding(double width)
     {
         var hb = Matrix3d.FromRows(new(width, double.Epsilon, 0), new(0, width, 0), new(0, 0, width));
@@ -872,6 +875,7 @@ public class VerletListTests
         Assert.True(VerletList.ScaleAgainst(half.H, hb, cell.SafeMinHeightA, out var lambda, out var beta));
         Assert.Equal(0.5, lambda);
         Assert.True(beta >= double.Epsilon / (2 * width), $"beta {beta:R} must cover 2^-1075/{width}"); // 真の |D₀₁| = 2⁻¹⁰⁷⁵、H_b⁻¹ の (1,1) = 1/width (0.5·2⁻¹⁰⁷⁴ と書くと 0 に丸まる)
+        Assert.True(beta > 0, $"beta {beta:R} must stay positive for width {width}"); // 真の値は正 (I24-P P102)
         Assert.True(VerletList.ScaleAgainst(hb, hb, cell.SafeMinHeightA, out lambda, out beta));
         Assert.Equal(1.0, lambda);
         Assert.True(beta < 1e-300);
@@ -917,6 +921,18 @@ public class VerletListTests
         var hb = Matrix3d.Diagonal(10, 10, 10);
         Assert.False(VerletList.ScaleAgainst(Matrix3d.Diagonal(6, 6, 20), hb, Cell.Create(hb).SafeMinHeightA, out var lambda, out var beta));
         Assert.InRange(lambda - beta, -0.81, -0.79);
+    }
+
+    /// <summary>261216Cl 追加 (M4c、codex2 I24-D D96): 非正規数の領域では 32u の相対の余裕が丸めで消える。H_b = diag(64, 64, 64)、H_t は M01 だけ 65·2⁻¹⁰⁷⁴ で、
+    /// 真の ‖D·H_b⁻¹‖₂ = 65·2⁻¹⁰⁷⁴/64 &gt; 2⁻¹⁰⁷⁴。最後の 1 ulp が無いと β = 2⁻¹⁰⁷⁴ で足りない</summary>
+    [Fact]
+    public void BetaKeepsItsLastUlpForSubnormalDifferences()
+    {
+        var hb = Matrix3d.Diagonal(64, 64, 64);
+        var ht = Matrix3d.FromRows(new(64, 65 * double.Epsilon, 0), new(0, 64, 0), new(0, 0, 64));
+        Assert.True(VerletList.ScaleAgainst(ht, hb, Cell.Create(hb).SafeMinHeightA, out var lambda, out var beta));
+        Assert.Equal(1.0, lambda);
+        Assert.True(beta >= 2 * double.Epsilon, $"beta {beta:R}");
     }
 
     /// <summary>261216Cl 追加 (M4c、変異 no_beta_margin): <see cref="VerletList.ScaleAgainst"/> の約束 β·h_safe,b ≥ Σ|H_t − λH_b| (真の値) を、

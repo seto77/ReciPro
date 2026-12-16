@@ -288,6 +288,7 @@ public class BarostatStepperTests(Xunit.Abstractions.ITestOutputHelper output)
                     Assert.True(Math.Abs(reference[q] - state[q]) <= 1e-9 * Math.Max(1, Math.Abs(reference[q])), $"step {k + 1}, way {j}, item {q}: {reference[q]} vs {state[q]}");
                 Assert.Equal(steppers[0].BarostatRandomState, steppers[j].BarostatRandomState);
                 Assert.Equal(steppers[0].ThermostatRandomState, steppers[j].ThermostatRandomState);
+                Assert.Equal(steppers[0].PairsWithinCutoff, steppers[j].PairsWithinCutoff); // 261216Cl 追加 (I24-P P103)
             }
         }
         output.WriteLine($"generations: rebuild every cell change {rebuild.Generation}, scaled reuse {reuse.Generation}");
