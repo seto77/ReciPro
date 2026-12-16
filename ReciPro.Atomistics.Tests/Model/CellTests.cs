@@ -206,14 +206,15 @@ public class CellTests
     public void GeneralCellTieIsAntisymmetric()
     {
         // 一般のセルで最小像が 2 つある (等距離) とき、対を入れ替えると変位と番号の符号がそのまま反転する (codex2 I3-D R07・I3-P P06 の例)
-        foreach (var h in new[]
+        // 261216Cl 変更 (I4): Δs も組にして、yz 面の同点 Δs = (0, ½, ½) を足した (向きの判定を X 成分だけにする誤りを拾う。codex2 I4-P §6)
+        foreach (var (h, ds) in new[]
         {
-            Matrix3d.FromColumns(new(8, 4, 0), new(4, 8, 0), new(0, 0, 12)), // I3-P: 最短は (2, −2, 0) と (−2, 2, 0)
-            Matrix3d.FromColumns(new(8, 0, 0), new(4, 8, 0), new(0, 0, 8)), // I3-D: 最短は (2, −4, 0) と (−2, 4, 0)
+            (Matrix3d.FromColumns(new(8, 4, 0), new(4, 8, 0), new(0, 0, 12)), new Vec3d(0.5, 0.5, 0)), // I3-P: 最短は (2, −2, 0) と (−2, 2, 0)
+            (Matrix3d.FromColumns(new(8, 0, 0), new(4, 8, 0), new(0, 0, 8)), new Vec3d(0.5, 0.5, 0)), // I3-D: 最短は (2, −4, 0) と (−2, 4, 0)
+            (Matrix3d.FromColumns(new(12, 0, 0), new(0, 8, 4), new(0, 4, 8)), new Vec3d(0, 0.5, 0.5)), // I4-P: 最短は (0, −2, 2) と (0, 2, −2)
         })
         {
             var cell = Cell.Create(h);
-            var ds = new Vec3d(0.5, 0.5, 0);
             var forward = cell.NearestImage(ds);
             var backward = cell.NearestImage(-ds);
             Assert.True((forward.DisplacementA + backward.DisplacementA).Length <= 1e-14, $"{forward.DisplacementA} vs {backward.DisplacementA}");
@@ -356,5 +357,55 @@ public class CellTests
         Assert.Throws<ArgumentOutOfRangeException>(() => Cell.WrapFractional(new Vec3d(0, 0, 3e9), out _));
         Assert.Throws<OverflowException>(() => new Int3(int.MaxValue, 0, 0) + new Int3(1, 0, 0));
         Assert.Throws<OverflowException>(() => new Int3(0, int.MinValue, 0) - new Int3(0, 1, 0));
+    }
+
+    [Fact] // 261216Cl 追加 (M1e)
+    public void NumericallySingularCellsRejected()
+    {
+        // 真は特異なのに、行列式が丸めで正になり、計算した幅も大きく出るセル (codex2 I5-D: 対角 B・ほかは L の対称行列、真の最小の幅 1.45×10⁻¹⁵ が計算では 5.43。
+        // I5-P: 第 1・2 行が同じで真の体積 0 が計算では 24.4、幅 57.6)。M1d までは受けていた。逆行列の残差 (M1e) で拒む
+        const double L = 18.000000000000004, B = 18.000000000000007;
+        foreach (var h in new[]
+        {
+            Matrix3d.FromColumns(new(L, L, L), new(L, B, L), new(L, L, B)),
+            Matrix3d.FromRows(new(1e6, 1.2e6, 1.3e6), new(1e6, 1.2e6, 1.3e6), new(1e6, 1200000.0000001, 1300000.0000003)),
+        })
+        {
+            Assert.True(h.Determinant > 0, $"det {h.Determinant}"); // 左手系として拒んだのではないことを先に確かめる
+            var e = Assert.Throws<ArgumentException>(() => Cell.Create(h));
+            Assert.Contains("singular", e.Message);
+        }
+
+        // ほぼ特異の比 (最小の幅 / 最長の軸 ≥ 10⁻⁶) は、計算した幅と真の幅の下限の小さい方で判定する。diag(1, 10⁶, 10⁶) は計算した幅がちょうど 10⁻⁶·最長だが、
+        // 下限は 1 − 5×10⁻¹⁵ なので拒む。少し太いセルは受ける
+        Assert.Throws<ArgumentException>(() => Cell.Create(Matrix3d.Diagonal(1, 1e6, 1e6)));
+        _ = Cell.Create(Matrix3d.Diagonal(1.00001, 1e6, 1e6));
+    }
+
+    [Fact] // 261216Cl 追加 (M1e)
+    public void SafeHeightIsALowerBound()
+    {
+        // 真の最小の幅 (40〜50 桁の有理数・Decimal で求めた値) に対し、SafeMinHeightA は常に下限で、普通のセルでは 10⁻¹⁴ の桁まで締まる。
+        // 悪条件のセル (I5-P の対角 514.08・非対角 510、I5-D の L 型、I5-P の反例 ②) では、計算した幅 MinHeightA が真の幅を上回る (力場の幅の検査に使えない理由)
+        const double A = 2097156.0825829045, K = 2097152;
+        foreach (var (h, exact, ordinary) in new (Matrix3d, double, bool)[]
+        {
+            (Matrix3d.Diagonal(12, 12, 12), 12, true),
+            (Triclinic, 3.7406483790523690773, true),
+            (Matrix3d.FromColumns(new(5, 1, 0), new(0, 6.1, 0), new(0, 0, 8.5)), 5, true),
+            (Matrix3d.FromColumns(new(514.0824901326172, 510, 510), new(510, 514.0824901326172, 510), new(510, 510, 514.0824901326172)), 4.999999999999889862, false),
+            (Matrix3d.FromColumns(new(1e4, 1e4, 1e4), new(1e4, 10012.252451266355, 1e4), new(1e4, 1e4, 10012.252451266355)), 4.9999999998517542640, false),
+            (Matrix3d.FromColumns(new(A, K, K), new(K, A, K), new(K, K, A)), 5.0001224743065059867, false),
+        })
+        {
+            var cell = Cell.Create(h);
+            Assert.True(cell.SafeMinHeightA <= exact, $"safe {cell.SafeMinHeightA:R} > exact {exact:R}");
+            if (ordinary)
+            {
+                Assert.True(cell.InverseResidual < 2e-14, $"residual {cell.InverseResidual}");
+                Assert.True(cell.SafeMinHeightA >= exact * (1 - 3e-14), $"safe {cell.SafeMinHeightA:R} too loose for exact {exact:R}");
+            }
+            else Assert.True(cell.MinHeightA > exact, $"computed {cell.MinHeightA:R} vs exact {exact:R}");
+        }
     }
 }

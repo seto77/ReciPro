@@ -9,7 +9,9 @@ namespace ReciPro.Atomistics.Forces;
 /// Uᵢⱼ = 4ε(q − q_c)(q + q_c − 1) (= 4ε[q² − q − q_c² + q_c]。r_c の近くで桁落ちの少ない形)、Wᵢⱼ = 24εq(2q − 1)、Fᵢⱼ = (Wᵢⱼ/r²)rᵢⱼ を i に足し j から引く。
 /// 異常の検査の順は、座標の有限性 → 最小像と r² → r² がゼロ・非有限なら異常 → r² ≥ r_c² なら寄与ゼロ → 計算 → 結果の有限性 (codex2 X2-D §3.3)。
 /// 261216Cl 追加 (M1d): 「r² がゼロ」は r &lt; <see cref="OverlapDistanceInSigma"/>·σ (重なり) に改めた。
-/// 最小像は分率の差の成分ごとの丸めで像の番号 n を決め、変位は元の直交座標の差から格子並進 H·n を引いて作る (一般の最小像の探索 <see cref="Cell.NearestImage"/> は使わない。理由は Evaluate の中の注記)</summary>
+/// 最小像は分率の差の成分ごとの丸めで像の番号 n を決め、変位は元の直交座標の差から格子並進 H·n を引いて作る (一般の最小像の探索 <see cref="Cell.NearestImage"/> は使わない。理由は Evaluate の中の注記)。
+/// 261216Cl 追加 (M1e): 像の求め方は近接リスト (M2) と共有の <see cref="RoundingImage"/> に移した。幅の条件は真の幅の下限と丸めの余裕で判定し、
+/// 丸めで像を取り違えうるセル・座標は ½ の近くの成分の隣も比べるか、保証できなければ計算の前に ArgumentException (codex2 I4-P P08・P09、I5-D・I5-P)</summary>
 public sealed class LennardJonesTS : IForceProvider
 {
     /// <summary>261216Cl 追加 (M1d): これより近い二原子は重なり (<see cref="ForceFailureKind.Overlap"/>) として評価を止める距離 (σ 単位)。模型は変えない (LJ の反発で熱的に届くのは 0.7σ ほどより遠い)。
@@ -42,11 +44,16 @@ public sealed class LennardJonesTS : IForceProvider
         qc = s2c * s2c * s2c;
         fourEpsilon = 4 * scale.EpsilonEv;
         twentyFourEpsilon = 24 * scale.EpsilonEv;
-        overlap2 = OverlapDistanceInSigma * OverlapDistanceInSigma * sigma2; // 261216Cl 追加 (M1d)
+        // 261216Cl 追加 (M1d、I4 で変更): 閾値の長さ 10⁻⁶σ を先に作ってから二乗する。10⁻⁶·10⁻⁶·σ² の順では σ = 2.5 Å などで、ちょうど r = 10⁻⁶σ の対が
+        // 丸めで重なりの側に入った (境界の規約は「r ≥ 閾値の長さなら計算する」。codex2 I4-D・I4-P)
+        var overlapA = OverlapDistanceInSigma * scale.SigmaA;
+        overlap2 = overlapA * overlapA;
         Capabilities = new ForceCapabilities(NeighborRequirement.DynamicPairs, CellChangeSupport.General, VirialKind.ExtensiveEnergyConsistent, CutoffA);
     }
 
-    /// <summary>261216Cl 追加: 全対の評価。セルは 2·r_c &lt; min h (どの対も r_c の内側に入る周期像は高々 1 つ) を満たさねばならない</summary>
+    /// <summary>261216Cl 追加: 全対の評価。セルは 2·r_c &lt; min h (どの対も r_c の内側に入る周期像は高々 1 つ) を満たさねばならない。
+    /// 261216Cl 追加 (M1e): 幅は真の幅の下限 <see cref="Cell.SafeMinHeightA"/> と比べ、r_c に相対 10⁻¹² と距離の丸めの余裕を足す (<see cref="RoundingImage"/>)。
+    /// 座標は折り返していなくてもよいが、セルから遠すぎて像を確かに決められない座標は ArgumentException。引数の検査はすべて出力を書く前に済ませる</summary>
     public ForceResult Evaluate(in ForceInput input, in NeighborView neighbors, ForceOutput output)
     {
         var cell = input.Cell ?? throw new ArgumentNullException(nameof(input), "Cell is null.");
@@ -60,21 +67,28 @@ public sealed class LennardJonesTS : IForceProvider
             throw new ArgumentException("Force arrays must not overlap each other or the position arrays.", nameof(output));
         if (neighbors.Mode == NeighborMode.Uninitialized) throw new ArgumentException("Neighbor view is not initialized (pass NeighborView.AllPairs).", nameof(neighbors)); // 261216Cl 追加 (M1d): default(NeighborView) で黙って全対に戻らない (codex2 I3-D §4.1)
         if (neighbors.Mode != NeighborMode.AllPairs) throw new NotSupportedException($"Neighbor mode {neighbors.Mode} is not supported yet.");
-        if (!(2 * CutoffA < cell.MinHeightA)) throw new ArgumentException($"Cell is too small for the cutoff: 2 r_c = {2 * CutoffA} Å must be less than the smallest plane spacing {cell.MinHeightA} Å.", nameof(input));
+        //if (!(2 * CutoffA < cell.MinHeightA)) throw new ArgumentException($"Cell is too small for the cutoff: 2 r_c = {2 * CutoffA} Å must be less than the smallest plane spacing {cell.MinHeightA} Å.", nameof(input)); // 261216Cl 変更前 (M1e で RoundingImage へ移した)
 
-        fx.Clear(); fy.Clear(); fz.Clear();
+        //fx.Clear(); fy.Clear(); fz.Clear(); // 261216Cl 変更前 (M1e で検査の後へ移した)
+        var inverse = cell.InverseH; // 261216Cl 追加 (M1d)
+        double fractionalMax = 0; // 261216Cl 追加 (M1e): 原子の分率座標の計算値の最大 (像の誤差の見積もり。NaN は Math.Max が伝える)
         for (var i = 0; i < n; i++)
+        {
             if (!(double.IsFinite(x[i]) && double.IsFinite(y[i]) && double.IsFinite(z[i])))
                 throw new ForceEvaluationException(ForceFailureKind.NonFiniteInput, i, -1, !double.IsFinite(x[i]) ? x[i] : !double.IsFinite(y[i]) ? y[i] : z[i], $"Atom {i} has a non-finite position."); // 261216Cl 変更 (M1d): 値は非有限の成分そのもの (±∞ と NaN を区別できる)
+            var s = inverse * new Vec3d(x[i], y[i], z[i]); // 261216Cl 追加 (M1e)
+            fractionalMax = Math.Max(fractionalMax, Math.Max(Math.Abs(s.X), Math.Max(Math.Abs(s.Y), Math.Abs(s.Z)))); // 261216Cl 追加 (M1e)
+        }
+        var image = new RoundingImage(cell, CutoffA, fractionalMax, nameof(input)); // 261216Cl 追加 (M1e): 幅と像の精度を確かめる (保証できなければ ArgumentException)
+        fx.Clear(); fy.Clear(); fz.Clear(); // 261216Cl 変更 (M1e): 検査をすべて済ませてから出力を書く
 
         var energy = new CompensatedSum();
         var virial = new CompensatedSum();
         long pairs = 0;
-        var aligned = cell.IsAxisAligned;
-        double lx = cell.H.M00, ly = cell.H.M11, lz = cell.H.M22;
-        double ilx = 1 / lx, ily = 1 / ly, ilz = 1 / lz;
-        var h = cell.H; // 261216Cl 追加 (M1d)
-        var inverse = cell.InverseH; // 261216Cl 追加 (M1d)
+        //var aligned = cell.IsAxisAligned; // 261216Cl 変更前 (M1e で RoundingImage へ移した: ここから 4 行)
+        //double lx = cell.H.M00, ly = cell.H.M11, lz = cell.H.M22;
+        //double ilx = 1 / lx, ily = 1 / ly, ilz = 1 / lz;
+        //var h = cell.H; // 261216Cl 追加 (M1d)
 
         for (var i = 0; i < n; i++)
         {
@@ -82,26 +96,24 @@ public sealed class LennardJonesTS : IForceProvider
             for (var j = i + 1; j < n; j++)
             {
                 double dx = xi - x[j], dy = yi - y[j], dz = zi - z[j];
-                if (aligned)
-                {
-                    dx -= lx * Math.Round(dx * ilx);
-                    dy -= ly * Math.Round(dy * ily);
-                    dz -= lz * Math.Round(dz * ilz);
-                }
-                else
-                {
-                    // 261216Cl 変更 (M1d): 以前は Cell.NearestImage で変位を作り直していたが、直交 → 分率 → 直交の往復の丸めで、周期像でちょうど重なる対が
-                    // r ≈ 10⁻¹⁶ の巨大な有限の力になり、r_c ちょうどの対が内側に入った (codex2 I3-D R03・I3-P P01)。一般の探索の例外 (歪みすぎ・大きすぎ) も力の契約の外だった (R06)。
-                    // 像の番号は分率の差の成分ごとの丸め n = round(H⁻¹Δr) で足り、変位は元の直交座標の差から格子並進 H·n を引いて作る。
-                    // 丸めで足りる理由: 2·r_c < min h なので、r_c の内側に入る像 m があれば各成分 |(H⁻¹Δr)ₖ − mₖ| ≤ r/hₖ < 1/2 (H⁻¹ の第 k 行の長さが 1/hₖ)、つまり m は丸めの像 n。
-                    // 丸めの像が r_c の外なら、r_c の内側に像は無い (成分が ½ に近い同点の丸めは、距離が h/2 > r_c の対でしか起きない)。
-                    // n = 0 なら差がそのまま残り、格子ベクトル 1 つ分ずれた重なりは厳密に 0 になる。全対・近接リストの作成・力の評価で同じ求め方を使う
-                    var ds = inverse * new Vec3d(dx, dy, dz);
-                    double n0 = Math.Round(ds.X), n1 = Math.Round(ds.Y), n2 = Math.Round(ds.Z);
-                    dx -= h.M00 * n0 + h.M01 * n1 + h.M02 * n2;
-                    dy -= h.M10 * n0 + h.M11 * n1 + h.M12 * n2;
-                    dz -= h.M20 * n0 + h.M21 * n1 + h.M22 * n2;
-                }
+                // 261216Cl 変更 (M1e): 像の求め方を RoundingImage へ移した (式は M1d と同じ丸め。½ の近くで取り違えうるときだけ隣の整数も比べる)。
+                // M1d の注記: 以前は Cell.NearestImage で変位を作り直していたが、直交 → 分率 → 直交の往復の丸めで、周期像でちょうど重なる対が
+                // r ≈ 10⁻¹⁶ の巨大な有限の力になり、r_c ちょうどの対が内側に入った (codex2 I3-D R03・I3-P P01)。一般の探索の例外 (歪みすぎ・大きすぎ) も力の契約の外だった (R06)
+                image.Reduce(ref dx, ref dy, ref dz);
+                //if (aligned) // 261216Cl 変更前 (M1e: ここから)
+                //{
+                //    dx -= lx * Math.Round(dx * ilx);
+                //    dy -= ly * Math.Round(dy * ily);
+                //    dz -= lz * Math.Round(dz * ilz);
+                //}
+                //else
+                //{
+                //    var ds = inverse * new Vec3d(dx, dy, dz);
+                //    double n0 = Math.Round(ds.X), n1 = Math.Round(ds.Y), n2 = Math.Round(ds.Z);
+                //    dx -= h.M00 * n0 + h.M01 * n1 + h.M02 * n2;
+                //    dy -= h.M10 * n0 + h.M11 * n1 + h.M12 * n2;
+                //    dz -= h.M20 * n0 + h.M21 * n1 + h.M22 * n2;
+                //} // 261216Cl 変更前 (M1e: ここまで)
 
                 var r2 = dx * dx + dy * dy + dz * dz;
                 // 261216Cl 変更 (M1d): 重なりは r² == 0 でなく r < OverlapDistanceInSigma·σ (NaN は比較が偽なので非有限の側へ)

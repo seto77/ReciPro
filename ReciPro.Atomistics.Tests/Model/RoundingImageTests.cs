@@ -1,0 +1,211 @@
+using ReciPro.Atomistics.Model;
+using ReciPro.Atomistics.Tests.Fixtures;
+
+namespace ReciPro.Atomistics.Tests.Model;
+
+/// <summary>261216Cl 追加 (M1e): 力場と近接リストが共有する周期像の求め方 (RoundingImage)。速い道と確かめる道の選び方、確かめる道が 27 候補の総当たりと一致すること、
+/// 対の入れ替えへの反対称、保証できない入力の拒否 (codex2 I4-P P08、I5-D・I5-P)</summary>
+public class RoundingImageTests
+{
+    /// <summary>261216Cl 追加: I5-P の反例 ② (対角 A・非対角 K の対称行列、真の幅 5.000122、歪み 7×10⁵)。逆行列の誤差で分率の差が 1.5×10⁻⁵〜3.8×10⁻⁴ ずれる</summary>
+    const double A = 2097156.0825829045, K = 2097152;
+    static readonly Matrix3d IllConditioned = Matrix3d.FromColumns(new(A, K, K), new(K, A, K), new(K, K, A)); // 261216Cl 追加
+
+    static Vec3d Reduce(in RoundingImage image, Vec3d d) // 261216Cl 追加
+    {
+        double x = d.X, y = d.Y, z = d.Z;
+        image.Reduce(ref x, ref y, ref z);
+        return new(x, y, z);
+    }
+
+    /// <summary>261216Cl 追加: 丸めの像 n = round(B·d) の周り 27 候補で、直交座標の r² が最小の変位 (変位の式は RoundingImage と同じ。同点は先のもの)</summary>
+    static Vec3d BruteForce(Cell cell, Vec3d d)
+    {
+        var h = cell.H;
+        var ds = cell.InverseH * d;
+        double c0 = Math.Round(ds.X), c1 = Math.Round(ds.Y), c2 = Math.Round(ds.Z);
+        var best = new Vec3d(double.NaN, double.NaN, double.NaN);
+        var bestR2 = double.PositiveInfinity;
+        for (var i = -1; i <= 1; i++)
+            for (var j = -1; j <= 1; j++)
+                for (var k = -1; k <= 1; k++)
+                {
+                    double m0 = c0 + i, m1 = c1 + j, m2 = c2 + k;
+                    var r = new Vec3d(d.X - (h.M00 * m0 + h.M01 * m1 + h.M02 * m2), d.Y - (h.M10 * m0 + h.M11 * m1 + h.M12 * m2), d.Z - (h.M20 * m0 + h.M21 * m1 + h.M22 * m2));
+                    if (r.LengthSquared < bestR2) (best, bestR2) = (r, r.LengthSquared);
+                }
+        return best;
+    }
+
+    /// <summary>261216Cl 追加: 受けられる最大の半径を二分法で探す (幅と精度の検査を通る範囲の端。そこでは余裕が丸めの誤差より小さく、確かめる道になる)</summary>
+    static double LargestRadius(Cell cell)
+    {
+        double lo = cell.SafeMinHeightA / 2 * (1 - 1e-6), hi = cell.SafeMinHeightA / 2;
+        for (var t = 0; t < 200; t++)
+        {
+            var mid = (lo + hi) / 2;
+            if (mid == lo || mid == hi) break;
+            try { _ = new RoundingImage(cell, mid, 1); lo = mid; }
+            catch (ArgumentException) { hi = mid; }
+        }
+        return lo;
+    }
+
+    [Fact] // 261216Cl 追加
+    public void OrdinaryCellsTakeTheFastPath()
+    {
+        // 既定の FCC 5³ (換算) と三斜晶は余裕が大きく、丸めだけで正しいと証明できる (½ の近くの比較をしない。FCC 500 は対の 27 % にちょうど ½ の成分があるので、毎回比べると遅い。I5-D §3.4)
+        foreach (var (h, r) in new (Matrix3d, double)[]
+        {
+            (FccLattice.Build(1.549603424089472, 5, 5, 5).Cell.H, 2.5),
+            (Matrix3d.FromRows(new(7, 1, 0), new(0, 6, 0), new(0, 0, 21)), 2.5),
+            (Matrix3d.Diagonal(12, 12, 12), 2.5),
+        })
+        {
+            var cell = Cell.Create(h);
+            Assert.True(cell.InverseResidual < 1e-14, $"residual {cell.InverseResidual}");
+            var image = new RoundingImage(cell, r, 1);
+            Assert.False(image.Checked);
+            Assert.Equal(RoundingImage.MinNearHalfWidth, image.NearHalfWidth);
+        }
+    }
+
+    [Fact] // 261216Cl 追加
+    public void IllConditionedCellMatchesBruteForce()
+    {
+        // 反例 ② のセルは確かめる道になる。r_c = 2.5 の内側の像を持つ対 (P の 2 対とその並べ替え・小さなずれ・格子並進) で、選んだ変位が 27 候補の総当たりと一致し、
+        // 対を入れ替えると符号がそのまま反転する。丸めだけ (速い道) にすると近い対を、τ を 2⁻¹² に固定すると遠い対 (誤差 3.8×10⁻⁴) を取り違える
+        var cell = Cell.Create(IllConditioned);
+        Assert.True(cell.InverseResidual is > 1e-6 and < 1e-4, $"residual {cell.InverseResidual}");
+        var image = new RoundingImage(cell, 2.5, 20);
+        Assert.True(image.Checked);
+        Assert.True(image.NearHalfWidth > RoundingImage.MinNearHalfWidth, $"tau {image.NearHalfWidth}");
+
+        var random = new Random(261216);
+        var within = 0;
+        foreach (var (x, y) in new[] { (4194306.041241298, 4194307.061963248), (123732047.61031649, 123732048.63103843) })
+            foreach (var d0 in new Vec3d[] { new(x, y, y), new(y, x, y), new(y, y, x) })
+                for (var t = 0; t < 200; t++)
+                {
+                    var shift = t < 100 ? Vec3d.Zero : IllConditioned * new Vec3d(random.Next(-2, 3), random.Next(-2, 3), random.Next(-2, 3));
+                    var d = d0 + shift + 1e-7 * new Vec3d(random.NextDouble() - 0.5, random.NextDouble() - 0.5, random.NextDouble() - 0.5);
+                    var reference = BruteForce(cell, d);
+                    var chosen = Reduce(image, d);
+                    if (reference.LengthSquared < 2.5 * 2.5)
+                    {
+                        within++;
+                        Assert.True((chosen - reference).Length <= 1e-9, $"d = {d}: chosen {chosen} (|r| = {chosen.Length:R}), reference {reference} (|r| = {reference.Length:R})");
+                    }
+                    Assert.Equal(-chosen, Reduce(image, -d));
+                }
+        Assert.True(within > 500, $"pairs within r_c: {within}");
+    }
+
+    [Fact] // 261216Cl 追加
+    public void TwoComponentsFlipTogether()
+    {
+        // H = diag(p, p, 350) + K·J (K = 2²¹、真の幅 5.0001) は B の第 0・1 行がほぼ逆向きで、½ の近くの 2 成分を丸めが同時に取り違える対がある
+        // (真の距離 2.49999、丸めだけの像は 2.5003 で r_c の外)。1 成分ずつの反転だけでは正しい像に届かない (codex2 I5-D の挙げた変異)。
+        // 対は有理数の厳密な計算で真の最近接の像を確かめたもの (2 成分の同時反転が要る 183 対のうちの 3 つ)
+        const double K = 2097152, p = 3.5357385787647218;
+        var cell = Cell.Create(Matrix3d.FromColumns(new(p + K, K, K), new(K, p + K, K), new(K, K, 350 + K)));
+        var image = new RoundingImage(cell, 2.5, 500);
+        Assert.True(image.Checked);
+        foreach (var d in new Vec3d[]
+        {
+            new(-1338.2792458984675, 1154.416670826722, 18200.00416900485),
+            new(2095944.5462830102, 2098490.278284767, 2084551.9977595983),
+            new(-6292985.205777828, -6290029.328101396, -6282356.002539572),
+        })
+        {
+            var reference = BruteForce(cell, d);
+            Assert.True(reference.Length < 2.5, $"reference {reference.Length:R}");
+            var ds = cell.InverseH * d;
+            var rounded = d - cell.H * new Vec3d(Math.Round(ds.X), Math.Round(ds.Y), Math.Round(ds.Z));
+            Assert.True(rounded.Length > 2.5, $"rounding alone gives {rounded.Length:R}"); // 丸めだけでは r_c の外の像になる (この試験が変異を見分ける前提)
+            var chosen = Reduce(image, d);
+            Assert.True((chosen - reference).Length <= 1e-9, $"d = {d}: chosen {chosen} (|r| = {chosen.Length:R}), reference {reference}");
+            Assert.Equal(-chosen, Reduce(image, -d));
+        }
+    }
+
+    [Fact] // 261216Cl 追加
+    public void NearLimitRadiusChecksBothNeighbors()
+    {
+        // 軸に沿うセルで、受けられる最大の半径 (確かめる道) では、各軸で |d − L·n| の小さい方を取るので、半周期の近く (½ ± 数 ulp) でも
+        // 27 候補の最小と同じ r² になる (丸めだけだと計算した ŝ がちょうど ½ に丸まり、2 ulp 長い側を取ることがある)。符号の反転にも対称
+        var cell = Cell.Create(Matrix3d.Diagonal(5, 6.1, 8.5));
+        var image = new RoundingImage(cell, LargestRadius(cell), 1);
+        Assert.True(image.Checked);
+        var halves = new[] { 2.5, 3.05, 4.25 };
+        var lengths = new[] { 5, 6.1, 8.5 };
+        var random = new Random(261217);
+        for (var t = 0; t < 3000; t++)
+        {
+            var v = new double[3];
+            for (var k = 0; k < 3; k++)
+            {
+                // 半周期 L/2 から数 ulp ずらした値 (4 回に 1 回は半周期から離れた値) に、符号と格子並進を付ける
+                var value = halves[k];
+                var ulps = random.Next(-6, 7);
+                for (var u = 0; u < Math.Abs(ulps); u++) value = ulps > 0 ? Math.BitIncrement(value) : Math.BitDecrement(value);
+                if (random.Next(4) == 0) value = random.NextDouble() * lengths[k];
+                v[k] = (random.Next(2) == 0 ? value : -value) + lengths[k] * random.Next(-3, 4);
+            }
+            var d = new Vec3d(v[0], v[1], v[2]);
+            var chosen = Reduce(image, d);
+            Assert.True(chosen.LengthSquared <= BruteForce(cell, d).LengthSquared, $"d = {d}: chosen {chosen}, reference {BruteForce(cell, d)}");
+            Assert.Equal(-chosen, Reduce(image, -d));
+        }
+    }
+
+    [Fact] // 261216Cl 追加
+    public void TiesAreAntisymmetric()
+    {
+        // 一般のセルで等距離の候補が 2 つある (I3-P の例 H = [(8, 4, 0), (4, 8, 0), (0, 0, 12)]、Δs = (½, ½, 0) の像 (2, −2, 0) と (−2, 2, 0))。
+        // 確かめる道では試す順 (反転する成分の集合の番号) で決めるので、対を入れ替えると変位の符号がそのまま反転する
+        var cell = Cell.Create(Matrix3d.FromColumns(new(8, 4, 0), new(4, 8, 0), new(0, 0, 12)));
+        var image = new RoundingImage(cell, LargestRadius(cell), 1);
+        Assert.True(image.Checked);
+        foreach (var s in new Vec3d[] { new(0.5, 0.5, 0), new(0.5, -0.5, 0), new(-0.5, 0.5, 0.5), new(0.5, 0.5, 0.5), new(1.5, -0.5, 0.25) })
+        {
+            var d = cell.H * s;
+            var chosen = Reduce(image, d);
+            Assert.Equal(-chosen, Reduce(image, -d));
+            Near.Absolute(BruteForce(cell, d).Length, chosen.Length, 1e-14, $"tie length for s = {s}");
+        }
+    }
+
+    [Fact] // 261216Cl 追加
+    public void InputsOutsideTheGuaranteeAreRejected()
+    {
+        var cube = Cell.Create(Matrix3d.Diagonal(12, 12, 12));
+        // 座標が遠いほど誤差の見積もり η·S が育ち、τ = max(2⁻¹², η·S) も育つ (τ を固定にする誤りを拾う)
+        var far = new RoundingImage(cube, 2.5, 1e11);
+        Near.Relative(2 * cube.InverseResidual * 2 * 1e11 / (1 - 2 * cube.InverseResidual), far.NearHalfWidth, 1e-12, "tau = eta S");
+        Assert.True(far.NearHalfWidth > RoundingImage.MinNearHalfWidth);
+        // η·S ≥ ½ (遠すぎる・非有限) は保証できないので拒む
+        foreach (var a in new[] { 1e300, double.PositiveInfinity, double.NaN })
+            Assert.Throws<ArgumentException>(() => new RoundingImage(cube, 2.5, a));
+        // 半径の検査
+        foreach (var r in new[] { 0, -1, double.NaN, double.PositiveInfinity })
+            Assert.Throws<ArgumentOutOfRangeException>(() => new RoundingImage(cube, r, 1));
+        Assert.Throws<ArgumentNullException>(() => new RoundingImage(null!, 2.5, 1));
+        // 座標が遠いと距離の丸めの余裕 64u·L·S も育つ (a = 10⁶ で 10⁻⁷ Å)。幅が 2r_c を 10⁻⁸ Å だけ上回るセルは、近い座標なら受け、遠い座標なら拒む
+        var thin = Cell.Create(Matrix3d.Diagonal(5 + 1e-8, 6, 7));
+        _ = new RoundingImage(thin, 2.5, 1);
+        Assert.Throws<ArgumentException>(() => new RoundingImage(thin, 2.5, 1e6));
+        // 幅は計算した幅でなく真の幅の下限と比べる (I5-P: 計算した幅 5.000000000005 > 5 だが真は 4.99999999999989)
+        var skewed = Cell.Create(Matrix3d.FromColumns(new(514.0824901326172, 510, 510), new(510, 514.0824901326172, 510), new(510, 510, 514.0824901326172)));
+        Assert.True(skewed.MinHeightA > 5);
+        Assert.Throws<ArgumentException>(() => new RoundingImage(skewed, 2.5, 1));
+        // 反例 ② のセルは計算した幅 5.000171 が真の幅 5.0001225 を丸めの余裕 (約 10⁻⁷) より大きく上回る。その間の半径は、計算した幅と比べると通ってしまう
+        var ill = Cell.Create(IllConditioned);
+        Assert.True(ill.MinHeightA > 2 * 2.50007 + 1e-5 && ill.SafeMinHeightA < 2 * 2.50007, $"computed {ill.MinHeightA:R}, safe {ill.SafeMinHeightA:R}");
+        Assert.Throws<ArgumentException>(() => new RoundingImage(ill, 2.50007, 1));
+        _ = new RoundingImage(ill, 2.5, 1);
+        // 誤差の見積もり ηS が ½ に届けば、幅に余裕があっても拒む (同じセルで ρ = 1.9×10⁻⁵。半径 2 Å なら幅の余裕は 1 Å、a = 10⁴ で ηS ≈ 0.78・Δ ≈ 5×10⁻⁴ Å、a = 5000 で ηS ≈ 0.39)
+        _ = new RoundingImage(ill, 2, 5000);
+        Assert.Throws<ArgumentException>(() => new RoundingImage(ill, 2, 1e4));
+    }
+}

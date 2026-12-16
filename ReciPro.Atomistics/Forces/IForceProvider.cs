@@ -20,7 +20,9 @@ public interface IForceProvider
     ForceResult Evaluate(in ForceInput input, in NeighborView neighbors, ForceOutput output);
 }
 
-/// <summary>261216Cl 追加: 力の評価の入力。セルと、各原子の直交座標 (Å)。座標は折り返していなくてもよい (最小像を取り直す)</summary>
+/// <summary>261216Cl 追加: 力の評価の入力。セルと、各原子の直交座標 (Å)。座標は折り返していなくてもよい (最小像を取り直す)。
+/// 261216Cl 追加 (M1e): ただし周期像を確かに決められる範囲 (分率座標の誤差がセルの幅の余裕より十分小さい。セルの逆行列の残差 ρ と分率座標の大きさ S で 2ρ·S &lt; ½ など) に限る。
+/// 外れると力場は ArgumentException。積分器は折り返した座標と整数の像を分けて持ち、巨大な連続座標を力場へ渡さない (codex2 I5-D §3.2)</summary>
 public readonly ref struct ForceInput(Cell cell, ReadOnlySpan<double> x, ReadOnlySpan<double> y, ReadOnlySpan<double> z)
 {
     public Cell Cell { get; } = cell; // 261216Cl 追加

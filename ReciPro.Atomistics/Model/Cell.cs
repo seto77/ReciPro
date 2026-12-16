@@ -3,7 +3,10 @@ namespace ReciPro.Atomistics.Model;
 /// <summary>261216Cl 追加: 周期境界のセル (不変)。H = [a b c] は列ベクトルの規約で、直交座標 r = H·s (s は分率座標)。
 /// 体積 V = det H > 0 (右手系) だけを受ける。逆行列・体積・面間の幅は作るときに 1 回だけ求め、H と食い違わせない。
 /// 面間の幅 hₐ = V/‖b×c‖ (b 面と c 面が張る面の間隔) など。2π を含む逆格子は使わない。
-/// 幾何として正しいかだけを見る。力場のカットオフとの条件 (2·r_list &lt; min h) は、力場の側が検査する</summary>
+/// 幾何として正しいかだけを見る。力場のカットオフとの条件 (2·r_list &lt; min h) は、力場の側が検査する。
+/// 261216Cl 追加 (M1e): 計算した逆行列 B の残差 ρ ≥ ‖B·H − I‖∞ を作るときに求め、ρ ≥ 1/16 のセルは数値的に特異として拒む。
+/// 計算した幅 (<see cref="HeightsA"/>) は丸めで真の幅より大きく出ることがあるので、カットオフとの比較には残差から作る真の幅の下限 (<see cref="SafeMinHeightA"/>) を使う
+/// (codex2 I5-D・I5-P: 行列式の桁落ちで、真の幅 1.5×10⁻¹⁵ のセルを幅 5.4 と計算して受け、分率の差が 0.5 も狂った)</summary>
 public sealed class Cell
 {
     /// <summary>261216Cl 追加: セル行列 [a b c] (Å)</summary>
@@ -18,21 +21,45 @@ public sealed class Cell
     /// <summary>261216Cl 追加: 3 方向の面間の幅 (hₐ, h_b, h_c) (Å)</summary>
     public Vec3d HeightsA { get; }
 
-    /// <summary>261216Cl 追加: 面間の幅の最小値 (Å)。周期像の数え漏れが無い条件 2·r_list &lt; min(h) に使う</summary>
+    /// <summary>261216Cl 追加: 面間の幅の最小値 (Å)。周期像の数え漏れが無い条件 2·r_list &lt; min(h) に使う。
+    /// 261216Cl 追加 (M1e): これは計算した値で、真の値より丸めの分だけ大きいことがある。条件の判定には <see cref="SafeMinHeightA"/> を使う</summary>
     public double MinHeightA => Math.Min(HeightsA.X, Math.Min(HeightsA.Y, HeightsA.Z));
+
+    /// <summary>261216Cl 追加 (M1e): 計算した逆行列 B の残差の上限 ρ ≥ ‖B·H − I‖∞ (∞ ノルムは行の絶対値の和の最大。丸めを見込んだ安全側の値)。受けるセルは ρ &lt; <see cref="MaxInverseResidual"/>。
+    /// 分率の差の計算値の誤差は、真の分率の差の大きさ S に対して ‖e‖∞ ≤ 2ρ·S (<see cref="RoundingImage"/>)</summary>
+    internal double InverseResidual { get; }
+
+    /// <summary>261216Cl 追加 (M1e): 真の最小の面間の幅の下限 (Å)。(1 − ρ)/max‖Bᵢ‖₂ (Bᵢ は B の行) を丸めの分だけ下へ寄せた値。
+    /// 根拠: B·H = I + E、‖E‖∞ ≤ ρ &lt; 1 なら H⁻¹ = (I + E)⁻¹B で、H⁻¹ の第 k 行 (長さ 1/hₖ) は B の行の重み和、重みの絶対値の和は ≤ 1/(1 − ρ)。
+    /// よって 1/hₖ ≤ max‖Bᵢ‖₂/(1 − ρ)。通常のセルでは計算した幅より数 ulp 小さいだけ (codex2 I5-D §3.1・I5-P §4)</summary>
+    internal double SafeMinHeightA { get; }
+
+    /// <summary>261216Cl 追加 (M1e): 最長の軸の長さ (Å)。変位の丸めの見積もりに使う</summary>
+    internal double LongestAxisA { get; }
+
+    /// <summary>261216Cl 追加 (M1e): 受ける残差の上限 1/16 (このとき (1 + ρ)/(1 − ρ) ≤ 17/15 で、分率の誤差を 2ρ·S で抑えられる)</summary>
+    internal const double MaxInverseResidual = 1.0 / 16;
+
+    /// <summary>261216Cl 追加 (M1e): 丸めの単位 u = 2⁻⁵³</summary>
+    internal const double RoundingUnit = 1.0 / 9007199254740992;
 
     /// <summary>261216Cl 追加: a・b・c がそれぞれ x・y・z 軸に沿う (H が対角)。直交座標の成分ごとに Δx − L·round(Δx/L) とする近道 (力の核で使う) はこのときだけ正しい。
     /// ⚠ 直交セルでも軸が回っていれば false (回した立方セルに直交座標の成分ごとの近道を使うと誤る。分率座標の丸めなら直交セルで正しい)</summary>
     public bool IsAxisAligned { get; }
 
-    /// <summary>261216Cl 追加 (M1d で軸に沿うかを引数にした。Create で 1 回だけ判定し、幅と逆行列の作り方もそれで変える): 値の検査は <see cref="Create"/> が済ませる</summary>
-    Cell(Matrix3d h, Matrix3d inverse, double volume, Vec3d heights, bool axisAligned)
+    /// <summary>261216Cl 追加 (M1d で軸に沿うかを引数にした。Create で 1 回だけ判定し、幅と逆行列の作り方もそれで変える): 値の検査は <see cref="Create"/> が済ませる。
+    /// 261216Cl 変更 (M1e): 逆行列の残差・真の幅の下限・最長の軸を足した</summary>
+    //Cell(Matrix3d h, Matrix3d inverse, double volume, Vec3d heights, bool axisAligned) // 261216Cl 変更前 (M1e)
+    Cell(Matrix3d h, Matrix3d inverse, double volume, Vec3d heights, bool axisAligned, double residual, double safeMinHeight, double longest)
     {
         (H, InverseH, VolumeA3, HeightsA, IsAxisAligned) = (h, inverse, volume, heights, axisAligned); // 261216Cl 変更 (M1d)
+        (InverseResidual, SafeMinHeightA, LongestAxisA) = (residual, safeMinHeight, longest); // 261216Cl 追加 (M1e)
     }
 
     /// <summary>261216Cl 追加: セル行列からセルを作る。非有限・体積が 0 以下 (特異・左手系)・ほぼ特異は例外。
-    /// ほぼ特異の判定は長さの単位によらない比 (最小の面間の幅 / 最長の軸 &lt; 10⁻⁶) で行う</summary>
+    /// ほぼ特異の判定は長さの単位によらない比 (最小の面間の幅 / 最長の軸 &lt; 10⁻⁶) で行う。
+    /// 261216Cl 追加 (M1e): 逆行列の残差 ρ ≥ 1/16 も数値的に特異として拒み、ほぼ特異の比は計算した幅と真の幅の下限の小さい方で判定する。
+    /// 行列式の符号を丸めで取り違えたセル (真は左手系や特異) も、計算した B が H⁻¹ と符号ごと食い違うので残差で拒む</summary>
     public static Cell Create(in Matrix3d h)
     {
         if (!h.IsFinite) throw new ArgumentException("Cell matrix has a non-finite element.", nameof(h));
@@ -45,10 +72,26 @@ public sealed class Cell
         var heights = aligned ? new Vec3d(Math.Abs(h.M00), Math.Abs(h.M11), Math.Abs(h.M22))
             : new Vec3d(volume / Vec3d.Cross(b, c).Length, volume / Vec3d.Cross(c, a).Length, volume / Vec3d.Cross(a, b).Length); // 261216Cl 変更 (M1d)
         var longest = Math.Max(a.Length, Math.Max(b.Length, c.Length));
-        if (!(heights.IsFinite && Math.Min(heights.X, Math.Min(heights.Y, heights.Z)) >= 1e-6 * longest)) throw new ArgumentException("Cell is nearly singular.", nameof(h));
+        //if (!(heights.IsFinite && Math.Min(heights.X, Math.Min(heights.Y, heights.Z)) >= 1e-6 * longest)) throw new ArgumentException("Cell is nearly singular.", nameof(h)); // 261216Cl 変更前 (M1e で逆行列の残差の後へ移した)
         var inverse = aligned ? Matrix3d.Diagonal(1 / h.M00, 1 / h.M11, 1 / h.M22) : h.Inverse(); // 261216Cl 変更 (M1d)
         if (!inverse.IsFinite) throw new ArgumentException("Cell matrix has no finite inverse.", nameof(h));
-        return new Cell(h, inverse, volume, heights, aligned); // 261216Cl 変更 (M1d)
+
+        // 261216Cl 追加 (M1e): 逆行列の残差 ρ = ‖fl(B·H − I)‖∞ + 16u(1 + ‖|B|·|H|‖∞)。各成分は 3 項の内積から 1 を引く計算で、その丸めは 4u(|B||H| + I) ほど (16 は余裕を含む)。
+        // ‖|B|·|H|‖∞ の第 i 行は Σₖ |Bᵢₖ|·(H の第 k 行の絶対値の和) と同じ
+        var bh = inverse * h;
+        var residual = Math.Max(Math.Abs(bh.M00 - 1) + Math.Abs(bh.M01) + Math.Abs(bh.M02),
+            Math.Max(Math.Abs(bh.M10) + Math.Abs(bh.M11 - 1) + Math.Abs(bh.M12), Math.Abs(bh.M20) + Math.Abs(bh.M21) + Math.Abs(bh.M22 - 1)));
+        double h0 = Math.Abs(h.M00) + Math.Abs(h.M01) + Math.Abs(h.M02), h1 = Math.Abs(h.M10) + Math.Abs(h.M11) + Math.Abs(h.M12), h2 = Math.Abs(h.M20) + Math.Abs(h.M21) + Math.Abs(h.M22);
+        var spread = Math.Max(Math.Abs(inverse.M00) * h0 + Math.Abs(inverse.M01) * h1 + Math.Abs(inverse.M02) * h2,
+            Math.Max(Math.Abs(inverse.M10) * h0 + Math.Abs(inverse.M11) * h1 + Math.Abs(inverse.M12) * h2, Math.Abs(inverse.M20) * h0 + Math.Abs(inverse.M21) * h1 + Math.Abs(inverse.M22) * h2));
+        residual += 16 * RoundingUnit * (1 + spread);
+        if (!(residual < MaxInverseResidual)) throw new ArgumentException($"Cell matrix is numerically singular: the computed inverse has residual {residual} (must be below {MaxInverseResidual}).", nameof(h));
+        // 真の幅の下限 (1 − ρ)/max‖Bᵢ‖₂。行の長さ (平方根) と割り算の丸めの分として 16u だけ下へ寄せる
+        var rowLength = Math.Max(new Vec3d(inverse.M00, inverse.M01, inverse.M02).Length, Math.Max(new Vec3d(inverse.M10, inverse.M11, inverse.M12).Length, new Vec3d(inverse.M20, inverse.M21, inverse.M22).Length));
+        var safeMinHeight = (1 - residual) / rowLength * (1 - 16 * RoundingUnit);
+        if (!(heights.IsFinite && Math.Min(Math.Min(heights.X, Math.Min(heights.Y, heights.Z)), safeMinHeight) >= 1e-6 * longest)) throw new ArgumentException("Cell is nearly singular.", nameof(h)); // 261216Cl 変更 (M1e)
+        //return new Cell(h, inverse, volume, heights, aligned); // 261216Cl 変更前 (M1e)
+        return new Cell(h, inverse, volume, heights, aligned, residual, safeMinHeight, longest); // 261216Cl 変更 (M1e)
     }
 
     /// <summary>261216Cl 追加: 等方に伸縮したセル (H′ = s·H)。逆行列と体積も作り直す</summary>
@@ -75,7 +118,7 @@ public sealed class Cell
         image = new Int3(ix, iy, iz);
         return new Vec3d(x, y, z);
 
-        static (double, int) Wrap(double v)
+        static (double, int) Wrap(double v) // 261216Cl 追加
         {
             if (!(double.IsFinite(v) && Math.Abs(v) < MaxImage)) throw new ArgumentOutOfRangeException(nameof(s), v, "Fractional coordinate is not finite or too large.");
             var n = Math.Floor(v);
@@ -98,7 +141,7 @@ public sealed class Cell
     /// 等距離の像が複数あるときは丸めの候補を残し、次に列挙の先のものを残す (決定的)。等距離が起きるのは距離が min(h)/2 以上のときだけで、
     /// 力場はその距離を使わない (2·r_list &lt; min h のため)。
     /// 261216Cl 追加 (M1d): 一般のセルでも Δs → −Δs で変位と番号の符号がそのまま反転するよう、Δs の最初の非ゼロ成分が正になる向きで探し、最後に符号を戻す
-    /// (等距離の像があっても対の入れ替えに反対称。codex2 I3-D R07・I3-P P06)。軸に平行なセルでは符号を戻した結果が従来とビットまで同じ。
+    /// (等距離の像があっても対の入れ替えに反対称。codex2 I3-D R07・I3-P P06)。軸に平行なセルでは符号を戻した結果が従来と数値として同じ (符号付きゼロは −0 と +0 が入れ替わりうる。codex2 I4-D・I4-P)。
     /// ⚠ 力場の内側のループには使わない: カットオフのある力場は成分ごとの丸めで足りる (<see cref="Forces.LennardJonesTS"/> の説明)。これは距離の測定・解析用</summary>
     public MinimumImage NearestImage(in Vec3d deltaFractional)
     {
@@ -131,7 +174,7 @@ public sealed class Cell
                 }
         return flip ? new MinimumImage(-best.DisplacementA, new Int3(-best.ImageShift.X, -best.ImageShift.Y, -best.ImageShift.Z)) : best; // 261216Cl 変更 (M1d)
 
-        static (int, int) Range(double ds, double w) => ((int)Math.Ceiling(ds - w - 1e-12), (int)Math.Floor(ds + w + 1e-12));
+        static (int, int) Range(double ds, double w) => ((int)Math.Ceiling(ds - w - 1e-12), (int)Math.Floor(ds + w + 1e-12)); // 261216Cl 追加
     }
 }
 

@@ -176,7 +176,7 @@ public class LennardJonesTests
         Assert.True(cluster.All(r => r.X < 3.5 && r.Y < 3.5 && r.Z < 3.5)); // 差の各成分が L/2 = 6 未満 → 丸めの像は 0
         Near.Relative(cluster.Zip(forces, Vec3d.Dot).Sum(), clusterResult.VirialEv!.Value, 1e-12, "W = sum r_i . F_i");
 
-        double FiniteDifference(Vec3d[] positions, int atom, int k)
+        double FiniteDifference(Vec3d[] positions, int atom, int k) // 261216Cl 追加
         {
             var plus = (Vec3d[])positions.Clone();
             var minus = (Vec3d[])positions.Clone();
@@ -185,8 +185,8 @@ public class LennardJonesTests
             minus[atom] -= e;
             return -(Energy(Lj, cell, plus) - Energy(Lj, cell, minus)) / (2 * h);
         }
-        static double Component(Vec3d v, int k) => k == 0 ? v.X : k == 1 ? v.Y : v.Z;
-        static bool Acceptable(Vec3d[] p)
+        static double Component(Vec3d v, int k) => k == 0 ? v.X : k == 1 ? v.Y : v.Z; // 261216Cl 追加
+        static bool Acceptable(Vec3d[] p) // 261216Cl 追加
         {
             for (var i = 0; i < p.Length; i++)
                 for (var j = i + 1; j < p.Length; j++)
@@ -210,7 +210,7 @@ public class LennardJonesTests
         // 全系の U (約 −3,700 ε) の差なので、補外値は丸めで 10⁻⁸ ほど揺れる。I1-P の補外値 (0.28057756178) との細かい比較はしない
         Near.Relative(direct, extrapolated, 1e-6, "W direct vs Richardson");
 
-        double Derivative(double eta)
+        double Derivative(double eta) // 261216Cl 追加
         {
             double up = Math.Exp(eta), down = Math.Exp(-eta);
             var plus = Energy(Lj, fcc.Cell.ScaleIsotropically(up), Array.ConvertAll(displaced, r => up * r));
@@ -321,13 +321,14 @@ public class LennardJonesTests
     public void StaticCompressibility()
     {
         // κ₀* = −(1/V) dV/dP = −3 / (dP/dη)、静的 FCC (K = 0) を exp(±η) に伸縮。解析値 0.01435644915358475 (X2-P §2.1) と相対 10⁻⁵
-        // 261216Cl 変更 (M1d): 相対 0.1 % → 10⁻⁵ (中心差分の打ち切り誤差は η² ≈ 10⁻⁸ の程度。0.1 % では圧力の小さな誤りを見逃した。codex2 I3-P P07)
+        // 261216Cl 変更 (M1d): 相対 0.1 % → 10⁻⁵ (0.1 % では圧力の小さな誤りを見逃した。codex2 I3-P P07)。
+        // 261216Cl 追加 (I4): 中心差分の相対の打ち切り誤差は約 73.5η² ≈ 7.4×10⁻⁷ (実測 7.35×10⁻⁷。codex2 I4-P §4)。許容 10⁻⁵ はその 14 倍ほど
         const double eta = 1e-4;
         var fcc = FccLattice.Build(A0Star, 5, 5, 5);
         var dPdEta = (Pressure(eta) - Pressure(-eta)) / (2 * eta);
         Near.Relative(0.01435644915358475, -3 / dPdEta, 1e-5, "kappa_0*");
 
-        double Pressure(double e)
+        double Pressure(double e) // 261216Cl 追加
         {
             var cell = fcc.Cell.ScaleIsotropically(Math.Exp(e));
             return Evaluate(Lj, cell, Array.ConvertAll(fcc.PositionsA, r => Math.Exp(e) * r)).Result.VirialEv!.Value / (3 * cell.VolumeA3);
@@ -359,10 +360,32 @@ public class LennardJonesTests
         var triclinic = Cell.Create(Matrix3d.FromRows(new(6, 1, 0), new(0, 7, 0), new(0, 0, 10)));
         var b = Assert.Throws<ForceEvaluationException>(() => Evaluate(Lj, triclinic, [new(0, 0, 0), new(1, 7, 0)]));
         Assert.Equal((ForceFailureKind.Overlap, 0.0), (b.Kind, b.Value));
-        // 重なりの距離 10⁻⁶σ の内外 (σ = 1)。内側は重なり、外側はそのまま計算して巨大な力の非有限で止まる
+        // 重なりの距離 10⁻⁶σ の内側は重なりで止まる (σ = 1)。261216Cl 変更 (I4): 外側は計算する (巨大でも有限なら値を返す。σ ≠ 1 の境界は OverlapThresholdScalesWithSigma。codex2 I4-D)
         var near = Assert.Throws<ForceEvaluationException>(() => Evaluate(Lj, cell, [new(0, 0, 0), new(0.9e-6, 0, 0)]));
         Assert.Equal(ForceFailureKind.Overlap, near.Kind);
         Assert.Equal(1e-6, LennardJonesTS.OverlapDistanceInSigma);
+    }
+
+    [Fact] // 261216Cl 追加 (I4)
+    public void OverlapThresholdScalesWithSigma()
+    {
+        // σ = 2 Å (ε = 1 eV) で、重なりの距離 10⁻⁶σ = 2×10⁻⁶ Å の直前は重なり、ちょうどと直後は計算する (有限の巨大な値)。
+        // 閾値から σ² を落とす誤り・比較を ≥ から > にする誤りを拾う。閾値の長さを先に作って二乗するので、ちょうどの r² は閾値の二乗と同じ double になる (codex2 I4-D・I4-P §5・§6)
+        foreach (var sigma in new[] { 2, 3.4 }) // 261216Cl 変更 (M1e): σ = 3.4 も (旧い 10⁻⁶·10⁻⁶·σ² の順では、ちょうどの r が重なり側に入る値。codex2 I5-D)
+        {
+            var lj = new LennardJonesTS(new LennardJonesScale(sigma, 1, 1));
+            //var cell = Cell.Create(Matrix3d.Diagonal(12, 12, 12)); // 261216Cl 変更前 (σ = 3.4 では r_c = 8.5 Å で 2·r_c > 12)
+            var cell = Cell.Create(Matrix3d.Diagonal(20, 20, 20)); // 261216Cl 変更 (M1e)
+            var limit = LennardJonesTS.OverlapDistanceInSigma * sigma;
+            var inside = Assert.Throws<ForceEvaluationException>(() => Evaluate(lj, cell, [new(0, 0, 0), new(Math.BitDecrement(limit), 0, 0)]));
+            Assert.Equal((ForceFailureKind.Overlap, 0, 1), (inside.Kind, inside.Atom, inside.OtherAtom));
+            foreach (var r in new[] { limit, Math.BitIncrement(limit) })
+            {
+                var (result, forces) = Evaluate(lj, cell, [new(0, 0, 0), new(r, 0, 0)]);
+                Assert.Equal(1, result.PairsWithinCutoff);
+                Assert.True(double.IsFinite(result.PotentialEv) && result.PotentialEv > 1e72 && double.IsFinite(forces[0].X), $"sigma = {sigma}, r = {r:R}: U = {result.PotentialEv}");
+            }
+        }
     }
 
     [Fact] // 261216Cl 追加 (M1d)
@@ -400,6 +423,7 @@ public class LennardJonesTests
         var (result, forces) = Evaluate(Lj, cell, Array.ConvertAll(fcc.PositionsA, r => shear * r));
         Assert.Equal(18500, result.PairsWithinCutoff);
         Near.Absolute(-2680.4956634063852, result.PotentialEv, 1e-9, "U/eps sheared");
+        // 261216Cl 追加 (I4): W の許容 10⁻⁸ は W ≈ 15,570 に対する相対 6.4×10⁻¹³ (見出しの全系 W の 10⁻⁹ は |W| が小さい静的 FCC 向け。実測の誤差 2.5×10⁻¹²。codex2 I4-D・I4-P §4)
         Near.Absolute(15569.720334157216, result.VirialEv!.Value, 1e-8, "W/eps sheared");
         Assert.True(forces.Max(f => Math.Max(Math.Abs(f.X), Math.Max(Math.Abs(f.Y), Math.Abs(f.Z)))) <= 1e-11, "forces vanish by symmetry");
     }
@@ -428,11 +452,13 @@ public class LennardJonesTests
     {
         var cell = Cell.Create(Matrix3d.Diagonal(12, 12, 12));
         foreach (var bad in new[] { double.NaN, double.PositiveInfinity, double.NegativeInfinity })
-        {
-            var e = Assert.Throws<ForceEvaluationException>(() => Evaluate(Lj, cell, [new(1, 1, 1), new(2, 2, 2), new(3, 3, 3), new(4, bad, 4)]));
-            Assert.Equal((ForceFailureKind.NonFiniteInput, 3), (e.Kind, e.Atom));
-            Assert.Equal(bad, e.Value); // 261216Cl 追加 (M1d): 値は非有限の成分そのもの (NaN も Equal で一致とみなす)
-        }
+            for (var k = 0; k < 3; k++) // 261216Cl 変更 (I4): Y だけでなく X・Z の成分も (報告の値を常に Y にする誤りを拾う。codex2 I4-P §6)
+            {
+                var p = new Vec3d(k == 0 ? bad : 4, k == 1 ? bad : 4, k == 2 ? bad : 4);
+                var e = Assert.Throws<ForceEvaluationException>(() => Evaluate(Lj, cell, [new(1, 1, 1), new(2, 2, 2), new(3, 3, 3), p]));
+                Assert.Equal((ForceFailureKind.NonFiniteInput, 3), (e.Kind, e.Atom));
+                Assert.Equal(bad, e.Value); // 261216Cl 追加 (M1d): 値は非有限の成分そのもの (NaN も Equal で一致とみなす)
+            }
         // 261216Cl 変更 (M1d): 極端な近さ (r = 10⁻³⁰σ) は重なりの距離 10⁻⁶σ の内側なので重なりで止まる (以前は q² の無限大で非有限の結果)
         var tiny = Assert.Throws<ForceEvaluationException>(() => Evaluate(Lj, cell, [new(0, 0, 0), new(1e-30, 0, 0)]));
         Assert.Equal(ForceFailureKind.Overlap, tiny.Kind);
@@ -441,11 +467,39 @@ public class LennardJonesTests
 
         // 261216Cl 追加 (M1d): 座標は有限でも差が非有限 (±double.MaxValue) なら、軸に沿うセルでも三斜晶でも非有限の結果で止まる
         var tri = Cell.Create(Matrix3d.FromRows(new(12, 1, 0), new(0, 12, 0), new(0, 0, 12)));
+        //foreach (var c in new[] { cell, tri }) // 261216Cl 変更前 (M1e で FarCoordinatesRejectedBeforeWriting へ: ここから)
+        //{
+        //    var far = Assert.Throws<ForceEvaluationException>(() => Evaluate(Lj, c, [new(double.MaxValue, 0, 0), new(-double.MaxValue, 0, 0)]));
+        //    Assert.Equal((ForceFailureKind.NonFiniteResult, 0, 1), (far.Kind, far.Atom, far.OtherAtom));
+        //} // 261216Cl 変更前 (M1e: ここまで)
+        // 261216Cl 変更 (M1e): 像を確かに決められないほど遠い座標は、非有限の結果になる前に ArgumentException で拒む (FarCoordinatesRejectedBeforeWriting)
         foreach (var c in new[] { cell, tri })
-        {
-            var far = Assert.Throws<ForceEvaluationException>(() => Evaluate(Lj, c, [new(double.MaxValue, 0, 0), new(-double.MaxValue, 0, 0)]));
-            Assert.Equal((ForceFailureKind.NonFiniteResult, 0, 1), (far.Kind, far.Atom, far.OtherAtom));
-        }
+            Assert.Throws<ArgumentException>(() => Evaluate(Lj, c, [new(double.MaxValue, 0, 0), new(-double.MaxValue, 0, 0)]));
+    }
+
+    [Fact] // 261216Cl 追加 (M1e)
+    public void FarCoordinatesRejectedBeforeWriting()
+    {
+        // 分率座標の誤差は座標の大きさに比例する。像を確かに決められない座標 (±double.MaxValue、7·2⁶⁰⁰) は、出力を書く前に ArgumentException (codex2 I4-D・I5-D・I5-P)。
+        // M1d では像を引いた残りの r² が +∞ になって NonFiniteResult だった。今は誤差の見積もり 2ρ·S ≥ ½ で計算の前に止まる
+        foreach (var c in new[] { Cell.Create(Matrix3d.Diagonal(12, 12, 12)), Cell.Create(Matrix3d.FromRows(new(12, 1, 0), new(0, 12, 0), new(0, 0, 12))) })
+            foreach (var far in new[] { (double.MaxValue, -double.MaxValue), (Math.ScaleB(7.0, 600), 0.0) })
+                for (var k = 0; k < 3; k++) // 遠い値を X・Y・Z の成分に順に置く (分率座標の最大を 1 成分だけで測る誤りを拾う)
+                {
+                    double[][] r = [[0, 0], [0, 0], [0, 0]];
+                    r[k] = [far.Item1, far.Item2];
+                    double[] fx = [7, 7], fy = [7, 7], fz = [7, 7];
+                    Assert.Throws<ArgumentException>(() => Lj.Evaluate(new ForceInput(c, r[0], r[1], r[2]), NeighborView.AllPairs, new ForceOutput(fx, fy, fz)));
+                    Assert.Equal(new double[] { 7, 7, 7, 7, 7, 7 }, fx.Concat(fy).Concat(fz).ToArray()); // 出力は書いていない
+                }
+
+        // 遠くても確かに決められる座標 (セル 10⁵ 個ぶん離した対。位置の丸め ulp(1.2×10⁶) ≈ 2×10⁻¹⁰ Å の分だけずれる) は、近くに置いた同じ対と丸めの範囲で一致する
+        var cube = Cell.Create(Matrix3d.Diagonal(12, 12, 12));
+        var near = Evaluate(Lj, cube, [new(0.5, 0.25, 0.75), new(1.7, 0.25, 0.75)]);
+        var shifted = Evaluate(Lj, cube, [new(0.5 + 12e5, 0.25 - 12e5, 0.75), new(1.7 - 12e5, 0.25, 0.75 + 12e5)]);
+        Assert.Equal(1, shifted.Result.PairsWithinCutoff);
+        Near.Relative(near.Result.PotentialEv, shifted.Result.PotentialEv, 1e-8, "U far vs near");
+        Near.Relative(near.Forces[0].X, shifted.Forces[0].X, 1e-8, "F far vs near");
     }
 
     [Fact] // 261216Cl 追加
@@ -467,7 +521,64 @@ public class LennardJonesTests
         // 261216Cl 追加 (M1d): 幅が 2 r_c ちょうどのセルは拒む。対角のセルの幅は辺そのもの (以前は V/‖b×c‖ の丸めで 5.000000000000001 になり通っていた。codex2 I3-D R05・I3-P P04)
         Assert.Throws<ArgumentException>(() => Evaluate(Lj, Cell.Create(Matrix3d.Diagonal(5, 6.1, 8.5)), [new(0, 0, 0), new(1.2, 0, 0)]));
         Assert.Throws<ArgumentException>(() => Evaluate(Lj, Cell.Create(Matrix3d.Diagonal(Math.BitDecrement(5.0), 6.1, 8.5)), [new(0, 0, 0), new(1.2, 0, 0)]));
-        Assert.Equal(1, Evaluate(Lj, Cell.Create(Matrix3d.Diagonal(Math.BitIncrement(5.0), 6.1, 8.5)), [new(0, 0, 0), new(1.2, 0, 0)]).Result.PairsWithinCutoff);
+        //Assert.Equal(1, Evaluate(Lj, Cell.Create(Matrix3d.Diagonal(Math.BitIncrement(5.0), 6.1, 8.5)), [new(0, 0, 0), new(1.2, 0, 0)]).Result.PairsWithinCutoff); // 261216Cl 変更前 (M1e で余裕の内側になった)
+
+        // 261216Cl 追加 (M1e): 幅は真の幅の下限と比べ、r_c に相対 10⁻¹² と距離の丸めを足す (codex2 I5-D・I5-P)。
+        // 対角の 1 ulp 上と 5(1 + 5×10⁻¹³) は余裕の内側なので拒み、5(1 + 2×10⁻¹²) は受ける
+        foreach (var l in new[] { Math.BitIncrement(5.0), 5 * (1 + 5e-13) })
+            Assert.Throws<ArgumentException>(() => Evaluate(Lj, Cell.Create(Matrix3d.Diagonal(l, 6.1, 8.5)), [new(0, 0, 0), new(1.2, 0, 0)]));
+        Assert.Equal(1, Evaluate(Lj, Cell.Create(Matrix3d.Diagonal(5 * (1 + 2e-12), 6.1, 8.5)), [new(0, 0, 0), new(1.2, 0, 0)]).Result.PairsWithinCutoff);
+        // 一般のセルで、計算した幅は 5 を超えるのに真の幅が 5 以下のもの (列で書く)。どれも拒む:
+        // I4-P P09 (a = (5, 1, 0)、真の幅はちょうど 5)、P08 (真の幅 5 + 7×10⁻¹⁶ で余裕の内側) の 2 つ、
+        // I5-P (対角 514.0824901326172・非対角 510、真の幅 4.99999999999989)、I5-D (対角 10⁴ と 10012.252451266355 の L 型、真の幅 4.99999999985)
+        foreach (var (a, b, c) in new (Vec3d, Vec3d, Vec3d)[]
+        {
+            (new(5, 1, 0), new(0, 6.1, 0), new(0, 0, 8.5)),
+            (new(3, 4.000000000000001, 0), new(-6, 4.5, 0), new(0, 0, 6.1)),
+            (new(3, 4.000000000000001, 0), new(-6, 4.5, 0), new(0, 0, 6.3)),
+            (new(514.0824901326172, 510, 510), new(510, 514.0824901326172, 510), new(510, 510, 514.0824901326172)),
+            (new(1e4, 1e4, 1e4), new(1e4, 10012.252451266355, 1e4), new(1e4, 1e4, 10012.252451266355)),
+        })
+        {
+            var general = Cell.Create(Matrix3d.FromColumns(a, b, c));
+            Assert.True(general.MinHeightA >= 5, $"computed min h {general.MinHeightA:R} (the old check would pass)");
+            Assert.Throws<ArgumentException>(() => Evaluate(Lj, general, [new(0, 0, 0), new(1.2, 0, 0)]));
+        }
+    }
+
+    [Fact] // 261216Cl 追加 (M1e)
+    public void NearLimitCellIsTranslationInvariant()
+    {
+        // I4-P P08 の形のセルを余裕の外まで広げたもの (a = (3, 4 + 10⁻¹¹, 0)、真の幅 ≈ 5 + 8×10⁻¹²)。a/2 の近くの対は、
+        // 原子を格子ベクトル a だけずらして置いても同じ結果になる (P08 では丸めの ŝ がちょうど ½ になり、片方だけ r_c の内側の対を落とした)
+        Vec3d a = new(3, 4 + 1e-11, 0);
+        var cell = Cell.Create(Matrix3d.FromColumns(a, new(-6, 4.5, 0), new(0, 0, 6.1)));
+        foreach (var k in new[] { -3, -1, 0, 1, 3 })
+            foreach (var inward in new[] { 0.0, 1e-15, 1e-12 })
+            {
+                var r = new Vec3d(1.5, Math.BitIncrement(2.0 + 5e-12) + k * 4e-16, 0) - inward * a;
+                var direct = Evaluate(Lj, cell, [new(0, 0, 0), r]);
+                var image = Evaluate(Lj, cell, [new(0, 0, 0), r - a]);
+                Assert.Equal(direct.Result.PairsWithinCutoff, image.Result.PairsWithinCutoff);
+                Near.Absolute(direct.Result.PotentialEv, image.Result.PotentialEv, 1e-15, $"U k={k} inward={inward}");
+                Near.Absolute(direct.Forces[0].X, image.Forces[0].X, 1e-12, $"Fx k={k} inward={inward}");
+            }
+    }
+
+    [Fact] // 261216Cl 追加 (M1e)
+    public void IllConditionedCellUsesCheckedImages()
+    {
+        // I5-P の反例 ②: 対角 A = 2097156.0825829045・非対角 K = 2²¹ の対称行列 (真の幅 5.000122、歪み 7×10⁵)。逆行列の誤差で分率の差が 1.5×10⁻⁵ (近い対)・
+        // 3.8×10⁻⁴ (セル 20 個ぶん遠い対) ずれ、丸めだけでは r_c の内側の像 (距離 2.4999990) を取り違える。確かめる道 (½ の近くの成分の隣も比べる) で拾う。
+        // 遠い対は誤差 ηS = 1.5×10⁻³ が τ の下限 2⁻¹² を超えるので、τ を固定にすると取り逃がす (60 桁の独立計算で確認)
+        const double A = 2097156.0825829045, K = 2097152;
+        var cell = Cell.Create(Matrix3d.FromColumns(new(A, K, K), new(K, A, K), new(K, K, A)));
+        foreach (var (x, y) in new[] { (4194306.041241298, 4194307.061963248), (123732047.61031649, 123732048.63103843) })
+        {
+            var (result, forces) = Evaluate(Lj, cell, [new(0, 0, 0), new(x, y, y)]);
+            Assert.Equal(1, result.PairsWithinCutoff);
+            Near.Absolute(0.0389994774528, forces[0].Length, 1e-6, $"|F| at r = 2.4999990 for ({x}, {y}, {y})");
+        }
     }
 
     [Fact] // 261216Cl 追加 (M1d)
@@ -486,6 +597,25 @@ public class LennardJonesTests
         Assert.Throws<ArgumentException>(() => Lj.Evaluate(new ForceInput(cell, packed.AsSpan(0, 2), y, z), NeighborView.AllPairs, new ForceOutput(fx, fy, packed.AsSpan(1, 2))));
         Assert.Equal(new double[] { 0, 1.2 }, x);
         Assert.Equal(new double[] { 0, 1.2, 0 }, packed);
+
+        // 261216Cl 追加 (I4): 出力どうし 3 通りと出力・座標 9 通りの部分重複を総当たり (どれか 1 つの検査を消すと落ちる。codex2 I4-P §6)。
+        // 役 0〜2 = 座標 x・y・z、3〜5 = 出力 fx・fy・fz。役 p は共有の配列の [0, 2)、役 q は [1, 3) を使う (向きも入れ替える)
+        for (var p = 3; p < 6; p++)
+            for (var q = 0; q < 6; q++)
+            {
+                if (q == p || (q >= 3 && q < p)) continue; // 出力どうしは組を 1 回ずつ (向きは下の swap で両方)
+                foreach (var swap in new[] { false, true })
+                {
+                    var shared = new double[] { 0, 1.2, 2.4 };
+                    var own = new double[6][];
+                    for (var k = 0; k < 6; k++) own[k] = k == 0 ? new double[] { 0, 1.2 } : new double[2];
+                    var (first, second) = swap ? (q, p) : (p, q);
+                    Assert.Throws<ArgumentException>(() => Lj.Evaluate(new ForceInput(cell, Role(0), Role(1), Role(2)), NeighborView.AllPairs, new ForceOutput(Role(3), Role(4), Role(5))));
+                    Assert.Equal(new double[] { 0, 1.2, 2.4 }, shared); // 計算の前に拒むので座標は変わらない
+
+                    Span<double> Role(int k) => k == first ? shared.AsSpan(0, 2) : k == second ? shared.AsSpan(1, 2) : own[k]; // 261216Cl 追加
+                }
+            }
 
         // 座標どうしの共有は読むだけなので許す
         var zeros = new double[2];

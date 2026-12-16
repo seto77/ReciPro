@@ -1,0 +1,122 @@
+using System.Runtime.CompilerServices;
+
+namespace ReciPro.Atomistics.Model;
+
+/// <summary>261216Cl 追加 (M1e): カットオフのある力場と近接リスト (M2) が共有する周期像の求め方 (M1d で LJ の中に書いた式をここへ移し、丸めの保証を足した。codex2 I4-P P08・P09、I5-D・I5-P)。
+/// 像の番号は分率の差の成分ごとの丸め n = round(ŝ) (ŝ = B·Δr、B は計算した H⁻¹)、変位は元の直交座標の差から格子並進 H·n を引いて作る。軸に沿うセルは直交座標の成分ごとに同じことをする。
+/// n = 0 なら差がそのまま残るので、格子ベクトルちょうどずれた重なりは厳密に 0、軸に沿う向きの r_c ちょうどは厳密に r_c になる。
+///
+/// 正しい理由: 半径 R の内側の像 m は、2R &lt; min h なら高々 1 つで、各成分 |sₖ − mₖ| ≤ R/hₖ (s は真の分率差。H⁻¹ の第 k 行の長さが 1/hₖ)。
+/// ŝ の誤差 e が |eₖ| &lt; ½ − R/hₖ なら round(ŝₖ) = mₖ。誤差の上限は、セルの逆行列の残差 ρ (<see cref="Cell.InverseResidual"/>) と真の分率差の大きさ S から
+/// ‖e‖∞ ≤ η·S、η = 2ρ (B·H = I + E とおくと s − B·Δr = −(I + E)⁻¹E·B·Δr で ρ(1 + ρ)/(1 − ρ)·S 以下、内積と差の丸め 5u·‖|B||H|‖∞·S は ρ の余裕 16u(1 + ‖|B||H|‖∞) に含まれる)。
+/// S は原子の分率座標の計算値の最大 a から 2a/(1 − η) で抑える (折り返した座標なら S ≤ 2 ほど)。
+///
+/// 評価ごとに次の 3 つに分ける (作るときに決める):
+/// ① 幅: 距離の丸め Δ = 64u·L·S (L は最長の軸) を見込み、2(R(1 + 10⁻¹²) + Δ) &lt; h_safe (真の幅の下限 <see cref="Cell.SafeMinHeightA"/>) でなければ ArgumentException。
+///   10⁻¹² は計算した r² と R² の比較の丸めの帯を覆う余裕 (近接リストの作り直しの余裕とは別の定数。I5-D)。
+/// ② 速い道: (R(1 + 10⁻¹²) + Δ)/h_safe + η·S &lt; ½ なら丸めだけで正しい (既定の FCC など通常のセルはここ)。
+/// ③ 確かめる道: そうでなければ、|ŝₖ − nₖ| &gt; ½ − τ (τ = max(2⁻¹², η·S)) の成分だけ反対側の隣の整数も試し、直交座標の r² が最小の像を取る (高々 2³ 通り)。
+///   R の内側の像 mₖ ≠ nₖ なら |ŝₖ − mₖ| &lt; ½ + η·S &lt; 1 なので mₖ は ŝₖ の次に近い整数 nₖ + sign(ŝₖ − nₖ) で、|ŝₖ − nₖ| &gt; ½ − η·S となり必ず試される。
+///   η·S ≥ ½ (座標がセルから遠すぎる・セルが悪条件すぎる) は保証できないので ArgumentException (計算の前)。
+/// 同点 (r² が等しい) は試す順 (反転する成分の集合の番号の小さい方) で決める。Δr → −Δr で ŝ・n・候補がそろって符号を変えるので、対を入れ替えると変位の符号がそのまま反転する。
+/// 全対の力・近接リストの作成・リストの力の評価で必ずこれを使い、同じ対に同じ変位を与える。一般の最小像 (距離の測定・解析) は <see cref="Cell.NearestImage"/></summary>
+internal readonly struct RoundingImage
+{
+    /// <summary>261216Cl 追加 (M1e): 幅の条件の相対の余裕 (計算した r² と R² の比較の丸めの帯を覆う。I5-D・I5-P)</summary>
+    internal const double WidthMargin = 1e-12;
+
+    /// <summary>261216Cl 追加 (M1e): 確かめる道で ½ の近くとみなす幅 τ の下限 2⁻¹² (I5-P: τ = max(2⁻¹², η·S))</summary>
+    internal const double MinNearHalfWidth = 1.0 / 4096;
+
+    /// <summary>261216Cl 追加 (M1e): ③ 確かめる道か (false なら ② 速い道)</summary>
+    internal bool Checked { get; }
+
+    /// <summary>261216Cl 追加 (M1e): 確かめる道で ½ の近くとみなす幅 τ = max(2⁻¹², η·S)</summary>
+    internal double NearHalfWidth { get; }
+
+    readonly bool aligned;
+    readonly double nearHalf, lx, ly, lz, ilx, ily, ilz;
+    readonly Matrix3d h, inverse;
+
+    /// <summary>261216Cl 追加 (M1e): セル・求める半径 R (Å)・原子の分率座標の計算値の最大 a = maxᵢ ‖B·rᵢ‖∞ から、幅と精度を確かめて道を決める。
+    /// 保証できないとき (幅が足りない・座標が遠すぎる) は ArgumentException</summary>
+    public RoundingImage(Cell cell, double radiusA, double atomFractionalMax, string? paramName = null)
+    {
+        ArgumentNullException.ThrowIfNull(cell);
+        if (!(radiusA > 0 && double.IsFinite(radiusA))) throw new ArgumentOutOfRangeException(nameof(radiusA), radiusA, "Radius must be positive and finite.");
+        var eta = 2 * cell.InverseResidual;
+        var span = Math.Max(1, 2 * atomFractionalMax / (1 - eta)) * (1 + 4 * Cell.RoundingUnit);
+        var error = eta * span;
+        if (!(error < 0.5))
+            throw new ArgumentException($"Positions are too far from the cell to determine periodic images reliably (largest fractional coordinate {atomFractionalMax}); wrap the positions into the cell.", paramName);
+        var reach = radiusA * (1 + WidthMargin) + 64 * Cell.RoundingUnit * cell.LongestAxisA * span;
+        if (!(2 * reach < cell.SafeMinHeightA))
+            throw new ArgumentException($"Cell is too small for the interaction range: 2 x (r = {radiusA} A with rounding margin) must be less than the smallest plane spacing (lower bound {cell.SafeMinHeightA} A).", paramName);
+        Checked = !(reach / cell.SafeMinHeightA + error < 0.5);
+        NearHalfWidth = Math.Max(MinNearHalfWidth, error);
+        nearHalf = 0.5 - NearHalfWidth;
+        aligned = cell.IsAxisAligned;
+        (h, inverse) = (cell.H, cell.InverseH);
+        (lx, ly, lz) = (h.M00, h.M11, h.M22);
+        (ilx, ily, ilz) = (inverse.M00, inverse.M11, inverse.M22); // 軸に沿うセルの B は各成分の逆数 (Cell.Create)
+    }
+
+    /// <summary>261216Cl 追加 (M1e): 直交座標の差 (dx, dy, dz) を、選んだ像の変位に置き換える</summary>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    public void Reduce(ref double dx, ref double dy, ref double dz)
+    {
+        if (aligned)
+        {
+            if (!Checked)
+            {
+                dx -= lx * Math.Round(dx * ilx);
+                dy -= ly * Math.Round(dy * ily);
+                dz -= lz * Math.Round(dz * ilz);
+            }
+            else
+            {
+                // 軸ごとに独立 (r² が成分の二乗の和) なので、½ の近くの成分は軸ごとに |d − L·n| の小さい方を取れば r² が最小
+                dx -= lx * Pick(dx, lx, dx * ilx, nearHalf);
+                dy -= ly * Pick(dy, ly, dy * ily, nearHalf);
+                dz -= lz * Pick(dz, lz, dz * ilz, nearHalf);
+            }
+            return;
+        }
+        var ds = inverse * new Vec3d(dx, dy, dz);
+        double n0 = Math.Round(ds.X), n1 = Math.Round(ds.Y), n2 = Math.Round(ds.Z);
+        if (Checked && (Math.Abs(ds.X - n0) > nearHalf || Math.Abs(ds.Y - n1) > nearHalf || Math.Abs(ds.Z - n2) > nearHalf))
+            (n0, n1, n2) = Nearest(dx, dy, dz, ds, n0, n1, n2);
+        dx -= h.M00 * n0 + h.M01 * n1 + h.M02 * n2;
+        dy -= h.M10 * n0 + h.M11 * n1 + h.M12 * n2;
+        dz -= h.M20 * n0 + h.M21 * n1 + h.M22 * n2;
+
+        // 261216Cl 追加 (M1e): 軸に沿うセルの 1 成分。½ の近くなら反対側の整数と |d − L·n| を比べる (同点は丸めの側。符号の反転に対称)
+        static double Pick(double d, double l, double s, double nearHalf)
+        {
+            var n = Math.Round(s);
+            if (!(Math.Abs(s - n) > nearHalf)) return n;
+            var other = s > n ? n + 1 : n - 1; // Math.Sign は NaN で例外を投げるので比較で決める
+            return Math.Abs(d - l * other) < Math.Abs(d - l * n) ? other : n;
+        }
+    }
+
+    /// <summary>261216Cl 追加 (M1e): 一般のセルで ½ の近くの成分があるときの遅い道。反転してよい成分の集合を番号の順 (0〜7) に試し、直交座標の r² が最小の像を返す
+    /// (同点は先のもの。変位の式は <see cref="Reduce"/> と同じ)</summary>
+    [MethodImpl(MethodImplOptions.NoInlining)]
+    (double, double, double) Nearest(double dx, double dy, double dz, Vec3d ds, double n0, double n1, double n2)
+    {
+        var free = (Math.Abs(ds.X - n0) > nearHalf ? 1 : 0) | (Math.Abs(ds.Y - n1) > nearHalf ? 2 : 0) | (Math.Abs(ds.Z - n2) > nearHalf ? 4 : 0);
+        double o0 = ds.X > n0 ? n0 + 1 : n0 - 1, o1 = ds.Y > n1 ? n1 + 1 : n1 - 1, o2 = ds.Z > n2 ? n2 + 1 : n2 - 1; // 次に近い整数 (½ の近くの成分だけ使う)
+        var best = (n0, n1, n2);
+        var bestR2 = double.PositiveInfinity;
+        for (var mask = 0; mask < 8; mask++)
+        {
+            if ((mask & ~free) != 0) continue;
+            double m0 = (mask & 1) != 0 ? o0 : n0, m1 = (mask & 2) != 0 ? o1 : n1, m2 = (mask & 4) != 0 ? o2 : n2;
+            double rx = dx - (h.M00 * m0 + h.M01 * m1 + h.M02 * m2), ry = dy - (h.M10 * m0 + h.M11 * m1 + h.M12 * m2), rz = dz - (h.M20 * m0 + h.M21 * m1 + h.M22 * m2);
+            var r2 = rx * rx + ry * ry + rz * rz;
+            if (r2 < bestR2) (best, bestR2) = ((m0, m1, m2), r2);
+        }
+        return best;
+    }
+}
