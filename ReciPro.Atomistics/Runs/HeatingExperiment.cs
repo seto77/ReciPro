@@ -3,7 +3,7 @@ using ReciPro.Atomistics.Forces;
 namespace ReciPro.Atomistics.Runs;
 
 /// <summary>261217Cl 追加 (M5b-2a、設計書 §8.12、codex2 I29-D D162・D163・I29-P P158): 標準の加熱実験の 1 回の実行 (RunId・実行の核・観測者・区間の結果)。
-/// RunId は実行ごとに新しい Guid (同じ条件・同じ seed でも別。MD の乱数は使わない)。<see cref="Advance"/> の後 (例外でも)、予定の終わりまで観測した区間の結果を
+/// RunId は実行ごとに新しい Guid (同じ条件・同じ seed でも別。MD の乱数は使わない)。<see cref="Advance"/> が正常に戻った後 (261217Cl 変更 M6a: 以前は例外でも)、予定の終わりまで観測した区間の結果を
 /// 版を付けて一度だけ発行する (待ちで何度呼んでも同じ ThroughStep なら作らない。延長して終わればその区間の次の版)。途中の結果は <see cref="CurrentResult"/> が
 /// 呼ぶたびに作る (版なし)。計算スレッドの中で同期的に使う (背景実行と UI への写しは M6a)</summary>
 internal sealed class HeatingExperiment
@@ -17,7 +17,7 @@ internal sealed class HeatingExperiment
     public ObservationPlan Observation { get; }
 
     /// <summary>261217Cl 追加: 実行の識別</summary>
-    public Guid RunId { get; } = Guid.NewGuid();
+    public Guid RunId { get; }
 
     /// <summary>261217Cl 追加: 実行の核 (進めるのは <see cref="Advance"/> から。直接 TryStep・AdvanceUntilBoundary すると結果の発行が遅れ、
     /// 1 回に 2 区間を終えると前の区間の結果を発行しない。I30-D D174: 背景実行もこの型の Advance を通す)</summary>
@@ -29,20 +29,27 @@ internal sealed class HeatingExperiment
     /// <summary>261217Cl 追加: 発行した区間の結果 (発行の順。延長した区間は版ごとに並ぶ)</summary>
     public IReadOnlyList<IntervalResult> CompletedResults => completed;
 
-    /// <summary>261217Cl 追加: wrapForces は試験用に力場を包む口</summary>
-    internal HeatingExperiment(StandardHeatingPlan plan, Func<IForceProvider, IForceProvider>? wrapForces = null)
+    /// <summary>261217Cl 追加: wrapForces は試験用に力場を包む口。
+    /// 261217Cl 追加 (M6a): runId はセッションが先に決めた識別 (既定 = 空なら新しい Guid)</summary>
+    internal HeatingExperiment(StandardHeatingPlan plan, Func<IForceProvider, IForceProvider>? wrapForces = null, Guid runId = default)
     {
         Plan = plan;
+        RunId = runId == Guid.Empty ? Guid.NewGuid() : runId;
         Observation = new ObservationPlan(plan.CellsPerEdge);
         Observer = new HeatingObserver(Observation);
         Run = new MdRunCore(plan, Observer, wrapForces);
     }
 
-    /// <summary>261217Cl 追加: 予算まで、または区間の境目・加熱の待ち・完了・失敗まで進め、終わった区間の結果を発行する (積分・観測の例外はそのまま投げ直す)</summary>
+    /// <summary>261217Cl 追加: 予算まで、または区間の境目・加熱の待ち・完了・失敗まで進め、終わった区間の結果を発行する (積分・観測の例外はそのまま投げ直す)。
+    /// 261217Cl 変更 (M6a、codex2 I31-D・I31-P): 発行は正常に戻ったときだけ。AdvanceUntilBoundary は区間を終えた歩の直後に戻り、観測者が失敗した歩は観測していないので
+    /// 区間は終わらない (例外の経路で新しく終わる区間は無い)。発行の例外が積分・観測の元の例外を隠さない</summary>
     public AdvanceResult Advance(long maxSteps)
     {
-        try { return Run.AdvanceUntilBoundary(maxSteps); }
-        finally { Publish(); }
+        //try { return Run.AdvanceUntilBoundary(maxSteps); } // 261217Cl 変更前 (finally で発行)
+        //finally { Publish(); }
+        var result = Run.AdvanceUntilBoundary(maxSteps);
+        Publish();
+        return result;
     }
 
     /// <summary>261217Cl 追加</summary>
