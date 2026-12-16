@@ -229,6 +229,16 @@ public class CsvrThermostatTests(Xunit.Abstractions.ITestOutputHelper output)
         Rejects([1e16, 1e16], 3.961495922234553e-302, exactTemperature: true); // I18-P P64 反例 A: θ/m が最小の非正規数。温度合わせの前後の K が同じに丸まり、実際の温度は 24 % 低い
         Rejects([1e300, 1e300, 1], 1e-20, exactTemperature: true); // I18-P P64 反例 B: 重い 2 原子の分散だけ 0 (相対運動が消える)
         Rejects([2e-312, 1], 300, removeCenterOfMass: false); // I18-P: 分散は正規数 (1.25×10³⁰⁸) でも速度の二乗の和があふれる (最後の K の検査だけが捕まえる)
+        // I19-D D58: 分散はどちらも正規数でも、重心を引くと相対速度が小さく温度合わせの前の K が非正規数 (1.7×10⁻³¹³ eV)。倍率 4797 で最終の K が相対 6.9×10⁻¹⁰ ずれる (一致の検査だけが捕まえる)
+        var d58 = RandomStream.Create(6744481, RandomStreams.InitialVelocity);
+        var d58Kept = d58;
+        Assert.Throws<InvalidOperationException>(() => InitialVelocities.Generate(new Vec3d[2], [1.0, 0.07002], 3e-302, ref d58Kept, exactTemperature: true));
+        Assert.Equal(d58.State, d58Kept.State);
+        // I19-P P68: 1 原子・10³⁰⁰ u・0.036 K で分散は正規数でも、Box–Muller の極小の正規乱数で温度合わせの前の ‖v‖² が 2·double.Epsilon (倍率を掛けた後の温度は 34.5 % 高い)
+        var p68 = RandomStream.FromState(new RandomStreamState(0, 0x4FC71C71C71C71C7, 0x4FC71C71C71C71C7, 0x77249249249271C7, 261216, RandomStreams.InitialVelocity, false, 0));
+        var p68Kept = p68;
+        Assert.Throws<InvalidOperationException>(() => InitialVelocities.Generate(new Vec3d[1], [1e300], 0.036, ref p68Kept, removeCenterOfMass: false, exactTemperature: true));
+        Assert.Equal(p68.State, p68Kept.State);
         // 通常の尺度の近くでは受ける (同じ 2 原子・同じ seed)
         var ok = random;
         var v = new Vec3d[2];
