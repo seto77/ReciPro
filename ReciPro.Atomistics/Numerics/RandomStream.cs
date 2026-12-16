@@ -24,9 +24,9 @@ public static class RandomStreams
 /// <summary>261216Cl 追加 (M3): 乱数の系列の状態 (読み取り専用の値。保存・再現の確認・比較用。進める操作を持たない。I16-D D35)</summary>
 public readonly record struct RandomStreamState(ulong S0, ulong S1, ulong S2, ulong S3, ulong InitialSeed, int StreamId, bool HasSpareNormal, double SpareNormal);
 
+// 261216Cl 変更前 (I17-D D50・P P63。XML の summary の中に置くと CS1570 になるので外へ。I18-D D57): 同じ seed・系列・<see cref="AlgorithmVersion"/> なら、どの環境でも同じ整数の列 (浮動小数の値は Math.Log・Sin・Cos の丸めの範囲で同じ)。
 /// <summary>261216Cl 追加 (M3): 再現できる乱数の系列 (xoshiro256** を SplitMix64 で種まきし、系列の番号の回数だけ jump する。codex2 I1-P §5)。
 /// 一様乱数 ((X ≫ 12) + 0.5)·2⁻⁵² ∈ (0, 1)、正規乱数 (Box–Muller。2 つ目を予備に持つ)、Gamma (Marsaglia–Tsang、形 ≥ 1)、χ²。
-///// 同じ seed・系列・<see cref="AlgorithmVersion"/> なら、どの環境でも同じ整数の列 (浮動小数の値は Math.Log・Sin・Cos の丸めの範囲で同じ)。 // 261216Cl 変更前 (I17-D D50・P P63)
 /// 261216Cl 変更 (I17-D D50・P P63): 同じ seed・系列・<see cref="AlgorithmVersion"/> なら、NextUInt64 の整数の列はどの環境でも同じ。
 /// 正規・Gamma・χ² は Math.Log・Sin・Cos を使い、Gamma の棄却は浮動小数の比較で決まるので、境界で判定が変われば以後の整数の消費位置もずれうる。
 /// 同じ実行環境 (.NET の版・アーキテクチャ) と算法の版なら積分のやり直しまで再現するが、環境をまたいだ浮動小数の軌跡の完全な一致は保証しない。

@@ -45,6 +45,8 @@ public static class InitialVelocities
         for (var i = 0; i < n; i++)
         {
             var sigma = Math.Sqrt(theta / massesU[i]);
+            // 261216Cl 追加 (I18-D D55): 一部の原子だけ θ/m が 0 に落ちると、ほかの原子が K を持つので最後の K の検査を通る (∞ は最後の検査が捕まえる)
+            if (!(sigma > 0)) throw new InvalidOperationException($"Velocity scale of atom {i} underflows to zero at {temperatureK} K and mass {massesU[i]} u.");
             var x = local.NextNormal();
             var y = local.NextNormal();
             var z = local.NextNormal();

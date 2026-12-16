@@ -224,6 +224,7 @@ public class CsvrThermostatTests(Xunit.Abstractions.ITestOutputHelper output)
         // 重心を引かなければ、捕まえるのは最後の K の検査だけ (−∞ の速度・全 0 の速度)
         Rejects([1e-312, 1], 300, removeCenterOfMass: false);
         Rejects([1, 1], 1e-320, removeCenterOfMass: false);
+        Rejects([1e16, 1], 1e-302, exactTemperature: true, removeCenterOfMass: false); // I18-D D55: 原子 0 だけ θ/m が 0 (原子 1 が K を持つ)
         // 通常の尺度の近くでは受ける (同じ 2 原子・同じ seed)
         var ok = random;
         var v = new Vec3d[2];

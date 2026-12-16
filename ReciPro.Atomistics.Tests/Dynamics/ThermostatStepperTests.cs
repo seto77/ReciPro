@@ -404,6 +404,26 @@ public class ThermostatStepperTests(Xunit.Abstractions.ITestOutputHelper output)
         Assert.Equal((0L, 0.0, random), (s.Step, s.ThermostatWorkEv, s.ThermostatRandomState));
     }
 
+    /// <summary>261216Cl 追加 (I18-D D56): 速度は有限でも、熱浴の倍率を掛けた後の二乗の和があふれる (質量 2×10⁻¹⁶⁰ u・速度 ~1.5×10¹⁵⁴ Å/fs で v² が先にあふれる。√double.MaxValue ≈ 1.34×10¹⁵⁴)。
+    /// seed 14 は段 2 (Kₐ)、seed 2 は段 10 (Kⁿ⁺¹) で NonFiniteState (ThermostatUndefined ではない)。Value は補償和の ∞ − ∞ で NaN になりうるので非有限だけを見る。歩 0 のまま、熱浴を切れば進める</summary>
+    [Theory]
+    [InlineData(14UL, StepStage.FirstThermostat)]
+    [InlineData(2UL, StepStage.SecondThermostat)]
+    public void NonFiniteKineticEnergyAfterTheThermostatIsReportedAsNonFinite(ulong seed, StepStage stage)
+    {
+        var list = new VerletList(2.5, 0.3);
+        var s = new EnsembleStepper(new FreeParticles(), Cell.Create(Matrix3d.Diagonal(12, 12, 12)), [Vec3d.Zero], [new Vec3d(1, 0, 0)], [2e-160], 1e-154, list, degreesOfFreedom: 3,
+            thermostat: new ThermostatConditions(3e154, 1e-158), randomSeed: seed);
+        var random = s.ThermostatRandomState;
+        Assert.False(s.TryAdvance(out var failure));
+        Assert.Equal((stage, StepFailureKind.NonFiniteState), (failure!.Stage, failure.Kind));
+        Assert.False(double.IsFinite(failure.Value));
+        Assert.Equal((0L, 0.0, random, 1L), (s.Step, s.ThermostatWorkEv, s.ThermostatRandomState, list.Generation));
+        Assert.Null(s.LastThermostatStep);
+        s.SetThermostat(null);
+        Advance(s, 1);
+    }
+
     /// <summary>261216Cl 追加 (I17-D D53・P P59): E = 10³⁰⁸ eV と Q (段 9 で作った約 10³⁰⁸ eV の K を段 10 の熱浴が取り去る) はどちらも有限でも、H_eff = E − Q はあふれる。
     /// 段 11 の有効エネルギーの検査で止め、Q・乱数・歩は前のまま (この検査を外す変異を捕まえる)</summary>
     [Fact]
