@@ -1,0 +1,82 @@
+using ReciPro.Atomistics.Forces;
+
+namespace ReciPro.Atomistics.Runs;
+
+/// <summary>261217Cl 追加 (M5b-2a、設計書 §8.12、codex2 I29-D D162・D163・I29-P P158): 標準の加熱実験の 1 回の実行 (RunId・実行の核・観測者・区間の結果)。
+/// RunId は実行ごとに新しい Guid (同じ条件・同じ seed でも別。MD の乱数は使わない)。<see cref="Advance"/> の後 (例外でも)、予定の終わりまで観測した区間の結果を
+/// 版を付けて一度だけ発行する (待ちで何度呼んでも同じ ThroughStep なら作らない。延長して終わればその区間の次の版)。途中の結果は <see cref="CurrentResult"/> が
+/// 呼ぶたびに作る (版なし)。計算スレッドの中で同期的に使う (背景実行と UI への写しは M6a)</summary>
+internal sealed class HeatingExperiment
+{
+    readonly List<IntervalResult> completed = [];
+
+    /// <summary>261217Cl 追加: 実験条件・観測の条件 (標準の間隔・対)</summary>
+    public StandardHeatingPlan Plan { get; }
+
+    /// <summary>261217Cl 追加</summary>
+    public ObservationPlan Observation { get; }
+
+    /// <summary>261217Cl 追加: 実行の識別</summary>
+    public Guid RunId { get; } = Guid.NewGuid();
+
+    /// <summary>261217Cl 追加: 実行の核 (進めるのは <see cref="Advance"/> から。直接 TryStep すると結果の発行が遅れる)</summary>
+    public MdRunCore Run { get; }
+
+    /// <summary>261217Cl 追加</summary>
+    public HeatingObserver Observer { get; }
+
+    /// <summary>261217Cl 追加: 発行した区間の結果 (発行の順。延長した区間は版ごとに並ぶ)</summary>
+    public IReadOnlyList<IntervalResult> CompletedResults => completed;
+
+    /// <summary>261217Cl 追加: wrapForces は試験用に力場を包む口</summary>
+    internal HeatingExperiment(StandardHeatingPlan plan, Func<IForceProvider, IForceProvider>? wrapForces = null)
+    {
+        Plan = plan;
+        Observation = new ObservationPlan(plan.CellsPerEdge);
+        Observer = new HeatingObserver(Observation);
+        Run = new MdRunCore(plan, Observer, wrapForces);
+    }
+
+    /// <summary>261217Cl 追加: 予算まで、または区間の境目・加熱の待ち・完了・失敗まで進め、終わった区間の結果を発行する (積分・観測の例外はそのまま投げ直す)</summary>
+    public AdvanceResult Advance(long maxSteps)
+    {
+        try { return Run.AdvanceUntilBoundary(maxSteps); }
+        finally { Publish(); }
+    }
+
+    /// <summary>261217Cl 追加</summary>
+    public void Heat() => Run.Heat();
+
+    /// <summary>261217Cl 追加: 統計の区間を延長する (前の結果は変えない。延長した区間を観測し終えたら次の版)</summary>
+    public void Extend() => Run.Extend();
+
+    /// <summary>261217Cl 追加: 最後に観測した区間の、いまの結果 (区間を終えていれば発行済みの版、途中なら版なしで作る。観測した区間が無ければ null)</summary>
+    public IntervalResult? CurrentResult()
+    {
+        if (Observer.Segments.Count == 0) return null;
+        var s = Observer.Segments[^1];
+        return completed.LastOrDefault(r => r.Segment == s.Segment && r.BaseStep == s.BaseStep && r.ThroughStep == s.LastStep) ?? Build(s, null);
+    }
+
+    /// <summary>261217Cl 追加: 予定の終わりまで観測し、同じ (区間, b, ThroughStep) の結果がまだ無い区間の結果を作る</summary>
+    void Publish()
+    {
+        foreach (var s in Observer.Segments)
+        {
+            if (s.LastStep != s.EndStep) continue;
+            var same = completed.Where(r => r.Segment == s.Segment && r.BaseStep == s.BaseStep).ToArray();
+            if (same.Any(r => r.ThroughStep == s.LastStep)) continue;
+            completed.Add(Build(s, same.Length + 1));
+        }
+    }
+
+    /// <summary>261217Cl 追加</summary>
+    IntervalResult Build(SegmentSamples s, long? version)
+    {
+        var equilibration = s.Segment is RunSegment.LowEquilibration or RunSegment.HighEquilibration
+            ? EquilibrationDiagnostic.From(s, Plan.Thermostat(s.Segment == RunSegment.HighEquilibration).TargetTemperatureK) : (EquilibrationDiagnostic?)null;
+        return new IntervalResult(RunId, s.Segment, s.BaseStep, s.LastStep, s.EndStep, version, IntervalResult.CurrentObservationVersion, IntervalResult.CurrentStatisticsVersion,
+            s.Thermodynamic.Count, s.Structural.Count, SegmentStatistics.From(s, Observation),
+            DriftDiagnostic.From(s, Plan.AtomCount, Plan.Scale.EpsilonEv, Plan.TimeStepFs), equilibration);
+    }
+}

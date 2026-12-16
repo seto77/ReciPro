@@ -28,12 +28,20 @@ public class SegmentStatisticsTests(Xunit.Abstractions.ITestOutputHelper output)
     [InlineData(400, 600, 1200)]
     public void BaseBlockLengthIsAMultipleOfBothStrides(int a, int b, long expected) => Assert.Equal(expected, BlockStatistics.BaseBlockLength(a, b));
 
-    /// <summary>定数列 (40,000 歩): 平均は正確、SE = 0 で ZeroVariance・暫定 (0/0 の比は計算しない、相関も無い)</summary>
-    [Fact]
-    public void ConstantSeries()
+    /// <summary>定数列 (40,000 歩): 平均は値のまま、SE = 0 で ZeroVariance・暫定 (0/0 の比は計算しない、相関も無い)。
+    /// 二進で正確でない値 (0.1・5.3・35.94 K・5.276399659024653 Å) も (I29-D D159・P155: 以前は SE ~10⁻¹⁵ で r₁ = 1、ZeroVariance でなかった)</summary>
+    [Theory]
+    [InlineData(3.25)]
+    [InlineData(0.1)]
+    [InlineData(5.3)]
+    [InlineData(35.94)]
+    [InlineData(59.9)]
+    [InlineData(5.276399659024653)]
+    public void ConstantSeries(double constant)
     {
-        var e = Mean(Channel(7, 40_000, 5, _ => 3.25), 7, 40_000);
-        Assert.Equal((3.25, 0.0, EstimateStatus.Provisional, true), (e.Value, e.StandardError, e.Status, e.ZeroVariance));
+        var e = Mean(Channel(7, 40_000, 5, _ => constant), 7, 40_000);
+        Assert.Equal((0.0, EstimateStatus.Provisional, true, EstimateIssue.ZeroVariance), (e.StandardError, e.Status, e.ZeroVariance, e.Issue));
+        Near.Relative(constant, e.Value!.Value, 1e-15, "mean");
         Assert.Equal((2000L, 20L, 40_007L), (e.BlockLengthSteps, e.BlockCount, e.SeThroughStep));
         Assert.Equal(((double?)null, (double?)null, (double?)null), (e.ShortRatio, e.LongRatio, e.LagOneCorrelation));
     }
@@ -85,8 +93,9 @@ public class SegmentStatisticsTests(Xunit.Abstractions.ITestOutputHelper output)
         Assert.Equal((length, blocks), (e.BlockLengthSteps, e.BlockCount));
         Assert.Equal(compared, e.ShortRatio.HasValue && e.LongRatio.HasValue && e.LagOneCorrelation.HasValue);
         Assert.Equal(meanOnly, e.StandardError is null);
-        Assert.Equal(meanOnly ? EstimateStatus.MeanOnly : compared ? e.Status : EstimateStatus.Provisional, e.Status); // 比べる段がそろわなければ暫定
-        if (compared) Assert.Equal(BlockStatistics.MeetsStabilityCriterion(e.StandardError!.Value / e.LongRatio!.Value / e.ShortRatio!.Value,
+        if (meanOnly) Assert.Equal(EstimateStatus.MeanOnly, e.Status);
+        else if (!compared) Assert.Equal(EstimateStatus.Provisional, e.Status); // 比べる段がそろわなければ暫定
+        else Assert.Equal(BlockStatistics.MeetsStabilityCriterion(e.StandardError!.Value / e.LongRatio!.Value / e.ShortRatio!.Value,
             e.StandardError.Value / e.LongRatio.Value, e.StandardError.Value, e.LagOneCorrelation!.Value), e.Status == EstimateStatus.StabilityCriterionMet);
     }
 
@@ -141,6 +150,77 @@ public class SegmentStatisticsTests(Xunit.Abstractions.ITestOutputHelper output)
         Assert.False(BlockStatistics.MeetsStabilityCriterion(1, double.PositiveInfinity, double.PositiveInfinity, 0));
         Assert.Equal(-1, BlockStatistics.LagOneCorrelation([1, -1, 1, -1, 1, -1]), 12);
         Assert.True(double.IsNaN(BlockStatistics.LagOneCorrelation([2, 2, 2, 2])));
+    }
+
+    /// <summary>261217Cl 追加 (I29-D D161・P157): 隣接相関の手計算 ([1, 2, 4, 3, 8] は 14/√1660、[1, 2, 4, 8, 16] は 1、[1, 2, 3, 2, 1] は 0、定数 0.1 は定義なし)。
+    /// 正の定数倍 (10⁻¹⁰⁰・10¹⁰⁰) で相関も推定の状態も変わらない (以前は 10¹⁰⁰ で積があふれて r₁ = 0 になり、暫定が目安を満たすに変わった)</summary>
+    [Fact]
+    public void LagOneCorrelationIsExactAndScaleFree()
+    {
+        Assert.Equal(14 / Math.Sqrt(1660), BlockStatistics.LagOneCorrelation([1, 2, 4, 3, 8]), 14);
+        Assert.Equal(1, BlockStatistics.LagOneCorrelation([1, 2, 4, 8, 16]), 14);
+        Assert.Equal(0, BlockStatistics.LagOneCorrelation([1, 2, 3, 2, 1]), 14);
+        Assert.True(double.IsNaN(BlockStatistics.LagOneCorrelation([0.1, 0.1, 0.1, 0.1])));
+        var random = new Random(17);
+        var levels = Enumerable.Range(0, 80).Select(_ => random.NextDouble()).ToArray();
+        var reference = Mean(Channel(0, 40_000, 5, k => levels[(k - 1) / 500]), 0, 40_000);
+        Assert.NotNull(reference.LagOneCorrelation);
+        foreach (var scale in new[] { 1e-100, 1e100 })
+        {
+            var x = levels.Select(v => v * scale).ToArray();
+            Assert.Equal(BlockStatistics.LagOneCorrelation(levels), BlockStatistics.LagOneCorrelation(x), 12);
+            var e = Mean(Channel(0, 40_000, 5, k => x[(k - 1) / 500]), 0, 40_000);
+            Assert.Equal(reference.Status, e.Status);
+            Assert.Equal(reference.LagOneCorrelation!.Value, e.LagOneCorrelation!.Value, 12);
+            Near.Relative(reference.StandardError!.Value * scale, e.StandardError!.Value, 1e-12, "SE");
+        }
+    }
+
+    /// <summary>261217Cl 追加 (I29-D D157・P153): 欠測。圧力が 40,000 歩で 2 標本だけなら平均だけ (MissingSamples。以前は目安を満たした)、1 標本も同じ、
+    /// 一つおきに null (ブロックの標本数はそろう) でも一部が欠ければ平均だけ、全部 null なら Unavailable。一般の列でも、ブロックが 1 つ欠ける・端数にしか標本が無い・2 列の片方だけ欠けるなら SE を出さない</summary>
+    [Fact]
+    public void MissingSamplesHaveNoStandardError()
+    {
+        SegmentSamples Pressured(Func<long, double?> pressure)
+        {
+            var s = new SegmentSamples(RunSegment.LowStatistics, 0, 0) { LastStep = 40_000 };
+            for (var k = 5; k <= 40_000; k += 5) s.Thermodynamic.Add(new ThermodynamicSample(k, 30, 0, 0, pressure(k), 1, 5.3, 0));
+            return s;
+        }
+        var plan = new ObservationPlan(5);
+        foreach (var pressure in new Func<long, double?>[] { k => k == 5 ? 0 : k == 2005 ? 1 : null, k => k == 5 ? 1 : null, k => k % 10 == 0 ? k % 7 : null })
+        {
+            var e = SegmentStatistics.From(Pressured(pressure), plan).PressureEvPerA3;
+            Assert.Equal((EstimateStatus.MeanOnly, EstimateIssue.MissingSamples, (double?)null), (e.Status, e.Issue, e.StandardError));
+            Assert.NotNull(e.Value);
+        }
+        Assert.Equal(EstimateStatus.Unavailable, SegmentStatistics.From(Pressured(_ => null), plan).PressureEvPerA3.Status);
+        Assert.Equal(EstimateStatus.Provisional, SegmentStatistics.From(Pressured(k => k % 7), plan).PressureEvPerA3.Status);
+
+        var gap = Channel(0, 40_000, 5, k => k % 3);
+        var kept = Enumerable.Range(0, gap.Steps.Length).Where(i => gap.Steps[i] is <= 6000 or > 8000).ToArray();
+        var missing = new SampleChannel(kept.Select(i => gap.Steps[i]).ToArray(), kept.Select(i => gap.Values[i]).ToArray());
+        Assert.Equal(EstimateIssue.MissingSamples, Mean(missing, 0, 40_000).Issue);
+        Assert.Equal(EstimateIssue.MissingSamples, Mean(new SampleChannel([5001, 5002], [1, 2]), 0, 5002, 250).Issue);
+        Assert.Equal(EstimateIssue.MissingSamples, BlockStatistics.Evaluate([gap, missing], m => m[0] * m[1], 0, 40_000, 250).Issue);
+        Assert.Equal(EstimateIssue.None, BlockStatistics.Evaluate([gap, Channel(0, 40_000, 10, k => k % 7)], m => m[0] * m[1], 0, 40_000, 250).Issue);
+    }
+
+    /// <summary>261217Cl 追加 (I29-D D158・P154): 端数の標本に NaN、または有限の 2 標本 (10³⁰⁸) の和があふれると、値も SE も出さない (Unavailable・NonFiniteValue。
+    /// 以前は完成ブロックの SE だけで目安を満たした)。除外後の値だけが非有限なら SE を出さない (MeanOnly・NonFiniteResample)。負の b は ArgumentOutOfRangeException</summary>
+    [Fact]
+    public void NonFiniteValueIsUnavailable()
+    {
+        var random = new Random(0);
+        var values = Enumerable.Range(0, 8002).Select(_ => random.NextDouble()).ToArray();
+        var nan = Mean(Channel(0, 40_005, 5, k => k <= 40_000 ? values[(k - 1) / 5] : double.NaN), 0, 40_005);
+        var overflow = Mean(Channel(0, 40_010, 5, k => k <= 40_000 ? values[(k - 1) / 5] : 1e308), 0, 40_010);
+        foreach (var e in new[] { nan, overflow })
+            Assert.Equal((EstimateStatus.Unavailable, EstimateIssue.NonFiniteValue, (double?)null, (double?)null), (e.Status, e.Issue, e.Value, e.StandardError));
+        var resample = BlockStatistics.Evaluate([Channel(0, 5000, 5, k => (k - 1) / 250 == 3 ? 1.0 : 0)], m => 1 / m[0], 0, 5000, 250); // 全体は 1/0.05、ブロック 3 を除くと 1/0
+        Assert.Equal((EstimateStatus.MeanOnly, EstimateIssue.NonFiniteResample), (resample.Status, resample.Issue));
+        Assert.Throws<ArgumentOutOfRangeException>(() => Mean(new SampleChannel([1], [1.0]), -1, 1));
+        Assert.Equal("structuralStride", Assert.Throws<ArgumentOutOfRangeException>(() => BlockStatistics.BaseBlockLength(5, 0)).ParamName);
     }
 
     /// <summary>平均してから評価: M = 1, 9 の交互で RMS = √5 (⟨√M⟩ = 2 ではない)、S = +0.5, −0.5 の交互で R = 0 (⟨|S|²⟩ = 0.25 ではない)。
@@ -243,6 +323,57 @@ public class SegmentStatisticsTests(Xunit.Abstractions.ITestOutputHelper output)
         Assert.InRange(mean, expected - 5 * sem, expected + 5 * sem);
     }
 
+    /// <summary>261217Cl 追加 (M5b-2a、D154・P150): 既知の直線の H_eff (b = 1,000、傾き 2×10⁻⁷ ps⁻¹、区間 5,003 歩で間隔 5 で割り切れない) の傾き・終点差・時間。
+    /// 終点差は最後の歩の累計から (最後の標本 5,000 歩ではない)。標本が 1 つなら傾きは null。
+    /// 261217Cl 追加 (I29-P P159): b = 2⁵⁴ でも同じ (Step − b を long で取る。double にしてから引くと歩が 4 の倍数に丸まる)</summary>
+    [Theory]
+    [InlineData(1000L)]
+    [InlineData(1L << 54)]
+    public void KnownLinearDrift(long b)
+    {
+        const int n = 500;
+        const double epsilon = 0.0104, dt = 4.3, slope = 2e-7, baseDrift = 0.3;
+        double Drift(long k) => baseDrift + slope * (k * dt / 1000) * n * epsilon;
+        var samples = new SegmentSamples(RunSegment.HighStatistics, b, baseDrift) { LastStep = b + 5003, LastDriftEv = Drift(5003) };
+        for (var k = 5; k <= 5003; k += 5) samples.Thermodynamic.Add(new ThermodynamicSample(b + k, 50, 0, 0, 0, 1, 1, Drift(k)));
+        var d = DriftDiagnostic.From(samples, n, epsilon, dt);
+        Near.Relative(5003 * dt / 1000, d.DurationPs, 1e-15, "duration");
+        Near.Relative(slope * 5003 * dt / 1000, d.EndpointPerAtomEpsilon, 1e-9, "endpoint");
+        Near.Relative(slope, d.SlopePerPs!.Value, 1e-9, "slope");
+        Near.Relative(slope * 5003 * dt / 1000, d.SlopeTimesDuration!.Value, 1e-9, "slope × duration");
+        var single = new SegmentSamples(RunSegment.LowStatistics, 0, 0) { LastStep = 7, LastDriftEv = 1e-3 };
+        single.Thermodynamic.Add(new ThermodynamicSample(5, 50, 0, 0, 0, 1, 1, 5e-4));
+        Assert.Equal(new DriftDiagnostic(1e-3 / (n * epsilon), null, null, 7 * dt / 1000), DriftDiagnostic.From(single, n, epsilon, dt));
+    }
+
+    /// <summary>261217Cl 追加 (M5b-2b、P151): 平衡化の診断。b = 0・最後の歩 10,000 の区間で、窓は (5,000, 10,000] を 7,500 で前後半に分ける
+    /// (前半 T = 33・a = 5.30、後半 T = 35・a = 5.33、窓の外 (5,000 歩まで) は T = 100 で数えない)。目標 30 K に対し偏り 0.1333…・T の差 0.0666…・a の差 0.03/5.315。
+    /// 区間が窓より短ければ区間全体を半分に</summary>
+    [Fact]
+    public void EquilibrationDiagnosticUsesTheLastWindow()
+    {
+        var samples = new SegmentSamples(RunSegment.LowEquilibration, 0, 0) { LastStep = 10_000 };
+        for (var k = 5; k <= 10_000; k += 5)
+            samples.Thermodynamic.Add(new ThermodynamicSample(k, k <= 5000 ? 100 : k <= 7500 ? 33 : 35, 0, 0, 0, 1, k <= 7500 ? 5.30 : 5.33, 0));
+        var d = EquilibrationDiagnostic.From(samples, 30);
+        Assert.Equal(5000L, d.WindowSteps);
+        Near.Relative(34.0 / 30 - 1, d.TemperatureDeviation!.Value, 1e-13, "deviation");
+        Near.Relative(2.0 / 30, d.TemperatureChange!.Value, 1e-13, "T change");
+        Near.Relative(0.03 / 5.315, d.LatticeChange!.Value, 1e-10, "a change"); // (ā後 − ā前)/ā窓 (I29-P P161) // 平均の丸め (~1e-15) が差 0.0057 で約 180 倍に
+        Assert.True(d.Flagged && d.IsDiagnosable);
+        var drifting = new SegmentSamples(RunSegment.LowEquilibration, 0, 0) { LastStep = 10_000 };
+        for (var k = 5; k <= 10_000; k += 5) drifting.Thermodynamic.Add(new ThermodynamicSample(k, k <= 7500 ? 29 : 31, 0, 0, 0, 1, 5.3, 0));
+        var dt = EquilibrationDiagnostic.From(drifting, 30);
+        Near.Relative(2.0 / 30, dt.TemperatureChange!.Value, 1e-13, "T change only");
+        Assert.False(dt.Flagged); // 候補 A: 前後半の T の差 (6.7 %) は記録だけ (I29-P P161)
+        var shortSegment = new SegmentSamples(RunSegment.HighEquilibration, 100, 0) { LastStep = 107 };
+        shortSegment.Thermodynamic.Add(new ThermodynamicSample(105, 30.3, 0, 0, 0, 1, 5.3, 0));
+        var s = EquilibrationDiagnostic.From(shortSegment, 30);
+        Assert.Equal((7L, (double?)null, (double?)null), (s.WindowSteps, s.TemperatureChange, s.LatticeChange));
+        Near.Relative(0.01, s.TemperatureDeviation!.Value, 1e-13, "deviation");
+        Assert.False(s.Flagged || s.IsDiagnosable); // 前後半がそろわない: 診断できない (印は立てない)
+    }
+
     /// <summary>LongRunning (I28-D D149・I28-P P148): 標準の加熱実験の 40,000 歩の統計区間。ā は低温・高温とも暫定 (2,000 歩の段・20 ブロック、
     /// 3 段の SE と比と一つ手前の段の隣接相関が D・P の独立の計算と同じ桁)、高温の R₂₂₂ の状態と値は出力して記録</summary>
     [Fact]
@@ -278,5 +409,20 @@ public class SegmentStatisticsTests(Xunit.Abstractions.ITestOutputHelper output)
         // 量ごとの状態 (P148: 低温の R₁₁₁ は比が範囲内でも一つ手前の相関 0.344 で暫定。D149: 高温の R₂₂₂ は ā が暫定でも目安を満たす)
         Assert.Equal((EstimateStatus.Provisional, EstimateStatus.StabilityCriterionMet), (statistics[0].R111.Status, statistics[1].R222.Status));
         Near.Absolute(0.344, statistics[0].R111.LagOneCorrelation!.Value, 1.5e-3, "r1 of low R111");
+        // 平衡化の診断 (記録だけ。P121: 低温の末尾 2,500 歩の T は目標より約 2.6 % 高い)
+        foreach (var e in observer.Segments.Where(s => !s.IsStatistics))
+            output.WriteLine($"{e.Segment} equilibration: {EquilibrationDiagnostic.From(e, plan.Thermostat(e.Segment == RunSegment.HighEquilibration).TargetTemperatureK)}");
+        // H_eff の診断 (P150 の表: 終点差・傾き ps⁻¹・傾き × 172.507953 ps)
+        var drift = new[] { (End: 1.70586e-6, Slope: 1.97621e-7, Product: 3.40911e-5), (End: 2.39400e-5, Slope: 3.75633e-7, Product: 6.47997e-5) };
+        var segments = observer.Segments.Where(s => s.IsStatistics).ToArray();
+        for (var k = 0; k < 2; k++)
+        {
+            var d = DriftDiagnostic.From(segments[k], plan.AtomCount, plan.Scale.EpsilonEv, plan.TimeStepFs);
+            output.WriteLine($"{segments[k].Segment} drift: {d}");
+            Near.Relative(172.507953, d.DurationPs, 1e-8, "duration");
+            Near.Relative(drift[k].End, d.EndpointPerAtomEpsilon, 1e-5, "endpoint");
+            Near.Relative(drift[k].Slope, d.SlopePerPs!.Value, 1e-5, "slope");
+            Near.Relative(drift[k].Product, d.SlopeTimesDuration!.Value, 1e-5, "slope × duration");
+        }
     }
 }
