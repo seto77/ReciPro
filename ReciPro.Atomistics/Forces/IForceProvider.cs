@@ -4,10 +4,16 @@ namespace ReciPro.Atomistics.Forces;
 
 /// <summary>261216Cl 追加: 力場。全系の力・ポテンシャルエネルギー U・ビリアル W を一度に評価する (原子や対ごとの仮想呼び出しはしない)。
 /// 単位は Å・eV・eV/Å。W の符号は P = (2K + W)/(3V) に統一する (反発で正)。
-/// 力の配列をゼロにするのは Evaluate の責任。座標は読み取り専用で、配列の所有権は呼び出し元が持つ (Evaluate は参照を保持しない)</summary>
+/// 力の配列をゼロにするのは Evaluate の責任。座標は読み取り専用で、配列の所有権は呼び出し元が持つ (Evaluate は参照を保持しない)。
+/// 261216Cl 追加 (M1d) 契約 (codex2 I3-D §4.2・R04・R06):
+/// ・出力の Fx・Fy・Fz は互いに、また座標の X・Y・Z のどれとも領域を共有しない (一部の重なりも含む)。違反は計算の前に ArgumentException。座標どうしの共有は許す。
+/// ・正常に終われば出力の全成分が有効。例外で終わったときの出力の中身は未定義で、呼び出し元は使わない。座標と直前の完成状態は変えない。
+///   → 完成状態の力の配列 Fⁿ を、次の歩 Fⁿ⁺¹ の出力先に使わない (失敗から戻ってやり直すときに Fⁿ が要る)。積分器は試行用の配列に書かせ、確定のときに入れ替える。
+/// ・例外の種類: 呼び出しの誤り (配列の長さ・重なり・未初期化の近接情報・小さすぎるセル) は ArgumentException、対応しない近接情報は NotSupportedException、
+///   計算の異常 (座標・変位・結果の非有限、重なり) は <see cref="ForceEvaluationException"/></summary>
 public interface IForceProvider
 {
-    /// <summary>この力場が何を要し、何を返せるか</summary>
+    /// <summary>261216Cl 追加: この力場が何を要し、何を返せるか</summary>
     ForceCapabilities Capabilities { get; }
 
     /// <summary>261216Cl 追加: 力を output に書き、U・W を返す。異常 (重なり・非有限) は <see cref="ForceEvaluationException"/></summary>
@@ -17,34 +23,36 @@ public interface IForceProvider
 /// <summary>261216Cl 追加: 力の評価の入力。セルと、各原子の直交座標 (Å)。座標は折り返していなくてもよい (最小像を取り直す)</summary>
 public readonly ref struct ForceInput(Cell cell, ReadOnlySpan<double> x, ReadOnlySpan<double> y, ReadOnlySpan<double> z)
 {
-    public Cell Cell { get; } = cell;
-    public ReadOnlySpan<double> X { get; } = x;
-    public ReadOnlySpan<double> Y { get; } = y;
-    public ReadOnlySpan<double> Z { get; } = z;
+    public Cell Cell { get; } = cell; // 261216Cl 追加
+    public ReadOnlySpan<double> X { get; } = x; // 261216Cl 追加
+    public ReadOnlySpan<double> Y { get; } = y; // 261216Cl 追加
+    public ReadOnlySpan<double> Z { get; } = z; // 261216Cl 追加
 }
 
 /// <summary>261216Cl 追加: 力の書き込み先 (eV/Å)。前の値は Evaluate が上書きする</summary>
 public readonly ref struct ForceOutput(Span<double> fx, Span<double> fy, Span<double> fz)
 {
-    public Span<double> Fx { get; } = fx;
-    public Span<double> Fy { get; } = fy;
-    public Span<double> Fz { get; } = fz;
+    public Span<double> Fx { get; } = fx; // 261216Cl 追加
+    public Span<double> Fy { get; } = fy; // 261216Cl 追加
+    public Span<double> Fz { get; } = fz; // 261216Cl 追加
 }
 
 /// <summary>261216Cl 追加: どの原子対を調べるか。M1c は全対だけ (近接リストは M2a で足す)</summary>
 public readonly ref struct NeighborView
 {
-    public NeighborMode Mode { get; }
+    public NeighborMode Mode { get; } // 261216Cl 追加
 
-    NeighborView(NeighborMode mode) => Mode = mode;
+    NeighborView(NeighborMode mode) => Mode = mode; // 261216Cl 追加
 
-    /// <summary>すべての対 i &lt; j を、そのつど最小像で調べる</summary>
+    /// <summary>261216Cl 追加: すべての対 i &lt; j を、そのつど最小像で調べる</summary>
     public static NeighborView AllPairs => new(NeighborMode.AllPairs);
 }
 
 /// <summary>261216Cl 追加: 近接情報の種類</summary>
 public enum NeighborMode
 {
-    /// <summary>全対を二重ループで調べる (対の配列は作らない)</summary>
+    /// <summary>261216Cl 追加 (M1d): 作っていない (default(NeighborView))。力場は ArgumentException にする (近接リストの準備を忘れて黙って全対に戻らないため。codex2 I3-D §4.1)</summary>
+    Uninitialized,
+    /// <summary>261216Cl 追加: 全対を二重ループで調べる (対の配列は作らない)</summary>
     AllPairs,
 }

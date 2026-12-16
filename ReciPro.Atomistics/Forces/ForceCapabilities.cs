@@ -10,29 +10,29 @@ public sealed record ForceCapabilities(NeighborRequirement Neighbors, CellChange
 /// <summary>261216Cl 追加: 要する近接情報</summary>
 public enum NeighborRequirement
 {
-    /// <summary>要らない (理想気体など)</summary>
+    /// <summary>261216Cl 追加: 要らない (理想気体など)</summary>
     None,
-    /// <summary>距離で決まる対 (毎回最小像を取り直す)</summary>
+    /// <summary>261216Cl 追加: 距離で決まる対 (毎回最小像を取り直す)</summary>
     DynamicPairs,
-    /// <summary>固定した結合 (基準の周期像を保つ)</summary>
+    /// <summary>261216Cl 追加: 固定した結合 (基準の周期像を保つ)</summary>
     FixedBonds,
 }
 
 /// <summary>261216Cl 追加: セルの変形への対応</summary>
 public enum CellChangeSupport
 {
-    FixedOnly,
-    Isotropic,
-    General,
+    FixedOnly, // 261216Cl 追加
+    Isotropic, // 261216Cl 追加
+    General, // 261216Cl 追加
 }
 
 /// <summary>261216Cl 追加: W の意味</summary>
 public enum VirialKind
 {
-    /// <summary>W を返さない (ForceResult.VirialEv = null)。NPT には使えない</summary>
+    /// <summary>261216Cl 追加: W を返さない (ForceResult.VirialEv = null)。NPT には使えない</summary>
     Unavailable,
-    /// <summary>全系の W (eV)。エネルギーの体積微分と整合する (W = −3V dU/dV)。運動項を含まない</summary>
+    /// <summary>261216Cl 追加: 全系の W (eV)。エネルギーの体積微分と整合する (W = −3V dU/dV)。運動項を含まない</summary>
     ExtensiveEnergyConsistent,
-    /// <summary>参考値 (体積微分と整合する保証が無い)。NPT には使えない</summary>
+    /// <summary>261216Cl 追加: 参考値 (体積微分と整合する保証が無い)。NPT には使えない</summary>
     DiagnosticOnly,
 }

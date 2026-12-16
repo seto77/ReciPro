@@ -8,9 +8,9 @@ namespace ReciPro.Atomistics.Tests.Model;
 /// 許容の相対 5×10⁻¹⁴ は演算順・平方根の丸めを許し、古い CODATA (C が相対 1.4×10⁻⁹ 違う) や表示値からの逆算は通さない</summary>
 public class UnitsTests
 {
-    const double Tol = 5e-14;
+    const double Tol = 5e-14; // 261216Cl 追加
 
-    [Fact]
+    [Fact] // 261216Cl 追加
     public void Codata2022Units()
     {
         Assert.Equal("CODATA 2022", PhysicalConstants.CodataEdition);
@@ -23,7 +23,7 @@ public class UnitsTests
         Assert.True(Math.Abs(PhysicalConstants.MassVelocityToEv / 103.64269652680504 - 1) > 1e-9);
     }
 
-    [Fact]
+    [Fact] // 261216Cl 追加
     public void ArgonPresetFromDefinitions()
     {
         var ar = LennardJonesScale.Argon;
@@ -35,6 +35,7 @@ public class UnitsTests
         Near.Relative(0.0002615040132287979, ar.PressureEvPerA3, Tol, "epsilon/sigma^3 [eV/A^3]");
         Near.Relative(41.8975619692407, ar.PressureEvPerA3 * PhysicalConstants.EvPerA3ToGPa * 1000, Tol, "epsilon/sigma^3 [MPa]");
         Near.Relative(0.003031884066975014, ar.ForceEvPerA, Tol, "epsilon/sigma [eV/A]");
+        Near.Relative(0.0015790576308102788, ar.VelocityAPerFs, Tol, "sigma/tau [A/fs]"); // 261216Cl 追加 (M1d): 速度の単位も値で (codex2 I3-P P07)
 
         // 標準の加熱実験の入力済みの値 (正本 §2.2) を換算値から作る
         Near.Relative(4.312698831964424, 0.002 * ar.TimeFs, Tol, "dt = 0.002 tau [fs]");
@@ -50,7 +51,7 @@ public class UnitsTests
         Near.Relative(0.0008648854839954543, Math.Sqrt(PhysicalConstants.BoltzmannEvPerK * 35.94 / (PhysicalConstants.MassVelocityToEv * ar.MassU)), Tol, "velocity sd [A/fs]");
     }
 
-    [Fact]
+    [Fact] // 261216Cl 追加
     public void CompressibilityConvertsOppositeToPressure()
     {
         // κ_in* = 0.02 → 0.02 σ³/ε [Å³/eV] → GPa⁻¹ は 160.2176634 で「割る」(圧力の換算と逆向き。掛けると 12253.55 GPa⁻¹ になる)
@@ -60,7 +61,7 @@ public class UnitsTests
         Near.Relative(0.4773547447625497, kappaA3PerEv / PhysicalConstants.EvPerA3ToGPa, Tol, "kappa_in [GPa^-1]");
     }
 
-    [Fact]
+    [Fact] // 261216Cl 追加
     public void ScaleFollowsSimilarityLaws()
     {
         // 質量だけ 4 倍 → τ は 2 倍、圧力・力・温度の単位は不変。σ だけ 2 倍 → 圧力の単位は 1/8、τ は 2 倍
@@ -73,9 +74,10 @@ public class UnitsTests
         var wide = new LennardJonesScale(2 * ar.SigmaA, ar.EpsilonEv, ar.MassU);
         Near.Relative(ar.PressureEvPerA3 / 8, wide.PressureEvPerA3, 1e-15, "pressure unit with 2 sigma");
         Near.Relative(2 * ar.TimeFs, wide.TimeFs, 1e-15, "tau with 2 sigma");
+        Near.Relative(ar.VelocityAPerFs, wide.VelocityAPerFs, 1e-15, "velocity unit with 2 sigma"); // 261216Cl 追加 (M1d): σ/τ は σ によらない
     }
 
-    [Theory]
+    [Theory] // 261216Cl 追加
     [InlineData(0, 1, 1)]
     [InlineData(1, -1, 1)]
     [InlineData(1, 1, double.NaN)]

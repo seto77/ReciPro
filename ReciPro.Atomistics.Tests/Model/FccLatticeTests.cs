@@ -7,10 +7,10 @@ namespace ReciPro.Atomistics.Tests.Model;
 /// 近接の殻と対の数は、核と独立に NumPy の全対で数えた値 (I1-P の 78・86 近接、19,500・21,500 対と一致)</summary>
 public class FccLatticeTests
 {
-    /// <summary>静的 FCC の格子定数 a₀ (殻の解析式から。I1-P §1.3・X2-P §2.1)</summary>
+    /// <summary>261216Cl 追加: 静的 FCC の格子定数 a₀ (殻の解析式から。I1-P §1.3・X2-P §2.1)</summary>
     const double A0 = 5.276399659024653;
 
-    [Fact]
+    [Fact] // 261216Cl 追加
     public void FccIdentity()
     {
         var fcc = FccLattice.Build(A0, 5, 5, 5);
@@ -39,6 +39,13 @@ public class FccLatticeTests
             Assert.True(seen.Add(k), $"duplicate {k}");
         }
 
+        // 261216Cl 追加 (M1d): 500 個すべての ID の位置 (a/2 単位で x = i/50、y = (i/5) mod 10、z = 2(i mod 5) + (x + y) mod 2。X2-P §6.1 の順)
+        for (var i = 0; i < 500; i++)
+        {
+            int x = i / 50, y = i / 5 % 10, z = 2 * (i % 5) + (x + y) % 2;
+            Assert.True((p[i] - half * new Vec3d(x, y, z)).Length < 1e-14, $"ID {i}: {p[i]}");
+        }
+
         // 同じ条件で作り直すと、ID・順序・位置が同じ
         Assert.Equal(p, FccLattice.Build(A0, 5, 5, 5).PositionsA);
 
@@ -48,7 +55,7 @@ public class FccLatticeTests
         Near.Relative(24 * A0 * A0 * A0, box.Cell.VolumeA3, 1e-14, "V of 2x3x4");
     }
 
-    [Fact]
+    [Fact] // 261216Cl 追加
     public void FccNeighbourShells()
     {
         var fcc = FccLattice.Build(A0, 5, 5, 5);
@@ -77,7 +84,7 @@ public class FccLatticeTests
         Assert.Equal(21500, nList);
     }
 
-    [Fact]
+    [Fact] // 261216Cl 追加
     public void FccSizeValidation()
     {
         Assert.Throws<ArgumentOutOfRangeException>(() => FccLattice.Build(0, 5, 5, 5));
@@ -87,6 +94,9 @@ public class FccLatticeTests
         Assert.Throws<ArgumentOutOfRangeException>(() => FccLattice.Build(A0, 0, 5, 5));
         Assert.Throws<ArgumentOutOfRangeException>(() => FccLattice.Build(A0, 5, -1, 5));
         Assert.Throws<ArgumentOutOfRangeException>(() => FccLattice.Build(A0, 1000, 1000, 1000)); // 4×10⁹ 原子
+        // 261216Cl 追加 (M1d): 原子数が long も超える大きさ。以前は (2²¹)³ で 4n³ が 0 に戻り、(2³⁰)³ では原子 0 個の FCC を返した (codex2 I3-D R02・I3-P P03)
+        foreach (var n in new[] { 1 << 21, 1 << 30, int.MaxValue })
+            Assert.Throws<ArgumentOutOfRangeException>(() => FccLattice.Build(A0, n, n, n));
 
         // 幾何としては 1³〜5³ をすべて作れる。LJ に使えるか (2·r_list < min h) は力場の側で検査する (M1c)。
         // 3³ は min h = 15.829 Å < 2·r_list = 19.068 Å、4³ と 5³ は越える (X2-P §1.1)

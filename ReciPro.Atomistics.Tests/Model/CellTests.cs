@@ -9,12 +9,12 @@ namespace ReciPro.Atomistics.Tests.Model;
 public class CellTests
 {
     // P2 §5.1 の親セル (Å)。行で書くと [[4, 1.6, −0.8], [0, 5, 1.3], [0, 0, 6]]
-    static readonly Matrix3d Triclinic = Matrix3d.FromColumns(new(4, 0, 0), new(1.6, 5, 0), new(-0.8, 1.3, 6));
-    static readonly Vec3d S11 = new(0.98, 0.10, 0.20), S22 = new(0.50, 0.68, 0.20), S33 = new(0.13, 0.26, 0.40);
+    static readonly Matrix3d Triclinic = Matrix3d.FromColumns(new(4, 0, 0), new(1.6, 5, 0), new(-0.8, 1.3, 6)); // 261216Cl 追加
+    static readonly Vec3d S11 = new(0.98, 0.10, 0.20), S22 = new(0.50, 0.68, 0.20), S33 = new(0.13, 0.26, 0.40); // 261216Cl 追加
 
-    static Matrix3d RotationZ(double radians) => Matrix3d.FromColumns(new(Math.Cos(radians), Math.Sin(radians), 0), new(-Math.Sin(radians), Math.Cos(radians), 0), new(0, 0, 1));
+    static Matrix3d RotationZ(double radians) => Matrix3d.FromColumns(new(Math.Cos(radians), Math.Sin(radians), 0), new(-Math.Sin(radians), Math.Cos(radians), 0), new(0, 0, 1)); // 261216Cl 追加
 
-    /// <summary>整数像 n を [center − w, center + w]³ の箱で総当たりした最小の長さ (核の探索範囲の式を使わない独立の参照)</summary>
+    /// <summary>261216Cl 追加: 整数像 n を [center − w, center + w]³ の箱で総当たりした最小の長さ (核の探索範囲の式を使わない独立の参照)</summary>
     static (double Length, Int3 Shift) Enumerate(Matrix3d h, Vec3d ds, int w)
     {
         var best = (Length: double.PositiveInfinity, Shift: default(Int3));
@@ -29,7 +29,7 @@ public class CellTests
         return best;
     }
 
-    [Fact]
+    [Fact] // 261216Cl 追加
     public void MatrixColumnConvention()
     {
         // 取り違えの多い列と行の向きを先に固める (FromColumns の第 0 列が a 軸、H·e_x = a)
@@ -54,7 +54,7 @@ public class CellTests
         Assert.True(((r * h) * v - r * (h * v)).Length < 1e-14);
     }
 
-    [Fact]
+    [Fact] // 261216Cl 追加
     public void CellVolumeAndHeights()
     {
         var cell = Cell.Create(Triclinic);
@@ -70,6 +70,12 @@ public class CellTests
         Assert.Equal(new Vec3d(8, 9, 10), cube.HeightsA);
         Assert.Equal(720, cube.VolumeA3);
 
+        // 261216Cl 追加 (M1d): 対角のセルの幅は辺そのもの、逆行列は各辺の逆数。ここだけは厳密に一致させる
+        // (力場の条件 2·r_c < min h は等号で分かれる。V/‖b×c‖ の丸めでは diag(5, 6.1, 8.5) の幅が 5.000000000000001 になった。codex2 I3-D R05・I3-P P04)
+        var edge = Cell.Create(Matrix3d.Diagonal(5, 6.1, 8.5));
+        Assert.Equal(new Vec3d(5, 6.1, 8.5), edge.HeightsA);
+        Assert.Equal(Matrix3d.Diagonal(1 / 5.0, 1 / 6.1, 1 / 8.5), edge.InverseH);
+
         // 回した直交セルは直交だが軸に平行ではない (X2-P §1.1 ①)
         var rotated = Cell.Create(RotationZ(Math.PI / 4) * Matrix3d.Diagonal(8, 8, 8));
         Assert.False(rotated.IsAxisAligned);
@@ -82,7 +88,7 @@ public class CellTests
         Near.Relative(0.99 * 3.7406483790523690773, scaled.HeightsA.X, 1e-14, "scaled h_a");
     }
 
-    [Fact]
+    [Fact] // 261216Cl 追加
     public void CellRoundTrip()
     {
         var random = new Random(261216);
@@ -98,7 +104,7 @@ public class CellTests
         }
     }
 
-    [Fact]
+    [Fact] // 261216Cl 追加
     public void TriclinicMinimumImage()
     {
         var cell = Cell.Create(Triclinic);
@@ -128,7 +134,7 @@ public class CellTests
         Assert.True((d1122.DisplacementA - new Vec3d(1.408, -2.1, 0)).Length < 1e-12);
     }
 
-    [Fact]
+    [Fact] // 261216Cl 追加
     public void MinimumImageAgainstEnumeration()
     {
         var random = new Random(261217);
@@ -156,7 +162,67 @@ public class CellTests
         }
     }
 
-    [Fact]
+    [Fact] // 261216Cl 追加 (M1d)
+    public void MinimumImageStronglySkewed()
+    {
+        // 非対角が対角の ±3 倍までの強く歪んだ三斜晶。丸めの像 n0 から 2 以上離れた像が最小になる例を必ず含める (codex2 I3-P P07)
+        var random = new Random(261223);
+        var farFromRounding = 0;
+        for (var t = 0; t < 6; t++)
+        {
+            double d0 = 4 + 4 * random.NextDouble(), d1 = 4 + 4 * random.NextDouble(), d2 = 4 + 4 * random.NextDouble();
+            var h = RotationZ(random.NextDouble() * 6.3) * Matrix3d.FromColumns(new(d0, 0, 0), new((random.NextDouble() * 2 - 1) * 3 * d1, d1, 0),
+                new((random.NextDouble() * 2 - 1) * 3 * d2, (random.NextDouble() * 2 - 1) * 3 * d2, d2));
+            var cell = Cell.Create(h);
+            for (var s = 0; s < 30; s++)
+            {
+                var ds = new Vec3d(random.NextDouble() * 6 - 3, random.NextDouble() * 6 - 3, random.NextDouble() * 6 - 3);
+                var image = cell.NearestImage(ds);
+                var rounded = (h * (ds - new Vec3d(Math.Round(ds.X), Math.Round(ds.Y), Math.Round(ds.Z)))).Length;
+                var reference = Enumerate(h, ds, (int)Math.Ceiling(rounded / cell.MinHeightA) + 2);
+                Near.Absolute(reference.Length, image.DisplacementA.Length, 1e-12, $"d_min ds={ds}");
+                var n = image.ImageShift;
+                if (Math.Max(Math.Abs(n.X - Math.Round(ds.X)), Math.Max(Math.Abs(n.Y - Math.Round(ds.Y)), Math.Abs(n.Z - Math.Round(ds.Z)))) >= 2) farFromRounding++;
+            }
+        }
+        Assert.True(farFromRounding > 0, "no sample needed an image two or more cells away from component rounding");
+    }
+
+    [Fact] // 261216Cl 追加 (M1d)
+    public void MinimumImageSearchLimit()
+    {
+        // 上限 (10⁵ 候補) を超える歪んだセル (幅 ≈ 0.035〜0.05、Δs = (½, ½, ½) で 85 × 60 × 60 ≈ 3×10⁵ 候補) は例外。
+        // 上限が無くても数ミリ秒で終わる大きさにして、上限を外す誤りが試験の停止でなく失敗で見えるようにする
+        Assert.Equal(100_000, Cell.MaxCandidates);
+        var skewed = Cell.Create(Matrix3d.FromColumns(new(1, 0, 0), new(1, 0.05, 0), new(1, 0, 0.05)));
+        Assert.Throws<InvalidOperationException>(() => skewed.NearestImage(new Vec3d(0.5, 0.5, 0.5)));
+        // 候補の数の積が long を超えるほど歪んだセル (幅 ≈ 1.5×10⁻⁶ で各方向 10⁶ 程度)。以前は積が桁あふれして上限を素通りし、
+        // 事実上終わらない探索に入った (codex2 I3-D R01・I3-P P02)。いまは上限で例外
+        var thin = Cell.Create(Matrix3d.FromColumns(new(1, 0, 0), new(1, 1.5e-6, 0), new(1, 0, 1.5e-6)));
+        Assert.Throws<InvalidOperationException>(() => thin.NearestImage(new Vec3d(0.5, 0.5, 0.5)));
+    }
+
+    [Fact] // 261216Cl 追加 (M1d)
+    public void GeneralCellTieIsAntisymmetric()
+    {
+        // 一般のセルで最小像が 2 つある (等距離) とき、対を入れ替えると変位と番号の符号がそのまま反転する (codex2 I3-D R07・I3-P P06 の例)
+        foreach (var h in new[]
+        {
+            Matrix3d.FromColumns(new(8, 4, 0), new(4, 8, 0), new(0, 0, 12)), // I3-P: 最短は (2, −2, 0) と (−2, 2, 0)
+            Matrix3d.FromColumns(new(8, 0, 0), new(4, 8, 0), new(0, 0, 8)), // I3-D: 最短は (2, −4, 0) と (−2, 4, 0)
+        })
+        {
+            var cell = Cell.Create(h);
+            var ds = new Vec3d(0.5, 0.5, 0);
+            var forward = cell.NearestImage(ds);
+            var backward = cell.NearestImage(-ds);
+            Assert.True((forward.DisplacementA + backward.DisplacementA).Length <= 1e-14, $"{forward.DisplacementA} vs {backward.DisplacementA}");
+            Assert.Equal(new Int3(-forward.ImageShift.X, -forward.ImageShift.Y, -forward.ImageShift.Z), backward.ImageShift);
+            Near.Absolute(Enumerate(h, ds, 3).Length, forward.DisplacementA.Length, 1e-14, "tie length");
+        }
+    }
+
+    [Fact] // 261216Cl 追加
     public void RotatedOrthogonalCell()
     {
         // 一辺 8 の立方セルを z 軸の周りに 45° 回す。Δs = (0.9, 0, 0) の最小像は 0.8 (X2-P §1.1 ①)。
@@ -181,7 +247,7 @@ public class CellTests
         }
     }
 
-    [Fact]
+    [Fact] // 261216Cl 追加
     public void AxisAlignedTieIsAntisymmetric()
     {
         // ちょうど半周期 (等距離の像が 2 つ) でも、対を入れ替えれば符号が反転する (Math.Round は奇関数)
@@ -195,7 +261,7 @@ public class CellTests
         }
     }
 
-    [Fact]
+    [Fact] // 261216Cl 追加
     public void WrappingPreservesImages()
     {
         var random = new Random(261219);
@@ -236,7 +302,7 @@ public class CellTests
         Near.Absolute(0.16, (tri.ToCartesian(moved + crossed.AsVec3d) - tri.ToCartesian(S11)).Length, 1e-14, "true displacement");
     }
 
-    [Fact]
+    [Fact] // 261216Cl 追加
     public void NegativeAndMultipleBoundaryCrossing()
     {
         // 負の側は floor (ゼロ方向へ切り捨てない)
@@ -265,7 +331,7 @@ public class CellTests
         static Int3 Image(Vec3d s) { Cell.WrapFractional(s, out var image); return image; }
     }
 
-    [Fact]
+    [Fact] // 261216Cl 追加
     public void InvalidCellRejected()
     {
         Assert.Throws<ArgumentException>(() => Cell.Create(Matrix3d.Diagonal(double.NaN, 1, 1)));

@@ -6,29 +6,29 @@ namespace ReciPro.Atomistics.Model;
 /// 幾何として正しいかだけを見る。力場のカットオフとの条件 (2·r_list &lt; min h) は、力場の側が検査する</summary>
 public sealed class Cell
 {
-    /// <summary>セル行列 [a b c] (Å)</summary>
+    /// <summary>261216Cl 追加: セル行列 [a b c] (Å)</summary>
     public Matrix3d H { get; }
 
-    /// <summary>H⁻¹ (直交座標 → 分率座標)</summary>
+    /// <summary>261216Cl 追加: H⁻¹ (直交座標 → 分率座標)</summary>
     public Matrix3d InverseH { get; }
 
-    /// <summary>体積 det H (Å³)</summary>
+    /// <summary>261216Cl 追加: 体積 det H (Å³)</summary>
     public double VolumeA3 { get; }
 
-    /// <summary>3 方向の面間の幅 (hₐ, h_b, h_c) (Å)</summary>
+    /// <summary>261216Cl 追加: 3 方向の面間の幅 (hₐ, h_b, h_c) (Å)</summary>
     public Vec3d HeightsA { get; }
 
-    /// <summary>面間の幅の最小値 (Å)。周期像の数え漏れが無い条件 2·r_list &lt; min(h) に使う</summary>
+    /// <summary>261216Cl 追加: 面間の幅の最小値 (Å)。周期像の数え漏れが無い条件 2·r_list &lt; min(h) に使う</summary>
     public double MinHeightA => Math.Min(HeightsA.X, Math.Min(HeightsA.Y, HeightsA.Z));
 
-    /// <summary>a・b・c がそれぞれ x・y・z 軸に沿う (H が対角)。直交座標の成分ごとに Δx − L·round(Δx/L) とする近道 (力の核で使う) はこのときだけ正しい。
+    /// <summary>261216Cl 追加: a・b・c がそれぞれ x・y・z 軸に沿う (H が対角)。直交座標の成分ごとに Δx − L·round(Δx/L) とする近道 (力の核で使う) はこのときだけ正しい。
     /// ⚠ 直交セルでも軸が回っていれば false (回した立方セルに直交座標の成分ごとの近道を使うと誤る。分率座標の丸めなら直交セルで正しい)</summary>
     public bool IsAxisAligned { get; }
 
-    Cell(Matrix3d h, Matrix3d inverse, double volume, Vec3d heights)
+    /// <summary>261216Cl 追加 (M1d で軸に沿うかを引数にした。Create で 1 回だけ判定し、幅と逆行列の作り方もそれで変える): 値の検査は <see cref="Create"/> が済ませる</summary>
+    Cell(Matrix3d h, Matrix3d inverse, double volume, Vec3d heights, bool axisAligned)
     {
-        (H, InverseH, VolumeA3, HeightsA) = (h, inverse, volume, heights);
-        IsAxisAligned = h.M01 == 0 && h.M02 == 0 && h.M10 == 0 && h.M12 == 0 && h.M20 == 0 && h.M21 == 0;
+        (H, InverseH, VolumeA3, HeightsA, IsAxisAligned) = (h, inverse, volume, heights, axisAligned); // 261216Cl 変更 (M1d)
     }
 
     /// <summary>261216Cl 追加: セル行列からセルを作る。非有限・体積が 0 以下 (特異・左手系)・ほぼ特異は例外。
@@ -39,12 +39,16 @@ public sealed class Cell
         var volume = h.Determinant;
         if (!(volume > 0 && double.IsFinite(volume))) throw new ArgumentException($"Cell volume must be positive and finite (right-handed); det H = {volume}.", nameof(h));
         Vec3d a = h.Column0, b = h.Column1, c = h.Column2;
-        var heights = new Vec3d(volume / Vec3d.Cross(b, c).Length, volume / Vec3d.Cross(c, a).Length, volume / Vec3d.Cross(a, b).Length);
+        // 261216Cl 変更 (M1d): H が対角なら、幅は軸の長さそのもの、逆行列は各成分の逆数にする。V/‖b×c‖ は丸めで 1 ulp ずれることがあり
+        // (diag(5, 6.1, 8.5) で hₐ = 5.000000000000001)、力場の厳密な条件 2·r_c < min h の等号を通してしまっていた (codex2 I3-D R05・I3-P P04)
+        var aligned = h.M01 == 0 && h.M02 == 0 && h.M10 == 0 && h.M12 == 0 && h.M20 == 0 && h.M21 == 0;
+        var heights = aligned ? new Vec3d(Math.Abs(h.M00), Math.Abs(h.M11), Math.Abs(h.M22))
+            : new Vec3d(volume / Vec3d.Cross(b, c).Length, volume / Vec3d.Cross(c, a).Length, volume / Vec3d.Cross(a, b).Length); // 261216Cl 変更 (M1d)
         var longest = Math.Max(a.Length, Math.Max(b.Length, c.Length));
         if (!(heights.IsFinite && Math.Min(heights.X, Math.Min(heights.Y, heights.Z)) >= 1e-6 * longest)) throw new ArgumentException("Cell is nearly singular.", nameof(h));
-        var inverse = h.Inverse();
+        var inverse = aligned ? Matrix3d.Diagonal(1 / h.M00, 1 / h.M11, 1 / h.M22) : h.Inverse(); // 261216Cl 変更 (M1d)
         if (!inverse.IsFinite) throw new ArgumentException("Cell matrix has no finite inverse.", nameof(h));
-        return new Cell(h, inverse, volume, heights);
+        return new Cell(h, inverse, volume, heights, aligned); // 261216Cl 変更 (M1d)
     }
 
     /// <summary>261216Cl 追加: 等方に伸縮したセル (H′ = s·H)。逆行列と体積も作り直す</summary>
@@ -54,10 +58,10 @@ public sealed class Cell
         return Create(scale * H);
     }
 
-    /// <summary>分率座標 → 直交座標 (Å)</summary>
+    /// <summary>261216Cl 追加: 分率座標 → 直交座標 (Å)</summary>
     public Vec3d ToCartesian(in Vec3d fractional) => H * fractional;
 
-    /// <summary>直交座標 (Å) → 分率座標</summary>
+    /// <summary>261216Cl 追加: 直交座標 (Å) → 分率座標</summary>
     public Vec3d ToFractional(in Vec3d cartesian) => InverseH * cartesian;
 
     /// <summary>261216Cl 追加: 分率座標を [0, 1)³ に折り返す。s = 折り返した値 + image (image は整数の周期像の番号)。
@@ -81,40 +85,51 @@ public sealed class Cell
         }
     }
 
-    /// <summary>周期像の番号として受ける分率座標の大きさの上限 (int の範囲を十分に下回る。超えたら黙って桁あふれさせずに例外)</summary>
+    /// <summary>261216Cl 追加: 周期像の番号として受ける分率座標の大きさの上限 (int の範囲を十分に下回る。超えたら黙って桁あふれさせずに例外)</summary>
     const double MaxImage = 1 << 30;
+
+    /// <summary>261216Cl 追加 (M1d): 一般のセルの最小像の探索で調べる候補の数の上限。超えるほど歪んだセルは例外 (黙って誤った像を返さない)</summary>
+    internal const int MaxCandidates = 100_000;
 
     /// <summary>261216Cl 追加: 分率座標の差 Δs の最小像。戻り値の DisplacementA = H·(Δs − ImageShift) が、全ての整数 n のうち長さが最小のもの。
     /// 軸に平行なセルは成分ごとの丸めで厳密に決まる。それ以外は、まず成分ごとの丸めで候補の長さ d を得て、
     /// それより近い像の n が満たす |Δsₖ − nₖ| ≤ d/hₖ の範囲 (端は丸めで内側へ切らないよう少し広げる) を全部調べる (三斜晶でも正しい。H⁻¹ の第 k 行の長さが 1/hₖ のため)。
     /// 丸めは Math.Round (偶数への丸め) で、Δs → −Δs に対して奇関数なので、軸に平行なセルでは対を入れ替えると変位の符号がそのまま反転する。
     /// 等距離の像が複数あるときは丸めの候補を残し、次に列挙の先のものを残す (決定的)。等距離が起きるのは距離が min(h)/2 以上のときだけで、
-    /// 力場はその距離を使わない (2·r_list &lt; min h のため)</summary>
+    /// 力場はその距離を使わない (2·r_list &lt; min h のため)。
+    /// 261216Cl 追加 (M1d): 一般のセルでも Δs → −Δs で変位と番号の符号がそのまま反転するよう、Δs の最初の非ゼロ成分が正になる向きで探し、最後に符号を戻す
+    /// (等距離の像があっても対の入れ替えに反対称。codex2 I3-D R07・I3-P P06)。軸に平行なセルでは符号を戻した結果が従来とビットまで同じ。
+    /// ⚠ 力場の内側のループには使わない: カットオフのある力場は成分ごとの丸めで足りる (<see cref="Forces.LennardJonesTS"/> の説明)。これは距離の測定・解析用</summary>
     public MinimumImage NearestImage(in Vec3d deltaFractional)
     {
         if (!deltaFractional.IsFinite) throw new ArgumentException("Fractional displacement is not finite.", nameof(deltaFractional));
         if (!(Math.Abs(deltaFractional.X) < MaxImage && Math.Abs(deltaFractional.Y) < MaxImage && Math.Abs(deltaFractional.Z) < MaxImage))
             throw new ArgumentOutOfRangeException(nameof(deltaFractional), deltaFractional, "Fractional displacement is too large.");
-        var n0 = new Int3((int)Math.Round(deltaFractional.X), (int)Math.Round(deltaFractional.Y), (int)Math.Round(deltaFractional.Z));
-        var best = new MinimumImage(H * (deltaFractional - n0.AsVec3d), n0);
-        if (IsAxisAligned) return best;
+        // 261216Cl 変更 (M1d): 向きをそろえた ds で探す
+        var flip = deltaFractional.X < 0 || (deltaFractional.X == 0 && (deltaFractional.Y < 0 || (deltaFractional.Y == 0 && deltaFractional.Z < 0)));
+        var ds = flip ? -deltaFractional : deltaFractional;
+        var n0 = new Int3((int)Math.Round(ds.X), (int)Math.Round(ds.Y), (int)Math.Round(ds.Z));
+        var best = new MinimumImage(H * (ds - n0.AsVec3d), n0);
+        if (IsAxisAligned) return flip ? new MinimumImage(-best.DisplacementA, new Int3(-n0.X, -n0.Y, -n0.Z)) : best;
 
         var bestD2 = best.DisplacementA.LengthSquared;
         var reach = Math.Sqrt(bestD2) * (1 + 1e-12); // 端を丸めで内側へ切らない (広げすぎても候補が増えるだけ)
-        var (lo0, hi0) = Range(deltaFractional.X, reach / HeightsA.X);
-        var (lo1, hi1) = Range(deltaFractional.Y, reach / HeightsA.Y);
-        var (lo2, hi2) = Range(deltaFractional.Z, reach / HeightsA.Z);
-        if ((long)(hi0 - lo0 + 1) * (hi1 - lo1 + 1) * (hi2 - lo2 + 1) > 100_000) throw new InvalidOperationException("Cell is too skewed for the minimum-image search.");
+        var (lo0, hi0) = Range(ds.X, reach / HeightsA.X); // 261216Cl 変更 (M1d)
+        var (lo1, hi1) = Range(ds.Y, reach / HeightsA.Y); // 261216Cl 変更 (M1d)
+        var (lo2, hi2) = Range(ds.Z, reach / HeightsA.Z); // 261216Cl 変更 (M1d)
+        // 261216Cl 変更 (M1d): 3 つの積を long で取ると、long を超えて負に桁あふれし、上限を素通りして事実上終わらない探索に入っていた (codex2 I3-D R01・I3-P P02)。
+        // 各方向の候補数は高々 3×10⁶ ほど (幅の下限 10⁻⁶·最長の軸による) なので、積は Int128 に必ず収まる
+        if ((Int128)(hi0 - lo0 + 1) * (hi1 - lo1 + 1) * (hi2 - lo2 + 1) > MaxCandidates) throw new InvalidOperationException("Cell is too skewed for the minimum-image search.");
 
         for (var i = lo0; i <= hi0; i++)
             for (var j = lo1; j <= hi1; j++)
                 for (var k = lo2; k <= hi2; k++)
                 {
-                    var r = H * (deltaFractional - new Vec3d(i, j, k));
+                    var r = H * (ds - new Vec3d(i, j, k)); // 261216Cl 変更 (M1d)
                     var r2 = r.LengthSquared;
                     if (r2 < bestD2) (best, bestD2) = (new MinimumImage(r, new Int3(i, j, k)), r2);
                 }
-        return best;
+        return flip ? new MinimumImage(-best.DisplacementA, new Int3(-best.ImageShift.X, -best.ImageShift.Y, -best.ImageShift.Z)) : best; // 261216Cl 変更 (M1d)
 
         static (int, int) Range(double ds, double w) => ((int)Math.Ceiling(ds - w - 1e-12), (int)Math.Floor(ds + w + 1e-12));
     }

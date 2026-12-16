@@ -5,13 +5,13 @@ namespace ReciPro.Atomistics.Model;
 /// ε は ε/k_B から作る (丸めた ε を原本にしない)。</summary>
 public sealed record LennardJonesScale
 {
-    /// <summary>長さの単位 σ [Å]</summary>
+    /// <summary>261216Cl 追加: 長さの単位 σ [Å]</summary>
     public double SigmaA { get; }
 
-    /// <summary>エネルギーの単位 ε [eV]</summary>
+    /// <summary>261216Cl 追加: エネルギーの単位 ε [eV]</summary>
     public double EpsilonEv { get; }
 
-    /// <summary>質量の単位 m [u]</summary>
+    /// <summary>261216Cl 追加: 質量の単位 m [u]</summary>
     public double MassU { get; }
 
     /// <summary>261216Cl 追加</summary>
@@ -31,18 +31,18 @@ public sealed record LennardJonesScale
     /// τ ≈ 2156.349 fs、ε/σ³ ≈ 41.898 MPa</summary>
     public static LennardJonesScale Argon { get; } = FromEpsilonOverBoltzmann(3.405, 119.8, 39.948);
 
-    /// <summary>時間の単位 τ = σ√(C·m/ε) [fs] (C は <see cref="PhysicalConstants.MassVelocityToEv"/>)</summary>
+    /// <summary>261216Cl 追加: 時間の単位 τ = σ√(C·m/ε) [fs] (C は <see cref="PhysicalConstants.MassVelocityToEv"/>)</summary>
     public double TimeFs => SigmaA * Math.Sqrt(PhysicalConstants.MassVelocityToEv * MassU / EpsilonEv);
 
-    /// <summary>圧力の単位 ε/σ³ [eV/Å³]。圧縮率の単位はこの逆数 σ³/ε [Å³/eV]</summary>
+    /// <summary>261216Cl 追加: 圧力の単位 ε/σ³ [eV/Å³]。圧縮率の単位はこの逆数 σ³/ε [Å³/eV]</summary>
     public double PressureEvPerA3 => EpsilonEv / (SigmaA * SigmaA * SigmaA);
 
-    /// <summary>力の単位 ε/σ [eV/Å]</summary>
+    /// <summary>261216Cl 追加: 力の単位 ε/σ [eV/Å]</summary>
     public double ForceEvPerA => EpsilonEv / SigmaA;
 
-    /// <summary>温度の単位 ε/k_B [K]</summary>
+    /// <summary>261216Cl 追加: 温度の単位 ε/k_B [K]</summary>
     public double TemperatureK => EpsilonEv / PhysicalConstants.BoltzmannEvPerK;
 
-    /// <summary>速度の単位 σ/τ [Å/fs]</summary>
+    /// <summary>261216Cl 追加: 速度の単位 σ/τ [Å/fs]</summary>
     public double VelocityAPerFs => SigmaA / TimeFs;
 }

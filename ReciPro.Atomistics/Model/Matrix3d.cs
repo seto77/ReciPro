@@ -5,15 +5,15 @@ namespace ReciPro.Atomistics.Model;
 /// セル行列は列ベクトルの規約 (H = [a b c]、r = H·s)</summary>
 public readonly record struct Matrix3d
 {
-    public double M00 { get; private init; }
-    public double M01 { get; private init; }
-    public double M02 { get; private init; }
-    public double M10 { get; private init; }
-    public double M11 { get; private init; }
-    public double M12 { get; private init; }
-    public double M20 { get; private init; }
-    public double M21 { get; private init; }
-    public double M22 { get; private init; }
+    public double M00 { get; private init; } // 261216Cl 追加
+    public double M01 { get; private init; } // 261216Cl 追加
+    public double M02 { get; private init; } // 261216Cl 追加
+    public double M10 { get; private init; } // 261216Cl 追加
+    public double M11 { get; private init; } // 261216Cl 追加
+    public double M12 { get; private init; } // 261216Cl 追加
+    public double M20 { get; private init; } // 261216Cl 追加
+    public double M21 { get; private init; } // 261216Cl 追加
+    public double M22 { get; private init; } // 261216Cl 追加
 
     /// <summary>261216Cl 追加: 列ベクトル c0・c1・c2 を並べた行列 [c0 c1 c2]</summary>
     public static Matrix3d FromColumns(Vec3d c0, Vec3d c1, Vec3d c2) => new()
@@ -34,20 +34,20 @@ public readonly record struct Matrix3d
     /// <summary>261216Cl 追加: 対角行列</summary>
     public static Matrix3d Diagonal(double d0, double d1, double d2) => new() { M00 = d0, M11 = d1, M22 = d2 };
 
-    /// <summary>単位行列</summary>
+    /// <summary>261216Cl 追加: 単位行列</summary>
     public static Matrix3d Identity => Diagonal(1, 1, 1);
 
-    /// <summary>第 0 列 (セル行列なら a 軸)</summary>
+    /// <summary>261216Cl 追加: 第 0 列 (セル行列なら a 軸)</summary>
     public Vec3d Column0 => new(M00, M10, M20);
-    /// <summary>第 1 列 (セル行列なら b 軸)</summary>
+    /// <summary>261216Cl 追加: 第 1 列 (セル行列なら b 軸)</summary>
     public Vec3d Column1 => new(M01, M11, M21);
-    /// <summary>第 2 列 (セル行列なら c 軸)</summary>
+    /// <summary>261216Cl 追加: 第 2 列 (セル行列なら c 軸)</summary>
     public Vec3d Column2 => new(M02, M12, M22);
 
-    /// <summary>行列式</summary>
+    /// <summary>261216Cl 追加: 行列式</summary>
     public double Determinant => M00 * (M11 * M22 - M12 * M21) - M01 * (M10 * M22 - M12 * M20) + M02 * (M10 * M21 - M11 * M20);
 
-    /// <summary>転置</summary>
+    /// <summary>261216Cl 追加: 転置</summary>
     public Matrix3d Transpose() => FromColumns(new(M00, M01, M02), new(M10, M11, M12), new(M20, M21, M22));
 
     /// <summary>261216Cl 追加: 逆行列 (余因子 / 行列式)。行列式が 0 や非有限なら例外</summary>
@@ -64,17 +64,17 @@ public readonly record struct Matrix3d
         };
     }
 
-    /// <summary>9 成分とも有限か</summary>
+    /// <summary>261216Cl 追加: 9 成分とも有限か</summary>
     public bool IsFinite => double.IsFinite(M00) && double.IsFinite(M01) && double.IsFinite(M02)
         && double.IsFinite(M10) && double.IsFinite(M11) && double.IsFinite(M12)
         && double.IsFinite(M20) && double.IsFinite(M21) && double.IsFinite(M22);
 
-    public static Vec3d operator *(Matrix3d m, Vec3d v) => new(
+    public static Vec3d operator *(Matrix3d m, Vec3d v) => new( // 261216Cl 追加
         m.M00 * v.X + m.M01 * v.Y + m.M02 * v.Z,
         m.M10 * v.X + m.M11 * v.Y + m.M12 * v.Z,
         m.M20 * v.X + m.M21 * v.Y + m.M22 * v.Z);
 
-    public static Matrix3d operator *(Matrix3d a, Matrix3d b) => FromColumns(a * b.Column0, a * b.Column1, a * b.Column2);
+    public static Matrix3d operator *(Matrix3d a, Matrix3d b) => FromColumns(a * b.Column0, a * b.Column1, a * b.Column2); // 261216Cl 追加
 
-    public static Matrix3d operator *(double s, Matrix3d m) => FromColumns(s * m.Column0, s * m.Column1, s * m.Column2);
+    public static Matrix3d operator *(double s, Matrix3d m) => FromColumns(s * m.Column0, s * m.Column1, s * m.Column2); // 261216Cl 追加
 }

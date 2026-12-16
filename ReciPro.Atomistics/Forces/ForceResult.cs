@@ -10,11 +10,11 @@ public readonly record struct ForceResult(double PotentialEv, double? VirialEv, 
 /// <summary>261216Cl 追加: 力が評価できない異常の種類</summary>
 public enum ForceFailureKind
 {
-    /// <summary>座標が非有限</summary>
+    /// <summary>261216Cl 追加: 座標が非有限</summary>
     NonFiniteInput,
-    /// <summary>二原子の距離がゼロ (周期像の上で重なる)</summary>
+    /// <summary>261216Cl 変更 (M1d): 二原子が重なる (周期像の上も含む)。LJ では r &lt; <see cref="LennardJonesTS.OverlapDistanceInSigma"/>·σ。Value は r² (Å²)</summary>
     Overlap,
-    /// <summary>距離・U・W・力が非有限になった</summary>
+    /// <summary>261216Cl 追加: 距離・U・W・力が非有限になった</summary>
     NonFiniteResult,
 }
 
@@ -22,8 +22,8 @@ public enum ForceFailureKind
 /// 原子の添字が分からないときは -1</summary>
 public sealed class ForceEvaluationException(ForceFailureKind kind, int atom, int otherAtom, double value, string message) : Exception(message)
 {
-    public ForceFailureKind Kind { get; } = kind;
-    public int Atom { get; } = atom;
-    public int OtherAtom { get; } = otherAtom;
-    public double Value { get; } = value;
+    public ForceFailureKind Kind { get; } = kind; // 261216Cl 追加
+    public int Atom { get; } = atom; // 261216Cl 追加
+    public int OtherAtom { get; } = otherAtom; // 261216Cl 追加
+    public double Value { get; } = value; // 261216Cl 追加
 }

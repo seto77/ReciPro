@@ -4,7 +4,7 @@ namespace ReciPro.Atomistics.Numerics;
 /// 可変の値型なので、フィールドやローカル変数の実体に対して Add を呼ぶ (readonly の文脈や値のコピーに対して呼ばない)</summary>
 internal struct CompensatedSum
 {
-    double sum, compensation;
+    double sum, compensation; // 261216Cl 追加
 
     /// <summary>261216Cl 追加: 1 項を足す</summary>
     public void Add(double x)
@@ -14,6 +14,6 @@ internal struct CompensatedSum
         sum = t;
     }
 
-    /// <summary>補償した和</summary>
+    /// <summary>261216Cl 追加: 補償した和</summary>
     public readonly double Value => sum + compensation;
 }

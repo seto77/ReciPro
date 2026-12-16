@@ -53,7 +53,8 @@ jobs:
       #   単位・力・積分などの短い独立検査だけを毎回走らせ、長い試験 (Category=LongRunning) は外す。
       #   本体の restore にこの試験は入らないので、--no-restore / --no-build は付けない
       - name: Test (ReciPro.Atomistics, managed)
-        timeout-minutes: 3
+        # timeout-minutes: 3 // 261216Cl 変更前
+        timeout-minutes: 5 # 261216Cl 変更 (M1d): 試験は 1 秒足らずだが、この段は restore と試験のビルドも含むので余裕を持たせる
         run: dotnet test ReciPro.Atomistics.Tests\ReciPro.Atomistics.Tests.csproj -c Release --filter "Category!=LongRunning" --logger "trx;LogFileName=atomistics-tests.trx" --results-directory TestResults
 
       # 261118Cl 追加 (作者決定 2026-11-18「動力学計算の最小の独立検査を公開の tests にも置く」): Crystallography の xUnit を走らせる
