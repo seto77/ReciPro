@@ -1,7 +1,9 @@
 namespace ReciPro.Atomistics.Dynamics;
 
+// /// <summary>261216Cl 追加 (M2c): 1 歩の段 (codex2 X2-D §1.2 の 13 段の番号をそのまま値にする)。NVE で動くのは 1・3・6・7・8・9・11・12。
+// /// 2・10 (CSVR) は M3 で足した (熱浴が有効なときだけ動く)、4・5 (SCR の圧力と体積) は M4、13 (観測・保存) は M5 で足す</summary> // 261216Cl 変更前 (M4)
 /// <summary>261216Cl 追加 (M2c): 1 歩の段 (codex2 X2-D §1.2 の 13 段の番号をそのまま値にする)。NVE で動くのは 1・3・6・7・8・9・11・12。
-/// 2・10 (CSVR) は M3 で足した (熱浴が有効なときだけ動く)、4・5 (SCR の圧力と体積) は M4、13 (観測・保存) は M5 で足す</summary>
+/// 2・10 (CSVR) は M3 で足した (熱浴が有効なときだけ動く)。4・5 (SCR の圧力と体積) は M4 で足した (圧力浴が有効なときだけ動く)。13 (観測・保存) は M5 で足す</summary>
 public enum StepStage
 {
     /// <summary>261216Cl 追加 (M2c): 1. 試行を始める (試行用の条件と乱数の準備。確定は段 12。NVE には無い。261216Cl 変更 (I14-D §7): 以前は「条件と乱数の確定」)</summary>
@@ -10,7 +12,11 @@ public enum StepStage
     FirstThermostat = 2,
     /// <summary>261216Cl 追加 (M2c): 3. 古い力 Fⁿ で半キック</summary>
     FirstHalfKick = 3,
-    /// <summary>261216Cl 追加 (M2c): 6. 位置を進めて折り返し、整数の像を足す</summary>
+    /// <summary>261216Cl 追加 (M4): 4. 圧力浴の圧力 Pʰ = (2Kʰ + Wⁿ)/(3Vⁿ) (古いセル・古い W)</summary>
+    BarostatPressure = 4,
+    /// <summary>261216Cl 追加 (M4): 5. 圧力浴の体積の提案 (SCR。系列 2 の正規乱数 1 つ)</summary>
+    BarostatVolume = 5,
+    /// <summary>261216Cl 追加 (M2c): 6. 位置を進めて折り返し、整数の像を足す。261216Cl 追加 (M4): 圧力浴が有効ならセルを s 倍し、位置を s·r + A·Δt·vʰ、速度を vʰ/s にしてから新しいセルで折り返す</summary>
     Drift = 6,
     /// <summary>261216Cl 追加 (M2c): 7. 近接情報の準備 (要れば作り直し)</summary>
     Neighbors = 7,
@@ -37,6 +43,16 @@ public enum StepFailureKind
     /// 261216Cl 追加 (I17-D D47): 倍率は計算できても、倍率を掛けた速度から求め直した K が式の K′ と合わない (精度の喪失) ときもこれ (Value に速度からの K)。
     /// K が非有限なら <see cref="NonFiniteState"/></summary>
     ThermostatUndefined,
+    /// <summary>261216Cl 追加 (M4): 圧力浴の体積の提案が定まらない (段 5): 係数が 0 (目標温度・τ_p・κ・Δt の組で a・b が 0 に落ちた)、y′ = √V + Δy ≤ 0、倍率 s・体積が 0 に落ちた。
+    /// Value にその値。非有限なら <see cref="NonFiniteState"/>。乱数は引き直さない (同じ n からやり直せば同じ失敗になる)</summary>
+    BarostatUndefined,
+    /// <summary>261216Cl 追加 (M4): 伸縮したセルを作れない、または作ったセルの体積が提案 V′ = (y + Δy)² と相対 10⁻¹² より大きく違う (悪条件のセルの行列式。codex2 I20-P P71)、3V′ が非有限 (段 6)。Value にセルの体積 (作れなければ倍率)</summary>
+    CellUpdateFailed,
+    /// <summary>261216Cl 追加 (M4): 縮んだセルの幅が力場の届く距離に足りない (段 7。Value にその距離 Å)。最小像の条件 (<see cref="Model.RoundingImage"/>) で判定する</summary>
+    CellTooSmallForForces,
+    /// <summary>261216Cl 追加 (M4): 縮んだセルの幅が、力場の距離には足りるが近接リストの半径 (カットオフ + skin) には足りない (段 7。Value にリストの半径 Å)。
+    /// 全対の評価へ退避する道は後の段で (codex2 I20-D D63)</summary>
+    CellTooSmallForNeighborList,
 }
 
 /// <summary>261216Cl 追加 (M2c): 確定できなかった 1 歩の記録。完成状態は試行の前 (n) のまま。

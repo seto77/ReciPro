@@ -16,4 +16,15 @@ internal static class StableMath
         //return um1 * x / Math.Log(u); // 261216Cl 変更前 (I16-D D44: x = 705 で積が先にあふれて ∞)
         return um1 * (x / Math.Log(u));
     }
+
+    /// <summary>261216Cl 追加 (M4、codex2 I20-P P69 §1.3): ln(1 + x) (Kahan の方法: u = 1 + x が 1 なら x、ほかは ln u·(x / (u − 1)))。
+    /// u − 1 の丸めの誤差を ln u が同じ割合で持つので打ち消し合い、Math.Log が 1 ulp ほどなら数 ulp。.NET の double.LogP1 は Math.Log(x + 1) そのもので、小さい x では桁落ちする。
+    /// x = −1 は −∞、x &lt; −1 と NaN は NaN、+∞ は +∞</summary>
+    public static double LogP1(double x)
+    {
+        var u = 1 + x;
+        if (u == 1) return x;
+        if (double.IsPositiveInfinity(u)) return u;
+        return Math.Log(u) * (x / (u - 1));
+    }
 }

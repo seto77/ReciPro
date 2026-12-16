@@ -36,4 +36,38 @@ public class StableMathTests
         Assert.True(double.IsNaN(StableMath.ExpM1(double.NaN)));
         Assert.Equal(5e-324, StableMath.ExpM1(5e-324));
     }
+
+    /// <summary>261216Cl 追加 (M4、codex2 I20-P P69 §1.3): 安定な log1p。参照値は mpmath (50 桁)。許容は相対 8u (I20-P の初期の許容)</summary>
+    [Theory]
+    [InlineData(1e-18, 1.000000000000000071e-18)]
+    [InlineData(-1e-18, -1.000000000000000072e-18)]
+    [InlineData(1e-12, 9.9999999999949997989e-13)]
+    [InlineData(-1e-12, -1.0000000000004999799e-12)]
+    [InlineData(1e-8, 9.9999999500000005426e-9)]
+    [InlineData(-1e-8, -1.0000000050000000543e-8)]
+    [InlineData(0.002, 0.0019980026626730560598)]
+    [InlineData(-0.002, -0.0020020026706730773934)]
+    [InlineData(-0.5, -0.69314718055994530942)]
+    [InlineData(-0.9999999999999998, -36.04365338911715609)] // −1 + 2⁻⁵²
+    [InlineData(3.0, 1.3862943611198906188)]
+    [InlineData(1e300, 690.77552789821370526)]
+    public void LogP1IsAccurate(double x, double expected)
+    {
+        var actual = StableMath.LogP1(x);
+        var error = Math.Abs(actual - expected) / Math.Abs(expected);
+        Assert.True(error <= 8 * Math.Pow(2, -53), $"log1p({x:R}) = {actual:R}, expected {expected:R}, relative error {error:E3}");
+    }
+
+    /// <summary>261216Cl 追加 (M4): log1p の端 (−1 は −∞、−1 より小さい・NaN は NaN、+∞ は +∞、極小はそのまま)</summary>
+    [Fact]
+    public void LogP1Limits()
+    {
+        Assert.Equal(0.0, StableMath.LogP1(0));
+        Assert.Equal(double.NegativeInfinity, StableMath.LogP1(-1));
+        Assert.True(double.IsNaN(StableMath.LogP1(-2)));
+        Assert.True(double.IsNaN(StableMath.LogP1(double.NaN)));
+        Assert.Equal(double.PositiveInfinity, StableMath.LogP1(double.PositiveInfinity));
+        Assert.Equal(5e-324, StableMath.LogP1(5e-324));
+        Assert.Equal(-5e-324, StableMath.LogP1(-5e-324));
+    }
 }

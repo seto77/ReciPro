@@ -62,12 +62,13 @@ internal readonly struct RoundingImage
         if (!(radiusA > 0 && double.IsFinite(radiusA))) throw new ArgumentOutOfRangeException(paramName ?? nameof(radiusA), radiusA, "Radius must be positive and finite.");
         // 261216Cl 追加 (I6): 負の値 (−∞ を含む) は呼び出し側の誤り。NaN と +∞ は座標から測った値として下の「遠すぎる」で拒む (codex2 I6-D・I6-P)
         if (atomFractionalMax < 0) throw new ArgumentOutOfRangeException(nameof(atomFractionalMax), atomFractionalMax, "Largest fractional coordinate must not be negative.");
-        var eta = 2 * cell.InverseResidual;
-        var span = Math.Max(1, 2 * atomFractionalMax / (1 - eta)) * (1 + 4 * Cell.RoundingUnit);
-        var error = eta * span;
+        //var eta = 2 * cell.InverseResidual;
+        //var span = Math.Max(1, 2 * atomFractionalMax / (1 - eta)) * (1 + 4 * Cell.RoundingUnit);
+        //var error = eta * span; // 261216Cl 変更前 (M4: Margins へ移した。積分器の幅の判定 Fits と同じ式を使う)
+        var (span, error, reach) = Margins(cell, radiusA, atomFractionalMax);
         if (!(error < 0.5))
             throw new ArgumentException($"Positions are too far from the cell to determine periodic images reliably (largest fractional coordinate {atomFractionalMax}); wrap the positions into the cell.", paramName);
-        var reach = radiusA * (1 + WidthMargin) + 64 * Cell.RoundingUnit * cell.LongestAxisA * span;
+        //var reach = radiusA * (1 + WidthMargin) + 64 * Cell.RoundingUnit * cell.LongestAxisA * span; // 261216Cl 変更前 (M4: Margins へ移した)
         DistanceErrorBoundA = radiusA * WidthMargin + 64 * Cell.RoundingUnit * cell.LongestAxisA * span; // 261216Cl 追加 (M2a)
         if (!(2 * reach < cell.SafeMinHeightA))
             throw new ArgumentException($"Cell is too small for the interaction range: 2 x (r = {radiusA} A + rounding margin {reach - radiusA} A) must be less than the smallest plane spacing (lower bound {cell.SafeMinHeightA} A). The margin grows with the largest fractional coordinate ({atomFractionalMax}); wrap the positions into the cell if it is large.", paramName);
@@ -78,6 +79,23 @@ internal readonly struct RoundingImage
         (h, inverse) = (cell.H, cell.InverseH);
         (lx, ly, lz) = (h.M00, h.M11, h.M22);
         (ilx, ily, ilz) = (inverse.M00, inverse.M11, inverse.M22); // 軸に沿うセルの B は各成分の逆数 (Cell.Create)
+    }
+
+    /// <summary>261216Cl 追加 (M4): コンストラクタが例外なしに通るか (像の精度 η·S &lt; ½ と幅 2·reach &lt; 幅の下限) だけを判定する。
+    /// 積分器が、縮んだセルの幅の不足を力場・近接リストの ArgumentException (ほかの誤りと区別できない) でなく数値の失敗として先に報告するため (codex2 I20-D D63)。
+    /// atomFractionalMax について単調 (大きい値で通れば小さい値でも通る) なので、上限を渡して判定してよい。radiusA は正で有限 (呼び出し側が保証)</summary>
+    internal static bool Fits(Cell cell, double radiusA, double atomFractionalMax)
+    {
+        var (_, error, reach) = Margins(cell, radiusA, atomFractionalMax);
+        return error < 0.5 && 2 * reach < cell.SafeMinHeightA;
+    }
+
+    /// <summary>261216Cl 追加 (M4、コンストラクタから移した): 分率の差の大きさの上限 S (span)、像の誤差 η·S (error)、丸めの余裕を含む半径 reach</summary>
+    static (double Span, double Error, double Reach) Margins(Cell cell, double radiusA, double atomFractionalMax)
+    {
+        var eta = 2 * cell.InverseResidual;
+        var span = Math.Max(1, 2 * atomFractionalMax / (1 - eta)) * (1 + 4 * Cell.RoundingUnit);
+        return (span, eta * span, radiusA * (1 + WidthMargin) + 64 * Cell.RoundingUnit * cell.LongestAxisA * span);
     }
 
     /// <summary>261216Cl 追加 (M1e): 直交座標の差 (dx, dy, dz) を、選んだ像の変位に置き換える</summary>

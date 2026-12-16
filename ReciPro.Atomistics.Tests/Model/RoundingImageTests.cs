@@ -294,4 +294,31 @@ public class RoundingImageTests
         _ = new RoundingImage(ill, 2, 5000);
         Assert.Throws<ArgumentException>(() => new RoundingImage(ill, 2, 1e4));
     }
+
+    /// <summary>261216Cl 追加 (M4): 積分器が縮んだセルの幅を先に判定する <see cref="RoundingImage.Fits"/> は、コンストラクタが例外なしに通るときにだけ true。
+    /// 幅の境目 (余裕 10⁻¹² と丸めの項の内側・外側) と、座標が遠すぎる側の境目で照合する (余裕を落とした判定は境目のすぐ内側で食い違う)</summary>
+    [Fact]
+    public void FitsAgreesWithTheConstructor()
+    {
+        var cubic = Cell.Create(Matrix3d.Diagonal(10, 10, 10));
+        var ill = Cell.Create(IllConditioned);
+        foreach (var (cell, fractional) in new[] { (cubic, 1.0), (cubic, 1 + 1e-14), (cubic, 300.0), (ill, 1.0), (ill, 5000.0), (ill, 1e4) })
+            foreach (var relative in new[] { 0.99, 1 - 1e-11, 1 - 2e-12, 1 - 1e-12, 1 - 5e-13, 1 - 1e-13, 1.0, 1.01 })
+            {
+                var radius = 0.5 * cell.SafeMinHeightA * relative;
+                bool constructs;
+                try
+                {
+                    _ = new RoundingImage(cell, radius, fractional);
+                    constructs = true;
+                }
+                catch (ArgumentException)
+                {
+                    constructs = false;
+                }
+                Assert.True(constructs == RoundingImage.Fits(cell, radius, fractional), $"cell {cell.SafeMinHeightA}, a {fractional}, r/(h/2) {relative}: constructor {constructs}");
+            }
+        Assert.True(RoundingImage.Fits(cubic, 4.999999999, 1));
+        Assert.False(RoundingImage.Fits(cubic, 0.5 * (10 - 1e-11), 1)); // 2r < h でも余裕 10⁻¹² の内側
+    }
 }

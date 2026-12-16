@@ -7,13 +7,20 @@ using ReciPro.Atomistics.Numerics;
 namespace ReciPro.Atomistics.Dynamics;
 
 /// <summary>261216Cl 追加 (M2c): 完成状態 n から完成状態 n + 1 までの 1 歩を全部持つ積分器 (codex2 I1-D §3.6・X2-D §1.2 の 13 段)。固定セルの velocity Verlet (NVE) に、
-/// M3 で熱浴 (CSVR、段 2・10。<see cref="ThermostatConditions"/> を渡したときだけ) を足した。SCR (段 4〜6 のセルの伸縮) は M4 で、同じ順序の中に足す (NVE・NVT・NPT で別の積分ループを作らない)。
+/// M3 で熱浴 (CSVR、段 2・10。<see cref="ThermostatConditions"/> を渡したときだけ) を足した。M4 で圧力浴 (等方の SCR、段 4〜6。<see cref="BarostatConditions"/> を渡したときだけ) を、
+/// 同じ順序の中に足した (NVE・NVT・NPT で別の積分ループを作らない)。
+///
+/// 圧力浴 (M4、codex2 I20-D・I20-P): 段 3 の後の Kʰ と古いセル・古い W から Pʰ (段 4)、系列 <see cref="RandomStreams.Barostat"/> の正規乱数 1 つで体積を提案し (段 5、<see cref="ScrBarostat"/>)、
+/// セルを s 倍・位置を s·r + A·Δt·vʰ・速度を vʰ/s にして新しいセルで折り返す (段 6)。近接リストはセルが変われば作り直す (伸縮での再使用は M4c)。
+/// 圧力浴は熱浴の目標温度を使うので、熱浴なしの圧力浴 (NPH) は拒む。力場は CellChangeSupport が Isotropic か General で W が体積の微分と整合するもの、自由度は 3N − 3 (N ≥ 2) に限る。
+/// 圧力浴の仕事の累計 <see cref="BarostatWorkEv"/> も段 1 で写して段 12 で確定する。有効エネルギーは E + P₀V − Q_T − Q_P (<see cref="EffectiveEnergyEv"/>)、
+/// 条件の変更をまたぐ比較には 1 歩ごとの変化の累計 <see cref="EffectiveEnergyDriftEv"/> を使う。
 ///
 /// 熱浴 (M3): 前後の半歩で速度を α = √(K′/K) 倍する (<see cref="CsvrThermostat"/>)。乱数は系列 <see cref="RandomStreams.Thermostat"/> で、完成状態の側に持つ
 /// (試行の開始で写し、段 12 で一緒に確定する。失敗した歩では乱数も巻き戻る)。条件の変更 (<see cref="SetThermostat"/>) も段 1 で試行に写し、段 12 で確定する。
 /// 熱浴が加えた K の累計 <see cref="ThermostatWorkEv"/> を引いた有効エネルギー <see cref="EffectiveEnergyEv"/> は、積分の誤差だけで漂う (Bussi 2007)。
 ///
-/// 状態: 完成状態と試行の 2 組 (<see cref="StepState"/>: 配列・セル・歩・U・W・K・T・P) を持つ。試行 (段 1〜11) は完成状態を読むだけで、試行の側に書く。
+/// 状態: 完成状態と試行の 2 組 (<see cref="StepState"/>: 配列・セル・歩・U・W・K・T・P) を持つ。セルは段 1 で必ず試行の側へ写す (圧力浴が無効な歩でも。写さないと 2 歩前のセルが確定する。I20-D D60)。試行 (段 1〜11) は完成状態を読むだけで、試行の側に書く。
 /// 段 12 は近接リストの Commit と 2 組の参照の入れ替えだけ (配列の確保・通知・検査を含まない。I13-D D17)。数値の異常では試行の側を捨て (近接リストは Discard)、完成状態は n のまま。
 /// 位置は折り返した直交座標 r (Å) と整数の像 I を分けて持つ (連続の位置 = r + H·I)。力場には折り返した r だけを渡す (遠い座標で像の誤差を育てない。IForceProvider の契約)。
 /// 時刻は足し込まず Step × Δt。
@@ -36,16 +43,23 @@ public sealed class EnsembleStepper
     /// K が正規数でも速度の二乗が先に非正規数になると K の精度が失われ、倍率が狂う (質量 10¹⁶ u・速度 2×10⁻¹⁶² Å/fs で K の誤差 19 %)。通常は数 u の差</summary>
     internal const double ThermostatRescaleTolerance = 1e-10;
 
+    /// <summary>261216Cl 追加 (M4、codex2 I20-P P71): 伸縮したセルの体積 (行列式) と提案の体積 V′ = (y + Δy)² の相対差の上限。
+    /// 悪条件のセルでは H′ = s·H の行列式が s³V から 10⁻⁵ ほどずれ、膨張を求めたのに体積が減る例がある (P71 の反例)。通常のセルでは数 u</summary>
+    internal const double CellVolumeTolerance = 1e-12;
+
     /// <summary>261216Cl 追加 (M2c): 1 回の折り返しで格子ベクトルを引き直す回数の上限 (悪条件のセルで遠い座標は 1 回では収まらない。無条件に繰り返すと面の上で往復して終わらない。I13-P P29)</summary>
     internal const int MaxWrapPasses = 4;
 
     readonly IForceProvider forces; // 261216Cl 追加 (M2c)
     readonly VirialKind virialKind; // 261216Cl 追加 (M2c): 力場の宣言 (W の null と P の有無の検査)
+    readonly CellChangeSupport cellChange; // 261216Cl 追加 (M4): 力場がセルの変形を受けるか (圧力浴を後から有効にするときも検査する。I20-D D66)
+    readonly double? interactionRange; // 261216Cl 追加 (M4): 力場の届く距離 (Å。縮んだセルの幅の判定)
     readonly VerletList? neighbors; // 261216Cl 追加 (M2c): null なら毎歩すべての対
     readonly double[] massesU, halfKick; // 261216Cl 追加 (M2c): 質量 (u) と半キックの係数 kᵢ = Δt/(2C·mᵢ) (Å/fs per eV/Å)
     readonly double kineticPerTemperature; // 261216Cl 追加 (M2c): f·k_B/2 (T = K / これ)
     StepState current, trial; // 261216Cl 追加 (M2c): 完成状態と試行 (段 12 で入れ替える)
     ThermostatConditions? requestedThermostat; // 261216Cl 追加 (M3): 次の歩から使う熱浴の条件 (段 1 で試行に写し、段 12 で確定)
+    BarostatConditions? requestedBarostat; // 261216Cl 追加 (M4): 次の歩から使う圧力浴の条件 (熱浴と同じく段 1 で写し、段 12 で確定)
     bool advancing; // 261216Cl 追加 (I14-D D30): TryAdvance の実行中 (再入すると内側の確定で完成状態と試行が同じ組になる)
 
     /// <summary>261216Cl 追加 (M2c): 原子数 N</summary>
@@ -63,7 +77,7 @@ public sealed class EnsembleStepper
     /// <summary>261216Cl 追加 (M2c): 完成状態の物理時刻 (fs) = Step × Δt (足し込まないので丸めが溜まらない)</summary>
     public double TimeFs => current.Step * TimeStepFs;
 
-    /// <summary>261216Cl 追加 (M2c): 完成状態のセル (NVE では初期のまま)</summary>
+    /// <summary>261216Cl 追加 (M2c): 完成状態のセル (NVE・NVT では初期のまま。261216Cl 追加 (M4): 圧力浴が有効な歩で伸縮する)</summary>
     public Cell Cell => current.Cell;
 
     /// <summary>261216Cl 追加 (M2c): 完成状態のポテンシャルエネルギー U (eV)</summary>
@@ -97,9 +111,34 @@ public sealed class EnsembleStepper
     /// 熱浴が無効な歩では増えず、目標温度を変えても 0 に戻さない (区間の差は観測側で。I16-D D39)</summary>
     public double ThermostatWorkEv => current.ThermostatWork.Value;
 
-    /// <summary>261216Cl 追加 (M3): 有効エネルギー E − <see cref="ThermostatWorkEv"/> (eV)。CSVR の下で保存し、漂いは積分の誤差 (Bussi 2007)。
-    /// 1 歩の変化は熱浴の前後を除いた力学の変化 (K_b + Uⁿ⁺¹) − (Kₐ + Uⁿ) に等しい。M4 の圧力浴の寄与は含まない (NPT の保存の指標に流用しない)</summary>
-    public double EffectiveEnergyEv => TotalEnergyEv - ThermostatWorkEv;
+    // /// <summary>261216Cl 追加 (M3): 有効エネルギー E − <see cref="ThermostatWorkEv"/> (eV)。CSVR の下で保存し、漂いは積分の誤差 (Bussi 2007)。
+    // /// 1 歩の変化は熱浴の前後を除いた力学の変化 (K_b + Uⁿ⁺¹) − (Kₐ + Uⁿ) に等しい。M4 の圧力浴の寄与は含まない (NPT の保存の指標に流用しない)</summary>
+    //public double EffectiveEnergyEv => TotalEnergyEv - ThermostatWorkEv; // 261216Cl 変更前 (M4)
+    /// <summary>261216Cl 追加 (M3): 有効エネルギー H_eff = E + P₀V − <see cref="ThermostatWorkEv"/> − <see cref="BarostatWorkEv"/> (eV)。CSVR と SCR の下で保存し、漂いは積分の誤差 (Bussi 2007・Bernetti &amp; Bussi 2020)。
+    /// 261216Cl 変更 (M4): P₀ は完成状態の圧力浴の目標圧力 (圧力浴が無効なら 0)。1 歩の変化は (K_b + Uⁿ⁺¹) − (Kₐ + Uⁿ) + P₀(Vⁿ⁺¹ − Vⁿ) − ΔQ_P に等しい (codex2 I20-P P70)。
+    /// 圧力浴を有効・無効にした歩や P₀ を変えた歩では P₀V の分だけ跳ぶ (積分の誤差ではない)。条件をまたぐ比較には <see cref="EffectiveEnergyDriftEv"/> を使う</summary>
+    public double EffectiveEnergyEv => TotalEnergyEv + (current.Barostat?.TargetPressureEvPerA3 ?? 0) * current.Cell.VolumeA3 - ThermostatWorkEv - BarostatWorkEv;
+
+    /// <summary>261216Cl 追加 (M4): 完成状態の圧力浴の条件 (null は圧力浴なし)。直前の歩に使った条件 (歩 0 ではコンストラクタに渡した条件)</summary>
+    public BarostatConditions? Barostat => current.Barostat;
+
+    /// <summary>261216Cl 追加 (M4): 次の歩から使う圧力浴の条件 (<see cref="SetBarostat"/>・<see cref="SetBaths"/>)</summary>
+    public BarostatConditions? RequestedBarostat => requestedBarostat;
+
+    /// <summary>261216Cl 追加 (M4): 完成状態の圧力浴の乱数 (系列 2) の状態 (読み取り専用の値)。圧力浴が無効な歩では進まない</summary>
+    public RandomStreamState BarostatRandomState => current.BarostatRandom.State;
+
+    /// <summary>261216Cl 追加 (M4): 圧力浴が歩 0 から系に加えた仕事の累計 Q_P (eV、補償和。<see cref="ScrBarostat.Work"/> の和)。
+    /// 熱浴の仕事と同じ符号の約束。圧力浴が無効な歩では増えず、条件を変えても 0 に戻さない</summary>
+    public double BarostatWorkEv => current.BarostatWork.Value;
+
+    /// <summary>261216Cl 追加 (M4): 歩 0 から各歩の有効エネルギーの変化 ΔH_eff = (K_b + Uⁿ⁺¹) − (Kₐ + Uⁿ) + P₀(Vⁿ⁺¹ − Vⁿ) − ΔQ_P を足した累計 (eV、補償和)。
+    /// P₀ はその歩の条件で両端を測る (条件の変更による P₀V の跳びは数えない。codex2 I20-D D65・I20-P P70)。漂いは積分の誤差だけ。
+    /// 条件を変えない区間では <see cref="EffectiveEnergyEv"/> の変化と丸めの範囲で一致する</summary>
+    public double EffectiveEnergyDriftEv => current.EffectiveDrift.Value;
+
+    /// <summary>261216Cl 追加 (M4): 完成状態に至った歩の圧力浴の中間量。歩 0 と、圧力浴が無効だった歩では null</summary>
+    public BarostatStepInfo? LastBarostatStep => current.LastBarostatStep;
 
     /// <summary>261216Cl 追加 (M3): 完成状態に至った歩の熱浴の中間量。歩 0 と、熱浴が無効だった歩では null</summary>
     public ThermostatStepInfo? LastThermostatStep => current.LastThermostatStep;
@@ -145,11 +184,16 @@ public sealed class EnsembleStepper
     /// 力場が固定結合 (FixedBonds) を要すれば NotSupportedException (M3 以降)。F⁰ の評価の失敗 (重なりなど) は力場・近接リストの例外のまま投げ、近接リストは確定しない。
     /// 力場が非有限の F⁰ を返せば <see cref="ForceEvaluationException"/> (NonFiniteResult。I14-D D27)。使用済みの近接リスト (Generation ≠ 0) は ArgumentException (I14-D D32)。
     /// 261216Cl 追加 (M3): thermostat を渡せば最初の歩から熱浴 (CSVR) を使う (null は NVE。後から <see cref="SetThermostat"/> で変えられる)。
-    /// 熱浴の乱数は randomSeed の系列 <see cref="RandomStreams.Thermostat"/> (熱浴を使わない間は消費しない)</summary>
+    /// 熱浴の乱数は randomSeed の系列 <see cref="RandomStreams.Thermostat"/> (熱浴を使わない間は消費しない)。
+    /// 261216Cl 追加 (M4): barostat を渡せば最初の歩から圧力浴 (等方の SCR) を使う。熱浴が要る (無ければ ArgumentException)、力場がセルの変形を受けない・W が体積の微分と整合しないなら NotSupportedException、
+    /// 自由度が 3N − 3 でない (N = 1 を含む) なら ArgumentException。圧力浴の乱数は randomSeed の系列 <see cref="RandomStreams.Barostat"/></summary>
     //public EnsembleStepper(IForceProvider forces, Cell cell, ReadOnlySpan<Vec3d> positionsA, ReadOnlySpan<Vec3d> velocitiesAPerFs, ReadOnlySpan<double> massesU,
     //    double timeStepFs, VerletList? neighbors = null, int degreesOfFreedom = -1) // 261216Cl 変更前 (M3)
+    //public EnsembleStepper(IForceProvider forces, Cell cell, ReadOnlySpan<Vec3d> positionsA, ReadOnlySpan<Vec3d> velocitiesAPerFs, ReadOnlySpan<double> massesU,
+    //    double timeStepFs, VerletList? neighbors = null, int degreesOfFreedom = -1, ThermostatConditions? thermostat = null, ulong randomSeed = RandomStream.DefaultSeed) // 261216Cl 変更前 (M4)
     public EnsembleStepper(IForceProvider forces, Cell cell, ReadOnlySpan<Vec3d> positionsA, ReadOnlySpan<Vec3d> velocitiesAPerFs, ReadOnlySpan<double> massesU,
-        double timeStepFs, VerletList? neighbors = null, int degreesOfFreedom = -1, ThermostatConditions? thermostat = null, ulong randomSeed = RandomStream.DefaultSeed)
+        double timeStepFs, VerletList? neighbors = null, int degreesOfFreedom = -1, ThermostatConditions? thermostat = null, ulong randomSeed = RandomStream.DefaultSeed,
+        BarostatConditions? barostat = null)
     {
         // 1. 引数・力場の能力
         ArgumentNullException.ThrowIfNull(forces);
@@ -174,6 +218,8 @@ public sealed class EnsembleStepper
 
         // 2. 配列を確保して写し、位置を折り返す
         (this.forces, this.neighbors, virialKind, AtomCount, TimeStepFs, DegreesOfFreedom) = (forces, neighbors, capabilities.Virial, n, timeStepFs, degreesOfFreedom);
+        (cellChange, interactionRange) = (capabilities.CellChange, capabilities.InteractionRangeA); // 261216Cl 追加 (M4)
+        ValidateBaths(thermostat, barostat, nameof(barostat)); // 261216Cl 追加 (M4)
         kineticPerTemperature = 0.5 * degreesOfFreedom * PhysicalConstants.BoltzmannEvPerK;
         this.massesU = new double[n];
         halfKick = new double[n];
@@ -181,6 +227,7 @@ public sealed class EnsembleStepper
         trial = new StepState(n, cell);
         // 261216Cl 追加 (M3): 熱浴の条件と乱数は完成状態の側に持つ (試行は段 1 で写す)
         (current.Thermostat, current.ThermostatRandom, requestedThermostat) = (thermostat, RandomStream.Create(randomSeed, RandomStreams.Thermostat), thermostat);
+        (current.Barostat, current.BarostatRandom, requestedBarostat) = (barostat, RandomStream.Create(randomSeed, RandomStreams.Barostat), barostat); // 261216Cl 追加 (M4)
         var (h, inverse, band) = (cell.H, cell.InverseH, WrapBand(cell));
         //double px = 0, py = 0, pz = 0, momentumNorm = 0; // 261216Cl 変更前 (I14-D D29: m² が先に 0・∞ になって重心の検査を誤る)
         var twice = new CompensatedSum();
@@ -293,8 +340,8 @@ public sealed class EnsembleStepper
         // 1. 試行を始める: 条件と乱数・熱浴の累計を試行の側へ写す (確定は段 12。失敗すれば写しごと捨てるので、要求の条件は残り、乱数は n の時点に戻る)
         var attempted = checked(current.Step + 1);
         var n = AtomCount;
-        var cell = current.Cell;
-        var (h, inverse, band) = (cell.H, cell.InverseH, WrapBand(cell));
+        var cell = current.Cell; // 261216Cl 変更 (M4): 完成状態 n のセル (段 3〜5 が使う。段 6 以降は next.Cell)
+        //var (h, inverse, band) = (cell.H, cell.InverseH, WrapBand(cell)); // 261216Cl 変更前 (M4: 段 6 で新しいセルから取る)
         var dt = TimeStepFs;
         var next = trial;
         ReadOnlySpan<double> k = halfKick;
@@ -305,6 +352,10 @@ public sealed class EnsembleStepper
         var thermostat = requestedThermostat; // 261216Cl 追加 (M3)
         // NVE の歩でも乱数と累計を写す (写さないと試行の側に残る 2 歩前の値が確定する)。補償和は内部の補償項ごと値で写す (I16-D D37)
         (next.Thermostat, next.ThermostatRandom, next.ThermostatWork) = (thermostat, current.ThermostatRandom, current.ThermostatWork);
+        // 261216Cl 追加 (M4): セル・圧力浴の条件と乱数・仕事・有効エネルギーの累計も写す。セルは圧力浴が無効な歩でも必ず写す
+        // (試行の側には 2 歩前のセルが残っている。写さないと NPT → NVT や失敗した NPT の歩の後で古いセルが確定する。I20-D D60)
+        var barostat = requestedBarostat;
+        (next.Cell, next.Barostat, next.BarostatRandom, next.BarostatWork, next.EffectiveDrift) = (cell, barostat, current.BarostatRandom, current.BarostatWork, current.EffectiveDrift);
 
         // 2. 熱浴の前半 (261216Cl 追加、M3): Kₙ (前の完成状態の K) から K′ を引き、α₁ = √K′/√Kₙ (K′/Kₙ のあふれを避けて平方根どうしで割る)。熱浴が無効なら α₁ = 1 (1 との積は正確なので NVE の結果は変わらない)
         var kineticN = current.KineticEv;
@@ -324,25 +375,38 @@ public sealed class EnsembleStepper
         var twiceAfterFirst = new CompensatedSum(); // 261216Cl 追加 (M3): Kₐ (α₁ 倍した速度の K)
         ReadOnlySpan<double> mass = massesU;
 
-        // 3. 古い力で半キック vʰ = vⁿ + kᵢ·Fⁿ、6. 位置を進めて r = rⁿ + Δt·vʰ、折り返して像を足す (完成状態は読むだけ。像は全原子に書く: 試行の側には 2 歩前の値が残っている。I13-D D18)
+        // 261216Cl 変更前 (M4: 段 3 と段 6 の融合を解いた。段 6 の倍率 s は段 3 の後の Kʰ で決まるため。I17-D D54・I20-D D64。NVE・NVT の数値は同じ: s = A = 1 との積は正確)
+        //// 3. 古い力で半キック vʰ = vⁿ + kᵢ·Fⁿ、6. 位置を進めて r = rⁿ + Δt·vʰ、折り返して像を足す (完成状態は読むだけ。像は全原子に書く: 試行の側には 2 歩前の値が残っている。I13-D D18)
+        //for (var i = 0; i < n; i++)
+        //{
+        //    //double vx = cvx[i] + k[i] * cfx[i], vy = cvy[i] + k[i] * cfy[i], vz = cvz[i] + k[i] * cfz[i]; // 261216Cl 変更前 (M3)
+        //    double ax = alpha1 * cvx[i], ay = alpha1 * cvy[i], az = alpha1 * cvz[i]; // 261216Cl 追加 (M3): 段 2 の後の速度
+        //    if (thermostat is not null) twiceAfterFirst.Add(mass[i] * (ax * ax + ay * ay + az * az));
+        //    double vx = ax + k[i] * cfx[i], vy = ay + k[i] * cfy[i], vz = az + k[i] * cfz[i];
+        //    if (!(double.IsFinite(vx) && double.IsFinite(vy) && double.IsFinite(vz)))
+        //        return Fail(out failure, attempted, StepStage.FirstHalfKick, StepFailureKind.NonFiniteState, i, FirstNonFinite(vx, vy, vz), $"Velocity of atom {i} (A/fs) became non-finite in the first half kick.");
+        //    (tvx[i], tvy[i], tvz[i]) = (vx, vy, vz);
+        //    double x = cx[i] + dt * vx, y = cy[i] + dt * vy, z = cz[i] + dt * vz;
+        //    int ix = cix[i], iy = ciy[i], iz = ciz[i];
+        //    if (!(double.IsFinite(x) && double.IsFinite(y) && double.IsFinite(z)))
+        //        return Fail(out failure, attempted, StepStage.Drift, StepFailureKind.NonFiniteState, i, FirstNonFinite(x, y, z), $"Position of atom {i} (A) became non-finite.");
+        //    //if (!Wrap(h, inverse, band, ref x, ref y, ref z, ref ix, ref iy, ref iz))
+        //    //    return Fail(out failure, attempted, StepStage.Drift, StepFailureKind.WrapFailed, i, x, $"Position of atom {i} could not be wrapped into the cell (image overflow or no convergence)."); // 261216Cl 変更前 (I14-D D28: Value が x だった)
+        //    if (!Wrap(h, inverse, band, ref x, ref y, ref z, ref ix, ref iy, ref iz, out var wrapValue, out var wrapReason))
+        //        return Fail(out failure, attempted, StepStage.Drift, StepFailureKind.WrapFailed, i, wrapValue, $"Position of atom {i} could not be wrapped into the cell: {wrapReason}.");
+        //    (tx[i], ty[i], tz[i], tix[i], tiy[i], tiz[i]) = (x, y, z, ix, iy, iz);
+        //}
+        // 3. 古い力で半キック vʰ = α₁vⁿ + kᵢ·Fⁿ (試行の側に書く。完成状態は読むだけ)。261216Cl 追加 (M4): 圧力浴が有効なら Kʰ も (0 も受ける。I20-P P69)
+        var twiceHalf = new CompensatedSum(); // 261216Cl 追加 (M4): Kʰ
         for (var i = 0; i < n; i++)
         {
-            //double vx = cvx[i] + k[i] * cfx[i], vy = cvy[i] + k[i] * cfy[i], vz = cvz[i] + k[i] * cfz[i]; // 261216Cl 変更前 (M3)
-            double ax = alpha1 * cvx[i], ay = alpha1 * cvy[i], az = alpha1 * cvz[i]; // 261216Cl 追加 (M3): 段 2 の後の速度
+            double ax = alpha1 * cvx[i], ay = alpha1 * cvy[i], az = alpha1 * cvz[i]; // 段 2 の後の速度
             if (thermostat is not null) twiceAfterFirst.Add(mass[i] * (ax * ax + ay * ay + az * az));
             double vx = ax + k[i] * cfx[i], vy = ay + k[i] * cfy[i], vz = az + k[i] * cfz[i];
             if (!(double.IsFinite(vx) && double.IsFinite(vy) && double.IsFinite(vz)))
                 return Fail(out failure, attempted, StepStage.FirstHalfKick, StepFailureKind.NonFiniteState, i, FirstNonFinite(vx, vy, vz), $"Velocity of atom {i} (A/fs) became non-finite in the first half kick.");
             (tvx[i], tvy[i], tvz[i]) = (vx, vy, vz);
-            double x = cx[i] + dt * vx, y = cy[i] + dt * vy, z = cz[i] + dt * vz;
-            int ix = cix[i], iy = ciy[i], iz = ciz[i];
-            if (!(double.IsFinite(x) && double.IsFinite(y) && double.IsFinite(z)))
-                return Fail(out failure, attempted, StepStage.Drift, StepFailureKind.NonFiniteState, i, FirstNonFinite(x, y, z), $"Position of atom {i} (A) became non-finite.");
-            //if (!Wrap(h, inverse, band, ref x, ref y, ref z, ref ix, ref iy, ref iz))
-            //    return Fail(out failure, attempted, StepStage.Drift, StepFailureKind.WrapFailed, i, x, $"Position of atom {i} could not be wrapped into the cell (image overflow or no convergence)."); // 261216Cl 変更前 (I14-D D28: Value が x だった)
-            if (!Wrap(h, inverse, band, ref x, ref y, ref z, ref ix, ref iy, ref iz, out var wrapValue, out var wrapReason))
-                return Fail(out failure, attempted, StepStage.Drift, StepFailureKind.WrapFailed, i, wrapValue, $"Position of atom {i} could not be wrapped into the cell: {wrapReason}.");
-            (tx[i], ty[i], tz[i], tix[i], tiy[i], tiz[i]) = (x, y, z, ix, iy, iz);
+            if (barostat is not null) twiceHalf.Add(mass[i] * (vx * vx + vy * vy + vz * vz));
         }
         // 261216Cl 追加 (M3): 熱浴の前半が加えた K (Kₐ − Kₙ) を累計へ
         var kineticA = thermostat is null ? kineticN : 0.5 * PhysicalConstants.MassVelocityToEv * twiceAfterFirst.Value;
@@ -355,16 +419,114 @@ public sealed class EnsembleStepper
             next.ThermostatWork.Add(kineticA - kineticN);
         }
 
+        // 4・5. 圧力浴 (261216Cl 追加、M4、codex2 I20-P P69・I20-D D64): 古いセル・古い W と Kʰ から Pʰ、系列 2 の正規乱数 1 つで体積を提案する (失敗しても引き直さない)。
+        // 圧力浴が無効なら s = A = 1 で、段 6 は M3 と同じ数値になる
+        var newCell = cell;
+        double scale = 1, driftFactor = 1, theta = 0, coefficientA = 0, kineticHalf = 0, pressureHalf = 0, drive = 0, noise = 0;
+        var proposal = default(CellScaleProposal);
+        if (barostat is not null)
+        {
+            kineticHalf = 0.5 * PhysicalConstants.MassVelocityToEv * twiceHalf.Value;
+            if (!double.IsFinite(kineticHalf))
+                return Fail(out failure, attempted, StepStage.FirstHalfKick, StepFailureKind.NonFiniteState, -1, kineticHalf, "Kinetic energy (eV) after the first half kick became non-finite.");
+            var volume = cell.VolumeA3;
+            pressureHalf = (2 * kineticHalf + current.VirialEv!.Value) / (3 * volume); // W は圧力浴の能力の検査で必ずある
+            if (!double.IsFinite(pressureHalf))
+                return Fail(out failure, attempted, StepStage.BarostatPressure, StepFailureKind.NonFiniteState, -1, pressureHalf, "Barostat pressure (eV/A^3) is not finite.");
+            theta = PhysicalConstants.BoltzmannEvPerK * thermostat!.TargetTemperatureK; // 圧力浴は熱浴の目標温度を使う (熱浴なしは ValidateBaths が拒む)
+            (coefficientA, var coefficientB) = ScrBarostat.Coefficients(theta, dt, barostat.TimeConstantFs, barostat.CompressibilityA3PerEv);
+            var sqrtVolume = Math.Sqrt(volume);
+            drive = ScrBarostat.Drive(sqrtVolume, volume, pressureHalf, barostat.TargetPressureEvPerA3, theta);
+            noise = next.BarostatRandom.NextNormal();
+            var status = ScrBarostat.Propose(sqrtVolume, theta, coefficientA, coefficientB, drive, noise, out proposal, out var invalid);
+            if (status != ProposalStatus.Valid)
+                return Fail(out failure, attempted, StepStage.BarostatVolume, status == ProposalStatus.NonFinite ? StepFailureKind.NonFiniteState : StepFailureKind.BarostatUndefined, -1, invalid,
+                    $"Barostat could not propose a volume (value {invalid}; sqrt(V) {sqrtVolume} A^1.5, drive {drive}, noise {noise}).");
+
+            // 6 (前半). 伸縮したセル。作ったセルの体積 (行列式) と提案 V′ が合わなければ、行列式が SCR の体積の更新に使える精度でない (I20-P P71)
+            try
+            {
+                newCell = cell.ScaleIsotropically(proposal.Scale);
+            }
+            catch (ArgumentException e) // Cell.Create の拒否だけ (倍率は Propose で正の有限と確かめた)
+            {
+                return Fail(out failure, attempted, StepStage.Drift, StepFailureKind.CellUpdateFailed, -1, proposal.Scale, $"Cell scaled by {proposal.Scale} is not valid: {e.Message}");
+            }
+            var volumeAfter = newCell.VolumeA3;
+            if (!(Math.Abs(volumeAfter - proposal.VolumeA3) <= CellVolumeTolerance * Math.Max(volumeAfter, proposal.VolumeA3) && double.IsFinite(3 * volumeAfter)))
+                return Fail(out failure, attempted, StepStage.Drift, StepFailureKind.CellUpdateFailed, -1, volumeAfter,
+                    $"Scaled cell has volume {volumeAfter} A^3 but {proposal.VolumeA3} A^3 was proposed (the determinant is not accurate enough for this cell), or three times it is not finite.");
+            (scale, driftFactor) = (proposal.Scale, proposal.DriftFactor);
+            next.Cell = newCell;
+        }
+
+        // 6. 位置を進めて r = s·rⁿ + A·Δt·vʰ、新しいセルで折り返して像を足す (像は全原子に書く: 試行の側には 2 歩前の値が残っている。I13-D D18)。
+        // 261216Cl 変更 (M4): 圧力浴が有効なら、位置は 1/s 倍する前の vʰ で進め、その後で速度を vʰ/s にし、Kʰ′ を速度から求め直す (I20-P P69)。
+        // H′ = s·H なので整数の像はそのまま引き継げる (連続の位置 R′ = s·R + A·Δt·vʰ)
+        var (h, inverse, band) = (newCell.H, newCell.InverseH, WrapBand(newCell));
+        var driftStep = driftFactor * dt; // A = 1 なら Δt そのもの
+        var twiceHalfAfter = new CompensatedSum(); // 261216Cl 追加 (M4): Kʰ′
+        for (var i = 0; i < n; i++)
+        {
+            double vx = tvx[i], vy = tvy[i], vz = tvz[i];
+            double x = scale * cx[i] + driftStep * vx, y = scale * cy[i] + driftStep * vy, z = scale * cz[i] + driftStep * vz;
+            int ix = cix[i], iy = ciy[i], iz = ciz[i];
+            if (!(double.IsFinite(x) && double.IsFinite(y) && double.IsFinite(z)))
+                return Fail(out failure, attempted, StepStage.Drift, StepFailureKind.NonFiniteState, i, FirstNonFinite(x, y, z), $"Position of atom {i} (A) became non-finite.");
+            if (!Wrap(h, inverse, band, ref x, ref y, ref z, ref ix, ref iy, ref iz, out var wrapValue, out var wrapReason))
+                return Fail(out failure, attempted, StepStage.Drift, StepFailureKind.WrapFailed, i, wrapValue, $"Position of atom {i} could not be wrapped into the cell: {wrapReason}.");
+            (tx[i], ty[i], tz[i], tix[i], tiy[i], tiz[i]) = (x, y, z, ix, iy, iz);
+            if (barostat is not null)
+            {
+                (vx, vy, vz) = (vx / scale, vy / scale, vz / scale);
+                if (!(double.IsFinite(vx) && double.IsFinite(vy) && double.IsFinite(vz)))
+                    return Fail(out failure, attempted, StepStage.Drift, StepFailureKind.NonFiniteState, i, FirstNonFinite(vx, vy, vz), $"Velocity of atom {i} (A/fs) became non-finite when the cell was scaled.");
+                (tvx[i], tvy[i], tvz[i]) = (vx, vy, vz);
+                twiceHalfAfter.Add(mass[i] * (vx * vx + vy * vy + vz * vz));
+            }
+        }
+        var kineticHalfAfter = 0.5 * PhysicalConstants.MassVelocityToEv * twiceHalfAfter.Value;
+        if (barostat is not null)
+        {
+            if (!double.IsFinite(kineticHalfAfter))
+                return Fail(out failure, attempted, StepStage.Drift, StepFailureKind.NonFiniteState, -1, kineticHalfAfter, "Kinetic energy (eV) after the cell scaling became non-finite.");
+            // 7 (前半). 縮んだセルの幅: 力場・近接リストの ArgumentException (ほかの誤りと区別できない) になる前に数値の失敗として報告する (I20-D D63)。
+            // 折り返した原子の分率の計算値は [−band, 1 + band] にある (Wrap と力場は同じ B·r の式) ので、上限 1 + band で判定してよい (Fits は単調)
+            if (interactionRange is { } range && !RoundingImage.Fits(newCell, range, 1 + band))
+                return Fail(out failure, attempted, StepStage.Neighbors, StepFailureKind.CellTooSmallForForces, -1, range,
+                    $"Scaled cell (smallest plane spacing at least {newCell.SafeMinHeightA} A) is too small for the force range {range} A.");
+            if (neighbors is not null && !RoundingImage.Fits(newCell, neighbors.ListRadiusA, 1 + band))
+                return Fail(out failure, attempted, StepStage.Neighbors, StepFailureKind.CellTooSmallForNeighborList, -1, neighbors.ListRadiusA,
+                    $"Scaled cell (smallest plane spacing at least {newCell.SafeMinHeightA} A) is too small for the neighbor list radius {neighbors.ListRadiusA} A (cutoff plus skin).");
+        }
+
         var stage = StepStage.Neighbors;
         var owns = false; // この試行で近接リストの Prepare に成功したか (I13-D D16: 自分が始めた試行だけを Discard する)
         try
         {
             // 7. 近接情報 (要れば候補の側に作り直す)、8. 新しい配置の力・U・W (試行の側に書く。完成状態の Fⁿ は出力先にしない)
-            var input = new ForceInput(cell, next.X, next.Y, next.Z);
+            //var input = new ForceInput(cell, next.X, next.Y, next.Z); // 261216Cl 変更前 (M4)
+            var input = new ForceInput(next.Cell, next.X, next.Y, next.Z); // 261216Cl 変更 (M4): 新しいセル (I20-D D60)
             var view = neighbors is null ? NeighborView.AllPairs : neighbors.Prepare(input, attempted);
             owns = neighbors is not null; // Prepare が例外で終わればここに来ない
             stage = StepStage.Forces;
             var result = forces.Evaluate(input, view, new ForceOutput(next.Fx, next.Fy, next.Fz));
+
+            // 8 (後半). 圧力浴 (261216Cl 追加、M4): 新しいセル・新しい W′ と Kʰ′ から Pʰ′・g′ と、この歩の仕事 ΔQ_P (I20-P P70)。
+            // W′ は段 11 より前に使うので、宣言との食い違いをここで確かめる (I20-D D64)
+            double pressureHalfAfter = 0, driveAfter = 0, barostatWork = 0;
+            if (barostat is not null)
+            {
+                if (result.VirialEv is not { } virialAfter) throw new InvalidOperationException($"Force provider declares virial {virialKind} but returned none.");
+                var volumeAfter = newCell.VolumeA3;
+                pressureHalfAfter = (2 * kineticHalfAfter + virialAfter) / (3 * volumeAfter);
+                driveAfter = ScrBarostat.Drive(Math.Sqrt(volumeAfter), volumeAfter, pressureHalfAfter, barostat.TargetPressureEvPerA3, theta);
+                barostatWork = ScrBarostat.Work(proposal.SqrtVolumeChange, drive, driveAfter, coefficientA, theta, proposal.LogVolumeChange);
+                var (bad, what) = !double.IsFinite(virialAfter) ? (virialAfter, "virial (eV)") : !double.IsFinite(pressureHalfAfter) ? (pressureHalfAfter, "barostat pressure (eV/A^3)")
+                    : !double.IsFinite(driveAfter) ? (driveAfter, "barostat drive") : !double.IsFinite(barostatWork) ? (barostatWork, "barostat work (eV)") : (0.0, "");
+                if (what.Length != 0) return Fail(out failure, attempted, stage, StepFailureKind.NonFiniteState, -1, bad, $"The {what} after the cell scaling is not finite.");
+                next.BarostatWork.Add(barostatWork);
+            }
 
             // 9. 新しい力で半キック vⁿ⁺¹ = vʰ + kᵢ·Fⁿ⁺¹。運動エネルギーも同じループで
             stage = StepStage.SecondHalfKick;
@@ -423,9 +585,21 @@ public sealed class EnsembleStepper
                 return Fail(out failure, attempted, stage, StepFailureKind.NonFiniteState, -1, invalid, problem);
             // 261216Cl 追加 (M3): 熱浴の累計と有効エネルギー、熱浴の前後の K
             var work = next.ThermostatWork.Value;
-            if (!double.IsFinite(work) || !double.IsFinite(next.KineticEv + next.PotentialEv - work))
-                return Fail(out failure, attempted, stage, StepFailureKind.NonFiniteState, -1, double.IsFinite(work) ? next.KineticEv + next.PotentialEv - work : work, "thermostat energy or effective energy (eV) is not finite");
+            //if (!double.IsFinite(work) || !double.IsFinite(next.KineticEv + next.PotentialEv - work))
+            //    return Fail(out failure, attempted, stage, StepFailureKind.NonFiniteState, -1, double.IsFinite(work) ? next.KineticEv + next.PotentialEv - work : work, "thermostat energy or effective energy (eV) is not finite"); // 261216Cl 変更前 (M4)
+            // 261216Cl 変更 (M4): 圧力浴の累計と P₀V を含む有効エネルギー、この歩の ΔH_eff (その歩の P₀ で両端を測る。I20-D D65・I20-P P70)
+            var pressureWork = next.BarostatWork.Value;
+            var targetPressure = barostat?.TargetPressureEvPerA3 ?? 0;
+            var effective = next.KineticEv + next.PotentialEv + targetPressure * next.Cell.VolumeA3 - work - pressureWork;
+            var change = (kineticB - kineticA) + (next.PotentialEv - current.PotentialEv) + targetPressure * (next.Cell.VolumeA3 - current.Cell.VolumeA3) - barostatWork;
+            next.EffectiveDrift.Add(change);
+            var (badValue, badName) = !double.IsFinite(work) ? (work, "thermostat energy (eV)") : !double.IsFinite(pressureWork) ? (pressureWork, "barostat energy (eV)")
+                : !double.IsFinite(effective) ? (effective, "effective energy (eV)") : !double.IsFinite(change) ? (change, "change of the effective energy (eV)")
+                : !double.IsFinite(next.EffectiveDrift.Value) ? (next.EffectiveDrift.Value, "accumulated change of the effective energy (eV)") : (0.0, "");
+            if (badName.Length != 0) return Fail(out failure, attempted, stage, StepFailureKind.NonFiniteState, -1, badValue, $"{badName} is not finite");
             next.LastThermostatStep = thermostat is null ? null : new ThermostatStepInfo(kineticN, kineticA, kineticB, next.KineticEv, alpha1, alpha2);
+            next.LastBarostatStep = barostat is null ? null : new BarostatStepInfo(kineticHalf, pressureHalf, drive, noise, proposal.SqrtVolumeChange, proposal.LogVolumeChange,
+                scale, driftFactor, cell.VolumeA3, newCell.VolumeA3, kineticHalfAfter, pressureHalfAfter, driveAfter, barostatWork); // 261216Cl 追加 (M4)
 
             // 12. 確定 (失敗しない: 近接リストの入れ替えと、完成状態・試行の参照の入れ替えだけ)
             if (owns)
@@ -449,11 +623,39 @@ public sealed class EnsembleStepper
     }
 
     /// <summary>261216Cl 追加 (M3): 次の歩から使う熱浴の条件を変える (null で熱浴を止めて NVE)。次の <see cref="TryAdvance"/> の段 1 で試行に写し、段 12 で確定する
-    /// (その歩が失敗すれば要求のまま残り、次の試行で使う)。加熱の実験では目標温度だけを変える。歩の途中 (力場の評価の中など) から呼べば InvalidOperationException</summary>
+    /// (その歩が失敗すれば要求のまま残り、次の試行で使う)。加熱の実験では目標温度だけを変える。歩の途中 (力場の評価の中など) から呼べば InvalidOperationException。
+    /// 261216Cl 追加 (M4): 圧力浴を要求したまま熱浴を止める (null) と ArgumentException (要求は変えない。両方止めるのは <see cref="SetBaths"/>(null, null))</summary>
     public void SetThermostat(ThermostatConditions? conditions)
     {
-        if (advancing) throw new InvalidOperationException("SetThermostat was called while a step is in progress.");
-        requestedThermostat = conditions;
+        //if (advancing) throw new InvalidOperationException("SetThermostat was called while a step is in progress.");
+        //requestedThermostat = conditions; // 261216Cl 変更前 (M4)
+        SetBaths(conditions, requestedBarostat);
+    }
+
+    /// <summary>261216Cl 追加 (M4): 次の歩から使う圧力浴の条件を変える (null で圧力浴を止める。セルは最後に確定したまま)。熱浴の要求はそのまま。
+    /// 熱浴を要求していなければ ArgumentException、力場がセルの変形を受けない・W が体積の微分と整合しないなら NotSupportedException、自由度が 3N − 3 でなければ ArgumentException
+    /// (どれも要求を変えない)。確定は熱浴と同じく段 12</summary>
+    public void SetBarostat(BarostatConditions? conditions) => SetBaths(requestedThermostat, conditions);
+
+    /// <summary>261216Cl 追加 (M4、codex2 I20-D D61): 熱浴と圧力浴の条件を一度に変える (NPT → NVE のように、途中の不正な組 (圧力浴だけ) を経ずに変えるため)。
+    /// 両方を検査してから両方を一度に要求する (不正なら例外で、前の要求は残る)。次の歩の段 1 で両方を試行に写し、段 12 で確定する。歩の途中から呼べば InvalidOperationException</summary>
+    public void SetBaths(ThermostatConditions? thermostat, BarostatConditions? barostat)
+    {
+        if (advancing) throw new InvalidOperationException("Bath conditions were changed while a step is in progress.");
+        ValidateBaths(thermostat, barostat, nameof(barostat));
+        (requestedThermostat, requestedBarostat) = (thermostat, barostat);
+    }
+
+    /// <summary>261216Cl 追加 (M4): 熱浴と圧力浴の組が使えるか (codex2 I20-D D61・D66・I20-P P76)。圧力浴だけ (NPH) は拒む (SCR の雑音は熱浴の目標温度 θ = k_B·T₀ を要する)。
+    /// 圧力浴には、セルの変形を受ける (Isotropic・General) 力場で W が体積の微分と整合するもの、自由度 3N − 3 (N ≥ 2。体積の分布の導出の前提) を要する</summary>
+    void ValidateBaths(ThermostatConditions? thermostat, BarostatConditions? barostat, string paramName)
+    {
+        if (barostat is null) return;
+        if (thermostat is null) throw new ArgumentException("A barostat needs a thermostat (NPH is not supported: the stochastic cell rescaling uses the thermostat's target temperature).", paramName);
+        if (cellChange is not (CellChangeSupport.Isotropic or CellChangeSupport.General) || virialKind != VirialKind.ExtensiveEnergyConsistent)
+            throw new NotSupportedException($"A barostat needs a force provider that supports isotropic cell changes and returns a virial consistent with the volume derivative (this one declares {cellChange} and {virialKind}).");
+        if (AtomCount < 2 || DegreesOfFreedom != 3L * AtomCount - 3)
+            throw new ArgumentException($"A barostat needs two or more atoms and 3N − 3 degrees of freedom (N = {AtomCount}, f = {DegreesOfFreedom}).", paramName);
     }
 
     /// <summary>261216Cl 追加 (M2c): 完成状態の速度の向きをすべて反転する (時間反転の試験用)。位置・力・K・T・P は変わらない。完成状態の速度の参照を失効させる</summary>
@@ -598,7 +800,7 @@ public sealed class EnsembleStepper
     }
 
     /// <summary>261216Cl 追加 (M2c): 状態の 1 組 (SoA の配列とスカラー)。位置 (折り返した直交座標 Å)・整数の像・速度 (Å/fs)・力 (eV/Å)、セル・歩・U・W・K・T・P・対の数。
-    /// 完成状態と試行の 2 組を段 12 で入れ替える (I13-D D23: スカラーも一緒に入れ替えて、代入の忘れや新旧の混在を防ぐ)。M4 ではセルも試行の側に書く</summary>
+    /// 完成状態と試行の 2 組を段 12 で入れ替える (I13-D D23: スカラーも一緒に入れ替えて、代入の忘れや新旧の混在を防ぐ)。セルも試行の側に書く (段 1 で必ず写し、圧力浴の歩は段 6 で差し替える)</summary>
     sealed class StepState(int n, Cell cell)
     {
         public readonly double[] X = new double[n], Y = new double[n], Z = new double[n]; // 261216Cl 追加
@@ -613,5 +815,10 @@ public sealed class EnsembleStepper
         public RandomStream ThermostatRandom; // 261216Cl 追加 (M3): 熱浴の乱数 (可変の値型: このフィールドの実体を ref で進める。写しを進めない)
         public CompensatedSum ThermostatWork; // 261216Cl 追加 (M3): 熱浴が加えた K の累計
         public ThermostatStepInfo? LastThermostatStep; // 261216Cl 追加 (M3): この状態に至った歩の熱浴の中間量 (熱浴が無効なら null)
+        public BarostatConditions? Barostat; // 261216Cl 追加 (M4): この状態に至った歩の圧力浴の条件
+        public RandomStream BarostatRandom; // 261216Cl 追加 (M4): 圧力浴の乱数 (系列 2。熱浴の乱数と同じく実体を ref で進める)
+        public CompensatedSum BarostatWork; // 261216Cl 追加 (M4): 圧力浴が加えた仕事の累計 Q_P
+        public CompensatedSum EffectiveDrift; // 261216Cl 追加 (M4): 各歩の ΔH_eff の累計
+        public BarostatStepInfo? LastBarostatStep; // 261216Cl 追加 (M4): この状態に至った歩の圧力浴の中間量 (圧力浴が無効なら null)
     }
 }

@@ -1,0 +1,541 @@
+using ReciPro.Atomistics.Dynamics;
+using ReciPro.Atomistics.Forces;
+using ReciPro.Atomistics.Model;
+using ReciPro.Atomistics.Neighbors;
+using ReciPro.Atomistics.Numerics;
+using ReciPro.Atomistics.Tests.Fixtures;
+
+namespace ReciPro.Atomistics.Tests.Dynamics;
+
+/// <summary>261216Cl 追加 (M4): 積分器の圧力浴 (段 4〜6 の等方 SCR)。既知の 1 歩、セルと乱数の所有、失敗と巻き戻し、条件の組と変更、有効エネルギー、理想気体の体積の分布</summary>
+public class BarostatStepperTests(Xunit.Abstractions.ITestOutputHelper output)
+{
+    static readonly LennardJonesScale ArScale = LennardJonesScale.Argon;
+    static readonly LennardJonesScale Unit = new(1, 1, 1);
+    const double AWarm = 5.36259;
+
+    /// <summary>換算単位の圧力浴の条件 (P₀*、τ_p*、κ*)</summary>
+    static BarostatConditions Barostat(LennardJonesScale scale, double pressure = 0.10, double tau = 2, double kappa = 0.02)
+        => new(pressure * scale.PressureEvPerA3, tau * scale.TimeFs, kappa / scale.PressureEvPerA3);
+
+    static ThermostatConditions Thermostat(LennardJonesScale scale, double temperature = 0.30, double tau = 0.5) => new(temperature * scale.TemperatureK, tau * scale.TimeFs);
+
+    /// <summary>codex2 I20-D D68・I20-P P72 の二原子 (L* = 8、x* = 2・3.2、v* = ±0.5、Δt* = 0.002、T₀* = 0.30、τ_T* = 0.5) に圧力浴 (P₀* = 0.10、τ_p* = 2、κ* = 0.02) を足したもの</summary>
+    static EnsembleStepper TwoAtoms(LennardJonesScale scale, ulong seed, bool verlet, double pressure = 0.10, Func<IForceProvider, IForceProvider>? wrap = null,
+        double tauP = 2, double kappa = 0.02)
+    {
+        var lj = new LennardJonesTS(scale);
+        var (sigma, tau) = (scale.SigmaA, scale.TimeFs);
+        var cell = Cell.Create(Matrix3d.Diagonal(8 * sigma, 8 * sigma, 8 * sigma));
+        Vec3d[] r = [new(2 * sigma, 0, 0), new(3.2 * sigma, 0, 0)];
+        Vec3d[] v = [new(0.5 * sigma / tau, 0, 0), new(-0.5 * sigma / tau, 0, 0)];
+        return new EnsembleStepper(wrap is null ? lj : wrap(lj), cell, r, v, [scale.MassU, scale.MassU], 0.002 * tau, verlet ? new VerletList(lj.CutoffA, 0.3 * sigma) : null,
+            thermostat: Thermostat(scale), randomSeed: seed, barostat: Barostat(scale, pressure, tauP, kappa));
+    }
+
+    /// <summary>FCC nc³ の Ar (a = 5.36259 Å) を系列 0 の初期速度で始めた NPT</summary>
+    static EnsembleStepper ArFcc(int nc, ulong seed, double temperature = 0.30, double pressure = 0.10)
+    {
+        var lattice = FccLattice.Build(AWarm, nc, nc, nc);
+        var n = lattice.PositionsA.Length;
+        var masses = Enumerable.Repeat(ArScale.MassU, n).ToArray();
+        var v = new Vec3d[n];
+        var random = RandomStream.Create(seed, RandomStreams.InitialVelocity);
+        InitialVelocities.Generate(v, masses, temperature * ArScale.TemperatureK, ref random, exactTemperature: true);
+        var lj = new LennardJonesTS(ArScale);
+        return new EnsembleStepper(lj, lattice.Cell, lattice.PositionsA, v, masses, 0.002 * ArScale.TimeFs, new VerletList(lj.CutoffA, 0.3 * ArScale.SigmaA),
+            thermostat: Thermostat(ArScale, temperature), randomSeed: seed, barostat: Barostat(ArScale, pressure));
+    }
+
+    static void Advance(EnsembleStepper s, int steps)
+    {
+        for (var k = 0; k < steps; k++)
+            Assert.True(s.TryAdvance(out var failure), failure?.Message);
+    }
+
+    static double[] State(EnsembleStepper s) => [.. s.X, .. s.Y, .. s.Z, .. s.Vx, .. s.Vy, .. s.Vz, .. s.Fx, s.KineticEv, s.PotentialEv, s.ThermostatWorkEv, s.BarostatWorkEv,
+        s.EffectiveEnergyDriftEv, s.Cell.VolumeA3, s.Cell.H.M00];
+
+    /// <summary>codex2 I20-P P72 (mpmath 70 桁) と I20-D D68 (十進 62 桁) の独立な二原子の 1 歩。seed 14 は膨張して両方の系列に予備の正規乱数が残り、seed 261216 は収縮する。
+    /// 2 つの尺度 (σ = ε = m = 1 と Ar) で。seed 14 は近接リストあり (セルが変わるので作り直す)、261216 は全対</summary>
+    [Theory]
+    [InlineData(14UL, false)]
+    [InlineData(14UL, true)]
+    [InlineData(261216UL, false)]
+    [InlineData(261216UL, true)]
+    public void TwoAtomNptStepHasKnownValues(ulong seed, bool argon)
+    {
+        var e = seed == 14 ? Seed14 : Seed261216;
+        var scale = argon ? ArScale : Unit;
+        var (sigma, tau, energy, pressureUnit) = (scale.SigmaA, scale.TimeFs, scale.EpsilonEv, scale.PressureEvPerA3);
+        var root = Math.Pow(sigma, 1.5); // y = √V の単位
+        var s = TwoAtoms(scale, seed, verlet: seed == 14);
+        var h0 = s.EffectiveEnergyEv;
+        Assert.True(s.TryAdvance(out var failure), failure?.Message);
+        var t = s.LastThermostatStep!.Value;
+        var b = s.LastBarostatStep!.Value;
+        Near.Relative(e.KineticA, t.KineticAfterFirstEv / energy, 1e-12, "Kₐ");
+        Near.Relative(e.Alpha1, t.FirstScale, 1e-12, "α₁");
+        Near.Relative(e.KineticHalf, b.KineticHalfEv / energy, 1e-12, "Kʰ");
+        Near.Absolute(e.PressureHalf, b.PressureBeforeEvPerA3 / pressureUnit, 1e-13, "Pʰ");
+        Near.Relative(e.Drive, b.Drive * root / energy, 1e-12, "g");
+        Near.Absolute(e.Noise, b.Noise, 1e-12, "R_p");
+        Near.Absolute(e.DeltaY, b.SqrtVolumeChange / root, 1e-14, "Δy");
+        Near.Absolute(e.LogChange, b.LogVolumeChange, 1e-14, "Δℓ");
+        Near.Absolute(e.Scale, b.Scale, 1e-14, "s");
+        Near.Absolute(e.Drift, b.DriftFactor, 1e-14, "A");
+        Near.Absolute(512, b.VolumeBeforeA3 / (sigma * sigma * sigma), 1e-11, "Vⁿ");
+        Near.Absolute(e.Volume, b.VolumeAfterA3 / (sigma * sigma * sigma), 1e-11, "V′");
+        Assert.Equal(s.Cell.VolumeA3, b.VolumeAfterA3);
+        Near.Absolute(8 * e.Scale, s.Cell.H.M00 / sigma, 1e-13, "L′");
+        Near.Relative(e.KineticHalfAfter, b.KineticHalfAfterEv / energy, 1e-12, "Kʰ′");
+        Near.Relative(b.KineticHalfEv / (b.Scale * b.Scale), b.KineticHalfAfterEv, 1e-12, "Kʰ′ = Kʰ/s²");
+        Near.Relative(e.Potential, s.PotentialEv / energy, 1e-12, "U′");
+        Near.Relative(e.Force, s.Fx[0] / scale.ForceEvPerA, 1e-12, "F₁ₓ′");
+        Near.Relative(e.Virial, s.VirialEv!.Value / energy, 1e-12, "W′");
+        Near.Absolute(e.PressureHalfAfter, b.PressureAfterEvPerA3 / pressureUnit, 1e-13, "Pʰ′");
+        Near.Relative(e.DriveAfter, b.DriveAfter * root / energy, 1e-12, "g′");
+        Near.Relative(e.KineticB, t.KineticBeforeSecondEv / energy, 1e-12, "K_b");
+        Near.Relative(e.Alpha2, t.SecondScale, 1e-12, "α₂");
+        Near.Relative(e.Kinetic, s.KineticEv / energy, 1e-12, "Kⁿ⁺¹");
+        Near.Relative(e.Velocity, s.Vx[0] * tau / sigma, 1e-12, "v₁ₓ′");
+        Assert.Equal(-s.Vx[0], s.Vx[1]);
+        Near.Relative(e.X1, s.X[0] / sigma, 1e-12, "x₁′");
+        Near.Relative(e.X2, s.X[1] / sigma, 1e-12, "x₂′");
+        Near.Relative(e.Temperature, s.TemperatureK / scale.TemperatureK, 1e-12, "Tⁿ⁺¹");
+        Near.Absolute(e.Pressure, s.PressureEvPerA3!.Value / pressureUnit, 1e-13, "Pⁿ⁺¹");
+        Near.Absolute(e.ThermostatWork, s.ThermostatWorkEv / energy, 1e-12, "ΔQ_T");
+        Near.Absolute(e.BarostatWork, s.BarostatWorkEv / energy, 1e-12, "ΔQ_P");
+        Assert.Equal(s.BarostatWorkEv, b.WorkEv);
+        Near.Absolute(e.EffectiveChange, s.EffectiveEnergyDriftEv / energy, 1e-12, "ΔH_eff (累計)");
+        Near.Absolute(e.EffectiveChange, (s.EffectiveEnergyEv - h0) / energy, 1e-12, "ΔH_eff (公開の差)");
+        // 逆向きの遷移の正規乱数 R_back = (−Δy − a·g′)/b (試験の側で係数を作る)
+        var theta = PhysicalConstants.BoltzmannEvPerK * s.Thermostat!.TargetTemperatureK;
+        var a = s.Barostat!.CompressibilityA3PerEv * s.TimeStepFs / (4 * s.Barostat.TimeConstantFs);
+        var back = (-b.SqrtVolumeChange - a * b.DriveAfter) / Math.Sqrt(2 * theta * a);
+        Near.Absolute(e.NoiseBack, back, 1e-10, "R_back");
+        Near.Absolute(b.WorkEv / energy, 0.5 * theta * (b.Noise * b.Noise - back * back + b.LogVolumeChange) / energy, 1e-12, "ΔQ_P (逆向きの遷移から)");
+        // 乱数: 系列 2 は NextNormal 1 回 (整数 2 個、予備が残る)、系列 1 は M3 と同じ位置
+        var barostatState = s.BarostatRandomState;
+        Assert.True(barostatState.HasSpareNormal);
+        Near.Absolute(e.Spare, barostatState.SpareNormal, 1e-12, "系列 2 の予備");
+        var reference = RandomStream.Create(seed, RandomStreams.Barostat);
+        Assert.Equal(e.FirstInteger, reference.NextUInt64());
+        reference.NextUInt64();
+        var after = RandomStream.FromState(barostatState);
+        Assert.Equal(barostatState.SpareNormal, after.NextNormal());
+        Assert.Equal(e.NextInteger, after.NextUInt64());
+        var thermostatRandom = RandomStream.FromState(s.ThermostatRandomState);
+        Assert.Equal(seed == 14, thermostatRandom.HasSpareNormal);
+        if (thermostatRandom.HasSpareNormal) thermostatRandom.NextNormal();
+        Assert.Equal(e.ThermostatNext, thermostatRandom.NextUInt64());
+    }
+
+    /// <summary>二原子の 1 歩の期待値 (換算単位)</summary>
+    sealed record Expected(double KineticA, double Alpha1, double KineticHalf, double PressureHalf, double Drive, double Noise, double DeltaY, double LogChange, double Scale,
+        double Drift, double Volume, double X1, double X2, double KineticHalfAfter, double Potential, double Force, double Virial, double PressureHalfAfter, double DriveAfter,
+        double KineticB, double Alpha2, double Kinetic, double Velocity, double Temperature, double Pressure, double ThermostatWork, double NoiseBack, double BarostatWork,
+        double EffectiveChange, double Spare, ulong FirstInteger, ulong NextInteger, ulong ThermostatNext);
+
+    static readonly Expected Seed14 = new(0.2381951293189587, 0.9761047675715116, 0.2403588653221488, -0.001414918151056899, -4.576257033490577, 0.2309470842923429,
+        0.000377130798686777, 0.000033333690357943, 1.0000111112918493, 1.0000000000617297, 512.0170671339170, 2.001002750738015, 3.199055027979601, 0.2403535240161699,
+        -0.8789377050964366, 2.192544145536942, -2.626782506513241, -0.001397137970741120, -4.575529095320618, 0.2425081586427886, 1.008739139466338, 0.2467653048515568,
+        0.4967547733555832, 0.1645102032343712, -0.001388789576065818, -0.007547724472273176, -0.2045281533671677, 0.001730718587056317, -2.845208903648779e-7,
+        -1.938997034584355, 0x260A65C629906D87UL, 0xFE401D1CE40018B9UL, 0xE5B8D6C0C5222D7CUL);
+
+    static readonly Expected Seed261216 = new(0.2458765547212432, 0.9917188204753264, 0.2480748242212858, -0.001404871329573647, -4.575802366252166, -0.8020721876640230,
+        -0.001412108792203268, -0.000124817857635882, 0.9999583949129703, 1.0000000008655276, 511.9360972450759, 2.000912932033963, 3.198870721513483, 0.2480954678589006,
+        -0.8791448283916459, 2.191584939565457, -2.625426249658444, -0.001386393943436087, -4.574679010514103, 0.2502834919954283, 1.007174204279921, 0.2538875436872335,
+        0.5038725470664516, 0.1692583624581557, -0.001378851236628861, -0.0005193935869516403, 0.8284873520944763, -0.006479447432100137, -3.227306970333289e-7,
+        -0.6781946050391542, 0x93754163AA2F0C95UL, 0x155CF562C22C56DFUL, 0xCB89456F58DE6A82UL);
+
+    /// <summary>I20-P P70 の 1 歩の恒等式 ΔH_eff = (K_b + Uⁿ⁺¹) − (Kₐ + Uⁿ) + P₀(Vⁿ⁺¹ − Vⁿ) − ΔQ_P と、逆向きの遷移からの ΔQ_P を、256 原子の Ar の各歩で。
+    /// 途中で目標温度 (20 歩目) と目標圧力 (40 歩目) を変える: 新しい温度が熱浴と圧力浴の両方に入ること (D70 ChangedTemperatureFeedsBothBaths)、
+    /// 圧力の変更の跳び ΔP₀·V を漂いに数えないこと (D70 ChangedPressureDoesNotAddVolumeTimesDeltaP)。中間量の圧力・体積の出所も確かめる</summary>
+    [Fact]
+    public void EveryStepSatisfiesTheEffectiveEnergyIdentity()
+    {
+        var s = ArFcc(4, 261216);
+        var energy = ArScale.EpsilonEv;
+        var tolerance = 1e-12 * s.AtomCount * energy;
+        for (var step = 1; step <= 60; step++)
+        {
+            if (step == 21) s.SetThermostat(Thermostat(ArScale, 0.35));
+            if (step == 41) s.SetBarostat(Barostat(ArScale, 0.20));
+            var (u0, v0, w0, e0, qt0, qp0, drift0) = (s.PotentialEv, s.Cell.VolumeA3, s.VirialEv!.Value, s.TotalEnergyEv, s.ThermostatWorkEv, s.BarostatWorkEv, s.EffectiveEnergyDriftEv);
+            var length = s.Cell.H.M00;
+            Assert.True(s.TryAdvance(out var failure), failure?.Message);
+            var t = s.LastThermostatStep!.Value;
+            var b = s.LastBarostatStep!.Value;
+            var target = s.Barostat!.TargetPressureEvPerA3;
+            var identity = (t.KineticBeforeSecondEv + s.PotentialEv) - (t.KineticAfterFirstEv + u0) + target * (s.Cell.VolumeA3 - v0) - b.WorkEv;
+            var before = e0 + target * v0 - qt0 - qp0; // 前の完成状態を、この歩の P₀ で測る
+            Near.Absolute(identity, s.EffectiveEnergyEv - before, tolerance, $"歩 {step} の ΔH_eff");
+            Near.Absolute(identity, s.EffectiveEnergyDriftEv - drift0, tolerance, $"歩 {step} の漂いの増分");
+            var theta = PhysicalConstants.BoltzmannEvPerK * s.Thermostat!.TargetTemperatureK;
+            var a = s.Barostat.CompressibilityA3PerEv * s.TimeStepFs / (4 * s.Barostat.TimeConstantFs);
+            var back = (-b.SqrtVolumeChange - a * b.DriveAfter) / Math.Sqrt(2 * theta * a);
+            Near.Absolute(b.WorkEv, 0.5 * theta * (b.Noise * b.Noise - back * back + b.LogVolumeChange), 1e-12 * energy, $"歩 {step} の ΔQ_P (逆向き)");
+            Near.Absolute(b.WorkEv, s.BarostatWorkEv - qp0, 1e-15 * energy + 1e-15 * Math.Abs(qp0), $"歩 {step} の Q_P の増分");
+            Assert.Equal(v0, b.VolumeBeforeA3);
+            Assert.Equal(s.Cell.VolumeA3, b.VolumeAfterA3);
+            Near.Relative((2 * b.KineticHalfEv + w0) / (3 * v0), b.PressureBeforeEvPerA3, 1e-14, "Pʰ (古いセル・古い W)");
+            Near.Relative((2 * b.KineticHalfAfterEv + s.VirialEv!.Value) / (3 * s.Cell.VolumeA3), b.PressureAfterEvPerA3, 1e-14, "Pʰ′ (新しいセル・新しい W)");
+            Near.Relative((2 * s.KineticEv + s.VirialEv.Value) / (3 * s.Cell.VolumeA3), s.PressureEvPerA3!.Value, 1e-14, "Pⁿ⁺¹ (段 10 の後の K)");
+            Near.Relative(b.KineticHalfEv / (b.Scale * b.Scale), b.KineticHalfAfterEv, 1e-12, "Kʰ′ = Kʰ/s²");
+            Assert.Equal(b.Scale * length, s.Cell.H.M00); // H′ = s·H
+        }
+        output.WriteLine($"V/V₀ {s.Cell.VolumeA3 / Math.Pow(4 * AWarm, 3):F6}, drift {s.EffectiveEnergyDriftEv / energy:E3} ε, H_eff {s.EffectiveEnergyEv / energy:F6} ε");
+        // 速度 Verlet の有界な揺らぎ (1 原子あたり 10⁻⁵ ε ほど)。上限は M3 の有効エネルギーの CI の幅の上限 1.5×10⁻⁴ (I16-P P53)
+        Assert.True(Math.Abs(s.EffectiveEnergyDriftEv) < 1.5e-4 * s.AtomCount * energy, $"drift {s.EffectiveEnergyDriftEv / energy} ε");
+    }
+
+    /// <summary>I20-D D60: NPT を 1 歩確定した後に圧力浴を止めた NVT の歩は、最後に確定したセル (同じ参照) を保つ。奇数・偶数の歩でセルが入れ替わる誤り
+    /// (段 1 でセルを写さないと、試行の側に残った 2 歩前のセルが確定する) を捕まえる。圧力浴の乱数・仕事も NVT の間は進まず、再開の歩は予備の正規乱数から使う</summary>
+    [Fact]
+    public void LeavingNptKeepsTheLastCommittedCell()
+    {
+        var s = TwoAtoms(Unit, 14, verlet: true);
+        var initial = s.Cell;
+        Advance(s, 1);
+        var committed = s.Cell;
+        Assert.NotEqual(initial.VolumeA3, committed.VolumeA3);
+        var (random, work) = (s.BarostatRandomState, s.BarostatWorkEv);
+        Assert.True(random.HasSpareNormal);
+        var barostat = s.Barostat;
+        s.SetBarostat(null);
+        Assert.Same(barostat, s.Barostat); // 要求だけ変わる
+        for (var k = 0; k < 4; k++)
+        {
+            Advance(s, 1);
+            Assert.Same(committed, s.Cell);
+            Assert.Null(s.Barostat);
+            Assert.Null(s.LastBarostatStep);
+            Assert.Equal(random, s.BarostatRandomState);
+            Assert.Equal(work, s.BarostatWorkEv);
+        }
+        s.SetBarostat(barostat);
+        Advance(s, 1);
+        var resumed = s.LastBarostatStep!.Value;
+        Assert.Equal(random.SpareNormal, resumed.Noise);
+        Assert.Equal(committed.VolumeA3, resumed.VolumeBeforeA3);
+        Assert.NotSame(committed, s.Cell);
+    }
+
+    /// <summary>I20-D D60・I20-P P76 §8.3: NPT の歩を段 8 で失敗させると、セル・両方の乱数 (予備ごと)・両方の仕事・漂い・中間量がすべて n のまま。
+    /// その後に圧力浴を止めても試行の側のセルは生き返らない。失敗しなかった参照と、やり直した歩が一致する</summary>
+    [Fact]
+    public void FailedNptStepRollsBackCellAndBothRandomStreams()
+    {
+        FailingProvider? failing = null;
+        var s = TwoAtoms(Unit, 14, verlet: true, wrap: lj => failing = new FailingProvider(lj));
+        var reference = TwoAtoms(Unit, 14, verlet: true);
+        Advance(s, 1);
+        Advance(reference, 2);
+        var (cell, thermostatRandom, barostatRandom, state, thermostatStep, barostatStep) = (s.Cell, s.ThermostatRandomState, s.BarostatRandomState, State(s), s.LastThermostatStep, s.LastBarostatStep);
+        Assert.True(thermostatRandom.HasSpareNormal);
+        Assert.True(barostatRandom.HasSpareNormal);
+        failing!.FailAt = failing.Calls;
+        Assert.False(s.TryAdvance(out var failure));
+        Assert.Equal((StepStage.Forces, StepFailureKind.ForceEvaluation, 2L), (failure.Stage, failure.Kind, failure.AttemptedStep));
+        Assert.Same(cell, s.Cell);
+        Assert.Equal(thermostatRandom, s.ThermostatRandomState);
+        Assert.Equal(barostatRandom, s.BarostatRandomState);
+        Assert.Equal(state, State(s));
+        Assert.Equal((thermostatStep, barostatStep), (s.LastThermostatStep, s.LastBarostatStep));
+        Advance(s, 1);
+        Assert.Equal(State(reference), State(s));
+        Assert.Equal(reference.BarostatRandomState, s.BarostatRandomState);
+        Assert.Equal(reference.ThermostatRandomState, s.ThermostatRandomState);
+        // 失敗した NPT の後に NVT へ: 試行の側の (失敗した歩の) セルが確定しない
+        var committed = s.Cell;
+        failing.FailAt = failing.Calls;
+        Assert.False(s.TryAdvance(out _));
+        s.SetBarostat(null);
+        Advance(s, 3);
+        Assert.Same(committed, s.Cell);
+    }
+
+    /// <summary>I20-D D68: 同じ二原子 (seed 261216) の外圧を極端に大きくした試験専用の入力で、段 5・7 の失敗を作る。
+    /// P₀* = 50,000 は L′* ≈ 5.04 で r_c = 2.5 は通るが近接リストの半径 2.8 は通らない (近接リストが無ければ成功する)、60,000 は L′* ≈ 4.34 で力の幅も足りない、
+    /// 120,000 は y′ &lt; 0。どれも乱数・セルを n のまま返し、同じ n からやり直せば同じ失敗になる (乱数を引き直さない)</summary>
+    [Theory]
+    [InlineData(50_000.0, true, StepStage.Neighbors, StepFailureKind.CellTooSmallForNeighborList)]
+    [InlineData(60_000.0, true, StepStage.Neighbors, StepFailureKind.CellTooSmallForForces)]
+    [InlineData(60_000.0, false, StepStage.Neighbors, StepFailureKind.CellTooSmallForForces)]
+    [InlineData(120_000.0, true, StepStage.BarostatVolume, StepFailureKind.BarostatUndefined)]
+    public void ExtremePressureFailsAtTheRightStage(double pressure, bool verlet, StepStage stage, StepFailureKind kind)
+    {
+        var s = TwoAtoms(Unit, 261216, verlet, pressure);
+        var (cell, thermostatRandom, barostatRandom, state) = (s.Cell, s.ThermostatRandomState, s.BarostatRandomState, State(s));
+        Assert.False(s.TryAdvance(out var failure));
+        Assert.Equal((stage, kind, 1L), (failure.Stage, failure.Kind, failure.AttemptedStep));
+        if (kind == StepFailureKind.CellTooSmallForNeighborList) Assert.Equal(2.8, failure.Value, 12);
+        if (kind == StepFailureKind.CellTooSmallForForces) Assert.Equal(2.5, failure.Value, 12);
+        if (kind == StepFailureKind.BarostatUndefined) Assert.True(failure.Value < 0, $"y′ = {failure.Value}");
+        Assert.Same(cell, s.Cell);
+        Assert.Equal((thermostatRandom, barostatRandom), (s.ThermostatRandomState, s.BarostatRandomState));
+        Assert.Equal(state, State(s));
+        Assert.Equal(0L, s.Step);
+        Assert.False(s.TryAdvance(out var again));
+        Assert.Equal(failure, again);
+    }
+
+    /// <summary>D68 の 50,000 は近接リストの半径だけが足りない: 全対なら同じ歩が成功し、L′* ≈ 5.039 に縮む (力の幅の判定を近接リストの半径で行う誤りを捕まえる)</summary>
+    [Fact]
+    public void ExtremePressureWithoutNeighborListShrinksTheCell()
+    {
+        var s = TwoAtoms(Unit, 261216, verlet: false, pressure: 50_000);
+        Advance(s, 1);
+        Assert.InRange(s.Cell.H.M00, 5.03, 5.05);
+        output.WriteLine($"L′ = {s.Cell.H.M00:R}");
+    }
+
+    /// <summary>I20-P P71 の反例のセル (RoundingImageTests の反例 ② の 2 倍: 2·[[A, K, K], [K, A, K], [K, K, A]]、A = 2097156.0825829045、K = 2097152) では、
+    /// H′ = s·H の行列式が s³V から 10⁻⁶ ほどずれる。積分器は提案の体積との食い違いで段 6 に止まり、セル・乱数を n のまま返す</summary>
+    [Fact]
+    public void IllConditionedCellFailsTheVolumeCheck()
+    {
+        const double a = 2097156.0825829045, k = 2097152;
+        var h = Matrix3d.FromColumns(new(2 * a, 2 * k, 2 * k), new(2 * k, 2 * a, 2 * k), new(2 * k, 2 * k, 2 * a));
+        var cell = Cell.Create(h);
+        Vec3d[] r = [cell.ToCartesian(new Vec3d(0.25, 0.25, 0.25)), cell.ToCartesian(new Vec3d(0.75, 0.5, 0.5))];
+        var s = new EnsembleStepper(new FreeParticles(), cell, r, [new(1e-3, 0, 0), new(-1e-3, 0, 0)], [40, 40], 1,
+            thermostat: new ThermostatConditions(300, 100), barostat: new BarostatConditions(0, 100, 1000));
+        var (random, state) = (s.BarostatRandomState, State(s));
+        Assert.False(s.TryAdvance(out var failure));
+        Assert.Equal((StepStage.Drift, StepFailureKind.CellUpdateFailed), (failure.Stage, failure.Kind));
+        output.WriteLine(failure.Message);
+        Assert.Same(cell, s.Cell);
+        Assert.Equal(random, s.BarostatRandomState);
+        Assert.Equal(state, State(s));
+    }
+
+    /// <summary>I20-D D61・D66・I20-P P76: 熱浴と圧力浴の組。圧力浴だけ (NPH) は拒む、熱浴を止めると圧力浴が残るなら拒む、不正な要求は前の要求を消さない、
+    /// 両方を一度に変える SetBaths は途中の組を経ない</summary>
+    [Fact]
+    public void BathCombinationsAreValidated()
+    {
+        var lj = new LennardJonesTS(Unit);
+        var cell = Cell.Create(Matrix3d.Diagonal(8, 8, 8));
+        Vec3d[] r = [new(2, 0, 0), new(3.2, 0, 0)];
+        Vec3d[] v = [new(0.05, 0, 0), new(-0.05, 0, 0)];
+        double[] m = [1, 1];
+        var (thermostat, barostat) = (Thermostat(Unit), Barostat(Unit));
+        Assert.Throws<ArgumentException>(() => new EnsembleStepper(lj, cell, r, v, m, 0.02, barostat: barostat));
+        Assert.Throws<ArgumentException>(() => new EnsembleStepper(lj, cell, r, v, m, 0.02, degreesOfFreedom: 6, thermostat: thermostat, barostat: barostat));
+        Assert.Throws<ArgumentException>(() => new EnsembleStepper(new FreeParticles(), cell, [r[0]], [default], [1], 0.02, degreesOfFreedom: 3, thermostat: thermostat, barostat: barostat));
+
+        var s = new EnsembleStepper(lj, cell, r, v, m, 0.02, thermostat: thermostat, barostat: barostat);
+        Assert.Throws<ArgumentException>(() => s.SetThermostat(null));
+        Assert.Equal((thermostat, barostat), (s.RequestedThermostat, s.RequestedBarostat));
+        var other = Barostat(Unit, 0.5);
+        s.SetBarostat(other);
+        Assert.Throws<ArgumentException>(() => s.SetBaths(null, barostat));
+        Assert.Equal((thermostat, other), (s.RequestedThermostat, s.RequestedBarostat));
+        s.SetBaths(null, null); // NPT → NVE を一度に
+        Assert.Null(s.RequestedThermostat);
+        Assert.Null(s.RequestedBarostat);
+        Assert.Throws<ArgumentException>(() => s.SetBarostat(barostat));
+        Assert.Null(s.RequestedThermostat);
+        Assert.Null(s.RequestedBarostat);
+        s.SetBaths(thermostat, barostat);
+        Assert.Equal((thermostat, barostat), (s.RequestedThermostat, s.RequestedBarostat));
+        Assert.Equal((thermostat, barostat), (s.Thermostat, s.Barostat)); // 確定は段 12
+    }
+
+    /// <summary>I20-D D66: 圧力浴は、セルの変形を受け (Isotropic・General)、W が体積の微分と整合する力場にだけ使える (コンストラクタと後からの有効化の両方で)</summary>
+    [Theory]
+    [InlineData(CellChangeSupport.FixedOnly, VirialKind.ExtensiveEnergyConsistent)]
+    [InlineData(CellChangeSupport.General, VirialKind.DiagnosticOnly)]
+    [InlineData(CellChangeSupport.Isotropic, VirialKind.Unavailable)]
+    public void BarostatNeedsCellChangeAndConsistentVirial(CellChangeSupport change, VirialKind virial)
+    {
+        var provider = new Declared(change, virial);
+        var cell = Cell.Create(Matrix3d.Diagonal(8, 8, 8));
+        Vec3d[] r = [new(2, 0, 0), new(3.2, 0, 0)];
+        Vec3d[] v = [new(0.05, 0, 0), new(-0.05, 0, 0)];
+        var thermostat = Thermostat(Unit);
+        Assert.Throws<NotSupportedException>(() => new EnsembleStepper(provider, cell, r, v, [1, 1], 0.02, thermostat: thermostat, barostat: Barostat(Unit)));
+        var s = new EnsembleStepper(provider, cell, r, v, [1, 1], 0.02, thermostat: thermostat);
+        Assert.Throws<NotSupportedException>(() => s.SetBarostat(Barostat(Unit)));
+        Assert.Null(s.RequestedBarostat);
+        var isotropic = new EnsembleStepper(new Declared(CellChangeSupport.Isotropic, VirialKind.ExtensiveEnergyConsistent), cell, r, v, [1, 1], 0.02, thermostat: thermostat);
+        isotropic.SetBarostat(Barostat(Unit));
+        Advance(isotropic, 2);
+        Assert.NotEqual(cell.VolumeA3, isotropic.Cell.VolumeA3);
+    }
+
+    /// <summary>力 0 で、宣言だけを変えた力場 (W は宣言に合わせる)</summary>
+    sealed class Declared(CellChangeSupport change, VirialKind virial) : IForceProvider
+    {
+        public ForceCapabilities Capabilities { get; } = new(NeighborRequirement.None, change, virial, null);
+
+        public ForceResult Evaluate(in ForceInput input, in NeighborView neighbors, ForceOutput output)
+        {
+            output.Fx.Clear(); output.Fy.Clear(); output.Fz.Clear();
+            return new ForceResult(0, virial == VirialKind.Unavailable ? null : 0, 0);
+        }
+    }
+
+    /// <summary>I20-P P77 §9.2: 積分には κ/τ_p の比だけが入るので、κ と τ_p を同時に 2 倍しても同じ乱数なら同じ軌跡 (2 倍は 2 進で正確なので数値も同じ)</summary>
+    [Fact]
+    public void DoublingCompressibilityAndTimeConstantKeepsTheTrajectory()
+    {
+        var s = TwoAtoms(Unit, 14, verlet: true);
+        var doubled = TwoAtoms(Unit, 14, verlet: true, tauP: 4, kappa: 0.04);
+        var faster = TwoAtoms(Unit, 14, verlet: true, kappa: 0.04);
+        Advance(s, 20);
+        Advance(doubled, 20);
+        Advance(faster, 20);
+        Assert.Equal(State(s), State(doubled));
+        Assert.NotEqual(s.Cell.VolumeA3, faster.Cell.VolumeA3);
+    }
+
+    /// <summary>NPT の 2 つの尺度 (σ = ε = m = 1 と Ar) の 20 歩が換算単位で一致する (κ・圧力・時間・速度の単位の取り違えを捕まえる。I20-D D70 EquivalentReducedNptTrajectories)</summary>
+    [Fact]
+    public void ReducedTrajectoriesAgreeAcrossScales()
+    {
+        var unit = TwoAtoms(Unit, 261216, verlet: true);
+        var argon = TwoAtoms(ArScale, 261216, verlet: true);
+        Advance(unit, 20);
+        Advance(argon, 20);
+        var (sigma, tau, energy) = (ArScale.SigmaA, ArScale.TimeFs, ArScale.EpsilonEv);
+        Near.Relative(unit.Cell.VolumeA3, argon.Cell.VolumeA3 / (sigma * sigma * sigma), 1e-11, "V");
+        Near.Relative(unit.X[0], argon.X[0] / sigma, 1e-11, "x₁");
+        Near.Relative(unit.Vx[0] * Unit.TimeFs / Unit.SigmaA, argon.Vx[0] * tau / sigma, 1e-11, "v₁");
+        Near.Absolute(unit.EffectiveEnergyEv, argon.EffectiveEnergyEv / energy, 1e-11, "H_eff");
+        Near.Absolute(unit.BarostatWorkEv, argon.BarostatWorkEv / energy, 1e-11, "Q_P");
+    }
+
+    // ---- 理想気体 (codex2 I20-P P73・I20-D D69)。p(V) ∝ V^(N−1)·exp(−P₀V/θ) (f = 3N − 3)。θ = P₀ = κ = 1 (σ = ε = m = 1)、τ_T = 0.5τ、τ_p = τ
+
+    /// <summary>理想気体の K・V だけの模型 (I20-P P73 の A): 製品の CSVR と SCR の純関数を通し、自由粒子では Kʰ = Kₐ、Kʰ′ = K_b = Kʰ/s²</summary>
+    struct ScalarGas(int n, double kinetic, double volume, ulong seed, double dtFs)
+    {
+        public double Kinetic = kinetic, Volume = volume;
+        RandomStream thermostat = RandomStream.Create(seed, RandomStreams.Thermostat), barostat = RandomStream.Create(seed, RandomStreams.Barostat);
+        readonly int f = 3 * n - 3;
+        readonly double dt = dtFs;
+
+        public void Step()
+        {
+            var (temperature, tauT, tauP, kappa, target) = GasConditions();
+            var theta = PhysicalConstants.BoltzmannEvPerK * temperature;
+            var kbar = 0.5 * f * PhysicalConstants.BoltzmannEvPerK * temperature;
+            var (c, oneMinusC) = CsvrThermostat.Decay(0.5 * dt, tauT);
+            var (r, s) = CsvrThermostat.Draw(ref thermostat, f);
+            var half = CsvrThermostat.ScaledKinetic(Kinetic, kbar, f, c, oneMinusC, r, s);
+            var y = Math.Sqrt(Volume);
+            var (a, b) = ScrBarostat.Coefficients(theta, dt, tauP, kappa);
+            var g = ScrBarostat.Drive(y, Volume, 2 * half / (3 * Volume), target, theta);
+            Assert.Equal(ProposalStatus.Valid, ScrBarostat.Propose(y, theta, a, b, g, barostat.NextNormal(), out var p, out _));
+            Volume = p.VolumeA3;
+            var kb = half / (p.Scale * p.Scale);
+            (r, s) = CsvrThermostat.Draw(ref thermostat, f);
+            Kinetic = CsvrThermostat.ScaledKinetic(kb, kbar, f, c, oneMinusC, r, s);
+        }
+    }
+
+    static (double TemperatureK, double TauT, double TauP, double Kappa, double Pressure) GasConditions()
+        => (Unit.TemperatureK, 0.5 * Unit.TimeFs, Unit.TimeFs, 1 / Unit.PressureEvPerA3, Unit.PressureEvPerA3);
+
+    static EnsembleStepper Gas(int n, ulong seed, double dtReduced)
+    {
+        var (temperature, tauT, tauP, kappa, pressure) = GasConditions();
+        var side = Math.Cbrt(n * Unit.SigmaA * Unit.SigmaA * Unit.SigmaA);
+        var cell = Cell.Create(Matrix3d.Diagonal(side, side, side));
+        var r = new Vec3d[n];
+        for (var i = 0; i < n; i++) r[i] = cell.ToCartesian(new Vec3d((i + 0.5) / n, (i * 0.618034 + 0.25) % 1, (i * 0.414214 + 0.75) % 1));
+        var masses = Enumerable.Repeat(Unit.MassU, n).ToArray();
+        var v = new Vec3d[n];
+        var random = RandomStream.Create(seed, RandomStreams.InitialVelocity);
+        InitialVelocities.Generate(v, masses, temperature, ref random, exactTemperature: true);
+        return new EnsembleStepper(new FreeParticles(), cell, r, v, masses, dtReduced * Unit.TimeFs, thermostat: new ThermostatConditions(temperature, tauT), randomSeed: seed,
+            barostat: new BarostatConditions(pressure, tauP, kappa));
+    }
+
+    /// <summary>I20-P P73 の B (CI): 実際の粒子を通す積分器と、K・V だけの模型が、各 16 系列の最初の 500 歩で毎歩 K・V・P を相対 10⁻¹⁰ で一致し、乱数の状態が同じ</summary>
+    [Theory]
+    [InlineData(8)]
+    [InlineData(32)]
+    public void IdealGasParticlesFollowTheScalarModel(int n)
+    {
+        for (var series = 0; series < 16; series++)
+        {
+            var seed = 261216UL + (ulong)series;
+            var s = Gas(n, seed, 0.005);
+            var model = new ScalarGas(n, s.KineticEv, s.Cell.VolumeA3, seed, s.TimeStepFs);
+            for (var step = 1; step <= 500; step++)
+            {
+                Advance(s, 1);
+                model.Step();
+                Near.Relative(model.Volume, s.Cell.VolumeA3, 1e-10, $"系列 {series} 歩 {step} の V");
+                Near.Relative(model.Kinetic, s.KineticEv, 1e-10, $"系列 {series} 歩 {step} の K");
+                Near.Relative(2 * model.Kinetic / (3 * model.Volume), s.PressureEvPerA3!.Value, 1e-10, $"系列 {series} 歩 {step} の P");
+            }
+            var reference = RandomStream.Create(seed, RandomStreams.Barostat);
+            for (var k = 0; k < 500; k++) reference.NextNormal();
+            Assert.Equal(reference.State, s.BarostatRandomState);
+        }
+    }
+
+    /// <summary>I20-P P73 の A (CI): N = 8・32、各 512 系列 (seed 261216 + 系列番号)、Δt* = 0.005、2,000 歩を捨てて 4,000 歩を集計。
+    /// ⟨V⟩/N・⟨P⟩・⟨K⟩/(f/2)・(N − 1)⟨1/V⟩ は 3 % と 4 SE、⟨(V − N)²⟩/N は 8 % と 4 SE、K と V の規格化した共分散は |·| ≤ 0.05
+    /// (速度の 1/s 倍を落とすと体積の分散が 20 % 増え、瞬間の K を目標の K̄ にすると共分散が −0.26 になる。I20-P §5.6)</summary>
+    [Theory]
+    [InlineData(8)]
+    [InlineData(32)]
+    public void IdealGasVolumeFollowsTheGammaDistribution(int n) => CheckIdealGas(n, 512, 0.005, 2000, 4000, 0.03, 0.08);
+
+    /// <summary>I20-P P73 の A (LongRunning): 各 4,096 系列、Δt* = 0.0025、4,000 歩を捨てて 6,000 歩。平均 2 %、分散 5 %、各 4 SE</summary>
+    [Theory]
+    [InlineData(8)]
+    [InlineData(32)]
+    [Trait("Category", "LongRunning")]
+    public void IdealGasVolumeFollowsTheGammaDistributionLong(int n) => CheckIdealGas(n, 4096, 0.0025, 4000, 6000, 0.02, 0.05);
+
+    void CheckIdealGas(int n, int seriesCount, double dtReduced, int skip, int steps, double meanTolerance, double varianceTolerance)
+    {
+        var (temperature, _, _, _, pressure) = GasConditions();
+        var theta = PhysicalConstants.BoltzmannEvPerK * temperature;
+        var f = 3 * n - 3;
+        var (vTheory, kTheory, invTheory) = (n * theta / pressure, 0.5 * f * theta, pressure / ((n - 1) * theta));
+        var (sdV, sdK) = (Math.Sqrt(n) * theta / pressure, theta * Math.Sqrt(0.5 * f));
+        var means = new double[5][]; // V/N の比、P、K、1/V、(V − V̄)²
+        for (var q = 0; q < 5; q++) means[q] = new double[seriesCount];
+        double sumK = 0, sumV = 0, sumKV = 0;
+        long count = 0;
+        for (var series = 0; series < seriesCount; series++)
+        {
+            var model = new ScalarGas(n, kTheory, vTheory, 261216UL + (ulong)series, dtReduced * Unit.TimeFs);
+            for (var k = 0; k < skip; k++) model.Step();
+            double v = 0, p = 0, kk = 0, inv = 0, second = 0;
+            for (var k = 0; k < steps; k++)
+            {
+                model.Step();
+                var (vol, kin) = (model.Volume, model.Kinetic);
+                (v, p, kk, inv, second) = (v + vol, p + 2 * kin / (3 * vol), kk + kin, inv + 1 / vol, second + (vol - vTheory) * (vol - vTheory));
+                (sumK, sumV, sumKV) = (sumK + kin, sumV + vol, sumKV + kin * vol);
+            }
+            count += steps;
+            means[0][series] = v / steps / vTheory;
+            means[1][series] = p / steps / pressure;
+            means[2][series] = kk / steps / kTheory;
+            means[3][series] = inv / steps / invTheory;
+            means[4][series] = second / steps / (sdV * sdV);
+        }
+        var covariance = (sumKV / count - sumK / count * (sumV / count)) / (sdK * sdV);
+        string[] names = ["<V>/(Nθ/P₀)", "<P>/P₀", "<K>/(fθ/2)", "(N−1)θ<1/V>/P₀", "<(V−Nθ/P₀)²>/(N(θ/P₀)²)"];
+        for (var q = 0; q < 5; q++)
+        {
+            var mean = means[q].Average();
+            var se = Math.Sqrt(means[q].Sum(x => (x - mean) * (x - mean)) / (seriesCount - 1) / seriesCount);
+            output.WriteLine($"N {n}: {names[q]} = {mean:F5} ± {se:F5} ({(mean - 1) / se:F2} SE)");
+            var tolerance = q == 4 ? varianceTolerance : meanTolerance;
+            Assert.True(Math.Abs(mean - 1) <= tolerance && Math.Abs(mean - 1) <= 4 * se, $"{names[q]} = {mean} ± {se}");
+        }
+        output.WriteLine($"N {n}: Cov(K, V)/(σ_K σ_V) = {covariance:F4}");
+        Assert.True(Math.Abs(covariance) <= 0.05, $"Cov(K, V)/(σ_K σ_V) = {covariance}");
+    }
+}
