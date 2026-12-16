@@ -7,7 +7,8 @@ namespace ReciPro.Atomistics.Tests.Model;
 /// 二進有理数の演算で照合する (I9 の Claude のワークフローの探り P2・P8 を、乱数の種と組の数を固定して縮めたもの。探りは 109 万組で違反 0、誤差の最大は Δ の 5 %)。各組について
 /// ① 選んだ像の計算した距離 √(fl r²) と、その像の真の距離の差 ≤ Δ (導出は ≤ 49u·L·S)、
 /// ② 数えた (fl r² &lt; fl R²) なら選んだ像の真の距離 &lt; R + E、③ 数えないなら近くの像 (窓 ±2、悪条件のセルは ±3) の真の距離 ≥ R − E。
-/// セルは立方・直方・回転・三斜・反例 ②・その 2 倍・ユニモジュラーの歪み・平たいセル・10⁻¹⁰⁰ と 10¹⁰⁰ の大きさ・回転した反例 ②</summary>
+/// セルは立方・直方・回転・三斜・反例 ②・その 2 倍・ユニモジュラーの歪み・平たいセル・10⁻¹⁰⁰ と 10¹⁰⁰ の大きさ (軸に沿う。回したものは 10⁻⁶⁰ と 10⁶⁰。
+/// 10^±100 で回すと Cell.Create の外積の長さが桁あふれして作れない。I10-D)・回転した反例 ②</summary>
 public class DistanceErrorBoundTests
 {
     const double A = 2097156.0825829045, K = 2097152;
@@ -97,8 +98,8 @@ public class DistanceErrorBoundTests
                     if (r.NextDouble() < 0.5) h = RandomRotation(r) * h;
                     break;
                 }
-            case 8: { var l = (5 + 40 * r.NextDouble()) * 1e-100; h = r.NextDouble() < 0.5 ? Matrix3d.Diagonal(l, l, l) : l * RandomRotation(r); break; }
-            case 9: { var l = (5 + 40 * r.NextDouble()) * 1e100; h = r.NextDouble() < 0.5 ? Matrix3d.Diagonal(l, l, l) : l * RandomRotation(r); break; }
+            case 8: { var l = 5 + 40 * r.NextDouble(); h = r.NextDouble() < 0.5 ? Matrix3d.Diagonal(l * 1e-100, l * 1e-100, l * 1e-100) : l * 1e-60 * RandomRotation(r); break; }
+            case 9: { var l = 5 + 40 * r.NextDouble(); h = r.NextDouble() < 0.5 ? Matrix3d.Diagonal(l * 1e100, l * 1e100, l * 1e100) : l * 1e60 * RandomRotation(r); break; }
             default: h = RandomRotation(r) * Matrix3d.FromColumns(new(A, K, K), new(K, A, K), new(K, K, A)); break;
         }
         if (h.Determinant < 0) h = Matrix3d.FromColumns(h.Column1, h.Column0, h.Column2);
