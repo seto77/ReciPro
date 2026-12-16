@@ -28,6 +28,10 @@ public class AtomicDisplacementTests
         public readonly List<SegmentSamples> Segments = [];
         public readonly List<(long Step, double[] X, double[] Y, double[] Z)> Recorded = [];
         public Func<long, bool>? SkipStructural, SkipThermodynamic;
+        /// <summary>261217Cl 追加 (I41 P203 の反例): 包んだ後の整数像に足す (元の番号, 歩) → 像。位置は変えずに d′ だけを整数ずらす</summary>
+        public Func<int, long, Int3>? Image;
+        /// <summary>261217Cl 追加 (I41-D D221): 熱力学の標本の格子定数を差し替える (Å。非有限の尺度の試験)</summary>
+        public double? LatticeConstant;
 
         public Synthetic(long baseStep, int[]? order = null, Func<int, Vec3d>? offsetA = null, params int[] compactAt)
         {
@@ -50,7 +54,7 @@ public class AtomicDisplacementTests
             ThermodynamicSample? thermodynamic = null;
             StructuralSample? structural = null;
             var cell = Cell.Create(scale * lattice.Cell.H);
-            if (k % 5 == 0 && SkipThermodynamic?.Invoke(step) != true) thermodynamic = new ThermodynamicSample(step, 30, 0, 0, null, cell.VolumeA3, Math.Cbrt(cell.VolumeA3) / Nc, 0);
+            if (k % 5 == 0 && SkipThermodynamic?.Invoke(step) != true) thermodynamic = new ThermodynamicSample(step, 30, 0, 0, null, cell.VolumeA3, LatticeConstant ?? Math.Cbrt(cell.VolumeA3) / Nc, 0);
             if (k % 10 == 0 && SkipStructural?.Invoke(step) != true)
             {
                 var n = order.Length;
@@ -60,7 +64,8 @@ public class AtomicDisplacementTests
                     var r = scale * sites[i] + (displacementA?.Invoke(order[i], step) ?? Vec3d.Zero) + shiftA;
                     var s = Cell.WrapFractional(cell.ToFractional(r), out var image);
                     var wrapped = cell.ToCartesian(s);
-                    (x[i], y[i], z[i], ix[i], iy[i], iz[i]) = (wrapped.X, wrapped.Y, wrapped.Z, image.X, image.Y, image.Z);
+                    var extra = Image?.Invoke(order[i], step) ?? default;
+                    (x[i], y[i], z[i], ix[i], iy[i], iz[i]) = (wrapped.X, wrapped.Y, wrapped.Z, image.X + extra.X, image.Y + extra.Y, image.Z + extra.Z);
                 }
                 structural = probe.Measure(step, cell, x, y, z, ix, iy, iz, wx, wy, wz);
                 Recorded.Add((step, wx.ToArray(), wy.ToArray(), wz.ToArray()));
@@ -93,16 +98,21 @@ public class AtomicDisplacementTests
     }
 
     /// <summary>Welford の更新と合わせ (長さ 7 のブロック・4 個で合わせる) の全体が、2 パスの平均 (相対 10⁻¹²) と中心化した二次モーメント (相対 10⁻¹⁰) と一致する。
-    /// 1 ± 2⁻³⁰ の 2 標本の分散は正確に 2⁻⁶⁰ (素の二乗和の差では 0 になる。I40-P P196)</summary>
+    /// 1 ± 2⁻³⁰ の 2 標本の分散は正確に 2⁻⁶⁰ (素の二乗和の差では 0 になる。I40-P P196)。
+    /// 261217Cl 追加 (I41): 射影 p = x + y + z の平均と二次モーメントも</summary>
     [Fact]
     public void MomentsMatchTwoPass()
     {
         const int n = 3, count = 200;
         var normal = Gaussian(1);
-        var data = new double[count, n, 3];
+        const int w = AtomDisplacementMoments.Components;
+        var data = new double[count, n, 4]; // x・y・z と p = x + y + z (集計と同じ順で足す)
         for (var t = 0; t < count; t++)
             for (var i = 0; i < n; i++)
+            {
                 for (var c = 0; c < 3; c++) data[t, i, c] = 1000 * i + 0.01 * normal() + (c == 0 ? 0.3 * data[Math.Max(t - 1, 0), i, 1] : 0);
+                data[t, i, 3] = data[t, i, 0] + data[t, i, 1] + data[t, i, 2];
+            }
         var moments = new AtomDisplacementMoments(n, 5, 7, 4);
         for (var t = 0; t < count; t++)
         {
@@ -112,7 +122,7 @@ public class AtomicDisplacementTests
         }
         Assert.Equal((200L, 605L), (moments.SampleCount, moments.LastSampleStep));
         Assert.True(moments.BlockSteps > 7 && moments.ClosedBlocks < 4, $"{moments.BlockSteps} {moments.ClosedBlocks}");
-        var total = new double[n * 9];
+        var total = new double[n * w];
         long merged = 0;
         for (var j = 0; j < moments.ClosedBlocks; j++)
         {
@@ -124,12 +134,12 @@ public class AtomicDisplacementTests
         Assert.Equal(count, merged);
         for (var i = 0; i < n; i++)
         {
-            var mean = new double[3];
-            for (var c = 0; c < 3; c++)
+            var mean = new double[4];
+            for (var c = 0; c < 4; c++)
             {
                 for (var t = 0; t < count; t++) mean[c] += data[t, i, c];
                 mean[c] /= count;
-                Near.Relative(mean[c], total[9 * i + c], 1e-12, $"mean {i} {c}");
+                Near.Relative(mean[c], total[w * i + (c == 3 ? 9 : c)], 1e-12, $"mean {i} {c}");
             }
             double Moment(int p, int q)
             {
@@ -138,8 +148,8 @@ public class AtomicDisplacementTests
                 return m;
             }
             // 平均 1000 に揺らぎ 0.01 (条件数 10⁵): 2 パスの参照も相対 10⁻¹¹ の丸めを持つ。非対角は √(M_pp·M_qq) を尺度に
-            foreach (var (slot, p, q) in new[] { (3, 0, 0), (4, 1, 1), (5, 2, 2), (6, 0, 1), (7, 0, 2), (8, 1, 2) })
-                Near.Absolute(Moment(p, q), total[9 * i + slot], 1e-10 * Math.Sqrt(Moment(p, p) * Moment(q, q)), $"moment {i} {p}{q}");
+            foreach (var (slot, p, q) in new[] { (3, 0, 0), (4, 1, 1), (5, 2, 2), (6, 0, 1), (7, 0, 2), (8, 1, 2), (10, 3, 3) })
+                Near.Absolute(Moment(p, q), total[w * i + slot], 1e-10 * Math.Sqrt(Moment(p, p) * Moment(q, q)), $"moment {i} {p}{q}");
         }
         var tiny = new AtomDisplacementMoments(1, 0, 10);
         var e = Math.ScaleB(1, -30);
@@ -147,6 +157,112 @@ public class AtomicDisplacementTests
         tiny.Add(2, [1 - e], [0], [0]);
         Assert.Equal(Math.ScaleB(1, -60), tiny.Current[3] / tiny.CurrentCount);
         Assert.Equal(1.0, tiny.Current[0]);
+    }
+
+    /// <summary>261217Cl 追加 (I41-P P204・I41-D P205): 隣り合う 2 値 (0.375 + 2⁻⁵⁴, 0.375, 0)・(0.375, 0.375 + 2⁻⁵⁴, 0) の共分散は正確に
+    /// Cxx = Cyy = u²/4・Cxy = −u²/4 (u = 2⁻⁵⁴)。成分ごとの丸めた平均との差を使うと Cxx·Cyy &lt; Cxy² になり得た。射影 p の分散は 0</summary>
+    [Fact]
+    public void AdjacentValuesKeepCovarianceConsistent()
+    {
+        var u = Math.ScaleB(1, -54);
+        var moments = new AtomDisplacementMoments(1, 0, 10);
+        moments.Add(1, [0.375 + u], [0.375], [0]);
+        moments.Add(2, [0.375], [0.375 + u], [0]);
+        var c = moments.Current;
+        var (xx, yy, xy) = (c[3] / 2, c[4] / 2, c[6] / 2);
+        Assert.Equal((u * u / 4, u * u / 4, -u * u / 4), (xx, yy, xy));
+        Assert.True(xx * yy >= xy * xy);
+        Assert.Equal(0.0, c[10]);
+    }
+
+    /// <summary>261217Cl 追加 (I41-D P203・I41-P P203): 原子 1・2 が交互に ±v の整数像を持つ (v = (100000001, 2, −100000003) と (99973879, −153265182, 53291303)、
+    /// 成分の和は 0)。111・222 の G·v は整数で Var(p) = 0 なので、ガウス近似は 1、観測との差は 0、SE も 0 に近い (6 成分の二次形式では打ち消しで 139・0.25・10⁶⁷ に壊れた)。
+    /// 200 では Cxx が大きく、2 原子の寄与は消える: R₂₀₀ = (30/32)²</summary>
+    [Fact]
+    public void GaussianProjectionSurvivesCancellation()
+    {
+        foreach (var v in new[] { new Int3(100000001, 2, -100000003), new Int3(99973879, -153265182, 53291303) })
+        {
+            var synthetic = new Synthetic(0)
+            {
+                Image = (i, step) => i is not (1 or 2) ? default : (i == 1) == (step / 10 % 2 == 0) ? v : new Int3(-v.X, -v.Y, -v.Z),
+            };
+            synthetic.Run(25 * L0);
+            var r = synthetic.Result();
+            Assert.True(r.UIsoA2.Value > 1e14, $"{r.UIsoA2}");
+            foreach (var (g, name) in new[] { (r.G111, "111"), (r.G222, "222") })
+            {
+                Near.Absolute(1, g.GaussianIntensity!.Value, 1e-12, $"Gaussian {name}");
+                Near.Absolute(0, g.Difference.Value!.Value, 1e-12, $"difference {name}");
+                Assert.True(g.Difference.StandardError < 1e-12, $"{name} {g.Difference}");
+            }
+            Near.Relative(30.0 / 32 * (30.0 / 32), r.G200.GaussianIntensity!.Value, 1e-12, "Gaussian 200");
+        }
+    }
+
+    /// <summary>261217Cl 追加 (I41-D D221・I41-P P205): 平均セルの尺度 (nc·ā)² があふれる (または ā = 0) と要約は NonFiniteValue で原子の表も出さない。
+    /// 尺度は有限でも原子の U があふれれば表を出さない (NaN・∞ の入った表を公開しない)</summary>
+    [Fact]
+    public void NonFiniteValuesWithholdTheTable()
+    {
+        var huge = new Synthetic(0) { LatticeConstant = 1e155 };
+        huge.Run(300, (i, step) => new Vec3d(0.01 * (i % 3) * (step / 10 % 2), 0, 0));
+        var r = huge.Result();
+        Assert.Equal((EstimateIssue.NonFiniteValue, (double?)null), (r.UIsoA2.Issue, r.LatticeConstantA));
+        Assert.Null(r.Atoms);
+        var zero = new Synthetic(0) { LatticeConstant = 0 }; // 尺度は有限 (0) でも ā ≤ 0 なら要約も表も出さない
+        zero.Run(300, (i, step) => new Vec3d(0.01 * (i % 3) * (step / 10 % 2), 0, 0));
+        var z = zero.Result();
+        Assert.Equal((EstimateIssue.NonFiniteValue, (double?)null), (z.UIsoA2.Issue, z.LatticeConstantA));
+        Assert.Null(z.Atoms);
+        var v = new Int3(100000001, 2, -100000003);
+        var overflow = new Synthetic(0) { LatticeConstant = 1e150, Image = (i, step) => i == 1 && step / 10 % 2 == 0 ? v : default };
+        overflow.Run(300);
+        Assert.Null(overflow.Result().Atoms);
+        var finite = new Synthetic(0) { Image = (i, step) => i == 1 && step / 10 % 2 == 0 ? v : default };
+        finite.Run(300);
+        Assert.Equal(32, finite.Result().Atoms!.Count);
+    }
+
+    /// <summary>261217Cl 追加 (I41-D D223・I41-P D221): 変位の出力は 3 つとも渡すか、どれも渡さない。一部だけ・長さ違い・重なりは例外で、何も書かない</summary>
+    [Fact]
+    public void MeasureRejectsInvalidDisplacementOutputs()
+    {
+        var lattice = FccLattice.Build(A, Nc, Nc, Nc);
+        var n = lattice.PositionsA.Length;
+        var reference = lattice.PositionsA.Select(r => lattice.Cell.ToFractional(r)).ToArray();
+        var probe = new StructureProbe(reference, Enumerable.Repeat(LennardJonesScale.Argon.MassU, n).ToArray(), Nc, 0, Nc);
+        var (x, y, z) = (lattice.PositionsA.Select(r => r.X).ToArray(), lattice.PositionsA.Select(r => r.Y).ToArray(), lattice.PositionsA.Select(r => r.Z).ToArray());
+        var image = new int[n];
+        var (a, b, c) = (Enumerable.Repeat(7.0, n).ToArray(), Enumerable.Repeat(7.0, n).ToArray(), Enumerable.Repeat(7.0, 2 * n).ToArray());
+        Assert.Throws<ArgumentException>(() => probe.Measure(0, lattice.Cell, x, y, z, image, image, image, default, b, c.AsSpan(0, n)));
+        Assert.Throws<ArgumentException>(() => probe.Measure(0, lattice.Cell, x, y, z, image, image, image, a, b, default));
+        Assert.Throws<ArgumentException>(() => probe.Measure(0, lattice.Cell, x, y, z, image, image, image, a, b, c));
+        Assert.Throws<ArgumentException>(() => probe.Measure(0, lattice.Cell, x, y, z, image, image, image, a, a, c.AsSpan(0, n)));
+        Assert.Throws<ArgumentException>(() => probe.Measure(0, lattice.Cell, x, y, z, image, image, image, a, c.AsSpan(0, n), c.AsSpan(n / 2, n)));
+        Assert.All(a.Concat(b).Concat(c), v => Assert.Equal(7.0, v));
+        probe.Measure(0, lattice.Cell, x, y, z, image, image, image, a, b, c.AsSpan(n, n));
+        Assert.All(a.Concat(b).Concat(c.Skip(n)), v => Assert.Equal(0.0, v, 1e-15));
+    }
+
+    /// <summary>261217Cl 追加 (I41-D P204): tr U の原子間の SD は分率で散らばりを求めてから尺度を掛ける。σ = 1 Å に対して 10⁻⁷⁹・10⁻⁸⁰・10⁸⁰ Å でも
+    /// U_iso/σ² と SD/σ² が丸めの範囲で同じ (Å² で二乗すると 0 や null になった)。原子の表も有限</summary>
+    [Fact]
+    public void TraceSpreadDoesNotDependOnTheScale()
+    {
+        double[]? expected = null;
+        foreach (var (sigma, epsilon) in new[] { (1.0, 1.0), (1e-79, 1e-12), (1e-80, 1e-12), (1e80, 1e20) })
+        {
+            var x = new HeatingExperiment(new StandardHeatingPlan(scale: new LennardJonesScale(sigma, epsilon, 1), cellsPerEdge: 4, equilibrationSteps: 7, statisticsSteps: 40));
+            AdvanceTo(x, AdvanceStopReason.AwaitingHeating);
+            var d = x.CompletedResults[^1].Displacements!;
+            var actual = new[] { d.UIsoA2.Value!.Value / (sigma * sigma), d.TraceStandardDeviationA2!.Value / (sigma * sigma), d.MeanPositionRmsA!.Value / sigma, d.Atoms![5].UA2.Trace / (sigma * sigma) };
+            Assert.All(actual, v => Assert.True(double.IsFinite(v) && v > 0, $"{sigma}: {string.Join(", ", actual)}"));
+            expected ??= actual;
+            for (var k = 0; k < actual.Length; k++) Near.Relative(expected[k], actual[k], 1e-9, $"{sigma} {k}");
+        }
+        Near.Relative(4.43831244e-5, expected![0], 1e-6, "U_iso/σ²");
+        Near.Relative(9.545216e-5, expected[1], 1e-5, "SD/σ²");
     }
 
     /// <summary>失敗する標本 (非有限・歩の逆行・ブロックの飛び・長さの違い) は何も変えず、その後の正しい標本は失敗が無かったときと同じ結果になる (I40-D D214)</summary>
@@ -450,6 +566,7 @@ public class AtomicDisplacementTests
             var r = x.Advance(long.MaxValue);
             Assert.NotEqual(AdvanceStopReason.Faulted, r.Reason);
             if (r.Reason == stop) return r;
+            Assert.True(r.AdvancedSteps > 0, $"{r}"); // 261217Cl 追加 (I41-D D225): 進まずに別の理由で止まり続けたら無限の繰り返しにしない
         }
     }
 

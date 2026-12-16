@@ -11,9 +11,6 @@ internal readonly record struct SymmetricTensor3(double XX, double YY, double ZZ
     /// <summary>261217Cl 追加</summary>
     public double Trace => XX + YY + ZZ;
 
-    /// <summary>261217Cl 追加: 二次形式 gᵀTg</summary>
-    public double Quadratic(Vec3d g) => g.X * g.X * XX + g.Y * g.Y * YY + g.Z * g.Z * ZZ + 2 * (g.X * g.Y * XY + g.X * g.Z * XZ + g.Y * g.Z * YZ);
-
     public static SymmetricTensor3 operator *(double s, SymmetricTensor3 t) => new(s * t.XX, s * t.YY, s * t.ZZ, s * t.XY, s * t.XZ, s * t.YZ); // 261217Cl 追加
 }
 
@@ -56,6 +53,7 @@ internal sealed class AtomDisplacementTable : IReadOnlyList<AtomDisplacement>, I
 }
 
 /// <summary>261217Cl 追加 (A1a、codex2 I40-P P200・P201): 反射のガウス近似 R_h^G = |(1/N)Σᵢ exp[−2πi G·(sᵢ⁰ + μᵢ) − 2π²GᵀCᵢG]|² (G = nc·h) と、
+/// (261217Cl 追加 I41-D P203・I41-P P203: G·μᵢ と GᵀCᵢG は 6 成分の二次形式でなく、G に沿った射影の平均と分散から。111・222 は p = d′ₓ + d′ᵧ + d′_z、200 は d′ₓ)
 /// 観測の R_h = |⟨S_h⟩|² との差 (観測 − 近似) の推定。差は非調和だけでなく、有限の標本・高次のキュムラント・席の移動も含む (表示名は「ガウス近似との差」)。
 /// 差の SE は同じブロックを除いた観測と近似の両方から</summary>
 internal readonly record struct GaussianReflection(double? GaussianIntensity, Estimate Difference);
@@ -66,12 +64,14 @@ internal readonly record struct GaussianReflection(double? GaussianIntensity, Es
 /// 重心の拘束の 1/N の補正はしない (原子間の相関があるので一律の倍率では戻らない。I40-P P196・P198)。
 /// U_iso = (nc·ā)²/(3N)·Σᵢ tr Cᵢ の SE は、同じ時間のブロックの熱力学の標本 (ā) と構造の標本を両方除いたジャックナイフ (I40-P P198・P199)。段の選び方と状態は
 /// <see cref="BlockStatistics.FromLeaveOneOut"/> (スカラーの量と同じ)。MeanPositionRmsA = √[(1/N)Σ|H̄μᵢ|²] (平均位置の原子間のばらつき。拡散・席の分裂の兆し、U と混ぜない)、
-/// TraceStandardDeviationA2 は tr Uᵢ の原子間の標準偏差 (分母 N)。平均セルでは (1/N)Σ⟨|H̄d′ᵢ|²⟩ = 3U_iso + MeanPositionRmsA² (格子点 RMS は瞬間の H(t) なので少し違う。I40-P P197)。
-/// Atoms は区間を終えた結果だけ (途中の結果は要約だけ。I40-D D217)。標本が 2 つ未満なら量は出さない</summary>
+/// TraceStandardDeviationA2 は tr Uᵢ の原子間の標準偏差 (分母 N。261217Cl 変更 I41-D P204: 分率の tr Cᵢ の散らばりを尺度に依らずに求めてから (nc·ā)² を掛ける。
+/// Å² で二乗すると σ = 10⁻⁷⁹ Å で 0、10⁸⁰ Å で null になった)。平均セルでは (1/N)Σ⟨|H̄d′ᵢ|²⟩ = 3U_iso + MeanPositionRmsA² (格子点 RMS は瞬間の H(t) なので少し違う。I40-P P197)。
+/// Atoms は区間を終えた結果だけ (途中の結果は要約だけ。I40-D D217)。標本が 2 つ未満なら量は出さない。
+/// 261217Cl 追加 (I41-D D221・I41-P P205): 平均セルの尺度か原子の値が非有限なら Atoms も出さない (取得不能の扱いを要約とそろえる)</summary>
 internal sealed record AtomicDisplacementStatistics(long SampleCount, double? LatticeConstantA, Estimate UIsoA2, SymmetricTensor3? MeanUA2, double? MeanPositionRmsA,
     double? TraceStandardDeviationA2, GaussianReflection G111, GaussianReflection G222, GaussianReflection G200, AtomDisplacementTable? Atoms)
 {
-    const int Slot = 10; // 1 原子の 1 ブロック: n・μ (3)・M (6)
+    const int Slot = 1 + AtomDisplacementMoments.Components; // 1 原子の 1 ブロック: n・μ (3)・M (6)・μp・Mpp
 
     /// <summary>261217Cl 追加: 区間の標本と集計 (<see cref="SegmentSamples.Moments"/>)・観測の条件・歩 0 の格子点から。includeAtoms なら原子ごとの表も作る</summary>
     public static AtomicDisplacementStatistics From(SegmentSamples samples, ObservationPlan plan, ReadOnlySpan<Vec3d> reference, bool includeAtoms)
@@ -106,6 +106,7 @@ internal sealed record AtomicDisplacementStatistics(long SampleCount, double? La
         var a = lattice.Value / thermodynamic.Count;
         var nc = plan.CellsPerEdge;
         var scale = nc * a * (nc * a);
+        var finite = double.IsFinite(scale) && a > 0;
         Vec3d[] g = [new(nc, nc, nc), new(2 * nc, 2 * nc, 2 * nc), new(2 * nc, 0, 0)];
         var phase0 = new double[3 * n]; // G·sᵢ⁰ の小数部分 (G は整数)
         for (var i = 0; i < n; i++)
@@ -117,32 +118,34 @@ internal sealed record AtomicDisplacementStatistics(long SampleCount, double? La
 
         CompensatedSum trace = new(), position = new(), xx = new(), yy = new(), zz = new(), xy = new(), xz = new(), yz = new();
         var amplitude = new CompensatedSum[6];
-        var table = includeAtoms ? new AtomDisplacement[n] : null;
+        var traces = new double[n];
+        var table = includeAtoms && finite ? new AtomDisplacement[n] : null;
         for (var i = 0; i < n; i++)
         {
             var o = i * AtomDisplacementMoments.Components;
             var mu = new Vec3d(total[o], total[o + 1], total[o + 2]);
             var c = new SymmetricTensor3(total[o + 3] / totalCount, total[o + 4] / totalCount, total[o + 5] / totalCount, total[o + 6] / totalCount, total[o + 7] / totalCount, total[o + 8] / totalCount);
+            traces[i] = c.Trace;
             trace.Add(c.Trace);
-            position.Add(scale * mu.LengthSquared);
+            position.Add(mu.LengthSquared);
             xx.Add(c.XX);
             yy.Add(c.YY);
             zz.Add(c.ZZ);
             xy.Add(c.XY);
             xz.Add(c.XZ);
             yz.Add(c.YZ);
-            for (var r = 0; r < 3; r++) AddAmplitude(amplitude, r, phase0[3 * i + r], g[r], mu, c);
-            if (table is not null) table[i] = new AtomDisplacement(i, reference[i], mu, c, scale * c);
+            AddAmplitudes(amplitude, phase0.AsSpan(3 * i, 3), nc, mu.X, c.XX, total[o + 9], total[o + 10] / totalCount);
+            if (table is not null)
+            {
+                var u = scale * c;
+                if (!(mu.IsFinite && double.IsFinite(u.XX) && double.IsFinite(u.YY) && double.IsFinite(u.ZZ) && double.IsFinite(u.XY) && double.IsFinite(u.XZ) && double.IsFinite(u.YZ)))
+                    table = null;
+                else table[i] = new AtomDisplacement(i, reference[i], mu, c, u);
+            }
         }
         var uIso = scale * (trace.Value / n) / 3;
         var meanU = scale * new SymmetricTensor3(xx.Value / n, yy.Value / n, zz.Value / n, xy.Value / n, xz.Value / n, yz.Value / n);
-        var spread = new CompensatedSum();
-        for (var i = 0; i < n; i++)
-        {
-            var o = i * AtomDisplacementMoments.Components;
-            var d = scale * (total[o + 3] + total[o + 4] + total[o + 5]) / totalCount - 3 * uIso;
-            spread.Add(d * d);
-        }
+        var traceSd = scale * (BlockStatistics.Spread(traces, 0, n) / Math.Sqrt(n));
         var observed = new CompensatedSum[6];
         foreach (var s in structural) AddObserved(observed, s);
         double Observed(int r) => Square(observed[2 * r].Value / ns, observed[2 * r + 1].Value / ns);
@@ -153,16 +156,15 @@ internal sealed record AtomicDisplacementStatistics(long SampleCount, double? La
         var cache = new Dictionary<(int, int), double[][]>();
         double[] Resample(int which, int k, int m)
         {
-            if (!cache.TryGetValue((k, m), out var f)) cache[(k, m)] = f = LeaveOneOut(samples, moments, nc, g, phase0, l0, k, m);
+            if (!cache.TryGetValue((k, m), out var f)) cache[(k, m)] = f = LeaveOneOut(samples, moments, nc, phase0, l0, k, m);
             return f[which];
         }
         Estimate Make(int which, double value) => !double.IsFinite(value) ? unavailable with { Issue = EstimateIssue.NonFiniteValue }
             : missing ? new Estimate(value, null, EstimateStatus.MeanOnly, ns, l0, m0, b, Issue: EstimateIssue.MissingSamples)
             : BlockStatistics.FromLeaveOneOut(value, ns, l0, m0, b, (k, m) => Resample(which, k, m));
         GaussianReflection Reflection(int r) => new(Finite(Gaussian(r)), Make(1 + r, Observed(r) - Gaussian(r)));
-        var finite = double.IsFinite(scale) && a > 0;
         return new AtomicDisplacementStatistics(ns, finite ? a : null, finite ? Make(0, uIso) : unavailable with { Issue = EstimateIssue.NonFiniteValue },
-            finite ? meanU : null, finite ? Finite(Math.Sqrt(position.Value / n)) : null, finite ? Finite(Math.Sqrt(spread.Value / n)) : null,
+            finite ? meanU : null, finite ? Finite(nc * a * Math.Sqrt(position.Value / n)) : null, finite ? Finite(traceSd) : null,
             Reflection(0), Reflection(1), Reflection(2), table is null ? null : new AtomDisplacementTable(table));
     }
 
@@ -180,7 +182,7 @@ internal sealed record AtomicDisplacementStatistics(long SampleCount, double? La
         return counts[0] > 0 && Array.TrueForAll(counts, x => x == counts[0]);
     }
 
-    /// <summary>261217Cl 追加: 原子 1 つの (n, μ, M) の a に b を合わせる (a を書き換える)</summary>
+    /// <summary>261217Cl 追加: 原子 1 つの (n, μ, M, μp, Mpp) の a に b を合わせる (a を書き換える)</summary>
     static void Combine(Span<double> a, ReadOnlySpan<double> b)
     {
         double na = a[0], nb = b[0];
@@ -203,12 +205,15 @@ internal sealed record AtomicDisplacementStatistics(long SampleCount, double? La
         a[7] += b[7] + f * ex * ey;
         a[8] += b[8] + f * ex * ez;
         a[9] += b[9] + f * ey * ez;
+        var ep = b[10] - a[10];
+        a[10] += wb * ep;
+        a[11] += b[11] + f * ep * ep;
     }
 
     /// <summary>261217Cl 追加 (I40-P P198): 段 k (長さ l0·2ᵏ) の最初の m 個のブロックを 1 つずつ除いた [U_iso, 差 111, 差 222, 差 200] の列。
     /// 原子ごとに段のブロックのモーメントを作り、前からと後ろからの累積を合わせて除外後のモーメントを中心化したまま O(N·m) で求める。
     /// ā と観測の S̄ も同じブロックを除く。持っているブロック (長さ B) より短い段は求められない (160 個で合わせる規則で起きない)</summary>
-    static double[][] LeaveOneOut(SegmentSamples samples, AtomDisplacementMoments moments, int nc, Vec3d[] g, double[] phase0, long l0, int k, int m)
+    static double[][] LeaveOneOut(SegmentSamples samples, AtomDisplacementMoments moments, int nc, double[] phase0, long l0, int k, int m)
     {
         var b = samples.BaseStep;
         var shift = 0;
@@ -281,8 +286,7 @@ internal sealed record AtomicDisplacementStatistics(long SampleCount, double? La
                 var count = left[0];
                 var c = new SymmetricTensor3(left[4] / count, left[5] / count, left[6] / count, left[7] / count, left[8] / count, left[9] / count);
                 traces[j].Add(c.Trace);
-                var mu = new Vec3d(left[1], left[2], left[3]);
-                for (var r = 0; r < 3; r++) AddAmplitude(amplitudes.AsSpan(6 * j, 6), r, phase0[3 * i + r], g[r], mu, c);
+                AddAmplitudes(amplitudes.AsSpan(6 * j, 6), phase0.AsSpan(3 * i, 3), nc, left[1], c.XX, left[10], left[11] / count);
             }
         }
 
@@ -318,13 +322,20 @@ internal sealed record AtomicDisplacementStatistics(long SampleCount, double? La
         return sum.Value;
     }
 
-    /// <summary>261217Cl 追加: 原子 1 つのガウス近似の振幅 exp[−2πi(G·sᵢ⁰ + G·μ) − 2π²GᵀCG] を反射 r の実部・虚部へ足す (G·sᵢ⁰ は小数部分)</summary>
-    static void AddAmplitude(Span<CompensatedSum> amplitude, int r, double phase0, Vec3d g, Vec3d mu, SymmetricTensor3 c)
+    /// <summary>261217Cl 追加: 原子 1 つのガウス近似の振幅 exp[−2πi(G·sᵢ⁰ + G·μ) − 2π²GᵀCG] を 3 反射の実部・虚部へ足す (G·sᵢ⁰ は小数部分 phase0)。
+    /// 261217Cl 変更 (I41-D P203・I41-P P203): G に沿った射影で G·μ = f·m、GᵀCG = f²·v (111: f = nc・222: f = 2nc で p = d′ₓ + d′ᵧ + d′_z の平均 meanP と分散 varianceP、
+    /// 200: f = 2nc で d′ₓ の平均 meanX と分散 cxx)。6 成分の二次形式は大きな成分の打ち消しで負や過大になった。f·m は整数部分を除いてから位相に</summary>
+    static void AddAmplitudes(Span<CompensatedSum> amplitude, ReadOnlySpan<double> phase0, int nc, double meanX, double cxx, double meanP, double varianceP)
     {
-        var damping = Math.Exp(-2 * Math.PI * Math.PI * c.Quadratic(g));
-        var (sin, cos) = Math.SinCos(-2 * Math.PI * (phase0 + Vec3d.Dot(g, mu)));
-        amplitude[2 * r].Add(damping * cos);
-        amplitude[2 * r + 1].Add(damping * sin);
+        for (var r = 0; r < 3; r++)
+        {
+            var (factor, mean, variance) = r switch { 0 => (nc, meanP, varianceP), 1 => (2 * nc, meanP, varianceP), _ => (2 * nc, meanX, cxx) };
+            var shift = factor * mean;
+            var damping = Math.Exp(-2 * Math.PI * Math.PI * factor * (double)factor * variance);
+            var (sin, cos) = Math.SinCos(-2 * Math.PI * (phase0[r] + (shift - Math.Round(shift))));
+            amplitude[2 * r].Add(damping * cos);
+            amplitude[2 * r + 1].Add(damping * sin);
+        }
     }
 
     /// <summary>261217Cl 追加: 観測の S_h の実部・虚部 (111・222・200 の順) を足す</summary>

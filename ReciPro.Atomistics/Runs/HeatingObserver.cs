@@ -90,8 +90,11 @@ internal sealed class StructureProbe
         Span<double> centeredX = default, Span<double> centeredY = default, Span<double> centeredZ = default)
     {
         if (x.Length != n || y.Length != n || z.Length != n || ix.Length != n || iy.Length != n || iz.Length != n) throw new ArgumentException($"The configuration does not have {n} atoms.");
-        var centered = !centeredX.IsEmpty;
+        // 261217Cl 変更 (I41-D D223・I41-P D221): 3 つとも渡すか、どれも渡さないか。長さは原子数、互いに重ならないこと (重なると後の書き込みが前を上書きする)
+        //var centered = !centeredX.IsEmpty; // 261217Cl 変更前
+        var centered = !centeredX.IsEmpty || !centeredY.IsEmpty || !centeredZ.IsEmpty;
         if (centered && (centeredX.Length != n || centeredY.Length != n || centeredZ.Length != n)) throw new ArgumentException($"The displacement outputs do not have {n} atoms.");
+        if (centered && (centeredX.Overlaps(centeredY) || centeredX.Overlaps(centeredZ) || centeredY.Overlaps(centeredZ))) throw new ArgumentException("The displacement outputs overlap.");
         var inverse = cell.InverseH;
         CompensatedSum cx = new(), cy = new(), cz = new();
         long jx = ix[0], jy = iy[0], jz = iz[0];

@@ -147,7 +147,7 @@ internal static class BlockStatistics
             levels.Add((s2, n2, half));
         }
         // 261217Cl 変更 (A1a、codex2 I40-D D218・I40-P P198): 段の選び方・SE・3 段の比・隣接相関を、除外後の値の列から作る共有の処理へ (原子ごとの U_iso も同じ判定を通す)
-        return FromLeaveOneOut(value, sampleCount, baseBlockSteps, m0, baseStep, (k, m) => Jackknife(levels[k].Sums, levels[k].Counts, m, c, quantity).LeaveOneOut);
+        return FromLeaveOneOut(value, sampleCount, baseBlockSteps, m0, baseStep, (k, m) => Jackknife(levels[k].Sums, levels[k].Counts, m, c, quantity));
         //var top = levels.Count - 1; // 261217Cl 変更前 (ここから FromLeaveOneOut へ移した)
         //var length = baseBlockSteps << top;
         //var adopted = levels[top].Blocks;
@@ -193,9 +193,11 @@ internal static class BlockStatistics
         return new Estimate(value, se, status, sampleCount, length, adopted, through, double.IsFinite(lag) ? lag : null, Ratio(middleSe, shortSe), Ratio(se, middleSe), issue);
     }
 
-    /// <summary>261217Cl 追加: 最初の m 個のブロックのジャックナイフ (SE と、各ブロックを除いた値 F₋ⱼ の列)。除外後の値が非有限なら SE は NaN。
-    /// 分散は F₋ⱼ − F₋₀ の補償和の平均で中心化し、最大の絶対値で割ってから二乗する (全部同じなら正確に 0。I29-D D159・P155)</summary>
-    static (double Se, double[] LeaveOneOut) Jackknife(double[] sums, long[] counts, int m, int c, Func<double[], double> quantity)
+    /// <summary>261217Cl 追加: 最初の m 個のブロックのジャックナイフで、各ブロックを除いた値 F₋ⱼ の列を返す (非有限が出たらそこで返す)。
+    /// 261217Cl 変更 (I41-D D224・I41-P D223): SE は FromLeaveOneOut が F₋ⱼ から求めるので、ここでは求めない (以前は SE を二度計算していた。
+    /// 旧: 分散は F₋ⱼ − F₋₀ の補償和の平均で中心化し、最大の絶対値で割ってから二乗する。I29-D D159・P155)</summary>
+    //static (double Se, double[] LeaveOneOut) Jackknife(double[] sums, long[] counts, int m, int c, Func<double[], double> quantity) // 261217Cl 変更前
+    static double[] Jackknife(double[] sums, long[] counts, int m, int c, Func<double[], double> quantity)
     {
         var (total, n) = (new double[c], new long[c]);
         for (var k = 0; k < c; k++)
@@ -214,14 +216,17 @@ internal static class BlockStatistics
         {
             for (var k = 0; k < c; k++) means[k] = (total[k] - sums[j * c + k]) / (n[k] - counts[j * c + k]);
             f[j] = quantity(means);
-            if (!double.IsFinite(f[j])) return (double.NaN, f);
+            //if (!double.IsFinite(f[j])) return (double.NaN, f); // 261217Cl 変更前
+            if (!double.IsFinite(f[j])) return f;
         }
-        return (Math.Sqrt((m - 1.0) / m) * Spread(f, 0, m), f);
+        //return (Math.Sqrt((m - 1.0) / m) * Spread(f, 0, m), f); // 261217Cl 変更前
+        return f;
     }
 
     /// <summary>261217Cl 追加 (I29-D D159・P155): √Σ(xᵢ − x̄)² (x[start..start+count))。最初の値を引いて補償和で平均し、偏差の最大の絶対値で割ってから二乗して戻す
     /// (定数列は正確に 0、尺度 10¹⁰⁰・10⁻¹⁰⁰ でもあふれない)。centered に規格化した偏差 (xᵢ − x̄)/最大 を返す (最大が 0 なら全部 0)</summary>
-    static double Spread(ReadOnlySpan<double> x, int start, int count, Span<double> centered = default)
+    //static double Spread(ReadOnlySpan<double> x, int start, int count, Span<double> centered = default) // 261217Cl 変更前
+    internal static double Spread(ReadOnlySpan<double> x, int start, int count, Span<double> centered = default) // 261217Cl 変更 (I41-D P204): 原子の tr C の散らばりにも使うので internal に
     {
         var origin = x[start];
         var sum = new CompensatedSum();
