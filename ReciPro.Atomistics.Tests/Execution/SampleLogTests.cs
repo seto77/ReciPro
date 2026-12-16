@@ -82,13 +82,15 @@ public class SampleLogTests
         var log = new SampleLog<Probe>(4);
         var shared = new Box(log.View);
         using var ready = new CountdownEvent(3);
+        string? writerError = null;
         var writer = new Thread(() =>
         {
             for (long k = 0; k < n; k++)
             {
                 log.Add(Probe.Of(k));
                 Volatile.Write(ref shared, new Box(log.View));
-                if (k == 0) ready.Wait(TimeSpan.FromSeconds(60)); // 読み手が全員 1 件目を見るまで待つ (書き手の先走りで試験が空振りしない。I35-P P187)
+                // 読み手が全員 1 件目を見るまで待つ (書き手の先走りで試験が空振りしない。I35-P P187)。期限切れは失敗 (I36-D D209・I36-P P189)
+                if (k == 0 && !ready.Wait(TimeSpan.FromSeconds(60))) { writerError = "The readers did not see the first sample."; return; }
             }
         }) { IsBackground = true };
         var errors = new string?[3];
@@ -115,6 +117,7 @@ public class SampleLogTests
         foreach (var t in readers) t.Start();
         Assert.True(writer.Join(TimeSpan.FromSeconds(60)));
         foreach (var t in readers) Assert.True(t.Join(TimeSpan.FromSeconds(60)));
+        Assert.Null(writerError);
         Assert.All(errors, Assert.Null);
         Assert.Equal(Enumerable.Range(0, (int)n).Select(k => Probe.Of(k)), All(Volatile.Read(ref shared).View));
     }

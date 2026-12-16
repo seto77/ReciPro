@@ -102,16 +102,18 @@ internal sealed class MdSession : IDisposable
     SampleView<TimelineStructural> structuralView;
     long? timelineThroughStep;
     readonly Action<StructuralSample>? beforeStructuralTransfer; // 261217Cl 追加 (I35): 試験用に転記の失敗を注入する口
+    readonly Action<long>? beforeFrame; // 261217Cl 追加 (I36): 試験用にフレームの失敗を注入する口 (引数は完成歩)
 
-    /// <summary>261217Cl 追加: framesPerSecond・statisticsPerSecond は表示の頻度の上限 (∞ なら毎歩。試験用)。wrapForces・wrapObserver・beforeBuild・beforeStructuralTransfer は
-    /// 試験用に失敗を注入する口 (力場・観測者を包む、区間の結果を作る直前に呼ぶ、構造の標本を時系列へ写す直前に呼ぶ)</summary>
+    /// <summary>261217Cl 追加: framesPerSecond・statisticsPerSecond は表示の頻度の上限 (∞ なら毎歩。試験用)。wrapForces・wrapObserver・beforeBuild・beforeStructuralTransfer・beforeFrame は
+    /// 試験用に失敗を注入する口 (力場・観測者を包む、区間の結果を作る直前に呼ぶ、構造の標本を時系列へ写す直前に呼ぶ、フレームを作る直前に呼ぶ)</summary>
     internal MdSession(StandardHeatingPlan plan, double framesPerSecond = 30, double statisticsPerSecond = 2, Func<IForceProvider, IForceProvider>? wrapForces = null,
-        Func<IStepObserver, IStepObserver>? wrapObserver = null, Action<SegmentSamples>? beforeBuild = null, Action<StructuralSample>? beforeStructuralTransfer = null)
+        Func<IStepObserver, IStepObserver>? wrapObserver = null, Action<SegmentSamples>? beforeBuild = null, Action<StructuralSample>? beforeStructuralTransfer = null,
+        Action<long>? beforeFrame = null)
     {
         ArgumentNullException.ThrowIfNull(plan);
         if (!(framesPerSecond > 0)) throw new ArgumentOutOfRangeException(nameof(framesPerSecond), framesPerSecond, "The frame rate must be positive.");
         if (!(statisticsPerSecond > 0)) throw new ArgumentOutOfRangeException(nameof(statisticsPerSecond), statisticsPerSecond, "The statistics rate must be positive.");
-        (this.plan, this.wrapForces, this.wrapObserver, this.beforeBuild, this.beforeStructuralTransfer) = (plan, wrapForces, wrapObserver, beforeBuild, beforeStructuralTransfer);
+        (this.plan, this.wrapForces, this.wrapObserver, this.beforeBuild, this.beforeStructuralTransfer, this.beforeFrame) = (plan, wrapForces, wrapObserver, beforeBuild, beforeStructuralTransfer, beforeFrame);
         frameTicks = double.IsPositiveInfinity(framesPerSecond) ? 0 : (long)(Stopwatch.Frequency / framesPerSecond);
         statisticsTicks = double.IsPositiveInfinity(statisticsPerSecond) ? 0 : (long)(Stopwatch.Frequency / statisticsPerSecond);
         var n = plan.AtomCount;
@@ -421,6 +423,7 @@ internal sealed class MdSession : IDisposable
         {
             try
             {
+                beforeFrame?.Invoke(x.Run.Step);
                 frames.Back.Fill(RunId, ++frameNumber, x.Run.Current, plan.CellsPerEdge);
                 frames.Publish();
             }
@@ -429,6 +432,7 @@ internal sealed class MdSession : IDisposable
                 failure ??= new SessionFailure(SessionFailureKind.ResultBuild, x.Run.Step, x.Run.LastObservedStep, Exception: e);
                 if (state != SessionState.Stopped) state = SessionState.Faulted;
                 if (!statistics) current = null; // I33-D D195・I33-P P181: この歩で作っていない途中の結果を最新と取り違えない
+                if (timelineThroughStep != x.Run.LastObservedStep) TransferTimeline(x); // I36-D D208・I36-P P188: フレームだけ出す歩でも、失敗で Snapshot を出すなら観測済みまで写す
                 force = true;
             }
             lastFrameTimestamp = now;

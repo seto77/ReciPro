@@ -93,12 +93,9 @@ public class MdSessionTests
     public void BackgroundMatchesSynchronous()
     {
         var sync = new HeatingExperiment(Small);
-        while (sync.Run.Phase != HeatingPhase.Completed)
-        {
-            var r = sync.Advance(long.MaxValue);
-            Assert.NotEqual(AdvanceStopReason.Faulted, r.Reason);
-            if (r.Reason == AdvanceStopReason.AwaitingHeating) sync.Heat();
-        }
+        AdvanceTo(sync, AdvanceStopReason.AwaitingHeating);
+        sync.Heat();
+        AdvanceTo(sync, AdvanceStopReason.Completed);
         foreach (var rate in new[] { double.PositiveInfinity, 30 })
         {
             using var s = new MdSession(Small, rate, rate);
@@ -522,6 +519,21 @@ public class MdSessionTests
             Assert.Equal((SessionState.Stopped, 9L, 1L, 0L, 1), (stopped.State, stopped.TimelineThroughStep!.Value, stopped.Thermodynamic.Count, stopped.Structural.Count, Volatile.Read(ref thrown)));
             Assert.Same(f.Failure, stopped.Failure);
         }
+    }
+
+    /// <summary>261217Cl 追加 (I36-D D208・I36-P P188): フレームは毎歩・統計はほぼ出さない (10⁻⁶ Hz)・平衡化 10 歩で、20 歩目のフレームの作成が投げる。
+    /// 失敗で出す Snapshot は観測済みの 20 歩まで写す (TimelineThroughStep 20、熱力学 4 件・構造 2 件。直さないと境目の 10 歩の 2・1 件のまま)。フレームは 19 歩まで</summary>
+    [Fact]
+    public void FrameFailureStillTransfersTheTimeline()
+    {
+        var plan = new StandardHeatingPlan(cellsPerEdge: 4, equilibrationSteps: 10, statisticsSteps: 40, extensionSteps: 11);
+        using var s = new MdSession(plan, double.PositiveInfinity, 1e-6, beforeFrame: step => { if (step == 20) throw new InvalidOperationException("Frame failed."); });
+        s.Start();
+        var f = WaitFor(s, x => x.State == SessionState.Faulted);
+        Assert.Equal((SessionFailureKind.ResultBuild, "Frame failed."), (f.Failure!.Kind, f.Failure.Exception!.Message));
+        Assert.Equal((20L, 20L, 4L, 2L), (f.LastObservedStep!.Value, f.TimelineThroughStep!.Value, f.Thermodynamic.Count, f.Structural.Count));
+        Assert.True(s.TryAcquireFrame());
+        Assert.Equal(19L, s.Frame.Step);
     }
 
     /// <summary>261217Cl 追加 (M6b、I34-D D196・D201 ②・I34-P D197): 平衡化 10 歩で 10 歩目に失敗させる。積分の失敗・観測者が観測の前に投げる・観測の後に投げるは
