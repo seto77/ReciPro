@@ -406,7 +406,8 @@ public class EnsembleStepperTests(Xunit.Abstractions.ITestOutputHelper output)
         Assert.True(worst <= 1e-10, $"momentum residual {worst:E3}");
     }
 
-    static double MomentumResidual(EnsembleStepper s)
+    //static double MomentumResidual(EnsembleStepper s) // 261216Cl 変更前 (M4d: BarostatStepperTests からも使う)
+    internal static double MomentumResidual(EnsembleStepper s)
     {
         double px = 0, py = 0, pz = 0, norm = 0;
         for (var i = 0; i < s.AtomCount; i++)

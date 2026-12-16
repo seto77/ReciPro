@@ -35,16 +35,19 @@ public class BarostatStepperTests(Xunit.Abstractions.ITestOutputHelper output)
             thermostat: Thermostat(scale), randomSeed: seed, barostat: Barostat(scale, pressure, tauP, kappa));
     }
 
-    /// <summary>FCC nc³ の Ar (a = 5.36259 Å) を系列 0 の初期速度で始めた NPT</summary>
+    /// <summary>FCC nc³ の Ar (a = 5.36259 Å) を系列 0 の初期速度で始めた NPT。
+    /// 261216Cl 追加 (M4d): 格子定数 a と、初速度の温度を合わせるか (exactTemperature) を選べる</summary>
     //static EnsembleStepper ArFcc(int nc, ulong seed, double temperature = 0.30, double pressure = 0.10) // 261216Cl 変更前 (M4c)
-    static EnsembleStepper ArFcc(int nc, ulong seed, double temperature = 0.30, double pressure = 0.10, bool allPairs = false, VerletList? list = null) // 261216Cl 変更 (M4c): 近接の方式を選ぶ
+    //static EnsembleStepper ArFcc(int nc, ulong seed, double temperature = 0.30, double pressure = 0.10, bool allPairs = false, VerletList? list = null) // 261216Cl 変更前 (M4d)
+    static EnsembleStepper ArFcc(int nc, ulong seed, double temperature = 0.30, double pressure = 0.10, bool allPairs = false, VerletList? list = null,
+        double a = AWarm, bool exactTemperature = true) // 261216Cl 変更 (M4c): 近接の方式を選ぶ。(M4d): 格子定数と初速度の温度合わせ
     {
-        var lattice = FccLattice.Build(AWarm, nc, nc, nc);
+        var lattice = FccLattice.Build(a, nc, nc, nc);
         var n = lattice.PositionsA.Length;
         var masses = Enumerable.Repeat(ArScale.MassU, n).ToArray();
         var v = new Vec3d[n];
         var random = RandomStream.Create(seed, RandomStreams.InitialVelocity);
-        InitialVelocities.Generate(v, masses, temperature * ArScale.TemperatureK, ref random, exactTemperature: true);
+        InitialVelocities.Generate(v, masses, temperature * ArScale.TemperatureK, ref random, exactTemperature: exactTemperature);
         var lj = new LennardJonesTS(ArScale);
         //return new EnsembleStepper(lj, lattice.Cell, lattice.PositionsA, v, masses, 0.002 * ArScale.TimeFs, new VerletList(lj.CutoffA, 0.3 * ArScale.SigmaA), // 261216Cl 変更前 (M4c)
         return new EnsembleStepper(lj, lattice.Cell, lattice.PositionsA, v, masses, 0.002 * ArScale.TimeFs, allPairs ? null : list ?? new VerletList(lj.CutoffA, 0.3 * ArScale.SigmaA),
@@ -397,6 +400,92 @@ public class BarostatStepperTests(Xunit.Abstractions.ITestOutputHelper output)
         Assert.Equal((StepStage.Neighbors, StepFailureKind.CellTooSmallForForces, 2.5), (failure.Stage, failure.Kind, failure.Value));
         Assert.Equal(0L, s.Step);
         Assert.Equal(state, State(s));
+    }
+
+    /// <summary>261216Cl 追加 (M4d): 静的平衡の格子定数 (r_c = 2.5σ の TS 模型、設計書 §2.2 の入力済みの値)</summary>
+    const double AStatic = 5.276399659024653;
+
+    /// <summary>261216Cl 追加 (M4d): 1 区間の統計。平均の T・格子定数 (立方の辺/胞の数)・P*、H_eff/(Nε) の SD・最大 − 最小・終点の差・最小二乗の傾きによる区間の変化、
+    /// 体積の 1 歩遅れの自己相関、運動量の残差の最大、近接リストの作り直しの回数</summary>
+    sealed record Segment(double MeanTemperatureK, double MeanLatticeA, double MeanPressure, double EffectiveSd, double EffectiveRange, double EffectiveEndChange,
+        double EffectiveTrend, double VolumeLag1, double Momentum, long Rebuilds);
+
+    /// <summary>261216Cl 追加 (M4d): steps 歩を進めながら <see cref="Segment"/> を集める (毎歩)</summary>
+    static Segment Collect(EnsembleStepper s, VerletList list, int cells, int steps)
+    {
+        var scale = (double)s.AtomCount * ArScale.EpsilonEv;
+        var (h, v) = (new double[steps], new double[steps]);
+        double t = 0, a = 0, p = 0, momentum = 0;
+        var generation = list.Generation;
+        for (var k = 0; k < steps; k++)
+        {
+            Advance(s, 1);
+            (t, a, p) = (t + s.TemperatureK, a + Math.Cbrt(s.Cell.VolumeA3) / cells, p + s.PressureEvPerA3!.Value / ArScale.PressureEvPerA3);
+            (h[k], v[k]) = (s.EffectiveEnergyEv / scale, s.Cell.VolumeA3);
+            if (k % 100 == 99) momentum = Math.Max(momentum, EnsembleStepperTests.MomentumResidual(s));
+        }
+        double hm = h.Average(), vm = v.Average(), km = (steps - 1) / 2.0, hv = 0, sxy = 0, sxx = 0, c0 = 0, c1 = 0;
+        for (var k = 0; k < steps; k++)
+        {
+            (hv, sxy, sxx) = (hv + (h[k] - hm) * (h[k] - hm), sxy + (k - km) * (h[k] - hm), sxx + (k - km) * (k - km));
+            c0 += (v[k] - vm) * (v[k] - vm);
+            if (k > 0) c1 += (v[k] - vm) * (v[k - 1] - vm);
+        }
+        return new(t / steps, a / steps, p / steps, Math.Sqrt(hv / steps), h.Max() - h.Min(), h[^1] - h[0], sxy / sxx * (steps - 1), c1 / c0, momentum, list.Generation - generation);
+    }
+
+    /// <summary>261216Cl 追加 (M4d、codex2 I20-P P74 §6.1・6.2): LJ の短い NPT。Ar FCC 500 原子を静的平衡の格子 (a₀ = 5.276399659024653 Å) から、
+    /// 温度を合わせない系列 0 の初速度 (重心は除く) で始め、T* 0.30・P* 0.10・τ_T* 0.5・τ_p* 2・κ* 0.02・Δt* 0.002・Verlet (skin 0.3σ)。5,000 歩を捨てて 2,000 歩。
+    /// 合格: ⟨T⟩/T₀ 0.94〜1.06、ā 5.33〜5.40 Å、⟨P*⟩ −0.20〜0.40 (粗い異常の検出だけ: 正しい式でも 2,000 歩の平均は 0.005 になった。圧力浴の厳密な検査は理想気体と 1 歩の既知値)、
+    /// H_eff/(Nε) の SD ≤ 4·10⁻⁵・最大 − 最小 ≤ 1.5·10⁻⁴・終点の差 ≤ 10⁻⁴、運動量の残差 η ≤ 10⁻¹⁰ (P の独立の計算は 1.0006・5.36662 Å・0.0050・6.63·10⁻⁶・4.32·10⁻⁵・1.88·10⁻⁵)。
+    /// 体積の 1 歩遅れの自己相関も正であること (強すぎる圧力浴では SCR の離散化が崩れて体積が 1 歩ごとに振動し負になる。I23-P P98)</summary>
+    [Fact]
+    public void LennardJonesNptShortRun()
+    {
+        var lj = new LennardJonesTS(ArScale);
+        var list = new VerletList(lj.CutoffA, 0.3 * ArScale.SigmaA);
+        var s = ArFcc(5, 261216, list: list, a: AStatic, exactTemperature: false);
+        Advance(s, 5000);
+        var r = Collect(s, list, 5, 2000);
+        output.WriteLine($"{r}");
+        Assert.InRange(r.MeanTemperatureK / (0.30 * ArScale.TemperatureK), 0.94, 1.06);
+        Assert.InRange(r.MeanLatticeA, 5.33, 5.40);
+        Assert.InRange(r.MeanPressure, -0.20, 0.40);
+        Assert.True(r.EffectiveSd <= 4e-5, $"SD {r.EffectiveSd:E3}");
+        Assert.True(r.EffectiveRange <= 1.5e-4, $"range {r.EffectiveRange:E3}");
+        Assert.True(Math.Abs(r.EffectiveEndChange) <= 1e-4, $"end {r.EffectiveEndChange:E3}");
+        Assert.True(r.Momentum <= 1e-10, $"momentum {r.Momentum:E3}");
+        Assert.True(r.VolumeLag1 > 0, $"volume lag-1 correlation {r.VolumeLag1}");
+    }
+
+    /// <summary>261216Cl 追加 (M4d、設計書 §2.2・codex2 I20-P P74 §6.3、LongRunning): 標準の加熱実験。上の短い NPT と同じ系・条件で、35.94 K (T* 0.30) に 10,000 歩の平衡化 + 40,000 歩の統計、
+    /// 熱浴の目標を 59.90 K (T* 0.50) に変えて (圧力浴は熱浴の目標を使う) 同じ系列のまま 10,000 + 40,000 歩。
+    /// 合格の初期案: 平均温度が目標から 2 % 以内、ā は低温 5.35〜5.38 Å・高温 5.42〜5.46 Å、伸び 0.9〜2.0 %、各統計区間の H_eff/(Nε) の回帰の変化 5·10⁻⁴ 以内
+    /// (TS 模型の予備参照値は 5.36259 → 5.44079 Å・+1.458 %。正式な参照値への一致は設計書 §3 の 8 系列の試験に残す)</summary>
+    [Fact]
+    [Trait("Category", "LongRunning")]
+    public void StandardHeatingExperiment()
+    {
+        var lj = new LennardJonesTS(ArScale);
+        var list = new VerletList(lj.CutoffA, 0.3 * ArScale.SigmaA);
+        var s = ArFcc(5, 261216, list: list, a: AStatic, exactTemperature: false);
+        Advance(s, 10_000);
+        var low = Collect(s, list, 5, 40_000);
+        s.SetThermostat(Thermostat(ArScale, 0.50));
+        Advance(s, 10_000);
+        var high = Collect(s, list, 5, 40_000);
+        var expansion = high.MeanLatticeA / low.MeanLatticeA - 1;
+        output.WriteLine($"low {low}");
+        output.WriteLine($"high {high}");
+        output.WriteLine($"expansion {expansion:P3}");
+        Assert.InRange(low.MeanTemperatureK / (0.30 * ArScale.TemperatureK), 0.98, 1.02);
+        Assert.InRange(high.MeanTemperatureK / (0.50 * ArScale.TemperatureK), 0.98, 1.02);
+        Assert.InRange(low.MeanLatticeA, 5.35, 5.38);
+        Assert.InRange(high.MeanLatticeA, 5.42, 5.46);
+        Assert.InRange(expansion, 0.009, 0.020);
+        Assert.True(Math.Abs(low.EffectiveTrend) <= 5e-4, $"low trend {low.EffectiveTrend:E3}");
+        Assert.True(Math.Abs(high.EffectiveTrend) <= 5e-4, $"high trend {high.EffectiveTrend:E3}");
+        Assert.True(Math.Max(low.Momentum, high.Momentum) <= 1e-10);
     }
 
     /// <summary>I20-D D68: 同じ二原子 (seed 261216) の外圧を極端に大きくした試験専用の入力で、段 5・7 の失敗を作る。
