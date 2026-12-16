@@ -21,20 +21,23 @@ public class BarostatStepperTests(Xunit.Abstractions.ITestOutputHelper output)
     static ThermostatConditions Thermostat(LennardJonesScale scale, double temperature = 0.30, double tau = 0.5) => new(temperature * scale.TemperatureK, tau * scale.TimeFs);
 
     /// <summary>codex2 I20-D D68・I20-P P72 の二原子 (L* = 8、x* = 2・3.2、v* = ±0.5、Δt* = 0.002、T₀* = 0.30、τ_T* = 0.5) に圧力浴 (P₀* = 0.10、τ_p* = 2、κ* = 0.02) を足したもの</summary>
+    //static EnsembleStepper TwoAtoms(LennardJonesScale scale, ulong seed, bool verlet, double pressure = 0.10, Func<IForceProvider, IForceProvider>? wrap = null, // 261216Cl 変更前 (M4c)
+    //    double tauP = 2, double kappa = 0.02)
     static EnsembleStepper TwoAtoms(LennardJonesScale scale, ulong seed, bool verlet, double pressure = 0.10, Func<IForceProvider, IForceProvider>? wrap = null,
-        double tauP = 2, double kappa = 0.02)
+        double tauP = 2, double kappa = 0.02, VerletList? list = null) // 261216Cl 変更 (M4c): 近接リストを渡せる
     {
         var lj = new LennardJonesTS(scale);
         var (sigma, tau) = (scale.SigmaA, scale.TimeFs);
         var cell = Cell.Create(Matrix3d.Diagonal(8 * sigma, 8 * sigma, 8 * sigma));
         Vec3d[] r = [new(2 * sigma, 0, 0), new(3.2 * sigma, 0, 0)];
         Vec3d[] v = [new(0.5 * sigma / tau, 0, 0), new(-0.5 * sigma / tau, 0, 0)];
-        return new EnsembleStepper(wrap is null ? lj : wrap(lj), cell, r, v, [scale.MassU, scale.MassU], 0.002 * tau, verlet ? new VerletList(lj.CutoffA, 0.3 * sigma) : null,
+        return new EnsembleStepper(wrap is null ? lj : wrap(lj), cell, r, v, [scale.MassU, scale.MassU], 0.002 * tau, verlet ? list ?? new VerletList(lj.CutoffA, 0.3 * sigma) : null,
             thermostat: Thermostat(scale), randomSeed: seed, barostat: Barostat(scale, pressure, tauP, kappa));
     }
 
     /// <summary>FCC nc³ の Ar (a = 5.36259 Å) を系列 0 の初期速度で始めた NPT</summary>
-    static EnsembleStepper ArFcc(int nc, ulong seed, double temperature = 0.30, double pressure = 0.10)
+    //static EnsembleStepper ArFcc(int nc, ulong seed, double temperature = 0.30, double pressure = 0.10) // 261216Cl 変更前 (M4c)
+    static EnsembleStepper ArFcc(int nc, ulong seed, double temperature = 0.30, double pressure = 0.10, bool allPairs = false, VerletList? list = null) // 261216Cl 変更 (M4c): 近接の方式を選ぶ
     {
         var lattice = FccLattice.Build(AWarm, nc, nc, nc);
         var n = lattice.PositionsA.Length;
@@ -43,7 +46,8 @@ public class BarostatStepperTests(Xunit.Abstractions.ITestOutputHelper output)
         var random = RandomStream.Create(seed, RandomStreams.InitialVelocity);
         InitialVelocities.Generate(v, masses, temperature * ArScale.TemperatureK, ref random, exactTemperature: true);
         var lj = new LennardJonesTS(ArScale);
-        return new EnsembleStepper(lj, lattice.Cell, lattice.PositionsA, v, masses, 0.002 * ArScale.TimeFs, new VerletList(lj.CutoffA, 0.3 * ArScale.SigmaA),
+        //return new EnsembleStepper(lj, lattice.Cell, lattice.PositionsA, v, masses, 0.002 * ArScale.TimeFs, new VerletList(lj.CutoffA, 0.3 * ArScale.SigmaA), // 261216Cl 変更前 (M4c)
+        return new EnsembleStepper(lj, lattice.Cell, lattice.PositionsA, v, masses, 0.002 * ArScale.TimeFs, allPairs ? null : list ?? new VerletList(lj.CutoffA, 0.3 * ArScale.SigmaA),
             thermostat: Thermostat(ArScale, temperature), randomSeed: seed, barostat: Barostat(ArScale, pressure));
     }
 
@@ -265,6 +269,83 @@ public class BarostatStepperTests(Xunit.Abstractions.ITestOutputHelper output)
         Assert.Same(committed, s.Cell);
     }
 
+    /// <summary>261216Cl 追加 (M4c、codex2 I20-P P75 §7.3): 同じ seed の 256 原子の Ar の NPT 300 歩を、全対・毎歩作り直し (<see cref="VerletList.AllowCellChange"/> = false、M4b の動作)・
+    /// 伸縮での再使用の 3 つで走らせ、毎歩の状態 (位置・速度・力・像・K・U・W・P・仕事・体積) と両系列が丸めの内で一致する。再使用は作り直しを大きく減らす</summary>
+    [Fact]
+    public void ScaledReuseMatchesRebuildingAndAllPairs()
+    {
+        var lj = new LennardJonesTS(ArScale);
+        var (rebuild, reuse) = (new VerletList(lj.CutoffA, 0.3 * ArScale.SigmaA) { AllowCellChange = false }, new VerletList(lj.CutoffA, 0.3 * ArScale.SigmaA));
+        var steppers = new[] { ArFcc(4, 261216, allPairs: true), ArFcc(4, 261216, list: rebuild), ArFcc(4, 261216, list: reuse) };
+        for (var k = 0; k < 300; k++)
+        {
+            foreach (var s in steppers) Advance(s, 1);
+            var reference = State(steppers[0]);
+            for (var j = 1; j < 3; j++)
+            {
+                var state = State(steppers[j]);
+                for (var q = 0; q < reference.Length; q++)
+                    Assert.True(Math.Abs(reference[q] - state[q]) <= 1e-9 * Math.Max(1, Math.Abs(reference[q])), $"step {k + 1}, way {j}, item {q}: {reference[q]} vs {state[q]}");
+                Assert.Equal(steppers[0].BarostatRandomState, steppers[j].BarostatRandomState);
+                Assert.Equal(steppers[0].ThermostatRandomState, steppers[j].ThermostatRandomState);
+            }
+        }
+        output.WriteLine($"generations: rebuild every cell change {rebuild.Generation}, scaled reuse {reuse.Generation}");
+        Assert.Equal(301, rebuild.Generation);
+        Assert.InRange(reuse.Generation, 2, 30);
+        // 圧力浴を止めた NVT でも、再使用のリストは作ったときのセルを基準に伸縮の判定を続ける (codex2 I22-P P92 §6.3)
+        foreach (var s in steppers) s.SetBarostat(null);
+        for (var k = 0; k < 100; k++)
+        {
+            foreach (var s in steppers) Advance(s, 1);
+            var reference = State(steppers[0]);
+            for (var j = 1; j < 3; j++)
+            {
+                var state = State(steppers[j]);
+                for (var q = 0; q < reference.Length; q++)
+                    Assert.True(Math.Abs(reference[q] - state[q]) <= 1e-9 * Math.Max(1, Math.Abs(reference[q])), $"NVT step {k + 1}, way {j}, item {q}: {reference[q]} vs {state[q]}");
+            }
+        }
+    }
+
+    /// <summary>261216Cl 追加 (M4c、codex2 I22-D D86): 伸縮で作り直した歩を段 8 で失敗させると、近接リストは作る前の基準 (世代・作った歩・対の数) のまま。
+    /// やり直すと失敗しなかった参照と一致する (毎歩作り直すリストで)</summary>
+    [Fact]
+    public void FailedStepAfterARebuildKeepsTheListBase()
+    {
+        FailingProvider? failing = null;
+        var list = new VerletList(2.5, 0.3) { AllowCellChange = false };
+        var s = TwoAtoms(Unit, 14, verlet: true, wrap: lj => failing = new FailingProvider(lj), list: list);
+        var reference = TwoAtoms(Unit, 14, verlet: true);
+        Advance(s, 1);
+        Advance(reference, 2);
+        var (generation, built, pairs, state) = (list.Generation, list.BuiltAtStep, list.PairCount, State(s));
+        failing!.FailAt = failing.Calls;
+        Assert.False(s.TryAdvance(out var failure));
+        Assert.Equal(StepStage.Forces, failure.Stage);
+        Assert.Equal((generation, built, pairs), (list.Generation, list.BuiltAtStep, list.PairCount));
+        Assert.Equal(state, State(s));
+        Advance(s, 1);
+        Assert.Equal(State(reference), State(s));
+        Assert.Equal(generation + 1, list.Generation);
+    }
+
+    /// <summary>261216Cl 追加 (M4c、codex2 I22-D D84・I22-P P90 §4.3): 固定セルの NVE でも、折り返しで分率の最大が増えると作り直した直後の skin の余裕が足りなくなる
+    /// (skin 7.7·10⁻¹² Å、辺 10 Å、y 方向に ±0.001 Å/fs で 1 原子が面を越える)。近接リストの ArgumentException でなく段 7 の NeighborSkinTooSmall で、n のまま</summary>
+    [Fact]
+    public void TinySkinFailsAsANumericalNeighborFailure()
+    {
+        var lj = new LennardJonesTS(Unit);
+        var list = new VerletList(lj.CutoffA, 7.7e-12);
+        var s = new EnsembleStepper(lj, Cell.Create(Matrix3d.Diagonal(10, 10, 10)), [new(2, 0, 0), new(3.2, 0, 0)], [new(0, 0.001, 0), new(0, -0.001, 0)], [40, 40], 1, list);
+        var state = State(s);
+        Assert.False(s.TryAdvance(out var failure));
+        output.WriteLine(failure.Message);
+        Assert.Equal((StepStage.Neighbors, StepFailureKind.NeighborSkinTooSmall, 7.7e-12), (failure.Stage, failure.Kind, failure.Value));
+        Assert.Equal(state, State(s));
+        Assert.Equal(1, list.Generation);
+    }
+
     /// <summary>I20-D D68: 同じ二原子 (seed 261216) の外圧を極端に大きくした試験専用の入力で、段 5・7 の失敗を作る。
     /// P₀* = 50,000 は L′* ≈ 5.04 で r_c = 2.5 は通るが近接リストの半径 2.8 は通らない (近接リストが無ければ成功する)、60,000 は L′* ≈ 4.34 で力の幅も足りない、
     /// 120,000 は y′ &lt; 0。どれも乱数・セルを n のまま返し、同じ n からやり直せば同じ失敗になる (乱数を引き直さない)</summary>
@@ -451,6 +532,47 @@ public class BarostatStepperTests(Xunit.Abstractions.ITestOutputHelper output)
         Assert.Equal((thermostatRandom, barostatRandom), (s.ThermostatRandomState, s.BarostatRandomState));
         Assert.Equal(state, State(s));
         Assert.Equal(1, s.Step);
+    }
+
+    /// <summary>261216Cl 追加 (M4c の直し、codex2 I22-D D80): 初期の力は 0、更新した後だけ ±1 eV/Å を x 方向に返す力場 (W = 0)</summary>
+    sealed class KickedLater : IForceProvider
+    {
+        long calls;
+
+        public ForceCapabilities Capabilities { get; } = new(NeighborRequirement.None, CellChangeSupport.General, VirialKind.ExtensiveEnergyConsistent, null);
+
+        public ForceResult Evaluate(in ForceInput input, in NeighborView neighbors, ForceOutput output)
+        {
+            output.Fx.Clear(); output.Fy.Clear(); output.Fz.Clear();
+            if (calls++ > 0) (output.Fx[0], output.Fx[1]) = (1, -1);
+            return new ForceResult(0, 0, 0);
+        }
+    }
+
+    /// <summary>261216Cl 追加 (M4c の直し): 伸縮の後の Kʰ/s² の端。(a) codex2 I22-P P86: Kʰ ≈ 1.8·10³⁰⁴ eV を s = 0.01 で縮めると Kʰ/s/s = +∞ (速度から求めた Kʰ′ は有限)
+    /// → 段 6 の NonFiniteState (以前は相対差の比較を通り段 8 で止まった)。(b) I22-D D80: Kʰ ≈ 10⁻³⁰⁴ eV を s ≈ 10¹² で膨らませると Kʰ′ も Kʰ/s/s も 0
+    /// → 段 6 の CellUpdateFailed (以前は 0 と 0 で比較を通った)</summary>
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void ExpectedRescaledKineticEnergyMustBeFiniteAndPositive(bool overflow)
+    {
+        EnsembleStepper s;
+        if (overflow)
+        {
+            var cell = Cell.Create(Matrix3d.Diagonal(8, 8, 16));
+            s = new EnsembleStepper(new FreeParticles(), cell, [new(2, 0, 0), new(3.2, 0, 0)], [new(0, 0.10612753262564442, 0), new(0, -0.10612753262564442, 0)], [1.54e304, 1.54e304], 1,
+                thermostat: new ThermostatConditions(300, 1e80), randomSeed: 261216, barostat: new BarostatConditions(2.2418817418622552e301, 1, 1.8646607097694313e-301));
+        }
+        else
+            s = new EnsembleStepper(new KickedLater(), Cell.Create(Matrix3d.Diagonal(10, 10, 10)), [new(2, 0, 0), new(3.2, 0, 0)], [new(1e-153, 0, 0), new(-1e-153, 0, 0)], [1, 1], 1,
+                thermostat: new ThermostatConditions(300, 1e308), randomSeed: 261216, barostat: new BarostatConditions(-2e18, 1, 1));
+        var (cell0, state) = (s.Cell, State(s));
+        Assert.False(s.TryAdvance(out var failure));
+        output.WriteLine(failure.Message);
+        Assert.Equal((StepStage.Drift, overflow ? StepFailureKind.NonFiniteState : StepFailureKind.CellUpdateFailed), (failure.Stage, failure.Kind));
+        Assert.Same(cell0, s.Cell);
+        Assert.Equal(state, State(s));
     }
 
     /// <summary>261216Cl 追加 (I21-D D75): 辺 5(1 + 1.03·10⁻¹²) Å のセルは r_c = 2.5 に、分率の上限 1 + band では足りないが実際の分率 (≤ 0.45) では足りる。

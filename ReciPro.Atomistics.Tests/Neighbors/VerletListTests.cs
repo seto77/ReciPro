@@ -671,7 +671,9 @@ public class VerletListTests
         list.Commit();
     }
 
-    /// <summary>同じ H の別の Cell は再使用、H の 1 成分が 1 ulp でも違えば作り直す、同じ体積のせん断も作り直す (M2a は伸縮での再使用をしない。I8-D §1.1)</summary>
+    // /// <summary>同じ H の別の Cell は再使用、H の 1 成分が 1 ulp でも違えば作り直す、同じ体積のせん断も作り直す (M2a は伸縮での再使用をしない。I8-D §1.1)</summary> // 261216Cl 変更前 (M4c)
+    /// <summary>同じ H の別の Cell は再使用。261216Cl 変更 (M4c): セルが変わっても、H_t ≈ λH_b のずれ β (型の説明) が skin に収まれば再使用する
+    /// (1 ulp の違い・小さなせん断)。大きなせん断は β が大きく作り直す。<see cref="VerletList.AllowCellChange"/> が false なら M2a・M4b と同じく 1 ulp でも作り直す</summary>
     [Fact] // 261216Cl 追加
     public void EquivalentCellAndChangedCell()
     {
@@ -681,8 +683,211 @@ public class VerletListTests
         list.Commit();
         Assert.False(list.NeedsRebuild(a.Input(Cell.Create(cell.H))));
         var l = cell.H.M00;
-        Assert.True(list.NeedsRebuild(a.Input(Cell.Create(Matrix3d.Diagonal(Math.BitIncrement(l), l, l)))));
-        Assert.True(list.NeedsRebuild(a.Input(Cell.Create(Matrix3d.FromRows(new(l, 1e-3, 0), new(0, l, 0), new(0, 0, l))))));
+        //Assert.True(list.NeedsRebuild(a.Input(Cell.Create(Matrix3d.Diagonal(Math.BitIncrement(l), l, l))))); // 261216Cl 変更前 (M4c)
+        //Assert.True(list.NeedsRebuild(a.Input(Cell.Create(Matrix3d.FromRows(new(l, 1e-3, 0), new(0, l, 0), new(0, 0, l))))));
+        var ulp = Cell.Create(Matrix3d.Diagonal(Math.BitIncrement(l), l, l));
+        var smallShear = Cell.Create(Matrix3d.FromRows(new(l, 1e-3, 0), new(0, l, 0), new(0, 0, l)));
+        Assert.False(list.NeedsRebuild(a.Input(ulp)));
+        Assert.False(list.NeedsRebuild(a.Input(smallShear)));
+        Assert.True(list.NeedsRebuild(a.Input(Cell.Create(Matrix3d.FromRows(new(l, 0.2 * l, 0), new(0, l, 0), new(0, 0, l))))));
+        list.AllowCellChange = false;
+        Assert.True(list.NeedsRebuild(a.Input(ulp)));
+        Assert.True(list.NeedsRebuild(a.Input(smallShear)));
+        Assert.False(list.NeedsRebuild(a.Input(Cell.Create(cell.H))));
+    }
+
+    /// <summary>261216Cl 追加 (M4c、codex2 I20-P P75 §7.3): 原子を動かさず毎歩 0.999 倍に縮める (セルは ScaleIsotropically、座標も 0.999 倍)。
+    /// (λ − β)(r_list − E_b) は 0.999¹¹³·2.8 = 2.50068 > 2.5 で 113 歩目まで再使用、0.999¹¹⁴·2.8 = 2.49818 で 114 歩目に作り直す。毎歩、全対と同じ対・U・W・F</summary>
+    [Fact]
+    public void UniformCompressionReusesUntilTheSkinIsUsedUp()
+    {
+        var lattice = FccLattice.Build(1.7, 5, 5, 5);
+        var (cell, atoms) = (lattice.Cell, Atoms.From(lattice.PositionsA));
+        var list = new VerletList(Reduced.CutoffA, 0.3);
+        list.Prepare(atoms.Input(cell), 0);
+        list.Commit();
+        var rebuilds = new List<int>();
+        for (var k = 1; k <= 120; k++)
+        {
+            cell = cell.ScaleIsotropically(0.999);
+            for (var i = 0; i < atoms.Count; i++) (atoms.X[i], atoms.Y[i], atoms.Z[i]) = (0.999 * atoms.X[i], 0.999 * atoms.Y[i], 0.999 * atoms.Z[i]);
+            var view = list.Prepare(atoms.Input(cell), k);
+            if (list.PreparedRebuild) rebuilds.Add(k);
+            if (k % 10 == 0 || k >= 112) AssertSameAsAllPairs(Reduced, atoms.Input(cell), view, $"step {k}");
+            list.Commit();
+        }
+        Assert.Equal([114], rebuilds);
+        Assert.Equal(2, list.Generation);
+    }
+
+    /// <summary>261216Cl 追加 (M4c、codex2 I20-D D62 §3 の反例): 立方 10 → 9.5 で座標はそのまま (x = 0 と 7.1)。最小像の距離は 2.9 → 2.4 で、
+    /// 原子 2 の非アフィンの移動 0.355 を「座標が同じなら 0」と数えると 0.95·2.8 = 2.66 > 2.5 で再使用し、有効な対を落とす。正しくは作り直して 1 対</summary>
+    [Fact]
+    public void UnchangedCoordinatesCanBecomeNeighborsUnderCompression()
+    {
+        var atoms = Atoms.From([new(0, 0, 0), new(7.1, 0, 0)]);
+        var list = new VerletList(Reduced.CutoffA, 0.3);
+        list.Prepare(atoms.Input(Cell.Create(Matrix3d.Diagonal(10, 10, 10))), 0);
+        list.Commit();
+        Assert.Equal(0, list.PairCount);
+        var compressed = Cell.Create(Matrix3d.Diagonal(9.5, 9.5, 9.5));
+        Assert.True(list.NeedsRebuild(atoms.Input(compressed)));
+        var view = list.Prepare(atoms.Input(compressed), 1);
+        Assert.True(list.PreparedRebuild);
+        Assert.Equal(1, AssertSameAsAllPairs(Reduced, atoms.Input(compressed), view, "D62").PairsWithinCutoff);
+        // 捨てれば基準 (10 の立方・0 対) のまま: 元のセルで再使用
+        list.Discard();
+        Assert.Equal(1, list.Generation);
+        Assert.False(list.NeedsRebuild(atoms.Input(Cell.Create(Matrix3d.Diagonal(10, 10, 10)))));
+    }
+
+    /// <summary>261216Cl 追加 (M4c): I6-D の悪条件のセル (反例 ② の H を 2 倍) を毎歩 0.999 倍に縮める。r_list の外 (2.8000002 Å) の 2 原子が
+    /// 114 歩目に r_c の内側へ入る。毎歩、全対と同じ対 (λ・β が悪条件のセルでも正しい側)</summary>
+    [Fact]
+    public void IllConditionedCellUnderCompression()
+    {
+        var h = Matrix3d.FromColumns(new(2 * A, 2 * K, 2 * K), new(2 * K, 2 * A, 2 * K), new(2 * K, 2 * K, 2 * A));
+        var cell = Cell.Create(h);
+        var e = new Vec3d(1, -1, 0) / Math.Sqrt(2);
+        var b0 = h * new Vec3d(0.25, 0.25, 0.25);
+        var atoms = Atoms.From([b0, b0 + 2.8000002 * e]);
+        var list = new VerletList(Reduced.CutoffA, 0.3);
+        list.Prepare(atoms.Input(cell), 0);
+        list.Commit();
+        var pairs = 0L;
+        for (var k = 1; k <= 116; k++)
+        {
+            cell = cell.ScaleIsotropically(0.999);
+            for (var i = 0; i < atoms.Count; i++) (atoms.X[i], atoms.Y[i], atoms.Z[i]) = (0.999 * atoms.X[i], 0.999 * atoms.Y[i], 0.999 * atoms.Z[i]);
+            var view = list.Prepare(atoms.Input(cell), k);
+            pairs = AssertSameAsAllPairs(Reduced, atoms.Input(cell), view, $"step {k}").PairsWithinCutoff;
+            list.Commit();
+        }
+        Assert.Equal(1, pairs);
+    }
+
+    /// <summary>261216Cl 追加 (M4c): 立方 L₀ の基準で作ったリストを、立方 L のセルと座標 x で Prepare する (y = z = 0、r_list 2.8・r_c 2.5)。作り直したか・全対と同じ r_c 内の対の数</summary>
+    static (bool Rebuilt, long Pairs) CubeStep(VerletList list, double length, double x0, double x1, long step)
+    {
+        var atoms = Atoms.From([new(x0, 0, 0), new(x1, 0, 0)]);
+        var cell = Cell.Create(Matrix3d.Diagonal(length, length, length));
+        var view = list.Prepare(atoms.Input(cell), step);
+        var result = (list.PreparedRebuild, AssertSameAsAllPairs(Reduced, atoms.Input(cell), view, $"L {length}").PairsWithinCutoff);
+        list.Commit();
+        return result;
+    }
+
+    /// <summary>261216Cl 追加 (M4c、codex2 I22-D D83): 判定の基準はリストを作ったときのセルで、直前の歩のセルではない。10 で作り (0・7.1、0 対)、9.5 で縮めた座標 (0・6.745) を再使用、
+    /// 次に 9.5 のまま座標を作ったときと同じ 0・7.1 に戻す (最小像の距離 2.4)。直前のセルと同じでも基準のセルとは違うので伸縮の判定で作り直して 1 対
+    /// (直前のセル・基準を進めた再使用の Commit なら「座標が同じなら移動 0」で対を落とす)</summary>
+    [Fact]
+    public void ReferenceCellIsTheLastBuiltCell()
+    {
+        var list = new VerletList(Reduced.CutoffA, 0.3);
+        Assert.Equal((true, 0L), CubeStep(list, 10, 0, 7.1, 0));
+        Assert.Equal((false, 0L), CubeStep(list, 9.5, 0, 6.745, 1));
+        Assert.Equal((true, 1L), CubeStep(list, 9.5, 0, 7.1, 2));
+        Assert.Equal(2, list.Generation);
+    }
+
+    /// <summary>261216Cl 追加 (M4c、codex2 I22-D D85・I22-P P91): β を使う 2 つの項がどちらも要る配置 (座標や基準のずれで LJ の 1 対を落とす変異を捕まえる)。
+    /// (a) diag(6.1, 1000, 1000) → diag(5.7, …)、座標 ±1.625 はそのまま (2.85 → 2.45)。(b) diag(5.65, 100, 100) → diag(5.61, …)、x 0・2.845 → 5.466・2.969 (2.805 → 2.497、λ − β の β が要る)。
+    /// (c) diag(10, 100, 100) → diag(9.5, …)、x 0・7.1 のまま (2.9 → 2.4、δ̄ の β‖r_b‖₁ が要る)。どれも作り直して 1 対</summary>
+    [Theory]
+    [InlineData(6.1, 1000, 5.7, -1.625, 1.625, -1.625, 1.625)]
+    [InlineData(5.65, 100, 5.61, 0, 2.845, 5.466, 2.969)]
+    [InlineData(10, 100, 9.5, 0, 7.1, 0, 7.1)]
+    public void AnisotropicChangeCountsBothBetaTerms(double lb, double wide, double lt, double xb0, double xb1, double xt0, double xt1)
+    {
+        var list = new VerletList(Reduced.CutoffA, 0.3);
+        var before = Atoms.From([new(xb0, 0, 0), new(xb1, 0, 0)]);
+        list.Prepare(before.Input(Cell.Create(Matrix3d.Diagonal(lb, wide, wide))), 0);
+        list.Commit();
+        Assert.Equal(0, list.PairCount);
+        var after = Atoms.From([new(xt0, 0, 0), new(xt1, 0, 0)]);
+        var cell = Cell.Create(Matrix3d.Diagonal(lt, wide, wide));
+        var view = list.Prepare(after.Input(cell), 1);
+        Assert.True(list.PreparedRebuild);
+        Assert.Equal(1, AssertSameAsAllPairs(Reduced, after.Input(cell), view, "beta").PairsWithinCutoff);
+    }
+
+    /// <summary>261216Cl 追加 (M4c、codex2 I22-P P92 §6.1・§6.2): (a) 距離 2.801 の二原子を毎歩 0.999 倍: 113 歩目まで再使用 (0 対、距離 2.50157)、114 歩目に作り直して 1 対 (2.49907)。
+    /// (b) 10 → 9.5 に縮めた上で互いに d ずつ近づける: 圧縮だけ (0.95·2.8 = 2.66) でも移動だけでも再使用できるが、d = 0.079 は再使用 (0 対)、0.081 は作り直し (1 対)</summary>
+    [Fact]
+    public void CompressionAndMotionTogether()
+    {
+        var list = new VerletList(Reduced.CutoffA, 0.3);
+        var (length, x0, x1) = (10.0, 1.0, 3.801);
+        CubeStep(list, length, x0, x1, 0);
+        for (var k = 1; k <= 114; k++)
+        {
+            (length, x0, x1) = (0.999 * length, 0.999 * x0, 0.999 * x1);
+            var (rebuilt, pairs) = CubeStep(list, length, x0, x1, k);
+            Assert.Equal((k == 114, k == 114 ? 1L : 0L), (rebuilt, pairs));
+        }
+        foreach (var (d, expected) in new[] { (0.079, (false, 0L)), (0.081, (true, 1L)) })
+        {
+            var moved = new VerletList(Reduced.CutoffA, 0.3);
+            CubeStep(moved, 10, 1, 3.801, 0);
+            Assert.Equal(expected, CubeStep(moved, 9.5, 0.95 + d, 0.95 * 3.801 - d, 1));
+        }
+    }
+
+    /// <summary>261216Cl 追加 (M4c、codex2 I22-P P90 §4.1): 再使用できることと、いまの配置で作り直せることは別。skin 7.77·10⁻¹² Å のリストを辺 10 で作り (x 1・9)、
+    /// 1.1 倍に膨らむ (x 1.1・9.9)。再使用の余裕は 0.25 Å あるので再使用する (いまのセルで新しく作ると skin の余裕が 1.1·10⁻¹⁴ Å 足りず拒まれる)</summary>
+    [Fact]
+    public void ReuseDoesNotRequireThatTheListCouldBeRebuilt()
+    {
+        var list = new VerletList(Reduced.CutoffA, 7.77e-12);
+        CubeStep(list, 10, 1, 9, 0);
+        var atoms = Atoms.From([new(1.1, 0, 0), new(9.9, 0, 0)]);
+        var cell = Cell.Create(Matrix3d.Diagonal(11, 11, 11));
+        Assert.Throws<ArgumentException>(() => { _ = new VerletList(Reduced.CutoffA, 7.77e-12).Prepare(atoms.Input(cell), 0); });
+        var view = list.TryPrepare(atoms.Input(cell), 1, out var problem);
+        Assert.Equal(ListBuildProblem.None, problem);
+        Assert.False(list.PreparedRebuild);
+        Assert.Equal(1, AssertSameAsAllPairs(Reduced, atoms.Input(cell), view, "reuse").PairsWithinCutoff);
+        list.Commit();
+        // 作り直しが要る配置 (近づける) では、作れない理由を返して試行を始めない
+        var closer = Atoms.From([new(1.1, 0, 0), new(10.95, 0, 0)]); // 分率 0.995 (面に近いほど丸めの余裕が育つ)
+        _ = list.TryPrepare(closer.Input(cell), 2, out problem);
+        Assert.Equal(ListBuildProblem.SkinTooSmall, problem);
+        Assert.False(list.PreparedRebuild);
+        Assert.Equal(1, list.Generation);
+        Assert.Throws<ArgumentException>(() => { _ = list.Prepare(closer.Input(cell), 2); });
+    }
+
+    /// <summary>261216Cl 追加 (M4c、codex2 I22-P P88 の反例): H_b の非対角に 2⁻¹⁰⁷⁴ があり、H_t = 0.5·H_b でそれが 0 に丸まる。真の D₀₁ = −2⁻¹⁰⁷⁵ は FMA で −0 になるが、
+    /// β は非正規数の絶対の丸めを覆って正。H が同じなら β = 0・λ = 1 (どちらも正確)</summary>
+    [Fact]
+    public void BetaCoversSubnormalRounding()
+    {
+        var hb = Matrix3d.FromRows(new(16, double.Epsilon, 0), new(0, 16, 0), new(0, 0, 16));
+        var cell = Cell.Create(hb);
+        var half = cell.ScaleIsotropically(0.5);
+        Assert.Equal(0.0, half.H.M01);
+        Assert.True(VerletList.ScaleAgainst(half.H, hb, cell.SafeMinHeightA, out var lambda, out var beta));
+        Assert.Equal(0.5, lambda);
+        Assert.True(beta > 0);
+        Assert.True(VerletList.ScaleAgainst(hb, hb, cell.SafeMinHeightA, out lambda, out beta));
+        Assert.Equal(1.0, lambda);
+        Assert.True(beta < 1e-300);
+    }
+
+    /// <summary>261216Cl 追加 (M4c): β の幅は作ったときのセルの幅 h_safe,b で割る (真の H_b⁻¹ の行の長さ ≤ 1/h_safe,b)。x の軸だけ 5.7 → 6.0 に伸ばし (β ≈ 0.3/5.7)、
+    /// y 方向に並ぶ ±1.425 の二原子を互いに 0.005 ずつ近づける: 正しい β では作り直し、いまのセルの幅 6.0 で割ると β を小さく見て再使用になる (膨らむ向きで安全側でない)</summary>
+    [Fact]
+    public void BetaUsesTheBuiltCellHeight()
+    {
+        var list = new VerletList(Reduced.CutoffA, 0.3);
+        var before = Atoms.From([new(0, -1.425, 0), new(0, 1.425, 0)]);
+        list.Prepare(before.Input(Cell.Create(Matrix3d.Diagonal(5.7, 1000, 1000))), 0);
+        list.Commit();
+        var after = Atoms.From([new(0, -1.42, 0), new(0, 1.42, 0)]);
+        var cell = Cell.Create(Matrix3d.Diagonal(6.0, 1000, 1000));
+        var view = list.Prepare(after.Input(cell), 1);
+        Assert.True(list.PreparedRebuild);
+        Assert.Equal(0, AssertSameAsAllPairs(Reduced, after.Input(cell), view, "height").PairsWithinCutoff);
     }
 
     /// <summary>原子数が変われば作り直し、古い対を残さない</summary>

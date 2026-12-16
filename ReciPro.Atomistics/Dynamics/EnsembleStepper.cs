@@ -502,30 +502,49 @@ public sealed class EnsembleStepper
             // 261216Cl 追加 (I21-D D73): 1/s 倍した速度から求めた Kʰ′ が Kʰ/s² と合うか (速度の二乗が非正規数に入ると K が正規数でも精度を失う。M3 の Rescaled と同じ理由)。
             // Kʰ = Kʰ′ = 0 は許す (半キックで速度が 0 になりうる)
             var kineticHalfExpected = kineticHalf / scale / scale;
-            if (!(Math.Abs(kineticHalfAfter - kineticHalfExpected) <= RescaleTolerance * Math.Max(kineticHalfAfter, kineticHalfExpected)))
+            if (!double.IsFinite(kineticHalfExpected)) // 261216Cl 追加 (I22-P P86): +∞ の期待値は下の相対差の比較を通ってしまう
+                return Fail(out failure, attempted, StepStage.Drift, StepFailureKind.NonFiniteState, -1, kineticHalfExpected, $"Kinetic energy K/s^2 (eV) after the cell scaling with s = {scale} is not finite.");
+            //if (!(Math.Abs(kineticHalfAfter - kineticHalfExpected) <= RescaleTolerance * Math.Max(kineticHalfAfter, kineticHalfExpected))) // 261216Cl 変更前 (I22-D D80)
+            // 261216Cl 変更 (I22-D D80): Kʰ が正なら期待値も正 (両方 0 に落ちて比較を通る端を閉じる)
+            if (!(Math.Abs(kineticHalfAfter - kineticHalfExpected) <= RescaleTolerance * Math.Max(kineticHalfAfter, kineticHalfExpected)) || kineticHalf > 0 && !(kineticHalfExpected > 0))
                 return Fail(out failure, attempted, StepStage.Drift, StepFailureKind.CellUpdateFailed, -1, kineticHalfAfter,
                     $"Kinetic energy after the cell scaling is {kineticHalfAfter} eV from the velocities, but {kineticHalfExpected} eV (K/s^2 with s = {scale}) was intended.");
-            // 7 (前半). 縮んだセルの幅: 力場・近接リストの ArgumentException (ほかの誤りと区別できない) になる前に数値の失敗として報告する (I20-D D63)。
-            // 折り返した原子の分率の計算値は [−band, 1 + band] にある (Wrap と力場は同じ B·r の式) ので、上限 1 + band で判定してよい (Fits は単調)。
-            // 261216Cl 追加 (I21-D D75): 上限で通らなければ、実際の分率の最大 (力場と同じ式・同じ順) で判定し直す (上限は十分条件で、元のセルで通っていた計算を倍率 1 で止めうる)
-            var atomFractionalMax = 1 + band;
-            if (!((interactionRange is not { } r0 || RoundingImage.Fits(newCell, r0, atomFractionalMax)) && (neighbors is null || RoundingImage.Fits(newCell, neighbors.ListRadiusA, atomFractionalMax))))
+            //// 7 (前半). 縮んだセルの幅: 力場・近接リストの ArgumentException (ほかの誤りと区別できない) になる前に数値の失敗として報告する (I20-D D63)。 // 261216Cl 変更前 (M4c: 圧力浴の外へ移し、近接リストは TryPrepare へ)
+            //// 折り返した原子の分率の計算値は [−band, 1 + band] にある (Wrap と力場は同じ B·r の式) ので、上限 1 + band で判定してよい (Fits は単調)。
+            //// 261216Cl 追加 (I21-D D75): 上限で通らなければ、実際の分率の最大 (力場と同じ式・同じ順) で判定し直す (上限は十分条件で、元のセルで通っていた計算を倍率 1 で止めうる)
+            //var atomFractionalMax = 1 + band;
+            //if (!((interactionRange is not { } r0 || RoundingImage.Fits(newCell, r0, atomFractionalMax)) && (neighbors is null || RoundingImage.Fits(newCell, neighbors.ListRadiusA, atomFractionalMax))))
+            //{
+            //    atomFractionalMax = 0;
+            //    for (var i = 0; i < n; i++)
+            //    {
+            //        var f = inverse * new Vec3d(tx[i], ty[i], tz[i]);
+            //        atomFractionalMax = Math.Max(atomFractionalMax, Math.Max(Math.Abs(f.X), Math.Max(Math.Abs(f.Y), Math.Abs(f.Z))));
+            //    }
+            //}
+            //if (interactionRange is { } range && !RoundingImage.Fits(newCell, range, atomFractionalMax))
+            //    return Fail(out failure, attempted, StepStage.Neighbors, StepFailureKind.CellTooSmallForForces, -1, range,
+            //        $"Scaled cell (smallest plane spacing at least {newCell.SafeMinHeightA} A) is too small for the force range {range} A.");
+            //if (neighbors is not null && !RoundingImage.Fits(newCell, neighbors.ListRadiusA, atomFractionalMax))
+            //    return Fail(out failure, attempted, StepStage.Neighbors, StepFailureKind.CellTooSmallForNeighborList, -1, neighbors.ListRadiusA,
+            //        $"Scaled cell (smallest plane spacing at least {newCell.SafeMinHeightA} A) is too small for the neighbor list radius {neighbors.ListRadiusA} A (cutoff plus skin).");
+        }
+
+        // 7 (前半). 261216Cl 変更 (M4c、codex2 I22-D D84・I22-P P90): 力場の幅を、力場の ArgumentException (ほかの誤りと区別できない) になる前に数値の失敗として報告する (I20-D D63)。
+        // 圧力浴の有無によらない (折り返しで分率の最大は NVE でも増える)。折り返した原子の分率の計算値は [−band, 1 + band] にある (Wrap と力場は同じ B·r の式) ので
+        // 上限 1 + band で判定し (Fits は単調)、通らなければ実際の分率の最大 (力場と同じ式・同じ順) で判定し直す (I21-D D75)。
+        // 近接リストは、再使用できるか → 作り直しの幅 → 作った直後の skin の余裕の順に TryPrepare が判定する (再使用できれば作り直せなくてよい)
+        if (interactionRange is { } range && !RoundingImage.Fits(newCell, range, 1 + band))
+        {
+            var atomFractionalMax = 0.0;
+            for (var i = 0; i < n; i++)
             {
-                atomFractionalMax = 0;
-                for (var i = 0; i < n; i++)
-                {
-                    var f = inverse * new Vec3d(tx[i], ty[i], tz[i]);
-                    atomFractionalMax = Math.Max(atomFractionalMax, Math.Max(Math.Abs(f.X), Math.Max(Math.Abs(f.Y), Math.Abs(f.Z))));
-                }
+                var f = inverse * new Vec3d(tx[i], ty[i], tz[i]);
+                atomFractionalMax = Math.Max(atomFractionalMax, Math.Max(Math.Abs(f.X), Math.Max(Math.Abs(f.Y), Math.Abs(f.Z))));
             }
-            //if (interactionRange is { } range && !RoundingImage.Fits(newCell, range, 1 + band)) // 261216Cl 変更前 (I21-D D75)
-            if (interactionRange is { } range && !RoundingImage.Fits(newCell, range, atomFractionalMax))
+            if (!RoundingImage.Fits(newCell, range, atomFractionalMax))
                 return Fail(out failure, attempted, StepStage.Neighbors, StepFailureKind.CellTooSmallForForces, -1, range,
-                    $"Scaled cell (smallest plane spacing at least {newCell.SafeMinHeightA} A) is too small for the force range {range} A.");
-            //if (neighbors is not null && !RoundingImage.Fits(newCell, neighbors.ListRadiusA, 1 + band)) // 261216Cl 変更前 (I21-D D75)
-            if (neighbors is not null && !RoundingImage.Fits(newCell, neighbors.ListRadiusA, atomFractionalMax))
-                return Fail(out failure, attempted, StepStage.Neighbors, StepFailureKind.CellTooSmallForNeighborList, -1, neighbors.ListRadiusA,
-                    $"Scaled cell (smallest plane spacing at least {newCell.SafeMinHeightA} A) is too small for the neighbor list radius {neighbors.ListRadiusA} A (cutoff plus skin).");
+                    $"Cell (smallest plane spacing at least {newCell.SafeMinHeightA} A) is too small for the force range {range} A at these positions.");
         }
 
         var stage = StepStage.Neighbors;
@@ -535,8 +554,21 @@ public sealed class EnsembleStepper
             // 7. 近接情報 (要れば候補の側に作り直す)、8. 新しい配置の力・U・W (試行の側に書く。完成状態の Fⁿ は出力先にしない)
             //var input = new ForceInput(cell, next.X, next.Y, next.Z); // 261216Cl 変更前 (M4)
             var input = new ForceInput(next.Cell, next.X, next.Y, next.Z); // 261216Cl 変更 (M4): 新しいセル (I20-D D60)
-            var view = neighbors is null ? NeighborView.AllPairs : neighbors.Prepare(input, attempted);
-            owns = neighbors is not null; // Prepare が例外で終わればここに来ない
+            //var view = neighbors is null ? NeighborView.AllPairs : neighbors.Prepare(input, attempted); // 261216Cl 変更前 (M4c)
+            //owns = neighbors is not null; // Prepare が例外で終わればここに来ない
+            // 261216Cl 変更 (M4c、I22-D D84・I22-P P90): 作り直せない数値の理由は段 7 の失敗 (試行は始まっていないので Discard しない)
+            var listProblem = ListBuildProblem.None;
+            var view = neighbors is null ? NeighborView.AllPairs : neighbors.TryPrepare(input, attempted, out listProblem);
+            if (neighbors is not null)
+            {
+                if (listProblem == ListBuildProblem.CellTooSmall)
+                    return Fail(out failure, attempted, stage, StepFailureKind.CellTooSmallForNeighborList, -1, neighbors.ListRadiusA,
+                        $"Cell (smallest plane spacing at least {newCell.SafeMinHeightA} A) is too small for the neighbor list radius {neighbors.ListRadiusA} A (cutoff plus skin) at these positions.");
+                if (listProblem == ListBuildProblem.SkinTooSmall)
+                    return Fail(out failure, attempted, stage, StepFailureKind.NeighborSkinTooSmall, -1, neighbors.SkinA,
+                        $"Neighbor list skin {neighbors.SkinA} A is too small for the rounding margins of this cell and these positions, and the list must be rebuilt.");
+                owns = true; // TryPrepare が例外で終わればここに来ない
+            }
             stage = StepStage.Forces;
             var result = forces.Evaluate(input, view, new ForceOutput(next.Fx, next.Fy, next.Fz));
 

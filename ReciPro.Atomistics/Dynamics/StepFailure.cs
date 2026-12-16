@@ -55,6 +55,9 @@ public enum StepFailureKind
     /// <summary>261216Cl 追加 (M4): 縮んだセルの幅が、力場の距離には足りるが近接リストの半径 (カットオフ + skin) には足りない (段 7。Value にリストの半径 Å)。
     /// 全対の評価へ退避する道は後の段で (codex2 I20-D D63)</summary>
     CellTooSmallForNeighborList,
+    /// <summary>261216Cl 追加 (M4c、codex2 I22-D D84・I22-P P90): 近接リストを作り直す必要があるが、作った直後の再使用の条件 (丸めの余裕 E_b + E_t &lt; skin) が成り立たない (段 7。Value に skin Å)。
+    /// skin が極端に小さいときだけ起きる (NVE でも折り返しで分率の最大が増えると起きる)。確定したリストを再使用できる歩では起きない</summary>
+    NeighborSkinTooSmall,
 }
 
 /// <summary>261216Cl 追加 (M2c): 確定できなかった 1 歩の記録。完成状態は試行の前 (n) のまま。

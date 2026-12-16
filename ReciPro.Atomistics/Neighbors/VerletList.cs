@@ -25,6 +25,13 @@ namespace ReciPro.Atomistics.Neighbors;
 /// 折り返しの丸めは保存した座標そのものに入るので δ に含まれる。
 ///
 /// M2a ではセルが変わったら (H の 9 成分のどれかが違えば) 必ず作り直す。同じ H の別の Cell は再使用する。SCR の等方の伸縮での再使用は、実際に掛けた倍率を受けて M4 で足す (codex2 I8-D §1)。
+/// 261216Cl 追加 (M4c、codex2 I20-D D62・I22-D D81・I22-P P87): **セルの変化**。作ったときのセル H_b (直前の歩のセルではない) といまの H_t が違えば、任意の正の λ と D = H_t − λH_b、
+/// A = H_t·H_b⁻¹ = λI + D·H_b⁻¹、β ≥ ‖D·H_b⁻¹‖₂ について σ_min(A) ≥ λ − β、uᵢ = rᵢ(t) − A·rᵢ(b) − H_t·Jᵢ = ũᵢ − (A − λI)·rᵢ(b) (ũᵢ = rᵢ(t) − λ·rᵢ(b) − H_t·Jᵢ)。
+/// いまの像 n で rᵢ(t) − rⱼ(t) − H_t·n = A[rᵢ(b) − rⱼ(b) − H_b(n − Jᵢ + Jⱼ)] + uᵢ − uⱼ なので dᵢⱼ(t) ≥ (λ − β)·dᵢⱼ(b) − δ̄ᵢ − δ̄ⱼ (δ̄ᵢ ≥ ‖ũᵢ‖ + β‖rᵢ(b)‖₁)。
+/// 再使用するのは (λ − β)(r_list − E_b) &gt; 2·maxᵢ δ̄ᵢ + r_c + E_t + 余裕 のときだけ (左辺を下へ・右辺を上へ丸める)。λ は最小二乗 ⟨H_t, H_b⟩/⟨H_b, H_b⟩ (どの λ でも正しい)、
+/// β = Σ|Dₖₗ|/h_safe,b (h_safe,b は作ったときのセルの <see cref="Cell.SafeMinHeightA"/>)。倍率の履歴も積分器の整数像も要らず、再使用の Commit で確定する情報は無い (基準は作り直しでだけ進む)。
+/// 等方でない変化でも、β が skin に収まれば再使用する。セルが変わったら「座標が同じなら移動 0」の近道は使わない (縮めば非アフィンの移動がある。I20-D D62 §3)。
+/// 作り直しが要るのに作れない (幅・skin の余裕) ときは、<see cref="Prepare"/> は ArgumentException、積分器が使う <see cref="TryPrepare"/> は理由を返す。再使用できれば作り直せなくてよい (I22-D D84・I22-P P90)。
 /// 再使用の Commit は基準 (座標・E_b) を進めない (進めると作ってからの移動量を数え損ねる。I8-D §3.2)。
 /// 試行の手順 (codex2 X2-D §1.2): <see cref="Prepare"/> は確定したリストを変えず、要れば候補の側に作り直して近接情報を返す。
 /// 一歩が完成したら <see cref="Commit"/> (候補と確定を入れ替えるだけで失敗しない)、捨てたら <see cref="Discard"/> (確定したリストと基準をそのまま保つ)。
@@ -104,14 +111,41 @@ public sealed class VerletList
     /// 対の数が配列の上限を超えると InvalidOperationException。Commit か Discard を挟まずに 2 度呼ぶのは手順の誤り (InvalidOperationException。先の試行はそのまま。I9)</summary>
     public NeighborView Prepare(in ForceInput input, long step)
     {
+        //if (prepared) throw new InvalidOperationException("Prepare was called again before Commit or Discard."); // 261216Cl 変更前 (M4c: TryPrepare へ)
+        //CheckInput(input);
+        //if (CanReuse(current, input))
+        //{
+        //    (prepared, rebuilt) = (true, false);
+        //    return View(current);
+        //}
+        //Build(candidate, input, step, current.Generation + 1);
+        //(prepared, rebuilt) = (true, true);
+        //return View(candidate);
+        // 261216Cl 変更 (M4c): 作り直せない 2 つの数値の理由は、公開の契約どおり ArgumentException に
+        var view = TryPrepare(input, step, out var problem);
+        return problem switch
+        {
+            ListBuildProblem.CellTooSmall => throw new ArgumentException($"Cell is too small for the neighbor list radius {ListRadiusA} A at these positions (the margins grow with the distance of the positions from the cell; wrap the positions into the cell if they are far).", nameof(input)),
+            ListBuildProblem.SkinTooSmall => throw new ArgumentException($"Skin {SkinA} A is too small for the rounding margins of this cell and these positions (the margins grow with the distance of the positions from the cell; wrap the positions into the cell if they are far).", nameof(input)),
+            _ => view,
+        };
+    }
+
+    /// <summary>261216Cl 追加 (M4c、codex2 I22-D D84): <see cref="Prepare"/> と同じだが、作り直しが要るのに作れない数値の理由 (いまのセルが r_list に小さすぎる・作った直後の skin の余裕が足りない) を
+    /// 例外でなく problem で返す (返り値は default、試行は始まらない)。確定したリストを再使用できるなら、作り直せるかどうかは問わない (再使用の判定は作ったときの E_b を使う)。
+    /// 積分器が段 7 の数値の失敗にする</summary>
+    internal NeighborView TryPrepare(in ForceInput input, long step, out ListBuildProblem problem)
+    {
         if (prepared) throw new InvalidOperationException("Prepare was called again before Commit or Discard.");
         CheckInput(input);
+        problem = ListBuildProblem.None;
         if (CanReuse(current, input))
         {
             (prepared, rebuilt) = (true, false);
             return View(current);
         }
-        Build(candidate, input, step, current.Generation + 1);
+        problem = Build(candidate, input, step, current.Generation + 1);
+        if (problem != ListBuildProblem.None) return default;
         (prepared, rebuilt) = (true, true);
         return View(candidate);
     }
@@ -151,7 +185,16 @@ public sealed class VerletList
     {
         var cell = input.Cell;
         var n = input.X.Length;
-        if (!state.IsValid || state.AtomCount != n || cell.H != state.H) return false;
+        //if (!state.IsValid || state.AtomCount != n || cell.H != state.H) return false; // 261216Cl 変更前 (M4c: セルが変われば必ず作り直していた)
+        if (!state.IsValid || state.AtomCount != n) return false;
+        // 261216Cl 追加 (M4c): セルが変わったら、H_t ≈ λ·H_b の λ (どの正の数でもよい) と β ≥ ‖(H_t − λH_b)·H_b⁻¹‖₂ を求める (型の説明の「セルの変化」)。
+        // H が同じなら λ = 1・β = 0 で、以下は M2a と同じ数値になる
+        var scaled = cell.H != state.H;
+        double lambda = 1, beta = 0;
+        if (scaled)
+        {
+            if (!ScaleAgainst(cell.H, state.H, state.SafeMinHeightA, out lambda, out beta) || !AllowCellChange) return false;
+        }
         ReadOnlySpan<double> x = input.X, y = input.Y, z = input.Z;
         var (h, inverse) = (cell.H, cell.InverseH);
         double fractionalMax = 0, deltaMax = 0;
@@ -165,9 +208,12 @@ public sealed class VerletList
 
             double bx = state.X[i], by = state.Y[i], bz = state.Z[i];
             // 座標が基準とまったく同じ原子は真の移動が厳密に 0 (丸めの項も要らない)。作った直後の判定を移動 0 の判定とそろえる (codex2 I8-P §4.2・I8-D §4.2)
-            if (xi == bx && yi == by && zi == bz) continue;
+            //if (xi == bx && yi == by && zi == bz) continue; // 261216Cl 変更前 (M4c)
+            if (!scaled && xi == bx && yi == by && zi == bz) continue; // 261216Cl 変更 (M4c): セルが変わったら座標が同じでも非アフィンの移動がある (I20-D D62 §3 の反例)
             // 移動を格子ベクトル H·J の分だけずらす: J = round(B·(rᵢ(t) − rᵢ(b))) (どの整数でも上限は正しい。型の説明)。dᵢ = (rᵢ(t) − rᵢ(b)) − H·J
-            double ex = xi - bx, ey = yi - by, ez = zi - bz;
+            //double ex = xi - bx, ey = yi - by, ez = zi - bz; // 261216Cl 変更前 (M4c)
+            // 261216Cl 変更 (M4c): eᵢ = rᵢ(t) − λ·rᵢ(b) を成分ごとに丸め 1 回 (FMA)。λ = 1 なら差そのもの (M2a と同じ数値)
+            double ex = Math.FusedMultiplyAdd(-lambda, bx, xi), ey = Math.FusedMultiplyAdd(-lambda, by, yi), ez = Math.FusedMultiplyAdd(-lambda, bz, zi);
             var g = inverse * new Vec3d(ex, ey, ez);
             double jx = Math.Round(g.X), jy = Math.Round(g.Y), jz = Math.Round(g.Z);
             double hx0 = h.M00 * jx, hx1 = h.M01 * jy, hx2 = h.M02 * jz;
@@ -177,23 +223,59 @@ public sealed class VerletList
             // 丸めの上限: 各成分 k は差・3 つの積・和の経路で丸めが 4 回以下なので、誤差 ≤ γ₄·Mₖ (Mₖ は丸める前の項の絶対値の和)。m は計算した積の絶対値を
             // 計算して足したもので M ≤ m/((1 − u)(1 − γ₁₄))。よって ‖誤差‖₂ ≤ ‖誤差‖₁ ≤ γ₄·M < 4.01u·m ≤ 8u·m (codex2 I8-P §3.1・I9-P §3.1。
             // I9 の Claude のワークフローが正確な二進有理数で 1.1 億例を照合して違反 0)。長さ・m・最後の和の丸めは (1 + 16u) が覆う
-            var m = Math.Abs(xi) + Math.Abs(bx) + Math.Abs(hx0) + Math.Abs(hx1) + Math.Abs(hx2)
-                + Math.Abs(yi) + Math.Abs(by) + Math.Abs(hy0) + Math.Abs(hy1) + Math.Abs(hy2)
-                + Math.Abs(zi) + Math.Abs(bz) + Math.Abs(hz0) + Math.Abs(hz1) + Math.Abs(hz2);
+            //var m = Math.Abs(xi) + Math.Abs(bx) + Math.Abs(hx0) + Math.Abs(hx1) + Math.Abs(hx2) // 261216Cl 変更前 (M4c)
+            //    + Math.Abs(yi) + Math.Abs(by) + Math.Abs(hy0) + Math.Abs(hy1) + Math.Abs(hy2)
+            //    + Math.Abs(zi) + Math.Abs(bz) + Math.Abs(hz0) + Math.Abs(hz1) + Math.Abs(hz2);
+            // 261216Cl 変更 (M4c): 基準の座標の項は |λ·rᵢ(b)| (FMA の前の積の大きさ。λ = 1 なら |rᵢ(b)| そのもの)
+            var m = Math.Abs(xi) + Math.Abs(lambda * bx) + Math.Abs(hx0) + Math.Abs(hx1) + Math.Abs(hx2)
+                + Math.Abs(yi) + Math.Abs(lambda * by) + Math.Abs(hy0) + Math.Abs(hy1) + Math.Abs(hy2)
+                + Math.Abs(zi) + Math.Abs(lambda * bz) + Math.Abs(hz0) + Math.Abs(hz1) + Math.Abs(hz2);
             // 二乗の和が下方へあふれる極小の変位は、長さの代わりに 1 ノルム (≥ 2 ノルム) を使う (I8-D §4.3)
             var d2 = dx * dx + dy * dy + dz * dz;
             var length = d2 >= 1e-280 ? Math.Sqrt(d2) : Math.Abs(dx) + Math.Abs(dy) + Math.Abs(dz);
-            var bound = (length + 8 * Cell.RoundingUnit * m) * (1 + 16 * Cell.RoundingUnit);
+            //var bound = (length + 8 * Cell.RoundingUnit * m) * (1 + 16 * Cell.RoundingUnit); // 261216Cl 変更前 (M4c)
+            // 261216Cl 変更 (M4c): λ·rᵢ(b) で A·rᵢ(b) (A = H_t·H_b⁻¹) を近似した分 ‖(A − λI)·rᵢ(b)‖ ≤ β‖rᵢ(b)‖₁ を足す (β = 0 なら 0 を足すだけで M2a と同じ)
+            var bound = (length + 8 * Cell.RoundingUnit * m + beta * (Math.Abs(bx) + Math.Abs(by) + Math.Abs(bz))) * (1 + 16 * Cell.RoundingUnit);
+            if (scaled) bound = Math.BitIncrement(bound + 64 * double.Epsilon); // 非正規数の絶対の丸め (codex2 I22-P P89)。H が同じなら M2a のまま
             //if (!(bound <= deltaMax)) deltaMax = bound; // 非有限 (桁あふれ) も拾い、下の比較で作り直しの側へ // 261216Cl 変更前 (I9-D D02: NaN が後の原子の有限値で消えうる)
             if (!double.IsFinite(bound)) return false; // 261216Cl 変更 (I9-D D02): 非有限 (桁あふれ) はその場で作り直しの側へ
             deltaMax = Math.Max(deltaMax, bound);
         }
         var timeError = new RoundingImage(cell, CutoffA, fractionalMax, nameof(input)).DistanceErrorBoundA;
-        return ListRadiusA - state.ErrorBoundA - 2 * deltaMax > CutoffA + timeError + RebuildMargin * ListRadiusA;
+        if (!scaled) return ListRadiusA - state.ErrorBoundA - 2 * deltaMax > CutoffA + timeError + RebuildMargin * ListRadiusA;
+        // 261216Cl 追加 (M4c): セルが変わったら縮めの下限 σ_min(A) ≥ λ − β を掛け、大きな 2δ を右辺へ。左辺は 1 演算ごとに下へ、右辺は上へ 1 ulp 寄せ (codex2 I22-P P89)、
+        // 比較の余裕は左辺の尺度 λ·r_list にも合わせる (I22-D D82)
+        var shrink = Math.BitDecrement(lambda - beta);
+        var listed = Math.BitDecrement(ListRadiusA - state.ErrorBoundA);
+        var left = Math.BitDecrement(shrink * listed);
+        var right = Math.BitIncrement(Math.BitIncrement(Math.BitIncrement(CutoffA + timeError) + 2 * deltaMax) + RebuildMargin * Math.Max(ListRadiusA, lambda * ListRadiusA));
+        return shrink > 0 && listed > 0 && double.IsFinite(left) && double.IsFinite(right) && left > right;
     }
 
+    /// <summary>261216Cl 追加 (M4c): セルの変化 H_b → H_t を λ·I + D·H_b⁻¹ (D = H_t − λH_b) と見る。λ は最小二乗 ⟨H_t, H_b⟩/⟨H_b, H_b⟩ (正しさには効かない。どの正の λ でも β が覆う)、
+    /// β ≥ ‖D·H_b⁻¹‖₂ は Σₖ‖Dₖ‖₁/h_safe,b (Dₖ は D の列、真の H_b⁻¹ の行の長さ ≤ 1/h_safe,b。<see cref="Cell.SafeMinHeightA"/>) を丸めの分だけ上へ。
+    /// λ − β が正で両方有限でなければ false (作り直す)。等方の伸縮なら D は数 ulp·|H| で β は相対 10⁻¹⁵ ほど、等方でない変化では β が大きく作り直しになる</summary>
+    internal static bool ScaleAgainst(in Matrix3d ht, in Matrix3d hb, double safeHeightB, out double lambda, out double beta)
+    {
+        ReadOnlySpan<double> t = [ht.M00, ht.M01, ht.M02, ht.M10, ht.M11, ht.M12, ht.M20, ht.M21, ht.M22];
+        ReadOnlySpan<double> b = [hb.M00, hb.M01, hb.M02, hb.M10, hb.M11, hb.M12, hb.M20, hb.M21, hb.M22];
+        double cross = 0, norm = 0;
+        for (var k = 0; k < 9; k++) (cross, norm) = (cross + t[k] * b[k], norm + b[k] * b[k]);
+        lambda = cross / norm;
+        // Σ|Dₖₗ| (列の 1 ノルムの和 = 全成分の絶対値の和)。FMA が非正規数で落とす絶対の丸め (≤ ½·2⁻¹⁰⁷⁴ ずつ) を 16·2⁻¹⁰⁷⁴ で覆う (codex2 I22-P P88 の反例)
+        var sum = 16 * double.Epsilon;
+        for (var k = 0; k < 9; k++) sum += Math.Abs(Math.FusedMultiplyAdd(-lambda, b[k], t[k]));
+        // FMA の丸め 1 回 (真の |D| ≤ 計算値/(1 − u))、9 項の和 8 回、係数の積 1 回、割り算 1 回: (1 + 32u) で覆い、最後に 1 ulp 上へ (codex2 I22-D D82・I22-P P88)
+        beta = Math.BitIncrement(sum * (1 + 32 * Cell.RoundingUnit) / safeHeightB);
+        return double.IsFinite(lambda) && double.IsFinite(beta) && lambda - beta > 0;
+    }
+
+    /// <summary>261216Cl 追加 (M4c): セルが変わっても再使用を試みるか (既定 true)。false なら M4b と同じく、セルが変われば必ず作り直す (試験で 2 つの経路を比べるため)</summary>
+    internal bool AllowCellChange { get; set; } = true;
+
     /// <summary>261216Cl 追加 (M2a): r &lt; r_list の対を集め、基準 (セル・直交座標・E_b) を写す。261216Cl 変更 (M2b): 候補は全対か cell list で、一覧は同じ (以前は「全対で計算した r &lt; r_list の対を集め」)</summary>
-    void Build(NeighborState state, in ForceInput input, long step, long generation)
+    //void Build(NeighborState state, in ForceInput input, long step, long generation) // 261216Cl 変更前 (M4c)
+    ListBuildProblem Build(NeighborState state, in ForceInput input, long step, long generation) // 261216Cl 変更 (M4c): 作れない数値の理由を返す (state は変えない)
     {
         var cell = input.Cell;
         ReadOnlySpan<double> x = input.X, y = input.Y, z = input.Z;
@@ -207,7 +289,12 @@ public sealed class VerletList
             var s = inverse * new Vec3d(x[i], y[i], z[i]);
             fractionalMax = Math.Max(fractionalMax, Math.Max(Math.Abs(s.X), Math.Max(Math.Abs(s.Y), Math.Abs(s.Z))));
         }
-        var image = new RoundingImage(cell, ListRadiusA, fractionalMax, nameof(input)); // 幅と像の精度 (保証できなければ ArgumentException)
+        //var image = new RoundingImage(cell, ListRadiusA, fractionalMax, nameof(input)); // 幅と像の精度 (保証できなければ ArgumentException) // 261216Cl 変更前 (M4c)
+        // 261216Cl 変更 (M4c、I22-D D84): 幅と像の精度、作った直後の再使用の条件 (δ̄ = 0、CanReuse の同じセルの式と同じ括弧・順) を、候補を作る前に確かめる
+        if (!RoundingImage.Fits(cell, ListRadiusA, fractionalMax)) return ListBuildProblem.CellTooSmall;
+        var image = new RoundingImage(cell, ListRadiusA, fractionalMax, nameof(input));
+        if (!(ListRadiusA - image.DistanceErrorBoundA - 2 * 0.0 > CutoffA + new RoundingImage(cell, CutoffA, fractionalMax, nameof(input)).DistanceErrorBoundA + RebuildMargin * ListRadiusA))
+            return ListBuildProblem.SkinTooSmall;
 
         state.IsValid = false;
         state.Pairs.Clear();
@@ -235,6 +322,7 @@ public sealed class VerletList
         if (state.X.Length < n) (state.X, state.Y, state.Z) = (new double[n], new double[n], new double[n]); // 261216Cl 変更 (I9)
         x.CopyTo(state.X); y.CopyTo(state.Y); z.CopyTo(state.Z);
         (state.H, state.ErrorBoundA, state.AtomCount, state.BuiltAtStep, state.Generation, state.IsValid) = (cell.H, image.DistanceErrorBoundA, n, step, generation, true);
+        state.SafeMinHeightA = cell.SafeMinHeightA; // 261216Cl 追加 (M4c): セルが変わったときの β に
 
         // 作った直後の配置で、通常の再使用の条件が成り立つか (同じ判定の処理を使う。I8-D §4.2)。座標は基準と同じなので δ̄ = 0 で、条件は E_b + E_t + 余裕 < skin になる。
         // 成り立たなければ、通常の再使用の条件による保証が得られない (skin が丸めの余裕より小さい。I9-D D04)
@@ -246,7 +334,18 @@ public sealed class VerletList
             throw new ArgumentException($"Skin {SkinA} A is too small for the rounding margins of this cell and these positions (the margins grow with the distance of the positions from the cell; wrap the positions into the cell if they are far).", nameof(input));
         }
         (LastBinCounts, LastBuildUsedCellList) = (bins, useCells); // 261216Cl 追加 (I11-D D06): 作り直しが成功してから
+        return ListBuildProblem.None; // 261216Cl 追加 (M4c)
     }
+}
+
+/// <summary>261216Cl 追加 (M4c): 近接リストを作り直せない数値の理由</summary>
+internal enum ListBuildProblem
+{
+    None,
+    /// <summary>いまのセル (と座標の分率の最大) が r_list の像の幅・精度に足りない</summary>
+    CellTooSmall,
+    /// <summary>作った直後の再使用の条件 E_b + E_t + 余裕 &lt; skin が成り立たない (skin が丸めの余裕より小さい)</summary>
+    SkinTooSmall,
 }
 
 /// <summary>261216Cl 追加 (M2a): 近接リストの 1 組 (対・作ったときの H・直交座標・距離の誤差の上限 E_b・歩・世代)。確定と候補の 2 つを入れ替えて使う</summary>
@@ -256,6 +355,7 @@ internal sealed class NeighborState
     public Matrix3d H; // 261216Cl 追加: 作ったときの H
     public double[] X = [], Y = [], Z = []; // 261216Cl 追加: 作ったときの直交座標の写し (長さ ≥ AtomCount)
     public double ErrorBoundA; // 261216Cl 追加: E_b
+    public double SafeMinHeightA; // 261216Cl 追加 (M4c): 作ったときのセルの真の幅の下限 h_safe,b
     public int AtomCount; // 261216Cl 追加
     public long BuiltAtStep, Generation; // 261216Cl 追加
     public bool IsValid; // 261216Cl 追加
