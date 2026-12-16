@@ -49,16 +49,29 @@ public class MdSessionTests
         }
     }
 
-    /// <summary>指定した歩の OnCompleted で、内側へ渡す前に投げる観測者の包み</summary>
-    sealed class FailingObserver(IStepObserver inner, long failAt) : IStepObserver
+    /// <summary>指定した歩の OnCompleted で、内側へ渡す前に (afterInner なら内側が観測した後に) 投げる観測者の包み</summary>
+    sealed class FailingObserver(IStepObserver inner, long failAt, bool afterInner = false) : IStepObserver
     {
         public void OnStarted(in CompletedStepView initial) => inner.OnStarted(initial);
 
         public void OnCompleted(in CompletedStepView step)
         {
+            if (afterInner) inner.OnCompleted(step);
             if (step.Step == failAt) throw new InvalidOperationException("Observer failed.");
-            inner.OnCompleted(step);
+            if (!afterInner) inner.OnCompleted(step);
         }
+    }
+
+    /// <summary>261217Cl 追加 (M6b): 観測者の区間の標本を順に連結した時系列 (区間の基準からの漂いつき)</summary>
+    static (TimelineThermodynamic[] Thermodynamic, TimelineStructural[] Structural) Expected(HeatingObserver o) =>
+        (o.Segments.SelectMany(s => s.Thermodynamic.Select(x => new TimelineThermodynamic(s.Segment, s.BaseStep, x.EffectiveDriftEv - s.BaseDriftEv, x))).ToArray(),
+         o.Segments.SelectMany(s => s.Structural.Select(x => new TimelineStructural(s.Segment, s.BaseStep, x))).ToArray());
+
+    static T[] All<T>(SampleView<T> view) where T : unmanaged
+    {
+        var a = new T[view.Count];
+        Assert.Equal(a.Length, view.CopyTo(0, a));
+        return a;
     }
 
     /// <summary>同じ条件の同期実行 (加熱待ちで直ちに加熱) と、毎歩発行・30 fps の背景実行で、発行した区間の結果 (RunId を除く)・進行・最後のフレームの配置が同じ。
@@ -391,6 +404,84 @@ public class MdSessionTests
         Assert.True(s.Stop(Limit));
         Assert.Equal(SessionState.Stopped, s.Snapshot.State);
         Assert.Same(f.Failure, s.Snapshot.Failure);
+    }
+
+    /// <summary>261217Cl 追加 (M6b、I34-D D201・I34-P P185): 同期実行の観測者の全標本 (区間・b・漂いつき) と、背景実行の完了の Snapshot の時系列が全要素で同じ。
+    /// 毎歩発行・30 fps と 2 Hz・ほぼ発行しない (10⁻⁶) の 3 通りで、UI は途中で一度も読まない。熱力学 6 件 (5・12・17・25・32・37 歩)・構造 2 件 (17・37 歩)。待ちの Snapshot は 20 歩までの 3 件だけ</summary>
+    [Fact]
+    public void TimelineMatchesObserver()
+    {
+        var sync = new HeatingExperiment(Small);
+        while (sync.Run.Phase != HeatingPhase.Completed)
+            if (sync.Advance(long.MaxValue).Reason == AdvanceStopReason.AwaitingHeating) sync.Heat();
+        var (thermodynamic, structural) = Expected(sync.Observer);
+        Assert.Equal((6, 2), (thermodynamic.Length, structural.Length));
+        foreach (var (frames, statistics) in new[] { (double.PositiveInfinity, double.PositiveInfinity), (30, 2), (1e-6, 1e-6) })
+        {
+            using var s = new MdSession(Small, frames, statistics);
+            s.Start();
+            var waiting = WaitFor(s, x => x.State == SessionState.Waiting);
+            Assert.Equal(thermodynamic.Where(x => x.Sample.Step <= 20), All(waiting.Thermodynamic));
+            s.RequestHeat();
+            var done = WaitFor(s, IsCompleted);
+            Assert.Equal(thermodynamic, All(done.Thermodynamic));
+            Assert.Equal(structural, All(done.Structural));
+            Assert.Equal(3L, waiting.Thermodynamic.Count); // 古い窓は後の追記で変わらない
+        }
+    }
+
+    /// <summary>261217Cl 追加 (M6b、I34-D D201 ①・I34-P P185): 低温の統計 (b = 7、20 歩まで) を加熱待ちで延長すると、同じ区間・b のまま採取の位相を保って 31 歩まで足す:
+    /// 熱力学 12・17・22・27、構造 17・27。漂いの基準は 7 歩 (同期実行で同じ延長をした観測者と全要素で同じ)</summary>
+    [Fact]
+    public void ExtensionKeepsSamplingPhase()
+    {
+        var sync = new HeatingExperiment(Small);
+        while (sync.Advance(long.MaxValue).Reason != AdvanceStopReason.AwaitingHeating) { }
+        sync.Extend();
+        while (sync.Advance(long.MaxValue).Reason != AdvanceStopReason.AwaitingHeating) { }
+        using var s = new MdSession(Small, double.PositiveInfinity, double.PositiveInfinity);
+        s.Start();
+        WaitFor(s, x => x.State == SessionState.Waiting);
+        s.RequestExtend(RunSegment.LowStatistics, 7);
+        var extended = WaitFor(s, x => x.State == SessionState.Waiting && x.Progress!.Value.Step == 31);
+        var low = All(extended.Thermodynamic).Where(x => x.Segment == RunSegment.LowStatistics).ToArray();
+        Assert.Equal([12L, 17, 22, 27], low.Select(x => x.Sample.Step));
+        Assert.All(low, x => Assert.Equal(7L, x.SegmentBaseStep));
+        Assert.Equal([17L, 27], All(extended.Structural).Where(x => x.Segment == RunSegment.LowStatistics).Select(x => x.Sample.Step));
+        var (thermodynamic, structural) = Expected(sync.Observer);
+        Assert.Equal(thermodynamic, All(extended.Thermodynamic));
+        Assert.Equal(structural, All(extended.Structural));
+    }
+
+    /// <summary>261217Cl 追加 (M6b、I34-D D196・D201 ②・I34-P D197): 平衡化 10 歩で 10 歩目に失敗させる。積分の失敗・観測者が観測の前に投げる・観測の後に投げるは
+    /// 熱力学 1 件 (5 歩)・構造 0 件、区間の結果の作成の失敗は観測済みなので 2 件 (5・10 歩)・1 件 (10 歩)。観測の後に投げると Current は観測済み (9 歩) より先を出さず null。
+    /// 停止の後も件数は同じで読める</summary>
+    [Fact]
+    public void FailuresKeepObservedSamples()
+    {
+        var plan = new StandardHeatingPlan(cellsPerEdge: 4, equilibrationSteps: 10, statisticsSteps: 13, extensionSteps: 11);
+        var cases = new (Func<MdSession> Create, SessionFailureKind Kind, long Thermodynamic, long Structural)[]
+        {
+            (() => new MdSession(plan, double.PositiveInfinity, double.PositiveInfinity, lj => new FailingProvider(lj) { FailAt = 10 }), SessionFailureKind.Integration, 1, 0),
+            (() => new MdSession(plan, double.PositiveInfinity, double.PositiveInfinity, wrapObserver: o => new FailingObserver(o, 10)), SessionFailureKind.Observer, 1, 0),
+            (() => new MdSession(plan, double.PositiveInfinity, double.PositiveInfinity, wrapObserver: o => new FailingObserver(o, 10, afterInner: true)), SessionFailureKind.Observer, 1, 0),
+            (() => new MdSession(plan, double.PositiveInfinity, double.PositiveInfinity, beforeBuild: x => { if (x.LastStep >= 10) throw new InvalidOperationException("Build failed."); }),
+                SessionFailureKind.ResultBuild, 2, 1),
+        };
+        foreach (var (create, kind, thermodynamic, structural) in cases)
+        {
+            using var s = create();
+            s.Start();
+            var f = WaitFor(s, x => x.State == SessionState.Faulted);
+            Assert.Equal((kind, thermodynamic, structural), (f.Failure!.Kind, f.Thermodynamic.Count, f.Structural.Count));
+            Assert.Equal(5L, f.Thermodynamic[0].Sample.Step);
+            Assert.True(f.Current is null || f.Current.ThroughStep <= f.LastObservedStep);
+            if (kind == SessionFailureKind.ResultBuild) Assert.Equal((10L, 10L), (f.Thermodynamic[1].Sample.Step, f.Structural[0].Sample.Step));
+            Assert.True(s.Stop(Limit));
+            var stopped = s.Snapshot;
+            Assert.Equal((SessionState.Stopped, thermodynamic, structural), (stopped.State, stopped.Thermodynamic.Count, stopped.Structural.Count));
+            Assert.Equal(All(f.Thermodynamic), All(stopped.Thermodynamic));
+        }
     }
 
     /// <summary>完了 (40 歩) から高温の統計 (b = 27) を延長すると走り直し、51 歩で版 2 を発行して待ちに戻る (版 1 は同じ参照のまま)。延長の記録は旧 40・新 51</summary>

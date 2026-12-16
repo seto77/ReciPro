@@ -49,9 +49,15 @@ internal sealed record SessionFailure(SessionFailureKind Kind, long? CompletedSt
 /// Current は最後に観測した区間のいまの結果 (区間の途中なら版なし。結果の作成に失敗した後は null)。Snapshot は最大 statisticsPerSecond と、境目・要求の適用・待ち・失敗・停止で作り、
 /// Progress・LastObservedStep・Current は同じ時点 (フレームより遅れることがある。フレームの歩はフレームが持つ)。
 /// Commands は受け付けた・却下した要求の記録。計算スレッドが停止を確認した時点で列に残っている要求は「停止で取り消し」として却下を記録する
-/// (I32-D D188・I32-P P176。すでに取り出したまとまりは最後まで適用する。I33-P P180)</summary>
+/// (I32-D D188・I32-P P176。すでに取り出したまとまりは最後まで適用する。I33-P P180)。
+/// 261217Cl 追加 (M6b、I34-D D196〜D198・I34-P D196・D197): Thermodynamic・Structural は時系列のグラフに渡す観測した標本の窓で、LastObservedStep までの標本を全部含む
+/// (結果の作成に失敗しても観測済みの標本は載る)。窓はこの Snapshot の時点で固定 (後の追記で件数も内容も変わらない)。Current は LastObservedStep より先を含まない</summary>
 internal sealed record SessionSnapshot(Guid RunId, long Number, SessionState State, RunProgress? Progress, long? LastObservedStep, SessionFailure? Failure,
-    IReadOnlyList<IntervalResult> CompletedResults, IntervalResult? Current, IReadOnlyList<SessionCommandRecord> Commands);
+    IReadOnlyList<IntervalResult> CompletedResults, IntervalResult? Current, IReadOnlyList<SessionCommandRecord> Commands,
+    SampleView<TimelineThermodynamic> Thermodynamic = default, SampleView<TimelineStructural> Structural = default);
+// 変更前 (261217Cl、M6b で時系列の窓を足した):
+// internal sealed record SessionSnapshot(Guid RunId, long Number, SessionState State, RunProgress? Progress, long? LastObservedStep, SessionFailure? Failure,
+//     IReadOnlyList<IntervalResult> CompletedResults, IntervalResult? Current, IReadOnlyList<SessionCommandRecord> Commands);
 
 /// <summary>261217Cl 追加 (M6a、設計書 §8.12「M6a の設計」、codex2 I30-D D178〜D184・I30-P P169〜P173・I32-D D186〜D193・I32-P P174〜P178): 標準の加熱実験を専用の計算スレッド 1 本 (背景・BelowNormal) で進める。
 /// 実験 (<see cref="HeatingExperiment"/>: 積分器・観測者・標本) は計算スレッドが作り、計算スレッドだけが触る (進めるのは HeatingExperiment.Advance(1) だけ)。
@@ -87,6 +93,10 @@ internal sealed class MdSession : IDisposable
     bool resultBroken, recordsChanged;
     readonly List<SessionCommandRecord> records = [];
     IReadOnlyList<SessionCommandRecord> recordsView = Array.AsReadOnly(Array.Empty<SessionCommandRecord>());
+    readonly SampleLog<TimelineThermodynamic> thermodynamicLog = new(); // 261217Cl 追加 (M6b)
+    readonly SampleLog<TimelineStructural> structuralLog = new(); // 261217Cl 追加 (M6b)
+    int transferSegment, thermodynamicCopied, structuralCopied; // 261217Cl 追加 (M6b): 写し終えた観測者の区間と、その区間で写した数
+    bool timelineBroken; // 261217Cl 追加 (M6b): 写しに失敗したら繰り返さない
 
     /// <summary>261217Cl 追加: framesPerSecond・statisticsPerSecond は表示の頻度の上限 (∞ なら毎歩。試験用)。wrapForces・wrapObserver・beforeBuild は試験用に失敗を注入する口
     /// (力場・観測者を包む、区間の結果を作る直前に呼ぶ)</summary>
@@ -387,6 +397,7 @@ internal sealed class MdSession : IDisposable
                 try
                 {
                     current = x.CurrentResult();
+                    if (current is not null && !(current.ThroughStep <= x.Run.LastObservedStep)) current = null; // 261217Cl 追加 (I34-P): 観測者が内側の観測の後に投げると、観測者の区間は観測済みより先を持つ
                 }
                 catch (Exception e)
                 {
@@ -418,16 +429,53 @@ internal sealed class MdSession : IDisposable
         WriteSnapshot();
     }
 
-    /// <summary>最新の進行・観測済みの歩・結果の写し・記録から Snapshot を作る (集計はしない)</summary>
+    /// <summary>最新の進行・観測済みの歩・結果の写し・記録から Snapshot を作る (集計はしない)。
+    /// 261217Cl 追加 (M6b): 先に観測済みの歩までの標本を時系列の列へ写す (写しの失敗は ResultBuild として記録し、以後は写さない)</summary>
     void WriteSnapshot()
     {
         var x = experiment;
+        if (x is not null && !timelineBroken)
+        {
+            try
+            {
+                Transfer(x);
+            }
+            catch (Exception e)
+            {
+                failure ??= new SessionFailure(SessionFailureKind.ResultBuild, x.Run.Step, x.Run.LastObservedStep, Exception: e);
+                if (state != SessionState.Stopped) state = SessionState.Faulted;
+                timelineBroken = true;
+            }
+        }
         if (x is not null && x.CompletedResults.Count != completedCount)
         {
             completedCount = x.CompletedResults.Count;
             completedView = Array.AsReadOnly(x.CompletedResults.ToArray());
         }
         if (recordsChanged) (recordsView, recordsChanged) = (Array.AsReadOnly(records.ToArray()), false);
-        Volatile.Write(ref snapshot, new SessionSnapshot(RunId, ++snapshotNumber, state, x?.Run.Progress, x?.Run.LastObservedStep, failure, completedView, current, recordsView));
+        Volatile.Write(ref snapshot, new SessionSnapshot(RunId, ++snapshotNumber, state, x?.Run.Progress, x?.Run.LastObservedStep, failure, completedView, current, recordsView,
+            thermodynamicLog.View, structuralLog.View));
+        // 変更前 (261217Cl、M6b): Volatile.Write(ref snapshot, new SessionSnapshot(RunId, ++snapshotNumber, state, x?.Run.Progress, x?.Run.LastObservedStep, failure, completedView, current, recordsView));
+    }
+
+    /// <summary>261217Cl 追加 (M6b、I34-D D196・I34-P D197): 観測者の区間を順に通り、観測済みの歩 (LastObservedStep) までの未転記の標本を写す。
+    /// 区間を写し終えてから次の区間へ進む (観測済みより先の標本は次の機会。失敗の後は写さない)</summary>
+    void Transfer(HeatingExperiment x)
+    {
+        if (x.Run.LastObservedStep is not { } limit) return;
+        var segments = x.Observer.Segments;
+        while (transferSegment < segments.Count)
+        {
+            var s = segments[transferSegment];
+            for (; thermodynamicCopied < s.Thermodynamic.Count && s.Thermodynamic[thermodynamicCopied].Step <= limit; thermodynamicCopied++)
+            {
+                var sample = s.Thermodynamic[thermodynamicCopied];
+                thermodynamicLog.Add(new TimelineThermodynamic(s.Segment, s.BaseStep, sample.EffectiveDriftEv - s.BaseDriftEv, sample));
+            }
+            for (; structuralCopied < s.Structural.Count && s.Structural[structuralCopied].Step <= limit; structuralCopied++)
+                structuralLog.Add(new TimelineStructural(s.Segment, s.BaseStep, s.Structural[structuralCopied]));
+            if (transferSegment == segments.Count - 1 || thermodynamicCopied < s.Thermodynamic.Count || structuralCopied < s.Structural.Count) return;
+            (transferSegment, thermodynamicCopied, structuralCopied) = (transferSegment + 1, 0, 0);
+        }
     }
 }
