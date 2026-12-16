@@ -15,11 +15,14 @@ namespace ReciPro.Atomistics.Dynamics;
 /// 時刻は足し込まず Step × Δt。
 ///
 /// 契約 (I13-D D16・D19):
-/// ・スレッド安全ではなく、再入もしない (1 つの計算スレッドから順に呼ぶ)。
-/// ・渡した近接リストは、この積分器だけが使う (同時に 2 つの積分器へ渡さない。作った後は呼び出し側が Prepare・Commit・Discard・Invalidate を呼ばない)。
+/// ・スレッド安全ではなく、再入もしない (1 つの計算スレッドから順に呼ぶ)。力場の評価の中などから TryAdvance・NegateVelocities を呼べば InvalidOperationException (I14-D D30)。
+/// ・渡した近接リストは、まだ使っていないもので (<see cref="VerletList.Generation"/> = 0)、この積分器だけが使う (同時に 2 つの積分器へ渡さない。作った後は呼び出し側が Prepare・Commit・Discard・Invalidate を呼ばない)。
+/// ・完成状態の配列 (X・Y・Z・ImageX〜Z・Vx〜Vz・Fx〜Fz) の ReadOnlySpan は、**次の TryAdvance・NegateVelocities の呼び出しの始まりまで**有効
+///   (段 12 で配列が入れ替わり、失敗する歩でも試行の側として上書きされる)。計算スレッドの中ですぐ読む観測だけに使い、UI・保存・別スレッドへは写して渡す (I14-D D31)。
 /// ・自由度 f の既定 3N − 3 は、重心の運動を除いた初速度を前提とする (除いていなければコンストラクタが拒む)。重心を拘束しない系 (Einstein 模型など) は f = 3N を渡す。
 ///   K は保持する速度の全運動エネルギー、E = K + U。NVE の各歩では重心の運動を除かない。
-/// ・圧力 P = (2K + W)/(3V) は、力場の W が体積の微分と整合する (<see cref="VirialKind.ExtensiveEnergyConsistent"/>) ときだけ。参考の W (DiagnosticOnly) は W だけを持ち、P は null</summary>
+/// ・圧力 P = (2K + W)/(3V) は、力場の W が体積の微分と整合する (<see cref="VirialKind.ExtensiveEnergyConsistent"/>) ときだけ。参考の W (DiagnosticOnly) は W だけを持ち、P は null。
+///   力場は Unavailable のときだけ W = null を返す (ほかの宣言で null、Unavailable で値は力場の誤りで InvalidOperationException。I14-D D32)</summary>
 public sealed class EnsembleStepper
 {
     /// <summary>261216Cl 追加 (M2c): 重心の運動を除いたとみなす全運動量の無次元残差 ‖Σmᵢvᵢ‖/√(Σmᵢ²‖vᵢ‖²) の上限 (丸めだけなら √N·u ほど)</summary>
@@ -34,6 +37,7 @@ public sealed class EnsembleStepper
     readonly double[] massesU, halfKick; // 261216Cl 追加 (M2c): 質量 (u) と半キックの係数 kᵢ = Δt/(2C·mᵢ) (Å/fs per eV/Å)
     readonly double kineticPerTemperature; // 261216Cl 追加 (M2c): f·k_B/2 (T = K / これ)
     StepState current, trial; // 261216Cl 追加 (M2c): 完成状態と試行 (段 12 で入れ替える)
+    bool advancing; // 261216Cl 追加 (I14-D D30): TryAdvance の実行中 (再入すると内側の確定で完成状態と試行が同じ組になる)
 
     /// <summary>261216Cl 追加 (M2c): 原子数 N</summary>
     public int AtomCount { get; }
@@ -76,7 +80,8 @@ public sealed class EnsembleStepper
 
     // 261216Cl 追加 (M2c): 完成状態の配列の読み取り専用の参照。**次の TryAdvance・NegateVelocities の呼び出しの始まりまで**有効
     // (段 12 で配列が入れ替わり、試行の側として上書きされる)。計算スレッドの中ですぐ読む観測だけに使い、UI・保存へは写して渡す (codex2 I1-D §3.4)
-    /// <summary>261216Cl 追加 (M2c): 折り返した直交座標 x (Å)。連続の位置は r + H·I</summary>
+    /// <summary>261216Cl 追加 (M2c): 折り返した直交座標 x (Å)。連続の位置は r + H·I。
+    /// 完成状態の配列の参照で、次の TryAdvance・NegateVelocities の呼び出しの始まりまで有効 (下の配列もすべて同じ。持ち越すなら写す)</summary>
     public ReadOnlySpan<double> X => current.X;
     /// <summary>261216Cl 追加 (M2c): 折り返した直交座標 y (Å)</summary>
     public ReadOnlySpan<double> Y => current.Y;
@@ -108,7 +113,8 @@ public sealed class EnsembleStepper
     /// velocitiesAPerFs はそのまま使う。massesU は原子ごと (正で有限)。timeStepFs は正で有限。neighbors が null なら毎歩すべての対 (<see cref="NeighborView.AllPairs"/>) を渡す。
     /// 渡す近接リストは未使用のもの (型の説明の契約)。degreesOfFreedom の既定 (−1) は 3N − 3 で、1 ≤ f ≤ 3N。f = 3N − 3 なら重心の速度を除いた初速度でなければならない
     /// (全運動量の無次元残差 &gt; <see cref="MomentumResidualLimit"/> は ArgumentException。速度がすべて 0 は受ける)。
-    /// 力場が固定結合 (FixedBonds) を要すれば NotSupportedException (M3 以降)。F⁰ の評価の失敗 (重なりなど) は力場・近接リストの例外のまま投げ、近接リストは確定しない</summary>
+    /// 力場が固定結合 (FixedBonds) を要すれば NotSupportedException (M3 以降)。F⁰ の評価の失敗 (重なりなど) は力場・近接リストの例外のまま投げ、近接リストは確定しない。
+    /// 力場が非有限の F⁰ を返せば <see cref="ForceEvaluationException"/> (NonFiniteResult。I14-D D27)。使用済みの近接リスト (Generation ≠ 0) は ArgumentException (I14-D D32)</summary>
     public EnsembleStepper(IForceProvider forces, Cell cell, ReadOnlySpan<Vec3d> positionsA, ReadOnlySpan<Vec3d> velocitiesAPerFs, ReadOnlySpan<double> massesU,
         double timeStepFs, VerletList? neighbors = null, int degreesOfFreedom = -1)
     {
@@ -128,6 +134,8 @@ public sealed class EnsembleStepper
         if (capabilities.Neighbors == NeighborRequirement.FixedBonds) throw new NotSupportedException("Force providers with fixed bonds are not supported yet.");
         // 3V が桁あふれするセルでは P の式が有限の 0 を返しうる (I13-D D22)
         if (!double.IsFinite(3 * cell.VolumeA3)) throw new ArgumentException($"Cell volume {cell.VolumeA3} A^3 is too large.", nameof(cell));
+        // 261216Cl 追加 (I14-D D32): 使用済みの近接リストは前の計算の基準 (BuiltAtStep など) を持ち越す
+        if (neighbors is { Generation: not 0 }) throw new ArgumentException($"Neighbor list has already been used (generation {neighbors.Generation}); pass a new one.", nameof(neighbors));
 
         // 2. 配列を確保して写し、位置を折り返す
         (this.forces, this.neighbors, virialKind, AtomCount, TimeStepFs, DegreesOfFreedom) = (forces, neighbors, capabilities.Virial, n, timeStepFs, degreesOfFreedom);
@@ -137,7 +145,7 @@ public sealed class EnsembleStepper
         current = new StepState(n, cell);
         trial = new StepState(n, cell);
         var (h, inverse, band) = (cell.H, cell.InverseH, WrapBand(cell));
-        double px = 0, py = 0, pz = 0, momentumNorm = 0;
+        //double px = 0, py = 0, pz = 0, momentumNorm = 0; // 261216Cl 変更前 (I14-D D29: m² が先に 0・∞ になって重心の検査を誤る)
         var twice = new CompensatedSum();
         for (var i = 0; i < n; i++)
         {
@@ -150,20 +158,43 @@ public sealed class EnsembleStepper
             if (!v.IsFinite) throw new ArgumentException($"Velocity of atom {i} is not finite.", nameof(velocitiesAPerFs));
             if (!r.IsFinite) throw new ArgumentException($"Position of atom {i} is not finite.", nameof(positionsA));
             (current.Vx[i], current.Vy[i], current.Vz[i]) = (v.X, v.Y, v.Z);
-            (px, py, pz, momentumNorm) = (px + m * v.X, py + m * v.Y, pz + m * v.Z, momentumNorm + m * m * v.LengthSquared);
+            //(px, py, pz, momentumNorm) = (px + m * v.X, py + m * v.Y, pz + m * v.Z, momentumNorm + m * m * v.LengthSquared); // 261216Cl 変更前 (I14-D D29)
             twice.Add(m * v.LengthSquared);
             double x = r.X, y = r.Y, z = r.Z;
             int ix = 0, iy = 0, iz = 0;
-            if (!Wrap(h, inverse, band, ref x, ref y, ref z, ref ix, ref iy, ref iz))
-                throw new ArgumentException($"Position of atom {i} is too far from the cell to be wrapped.", nameof(positionsA));
+            //if (!Wrap(h, inverse, band, ref x, ref y, ref z, ref ix, ref iy, ref iz))
+            //    throw new ArgumentException($"Position of atom {i} is too far from the cell to be wrapped.", nameof(positionsA)); // 261216Cl 変更前 (I14-D D28: 理由と値を添える)
+            if (!Wrap(h, inverse, band, ref x, ref y, ref z, ref ix, ref iy, ref iz, out var wrapValue, out var wrapReason))
+                throw new ArgumentException($"Position of atom {i} cannot be wrapped into the cell: {wrapReason} ({wrapValue}).", nameof(positionsA));
             (current.X[i], current.Y[i], current.Z[i], current.Ix[i], current.Iy[i], current.Iz[i]) = (x, y, z, ix, iy, iz);
         }
 
         // 3. 初期の K・T と、f = 3N − 3 の前提 (重心の運動を除いた初速度)
         var kinetic = 0.5 * PhysicalConstants.MassVelocityToEv * twice.Value; // K = (C/2)Σmᵢ‖vᵢ‖² (段 9 と同じ式・同じ順)
-        if (!(double.IsFinite(kinetic) && double.IsFinite(momentumNorm))) throw new ArgumentException("Initial kinetic energy is not finite.", nameof(velocitiesAPerFs));
-        if (degreesOfFreedom == maxDegrees - 3 && momentumNorm > 0 && Math.Sqrt(px * px + py * py + pz * pz) > MomentumResidualLimit * Math.Sqrt(momentumNorm))
-            throw new ArgumentException("Initial velocities carry center-of-mass motion, but the degrees of freedom 3N − 3 assume it has been removed (pass 3N to keep it).", nameof(velocitiesAPerFs));
+        //if (!(double.IsFinite(kinetic) && double.IsFinite(momentumNorm))) throw new ArgumentException("Initial kinetic energy is not finite.", nameof(velocitiesAPerFs));
+        //if (degreesOfFreedom == maxDegrees - 3 && momentumNorm > 0 && Math.Sqrt(px * px + py * py + pz * pz) > MomentumResidualLimit * Math.Sqrt(momentumNorm))
+        //    throw new ArgumentException("Initial velocities carry center-of-mass motion, but the degrees of freedom 3N − 3 assume it has been removed (pass 3N to keep it).", nameof(velocitiesAPerFs)); // 261216Cl 変更前 (I14-D D29)
+        if (!double.IsFinite(kinetic)) throw new ArgumentException("Initial kinetic energy is not finite.", nameof(velocitiesAPerFs));
+        // 261216Cl 変更 (I14-D D29): 重心の検査は f = 3N − 3 のときだけ。運動量の成分 pᵢ = mᵢvᵢ を最大の |p| で割ってから二乗する
+        // (m² を先に作ると極端な質量で 0・∞ になって誤判定する)。K が有限なら |mᵢvᵢ| ≤ max(mᵢ, mᵢ‖vᵢ‖²) も有限
+        if (degreesOfFreedom == maxDegrees - 3)
+        {
+            double scale = 0;
+            for (var i = 0; i < n; i++)
+                scale = Math.Max(scale, this.massesU[i] * Math.Max(Math.Abs(current.Vx[i]), Math.Max(Math.Abs(current.Vy[i]), Math.Abs(current.Vz[i]))));
+            if (scale > 0)
+            {
+                double px = 0, py = 0, pz = 0, norm = 0;
+                for (var i = 0; i < n; i++)
+                {
+                    var w = this.massesU[i] / scale;
+                    double qx = w * current.Vx[i], qy = w * current.Vy[i], qz = w * current.Vz[i];
+                    (px, py, pz, norm) = (px + qx, py + qy, pz + qz, norm + qx * qx + qy * qy + qz * qz);
+                }
+                if (Math.Sqrt(px * px + py * py + pz * pz) > MomentumResidualLimit * Math.Sqrt(norm))
+                    throw new ArgumentException("Initial velocities carry center-of-mass motion, but the degrees of freedom 3N − 3 assume it has been removed (pass 3N to keep it).", nameof(velocitiesAPerFs));
+            }
+        }
 
         // 4〜7. 歩 0 の力 (完成状態はまだ無いので、出力は完成状態の配列に直接書く)。派生量の検査を通ってから近接リストを確定する (I13-D D17)
         var owns = false;
@@ -173,7 +204,12 @@ public sealed class EnsembleStepper
             var view = neighbors is null ? NeighborView.AllPairs : neighbors.Prepare(input, 0);
             owns = neighbors is not null; // Prepare が例外で終わればここに来ない (自分が始めた試行だけを捨てる)
             var result = forces.Evaluate(input, view, new ForceOutput(current.Fx, current.Fy, current.Fz));
-            if (!SetScalars(current, result, kinetic, 0, out var problem)) throw new ArgumentException($"Initial state is not valid: {problem}", nameof(positionsA));
+            // 261216Cl 追加 (I14-D D27): 非有限の F⁰ を確定すると、最初の半キックで毎回落ちてやり直せない (毎歩は段 9 の速度の検査が受ける)
+            for (var i = 0; i < n; i++)
+                if (!(double.IsFinite(current.Fx[i]) && double.IsFinite(current.Fy[i]) && double.IsFinite(current.Fz[i])))
+                    throw new ForceEvaluationException(ForceFailureKind.NonFiniteResult, i, -1, FirstNonFinite(current.Fx[i], current.Fy[i], current.Fz[i]), $"Initial force on atom {i} (eV/A) is not finite.");
+            //if (!SetScalars(current, result, kinetic, 0, out var problem)) throw new ArgumentException($"Initial state is not valid: {problem}", nameof(positionsA)); // 261216Cl 変更前 (I14-D D28)
+            if (!SetScalars(current, result, kinetic, 0, out var problem, out var invalid)) throw new ArgumentException($"Initial state is not valid: {problem} ({invalid}).", nameof(positionsA));
             if (owns)
             {
                 neighbors!.Commit();
@@ -191,6 +227,22 @@ public sealed class EnsembleStepper
     /// それ以外の例外 (近接リストの幅の ArgumentException・対の数の上限の InvalidOperationException・力場の能力と結果の食い違い・手順の誤りなど) は、
     /// この試行で準備した近接リストを Discard してから投げ直す (完成状態は n のまま。I13-D D20: 実装の誤りを数値の異常に見せない)</summary>
     public bool TryAdvance([NotNullWhen(false)] out StepFailure? failure)
+    {
+        // 261216Cl 追加 (I14-D D30): 再入を拒む (力場の評価の中から呼ぶと、内側の確定で完成状態と試行が同じ組になり、次の失敗で完成状態が壊れる)
+        if (advancing) throw new InvalidOperationException("TryAdvance was called while a step is in progress (re-entry is not supported).");
+        advancing = true;
+        try
+        {
+            return Advance(out failure);
+        }
+        finally
+        {
+            advancing = false;
+        }
+    }
+
+    /// <summary>261216Cl 追加 (I14-D D30): <see cref="TryAdvance"/> の本体 (以前は TryAdvance に直接書いていた。再入の検査を外側に置くため分けた)</summary>
+    bool Advance([NotNullWhen(false)] out StepFailure? failure)
     {
         // 1. 試行を始める (NVE には条件も乱数も無い。M3・M4 でここに条件と乱数の写しを足す)
         var attempted = checked(current.Step + 1);
@@ -216,8 +268,10 @@ public sealed class EnsembleStepper
             int ix = cix[i], iy = ciy[i], iz = ciz[i];
             if (!(double.IsFinite(x) && double.IsFinite(y) && double.IsFinite(z)))
                 return Fail(out failure, attempted, StepStage.Drift, StepFailureKind.NonFiniteState, i, FirstNonFinite(x, y, z), $"Position of atom {i} (A) became non-finite.");
-            if (!Wrap(h, inverse, band, ref x, ref y, ref z, ref ix, ref iy, ref iz))
-                return Fail(out failure, attempted, StepStage.Drift, StepFailureKind.WrapFailed, i, x, $"Position of atom {i} could not be wrapped into the cell (image overflow or no convergence).");
+            //if (!Wrap(h, inverse, band, ref x, ref y, ref z, ref ix, ref iy, ref iz))
+            //    return Fail(out failure, attempted, StepStage.Drift, StepFailureKind.WrapFailed, i, x, $"Position of atom {i} could not be wrapped into the cell (image overflow or no convergence)."); // 261216Cl 変更前 (I14-D D28: Value が x だった)
+            if (!Wrap(h, inverse, band, ref x, ref y, ref z, ref ix, ref iy, ref iz, out var wrapValue, out var wrapReason))
+                return Fail(out failure, attempted, StepStage.Drift, StepFailureKind.WrapFailed, i, wrapValue, $"Position of atom {i} could not be wrapped into the cell: {wrapReason}.");
             (tx[i], ty[i], tz[i], tix[i], tiy[i], tiz[i]) = (x, y, z, ix, iy, iz);
         }
 
@@ -247,8 +301,10 @@ public sealed class EnsembleStepper
 
             // 11. K・T・P・E と時刻を求めて検査
             stage = StepStage.Check;
-            if (!SetScalars(next, result, 0.5 * PhysicalConstants.MassVelocityToEv * twice.Value, attempted, out var problem))
-                return Fail(out failure, attempted, stage, StepFailureKind.NonFiniteState, -1, next.KineticEv, problem);
+            //if (!SetScalars(next, result, 0.5 * PhysicalConstants.MassVelocityToEv * twice.Value, attempted, out var problem))
+            //    return Fail(out failure, attempted, stage, StepFailureKind.NonFiniteState, -1, next.KineticEv, problem); // 261216Cl 変更前 (I14-D D28: Value が K だった)
+            if (!SetScalars(next, result, 0.5 * PhysicalConstants.MassVelocityToEv * twice.Value, attempted, out var problem, out var invalid))
+                return Fail(out failure, attempted, stage, StepFailureKind.NonFiniteState, -1, invalid, problem);
 
             // 12. 確定 (失敗しない: 近接リストの入れ替えと、完成状態・試行の参照の入れ替えだけ)
             if (owns)
@@ -274,28 +330,40 @@ public sealed class EnsembleStepper
     /// <summary>261216Cl 追加 (M2c): 完成状態の速度の向きをすべて反転する (時間反転の試験用)。位置・力・K・T・P は変わらない。完成状態の速度の参照を失効させる</summary>
     internal void NegateVelocities()
     {
+        if (advancing) throw new InvalidOperationException("NegateVelocities was called while a step is in progress."); // 261216Cl 追加 (I14-D D30)
         for (var i = 0; i < AtomCount; i++) (current.Vx[i], current.Vy[i], current.Vz[i]) = (-current.Vx[i], -current.Vy[i], -current.Vz[i]);
     }
 
     /// <summary>261216Cl 追加 (M2c): 力場の結果と K から、状態のスカラー (歩・U・W・K・T・P・対の数) を書く。非有限・力場の宣言との食い違いは false と理由。
-    /// 力場の宣言と W の有無の食い違い (W を返すと宣言して null など) は力場の誤りなので InvalidOperationException (I13-D D21)</summary>
-    bool SetScalars(StepState state, in ForceResult result, double kinetic, long step, out string problem)
+    /// 力場の宣言と W の有無の食い違い (W を返すと宣言して null など) は力場の誤りなので InvalidOperationException (I13-D D21)。
+    /// 261216Cl 変更 (I14-D D28・D32): 異常な値そのものを invalid に返す (以前は呼び出し側が K を入れていた)。DiagnosticOnly も W を必須にする (以前は null も受けた)</summary>
+    //bool SetScalars(StepState state, in ForceResult result, double kinetic, long step, out string problem) // 261216Cl 変更前
+    bool SetScalars(StepState state, in ForceResult result, double kinetic, long step, out string problem, out double invalid)
     {
         var w = result.VirialEv;
-        if ((virialKind == VirialKind.Unavailable) != (w is null) && virialKind != VirialKind.DiagnosticOnly)
+        //if ((virialKind == VirialKind.Unavailable) != (w is null) && virialKind != VirialKind.DiagnosticOnly) // 261216Cl 変更前 (I14-D D32)
+        if ((virialKind == VirialKind.Unavailable) != (w is null))
             throw new InvalidOperationException($"Force provider declares virial {virialKind} but returned {(w is null ? "none" : "a value")}.");
         if (result.PairsWithinCutoff < 0) throw new InvalidOperationException($"Force provider returned a negative pair count {result.PairsWithinCutoff}.");
         double? pressure = virialKind == VirialKind.ExtensiveEnergyConsistent ? (2 * kinetic + w!.Value) / (3 * state.Cell.VolumeA3) : null;
         var temperature = kinetic / kineticPerTemperature;
         (state.Step, state.PotentialEv, state.KineticEv, state.TemperatureK, state.VirialEv, state.PressureEvPerA3, state.PairsWithinCutoff)
             = (step, result.PotentialEv, kinetic, temperature, w, pressure, result.PairsWithinCutoff);
-        problem = !double.IsFinite(kinetic) ? "kinetic energy (eV) is not finite"
-            : !double.IsFinite(temperature) ? "temperature (K) is not finite"
-            : !double.IsFinite(result.PotentialEv) || !double.IsFinite(kinetic + result.PotentialEv) ? "potential or total energy (eV) is not finite"
-            : w is { } wv && !double.IsFinite(wv) ? "virial (eV) is not finite"
-            : pressure is { } p && !double.IsFinite(p) ? "pressure (eV/A^3) is not finite"
-            : !double.IsFinite(step * TimeStepFs) ? "time (fs) is not finite"
-            : "";
+        //problem = !double.IsFinite(kinetic) ? "kinetic energy (eV) is not finite"
+        //    : !double.IsFinite(temperature) ? "temperature (K) is not finite"
+        //    : !double.IsFinite(result.PotentialEv) || !double.IsFinite(kinetic + result.PotentialEv) ? "potential or total energy (eV) is not finite"
+        //    : w is { } wv && !double.IsFinite(wv) ? "virial (eV) is not finite"
+        //    : pressure is { } p && !double.IsFinite(p) ? "pressure (eV/A^3) is not finite"
+        //    : !double.IsFinite(step * TimeStepFs) ? "time (fs) is not finite"
+        //    : ""; // 261216Cl 変更前 (I14-D D28)
+        (problem, invalid) = !double.IsFinite(kinetic) ? ("kinetic energy (eV) is not finite", kinetic)
+            : !double.IsFinite(temperature) ? ("temperature (K) is not finite", temperature)
+            : !double.IsFinite(result.PotentialEv) ? ("potential energy (eV) is not finite", result.PotentialEv)
+            : !double.IsFinite(kinetic + result.PotentialEv) ? ("total energy (eV) is not finite", kinetic + result.PotentialEv)
+            : w is { } wv && !double.IsFinite(wv) ? ("virial (eV) is not finite", wv)
+            : pressure is { } p && !double.IsFinite(p) ? ("pressure (eV/A^3) is not finite", p)
+            : !double.IsFinite(step * TimeStepFs) ? ("time (fs) is not finite", step * TimeStepFs)
+            : ("", 0.0);
         return problem.Length == 0;
     }
 
@@ -307,23 +375,78 @@ public sealed class EnsembleStepper
     /// 直交座標を H·(s − n) で作り直さないのは、動かない原子の座標に毎歩丸めを入れないため ((q − Hn) + H(I + n) = q + HI は n の選び方によらない。I13-P §3.1)。
     /// 帯が無いと、−10⁻¹⁷ のような負の微小な座標が L − 10⁻¹⁷ → L に丸められて、静止した対の採否が変わる (I13-D D18・I13-P §3.5 の反例。TS の力の不連続と丸めの帯)。
     /// 悪条件のセルでは 1 回で収まらないことがある (遠い座標は B の残差が座標の大きさに比例して効く) ので、引き直しを <see cref="MaxWrapPasses"/> 回まで繰り返す。
-    /// 収まらない・像が int を超える・座標が非有限になれば false (位置と像は途中のまま。呼び出し側は捨てる)</summary>
-    static bool Wrap(in Matrix3d h, in Matrix3d inverse, double band, ref double x, ref double y, ref double z, ref int ix, ref int iy, ref int iz)
+    /// 収まらない・像が int を超える・座標が非有限になれば false と、異常の値 (value) と理由 (reason) (位置と像は途中のまま。呼び出し側は捨てる)。
+    /// 261216Cl 変更 (I14-D D26): 引く回数の上限 (<see cref="MaxWrapPasses"/>) と、引いた後に収まったかの確認を分ける (以前は 4 回目に引いた後を確かめずに false で、実質 3 回まで)。
+    /// 像の範囲は int の全体 [int.MinValue, int.MaxValue] (以前は |像| ≤ int.MaxValue で、負の端を 1 つ拒んでいた)。
+    /// 端の規則 (s − n が 1 に丸まれば n + 1) が効くのは −2⁻⁵⁴ ≤ s &lt; 0 だけで、そこは帯 (≥ 64u) の中なので今は届かない (I14 の変異試験で等価。帯を変えるときのために残す)。
+    /// 261216Cl 変更 (I14-P P36): 引く経路では、入力の座標 q と、この折り返しで引いた整数の並進の累計 N から q − H·N を正確に近く作り直す
+    /// (積 Hᵢₖ·Nₖ の丸めの残差を FMA で取り出し、q と 3 つの積と 3 つの残差を補償和で足す)。以前は fl(q − fl(H·n)) で、遠い座標 (|n| が大きい) では
+    /// 積の丸めが折り返した後の座標に対して無視できず、例えば x = 2×10¹⁵ Å を L = 10⁶ Å で折り返した残り 0.0466 Å が 0 になって LJ の対が消えた (分率の帯の検査では捕まらない)。
+    /// 引かない原子 (n = 0) は座標に触れない。保証するのは、渡された double を正確な実数とみなしたときの折り返し</summary>
+    //static bool Wrap(in Matrix3d h, in Matrix3d inverse, double band, ref double x, ref double y, ref double z, ref int ix, ref int iy, ref int iz) // 261216Cl 変更前
+    static bool Wrap(in Matrix3d h, in Matrix3d inverse, double band, ref double x, ref double y, ref double z, ref int ix, ref int iy, ref int iz, out double value, out string reason)
     {
-        for (var pass = 0; pass < MaxWrapPasses; pass++)
+        var (qx, qy, qz) = (x, y, z); // 261216Cl 追加 (I14-P P36): 入力の座標と、この折り返しで引いた並進の累計 (整数。double で正確)
+        double tx = 0, ty = 0, tz = 0;
+        //for (var pass = 0; pass < MaxWrapPasses; pass++) // 261216Cl 変更前 (I14-D D26)
+        for (var pass = 0; pass <= MaxWrapPasses; pass++)
         {
             var s = inverse * new Vec3d(x, y, z);
             double nx = Shift(s.X), ny = Shift(s.Y), nz = Shift(s.Z);
-            if (nx == 0 && ny == 0 && nz == 0) return true; // 非有限の s は Shift が NaN を返し、下の範囲の検査で false になる
-            double jx = ix + nx, jy = iy + ny, jz = iz + nz; // 和は double で正確 (|n| が 2⁵² 未満なら)。範囲外・NaN は false
-            if (!(Math.Abs(jx) <= int.MaxValue && Math.Abs(jy) <= int.MaxValue && Math.Abs(jz) <= int.MaxValue)) return false;
-            x -= h.M00 * nx + h.M01 * ny + h.M02 * nz;
-            y -= h.M10 * nx + h.M11 * ny + h.M12 * nz;
-            z -= h.M20 * nx + h.M21 * ny + h.M22 * nz;
+            //if (nx == 0 && ny == 0 && nz == 0) return true; // 非有限の s は Shift が NaN を返し、下の範囲の検査で false になる // 261216Cl 変更前
+            if (nx == 0 && ny == 0 && nz == 0)
+            {
+                (value, reason) = (0, "");
+                return true;
+            }
+            if (pass == MaxWrapPasses)
+            {
+                var axis = nx != 0 ? 0 : ny != 0 ? 1 : 2;
+                (value, reason) = (axis == 0 ? s.X : axis == 1 ? s.Y : s.Z, $"fractional coordinate {"abc"[axis]} did not settle within {MaxWrapPasses} lattice-vector subtractions");
+                return false;
+            }
+            double jx = ix + nx, jy = iy + ny, jz = iz + nz; // 和は double で正確 (|n| が 2⁵² 未満なら)。範囲外・NaN (非有限の s から) は false
+            //if (!(Math.Abs(jx) <= int.MaxValue && Math.Abs(jy) <= int.MaxValue && Math.Abs(jz) <= int.MaxValue)) return false; // 261216Cl 変更前 (I14-D D26)
+            if (!(Fits(jx) && Fits(jy) && Fits(jz)))
+            {
+                var (axis, j, f) = !Fits(jx) ? (0, jx, s.X) : !Fits(jy) ? (1, jy, s.Y) : (2, jz, s.Z);
+                (value, reason) = double.IsNaN(j) ? (f, $"fractional coordinate {"abc"[axis]} is not finite") : (j, $"image along {"abc"[axis]} would be {j}, outside the int range");
+                return false;
+            }
+            //x -= h.M00 * nx + h.M01 * ny + h.M02 * nz;
+            //y -= h.M10 * nx + h.M11 * ny + h.M12 * nz;
+            //z -= h.M20 * nx + h.M21 * ny + h.M22 * nz; // 261216Cl 変更前 (I14-P P36)
+            (tx, ty, tz) = (tx + nx, ty + ny, tz + nz);
+            x = Translate(qx, h.M00, h.M01, h.M02, tx, ty, tz);
+            y = Translate(qy, h.M10, h.M11, h.M12, tx, ty, tz);
+            z = Translate(qz, h.M20, h.M21, h.M22, tx, ty, tz);
             (ix, iy, iz) = ((int)jx, (int)jy, (int)jz);
-            if (!(double.IsFinite(x) && double.IsFinite(y) && double.IsFinite(z))) return false;
+            //if (!(double.IsFinite(x) && double.IsFinite(y) && double.IsFinite(z))) return false; // 261216Cl 変更前 (I14-D D28)
+            if (!(double.IsFinite(x) && double.IsFinite(y) && double.IsFinite(z)))
+            {
+                (value, reason) = (FirstNonFinite(x, y, z), "a Cartesian coordinate became non-finite");
+                return false;
+            }
         }
-        return false;
+        //return false; // 261216Cl 変更前 (I14-D D26: ループの中の pass == MaxWrapPasses で必ず返る)
+        throw new InvalidOperationException("Unreachable.");
+
+        static bool Fits(double j) => j >= int.MinValue && j <= int.MaxValue; // NaN は false
+
+        // q − (a·nx + b·ny + c·nz) を、積の丸めの残差 (FMA) まで補償和で足して求める (261216Cl 追加、I14-P P36)
+        static double Translate(double q, double a, double b, double c, double nx, double ny, double nz)
+        {
+            double pa = -a * nx, pb = -b * ny, pc = -c * nz;
+            var sum = new CompensatedSum();
+            sum.Add(q);
+            sum.Add(pa);
+            sum.Add(pb);
+            sum.Add(pc);
+            sum.Add(Math.FusedMultiplyAdd(-a, nx, -pa));
+            sum.Add(Math.FusedMultiplyAdd(-b, ny, -pb));
+            sum.Add(Math.FusedMultiplyAdd(-c, nz, -pc));
+            return sum.Value;
+        }
 
         double Shift(double s)
         {

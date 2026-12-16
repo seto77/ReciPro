@@ -4,7 +4,7 @@ namespace ReciPro.Atomistics.Dynamics;
 /// 2・10 (CSVR) は M3、4・5 (SCR の圧力と体積) は M4、13 (観測・保存) は M5 で足す</summary>
 public enum StepStage
 {
-    /// <summary>261216Cl 追加 (M2c): 1. 試行を始める (条件と乱数の確定。NVE には無い)</summary>
+    /// <summary>261216Cl 追加 (M2c): 1. 試行を始める (試行用の条件と乱数の準備。確定は段 12。NVE には無い。261216Cl 変更 (I14-D §7): 以前は「条件と乱数の確定」)</summary>
     Begin = 1,
     /// <summary>261216Cl 追加 (M2c): 3. 古い力 Fⁿ で半キック</summary>
     FirstHalfKick = 3,
@@ -32,6 +32,6 @@ public enum StepFailureKind
 }
 
 /// <summary>261216Cl 追加 (M2c): 確定できなかった 1 歩の記録。完成状態は試行の前 (n) のまま。
-/// AttemptedStep は試みた歩の番号 n + 1。原子の添字が無いときは -1。Value は異常の値 (非有限の成分・力場の値など)</summary>
+/// AttemptedStep は試みた歩の番号 n + 1。原子の添字が無いときは -1。Value は異常を起こした値そのもの (非有限の成分・スカラー・あふれる像の候補・収まらない分率・力場の値。I14-D D28)</summary>
 public sealed record StepFailure(long AttemptedStep, StepStage Stage, StepFailureKind Kind, int Atom, int OtherAtom, double Value, string Message,
     Forces.ForceFailureKind? ForceKind = null);

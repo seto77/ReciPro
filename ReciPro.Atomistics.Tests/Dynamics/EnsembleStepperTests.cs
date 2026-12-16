@@ -297,12 +297,12 @@ public class EnsembleStepperTests(Xunit.Abstractions.ITestOutputHelper output)
     /// <summary>n 歩進め、速度を反転して n 歩進めると、連続の位置と反転した初期速度に戻る (X2-P §2.5: 折り返した位置と整数の像は面の上の原子で変わりうるので、
     /// 連続の位置の差 Δr = (r − r₀) + H(I − I₀) で比べる。I13-P §5.3)。完全な FCC (a₀、面の上に原子が多い) から T* = 0.30</summary>
     [Fact]
-    public void TimeReversal100() => output.WriteLine(RunTimeReversal(100, 1e-10));
+    public void TimeReversal100() => output.WriteLine(RunTimeReversal(100, 1e-12)); // I14-P §6.3: 192 系列の最大 4.2×10⁻¹⁵ σ・8.5×10⁻¹⁴ σ/τ (以前の許容 10⁻¹⁰)
 
-    /// <summary>同じく 1,000 歩 (許容 10⁻⁸)</summary>
+    /// <summary>同じく 1,000 歩 (許容 10⁻¹⁰。I14-P §6.3: 8 系列の最大 2.2×10⁻¹⁴ σ・3.6×10⁻¹³ σ/τ、以前の許容 10⁻⁸)</summary>
     [Fact]
     [Trait("Category", "LongRunning")]
-    public void TimeReversal1000() => output.WriteLine(RunTimeReversal(1000, 1e-8));
+    public void TimeReversal1000() => output.WriteLine(RunTimeReversal(1000, 1e-10));
 
     static string RunTimeReversal(int steps, double tolerance)
     {
@@ -338,12 +338,19 @@ public class EnsembleStepperTests(Xunit.Abstractions.ITestOutputHelper output)
         const double spring = 1.0, dt = 1.0;
         const int steps = 60;
         var cell = Cell.Create(Matrix3d.FromColumns(new(12, 0, 0), new(1.5, 11, 0), new(-1, 2, 13)));
-        Vec3d[] anchors = [new(1, 1, 1), new(11.5, 10.5, 12.5), new(6, 5, 7), new(0.2, 10.9, 6)];
+        Vec3d[] anchors = [new(1, 1, 1), new(11.5, 10.5, 12.5), new(6, 5, 0.1), new(0.2, 10.9, 6)]; // 原子 2 は振動で z の面を往復する (I14-P P40。c = (−1, 2, 13) なので x・y にも並進が入る)
         Vec3d[] d0 = [new(0.3, -0.2, 0.1), new(-0.25, 0.35, 0.15), new(0, 0, 0.4), new(0.1, 0.2, -0.3)];
         Vec3d[] v0 = [new(0.01, 0.02, -0.015), new(-0.02, 0, 0.01), new(0.03, -0.01, 0), new(0, 0.025, 0.02)];
         double[] masses = [1, 4, 1, 4];
         var s = new EnsembleStepper(new EinsteinTether(spring, anchors), cell, anchors.Zip(d0, (a, d) => a + d).ToArray(), v0, masses, dt, degreesOfFreedom: 12);
-        Advance(s, steps);
+        var crossed = false;
+        for (var step = 0; step < steps; step++)
+        {
+            Advance(s, 1);
+            crossed |= s.ImageZ[2] == -1;
+        }
+        Assert.True(crossed, "atom 2 never crossed the z face");
+        Assert.Equal(0, s.ImageZ[2]);
         for (var i = 0; i < 4; i++)
         {
             var omega = Math.Sqrt(spring / (PhysicalConstants.MassVelocityToEv * masses[i]));
@@ -584,6 +591,117 @@ public class EnsembleStepperTests(Xunit.Abstractions.ITestOutputHelper output)
         Assert.InRange(far.ImageX[0], 999_990, 1_000_010);
 
         Assert.Throws<ArgumentException>(() => new EnsembleStepper(new FreeParticles(), cell, [h * new Vec3d(3e9, 0.25, 0.25)], [Vec3d.Zero], [1.0], 1, degreesOfFreedom: 3));
+
+        // I14-D D26・I14-P P37: 4 回目に引いた後で収まる例 (以前は 4 回目の後を確かめずに拒んでいた)
+        foreach (var (diagonal, off, start, images) in new[]
+        {
+            (2097155.4660083815, 2097152.0, new Vec3d(6932016763, -6932016763, 0), (2000000000, -2000000001, 0)), // D (q = (t, −t, 0) なので真の分率の z は 0。H·n の積の丸めのままだと像 −1・分率 ≈ 1 になっていた)
+            (12345695.487282516, 12345678.0, new Vec3d(74074102974528000, 74074102974528000, 74074102974528000), (1999999999, 1999999999, 1999999999)), // P
+        })
+        {
+            var hh = Matrix3d.FromColumns(new(diagonal, off, off), new(off, diagonal, off), new(off, off, diagonal));
+            var c = Cell.Create(hh);
+            var b = 4 * c.InverseResidual + 64 * Cell.RoundingUnit;
+            var w = new EnsembleStepper(new FreeParticles(), c, [start], [Vec3d.Zero], [1.0], 1, degreesOfFreedom: 3);
+            Assert.Equal(images, (w.ImageX[0], w.ImageY[0], w.ImageZ[0]));
+            var g = c.InverseH * new Vec3d(w.X[0], w.Y[0], w.Z[0]);
+            foreach (var e in new[] { g.X, g.Y, g.Z }) Assert.InRange(e, -b, 1 + b);
+            // 連続の位置 r + H·I が入力に戻る (H·I の積の丸めを避けて、成分ごとに補償和で比べる。差は入力の大きさの丸め 10⁻¹⁶·|q| ほど)
+            double[] r0 = [w.X[0], w.Y[0], w.Z[0]], q = [start.X, start.Y, start.Z], n = [images.Item1, images.Item2, images.Item3];
+            for (var i = 0; i < 3; i++)
+            {
+                // r + H·I − q を、積の丸めの残差 (FMA) まで補償和で足して求める (素の double の H·I は積と和の丸めだけで 0.5 Å ほど狂う)
+                var sum = new ReciPro.Atomistics.Numerics.CompensatedSum();
+                sum.Add(r0[i]);
+                sum.Add(-q[i]);
+                for (var j = 0; j < 3; j++)
+                {
+                    var hij = i == j ? diagonal : off;
+                    var product = hij * n[j];
+                    sum.Add(product);
+                    sum.Add(Math.FusedMultiplyAdd(hij, n[j], -product));
+                }
+                Assert.True(Math.Abs(sum.Value) <= 1e-14 * start.Length, $"continuous position {i} differs by {sum.Value:E3} A");
+            }
+        }
+        Assert.Equal(37000018.61770511, new EnsembleStepper(new FreeParticles(), Cell.Create(Matrix3d.FromColumns(new(12345695.487282516, 12345678, 12345678),
+            new(12345678, 12345695.487282516, 12345678), new(12345678, 12345678, 12345695.487282516))), [new(74074102974528000, 74074102974528000, 74074102974528000)],
+            [Vec3d.Zero], [1.0], 1, degreesOfFreedom: 3).X[0], 1e-6); // I14-P P37 の正確な剰余 (回数だけ増やして H·n の丸めのままだと 37000013.69)
+    }
+
+    /// <summary>I14-P P36: 遠い座標の折り返しで H·n の積の丸めが残りの座標を変えない。x = 2×10¹⁵ Å を L = 1000000.1 Å で 2×10⁹ 回引いた正確な剰余は
+    /// 0.046566128730773926 Å (以前の fl(q − fl(L·n)) は 0 で、Ar の対 (真の距離 8.503 Å &lt; r_c = 8.5125 Å) が消えた)。剰余を直接渡した系と同じ U・F・対の数</summary>
+    [Fact]
+    public void FarCoordinateWrapKeepsThePair()
+    {
+        var cell = Cell.Create(Matrix3d.Diagonal(1000000.1, 20, 20));
+        var far = new EnsembleStepper(Ar, cell, [new(2000000200000000, 2, 2), new(8.55, 2, 2)], [Vec3d.Zero, Vec3d.Zero], Masses(2, ArScale.MassU), 1, new VerletList(Ar.CutoffA, ArSkin));
+        var near = new EnsembleStepper(Ar, cell, [new(0.046566128730773926, 2, 2), new(8.55, 2, 2)], [Vec3d.Zero, Vec3d.Zero], Masses(2, ArScale.MassU), 1, new VerletList(Ar.CutoffA, ArSkin));
+        Assert.Equal((0.046566128730773926, 2000000000), (far.X[0], far.ImageX[0]));
+        Assert.Equal(1, far.PairsWithinCutoff);
+        Near.Relative(-1.0759751144e-6, far.PotentialEv, 1e-9, "U");
+        Near.Relative(1.1912087467e-4, far.Fx[0], 1e-9, "F0x");
+        Assert.Equal((near.PotentialEv, near.Fx[0], near.Fx[1]), (far.PotentialEv, far.Fx[0], far.Fx[1]));
+    }
+
+    /// <summary>I14-P P36: 三斜のセル (成分は 2 進で端数のある値) の遠い座標 (分率 ±2×10⁹ まで) を折り返した r と像 I が、q = r + H·I を正確に満たす。
+    /// 比べる値は BigInteger の正確な有理数で求める (double の H·I は積と和の丸めで 10⁻⁶ Å ほど狂うので、比べる側を double で作らない)。
+    /// 実装は積の残差 (FMA) と補償和で 10⁻¹⁴ Å ほど。素の和 (補償なし) なら 10⁻⁶ Å ほどずれて捕まる</summary>
+    [Fact]
+    public void FarWrapMatchesExactTranslation()
+    {
+        var random = new Random(261231);
+        double worst = 0;
+        for (var trial = 0; trial < 200; trial++)
+        {
+            double R(double lo, double hi) => lo + (hi - lo) * random.NextDouble();
+            var h = Matrix3d.FromColumns(new(R(12, 20), R(-2, 2), R(-2, 2)), new(R(-3, 3), R(12, 20), R(-2, 2)), new(R(-3, 3), R(-3, 3), R(12, 20)));
+            var cell = Cell.Create(h);
+            var q = h * new Vec3d(R(-2e9, 2e9), R(-2e9, 2e9), R(-2e9, 2e9));
+            var s = new EnsembleStepper(new FreeParticles(), cell, [q], [Vec3d.Zero], [1.0], 1, degreesOfFreedom: 3);
+            double[] r = [s.X[0], s.Y[0], s.Z[0]], qq = [q.X, q.Y, q.Z];
+            int[] n = [s.ImageX[0], s.ImageY[0], s.ImageZ[0]];
+            double[,] hh = { { h.M00, h.M01, h.M02 }, { h.M10, h.M11, h.M12 }, { h.M20, h.M21, h.M22 } };
+            for (var i = 0; i < 3; i++)
+            {
+                // e = r + Σ Hᵢⱼ nⱼ − q を正確に (各 double を m·2ᵉ に分けて、共通の 2 の冪で整数にして足す)
+                var terms = new List<(System.Numerics.BigInteger M, int E)> { Split(r[i]), Split(-qq[i]) };
+                for (var j = 0; j < 3; j++)
+                {
+                    var (m, e) = Split(hh[i, j]);
+                    terms.Add((m * n[j], e));
+                }
+                var lowest = terms.Min(t => t.E);
+                var total = System.Numerics.BigInteger.Zero;
+                foreach (var (m, e) in terms) total += m << (e - lowest);
+                var error = Math.Abs(Math.ScaleB((double)total, lowest));
+                worst = Math.Max(worst, error);
+                Assert.True(error <= 1e-12, $"trial {trial}, axis {i}: r + H·I − q = {error:E3} A");
+            }
+        }
+        output.WriteLine($"largest |r + H·I − q| = {worst:E3} A");
+
+        static (System.Numerics.BigInteger M, int E) Split(double d)
+        {
+            var bits = BitConverter.DoubleToInt64Bits(d);
+            var exponent = (int)((bits >> 52) & 0x7FF);
+            var mantissa = bits & 0xFFFFFFFFFFFFFL;
+            if (exponent == 0) exponent = 1; else mantissa |= 1L << 52;
+            return (bits < 0 ? -new System.Numerics.BigInteger(mantissa) : new System.Numerics.BigInteger(mantissa), exponent - 1075);
+        }
+    }
+
+    /// <summary>I14-D D26・I14-P P38: 像の範囲は int の全体 (int.MinValue も受ける)。一辺 8 Å で 1 歩に −8 Å ずつ動かし、int.MinValue までは進み、その先は WrapFailed (Value はあふれる像の候補)</summary>
+    [Fact]
+    public void ImageRangeIncludesIntMinValue()
+    {
+        var s = new EnsembleStepper(new FreeParticles(), Cell.Create(Matrix3d.Diagonal(8, 8, 8)), [new(8.0 * (int.MinValue + 1) + 0.5, 4, 4)], [new(-8, 0, 0)], [1.0], 1, degreesOfFreedom: 3);
+        Assert.Equal((0.5, int.MinValue + 1), (s.X[0], s.ImageX[0]));
+        Advance(s, 1);
+        Assert.Equal((0.5, int.MinValue), (s.X[0], s.ImageX[0]));
+        Assert.False(s.TryAdvance(out var failure));
+        Assert.Equal((StepStage.Drift, StepFailureKind.WrapFailed, 0, int.MinValue - 1.0), (failure.Stage, failure.Kind, failure.Atom, failure.Value));
+        Assert.Equal(int.MinValue, s.ImageX[0]);
     }
 
     /// <summary>像が int を超える歩は WrapFailed で、完成状態は n のまま</summary>
@@ -595,7 +713,56 @@ public class EnsembleStepperTests(Xunit.Abstractions.ITestOutputHelper output)
         var before = Snapshot.Of(s);
         Assert.False(s.TryAdvance(out var failure));
         Assert.Equal((StepStage.Drift, StepFailureKind.WrapFailed, 0), (failure.Stage, failure.Kind, failure.Atom));
+        Assert.Equal(int.MaxValue + 1.0, failure.Value); // I14-D D28: 以前は x 座標だった
         before.AssertSame(Snapshot.Of(s));
+    }
+
+    /// <summary>I14-D D28・I14-P P41: StepFailure.Value は異常を起こした値そのもの。時刻の桁あふれ (Δt = double.MaxValue の 2 歩目) は +∞ (以前は K = 0)、
+    /// b 軸の像のあふれは像の候補 (以前は x 座標)</summary>
+    [Fact]
+    public void FailureValueIsTheOffendingValue()
+    {
+        var cell = Cell.Create(Matrix3d.Diagonal(8, 8, 8));
+        var time = new EnsembleStepper(new FreeParticles(), cell, [new(4, 4, 4)], [Vec3d.Zero], [1.0], double.MaxValue, degreesOfFreedom: 3);
+        Advance(time, 1);
+        Assert.False(time.TryAdvance(out var f1));
+        Assert.Equal((StepStage.Check, StepFailureKind.NonFiniteState, double.PositiveInfinity), (f1.Stage, f1.Kind, f1.Value));
+        Assert.Contains("time", f1.Message);
+        var image = new EnsembleStepper(new FreeParticles(), cell, [new(1, 8.0 * int.MaxValue + 7.5, 4)], [new(0, 1, 0)], [1.0], 1, degreesOfFreedom: 3);
+        Assert.False(image.TryAdvance(out var f2));
+        Assert.Equal((StepFailureKind.WrapFailed, int.MaxValue + 1.0), (f2.Kind, f2.Value));
+        Assert.Contains("image along b", f2.Message);
+    }
+
+    /// <summary>I14-D §4.1: cell list が実際に候補を間引く系 (L = 12 Å、σ = 1 Å、r_list = 2.8 Å で各軸 4 ビン) で、面の上・帯の中の座標
+    /// (−10⁻¹⁷・−10⁻¹⁵・12 + 2×10⁻¹⁵ Å) を含めて 100 歩、全対で作るリストと U・W・対の数・位置・速度・力がすべて同じ (一覧が順まで同じなので和も同じ)</summary>
+    [Fact]
+    public void CellListPathMatchesAllPairsListNearFaces()
+    {
+        var lj = new LennardJonesTS(Unit);
+        var random = new Random(261227);
+        var r = new List<Vec3d>();
+        for (var a = 0; a < 6; a++)
+            for (var b = 0; b < 6; b++)
+                for (var c = 0; c < 6; c++)
+                    r.Add(new Vec3d(2 * a + 0.1 * (random.NextDouble() - 0.5), 2 * b + 0.1 * (random.NextDouble() - 0.5), 2 * c + 0.1 * (random.NextDouble() - 0.5)));
+        (r[0], r[1], r[2]) = (new(-1e-17, 0, 0), new(-1e-15, 0, 2), new(12 + 2e-15, 0, 4)); // 格子点 (0, 0, 0)・(0, 0, 2)・(0, 0, 4) を面の上・帯の中へ
+        var v = MaxwellBoltzmann(r.Count, 0.8 * Unit.TemperatureK, 1, 261228);
+        var cell = Cell.Create(Matrix3d.Diagonal(12, 12, 12));
+        var cells = new VerletList(lj.CutoffA, 0.3, NeighborBuildMethod.CellList);
+        var allPairs = new VerletList(lj.CutoffA, 0.3, NeighborBuildMethod.AllPairs);
+        var a1 = new EnsembleStepper(lj, cell, r.ToArray(), v, Masses(r.Count, 1), 0.002 * Unit.TimeFs, cells);
+        var a2 = new EnsembleStepper(lj, cell, r.ToArray(), v, Masses(r.Count, 1), 0.002 * Unit.TimeFs, allPairs);
+        Assert.Equal((4, 4, 4), cells.LastBinCounts);
+        Assert.True(cells.LastBuildUsedCellList);
+        for (var step = 0; step < 100; step++)
+        {
+            Advance(a1, 1);
+            Advance(a2, 1);
+            Snapshot.Of(a2).AssertSame(Snapshot.Of(a1));
+        }
+        Assert.True(cells.Generation >= 3, $"only {cells.Generation} builds in 100 steps");
+        Assert.Equal(allPairs.Generation, cells.Generation);
     }
 
     // ───────── 失敗とやり直し ─────────
@@ -704,6 +871,61 @@ public class EnsembleStepperTests(Xunit.Abstractions.ITestOutputHelper output)
         Assert.Equal(0, list.Generation);
     }
 
+    /// <summary>I14-D D27・I14-P P42: 力場が非有限の F⁰ を (例外なしに) 返せば、コンストラクタは ForceEvaluationException (NonFiniteResult) で、近接リストを確定しない
+    /// (以前は NaN の F⁰ を確定し、最初の半キックで毎回落ちてやり直せなかった)</summary>
+    [Fact]
+    public void InitialNonFiniteForceDoesNotCommit()
+    {
+        var list = new VerletList(Ar.CutoffA, ArSkin);
+        var e = Assert.Throws<ForceEvaluationException>(() => ArFcc(4, AWarm, 0.3, 261229, forces: new NonFiniteForce(Ar, 5), list: list));
+        Assert.Equal((ForceFailureKind.NonFiniteResult, 5), (e.Kind, e.Atom));
+        Assert.True(double.IsNaN(e.Value));
+        Assert.Equal(0, list.Generation);
+        Assert.False(list.PreparedRebuild);
+    }
+
+    /// <summary>I14-D D30: 力場の評価の中から同じ積分器の TryAdvance を呼ぶ (再入) と InvalidOperationException で、完成状態は n のまま、その後はふつうに進む
+    /// (以前は内側の確定で完成状態と試行が同じ組になり、次の失敗で完成状態が壊れた)</summary>
+    [Fact]
+    public void ReentryIsRejected()
+    {
+        var reentrant = new Reentrant(Ar);
+        var s = ArFcc(4, AWarm, 0.3, 261230, forces: reentrant);
+        Advance(s, 2);
+        var before = Snapshot.Of(s);
+        reentrant.Target = s;
+        var e = Assert.Throws<InvalidOperationException>(() => s.TryAdvance(out _));
+        Assert.Contains("re-entry", e.Message);
+        before.AssertSame(Snapshot.Of(s));
+        reentrant.Target = null;
+        var reference = ArFcc(4, AWarm, 0.3, 261230);
+        Advance(reference, 5);
+        Advance(s, 3);
+        Snapshot.Of(reference).AssertSame(Snapshot.Of(s));
+    }
+
+    sealed class NonFiniteForce(IForceProvider inner, int atom) : IForceProvider
+    {
+        public ForceCapabilities Capabilities => inner.Capabilities;
+        public ForceResult Evaluate(in ForceInput input, in NeighborView neighbors, ForceOutput output)
+        {
+            var result = inner.Evaluate(input, neighbors, output);
+            output.Fy[atom] = double.NaN;
+            return result;
+        }
+    }
+
+    sealed class Reentrant(IForceProvider inner) : IForceProvider
+    {
+        public EnsembleStepper? Target { get; set; }
+        public ForceCapabilities Capabilities => inner.Capabilities;
+        public ForceResult Evaluate(in ForceInput input, in NeighborView neighbors, ForceOutput output)
+        {
+            Target?.TryAdvance(out _);
+            return inner.Evaluate(input, neighbors, output);
+        }
+    }
+
     /// <summary>力の評価が成功した後の段の失敗 (段 9: 非有限の速度、段 11: 有限の速度から K が桁あふれ) でも、完成状態と近接リストは n のまま。条件を戻せば次の歩はふつうに進む</summary>
     [Theory]
     [InlineData(double.PositiveInfinity, StepStage.SecondHalfKick)]
@@ -774,6 +996,13 @@ public class EnsembleStepperTests(Xunit.Abstractions.ITestOutputHelper output)
         // W の有無が宣言と食い違う力場は力場の誤り (両向き)
         Assert.Throws<InvalidOperationException>(() => new EnsembleStepper(new LyingVirial(VirialKind.ExtensiveEnergyConsistent, null), cell, r, v, m, 1));
         Assert.Throws<InvalidOperationException>(() => new EnsembleStepper(new LyingVirial(VirialKind.Unavailable, 0.0), cell, r, v, m, 1));
+        // I14-D D32: 参考の W (DiagnosticOnly) も W を返す。null は力場の誤り (以前は受けた)
+        Assert.Throws<InvalidOperationException>(() => new EnsembleStepper(new LyingVirial(VirialKind.DiagnosticOnly, null), cell, r, v, m, 1));
+        Assert.Null(new EnsembleStepper(new LyingVirial(VirialKind.DiagnosticOnly, -1.0), cell, r, v, m, 1).PressureEvPerA3);
+        // I14-D D32: 使用済みの近接リスト (Generation ≠ 0) は拒む
+        var used = new VerletList(Ar.CutoffA, ArSkin);
+        _ = new EnsembleStepper(Ar, cell, r, v, m, 1, used);
+        Assert.Throws<ArgumentException>(() => new EnsembleStepper(Ar, cell, r, v, m, 1, used));
     }
 
     /// <summary>I13-D D19・I13-P P30: 既定の f = 3N − 3 は重心の運動を除いた初速度が前提 (残っていれば拒む)。f = 3N なら受ける。速度がすべて 0 は受ける (K = T = 0)</summary>
@@ -793,6 +1022,13 @@ public class EnsembleStepperTests(Xunit.Abstractions.ITestOutputHelper output)
         Assert.Equal((0.0, 0.0), (still.KineticEv, still.TemperatureK));
         Advance(still, 2);
         Assert.Equal(0.0, still.TemperatureK);
+        // I14-D D29・I14-P P39: 極端な質量でも η を正しく求める (以前は m² が 0 に落ちて全運動が重心の運動の系を受け、m² が ∞ で K = 0 の系を拒んだ)
+        Assert.Throws<ArgumentException>(() => new EnsembleStepper(new FreeParticles(), cell, r, [new(1e90, 0, 0), new(1e90, 0, 0)], [1e-180, 1e-180], 1e-90));
+        Assert.Throws<ArgumentException>(() => new EnsembleStepper(new FreeParticles(), cell, r, [new(1e60, 0, 0), new(1e60, 0, 0)], [1e-250, 1e-250], 1e-250)); // p = 10⁻¹⁹⁰ の二乗は 0 に落ちる (規格化が要る)
+        var heavy = new EnsembleStepper(new FreeParticles(), cell, [new(5, 5, 5)], [Vec3d.Zero], [1e160], 1, degreesOfFreedom: 3);
+        Assert.Equal(0.0, heavy.KineticEv);
+        var heavyPair = new EnsembleStepper(new FreeParticles(), cell, r, [Vec3d.Zero, Vec3d.Zero], [1e200, 1e200], 1, degreesOfFreedom: 6);
+        Assert.Equal(0.0, heavyPair.KineticEv);
     }
 
     sealed class BondedStub : IForceProvider
