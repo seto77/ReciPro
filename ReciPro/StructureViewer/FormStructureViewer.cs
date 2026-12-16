@@ -306,8 +306,10 @@ public partial class FormStructureViewer : FormBase
         else
             comboBoxRenderingQuality.SelectedIndex = 0;
 
-        Sphere.DefaultDictionary.Clear();
-        Cylinder.DefaultDictionary.Clear();
+        // 261216Cl 変更前: 下の 2 行は、主窓・回転の窓など先に作られた窓の既定の球・円柱の VAO の登録まで消していた (G04)。
+        // 登録の鍵は窓ごとに一意の CacheKey を含むので、消さなくても取り違えは起きない (この窓は起動時に 1 回だけ作られ、閉じても隠れるだけ)
+        //Sphere.DefaultDictionary.Clear();
+        //Cylinder.DefaultDictionary.Clear();
 
         #endregion
 
@@ -2309,6 +2311,7 @@ public partial class FormStructureViewer : FormBase
 
         gNew.DeleteAllObjects();
         gOld.DeleteAllObjects();
+        gOld.SetClip(null); // 261216Cl 追加: 隠す窓の断面の面も消す (G03。戻るときは SetGLObjects が作り直す)
 
         swap(gNew, gOld);
 
