@@ -13,7 +13,9 @@ namespace ReciPro.Atomistics.Forces;
 /// 261216Cl 追加 (M1e): 像の求め方は近接リスト (M2) と共有の <see cref="RoundingImage"/> に移した。幅の条件は真の幅の下限と丸めの余裕で判定し、
 /// 丸めで像を取り違えうるセル・座標は ½ の近くの成分の隣も比べるか、保証できなければ計算の前に ArgumentException (codex2 I4-P P08・P09、I5-D・I5-P)。
 /// 261216Cl 追加 (I6): M1e の後の検査の順は、引数 (出力の長さと重なり・近接情報) → 座標の有限性 (NonFiniteInput) と分率座標の最大 → 幅と像の精度 (ArgumentException) →
-/// 出力の Clear → 対ごとの像と r² → 重なり・非有限 → 切断 → 計算 → 結果の有限性。幅の検査が座標の有限性の後ろへ移ったので、小さすぎるセルに非有限の座標を渡すと NonFiniteInput が先に出る</summary>
+/// 出力の Clear → 対ごとの像と r² → 重なり・非有限 → 切断 → 計算 → 結果の有限性。幅の検査が座標の有限性の後ろへ移ったので、小さすぎるセルに非有限の座標を渡すと NonFiniteInput が先に出る。
+/// 261216Cl 追加 (M2a): 対の一覧 (<see cref="NeighborMode.Pairs"/>) も受ける。一覧の検査 (保証の半径 ≥ r_c・範囲・辞書順) は引数の検査の中。
+/// 対ごとの本体と足す順は全対と同じで、一覧が r_c の内側の対をすべて含めば U・W・F は全対と丸めまで同じ (r_c の外の対は全対でも何も足さない)</summary>
 public sealed class LennardJonesTS : IForceProvider
 {
     /// <summary>261216Cl 追加 (M1d): これより近い二原子は重なり (<see cref="ForceFailureKind.Overlap"/>) として評価を止める距離 (σ 単位)。模型は変えない (LJ の反発で熱的に届くのは 0.7σ ほどより遠い)。
@@ -70,7 +72,24 @@ public sealed class LennardJonesTS : IForceProvider
         if (fx.Overlaps(fy) || fx.Overlaps(fz) || fy.Overlaps(fz) || Aliases(fx, x, y, z) || Aliases(fy, x, y, z) || Aliases(fz, x, y, z))
             throw new ArgumentException("Force arrays must not overlap each other or the position arrays.", nameof(output));
         if (neighbors.Mode == NeighborMode.Uninitialized) throw new ArgumentException("Neighbor view is not initialized (pass NeighborView.AllPairs).", nameof(neighbors)); // 261216Cl 追加 (M1d): default(NeighborView) で黙って全対に戻らない (codex2 I3-D §4.1)
-        if (neighbors.Mode != NeighborMode.AllPairs) throw new NotSupportedException($"Neighbor mode {neighbors.Mode} is not supported yet.");
+        //if (neighbors.Mode != NeighborMode.AllPairs) throw new NotSupportedException($"Neighbor mode {neighbors.Mode} is not supported yet."); // 261216Cl 変更前 (M2a)
+        var pairMode = neighbors.Mode == NeighborMode.Pairs; // 261216Cl 追加 (M2a)
+        if (!pairMode && neighbors.Mode != NeighborMode.AllPairs) throw new NotSupportedException($"Neighbor mode {neighbors.Mode} is not supported."); // 261216Cl 変更 (M2a)
+        ReadOnlySpan<int> first = neighbors.First, second = neighbors.Second; // 261216Cl 追加 (M2a)
+        if (pairMode)
+        {
+            // 261216Cl 追加 (M2a): 一覧の検査 (出力を書く前)。r_c より狭い保証の一覧は対を落としうる。順の検査で重複も拒む
+            if (!(neighbors.GuaranteedRadiusA >= CutoffA))
+                throw new ArgumentException($"Neighbor list guarantees pairs only within {neighbors.GuaranteedRadiusA} A, less than the cutoff {CutoffA} A.", nameof(neighbors));
+            if (neighbors.AtomCount != n) throw new ArgumentException($"Neighbor list was prepared for {neighbors.AtomCount} atoms, not {n}.", nameof(neighbors));
+            for (var k = 0; k < first.Length; k++)
+            {
+                int i = first[k], j = second[k];
+                if (!(i >= 0 && i < j && j < n)) throw new ArgumentException($"Pair {k} ({i}, {j}) is out of range: pairs must satisfy 0 <= i < j < {n}.", nameof(neighbors));
+                if (k > 0 && !(i > first[k - 1] || (i == first[k - 1] && j > second[k - 1])))
+                    throw new ArgumentException($"Pair {k} ({i}, {j}) does not follow pair {k - 1} ({first[k - 1]}, {second[k - 1]}): pairs must be sorted by (i, j) without duplicates.", nameof(neighbors));
+            }
+        }
         //if (!(2 * CutoffA < cell.MinHeightA)) throw new ArgumentException($"Cell is too small for the cutoff: 2 r_c = {2 * CutoffA} Å must be less than the smallest plane spacing {cell.MinHeightA} Å.", nameof(input)); // 261216Cl 変更前 (M1e で RoundingImage へ移した)
 
         //fx.Clear(); fy.Clear(); fz.Clear(); // 261216Cl 変更前 (M1e で検査の後へ移した)
@@ -89,6 +108,7 @@ public sealed class LennardJonesTS : IForceProvider
         var energy = new CompensatedSum();
         var virial = new CompensatedSum();
         long pairs = 0;
+        var next = 0; // 261216Cl 追加 (M2a): Pairs のときに次に読む対
         //var aligned = cell.IsAxisAligned; // 261216Cl 変更前 (M1e で RoundingImage へ移した: ここから 4 行)
         //double lx = cell.H.M00, ly = cell.H.M11, lz = cell.H.M22;
         //double ilx = 1 / lx, ily = 1 / ly, ilz = 1 / lz;
@@ -97,8 +117,16 @@ public sealed class LennardJonesTS : IForceProvider
         for (var i = 0; i < n; i++)
         {
             double xi = x[i], yi = y[i], zi = z[i], fxi = 0, fyi = 0, fzi = 0;
-            for (var j = i + 1; j < n; j++)
+            //for (var j = i + 1; j < n; j++) // 261216Cl 変更前 (M2a)
+            // 261216Cl 変更 (M2a): 全対は j = i+1..N−1、Pairs は First = i の続く対の Second。本体は 1 つで、足す順は全対と同じ
+            for (var j = i; ;)
             {
+                if (pairMode)
+                {
+                    if (next == first.Length || first[next] != i) break;
+                    j = second[next++];
+                }
+                else if (++j >= n) break;
                 double dx = xi - x[j], dy = yi - y[j], dz = zi - z[j];
                 // 261216Cl 変更 (M1e): 像の求め方を RoundingImage へ移した (式は M1d と同じ丸め。½ の近くで取り違えうるときだけ隣の整数も比べる)。
                 // M1d の注記: 以前は Cell.NearestImage で変位を作り直していたが、直交 → 分率 → 直交の往復の丸めで、周期像でちょうど重なる対が

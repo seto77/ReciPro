@@ -40,6 +40,10 @@ internal readonly struct RoundingImage
     /// <summary>261216Cl 追加 (M1e): 確かめる道で ½ の近くとみなす幅 τ = max(2⁻¹², η·S)</summary>
     internal double NearHalfWidth { get; }
 
+    /// <summary>261216Cl 追加 (M2a): 選んだ像の計算した距離 (倍精度の r² の平方根) と、その像の真の距離の差の上限 (Å) = R·10⁻¹² + Δ (Δ = 64u·L·S)。
+    /// R の近くの対に使う (近接リストの作り直しの条件の E_b・E_t。codex2 I6-D §5.1・I6-P §6.2)。原子の移動量の誤差 E_δ には使えない (I6-D の反例)</summary>
+    internal double DistanceErrorBoundA { get; }
+
     readonly bool aligned;
     readonly double nearHalf, lx, ly, lz, ilx, ily, ilz;
     readonly Matrix3d h, inverse;
@@ -58,6 +62,7 @@ internal readonly struct RoundingImage
         if (!(error < 0.5))
             throw new ArgumentException($"Positions are too far from the cell to determine periodic images reliably (largest fractional coordinate {atomFractionalMax}); wrap the positions into the cell.", paramName);
         var reach = radiusA * (1 + WidthMargin) + 64 * Cell.RoundingUnit * cell.LongestAxisA * span;
+        DistanceErrorBoundA = radiusA * WidthMargin + 64 * Cell.RoundingUnit * cell.LongestAxisA * span; // 261216Cl 追加 (M2a)
         if (!(2 * reach < cell.SafeMinHeightA))
             throw new ArgumentException($"Cell is too small for the interaction range: 2 x (r = {radiusA} A + rounding margin {reach - radiusA} A) must be less than the smallest plane spacing (lower bound {cell.SafeMinHeightA} A). The margin grows with the largest fractional coordinate ({atomFractionalMax}); wrap the positions into the cell if it is large.", paramName);
         Checked = !(reach / cell.SafeMinHeightA + error < 0.5);

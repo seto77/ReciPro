@@ -24,7 +24,9 @@ public interface IForceProvider
 /// 261216Cl 追加 (M1e): ただし周期像を確かに決められる範囲に限る。外れると力場は ArgumentException。
 /// 261216Cl 変更 (I6): 範囲の書き方を直した (以前は「分率座標の大きさ S で 2ρ·S &lt; ½ など」と書き、コードの条件と 2 倍ずれていた)。
 /// 折り返した座標 (分率座標がどれも [−1, 1]) なら、幅の条件を満たすセルでは必ず受ける (ρ &lt; 1/16 から誤差の見積もり &lt; 0.29)。
-/// 折り返さない座標は、原子の分率座標の最大 a (計算した分率座標 B·r の成分の絶対値の最大。261216Cl 追加 (I7)) について 4ρa/(1 − 2ρ) ≥ ½ で拒み (ρ はセルの逆行列の残差)、座標が遠いほど距離の丸めの余裕も育って幅の条件が厳しくなる。積分器は折り返した座標と整数の像を分けて持ち、巨大な連続座標を力場へ渡さない (codex2 I5-D §3.2)</summary>
+/// 折り返さない座標は、原子の分率座標の最大 a (計算した分率座標 B·r の成分の絶対値の最大。261216Cl 追加 (I7)) について 4ρa/(1 − 2ρ) ≥ ½ で拒み (ρ はセルの逆行列の残差)、座標が遠いほど距離の丸めの余裕も育って幅の条件が厳しくなる。積分器は折り返した座標と整数の像を分けて持ち、巨大な連続座標を力場へ渡さない (codex2 I5-D §3.2)。
+/// 261216Cl 追加 (M2a): 近接情報の添字の配列も、力の出力と記憶の領域を共有しない (型を変えた別名で渡さない。I8-D §2.5。検査はしない)。
+/// 整数の像は持たない (近接リストは原子ごとの移動を格子ベクトルの分だけずらして測るので要らない。固定結合など、連続の位置が要る力場を足すときに加える)</summary>
 public readonly ref struct ForceInput(Cell cell, ReadOnlySpan<double> x, ReadOnlySpan<double> y, ReadOnlySpan<double> z)
 {
     public Cell Cell { get; } = cell; // 261216Cl 追加
@@ -41,15 +43,51 @@ public readonly ref struct ForceOutput(Span<double> fx, Span<double> fy, Span<do
     public Span<double> Fz { get; } = fz; // 261216Cl 追加
 }
 
-/// <summary>261216Cl 追加: どの原子対を調べるか。M1c は全対だけ (近接リストは M2a で足す)</summary>
+/// <summary>261216Cl 追加: どの原子対を調べるか。M1c は全対だけ (近接リストは M2a で足す)。
+/// 261216Cl 追加 (M2a): 対の一覧 (<see cref="NeighborMode.Pairs"/>)。作るのは近接リスト (<see cref="Neighbors.VerletList.Prepare"/>) だけ (生成の口は internal:
+/// 形式の検査では必要な対の欠落を見つけられないため。codex2 I8-D §2.3)。対の像は持たず、力場が評価のたびに現在の座標と H から取り直す。
+/// 寿命 (I8-D §3.4): Prepare に渡したセル・座標の評価にだけ、同じスレッドで使う。評価が終わるまで入力を変えない。次の Prepare・Commit・Discard で失効する。
+/// 完成状態・履歴・表示に保持しない (古い近接情報の誤用は検出しない)。将来の Si の三体 (PerCenterNeighbors)・固定結合 (FixedBonds) は別の種類として足す</summary>
 public readonly ref struct NeighborView
 {
     public NeighborMode Mode { get; } // 261216Cl 追加
 
-    NeighborView(NeighborMode mode) => Mode = mode; // 261216Cl 追加
+    /// <summary>261216Cl 追加 (M2a): 対の小さい方の添字 (Pairs のとき)</summary>
+    public ReadOnlySpan<int> First { get; }
+
+    /// <summary>261216Cl 追加 (M2a): 対の大きい方の添字 (Pairs のとき)</summary>
+    public ReadOnlySpan<int> Second { get; }
+
+    /// <summary>261216Cl 追加 (M2a): この近接情報を準備したときのセルと座標について、カットオフがこれ以下の力場が数える対をすべて含むと保証する半径 (Å)。
+    /// 余分な対を含んでよい。全対は +∞。力場は自分のカットオフ以上であることを確かめる (Verlet リストは skin を足した r_list でなく、作り直しの条件で保証した r_c を渡す)</summary>
+    public double GuaranteedRadiusA { get; }
+
+    /// <summary>261216Cl 追加 (M2a): Pairs のときの原子数 N (力場が入力の原子数と比べ、別の系の近接情報の取り違えを拾う。I8-D §2.3)。全対は −1</summary>
+    public int AtomCount { get; }
+
+    //NeighborView(NeighborMode mode) => Mode = mode; // 261216Cl 変更前 (M2a で対の一覧を足した)
+    NeighborView(NeighborMode mode, ReadOnlySpan<int> first, ReadOnlySpan<int> second, double guaranteedRadiusA, int atomCount) // 261216Cl 変更 (M2a)
+    {
+        Mode = mode;
+        First = first; // Span はタプルに入れられないので 1 つずつ代入する
+        Second = second;
+        GuaranteedRadiusA = guaranteedRadiusA;
+        AtomCount = atomCount;
+    }
 
     /// <summary>261216Cl 追加: すべての対 i &lt; j を、そのつど最小像で調べる</summary>
-    public static NeighborView AllPairs => new(NeighborMode.AllPairs);
+    //public static NeighborView AllPairs => new(NeighborMode.AllPairs); // 261216Cl 変更前 (M2a)
+    public static NeighborView AllPairs => new(NeighborMode.AllPairs, default, default, double.PositiveInfinity, -1); // 261216Cl 変更 (M2a)
+
+    /// <summary>261216Cl 追加 (M2a): 対の一覧 (近接リストと試験だけが作る)。対は 0 ≤ First[k] &lt; Second[k] &lt; N で、(First, Second) の辞書順に厳密に増える (重複なし)。
+    /// 力場は評価の前に確かめる (違えば ArgumentException)。この順なら力場は全対と同じ順に足す。M2b の cell list も同じ出力の契約にする (I8-D §2.2)</summary>
+    internal static NeighborView Pairs(ReadOnlySpan<int> first, ReadOnlySpan<int> second, double guaranteedRadiusA, int atomCount)
+    {
+        if (first.Length != second.Length) throw new ArgumentException("Pair arrays must have the same length.", nameof(second));
+        if (!(guaranteedRadiusA > 0 && double.IsFinite(guaranteedRadiusA))) throw new ArgumentOutOfRangeException(nameof(guaranteedRadiusA), guaranteedRadiusA, "Guaranteed radius must be positive and finite.");
+        ArgumentOutOfRangeException.ThrowIfNegative(atomCount);
+        return new(NeighborMode.Pairs, first, second, guaranteedRadiusA, atomCount);
+    }
 }
 
 /// <summary>261216Cl 追加: 近接情報の種類</summary>
@@ -59,4 +97,6 @@ public enum NeighborMode
     Uninitialized,
     /// <summary>261216Cl 追加: 全対を二重ループで調べる (対の配列は作らない)</summary>
     AllPairs,
+    /// <summary>261216Cl 追加 (M2a): 対の一覧 (Verlet リストなど)</summary>
+    Pairs,
 }
