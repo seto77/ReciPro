@@ -202,6 +202,7 @@ public class CsvrThermostatTests(Xunit.Abstractions.ITestOutputHelper output)
     }
 
     /// <summary>261216Cl 追加 (I17-D D46・P P56): 極端な質量・温度で表せない速度は、正常終了で返さず InvalidOperationException にする (呼び出し側の乱数は進まない)。
+    /// 261216Cl 変更 (I18): 原子ごとの分散 θ/m が正の正規数でない例 (D55・P64) と、分散は正規数でも速度の二乗の和があふれる例を足した。
     /// θ/m のあふれ (質量 10⁻³¹² u)、総質量のあふれ (10³⁰⁸ u)、θ のアンダーフロー (10⁻³²⁰ K)、速度の二乗が非正規数で exactTemperature の K が 58 % ずれる (10¹⁶ u・10⁻³⁰¹ K)、
     /// K が 0 に落ちる (10⁻³⁰² K)、質量比 10¹⁶ で重心が残る。速度と質量の記憶領域の重なりは ArgumentException</summary>
     [Fact]
@@ -225,6 +226,9 @@ public class CsvrThermostatTests(Xunit.Abstractions.ITestOutputHelper output)
         Rejects([1e-312, 1], 300, removeCenterOfMass: false);
         Rejects([1, 1], 1e-320, removeCenterOfMass: false);
         Rejects([1e16, 1], 1e-302, exactTemperature: true, removeCenterOfMass: false); // I18-D D55: 原子 0 だけ θ/m が 0 (原子 1 が K を持つ)
+        Rejects([1e16, 1e16], 3.961495922234553e-302, exactTemperature: true); // I18-P P64 反例 A: θ/m が最小の非正規数。温度合わせの前後の K が同じに丸まり、実際の温度は 24 % 低い
+        Rejects([1e300, 1e300, 1], 1e-20, exactTemperature: true); // I18-P P64 反例 B: 重い 2 原子の分散だけ 0 (相対運動が消える)
+        Rejects([2e-312, 1], 300, removeCenterOfMass: false); // I18-P: 分散は正規数 (1.25×10³⁰⁸) でも速度の二乗の和があふれる (最後の K の検査だけが捕まえる)
         // 通常の尺度の近くでは受ける (同じ 2 原子・同じ seed)
         var ok = random;
         var v = new Vec3d[2];

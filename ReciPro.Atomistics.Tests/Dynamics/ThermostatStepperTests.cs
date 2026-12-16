@@ -457,14 +457,14 @@ public class ThermostatStepperTests(Xunit.Abstractions.ITestOutputHelper output)
         Assert.Equal(0, differs);
     }
 
-    /// <summary>261216Cl 追加 (I17-P P61): 予備の正規乱数を持った状態からの失敗と巻き戻し。D43 の二原子 (seed 14) は 1 歩の後に予備を持つ。2 歩目を段 11 で失敗させても予備ごと戻り、
+    /// <summary>261216Cl 追加 (I17-P P61): 予備の正規乱数を持った状態からの失敗と巻き戻し。D43 の二原子 (seed 14、v* = ±0.5 を Å/fs に換算。I18-P P66) は 1 歩の後に予備を持つ。2 歩目を段 11 で失敗させても予備ごと戻り、
     /// やり直すと中断の無かった積分器と同じ</summary>
     [Fact]
     public void FailedStepKeepsTheSpareNormal()
     {
         var scale = new LennardJonesScale(1, 1, 1);
         var lj = new LennardJonesTS(scale);
-        EnsembleStepper Create(IForceProvider forces) => new(forces, Cell.Create(Matrix3d.Diagonal(8, 8, 8)), [new(2, 0, 0), new(3.2, 0, 0)], [new(0.5, 0, 0), new(-0.5, 0, 0)],
+        EnsembleStepper Create(IForceProvider forces) => new(forces, Cell.Create(Matrix3d.Diagonal(8, 8, 8)), [new(2, 0, 0), new(3.2, 0, 0)], [new(0.5 * scale.VelocityAPerFs, 0, 0), new(-0.5 * scale.VelocityAPerFs, 0, 0)],
             [scale.MassU, scale.MassU], 0.002 * scale.TimeFs, new VerletList(lj.CutoffA, 0.3), thermostat: new ThermostatConditions(0.30 * scale.TemperatureK, 0.5 * scale.TimeFs), randomSeed: 14);
         var reference = Create(lj);
         var bad = new InfinitePotential(lj);

@@ -44,9 +44,13 @@ public static class InitialVelocities
         var local = random;
         for (var i = 0; i < n; i++)
         {
-            var sigma = Math.Sqrt(theta / massesU[i]);
-            // 261216Cl 追加 (I18-D D55): 一部の原子だけ θ/m が 0 に落ちると、ほかの原子が K を持つので最後の K の検査を通る (∞ は最後の検査が捕まえる)
-            if (!(sigma > 0)) throw new InvalidOperationException($"Velocity scale of atom {i} underflows to zero at {temperatureK} K and mass {massesU[i]} u.");
+            //var sigma = Math.Sqrt(theta / massesU[i]); // 261216Cl 変更前 (I18-P P64)
+            // 261216Cl 変更 (I18-D D55・P P64): 分散 θ/mᵢ (平方根の前) が正の正規数であることを原子ごとに求める。一部の原子だけ 0 に落ちる・非正規数になると、
+            // ほかの原子が K を持つので最後の K の検査を通り、相対運動が消える・速度の二乗が温度合わせの前後で同じように丸まって 24 % ずれても見えない
+            var variance = theta / massesU[i];
+            if (!(double.IsNormal(variance) && variance > 0))
+                throw new InvalidOperationException($"Velocity variance {variance} (A/fs)^2 of atom {i} is not a positive normal number at {temperatureK} K and mass {massesU[i]} u.");
+            var sigma = Math.Sqrt(variance);
             var x = local.NextNormal();
             var y = local.NextNormal();
             var z = local.NextNormal();
@@ -75,13 +79,15 @@ public static class InitialVelocities
             for (var i = 0; i < n; i++) twice.Add(massesU[i] * velocitiesAPerFs[i].LengthSquared);
             var kinetic = 0.5 * PhysicalConstants.MassVelocityToEv * twice.Value;
             target = 0.5 * degreesOfFreedom * PhysicalConstants.BoltzmannEvPerK * temperatureK;
-            if (!(kinetic > 0)) throw new InvalidOperationException("Velocities are all zero after removing the center-of-mass motion, so the temperature cannot be set.");
+            //if (!(kinetic > 0)) throw new InvalidOperationException("Velocities are all zero after removing the center-of-mass motion, so the temperature cannot be set."); // 261216Cl 変更前 (I18-P P67: NaN も、重心を引かない場合もこの文だった)
+            if (!(kinetic > 0)) throw new InvalidOperationException($"Kinetic energy {kinetic} eV before setting the temperature is not positive and finite, so the temperature cannot be set.");
             var scale = Math.Sqrt(target) / Math.Sqrt(kinetic);
             for (var i = 0; i < n; i++) velocitiesAPerFs[i] *= scale;
         }
 
-        // 261216Cl 追加 (I17-D D46・P P56): 確定の前に、生成した速度そのものを検査する。σ・総質量・重心のあふれ、θ のアンダーフロー、非有限の速度は
-        // どれも K = (C/2)Σmᵢ‖vᵢ‖² (項はすべて非負) を 0・非有限にするので、K が正の正規数かの 1 つで捕まえる。加えて非正規数の二乗の精度の喪失 (exactTemperature) と、極端な質量比で残る重心
+        // 261216Cl 追加 (I17-D D46・P P56): 確定の前に、生成した速度そのものを検査する。総質量・重心のあふれ、速度の二乗のあふれ (分散は正規数でも m が非正規数なら)、非有限の速度は
+        // どれも K = (C/2)Σmᵢ‖vᵢ‖² (項はすべて非負) を 0・非有限にするので、K が正の正規数かの 1 つで捕まえる。加えて exactTemperature の一致と、極端な質量比で残る重心
+        // (原子ごとの分散のアンダーフローは上の分散の検査が受ける。I18-P P64)
         var final = new CompensatedSum();
         double peak = 0;
         for (var i = 0; i < n; i++)
