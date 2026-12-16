@@ -406,6 +406,30 @@ public class EnsembleStepperTests(Xunit.Abstractions.ITestOutputHelper output)
         Assert.True(worst <= 1e-10, $"momentum residual {worst:E3}");
     }
 
+    /// <summary>261216Cl 追加 (M5a-1、codex2 I13-P P31・I25-D D104 §4.4): 1 歩の移動の上限。自由粒子 (辺 10 Å) が 1 歩で 25 Å (面を 2 回以上またぐ) 動く。
+    /// 折り返した後の位置だけを見ると 5 Å の移動に見えるが、上限 1 Å の守りは折り返しの前の Δt·‖v‖ = 25 Å で段 6 に止め、n のまま。守りが無ければ同じ歩は進む。
+    /// 境目は「超えれば止める」(ちょうどは進む)。上限は正 (+∞ は検査しない)</summary>
+    [Fact]
+    public void ExcessiveDriftIsRejectedBeforeWrapping()
+    {
+        EnsembleStepper Free(double speed, double maxDrift = double.PositiveInfinity) =>
+            new(new FreeParticles(), Cell.Create(Matrix3d.Diagonal(10, 10, 10)), [new(1, 1, 1), new(5, 5, 5)], [new(speed, 0, 0), new(-speed, 0, 0)], [1.0, 1.0], 1, maxDriftA: maxDrift);
+        Assert.Equal(double.PositiveInfinity, Free(25).MaxDriftA);
+        var unguarded = Free(25);
+        Assert.True(unguarded.TryAdvance(out _));
+        Assert.Equal(6.0, unguarded.X[0], 12);
+        var s = Free(25, 1);
+        Assert.False(s.TryAdvance(out var failure));
+        Assert.Equal((StepStage.Drift, StepFailureKind.ExcessiveDrift, 0, 25.0), (failure.Stage, failure.Kind, failure.Atom, failure.Value));
+        Assert.Equal((0L, 1.0), (s.Step, s.X[0]));
+        Assert.True(Free(0.5, 0.5).TryAdvance(out _));
+        var edge = Free(0.5, Math.BitDecrement(0.5));
+        Assert.False(edge.TryAdvance(out var over));
+        Assert.Equal((StepFailureKind.ExcessiveDrift, 0.5), (over.Kind, over.Value));
+        foreach (var bad in new[] { 0.0, -1.0, double.NaN })
+            Assert.Throws<ArgumentOutOfRangeException>(() => Free(0.5, bad));
+    }
+
     //static double MomentumResidual(EnsembleStepper s) // 261216Cl 変更前 (M4d: BarostatStepperTests からも使う)
     internal static double MomentumResidual(EnsembleStepper s)
     {

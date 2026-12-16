@@ -36,11 +36,12 @@ public class BarostatStepperTests(Xunit.Abstractions.ITestOutputHelper output)
     }
 
     /// <summary>FCC nc³ の Ar (a = 5.36259 Å) を系列 0 の初期速度で始めた NPT。
-    /// 261216Cl 追加 (M4d): 格子定数 a と、初速度の温度を合わせるか (exactTemperature) を選べる</summary>
+    /// 261216Cl 追加 (M4d): 格子定数 a と、初速度の温度を合わせるか (exactTemperature) を選べる。261216Cl 追加 (M5a-1): 実行の守り (LJ の停止の距離・1 歩の移動の上限、σ 単位)</summary>
     //static EnsembleStepper ArFcc(int nc, ulong seed, double temperature = 0.30, double pressure = 0.10) // 261216Cl 変更前 (M4c)
     //static EnsembleStepper ArFcc(int nc, ulong seed, double temperature = 0.30, double pressure = 0.10, bool allPairs = false, VerletList? list = null) // 261216Cl 変更前 (M4d)
     static EnsembleStepper ArFcc(int nc, ulong seed, double temperature = 0.30, double pressure = 0.10, bool allPairs = false, VerletList? list = null,
-        double a = AWarm, bool exactTemperature = true) // 261216Cl 変更 (M4c): 近接の方式を選ぶ。(M4d): 格子定数と初速度の温度合わせ
+        double a = AWarm, bool exactTemperature = true, double stopInSigma = LennardJonesTS.OverlapDistanceInSigma, double maxDriftInSigma = double.PositiveInfinity)
+        // 261216Cl 変更 (M4c): 近接の方式を選ぶ。(M4d): 格子定数と初速度の温度合わせ。(M5a-1): stopInSigma・maxDriftInSigma を追加
     {
         var lattice = FccLattice.Build(a, nc, nc, nc);
         var n = lattice.PositionsA.Length;
@@ -48,10 +49,11 @@ public class BarostatStepperTests(Xunit.Abstractions.ITestOutputHelper output)
         var v = new Vec3d[n];
         var random = RandomStream.Create(seed, RandomStreams.InitialVelocity);
         InitialVelocities.Generate(v, masses, temperature * ArScale.TemperatureK, ref random, exactTemperature: exactTemperature);
-        var lj = new LennardJonesTS(ArScale);
+        //var lj = new LennardJonesTS(ArScale); // 261216Cl 変更前 (M5a-1)
+        var lj = new LennardJonesTS(ArScale, stopDistanceInSigma: stopInSigma);
         //return new EnsembleStepper(lj, lattice.Cell, lattice.PositionsA, v, masses, 0.002 * ArScale.TimeFs, new VerletList(lj.CutoffA, 0.3 * ArScale.SigmaA), // 261216Cl 変更前 (M4c)
         return new EnsembleStepper(lj, lattice.Cell, lattice.PositionsA, v, masses, 0.002 * ArScale.TimeFs, allPairs ? null : list ?? new VerletList(lj.CutoffA, 0.3 * ArScale.SigmaA),
-            thermostat: Thermostat(ArScale, temperature), randomSeed: seed, barostat: Barostat(ArScale, pressure));
+            thermostat: Thermostat(ArScale, temperature), randomSeed: seed, barostat: Barostat(ArScale, pressure), maxDriftA: maxDriftInSigma * ArScale.SigmaA);
     }
 
     static void Advance(EnsembleStepper s, int steps)
@@ -405,6 +407,88 @@ public class BarostatStepperTests(Xunit.Abstractions.ITestOutputHelper output)
     /// <summary>261216Cl 追加 (M4d): 静的平衡の格子定数 (r_c = 2.5σ の TS 模型、設計書 §2.2 の入力済みの値)</summary>
     const double AStatic = 5.276399659024653;
 
+    /// <summary>261216Cl 追加 (M5a-1): 試験の実行の守り (σ 単位)。標準の加熱で最短の距離は 0.898σ・1 歩の移動は 0.0089σ まで (I25-D D104・I25-P P109)。
+    /// 製品の既定の値は実行条件の層 (M5a-1 の後半) で決める</summary>
+    const double GuardStopInSigma = 0.7, GuardDriftInSigma = 0.15;
+
+    /// <summary>261216Cl 追加 (M5a-1): 守りは判定だけで数値を変えない。Ar 256 原子の NPT 300 歩が、守りの有無で状態・乱数まで同じ</summary>
+    [Fact]
+    public void RunGuardsDoNotChangeTheTrajectory()
+    {
+        var (plain, guarded) = (ArFcc(4, 261216), ArFcc(4, 261216, stopInSigma: GuardStopInSigma, maxDriftInSigma: GuardDriftInSigma));
+        Assert.Equal(GuardDriftInSigma * ArScale.SigmaA, guarded.MaxDriftA);
+        Advance(plain, 300);
+        Advance(guarded, 300);
+        Assert.Equal(State(plain), State(guarded));
+        Assert.Equal((plain.ThermostatRandomState, plain.BarostatRandomState), (guarded.ThermostatRandomState, guarded.BarostatRandomState));
+    }
+
+    /// <summary>261216Cl 追加 (M5a-1、codex2 I25-D D104 §4.4・I25-P P109 §4): 1 歩の移動の上限を超えた NPT の歩は段 6 で止まり、セル・両方の乱数・仕事・近接リスト・Step は n のまま。
+    /// 上限 0.001σ はふつうの熱運動 (0.004σ ほど) でも超える</summary>
+    [Fact]
+    public void RejectedDriftKeepsBathsCellAndList()
+    {
+        var list = new VerletList(new LennardJonesTS(ArScale).CutoffA, 0.3 * ArScale.SigmaA);
+        var s = ArFcc(4, 261216, list: list, maxDriftInSigma: 0.001);
+        var (cell, thermostatRandom, barostatRandom, state) = (s.Cell, s.ThermostatRandomState, s.BarostatRandomState, State(s));
+        Assert.False(s.TryAdvance(out var failure));
+        Assert.Equal((StepStage.Drift, StepFailureKind.ExcessiveDrift, 1L), (failure.Stage, failure.Kind, failure.AttemptedStep));
+        Assert.True(failure.Atom >= 0 && failure.Value > 0.001 * ArScale.SigmaA, $"{failure.Atom} {failure.Value}");
+        Assert.Same(cell, s.Cell);
+        Assert.Equal((thermostatRandom, barostatRandom), (s.ThermostatRandomState, s.BarostatRandomState));
+        Assert.Equal(state, State(s));
+        Assert.Equal((0L, 1L), (s.Step, list.Generation));
+        Assert.False(s.TryAdvance(out var again));
+        Assert.Equal(failure, again);
+    }
+
+    /// <summary>261216Cl 追加 (M5a-1、変異 drift_after_scale): 1 歩の移動の上限は、セルの一様な伸縮を除いた A·Δt·‖vʰ‖ (vʰ は 1/s 倍する前) で測る (s·r の分を含めない)。
+    /// 自由粒子 2 個の理想気体に極端に強い圧力浴 (κ/τ_p = 8,000 Å³/(eV·fs)、熱浴は τ_T = 10¹² fs でほぼ止める) をかけて 1 歩で s を 1 から大きく離し、
+    /// 上限を A·Δt‖v‖ と s·A·Δt‖v‖ の間に置くと進み (s を掛ける誤りでは止まる)、A·Δt‖v‖ の少し下に置くと止まって Value がその移動</summary>
+    [Fact]
+    public void DriftLimitExcludesTheUniformScaling()
+    {
+        EnsembleStepper Gas(double maxDrift) => new(new FreeParticles(), Cell.Create(Matrix3d.Diagonal(10, 10, 10)), [new(2, 5, 5), new(7, 5, 5)], [new(0.01, 0, 0), new(-0.01, 0, 0)],
+            [40, 40], 1, thermostat: new ThermostatConditions(300, 1e12), randomSeed: 261216, barostat: new BarostatConditions(0, 1, 8000), maxDriftA: maxDrift);
+        var reference = Gas(double.PositiveInfinity);
+        Advance(reference, 1);
+        var info = reference.LastBarostatStep!.Value;
+        output.WriteLine($"s = {info.Scale}, A = {info.DriftFactor}");
+        Assert.True(Math.Abs(info.Scale - 1) > 0.02, $"s = {info.Scale}");
+        var move = info.DriftFactor * 0.01; // Δt = 1、‖vʰ‖ = 0.01 (力は 0。熱浴の倍率は乱数の項 √(Δt/τ_T) ≈ 10⁻⁶ の分だけ 1 から離れ、実測で相対 3·10⁻⁸)
+        Assert.True(Gas(0.5 * (move + info.Scale * move)).TryAdvance(out var failure), failure?.Message); // seed 261216 では s ≈ 1.53 で膨らむ
+        var tight = Gas(0.999 * move);
+        Assert.False(tight.TryAdvance(out var over));
+        Assert.Equal(StepFailureKind.ExcessiveDrift, over.Kind);
+        Assert.Equal(move, over.Value, 1e-6 * move);
+    }
+
+    /// <summary>261216Cl 追加 (M5a-1、codex2 I25-D D104 §4.4・I25-P P109 §4): 停止の距離 0.95σ の LJ で、0.96σ で近づく二原子 (±10 σ/τ) は試行の配置で 0.95σ を割り、
+    /// 段 8 の ForceEvaluation (CloseApproach) で n のまま (セル・乱数・状態)。初めから 0.94σ の配置は構築で拒む (計算を始めない)</summary>
+    [Fact]
+    public void FiniteClosePairIsRejectedBeforeCommit()
+    {
+        EnsembleStepper Pair(double separation)
+        {
+            var lj = new LennardJonesTS(Unit, stopDistanceInSigma: 0.95);
+            var (sigma, tau) = (Unit.SigmaA, Unit.TimeFs);
+            return new EnsembleStepper(lj, Cell.Create(Matrix3d.Diagonal(8 * sigma, 8 * sigma, 8 * sigma)), [new(2 * sigma, 0, 0), new((2 + separation) * sigma, 0, 0)],
+                [new(10 * sigma / tau, 0, 0), new(-10 * sigma / tau, 0, 0)], [Unit.MassU, Unit.MassU], 0.002 * tau, new VerletList(lj.CutoffA, 0.3 * sigma),
+                thermostat: Thermostat(Unit), randomSeed: 261216, barostat: Barostat(Unit));
+        }
+        var s = Pair(0.96);
+        var (cell, thermostatRandom, barostatRandom, state) = (s.Cell, s.ThermostatRandomState, s.BarostatRandomState, State(s));
+        Assert.False(s.TryAdvance(out var failure));
+        Assert.Equal((StepStage.Forces, StepFailureKind.ForceEvaluation, ForceFailureKind.CloseApproach), (failure.Stage, failure.Kind, failure.ForceKind));
+        Assert.True(Math.Sqrt(failure.Value) < 0.95 * Unit.SigmaA, $"r = {Math.Sqrt(failure.Value)}");
+        Assert.Same(cell, s.Cell);
+        Assert.Equal((thermostatRandom, barostatRandom), (s.ThermostatRandomState, s.BarostatRandomState));
+        Assert.Equal(state, State(s));
+        Assert.Equal(0L, s.Step);
+        var initial = Assert.Throws<ForceEvaluationException>(() => Pair(0.94));
+        Assert.Equal(ForceFailureKind.CloseApproach, initial.Kind);
+    }
+
     /// <summary>261216Cl 追加 (M4d): 1 区間の統計。平均の T・格子定数 (立方の辺/胞の数)・P*、H_eff/(Nε) の SD・最大 − 最小・終点の差・最小二乗の傾きによる区間の変化、
     /// 体積の 1 歩遅れの自己相関、運動量の残差の最大、近接リストの作り直しの回数。終点の差は採った最初の標本 (区間の 1 歩目の後) から最後まで (I25-D D99: 区間の前の状態からだと P74 の 1.88·10⁻⁵)</summary>
     sealed record Segment(double MeanTemperatureK, double MeanLatticeA, double MeanPressure, double EffectiveSd, double EffectiveRange, double EffectiveEndChange,
@@ -438,13 +522,14 @@ public class BarostatStepperTests(Xunit.Abstractions.ITestOutputHelper output)
     /// 温度を合わせない系列 0 の初速度 (重心は除く) で始め、T* 0.30・P* 0.10・τ_T* 0.5・τ_p* 2・κ* 0.02・Δt* 0.002・Verlet (skin 0.3σ)。5,000 歩を捨てて 2,000 歩。
     /// 合格: ⟨T⟩/T₀ 0.94〜1.06、ā 5.33〜5.40 Å、⟨P*⟩ −0.20〜0.40 (粗い異常の検出だけ: 正しい式でも 2,000 歩の平均は 0.005 になった。圧力浴の厳密な検査は理想気体と 1 歩の既知値)、
     /// H_eff/(Nε) の SD ≤ 4·10⁻⁵・最大 − 最小 ≤ 1.5·10⁻⁴・終点の差 ≤ 10⁻⁴、運動量の残差 η ≤ 10⁻¹⁰ (P の独立の計算は 1.0006・5.36662 Å・0.0050・6.63·10⁻⁶・4.32·10⁻⁵・1.88·10⁻⁵)。
-    /// 体積の 1 歩遅れの自己相関も正であること (強すぎる圧力浴では SCR の離散化が崩れて体積が 1 歩ごとに振動し負になる。I23-P P98)</summary>
+    /// 体積の 1 歩遅れの自己相関も正であること (強すぎる圧力浴では SCR の離散化が崩れて体積が 1 歩ごとに振動し負になる。I23-P P98)。
+    /// 261216Cl 追加 (M5a-1): 実行の守り (停止 <see cref="GuardStopInSigma"/>σ・1 歩 <see cref="GuardDriftInSigma"/>σ) をつけて走らせる (守りは数値を変えない)</summary>
     [Fact]
     public void LennardJonesNptShortRun()
     {
         var lj = new LennardJonesTS(ArScale);
         var list = new VerletList(lj.CutoffA, 0.3 * ArScale.SigmaA);
-        var s = ArFcc(5, 261216, list: list, a: AStatic, exactTemperature: false);
+        var s = ArFcc(5, 261216, list: list, a: AStatic, exactTemperature: false, stopInSigma: GuardStopInSigma, maxDriftInSigma: GuardDriftInSigma);
         Advance(s, 5000);
         var r = Collect(s, list, 5, 2000);
         output.WriteLine($"{r}");
@@ -468,7 +553,7 @@ public class BarostatStepperTests(Xunit.Abstractions.ITestOutputHelper output)
     {
         var lj = new LennardJonesTS(ArScale);
         var list = new VerletList(lj.CutoffA, 0.3 * ArScale.SigmaA);
-        var s = ArFcc(5, 261216, list: list, a: AStatic, exactTemperature: false);
+        var s = ArFcc(5, 261216, list: list, a: AStatic, exactTemperature: false, stopInSigma: GuardStopInSigma, maxDriftInSigma: GuardDriftInSigma); // 261216Cl 変更 (M5a-1): 守りをつけて 100,000 歩で止まらない
         Advance(s, 10_000);
         var low = Collect(s, list, 5, 40_000);
         s.SetThermostat(Thermostat(ArScale, 0.50));

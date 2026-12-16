@@ -32,12 +32,19 @@ public sealed class LennardJonesTS : IForceProvider
     /// <summary>261216Cl 追加: カットオフ r_c (Å)</summary>
     public double CutoffA { get; }
 
+    /// <summary>261216Cl 追加 (M5a-1、codex2 I13-P P31・I25-D D104・I25-P P109): これより近い二原子で評価を止める距離 (σ 単位、<see cref="ForceFailureKind.CloseApproach"/>)。
+    /// 既定は <see cref="OverlapDistanceInSigma"/> (重なりの検査だけ。以前と同じ)。実行の守りとして大きく (例 0.7σ) すれば、熱的に届かない接近で、有限の力のまま破綻する前に止める。
+    /// 模型 (U・W・F) は変えない。判定は既にある r² との比較 1 回で、費用は増えない</summary>
+    public double StopDistanceInSigma { get; }
+
     public ForceCapabilities Capabilities { get; } // 261216Cl 追加
 
-    readonly double sigma2, cutoff2, qc, fourEpsilon, twentyFourEpsilon, overlap2; // 261216Cl 変更 (M1d): overlap2 を追加
+    //readonly double sigma2, cutoff2, qc, fourEpsilon, twentyFourEpsilon, overlap2; // 261216Cl 変更 (M1d): overlap2 を追加 // 261216Cl 変更前 (M5a-1)
+    readonly double sigma2, cutoff2, qc, fourEpsilon, twentyFourEpsilon, overlap2, stop2; // 261216Cl 変更 (M5a-1): stop2 を追加
 
-    /// <summary>261216Cl 追加: 既定は r_c = 2.5σ (MD Sandbox の LJ 結晶)</summary>
-    public LennardJonesTS(LennardJonesScale scale, double cutoffInSigma = 2.5)
+    /// <summary>261216Cl 追加: 既定は r_c = 2.5σ (MD Sandbox の LJ 結晶)。261216Cl 追加 (M5a-1): stopDistanceInSigma は <see cref="StopDistanceInSigma"/> (10⁻⁶ 以上 r_c 未満)</summary>
+    //public LennardJonesTS(LennardJonesScale scale, double cutoffInSigma = 2.5) // 261216Cl 変更前 (M5a-1)
+    public LennardJonesTS(LennardJonesScale scale, double cutoffInSigma = 2.5, double stopDistanceInSigma = OverlapDistanceInSigma)
     {
         ArgumentNullException.ThrowIfNull(scale);
         if (!(double.IsFinite(cutoffInSigma) && cutoffInSigma > 1)) throw new ArgumentOutOfRangeException(nameof(cutoffInSigma), cutoffInSigma, "Cutoff must be finite and larger than σ.");
@@ -54,6 +61,12 @@ public sealed class LennardJonesTS : IForceProvider
         overlap2 = overlapA * overlapA;
         // 261216Cl 追加 (I6): 極端な尺度は拒む。σ が小さすぎて (10⁻⁶σ)² がアンダーフローすると重なりを見逃し、r_c² が桁あふれすると幅の検査が例外になる (codex2 I6-D・I6-P、ワークフロー)
         if (!(overlap2 >= 2.2250738585072014E-308 && double.IsFinite(cutoff2))) throw new ArgumentOutOfRangeException(nameof(scale), scale.SigmaA, "Length scale σ is too small or too large for double precision.");
+        // 261216Cl 追加 (M5a-1): 停止の距離も長さを先に作ってから二乗する (重なりと同じ境界の規約: r ≥ 閾値の長さなら計算する)
+        if (!(stopDistanceInSigma >= OverlapDistanceInSigma && stopDistanceInSigma < cutoffInSigma))
+            throw new ArgumentOutOfRangeException(nameof(stopDistanceInSigma), stopDistanceInSigma, $"Stop distance must be at least {OverlapDistanceInSigma} sigma and less than the cutoff.");
+        StopDistanceInSigma = stopDistanceInSigma;
+        var stopA = stopDistanceInSigma * scale.SigmaA;
+        stop2 = stopA * stopA;
         Capabilities = new ForceCapabilities(NeighborRequirement.DynamicPairs, CellChangeSupport.General, VirialKind.ExtensiveEnergyConsistent, CutoffA);
     }
 
@@ -149,9 +162,14 @@ public sealed class LennardJonesTS : IForceProvider
 
                 var r2 = dx * dx + dy * dy + dz * dz;
                 // 261216Cl 変更 (M1d): 重なりは r² == 0 でなく r < OverlapDistanceInSigma·σ (NaN は比較が偽なので非有限の側へ)
-                if (!(r2 >= overlap2 && double.IsFinite(r2)))
-                    throw new ForceEvaluationException(double.IsFinite(r2) ? ForceFailureKind.Overlap : ForceFailureKind.NonFiniteResult, i, j, r2,
-                        double.IsFinite(r2) ? $"Atoms {i} and {j} overlap (r = {Math.Sqrt(r2)} A)." : $"Distance between atoms {i} and {j} is not finite.");
+                //if (!(r2 >= overlap2 && double.IsFinite(r2)))
+                //    throw new ForceEvaluationException(double.IsFinite(r2) ? ForceFailureKind.Overlap : ForceFailureKind.NonFiniteResult, i, j, r2,
+                //        double.IsFinite(r2) ? $"Atoms {i} and {j} overlap (r = {Math.Sqrt(r2)} A)." : $"Distance between atoms {i} and {j} is not finite."); // 261216Cl 変更前 (M5a-1)
+                // 261216Cl 変更 (M5a-1): 停止の距離 (≥ 重なりの距離) との比較 1 回にし、外れたときだけ非有限・重なり・接近を分ける
+                if (!(r2 >= stop2 && double.IsFinite(r2)))
+                    throw !double.IsFinite(r2) ? new ForceEvaluationException(ForceFailureKind.NonFiniteResult, i, j, r2, $"Distance between atoms {i} and {j} is not finite.")
+                        : r2 < overlap2 ? new ForceEvaluationException(ForceFailureKind.Overlap, i, j, r2, $"Atoms {i} and {j} overlap (r = {Math.Sqrt(r2)} A).")
+                        : new ForceEvaluationException(ForceFailureKind.CloseApproach, i, j, r2, $"Atoms {i} and {j} are closer than the stop distance (r = {Math.Sqrt(r2)} A, stop {StopDistanceInSigma} sigma).");
                 if (r2 >= cutoff2)
                     continue;
 

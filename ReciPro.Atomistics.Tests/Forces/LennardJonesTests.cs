@@ -369,6 +369,36 @@ public class LennardJonesTests
         Assert.Equal(1e-6, LennardJonesTS.OverlapDistanceInSigma);
     }
 
+    /// <summary>261216Cl 追加 (M5a-1、codex2 I13-P P31・I25): 停止の距離。既定は重なりの距離 (以前と同じ)。0.7σ にすると、σ = 3.4 Å でも 0.7σ の直前は CloseApproach (Value = r²)、
+    /// ちょうどと直後は計算する (重なりと同じ境界の規約)。重なりの内側は Overlap のまま (種類の順)。範囲外の停止の距離は拒む。
+    /// ふつうの配置では U・W・F が既定と丸めまで同じ (判定だけを足し、模型は変えない)</summary>
+    [Fact]
+    public void StopDistanceRejectsFiniteCloseApproach()
+    {
+        Assert.Equal(LennardJonesTS.OverlapDistanceInSigma, Lj.StopDistanceInSigma);
+        var scale = new LennardJonesScale(3.4, 1, 1);
+        var lj = new LennardJonesTS(scale, stopDistanceInSigma: 0.7);
+        var cell = Cell.Create(Matrix3d.Diagonal(20, 20, 20));
+        var limit = 0.7 * 3.4;
+        var close = Assert.Throws<ForceEvaluationException>(() => Evaluate(lj, cell, [new(0, 0, 0), new(5, 5, 5), new(Math.BitDecrement(limit), 0, 0)]));
+        Assert.Equal((ForceFailureKind.CloseApproach, 0, 2), (close.Kind, close.Atom, close.OtherAtom));
+        Assert.Equal(Math.BitDecrement(limit) * Math.BitDecrement(limit), close.Value);
+        foreach (var r in new[] { limit, Math.BitIncrement(limit) })
+            Assert.Equal(1, Evaluate(lj, cell, [new(0, 0, 0), new(r, 0, 0)]).Result.PairsWithinCutoff);
+        var overlap = Assert.Throws<ForceEvaluationException>(() => Evaluate(lj, cell, [new(0, 0, 0), new(1e-7, 0, 0)]));
+        Assert.Equal(ForceFailureKind.Overlap, overlap.Kind);
+        foreach (var bad in new[] { 0.5e-6, 2.5, 3, double.NaN, double.PositiveInfinity })
+            Assert.Throws<ArgumentOutOfRangeException>(() => new LennardJonesTS(scale, stopDistanceInSigma: bad));
+        // ふつうの配置 (乱した FCC) では既定と同じ値
+        var lattice = FccLattice.Build(1.6, 4, 4, 4);
+        var random = new Random(261216);
+        var r0 = lattice.PositionsA.Select(p => p + new Vec3d(0.05 * random.NextDouble(), 0.05 * random.NextDouble(), 0.05 * random.NextDouble())).ToArray();
+        var (a, fa) = Evaluate(Lj, lattice.Cell, r0);
+        var (b, fb) = Evaluate(new LennardJonesTS(Reduced, stopDistanceInSigma: 0.7), lattice.Cell, r0);
+        Assert.Equal((a.PotentialEv, a.VirialEv, a.PairsWithinCutoff), (b.PotentialEv, b.VirialEv, b.PairsWithinCutoff));
+        Assert.Equal(fa, fb);
+    }
+
     [Fact] // 261216Cl 追加 (I4)
     public void OverlapThresholdScalesWithSigma()
     {

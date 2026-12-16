@@ -75,6 +75,11 @@ public sealed class EnsembleStepper
     /// <summary>261216Cl 追加 (M2c): 温度の自由度 f (T = 2K/(f·k_B))。既定は 3N − 3 (重心の運動を除いた系)</summary>
     public int DegreesOfFreedom { get; }
 
+    /// <summary>261216Cl 追加 (M5a-1、codex2 I13-P P31・I25-D D104・I25-P P109): 1 歩の原子の移動 A·Δt·‖vʰ‖ (Å。A = ½(s + 1/s)、vʰ は 1/s 倍する前の半歩の速度) の上限。
+    /// 超えれば段 6 の <see cref="StepFailureKind.ExcessiveDrift"/> で、試行を確定しない (有限のまま破綻する接近やすれ違いを、折り返しの前の移動で止める)。
+    /// 既定の +∞ は検査しない (積分の数値は変わらない)。模型の尺度からの換算 (LJ なら 0.15σ) は実行条件の層が決める。セルの一様な伸縮 (s·r) は含めない</summary>
+    public double MaxDriftA { get; }
+
     /// <summary>261216Cl 追加 (M2c): 完成状態の歩の番号 (初期状態が 0)</summary>
     public long Step => current.Step;
 
@@ -190,14 +195,18 @@ public sealed class EnsembleStepper
     /// 261216Cl 追加 (M3): thermostat を渡せば最初の歩から熱浴 (CSVR) を使う (null は NVE。後から <see cref="SetThermostat"/> で変えられる)。
     /// 熱浴の乱数は randomSeed の系列 <see cref="RandomStreams.Thermostat"/> (熱浴を使わない間は消費しない)。
     /// 261216Cl 追加 (M4): barostat を渡せば最初の歩から圧力浴 (等方の SCR) を使う。熱浴が要る (無ければ ArgumentException)、力場がセルの変形を受けない・W が体積の微分と整合しないなら NotSupportedException、
-    /// 自由度が 3N − 3 でない (N = 1 を含む) なら ArgumentException。圧力浴の乱数は randomSeed の系列 <see cref="RandomStreams.Barostat"/></summary>
+    /// 自由度が 3N − 3 でない (N = 1 を含む) なら ArgumentException。圧力浴の乱数は randomSeed の系列 <see cref="RandomStreams.Barostat"/>。
+    /// 261216Cl 追加 (M5a-1): maxDriftA は <see cref="MaxDriftA"/> (正。既定の +∞ は検査しない、NaN・0 以下は ArgumentOutOfRangeException)</summary>
     //public EnsembleStepper(IForceProvider forces, Cell cell, ReadOnlySpan<Vec3d> positionsA, ReadOnlySpan<Vec3d> velocitiesAPerFs, ReadOnlySpan<double> massesU,
     //    double timeStepFs, VerletList? neighbors = null, int degreesOfFreedom = -1) // 261216Cl 変更前 (M3)
     //public EnsembleStepper(IForceProvider forces, Cell cell, ReadOnlySpan<Vec3d> positionsA, ReadOnlySpan<Vec3d> velocitiesAPerFs, ReadOnlySpan<double> massesU,
     //    double timeStepFs, VerletList? neighbors = null, int degreesOfFreedom = -1, ThermostatConditions? thermostat = null, ulong randomSeed = RandomStream.DefaultSeed) // 261216Cl 変更前 (M4)
+    //public EnsembleStepper(IForceProvider forces, Cell cell, ReadOnlySpan<Vec3d> positionsA, ReadOnlySpan<Vec3d> velocitiesAPerFs, ReadOnlySpan<double> massesU,
+    //    double timeStepFs, VerletList? neighbors = null, int degreesOfFreedom = -1, ThermostatConditions? thermostat = null, ulong randomSeed = RandomStream.DefaultSeed,
+    //    BarostatConditions? barostat = null) // 261216Cl 変更前 (M5a-1)
     public EnsembleStepper(IForceProvider forces, Cell cell, ReadOnlySpan<Vec3d> positionsA, ReadOnlySpan<Vec3d> velocitiesAPerFs, ReadOnlySpan<double> massesU,
         double timeStepFs, VerletList? neighbors = null, int degreesOfFreedom = -1, ThermostatConditions? thermostat = null, ulong randomSeed = RandomStream.DefaultSeed,
-        BarostatConditions? barostat = null)
+        BarostatConditions? barostat = null, double maxDriftA = double.PositiveInfinity) // 261216Cl 変更 (M5a-1): maxDriftA を追加
     {
         // 1. 引数・力場の能力
         ArgumentNullException.ThrowIfNull(forces);
@@ -209,6 +218,7 @@ public sealed class EnsembleStepper
         //if (!(double.IsFinite(timeStepFs) && timeStepFs > 0)) throw new ArgumentOutOfRangeException(nameof(timeStepFs), timeStepFs, "Time step must be positive and finite."); // 261216Cl 変更前 (I17-D D49・P P62)
         // 261216Cl 変更 (I17-D D49・P P62): 熱浴は半歩 Δt/2 を使う (後から有効にもできる) ので、半歩が 0 に丸まる Δt も拒む
         if (!(double.IsFinite(timeStepFs) && 0.5 * timeStepFs > 0)) throw new ArgumentOutOfRangeException(nameof(timeStepFs), timeStepFs, "Time step must be positive and finite, and half of it must be representable.");
+        if (!(maxDriftA > 0)) throw new ArgumentOutOfRangeException(nameof(maxDriftA), maxDriftA, "Maximum drift per step must be positive (+infinity disables the check)."); // 261216Cl 追加 (M5a-1)
         var maxDegrees = (int)Math.Min(int.MaxValue, 3L * n);
         if (degreesOfFreedom == -1) degreesOfFreedom = maxDegrees - 3;
         if (degreesOfFreedom < 1 || degreesOfFreedom > maxDegrees)
@@ -225,6 +235,7 @@ public sealed class EnsembleStepper
         (cellChange, interactionRange) = (capabilities.CellChange, capabilities.InteractionRangeA); // 261216Cl 追加 (M4)
         ValidateBaths(thermostat, barostat, nameof(barostat)); // 261216Cl 追加 (M4)
         kineticPerTemperature = 0.5 * degreesOfFreedom * PhysicalConstants.BoltzmannEvPerK;
+        MaxDriftA = maxDriftA; // 261216Cl 追加 (M5a-1)
         this.massesU = new double[n];
         halfKick = new double[n];
         current = new StepState(n, cell);
@@ -478,9 +489,19 @@ public sealed class EnsembleStepper
         var (h, inverse, band) = (newCell.H, newCell.InverseH, WrapBand(newCell));
         var driftStep = driftFactor * dt; // A = 1 なら Δt そのもの
         var twiceHalfAfter = new CompensatedSum(); // 261216Cl 追加 (M4): Kʰ′
+        var maxDrift = MaxDriftA; // 261216Cl 追加 (M5a-1)
         for (var i = 0; i < n; i++)
         {
             double vx = tvx[i], vy = tvy[i], vz = tvz[i];
+            // 261216Cl 追加 (M5a-1、P31): 折り返しの前の移動 A·Δt·vʰ の長さで止める (+∞ なら計算もしない)。成分の積が桁あふれした +∞ も上限を超える側、NaN は下の非有限の検査へ
+            if (maxDrift < double.PositiveInfinity)
+            {
+                double mx = driftStep * vx, my = driftStep * vy, mz = driftStep * vz;
+                var move = Math.Sqrt(mx * mx + my * my + mz * mz);
+                if (move > maxDrift)
+                    return Fail(out failure, attempted, StepStage.Drift, StepFailureKind.ExcessiveDrift, i, move,
+                        $"Atom {i} would move {move} A in one step (limit {maxDrift} A); the time step is too large for this state or atoms are approaching too fast.");
+            }
             double x = scale * cx[i] + driftStep * vx, y = scale * cy[i] + driftStep * vy, z = scale * cz[i] + driftStep * vz;
             int ix = cix[i], iy = ciy[i], iz = ciz[i];
             if (!(double.IsFinite(x) && double.IsFinite(y) && double.IsFinite(z)))
