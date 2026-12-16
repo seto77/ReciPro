@@ -48,7 +48,9 @@ internal readonly record struct DriftDiagnostic(double? EndpointPerAtomEpsilon, 
 /// 印は候補 A (|B_T| &gt; 5 % または |D_a| &gt; 0.5 %、ちょうどは通す。D_T は記録だけ)。8 seed の予備測定 (D167・P161) で標準の 10,000 歩は低温・高温とも 0/8、
 /// 5,000 歩なら 7〜8/8。自動延長の判定は独立の seed で検証してから。前後半のどちらかに標本が無ければ診断できない (<see cref="IsDiagnosable"/>、印は立てない)。
 /// 261217Cl 追加 (I30-D D170・D171・I30-P P163・P164): 温度は uᵢ = Tᵢ − T₀ の補償和の平均で B_T = ⟨u⟩窓/T₀、D_T = (⟨u⟩後 − ⟨u⟩前)/T₀ (目標と同じ定数列は正確に 0、
-/// ちょうど 5 % が丸めで外へ出ない)。格子定数の平均も補償和。非有限の値と、正で有限でない ā窓 は null (診断できない)</summary>
+/// ちょうど 5 % が丸めで外へ出ない)。格子定数の平均も補償和。非有限の値と、正で有限でない ā窓 は null (診断できない)。
+/// 261217Cl 追加 (I31-P・I31-D D185): 平均を標本数で割る丸めと ā窓 の丸めで、正確にちょうどの値でも数 ulp 外へ出る (T₀ = 35.334 に 37.1007 K、399a₂ = 401a₁ など)。
+/// 一般の値で境目を正確に保つことはできないので、目安との比較は丸めの範囲 (<see cref="BoundaryTolerance"/>、相対 10⁻¹²) を含めて通す (作者の方針: 一致は丸め誤差の範囲で判定)</summary>
 internal readonly record struct EquilibrationDiagnostic(long WindowSteps, double TargetTemperatureK, double? TemperatureDeviation, double? TemperatureChange, double? LatticeChange)
 {
     /// <summary>261217Cl 追加 (I29-D D167): 3 つの量がそろい、どれも有限か (標本不足・数値の異常を正常な平衡化と取り違えない。I30-D D170・I30-P P163)</summary>
@@ -61,8 +63,13 @@ internal readonly record struct EquilibrationDiagnostic(long WindowSteps, double
     /// <summary>261217Cl 追加: 印の目安</summary>
     public const double TemperatureDeviationLimit = 0.05, LatticeChangeLimit = 0.005;
 
-    /// <summary>261217Cl 追加: 診断でき、目安を超えた量があるか (診断できなければ立てない。I30-D D170・I30-P P163: 標本 1 つの B_T だけで立てていた)</summary>
-    public bool Flagged => IsDiagnosable && (Math.Abs(TemperatureDeviation!.Value) > TemperatureDeviationLimit || Math.Abs(LatticeChange!.Value) > LatticeChangeLimit);
+    /// <summary>261217Cl 追加 (I31-P・I31-D D185): 目安との比較で通す丸めの範囲 (相対)。統計の揺らぎ (相対 10⁻³ 以上) よりはるかに小さく、平均の丸め (相対 10⁻¹⁴ 程度) より大きい</summary>
+    public const double BoundaryTolerance = 1e-12;
+
+    /// <summary>261217Cl 追加: 診断でき、目安を超えた量があるか (診断できなければ立てない。I30-D D170・I30-P P163: 標本 1 つの B_T だけで立てていた)。
+    /// 261217Cl 変更 (I31): 目安の丸めの範囲 (<see cref="BoundaryTolerance"/>) までは通す</summary>
+    public bool Flagged => IsDiagnosable && (Math.Abs(TemperatureDeviation!.Value) > TemperatureDeviationLimit * (1 + BoundaryTolerance)
+        || Math.Abs(LatticeChange!.Value) > LatticeChangeLimit * (1 + BoundaryTolerance));
 
     /// <summary>261217Cl 追加: 平衡化の区間の標本と目標温度 (K) から。窓は区間の最後の歩から数える</summary>
     public static EquilibrationDiagnostic From(SegmentSamples samples, double targetTemperatureK, long windowSteps = DefaultWindowSteps)

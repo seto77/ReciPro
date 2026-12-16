@@ -404,7 +404,9 @@ public class SegmentStatisticsTests(Xunit.Abstractions.ITestOutputHelper output)
 
     /// <summary>261217Cl 追加 (I30-D D170・D171・I30-P P163・P164): 平衡化の診断の境目と非有限。前半 (5,000, 7,500]・後半 (7,500, 10,000] に定数を置く。
     /// 目標 20 K に 21・19 K はちょうど ±5 % で印なし、1 ulp 外で印あり (100 K に 95・105 K も)。目標と同じ定数列 (35.94 K) は B_T = D_T = 0 ちょうど。
-    /// a は 399/64 → 401/64 Å で D_a = 0.005 ちょうど (印なし)、後半を 1 ulp 増やすと印あり。T・a の NaN は診断できず印なし。値を直接与えた NaN・∞ も同じ</summary>
+    /// a は 399/64 → 401/64 Å で D_a = 0.005 ちょうど (印なし)、後半を 1 ulp 増やすと印あり。T・a の NaN は診断できず印なし。値を直接与えた NaN・∞ も同じ。
+    /// 261217Cl 変更 (I31-P・I31-D D185): 目安は丸めの範囲 (相対 10⁻¹²) まで通す。1 ulp 外 → 目安からの相対 10⁻⁹ 外で印あり、10⁻¹³ 外は印なし。
+    /// 平均の丸めで外へ出ていた例 (T₀ = 35.334 に 37.1007 K、a 4.8587028 → 4.8830572 Å、前半 5 Å × 400・4.9375 Å × 100 と後半 5 Å × 400・5.0625 Å × 100) は印なし</summary>
     [Fact]
     public void EquilibrationDiagnosticBoundaries()
     {
@@ -419,9 +421,22 @@ public class SegmentStatisticsTests(Xunit.Abstractions.ITestOutputHelper output)
         {
             var d = Diagnose(target, t, t);
             Assert.Equal((deviation, 0.0, 0.0, true, false), (d.TemperatureDeviation!.Value, d.TemperatureChange!.Value, d.LatticeChange!.Value, d.IsDiagnosable, d.Flagged));
-            var beyond = t > target ? Math.BitIncrement(t) : Math.BitDecrement(t);
+            var (beyond, within) = (t + (t - target) * 1e-9, t + (t - target) * 1e-13);
             Assert.True(Diagnose(target, beyond, beyond).Flagged, $"{beyond:R} K against {target} K");
+            Assert.False(Diagnose(target, within, within).Flagged, $"{within:R} K against {target} K");
         }
+        var rounded = Diagnose(35.334, 37.1007, 37.1007); // I31-P: 20T = 21T₀ が double で成り立つ
+        Near.Relative(0.05, rounded.TemperatureDeviation!.Value, 1e-14, "rounded deviation");
+        Assert.False(rounded.Flagged);
+        var roundedLattice = Diagnose(20, 20, 20, 4.8587028, 4.8830572); // I31-P: 399a₂ = 401a₁
+        Near.Relative(0.005, roundedLattice.LatticeChange!.Value, 1e-13, "rounded lattice change");
+        Assert.False(roundedLattice.Flagged);
+        var mixed = new SegmentSamples(RunSegment.LowEquilibration, 0, 0) { LastStep = 10_000 }; // I31-D D185: 前後半の平均 4.9875・5.0125 Å は二進で表せない
+        for (var k = 5; k <= 10_000; k += 5)
+            mixed.Thermodynamic.Add(new ThermodynamicSample(k, 20, 0, 0, 0, 1, k is > 5000 and <= 5500 ? 4.9375 : k is > 7500 and <= 8000 ? 5.0625 : 5, 0));
+        var m = EquilibrationDiagnostic.From(mixed, 20);
+        Near.Relative(0.005, m.LatticeChange!.Value, 1e-13, "mixed lattice change");
+        Assert.False(m.Flagged);
         var exact = Diagnose(35.94, 35.94, 35.94);
         Assert.Equal((0.0, 0.0), (exact.TemperatureDeviation!.Value, exact.TemperatureChange!.Value));
         // D_T も u の平均の差から: 前半の T が一つおきに 1 ulp 高い (平均の差は ulp の半分。T₀ を足してから引くと丸めで消えるか 1 ulp になる)
@@ -433,7 +448,11 @@ public class SegmentStatisticsTests(Xunit.Abstractions.ITestOutputHelper output)
         Near.Relative((up - 35.94) / 4 / 35.94, sub.TemperatureDeviation!.Value, 1e-12, "sub-ulp deviation");
         var lattice = Diagnose(20, 20, 20, 399.0 / 64, 401.0 / 64);
         Assert.Equal((0.005, false), (lattice.LatticeChange!.Value, lattice.Flagged));
-        Assert.True(Diagnose(20, 20, 20, 399.0 / 64, Math.BitIncrement(401.0 / 64)).Flagged);
+        Assert.True(Diagnose(20, 20, 20, 399.0 / 64, 401.0 / 64 * (1 + 1e-9)).Flagged);
+        Assert.False(new EquilibrationDiagnostic(10, 20, 0, 0, 0.005 * (1 + 5e-13)).Flagged);
+        Assert.True(new EquilibrationDiagnostic(10, 20, 0, 0, 0.005 * (1 + 5e-12)).Flagged);
+        Assert.False(new EquilibrationDiagnostic(10, 20, -0.05 * (1 + 5e-13), 0, 0).Flagged);
+        Assert.True(new EquilibrationDiagnostic(10, 20, -0.05 * (1 + 5e-12), 0, 0).Flagged);
         foreach (var d in new[] { Diagnose(20, double.NaN, 20), Diagnose(20, 20, 20, double.NaN), Diagnose(20, 20, 20, -5.3, 5.3), Diagnose(20, 20, 20, -5.3, -5.3) })
             Assert.False(d.IsDiagnosable || d.Flagged);
         Assert.Null(Diagnose(20, double.NaN, 20).TemperatureDeviation);
