@@ -18,12 +18,13 @@ public class AtomicDisplacementTests
     /// offsetA は格子点の静的なずれ (Å、セルとともに伸縮。基準点にも入る: G·sᵢ⁰ の位相が整数でなくなる)。Recorded は構造の標本ごとの d′ の写し (総当たりの照合用)</summary>
     sealed class Synthetic
     {
-        readonly LatticeConfiguration lattice = FccLattice.Build(A, Nc, Nc, Nc);
+        readonly LatticeConfiguration lattice;
+        readonly int nc;
         readonly StructureProbe probe;
         readonly int[] order;
         readonly Vec3d[] sites;
         readonly double[] wx, wy, wz;
-        readonly ObservationPlan plan = new(Nc);
+        readonly ObservationPlan plan;
         public readonly Vec3d[] Reference;
         public readonly List<SegmentSamples> Segments = [];
         public readonly List<(long Step, double[] X, double[] Y, double[] Z)> Recorded = [];
@@ -33,13 +34,15 @@ public class AtomicDisplacementTests
         /// <summary>261217Cl 追加 (I41-D D221): 熱力学の標本の格子定数を差し替える (Å。非有限の尺度の試験)</summary>
         public double? LatticeConstant;
 
-        public Synthetic(long baseStep, int[]? order = null, Func<int, Vec3d>? offsetA = null, params int[] compactAt)
+        /// <summary>nc は超胞の辺の単位胞の数 (261217Cl 追加 I42-P P207: 5 では 2nc が 2 の冪でない)</summary>
+        public Synthetic(long baseStep, int[]? order = null, Func<int, Vec3d>? offsetA = null, int nc = Nc, params int[] compactAt)
         {
+            (this.nc, lattice, plan) = (nc, FccLattice.Build(A, nc, nc, nc), new ObservationPlan(nc));
             var n = lattice.PositionsA.Length;
             this.order = order ?? Enumerable.Range(0, n).ToArray();
             sites = this.order.Select(i => lattice.PositionsA[i] + (offsetA?.Invoke(i) ?? Vec3d.Zero)).ToArray();
             Reference = sites.Select(r => lattice.Cell.ToFractional(r)).ToArray();
-            probe = new StructureProbe(Reference, Enumerable.Repeat(LennardJonesScale.Argon.MassU, n).ToArray(), Nc, 0, Nc);
+            probe = new StructureProbe(Reference, Enumerable.Repeat(LennardJonesScale.Argon.MassU, n).ToArray(), nc, 0, nc);
             (wx, wy, wz) = (new double[n], new double[n], new double[n]);
             foreach (var c in compactAt.Length == 0 ? [AtomDisplacementMoments.CompactionBlocks] : compactAt)
                 Segments.Add(new SegmentSamples(RunSegment.LowStatistics, baseStep, 0) { Moments = new AtomDisplacementMoments(n, baseStep, L0, c), LastStep = baseStep });
@@ -54,7 +57,7 @@ public class AtomicDisplacementTests
             ThermodynamicSample? thermodynamic = null;
             StructuralSample? structural = null;
             var cell = Cell.Create(scale * lattice.Cell.H);
-            if (k % 5 == 0 && SkipThermodynamic?.Invoke(step) != true) thermodynamic = new ThermodynamicSample(step, 30, 0, 0, null, cell.VolumeA3, LatticeConstant ?? Math.Cbrt(cell.VolumeA3) / Nc, 0);
+            if (k % 5 == 0 && SkipThermodynamic?.Invoke(step) != true) thermodynamic = new ThermodynamicSample(step, 30, 0, 0, null, cell.VolumeA3, LatticeConstant ?? Math.Cbrt(cell.VolumeA3) / nc, 0);
             if (k % 10 == 0 && SkipStructural?.Invoke(step) != true)
             {
                 var n = order.Length;
@@ -218,10 +221,38 @@ public class AtomicDisplacementTests
         var v = new Int3(100000001, 2, -100000003);
         var overflow = new Synthetic(0) { LatticeConstant = 1e150, Image = (i, step) => i == 1 && step / 10 % 2 == 0 ? v : default };
         overflow.Run(300);
-        Assert.Null(overflow.Result().Atoms);
+        var o = overflow.Result();
+        Assert.Null(o.Atoms);
+        Assert.Null(o.MeanUA2); // 261217Cl 追加 (I42-D D229・I42-P D228): 平均の U があふれたら出さない
+        var tiny = new Synthetic(0) { LatticeConstant = 1e-170 }; // 261217Cl 追加 (I42-D D229): 正の ā でも尺度 (nc·ā)² が 0 へアンダーフロー
+        tiny.Run(300, (i, step) => new Vec3d(0.01 * (i % 3) * (step / 10 % 2), 0, 0));
+        var t = tiny.Result();
+        Assert.Equal((EstimateIssue.NonFiniteValue, (double?)null), (t.UIsoA2.Issue, t.LatticeConstantA));
+        Assert.Null(t.Atoms);
         var finite = new Synthetic(0) { Image = (i, step) => i == 1 && step / 10 % 2 == 0 ? v : default };
         finite.Run(300);
         Assert.Equal(32, finite.Result().Atoms!.Count);
+    }
+
+    /// <summary>261217Cl 追加 (I42-P P207・I42-D P210): nc = 5 (500 原子)、原子 0・1 は不動、残りは半数ずつ逆向きの静止した変位で、整数部分は像に持つ。
+    /// ① x に ±(2³⁰ + δ) (δ = 52429·2⁻²²): 位相の積 f·m を先に丸めると小数部分が消えた。② (±2²⁹, ±0.0125, ∓2²⁹): p = x + y + z を素直に足すと小数部分が消えた。
+    /// どちらも C = 0 なのでガウス近似と観測は一致する (差は 10⁻¹² 未満。直す前は 10⁻⁶)。nc = 4 では倍率が 2 の冪で差が出ない</summary>
+    [Fact]
+    public void GaussianPhaseKeepsTheFractionOfALargeImage()
+    {
+        const int nc = 5;
+        var delta = 52429 * Math.ScaleB(1, -22);
+        foreach (var (image, fraction) in new[] { (new Int3(1 << 30, 0, 0), new Vec3d(delta, 0, 0)), (new Int3(1 << 29, 0, -(1 << 29)), new Vec3d(0, 0.0125, 0)) })
+        {
+            var synthetic = new Synthetic(0, null, null, nc) { Image = (i, step) => i < 2 ? default : i % 2 == 0 ? image : new Int3(-image.X, -image.Y, -image.Z) };
+            synthetic.Run(30, (i, step) => i < 2 ? Vec3d.Zero : (i % 2 == 0 ? 1 : -1) * nc * A * fraction);
+            var r = synthetic.Result();
+            Assert.Equal((500, 3L), (synthetic.AtomCount, r.SampleCount));
+            Assert.Equal(0.0, r.UIsoA2.Value);
+            foreach (var (g, name) in new[] { (r.G111, "111"), (r.G222, "222"), (r.G200, "200") })
+                Near.Absolute(0, g.Difference.Value!.Value, 1e-12, $"{image} difference {name}");
+            Assert.True(r.G200.GaussianIntensity < 0.9 || r.G222.GaussianIntensity < 0.9, $"{r.G200.GaussianIntensity} {r.G222.GaussianIntensity}"); // 位相が効く配置であること
+        }
     }
 
     /// <summary>261217Cl 追加 (I41-D D223・I41-P D221): 変位の出力は 3 つとも渡すか、どれも渡さない。一部だけ・長さ違い・重なりは例外で、何も書かない</summary>
@@ -307,7 +338,7 @@ public class AtomicDisplacementTests
     [Fact]
     public void CompactionDoesNotChangeTheResult()
     {
-        var synthetic = new Synthetic(30, null, null, AtomDisplacementMoments.CompactionBlocks, 4096);
+        var synthetic = new Synthetic(30, null, null, Nc, AtomDisplacementMoments.CompactionBlocks, 4096);
         var normal = Gaussian(2);
         var state = new Vec3d[synthetic.AtomCount];
         var lastStep = -1L;

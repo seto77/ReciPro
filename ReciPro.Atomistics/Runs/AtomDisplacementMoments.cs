@@ -1,3 +1,5 @@
+using ReciPro.Atomistics.Numerics;
+
 namespace ReciPro.Atomistics.Runs;
 
 /// <summary>261217Cl 追加 (A1a、設計書 §8.12、codex2 I40-D D214〜D216・I40-P P195〜P197): 1 つの統計の区間の、原子ごとの分率の変位 d′ (重心を除いた超格子の分率) のブロックごとのモーメント。
@@ -98,7 +100,11 @@ internal sealed class AtomDisplacementMoments
         for (var i = 0; i < n; i++)
         {
             var o = i * Components;
-            double ex = dx[i] - c[o], ey = dy[i] - c[o + 1], ez = dz[i] - c[o + 2], ep = dx[i] + dy[i] + dz[i] - c[o + 9];
+            var p = new CompensatedSum(); // 261217Cl 変更 (I42-D P210): (J, 0.0125, −J) で J + 0.0125 を先に丸めると小数部分が消えた
+            p.Add(dx[i]);
+            p.Add(dy[i]);
+            p.Add(dz[i]);
+            double ex = dx[i] - c[o], ey = dy[i] - c[o + 1], ez = dz[i] - c[o + 2], ep = p.Value - c[o + 9];
             c[o] += ex / k;
             c[o + 1] += ey / k;
             c[o + 2] += ez / k;

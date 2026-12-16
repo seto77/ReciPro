@@ -11,6 +11,9 @@ internal readonly record struct SymmetricTensor3(double XX, double YY, double ZZ
     /// <summary>261217Cl 追加</summary>
     public double Trace => XX + YY + ZZ;
 
+    /// <summary>261217Cl 追加 (I42-D D229・I42-P D228): 6 成分がどれも有限</summary>
+    public bool IsFinite => double.IsFinite(XX) && double.IsFinite(YY) && double.IsFinite(ZZ) && double.IsFinite(XY) && double.IsFinite(XZ) && double.IsFinite(YZ);
+
     public static SymmetricTensor3 operator *(double s, SymmetricTensor3 t) => new(s * t.XX, s * t.YY, s * t.ZZ, s * t.XY, s * t.XZ, s * t.YZ); // 261217Cl 追加
 }
 
@@ -106,7 +109,7 @@ internal sealed record AtomicDisplacementStatistics(long SampleCount, double? La
         var a = lattice.Value / thermodynamic.Count;
         var nc = plan.CellsPerEdge;
         var scale = nc * a * (nc * a);
-        var finite = double.IsFinite(scale) && a > 0;
+        var finite = double.IsFinite(scale) && scale > 0 && a > 0; // 261217Cl 変更 (I42-D D229): 正の ā でも尺度が 0 へアンダーフローしたら取得不能
         Vec3d[] g = [new(nc, nc, nc), new(2 * nc, 2 * nc, 2 * nc), new(2 * nc, 0, 0)];
         var phase0 = new double[3 * n]; // G·sᵢ⁰ の小数部分 (G は整数)
         for (var i = 0; i < n; i++)
@@ -138,7 +141,7 @@ internal sealed record AtomicDisplacementStatistics(long SampleCount, double? La
             if (table is not null)
             {
                 var u = scale * c;
-                if (!(mu.IsFinite && double.IsFinite(u.XX) && double.IsFinite(u.YY) && double.IsFinite(u.ZZ) && double.IsFinite(u.XY) && double.IsFinite(u.XZ) && double.IsFinite(u.YZ)))
+                if (!(mu.IsFinite && u.IsFinite))
                     table = null;
                 else table[i] = new AtomDisplacement(i, reference[i], mu, c, u);
             }
@@ -164,7 +167,7 @@ internal sealed record AtomicDisplacementStatistics(long SampleCount, double? La
             : BlockStatistics.FromLeaveOneOut(value, ns, l0, m0, b, (k, m) => Resample(which, k, m));
         GaussianReflection Reflection(int r) => new(Finite(Gaussian(r)), Make(1 + r, Observed(r) - Gaussian(r)));
         return new AtomicDisplacementStatistics(ns, finite ? a : null, finite ? Make(0, uIso) : unavailable with { Issue = EstimateIssue.NonFiniteValue },
-            finite ? meanU : null, finite ? Finite(nc * a * Math.Sqrt(position.Value / n)) : null, finite ? Finite(traceSd) : null,
+            finite && meanU.IsFinite ? meanU : null, finite ? Finite(nc * a * Math.Sqrt(position.Value / n)) : null, finite ? Finite(traceSd) : null,
             Reflection(0), Reflection(1), Reflection(2), table is null ? null : new AtomDisplacementTable(table));
     }
 
@@ -324,13 +327,15 @@ internal sealed record AtomicDisplacementStatistics(long SampleCount, double? La
 
     /// <summary>261217Cl 追加: 原子 1 つのガウス近似の振幅 exp[−2πi(G·sᵢ⁰ + G·μ) − 2π²GᵀCG] を 3 反射の実部・虚部へ足す (G·sᵢ⁰ は小数部分 phase0)。
     /// 261217Cl 変更 (I41-D P203・I41-P P203): G に沿った射影で G·μ = f·m、GᵀCG = f²·v (111: f = nc・222: f = 2nc で p = d′ₓ + d′ᵧ + d′_z の平均 meanP と分散 varianceP、
-    /// 200: f = 2nc で d′ₓ の平均 meanX と分散 cxx)。6 成分の二次形式は大きな成分の打ち消しで負や過大になった。f·m は整数部分を除いてから位相に</summary>
+    /// 200: f = 2nc で d′ₓ の平均 meanX と分散 cxx)。6 成分の二次形式は大きな成分の打ち消しで負や過大になった。
+    /// 261217Cl 変更 (I42-P P207・I42-D P210): f·m は m の整数部分を先に除いてから掛ける (m − round(m) は正確。f は整数なので位相は同じ)。
+    /// 積 f·m を先に丸めると、大きな整数像 (2³⁰ 程度) で小数部分が失われ、静止配置でも観測との差が 10⁻⁶ 出た</summary>
     static void AddAmplitudes(Span<CompensatedSum> amplitude, ReadOnlySpan<double> phase0, int nc, double meanX, double cxx, double meanP, double varianceP)
     {
         for (var r = 0; r < 3; r++)
         {
             var (factor, mean, variance) = r switch { 0 => (nc, meanP, varianceP), 1 => (2 * nc, meanP, varianceP), _ => (2 * nc, meanX, cxx) };
-            var shift = factor * mean;
+            var shift = factor * (mean - Math.Round(mean));
             var damping = Math.Exp(-2 * Math.PI * Math.PI * factor * (double)factor * variance);
             var (sin, cos) = Math.SinCos(-2 * Math.PI * (phase0[r] + (shift - Math.Round(shift))));
             amplitude[2 * r].Add(damping * cos);
