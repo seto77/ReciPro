@@ -5,8 +5,8 @@ namespace ReciPro.Atomistics.Neighbors;
 /// <summary>261216Cl 追加 (M2b): 近接リストの対の候補の作り方</summary>
 public enum NeighborBuildMethod
 {
-    /// <summary>261216Cl 追加 (M2b): 隣のビンが全体の 0.35 以下 (20·Π min(nₖ, 3) ≤ 7·Π nₖ) なら cell list、ならなければ全対 (<see cref="CellListBuilder.Worthwhile"/>)。
-    /// 261216Cl 変更 (I11 のワークフロー P1): 以前は「半分以下」(完全な格子の立方体だけの測定で決めていた)</summary>
+    /// <summary>261216Cl 追加 (M2b): 隣のビンの重みが全体の 0.35 以下 (20·Π cₖ ≤ 7·Π nₖ、cₖ = 1 (nₖ = 1)・3 (nₖ ≥ 2)) なら cell list、ならなければ全対 (<see cref="CellListBuilder.Worthwhile"/>)。
+    /// 261216Cl 変更 (I11 のワークフロー P1・I12-D D13・I12-P P27): 以前は「半分以下」(完全な格子の立方体だけの測定で決めていた)</summary>
     Auto,
 
     /// <summary>261216Cl 追加 (M2b): 全対 O(N²) の判定で Verlet リストの対を集める (<see cref="ReciPro.Atomistics.Forces.NeighborMode.AllPairs"/> とは別。どの作り方でも力場に渡すのは対の一覧)</summary>
@@ -27,6 +27,8 @@ public enum NeighborBuildMethod
 /// 261216Cl 追加 (I11 のワークフロー DOC1): 内積の丸めが ρ に入る理由: |fl(B̂x)ₖ − (B̂x)ₖ| ≤ γ₃Σⱼ|B̂ₖⱼ||xⱼ| で、x = Hs から |xⱼ| ≤ Σₗ|Hⱼₗ|·‖s‖∞ なので ≤ γ₃·spread·‖s‖∞
 /// (spread = ‖|B̂||H|‖∞)。ρ の余裕 16u(1 + spread) は、これと ρ を作るときの fl(B̂H − I) の丸めの両方を覆う。正確な照合 (試験 BinWidthLemmasHoldExactly) では
 /// 誤差は ρ‖s‖∞ のほぼ 1 倍まで届くので、実際の余裕は 2 倍にした ε の側にある (誤差は ε の 0.5 倍まで)。
+/// 261216Cl 追加 (I12-D D11・I12-P P24): これは通常の相対誤差の模型での導出。積が非正規数へ落ちると絶対誤差が加わる (例: 一辺 12 Å の立方に x = 2⁻¹⁰⁷⁴ Å で計算した分率は 0) が、
+/// ε の max(1, a) による余裕が覆う (絶対誤差は 10⁻³⁰⁰ 級)。
 /// 計算した分率座標を [0, 1) へ折り返した値 w (w = ŝ − floor(ŝ) は ŝ ≥ 0 か ŝ ≤ −½ なら正確 (Sterbenz)。−½ &lt; ŝ &lt; 0 だけ丸め ≤ u/2 が入り、1.0 になれば最後のビンにする) どうしの周期の距離は
 /// D = (R + E)·(1/hₖ の上限) + 2ε 未満。
 /// 261216Cl 変更 (I11-D D09・I11-P P20): 丸めは分率の単位でどれも余裕 <see cref="BinMargin"/> = 10⁻¹² よりずっと小さい: 折り返し ≤ u/2、ビンの番号の掛け算 w·nₖ の誤差は
@@ -35,14 +37,18 @@ public enum NeighborBuildMethod
 /// nₖ ≤ 3 の軸は隣のビンが全体を覆うので、この幅の議論は要らない (q ≥ 1 で 1 にした軸も)。ビンを減らすのは常に安全 (幅が広がるだけ)。
 ///
 /// 隣のビンは軸ごとに重複を除く: nₖ ≥ 3 は −1・0・+1、nₖ = 2 は 0・+1 (−1 と +1 が同じビン)、nₖ = 1 は 0 だけ。各原子はちょうど 1 つのビンにあるので、候補に重複は無い。
-/// ビンの数は軸ごとに <see cref="MaxBinsPerAxis"/>、合計を max(27, 2N) (と <see cref="MaxBins"/>) までに抑える (疎な系でも配列は原子数の 2 倍ほど (最小 28) まで。261216Cl 変更 (I11 のワークフロー): 以前は「原子数より大きくならない」)。
+/// ビンの数は軸ごとに <see cref="MaxBinsPerAxis"/>、合計を min(<see cref="MaxBins"/>, max(27, 2N)) までに抑える (binStart はさらに 1 要素。疎な系でも配列の容量は原子数の 2 倍ほど。
+/// 261216Cl 変更 (I11 のワークフロー・I12-P P28): 以前は「原子数より大きくならない」、次に「原子数の 2 倍ほど (最小 28) まで」)。
 /// 作業の配列は使い回す (作り直しのたびに確保しない)。スレッド安全ではない (<see cref="VerletList"/> の中だけで使う)</summary>
 internal sealed class CellListBuilder
 {
     /// <summary>261216Cl 追加 (M2b): ビンの幅に足す分率の余裕 (折り返しの丸め ≤ u/2、ビンの番号 w·n の丸め ≤ u、1/q の丸めを十分に覆う)。
     /// 261216Cl 追加 (I11 のワークフロー DOC2): 到達の項の (1 + 16u) は reach = fl(R + E_b)・行の長さ・spill・積の丸めを、この余裕は折り返し・w·n・1/q・幅の和の丸めを覆う。
-    /// どちらも、ε を 2 倍にした余り 2ε − 2ρ·max(1, a)/(1 − ρ) ≥ 2ρ·max(1, a) ≥ 64u (ρ ≥ 16u(1 + spread) ≥ 32u) が重ねて覆い、spill の不足 ((R + E_b)·spill &lt; ρ/2) もこの余りに入る。
-    /// 変異試験で (1 + 16u)・spill・この余裕を外しても一覧が変わらないのはこのため (等価な変異)。E_b は平たい直方のセルでは ρ を上回りうるので、証明の上では外せない</summary>
+    /// どちらも、ε を 2 倍にした余り 2ε − 2ρ·max(1, a)/(1 − ρ) = 2ρ·max(1, a)/((1 − 2ρ)(1 − ρ)) ≥ 2ρ·max(1, a) ≥ 32u (ρ ≥ 16u) が、それらの演算の実際の丸め (u の数倍) を重ねて覆い、
+    /// spill の不足 ((R + E_b)·spill &lt; ρ/2) もこの余りに入る (10⁻¹² という値そのものを覆うのではない)。
+    /// 変異試験で (1 + 16u)・spill・この余裕を外しても一覧が変わらないのはこのため (一覧について等価な変異。ビンの数と Auto の選択は変わりうる)。
+    /// E_b·‖B̂ₖ‖ は平たい直方のセルで ρ を大きく上回りうる (一辺 10⁵ × 12 × 12 Å で E_b/12 Å ≈ 1.2×10⁻¹⁰、ρ ≈ 3.6×10⁻¹⁵) ので、証明の上では外せない。
+    /// 261216Cl 変更 (I12-D D12・I12-P P25): 以前は「≥ 64u (ρ ≥ 16u(1 + spread) ≥ 32u)」「E_b は ρ を上回りうる」と書いていた (spread は計算値で 1 をわずかに下回りうる。E_b は長さ)</summary>
     internal const double BinMargin = 1e-12;
 
     /// <summary>261216Cl 追加 (M2b): 軸ごとのビンの数の上限</summary>
@@ -57,7 +63,8 @@ internal sealed class CellListBuilder
     int[] binOfAtom = [], binStart = [], binFill = [], binAtoms = [], accepted = []; // 261216Cl 追加 (M2b): 作業の配列 (使い回す)。binFill は詰めた後、ビンごとの「番号が i より大きい最初の原子」の位置に使う
     double[] binX = [], binY = [], binZ = []; // 261216Cl 追加 (I11 のワークフロー P2): binAtoms の順に写した座標 (値をそのまま写すので、差は全対と同じビット)
 
-    /// <summary>261216Cl 追加 (M2b): 軸ごとのビンの数。reachA は R + E (数える対の真の距離の上限)、fractionalMax は原子の分率座標の計算値の最大 a</summary>
+    /// <summary>261216Cl 追加 (M2b): 軸ごとのビンの数。reachA は R + E (数える対の真の距離の上限)、fractionalMax は原子の分率座標の計算値の最大 a。
+    /// 261216Cl 追加 (I12-D D15): ε と到達の項の式は、試験 BinWidthLemmasHoldExactly と ZeroBinFormulaFallsBackToOneBin が書き写して照合している。式を変えたら試験の写しも直す</summary>
     internal static (int N0, int N1, int N2) BinCounts(Cell cell, double reachA, double fractionalMax, int atomCount)
     {
         var inverse = cell.InverseH;
@@ -86,13 +93,17 @@ internal sealed class CellListBuilder
         }
     }
 
-    /// <summary>261216Cl 追加 (M2b): cell list が全対より速いと見込めるか (<see cref="NeighborBuildMethod.Auto"/> の判定)。隣のビンの割合 f = Π min(nₖ, 3)/Π nₖ が 0.35 以下。
+    /// <summary>261216Cl 追加 (M2b): cell list が全対より速いと見込めるか (<see cref="NeighborBuildMethod.Auto"/> の判定)。隣のビンの重み f = Π cₖ/Π nₖ が 0.35 以下 (cₖ は下の 261216Cl 変更 (I12)。I11 の時点では cₖ = min(nₖ, 3) で、f は隣のビンの割合)。
     /// 261216Cl 変更 (I11 のワークフロー P1): 以前は f ≤ ½。BDN (ReciPro.Benchmarks の VerletListBuildBenchmark、Ar の FCC、乱れ 3 通り: 完全な格子・0.1 Å のゆらぎ・ゆらぎと番号の混ぜ) で、
     /// cell list の候補 1 つの手間は全対の 1 対の約 2.5 倍 (2 ビンの軸があると約 3.4 倍) で、損得の分かれ目は f ≈ 0.4。
     /// f = 0.375〜0.5 の (4, 4, 4)・(5, 4, 3)・(3, 3, 6)・(2, 2, 8) はゆらいだ配置で全対の 0.75〜0.94 倍に遅く、f ≤ 0.27 の (5, 5, 4)・(5, 5, 5)・(6, 6, 6) は 1.45〜3.4 倍速い。
-    /// 一覧はどちらでも同じなので、この判定は速さだけに効く</summary>
+    /// 一覧はどちらでも同じなので、この判定は速さだけに効く。
+    /// 261216Cl 変更 (I12-D D13・I12-P P27): 2 ビンの軸は 3 ビンの軸と同じ重さに数える (cₖ = 3)。2 ビンの軸は候補が軸の全体に及び、候補 1 つの手間も重い:
+    /// 追加の BDN で (2, 2, 9) (f = 0.333) はゆらいだ配置で全対の 0.86 倍に遅く、(5, 4, 4) (f = 0.3375) は 1.16 倍速かった。
+    /// 測った 10 形のうち、ゆらぎの列で速い方を選ばないのは 9³ (4, 4, 4) だけ (全対を選ぶが、cell list は 1.06 倍)</summary>
     //internal static bool Worthwhile((int N0, int N1, int N2) bins) => 2L * Math.Min(bins.N0, 3) * Math.Min(bins.N1, 3) * Math.Min(bins.N2, 3) <= (long)bins.N0 * bins.N1 * bins.N2; // 261216Cl 変更前
-    internal static bool Worthwhile((int N0, int N1, int N2) bins) => 20L * Math.Min(bins.N0, 3) * Math.Min(bins.N1, 3) * Math.Min(bins.N2, 3) <= 7L * bins.N0 * bins.N1 * bins.N2; // 261216Cl 変更 (P1)
+    //internal static bool Worthwhile((int N0, int N1, int N2) bins) => 20L * Math.Min(bins.N0, 3) * Math.Min(bins.N1, 3) * Math.Min(bins.N2, 3) <= 7L * bins.N0 * bins.N1 * bins.N2; // 261216Cl 変更 (P1)、変更前 (I12)
+    internal static bool Worthwhile((int N0, int N1, int N2) bins) => 20L * (bins.N0 == 1 ? 1 : 3) * (bins.N1 == 1 ? 1 : 3) * (bins.N2 == 1 ? 1 : 3) <= 7L * bins.N0 * bins.N1 * bins.N2; // 261216Cl 変更 (I12)
 
     /// <summary>261216Cl 追加 (M2b): r² &lt; radius2 の対 i &lt; j を辞書順に pairs へ足す (pairs は呼ぶ側が Clear する)。座標は有限 (呼ぶ側が確かめる)。
     /// image は全対の作り方と同じもの、bins は <see cref="BinCounts"/> の値 (それより少なくてもよい)</summary>

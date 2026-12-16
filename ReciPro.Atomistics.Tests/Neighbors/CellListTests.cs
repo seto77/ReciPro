@@ -413,8 +413,8 @@ public class CellListTests
         }
     }
 
-    /// <summary>Auto の規則 20·Π min(nₖ, 3) ≤ 7·Π nₖ (隣のビンが全体の 0.35 以下) を、混ざったビンと境目の両側で固定する (I11-D D10)。
-    /// 261216Cl 変更 (I11 のワークフロー P1): 以前の規則は 2·Π min(nₖ, 3) ≤ Π nₖ (半分以下)。新しい規則は 7 が Π min(nₖ, 3) (2 と 3 の積) を割らないので等号は起きない</summary>
+    /// <summary>Auto の規則 20·Π cₖ ≤ 7·Π nₖ (cₖ = 1 (nₖ = 1)・3 (nₖ ≥ 2)。隣のビンの重みが全体の 0.35 以下) を、混ざったビンと境目の両側で固定する (I11-D D10)。
+    /// 261216Cl 変更 (I11 のワークフロー P1・I12): 以前の規則は 2·Π min(nₖ, 3) ≤ Π nₖ (半分以下)、次に 20·Π min(nₖ, 3) ≤ 7·Π nₖ。7 は Π cₖ (3 の冪) を割らないので等号は起きない</summary>
     [Theory] // 261216Cl 追加 (I11-D D10)
     [InlineData(1, 1, 1, false)]
     [InlineData(2, 2, 2, false)]
@@ -434,7 +434,11 @@ public class CellListTests
     [InlineData(1, 1, 8, false)] // 0.375
     [InlineData(5, 4, 4, true)] // 0.3375
     [InlineData(4, 4, 5, true)] // 0.3375
-    [InlineData(2, 2, 9, true)] // 0.333
+    //[InlineData(2, 2, 9, true)] // 0.333 (261216Cl 変更前 (I12))
+    [InlineData(2, 2, 9, false)] // 2 ビンの軸を 3 と数えて 27/36 (261216Cl 変更 (I12-D D13・I12-P P27))
+    [InlineData(2, 2, 20, true)] // 27/80 = 0.3375
+    [InlineData(2, 2, 19, false)] // 27/76 = 0.355
+    [InlineData(6, 2, 6, false)] // 27/72 = 0.375
     [InlineData(1, 1, 9, true)] // 0.333
     [InlineData(5, 5, 4, true)] // 0.27
     [InlineData(1024, 1024, 2, true)]
