@@ -6,8 +6,12 @@ using ReciPro.Atomistics.Numerics;
 
 namespace ReciPro.Atomistics.Dynamics;
 
-/// <summary>261216Cl 追加 (M2c): 完成状態 n から完成状態 n + 1 までの 1 歩を全部持つ積分器 (codex2 I1-D §3.6・X2-D §1.2 の 13 段)。M2c は固定セルの NVE (velocity Verlet) だけ。
-/// CSVR (段 2・10) は M3、SCR (段 4〜6 のセルの伸縮) は M4 で、同じ順序の中に足す (NVE・NVT・NPT で別の積分ループを作らない)。
+/// <summary>261216Cl 追加 (M2c): 完成状態 n から完成状態 n + 1 までの 1 歩を全部持つ積分器 (codex2 I1-D §3.6・X2-D §1.2 の 13 段)。固定セルの velocity Verlet (NVE) に、
+/// M3 で熱浴 (CSVR、段 2・10。<see cref="ThermostatConditions"/> を渡したときだけ) を足した。SCR (段 4〜6 のセルの伸縮) は M4 で、同じ順序の中に足す (NVE・NVT・NPT で別の積分ループを作らない)。
+///
+/// 熱浴 (M3): 前後の半歩で速度を α = √(K′/K) 倍する (<see cref="CsvrThermostat"/>)。乱数は系列 <see cref="RandomStreams.Thermostat"/> で、完成状態の側に持つ
+/// (試行の開始で写し、段 12 で一緒に確定する。失敗した歩では乱数も巻き戻る)。条件の変更 (<see cref="SetThermostat"/>) も段 1 で試行に写し、段 12 で確定する。
+/// 熱浴が加えた K の累計 <see cref="ThermostatWorkEv"/> を引いた有効エネルギー <see cref="EffectiveEnergyEv"/> は、積分の誤差だけで漂う (Bussi 2007)。
 ///
 /// 状態: 完成状態と試行の 2 組 (<see cref="StepState"/>: 配列・セル・歩・U・W・K・T・P) を持つ。試行 (段 1〜11) は完成状態を読むだけで、試行の側に書く。
 /// 段 12 は近接リストの Commit と 2 組の参照の入れ替えだけ (配列の確保・通知・検査を含まない。I13-D D17)。数値の異常では試行の側を捨て (近接リストは Discard)、完成状態は n のまま。
@@ -28,6 +32,10 @@ public sealed class EnsembleStepper
     /// <summary>261216Cl 追加 (M2c): 重心の運動を除いたとみなす全運動量の無次元残差 ‖Σmᵢvᵢ‖/√(Σmᵢ²‖vᵢ‖²) の上限 (丸めだけなら √N·u ほど)</summary>
     internal const double MomentumResidualLimit = 1e-10;
 
+    /// <summary>261216Cl 追加 (I16-P P47): 熱浴で倍率を掛けた後、速度から求め直した K と式の K′ の相対差の上限。
+    /// K が正規数でも速度の二乗が先に非正規数になると K の精度が失われ、倍率が狂う (質量 10¹⁶ u・速度 2×10⁻¹⁶² Å/fs で K の誤差 19 %)。通常は数 u の差</summary>
+    internal const double ThermostatRescaleTolerance = 1e-10;
+
     /// <summary>261216Cl 追加 (M2c): 1 回の折り返しで格子ベクトルを引き直す回数の上限 (悪条件のセルで遠い座標は 1 回では収まらない。無条件に繰り返すと面の上で往復して終わらない。I13-P P29)</summary>
     internal const int MaxWrapPasses = 4;
 
@@ -37,6 +45,7 @@ public sealed class EnsembleStepper
     readonly double[] massesU, halfKick; // 261216Cl 追加 (M2c): 質量 (u) と半キックの係数 kᵢ = Δt/(2C·mᵢ) (Å/fs per eV/Å)
     readonly double kineticPerTemperature; // 261216Cl 追加 (M2c): f·k_B/2 (T = K / これ)
     StepState current, trial; // 261216Cl 追加 (M2c): 完成状態と試行 (段 12 で入れ替える)
+    ThermostatConditions? requestedThermostat; // 261216Cl 追加 (M3): 次の歩から使う熱浴の条件 (段 1 で試行に写し、段 12 で確定)
     bool advancing; // 261216Cl 追加 (I14-D D30): TryAdvance の実行中 (再入すると内側の確定で完成状態と試行が同じ組になる)
 
     /// <summary>261216Cl 追加 (M2c): 原子数 N</summary>
@@ -74,6 +83,26 @@ public sealed class EnsembleStepper
 
     /// <summary>261216Cl 追加 (M2c): 完成状態の圧力 P = (2K + W)/(3V) (eV/Å³)。W が体積の微分と整合する力場のときだけ (ほかは null)</summary>
     public double? PressureEvPerA3 => current.PressureEvPerA3;
+
+    /// <summary>261216Cl 追加 (M3): 完成状態の熱浴の条件 (null は NVE)。直前の歩に使った条件 (歩 0 ではコンストラクタに渡した条件)</summary>
+    public ThermostatConditions? Thermostat => current.Thermostat;
+
+    /// <summary>261216Cl 追加 (M3): 次の歩から使う熱浴の条件 (<see cref="SetThermostat"/>)。確定すると <see cref="Thermostat"/> と同じになる</summary>
+    public ThermostatConditions? RequestedThermostat => requestedThermostat;
+
+    /// <summary>261216Cl 追加 (M3): 完成状態の熱浴の乱数 (系列 1) の状態 (読み取り専用の値。保存・再現の確認用。I16-D D35)</summary>
+    public RandomStreamState ThermostatRandomState => current.ThermostatRandom.State;
+
+    /// <summary>261216Cl 追加 (M3): 熱浴が歩 0 から粒子に加えた運動エネルギーの累計 Q = Σ(Kₐ − Kₙ) + (Kⁿ⁺¹ − K_b) (eV、補償和。K は実際の速度から求めた値)。
+    /// 熱浴が無効な歩では増えず、目標温度を変えても 0 に戻さない (区間の差は観測側で。I16-D D39)</summary>
+    public double ThermostatWorkEv => current.ThermostatWork.Value;
+
+    /// <summary>261216Cl 追加 (M3): 有効エネルギー E − <see cref="ThermostatWorkEv"/> (eV)。CSVR の下で保存し、漂いは積分の誤差 (Bussi 2007)。
+    /// 1 歩の変化は熱浴の前後を除いた力学の変化 (K_b + Uⁿ⁺¹) − (Kₐ + Uⁿ) に等しい。M4 の圧力浴の寄与は含まない (NPT の保存の指標に流用しない)</summary>
+    public double EffectiveEnergyEv => TotalEnergyEv - ThermostatWorkEv;
+
+    /// <summary>261216Cl 追加 (M3): 完成状態に至った歩の熱浴の中間量。歩 0 と、熱浴が無効だった歩では null</summary>
+    public ThermostatStepInfo? LastThermostatStep => current.LastThermostatStep;
 
     /// <summary>261216Cl 追加 (M2c): 完成状態で力を計算した対の数 (r &lt; r_c)。診断用 (同じ数でも別の対のことがある。カットオフを横切った回数ではない。I13-D §6.4)</summary>
     public long PairsWithinCutoff => current.PairsWithinCutoff;
@@ -114,9 +143,13 @@ public sealed class EnsembleStepper
     /// 渡す近接リストは未使用のもの (型の説明の契約)。degreesOfFreedom の既定 (−1) は 3N − 3 で、1 ≤ f ≤ 3N。f = 3N − 3 なら重心の速度を除いた初速度でなければならない
     /// (全運動量の無次元残差 &gt; <see cref="MomentumResidualLimit"/> は ArgumentException。速度がすべて 0 は受ける)。
     /// 力場が固定結合 (FixedBonds) を要すれば NotSupportedException (M3 以降)。F⁰ の評価の失敗 (重なりなど) は力場・近接リストの例外のまま投げ、近接リストは確定しない。
-    /// 力場が非有限の F⁰ を返せば <see cref="ForceEvaluationException"/> (NonFiniteResult。I14-D D27)。使用済みの近接リスト (Generation ≠ 0) は ArgumentException (I14-D D32)</summary>
+    /// 力場が非有限の F⁰ を返せば <see cref="ForceEvaluationException"/> (NonFiniteResult。I14-D D27)。使用済みの近接リスト (Generation ≠ 0) は ArgumentException (I14-D D32)。
+    /// 261216Cl 追加 (M3): thermostat を渡せば最初の歩から熱浴 (CSVR) を使う (null は NVE。後から <see cref="SetThermostat"/> で変えられる)。
+    /// 熱浴の乱数は randomSeed の系列 <see cref="RandomStreams.Thermostat"/> (熱浴を使わない間は消費しない)</summary>
+    //public EnsembleStepper(IForceProvider forces, Cell cell, ReadOnlySpan<Vec3d> positionsA, ReadOnlySpan<Vec3d> velocitiesAPerFs, ReadOnlySpan<double> massesU,
+    //    double timeStepFs, VerletList? neighbors = null, int degreesOfFreedom = -1) // 261216Cl 変更前 (M3)
     public EnsembleStepper(IForceProvider forces, Cell cell, ReadOnlySpan<Vec3d> positionsA, ReadOnlySpan<Vec3d> velocitiesAPerFs, ReadOnlySpan<double> massesU,
-        double timeStepFs, VerletList? neighbors = null, int degreesOfFreedom = -1)
+        double timeStepFs, VerletList? neighbors = null, int degreesOfFreedom = -1, ThermostatConditions? thermostat = null, ulong randomSeed = RandomStream.DefaultSeed)
     {
         // 1. 引数・力場の能力
         ArgumentNullException.ThrowIfNull(forces);
@@ -144,6 +177,8 @@ public sealed class EnsembleStepper
         halfKick = new double[n];
         current = new StepState(n, cell);
         trial = new StepState(n, cell);
+        // 261216Cl 追加 (M3): 熱浴の条件と乱数は完成状態の側に持つ (試行は段 1 で写す)
+        (current.Thermostat, current.ThermostatRandom, requestedThermostat) = (thermostat, RandomStream.Create(randomSeed, RandomStreams.Thermostat), thermostat);
         var (h, inverse, band) = (cell.H, cell.InverseH, WrapBand(cell));
         //double px = 0, py = 0, pz = 0, momentumNorm = 0; // 261216Cl 変更前 (I14-D D29: m² が先に 0・∞ になって重心の検査を誤る)
         var twice = new CompensatedSum();
@@ -231,7 +266,8 @@ public sealed class EnsembleStepper
     }
 
     /// <summary>261216Cl 追加 (M2c): 1 歩進める。成功すれば true で、完成状態が n + 1 になる。
-    /// 数値の異常 (力場の <see cref="ForceEvaluationException"/>・非有限・像のあふれ) は false と failure を返し、完成状態・近接リスト・Step は n のまま (もう一度呼べば同じ n からやり直す)。
+    /// 数値の異常 (力場の <see cref="ForceEvaluationException"/>・非有限・像のあふれ・熱浴の倍率が定まらない) は false と failure を返し、完成状態・近接リスト・Step は n のまま (もう一度呼べば同じ n からやり直す)。
+    /// 261216Cl 追加 (M3): 熱浴の乱数・仕事も n のまま (試行の側で引いた分は捨てる)。<see cref="SetThermostat"/> で要求した条件は確定せず要求のまま残る。
     /// それ以外の例外 (近接リストの幅の ArgumentException・対の数の上限の InvalidOperationException・力場の能力と結果の食い違い・手順の誤りなど) は、
     /// この試行で準備した近接リストを Discard してから投げ直す (完成状態は n のまま。I13-D D20: 実装の誤りを数値の異常に見せない)</summary>
     public bool TryAdvance([NotNullWhen(false)] out StepFailure? failure)
@@ -252,7 +288,7 @@ public sealed class EnsembleStepper
     /// <summary>261216Cl 追加 (I14-D D30): <see cref="TryAdvance"/> の本体 (以前は TryAdvance に直接書いていた。再入の検査を外側に置くため分けた)</summary>
     bool Advance([NotNullWhen(false)] out StepFailure? failure)
     {
-        // 1. 試行を始める (NVE には条件も乱数も無い。M3・M4 でここに条件と乱数の写しを足す)
+        // 1. 試行を始める: 条件と乱数・熱浴の累計を試行の側へ写す (確定は段 12。失敗すれば写しごと捨てるので、要求の条件は残り、乱数は n の時点に戻る)
         var attempted = checked(current.Step + 1);
         var n = AtomCount;
         var cell = current.Cell;
@@ -264,11 +300,35 @@ public sealed class EnsembleStepper
         ReadOnlySpan<int> cix = current.Ix, ciy = current.Iy, ciz = current.Iz;
         Span<double> tx = next.X, ty = next.Y, tz = next.Z, tvx = next.Vx, tvy = next.Vy, tvz = next.Vz;
         Span<int> tix = next.Ix, tiy = next.Iy, tiz = next.Iz;
+        var thermostat = requestedThermostat; // 261216Cl 追加 (M3)
+        // NVE の歩でも乱数と累計を写す (写さないと試行の側に残る 2 歩前の値が確定する)。補償和は内部の補償項ごと値で写す (I16-D D37)
+        (next.Thermostat, next.ThermostatRandom, next.ThermostatWork) = (thermostat, current.ThermostatRandom, current.ThermostatWork);
+
+        // 2. 熱浴の前半 (261216Cl 追加、M3): Kₙ (前の完成状態の K) から K′ を引き、α₁ = √K′/√Kₙ (K′/Kₙ のあふれを避けて平方根どうしで割る)。熱浴が無効なら α₁ = 1 (1 との積は正確なので NVE の結果は変わらない)
+        var kineticN = current.KineticEv;
+        double alpha1 = 1, alpha2 = 1, decay = 0, oneMinusDecay = 0, targetKinetic = 0, scaledFirst = 0;
+        if (thermostat is not null)
+        {
+            (decay, oneMinusDecay) = CsvrThermostat.Decay(0.5 * dt, thermostat.TimeConstantFs);
+            targetKinetic = kineticPerTemperature * thermostat.TargetTemperatureK; // K̄ = f·k_B·T₀/2
+            if (!(double.IsNormal(kineticN) && kineticN > 0))
+                return Fail(out failure, attempted, StepStage.FirstThermostat, StepFailureKind.ThermostatUndefined, -1, kineticN, $"Kinetic energy {kineticN} eV is zero or subnormal, so the thermostat cannot rescale the velocities.");
+            var (r, s) = CsvrThermostat.Draw(ref next.ThermostatRandom, DegreesOfFreedom);
+            scaledFirst = CsvrThermostat.ScaledKinetic(kineticN, targetKinetic, DegreesOfFreedom, decay, oneMinusDecay, r, s);
+            alpha1 = Math.Sqrt(scaledFirst) / Math.Sqrt(kineticN);
+            if (!double.IsFinite(alpha1))
+                return Fail(out failure, attempted, StepStage.FirstThermostat, StepFailureKind.NonFiniteState, -1, alpha1, "Thermostat scaling factor became non-finite.");
+        }
+        var twiceAfterFirst = new CompensatedSum(); // 261216Cl 追加 (M3): Kₐ (α₁ 倍した速度の K)
+        ReadOnlySpan<double> mass = massesU;
 
         // 3. 古い力で半キック vʰ = vⁿ + kᵢ·Fⁿ、6. 位置を進めて r = rⁿ + Δt·vʰ、折り返して像を足す (完成状態は読むだけ。像は全原子に書く: 試行の側には 2 歩前の値が残っている。I13-D D18)
         for (var i = 0; i < n; i++)
         {
-            double vx = cvx[i] + k[i] * cfx[i], vy = cvy[i] + k[i] * cfy[i], vz = cvz[i] + k[i] * cfz[i];
+            //double vx = cvx[i] + k[i] * cfx[i], vy = cvy[i] + k[i] * cfy[i], vz = cvz[i] + k[i] * cfz[i]; // 261216Cl 変更前 (M3)
+            double ax = alpha1 * cvx[i], ay = alpha1 * cvy[i], az = alpha1 * cvz[i]; // 261216Cl 追加 (M3): 段 2 の後の速度
+            if (thermostat is not null) twiceAfterFirst.Add(mass[i] * (ax * ax + ay * ay + az * az));
+            double vx = ax + k[i] * cfx[i], vy = ay + k[i] * cfy[i], vz = az + k[i] * cfz[i];
             if (!(double.IsFinite(vx) && double.IsFinite(vy) && double.IsFinite(vz)))
                 return Fail(out failure, attempted, StepStage.FirstHalfKick, StepFailureKind.NonFiniteState, i, FirstNonFinite(vx, vy, vz), $"Velocity of atom {i} (A/fs) became non-finite in the first half kick.");
             (tvx[i], tvy[i], tvz[i]) = (vx, vy, vz);
@@ -281,6 +341,14 @@ public sealed class EnsembleStepper
             if (!Wrap(h, inverse, band, ref x, ref y, ref z, ref ix, ref iy, ref iz, out var wrapValue, out var wrapReason))
                 return Fail(out failure, attempted, StepStage.Drift, StepFailureKind.WrapFailed, i, wrapValue, $"Position of atom {i} could not be wrapped into the cell: {wrapReason}.");
             (tx[i], ty[i], tz[i], tix[i], tiy[i], tiz[i]) = (x, y, z, ix, iy, iz);
+        }
+        // 261216Cl 追加 (M3): 熱浴の前半が加えた K (Kₐ − Kₙ) を累計へ
+        var kineticA = thermostat is null ? kineticN : 0.5 * PhysicalConstants.MassVelocityToEv * twiceAfterFirst.Value;
+        if (thermostat is not null)
+        {
+            if (!Rescaled(scaledFirst, kineticA)) // 261216Cl 追加 (I16-P P47・P49)
+                return Fail(out failure, attempted, StepStage.FirstThermostat, StepFailureKind.ThermostatUndefined, -1, kineticA, $"Kinetic energy after the thermostat is {kineticA} eV from the velocities, but {scaledFirst} eV was intended.");
+            next.ThermostatWork.Add(kineticA - kineticN);
         }
 
         var stage = StepStage.Neighbors;
@@ -296,7 +364,8 @@ public sealed class EnsembleStepper
 
             // 9. 新しい力で半キック vⁿ⁺¹ = vʰ + kᵢ·Fⁿ⁺¹。運動エネルギーも同じループで
             stage = StepStage.SecondHalfKick;
-            ReadOnlySpan<double> tfx = next.Fx, tfy = next.Fy, tfz = next.Fz, m = massesU;
+            //ReadOnlySpan<double> tfx = next.Fx, tfy = next.Fy, tfz = next.Fz, m = massesU; // 261216Cl 変更前 (M3: 質量は段 3 の前に mass として取った)
+            ReadOnlySpan<double> tfx = next.Fx, tfy = next.Fy, tfz = next.Fz;
             var twice = new CompensatedSum();
             for (var i = 0; i < n; i++)
             {
@@ -304,15 +373,51 @@ public sealed class EnsembleStepper
                 if (!(double.IsFinite(vx) && double.IsFinite(vy) && double.IsFinite(vz)))
                     return Fail(out failure, attempted, stage, StepFailureKind.NonFiniteState, i, FirstNonFinite(vx, vy, vz), $"Velocity of atom {i} (A/fs) became non-finite in the second half kick.");
                 (tvx[i], tvy[i], tvz[i]) = (vx, vy, vz);
-                twice.Add(m[i] * (vx * vx + vy * vy + vz * vz));
+                twice.Add(mass[i] * (vx * vx + vy * vy + vz * vz));
+            }
+            var kinetic = 0.5 * PhysicalConstants.MassVelocityToEv * twice.Value; // 261216Cl 追加 (M3): K_b (熱浴が無効なら Kⁿ⁺¹)
+            var kineticB = kinetic;
+
+            // 10. 熱浴の後半 (261216Cl 追加、M3): K_b から K′ を引き、速度を α₂ 倍して Kⁿ⁺¹ を速度から求め直す (K と速度を一致させる)。加えた K を累計へ
+            if (thermostat is not null)
+            {
+                stage = StepStage.SecondThermostat;
+                if (!(double.IsNormal(kineticB) && kineticB > 0))
+                    return Fail(out failure, attempted, stage, StepFailureKind.ThermostatUndefined, -1, kineticB, $"Kinetic energy {kineticB} eV is zero or subnormal, so the thermostat cannot rescale the velocities.");
+                var (r, s) = CsvrThermostat.Draw(ref next.ThermostatRandom, DegreesOfFreedom);
+                var scaledSecond = CsvrThermostat.ScaledKinetic(kineticB, targetKinetic, DegreesOfFreedom, decay, oneMinusDecay, r, s);
+                alpha2 = Math.Sqrt(scaledSecond) / Math.Sqrt(kineticB);
+                if (!double.IsFinite(alpha2))
+                    return Fail(out failure, attempted, stage, StepFailureKind.NonFiniteState, -1, alpha2, "Thermostat scaling factor became non-finite.");
+                var scaled = new CompensatedSum();
+                for (var i = 0; i < n; i++)
+                {
+                    double vx = alpha2 * tvx[i], vy = alpha2 * tvy[i], vz = alpha2 * tvz[i];
+                    if (!(double.IsFinite(vx) && double.IsFinite(vy) && double.IsFinite(vz)))
+                        return Fail(out failure, attempted, stage, StepFailureKind.NonFiniteState, i, FirstNonFinite(vx, vy, vz), $"Velocity of atom {i} (A/fs) became non-finite in the thermostat.");
+                    (tvx[i], tvy[i], tvz[i]) = (vx, vy, vz);
+                    scaled.Add(mass[i] * (vx * vx + vy * vy + vz * vz));
+                }
+                kinetic = 0.5 * PhysicalConstants.MassVelocityToEv * scaled.Value;
+                // 熱浴の歩で K が 0・非正規数になった状態を確定すると、次の歩の段 2 で必ず止まる (I16-D D41)。速度から求め直した K が式の K′ と合わなければ倍率が狂っている (I16-P P47)
+                if (!Rescaled(scaledSecond, kinetic))
+                    return Fail(out failure, attempted, stage, StepFailureKind.ThermostatUndefined, -1, kinetic, $"Kinetic energy after the thermostat is {kinetic} eV from the velocities, but {scaledSecond} eV was intended.");
+                next.ThermostatWork.Add(kinetic - kineticB);
             }
 
             // 11. K・T・P・E と時刻を求めて検査
             stage = StepStage.Check;
             //if (!SetScalars(next, result, 0.5 * PhysicalConstants.MassVelocityToEv * twice.Value, attempted, out var problem))
             //    return Fail(out failure, attempted, stage, StepFailureKind.NonFiniteState, -1, next.KineticEv, problem); // 261216Cl 変更前 (I14-D D28: Value が K だった)
-            if (!SetScalars(next, result, 0.5 * PhysicalConstants.MassVelocityToEv * twice.Value, attempted, out var problem, out var invalid))
+            //if (!SetScalars(next, result, 0.5 * PhysicalConstants.MassVelocityToEv * twice.Value, attempted, out var problem, out var invalid))
+            //    return Fail(out failure, attempted, stage, StepFailureKind.NonFiniteState, -1, invalid, problem); // 261216Cl 変更前 (M3: K は段 10 の後の値)
+            if (!SetScalars(next, result, kinetic, attempted, out var problem, out var invalid))
                 return Fail(out failure, attempted, stage, StepFailureKind.NonFiniteState, -1, invalid, problem);
+            // 261216Cl 追加 (M3): 熱浴の累計と有効エネルギー、熱浴の前後の K
+            var work = next.ThermostatWork.Value;
+            if (!double.IsFinite(work) || !double.IsFinite(next.KineticEv + next.PotentialEv - work))
+                return Fail(out failure, attempted, stage, StepFailureKind.NonFiniteState, -1, double.IsFinite(work) ? next.KineticEv + next.PotentialEv - work : work, "thermostat energy or effective energy (eV) is not finite");
+            next.LastThermostatStep = thermostat is null ? null : new ThermostatStepInfo(kineticN, kineticA, kineticB, next.KineticEv, alpha1, alpha2);
 
             // 12. 確定 (失敗しない: 近接リストの入れ替えと、完成状態・試行の参照の入れ替えだけ)
             if (owns)
@@ -333,6 +438,14 @@ public sealed class EnsembleStepper
         {
             if (owns) neighbors!.Discard();
         }
+    }
+
+    /// <summary>261216Cl 追加 (M3): 次の歩から使う熱浴の条件を変える (null で熱浴を止めて NVE)。次の <see cref="TryAdvance"/> の段 1 で試行に写し、段 12 で確定する
+    /// (その歩が失敗すれば要求のまま残り、次の試行で使う)。加熱の実験では目標温度だけを変える。歩の途中 (力場の評価の中など) から呼べば InvalidOperationException</summary>
+    public void SetThermostat(ThermostatConditions? conditions)
+    {
+        if (advancing) throw new InvalidOperationException("SetThermostat was called while a step is in progress.");
+        requestedThermostat = conditions;
     }
 
     /// <summary>261216Cl 追加 (M2c): 完成状態の速度の向きをすべて反転する (時間反転の試験用)。位置・力・K・T・P は変わらない。完成状態の速度の参照を失効させる</summary>
@@ -464,6 +577,10 @@ public sealed class EnsembleStepper
         }
     }
 
+    /// <summary>261216Cl 追加 (I16-P P47・P49): 熱浴の後の K (速度から求め直した値) が正の正規数で、式の K′ と相対 <see cref="ThermostatRescaleTolerance"/> 以内で合うか</summary>
+    static bool Rescaled(double intended, double actual)
+        => double.IsNormal(actual) && actual > 0 && Math.Abs(actual - intended) <= ThermostatRescaleTolerance * Math.Max(actual, intended);
+
     static double FirstNonFinite(double a, double b, double c) => !double.IsFinite(a) ? a : !double.IsFinite(b) ? b : c; // 261216Cl 追加 (M2c)
 
     static bool Fail(out StepFailure? failure, long attempted, StepStage stage, StepFailureKind kind, int atom, double value, string message) // 261216Cl 追加 (M2c)
@@ -484,5 +601,9 @@ public sealed class EnsembleStepper
         public long Step, PairsWithinCutoff; // 261216Cl 追加
         public double PotentialEv, KineticEv, TemperatureK; // 261216Cl 追加
         public double? VirialEv, PressureEvPerA3; // 261216Cl 追加
+        public ThermostatConditions? Thermostat; // 261216Cl 追加 (M3): この状態に至った歩の熱浴の条件
+        public RandomStream ThermostatRandom; // 261216Cl 追加 (M3): 熱浴の乱数 (可変の値型: このフィールドの実体を ref で進める。写しを進めない)
+        public CompensatedSum ThermostatWork; // 261216Cl 追加 (M3): 熱浴が加えた K の累計
+        public ThermostatStepInfo? LastThermostatStep; // 261216Cl 追加 (M3): この状態に至った歩の熱浴の中間量 (熱浴が無効なら null)
     }
 }
