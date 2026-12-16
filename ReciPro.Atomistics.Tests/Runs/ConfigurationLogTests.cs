@@ -205,7 +205,8 @@ public class ConfigurationLogTests
     }
 
     /// <summary>用意 (Prepare) だけでは何も変わらない (表の拡張・間引きの歩も)。誤った使い方は例外: 確定済みの歩、保持しない歩のフレーム、保持する歩のフレームの欠け・
-    /// 歩と原子数の違い、間引きの歩のフレーム。組み立ての検査 (奇数・2 未満の上限、間隔 0、負の b、原子 0、非有限・0 の時間刻み)</summary>
+    /// 歩と原子数の違い、間引きの歩のフレーム、歩の飛び (I46-D D248・I46-P P223: b = 7・間隔 10 の新しい記録で最初に歩 27 を用意すると、歩 17 を飛ばして Count が規則より少なくなる)。
+    /// 組み立ての検査 (奇数・2 未満の上限、間隔 0、負の b、原子 0、非有限・0 の時間刻み)</summary>
     [Fact]
     public void PrepareChangesNothingAndRejectsMisuse()
     {
@@ -221,11 +222,16 @@ public class ConfigurationLogTests
         }
         Assert.Equal((2L, 1, 8), (log.EffectiveStride, log.Generation, log.Count));
         Assert.Throws<ArgumentOutOfRangeException>(() => log.Prepare(17, null));
-        Assert.Throws<ArgumentException>(() => log.Prepare(19, Synthetic(19))); // 19 は 2 の倍数でない
+        Assert.Throws<ArgumentOutOfRangeException>(() => log.Prepare(19, null)); // 18 を飛ばす
         Assert.Throws<ArgumentNullException>(() => log.Prepare(18, null));
         Assert.Throws<ArgumentException>(() => log.Prepare(18, Synthetic(20)));
         var two = new ConfigurationFrame(18, Matrix3d.FromColumns(new(1, 0, 0), new(0, 1, 0), new(0, 0, 1)), [0.0, 0], [0.0, 0], [0.0, 0], [0, 0], [0, 0], [0, 0]);
         Assert.Throws<ArgumentException>(() => log.Prepare(18, two));
+        Drive(log, 18);
+        Assert.Throws<ArgumentException>(() => log.Prepare(19, Synthetic(19))); // 19 は 2 の倍数でない
+        var skipped = new ConfigurationLog(RunSegment.LowStatistics, 7, 10, 64, 3, 1);
+        Assert.Throws<ArgumentOutOfRangeException>(() => skipped.Prepare(27, Synthetic(27)));
+        Assert.Equal((0, 7L), (skipped.Count, skipped.ThroughStep));
         var full = new ConfigurationLog(RunSegment.LowEquilibration, 0, 1, 2, 3, 1);
         Drive(full, 2);
         Assert.False(full.Keeps(3));
@@ -266,7 +272,8 @@ public class ConfigurationLogTests
 
     /// <summary>古い窓 (I45-D D243・I45-P の OldConfigurationViewSurvivesCompaction): 書き手 (試験のスレッド) が上限 8・毎歩で確定し、毎歩の窓を Volatile で公開する
     /// (20,000 歩以上、読み手が 20,000 回読むまで)。読み手のスレッドは読むたびに規則と中身 (歩から決まる値) を確かめ、97 回ごとに窓を持ち続ける。
-    /// 10 回以上間引いた後に、持ち続けた窓と最初の 3 世代の窓が写しと同じ中身・同じ件数のまま</summary>
+    /// 10 回以上間引いた後に、持ち続けた窓と最初の 3 世代の窓が写しと同じ中身・同じ件数のまま。
+    /// I46-D D253: 書き手が投げても finally で読み手を止め、読み手の失敗は Volatile で受け渡し、終わった後に 20,000 回以上読んだことを確かめる</summary>
     [Fact]
     public void OldViewsSurviveThinningAcrossThreads()
     {
@@ -290,24 +297,31 @@ public class ConfigurationLogTests
             }
             catch (Exception e)
             {
-                failure = e;
+                Volatile.Write(ref failure, e);
             }
         });
         reader.Start();
         var generations = new List<(ConfigurationView View, ConfigurationFrame[] Copy)>();
         var generation = -1;
         var clock = Stopwatch.StartNew();
-        while ((log.ThroughStep < 20_003 || Volatile.Read(ref reads) < 20_000) && failure is null && clock.Elapsed < Limit)
-            Drive(log, log.ThroughStep + 1_000, afterStep: () =>
-            {
-                var v = log.View;
-                Volatile.Write(ref published, new Published(v));
-                if (v.Generation != generation && generations.Count < 3) generations.Add((v, Frames(v).Select(f => Synthetic(f.Step)).ToArray()));
-                generation = v.Generation;
-            });
-        Volatile.Write(ref done, 1);
+        try
+        {
+            while ((log.ThroughStep < 20_003 || Volatile.Read(ref reads) < 20_000) && Volatile.Read(ref failure) is null && clock.Elapsed < Limit)
+                Drive(log, log.ThroughStep + 1_000, afterStep: () =>
+                {
+                    var v = log.View;
+                    Volatile.Write(ref published, new Published(v));
+                    if (v.Generation != generation && generations.Count < 3) generations.Add((v, Frames(v).Select(f => Synthetic(f.Step)).ToArray()));
+                    generation = v.Generation;
+                });
+        }
+        finally
+        {
+            Volatile.Write(ref done, 1);
+        }
         Assert.True(reader.Join(Limit));
-        Assert.Null(failure);
+        Assert.Null(Volatile.Read(ref failure));
+        Assert.True(Volatile.Read(ref reads) >= 20_000, $"reads {reads}");
         Assert.True(log.Generation >= 10, $"generation {log.Generation}");
         Assert.Equal(3, generations.Count);
         Assert.NotEmpty(held);
@@ -320,7 +334,8 @@ public class ConfigurationLogTests
 
     /// <summary>予算の境目 (I45-D D240・I45-P D237): 4³ で K = 64 ちょうどの予算は 64、1 バイト少ないと 62 で拒む (ParamName は予算)、65 件分は偶数の 64、66 件分は 66。
     /// 既定 (256 MiB) は 5³ で 3,710 件 (D の表)、19³ まで受け付け、20³ は拒む (保持しない 0 なら受け付ける)。巨大な予算は表の長さの上限 2³⁰ で止まり、桁あふれしない。
-    /// 負の間隔・正でない予算は拒む。1 フレームは 36N + 80 バイト、モーメントの最大は 161 ブロック × 11 成分 × 8 バイト × N</summary>
+    /// 負の間隔・正でない予算は拒む。1 フレームは 36N + 80 バイト、モーメントの最大は 161 ブロック × 11 成分 × 8 バイト × N。
+    /// I46-D D249: 背景実行は既定の条件の拒否と nc の違いをコンストラクタで投げる (原子数分の三重バッファの前。保持しない条件の 20³ は組み立てられる)</summary>
     [Fact]
     public void ConfigurationBudgetBoundaries()
     {
@@ -341,6 +356,11 @@ public class ConfigurationLogTests
         Assert.Throws<ArgumentOutOfRangeException>(() => new ObservationPlan(4, configurationStride: -1));
         foreach (var budget in new[] { 0L, -1L })
             Assert.Equal("configurationBudgetBytes", Assert.Throws<ArgumentOutOfRangeException>(() => new ObservationPlan(4, configurationBudgetBytes: budget)).ParamName);
+        var large = new StandardHeatingPlan(cellsPerEdge: 20);
+        Assert.Equal("configurationBudgetBytes", Assert.Throws<ArgumentOutOfRangeException>(() => new MdSession(large)).ParamName);
+        Assert.Equal("observation", Assert.Throws<ArgumentException>(() => new MdSession(new StandardHeatingPlan(cellsPerEdge: 4), observation: new ObservationPlan(5))).ParamName);
+        using var unretained = new MdSession(large, observation: new ObservationPlan(20, configurationStride: 0));
+        Assert.Equal(SessionState.Created, unretained.Snapshot.State);
     }
 
     /// <summary>保持したフレームは観測した完成状態と完全に一致する (製品の写しを使わない記録と、H・位置・像の全要素)。4 区間とも間隔 10 の倍数の歩だけ、
@@ -408,7 +428,8 @@ public class ConfigurationLogTests
     /// <summary>低温の集計の解放 (I45-D D246・I45-P D239、HeatReleasesOnlyPublishedLowMoments): 加熱の要求の直後・0 歩では保ち、高温の最初の歩を観測した後に解放する
     /// (発行済みの低温の版と原子の表は残る、作り直しは InvalidOperationException、平衡化と高温の統計は解放しない)。
     /// 高温の最初の積分の失敗・観測者の失敗 (内側の前・後) では保つ。低温の結果の作成が失敗して版が無いまま加熱しても保つ。延長して版 2 を発行した後の加熱では解放する。
-    /// 低温の統計は (7, 30] (構造の標本 2 つ。1 つでは原子の表を作らない)、加熱の確定は歩 31</summary>
+    /// 低温の統計は (7, 30] (構造の標本 2 つ。1 つでは原子の表を作らない)、加熱の確定は歩 31。
+    /// I46-D D252: 統計の途中 (歩 20) で集計を直接解放すると、途中結果の作成 (Build) が InvalidOperationException (検査が無ければ変位の結果を黙って省く)</summary>
     [Fact]
     public void LowMomentsAreReleasedOnlyAfterHeatingIsObserved()
     {
@@ -475,6 +496,41 @@ public class ConfigurationLogTests
         extended.Advance(1);
         Assert.True(extended.LowMomentsReleased);
         Assert.Equal([1L, 2L], extended.CompletedResults.Where(r => r.Segment == RunSegment.LowStatistics).Select(r => r.Version!.Value));
+
+        var direct = new HeatingExperiment(small);
+        Assert.Equal(AdvanceStopReason.SegmentBoundary, direct.Advance(long.MaxValue).Reason);
+        Assert.Equal(13, direct.Advance(13).AdvancedSteps);
+        Assert.NotNull(direct.CurrentResult()!.Displacements);
+        direct.Observer.Segments[1].ReleaseMoments();
+        Assert.Throws<InvalidOperationException>(() => direct.CurrentResult());
+    }
+
+    /// <summary>I46-D D247: 同期実行の結果は実行の最後の観測歩まで。低温の統計 (7, 27] の最後の歩 27 で、内側が観測した後に外側が投げると、
+    /// 観測者の区間は 27 まで進むが最後の観測歩は 26 で、途中結果は null、失敗の後の Advance(0) は版を発行しない (直す前は歩 27 までの完成した版 1 を発行した)。
+    /// 内側の前に投げたときは歩 26 までの版なしの途中結果。背景実行の Current も null</summary>
+    [Fact]
+    public void SynchronousResultsStopAtTheLastObservedStep()
+    {
+        var plan = new StandardHeatingPlan(cellsPerEdge: 4, equilibrationSteps: 7, statisticsSteps: 20, extensionSteps: 11);
+        foreach (var afterInner in new[] { true, false })
+        {
+            var x = new HeatingExperiment(plan, wrapObserver: o => new ThrowingObserver(o, 27, afterInner));
+            Assert.Equal(AdvanceStopReason.SegmentBoundary, x.Advance(long.MaxValue).Reason);
+            Assert.Throws<InjectedException>(() => x.Advance(long.MaxValue));
+            Assert.Equal((27L, 26L), (x.Run.Step, x.Run.LastObservedStep!.Value));
+            Assert.Equal(afterInner ? 27L : 26L, x.Observer.Segments[1].LastStep);
+            var current = x.CurrentResult();
+            if (afterInner) Assert.Null(current);
+            else Assert.Equal((26L, (long?)null, false), (current!.ThroughStep, current.Version, current.IsComplete));
+            var r = x.Advance(0);
+            Assert.Equal((0L, AdvanceStopReason.Faulted), (r.AdvancedSteps, r.Reason));
+            Assert.Equal([RunSegment.LowEquilibration], x.CompletedResults.Select(z => z.Segment));
+        }
+        using var s = new MdSession(plan, double.PositiveInfinity, double.PositiveInfinity, wrapObserver: o => new ThrowingObserver(o, 27, afterInner: true));
+        s.Start();
+        var f = WaitFor(s, z => z.State == SessionState.Faulted);
+        Assert.Equal((26L, (IntervalResult?)null), (f.LastObservedStep!.Value, f.Current));
+        Assert.Equal([RunSegment.LowEquilibration], f.CompletedResults.Select(z => z.Segment));
     }
 
     /// <summary>保持の非干渉 (I45-P P217・ConfigurationRetentionDoesNotChangeTrajectory): 保持しない・既定 (50 歩)・毎歩で上限 64 (低温・高温の統計とも 2 回間引く) の 3 通りで、
@@ -495,9 +551,11 @@ public class ConfigurationLogTests
         {
             var b = x.Run.Current;
             Assert.Equal((a.Step, a.ThermostatRandomState, a.BarostatRandomState, a.Cell.H), (b.Step, b.ThermostatRandomState, b.BarostatRandomState, b.Cell.H));
-            Assert.Equal(a.X.ToArray(), b.X.ToArray());
-            Assert.Equal(a.Vz.ToArray(), b.Vz.ToArray());
-            Assert.Equal(a.ImageY.ToArray(), b.ImageY.ToArray());
+            foreach (var (u, w) in new[] { (a.X.ToArray(), b.X.ToArray()), (a.Y.ToArray(), b.Y.ToArray()), (a.Z.ToArray(), b.Z.ToArray()),
+                (a.Vx.ToArray(), b.Vx.ToArray()), (a.Vy.ToArray(), b.Vy.ToArray()), (a.Vz.ToArray(), b.Vz.ToArray()) })
+                Assert.Equal(u, w);
+            foreach (var (u, w) in new[] { (a.ImageX.ToArray(), b.ImageX.ToArray()), (a.ImageY.ToArray(), b.ImageY.ToArray()), (a.ImageZ.ToArray(), b.ImageZ.ToArray()) })
+                Assert.Equal(u, w);
             Assert.Equal(runs[0].CompletedResults.Select(r => r with { RunId = Guid.Empty }), x.CompletedResults.Select(r => r with { RunId = Guid.Empty }));
         }
     }
@@ -629,12 +687,12 @@ public class ConfigurationLogTests
         return (mean, covariance);
     }
 
-    /// <summary>共分散の 6 成分が相対 10⁻¹⁰·√(CppCqq) (と 10⁻²⁰ の絶対) で一致</summary>
-    static void NearCovariance(SymmetricTensor3 expected, SymmetricTensor3 actual, string what)
+    /// <summary>共分散の 6 成分が相対 relative·√(CppCqq) (と 10⁻²⁰ の絶対) で一致</summary>
+    static void NearCovariance(SymmetricTensor3 expected, SymmetricTensor3 actual, string what, double relative = 1e-10)
     {
         double[] e = [expected.XX, expected.YY, expected.ZZ, expected.XY, expected.XZ, expected.YZ], a = [actual.XX, actual.YY, actual.ZZ, actual.XY, actual.XZ, actual.YZ];
         double[] scale = [expected.XX, expected.YY, expected.ZZ, Math.Sqrt(expected.XX * expected.YY), Math.Sqrt(expected.XX * expected.ZZ), Math.Sqrt(expected.YY * expected.ZZ)];
-        for (var c = 0; c < 6; c++) Near.Absolute(e[c], a[c], 1e-10 * scale[c] + 1e-20, $"{what} component {c}");
+        for (var c = 0; c < 6; c++) Near.Absolute(e[c], a[c], relative * scale[c] + 1e-20, $"{what} component {c}");
     }
 
     /// <summary>同じ標本での一致 (I45-D P216・I45-P P216): 配置と構造の標本を同じ 10 歩ごとにし、低温の統計 (300 歩、30 標本) の保持したフレームから 2 パスで再集計した
@@ -697,7 +755,9 @@ public class ConfigurationLogTests
 
     /// <summary>大きな整数像 (I44 D236・P214、I45-P P215・P217): 原子 0 は像 2²⁹ のまま格子点 1 − 2⁻¹⁴ の周りで境界を行き来し (像が 2²⁹ と 2²⁹ + 1)、原子 1 は像 −2²⁹ + 3。
     /// 変位は 2⁻⁴⁰ の倍数 (位置は正確に表せる)。折り返した位置と像を別に持つフレームから固定の原点で整数を先に引けば、共分散は生成した変位の 2 パスと相対 10⁻¹² で一致し、
-    /// 原点を別のフレーム (間引きの後の最初のフレームに相当) にしても同じ。像を足した double の連続座標からでは小数部分が 2⁻²³ に丸まり、相対 10⁻⁶ より大きくずれる</summary>
+    /// 原点を別のフレーム (間引きの後の最初のフレームに相当) にしても同じ。像を足した double の連続座標からでは小数部分が 2²⁹ 付近で 2⁻²³ (−2²⁹ + 3 付近は 2⁻²⁴) に丸まり、
+    /// 相対 10⁻⁶ より大きくずれる。I46-P P224: 6 成分とも成分ごとの尺度 √(CppCqq) で比べる。
+    /// 基準は歩 0 の折り返した分率 (像を含めない)。像を含む基準を渡すと最後の引き算で小数部分を失う (I46-P P219。再集計を製品に置く段で基準と初期の像を分ける)</summary>
     [Fact]
     public void FixedOriginKeepsSmallDisplacementsOfLargeImages()
     {
@@ -739,11 +799,7 @@ public class ConfigurationLogTests
         foreach (var origin in new[] { 0, 7 })
         {
             var (_, covariance) = Reaggregate(frames, reference, [1.0, 1.0], origin);
-            for (var i = 0; i < 2; i++)
-            {
-                double[] e = [truth[i].XX, truth[i].YY, truth[i].XY], a = [covariance[i].XX, covariance[i].YY, covariance[i].XY];
-                for (var c = 0; c < 3; c++) Near.Absolute(e[c], a[c], 1e-12 * Math.Sqrt(truth[i].XX * truth[i].YY), $"origin {origin} atom {i} component {c}");
-            }
+            for (var i = 0; i < 2; i++) NearCovariance(truth[i], covariance[i], $"origin {origin} atom {i}", 1e-12);
         }
         // 像を double に足した連続座標 (原点を引かない) は小数部分を失う
         var naive = frames.Select(f => Enumerable.Range(0, 2).Select(i => (f.PositionsA[3 * i] / 8 + f.Images[3 * i]) - (reference[i].X + baseImage[i])).ToArray()).ToArray();

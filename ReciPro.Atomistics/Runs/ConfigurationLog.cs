@@ -52,7 +52,9 @@ internal sealed class ConfigurationFrame
 
 /// <summary>261217Cl 追加 (A1b、I45-D D239・D243・I45-P D242): 1 つの区間の保持した配置の、ある時点の読み取り専用の窓 (不変。どのスレッドからも読める。停止の後も有効)。
 /// フレームは区間内の番号 k = Step − b が <see cref="EffectiveStride"/> = q の倍数の歩の全部 (k = q, 2q, …, Count·q、Count = ⌊(ThroughStep − b)/q⌋)。
-/// ThroughStep はこの窓の時点で最後に観測した歩 (最後に保持したフレームの歩とは別。間引きの後は最後のフレームの歩が前より戻ることがある)。
+/// ThroughStep はこの窓の時点で最後に観測した歩 (最後に保持したフレームの歩とは別)。
+/// 261217Cl 訂正 (I46-D D255): 間引きで減るのは Count で、最後のフレームの歩は戻らない (間引きの直前の最後のフレーム k = Kq は、K が偶数なので新しい間隔 2q の倍数で残る。
+/// 訂正前は「間引きの後は最後のフレームの歩が前より戻ることがある」)。
 /// 間引くと Generation が増え Count が減る (前の Count から続きを読む読み手は、Generation が変わったら読み直す。I45-P D242)。既定値 (default) は 0 件</summary>
 internal readonly struct ConfigurationView
 {
@@ -108,7 +110,9 @@ internal readonly record struct ConfigurationAppend(long Step, ConfigurationFram
 /// 最初の K 件だけ・最新の K 件だけを残す方式は採らない (統計・ADP の計算し直しで時間の偏りが出る)。
 /// 書いたフレームと、公開した表の Count 未満の要素は二度と変えない。間引きは新しい表を作り、古い表は古い窓が読み続ける (表は再利用しない。I45-D D243・I45-P D242)。
 /// 追記は <see cref="Prepare"/> (検査・表の確保。何も変えない) と <see cref="Commit"/> (例外の出ない確定) の 2 段で、観測者は原子ごとのモーメントより前に Prepare する (I45-D D245・I45-P D243)。
-/// 確定の直前の窓を 1 つ持ち (<see cref="ViewThrough"/>)、観測者の外側が投げて最後に観測した歩が 1 つ前に留まっても、その歩の窓 (間引きの前の世代) を返せる (I45-D D244・I45-P D238)</summary>
+/// 確定の直前の窓を 1 つ持ち (<see cref="ViewThrough"/>)、観測者の外側が投げて最後に観測した歩が 1 つ前に留まっても、その歩の窓 (間引きの前の世代) を返せる (I45-D D244・I45-P D238)。
+/// 261217Cl 追加 (I46-D D250): 最後の確定が間引きなら、確定の前の窓は間引きの前の表を持ち続ける (区間を閉じた後・待ちの間も)。それでも生きているフレームは区間あたり K 件以内なので、
+/// 保持の実メモリは Count ではなく K 件で見積もる。<see cref="Prepare"/> は区間の毎歩、ThroughStep の次の歩で呼ぶ (歩を飛ばすと Count = ⌊k/q⌋ が崩れる。I46-D D248・I46-P P223)</summary>
 internal sealed class ConfigurationLog
 {
     /// <summary>261217Cl 追加: 配置の保持の形式の版 (A2 の書き出しなどで形式を変えるときに上げる。区間の結果の観測・統計の版とは別。I45-D D239・I45-P D243)</summary>
@@ -175,11 +179,13 @@ internal sealed class ConfigurationLog
     /// <summary>261217Cl 追加: 歩 step のフレームを保持するか (k が間隔の倍数で、上限に達していない。上限に達した後の倍数の歩は間引きの歩で、保持しない)</summary>
     public bool Keeps(long step) => step > BaseStep && (step - BaseStep) % stride == 0 && count < Capacity;
 
-    /// <summary>261217Cl 追加: 歩 step (ThroughStep より後) の追記を用意する (何も変えない)。frame は <see cref="Keeps"/> が true の歩だけ、その歩のフレームを渡す
-    /// (ほかの歩は null。違えば ArgumentException・ArgumentNullException)。表の拡張と、間引きの新しい表はここで作る</summary>
+    /// <summary>261217Cl 追加: 歩 step (ThroughStep の次の歩) の追記を用意する (何も変えない)。frame は <see cref="Keeps"/> が true の歩だけ、その歩のフレームを渡す
+    /// (ほかの歩は null。違えば ArgumentException・ArgumentNullException)。表の拡張と、間引きの新しい表はここで作る。
+    /// 261217Cl 変更 (I46-D D248・I46-P P223): 次の歩でなければ ArgumentOutOfRangeException (変更前は後の歩なら飛ばしても受け付け、保持すべき歩を飛ばすと Count が規則より少なくなった)</summary>
     public ConfigurationAppend Prepare(long step, ConfigurationFrame? frame)
     {
-        if (step <= throughStep) throw new ArgumentOutOfRangeException(nameof(step), step, $"Configurations must follow step {throughStep}.");
+        //if (step <= throughStep) throw new ArgumentOutOfRangeException(nameof(step), step, $"Configurations must follow step {throughStep}."); // 261217Cl 変更前
+        if (step <= throughStep || step - throughStep != 1) throw new ArgumentOutOfRangeException(nameof(step), step, $"Configurations must be prepared at every step; the next is the step after {throughStep}.");
         var k = step - BaseStep;
         if (k % stride != 0)
         {

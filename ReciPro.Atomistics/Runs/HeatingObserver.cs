@@ -11,7 +11,10 @@ namespace ReciPro.Atomistics.Runs;
 /// 予算 configurationBudgetBytes は保持する配置の原本だけの上限で、区間の数の見込み 4 で等分した 1 区間の上限 K = ⌊予算 / (4·(36N + 80))⌋ を偶数に切り下げる
 /// (上限を超えたら 1 つおきに間引く。<see cref="ConfigurationLog"/>)。K が 64 未満なら切り上げずに ArgumentOutOfRangeException (予算を上げるか、保持しない)。
 /// 原子ごとの変位のモーメント (<see cref="MomentsPeakBytes"/>)・熱力学と構造の標本・時系列の写し・延長ごとの原子の表・読み手が持ち続ける古い窓は予算の外
-/// (実行全体のメモリの上限ではない。I45-D D241・I45-P D237)</summary>
+/// (実行全体のメモリの上限ではない。I45-D D241・I45-P D237)。
+/// 261217Cl 追加 (I46-D D250・I46-P P220): 予算は 4 区間の配置の表に当て、歩 0 の配置 (<see cref="HeatingObserver.InitialConfiguration"/>) の 1 フレームは別枠。
+/// 64 は 1 区間の上限 K に求める最低で、保持する件数の下限ではない (間引くと K/2 件から数え直す。例: 19³ の標準の統計は 50 件で終わる)。
+/// 区間の生きているフレームは、確定の前の窓が持つ間引きの前の表を含めて K 件以内 (<see cref="ConfigurationLog"/>)</summary>
 internal sealed record ObservationPlan
 {
     /// <summary>261217Cl 追加 (A1b): 既定の配置の保持の予算 (256 MiB)</summary>
@@ -50,7 +53,8 @@ internal sealed record ObservationPlan
     public int ConfigurationFramesPerSegment { get; }
 
     /// <summary>261217Cl 追加 (A1b、I45-D D241・I45-P D237): 予算の外の、原子ごとの変位のモーメントの最大の作業領域 (統計の区間 1 つ分。合わせる直前の 161 ブロック × 11 成分 × 8 バイト × N)。
-    /// 加熱実験は低温の集計を高温の最初の観測の後に解放するので、同時に生きるのは 1 区間分 (観測者を直接使う計算は呼び手が決める)</summary>
+    /// 加熱実験は低温の集計を高温の最初の観測の後に解放するので、同時に生きるのは 1 区間分 (観測者を直接使う計算は呼び手が決める)。
+    /// 261217Cl 追加 (I46-D D250): ただし低温の最後の版の発行が失敗した実行は低温の集計を解放しないので、高温の分と 2 区間分が生きる</summary>
     public Int128 MomentsPeakBytes => (AtomDisplacementMoments.CompactionBlocks + 1) * (4 * (Int128)CellsPerEdge * CellsPerEdge * CellsPerEdge) * AtomDisplacementMoments.Components * sizeof(double);
 
     /// <summary>261217Cl 追加: pairB の既定 (−1) は nc (予約値は −1 だけ。I28-D D144)。

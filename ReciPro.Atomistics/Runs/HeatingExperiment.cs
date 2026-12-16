@@ -88,22 +88,28 @@ internal sealed class HeatingExperiment
     /// <summary>261217Cl 追加: 統計の区間を延長する (前の結果は変えない。延長した区間を観測し終えたら次の版)</summary>
     public void Extend() => Run.Extend();
 
-    /// <summary>261217Cl 追加: 最後に観測した区間の、いまの結果 (区間を終えていれば発行済みの版、途中なら版なしで作る。観測した区間が無ければ null)</summary>
+    /// <summary>261217Cl 追加: 最後に観測した区間の、いまの結果 (区間を終えていれば発行済みの版、途中なら版なしで作る。観測した区間が無ければ null)。
+    /// 261217Cl 追加 (I46-D D247): 観測者の内側が観測した後に外側が投げた歩では、標本は実行の最後の観測歩より先まで入っているので null
+    /// (MdSession の Current と同じ。変更前は観測していない歩を含む結果を作り、区間の最後の歩なら完成した結果として返した)</summary>
     public IntervalResult? CurrentResult()
     {
         if (Observer.Segments.Count == 0) return null;
         var s = Observer.Segments[^1];
+        if (s.LastStep != Run.LastObservedStep) return null; // 261217Cl 追加 (I46-D D247)
         return completed.LastOrDefault(r => r.Segment == s.Segment && r.BaseStep == s.BaseStep && r.ThroughStep == s.LastStep) ?? Build(s, null);
     }
 
     /// <summary>261217Cl 追加: 予定の終わりまで観測し、同じ (区間, b, ThroughStep) の結果がまだ無い区間の結果を作る。
     /// 261217Cl 追加 (I30-D D173・I30-P P168): AdvanceUntilBoundary は 1 回に高々 1 区間しか終えないので、最後に観測した区間と最後に発行した結果だけを比べる
-    /// (毎歩呼んでも割り当て無し)。同じ区間・b で ThroughStep が違えば延長の次の版、それ以外は版 1</summary>
+    /// (毎歩呼んでも割り当て無し)。同じ区間・b で ThroughStep が違えば延長の次の版、それ以外は版 1。
+    /// 261217Cl 追加 (I46-D D247): 区間の最後の歩を観測者の内側が観測した後に外側が投げると、失敗の後の Advance(0) が観測していない歩までの版を発行した。
+    /// 最後に観測した区間の最後の歩が実行の最後の観測歩と一致するときだけ発行する</summary>
     void Publish()
     {
         if (Observer.Segments.Count == 0) return;
         var s = Observer.Segments[^1];
-        if (s.LastStep != s.EndStep) return;
+        //if (s.LastStep != s.EndStep) return; // 261217Cl 変更前
+        if (s.LastStep != s.EndStep || s.LastStep != Run.LastObservedStep) return; // 261217Cl 変更 (I46-D D247)
         var previous = completed.Count > 0 ? completed[^1] : null;
         var same = previous is not null && previous.Segment == s.Segment && previous.BaseStep == s.BaseStep;
         if (same && previous!.ThroughStep == s.LastStep) return;

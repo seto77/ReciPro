@@ -110,13 +110,15 @@ internal sealed class MdSession : IDisposable
     long? timelineThroughStep;
     readonly Action<StructuralSample>? beforeStructuralTransfer; // 261217Cl 追加 (I35): 試験用に転記の失敗を注入する口
     readonly Action<long>? beforeFrame; // 261217Cl 追加 (I36): 試験用にフレームの失敗を注入する口 (引数は完成歩)
-    readonly ObservationPlan? observation; // 261217Cl 追加 (A1b)
+    readonly ObservationPlan observation; // 261217Cl 追加 (A1b)。261217Cl 変更 (I46-D D249): 既定もコンストラクタで決める
     IReadOnlyList<ConfigurationView>? configurationViews; // 261217Cl 追加 (A1b): 転記と同時に更新する配置の窓
     static readonly IReadOnlyList<ConfigurationView> NoConfigurations = Array.AsReadOnly(Array.Empty<ConfigurationView>()); // 261217Cl 追加 (A1b)
 
     /// <summary>261217Cl 追加: framesPerSecond・statisticsPerSecond は表示の頻度の上限 (∞ なら毎歩。試験用)。wrapForces・wrapObserver・beforeBuild・beforeStructuralTransfer・beforeFrame は
     /// 試験用に失敗を注入する口 (力場・観測者を包む、区間の結果を作る直前に呼ぶ、構造の標本を時系列へ写す直前に呼ぶ、フレームを作る直前に呼ぶ)。
-    /// 261217Cl 追加 (A1b): observation は観測の条件 (既定 = 計画の nc と既定の間隔・配置の保持。誤りは計算スレッドの初期化の失敗)</summary>
+    /// 261217Cl 追加 (A1b): observation は観測の条件 (既定 = 計画の nc と既定の間隔・配置の保持)。
+    /// 261217Cl 変更 (I46-D D249): 既定の条件の予算の拒否 (ArgumentOutOfRangeException) と nc の違い (ArgumentException) は、原子数分の三重バッファを確保する前にここで投げる
+    /// (変更前は確保の後に計算スレッドの初期化の失敗。nc = 256 なら 6.75 GiB を確保してから拒んだ)</summary>
     //internal MdSession(StandardHeatingPlan plan, double framesPerSecond = 30, double statisticsPerSecond = 2, Func<IForceProvider, IForceProvider>? wrapForces = null,
     //    Func<IStepObserver, IStepObserver>? wrapObserver = null, Action<SegmentSamples>? beforeBuild = null, Action<StructuralSample>? beforeStructuralTransfer = null,
     //    Action<long>? beforeFrame = null) // 261217Cl 変更前
@@ -128,7 +130,10 @@ internal sealed class MdSession : IDisposable
         if (!(framesPerSecond > 0)) throw new ArgumentOutOfRangeException(nameof(framesPerSecond), framesPerSecond, "The frame rate must be positive.");
         if (!(statisticsPerSecond > 0)) throw new ArgumentOutOfRangeException(nameof(statisticsPerSecond), statisticsPerSecond, "The statistics rate must be positive.");
         (this.plan, this.wrapForces, this.wrapObserver, this.beforeBuild, this.beforeStructuralTransfer, this.beforeFrame) = (plan, wrapForces, wrapObserver, beforeBuild, beforeStructuralTransfer, beforeFrame);
-        this.observation = observation; // 261217Cl 追加 (A1b)
+        //this.observation = observation; // 261217Cl 追加 (A1b)、変更前
+        this.observation = observation ?? new ObservationPlan(plan.CellsPerEdge); // 261217Cl 変更 (I46-D D249)
+        if (this.observation.CellsPerEdge != plan.CellsPerEdge)
+            throw new ArgumentException($"The observation has {this.observation.CellsPerEdge} cells per edge, the plan {plan.CellsPerEdge}.", nameof(observation)); // 261217Cl 追加 (I46-D D249)
         frameTicks = double.IsPositiveInfinity(framesPerSecond) ? 0 : (long)(Stopwatch.Frequency / framesPerSecond);
         statisticsTicks = double.IsPositiveInfinity(statisticsPerSecond) ? 0 : (long)(Stopwatch.Frequency / statisticsPerSecond);
         var n = plan.AtomCount;
