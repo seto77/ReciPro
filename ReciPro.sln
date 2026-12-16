@@ -16,6 +16,8 @@ Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Crystallography.OpenGL", "C
 EndProject
 Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "Crystallography.Native", "Crystallography.Native\Crystallography.Native.vcxproj", "{0A6070E5-8843-4C4B-A4ED-4ABC55BFDBDD}"
 EndProject
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "ReciPro.Atomistics", "ReciPro.Atomistics\ReciPro.Atomistics.csproj", "{4FE07B29-4F3A-4CAF-8FCA-DE5AEBEDE73A}"
+EndProject
 Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Solution Items", "Solution Items", "{D7784657-1E02-4C1F-A476-D3BE1F94FA27}"
 	ProjectSection(SolutionItems) = preProject
 		.editorconfig = .editorconfig
@@ -83,6 +85,17 @@ Global
 		{0A6070E5-8843-4C4B-A4ED-4ABC55BFDBDD}.Release|ARM64.ActiveCfg = Release|ARM64
 		{0A6070E5-8843-4C4B-A4ED-4ABC55BFDBDD}.Release|ARM64.Build.0 = Release|ARM64
 		{0A6070E5-8843-4C4B-A4ED-4ABC55BFDBDD}.Release|x64.ActiveCfg = Release|x64
+		{4FE07B29-4F3A-4CAF-8FCA-DE5AEBEDE73A}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{4FE07B29-4F3A-4CAF-8FCA-DE5AEBEDE73A}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{4FE07B29-4F3A-4CAF-8FCA-DE5AEBEDE73A}.Debug|ARM64.ActiveCfg = Debug|Any CPU
+		{4FE07B29-4F3A-4CAF-8FCA-DE5AEBEDE73A}.Debug|ARM64.Build.0 = Debug|Any CPU
+		{4FE07B29-4F3A-4CAF-8FCA-DE5AEBEDE73A}.Debug|x64.ActiveCfg = Debug|Any CPU
+		{4FE07B29-4F3A-4CAF-8FCA-DE5AEBEDE73A}.Debug|x64.Build.0 = Debug|Any CPU
+		{4FE07B29-4F3A-4CAF-8FCA-DE5AEBEDE73A}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{4FE07B29-4F3A-4CAF-8FCA-DE5AEBEDE73A}.Release|Any CPU.Build.0 = Release|Any CPU
+		{4FE07B29-4F3A-4CAF-8FCA-DE5AEBEDE73A}.Release|ARM64.ActiveCfg = Release|Any CPU
+		{4FE07B29-4F3A-4CAF-8FCA-DE5AEBEDE73A}.Release|x64.ActiveCfg = Release|Any CPU
+		{4FE07B29-4F3A-4CAF-8FCA-DE5AEBEDE73A}.Release|x64.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE

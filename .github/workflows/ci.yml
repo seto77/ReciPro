@@ -49,6 +49,13 @@ jobs:
       - name: Build
         run: dotnet build ReciPro\ReciPro.csproj -c Release -p:Platform=x64 --no-restore
 
+      # 261216Cl 追加: MD Sandbox の計算の核 ReciPro.Atomistics (純 .NET、本体からはまだ参照しない) の試験。
+      #   単位・力・積分などの短い独立検査だけを毎回走らせ、長い試験 (Category=LongRunning) は外す。
+      #   本体の restore にこの試験は入らないので、--no-restore / --no-build は付けない
+      - name: Test (ReciPro.Atomistics, managed)
+        timeout-minutes: 3
+        run: dotnet test ReciPro.Atomistics.Tests\ReciPro.Atomistics.Tests.csproj -c Release --filter "Category!=LongRunning" --logger "trx;LogFileName=atomistics-tests.trx" --results-directory TestResults
+
       # 261118Cl 追加 (作者決定 2026-11-18「動力学計算の最小の独立検査を公開の tests にも置く」): Crystallography の xUnit を走らせる
       #   (約 30 秒、6,700 本余り。流束の保存と RK4 参照の独立検査を含む)。native (C++) はここでは組まないので、テストは managed で動く。
       # 261118Cl 変更 (codex2 第 10 回): 揺れて一度だけ落ちた試験の名前が残らなかったので、TRX (失敗名・スタック・出力) を書き、失敗したときも保存する

@@ -1,0 +1,24 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- 261216Cl 新規: MD Sandbox (MDサンドボックス、内部名 MD Simulation) の計算の核。
+       純 .NET の別プロジェクトで、WinForms・OpenTK・Crystallography・MCP を参照しない (画面なしで動き、試験から直接検査できるように)。
+       核の単位は Å・fs・eV・u・K、圧力は eV/Å³ (Model/PhysicalConstants.cs)。
+       Preview の公開までは ReciPro 本体から参照しない (配布物に入らない)。
+       CPU に依らない純 managed の計算なので AnyCPU (x64 と ARM64 のどちらの本体からも読める)。
+       試験: ReciPro.Atomistics.Tests (ReciPro.sln には入れない)。 -->
+  <PropertyGroup>
+    <TargetFramework>net11.0</TargetFramework>
+    <LangVersion>15.0</LangVersion>
+    <Platforms>AnyCPU</Platforms>
+    <PlatformTarget>AnyCPU</PlatformTarget>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <IsPackable>false</IsPackable>
+    <RootNamespace>ReciPro.Atomistics</RootNamespace>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="ReciPro.Atomistics.Tests" />
+  </ItemGroup>
+
+</Project>
