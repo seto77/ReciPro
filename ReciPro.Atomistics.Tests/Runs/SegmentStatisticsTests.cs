@@ -204,6 +204,9 @@ public class SegmentStatisticsTests(Xunit.Abstractions.ITestOutputHelper output)
         Assert.Equal(EstimateIssue.MissingSamples, Mean(new SampleChannel([5001, 5002], [1, 2]), 0, 5002, 250).Issue);
         Assert.Equal(EstimateIssue.MissingSamples, BlockStatistics.Evaluate([gap, missing], m => m[0] * m[1], 0, 40_000, 250).Issue);
         Assert.Equal(EstimateIssue.None, BlockStatistics.Evaluate([gap, Channel(0, 40_000, 10, k => k % 7)], m => m[0] * m[1], 0, 40_000, 250).Issue);
+        // I30-D D172: 完成ブロックが 20 未満でも欠測の理由をそろえる (500 歩・2 ブロックに歩 5・10 だけ)。欠けなければ理由なし
+        Assert.Equal((EstimateStatus.MeanOnly, EstimateIssue.MissingSamples), (Mean(new SampleChannel([5, 10], [1, 2]), 0, 500, 250).Status, Mean(new SampleChannel([5, 10], [1, 2]), 0, 500, 250).Issue));
+        Assert.Equal((EstimateStatus.MeanOnly, EstimateIssue.None), (Mean(Channel(0, 500, 5, k => k % 3), 0, 500, 250).Status, Mean(Channel(0, 500, 5, k => k % 3), 0, 500, 250).Issue));
     }
 
     /// <summary>261217Cl 追加 (I29-D D158・P154): 端数の標本に NaN、または有限の 2 標本 (10³⁰⁸) の和があふれると、値も SE も出さない (Unavailable・NonFiniteValue。
@@ -325,7 +328,9 @@ public class SegmentStatisticsTests(Xunit.Abstractions.ITestOutputHelper output)
 
     /// <summary>261217Cl 追加 (M5b-2a、D154・P150): 既知の直線の H_eff (b = 1,000、傾き 2×10⁻⁷ ps⁻¹、区間 5,003 歩で間隔 5 で割り切れない) の傾き・終点差・時間。
     /// 終点差は最後の歩の累計から (最後の標本 5,000 歩ではない)。標本が 1 つなら傾きは null。
-    /// 261217Cl 追加 (I29-P P159): b = 2⁵⁴ でも同じ (Step − b を long で取る。double にしてから引くと歩が 4 の倍数に丸まる)</summary>
+    /// 261217Cl 追加 (I29-P P159): b = 2⁵⁴ でも同じ (Step − b を long で取る。double にしてから引くと歩が 4 の倍数に丸まる)。
+    /// 261217Cl 追加 (I30-D D177・I30-P P166): 2 標本 (b + 5・b + 10 で累計 5・10、N = 1・ε = 1・Δt = 1,000 fs) の傾きは 1 ps⁻¹・傾き × 時間 10
+    /// (平均の時刻の側だけ double で引くと b = 2⁵⁴ で 0.735 になる)</summary>
     [Theory]
     [InlineData(1000L)]
     [InlineData(1L << 54)]
@@ -337,13 +342,31 @@ public class SegmentStatisticsTests(Xunit.Abstractions.ITestOutputHelper output)
         var samples = new SegmentSamples(RunSegment.HighStatistics, b, baseDrift) { LastStep = b + 5003, LastDriftEv = Drift(5003) };
         for (var k = 5; k <= 5003; k += 5) samples.Thermodynamic.Add(new ThermodynamicSample(b + k, 50, 0, 0, 0, 1, 1, Drift(k)));
         var d = DriftDiagnostic.From(samples, n, epsilon, dt);
-        Near.Relative(5003 * dt / 1000, d.DurationPs, 1e-15, "duration");
-        Near.Relative(slope * 5003 * dt / 1000, d.EndpointPerAtomEpsilon, 1e-9, "endpoint");
+        Near.Relative(5003 * dt / 1000, d.DurationPs!.Value, 1e-15, "duration");
+        Near.Relative(slope * 5003 * dt / 1000, d.EndpointPerAtomEpsilon!.Value, 1e-9, "endpoint");
         Near.Relative(slope, d.SlopePerPs!.Value, 1e-9, "slope");
         Near.Relative(slope * 5003 * dt / 1000, d.SlopeTimesDuration!.Value, 1e-9, "slope × duration");
         var single = new SegmentSamples(RunSegment.LowStatistics, 0, 0) { LastStep = 7, LastDriftEv = 1e-3 };
         single.Thermodynamic.Add(new ThermodynamicSample(5, 50, 0, 0, 0, 1, 1, 5e-4));
         Assert.Equal(new DriftDiagnostic(1e-3 / (n * epsilon), null, null, 7 * dt / 1000), DriftDiagnostic.From(single, n, epsilon, dt));
+        var two = new SegmentSamples(RunSegment.HighStatistics, b, 0) { LastStep = b + 10, LastDriftEv = 10 };
+        two.Thermodynamic.Add(new ThermodynamicSample(b + 5, 50, 0, 0, 0, 1, 1, 5));
+        two.Thermodynamic.Add(new ThermodynamicSample(b + 10, 50, 0, 0, 0, 1, 1, 10));
+        Assert.Equal(new DriftDiagnostic(10, 1, 10, 10), DriftDiagnostic.From(two, 1, 1, 1000));
+    }
+
+    /// <summary>261217Cl 追加 (I30-D D175・I30-P P165): 漂いの診断の非有限は null (Nε のあふれ、終点差のあふれ、有限の傾きと時間の積のあふれ)</summary>
+    [Fact]
+    public void NonFiniteDriftIsNull()
+    {
+        var overflowScale = new SegmentSamples(RunSegment.LowStatistics, 0, 0) { LastStep = 10, LastDriftEv = 1e308 };
+        Assert.Equal(new DriftDiagnostic(null, null, null, 0.01), DriftDiagnostic.From(overflowScale, 2, 1e308, 1));
+        var overflowEndpoint = new SegmentSamples(RunSegment.LowStatistics, 0, -1e308) { LastStep = 10, LastDriftEv = 1e308 };
+        Assert.Null(DriftDiagnostic.From(overflowEndpoint, 1, 1e308, 1).EndpointPerAtomEpsilon);
+        var overflowProduct = new SegmentSamples(RunSegment.LowStatistics, 0, 0) { LastStep = 10, LastDriftEv = 5e307 };
+        overflowProduct.Thermodynamic.Add(new ThermodynamicSample(5, 50, 0, 0, 0, 1, 1, -5e307));
+        overflowProduct.Thermodynamic.Add(new ThermodynamicSample(10, 50, 0, 0, 0, 1, 1, 5e307));
+        Assert.Equal(new DriftDiagnostic(5e307, 1e308, null, 2), DriftDiagnostic.From(overflowProduct, 1, 1, 200));
     }
 
     /// <summary>261217Cl 追加 (M5b-2b、P151): 平衡化の診断。b = 0・最後の歩 10,000 の区間で、窓は (5,000, 10,000] を 7,500 で前後半に分ける
@@ -372,6 +395,52 @@ public class SegmentStatisticsTests(Xunit.Abstractions.ITestOutputHelper output)
         Assert.Equal((7L, (double?)null, (double?)null), (s.WindowSteps, s.TemperatureChange, s.LatticeChange));
         Near.Relative(0.01, s.TemperatureDeviation!.Value, 1e-13, "deviation");
         Assert.False(s.Flagged || s.IsDiagnosable); // 前後半がそろわない: 診断できない (印は立てない)
+        var farOff = new SegmentSamples(RunSegment.HighEquilibration, 100, 0) { LastStep = 107 };
+        farOff.Thermodynamic.Add(new ThermodynamicSample(105, 15, 0, 0, 0, 1, 5.3, 0));
+        var f = EquilibrationDiagnostic.From(farOff, 60);
+        Assert.Equal(-0.75, f.TemperatureDeviation);
+        Assert.False(f.Flagged || f.IsDiagnosable); // I30-D D170・I30-P P163: 標本 1 つの B_T (−75 %) だけで印を立てない
+    }
+
+    /// <summary>261217Cl 追加 (I30-D D170・D171・I30-P P163・P164): 平衡化の診断の境目と非有限。前半 (5,000, 7,500]・後半 (7,500, 10,000] に定数を置く。
+    /// 目標 20 K に 21・19 K はちょうど ±5 % で印なし、1 ulp 外で印あり (100 K に 95・105 K も)。目標と同じ定数列 (35.94 K) は B_T = D_T = 0 ちょうど。
+    /// a は 399/64 → 401/64 Å で D_a = 0.005 ちょうど (印なし)、後半を 1 ulp 増やすと印あり。T・a の NaN は診断できず印なし。値を直接与えた NaN・∞ も同じ</summary>
+    [Fact]
+    public void EquilibrationDiagnosticBoundaries()
+    {
+        static EquilibrationDiagnostic Diagnose(double target, double t1, double t2, double a1 = 5.3, double a2 = 5.3)
+        {
+            var samples = new SegmentSamples(RunSegment.LowEquilibration, 0, 0) { LastStep = 10_000 };
+            for (var k = 5; k <= 10_000; k += 5)
+                samples.Thermodynamic.Add(new ThermodynamicSample(k, k <= 5000 ? 1000 : k <= 7500 ? t1 : t2, 0, 0, 0, 1, k <= 7500 ? a1 : a2, 0));
+            return EquilibrationDiagnostic.From(samples, target);
+        }
+        foreach (var (target, t, deviation) in new[] { (20.0, 21.0, 0.05), (20, 19, -0.05), (100, 105, 0.05), (100, 95, -0.05) })
+        {
+            var d = Diagnose(target, t, t);
+            Assert.Equal((deviation, 0.0, 0.0, true, false), (d.TemperatureDeviation!.Value, d.TemperatureChange!.Value, d.LatticeChange!.Value, d.IsDiagnosable, d.Flagged));
+            var beyond = t > target ? Math.BitIncrement(t) : Math.BitDecrement(t);
+            Assert.True(Diagnose(target, beyond, beyond).Flagged, $"{beyond:R} K against {target} K");
+        }
+        var exact = Diagnose(35.94, 35.94, 35.94);
+        Assert.Equal((0.0, 0.0), (exact.TemperatureDeviation!.Value, exact.TemperatureChange!.Value));
+        // D_T も u の平均の差から: 前半の T が一つおきに 1 ulp 高い (平均の差は ulp の半分。T₀ を足してから引くと丸めで消えるか 1 ulp になる)
+        var up = Math.BitIncrement(35.94);
+        var alternating = new SegmentSamples(RunSegment.LowEquilibration, 0, 0) { LastStep = 10_000 };
+        for (var k = 5; k <= 10_000; k += 5) alternating.Thermodynamic.Add(new ThermodynamicSample(k, k is > 5000 and <= 7500 && k % 10 == 0 ? up : 35.94, 0, 0, 0, 1, 5.3, 0));
+        var sub = EquilibrationDiagnostic.From(alternating, 35.94);
+        Near.Relative(-(up - 35.94) / 2 / 35.94, sub.TemperatureChange!.Value, 1e-12, "sub-ulp T change");
+        Near.Relative((up - 35.94) / 4 / 35.94, sub.TemperatureDeviation!.Value, 1e-12, "sub-ulp deviation");
+        var lattice = Diagnose(20, 20, 20, 399.0 / 64, 401.0 / 64);
+        Assert.Equal((0.005, false), (lattice.LatticeChange!.Value, lattice.Flagged));
+        Assert.True(Diagnose(20, 20, 20, 399.0 / 64, Math.BitIncrement(401.0 / 64)).Flagged);
+        foreach (var d in new[] { Diagnose(20, double.NaN, 20), Diagnose(20, 20, 20, double.NaN), Diagnose(20, 20, 20, -5.3, 5.3), Diagnose(20, 20, 20, -5.3, -5.3) })
+            Assert.False(d.IsDiagnosable || d.Flagged);
+        Assert.Null(Diagnose(20, double.NaN, 20).TemperatureDeviation);
+        Assert.Null(Diagnose(20, 20, 20, -5.3, 5.3).LatticeChange); // ā窓 ≤ 0 (0・負) は分母にしない
+        Assert.Null(Diagnose(20, 20, 20, -5.3, -5.3).LatticeChange);
+        foreach (var v in new[] { double.NaN, double.PositiveInfinity })
+            Assert.False(new EquilibrationDiagnostic(10, 20, v, 0, 0).IsDiagnosable || new EquilibrationDiagnostic(10, 20, 0, 0, v).Flagged);
     }
 
     /// <summary>LongRunning (I28-D D149・I28-P P148): 標準の加熱実験の 40,000 歩の統計区間。ā は低温・高温とも暫定 (2,000 歩の段・20 ブロック、
@@ -419,8 +488,8 @@ public class SegmentStatisticsTests(Xunit.Abstractions.ITestOutputHelper output)
         {
             var d = DriftDiagnostic.From(segments[k], plan.AtomCount, plan.Scale.EpsilonEv, plan.TimeStepFs);
             output.WriteLine($"{segments[k].Segment} drift: {d}");
-            Near.Relative(172.507953, d.DurationPs, 1e-8, "duration");
-            Near.Relative(drift[k].End, d.EndpointPerAtomEpsilon, 1e-5, "endpoint");
+            Near.Relative(172.507953, d.DurationPs!.Value, 1e-8, "duration");
+            Near.Relative(drift[k].End, d.EndpointPerAtomEpsilon!.Value, 1e-5, "endpoint");
             Near.Relative(drift[k].Slope, d.SlopePerPs!.Value, 1e-5, "slope");
             Near.Relative(drift[k].Product, d.SlopeTimesDuration!.Value, 1e-5, "slope × duration");
         }

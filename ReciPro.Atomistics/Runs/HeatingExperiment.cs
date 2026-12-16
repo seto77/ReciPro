@@ -19,7 +19,8 @@ internal sealed class HeatingExperiment
     /// <summary>261217Cl 追加: 実行の識別</summary>
     public Guid RunId { get; } = Guid.NewGuid();
 
-    /// <summary>261217Cl 追加: 実行の核 (進めるのは <see cref="Advance"/> から。直接 TryStep すると結果の発行が遅れる)</summary>
+    /// <summary>261217Cl 追加: 実行の核 (進めるのは <see cref="Advance"/> から。直接 TryStep・AdvanceUntilBoundary すると結果の発行が遅れ、
+    /// 1 回に 2 区間を終えると前の区間の結果を発行しない。I30-D D174: 背景実行もこの型の Advance を通す)</summary>
     public MdRunCore Run { get; }
 
     /// <summary>261217Cl 追加</summary>
@@ -58,16 +59,18 @@ internal sealed class HeatingExperiment
         return completed.LastOrDefault(r => r.Segment == s.Segment && r.BaseStep == s.BaseStep && r.ThroughStep == s.LastStep) ?? Build(s, null);
     }
 
-    /// <summary>261217Cl 追加: 予定の終わりまで観測し、同じ (区間, b, ThroughStep) の結果がまだ無い区間の結果を作る</summary>
+    /// <summary>261217Cl 追加: 予定の終わりまで観測し、同じ (区間, b, ThroughStep) の結果がまだ無い区間の結果を作る。
+    /// 261217Cl 追加 (I30-D D173・I30-P P168): AdvanceUntilBoundary は 1 回に高々 1 区間しか終えないので、最後に観測した区間と最後に発行した結果だけを比べる
+    /// (毎歩呼んでも割り当て無し)。同じ区間・b で ThroughStep が違えば延長の次の版、それ以外は版 1</summary>
     void Publish()
     {
-        foreach (var s in Observer.Segments)
-        {
-            if (s.LastStep != s.EndStep) continue;
-            var same = completed.Where(r => r.Segment == s.Segment && r.BaseStep == s.BaseStep).ToArray();
-            if (same.Any(r => r.ThroughStep == s.LastStep)) continue;
-            completed.Add(Build(s, same.Length + 1));
-        }
+        if (Observer.Segments.Count == 0) return;
+        var s = Observer.Segments[^1];
+        if (s.LastStep != s.EndStep) return;
+        var previous = completed.Count > 0 ? completed[^1] : null;
+        var same = previous is not null && previous.Segment == s.Segment && previous.BaseStep == s.BaseStep;
+        if (same && previous!.ThroughStep == s.LastStep) return;
+        completed.Add(Build(s, same ? previous!.Version + 1 : 1));
     }
 
     /// <summary>261217Cl 追加</summary>

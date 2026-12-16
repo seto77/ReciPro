@@ -32,7 +32,7 @@ internal enum EstimateIssue
 internal readonly record struct Estimate(double? Value, double? StandardError, EstimateStatus Status, long SampleCount, long BlockLengthSteps, long BlockCount,
     long SeThroughStep, double? LagOneCorrelation = null, double? ShortRatio = null, double? LongRatio = null, EstimateIssue Issue = EstimateIssue.None)
 {
-    /// <summary>261217Cl 追加: 採用した段の SE が 0 (定数列・ブロック平均だけが定数の列。比は計算しない)</summary>
+    /// <summary>261217Cl 追加: 採用した段の SE が 0 (定数列・ブロック平均だけが定数の列。分母が 0 の比は計算しない。I30-P P167: LongRatio は 0 になり得る)</summary>
     public bool ZeroVariance => Issue == EstimateIssue.ZeroVariance;
 }
 
@@ -107,9 +107,8 @@ internal static class BlockStatistics
         if (empty) return new Estimate(null, null, EstimateStatus.Unavailable, sampleCount, baseBlockSteps, m0, baseStep);
         var value = finite ? quantity(means) : double.NaN;
         if (!double.IsFinite(value)) return new Estimate(null, null, EstimateStatus.Unavailable, sampleCount, baseBlockSteps, m0, baseStep, Issue: EstimateIssue.NonFiniteValue);
-        if (m0 < MinimumBlocks) return new Estimate(value, null, EstimateStatus.MeanOnly, sampleCount, baseBlockSteps, m0, baseStep);
 
-        // 最小の長さの完成ブロックの和と個数 (列ごと)。各列でブロックの標本数が正でそろうこと
+        // 最小の長さの完成ブロックの和と個数 (列ごと)。各列でブロックの標本数が正でそろうこと (I30-D D172: ブロックが 20 未満でも先に検査し、欠測の理由をそろえる)
         var blocks = checked((int)m0);
         var sums = new double[checked(blocks * c)];
         var counts = new long[checked(blocks * c)];
@@ -131,6 +130,7 @@ internal static class BlockStatistics
                 sums[j * c + k] = accumulators[j].Value;
             }
         }
+        if (m0 < MinimumBlocks) return new Estimate(value, null, EstimateStatus.MeanOnly, sampleCount, baseBlockSteps, m0, baseStep);
         // 段ごとに隣の 2 つを足す。採用する段 = 完成ブロックが 20 以上の最長
         var levels = new List<(double[] Sums, long[] Counts, int Blocks)> { (sums, counts, blocks) };
         while (levels[^1].Blocks / 2 >= MinimumBlocks)

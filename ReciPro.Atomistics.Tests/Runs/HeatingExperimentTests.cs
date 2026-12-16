@@ -5,7 +5,8 @@ namespace ReciPro.Atomistics.Tests.Runs;
 
 /// <summary>261217Cl 追加 (M5b-2a、設計書 §8.12、codex2 I29-D D162〜D164・D169・I29-P P158・P159): 区間の結果の発行と版。区間を終えるごとに 1 つ (待ちで繰り返し呼んでも同じ)、
 /// 延長して終えれば次の版で前の版は不変、加熱の要求の直後は高温の結果を作らない、最後の歩の積分の失敗では終えていない区間の結果を出さない、
-/// 刻み方と途中の結果の取り方で発行の結果が変わらない、同じ条件の 2 回の実行は RunId だけが違う</summary>
+/// 刻み方と途中の結果の取り方で発行の結果が変わらない、同じ条件の 2 回の実行は RunId だけが違う。
+/// 261217Cl 追加 (I30-D D170・I30-P P163): 標本が 1 つの高温の平衡化 (7 歩) は診断できず、印も立てない</summary>
 public class HeatingExperimentTests
 {
     /// <summary>短い区間の条件 (4³、7・13・11 歩)</summary>
@@ -39,6 +40,11 @@ public class HeatingExperimentTests
         Assert.All(x.CompletedResults, r => Assert.Equal((1L, true, x.RunId, 1, 1), (r.Version!.Value, r.IsComplete, r.RunId, r.ObservationVersion, r.StatisticsVersion)));
         Assert.Equal([true, false, true, false], x.CompletedResults.Select(r => r.Equilibration.HasValue));
         Assert.Equal(Small.Thermostat(true).TargetTemperatureK, x.CompletedResults[2].Equilibration!.Value.TargetTemperatureK);
+        foreach (var r in new[] { x.CompletedResults[0], x.CompletedResults[2] })
+        {
+            var e = r.Equilibration!.Value;
+            Assert.True(e.TemperatureDeviation.HasValue && !e.IsDiagnosable && !e.Flagged, $"{r.Segment}: {e}"); // 高温は B_T ≈ −0.74 でも印なし
+        }
         Assert.Same(x.CompletedResults[^1], x.CurrentResult());
     }
 
@@ -79,7 +85,8 @@ public class HeatingExperimentTests
         Assert.NotNull(forces);
     }
 
-    /// <summary>1 歩ずつ (途中の結果を毎回作る) と 1 回で進めた実行で、発行した結果が RunId を除いて同じ。同じ条件の 2 回の実行の RunId は違う</summary>
+    /// <summary>1 歩ずつ (途中の結果を毎回作る) と 1 回で進めた実行で、発行した結果が RunId を除いて同じ。同じ条件の 2 回の実行の RunId は違う。
+    /// 261217Cl 追加 (I30-D D176): 失敗・0 歩の繰り返しで止まらないよう、毎回の理由と進んだ歩を検査し、結果全体を RunId だけ消して比べる</summary>
     [Fact]
     public void ResultsDoNotDependOnChunkingOrDisplay()
     {
@@ -87,11 +94,14 @@ public class HeatingExperimentTests
         foreach (var (x, budget, display) in new[] { (a, 1L, true), (b, long.MaxValue, false) })
             while (x.Run.Phase != HeatingPhase.Completed)
             {
-                if (x.Advance(budget).Reason == AdvanceStopReason.AwaitingHeating) x.Heat();
+                var r = x.Advance(budget);
+                Assert.NotEqual(AdvanceStopReason.Faulted, r.Reason);
+                if (r.Reason == AdvanceStopReason.AwaitingHeating) x.Heat();
+                else Assert.True(r.AdvancedSteps > 0, $"{r}");
                 if (display) _ = x.CurrentResult();
             }
         Assert.NotEqual(a.RunId, b.RunId);
-        Assert.Equal(a.CompletedResults.Select(Values), b.CompletedResults.Select(Values));
+        Assert.Equal(a.CompletedResults.Select(r => r with { RunId = Guid.Empty }), b.CompletedResults.Select(r => r with { RunId = Guid.Empty }));
         Assert.Equal(4, a.CompletedResults.Count);
     }
 }
