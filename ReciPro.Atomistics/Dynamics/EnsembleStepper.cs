@@ -47,6 +47,9 @@ public sealed class EnsembleStepper
     /// 悪条件のセルでは H′ = s·H の行列式が s³V から 10⁻⁵ ほどずれ、膨張を求めたのに体積が減る例がある (P71 の反例)。通常のセルでは数 u</summary>
     internal const double CellVolumeTolerance = 1e-12;
 
+    /// <summary>261216Cl 追加 (I21-D D73): 伸縮で 1/s 倍した速度から求めた Kʰ′ と Kʰ/s² の相対差の上限 (熱浴の <see cref="ThermostatRescaleTolerance"/> と同じ値)</summary>
+    internal const double RescaleTolerance = 1e-10;
+
     /// <summary>261216Cl 追加 (M2c): 1 回の折り返しで格子ベクトルを引き直す回数の上限 (悪条件のセルで遠い座標は 1 回では収まらない。無条件に繰り返すと面の上で往復して終わらない。I13-P P29)</summary>
     internal const int MaxWrapPasses = 4;
 
@@ -302,6 +305,8 @@ public sealed class EnsembleStepper
                     throw new ForceEvaluationException(ForceFailureKind.NonFiniteResult, i, -1, FirstNonFinite(current.Fx[i], current.Fy[i], current.Fz[i]), $"Initial force on atom {i} (eV/A) is not finite.");
             //if (!SetScalars(current, result, kinetic, 0, out var problem)) throw new ArgumentException($"Initial state is not valid: {problem}", nameof(positionsA)); // 261216Cl 変更前 (I14-D D28)
             if (!SetScalars(current, result, kinetic, 0, out var problem, out var invalid)) throw new ArgumentException($"Initial state is not valid: {problem} ({invalid}).", nameof(positionsA));
+            // 261216Cl 追加 (I21-D D72): 公開する有効エネルギー E + P₀V − Q_T − Q_P そのものの有限性 (E と P₀V が別々に有限でも和はあふれうる)。近接リストを確定する前に
+            if (!double.IsFinite(EffectiveEnergyEv)) throw new ArgumentException($"Initial effective energy (E + P0 V) is not finite ({EffectiveEnergyEv} eV).", nameof(barostat));
             if (owns)
             {
                 neighbors!.Commit();
@@ -318,7 +323,11 @@ public sealed class EnsembleStepper
     /// 数値の異常 (力場の <see cref="ForceEvaluationException"/>・非有限・像のあふれ・熱浴の倍率が定まらない) は false と failure を返し、完成状態・近接リスト・Step は n のまま (もう一度呼べば同じ n からやり直す)。
     /// 261216Cl 追加 (M3): 熱浴の乱数・仕事も n のまま (試行の側で引いた分は捨てる)。<see cref="SetThermostat"/> で要求した条件は確定せず要求のまま残る。
     /// それ以外の例外 (近接リストの幅の ArgumentException・対の数の上限の InvalidOperationException・力場の能力と結果の食い違い・手順の誤りなど) は、
-    /// この試行で準備した近接リストを Discard してから投げ直す (完成状態は n のまま。I13-D D20: 実装の誤りを数値の異常に見せない)</summary>
+    /// この試行で準備した近接リストを Discard してから投げ直す (完成状態は n のまま。I13-D D20: 実装の誤りを数値の異常に見せない)。
+    /// 261216Cl 追加 (M4、I21-D D78): 圧力浴が有効なら、失敗した歩はセル・圧力浴の乱数 (系列 2、予備の正規乱数も)・圧力浴の仕事 Q_P・有効エネルギーの漂いの累計・確定した圧力浴の条件も n のまま
+    /// (<see cref="SetBarostat"/>・<see cref="SetBaths"/> で要求した条件は要求のまま残る)。縮んだセルが力場・近接リストの幅に足りないことは段 7 の数値の失敗
+    /// (<see cref="StepFailureKind.CellTooSmallForForces"/>・<see cref="StepFailureKind.CellTooSmallForNeighborList"/>) で、近接リストの引数・容量・skin の余裕の例外とは分ける
+    /// (作り直した直後の skin の余裕の不足は、まだ近接リストの ArgumentException のまま投げ直す。M4c で数値の失敗にする。I21-D D74・I21-P P82)</summary>
     public bool TryAdvance([NotNullWhen(false)] out StepFailure? failure)
     {
         // 261216Cl 追加 (I14-D D30): 再入を拒む (力場の評価の中から呼ぶと、内側の確定で完成状態と試行が同じ組になり、次の失敗で完成状態が壊れる)
@@ -490,12 +499,31 @@ public sealed class EnsembleStepper
         {
             if (!double.IsFinite(kineticHalfAfter))
                 return Fail(out failure, attempted, StepStage.Drift, StepFailureKind.NonFiniteState, -1, kineticHalfAfter, "Kinetic energy (eV) after the cell scaling became non-finite.");
+            // 261216Cl 追加 (I21-D D73): 1/s 倍した速度から求めた Kʰ′ が Kʰ/s² と合うか (速度の二乗が非正規数に入ると K が正規数でも精度を失う。M3 の Rescaled と同じ理由)。
+            // Kʰ = Kʰ′ = 0 は許す (半キックで速度が 0 になりうる)
+            var kineticHalfExpected = kineticHalf / scale / scale;
+            if (!(Math.Abs(kineticHalfAfter - kineticHalfExpected) <= RescaleTolerance * Math.Max(kineticHalfAfter, kineticHalfExpected)))
+                return Fail(out failure, attempted, StepStage.Drift, StepFailureKind.CellUpdateFailed, -1, kineticHalfAfter,
+                    $"Kinetic energy after the cell scaling is {kineticHalfAfter} eV from the velocities, but {kineticHalfExpected} eV (K/s^2 with s = {scale}) was intended.");
             // 7 (前半). 縮んだセルの幅: 力場・近接リストの ArgumentException (ほかの誤りと区別できない) になる前に数値の失敗として報告する (I20-D D63)。
-            // 折り返した原子の分率の計算値は [−band, 1 + band] にある (Wrap と力場は同じ B·r の式) ので、上限 1 + band で判定してよい (Fits は単調)
-            if (interactionRange is { } range && !RoundingImage.Fits(newCell, range, 1 + band))
+            // 折り返した原子の分率の計算値は [−band, 1 + band] にある (Wrap と力場は同じ B·r の式) ので、上限 1 + band で判定してよい (Fits は単調)。
+            // 261216Cl 追加 (I21-D D75): 上限で通らなければ、実際の分率の最大 (力場と同じ式・同じ順) で判定し直す (上限は十分条件で、元のセルで通っていた計算を倍率 1 で止めうる)
+            var atomFractionalMax = 1 + band;
+            if (!((interactionRange is not { } r0 || RoundingImage.Fits(newCell, r0, atomFractionalMax)) && (neighbors is null || RoundingImage.Fits(newCell, neighbors.ListRadiusA, atomFractionalMax))))
+            {
+                atomFractionalMax = 0;
+                for (var i = 0; i < n; i++)
+                {
+                    var f = inverse * new Vec3d(tx[i], ty[i], tz[i]);
+                    atomFractionalMax = Math.Max(atomFractionalMax, Math.Max(Math.Abs(f.X), Math.Max(Math.Abs(f.Y), Math.Abs(f.Z))));
+                }
+            }
+            //if (interactionRange is { } range && !RoundingImage.Fits(newCell, range, 1 + band)) // 261216Cl 変更前 (I21-D D75)
+            if (interactionRange is { } range && !RoundingImage.Fits(newCell, range, atomFractionalMax))
                 return Fail(out failure, attempted, StepStage.Neighbors, StepFailureKind.CellTooSmallForForces, -1, range,
                     $"Scaled cell (smallest plane spacing at least {newCell.SafeMinHeightA} A) is too small for the force range {range} A.");
-            if (neighbors is not null && !RoundingImage.Fits(newCell, neighbors.ListRadiusA, 1 + band))
+            //if (neighbors is not null && !RoundingImage.Fits(newCell, neighbors.ListRadiusA, 1 + band)) // 261216Cl 変更前 (I21-D D75)
+            if (neighbors is not null && !RoundingImage.Fits(newCell, neighbors.ListRadiusA, atomFractionalMax))
                 return Fail(out failure, attempted, StepStage.Neighbors, StepFailureKind.CellTooSmallForNeighborList, -1, neighbors.ListRadiusA,
                     $"Scaled cell (smallest plane spacing at least {newCell.SafeMinHeightA} A) is too small for the neighbor list radius {neighbors.ListRadiusA} A (cutoff plus skin).");
         }

@@ -72,7 +72,13 @@ public class ScrBarostatTests
         Assert.Equal(ProposalStatus.Undefined, ScrBarostat.Propose(2, 0, 1, 1, 0, 0, out _, out var invalid));
         Assert.Equal(0.0, invalid);
         Assert.Equal(ProposalStatus.Undefined, ScrBarostat.Propose(2, 1, 1, 0, 0, 0, out _, out _));
-        Assert.Equal(ProposalStatus.Undefined, ScrBarostat.Propose(double.NaN, 1, 1, 1, 0, 0, out _, out _));
+        //Assert.Equal(ProposalStatus.Undefined, ScrBarostat.Propose(double.NaN, 1, 1, 1, 0, 0, out _, out _)); // 261216Cl 変更前 (I21-D D76・I21-P P83)
+        Assert.Equal(ProposalStatus.NonFinite, ScrBarostat.Propose(double.NaN, 1, 1, 1, 0, 0, out _, out invalid)); // 261216Cl 変更 (I21): 非有限の係数は NonFinite
+        Assert.True(double.IsNaN(invalid));
+        Assert.Equal(ProposalStatus.NonFinite, ScrBarostat.Propose(2, 1, double.PositiveInfinity, 1, 0, 0, out _, out invalid)); // κΔt があふれた a
+        Assert.Equal(double.PositiveInfinity, invalid);
+        Assert.Equal(ProposalStatus.Undefined, ScrBarostat.Propose(2, 1, 0, 1, 0, 0, out _, out invalid)); // 4τ_p があふれて 0 に落ちた a
+        Assert.Equal(0.0, invalid);
         Assert.Equal(ProposalStatus.NonFinite, ScrBarostat.Propose(2, 1, 1, 1, double.PositiveInfinity, 0, out _, out invalid));
         Assert.Equal(double.PositiveInfinity, invalid);
         Assert.Equal(ProposalStatus.NonFinite, ScrBarostat.Propose(2, 1, 1e300, 1, 1e300, 0, out _, out invalid)); // Δy = ∞
@@ -83,6 +89,15 @@ public class ScrBarostatTests
         Assert.Equal(0.0, invalid);
         Assert.Equal(ProposalStatus.NonFinite, ScrBarostat.Propose(2, 1, 1, 1, 0, 1e300, out _, out invalid)); // V′ = (1e300)² = ∞
         Assert.Equal(double.PositiveInfinity, invalid);
+    }
+
+    /// <summary>261216Cl 追加 (I21-D D77・I21-P P81): 提案の体積は y′ = y + Δy の二乗 (y²s³ ではない)。y = 3、Δy = −3 + 2⁻⁵¹ では y′ = 2⁻⁵¹ が正確で V′ = 2⁻¹⁰²、
+    /// 1 + Δy/y を経る y²s³ は 44 % ずれる (変異 volume_from_scale)</summary>
+    [Fact]
+    public void ProposalVolumeUsesTheUpdatedSquareRoot()
+    {
+        Assert.Equal(ProposalStatus.Valid, ScrBarostat.Propose(3, 1, 0.5, 1, 0, Math.BitIncrement(-3.0), out var proposal, out _));
+        Assert.Equal(Math.ScaleB(1.0, -102), proposal.VolumeA3);
     }
 
     /// <summary>条件の検査 (P₀ は有限なら 0・負も可、τ_p と κ は正で有限) と GPa との往復 (κ の換算の向きを取り違えない。I20-D D61)</summary>

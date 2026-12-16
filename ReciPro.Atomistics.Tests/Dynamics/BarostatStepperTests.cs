@@ -53,8 +53,17 @@ public class BarostatStepperTests(Xunit.Abstractions.ITestOutputHelper output)
             Assert.True(s.TryAdvance(out var failure), failure?.Message);
     }
 
-    static double[] State(EnsembleStepper s) => [.. s.X, .. s.Y, .. s.Z, .. s.Vx, .. s.Vy, .. s.Vz, .. s.Fx, s.KineticEv, s.PotentialEv, s.ThermostatWorkEv, s.BarostatWorkEv,
-        s.EffectiveEnergyDriftEv, s.Cell.VolumeA3, s.Cell.H.M00];
+    //static double[] State(EnsembleStepper s) => [.. s.X, .. s.Y, .. s.Z, .. s.Vx, .. s.Vy, .. s.Vz, .. s.Fx, s.KineticEv, s.PotentialEv, s.ThermostatWorkEv, s.BarostatWorkEv,
+    //    s.EffectiveEnergyDriftEv, s.Cell.VolumeA3, s.Cell.H.M00]; // 261216Cl 変更前 (I21-D D78)
+    static double[] State(EnsembleStepper s) => [.. s.X, .. s.Y, .. s.Z, .. s.Vx, .. s.Vy, .. s.Vz, .. s.Fx, .. s.Fy, .. s.Fz, .. Images(s.ImageX), .. Images(s.ImageY), .. Images(s.ImageZ),
+        s.KineticEv, s.PotentialEv, s.VirialEv ?? double.NaN, s.PressureEvPerA3 ?? double.NaN, s.ThermostatWorkEv, s.BarostatWorkEv, s.EffectiveEnergyDriftEv, s.Cell.VolumeA3, s.Cell.H.M00]; // 261216Cl 変更 (I21-D D78)
+
+    static double[] Images(ReadOnlySpan<int> images) // 261216Cl 追加 (I21-D D78)
+    {
+        var result = new double[images.Length];
+        for (var i = 0; i < images.Length; i++) result[i] = images[i];
+        return result;
+    }
 
     /// <summary>codex2 I20-P P72 (mpmath 70 桁) と I20-D D68 (十進 62 桁) の独立な二原子の 1 歩。seed 14 は膨張して両方の系列に予備の正規乱数が残り、seed 261216 は収縮する。
     /// 2 つの尺度 (σ = ε = m = 1 と Ar) で。seed 14 は近接リストあり (セルが変わるので作り直す)、261216 は全対</summary>
@@ -405,6 +414,90 @@ public class BarostatStepperTests(Xunit.Abstractions.ITestOutputHelper output)
             thermostat: new ThermostatConditions(300, 100), randomSeed: 261216, barostat: new BarostatConditions(pressure, 100, kappa));
     }
 
+    /// <summary>261216Cl 追加 (I21-D D72・I21-P P78): 歩 0 の有効エネルギー E + P₀V が非有限なら構築を拒み、近接リストを確定しない (P₀V⁰ = 4·10³⁰⁵·512 があふれる)。
+    /// 同じリストは正常な条件でそのまま使える</summary>
+    [Fact]
+    public void InitialEffectiveEnergyMustBeFinite()
+    {
+        var lj = new LennardJonesTS(Unit);
+        var list = new VerletList(lj.CutoffA, 0.3);
+        var cell = Cell.Create(Matrix3d.Diagonal(8, 8, 8));
+        Vec3d[] r = [new(2, 0, 0), new(3.2, 0, 0)], v = [new(0.5, 0, 0), new(-0.5, 0, 0)];
+        EnsembleStepper Make(BarostatConditions barostat) => new(lj, cell, r, v, [1, 1], 0.002, list, thermostat: Thermostat(Unit), randomSeed: 261216, barostat: barostat);
+        Assert.Throws<ArgumentException>(() => Make(Barostat(Unit, 4e305, 0.002, 5e-307)));
+        Assert.Equal(0, list.Generation);
+        Assert.False(list.HasList);
+        var s = Make(Barostat(Unit));
+        Assert.Equal(1, list.Generation);
+        Assert.True(double.IsFinite(s.EffectiveEnergyEv));
+    }
+
+    /// <summary>261216Cl 追加 (I21-D D72・D78・I21-P P79): 有限の H_eff (P₀V = −1.64·10³⁰⁸ eV) から始めた歩で、膨らんだ V′ の P₀V′ だけがあふれる (g・Δy・ΔQ_P は κ が小さく有限)。
+    /// 段 11 で失敗し、新しく要求した条件は要求のまま、確定した条件・セル・両系列・両仕事・累計は n のまま (変異 effective_guard_without_pv)</summary>
+    [Fact]
+    public void EffectiveEnergyOverflowFromPressureVolumeDoesNotCommit()
+    {
+        var s = TwoAtoms(Unit, 261216, verlet: true);
+        Advance(s, 1);
+        var (committed, cell, thermostatRandom, barostatRandom, state) = (s.Barostat, s.Cell, s.ThermostatRandomState, s.BarostatRandomState, State(s));
+        var requested = Barostat(Unit, -3.2e305, 0.002, 5e-307);
+        s.SetBarostat(requested);
+        Assert.False(s.TryAdvance(out var failure));
+        output.WriteLine(failure.Message);
+        Assert.Equal((StepStage.Check, StepFailureKind.NonFiniteState), (failure.Stage, failure.Kind));
+        Assert.Same(committed, s.Barostat);
+        Assert.Same(requested, s.RequestedBarostat);
+        Assert.Same(cell, s.Cell);
+        Assert.Equal((thermostatRandom, barostatRandom), (s.ThermostatRandomState, s.BarostatRandomState));
+        Assert.Equal(state, State(s));
+        Assert.Equal(1, s.Step);
+    }
+
+    /// <summary>261216Cl 追加 (I21-D D75): 辺 5(1 + 1.03·10⁻¹²) Å のセルは r_c = 2.5 に、分率の上限 1 + band では足りないが実際の分率 (≤ 0.45) では足りる。
+    /// 倍率が 1 に丸まる NPT (κ = 10⁻¹⁰⁰) の歩は、上限で落ちたら実際の分率で判定し直して成功する (NVT で通る計算を止めない)</summary>
+    [Fact]
+    public void WidthIsRecheckedWithTheActualFractions()
+    {
+        var length = 5 * (1 + 1.03e-12);
+        var cell = Cell.Create(Matrix3d.Diagonal(length, length, length));
+        Assert.True(RoundingImage.Fits(cell, 2.5, 0.5));
+        Assert.False(RoundingImage.Fits(cell, 2.5, 1));
+        var s = new EnsembleStepper(new LennardJonesTS(Unit), cell, [new(1, 0, 0), new(2.2, 0, 0)], [new(0.001, 0, 0), new(-0.001, 0, 0)], [40, 40], 1,
+            thermostat: new ThermostatConditions(300, 100), randomSeed: 261216, barostat: new BarostatConditions(0, 1, 1e-100));
+        Advance(s, 3);
+        Assert.Equal(length, s.Cell.H.M00);
+    }
+
+    /// <summary>力の無い二原子 (x = x₀・x₁、y = z = 0、辺 10 Å) の NPT</summary>
+    static EnsembleStepper Free(double mass, double speed, bool alongY, double x0, double x1, double dt, double tauT, BarostatConditions barostat)
+    {
+        var cell = Cell.Create(Matrix3d.Diagonal(10, 10, 10));
+        Vec3d[] v = alongY ? [new(0, speed, 0), new(0, -speed, 0)] : [new(speed, 0, 0), new(-speed, 0, 0)];
+        return new EnsembleStepper(new FreeParticles(), cell, [new(x0, 0, 0), new(x1, 0, 0)], v, [mass, mass], dt,
+            thermostat: new ThermostatConditions(300, tauT), randomSeed: 261216, barostat: barostat);
+    }
+
+    /// <summary>261216Cl 追加 (I21-D D73・I21-P P80): 伸縮の後の Kʰ′ は 1/s 倍した速度から求め、段 6 で確かめる。
+    /// (a) 速度の二乗が非正規数 (質量 2¹⁰⁰⁰ u、v = ±2⁻⁵³⁷ Å/fs、P₀ = 0.3 で縮む) では Kʰ′ が Kʰ/s² から約 20 % ずれる → CellUpdateFailed。
+    /// (b) 縮めた速度 ±10¹⁵⁴/s の二乗があふれる → NonFiniteState (Kʰ/s² で済ませると段 9 まで進む。変異 kinetic_half_after_formula)。どちらも n のまま</summary>
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void RescaledKineticEnergyIsCheckedAtTheDrift(bool overflow)
+    {
+        var s = overflow
+            ? Free(1e-306, 1e154, alongY: true, 2, 3.2, 1e-154, 100, new BarostatConditions(8.2, 1e-154, 1))
+            : Free(Math.ScaleB(1.0, 1000), Math.ScaleB(1.0, -537), alongY: false, 1, 4, 1, 1e80, new BarostatConditions(0.3, 1, 1));
+        var (cell, random, state) = (s.Cell, s.BarostatRandomState, State(s));
+        Assert.False(s.TryAdvance(out var failure));
+        output.WriteLine(failure.Message);
+        Assert.Equal((StepStage.Drift, overflow ? StepFailureKind.NonFiniteState : StepFailureKind.CellUpdateFailed), (failure.Stage, failure.Kind));
+        Assert.Equal(overflow, !double.IsFinite(failure.Value));
+        Assert.Same(cell, s.Cell);
+        Assert.Equal(random, s.BarostatRandomState);
+        Assert.Equal(state, State(s));
+    }
+
     /// <summary>261216Cl 追加 (M4、変異試験の生き残り force_input_old_cell・wrap_old_cell): 膨らむ歩では、面のすぐ内側 (分率 1 − 10⁻¹⁰) の原子も
     /// 新しいセルの同じ分率に残る (古いセルで折り返すと 1/s を越えて隣の像へ移る)。力場は新しいセルを受け取る</summary>
     [Fact]
@@ -593,7 +686,7 @@ public class BarostatStepperTests(Xunit.Abstractions.ITestOutputHelper output)
             means[1][series] = p / steps / pressure;
             means[2][series] = kk / steps / kTheory;
             means[3][series] = inv / steps / invTheory;
-            means[4][series] = second / steps / (sdV * sdV);
+            means[4][series] = second / steps / (sdV * sdV); // 理論の平均 V_theory のまわりの二次モーメント ⟨(V − V_theory)²⟩/Var_theory (261216Cl 追加 (I21-P P84) の注記)
         }
         var covariance = (sumKV / count - sumK / count * (sumV / count)) / (sdK * sdV);
         string[] names = ["<V>/(Nθ/P₀)", "<P>/P₀", "<K>/(fθ/2)", "(N−1)θ<1/V>/P₀", "<(V−Nθ/P₀)²>/(N(θ/P₀)²)"];

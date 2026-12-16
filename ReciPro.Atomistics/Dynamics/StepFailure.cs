@@ -46,7 +46,9 @@ public enum StepFailureKind
     /// <summary>261216Cl 追加 (M4): 圧力浴の体積の提案が定まらない (段 5): 係数が 0 (目標温度・τ_p・κ・Δt の組で a・b が 0 に落ちた)、y′ = √V + Δy ≤ 0、倍率 s・体積が 0 に落ちた。
     /// Value にその値。非有限なら <see cref="NonFiniteState"/>。乱数は引き直さない (同じ n からやり直せば同じ失敗になる)</summary>
     BarostatUndefined,
-    /// <summary>261216Cl 追加 (M4): 伸縮したセルを作れない、または作ったセルの体積が提案 V′ = (y + Δy)² と相対 10⁻¹² より大きく違う (悪条件のセルの行列式。codex2 I20-P P71)、3V′ が非有限 (段 6)。Value にセルの体積 (作れなければ倍率)</summary>
+    // /// <summary>261216Cl 追加 (M4): 伸縮したセルを作れない、または作ったセルの体積が提案 V′ = (y + Δy)² と相対 10⁻¹² より大きく違う (悪条件のセルの行列式。codex2 I20-P P71)、3V′ が非有限 (段 6)。Value にセルの体積 (作れなければ倍率)</summary> // 261216Cl 変更前 (I21-D D73)
+    /// <summary>261216Cl 追加 (M4): 伸縮したセルを作れない、または作ったセルの体積が提案 V′ = (y + Δy)² と相対 10⁻¹² より大きく違う (悪条件のセルの行列式、Δy/y が −1 に近い。codex2 I20-P P71・I21-P P81)、3V′ が非有限 (段 6)。
+    /// Value にセルの体積 (作れなければ倍率)。261216Cl 追加 (I21-D D73): 1/s 倍した速度から求めた Kʰ′ が Kʰ/s² と相対 10⁻¹⁰ より大きく違う (速度の二乗が非正規数に入った) ときも。Value に Kʰ′</summary>
     CellUpdateFailed,
     /// <summary>261216Cl 追加 (M4): 縮んだセルの幅が力場の届く距離に足りない (段 7。Value にその距離 Å)。最小像の条件 (<see cref="Model.RoundingImage"/>) で判定する</summary>
     CellTooSmallForForces,

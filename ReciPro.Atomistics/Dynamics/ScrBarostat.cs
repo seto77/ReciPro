@@ -76,18 +76,29 @@ internal static class ScrBarostat
     public static double Drive(double sqrtVolume, double volume, double pressure, double targetPressure, double theta)
         => 2 * sqrtVolume * (pressure - targetPressure + theta / (2 * volume));
 
-    /// <summary>261216Cl 追加 (M4): 段 5 の提案。検査の順 (codex2 I20-P P69): (1) θ・a・b・y が正で有限、(2) g・Δy が有限、(3) y′ &gt; 0 かつ Δy/y &gt; −1、(4) Δℓ・s・1/s・V′ が正で有限。
+    // /// <summary>261216Cl 追加 (M4): 段 5 の提案。検査の順 (codex2 I20-P P69): (1) θ・a・b・y が正で有限、(2) g・Δy が有限、(3) y′ &gt; 0 かつ Δy/y &gt; −1、(4) Δℓ・s・1/s・V′ が正で有限。 // 261216Cl 変更前 (I21-D D76・I21-P P83)
+    /// <summary>261216Cl 追加 (M4): 段 5 の提案。検査の順 (codex2 I20-P P69): (1) θ・a・b・y が有限 (非有限は NonFinite) で正 (0 以下は Undefined。261216Cl 変更 (I21-D D76・I21-P P83))、
+    /// (2) g・Δy が有限、(3) y′ &gt; 0 かつ Δy/y &gt; −1、(4) Δℓ・s・V′ が有限、s・V′ が正で 1/s が有限 (Δℓ は縮めば負、体積が変わらなければ 0)。
     /// 失敗しても乱数を引き直さない (遷移の分布を変え、原因を隠すため。I20-D D66)。invalid は異常な値そのもの</summary>
     public static ProposalStatus Propose(double sqrtVolume, double theta, double a, double b, double drive, double noise, out CellScaleProposal proposal, out double invalid)
     {
         proposal = default;
-        bool undefined;
-        (invalid, undefined) =!(double.IsFinite(theta) && theta > 0) ? (theta, true)
-            : !(double.IsFinite(a) && a > 0) ? (a, true)
-            : !(double.IsFinite(b) && b > 0) ? (b, true)
-            : !(double.IsFinite(sqrtVolume) && sqrtVolume > 0) ? (sqrtVolume, true)
-            : (0.0, false);
-        if (undefined) return ProposalStatus.Undefined;
+        //bool undefined; // 261216Cl 変更前 (I21-D D76・I21-P P83: 非有限の係数も Undefined にしていた)
+        //(invalid, undefined) =!(double.IsFinite(theta) && theta > 0) ? (theta, true)
+        //    : !(double.IsFinite(a) && a > 0) ? (a, true)
+        //    : !(double.IsFinite(b) && b > 0) ? (b, true)
+        //    : !(double.IsFinite(sqrtVolume) && sqrtVolume > 0) ? (sqrtVolume, true)
+        //    : (0.0, false);
+        //if (undefined) return ProposalStatus.Undefined;
+        // 261216Cl 変更 (I21-D D76・I21-P P83): 最初に非有限・0 以下になった係数で分ける (κΔt や 4τ_p の積があふれた a = ∞ は NonFinite、0 に落ちた a は Undefined)
+        foreach (var value in (ReadOnlySpan<double>)[theta, a, b, sqrtVolume])
+        {
+            if (!double.IsFinite(value) || value <= 0)
+            {
+                invalid = value;
+                return double.IsFinite(value) ? ProposalStatus.Undefined : ProposalStatus.NonFinite;
+            }
+        }
         var change = a * drive + b * noise;
         if (!double.IsFinite(drive) || !double.IsFinite(change))
         {
