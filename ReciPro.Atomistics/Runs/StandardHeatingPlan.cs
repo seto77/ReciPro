@@ -71,7 +71,8 @@ public sealed record StandardHeatingPlan
 
     /// <summary>261217Cl 追加: 既定は M4d の標準実験 (Ar、5³ = 500 原子、T* 0.30 → 0.50、P* 0.10、Δt* 0.002、τ_T* 0.5、τ_p* 2、κ* 0.02、r_c 2.5σ、skin 0.3σ、
     /// 停止 0.70σ、移動 0.15σ、seed 261216、平衡化 10,000 歩・統計 40,000 歩・延長 20,000 歩)。scale の null は Ar。
-    /// 値の範囲の誤りは ArgumentOutOfRangeException、歩数の合計が long を超えれば OverflowException (どちらも積分器を作る前)</summary>
+    /// 値の範囲の誤りは ArgumentOutOfRangeException、歩数の合計が long を超えれば OverflowException (どちらも積分器を作る前)。
+    /// 261217Cl 追加 (I27-D D125・P123): 換算した物理単位の値 (格子定数・skin・移動の上限・カットオフ・刻み・両方の熱浴・圧力浴) も正で有限か検査する。高温は低温より高い (P128)</summary>
     public StandardHeatingPlan(LennardJonesScale? scale = null, int cellsPerEdge = 5, double latticeConstantInSigma = StaticLatticeConstantInSigma,
         double lowTemperature = 0.30, double highTemperature = 0.50, double pressure = 0.10, double timeStep = 0.002, double thermostatTimeConstant = 0.5,
         double barostatTimeConstant = 2, double compressibility = 0.02, double cutoffInSigma = 2.5, double skinInSigma = 0.3,
@@ -86,12 +87,13 @@ public sealed record StandardHeatingPlan
         Positive(latticeConstantInSigma, nameof(latticeConstantInSigma));
         Positive(lowTemperature, nameof(lowTemperature));
         Positive(highTemperature, nameof(highTemperature));
+        if (!(highTemperature > lowTemperature)) throw new ArgumentOutOfRangeException(nameof(highTemperature), highTemperature, "The heating experiment needs a higher second temperature."); // 261217Cl 追加 (I27-P P128): 冷却は区間の名前を一般化する段で
         if (!double.IsFinite(pressure)) throw new ArgumentOutOfRangeException(nameof(pressure), pressure, "Pressure must be finite.");
         Positive(timeStep, nameof(timeStep));
         Positive(thermostatTimeConstant, nameof(thermostatTimeConstant));
         Positive(barostatTimeConstant, nameof(barostatTimeConstant));
         Positive(compressibility, nameof(compressibility));
-        Positive(cutoffInSigma, nameof(cutoffInSigma));
+        if (!(double.IsFinite(cutoffInSigma) && cutoffInSigma > 1)) throw new ArgumentOutOfRangeException(nameof(cutoffInSigma), cutoffInSigma, "Cutoff must be finite and larger than sigma."); // I27-D D125: LJ と同じ
         Positive(skinInSigma, nameof(skinInSigma));
         if (!(stopDistanceInSigma >= LennardJonesTS.OverlapDistanceInSigma && stopDistanceInSigma < cutoffInSigma))
             throw new ArgumentOutOfRangeException(nameof(stopDistanceInSigma), stopDistanceInSigma, $"Stop distance must be at least {LennardJonesTS.OverlapDistanceInSigma} sigma and below the cutoff.");
@@ -106,6 +108,18 @@ public sealed record StandardHeatingPlan
         (ThermostatTimeConstant, BarostatTimeConstant, Compressibility, CutoffInSigma, SkinInSigma) = (thermostatTimeConstant, barostatTimeConstant, compressibility, cutoffInSigma, skinInSigma);
         (StopDistanceInSigma, MaxDriftInSigma, Seed) = (stopDistanceInSigma, maxDriftInSigma, seed);
         (EquilibrationSteps, StatisticsSteps, ExtensionSteps) = (equilibrationSteps, statisticsSteps, extensionSteps);
+
+        // 261217Cl 追加 (I27-D D125): 物理単位へ換算した値も検査する (換算で +∞ になった移動の上限は守りを外し、高温の熱浴は Heat で初めて拒まれていた)。
+        // セルの幅と skin の最終の判定は、初期状態を作る積分器・近接リストに任せる
+        Positive(LatticeConstantA, nameof(LatticeConstantA));
+        Positive(SkinA, nameof(SkinA));
+        Positive(MaxDriftA, nameof(MaxDriftA));
+        Positive(CutoffInSigma * Scale.SigmaA, "CutoffA");
+        Positive(TimeStepFs, nameof(TimeStepFs));
+        if (!double.IsNormal(0.5 * TimeStepFs)) throw new ArgumentOutOfRangeException(nameof(timeStep), TimeStepFs, "Half of the time step must be a normal number.");
+        _ = Thermostat(high: false);
+        _ = Thermostat(high: true);
+        _ = Barostat;
     }
 
     /// <summary>261217Cl 追加: 原子数 4nc³</summary>

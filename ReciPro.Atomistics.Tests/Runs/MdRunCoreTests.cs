@@ -138,6 +138,7 @@ public class MdRunCoreTests
         while (run.Phase != HeatingPhase.Completed)
         {
             var r = run.AdvanceUntilBoundary(1000);
+            Assert.NotEqual(AdvanceStopReason.Faulted, r.Reason); // I27-D D129: 回帰で止まったら 0 歩を足し続けない
             reasons.Add((r.AdvancedSteps, r.Reason, r.Step, r.Phase));
             if (r.Reason == AdvanceStopReason.AwaitingHeating) run.Heat();
         }
@@ -218,7 +219,8 @@ public class MdRunCoreTests
     }
 
     /// <summary>延長は同じ統計の区間を続ける。統計の途中 (歩 10) で延ばしても、待ち (歩 20) から延ばしても、各歩の区間・b・番号と終わりの状態・乱数は同じ
-    /// (低温の統計は (7, 31]、加熱の要求は 31、高温は (31, 38]・(38, 51])。完了 (51) からの延長は高温の統計 (38, 62] に戻る。平衡化・加熱待ちの間の延長は拒む</summary>
+    /// (低温の統計は (7, 31]、加熱の要求は 31、高温は (31, 38]・(38, 51])。完了 (51) からの延長は高温の統計 (38, 62] に戻る。
+    /// 平衡化の間と、加熱を要求して確定を待つ間 (HeatingPending) の延長は拒む (AwaitingHeating からの延長は許す)</summary>
     [Fact]
     public void ExtendKeepsTheOriginalSegment()
     {
@@ -350,18 +352,136 @@ public class MdRunCoreTests
         AssertSame(Snapshot(alone), Snapshot(b));
     }
 
-    /// <summary>LongRunning: 標準の条件の全 100,000 歩 (低温 50,000 → 加熱 → 高温 50,000) が、M4d の直接の実行 (50,000 歩で熱浴の目標を変える) と状態・乱数まで同じ</summary>
+    /// <summary>261217Cl 追加 (I27-D D124・P124): Current の区間は最後に確定した歩が確定したときの所属。区間の最後の歩 (7・20) の後も、観測者に渡したものと同じ
+    /// (Progress は次に進める区間)。Heat の後と、加熱の最初の歩の失敗の後も、完成した歩は低温の統計の 13/13 で熱浴は低温。歩 0 は初期状態で統計に入らない</summary>
+    [Fact]
+    public void CurrentKeepsCompletedSegment()
+    {
+        FailingProvider? failing = null;
+        var plan = Small;
+        var (run, seen) = Recorded(plan, lj => failing = new FailingProvider(lj));
+        Seen Now()
+        {
+            var v = run.Current;
+            return new Seen(v.Step, v.Segment, v.SegmentBaseStep, v.SegmentEndStep, v.StepInSegment, v.IsSegmentEnd, v.IsStatistics);
+        }
+        var initial = run.Current;
+        Assert.True(initial.IsInitialState);
+        Assert.Equal(new Seen(0, RunSegment.LowEquilibration, 0, 7, 0, false, false), Now());
+        while (run.Phase != HeatingPhase.AwaitingHeating)
+        {
+            Assert.True(run.TryStep());
+            Assert.Equal(seen[^1], Now());
+            Assert.False(run.Current.IsInitialState);
+        }
+        Assert.Equal(new Seen(7, RunSegment.LowEquilibration, 0, 7, 7, true, false), seen[6]);
+        Assert.Equal((RunSegment.LowStatistics, 7L), (run.Progress.Segment, run.Progress.SegmentBaseStep));
+        run.Heat();
+        Assert.Equal(new Seen(20, RunSegment.LowStatistics, 7, 20, 13, true, true), Now());
+        Assert.Equal(RunSegment.HighEquilibration, run.Progress.Segment);
+        failing!.FailAt = failing.Calls;
+        Assert.False(run.TryStep());
+        Assert.Equal(new Seen(20, RunSegment.LowStatistics, 7, 20, 13, true, true), Now());
+        Assert.Equal(plan.Thermostat(high: false), run.Current.Thermostat);
+    }
+
+    /// <summary>261217Cl 追加 (I27-D D127・P124): view は作ったときの歩の間だけ読める。保持したまま次の歩を進めて読めば InvalidOperationException (区間は古いまま状態だけが進んだ値を返していた)</summary>
+    [Fact]
+    public void StaleViewIsRejected()
+    {
+        var run = new MdRunCore(Small);
+        var view = run.Current;
+        Assert.Equal(0L, view.Step);
+        Assert.True(run.TryStep());
+        var rejected = 0;
+        try { _ = view.Step; } catch (InvalidOperationException) { rejected++; }
+        try { _ = view.TemperatureK; } catch (InvalidOperationException) { rejected++; }
+        try { _ = view.X.Length; } catch (InvalidOperationException) { rejected++; }
+        Assert.Equal(3, rejected);
+        Assert.Equal(1L, run.Current.Step);
+    }
+
+    /// <summary>261217Cl 追加 (I27-D D126): 加熱の最初の歩で積分器が想定外の例外を投げたら、例外はそのまま出て Faulted (IntegrationException・歩 21)。
+    /// 完成状態・観測は 20 のまま、確定の歩は null。次の TryStep は進まない (以前は Faulted にならず 21 へ進めた)</summary>
+    [Fact]
+    public void IntegrationExceptionFaultsRun()
+    {
+        FailingProvider? failing = null;
+        var thrown = new InvalidOperationException("injected");
+        var (run, seen) = Recorded(Small, lj => failing = new FailingProvider(lj) { Exception = () => thrown });
+        Assert.Equal(AdvanceStopReason.SegmentBoundary, run.AdvanceUntilBoundary(100).Reason);
+        Assert.Equal(AdvanceStopReason.AwaitingHeating, run.AdvanceUntilBoundary(100).Reason);
+        run.Heat();
+        failing!.FailAt = failing.Calls;
+        Assert.Same(thrown, Assert.Throws<InvalidOperationException>(() => run.TryStep()));
+        Assert.Equal(new RunFault(RunFaultKind.IntegrationException, 21, null, thrown), run.Fault);
+        Assert.Equal((HeatingPhase.Faulted, 20L, (long?)20, (long?)null), (run.Phase, run.Step, run.LastObservedStep, run.HeatAppliedAtStep));
+        Assert.Null(run.LastFailure);
+        Assert.NotSame(thrown, Assert.Throws<InvalidOperationException>(() => run.TryStep()));
+        Assert.Equal((20L, 20L), (run.Step, seen[^1].Step));
+    }
+
+    /// <summary>261217Cl 追加 (I27-P P127): 加熱の最初の歩 (21) の観測者の例外。歩 21 は確定し、加熱も確定 (21)、最後に観測を終えた歩は 20、Faulted</summary>
+    [Fact]
+    public void ObserverFailureOnFirstHeatedStepKeepsTheHeating()
+    {
+        var plan = Small;
+        var run = new MdRunCore(plan, new Observer((in CompletedStepView v) => { if (v.Step == 21) throw new InvalidDataException("observer"); }));
+        Assert.Equal(AdvanceStopReason.SegmentBoundary, run.AdvanceUntilBoundary(100).Reason);
+        Assert.Equal(AdvanceStopReason.AwaitingHeating, run.AdvanceUntilBoundary(100).Reason);
+        run.Heat();
+        Assert.Throws<InvalidDataException>(() => run.TryStep());
+        Assert.Equal((HeatingPhase.Faulted, 21L, (long?)21, (long?)20), (run.Phase, run.Step, run.HeatAppliedAtStep, run.LastObservedStep));
+        Assert.Equal(plan.Thermostat(high: true), run.Current.Thermostat);
+        Assert.Equal(RunFaultKind.Observer, run.Fault!.Kind);
+    }
+
+    /// <summary>261217Cl 追加 (I27-D D125・P123・P128): 換算値は正で有限でも、物理単位にすると表せない条件はコンストラクタで拒む
+    /// (高温 double.MaxValue は Heat で初めて、移動の上限 double.MaxValue は +∞ になって守りが外れていた)。カットオフは σ より大きく、高温は低温より高く、半歩は正規数</summary>
+    [Fact]
+    public void PlanRejectsUnrepresentablePhysicalValues()
+    {
+        Assert.Throws<ArgumentOutOfRangeException>(() => new StandardHeatingPlan(highTemperature: double.MaxValue));
+        Assert.Throws<ArgumentOutOfRangeException>(() => new StandardHeatingPlan(maxDriftInSigma: double.MaxValue));
+        Assert.Throws<ArgumentOutOfRangeException>(() => new StandardHeatingPlan(lowTemperature: 0.30, highTemperature: 1e307));
+        Assert.Throws<ArgumentOutOfRangeException>(() => new StandardHeatingPlan(cutoffInSigma: 1));
+        Assert.Throws<ArgumentOutOfRangeException>(() => new StandardHeatingPlan(highTemperature: 0.25));
+        Assert.Throws<ArgumentOutOfRangeException>(() => new StandardHeatingPlan(highTemperature: 0.30));
+        Assert.Throws<ArgumentOutOfRangeException>(() => new StandardHeatingPlan(timeStep: 1e-320));
+        Assert.Throws<ArgumentOutOfRangeException>(() => new StandardHeatingPlan(latticeConstantInSigma: double.MaxValue));
+        Assert.Throws<ArgumentOutOfRangeException>(() => new StandardHeatingPlan(compressibility: double.MaxValue));
+    }
+
+    /// <summary>261217Cl 追加 (I27-D D128・P125): 低温の延長は、後に続く高温の 2 区間の歩数も long に収まるときだけ。あふれれば OverflowException で、段階と区間は変えない</summary>
+    [Fact]
+    public void LowExtensionReservesTheHighSegments()
+    {
+        var run = new MdRunCore(new StandardHeatingPlan(cellsPerEdge: 4, equilibrationSteps: 1, statisticsSteps: 1, extensionSteps: long.MaxValue - 2));
+        Assert.Equal(AdvanceStopReason.SegmentBoundary, run.AdvanceUntilBoundary(10).Reason);
+        Assert.Equal(AdvanceStopReason.AwaitingHeating, run.AdvanceUntilBoundary(10).Reason);
+        var before = run.Progress;
+        Assert.Throws<OverflowException>(run.Extend);
+        Assert.Equal(before, run.Progress);
+        run.Heat();
+        Assert.True(run.TryStep());
+    }
+
+    /// <summary>LongRunning: 標準の条件の全 100,000 歩 (低温 50,000 → 加熱 → 高温 50,000) が、M4d の直接の実行 (50,000 歩で熱浴の目標を変える) と状態・乱数まで同じ。
+    /// 261217Cl 追加 (I27-D D129): 途中の 10,000・50,000・50,001・60,000 歩でも照合する (取り違えの場所を絞る)</summary>
     [Fact]
     [Trait("Category", "LongRunning")]
     public void StandardHeatingMatchesDirectStepper()
     {
-        var run = new MdRunCore(new StandardHeatingPlan());
+        long[] checkpoints = [10_000, 50_000, 50_001, 60_000];
+        var taken = new Dictionary<long, (double[] State, RandomStreamState Thermostat, RandomStreamState Barostat)>();
+        var run = new MdRunCore(new StandardHeatingPlan(), new Observer((in CompletedStepView v) => { if (checkpoints.Contains(v.Step)) taken[v.Step] = Snapshot(v); }));
         RunToCompletion(run);
         var direct = DirectM4d();
         for (var k = 0; k < 100_000; k++)
         {
             if (k == 50_000) direct.SetThermostat(new ThermostatConditions(0.50 * Ar.TemperatureK, 0.5 * Ar.TimeFs));
             Assert.True(direct.TryAdvance(out var failure), failure?.Message);
+            if (checkpoints.Contains(direct.Step)) AssertSame(Snapshot(direct), taken[direct.Step]);
         }
         AssertSame(Snapshot(direct), Snapshot(run));
         Assert.Equal((50_000L, 50_001L, 100_000L), (run.HeatRequestedAtStep!.Value, run.HeatAppliedAtStep!.Value, run.Step));
