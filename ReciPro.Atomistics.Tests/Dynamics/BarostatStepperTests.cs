@@ -378,6 +378,76 @@ public class BarostatStepperTests(Xunit.Abstractions.ITestOutputHelper output)
         }
     }
 
+    /// <summary>261216Cl 追加 (M4、変異試験の生き残り): 原子 0 に +F、1 に −F (x 方向) を返し、W を評価の回ごと (初期の評価が 0 回目) に選べる力場。最後に受け取ったセルを覚える</summary>
+    sealed class Scripted(double force, Func<long, double> virial) : IForceProvider
+    {
+        long calls;
+
+        public Cell? LastCell { get; private set; }
+
+        public ForceCapabilities Capabilities { get; } = new(NeighborRequirement.None, CellChangeSupport.General, VirialKind.ExtensiveEnergyConsistent, null);
+
+        public ForceResult Evaluate(in ForceInput input, in NeighborView neighbors, ForceOutput output)
+        {
+            output.Fx.Clear(); output.Fy.Clear(); output.Fz.Clear();
+            (output.Fx[0], output.Fx[1]) = (force, -force);
+            LastCell = input.Cell;
+            return new ForceResult(0, virial(calls++), 0);
+        }
+    }
+
+    /// <summary>辺 L の立方体の二原子 (原子 0 は x = x₀、1 は中心。速度は ±10⁻³ Å/fs を y 方向に)、Ar の質量、Δt = 1 fs、300 K、τ_p = 100 fs</summary>
+    static EnsembleStepper Pair(IForceProvider forces, double length, double x0, double pressure, double kappa = 1e-2)
+    {
+        var cell = Cell.Create(Matrix3d.Diagonal(length, length, length));
+        var c = length / 2;
+        return new EnsembleStepper(forces, cell, [new(x0, c, c), new(c, c, c)], [new(0, 1e-3, 0), new(0, -1e-3, 0)], [40, 40], 1,
+            thermostat: new ThermostatConditions(300, 100), randomSeed: 261216, barostat: new BarostatConditions(pressure, 100, kappa));
+    }
+
+    /// <summary>261216Cl 追加 (M4、変異試験の生き残り force_input_old_cell・wrap_old_cell): 膨らむ歩では、面のすぐ内側 (分率 1 − 10⁻¹⁰) の原子も
+    /// 新しいセルの同じ分率に残る (古いセルで折り返すと 1/s を越えて隣の像へ移る)。力場は新しいセルを受け取る</summary>
+    [Fact]
+    public void ExpandingStepWrapsAndEvaluatesInTheNewCell()
+    {
+        var forces = new Scripted(0, _ => 0);
+        var s = Pair(forces, 10, 10 - 1e-9, pressure: -10);
+        Advance(s, 1);
+        var length = s.Cell.H.M00;
+        output.WriteLine($"L′ = {length:R}, x = {s.X[0]:R}, image {s.ImageX[0]}");
+        Assert.InRange(length, 10.0001, 10.01);
+        Assert.Same(s.Cell, forces.LastCell);
+        Assert.Equal(0, s.ImageX[0]);
+        Assert.InRange(s.X[0], length * (1 - 1e-9), length);
+    }
+
+    /// <summary>261216Cl 追加 (M4、変異試験の生き残り): 圧力浴の入力が有限でないときの段と種類。
+    /// (a) 大きな力で Kʰ があふれる → 段 3、(b) Kʰ ≈ 1.2·10³⁰⁸ eV (有限) で 2Kʰ があふれる → 段 4 (初期の圧力は有限でないと構築で拒まれる)、(c) 大きな κ で Δy があふれる → 段 5 の NonFiniteState (定まらない、ではない)、
+    /// (d) 伸縮の後の W′ が NaN → 段 8。どれも乱数・セルを n のまま返す</summary>
+    [Theory]
+    [InlineData("kinetic", StepStage.FirstHalfKick)]
+    [InlineData("pressure", StepStage.BarostatPressure)]
+    [InlineData("proposal", StepStage.BarostatVolume)]
+    [InlineData("after", StepStage.Forces)]
+    public void NonFiniteBarostatInputsFailAtTheirStage(string which, StepStage stage)
+    {
+        var (forces, length, kappa) = which switch
+        {
+            "kinetic" => (new Scripted(1e200, _ => 0), 10.0, 1e-2),
+            "pressure" => (new Scripted(Math.Sqrt(4 * PhysicalConstants.MassVelocityToEv * 40) * Math.Sqrt(1.2e308), _ => 0), 10.0, 1e-2), // Kʰ = F²/(4Cm)
+            "proposal" => (new Scripted(0, _ => 1e308), 10.0, 1e100),
+            _ => (new Scripted(0, call => call == 0 ? 0 : double.NaN), 10.0, 1e-2),
+        };
+        var s = Pair(forces, length, length / 4, pressure: 0, kappa);
+        var (cell, random, state) = (s.Cell, s.BarostatRandomState, State(s));
+        Assert.False(s.TryAdvance(out var failure));
+        output.WriteLine(failure.Message);
+        Assert.Equal((stage, StepFailureKind.NonFiniteState), (failure.Stage, failure.Kind));
+        Assert.Same(cell, s.Cell);
+        Assert.Equal(random, s.BarostatRandomState);
+        Assert.Equal(state, State(s));
+    }
+
     /// <summary>I20-P P77 §9.2: 積分には κ/τ_p の比だけが入るので、κ と τ_p を同時に 2 倍しても同じ乱数なら同じ軌跡 (2 倍は 2 進で正確なので数値も同じ)</summary>
     [Fact]
     public void DoublingCompressibilityAndTimeConstantKeepsTheTrajectory()
