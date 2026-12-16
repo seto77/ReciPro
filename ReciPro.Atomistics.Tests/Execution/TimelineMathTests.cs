@@ -20,6 +20,8 @@ public class TimelineMathTests
         return r;
     }
 
+    static TimelineStructural[] Amplitudes(params Complex[] s) => [.. s.Select((v, k) => At(17 + 10 * k, v))];
+
     static double[] Moving(TimelineStructural[] s, int window)
     {
         var r = new double[s.Length];
@@ -40,7 +42,8 @@ public class TimelineMathTests
         Assert.Equal([1, 1, 1, 1], Cumulative([At(17, 1), At(27, 1), At(37, -1, baseStep: 30), At(47, -1, RunSegment.HighStatistics, 30)]));
     }
 
-    /// <summary>窓 2 は NaN・0・0・0、窓 3 は NaN・NaN・1/9・1/9、窓 1 は瞬間の |S|²。窓は区間をまたがず、新しい区間で窓の数がそろうまで NaN。区間の最初の窓は累積と同じ</summary>
+    /// <summary>窓 2 は NaN・0・0・0、窓 3 は NaN・NaN・1/9・1/9、窓 1 は瞬間の |S|²。窓は区間をまたがず、新しい区間で窓の数がそろうまで NaN。区間の最初の窓は累積と同じ。
+    /// 実部と虚部が変わる振幅 (1, i, −i, 0.5, 0, 1) の窓 2 は NaN・0.5・0・0.3125・0.0625・0.25 (I38-P・I38-D D213)</summary>
     [Fact]
     public void MovingIntensityStaysInsideSegments()
     {
@@ -51,9 +54,57 @@ public class TimelineMathTests
         var two = new[] { At(17, 1), At(27, 1), At(37, 1), At(47, 1, baseStep: 40), At(57, 1, baseStep: 40) };
         Assert.Equal([double.NaN, double.NaN, 1, double.NaN, double.NaN], Moving(two, 3));
         Assert.Equal(Cumulative(s)[2], Moving(s, 3)[2]);
+        // I38-P: 実部と虚部が変わる振幅で窓が滑ること (交互の列では最初の値の繰り返しを見逃す)。I38-D: [1, i, 1/2, 0] の窓 2
+        Assert.Equal([double.NaN, 0.5, 0, 0.3125, 0.0625, 0.25], Moving(Amplitudes(1, Complex.ImaginaryOne, -Complex.ImaginaryOne, 0.5, 0, 1), 2));
+        Assert.Equal([double.NaN, 0.5, 0.3125, 0.0625], Moving(Amplitudes(1, Complex.ImaginaryOne, 0.5, 0), 2));
         Assert.Throws<ArgumentOutOfRangeException>(() => Moving(s, 0));
         Assert.Throws<ArgumentException>(() => TimelineMath.MovingIntensity(s, x => x.S222, 2, new double[3]));
         Assert.Throws<ArgumentException>(() => TimelineMath.CumulativeIntensity(s, x => x.S222, new double[5]));
+    }
+
+    /// <summary>I38-D D213 ④: 補償和が要る [1, 2⁻⁵⁴, −1] の累積と窓 3 の最後は (2⁻⁵⁴/3)² (素の和なら 0)</summary>
+    [Fact]
+    public void IntensityUsesCompensatedSums()
+    {
+        var s = Amplitudes(1, Math.ScaleB(1, -54), -1);
+        var m = Math.ScaleB(1, -54) / 3;
+        Assert.Equal(m * m, Cumulative(s)[2]);
+        Assert.Equal(m * m, Moving(s, 3)[2]);
+    }
+
+    /// <summary>I38-P・I38-D D213 ⑤: 平衡化 7・統計 493・延長 17 歩。低温の統計の構造の標本は延長の前 49・後 51 で、窓 50 は延長をまたいで続き有効な値が 2 つ。
+    /// 版 1 (ThroughStep 500) と版 2 (517) の R111・R222・R200 は、それぞれの ThroughStep 以下の最後の標本の累積と相対 10⁻¹⁴ で同じ</summary>
+    [Fact]
+    public void WindowsContinueAcrossAnExtension()
+    {
+        var x = new HeatingExperiment(new StandardHeatingPlan(cellsPerEdge: 4, equilibrationSteps: 7, statisticsSteps: 493, extensionSteps: 17));
+        void AdvanceToWaiting()
+        {
+            while (true)
+            {
+                var r = x.Advance(long.MaxValue);
+                if (r.Reason == AdvanceStopReason.AwaitingHeating) return;
+                Assert.NotEqual(AdvanceStopReason.Faulted, r.Reason);
+                Assert.True(r.AdvancedSteps > 0);
+            }
+        }
+        AdvanceToWaiting();
+        x.Extend();
+        AdvanceToWaiting();
+        var low = x.Observer.Segments.Where(s => s.Segment == RunSegment.LowStatistics).Single();
+        var timeline = low.Structural.Select(v => new TimelineStructural(low.Segment, low.BaseStep, v)).ToArray();
+        Assert.Equal(51, timeline.Length);
+        Assert.Equal(2, Moving(timeline, 50).Count(double.IsFinite));
+        var versions = x.CompletedResults.Where(r => r.Segment == RunSegment.LowStatistics).ToArray();
+        Assert.Equal([(1L, 500L), (2L, 517L)], versions.Select(r => (r.Version!.Value, r.ThroughStep)));
+        foreach (var (amplitude, pick) in new (Func<StructuralSample, Complex>, Func<SegmentStatistics, Estimate>)[]
+            { (v => v.S111, s => s.R111), (v => v.S222, s => s.R222), (v => v.S200, s => s.R200) })
+        {
+            var r = new double[timeline.Length];
+            TimelineMath.CumulativeIntensity(timeline, amplitude, r);
+            foreach (var result in versions)
+                Near.Relative(pick(result.Statistics).Value!.Value, r[Array.FindLastIndex(timeline, v => v.Sample.Step <= result.ThroughStep)], 1e-14, $"version {result.Version}");
+        }
     }
 
     /// <summary>同期実行 (平衡化 50・統計 200 歩) の観測者の構造の標本で、統計の各区間の最後の累積の強度が、区間の結果の R111・R222・R200 と相対 10⁻¹⁴ で同じ
@@ -127,7 +178,32 @@ public class TimelineMathTests
         Assert.Equal([0.0, 5], k.Where(p => p.StartsLine).Select(p => p.X));
     }
 
-    /// <summary>画素 0・範囲が空・逆・非有限は ArgumentOutOfRangeException。時刻の逆行・非有限・長さの違いは ArgumentException (同じ時刻は可)</summary>
+    /// <summary>I38-D D210・I38-P P190: 画素の境目の点は説明の式 (x − x0)·pixels / (x1 − x0) の画素に入る (幅で先に割ると 1 つ前に入り極値を落とした)。
+    /// 0〜100,000 の 960 画素で 625 は画素 6 → 610〜635 の 6 点が全部残る。0〜66 の 18 画素で 55 は画素 15 → 52・54・55・56 (画素 14 の最大 9 が残る)。
+    /// I38-D P191: 両端が ±10³⁰⁸ (幅があふれる)・0〜4ε (倍率があふれる) の 4 画素でも 5 点が全部残る</summary>
+    [Fact]
+    public void DecimationBucketsFollowTheStatedFormula()
+    {
+        Assert.Equal([610.0, 615, 620, 625, 630, 635], Decimate([610, 615, 620, 625, 630, 635], [0, 2, 1, 3, 4, 0], 0, 100000, 960).Select(p => p.X));
+        Assert.Equal([52.0, 54, 55, 56], Decimate([52, 53, 54, 55, 56], [0, 1, 9, 10, 0], 0, 66, 18).Select(p => p.X));
+        double[] huge = [-1e308, -5e307, 0, 5e307, 1e308];
+        Assert.Equal(huge, Decimate(huge, [0, 1, 2, 3, 4], -1e308, 1e308, 4).Select(p => p.X));
+        var e = double.Epsilon;
+        double[] tiny = [0, e, 2 * e, 3 * e, 4 * e];
+        Assert.Equal(tiny, Decimate(tiny, [0, 1, 2, 3, 4], 0, 4 * e, 4).Select(p => p.X));
+    }
+
+    /// <summary>I38-D D213 ⑥・I38-P: 同じ画素・同じ時刻の欠測で線を切る (前の 1 点と、後の 3 点の先頭 = 最小・最大・末尾)。既存の点は変わらない</summary>
+    [Fact]
+    public void GapInsideOnePixel()
+    {
+        var output = new List<PlotPoint> { new(-1, -1, true) };
+        Assert.Equal(4, TimelineMath.Decimate([0, 0, 0, 0, 1, 1], [5, double.NaN, 1, 9, 3, 3], 0, 10, 1, output));
+        Assert.Equal([new PlotPoint(-1, -1, true), new(0, 5, true), new(0, 1, true), new(0, 9, false), new(1, 3, false)], output);
+    }
+
+    /// <summary>画素 0・範囲が空・逆・非有限は ArgumentOutOfRangeException。時刻の逆行・非有限・長さの違いは ArgumentException (同じ時刻は可)。
+    /// 後ろで逆行しても output は変えない (I38-D D211)</summary>
     [Fact]
     public void DecimationRejectsBadInput()
     {
@@ -140,5 +216,9 @@ public class TimelineMathTests
         Assert.Throws<ArgumentException>(() => Decimate([0, 1], [0], 0, 3, 10));
         Assert.Throws<ArgumentException>(() => Decimate([0, 1], [0, 0], 0, 3, 10, [1]));
         Assert.Equal(2, Decimate([1, 1], [0, 1], 0, 3, 10).Count);
+        Assert.Throws<ArgumentOutOfRangeException>(() => Decimate([0], [0], double.NaN, 1, 10));
+        var kept = new List<PlotPoint> { new(-1, -1, true) };
+        Assert.Throws<ArgumentException>(() => TimelineMath.Decimate([0, 1, 2, 1], [0, 0, 0, 0], 0, 3, 10, kept));
+        Assert.Single(kept);
     }
 }
