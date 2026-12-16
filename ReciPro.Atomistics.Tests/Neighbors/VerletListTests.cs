@@ -73,7 +73,7 @@ public class VerletListTests
         Assert.Equal(all.PairsWithinCutoff, list.PairsWithinCutoff);
         Near.Absolute(all.PotentialEv, list.PotentialEv, 1e-12 * Math.Max(1, Math.Abs(all.PotentialEv)), what + " U");
         Near.Absolute(all.VirialEv!.Value, list.VirialEv!.Value, 1e-12 * Math.Max(1, Math.Abs(all.VirialEv.Value)), what + " W");
-        var scale = Math.Max(1, fAll.Max(Math.Abs));
+        var scale = Math.Max(1, fAll.Select(Math.Abs).DefaultIfEmpty(0).Max()); // 原子数 0 も比べる
         for (var k = 0; k < fAll.Length; k++) Near.Absolute(fAll[k], fList[k], 1e-12 * scale, $"{what} F[{k}]");
         return all;
     }
@@ -112,7 +112,8 @@ public class VerletListTests
         foreach (var skin in new[] { 0, -1, double.NaN, double.PositiveInfinity })
             Assert.Throws<ArgumentOutOfRangeException>(() => new VerletList(2.5, skin));
         Assert.Throws<ArgumentOutOfRangeException>(() => new VerletList(2.5, 1e-17)); // r_c + skin = r_c
-        Assert.Throws<ArgumentOutOfRangeException>(() => new VerletList(1e200, 1)); // r_list² が桁あふれ
+        Assert.Throws<ArgumentOutOfRangeException>(() => new VerletList(1e200, 1)); // 1e200 + 1 = 1e200 で、和の検査で拒む
+        Assert.Throws<ArgumentOutOfRangeException>(() => new VerletList(1e200, 1e200)); // 和は増えるが r_list² が桁あふれ (I9-D D05)
         var list = new VerletList(Ar.CutoffA, ArSkin);
         Assert.Equal(9.534, list.ListRadiusA, 12);
         Assert.False(list.HasList);
@@ -182,10 +183,13 @@ public class VerletListTests
     }
 
     /// <summary>作り直しの境界 (codex2 I8-P §6.1、一辺 12 Å、r_c = 2.5・skin = 0.3)。基準の距離はちょうど r_list で一覧の外。両端を d ずつ近づける。
-    /// 0.149999999995 は再使用、0.1499999999958 は丸めの項 8u·Σm まで入れて作り直し、0.149999999996 は E_b・E_t・余裕の項で作り直し、0.2 は有効な対が 1 つ。
-    /// 判定の規約を固定する試験 (誤差の項を落とすと必ず力が誤るという意味ではない)。式の演算の順を変えたら値を作り直す</summary>
+    /// 0.149999999995 と 0.1499999999957 は再使用、0.1499999999958 以上は作り直し、0.2 は有効な対が 1 つ。閾値は d* ≈ 0.14999999999577573 (I9 のワークフローの二分法) で、入れ子になっている:
+    /// すぐ上の 0.1499999999958 は 8u·m・Δ・E_b・E_t・余裕のどれを落としても再使用に変わり、すぐ下の 0.1499999999957 は E_t を r_list で作ると作り直しに変わる。
+    /// 判定の規約を固定する試験 (d ≤ 0.149999999996 では全対でも対は 0 で、力の誤りは見ない。それは <see cref="ErrorTermsPreventAMissedPair"/>)。
+    /// 式の係数を変えたら値を作り直す (演算の順の違いでは d* は 10⁻¹⁵ ほどしか動かない)</summary>
     [Theory] // 261216Cl 追加
     [InlineData(0.149999999995, false)]
+    [InlineData(0.1499999999957, false)] // E_t を R = r_list で作ると作り直しになる (I9-D D03)
     [InlineData(0.1499999999958, true)]
     [InlineData(0.149999999996, true)]
     [InlineData(0.2, true)]
@@ -208,7 +212,9 @@ public class VerletListTests
 
     /// <summary>E_t はいまの座標の a で作る (codex2 I8-P §6.2): 折り返さない遠い座標 (分率 10⁶) では距離の丸めの余裕が 1.7×10⁻⁷ Å に育ち、
     /// 作ったときの a で作ると再使用と誤る。原子 0 は 10⁶ 個の格子ベクトルと 0.15 Å ほど動いた (リストは格子ベクトルの分を移動に数えない)。
-    /// 遠い成分を x・y・z のそれぞれに置く (a を 1 成分だけから取る誤りを捕まえる)</summary>
+    /// 遠い成分を x・y・z のそれぞれに置く (a を 1 成分だけから取る誤りを捕まえる)。閾値 d* ≈ 0.149999893 の両側 (I9 のワークフロー): 0.1499998 は再使用、
+    /// 0.1499999 は作り直し (8u·m や、m の H·J の項を落とすと再使用に変わる)、0.14999992 は作り直し (E_t を作ったときの a で作ると再使用に変わる)。
+    /// 判定の規約を固定する試験で、全対でも対は 0</summary>
     [Theory] // 261216Cl 追加
     [InlineData(0)]
     [InlineData(1)]
@@ -221,14 +227,125 @@ public class VerletListTests
         list.Prepare(atoms.Input(cell), 0);
         list.Commit();
         Assert.Equal(0, list.PairCount);
-        atoms.X[0] = axis == 0 ? 12_000_001 + 0.14999992 : 1 + 0.14999992;
-        if (axis == 1) atoms.Y[0] += 12_000_000;
-        if (axis == 2) atoms.Z[0] += 12_000_000;
-        atoms.X[1] = 3.8 - 0.14999992;
-        Assert.True(list.NeedsRebuild(atoms.Input(cell)));
+        foreach (var (d, rebuild) in new[] { (0.1499998, false), (0.1499999, true), (0.14999992, true) })
+        {
+            atoms.X[0] = axis == 0 ? 12_000_001 + d : 1 + d;
+            atoms.Y[0] = axis == 1 ? 9 + 12_000_000 : 9;
+            atoms.Z[0] = axis == 2 ? 9 + 12_000_000 : 9;
+            atoms.X[1] = 3.8 - d;
+            Assert.True(rebuild == list.NeedsRebuild(atoms.Input(cell)), $"d = {d}");
+        }
         var view = list.Prepare(atoms.Input(cell), 1);
         Assert.True(list.PreparedRebuild);
-        AssertSameAsAllPairs(Reduced, atoms.Input(cell), view, $"far coordinates on axis {axis}");
+        Assert.Equal(0, AssertSameAsAllPairs(Reduced, atoms.Input(cell), view, $"far coordinates on axis {axis}").PairsWithinCutoff);
+    }
+
+    /// <summary>E_t の RoundingImage は r_c で作る (codex2 I9-D D03): 一辺 5.60000001 Å (2 r_list = 5.6 にごく近い) で原子 0 を 10⁶ 個の格子ベクトルだけ遠くへ並進すると、
+    /// r_list の幅の検査は遠い座標の余裕 (約 8×10⁻⁸ Å) で通らないが、r_c では通る。移動は丸めだけなので再使用し、全対と一致する</summary>
+    [Fact] // 261216Cl 追加
+    public void TimeErrorIsTakenAtTheCutoff()
+    {
+        var length = 5.60000001;
+        var cell = Cell.Create(Matrix3d.Diagonal(length, length, length));
+        var atoms = Atoms.From([new(0, 1, 1), new(1.25, 1, 1)]);
+        var list = new VerletList(Reduced.CutoffA, 0.3);
+        list.Prepare(atoms.Input(cell), 0);
+        list.Commit();
+        atoms.X[0] = 1e6 * length;
+        Assert.Throws<ArgumentException>(() => new RoundingImage(cell, list.ListRadiusA, 1e6)); // 前提: いまの座標では r_list の幅が足りない
+        Assert.False(list.NeedsRebuild(atoms.Input(cell)));
+        var view = list.Prepare(atoms.Input(cell), 1);
+        Assert.False(list.PreparedRebuild);
+        Assert.Equal(1, AssertSameAsAllPairs(Reduced, atoms.Input(cell), view, "far translation").PairsWithinCutoff);
+        list.Discard();
+    }
+
+    /// <summary>E_t の幅の検査はいまの座標と r_c で (codex2 I9-P P11 の反例 B): 一辺 5.60000000000575 Å (h_safe = 5.60000000000572 Å)、折り返した座標で原子 0 を面の外へ 0.05 Å (L − 0.05 へ)。
+    /// 移動は 0.05 Å なので再使用して 1 対。E_t を r_list で作ると、いまの座標 (a ≈ 0.99) の幅の検査 (余裕 2.9×10⁻¹² Å) で ArgumentException になる</summary>
+    [Fact] // 261216Cl 追加
+    public void WrappedMoveNearTheWidthLimitIsReused()
+    {
+        var length = 5.60000000000575;
+        var cell = Cell.Create(Matrix3d.Diagonal(length, length, length));
+        var atoms = Atoms.From([new(0, 0, 0), new(2.4, 0, 0)]);
+        var list = new VerletList(Reduced.CutoffA, 0.3);
+        list.Prepare(atoms.Input(cell), 0);
+        list.Commit();
+        atoms.X[0] = length - 0.05;
+        Assert.Throws<ArgumentException>(() => new RoundingImage(cell, list.ListRadiusA, (length - 0.05) / length)); // 前提: いまの座標では r_list の幅が足りない
+        Assert.False(list.NeedsRebuild(atoms.Input(cell)));
+        var view = list.Prepare(atoms.Input(cell), 1);
+        Assert.False(list.PreparedRebuild);
+        Assert.Equal(1, AssertSameAsAllPairs(Reduced, atoms.Input(cell), view, "wrapped move").PairsWithinCutoff);
+        list.Discard();
+    }
+
+    /// <summary>δ̄ の最後の倍率 (1 + 16u) まで判定に効く (codex2 I9-P P12 の境界例): 一辺 12 Å、基準 (0, 0, 0)・(2.8, 0, 0)、原子 0 の x を 0.14999999999586436 Å にすると作り直し
+    /// (倍率を落とすと再使用)。判定の規約を固定する試験で、式の演算の順を変えたら値を作り直す</summary>
+    [Fact] // 261216Cl 追加
+    public void DeltaBoundIncludesTheFinalFactor()
+    {
+        var cell = Cell.Create(Matrix3d.Diagonal(12, 12, 12));
+        var atoms = Atoms.From([new(0, 0, 0), new(2.8, 0, 0)]);
+        var list = new VerletList(Reduced.CutoffA, 0.3);
+        list.Prepare(atoms.Input(cell), 0);
+        list.Commit();
+        Assert.Equal(0, list.PairCount);
+        atoms.X[0] = 0.14999999999586436;
+        Assert.True(list.NeedsRebuild(atoms.Input(cell)));
+        atoms.X[0] = 0.1499999999958; // 少し手前は再使用
+        Assert.False(list.NeedsRebuild(atoms.Input(cell)));
+    }
+
+    /// <summary>誤差の項 E_b・E_t が要ることを力で示す (I9 の Claude のワークフロー P9・P10): 悪条件のセル (反例 ②) の 3 原子。原子 2 は分率 ≈ 860 の遠くで動かず
+    /// (a を大きくして E_b・E_t を育てる)、原子 0・1 は格子ベクトルだけ並進しつつわずかに近づく。作ったときの一覧は空、いまの全対の LJ は 1 対。
+    /// E 項なしの条件 r_list − 2δ̄ &gt; r_c なら再使用して 1 対を落とす配置 (E 項を落とす変異で確かめる) だが、実際の条件は作り直す。
+    /// 座標は E 項なしの判定の境界を探して得た値 (式の係数を変えたら作り直す)</summary>
+    [Fact] // 261216Cl 追加
+    public void ErrorTermsPreventAMissedPair()
+    {
+        var cell = Cell.Create(Matrix3d.FromColumns(new(A, K, K), new(K, A, K), new(K, K, A)));
+        const double cutoff = 0.8272721649145488, skin = 0.11230923387990366;
+        var sigma = cutoff / 2.5; // r_c = 2.5σ がちょうど cutoff になる σ を ulp で合わせる
+        var lj = new LennardJonesTS(new LennardJonesScale(sigma, 1, 1));
+        for (var k = 0; k < 8 && lj.CutoffA != cutoff; k++)
+        {
+            sigma = lj.CutoffA < cutoff ? Math.BitIncrement(sigma) : Math.BitDecrement(sigma);
+            lj = new LennardJonesTS(new LennardJonesScale(sigma, 1, 1));
+        }
+        Assert.Equal(cutoff, lj.CutoffA);
+        double[] bx = [6980920.250355749, 702035.1875033802, -5389731470.390071], by = [7002068.794751185, 699184.9808170837, -5389724449.056713], bz = [6997356.401011891, 704745.0300497478, -5389715204.7023535];
+        double[] x = [4883768.290063033, 4896339.147796096, -5389731470.390071], y = [4904916.7550439015, 4893493.103107272, -5389724449.056713], z = [4900200.318428986, 4899053.112632652, -5389715204.7023535];
+        var list = new VerletList(lj.CutoffA, skin);
+        list.Prepare(new ForceInput(cell, bx, by, bz), 0);
+        list.Commit();
+        Assert.Equal(0, list.PairCount);
+        var input = new ForceInput(cell, x, y, z);
+        Assert.Equal(0L, Evaluate(lj, input, NeighborView.Pairs([], [], lj.CutoffA, 3)).Result.PairsWithinCutoff); // 古い (空の) 一覧のままなら 0 対で誤る
+        Assert.True(list.NeedsRebuild(input));
+        var view = list.Prepare(input, 1);
+        Assert.True(list.PreparedRebuild);
+        Assert.Equal(1, AssertSameAsAllPairs(lj, input, view, "E terms").PairsWithinCutoff);
+        list.Discard();
+    }
+
+    /// <summary>E_b は作ったときの値を保つ (I9 のワークフローの T8): 遠い座標 (分率 10⁶) で作り、原子 0 を折り返して戻してから判定する。E_b は作ったときの遠い座標の余裕
+    /// (約 1.7×10⁻⁷ Å) のまま。閾値 d* ≈ 0.149999893 の上の 0.14999995 は作り直し、下の 0.1499998 は再使用 (E_b をいまの a で作り直す、Build の a を 0 にすると 0.14999995 を再使用と誤る)。
+    /// 判定の規約を固定する試験</summary>
+    [Fact] // 261216Cl 追加
+    public void BuildErrorIsKeptFromBuildTime()
+    {
+        var cell = Cell.Create(Matrix3d.Diagonal(12, 12, 12));
+        var atoms = Atoms.From([new(1 + 12_000_000, 9, 9), new(3.8, 9, 9)]);
+        var list = new VerletList(Reduced.CutoffA, 0.3);
+        list.Prepare(atoms.Input(cell), 0);
+        list.Commit();
+        Assert.Equal(0, list.PairCount);
+        foreach (var (d, rebuild) in new[] { (0.14999995, true), (0.1499998, false) })
+        {
+            (atoms.X[0], atoms.X[1]) = (1 + d, 3.8 - d);
+            Assert.True(rebuild == list.NeedsRebuild(atoms.Input(cell)), $"d = {d}");
+        }
     }
 
     /// <summary>codex2 I6-D §5.2 の反例 (反例 ② の H を 2 倍、r_list = 2.8・r_c = 2.5): 分率の差を H で直交に戻す変位では再使用と誤り、1 対を落とした。
@@ -254,7 +371,8 @@ public class VerletListTests
         Assert.Equal(1, AssertSameAsAllPairs(Reduced, atoms.Input(cell), view, "I6-D").PairsWithinCutoff);
     }
 
-    /// <summary>悪条件のセル (反例 ②、真の幅 5.0001) で、作るときは確かめる道 (R = r_list)、評価は別の R の RoundingImage。2 原子の組を散らし、乱数の歩みで毎歩全対と一致</summary>
+    /// <summary>悪条件のセル (反例 ②、真の幅 5.0001) で、作るときは確かめる道 (R = r_list。前提を確かめる)、LJ は自分の R = r_c の RoundingImage (道は確かめない)。
+    /// 2 原子の組を散らし、乱数の歩みで毎歩全対と一致。最後に、格子ベクトル H·(1, −1, 2) だけの並進 (J ≠ 0) を移動に数えないことも確かめる (I9 のワークフロー)</summary>
     [Fact] // 261216Cl 追加
     public void IllConditionedCellAgreesWithAllPairs()
     {
@@ -290,6 +408,18 @@ public class VerletListTests
             list.Commit();
         }
         Assert.True(rebuilds >= 2 && reuses >= 5 && counted > 0, $"rebuilds {rebuilds}, reuses {reuses}, counted {counted}");
+
+        // 悪条件のセルでも、格子ベクトルだけの並進は移動に数えない (J を分率の差の丸めで選ぶ。B の誤差は J の選び方にしか効かない)
+        list.Invalidate();
+        list.Prepare(atoms.Input(cell), 30);
+        list.Commit();
+        var shift = h * new Vec3d(1, -1, 2);
+        (atoms.X[0], atoms.Y[0], atoms.Z[0]) = (atoms.X[0] + shift.X, atoms.Y[0] + shift.Y, atoms.Z[0] + shift.Z);
+        Assert.False(list.NeedsRebuild(atoms.Input(cell)));
+        var shifted = list.Prepare(atoms.Input(cell), 31);
+        Assert.False(list.PreparedRebuild);
+        AssertSameAsAllPairs(lj, atoms.Input(cell), shifted, "lattice shift");
+        list.Discard();
     }
 
     /// <summary>斜めのセルでも、格子ベクトル H·J だけ並進した原子は移動 0 (J を分率の差の丸めで選び、長さは直交座標で測る)。0.05 Å 動いた原子と合わせて再使用し、全対と一致</summary>
@@ -311,7 +441,8 @@ public class VerletListTests
         list.Discard();
     }
 
-    /// <summary>境界を越えて折り返した原子・格子ベクトルだけ並進した原子 (折り返さない座標) は、移動に数えず作り直さない (整数像なしで。型の説明の証明)</summary>
+    /// <summary>折り返しで加わる格子ベクトルの分と、格子ベクトルだけの並進 (折り返さない座標) は移動に数えない (整数像なしで。型の説明の証明)。
+    /// 境界を越えた原子の実際の移動 (ここでは 0.11 Å) は数えるが skin/2 より小さいので再使用する</summary>
     [Fact] // 261216Cl 追加
     public void PeriodicCrossingAndLatticeTranslationAreNotMovement()
     {
@@ -330,6 +461,25 @@ public class VerletListTests
         Assert.False(list.PreparedRebuild);
         AssertSameAsAllPairs(Ar, atoms.Input(cell), view, "crossing");
         list.Discard();
+    }
+
+    /// <summary>境界を越えた原子の実際の移動は数える (codex2 I9-D §4): 一辺 12 Å で x = 0.1 → 11.78 (折り返した後の移動 −0.32 Å)、もう一方は 9.29 のまま。
+    /// 距離は 2.81 → 2.49 Å なので作り直して 1 対を拾う (折り返しを移動 0 とみなすと落とす)</summary>
+    [Fact] // 261216Cl 追加
+    public void CrossingMovementIsCounted()
+    {
+        var cell = Cell.Create(Matrix3d.Diagonal(12, 12, 12));
+        var atoms = Atoms.From([new(0.1, 6, 6), new(9.29, 6, 6)]);
+        var list = new VerletList(Reduced.CutoffA, 0.3);
+        list.Prepare(atoms.Input(cell), 0);
+        list.Commit();
+        Assert.Equal(0, list.PairCount);
+        atoms.X[0] = 11.78;
+        Assert.True(list.NeedsRebuild(atoms.Input(cell)));
+        var view = list.Prepare(atoms.Input(cell), 1);
+        Assert.True(list.PreparedRebuild);
+        Assert.Equal(1, AssertSameAsAllPairs(Reduced, atoms.Input(cell), view, "crossing").PairsWithinCutoff);
+        list.Commit();
     }
 
     /// <summary>再使用の Commit は基準を進めない (codex2 I8-D §3.2): 2.81 → 2.65 → 2.49 Å と両端を 0.08 ずつ近づける。
@@ -430,6 +580,36 @@ public class VerletListTests
         Assert.False(list.NeedsRebuild(a.Input(cell)));
     }
 
+    /// <summary>再使用の試行で力の評価が失敗 (重なり) しても、Discard の後に同じ歩をやり直せる。確定・基準・世代は不変 (codex2 I9-D §2.3)</summary>
+    [Fact] // 261216Cl 追加
+    public void FailedForceOnReusedViewAndRetry()
+    {
+        var cell = Cell.Create(Matrix3d.Diagonal(12, 12, 12));
+        var atoms = Atoms.From([new(5, 6, 6), new(5.8, 6, 6), new(9, 6, 6)]);
+        var list = new VerletList(Reduced.CutoffA, 1.0);
+        list.Prepare(atoms.Input(cell), 0);
+        list.Commit();
+        var bad = atoms.Copy();
+        bad.X[0] += 0.4; // 原子 0 と 1 が重なる (r = 0)。2δ = 0.8 < skin なので再使用
+        bad.X[1] -= 0.4;
+        var view = list.Prepare(bad.Input(cell), 1);
+        Assert.False(list.PreparedRebuild);
+        var f = new double[9];
+        ForceEvaluationException? ex = null;
+        try { Reduced.Evaluate(bad.Input(cell), view, new ForceOutput(f.AsSpan(0, 3), f.AsSpan(3, 3), f.AsSpan(6, 3))); }
+        catch (ForceEvaluationException e) { ex = e; }
+        Assert.Equal(ForceFailureKind.Overlap, ex?.Kind);
+        list.Discard();
+        var good = atoms.Copy();
+        good.X[0] += 0.2;
+        good.X[1] -= 0.2;
+        view = list.Prepare(good.Input(cell), 1);
+        Assert.False(list.PreparedRebuild);
+        Assert.Equal(1, AssertSameAsAllPairs(Reduced, good.Input(cell), view, "retry").PairsWithinCutoff);
+        list.Commit();
+        Assert.Equal((1L, 0L, 2), (list.Generation, list.BuiltAtStep, list.PairCount)); // (0,1) と (1,2) (3.2 Å < r_list = 3.5 Å)
+    }
+
     /// <summary>Prepare が例外 (非有限の座標・小さすぎるセル) で終われば、呼ばなかったのと同じ状態 (確定は不変、試行中でない)</summary>
     [Fact] // 261216Cl 追加
     public void FailedPrepareLeavesStateUnchanged()
@@ -472,6 +652,23 @@ public class VerletListTests
         Assert.False(list.NeedsRebuild(original.Input(cell)));
     }
 
+    /// <summary>座標が同じでも H が変われば作り直し、新しい周期像の対を拾う (古いリストのままなら 1 対を落とす。I9 のワークフローの T2)</summary>
+    [Fact] // 261216Cl 追加
+    public void ChangedCellPicksUpNewImages()
+    {
+        var atoms = Atoms.From([new(1, 5, 5), new(15.5, 5, 5)]);
+        var list = new VerletList(Reduced.CutoffA, 0.3);
+        list.Prepare(atoms.Input(Cell.Create(Matrix3d.Diagonal(20, 20, 20))), 0);
+        list.Commit();
+        Assert.Equal(0, list.PairCount); // 最小像 5.5 Å
+        var small = Cell.Create(Matrix3d.Diagonal(16, 20, 20)); // 最小像 1.5 Å
+        var view = list.Prepare(atoms.Input(small), 1);
+        Assert.True(list.PreparedRebuild);
+        Assert.Equal([(0, 1)], PairsOf(view));
+        Assert.Equal(1, AssertSameAsAllPairs(Reduced, atoms.Input(small), view, "shrunk").PairsWithinCutoff);
+        list.Commit();
+    }
+
     /// <summary>同じ H の別の Cell は再使用、H の 1 成分が 1 ulp でも違えば作り直す、同じ体積のせん断も作り直す (M2a は伸縮での再使用をしない。I8-D §1.1)</summary>
     [Fact] // 261216Cl 追加
     public void EquivalentCellAndChangedCell()
@@ -505,8 +702,100 @@ public class VerletListTests
         list.Commit();
     }
 
+    /// <summary>配列の使い回しと増加 (I9 のワークフローの T5): 前の作り直しで 21,500 対を持った候補の配列へ 499 原子のリストを作る (古い対を残さない)、
+    /// どちらの基準の配列にも収まらない 501 原子へ増やす (基準の配列を大きくし、最後の原子まで写す)。対の集合は一般の最小像で数えたものと同じ</summary>
+    [Fact] // 261216Cl 追加
+    public void BuffersAreReusedAndGrown()
+    {
+        var (cell, a) = ArFcc();
+        var list = new VerletList(Ar.CutoffA, ArSkin);
+        list.Prepare(a.Input(cell), 0);
+        list.Commit();
+        list.Invalidate();
+        list.Prepare(a.Input(cell), 1);
+        list.Commit(); // 候補の側に 21,500 対の古い配列が残る
+        var fewer = Atoms.From(Enumerable.Range(0, 499).Select(i => new Vec3d(a.X[i], a.Y[i], a.Z[i])).ToList());
+        var view = list.Prepare(fewer.Input(cell), 2);
+        Assert.True(list.PreparedRebuild);
+        Assert.Equal(PairsWithin(cell, fewer, list.ListRadiusA), PairsOf(view));
+        list.Commit();
+        var more = Atoms.From([.. Enumerable.Range(0, 500).Select(i => new Vec3d(a.X[i], a.Y[i], a.Z[i])), new Vec3d(1.3, 1.3, 1.3)]);
+        view = list.Prepare(more.Input(cell), 3);
+        Assert.True(list.PreparedRebuild);
+        Assert.Equal(PairsWithin(cell, more, list.ListRadiusA), PairsOf(view));
+        AssertSameAsAllPairs(Ar, more.Input(cell), view, "501 atoms");
+        list.Commit();
+        Assert.False(list.NeedsRebuild(more.Input(cell)));
+        more.X[500] += 0.6; // 最後の原子だけ 0.6 Å (2δ > skin)
+        Assert.True(list.NeedsRebuild(more.Input(cell)));
+    }
+
+    /// <summary>再使用の判定 (同じセル・原子数) の中の E_t の RoundingImage が、遠すぎる座標で ArgumentException を投げても状態は変わらない (I9 のワークフローの T6)。
+    /// 格子ベクトル 2×10¹³ 個の並進で、像の誤差の見積もりが幅を超える</summary>
+    [Fact] // 261216Cl 追加
+    public void FarCoordinatesThrowFromTheReuseCheckWithoutChangingState()
+    {
+        var (cell, a) = ArFcc();
+        var list = new VerletList(Ar.CutoffA, ArSkin);
+        list.Prepare(a.Input(cell), 0);
+        list.Commit();
+        var far = a.Copy();
+        far.X[5] += 2e13 * cell.H.M00;
+        Assert.Throws<ArgumentException>(() => { _ = list.NeedsRebuild(far.Input(cell)); });
+        Assert.Throws<ArgumentException>(() => { _ = list.Prepare(far.Input(cell), 1); });
+        Assert.False(list.PreparedRebuild);
+        Assert.Equal((true, 1L, 0L, 21_500), (list.HasList, list.Generation, list.BuiltAtStep, list.PairCount));
+        list.Prepare(a.Input(cell), 2);
+        Assert.False(list.PreparedRebuild);
+        list.Discard();
+    }
+
+    /// <summary>保証の半径 (リストの r_c) より小さいカットオフの力場にも渡せる (E(R) = R·10⁻¹² + Δ は R に増加。codex2 I9-D §1.3)。
+    /// 乱数の歩みで毎歩全対と一致。原子数 1・0 にも作り直せる (§4 の 5)</summary>
+    [Fact] // 261216Cl 追加
+    public void SmallerCutoffAndTinySystems()
+    {
+        var (cell, atoms) = ArFcc();
+        var length = cell.H.M00;
+        var small = new LennardJonesTS(new LennardJonesScale(3.0, LennardJonesScale.Argon.EpsilonEv, LennardJonesScale.Argon.MassU)); // r_c = 7.5 Å < 8.5125 Å
+        var list = new VerletList(Ar.CutoffA, ArSkin);
+        var random = new Random(26121609);
+        int rebuilds = 0, reuses = 0;
+        for (var step = 0; step < 12; step++)
+        {
+            if (step > 0)
+                for (var i = 0; i < atoms.Count; i++)
+                    atoms.MoveAndWrap(i, new(0.12 * (2 * random.NextDouble() - 1), 0.12 * (2 * random.NextDouble() - 1), 0.12 * (2 * random.NextDouble() - 1)), length);
+            var view = list.Prepare(atoms.Input(cell), step);
+            AssertSameAsAllPairs(small, atoms.Input(cell), view, $"step {step}");
+            if (list.PreparedRebuild) rebuilds++; else reuses++;
+            list.Commit();
+        }
+        Assert.True(rebuilds >= 2 && reuses >= 2, $"rebuilds {rebuilds}, reuses {reuses}");
+
+        // 逆に、r_list が力場の r_c を超えていても、保証 (リストの r_c) が足りなければ力場は拒む (I9 のワークフローの T3)
+        var narrow = new VerletList(small.CutoffA, 1.5); // r_list = 9.0 Å > 8.5125 Å、保証は 7.5 Å
+        var narrowView = narrow.Prepare(atoms.Input(cell), 0);
+        var f = new double[3 * atoms.Count];
+        ArgumentException? rejected = null;
+        try { Ar.Evaluate(atoms.Input(cell), narrowView, new ForceOutput(f.AsSpan(0, atoms.Count), f.AsSpan(atoms.Count, atoms.Count), f.AsSpan(2 * atoms.Count, atoms.Count))); }
+        catch (ArgumentException e) { rejected = e; }
+        Assert.NotNull(rejected);
+        narrow.Discard();
+
+        foreach (var (tiny, step) in new[] { (Atoms.From([new(1, 2, 3)]), 12L), (Atoms.From([]), 13L) })
+        {
+            var view = list.Prepare(tiny.Input(cell), step);
+            Assert.True(list.PreparedRebuild);
+            AssertSameAsAllPairs(Ar, tiny.Input(cell), view, $"{tiny.Count} atoms");
+            list.Commit();
+            Assert.Equal((0, step), (list.PairCount, list.BuiltAtStep));
+            Assert.False(list.NeedsRebuild(tiny.Input(cell)));
+        }
+    }
+
     /// <summary>格子ベクトルの分を除いた移動で判定する: 一辺 12 Å で 10⁶ 個の格子ベクトルと 0.2 Å 動いた原子は 0.2 Å の移動 (2δ &gt; skin で作り直し)、
-    /// 0.1 Å なら再使用。分率の差を丸めた整数で格子ベクトルを選ぶが、長さは直交座標の差から測る (I6-D の反例の式ではない)</summary>
+    /// 0.1 Å なら再使用。分率の差を丸めた整数で格子ベクトルを選ぶが、長さは直交座標の差から測る (I6-D の反例の式ではない)。判定の試験で、全対でも対は 0</summary>
     [Fact] // 261216Cl 追加
     public void MovementIsMeasuredModuloTheLattice()
     {
@@ -520,7 +809,7 @@ public class VerletListTests
             atoms.X[0] = 1 + move - 12e6;
             Assert.Equal(rebuild, list.NeedsRebuild(atoms.Input(cell)));
             var view = list.Prepare(atoms.Input(cell), 1);
-            AssertSameAsAllPairs(Reduced, atoms.Input(cell), view, $"move {move}");
+            Assert.Equal(0, AssertSameAsAllPairs(Reduced, atoms.Input(cell), view, $"move {move}").PairsWithinCutoff);
             list.Commit();
         }
     }
@@ -539,6 +828,32 @@ public class VerletListTests
         Assert.Throws<ArgumentException>(() => { _ = tooTight.Prepare(atoms.Input(cell), 0); });
         Assert.False(tooTight.HasList);
         Assert.False(tooTight.PreparedRebuild);
+    }
+
+    /// <summary>候補に対と基準を写した後の検査 (作った直後の判定) で失敗しても、確定したリストは不変で、元の配置で再使用でき、別の原子数でも作り直せる (codex2 I9-D §2.2・§4 の 1)。
+    /// skin は TinySkin の作れる値 (7.83×10⁻¹² Å)。原子 0 を 10⁶ 個の格子ベクトルだけ遠くへ並進すると、移動は丸めだけだが遠い座標の E_t (約 10⁻⁷ Å) が skin を超える</summary>
+    [Fact] // 261216Cl 追加
+    public void FailedPostBuildCheckKeepsTheCommittedList()
+    {
+        var cell = Cell.Create(Matrix3d.Diagonal(12, 12, 12));
+        var atoms = Atoms.From([new(10, 10, 10), new(7, 10, 10)]);
+        var list = new VerletList(Reduced.CutoffA, 7.83e-12);
+        list.Prepare(atoms.Input(cell), 0);
+        list.Commit();
+        var far = atoms.Copy();
+        far.X[0] += 12e6;
+        Assert.Throws<ArgumentException>(() => { _ = list.Prepare(far.Input(cell), 1); });
+        Assert.False(list.PreparedRebuild);
+        Assert.Equal((true, 1L, 0L, 0), (list.HasList, list.Generation, list.BuiltAtStep, list.PairCount));
+        var view = list.Prepare(atoms.Input(cell), 1);
+        Assert.False(list.PreparedRebuild);
+        AssertSameAsAllPairs(Reduced, atoms.Input(cell), view, "after the failed build");
+        list.Discard();
+        var three = Atoms.From([new(10, 10, 10), new(7, 10, 10), new(1, 1, 1)]);
+        list.Prepare(three.Input(cell), 2);
+        Assert.True(list.PreparedRebuild);
+        list.Commit();
+        Assert.Equal((2L, 2L), (list.Generation, list.BuiltAtStep));
     }
 
     /// <summary>入力の検査: 座標の長さ、セルが null</summary>
@@ -585,9 +900,13 @@ public class VerletListTests
             Assert.Throws<ArgumentOutOfRangeException>(() => { _ = NeighborView.Pairs([0], [1], radius, 4); });
         Assert.Throws<ArgumentOutOfRangeException>(() => { _ = NeighborView.Pairs([0], [1], r, -1); });
 
-        // 必要な対 (0,1)・(0,2)・(1,2) を含めば全対と一致。原子 3 と最後の i に対が無い。余分な対 (0,3) はよい
+        // 必要な対 (0,1)・(1,2) を含めば全対と一致 ((0,2) は √8 Å で r_c の外。(0,3) とともに余分な対でよい)。原子 3 と最後の i に対が無い (I9-D D05)
         AssertSameAsAllPairs(Reduced, input, NeighborView.Pairs([0, 0, 0, 1], [1, 2, 3, 2], r, 4), "pairs");
         AssertSameAsAllPairs(Reduced, input, NeighborView.Pairs([0, 0, 1], [1, 2, 2], 2 * r, 4), "larger guarantee");
+        // LJ は渡された対だけを数える (一覧の完全性は近接リストの責任。形式の検査を残して評価の内側だけ全対に戻す誤りを捕まえる。I9-P P12)
+        var near = Atoms.From([new(1, 1, 1), new(3, 1, 1)]);
+        Assert.Equal(0L, Evaluate(Reduced, near.Input(cell), NeighborView.Pairs([], [], r, 2)).Result.PairsWithinCutoff);
+        Assert.Equal(1L, Evaluate(Reduced, near.Input(cell), NeighborView.Pairs([0], [1], r, 2)).Result.PairsWithinCutoff);
         var far = Atoms.From([new(1, 1, 1), new(5, 1, 1), new(9, 1, 1), new(1, 6, 6)]);
         var (empty, f0) = Evaluate(Reduced, far.Input(cell), NeighborView.Pairs([], [], r, 4), fill: 7);
         Assert.Equal((0.0, 0.0, 0L), (empty.PotentialEv, empty.VirialEv!.Value, empty.PairsWithinCutoff));

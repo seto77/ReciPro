@@ -41,7 +41,10 @@ internal readonly struct RoundingImage
     internal double NearHalfWidth { get; }
 
     /// <summary>261216Cl 追加 (M2a): 選んだ像の計算した距離 (倍精度の r² の平方根) と、その像の真の距離の差の上限 (Å) = R·10⁻¹² + Δ (Δ = 64u·L·S)。
-    /// R の近くの対に使う (近接リストの作り直しの条件の E_b・E_t。codex2 I6-D §5.1・I6-P §6.2)。原子の移動量の誤差 E_δ には使えない (I6-D の反例)</summary>
+    /// 近接リストの作り直しの条件の E_b・E_t に使う (codex2 I6-D §5.1・I6-P §6.2)。原子の移動量の誤差 E_δ には使えない (I6-D の反例)。
+    /// 261216Cl 変更 (I9): 以前は「R の近くの対に使う」と書いた。選んだ像なら、対の距離や道 (速い道・確かめる道で反転した候補) によらず成り立つ。
+    /// 導出 (I9 の Claude のワークフロー): 像の整数は |nₗ| ≤ |ŝₗ| + 1 ≤ S + 1.5 なので、変位の誤差 ≤ γ₄(‖Δx‖ + Σ|nₗ|‖hₗ‖) ≤ γ₄·3L(2S + 1.5) ≤ 42u·L·S、
+    /// r² と平方根の丸めは ≤ 7u·L で、合わせて ≤ 49u·L·S &lt; 64u·L·S (S ≥ 1)。R·10⁻¹² は reach と同じ帯の幅。正確な演算での照合は DistanceErrorBoundTests</summary>
     internal double DistanceErrorBoundA { get; }
 
     readonly bool aligned;

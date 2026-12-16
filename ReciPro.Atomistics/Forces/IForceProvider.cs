@@ -10,6 +10,7 @@ namespace ReciPro.Atomistics.Forces;
 /// ・正常に終われば出力の全成分が有効。例外で終わったときの出力の中身は未定義で、呼び出し元は使わない。座標と直前の完成状態は変えない。
 ///   → 完成状態の力の配列 Fⁿ を、次の歩 Fⁿ⁺¹ の出力先に使わない (失敗から戻ってやり直すときに Fⁿ が要る)。積分器は試行用の配列に書かせ、確定のときに入れ替える。
 /// ・例外の種類: 呼び出しの誤り (配列の長さ・重なり・未初期化の近接情報・小さすぎるセル) は ArgumentException、対応しない近接情報は NotSupportedException、
+///   261216Cl 追加 (M2a・I9): 不正な対の一覧 (保証の半径の不足・原子数の不一致・範囲・順) も ArgumentException。
 ///   計算の異常 (座標・変位・結果の非有限、重なり) は <see cref="ForceEvaluationException"/></summary>
 public interface IForceProvider
 {
@@ -59,7 +60,9 @@ public readonly ref struct NeighborView
     public ReadOnlySpan<int> Second { get; }
 
     /// <summary>261216Cl 追加 (M2a): この近接情報を準備したときのセルと座標について、カットオフがこれ以下の力場が数える対をすべて含むと保証する半径 (Å)。
-    /// 余分な対を含んでよい。全対は +∞。力場は自分のカットオフ以上であることを確かめる (Verlet リストは skin を足した r_list でなく、作り直しの条件で保証した r_c を渡す)</summary>
+    /// 余分な対を含んでよい。全対は +∞。力場は自分のカットオフ以上であることを確かめる (Verlet リストは skin を足した r_list でなく、作り直しの条件で保証した r_c を渡す)。
+    /// 261216Cl 追加 (I9): 保証は、力場が像と変位を <see cref="RoundingImage"/> (いまの座標の a で作る) で求め、倍精度の r² を r_c² と比べることを前提とする
+    /// (作り直しの条件の E_t がその距離の誤差の上限)。別の距離の式 (Cell.NearestImage など) を使う力場は、その誤差が <see cref="RoundingImage.DistanceErrorBoundA"/> 以下であることを示してから使う</summary>
     public double GuaranteedRadiusA { get; }
 
     /// <summary>261216Cl 追加 (M2a): Pairs のときの原子数 N (力場が入力の原子数と比べ、別の系の近接情報の取り違えを拾う。I8-D §2.3)。全対は −1</summary>

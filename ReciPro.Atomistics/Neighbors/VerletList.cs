@@ -12,7 +12,7 @@ namespace ReciPro.Atomistics.Neighbors;
 /// δ̄ᵢ は原子 i の作ってからの移動を格子ベクトルの分だけずらした uᵢ = rᵢ(t) − rᵢ(b) − H·Jᵢ (保存した double を正確な実数として) の長さの上限。
 /// Jᵢ は**どの整数ベクトルでもよい** (下の証明)。ここでは Jᵢ = round(B·(rᵢ(t) − rᵢ(b))) とし (B の誤差が変えるのはどの整数かだけで、上限の正しさには効かない)、
 /// dᵢ = (rᵢ(t) − rᵢ(b)) − H·Jᵢ を直交座標で計算して、その丸めの上限 8u·(項の絶対値の和) を足して (1 + 16u) 倍する (codex2 I8-P §3.1 で検算: 成分の誤差 ≤ γ₄·mₖ)。
-/// 座標が基準とまったく同じ原子は 0。面を越えて折り返した原子も、格子ベクトルだけ違う座標も移動 0 とみなせるので、積分器の整数像は要らない。
+/// 座標が基準とまったく同じ原子は 0。折り返しで加わる格子ベクトルの分 (格子ベクトルだけ違う座標の差) は移動に数えず、実際に動いた残りだけを数えるので、積分器の整数像は要らない。
 /// E_t はいまの座標の a で作る (古い a で作ると遠い座標で足りない。I8-P §6.2)。
 /// ⚠ 分率の差そのものを H で直交に戻して長さを測ってはいけない (B の誤差を H が増幅し、悪条件のセルで対を見逃す。I6-D の反例は試験にある)。整数の選択に B を使うのはよい。
 ///
@@ -41,8 +41,8 @@ public sealed class VerletList
     /// <summary>261216Cl 追加 (M2a): リストの半径 r_list = r_c + skin (Å)</summary>
     public double ListRadiusA { get; }
 
-    NeighborState current = new(), candidate = new();
-    bool prepared, rebuilt;
+    NeighborState current = new(), candidate = new(); // 261216Cl 追加 (M2a): 確定と候補 (作り直しは候補の側に作り、Commit で入れ替える)
+    bool prepared, rebuilt; // 261216Cl 追加 (M2a): 試行の状態 (Idle・PreparedReuse・PreparedRebuild)
 
     /// <summary>261216Cl 追加 (M2a): skin は正で有限 (0 は拒む: 作るときと評価のときの半径が同じなら毎回作り直して足りるが、Preview には要らない。codex2 I8)</summary>
     public VerletList(double cutoffA, double skinA)
@@ -60,7 +60,7 @@ public sealed class VerletList
     /// <summary>261216Cl 追加 (M2a): 確定した作り直しの回数 (最初の確定で 1。Discard した作り直しは数えない)</summary>
     public long Generation => current.Generation;
 
-    /// <summary>261216Cl 追加 (M2a): 確定したリストを作った歩</summary>
+    /// <summary>261216Cl 追加 (M2a): 確定したリストを作った歩 (<see cref="HasList"/> が true のときだけ意味がある。Invalidate の後は前の値のまま)</summary>
     public long BuiltAtStep => current.BuiltAtStep;
 
     /// <summary>261216Cl 追加 (M2a): 確定したリストの対の数</summary>
@@ -70,8 +70,8 @@ public sealed class VerletList
     public bool PreparedRebuild => prepared && rebuilt;
 
     /// <summary>261216Cl 追加 (M2a): 確定したリストを、この配置で使い続けられないか (読むだけ。診断と試験用で、積分器は Prepare だけを呼ぶ。I8-D §4.4)。
-    /// まだ作っていない・原子数やセルが違う・座標が非有限・作り直しの条件 (型の説明) を満たさないなら true。判定は Prepare と同じ処理。
-    /// 配列の長さの誤りは ArgumentException、セルが r_c に小さすぎる・座標が遠すぎるときは RoundingImage の ArgumentException</summary>
+    /// まだ作っていない・原子数やセルが違う・座標が非有限なら、ほかを調べずに true。それ以外は作り直しの条件 (型の説明) を調べ、満たさなければ true。判定は Prepare と同じ処理。
+    /// 配列の長さの誤りは ArgumentException。確定したリストと同じセル・原子数で、座標が遠すぎる (または r_c にセルが小さすぎる) ときは E_t の RoundingImage の ArgumentException (I9)</summary>
     internal bool NeedsRebuild(in ForceInput input)
     {
         CheckInput(input);
@@ -80,8 +80,9 @@ public sealed class VerletList
 
     /// <summary>261216Cl 追加 (M2a): 試行の配置で使う近接情報。作り直しが要れば候補の側に作り (確定したリストは変えない)、要らなければ確定したリストを返す。
     /// 返した近接情報はこの入力 (セルと座標) の評価に使い、次の Prepare・Commit・Discard までだけ有効 (配列の中身は後で書き換わる)。
-    /// 例外 (配列の長さ・小さすぎるセル・遠すぎる座標は ArgumentException、セルが null は ArgumentNullException、非有限の座標は <see cref="ForceEvaluationException"/>) で終わったときは、
-    /// Prepare を呼ばなかったのと同じ状態に戻る。Commit か Discard を挟まずに 2 度呼ぶのは誤り (InvalidOperationException)</summary>
+    /// 例外で終わったときは、Prepare を呼ばなかったのと同じ状態に戻る (確定したリストは変わらない)。例外は、配列の長さ・小さすぎるセル・遠すぎる座標・作った直後の判定を通らない
+    /// (skin が丸めの余裕に足りない。座標がセルから遠いと余裕が育つ) が ArgumentException、セルが null は ArgumentNullException、非有限の座標は <see cref="ForceEvaluationException"/>、
+    /// 対の数が配列の上限を超えると InvalidOperationException。Commit か Discard を挟まずに 2 度呼ぶのは手順の誤り (InvalidOperationException。先の試行はそのまま。I9)</summary>
     public NeighborView Prepare(in ForceInput input, long step)
     {
         if (prepared) throw new InvalidOperationException("Prepare was called again before Commit or Discard.");
@@ -116,17 +117,17 @@ public sealed class VerletList
         current.IsValid = false;
     }
 
-    // 保証する半径は r_list でなく r_c (作り直しの条件が保証するのは r_c の内側の対だけ。r_c の小さいリストを大きい r_c の力場に渡させない)
+    // 261216Cl 追加 (M2a): 保証する半径は r_list でなく r_c (作り直しの条件が保証するのは r_c の内側の対だけ。r_c の小さいリストを大きい r_c の力場に渡させない)
     NeighborView View(NeighborState state) => NeighborView.Pairs(state.Pairs.First, state.Pairs.Second, CutoffA, state.AtomCount);
 
-    static void CheckInput(in ForceInput input)
+    static void CheckInput(in ForceInput input) // 261216Cl 追加 (M2a)
     {
         if (input.Cell is null) throw new ArgumentNullException(nameof(input), "Cell is null.");
         var n = input.X.Length;
         if (input.Y.Length != n || input.Z.Length != n) throw new ArgumentException("Position arrays must have the same length.", nameof(input));
     }
 
-    /// <summary>確定したリストをこの配置で使えるか (型の説明の条件)。座標が非有限なら false (作り直しの側で NonFiniteInput にする)</summary>
+    /// <summary>261216Cl 追加 (M2a): 確定したリストをこの配置で使えるか (型の説明の条件)。座標が非有限なら false (作り直しの側で NonFiniteInput にする)</summary>
     bool CanReuse(NeighborState state, in ForceInput input)
     {
         var cell = input.Cell;
@@ -154,7 +155,9 @@ public sealed class VerletList
             double hy0 = h.M10 * jx, hy1 = h.M11 * jy, hy2 = h.M12 * jz;
             double hz0 = h.M20 * jx, hz1 = h.M21 * jy, hz2 = h.M22 * jz;
             double dx = ex - (hx0 + hx1 + hx2), dy = ey - (hy0 + hy1 + hy2), dz = ez - (hz0 + hz1 + hz2);
-            // 丸めの上限: 各成分は差・3 つの積・3 回の和で、誤差 ≤ γ₄·(項の絶対値の和) ≤ 8u·m (codex2 I8 で確かめる)
+            // 丸めの上限: 各成分 k は差・3 つの積・和の経路で丸めが 4 回以下なので、誤差 ≤ γ₄·Mₖ (Mₖ は丸める前の項の絶対値の和)。m は計算した積の絶対値を
+            // 計算して足したもので M ≤ m/((1 − u)(1 − γ₁₄))。よって ‖誤差‖₂ ≤ ‖誤差‖₁ ≤ γ₄·M < 4.01u·m ≤ 8u·m (codex2 I8-P §3.1・I9-P §3.1。
+            // I9 の Claude のワークフローが正確な二進有理数で 1.1 億例を照合して違反 0)。長さ・m・最後の和の丸めは (1 + 16u) が覆う
             var m = Math.Abs(xi) + Math.Abs(bx) + Math.Abs(hx0) + Math.Abs(hx1) + Math.Abs(hx2)
                 + Math.Abs(yi) + Math.Abs(by) + Math.Abs(hy0) + Math.Abs(hy1) + Math.Abs(hy2)
                 + Math.Abs(zi) + Math.Abs(bz) + Math.Abs(hz0) + Math.Abs(hz1) + Math.Abs(hz2);
@@ -162,13 +165,15 @@ public sealed class VerletList
             var d2 = dx * dx + dy * dy + dz * dz;
             var length = d2 >= 1e-280 ? Math.Sqrt(d2) : Math.Abs(dx) + Math.Abs(dy) + Math.Abs(dz);
             var bound = (length + 8 * Cell.RoundingUnit * m) * (1 + 16 * Cell.RoundingUnit);
-            if (!(bound <= deltaMax)) deltaMax = bound; // 非有限 (桁あふれ) も拾い、下の比較で作り直しの側へ
+            //if (!(bound <= deltaMax)) deltaMax = bound; // 非有限 (桁あふれ) も拾い、下の比較で作り直しの側へ // 261216Cl 変更前 (I9-D D02: NaN が後の原子の有限値で消えうる)
+            if (!double.IsFinite(bound)) return false; // 261216Cl 変更 (I9-D D02): 非有限 (桁あふれ) はその場で作り直しの側へ
+            deltaMax = Math.Max(deltaMax, bound);
         }
         var timeError = new RoundingImage(cell, CutoffA, fractionalMax, nameof(input)).DistanceErrorBoundA;
         return ListRadiusA - state.ErrorBoundA - 2 * deltaMax > CutoffA + timeError + RebuildMargin * ListRadiusA;
     }
 
-    /// <summary>全対で計算した r &lt; r_list の対を集め、基準 (セル・直交座標・E_b) を写す</summary>
+    /// <summary>261216Cl 追加 (M2a): 全対で計算した r &lt; r_list の対を集め、基準 (セル・直交座標・E_b) を写す</summary>
     void Build(NeighborState state, in ForceInput input, long step, long generation)
     {
         var cell = input.Cell;
@@ -199,16 +204,19 @@ public sealed class VerletList
             }
         }
 
-        state.EnsureCapacity(n);
+        //state.EnsureCapacity(n); // 261216Cl 変更前 (I9: 1 回だけ呼ぶ 2 行の関数をインライン)
+        if (state.X.Length < n) (state.X, state.Y, state.Z) = (new double[n], new double[n], new double[n]); // 261216Cl 変更 (I9)
         x.CopyTo(state.X); y.CopyTo(state.Y); z.CopyTo(state.Z);
         (state.H, state.ErrorBoundA, state.AtomCount, state.BuiltAtStep, state.Generation, state.IsValid) = (cell.H, image.DistanceErrorBoundA, n, step, generation, true);
 
-        // 作った直後の配置で、通常の再使用の条件が成り立つか (同じ判定の処理を使う。移動 0 でも δ̄ は丸めの項でゼロにならない。I8-D §4.2)。
-        // skin が丸めの余裕 E_b + E_t より小さいと、作り直した直後のリストでも r_c の内側の対を落としうる
+        // 作った直後の配置で、通常の再使用の条件が成り立つか (同じ判定の処理を使う。I8-D §4.2)。座標は基準と同じなので δ̄ = 0 で、条件は E_b + E_t + 余裕 < skin になる。
+        // 成り立たなければ、通常の再使用の条件による保証が得られない (skin が丸めの余裕より小さい。I9-D D04)
         if (!CanReuse(state, input))
         {
             state.IsValid = false;
-            throw new ArgumentException($"Skin {SkinA} A is too small for the rounding margins of this cell and these positions.", nameof(input));
+            //throw new ArgumentException($"Skin {SkinA} A is too small for the rounding margins of this cell and these positions.", nameof(input)); // 261216Cl 変更前 (I9)
+            // 261216Cl 変更 (I9): 余裕は座標がセルから遠いほど育つので、折り返しも勧める
+            throw new ArgumentException($"Skin {SkinA} A is too small for the rounding margins of this cell and these positions (the margins grow with the distance of the positions from the cell; wrap the positions into the cell if they are far).", nameof(input));
         }
     }
 }
@@ -216,40 +224,44 @@ public sealed class VerletList
 /// <summary>261216Cl 追加 (M2a): 近接リストの 1 組 (対・作ったときの H・直交座標・距離の誤差の上限 E_b・歩・世代)。確定と候補の 2 つを入れ替えて使う</summary>
 internal sealed class NeighborState
 {
-    public PairListBuffer Pairs { get; } = new();
-    public Matrix3d H;
-    public double[] X = [], Y = [], Z = [];
-    public double ErrorBoundA;
-    public int AtomCount;
-    public long BuiltAtStep, Generation;
-    public bool IsValid;
+    public PairListBuffer Pairs { get; } = new(); // 261216Cl 追加
+    public Matrix3d H; // 261216Cl 追加: 作ったときの H
+    public double[] X = [], Y = [], Z = []; // 261216Cl 追加: 作ったときの直交座標の写し (長さ ≥ AtomCount)
+    public double ErrorBoundA; // 261216Cl 追加: E_b
+    public int AtomCount; // 261216Cl 追加
+    public long BuiltAtStep, Generation; // 261216Cl 追加
+    public bool IsValid; // 261216Cl 追加
 
-    public void EnsureCapacity(int n)
-    {
-        if (X.Length >= n) return;
-        (X, Y, Z) = (new double[n], new double[n], new double[n]);
-    }
+    //public void EnsureCapacity(int n) // 261216Cl 変更前 (I9: Build へインライン)
+    //{
+    //    if (X.Length >= n) return;
+    //    (X, Y, Z) = (new double[n], new double[n], new double[n]);
+    //}
 }
 
 /// <summary>261216Cl 追加 (M2a): 対の配列 (First[k] &lt; Second[k]、辞書順に足す)。足りなければ倍に増やし、作り直しでは使い回す</summary>
 internal sealed class PairListBuffer
 {
-    int[] first = [], second = [];
+    int[] first = [], second = []; // 261216Cl 追加 (2 本は常に同じ長さ)
 
-    public int Count { get; private set; }
-    public ReadOnlySpan<int> First => first.AsSpan(0, Count);
-    public ReadOnlySpan<int> Second => second.AsSpan(0, Count);
+    public int Count { get; private set; } // 261216Cl 追加
+    public ReadOnlySpan<int> First => first.AsSpan(0, Count); // 261216Cl 追加
+    public ReadOnlySpan<int> Second => second.AsSpan(0, Count); // 261216Cl 追加
 
-    public void Clear() => Count = 0;
+    public void Clear() => Count = 0; // 261216Cl 追加
 
-    public void Add(int i, int j)
+    public void Add(int i, int j) // 261216Cl 追加
     {
         if (Count == first.Length)
         {
             if (first.Length == Array.MaxLength) throw new InvalidOperationException("Too many neighbor pairs.");
             var capacity = (int)Math.Min(Array.MaxLength, Math.Max(64L, 2L * first.Length));
-            Array.Resize(ref first, capacity);
-            Array.Resize(ref second, capacity);
+            //Array.Resize(ref first, capacity); // 261216Cl 変更前 (I9-D D01: 2 本目の確保が失敗すると長さが食い違い、次の作り直しで添字の範囲外)
+            //Array.Resize(ref second, capacity);
+            int[] f = first, s = second; // 261216Cl 変更 (I9-D D01): 両方の確保が済んでから入れ替える (途中の OutOfMemoryException で 2 本の長さが食い違わない)
+            Array.Resize(ref f, capacity);
+            Array.Resize(ref s, capacity);
+            (first, second) = (f, s);
         }
         (first[Count], second[Count]) = (i, j);
         Count++;

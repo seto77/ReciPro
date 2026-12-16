@@ -14,7 +14,7 @@ namespace ReciPro.Atomistics.Forces;
 /// 丸めで像を取り違えうるセル・座標は ½ の近くの成分の隣も比べるか、保証できなければ計算の前に ArgumentException (codex2 I4-P P08・P09、I5-D・I5-P)。
 /// 261216Cl 追加 (I6): M1e の後の検査の順は、引数 (出力の長さと重なり・近接情報) → 座標の有限性 (NonFiniteInput) と分率座標の最大 → 幅と像の精度 (ArgumentException) →
 /// 出力の Clear → 対ごとの像と r² → 重なり・非有限 → 切断 → 計算 → 結果の有限性。幅の検査が座標の有限性の後ろへ移ったので、小さすぎるセルに非有限の座標を渡すと NonFiniteInput が先に出る。
-/// 261216Cl 追加 (M2a): 対の一覧 (<see cref="NeighborMode.Pairs"/>) も受ける。一覧の検査 (保証の半径 ≥ r_c・範囲・辞書順) は引数の検査の中。
+/// 261216Cl 追加 (M2a): 対の一覧 (<see cref="NeighborMode.Pairs"/>) も受ける。一覧の検査 (保証の半径 ≥ r_c・原子数・範囲・辞書順) は引数の検査の中。
 /// 対ごとの本体と足す順は全対と同じで、一覧が r_c の内側の対をすべて含めば U・W・F は全対と丸めまで同じ (r_c の外の対は全対でも何も足さない)</summary>
 public sealed class LennardJonesTS : IForceProvider
 {
@@ -57,7 +57,7 @@ public sealed class LennardJonesTS : IForceProvider
         Capabilities = new ForceCapabilities(NeighborRequirement.DynamicPairs, CellChangeSupport.General, VirialKind.ExtensiveEnergyConsistent, CutoffA);
     }
 
-    /// <summary>261216Cl 追加: 全対の評価。セルは 2·r_c &lt; min h (どの対も r_c の内側に入る周期像は高々 1 つ) を満たさねばならない。
+    /// <summary>261216Cl 追加: 全対の評価 (261216Cl 追加 (M2a): 対の一覧なら、その対だけを同じ本体・同じ足す順で評価する。一覧が r_c の内側の対をすべて含むことは渡す側の責任)。セルは 2·r_c &lt; min h (どの対も r_c の内側に入る周期像は高々 1 つ) を満たさねばならない。
     /// 261216Cl 追加 (M1e): 幅は真の幅の下限 <see cref="Cell.SafeMinHeightA"/> と比べ、r_c に相対 10⁻¹² と距離の丸めの余裕を足す (<see cref="RoundingImage"/>)。
     /// 座標は折り返していなくてもよいが、セルから遠すぎて像を確かに決められない座標は ArgumentException。引数の検査はすべて出力を書く前に済ませる</summary>
     public ForceResult Evaluate(in ForceInput input, in NeighborView neighbors, ForceOutput output)
