@@ -21,23 +21,26 @@ public sealed class Cell
     /// <summary>261216Cl 追加: 3 方向の面間の幅 (hₐ, h_b, h_c) (Å)</summary>
     public Vec3d HeightsA { get; }
 
-    /// <summary>261216Cl 追加: 面間の幅の最小値 (Å)。周期像の数え漏れが無い条件 2·r_list &lt; min(h) に使う。
-    /// 261216Cl 追加 (M1e): これは計算した値で、真の値より丸めの分だけ大きいことがある。条件の判定には <see cref="SafeMinHeightA"/> を使う</summary>
+    /// <summary>261216Cl 追加: 面間の幅の最小値 (Å。計算した幾何の量)。
+    /// 261216Cl 変更 (I6): 以前は「周期像の数え漏れが無い条件 2·r_list &lt; min(h) に使う」と書いていたが、M1e で、これは計算した値で真の値より丸めの分だけ
+    /// 大きいことがある (悪条件のセルで相対 10⁻⁵ ほど) と分かった。カットオフとの条件の判定は、力場と近接リストが真の幅の下限 (<see cref="SafeMinHeightA"/>) で行う</summary>
     public double MinHeightA => Math.Min(HeightsA.X, Math.Min(HeightsA.Y, HeightsA.Z));
 
     /// <summary>261216Cl 追加 (M1e): 計算した逆行列 B の残差の上限 ρ ≥ ‖B·H − I‖∞ (∞ ノルムは行の絶対値の和の最大。丸めを見込んだ安全側の値)。受けるセルは ρ &lt; <see cref="MaxInverseResidual"/>。
-    /// 分率の差の計算値の誤差は、真の分率の差の大きさ S に対して ‖e‖∞ ≤ 2ρ·S (<see cref="RoundingImage"/>)</summary>
+    /// 分率の差の計算値の誤差は、真の分率の差の大きさ S に対して ‖e‖∞ ≤ ρ·S (B·Δr − s = (B·H − I)s から。<see cref="RoundingImage"/> は 2 倍の余裕で 2ρ·S を使う)。261216Cl 変更 (I6)</summary>
     internal double InverseResidual { get; }
 
     /// <summary>261216Cl 追加 (M1e): 真の最小の面間の幅の下限 (Å)。(1 − ρ)/max‖Bᵢ‖₂ (Bᵢ は B の行) を丸めの分だけ下へ寄せた値。
     /// 根拠: B·H = I + E、‖E‖∞ ≤ ρ &lt; 1 なら H⁻¹ = (I + E)⁻¹B で、H⁻¹ の第 k 行 (長さ 1/hₖ) は B の行の重み和、重みの絶対値の和は ≤ 1/(1 − ρ)。
-    /// よって 1/hₖ ≤ max‖Bᵢ‖₂/(1 − ρ)。通常のセルでは計算した幅より数 ulp 小さいだけ (codex2 I5-D §3.1・I5-P §4)</summary>
+    /// よって 1/hₖ ≤ max‖Bᵢ‖₂/(1 − ρ)。通常のセルでは計算した幅より数十 ulp (相対 10⁻¹⁴ 以下) 小さいだけ (codex2 I5-D §3.1・I5-P §4。261216Cl 変更 (I6): 「数 ulp」を実測に合わせた)</summary>
     internal double SafeMinHeightA { get; }
 
     /// <summary>261216Cl 追加 (M1e): 最長の軸の長さ (Å)。変位の丸めの見積もりに使う</summary>
     internal double LongestAxisA { get; }
 
-    /// <summary>261216Cl 追加 (M1e): 受ける残差の上限 1/16 (このとき (1 + ρ)/(1 − ρ) ≤ 17/15 で、分率の誤差を 2ρ·S で抑えられる)</summary>
+    /// <summary>261216Cl 追加 (M1e): 受ける残差の上限 1/16。
+    /// 261216Cl 変更 (I6): 守りの上限 (異常の原因を明示する)。分率の誤差の上限 ρ·S は ρ &lt; 1 なら成り立ち、ほぼ特異の比 (幅の下限 ≥ 10⁻⁶·最長の軸) のもとでは
+    /// ρ ≲ 0.01 なので、この上限で拒むセルは実際には無い (変異試験では等価な変異。codex2 I6-D §4・I6-P §5、ワークフローで乱数のセル 6 万個)</summary>
     internal const double MaxInverseResidual = 1.0 / 16;
 
     /// <summary>261216Cl 追加 (M1e): 丸めの単位 u = 2⁻⁵³</summary>
@@ -142,7 +145,8 @@ public sealed class Cell
     /// 力場はその距離を使わない (2·r_list &lt; min h のため)。
     /// 261216Cl 追加 (M1d): 一般のセルでも Δs → −Δs で変位と番号の符号がそのまま反転するよう、Δs の最初の非ゼロ成分が正になる向きで探し、最後に符号を戻す
     /// (等距離の像があっても対の入れ替えに反対称。codex2 I3-D R07・I3-P P06)。軸に平行なセルでは符号を戻した結果が従来と数値として同じ (符号付きゼロは −0 と +0 が入れ替わりうる。codex2 I4-D・I4-P)。
-    /// ⚠ 力場の内側のループには使わない: カットオフのある力場は成分ごとの丸めで足りる (<see cref="Forces.LennardJonesTS"/> の説明)。これは距離の測定・解析用</summary>
+    /// ⚠ 力場の内側のループには使わない: カットオフのある力場は <see cref="RoundingImage"/> (成分ごとの丸めと、½ の近くの成分だけの隣の整数の比較) を使う。これは距離の測定・解析用。
+    /// 261216Cl 変更 (I6): 以前は「成分ごとの丸めで足りる」と書いていたが、M1e で丸めの誤差を見込んだ候補の比較を足した (codex2 I6-D・I6-P)</summary>
     public MinimumImage NearestImage(in Vec3d deltaFractional)
     {
         if (!deltaFractional.IsFinite) throw new ArgumentException("Fractional displacement is not finite.", nameof(deltaFractional));
@@ -157,9 +161,17 @@ public sealed class Cell
 
         var bestD2 = best.DisplacementA.LengthSquared;
         var reach = Math.Sqrt(bestD2) * (1 + 1e-12); // 端を丸めで内側へ切らない (広げすぎても候補が増えるだけ)
-        var (lo0, hi0) = Range(ds.X, reach / HeightsA.X); // 261216Cl 変更 (M1d)
-        var (lo1, hi1) = Range(ds.Y, reach / HeightsA.Y); // 261216Cl 変更 (M1d)
-        var (lo2, hi2) = Range(ds.Z, reach / HeightsA.Z); // 261216Cl 変更 (M1d)
+        //var (lo0, hi0) = Range(ds.X, reach / HeightsA.X); // 261216Cl 変更前 (I6)
+        //var (lo1, hi1) = Range(ds.Y, reach / HeightsA.Y); // 261216Cl 変更前 (I6)
+        //var (lo2, hi2) = Range(ds.Z, reach / HeightsA.Z); // 261216Cl 変更前 (I6)
+        // 261216Cl 変更 (I6): 計算した幅 HeightsA は悪条件のセルで真の幅を上回り (相対 10⁻⁵ ほど)、範囲が狭すぎて最小の像を外すことがあった (ワークフローの査読が再現)。
+        // 各軸の真の幅の逆数の上限 1/hₖ ≤ ‖Bₖ‖ + ρ/(1 − ρ)·maxᵢ‖Bᵢ‖ (H⁻¹ = (I + E)⁻¹B、‖(I + E)⁻¹ − I‖∞ ≤ ρ/(1 − ρ)) で取り、丸めの分 16u だけ広げる
+        double b0 = new Vec3d(InverseH.M00, InverseH.M01, InverseH.M02).Length, b1 = new Vec3d(InverseH.M10, InverseH.M11, InverseH.M12).Length, b2 = new Vec3d(InverseH.M20, InverseH.M21, InverseH.M22).Length;
+        var spill = InverseResidual / (1 - InverseResidual) * Math.Max(b0, Math.Max(b1, b2));
+        var widen = reach * (1 + 16 * RoundingUnit);
+        var (lo0, hi0) = Range(ds.X, widen * (b0 + spill)); // 261216Cl 変更 (I6)
+        var (lo1, hi1) = Range(ds.Y, widen * (b1 + spill)); // 261216Cl 変更 (I6)
+        var (lo2, hi2) = Range(ds.Z, widen * (b2 + spill)); // 261216Cl 変更 (I6)
         // 261216Cl 変更 (M1d): 3 つの積を long で取ると、long を超えて負に桁あふれし、上限を素通りして事実上終わらない探索に入っていた (codex2 I3-D R01・I3-P P02)。
         // 各方向の候補数は高々 3×10⁶ ほど (幅の下限 10⁻⁶·最長の軸による) なので、積は Int128 に必ず収まる
         if ((Int128)(hi0 - lo0 + 1) * (hi1 - lo1 + 1) * (hi2 - lo2 + 1) > MaxCandidates) throw new InvalidOperationException("Cell is too skewed for the minimum-image search.");

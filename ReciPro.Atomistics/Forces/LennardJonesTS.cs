@@ -11,7 +11,9 @@ namespace ReciPro.Atomistics.Forces;
 /// 261216Cl 追加 (M1d): 「r² がゼロ」は r &lt; <see cref="OverlapDistanceInSigma"/>·σ (重なり) に改めた。
 /// 最小像は分率の差の成分ごとの丸めで像の番号 n を決め、変位は元の直交座標の差から格子並進 H·n を引いて作る (一般の最小像の探索 <see cref="Cell.NearestImage"/> は使わない。理由は Evaluate の中の注記)。
 /// 261216Cl 追加 (M1e): 像の求め方は近接リスト (M2) と共有の <see cref="RoundingImage"/> に移した。幅の条件は真の幅の下限と丸めの余裕で判定し、
-/// 丸めで像を取り違えうるセル・座標は ½ の近くの成分の隣も比べるか、保証できなければ計算の前に ArgumentException (codex2 I4-P P08・P09、I5-D・I5-P)</summary>
+/// 丸めで像を取り違えうるセル・座標は ½ の近くの成分の隣も比べるか、保証できなければ計算の前に ArgumentException (codex2 I4-P P08・P09、I5-D・I5-P)。
+/// 261216Cl 追加 (I6): M1e の後の検査の順は、引数 (出力の長さと重なり・近接情報) → 座標の有限性 (NonFiniteInput) と分率座標の最大 → 幅と像の精度 (ArgumentException) →
+/// 出力の Clear → 対ごとの像と r² → 重なり・非有限 → 切断 → 計算 → 結果の有限性。幅の検査が座標の有限性の後ろへ移ったので、小さすぎるセルに非有限の座標を渡すと NonFiniteInput が先に出る</summary>
 public sealed class LennardJonesTS : IForceProvider
 {
     /// <summary>261216Cl 追加 (M1d): これより近い二原子は重なり (<see cref="ForceFailureKind.Overlap"/>) として評価を止める距離 (σ 単位)。模型は変えない (LJ の反発で熱的に届くのは 0.7σ ほどより遠い)。
@@ -48,6 +50,8 @@ public sealed class LennardJonesTS : IForceProvider
         // 丸めで重なりの側に入った (境界の規約は「r ≥ 閾値の長さなら計算する」。codex2 I4-D・I4-P)
         var overlapA = OverlapDistanceInSigma * scale.SigmaA;
         overlap2 = overlapA * overlapA;
+        // 261216Cl 追加 (I6): 極端な尺度は拒む。σ が小さすぎて (10⁻⁶σ)² がアンダーフローすると重なりを見逃し、r_c² が桁あふれすると幅の検査が例外になる (codex2 I6-D・I6-P、ワークフロー)
+        if (!(overlap2 >= 2.2250738585072014E-308 && double.IsFinite(cutoff2))) throw new ArgumentOutOfRangeException(nameof(scale), scale.SigmaA, "Length scale σ is too small or too large for double precision.");
         Capabilities = new ForceCapabilities(NeighborRequirement.DynamicPairs, CellChangeSupport.General, VirialKind.ExtensiveEnergyConsistent, CutoffA);
     }
 

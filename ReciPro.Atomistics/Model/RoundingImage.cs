@@ -4,11 +4,12 @@ namespace ReciPro.Atomistics.Model;
 
 /// <summary>261216Cl 追加 (M1e): カットオフのある力場と近接リスト (M2) が共有する周期像の求め方 (M1d で LJ の中に書いた式をここへ移し、丸めの保証を足した。codex2 I4-P P08・P09、I5-D・I5-P)。
 /// 像の番号は分率の差の成分ごとの丸め n = round(ŝ) (ŝ = B·Δr、B は計算した H⁻¹)、変位は元の直交座標の差から格子並進 H·n を引いて作る。軸に沿うセルは直交座標の成分ごとに同じことをする。
-/// n = 0 なら差がそのまま残るので、格子ベクトルちょうどずれた重なりは厳密に 0、軸に沿う向きの r_c ちょうどは厳密に r_c になる。
+/// 分率から作り直さず生の差から整数の H·n を引くので、格子ベクトルちょうどずれた重なりは厳密に 0 になり、n = 0 なら差がそのまま残る (軸に沿う向きの r_c ちょうどは厳密に r_c)。
 ///
 /// 正しい理由: 半径 R の内側の像 m は、2R &lt; min h なら高々 1 つで、各成分 |sₖ − mₖ| ≤ R/hₖ (s は真の分率差。H⁻¹ の第 k 行の長さが 1/hₖ)。
 /// ŝ の誤差 e が |eₖ| &lt; ½ − R/hₖ なら round(ŝₖ) = mₖ。誤差の上限は、セルの逆行列の残差 ρ (<see cref="Cell.InverseResidual"/>) と真の分率差の大きさ S から
-/// ‖e‖∞ ≤ η·S、η = 2ρ (B·H = I + E とおくと s − B·Δr = −(I + E)⁻¹E·B·Δr で ρ(1 + ρ)/(1 − ρ)·S 以下、内積と差の丸め 5u·‖|B||H|‖∞·S は ρ の余裕 16u(1 + ‖|B||H|‖∞) に含まれる)。
+/// ‖e‖∞ ≤ η·S、η = 2ρ (E = B·H − I とおくと、実数の演算で B·Δr − s = (B·H − I)s = E·s なので ‖B·Δr − s‖∞ ≤ ρ·S。座標の差と 3 項の内積の丸め γ₄·‖|B||H|‖∞·S は
+/// ρ の余裕 16u(1 + ‖|B||H|‖∞) に含まれる。codex2 I6-D・I6-P の簡単な証明)。
 /// S は原子の分率座標の計算値の最大 a から 2a/(1 − η) で抑える (折り返した座標なら S ≤ 2 ほど)。
 ///
 /// 評価ごとに次の 3 つに分ける (作るときに決める):
@@ -19,7 +20,10 @@ namespace ReciPro.Atomistics.Model;
 ///   R の内側の像 mₖ ≠ nₖ なら |ŝₖ − mₖ| &lt; ½ + η·S &lt; 1 なので mₖ は ŝₖ の次に近い整数 nₖ + sign(ŝₖ − nₖ) で、|ŝₖ − nₖ| &gt; ½ − η·S となり必ず試される。
 ///   η·S ≥ ½ (座標がセルから遠すぎる・セルが悪条件すぎる) は保証できないので ArgumentException (計算の前)。
 /// 同点 (r² が等しい) は試す順 (反転する成分の集合の番号の小さい方) で決める。Δr → −Δr で ŝ・n・候補がそろって符号を変えるので、対を入れ替えると変位の符号がそのまま反転する。
-/// 全対の力・近接リストの作成・リストの力の評価で必ずこれを使い、同じ対に同じ変位を与える。一般の最小像 (距離の測定・解析) は <see cref="Cell.NearestImage"/></summary>
+/// 全対の力・近接リストの作成・リストの力の評価で必ずこれを使い、同じ対に同じ変位を与える。一般の最小像 (距離の測定・解析) は <see cref="Cell.NearestImage"/>。
+/// 保証するのは「半径 R の内側に入りうる像を取り逃がさない」ことまで。対を数えるかどうかは、選んだ変位の倍精度の r² と R² の比較で決まり、
+/// 真の距離が R にごく近い対 (相対 10⁻¹⁵ ほどの帯) は、直交座標の差を作る引き算の丸めで、同じ周期配置でも数えたり数えなかったりする (codex2 I6-D §3.3・I6-P §3.2。I5 で合意した規約)。
+/// <c>default(RoundingImage)</c> は変位をそのまま返すので使わない (必ずコンストラクタで作る。I6-D)</summary>
 internal readonly struct RoundingImage
 {
     /// <summary>261216Cl 追加 (M1e): 幅の条件の相対の余裕 (計算した r² と R² の比較の丸めの帯を覆う。I5-D・I5-P)</summary>
@@ -43,7 +47,9 @@ internal readonly struct RoundingImage
     public RoundingImage(Cell cell, double radiusA, double atomFractionalMax, string? paramName = null)
     {
         ArgumentNullException.ThrowIfNull(cell);
-        if (!(radiusA > 0 && double.IsFinite(radiusA))) throw new ArgumentOutOfRangeException(nameof(radiusA), radiusA, "Radius must be positive and finite.");
+        if (!(radiusA > 0 && double.IsFinite(radiusA))) throw new ArgumentOutOfRangeException(paramName ?? nameof(radiusA), radiusA, "Radius must be positive and finite.");
+        // 261216Cl 追加 (I6): 負の値 (−∞ を含む) は呼び出し側の誤り。NaN と +∞ は座標から測った値として下の「遠すぎる」で拒む (codex2 I6-D・I6-P)
+        if (atomFractionalMax < 0) throw new ArgumentOutOfRangeException(nameof(atomFractionalMax), atomFractionalMax, "Largest fractional coordinate must not be negative.");
         var eta = 2 * cell.InverseResidual;
         var span = Math.Max(1, 2 * atomFractionalMax / (1 - eta)) * (1 + 4 * Cell.RoundingUnit);
         var error = eta * span;
@@ -51,7 +57,7 @@ internal readonly struct RoundingImage
             throw new ArgumentException($"Positions are too far from the cell to determine periodic images reliably (largest fractional coordinate {atomFractionalMax}); wrap the positions into the cell.", paramName);
         var reach = radiusA * (1 + WidthMargin) + 64 * Cell.RoundingUnit * cell.LongestAxisA * span;
         if (!(2 * reach < cell.SafeMinHeightA))
-            throw new ArgumentException($"Cell is too small for the interaction range: 2 x (r = {radiusA} A with rounding margin) must be less than the smallest plane spacing (lower bound {cell.SafeMinHeightA} A).", paramName);
+            throw new ArgumentException($"Cell is too small for the interaction range: 2 x (r = {radiusA} A + rounding margin {reach - radiusA} A) must be less than the smallest plane spacing (lower bound {cell.SafeMinHeightA} A). The margin grows with the largest fractional coordinate ({atomFractionalMax}); wrap the positions into the cell if it is large.", paramName);
         Checked = !(reach / cell.SafeMinHeightA + error < 0.5);
         NearHalfWidth = Math.Max(MinNearHalfWidth, error);
         nearHalf = 0.5 - NearHalfWidth;

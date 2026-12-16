@@ -373,7 +373,7 @@ public class CellTests
         {
             Assert.True(h.Determinant > 0, $"det {h.Determinant}"); // 左手系として拒んだのではないことを先に確かめる
             var e = Assert.Throws<ArgumentException>(() => Cell.Create(h));
-            Assert.Contains("singular", e.Message);
+            Assert.Contains("numerically singular", e.Message); // 261216Cl 変更 (I6): 残差の検査で拒んだことまで確かめる (以前は "singular" で、ほぼ特異の比とも区別しなかった)
         }
 
         // ほぼ特異の比 (最小の幅 / 最長の軸 ≥ 10⁻⁶) は、計算した幅と真の幅の下限の小さい方で判定する。diag(1, 10⁶, 10⁶) は計算した幅がちょうど 10⁻⁶·最長だが、
@@ -391,7 +391,7 @@ public class CellTests
         foreach (var (h, exact, ordinary) in new (Matrix3d, double, bool)[]
         {
             (Matrix3d.Diagonal(12, 12, 12), 12, true),
-            (Triclinic, 3.7406483790523690773, true),
+            (Triclinic, 3.74064837905236904968, true), // 261216Cl 変更 (I6): 十進の 1.6・−0.8・1.3 でなく、double を入れたセルの真の幅
             (Matrix3d.FromColumns(new(5, 1, 0), new(0, 6.1, 0), new(0, 0, 8.5)), 5, true),
             (Matrix3d.FromColumns(new(514.0824901326172, 510, 510), new(510, 514.0824901326172, 510), new(510, 510, 514.0824901326172)), 4.999999999999889862, false),
             (Matrix3d.FromColumns(new(1e4, 1e4, 1e4), new(1e4, 10012.252451266355, 1e4), new(1e4, 1e4, 10012.252451266355)), 4.9999999998517542640, false),
@@ -406,6 +406,23 @@ public class CellTests
                 Assert.True(cell.SafeMinHeightA >= exact * (1 - 3e-14), $"safe {cell.SafeMinHeightA:R} too loose for exact {exact:R}");
             }
             else Assert.True(cell.MinHeightA > exact, $"computed {cell.MinHeightA:R} vs exact {exact:R}");
+        }
+    }
+
+    [Fact] // 261216Cl 追加 (I6)
+    public void NearestImageSearchesWithTrueHeights()
+    {
+        // 計算した幅 HeightsA が真の幅を上回る悪条件のセル (60° で |A1| = 3|A0| の層を K(1, 1, 1) で積んだもの。HeightsA.X = 5.0000326、真の幅 4.99999999977) で、
+        // 探索の範囲を計算した幅で切ると最小の像 (0, 0, 0) を外し、9.8×10⁻⁶ Å 長い (1, 0, −1) を返していた (ワークフローの査読 numerics-2 が再現)。整数像の総当たりと一致する
+        var h = Matrix3d.FromRows(new(2158057.9878953244, 2158050.153176581, 2158054.9457442095), new(2158056.5432667523, 2158068.864765183, 2158054.9457442095),
+            new(2158050.3060705517, 2158045.8192908643, 2158054.9457442095));
+        var cell = Cell.Create(h);
+        foreach (var ds in new Vec3d[] { new(0.6666653645969726, -0.11111089409800053, -0.555554470498972), new(-0.6666653645969726, 0.11111089409800053, 0.555554470498972) })
+        {
+            var found = cell.NearestImage(ds);
+            var (length, _) = Enumerate(h, ds, 3);
+            Near.Absolute(length, found.DisplacementA.Length, 1e-9, $"nearest for {ds}");
+            Assert.True(found.DisplacementA.Length < 3.33333, $"|r| = {found.DisplacementA.Length:R}");
         }
     }
 }

@@ -65,6 +65,9 @@ public class LennardJonesTests
         Near.Relative(8.5125, ar.Capabilities.InteractionRangeA!.Value, 1e-15, "interaction range [A]"); // 261216Cl 追加 (M1d): 周期像の条件に使う距離は Å (σ 単位でない)
         Assert.Throws<ArgumentOutOfRangeException>(() => new LennardJonesTS(Reduced, 1));
         Assert.Throws<ArgumentOutOfRangeException>(() => new LennardJonesTS(Reduced, double.NaN));
+        // 261216Cl 追加 (I6): 倍精度で扱えない尺度。σ = 10⁻¹⁷⁰ Å は (10⁻⁶σ)² がアンダーフローして重なりを見逃し、σ = 10¹⁶⁰ Å は r_c² が桁あふれする (codex2 I6-D・I6-P)
+        foreach (var sigma in new[] { 1e-170, 1e160 })
+            Assert.Throws<ArgumentOutOfRangeException>(() => new LennardJonesTS(new LennardJonesScale(sigma, 1, 1)));
     }
 
     [Fact] // 261216Cl 追加
@@ -451,6 +454,12 @@ public class LennardJonesTests
     public void NonFiniteInputFails()
     {
         var cell = Cell.Create(Matrix3d.Diagonal(12, 12, 12));
+        //foreach (var bad in new[] { double.NaN, double.PositiveInfinity, double.NegativeInfinity }) // 261216Cl 変更前 (I4: ここから)
+        //{
+        //    var e = Assert.Throws<ForceEvaluationException>(() => Evaluate(Lj, cell, [new(1, 1, 1), new(2, 2, 2), new(3, 3, 3), new(4, bad, 4)]));
+        //    Assert.Equal((ForceFailureKind.NonFiniteInput, 3), (e.Kind, e.Atom));
+        //    Assert.Equal(bad, e.Value);
+        //} // 261216Cl 変更前 (I4: ここまで)
         foreach (var bad in new[] { double.NaN, double.PositiveInfinity, double.NegativeInfinity })
             for (var k = 0; k < 3; k++) // 261216Cl 変更 (I4): Y だけでなく X・Z の成分も (報告の値を常に Y にする誤りを拾う。codex2 I4-P §6)
             {
@@ -550,7 +559,9 @@ public class LennardJonesTests
     public void NearLimitCellIsTranslationInvariant()
     {
         // I4-P P08 の形のセルを余裕の外まで広げたもの (a = (3, 4 + 10⁻¹¹, 0)、真の幅 ≈ 5 + 8×10⁻¹²)。a/2 の近くの対は、
-        // 原子を格子ベクトル a だけずらして置いても同じ結果になる (P08 では丸めの ŝ がちょうど ½ になり、片方だけ r_c の内側の対を落とした)
+        // 原子を格子ベクトル a だけずらして置いても同じ結果になる。
+        // 261216Cl 変更 (I6): このセルは幅の余裕を通るので速い道 (丸めだけで正しいと証明できる) で、P08 の誤り (丸めの ŝ がちょうど ½ になり片方だけ対を落とす) は
+        // そもそも起きない。この試験が確かめるのは「幅の余裕を通ったセルでは並進で結果が変わらない」こと。P08 の誤りそのものは RoundingImageTests.P08CellsPickTheShorterNeighbor で拾う (ワークフロー tests-3)
         Vec3d a = new(3, 4 + 1e-11, 0);
         var cell = Cell.Create(Matrix3d.FromColumns(a, new(-6, 4.5, 0), new(0, 0, 6.1)));
         foreach (var k in new[] { -3, -1, 0, 1, 3 })
@@ -573,11 +584,18 @@ public class LennardJonesTests
         // 遠い対は誤差 ηS = 1.5×10⁻³ が τ の下限 2⁻¹² を超えるので、τ を固定にすると取り逃がす (60 桁の独立計算で確認)
         const double A = 2097156.0825829045, K = 2097152;
         var cell = Cell.Create(Matrix3d.FromColumns(new(A, K, K), new(K, A, K), new(K, K, A)));
-        foreach (var (x, y) in new[] { (4194306.041241298, 4194307.061963248), (123732047.61031649, 123732048.63103843) })
+        //foreach (var (x, y) in new[] { (4194306.041241298, 4194307.061963248), (123732047.61031649, 123732048.63103843) }) // 261216Cl 変更前 (I6: ここから)
+        //{
+        //    var (result, forces) = Evaluate(Lj, cell, [new(0, 0, 0), new(x, y, y)]);
+        //    Assert.Equal(1, result.PairsWithinCutoff);
+        //    Near.Absolute(0.0389994774528, forces[0].Length, 1e-6, $"|F| at r = 2.4999990 for ({x}, {y}, {y})");
+        //} // 261216Cl 変更前 (I6: ここまで)
+        // 261216Cl 変更 (I6): 期待値は対ごとの真の距離の |F| (60 桁)。以前の 0.0389994774528 は r_c ちょうどの値で、許容 10⁻⁶ がずれ 1.1×10⁻⁷ を隠していた (ワークフロー tests-2)
+        foreach (var (x, y, r, f) in new[] { (4194306.041241298, 4194307.061963248, 2.4999990009151768, 0.0389995857791855), (123732047.61031649, 123732048.63103843, 2.4999990069985475, 0.0389995851195912) })
         {
             var (result, forces) = Evaluate(Lj, cell, [new(0, 0, 0), new(x, y, y)]);
             Assert.Equal(1, result.PairsWithinCutoff);
-            Near.Absolute(0.0389994774528, forces[0].Length, 1e-6, $"|F| at r = 2.4999990 for ({x}, {y}, {y})");
+            Near.Absolute(f, forces[0].Length, 1e-8, $"|F| at r = {r} for ({x}, {y}, {y})");
         }
     }
 

@@ -4,7 +4,9 @@ namespace ReciPro.Atomistics.Forces;
 /// <param name="Neighbors">要する近接情報</param>
 /// <param name="CellChange">セルを変えてよいか (力場としての能力。どの変形を許すかはアンサンブルの側でさらに絞る)</param>
 /// <param name="Virial">返す W の意味。NPT は <see cref="VirialKind.ExtensiveEnergyConsistent"/> のときだけ</param>
-/// <param name="InteractionRangeA">相互作用の届く距離 (Å)。周期像の条件 2·(この距離 + skin) &lt; min h に使う。届く距離の無い力場は null</param>
+/// <param name="InteractionRangeA">相互作用の届く距離 (Å)。周期像の条件に使う。届く距離の無い力場は null。
+/// 261216Cl 変更 (I6): 以前は条件を「2·(この距離 + skin) &lt; min h」と書いていたが、M1e で計算した幅は真の幅を上回りうると分かり、
+/// 条件は丸めの余裕を見込んだ 2(R(1 + 10⁻¹²) + Δ) &lt; 真の幅の下限 (R はこの距離 + skin) にした。判定は力場と近接リストの側が行う</param>
 public sealed record ForceCapabilities(NeighborRequirement Neighbors, CellChangeSupport CellChange, VirialKind Virial, double? InteractionRangeA);
 
 /// <summary>261216Cl 追加: 要する近接情報</summary>

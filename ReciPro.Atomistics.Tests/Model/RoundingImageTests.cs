@@ -1,3 +1,4 @@
+using ReciPro.Atomistics.Forces;
 using ReciPro.Atomistics.Model;
 using ReciPro.Atomistics.Tests.Fixtures;
 
@@ -38,14 +39,15 @@ public class RoundingImageTests
     }
 
     /// <summary>261216Cl 追加: 受けられる最大の半径を二分法で探す (幅と精度の検査を通る範囲の端。そこでは余裕が丸めの誤差より小さく、確かめる道になる)</summary>
-    static double LargestRadius(Cell cell)
+    //static double LargestRadius(Cell cell) // 261216Cl 変更前 (I6)
+    static double LargestRadius(Cell cell, double fractionalMax = 1) // 261216Cl 変更 (I6): 試験で流す分率の差に合わせて a を渡す
     {
         double lo = cell.SafeMinHeightA / 2 * (1 - 1e-6), hi = cell.SafeMinHeightA / 2;
         for (var t = 0; t < 200; t++)
         {
             var mid = (lo + hi) / 2;
             if (mid == lo || mid == hi) break;
-            try { _ = new RoundingImage(cell, mid, 1); lo = mid; }
+            try { _ = new RoundingImage(cell, mid, fractionalMax); lo = mid; }
             catch (ArgumentException) { hi = mid; }
         }
         return lo;
@@ -81,6 +83,14 @@ public class RoundingImageTests
         Assert.True(image.Checked);
         Assert.True(image.NearHalfWidth > RoundingImage.MinNearHalfWidth, $"tau {image.NearHalfWidth}");
 
+        // 261216Cl 追加 (I6): 変異を見分ける前提を確かめる。近い対・遠い対とも丸めだけの像は r_c の外、遠い対の ½ の近くの成分は τ = 2⁻¹² の帯の外 (τ を固定すると試さない)
+        foreach (var (x, y) in new[] { (4194306.041241298, 4194307.061963248), (123732047.61031649, 123732048.63103843) })
+        {
+            var d0 = new Vec3d(x, y, y);
+            var s0 = cell.InverseH * d0;
+            Assert.True((d0 - cell.H * new Vec3d(Math.Round(s0.X), Math.Round(s0.Y), Math.Round(s0.Z))).Length > 2.5, $"rounding alone for {d0}");
+            if (x > 1e8) Assert.True(Math.Abs(s0.X - Math.Round(s0.X)) <= 0.5 - RoundingImage.MinNearHalfWidth, $"far pair s = {s0.X:R}");
+        }
         var random = new Random(261216);
         var within = 0;
         foreach (var (x, y) in new[] { (4194306.041241298, 4194307.061963248), (123732047.61031649, 123732048.63103843) })
@@ -98,7 +108,49 @@ public class RoundingImageTests
                     }
                     Assert.Equal(-chosen, Reduce(image, -d));
                 }
-        Assert.True(within > 500, $"pairs within r_c: {within}");
+        Assert.Equal(1200, within); // 261216Cl 変更 (I6): 全部 r_c の内側 (以前は within > 500)
+    }
+
+    [Fact] // 261216Cl 追加 (I6)
+    public void NonSymmetricIllConditionedCellMatchesBruteForce()
+    {
+        // ほかの確かめる道の試験は H が対称で、候補の変位 H·m を Hᵀ·m と取り違える誤りを拾えなかった (ワークフローの査読 tests-1 が変異で実証)。
+        // 反例 ② を z 軸の周りに 90° 回したセル (Rz(v) = (−v.Y, v.X, v.Z) は浮動小数で厳密) と、同じく回した P の 2 対・その並べ替え。真の像は回す前と同じ
+        static Vec3d Rz(Vec3d v) => new(-v.Y, v.X, v.Z);
+        var h = Matrix3d.FromColumns(Rz(new(A, K, K)), Rz(new(K, A, K)), Rz(new(K, K, A)));
+        var cell = Cell.Create(h);
+        var image = new RoundingImage(cell, 2.5, 20);
+        Assert.True(image.Checked);
+        foreach (var (x, y, length) in new[] { (4194306.041241298, 4194307.061963248, 2.499999000534966), (123732047.61031649, 123732048.63103843, 2.499999008139182) })
+            foreach (var d in new[] { Rz(new(x, y, y)), Rz(new(y, x, y)), Rz(new(y, y, x)) })
+            {
+                var s = cell.InverseH * d;
+                Assert.True((d - h * new Vec3d(Math.Round(s.X), Math.Round(s.Y), Math.Round(s.Z))).Length > 2.5, $"rounding alone for {d}"); // 前提
+                var reference = BruteForce(cell, d);
+                Near.Absolute(length, reference.Length, 1e-8, $"reference for {d}");
+                var chosen = Reduce(image, d);
+                Assert.True((chosen - reference).Length <= 1e-9, $"d = {d}: chosen {chosen} (|r| = {chosen.Length:R}), reference {reference}");
+                Assert.Equal(-chosen, Reduce(image, -d));
+            }
+    }
+
+    [Fact] // 261216Cl 追加 (I6)
+    public void P08CellsPickTheShorterNeighbor()
+    {
+        // I4-P P08 のセル (a = (3, 4.000000000000001, 0)、b = (−6, 4.5, 0)、c = (0, 0, 6.1 / 6.3)) を、受けられる最大の半径 (確かめる道) で使う。
+        // P08 では丸めの ŝ がちょうど ½ になり、Δr と Δr − a で違う像を選んだ。確かめる道では、どちらの置き方でも r² の小さい Δr − a を選ぶ
+        // (丸めだけにすると Δr 側が 6.250000000000005 の像を残す)。どちらの対も R の外なので、守るのは契約より強い「½ の近くでは r² の小さい方」という実装の性質
+        foreach (var (c, dr, r2) in new[] { (6.1, new Vec3d(1.5, 2.0000000000000013, 0), 6.249999999999998), (6.3, new Vec3d(1.5000000000000009, 2.0000000000000004, 0), 6.249999999999999) })
+        {
+            Vec3d a = new(3, 4.000000000000001, 0);
+            var cell = Cell.Create(Matrix3d.FromColumns(a, new(-6, 4.5, 0), new(0, 0, c)));
+            var image = new RoundingImage(cell, LargestRadius(cell), 1);
+            Assert.True(image.Checked);
+            var direct = Reduce(image, dr);
+            Assert.Equal(dr - a, direct);
+            Assert.Equal(dr - a, Reduce(image, dr - a));
+            Assert.Equal(r2, direct.LengthSquared);
+        }
     }
 
     [Fact] // 261216Cl 追加
@@ -129,13 +181,44 @@ public class RoundingImageTests
         }
     }
 
+    [Fact] // 261216Cl 追加 (I6)
+    public void ThreeComponentsFlipTogether()
+    {
+        // codex2 I6-P §4: B の 3 行がほぼ同じ向きになるセル (行で書いた H、h_safe = 5.00056、ρ = 8.9×10⁻⁷) で、3 成分の丸めが同時に誤る対。
+        // 丸めの像 (751, 751, −749) は 2.5055 Å で r_c の外、3 成分とも反転した (750, 750, −750) が 2.49999 Å (真は 64 桁で 2.4999901227593357 Å)。
+        // 一部だけの反転は 195 万 Å 以上。8 候補の最後 (mask = 7) を試さない誤りを拾う (I6-P の変異 mask &lt; 7 は 56 本では生き残った)
+        var cell = Cell.Create(Matrix3d.FromRows(new(800040.9633, 799960.9633, -1599999.0367), new(799960.9633, 800040.9633, -1599999.0367), new(-1599999.0367, -1599999.0367, 3200000.9633)));
+        var d = new Vec3d(2400000723.91837, 2400000723.91837, -4799999276.08163);
+        var ds = cell.InverseH * d;
+        var rounded = d - cell.H * new Vec3d(Math.Round(ds.X), Math.Round(ds.Y), Math.Round(ds.Z));
+        Assert.True(rounded.Length > 2.5, $"rounding alone gives {rounded.Length:R}"); // 前提: 丸めだけでは r_c の外
+        var image = new RoundingImage(cell, 2.5, Math.Max(Math.Abs(ds.X), Math.Max(Math.Abs(ds.Y), Math.Abs(ds.Z))));
+        Assert.True(image.Checked);
+        var reference = BruteForce(cell, d);
+        Near.Absolute(2.4999901227593357, reference.Length, 1e-5, "reference distance"); // 座標 4.8×10⁹ Å の丸め (ulp ≈ 10⁻⁶ Å) で倍精度の距離は 1.8×10⁻⁷ Å ずれる。許容は Δ = 64uLS の桁
+        var chosen = Reduce(image, d);
+        Assert.True((chosen - reference).Length <= 1e-9, $"chosen {chosen} (|r| = {chosen.Length:R}), reference {reference}");
+        Assert.Equal(-chosen, Reduce(image, -d));
+
+        // 力場でも 1 対 (原子の順を入れ替えても)。W = r·F は引力の側 (r &gt; 2^⅙σ) なので負
+        var lj = new LennardJonesTS(new LennardJonesScale(1, 1, 1));
+        foreach (var (first, second) in new[] { (Vec3d.Zero, d), (d, Vec3d.Zero) })
+        {
+            double[] x = [first.X, second.X], y = [first.Y, second.Y], z = [first.Z, second.Z], fx = new double[2], fy = new double[2], fz = new double[2];
+            var result = lj.Evaluate(new ForceInput(cell, x, y, z), NeighborView.AllPairs, new ForceOutput(fx, fy, fz));
+            Assert.Equal(1, result.PairsWithinCutoff);
+            Assert.True(result.VirialEv < 0, $"W = {result.VirialEv}");
+        }
+    }
+
     [Fact] // 261216Cl 追加
     public void NearLimitRadiusChecksBothNeighbors()
     {
         // 軸に沿うセルで、受けられる最大の半径 (確かめる道) では、各軸で |d − L·n| の小さい方を取るので、半周期の近く (½ ± 数 ulp) でも
         // 27 候補の最小と同じ r² になる (丸めだけだと計算した ŝ がちょうど ½ に丸まり、2 ulp 長い側を取ることがある)。符号の反転にも対称
         var cell = Cell.Create(Matrix3d.Diagonal(5, 6.1, 8.5));
-        var image = new RoundingImage(cell, LargestRadius(cell), 1);
+        //var image = new RoundingImage(cell, LargestRadius(cell), 1); // 261216Cl 変更前 (I6)
+        var image = new RoundingImage(cell, LargestRadius(cell, 4), 4); // 261216Cl 変更 (I6): 流す分率の差は最大 4 ほど (格子並進 ±3) なので a = 4 で作る (契約の内側。ワークフロー numerics-3)
         Assert.True(image.Checked);
         var halves = new[] { 2.5, 3.05, 4.25 };
         var lengths = new[] { 5, 6.1, 8.5 };
@@ -187,6 +270,9 @@ public class RoundingImageTests
         // η·S ≥ ½ (遠すぎる・非有限) は保証できないので拒む
         foreach (var a in new[] { 1e300, double.PositiveInfinity, double.NaN })
             Assert.Throws<ArgumentException>(() => new RoundingImage(cube, 2.5, a));
+        // 負の a (−∞ を含む) は呼び出し側の誤り (codex2 I6-D・I6-P)
+        foreach (var a in new[] { -1, double.NegativeInfinity })
+            Assert.Throws<ArgumentOutOfRangeException>(() => new RoundingImage(cube, 2.5, a));
         // 半径の検査
         foreach (var r in new[] { 0, -1, double.NaN, double.PositiveInfinity })
             Assert.Throws<ArgumentOutOfRangeException>(() => new RoundingImage(cube, r, 1));
