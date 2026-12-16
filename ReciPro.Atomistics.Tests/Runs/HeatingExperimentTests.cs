@@ -37,7 +37,8 @@ public class HeatingExperimentTests
             (RunSegment.LowEquilibration, 0, 7, 1, 0), (RunSegment.LowStatistics, 7, 20, 2, 1), (RunSegment.HighEquilibration, 20, 27, 1, 0), (RunSegment.HighStatistics, 27, 40, 2, 1),
         };
         Assert.Equal(expected, x.CompletedResults.Select(r => (r.Segment, r.BaseStep, r.ThroughStep, r.ThermodynamicSamples, r.StructuralSamples)));
-        Assert.All(x.CompletedResults, r => Assert.Equal((1L, true, x.RunId, 1, 1), (r.Version!.Value, r.IsComplete, r.RunId, r.ObservationVersion, r.StatisticsVersion)));
+        //Assert.All(x.CompletedResults, r => Assert.Equal((1L, true, x.RunId, 1, 1), (r.Version!.Value, r.IsComplete, r.RunId, r.ObservationVersion, r.StatisticsVersion))); // 261217Cl 変更前
+        Assert.All(x.CompletedResults, r => Assert.Equal((1L, true, x.RunId, 2, 2), (r.Version!.Value, r.IsComplete, r.RunId, r.ObservationVersion, r.StatisticsVersion))); // 261217Cl 変更 (A1a: 版 2)
         Assert.Equal([true, false, true, false], x.CompletedResults.Select(r => r.Equilibration.HasValue));
         Assert.Equal(Small.Thermostat(true).TargetTemperatureK, x.CompletedResults[2].Equilibration!.Value.TargetTemperatureK);
         foreach (var r in new[] { x.CompletedResults[0], x.CompletedResults[2] })

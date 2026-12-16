@@ -83,10 +83,15 @@ internal sealed class StructureProbe
     /// <summary>261217Cl 追加: 原子数</summary>
     public int AtomCount => n;
 
-    /// <summary>261217Cl 追加: 配置 (折り返した直交座標 Å と整数像) の標本</summary>
-    public StructuralSample Measure(long step, Cell cell, ReadOnlySpan<double> x, ReadOnlySpan<double> y, ReadOnlySpan<double> z, ReadOnlySpan<int> ix, ReadOnlySpan<int> iy, ReadOnlySpan<int> iz)
+    /// <summary>261217Cl 追加: 配置 (折り返した直交座標 Å と整数像) の標本。
+    /// 261217Cl 追加 (A1a、codex2 I40-D D214): centeredX・Y・Z を渡せば、重心を除いた分率の変位 d′ᵢ = dᵢ − c を書き出す (長さは原子数。測定が全部済んでから書く)</summary>
+    //public StructuralSample Measure(long step, Cell cell, ReadOnlySpan<double> x, ReadOnlySpan<double> y, ReadOnlySpan<double> z, ReadOnlySpan<int> ix, ReadOnlySpan<int> iy, ReadOnlySpan<int> iz) // 261217Cl 変更前
+    public StructuralSample Measure(long step, Cell cell, ReadOnlySpan<double> x, ReadOnlySpan<double> y, ReadOnlySpan<double> z, ReadOnlySpan<int> ix, ReadOnlySpan<int> iy, ReadOnlySpan<int> iz,
+        Span<double> centeredX = default, Span<double> centeredY = default, Span<double> centeredZ = default)
     {
         if (x.Length != n || y.Length != n || z.Length != n || ix.Length != n || iy.Length != n || iz.Length != n) throw new ArgumentException($"The configuration does not have {n} atoms.");
+        var centered = !centeredX.IsEmpty;
+        if (centered && (centeredX.Length != n || centeredY.Length != n || centeredZ.Length != n)) throw new ArgumentException($"The displacement outputs do not have {n} atoms.");
         var inverse = cell.InverseH;
         CompensatedSum cx = new(), cy = new(), cz = new();
         long jx = ix[0], jy = iy[0], jz = iz[0];
@@ -119,6 +124,8 @@ internal sealed class StructureProbe
             im200.Add(sin);
         }
         var distance = cell.NearestImage(inverse * new Vec3d(x[pairA] - x[pairB], y[pairA] - y[pairB], z[pairA] - z[pairB])).DisplacementA.Length;
+        if (centered)
+            for (var i = 0; i < n; i++) (centeredX[i], centeredY[i], centeredZ[i]) = (dx[i] - c.X, dy[i] - c.Y, dz[i] - c.Z);
         return new StructuralSample(step, squared.Value / n, distance, new Complex(re111.Value / n, im111.Value / n), new Complex(re222.Value / n, im222.Value / n),
             new Complex(re200.Value / n, im200.Value / n));
     }
@@ -155,16 +162,23 @@ internal sealed class SegmentSamples(RunSegment segment, long baseStep, double b
 
     /// <summary>261217Cl 追加</summary>
     public List<StructuralSample> Structural { get; } = [];
+
+    /// <summary>261217Cl 追加 (A1a): 原子ごとの変位のモーメント (統計の区間だけ。構造の標本と同じ歩で足す)</summary>
+    public AtomDisplacementMoments? Moments { get; init; }
 }
 
 /// <summary>261217Cl 追加 (M5a-2、設計書 §8.12、codex2 I27-D D130〜D133・D136・P129〜P132・P136): 標準の加熱実験の観測者 (計算スレッドの中で同期的に、数値の標本を全部持つ)。
 /// 開始 (<see cref="OnStarted"/>) で歩 0 の位置を格子点の基準 (分率、整数像込み) にし、各区間で区間内の番号 k = Step − b が間隔の倍数の歩だけ標本を採る。
 /// 平衡化の区間も採る (統計とは別の区間として持つ)。区間の切り替えは各歩の (区間の種類, b) で判断し、新しい区間の最初の歩は k = 1 でなければならない (観測の取りこぼし)。
-/// 配置の保存 (50 歩ごと) は別の持ち主で後の段</summary>
+/// 配置の保存 (50 歩ごと) は別の持ち主で後の段。
+/// 261217Cl 追加 (A1a、codex2 I40-D D214・I40-P P195): 統計の区間では構造の標本の歩に原子ごとの変位 d′ を <see cref="SegmentSamples.Moments"/> へ足す</summary>
 internal sealed class HeatingObserver(ObservationPlan plan) : IStepObserver
 {
     readonly List<SegmentSamples> segments = [];
+    readonly long baseBlockSteps = BlockStatistics.BaseBlockLength(plan.ThermodynamicStride, plan.StructuralStride); // 261217Cl 追加 (A1a)
     StructureProbe? probe;
+    Vec3d[] reference = []; // 261217Cl 追加 (A1a): 歩 0 の格子点 (分率、整数像込み)
+    double[] wx = [], wy = [], wz = []; // 261217Cl 追加 (A1a): d′ の作業の配列
     double lastDriftEv;
     long lastStep = -1;
 
@@ -173,6 +187,9 @@ internal sealed class HeatingObserver(ObservationPlan plan) : IStepObserver
 
     /// <summary>261217Cl 追加: 観測した区間 (順に)</summary>
     public IReadOnlyList<SegmentSamples> Segments => segments;
+
+    /// <summary>261217Cl 追加 (A1a): 歩 0 の格子点 sᵢ⁰ (超格子の分率、整数像込み。開始の前は空)</summary>
+    public ReadOnlySpan<Vec3d> ReferenceFractional => reference;
 
     /// <summary>261217Cl 追加: 歩 0 の配置を格子点の基準にする (2 回目・歩 0 でない開始は InvalidOperationException。I28-D D141)。
     /// 観測の単位胞の数が原子数 4·nc³ と合わなければ ArgumentException (I28-D D140: 4³ の実行を 5³ で観測すると例外なしに反射がほぼ消えた値を記録した)</summary>
@@ -191,11 +208,14 @@ internal sealed class HeatingObserver(ObservationPlan plan) : IStepObserver
             reference[i] = new Vec3d(s.X + initial.ImageX[i], s.Y + initial.ImageY[i], s.Z + initial.ImageZ[i]);
         }
         probe = new StructureProbe(reference, initial.MassesU, Plan.CellsPerEdge, Plan.PairA, Plan.PairB);
+        (this.reference, wx, wy, wz) = (reference, new double[n], new double[n], new double[n]);
         (lastDriftEv, lastStep) = (initial.EffectiveEnergyDriftEv, initial.Step);
     }
 
     /// <summary>261217Cl 追加: 確定した歩ごとに 1 回。歩が続いていない・開始していないなら InvalidOperationException。
-    /// 標本は先に作り、測定が全部済んでから区間・標本・最後の歩を更新する (I28-D D142: 失敗した歩は何も足さない。積分の完成状態は巻き戻さない)</summary>
+    /// 標本は先に作り、測定が全部済んでから区間・標本・最後の歩を更新する (I28-D D142: 失敗した歩は何も足さない。積分の完成状態は巻き戻さない)。
+    /// 261217Cl 追加 (A1a、codex2 I40-D D214・D215): 新しい区間・一覧の容量を先に確保し、原子ごとのモーメントを最後の例外の出うる操作として足す
+    /// (足す前に検査と確保を済ませ、失敗すれば何も変えない)。その後は例外の出ない更新だけ</summary>
     public void OnCompleted(in CompletedStepView step)
     {
         if (probe is null) throw new InvalidOperationException("The observer was not started.");
@@ -213,14 +233,30 @@ internal sealed class HeatingObserver(ObservationPlan plan) : IStepObserver
             thermodynamic = new ThermodynamicSample(step.Step, step.TemperatureK, step.KineticEv / n, step.PotentialEv / n, step.PressureEvPerA3,
                 volume, Math.Cbrt(volume) / Plan.CellsPerEdge, step.EffectiveEnergyDriftEv);
         }
+        var statistics = step.Segment is RunSegment.LowStatistics or RunSegment.HighStatistics; // 261217Cl 追加 (A1a)
+        var collect = statistics && k % Plan.StructuralStride == 0;
         if (k % Plan.StructuralStride == 0)
-            structural = probe.Measure(step.Step, step.Cell, step.X, step.Y, step.Z, step.ImageX, step.ImageY, step.ImageZ);
-        if (opens)
+            //structural = probe.Measure(step.Step, step.Cell, step.X, step.Y, step.Z, step.ImageX, step.ImageY, step.ImageZ); // 261217Cl 変更前
+            structural = probe.Measure(step.Step, step.Cell, step.X, step.Y, step.Z, step.ImageX, step.ImageY, step.ImageZ,
+                collect ? wx : default, collect ? wy : default, collect ? wz : default);
+        //if (opens) // 261217Cl 変更前 (A1a: 確保を先に済ませる)
+        //{
+        //    current = new SegmentSamples(step.Segment, step.SegmentBaseStep, lastDriftEv);
+        //    segments.Add(current);
+        //}
+        var target = opens ? new SegmentSamples(step.Segment, step.SegmentBaseStep, lastDriftEv)
         {
-            current = new SegmentSamples(step.Segment, step.SegmentBaseStep, lastDriftEv);
-            segments.Add(current);
-        }
-        current!.EndStep = step.SegmentEndStep;
+            Moments = statistics ? new AtomDisplacementMoments(probe.AtomCount, step.SegmentBaseStep, baseBlockSteps) : null,
+        } : current!;
+        if (opens) segments.EnsureCapacity(segments.Count + 1);
+        if (thermodynamic is not null) target.Thermodynamic.EnsureCapacity(target.Thermodynamic.Count + 1);
+        if (structural is not null) target.Structural.EnsureCapacity(target.Structural.Count + 1);
+        if (collect) target.Moments!.Add(step.Step, wx, wy, wz);
+
+        // ここから例外の出ない更新だけ
+        if (opens) segments.Add(target);
+        current = target;
+        current.EndStep = step.SegmentEndStep;
         if (thermodynamic is { } t) current.Thermodynamic.Add(t);
         if (structural is { } s) current.Structural.Add(s);
         (lastDriftEv, lastStep) = (step.EffectiveEnergyDriftEv, step.Step);

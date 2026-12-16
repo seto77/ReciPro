@@ -512,5 +512,38 @@ public class SegmentStatisticsTests(Xunit.Abstractions.ITestOutputHelper output)
             Near.Relative(drift[k].Slope, d.SlopePerPs!.Value, 1e-5, "slope");
             Near.Relative(drift[k].Product, d.SlopeTimesDuration!.Value, 1e-5, "slope × duration");
         }
+        // 261217Cl 追加 (A1a、codex2 I40-D D216・I40-P P198〜P200 の独立の計算): 原子ごとの変位の U_iso・SE (ā も同じブロックで除く)・比・相関・状態、
+        // 平均位置の RMS・tr U の原子間の SD、反射のガウス近似 (同じ seed・同じ軌跡なので値は 10 桁、SE は表示の桁)
+        var adp = new[]
+        {
+            (U: 0.02117304193, Se: 0.0001602940, Short: 1.336, Long: 1.244, Lag: 0.449, Status: EstimateStatus.Provisional, Position: 0.005230663, Spread: 0.002461057,
+                Gaussian: new[] { 0.9162018657, 0.7046975013, 0.8907750263 }, DifferenceSe: new[] { 5.33e-6, 6.55e-5, 8.79e-6 }),
+            (U: 0.04620242497, Se: 0.0002938366, Short: 1.220, Long: 1.093, Lag: 0.247, Status: EstimateStatus.StabilityCriterionMet, Position: 0.011059915, Spread: 0.006041111,
+                Gaussian: new[] { 0.8323922162, 0.4802869781, 0.7812627738 }, DifferenceSe: new[] { 2.33e-5, 2.13e-4, 3.39e-5 }),
+        };
+        for (var k = 0; k < 2; k++)
+        {
+            var x = AtomicDisplacementStatistics.From(segments[k], observation, observer.ReferenceFractional, true);
+            var u = x.UIsoA2;
+            output.WriteLine($"{segments[k].Segment} U_iso: {u.Value:R} ± {u.StandardError:R} {u.Status} L {u.BlockLengthSteps} ratios {u.ShortRatio:F3} {u.LongRatio:F3} r1 {u.LagOneCorrelation:F3}");
+            Assert.Equal((adp[k].Status, 2000L, 20L, 4000L, 500), (u.Status, u.BlockLengthSteps, u.BlockCount, u.SampleCount, x.Atoms!.Count));
+            Near.Relative(adp[k].U, u.Value!.Value, 1e-9, "U_iso");
+            Near.Relative(adp[k].Se, u.StandardError!.Value, 1e-6, "SE(U_iso)");
+            Near.Absolute(adp[k].Short, u.ShortRatio!.Value, 1.5e-3, "U ratio 1");
+            Near.Absolute(adp[k].Long, u.LongRatio!.Value, 1.5e-3, "U ratio 2");
+            Near.Absolute(adp[k].Lag, u.LagOneCorrelation!.Value, 1.5e-3, "U r1");
+            Near.Relative(adp[k].Position, x.MeanPositionRmsA!.Value, 1e-6, "mean position RMS");
+            Near.Relative(adp[k].Spread, x.TraceStandardDeviationA2!.Value, 1e-6, "trace SD");
+            Near.Relative(statistics[k].LatticeConstantA.Value!.Value, x.LatticeConstantA!.Value, 1e-15, "ā");
+            var reflections = new[] { x.G111, x.G222, x.G200 };
+            var observed = new[] { statistics[k].R111, statistics[k].R222, statistics[k].R200 };
+            for (var r = 0; r < 3; r++)
+            {
+                output.WriteLine($"  G{r}: {reflections[r].GaussianIntensity:R} difference {reflections[r].Difference.Value:R} ± {reflections[r].Difference.StandardError:R}");
+                Near.Relative(adp[k].Gaussian[r], reflections[r].GaussianIntensity!.Value, 1e-9, $"Gaussian R {r}");
+                Near.Relative(adp[k].DifferenceSe[r], reflections[r].Difference.StandardError!.Value, 1e-2, $"SE of difference {r}");
+                Near.Absolute(observed[r].Value!.Value - reflections[r].GaussianIntensity!.Value, reflections[r].Difference.Value!.Value, 1e-15, $"difference {r}");
+            }
+        }
     }
 }

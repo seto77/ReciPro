@@ -146,17 +146,47 @@ internal static class BlockStatistics
                 }
             levels.Add((s2, n2, half));
         }
-        var top = levels.Count - 1;
+        // 261217Cl 変更 (A1a、codex2 I40-D D218・I40-P P198): 段の選び方・SE・3 段の比・隣接相関を、除外後の値の列から作る共有の処理へ (原子ごとの U_iso も同じ判定を通す)
+        return FromLeaveOneOut(value, sampleCount, baseBlockSteps, m0, baseStep, (k, m) => Jackknife(levels[k].Sums, levels[k].Counts, m, c, quantity).LeaveOneOut);
+        //var top = levels.Count - 1; // 261217Cl 変更前 (ここから FromLeaveOneOut へ移した)
+        //var length = baseBlockSteps << top;
+        //var adopted = levels[top].Blocks;
+        //var (se, _) = Jackknife(levels[top].Sums, levels[top].Counts, adopted, c, quantity);
+        //var through = baseStep + adopted * length;
+        //if (!double.IsFinite(se)) return new Estimate(value, null, EstimateStatus.MeanOnly, sampleCount, length, adopted, through, Issue: EstimateIssue.NonFiniteResample);
+        //var issue = se == 0 ? EstimateIssue.ZeroVariance : EstimateIssue.None;
+        //if (top < 2) return new Estimate(value, se, EstimateStatus.Provisional, sampleCount, length, adopted, through, Issue: issue);
+        //var (middleSe, middle) = Jackknife(levels[top - 1].Sums, levels[top - 1].Counts, 2 * adopted, c, quantity);
+        //var (shortSe, _) = Jackknife(levels[top - 2].Sums, levels[top - 2].Counts, 4 * adopted, c, quantity);
+        //var lag = LagOneCorrelation(middle);
+        //double? Ratio(double a, double b) => b > 0 && double.IsFinite(a / b) ? a / b : null;
+        //var status = MeetsStabilityCriterion(shortSe, middleSe, se, lag) ? EstimateStatus.StabilityCriterionMet : EstimateStatus.Provisional;
+        //return new Estimate(value, se, status, sampleCount, length, adopted, through, double.IsFinite(lag) ? lag : null, Ratio(middleSe, shortSe), Ratio(se, middleSe), issue);
+    }
+
+    /// <summary>261217Cl 追加 (A1a、codex2 I40-D D218・I40-P P198): 全標本の値 value と、最小の長さ baseBlockSteps の完成ブロックの数 m0 から推定を作る (標本の検査は呼び手)。
+    /// 段 k (長さ baseBlockSteps·2ᵏ) の最初の m 個のブロックを 1 つずつ除いた値の列 F₋ⱼ を leaveOneOut(k, m) が返す。採用する段 = 完成ブロックが 20 以上の最長 (m = ⌊m0/2ᵏ⌋)、
+    /// SE² = (m − 1)/m·Σ(F₋ⱼ − F̄)²。3 段の比較は採用した段が覆う同じ時間で (中は 2m 個、短いは 4m 個)、隣接相関は中の段の列。列に非有限があれば SE は出さない</summary>
+    internal static Estimate FromLeaveOneOut(double value, long sampleCount, long baseBlockSteps, long m0, long baseStep, Func<int, int, double[]> leaveOneOut)
+    {
+        if (m0 < MinimumBlocks) return new Estimate(value, null, EstimateStatus.MeanOnly, sampleCount, baseBlockSteps, m0, baseStep);
+        var top = 0;
+        while (m0 >> (top + 1) >= MinimumBlocks) top++;
         var length = baseBlockSteps << top;
-        var adopted = levels[top].Blocks;
-        var (se, _) = Jackknife(levels[top].Sums, levels[top].Counts, adopted, c, quantity);
+        var adopted = checked((int)(m0 >> top));
+        static double Se(double[] f)
+        {
+            foreach (var x in f)
+                if (!double.IsFinite(x)) return double.NaN;
+            return Math.Sqrt((f.Length - 1.0) / f.Length) * Spread(f, 0, f.Length);
+        }
+        var se = Se(leaveOneOut(top, adopted));
         var through = baseStep + adopted * length;
         if (!double.IsFinite(se)) return new Estimate(value, null, EstimateStatus.MeanOnly, sampleCount, length, adopted, through, Issue: EstimateIssue.NonFiniteResample);
         var issue = se == 0 ? EstimateIssue.ZeroVariance : EstimateIssue.None;
         if (top < 2) return new Estimate(value, se, EstimateStatus.Provisional, sampleCount, length, adopted, through, Issue: issue);
-        // 3 段の比較は採用した段の完成ブロックが覆う同じ時間で (中は 2m 個、短いは 4m 個)
-        var (middleSe, middle) = Jackknife(levels[top - 1].Sums, levels[top - 1].Counts, 2 * adopted, c, quantity);
-        var (shortSe, _) = Jackknife(levels[top - 2].Sums, levels[top - 2].Counts, 4 * adopted, c, quantity);
+        var middle = leaveOneOut(top - 1, 2 * adopted);
+        var (middleSe, shortSe) = (Se(middle), Se(leaveOneOut(top - 2, 4 * adopted)));
         var lag = LagOneCorrelation(middle);
         double? Ratio(double a, double b) => b > 0 && double.IsFinite(a / b) ? a / b : null;
         var status = MeetsStabilityCriterion(shortSe, middleSe, se, lag) ? EstimateStatus.StabilityCriterionMet : EstimateStatus.Provisional;

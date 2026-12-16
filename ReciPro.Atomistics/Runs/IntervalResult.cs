@@ -106,12 +106,18 @@ internal readonly record struct EquilibrationDiagnostic(long WindowSteps, double
 /// <summary>261217Cl 追加 (M5b-2a、codex2 I29-D D162〜D164・I29-P P158・P159): 1 つの区間の不変の結果。区間の識別は (RunId, Segment, BaseStep)。
 /// ThroughStep は観測を終えた最後の歩 (<see cref="SegmentSamples.LastStep"/>。観測者の失敗で積分だけ進んだ歩は含まない)、EndStep は作った時点の予定の終わり。
 /// 区間の終わりまで観測した結果 (IsComplete) だけに版 (1, 2, … 延長して終わるたび) を付け、途中の結果の Version は null (表示の頻度で版が変わらない)。
-/// 統計の状態 (各 Estimate) と区間の完了は別のもの (40,000 歩で完了しても ā は暫定)。標本の一覧は参照しない</summary>
+/// 統計の状態 (各 Estimate) と区間の完了は別のもの (40,000 歩で完了しても ā は暫定)。標本の一覧は参照しない。
+/// 261217Cl 追加 (A1a、codex2 I40-D D217・D218): Displacements は統計の区間の原子ごとの平均位置と変位の共分散 (平衡化の区間は null。原子ごとの表は版のある結果だけ)</summary>
+//internal sealed record IntervalResult(Guid RunId, RunSegment Segment, long BaseStep, long ThroughStep, long EndStep, long? Version, int ObservationVersion, int StatisticsVersion,
+//    long ThermodynamicSamples, long StructuralSamples, SegmentStatistics Statistics, DriftDiagnostic Drift, EquilibrationDiagnostic? Equilibration) // 261217Cl 変更前
 internal sealed record IntervalResult(Guid RunId, RunSegment Segment, long BaseStep, long ThroughStep, long EndStep, long? Version, int ObservationVersion, int StatisticsVersion,
-    long ThermodynamicSamples, long StructuralSamples, SegmentStatistics Statistics, DriftDiagnostic Drift, EquilibrationDiagnostic? Equilibration)
+    long ThermodynamicSamples, long StructuralSamples, SegmentStatistics Statistics, DriftDiagnostic Drift, EquilibrationDiagnostic? Equilibration,
+    AtomicDisplacementStatistics? Displacements = null)
 {
-    /// <summary>261217Cl 追加: 観測の定義 (間隔・量・選んだ原子) と統計の算法 (ブロック・判定) の版。変えたら上げる</summary>
-    public const int CurrentObservationVersion = 1, CurrentStatisticsVersion = 1;
+    /// <summary>261217Cl 追加: 観測の定義 (間隔・量・選んだ原子) と統計の算法 (ブロック・判定) の版。変えたら上げる。
+    /// 261217Cl 変更 (A1a): 原子ごとの変位を足したので観測 2・統計 2 (I40-D D218)</summary>
+    //public const int CurrentObservationVersion = 1, CurrentStatisticsVersion = 1; // 261217Cl 変更前
+    public const int CurrentObservationVersion = 2, CurrentStatisticsVersion = 2;
 
     /// <summary>261217Cl 追加: 予定の終わりまで観測した結果か</summary>
     public bool IsComplete => ThroughStep == EndStep;

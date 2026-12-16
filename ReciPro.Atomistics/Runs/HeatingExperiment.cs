@@ -84,14 +84,15 @@ internal sealed class HeatingExperiment
         completed.Add(Build(s, same ? previous!.Version + 1 : 1));
     }
 
-    /// <summary>261217Cl 追加</summary>
+    /// <summary>261217Cl 追加。261217Cl 追加 (A1a、codex2 I40-D D217): 統計の区間には原子ごとの変位の結果 (原子ごとの表は版のある結果だけ)</summary>
     IntervalResult Build(SegmentSamples s, long? version)
     {
         beforeBuild?.Invoke(s);
         var equilibration = s.Segment is RunSegment.LowEquilibration or RunSegment.HighEquilibration
             ? EquilibrationDiagnostic.From(s, Plan.Thermostat(s.Segment == RunSegment.HighEquilibration).TargetTemperatureK) : (EquilibrationDiagnostic?)null;
+        var displacements = s.Moments is null ? null : AtomicDisplacementStatistics.From(s, Observation, Observer.ReferenceFractional, version.HasValue);
         return new IntervalResult(RunId, s.Segment, s.BaseStep, s.LastStep, s.EndStep, version, IntervalResult.CurrentObservationVersion, IntervalResult.CurrentStatisticsVersion,
             s.Thermodynamic.Count, s.Structural.Count, SegmentStatistics.From(s, Observation),
-            DriftDiagnostic.From(s, Plan.AtomCount, Plan.Scale.EpsilonEv, Plan.TimeStepFs), equilibration);
+            DriftDiagnostic.From(s, Plan.AtomCount, Plan.Scale.EpsilonEv, Plan.TimeStepFs), equilibration, displacements);
     }
 }
