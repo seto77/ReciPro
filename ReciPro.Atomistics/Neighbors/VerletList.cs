@@ -49,10 +49,11 @@ public sealed class VerletList
     /// <summary>261216Cl 追加 (M2b): 対の候補の作り方</summary>
     public NeighborBuildMethod Method { get; }
 
-    /// <summary>261216Cl 追加 (M2b): 最後に作ったときに cell list を使ったか (試験と診断用。Discard した作り直しも含む)</summary>
+    /// <summary>261216Cl 追加 (M2b): 最後に**成功した**作り直しで cell list を使ったか (試験と診断用。Discard した作り直しも含む。I11-D D06: 失敗した作り直しでは変えない)。
+    /// 確定した近接リストの記録には使わない (M2c・M4 の状態の記録には持ち込まない)</summary>
     internal bool LastBuildUsedCellList { get; private set; }
 
-    /// <summary>261216Cl 追加 (M2b): 最後に作ったときのビンの数 (全対で作ったときも計算した値。Auto の判定と試験用)</summary>
+    /// <summary>261216Cl 追加 (M2b): 最後に成功した作り直しのビンの数 (全対で作ったときも計算した値。Auto の判定と試験用。更新の時期は <see cref="LastBuildUsedCellList"/> と同じ)</summary>
     internal (int N0, int N1, int N2) LastBinCounts { get; private set; }
 
     /// <summary>261216Cl 追加 (M2a): skin は正で有限 (0 は拒む: 作るときと評価のときの半径が同じなら毎回作り直して足りるが、Preview には要らない。codex2 I8)。
@@ -210,9 +211,11 @@ public sealed class VerletList
         var list2 = ListRadiusA * ListRadiusA;
         // 261216Cl 追加 (M2b): ビンの数 (数える対の真の距離は r_list + E_b 未満) と、cell list を使うか
         var bins = CellListBuilder.BinCounts(cell, ListRadiusA + image.DistanceErrorBoundA, fractionalMax, n);
-        LastBinCounts = bins;
-        LastBuildUsedCellList = Method == NeighborBuildMethod.CellList || (Method == NeighborBuildMethod.Auto && CellListBuilder.Worthwhile(bins));
-        if (LastBuildUsedCellList) cells.Build(cell, x, y, z, image, list2, bins, state.Pairs);
+        //LastBinCounts = bins; // 261216Cl 変更前 (I11-D D06: 失敗した作り直しでも診断の値が変わっていた)
+        //LastBuildUsedCellList = Method == NeighborBuildMethod.CellList || (Method == NeighborBuildMethod.Auto && CellListBuilder.Worthwhile(bins));
+        //if (LastBuildUsedCellList) cells.Build(cell, x, y, z, image, list2, bins, state.Pairs);
+        var useCells = Method == NeighborBuildMethod.CellList || (Method == NeighborBuildMethod.Auto && CellListBuilder.Worthwhile(bins)); // 261216Cl 変更 (I11-D D06)
+        if (useCells) cells.Build(cell, x, y, z, image, list2, bins, state.Pairs);
         else
             for (var i = 0; i < n; i++)
             {
@@ -239,6 +242,7 @@ public sealed class VerletList
             // 261216Cl 変更 (I9): 余裕は座標がセルから遠いほど育つので、折り返しも勧める
             throw new ArgumentException($"Skin {SkinA} A is too small for the rounding margins of this cell and these positions (the margins grow with the distance of the positions from the cell; wrap the positions into the cell if they are far).", nameof(input));
         }
+        (LastBinCounts, LastBuildUsedCellList) = (bins, useCells); // 261216Cl 追加 (I11-D D06): 作り直しが成功してから
     }
 }
 

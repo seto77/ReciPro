@@ -24,8 +24,11 @@ public enum NeighborBuildMethod
 /// <see cref="Cell.NearestImage"/> と同じ導出) を丸めの分 16u だけ広げたもの。原子 1 つの計算した分率座標の誤差は ρ·‖s‖∞ ≤ ρ·a/(1 − ρ) (B·x − s = (B·H − I)s。
 /// 内積の丸めは ρ の余裕に含まれる。<see cref="RoundingImage"/> と同じく 2 倍の余裕で ε = 2ρ·max(1, a)/(1 − 2ρ))。
 /// 計算した分率座標を [0, 1) へ折り返した値 w (w = ŝ − floor(ŝ) は ŝ ≥ 0 か ŝ ≤ −½ なら正確 (Sterbenz)。−½ &lt; ŝ &lt; 0 だけ丸め ≤ u/2 が入り、1.0 になれば最後のビンにする) どうしの周期の距離は
-/// (R + E)·(1/hₖ の上限) + 2ε 未満。これに余裕 <see cref="BinMargin"/> (折り返しとビンの番号の掛け算 w·nₖ の丸め、1/q の丸めを覆う) を足した幅 q ≤ 1/nₖ なら、2 原子のビンは同じか周期で隣。
-/// ビンを減らすのは常に安全 (幅が広がるだけ)。
+/// D = (R + E)·(1/hₖ の上限) + 2ε 未満。
+/// 261216Cl 変更 (I11-D D09・I11-P P20): 丸めは分率の単位でどれも余裕 <see cref="BinMargin"/> = 10⁻¹² よりずっと小さい: 折り返し ≤ u/2、ビンの番号の掛け算 w·nₖ の誤差は
+/// 番号の単位で ≤ nₖ·u なので分率に戻して ≤ u、1/q の割り算は相対 ≤ u (floor(fl(1/q)) なので計算した q ≤ 1/nₖ は厳密には (1 + u) 倍まで破れうるが、余裕の中)。
+/// よって q = D + 10⁻¹² ≤ 1/nₖ なら、数える対の 2 原子は割り当ての丸めを含めても幅 1/nₖ より近く、ビンは同じか周期で隣。
+/// nₖ ≤ 3 の軸は隣のビンが全体を覆うので、この幅の議論は要らない (q ≥ 1 で 1 にした軸も)。ビンを減らすのは常に安全 (幅が広がるだけ)。
 ///
 /// 隣のビンは軸ごとに重複を除く: nₖ ≥ 3 は −1・0・+1、nₖ = 2 は 0・+1 (−1 と +1 が同じビン)、nₖ = 1 は 0 だけ。各原子はちょうど 1 つのビンにあるので、候補に重複は無い。
 /// ビンの数は軸ごとに <see cref="MaxBinsPerAxis"/>、合計を max(27, 2N) (と <see cref="MaxBins"/>) までに抑える (疎な系で配列が原子数より大きくならない)。
@@ -67,7 +70,8 @@ internal sealed class CellListBuilder
         int Count(double reachFraction)
         {
             var width = reachFraction + 2 * error + BinMargin;
-            return !(width < 1) ? 1 : (int)Math.Min(MaxBinsPerAxis, Math.Floor(1 / width)); // NaN・+∞ も 1
+            // NaN・+∞ も 1。q ≥ 1 は RoundingImage の 2 つの条件 (η·S < ½・2·reach < 幅の下限) がともに限界の 10⁻¹² 以内のときだけ起きる (2ε = η·S。試験 ZeroBinFormulaFallsBackToOneBin) 261216Cl 追加
+            return !(width < 1) ? 1 : (int)Math.Min(MaxBinsPerAxis, Math.Floor(1 / width));
         }
     }
 
