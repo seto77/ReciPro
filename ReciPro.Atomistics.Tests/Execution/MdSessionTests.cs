@@ -132,7 +132,8 @@ public class MdSessionTests
     }
 
     /// <summary>止める: 力場の評価中 (その歩を終えて止まる)・一時停止中・加熱待ち・完了の各状態から Stop が終わりを待って true、状態は Stopped。
-    /// 停止の後は Snapshot が変わらず、要求は 0 (受けない)、Start は InvalidOperationException。始めていないセッションの Stop も RequestStop も Stopped (I32-D D190)。Dispose は 2 回呼べ、その後の Start は ObjectDisposedException</summary>
+    /// 停止の後は Snapshot が変わらず、要求は 0 (受けない)、Start は InvalidOperationException。始めていないセッションの Stop も RequestStop も Stopped (I32-D D190)、
+    /// 始める前の要求は 0 (I33-D D194・I33-P P179)。Dispose は 2 回呼べ、その後の Start は ObjectDisposedException</summary>
     [Fact]
     public void StopFromEachState()
     {
@@ -173,6 +174,7 @@ public class MdSessionTests
         Assert.Throws<InvalidOperationException>(never.Start);
         never.Dispose();
         var requested = new MdSession(Small);
+        Assert.Equal((0L, 0L), (requested.RequestPause(), requested.RequestHeat()));
         requested.RequestStop();
         Assert.Equal((SessionState.Stopped, 0L), (requested.Snapshot.State, requested.RequestPause()));
         Assert.Throws<InvalidOperationException>(requested.Start);
@@ -367,6 +369,28 @@ public class MdSessionTests
         {
             release.Set();
         }
+    }
+
+    /// <summary>I33-D・I33-P P182: 加熱待ちで計算スレッドを Interrupt すると、想定外の例外として外側で受ける: Faulted (ThreadInterruptedException)、以後の要求は 0、
+    /// 停止で Stopped になり原因は同じ参照</summary>
+    [Fact]
+    public void UnexpectedFaultClosesAcceptance()
+    {
+        Thread? worker = null;
+        using var s = new MdSession(Small, double.PositiveInfinity, double.PositiveInfinity, lj =>
+        {
+            worker = Thread.CurrentThread;
+            return lj;
+        });
+        s.Start();
+        WaitFor(s, x => x.State == SessionState.Waiting);
+        worker!.Interrupt();
+        var f = WaitFor(s, x => x.State == SessionState.Faulted);
+        Assert.IsType<ThreadInterruptedException>(f.Failure!.Exception);
+        Assert.Equal(0L, s.RequestPause());
+        Assert.True(s.Stop(Limit));
+        Assert.Equal(SessionState.Stopped, s.Snapshot.State);
+        Assert.Same(f.Failure, s.Snapshot.Failure);
     }
 
     /// <summary>完了 (40 歩) から高温の統計 (b = 27) を延長すると走り直し、51 歩で版 2 を発行して待ちに戻る (版 1 は同じ参照のまま)。延長の記録は旧 40・新 51</summary>

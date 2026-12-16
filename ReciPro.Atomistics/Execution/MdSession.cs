@@ -48,7 +48,8 @@ internal sealed record SessionFailure(SessionFailureKind Kind, long? CompletedSt
 /// <summary>261217Cl 追加 (M6a、I30-D D182・I30-P P171): UI へ渡す不変の状態。Number は発行の連番。CompletedResults は発行済みの区間の結果の読み取り専用の写し (中の結果は不変で共有)。
 /// Current は最後に観測した区間のいまの結果 (区間の途中なら版なし。結果の作成に失敗した後は null)。Snapshot は最大 statisticsPerSecond と、境目・要求の適用・待ち・失敗・停止で作り、
 /// Progress・LastObservedStep・Current は同じ時点 (フレームより遅れることがある。フレームの歩はフレームが持つ)。
-/// Commands は受け付けた・却下した要求の記録。停止を要求した時点で未適用の要求は「停止で取り消し」として却下を記録する (I32-D D188・I32-P P176)</summary>
+/// Commands は受け付けた・却下した要求の記録。計算スレッドが停止を確認した時点で列に残っている要求は「停止で取り消し」として却下を記録する
+/// (I32-D D188・I32-P P176。すでに取り出したまとまりは最後まで適用する。I33-P P180)</summary>
 internal sealed record SessionSnapshot(Guid RunId, long Number, SessionState State, RunProgress? Progress, long? LastObservedStep, SessionFailure? Failure,
     IReadOnlyList<IntervalResult> CompletedResults, IntervalResult? Current, IReadOnlyList<SessionCommandRecord> Commands);
 
@@ -128,7 +129,7 @@ internal sealed class MdSession : IDisposable
         }
     }
 
-    /// <summary>261217Cl 追加: 一時停止を要求する (要求の番号。停止を要求した後・計算スレッドが想定外の失敗で受付を閉じた後は 0)</summary>
+    /// <summary>261217Cl 追加: 一時停止を要求する (要求の番号。始める前・停止を要求した後・計算スレッドが想定外の失敗で受付を閉じた後は 0。I33-D D194・I33-P P179)</summary>
     public long RequestPause() => Enqueue(SessionCommandKind.Pause);
 
     /// <summary>261217Cl 追加</summary>
@@ -144,7 +145,7 @@ internal sealed class MdSession : IDisposable
     {
         lock (gate)
         {
-            if (stopRequested || disposed || closed) return 0;
+            if (!started || stopRequested || disposed || closed) return 0;
             var number = ++nextCommand;
             queue.Enqueue((number, kind, segment, baseStep));
             Monitor.PulseAll(gate);
@@ -373,7 +374,7 @@ internal sealed class MdSession : IDisposable
 
     /// <summary>途中の結果・フレーム・Snapshot の順に発行する (force でなければ頻度の上限まで)。I32-D D186・D187・I32-P P174・P175: 途中の結果の作成に失敗したら
     /// Current を null にして失敗を記録 (最初の原因を保つ。Stopped は変えない) し、その歩のフレームを必ず出す。一度失敗した作成は繰り返さない。
-    /// フレームの作成に失敗しても Snapshot は出す</summary>
+    /// フレームの作成に失敗しても Snapshot は出す (その歩で途中の結果を作っていなければ Current は null)</summary>
     void Publish(bool force)
     {
         var now = Stopwatch.GetTimestamp();
@@ -408,6 +409,7 @@ internal sealed class MdSession : IDisposable
             {
                 failure ??= new SessionFailure(SessionFailureKind.ResultBuild, x.Run.Step, x.Run.LastObservedStep, Exception: e);
                 if (state != SessionState.Stopped) state = SessionState.Faulted;
+                if (!statistics) current = null; // I33-D D195・I33-P P181: この歩で作っていない途中の結果を最新と取り違えない
                 force = true;
             }
             lastFrameTimestamp = now;
