@@ -57,6 +57,10 @@ internal sealed class AtomDisplacementTable : IReadOnlyList<AtomDisplacement>, I
 
 /// <summary>261217Cl 追加 (A1a、codex2 I40-P P200・P201): 反射のガウス近似 R_h^G = |(1/N)Σᵢ exp[−2πi G·(sᵢ⁰ + μᵢ) − 2π²GᵀCᵢG]|² (G = nc·h) と、
 /// (261217Cl 追加 I41-D P203・I41-P P203: G·μᵢ と GᵀCᵢG は 6 成分の二次形式でなく、G に沿った射影の平均と分散から。111・222 は p = d′ₓ + d′ᵧ + d′_z、200 は d′ₓ)
+/// 261217Cl 追加 (I44、D232・P211 の既知の精度の限界): d′ は double なので、原子 0 との相対の整数像が |J| の原子の分率の位置は Measure の時点で ≈ |J|·2⁻⁵³ に丸まる。
+/// ガウス近似の位相の誤差は ≈ 2π·6nc·|J|·2⁻⁵³ rad、強度の差への影響はその 2 倍程度 (nc = 5 で |J| = 10² なら ≈ 4×10⁻¹²、10⁴ なら ≈ 4×10⁻¹⁰)。
+/// 標準の加熱実験 (FCC 固体、像はほぼ 0〜±1) での目安は |J| ≲ 10² で、差の SE (5×10⁻⁶〜2×10⁻⁴) より十分小さい。
+/// 大きな相対の像を伴う長時間の拡散や外部の配置では微小な変位の精度に限界がある (固定の原点で整数を先に引く案は A1b で再評価)
 /// 観測の R_h = |⟨S_h⟩|² との差 (観測 − 近似) の推定。差は非調和だけでなく、有限の標本・高次のキュムラント・席の移動も含む (表示名は「ガウス近似との差」)。
 /// 差の SE は同じブロックを除いた観測と近似の両方から</summary>
 internal readonly record struct GaussianReflection(double? GaussianIntensity, Estimate Difference);
@@ -328,7 +332,7 @@ internal sealed record AtomicDisplacementStatistics(long SampleCount, double? La
     /// <summary>261217Cl 追加: 原子 1 つのガウス近似の振幅 exp[−2πi(G·sᵢ⁰ + G·μ) − 2π²GᵀCG] を 3 反射の実部・虚部へ足す (G·sᵢ⁰ は小数部分 phase0)。
     /// 261217Cl 変更 (I41-D P203・I41-P P203): G に沿った射影で G·μ = f·m、GᵀCG = f²·v (111: f = nc・222: f = 2nc で p = d′ₓ + d′ᵧ + d′_z の平均 meanP と分散 varianceP、
     /// 200: f = 2nc で d′ₓ の平均 meanX と分散 cxx)。6 成分の二次形式は大きな成分の打ち消しで負や過大になった。
-    /// 261217Cl 変更 (I42-P P207・I42-D P210): f·m は m の整数部分を先に除いてから掛ける (m − round(m) は正確。f は整数なので位相は同じ)。
+    /// 261217Cl 変更 (I42-P P207・I42-D P210): f·m は m の整数部分を先に除いてから掛ける (m − round(m) は正確。f は整数なので位相は同じ。積の丸めは ≲ f·2⁻⁵⁴、I44 D233)。
     /// 積 f·m を先に丸めると、大きな整数像 (2³⁰ 程度) で小数部分が失われ、静止配置でも観測との差が 10⁻⁶ 出た</summary>
     static void AddAmplitudes(Span<CompensatedSum> amplitude, ReadOnlySpan<double> phase0, int nc, double meanX, double cxx, double meanP, double varianceP)
     {
