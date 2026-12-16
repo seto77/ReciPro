@@ -187,7 +187,7 @@ public class CsvrThermostatTests(Xunit.Abstractions.ITestOutputHelper output)
         Assert.Equal(state, random.State);
         Assert.Throws<ArgumentOutOfRangeException>(() => { var r = random; InitialVelocities.Generate(new Vec3d[1], [1.0], 300, ref r); }); // N = 1 で重心を引くと f = 0
         Assert.Throws<ArgumentException>(() => { var r = random; InitialVelocities.Generate(new Vec3d[1], [1.0], 300, ref r, degreesOfFreedom: 3); }); // f を渡しても速度は 0
-        // 例外のときは呼び出し側の乱数を進めない (exactTemperature で K = 0 になる例は無いので、検査の例外で確かめる)
+        // 例外のときは呼び出し側の乱数を進めない (引数の検査の例外。乱数を引いた後の例外は InitialVelocitiesRejectUnrepresentableResults)
         var kept = random;
         try { InitialVelocities.Generate(new Vec3d[2], [1.0, double.NaN], 300, ref kept); } catch (ArgumentOutOfRangeException) { }
         Assert.Equal(random.State, kept.State);
@@ -199,5 +199,44 @@ public class CsvrThermostatTests(Xunit.Abstractions.ITestOutputHelper output)
         var r1 = random;
         InitialVelocities.Generate(one, [39.948], 50, ref r1, removeCenterOfMass: false, exactTemperature: true);
         Near.Relative(50, PhysicalConstants.MassVelocityToEv * 39.948 * one[0].LengthSquared / (3 * PhysicalConstants.BoltzmannEvPerK), 1e-14, "T (N = 1)");
+    }
+
+    /// <summary>261216Cl 追加 (I17-D D46・P P56): 極端な質量・温度で表せない速度は、正常終了で返さず InvalidOperationException にする (呼び出し側の乱数は進まない)。
+    /// θ/m のあふれ (質量 10⁻³¹² u)、総質量のあふれ (10³⁰⁸ u)、θ のアンダーフロー (10⁻³²⁰ K)、速度の二乗が非正規数で exactTemperature の K が 58 % ずれる (10¹⁶ u・10⁻³⁰¹ K)、
+    /// K が 0 に落ちる (10⁻³⁰² K)、質量比 10¹⁶ で重心が残る。速度と質量の記憶領域の重なりは ArgumentException</summary>
+    [Fact]
+    public void InitialVelocitiesRejectUnrepresentableResults()
+    {
+        var random = RandomStream.Create(RandomStream.DefaultSeed, RandomStreams.InitialVelocity);
+        void Rejects(double[] masses, double temperatureK, bool exactTemperature = false, bool removeCenterOfMass = true)
+        {
+            var r = random;
+            Assert.Throws<InvalidOperationException>(() => InitialVelocities.Generate(new Vec3d[masses.Length], masses, temperatureK, ref r, removeCenterOfMass, exactTemperature));
+            Assert.Equal(random.State, r.State);
+        }
+        Rejects([1e-312, 1], 300);
+        Rejects([1e308, 1e308], 300);
+        Rejects([1, 1], 1e-320);
+        Rejects([1e16, 1e16], 1e-301, exactTemperature: true);
+        Rejects([1e16, 1e16], 1e-302);
+        Rejects([1e16, 1], 300);
+        Rejects([1e16, 1], 300, exactTemperature: true);
+        // 重心を引かなければ、捕まえるのは最後の K の検査だけ (−∞ の速度・全 0 の速度)
+        Rejects([1e-312, 1], 300, removeCenterOfMass: false);
+        Rejects([1, 1], 1e-320, removeCenterOfMass: false);
+        // 通常の尺度の近くでは受ける (同じ 2 原子・同じ seed)
+        var ok = random;
+        var v = new Vec3d[2];
+        InitialVelocities.Generate(v, [39.948, 39.948], 1e-6, ref ok, exactTemperature: true);
+        Assert.NotEqual(random.State, ok.State);
+
+        var shared = new Vec3d[2];
+        shared[0] = new Vec3d(1, 1, 0);
+        var kept = random;
+        var thrown = false;
+        try { InitialVelocities.Generate(shared, System.Runtime.InteropServices.MemoryMarshal.Cast<Vec3d, double>(shared.AsSpan())[..2], 300, ref kept); }
+        catch (ArgumentException) { thrown = true; }
+        Assert.True(thrown);
+        Assert.Equal(random.State, kept.State);
     }
 }

@@ -354,6 +354,126 @@ public class ThermostatStepperTests(Xunit.Abstractions.ITestOutputHelper output)
         Advance(s, 1);
     }
 
+    /// <summary>261216Cl 追加 (I17-D D52・P P58): 段 10 の P47。Einstein 模型の 1 原子 (f = 3)、ばね 2⁶⁰ eV/Å²、m = 2⁶⁰·0.5/C u (半キックの係数 2⁻⁶⁰ とばねの積がちょうど 1)、
+    /// 位置 (0, y, 0)、速度 (10⁻¹⁰, 0, 0)、Δt = 1 fs、τ = 10⁻³ fs、seed 14。段 9 で x の速度が消えて y だけ (|v| = y) が残る。
+    /// y = 2×10⁻¹⁶² では二乗が非正規数で K_b の精度が失われ、速度からの K が式の K′₂ と 19 % ずれるので段 10 で止める (式の K′ をそのまま確定する変異を捕まえる)。
+    /// y = 2×10⁻¹⁵⁷ では検査を通り、完成状態の K は公開の速度から求め直した K と丸めの範囲で一致する (式の K′ との差は 3.6×10⁻¹¹ 残る)</summary>
+    [Theory]
+    [InlineData(2e-162, false)]
+    [InlineData(2e-157, true)]
+    public void ImpreciseKineticEnergyFailsInTheSecondThermostat(double y, bool succeeds)
+    {
+        var cell = Cell.Create(Matrix3d.Diagonal(12, 12, 12));
+        var spring = Math.ScaleB(1, 60);
+        var mass = Math.ScaleB(0.5 / PhysicalConstants.MassVelocityToEv, 60);
+        var s = new EnsembleStepper(new EinsteinTether(spring, [Vec3d.Zero]), cell, [new Vec3d(0, y, 0)], [new Vec3d(1e-10, 0, 0)], [mass], 1, degreesOfFreedom: 3,
+            thermostat: new ThermostatConditions(300, 1e-3), randomSeed: 14);
+        var random = s.ThermostatRandomState;
+        Assert.Equal(succeeds, s.TryAdvance(out var failure));
+        if (!succeeds)
+        {
+            Assert.Equal((StepStage.SecondThermostat, StepFailureKind.ThermostatUndefined), (failure!.Stage, failure.Kind));
+            Assert.Equal((0L, 0.0, random), (s.Step, s.ThermostatWorkEv, s.ThermostatRandomState));
+            return;
+        }
+        var fromVelocities = 0.5 * PhysicalConstants.MassVelocityToEv * mass * (s.Vx[0] * s.Vx[0] + s.Vy[0] * s.Vy[0] + s.Vz[0] * s.Vz[0]);
+        Near.Relative(fromVelocities, s.KineticEv, 1e-12, "K");
+    }
+
+    /// <summary>261216Cl 追加 (I17-D D47・P P57・D53・P59): 1 原子の数値の異常を注入する力場。i 回目の評価 (初期の評価が 0 回目) で Fx = forceX[min(i, 末尾)]、Fy = Fz = 0、U = potentialEv、W は無し</summary>
+    sealed class ScriptedForce(double potentialEv, params double[] forceX) : IForceProvider
+    {
+        long calls;
+        public ForceCapabilities Capabilities { get; } = new(NeighborRequirement.None, CellChangeSupport.FixedOnly, VirialKind.Unavailable, null);
+        public ForceResult Evaluate(in ForceInput input, in NeighborView neighbors, ForceOutput output)
+        {
+            (output.Fx[0], output.Fy[0], output.Fz[0]) = (forceX[(int)Math.Min(calls++, forceX.Length - 1)], 0, 0);
+            return new ForceResult(potentialEv, null, 0);
+        }
+    }
+
+    /// <summary>261216Cl 追加 (I17-D D47・P P57): 段 9 の速度は有限 (4.8×10¹⁵³ Å/fs) でも K_b の和があふれる。「0 か非正規数」ではなく段 9 の NonFiniteState と報告し、歩 0 のまま</summary>
+    [Fact]
+    public void NonFiniteKineticEnergyIsReportedAsNonFinite()
+    {
+        var s = new EnsembleStepper(new ScriptedForce(0, 0, 1e156), Cell.Create(Matrix3d.Diagonal(12, 12, 12)), [Vec3d.Zero], [new Vec3d(0.01, 0, 0)], [1.0], 1, degreesOfFreedom: 3,
+            thermostat: new ThermostatConditions(300, 1e-4), randomSeed: 261216);
+        var random = s.ThermostatRandomState;
+        Assert.False(s.TryAdvance(out var failure));
+        Assert.Equal((StepStage.SecondHalfKick, StepFailureKind.NonFiniteState, double.PositiveInfinity), (failure!.Stage, failure.Kind, failure.Value));
+        Assert.Equal((0L, 0.0, random), (s.Step, s.ThermostatWorkEv, s.ThermostatRandomState));
+    }
+
+    /// <summary>261216Cl 追加 (I17-D D53・P P59): E = 10³⁰⁸ eV と Q (段 9 で作った約 10³⁰⁸ eV の K を段 10 の熱浴が取り去る) はどちらも有限でも、H_eff = E − Q はあふれる。
+    /// 段 11 の有効エネルギーの検査で止め、Q・乱数・歩は前のまま (この検査を外す変異を捕まえる)</summary>
+    [Fact]
+    public void EffectiveEnergyOverflowDoesNotCommit()
+    {
+        var s = new EnsembleStepper(new ScriptedForce(1e308, 0, 3e155), Cell.Create(Matrix3d.Diagonal(12, 12, 12)), [Vec3d.Zero], [new Vec3d(0.01, 0, 0)], [1.0], 1, degreesOfFreedom: 3,
+            thermostat: new ThermostatConditions(300, 1e-4), randomSeed: 261216);
+        var (random, effective) = (s.ThermostatRandomState, s.EffectiveEnergyEv);
+        Assert.False(s.TryAdvance(out var failure));
+        Assert.Equal((StepStage.Check, StepFailureKind.NonFiniteState, double.PositiveInfinity), (failure!.Stage, failure.Kind, failure.Value));
+        Assert.Equal((0L, 0.0, random, effective), (s.Step, s.ThermostatWorkEv, s.ThermostatRandomState, s.EffectiveEnergyEv));
+    }
+
+    /// <summary>261216Cl 追加 (I17-P P60・D D51): 熱浴の仕事 Q は補償和の補償項ごと歩をまたいで足す。各歩の増分 (Kₐ − Kₙ、Kⁿ⁺¹ − K_b) を同じ順に 1 つの補償和へ足した値と、100 歩すべてで完全に一致する
+    /// (同じ項を同じ順に足すのでビット一致を求めてよい。毎歩 Value から作り直す変異は 100 歩中 43 歩で末桁がずれる)。自由粒子 1 原子、m = 1 u、τ = 10⁻⁴ fs</summary>
+    [Fact]
+    public void ThermostatWorkKeepsCompensationAcrossSteps()
+    {
+        var s = new EnsembleStepper(new FreeParticles(), Cell.Create(Matrix3d.Diagonal(12, 12, 12)), [Vec3d.Zero], [new Vec3d(0.01, 0, 0)], [1.0], 1, degreesOfFreedom: 3,
+            thermostat: new ThermostatConditions(300, 1e-4), randomSeed: 261216);
+        var sum = new CompensatedSum();
+        var differs = 0;
+        for (var step = 0; step < 100; step++)
+        {
+            Advance(s, 1);
+            var info = s.LastThermostatStep!.Value;
+            sum.Add(info.KineticAfterFirstEv - info.KineticBeforeFirstEv);
+            sum.Add(info.KineticAfterSecondEv - info.KineticBeforeSecondEv);
+            if (sum.Value != s.ThermostatWorkEv) differs++;
+        }
+        Assert.Equal(0, differs);
+    }
+
+    /// <summary>261216Cl 追加 (I17-P P61): 予備の正規乱数を持った状態からの失敗と巻き戻し。D43 の二原子 (seed 14) は 1 歩の後に予備を持つ。2 歩目を段 11 で失敗させても予備ごと戻り、
+    /// やり直すと中断の無かった積分器と同じ</summary>
+    [Fact]
+    public void FailedStepKeepsTheSpareNormal()
+    {
+        var scale = new LennardJonesScale(1, 1, 1);
+        var lj = new LennardJonesTS(scale);
+        EnsembleStepper Create(IForceProvider forces) => new(forces, Cell.Create(Matrix3d.Diagonal(8, 8, 8)), [new(2, 0, 0), new(3.2, 0, 0)], [new(0.5, 0, 0), new(-0.5, 0, 0)],
+            [scale.MassU, scale.MassU], 0.002 * scale.TimeFs, new VerletList(lj.CutoffA, 0.3), thermostat: new ThermostatConditions(0.30 * scale.TemperatureK, 0.5 * scale.TimeFs), randomSeed: 14);
+        var reference = Create(lj);
+        var bad = new InfinitePotential(lj);
+        var s = Create(bad);
+        Advance(reference, 1);
+        Advance(s, 1);
+        var (state, random, work) = (State(s), s.ThermostatRandomState, s.ThermostatWorkEv);
+        Assert.True(random.HasSpareNormal);
+        bad.FailAt = bad.Calls;
+        Assert.False(s.TryAdvance(out var failure));
+        Assert.Equal(StepStage.Check, failure!.Stage);
+        Assert.Equal(state, State(s));
+        Assert.Equal((random, work), (s.ThermostatRandomState, s.ThermostatWorkEv));
+        Advance(reference, 3);
+        Advance(s, 3);
+        Assert.Equal(State(reference), State(s));
+        Assert.Equal(reference.ThermostatRandomState, s.ThermostatRandomState);
+    }
+
+    /// <summary>261216Cl 追加 (I17-D D49・P P62): 熱浴は半歩 Δt/2 を使うので、半歩が 0 に丸まる Δt (double.Epsilon) はコンストラクタで拒む
+    /// (m = 10⁻¹⁰ u なら半キックの係数は正で、以前は通ってから TryAdvance で引数の例外になった)</summary>
+    [Fact]
+    public void HalfTimeStepMustBeRepresentable()
+    {
+        var e = Assert.Throws<ArgumentOutOfRangeException>(() => new EnsembleStepper(new FreeParticles(), Cell.Create(Matrix3d.Diagonal(12, 12, 12)), [Vec3d.Zero], [new Vec3d(0.01, 0, 0)], [1e-10],
+            double.Epsilon, degreesOfFreedom: 3));
+        Assert.Equal("timeStepFs", e.ParamName);
+    }
+
     /// <summary>力・W は正しく、指定した評価だけ U = +∞ を返す包み (段 11 の検査で止める)</summary>
     sealed class InfinitePotential(IForceProvider inner) : IForceProvider
     {

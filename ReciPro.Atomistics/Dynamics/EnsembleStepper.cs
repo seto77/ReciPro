@@ -158,7 +158,9 @@ public sealed class EnsembleStepper
         if (n == 0) throw new ArgumentException("At least one atom is required.", nameof(positionsA));
         if (velocitiesAPerFs.Length != n) throw new ArgumentException($"Velocities have {velocitiesAPerFs.Length} atoms, positions {n}.", nameof(velocitiesAPerFs));
         if (massesU.Length != n) throw new ArgumentException($"Masses have {massesU.Length} atoms, positions {n}.", nameof(massesU));
-        if (!(double.IsFinite(timeStepFs) && timeStepFs > 0)) throw new ArgumentOutOfRangeException(nameof(timeStepFs), timeStepFs, "Time step must be positive and finite.");
+        //if (!(double.IsFinite(timeStepFs) && timeStepFs > 0)) throw new ArgumentOutOfRangeException(nameof(timeStepFs), timeStepFs, "Time step must be positive and finite."); // 261216Cl 変更前 (I17-D D49・P P62)
+        // 261216Cl 変更 (I17-D D49・P P62): 熱浴は半歩 Δt/2 を使う (後から有効にもできる) ので、半歩が 0 に丸まる Δt も拒む
+        if (!(double.IsFinite(timeStepFs) && 0.5 * timeStepFs > 0)) throw new ArgumentOutOfRangeException(nameof(timeStepFs), timeStepFs, "Time step must be positive and finite, and half of it must be representable.");
         var maxDegrees = (int)Math.Min(int.MaxValue, 3L * n);
         if (degreesOfFreedom == -1) degreesOfFreedom = maxDegrees - 3;
         if (degreesOfFreedom < 1 || degreesOfFreedom > maxDegrees)
@@ -346,6 +348,8 @@ public sealed class EnsembleStepper
         var kineticA = thermostat is null ? kineticN : 0.5 * PhysicalConstants.MassVelocityToEv * twiceAfterFirst.Value;
         if (thermostat is not null)
         {
+            if (!double.IsFinite(kineticA)) // 261216Cl 追加 (I17-D D47・P P57): 速度が有限でも二乗の和はあふれうる。非有限は「定まらない」と分ける
+                return Fail(out failure, attempted, StepStage.FirstThermostat, StepFailureKind.NonFiniteState, -1, kineticA, "Kinetic energy (eV) after the thermostat became non-finite.");
             if (!Rescaled(scaledFirst, kineticA)) // 261216Cl 追加 (I16-P P47・P49)
                 return Fail(out failure, attempted, StepStage.FirstThermostat, StepFailureKind.ThermostatUndefined, -1, kineticA, $"Kinetic energy after the thermostat is {kineticA} eV from the velocities, but {scaledFirst} eV was intended.");
             next.ThermostatWork.Add(kineticA - kineticN);
@@ -381,6 +385,8 @@ public sealed class EnsembleStepper
             // 10. 熱浴の後半 (261216Cl 追加、M3): K_b から K′ を引き、速度を α₂ 倍して Kⁿ⁺¹ を速度から求め直す (K と速度を一致させる)。加えた K を累計へ
             if (thermostat is not null)
             {
+                if (!double.IsFinite(kineticB)) // 261216Cl 追加 (I17-D D47・P P57): 段 9 の速度が有限でも K_b はあふれうる (段 9 の異常として報告する)
+                    return Fail(out failure, attempted, stage, StepFailureKind.NonFiniteState, -1, kineticB, "Kinetic energy (eV) became non-finite in the second half kick.");
                 stage = StepStage.SecondThermostat;
                 if (!(double.IsNormal(kineticB) && kineticB > 0))
                     return Fail(out failure, attempted, stage, StepFailureKind.ThermostatUndefined, -1, kineticB, $"Kinetic energy {kineticB} eV is zero or subnormal, so the thermostat cannot rescale the velocities.");
@@ -400,6 +406,8 @@ public sealed class EnsembleStepper
                 }
                 kinetic = 0.5 * PhysicalConstants.MassVelocityToEv * scaled.Value;
                 // 熱浴の歩で K が 0・非正規数になった状態を確定すると、次の歩の段 2 で必ず止まる (I16-D D41)。速度から求め直した K が式の K′ と合わなければ倍率が狂っている (I16-P P47)
+                if (!double.IsFinite(kinetic)) // 261216Cl 追加 (I17-D D47・P P57)
+                    return Fail(out failure, attempted, stage, StepFailureKind.NonFiniteState, -1, kinetic, "Kinetic energy (eV) after the thermostat became non-finite.");
                 if (!Rescaled(scaledSecond, kinetic))
                     return Fail(out failure, attempted, stage, StepFailureKind.ThermostatUndefined, -1, kinetic, $"Kinetic energy after the thermostat is {kinetic} eV from the velocities, but {scaledSecond} eV was intended.");
                 next.ThermostatWork.Add(kinetic - kineticB);

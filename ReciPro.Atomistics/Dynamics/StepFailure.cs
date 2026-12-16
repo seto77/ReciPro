@@ -33,7 +33,9 @@ public enum StepFailureKind
     ForceEvaluation,
     /// <summary>261216Cl 追加 (M2c): 位置を折り返せない (整数の像が int を超える、決まった回数の折り返しで分率が [0, 1] の近くに収まらない、折り返した座標が非有限)</summary>
     WrapFailed,
-    /// <summary>261216Cl 追加 (M3): 熱浴の倍率 α = √(K′/K) が定まらない (K が 0 か非正規数。Value にその K)</summary>
+    /// <summary>261216Cl 追加 (M3): 熱浴の倍率 α = √(K′/K) が定まらない (K が 0 か非正規数。Value にその K)。
+    /// 261216Cl 追加 (I17-D D47): 倍率は計算できても、倍率を掛けた速度から求め直した K が式の K′ と合わない (精度の喪失) ときもこれ (Value に速度からの K)。
+    /// K が非有限なら <see cref="NonFiniteState"/></summary>
     ThermostatUndefined,
 }
 
