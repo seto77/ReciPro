@@ -601,6 +601,38 @@ public class AtomicDisplacementTests
         }
     }
 
+    /// <summary>261217Cl 追加 (I42-P・I43 の D・P が A1b の前に勧めた ObserverFailureBeforeMomentCommit): 統計の区間の構造標本の歩 (区間の 20 歩目 = 歩 27) で
+    /// Moments.Add を失敗させる (試験の側から同じ歩の標本を先に入れておく)。観測者の失敗で Faulted (例外は投げ直される)、完成した歩は 27 でも最後に観測した歩は 26 のまま、
+    /// 熱力学・構造の標本・集計・区間の LastStep は失敗の前と同じ (標本 2 列と集計が一緒に残る)。
+    /// 差し込んだ標本は集計と構造の標本の数をずらすので、途中の結果は差し込む前にだけ作る</summary>
+    [Fact]
+    public void ObserverFailureBeforeMomentCommit()
+    {
+        var x = new HeatingExperiment(new StandardHeatingPlan(cellsPerEdge: 4, equilibrationSteps: 7, statisticsSteps: 40));
+        while (x.Run.Step < 26)
+        {
+            var r = x.Advance(26 - x.Run.Step);
+            Assert.True(r.Reason != AdvanceStopReason.Faulted && r.AdvancedSteps > 0, $"{r}");
+        }
+        var segment = x.Observer.Segments[^1];
+        Assert.Equal((26L, RunSegment.LowStatistics, 7L, 26L), (x.Run.Step, segment.Segment, segment.BaseStep, segment.LastStep));
+        Assert.NotNull(x.CurrentResult()!.Displacements);
+        var moments = segment.Moments!;
+        var n = x.Observer.ReferenceFractional.Length;
+        moments.Add(27, new double[n], new double[n], new double[n]); // 観測者の Add(27) は歩の逆行で失敗する
+        var before = (segment.Thermodynamic.Count, segment.Structural.Count, segment.LastStep, moments.SampleCount, moments.LastSampleStep, moments.CurrentCount, moments.Current.ToArray());
+        Assert.Equal((3, 1, 2L), (before.Item1, before.Item2, before.Item4)); // 区間の 19 歩目まで: 熱力学は 5・10・15、構造は 10。集計は 10 と試験が入れた 20 歩目
+        var thrown = Assert.Throws<ArgumentOutOfRangeException>(() => x.Advance(1)); // 観測者の失敗は記録してから投げ直す
+        Assert.Equal((RunFaultKind.Observer, 27L, HeatingPhase.Faulted), (x.Run.Fault!.Kind, x.Run.Fault.Step, x.Run.Phase));
+        Assert.Same(thrown, x.Run.Fault.Exception);
+        Assert.Equal((27L, 26L), (x.Run.Step, x.Run.LastObservedStep));
+        Assert.Same(segment, x.Observer.Segments[^1]);
+        Assert.Equal(before.Item1, segment.Thermodynamic.Count);
+        Assert.Equal(before.Item2, segment.Structural.Count);
+        Assert.Equal((before.Item3, before.Item4, before.Item5, before.Item6), (segment.LastStep, moments.SampleCount, moments.LastSampleStep, moments.CurrentCount));
+        Assert.Equal(before.Item7, moments.Current.ToArray());
+    }
+
     /// <summary>観測者と区間の結果: 平衡化の区間は変位の結果なし、統計の区間は版のある結果だけ原子の表 (途中の結果は要約だけ)。集計の標本数 = 構造の標本数。
     /// 延長した版 2 は版 1 の表を変えない (版 1 は 4 標本、版 2 は 7 標本)。1 歩ずつ進めて途中の結果を毎回作っても、同じ結果 (表を中身で比べる)</summary>
     [Fact]
