@@ -787,8 +787,10 @@ public sealed class EnsembleStepper
         return problem.Length == 0;
     }
 
-    /// <summary>261216Cl 追加 (M2c): 折り返さずに受ける分率のはみ出しの幅 4ρ + 64u (ρ はセルの逆行列の残差。通常のセルで 10⁻¹⁴ ほど、悪条件のセルで 10⁻⁵ ほど。I13-P P29)</summary>
-    static double WrapBand(Cell cell) => 4 * cell.InverseResidual + 64 * Cell.RoundingUnit;
+    /// <summary>261216Cl 追加 (M2c): 折り返さずに受ける分率のはみ出しの幅 4ρ + 64u (ρ はセルの逆行列の残差。通常のセルで 10⁻¹⁴ ほど、悪条件のセルで 10⁻⁵ ほど。I13-P P29)。
+    /// 261217Cl 変更 (A2a-1、codex2 I48-P P226・I48-D D262): 自己形式の読み手が同じ帯で折り返しを検査するので internal に (変更前は private)</summary>
+    //static double WrapBand(Cell cell) => 4 * cell.InverseResidual + 64 * Cell.RoundingUnit; // 261217Cl 変更前
+    internal static double WrapBand(Cell cell) => 4 * cell.InverseResidual + 64 * Cell.RoundingUnit;
 
     /// <summary>261216Cl 追加 (M2c): 位置を折り返す。分率 s = B·r の各成分が [−band, 1 + band] にあれば何もしない (面の上で丸めにより毎歩行き来しない)。
     /// 外れた成分は n = floor(s) (s − n が丸めで 1 になれば n + 1。<see cref="Cell.WrapFractional"/> と同じ端の規則) とし、直交座標から格子ベクトル H·n を引いて像に n を足す。

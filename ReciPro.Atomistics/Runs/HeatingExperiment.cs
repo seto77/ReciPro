@@ -2,6 +2,17 @@ using ReciPro.Atomistics.Forces;
 
 namespace ReciPro.Atomistics.Runs;
 
+/// <summary>261217Cl 追加 (A2a-1、設計書 §8.12「A2」、codex2 I48-D D258・I48-P P231): 実験が受理した操作の種類 (物理の進行に関わるものだけ。一時停止・再開・却下はセッションの記録)</summary>
+internal enum ExperimentCommandKind
+{
+    Heat,
+    Extend,
+}
+
+/// <summary>261217Cl 追加 (A2a-1、I48-D D258): 受理した Heat・Extend の記録。AtStep は受理したときの完成歩 (Heat は要求の歩で、確定は <see cref="MdRunCore.HeatAppliedAtStep"/>)。
+/// Extend は対象の区間・b と旧・新の終わり (背景実行の <see cref="Execution.SessionCommandRecord"/> の受理した記録と同じ値)</summary>
+internal sealed record ExperimentCommandRecord(ExperimentCommandKind Kind, long AtStep, RunSegment? Segment = null, long? BaseStep = null, long? OldEndStep = null, long? NewEndStep = null);
+
 /// <summary>261217Cl 追加 (M5b-2a、設計書 §8.12、codex2 I29-D D162・D163・I29-P P158): 標準の加熱実験の 1 回の実行 (RunId・実行の核・観測者・区間の結果)。
 /// RunId は実行ごとに新しい Guid (同じ条件・同じ seed でも別。MD の乱数は使わない)。<see cref="Advance"/> が正常に戻った後 (261217Cl 変更 M6a: 以前は例外でも)、予定の終わりまで観測した区間の結果を
 /// 版を付けて一度だけ発行する (待ちで何度呼んでも同じ ThroughStep なら作らない。延長して終わればその区間の次の版)。途中の結果は <see cref="CurrentResult"/> が
@@ -9,6 +20,8 @@ namespace ReciPro.Atomistics.Runs;
 internal sealed class HeatingExperiment
 {
     readonly List<IntervalResult> completed = [];
+    readonly List<ExperimentCommandRecord> commands = []; // 261217Cl 追加 (A2a-1)
+    static readonly IReadOnlyList<ConfigurationView> NoConfigurations = Array.AsReadOnly(Array.Empty<ConfigurationView>()); // 261217Cl 追加 (A2a-1: MdSession から移した)
     readonly Action<SegmentSamples>? beforeBuild; // 261217Cl 追加 (I32): 試験用に結果の作成の失敗を注入する口
 
     /// <summary>261217Cl 追加: 実験条件・観測の条件 (標準の間隔・対)</summary>
@@ -29,6 +42,10 @@ internal sealed class HeatingExperiment
 
     /// <summary>261217Cl 追加: 発行した区間の結果 (発行の順。延長した区間は版ごとに並ぶ)</summary>
     public IReadOnlyList<IntervalResult> CompletedResults => completed;
+
+    /// <summary>261217Cl 追加 (A2a-1、I48-D D258・I48-P P231): 受理した Heat・Extend の記録 (順に)。延長を受理した歩は最後の状態から復元できない
+    /// (歩 10 と 20 の延長で、終わりの進行・標本・結果が同じになる) ので、書き出しの来歴のために残す</summary>
+    public IReadOnlyList<ExperimentCommandRecord> Commands => commands;
 
     /// <summary>261217Cl 追加 (A1b): 低温の統計の原子ごとの変位のモーメントを解放したか (<see cref="Advance"/> の説明)</summary>
     public bool LowMomentsReleased { get; private set; }
@@ -82,11 +99,38 @@ internal sealed class HeatingExperiment
         }
     }
 
-    /// <summary>261217Cl 追加</summary>
-    public void Heat() => Run.Heat();
+    /// <summary>261217Cl 追加。261217Cl 追加 (A2a-1、I48-D D258): 受理したら記録に足す (記録の容量を先に確保し、適用の後の追加は失敗しない。適用が投げれば記録しない)</summary>
+    //public void Heat() => Run.Heat(); // 261217Cl 変更前
+    public void Heat()
+    {
+        commands.EnsureCapacity(commands.Count + 1);
+        var at = Run.Step;
+        Run.Heat();
+        commands.Add(new ExperimentCommandRecord(ExperimentCommandKind.Heat, at));
+    }
 
-    /// <summary>261217Cl 追加: 統計の区間を延長する (前の結果は変えない。延長した区間を観測し終えたら次の版)</summary>
-    public void Extend() => Run.Extend();
+    /// <summary>261217Cl 追加: 統計の区間を延長する (前の結果は変えない。延長した区間を観測し終えたら次の版)。
+    /// 261217Cl 追加 (A2a-1、I48-D D258): 受理したら、受理した歩・区間・b・旧と新の終わりを記録に足す (Heat と同じ順)</summary>
+    //public void Extend() => Run.Extend(); // 261217Cl 変更前
+    public void Extend()
+    {
+        commands.EnsureCapacity(commands.Count + 1);
+        var before = Run.Progress;
+        Run.Extend();
+        commands.Add(new ExperimentCommandRecord(ExperimentCommandKind.Extend, before.Step, before.Segment, before.SegmentBaseStep, before.SegmentEndStep, Run.Progress.SegmentEndStep));
+    }
+
+    /// <summary>261217Cl 追加 (A2a-1、I48-D D257: MdSession の ConfigurationViews を移した。A1b、codex2 I45-D D244・I45-P D238): 観測を始めた区間 (b が limit より前) ごとの、
+    /// 歩 limit の時点の配置の窓 (写さない。区間の順)。観測者が内側の観測の後に投げた歩では、その区間の確定の前の窓 (間引きの前の世代) を返す。その歩で開いた区間は含めない。
+    /// limit は最後に観測した歩 (背景実行の転記・同期実行の書き出しの上限)。null (観測した歩が無い) なら空。計算スレッドから呼ぶ</summary>
+    internal IReadOnlyList<ConfigurationView> ConfigurationViewsThrough(long? limit)
+    {
+        if (limit is not { } through) return NoConfigurations;
+        var views = new List<ConfigurationView>(Observer.Segments.Count);
+        foreach (var s in Observer.Segments)
+            if (s.Configurations is { } log && s.BaseStep < through) views.Add(log.ViewThrough(through));
+        return views.AsReadOnly();
+    }
 
     /// <summary>261217Cl 追加: 最後に観測した区間の、いまの結果 (区間を終えていれば発行済みの版、途中なら版なしで作る。観測した区間が無ければ null)。
     /// 261217Cl 追加 (I46-D D247): 観測者の内側が観測した後に外側が投げた歩では、標本は実行の最後の観測歩より先まで入っているので null

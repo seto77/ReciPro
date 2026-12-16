@@ -112,7 +112,7 @@ internal sealed class MdSession : IDisposable
     readonly Action<long>? beforeFrame; // 261217Cl 追加 (I36): 試験用にフレームの失敗を注入する口 (引数は完成歩)
     readonly ObservationPlan observation; // 261217Cl 追加 (A1b)。261217Cl 変更 (I46-D D249): 既定もコンストラクタで決める
     IReadOnlyList<ConfigurationView>? configurationViews; // 261217Cl 追加 (A1b): 転記と同時に更新する配置の窓
-    static readonly IReadOnlyList<ConfigurationView> NoConfigurations = Array.AsReadOnly(Array.Empty<ConfigurationView>()); // 261217Cl 追加 (A1b)
+    //static readonly IReadOnlyList<ConfigurationView> NoConfigurations = Array.AsReadOnly(Array.Empty<ConfigurationView>()); // 261217Cl 追加 (A1b)、変更前 (A2a-1: HeatingExperiment へ移した)
 
     /// <summary>261217Cl 追加: framesPerSecond・statisticsPerSecond は表示の頻度の上限 (∞ なら毎歩。試験用)。wrapForces・wrapObserver・beforeBuild・beforeStructuralTransfer・beforeFrame は
     /// 試験用に失敗を注入する口 (力場・観測者を包む、区間の結果を作る直前に呼ぶ、構造の標本を時系列へ写す直前に呼ぶ、フレームを作る直前に呼ぶ)。
@@ -143,6 +143,13 @@ internal sealed class MdSession : IDisposable
 
     /// <summary>261217Cl 追加: 実行の識別 (実験の RunId と同じ)</summary>
     public Guid RunId { get; } = Guid.NewGuid();
+
+    /// <summary>261217Cl 追加 (A2a-1、codex2 I48-D D257): セッションが実際に使う計画と観測の条件 (不変。書き出しの入力を Snapshot と同じセッションの条件で組むため。
+    /// <see cref="Export.TrajectoryExportSource.Capture(MdSession)"/>)</summary>
+    internal StandardHeatingPlan Plan => plan;
+
+    /// <summary>261217Cl 追加 (A2a-1)</summary>
+    internal ObservationPlan Observation => observation;
 
     /// <summary>261217Cl 追加: 最新の状態 (どのスレッドからも読める)</summary>
     public SessionSnapshot Snapshot => Volatile.Read(ref snapshot);
@@ -501,15 +508,17 @@ internal sealed class MdSession : IDisposable
     }
 
     /// <summary>261217Cl 追加 (A1b、codex2 I45-D D244・I45-P D238): 観測を始めた区間 (b が観測済みの歩より前) ごとの、観測済みの歩の時点の配置の窓 (写さない)。
-    /// 観測者が内側の観測の後に投げた歩では、その区間の確定の前の窓 (間引きの前の世代) を返す。その歩で開いた区間は含めない</summary>
-    static IReadOnlyList<ConfigurationView> ConfigurationViews(HeatingExperiment x)
-    {
-        if (x.Run.LastObservedStep is not { } limit) return NoConfigurations;
-        var views = new List<ConfigurationView>(x.Observer.Segments.Count);
-        foreach (var s in x.Observer.Segments)
-            if (s.Configurations is { } log && s.BaseStep < limit) views.Add(log.ViewThrough(limit));
-        return views.AsReadOnly();
-    }
+    /// 観測者が内側の観測の後に投げた歩では、その区間の確定の前の窓 (間引きの前の世代) を返す。その歩で開いた区間は含めない。
+    /// 261217Cl 変更 (A2a-1): 同期実行の書き出しと共有するため、中身を <see cref="HeatingExperiment.ConfigurationViewsThrough"/> へ移した</summary>
+    //static IReadOnlyList<ConfigurationView> ConfigurationViews(HeatingExperiment x)
+    //{
+    //    if (x.Run.LastObservedStep is not { } limit) return NoConfigurations;
+    //    var views = new List<ConfigurationView>(x.Observer.Segments.Count);
+    //    foreach (var s in x.Observer.Segments)
+    //        if (s.Configurations is { } log && s.BaseStep < limit) views.Add(log.ViewThrough(limit));
+    //    return views.AsReadOnly();
+    //} // 261217Cl 変更前
+    static IReadOnlyList<ConfigurationView> ConfigurationViews(HeatingExperiment x) => x.ConfigurationViewsThrough(x.Run.LastObservedStep);
 
     /// <summary>261217Cl 追加 (M6b、I34-D D196・I34-P D197): 観測者の区間を順に通り、観測済みの歩 (LastObservedStep) までの未転記の標本を写す。
     /// 区間を写し終えてから次の区間へ進む (観測済みより先の標本は次の機会。失敗の後は写さない)</summary>
