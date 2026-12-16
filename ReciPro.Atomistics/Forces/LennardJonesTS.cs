@@ -18,9 +18,12 @@ namespace ReciPro.Atomistics.Forces;
 /// 対ごとの本体と足す順は全対と同じで、一覧が r_c の内側の対をすべて含めば U・W・F は全対と丸めまで同じ (r_c の外の対は全対でも何も足さない)</summary>
 public sealed class LennardJonesTS : IForceProvider
 {
+    // /// <summary>261216Cl 追加 (M1d): これより近い二原子は重なり (<see cref="ForceFailureKind.Overlap"/>) として評価を止める距離 (σ 単位)。模型は変えない (LJ の反発で熱的に届くのは 0.7σ ほどより遠い)。
+    // /// r² == 0 だけでは、回したセルで同じ原子の周期像が丸めで r ≈ 10⁻¹⁵ になり、巨大な有限の力を返していた (同じセルを軸に沿って書けば止まるのに)。
+    // /// 物理的にありえない接近で止める安全の距離 (0.5σ ほど) は別物で、積分器の側の設定として M2 で実測の後に決める (codex2 I1-P §2.2「近接異常」)</summary> // 261217Cl 変更前 (I26-D D115)
     /// <summary>261216Cl 追加 (M1d): これより近い二原子は重なり (<see cref="ForceFailureKind.Overlap"/>) として評価を止める距離 (σ 単位)。模型は変えない (LJ の反発で熱的に届くのは 0.7σ ほどより遠い)。
     /// r² == 0 だけでは、回したセルで同じ原子の周期像が丸めで r ≈ 10⁻¹⁵ になり、巨大な有限の力を返していた (同じセルを軸に沿って書けば止まるのに)。
-    /// 物理的にありえない接近で止める安全の距離 (0.5σ ほど) は別物で、積分器の側の設定として M2 で実測の後に決める (codex2 I1-P §2.2「近接異常」)</summary>
+    /// 261217Cl 変更 (I26-D D115): 物理的にありえない接近で止める安全の距離は別物で、<see cref="StopDistanceInSigma"/> (実行条件の既定 0.70σ。codex2 I26 で決めた)</summary>
     public const double OverlapDistanceInSigma = 1e-6;
 
     /// <summary>261216Cl 追加: LJ の尺度 (σ・ε・m)</summary>
@@ -34,7 +37,9 @@ public sealed class LennardJonesTS : IForceProvider
 
     /// <summary>261216Cl 追加 (M5a-1、codex2 I13-P P31・I25-D D104・I25-P P109): これより近い二原子で評価を止める距離 (σ 単位、<see cref="ForceFailureKind.CloseApproach"/>)。
     /// 既定は <see cref="OverlapDistanceInSigma"/> (重なりの検査だけ。以前と同じ)。実行の守りとして大きく (例 0.7σ) すれば、熱的に届かない接近で、有限の力のまま破綻する前に止める。
-    /// 模型 (U・W・F) は変えない。判定は既にある r² との比較 1 回で、費用は増えない</summary>
+    /// 模型 (U・W・F) は変えない。判定は既にある r² との比較 1 回で、費用は増えない。
+    /// 261217Cl 追加 (I26-D D113・P115): 判定するのは力を評価する配置だけ。歩の途中の連続の軌道の最短距離は見ない (各歩の移動の上限 <see cref="Dynamics.EnsembleStepper.MaxDriftA"/> と合わせても、
+    /// 時間刻みや初期条件の妥当性までは保証しない)</summary>
     public double StopDistanceInSigma { get; }
 
     public ForceCapabilities Capabilities { get; } // 261216Cl 追加

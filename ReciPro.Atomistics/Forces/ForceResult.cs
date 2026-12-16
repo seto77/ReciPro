@@ -17,7 +17,7 @@ public enum ForceFailureKind
     /// <summary>261216Cl 追加: 距離・U・W・力が非有限になった</summary>
     NonFiniteResult,
     /// <summary>261216Cl 追加 (M5a-1、codex2 I13-P P31・I25-D D104・I25-P P109): 二原子が、重なりではないが力場に渡した停止の距離より近い (LJ では <see cref="LennardJonesTS.StopDistanceInSigma"/>·σ)。
-    /// 有限の力のまま破綻する前に止める実行の守りで、模型そのものは変えない。Value は r² (Å²)</summary>
+    /// 有限の力のまま破綻する前に止める実行の守りで、模型そのものは変えない。Value は r² (Å²)。261217Cl 追加 (I26-D D115): 画面には √Value を距離 (Å) として示す (<see cref="Overlap"/> も同じ)</summary>
     CloseApproach,
 }
 

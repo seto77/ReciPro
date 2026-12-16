@@ -61,7 +61,8 @@ public enum StepFailureKind
     /// skin が極端に小さいときだけ起きる (NVE でも折り返しで分率の最大が増えると起きる)。確定したリストを再使用できる歩では起きない</summary>
     NeighborSkinTooSmall,
     /// <summary>261216Cl 追加 (M5a-1、codex2 I13-P P31・I25-D D104・I25-P P109): 1 歩の原子の移動 A·Δt·‖vʰ‖ が <see cref="EnsembleStepper.MaxDriftA"/> を超えた (段 6。Value に移動 Å、Atom にその原子)。
-    /// 力が有限のまま破綻する接近 (原子がすれ違う・反発で弾き飛ばされる) を、折り返しの前に止める。上限を渡さなければ起きない</summary>
+    /// 力が有限のまま破綻する接近 (原子がすれ違う・反発で弾き飛ばされる) を、折り返しの前に止める。上限を渡さなければ起きない。
+    /// 261217Cl 追加 (I26-P P115): Atom は添字の順で最初に上限を超えた原子で、移動が最大の原子とは限らない</summary>
     ExcessiveDrift,
 }
 

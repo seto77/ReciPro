@@ -77,7 +77,9 @@ public sealed class EnsembleStepper
 
     /// <summary>261216Cl 追加 (M5a-1、codex2 I13-P P31・I25-D D104・I25-P P109): 1 歩の原子の移動 A·Δt·‖vʰ‖ (Å。A = ½(s + 1/s)、vʰ は 1/s 倍する前の半歩の速度) の上限。
     /// 超えれば段 6 の <see cref="StepFailureKind.ExcessiveDrift"/> で、試行を確定しない (有限のまま破綻する接近やすれ違いを、折り返しの前の移動で止める)。
-    /// 既定の +∞ は検査しない (積分の数値は変わらない)。模型の尺度からの換算 (LJ なら 0.15σ) は実行条件の層が決める。セルの一様な伸縮 (s·r) は含めない</summary>
+    /// 既定の +∞ は検査しない (積分の数値は変わらない)。模型の尺度からの換算 (LJ なら 0.15σ) は実行条件の層が決める。セルの一様な伸縮 (s·r) は含めない。
+    /// 261217Cl 追加 (I26-D D113・P115): 守るのは各歩の移動の大きさだけ。力場の停止距離 (LJ の <see cref="Forces.LennardJonesTS.StopDistanceInSigma"/>) は力を評価する配置で判定するので、
+    /// 二つを合わせても歩の途中の連続の軌道の最短距離や、時間刻み・初期条件の妥当性は保証しない</summary>
     public double MaxDriftA { get; }
 
     /// <summary>261216Cl 追加 (M2c): 完成状態の歩の番号 (初期状態が 0)</summary>
@@ -493,11 +495,14 @@ public sealed class EnsembleStepper
         for (var i = 0; i < n; i++)
         {
             double vx = tvx[i], vy = tvy[i], vz = tvz[i];
-            // 261216Cl 追加 (M5a-1、P31): 折り返しの前の移動 A·Δt·vʰ の長さで止める (+∞ なら計算もしない)。成分の積が桁あふれした +∞ も上限を超える側、NaN は下の非有限の検査へ
+            // 261216Cl 追加 (M5a-1、P31): 折り返しの前の移動 A·Δt·vʰ の長さで止める (+∞ なら計算もしない)。成分の積が桁あふれした +∞ は上限を超える側、NaN は下の非有限の検査へ
             if (maxDrift < double.PositiveInfinity)
             {
                 double mx = driftStep * vx, my = driftStep * vy, mz = driftStep * vz;
-                var move = Math.Sqrt(mx * mx + my * my + mz * mz);
+                // 261217Cl 変更 (I26 D111・P113): 二乗和がアンダーフロー・オーバーフローする尺度では Hypot で長さを求める
+                // (10⁻¹⁷⁰ Å の移動の二乗が 0 になり、上限 5×10⁻¹⁷¹ Å を超えた歩が確定していた)。普通の尺度は従来の式のまま
+                double d2 = mx * mx + my * my + mz * mz;
+                var move = d2 >= 1e-280 && d2 < double.PositiveInfinity ? Math.Sqrt(d2) : double.Hypot(double.Hypot(mx, my), mz);
                 if (move > maxDrift)
                     return Fail(out failure, attempted, StepStage.Drift, StepFailureKind.ExcessiveDrift, i, move,
                         $"Atom {i} would move {move} A in one step (limit {maxDrift} A); the time step is too large for this state or atoms are approaching too fast.");

@@ -430,6 +430,54 @@ public class EnsembleStepperTests(Xunit.Abstractions.ITestOutputHelper output)
             Assert.Throws<ArgumentOutOfRangeException>(() => Free(0.5, bad));
     }
 
+    /// <summary>261217Cl 追加 (codex2 I26 D111・P113): 移動の長さは二乗和がアンダーフロー・オーバーフローする尺度でも正しい。
+    /// 自由粒子 2 個 (辺 10 Å、(0,1,1)・(0,5,5)、速度 ±(1,0,0) Å/fs) で、Δt = 10⁻¹⁷⁰ fs の移動 10⁻¹⁷⁰ Å は上限 5×10⁻¹⁷¹ Å を超えるので止める
+    /// (二乗和が 0 になり確定していた)。Δt = 1.6×10⁻¹⁶² fs は上限 1.6×10⁻¹⁶²・1.8×10⁻¹⁶² Å で進む (二乗和が非正規数で長さを 2.2×10⁻¹⁶² Å と誤り止めていた)。
+    /// 3 成分の移動 (3,4,0)×10⁻¹⁷⁰ Å は長さ 5×10⁻¹⁷⁰ Å。Δt = 10¹⁵⁵ fs の移動は二乗があふれても長さ 10¹⁵⁵ Å で報告する</summary>
+    [Fact]
+    public void DriftLimitHandlesUnderflowingSquares()
+    {
+        EnsembleStepper Free(double dt, double maxDrift, double vy = 0) =>
+            new(new FreeParticles(), Cell.Create(Matrix3d.Diagonal(10, 10, 10)), [new(0, 1, 1), new(0, 5, 5)], [new(1, vy, 0), new(-1, -vy, 0)], [1.0, 1.0], dt, maxDriftA: maxDrift);
+        var s = Free(1e-170, 5e-171);
+        Assert.False(s.TryAdvance(out var failure));
+        Assert.Equal((StepStage.Drift, StepFailureKind.ExcessiveDrift, 0, 1e-170), (failure.Stage, failure.Kind, failure.Atom, failure.Value));
+        Assert.Equal((0L, 0.0), (s.Step, s.X[0]));
+        foreach (var limit in new[] { 1.6e-162, 1.8e-162 })
+        {
+            var t = Free(1.6e-162, limit);
+            Assert.True(t.TryAdvance(out var f), f?.Message);
+            Assert.Equal(1L, t.Step);
+        }
+        Assert.True(Free(3e-170, 5.1e-170, vy: 4.0 / 3).TryAdvance(out _)); // 成分 (3, 4, 0)×10⁻¹⁷⁰ Å
+        var three = Free(3e-170, 4.9e-170, vy: 4.0 / 3);
+        Assert.False(three.TryAdvance(out var tilted));
+        Assert.Equal(5e-170, tilted.Value, 5e-170 * 1e-14);
+        var huge = Free(1e155, 1e154);
+        Assert.False(huge.TryAdvance(out var over));
+        Assert.Equal((StepFailureKind.ExcessiveDrift, 1e155), (over.Kind, over.Value));
+    }
+
+    /// <summary>261217Cl 追加 (codex2 I26 D112・P114): 周期の境界を挟んで近づく 2 原子 (σ = ε = m = 1、辺 10σ、x = 0.03σ と 9.27σ、±22σ/τ、Δt = 0.002τ) は、
+    /// 停止距離 0.70σ・移動の上限 0.15σ の下で、全対・一覧の再使用 (skin 0.3σ)・作り直し (skin 0.04σ と 0.01σ の cell list) のどれでも同じ CloseApproach
+    /// (r = 0.6781478717498253σ、r² = 0.45988453595881745) で段 8 に止まる。失敗の後も一覧は 0 歩目の 1 世代目のまま (試行の候補は捨てる)</summary>
+    [Fact]
+    public void CloseApproachAcrossTheBoundaryIsFoundByEveryNeighborPath()
+    {
+        var (sigma, tau) = (Unit.SigmaA, Unit.TimeFs);
+        var lj = new LennardJonesTS(Unit, stopDistanceInSigma: 0.70);
+        foreach (var list in new VerletList?[] { null, new(lj.CutoffA, 0.3 * sigma), new(lj.CutoffA, 0.04 * sigma), new(lj.CutoffA, 0.01 * sigma, NeighborBuildMethod.CellList) })
+        {
+            var s = new EnsembleStepper(lj, Cell.Create(Matrix3d.Diagonal(10 * sigma, 10 * sigma, 10 * sigma)), [new(0.03 * sigma, 5 * sigma, 5 * sigma), new(9.27 * sigma, 5 * sigma, 5 * sigma)],
+                [new(-22 * sigma / tau, 0, 0), new(22 * sigma / tau, 0, 0)], Masses(2, Unit.MassU), 0.002 * tau, list, maxDriftA: 0.15 * sigma);
+            Assert.False(s.TryAdvance(out var failure));
+            Assert.Equal((StepStage.Forces, StepFailureKind.ForceEvaluation, ForceFailureKind.CloseApproach), (failure.Stage, failure.Kind, failure.ForceKind));
+            Assert.Equal(0.45988453595881745, failure.Value, 1e-12);
+            Assert.Equal(0L, s.Step);
+            if (list is not null) Assert.Equal((1L, 0L), (list.Generation, list.BuiltAtStep));
+        }
+    }
+
     //static double MomentumResidual(EnsembleStepper s) // 261216Cl 変更前 (M4d: BarostatStepperTests からも使う)
     internal static double MomentumResidual(EnsembleStepper s)
     {
