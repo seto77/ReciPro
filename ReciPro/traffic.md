@@ -7,6 +7,8 @@ Last updated: 2026-12-16
 ### Daily (最大14日保持)
 | Date | Total Views | Unique Visitors |
 | ---- | ---- | ---- |
+| 2026-12-15 | 62 | 43 |
+| 2026-12-14 | 128 | 45 |
 | 2026-12-13 | 43 | 22 |
 | 2026-12-12 | 39 | 21 |
 | 2026-12-11 | 39 | 26 |
@@ -22,6 +24,7 @@ Last updated: 2026-12-16
 ### Weekly (最大14週保持)
 | Period | Total Views | Unique Visitors |
 | ---- | ---- | ---- |
+| 2026-W51 | 190 | 88 |
 | 2026-W50 | 348 | 206 |
 | 2026-W49 | 327 | 213 |
 | 2026-W48 | 509 | 187 |
@@ -39,7 +42,7 @@ Last updated: 2026-12-16
 ### Monthly (最大12か月保持)
 | Period | Total Views | Unique Visitors |
 | ---- | ---- | ---- |
-| 2026-12 | 646 | 399 |
+| 2026-12 | 836 | 487 |
 | 2026-11 | 1621 | 795 |
 | 2026-10 | 1305 | 759 |
 | 2026-09 | 1710 | 780 |
@@ -53,13 +56,15 @@ Last updated: 2026-12-16
 ### Yearly (無制限)
 | Period | Total Views | Unique Visitors |
 | ---- | ---- | ---- |
-| 2026 | 12988 | 6309 |
+| 2026 | 13178 | 6397 |
 
 ## Clones
 
 ### Daily (最大14日保持)
 | Date | Total Clones | Unique Cloners |
 | ---- | ---- | ---- |
+| 2026-12-15 | 20 | 14 |
+| 2026-12-14 | 15 | 12 |
 | 2026-12-13 | 104 | 53 |
 | 2026-12-12 | 158 | 41 |
 | 2026-12-11 | 120 | 46 |
@@ -75,6 +80,7 @@ Last updated: 2026-12-16
 ### Weekly (最大14週保持)
 | Period | Total Clones | Unique Cloners |
 | ---- | ---- | ---- |
+| 2026-W51 | 35 | 26 |
 | 2026-W50 | 732 | 220 |
 | 2026-W49 | 315 | 141 |
 | 2026-W48 | 436 | 190 |
@@ -92,7 +98,7 @@ Last updated: 2026-12-16
 ### Monthly (最大12か月保持)
 | Period | Total Clones | Unique Cloners |
 | ---- | ---- | ---- |
-| 2026-12 | 1038 | 353 |
+| 2026-12 | 1073 | 379 |
 | 2026-11 | 19055 | 684 |
 | 2026-10 | 656 | 338 |
 | 2026-09 | 2087 | 280 |
@@ -106,7 +112,7 @@ Last updated: 2026-12-16
 ### Yearly (無制限)
 | Period | Total Clones | Unique Cloners |
 | ---- | ---- | ---- |
-| 2026 | 33469 | 7899 |
+| 2026 | 33504 | 7925 |
 
 ## Referrers
 
@@ -411,9 +417,9 @@ Last updated: 2026-12-16
 
 | Release Tag | Release Date | Asset Name | Download Count |
 | ---- | ---- | ---- | ---- |
-| v.4.956 | 2026-12-09 | ReciPro-setup.msi | 258 |
+| v.4.956 | 2026-12-09 | ReciPro-setup.msi | 280 |
 | v.4.956 | 2026-12-09 | ReciPro-setup_arm64.msi | 3 |
-| v.4.956 | 2026-12-09 | ReciPro-v.4.956.zip | 43 |
+| v.4.956 | 2026-12-09 | ReciPro-v.4.956.zip | 49 |
 | v.4.956 | 2026-12-09 | ReciPro-v.4.956_arm64.zip | 5 |
 | v.4.956 | 2026-12-09 | ReciProSetup.msi | 21 |
 | v.4.955 | 2026-12-02 | ReciPro-setup.msi | 237 |
@@ -522,7 +528,7 @@ Last updated: 2026-12-16
 | v.4.928 | 2026-05-09 | ReciProSetup.msi | 127 |
 | v.4.927 | 2026-05-03 | ReciProSetup.msi | 112 |
 
-**TOTAL: 7814**
+**TOTAL: 7842**
 
 ## Stats
 
