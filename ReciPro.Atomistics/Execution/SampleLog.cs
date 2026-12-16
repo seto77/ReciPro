@@ -42,7 +42,8 @@ internal sealed class SampleLog<T> where T : unmanaged
                 Array.Copy(chunks, table, allocated);
                 chunks = table;
             }
-            chunks[allocated++] = new T[chunkSize];
+            chunks[allocated] = new T[chunkSize]; // I35-D D204・I35-P D203: 確保に失敗したら数を進めない
+            allocated++;
         }
         chunks[chunk][count % chunkSize] = value;
         count++;

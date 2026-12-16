@@ -50,11 +50,12 @@ internal sealed record SessionFailure(SessionFailureKind Kind, long? CompletedSt
 /// Progress・LastObservedStep・Current は同じ時点 (フレームより遅れることがある。フレームの歩はフレームが持つ)。
 /// Commands は受け付けた・却下した要求の記録。計算スレッドが停止を確認した時点で列に残っている要求は「停止で取り消し」として却下を記録する
 /// (I32-D D188・I32-P P176。すでに取り出したまとまりは最後まで適用する。I33-P P180)。
-/// 261217Cl 追加 (M6b、I34-D D196〜D198・I34-P D196・D197): Thermodynamic・Structural は時系列のグラフに渡す観測した標本の窓で、LastObservedStep までの標本を全部含む
-/// (結果の作成に失敗しても観測済みの標本は載る)。窓はこの Snapshot の時点で固定 (後の追記で件数も内容も変わらない)。Current は LastObservedStep より先を含まない</summary>
+/// 261217Cl 追加 (M6b、I34-D D196〜D198・I34-P D196・D197): Thermodynamic・Structural は時系列のグラフに渡す観測した標本の窓で、TimelineThroughStep までの標本を 2 列とも全部含む
+/// (ふつうは LastObservedStep と同じ。結果の作成に失敗しても観測済みの標本は載る。転記そのものが失敗したら直前に両方そろった窓のまま。I35-D D202・I35-P P186)。
+/// 窓はこの Snapshot の時点で固定 (後の追記で件数も内容も変わらない)。Current は LastObservedStep より先を含まない</summary>
 internal sealed record SessionSnapshot(Guid RunId, long Number, SessionState State, RunProgress? Progress, long? LastObservedStep, SessionFailure? Failure,
     IReadOnlyList<IntervalResult> CompletedResults, IntervalResult? Current, IReadOnlyList<SessionCommandRecord> Commands,
-    SampleView<TimelineThermodynamic> Thermodynamic = default, SampleView<TimelineStructural> Structural = default);
+    SampleView<TimelineThermodynamic> Thermodynamic = default, SampleView<TimelineStructural> Structural = default, long? TimelineThroughStep = null);
 // 変更前 (261217Cl、M6b で時系列の窓を足した):
 // internal sealed record SessionSnapshot(Guid RunId, long Number, SessionState State, RunProgress? Progress, long? LastObservedStep, SessionFailure? Failure,
 //     IReadOnlyList<IntervalResult> CompletedResults, IntervalResult? Current, IReadOnlyList<SessionCommandRecord> Commands);
@@ -97,16 +98,20 @@ internal sealed class MdSession : IDisposable
     readonly SampleLog<TimelineStructural> structuralLog = new(); // 261217Cl 追加 (M6b)
     int transferSegment, thermodynamicCopied, structuralCopied; // 261217Cl 追加 (M6b): 写し終えた観測者の区間と、その区間で写した数
     bool timelineBroken; // 261217Cl 追加 (M6b): 写しに失敗したら繰り返さない
+    SampleView<TimelineThermodynamic> thermodynamicView; // 261217Cl 追加 (I35-D D202・I35-P P186): 両方の転記が済んだ窓の対と、その観測歩
+    SampleView<TimelineStructural> structuralView;
+    long? timelineThroughStep;
+    readonly Action<StructuralSample>? beforeStructuralTransfer; // 261217Cl 追加 (I35): 試験用に転記の失敗を注入する口
 
-    /// <summary>261217Cl 追加: framesPerSecond・statisticsPerSecond は表示の頻度の上限 (∞ なら毎歩。試験用)。wrapForces・wrapObserver・beforeBuild は試験用に失敗を注入する口
-    /// (力場・観測者を包む、区間の結果を作る直前に呼ぶ)</summary>
+    /// <summary>261217Cl 追加: framesPerSecond・statisticsPerSecond は表示の頻度の上限 (∞ なら毎歩。試験用)。wrapForces・wrapObserver・beforeBuild・beforeStructuralTransfer は
+    /// 試験用に失敗を注入する口 (力場・観測者を包む、区間の結果を作る直前に呼ぶ、構造の標本を時系列へ写す直前に呼ぶ)</summary>
     internal MdSession(StandardHeatingPlan plan, double framesPerSecond = 30, double statisticsPerSecond = 2, Func<IForceProvider, IForceProvider>? wrapForces = null,
-        Func<IStepObserver, IStepObserver>? wrapObserver = null, Action<SegmentSamples>? beforeBuild = null)
+        Func<IStepObserver, IStepObserver>? wrapObserver = null, Action<SegmentSamples>? beforeBuild = null, Action<StructuralSample>? beforeStructuralTransfer = null)
     {
         ArgumentNullException.ThrowIfNull(plan);
         if (!(framesPerSecond > 0)) throw new ArgumentOutOfRangeException(nameof(framesPerSecond), framesPerSecond, "The frame rate must be positive.");
         if (!(statisticsPerSecond > 0)) throw new ArgumentOutOfRangeException(nameof(statisticsPerSecond), statisticsPerSecond, "The statistics rate must be positive.");
-        (this.plan, this.wrapForces, this.wrapObserver, this.beforeBuild) = (plan, wrapForces, wrapObserver, beforeBuild);
+        (this.plan, this.wrapForces, this.wrapObserver, this.beforeBuild, this.beforeStructuralTransfer) = (plan, wrapForces, wrapObserver, beforeBuild, beforeStructuralTransfer);
         frameTicks = double.IsPositiveInfinity(framesPerSecond) ? 0 : (long)(Stopwatch.Frequency / framesPerSecond);
         statisticsTicks = double.IsPositiveInfinity(statisticsPerSecond) ? 0 : (long)(Stopwatch.Frequency / statisticsPerSecond);
         var n = plan.AtomCount;
@@ -215,6 +220,7 @@ internal sealed class MdSession : IDisposable
             }
             foreach (var c in pending) Record(new(c.Number, c.Kind, false, experiment?.Run.Step ?? 0, "The session has faulted.", c.Segment, c.BaseStep));
             if (state != SessionState.Stopped) state = SessionState.Faulted;
+            if (experiment is not null) TransferTimeline(experiment);
             WriteSnapshot();
             if (state != SessionState.Stopped)
             {
@@ -409,6 +415,8 @@ internal sealed class MdSession : IDisposable
             else current = null;
             lastStatisticsTimestamp = now;
         }
+        // I35-D D203・I35-P P186: Snapshot を出す歩はフレームの判定の前に写し、写しに失敗したらその歩のフレームも出す
+        if (x is not null && (force || statistics || x.CompletedResults.Count != completedCount || recordsChanged) && !TransferTimeline(x)) force = true;
         if (x is not null && (force || now - lastFrameTimestamp >= frameTicks))
         {
             try
@@ -429,24 +437,10 @@ internal sealed class MdSession : IDisposable
         WriteSnapshot();
     }
 
-    /// <summary>最新の進行・観測済みの歩・結果の写し・記録から Snapshot を作る (集計はしない)。
-    /// 261217Cl 追加 (M6b): 先に観測済みの歩までの標本を時系列の列へ写す (写しの失敗は ResultBuild として記録し、以後は写さない)</summary>
+    /// <summary>最新の進行・観測済みの歩・結果の写し・記録と、両方の転記が済んだ時系列の窓から Snapshot を作る (集計も転記もしない)</summary>
     void WriteSnapshot()
     {
         var x = experiment;
-        if (x is not null && !timelineBroken)
-        {
-            try
-            {
-                Transfer(x);
-            }
-            catch (Exception e)
-            {
-                failure ??= new SessionFailure(SessionFailureKind.ResultBuild, x.Run.Step, x.Run.LastObservedStep, Exception: e);
-                if (state != SessionState.Stopped) state = SessionState.Faulted;
-                timelineBroken = true;
-            }
-        }
         if (x is not null && x.CompletedResults.Count != completedCount)
         {
             completedCount = x.CompletedResults.Count;
@@ -454,8 +448,28 @@ internal sealed class MdSession : IDisposable
         }
         if (recordsChanged) (recordsView, recordsChanged) = (Array.AsReadOnly(records.ToArray()), false);
         Volatile.Write(ref snapshot, new SessionSnapshot(RunId, ++snapshotNumber, state, x?.Run.Progress, x?.Run.LastObservedStep, failure, completedView, current, recordsView,
-            thermodynamicLog.View, structuralLog.View));
+            thermodynamicView, structuralView, timelineThroughStep));
         // 変更前 (261217Cl、M6b): Volatile.Write(ref snapshot, new SessionSnapshot(RunId, ++snapshotNumber, state, x?.Run.Progress, x?.Run.LastObservedStep, failure, completedView, current, recordsView));
+    }
+
+    /// <summary>261217Cl 追加 (I35-D D202・I35-P P186): 観測済みの歩までを写し、両方の列が成功したときだけ公開する窓の対と観測歩を更新する (true)。
+    /// 失敗は ResultBuild として記録し (最初の原因を保つ。Stopped は変えない)、直前の対を保って以後は写さない (false)。一度失敗した後は何もしない (true)</summary>
+    bool TransferTimeline(HeatingExperiment x)
+    {
+        if (timelineBroken) return true;
+        try
+        {
+            Transfer(x);
+            (thermodynamicView, structuralView, timelineThroughStep) = (thermodynamicLog.View, structuralLog.View, x.Run.LastObservedStep);
+            return true;
+        }
+        catch (Exception e)
+        {
+            failure ??= new SessionFailure(SessionFailureKind.ResultBuild, x.Run.Step, x.Run.LastObservedStep, Exception: e);
+            if (state != SessionState.Stopped) state = SessionState.Faulted;
+            timelineBroken = true;
+            return false;
+        }
     }
 
     /// <summary>261217Cl 追加 (M6b、I34-D D196・I34-P D197): 観測者の区間を順に通り、観測済みの歩 (LastObservedStep) までの未転記の標本を写す。
@@ -473,7 +487,10 @@ internal sealed class MdSession : IDisposable
                 thermodynamicLog.Add(new TimelineThermodynamic(s.Segment, s.BaseStep, sample.EffectiveDriftEv - s.BaseDriftEv, sample));
             }
             for (; structuralCopied < s.Structural.Count && s.Structural[structuralCopied].Step <= limit; structuralCopied++)
+            {
+                beforeStructuralTransfer?.Invoke(s.Structural[structuralCopied]);
                 structuralLog.Add(new TimelineStructural(s.Segment, s.BaseStep, s.Structural[structuralCopied]));
+            }
             if (transferSegment == segments.Count - 1 || thermodynamicCopied < s.Thermodynamic.Count || structuralCopied < s.Structural.Count) return;
             (transferSegment, thermodynamicCopied, structuralCopied) = (transferSegment + 1, 0, 0);
         }

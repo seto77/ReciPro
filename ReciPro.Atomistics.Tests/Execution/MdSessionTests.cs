@@ -67,6 +67,18 @@ public class MdSessionTests
         (o.Segments.SelectMany(s => s.Thermodynamic.Select(x => new TimelineThermodynamic(s.Segment, s.BaseStep, x.EffectiveDriftEv - s.BaseDriftEv, x))).ToArray(),
          o.Segments.SelectMany(s => s.Structural.Select(x => new TimelineStructural(s.Segment, s.BaseStep, x))).ToArray());
 
+    /// <summary>同期実行を reason まで進める (失敗・0 歩で別の理由なら試験の失敗。I35-D D207)</summary>
+    static void AdvanceTo(HeatingExperiment x, AdvanceStopReason reason)
+    {
+        while (true)
+        {
+            var r = x.Advance(long.MaxValue);
+            if (r.Reason == reason) return;
+            Assert.NotEqual(AdvanceStopReason.Faulted, r.Reason);
+            Assert.True(r.AdvancedSteps > 0, $"The run stopped at {r.Reason} without advancing.");
+        }
+    }
+
     static T[] All<T>(SampleView<T> view) where T : unmanaged
     {
         var a = new T[view.Count];
@@ -412,8 +424,9 @@ public class MdSessionTests
     public void TimelineMatchesObserver()
     {
         var sync = new HeatingExperiment(Small);
-        while (sync.Run.Phase != HeatingPhase.Completed)
-            if (sync.Advance(long.MaxValue).Reason == AdvanceStopReason.AwaitingHeating) sync.Heat();
+        AdvanceTo(sync, AdvanceStopReason.AwaitingHeating);
+        sync.Heat();
+        AdvanceTo(sync, AdvanceStopReason.Completed);
         var (thermodynamic, structural) = Expected(sync.Observer);
         Assert.Equal((6, 2), (thermodynamic.Length, structural.Length));
         foreach (var (frames, statistics) in new[] { (double.PositiveInfinity, double.PositiveInfinity), (30, 2), (1e-6, 1e-6) })
@@ -426,6 +439,7 @@ public class MdSessionTests
             var done = WaitFor(s, IsCompleted);
             Assert.Equal(thermodynamic, All(done.Thermodynamic));
             Assert.Equal(structural, All(done.Structural));
+            Assert.Equal((40L, 20L), (done.TimelineThroughStep!.Value, waiting.TimelineThroughStep!.Value));
             Assert.Equal(3L, waiting.Thermodynamic.Count); // 古い窓は後の追記で変わらない
         }
     }
@@ -436,9 +450,9 @@ public class MdSessionTests
     public void ExtensionKeepsSamplingPhase()
     {
         var sync = new HeatingExperiment(Small);
-        while (sync.Advance(long.MaxValue).Reason != AdvanceStopReason.AwaitingHeating) { }
+        AdvanceTo(sync, AdvanceStopReason.AwaitingHeating);
         sync.Extend();
-        while (sync.Advance(long.MaxValue).Reason != AdvanceStopReason.AwaitingHeating) { }
+        AdvanceTo(sync, AdvanceStopReason.AwaitingHeating);
         using var s = new MdSession(Small, double.PositiveInfinity, double.PositiveInfinity);
         s.Start();
         WaitFor(s, x => x.State == SessionState.Waiting);
@@ -451,6 +465,63 @@ public class MdSessionTests
         var (thermodynamic, structural) = Expected(sync.Observer);
         Assert.Equal(thermodynamic, All(extended.Thermodynamic));
         Assert.Equal(structural, All(extended.Structural));
+    }
+
+    /// <summary>261217Cl 追加 (I35-D D207 ②): 標本の無い短い区間 (平衡化 1・統計 2 歩) を 3 歩ずつ 4 回延長すると、低温の統計 (b = 1) の熱力学は 6・11 歩、構造は 11 歩
+    /// (同期実行で同じ延長をした観測者と全要素で同じ)。途中の待ちの窓も、その時点の観測者の分と同じ</summary>
+    [Fact]
+    public void RepeatedExtensionsOfAShortSegment()
+    {
+        var plan = new StandardHeatingPlan(cellsPerEdge: 4, equilibrationSteps: 1, statisticsSteps: 2, extensionSteps: 3);
+        var sync = new HeatingExperiment(plan);
+        AdvanceTo(sync, AdvanceStopReason.AwaitingHeating);
+        using var s = new MdSession(plan, double.PositiveInfinity, double.PositiveInfinity);
+        s.Start();
+        WaitFor(s, x => x.State == SessionState.Waiting);
+        for (var k = 1; k <= 4; k++)
+        {
+            sync.Extend();
+            AdvanceTo(sync, AdvanceStopReason.AwaitingHeating);
+            s.RequestExtend(RunSegment.LowStatistics, 1);
+            var w = WaitFor(s, x => x.State == SessionState.Waiting && x.Progress!.Value.Step == 3 + 3 * k);
+            var (thermodynamic, structural) = Expected(sync.Observer);
+            Assert.Equal(thermodynamic, All(w.Thermodynamic));
+            Assert.Equal(structural, All(w.Structural));
+        }
+        var last = s.Snapshot;
+        Assert.Equal([6L, 11], All(last.Thermodynamic).Where(x => x.Segment == RunSegment.LowStatistics).Select(x => x.Sample.Step));
+        Assert.Equal([11L], All(last.Structural).Where(x => x.Segment == RunSegment.LowStatistics).Select(x => x.Sample.Step));
+    }
+
+    /// <summary>261217Cl 追加 (I35-D D202・D203・I35-P P186): フレームはほぼ出さない (10⁻⁶ fps)・統計は毎歩、平衡化 15 歩で、10 歩目の構造の標本の転記が投げる。
+    /// 熱力学の 10 歩は写せても公開しない: 窓は両方そろった 9 歩までの対 (熱力学 1 件・構造 0 件、TimelineThroughStep 9)、ResultBuild、その歩 (10) のフレームを出す。
+    /// 停止の後も同じ窓と原因で Stopped (転記はやり直さない。投げるのは 1 回だけ)。途中の結果の作成が同じ歩で先に投げると、その原因を保つ</summary>
+    [Fact]
+    public void TransferFailureKeepsTheLastCompletePair()
+    {
+        var plan = new StandardHeatingPlan(cellsPerEdge: 4, equilibrationSteps: 15, statisticsSteps: 13, extensionSteps: 11);
+        foreach (var buildFails in new[] { false, true })
+        {
+            var thrown = 0;
+            using var s = new MdSession(plan, 1e-6, double.PositiveInfinity,
+                beforeBuild: x => { if (buildFails && x.LastStep >= 10) throw new InvalidOperationException("Build failed."); },
+                beforeStructuralTransfer: x =>
+                {
+                    if (x.Step != 10) return;
+                    Interlocked.Increment(ref thrown);
+                    throw new InvalidOperationException("Transfer failed.");
+                });
+            s.Start();
+            var f = WaitFor(s, x => x.State == SessionState.Faulted);
+            Assert.Equal((SessionFailureKind.ResultBuild, buildFails ? "Build failed." : "Transfer failed."), (f.Failure!.Kind, f.Failure.Exception!.Message));
+            Assert.Equal((10L, 9L, 1L, 0L), (f.LastObservedStep!.Value, f.TimelineThroughStep!.Value, f.Thermodynamic.Count, f.Structural.Count));
+            Assert.True(s.TryAcquireFrame());
+            Assert.Equal(10L, s.Frame.Step);
+            Assert.True(s.Stop(Limit));
+            var stopped = s.Snapshot;
+            Assert.Equal((SessionState.Stopped, 9L, 1L, 0L, 1), (stopped.State, stopped.TimelineThroughStep!.Value, stopped.Thermodynamic.Count, stopped.Structural.Count, Volatile.Read(ref thrown)));
+            Assert.Same(f.Failure, stopped.Failure);
+        }
     }
 
     /// <summary>261217Cl 追加 (M6b、I34-D D196・D201 ②・I34-P D197): 平衡化 10 歩で 10 歩目に失敗させる。積分の失敗・観測者が観測の前に投げる・観測の後に投げるは
@@ -476,6 +547,7 @@ public class MdSessionTests
             Assert.Equal((kind, thermodynamic, structural), (f.Failure!.Kind, f.Thermodynamic.Count, f.Structural.Count));
             Assert.Equal(5L, f.Thermodynamic[0].Sample.Step);
             Assert.True(f.Current is null || f.Current.ThroughStep <= f.LastObservedStep);
+            Assert.Equal(f.LastObservedStep, f.TimelineThroughStep);
             if (kind == SessionFailureKind.ResultBuild) Assert.Equal((10L, 10L), (f.Thermodynamic[1].Sample.Step, f.Structural[0].Sample.Step));
             Assert.True(s.Stop(Limit));
             var stopped = s.Snapshot;
