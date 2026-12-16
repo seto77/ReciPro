@@ -30,30 +30,56 @@ internal sealed class HeatingExperiment
     /// <summary>261217Cl 追加: 発行した区間の結果 (発行の順。延長した区間は版ごとに並ぶ)</summary>
     public IReadOnlyList<IntervalResult> CompletedResults => completed;
 
+    /// <summary>261217Cl 追加 (A1b): 低温の統計の原子ごとの変位のモーメントを解放したか (<see cref="Advance"/> の説明)</summary>
+    public bool LowMomentsReleased { get; private set; }
+
     /// <summary>261217Cl 追加: wrapForces は試験用に力場を包む口。
     /// 261217Cl 追加 (M6a): runId はセッションが先に決めた識別 (既定 = 空なら新しい Guid)。
-    /// 261217Cl 追加 (I32-D・I32-P): wrapObserver (観測者を包む) と beforeBuild (区間の結果を作る直前に呼ぶ) は試験用に失敗を注入する口</summary>
+    /// 261217Cl 追加 (I32-D・I32-P): wrapObserver (観測者を包む) と beforeBuild (区間の結果を作る直前に呼ぶ) は試験用に失敗を注入する口。
+    /// 261217Cl 追加 (A1b): observation は観測の条件 (既定 = 計画の nc と既定の間隔・配置の保持。nc が原子数と合わなければ MdRunCore の組み立てで ArgumentException)</summary>
+    //internal HeatingExperiment(StandardHeatingPlan plan, Func<IForceProvider, IForceProvider>? wrapForces = null, Guid runId = default,
+    //    Func<IStepObserver, IStepObserver>? wrapObserver = null, Action<SegmentSamples>? beforeBuild = null) // 261217Cl 変更前
     internal HeatingExperiment(StandardHeatingPlan plan, Func<IForceProvider, IForceProvider>? wrapForces = null, Guid runId = default,
-        Func<IStepObserver, IStepObserver>? wrapObserver = null, Action<SegmentSamples>? beforeBuild = null)
+        Func<IStepObserver, IStepObserver>? wrapObserver = null, Action<SegmentSamples>? beforeBuild = null, ObservationPlan? observation = null)
     {
         this.beforeBuild = beforeBuild;
         Plan = plan;
         RunId = runId == Guid.Empty ? Guid.NewGuid() : runId;
-        Observation = new ObservationPlan(plan.CellsPerEdge);
+        //Observation = new ObservationPlan(plan.CellsPerEdge); // 261217Cl 変更前
+        Observation = observation ?? new ObservationPlan(plan.CellsPerEdge);
         Observer = new HeatingObserver(Observation);
         Run = new MdRunCore(plan, wrapObserver is null ? Observer : wrapObserver(Observer), wrapForces);
     }
 
     /// <summary>261217Cl 追加: 予算まで、または区間の境目・加熱の待ち・完了・失敗まで進め、終わった区間の結果を発行する (積分・観測の例外はそのまま投げ直す)。
     /// 261217Cl 変更 (M6a、codex2 I31-D・I31-P): 発行は正常に戻ったときだけ。AdvanceUntilBoundary は区間を終えた歩の直後に戻り、観測者が失敗した歩は観測していないので
-    /// 区間は終わらない (例外の経路で新しく終わる区間は無い)。発行の例外が積分・観測の元の例外を隠さない</summary>
+    /// 区間は終わらない (例外の経路で新しく終わる区間は無い)。発行の例外が積分・観測の元の例外を隠さない。
+    /// 261217Cl 追加 (A1b、codex2 I45-D D246・I45-P D239): 発行の後、高温の目標での最初の歩を観測し終え、低温の統計の最後に観測した歩までの版を発行済みなら、
+    /// 低温の統計の原子ごとの変位のモーメントを一度だけ解放する (Heat の受理の時点では解放しない: その後の最初の積分・観測が失敗すれば低温のまま止まる)。
+    /// 発行済みの版 (原子の表を含む) は残る。通常の経路は最後に観測した区間の結果だけを作るので、低温の結果を作り直すことは無い (作り直せば InvalidOperationException)。
+    /// 観測者を直接使う計算は解放しない (呼び手が決める)</summary>
     public AdvanceResult Advance(long maxSteps)
     {
         //try { return Run.AdvanceUntilBoundary(maxSteps); } // 261217Cl 変更前 (finally で発行)
         //finally { Publish(); }
         var result = Run.AdvanceUntilBoundary(maxSteps);
         Publish();
+        ReleaseLowMoments(); // 261217Cl 追加 (A1b)
         return result;
+    }
+
+    /// <summary>261217Cl 追加 (A1b): <see cref="Advance"/> の説明の条件を満たせば低温の統計の集計を解放する</summary>
+    void ReleaseLowMoments()
+    {
+        if (LowMomentsReleased || Run.HeatAppliedAtStep is not { } applied || !(Run.LastObservedStep >= applied)) return;
+        foreach (var s in Observer.Segments)
+        {
+            if (s.Segment != RunSegment.LowStatistics) continue;
+            if (!completed.Exists(r => r.Segment == s.Segment && r.BaseStep == s.BaseStep && r.ThroughStep == s.LastStep)) return; // 最後の観測までの版が無ければ保つ
+            s.ReleaseMoments();
+            LowMomentsReleased = true;
+            return;
+        }
     }
 
     /// <summary>261217Cl 追加</summary>
@@ -87,6 +113,7 @@ internal sealed class HeatingExperiment
     /// <summary>261217Cl 追加。261217Cl 追加 (A1a、codex2 I40-D D217): 統計の区間には原子ごとの変位の結果 (原子ごとの表は版のある結果だけ)</summary>
     IntervalResult Build(SegmentSamples s, long? version)
     {
+        if (s.MomentsReleased) throw new InvalidOperationException($"The displacement moments of {s.Segment} from step {s.BaseStep} were released; its result cannot be rebuilt."); // 261217Cl 追加 (A1b、I45-D D246)
         beforeBuild?.Invoke(s);
         var equilibration = s.Segment is RunSegment.LowEquilibration or RunSegment.HighEquilibration
             ? EquilibrationDiagnostic.From(s, Plan.Thermostat(s.Segment == RunSegment.HighEquilibration).TargetTemperatureK) : (EquilibrationDiagnostic?)null;

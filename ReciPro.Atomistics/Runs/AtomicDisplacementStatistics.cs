@@ -83,6 +83,7 @@ internal sealed record AtomicDisplacementStatistics(long SampleCount, double? La
     /// <summary>261217Cl 追加: 区間の標本と集計 (<see cref="SegmentSamples.Moments"/>)・観測の条件・歩 0 の格子点から。includeAtoms なら原子ごとの表も作る</summary>
     public static AtomicDisplacementStatistics From(SegmentSamples samples, ObservationPlan plan, ReadOnlySpan<Vec3d> reference, bool includeAtoms)
     {
+        if (samples.MomentsReleased) throw new InvalidOperationException($"The displacement moments of {samples.Segment} from step {samples.BaseStep} were released."); // 261217Cl 追加 (A1b、I45-D D246)
         var moments = samples.Moments ?? throw new ArgumentException("The segment has no displacement moments.", nameof(samples));
         var n = moments.AtomCount;
         if (reference.Length != n) throw new ArgumentException($"The reference has {reference.Length} sites for {n} atoms.", nameof(reference));

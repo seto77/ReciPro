@@ -129,6 +129,9 @@ internal readonly ref struct CompletedStepView
     /// <summary>261217Cl 追加: 完成状態 (<see cref="EnsembleStepper"/> の同名の性質)</summary>
     public double TimeFs => S.TimeFs;
 
+    /// <summary>261217Cl 追加 (A1b): 時間刻み (fs)</summary>
+    public double TimeStepFs => S.TimeStepFs;
+
     /// <summary>261217Cl 追加</summary>
     public Cell Cell => S.Cell;
 

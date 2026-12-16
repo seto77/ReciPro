@@ -6,9 +6,25 @@ namespace ReciPro.Atomistics.Runs;
 
 /// <summary>261217Cl 追加 (M5a-2、設計書 §8.12、codex2 I27-D D133・I27-P P129): 観測の条件。熱力学量は区間内の番号 k が thermodynamicStride の倍数の歩、
 /// 構造 (格子点 RMS・選んだ距離・反射) は structuralStride の倍数の歩で採る (k &gt; 0。区間の最後が倍数でなくても足さない)。
-/// 選んだ距離は固定の 2 原子の ID (既定は FCC の列挙で原子 0 とその最近接の一つ nc。I27-D D132・P132)。反射は単位胞の 111・222・200 を超格子の指数 nc·h で</summary>
+/// 選んだ距離は固定の 2 原子の ID (既定は FCC の列挙で原子 0 とその最近接の一つ nc。I27-D D132・P132)。反射は単位胞の 111・222・200 を超格子の指数 nc·h で。
+/// 261217Cl 追加 (A1b、設計書 §8.12、codex2 I45-D D237〜D241・I45-P D237・D240): 完全な配置は区間内の番号 k が configurationStride の倍数の歩で保持する (0 なら保持しない。平衡化の区間も)。
+/// 予算 configurationBudgetBytes は保持する配置の原本だけの上限で、区間の数の見込み 4 で等分した 1 区間の上限 K = ⌊予算 / (4·(36N + 80))⌋ を偶数に切り下げる
+/// (上限を超えたら 1 つおきに間引く。<see cref="ConfigurationLog"/>)。K が 64 未満なら切り上げずに ArgumentOutOfRangeException (予算を上げるか、保持しない)。
+/// 原子ごとの変位のモーメント (<see cref="MomentsPeakBytes"/>)・熱力学と構造の標本・時系列の写し・延長ごとの原子の表・読み手が持ち続ける古い窓は予算の外
+/// (実行全体のメモリの上限ではない。I45-D D241・I45-P D237)</summary>
 internal sealed record ObservationPlan
 {
+    /// <summary>261217Cl 追加 (A1b): 既定の配置の保持の予算 (256 MiB)</summary>
+    public const long DefaultConfigurationBudgetBytes = 256L << 20;
+
+    /// <summary>261217Cl 追加 (A1b): 予算を等分する区間の数 (標準の加熱実験の 4 区間)</summary>
+    public const int ConfigurationSegments = 4;
+
+    /// <summary>261217Cl 追加 (A1b、I45-D D240・I45-P D237): 1 区間に保持する最低のフレーム数</summary>
+    public const int MinimumConfigurationFrames = 64;
+
+    const int MaximumConfigurationFrames = 1 << 30; // 261217Cl 追加 (A1b): 表の長さの上限 (巨大な予算でも配列を作れる長さに)
+
     /// <summary>261217Cl 追加: 各方向の単位胞の数 (格子定数 = ∛V / nc、反射の超格子の指数 nc·h)</summary>
     public int CellsPerEdge { get; }
 
@@ -24,8 +40,24 @@ internal sealed record ObservationPlan
     /// <summary>261217Cl 追加</summary>
     public int PairB { get; }
 
-    /// <summary>261217Cl 追加: pairB の既定 (−1) は nc (予約値は −1 だけ。I28-D D144)</summary>
-    public ObservationPlan(int cellsPerEdge, int thermodynamicStride = 5, int structuralStride = 10, int pairA = 0, int pairB = -1)
+    /// <summary>261217Cl 追加 (A1b): 完全な配置を保持する間隔 (0 なら保持しない)</summary>
+    public int ConfigurationStride { get; }
+
+    /// <summary>261217Cl 追加 (A1b): 保持する配置の原本の予算 (バイト。保持しなければ使わない)</summary>
+    public long ConfigurationBudgetBytes { get; }
+
+    /// <summary>261217Cl 追加 (A1b): 1 区間の上限 K (偶数。保持しなければ 0)</summary>
+    public int ConfigurationFramesPerSegment { get; }
+
+    /// <summary>261217Cl 追加 (A1b、I45-D D241・I45-P D237): 予算の外の、原子ごとの変位のモーメントの最大の作業領域 (統計の区間 1 つ分。合わせる直前の 161 ブロック × 11 成分 × 8 バイト × N)。
+    /// 加熱実験は低温の集計を高温の最初の観測の後に解放するので、同時に生きるのは 1 区間分 (観測者を直接使う計算は呼び手が決める)</summary>
+    public Int128 MomentsPeakBytes => (AtomDisplacementMoments.CompactionBlocks + 1) * (4 * (Int128)CellsPerEdge * CellsPerEdge * CellsPerEdge) * AtomDisplacementMoments.Components * sizeof(double);
+
+    /// <summary>261217Cl 追加: pairB の既定 (−1) は nc (予約値は −1 だけ。I28-D D144)。
+    /// 261217Cl 追加 (A1b): configurationStride (既定 50、0 なら保持しない) と configurationBudgetBytes (既定 256 MiB)</summary>
+    //public ObservationPlan(int cellsPerEdge, int thermodynamicStride = 5, int structuralStride = 10, int pairA = 0, int pairB = -1) // 261217Cl 変更前
+    public ObservationPlan(int cellsPerEdge, int thermodynamicStride = 5, int structuralStride = 10, int pairA = 0, int pairB = -1, int configurationStride = 50,
+        long configurationBudgetBytes = DefaultConfigurationBudgetBytes)
     {
         if (cellsPerEdge < 1) throw new ArgumentOutOfRangeException(nameof(cellsPerEdge), cellsPerEdge, "At least one unit cell per edge is needed.");
         if (thermodynamicStride < 1) throw new ArgumentOutOfRangeException(nameof(thermodynamicStride), thermodynamicStride, "Stride must be at least one step.");
@@ -33,7 +65,20 @@ internal sealed record ObservationPlan
         if (pairB < -1) throw new ArgumentOutOfRangeException(nameof(pairB), pairB, "Only -1 selects the default atom.");
         if (pairB == -1) pairB = cellsPerEdge;
         if (pairA < 0 || pairA == pairB) throw new ArgumentOutOfRangeException(nameof(pairA), pairA, "The selected pair needs two different atoms.");
+        // 261217Cl 追加 (A1b、I45-D D240・I45-P D237): 上限 K は予算から求めて偶数に切り下げ、64 に満たなければ切り上げずに拒む (積は Int128 で)
+        if (configurationStride < 0) throw new ArgumentOutOfRangeException(nameof(configurationStride), configurationStride, "Stride must be at least one step, or zero to keep no configurations.");
+        var frames = 0;
+        if (configurationStride > 0)
+        {
+            if (configurationBudgetBytes <= 0) throw new ArgumentOutOfRangeException(nameof(configurationBudgetBytes), configurationBudgetBytes, "The configuration budget must be positive.");
+            var atoms = 4 * (Int128)cellsPerEdge * cellsPerEdge * cellsPerEdge;
+            frames = (int)Int128.Min(configurationBudgetBytes / (ConfigurationSegments * ConfigurationFrame.Bytes(atoms)), MaximumConfigurationFrames) & ~1;
+            if (frames < MinimumConfigurationFrames)
+                throw new ArgumentOutOfRangeException(nameof(configurationBudgetBytes), configurationBudgetBytes,
+                    $"The budget keeps {frames} frames of {atoms} atoms per segment; at least {MinimumConfigurationFrames} are needed (raise the budget, or pass stride zero to keep no configurations).");
+        }
         (CellsPerEdge, ThermodynamicStride, StructuralStride, PairA, PairB) = (cellsPerEdge, thermodynamicStride, structuralStride, pairA, pairB);
+        (ConfigurationStride, ConfigurationBudgetBytes, ConfigurationFramesPerSegment) = (configurationStride, configurationBudgetBytes, frames); // 261217Cl 追加 (A1b)
     }
 }
 
@@ -166,14 +211,31 @@ internal sealed class SegmentSamples(RunSegment segment, long baseStep, double b
     /// <summary>261217Cl 追加</summary>
     public List<StructuralSample> Structural { get; } = [];
 
-    /// <summary>261217Cl 追加 (A1a): 原子ごとの変位のモーメント (統計の区間だけ。構造の標本と同じ歩で足す)</summary>
-    public AtomDisplacementMoments? Moments { get; init; }
+    /// <summary>261217Cl 追加 (A1a): 原子ごとの変位のモーメント (統計の区間だけ。構造の標本と同じ歩で足す)。
+    /// 261217Cl 追加 (A1b、codex2 I45-D D246・I45-P D239): 加熱実験が低温の版を発行して高温の最初の観測を終えた後に解放する (以後は null で <see cref="MomentsReleased"/>)</summary>
+    //public AtomDisplacementMoments? Moments { get; init; } // 261217Cl 変更前
+    public AtomDisplacementMoments? Moments { get => moments; init => moments = value; }
+
+    AtomDisplacementMoments? moments; // 261217Cl 追加 (A1b)
+
+    /// <summary>261217Cl 追加 (A1b): 集計を解放したか (解放した区間の変位の結果は作り直せない)</summary>
+    public bool MomentsReleased { get; private set; }
+
+    /// <summary>261217Cl 追加 (A1b、I45-P D239): 集計を解放する (何度呼んでもよい。集計の無い区間では何もしない)。配置・熱力学・構造の標本は残す</summary>
+    internal void ReleaseMoments()
+    {
+        if (moments is null) return;
+        (moments, MomentsReleased) = (null, true);
+    }
+
+    /// <summary>261217Cl 追加 (A1b、codex2 I45-D D237・I45-P D241): 完全な配置の保持 (平衡化の区間も。保持しない観測の条件なら null)</summary>
+    public ConfigurationLog? Configurations { get; init; }
 }
 
 /// <summary>261217Cl 追加 (M5a-2、設計書 §8.12、codex2 I27-D D130〜D133・D136・P129〜P132・P136): 標準の加熱実験の観測者 (計算スレッドの中で同期的に、数値の標本を全部持つ)。
 /// 開始 (<see cref="OnStarted"/>) で歩 0 の位置を格子点の基準 (分率、整数像込み) にし、各区間で区間内の番号 k = Step − b が間隔の倍数の歩だけ標本を採る。
 /// 平衡化の区間も採る (統計とは別の区間として持つ)。区間の切り替えは各歩の (区間の種類, b) で判断し、新しい区間の最初の歩は k = 1 でなければならない (観測の取りこぼし)。
-/// 配置の保存 (50 歩ごと) は別の持ち主で後の段。
+/// 261217Cl 変更 (A1b): 完全な配置も区間ごとに <see cref="SegmentSamples.Configurations"/> へ保持する (歩 0 は <see cref="InitialConfiguration"/>。変更前は「配置の保存は後の段」)。
 /// 261217Cl 追加 (A1a、codex2 I40-D D214・I40-P P195): 統計の区間では構造の標本の歩に原子ごとの変位 d′ を <see cref="SegmentSamples.Moments"/> へ足す</summary>
 internal sealed class HeatingObserver(ObservationPlan plan) : IStepObserver
 {
@@ -182,6 +244,8 @@ internal sealed class HeatingObserver(ObservationPlan plan) : IStepObserver
     StructureProbe? probe;
     Vec3d[] reference = []; // 261217Cl 追加 (A1a): 歩 0 の格子点 (分率、整数像込み)
     double[] wx = [], wy = [], wz = []; // 261217Cl 追加 (A1a): d′ の作業の配列
+    ConfigurationFrame? initialConfiguration; // 261217Cl 追加 (A1b)
+    double timeStepFs; // 261217Cl 追加 (A1b)
     double lastDriftEv;
     long lastStep = -1;
 
@@ -193,6 +257,9 @@ internal sealed class HeatingObserver(ObservationPlan plan) : IStepObserver
 
     /// <summary>261217Cl 追加 (A1a): 歩 0 の格子点 sᵢ⁰ (超格子の分率、整数像込み。開始の前は空)</summary>
     public ReadOnlySpan<Vec3d> ReferenceFractional => reference;
+
+    /// <summary>261217Cl 追加 (A1b、codex2 I45-D D238・I45-P D241): 歩 0 の配置 (H・折り返した位置・整数像。区間の配置の件数・間引きには数えない。保持しない条件 (間隔 0) と開始の前は null)</summary>
+    public ConfigurationFrame? InitialConfiguration => initialConfiguration;
 
     /// <summary>261217Cl 追加: 歩 0 の配置を格子点の基準にする (2 回目・歩 0 でない開始は InvalidOperationException。I28-D D141)。
     /// 観測の単位胞の数が原子数 4·nc³ と合わなければ ArgumentException (I28-D D140: 4³ の実行を 5³ で観測すると例外なしに反射がほぼ消えた値を記録した)</summary>
@@ -210,15 +277,18 @@ internal sealed class HeatingObserver(ObservationPlan plan) : IStepObserver
             var s = inverse * new Vec3d(initial.X[i], initial.Y[i], initial.Z[i]);
             reference[i] = new Vec3d(s.X + initial.ImageX[i], s.Y + initial.ImageY[i], s.Z + initial.ImageZ[i]);
         }
+        var initialFrame = Plan.ConfigurationStride > 0 ? ConfigurationFrame.Capture(initial) : null; // 261217Cl 追加 (A1b): 保持する条件のときだけ
         probe = new StructureProbe(reference, initial.MassesU, Plan.CellsPerEdge, Plan.PairA, Plan.PairB);
         (this.reference, wx, wy, wz) = (reference, new double[n], new double[n], new double[n]);
+        (initialConfiguration, timeStepFs) = (initialFrame, initial.TimeStepFs); // 261217Cl 追加 (A1b)
         (lastDriftEv, lastStep) = (initial.EffectiveEnergyDriftEv, initial.Step);
     }
 
     /// <summary>261217Cl 追加: 確定した歩ごとに 1 回。歩が続いていない・開始していないなら InvalidOperationException。
     /// 標本は先に作り、測定が全部済んでから区間・標本・最後の歩を更新する (I28-D D142: 失敗した歩は何も足さない。積分の完成状態は巻き戻さない)。
     /// 261217Cl 追加 (A1a、codex2 I40-D D214・D215): 新しい区間・一覧の容量を先に確保し、原子ごとのモーメントを最後の例外の出うる操作として足す
-    /// (足す前に検査と確保を済ませ、失敗すれば何も変えない)。その後は例外の出ない更新だけ</summary>
+    /// (足す前に検査と確保を済ませ、失敗すれば何も変えない)。その後は例外の出ない更新だけ。
+    /// 261217Cl 追加 (A1b、codex2 I45-D D245・I45-P D243): 配置のフレームの写しと表の確保・間引きの新しい表も、モーメントを足す前に済ませる (確定は例外の出ない更新の中)</summary>
     public void OnCompleted(in CompletedStepView step)
     {
         if (probe is null) throw new InvalidOperationException("The observer was not started.");
@@ -250,10 +320,14 @@ internal sealed class HeatingObserver(ObservationPlan plan) : IStepObserver
         var target = opens ? new SegmentSamples(step.Segment, step.SegmentBaseStep, lastDriftEv)
         {
             Moments = statistics ? new AtomDisplacementMoments(probe.AtomCount, step.SegmentBaseStep, baseBlockSteps) : null,
+            Configurations = Plan.ConfigurationStride > 0 // 261217Cl 追加 (A1b)
+                ? new ConfigurationLog(step.Segment, step.SegmentBaseStep, Plan.ConfigurationStride, Plan.ConfigurationFramesPerSegment, probe.AtomCount, timeStepFs) : null,
         } : current!;
         if (opens) segments.EnsureCapacity(segments.Count + 1);
         if (thermodynamic is not null) target.Thermodynamic.EnsureCapacity(target.Thermodynamic.Count + 1);
         if (structural is not null) target.Structural.EnsureCapacity(target.Structural.Count + 1);
+        var log = target.Configurations; // 261217Cl 追加 (A1b): 写しと表の確保 (公開しない)
+        var append = log?.Prepare(step.Step, log.Keeps(step.Step) ? ConfigurationFrame.Capture(step) : null);
         if (collect) target.Moments!.Add(step.Step, wx, wy, wz);
 
         // ここから例外の出ない更新だけ
@@ -264,5 +338,6 @@ internal sealed class HeatingObserver(ObservationPlan plan) : IStepObserver
         if (structural is { } s) current.Structural.Add(s);
         (lastDriftEv, lastStep) = (step.EffectiveEnergyDriftEv, step.Step);
         (current.LastStep, current.LastDriftEv) = (lastStep, lastDriftEv);
+        if (append is { } a) log!.Commit(a); // 261217Cl 追加 (A1b)
     }
 }

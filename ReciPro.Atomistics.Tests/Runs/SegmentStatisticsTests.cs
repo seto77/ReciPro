@@ -479,6 +479,9 @@ public class SegmentStatisticsTests(Xunit.Abstractions.ITestOutputHelper output)
             if (r.Reason == AdvanceStopReason.AwaitingHeating) run.Heat();
         }
         var statistics = observer.Segments.Where(s => s.IsStatistics).Select(s => SegmentStatistics.From(s, observation)).ToArray();
+        // 261217Cl 追加 (A1b、I45-D D237 の表): 既定の 50 歩ごとの配置は 200・800・200・800 件で間引かない (上限 3,710)。観測者を直接使う計算は集計を解放しない
+        Assert.Equal([200, 800, 200, 800], observer.Segments.Select(s => s.Configurations!.Count));
+        Assert.All(observer.Segments, s => Assert.Equal((0, false), (s.Configurations!.Generation, s.MomentsReleased)));
         // (SE(L), 比 1, 比 2, r₁) は D149・P148 の表 (ā、Å)
         var expected = new[] { (Se: 0.001285, Short: 1.362, Long: 1.296, Lag: 0.643), (Se: 0.001711, Short: 1.338, Long: 1.305, Lag: 0.545) };
         for (var k = 0; k < 2; k++)

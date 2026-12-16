@@ -52,10 +52,17 @@ internal sealed record SessionFailure(SessionFailureKind Kind, long? CompletedSt
 /// (I32-D D188・I32-P P176。すでに取り出したまとまりは最後まで適用する。I33-P P180)。
 /// 261217Cl 追加 (M6b、I34-D D196〜D198・I34-P D196・D197): Thermodynamic・Structural は時系列のグラフに渡す観測した標本の窓で、TimelineThroughStep までの標本を 2 列とも全部含む
 /// (ふつうは LastObservedStep と同じ。結果の作成に失敗しても観測済みの標本は載る。転記そのものが失敗したら直前に両方そろった窓のまま。I35-D D202・I35-P P186)。
-/// 窓はこの Snapshot の時点で固定 (後の追記で件数も内容も変わらない)。Current は LastObservedStep より先を含まない</summary>
+/// 窓はこの Snapshot の時点で固定 (後の追記で件数も内容も変わらない)。Current は LastObservedStep より先を含まない。
+/// 261217Cl 追加 (A1b、codex2 I45-D D239・D243・D244・I45-P D238・D242): Configurations は TimelineThroughStep の時点の、観測を始めた区間ごとの完全な配置の窓 (順に。保持しない条件なら空。
+/// 観測者が内側の観測の後に投げても、観測済みの歩の世代 = 間引きの前の窓)。転記と同時に更新し、転記が壊れたら直前の組のまま。InitialConfiguration は歩 0 の配置 (保持しない条件では null)</summary>
 internal sealed record SessionSnapshot(Guid RunId, long Number, SessionState State, RunProgress? Progress, long? LastObservedStep, SessionFailure? Failure,
     IReadOnlyList<IntervalResult> CompletedResults, IntervalResult? Current, IReadOnlyList<SessionCommandRecord> Commands,
-    SampleView<TimelineThermodynamic> Thermodynamic = default, SampleView<TimelineStructural> Structural = default, long? TimelineThroughStep = null);
+    SampleView<TimelineThermodynamic> Thermodynamic = default, SampleView<TimelineStructural> Structural = default, long? TimelineThroughStep = null,
+    IReadOnlyList<ConfigurationView>? Configurations = null, ConfigurationFrame? InitialConfiguration = null);
+// 変更前 (261217Cl、A1b で配置の窓を足した):
+// internal sealed record SessionSnapshot(Guid RunId, long Number, SessionState State, RunProgress? Progress, long? LastObservedStep, SessionFailure? Failure,
+//     IReadOnlyList<IntervalResult> CompletedResults, IntervalResult? Current, IReadOnlyList<SessionCommandRecord> Commands,
+//     SampleView<TimelineThermodynamic> Thermodynamic = default, SampleView<TimelineStructural> Structural = default, long? TimelineThroughStep = null);
 // 変更前 (261217Cl、M6b で時系列の窓を足した):
 // internal sealed record SessionSnapshot(Guid RunId, long Number, SessionState State, RunProgress? Progress, long? LastObservedStep, SessionFailure? Failure,
 //     IReadOnlyList<IntervalResult> CompletedResults, IntervalResult? Current, IReadOnlyList<SessionCommandRecord> Commands);
@@ -103,17 +110,25 @@ internal sealed class MdSession : IDisposable
     long? timelineThroughStep;
     readonly Action<StructuralSample>? beforeStructuralTransfer; // 261217Cl 追加 (I35): 試験用に転記の失敗を注入する口
     readonly Action<long>? beforeFrame; // 261217Cl 追加 (I36): 試験用にフレームの失敗を注入する口 (引数は完成歩)
+    readonly ObservationPlan? observation; // 261217Cl 追加 (A1b)
+    IReadOnlyList<ConfigurationView>? configurationViews; // 261217Cl 追加 (A1b): 転記と同時に更新する配置の窓
+    static readonly IReadOnlyList<ConfigurationView> NoConfigurations = Array.AsReadOnly(Array.Empty<ConfigurationView>()); // 261217Cl 追加 (A1b)
 
     /// <summary>261217Cl 追加: framesPerSecond・statisticsPerSecond は表示の頻度の上限 (∞ なら毎歩。試験用)。wrapForces・wrapObserver・beforeBuild・beforeStructuralTransfer・beforeFrame は
-    /// 試験用に失敗を注入する口 (力場・観測者を包む、区間の結果を作る直前に呼ぶ、構造の標本を時系列へ写す直前に呼ぶ、フレームを作る直前に呼ぶ)</summary>
+    /// 試験用に失敗を注入する口 (力場・観測者を包む、区間の結果を作る直前に呼ぶ、構造の標本を時系列へ写す直前に呼ぶ、フレームを作る直前に呼ぶ)。
+    /// 261217Cl 追加 (A1b): observation は観測の条件 (既定 = 計画の nc と既定の間隔・配置の保持。誤りは計算スレッドの初期化の失敗)</summary>
+    //internal MdSession(StandardHeatingPlan plan, double framesPerSecond = 30, double statisticsPerSecond = 2, Func<IForceProvider, IForceProvider>? wrapForces = null,
+    //    Func<IStepObserver, IStepObserver>? wrapObserver = null, Action<SegmentSamples>? beforeBuild = null, Action<StructuralSample>? beforeStructuralTransfer = null,
+    //    Action<long>? beforeFrame = null) // 261217Cl 変更前
     internal MdSession(StandardHeatingPlan plan, double framesPerSecond = 30, double statisticsPerSecond = 2, Func<IForceProvider, IForceProvider>? wrapForces = null,
         Func<IStepObserver, IStepObserver>? wrapObserver = null, Action<SegmentSamples>? beforeBuild = null, Action<StructuralSample>? beforeStructuralTransfer = null,
-        Action<long>? beforeFrame = null)
+        Action<long>? beforeFrame = null, ObservationPlan? observation = null)
     {
         ArgumentNullException.ThrowIfNull(plan);
         if (!(framesPerSecond > 0)) throw new ArgumentOutOfRangeException(nameof(framesPerSecond), framesPerSecond, "The frame rate must be positive.");
         if (!(statisticsPerSecond > 0)) throw new ArgumentOutOfRangeException(nameof(statisticsPerSecond), statisticsPerSecond, "The statistics rate must be positive.");
         (this.plan, this.wrapForces, this.wrapObserver, this.beforeBuild, this.beforeStructuralTransfer, this.beforeFrame) = (plan, wrapForces, wrapObserver, beforeBuild, beforeStructuralTransfer, beforeFrame);
+        this.observation = observation; // 261217Cl 追加 (A1b)
         frameTicks = double.IsPositiveInfinity(framesPerSecond) ? 0 : (long)(Stopwatch.Frequency / framesPerSecond);
         statisticsTicks = double.IsPositiveInfinity(statisticsPerSecond) ? 0 : (long)(Stopwatch.Frequency / statisticsPerSecond);
         var n = plan.AtomCount;
@@ -239,7 +254,8 @@ internal sealed class MdSession : IDisposable
     {
         try
         {
-            experiment = new HeatingExperiment(plan, wrapForces, RunId, wrapObserver, beforeBuild);
+            //experiment = new HeatingExperiment(plan, wrapForces, RunId, wrapObserver, beforeBuild); // 261217Cl 変更前
+            experiment = new HeatingExperiment(plan, wrapForces, RunId, wrapObserver, beforeBuild, observation);
             state = SessionState.Running;
         }
         catch (Exception e)
@@ -452,19 +468,22 @@ internal sealed class MdSession : IDisposable
         }
         if (recordsChanged) (recordsView, recordsChanged) = (Array.AsReadOnly(records.ToArray()), false);
         Volatile.Write(ref snapshot, new SessionSnapshot(RunId, ++snapshotNumber, state, x?.Run.Progress, x?.Run.LastObservedStep, failure, completedView, current, recordsView,
-            thermodynamicView, structuralView, timelineThroughStep));
+            thermodynamicView, structuralView, timelineThroughStep, configurationViews, x?.Observer.InitialConfiguration)); // 261217Cl 変更 (A1b): 配置の窓と歩 0 の配置
         // 変更前 (261217Cl、M6b): Volatile.Write(ref snapshot, new SessionSnapshot(RunId, ++snapshotNumber, state, x?.Run.Progress, x?.Run.LastObservedStep, failure, completedView, current, recordsView));
     }
 
     /// <summary>261217Cl 追加 (I35-D D202・I35-P P186): 観測済みの歩までを写し、両方の列が成功したときだけ公開する窓の対と観測歩を更新する (true)。
-    /// 失敗は ResultBuild として記録し (最初の原因を保つ。Stopped は変えない)、直前の対を保って以後は写さない (false)。一度失敗した後は何もしない (true)</summary>
+    /// 失敗は ResultBuild として記録し (最初の原因を保つ。Stopped は変えない)、直前の対を保って以後は写さない (false)。一度失敗した後は何もしない (true)。
+    /// 261217Cl 追加 (A1b): 配置の窓も同じ観測歩で作り、同時に更新する</summary>
     bool TransferTimeline(HeatingExperiment x)
     {
         if (timelineBroken) return true;
         try
         {
             Transfer(x);
-            (thermodynamicView, structuralView, timelineThroughStep) = (thermodynamicLog.View, structuralLog.View, x.Run.LastObservedStep);
+            var configurations = ConfigurationViews(x); // 261217Cl 追加 (A1b)
+            //(thermodynamicView, structuralView, timelineThroughStep) = (thermodynamicLog.View, structuralLog.View, x.Run.LastObservedStep); // 261217Cl 変更前
+            (thermodynamicView, structuralView, configurationViews, timelineThroughStep) = (thermodynamicLog.View, structuralLog.View, configurations, x.Run.LastObservedStep);
             return true;
         }
         catch (Exception e)
@@ -474,6 +493,17 @@ internal sealed class MdSession : IDisposable
             timelineBroken = true;
             return false;
         }
+    }
+
+    /// <summary>261217Cl 追加 (A1b、codex2 I45-D D244・I45-P D238): 観測を始めた区間 (b が観測済みの歩より前) ごとの、観測済みの歩の時点の配置の窓 (写さない)。
+    /// 観測者が内側の観測の後に投げた歩では、その区間の確定の前の窓 (間引きの前の世代) を返す。その歩で開いた区間は含めない</summary>
+    static IReadOnlyList<ConfigurationView> ConfigurationViews(HeatingExperiment x)
+    {
+        if (x.Run.LastObservedStep is not { } limit) return NoConfigurations;
+        var views = new List<ConfigurationView>(x.Observer.Segments.Count);
+        foreach (var s in x.Observer.Segments)
+            if (s.Configurations is { } log && s.BaseStep < limit) views.Add(log.ViewThrough(limit));
+        return views.AsReadOnly();
     }
 
     /// <summary>261217Cl 追加 (M6b、I34-D D196・I34-P D197): 観測者の区間を順に通り、観測済みの歩 (LastObservedStep) までの未転記の標本を写す。
