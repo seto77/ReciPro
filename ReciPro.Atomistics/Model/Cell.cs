@@ -146,7 +146,9 @@ public sealed class Cell
     /// 261216Cl 追加 (M1d): 一般のセルでも Δs → −Δs で変位と番号の符号がそのまま反転するよう、Δs の最初の非ゼロ成分が正になる向きで探し、最後に符号を戻す
     /// (等距離の像があっても対の入れ替えに反対称。codex2 I3-D R07・I3-P P06)。軸に平行なセルでは符号を戻した結果が従来と数値として同じ (符号付きゼロは −0 と +0 が入れ替わりうる。codex2 I4-D・I4-P)。
     /// ⚠ 力場の内側のループには使わない: カットオフのある力場は <see cref="RoundingImage"/> (成分ごとの丸めと、½ の近くの成分だけの隣の整数の比較) を使う。これは距離の測定・解析用。
-    /// 261216Cl 変更 (I6): 以前は「成分ごとの丸めで足りる」と書いていたが、M1e で丸めの誤差を見込んだ候補の比較を足した (codex2 I6-D・I6-P)</summary>
+    /// 261216Cl 変更 (I6): 以前は「成分ごとの丸めで足りる」と書いていたが、M1e で丸めの誤差を見込んだ候補の比較を足した (codex2 I6-D・I6-P)。
+    /// 261216Cl 追加 (I7): 長さは倍精度で計算した値どうしで比べる。探索の範囲は、計算した長さが今の候補より短い像をすべて含む (codex2 I7-P)。
+    /// 真の長さの差が丸めの程度しかない像どうしでは、真の最短と違う番号を返しうる (I7-P の例: 真の差 2.6×10⁻¹² Å で、計算した長さでは逆順)。距離の測定・解析では丸めの範囲の一致とみなす</summary>
     public MinimumImage NearestImage(in Vec3d deltaFractional)
     {
         if (!deltaFractional.IsFinite) throw new ArgumentException("Fractional displacement is not finite.", nameof(deltaFractional));
