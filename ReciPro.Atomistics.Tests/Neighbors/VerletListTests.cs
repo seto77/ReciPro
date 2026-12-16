@@ -697,7 +697,7 @@ public class VerletListTests
     }
 
     /// <summary>261216Cl 追加 (M4c、codex2 I20-P P75 §7.3): 原子を動かさず毎歩 0.999 倍に縮める (セルは ScaleIsotropically、座標も 0.999 倍)。
-    /// (λ − β)(r_list − E_b) は 0.999¹¹³·2.8 = 2.50068 > 2.5 で 113 歩目まで再使用、0.999¹¹⁴·2.8 = 2.49818 で 114 歩目に作り直す。毎歩、全対と同じ対・U・W・F</summary>
+    /// (λ − β)(r_list − E_b) は 0.999¹¹³·2.8 = 2.50068 > 2.5 で 113 歩目まで再使用、0.999¹¹⁴·2.8 = 2.49818 で 114 歩目に作り直す。10 歩ごとと 112 歩目からは毎歩、全対と同じ対・U・W・F</summary>
     [Fact]
     public void UniformCompressionReusesUntilTheSkinIsUsedUp()
     {
@@ -858,20 +858,103 @@ public class VerletListTests
     }
 
     /// <summary>261216Cl 追加 (M4c、codex2 I22-P P88 の反例): H_b の非対角に 2⁻¹⁰⁷⁴ があり、H_t = 0.5·H_b でそれが 0 に丸まる。真の D₀₁ = −2⁻¹⁰⁷⁵ は FMA で −0 になるが、
-    /// β は非正規数の絶対の丸めを覆って正。H が同じなら β = 0・λ = 1 (どちらも正確)</summary>
-    [Fact]
-    public void BetaCoversSubnormalRounding()
+    /// β は非正規数の絶対の丸めを覆う: 真の ‖D·H_b⁻¹‖₂ ≈ 2⁻¹⁰⁷⁵/h_b は、幅 16 では最後の 1 ulp (2⁻¹⁰⁷⁴) に収まるが、幅 0.01 では約 50·2⁻¹⁰⁷⁴ で、
+    /// sum の 16·2⁻¹⁰⁷⁴ が無いと覆えない (変異 no_subnormal_beta)。H が同じなら β = 0・λ = 1 (どちらも正確)</summary>
+    [Theory]
+    [InlineData(16.0)]
+    [InlineData(0.01)]
+    public void BetaCoversSubnormalRounding(double width)
     {
-        var hb = Matrix3d.FromRows(new(16, double.Epsilon, 0), new(0, 16, 0), new(0, 0, 16));
+        var hb = Matrix3d.FromRows(new(width, double.Epsilon, 0), new(0, width, 0), new(0, 0, width));
         var cell = Cell.Create(hb);
         var half = cell.ScaleIsotropically(0.5);
         Assert.Equal(0.0, half.H.M01);
         Assert.True(VerletList.ScaleAgainst(half.H, hb, cell.SafeMinHeightA, out var lambda, out var beta));
         Assert.Equal(0.5, lambda);
-        Assert.True(beta > 0);
+        Assert.True(beta >= double.Epsilon / (2 * width), $"beta {beta:R} must cover 2^-1075/{width}"); // 真の |D₀₁| = 2⁻¹⁰⁷⁵、H_b⁻¹ の (1,1) = 1/width (0.5·2⁻¹⁰⁷⁴ と書くと 0 に丸まる)
         Assert.True(VerletList.ScaleAgainst(hb, hb, cell.SafeMinHeightA, out lambda, out beta));
         Assert.Equal(1.0, lambda);
         Assert.True(beta < 1e-300);
+    }
+
+    /// <summary>261216Cl 追加 (M4c、codex2 I23-D D92): 縮んだセル (5.8 → 5.51) はリストの半径 2.8 の像の幅に足りない (作り直せない) が、
+    /// 座標がセルと一緒に縮んだだけ (0.58・2.32 → 0.551・2.204) なので確定したリストを再使用でき、問題は None で 1 対。
+    /// 再使用の前に r_c でなく r_list の幅を確かめる誤りを捕まえる</summary>
+    [Fact]
+    public void ReuseDoesNotRequireThatTheListRadiusFits()
+    {
+        var list = new VerletList(Reduced.CutoffA, 0.3);
+        Assert.Equal((true, 1L), CubeStep(list, 5.8, 0.58, 2.32, 0));
+        var atoms = Atoms.From([new(0.551, 0, 0), new(2.204, 0, 0)]);
+        var cell = Cell.Create(Matrix3d.Diagonal(5.51, 5.51, 5.51));
+        Assert.False(RoundingImage.Fits(cell, list.ListRadiusA, 0.4));
+        var view = list.TryPrepare(atoms.Input(cell), 1, out var problem);
+        Assert.Equal(ListBuildProblem.None, problem);
+        Assert.False(list.PreparedRebuild);
+        Assert.Equal(1, AssertSameAsAllPairs(Reduced, atoms.Input(cell), view, "shrunk").PairsWithinCutoff);
+        list.Discard();
+    }
+
+    /// <summary>261216Cl 追加 (M4c、codex2 I23-D D91 §4.3・§4.4): 終わりの比較の余裕の境目。辺 10 で 0・3 に作り、
+    /// (1) 辺 20 (λ = 2) で x₀ を境目に寄せる: 余裕を r_list だけで数える (λ·r_list に合わせない) と、また bound の最後の 1 ulp (と非正規数の余裕) を外すと再使用になる、
+    /// (2) 辺 9.5 (λ &lt; 1、余裕は r_list) の圧縮の側の境目: bound の最後の 1 ulp を外すと再使用になる。どれも 1 ulp を争う境目で、有効な対を落とす例ではない</summary>
+    [Theory]
+    [InlineData(20.0, 1.549999999994, 6.0)]
+    [InlineData(20.0, 1.5499999999930012, 6.0)]
+    [InlineData(9.5, 0.07999999999595077, 2.85)]
+    public void ScaledComparisonKeepsItsMargins(double length, double x0, double x1)
+    {
+        var list = new VerletList(Reduced.CutoffA, 0.3);
+        Assert.Equal((true, 0L), CubeStep(list, 10, 0, 3, 0));
+        Assert.True(list.NeedsRebuild(Atoms.From([new(x0, 0, 0), new(x1, 0, 0)]).Input(Cell.Create(Matrix3d.Diagonal(length, length, length)))));
+    }
+
+    /// <summary>261216Cl 追加 (M4c、codex2 I23-D D91 §4.5): <see cref="VerletList.ScaleAgainst"/> は縮めの下限 λ − β が正のときだけ true。
+    /// diag(10, 10, 10) → diag(6, 6, 20) は λ ≈ 1.067・β ≈ 1.867 で false (後の shrink &gt; 0 でも拒むが、内部の契約として)</summary>
+    [Fact]
+    public void ScaleAgainstRequiresAPositiveShrink()
+    {
+        var hb = Matrix3d.Diagonal(10, 10, 10);
+        Assert.False(VerletList.ScaleAgainst(Matrix3d.Diagonal(6, 6, 20), hb, Cell.Create(hb).SafeMinHeightA, out var lambda, out var beta));
+        Assert.InRange(lambda - beta, -0.81, -0.79);
+    }
+
+    /// <summary>261216Cl 追加 (M4c、変異 no_beta_margin): <see cref="VerletList.ScaleAgainst"/> の約束 β·h_safe,b ≥ Σ|H_t − λH_b| (真の値) を、
+    /// 倍精度の値を 2 進の整数に直して丸めなしに確かめる。H_b は乱数の斜めのセル、H_t は λ₀H_b に相対 10⁻¹⁶〜10⁻³ のずれを足したもの (等方の伸縮そのものも含む)。
+    /// 丸めの覆い (1 + 32u と最後の 1 ulp) が無いと、計算した和と割り算が真の値より下に丸まる場合がある</summary>
+    [Fact]
+    public void BetaBoundsTheExactDifference()
+    {
+        static System.Numerics.BigInteger Exact(double x) // x·2²¹⁰⁰ (x は有限)。仮数 m と指数 e で x = m·2^(e − 1075)
+        {
+            var bits = BitConverter.DoubleToInt64Bits(x);
+            var e = (int)((bits >> 52) & 0x7FF);
+            var m = bits & 0xFFFFFFFFFFFFFL;
+            if (e == 0) e = 1; else m |= 1L << 52;
+            var v = (System.Numerics.BigInteger)m << (e - 1075 + 2100);
+            return bits < 0 ? -v : v;
+        }
+        var random = new Random(261216);
+        var failures = 0;
+        for (var trial = 0; trial < 4000; trial++)
+        {
+            double R(double a) => (2 * random.NextDouble() - 1) * a;
+            var hb = Matrix3d.FromRows(new(8 + R(4), R(2), R(2)), new(R(2), 8 + R(4), R(2)), new(R(2), R(2), 8 + R(4)));
+            var cell = Cell.Create(hb);
+            var lambda0 = 1 + R(0.05);
+            var size = trial % 4 == 0 ? 0 : Math.Pow(10, -16 + 13 * random.NextDouble());
+            var ht = Matrix3d.FromRows(
+                new(lambda0 * hb.M00 + R(size), lambda0 * hb.M01 + R(size), lambda0 * hb.M02 + R(size)),
+                new(lambda0 * hb.M10 + R(size), lambda0 * hb.M11 + R(size), lambda0 * hb.M12 + R(size)),
+                new(lambda0 * hb.M20 + R(size), lambda0 * hb.M21 + R(size), lambda0 * hb.M22 + R(size)));
+            if (!VerletList.ScaleAgainst(ht, hb, cell.SafeMinHeightA, out var lambda, out var beta)) continue;
+            double[] t = [ht.M00, ht.M01, ht.M02, ht.M10, ht.M11, ht.M12, ht.M20, ht.M21, ht.M22];
+            double[] b = [hb.M00, hb.M01, hb.M02, hb.M10, hb.M11, hb.M12, hb.M20, hb.M21, hb.M22];
+            var sum = System.Numerics.BigInteger.Zero; // Σ|t − λb|·2⁴²⁰⁰
+            for (var k = 0; k < 9; k++) sum += System.Numerics.BigInteger.Abs((Exact(t[k]) << 2100) - Exact(lambda) * Exact(b[k]));
+            if (Exact(beta) * Exact(cell.SafeMinHeightA) < sum) failures++;
+        }
+        Assert.Equal(0, failures);
     }
 
     /// <summary>261216Cl 追加 (M4c): β の幅は作ったときのセルの幅 h_safe,b で割る (真の H_b⁻¹ の行の長さ ≤ 1/h_safe,b)。x の軸だけ 5.7 → 6.0 に伸ばし (β ≈ 0.3/5.7)、
@@ -937,8 +1020,8 @@ public class VerletListTests
         Assert.True(list.NeedsRebuild(more.Input(cell)));
     }
 
-    /// <summary>再使用の判定 (同じセル・原子数) の中の E_t の RoundingImage が、遠すぎる座標で ArgumentException を投げても状態は変わらない (I9 のワークフローの T6)。
-    /// 格子ベクトル 2×10¹³ 個の並進で、像の誤差の見積もりが幅を超える</summary>
+    /// <summary>遠すぎる座標 (格子ベクトル 2×10¹³ 個の並進で、像の誤差の見積もりが幅を超える) でも状態は変わらない (I9 のワークフローの T6)。
+    /// 261216Cl 変更 (I23-D D87): 再使用の判定は E_t の像を作れなければ「作り直しが要る」(true) で、公開の Prepare は作り直しの幅の ArgumentException (以前は判定そのものが ArgumentException)</summary>
     [Fact] // 261216Cl 追加
     public void FarCoordinatesThrowFromTheReuseCheckWithoutChangingState()
     {
@@ -948,7 +1031,8 @@ public class VerletListTests
         list.Commit();
         var far = a.Copy();
         far.X[5] += 2e13 * cell.H.M00;
-        Assert.Throws<ArgumentException>(() => { _ = list.NeedsRebuild(far.Input(cell)); });
+        //Assert.Throws<ArgumentException>(() => { _ = list.NeedsRebuild(far.Input(cell)); }); // 261216Cl 変更前 (I23-D D87)
+        Assert.True(list.NeedsRebuild(far.Input(cell)));
         Assert.Throws<ArgumentException>(() => { _ = list.Prepare(far.Input(cell), 1); });
         Assert.False(list.PreparedRebuild);
         Assert.Equal((true, 1L, 0L, 21_500), (list.HasList, list.Generation, list.BuiltAtStep, list.PairCount));

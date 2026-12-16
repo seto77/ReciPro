@@ -304,6 +304,9 @@ public class BarostatStepperTests(Xunit.Abstractions.ITestOutputHelper output)
                 var state = State(steppers[j]);
                 for (var q = 0; q < reference.Length; q++)
                     Assert.True(Math.Abs(reference[q] - state[q]) <= 1e-9 * Math.Max(1, Math.Abs(reference[q])), $"NVT step {k + 1}, way {j}, item {q}: {reference[q]} vs {state[q]}");
+                Assert.Equal(steppers[0].BarostatRandomState, steppers[j].BarostatRandomState); // 261216Cl 追加 (I23-D D93): NVT でも両方の乱数の系列と対の数
+                Assert.Equal(steppers[0].ThermostatRandomState, steppers[j].ThermostatRandomState);
+                Assert.Equal(steppers[0].PairsWithinCutoff, steppers[j].PairsWithinCutoff);
             }
         }
     }
@@ -344,6 +347,55 @@ public class BarostatStepperTests(Xunit.Abstractions.ITestOutputHelper output)
         Assert.Equal((StepStage.Neighbors, StepFailureKind.NeighborSkinTooSmall, 7.7e-12), (failure.Stage, failure.Kind, failure.Value));
         Assert.Equal(state, State(s));
         Assert.Equal(1, list.Generation);
+    }
+
+    /// <summary>261216Cl 追加 (M4c、codex2 I23-D D87): リストの保証の半径 r_c (力場の 2.5 以上でよい) が 2.6〜3.0 のとき、P₀* = 50,000 の二原子で縮んだセル (L′ ≈ 5.04) は
+    /// 力場の幅は通るが r_c の像が作れない。再使用の判定がそこで ArgumentException を投げず、作り直しの幅の不足として段 7 の CellTooSmallForNeighborList (Value = r_c + skin) になる。
+    /// 再使用を切ったリストでも同じ。n のまま繰り返しても同じ失敗で、圧力浴を外せば同じ n から進む。
+    /// 既定の P₀* = 0.10 でも、r_c = 3.9999・skin 5·10⁻⁶ のリストは L′ ≈ 7.99967 で同じ経路に入る (I23-P P94)</summary>
+    [Theory]
+    [InlineData(2.6, 0.3, 50_000.0, true)]
+    [InlineData(2.6, 0.3, 50_000.0, false)]
+    [InlineData(2.8, 0.3, 50_000.0, true)]
+    [InlineData(3.0, 0.3, 50_000.0, true)]
+    [InlineData(3.0, 0.3, 50_000.0, false)]
+    [InlineData(3.9999, 0.000005, 0.10, true)]
+    public void ListCutoffAboveTheForceRangeFailsAtTheNeighborStage(double cutoff, double skin, double pressure, bool allowCellChange)
+    {
+        var list = new VerletList(cutoff, skin) { AllowCellChange = allowCellChange };
+        var s = TwoAtoms(Unit, 261216, verlet: true, pressure: pressure, list: list);
+        var state = State(s);
+        Assert.False(s.TryAdvance(out var failure));
+        Assert.Equal((StepStage.Neighbors, StepFailureKind.CellTooSmallForNeighborList, 1L), (failure.Stage, failure.Kind, failure.AttemptedStep));
+        Assert.Equal(cutoff + skin, failure.Value, 12);
+        Assert.Equal((0L, 1L), (s.Step, list.Generation));
+        Assert.Equal(state, State(s));
+        Assert.False(s.TryAdvance(out var again));
+        Assert.Equal(failure, again);
+        s.SetBaths(Thermostat(Unit), null);
+        Advance(s, 1);
+        Assert.Equal(1L, s.Step);
+    }
+
+    /// <summary>261216Cl 追加 (M4c、codex2 I23-D D90): 固定セル (辺 5(1 + 1.03·10⁻¹²)) でも、原子 0 (x = 0.00005) が負の側へ動いて折り返されると分率の最大が 0.44 から 1 に増え、
+    /// r_c = 2.5 の像の幅に足りなくなる。NVE・NVT とも段 7 の CellTooSmallForForces で n のまま (M4b では力場の ArgumentException まで進みえた)</summary>
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void FixedCellWidthIsCheckedAfterWrapping(bool thermostat)
+    {
+        var lj = new LennardJonesTS(Unit);
+        var l = 5 * (1 + 1.03e-12);
+        var cell = Cell.Create(Matrix3d.Diagonal(l, l, l));
+        Assert.True(RoundingImage.Fits(cell, lj.CutoffA, 0.44));
+        Assert.False(RoundingImage.Fits(cell, lj.CutoffA, 1));
+        var s = new EnsembleStepper(lj, cell, [new(0.00005, 0, 0), new(2.2, 0, 0)], [new(-0.001, 0, 0), new(0.001, 0, 0)], [40, 40], 1,
+            thermostat: thermostat ? new ThermostatConditions(300, 1e8) : null);
+        var state = State(s);
+        Assert.False(s.TryAdvance(out var failure));
+        Assert.Equal((StepStage.Neighbors, StepFailureKind.CellTooSmallForForces, 2.5), (failure.Stage, failure.Kind, failure.Value));
+        Assert.Equal(0L, s.Step);
+        Assert.Equal(state, State(s));
     }
 
     /// <summary>I20-D D68: 同じ二原子 (seed 261216) の外圧を極端に大きくした試験専用の入力で、段 5・7 の失敗を作る。

@@ -3,7 +3,7 @@ using ReciPro.Atomistics.Model;
 
 namespace ReciPro.Atomistics.Neighbors;
 
-/// <summary>261216Cl 追加 (M2a): Verlet の近接リスト (skin つき、固定セル)。半径 r_list = r_c + skin の内側の対 i &lt; j を、(i, j) の辞書順に持つ。
+/// <summary>261216Cl 追加 (M2a): Verlet の近接リスト (skin つき。M4c からはセルが変わっても再使用を試みる)。半径 r_list = r_c + skin の内側の対 i &lt; j を、(i, j) の辞書順に持つ。
 /// 対の像は持たない: 力場が評価のたびに、現在の座標と H から <see cref="RoundingImage"/> で取り直す。
 /// 261216Cl 変更 (M2b): 作るのは全対 O(N²) か cell list (<see cref="NeighborBuildMethod"/>)。どちらも同じ判定で、一覧は同じ (<see cref="CellListBuilder"/>)。以前は「作るのは全対 O(N²) (cell list は M2b)」。
 /// 261216Cl 追加 (I11 のワークフロー): スレッド安全ではない (試行の状態と作業の配列を持つ)。1 つの積分器から Prepare → 力の評価 → Commit / Discard の順に呼ぶ。
@@ -24,7 +24,8 @@ namespace ReciPro.Atomistics.Neighbors;
 /// よってリストでの評価は全対の評価と同じ対を数える (変位も同じ RoundingImage なので、U・W・F は丸めまで同じ)。作ったときと今とで像の番号が違ってもよい (I8-P §2.1)。
 /// 折り返しの丸めは保存した座標そのものに入るので δ に含まれる。
 ///
-/// M2a ではセルが変わったら (H の 9 成分のどれかが違えば) 必ず作り直す。同じ H の別の Cell は再使用する。SCR の等方の伸縮での再使用は、実際に掛けた倍率を受けて M4 で足す (codex2 I8-D §1)。
+/// M2a〜M4b ではセルが変わったら (H の 9 成分のどれかが違えば) 必ず作り直していた (同じ H の別の Cell は再使用)。M4c では倍率を受け取らず、下の「セルの変化」でセルの対から判定する。
+/// (261216Cl 変更 (I23-D D93)。変更前: 「M2a ではセルが変わったら … 必ず作り直す。… SCR の等方の伸縮での再使用は、実際に掛けた倍率を受けて M4 で足す (codex2 I8-D §1)」)
 /// 261216Cl 追加 (M4c、codex2 I20-D D62・I22-D D81・I22-P P87): **セルの変化**。作ったときのセル H_b (直前の歩のセルではない) といまの H_t が違えば、任意の正の λ と D = H_t − λH_b、
 /// A = H_t·H_b⁻¹ = λI + D·H_b⁻¹、β ≥ ‖D·H_b⁻¹‖₂ について σ_min(A) ≥ λ − β、uᵢ = rᵢ(t) − A·rᵢ(b) − H_t·Jᵢ = ũᵢ − (A − λI)·rᵢ(b) (ũᵢ = rᵢ(t) − λ·rᵢ(b) − H_t·Jᵢ)。
 /// いまの像 n で rᵢ(t) − rⱼ(t) − H_t·n = A[rᵢ(b) − rⱼ(b) − H_b(n − Jᵢ + Jⱼ)] + uᵢ − uⱼ なので dᵢⱼ(t) ≥ (λ − β)·dᵢⱼ(b) − δ̄ᵢ − δ̄ⱼ (δ̄ᵢ ≥ ‖ũᵢ‖ + β‖rᵢ(b)‖₁)。
@@ -96,8 +97,8 @@ public sealed class VerletList
     public bool PreparedRebuild => prepared && rebuilt;
 
     /// <summary>261216Cl 追加 (M2a): 確定したリストを、この配置で使い続けられないか (読むだけ。診断と試験用で、積分器は Prepare だけを呼ぶ。I8-D §4.4)。
-    /// まだ作っていない・原子数やセルが違う・座標が非有限なら、ほかを調べずに true。それ以外は作り直しの条件 (型の説明) を調べ、満たさなければ true。判定は Prepare と同じ処理。
-    /// 配列の長さの誤りは ArgumentException。確定したリストと同じセル・原子数で、座標が遠すぎる (または r_c にセルが小さすぎる) ときは E_t の RoundingImage の ArgumentException (I9)</summary>
+    /// まだ作っていない・原子数が違う・座標が非有限なら、ほかを調べずに true。それ以外は作り直しの条件 (型の説明、セルが変わっていれば「セルの変化」) を調べ、満たさなければ true。判定は Prepare と同じ処理。
+    /// 配列の長さの誤りは ArgumentException。座標が遠すぎる・r_c にセルが小さすぎる (E_t の像が作れない) ときも true (261216Cl 変更 I23-D D87。以前は E_t の RoundingImage の ArgumentException、I9)</summary>
     internal bool NeedsRebuild(in ForceInput input)
     {
         CheckInput(input);
@@ -241,6 +242,9 @@ public sealed class VerletList
             if (!double.IsFinite(bound)) return false; // 261216Cl 変更 (I9-D D02): 非有限 (桁あふれ) はその場で作り直しの側へ
             deltaMax = Math.Max(deltaMax, bound);
         }
+        // 261216Cl 追加 (I23-D D87): 保証の半径 r_c (力場の半径以上でよい) の像が作れなければ再使用できない (作り直しの側へ。作り直せなければ Build が CellTooSmall を返す)。
+        // 以前はここで RoundingImage の ArgumentException が出て、積分器の段 7 の数値の失敗にならなかった (縮んだセルで r_c > 力場の半径のとき)
+        if (!RoundingImage.Fits(cell, CutoffA, fractionalMax)) return false;
         var timeError = new RoundingImage(cell, CutoffA, fractionalMax, nameof(input)).DistanceErrorBoundA;
         if (!scaled) return ListRadiusA - state.ErrorBoundA - 2 * deltaMax > CutoffA + timeError + RebuildMargin * ListRadiusA;
         // 261216Cl 追加 (M4c): セルが変わったら縮めの下限 σ_min(A) ≥ λ − β を掛け、大きな 2δ を右辺へ。左辺は 1 演算ごとに下へ、右辺は上へ 1 ulp 寄せ (codex2 I22-P P89)、
@@ -254,7 +258,7 @@ public sealed class VerletList
 
     /// <summary>261216Cl 追加 (M4c): セルの変化 H_b → H_t を λ·I + D·H_b⁻¹ (D = H_t − λH_b) と見る。λ は最小二乗 ⟨H_t, H_b⟩/⟨H_b, H_b⟩ (正しさには効かない。どの正の λ でも β が覆う)、
     /// β ≥ ‖D·H_b⁻¹‖₂ は Σₖ‖Dₖ‖₁/h_safe,b (Dₖ は D の列、真の H_b⁻¹ の行の長さ ≤ 1/h_safe,b。<see cref="Cell.SafeMinHeightA"/>) を丸めの分だけ上へ。
-    /// λ − β が正で両方有限でなければ false (作り直す)。等方の伸縮なら D は数 ulp·|H| で β は相対 10⁻¹⁵ ほど、等方でない変化では β が大きく作り直しになる</summary>
+    /// λ − β が正で両方有限でなければ false (作り直す)。等方の伸縮なら D は数 ulp·|H| で β は相対 10⁻¹⁵ ほど。等方でない変化では β が変化の大きさに比例し、skin に収まらなければ作り直しになる (I23-P P99)</summary>
     internal static bool ScaleAgainst(in Matrix3d ht, in Matrix3d hb, double safeHeightB, out double lambda, out double beta)
     {
         ReadOnlySpan<double> t = [ht.M00, ht.M01, ht.M02, ht.M10, ht.M11, ht.M12, ht.M20, ht.M21, ht.M22];
@@ -265,7 +269,7 @@ public sealed class VerletList
         // Σ|Dₖₗ| (列の 1 ノルムの和 = 全成分の絶対値の和)。FMA が非正規数で落とす絶対の丸め (≤ ½·2⁻¹⁰⁷⁴ ずつ) を 16·2⁻¹⁰⁷⁴ で覆う (codex2 I22-P P88 の反例)
         var sum = 16 * double.Epsilon;
         for (var k = 0; k < 9; k++) sum += Math.Abs(Math.FusedMultiplyAdd(-lambda, b[k], t[k]));
-        // FMA の丸め 1 回 (真の |D| ≤ 計算値/(1 − u))、9 項の和 8 回、係数の積 1 回、割り算 1 回: (1 + 32u) で覆い、最後に 1 ulp 上へ (codex2 I22-D D82・I22-P P88)
+        // FMA の丸め 1 回 (真の |D| ≤ 計算値/(1 − u))、正の初期値への 9 項の和 9 回 (I23-D D88)、係数の積 1 回、割り算 1 回: (1 + 32u) で覆い、最後に 1 ulp 上へ (codex2 I22-D D82・I22-P P88)
         beta = Math.BitIncrement(sum * (1 + 32 * Cell.RoundingUnit) / safeHeightB);
         return double.IsFinite(lambda) && double.IsFinite(beta) && lambda - beta > 0;
     }

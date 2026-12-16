@@ -11,7 +11,8 @@ namespace ReciPro.Atomistics.Dynamics;
 /// 同じ順序の中に足した (NVE・NVT・NPT で別の積分ループを作らない)。
 ///
 /// 圧力浴 (M4、codex2 I20-D・I20-P): 段 3 の後の Kʰ と古いセル・古い W から Pʰ (段 4)、系列 <see cref="RandomStreams.Barostat"/> の正規乱数 1 つで体積を提案し (段 5、<see cref="ScrBarostat"/>)、
-/// セルを s 倍・位置を s·r + A·Δt·vʰ・速度を vʰ/s にして新しいセルで折り返す (段 6)。近接リストはセルが変われば作り直す (伸縮での再使用は M4c)。
+/// セルを s 倍・位置を s·r + A·Δt·vʰ・速度を vʰ/s にして新しいセルで折り返す (段 6)。近接リストは、作ったときのセルとの差が skin に収まる間は再使用する (M4c。<see cref="VerletList"/> の「セルの変化」。
+/// 261216Cl 変更 (I23-D D93)。変更前: 「近接リストはセルが変われば作り直す (伸縮での再使用は M4c)」)。
 /// 圧力浴は熱浴の目標温度を使うので、熱浴なしの圧力浴 (NPH) は拒む。力場は CellChangeSupport が Isotropic か General で W が体積の微分と整合するもの、自由度は 3N − 3 (N ≥ 2) に限る。
 /// 圧力浴の仕事の累計 <see cref="BarostatWorkEv"/> も段 1 で写して段 12 で確定する。有効エネルギーは E + P₀V − Q_T − Q_P (<see cref="EffectiveEnergyEv"/>)、
 /// 条件の変更をまたぐ比較には 1 歩ごとの変化の累計 <see cref="EffectiveEnergyDriftEv"/> を使う。
@@ -326,8 +327,10 @@ public sealed class EnsembleStepper
     /// この試行で準備した近接リストを Discard してから投げ直す (完成状態は n のまま。I13-D D20: 実装の誤りを数値の異常に見せない)。
     /// 261216Cl 追加 (M4、I21-D D78): 圧力浴が有効なら、失敗した歩はセル・圧力浴の乱数 (系列 2、予備の正規乱数も)・圧力浴の仕事 Q_P・有効エネルギーの漂いの累計・確定した圧力浴の条件も n のまま
     /// (<see cref="SetBarostat"/>・<see cref="SetBaths"/> で要求した条件は要求のまま残る)。縮んだセルが力場・近接リストの幅に足りないことは段 7 の数値の失敗
-    /// (<see cref="StepFailureKind.CellTooSmallForForces"/>・<see cref="StepFailureKind.CellTooSmallForNeighborList"/>) で、近接リストの引数・容量・skin の余裕の例外とは分ける
-    /// (作り直した直後の skin の余裕の不足は、まだ近接リストの ArgumentException のまま投げ直す。M4c で数値の失敗にする。I21-D D74・I21-P P82)</summary>
+    /// (<see cref="StepFailureKind.CellTooSmallForForces"/>・<see cref="StepFailureKind.CellTooSmallForNeighborList"/>) で、近接リストの引数・容量の例外とは分ける。
+    /// 261216Cl 変更 (M4c、I23-D D93): 作り直した直後の skin の余裕の不足も段 7 の数値の失敗 (<see cref="StepFailureKind.NeighborSkinTooSmall"/>。I21-D D74・I21-P P82)。
+    /// 幅の不足は圧力浴が無くても起きうる (折り返しで原子の分率の最大が増えると像の誤差が育つ。I23-D D90)。
+    /// (変更前: 「作り直した直後の skin の余裕の不足は、まだ近接リストの ArgumentException のまま投げ直す。M4c で数値の失敗にする」)</summary>
     public bool TryAdvance([NotNullWhen(false)] out StepFailure? failure)
     {
         // 261216Cl 追加 (I14-D D30): 再入を拒む (力場の評価の中から呼ぶと、内側の確定で完成状態と試行が同じ組になり、次の失敗で完成状態が壊れる)

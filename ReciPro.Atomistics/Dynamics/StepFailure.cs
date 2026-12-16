@@ -50,12 +50,14 @@ public enum StepFailureKind
     /// <summary>261216Cl 追加 (M4): 伸縮したセルを作れない、または作ったセルの体積が提案 V′ = (y + Δy)² と相対 10⁻¹² より大きく違う (悪条件のセルの行列式、Δy/y が −1 に近い。codex2 I20-P P71・I21-P P81)、3V′ が非有限 (段 6)。
     /// Value にセルの体積 (作れなければ倍率)。261216Cl 追加 (I21-D D73): 1/s 倍した速度から求めた Kʰ′ が Kʰ/s² と相対 10⁻¹⁰ より大きく違う (速度の二乗が非正規数に入った) ときも。Value に Kʰ′</summary>
     CellUpdateFailed,
-    /// <summary>261216Cl 追加 (M4): 縮んだセルの幅が力場の届く距離に足りない (段 7。Value にその距離 Å)。最小像の条件 (<see cref="Model.RoundingImage"/>) で判定する</summary>
+    /// <summary>261216Cl 追加 (M4): 縮んだセルの幅が力場の届く距離に足りない (段 7。Value にその距離 Å)。最小像の条件 (<see cref="Model.RoundingImage"/>) で判定する。
+    /// 261216Cl 追加 (I23-D D90・D93): 固定セルでも、折り返しで原子の分率の最大が増えると像の誤差が育って起きうる</summary>
     CellTooSmallForForces,
     /// <summary>261216Cl 追加 (M4): 縮んだセルの幅が、力場の距離には足りるが近接リストの半径 (カットオフ + skin) には足りない (段 7。Value にリストの半径 Å)。
-    /// 全対の評価へ退避する道は後の段で (codex2 I20-D D63)</summary>
+    /// 全対の評価へ退避する道は後の段で (codex2 I20-D D63)。261216Cl 追加 (M4c、I23-D D87・D93): 確定したリストを再使用できる歩では起きない。
+    /// リストの保証の半径 (力場の半径以上) の像が作れないときも、作り直しを試みてこれになる。固定セルでも折り返しで起きうる</summary>
     CellTooSmallForNeighborList,
-    /// <summary>261216Cl 追加 (M4c、codex2 I22-D D84・I22-P P90): 近接リストを作り直す必要があるが、作った直後の再使用の条件 (丸めの余裕 E_b + E_t &lt; skin) が成り立たない (段 7。Value に skin Å)。
+    /// <summary>261216Cl 追加 (M4c、codex2 I22-D D84・I22-P P90): 近接リストを作り直す必要があるが、作った直後の再使用の条件 (丸めの余裕 E_b + E_t + <see cref="Neighbors.VerletList.RebuildMargin"/>·r_list &lt; skin。I23-D D93) が成り立たない (段 7。Value に skin Å)。
     /// skin が極端に小さいときだけ起きる (NVE でも折り返しで分率の最大が増えると起きる)。確定したリストを再使用できる歩では起きない</summary>
     NeighborSkinTooSmall,
 }

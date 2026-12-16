@@ -6,7 +6,9 @@ namespace ReciPro.Atomistics.Forces;
 /// <param name="Virial">返す W の意味。NPT は <see cref="VirialKind.ExtensiveEnergyConsistent"/> のときだけ</param>
 /// <param name="InteractionRangeA">相互作用の届く距離 (Å)。周期像の条件に使う。届く距離の無い力場は null。
 /// 261216Cl 変更 (I6): 以前は条件を「2·(この距離 + skin) &lt; min h」と書いていたが、M1e で計算した幅は真の幅を上回りうると分かり、
-/// 条件は丸めの余裕を見込んだ 2(R(1 + 10⁻¹²) + Δ) &lt; 真の幅の下限 (R はこの距離 + skin) にした。判定は力場と近接リストの側が行う</param>
+/// 条件は丸めの余裕を見込んだ 2(R(1 + 10⁻¹²) + Δ) &lt; 真の幅の下限 (R はこの距離 + skin) にした。判定は力場と近接リストの側が行う。
+/// 261216Cl 追加 (I23-D D93): 3 つの半径を分ける。力場はこの距離 R_f で、近接リストは保証の半径 r_c (≥ R_f) と作る半径 r_c + skin で、それぞれ同じ形の条件を判定する
+/// (積分器の段 7 は R_f をまず確かめ、近接リストの r_c・r_c + skin は近接リストが確かめる)</param>
 public sealed record ForceCapabilities(NeighborRequirement Neighbors, CellChangeSupport CellChange, VirialKind Virial, double? InteractionRangeA);
 
 /// <summary>261216Cl 追加: 要する近接情報</summary>
