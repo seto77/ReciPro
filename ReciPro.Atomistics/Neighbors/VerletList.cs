@@ -4,14 +4,15 @@ using ReciPro.Atomistics.Model;
 namespace ReciPro.Atomistics.Neighbors;
 
 /// <summary>261216Cl 追加 (M2a): Verlet の近接リスト (skin つき、固定セル)。半径 r_list = r_c + skin の内側の対 i &lt; j を、(i, j) の辞書順に持つ。
-/// 対の像は持たない: 力場が評価のたびに、現在の座標と H から <see cref="RoundingImage"/> で取り直す。作るのは全対 O(N²) (cell list は M2b)。
+/// 対の像は持たない: 力場が評価のたびに、現在の座標と H から <see cref="RoundingImage"/> で取り直す。
+/// 261216Cl 変更 (M2b): 作るのは全対 O(N²) か cell list (<see cref="NeighborBuildMethod"/>)。どちらも同じ判定で、一覧は同じ (<see cref="CellListBuilder"/>)。
 ///
 /// 作り直しの条件 (codex2 I5-D・I5-P、I6-D §5・I6-P §6): 再使用するのは
 ///   (r_list − E_b) − 2·maxᵢ δ̄ᵢ &gt; r_c + E_t + <see cref="RebuildMargin"/>·r_list
 /// のときだけ。E_b・E_t は作ったとき・いまの座標での距離の誤差の上限 (<see cref="RoundingImage.DistanceErrorBoundA"/>、R はそれぞれ r_list・r_c)。
 /// δ̄ᵢ は原子 i の作ってからの移動を格子ベクトルの分だけずらした uᵢ = rᵢ(t) − rᵢ(b) − H·Jᵢ (保存した double を正確な実数として) の長さの上限。
 /// Jᵢ は**どの整数ベクトルでもよい** (下の証明)。ここでは Jᵢ = round(B·(rᵢ(t) − rᵢ(b))) とし (B の誤差が変えるのはどの整数かだけで、上限の正しさには効かない)、
-/// dᵢ = (rᵢ(t) − rᵢ(b)) − H·Jᵢ を直交座標で計算して、その丸めの上限 8u·(項の絶対値の和) を足して (1 + 16u) 倍する (codex2 I8-P §3.1 で検算: 成分の誤差 ≤ γ₄·mₖ)。
+/// dᵢ = (rᵢ(t) − rᵢ(b)) − H·Jᵢ を直交座標で計算して、その丸めの上限 8u·(項の絶対値の和) を足して (1 + 16u) 倍する (codex2 I8-P §3.1 で検算: 成分の誤差 ≤ γ₄·Mₖ、Mₖ は丸める前の項の絶対値の和。記号は I10-P で下の注記にそろえた 261216Cl)。
 /// 座標が基準とまったく同じ原子は 0。折り返しで加わる格子ベクトルの分 (格子ベクトルだけ違う座標の差) は移動に数えず、実際に動いた残りだけを数えるので、積分器の整数像は要らない。
 /// E_t はいまの座標の a で作る (古い a で作ると遠い座標で足りない。I8-P §6.2)。
 /// ⚠ 分率の差そのものを H で直交に戻して長さを測ってはいけない (B の誤差を H が増幅し、悪条件のセルで対を見逃す。I6-D の反例は試験にある)。整数の選択に B を使うのはよい。
@@ -42,11 +43,25 @@ public sealed class VerletList
     public double ListRadiusA { get; }
 
     NeighborState current = new(), candidate = new(); // 261216Cl 追加 (M2a): 確定と候補 (作り直しは候補の側に作り、Commit で入れ替える)
+    readonly CellListBuilder cells = new(); // 261216Cl 追加 (M2b)
     bool prepared, rebuilt; // 261216Cl 追加 (M2a): 試行の状態 (Idle・PreparedReuse・PreparedRebuild)
 
-    /// <summary>261216Cl 追加 (M2a): skin は正で有限 (0 は拒む: 作るときと評価のときの半径が同じなら毎回作り直して足りるが、Preview には要らない。codex2 I8)</summary>
-    public VerletList(double cutoffA, double skinA)
+    /// <summary>261216Cl 追加 (M2b): 対の候補の作り方</summary>
+    public NeighborBuildMethod Method { get; }
+
+    /// <summary>261216Cl 追加 (M2b): 最後に作ったときに cell list を使ったか (試験と診断用。Discard した作り直しも含む)</summary>
+    internal bool LastBuildUsedCellList { get; private set; }
+
+    /// <summary>261216Cl 追加 (M2b): 最後に作ったときのビンの数 (全対で作ったときも計算した値。Auto の判定と試験用)</summary>
+    internal (int N0, int N1, int N2) LastBinCounts { get; private set; }
+
+    /// <summary>261216Cl 追加 (M2a): skin は正で有限 (0 は拒む: 作るときと評価のときの半径が同じなら毎回作り直して足りるが、Preview には要らない。codex2 I8)。
+    /// 261216Cl 追加 (M2b): method は対の候補の作り方 (一覧はどれでも同じ)</summary>
+    //public VerletList(double cutoffA, double skinA) // 261216Cl 変更前 (M2b)
+    public VerletList(double cutoffA, double skinA, NeighborBuildMethod method = NeighborBuildMethod.Auto) // 261216Cl 変更 (M2b)
     {
+        if (!Enum.IsDefined(method)) throw new ArgumentOutOfRangeException(nameof(method), method, "Unknown build method."); // 261216Cl 追加 (M2b)
+        Method = method; // 261216Cl 追加 (M2b)
         if (!(double.IsFinite(cutoffA) && cutoffA > 0)) throw new ArgumentOutOfRangeException(nameof(cutoffA), cutoffA, "Cutoff must be positive and finite.");
         if (!(double.IsFinite(skinA) && skinA > 0)) throw new ArgumentOutOfRangeException(nameof(skinA), skinA, "Skin must be positive and finite.");
         (CutoffA, SkinA, ListRadiusA) = (cutoffA, skinA, cutoffA + skinA);
@@ -173,7 +188,7 @@ public sealed class VerletList
         return ListRadiusA - state.ErrorBoundA - 2 * deltaMax > CutoffA + timeError + RebuildMargin * ListRadiusA;
     }
 
-    /// <summary>261216Cl 追加 (M2a): 全対で計算した r &lt; r_list の対を集め、基準 (セル・直交座標・E_b) を写す</summary>
+    /// <summary>261216Cl 追加 (M2a): 全対で計算した r &lt; r_list の対を集め、基準 (セル・直交座標・E_b) を写す。261216Cl 追加 (M2b): 候補は全対か cell list (同じ一覧)</summary>
     void Build(NeighborState state, in ForceInput input, long step, long generation)
     {
         var cell = input.Cell;
@@ -193,16 +208,22 @@ public sealed class VerletList
         state.IsValid = false;
         state.Pairs.Clear();
         var list2 = ListRadiusA * ListRadiusA;
-        for (var i = 0; i < n; i++)
-        {
-            double xi = x[i], yi = y[i], zi = z[i];
-            for (var j = i + 1; j < n; j++)
+        // 261216Cl 追加 (M2b): ビンの数 (数える対の真の距離は r_list + E_b 未満) と、cell list を使うか
+        var bins = CellListBuilder.BinCounts(cell, ListRadiusA + image.DistanceErrorBoundA, fractionalMax, n);
+        LastBinCounts = bins;
+        LastBuildUsedCellList = Method == NeighborBuildMethod.CellList || (Method == NeighborBuildMethod.Auto && CellListBuilder.Worthwhile(bins));
+        if (LastBuildUsedCellList) cells.Build(cell, x, y, z, image, list2, bins, state.Pairs);
+        else
+            for (var i = 0; i < n; i++)
             {
-                double dx = xi - x[j], dy = yi - y[j], dz = zi - z[j];
-                image.Reduce(ref dx, ref dy, ref dz);
-                if (dx * dx + dy * dy + dz * dz < list2) state.Pairs.Add(i, j);
+                double xi = x[i], yi = y[i], zi = z[i];
+                for (var j = i + 1; j < n; j++)
+                {
+                    double dx = xi - x[j], dy = yi - y[j], dz = zi - z[j];
+                    image.Reduce(ref dx, ref dy, ref dz);
+                    if (dx * dx + dy * dy + dz * dz < list2) state.Pairs.Add(i, j);
+                }
             }
-        }
 
         //state.EnsureCapacity(n); // 261216Cl 変更前 (I9: 1 回だけ呼ぶ 2 行の関数をインライン)
         if (state.X.Length < n) (state.X, state.Y, state.Z) = (new double[n], new double[n], new double[n]); // 261216Cl 変更 (I9)
