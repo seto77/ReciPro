@@ -70,7 +70,8 @@ internal static class TimelineMath
     /// 線の切れ目 (区間・欠測) と画素ごとに、先頭・最小・最大・末尾の点を元の順に重複なく足す (最小・最大が同じ値なら先に出た方)。
     /// 1 画素に 1 点だけなら 1 点。足した点の数を返す。pixels ≥ 1、x0 &lt; x1 (有限) でなければ ArgumentOutOfRangeException、x が有限の昇順でなければ ArgumentException
     /// (時刻は先に全部検査し、例外のときは output を変えない。I38-D D211)。画素番号は (x − x0)·pixels / (x1 − x0) の順に求める (幅で先に割ると境目の点が隣の画素に入り極値を落とす。
-    /// I38-D D210・I38-P P190)。積・幅があふれる極端な尺度では比を先に・半分にして求める (I38-P P191)。V1 の描画も同じ変換にそろえる</summary>
+    /// I38-D D210・I38-P P190)。積・幅があふれる極端な尺度では比を先に・半分にして求める (I38-P P191。範囲のごく遠い外の点は ±∞ の番号で 1 つの画素にまとまる。I39-P)。
+    /// V1 の描画も同じ変換にそろえる</summary>
     public static int Decimate(ReadOnlySpan<double> x, ReadOnlySpan<double> y, double x0, double x1, int pixels, List<PlotPoint> output, ReadOnlySpan<long> keys = default)
     {
         ArgumentNullException.ThrowIfNull(output);

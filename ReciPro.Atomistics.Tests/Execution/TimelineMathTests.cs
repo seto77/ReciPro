@@ -216,7 +216,7 @@ public class TimelineMathTests
         Assert.Throws<ArgumentException>(() => Decimate([0, 1], [0], 0, 3, 10));
         Assert.Throws<ArgumentException>(() => Decimate([0, 1], [0, 0], 0, 3, 10, [1]));
         Assert.Equal(2, Decimate([1, 1], [0, 1], 0, 3, 10).Count);
-        Assert.Throws<ArgumentOutOfRangeException>(() => Decimate([0], [0], double.NaN, 1, 10));
+        Assert.Equal("x0", Assert.Throws<ArgumentOutOfRangeException>(() => Decimate([0], [0], double.NaN, 1, 10)).ParamName);
         var kept = new List<PlotPoint> { new(-1, -1, true) };
         Assert.Throws<ArgumentException>(() => TimelineMath.Decimate([0, 1, 2, 1], [0, 0, 0, 0], 0, 3, 10, kept));
         Assert.Single(kept);
