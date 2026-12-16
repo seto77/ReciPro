@@ -182,16 +182,24 @@ public sealed class EnsembleStepper
             double scale = 0;
             for (var i = 0; i < n; i++)
                 scale = Math.Max(scale, this.massesU[i] * Math.Max(Math.Abs(current.Vx[i]), Math.Max(Math.Abs(current.Vy[i]), Math.Abs(current.Vz[i]))));
-            if (scale > 0)
+            // 261216Cl 変更 (I15-D D34): 運動量を先に作ってから割る ((m/scale)·v は m/scale が先に ∞ になり、∞·0 = NaN で検査を素通りした)。
+            // 運動量がすべて 0 に落ちて速度が 0 でない原子があれば、検査に要る精度が無いので拒む
+            if (scale == 0)
+            {
+                for (var i = 0; i < n; i++)
+                    if (current.Vx[i] != 0 || current.Vy[i] != 0 || current.Vz[i] != 0)
+                        throw new ArgumentException($"Momentum of atom {i} underflows to zero, so the center-of-mass motion cannot be checked (pass 3N degrees of freedom to skip the check).", nameof(velocitiesAPerFs));
+            }
+            else
             {
                 double px = 0, py = 0, pz = 0, norm = 0;
                 for (var i = 0; i < n; i++)
                 {
-                    var w = this.massesU[i] / scale;
-                    double qx = w * current.Vx[i], qy = w * current.Vy[i], qz = w * current.Vz[i];
+                    var m = this.massesU[i];
+                    double qx = m * current.Vx[i] / scale, qy = m * current.Vy[i] / scale, qz = m * current.Vz[i] / scale;
                     (px, py, pz, norm) = (px + qx, py + qy, pz + qz, norm + qx * qx + qy * qy + qz * qz);
                 }
-                if (Math.Sqrt(px * px + py * py + pz * pz) > MomentumResidualLimit * Math.Sqrt(norm))
+                if (!(Math.Sqrt(px * px + py * py + pz * pz) <= MomentumResidualLimit * Math.Sqrt(norm))) // 確かめられなければ (NaN も) 拒む (I15-P P44)
                     throw new ArgumentException("Initial velocities carry center-of-mass motion, but the degrees of freedom 3N − 3 assume it has been removed (pass 3N to keep it).", nameof(velocitiesAPerFs));
             }
         }
@@ -381,7 +389,7 @@ public sealed class EnsembleStepper
     /// 端の規則 (s − n が 1 に丸まれば n + 1) が効くのは −2⁻⁵⁴ ≤ s &lt; 0 だけで、そこは帯 (≥ 64u) の中なので今は届かない (I14 の変異試験で等価。帯を変えるときのために残す)。
     /// 261216Cl 変更 (I14-P P36): 引く経路では、入力の座標 q と、この折り返しで引いた整数の並進の累計 N から q − H·N を正確に近く作り直す
     /// (積 Hᵢₖ·Nₖ の丸めの残差を FMA で取り出し、q と 3 つの積と 3 つの残差を補償和で足す)。以前は fl(q − fl(H·n)) で、遠い座標 (|n| が大きい) では
-    /// 積の丸めが折り返した後の座標に対して無視できず、例えば x = 2×10¹⁵ Å を L = 10⁶ Å で折り返した残り 0.0466 Å が 0 になって LJ の対が消えた (分率の帯の検査では捕まらない)。
+    /// 積の丸めが折り返した後の座標に対して無視できず、例えば x = 2000000200000000 Å を L = 1000000.1 Å で N = 2000000000 回引いた残り 390625/8388608 = 0.04656612873077392578125 Å が 0 になって LJ の対が消えた (分率の帯の検査では捕まらない。I15-P P45: 入力の端数が本質で、丸めた値では再現しない)。
     /// 引かない原子 (n = 0) は座標に触れない。保証するのは、渡された double を正確な実数とみなしたときの折り返し</summary>
     //static bool Wrap(in Matrix3d h, in Matrix3d inverse, double band, ref double x, ref double y, ref double z, ref int ix, ref int iy, ref int iz) // 261216Cl 変更前
     static bool Wrap(in Matrix3d h, in Matrix3d inverse, double band, ref double x, ref double y, ref double z, ref int ix, ref int iy, ref int iz, out double value, out string reason)

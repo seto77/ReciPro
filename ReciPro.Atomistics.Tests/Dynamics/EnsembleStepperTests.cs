@@ -592,11 +592,14 @@ public class EnsembleStepperTests(Xunit.Abstractions.ITestOutputHelper output)
 
         Assert.Throws<ArgumentException>(() => new EnsembleStepper(new FreeParticles(), cell, [h * new Vec3d(3e9, 0.25, 0.25)], [Vec3d.Zero], [1.0], 1, degreesOfFreedom: 3));
 
-        // I14-D D26・I14-P P37: 4 回目に引いた後で収まる例 (以前は 4 回目の後を確かめずに拒んでいた)
-        foreach (var (diagonal, off, start, images) in new[]
+        // I14-D D26・I14-P P37: 引き直しの多い例 (以前は 4 回目の後を確かめずに拒んでいた)。I15-D D35: D の例は正確な並進で 3 回に縮み、P の例が 4 回目の確認を通る
+        // I15-P P46: 剰余は D・P が正確な有理数で求めた値 (D は 10⁻⁸ Å、P は 10⁻⁶ Å まで。座標の大きさの丸めの範囲)
+        foreach (var (diagonal, off, start, images, remainder, tolerance) in new[]
         {
-            (2097155.4660083815, 2097152.0, new Vec3d(6932016763, -6932016763, 0), (2000000000, -2000000001, 0)), // D (q = (t, −t, 0) なので真の分率の z は 0。H·n の積の丸めのままだと像 −1・分率 ≈ 1 になっていた)
-            (12345695.487282516, 12345678.0, new Vec3d(74074102974528000, 74074102974528000, 74074102974528000), (1999999999, 1999999999, 1999999999)), // P
+            (2097155.4660083815, 2097152.0, new Vec3d(6932016763, -6932016763, 0), (2000000000, -2000000001, 0),
+                new Vec3d(2097152.0951771736, 2097155.370831208, 2097152), 1e-8), // D (q = (t, −t, 0) なので真の分率の z は 0。H·n の積の丸めのままだと像 −1・分率 ≈ 1 になっていた)
+            (12345695.487282516, 12345678.0, new Vec3d(74074102974528000, 74074102974528000, 74074102974528000), (1999999999, 1999999999, 1999999999),
+                new Vec3d(37000018.61770511, 37000018.61770511, 37000018.61770511), 1e-6), // P (回数だけ増やして H·n の丸めのままだと 37000013.69)
         })
         {
             var hh = Matrix3d.FromColumns(new(diagonal, off, off), new(off, diagonal, off), new(off, off, diagonal));
@@ -604,6 +607,7 @@ public class EnsembleStepperTests(Xunit.Abstractions.ITestOutputHelper output)
             var b = 4 * c.InverseResidual + 64 * Cell.RoundingUnit;
             var w = new EnsembleStepper(new FreeParticles(), c, [start], [Vec3d.Zero], [1.0], 1, degreesOfFreedom: 3);
             Assert.Equal(images, (w.ImageX[0], w.ImageY[0], w.ImageZ[0]));
+            Assert.True((new Vec3d(w.X[0], w.Y[0], w.Z[0]) - remainder).Length <= tolerance, $"remainder differs by {(new Vec3d(w.X[0], w.Y[0], w.Z[0]) - remainder).Length:E3} A");
             var g = c.InverseH * new Vec3d(w.X[0], w.Y[0], w.Z[0]);
             foreach (var e in new[] { g.X, g.Y, g.Z }) Assert.InRange(e, -b, 1 + b);
             // 連続の位置 r + H·I が入力に戻る (H·I の積の丸めを避けて、成分ごとに補償和で比べる。差は入力の大きさの丸め 10⁻¹⁶·|q| ほど)
@@ -624,13 +628,10 @@ public class EnsembleStepperTests(Xunit.Abstractions.ITestOutputHelper output)
                 Assert.True(Math.Abs(sum.Value) <= 1e-14 * start.Length, $"continuous position {i} differs by {sum.Value:E3} A");
             }
         }
-        Assert.Equal(37000018.61770511, new EnsembleStepper(new FreeParticles(), Cell.Create(Matrix3d.FromColumns(new(12345695.487282516, 12345678, 12345678),
-            new(12345678, 12345695.487282516, 12345678), new(12345678, 12345678, 12345695.487282516))), [new(74074102974528000, 74074102974528000, 74074102974528000)],
-            [Vec3d.Zero], [1.0], 1, degreesOfFreedom: 3).X[0], 1e-6); // I14-P P37 の正確な剰余 (回数だけ増やして H·n の丸めのままだと 37000013.69)
     }
 
-    /// <summary>I14-P P36: 遠い座標の折り返しで H·n の積の丸めが残りの座標を変えない。x = 2×10¹⁵ Å を L = 1000000.1 Å で 2×10⁹ 回引いた正確な剰余は
-    /// 0.046566128730773926 Å (以前の fl(q − fl(L·n)) は 0 で、Ar の対 (真の距離 8.503 Å &lt; r_c = 8.5125 Å) が消えた)。剰余を直接渡した系と同じ U・F・対の数</summary>
+    /// <summary>I14-P P36: 遠い座標の折り返しで H·n の積の丸めが残りの座標を変えない。x = 2000000200000000 Å を L = 1000000.1 Å で N = 2000000000 回引いた正確な剰余は
+    /// 390625/8388608 = 0.04656612873077392578125 Å (以前の fl(q − fl(L·n)) は 0 で、Ar の対 (真の距離 8.503 Å &lt; r_c = 8.5125 Å) が消えた)。剰余を直接渡した系と同じ U・F・対の数</summary>
     [Fact]
     public void FarCoordinateWrapKeepsThePair()
     {
@@ -1025,6 +1026,11 @@ public class EnsembleStepperTests(Xunit.Abstractions.ITestOutputHelper output)
         // I14-D D29・I14-P P39: 極端な質量でも η を正しく求める (以前は m² が 0 に落ちて全運動が重心の運動の系を受け、m² が ∞ で K = 0 の系を拒んだ)
         Assert.Throws<ArgumentException>(() => new EnsembleStepper(new FreeParticles(), cell, r, [new(1e90, 0, 0), new(1e90, 0, 0)], [1e-180, 1e-180], 1e-90));
         Assert.Throws<ArgumentException>(() => new EnsembleStepper(new FreeParticles(), cell, r, [new(1e60, 0, 0), new(1e60, 0, 0)], [1e-250, 1e-250], 1e-250)); // p = 10⁻¹⁹⁰ の二乗は 0 に落ちる (規格化が要る)
+        // I15-D D34: 運動量を先に作る ((m/scale)·v だと 10²⁰⁰/10⁻¹²⁵ が ∞ になり ∞·0 = NaN で素通りした)。運動量がすべて 0 に落ちれば検査できないので拒む
+        Assert.Throws<ArgumentException>(() => new EnsembleStepper(new FreeParticles(), cell, r, [Vec3d.Zero, new(1e125, 0, 0)], [1e200, 1e-250], 1));
+        Assert.Throws<ArgumentException>(() => new EnsembleStepper(new FreeParticles(), cell, r, [new(1e-310, 1e-310, 1e-310), new(1e141, 0, 0)], [1e200, 1e-250], 1)); // p = 10⁻¹¹⁰ (3 成分)・10⁻¹⁰⁹ で η ≈ 1.09。割り算を先にすると m/scale = ∞ から ∞ ≤ ∞ で通る
+        Assert.Throws<ArgumentException>(() => new EnsembleStepper(new FreeParticles(), cell, r, [new(1e-30, 0, 0), new(1e-30, 0, 0)], [1e-300, 1e-300], 1e-300));
+        Assert.Equal(6, new EnsembleStepper(new FreeParticles(), cell, r, [new(1e-30, 0, 0), new(1e-30, 0, 0)], [1e-300, 1e-300], 1e-300, degreesOfFreedom: 6).DegreesOfFreedom);
         var heavy = new EnsembleStepper(new FreeParticles(), cell, [new(5, 5, 5)], [Vec3d.Zero], [1e160], 1, degreesOfFreedom: 3);
         Assert.Equal(0.0, heavy.KineticEv);
         var heavyPair = new EnsembleStepper(new FreeParticles(), cell, r, [Vec3d.Zero, Vec3d.Zero], [1e200, 1e200], 1, degreesOfFreedom: 6);
