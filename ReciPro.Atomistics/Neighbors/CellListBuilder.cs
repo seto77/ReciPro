@@ -5,13 +5,14 @@ namespace ReciPro.Atomistics.Neighbors;
 /// <summary>261216Cl 追加 (M2b): 近接リストの対の候補の作り方</summary>
 public enum NeighborBuildMethod
 {
-    /// <summary>隣のビンだけで全体のビンの半分以下になるなら cell list、ならなければ全対 (ビンが各軸 3 以下なら候補は全対と同じなので全対)</summary>
+    /// <summary>261216Cl 追加 (M2b): 隣のビンが全体の 0.35 以下 (20·Π min(nₖ, 3) ≤ 7·Π nₖ) なら cell list、ならなければ全対 (<see cref="CellListBuilder.Worthwhile"/>)。
+    /// 261216Cl 変更 (I11 のワークフロー P1): 以前は「半分以下」(完全な格子の立方体だけの測定で決めていた)</summary>
     Auto,
 
-    /// <summary>全対 O(N²)</summary>
+    /// <summary>261216Cl 追加 (M2b): 全対 O(N²) の判定で Verlet リストの対を集める (<see cref="ReciPro.Atomistics.Forces.NeighborMode.AllPairs"/> とは別。どの作り方でも力場に渡すのは対の一覧)</summary>
     AllPairs,
 
-    /// <summary>cell list (ビンが少なければ候補は全対と同じ。試験と性能の比較用にも使う)</summary>
+    /// <summary>261216Cl 追加 (M2b): cell list (ビンが少なければ候補は全対と同じ。試験と性能の比較用にも使う)</summary>
     CellList,
 }
 
@@ -23,6 +24,9 @@ public enum NeighborBuildMethod
 /// 真の分率の差の軸 k の成分は、最小像で |sₖ − mₖ| ≤ d/hₖ (H⁻¹ の第 k 行の長さが 1/hₖ)。1/hₖ の上限は ‖Bₖ‖ + ρ/(1 − ρ)·maxᵢ‖Bᵢ‖ (Bᵢ は計算した B の行。
 /// <see cref="Cell.NearestImage"/> と同じ導出) を丸めの分 16u だけ広げたもの。原子 1 つの計算した分率座標の誤差は ρ·‖s‖∞ ≤ ρ·a/(1 − ρ) (B·x − s = (B·H − I)s。
 /// 内積の丸めは ρ の余裕に含まれる。<see cref="RoundingImage"/> と同じく 2 倍の余裕で ε = 2ρ·max(1, a)/(1 − 2ρ))。
+/// 261216Cl 追加 (I11 のワークフロー DOC1): 内積の丸めが ρ に入る理由: |fl(B̂x)ₖ − (B̂x)ₖ| ≤ γ₃Σⱼ|B̂ₖⱼ||xⱼ| で、x = Hs から |xⱼ| ≤ Σₗ|Hⱼₗ|·‖s‖∞ なので ≤ γ₃·spread·‖s‖∞
+/// (spread = ‖|B̂||H|‖∞)。ρ の余裕 16u(1 + spread) は、これと ρ を作るときの fl(B̂H − I) の丸めの両方を覆う。正確な照合 (試験 BinWidthLemmasHoldExactly) では
+/// 誤差は ρ‖s‖∞ のほぼ 1 倍まで届くので、実際の余裕は 2 倍にした ε の側にある (誤差は ε の 0.5 倍まで)。
 /// 計算した分率座標を [0, 1) へ折り返した値 w (w = ŝ − floor(ŝ) は ŝ ≥ 0 か ŝ ≤ −½ なら正確 (Sterbenz)。−½ &lt; ŝ &lt; 0 だけ丸め ≤ u/2 が入り、1.0 になれば最後のビンにする) どうしの周期の距離は
 /// D = (R + E)·(1/hₖ の上限) + 2ε 未満。
 /// 261216Cl 変更 (I11-D D09・I11-P P20): 丸めは分率の単位でどれも余裕 <see cref="BinMargin"/> = 10⁻¹² よりずっと小さい: 折り返し ≤ u/2、ビンの番号の掛け算 w·nₖ の誤差は
@@ -31,11 +35,14 @@ public enum NeighborBuildMethod
 /// nₖ ≤ 3 の軸は隣のビンが全体を覆うので、この幅の議論は要らない (q ≥ 1 で 1 にした軸も)。ビンを減らすのは常に安全 (幅が広がるだけ)。
 ///
 /// 隣のビンは軸ごとに重複を除く: nₖ ≥ 3 は −1・0・+1、nₖ = 2 は 0・+1 (−1 と +1 が同じビン)、nₖ = 1 は 0 だけ。各原子はちょうど 1 つのビンにあるので、候補に重複は無い。
-/// ビンの数は軸ごとに <see cref="MaxBinsPerAxis"/>、合計を max(27, 2N) (と <see cref="MaxBins"/>) までに抑える (疎な系で配列が原子数より大きくならない)。
+/// ビンの数は軸ごとに <see cref="MaxBinsPerAxis"/>、合計を max(27, 2N) (と <see cref="MaxBins"/>) までに抑える (疎な系でも配列は原子数の 2 倍ほど (最小 28) まで。261216Cl 変更 (I11 のワークフロー): 以前は「原子数より大きくならない」)。
 /// 作業の配列は使い回す (作り直しのたびに確保しない)。スレッド安全ではない (<see cref="VerletList"/> の中だけで使う)</summary>
 internal sealed class CellListBuilder
 {
-    /// <summary>261216Cl 追加 (M2b): ビンの幅に足す分率の余裕 (折り返しの丸め ≤ u/2、ビンの番号 w·n の丸め ≤ u、1/q の丸めを十分に覆う)</summary>
+    /// <summary>261216Cl 追加 (M2b): ビンの幅に足す分率の余裕 (折り返しの丸め ≤ u/2、ビンの番号 w·n の丸め ≤ u、1/q の丸めを十分に覆う)。
+    /// 261216Cl 追加 (I11 のワークフロー DOC2): 到達の項の (1 + 16u) は reach = fl(R + E_b)・行の長さ・spill・積の丸めを、この余裕は折り返し・w·n・1/q・幅の和の丸めを覆う。
+    /// どちらも、ε を 2 倍にした余り 2ε − 2ρ·max(1, a)/(1 − ρ) ≥ 2ρ·max(1, a) ≥ 64u (ρ ≥ 16u(1 + spread) ≥ 32u) が重ねて覆い、spill の不足 ((R + E_b)·spill &lt; ρ/2) もこの余りに入る。
+    /// 変異試験で (1 + 16u)・spill・この余裕を外しても一覧が変わらないのはこのため (等価な変異)。E_b は平たい直方のセルでは ρ を上回りうるので、証明の上では外せない</summary>
     internal const double BinMargin = 1e-12;
 
     /// <summary>261216Cl 追加 (M2b): 軸ごとのビンの数の上限</summary>
@@ -44,7 +51,11 @@ internal sealed class CellListBuilder
     /// <summary>261216Cl 追加 (M2b): ビンの合計の上限</summary>
     internal const int MaxBins = 1 << 21;
 
+    /// <summary>261216Cl 追加 (I11 のワークフロー P2): 通った j の数がこれ以下なら挿入整列 (それより多いと Span.Sort。密な塊で挿入整列だけだと数十倍遅い)</summary>
+    internal const int InsertionSortLimit = 64;
+
     int[] binOfAtom = [], binStart = [], binFill = [], binAtoms = [], accepted = []; // 261216Cl 追加 (M2b): 作業の配列 (使い回す)。binFill は詰めた後、ビンごとの「番号が i より大きい最初の原子」の位置に使う
+    double[] binX = [], binY = [], binZ = []; // 261216Cl 追加 (I11 のワークフロー P2): binAtoms の順に写した座標 (値をそのまま写すので、差は全対と同じビット)
 
     /// <summary>261216Cl 追加 (M2b): 軸ごとのビンの数。reachA は R + E (数える対の真の距離の上限)、fractionalMax は原子の分率座標の計算値の最大 a</summary>
     internal static (int N0, int N1, int N2) BinCounts(Cell cell, double reachA, double fractionalMax, int atomCount)
@@ -67,7 +78,7 @@ internal sealed class CellListBuilder
         }
         return (n0, n1, n2);
 
-        int Count(double reachFraction)
+        int Count(double reachFraction) // 261216Cl 追加 (M2b)
         {
             var width = reachFraction + 2 * error + BinMargin;
             // NaN・+∞ も 1。q ≥ 1 は RoundingImage の 2 つの条件 (η·S < ½・2·reach < 幅の下限) がともに限界の 10⁻¹² 以内のときだけ起きる (2ε = η·S。試験 ZeroBinFormulaFallsBackToOneBin) 261216Cl 追加
@@ -75,8 +86,13 @@ internal sealed class CellListBuilder
         }
     }
 
-    /// <summary>261216Cl 追加 (M2b): 隣のビンだけで全体の半分以下か (<see cref="NeighborBuildMethod.Auto"/> の判定)</summary>
-    internal static bool Worthwhile((int N0, int N1, int N2) bins) => 2L * Math.Min(bins.N0, 3) * Math.Min(bins.N1, 3) * Math.Min(bins.N2, 3) <= (long)bins.N0 * bins.N1 * bins.N2;
+    /// <summary>261216Cl 追加 (M2b): cell list が全対より速いと見込めるか (<see cref="NeighborBuildMethod.Auto"/> の判定)。隣のビンの割合 f = Π min(nₖ, 3)/Π nₖ が 0.35 以下。
+    /// 261216Cl 変更 (I11 のワークフロー P1): 以前は f ≤ ½。BDN (ReciPro.Benchmarks の VerletListBuildBenchmark、Ar の FCC、乱れ 3 通り: 完全な格子・0.1 Å のゆらぎ・ゆらぎと番号の混ぜ) で、
+    /// cell list の候補 1 つの手間は全対の 1 対の約 2.5 倍 (2 ビンの軸があると約 3.4 倍) で、損得の分かれ目は f ≈ 0.4。
+    /// f = 0.375〜0.5 の (4, 4, 4)・(5, 4, 3)・(3, 3, 6)・(2, 2, 8) はゆらいだ配置で全対の 0.75〜0.94 倍に遅く、f ≤ 0.27 の (5, 5, 4)・(5, 5, 5)・(6, 6, 6) は 1.45〜3.4 倍速い。
+    /// 一覧はどちらでも同じなので、この判定は速さだけに効く</summary>
+    //internal static bool Worthwhile((int N0, int N1, int N2) bins) => 2L * Math.Min(bins.N0, 3) * Math.Min(bins.N1, 3) * Math.Min(bins.N2, 3) <= (long)bins.N0 * bins.N1 * bins.N2; // 261216Cl 変更前
+    internal static bool Worthwhile((int N0, int N1, int N2) bins) => 20L * Math.Min(bins.N0, 3) * Math.Min(bins.N1, 3) * Math.Min(bins.N2, 3) <= 7L * bins.N0 * bins.N1 * bins.N2; // 261216Cl 変更 (P1)
 
     /// <summary>261216Cl 追加 (M2b): r² &lt; radius2 の対 i &lt; j を辞書順に pairs へ足す (pairs は呼ぶ側が Clear する)。座標は有限 (呼ぶ側が確かめる)。
     /// image は全対の作り方と同じもの、bins は <see cref="BinCounts"/> の値 (それより少なくてもよい)</summary>
@@ -85,7 +101,8 @@ internal sealed class CellListBuilder
         var n = x.Length;
         var (n0, n1, n2) = bins;
         var binCount = n0 * n1 * n2;
-        if (binOfAtom.Length < n) (binOfAtom, binAtoms, accepted) = (new int[n], new int[n], new int[n]);
+        //if (binOfAtom.Length < n) (binOfAtom, binAtoms, accepted) = (new int[n], new int[n], new int[n]); // 261216Cl 変更前
+        if (binOfAtom.Length < n) (binOfAtom, binAtoms, accepted, binX, binY, binZ) = (new int[n], new int[n], new int[n], new double[n], new double[n], new double[n]); // 261216Cl 変更 (P2)
         if (binStart.Length < binCount + 1) (binStart, binFill) = (new int[binCount + 1], new int[binCount]);
         Array.Clear(binStart, 0, binCount + 1);
 
@@ -106,43 +123,108 @@ internal sealed class CellListBuilder
         for (var i = 0; i < n; i++) binAtoms[binFill[binOfAtom[i]]++] = i;
         for (var c = 0; c < binCount; c++) binFill[c] = binStart[c]; // ビンごとの位置 (i は昇順に回るので、各ビンの「i 以下の原子」は増える一方で、位置は前へ進めるだけでよい)
 
-        // 軸ごとの隣 (重複を除く)
+        // 261216Cl 変更 (I11 のワークフロー P2): 一覧は同じまま速くした (BDN の FCC 8³・各軸 4 ビン・ゆらぎあり で 1 回の作り直しが約 3.5 ms → 2.9 ms。
+        // 前はワークフローの測定でゆらぎ 0.05 Å、後は本測定で 0.1 Å。同じ系の全対は 2.7 ms)。
+        // 以前 (下のコメント) は、x[j] を番号越しに読み、採否で分岐し (熱でゆらいだ配置では予測を外す)、隣のビンの番号を剰余で毎回求め、毎回 Span.Sort で並べた
+        //// 軸ごとの隣 (重複を除く)
+        //int[] offsets0 = Offsets(n0), offsets1 = Offsets(n1), offsets2 = Offsets(n2);
+        //for (var i = 0; i < n; i++)
+        //{
+        //    var c = binOfAtom[i];
+        //    int c0 = c % n0, c1 = c / n0 % n1, c2 = c / (n0 * n1);
+        //    double xi = x[i], yi = y[i], zi = z[i];
+        //    var count = 0;
+        //    foreach (var o2 in offsets2)
+        //        foreach (var o1 in offsets1)
+        //            foreach (var o0 in offsets0)
+        //            {
+        //                var neighbor = (c0 + o0 + n0) % n0 + n0 * ((c1 + o1 + n1) % n1 + n1 * ((c2 + o2 + n2) % n2));
+        //                int p = binFill[neighbor], end = binStart[neighbor + 1];
+        //                while (p < end && binAtoms[p] <= i) p++;
+        //                binFill[neighbor] = p;
+        //                foreach (var j in binAtoms.AsSpan(p, end - p)) // 番号が i より大きい原子
+        //                {
+        //                    // 全対の作り方 (VerletList.Build) と同じ式
+        //                    double dx = xi - x[j], dy = yi - y[j], dz = zi - z[j];
+        //                    image.Reduce(ref dx, ref dy, ref dz);
+        //                    if (dx * dx + dy * dy + dz * dz < radius2) accepted[count++] = j;
+        //                }
+        //            }
+        //    var js = accepted.AsSpan(0, count);
+        //    js.Sort(); // 通った j だけを並べ替えて辞書順に
+        //    foreach (var j in js) pairs.Add(i, j);
+        //}
+
+        // 座標を binAtoms の順に写す (候補を連続して読む)
+        for (var q = 0; q < n; q++)
+        {
+            var a = binAtoms[q];
+            (binX[q], binY[q], binZ[q]) = (x[a], y[a], z[a]);
+        }
+
+        // 軸ごとの隣 (重複を除く)。表は原子のビンが前の原子と変わったときだけ作り直す
         int[] offsets0 = Offsets(n0), offsets1 = Offsets(n1), offsets2 = Offsets(n2);
+        int[] atoms = binAtoms, start = binStart, fill = binFill, chosen = accepted; // フィールドを局所へ (ループの中で読み直させない)
+        double[] bx = binX, by = binY, bz = binZ;
+        Span<int> neighbors = stackalloc int[27];
+        int neighborCount = 0, lastBin = -1;
         for (var i = 0; i < n; i++)
         {
             var c = binOfAtom[i];
-            int c0 = c % n0, c1 = c / n0 % n1, c2 = c / (n0 * n1);
+            if (c != lastBin)
+            {
+                (lastBin, neighborCount) = (c, 0);
+                int c0 = c % n0, c1 = c / n0 % n1, c2 = c / (n0 * n1);
+                foreach (var o0 in offsets0)
+                {
+                    var a0 = Wrap(c0 + o0, n0);
+                    foreach (var o1 in offsets1)
+                    {
+                        var a1 = Wrap(c1 + o1, n1);
+                        foreach (var o2 in offsets2) neighbors[neighborCount++] = a0 + n0 * (a1 + n1 * Wrap(c2 + o2, n2));
+                    }
+                }
+            }
             double xi = x[i], yi = y[i], zi = z[i];
             var count = 0;
-            foreach (var o2 in offsets2)
-                foreach (var o1 in offsets1)
-                    foreach (var o0 in offsets0)
-                    {
-                        var neighbor = (c0 + o0 + n0) % n0 + n0 * ((c1 + o1 + n1) % n1 + n1 * ((c2 + o2 + n2) % n2));
-                        int p = binFill[neighbor], end = binStart[neighbor + 1];
-                        while (p < end && binAtoms[p] <= i) p++;
-                        binFill[neighbor] = p;
-                        foreach (var j in binAtoms.AsSpan(p, end - p)) // 番号が i より大きい原子
-                        {
-                            // 全対の作り方 (VerletList.Build) と同じ式
-                            double dx = xi - x[j], dy = yi - y[j], dz = zi - z[j];
-                            image.Reduce(ref dx, ref dy, ref dz);
-                            if (dx * dx + dy * dy + dz * dz < radius2) accepted[count++] = j;
-                        }
-                    }
-            var js = accepted.AsSpan(0, count);
-            js.Sort(); // 通った j だけを並べ替えて辞書順に
+            foreach (var neighbor in neighbors[..neighborCount])
+            {
+                int p = fill[neighbor], end = start[neighbor + 1];
+                while (p < end && atoms[p] <= i) p++;
+                fill[neighbor] = p;
+                for (; p < end; p++) // 番号が i より大きい原子
+                {
+                    // 全対の作り方 (VerletList.Build) と同じ式 (bx[p] は x[atoms[p]] と同じ値)
+                    double dx = xi - bx[p], dy = yi - by[p], dz = zi - bz[p];
+                    image.Reduce(ref dx, ref dy, ref dz);
+                    chosen[count] = atoms[p]; // 分岐なし: いつも書き、通ったときだけ進める (count は候補の数 n − 1 − i 未満なので範囲の中)
+                    count += dx * dx + dy * dy + dz * dz < radius2 ? 1 : 0;
+                }
+            }
+            // 通った j だけを並べ替えて辞書順に (j は互いに違うので、どの整列でも同じ並び)。少なければ挿入整列 (密な塊で多いときは Span.Sort)
+            var js = chosen.AsSpan(0, count);
+            if (count <= InsertionSortLimit)
+                for (var u = 1; u < count; u++)
+                {
+                    var v = js[u];
+                    var w = u - 1;
+                    for (; w >= 0 && js[w] > v; w--) js[w + 1] = js[w];
+                    js[w + 1] = v;
+                }
+            else js.Sort();
             foreach (var j in js) pairs.Add(i, j);
         }
 
-        static int Index(double s, int bins)
+        static int Index(double s, int bins) // 261216Cl 追加 (M2b)
         {
             var w = s - Math.Floor(s);
             var k = (int)(w * bins);
             return k < bins ? k : bins - 1; // 負の微小値で w = 1.0 になったとき
         }
 
-        static int[] Offsets(int bins) => bins >= 3 ? Three : bins == 2 ? Two : One;
+        static int[] Offsets(int bins) => bins >= 3 ? Three : bins == 2 ? Two : One; // 261216Cl 追加 (M2b)
+
+        static int Wrap(int a, int bins) => a < 0 ? a + bins : a >= bins ? a - bins : a; // 261216Cl 追加 (P2): ずれは −1・0・+1 なので剰余は要らない
     }
 
     static readonly int[] Three = [-1, 0, 1], Two = [0, 1], One = [0]; // 261216Cl 追加 (M2b): 軸ごとの隣のずれ (重複を除いたもの)

@@ -5,7 +5,8 @@ namespace ReciPro.Atomistics.Neighbors;
 
 /// <summary>261216Cl 追加 (M2a): Verlet の近接リスト (skin つき、固定セル)。半径 r_list = r_c + skin の内側の対 i &lt; j を、(i, j) の辞書順に持つ。
 /// 対の像は持たない: 力場が評価のたびに、現在の座標と H から <see cref="RoundingImage"/> で取り直す。
-/// 261216Cl 変更 (M2b): 作るのは全対 O(N²) か cell list (<see cref="NeighborBuildMethod"/>)。どちらも同じ判定で、一覧は同じ (<see cref="CellListBuilder"/>)。
+/// 261216Cl 変更 (M2b): 作るのは全対 O(N²) か cell list (<see cref="NeighborBuildMethod"/>)。どちらも同じ判定で、一覧は同じ (<see cref="CellListBuilder"/>)。以前は「作るのは全対 O(N²) (cell list は M2b)」。
+/// 261216Cl 追加 (I11 のワークフロー): スレッド安全ではない (試行の状態と作業の配列を持つ)。1 つの積分器から Prepare → 力の評価 → Commit / Discard の順に呼ぶ。
 ///
 /// 作り直しの条件 (codex2 I5-D・I5-P、I6-D §5・I6-P §6): 再使用するのは
 ///   (r_list − E_b) − 2·maxᵢ δ̄ᵢ &gt; r_c + E_t + <see cref="RebuildMargin"/>·r_list
@@ -61,13 +62,15 @@ public sealed class VerletList
     //public VerletList(double cutoffA, double skinA) // 261216Cl 変更前 (M2b)
     public VerletList(double cutoffA, double skinA, NeighborBuildMethod method = NeighborBuildMethod.Auto) // 261216Cl 変更 (M2b)
     {
-        if (!Enum.IsDefined(method)) throw new ArgumentOutOfRangeException(nameof(method), method, "Unknown build method."); // 261216Cl 追加 (M2b)
-        Method = method; // 261216Cl 追加 (M2b)
+        //if (!Enum.IsDefined(method)) throw new ArgumentOutOfRangeException(nameof(method), method, "Unknown build method."); // 261216Cl 変更前 (I11 のワークフロー: 引数の順に検査する)
+        //Method = method;
         if (!(double.IsFinite(cutoffA) && cutoffA > 0)) throw new ArgumentOutOfRangeException(nameof(cutoffA), cutoffA, "Cutoff must be positive and finite.");
         if (!(double.IsFinite(skinA) && skinA > 0)) throw new ArgumentOutOfRangeException(nameof(skinA), skinA, "Skin must be positive and finite.");
         (CutoffA, SkinA, ListRadiusA) = (cutoffA, skinA, cutoffA + skinA);
         // 足して r_c と同じになる小さすぎる skin と、二乗が桁あふれする半径を拒む (I8-D §6)
         if (!(ListRadiusA > cutoffA && double.IsFinite(ListRadiusA * ListRadiusA))) throw new ArgumentOutOfRangeException(nameof(skinA), skinA, "Cutoff plus skin must be larger than the cutoff and its square finite.");
+        if (!Enum.IsDefined(method)) throw new ArgumentOutOfRangeException(nameof(method), method, "Unknown build method."); // 261216Cl 変更 (I11 のワークフロー): cutoff・skin の後に
+        Method = method; // 261216Cl 追加 (M2b)
     }
 
     /// <summary>261216Cl 追加 (M2a): 確定したリストがあるか</summary>
@@ -189,7 +192,7 @@ public sealed class VerletList
         return ListRadiusA - state.ErrorBoundA - 2 * deltaMax > CutoffA + timeError + RebuildMargin * ListRadiusA;
     }
 
-    /// <summary>261216Cl 追加 (M2a): 全対で計算した r &lt; r_list の対を集め、基準 (セル・直交座標・E_b) を写す。261216Cl 追加 (M2b): 候補は全対か cell list (同じ一覧)</summary>
+    /// <summary>261216Cl 追加 (M2a): r &lt; r_list の対を集め、基準 (セル・直交座標・E_b) を写す。261216Cl 変更 (M2b): 候補は全対か cell list で、一覧は同じ (以前は「全対で計算した r &lt; r_list の対を集め」)</summary>
     void Build(NeighborState state, in ForceInput input, long step, long generation)
     {
         var cell = input.Cell;
