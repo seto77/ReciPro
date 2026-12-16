@@ -293,6 +293,21 @@ public class MdRunCoreTests
         Assert.Equal((5L, 6L), (run.Step, counter.Calls));
     }
 
+    /// <summary>261217Cl 追加 (I28-D D147・I28-P P142): 区間の最後の歩 (平衡化の 7) の観測者が Progress を読むと、まだ平衡化の区間の 7 番目
+    /// (区間の切り替えは観測の後)。そこで例外を投げると Faulted で、Progress も平衡化の 7 番目のまま (切り替えを観測者より先にすると統計の 0 番目になる)</summary>
+    [Fact]
+    public void ObserverFailureAtSegmentBoundary()
+    {
+        MdRunCore? run = null;
+        RunProgress seen = default;
+        var thrown = new InvalidDataException("boundary");
+        run = new MdRunCore(Small, new Observer((in CompletedStepView v) => { if (v.Step == 7) { seen = run!.Progress; throw thrown; } }));
+        Assert.Same(thrown, Assert.Throws<InvalidDataException>(() => run.AdvanceUntilBoundary(100)));
+        Assert.Equal((RunSegment.LowEquilibration, 7L), (seen.Segment, seen.StepInSegment));
+        Assert.Equal((HeatingPhase.Faulted, 7L, (long?)6), (run.Phase, run.Step, run.LastObservedStep));
+        Assert.Equal((RunSegment.LowEquilibration, 7L), (run.Progress.Segment, run.Progress.StepInSegment));
+    }
+
     /// <summary>予算の最後が区間の最後と重なれば境目を返す。予算 0 は 0 歩、負は ArgumentOutOfRangeException、待ちでは 0 歩で AwaitingHeating</summary>
     [Fact]
     public void StepBudgetEndsAtBoundary()
@@ -399,7 +414,10 @@ public class MdRunCoreTests
         try { _ = view.Step; } catch (InvalidOperationException) { rejected++; }
         try { _ = view.TemperatureK; } catch (InvalidOperationException) { rejected++; }
         try { _ = view.X.Length; } catch (InvalidOperationException) { rejected++; }
-        Assert.Equal(3, rejected);
+        try { _ = view.Segment; } catch (InvalidOperationException) { rejected++; } // 261217Cl 追加 (I28-P P142): 区間の値も
+        try { _ = view.SegmentEndStep; } catch (InvalidOperationException) { rejected++; }
+        // 変更前: Assert.Equal(3, rejected);
+        Assert.Equal(5, rejected);
         Assert.Equal(1L, run.Current.Step);
     }
 

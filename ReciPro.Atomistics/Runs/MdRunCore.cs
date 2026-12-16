@@ -98,17 +98,21 @@ internal readonly ref struct CompletedStepView
     /// <summary>261217Cl 追加 (I27-D D124): 歩 0 の初期状態 (区間に属さない。区間内の番号は 0 で、統計の標本にならない)</summary>
     public bool IsInitialState => S.Step == 0;
 
-    /// <summary>261217Cl 追加: その歩が属する区間と (b, e]</summary>
-    public RunSegment Segment { get; }
+    /// <summary>261217Cl 追加: その歩が属する区間と (b, e]。261217Cl 変更 (I28-P P142): 作ったときの値だが、古い view では読めない (配列と同じ契約)</summary>
+    // 変更前: public RunSegment Segment { get; }
+    public RunSegment Segment { get { _ = S; return field; } }
 
     /// <summary>261217Cl 追加</summary>
-    public long SegmentBaseStep { get; }
+    // 変更前: public long SegmentBaseStep { get; }
+    public long SegmentBaseStep { get { _ = S; return field; } }
 
     /// <summary>261217Cl 追加</summary>
-    public long SegmentEndStep { get; }
+    // 変更前: public long SegmentEndStep { get; }
+    public long SegmentEndStep { get { _ = S; return field; } }
 
     /// <summary>261217Cl 追加: 近接リストの世代 (作り直しの数え上げ用)</summary>
-    public long NeighborListGeneration { get; }
+    // 変更前: public long NeighborListGeneration { get; }
+    public long NeighborListGeneration { get { _ = S; return field; } }
 
     /// <summary>261217Cl 追加: 完成した歩と区間内の番号 (1 から)、区間の最後の歩か、統計の区間か</summary>
     public long Step => S.Step;
