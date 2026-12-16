@@ -41,32 +41,37 @@ internal enum SessionFailureKind
     ResultBuild,
 }
 
-/// <summary>261217Cl 追加 (M6a、I30-D D183): 止まった原因。完成歩と観測済みの歩は、積分の失敗 n/n・積分器の例外 n/n・観測者の例外 n+1/n・結果の作成 n+1/n+1・初期化 null/null</summary>
+/// <summary>261217Cl 追加 (M6a、I30-D D183): 止まった原因 (最初の 1 つを保つ。I32-D D186・I32-P P174)。完成歩と観測済みの歩は、積分の失敗 n/n・積分器の例外 n/n・観測者の例外 n+1/n・
+/// 結果の作成 n+1/n+1・初期化 null/null。ResultBuild は区間の結果・途中の結果・表示の作成の失敗 (積分と観測は済んでいる)</summary>
 internal sealed record SessionFailure(SessionFailureKind Kind, long? CompletedStep, long? LastObservedStep, StepFailure? StepFailure = null, Exception? Exception = null);
 
-/// <summary>261217Cl 追加 (M6a、I30-D D182・I30-P P171): UI へ渡す不変の状態。Number は発行の連番。CompletedResults は発行済みの区間の結果の写し (中の結果は不変で共有)。
-/// Current は最後に観測した区間のいまの結果 (区間の途中なら版なし)。Snapshot は最大 statisticsPerSecond と、境目・要求の適用・待ち・失敗・停止で作り、Progress と Current は同じ時点
-/// (フレームより遅れることがある。フレームの歩はフレームが持つ)</summary>
+/// <summary>261217Cl 追加 (M6a、I30-D D182・I30-P P171): UI へ渡す不変の状態。Number は発行の連番。CompletedResults は発行済みの区間の結果の読み取り専用の写し (中の結果は不変で共有)。
+/// Current は最後に観測した区間のいまの結果 (区間の途中なら版なし。結果の作成に失敗した後は null)。Snapshot は最大 statisticsPerSecond と、境目・要求の適用・待ち・失敗・停止で作り、
+/// Progress・LastObservedStep・Current は同じ時点 (フレームより遅れることがある。フレームの歩はフレームが持つ)。
+/// Commands は受け付けた・却下した要求の記録。停止を要求した時点で未適用の要求は「停止で取り消し」として却下を記録する (I32-D D188・I32-P P176)</summary>
 internal sealed record SessionSnapshot(Guid RunId, long Number, SessionState State, RunProgress? Progress, long? LastObservedStep, SessionFailure? Failure,
     IReadOnlyList<IntervalResult> CompletedResults, IntervalResult? Current, IReadOnlyList<SessionCommandRecord> Commands);
 
-/// <summary>261217Cl 追加 (M6a、設計書 §8.12「M6a の設計」、codex2 I30-D D178〜D184・I30-P P169〜P173): 標準の加熱実験を専用の計算スレッド 1 本 (背景・BelowNormal) で進める。
+/// <summary>261217Cl 追加 (M6a、設計書 §8.12「M6a の設計」、codex2 I30-D D178〜D184・I30-P P169〜P173・I32-D D186〜D193・I32-P P174〜P178): 標準の加熱実験を専用の計算スレッド 1 本 (背景・BelowNormal) で進める。
 /// 実験 (<see cref="HeatingExperiment"/>: 積分器・観測者・標本) は計算スレッドが作り、計算スレッドだけが触る (進めるのは HeatingExperiment.Advance(1) だけ)。
 /// 操作 (一時停止・再開・加熱・延長) は番号つきの要求として受け、計算スレッドが完成状態の境目 (1 歩ごと) で順に適用の可否を検査する (古い・不適切な要求は却下。失敗にはしない)。
 /// 一時停止は実行中の 1 歩の完了まで進み得る (時間の上限は保証しない)。表示は三重バッファのフレーム (<see cref="TryAcquireFrame"/>・<see cref="Frame"/>、最大 framesPerSecond)、
 /// 状態は不変の <see cref="Snapshot"/> (途中の区間の結果は最大 statisticsPerSecond)。区間の境目・一時停止・待ち・失敗・停止では直ちに両方を発行する。
-/// 表示の頻度と UI の読み方は軌跡・標本・結果を変えない。停止は <see cref="RequestStop"/> (待機中も起こす) と <see cref="Stop"/> (終わりを待つ。計算スレッドから呼べば InvalidOperationException)。
-/// 停止の後はフレームも Snapshot も更新しない。UI は通知を受けず、タイマーで最新の Snapshot とフレームを読む</summary>
+/// 表示の頻度と UI の読み方は軌跡・標本・結果を変えない (時系列のグラフはフレームから集めない。フレームは落ちる)。
+/// 停止は <see cref="RequestStop"/> (待機中も起こす。始めていなければその場で Stopped) と <see cref="Stop"/> (終わりを待つ。期限を過ぎたら false で、もう一度呼べる。計算スレッドから呼べば InvalidOperationException)。
+/// 最後の Snapshot は必ず Stopped (失敗していれば最初の原因を保つ)。停止の後はフレームも Snapshot も更新しない。UI は通知を受けず、タイマーで最新の Snapshot とフレームを読む</summary>
 internal sealed class MdSession : IDisposable
 {
     readonly StandardHeatingPlan plan;
     readonly Func<IForceProvider, IForceProvider>? wrapForces;
+    readonly Func<IStepObserver, IStepObserver>? wrapObserver;
+    readonly Action<SegmentSamples>? beforeBuild;
     readonly long frameTicks, statisticsTicks;
     readonly TripleBuffer<SessionFrame> frames;
     readonly object gate = new();
     readonly Queue<(long Number, SessionCommandKind Kind, RunSegment? Segment, long? BaseStep)> queue = new();
     long nextCommand;
-    bool stopRequested, started, disposed;
+    bool stopRequested, started, disposed, closed;
     Thread? thread;
     SessionSnapshot snapshot;
 
@@ -75,22 +80,27 @@ internal sealed class MdSession : IDisposable
     SessionState state = SessionState.Created;
     SessionFailure? failure;
     long frameNumber, snapshotNumber, lastFrameTimestamp, lastStatisticsTimestamp;
-    IntervalResult[] completedCopy = [];
+    int completedCount;
+    IReadOnlyList<IntervalResult> completedView = Array.AsReadOnly(Array.Empty<IntervalResult>());
     IntervalResult? current;
-    SessionCommandRecord[] commandRecords = [];
+    bool resultBroken, recordsChanged;
+    readonly List<SessionCommandRecord> records = [];
+    IReadOnlyList<SessionCommandRecord> recordsView = Array.AsReadOnly(Array.Empty<SessionCommandRecord>());
 
-    /// <summary>261217Cl 追加: framesPerSecond・statisticsPerSecond は表示の頻度の上限 (∞ なら毎歩。試験用)。wrapForces は試験用に力場を包む口</summary>
-    internal MdSession(StandardHeatingPlan plan, double framesPerSecond = 30, double statisticsPerSecond = 2, Func<IForceProvider, IForceProvider>? wrapForces = null)
+    /// <summary>261217Cl 追加: framesPerSecond・statisticsPerSecond は表示の頻度の上限 (∞ なら毎歩。試験用)。wrapForces・wrapObserver・beforeBuild は試験用に失敗を注入する口
+    /// (力場・観測者を包む、区間の結果を作る直前に呼ぶ)</summary>
+    internal MdSession(StandardHeatingPlan plan, double framesPerSecond = 30, double statisticsPerSecond = 2, Func<IForceProvider, IForceProvider>? wrapForces = null,
+        Func<IStepObserver, IStepObserver>? wrapObserver = null, Action<SegmentSamples>? beforeBuild = null)
     {
         ArgumentNullException.ThrowIfNull(plan);
         if (!(framesPerSecond > 0)) throw new ArgumentOutOfRangeException(nameof(framesPerSecond), framesPerSecond, "The frame rate must be positive.");
         if (!(statisticsPerSecond > 0)) throw new ArgumentOutOfRangeException(nameof(statisticsPerSecond), statisticsPerSecond, "The statistics rate must be positive.");
-        (this.plan, this.wrapForces) = (plan, wrapForces);
+        (this.plan, this.wrapForces, this.wrapObserver, this.beforeBuild) = (plan, wrapForces, wrapObserver, beforeBuild);
         frameTicks = double.IsPositiveInfinity(framesPerSecond) ? 0 : (long)(Stopwatch.Frequency / framesPerSecond);
         statisticsTicks = double.IsPositiveInfinity(statisticsPerSecond) ? 0 : (long)(Stopwatch.Frequency / statisticsPerSecond);
         var n = plan.AtomCount;
         frames = new TripleBuffer<SessionFrame>(new SessionFrame(n), new SessionFrame(n), new SessionFrame(n));
-        snapshot = new SessionSnapshot(RunId, 0, SessionState.Created, null, null, null, [], null, []);
+        snapshot = new SessionSnapshot(RunId, 0, SessionState.Created, null, null, null, completedView, null, recordsView);
     }
 
     /// <summary>261217Cl 追加: 実行の識別 (実験の RunId と同じ)</summary>
@@ -118,7 +128,7 @@ internal sealed class MdSession : IDisposable
         }
     }
 
-    /// <summary>261217Cl 追加: 一時停止を要求する (要求の番号。停止を要求した後は 0)</summary>
+    /// <summary>261217Cl 追加: 一時停止を要求する (要求の番号。停止を要求した後・計算スレッドが想定外の失敗で受付を閉じた後は 0)</summary>
     public long RequestPause() => Enqueue(SessionCommandKind.Pause);
 
     /// <summary>261217Cl 追加</summary>
@@ -134,7 +144,7 @@ internal sealed class MdSession : IDisposable
     {
         lock (gate)
         {
-            if (stopRequested || disposed) return 0;
+            if (stopRequested || disposed || closed) return 0;
             var number = ++nextCommand;
             queue.Enqueue((number, kind, segment, baseStep));
             Monitor.PulseAll(gate);
@@ -142,41 +152,38 @@ internal sealed class MdSession : IDisposable
         }
     }
 
-    /// <summary>261217Cl 追加: 停止を要求する (待機中の計算スレッドも起こす。終わりは待たない)</summary>
+    /// <summary>261217Cl 追加: 停止を要求する (待機中の計算スレッドも起こす。終わりは待たない)。始めていなければその場で Stopped にする (I32-D D190)</summary>
     public void RequestStop()
     {
         lock (gate)
         {
             stopRequested = true;
             Monitor.PulseAll(gate);
+            if (thread is null && snapshot.State != SessionState.Stopped)
+                Volatile.Write(ref snapshot, snapshot with { Number = snapshot.Number + 1, State = SessionState.Stopped });
         }
     }
 
-    /// <summary>261217Cl 追加: 停止を要求して計算スレッドの終わりを待つ (終わったら true。始めていなければ Stopped にして true)。計算スレッドから呼べば InvalidOperationException</summary>
+    /// <summary>261217Cl 追加: 停止を要求して計算スレッドの終わりを待つ (終わったら true。期限を過ぎたら false で、もう一度呼べる。始めていなければ Stopped にして true)。
+    /// 計算スレッドから呼べば InvalidOperationException。ロックの外で待つ</summary>
     public bool Stop(TimeSpan? timeout = null)
     {
+        if (thread is { } own && Thread.CurrentThread == own) throw new InvalidOperationException("Stop cannot be called from the session thread.");
+        RequestStop();
         Thread? t;
-        lock (gate)
-        {
-            if (thread is not null && Thread.CurrentThread == thread) throw new InvalidOperationException("Stop cannot be called from the session thread.");
-            stopRequested = true;
-            Monitor.PulseAll(gate);
-            t = thread;
-            if (t is null && snapshot.State != SessionState.Stopped)
-                Volatile.Write(ref snapshot, snapshot with { Number = snapshot.Number + 1, State = SessionState.Stopped });
-        }
-        return t is null || t.Join(timeout ?? Timeout.InfiniteTimeSpan); // ロックの外で待つ
+        lock (gate) t = thread;
+        return t is null || t.Join(timeout ?? Timeout.InfiniteTimeSpan);
     }
 
     /// <summary>261217Cl 追加: 停止して終わりを待つ (何度でも)</summary>
     public void Dispose()
     {
-        if (thread is not null && Thread.CurrentThread == thread) throw new InvalidOperationException("Dispose cannot be called from the session thread.");
+        if (thread is { } own && Thread.CurrentThread == own) throw new InvalidOperationException("Dispose cannot be called from the session thread.");
         Stop();
         lock (gate) disposed = true;
     }
 
-    /// <summary>計算スレッドの本体。想定外の例外 (発行の失敗など) でもプロセスを落とさず、Faulted を出して停止の要求を待つ</summary>
+    /// <summary>計算スレッドの本体。最後は必ず Stopped を発行する。想定外の例外 (発行の失敗など) でもプロセスを落とさず、受付を閉じて Faulted を出し、停止の要求を待つ</summary>
     void Run()
     {
         try
@@ -188,21 +195,32 @@ internal sealed class MdSession : IDisposable
         catch (Exception e)
         {
             failure ??= new SessionFailure(SessionFailureKind.ResultBuild, experiment?.Run.Step, experiment?.Run.LastObservedStep, Exception: e);
-            state = SessionState.Faulted;
-            Volatile.Write(ref snapshot, snapshot with { Number = ++snapshotNumber, State = state, Failure = failure });
+            List<(long Number, SessionCommandKind Kind, RunSegment? Segment, long? BaseStep)> pending;
             lock (gate)
-                while (!stopRequested) Monitor.Wait(gate);
-            state = SessionState.Stopped;
-            Volatile.Write(ref snapshot, snapshot with { Number = ++snapshotNumber, State = state });
+            {
+                closed = true; // I32-D D189・I32-P P178: 以後の要求は受けない
+                pending = [.. queue];
+                queue.Clear();
+            }
+            foreach (var c in pending) Record(new(c.Number, c.Kind, false, experiment?.Run.Step ?? 0, "The session has faulted.", c.Segment, c.BaseStep));
+            if (state != SessionState.Stopped) state = SessionState.Faulted;
+            WriteSnapshot();
+            if (state != SessionState.Stopped)
+            {
+                lock (gate)
+                    while (!stopRequested) Monitor.Wait(gate);
+                state = SessionState.Stopped;
+                WriteSnapshot();
+            }
         }
     }
 
-    /// <summary>初期化と、停止の要求までの繰り返し</summary>
+    /// <summary>初期化と、停止の要求までの繰り返し。停止の要求の時点で未適用の要求は取り消しとして却下を記録する</summary>
     void Loop()
     {
         try
         {
-            experiment = new HeatingExperiment(plan, wrapForces, RunId);
+            experiment = new HeatingExperiment(plan, wrapForces, RunId, wrapObserver, beforeBuild);
             state = SessionState.Running;
         }
         catch (Exception e)
@@ -213,15 +231,21 @@ internal sealed class MdSession : IDisposable
         while (true)
         {
             List<(long Number, SessionCommandKind Kind, RunSegment? Segment, long? BaseStep)>? received = null;
+            bool stopping;
             lock (gate)
             {
                 while (!stopRequested && queue.Count == 0 && state != SessionState.Running) Monitor.Wait(gate);
-                if (stopRequested) break;
+                stopping = stopRequested;
                 if (queue.Count > 0)
                 {
                     received = [.. queue];
                     queue.Clear();
                 }
+            }
+            if (stopping)
+            {
+                foreach (var c in received ?? []) Record(new(c.Number, c.Kind, false, experiment?.Run.Step ?? 0, "Cancelled by the stop request.", c.Segment, c.BaseStep));
+                return;
             }
             if (received is not null)
             {
@@ -245,12 +269,13 @@ internal sealed class MdSession : IDisposable
         catch (Exception e)
         {
             // 積分器・観測者の例外は実行の核が Faulted にしている。核が Faulted でなければ区間の結果の作成の失敗
-            failure = x.Run.Fault switch
+            failure ??= x.Run.Fault switch
             {
                 { Kind: RunFaultKind.Observer } f => new SessionFailure(SessionFailureKind.Observer, x.Run.Step, x.Run.LastObservedStep, Exception: f.Exception),
                 { Kind: RunFaultKind.IntegrationException } f => new SessionFailure(SessionFailureKind.IntegrationException, x.Run.Step, x.Run.LastObservedStep, Exception: f.Exception),
                 _ => new SessionFailure(SessionFailureKind.ResultBuild, x.Run.Step, x.Run.LastObservedStep, Exception: e),
             };
+            if (x.Run.Fault is null) resultBroken = true; // 同じ結果を作り直しても同じ失敗
             state = SessionState.Faulted;
             Publish(force: true);
             return;
@@ -259,7 +284,8 @@ internal sealed class MdSession : IDisposable
         switch (result.Reason)
         {
             case AdvanceStopReason.Faulted:
-                (failure, state) = (new SessionFailure(SessionFailureKind.Integration, x.Run.Step, x.Run.LastObservedStep, x.Run.LastFailure), SessionState.Faulted);
+                failure ??= new SessionFailure(SessionFailureKind.Integration, x.Run.Step, x.Run.LastObservedStep, x.Run.LastFailure);
+                state = SessionState.Faulted;
                 break;
             case AdvanceStopReason.AwaitingHeating or AdvanceStopReason.Completed:
                 state = SessionState.Waiting; // 再開の直後 (0 歩) も、Running から戻ったことを発行する
@@ -335,26 +361,27 @@ internal sealed class MdSession : IDisposable
                     break;
             }
         }
-        commandRecords = [.. commandRecords, record];
+        Record(record);
     }
 
-    /// <summary>フレームと Snapshot を発行する (force でなければ頻度の上限まで)。停止の後は呼ばれない</summary>
+    /// <summary>要求の記録を足す (Snapshot の読み取り専用の写しは次の発行で作る。I32-D D191)</summary>
+    void Record(SessionCommandRecord record)
+    {
+        records.Add(record);
+        recordsChanged = true;
+    }
+
+    /// <summary>途中の結果・フレーム・Snapshot の順に発行する (force でなければ頻度の上限まで)。I32-D D186・D187・I32-P P174・P175: 途中の結果の作成に失敗したら
+    /// Current を null にして失敗を記録 (最初の原因を保つ。Stopped は変えない) し、その歩のフレームを必ず出す。一度失敗した作成は繰り返さない。
+    /// フレームの作成に失敗しても Snapshot は出す</summary>
     void Publish(bool force)
     {
         var now = Stopwatch.GetTimestamp();
         var x = experiment;
-        if (x is not null && (force || now - lastFrameTimestamp >= frameTicks))
-        {
-            frames.Back.Fill(RunId, ++frameNumber, x.Run.Current, plan.CellsPerEdge);
-            frames.Publish();
-            lastFrameTimestamp = now;
-        }
         var statistics = force || now - lastStatisticsTimestamp >= statisticsTicks;
-        if (!force && !statistics && x is not null && x.CompletedResults.Count == completedCopy.Length) return; // 何も変わらなければ Snapshot を作らない
-        if (x is not null)
+        if (x is not null && statistics)
         {
-            if (x.CompletedResults.Count != completedCopy.Length) completedCopy = [.. x.CompletedResults];
-            if (statistics)
+            if (!resultBroken)
             {
                 try
                 {
@@ -362,12 +389,43 @@ internal sealed class MdSession : IDisposable
                 }
                 catch (Exception e)
                 {
-                    if (state != SessionState.Faulted) failure = new SessionFailure(SessionFailureKind.ResultBuild, x.Run.Step, x.Run.LastObservedStep, Exception: e);
-                    state = SessionState.Faulted; // すでに失敗していれば最初の原因を保つ
+                    failure ??= new SessionFailure(SessionFailureKind.ResultBuild, x.Run.Step, x.Run.LastObservedStep, Exception: e);
+                    if (state != SessionState.Stopped) state = SessionState.Faulted;
+                    (current, resultBroken, force) = (null, true, true);
                 }
-                lastStatisticsTimestamp = now;
             }
+            else current = null;
+            lastStatisticsTimestamp = now;
         }
-        Volatile.Write(ref snapshot, new SessionSnapshot(RunId, ++snapshotNumber, state, x?.Run.Progress, x?.Run.LastObservedStep, failure, completedCopy, current, commandRecords));
+        if (x is not null && (force || now - lastFrameTimestamp >= frameTicks))
+        {
+            try
+            {
+                frames.Back.Fill(RunId, ++frameNumber, x.Run.Current, plan.CellsPerEdge);
+                frames.Publish();
+            }
+            catch (Exception e)
+            {
+                failure ??= new SessionFailure(SessionFailureKind.ResultBuild, x.Run.Step, x.Run.LastObservedStep, Exception: e);
+                if (state != SessionState.Stopped) state = SessionState.Faulted;
+                force = true;
+            }
+            lastFrameTimestamp = now;
+        }
+        if (!force && !statistics && x is not null && x.CompletedResults.Count == completedCount && !recordsChanged) return; // 何も変わらなければ Snapshot を作らない
+        WriteSnapshot();
+    }
+
+    /// <summary>最新の進行・観測済みの歩・結果の写し・記録から Snapshot を作る (集計はしない)</summary>
+    void WriteSnapshot()
+    {
+        var x = experiment;
+        if (x is not null && x.CompletedResults.Count != completedCount)
+        {
+            completedCount = x.CompletedResults.Count;
+            completedView = Array.AsReadOnly(x.CompletedResults.ToArray());
+        }
+        if (recordsChanged) (recordsView, recordsChanged) = (Array.AsReadOnly(records.ToArray()), false);
+        Volatile.Write(ref snapshot, new SessionSnapshot(RunId, ++snapshotNumber, state, x?.Run.Progress, x?.Run.LastObservedStep, failure, completedView, current, recordsView));
     }
 }

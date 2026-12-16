@@ -9,6 +9,7 @@ namespace ReciPro.Atomistics.Runs;
 internal sealed class HeatingExperiment
 {
     readonly List<IntervalResult> completed = [];
+    readonly Action<SegmentSamples>? beforeBuild; // 261217Cl 追加 (I32): 試験用に結果の作成の失敗を注入する口
 
     /// <summary>261217Cl 追加: 実験条件・観測の条件 (標準の間隔・対)</summary>
     public StandardHeatingPlan Plan { get; }
@@ -30,14 +31,17 @@ internal sealed class HeatingExperiment
     public IReadOnlyList<IntervalResult> CompletedResults => completed;
 
     /// <summary>261217Cl 追加: wrapForces は試験用に力場を包む口。
-    /// 261217Cl 追加 (M6a): runId はセッションが先に決めた識別 (既定 = 空なら新しい Guid)</summary>
-    internal HeatingExperiment(StandardHeatingPlan plan, Func<IForceProvider, IForceProvider>? wrapForces = null, Guid runId = default)
+    /// 261217Cl 追加 (M6a): runId はセッションが先に決めた識別 (既定 = 空なら新しい Guid)。
+    /// 261217Cl 追加 (I32-D・I32-P): wrapObserver (観測者を包む) と beforeBuild (区間の結果を作る直前に呼ぶ) は試験用に失敗を注入する口</summary>
+    internal HeatingExperiment(StandardHeatingPlan plan, Func<IForceProvider, IForceProvider>? wrapForces = null, Guid runId = default,
+        Func<IStepObserver, IStepObserver>? wrapObserver = null, Action<SegmentSamples>? beforeBuild = null)
     {
+        this.beforeBuild = beforeBuild;
         Plan = plan;
         RunId = runId == Guid.Empty ? Guid.NewGuid() : runId;
         Observation = new ObservationPlan(plan.CellsPerEdge);
         Observer = new HeatingObserver(Observation);
-        Run = new MdRunCore(plan, Observer, wrapForces);
+        Run = new MdRunCore(plan, wrapObserver is null ? Observer : wrapObserver(Observer), wrapForces);
     }
 
     /// <summary>261217Cl 追加: 予算まで、または区間の境目・加熱の待ち・完了・失敗まで進め、終わった区間の結果を発行する (積分・観測の例外はそのまま投げ直す)。
@@ -83,6 +87,7 @@ internal sealed class HeatingExperiment
     /// <summary>261217Cl 追加</summary>
     IntervalResult Build(SegmentSamples s, long? version)
     {
+        beforeBuild?.Invoke(s);
         var equilibration = s.Segment is RunSegment.LowEquilibration or RunSegment.HighEquilibration
             ? EquilibrationDiagnostic.From(s, Plan.Thermostat(s.Segment == RunSegment.HighEquilibration).TargetTemperatureK) : (EquilibrationDiagnostic?)null;
         return new IntervalResult(RunId, s.Segment, s.BaseStep, s.LastStep, s.EndStep, version, IntervalResult.CurrentObservationVersion, IntervalResult.CurrentStatisticsVersion,

@@ -49,8 +49,21 @@ public class MdSessionTests
         }
     }
 
+    /// <summary>指定した歩の OnCompleted で、内側へ渡す前に投げる観測者の包み</summary>
+    sealed class FailingObserver(IStepObserver inner, long failAt) : IStepObserver
+    {
+        public void OnStarted(in CompletedStepView initial) => inner.OnStarted(initial);
+
+        public void OnCompleted(in CompletedStepView step)
+        {
+            if (step.Step == failAt) throw new InvalidOperationException("Observer failed.");
+            inner.OnCompleted(step);
+        }
+    }
+
     /// <summary>同じ条件の同期実行 (加熱待ちで直ちに加熱) と、毎歩発行・30 fps の背景実行で、発行した区間の結果 (RunId を除く)・進行・最後のフレームの配置が同じ。
-    /// 30 fps の側は UI が途中で一度もフレームを取らない (表示を落としても観測は落ちない)。加熱は待ちの 20 歩で受け付け、21 歩で確定。結果の RunId はセッションの RunId</summary>
+    /// 30 fps の側は UI が途中で一度もフレームを取らない (表示を落としても観測は落ちない)。加熱は待ちの 20 歩で受け付け、21 歩で確定。結果の RunId はセッションの RunId。
+    /// Snapshot の結果・記録の一覧は IList に読み替えても書き換えられない (I32-P P177)</summary>
     [Fact]
     public void BackgroundMatchesSynchronous()
     {
@@ -75,6 +88,8 @@ public class MdSessionTests
             Assert.Equal((21L, 40L), (done.Progress.Value.HeatAppliedAtStep!.Value, done.LastObservedStep!.Value));
             Assert.Equal([new SessionCommandRecord(heat, SessionCommandKind.Heat, true, 20)], done.Commands);
             Assert.Same(done.CompletedResults[^1], done.Current);
+            Assert.Throws<NotSupportedException>(() => ((IList<IntervalResult>)done.CompletedResults)[0] = done.Current!);
+            Assert.Throws<NotSupportedException>(() => ((IList<SessionCommandRecord>)done.Commands)[0] = done.Commands[0]);
             Assert.True(s.TryAcquireFrame());
             var f = s.Frame;
             var v = sync.Run.Current;
@@ -117,7 +132,7 @@ public class MdSessionTests
     }
 
     /// <summary>止める: 力場の評価中 (その歩を終えて止まる)・一時停止中・加熱待ち・完了の各状態から Stop が終わりを待って true、状態は Stopped。
-    /// 停止の後は Snapshot が変わらず、要求は 0 (受けない)、Start は InvalidOperationException。始めていないセッションの Stop も Stopped。Dispose は 2 回呼べ、その後の Start は ObjectDisposedException</summary>
+    /// 停止の後は Snapshot が変わらず、要求は 0 (受けない)、Start は InvalidOperationException。始めていないセッションの Stop も RequestStop も Stopped (I32-D D190)。Dispose は 2 回呼べ、その後の Start は ObjectDisposedException</summary>
     [Fact]
     public void StopFromEachState()
     {
@@ -157,6 +172,11 @@ public class MdSessionTests
         Assert.Equal(SessionState.Stopped, never.Snapshot.State);
         Assert.Throws<InvalidOperationException>(never.Start);
         never.Dispose();
+        var requested = new MdSession(Small);
+        requested.RequestStop();
+        Assert.Equal((SessionState.Stopped, 0L), (requested.Snapshot.State, requested.RequestPause()));
+        Assert.Throws<InvalidOperationException>(requested.Start);
+        requested.Dispose();
     }
 
     /// <summary>加熱を受け付けた (20 歩) 後の最初の高温の歩 (21 歩、21 回目の評価) が失敗すると Faulted: 積分の失敗で完成歩・観測済みとも 20、要求は 20 で確定なし、
@@ -194,6 +214,161 @@ public class MdSessionTests
         }
     }
 
+    /// <summary>I32-D・I32-P: 観測者が 7 歩目で投げると Observer で完成歩 7・観測済み 6。区間の結果は無く、途中の結果は 6 歩まで、フレームは 7 歩。
+    /// 停止の後も原因は同じ (同じ参照) で、状態は Stopped</summary>
+    [Fact]
+    public void ObserverFailureKeepsTheCompletedStep()
+    {
+        using var s = new MdSession(Small, double.PositiveInfinity, double.PositiveInfinity, wrapObserver: o => new FailingObserver(o, 7));
+        s.Start();
+        var f = WaitFor(s, x => x.State == SessionState.Faulted);
+        Assert.Equal((SessionFailureKind.Observer, 7L, 6L, "Observer failed."), (f.Failure!.Kind, f.Failure.CompletedStep!.Value, f.Failure.LastObservedStep!.Value, f.Failure.Exception!.Message));
+        Assert.Equal((0, 6L, (long?)null), (f.CompletedResults.Count, f.Current!.ThroughStep, f.Current.Version));
+        Assert.True(s.TryAcquireFrame());
+        Assert.Equal(7L, s.Frame.Step);
+        Assert.True(s.Stop(Limit));
+        Assert.Equal(SessionState.Stopped, s.Snapshot.State);
+        Assert.Same(f.Failure, s.Snapshot.Failure);
+    }
+
+    /// <summary>I32-D D186・D187・I32-P P174・P175: 区間の結果の作成 (7 歩目の平衡化の結果) が投げると ResultBuild で 7/7、Current は null、フレームは 7 歩。
+    /// 作成は繰り返さず (失敗の直後の発行でも停止でも作り直さない。投げるのは 1 回だけ)、停止で Stopped になり原因は同じ参照</summary>
+    [Fact]
+    public void ResultFailureStopsCleanly()
+    {
+        var thrown = 0;
+        using var s = new MdSession(Small, double.PositiveInfinity, double.PositiveInfinity, beforeBuild: x =>
+        {
+            if (x.LastStep < 7) return;
+            Interlocked.Increment(ref thrown);
+            throw new InvalidOperationException("Build failed.");
+        });
+        s.Start();
+        var f = WaitFor(s, x => x.State == SessionState.Faulted);
+        Assert.Equal((SessionFailureKind.ResultBuild, 7L, 7L, "Build failed."), (f.Failure!.Kind, f.Failure.CompletedStep!.Value, f.Failure.LastObservedStep!.Value, f.Failure.Exception!.Message));
+        Assert.Equal((0, (IntervalResult?)null, 7L), (f.CompletedResults.Count, f.Current, f.Progress!.Value.Step));
+        Assert.True(s.TryAcquireFrame());
+        Assert.Equal(7L, s.Frame.Step);
+        Assert.True(s.Stop(Limit));
+        var stopped = s.Snapshot;
+        Assert.Equal((SessionState.Stopped, (IntervalResult?)null, 1), (stopped.State, stopped.Current, Volatile.Read(ref thrown)));
+        Assert.Same(f.Failure, stopped.Failure);
+    }
+
+    /// <summary>I32-D D186・I32-P P174: 区間の途中 (5 歩) で一時停止し、途中の結果の作成が投げるようにして止めると、最後の発行で ResultBuild (5/5) を記録しても
+    /// 状態は Stopped (Faulted に戻らない)。Current は null</summary>
+    [Fact]
+    public void ResultFailureDuringStopStillStops()
+    {
+        var broken = false;
+        using ManualResetEventSlim reached = new(), release = new();
+        using var s = new MdSession(Small, double.PositiveInfinity, double.PositiveInfinity, lj => new BlockingProvider(lj, 5, reached, release), beforeBuild: _ =>
+        {
+            if (Volatile.Read(ref broken)) throw new InvalidOperationException("Build failed at stop.");
+        });
+        try
+        {
+            s.Start();
+            Assert.True(reached.Wait(Limit));
+            s.RequestPause();
+            release.Set();
+            var paused = WaitFor(s, x => x.State == SessionState.Paused);
+            Assert.Equal((5L, 5L, (long?)null), (paused.Progress!.Value.Step, paused.Current!.ThroughStep, paused.Current.Version));
+            Volatile.Write(ref broken, true);
+            Assert.True(s.Stop(Limit));
+            var stopped = s.Snapshot;
+            Assert.Equal((SessionState.Stopped, SessionFailureKind.ResultBuild, 5L, (IntervalResult?)null), (stopped.State, stopped.Failure!.Kind, stopped.Failure.CompletedStep!.Value, stopped.Current));
+        }
+        finally
+        {
+            release.Set();
+        }
+    }
+
+    /// <summary>I32-D D187・I32-P P175: フレームはほぼ出さない頻度 (10⁻⁶ fps)・統計は毎歩で、6 歩目の途中の結果の作成が投げると、その歩 (6) のフレームを必ず出す。Current は null。
+    /// 停止でも作り直さない (投げるのは 1 回だけ) で Stopped</summary>
+    [Fact]
+    public void PreviewFailurePublishesTheLastFrame()
+    {
+        var thrown = 0;
+        using var s = new MdSession(Small, 1e-6, double.PositiveInfinity, beforeBuild: x =>
+        {
+            if (x.LastStep != 6) return;
+            Interlocked.Increment(ref thrown);
+            throw new InvalidOperationException("Preview failed.");
+        });
+        s.Start();
+        var f = WaitFor(s, x => x.State == SessionState.Faulted);
+        Assert.Equal((SessionFailureKind.ResultBuild, 6L, 6L, (IntervalResult?)null), (f.Failure!.Kind, f.Failure.CompletedStep!.Value, f.Failure.LastObservedStep!.Value, f.Current));
+        Assert.True(s.TryAcquireFrame());
+        Assert.Equal((6L, 2L), (s.Frame.Step, s.Frame.Number));
+        Assert.True(s.Stop(Limit));
+        Assert.Equal((SessionState.Stopped, (IntervalResult?)null, 1), (s.Snapshot.State, s.Snapshot.Current, Volatile.Read(ref thrown)));
+    }
+
+    /// <summary>I32-D D186・I32-P P174: 積分器の例外 (7 歩目) の後に結果の作成も投げると、最初の原因 (IntegrationException、完成歩 6) を停止の後も保つ</summary>
+    [Fact]
+    public void FirstFailureSurvivesStop()
+    {
+        var broken = false;
+        using var s = new MdSession(Small, double.PositiveInfinity, double.PositiveInfinity,
+            lj => new FailingProvider(lj) { FailAt = 7, Exception = () => { Volatile.Write(ref broken, true); return new InvalidOperationException("Integration failed."); } },
+            beforeBuild: _ => { if (Volatile.Read(ref broken)) throw new InvalidOperationException("Build failed."); });
+        s.Start();
+        var f = WaitFor(s, x => x.State == SessionState.Faulted);
+        Assert.Equal((SessionFailureKind.IntegrationException, 6L, "Integration failed.", (IntervalResult?)null), (f.Failure!.Kind, f.Failure.CompletedStep!.Value, f.Failure.Exception!.Message, f.Current));
+        Assert.True(s.Stop(Limit));
+        Assert.Equal(SessionState.Stopped, s.Snapshot.State);
+        Assert.Same(f.Failure, s.Snapshot.Failure);
+    }
+
+    /// <summary>I32-D D188・I32-P P176: 3 歩目の評価中に一時停止と加熱を要求してから停止を要求すると、2 つの要求は 3 歩で「停止で取り消し」と記録され、停止の後の要求は 0</summary>
+    [Fact]
+    public void StopWithPendingCommands()
+    {
+        using ManualResetEventSlim reached = new(), release = new();
+        using var s = new MdSession(Small, double.PositiveInfinity, double.PositiveInfinity, lj => new BlockingProvider(lj, 3, reached, release));
+        try
+        {
+            s.Start();
+            Assert.True(reached.Wait(Limit));
+            var pause = s.RequestPause();
+            var heat = s.RequestHeat();
+            s.RequestStop();
+            Assert.Equal(0L, s.RequestResume());
+            release.Set();
+            Assert.True(s.Stop(Limit));
+            const string cancelled = "Cancelled by the stop request.";
+            Assert.Equal([new SessionCommandRecord(pause, SessionCommandKind.Pause, false, 3, cancelled), new SessionCommandRecord(heat, SessionCommandKind.Heat, false, 3, cancelled)], s.Snapshot.Commands);
+            Assert.Equal((SessionState.Stopped, 3L), (s.Snapshot.State, s.Snapshot.Progress!.Value.Step));
+        }
+        finally
+        {
+            release.Set();
+        }
+    }
+
+    /// <summary>I32-D・I32-P: 評価中に期限 0 の Stop は false (終わっていない)。解放してもう一度呼ぶと true で Stopped</summary>
+    [Fact]
+    public void TimedOutStopCanBeRetried()
+    {
+        using ManualResetEventSlim reached = new(), release = new();
+        using var s = new MdSession(Small, double.PositiveInfinity, double.PositiveInfinity, lj => new BlockingProvider(lj, 3, reached, release));
+        try
+        {
+            s.Start();
+            Assert.True(reached.Wait(Limit));
+            Assert.False(s.Stop(TimeSpan.Zero));
+            release.Set();
+            Assert.True(s.Stop(Limit));
+            Assert.Equal(SessionState.Stopped, s.Snapshot.State);
+        }
+        finally
+        {
+            release.Set();
+        }
+    }
+
     /// <summary>完了 (40 歩) から高温の統計 (b = 27) を延長すると走り直し、51 歩で版 2 を発行して待ちに戻る (版 1 は同じ参照のまま)。延長の記録は旧 40・新 51</summary>
     [Fact]
     public void ExtendAfterCompletion()
@@ -213,7 +388,8 @@ public class MdSessionTests
     }
 
     /// <summary>加熱待ちで: 待ち中の再開は却下。一時停止 → 再開で待ちに戻る (Snapshot も Waiting)。一時停止中に届いた要求を順に検査する: b の違う延長は却下、
-    /// 加熱は受け付ける (一時停止のまま)、2 回目の加熱と加熱の後の低温の延長は段階が違うので却下、再開で高温の 2 区間を終える (加熱の確定は再開の後の 21 歩)</summary>
+    /// 加熱は受け付ける (一時停止のまま。フレームの目標温度は低温のまま)、2 回目の加熱と加熱の後の低温の延長は段階が違うので却下、再開で高温の 2 区間を終える
+    /// (加熱の確定は再開の後の 21 歩、完了のフレームの目標は高温)</summary>
     [Fact]
     public void StaleCommandsAreRejected()
     {
@@ -236,9 +412,13 @@ public class MdSessionTests
         var paused = WaitFor(s, x => x.Commands.Count == 8);
         Assert.Equal([(wrongBase, false), (heat, true), (again, false), (late, false)], paused.Commands.Skip(4).Select(c => (c.Number, c.Accepted)));
         Assert.Equal((SessionState.Paused, HeatingPhase.HeatingPending, 20L), (paused.State, paused.Progress!.Value.Phase, paused.Progress.Value.Step));
+        Assert.True(s.TryAcquireFrame());
+        Assert.Equal((20L, Small.LowTemperatureK), (s.Frame.Step, s.Frame.TargetTemperatureK!.Value));
         s.RequestResume();
         var done = WaitFor(s, IsCompleted);
         Assert.Equal((21L, 4), (done.Progress!.Value.HeatAppliedAtStep!.Value, done.CompletedResults.Count));
+        Assert.True(s.TryAcquireFrame());
+        Assert.Equal((40L, Small.HighTemperatureK), (s.Frame.Step, s.Frame.TargetTemperatureK!.Value));
     }
 
     /// <summary>三重バッファ: 読み手が持つ Front は書き手が何度発行しても書き換わらない。次の取得は最新、未読が無ければ Front を保つ (古いものに戻らない)。同じ入れ物は拒む</summary>
