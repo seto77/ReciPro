@@ -406,7 +406,7 @@ public class BarostatStepperTests(Xunit.Abstractions.ITestOutputHelper output)
     const double AStatic = 5.276399659024653;
 
     /// <summary>261216Cl 追加 (M4d): 1 区間の統計。平均の T・格子定数 (立方の辺/胞の数)・P*、H_eff/(Nε) の SD・最大 − 最小・終点の差・最小二乗の傾きによる区間の変化、
-    /// 体積の 1 歩遅れの自己相関、運動量の残差の最大、近接リストの作り直しの回数</summary>
+    /// 体積の 1 歩遅れの自己相関、運動量の残差の最大、近接リストの作り直しの回数。終点の差は採った最初の標本 (区間の 1 歩目の後) から最後まで (I25-D D99: 区間の前の状態からだと P74 の 1.88·10⁻⁵)</summary>
     sealed record Segment(double MeanTemperatureK, double MeanLatticeA, double MeanPressure, double EffectiveSd, double EffectiveRange, double EffectiveEndChange,
         double EffectiveTrend, double VolumeLag1, double Momentum, long Rebuilds);
 
@@ -486,6 +486,7 @@ public class BarostatStepperTests(Xunit.Abstractions.ITestOutputHelper output)
         Assert.True(Math.Abs(low.EffectiveTrend) <= 5e-4, $"low trend {low.EffectiveTrend:E3}");
         Assert.True(Math.Abs(high.EffectiveTrend) <= 5e-4, $"high trend {high.EffectiveTrend:E3}");
         Assert.True(Math.Max(low.Momentum, high.Momentum) <= 1e-10);
+        Assert.True(low.VolumeLag1 > 0 && high.VolumeLag1 > 0, $"volume lag-1 correlations {low.VolumeLag1} {high.VolumeLag1}"); // I25-D D100: 高温の側だけの振動も拾う
     }
 
     /// <summary>I20-D D68: 同じ二原子 (seed 261216) の外圧を極端に大きくした試験専用の入力で、段 5・7 の失敗を作る。
