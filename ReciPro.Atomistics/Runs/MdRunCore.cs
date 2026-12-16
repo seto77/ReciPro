@@ -72,6 +72,9 @@ internal enum RunFaultKind
 /// 例外を投げれば実行は Faulted になり (その歩は確定したまま)、例外は TryStep の呼び出し側へそのまま出る</summary>
 internal interface IStepObserver
 {
+    /// <summary>261217Cl 追加 (M5a-2): 実行を組み立てた直後に 1 回 (歩 0 の初期状態。格子点の基準などを取る)。例外は MdRunCore のコンストラクタから出る</summary>
+    void OnStarted(in CompletedStepView initial);
+
     /// <summary>261217Cl 追加: 確定した歩ごとに 1 回 (積分の失敗した歩では呼ばない)</summary>
     void OnCompleted(in CompletedStepView step);
 }
@@ -270,6 +273,7 @@ internal sealed class MdRunCore
         stepper = new EnsembleStepper(wrapForces is null ? lj : wrapForces(lj), lattice.Cell, lattice.PositionsA, v, masses, plan.TimeStepFs, list,
             thermostat: plan.Thermostat(high: false), randomSeed: plan.Seed, barostat: plan.Barostat, maxDriftA: plan.MaxDriftA);
         segmentEnd = completedEnd = plan.EquilibrationSteps;
+        observer?.OnStarted(Current); // 261217Cl 追加 (M5a-2)
     }
 
     /// <summary>261217Cl 追加: 1 歩進める。成功なら true (観測者を 1 回呼び、区間の最後なら次の段階へ)。積分の失敗なら false で Faulted (完成状態は n のまま、LastFailure・Fault に記録)。

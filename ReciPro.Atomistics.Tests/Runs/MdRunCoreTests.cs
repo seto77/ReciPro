@@ -21,6 +21,8 @@ public class MdRunCoreTests
 
     sealed class Observer(StepHandler handler) : IStepObserver
     {
+        public void OnStarted(in CompletedStepView initial) { } // 261217Cl 追加 (M5a-2)
+
         public void OnCompleted(in CompletedStepView step) => handler(in step);
     }
 
