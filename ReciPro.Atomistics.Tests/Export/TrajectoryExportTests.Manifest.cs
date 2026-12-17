@@ -77,6 +77,11 @@ public partial class TrajectoryExportTests
         using var document = JsonDocument.Parse(json);
         var root = document.RootElement;
         Assert.Equal(("ReciPro MD Sandbox trajectory", 1), (root.GetProperty("format").GetString(), root.GetProperty("formatVersion").GetInt32()));
+        // 261217Cl 追加 (I51-D D297・I51-P P249): 模型の算法の版・アンサンブル・初速度、乱数の生成器
+        var model = root.GetProperty("model");
+        Assert.Equal((1, "NPT"), (model.GetProperty("algorithmVersion").GetInt32(), model.GetProperty("ensemble").GetString()));
+        Assert.StartsWith("Maxwell-Boltzmann at the low target temperature", model.GetProperty("initialVelocities").GetString());
+        Assert.StartsWith("xoshiro256** seeded by SplitMix64", root.GetProperty("random").GetProperty("generator").GetString());
         var export = root.GetProperty("export");
         Assert.Equal((ExportA.ToString("D"), "2026-12-17T01:02:03.0000000Z", JsonValueKind.Null, true, 13L, 87L),
             (export.GetProperty("id").GetString(), export.GetProperty("createdUtc").GetString(), export.GetProperty("snapshotNumber").ValueKind,
@@ -243,13 +248,27 @@ public partial class TrajectoryExportTests
         Assert.Contains("SHA-256", Mismatch(bytes, Replace(json, sha, sha[..^1] + (sha[^1] == '0' ? '1' : '0'))));
         Assert.Contains("SHA-256", Mismatch(bytes, Replace(json, $"\"bytes\": {bytes.Length}", $"\"bytes\": {bytes.Length + 1}")));
         Assert.Contains("SHA-256", Mismatch(Replace(bytes, "\nAr 0 0 0 1 0 0 0\n", "\nAr 1E-300 0 0 1 0 0 0\n"), json));
-        Assert.Contains("mass column", Mismatch(bytes, EditJson(json, n => n["export"]!["extxyz"]!["massesWritten"] = true)));
-        Assert.Contains("elements", Mismatch(bytes, EditJson(json, n => n["export"]!["extxyz"]!["species"] = "Ne")));
-        Assert.Contains("targets", Mismatch(bytes, EditJson(json, n => n["plan"]!["lowTemperatureK"] = Math.BitIncrement(source.Plan.LowTemperatureK))));
-        Assert.Contains("targets", Mismatch(bytes, EditJson(json, n => n["plan"]!["pressureEvPerA3"] = Math.BitIncrement(source.Plan.PressureEvPerA3))));
-        Assert.Contains("declares", Mismatch(bytes, EditJson(json, n => n["plan"]!["timeStepFs"] = Math.BitIncrement(source.Plan.TimeStepFs))));
-        Assert.Contains("declares", Mismatch(bytes, EditJson(json, n => n["plan"]!["atomCount"] = 257)));
-        Assert.Contains("the manifest lists step 14 of low_statistics (base 0", Mismatch(bytes, EditJson(json, n => n["segments"]![1]!["baseStep"] = 0)));
+        //Assert.Contains("mass column", Mismatch(bytes, EditJson(json, n => n["export"]!["extxyz"]!["massesWritten"] = true))); // 261217Cl 変更前 (I51)
+        //Assert.Contains("elements", Mismatch(bytes, EditJson(json, n => n["export"]!["extxyz"]!["species"] = "Ne"))); // 261217Cl 変更前 (I51)
+        //Assert.Contains("targets", Mismatch(bytes, EditJson(json, n => n["plan"]!["lowTemperatureK"] = Math.BitIncrement(source.Plan.LowTemperatureK)))); // 261217Cl 変更前 (I51)
+        //Assert.Contains("targets", Mismatch(bytes, EditJson(json, n => n["plan"]!["pressureEvPerA3"] = Math.BitIncrement(source.Plan.PressureEvPerA3)))); // 261217Cl 変更前 (I51)
+        //Assert.Contains("declares", Mismatch(bytes, EditJson(json, n => n["plan"]!["timeStepFs"] = Math.BitIncrement(source.Plan.TimeStepFs)))); // 261217Cl 変更前 (I51)
+        //Assert.Contains("declares", Mismatch(bytes, EditJson(json, n => n["plan"]!["atomCount"] = 257))); // 261217Cl 変更前 (I51)
+        //Assert.Contains("the manifest lists step 14 of low_statistics (base 0", Mismatch(bytes, EditJson(json, n => n["segments"]![1]!["baseStep"] = 0))); // 261217Cl 変更前 (I51)
+        // 261217Cl 変更 (I51-D D289・D290・I51-P P246〜P248): JSON の質量の列・元素・計画の物理値・原子数・b の書き換えは、読み手が JSON の内部の整合で拒む。
+        // 照合の目標の検査は extxyz の書き換え (低温の目標を全フレームで 1 ulp 上げる。SHA-256 の照合より先に当たる) で
+        Assert.Contains("massesWritten", Mismatch(bytes, EditJson(json, n => n["export"]!["extxyz"]!["massesWritten"] = true)));
+        Assert.Contains("massesWritten", Mismatch(bytes, EditJson(json, n => n["export"]!["extxyz"]!["species"] = "Ne")));
+        Assert.Contains("plan.lowTemperatureK does not follow", Mismatch(bytes, EditJson(json, n => n["plan"]!["lowTemperatureK"] = Math.BitIncrement(source.Plan.LowTemperatureK))));
+        Assert.Contains("plan.pressureEvPerA3 does not follow", Mismatch(bytes, EditJson(json, n => n["plan"]!["pressureEvPerA3"] = Math.BitIncrement(source.Plan.PressureEvPerA3))));
+        Assert.Contains("plan.timeStepFs does not follow", Mismatch(bytes, EditJson(json, n => n["plan"]!["timeStepFs"] = Math.BitIncrement(source.Plan.TimeStepFs))));
+        Assert.Contains("plan.atomCount 257", Mismatch(bytes, EditJson(json, n => n["plan"]!["atomCount"] = 257)));
+        Assert.Contains("has base 0, through 45", Mismatch(bytes, EditJson(json, n => n["segments"]![1]!["baseStep"] = 0)));
+        var text = Encoding.ASCII.GetString(bytes);
+        var low = $" rp_target_K={source.Plan.LowTemperatureK.ToString(CultureInfo.InvariantCulture)} rp_target_eVA3=";
+        Assert.Contains(low, text);
+        Assert.Contains("targets", Mismatch(Encoding.ASCII.GetBytes(text.Replace(low,
+            $" rp_target_K={Math.BitIncrement(source.Plan.LowTemperatureK).ToString(CultureInfo.InvariantCulture)} rp_target_eVA3=")), json));
 
         Assert.Throws<NotSupportedException>(() => Pair(bytes, Replace(json, "\"formatVersion\": 1", "\"formatVersion\": 2")));
         Assert.Contains("is not a ReciPro", Mismatch(bytes, Replace(json, "\"format\": \"ReciPro MD Sandbox trajectory\"", "\"format\": \"ReciPro\"")));
@@ -266,7 +285,8 @@ public partial class TrajectoryExportTests
             n["segments"]![1]!["selected"] = false;
             n["segments"]![1]!["written"] = 0;
         })));
-        Assert.Contains("the manifest lists step 21", Mismatch(bytes, EditJson(json, n =>
+        //Assert.Contains("the manifest lists step 21", Mismatch(bytes, EditJson(json, n => // 261217Cl 変更前 (I51)
+        Assert.Contains("keeps 5 frames", Mismatch(bytes, EditJson(json, n => // 261217Cl 変更 (I51-D D290): 窓の件数は歩だけで決まる (⌊(49 − 7)/7⌋ = 6)
         {
             n["segments"]![1]!["firstStep"] = 21;
             n["segments"]![1]!["lastStep"] = 49;
@@ -282,8 +302,10 @@ public partial class TrajectoryExportTests
         Assert.Contains("writes 5 of 6", Mismatch(bytes, EditJson(json, n => n["segments"]![1]!["retained"] = 6)));
         Assert.Contains("strides 14, 7", Mismatch(bytes, EditJson(json, n => n["segments"]![1]!["initialStride"] = 14)));
         Assert.Contains("has base 7, through 6", Mismatch(bytes, EditJson(json, n => n["segments"]![1]!["throughStep"] = 6)));
-        foreach (var (key, value) in ((string, long)[])[("throughStep", 40), ("lastFrame", 7), ("lastStep", 35)])
-            Assert.Contains("consecutive frames", Mismatch(bytes, EditJson(json, n => n["segments"]![1]![key] = value)));
+        //foreach (var (key, value) in ((string, long)[])[("throughStep", 40), ("lastFrame", 7), ("lastStep", 35)]) // 261217Cl 変更前 (I51)
+        //    Assert.Contains("consecutive frames", Mismatch(bytes, EditJson(json, n => n["segments"]![1]![key] = value))); // 261217Cl 変更前 (I51)
+        foreach (var (key, value, reason) in ((string, long, string)[])[("throughStep", 40, "keeps 5 frames"), ("lastFrame", 7, "consecutive frames"), ("lastStep", 35, "consecutive frames")])
+            Assert.Contains(reason, Mismatch(bytes, EditJson(json, n => n["segments"]![1]![key] = value)));
         foreach (var (first, last) in ((long, long)[])[(7, 35), (15, 43)])
             Assert.Contains("consecutive frames", Mismatch(bytes, EditJson(json, n =>
             {
@@ -303,7 +325,8 @@ public partial class TrajectoryExportTests
             n["segments"]!.AsArray().RemoveAt(1);
             n["segments"]![0]!["name"] = "low_statistics";
         })));
-        Assert.Contains("lists step 7 of low_equilibration (base 0, stride 1)", Mismatch(earlyBytes, EditJson(earlyJson, n =>
+        //Assert.Contains("lists step 7 of low_equilibration (base 0, stride 1)", Mismatch(earlyBytes, EditJson(earlyJson, n => // 261217Cl 変更前 (I51)
+        Assert.Contains("strides 1, 1", Mismatch(earlyBytes, EditJson(earlyJson, n => // 261217Cl 変更 (I51-D D290): 初めの間隔は配置の間隔 (7)
         {
             n["segments"]![0]!["initialStride"] = 1;
             n["segments"]![0]!["effectiveStride"] = 1;
@@ -337,6 +360,88 @@ public partial class TrajectoryExportTests
         Assert.Contains("longer than", Assert.Throws<TrajectoryManifestException>(() => TrajectoryManifestReader.Read(new MemoryStream(json), json.Length - 1)).Message);
         TrajectoryManifestReader.Read(new MemoryStream(json), json.Length);
 
+        // 261217Cl 追加 (I51-D D293・I51-P P252): JSON の大きさの上限は ExceedsLimit (照合にも渡せる)、破損は ExceedsLimit でない。読む前の取り消し
+        Assert.True(Assert.Throws<TrajectoryManifestException>(() => TrajectoryManifestReader.Read(new MemoryStream(json), json.Length - 1)).ExceedsLimit);
+        Assert.True(Assert.Throws<TrajectoryManifestException>(() => TrajectoryPairVerifier.Verify(new MemoryStream(bytes), new MemoryStream(json),
+            maxManifestBytes: json.Length - 1)).ExceedsLimit);
+        Assert.False(Assert.Throws<TrajectoryManifestException>(() => Pair(bytes, Replace(json, "\"frameCount\": 13", "\"frameCount\": 12"))).ExceedsLimit);
+        Assert.Throws<OperationCanceledException>(() => TrajectoryManifestReader.Read(new MemoryStream(json), cancellation: new CancellationToken(true)));
+
+        // 261217Cl 追加 (I51-D D289・I51-P P246): 質量は model と同じ (質量の列の無い Ar でも)
+        Assert.Contains("massU is not model.massU", Corrupt(EditJson(json, n => n["export"]!["extxyz"]!["massU"] = 40)));
+        Assert.Contains("massU is not model.massU", Corrupt(EditJson(json, n => n["export"]!["extxyz"]!["massU"] = -1)));
+        Assert.Contains("plan.timeStepFs does not follow", Corrupt(EditJson(json, n => n["model"]!["massU"] = 40)));
+        // 261217Cl 追加 (I51-P P247): 計画の換算値・模型・定数・乱数の種・観測の条件・必須の節
+        Assert.Contains("plan.lowTemperatureK does not follow", Corrupt(EditJson(json, n => n["plan"]!["lowTemperature"] = source.Plan.LowTemperature * 1.25)));
+        Assert.Contains("plan.timeStepFs does not follow", Corrupt(EditJson(json, n => n["plan"]!["timeStep"] = source.Plan.TimeStep * 1.5)));
+        Assert.Contains("plan.latticeConstantA does not follow", Corrupt(EditJson(json, n => n["model"]!["sigmaA"] = 3.406)));
+        Assert.Contains("not a valid plan", Corrupt(EditJson(json, n => n["plan"]!["highTemperature"] = source.Plan.LowTemperature)));
+        Assert.Contains("not a valid plan", Corrupt(EditJson(json, n => n["observation"]!["pairIds"] = new JsonArray(1, 1))));
+        Assert.Contains("pairIds", Corrupt(EditJson(json, n => n["observation"]!["pairIds"] = new JsonArray(1, 257))));
+        Assert.Contains("pairIds", Corrupt(EditJson(json, n => n["observation"]!["pairIds"] = new JsonArray(1))));
+        Assert.Contains("pairIds", Corrupt(EditJson(json, n => n["observation"]!["pairIds"] = new JsonArray(0, 2))));
+        Assert.Contains("configurationFramesPerSegment", Corrupt(EditJson(json, n => n["observation"]!["configurationBudgetBytes"] = 2 * Budget(64))));
+        Assert.Contains("random.seed", Corrupt(EditJson(json, n => n["random"]!["seed"] = "0" + source.Plan.Seed.ToString(CultureInfo.InvariantCulture))));
+        Assert.Contains("random.seed", Corrupt(EditJson(json, n => n["random"]!["seed"] = "-1")));
+        Assert.Contains("algorithmVersion", Corrupt(EditJson(json, n => n["model"]!["algorithmVersion"] = 0)));
+        Assert.Contains("algorithmVersion", Corrupt(EditJson(json, n => n["random"]!["algorithmVersion"] = 0)));
+        Assert.Contains("plan.highTemperatureK does not follow", Corrupt(EditJson(json, n => n["plan"]!["highTemperatureK"] = Math.BitIncrement(source.Plan.HighTemperatureK))));
+        Assert.Contains("plan.latticeConstantA does not follow", Corrupt(EditJson(json, n => n["plan"]!["latticeConstantA"] = Math.BitIncrement(source.Plan.LatticeConstantA))));
+        Assert.Contains("are out of order", Corrupt(EditJson(json, n => n["run"]!["lastObservedStep"] = 89)));
+        foreach (var section in (string[])["model", "random", "constants", "observation", "results"])
+            Assert.Contains($"has no {section}", Corrupt(EditJson(json, n => n.AsObject().Remove(section))));
+        Assert.Throws<NotSupportedException>(() => TrajectoryManifestReader.Read(new MemoryStream(EditJson(json, n =>
+            n["constants"]!["boltzmannEvPerK"] = Math.BitIncrement(PhysicalConstants.BoltzmannEvPerK)))));
+        Assert.Throws<NotSupportedException>(() => TrajectoryManifestReader.Read(new MemoryStream(EditJson(json, n => n["constants"]!["codata"] = "CODATA 2018"))));
+        // 261217Cl 追加 (I51-D D290・D291・I51-P P248): 窓の件数・世代・重なり・捕捉の上限・標本数・ā・最後の歩・実行の歩の順 (D265: 窓は b 0・7・45・52、終わり 7・45・52・90)
+        Assert.Contains("keeps 5 frames", Corrupt(EditJson(json, n => n["segments"]![1]!["throughStep"] = 52)));
+        Assert.Contains("high_equilibration has base 45", Corrupt(EditJson(json, n => n["segments"]![1]!["throughStep"] = 48)));
+        Assert.Contains("capture limit 90", Corrupt(EditJson(json, n => n["segments"]![3]!["throughStep"] = 94)));
+        Assert.Contains("at generation 1", Corrupt(EditJson(json, n => n["segments"]![1]!["generation"] = 1)));
+        Assert.Contains("at generation -1", Corrupt(EditJson(json, n => n["segments"]![1]!["generation"] = -1)));
+        Assert.Contains("-1 thermodynamic", Corrupt(EditJson(json, n => n["segments"]![1]!["thermodynamicSamples"] = -1)));
+        Assert.Contains("-1 structural", Corrupt(EditJson(json, n => n["segments"]![1]!["structuralSamples"] = -1)));
+        Assert.Contains("mean lattice constant null", Corrupt(EditJson(json, n => n["segments"]![1]!["meanLatticeConstantA"] = null)));
+        Assert.Contains("mean lattice constant 0", Corrupt(EditJson(json, n => n["segments"]![1]!["meanLatticeConstantA"] = 0)));
+        Assert.Contains("export.lastStep", Corrupt(EditJson(json, n => n["export"]!["lastStep"] = 0)));
+        Assert.Contains("capture limit none", Corrupt(EditJson(json, n => n["run"]!["throughStep"] = null)));
+        Assert.Contains("capture limit 6", Corrupt(EditJson(json, n => n["run"]!["throughStep"] = 6)));
+        Assert.Contains("run.completedStep", Corrupt(EditJson(json, n => n["run"]!["completedStep"] = 80)));
+        Assert.Contains("keeps 123", Corrupt(EditJson(earlyJson, n => n["segments"]![3]!["retained"] = 123)));
+        Assert.Contains("keeps 2 frames", Corrupt(EditJson(earlyJson, n =>
+        {
+            n["segments"]![3]!["generation"] = 1;
+            n["segments"]![3]!["effectiveStride"] = 14;
+            n["segments"]![3]!["retained"] = 2;
+        })));
+        Assert.Contains("strides 4611686018427387904", Corrupt(EditJson(earlyJson, n =>
+        {
+            n["segments"]![0]!["initialStride"] = 1L << 62;
+            n["segments"]![0]!["effectiveStride"] = 1L << 62;
+        })));
+        // 捕捉の上限ちょうど (歩 52) から始まる 0 件の窓は捕捉に入らない (TrajectoryExportSource と同じ。件数・番号・最後の歩は整合させても)
+        Assert.Contains("has base 52, through 52", Corrupt(EditJson(json, n =>
+        {
+            n["run"]!["throughStep"] = 52;
+            var s = n["segments"]![3]!;
+            (s["throughStep"], s["retained"], s["written"]) = (52, 0, 0);
+            s["firstFrame"] = null;
+            s["lastFrame"] = null;
+            s["firstStep"] = null;
+            s["lastStep"] = null;
+            (n["export"]!["frameCount"], n["export"]!["lastStep"]) = (8, 52);
+        })));
+        // 世代 40 の実効の間隔 7·2^40 は形として正しく (Int128 で求める)、件数で拒む
+        Assert.Contains("keeps 5 frames", Corrupt(EditJson(json, n =>
+        {
+            (n["segments"]![1]!["generation"], n["segments"]![1]!["effectiveStride"]) = (40, 7L << 40);
+        })));
+        Assert.Contains("A result of the manifest is not an object", Corrupt(EditJson(json, n => n["results"] = new JsonArray(1))));
+        // 261217Cl 追加 (I51-D D292・I51-P P251): 不正な UTF-8 と孤立したサロゲート (未知の項目・キーでも)
+        Assert.Contains("not valid UTF-8", Corrupt([.. json[..1], .. "\n  \"x\": \""u8, 0xFF, .. "\","u8, .. json[1..]]));
+        Assert.Contains("not valid Unicode", Corrupt(Replace(json, "\"format\": \"ReciPro", "\"x\": \"\\uD800\",\n  \"format\": \"ReciPro")));
+        Assert.Contains("not valid Unicode", Corrupt(Replace(json, "\"format\": \"ReciPro", "\"\\uDC00\": 1,\n  \"format\": \"ReciPro")));
+
         var frames = SplitFrames(Encoding.ASCII.GetString(bytes));
         Assert.Throws<ExtxyzFormatException>(() => Pair(Encoding.ASCII.GetBytes(Join(frames.Take(12))), json));
     }
@@ -349,6 +454,11 @@ public partial class TrajectoryExportTests
         public Action<string>? OnCreate { get; init; }
         public List<string> Deleted { get; } = [];
         public List<string> CreatedPaths { get; } = [];
+        public Action<string, string>? BeforeMove { get; init; }
+        public List<(string From, string To)> Moved { get; } = [];
+        public bool FailRead { get; init; }
+
+        public override bool HasContent(string path, long bytes, byte[] sha256) => FailRead ? throw new IOException("Injected read failure.") : base.HasContent(path, bytes, sha256);
         public int Created { get; private set; }
 
         /// <summary>Fail はコンマで区切って複数を指定できる (例: "write:json,dispose:json")</summary>
@@ -374,8 +484,10 @@ public partial class TrajectoryExportTests
 
         public override void Move(string from, string to)
         {
+            BeforeMove?.Invoke(from, to);
             if (Fails("move:" + Kind(to))) throw new IOException("Injected move failure.");
             base.Move(from, to);
+            Moved.Add((from, to));
         }
 
         public override void Delete(string path)
@@ -435,6 +547,7 @@ public partial class TrajectoryExportTests
             Assert.Equal(json, File.ReadAllBytes(j));
             Assert.Equal(["run.extxyz", "run.json"], Names());
             Assert.Equal(ExportA, TrajectoryExportFiles.Verify(x, j).ExportId);
+            Assert.True(Assert.Throws<TrajectoryManifestException>(() => TrajectoryExportFiles.Verify(x, j, maxManifestBytes: json.Length - 1)).ExceedsLimit); // 261217Cl 追加 (I51-D D293)
 
             Assert.Throws<IOException>(() => TrajectoryExportFiles.Publish(layout, Path.Combine(dir, "other.extxyz"), j, Created));
             Assert.Throws<IOException>(() => TrajectoryExportFiles.Publish(layout, x, Path.Combine(dir, "other.json"), Created));
@@ -459,7 +572,10 @@ public partial class TrajectoryExportTests
                 Assert.StartsWith($"Injected {message}", e.Message);
                 Assert.Equal(["run.extxyz", "run.json"], Names());
                 Assert.Equal(deleted, files.Deleted.Count);
-                Assert.Equal(fail == "move:json", files.Deleted.Contains(Path.Combine(dir, "f.extxyz")));
+                //Assert.Equal(fail == "move:json", files.Deleted.Contains(Path.Combine(dir, "f.extxyz"))); // 261217Cl 変更前 (I51)
+                // 261217Cl 変更 (I51-D D288): JSON の公開に失敗したら、公開した extxyz は自分専用の名前へ移してから消す (公開した名前では消さない)
+                Assert.Equal(fail == "move:json", files.Moved.Any(m => m.From == Path.Combine(dir, "f.extxyz")));
+                Assert.DoesNotContain(Path.Combine(dir, "f.extxyz"), files.Deleted);
             }
             using (var cancel = new CancellationTokenSource())
             {
@@ -469,9 +585,17 @@ public partial class TrajectoryExportTests
                 Assert.Equal(2, cancelling.Deleted.Count);
             }
             var stubborn = new InjectedFiles { Fail = "move:json", FailDelete = true };
-            Assert.StartsWith("Injected move", Assert.Throws<IOException>(() => TrajectoryExportFiles.Publish(layout, Path.Combine(dir, "g.extxyz"), Path.Combine(dir, "g.json"), Created,
-                files: stubborn)).Message);
-            Assert.Contains(Path.Combine(dir, "g.extxyz"), stubborn.Deleted);
+            //Assert.StartsWith("Injected move", Assert.Throws<IOException>(() => TrajectoryExportFiles.Publish(layout, Path.Combine(dir, "g.extxyz"), Path.Combine(dir, "g.json"), Created, // 261217Cl 変更前 (I51)
+            //    files: stubborn)).Message);
+            //Assert.Contains(Path.Combine(dir, "g.extxyz"), stubborn.Deleted);
+            // 261217Cl 変更 (I51-D D288): 消せなかった 2 つ (JSON の一時ファイルと、自分専用の名前へ移した extxyz) は例外の Data で知らせる
+            var stubbornError = Assert.Throws<IOException>(() => TrajectoryExportFiles.Publish(layout, Path.Combine(dir, "g.extxyz"), Path.Combine(dir, "g.json"), Created,
+                files: stubborn));
+            Assert.StartsWith("Injected move", stubbornError.Message);
+            var left = Assert.IsType<string[]>(stubbornError.Data[TrajectoryExportFiles.LeftPathsKey]);
+            Assert.Equal(2, left.Length);
+            Assert.All(left, p => Assert.True(File.Exists(p)));
+            Assert.DoesNotContain(Path.Combine(dir, "g.extxyz"), stubborn.Deleted);
 
             // 変異試験で足した (A2a-2): 始める前の取り消しは何も作らない。公開先の名前のフォルダも既にある名前。一時ファイルは公開先と同じフォルダの . で始まる名前
             using (var cancelled = new CancellationTokenSource())
@@ -491,6 +615,94 @@ public partial class TrajectoryExportTests
             Assert.All(tracking.CreatedPaths, p => Assert.Equal(dir, Path.GetDirectoryName(p)));
             Assert.Equal([".t.extxyz.", ".t.json."], tracking.CreatedPaths.Select(p => Path.GetFileName(p)[..^36]));
             Assert.Equal(bytes, File.ReadAllBytes(Path.Combine(dir, "t.extxyz")));
+
+            // 261217Cl 追加 (I51-D D288・I51-P P250): JSON の公開の直前に、別の処理が公開した extxyz を別の名前へ移し、同じ名前に別のファイルを置いた。
+            // 取り下げはそのファイルを消さない (中身が違うので元の名前へ戻す)。自分の extxyz は移された先に残る
+            var race = Directory.CreateDirectory(Path.Combine(dir, "race")).FullName;
+            // 割り込んだファイルは自分の extxyz と同じ長さで中身が 1 バイト違う (長さでなく SHA-256 で見分ける)
+            var (raceExtxyz, raceJson, moved) = (Path.Combine(race, "r.extxyz"), Path.Combine(race, "r.json"), Path.Combine(race, "own.moved"));
+            var intruder = (byte[])bytes.Clone();
+            intruder[0] ^= 1;
+            var intruding = new InjectedFiles
+            {
+                Fail = "move:json",
+                BeforeMove = (_, to) =>
+                {
+                    if (to != raceJson) return;
+                    File.Move(raceExtxyz, moved);
+                    File.WriteAllBytes(raceExtxyz, intruder);
+                },
+            };
+            Assert.StartsWith("Injected move", Assert.Throws<IOException>(() => TrajectoryExportFiles.Publish(layout, raceExtxyz, raceJson, Created, files: intruding)).Message);
+            Assert.Equal(intruder, File.ReadAllBytes(raceExtxyz));
+            Assert.Equal(bytes, File.ReadAllBytes(moved));
+            Assert.Equal(["own.moved", "r.extxyz"], Directory.GetFiles(race).Select(f => Path.GetFileName(f)).Order(StringComparer.Ordinal));
+
+            // 取り下げで割り込んだファイルを元の名前へ戻せない: そのファイルは自分専用の名前に残り、Data で知らせる
+            var back = Directory.CreateDirectory(Path.Combine(dir, "back")).FullName;
+            var (backExtxyz, backJson) = (Path.Combine(back, "b.extxyz"), Path.Combine(back, "b.json"));
+            var intruded = false;
+            var unreturned = new InjectedFiles
+            {
+                Fail = "move:json",
+                BeforeMove = (_, to) =>
+                {
+                    if (to == backJson)
+                    {
+                        File.Move(backExtxyz, Path.Combine(back, "own.moved"));
+                        File.WriteAllBytes(backExtxyz, intruder);
+                        intruded = true;
+                    }
+                    else if (intruded && to == backExtxyz) throw new IOException("Injected move-back failure.");
+                },
+            };
+            var backError = Assert.Throws<IOException>(() => TrajectoryExportFiles.Publish(layout, backExtxyz, backJson, Created, files: unreturned));
+            var backLeft = Assert.Single(Assert.IsType<string[]>(backError.Data[TrajectoryExportFiles.LeftPathsKey]));
+            Assert.Equal(intruder, File.ReadAllBytes(backLeft));
+            Assert.False(File.Exists(backExtxyz));
+            Assert.Equal(bytes, File.ReadAllBytes(Path.Combine(back, "own.moved")));
+
+            // 取り下げで公開した extxyz を自分専用の名前へ移せない: 消さずに残し、Data で知らせる (JSON の一時ファイルは消す)
+            var stuckDir = Directory.CreateDirectory(Path.Combine(dir, "stuck")).FullName;
+            var stuckExtxyz = Path.Combine(stuckDir, "s.extxyz");
+            var stuck = new InjectedFiles
+            {
+                Fail = "move:json",
+                BeforeMove = (from, _) =>
+                {
+                    if (from == stuckExtxyz) throw new IOException("Injected move-aside failure.");
+                },
+            };
+            var stuckError = Assert.Throws<IOException>(() => TrajectoryExportFiles.Publish(layout, stuckExtxyz, Path.Combine(stuckDir, "s.json"), Created, files: stuck));
+            Assert.StartsWith("Injected move", stuckError.Message);
+            Assert.Equal([stuckExtxyz], Assert.IsType<string[]>(stuckError.Data[TrajectoryExportFiles.LeftPathsKey]));
+            Assert.Equal(["s.extxyz"], Directory.GetFiles(stuckDir).Select(f => Path.GetFileName(f)));
+
+            // 取り下げで移したファイルを読めない (自分のものか分からない): 消さずに自分専用の名前に残し、Data で知らせる
+            var unreadDir = Directory.CreateDirectory(Path.Combine(dir, "unread")).FullName;
+            var unread = new InjectedFiles { Fail = "move:json", FailRead = true };
+            var unreadError = Assert.Throws<IOException>(() => TrajectoryExportFiles.Publish(layout, Path.Combine(unreadDir, "u.extxyz"), Path.Combine(unreadDir, "u.json"), Created,
+                files: unread));
+            var unreadLeft = Assert.Single(Assert.IsType<string[]>(unreadError.Data[TrajectoryExportFiles.LeftPathsKey]));
+            Assert.EndsWith(".tmp", unreadLeft);
+            Assert.Equal(bytes, File.ReadAllBytes(unreadLeft));
+            Assert.Equal([Path.GetFileName(unreadLeft)], Directory.GetFiles(unreadDir).Select(f => Path.GetFileName(f)));
+
+            // 261217Cl 追加 (I51-D D296): 230 文字の名前 (一時ファイルの名前は公開先の名前の先頭 64 文字まで)
+            var longName = new string('n', 230);
+            TrajectoryExportFiles.Publish(layout, Path.Combine(dir, longName + ".extxyz"), Path.Combine(dir, longName + ".json"), Created);
+            Assert.Equal(bytes, File.ReadAllBytes(Path.Combine(dir, longName + ".extxyz")));
+            // 切る位置がサロゲートの対の間なら 1 文字手前で切る (一時ファイルの名前に孤立したサロゲートを作らない)
+            var surrogateName = new string('s', 63) + "\U0001F600x";
+            var named = new InjectedFiles();
+            TrajectoryExportFiles.Publish(layout, Path.Combine(dir, surrogateName + ".extxyz"), Path.Combine(dir, surrogateName + ".json"), Created, files: named);
+            var strict = new UTF8Encoding(false, throwOnInvalidBytes: true);
+            Assert.Equal(2, named.CreatedPaths.Count);
+            Assert.All(named.CreatedPaths, p =>
+            {
+                strict.GetByteCount(p);
+                Assert.StartsWith("." + new string('s', 63) + ".", Path.GetFileName(p));
+            });
         }
         finally
         {
@@ -591,6 +803,64 @@ public partial class TrajectoryExportTests
         Assert.Null(Pair(bareBytes, bareJson).ExtxyzFileName);
     }
 
+    /// <summary>261217Cl 追加 (I51-D D290・I51-P P248): 間引いた窓 (配置の間隔 1・上限 64 枚、平衡化 10 歩・統計 150 歩 → 統計の窓は世代 2・実効の間隔 4・37 枚) の JSON は、
+    /// 件数の式 ⌊(終わり − b)/実効⌋ と最小の世代を満たし、照合が通る</summary>
+    [Fact]
+    public void ManifestOfThinnedWindows()
+    {
+        var plan = new StandardHeatingPlan(cellsPerEdge: 4, equilibrationSteps: 10, statisticsSteps: 150, extensionSteps: 11);
+        var observation = new ObservationPlan(4, configurationStride: 1, configurationBudgetBytes: Budget(64));
+        var x = new HeatingExperiment(plan, runId: RunA, observation: observation);
+        RunToCompletion(x);
+        var layout = TrajectoryExportLayout.Create(TrajectoryExportSource.Capture(x), exportId: ExportA);
+        var (bytes, result) = Write(layout);
+        var json = Manifest(layout, result);
+        using (var document = JsonDocument.Parse(json))
+            Assert.Equal(["0 1 10", "2 4 37", "0 1 10", "2 4 37"], document.RootElement.GetProperty("segments").EnumerateArray().Select(s =>
+                $"{s.GetProperty("generation").GetInt32()} {s.GetProperty("effectiveStride").GetInt64()} {s.GetProperty("retained").GetInt32()}"));
+        Pair(bytes, json);
+        // 世代 0 のまま上限 K = 64 を超えて保持した窓は拒む (件数の式は満たしても)
+        Assert.Contains("keeps 150 frames; from base 10 through 160 at stride 1 the window holds 150, at most 64", Corrupt(EditJson(json, n =>
+        {
+            var s = n["segments"]![1]!;
+            (s["generation"], s["effectiveStride"], s["retained"], s["written"]) = (0, 1, 150, 150);
+        })));
+        // 世代 1 で 64 歩の窓 (32 枚) は、世代 0 でもちょうど K = 64 枚に収まるので最小の世代でない
+        Assert.Contains("keeps 32 frames", Corrupt(EditJson(json, n =>
+        {
+            var s = n["segments"]![1]!;
+            (s["throughStep"], s["generation"], s["effectiveStride"], s["retained"], s["written"]) = (74, 1, 2, 32, 32);
+        })));
+    }
+
+    /// <summary>261217Cl 追加 (I51-D D293・D294): 最初の書き込みが失敗し Flush も失敗する Stream では、最初の書き込みの失敗が出る (閉じる時の Flush の失敗に置き換わらない)。
+    /// 取り消した書き出しは何も書かない</summary>
+    [Fact]
+    public void ManifestWriterKeepsTheFirstFailure()
+    {
+        var (_, _, layout, _, result, _) = Completed();
+        Assert.Equal("write", Assert.Throws<IOException>(() => TrajectoryManifestWriter.Write(new FailingStream(), layout, result, Created)).Message);
+        var output = new MemoryStream();
+        Assert.Throws<OperationCanceledException>(() => TrajectoryManifestWriter.Write(output, layout, result, Created, cancellation: new CancellationToken(true)));
+        Assert.Equal(0, output.Length);
+    }
+
+    /// <summary>最初の書き込みだけが失敗し、Flush は毎回失敗する</summary>
+    sealed class FailingStream : MemoryStream
+    {
+        int writes;
+
+        public override void Write(byte[] buffer, int offset, int count) => Write(buffer.AsSpan(offset, count));
+
+        public override void Write(ReadOnlySpan<byte> buffer)
+        {
+            if (writes++ == 0) throw new IOException("write");
+            base.Write(buffer);
+        }
+
+        public override void Flush() => throw new IOException("flush");
+    }
+
     /// <summary>I48-P P230・I49-P P239: Ar 以外の尺度 (Ne) の書き出しの JSON は元素 Ne・質量 20.1797 u・質量の列あり。照合は通り、JSON の質量が 1 ulp 違えば食い違い</summary>
     [Fact]
     public void ManifestOfAnotherElementGivesTheMassColumn()
@@ -604,8 +874,18 @@ public partial class TrajectoryExportTests
         Assert.Equal(("Ne", true, BitConverter.DoubleToInt64Bits(20.1797)), (extxyz.GetProperty("species").GetString(), extxyz.GetProperty("massesWritten").GetBoolean(),
             DoubleBits(extxyz.GetProperty("massU"))));
         Assert.Equal(("Ne", true), (Pair(bytes, json).Species, Pair(bytes, json).MassesWritten));
-        Assert.Contains("mass column", Mismatch(bytes, EditJson(json, n => n["export"]!["extxyz"]!["massU"] = Math.BitIncrement(20.1797))));
-        Assert.Contains("mass column", Mismatch(bytes, EditJson(json, n => n["export"]!["extxyz"]!["massesWritten"] = false)));
+        //Assert.Contains("mass column", Mismatch(bytes, EditJson(json, n => n["export"]!["extxyz"]!["massU"] = Math.BitIncrement(20.1797)))); // 261217Cl 変更前 (I51)
+        //Assert.Contains("mass column", Mismatch(bytes, EditJson(json, n => n["export"]!["extxyz"]!["massesWritten"] = false))); // 261217Cl 変更前 (I51)
+        // 261217Cl 変更 (I51-D D289・I51-P P246): JSON の質量と質量の列の有無の書き換えは読み手が拒む。照合の質量の検査は extxyz の質量の列を 1 ulp 上げて
+        // (JSON の質量は計画の刻みにも効くので、JSON の側だけでは整合を保って食い違わせられない)
+        Assert.Contains("massU is not model.massU", Mismatch(bytes, EditJson(json, n => n["export"]!["extxyz"]!["massU"] = Math.BitIncrement(20.1797))));
+        Assert.Contains("massesWritten", Mismatch(bytes, EditJson(json, n => n["export"]!["extxyz"]!["massesWritten"] = false)));
+        foreach (var symbol in (string[])["ne", "Xx", ""])
+            Assert.Contains($"species '{symbol}' is not an element symbol", Mismatch(bytes, EditJson(json, n => n["export"]!["extxyz"]!["species"] = symbol)));
+        var text = Encoding.ASCII.GetString(bytes);
+        var mass = $" {20.1797.ToString(CultureInfo.InvariantCulture)}\n";
+        Assert.Contains(mass, text);
+        Assert.Contains("mass column", Mismatch(Encoding.ASCII.GetBytes(text.Replace(mass, $" {Math.BitIncrement(20.1797).ToString(CultureInfo.InvariantCulture)}\n")), json));
         Assert.Contains("elements", Mismatch(bytes, EditJson(json, n => n["export"]!["extxyz"]!["species"] = "Ar")));
     }
 

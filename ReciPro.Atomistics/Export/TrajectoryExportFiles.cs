@@ -1,3 +1,5 @@
+using System.Security.Cryptography;
+
 namespace ReciPro.Atomistics.Export;
 
 /// <summary>261217Cl 追加 (A2a-2): 公開した 2 つのファイル (完全なパス)・extxyz の書き出しの結果・JSON のバイト数・作成の時刻 (UTC)</summary>
@@ -27,6 +29,13 @@ internal class TrajectoryFileOperations
 
     /// <summary>261217Cl 追加: 消す (無ければ何もしない)</summary>
     public virtual void Delete(string path) => File.Delete(path);
+
+    /// <summary>261217Cl 追加 (I51-D D288・I51-P P250): path の中身が bytes バイトで、SHA-256 が sha256 か</summary>
+    public virtual bool HasContent(string path, long bytes, byte[] sha256)
+    {
+        using var stream = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.Read, 1 << 16);
+        return stream.Length == bytes && SHA256.HashData(stream).AsSpan().SequenceEqual(sha256);
+    }
 }
 
 /// <summary>261217Cl 追加 (A2a-2、設計書 §8.12「A2」の 2 ファイルの公開、codex2 I48-D D260・I48-P P234・I49-D §5): extxyz と付属 JSON を 2 つのファイルとして公開する。
@@ -35,9 +44,16 @@ internal class TrajectoryFileOperations
 /// それぞれの公開先と同じフォルダに自分専用の一時ファイル (新規に作る) へ extxyz・JSON の順に書き、記憶装置まで出して閉じる (Flush・Dispose の失敗も公開の失敗) →
 /// 公開の直前に取り消しを確かめる → extxyz・JSON の順に名前を変える (移動先があれば上書きせずに失敗)。公開の途中で取り消しは見ない。
 /// 失敗・取り消しでは、自分が作った一時ファイルと、自分が公開した extxyz (JSON の公開に失敗したとき) だけを消して、元の例外を出す (片付けの I/O の失敗は元の例外を隠さない)。
-/// 2 つの名前の変更の間に、extxyz だけが見える短い時間がある (付属 JSON の無い extxyz は照合なしの単独の読み込みになる)</summary>
+/// 2 つの名前の変更の間に、extxyz だけが見える短い時間がある (付属 JSON の無い extxyz は照合なしの単独の読み込みになる)。
+/// 261217Cl 追加 (I51-D D288・I51-P P250): 公開した extxyz は名前だけを根拠に消さない (公開の後に別の処理が入れ替えたファイルを消しうる)。自分専用の名前へ移してから
+/// 中身 (長さと SHA-256。ExportId を含むので自分の書き出しに固有) を確かめ、自分のものなら消し、違えば元の名前へ戻す。消せなかった・戻せなかったパスは
+/// 元の例外の Data[<see cref="LeftPathsKey"/>] (string[]) で知らせる。外の処理が公開の途中の名前を変える場合は、自分の extxyz がその名前で残りうる (保証しない)。
+/// 記憶装置へ出すのはファイルの中身だけで、名前の変更 (フォルダの項目) の永続性は保証しない。一時ファイルの名前は公開先の名前の先頭 64 文字まで (I51-D D296)</summary>
 internal static class TrajectoryExportFiles
 {
+    /// <summary>261217Cl 追加 (I51-D D288): 片付けで消せなかった・戻せなかったパス (string[]) を載せる、元の例外の Data のキー</summary>
+    public const string LeftPathsKey = "ReciPro.Atomistics.Export.LeftPaths";
+
     /// <summary>261217Cl 追加: layout を extxyzPath と manifestPath (違うパス) に公開する。createdUtc は JSON の作成の時刻 (null なら書き終えた時の UTC)。
     /// files は試験が失敗を差し込むため (null なら実際のファイル)</summary>
     public static TrajectoryExportPublished Publish(TrajectoryExportLayout layout, string extxyzPath, string manifestPath, DateTimeOffset? createdUtc = null,
@@ -53,41 +69,111 @@ internal static class TrajectoryExportFiles
         foreach (var path in (string[])[extxyz, manifest])
             if (files.Exists(path)) throw new IOException($"'{path}' already exists; the export does not overwrite it.");
         cancellation.ThrowIfCancellationRequested();
-        var temporary = new List<string>();
-        string? published = null;
+        //var temporary = new List<string>(); // 261217Cl 変更前 (I51)
+        //string? published = null; // 261217Cl 変更前 (I51)
+        // 261217Cl 変更 (I51-D D288・D295): 片付けの一覧は先に容量を確保し (作った直後の Add で確保に失敗しない)、公開した extxyz は中身を確かめて取り下げる
+        var (temporary, left) = (new List<string>(2), new List<string>(4));
+        string? publishedExtxyz = null;
+        ExtxyzWriteResult? result = null;
         try
         {
             var extxyzTemporary = Temporary(extxyz);
-            var result = WriteFile(files, extxyzTemporary, temporary, s => ExtxyzWriter.Write(s, layout, cancellation));
+            result = WriteFile(files, extxyzTemporary, temporary, s => ExtxyzWriter.Write(s, layout, cancellation));
             var created = (createdUtc ?? DateTimeOffset.UtcNow).UtcDateTime;
             var manifestTemporary = Temporary(manifest);
-            var manifestBytes = WriteFile(files, manifestTemporary, temporary, s => TrajectoryManifestWriter.Write(s, layout, result, created, Path.GetFileName(extxyz)));
+            var extxyzResult = result;
+            //var manifestBytes = WriteFile(files, manifestTemporary, temporary, s => TrajectoryManifestWriter.Write(s, layout, result, created, Path.GetFileName(extxyz))); // 261217Cl 変更前 (I51)
+            var manifestBytes = WriteFile(files, manifestTemporary, temporary, s => TrajectoryManifestWriter.Write(s, layout, extxyzResult, created, Path.GetFileName(extxyz), cancellation));
+            var published = new TrajectoryExportPublished(extxyz, manifest, result, manifestBytes, created); // 261217Cl 追加 (I51-D D295): 確定の後に確保しない
             cancellation.ThrowIfCancellationRequested();
             files.Move(extxyzTemporary, extxyz);
             temporary.Remove(extxyzTemporary);
-            published = extxyz;
+            publishedExtxyz = extxyz;
             files.Move(manifestTemporary, manifest);
             temporary.Remove(manifestTemporary);
-            return new TrajectoryExportPublished(extxyz, manifest, result, manifestBytes, created);
+            //return new TrajectoryExportPublished(extxyz, manifest, result, manifestBytes, created); // 261217Cl 変更前 (I51)
+            return published;
         }
-        catch
+        catch (Exception e)
         {
-            foreach (var path in temporary) TryDelete(files, path);
-            if (published is not null) TryDelete(files, published);
+            //foreach (var path in temporary) TryDelete(files, path); // 261217Cl 変更前 (I51)
+            //if (published is not null) TryDelete(files, published); // 261217Cl 変更前 (I51)
+            foreach (var path in temporary)
+                if (!TryDelete(files, path)) left.Add(path);
+            if (publishedExtxyz is not null) Withdraw(files, publishedExtxyz, result!, left);
+            if (left.Count > 0)
+            {
+                try
+                {
+                    e.Data[LeftPathsKey] = left.ToArray();
+                }
+                catch (Exception)
+                {
+                }
+            }
             throw;
         }
     }
 
-    /// <summary>261217Cl 追加: 2 つのファイルを照合する (<see cref="TrajectoryPairVerifier.Verify"/>)</summary>
-    public static TrajectoryManifest Verify(string extxyzPath, string manifestPath, ExtxyzReadLimits? limits = null, CancellationToken cancellation = default)
+    /// <summary>261217Cl 追加 (I51-D D288・I51-P P250): 公開した extxyz を取り下げる。自分専用の名前へ移してから中身 (長さと SHA-256) を確かめ、自分のものなら消し、
+    /// 違えば元の名前へ戻す (上書きしない)。移せない・確かめられない・消せない・戻せないものは left に足す</summary>
+    static void Withdraw(TrajectoryFileOperations files, string published, ExtxyzWriteResult result, List<string> left)
+    {
+        var aside = Temporary(published);
+        try
+        {
+            files.Move(published, aside);
+        }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException)
+        {
+            left.Add(published);
+            return;
+        }
+        bool ours;
+        try
+        {
+            ours = files.HasContent(aside, result.Bytes, result.Sha256);
+        }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException)
+        {
+            left.Add(aside);
+            return;
+        }
+        if (ours)
+        {
+            if (!TryDelete(files, aside)) left.Add(aside);
+            return;
+        }
+        try
+        {
+            files.Move(aside, published);
+        }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException)
+        {
+            left.Add(aside);
+        }
+    }
+
+    /// <summary>261217Cl 追加: 2 つのファイルを照合する (<see cref="TrajectoryPairVerifier.Verify"/>)。261217Cl 変更 (I51-D D293): JSON の大きさの上限を渡せる</summary>
+    //public static TrajectoryManifest Verify(string extxyzPath, string manifestPath, ExtxyzReadLimits? limits = null, CancellationToken cancellation = default) // 261217Cl 変更前 (I51)
+    public static TrajectoryManifest Verify(string extxyzPath, string manifestPath, ExtxyzReadLimits? limits = null, CancellationToken cancellation = default,
+        int maxManifestBytes = TrajectoryManifestReader.DefaultMaxBytes)
     {
         using var extxyz = new FileStream(extxyzPath, FileMode.Open, FileAccess.Read, FileShare.Read, 1 << 16);
         using var manifest = new FileStream(manifestPath, FileMode.Open, FileAccess.Read, FileShare.Read);
-        return TrajectoryPairVerifier.Verify(extxyz, manifest, limits, cancellation);
+        //return TrajectoryPairVerifier.Verify(extxyz, manifest, limits, cancellation); // 261217Cl 変更前 (I51)
+        return TrajectoryPairVerifier.Verify(extxyz, manifest, limits, cancellation, maxManifestBytes);
     }
 
-    /// <summary>公開先と同じフォルダの自分専用の一時ファイルの名前 (隠しの印の . で始め、公開先の名前と乱数を含める)</summary>
-    static string Temporary(string target) => Path.Combine(Path.GetDirectoryName(target)!, $".{Path.GetFileName(target)}.{Guid.NewGuid():N}.tmp");
+    /// <summary>公開先と同じフォルダの自分専用の一時ファイルの名前 (隠しの印の . で始め、公開先の名前と乱数を含める)。
+    /// 261217Cl 変更 (I51-D D296): 公開先の名前は先頭 64 文字まで (長い名前に 38 文字を足すと、名前の長さの上限 255 を超えた)</summary>
+    //static string Temporary(string target) => Path.Combine(Path.GetDirectoryName(target)!, $".{Path.GetFileName(target)}.{Guid.NewGuid():N}.tmp"); // 261217Cl 変更前 (I51)
+    static string Temporary(string target)
+    {
+        var name = Path.GetFileName(target);
+        if (name.Length > 64) name = name[..(char.IsHighSurrogate(name[63]) ? 63 : 64)];
+        return Path.Combine(Path.GetDirectoryName(target)!, $".{name}.{Guid.NewGuid():N}.tmp");
+    }
 
     /// <summary>新しいファイルを作って write で書き、記憶装置まで出して閉じる (作れたら temporary に足す。書く・出す・閉じるのどの失敗も例外)</summary>
     static T WriteFile<T>(TrajectoryFileOperations files, string path, List<string> temporary, Func<Stream, T> write)
@@ -115,14 +201,18 @@ internal static class TrajectoryExportFiles
         return value;
     }
 
-    static void TryDelete(TrajectoryFileOperations files, string path)
+    /// <summary>261217Cl 変更 (I51-D D288): 消せたかを返す</summary>
+    //static void TryDelete(TrajectoryFileOperations files, string path) // 261217Cl 変更前 (I51)
+    static bool TryDelete(TrajectoryFileOperations files, string path)
     {
         try
         {
             files.Delete(path);
+            return true;
         }
         catch (Exception e) when (e is IOException or UnauthorizedAccessException)
         {
+            return false;
         }
     }
 }

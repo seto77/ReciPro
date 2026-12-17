@@ -2,6 +2,7 @@ using System.Globalization;
 using System.Runtime.InteropServices;
 using System.Security.Cryptography;
 using System.Text.Json;
+using System.Text.Unicode;
 using ReciPro.Atomistics.Dynamics;
 using ReciPro.Atomistics.Model;
 using ReciPro.Atomistics.Numerics;
@@ -11,10 +12,14 @@ namespace ReciPro.Atomistics.Export;
 
 /// <summary>261217Cl 追加 (A2a-2、設計書 §8.12「A2」、codex2 I48-P P233・I48-D D267〜D269): 付属 JSON の破損 (書式・値・内部の整合) と、extxyz との食い違い。
 /// 未対応の版は NotSupportedException、extxyz の破損は <see cref="ExtxyzFormatException"/> (どちらもこの型にしない)</summary>
-internal sealed class TrajectoryManifestException(string reason) : FormatException(reason)
+//internal sealed class TrajectoryManifestException(string reason) : FormatException(reason) // 261217Cl 変更前 (I51)
+internal sealed class TrajectoryManifestException(string reason, bool exceedsLimit = false) : FormatException(reason)
 {
     /// <summary>261217Cl 追加</summary>
     public string Reason { get; } = reason;
+
+    /// <summary>261217Cl 追加 (I51-D D293・I51-P P252): 読み手の上限 (JSON の大きさ) を超えた (中身は正しくても読まない)</summary>
+    public bool ExceedsLimit { get; } = exceedsLimit;
 }
 
 /// <summary>261217Cl 追加 (A2a-2): 付属 JSON の 1 区間の窓 (捕捉した全部の窓。選ばなかった窓は Written = 0)。フレームの番号と歩は書いた最初と最後 (0 件は null)</summary>
@@ -42,8 +47,12 @@ internal static class TrajectoryManifestWriter
     public const int FormatVersion = 1;
 
     /// <summary>261217Cl 追加: layout の書き出しの付属 JSON を output へ書く (output は閉じない)。extxyz は同じ layout を書いた結果 (フレーム数が違えば ArgumentException)、
-    /// createdUtc は作成の時刻 (UTC に直して書く)、extxyzFileName は extxyz のファイル名 (フォルダを含めない。null なら null)。戻り値は書いたバイト数</summary>
-    public static long Write(Stream output, TrajectoryExportLayout layout, ExtxyzWriteResult extxyz, DateTimeOffset createdUtc, string? extxyzFileName = null)
+    /// createdUtc は作成の時刻 (UTC に直して書く)、extxyzFileName は extxyz のファイル名 (フォルダを含めない。null なら null)。戻り値は書いたバイト数。
+    /// 261217Cl 変更 (I51-D D293・D294・D297・I51-P P249): cancellation は書き始めと受理した操作 4,096 件ごと。失敗したときは JSON の書き手を閉じない
+    /// (閉じると残りを書き出す Flush が再び失敗し、最初の例外を置き換える)。模型に算法の版・アンサンブル・初速度、乱数に生成器の説明</summary>
+    //public static long Write(Stream output, TrajectoryExportLayout layout, ExtxyzWriteResult extxyz, DateTimeOffset createdUtc, string? extxyzFileName = null) // 261217Cl 変更前 (I51)
+    public static long Write(Stream output, TrajectoryExportLayout layout, ExtxyzWriteResult extxyz, DateTimeOffset createdUtc, string? extxyzFileName = null,
+        CancellationToken cancellation = default)
     {
         ArgumentNullException.ThrowIfNull(output);
         ArgumentNullException.ThrowIfNull(layout);
@@ -52,10 +61,12 @@ internal static class TrajectoryManifestWriter
             throw new ArgumentException($"The extxyz result ({extxyz.FrameCount} frames, {extxyz.Bytes} bytes) does not belong to a layout of {layout.FrameCount} frames.", nameof(extxyz));
         if (extxyzFileName is not null && (extxyzFileName.Length == 0 || extxyzFileName != Path.GetFileName(extxyzFileName)))
             throw new ArgumentException($"'{extxyzFileName}' is not a file name without a folder.", nameof(extxyzFileName));
+        cancellation.ThrowIfCancellationRequested();
         var source = layout.Source;
         var plan = source.Plan;
         var observation = source.Observation;
-        using var w = new Utf8JsonWriter(output, new JsonWriterOptions { Indented = true, NewLine = "\n" });
+        //using var w = new Utf8JsonWriter(output, new JsonWriterOptions { Indented = true, NewLine = "\n" }); // 261217Cl 変更前 (I51)
+        var w = new Utf8JsonWriter(output, new JsonWriterOptions { Indented = true, NewLine = "\n" }); // 261217Cl 変更 (I51-D D294): 閉じるのは書き終えてから
         w.WriteStartObject();
         w.WriteString("format", Format);
         w.WriteNumber("formatVersion", FormatVersion);
@@ -99,8 +110,10 @@ internal static class TrajectoryManifestWriter
         Nullable(w, "heatRequestedAtStep", source.HeatRequestedAtStep);
         Nullable(w, "heatAppliedAtStep", source.HeatAppliedAtStep);
         w.WriteStartArray("commands");
+        var commandCount = 0; // 261217Cl 追加 (I51-D D293)
         foreach (var c in source.Commands)
         {
+            if ((++commandCount & 4095) == 0) cancellation.ThrowIfCancellationRequested(); // 261217Cl 追加 (I51-D D293): 操作の記録は数十万件になりうる
             w.WriteStartObject();
             w.WriteString("kind", c.Kind == ExperimentCommandKind.Heat ? "heat" : "extend");
             w.WriteNumber("atStep", c.AtStep);
@@ -146,6 +159,9 @@ internal static class TrajectoryManifestWriter
         // 模型
         w.WriteStartObject("model");
         w.WriteString("potential", "Lennard-Jones, single element");
+        w.WriteNumber("algorithmVersion", EnsembleStepper.AlgorithmVersion); // 261217Cl 追加 (I51-D D297・I51-P P249)
+        w.WriteString("ensemble", "NPT"); // 261217Cl 追加 (I51-P P249)
+        w.WriteString("initialVelocities", "Maxwell-Boltzmann at the low target temperature from random stream 0; center-of-mass velocity removed; not rescaled to the exact temperature"); // 261217Cl 追加 (I51-P P249)
         Number(w, "sigmaA", scale.SigmaA);
         Number(w, "epsilonEv", scale.EpsilonEv);
         Number(w, "massU", scale.MassU);
@@ -165,6 +181,7 @@ internal static class TrajectoryManifestWriter
         // 乱数
         w.WriteStartObject("random");
         w.WriteNumber("algorithmVersion", RandomStream.AlgorithmVersion);
+        w.WriteString("generator", "xoshiro256** seeded by SplitMix64; stream n jumps n times; uniform from the top 52 bits; normal by Box-Muller, keeping the second value"); // 261217Cl 追加 (I51-P P249・I48-D D267)
         w.WriteString("seed", plan.Seed.ToString(CultureInfo.InvariantCulture));
         w.WriteStartArray("streams");
         foreach (var (index, use) in ((int, string)[])[(RandomStreams.InitialVelocity, "initial velocities"), (RandomStreams.Thermostat, "thermostat"), (RandomStreams.Barostat, "barostat")])
@@ -275,8 +292,12 @@ internal static class TrajectoryManifestWriter
         w.WriteEndObject();
 
         w.WriteEndObject();
+        cancellation.ThrowIfCancellationRequested(); // 261217Cl 追加 (I51-D D293)
         w.Flush();
-        return w.BytesCommitted;
+        //return w.BytesCommitted; // 261217Cl 変更前 (I51)
+        var committed = w.BytesCommitted; // 261217Cl 変更 (I51-D D294)
+        w.Dispose();
+        return committed;
     }
 
     static void Number(Utf8JsonWriter w, string name, double value)
@@ -303,26 +324,43 @@ internal static class TrajectoryManifestWriter
 /// <see cref="TrajectoryManifestException"/>、形式の版の違いは NotSupportedException (未対応と明示する)。照合に使わない項目 (来歴の記録) の中身と、知らない項目は検査しない</summary>
 internal static class TrajectoryManifestReader
 {
-    /// <summary>261217Cl 追加: 読む JSON の大きさの上限 (操作の記録が多くても 1 MiB に届かない)</summary>
+    /// <summary>261217Cl 追加: 読む JSON の大きさの上限。通常は数 KB。
+    /// 261217Cl 変更 (I51-D D293・I51-P P252): 「操作の記録が多くても 1 MiB に届かない」は誤り。受理した延長 1 件は約 180 バイトで、10 万件で 18 MB になり超える
+    /// (超えれば ExceedsLimit。照合には上限を渡せる)</summary>
     public const int DefaultMaxBytes = 1 << 24;
 
-    /// <summary>261217Cl 追加: input の終わりまで読む (input は閉じない)</summary>
-    public static TrajectoryManifest Read(Stream input, int maxBytes = DefaultMaxBytes)
+    /// <summary>261217Cl 追加: input の終わりまで読む (input は閉じない)。
+    /// 261217Cl 変更 (I51、codex2 I51-D D289〜D293・I51-P P246〜P248・P251・P252): 上限の超過は ExceedsLimit、取り消しは塊ごと、UTF-8 と Unicode (キーと未知の項目も)、
+    /// v1 の必須の節 (model・random・constants・observation・plan・run・results)、定数はこの版と同じ (違えば NotSupportedException)、
+    /// 模型と計画の換算値から計画と観測の条件を組み直して (検査はそれぞれのコンストラクタ) 物理値・原子数・1 区間の上限 K をビットで照合、
+    /// 質量は model と同じで、質量の列を省くのは Ar の尺度の Ar だけ (書き手の条件)、実行の歩の順、
+    /// 窓は捕捉の上限の中で重ならず、初めの間隔 = 配置の間隔・実効 = 初め·2^世代・保持 = ⌊(終わり − b)/実効⌋ ≤ K で世代は最小 (ConfigurationLog の不変条件)、
+    /// 書いた窓の最初の歩は b + 実効 (歩の積和は Int128)、標本数は非負で熱力学 0 件と ā の null が同値 (ā は正)、export.lastStep は最後に書いた歩</summary>
+    public static TrajectoryManifest Read(Stream input, int maxBytes = DefaultMaxBytes, CancellationToken cancellation = default)
     {
         ArgumentNullException.ThrowIfNull(input);
         ArgumentOutOfRangeException.ThrowIfLessThan(maxBytes, 1);
         var bytes = new MemoryStream();
         var chunk = new byte[1 << 16];
-        int read;
-        while ((read = input.Read(chunk, 0, chunk.Length)) > 0)
+        while (true)
         {
-            if (bytes.Length + read > maxBytes) throw new TrajectoryManifestException($"The manifest is longer than {maxBytes} bytes.");
+            cancellation.ThrowIfCancellationRequested();
+            var read = input.Read(chunk, 0, chunk.Length);
+            if (read == 0) break;
+            if (bytes.Length + read > maxBytes) throw new TrajectoryManifestException($"The manifest is longer than {maxBytes} bytes.", exceedsLimit: true);
             bytes.Write(chunk, 0, read);
         }
+        var text = bytes.GetBuffer().AsMemory(0, (int)bytes.Length);
+        if (!Utf8.IsValid(text.Span)) throw new TrajectoryManifestException("The manifest is not valid UTF-8.");
         JsonDocument document;
         try
         {
-            document = JsonDocument.Parse(bytes.GetBuffer().AsMemory(0, (int)bytes.Length), new JsonDocumentOptions { MaxDepth = 8, AllowDuplicateProperties = false });
+            document = JsonDocument.Parse(text, new JsonDocumentOptions { MaxDepth = 8, AllowDuplicateProperties = false });
+        }
+        catch (InvalidOperationException e)
+        {
+            // 261217Cl 追加 (I51-D D292): 重複キーの検査はキーを復号するので、孤立したサロゲートのキーは解析の段で落ちる
+            throw new TrajectoryManifestException($"The manifest is not valid Unicode: {e.Message}");
         }
         catch (JsonException e)
         {
@@ -332,11 +370,58 @@ internal static class TrajectoryManifestReader
         {
             var root = document.RootElement;
             if (root.ValueKind != JsonValueKind.Object) throw new TrajectoryManifestException("The manifest is not a JSON object.");
+            CheckStrings(root);
             if (Text(root, "format") != TrajectoryManifestWriter.Format) throw new TrajectoryManifestException($"The manifest is not a {TrajectoryManifestWriter.Format} manifest.");
             var version = Long(root, "formatVersion");
             if (version != TrajectoryManifestWriter.FormatVersion)
                 throw new NotSupportedException($"Manifest format version {version} is not supported (this version reads {TrajectoryManifestWriter.FormatVersion}).");
+            var (model, random, constants, observationNode, planNode, run) = (Object(root, "model"), Object(root, "random"), Object(root, "constants"),
+                Object(root, "observation"), Object(root, "plan"), Object(root, "run"));
+            foreach (var e in Array(root, "results"))
+                if (e.ValueKind != JsonValueKind.Object) throw new TrajectoryManifestException("A result of the manifest is not an object.");
 
+            // 定数・算法の版・乱数の種
+            if (Text(constants, "codata") != PhysicalConstants.CodataEdition)
+                throw new NotSupportedException($"The manifest was written with the constants of {Text(constants, "codata")}; this version uses {PhysicalConstants.CodataEdition}.");
+            foreach (var (name, value) in ((string, double)[])[("boltzmannEvPerK", PhysicalConstants.BoltzmannEvPerK), ("atomicMassKg", PhysicalConstants.AtomicMassKg),
+                ("electronVoltJ", PhysicalConstants.ElectronVoltJ), ("massVelocityToEv", PhysicalConstants.MassVelocityToEv), ("evPerA3ToGPa", PhysicalConstants.EvPerA3ToGPa)])
+                if (!SameBits(Double(constants, name), value)) throw new NotSupportedException($"The manifest was written with other physical constants (constants.{name}).");
+            if (Long(model, "algorithmVersion") < 1 || Long(random, "algorithmVersion") < 1)
+                throw new TrajectoryManifestException("model.algorithmVersion and random.algorithmVersion must be positive.");
+            var seedText = Text(random, "seed");
+            if (!ulong.TryParse(seedText, NumberStyles.None, CultureInfo.InvariantCulture, out var seed) || seed.ToString(CultureInfo.InvariantCulture) != seedText)
+                throw new TrajectoryManifestException($"random.seed '{seedText}' is not a decimal 64-bit unsigned integer.");
+
+            // 計画と観測の条件: 模型と換算値から組み直し、記録した物理値・原子数・1 区間の上限 K とビットで照合する (I51-P P247)
+            StandardHeatingPlan plan;
+            ObservationPlan observation;
+            try
+            {
+                var scale = new LennardJonesScale(Double(model, "sigmaA"), Double(model, "epsilonEv"), Double(model, "massU"));
+                plan = new StandardHeatingPlan(scale, Int(planNode, "cellsPerEdge"), Double(planNode, "latticeConstantInSigma"), Double(planNode, "lowTemperature"),
+                    Double(planNode, "highTemperature"), Double(planNode, "pressure"), Double(planNode, "timeStep"), Double(planNode, "thermostatTimeConstant"),
+                    Double(planNode, "barostatTimeConstant"), Double(planNode, "compressibility"), Double(planNode, "cutoffInSigma"), Double(planNode, "skinInSigma"),
+                    Double(planNode, "stopDistanceInSigma"), Double(planNode, "maxDriftInSigma"), seed, Long(planNode, "equilibrationSteps"), Long(planNode, "statisticsSteps"),
+                    Long(planNode, "extensionSteps"));
+                long[] pair = [.. Array(observationNode, "pairIds").Select(e => e.ValueKind == JsonValueKind.Number && e.TryGetInt64(out var id) ? id : 0)];
+                if (pair.Length != 2 || pair.Any(id => id < 1 || id > plan.AtomCount))
+                    throw new TrajectoryManifestException($"observation.pairIds is not two atom IDs from 1 to {plan.AtomCount}.");
+                observation = new ObservationPlan(plan.CellsPerEdge, Int(observationNode, "thermodynamicStride"), Int(observationNode, "structuralStride"), (int)pair[0] - 1,
+                    (int)pair[1] - 1, Int(observationNode, "configurationStride"), Long(observationNode, "configurationBudgetBytes"));
+            }
+            catch (Exception e) when (e is ArgumentException or OverflowException)
+            {
+                throw new TrajectoryManifestException($"The plan of the manifest is not a valid plan: {e.Message}");
+            }
+            var atoms = Long(planNode, "atomCount");
+            if (atoms != plan.AtomCount) throw new TrajectoryManifestException($"plan.atomCount {atoms} is not 4 nc^3 = {plan.AtomCount}.");
+            foreach (var (name, value) in ((string, double)[])[("latticeConstantA", plan.LatticeConstantA), ("lowTemperatureK", plan.LowTemperatureK),
+                ("highTemperatureK", plan.HighTemperatureK), ("pressureEvPerA3", plan.PressureEvPerA3), ("timeStepFs", plan.TimeStepFs)])
+                if (!SameBits(Double(planNode, name), value)) throw new TrajectoryManifestException($"plan.{name} does not follow from the reduced plan and the model.");
+            if (Long(observationNode, "configurationFramesPerSegment") != observation.ConfigurationFramesPerSegment)
+                throw new TrajectoryManifestException($"observation.configurationFramesPerSegment is not the {observation.ConfigurationFramesPerSegment} frames of the budget.");
+
+            // 書き出し (質量は model と同じ。質量の列を省くのは Ar の尺度の Ar だけ。I51-D D289・I51-P P246)
             var export = Object(root, "export");
             var extxyz = Object(export, "extxyz");
             if (Long(extxyz, "rpVersion") != ExtxyzWriter.FormatVersion) throw new TrajectoryManifestException($"export.extxyz.rpVersion is not {ExtxyzWriter.FormatVersion}.");
@@ -348,6 +433,14 @@ internal static class TrajectoryManifestReader
             if (sha.Length != 2 * SHA256.HashSizeInBytes || sha.Any(c => !char.IsAsciiHexDigitLower(c) && !char.IsAsciiDigit(c)))
                 throw new TrajectoryManifestException("export.extxyz.sha256 is not 64 lowercase hexadecimal digits.");
             var fileName = Property(extxyz, "fileName").ValueKind == JsonValueKind.Null ? null : Text(extxyz, "fileName");
+            var species = Text(extxyz, "species");
+            if (!ElementSymbols.TryCanonical(species, out var canonical) || canonical != species)
+                throw new TrajectoryManifestException($"export.extxyz.species '{species}' is not an element symbol.");
+            var massU = Double(extxyz, "massU");
+            if (!SameBits(massU, plan.Scale.MassU)) throw new TrajectoryManifestException("export.extxyz.massU is not model.massU.");
+            var massesWritten = Bool(extxyz, "massesWritten");
+            if (massesWritten == (species == "Ar" && plan.Scale == LennardJonesScale.Argon))
+                throw new TrajectoryManifestException($"export.extxyz.massesWritten is {massesWritten}; the mass column is left out exactly for Ar on the argon scale.");
             var selected = new List<RunSegment>();
             foreach (var e in Array(export, "selectedSegments"))
             {
@@ -358,13 +451,18 @@ internal static class TrajectoryManifestReader
             var includesInitial = Bool(export, "includesInitial");
             var frameCount = Long(export, "frameCount");
 
-            var plan = Object(root, "plan");
-            var atoms = Long(plan, "atomCount");
-            if (atoms is < 1 or > int.MaxValue) throw new TrajectoryManifestException($"plan.atomCount {atoms} is not a positive int.");
+            // 実行の歩 (捕捉の上限 ≤ 観測 ≤ 完成。TrajectoryExportSource と同じ)
+            var (completed, observed, through) = (NullableLong(run, "completedStep"), NullableLong(run, "lastObservedStep"), NullableLong(run, "throughStep"));
+            if (completed < 0 || through < 0 || through is { } t && !(observed >= t) || observed is { } o && !(completed >= o))
+                throw new TrajectoryManifestException($"run.completedStep {completed}, lastObservedStep {observed} and throughStep {through} are out of order.");
 
-            // 区間の窓: 区間の順に 1 回ずつ、選んだ区間なら全部を書き、フレームの番号は歩 0 の後から続く
+            // 区間の窓: 区間の順に 1 回ずつ、捕捉の上限の中で重ならず、件数は歩だけで決まり (ConfigurationLog の不変条件)、選んだ区間なら全部を書き、
+            // フレームの番号は歩 0 の後から続く (I51-D D290・D291・I51-P P248)
             var segments = new List<TrajectoryManifestSegment>();
             long frame = includesInitial ? 1 : 0;
+            long? lastStep = includesInitial ? 0 : null;
+            var previousThrough = 0L;
+            var capacity = observation.ConfigurationFramesPerSegment;
             foreach (var e in Array(root, "segments"))
             {
                 if (e.ValueKind != JsonValueKind.Object) throw new TrajectoryManifestException("A segment of the manifest is not an object.");
@@ -376,26 +474,167 @@ internal static class TrajectoryManifestReader
                 var name = ExtxyzWriter.SegmentName(segment);
                 if (x.Selected != selected.Contains(segment)) throw new TrajectoryManifestException($"Segment {name} is selected in one place and not in the other.");
                 if (x.Retained < 0 || x.Written != (x.Selected ? x.Retained : 0)) throw new TrajectoryManifestException($"Segment {name} writes {x.Written} of {x.Retained} frames.");
-                if (x.BaseStep < 0 || x.ThroughStep < x.BaseStep || x.InitialStride < 1 || x.EffectiveStride < x.InitialStride)
-                    throw new TrajectoryManifestException($"Segment {name} has base {x.BaseStep}, through {x.ThroughStep} and strides {x.InitialStride}, {x.EffectiveStride}.");
+                var stride = (Int128)x.InitialStride << Math.Clamp(x.Generation, 0, 62);
+                if (x.BaseStep < previousThrough || through is not { } limit || x.BaseStep >= limit || x.ThroughStep < x.BaseStep || x.ThroughStep > limit
+                    || x.InitialStride != observation.ConfigurationStride || x.Generation is < 0 or > 62 || x.EffectiveStride != stride)
+                    throw new TrajectoryManifestException($"Segment {name} has base {x.BaseStep}, through {x.ThroughStep} and strides {x.InitialStride}, {x.EffectiveStride} at generation {x.Generation} "
+                        + $"(configuration stride {observation.ConfigurationStride}, previous window through {previousThrough}, capture limit {through?.ToString(CultureInfo.InvariantCulture) ?? "none"}).");
+                var span = (Int128)x.ThroughStep - x.BaseStep;
+                if (x.Retained != span / stride || x.Retained > capacity || x.Generation > 0 && span / (stride / 2) <= capacity)
+                    throw new TrajectoryManifestException($"Segment {name} keeps {x.Retained} frames; from base {x.BaseStep} through {x.ThroughStep} at stride {x.EffectiveStride} "
+                        + $"the window holds {span / stride}, at most {capacity} at the smallest generation.");
                 if (x.Written == 0)
                 {
                     if (x.FirstFrame is not null || x.LastFrame is not null || x.FirstStep is not null || x.LastStep is not null)
                         throw new TrajectoryManifestException($"Segment {name} writes no frame but gives frame numbers or steps.");
                 }
-                else if (x.FirstFrame != frame || x.LastFrame != frame + x.Written - 1 || x.FirstStep is not { } first || x.LastStep is not { } last
-                    || first <= x.BaseStep || (first - x.BaseStep) % x.EffectiveStride != 0 || last != first + (x.Written - 1) * x.EffectiveStride || last > x.ThroughStep)
+                else if (x.FirstFrame != frame || x.LastFrame != frame + x.Written - 1 || x.FirstStep is not { } first || first != x.BaseStep + stride
+                    || x.LastStep is not { } last || last != x.BaseStep + x.Written * stride)
                     throw new TrajectoryManifestException($"Segment {name} does not give {x.Written} consecutive frames from frame {frame} at stride {x.EffectiveStride}.");
+                if (x.ThermodynamicSamples < 0 || x.StructuralSamples < 0 || (x.ThermodynamicSamples == 0) != (x.MeanLatticeConstantA is null) || x.MeanLatticeConstantA <= 0)
+                    throw new TrajectoryManifestException($"Segment {name} has {x.ThermodynamicSamples} thermodynamic and {x.StructuralSamples} structural samples "
+                        + $"with the mean lattice constant {x.MeanLatticeConstantA?.ToString("R", CultureInfo.InvariantCulture) ?? "null"}.");
+                if (x.Written > 0) lastStep = x.LastStep;
+                previousThrough = x.ThroughStep;
                 frame += x.Written;
                 segments.Add(x);
             }
             if (frame != frameCount || frameCount < 1) throw new TrajectoryManifestException($"export.frameCount {frameCount} is not the {frame} frames of the segments.");
+            if (NullableLong(export, "lastStep") != lastStep)
+                throw new TrajectoryManifestException($"export.lastStep is not the last written step {lastStep?.ToString(CultureInfo.InvariantCulture) ?? "null"}.");
 
-            return new TrajectoryManifest(Guid(export, "id"), Guid(Object(root, "run"), "id"), createdUtc, frameCount, includesInitial, selected.AsReadOnly(), fileName,
-                Long(extxyz, "bytes"), Convert.FromHexString(sha), Text(extxyz, "species"), Double(extxyz, "massU"), Bool(extxyz, "massesWritten"), (int)atoms,
-                Double(plan, "timeStepFs"), Double(plan, "lowTemperatureK"), Double(plan, "highTemperatureK"), Double(plan, "pressureEvPerA3"), segments.AsReadOnly());
+            return new TrajectoryManifest(Guid(export, "id"), Guid(run, "id"), createdUtc, frameCount, includesInitial, selected.AsReadOnly(), fileName,
+                Long(extxyz, "bytes"), Convert.FromHexString(sha), species, massU, massesWritten, plan.AtomCount, plan.TimeStepFs, plan.LowTemperatureK, plan.HighTemperatureK,
+                plan.PressureEvPerA3, segments.AsReadOnly());
         }
     }
+
+    /// <summary>261217Cl 追加 (I51-D D292・I51-P P251): キーと文字列の値 (未知の項目も) が Unicode として読める (孤立したサロゲートの \u エスケープを拒む)</summary>
+    static void CheckStrings(JsonElement element)
+    {
+        try
+        {
+            Walk(element);
+        }
+        catch (InvalidOperationException e)
+        {
+            throw new TrajectoryManifestException($"The manifest has a string that is not valid Unicode: {e.Message}");
+        }
+
+        static void Walk(JsonElement e)
+        {
+            switch (e.ValueKind)
+            {
+                case JsonValueKind.Object:
+                    foreach (var p in e.EnumerateObject())
+                    {
+                        _ = p.Name;
+                        Walk(p.Value);
+                    }
+                    break;
+                case JsonValueKind.Array:
+                    foreach (var x in e.EnumerateArray()) Walk(x);
+                    break;
+                case JsonValueKind.String:
+                    _ = e.GetString();
+                    break;
+            }
+        }
+    }
+
+    static bool SameBits(double a, double b) => BitConverter.DoubleToInt64Bits(a) == BitConverter.DoubleToInt64Bits(b);
+
+    // 261217Cl 変更前 (I51): 旧い Read
+    ///// <summary>261217Cl 追加: input の終わりまで読む (input は閉じない)</summary>
+    //public static TrajectoryManifest Read(Stream input, int maxBytes = DefaultMaxBytes)
+    //{
+    //    ArgumentNullException.ThrowIfNull(input);
+    //    ArgumentOutOfRangeException.ThrowIfLessThan(maxBytes, 1);
+    //    var bytes = new MemoryStream();
+    //    var chunk = new byte[1 << 16];
+    //    int read;
+    //    while ((read = input.Read(chunk, 0, chunk.Length)) > 0)
+    //    {
+    //        if (bytes.Length + read > maxBytes) throw new TrajectoryManifestException($"The manifest is longer than {maxBytes} bytes.");
+    //        bytes.Write(chunk, 0, read);
+    //    }
+    //    JsonDocument document;
+    //    try
+    //    {
+    //        document = JsonDocument.Parse(bytes.GetBuffer().AsMemory(0, (int)bytes.Length), new JsonDocumentOptions { MaxDepth = 8, AllowDuplicateProperties = false });
+    //    }
+    //    catch (JsonException e)
+    //    {
+    //        throw new TrajectoryManifestException($"The manifest is not valid JSON: {e.Message}");
+    //    }
+    //    using (document)
+    //    {
+    //        var root = document.RootElement;
+    //        if (root.ValueKind != JsonValueKind.Object) throw new TrajectoryManifestException("The manifest is not a JSON object.");
+    //        if (Text(root, "format") != TrajectoryManifestWriter.Format) throw new TrajectoryManifestException($"The manifest is not a {TrajectoryManifestWriter.Format} manifest.");
+    //        var version = Long(root, "formatVersion");
+    //        if (version != TrajectoryManifestWriter.FormatVersion)
+    //            throw new NotSupportedException($"Manifest format version {version} is not supported (this version reads {TrajectoryManifestWriter.FormatVersion}).");
+
+    //        var export = Object(root, "export");
+    //        var extxyz = Object(export, "extxyz");
+    //        if (Long(extxyz, "rpVersion") != ExtxyzWriter.FormatVersion) throw new TrajectoryManifestException($"export.extxyz.rpVersion is not {ExtxyzWriter.FormatVersion}.");
+    //        var created = Text(export, "createdUtc");
+    //        if (!DateTime.TryParseExact(created, "O", CultureInfo.InvariantCulture, DateTimeStyles.RoundtripKind, out var createdUtc) || createdUtc.Kind != DateTimeKind.Utc
+    //            || createdUtc.ToString("O", CultureInfo.InvariantCulture) != created)
+    //            throw new TrajectoryManifestException($"export.createdUtc '{created}' is not a UTC time in the round-trip format.");
+    //        var sha = Text(extxyz, "sha256");
+    //        if (sha.Length != 2 * SHA256.HashSizeInBytes || sha.Any(c => !char.IsAsciiHexDigitLower(c) && !char.IsAsciiDigit(c)))
+    //            throw new TrajectoryManifestException("export.extxyz.sha256 is not 64 lowercase hexadecimal digits.");
+    //        var fileName = Property(extxyz, "fileName").ValueKind == JsonValueKind.Null ? null : Text(extxyz, "fileName");
+    //        var selected = new List<RunSegment>();
+    //        foreach (var e in Array(export, "selectedSegments"))
+    //        {
+    //            var s = Segment(e, "export.selectedSegments");
+    //            if (selected.Count > 0 && s <= selected[^1]) throw new TrajectoryManifestException("export.selectedSegments are not in the segment order without repetition.");
+    //            selected.Add(s);
+    //        }
+    //        var includesInitial = Bool(export, "includesInitial");
+    //        var frameCount = Long(export, "frameCount");
+
+    //        var plan = Object(root, "plan");
+    //        var atoms = Long(plan, "atomCount");
+    //        if (atoms is < 1 or > int.MaxValue) throw new TrajectoryManifestException($"plan.atomCount {atoms} is not a positive int.");
+
+    //        // 区間の窓: 区間の順に 1 回ずつ、選んだ区間なら全部を書き、フレームの番号は歩 0 の後から続く
+    //        var segments = new List<TrajectoryManifestSegment>();
+    //        long frame = includesInitial ? 1 : 0;
+    //        foreach (var e in Array(root, "segments"))
+    //        {
+    //            if (e.ValueKind != JsonValueKind.Object) throw new TrajectoryManifestException("A segment of the manifest is not an object.");
+    //            var segment = Segment(Property(e, "name"), "segments.name");
+    //            if (segments.Count > 0 && segment <= segments[^1].Segment) throw new TrajectoryManifestException("The segments are not in the segment order without repetition.");
+    //            var x = new TrajectoryManifestSegment(segment, Bool(e, "selected"), Long(e, "baseStep"), Long(e, "throughStep"), Int(e, "generation"), Long(e, "initialStride"),
+    //                Long(e, "effectiveStride"), Int(e, "retained"), Int(e, "written"), NullableLong(e, "firstFrame"), NullableLong(e, "lastFrame"), NullableLong(e, "firstStep"),
+    //                NullableLong(e, "lastStep"), Long(e, "thermodynamicSamples"), Long(e, "structuralSamples"), NullableDouble(e, "meanLatticeConstantA"));
+    //            var name = ExtxyzWriter.SegmentName(segment);
+    //            if (x.Selected != selected.Contains(segment)) throw new TrajectoryManifestException($"Segment {name} is selected in one place and not in the other.");
+    //            if (x.Retained < 0 || x.Written != (x.Selected ? x.Retained : 0)) throw new TrajectoryManifestException($"Segment {name} writes {x.Written} of {x.Retained} frames.");
+    //            if (x.BaseStep < 0 || x.ThroughStep < x.BaseStep || x.InitialStride < 1 || x.EffectiveStride < x.InitialStride)
+    //                throw new TrajectoryManifestException($"Segment {name} has base {x.BaseStep}, through {x.ThroughStep} and strides {x.InitialStride}, {x.EffectiveStride}.");
+    //            if (x.Written == 0)
+    //            {
+    //                if (x.FirstFrame is not null || x.LastFrame is not null || x.FirstStep is not null || x.LastStep is not null)
+    //                    throw new TrajectoryManifestException($"Segment {name} writes no frame but gives frame numbers or steps.");
+    //            }
+    //            else if (x.FirstFrame != frame || x.LastFrame != frame + x.Written - 1 || x.FirstStep is not { } first || x.LastStep is not { } last
+    //                || first <= x.BaseStep || (first - x.BaseStep) % x.EffectiveStride != 0 || last != first + (x.Written - 1) * x.EffectiveStride || last > x.ThroughStep)
+    //                throw new TrajectoryManifestException($"Segment {name} does not give {x.Written} consecutive frames from frame {frame} at stride {x.EffectiveStride}.");
+    //            frame += x.Written;
+    //            segments.Add(x);
+    //        }
+    //        if (frame != frameCount || frameCount < 1) throw new TrajectoryManifestException($"export.frameCount {frameCount} is not the {frame} frames of the segments.");
+
+    //        return new TrajectoryManifest(Guid(export, "id"), Guid(Object(root, "run"), "id"), createdUtc, frameCount, includesInitial, selected.AsReadOnly(), fileName,
+    //            Long(extxyz, "bytes"), Convert.FromHexString(sha), Text(extxyz, "species"), Double(extxyz, "massU"), Bool(extxyz, "massesWritten"), (int)atoms,
+    //            Double(plan, "timeStepFs"), Double(plan, "lowTemperatureK"), Double(plan, "highTemperatureK"), Double(plan, "pressureEvPerA3"), segments.AsReadOnly());
+    //    }
+    //}
 
     static JsonElement Property(JsonElement e, string name)
     {
@@ -480,11 +719,15 @@ internal static class TrajectoryManifestReader
 /// 食い違いは <see cref="TrajectoryManifestException"/>、extxyz の破損は <see cref="ExtxyzFormatException"/> (上限の超過は ExceedsLimit)</summary>
 internal static class TrajectoryPairVerifier
 {
-    /// <summary>261217Cl 追加: 照合して JSON の値を返す (どちらの Stream も閉じない)</summary>
-    public static TrajectoryManifest Verify(Stream extxyz, Stream manifest, ExtxyzReadLimits? limits = null, CancellationToken cancellation = default)
+    /// <summary>261217Cl 追加: 照合して JSON の値を返す (どちらの Stream も閉じない)。
+    /// 261217Cl 変更 (I51-D D293・I51-P P252): maxManifestBytes は JSON の大きさの上限、取り消しは JSON を読む間も</summary>
+    //public static TrajectoryManifest Verify(Stream extxyz, Stream manifest, ExtxyzReadLimits? limits = null, CancellationToken cancellation = default) // 261217Cl 変更前 (I51)
+    public static TrajectoryManifest Verify(Stream extxyz, Stream manifest, ExtxyzReadLimits? limits = null, CancellationToken cancellation = default,
+        int maxManifestBytes = TrajectoryManifestReader.DefaultMaxBytes)
     {
         ArgumentNullException.ThrowIfNull(extxyz);
-        var m = TrajectoryManifestReader.Read(manifest);
+        //var m = TrajectoryManifestReader.Read(manifest); // 261217Cl 変更前 (I51)
+        var m = TrajectoryManifestReader.Read(manifest, maxManifestBytes, cancellation);
         cancellation.ThrowIfCancellationRequested();
         using var hashing = new HashingReadStream(extxyz);
         var reader = new ExtxyzFrameReader(hashing, limits);

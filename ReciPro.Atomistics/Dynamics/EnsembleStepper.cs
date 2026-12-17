@@ -51,6 +51,10 @@ public sealed class EnsembleStepper
     /// <summary>261216Cl 追加 (I21-D D73): 伸縮で 1/s 倍した速度から求めた Kʰ′ と Kʰ/s² の相対差の上限 (熱浴の <see cref="ThermostatRescaleTolerance"/> と同じ値)</summary>
     internal const double RescaleTolerance = 1e-10;
 
+    /// <summary>261217Cl 追加 (I51-D D297・I51-P P249): 算法の版。積分 (速度 Verlet の分割と順)・CSVR・SCR・折り返しの帯・初速度の作り方のどれかを変えたら上げる
+    /// (付属 JSON の model.algorithmVersion。乱数の版は <see cref="Numerics.RandomStream.AlgorithmVersion"/>)</summary>
+    internal const int AlgorithmVersion = 1;
+
     /// <summary>261216Cl 追加 (M2c): 1 回の折り返しで格子ベクトルを引き直す回数の上限 (悪条件のセルで遠い座標は 1 回では収まらない。無条件に繰り返すと面の上で往復して終わらない。I13-P P29)</summary>
     internal const int MaxWrapPasses = 4;
 
