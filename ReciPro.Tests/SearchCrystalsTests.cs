@@ -1,0 +1,481 @@
+﻿using System.Security.Cryptography;
+using System.Text.Json.Nodes;
+using Xunit;
+
+namespace ReciPro.Tests;
+
+/// <summary>261217Cl 追加: search_crystals (同梱の AMCSD を条件で絞って数える。基の判定つき) の試験。
+/// 基の規則と照合の値は codex2 が同梱の AMCSD の分布から決めた (.project-guidance/reports/codex2_261217_mcp_search/a2.md、groups/cases.tsv)。
+/// DB を作り直したら件数が変わる: そのときは groups/ の道具で集計し直して、この表を更新する</summary>
+public class SearchCrystalsTests
+{
+    /// <summary>照合の値を決めたときの AMCSD.cdb4 の SHA-256</summary>
+    const string SurveyedDatabaseSha256 = "F7904FAD50CC5BA269D311FEBFD78E81FBE05671075ABA70F55FE48FA884838F";
+
+    /// <summary>名前つきの基ごとの一致レコード数と登録名の異なり数 (a2.md §1)</summary>
+    static readonly (string Group, int Records, int Names)[] Counts =
+    [
+        ("CO3", 823, 303), ("NO3", 55, 36), ("BO3", 484, 203), ("BO4", 336, 193), ("SiO4", 6111, 1602), ("GeO4", 160, 103), ("PO4", 1555, 1107),
+        ("AsO4", 546, 422), ("VO4", 206, 148), ("SO4", 844, 500), ("SeO4", 18, 18), ("CrO4", 86, 74), ("MoO4", 62, 49), ("WO4", 21, 10),
+    ];
+
+    /// <summary>境界例 (基・住所・登録名・一致すべき独立席のラベル。空なら一致しない)。groups/cases.md の 64 組</summary>
+    static readonly (string Group, string Record, string Name, string[] Sites)[] Cases =
+    [
+        ("CO3", "amcsd:0014447", "Pyroaurite", ["C"]),
+        ("CO3", "amcsd:0000391", "Scawtite", []),
+        ("CO3", "amcsd:0020355", "Rhodocrosite", []),
+        ("CO3", "amcsd:0019153", "Propane-hydrate", []),
+        ("CO3", "amcsd:0018364", "Sepiolite", []),
+        ("NO3", "amcsd:0009444", "Nitratine", ["N"]),
+        ("NO3", "amcsd:0009445", "Nitratine", []),
+        ("NO3", "amcsd:0010727", "Sr(NO3)2*4H2O", ["N"]),
+        ("NO3", "amcsd:0018302", "Buttgenbachite", ["N1"]),
+        ("BO3", "amcsd:0009809", "Sassolite", ["B1", "B2"]),
+        ("BO3", "amcsd:0009954", "Jadarite", ["B3"]),
+        ("BO3", "amcsd:0019540", "Boracite", []),
+        ("BO3", "amcsd:0000498", "Searlesite", []),
+        ("BO3", "amcsd:0009268", "Diomignite", ["BI"]),
+        ("BO4", "amcsd:0009954", "Jadarite", ["B1", "B2"]),
+        ("BO4", "amcsd:0000382", "Boracite", ["B1", "B2"]),
+        ("BO4", "amcsd:0019540", "Boracite", ["B1", "B2"]),
+        ("BO4", "amcsd:0000498", "Searlesite", []),
+        ("BO4", "amcsd:0009809", "Sassolite", []),
+        ("SiO4", "amcsd:0006362", "Quartz", ["Si"]),
+        ("SiO4", "amcsd:0014840", "Jerrygibbsite", ["Si1", "Si2", "Si3", "Si4"]),
+        ("SiO4", "amcsd:0009403", "Stishovite", []),
+        ("SiO4", "amcsd:0002871", "Seifertite", []),
+        ("SiO4", "amcsd:0002005", "Offretite", ["Si2"]),
+        ("GeO4", "amcsd:0000976", "MgGeO3", ["Ge1", "Ge2"]),
+        ("GeO4", "amcsd:0003733", "MgGeO3", []),
+        ("GeO4", "amcsd:0009164", "Argutite", []),
+        ("GeO4", "amcsd:0013328", "Ge3 O9 Sn Tl2", ["Ge2"]),
+        ("GeO4", "amcsd:0019066", "LiAlGe2O6", ["Ge1", "Ge2"]),
+        ("PO4", "amcsd:0001698", "Monazite-(Ce)", ["P"]),
+        ("PO4", "amcsd:0000872", "Graftonite", ["P1"]),
+        ("PO4", "amcsd:0014503", "Caryinite", ["P2"]),
+        ("PO4", "amcsd:0017528", "Fluorapatite", []),
+        ("AsO4", "amcsd:0000853", "Dixenite", ["As1", "As2", "As3"]),
+        ("AsO4", "amcsd:0012423", "Arsenolite", []),
+        ("AsO4", "amcsd:0015834", "As2O5", ["As2"]),
+        ("AsO4", "amcsd:0015985", "Sr(H2AsO4)2", ["As1", "As2"]),
+        ("VO4", "amcsd:0000057", "Pucherite", ["V"]),
+        ("VO4", "amcsd:0005076", "Vanadinite", ["V"]),
+        ("VO4", "amcsd:0005081", "Rossite", []),
+        ("VO4", "amcsd:0018488", "Barnesite", []),
+        ("VO4", "amcsd:0015800", "Ba3 F8 O4 V2", []),
+        ("SO4", "amcsd:0020855", "Anhydrite", ["S"]),
+        ("SO4", "amcsd:0020397", "Popovite", ["S"]),
+        ("SO4", "amcsd:0021275", "Bolotinaite", []),
+        ("SO4", "amcsd:0017496", "Be H8 O8 S", []),
+        ("SeO4", "amcsd:0001678", "Carlosruizite", ["Se"]),
+        ("SeO4", "amcsd:0014612", "Schmiederite", ["Se2"]),
+        ("SeO4", "amcsd:0009638", "UO2SeO3", []),
+        ("SeO4", "amcsd:0005881", "Orlandiite", []),
+        ("CrO4", "amcsd:0009297", "Crocoite", ["Cr"]),
+        ("CrO4", "amcsd:0013762", "As Cr3 Cs2 H O13", ["Cr1", "Cr2", "Cr3"]),
+        ("CrO4", "amcsd:0016009", "Cr O4 U", []),
+        ("CrO4", "amcsd:0020143", "Bridgmanite", []),
+        ("MoO4", "amcsd:0013207", "Powellite", ["Mo"]),
+        ("MoO4", "amcsd:0012779", "Deloryite", ["Mo"]),
+        ("MoO4", "amcsd:0005765", "Cs4[(UO2)3O(MoO4)2(MoO5)]", ["Mo(1)", "Mo(3)"]),
+        ("MoO4", "amcsd:0009999", "Koechlinite", []),
+        ("MoO4", "amcsd:0007187", "Schlegelite", ["Mo1"]),
+        ("WO4", "amcsd:0013204", "Scheelite", ["W"]),
+        ("WO4", "amcsd:0010303", "ZrW2O8", ["W1", "W2"]),
+        ("WO4", "amcsd:0009511", "SbTaO4", []),
+        ("WO4", "amcsd:0012778", "Pb7W8O(32-x)", []),
+        ("WO4", "amcsd:0013790", "N Na3 O3 W", ["W1"]),
+    ];
+
+
+    /// <summary>261217Cl 追加: 橋の数 (Qⁿ) とケイ酸塩の分類の回帰例 (codex2 a4 の linkage/expected.tsv の 102 組。代表例・境界例・ほかの基)。
+    /// 列: 基・住所・登録名・Si+Al の網の橋の数の集合・警告・Si+Al の主分類・全成分・Si だけの網の主分類・全成分・橋の数・SiO4 に不一致の Si の席の数。
+    /// 期待値は規則による幾何の計算の結果で、鉱物学の正解を個別に認定したものではない (例えば 0018086 Tremolite は Si2 が SiO4 に不一致でソロになる)</summary>
+    static readonly (string Group, string Record, string Name, string Q, string Warnings, string Main, string Units, string SiMain, string SiUnits, string SiQ, int UnmatchedSi)[] Linkage =
+    [
+        ("SiO4", "amcsd:0000171", "Forsterite", "0", "", "neso", "neso", "neso", "neso", "0", 0), // neso
+        ("SiO4", "amcsd:0000142", "Pyrope", "0", "", "neso", "neso", "neso", "neso", "0", 0), // neso
+        ("SiO4", "amcsd:0000242", "Grossular", "0", "", "neso", "neso", "neso", "neso", "0", 0), // neso
+        ("SiO4", "amcsd:0000237", "Zircon", "0", "", "neso", "neso", "neso", "neso", "0", 0), // neso
+        ("SiO4", "amcsd:0000733", "Kyanite", "0", "", "neso", "neso", "neso", "neso", "0", 0), // neso
+        ("SiO4", "amcsd:0000728", "Andalusite", "0", "", "neso", "neso", "neso", "neso", "0", 0), // neso
+        ("SiO4", "amcsd:0000500", "Titanite", "0", "", "neso", "neso", "neso", "neso", "0", 0), // neso
+        ("SiO4", "amcsd:0006696", "Hemimorphite", "1", "", "soro", "soro", "soro", "soro", "1", 0), // soro
+        ("SiO4", "amcsd:0000639", "Lawsonite", "1", "", "soro", "soro", "soro", "soro", "1", 0), // soro
+        ("SiO4", "amcsd:0004933", "Akermanite", "1", "", "soro", "soro", "soro", "soro", "1", 0), // soro
+        ("SiO4", "amcsd:0001316", "Melilite", "1", "minority_network_site", "soro", "soro", "soro", "soro", "1", 0), // soro
+        ("SiO4", "amcsd:0000226", "Epidote", "0,1", "", "soro", "neso+soro", "soro", "neso+soro", "0,1", 0), // soro
+        ("SiO4", "amcsd:0000184", "Zoisite", "0,1", "", "soro", "neso+soro", "soro", "neso+soro", "0,1", 0), // soro
+        ("SiO4", "amcsd:0000185", "Clinozoisite", "0,1", "", "soro", "neso+soro", "soro", "neso+soro", "0,1", 0), // soro
+        ("SiO4", "amcsd:0001160", "Thortveitite", "1", "", "soro", "soro", "soro", "soro", "1", 0), // soro
+        ("SiO4", "amcsd:0001011", "Beryl", "2", "", "cyclo", "cyclo", "cyclo", "cyclo", "2", 0), // cyclo
+        ("SiO4", "amcsd:0001229", "Schorl", "2", "", "cyclo", "cyclo", "cyclo", "cyclo", "2", 0), // cyclo
+        ("SiO4", "amcsd:0003949", "Elbaite", "2", "", "cyclo", "cyclo", "cyclo", "cyclo", "2", 0), // cyclo
+        ("SiO4", "amcsd:0000045", "Dravite", "2", "", "cyclo", "cyclo", "cyclo", "cyclo", "2", 0), // cyclo
+        ("SiO4", "amcsd:0010497", "Benitoite", "2", "", "cyclo", "cyclo", "cyclo", "cyclo", "2", 0), // cyclo
+        ("SiO4", "amcsd:0000587", "Dioptase", "2", "", "cyclo", "cyclo", "cyclo", "cyclo", "2", 0), // cyclo
+        ("SiO4", "amcsd:0000340", "Diopside", "2", "", "ino", "ino", "ino", "ino", "2", 0), // ino
+        ("SiO4", "amcsd:0001201", "Enstatite", "2", "", "ino", "ino", "ino", "ino", "2", 0), // ino
+        ("SiO4", "amcsd:0000368", "Tremolite", "2,3", "", "ino", "ino", "ino", "ino", "2,3", 0), // ino
+        ("SiO4", "amcsd:0000621", "Wollastonite", "2", "", "ino", "ino", "ino", "ino", "2", 0), // ino
+        ("SiO4", "amcsd:0000147", "Jadeite", "2", "", "ino", "ino", "ino", "ino", "2", 0), // ino
+        ("SiO4", "amcsd:0002990", "Augite", "2", "", "ino", "ino", "ino", "ino", "2", 0), // ino
+        ("SiO4", "amcsd:0010994", "Anthophyllite", "2,3", "", "ino", "ino", "ino", "ino", "2,3", 0), // ino
+        ("SiO4", "amcsd:0000854", "Muscovite", "3", "", "phyllo", "phyllo", "phyllo", "phyllo", "3", 0), // phyllo
+        ("SiO4", "amcsd:0000024", "Phlogopite", "3", "", "phyllo", "phyllo", "phyllo", "phyllo", "3", 0), // phyllo
+        ("SiO4", "amcsd:0012232", "Kaolinite", "3", "", "phyllo", "phyllo", "phyllo", "phyllo", "3", 0), // phyllo
+        ("SiO4", "amcsd:0010541", "Talc", "3", "", "phyllo", "phyllo", "phyllo", "phyllo", "3", 0), // phyllo
+        ("SiO4", "amcsd:0003192", "Antigorite", "3", "", "phyllo", "phyllo", "phyllo", "phyllo", "3", 0), // phyllo
+        ("SiO4", "amcsd:0000867", "Lizardite", "3", "", "phyllo", "phyllo", "phyllo", "phyllo", "3", 0), // phyllo
+        ("SiO4", "amcsd:0000285", "Pyrophyllite", "3", "", "phyllo", "phyllo", "phyllo", "phyllo", "3", 0), // phyllo
+        ("SiO4", "amcsd:0006362", "Quartz", "4", "", "tecto", "tecto", "tecto", "tecto", "4", 0), // tecto
+        ("SiO4", "amcsd:0001629", "Cristobalite", "4", "", "tecto", "tecto", "tecto", "tecto", "4", 0), // tecto
+        ("SiO4", "amcsd:0000595", "Albite", "4", "", "tecto", "tecto", "ino", "ino", "2,3", 0), // tecto
+        ("SiO4", "amcsd:0000166", "Orthoclase", "4", "", "tecto", "tecto", "tecto", "tecto", "4", 0), // tecto
+        ("SiO4", "amcsd:0000370", "Anorthite", "4", "", "tecto", "tecto", "neso", "neso", "0", 0), // tecto
+        ("SiO4", "amcsd:0010978", "Analcime", "4", "", "tecto", "tecto", "cyclo", "cyclo", "2", 0), // tecto
+        ("SiO4", "amcsd:0003407", "Sodalite", "4", "", "tecto", "tecto", "neso", "neso", "0", 0), // tecto
+        ("SiO4", "amcsd:0005216", "Microcline", "4", "", "tecto", "tecto", "ino", "ino", "2,3", 0), // tecto
+        ("SiO4", "amcsd:0000723", "Sillimanite", "3", "", "ino", "ino", "neso", "neso", "0", 0), // other
+        ("SiO4", "amcsd:0000149", "Cordierite", "4", "", "tecto", "tecto", "phyllo", "phyllo", "2,4", 0), // other
+        ("SiO4", "amcsd:0000395", "Danburite", "1", "", "soro", "soro", "soro", "soro", "1", 0), // other
+        ("SiO4", "amcsd:0006851", "Melilite", "3", "minority_network_site", "phyllo", "phyllo", "soro", "soro", "1", 0), // other
+        ("SiO4", "amcsd:0005090", "Gehlenite", "3", "", "phyllo", "phyllo", "soro", "soro", "1", 0), // other
+        ("SiO4", "amcsd:0001012", "Beryl", "4", "minority_network_site", "tecto", "tecto", "cyclo", "cyclo", "2", 0), // other
+        ("SiO4", "amcsd:0001172", "Beryl", "4", "minority_network_site", "tecto", "tecto", "tecto", "tecto", "4", 0), // other
+        ("SiO4", "amcsd:0001162", "Thortveitite", "4", "minority_network_site,shared_polyhedron_edge,oxygen_shared_by_three_or_more_centers,complex_ring", "cyclo", "cyclo", "soro", "soro", "1", 0), // other
+        ("SiO4", "amcsd:0000206", "Leucophoenicite", "0,2", "shared_polyhedron_edge,two_center_ring", "cyclo", "neso+cyclo", "cyclo", "neso+cyclo", "0,2", 0), // other
+        ("SiO4", "amcsd:0001545", "Ribbeite", "0,2", "shared_polyhedron_edge,two_center_ring", "cyclo", "neso+cyclo", "cyclo", "neso+cyclo", "0,2", 0), // other
+        ("SiO4", "amcsd:0003424", "Lu2Si2O7", "0,1,2", "shared_polyhedron_edge,two_center_ring", "cyclo", "neso+soro+cyclo", "cyclo", "neso+soro+cyclo", "0,1,2", 1), // other
+        ("SiO4", "amcsd:0012224", "Sitinakite", "4", "shared_polyhedron_edge,two_center_ring", "cyclo", "cyclo", "cyclo", "cyclo", "4", 0), // other
+        ("SiO4", "amcsd:0005305", "Staurolite", "4", "minority_network_site,shared_polyhedron_edge,two_center_ring", "cyclo", "cyclo", "neso", "neso", "0", 0), // other
+        ("SiO4", "amcsd:0019256", "Muscovite", "3", "partial_bridge_oxygen", "phyllo", "phyllo", "phyllo", "phyllo", "3", 0), // other
+        ("SiO4", "amcsd:0013086", "Y0.5Al2.7Si9.3N15.1O0.9", "4", "partial_bridge_oxygen,oxygen_shared_by_three_or_more_centers", "tecto", "tecto", "tecto", "tecto", "4", 0), // other
+        ("SiO4", "amcsd:0014528", "Paulingite-Ca", "4", "", "tecto", "tecto", "tecto", "tecto", "4", 0), // other
+        ("SiO4", "amcsd:0000148", "Meionite", "4", "", "tecto", "tecto", "tecto", "tecto", "4", 0), // other
+        ("SiO4", "amcsd:0018086", "Tremolite", "1", "", "soro", "soro", "soro", "soro", "1", 1), // other
+        ("SiO4", "amcsd:0001151", "Osumilite", "3", "complex_ring", "cyclo", "cyclo", "cyclo", "cyclo", "3", 0), // other
+        ("SiO4", "amcsd:0004177", "Cancrinite", "0", "", "neso", "neso", "neso", "neso", "0", 0), // other
+        ("SiO4", "amcsd:0000706", "Cordierite", "4", "", "tecto", "tecto", "soro", "neso+soro", "0,1", 0), // other
+        ("SiO4", "amcsd:0000371", "Anorthite", "3,4", "", "tecto", "tecto", "neso", "neso", "0", 0), // other
+        ("PO4", "amcsd:0001698", "Monazite-(Ce)", "0", "", null, null, null, null, null, 0),
+        ("PO4", "amcsd:0001137", "Canaphite", "1", "", null, null, null, null, null, 0),
+        ("PO4", "amcsd:0009968", "Zn(PO3)2", "2", "", null, null, null, null, null, 0),
+        ("PO4", "amcsd:0009549", "Sr3(P3O9)2(H2O)", "2", "", null, null, null, null, null, 0),
+        ("CrO4", "amcsd:0009297", "Crocoite", "0", "", null, null, null, null, null, 0),
+        ("CrO4", "amcsd:0007160", "Rb2Cu(Cr2O7)2*2H2O", "1", "", null, null, null, null, null, 0),
+        ("CrO4", "amcsd:0009646", "Ag2 Cr2 O7", "1", "", null, null, null, null, null, 0),
+        ("SO4", "amcsd:0020855", "Anhydrite", "0", "", null, null, null, null, null, 0),
+        ("SO4", "amcsd:0009666", "Sb2(S2O7)3", "1", "", null, null, null, null, null, 0),
+        ("SO4", "amcsd:0009304", "S3O9", "2", "", null, null, null, null, null, 0),
+        ("BO3", "amcsd:0009809", "Sassolite", "0", "", null, null, null, null, null, 0),
+        ("BO3", "amcsd:0000321", "Tincalconite", "2", "complex_ring", null, null, null, null, null, 0),
+        ("BO3", "amcsd:0000299", "Kernite", "2", "", null, null, null, null, null, 0),
+        ("BO4", "amcsd:0000097", "Cahnite", "0", "", null, null, null, null, null, 0),
+        ("BO4", "amcsd:0000395", "Danburite", "1", "", null, null, null, null, null, 0),
+        ("BO4", "amcsd:0000321", "Tincalconite", "3", "complex_ring", null, null, null, null, null, 0),
+        ("BO4", "amcsd:0000299", "Kernite", "4", "", null, null, null, null, null, 0),
+        ("VO4", "amcsd:0000057", "Pucherite", "0", "", null, null, null, null, null, 0),
+        ("VO4", "amcsd:0006001", "Cu2V2O7", "1", "", null, null, null, null, null, 0),
+        ("VO4", "amcsd:0002672", "Ronneburgite", "2", "", null, null, null, null, null, 0),
+        ("VO4", "amcsd:0010089", "CuV2O6(H2O)2", "2", "", null, null, null, null, null, 0),
+        ("AsO4", "amcsd:0000097", "Cahnite", "0", "", null, null, null, null, null, 0),
+        ("AsO4", "amcsd:0010354", "Cd2As2O7", "1", "", null, null, null, null, null, 0),
+        ("AsO4", "amcsd:0010148", "Na3H2As3O10", "1,2", "", null, null, null, null, null, 0),
+        ("GeO4", "amcsd:0002468", "Ca3Mn2Ge3O12", "0", "", null, null, null, null, null, 0),
+        ("GeO4", "amcsd:0000976", "MgGeO3", "2", "", null, null, null, null, null, 0),
+        ("GeO4", "amcsd:0009284", "Pertoldite", "4", "", null, null, null, null, null, 0),
+        ("MoO4", "amcsd:0013207", "Powellite", "0", "", null, null, null, null, null, 0),
+        ("MoO4", "amcsd:0012599", "FeVMoO7", "1", "minority_network_site", null, null, null, null, null, 0),
+        ("MoO4", "amcsd:0012591", "Cs8.35 H2 Mo13 O63 P10", "3", "shared_polyhedron_edge,two_center_ring", null, null, null, null, null, 0),
+        ("WO4", "amcsd:0010303", "ZrW2O8", "0", "", null, null, null, null, null, 0),
+        ("WO4", "amcsd:0013204", "Scheelite", "0", "", null, null, null, null, null, 0),
+        ("SeO4", "amcsd:0014612", "Schmiederite", "0", "", null, null, null, null, null, 0),
+        ("NO3", "amcsd:0009444", "Nitratine", "0", "", null, null, null, null, null, 0),
+        ("CO3", "amcsd:0014447", "Pyroaurite", "0", "minority_network_site", null, null, null, null, null, 0),
+        ("CO3", "amcsd:0012351", "Quintinite", "3", "shared_polyhedron_edge,two_center_ring", null, null, null, null, null, 0),
+        ("CO3", "amcsd:0021448", "Alicewilsonite-(YLa)", "0,1", "", null, null, null, null, null, 0),
+    ];
+
+    /// <summary>261217Cl 追加: ケイ酸塩の主分類ごとのレコード数 / 登録名数 (a4 §2、tables.md)</summary>
+    static readonly (string Network, string Class, int Records, int Names)[] ClassCounts =
+    [
+        ("Si+Al", "neso", 1457, 325), ("Si+Al", "soro", 739, 282), ("Si+Al", "cyclo", 519, 206), ("Si+Al", "ino", 1473, 359), ("Si+Al", "phyllo", 766, 240), ("Si+Al", "tecto", 1157, 240),
+        ("Si", "neso", 1679, 391), ("Si", "soro", 834, 305), ("Si", "cyclo", 601, 222), ("Si", "ino", 1464, 358), ("Si", "phyllo", 751, 230), ("Si", "tecto", 782, 174),
+    ];
+
+    /// <summary>261217Cl 追加: linkage の isolated / linked のレコード数と登録名数 (a4 §5、tables.md。両方に一致する記録がある)</summary>
+    static readonly (string Group, string Network, int IsolatedRecords, int IsolatedNames, int LinkedRecords, int LinkedNames)[] LinkageCounts =
+    [
+        ("SiO4", "Si+Al", 1705, 409, 4654, 1297), ("SiO4", "Si", 1977, 483, 4432, 1249), ("SO4", null, 835, 493, 11, 10), ("PO4", null, 1289, 858, 299, 274),
+        ("CO3", null, 819, 300, 7, 7), ("BO3", null, 371, 116, 122, 90), ("AsO4", null, 533, 413, 14, 11), ("BO4", null, 107, 57, 230, 140),
+        ("GeO4", null, 70, 54, 94, 55), ("CrO4", null, 68, 58, 19, 17), ("VO4", null, 168, 123, 39, 27), ("NO3", null, 55, 36, 0, 0),
+        ("MoO4", null, 60, 47, 2, 2), ("WO4", null, 21, 10, 0, 0), ("SeO4", null, 18, 18, 0, 0),
+    ];
+
+    static void AssertSurveyedDatabase()
+    {
+        var db = Path.Combine(Path.GetDirectoryName(McpServerProcess.ExePath)!, "AMCSD.cdb4");
+        var sha = Convert.ToHexString(SHA256.HashData(File.ReadAllBytes(db)));
+        Assert.True(sha == SurveyedDatabaseSha256, $"AMCSD.cdb4 changed (SHA-256 {sha}); recount the groups with .project-guidance/reports/codex2_261217_mcp_search/groups and linkage, and update this test.");
+    }
+
+    [Fact]
+    public void NamedGroupsMatchTheSurvey()
+    {
+        // var db = Path.Combine(Path.GetDirectoryName(McpServerProcess.ExePath)!, "AMCSD.cdb4"); // 261217Cl 変更前 (AssertSurveyedDatabase へ)
+        // var sha = Convert.ToHexString(SHA256.HashData(File.ReadAllBytes(db)));
+        // Assert.True(sha == SurveyedDatabaseSha256, $"AMCSD.cdb4 changed (SHA-256 {sha}); recount the groups with .project-guidance/reports/codex2_261217_mcp_search/groups and update this test.");
+        AssertSurveyedDatabase();
+
+        using var s = new McpServerProcess();
+        s.Initialize();
+        var failures = new List<string>();
+        foreach (var (group, records, names) in Counts)
+        {
+            var r = s.CallOk("search_crystals", new JsonObject { ["group"] = group, ["limit"] = 0 }, 600);
+            if ((int)r["total_records"]! != records || (int)r["distinct_names"]! != names)
+                failures.Add($"{group}: {r["total_records"]} records / {r["distinct_names"]} names, expected {records} / {names}");
+            Assert.Empty(r["items"]!.AsArray());
+            Assert.Null(r["unassessed_records"]);
+        }
+        foreach (var (group, record, name, sites) in Cases)
+        {
+            var r = s.CallOk("search_crystals", new JsonObject { ["group"] = group, ["name_contains"] = name, ["limit"] = 500 });
+            var hit = r["items"]!.AsArray().FirstOrDefault(i => (string)i!["record"] == record);
+            if (hit == null) // 一致しない例は、名前の検索で記録そのものが見つかることを確かめる (名前の誤りで素通りしないように)
+                Assert.Contains(s.CallOk("search_crystals", new JsonObject { ["name_contains"] = name, ["limit"] = 500 })["items"]!.AsArray(), i => (string)i!["record"] == record);
+            var got = hit == null ? [] : hit["matched_site_labels"]!.AsArray().Select(l => (string)l!).ToArray();
+            if (!got.SequenceEqual(sites))
+                failures.Add($"{group} {record} {name}: sites [{string.Join(",", got)}], expected [{string.Join(",", sites)}]");
+            if (hit != null) Assert.Equal(sites.Length, (int)hit["matched_sites"]!);
+        }
+        Assert.True(failures.Count == 0, string.Join("\n", failures));
+        Assert.Equal(0, s.CloseAndWait());
+    }
+
+    /// <summary>261217Cl 追加: 橋の数・警告・ケイ酸塩の分類 (Si+Al と Si の網) と、分類・linkage の件数が codex2 の検証 (a4) と一致する</summary>
+    [Fact]
+    public void LinkageAndSilicateClassesMatchTheSurvey()
+    {
+        AssertSurveyedDatabase();
+        using var s = new McpServerProcess();
+        s.Initialize();
+        var failures = new List<string>();
+        static string join(JsonNode a) => a == null ? "" : string.Join(",", a.AsArray().Select(x => x!.ToString()));
+        static string cls(string c) => c == null ? null : c[..c.IndexOf("silicate", StringComparison.Ordinal)];
+        static string units(JsonNode a) => a == null ? null : string.Join("+", a.AsArray().Select(x => cls((string)x!)));
+        foreach (var (network, c, records, names) in ClassCounts)
+        {
+            var r = s.CallOk("search_crystals", new JsonObject { ["silicate_class"] = c + "silicate", ["network"] = network, ["limit"] = 0 }, 600);
+            if ((int)r["total_records"]! != records || (int)r["distinct_names"]! != names)
+                failures.Add($"{network} {c}: {r["total_records"]} / {r["distinct_names"]}, expected {records} / {names}");
+        }
+        foreach (var (group, network, ir, iname, lr, lname) in LinkageCounts)
+            foreach (var (linkage, records, names) in new[] { ("isolated", ir, iname), ("linked", lr, lname) })
+            {
+                var a = new JsonObject { ["group"] = group, ["linkage"] = linkage, ["limit"] = 0 };
+                if (network != null) a["network"] = network;
+                var r = s.CallOk("search_crystals", a, 600);
+                if ((int)r["total_records"]! != records || (int)r["distinct_names"]! != names)
+                    failures.Add($"{group} {network} {linkage}: {r["total_records"]} / {r["distinct_names"]}, expected {records} / {names}");
+            }
+        foreach (var (group, record, name, q, warnings, main, all, siMain, siAll, siQ, unmatched) in Linkage)
+        {
+            JsonNode find(string network)
+            {
+                var a = new JsonObject { ["group"] = group, ["name_contains"] = name, ["limit"] = 500 };
+                if (network != null) a["network"] = network;
+                return s.CallOk("search_crystals", a)["items"]!.AsArray().FirstOrDefault(i => (string)i!["record"] == record);
+            }
+            var hit = find(group == "SiO4" ? "Si+Al" : null);
+            if (hit == null) { failures.Add($"{group} {record} {name}: not found"); continue; }
+            var got = $"{join(hit["bridge_counts"])} [{join(hit["network_warnings"])}]";
+            if (group == "SiO4") got += $" {cls((string)hit["silicate_class"])} {units(hit["silicate_units"])} {(int?)hit["unmatched_si_sites"] ?? 0}";
+            var want = $"{q} [{warnings}]" + (group == "SiO4" ? $" {main} {all} {unmatched}" : "");
+            if (got != want) failures.Add($"{group} Si+Al {record} {name}: {got}, expected {want}");
+            if (group != "SiO4") continue;
+            var si = find("Si");
+            var gotSi = si == null ? "none" : $"{cls((string)si["silicate_class"])} {units(si["silicate_units"])} {join(si["bridge_counts"])}";
+            if (gotSi != $"{siMain} {siAll} {siQ}") failures.Add($"{group} Si {record} {name}: {gotSi}, expected {siMain} {siAll} {siQ}");
+        }
+        Assert.True(failures.Count == 0, string.Join("\n", failures));
+
+        // 出力と注記: 網の名前、Strunz との差、席ごとの条件、警告の説明
+        var tecto = s.CallOk("search_crystals", new JsonObject { ["silicate_class"] = "tectosilicate", ["limit"] = 1 });
+        Assert.Equal("SiO4", (string)tecto["group"]!["name"]);
+        Assert.Equal("Si+Al", (string)tecto["group"]!["network"]);
+        string note(JsonObject r, string code) => (string)r["notes"]!.AsArray().FirstOrDefault(n => (string)n!["code"] == code)?["message"];
+        Assert.Contains("Strunz", note(tecto, "SILICATE_CLASS"));
+        Assert.Contains("A record containing both types of sites matches both filters.", note(tecto, "GROUP_LINKAGE"));
+        var item = tecto["items"]!.AsArray()[0]!;
+        Assert.NotNull(item["bridge_counts"]);
+        Assert.NotNull(item["linked_sites"]);
+        // 警告の説明は、条件に合った記録に現れた警告だけ (Sitinakite 0012224 は 2 点の閉路)
+        var sit = s.CallOk("search_crystals", new JsonObject { ["group"] = "SiO4", ["name_contains"] = "sitinakite", ["limit"] = 500 });
+        var seen = sit["items"]!.AsArray().SelectMany(i => i!["network_warnings"]?.AsArray().Select(w => (string)w!) ?? []).ToHashSet();
+        Assert.Contains("two_center_ring", seen);
+        foreach (var w in new[] { "minority_network_site", "partial_bridge_oxygen", "shared_polyhedron_edge", "oxygen_shared_by_three_or_more_centers", "two_center_ring", "complex_ring" })
+            Assert.Equal(seen.Contains(w), note(sit, "NETWORK_WARNINGS").Contains(w + " = "));
+
+        // silicate_class・network は SiO4 を含意するので、linkage と一緒に group を省いてよい (codex2 a5 §1)
+        Assert.Equal(233, (int)s.CallOk("search_crystals", new JsonObject { ["silicate_class"] = "sorosilicate", ["linkage"] = "isolated", ["limit"] = 0 })["total_records"]!);
+        Assert.Equal(4432, (int)s.CallOk("search_crystals", new JsonObject { ["network"] = "Si", ["linkage"] = "linked", ["limit"] = 0 })["total_records"]!);
+
+        // 席の数と橋の数の集合 (Epidote 0000226: Si1 は孤立、Si2・Si3 は Si2O7)。bridge_counts は集合で、ラベルと並ばない
+        var ep = s.CallOk("search_crystals", new JsonObject { ["group"] = "SiO4", ["name_contains"] = "epidote", ["limit"] = 500 })["items"]!.AsArray().First(i => (string)i!["record"] == "amcsd:0000226")!;
+        Assert.Equal((3, "0,1", 1, 2), ((int)ep["matched_sites"]!, join(ep["bridge_counts"]), (int)ep["isolated_sites"]!, (int)ep["linked_sites"]!));
+
+        // 連結した席だけが部分占有 (Alicewilsonite-(YLa) 0021448: 連結した C6A・C6B は占有率 0.5)
+        var aw = s.CallOk("search_crystals", new JsonObject { ["group"] = "CO3", ["linkage"] = "linked", ["limit"] = 500 })["items"]!.AsArray().First(i => (string)i!["record"] == "amcsd:0021448")!;
+        Assert.Equal((2, 4), ((int)aw["partially_occupied_linked_sites"]!, (int)aw["partially_occupied_matched_sites"]!));
+        Assert.Equal(0, s.CloseAndWait());
+    }
+
+    /// <summary>BO3 と BO4 は同じ B の席を取り合わない (4 本目が 1.80〜2.20 Å の席は保留)</summary>
+    [Fact]
+    public void BoronSitesAreNeverBothTriangleAndTetrahedron()
+    {
+        using var s = new McpServerProcess();
+        s.Initialize();
+        (HashSet<string> Set, int Count) sites(string group)
+        {
+            var set = new HashSet<string>();
+            var count = 0;
+            for (int offset = 0; ; offset += 500)
+            {
+                var items = s.CallOk("search_crystals", new JsonObject { ["group"] = group, ["limit"] = 500, ["offset"] = offset }, 600)["items"]!.AsArray();
+                foreach (var i in items)
+                {
+                    count += (int)i!["matched_sites"]!; // 同じ記録に同じラベルの席があるので、席の数は集合でなく和で数える
+                    foreach (var l in i!["matched_site_labels"]!.AsArray())
+                        set.Add((string)i["record"] + "/" + (string)l!);
+                }
+                if (items.Count < 500) return (set, count);
+            }
+        }
+        var tri = sites("BO3");
+        var tet = sites("BO4");
+        // 規則そのものも: BO3 の 4 本目の下限 (next_min) が BO4 の上限 (max) 以上なら、同じ席が両方に一致しない
+        var g3 = s.CallOk("search_crystals", new JsonObject { ["group"] = "BO3", ["limit"] = 0 })["group"]!;
+        var g4 = s.CallOk("search_crystals", new JsonObject { ["group"] = "BO4", ["limit"] = 0 })["group"]!;
+        Assert.True((double)g3["next_min_distance_angstrom"]! >= (double)g4["max_distance_angstrom"]!);
+        Assert.Equal(779, tri.Count); // a2.md §3.1: 一致した独立席の数
+        Assert.Equal(612, tet.Count);
+        Assert.Empty(tri.Set.Intersect(tet.Set));
+    }
+
+    [Fact]
+    public void FiltersCountsAndErrors()
+    {
+        using var s = new McpServerProcess();
+        s.Initialize();
+        Assert.Contains("search_crystals", s.Request("tools/list")["tools"]!.AsArray().Select(t => (string)t!["name"]));
+
+        // 件数だけ (limit 0): 注記は必ず「レコードであって鉱物種の数ではない」
+        var all = s.CallOk("search_crystals", new JsonObject { ["limit"] = 0 });
+        var total = (int)all["database_records"]!;
+        Assert.True(total > 20000);
+        Assert.Equal(total, (int)all["total_records"]!);
+        Assert.Contains(all["notes"]!.AsArray(), n => (string)n!["code"] == "RECORDS_NOT_SPECIES");
+
+        // 元素の条件は化学式で。all と only に同じ集合 = その元素の組そのもの
+        var cco = s.CallOk("search_crystals", new JsonObject { ["elements_all"] = new JsonArray("Ca", "C", "O"), ["elements_only"] = new JsonArray("ca", "C", "O"), ["limit"] = 500 });
+        var names = cco["items"]!.AsArray().Select(i => (string)i!["name"]).Distinct().ToList();
+        Assert.Contains("Calcite", names);
+        Assert.Contains("Aragonite", names);
+        Assert.All(cco["items"]!.AsArray(), i => Assert.DoesNotContain("Mg", (string)i!["formula"]));
+        Assert.Contains(cco["notes"]!.AsArray(), n => (string)n!["code"] == "ELEMENTS_FROM_FORMULA");
+
+        // 末尾に倍率の書かれた化学式 (Dolomite 0003611 "Ca Mg C2 O6  *9/3") も元素の条件で落ちない
+        var dol = s.CallOk("search_crystals", new JsonObject { ["name_contains"] = "dolomite", ["elements_all"] = new JsonArray("Ca", "Mg", "C"), ["elements_none"] = new JsonArray("Fe"), ["limit"] = 500 });
+        Assert.Contains(dol["items"]!.AsArray(), i => (string)i!["record"] == "amcsd:0003611");
+
+        // 名前つきの基の表は、先に名前で絞った検索で作っても全件の表になる (未調査を不一致として覚えない)
+        Assert.Equal(52, (int)s.CallOk("search_crystals", new JsonObject { ["group"] = "CO3", ["name_contains"] = "calcite", ["limit"] = 0 })["total_records"]!);
+        Assert.Equal(823, (int)s.CallOk("search_crystals", new JsonObject { ["group"] = "CO3", ["limit"] = 0 })["total_records"]!);
+
+        // 頁送り: offset と limit で全件を重ならずにたどれる
+        var p1 = s.CallOk("search_crystals", new JsonObject { ["group"] = "NO3", ["limit"] = 30 })["items"]!.AsArray().Select(i => (string)i!["record"]).ToList();
+        var p2 = s.CallOk("search_crystals", new JsonObject { ["group"] = "NO3", ["limit"] = 30, ["offset"] = 30 })["items"]!.AsArray().Select(i => (string)i!["record"]).ToList();
+        Assert.Equal(30, p1.Count);
+        Assert.Equal(25, p2.Count);
+        Assert.Empty(p1.Intersect(p2));
+
+        // 空間群・晶系・温度の範囲 (値の無い記録は除いて注記)
+        var sg = s.CallOk("search_crystals", new JsonObject { ["group"] = "CO3", ["space_group"] = 167, ["crystal_system"] = "trigonal", ["limit"] = 500 });
+        Assert.NotEmpty(sg["items"]!.AsArray());
+        Assert.All(sg["items"]!.AsArray(), i => Assert.Equal(167, (int)i!["space_group"]!));
+        var cold = s.CallOk("search_crystals", new JsonObject { ["name_contains"] = "calcite", ["temperature_k_max"] = 300, ["limit"] = 500 });
+        var coldRecords = cold["items"]!.AsArray().Select(i => (string)i!["record"]).ToList();
+        Assert.Contains("amcsd:0000984", coldRecords); // 24 °C
+        Assert.DoesNotContain("amcsd:0000985", coldRecords); // 200 °C
+        Assert.All(cold["items"]!.AsArray(), i => Assert.True((double)i!["temperature_k"]! <= 300));
+        Assert.Contains(cold["notes"]!.AsArray(), n => (string)n!["code"] == "TEMPERATURE_UNKNOWN");
+
+        // 除いた数は、基に合った記録の中で数える (CO3 の 823 件のうち、温度の無いもの 651・圧力の無いもの 656・モデル 0)
+        string note(JsonObject r, string code) => (string)r["notes"]!.AsArray().FirstOrDefault(n => (string)n!["code"] == code)?["message"];
+        var t = s.CallOk("search_crystals", new JsonObject { ["group"] = "CO3", ["temperature_k_max"] = 10000, ["limit"] = 0 });
+        Assert.Equal(172, (int)t["total_records"]!);
+        Assert.StartsWith("651 ", note(t, "TEMPERATURE_UNKNOWN"));
+        var pr = s.CallOk("search_crystals", new JsonObject { ["group"] = "CO3", ["pressure_gpa_max"] = 10000, ["limit"] = 0 });
+        Assert.Equal(167, (int)pr["total_records"]!);
+        Assert.StartsWith("656 ", note(pr, "PRESSURE_UNKNOWN"));
+        var mo = s.CallOk("search_crystals", new JsonObject { ["group"] = "CO3", ["exclude_models"] = true, ["limit"] = 0 });
+        Assert.Equal(823, (int)mo["total_records"]!);
+        Assert.Null(note(mo, "MODELS_EXCLUDED"));
+        // 温度と圧力を一緒に: 圧力の段の除外は温度の段を通った記録の中で数える (823 → 温度不明 651 → 圧力不明 148 → 24。261217Cl 追加)
+        var tp = s.CallOk("search_crystals", new JsonObject { ["group"] = "CO3", ["temperature_k_min"] = 0, ["pressure_gpa_min"] = 0, ["limit"] = 0 });
+        Assert.Equal(24, (int)tp["total_records"]!);
+        Assert.StartsWith("651 ", note(tp, "TEMPERATURE_UNKNOWN"));
+        Assert.StartsWith("148 ", note(tp, "PRESSURE_UNKNOWN"));
+
+        // 圧力の換算 (17 kbar = 1.7 GPa ちょうど) と、上限だけの記載 (Calaverite "P = <0.5 GPa") は値の無い記録と同じ扱い
+        var per = s.CallOk("search_crystals", new JsonObject { ["name_contains"] = "periclase", ["pressure_gpa_min"] = 1.7, ["pressure_gpa_max"] = 1.7, ["limit"] = 500 });
+        Assert.Contains(per["items"]!.AsArray(), i => (string)i!["record"] == "amcsd:0000514");
+        var cal = s.CallOk("search_crystals", new JsonObject { ["name_contains"] = "calaverite", ["pressure_gpa_min"] = 0.5, ["pressure_gpa_max"] = 0.5, ["limit"] = 500 });
+        Assert.DoesNotContain(cal["items"]!.AsArray(), i => (string)i!["record"] == "amcsd:0009861");
+        var cal2 = s.CallOk("search_crystals", new JsonObject { ["name_contains"] = "calaverite", ["limit"] = 500 });
+        Assert.True((bool)cal2["items"]!.AsArray().First(i => (string)i!["record"] == "amcsd:0009861")!["pressure_is_upper_bound"]!);
+
+        // 化学式で係数 0 の元素は含まない (Katoite の "Si0")
+        Assert.Equal(2, (int)s.CallOk("search_crystals", new JsonObject { ["name_contains"] = "katoite", ["elements_all"] = new JsonArray("Si"), ["limit"] = 0 })["total_records"]!);
+        Assert.Equal(31, (int)s.CallOk("search_crystals", new JsonObject { ["name_contains"] = "katoite", ["elements_none"] = new JsonArray("Si"), ["limit"] = 0 })["total_records"]!);
+
+        // 部分占有の席の数 (Harkerite 0000564: C1 は全占有、C3 は部分占有)
+        var hk = s.CallOk("search_crystals", new JsonObject { ["group"] = "CO3", ["name_contains"] = "harkerite", ["limit"] = 500 })["items"]!.AsArray().First(i => (string)i!["record"] == "amcsd:0000564")!;
+        Assert.Equal(2, (int)hk["matched_sites"]!);
+        Assert.Equal(1, (int)hk["partially_occupied_matched_sites"]!);
+
+        // 自由な指定: 角度と下限の無い C の 3 配位は、名前つきの CO3 より多い (プロパン水和物・セピオライトが入る)
+        var free = s.CallOk("search_crystals", new JsonObject { ["group"] = new JsonObject { ["center"] = "C", ["count"] = 3, ["max_distance_angstrom"] = 1.45 }, ["limit"] = 0 });
+        Assert.Equal(831, (int)free["total_records"]!);
+        Assert.Null(free["group"]!["name"]);
+
+        // 誤り
+        foreach (var bad in new[]
+        {
+            new JsonObject { ["group"] = "XO9" },
+            new JsonObject { ["elements_all"] = new JsonArray("Xx") },
+            new JsonObject { ["elements_all"] = new JsonArray([.. Enumerable.Range(0, 31).Select(_ => (JsonNode)"C")]) },
+            new JsonObject { ["elements_only"] = new JsonArray([.. Enumerable.Range(0, 104).Select(_ => (JsonNode)"C")]) },
+            new JsonObject { ["elements_any"] = new JsonArray("   Ca ") },
+            new JsonObject { ["name_contains"] = "   " },
+            new JsonObject { ["linkage"] = "isolated" },
+            new JsonObject { ["group"] = "PO4", ["silicate_class"] = "tectosilicate" },
+            new JsonObject { ["group"] = "PO4", ["network"] = "Si" }, // 261217Cl 追加: network は SiO4 だけ
+            new JsonObject { ["network"] = "Al" },
+            new JsonObject { ["group"] = new JsonObject { ["center"] = "C", ["count"] = 3, ["max_distance_angstrom"] = 1.45 }, ["linkage"] = "linked" }, // 261217Cl 追加: linkage は名前つきの基だけ
+            new JsonObject { ["group"] = new JsonObject { ["center"] = "C", ["count"] = 3, ["max_distance_angstrom"] = 9 } },
+            new JsonObject { ["group"] = new JsonObject { ["center"] = "C", ["count"] = 3, ["max_distance_angstrom"] = 1.4, ["angle"] = 90 } },
+            new JsonObject { ["limit"] = 501 },
+            new JsonObject { ["temperature_k_min"] = 300, ["temperature_k_max"] = 200 },
+        })
+        {
+            var r = s.Call("search_crystals", bad);
+            Assert.True(r["isError"]!.GetValue<bool>(), bad.ToJsonString());
+        }
+        Assert.Equal(0, s.CloseAndWait());
+    }
+}

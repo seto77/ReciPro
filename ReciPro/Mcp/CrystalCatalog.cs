@@ -22,9 +22,14 @@ internal sealed record Builtin(string BaseRecord, double BisoAngstrom2);
 
 /// <summary>261211Cl 追加: AMCSD の 1 レコードの索引 (全件の本体は持たずに探すため。原子・粉末線は持たない)。
 /// 温度・圧力は sect の文面 ("T = 24 C", "P = 20.7 kbar" など) から読めたときだけ入る</summary>
+// internal sealed record AmcsdEntry(string Key, string Name, string NameKey, string Formula, string FormulaKey, int Year, string Title,
+//     string RecordNotes, double? TemperatureK, double? PressureGpa, bool IsModel, bool HasAdp, bool Stoichiometric, int Elements, string Journal, string Authors,
+//     int SpaceGroupNumber); // 261217Cl 変更前 (search_crystals のために元素の集合を足した)
+// 261217Cl 変更: FormulaElements = 化学式の元素の集合 (読めなければ null)、AtomElements = 原子の一覧の元素の集合 (CrystalSearch.Bit のビット)、
+// PressureUpperBound = 圧力が上限だけの記載 ("P = <0.5 GPa")
 internal sealed record AmcsdEntry(string Key, string Name, string NameKey, string Formula, string FormulaKey, int Year, string Title,
     string RecordNotes, double? TemperatureK, double? PressureGpa, bool IsModel, bool HasAdp, bool Stoichiometric, int Elements, string Journal, string Authors,
-    int SpaceGroupNumber);
+    int SpaceGroupNumber, UInt128? FormulaElements = null, UInt128 AtomElements = default, bool PressureUpperBound = false);
 
 /// <summary>261211Cl 追加: 解決した結晶。CrystalId = 住所 (RecordKey) + 計算に使う値の版 (ContentHash の先頭 16 桁)</summary>
 // internal sealed record ResolvedCrystal(string CrystalId, string RecordKey, string ContentSha256, Crystal2 Record, StandardMaterial Material, string Origin) // 261211Cl 変更前 (AMCSD 全体の検索で索引と注記を持たせた)
@@ -108,7 +113,8 @@ internal static class CrystalCatalog
     }
 
     static readonly Regex rxTemperature = new(@"\bT\s*=\s*(-?\d*\.?\d+)\s*(?:\(\d+\)\s*)?(K|°\s*C|deg\.?\s*C|C)\b", RegexOptions.Compiled);
-    static readonly Regex rxPressure = new(@"\bP\s*=\s*<?\s*(\d*\.?\d+)\s*(?:\(\d+\)\s*)?(GPa|kbar|kb|atm|MPa|bar)\b", RegexOptions.Compiled | RegexOptions.IgnoreCase);
+    // static readonly Regex rxPressure = new(@"\bP\s*=\s*<?\s*(\d*\.?\d+)\s*(?:\(\d+\)\s*)?(GPa|kbar|kb|atm|MPa|bar)\b", RegexOptions.Compiled | RegexOptions.IgnoreCase); // 261217Cl 変更前
+    static readonly Regex rxPressure = new(@"\bP\s*=\s*(<?)\s*(\d*\.?\d+)\s*(?:\(\d+\)\s*)?(GPa|kbar|kb|atm|MPa|bar)\b", RegexOptions.Compiled | RegexOptions.IgnoreCase); // 261217Cl 変更: 上限だけの記載 (<) を区別する
     static readonly Regex rxYear = new(@"\((\d{4})\)", RegexOptions.Compiled);
 
     /// <summary>261211Cl 追加: 索引の 1 項目。sect は「題 / Locality / Note / Sample (T・P) / AMCSD: 番号」の行からなる</summary>
@@ -124,10 +130,14 @@ internal static class CrystalCatalog
             var v = double.Parse(mt.Groups[1].Value, CultureInfo.InvariantCulture);
             t = mt.Groups[2].Value == "K" ? v : v + 273.15;
         }
+        var pUpper = false; // 261217Cl 追加
         if (rxPressure.Match(sect) is { Success: true } mp)
         {
-            var v = double.Parse(mp.Groups[1].Value, CultureInfo.InvariantCulture);
-            p = mp.Groups[2].Value.ToLowerInvariant() switch { "gpa" => v, "kbar" or "kb" => v * 0.1, "atm" => v * 1.01325e-4, "mpa" => v * 1e-3, _ => v * 1e-4 };
+            // var v = double.Parse(mp.Groups[1].Value, CultureInfo.InvariantCulture); // 261217Cl 変更前
+            // p = mp.Groups[2].Value.ToLowerInvariant() switch { "gpa" => v, "kbar" or "kb" => v * 0.1, "atm" => v * 1.01325e-4, "mpa" => v * 1e-3, _ => v * 1e-4 }; // 261217Cl 変更前 (17 kbar が 1.7000000000000002 GPa になり、1.7 ちょうどの範囲から落ちた。codex2 a3 ③)
+            var v = double.Parse(mp.Groups[2].Value, CultureInfo.InvariantCulture); // 261217Cl 変更
+            p = mp.Groups[3].Value.ToLowerInvariant() switch { "gpa" => v, "kbar" or "kb" => v / 10, "atm" => v * 1.01325e-4, "mpa" => v / 1000, _ => v / 10000 }; // 261217Cl 変更: 割れる換算は割り算で
+            pUpper = mp.Groups[1].Value == "<"; // 261217Cl 追加
         }
         var counts = FormulaCounts(c.formula ?? "");
         var year = rxYear.Matches(c.jour ?? "") is { Count: > 0 } my ? int.Parse(my[^1].Groups[1].Value, CultureInfo.InvariantCulture) : 0;
@@ -135,7 +145,8 @@ internal static class CrystalCatalog
         return new AmcsdEntry(key, c.name, NormalizeName(c.name ?? ""), c.formula, counts == null ? null : FormulaKeyOf(counts), year, title,
             notes.Length > 300 ? notes[..300] + "…" : notes, t, p, isModel, HasAdp(c),
             counts != null && counts.Values.All(x => Math.Abs(x - Math.Round(x)) < 1e-6), counts?.Count ?? 0, c.jour, c.auth,
-            SymmetryStatic.Symmetries[c.sym].SpaceGroupNumber);
+            // SymmetryStatic.Symmetries[c.sym].SpaceGroupNumber); // 261217Cl 変更前
+            SymmetryStatic.Symmetries[c.sym].SpaceGroupNumber, CrystalSearch.FormulaElements(c.formula), CrystalSearch.AtomElements(c), pUpper); // 261217Cl 変更
     }
 
     /// <summary>261211Cl 追加: どれかの原子に 0 でない変位パラメータ (等方か異方性) があるか</summary>
@@ -173,6 +184,18 @@ internal static class CrystalCatalog
                     if (missing.Count == 0) break;
                 }
         }
+    }
+
+    /// <summary>261217Cl 追加: 全件の索引 (search_crystals が使う。初回は索引を作る)</summary>
+    internal static AmcsdEntry[] Entries => index.Value.All;
+
+    /// <summary>261217Cl 追加: 同梱の AMCSD を 1 回走査し、住所の付くレコードを順に返す (同じ住所の 2 件目以降は索引と同じく飛ばす)。本体は覚えない</summary>
+    internal static IEnumerable<(string Key, Crystal2 Record)> ScanRecords()
+    {
+        var seen = new HashSet<string>();
+        foreach (var c in CrystalDatabaseReader.ReadRecords(DatabasePath))
+            if (RecordKeyOf(c) is { } key && seen.Add(key))
+                yield return (key, c);
     }
 
     /// <summary>AMCSD のレコードの住所。fileName は「Quartz__0006362」の形 (AmcsdBuild が原本のファイル名から付ける)</summary>
@@ -345,7 +368,8 @@ internal static class CrystalCatalog
     static string Normalize(string s) => s.Normalize(NormalizationForm.FormKC).Trim().ToLowerInvariant();
 
     /// <summary>261211Cl 追加: 英語の鉱物名の比べ方 (大文字小文字・連続する空白を無視)</summary>
-    static string NormalizeName(string s) => Regex.Replace(Normalize(s), @"\s+", " ");
+    // static string NormalizeName(string s) => Regex.Replace(Normalize(s), @"\s+", " "); // 261217Cl 変更前
+    internal static string NormalizeName(string s) => Regex.Replace(Normalize(s), @"\s+", " ");
 
     // 261211Cl 変更前: 化学式の正準形を直接作っていた (元素ごとの数の表 FormulaCounts と、整数の組成を最大公約数で約す FormulaKeyOf に分けた)
     // static string FormulaKey(string s)

@@ -45,6 +45,7 @@ internal static class McpToolCatalog
         "ReciPro computes electron diffraction of crystals. Typical flow: resolve_crystal (a name such as \"quartz\" or \"石英\"), or import_input (the user's own CIF file) -> crystal_structure for the cell and atoms, crystal_geometry for d-spacings, angles, zone axes and structure factors, or simulate_saed (model dynamical or kinematical) or simulate_cbed or simulate_haadf with the returned crystal_id -> job_status until the job ends -> job_result. " + // 261211Cl 変更
         // "Keep each job_id. Calculations continue after disconnection. Use job_status, job_result or job_cancel with the same id after reconnecting. " + // 261212Ch // 261212Cl 変更前
         "Calculations continue after a normal disconnection: use job_status, job_result or job_cancel with the same job_id after reconnecting, and job_list to find the jobs of earlier sessions or whatever is still running. " + // 261212Cl
+        "To count or list crystals of the bundled AMCSD database by elements, name, space group or a structural group, search_crystals (limit=0 for counts only; group=\"CO3\" for carbonate groups); pass a returned record to resolve_crystal for calculations. " + // 261217Cl 追加
         "To index a measured spot pattern or identify the phase, index_spot_pattern with the candidate crystal_ids. " + // 261211Cl 追加
         "To tilt a double-tilt holder to a zone axis from the current pattern, holder_tilt. " + // 261211Cl 追加
         "For powder (polycrystal) diffraction peaks with X-rays, neutrons or electrons, powder_pattern. " + // 261211Cl 追加
@@ -57,6 +58,7 @@ internal static class McpToolCatalog
     static readonly McpToolEntry[] entries =
     [
         CrystalCatalog.ResolveCrystalTool,
+        CrystalSearchTool.Tool, // 261217Cl 追加 (同梱の AMCSD を条件で絞って数える。基の判定つき)
         InputImport.ImportInputTool, // 261211Cl 追加
         UserCrystals.ListTool, // 261211Cl 追加 (機能 6: 読み込んだ結晶を接続をまたいで覚える)
         UserCrystals.ForgetTool, // 261211Cl 追加 (機能 6)
