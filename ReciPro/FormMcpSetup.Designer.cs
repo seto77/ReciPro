@@ -43,21 +43,21 @@ partial class FormMcpSetup
         SuspendLayout();
         // client0
         client0.Name = "client0";
-        client0.Location = new Point(18, 14);
-        client0.Size = new Size(143, 33);
+        client0.Location = new Point(8, 6); // 261217Cl 変更 旧 (18, 14)
+        client0.Size = new Size(104, 23); // 261217Cl 変更 旧 (143, 33)
         client0.TextAlign = ContentAlignment.MiddleLeft;
         resources.ApplyResources(client0, "client0");
         Controls.Add(client0);
         // status0
         status0.Name = "status0";
-        status0.Location = new Point(164, 14);
-        status0.Size = new Size(282, 33);
+        status0.Location = new Point(114, 6); // 261217Cl 変更 旧 (164, 14)
+        status0.Size = new Size(194, 23); // 261217Cl 変更 旧 (282, 33)
         status0.TextAlign = ContentAlignment.MiddleLeft;
         Controls.Add(status0);
         // add0
         add0.Name = "add0";
-        add0.Location = new Point(448, 14);
-        add0.Size = new Size(138, 33);
+        add0.Location = new Point(310, 6); // 261217Cl 変更 旧 (448, 14)
+        add0.Size = new Size(86, 23); // 261217Cl 変更 旧 (138, 33)
         resources.ApplyResources(add0, "add0");
         toolTip.SetToolTip(add0, resources.GetString("add0.ToolTip"));
         add0.TabIndex = 3;
@@ -66,8 +66,8 @@ partial class FormMcpSetup
         Controls.Add(add0);
         // remove0
         remove0.Name = "remove0";
-        remove0.Location = new Point(594, 14);
-        remove0.Size = new Size(138, 33);
+        remove0.Location = new Point(400, 6); // 261217Cl 変更 旧 (594, 14)
+        remove0.Size = new Size(86, 23); // 261217Cl 変更 旧 (138, 33)
         resources.ApplyResources(remove0, "remove0");
         toolTip.SetToolTip(remove0, resources.GetString("remove0.ToolTip"));
         remove0.TabIndex = 4;
@@ -76,21 +76,21 @@ partial class FormMcpSetup
         Controls.Add(remove0);
         // client1
         client1.Name = "client1";
-        client1.Location = new Point(18, 53);
-        client1.Size = new Size(143, 33);
+        client1.Location = new Point(8, 32); // 261217Cl 変更 旧 (18, 53)
+        client1.Size = new Size(104, 23); // 261217Cl 変更 旧 (143, 33)
         client1.TextAlign = ContentAlignment.MiddleLeft;
         resources.ApplyResources(client1, "client1");
         Controls.Add(client1);
         // status1
         status1.Name = "status1";
-        status1.Location = new Point(164, 53);
-        status1.Size = new Size(282, 33);
+        status1.Location = new Point(114, 32); // 261217Cl 変更 旧 (164, 53)
+        status1.Size = new Size(194, 23); // 261217Cl 変更 旧 (282, 33)
         status1.TextAlign = ContentAlignment.MiddleLeft;
         Controls.Add(status1);
         // add1
         add1.Name = "add1";
-        add1.Location = new Point(448, 53);
-        add1.Size = new Size(138, 33);
+        add1.Location = new Point(310, 32); // 261217Cl 変更 旧 (448, 53)
+        add1.Size = new Size(86, 23); // 261217Cl 変更 旧 (138, 33)
         resources.ApplyResources(add1, "add1");
         toolTip.SetToolTip(add1, resources.GetString("add1.ToolTip"));
         add1.TabIndex = 7;
@@ -99,8 +99,8 @@ partial class FormMcpSetup
         Controls.Add(add1);
         // remove1
         remove1.Name = "remove1";
-        remove1.Location = new Point(594, 53);
-        remove1.Size = new Size(138, 33);
+        remove1.Location = new Point(400, 32); // 261217Cl 変更 旧 (594, 53)
+        remove1.Size = new Size(86, 23); // 261217Cl 変更 旧 (138, 33)
         resources.ApplyResources(remove1, "remove1");
         toolTip.SetToolTip(remove1, resources.GetString("remove1.ToolTip"));
         remove1.TabIndex = 8;
@@ -109,21 +109,21 @@ partial class FormMcpSetup
         Controls.Add(remove1);
         // client2
         client2.Name = "client2";
-        client2.Location = new Point(18, 92);
-        client2.Size = new Size(143, 33);
+        client2.Location = new Point(8, 58); // 261217Cl 変更 旧 (18, 92)
+        client2.Size = new Size(104, 23); // 261217Cl 変更 旧 (143, 33)
         client2.TextAlign = ContentAlignment.MiddleLeft;
         resources.ApplyResources(client2, "client2");
         Controls.Add(client2);
         // status2
         status2.Name = "status2";
-        status2.Location = new Point(164, 92);
-        status2.Size = new Size(282, 33);
+        status2.Location = new Point(114, 58); // 261217Cl 変更 旧 (164, 92)
+        status2.Size = new Size(194, 23); // 261217Cl 変更 旧 (282, 33)
         status2.TextAlign = ContentAlignment.MiddleLeft;
         Controls.Add(status2);
         // add2
         add2.Name = "add2";
-        add2.Location = new Point(448, 92);
-        add2.Size = new Size(138, 33);
+        add2.Location = new Point(310, 58); // 261217Cl 変更 旧 (448, 92)
+        add2.Size = new Size(86, 23); // 261217Cl 変更 旧 (138, 33)
         resources.ApplyResources(add2, "add2");
         toolTip.SetToolTip(add2, resources.GetString("add2.ToolTip"));
         add2.TabIndex = 11;
@@ -132,8 +132,8 @@ partial class FormMcpSetup
         Controls.Add(add2);
         // remove2
         remove2.Name = "remove2";
-        remove2.Location = new Point(594, 92);
-        remove2.Size = new Size(138, 33);
+        remove2.Location = new Point(400, 58); // 261217Cl 変更 旧 (594, 92)
+        remove2.Size = new Size(86, 23); // 261217Cl 変更 旧 (138, 33)
         resources.ApplyResources(remove2, "remove2");
         toolTip.SetToolTip(remove2, resources.GetString("remove2.ToolTip"));
         remove2.TabIndex = 12;
@@ -142,15 +142,15 @@ partial class FormMcpSetup
         Controls.Add(remove2);
         // labelChanges
         labelChanges.Name = "labelChanges";
-        labelChanges.Location = new Point(18, 135);
-        labelChanges.Size = new Size(710, 26);
+        labelChanges.Location = new Point(8, 86); // 261217Cl 変更 旧 (18, 135)
+        labelChanges.Size = new Size(478, 16); // 261217Cl 変更 旧 (710, 26)
         labelChanges.TextAlign = ContentAlignment.MiddleLeft;
         resources.ApplyResources(labelChanges, "labelChanges");
         Controls.Add(labelChanges);
         // preview
         preview.Name = "preview";
-        preview.Location = new Point(20, 164);
-        preview.Size = new Size(710, 127);
+        preview.Location = new Point(8, 103); // 261217Cl 変更 旧 (20, 164)
+        preview.Size = new Size(478, 88); // 261217Cl 変更 旧 (710, 127)
         toolTip.SetToolTip(preview, resources.GetString("preview.ToolTip"));
         preview.TabIndex = 14;
         preview.Multiline = true;
@@ -160,21 +160,21 @@ partial class FormMcpSetup
         Controls.Add(preview);
         // notice
         notice.Name = "notice";
-        notice.Location = new Point(18, 295);
-        notice.Size = new Size(714, 33);
+        notice.Location = new Point(8, 194); // 261217Cl 変更 旧 (18, 295)
+        notice.Size = new Size(478, 28); // 261217Cl 変更 旧 (714, 33)
         notice.TextAlign = ContentAlignment.MiddleLeft;
         Controls.Add(notice);
         // cloud
         cloud.Name = "cloud";
-        cloud.Location = new Point(18, 331);
-        cloud.Size = new Size(714, 30);
+        cloud.Location = new Point(8, 222); // 261217Cl 変更 旧 (18, 331)
+        cloud.Size = new Size(478, 16); // 261217Cl 変更 旧 (714, 30)
         cloud.TextAlign = ContentAlignment.MiddleLeft;
         resources.ApplyResources(cloud, "cloud");
         Controls.Add(cloud);
         // help
         help.Name = "help";
-        help.Location = new Point(18, 374);
-        help.Size = new Size(138, 34);
+        help.Location = new Point(8, 242); // 261217Cl 変更 旧 (18, 374)
+        help.Size = new Size(86, 25); // 261217Cl 変更 旧 (138, 34)
         resources.ApplyResources(help, "help");
         toolTip.SetToolTip(help, resources.GetString("help.ToolTip"));
         help.TabIndex = 17;
@@ -182,8 +182,8 @@ partial class FormMcpSetup
         Controls.Add(help);
         // apply
         apply.Name = "apply";
-        apply.Location = new Point(448, 374);
-        apply.Size = new Size(138, 34);
+        apply.Location = new Point(310, 242); // 261217Cl 変更 旧 (448, 374)
+        apply.Size = new Size(86, 25); // 261217Cl 変更 旧 (138, 34)
         resources.ApplyResources(apply, "apply");
         toolTip.SetToolTip(apply, resources.GetString("apply.ToolTip"));
         apply.TabIndex = 18;
@@ -192,8 +192,8 @@ partial class FormMcpSetup
         Controls.Add(apply);
         // close
         close.Name = "close";
-        close.Location = new Point(594, 374);
-        close.Size = new Size(138, 34);
+        close.Location = new Point(400, 242); // 261217Cl 変更 旧 (594, 374)
+        close.Size = new Size(86, 25); // 261217Cl 変更 旧 (138, 34)
         resources.ApplyResources(close, "close");
         toolTip.SetToolTip(close, resources.GetString("close.ToolTip"));
         close.TabIndex = 19;
@@ -203,7 +203,7 @@ partial class FormMcpSetup
         // FormMcpSetup
         AutoScaleDimensions = new SizeF(96F, 96F);
         AutoScaleMode = AutoScaleMode.Dpi;
-        ClientSize = new Size(750, 426);
+        ClientSize = new Size(494, 273); // 261217Cl 変更 旧 (750, 426)。作者「スカスカで逆に見にくい。ぎゅっと小さく」
         CancelButton = close;
         FormBorderStyle = FormBorderStyle.FixedDialog;
         MaximizeBox = false;

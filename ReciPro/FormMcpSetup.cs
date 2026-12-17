@@ -75,7 +75,9 @@ public partial class FormMcpSetup : Form
         }
         pending = plan;
         string name = ClientName(client);
-        preview.Text = $"{name}    ·    recipro    ·    {((Button)sender).Text}\r\n{plan.FileName}\r\n\r\n" +
+        // 261217Cl 変更: パスと変更の行の間の空行を省く (窓を詰めたので、変更の行が欄の下で切れないように)
+        //preview.Text = $"{name}    ·    recipro    ·    {((Button)sender).Text}\r\n{plan.FileName}\r\n\r\n" +
+        preview.Text = $"{name}    ·    recipro    ·    {((Button)sender).Text}\r\n{plan.FileName}\r\n" +
             (plan.Current != null ? $"−   \"{plan.Current}\" --mcp\r\n" : "") +
             (plan.Exe != null ? $"+   \"{plan.Exe}\" --mcp" : "");
         if (plan.Current != null && !plan.CanRemove)

@@ -75,13 +75,46 @@ internal static class McpSetup
     }
 
     // 261213Ch 追加。ZIP ビューアからの一時展開やデータ欠落時も古い登録は解除できる。
+    // 261217Cl 変更: exe のパスのリンク (OneDrive で同期したデスクトップ・ドキュメントなど) は拒まない。
+    // 書き換えるのは設定ファイルだけで、exe のパスは文字として書くだけのため。リンクの検査 (SafePath) は設定ファイルの側に残す。
+    // 以前は SafePath(exe) が例外を投げ、Plan で 3 つのクライアントすべてが Invalid (安全に編集できません) になっていた。
+    // 一時フォルダー・ネットワークの除外は、元のパスとリンクを解いた実体のパスの両方で見る (リンクの先が一時フォルダーや共有なら拒む)。
     internal static bool CanRegister(string exe)
     {
         if (string.IsNullOrEmpty(exe) || !string.Equals(Path.GetFileName(exe), "ReciPro.exe", StringComparison.OrdinalIgnoreCase) ||
             !File.Exists(exe) || !File.Exists(Path.Combine(Path.GetDirectoryName(exe), "AMCSD.cdb4"))) return false;
         string temp = Path.TrimEndingDirectorySeparator(Path.GetFullPath(Path.GetTempPath())) + Path.DirectorySeparatorChar;
-        return !Path.GetFullPath(exe).StartsWith(temp, StringComparison.OrdinalIgnoreCase) && SafePath(exe);
+        //return !Path.GetFullPath(exe).StartsWith(temp, StringComparison.OrdinalIgnoreCase) && SafePath(exe);
+        if (!Path.IsPathFullyQualified(exe)) return false; // 261217Cl 追加
+        string full = Path.GetFullPath(exe), real = FinalPath(full, false), tempReal = FinalPath(temp, true); // 261217Cl 追加
+        if (real == null || tempReal == null) return false; // 一時フォルダーの実体を解けなくても登録しない
+        static bool Local(string p) => p.Length > 2 && char.IsAsciiLetter(p[0]) && p[1] == ':' && new DriveInfo(p[..3]).DriveType != DriveType.Network;
+        static bool Under(string p, string dir) => dir != null &&
+            p.StartsWith(Path.TrimEndingDirectorySeparator(dir) + Path.DirectorySeparatorChar, StringComparison.OrdinalIgnoreCase);
+        return Local(full) && Local(real) && !Under(full, temp) && !Under(real, temp) && !Under(full, tempReal) && !Under(real, tempReal);
     }
+
+    // 261217Cl 追加。リンクを解いた実体のパス (先頭の \\?\ を除く。共有は \\server\share\… の形)。開けなければ null。
+    private static string FinalPath(string path, bool directory)
+    {
+        using var handle = CreateFileW(path, 0, FileShare.ReadWrite | FileShare.Delete, IntPtr.Zero, FileMode.Open,
+            directory ? 0x02000000u : 0u, IntPtr.Zero); // FILE_FLAG_BACKUP_SEMANTICS はフォルダーを開くのに要る
+        if (handle.IsInvalid) return null;
+        var buffer = new char[32768];
+        uint n = GetFinalPathNameByHandleW(handle, buffer, (uint)buffer.Length, 0);
+        if (n == 0 || n >= buffer.Length) return null;
+        var s = new string(buffer, 0, (int)n);
+        return s.StartsWith(@"\\?\UNC\", StringComparison.OrdinalIgnoreCase) ? @"\\" + s[8..] : s.StartsWith(@"\\?\") ? s[4..] : s;
+    }
+
+    // 261217Cl 追加
+    [System.Runtime.InteropServices.DllImport("kernel32.dll", CharSet = System.Runtime.InteropServices.CharSet.Unicode, SetLastError = true)]
+    private static extern Microsoft.Win32.SafeHandles.SafeFileHandle CreateFileW(string name, uint access, FileShare share, IntPtr security,
+        FileMode mode, uint flags, IntPtr template);
+
+    // 261217Cl 追加
+    [System.Runtime.InteropServices.DllImport("kernel32.dll", CharSet = System.Runtime.InteropServices.CharSet.Unicode, SetLastError = true)]
+    private static extern uint GetFinalPathNameByHandleW(Microsoft.Win32.SafeHandles.SafeFileHandle file, [System.Runtime.InteropServices.Out] char[] buffer, uint length, uint flags);
 
     // 261213Ch 追加。状態表示と適用のプレビューを同じ規則で作る。
     internal static SetupPlan Plan(Client client, string exe, bool remove = false, string home = null)

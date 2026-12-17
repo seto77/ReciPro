@@ -280,6 +280,63 @@ public sealed class McpSetupTests : IDisposable
         finally { Directory.Delete(link); }
     }
 
+    // 261217Cl 追加。exe のパスの途中のリンク (OneDrive のデスクトップ・C:\tmp のジャンクションなど) では登録を拒まない。
+    // 以前は 3 つのクライアントすべてが Invalid になった。試験用の置き場は一時フォルダーの中なので、ジャンクションは exe の隣に作る。
+    [Fact]
+    public void ExeBehindJunction()
+    {
+        var link = Junction(Path.GetDirectoryName(exe));
+        if (link == null) return;
+        try
+        {
+            Assert.NotEqual(0, (int)(File.GetAttributes(link) & FileAttributes.ReparsePoint));
+            var viaLink = Path.Combine(link, Path.GetFileName(exe));
+            Assert.True(McpSetup.CanRegister(viaLink));
+            var file = Fixture("AppData/Roaming/Claude/claude_desktop_config.json", "{}");
+            var add = McpSetup.Plan(Client.Desktop, viaLink, home: root.FullName);
+            Assert.Equal(SetupState.Add, add.State);
+            Assert.True(add.CanRegister);
+            Assert.True(McpSetup.Apply(add, out _, root.FullName));
+            Assert.Contains(JsonSerializer.Serialize(viaLink), File.ReadAllText(file)); // 書くのはリンクを解かない元のパス
+        }
+        finally { Directory.Delete(link); } // ジャンクションだけを消す (先は消さない)
+    }
+
+    // 261217Cl 追加。一時フォルダーの外のジャンクションでも、先が一時フォルダーなら登録しない (リンクを解いた実体でも見る)。
+    [Fact]
+    public void JunctionIntoTemp()
+    {
+        Fixture("ReciPro.exe", "");
+        Fixture("AMCSD.cdb4", "");
+        var link = Junction(root.FullName);
+        if (link == null) return;
+        try
+        {
+            var viaLink = Path.Combine(link, "ReciPro.exe");
+            Assert.True(File.Exists(viaLink));
+            Assert.False(McpSetup.CanRegister(viaLink));
+            Fixture(".claude.json", "{}");
+            var plan = McpSetup.Plan(Client.ClaudeCode, viaLink, home: root.FullName);
+            Assert.Equal(SetupState.Add, plan.State);
+            Assert.False(plan.CanRegister);
+        }
+        finally { Directory.Delete(link); }
+    }
+
+    // 261217Cl 追加。試験用の置き場 (一時フォルダー) の外、exe のフォルダーの隣にジャンクションを作る。
+    // 作れなければ null (手元の事情)。CI では失敗にする (黙って合格させない)。
+    private string Junction(string target)
+    {
+        var link = Path.Combine(Path.GetDirectoryName(Path.GetDirectoryName(exe)), "recipro_junction_" + Guid.NewGuid().ToString("N"));
+        using var mk = System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo("cmd.exe", $"/c mklink /J \"{link}\" \"{target}\"")
+            { UseShellExecute = false, CreateNoWindow = true, RedirectStandardOutput = true, RedirectStandardError = true });
+        string output = mk.StandardOutput.ReadToEnd() + mk.StandardError.ReadToEnd();
+        mk.WaitForExit();
+        if (mk.ExitCode == 0) return link;
+        Assert.True(Environment.GetEnvironmentVariable("CI") == null, "mklink /J failed: " + output);
+        return null;
+    }
+
     // 261213Ch 追加
     [Fact]
     public void AmbiguousOrMissing()
