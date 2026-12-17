@@ -87,7 +87,8 @@
             buttonPause.AutoSize = true;
             buttonPause.Name = "buttonPause";
             buttonPause.TabIndex = 1;
-            buttonPause.Text = "Pause";
+            //buttonPause.Text = "Pause"; // 261218Cl 変更前 (I59-P P340: 3D の再生と区別する)
+            buttonPause.Text = "Pause simulation";
             buttonPause.UseVisualStyleBackColor = true;
             buttonPause.Click += buttonPause_Click;
             //
@@ -96,7 +97,8 @@
             buttonResume.AutoSize = true;
             buttonResume.Name = "buttonResume";
             buttonResume.TabIndex = 2;
-            buttonResume.Text = "Resume";
+            //buttonResume.Text = "Resume"; // 261218Cl 変更前 (I59-P P340)
+            buttonResume.Text = "Resume simulation";
             buttonResume.UseVisualStyleBackColor = true;
             buttonResume.Click += buttonResume_Click;
             //

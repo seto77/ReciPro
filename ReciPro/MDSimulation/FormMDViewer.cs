@@ -25,7 +25,10 @@ namespace ReciPro.MDSimulation;
 /// 原子の選択は左ダブルクリック (A) と Shift + 左ダブルクリック (B)。当たり判定は最後に描いた球の中心と半径に対して、視線が最初に当たる表面が最も手前の球 (<see cref="RayPick"/>。
 /// 配置を一度も描いていない間・GL が使えない間は選ばない)。A・B は色を変え、楕円体を出している間は球を縮める (min(0.25 Å, 0.6 × 最短の半軸))。
 /// 楕円体は A・B の 3 本の主軸の断面の楕円 (単位円の Lines を 1 回だけ作り、行列 = 半軸 × 3 と中心だけを書き換える)。
-/// 画像は GenerateBitmap(renderBeforeRead: true) で、保存のダイアログを出す前に取る (D349)。歩・倍率・周期像・選択・楕円体の出典を画像の下に書く (P311)</summary>
+/// 画像は GenerateBitmap(renderBeforeRead: true) で、保存のダイアログを出す前に取る (D349)。歩・倍率・周期像・選択・楕円体の出典を画像の下に書く (P311)。
+/// 261218Cl 追加 (V2、設計書 §8.14、codex2 I59-D D376・D379・I59-P P328・P340): 下の再生の欄 (前・再生/一時停止・次・加熱の直前へ・Live・速さ・トラックバー・説明)。
+/// 状態は Controller が持ち、この窓は操作を伝えて、Controller が渡す状態 (<see cref="ReplayBarState"/>) と説明を出すだけ。トラックバーは利用者の操作 (Scroll) だけを伝え、
+/// ドラッグの間は Controller からの最大値・値の更新で、つまみの意味を替えない (D379)</summary>
 internal partial class FormMDViewer : FormBase
 {
     const double SphereRadiusA = 1.0;
@@ -43,6 +46,7 @@ internal partial class FormMDViewer : FormBase
     double outerRadiusA; // 261217Cl 追加 (V1b): 最後に描いた枠の外接球の半径 (Fit の視野)
     static readonly Matrix4d InitialWorld = Matrix4d.CreateRotationY(-0.12) * Matrix4d.CreateRotationX(0.09); // 261217Cl 追加 (V1b): [001] から少し傾けた初期の向き (Fit で戻す)
     bool skipEvents; // 261217Cl 追加 (V1b): 操作欄の初期化の間は Controller へ送らない
+    bool trackDragging; // 261218Cl 追加 (V2、D379): トラックバーをドラッグしている間
 
     /// <summary>261217Cl 追加: 原子数・色を変える 2 原子 (距離を測る対)・初期の超格子の一辺 (視野の大きさ)</summary>
     //public FormMDViewer(MDViewerController controller, int atomCount, int pairA, int pairB, double initialEdgeA) // 261217Cl 変更前 (V1b: 色は描くときの選択から)
@@ -85,9 +89,12 @@ internal partial class FormMDViewer : FormBase
         skipEvents = true;
         comboBoxMagnification.SelectedIndex = 1; // ×2
         comboBoxPeriodic.SelectedIndex = 0; // 格子点の近く
+        comboBoxSpeed.SelectedIndex = 1; // 261218Cl 追加 (V2): 2 ps/s (D384・P338)
         skipEvents = false;
         ShowInfo("");
+        ShowReplayText(""); // 261218Cl 追加 (V2)
         UpdateTools();
+        UpdateReplayBar(new ReplayBarState(false, ReplayMode.Live, 0, 0, false)); // 261218Cl 追加 (V2)
     }
 
     /// <summary>中心を原点にした単位の立方体の 12 辺</summary>
@@ -110,7 +117,11 @@ internal partial class FormMDViewer : FormBase
     }
 
     /// <summary>261217Cl 追加: いま描けるか (表示中・最小化でない・GL が使える)</summary>
-    public bool CanRender => Visible && WindowState != FormWindowState.Minimized && gl is not null && !glFailed && sceneBuilt;
+    //public bool CanRender => Visible && WindowState != FormWindowState.Minimized && gl is not null && !glFailed && sceneBuilt; // 261218Cl 変更前 (V2)
+    public bool CanRender => Visible && WindowState != FormWindowState.Minimized && GLUsable;
+
+    /// <summary>261218Cl 追加 (V2、I59-P P346): GL が使える (登録を終え、無効にしていない。隠れているかは問わない)</summary>
+    public bool GLUsable => gl is not null && !glFailed && sceneBuilt;
 
     /// <summary>261217Cl 追加 (V1b): 画像の釦は、描ける状態で配置を一度でも描いてから</summary>
     void UpdateTools() => buttonCopyImage.Enabled = buttonSaveImage.Enabled = buttonFit.Enabled = CanRender && sceneDrawn;
@@ -120,6 +131,31 @@ internal partial class FormMDViewer : FormBase
     {
         labelInfo.Text = text;
         labelInfo.Visible = text.Length > 0;
+    }
+
+    /// <summary>261218Cl 追加 (V2、P340): 再生の欄の説明 (LIVE・REPLAY、区間・歩・時刻・目標温度・値・間隔)</summary>
+    public void ShowReplayText(string text)
+    {
+        if (labelReplay.Text != text) labelReplay.Text = text;
+    }
+
+    /// <summary>261218Cl 追加 (V2): 再生の欄の状態 (操作できるか・表示の状態・配置の数・表示している配置の番号・加熱の直前へ行けるか)</summary>
+    public readonly record struct ReplayBarState(bool Enabled, ReplayMode Mode, int Count, int Index, bool CanBeforeHeating);
+
+    /// <summary>261218Cl 追加 (V2、D379): 再生の欄を状態に合わせる (0・1 枚では止める。ドラッグの間はトラックバーの最大値と値を替えない)</summary>
+    public void UpdateReplayBar(ReplayBarState s)
+    {
+        var on = s.Enabled && s.Count >= 2;
+        buttonPlay.Text = s.Mode == ReplayMode.Playing ? "Pause replay" : "Play replay";
+        buttonPlay.Enabled = on;
+        buttonPrevFrame.Enabled = on && s.Index > 0;
+        buttonNextFrame.Enabled = on && s.Mode != ReplayMode.Live && s.Index < s.Count - 1;
+        buttonBeforeHeating.Enabled = on && s.CanBeforeHeating;
+        buttonLive.Enabled = s.Mode != ReplayMode.Live;
+        trackBarReplay.Enabled = on;
+        if (trackDragging) return;
+        trackBarReplay.Maximum = Math.Max(1, s.Count - 1); // 範囲 0〜0 にしない (D379)
+        trackBarReplay.Value = Math.Clamp(s.Index, 0, trackBarReplay.Maximum);
     }
 
     void FormMDViewer_Load(object? sender, EventArgs e)
@@ -422,6 +458,38 @@ internal partial class FormMDViewer : FormBase
     void checkBoxEllipsoids_CheckedChanged(object? sender, EventArgs e)
     {
         if (!skipEvents) controller.SetEllipsoids(checkBoxEllipsoids.Checked);
+    }
+    #endregion
+
+    #region 再生の操作 (261218Cl 追加 V2)
+    void buttonPlay_Click(object? sender, EventArgs e) => controller.ReplayPlayPause();
+
+    void buttonPrevFrame_Click(object? sender, EventArgs e) => controller.ReplayStep(-1);
+
+    void buttonNextFrame_Click(object? sender, EventArgs e) => controller.ReplayStep(+1);
+
+    void buttonBeforeHeating_Click(object? sender, EventArgs e) => controller.ReplayBeforeHeating();
+
+    void buttonLive_Click(object? sender, EventArgs e) => controller.ReplayLive();
+
+    void comboBoxSpeed_SelectedIndexChanged(object? sender, EventArgs e)
+    {
+        if (!skipEvents) controller.SetReplaySpeed(comboBoxSpeed.SelectedIndex switch { 0 => 0.5, 2 => 5, 3 => 20, _ => 2 });
+    }
+
+    /// <summary>利用者の操作 (ドラッグ・矢印キー・クリック) だけ。プログラムで値を替えても Scroll は出ない (再生を始めない。D379)</summary>
+    void trackBarReplay_Scroll(object? sender, EventArgs e) => controller.ReplaySeekIndex(trackBarReplay.Value);
+
+    void trackBarReplay_MouseDown(object? sender, MouseEventArgs e)
+    {
+        trackDragging = true;
+        controller.ReplayTrack(true);
+    }
+
+    void trackBarReplay_MouseUp(object? sender, MouseEventArgs e)
+    {
+        trackDragging = false;
+        controller.ReplayTrack(false);
     }
     #endregion
 

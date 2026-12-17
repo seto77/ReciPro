@@ -26,6 +26,8 @@
         //  試作の段は英語だけ (Localizable にしない)。11 言語とツールチップは Preview の前に Localizable にしてから足す
         // 261217Cl 追加 (V1b、codex2 d2 §4.3・I56-D D338): 3D の表示の操作 (倍率・重心の追従・周期像・楕円体・Fit・画像) を上の欄へ (V1a は MD Sandbox に倍率があった)。
         //  操作の説明 (ダブルクリックで A、Shift + ダブルクリックで B) を常設し、下の欄に楕円体の出典を出す
+        // 261218Cl 追加 (V2、codex2 I59-D D379・I59-P P328・P340): 下に再生の欄 (前・再生/一時停止・次・加熱の直前へ・Live・速さ、トラックバー、再生の説明)。
+        //  トラックバーの値は保持した配置の通し番号 (Scroll = 利用者の操作だけを Controller へ)
         private void InitializeComponent()
         {
             panelGL = new System.Windows.Forms.Panel();
@@ -42,8 +44,22 @@
             buttonSaveImage = new System.Windows.Forms.Button();
             labelHint = new System.Windows.Forms.Label();
             labelInfo = new System.Windows.Forms.Label();
+            tableLayoutPanelReplay = new System.Windows.Forms.TableLayoutPanel();
+            flowLayoutPanelReplay = new System.Windows.Forms.FlowLayoutPanel();
+            buttonPrevFrame = new System.Windows.Forms.Button();
+            buttonPlay = new System.Windows.Forms.Button();
+            buttonNextFrame = new System.Windows.Forms.Button();
+            buttonBeforeHeating = new System.Windows.Forms.Button();
+            buttonLive = new System.Windows.Forms.Button();
+            labelSpeed = new System.Windows.Forms.Label();
+            comboBoxSpeed = new System.Windows.Forms.ComboBox();
+            trackBarReplay = new System.Windows.Forms.TrackBar();
+            labelReplay = new System.Windows.Forms.Label();
             panelGL.SuspendLayout();
             flowLayoutPanelTools.SuspendLayout();
+            tableLayoutPanelReplay.SuspendLayout();
+            flowLayoutPanelReplay.SuspendLayout();
+            ((System.ComponentModel.ISupportInitialize)trackBarReplay).BeginInit();
             SuspendLayout();
             //
             // panelGL
@@ -184,20 +200,146 @@
             // labelInfo
             //
             labelInfo.AutoSize = true;
-            labelInfo.Dock = System.Windows.Forms.DockStyle.Bottom;
+            //labelInfo.Dock = System.Windows.Forms.DockStyle.Bottom; // 261218Cl 変更前 (V2: 再生の欄の表の 4 行目へ。Dock の AutoSize は折り返さず 1 行目が切れていた)
+            labelInfo.Anchor = System.Windows.Forms.AnchorStyles.Left | System.Windows.Forms.AnchorStyles.Right;
             labelInfo.Name = "labelInfo";
             labelInfo.Padding = new System.Windows.Forms.Padding(6, 3, 6, 3);
             labelInfo.TabIndex = 3;
             labelInfo.Text = "info";
+            //
+            // tableLayoutPanelReplay
+            //
+            tableLayoutPanelReplay.AutoSize = true;
+            tableLayoutPanelReplay.ColumnCount = 1;
+            tableLayoutPanelReplay.ColumnStyles.Add(new System.Windows.Forms.ColumnStyle(System.Windows.Forms.SizeType.Percent, 100F));
+            tableLayoutPanelReplay.Controls.Add(flowLayoutPanelReplay, 0, 0);
+            tableLayoutPanelReplay.Controls.Add(trackBarReplay, 0, 1);
+            tableLayoutPanelReplay.Controls.Add(labelReplay, 0, 2);
+            tableLayoutPanelReplay.Controls.Add(labelInfo, 0, 3);
+            tableLayoutPanelReplay.Dock = System.Windows.Forms.DockStyle.Bottom;
+            tableLayoutPanelReplay.Name = "tableLayoutPanelReplay";
+            tableLayoutPanelReplay.Padding = new System.Windows.Forms.Padding(3, 0, 3, 0);
+            tableLayoutPanelReplay.RowCount = 4;
+            tableLayoutPanelReplay.RowStyles.Add(new System.Windows.Forms.RowStyle());
+            tableLayoutPanelReplay.RowStyles.Add(new System.Windows.Forms.RowStyle());
+            tableLayoutPanelReplay.RowStyles.Add(new System.Windows.Forms.RowStyle());
+            tableLayoutPanelReplay.RowStyles.Add(new System.Windows.Forms.RowStyle());
+            tableLayoutPanelReplay.TabIndex = 4;
+            //
+            // flowLayoutPanelReplay
+            //
+            flowLayoutPanelReplay.AutoSize = true;
+            flowLayoutPanelReplay.Controls.Add(buttonPrevFrame);
+            flowLayoutPanelReplay.Controls.Add(buttonPlay);
+            flowLayoutPanelReplay.Controls.Add(buttonNextFrame);
+            flowLayoutPanelReplay.Controls.Add(buttonBeforeHeating);
+            flowLayoutPanelReplay.Controls.Add(buttonLive);
+            flowLayoutPanelReplay.Controls.Add(labelSpeed);
+            flowLayoutPanelReplay.Controls.Add(comboBoxSpeed);
+            flowLayoutPanelReplay.Dock = System.Windows.Forms.DockStyle.Fill;
+            flowLayoutPanelReplay.Margin = new System.Windows.Forms.Padding(0);
+            flowLayoutPanelReplay.Name = "flowLayoutPanelReplay";
+            flowLayoutPanelReplay.TabIndex = 0;
+            //
+            // buttonPrevFrame
+            //
+            buttonPrevFrame.AutoSize = true;
+            buttonPrevFrame.Name = "buttonPrevFrame";
+            buttonPrevFrame.Size = new System.Drawing.Size(36, 25);
+            buttonPrevFrame.TabIndex = 0;
+            buttonPrevFrame.Text = "◀";
+            buttonPrevFrame.UseVisualStyleBackColor = true;
+            buttonPrevFrame.Click += buttonPrevFrame_Click;
+            //
+            // buttonPlay
+            //
+            buttonPlay.AutoSize = true;
+            buttonPlay.Name = "buttonPlay";
+            buttonPlay.TabIndex = 1;
+            buttonPlay.Text = "Play replay";
+            buttonPlay.UseVisualStyleBackColor = true;
+            buttonPlay.Click += buttonPlay_Click;
+            //
+            // buttonNextFrame
+            //
+            buttonNextFrame.AutoSize = true;
+            buttonNextFrame.Name = "buttonNextFrame";
+            buttonNextFrame.Size = new System.Drawing.Size(36, 25);
+            buttonNextFrame.TabIndex = 2;
+            buttonNextFrame.Text = "▶";
+            buttonNextFrame.UseVisualStyleBackColor = true;
+            buttonNextFrame.Click += buttonNextFrame_Click;
+            //
+            // buttonBeforeHeating
+            //
+            buttonBeforeHeating.AutoSize = true;
+            buttonBeforeHeating.Margin = new System.Windows.Forms.Padding(9, 3, 3, 3);
+            buttonBeforeHeating.Name = "buttonBeforeHeating";
+            buttonBeforeHeating.TabIndex = 3;
+            buttonBeforeHeating.Text = "Before heating";
+            buttonBeforeHeating.UseVisualStyleBackColor = true;
+            buttonBeforeHeating.Click += buttonBeforeHeating_Click;
+            //
+            // buttonLive
+            //
+            buttonLive.AutoSize = true;
+            buttonLive.Margin = new System.Windows.Forms.Padding(9, 3, 3, 3);
+            buttonLive.Name = "buttonLive";
+            buttonLive.TabIndex = 4;
+            buttonLive.Text = "Live";
+            buttonLive.UseVisualStyleBackColor = true;
+            buttonLive.Click += buttonLive_Click;
+            //
+            // labelSpeed
+            //
+            labelSpeed.Anchor = System.Windows.Forms.AnchorStyles.Left;
+            labelSpeed.AutoSize = true;
+            labelSpeed.Margin = new System.Windows.Forms.Padding(9, 0, 3, 0);
+            labelSpeed.Name = "labelSpeed";
+            labelSpeed.TabIndex = 5;
+            labelSpeed.Text = "Speed";
+            //
+            // comboBoxSpeed
+            //
+            comboBoxSpeed.DropDownStyle = System.Windows.Forms.ComboBoxStyle.DropDownList;
+            comboBoxSpeed.FormattingEnabled = true;
+            comboBoxSpeed.Items.AddRange(new object[] { "0.5 ps/s", "2 ps/s", "5 ps/s", "20 ps/s" });
+            comboBoxSpeed.Name = "comboBoxSpeed";
+            comboBoxSpeed.Size = new System.Drawing.Size(76, 23);
+            comboBoxSpeed.TabIndex = 6;
+            comboBoxSpeed.SelectedIndexChanged += comboBoxSpeed_SelectedIndexChanged;
+            //
+            // trackBarReplay
+            //
+            trackBarReplay.Dock = System.Windows.Forms.DockStyle.Fill;
+            trackBarReplay.LargeChange = 10;
+            trackBarReplay.Maximum = 1;
+            trackBarReplay.Name = "trackBarReplay";
+            trackBarReplay.TabIndex = 1;
+            trackBarReplay.TickStyle = System.Windows.Forms.TickStyle.None;
+            trackBarReplay.Scroll += trackBarReplay_Scroll;
+            trackBarReplay.MouseDown += trackBarReplay_MouseDown;
+            trackBarReplay.MouseUp += trackBarReplay_MouseUp;
+            //
+            // labelReplay
+            //
+            labelReplay.Anchor = System.Windows.Forms.AnchorStyles.Left | System.Windows.Forms.AnchorStyles.Right;
+            labelReplay.AutoSize = true;
+            labelReplay.Name = "labelReplay";
+            labelReplay.Padding = new System.Windows.Forms.Padding(3, 0, 3, 3);
+            labelReplay.TabIndex = 2;
+            labelReplay.Text = "replay";
             //
             // FormMDViewer
             //
             AutoScaleDimensions = new System.Drawing.SizeF(96F, 96F);
             AutoScaleMode = System.Windows.Forms.AutoScaleMode.Dpi;
             //ClientSize = new System.Drawing.Size(624, 601); // 261217Cl 変更前 (V1b)
-            ClientSize = new System.Drawing.Size(760, 680);
+            //ClientSize = new System.Drawing.Size(760, 680); // 261218Cl 変更前 (V2: 再生の欄の分だけ高く)
+            ClientSize = new System.Drawing.Size(760, 760);
             Controls.Add(panelGL);
-            Controls.Add(labelInfo);
+            Controls.Add(tableLayoutPanelReplay); // 261218Cl 追加 (V2): 再生の欄と説明の欄 (表の中)
+            //Controls.Add(labelInfo); // 261218Cl 変更前 (V2)
             Controls.Add(labelHint);
             Controls.Add(flowLayoutPanelTools);
             Name = "FormMDViewer";
@@ -212,6 +354,11 @@
             panelGL.ResumeLayout(false);
             flowLayoutPanelTools.ResumeLayout(false);
             flowLayoutPanelTools.PerformLayout();
+            tableLayoutPanelReplay.ResumeLayout(false);
+            tableLayoutPanelReplay.PerformLayout();
+            flowLayoutPanelReplay.ResumeLayout(false);
+            flowLayoutPanelReplay.PerformLayout();
+            ((System.ComponentModel.ISupportInitialize)trackBarReplay).EndInit();
             ResumeLayout(false);
             PerformLayout();
         }
@@ -232,5 +379,16 @@
         private System.Windows.Forms.Button buttonSaveImage;
         private System.Windows.Forms.Label labelHint;
         private System.Windows.Forms.Label labelInfo;
+        private System.Windows.Forms.TableLayoutPanel tableLayoutPanelReplay;
+        private System.Windows.Forms.FlowLayoutPanel flowLayoutPanelReplay;
+        private System.Windows.Forms.Button buttonPrevFrame;
+        private System.Windows.Forms.Button buttonPlay;
+        private System.Windows.Forms.Button buttonNextFrame;
+        private System.Windows.Forms.Button buttonBeforeHeating;
+        private System.Windows.Forms.Button buttonLive;
+        private System.Windows.Forms.Label labelSpeed;
+        private System.Windows.Forms.ComboBox comboBoxSpeed;
+        private System.Windows.Forms.TrackBar trackBarReplay;
+        private System.Windows.Forms.Label labelReplay;
     }
 }

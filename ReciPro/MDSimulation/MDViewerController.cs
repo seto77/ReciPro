@@ -1,5 +1,6 @@
 ﻿#nullable enable
 using System;
+using System.Diagnostics; // 261218Cl 追加 (V2): 再生の時計
 using System.Drawing;
 using System.Linq;
 using ReciPro.Atomistics.Execution;
@@ -25,13 +26,30 @@ namespace ReciPro.MDSimulation;
 /// ・表示の設定 (倍率・周期像・重心の追従・楕円体) は実験の状態を変えない。替えたら手元のフレームで描き直す。
 /// ・楕円体の出典は最新の統計の区間の確定した版 (CompletedResults の最後の LowStatistics・HighStatistics)。その版に原子の表が無ければ古い版へ戻らず「無い」とする (D341・P307)。
 ///   中心 = 表示の位置 + m·H(t)·(μᵢ − d′ᵢ) (球と同じ周期像。P297)、形 = m²·H(t)·Cᵢ·H(t)ᵀ の 50 % (P299)。
-/// ・加熱・延長の要求は番号を覚え、その記録が Snapshot に現れるまで両方の釦を止める (D347・P308)。0 (受け付けなし) なら待たない</summary>
+/// ・加熱・延長の要求は番号を覚え、その記録が Snapshot に現れるまで両方の釦を止める (D347・P308)。0 (受け付けなし) なら待たない
+/// 261218Cl 追加 (V2、設計書 §8.14、codex2 I59-D D369〜D388・I59-P P328〜P348): 同じ実験の中で保持した配置の再生。
+/// ・3D の表示は Live (最新のフレーム)・再生中・再生の一時停止の 3 つ (計算の状態と独立。<see cref="ReplayCursor"/>)。再生の間も計算は止めず、Sandbox の数値・釦は Live のまま (D376・D378・P340・P343)。
+/// ・Live (Sandbox の数値) と 3D (描く配置と楕円体) は別の DisplayCoordinates と配列で計算する (CenteredDisplacement は最後の Compute の値なので、共有すると楕円体の中心がずれる。D375・P333)。
+/// ・表は Snapshot ごとに作り直し (<see cref="ReplayTimeline"/>)、位置は歩で保つ (間引きの後も)。標本・結果も表と同じ Snapshot から読む (D370〜D372)。
+/// ・歩・時刻・区間・目標温度・値・楕円体・グラフの縦線・画像の説明は、すべて表示した配置の歩にそろえる (P332)。楕円体はその配置の区間の、その歩を含む最新の確定版 (D382・P335)。
+/// ・加熱・延長の要求は、釦の保留と番号の追跡を分ける (I58-D D365・I59-D D387・P345)</summary>
 internal sealed class MDViewerController : IDisposable
 {
     readonly StandardHeatingPlan plan = new();
     //readonly ObservationPlan observation; // 261217Cl 変更前 (V1b: 統計の対は開始の時点の選択で作る)
     //readonly DisplayCoordinates display; // 261217Cl 変更前 (V1b: 選択で作り直す)
-    DisplayCoordinates display;
+    //DisplayCoordinates display; // 261218Cl 変更前 (V2: Live と 3D の作業領域を分ける。D375・P333)
+    DisplayCoordinates liveDisplay, sceneDisplay; // 261218Cl 追加 (V2): Sandbox の数値用と、3D に描く配置用
+    readonly double[] lx, ly, lz; // 261218Cl 追加 (V2): Live の表示の位置 (Sandbox の数値の計算の作業領域。描かない)
+    readonly double[] rx, ry, rz; // 261218Cl 追加 (V2): 再生の配置の折り返した位置 (ConfigurationFrame の並べ替え先)
+    readonly int[] rix, riy, riz; // 261218Cl 追加 (V2): 再生の配置の整数像
+    readonly ReplayCursor cursor = new(); // 261218Cl 追加 (V2): Live・再生の状態と時計
+    ReplayTimeline? timeline, dragTimeline; // 261218Cl 追加 (V2): 最新の Snapshot の表と、トラックバーのドラッグを始めた時点の表 (D379)
+    SessionSnapshot? timelineSnapshot; // 261218Cl 追加 (V2): 表を作った Snapshot (熱力学の標本・区間の結果もここから。D370)
+    ConfigurationFrame? replayFrame; // 261218Cl 追加 (V2): いま 3D に作った再生の配置 (替わったら作り直す)
+    long replayIndex = -1; // 261218Cl 追加 (V2): いま 3D に作った再生の配置の番号 (Live は −1)
+    bool displayedReplay, sceneDataDirty = true, replayBarDirty = true; // 261218Cl 追加 (V2): 描いた配置が再生か・3D の配置を作り直すか・再生の操作欄を直すか
+    string sceneLabel = "", replayValues = "", replayWhere = "", replayNote = "", lowFrameNote = ""; // 261218Cl 追加 (V2): 3D の窓の再生の欄・再生の値・区間と間隔・注記・緑の枠の出典
     ObservationPlan? statistics; // 261217Cl 追加 (V1b): 実行中の実験の観測の条件 (開始の時点の選択。リセットで null)
     readonly LatticeConfiguration initial;
     readonly double[] px, py, pz;
@@ -45,7 +63,9 @@ internal sealed class MDViewerController : IDisposable
     Cell? displayedCell;
     double? lowLatticeConstantA;
     Exception? displayError;
-    long pendingRequest; // 261217Cl 追加 (V1b、D347): 結果を待っている加熱・延長の要求の番号 (0 = 無し)
+    //long pendingRequest; // 261217Cl 追加 (V1b、D347): 結果を待っている加熱・延長の要求の番号 (0 = 無し) // 261218Cl 変更前 (I58-D D365: 釦の保留と番号の追跡を分ける)
+    bool requestHeld; // 261218Cl 追加 (D365): 加熱・延長の釦を止めているか
+    long trackedRequest; // 261218Cl 追加 (D365): 記録を探している加熱・延長の要求の番号 (0 = 無し)
     IntervalResult? ellipsoidSource; // 261217Cl 追加 (V1b、D341): 楕円体の出典 (最新の統計の区間の確定した版)
     FormMDViewer.EllipsoidShape? ellipsoidA, ellipsoidB; // 261217Cl 追加 (V1b): いまの表示の楕円体
     string ellipsoidNote = ""; // 261217Cl 追加 (V1b): 楕円体の出典・描けない理由
@@ -59,10 +79,13 @@ internal sealed class MDViewerController : IDisposable
         //display = DisplayCoordinates.ForPlan(plan, observation);
         var defaults = new ObservationPlan(plan.CellsPerEdge); // 既定の対 (原子 0 と最近接の nc)
         (SelectedA, SelectedB) = (defaults.PairA, defaults.PairB);
-        display = DisplayCoordinates.ForPlan(plan, defaults);
+        //display = DisplayCoordinates.ForPlan(plan, defaults); // 261218Cl 変更前 (V2)
+        (liveDisplay, sceneDisplay) = (DisplayCoordinates.ForPlan(plan, defaults), DisplayCoordinates.ForPlan(plan, defaults));
         initial = FccLattice.Build(plan.LatticeConstantA, plan.CellsPerEdge, plan.CellsPerEdge, plan.CellsPerEdge);
         var n = plan.AtomCount;
         (px, py, pz, zeroImages) = (new double[n], new double[n], new double[n], new int[n]);
+        (lx, ly, lz, rx, ry, rz) = (new double[n], new double[n], new double[n], new double[n], new double[n], new double[n]); // 261218Cl 追加 (V2)
+        (rix, riy, riz) = (new int[n], new int[n], new int[n]);
         //form = new FormMDSimulation(this, plan, observation); // 261217Cl 変更前 (V1b: 対は Controller から読む)
         form = new FormMDSimulation(this, plan);
         //viewer = new FormMDViewer(this, n, observation.PairA, observation.PairB, plan.LatticeConstantA * plan.CellsPerEdge); // 261217Cl 変更前 (V1b)
@@ -96,7 +119,8 @@ internal sealed class MDViewerController : IDisposable
     public bool StatisticsPairFixed => statistics is not null;
 
     /// <summary>261217Cl 追加 (V1b): 加熱・延長の要求の結果を待っているか (その間は両方の釦を止める)</summary>
-    public bool RequestPending => pendingRequest > 0;
+    //public bool RequestPending => pendingRequest > 0; // 261218Cl 変更前 (I58-D D365)
+    public bool RequestPending => requestHeld;
 
     /// <summary>261217Cl 追加 (V1b、I57-D D361): 待っていた加熱・延長の要求が却下されたときの記録 (次の要求・リセットで消す)。
     /// 後の別の操作の記録に隠れないよう、要求の番号で拾ったものを持つ</summary>
@@ -130,13 +154,28 @@ internal sealed class MDViewerController : IDisposable
     /// <summary>261217Cl 追加 (V1b): 保存の既定のファイル名 (歩を入れる。I57-P P314: 説明と同じく描いた時点の値)</summary>
     public string ImageFileName { get; private set; } = "MD_Sandbox.png";
 
-    /// <summary>261217Cl 追加 (V1b、I57-P P314): いまの表示の設定・選択・歩から、画像の説明を作る (描き終えたときに控える)</summary>
+    // 261218Cl 変更前 (V2)
+    //string CaptionNow()
+    //{
+    //    var periodic = Periodic switch { PeriodicDisplay.InCell => "folded into the cell", PeriodicDisplay.Continuous => "continuous", _ => "near the lattice points" };
+    //    var target = displayedTargetK is { } tk ? $", target T = {tk:F1} K" : "";
+    //    var text = $"MD Sandbox (trial) · Ar (LJ) {plan.AtomCount} atoms · step {displayedStep:N0} (t = {displayedStep * plan.TimeStepFs / 1000:F2} ps{target}) · displacements ×{Magnification:0.#}, "
+    //        + $"{periodic}{(FollowCenterOfMass ? ", centre of mass followed" : "")} · A #{SelectedA + 1}, B #{SelectedB + 1}";
+    //    return EllipsoidNote.Length > 0 ? text + "\r\n" + EllipsoidNote : text;
+    //}
+    /// <summary>261217Cl 追加 (V1b、I57-P P314): いまの表示の設定・選択・歩から、画像の説明を作る (描き終えたときに控える)。
+    /// 261218Cl 変更 (V2、I59-D D381・I59-P P344・P336): 再生なら「replay of step N」・区間と間隔・その配置の値、緑の枠の出典 (版と歩) を添える</summary>
     string CaptionNow()
     {
         var periodic = Periodic switch { PeriodicDisplay.InCell => "folded into the cell", PeriodicDisplay.Continuous => "continuous", _ => "near the lattice points" };
         var target = displayedTargetK is { } tk ? $", target T = {tk:F1} K" : "";
-        var text = $"MD Sandbox (trial) · Ar (LJ) {plan.AtomCount} atoms · step {displayedStep:N0} (t = {displayedStep * plan.TimeStepFs / 1000:F2} ps{target}) · displacements ×{Magnification:0.#}, "
+        //var text = $"MD Sandbox (trial) · Ar (LJ) {plan.AtomCount} atoms · step {displayedStep:N0} (t = {displayedStep * plan.TimeStepFs / 1000:F2} ps{target}) · displacements ×{Magnification:0.#}, " // 261218Cl 変更前 (V2)
+        var what = displayedReplay ? $"replay of step {displayedStep:N0} (t = {displayedStep * plan.TimeStepFs / 1000:F2} ps{target}; {replayWhere})"
+            : $"step {displayedStep:N0} (t = {displayedStep * plan.TimeStepFs / 1000:F2} ps{target})";
+        var text = $"MD Sandbox (trial) · Ar (LJ) {plan.AtomCount} atoms · {what} · displacements ×{Magnification:0.#}, "
             + $"{periodic}{(FollowCenterOfMass ? ", centre of mass followed" : "")} · A #{SelectedA + 1}, B #{SelectedB + 1}";
+        if (displayedReplay) text += "\r\n" + replayValues;
+        if (lowLatticeConstantA is not null && lowFrameNote.Length > 0) text += "\r\n" + lowFrameNote;
         return EllipsoidNote.Length > 0 ? text + "\r\n" + EllipsoidNote : text;
     }
 
@@ -169,7 +208,8 @@ internal sealed class MDViewerController : IDisposable
     {
         if (!(double.IsFinite(value) && value > 0) || value == Magnification) return;
         Magnification = value;
-        (valuesDirty, sceneDirty) = (true, true);
+        //(valuesDirty, sceneDirty) = (true, true); // 261218Cl 変更前 (V2)
+        (valuesDirty, sceneDataDirty) = (true, true); // 3D の配置も作り直す (Live・再生とも)
     }
 
     /// <summary>261217Cl 追加 (V1b)</summary>
@@ -177,7 +217,8 @@ internal sealed class MDViewerController : IDisposable
     {
         if (value == Periodic || !Enum.IsDefined(value)) return;
         Periodic = value;
-        (valuesDirty, sceneDirty) = (true, true);
+        //(valuesDirty, sceneDirty) = (true, true); // 261218Cl 変更前 (V2)
+        (valuesDirty, sceneDataDirty) = (true, true); // 3D の配置も作り直す (Live・再生とも)
     }
 
     /// <summary>261217Cl 追加 (V1b)</summary>
@@ -185,7 +226,8 @@ internal sealed class MDViewerController : IDisposable
     {
         if (value == FollowCenterOfMass) return;
         FollowCenterOfMass = value;
-        (valuesDirty, sceneDirty) = (true, true);
+        //(valuesDirty, sceneDirty) = (true, true); // 261218Cl 変更前 (V2)
+        (valuesDirty, sceneDataDirty) = (true, true); // 3D の配置も作り直す (Live・再生とも)
     }
 
     /// <summary>261217Cl 追加 (V1b)</summary>
@@ -193,7 +235,8 @@ internal sealed class MDViewerController : IDisposable
     {
         if (value == ShowEllipsoids) return;
         ShowEllipsoids = value;
-        (valuesDirty, sceneDirty) = (true, true);
+        //(valuesDirty, sceneDirty) = (true, true); // 261218Cl 変更前 (V2)
+        (valuesDirty, sceneDataDirty) = (true, true); // 3D の配置も作り直す (Live・再生とも)
     }
 
     /// <summary>261217Cl 追加 (V1b、D338・P292): 原子を A (asB なら B) に選ぶ。同じ原子を両方にはしない (もう一方を指せば入れ替え、同じものを指せば何もしない)。
@@ -205,9 +248,12 @@ internal sealed class MDViewerController : IDisposable
         if (asB ? id == b : id == a) return;
         if (asB) (a, b) = id == a ? (b, a) : (a, id);
         else (a, b) = id == b ? (b, a) : (id, b);
-        display = DisplayCoordinates.ForPlan(plan, new ObservationPlan(plan.CellsPerEdge, pairA: a, pairB: b));
+        //display = DisplayCoordinates.ForPlan(plan, new ObservationPlan(plan.CellsPerEdge, pairA: a, pairB: b)); // 261218Cl 変更前 (V2: Live と 3D の両方)
+        var pair = new ObservationPlan(plan.CellsPerEdge, pairA: a, pairB: b);
+        (liveDisplay, sceneDisplay) = (DisplayCoordinates.ForPlan(plan, pair), DisplayCoordinates.ForPlan(plan, pair));
         (SelectedA, SelectedB) = (a, b);
-        (valuesDirty, sceneDirty) = (true, true);
+        //(valuesDirty, sceneDirty) = (true, true); // 261218Cl 変更前 (V2)
+        (valuesDirty, sceneDataDirty) = (true, true); // 3D の配置も作り直す (Live・再生とも)
         form.UpdatePlan();
     }
 
@@ -236,8 +282,10 @@ internal sealed class MDViewerController : IDisposable
         statistics = new ObservationPlan(plan.CellsPerEdge, pairA: SelectedA, pairB: SelectedB);
         session = new MdSession(plan, observation: statistics);
         session.Start();
-        (lastSnapshot, pausedForHiddenAt, lowLatticeConstantA, pendingRequest, ellipsoidSource) = (-1, -1, null, 0, null);
-        (valuesDirty, sceneDirty, graphsDirty) = (true, true, true);
+        //(lastSnapshot, pausedForHiddenAt, lowLatticeConstantA, pendingRequest, ellipsoidSource) = (-1, -1, null, 0, null); // 261218Cl 変更前 (D365)
+        (lastSnapshot, pausedForHiddenAt, lowLatticeConstantA, requestHeld, trackedRequest, ellipsoidSource) = (-1, -1, null, false, 0, null);
+        //(valuesDirty, sceneDirty, graphsDirty) = (true, true, true); // 261218Cl 変更前 (V2)
+        (valuesDirty, sceneDataDirty, graphsDirty, replayBarDirty) = (true, true, true, true);
         form.UpdatePlan();
     }
 
@@ -251,18 +299,24 @@ internal sealed class MDViewerController : IDisposable
     //public void Heat() => session?.RequestHeat(); // 261217Cl 変更前 (V1b)
     public void Heat()
     {
-        if (session is null || pendingRequest > 0) return;
+        //if (session is null || pendingRequest > 0) return; // 261218Cl 変更前 (D365)
+        if (session is null || requestHeld) return;
         RejectedRequest = null;
-        pendingRequest = session.RequestHeat();
+        //pendingRequest = session.RequestHeat(); // 261218Cl 変更前 (D365)
+        trackedRequest = session.RequestHeat();
+        requestHeld = trackedRequest > 0; // 0 (受け付けなし) なら待たない
         form.RefreshButtons();
     }
 
     /// <summary>261217Cl 追加 (V1b、D347・P308): いまの統計の区間を <see cref="StandardHeatingPlan.ExtensionSteps"/> 歩延ばす (最新の Snapshot の区間と b。適否は計算スレッドが決める)</summary>
     public void Extend()
     {
-        if (session is null || pendingRequest > 0 || session.Snapshot.Progress is not { } progress) return;
+        //if (session is null || pendingRequest > 0 || session.Snapshot.Progress is not { } progress) return; // 261218Cl 変更前 (D365)
+        if (session is null || requestHeld || session.Snapshot.Progress is not { } progress) return;
         RejectedRequest = null;
-        pendingRequest = session.RequestExtend(progress.Segment, progress.SegmentBaseStep);
+        //pendingRequest = session.RequestExtend(progress.Segment, progress.SegmentBaseStep); // 261218Cl 変更前 (D365)
+        trackedRequest = session.RequestExtend(progress.Segment, progress.SegmentBaseStep);
+        requestHeld = trackedRequest > 0;
         form.RefreshButtons();
     }
 
@@ -274,16 +328,200 @@ internal sealed class MDViewerController : IDisposable
         {
             if (displayError is null) return;
             displayError = null;
-            (valuesDirty, sceneDirty, graphsDirty) = (true, true, true);
+            //(valuesDirty, sceneDirty, graphsDirty) = (true, true, true); // 261218Cl 変更前 (V2)
+            (valuesDirty, sceneDataDirty, graphsDirty) = (true, true, true);
             form.ClearRun();
             return;
         }
         session.RequestStop();
         (stopping, session) = (session, null);
-        pendingRequest = 0; // 261217Cl 追加 (V1b)
+        //pendingRequest = 0; // 261217Cl 追加 (V1b) // 261218Cl 変更前 (D365)
+        (requestHeld, trackedRequest) = (false, 0);
+        ClearReplay(); // 261218Cl 追加 (V2、D376): リセットで直ちに再生を解除して表を捨てる
         form.ShowResetting();
     }
 
+    #region 261218Cl 変更前 (V2: Live の数値と 3D の配置を分け、再生を足した。新しい Tick・UpdateEllipsoids・DrawScene は下)
+    //void Tick()
+    //{
+    //    if (busy || disposed) return;
+    //    if (form.IsDisposed || viewer.IsDisposed)
+    //    {
+    //        Dispose();
+    //        return;
+    //    }
+    //    busy = true;
+    //    try
+    //    {
+    //        if (stopping is not null)
+    //        {
+    //            if (!stopping.Stop(TimeSpan.Zero)) return;
+    //            stopping.Dispose();
+    //            stopping = null;
+    //            (lastSnapshot, pausedForHiddenAt, lowLatticeConstantA, displayedCell, displayError) = (-1, -1, null, null, null);
+    //            (statistics, ellipsoidSource, pendingRequest, RejectedRequest) = (null, null, 0, null); // 261217Cl 追加 (V1b): 統計の対・楕円体の出典・保留の要求を捨てる (選択は保つ)
+    //            (valuesDirty, sceneDirty, graphsDirty) = (true, true, true);
+    //            form.ClearRun();
+    //            form.UpdatePlan(); // 261217Cl 追加 (V1b)
+    //        }
+    //        if (displayError is not null) return; // 表示は止めたまま。停止の確認とリセットだけ続ける (D318)
+    //
+    //        if (session is null)
+    //        {
+    //            if (valuesDirty)
+    //            {
+    //                var p = initial.PositionsA;
+    //                var (x, y, z) = (p.Select(v => v.X).ToArray(), p.Select(v => v.Y).ToArray(), p.Select(v => v.Z).ToArray());
+    //                //var sample = display.Compute(0, initial.Cell, x, y, z, zeroImages, zeroImages, zeroImages, Magnification, px, py, pz); // 261217Cl 変更前 (V1b)
+    //                var sample = display.Compute(0, initial.Cell, x, y, z, zeroImages, zeroImages, zeroImages, Magnification, px, py, pz, Periodic, FollowCenterOfMass);
+    //                (displayedCell, displayedStep, displayedTargetK) = (initial.Cell, 0, null);
+    //                UpdateEllipsoids(initial.Cell); // 261217Cl 追加 (V1b): 出典が無いので楕円体は無い
+    //                form.ShowInitial(sample);
+    //                (valuesDirty, sceneDirty) = (false, true);
+    //            }
+    //            DrawScene();
+    //            return;
+    //        }
+    //
+    //        var snapshot = session.Snapshot;
+    //        if (!form.Visible && snapshot.State == SessionState.Running && pausedForHiddenAt != snapshot.Number)
+    //        {
+    //            session.RequestPause(); // Sandbox の窓が隠れている間は進めない (D319・P277)
+    //            pausedForHiddenAt = snapshot.Number;
+    //        }
+    //        var snapshotChanged = snapshot.Number != lastSnapshot;
+    //        if (snapshotChanged)
+    //        {
+    //            var low = snapshot.CompletedResults.LastOrDefault(r => r.Segment == RunSegment.LowStatistics)?.Statistics.LatticeConstantA.Value;
+    //            if (low != lowLatticeConstantA) (lowLatticeConstantA, valuesDirty, sceneDirty) = (low, true, true);
+    //            // 261217Cl 追加 (V1b、D341・P307): 楕円体の出典 = 最新の統計の区間の確定した版 (ā が同じでも版が替われば替える)
+    //            var source = snapshot.CompletedResults.LastOrDefault(r => r.Segment is RunSegment.LowStatistics or RunSegment.HighStatistics);
+    //            if (!ReferenceEquals(source, ellipsoidSource)) (ellipsoidSource, valuesDirty, sceneDirty) = (source, true, true);
+    //            // 261217Cl 追加 (V1b、D347): 待っている要求の記録が現れたか、計算が止まったら、待ちを解く
+    //            //if (pendingRequest > 0 && (snapshot.Commands.Any(c => c.Number == pendingRequest) || snapshot.State is SessionState.Faulted or SessionState.Stopped))
+    //            //    pendingRequest = 0; // 261217Cl 変更前 (I57-D D361: 却下ならその記録を残す)
+    //            if (pendingRequest > 0)
+    //            {
+    //                var record = snapshot.Commands.FirstOrDefault(c => c.Number == pendingRequest);
+    //                if (record is not null || snapshot.State is SessionState.Faulted or SessionState.Stopped)
+    //                {
+    //                    if (record is { Accepted: false }) RejectedRequest = record;
+    //                    pendingRequest = 0;
+    //                }
+    //            }
+    //        }
+    //
+    //        var acquired = session.TryAcquireFrame();
+    //        var frame = session.Frame;
+    //        if (frame.Number != 0 && frame.RunId == session.RunId && frame.Cell is { } cell && (acquired || valuesDirty))
+    //        {
+    //            //var sample = display.Compute(frame.Step, cell, frame.X, frame.Y, frame.Z, frame.ImageX, frame.ImageY, frame.ImageZ, Magnification, px, py, pz); // 261217Cl 変更前 (V1b)
+    //            var sample = display.Compute(frame.Step, cell, frame.X, frame.Y, frame.Z, frame.ImageX, frame.ImageY, frame.ImageZ, Magnification, px, py, pz, Periodic, FollowCenterOfMass);
+    //            (displayedCell, displayedStep, displayedTargetK) = (cell, frame.Step, frame.TargetTemperatureK);
+    //            UpdateEllipsoids(cell); // 261217Cl 追加 (V1b)
+    //            form.ShowFrame(frame, sample, lowLatticeConstantA);
+    //            (valuesDirty, sceneDirty) = (false, true);
+    //        }
+    //
+    //        if (snapshotChanged || graphsDirty)
+    //        {
+    //            lastSnapshot = snapshot.Number;
+    //            graphsDirty = false;
+    //            form.ShowSnapshot(snapshot, lowLatticeConstantA);
+    //        }
+    //        DrawScene();
+    //    }
+    //    catch (Exception ex)
+    //    {
+    //        displayError = ex;
+    //        try
+    //        {
+    //            session?.RequestPause();
+    //            form.ShowError(ex);
+    //        }
+    //        catch { } // 表示の失敗の知らせ自体が失敗しても、停止の確認は続ける
+    //    }
+    //    finally
+    //    {
+    //        busy = false;
+    //    }
+    //}
+    //
+    ///// <summary>261217Cl 追加 (V1b、D341・D342・P297・P299・P300・P302): 選んだ 2 原子の楕円体を、いまの表示 (直前の Compute) とセル H(t) から作る。
+    ///// 中心 = 表示の位置 + m·H·(μᵢ − d′ᵢ) (球と同じ周期像)、形 = m²·H·Cᵢ·Hᵀ の 50 % (正定値でなければ描かない)。色は低温 = 緑、高温 = 赤</summary>
+    //void UpdateEllipsoids(Cell cell)
+    //{
+    //    (ellipsoidA, ellipsoidB) = (null, null);
+    //    if (ellipsoidSource is not { } source)
+    //    {
+    //        ellipsoidNote = "Ellipsoids: none yet (they come from a completed statistics interval).";
+    //        return;
+    //    }
+    //    var label = $"{(source.Segment == RunSegment.LowStatistics ? "low" : "high")}-temperature statistics v{source.Version}, steps {source.BaseStep + 1:N0}–{source.ThroughStep:N0}";
+    //    if (source.Displacements?.Atoms is not { } atoms)
+    //    {
+    //        ellipsoidNote = $"Ellipsoids: not available for the {label}."; // 古い版へ戻らない (D341・P307)
+    //        return;
+    //    }
+    //    var color = source.Segment == RunSegment.LowStatistics ? Color.FromArgb(40, 150, 40) : Color.FromArgb(200, 40, 40);
+    //    var h = cell.H;
+    //    var m = Magnification;
+    //    FormMDViewer.EllipsoidShape? Shape(int id, out string? u)
+    //    {
+    //        u = null;
+    //        if (id >= atoms.Count) return null;
+    //        var atom = atoms[id];
+    //        if (atom.AtomId != id) return null; // 表は初期配置の順 (違えば描かない)
+    //        var t = atom.UA2; // 区間の平均セルの Å² (倍率・瞬間のセルを掛けない。P302)
+    //        u = $"#{id + 1}: U_eq = {t.Trace / 3:F4} Å² (U11 {t.XX:F4}, U22 {t.YY:F4}, U33 {t.ZZ:F4})";
+    //        var dp = display.CenteredDisplacement(id);
+    //        var centre = new Vec3d(px[id], py[id], pz[id]) + m * (h * (atom.MeanDisplacementFractional - dp));
+    //        if (!ProbabilityEllipsoid.TryHalfAxes(ProbabilityEllipsoid.ToCartesian(atom.CovarianceFractional, h), m, out var half) || !centre.IsFinite) return null;
+    //        return new FormMDViewer.EllipsoidShape(centre, half, color);
+    //    }
+    //    ellipsoidA = Shape(SelectedA, out var ua);
+    //    ellipsoidB = Shape(SelectedB, out var ub);
+    //    var missing = ellipsoidA is null || ellipsoidB is null ? " (not drawn where the covariance is not positive definite)" : "";
+    //    ellipsoidNote = $"Gaussian 50 % ellipsoids, {label}, mapped to the current cell, ×{m:0} like the displacements{missing}. Not a maximum displacement.\r\n"
+    //        + $"A {ua ?? "—"}   B {ub ?? "—"}";
+    //}
+    //
+    ///// <summary>描ける (表示中・最小化でない・GL が使える) ときだけ、いまの表示の位置で描き直す。GL の失敗は 3D の窓だけを無効にする (D321)</summary>
+    //void DrawScene()
+    //{
+    //    if (!sceneDirty || displayedCell is null) return;
+    //    //viewer.ShowInfo(EllipsoidNote); // 261217Cl 追加 (V1b) // 261217Cl 変更前 (I57-D D356: 欄の出し入れで GL の領域が変わり描く。try の中へ)
+    //    //if (!viewer.CanRender) return;
+    //    try
+    //    {
+    //        // 描けないとき (隠れている・GL が無い) は説明だけを出す。描けるときは描いた後に出す (再表示の直後に前の絵と新しい説明が並ばない。I58-P P326)
+    //        if (!viewer.CanRender)
+    //        {
+    //            viewer.ShowInfo(EllipsoidNote);
+    //            return;
+    //        }
+    //        //viewer.UpdateScene(px, py, pz, displayedCell.H, lowLatticeConstantA * plan.CellsPerEdge); // 261217Cl 変更前 (V1b)
+    //        viewer.UpdateScene(px, py, pz, displayedCell.H, lowLatticeConstantA * plan.CellsPerEdge, SelectedA, SelectedB,
+    //            ShowEllipsoids ? ellipsoidA : null, ShowEllipsoids ? ellipsoidB : null);
+    //        viewer.ShowInfo(EllipsoidNote);
+    //        (ImageCaption, ImageFileName) = (CaptionNow(), $"MD_Sandbox_step{displayedStep}.png"); // 描き終えた配置の説明 (I57-P P314)
+    //    }
+    //    catch (Exception ex)
+    //    {
+    //        viewer.DisableGL($"3D drawing failed: {ex.Message}");
+    //    }
+    //    sceneDirty = false;
+    //}
+    #endregion
+
+    const double MPa = PhysicalConstants.EvPerA3ToGPa * 1000; // 261218Cl 追加 (V2): eV/Å³ → MPa (Sandbox の窓と同じ)
+
+    /// <summary>261218Cl 追加 (V2): 単調な時計の秒 (再生の時計に渡す)</summary>
+    static double Now() => Stopwatch.GetTimestamp() / (double)Stopwatch.Frequency;
+
+    /// <summary>261218Cl 変更 (V2、I59-D D375〜D377・I59-P P333・P343): Live の数値 (Sandbox) と 3D の配置を分けて計算する。3D は Live なら最新のフレーム、Replay なら保持した配置。
+    /// 描き直しの理由を Live の数値 (valuesDirty)・3D の配置 (sceneDataDirty)・GL の描画 (sceneDirty)・再生の操作欄 (replayBarDirty) に分ける。
+    /// TryAcquireFrame は Replay の間も 1 回だけ呼ぶ (Sandbox の Live の値のため)</summary>
     void Tick()
     {
         if (busy || disposed) return;
@@ -301,30 +539,34 @@ internal sealed class MDViewerController : IDisposable
                 stopping.Dispose();
                 stopping = null;
                 (lastSnapshot, pausedForHiddenAt, lowLatticeConstantA, displayedCell, displayError) = (-1, -1, null, null, null);
-                (statistics, ellipsoidSource, pendingRequest, RejectedRequest) = (null, null, 0, null); // 261217Cl 追加 (V1b): 統計の対・楕円体の出典・保留の要求を捨てる (選択は保つ)
-                (valuesDirty, sceneDirty, graphsDirty) = (true, true, true);
+                (statistics, ellipsoidSource, requestHeld, trackedRequest, RejectedRequest) = (null, null, false, 0, null); // 統計の対・楕円体の出典・保留の要求を捨てる (選択は保つ)
+                ClearReplay(); // 261218Cl 追加 (V2): 再生を解除して表を捨てる (D376)
+                (valuesDirty, sceneDataDirty, graphsDirty) = (true, true, true);
                 form.ClearRun();
-                form.UpdatePlan(); // 261217Cl 追加 (V1b)
+                form.UpdatePlan();
             }
             if (displayError is not null) return; // 表示は止めたまま。停止の確認とリセットだけ続ける (D318)
 
             if (session is null)
             {
-                if (valuesDirty)
+                if (valuesDirty || sceneDataDirty)
                 {
                     var p = initial.PositionsA;
                     var (x, y, z) = (p.Select(v => v.X).ToArray(), p.Select(v => v.Y).ToArray(), p.Select(v => v.Z).ToArray());
-                    //var sample = display.Compute(0, initial.Cell, x, y, z, zeroImages, zeroImages, zeroImages, Magnification, px, py, pz); // 261217Cl 変更前 (V1b)
-                    var sample = display.Compute(0, initial.Cell, x, y, z, zeroImages, zeroImages, zeroImages, Magnification, px, py, pz, Periodic, FollowCenterOfMass);
-                    (displayedCell, displayedStep, displayedTargetK) = (initial.Cell, 0, null);
-                    UpdateEllipsoids(initial.Cell); // 261217Cl 追加 (V1b): 出典が無いので楕円体は無い
+                    var sample = liveDisplay.Compute(0, initial.Cell, x, y, z, zeroImages, zeroImages, zeroImages, Magnification, lx, ly, lz, Periodic, FollowCenterOfMass);
                     form.ShowInitial(sample);
-                    (valuesDirty, sceneDirty) = (false, true);
+                    sceneDisplay.Compute(0, initial.Cell, x, y, z, zeroImages, zeroImages, zeroImages, Magnification, px, py, pz, Periodic, FollowCenterOfMass);
+                    (displayedCell, displayedStep, displayedTargetK, displayedReplay) = (initial.Cell, 0, null, false);
+                    UpdateEllipsoids(initial.Cell, null, "Ellipsoids: none yet (they come from a completed statistics interval).");
+                    sceneLabel = "Initial configuration (static FCC, step 0). Start the run to see the atoms move; stored frames can then be replayed.";
+                    (valuesDirty, sceneDataDirty, sceneDirty, replayBarDirty) = (false, false, true, true);
                 }
+                if (replayBarDirty) UpdateReplayBar(null);
                 DrawScene();
                 return;
             }
 
+            var now = Now();
             var snapshot = session.Snapshot;
             if (!form.Visible && snapshot.State == SessionState.Running && pausedForHiddenAt != snapshot.Number)
             {
@@ -335,35 +577,62 @@ internal sealed class MDViewerController : IDisposable
             if (snapshotChanged)
             {
                 var low = snapshot.CompletedResults.LastOrDefault(r => r.Segment == RunSegment.LowStatistics)?.Statistics.LatticeConstantA.Value;
-                if (low != lowLatticeConstantA) (lowLatticeConstantA, valuesDirty, sceneDirty) = (low, true, true);
-                // 261217Cl 追加 (V1b、D341・P307): 楕円体の出典 = 最新の統計の区間の確定した版 (ā が同じでも版が替われば替える)
+                if (low != lowLatticeConstantA) (lowLatticeConstantA, valuesDirty, sceneDataDirty) = (low, true, true);
+                lowFrameNote = snapshot.CompletedResults.LastOrDefault(r => r.Segment == RunSegment.LowStatistics) is { } lowDone
+                    ? $"Green frame: last completed low-T ā v{lowDone.Version} (steps {lowDone.BaseStep + 1:N0}–{lowDone.ThroughStep:N0})." : ""; // 再生の配置より後の結果も重ねるので版と歩を添える (D382・P336)
+                // 楕円体の出典 (Live) = 最新の統計の区間の確定した版 (ā が同じでも版が替われば替える。D341・P307)
                 var source = snapshot.CompletedResults.LastOrDefault(r => r.Segment is RunSegment.LowStatistics or RunSegment.HighStatistics);
-                if (!ReferenceEquals(source, ellipsoidSource)) (ellipsoidSource, valuesDirty, sceneDirty) = (source, true, true);
-                // 261217Cl 追加 (V1b、D347): 待っている要求の記録が現れたか、計算が止まったら、待ちを解く
-                //if (pendingRequest > 0 && (snapshot.Commands.Any(c => c.Number == pendingRequest) || snapshot.State is SessionState.Faulted or SessionState.Stopped))
-                //    pendingRequest = 0; // 261217Cl 変更前 (I57-D D361: 却下ならその記録を残す)
-                if (pendingRequest > 0)
+                if (!ReferenceEquals(source, ellipsoidSource)) (ellipsoidSource, valuesDirty, sceneDataDirty) = (source, true, true);
+                // 261218Cl 変更 (I58-D D365・I59-D D387・I59-P P345): 釦の保留と要求の番号の追跡を分ける。記録が現れたら両方を解き、却下ならその記録を残す。
+                // 計算が止まった (Faulted・Stopped) ら釦は解くが、番号は探し続ける (止まった後の Snapshot に却下の記録が出ることがある)
+                if (trackedRequest > 0)
                 {
-                    var record = snapshot.Commands.FirstOrDefault(c => c.Number == pendingRequest);
-                    if (record is not null || snapshot.State is SessionState.Faulted or SessionState.Stopped)
+                    var record = snapshot.Commands.FirstOrDefault(c => c.Number == trackedRequest);
+                    if (record is not null)
                     {
-                        if (record is { Accepted: false }) RejectedRequest = record;
-                        pendingRequest = 0;
+                        if (!record.Accepted) RejectedRequest = record;
+                        (trackedRequest, requestHeld) = (0, false);
                     }
+                    else if (snapshot.State is SessionState.Faulted or SessionState.Stopped) requestHeld = false;
                 }
+                RebuildTimeline(snapshot); // 261218Cl 追加 (V2): 保持した配置の表は Snapshot ごとに (D370)
+            }
+
+            // 261218Cl 追加 (V2、D376): 3D の窓が描けない (隠れた・最小化) ら再生を一時停止 (位置は保つ)。GL が使えない・表が空なら Live へ
+            if (cursor.Mode == ReplayMode.Playing && !viewer.CanRender)
+            {
+                cursor.Pause(now);
+                replayBarDirty = true;
+            }
+            if (cursor.Mode != ReplayMode.Live && (timeline is not { Count: > 0 } || !viewer.GLUsable))
+            {
+                cursor.GoLive();
+                (sceneDataDirty, replayBarDirty) = (true, true);
             }
 
             var acquired = session.TryAcquireFrame();
             var frame = session.Frame;
-            if (frame.Number != 0 && frame.RunId == session.RunId && frame.Cell is { } cell && (acquired || valuesDirty))
+            var liveValid = frame.Number != 0 && frame.RunId == session.RunId && frame.Cell is not null;
+            if (liveValid && (acquired || valuesDirty))
             {
-                //var sample = display.Compute(frame.Step, cell, frame.X, frame.Y, frame.Z, frame.ImageX, frame.ImageY, frame.ImageZ, Magnification, px, py, pz); // 261217Cl 変更前 (V1b)
-                var sample = display.Compute(frame.Step, cell, frame.X, frame.Y, frame.Z, frame.ImageX, frame.ImageY, frame.ImageZ, Magnification, px, py, pz, Periodic, FollowCenterOfMass);
-                (displayedCell, displayedStep, displayedTargetK) = (cell, frame.Step, frame.TargetTemperatureK);
-                UpdateEllipsoids(cell); // 261217Cl 追加 (V1b)
+                // Sandbox の数値は Live の作業領域で (3D の配置・楕円体の d′ と混ぜない。D375・P333)
+                var sample = liveDisplay.Compute(frame.Step, frame.Cell!, frame.X, frame.Y, frame.Z, frame.ImageX, frame.ImageY, frame.ImageZ, Magnification, lx, ly, lz, Periodic, FollowCenterOfMass);
                 form.ShowFrame(frame, sample, lowLatticeConstantA);
-                (valuesDirty, sceneDirty) = (false, true);
+                valuesDirty = false;
+                if (cursor.Mode == ReplayMode.Live) sceneDataDirty = true;
             }
+
+            // 261218Cl 追加 (V2、P329・P330): 再生の時計から表示する配置を決める (表示した配置が替わったら 3D を作り直す)
+            if (cursor.Mode != ReplayMode.Live)
+            {
+                var mode = cursor.Mode;
+                var index = cursor.Resolve(timeline!, now);
+                if (cursor.Mode != mode || index != replayIndex) replayBarDirty = true;
+                if (!ReferenceEquals(timeline![index].Frame, replayFrame)) sceneDataDirty = true;
+                replayIndex = index;
+            }
+
+            if (sceneDataDirty) ComputeScene(frame, liveValid, snapshot);
 
             if (snapshotChanged || graphsDirty)
             {
@@ -371,6 +640,7 @@ internal sealed class MDViewerController : IDisposable
                 graphsDirty = false;
                 form.ShowSnapshot(snapshot, lowLatticeConstantA);
             }
+            if (replayBarDirty) UpdateReplayBar(snapshot);
             DrawScene();
         }
         catch (Exception ex)
@@ -389,17 +659,219 @@ internal sealed class MDViewerController : IDisposable
         }
     }
 
-    /// <summary>261217Cl 追加 (V1b、D341・D342・P297・P299・P300・P302): 選んだ 2 原子の楕円体を、いまの表示 (直前の Compute) とセル H(t) から作る。
-    /// 中心 = 表示の位置 + m·H·(μᵢ − d′ᵢ) (球と同じ周期像)、形 = m²·H·Cᵢ·Hᵀ の 50 % (正定値でなければ描かない)。色は低温 = 緑、高温 = 赤</summary>
-    void UpdateEllipsoids(Cell cell)
+    /// <summary>261218Cl 追加 (V2、D370〜D372・P331): Snapshot の配置の窓から再生の表を作り直す (同じ Snapshot なら作り直さない)。
+    /// 一時停止中に間引きで表示する配置の歩が替わったら知らせる (再生の位置は歩で保つので、時計は替えない)</summary>
+    void RebuildTimeline(SessionSnapshot snapshot)
+    {
+        if (timeline is { } old && old.RunId == snapshot.RunId && old.SnapshotNumber == snapshot.Number) return;
+        var shownBefore = cursor.Mode == ReplayMode.Paused && replayFrame is { } f ? f.Step : (long?)null;
+        (timeline, timelineSnapshot, replayBarDirty) = (ReplayTimeline.FromSnapshot(snapshot, plan.TimeStepFs), snapshot, true);
+        if (cursor.Mode == ReplayMode.Live) return;
+        sceneDataDirty = true; // 楕円体の出典・熱力学の標本・間隔の説明が替わり得る
+        if (shownBefore is { } before && timeline.Count > 0 && cursor.Resolve(timeline, Now()) is var i and >= 0 && timeline.StepAt(i) != before)
+            replayNote = $"Stored frames were thinned: showing step {timeline.StepAt(i):N0} instead of {before:N0}.";
+    }
+
+    /// <summary>261218Cl 追加 (V2): 再生を解除して表と位置を捨てる (リセット)。グラフの縦線と Sandbox の注記も消す</summary>
+    void ClearReplay()
+    {
+        cursor.GoLive();
+        (timeline, timelineSnapshot, replayFrame, replayIndex, replayNote, dragTimeline) = (null, null, null, -1, "", null);
+        form.SetReplayMarker(null);
+        form.SetReplayNote("");
+        replayBarDirty = true;
+    }
+
+    /// <summary>261218Cl 追加 (V2、D375〜D378・D382・D383・P332〜P336): 3D の配置を作る。Replay なら表示する配置 (その歩にすべてをそろえる)、Live なら最新のフレーム。
+    /// 再生だけの失敗は計算を止めずに Live へ戻す (D377)</summary>
+    void ComputeScene(SessionFrame frame, bool liveValid, SessionSnapshot snapshot)
+    {
+        if (cursor.Mode != ReplayMode.Live && timeline is { } t && replayIndex >= 0)
+        {
+            try
+            {
+                ComputeReplayScene(t[replayIndex], timelineSnapshot ?? snapshot);
+            }
+            catch (Exception ex)
+            {
+                cursor.GoLive();
+                (replayNote, replayBarDirty) = ($"Replay stopped after an error: {ex.Message}", true);
+            }
+        }
+        if (cursor.Mode == ReplayMode.Live)
+        {
+            replayFrame = null;
+            if (liveValid)
+            {
+                var cell = frame.Cell!;
+                sceneDisplay.Compute(frame.Step, cell, frame.X, frame.Y, frame.Z, frame.ImageX, frame.ImageY, frame.ImageZ, Magnification, px, py, pz, Periodic, FollowCenterOfMass);
+                (displayedCell, displayedStep, displayedTargetK, displayedReplay) = (cell, frame.Step, frame.TargetTemperatureK, false);
+                UpdateEllipsoids(cell, ellipsoidSource, "Ellipsoids: none yet (they come from a completed statistics interval).");
+                sceneLabel = $"LIVE · step {frame.Step:N0} · t = {frame.TimeFs / 1000:F2} ps · {SegmentName(frame.Segment)}. "
+                    + "Play, ◀ ▶ or the slider replay the stored frames (the run continues).";
+            }
+            form.SetReplayMarker(null);
+            form.SetReplayNote("");
+        }
+        (sceneDataDirty, sceneDirty) = (false, true);
+    }
+
+    /// <summary>261218Cl 追加 (V2): 再生の 1 枚から 3D の配置・数値・楕円体・説明を作る (P332: 歩・時刻・区間・目標温度・値・縦線はすべてこの配置の歩)</summary>
+    void ComputeReplayScene(in ReplayEntry entry, SessionSnapshot snapshot)
+    {
+        var f = entry.Frame;
+        var n = f.AtomCount;
+        if (n != plan.AtomCount) throw new InvalidOperationException($"The stored frame has {n} atoms, not {plan.AtomCount}.");
+        var r = f.PositionsA;
+        var im = f.Images;
+        for (var i = 0; i < n; i++)
+            (rx[i], ry[i], rz[i], rix[i], riy[i], riz[i]) = (r[3 * i], r[3 * i + 1], r[3 * i + 2], im[3 * i], im[3 * i + 1], im[3 * i + 2]);
+        var cell = Cell.Create(f.H);
+        var sample = sceneDisplay.Compute(f.Step, cell, rx, ry, rz, rix, riy, riz, Magnification, px, py, pz, Periodic, FollowCenterOfMass);
+        var target = entry.Segment switch
+        {
+            RunSegment.LowEquilibration or RunSegment.LowStatistics => plan.LowTemperatureK,
+            RunSegment.HighEquilibration or RunSegment.HighStatistics => plan.HighTemperatureK,
+            _ => (double?)null, // 歩 0 (開始の前の表示に合わせて省く。D383)
+        };
+        (displayedCell, displayedStep, displayedTargetK, displayedReplay, replayFrame) = (cell, f.Step, target, true, f);
+        replayWhere = entry.Segment is null ? "initial configuration" : $"{SegmentName(entry.Segment)}, stored every {entry.Stride} steps";
+
+        // 楕円体: その配置の区間の、その歩を含む最新の確定版 (D382・P335)
+        var source = ReplayTimeline.EllipsoidSource(snapshot.CompletedResults, entry, snapshot.TimelineThroughStep, out var status);
+        var latest = entry.Segment is { } seg ? ReplayTimeline.LatestCompleted(snapshot.CompletedResults, seg, entry.BaseStep) : null;
+        var absent = status switch
+        {
+            ReplayEllipsoidStatus.NotStatistics => entry.Segment is null ? "Ellipsoids: none for the initial configuration."
+                : "Ellipsoids: none for equilibration frames (they come from the completed statistics interval that holds the frame).",
+            ReplayEllipsoidStatus.NotCompleted => "Ellipsoids: none yet for this interval (it has no completed version).",
+            ReplayEllipsoidStatus.AfterCompleted => $"Ellipsoids: none for this step; the last completed version v{latest?.Version} ends at step {latest?.ThroughStep:N0} (the interval is being extended).",
+            _ => $"Ellipsoids: not shown; the completed version v{latest?.Version} goes beyond the recorded frames.",
+        };
+        UpdateEllipsoids(cell, source, absent, replay: true);
+
+        // 数値: a・RMS・距離は全部の配置で、T・P は同じ (区間, b, 歩) の熱力学の標本があるときだけ (補間・持ち越しをしない。D383・P334)
+        var a = Math.Cbrt(cell.VolumeA3) / plan.CellsPerEdge;
+        var thermo = ReplayTimeline.TryFindThermodynamic(snapshot.Thermodynamic, entry, out var ts)
+            ? $"T = {ts.TemperatureK:F1} K · P = {(ts.PressureEvPerA3 is { } p ? $"{p * MPa:F1} MPa" : "—")} · " : "T, P: no sample at this step · ";
+        var count = timeline?.Count ?? 0;
+        var state = cursor.Mode == ReplayMode.Playing ? "Playing" : "Paused";
+        var targetText = target is { } tk ? $" · target {tk:F2} K" : "";
+        var spacing = entry.Segment is null ? "Initial configuration (static FCC)."
+            : entry.Stride == entry.InitialStride
+                ? $"Stored every {entry.Stride} steps ({entry.Stride * plan.TimeStepFs / 1000:F3} ps): snapshots only; fast vibrations may appear slower or irregular."
+                : $"Thinned to every {entry.Stride} steps ({entry.Stride * plan.TimeStepFs / 1000:F3} ps): fast vibrations may be aliased."; // P337
+        replayValues = $"{thermo}a = {a:F4} Å · RMS = {Math.Sqrt(sample.MeanSquaredDisplacementA2):F3} Å · A #{SelectedA + 1}–B #{SelectedB + 1} = {sample.SelectedDistanceA:F3} Å (at this step)";
+        sceneLabel = $"REPLAY · {state} · {SegmentName(entry.Segment)} · step {f.Step:N0} · t = {f.Step * plan.TimeStepFs / 1000:F2} ps{targetText} · frame {entry.Index + 1:N0} of {count:N0}\r\n"
+            + replayValues + "\r\n" + spacing + (replayNote.Length > 0 ? "\r\n" + replayNote : "");
+        form.SetReplayMarker(f.Step * plan.TimeStepFs / 1000); // 縦線は表示した配置の時刻 (D380・P332)
+        form.SetReplayNote($"3D replay {state.ToLowerInvariant()} at step {f.Step:N0} (t = {f.Step * plan.TimeStepFs / 1000:F2} ps). The values above and the buttons act on the live run.");
+    }
+
+    /// <summary>261218Cl 追加 (V2): 区間の名前 (画面)</summary>
+    static string SegmentName(RunSegment? segment) => segment switch
+    {
+        RunSegment.LowEquilibration => "low-T equilibration",
+        RunSegment.LowStatistics => "low-T statistics",
+        RunSegment.HighEquilibration => "high-T equilibration",
+        RunSegment.HighStatistics => "high-T statistics",
+        _ => "initial configuration",
+    };
+
+    /// <summary>261218Cl 追加 (V2、D379): 再生の操作欄 (配置が 2 つ以上で、GL が使えるときだけ。トラックバーの値は表示している配置の番号、Live なら最後の配置)</summary>
+    void UpdateReplayBar(SessionSnapshot? snapshot)
+    {
+        replayBarDirty = false;
+        var t = timeline;
+        var count = t?.Count ?? 0;
+        var enabled = t is not null && count >= 2 && viewer.GLUsable && !Resetting;
+        var index = cursor.Mode == ReplayMode.Live ? count - 1 : replayIndex;
+        var heat = snapshot?.Progress?.HeatAppliedAtStep is { } h && t is not null && t.IndexAtOrBefore(h - 1) >= 0;
+        viewer.UpdateReplayBar(new FormMDViewer.ReplayBarState(enabled, cursor.Mode, (int)Math.Min(int.MaxValue, count), (int)Math.Clamp(index, 0, int.MaxValue), enabled && heat));
+    }
+
+    #region 再生の操作 (261218Cl 追加 V2、D376・D379・P328)
+    /// <summary>261218Cl 追加: 再生と一時停止の切り替え</summary>
+    public void ReplayPlayPause()
+    {
+        if (timeline is not { Count: >= 2 } t || !viewer.GLUsable) return;
+        var now = Now();
+        if (cursor.Mode == ReplayMode.Playing) cursor.Pause(now);
+        else cursor.Play(t, now);
+        AfterReplayOperation();
+    }
+
+    /// <summary>261218Cl 追加: Live へ (新着を待たず、手元のフレームで描き直す。P343)</summary>
+    public void ReplayLive()
+    {
+        if (cursor.Mode == ReplayMode.Live) return;
+        cursor.GoLive();
+        (valuesDirty, replayIndex) = (true, -1);
+        AfterReplayOperation();
+    }
+
+    /// <summary>261218Cl 追加: 1 枚送り (delta = ±1)。Live からは最後の配置を基準に</summary>
+    public void ReplayStep(int delta)
+    {
+        if (timeline is not { Count: >= 2 } t) return;
+        var from = cursor.Mode == ReplayMode.Live ? t.Count - 1 : replayIndex;
+        ReplaySeek(t, Math.Clamp(from + delta, 0, t.Count - 1));
+    }
+
+    /// <summary>261218Cl 追加 (P328): 加熱の直前 (HeatAppliedAtStep − 1 以下の最後の配置) へ</summary>
+    public void ReplayBeforeHeating()
+    {
+        if (timeline is not { Count: >= 2 } t || timelineSnapshot?.Progress?.HeatAppliedAtStep is not { } h) return;
+        var i = t.IndexAtOrBefore(h - 1);
+        if (i >= 0) ReplaySeek(t, i);
+    }
+
+    /// <summary>261218Cl 追加 (D379): トラックバーの番号へ。ドラッグの間は始めた時点の表で番号を歩にする</summary>
+    public void ReplaySeekIndex(int index)
+    {
+        if ((dragTimeline ?? timeline) is not { Count: >= 2 } t) return;
+        ReplaySeek(t, Math.Clamp(index, 0, t.Count - 1));
+    }
+
+    /// <summary>261218Cl 追加 (D379): トラックバーのドラッグの始まりと終わり</summary>
+    public void ReplayTrack(bool dragging) => (dragTimeline, replayBarDirty) = (dragging ? timeline : null, true);
+
+    /// <summary>261218Cl 追加: 再生の速さ (ps/s)</summary>
+    public void SetReplaySpeed(double psPerSecond)
+    {
+        cursor.SetSpeed(psPerSecond, Now());
+        replayBarDirty = true;
+    }
+
+    void ReplaySeek(ReplayTimeline t, long index)
+    {
+        if (!viewer.GLUsable) return;
+        cursor.Seek(t.StepAt(index));
+        AfterReplayOperation();
+    }
+
+    /// <summary>操作の後: 注記を消し、配置と操作欄を作り直す (次の Tick を待たずに表示の番号を決める)</summary>
+    void AfterReplayOperation()
+    {
+        replayNote = "";
+        replayIndex = cursor.Mode == ReplayMode.Live || timeline is null ? -1 : cursor.Resolve(timeline, Now());
+        (sceneDataDirty, replayBarDirty) = (true, true);
+    }
+    #endregion
+
+    /// <summary>261217Cl 追加 (V1b、D341・D342・P297・P299・P300・P302): 選んだ 2 原子の楕円体を、いまの 3D の配置 (直前の sceneDisplay.Compute) とセル H(t) から作る。
+    /// 中心 = 表示の位置 + m·H·(μᵢ − d′ᵢ) (球と同じ周期像)、形 = m²·H·Cᵢ·Hᵀ の 50 % (正定値でなければ描かない)。色は低温 = 緑、高温 = 赤。
+    /// 261218Cl 変更 (V2、D382・P335・P336): 出典と、無いときの説明を引数に (Live は最新の統計の区間の確定版、Replay はその配置の区間の版)</summary>
+    void UpdateEllipsoids(Cell cell, IntervalResult? source, string absent, bool replay = false)
     {
         (ellipsoidA, ellipsoidB) = (null, null);
-        if (ellipsoidSource is not { } source)
+        if (source is null)
         {
-            ellipsoidNote = "Ellipsoids: none yet (they come from a completed statistics interval).";
+            ellipsoidNote = absent;
             return;
         }
-        var label = $"{(source.Segment == RunSegment.LowStatistics ? "low" : "high")}-temperature statistics v{source.Version}, steps {source.BaseStep + 1:N0}–{source.ThroughStep:N0}";
+        var label = $"{(source.Segment == RunSegment.LowStatistics ? "low" : "high")}-temperature statistics v{source.Version}, steps {source.BaseStep + 1:N0}–{source.ThroughStep:N0}"
+            + (replay ? " (the interval of this frame)" : "");
         if (source.Displacements?.Atoms is not { } atoms)
         {
             ellipsoidNote = $"Ellipsoids: not available for the {label}."; // 古い版へ戻らない (D341・P307)
@@ -416,7 +888,7 @@ internal sealed class MDViewerController : IDisposable
             if (atom.AtomId != id) return null; // 表は初期配置の順 (違えば描かない)
             var t = atom.UA2; // 区間の平均セルの Å² (倍率・瞬間のセルを掛けない。P302)
             u = $"#{id + 1}: U_eq = {t.Trace / 3:F4} Å² (U11 {t.XX:F4}, U22 {t.YY:F4}, U33 {t.ZZ:F4})";
-            var dp = display.CenteredDisplacement(id);
+            var dp = sceneDisplay.CenteredDisplacement(id); // 3D の配置を計算した作業領域の d′ (Live の数値の計算と混ぜない。D375・P333)
             var centre = new Vec3d(px[id], py[id], pz[id]) + m * (h * (atom.MeanDisplacementFractional - dp));
             if (!ProbabilityEllipsoid.TryHalfAxes(ProbabilityEllipsoid.ToCartesian(atom.CovarianceFractional, h), m, out var half) || !centre.IsFinite) return null;
             return new FormMDViewer.EllipsoidShape(centre, half, color);
@@ -424,33 +896,37 @@ internal sealed class MDViewerController : IDisposable
         ellipsoidA = Shape(SelectedA, out var ua);
         ellipsoidB = Shape(SelectedB, out var ub);
         var missing = ellipsoidA is null || ellipsoidB is null ? " (not drawn where the covariance is not positive definite)" : "";
-        ellipsoidNote = $"Gaussian 50 % ellipsoids, {label}, mapped to the current cell, ×{m:0} like the displacements{missing}. Not a maximum displacement.\r\n"
+        ellipsoidNote = $"Gaussian 50 % ellipsoids, {label}, mapped to the {(replay ? "cell of this frame" : "current cell")}, ×{m:0} like the displacements{missing}. Not a maximum displacement.\r\n"
             + $"A {ua ?? "—"}   B {ub ?? "—"}";
     }
 
-    /// <summary>描ける (表示中・最小化でない・GL が使える) ときだけ、いまの表示の位置で描き直す。GL の失敗は 3D の窓だけを無効にする (D321)</summary>
+    /// <summary>描ける (表示中・最小化でない・GL が使える) ときだけ、いまの表示の位置で描き直す。GL の失敗は 3D の窓だけを無効にする (D321)。
+    /// 261218Cl 変更 (V2・I59-P P346): 説明の欄と再生の欄は描いた後に替える。GL が使えて隠れているだけなら、最後に描いた絵の説明を保つ (GL が無いときだけ独立に替える)</summary>
     void DrawScene()
     {
         if (!sceneDirty || displayedCell is null) return;
-        //viewer.ShowInfo(EllipsoidNote); // 261217Cl 追加 (V1b) // 261217Cl 変更前 (I57-D D356: 欄の出し入れで GL の領域が変わり描く。try の中へ)
-        //if (!viewer.CanRender) return;
         try
         {
-            // 描けないとき (隠れている・GL が無い) は説明だけを出す。描けるときは描いた後に出す (再表示の直後に前の絵と新しい説明が並ばない。I58-P P326)
             if (!viewer.CanRender)
             {
-                viewer.ShowInfo(EllipsoidNote);
+                if (!viewer.GLUsable)
+                {
+                    viewer.ShowInfo(EllipsoidNote);
+                    viewer.ShowReplayText(sceneLabel);
+                }
                 return;
             }
-            //viewer.UpdateScene(px, py, pz, displayedCell.H, lowLatticeConstantA * plan.CellsPerEdge); // 261217Cl 変更前 (V1b)
             viewer.UpdateScene(px, py, pz, displayedCell.H, lowLatticeConstantA * plan.CellsPerEdge, SelectedA, SelectedB,
                 ShowEllipsoids ? ellipsoidA : null, ShowEllipsoids ? ellipsoidB : null);
             viewer.ShowInfo(EllipsoidNote);
-            (ImageCaption, ImageFileName) = (CaptionNow(), $"MD_Sandbox_step{displayedStep}.png"); // 描き終えた配置の説明 (I57-P P314)
+            viewer.ShowReplayText(sceneLabel);
+            (ImageCaption, ImageFileName) = (CaptionNow(), displayedReplay ? $"MD_Sandbox_step{displayedStep}_replay.png" : $"MD_Sandbox_step{displayedStep}.png"); // 描き終えた配置の説明 (I57-P P314・I59-P P344)
         }
         catch (Exception ex)
         {
             viewer.DisableGL($"3D drawing failed: {ex.Message}");
+            cursor.GoLive(); // 261218Cl 追加 (V2、D376): GL が無ければ再生しない
+            replayBarDirty = true;
         }
         sceneDirty = false;
     }

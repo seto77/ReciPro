@@ -23,7 +23,9 @@ namespace ReciPro.MDSimulation;
 /// 261217Cl 追加 (V1b、codex2 I56-D D338・D344〜D347・I56-P P292・P303〜P308): 選んだ対 (表示) と統計の対 (開始の時点で固定) を分けて示す (実験の条件は Controller から読み、複製を持たない)。
 /// 区間の推定値 (統計の区間ごとに 1 組 = 確定した最新版か、同じ区間のより先まで観測した途中の結果) を、グラフに平均と ±1 SE の線で、状態の欄に値 ± SE と状態で示す
 /// (平衡化の区間には出さない。グラフの終わりより先まで集計した結果は線にしない。SE を広げて見せない)。膨張率 ā_high/ā_low − 1 の SE は比の誤差伝播 (独立の近似)。
-/// 延長の釦は段階で文言を替え、加熱・延長の要求の結果が届くまで両方を止める</summary>
+/// 延長の釦は段階で文言を替え、加熱・延長の要求の結果が届くまで両方を止める。
+/// 261218Cl 追加 (V2、設計書 §8.14、codex2 I59-D D378・D380・I59-P P340〜P342): 3D の窓が保持した配置を再生している間も、この窓の数値と釦は Live の実験のもの
+/// (数値の欄に「Live」と再生の位置を添える)。グラフ 4 枚に再生している配置の時刻の縦線 (GraphControl.VerticalLines。位置だけ替えるときは Draw だけで、全標本の集計をやり直さない)</summary>
 internal partial class FormMDSimulation : FormBase
 {
     const int ReflectionWindow = 50;
@@ -33,6 +35,8 @@ internal partial class FormMDSimulation : FormBase
     readonly List<PlotPoint> work = [];
     double? lowLatticeConstantA;
     SessionSnapshot? shownSnapshot; // 261217Cl 追加 (V1b): 釦の状態の再計算に使う最後の Snapshot
+    string valuesText = "", replayNote = ""; // 261218Cl 追加 (V2): 数値の欄 (Live) と、3D の再生の位置の注記
+    double? replayMarkerPs; // 261218Cl 追加 (V2): グラフの再生の位置の縦線 (ps、無ければ null)
 
     /// <summary>261217Cl 追加</summary>
     //public FormMDSimulation(MDViewerController controller, StandardHeatingPlan plan, ObservationPlan observation) // 261217Cl 変更前 (V1b)
@@ -67,8 +71,10 @@ internal partial class FormMDSimulation : FormBase
     }
 
     /// <summary>261217Cl 追加 (V1b、D338・P292・P293): 選んだ対の瞬間の距離 (いまのセルの最小像。3D の表示に依らない)</summary>
+    //string SelectionLine(StructuralSample sample) =>
+    //    $"Selected A #{controller.SelectedA + 1} – B #{controller.SelectedB + 1}: {sample.SelectedDistanceA:F3} Å now (minimum image; not changed by the 3D display)"; // 261218Cl 変更前 (I59-P P340: 再生と区別して live)
     string SelectionLine(StructuralSample sample) =>
-        $"Selected A #{controller.SelectedA + 1} – B #{controller.SelectedB + 1}: {sample.SelectedDistanceA:F3} Å now (minimum image; not changed by the 3D display)";
+        $"Selected A #{controller.SelectedA + 1} – B #{controller.SelectedB + 1}: {sample.SelectedDistanceA:F3} Å live (minimum image; not changed by the 3D display)";
 
     static void SetGraph(GraphControl g, string title, string axisY)
     {
@@ -85,7 +91,9 @@ internal partial class FormMDSimulation : FormBase
         labelStatus.Text = "Ready. Press Start to run the standard heating experiment.";
         //labelValues.Text = $"Step 0 (static FCC, a = {plan.LatticeConstantA:F4} Å)\r\n"
         //    + $"distance A–B = {sample.SelectedDistanceA:F3} Å"; // 261217Cl 変更前 (V1b)
-        labelValues.Text = $"Step 0 (static FCC, a = {plan.LatticeConstantA:F4} Å)\r\n" + SelectionLine(sample);
+        //labelValues.Text = $"Step 0 (static FCC, a = {plan.LatticeConstantA:F4} Å)\r\n" + SelectionLine(sample); // 261218Cl 変更前 (V2)
+        valuesText = $"Step 0 (static FCC, a = {plan.LatticeConstantA:F4} Å)\r\n" + SelectionLine(sample);
+        ShowValues();
         UpdateButtons(null);
     }
 
@@ -96,7 +104,8 @@ internal partial class FormMDSimulation : FormBase
         var targetT = frame.TargetTemperatureK is { } tt ? $" (target {tt:F1} K)" : "";
         var targetP = frame.TargetPressureEvPerA3 is { } tp ? $" (target {tp * MPa:F2} MPa)" : "";
         var strain = lowLatticeConstantA is { } low ? $"   instantaneous strain from the low-temperature ā = {100 * (frame.LatticeConstantA / low - 1):+0.000;-0.000} %" : "";
-        labelValues.Text = $"Step {frame.Step:N0}   t = {frame.TimeFs / 1000:F2} ps   {frame.Segment}\r\n"
+        //labelValues.Text = $"Step {frame.Step:N0}   t = {frame.TimeFs / 1000:F2} ps   {frame.Segment}\r\n" // 261218Cl 変更前 (V2: Live と明示。P340)
+        valuesText = $"Live simulation — step {frame.Step:N0}   t = {frame.TimeFs / 1000:F2} ps   {frame.Segment}\r\n"
             + $"T = {frame.TemperatureK:F1} K{targetT}   P = {pressure}{targetP}\r\n"
             + $"a = {frame.LatticeConstantA:F4} Å{strain}\r\n"
             + $"K/N = {frame.KineticPerAtomEv * 1000:F2} meV   U/N = {frame.PotentialPerAtomEv * 1000:F2} meV\r\n"
@@ -104,6 +113,22 @@ internal partial class FormMDSimulation : FormBase
             //+ $"   (3D displacements ×{controller.Magnification:0}, display only)"; // 261217Cl 変更前 (V1b)
             + $"RMS from the lattice points = {Math.Sqrt(sample.MeanSquaredDisplacementA2):F3} Å   (3D: displacements ×{controller.Magnification:0}, display only)\r\n"
             + SelectionLine(sample);
+        ShowValues(); // 261218Cl 追加 (V2)
+    }
+
+    /// <summary>261218Cl 追加 (V2): 数値の欄 = Live の値 + 3D の再生の位置の注記</summary>
+    void ShowValues()
+    {
+        var text = replayNote.Length > 0 ? valuesText + "\r\n" + replayNote : valuesText;
+        if (labelValues.Text != text) labelValues.Text = text;
+    }
+
+    /// <summary>261218Cl 追加 (V2、D378・P340): 3D の再生の位置の注記 (Live なら空)</summary>
+    public void SetReplayNote(string note)
+    {
+        if (note == replayNote) return;
+        replayNote = note;
+        ShowValues();
     }
     #endregion
 
@@ -299,6 +324,22 @@ internal partial class FormMDSimulation : FormBase
 
     GraphControl[] Graphs => [graphControlTemperature, graphControlLattice, graphControlRms, graphControlReflections];
 
+    /// <summary>261218Cl 追加 (V2、D380・P341・P342): 再生している配置の時刻 (ps) の縦線を 4 枚に (null なら消す)。系列は作り直さず Draw だけ。
+    /// D380・P341 の案の Annotations の点線 (不透明度 90 で固定) は実機で見えにくかったので、色を選べる実線の VerticalLines にした (交点の値の表示は既定で出ない)。
+    /// 縦線は系列の更新 (AddProfiles) でも残る。ClearProfile では消えないので、消すときは空にする</summary>
+    public void SetReplayMarker(double? ps)
+    {
+        if (ps == replayMarkerPs) return;
+        replayMarkerPs = ps;
+        PointD[] marks = ps is { } x ? [new PointD(x, double.NaN)] : [];
+        foreach (var g in Graphs)
+        {
+            g.VerticalLineColor = Color.DarkSlateBlue;
+            g.VerticalLines = marks;
+            g.Draw();
+        }
+    }
+
     /// <summary>画素の幅に間引き、線の切れ目 (区間の境目・欠測) ごとに別の Profile にする</summary>
     void AddSeries(List<Profile> profiles, double[] x, double[] y, long[] keys, double end, GraphControl g, Color color)
     {
@@ -374,6 +415,8 @@ internal partial class FormMDSimulation : FormBase
         lowLatticeConstantA = null;
         shownSnapshot = null; // 261217Cl 追加 (V1b)
         foreach (var g in Graphs) g.ClearProfile();
+        SetReplayMarker(null); // 261218Cl 追加 (V2)
+        SetReplayNote("");
         UpdateButtons(null);
     }
 
