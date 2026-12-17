@@ -12,7 +12,10 @@ namespace ReciPro.Atomistics.Export;
 /// 配置の窓は書き出しの間、間引きの前の古い表を持ち続ける (D270。書き終えたら参照を外す)</summary>
 internal sealed class TrajectoryExportSource
 {
-    /// <summary>261217Cl 追加: 値の整合 (配置の窓が上限までで、原子数・時間刻みが計画と同じ) を検査する。合わなければ ArgumentException</summary>
+    /// <summary>261217Cl 追加: 値の整合 (配置の窓が上限までで、原子数・時間刻みが計画と同じ) を検査する。合わなければ ArgumentException。
+    /// 261217Cl 追加 (codex2 I49-D D278): 区間は順に 1 回ずつで前の窓の終わり ≤ 次の b・上限 ≤ 観測した歩 ≤ 完成した歩・時系列の標本は上限まで (上限が無ければ 0 件)・
+    /// 発行済みの結果は同じ実行で観測した歩まで・受理した操作は歩の順で完成した歩まで (結果と操作は上限より先でもよい。D257 の反例 2)・RunId は空でない。
+    /// 一覧は写して読み取り専用で持つ (渡した一覧を後で変えても、この入力と作った後の書き出しの中身が食い違わない)</summary>
     internal TrajectoryExportSource(Guid runId, StandardHeatingPlan plan, ObservationPlan observation, long? snapshotNumber, SessionState? sessionState, HeatingPhase? phase,
         SessionFailureKind? sessionFailure, RunFaultKind? runFault, long? completedStep, long? lastObservedStep, long? throughStep, long? heatRequestedAtStep, long? heatAppliedAtStep,
         ConfigurationFrame? initialConfiguration, IReadOnlyList<ConfigurationView> configurations, SampleView<TimelineThermodynamic> thermodynamic,
@@ -29,6 +32,7 @@ internal sealed class TrajectoryExportSource
         if (initialConfiguration is { } initial && (initial.Step != 0 || initial.AtomCount != n))
             throw new ArgumentException($"The initial configuration (step {initial.Step}, {initial.AtomCount} atoms) is not step zero of {n} atoms.", nameof(initialConfiguration));
         long previousBase = -1;
+        (RunSegment? previousSegment, long previousThrough) = (null, -1); // 261217Cl 追加 (I49-D D278)
         foreach (var v in configurations)
         {
             if (v.AtomCount != n || v.TimeStepFs != plan.TimeStepFs)
@@ -36,11 +40,34 @@ internal sealed class TrajectoryExportSource
             if (throughStep is not { } limit || v.ThroughStep > limit || v.BaseStep >= limit)
                 throw new ArgumentException($"The view of {v.Segment} from step {v.BaseStep} through {v.ThroughStep} lies beyond the export limit {throughStep}.", nameof(configurations));
             if (v.BaseStep <= previousBase) throw new ArgumentException("The configuration views are not in the order of their segments.", nameof(configurations));
+            // 261217Cl 追加 (I49-D D278): 区間は順に 1 回ずつ (同じ区間を 2 回・前へ戻らない) で、前の窓の観測の終わりは次の区間の b 以前
+            if (v.Segment <= previousSegment || v.BaseStep < previousThrough)
+                throw new ArgumentException($"The view of {v.Segment} from step {v.BaseStep} does not follow the view of {previousSegment} through step {previousThrough}.", nameof(configurations));
             previousBase = v.BaseStep;
+            (previousSegment, previousThrough) = (v.Segment, v.ThroughStep);
+        }
+        // 261217Cl 追加 (I49-D D276・D278): 識別・歩の順・標本・結果・操作
+        if (runId == Guid.Empty) throw new ArgumentException("The run identifier is empty.", nameof(runId));
+        if (throughStep is { } limitStep && !(lastObservedStep >= limitStep) || lastObservedStep is { } observedStep && !(completedStep >= observedStep))
+            throw new ArgumentException($"The steps are out of order (through {throughStep}, last observed {lastObservedStep}, completed {completedStep}).");
+        if (thermodynamic.Count > 0 && !(thermodynamic[thermodynamic.Count - 1].Sample.Step <= throughStep)
+            || structural.Count > 0 && !(structural[structural.Count - 1].Sample.Step <= throughStep))
+            throw new ArgumentException($"A time-series sample lies beyond the export limit {throughStep}.");
+        foreach (var r in completedResults)
+            if (r.RunId != runId || !(r.ThroughStep <= lastObservedStep))
+                throw new ArgumentException($"A published result (run {r.RunId}, through step {r.ThroughStep}) is not of run {runId} up to the observed step {lastObservedStep}.", nameof(completedResults));
+        long previousAt = 0;
+        foreach (var c in commands)
+        {
+            if (c.AtStep < previousAt || !(c.AtStep <= completedStep))
+                throw new ArgumentException($"The command at step {c.AtStep} is not in the order of steps up to the completed step {completedStep}.", nameof(commands));
+            previousAt = c.AtStep;
         }
         (RunId, Plan, Observation, SnapshotNumber, SessionState, Phase, SessionFailure, RunFault) = (runId, plan, observation, snapshotNumber, sessionState, phase, sessionFailure, runFault);
         (CompletedStep, LastObservedStep, ThroughStep, HeatRequestedAtStep, HeatAppliedAtStep) = (completedStep, lastObservedStep, throughStep, heatRequestedAtStep, heatAppliedAtStep);
-        (InitialConfiguration, Configurations, Thermodynamic, Structural, Commands, CompletedResults) = (initialConfiguration, configurations, thermodynamic, structural, commands, completedResults);
+        //(InitialConfiguration, Configurations, Thermodynamic, Structural, Commands, CompletedResults) = (initialConfiguration, configurations, thermodynamic, structural, commands, completedResults); // 261217Cl 変更前 (I49)
+        (InitialConfiguration, Configurations, Thermodynamic, Structural, Commands, CompletedResults) = (initialConfiguration, Array.AsReadOnly(configurations.ToArray()), thermodynamic,
+            structural, Array.AsReadOnly(commands.ToArray()), Array.AsReadOnly(completedResults.ToArray())); // 261217Cl 変更 (I49-D D278): 写して読み取り専用に
     }
 
     /// <summary>261217Cl 追加: 実行の識別</summary>

@@ -226,6 +226,7 @@ internal sealed class MdRunCore
     RunSegment completedSegment = RunSegment.LowEquilibration;
     long completedBase, completedEnd;
     bool busy;
+    readonly List<ExperimentCommandRecord> commands = []; // 261217Cl 追加 (A2a-1、I49: HeatingExperiment から移した)
 
     /// <summary>261217Cl 追加: 条件 (検査済み)</summary>
     public StandardHeatingPlan Plan { get; }
@@ -241,6 +242,11 @@ internal sealed class MdRunCore
 
     /// <summary>261217Cl 追加</summary>
     public long? HeatAppliedAtStep { get; private set; }
+
+    /// <summary>261217Cl 追加 (A2a-1、I48-D D258・I48-P P231。I49 で HeatingExperiment から移した): 受理した <see cref="Heat"/>・<see cref="Extend"/> の記録 (受理の順)。
+    /// 延長を受理した歩は最後の状態から復元できない (歩 10 と 20 の延長で、終わりの進行・標本・結果が同じになる) ので、書き出しの来歴のために残す。
+    /// 実行の核の中で記録するので、どの呼び手 (HeatingExperiment・MdSession・Run を直接) から受理しても漏れない。却下 (例外) は記録しない</summary>
+    public IReadOnlyList<ExperimentCommandRecord> Commands => commands;
 
     /// <summary>261217Cl 追加: 最後に観測者が正常に終えた歩 (観測者が無い、またはまだ無ければ null)</summary>
     public long? LastObservedStep { get; private set; }
@@ -369,8 +375,12 @@ internal sealed class MdRunCore
             if (phase != HeatingPhase.AwaitingHeating) throw new InvalidOperationException($"Heat is accepted only while awaiting heating (phase {phase}).");
             var step = stepper.Step;
             var end = checked(step + Plan.EquilibrationSteps);
+            // 261217Cl 追加 (I49、codex2 I49-D D274・I49-P P235): 記録 (参照型) を作り一覧の容量を確保してから状態を変え、変えた後は確保済みの一覧へ足すだけ (変えた後の確保の失敗で記録が漏れない)
+            var record = new ExperimentCommandRecord(ExperimentCommandKind.Heat, step);
+            commands.EnsureCapacity(commands.Count + 1);
             stepper.SetThermostat(Plan.Thermostat(high: true));
             (HeatRequestedAtStep, phase, segment, segmentBase, segmentEnd) = (step, HeatingPhase.HeatingPending, RunSegment.HighEquilibration, step, end);
+            commands.Add(record);
         }
         finally
         {
@@ -394,7 +404,11 @@ internal sealed class MdRunCore
             };
             var end = checked(segmentEnd + Plan.ExtensionSteps);
             if (next == HeatingPhase.LowStatistics) _ = checked(end + Plan.EquilibrationSteps + Plan.StatisticsSteps); // 261217Cl 追加 (I27-D D128): 高温の 2 区間の歩数も表せること
+            // 261217Cl 追加 (I49、I49-D D274): Heat と同じく、記録を作り容量を確保してから状態を変える (受理の歩・区間・b・旧と新の終わり)
+            var record = new ExperimentCommandRecord(ExperimentCommandKind.Extend, stepper.Step, segment, segmentBase, segmentEnd, end);
+            commands.EnsureCapacity(commands.Count + 1);
             (segmentEnd, phase) = (end, next);
+            commands.Add(record); // 261217Cl 追加 (I49)
         }
         finally
         {

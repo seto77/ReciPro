@@ -1,5 +1,6 @@
 using System.Globalization;
 using System.Security.Cryptography;
+using ReciPro.Atomistics.Dynamics;
 using ReciPro.Atomistics.Execution;
 using ReciPro.Atomistics.Model;
 using ReciPro.Atomistics.Runs;
@@ -20,14 +21,18 @@ internal sealed record ExtxyzWriteResult(long FrameCount, long Bytes, byte[] Sha
 /// 同じ (区間, b, 歩) の熱力学の標本があるときだけ energy (全系の U = N·原子あたり)・rp_kinetic_eV (N·K)・rp_total_eV (その 2 つの和。浴の仕事を含めない)・rp_temp_K・
 /// rp_pressure_eVA3 ((2K + W)/(3V)、圧縮が正。取得できたときだけ)。標本の無い歩は省く (0・NaN で埋めない)。
 /// 原子の行は ID の順 (ID = 添字 + 1 = FCC の列挙の番号) に「元素 x y z id 像x 像y 像z [質量]」。位置は折り返した直交座標 (Å)、像は整数像 (連続した位置 = 位置 + H·像)。
-/// 速度・力・応力は書かない (フレームに無い)。取り消しはフレームの境目と 4,096 原子ごと (途中まで書いたストリームの扱いは呼び手。2 つのファイルの公開は A2a-2)</summary>
+/// 速度・力・応力は書かない (フレームに無い)。取り消しは下の I49 のとおり (途中まで書いたストリームの扱いは呼び手。2 つのファイルの公開は A2a-2)。
+/// 261217Cl 追加 (I49): 非有限の値 (位置・H・熱力学) に当たれば、そこで InvalidOperationException (それまでのバイトは output に残る)。
+/// 261217Cl 追加 (codex2 I49-P P237): 自分の読み手が拒むフレームも書かない (H は <see cref="Cell.Create"/> が受け、分率は積分器の折り返しの帯の中。座標を直さずに InvalidOperationException)。
+/// 261217Cl 変更 (I49-D D279・I49-P P244): 取り消しを確かめるのはフレームの境目・64 KiB のバッファを出す前・全部を書いた後 (最後の書き込みの間の取り消しも OperationCanceledException。
+/// 変更前はフレームの境目と 4,096 原子ごとで、最後のフレームの残りの書き込みの間の取り消しを見逃した)</summary>
 internal static class ExtxyzWriter
 {
     /// <summary>261217Cl 追加: rp_version の値 (キー・列・意味を変えたら上げる)</summary>
     public const int FormatVersion = 1;
 
-    /// <summary>261217Cl 追加: 取り消しを確かめる原子の間隔</summary>
-    const int CancellationAtoms = 4096;
+    ///// <summary>261217Cl 追加: 取り消しを確かめる原子の間隔</summary>
+    //const int CancellationAtoms = 4096; // 261217Cl 変更前 (I49-D D279: バッファを出す前に確かめる)
 
     /// <summary>261217Cl 追加: 区間の名前 (rp_segment の値)</summary>
     public static string SegmentName(RunSegment segment) => segment switch
@@ -53,7 +58,8 @@ internal static class ExtxyzWriter
         var source = layout.Source;
         var plan = source.Plan;
         var properties = layout.WritesMasses ? "species:S:1:pos:R:3:id:I:1:map_shift:I:3:masses:R:1" : "species:S:1:pos:R:3:id:I:1:map_shift:I:3";
-        using var sink = new AsciiSink(output);
+        //using var sink = new AsciiSink(output); // 261217Cl 変更前 (I49)
+        using var sink = new AsciiSink(output, cancellation);
         var common = new FrameText(source.RunId, layout.ExportId, layout.FrameCount, properties, plan.TimeStepFs, layout.Species, layout.WritesMasses, layout.MassU);
         long index = 0;
         if (layout.IncludesInitial) WriteFrame(sink, common, source.InitialConfiguration!, index++, null, null, cancellation);
@@ -75,6 +81,7 @@ internal static class ExtxyzWriter
             }
         }
         var (bytes, hash) = sink.Complete();
+        cancellation.ThrowIfCancellationRequested(); // 261217Cl 追加 (I49-D D279・I49-P P244): 最後の書き込みの間に取り消されたら、書き終えていても取り消し
         return new ExtxyzWriteResult(index, bytes, hash);
     }
 
@@ -88,6 +95,17 @@ internal static class ExtxyzWriter
     {
         cancellation.ThrowIfCancellationRequested();
         var n = frame.AtomCount;
+        // 261217Cl 追加 (I49-P P237): 自分の読み手と同じ検査 (セルと折り返しの帯。座標は直さない)。セルはフレームを書き始める前に確かめる
+        Cell cell;
+        try
+        {
+            cell = Cell.Create(frame.H);
+        }
+        catch (ArgumentException e)
+        {
+            throw new InvalidOperationException($"The cell of step {frame.Step} is not valid: {e.Message}", e);
+        }
+        var (inverse, band) = (cell.InverseH, EnsembleStepper.WrapBand(cell));
         w.Long(n);
         w.Byte((byte)'\n');
         var h = frame.H;
@@ -133,7 +151,10 @@ internal static class ExtxyzWriter
         var image = frame.Images;
         for (var i = 0; i < n; i++)
         {
-            if (i > 0 && i % CancellationAtoms == 0) cancellation.ThrowIfCancellationRequested();
+            //if (i > 0 && i % CancellationAtoms == 0) cancellation.ThrowIfCancellationRequested(); // 261217Cl 変更前 (I49-D D279)
+            var s = inverse * new Vec3d(r[3 * i], r[3 * i + 1], r[3 * i + 2]); // 261217Cl 追加 (I49-P P237): 読み手・積分器と同じ式と同じ閉区間
+            if (!(s.X >= -band && s.X <= 1 + band && s.Y >= -band && s.Y <= 1 + band && s.Z >= -band && s.Z <= 1 + band))
+                throw new InvalidOperationException($"Atom {i + 1} of step {frame.Step} has fractional coordinates ({s.X}, {s.Y}, {s.Z}) outside the wrapped range [-{band}, 1 + {band}].");
             w.Ascii(c.Species);
             w.Byte((byte)' '); w.Double(r[3 * i]); w.Byte((byte)' '); w.Double(r[3 * i + 1]); w.Byte((byte)' '); w.Double(r[3 * i + 2]);
             w.Byte((byte)' '); w.Long(i + 1L);
@@ -147,7 +168,8 @@ internal static class ExtxyzWriter
     }
 
     /// <summary>ASCII のバイト列を Stream へ溜めずに書き、書いたバイト数と SHA-256 を数える (数値はカルチャに依らない)</summary>
-    sealed class AsciiSink(Stream output) : IDisposable
+    //sealed class AsciiSink(Stream output) : IDisposable // 261217Cl 変更前 (I49)
+    sealed class AsciiSink(Stream output, CancellationToken cancellation) : IDisposable // 261217Cl 変更 (I49-D D279): バッファを出す前に取り消しを確かめる
     {
         const int Capacity = 1 << 16, Reserve = 32; // double の最短表現は最長 24 文字、long は 20 文字
         readonly byte[] buffer = new byte[Capacity];
@@ -163,6 +185,7 @@ internal static class ExtxyzWriter
         void Flush()
         {
             if (used == 0) return;
+            cancellation.ThrowIfCancellationRequested(); // 261217Cl 追加 (I49-D D279)
             output.Write(buffer, 0, used);
             hash.AppendData(buffer, 0, used);
             written += used;
@@ -186,6 +209,8 @@ internal static class ExtxyzWriter
 
         public void Double(double value)
         {
+            // 261217Cl 追加 (I49): 自分の読み手が拒む Infinity・NaN を書かない (積分器のフレーム・標本は有限だが、型は保証しない)
+            if (!double.IsFinite(value)) throw new InvalidOperationException($"A non-finite value ({value}) cannot be written to extended XYZ.");
             Ensure(Reserve);
             if (!value.TryFormat(buffer.AsSpan(used), out var n, default, CultureInfo.InvariantCulture)) throw new InvalidOperationException($"Could not format {value}.");
             used += n;

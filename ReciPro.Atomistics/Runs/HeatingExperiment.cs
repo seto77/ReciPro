@@ -10,7 +10,8 @@ internal enum ExperimentCommandKind
 }
 
 /// <summary>261217Cl 追加 (A2a-1、I48-D D258): 受理した Heat・Extend の記録。AtStep は受理したときの完成歩 (Heat は要求の歩で、確定は <see cref="MdRunCore.HeatAppliedAtStep"/>)。
-/// Extend は対象の区間・b と旧・新の終わり (背景実行の <see cref="Execution.SessionCommandRecord"/> の受理した記録と同じ値)</summary>
+/// Extend は対象の区間・b と旧・新の終わり (背景実行の <see cref="Execution.SessionCommandRecord"/> の受理した記録と同じ値)。
+/// 261217Cl 変更 (I49): 記録するのは <see cref="MdRunCore.Commands"/> (実行の核。Run を直接呼んでも漏れない)</summary>
 internal sealed record ExperimentCommandRecord(ExperimentCommandKind Kind, long AtStep, RunSegment? Segment = null, long? BaseStep = null, long? OldEndStep = null, long? NewEndStep = null);
 
 /// <summary>261217Cl 追加 (M5b-2a、設計書 §8.12、codex2 I29-D D162・D163・I29-P P158): 標準の加熱実験の 1 回の実行 (RunId・実行の核・観測者・区間の結果)。
@@ -20,7 +21,7 @@ internal sealed record ExperimentCommandRecord(ExperimentCommandKind Kind, long 
 internal sealed class HeatingExperiment
 {
     readonly List<IntervalResult> completed = [];
-    readonly List<ExperimentCommandRecord> commands = []; // 261217Cl 追加 (A2a-1)
+    //readonly List<ExperimentCommandRecord> commands = []; // 261217Cl 追加 (A2a-1)、変更前 (I49: MdRunCore へ移した)
     static readonly IReadOnlyList<ConfigurationView> NoConfigurations = Array.AsReadOnly(Array.Empty<ConfigurationView>()); // 261217Cl 追加 (A2a-1: MdSession から移した)
     readonly Action<SegmentSamples>? beforeBuild; // 261217Cl 追加 (I32): 試験用に結果の作成の失敗を注入する口
 
@@ -44,8 +45,10 @@ internal sealed class HeatingExperiment
     public IReadOnlyList<IntervalResult> CompletedResults => completed;
 
     /// <summary>261217Cl 追加 (A2a-1、I48-D D258・I48-P P231): 受理した Heat・Extend の記録 (順に)。延長を受理した歩は最後の状態から復元できない
-    /// (歩 10 と 20 の延長で、終わりの進行・標本・結果が同じになる) ので、書き出しの来歴のために残す</summary>
-    public IReadOnlyList<ExperimentCommandRecord> Commands => commands;
+    /// (歩 10 と 20 の延長で、終わりの進行・標本・結果が同じになる) ので、書き出しの来歴のために残す。
+    /// 261217Cl 変更 (I49): 実行の核の記録 (<see cref="MdRunCore.Commands"/>) を返す (同期実行で Run.Heat()・Run.Extend() を直接呼ぶと素通りしていた)</summary>
+    //public IReadOnlyList<ExperimentCommandRecord> Commands => commands; // 261217Cl 変更前 (I49)
+    public IReadOnlyList<ExperimentCommandRecord> Commands => Run.Commands;
 
     /// <summary>261217Cl 追加 (A1b): 低温の統計の原子ごとの変位のモーメントを解放したか (<see cref="Advance"/> の説明)</summary>
     public bool LowMomentsReleased { get; private set; }
@@ -99,26 +102,26 @@ internal sealed class HeatingExperiment
         }
     }
 
-    /// <summary>261217Cl 追加。261217Cl 追加 (A2a-1、I48-D D258): 受理したら記録に足す (記録の容量を先に確保し、適用の後の追加は失敗しない。適用が投げれば記録しない)</summary>
-    //public void Heat() => Run.Heat(); // 261217Cl 変更前
-    public void Heat()
-    {
-        commands.EnsureCapacity(commands.Count + 1);
-        var at = Run.Step;
-        Run.Heat();
-        commands.Add(new ExperimentCommandRecord(ExperimentCommandKind.Heat, at));
-    }
+    /// <summary>261217Cl 追加。261217Cl 変更 (I49): 受理の記録は実行の核 (<see cref="MdRunCore.Commands"/>) が持つので、委譲に戻した</summary>
+    public void Heat() => Run.Heat();
+    //public void Heat()
+    //{
+    //    commands.EnsureCapacity(commands.Count + 1);
+    //    var at = Run.Step;
+    //    Run.Heat();
+    //    commands.Add(new ExperimentCommandRecord(ExperimentCommandKind.Heat, at));
+    //} // 261217Cl 変更前 (A2a-1、I49 で核へ移した)
 
     /// <summary>261217Cl 追加: 統計の区間を延長する (前の結果は変えない。延長した区間を観測し終えたら次の版)。
-    /// 261217Cl 追加 (A2a-1、I48-D D258): 受理したら、受理した歩・区間・b・旧と新の終わりを記録に足す (Heat と同じ順)</summary>
-    //public void Extend() => Run.Extend(); // 261217Cl 変更前
-    public void Extend()
-    {
-        commands.EnsureCapacity(commands.Count + 1);
-        var before = Run.Progress;
-        Run.Extend();
-        commands.Add(new ExperimentCommandRecord(ExperimentCommandKind.Extend, before.Step, before.Segment, before.SegmentBaseStep, before.SegmentEndStep, Run.Progress.SegmentEndStep));
-    }
+    /// 261217Cl 変更 (I49): 受理の記録 (歩・区間・b・旧と新の終わり) は実行の核が持つ</summary>
+    public void Extend() => Run.Extend();
+    //public void Extend()
+    //{
+    //    commands.EnsureCapacity(commands.Count + 1);
+    //    var before = Run.Progress;
+    //    Run.Extend();
+    //    commands.Add(new ExperimentCommandRecord(ExperimentCommandKind.Extend, before.Step, before.Segment, before.SegmentBaseStep, before.SegmentEndStep, Run.Progress.SegmentEndStep));
+    //} // 261217Cl 変更前 (A2a-1、I49 で核へ移した)
 
     /// <summary>261217Cl 追加 (A2a-1、I48-D D257: MdSession の ConfigurationViews を移した。A1b、codex2 I45-D D244・I45-P D238): 観測を始めた区間 (b が limit より前) ごとの、
     /// 歩 limit の時点の配置の窓 (写さない。区間の順)。観測者が内側の観測の後に投げた歩では、その区間の確定の前の窓 (間引きの前の世代) を返す。その歩で開いた区間は含めない。

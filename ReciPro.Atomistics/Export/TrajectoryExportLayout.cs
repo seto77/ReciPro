@@ -16,7 +16,8 @@ internal enum TrajectoryEmptyReason
 /// 書き出しの識別 (<see cref="ExportId"/>)・元素記号と質量の列の有無・書くフレームの並び (歩 0 → 選んだ区間の窓を区間の順に。選んだ順に依らない) と総数を、
 /// 書き始める前に決める (extxyz の全フレームの rp_frame_count と、後の付属 JSON が同じ値を使う)。区間の一部だけを選ぶことはしない (窓の全部)。
 /// 元素記号: 尺度が <see cref="LennardJonesScale.Argon"/> なら既定は Ar。ほかの尺度は呼び手が正規の元素記号を渡さなければ ArgumentException (σ・ε・m から推定しない)。
-/// 質量の列 (masses:R:1) は Ar で質量が Ar の尺度と同じときだけ省く (ほかは書く。ASE は列が無いと元素の標準の質量、X なら 1 を使う。I48-D D266・I48-P P230)</summary>
+/// 質量の列 (masses:R:1) は Ar の尺度 (σ・ε・m とも) で元素が Ar のときだけ省く (ほかは書く。ASE は列が無いと元素の標準の質量、X なら 1 を使う。I48-D D266・I48-P P230。
+/// 261217Cl 変更 (I49-D D281・I49-P P239): 変更前は質量だけを比べ、σ だけ違う Ar の尺度でも省いていた)</summary>
 internal sealed class TrajectoryExportLayout
 {
     TrajectoryExportLayout(TrajectoryExportSource source, Guid exportId, string species, bool writesMasses, bool includesInitial, IReadOnlyList<ConfigurationView> windows,
@@ -69,7 +70,8 @@ internal sealed class TrajectoryExportLayout
         }
         else if (!ElementSymbols.TryCanonical(species, out var canonical)) throw new ArgumentException($"'{species}' is not an element symbol.", nameof(species));
         else species = canonical;
-        var writesMasses = !(species == "Ar" && scale.MassU == argon.MassU);
+        //var writesMasses = !(species == "Ar" && scale.MassU == argon.MassU); // 261217Cl 変更前 (I49)
+        var writesMasses = !(species == "Ar" && scale == argon); // 261217Cl 変更 (I49-D D281・I49-P P239): 設計書どおり
         var chosen = segments is null ? null : new HashSet<RunSegment>(segments);
         var selected = Enum.GetValues<RunSegment>().Where(s => chosen is null || chosen.Contains(s)).ToArray();
         var windows = source.Configurations.Where(v => chosen is null || chosen.Contains(v.Segment)).ToArray();
@@ -113,6 +115,7 @@ internal static class ElementSymbols
         canonical = "";
         if (symbol.Length is < 1 or > 2) return false;
         if (!byKey.TryGetValue(Key(symbol.Length > 1 ? symbol[1] : (byte)0, symbol[0]), out var found)) return false;
+        if (found.Length != symbol.Length) return false; // 261217Cl 追加 (I49): 1 文字の記号の鍵は 2 文字目 0 と同じ ("H\0" が "H" に化けていた)
         canonical = found;
         return true;
     }

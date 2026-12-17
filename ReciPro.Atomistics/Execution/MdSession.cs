@@ -349,6 +349,7 @@ internal sealed class MdSession : IDisposable
     /// <summary>要求を 1 つ適用する (計算スレッド)。却下は記録だけ</summary>
     void Apply((long Number, SessionCommandKind Kind, RunSegment? Segment, long? BaseStep) command)
     {
+        records.EnsureCapacity(records.Count + 1); // 261217Cl 追加 (A2a-1、codex2 I49-D D274): 適用の前に記録の場所を確保する (適用した後の Record の確保の失敗で受理が漏れない)
         var at = experiment?.Run.Step ?? 0;
         SessionCommandRecord Reject(string reason) => new(command.Number, command.Kind, false, at, reason, command.Segment, command.BaseStep);
         SessionCommandRecord record;
@@ -377,9 +378,10 @@ internal sealed class MdSession : IDisposable
                 case SessionCommandKind.Heat:
                     if (run.Phase == HeatingPhase.AwaitingHeating)
                     {
+                        record = new(command.Number, command.Kind, true, at); // 261217Cl 変更 (A2a-1、I49-D D274): 受理の記録を適用の前に作る
                         experiment.Heat();
                         if (state == SessionState.Waiting) state = SessionState.Running; // 一時停止中なら一時停止のまま (確定は再開の後の最初の成功した歩)
-                        record = new(command.Number, command.Kind, true, at);
+                        //record = new(command.Number, command.Kind, true, at); // 261217Cl 変更前 (I49)
                     }
                     else record = Reject($"Heat is accepted only while awaiting heating (phase {run.Phase}).");
                     break;
@@ -393,9 +395,13 @@ internal sealed class MdSession : IDisposable
                     {
                         try
                         {
+                            // 261217Cl 変更 (A2a-1、I49-D D274): 受理の記録を適用の前に作る (新しい終わりは実行の核の Extend と同じ「終わり + 延長の歩数」。溢れれば適用せずに却下)
+                            var accepted = new SessionCommandRecord(command.Number, command.Kind, true, at, null, command.Segment, command.BaseStep, progress.SegmentEndStep,
+                                checked(progress.SegmentEndStep + experiment.Plan.ExtensionSteps));
                             experiment.Extend();
                             if (state == SessionState.Waiting) state = SessionState.Running;
-                            record = new(command.Number, command.Kind, true, at, null, command.Segment, command.BaseStep, progress.SegmentEndStep, run.Progress.SegmentEndStep);
+                            //record = new(command.Number, command.Kind, true, at, null, command.Segment, command.BaseStep, progress.SegmentEndStep, run.Progress.SegmentEndStep); // 261217Cl 変更前 (I49)
+                            record = accepted;
                         }
                         catch (OverflowException e)
                         {

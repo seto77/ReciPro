@@ -6,7 +6,9 @@ using ReciPro.Atomistics.Runs;
 
 namespace ReciPro.Atomistics.Export;
 
-/// <summary>261217Cl 追加 (A2a-1、codex2 I48-D D263): 自己形式の extxyz の破損 (書式・値・整合の誤り)。行は 1 始まり (0 はファイル全体)、Frame は rp_frame の番号 (分からなければ null)。
+/// <summary>261217Cl 追加 (A2a-1、codex2 I48-D D263): 自己形式の extxyz の破損 (書式・値・整合の誤り)。
+/// 261217Cl 変更 (I49-D D277・I49-P P242): Line は誤りのある行 (1 始まり。行が足りないときは、来るはずだった次の行)、Frame は読んでいたフレームの番号 (0 から = rp_frame の期待値)
+/// (変更前は「行は 0 がファイル全体、Frame は分からなければ null」で、行を読む段の誤りはフレームを失い、帯の外の原子はフレームの最後の行を指していた)。
 /// I/O の例外・アクセスの拒否・取り消しはこの型にしない (そのまま出る)</summary>
 internal sealed class ExtxyzFormatException(string reason, long line, long? frame)
     : FormatException(frame is { } f ? $"Line {line}, frame {f}: {reason}" : $"Line {line}: {reason}")
@@ -22,19 +24,39 @@ internal sealed class ExtxyzFormatException(string reason, long line, long? fram
 }
 
 /// <summary>261217Cl 追加 (A2a-1、I48-D D261): 読み手の上限 (宣言を信じて確保しないために、先に検査する)。MaxAtoms は 1 フレームの原子数、MaxFrames は宣言のフレーム数、
-/// MaxRetainedBytes は全フレームを持つ読み手 (<see cref="ExtxyzReader.Read"/>) が持つ原本の総量 (フレーム数 × (36N + 80))、MaxCommentBytes・MaxAtomLineBytes は 1 行の長さ (改行を除く)</summary>
+/// MaxRetainedBytes は全フレームを持つ読み手 (<see cref="ExtxyzReader.Read"/>) が持つ原本の総量 (フレーム数 × (36N + 80))、MaxCommentBytes・MaxAtomLineBytes は 1 行の長さ (改行を除く)。
+/// 261217Cl 追加 (codex2 I49-D D273・I49-P P238): MaxCommentKeys は 1 つの注釈の行のキーの数 (正常なフレームは 26 まで)、MaxRetainedCommentBytes は全フレームを持つ読み手が持つ注釈の
+/// 量 (注釈の行のバイト数の和。各フレームのキーと値の辞書の実際のメモリはその数倍で、配置の原本の予算とは別)。
+/// 261217Cl 追加 (I49-D D284): 長さ・数の和が溢れない範囲に限る (原子 2²⁸・フレーム Array.MaxLength・行 2²⁴ バイトまで)</summary>
 internal sealed record ExtxyzReadLimits
 {
     /// <summary>261217Cl 追加: 既定 = 2²⁰ 原子・2²⁰ フレーム・1 GiB・注釈の行 64 KiB・原子の行 1 KiB (標準の 500 原子・2,001 フレームは原本 36 MB)</summary>
-    public ExtxyzReadLimits(int maxAtoms = 1 << 20, long maxFrames = 1 << 20, long maxRetainedBytes = 1L << 30, int maxCommentBytes = 1 << 16, int maxAtomLineBytes = 1 << 10)
+    //public ExtxyzReadLimits(int maxAtoms = 1 << 20, long maxFrames = 1 << 20, long maxRetainedBytes = 1L << 30, int maxCommentBytes = 1 << 16, int maxAtomLineBytes = 1 << 10) // 261217Cl 変更前 (I49)
+    /// <remarks>261217Cl 変更 (I49): 注釈のキーの数 (既定 64) と保持する注釈の量 (既定 64 MiB) を足した</remarks>
+    public ExtxyzReadLimits(int maxAtoms = 1 << 20, long maxFrames = 1 << 20, long maxRetainedBytes = 1L << 30, int maxCommentBytes = 1 << 16, int maxAtomLineBytes = 1 << 10,
+        int maxCommentKeys = 64, long maxRetainedCommentBytes = 1L << 26)
     {
         ArgumentOutOfRangeException.ThrowIfLessThan(maxAtoms, 1);
         ArgumentOutOfRangeException.ThrowIfLessThan(maxFrames, 1);
         ArgumentOutOfRangeException.ThrowIfLessThan(maxRetainedBytes, 1);
         ArgumentOutOfRangeException.ThrowIfLessThan(maxCommentBytes, 64);
         ArgumentOutOfRangeException.ThrowIfLessThan(maxAtomLineBytes, 64);
+        // 261217Cl 追加 (I49-D D273・D284)
+        ArgumentOutOfRangeException.ThrowIfGreaterThan(maxAtoms, 1 << 28);
+        ArgumentOutOfRangeException.ThrowIfGreaterThan(maxFrames, Array.MaxLength);
+        ArgumentOutOfRangeException.ThrowIfGreaterThan(maxCommentBytes, 1 << 24);
+        ArgumentOutOfRangeException.ThrowIfGreaterThan(maxAtomLineBytes, 1 << 24);
+        ArgumentOutOfRangeException.ThrowIfLessThan(maxCommentKeys, 1);
+        ArgumentOutOfRangeException.ThrowIfLessThan(maxRetainedCommentBytes, 1);
         (MaxAtoms, MaxFrames, MaxRetainedBytes, MaxCommentBytes, MaxAtomLineBytes) = (maxAtoms, maxFrames, maxRetainedBytes, maxCommentBytes, maxAtomLineBytes);
+        (MaxCommentKeys, MaxRetainedCommentBytes) = (maxCommentKeys, maxRetainedCommentBytes); // 261217Cl 追加 (I49)
     }
+
+    /// <summary>261217Cl 追加 (I49-D D273)</summary>
+    public int MaxCommentKeys { get; }
+
+    /// <summary>261217Cl 追加 (I49-D D273・I49-P P238)</summary>
+    public long MaxRetainedCommentBytes { get; }
 
     /// <summary>261217Cl 追加</summary>
     public int MaxAtoms { get; }
@@ -72,7 +94,11 @@ internal sealed record ExtxyzTrajectory(Guid RunId, Guid ExportId, int AtomCount
 /// ID が 1〜N の完全な集合 (行の順が違えば ID の順に戻す)・元素と質量は ID ごとに全フレームで同じ・Lattice は 9 つの有限数で <see cref="Cell.Create"/> が受ける・
 /// 位置は有限で分率が積分器の折り返しの帯 [−η, 1 + η] の中 (<see cref="EnsembleStepper.WrapBand"/>。折り返し直さない)・像は int・Step は増加・Time = Step × rp_dt_fs (ビットで)・
 /// 歩 0 は先頭だけ・区間は順に 1 回ずつで、同じ区間の b・q・目標は同じ、歩は b + q, b + 2q, … と続く・熱力学は 4 つそろって有限、K・T ≥ 0、total = K + U (ビットで)。
-/// 数値は InvariantCulture。読み手は値を正規化しない (位置・像・H は書いたまま)</summary>
+/// 数値は InvariantCulture。読み手は値を正規化しない (位置・像・H は書いたまま)。
+/// 261217Cl 追加 (codex2 I49-D D273〜D283・I49-P P236〜P242): 注釈のキーの数と保持する注釈の量の上限・版を未知の rp_ キーより先に・rp_run と rp_export は小文字の D 形式そのままで空でない・
+/// 列の名前は ASE の形 (英字か _ で始まり英数字・_・-) で、ASE が元素や位置として読む Z・numbers・symbols・positions は拒む (未知の列の値は型も有限性も検査しない)・
+/// 帯は原子の行ごと・続く物理区間の境目で前の区間の最後のフレームが欠けない (b − 前の歩 < 前の間隔)・低温の 2 区間・高温の 2 区間の熱浴の目標と全区間の目標外圧は同じ
+/// (v1 = 標準の加熱実験)・原子の作業配列は最初の注釈を全部検査してから確保する・例外の後は使えない</summary>
 internal sealed class ExtxyzFrameReader
 {
     static readonly HashSet<string> knownKeys =
@@ -107,6 +133,12 @@ internal sealed class ExtxyzFrameReader
     int previousRank = -1;
     long previousBase, previousStride;
     double previousTargetK, previousTargetP;
+    // 261217Cl 追加 (I49)
+    double? lowTargetK, highTargetK, targetPressure; // I49-P P240: 区間をまたいで同じ目標
+    Matrix3d rowInverse; // I49-D D277: 原子の行ごとの帯の検査 (フレームに 1 回作る)
+    double rowBand;
+    long retainedCommentBytes; // I49-D D273
+    bool broken; // I49-D D283
 
     /// <summary>261217Cl 追加: retaining は全フレームを持つ読み手か (最初のフレームの宣言で、フレーム数 × (36N + 80) を <see cref="ExtxyzReadLimits.MaxRetainedBytes"/> で検査する)</summary>
     public ExtxyzFrameReader(Stream input, ExtxyzReadLimits? limits = null, bool retaining = false)
@@ -114,7 +146,8 @@ internal sealed class ExtxyzFrameReader
         ArgumentNullException.ThrowIfNull(input);
         this.limits = limits ?? new ExtxyzReadLimits();
         this.retaining = retaining;
-        lines = new LineReader(input, Math.Max(this.limits.MaxCommentBytes, this.limits.MaxAtomLineBytes));
+        //lines = new LineReader(input, Math.Max(this.limits.MaxCommentBytes, this.limits.MaxAtomLineBytes)); // 261217Cl 変更前 (I49)
+        lines = new LineReader(input, Math.Max(this.limits.MaxCommentBytes, this.limits.MaxAtomLineBytes), this); // 261217Cl 変更 (I49-D D277): 行の誤りにフレームの番号を付ける
     }
 
     /// <summary>261217Cl 追加: 最初のフレームを読んだ後の値 (読む前は既定値)</summary>
@@ -132,21 +165,43 @@ internal sealed class ExtxyzFrameReader
     /// <summary>261217Cl 追加</summary>
     public double TimeStepFs => timeStep;
 
-    /// <summary>261217Cl 追加: ID の順の元素記号 (最初のフレームの後)</summary>
-    public IReadOnlyList<string> Species => species;
+    /// <summary>261217Cl 追加: ID の順の元素記号 (最初のフレームの後)。261217Cl 変更 (I49-D D283): 読み取り専用の包み (変更前は配列そのもので、外から書き換えると次のフレームの照合が変わった)</summary>
+    //public IReadOnlyList<string> Species => species; // 261217Cl 変更前 (I49)
+    public IReadOnlyList<string> Species => Array.AsReadOnly(species);
 
-    /// <summary>261217Cl 追加: ID の順の質量 (質量の列が無ければ null)</summary>
-    public IReadOnlyList<double>? Masses => masses;
+    /// <summary>261217Cl 追加: ID の順の質量 (質量の列が無ければ null)。261217Cl 変更 (I49-D D283): 読み取り専用の包み</summary>
+    //public IReadOnlyList<double>? Masses => masses; // 261217Cl 変更前 (I49)
+    public IReadOnlyList<double>? Masses => masses is null ? null : Array.AsReadOnly(masses);
 
-    /// <summary>261217Cl 追加: 次のフレームを読んで検査する (true)。フレームの境目で EOF なら、読んだ数が宣言と一致することを確かめて false。破損は ExtxyzFormatException</summary>
+    /// <summary>261217Cl 追加: 次のフレームを読んで検査する (true)。フレームの境目で EOF なら、読んだ数が宣言と一致することを確かめて false。破損は ExtxyzFormatException。
+    /// 261217Cl 追加 (I49-D D283): 例外 (破損・I/O・取り消し) を出した後は使えない (次の呼び出しは InvalidOperationException。途中まで読んだ状態から続けて、正常な EOF を返さない)。
+    /// 全部を検査するには false が返るまで読む (宣言の数を読んだところで止めない)</summary>
     public bool TryRead([NotNullWhen(true)] out ExtxyzFrame? frame, CancellationToken cancellation = default)
+    {
+        if (broken) throw new InvalidOperationException("The reader stopped at an exception and cannot read further.");
+        try
+        {
+            return TryReadFrame(out frame, cancellation);
+        }
+        catch
+        {
+            broken = true;
+            throw;
+        }
+    }
+
+    //public bool TryRead([NotNullWhen(true)] out ExtxyzFrame? frame, CancellationToken cancellation = default) // 261217Cl 変更前 (I49: 本体を分けた)
+    /// <summary>261217Cl 追加 (I49): <see cref="TryRead"/> の本体</summary>
+    bool TryReadFrame([NotNullWhen(true)] out ExtxyzFrame? frame, CancellationToken cancellation)
     {
         frame = null;
         cancellation.ThrowIfCancellationRequested();
         if (!lines.TryRead(limits.MaxAtomLineBytes, out var countLine))
         {
-            if (index == 0) throw Error("The file has no frame.");
-            if (index != frameCount) throw Error($"The file ends after {index} of {frameCount} frames.");
+            //if (index == 0) throw Error("The file has no frame."); // 261217Cl 変更前 (I49)
+            //if (index != frameCount) throw Error($"The file ends after {index} of {frameCount} frames.");
+            if (index == 0) throw Error("The file has no frame.", lines.LineNumber + 1); // 261217Cl 変更 (I49-D D277): 行が足りないときは来るはずだった行
+            if (index != frameCount) throw Error($"The file ends after {index} of {frameCount} frames.", lines.LineNumber + 1);
             return false;
         }
         if (index > 0 && index >= frameCount) throw Error($"The file has more frames than the declared {frameCount}.");
@@ -157,41 +212,54 @@ internal sealed class ExtxyzFrameReader
             if (n > limits.MaxAtoms) throw Error($"The frame declares {n} atoms; at most {limits.MaxAtoms} are read.");
         }
         else if (n != atomCount) throw Error($"The frame has {n} atoms; the first frame has {atomCount}.");
-        if (!lines.TryRead(limits.MaxCommentBytes, out var commentLine)) throw Error("The file ends before the comment line.");
+        //if (!lines.TryRead(limits.MaxCommentBytes, out var commentLine)) throw Error("The file ends before the comment line."); // 261217Cl 変更前 (I49)
+        if (!lines.TryRead(limits.MaxCommentBytes, out var commentLine)) throw Error("The file ends before the comment line.", lines.LineNumber + 1);
+        // 261217Cl 追加 (I49-D D273・I49-P P238): 全フレームを持つ読み手は、保持する注釈の量を注釈の行のバイト数の和で配置の原本と別に抑える
+        if (retaining && (retainedCommentBytes += commentLine.Length) > limits.MaxRetainedCommentBytes)
+            throw Error($"The comment lines kept so far exceed {limits.MaxRetainedCommentBytes} bytes.");
         var keys = ParseComment(commentLine);
         var header = Header(keys, n);
         var cell = header.Cell;
+        // 261217Cl 追加 (I49-D D280): 原子の作業配列は最初の注釈を全部検査してから確保する (変更前は Header の中で、セル・歩・区間を検査する前)
+        if (index == 0)
+        {
+            (species, x, y, z, ix, iy, iz, seen) = (new string[n], new double[n], new double[n], new double[n], new int[n], new int[n], new int[n], new bool[n]);
+            if (columns.Any(c => c.Kind == ColumnKind.Masses)) masses = new double[n];
+        }
+        // 261217Cl 追加 (I49-D D277・I49-P P242): 折り返しの帯は原子の行ごとに検査する (例外がその行を指す)。逆行列と η はフレームに 1 回
+        (rowInverse, rowBand) = (cell.InverseH, EnsembleStepper.WrapBand(cell));
         // 原子の行
         Array.Clear(seen);
         for (var row = 0; row < n; row++)
         {
             if (row > 0 && row % 4096 == 0) cancellation.ThrowIfCancellationRequested();
-            if (!lines.TryRead(limits.MaxAtomLineBytes, out var line)) throw Error($"The file ends after {row} of {n} atom lines.");
+            //if (!lines.TryRead(limits.MaxAtomLineBytes, out var line)) throw Error($"The file ends after {row} of {n} atom lines."); // 261217Cl 変更前 (I49)
+            if (!lines.TryRead(limits.MaxAtomLineBytes, out var line)) throw Error($"The file ends after {row} of {n} atom lines.", lines.LineNumber + 1);
             AtomRow(line);
         }
-        // 折り返しの帯 (積分器と同じ η と同じ分率の計算。折り返し直さない)
-        var band = EnsembleStepper.WrapBand(cell);
-        var inverse = cell.InverseH;
-        for (var i = 0; i < n; i++)
-        {
-            var s = inverse * new Vec3d(x[i], y[i], z[i]);
-            if (!(Inside(s.X) && Inside(s.Y) && Inside(s.Z)))
-                throw Error($"Atom {i + 1} has fractional coordinates ({s.X}, {s.Y}, {s.Z}) outside the wrapped range [-{band}, 1 + {band}].");
-        }
+        //// 折り返しの帯 (積分器と同じ η と同じ分率の計算。折り返し直さない) // 261217Cl 変更前 (I49: 原子の行ごとに。AtomRow)
+        //var band = EnsembleStepper.WrapBand(cell);
+        //var inverse = cell.InverseH;
+        //for (var i = 0; i < n; i++)
+        //{
+        //    var s = inverse * new Vec3d(x[i], y[i], z[i]);
+        //    if (!(Inside(s.X) && Inside(s.Y) && Inside(s.Z)))
+        //        throw Error($"Atom {i + 1} has fractional coordinates ({s.X}, {s.Y}, {s.Z}) outside the wrapped range [-{band}, 1 + {band}].");
+        //}
         frame = new ExtxyzFrame(index, new ConfigurationFrame(header.Step, cell.H, x, y, z, ix, iy, iz), header.Time, header.Segment, header.Base, header.Stride,
             header.TargetK, header.TargetP, header.Thermodynamics, keys.AsReadOnly());
         index++;
         return true;
 
-        bool Inside(double s) => s >= -band && s <= 1 + band;
+        //bool Inside(double s) => s >= -band && s <= 1 + band; // 261217Cl 変更前 (I49)
     }
 
-    /// <summary>注釈の行の値を検査し、最初のフレームでは共通の値と作業の配列を決める</summary>
+    /// <summary>注釈の行の値を検査し、最初のフレームでは共通の値を決める (261217Cl 変更 I49-D D280: 作業の配列は TryRead が全部の検査の後に確保する)</summary>
     (Cell Cell, long Step, double Time, RunSegment? Segment, long? Base, long? Stride, double? TargetK, double? TargetP, ExtxyzThermodynamics? Thermodynamics) Header(
         Dictionary<string, string> keys, int n)
     {
-        foreach (var key in keys.Keys)
-            if (key.StartsWith("rp_", StringComparison.Ordinal) && !knownKeys.Contains(key)) throw Error($"Unknown key {key} for rp_version {ExtxyzWriter.FormatVersion}.");
+        //foreach (var key in keys.Keys) // 261217Cl 変更前 (I49-D D282: 版を先に確かめる)
+        //    if (key.StartsWith("rp_", StringComparison.Ordinal) && !knownKeys.Contains(key)) throw Error($"Unknown key {key} for rp_version {ExtxyzWriter.FormatVersion}.");
         string Required(string key) => keys.TryGetValue(key, out var v) ? v : throw Error($"The key {key} is missing.");
         void Expect(string key, string value)
         {
@@ -200,9 +268,14 @@ internal sealed class ExtxyzFrameReader
         long Long(string key) => long.TryParse(Required(key), NumberStyles.AllowLeadingSign, CultureInfo.InvariantCulture, out var v) ? v : throw Error($"{key} is not an integer.");
         double Finite(string key) => double.TryParse(Required(key), NumberStyles.Float, CultureInfo.InvariantCulture, out var v) && double.IsFinite(v) ? v
             : throw Error($"{key} is not a finite number.");
-        Guid Id(string key) => Guid.TryParseExact(Required(key), "D", out var v) ? v : throw Error($"{key} is not a GUID in the D format.");
+        //Guid Id(string key) => Guid.TryParseExact(Required(key), "D", out var v) ? v : throw Error($"{key} is not a GUID in the D format."); // 261217Cl 変更前 (I49)
+        // 261217Cl 変更 (I49-D D276・I49-P P241): 書き手が書く形 (小文字の D 形式) とそのまま同じ文字列で、空の Guid でない (TryParseExact は 0x・+・前後の空白も受けていた)
+        Guid Id(string key) => Guid.TryParseExact(Required(key), "D", out var v) && v != Guid.Empty && v.ToString("D") == keys[key] ? v
+            : throw Error($"{key} is not a non-empty GUID written in the lowercase D format.");
 
         Expect("rp_version", ExtxyzWriter.FormatVersion.ToString(CultureInfo.InvariantCulture));
+        foreach (var key in keys.Keys) // 261217Cl 変更 (I49-D D282): 版の後に (未対応の版は版の誤りとして知らせる)
+            if (key.StartsWith("rp_", StringComparison.Ordinal) && !knownKeys.Contains(key)) throw Error($"Unknown key {key} for rp_version {ExtxyzWriter.FormatVersion}.");
         var run = Id("rp_run");
         var export = Id("rp_export");
         if (Long("rp_frame") != index) throw Error($"rp_frame is {keys["rp_frame"]}; the frame is number {index}.");
@@ -223,8 +296,8 @@ internal sealed class ExtxyzFrameReader
             (columns, tokensPerAtom) = ParseProperties(props);
             ranges = new Range[tokensPerAtom + 1];
             (atomCount, frameCount, runId, exportId, timeStep, properties) = (n, count, run, export, dt, props);
-            (species, x, y, z, ix, iy, iz, seen) = (new string[n], new double[n], new double[n], new double[n], new int[n], new int[n], new int[n], new bool[n]);
-            if (columns.Any(c => c.Kind == ColumnKind.Masses)) masses = new double[n];
+            //(species, x, y, z, ix, iy, iz, seen) = (new string[n], new double[n], new double[n], new double[n], new int[n], new int[n], new int[n], new bool[n]); // 261217Cl 変更前 (I49-D D280: TryRead へ)
+            //if (columns.Any(c => c.Kind == ColumnKind.Masses)) masses = new double[n];
         }
         else
         {
@@ -283,15 +356,23 @@ internal sealed class ExtxyzFrameReader
         {
             if (b != previousBase || q != previousStride) throw Error("rp_segment_base or rp_stride changes within a segment.");
             if (step - previousStep != q) throw Error($"Step {step} skips frames after step {previousStep} at stride {q}.");
-            if (BitConverter.DoubleToInt64Bits(targetK) != BitConverter.DoubleToInt64Bits(previousTargetK) || BitConverter.DoubleToInt64Bits(targetP) != BitConverter.DoubleToInt64Bits(previousTargetP))
-                throw Error("The targets change within a segment.");
+            //if (BitConverter.DoubleToInt64Bits(targetK) != BitConverter.DoubleToInt64Bits(previousTargetK) || BitConverter.DoubleToInt64Bits(targetP) != BitConverter.DoubleToInt64Bits(previousTargetP)) // 261217Cl 変更前 (I49-P P240: 下の区間をまたぐ検査に含めた)
+            //    throw Error("The targets change within a segment.");
         }
         else
         {
             if (rank < previousRank) throw Error($"Segment {segmentName} follows a later segment.");
             if (b < previousStep) throw Error($"Segment {segmentName} begins at step {b}, before the previous frame at step {previousStep}.");
+            // 261217Cl 追加 (I49-D D275): 続く物理区間の境目 (次の区間の b = 前の区間の終わり) で、前の区間の最後のフレーム (b 以前の最後の間隔の倍数) が欠けていない。区間を飛ばして選んだ書き出しには当てない
+            if (previousRank > 0 && rank == previousRank + 1 && b - previousStep >= previousStride)
+                throw Error($"Segment {segmentName} begins at step {b}, but the previous segment has no frame after step {previousStep} at stride {previousStride}.");
             if (step - b != q) throw Error($"The first frame of segment {segmentName} is not at base {b} plus stride {q}.");
         }
+        // 261217Cl 追加 (I49-P P240): v1 は標準の加熱実験。低温の 2 区間・高温の 2 区間の熱浴の目標と、全区間の目標外圧はビットで同じ (変更前は同じ区間の中だけを比べた)
+        var high = segment is RunSegment.HighEquilibration or RunSegment.HighStatistics;
+        if ((high ? highTargetK : lowTargetK) is { } sameK && BitConverter.DoubleToInt64Bits(sameK) != BitConverter.DoubleToInt64Bits(targetK)
+            || targetPressure is { } sameP && BitConverter.DoubleToInt64Bits(sameP) != BitConverter.DoubleToInt64Bits(targetP))
+            throw Error("rp_target_K or rp_target_eVA3 differs from an earlier frame (the temperature target is shared by the two segments at the same temperature, the pressure target by all).");
 
         // 熱力学 (4 つそろって。圧力は任意)
         ExtxyzThermodynamics? thermodynamics = null;
@@ -306,6 +387,9 @@ internal sealed class ExtxyzFrameReader
             thermodynamics = new ExtxyzThermodynamics(u, k, total, t, keys.ContainsKey("rp_pressure_eVA3") ? Finite("rp_pressure_eVA3") : null);
         }
         (previousStep, previousRank, previousBase, previousStride, previousTargetK, previousTargetP) = (step, rank, b, q, targetK, targetP);
+        if (high) highTargetK = targetK; // 261217Cl 追加 (I49-P P240)
+        else lowTargetK = targetK;
+        targetPressure = targetP;
         return (cell, step, time, segment, b, q, targetK, targetP, thermodynamics);
     }
 
@@ -321,7 +405,9 @@ internal sealed class ExtxyzFrameReader
 
     readonly record struct Column(ColumnKind Kind, int Width);
 
-    /// <summary>Properties の列 (名前:型:幅 の並び)。必須の 4 列と任意の質量、ほかは型と幅を検査して読み飛ばす。名前の重複は拒む</summary>
+    /// <summary>Properties の列 (名前:型:幅 の並び)。必須の 4 列と任意の質量、ほかは型と幅を検査して読み飛ばす。名前の重複は拒む。
+    /// 261217Cl 追加 (I49-D D282・I49-P P236): 名前は ASE の形 (英字か _ で始まり、英数字・_・-)。ASE が元素 (Z・numbers・symbols) や位置 (positions) として読む名前は、
+    /// species・pos と別の配置を ASE に読ませるので拒む。読み飛ばす列の値は検査しない (型も有限性も保証しない)</summary>
     (Column[] Columns, int Tokens) ParseProperties(string text)
     {
         var parts = text.Split(':');
@@ -333,6 +419,8 @@ internal sealed class ExtxyzFrameReader
         {
             var (name, type) = (parts[i], parts[i + 1]);
             if (!int.TryParse(parts[i + 2], NumberStyles.None, CultureInfo.InvariantCulture, out var width) || width is < 1 or > 9) throw Error($"Column {name} has an invalid width.");
+            if (name.Length == 0 || !(char.IsAsciiLetter(name[0]) || name[0] == '_') || !name.All(c => char.IsAsciiLetterOrDigit(c) || c is '_' or '-'))
+                throw Error($"Column name '{name}' is not a name."); // 261217Cl 追加 (I49-D D282)
             if (!names.Add(name)) throw Error($"Column {name} appears twice.");
             var kind = (name, type, width) switch
             {
@@ -342,6 +430,7 @@ internal sealed class ExtxyzFrameReader
                 ("map_shift", "I", 3) => ColumnKind.Image,
                 ("masses", "R", 1) => ColumnKind.Masses,
                 ("species" or "pos" or "id" or "map_shift" or "masses", _, _) => throw Error($"Column {name} must be {Expected(name)}."),
+                ("Z" or "numbers" or "symbols" or "positions", _, _) => throw Error($"Column {name} would give ASE other elements or positions than species and pos."), // 261217Cl 追加 (I49-P P236)
                 (_, "S" or "R" or "I" or "L", _) => ColumnKind.Skipped,
                 _ => throw Error($"Column {name} has the unknown type {type}."),
             };
@@ -405,6 +494,10 @@ internal sealed class ExtxyzFrameReader
             if (index == 0) masses[a] = row.Mass;
             else if (BitConverter.DoubleToInt64Bits(masses[a]) != BitConverter.DoubleToInt64Bits(row.Mass)) throw Error($"Atom {row.Id} changes its mass.");
         }
+        // 261217Cl 追加 (I49-D D277・I49-P P242): 折り返しの帯 (積分器と同じ η と同じ分率の計算。折り返し直さない)。この行で検査する
+        var s = rowInverse * new Vec3d(row.X, row.Y, row.Z);
+        if (!(s.X >= -rowBand && s.X <= 1 + rowBand && s.Y >= -rowBand && s.Y <= 1 + rowBand && s.Z >= -rowBand && s.Z <= 1 + rowBand))
+            throw Error($"Atom {row.Id} has fractional coordinates ({s.X}, {s.Y}, {s.Z}) outside the wrapped range [-{rowBand}, 1 + {rowBand}].");
         (x[a], y[a], z[a], ix[a], iy[a], iz[a]) = (row.X, row.Y, row.Z, row.IX, row.IY, row.IZ);
     }
 
@@ -430,7 +523,8 @@ internal sealed class ExtxyzFrameReader
         }
     }
 
-    /// <summary>注釈の行の key=value の並び (値は引用符で囲めば空白を含められる。エスケープは無い)。キーの重複は拒む</summary>
+    /// <summary>注釈の行の key=value の並び (値は引用符で囲めば空白を含められる。エスケープは無い)。キーの重複は拒む。
+    /// 261217Cl 追加 (I49-D D273): キーの数は <see cref="ExtxyzReadLimits.MaxCommentKeys"/> まで。既知のキーの文字列はフレームの間で共有する (保持する辞書を小さく)</summary>
     Dictionary<string, string> ParseComment(ReadOnlySpan<byte> line)
     {
         var keys = new Dictionary<string, string>(StringComparer.Ordinal);
@@ -444,6 +538,8 @@ internal sealed class ExtxyzFrameReader
             if (i == line.Length || line[i] != (byte)'=' || i == start) throw Error("The comment line has a key without a value.");
             var key = System.Text.Encoding.ASCII.GetString(line[start..i]);
             if (!(char.IsAsciiLetter(key[0]) || key[0] == '_') || !key.All(c => char.IsAsciiLetterOrDigit(c) || c == '_')) throw Error($"The key {key} has invalid characters.");
+            if (keys.Count == limits.MaxCommentKeys) throw Error($"The comment line has more than {limits.MaxCommentKeys} keys."); // 261217Cl 追加 (I49-D D273)
+            if (knownKeys.TryGetValue(key, out var shared)) key = shared; // 261217Cl 追加 (I49-D D273)
             i++;
             string value;
             if (i < line.Length && line[i] == (byte)'"')
@@ -466,10 +562,13 @@ internal sealed class ExtxyzFrameReader
         }
     }
 
-    ExtxyzFormatException Error(string reason) => new(reason, lines.LineNumber, atomCount == 0 && index == 0 ? null : index);
+    //ExtxyzFormatException Error(string reason) => new(reason, lines.LineNumber, atomCount == 0 && index == 0 ? null : index); // 261217Cl 変更前 (I49)
+    /// <summary>261217Cl 変更 (I49-D D277): line は既定でいま読んだ行 (行が足りないときは呼び手が次の行を渡す)。フレームは読んでいるフレームの番号</summary>
+    ExtxyzFormatException Error(string reason, long? line = null) => new(reason, line ?? lines.LineNumber, index);
 
     /// <summary>行を長さの上限つきでバイトから読む (印字できる ASCII と LF だけ。最後の行も LF で終わる)。返す行は次の読み出しまで有効</summary>
-    sealed class LineReader(Stream input, int maxLine)
+    //sealed class LineReader(Stream input, int maxLine) // 261217Cl 変更前 (I49)
+    sealed class LineReader(Stream input, int maxLine, ExtxyzFrameReader owner) // 261217Cl 変更 (I49-D D277): 誤りに読んでいるフレームの番号を付ける
     {
         readonly byte[] buffer = new byte[Math.Max(1 << 16, maxLine + 1)];
         int start, end;
@@ -489,19 +588,23 @@ internal sealed class ExtxyzFrameReader
                 {
                     var length = scanned + found;
                     LineNumber++;
-                    if (length > limit) throw new ExtxyzFormatException($"The line is longer than {limit} bytes.", LineNumber, null);
+                    //if (length > limit) throw new ExtxyzFormatException($"The line is longer than {limit} bytes.", LineNumber, null); // 261217Cl 変更前 (I49)
+                    if (length > limit) throw owner.Error($"The line is longer than {limit} bytes.", LineNumber);
                     line = buffer.AsSpan(start, length);
                     foreach (var b in line)
-                        if (b is < 0x20 or > 0x7E) throw new ExtxyzFormatException($"The line has the byte 0x{b:X2} (only printable ASCII and LF).", LineNumber, null);
+                        //if (b is < 0x20 or > 0x7E) throw new ExtxyzFormatException($"The line has the byte 0x{b:X2} (only printable ASCII and LF).", LineNumber, null); // 261217Cl 変更前 (I49)
+                        if (b is < 0x20 or > 0x7E) throw owner.Error($"The line has the byte 0x{b:X2} (only printable ASCII and LF).", LineNumber);
                     start += length + 1;
                     return true;
                 }
                 scanned = end - start;
-                if (scanned > limit) throw new ExtxyzFormatException($"The line is longer than {limit} bytes.", LineNumber + 1, null);
+                //if (scanned > limit) throw new ExtxyzFormatException($"The line is longer than {limit} bytes.", LineNumber + 1, null); // 261217Cl 変更前 (I49)
+                if (scanned > limit) throw owner.Error($"The line is longer than {limit} bytes.", LineNumber + 1);
                 if (eof)
                 {
                     if (scanned == 0) return false;
-                    throw new ExtxyzFormatException("The file ends inside a line (no LF).", LineNumber + 1, null);
+                    //throw new ExtxyzFormatException("The file ends inside a line (no LF).", LineNumber + 1, null); // 261217Cl 変更前 (I49)
+                    throw owner.Error("The file ends inside a line (no LF).", LineNumber + 1);
                 }
                 if (start > 0)
                 {
@@ -527,7 +630,8 @@ internal static class ExtxyzReader
         var frames = new List<ExtxyzFrame>();
         while (reader.TryRead(out var frame, cancellation))
         {
-            if (frames.Count == 0) frames.Capacity = (int)Math.Min(reader.DeclaredFrameCount, 1 << 20);
+            //if (frames.Count == 0) frames.Capacity = (int)Math.Min(reader.DeclaredFrameCount, 1 << 20); // 261217Cl 変更前 (I49)
+            if (frames.Count == 0) frames.Capacity = (int)Math.Min(reader.DeclaredFrameCount, 1024); // 261217Cl 変更 (I49-D D280): 宣言を信じて大きく確保しない (読めた数に従って増やす)
             frames.Add(frame);
         }
         return new ExtxyzTrajectory(reader.RunId, reader.ExportId, reader.AtomCount, reader.TimeStepFs, Array.AsReadOnly(reader.Species.ToArray()),
