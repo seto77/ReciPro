@@ -27,9 +27,15 @@ internal sealed record Builtin(string BaseRecord, double BisoAngstrom2);
 //     int SpaceGroupNumber); // 261217Cl 変更前 (search_crystals のために元素の集合を足した)
 // 261217Cl 変更: FormulaElements = 化学式の元素の集合 (読めなければ null)、AtomElements = 原子の一覧の元素の集合 (CrystalSearch.Bit のビット)、
 // PressureUpperBound = 圧力が上限だけの記載 ("P = <0.5 GPa")
+// internal sealed record AmcsdEntry(string Key, string Name, string NameKey, string Formula, string FormulaKey, int Year, string Title,
+//     string RecordNotes, double? TemperatureK, double? PressureGpa, bool IsModel, bool HasAdp, bool Stoichiometric, int Elements, string Journal, string Authors,
+//     int SpaceGroupNumber, UInt128? FormulaElements = null, UInt128 AtomElements = default, bool PressureUpperBound = false); // 261217Cl 変更前 (2)
+// 261217Cl 変更: Cell = 格子定数 (Å・度。登録の設定のまま。読めなければ null)、Density = 登録の密度 (g/cm³。無ければ null)、
+// StrongLines = Cu Kα で強い粉末線 16 本の d (Å。GUI の d 値の検索と同じ Crystal2.GetStrongLines)、Lines = 登録の粉末線の d の符号 (Crystal2.lineD。d の大きい順)
 internal sealed record AmcsdEntry(string Key, string Name, string NameKey, string Formula, string FormulaKey, int Year, string Title,
     string RecordNotes, double? TemperatureK, double? PressureGpa, bool IsModel, bool HasAdp, bool Stoichiometric, int Elements, string Journal, string Authors,
-    int SpaceGroupNumber, UInt128? FormulaElements = null, UInt128 AtomElements = default, bool PressureUpperBound = false);
+    int SpaceGroupNumber, UInt128? FormulaElements = null, UInt128 AtomElements = default, bool PressureUpperBound = false,
+    (double A, double B, double C, double Alpha, double Beta, double Gamma)? Cell = null, double? Density = null, float[] StrongLines = null, ushort[] Lines = null);
 
 /// <summary>261211Cl 追加: 解決した結晶。CrystalId = 住所 (RecordKey) + 計算に使う値の版 (ContentHash の先頭 16 桁)</summary>
 // internal sealed record ResolvedCrystal(string CrystalId, string RecordKey, string ContentSha256, Crystal2 Record, StandardMaterial Material, string Origin) // 261211Cl 変更前 (AMCSD 全体の検索で索引と注記を持たせた)
@@ -146,7 +152,21 @@ internal static class CrystalCatalog
             notes.Length > 300 ? notes[..300] + "…" : notes, t, p, isModel, HasAdp(c),
             counts != null && counts.Values.All(x => Math.Abs(x - Math.Round(x)) < 1e-6), counts?.Count ?? 0, c.jour, c.auth,
             // SymmetryStatic.Symmetries[c.sym].SpaceGroupNumber); // 261217Cl 変更前
-            SymmetryStatic.Symmetries[c.sym].SpaceGroupNumber, CrystalSearch.FormulaElements(c.formula), CrystalSearch.AtomElements(c), pUpper); // 261217Cl 変更
+            // SymmetryStatic.Symmetries[c.sym].SpaceGroupNumber, CrystalSearch.FormulaElements(c.formula), CrystalSearch.AtomElements(c), pUpper); // 261217Cl 変更前 (2)
+            SymmetryStatic.Symmetries[c.sym].SpaceGroupNumber, CrystalSearch.FormulaElements(c.formula), CrystalSearch.AtomElements(c), pUpper, // 261217Cl 変更
+            CellOf(c), c.density is > 0 and < 100 ? c.density : null, [.. c.GetStrongLines().Select(d => d * 10)], c.lineD); // 261217Cl 追加: 格子定数・密度・粉末線
+    }
+
+    /// <summary>261217Cl 追加: 登録の格子定数 (Å・度)。読めない・正でない値があれば null</summary>
+    static (double A, double B, double C, double Alpha, double Beta, double Gamma)? CellOf(Crystal2 c)
+    {
+        try
+        {
+            var v = c.CellOnlyValue;
+            double[] all = [v.A, v.B, v.C, v.Alpha, v.Beta, v.Gamma];
+            return all.All(x => double.IsFinite(x) && x > 0) ? v : null;
+        }
+        catch (Exception e) when (e is FormatException or IndexOutOfRangeException or NullReferenceException) { return null; }
     }
 
     /// <summary>261211Cl 追加: どれかの原子に 0 でない変位パラメータ (等方か異方性) があるか</summary>

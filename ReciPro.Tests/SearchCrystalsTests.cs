@@ -333,6 +333,72 @@ public class SearchCrystalsTests
         Assert.Equal(0, s.CloseAndWait());
     }
 
+    /// <summary>261217Cl 追加: 文献・年・元素の数・格子定数・密度・d 値・名前ごとに 1 件</summary>
+    [Fact]
+    public void CellDensityDSpacingAndNameFilters()
+    {
+        AssertSurveyedDatabase();
+        using var s = new McpServerProcess();
+        s.Initialize();
+        JsonObject search(JsonObject a) => s.CallOk("search_crystals", a, 600);
+        static string[] names(JsonObject r) => [.. r["items"]!.AsArray().Select(i => (string)i!["name"]!)];
+
+        // 格子定数 (登録の設定のまま): 石英の a・c で 16 件、すべて石英。各項目に格子定数・体積・密度
+        var q = search(new JsonObject { ["cell"] = new JsonObject { ["a"] = 4.913, ["c"] = 5.405 }, ["crystal_system"] = "trigonal", ["limit"] = 500 });
+        Assert.Equal(16, (int)q["total_records"]!);
+        Assert.All(names(q), n => Assert.Equal("Quartz", n));
+        var q0 = q["items"]!.AsArray()[0]!;
+        Assert.InRange((double)q0["cell"]!["volume"]!, 112, 114);
+        Assert.InRange((double)q0["density_g_cm3"]!, 2.6, 2.7);
+        Assert.Contains(q["notes"]!.AsArray(), n => (string)n!["code"] == "CELL_SETTING");
+
+        // 軸の順を問わない: 苦土カンラン石 (Pbnm・Pnma の両方の設定がある) は順を問うと減る
+        var fo = new JsonObject { ["a"] = 10.2, ["b"] = 5.98, ["c"] = 4.76 };
+        var ordered = (int)search(new JsonObject { ["cell"] = fo.DeepClone(), ["name_contains"] = "forsterite", ["limit"] = 0 })["total_records"]!;
+        var anyOrder = fo.DeepClone().AsObject();
+        anyOrder["any_axis_order"] = true;
+        var unordered = (int)search(new JsonObject { ["cell"] = anyOrder, ["name_contains"] = "forsterite", ["limit"] = 0 })["total_records"]!;
+        Assert.True(unordered > ordered && unordered > 50, $"forsterite: {ordered} in the given order, {unordered} in any order");
+        Assert.Equal(141, (int)search(new JsonObject { ["cell"] = new JsonObject { ["volume"] = 290 }, ["name_contains"] = "forsterite", ["limit"] = 0 })["total_records"]!);
+
+        // d 値: 石英と方解石の強い 3 本で、その鉱物が 1 位 (ずれの小さい順)
+        var dq = search(new JsonObject { ["d_spacings_angstrom"] = new JsonArray(4.257, 3.343, 1.818), ["limit"] = 5 });
+        Assert.Equal("Quartz", names(dq)[0]);
+        Assert.Equal(3, dq["items"]!.AsArray()[0]!["matched_lines_angstrom"]!.AsArray().Count);
+        Assert.Equal("Calcite", names(search(new JsonObject { ["d_spacings_angstrom"] = new JsonArray(3.035, 2.095, 1.913), ["elements_all"] = new JsonArray("Ca"), ["limit"] = 5 }))[0]);
+        // 保存してあるすべての線と比べると候補は増えるが、石英は 1 位のまま
+        var dl = search(new JsonObject { ["d_spacings_angstrom"] = new JsonArray(4.257, 3.343, 1.818), ["d_lines"] = "listed", ["limit"] = 5 });
+        Assert.True((int)dl["total_records"]! > (int)dq["total_records"]!);
+        Assert.Equal("Quartz", names(dl)[0]);
+
+        // 名前ごとに 1 件: CO3 の 303 名、数の和は 823 件
+        var one = search(new JsonObject { ["group"] = "CO3", ["one_per_name"] = true, ["limit"] = 500 });
+        Assert.Equal(303, (int)one["returned"]!);
+        Assert.Equal(823, one["items"]!.AsArray().Sum(i => (int)i!["records_with_this_name"]!));
+        Assert.Equal(303, names(one).Distinct(StringComparer.OrdinalIgnoreCase).Count());
+
+        // 元素の数・文献・年・密度
+        var oxides = search(new JsonObject { ["elements_all"] = new JsonArray("O"), ["element_count_min"] = 2, ["element_count_max"] = 2, ["limit"] = 0 });
+        Assert.Equal((1178, 250), ((int)oxides["total_records"]!, (int)oxides["distinct_names"]!));
+        Assert.Equal(84, (int)search(new JsonObject { ["reference_contains"] = "hazen", ["year_min"] = 1975, ["year_max"] = 1980, ["limit"] = 0 })["total_records"]!);
+        var dense = search(new JsonObject { ["name_contains"] = "quartz", ["density_min"] = 2.6, ["density_max"] = 2.7, ["limit"] = 500 });
+        Assert.All(dense["items"]!.AsArray(), i => Assert.InRange((double)i!["density_g_cm3"]!, 2.6, 2.7));
+
+        foreach (var bad in new[]
+        {
+            new JsonObject { ["d_lines"] = "listed" },
+            new JsonObject { ["d_spacings_angstrom"] = new JsonArray(0.1) },
+            new JsonObject { ["cell"] = new JsonObject() },
+            new JsonObject { ["cell"] = new JsonObject { ["alpha"] = 180 } },
+            new JsonObject { ["cell"] = new JsonObject { ["a"] = 5, ["d"] = 3 } },
+            new JsonObject { ["year_min"] = 2000, ["year_max"] = 1990 },
+            new JsonObject { ["reference_contains"] = "  " },
+            new JsonObject { ["one_per_name"] = "yes" },
+        })
+            Assert.True(s.Call("search_crystals", bad)["isError"]!.GetValue<bool>(), bad.ToJsonString());
+        Assert.Equal(0, s.CloseAndWait());
+    }
+
     /// <summary>BO3 と BO4 は同じ B の席を取り合わない (4 本目が 1.80〜2.20 Å の席は保留)</summary>
     [Fact]
     public void BoronSitesAreNeverBothTriangleAndTetrahedron()

@@ -31,12 +31,14 @@ internal static class CrystalSearchTool
     public static readonly McpToolEntry Tool = new(
         McpToolCatalog.MakeTool("search_crystals", "Search crystals",
             "Counts and lists records of the bundled AMCSD database (about 22,000 published crystal structures) that meet all the given conditions: " +
-            "elements in the chemical formula (all / any / none / only), part of the mineral name, space group or crystal system, temperature and pressure of the study, " +
+            "elements in the chemical formula (all / any / none / only, number of elements), part of the mineral name, part of the reference (authors, journal, title, locality), publication year, " +
+            "space group or crystal system, lattice parameters or cell volume (optionally in any axis order), density, d-spacings matched to the powder lines (to identify an unknown phase), temperature and pressure of the study, " +
             "and a structural group judged from the atomic coordinates: named groups such as \"CO3\" (carbonate groups) or \"SiO4\" (silicate tetrahedra), " +
             "whether the group is isolated or linked to others through shared oxygen (e.g. orthophosphate PO4 versus P2O7), " +
             "the silicate class (nesosilicate, sorosilicate, cyclosilicate, inosilicate, phyllosilicate, tectosilicate) from the topology of the network of Si and tetrahedral Al, " +
             "or a free coordination test. Use this, not code of your own, to answer questions such as \"how many carbonates are in the database\". Use limit = 0 for counts only. " +
-            "Returns total_records and distinct_names (different registered names; not a count of mineral species) and, page by page, the records (record key, name, formula, space group). " +
+            "Returns total_records and distinct_names (different registered names; not a count of mineral species) and, page by page, the records (record key, name, formula, space group, cell, density); " +
+            "one_per_name lists one record per name instead. " +
             "Pass a record key to resolve_crystal for calculations. Answers in the same call (no job); the first search with a named group takes a few seconds.",
             $$"""
             {
@@ -73,6 +75,27 @@ internal static class CrystalSearchTool
                 "temperature_k_max": { "type": "number", "minimum": 0, "maximum": 10000 },
                 "pressure_gpa_min": { "type": "number", "minimum": 0, "maximum": 10000 },
                 "pressure_gpa_max": { "type": "number", "minimum": 0, "maximum": 10000, "description": "Temperature and pressure ranges keep only records that state the value." },
+                "reference_contains": { "type": "string", "minLength": 1, "maxLength": 64, "description": "Part of the authors, journal, title or notes (locality, sample) of the record (case ignored), e.g. \"Hazen\" or \"American Mineralogist\"." },
+                "year_min": { "type": "integer", "minimum": 1800, "maximum": 2200, "description": "Publication year range (records with no year are left out)." },
+                "year_max": { "type": "integer", "minimum": 1800, "maximum": 2200 },
+                "element_count_min": { "type": "integer", "minimum": 1, "maximum": 103, "description": "Number of different elements in the formula, e.g. 2 and 2 for binary compounds." },
+                "element_count_max": { "type": "integer", "minimum": 1, "maximum": 103 },
+                "cell": { "type": "object", "description": "Lattice parameters as given in the record (its own setting). Give any of a, b, c (Å), alpha, beta, gamma (degrees), volume (Å³).",
+                  "properties": {
+                    "a": { "type": "number", "exclusiveMinimum": 0, "maximum": 1000 }, "b": { "type": "number", "exclusiveMinimum": 0, "maximum": 1000 }, "c": { "type": "number", "exclusiveMinimum": 0, "maximum": 1000 },
+                    "alpha": { "type": "number", "exclusiveMinimum": 0, "exclusiveMaximum": 180 }, "beta": { "type": "number", "exclusiveMinimum": 0, "exclusiveMaximum": 180 }, "gamma": { "type": "number", "exclusiveMinimum": 0, "exclusiveMaximum": 180 },
+                    "volume": { "type": "number", "exclusiveMinimum": 0, "maximum": 1000000000 },
+                    "length_tolerance_percent": { "type": "number", "minimum": 0, "maximum": 20, "default": 1, "description": "Relative tolerance of lengths (the volume uses three times this)." },
+                    "angle_tolerance_deg": { "type": "number", "minimum": 0, "maximum": 30, "default": 1 },
+                    "any_axis_order": { "type": "boolean", "default": false, "description": "Also match with the axes permuted and angles replaced by 180° − angle (other settings of the same lattice); still not a reduced-cell comparison." }
+                  },
+                  "additionalProperties": false },
+                "density_min": { "type": "number", "minimum": 0, "maximum": 30, "description": "Density range in g/cm³ (the density stated in the record)." },
+                "density_max": { "type": "number", "minimum": 0, "maximum": 30 },
+                "d_spacings_angstrom": { "type": "array", "minItems": 1, "maxItems": 10, "items": { "type": "number", "minimum": 0.5, "maximum": 100 }, "description": "Measured d-spacings (Å); every one must match a powder line of the record. Results are ranked by the mean deviation." },
+                "d_tolerance_percent": { "type": "number", "exclusiveMinimum": 0, "maximum": 10, "default": 1 },
+                "d_lines": { "type": "string", "enum": ["strong", "listed"], "default": "strong", "description": "strong = the 16 strongest X-ray powder lines (Cu Kα, 2θ ≤ 150°), as in ReciPro's database search; listed = all lines stored in the database (up to 12 strongest per interval of d, down to 0.8 Å), better for electron diffraction, where intensities differ." },
+                "one_per_name": { "type": "boolean", "default": false, "description": "List one record per registered name (the first in the order) with records_with_this_name; totals stay record counts." },
                 "limit": { "type": "integer", "minimum": 0, "maximum": {{MaxLimit}}, "default": 50, "description": "Records to list (0 = counts only)." },
                 "offset": { "type": "integer", "minimum": 0, "maximum": {{MaxOffset}}, "default": 0 }
               },
@@ -81,7 +104,9 @@ internal static class CrystalSearchTool
             """, readOnly: true, idempotent: true),
         async (args, ct) => await Task.Run(() => Run(args, ct), ct).ConfigureAwait(false),
         [.. ElementArgs.Select(e => e.Name), "name_contains", "space_group", "crystal_system", "group", "linkage", "silicate_class", "network", "exclude_models",
-            "temperature_k_min", "temperature_k_max", "pressure_gpa_min", "pressure_gpa_max", "limit", "offset"]);
+            "temperature_k_min", "temperature_k_max", "pressure_gpa_min", "pressure_gpa_max", "limit", "offset",
+            "reference_contains", "year_min", "year_max", "element_count_min", "element_count_max", "cell", "density_min", "density_max", // 261217Cl 追加
+            "d_spacings_angstrom", "d_tolerance_percent", "d_lines", "one_per_name"]);
 
     static McpToolException Bad(string field, string expected, string message = null) =>
         new(new McpError("INVALID_ARGUMENT", message ?? $"Argument '{field.TrimStart('/')}' is invalid.", field, Expected: expected));
@@ -202,6 +227,39 @@ internal static class CrystalSearchTool
         return v >= min - tol && v <= max + tol;
     }
 
+    /// <summary>261217Cl 追加: cell の引数 → 条件。省略なら null</summary>
+    static CrystalSearch.CellQuery ReadCell(McpArgs args)
+    {
+        if (!args.Has("cell")) return null;
+        var v = args.Raw("cell");
+        string[] allowed = ["a", "b", "c", "alpha", "beta", "gamma", "volume", "length_tolerance_percent", "angle_tolerance_deg", "any_axis_order"];
+        if (v.ValueKind != JsonValueKind.Object) throw Bad("/cell", "object with any of: " + string.Join(", ", allowed));
+        foreach (var p in v.EnumerateObject())
+            if (!allowed.Contains(p.Name)) throw Bad("/cell/" + p.Name, "one of: " + string.Join(", ", allowed), $"Unknown property '{p.Name}' in cell.");
+        double? num(string name, double min, double max, bool minExclusive = true, bool maxExclusive = false)
+        {
+            if (!v.TryGetProperty(name, out var e) || e.ValueKind == JsonValueKind.Null) return null;
+            var x = McpArgs.NumberOf(e, "cell/" + name, min, max, minExclusive: minExclusive);
+            return maxExclusive && x >= max ? throw Bad("/cell/" + name, $"number less than {max}") : x;
+        }
+        var any = false;
+        if (v.TryGetProperty("any_axis_order", out var ao) && ao.ValueKind != JsonValueKind.Null)
+            any = ao.ValueKind switch { JsonValueKind.True => true, JsonValueKind.False => false, _ => throw Bad("/cell/any_axis_order", "boolean") };
+        var q = new CrystalSearch.CellQuery(num("a", 0, 1000), num("b", 0, 1000), num("c", 0, 1000),
+            num("alpha", 0, 180, maxExclusive: true), num("beta", 0, 180, maxExclusive: true), num("gamma", 0, 180, maxExclusive: true), num("volume", 0, 1e9),
+            (num("length_tolerance_percent", 0, 20, minExclusive: false) ?? 1) / 100, num("angle_tolerance_deg", 0, 30, minExclusive: false) ?? 1, any);
+        if (q is { A: null, B: null, C: null, Alpha: null, Beta: null, Gamma: null, Volume: null })
+            throw Bad("/cell", "at least one of a, b, c, alpha, beta, gamma, volume", "cell has no lattice parameter.");
+        return q;
+    }
+
+    static bool ReadBool(McpArgs args, string name) => args.Has(name) && args.Raw(name).ValueKind switch
+    {
+        JsonValueKind.True => true,
+        JsonValueKind.False => false,
+        _ => throw Bad("/" + name, "boolean"),
+    };
+
     static CallToolResult Run(McpArgs args, CancellationToken ct)
     {
         var sets = ElementArgs.Select(e => ReadElements(args, e.Name, e.Max)).ToArray();
@@ -225,6 +283,35 @@ internal static class CrystalSearchTool
         if (pMin > pMax) throw Bad("/pressure_gpa_max", "not less than pressure_gpa_min");
         var limit = args.Int("limit", 0, MaxLimit, 50);
         var offset = args.Int("offset", 0, MaxOffset, 0);
+        // 261217Cl 追加: 文献・年・元素の数・格子定数・密度・d 値・名前ごとに 1 件
+        string refKey = null;
+        if (args.Has("reference_contains"))
+        {
+            refKey = args.String("reference_contains", 1, 64).Trim();
+            if (refKey.Length == 0) throw Bad("/reference_contains", "a text with letters", "reference_contains is blank.");
+        }
+        int yMin = args.Int("year_min", 1800, 2200, 0), yMax = args.Int("year_max", 1800, 2200, int.MaxValue);
+        bool hasYear = args.Has("year_min") || args.Has("year_max");
+        if (yMin > yMax) throw Bad("/year_max", "not less than year_min");
+        int nMin = args.Int("element_count_min", 1, 103, 0), nMax = args.Int("element_count_max", 1, 103, int.MaxValue);
+        bool hasCount = args.Has("element_count_min") || args.Has("element_count_max");
+        if (nMin > nMax) throw Bad("/element_count_max", "not less than element_count_min");
+        var cell = ReadCell(args);
+        bool hasDensity = args.Has("density_min") || args.Has("density_max");
+        double rhoMin = args.Number("density_min", 0, 30, 0), rhoMax = args.Number("density_max", 0, 30, double.PositiveInfinity);
+        if (rhoMin > rhoMax) throw Bad("/density_max", "not less than density_min");
+        double[] dQuery = null;
+        if (args.Has("d_spacings_angstrom"))
+        {
+            var v = args.Raw("d_spacings_angstrom");
+            if (v.ValueKind != JsonValueKind.Array || v.GetArrayLength() is 0 or > 10) throw Bad("/d_spacings_angstrom", "array of 1..10 numbers in 0.5..100 (Å)");
+            dQuery = [.. v.EnumerateArray().Select((e, i) => McpArgs.NumberOf(e, $"d_spacings_angstrom/{i}", 0.5, 100))];
+        }
+        if (dQuery == null && (args.Has("d_tolerance_percent") || args.Has("d_lines"))) throw Bad("/d_spacings_angstrom", "d_spacings_angstrom as well", "d_tolerance_percent and d_lines need d_spacings_angstrom.");
+        var dTol = args.Number("d_tolerance_percent", 0, 10, 1, minExclusive: true) / 100;
+        var dLines = args.Has("d_lines") ? args.String("d_lines", 1, 16).ToLowerInvariant() : "strong";
+        if (dLines is not ("strong" or "listed")) throw Bad("/d_lines", "strong or listed");
+        var onePerName = ReadBool(args, "one_per_name");
         var (rule, named) = args.Has("group") ? ReadGroup(args) : (null, false);
         var linkage = args.Has("linkage") ? args.String("linkage", 1, 16).ToLowerInvariant() : null;
         if (linkage != null && !Linkages.Contains(linkage)) throw Bad("/linkage", "isolated or linked");
@@ -250,15 +337,19 @@ internal static class CrystalSearchTool
         if (linkage != null && rule == null) throw Bad("/linkage", "a named group", "linkage needs a named group (or silicate_class or network, which imply SiO4).");
         if (linkage != null && !named) throw Bad("/linkage", "a named group", "linkage applies to named groups only.");
 
-        // ① 索引で絞る: 名前・空間群・晶系・元素 (元素は化学式で。化学式が読めない記録は原子の一覧で見る)
+        // ① 索引で絞る: 名前・空間群・晶系・元素 (元素は化学式で。化学式が読めない記録は原子の一覧で見る)・文献・年・格子定数・密度・d 値
         var entries = CrystalCatalog.Entries;
-        var hasElements = all != null || any != null || none != null || only != null;
+        // var hasElements = all != null || any != null || none != null || only != null; // 261217Cl 変更前
+        var hasElements = all != null || any != null || none != null || only != null || hasCount; // 261217Cl 変更: 元素の数も化学式で
         var passed = new List<AmcsdEntry>();
+        var dMatches = new Dictionary<string, (double[] Lines, double MeanDeviation)>(); // 261217Cl 追加
+        int noCell = 0, noDensity = 0, noLines = 0, noYear = 0; // 261217Cl 追加: 値の無い記録 (その条件で除いた数)
         foreach (var e in entries)
         {
             if (nameKey != null && !e.NameKey.Contains(nameKey, StringComparison.Ordinal)) continue;
             if (sg != 0 && e.SpaceGroupNumber != sg) continue;
             if (system != null && CrystalSearch.CrystalSystem(e.SpaceGroupNumber) != system) continue;
+            if (refKey != null && !new[] { e.Authors, e.Journal, e.Title, e.RecordNotes }.Any(t => t?.Contains(refKey, StringComparison.OrdinalIgnoreCase) == true)) continue; // 261217Cl 追加
             if (hasElements)
             {
                 var set = e.FormulaElements ?? e.AtomElements;
@@ -267,6 +358,21 @@ internal static class CrystalSearchTool
                 if (any is { } a2 && (set & a2) == 0) continue;
                 if (none is { } a3 && (set & a3) != 0) continue;
                 if (only is { } a4 && (set & ~a4) != 0) continue;
+                if (hasCount && (int)UInt128.PopCount(set) is var n && (n < nMin || n > nMax)) continue; // 261217Cl 追加
+            }
+            // 261217Cl 追加: 年・格子定数・密度・d 値 (値の無い記録は数えて除く)
+            if (hasYear && e.Year == 0) { noYear++; continue; }
+            if (hasYear && (e.Year < yMin || e.Year > yMax)) continue;
+            if (cell != null && e.Cell is not { } ec) { noCell++; continue; }
+            if (cell != null && !CrystalSearch.CellMatches(cell, e.Cell.Value)) continue;
+            if (hasDensity && e.Density is not { } rho) { noDensity++; continue; }
+            if (hasDensity && !InRange(e.Density.Value, rhoMin, rhoMax)) continue;
+            if (dQuery != null)
+            {
+                IReadOnlyList<double> lines = dLines == "strong" ? e.StrongLines?.Select(x => (double)x).ToArray() : e.Lines?.Select(x => Crystal2.LineToD(x) * 10).ToArray();
+                if (lines is not { Count: > 0 }) { noLines++; continue; }
+                if (CrystalSearch.MatchLines(dQuery, lines, dTol) is not { } dm) continue;
+                dMatches[e.Key] = dm;
             }
             passed.Add(e);
         }
@@ -307,6 +413,7 @@ internal static class CrystalSearchTool
         }
         hits.Sort((x, y) =>
         {
+            if (dQuery != null && dMatches[x.E.Key].MeanDeviation.CompareTo(dMatches[y.E.Key].MeanDeviation) is var dc and not 0) return dc; // 261217Cl 追加: d 値の検索はずれの小さい順
             var c = string.CompareOrdinal(x.E.NameKey, y.E.NameKey);
             if (c == 0) c = x.E.Year.CompareTo(y.E.Year);
             return c != 0 ? c : string.CompareOrdinal(x.E.Key, y.E.Key);
@@ -318,8 +425,13 @@ internal static class CrystalSearchTool
         var present = hits.Aggregate(NetworkWarning.None, (a, h) => a | (h.M?.Warnings ?? NetworkWarning.None)); // 説明は条件に合った全件に現れた警告だけ
         var unmatchedSi = hits.Count(h => h.M is { UnmatchedSilicon: > 0 });
 
+        // 261217Cl 追加: 名前ごとに 1 件 (並びの最初の記録を代表に、その名前の記録の数を添える)
+        var perName = hits.GroupBy(h => h.E.NameKey).ToDictionary(g => g.Key, g => g.Count());
+        var listed = onePerName ? hits.DistinctBy(h => h.E.NameKey).ToList() : hits;
+
         var items = new JsonArray();
-        foreach (var (e, m) in hits.Skip(offset).Take(limit))
+        // foreach (var (e, m) in hits.Skip(offset).Take(limit)) // 261217Cl 変更前
+        foreach (var (e, m) in listed.Skip(offset).Take(limit)) // 261217Cl 変更
         {
             var o = new JsonObject
             {
@@ -334,6 +446,21 @@ internal static class CrystalSearchTool
             };
             if (e.PressureUpperBound) o["pressure_is_upper_bound"] = true;
             if (e.IsModel) o["model"] = true;
+            // 261217Cl 追加: 格子定数・密度・名前ごとの数・d 値の一致
+            if (e.Cell is { } ce)
+                o["cell"] = new JsonObject
+                {
+                    ["a"] = Math.Round(ce.A, 5), ["b"] = Math.Round(ce.B, 5), ["c"] = Math.Round(ce.C, 5),
+                    ["alpha"] = Math.Round(ce.Alpha, 4), ["beta"] = Math.Round(ce.Beta, 4), ["gamma"] = Math.Round(ce.Gamma, 4),
+                    ["volume"] = Math.Round(CrystalSearch.Volume(ce), 3),
+                };
+            if (e.Density is { } rho) o["density_g_cm3"] = Math.Round(rho, 3);
+            if (onePerName) o["records_with_this_name"] = perName[e.NameKey];
+            if (dQuery != null && dMatches.TryGetValue(e.Key, out var dm))
+            {
+                o["matched_lines_angstrom"] = new JsonArray([.. dm.Lines.Select(x => (JsonNode)Math.Round(x, 4))]);
+                o["d_mean_deviation_percent"] = Math.Round(dm.MeanDeviation * 100, 3);
+            }
             if (m is { } g)
             {
                 o["matched_sites"] = g.Sites;
@@ -370,6 +497,7 @@ internal static class CrystalSearchTool
             ["limit"] = limit,
             ["returned"] = items.Count,
         };
+        if (onePerName) result["one_per_name"] = true; // 261217Cl 追加: offset・limit・returned は名前で数える
         if (rule != null)
         {
             var g = new JsonObject();
@@ -450,6 +578,25 @@ internal static class CrystalSearchTool
             notes.Add(new McpNote("ELEMENTS_FROM_FORMULA",
                 "Element conditions use the chemical formula of each record (elements with a zero amount are ignored; the atom list may lack hydrogen)." +
                 (fromAtoms > 0 ? $" {fromAtoms} of the matching records have a formula that could not be read and were judged by their atom list." : "")));
+        // 261217Cl 追加: 格子定数・d 値・名前ごとの注記と、値の無い記録の数
+        if (cell != null)
+            notes.Add(new McpNote("CELL_SETTING",
+                "Lattice parameters are compared as stored in each record, in its own setting and with its own axis order" +
+                (cell.AnyOrder ? " (any_axis_order also tries permuted axes and 180° − angle)" : "") +
+                ". The same lattice can be described by other cells (other settings, centred or primitive, supercells); this is not a reduced-cell comparison, so try the volume or any_axis_order when a known phase is missing."));
+        if (dQuery != null)
+            notes.Add(new McpNote("D_SPACING_MATCH",
+                (dLines == "strong"
+                    ? "Each d-spacing was matched to the 16 strongest calculated X-ray powder lines of the record (Cu Kα, 2θ ≤ 150°, intensities without absorption or preferred orientation). "
+                    : "Each d-spacing was matched to all calculated powder lines stored for the record (d ≥ 0.8 Å; up to the 12 strongest X-ray lines in each interval of d). ") +
+                $"Every given d had to lie within {dTol * 100:G4} % of a line; items are ranked by the mean deviation. Electron-diffraction intensities differ from X-ray ones (use d_lines = listed for them), " +
+                "and a match is only a candidate: check it with the other lines, the chemistry and, for electron diffraction, the angles between reflections."));
+        if (onePerName)
+            notes.Add(new McpNote("ONE_PER_NAME", "One record is listed per registered name (the first in the order); records_with_this_name gives how many matching records have that name. offset, limit and returned count names."));
+        if (noYear > 0) notes.Add(new McpNote("YEAR_UNKNOWN", $"{noYear} records were excluded at the year filter because no publication year could be read."));
+        if (noCell > 0) notes.Add(new McpNote("CELL_UNKNOWN", $"{noCell} records were excluded at the cell filter because their lattice parameters could not be read."));
+        if (noDensity > 0) notes.Add(new McpNote("DENSITY_UNKNOWN", $"{noDensity} records were excluded at the density filter because they state no density."));
+        if (noLines > 0) notes.Add(new McpNote("LINES_UNAVAILABLE", $"{noLines} records were excluded at the d-spacing filter because no powder lines are stored for them."));
         // 除いた数は、モデル → 温度 → 圧力の順に絞った各段で数える (codex2 a5 §5)
         if (models > 0) notes.Add(new McpNote("MODELS_EXCLUDED", $"{models} records were excluded before the temperature and pressure filters because their descriptions indicate hypothetical or computed models (judged by words in the record)."));
         if (unknownT > 0) notes.Add(new McpNote("TEMPERATURE_UNKNOWN", $"{unknownT} records were excluded at the temperature filter because no temperature is reported."));
@@ -457,8 +604,11 @@ internal static class CrystalSearchTool
 
         var text = $"{hits.Count} of the {entries.Length} records in the bundled AMCSD match ({distinct} distinct names).";
         if (rule != null && partialOnly > 0) text += $" {partialOnly} match only at partially occupied sites.";
-        if (items.Count > 0) text += $" Listed: {offset + 1}–{offset + items.Count}. Pass a record to resolve_crystal for calculations.";
-        else if (limit > 0 && offset >= hits.Count && hits.Count > 0) text += " The offset is past the last record.";
+        // if (items.Count > 0) text += $" Listed: {offset + 1}–{offset + items.Count}. Pass a record to resolve_crystal for calculations."; // 261217Cl 変更前 (2 行)
+        // else if (limit > 0 && offset >= hits.Count && hits.Count > 0) text += " The offset is past the last record.";
+        if (dQuery != null && hits.Count > 0) text += " Ranked by the mean deviation of the d-spacings."; // 261217Cl 変更: d 値の並び・名前ごとの一覧
+        if (items.Count > 0) text += $" Listed{(onePerName ? " (one per name)" : "")}: {offset + 1}–{offset + items.Count}. Pass a record to resolve_crystal for calculations.";
+        else if (limit > 0 && offset >= listed.Count && listed.Count > 0) text += " The offset is past the last item.";
         return McpToolCatalog.Ok(result, text, notes);
     }
 }

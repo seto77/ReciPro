@@ -513,6 +513,58 @@ internal static class CrystalSearch
     }
     #endregion
 
+    #region 格子定数と d 値 (261217Cl 追加)
+    /// <summary>格子定数の条件。null の項目は問わない。長さ Å・角度 度・体積 Å³。LengthTolerance は比 (0.01 = 1 %、体積はその 3 倍の比)、AngleTolerance は度。
+    /// AnyOrder = true なら、軸の順 (a・b・c とその対角) の入れ替えと、角の補角 (180° − θ。単斜晶・三斜晶の別の設定) も許す</summary>
+    internal sealed record CellQuery(double? A, double? B, double? C, double? Alpha, double? Beta, double? Gamma, double? Volume,
+        double LengthTolerance, double AngleTolerance, bool AnyOrder);
+
+    /// <summary>格子の体積 (Å³)</summary>
+    public static double Volume((double A, double B, double C, double Alpha, double Beta, double Gamma) c)
+    {
+        double ca = Math.Cos(c.Alpha * Math.PI / 180), cb = Math.Cos(c.Beta * Math.PI / 180), cg = Math.Cos(c.Gamma * Math.PI / 180);
+        return c.A * c.B * c.C * Math.Sqrt(Math.Max(0, 1 - ca * ca - cb * cb - cg * cg + 2 * ca * cb * cg));
+    }
+
+    static readonly int[][] AxisOrders = [[0, 1, 2], [0, 2, 1], [1, 0, 2], [1, 2, 0], [2, 0, 1], [2, 1, 0]];
+
+    /// <summary>登録の格子定数 cell (Å・度) が条件 q に合うか (境界は相対 1e-9 の余裕で含む)</summary>
+    public static bool CellMatches(CellQuery q, (double A, double B, double C, double Alpha, double Beta, double Gamma) cell)
+    {
+        if (q.Volume is { } v && Math.Abs(Volume(cell) - v) > (3 * q.LengthTolerance + 1e-9) * v) return false;
+        double[] l = [cell.A, cell.B, cell.C], g = [cell.Alpha, cell.Beta, cell.Gamma];
+        double?[] ql = [q.A, q.B, q.C], qg = [q.Alpha, q.Beta, q.Gamma];
+        foreach (var o in q.AnyOrder ? AxisOrders : AxisOrders[..1])
+        {
+            var ok = true;
+            for (int i = 0; i < 3 && ok; i++)
+            {
+                if (ql[i] is { } x && Math.Abs(l[o[i]] - x) > (q.LengthTolerance + 1e-9) * x) ok = false;
+                if (qg[i] is { } y && Math.Abs(g[o[i]] - y) > q.AngleTolerance + 1e-9 && !(q.AnyOrder && Math.Abs(180 - g[o[i]] - y) <= q.AngleTolerance + 1e-9)) ok = false;
+            }
+            if (ok) return true;
+        }
+        return false;
+    }
+
+    /// <summary>各 d (Å) に、相対 tolerance 以内の線 (Å) があるか。すべてにあれば、各 d に最も近い線と、相対のずれの絶対値の平均を返す。1 つでも無ければ null</summary>
+    public static (double[] Lines, double MeanDeviation)? MatchLines(double[] query, IReadOnlyList<double> lines, double tolerance)
+    {
+        if (lines == null || lines.Count == 0) return null;
+        var best = new double[query.Length];
+        var sum = 0.0;
+        for (int i = 0; i < query.Length; i++)
+        {
+            double d = query[i], dev = double.PositiveInfinity;
+            foreach (var x in lines)
+                if (Math.Abs(x - d) / d is var r && r < dev) { dev = r; best[i] = x; }
+            if (dev > tolerance + 1e-9) return null;
+            sum += dev;
+        }
+        return (best, sum / query.Length);
+    }
+    #endregion
+
     /// <summary>空間群の番号から晶系 (英語の小文字)</summary>
     public static string CrystalSystem(int spaceGroup) => spaceGroup switch
     {
