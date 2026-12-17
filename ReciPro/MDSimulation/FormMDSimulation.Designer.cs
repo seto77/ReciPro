@@ -23,6 +23,7 @@
         /// the contents of this method with the code editor.
         /// </summary>
         // 261217Cl 追加 (MD Sandbox の試作 V1a): 試作の段は英語だけ (Localizable にしない)。11 言語とツールチップは Preview の前に Localizable にしてから足す
+        // 261217Cl 変更 (V1b、codex2 I56-D D347・I56-P P304・P308): 倍率は 3D の窓へ移した (変更前の部品はコメントで残す)。延長の釦と、区間の推定値の線の切り替えを足した
         private void InitializeComponent()
         {
             flowLayoutPanelButtons = new System.Windows.Forms.FlowLayoutPanel();
@@ -32,8 +33,10 @@
             buttonHeat = new System.Windows.Forms.Button();
             buttonReset = new System.Windows.Forms.Button();
             buttonShow3D = new System.Windows.Forms.Button();
-            labelMagnification = new System.Windows.Forms.Label();
-            comboBoxMagnification = new System.Windows.Forms.ComboBox();
+            //labelMagnification = new System.Windows.Forms.Label(); // 261217Cl 変更前 (V1b)
+            //comboBoxMagnification = new System.Windows.Forms.ComboBox();
+            buttonExtend = new System.Windows.Forms.Button();
+            checkBoxEstimates = new System.Windows.Forms.CheckBox();
             labelReflections = new System.Windows.Forms.Label();
             comboBoxReflections = new System.Windows.Forms.ComboBox();
             labelPlan = new System.Windows.Forms.Label();
@@ -55,12 +58,14 @@
             flowLayoutPanelButtons.Controls.Add(buttonPause);
             flowLayoutPanelButtons.Controls.Add(buttonResume);
             flowLayoutPanelButtons.Controls.Add(buttonHeat);
+            flowLayoutPanelButtons.Controls.Add(buttonExtend);
             flowLayoutPanelButtons.Controls.Add(buttonReset);
             flowLayoutPanelButtons.Controls.Add(buttonShow3D);
-            flowLayoutPanelButtons.Controls.Add(labelMagnification);
-            flowLayoutPanelButtons.Controls.Add(comboBoxMagnification);
+            //flowLayoutPanelButtons.Controls.Add(labelMagnification); // 261217Cl 変更前 (V1b)
+            //flowLayoutPanelButtons.Controls.Add(comboBoxMagnification);
             flowLayoutPanelButtons.Controls.Add(labelReflections);
             flowLayoutPanelButtons.Controls.Add(comboBoxReflections);
+            flowLayoutPanelButtons.Controls.Add(checkBoxEstimates);
             flowLayoutPanelButtons.Dock = System.Windows.Forms.DockStyle.Top;
             flowLayoutPanelButtons.Location = new System.Drawing.Point(0, 0);
             flowLayoutPanelButtons.Name = "flowLayoutPanelButtons";
@@ -104,6 +109,15 @@
             buttonHeat.UseVisualStyleBackColor = true;
             buttonHeat.Click += buttonHeat_Click;
             //
+            // buttonExtend
+            //
+            buttonExtend.AutoSize = true;
+            buttonExtend.Name = "buttonExtend";
+            buttonExtend.TabIndex = 10;
+            buttonExtend.Text = "Extend";
+            buttonExtend.UseVisualStyleBackColor = true;
+            buttonExtend.Click += buttonExtend_Click;
+            //
             // buttonReset
             //
             buttonReset.AutoSize = true;
@@ -124,22 +138,36 @@
             //
             // labelMagnification
             //
-            labelMagnification.Anchor = System.Windows.Forms.AnchorStyles.Left;
-            labelMagnification.AutoSize = true;
-            labelMagnification.Margin = new System.Windows.Forms.Padding(12, 0, 0, 0);
-            labelMagnification.Name = "labelMagnification";
-            labelMagnification.TabIndex = 6;
-            labelMagnification.Text = "Displacements in 3D";
+            //labelMagnification.Anchor = System.Windows.Forms.AnchorStyles.Left;
+            //labelMagnification.AutoSize = true;
+            //labelMagnification.Margin = new System.Windows.Forms.Padding(12, 0, 0, 0);
+            //labelMagnification.Name = "labelMagnification";
+            //labelMagnification.TabIndex = 6;
+            //labelMagnification.Text = "Displacements in 3D";
             //
             // comboBoxMagnification
             //
-            comboBoxMagnification.DropDownStyle = System.Windows.Forms.ComboBoxStyle.DropDownList;
-            comboBoxMagnification.FormattingEnabled = true;
-            comboBoxMagnification.Items.AddRange(new object[] { "×1", "×2", "×5", "×10" });
-            comboBoxMagnification.Name = "comboBoxMagnification";
-            comboBoxMagnification.Size = new System.Drawing.Size(60, 23);
-            comboBoxMagnification.TabIndex = 7;
-            comboBoxMagnification.SelectedIndexChanged += comboBoxMagnification_SelectedIndexChanged;
+            //comboBoxMagnification.DropDownStyle = System.Windows.Forms.ComboBoxStyle.DropDownList;
+            //comboBoxMagnification.FormattingEnabled = true;
+            //comboBoxMagnification.Items.AddRange(new object[] { "×1", "×2", "×5", "×10" });
+            //comboBoxMagnification.Name = "comboBoxMagnification";
+            //comboBoxMagnification.Size = new System.Drawing.Size(60, 23);
+            //comboBoxMagnification.TabIndex = 7;
+            //comboBoxMagnification.SelectedIndexChanged += comboBoxMagnification_SelectedIndexChanged;
+            // 261217Cl 変更前 (V1b) ここまで
+            //
+            // checkBoxEstimates
+            //
+            checkBoxEstimates.Anchor = System.Windows.Forms.AnchorStyles.Left;
+            checkBoxEstimates.AutoSize = true;
+            checkBoxEstimates.Checked = true;
+            checkBoxEstimates.CheckState = System.Windows.Forms.CheckState.Checked;
+            checkBoxEstimates.Margin = new System.Windows.Forms.Padding(12, 3, 3, 3);
+            checkBoxEstimates.Name = "checkBoxEstimates";
+            checkBoxEstimates.TabIndex = 11;
+            checkBoxEstimates.Text = "Interval estimates (±1 SE)";
+            checkBoxEstimates.UseVisualStyleBackColor = true;
+            checkBoxEstimates.CheckedChanged += checkBoxEstimates_CheckedChanged;
             //
             // labelReflections
             //
@@ -268,8 +296,10 @@
         private System.Windows.Forms.Button buttonHeat;
         private System.Windows.Forms.Button buttonReset;
         private System.Windows.Forms.Button buttonShow3D;
-        private System.Windows.Forms.Label labelMagnification;
-        private System.Windows.Forms.ComboBox comboBoxMagnification;
+        //private System.Windows.Forms.Label labelMagnification; // 261217Cl 変更前 (V1b)
+        //private System.Windows.Forms.ComboBox comboBoxMagnification;
+        private System.Windows.Forms.Button buttonExtend;
+        private System.Windows.Forms.CheckBox checkBoxEstimates;
         private System.Windows.Forms.Label labelReflections;
         private System.Windows.Forms.ComboBox comboBoxReflections;
         private System.Windows.Forms.Label labelPlan;

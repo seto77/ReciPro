@@ -24,11 +24,26 @@
         /// </summary>
         // 261217Cl 追加 (MD Sandbox の試作 V1a): GL の窓は Load で panelGL に入れる (既存の FormTrajectory と同じ。GL の無効化の判定を主画面の起動処理の後にするため)。
         //  試作の段は英語だけ (Localizable にしない)。11 言語とツールチップは Preview の前に Localizable にしてから足す
+        // 261217Cl 追加 (V1b、codex2 d2 §4.3・I56-D D338): 3D の表示の操作 (倍率・重心の追従・周期像・楕円体・Fit・画像) を上の欄へ (V1a は MD Sandbox に倍率があった)。
+        //  操作の説明 (ダブルクリックで A、Shift + ダブルクリックで B) を常設し、下の欄に楕円体の出典を出す
         private void InitializeComponent()
         {
             panelGL = new System.Windows.Forms.Panel();
             labelUnavailable = new System.Windows.Forms.Label();
+            flowLayoutPanelTools = new System.Windows.Forms.FlowLayoutPanel();
+            labelMagnification = new System.Windows.Forms.Label();
+            comboBoxMagnification = new System.Windows.Forms.ComboBox();
+            checkBoxFollow = new System.Windows.Forms.CheckBox();
+            labelPeriodic = new System.Windows.Forms.Label();
+            comboBoxPeriodic = new System.Windows.Forms.ComboBox();
+            checkBoxEllipsoids = new System.Windows.Forms.CheckBox();
+            buttonFit = new System.Windows.Forms.Button();
+            buttonCopyImage = new System.Windows.Forms.Button();
+            buttonSaveImage = new System.Windows.Forms.Button();
+            labelHint = new System.Windows.Forms.Label();
+            labelInfo = new System.Windows.Forms.Label();
             panelGL.SuspendLayout();
+            flowLayoutPanelTools.SuspendLayout();
             SuspendLayout();
             //
             // panelGL
@@ -51,12 +66,140 @@
             labelUnavailable.Text = "OpenGL is not available.";
             labelUnavailable.Visible = false;
             //
+            // flowLayoutPanelTools
+            //
+            flowLayoutPanelTools.AutoSize = true;
+            flowLayoutPanelTools.Controls.Add(labelMagnification);
+            flowLayoutPanelTools.Controls.Add(comboBoxMagnification);
+            flowLayoutPanelTools.Controls.Add(checkBoxFollow);
+            flowLayoutPanelTools.Controls.Add(labelPeriodic);
+            flowLayoutPanelTools.Controls.Add(comboBoxPeriodic);
+            flowLayoutPanelTools.Controls.Add(checkBoxEllipsoids);
+            flowLayoutPanelTools.Controls.Add(buttonFit);
+            flowLayoutPanelTools.Controls.Add(buttonCopyImage);
+            flowLayoutPanelTools.Controls.Add(buttonSaveImage);
+            flowLayoutPanelTools.Dock = System.Windows.Forms.DockStyle.Top;
+            flowLayoutPanelTools.Name = "flowLayoutPanelTools";
+            flowLayoutPanelTools.Padding = new System.Windows.Forms.Padding(3);
+            flowLayoutPanelTools.TabIndex = 1;
+            //
+            // labelMagnification
+            //
+            labelMagnification.Anchor = System.Windows.Forms.AnchorStyles.Left;
+            labelMagnification.AutoSize = true;
+            labelMagnification.Name = "labelMagnification";
+            labelMagnification.TabIndex = 0;
+            labelMagnification.Text = "Displacements";
+            //
+            // comboBoxMagnification
+            //
+            comboBoxMagnification.DropDownStyle = System.Windows.Forms.ComboBoxStyle.DropDownList;
+            comboBoxMagnification.FormattingEnabled = true;
+            comboBoxMagnification.Items.AddRange(new object[] { "×1", "×2", "×5", "×10" });
+            comboBoxMagnification.Name = "comboBoxMagnification";
+            comboBoxMagnification.Size = new System.Drawing.Size(52, 23);
+            comboBoxMagnification.TabIndex = 1;
+            comboBoxMagnification.SelectedIndexChanged += comboBoxMagnification_SelectedIndexChanged;
+            //
+            // checkBoxFollow
+            //
+            checkBoxFollow.Anchor = System.Windows.Forms.AnchorStyles.Left;
+            checkBoxFollow.AutoSize = true;
+            checkBoxFollow.Checked = true;
+            checkBoxFollow.CheckState = System.Windows.Forms.CheckState.Checked;
+            checkBoxFollow.Margin = new System.Windows.Forms.Padding(9, 3, 3, 3);
+            checkBoxFollow.Name = "checkBoxFollow";
+            checkBoxFollow.TabIndex = 2;
+            checkBoxFollow.Text = "Follow centre of mass";
+            checkBoxFollow.UseVisualStyleBackColor = true;
+            checkBoxFollow.CheckedChanged += checkBoxFollow_CheckedChanged;
+            //
+            // labelPeriodic
+            //
+            labelPeriodic.Anchor = System.Windows.Forms.AnchorStyles.Left;
+            labelPeriodic.AutoSize = true;
+            labelPeriodic.Margin = new System.Windows.Forms.Padding(9, 0, 3, 0);
+            labelPeriodic.Name = "labelPeriodic";
+            labelPeriodic.TabIndex = 3;
+            labelPeriodic.Text = "Periodic images";
+            //
+            // comboBoxPeriodic
+            //
+            comboBoxPeriodic.DropDownStyle = System.Windows.Forms.ComboBoxStyle.DropDownList;
+            comboBoxPeriodic.FormattingEnabled = true;
+            comboBoxPeriodic.Items.AddRange(new object[] { "Near the lattice points", "Folded into the cell", "Continuous" });
+            comboBoxPeriodic.Name = "comboBoxPeriodic";
+            comboBoxPeriodic.Size = new System.Drawing.Size(160, 23);
+            comboBoxPeriodic.TabIndex = 4;
+            comboBoxPeriodic.SelectedIndexChanged += comboBoxPeriodic_SelectedIndexChanged;
+            //
+            // checkBoxEllipsoids
+            //
+            checkBoxEllipsoids.Anchor = System.Windows.Forms.AnchorStyles.Left;
+            checkBoxEllipsoids.AutoSize = true;
+            checkBoxEllipsoids.Margin = new System.Windows.Forms.Padding(9, 3, 3, 3);
+            checkBoxEllipsoids.Name = "checkBoxEllipsoids";
+            checkBoxEllipsoids.TabIndex = 5;
+            checkBoxEllipsoids.Text = "Ellipsoids of A and B";
+            checkBoxEllipsoids.UseVisualStyleBackColor = true;
+            checkBoxEllipsoids.CheckedChanged += checkBoxEllipsoids_CheckedChanged;
+            //
+            // buttonFit
+            //
+            buttonFit.AutoSize = true;
+            buttonFit.Margin = new System.Windows.Forms.Padding(9, 3, 3, 3);
+            buttonFit.Name = "buttonFit";
+            buttonFit.TabIndex = 6;
+            buttonFit.Text = "Fit";
+            buttonFit.UseVisualStyleBackColor = true;
+            buttonFit.Click += buttonFit_Click;
+            //
+            // buttonCopyImage
+            //
+            buttonCopyImage.AutoSize = true;
+            buttonCopyImage.Name = "buttonCopyImage";
+            buttonCopyImage.TabIndex = 7;
+            buttonCopyImage.Text = "Copy image";
+            buttonCopyImage.UseVisualStyleBackColor = true;
+            buttonCopyImage.Click += buttonCopyImage_Click;
+            //
+            // buttonSaveImage
+            //
+            buttonSaveImage.AutoSize = true;
+            buttonSaveImage.Name = "buttonSaveImage";
+            buttonSaveImage.TabIndex = 8;
+            buttonSaveImage.Text = "Save image…";
+            buttonSaveImage.UseVisualStyleBackColor = true;
+            buttonSaveImage.Click += buttonSaveImage_Click;
+            //
+            // labelHint
+            //
+            labelHint.AutoSize = true;
+            labelHint.Dock = System.Windows.Forms.DockStyle.Top;
+            labelHint.Name = "labelHint";
+            labelHint.Padding = new System.Windows.Forms.Padding(6, 0, 6, 3);
+            labelHint.TabIndex = 2;
+            labelHint.Text = "Double-click an atom: A    Shift + double-click: B    (left drag: rotate, middle drag: move, right drag or wheel: zoom)";
+            //
+            // labelInfo
+            //
+            labelInfo.AutoSize = true;
+            labelInfo.Dock = System.Windows.Forms.DockStyle.Bottom;
+            labelInfo.Name = "labelInfo";
+            labelInfo.Padding = new System.Windows.Forms.Padding(6, 3, 6, 3);
+            labelInfo.TabIndex = 3;
+            labelInfo.Text = "info";
+            //
             // FormMDViewer
             //
             AutoScaleDimensions = new System.Drawing.SizeF(96F, 96F);
             AutoScaleMode = System.Windows.Forms.AutoScaleMode.Dpi;
-            ClientSize = new System.Drawing.Size(624, 601);
+            //ClientSize = new System.Drawing.Size(624, 601); // 261217Cl 変更前 (V1b)
+            ClientSize = new System.Drawing.Size(760, 680);
             Controls.Add(panelGL);
+            Controls.Add(labelInfo);
+            Controls.Add(labelHint);
+            Controls.Add(flowLayoutPanelTools);
             Name = "FormMDViewer";
             ShowIcon = false;
             StartPosition = System.Windows.Forms.FormStartPosition.Manual;
@@ -67,12 +210,27 @@
             VisibleChanged += FormMDViewer_VisibleChanged;
             Resize += FormMDViewer_Resize;
             panelGL.ResumeLayout(false);
+            flowLayoutPanelTools.ResumeLayout(false);
+            flowLayoutPanelTools.PerformLayout();
             ResumeLayout(false);
+            PerformLayout();
         }
 
         #endregion
 
         private System.Windows.Forms.Panel panelGL;
         private System.Windows.Forms.Label labelUnavailable;
+        private System.Windows.Forms.FlowLayoutPanel flowLayoutPanelTools;
+        private System.Windows.Forms.Label labelMagnification;
+        private System.Windows.Forms.ComboBox comboBoxMagnification;
+        private System.Windows.Forms.CheckBox checkBoxFollow;
+        private System.Windows.Forms.Label labelPeriodic;
+        private System.Windows.Forms.ComboBox comboBoxPeriodic;
+        private System.Windows.Forms.CheckBox checkBoxEllipsoids;
+        private System.Windows.Forms.Button buttonFit;
+        private System.Windows.Forms.Button buttonCopyImage;
+        private System.Windows.Forms.Button buttonSaveImage;
+        private System.Windows.Forms.Label labelHint;
+        private System.Windows.Forms.Label labelInfo;
     }
 }

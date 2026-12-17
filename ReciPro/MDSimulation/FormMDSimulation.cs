@@ -19,26 +19,34 @@ namespace ReciPro.MDSimulation;
 /// (既定は直近 50 構造標本の移動窓の複素平均の強度。累積に切り替えられる。どちらも区間をまたがず、間引きの前に全標本から求める)。
 /// 区間の境目・欠測で線を切るため、線の切れ目ごとに別の Profile にする (GraphControl は NaN を除いて前後をつなぐ。D314・P261)。× は隠すだけ (隠れている間は計算を一時停止する。Controller)。
 /// I55 の直し: 横軸は 4 枚とも 0〜いまの時刻 (データの範囲から自動で決めさせない。D322・P274)、マウスの操作 (対数軸など) は止め、軸の名前を出す (P275)。圧力は MPa (P282)。
-/// 原子の ID は書き出し (extxyz・JSON の pairIds) と同じ 1 始まりで示す (D328・P291)</summary>
+/// 原子の ID は書き出し (extxyz・JSON の pairIds) と同じ 1 始まりで示す (D328・P291)。
+/// 261217Cl 追加 (V1b、codex2 I56-D D338・D344〜D347・I56-P P292・P303〜P308): 選んだ対 (表示) と統計の対 (開始の時点で固定) を分けて示す (実験の条件は Controller から読み、複製を持たない)。
+/// 区間の推定値 (統計の区間ごとに 1 組 = 確定した最新版か、同じ区間のより先まで観測した途中の結果) を、グラフに平均と ±1 SE の線で、状態の欄に値 ± SE と状態で示す
+/// (平衡化の区間には出さない。グラフの終わりより先まで集計した結果は線にしない。SE を広げて見せない)。膨張率 ā_high/ā_low − 1 の SE は比の誤差伝播 (独立の近似)。
+/// 延長の釦は段階で文言を替え、加熱・延長の要求の結果が届くまで両方を止める</summary>
 internal partial class FormMDSimulation : FormBase
 {
     const int ReflectionWindow = 50;
     readonly MDViewerController controller;
     readonly StandardHeatingPlan plan;
-    readonly ObservationPlan observation;
+    //readonly ObservationPlan observation; // 261217Cl 変更前 (V1b: 対は Controller から)
     readonly List<PlotPoint> work = [];
     double? lowLatticeConstantA;
+    SessionSnapshot? shownSnapshot; // 261217Cl 追加 (V1b): 釦の状態の再計算に使う最後の Snapshot
 
     /// <summary>261217Cl 追加</summary>
-    public FormMDSimulation(MDViewerController controller, StandardHeatingPlan plan, ObservationPlan observation)
+    //public FormMDSimulation(MDViewerController controller, StandardHeatingPlan plan, ObservationPlan observation) // 261217Cl 変更前 (V1b)
+    public FormMDSimulation(MDViewerController controller, StandardHeatingPlan plan)
     {
         InitializeComponent();
-        (this.controller, this.plan, this.observation) = (controller, plan, observation);
-        comboBoxMagnification.SelectedIndex = 1; // ×2
+        //(this.controller, this.plan, this.observation) = (controller, plan, observation); // 261217Cl 変更前 (V1b)
+        (this.controller, this.plan) = (controller, plan);
+        //comboBoxMagnification.SelectedIndex = 1; // ×2 // 261217Cl 変更前 (V1b: 3D の窓へ)
         comboBoxReflections.SelectedIndex = 0; // 移動窓
-        labelPlan.Text = $"Ar (Lennard-Jones), {plan.AtomCount} atoms (FCC {plan.CellsPerEdge}×{plan.CellsPerEdge}×{plan.CellsPerEdge}), "
-            + $"T = {plan.LowTemperatureK:F1} K → {plan.HighTemperatureK:F1} K, P = {plan.PressureEvPerA3 * MPa:F2} MPa, Δt = {plan.TimeStepFs:F2} fs, "
-            + $"atoms A–B = {observation.PairA + 1}–{observation.PairB + 1} (IDs from 1, as in the exported files)";
+        //labelPlan.Text = $"Ar (Lennard-Jones), {plan.AtomCount} atoms (FCC {plan.CellsPerEdge}×{plan.CellsPerEdge}×{plan.CellsPerEdge}), "
+        //    + $"T = {plan.LowTemperatureK:F1} K → {plan.HighTemperatureK:F1} K, P = {plan.PressureEvPerA3 * MPa:F2} MPa, Δt = {plan.TimeStepFs:F2} fs, "
+        //    + $"atoms A–B = {observation.PairA + 1}–{observation.PairB + 1} (IDs from 1, as in the exported files)"; // 261217Cl 変更前 (V1b: UpdatePlan)
+        UpdatePlan();
         SetGraph(graphControlTemperature, "Temperature (grey: target)", "T (K)");
         SetGraph(graphControlLattice, "Lattice constant a = ∛V / nc (green: low-temperature ā)", "a (Å)");
         SetGraph(graphControlRms, "RMS displacement from the lattice points", "RMS (Å)");
@@ -47,6 +55,20 @@ internal partial class FormMDSimulation : FormBase
     }
 
     const double MPa = PhysicalConstants.EvPerA3ToGPa * 1000;
+
+    /// <summary>261217Cl 追加 (V1b、D338・P292): 計画の欄 (統計の対は、実験の間は開始の時点で固定、実験が無ければ次の開始で固定する対 = いまの選択)</summary>
+    public void UpdatePlan()
+    {
+        var (a, b) = controller.StatisticsPair;
+        var pair = controller.StatisticsPairFixed ? $"statistics pair #{a + 1}–#{b + 1} (fixed at Start)" : $"statistics pair at Start: #{a + 1}–#{b + 1} (the selected pair)";
+        labelPlan.Text = $"Ar (Lennard-Jones), {plan.AtomCount} atoms (FCC {plan.CellsPerEdge}×{plan.CellsPerEdge}×{plan.CellsPerEdge}), "
+            + $"T = {plan.LowTemperatureK:F1} K → {plan.HighTemperatureK:F1} K, P = {plan.PressureEvPerA3 * MPa:F2} MPa, Δt = {plan.TimeStepFs:F2} fs, "
+            + $"{pair}. Atom IDs from 1, as in the exported files.";
+    }
+
+    /// <summary>261217Cl 追加 (V1b、D338・P292・P293): 選んだ対の瞬間の距離 (いまのセルの最小像。3D の表示に依らない)</summary>
+    string SelectionLine(StructuralSample sample) =>
+        $"Selected A #{controller.SelectedA + 1} – B #{controller.SelectedB + 1}: {sample.SelectedDistanceA:F3} Å now (minimum image; not changed by the 3D display)";
 
     static void SetGraph(GraphControl g, string title, string axisY)
     {
@@ -61,8 +83,9 @@ internal partial class FormMDSimulation : FormBase
     public void ShowInitial(StructuralSample sample)
     {
         labelStatus.Text = "Ready. Press Start to run the standard heating experiment.";
-        labelValues.Text = $"Step 0 (static FCC, a = {plan.LatticeConstantA:F4} Å)\r\n"
-            + $"distance A–B = {sample.SelectedDistanceA:F3} Å";
+        //labelValues.Text = $"Step 0 (static FCC, a = {plan.LatticeConstantA:F4} Å)\r\n"
+        //    + $"distance A–B = {sample.SelectedDistanceA:F3} Å"; // 261217Cl 変更前 (V1b)
+        labelValues.Text = $"Step 0 (static FCC, a = {plan.LatticeConstantA:F4} Å)\r\n" + SelectionLine(sample);
         UpdateButtons(null);
     }
 
@@ -77,8 +100,10 @@ internal partial class FormMDSimulation : FormBase
             + $"T = {frame.TemperatureK:F1} K{targetT}   P = {pressure}{targetP}\r\n"
             + $"a = {frame.LatticeConstantA:F4} Å{strain}\r\n"
             + $"K/N = {frame.KineticPerAtomEv * 1000:F2} meV   U/N = {frame.PotentialPerAtomEv * 1000:F2} meV\r\n"
-            + $"RMS from the lattice points = {Math.Sqrt(sample.MeanSquaredDisplacementA2):F3} Å   distance A–B = {sample.SelectedDistanceA:F3} Å"
-            + $"   (3D displacements ×{controller.Magnification:0}, display only)";
+            //+ $"RMS from the lattice points = {Math.Sqrt(sample.MeanSquaredDisplacementA2):F3} Å   distance A–B = {sample.SelectedDistanceA:F3} Å"
+            //+ $"   (3D displacements ×{controller.Magnification:0}, display only)"; // 261217Cl 変更前 (V1b)
+            + $"RMS from the lattice points = {Math.Sqrt(sample.MeanSquaredDisplacementA2):F3} Å   (3D: displacements ×{controller.Magnification:0}, display only)\r\n"
+            + SelectionLine(sample);
     }
     #endregion
 
@@ -91,14 +116,96 @@ internal partial class FormMDSimulation : FormBase
         if (s.TimelineThroughStep != s.LastObservedStep) status += $"   graphs through step {s.TimelineThroughStep?.ToString("N0") ?? "—"}"; // 転記の失敗 (D331・P279)
         if (s.Progress?.HeatRequestedAtStep is { } requested && s.Progress?.HeatAppliedAtStep is null) status += $"   heating requested at step {requested:N0}";
         if (s.Progress?.HeatAppliedAtStep is { } applied) status += $"   heated at step {applied:N0}";
-        if (lowLatticeConstantA is { } low) status += $"\r\nLow-temperature ā = {low:F4} Å (green frame and line)";
-        if (s.CompletedResults.LastOrDefault(r => r.Segment == RunSegment.HighStatistics)?.Statistics.LatticeConstantA.Value is { } high)
-            status += $"   high-temperature ā = {high:F4} Å";
-        if (s.Commands.LastOrDefault() is { Accepted: false } rejected) status += $"\r\nRejected: {rejected.Kind} ({rejected.RejectedReason})";
+        //if (lowLatticeConstantA is { } low) status += $"\r\nLow-temperature ā = {low:F4} Å (green frame and line)";
+        //if (s.CompletedResults.LastOrDefault(r => r.Segment == RunSegment.HighStatistics)?.Statistics.LatticeConstantA.Value is { } high)
+        //    status += $"   high-temperature ā = {high:F4} Å"; // 261217Cl 変更前 (I57-P P316: 確定した版の出典を添える)
+        var lowDone = s.CompletedResults.LastOrDefault(r => r.Segment == RunSegment.LowStatistics);
+        var highDone = s.CompletedResults.LastOrDefault(r => r.Segment == RunSegment.HighStatistics);
+        if (lowLatticeConstantA is { } low && lowDone is not null)
+            status += $"\r\nLast completed low-T ā = {low:F4} Å (v{lowDone.Version}, through step {lowDone.ThroughStep:N0}; green frame{(lowDone.ThroughStep <= (s.TimelineThroughStep ?? 0) ? " and line" : "")}, strain reference)"; // 線はグラフの範囲内だけ (I57-D D366)
+        if (highDone?.Statistics.LatticeConstantA.Value is { } high)
+            status += $"   last completed high-T ā = {high:F4} Å (v{highDone.Version}, through step {highDone.ThroughStep:N0})";
+        // 261217Cl 追加 (V1b、D347・P308): 加熱待ちの案内と、最後に受理した延長
+        //if (s.Progress?.Phase == HeatingPhase.AwaitingHeating && s.Progress is { } waiting) // 261217Cl 変更前 (I57-P P317: 失敗した実験に加熱を勧めない)
+        if (s.Progress is { Phase: HeatingPhase.AwaitingHeating } waiting && s.State is SessionState.Waiting or SessionState.Paused)
+            status += $"\r\nLow-temperature statistics complete at step {waiting.Step:N0}. Heat now, or continue at the same temperature to step {waiting.SegmentEndStep + controller.ExtensionSteps:N0}.";
+        if (s.Commands.LastOrDefault(c => c is { Kind: SessionCommandKind.Extend, Accepted: true }) is { } extended)
+            status += $"\r\nExtended the {(extended.Segment == RunSegment.LowStatistics ? "low" : "high")}-temperature statistics: end step {extended.OldEndStep:N0} → {extended.NewEndStep:N0}"
+                //+ (s.State == SessionState.Paused ? " (paused; press Resume to continue)" : ""); // 261217Cl 変更前 (I57-P P317: 過去の延長に今の一時停止を付けない)
+                + (s.State == SessionState.Paused && s.Progress is { } now && now.Segment == extended.Segment && now.SegmentBaseStep == extended.BaseStep
+                    && now.SegmentEndStep == extended.NewEndStep && now.Step < extended.NewEndStep ? " (paused; press Resume to continue)" : "");
+        status += IntervalText(s); // 261217Cl 追加 (V1b、P303〜P306)
+        //if (s.Commands.LastOrDefault() is { Accepted: false } rejected) status += $"\r\nRejected: {rejected.Kind} ({rejected.RejectedReason})"; // 261217Cl 変更前 (I57-D D361)
+        // 待っていた加熱・延長の却下は、後の別の操作の記録に隠れないよう Controller が番号で拾ったものを出す
+        if ((controller.RejectedRequest ?? (s.Commands.LastOrDefault() is { Accepted: false } last ? last : null)) is { } rejected)
+            status += $"\r\nRejected: {rejected.Kind} ({rejected.RejectedReason})";
         if (s.Failure is { } f) status += $"\r\nFailed: {f.Kind} {f.StepFailure?.ToString() ?? f.Exception?.Message ?? ""}";
         labelStatus.Text = status;
+        shownSnapshot = s; // 261217Cl 追加 (V1b)
         UpdateButtons(s);
         UpdateGraphs(s);
+    }
+
+    /// <summary>261217Cl 追加 (V1b): 要求の後に釦の状態だけを直ちに直す (加熱・延長を二重に押させない)</summary>
+    public void RefreshButtons() => UpdateButtons(shownSnapshot);
+
+    /// <summary>261217Cl 追加 (V1b、D344・P307): 統計の区間ごとに 1 つ (確定した最新版か、同じ区間のより先まで観測した途中の結果)。区間の順</summary>
+    static List<IntervalResult> LatestIntervals(SessionSnapshot s)
+    {
+        var map = new Dictionary<(RunSegment, long), IntervalResult>();
+        foreach (var r in s.CompletedResults)
+            if (r.Segment is RunSegment.LowStatistics or RunSegment.HighStatistics) map[(r.Segment, r.BaseStep)] = r; // 後の版が上書き
+        if (s.Current is { Segment: RunSegment.LowStatistics or RunSegment.HighStatistics } c
+            && (!map.TryGetValue((c.Segment, c.BaseStep), out var v) || c.ThroughStep > v.ThroughStep))
+            map[(c.Segment, c.BaseStep)] = c;
+        return [.. map.Values.OrderBy(r => r.BaseStep)];
+    }
+
+    /// <summary>261217Cl 追加 (V1b、P303・P305): 推定値の文字 (状態ごと。SE を出せなければ平均だけ。SE が区間の終わりより前までなら、その歩を添える)</summary>
+    static string Format(Estimate e, string format, string unit, long throughStep)
+    {
+        if (e.Value is not { } v || e.Status == EstimateStatus.Unavailable) return "—";
+        var u = unit.Length > 0 ? " " + unit : "";
+        if (e.StandardError is not { } se || e.Status == EstimateStatus.MeanOnly) return $"{v.ToString(format)}{u} (mean only)";
+        var state = e.Status == EstimateStatus.StabilityCriterionMet ? "SE criterion met" : "provisional";
+        var through = e.SeThroughStep < throughStep ? $", SE through step {e.SeThroughStep:N0}" : "";
+        return $"{v.ToString(format)} ± {se.ToString(format)}{u} ({state}{through})";
+    }
+
+    /// <summary>261217Cl 追加 (V1b、P303〜P306): 低温・高温の区間の推定値と、平均の格子定数の変化 (比の誤差伝播。独立の近似)</summary>
+    static string IntervalText(SessionSnapshot s)
+    {
+        var text = "";
+        foreach (var r in LatestIntervals(s))
+        {
+            var name = r.Segment == RunSegment.LowStatistics ? "Low T" : "High T";
+            var version = r.Version is { } v ? $"v{v}" : "collecting";
+            var st = r.Statistics;
+            text += $"\r\n{name} interval ({version}, steps {r.BaseStep + 1:N0}–{r.ThroughStep:N0}): T = {Format(st.TemperatureK, "F2", "K", r.ThroughStep)} · "
+                + $"ā = {Format(st.LatticeConstantA, "F4", "Å", r.ThroughStep)} · R₂₂₂ = {Format(st.R222, "F3", "", r.ThroughStep)}";
+            // 261217Cl 追加 (I57-P P316): 延長で集め直している区間は、確定した前の版 (緑の枠・楕円体・変化の出典) を添える
+            if (r.Version is null && s.CompletedResults.LastOrDefault(c => c.Segment == r.Segment && c.BaseStep == r.BaseStep) is { } done)
+                text += $" — last completed {name} v{done.Version} through step {done.ThroughStep:N0}";
+        }
+        // 確定した最新版どうしで比べる
+        var lowDone = s.CompletedResults.LastOrDefault(r => r.Segment == RunSegment.LowStatistics); // 261217Cl 変更 (I57-P P316: 版を名前に出す)
+        var highDone = s.CompletedResults.LastOrDefault(r => r.Segment == RunSegment.HighStatistics);
+        var low = lowDone?.Statistics.LatticeConstantA;
+        var high = highDone?.Statistics.LatticeConstantA;
+        if (low is { Value: { } aL } el && high is { Value: { } aH } eh && aL > 0)
+        {
+            var ratio = aH / aL;
+            //var change = $"\r\nChange of the mean lattice constant, low → high: {100 * (ratio - 1):+0.000;-0.000} %"; // 261217Cl 変更前 (I57-P P316)
+            var change = $"\r\nChange of the completed means (low v{lowDone!.Version} → high v{highDone!.Version}): {100 * (ratio - 1):+0.000;-0.000} %";
+            if (el.StandardError is { } sL && eh.StandardError is { } sH && el.Status >= EstimateStatus.Provisional && eh.Status >= EstimateStatus.Provisional)
+            {
+                var se = ratio * Math.Sqrt(Math.Pow(sH / aH, 2) + Math.Pow(sL / aL, 2));
+                var state = el.Status == EstimateStatus.StabilityCriterionMet && eh.Status == EstimateStatus.StabilityCriterionMet ? "SE criterion met" : "provisional";
+                change += $" ± {100 * se:0.000} % ({state}; approx. SE assuming independent intervals)";
+            }
+            text += change;
+        }
+        return text;
     }
 
     void UpdateButtons(SessionSnapshot? s)
@@ -108,7 +215,22 @@ internal partial class FormMDSimulation : FormBase
         buttonStart.Enabled = !controller.HasSession && !controller.Resetting && !failed;
         buttonPause.Enabled = has && s?.State == SessionState.Running;
         buttonResume.Enabled = has && s?.State == SessionState.Paused;
-        buttonHeat.Enabled = has && s?.State is SessionState.Waiting or SessionState.Paused && s?.Progress?.Phase == HeatingPhase.AwaitingHeating; // Faulted では押せない (D327・P279)
+        //buttonHeat.Enabled = has && s?.State is SessionState.Waiting or SessionState.Paused && s?.Progress?.Phase == HeatingPhase.AwaitingHeating; // Faulted では押せない (D327・P279) // 261217Cl 変更前 (V1b)
+        var pending = controller.RequestPending; // 261217Cl 追加 (V1b、D347): 加熱・延長の結果を待つ間は両方を止める
+        buttonHeat.Enabled = has && !pending && s?.State is SessionState.Waiting or SessionState.Paused && s?.Progress?.Phase == HeatingPhase.AwaitingHeating; // Faulted では押せない (D327・P279)
+        // 261217Cl 追加 (V1b、D347・P308): 延長 (統計の区間で、計算が生きているとき)。文言は段階で替える
+        var phase = s?.Progress?.Phase;
+        var steps = $"(+{controller.ExtensionSteps:N0} steps)";
+        buttonExtend.Text = phase switch
+        {
+            HeatingPhase.LowStatistics => $"Extend low-T statistics {steps}",
+            HeatingPhase.AwaitingHeating => $"Continue at low T {steps}",
+            HeatingPhase.HighStatistics => $"Extend high-T statistics {steps}",
+            HeatingPhase.Completed => $"Continue at high T {steps}",
+            _ => $"Extend {steps}",
+        };
+        buttonExtend.Enabled = has && !pending && s?.State is SessionState.Running or SessionState.Paused or SessionState.Waiting
+            && phase is HeatingPhase.LowStatistics or HeatingPhase.AwaitingHeating or HeatingPhase.HighStatistics or HeatingPhase.Completed;
         buttonReset.Enabled = controller.HasSession && !controller.Resetting || failed;
     }
 
@@ -131,7 +253,8 @@ internal partial class FormMDSimulation : FormBase
         var tT = thermo.Select(x => Ps(x.Sample.Step)).ToArray();
         var kT = thermo.Select(x => Key(x.Segment, x.SegmentBaseStep)).ToArray();
         var temperature = new List<Profile>();
-        double? heat = s.Progress?.HeatAppliedAtStep is { } applied ? Ps(applied) : null;
+        //double? heat = s.Progress?.HeatAppliedAtStep is { } applied ? Ps(applied) : null; // 261217Cl 変更前 (I57-P P315: グラフの範囲の先の印は描かない)
+        double? heat = s.Progress?.HeatAppliedAtStep is { } applied && applied <= (s.TimelineThroughStep ?? 0) ? Ps(applied) : null;
         AddLine(temperature, 0, heat ?? end, plan.LowTemperatureK, Color.Gray);
         if (heat is { } h)
         {
@@ -139,17 +262,24 @@ internal partial class FormMDSimulation : FormBase
             temperature.Add(new Profile([new PointD(h, plan.LowTemperatureK), new PointD(h, plan.HighTemperatureK)], Color.Gray)); // 加熱の確定した歩の印 (P284)
         }
         AddSeries(temperature, tT, thermo.Select(x => x.Sample.TemperatureK).ToArray(), kT, end, graphControlTemperature, Color.Firebrick);
+        var intervals = controller.ShowIntervalEstimates ? LatestIntervals(s).Where(r => r.ThroughStep <= (s.TimelineThroughStep ?? 0)).ToList() : []; // 261217Cl 追加 (V1b、P309)
+        AddEstimates(temperature, intervals, r => r.Statistics.TemperatureK, Ps, Color.Black, withSe: true); // 261217Cl 追加 (V1b)
         Show(graphControlTemperature, temperature, end);
 
         var lattice = new List<Profile>();
-        if (lowLatticeConstantA is { } low) AddLine(lattice, 0, end, low, Color.SeaGreen);
+        //if (lowLatticeConstantA is { } low) AddLine(lattice, 0, end, low, Color.SeaGreen); // 261217Cl 変更前 (I57-P P315)
+        // 緑の線は、確定した最新の低温の版がグラフの範囲 (TimelineThroughStep) に収まるときだけ (転記の失敗で標本が欠けたグラフに、先の標本の平均を重ねない。古い版へは戻らない)
+        if (lowLatticeConstantA is { } low && s.CompletedResults.LastOrDefault(r => r.Segment == RunSegment.LowStatistics) is { } lowDone && lowDone.ThroughStep <= (s.TimelineThroughStep ?? 0))
+            AddLine(lattice, 0, end, low, Color.SeaGreen);
         AddSeries(lattice, tT, thermo.Select(x => x.Sample.LatticeConstantA).ToArray(), kT, end, graphControlLattice, Color.Navy);
+        AddEstimates(lattice, intervals, r => r.Statistics.LatticeConstantA, Ps, Color.Black, withSe: true); // 261217Cl 追加 (V1b)
         Show(graphControlLattice, lattice, end, zoomY: true); // 1 % の伸びが見えるよう、縦軸は値の範囲に合わせる (0 から始めない。I54-D D314)
 
         var tS = structural.Select(x => Ps(x.Sample.Step)).ToArray();
         var kS = structural.Select(x => Key(x.Segment, x.SegmentBaseStep)).ToArray();
         var rms = new List<Profile>();
         AddSeries(rms, tS, structural.Select(x => Math.Sqrt(x.Sample.MeanSquaredDisplacementA2)).ToArray(), kS, end, graphControlRms, Color.DarkOrange);
+        AddEstimates(rms, intervals, r => r.Statistics.RmsDisplacementA, Ps, Color.Black, withSe: true); // 261217Cl 追加 (V1b): 区間の √⟨M⟩ (瞬間の RMS の平均ではない。P304)
         Show(graphControlRms, rms, end);
 
         var reflections = new List<Profile>();
@@ -160,6 +290,10 @@ internal partial class FormMDSimulation : FormBase
             else TimelineMath.MovingIntensity(structural, amplitude, ReflectionWindow, r);
             AddSeries(reflections, tS, r, kS, end, graphControlReflections, color);
         }
+        // 261217Cl 追加 (V1b、P304): 区間の |⟨S⟩|² (3 本とも平均の線、SE の線は R₂₂₂ だけ。混み合わせない)
+        AddEstimates(reflections, intervals, r => r.Statistics.R111, Ps, Color.DarkBlue, withSe: false);
+        AddEstimates(reflections, intervals, r => r.Statistics.R222, Ps, Color.DarkRed, withSe: true);
+        AddEstimates(reflections, intervals, r => r.Statistics.R200, Ps, Color.DarkGreen, withSe: false);
         Show(graphControlReflections, reflections, end);
     }
 
@@ -182,6 +316,24 @@ internal partial class FormMDSimulation : FormBase
             p.Pt.Add(new PointD(q.X, q.Y));
         }
         if (p is { Pt.Count: > 0 }) profiles.Add(p);
+    }
+
+    /// <summary>261217Cl 追加 (V1b、P304・D345): 区間ごとに、区間の時間 (b, 観測の終わり] の平均の線と ±1 SE の線 (SE が無ければ平均だけ。取得不能なら出さない)</summary>
+    static void AddEstimates(List<Profile> profiles, List<IntervalResult> intervals, Func<IntervalResult, Estimate> select, Func<long, double> ps, Color color, bool withSe)
+    {
+        foreach (var r in intervals)
+        {
+            var e = select(r);
+            if (e.Value is not { } v || !double.IsFinite(v) || e.Status == EstimateStatus.Unavailable) continue;
+            var (x0, x1) = (ps(r.BaseStep), ps(r.ThroughStep));
+            AddLine(profiles, x0, x1, v, color);
+            if (withSe && e.StandardError is { } se && double.IsFinite(se) && e.Status != EstimateStatus.MeanOnly)
+            {
+                var light = Color.FromArgb(Math.Min(255, color.R + 120), Math.Min(255, color.G + 120), Math.Min(255, color.B + 120));
+                AddLine(profiles, x0, x1, v - se, light);
+                AddLine(profiles, x0, x1, v + se, light);
+            }
+        }
     }
 
     static void AddLine(List<Profile> profiles, double x0, double x1, double y, Color color)
@@ -220,6 +372,7 @@ internal partial class FormMDSimulation : FormBase
     public void ClearRun()
     {
         lowLatticeConstantA = null;
+        shownSnapshot = null; // 261217Cl 追加 (V1b)
         foreach (var g in Graphs) g.ClearProfile();
         UpdateButtons(null);
     }
@@ -245,8 +398,12 @@ internal partial class FormMDSimulation : FormBase
 
     void buttonShow3D_Click(object? sender, EventArgs e) => controller.ShowViewer();
 
-    void comboBoxMagnification_SelectedIndexChanged(object? sender, EventArgs e) =>
-        controller.SetMagnification(comboBoxMagnification.SelectedIndex switch { 0 => 1, 2 => 5, 3 => 10, _ => 2 });
+    //void comboBoxMagnification_SelectedIndexChanged(object? sender, EventArgs e) =>
+    //    controller.SetMagnification(comboBoxMagnification.SelectedIndex switch { 0 => 1, 2 => 5, 3 => 10, _ => 2 }); // 261217Cl 変更前 (V1b: 3D の窓へ)
+
+    void buttonExtend_Click(object? sender, EventArgs e) => controller.Extend(); // 261217Cl 追加 (V1b)
+
+    void checkBoxEstimates_CheckedChanged(object? sender, EventArgs e) => controller?.SetIntervalEstimates(checkBoxEstimates.Checked); // 261217Cl 追加 (V1b)
 
     void comboBoxReflections_SelectedIndexChanged(object? sender, EventArgs e) => controller.SetCumulativeReflections(comboBoxReflections.SelectedIndex == 1);
 

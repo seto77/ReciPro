@@ -8,17 +8,20 @@ namespace ReciPro.Atomistics.Tests.Execution;
 /// 倍率は重心の漂いと一様な伸縮を増幅しない・像の変化で跳ばない・標本 (RMS・距離) は倍率に依らない・三斜のセルでも直接の式と一致</summary>
 public class DisplayCoordinatesTests
 {
-    static readonly double[] Magnifications = [1, 2, 5, 10];
+    //static readonly double[] Magnifications = [1, 2, 5, 10]; // 261217Cl 変更前 (I57-P P324: 整数でない倍率も)
+    static readonly double[] Magnifications = [1, 1.5, 2, 5, 10];
 
     sealed record Result(double[] X, double[] Y, double[] Z, StructuralSample Sample);
 
-    static Result Run(DisplayCoordinates d, Cell cell, Vec3d[] r, Int3[] image, double m)
+    //static Result Run(DisplayCoordinates d, Cell cell, Vec3d[] r, Int3[] image, double m) // 261217Cl 変更前 (V1b)
+    static Result Run(DisplayCoordinates d, Cell cell, Vec3d[] r, Int3[] image, double m, PeriodicDisplay periodic = PeriodicDisplay.Continuous, bool follow = false)
     {
         var n = r.Length;
         var (x, y, z) = (r.Select(v => v.X).ToArray(), r.Select(v => v.Y).ToArray(), r.Select(v => v.Z).ToArray());
         var (ix, iy, iz) = (image.Select(v => v.X).ToArray(), image.Select(v => v.Y).ToArray(), image.Select(v => v.Z).ToArray());
         var (ox, oy, oz) = (new double[n], new double[n], new double[n]);
-        var sample = d.Compute(1, cell, x, y, z, ix, iy, iz, m, ox, oy, oz);
+        //var sample = d.Compute(1, cell, x, y, z, ix, iy, iz, m, ox, oy, oz); // 261217Cl 変更前 (V1b)
+        var sample = d.Compute(1, cell, x, y, z, ix, iy, iz, m, ox, oy, oz, periodic, follow);
         return new Result(ox, oy, oz, sample);
     }
 
@@ -217,5 +220,140 @@ public class DisplayCoordinatesTests
         var plan = new StandardHeatingPlan(cellsPerEdge: 3);
         Assert.Throws<ArgumentException>(() => DisplayCoordinates.ForPlan(plan, new ObservationPlan(2)));
         Assert.Equal(108, DisplayCoordinates.ForPlan(plan, new ObservationPlan(3)).AtomCount);
+    }
+    static readonly PeriodicDisplay[] Modes = [PeriodicDisplay.NearLatticePoint, PeriodicDisplay.InCell, PeriodicDisplay.Continuous];
+
+    /// <summary>261217Cl 追加 (V1b、d2 §4.3): 三斜のセル・質量の違い・格子点から 1 周期以上ずれた原子 (原子 3 の x は d′ ≈ 1.05) で、3 つの周期像と重心の追従が直接の式と一致。
+    /// e = d′ − n (n = いまのセルの最小像の番号。連続・InCell は e = d′)、表示の分率 f = s⁰ + [b] + m·e、InCell は f を [0, 1) へ</summary>
+    [Fact]
+    public void AllModes_MatchTheDirectFormula()
+    {
+        var h = Matrix3d.FromColumns(new(9.7, 0, 0), new(1.9, 10.4, 0), new(-1.3, 2.2, 11.1));
+        var cell = Cell.Create(h);
+        Vec3d[] reference = [new(0.1, 0.2, 0.3), new(0.6, 0.15, 0.8), new(0.4, 0.7, 0.05), new(0.9, -0.6, 0.45)];
+        double[] masses = [12, 40, 28, 7];
+        var d = new DisplayCoordinates(reference, masses, 1, 0, 2);
+        Vec3d[] fractional = [new(0.13, 0.18, 0.33), new(0.57, 0.19, 0.76), new(0.42, 0.66, 0.02), new(0.95, 0.38, 0.47)];
+        Int3[] image = [new(0, 0, 0), new(0, 0, 0), new(1, 0, -1), new(1, -1, 0)];
+        var r = fractional.Select(s => cell.ToCartesian(s)).ToArray();
+        var unwrapped = fractional.Select((s, i) => s + new Vec3d(image[i].X, image[i].Y, image[i].Z)).ToArray();
+        var total = masses.Sum();
+        var b = Enumerable.Range(0, 4).Select(i => masses[i] / total * (unwrapped[i] - reference[i])).Aggregate((p, q) => p + q);
+        static double Wrap(double f) => f - Math.Floor(f);
+        var shifted = 0;
+        foreach (var mode in Modes)
+            foreach (var follow in new[] { false, true })
+                foreach (var m in Magnifications)
+                {
+                    var result = Run(d, cell, r, image, m, mode, follow);
+                    for (var i = 0; i < 4; i++)
+                    {
+                        var dp = unwrapped[i] - reference[i] - b;
+                        var near = cell.NearestImage(dp).ImageShift.AsVec3d;
+                        if (mode == PeriodicDisplay.NearLatticePoint && near != Vec3d.Zero) shifted++;
+                        var e = mode == PeriodicDisplay.NearLatticePoint ? dp - near : dp; // InCell は連続の位置を最後に折り返す (I56-D D340)
+                        var f = reference[i] + (follow ? Vec3d.Zero : b) + m * e;
+                        if (mode == PeriodicDisplay.InCell) f = new Vec3d(Wrap(f.X), Wrap(f.Y), Wrap(f.Z));
+                        var expected = h * f;
+                        Close(expected.X, result.X[i], 1e-12);
+                        Close(expected.Y, result.Y[i], 1e-12);
+                        Close(expected.Z, result.Z[i], 1e-12);
+                    }
+                    Assert.Equal(Run(d, cell, r, image, 1).Sample, result.Sample); // 標本は表示に依らない
+                }
+        Assert.True(shifted > 0, "the fixture must have an atom more than half a period from its site");
+    }
+
+    /// <summary>261217Cl 追加 (V1b): I54-P の 1 軸の例で、重心の追従 (×2 は 10·(0.9 + 0.16) = 10.6、10·(0.1 − 0.16) = −0.6) と InCell (−0.6 → 9.4)</summary>
+    [Fact]
+    public void OneAxisExample_FollowAndInCell()
+    {
+        var cell = Cell.Create(Matrix3d.Diagonal(10, 10, 10));
+        var d = Equal([new(0.9, 0, 0), new(0.1, 0, 0)]);
+        Vec3d[] r = [new(0.2, 0, 0), new(0.6, 0, 0)];
+        Int3[] image = [new(1, 0, 0), new(0, 0, 0)];
+        var follow = Run(d, cell, r, image, 2, PeriodicDisplay.NearLatticePoint, follow: true);
+        Close(10.6, follow.X[0]);
+        Close(-0.6, follow.X[1]);
+        var inCell = Run(d, cell, r, image, 2, PeriodicDisplay.InCell, follow: true);
+        Close(0.6, inCell.X[0]); // 1.06 → 0.06
+        Close(9.4, inCell.X[1]); // −0.06 → 0.94
+        var plain = Run(d, cell, r, image, 2, PeriodicDisplay.InCell);
+        Close(1.0, plain.X[0]); // 11.0 → 1.0
+        Close(9.8, plain.X[1]); // −0.2 → 9.8
+        Assert.All(inCell.Y.Concat(plain.Z), v => Assert.Equal(0, v));
+    }
+
+    /// <summary>261217Cl 追加 (V1b): 全原子に共通の大きな像 (±2²⁹) があっても、重心の追従と InCell の表示は像の無いときと同じ (精度を失わない)</summary>
+    [Theory]
+    [InlineData(1 << 29)]
+    [InlineData(-(1 << 29))]
+    public void LargeCommonImage_FollowAndInCellAreUnchanged(int common)
+    {
+        var cell = Cell.Create(Matrix3d.Diagonal(10, 10, 10));
+        var d = Equal([new(0.1, 0.1, 0.1), new(0.6, 0.6, 0.6), new(0.35, 0.85, 0.1)], pairA: 0, pairB: 2);
+        Vec3d[] r = [new(1.03, 0.98, 1.01), new(5.96, 6.02, 6.04), new(3.51, 8.47, 0.99)];
+        Int3[] plain = [default, default, default];
+        Int3[] shifted = [new(common, 0, 0), new(common, 0, 0), new(common, 0, 0)];
+        foreach (var (mode, follow) in new[] { (PeriodicDisplay.NearLatticePoint, true), (PeriodicDisplay.InCell, true), (PeriodicDisplay.InCell, false) })
+        {
+            var (p, s) = (Run(d, cell, r, plain, 5, mode, follow), Run(d, cell, r, shifted, 5, mode, follow));
+            for (var i = 0; i < 3; i++)
+            {
+                Close(p.X[i], s.X[i], 1e-9);
+                Close(p.Y[i], s.Y[i], 1e-9);
+                Close(p.Z[i], s.Z[i], 1e-9);
+            }
+        }
+    }
+
+    /// <summary>261217Cl 追加 (V1b): 静止した FCC は、重心の追従・InCell でも元の位置 (InCell は [0, 1) の内側で、0 の頂点は 0 のまま)</summary>
+    [Fact]
+    public void StaticLattice_AllModes()
+    {
+        var plan = new StandardHeatingPlan(cellsPerEdge: 2);
+        var lattice = FccLattice.Build(plan.LatticeConstantA, 2, 2, 2);
+        var d = DisplayCoordinates.ForPlan(plan);
+        var image = new Int3[lattice.PositionsA.Length];
+        foreach (var mode in Modes)
+            foreach (var follow in new[] { false, true })
+            {
+                var result = Run(d, lattice.Cell, lattice.PositionsA, image, 10, mode, follow);
+                for (var i = 0; i < image.Length; i++)
+                {
+                    Close(lattice.PositionsA[i].X, result.X[i], 1e-13);
+                    Close(lattice.PositionsA[i].Y, result.Y[i], 1e-13);
+                    Close(lattice.PositionsA[i].Z, result.Z[i], 1e-13);
+                }
+            }
+    }
+
+    /// <summary>261217Cl 追加 (V1b): 定義に無い周期像の表示は拒む (出力を変えない)</summary>
+    [Fact]
+    public void RejectsUnknownPeriodicDisplay()
+    {
+        var cell = Cell.Create(Matrix3d.Diagonal(10, 10, 10));
+        var d = Equal([new(0.1, 0, 0), new(0.6, 0, 0)]);
+        double[] x = [1, 6], y = [0, 0], z = [0, 0], ox = [7, 7], oy = [7, 7], oz = [7, 7];
+        int[] i0 = [0, 0];
+        Assert.Throws<ArgumentOutOfRangeException>(() => d.Compute(1, cell, x, y, z, i0, i0, i0, 2, ox, oy, oz, (PeriodicDisplay)7));
+        Assert.All(ox, v => Assert.Equal(7, v));
+    }
+    /// <summary>261217Cl 追加 (V1b、I56-D D339 の反例): a = (10, 0, 0)・b = (6, 8, 0)・c = (0, 0, 10)、d′ = (0.49, 0.40, 0)。成分ごとの round では動かさない (長さ 7.971 Å) が、
+    /// いまのセルの最小像は a を 1 つ引いた (−2.7, 3.2, 0) Å (長さ 4.187 Å)。NearLatticePoint・×1・重心の追従でその像に置く</summary>
+    [Fact]
+    public void NearLatticePoint_UsesTheMetricOfTheCell()
+    {
+        var cell = Cell.Create(Matrix3d.FromColumns(new(10, 0, 0), new(6, 8, 0), new(0, 0, 10)));
+        // 原子 1 は重い (重心はほぼ原子 1 に乗る) ので、原子 0 の d′ ≈ (0.49, 0.40, 0)
+        var d = new DisplayCoordinates([new(0, 0, 0), new(0.5, 0.5, 0.5)], [1e-9, 1e9], 1, 0, 1);
+        Vec3d[] fractional = [new(0.49, 0.40, 0), new(0.5, 0.5, 0.5)];
+        var r = fractional.Select(s => cell.ToCartesian(s)).ToArray();
+        var result = Run(d, cell, r, [default, default], 1, PeriodicDisplay.NearLatticePoint, follow: true);
+        Close(-2.7, result.X[0], 1e-6);
+        Close(3.2, result.Y[0], 1e-6);
+        var continuous = Run(d, cell, r, [default, default], 1, PeriodicDisplay.Continuous, follow: true);
+        Close(7.3, continuous.X[0], 1e-6);
+        Close(3.2, continuous.Y[0], 1e-6);
     }
 }
