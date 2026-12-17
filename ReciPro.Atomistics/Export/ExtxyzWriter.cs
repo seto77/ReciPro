@@ -24,6 +24,7 @@ internal sealed record ExtxyzWriteResult(long FrameCount, long Bytes, byte[] Sha
 /// 速度・力・応力は書かない (フレームに無い)。取り消しは下の I49 のとおり (途中まで書いたストリームの扱いは呼び手。2 つのファイルの公開は A2a-2)。
 /// 261217Cl 追加 (I49): 非有限の値 (位置・H・熱力学) に当たれば、そこで InvalidOperationException (それまでのバイトは output に残る)。
 /// 261217Cl 追加 (codex2 I49-P P237): 自分の読み手が拒むフレームも書かない (H は <see cref="Cell.Create"/> が受け、分率は積分器の折り返しの帯の中。座標を直さずに InvalidOperationException)。
+/// 261217Cl 追加 (I50-P P245・I50-D D286): 負の K・T と、続く物理区間の境目で前の区間の最後のフレームが欠けた窓の並びも書かない (どちらも通常の捕捉では生じない)。
 /// 261217Cl 変更 (I49-D D279・I49-P P244): 取り消しを確かめるのはフレームの境目・64 KiB のバッファを出す前・全部を書いた後 (最後の書き込みの間の取り消しも OperationCanceledException。
 /// 変更前はフレームの境目と 4,096 原子ごとで、最後のフレームの残りの書き込みの間の取り消しを見逃した)</summary>
 internal static class ExtxyzWriter
@@ -56,6 +57,17 @@ internal static class ExtxyzWriter
         if (layout.EmptyReason != TrajectoryEmptyReason.None) throw new InvalidOperationException($"There is no frame to write ({layout.EmptyReason}).");
         cancellation.ThrowIfCancellationRequested();
         var source = layout.Source;
+        // 261217Cl 追加 (I50-D D286): 読み手の続く物理区間の検査 (I49-D D275) を書き始める前にも。フレームのある窓だけを順にたどり、
+        // 前の窓の区間の次の区間 (前が歩 0 でない) で b − 前の最後の歩 ≥ 前の間隔なら拒む (通常の捕捉では生じない。合成の入力で自分の読み手が拒むファイルを書かない)
+        var (previousStep, previousRank, previousStride) = (-1L, layout.IncludesInitial ? 0 : -1, 0L);
+        foreach (var v in layout.Windows)
+        {
+            if (v.Count == 0) continue;
+            var rank = (int)v.Segment + 1;
+            if (previousRank > 0 && rank == previousRank + 1 && v.BaseStep - previousStep >= previousStride)
+                throw new InvalidOperationException($"Segment {SegmentName(v.Segment)} begins at step {v.BaseStep}, but the previous segment has no frame after step {previousStep} at stride {previousStride}.");
+            (previousStep, previousRank, previousStride) = (v[v.Count - 1].Step, rank, v.EffectiveStride);
+        }
         var plan = source.Plan;
         var properties = layout.WritesMasses ? "species:S:1:pos:R:3:id:I:1:map_shift:I:3:masses:R:1" : "species:S:1:pos:R:3:id:I:1:map_shift:I:3";
         //using var sink = new AsciiSink(output); // 261217Cl 変更前 (I49)
@@ -106,6 +118,9 @@ internal static class ExtxyzWriter
             throw new InvalidOperationException($"The cell of step {frame.Step} is not valid: {e.Message}", e);
         }
         var (inverse, band) = (cell.InverseH, EnsembleStepper.WrapBand(cell));
+        // 261217Cl 追加 (I50-P P245・I50-D D286): 読み手と同じく K・T は負でない (書く値 N·K で。−0 は通す、非有限は AsciiSink.Double が拒む)。フレームを書き始める前に
+        if (sample is { } early && (n * early.KineticPerAtomEv < 0 || early.TemperatureK < 0))
+            throw new InvalidOperationException($"The kinetic energy {n * early.KineticPerAtomEv} eV or the temperature {early.TemperatureK} K of step {frame.Step} is negative.");
         w.Long(n);
         w.Byte((byte)'\n');
         var h = frame.H;

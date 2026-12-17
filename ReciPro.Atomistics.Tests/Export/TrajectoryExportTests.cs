@@ -1141,4 +1141,62 @@ public class TrajectoryExportTests
             Assert.Contains("non-finite", Assert.Throws<InvalidOperationException>(() => Write(TrajectoryExportLayout.Create(other, exportId: ExportA))).Message);
         }
     }
+
+    /// <summary>261217Cl 追加 (codex2 I50-P P245・I50-D D286): 自分の読み手が拒む合成の入力は書かない。負の K・T (−0 は書けて符号ごと読める)、
+    /// 続く物理区間の境目で前の区間の最後のフレームが欠けた窓の並び (低温の平衡化が歩 2 まで・間隔 1 で、低温の統計の b が 3。歩 0 を書かなくても同じ)。
+    /// b が 2 なら書けて読める。区間を飛ばした並び (歩 0 → 低温の統計、低温の平衡化 → 0 件の低温の統計 → 高温の平衡化) は書けて読める。
+    /// 前の窓が間引かれていれば実効の間隔で比べる (64 件の上限で歩 65 に間隔 2 へ間引いた低温の平衡化の最後は歩 64、次の b = 65 は初めの間隔 1 なら欠けに見える)</summary>
+    [Fact]
+    public void NegativeEnergiesAndMissingBoundaryFramesAreNotWritten()
+    {
+        var synthetic = Synthetic();
+        var t = synthetic.Thermodynamic[0];
+        TrajectoryExportSource WithSample(ThermodynamicSample sample)
+        {
+            var log = new SampleLog<TimelineThermodynamic>();
+            log.Add(t with { Sample = sample });
+            return new TrajectoryExportSource(RunA, synthetic.Plan, synthetic.Observation, null, null, HeatingPhase.LowStatistics, null, null, 2, 2, 2, null, null,
+                synthetic.InitialConfiguration, synthetic.Configurations, log.View, default, [], []);
+        }
+        foreach (var sample in (ThermodynamicSample[])[t.Sample with { TemperatureK = -1 }, t.Sample with { KineticPerAtomEv = -0.125 },
+            t.Sample with { TemperatureK = -double.Epsilon }])
+            Assert.Contains("is negative", Assert.Throws<InvalidOperationException>(() => Write(TrajectoryExportLayout.Create(WithSample(sample), exportId: ExportA))).Message);
+        var zero = Read(Write(TrajectoryExportLayout.Create(WithSample(t.Sample with { TemperatureK = -0.0, KineticPerAtomEv = -0.0 }), exportId: ExportA)).Bytes)
+            .Frames[2].Thermodynamics!;
+        Assert.True(zero.TemperatureK == 0 && double.IsNegative(zero.TemperatureK));
+        Assert.True(zero.KineticEv == 0 && double.IsNegative(zero.KineticEv));
+
+        var dt = synthetic.Plan.TimeStepFs;
+        static ConfigurationFrame Frame(long step) => new(step, Matrix3d.Diagonal(8, 8, 8), [0, 0, 4, 4], [0, 4, 0, 4], [0, 4, 4, 0], [0, 0, 0, 0], [0, 0, 0, 0], [0, 0, 0, 0]);
+        ConfigurationLog Log(RunSegment segment, long b, long through)
+        {
+            var log = new ConfigurationLog(segment, b, 1, 64, 4, dt);
+            for (var step = b + 1; step <= through; step++) log.Commit(log.Prepare(step, log.Keeps(step) ? Frame(step) : null));
+            return log;
+        }
+        TrajectoryExportSource Boundary(long statisticsBase)
+        {
+            var through = statisticsBase + 1;
+            return new TrajectoryExportSource(RunA, synthetic.Plan, synthetic.Observation, null, null, HeatingPhase.LowStatistics, null, null, through, through, through, null, null,
+                synthetic.InitialConfiguration, [Log(RunSegment.LowEquilibration, 0, 2).View, Log(RunSegment.LowStatistics, statisticsBase, through).View],
+                new SampleLog<TimelineThermodynamic>().View, default, [], []);
+        }
+        long[] Steps(TrajectoryExportLayout layout) => Read(Write(layout).Bytes).Frames.Select(f => f.Configuration.Step).ToArray();
+        var gap = Boundary(3);
+        Assert.Contains("has no frame after step 2 at stride 1", Assert.Throws<InvalidOperationException>(() => Write(TrajectoryExportLayout.Create(gap, exportId: ExportA))).Message);
+        Assert.Contains("has no frame after step 2 at stride 1",
+            Assert.Throws<InvalidOperationException>(() => Write(TrajectoryExportLayout.Create(gap, includeInitial: false, exportId: ExportA))).Message);
+        Assert.Equal([0L, 4L], Steps(TrajectoryExportLayout.Create(gap, [RunSegment.LowStatistics], exportId: ExportA)));
+        Assert.Equal([0L, 1L, 2L, 3L], Steps(TrajectoryExportLayout.Create(Boundary(2), exportId: ExportA)));
+        var skipped = new TrajectoryExportSource(RunA, synthetic.Plan, synthetic.Observation, null, null, HeatingPhase.HighEquilibration, null, null, 6, 6, 6, null, null,
+            synthetic.InitialConfiguration, [Log(RunSegment.LowEquilibration, 0, 2).View, Log(RunSegment.LowStatistics, 3, 3).View, Log(RunSegment.HighEquilibration, 5, 6).View],
+            new SampleLog<TimelineThermodynamic>().View, default, [], []);
+        Assert.Equal([0L, 1L, 2L, 6L], Steps(TrajectoryExportLayout.Create(skipped, exportId: ExportA)));
+        var thinned = new TrajectoryExportSource(RunA, synthetic.Plan, synthetic.Observation, null, null, HeatingPhase.LowStatistics, null, null, 66, 66, 66, null, null,
+            synthetic.InitialConfiguration, [Log(RunSegment.LowEquilibration, 0, 65).View, Log(RunSegment.LowStatistics, 65, 66).View],
+            new SampleLog<TimelineThermodynamic>().View, default, [], []);
+        Assert.Equal((2L, 1L), (thinned.Configurations[0].EffectiveStride, thinned.Configurations[0].InitialStride));
+        long[] expected = [0, .. Enumerable.Range(1, 32).Select(i => 2L * i), 66];
+        Assert.Equal(expected, Steps(TrajectoryExportLayout.Create(thinned, exportId: ExportA)));
+    }
 }
