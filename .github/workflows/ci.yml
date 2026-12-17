@@ -49,6 +49,15 @@ jobs:
       - name: Build
         run: dotnet build ReciPro\ReciPro.csproj -c Release -p:Platform=x64 --no-restore
 
+      # 261217Cl 追加 (MD Sandbox の試作 V1a、codex2 I54-D D311・I54-P P273): 旗なし (公開と同じ組み方) の出力に MD の核と窓が入っていないこと
+      - name: Check (no MD Sandbox in the normal build)
+        shell: pwsh
+        run: |
+          if (Test-Path ReciPro\bin\Release\ReciPro.Atomistics.dll) { Write-Error "ReciPro.Atomistics.dll is in the normal build output"; exit 1 }
+          foreach ($name in 'ReciPro.Atomistics', 'FormMDSimulation') {
+            if (Select-String -Path ReciPro\bin\Release\ReciPro.dll -Pattern $name -SimpleMatch -Quiet) { Write-Error "ReciPro.dll refers to $name"; exit 1 }
+          }
+
       # 261216Cl 追加: MD Sandbox の計算の核 ReciPro.Atomistics (純 .NET、本体からはまだ参照しない) の試験。
       #   単位・力・積分などの短い独立検査だけを毎回走らせ、長い試験 (Category=LongRunning) は外す。
       #   本体の restore にこの試験は入らないので、--no-restore / --no-build は付けない
@@ -78,6 +87,18 @@ jobs:
         env:
           RECIPRO_EXE: ReciPro\bin\Release\ReciPro.exe
         run: dotnet test ReciPro.Tests\ReciPro.Tests.csproj -c Release --logger "trx;LogFileName=recipro-tests.trx" --results-directory TestResults
+
+      # 261217Cl 追加 (MD Sandbox の試作 V1a、I54-D D312・I54-P P273): 旗あり (MdSandbox=true) でも組めること。出力は bin\MdSandbox\・obj\MdSandbox\ に分かれ、
+      #   restore の結果 (obj\project.assets.json) は書き換わるので、旗なしの出力を使う段の後 (最後) に置く
+      - name: Build (MD Sandbox trial, MdSandbox=true)
+        run: dotnet build ReciPro\ReciPro.csproj -c Release -p:Platform=x64 -p:MdSandbox=true
+
+      # 261217Cl 追加 (I55-D D333): 旗ありの出力には MD の核と窓が入っていること (旗の名前の誤りで通常版を 2 度組んでも気づけるように)
+      - name: Check (MD Sandbox in the trial build)
+        shell: pwsh
+        run: |
+          if (-not (Test-Path ReciPro\bin\MdSandbox\x64\Release\ReciPro.Atomistics.dll)) { Write-Error "ReciPro.Atomistics.dll is missing from the MD Sandbox build"; exit 1 }
+          if (-not (Select-String -Path ReciPro\bin\MdSandbox\x64\Release\ReciPro.dll -Pattern 'FormMDSimulation' -SimpleMatch -Quiet)) { Write-Error "ReciPro.dll of the MD Sandbox build has no FormMDSimulation"; exit 1 }
 
       - name: Upload test results (TRX)
         if: always()

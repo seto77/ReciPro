@@ -1,0 +1,284 @@
+﻿namespace ReciPro.MDSimulation
+{
+    partial class FormMDSimulation
+    {
+        /// <summary>Required designer variable.</summary>
+        private System.ComponentModel.IContainer components = null;
+
+        /// <summary>Clean up any resources being used.</summary>
+        /// <param name="disposing">true if managed resources should be disposed; otherwise, false.</param>
+        protected override void Dispose(bool disposing)
+        {
+            if (disposing && (components != null))
+            {
+                components.Dispose();
+            }
+            base.Dispose(disposing);
+        }
+
+        #region Windows Form Designer generated code
+
+        /// <summary>
+        /// Required method for Designer support - do not modify
+        /// the contents of this method with the code editor.
+        /// </summary>
+        // 261217Cl 追加 (MD Sandbox の試作 V1a): 試作の段は英語だけ (Localizable にしない)。11 言語とツールチップは Preview の前に Localizable にしてから足す
+        private void InitializeComponent()
+        {
+            flowLayoutPanelButtons = new System.Windows.Forms.FlowLayoutPanel();
+            buttonStart = new System.Windows.Forms.Button();
+            buttonPause = new System.Windows.Forms.Button();
+            buttonResume = new System.Windows.Forms.Button();
+            buttonHeat = new System.Windows.Forms.Button();
+            buttonReset = new System.Windows.Forms.Button();
+            buttonShow3D = new System.Windows.Forms.Button();
+            labelMagnification = new System.Windows.Forms.Label();
+            comboBoxMagnification = new System.Windows.Forms.ComboBox();
+            labelReflections = new System.Windows.Forms.Label();
+            comboBoxReflections = new System.Windows.Forms.ComboBox();
+            labelPlan = new System.Windows.Forms.Label();
+            labelStatus = new System.Windows.Forms.Label();
+            labelValues = new System.Windows.Forms.Label();
+            tableLayoutPanelGraphs = new System.Windows.Forms.TableLayoutPanel();
+            graphControlTemperature = new Crystallography.Controls.GraphControl();
+            graphControlLattice = new Crystallography.Controls.GraphControl();
+            graphControlRms = new Crystallography.Controls.GraphControl();
+            graphControlReflections = new Crystallography.Controls.GraphControl();
+            flowLayoutPanelButtons.SuspendLayout();
+            tableLayoutPanelGraphs.SuspendLayout();
+            SuspendLayout();
+            //
+            // flowLayoutPanelButtons
+            //
+            flowLayoutPanelButtons.AutoSize = true;
+            flowLayoutPanelButtons.Controls.Add(buttonStart);
+            flowLayoutPanelButtons.Controls.Add(buttonPause);
+            flowLayoutPanelButtons.Controls.Add(buttonResume);
+            flowLayoutPanelButtons.Controls.Add(buttonHeat);
+            flowLayoutPanelButtons.Controls.Add(buttonReset);
+            flowLayoutPanelButtons.Controls.Add(buttonShow3D);
+            flowLayoutPanelButtons.Controls.Add(labelMagnification);
+            flowLayoutPanelButtons.Controls.Add(comboBoxMagnification);
+            flowLayoutPanelButtons.Controls.Add(labelReflections);
+            flowLayoutPanelButtons.Controls.Add(comboBoxReflections);
+            flowLayoutPanelButtons.Dock = System.Windows.Forms.DockStyle.Top;
+            flowLayoutPanelButtons.Location = new System.Drawing.Point(0, 0);
+            flowLayoutPanelButtons.Name = "flowLayoutPanelButtons";
+            flowLayoutPanelButtons.Padding = new System.Windows.Forms.Padding(4);
+            flowLayoutPanelButtons.Size = new System.Drawing.Size(1104, 39);
+            flowLayoutPanelButtons.TabIndex = 0;
+            //
+            // buttonStart
+            //
+            buttonStart.AutoSize = true;
+            buttonStart.Name = "buttonStart";
+            buttonStart.TabIndex = 0;
+            buttonStart.Text = "Start";
+            buttonStart.UseVisualStyleBackColor = true;
+            buttonStart.Click += buttonStart_Click;
+            //
+            // buttonPause
+            //
+            buttonPause.AutoSize = true;
+            buttonPause.Name = "buttonPause";
+            buttonPause.TabIndex = 1;
+            buttonPause.Text = "Pause";
+            buttonPause.UseVisualStyleBackColor = true;
+            buttonPause.Click += buttonPause_Click;
+            //
+            // buttonResume
+            //
+            buttonResume.AutoSize = true;
+            buttonResume.Name = "buttonResume";
+            buttonResume.TabIndex = 2;
+            buttonResume.Text = "Resume";
+            buttonResume.UseVisualStyleBackColor = true;
+            buttonResume.Click += buttonResume_Click;
+            //
+            // buttonHeat
+            //
+            buttonHeat.AutoSize = true;
+            buttonHeat.Name = "buttonHeat";
+            buttonHeat.TabIndex = 3;
+            buttonHeat.Text = "Heat";
+            buttonHeat.UseVisualStyleBackColor = true;
+            buttonHeat.Click += buttonHeat_Click;
+            //
+            // buttonReset
+            //
+            buttonReset.AutoSize = true;
+            buttonReset.Name = "buttonReset";
+            buttonReset.TabIndex = 4;
+            buttonReset.Text = "Reset";
+            buttonReset.UseVisualStyleBackColor = true;
+            buttonReset.Click += buttonReset_Click;
+            //
+            // buttonShow3D
+            //
+            buttonShow3D.AutoSize = true;
+            buttonShow3D.Name = "buttonShow3D";
+            buttonShow3D.TabIndex = 5;
+            buttonShow3D.Text = "Show 3D";
+            buttonShow3D.UseVisualStyleBackColor = true;
+            buttonShow3D.Click += buttonShow3D_Click;
+            //
+            // labelMagnification
+            //
+            labelMagnification.Anchor = System.Windows.Forms.AnchorStyles.Left;
+            labelMagnification.AutoSize = true;
+            labelMagnification.Margin = new System.Windows.Forms.Padding(12, 0, 0, 0);
+            labelMagnification.Name = "labelMagnification";
+            labelMagnification.TabIndex = 6;
+            labelMagnification.Text = "Displacements in 3D";
+            //
+            // comboBoxMagnification
+            //
+            comboBoxMagnification.DropDownStyle = System.Windows.Forms.ComboBoxStyle.DropDownList;
+            comboBoxMagnification.FormattingEnabled = true;
+            comboBoxMagnification.Items.AddRange(new object[] { "×1", "×2", "×5", "×10" });
+            comboBoxMagnification.Name = "comboBoxMagnification";
+            comboBoxMagnification.Size = new System.Drawing.Size(60, 23);
+            comboBoxMagnification.TabIndex = 7;
+            comboBoxMagnification.SelectedIndexChanged += comboBoxMagnification_SelectedIndexChanged;
+            //
+            // labelReflections
+            //
+            labelReflections.Anchor = System.Windows.Forms.AnchorStyles.Left;
+            labelReflections.AutoSize = true;
+            labelReflections.Margin = new System.Windows.Forms.Padding(12, 0, 0, 0);
+            labelReflections.Name = "labelReflections";
+            labelReflections.TabIndex = 8;
+            labelReflections.Text = "Reflections";
+            //
+            // comboBoxReflections
+            //
+            comboBoxReflections.DropDownStyle = System.Windows.Forms.ComboBoxStyle.DropDownList;
+            comboBoxReflections.FormattingEnabled = true;
+            comboBoxReflections.Items.AddRange(new object[] { "Moving (last 50 samples)", "Cumulative (from the segment start)" });
+            comboBoxReflections.Name = "comboBoxReflections";
+            comboBoxReflections.Size = new System.Drawing.Size(250, 23);
+            comboBoxReflections.TabIndex = 9;
+            comboBoxReflections.SelectedIndexChanged += comboBoxReflections_SelectedIndexChanged;
+            //
+            // labelPlan
+            //
+            labelPlan.AutoSize = true;
+            labelPlan.Dock = System.Windows.Forms.DockStyle.Top;
+            labelPlan.Name = "labelPlan";
+            labelPlan.Padding = new System.Windows.Forms.Padding(6, 2, 6, 2);
+            labelPlan.TabIndex = 1;
+            labelPlan.Text = "plan";
+            //
+            // labelStatus
+            //
+            labelStatus.AutoSize = true;
+            labelStatus.Dock = System.Windows.Forms.DockStyle.Top;
+            labelStatus.Name = "labelStatus";
+            labelStatus.Padding = new System.Windows.Forms.Padding(6, 2, 6, 2);
+            labelStatus.TabIndex = 2;
+            labelStatus.Text = "status";
+            //
+            // labelValues
+            //
+            labelValues.AutoSize = true;
+            labelValues.Dock = System.Windows.Forms.DockStyle.Top;
+            labelValues.Name = "labelValues";
+            labelValues.Padding = new System.Windows.Forms.Padding(6, 2, 6, 6);
+            labelValues.TabIndex = 3;
+            labelValues.Text = "values";
+            //
+            // tableLayoutPanelGraphs
+            //
+            tableLayoutPanelGraphs.ColumnCount = 2;
+            tableLayoutPanelGraphs.ColumnStyles.Add(new System.Windows.Forms.ColumnStyle(System.Windows.Forms.SizeType.Percent, 50F));
+            tableLayoutPanelGraphs.ColumnStyles.Add(new System.Windows.Forms.ColumnStyle(System.Windows.Forms.SizeType.Percent, 50F));
+            tableLayoutPanelGraphs.Controls.Add(graphControlTemperature, 0, 0);
+            tableLayoutPanelGraphs.Controls.Add(graphControlLattice, 1, 0);
+            tableLayoutPanelGraphs.Controls.Add(graphControlRms, 0, 1);
+            tableLayoutPanelGraphs.Controls.Add(graphControlReflections, 1, 1);
+            tableLayoutPanelGraphs.Dock = System.Windows.Forms.DockStyle.Fill;
+            tableLayoutPanelGraphs.Name = "tableLayoutPanelGraphs";
+            tableLayoutPanelGraphs.RowCount = 2;
+            tableLayoutPanelGraphs.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Percent, 50F));
+            tableLayoutPanelGraphs.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Percent, 50F));
+            tableLayoutPanelGraphs.TabIndex = 4;
+            //
+            // graphControlTemperature
+            //
+            graphControlTemperature.Dock = System.Windows.Forms.DockStyle.Fill;
+            graphControlTemperature.Interpolation = false;
+            graphControlTemperature.Name = "graphControlTemperature";
+            graphControlTemperature.Smoothing = false;
+            graphControlTemperature.TabIndex = 0;
+            //
+            // graphControlLattice
+            //
+            graphControlLattice.Dock = System.Windows.Forms.DockStyle.Fill;
+            graphControlLattice.Interpolation = false;
+            graphControlLattice.Name = "graphControlLattice";
+            graphControlLattice.Smoothing = false;
+            graphControlLattice.TabIndex = 1;
+            //
+            // graphControlRms
+            //
+            graphControlRms.Dock = System.Windows.Forms.DockStyle.Fill;
+            graphControlRms.Interpolation = false;
+            graphControlRms.Name = "graphControlRms";
+            graphControlRms.Smoothing = false;
+            graphControlRms.TabIndex = 2;
+            //
+            // graphControlReflections
+            //
+            graphControlReflections.Dock = System.Windows.Forms.DockStyle.Fill;
+            graphControlReflections.Interpolation = false;
+            graphControlReflections.Name = "graphControlReflections";
+            graphControlReflections.Smoothing = false;
+            graphControlReflections.TabIndex = 3;
+            //
+            // FormMDSimulation
+            //
+            AutoScaleDimensions = new System.Drawing.SizeF(96F, 96F);
+            AutoScaleMode = System.Windows.Forms.AutoScaleMode.Dpi;
+            ClientSize = new System.Drawing.Size(1104, 761);
+            Controls.Add(tableLayoutPanelGraphs);
+            Controls.Add(labelValues);
+            Controls.Add(labelStatus);
+            Controls.Add(labelPlan);
+            Controls.Add(flowLayoutPanelButtons);
+            Name = "FormMDSimulation";
+            ShowIcon = false;
+            StartPosition = System.Windows.Forms.FormStartPosition.Manual;
+            Location = new System.Drawing.Point(40, 40);
+            Text = "MD Sandbox (trial)";
+            FormClosing += FormMDSimulation_FormClosing;
+            Resize += FormMDSimulation_Resize;
+            flowLayoutPanelButtons.ResumeLayout(false);
+            flowLayoutPanelButtons.PerformLayout();
+            tableLayoutPanelGraphs.ResumeLayout(false);
+            ResumeLayout(false);
+            PerformLayout();
+        }
+
+        #endregion
+
+        private System.Windows.Forms.FlowLayoutPanel flowLayoutPanelButtons;
+        private System.Windows.Forms.Button buttonStart;
+        private System.Windows.Forms.Button buttonPause;
+        private System.Windows.Forms.Button buttonResume;
+        private System.Windows.Forms.Button buttonHeat;
+        private System.Windows.Forms.Button buttonReset;
+        private System.Windows.Forms.Button buttonShow3D;
+        private System.Windows.Forms.Label labelMagnification;
+        private System.Windows.Forms.ComboBox comboBoxMagnification;
+        private System.Windows.Forms.Label labelReflections;
+        private System.Windows.Forms.ComboBox comboBoxReflections;
+        private System.Windows.Forms.Label labelPlan;
+        private System.Windows.Forms.Label labelStatus;
+        private System.Windows.Forms.Label labelValues;
+        private System.Windows.Forms.TableLayoutPanel tableLayoutPanelGraphs;
+        private Crystallography.Controls.GraphControl graphControlTemperature;
+        private Crystallography.Controls.GraphControl graphControlLattice;
+        private Crystallography.Controls.GraphControl graphControlRms;
+        private Crystallography.Controls.GraphControl graphControlReflections;
+    }
+}

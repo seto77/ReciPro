@@ -76,6 +76,38 @@
     <OutputPath>bin\ARM64\Release\</OutputPath>
   </PropertyGroup>
 
+  <!-- 261217Cl 追加 (MD Sandbox の試作 V1a、設計書 ReciPro_MDサンドボックス_Preview設計_261216.md §1.7、codex2 I54-D D310・D311・I54-P P273):
+       旗 MdSandbox=true のときだけ、MD の計算の核 (ReciPro.Atomistics) を参照し、MDSimulation\ の窓を組み、MD_SANDBOX を定義する。
+       既定は false で、公開の配布物 (release.yml の通常版・single-file・ARM64) には MD の型・リソース・DLL が入らない。
+       旗ありの出力と中間生成物は bin\MdSandbox\・obj\MdSandbox\ に分ける (旗なしの bin\Release の exe を上書きしない)。
+       組み方: dotnet build ReciPro\ReciPro.csproj -c Release -p:Platform=x64 -p:MdSandbox=true → ReciPro\bin\MdSandbox\x64\Release\ReciPro.exe を起動の引数 MdSandbox.CommandLineArg (MDSimulation\MdSandbox.cs) で
+       ⚠ 上の OutputPath の条件より後に置くこと (条件付き PropertyGroup は後勝ち) -->
+  <PropertyGroup>
+    <MdSandbox Condition="'$(MdSandbox)' == ''">false</MdSandbox>
+  </PropertyGroup>
+
+  <PropertyGroup Condition="'$(MdSandbox)' == 'true'">
+    <DefineConstants>$(DefineConstants);MD_SANDBOX</DefineConstants>
+    <OutputPath>bin\MdSandbox\$(Platform)\$(Configuration)\</OutputPath>
+    <IntermediateOutputPath>obj\MdSandbox\$(Platform)\$(Configuration)\</IntermediateOutputPath>
+  </PropertyGroup>
+
+  <ItemGroup Condition="'$(MdSandbox)' == 'true'">
+    <ProjectReference Include="..\ReciPro.Atomistics\ReciPro.Atomistics.csproj" />
+  </ItemGroup>
+
+  <ItemGroup Condition="'$(MdSandbox)' != 'true'">
+    <Compile Remove="MDSimulation\**\*" />
+    <EmbeddedResource Remove="MDSimulation\**\*" />
+    <None Remove="MDSimulation\**\*" />
+    <Content Remove="MDSimulation\**\*" />
+  </ItemGroup>
+
+  <!-- 261217Cl 追加 (I54-D D311): 試作の段では旗ありの publish を拒む (配布物に MD を入れない) -->
+  <Target Name="RejectMdSandboxPublish" BeforeTargets="PrepareForPublish" Condition="'$(MdSandbox)' == 'true'">
+    <Error Text="MD Sandbox is a trial build (MdSandbox=true) and must not be published. Build without -p:MdSandbox=true for a release." />
+  </Target>
+
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">
     <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
   </PropertyGroup>

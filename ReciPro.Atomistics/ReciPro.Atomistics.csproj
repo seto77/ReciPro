@@ -4,6 +4,7 @@
        純 .NET の別プロジェクトで、WinForms・OpenTK・Crystallography・MCP を参照しない (画面なしで動き、試験から直接検査できるように)。
        核の単位は Å・fs・eV・u・K、圧力は eV/Å³ (Model/PhysicalConstants.cs)。
        Preview の公開までは ReciPro 本体から参照しない (配布物に入らない)。
+       261217Cl 追記: 試作の窓 (V1a) のため、ReciPro 本体は旗 MdSandbox=true の組み立てのときだけ参照する (旗なしの配布物には入らない。ReciPro.csproj)。
        CPU に依らない純 managed の計算なので AnyCPU (x64 と ARM64 のどちらの本体からも読める)。
        試験: ReciPro.Atomistics.Tests (ReciPro.sln には入れない)。 -->
   <PropertyGroup>
@@ -19,6 +20,7 @@
 
   <ItemGroup>
     <InternalsVisibleTo Include="ReciPro.Atomistics.Tests" />
+    <InternalsVisibleTo Include="ReciPro" /><!-- 261217Cl 追加 (V1a、I54): MD Sandbox の試作の窓 (ReciPro 本体の MDSimulation\、旗 MdSandbox=true のときだけ参照する) -->
   </ItemGroup>
 
 </Project>

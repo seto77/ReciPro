@@ -205,7 +205,16 @@ internal static class Program
             Environment.Exit(Environment.ExitCode); // 261124Cl 変更: --capture と同じ
         }
 
+#if MD_SANDBOX
+        // 261217Cl 追加 (MD Sandbox の試作 V1a、codex2 I54-D D305・D306): 旗あり (MdSandbox=true) の組み立てで --md-sandbox のときだけ、主画面を通常どおり起動し、
+        //  最初の Shown の後に MD Sandbox の窓を開く (GL の無効化の判定など主画面の起動処理を先に済ませる。MCP・capture などの分岐の順はそのまま)
+        var mainForm = new FormMain();
+        if (args is [MDSimulation.MdSandbox.CommandLineArg])
+            MDSimulation.MdSandbox.Attach(mainForm);
+        Application.Run(mainForm);
+#else
         Application.Run(new FormMain());
+#endif
     }
 
     // 260612Cl 追加: --smoke の本体。Enabled プロパティの参照が static ctor (DLL ロード + self-test) を
