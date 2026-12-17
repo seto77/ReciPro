@@ -55,7 +55,9 @@ internal class TrajectoryFileOperations
 internal static class TrajectoryExportFiles
 {
     /// <summary>261217Cl 追加 (I51-D D288): 片付けで消せなかった・戻せなかったパス (string[]) を載せる、元の例外の Data のキー。
-    /// 261217Cl 変更 (I52-D D299・I52-P P255): 消せなかった一時ファイルと、JSON の公開に失敗したときに残した (消さない) 公開済みの extxyz</summary>
+    /// 261217Cl 変更 (I52-D D299・I52-P P255): 消せなかった一時ファイルと、JSON の公開に失敗したときに残した (消さない) 公開済みの extxyz。
+    /// 261217Cl 追加 (I53-D D304・I53-P P259): 載せるのは公開・片付けを試みた名前で、いまの存在・中身・所有者は保証しない (外の処理が移した・入れ替えた・
+    /// 別の公開が同じ名前に組を置いた場合もある)。呼び手はこの一覧を根拠に自動で消さない (利用者に示す)</summary>
     public const string LeftPathsKey = "ReciPro.Atomistics.Export.LeftPaths";
 
     /// <summary>261217Cl 追加: layout を extxyzPath と manifestPath (違うパス) に公開する。createdUtc は JSON の作成の時刻 (null なら書き終えた時の UTC)。
@@ -76,6 +78,7 @@ internal static class TrajectoryExportFiles
         //var temporary = new List<string>(); // 261217Cl 変更前 (I51)
         //string? published = null; // 261217Cl 変更前 (I51)
         // 261217Cl 変更 (I51-D D288・D295): 片付けの一覧は先に容量を確保し (作った直後の Add で確保に失敗しない)、公開した extxyz は中身を確かめて取り下げる
+        // 261217Cl 変更 (I52-D D299・I53-D D305): 取り下げはやめた。公開した extxyz は消さずに left で知らせる
         var (temporary, left) = (new List<string>(2), new List<string>(4));
         string? publishedExtxyz = null;
         ExtxyzWriteResult? result = null;

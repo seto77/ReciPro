@@ -560,9 +560,12 @@ public partial class TrajectoryExportTests
 
     /// <summary>I48-D D260・I48-P P234・I49-D §5: 公開は 2 つのファイル (中身は Stream に書いたものとバイトで同じ、JSON のファイル名は extxyz の名前) を作り、照合が通る。
     /// 既にある名前は上書きせずに IOException、同じパス・フレームの無い書き出しは何も作らない。作る・出す・閉じる・名前を変えるの各段の失敗と、JSON を作る間の取り消しの後は、
-    /// 一時ファイルも公開した extxyz も残らない。片付けの失敗は元の例外を隠さない</summary>
+    /// 一時ファイルも公開した extxyz も残らない。片付けの失敗は元の例外を隠さない。
+    /// 261217Cl 変更 (I52-D D299・I52-P P255・I53-D D305・I53-P P260): ただし JSON の公開 (名前の変更) に失敗したときは、公開した extxyz を消さずに残し、
+    /// 元の例外の Data[LeftPathsKey] で知らせる (別の公開が同じ名前に置いた組や、外の処理が入れ替えたファイルにも触れない)</summary>
     [Fact]
-    public void PublishLeavesBothFilesOrNothing()
+    //public void PublishLeavesBothFilesOrNothing() // 261217Cl 変更前 (I53)
+    public void PublishLeavesBothFilesOrReportsWhatRemains()
     {
         var (_, source, layout, bytes, _, json) = Completed();
         var dir = Directory.CreateTempSubdirectory("recipro-md-export-").FullName;
@@ -593,6 +596,7 @@ public partial class TrajectoryExportTests
 
             // 失敗の段・出る例外 (書き込みの失敗の後の閉じる失敗は飲んで、書き込みの失敗を出す)・片付けで消すもの (自分の一時ファイルと、JSON の公開に失敗したときの公開した extxyz。
             // 名前を変えた一時ファイルは消さない)
+            // 261217Cl 変更 (I53-D D305): 片付けで消すのは名前を変える前の自分の一時ファイルだけ (公開した extxyz は消さない)
             // 261217Cl 変更前 (I52): 「JSON の公開に失敗したら、公開した extxyz は自分専用の名前へ移してから消す」(I51) の段ごとの試験
             //foreach (var (fail, message, deleted) in ((string, string, int)[])[("create:extxyz", "create", 0), ("create:json", "create", 1), ("write:extxyz", "write", 1),
             //    ("write:json", "write", 2), ("write:json,dispose:json", "write", 2), ("flush:extxyz", "flush", 1), ("flush:json", "flush", 2), ("dispose:extxyz", "dispose", 1),
