@@ -14,7 +14,8 @@ namespace ReciPro.Atomistics.Tests.Export;
 /// <summary>261217Cl 追加 (A2a-1、設計書 §8.12「A2」、codex2 I48-D D257〜D272・I48-P P225〜P234): 軌跡の extxyz の書き出しと自己形式の厳密な読み手。
 /// 往復のビット一致 (H・位置・像・歩・時刻・熱力学)・同じ歩の熱力学だけ・区間の目標・観測者の外側の失敗の後と転記の失敗の後の上限・捕捉の後の間引き・受理した操作の記録・
 /// 折り返しの帯と大きな像・三斜のセル・カルチャ・行の順・元素と質量・空の書き出し・壊れた入力・宣言の上限・取り消し</summary>
-public class TrajectoryExportTests
+//public class TrajectoryExportTests // 261217Cl 変更前 (A2a-2)
+public partial class TrajectoryExportTests // 261217Cl 変更 (A2a-2): 付属 JSON と 2 ファイルの公開の試験 (TrajectoryExportTests.Manifest.cs) と補助を共有
 {
     /// <summary>4³ = 256 原子の 1 フレームの大きさ 36N + 80</summary>
     const long Frame256 = 36 * 256 + 80;

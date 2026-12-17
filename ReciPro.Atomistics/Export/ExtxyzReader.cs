@@ -9,10 +9,16 @@ namespace ReciPro.Atomistics.Export;
 /// <summary>261217Cl 追加 (A2a-1、codex2 I48-D D263): 自己形式の extxyz の破損 (書式・値・整合の誤り)。
 /// 261217Cl 変更 (I49-D D277・I49-P P242): Line は誤りのある行 (1 始まり。行が足りないときは、来るはずだった次の行)、Frame は読んでいたフレームの番号 (0 から = rp_frame の期待値)
 /// (変更前は「行は 0 がファイル全体、Frame は分からなければ null」で、行を読む段の誤りはフレームを失い、帯の外の原子はフレームの最後の行を指していた)。
-/// I/O の例外・アクセスの拒否・取り消しはこの型にしない (そのまま出る)</summary>
-internal sealed class ExtxyzFormatException(string reason, long line, long? frame)
+/// I/O の例外・アクセスの拒否・取り消しはこの型にしない (そのまま出る)。
+/// 261217Cl 追加 (A2a-2、codex2 I50-D D285): ExceedsLimit は読み手の上限 (<see cref="ExtxyzReadLimits"/>) を超えた (ファイルは正しくても読まない) ことを示す
+/// (正常な 4 原子・140,001 枚のファイルは全部を持つ読み手の注釈の予算を超える。照合と画面で破損と区別する)</summary>
+//internal sealed class ExtxyzFormatException(string reason, long line, long? frame) // 261217Cl 変更前 (A2a-2)
+internal sealed class ExtxyzFormatException(string reason, long line, long? frame, bool exceedsLimit = false)
     : FormatException(frame is { } f ? $"Line {line}, frame {f}: {reason}" : $"Line {line}: {reason}")
 {
+    /// <summary>261217Cl 追加 (A2a-2、I50-D D285): 上限を超えた (破損とは限らない)</summary>
+    public bool ExceedsLimit { get; } = exceedsLimit;
+
     /// <summary>261217Cl 追加</summary>
     public string Reason { get; } = reason;
 
@@ -209,14 +215,14 @@ internal sealed class ExtxyzFrameReader
             throw Error("The first line of a frame is not a positive atom count.");
         if (index == 0)
         {
-            if (n > limits.MaxAtoms) throw Error($"The frame declares {n} atoms; at most {limits.MaxAtoms} are read.");
+            if (n > limits.MaxAtoms) throw Error($"The frame declares {n} atoms; at most {limits.MaxAtoms} are read.", limit: true); // 261217Cl 変更 (A2a-2、I50-D D285): 上限の印
         }
         else if (n != atomCount) throw Error($"The frame has {n} atoms; the first frame has {atomCount}.");
         //if (!lines.TryRead(limits.MaxCommentBytes, out var commentLine)) throw Error("The file ends before the comment line."); // 261217Cl 変更前 (I49)
         if (!lines.TryRead(limits.MaxCommentBytes, out var commentLine)) throw Error("The file ends before the comment line.", lines.LineNumber + 1);
         // 261217Cl 追加 (I49-D D273・I49-P P238): 全フレームを持つ読み手は、保持する注釈の量を注釈の行のバイト数の和で配置の原本と別に抑える
         if (retaining && (retainedCommentBytes += commentLine.Length) > limits.MaxRetainedCommentBytes)
-            throw Error($"The comment lines kept so far exceed {limits.MaxRetainedCommentBytes} bytes.");
+            throw Error($"The comment lines kept so far exceed {limits.MaxRetainedCommentBytes} bytes.", limit: true); // 261217Cl 変更 (I50-D D285)
         var keys = ParseComment(commentLine);
         var header = Header(keys, n);
         var cell = header.Cell;
@@ -289,9 +295,11 @@ internal sealed class ExtxyzFrameReader
         var props = Required("Properties");
         if (index == 0)
         {
-            if (count < 1 || count > limits.MaxFrames) throw Error($"rp_frame_count {count} is outside 1 to {limits.MaxFrames}.");
+            //if (count < 1 || count > limits.MaxFrames) throw Error($"rp_frame_count {count} is outside 1 to {limits.MaxFrames}."); // 261217Cl 変更前 (A2a-2: 破損と上限を分けた)
+            if (count < 1) throw Error($"rp_frame_count {count} is not positive.");
+            if (count > limits.MaxFrames) throw Error($"rp_frame_count {count} is outside 1 to {limits.MaxFrames}.", limit: true); // 261217Cl 変更 (I50-D D285)
             if (retaining && (Int128)count * ConfigurationFrame.Bytes(n) > limits.MaxRetainedBytes)
-                throw Error($"{count} frames of {n} atoms need {(Int128)count * ConfigurationFrame.Bytes(n)} bytes; at most {limits.MaxRetainedBytes} are kept.");
+                throw Error($"{count} frames of {n} atoms need {(Int128)count * ConfigurationFrame.Bytes(n)} bytes; at most {limits.MaxRetainedBytes} are kept.", limit: true); // 261217Cl 変更 (I50-D D285)
             if (!(dt > 0)) throw Error("rp_dt_fs must be positive.");
             (columns, tokensPerAtom) = ParseProperties(props);
             ranges = new Range[tokensPerAtom + 1];
@@ -439,7 +447,8 @@ internal sealed class ExtxyzFrameReader
         }
         foreach (var required in (string[])["species", "pos", "id", "map_shift"])
             if (!names.Contains(required)) throw Error($"Column {required} is missing.");
-        if (tokens > (limits.MaxAtomLineBytes + 1) / 2) throw Error($"Properties declares {tokens} values per atom; an atom line of {limits.MaxAtomLineBytes} bytes holds at most {(limits.MaxAtomLineBytes + 1) / 2}.");
+        if (tokens > (limits.MaxAtomLineBytes + 1) / 2) // 261217Cl 変更 (A2a-2、I50-D D285): 上限の印
+            throw Error($"Properties declares {tokens} values per atom; an atom line of {limits.MaxAtomLineBytes} bytes holds at most {(limits.MaxAtomLineBytes + 1) / 2}.", limit: true);
         return (list.ToArray(), tokens);
 
         static string Expected(string name) => name switch
@@ -538,7 +547,7 @@ internal sealed class ExtxyzFrameReader
             if (i == line.Length || line[i] != (byte)'=' || i == start) throw Error("The comment line has a key without a value.");
             var key = System.Text.Encoding.ASCII.GetString(line[start..i]);
             if (!(char.IsAsciiLetter(key[0]) || key[0] == '_') || !key.All(c => char.IsAsciiLetterOrDigit(c) || c == '_')) throw Error($"The key {key} has invalid characters.");
-            if (keys.Count == limits.MaxCommentKeys) throw Error($"The comment line has more than {limits.MaxCommentKeys} keys."); // 261217Cl 追加 (I49-D D273)
+            if (keys.Count == limits.MaxCommentKeys) throw Error($"The comment line has more than {limits.MaxCommentKeys} keys.", limit: true); // 261217Cl 追加 (I49-D D273)。261217Cl 変更 (I50-D D285): 上限の印
             if (knownKeys.TryGetValue(key, out var shared)) key = shared; // 261217Cl 追加 (I49-D D273)
             i++;
             string value;
@@ -564,7 +573,8 @@ internal sealed class ExtxyzFrameReader
 
     //ExtxyzFormatException Error(string reason) => new(reason, lines.LineNumber, atomCount == 0 && index == 0 ? null : index); // 261217Cl 変更前 (I49)
     /// <summary>261217Cl 変更 (I49-D D277): line は既定でいま読んだ行 (行が足りないときは呼び手が次の行を渡す)。フレームは読んでいるフレームの番号</summary>
-    ExtxyzFormatException Error(string reason, long? line = null) => new(reason, line ?? lines.LineNumber, index);
+    //ExtxyzFormatException Error(string reason, long? line = null) => new(reason, line ?? lines.LineNumber, index); // 261217Cl 変更前 (A2a-2)
+    ExtxyzFormatException Error(string reason, long? line = null, bool limit = false) => new(reason, line ?? lines.LineNumber, index, limit); // 261217Cl 変更 (A2a-2、I50-D D285): 上限の印
 
     /// <summary>行を長さの上限つきでバイトから読む (印字できる ASCII と LF だけ。最後の行も LF で終わる)。返す行は次の読み出しまで有効</summary>
     //sealed class LineReader(Stream input, int maxLine) // 261217Cl 変更前 (I49)
@@ -589,7 +599,7 @@ internal sealed class ExtxyzFrameReader
                     var length = scanned + found;
                     LineNumber++;
                     //if (length > limit) throw new ExtxyzFormatException($"The line is longer than {limit} bytes.", LineNumber, null); // 261217Cl 変更前 (I49)
-                    if (length > limit) throw owner.Error($"The line is longer than {limit} bytes.", LineNumber);
+                    if (length > limit) throw owner.Error($"The line is longer than {limit} bytes.", LineNumber, limit: true); // 261217Cl 変更 (I50-D D285): 上限の印
                     line = buffer.AsSpan(start, length);
                     foreach (var b in line)
                         //if (b is < 0x20 or > 0x7E) throw new ExtxyzFormatException($"The line has the byte 0x{b:X2} (only printable ASCII and LF).", LineNumber, null); // 261217Cl 変更前 (I49)
@@ -599,7 +609,7 @@ internal sealed class ExtxyzFrameReader
                 }
                 scanned = end - start;
                 //if (scanned > limit) throw new ExtxyzFormatException($"The line is longer than {limit} bytes.", LineNumber + 1, null); // 261217Cl 変更前 (I49)
-                if (scanned > limit) throw owner.Error($"The line is longer than {limit} bytes.", LineNumber + 1);
+                if (scanned > limit) throw owner.Error($"The line is longer than {limit} bytes.", LineNumber + 1, limit: true); // 261217Cl 変更 (I50-D D285)
                 if (eof)
                 {
                     if (scanned == 0) return false;
