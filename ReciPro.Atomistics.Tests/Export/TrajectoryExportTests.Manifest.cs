@@ -380,6 +380,31 @@ public partial class TrajectoryExportTests
         Assert.Contains("pairIds", Corrupt(EditJson(json, n => n["observation"]!["pairIds"] = new JsonArray(1, 257))));
         Assert.Contains("pairIds", Corrupt(EditJson(json, n => n["observation"]!["pairIds"] = new JsonArray(1))));
         Assert.Contains("pairIds", Corrupt(EditJson(json, n => n["observation"]!["pairIds"] = new JsonArray(0, 2))));
+        Assert.Contains("pairIds", Corrupt(EditJson(json, n => n["observation"]!["pairIds"] = new JsonArray(1, 2, 3)))); // 261217Cl 追加 (I52-D D303)
+        // 261217Cl 追加 (I52-D D300・I52-P P256): 配置の間隔 0 (K・最初の窓の 2 つの間隔も 0) は 0 での割り算の前に拒む
+        Assert.Contains("observation.configurationStride is 0", Corrupt(EditJson(json, n =>
+        {
+            (n["observation"]!["configurationStride"], n["observation"]!["configurationFramesPerSegment"]) = (0, 0);
+            (n["segments"]![0]!["initialStride"], n["segments"]![0]!["effectiveStride"]) = (0, 0);
+        })));
+        // 261217Cl 追加 (I52-D D302・I52-P P257): 標本数は ⌊(終わり − b)/観測の間隔⌋ (低温の統計の窓 b = 7〜45: 熱力学 5 歩ごと 7 件・構造 10 歩ごと 3 件)
+        Assert.Contains("has 8 thermodynamic and 3 structural samples", Corrupt(EditJson(json, n => n["segments"]![1]!["thermodynamicSamples"] = 8)));
+        Assert.Contains("has 7 thermodynamic and 4 structural samples", Corrupt(EditJson(json, n => n["segments"]![1]!["structuralSamples"] = 4)));
+        Assert.Contains("has 9223372036854775807 thermodynamic", Corrupt(EditJson(json, n => n["segments"]![1]!["thermodynamicSamples"] = long.MaxValue)));
+        Assert.Contains("the window holds 9 and 3 at strides 4 and 10", Corrupt(EditJson(json, n => n["observation"]!["thermodynamicStride"] = 4)));
+        Assert.Contains("the window holds 7 and 4 at strides 5 and 9", Corrupt(EditJson(json, n => n["observation"]!["structuralStride"] = 9)));
+        // 261217Cl 追加 (I52-D D301): 窓の b は前の窓の b より真に大きい (低温の平衡化を b = 0〜0 の 0 件の窓にして、低温の統計の b も 0 に)
+        Assert.Contains("has base 0, through 45 and strides 7, 7 at generation 0 (configuration stride 7, previous window from 0 through 0", Corrupt(EditJson(json, n =>
+        {
+            var s = n["segments"]![0]!;
+            (s["throughStep"], s["retained"], s["written"], s["thermodynamicSamples"], s["structuralSamples"]) = (0, 0, 0, 0, 0);
+            s["firstFrame"] = null;
+            s["lastFrame"] = null;
+            s["firstStep"] = null;
+            s["lastStep"] = null;
+            s["meanLatticeConstantA"] = null;
+            n["segments"]![1]!["baseStep"] = 0;
+        })));
         Assert.Contains("configurationFramesPerSegment", Corrupt(EditJson(json, n => n["observation"]!["configurationBudgetBytes"] = 2 * Budget(64))));
         Assert.Contains("random.seed", Corrupt(EditJson(json, n => n["random"]!["seed"] = "0" + source.Plan.Seed.ToString(CultureInfo.InvariantCulture))));
         Assert.Contains("random.seed", Corrupt(EditJson(json, n => n["random"]!["seed"] = "-1")));
@@ -395,7 +420,13 @@ public partial class TrajectoryExportTests
         Assert.Throws<NotSupportedException>(() => TrajectoryManifestReader.Read(new MemoryStream(EditJson(json, n => n["constants"]!["codata"] = "CODATA 2018"))));
         // 261217Cl 追加 (I51-D D290・D291・I51-P P248): 窓の件数・世代・重なり・捕捉の上限・標本数・ā・最後の歩・実行の歩の順 (D265: 窓は b 0・7・45・52、終わり 7・45・52・90)
         Assert.Contains("keeps 5 frames", Corrupt(EditJson(json, n => n["segments"]![1]!["throughStep"] = 52)));
-        Assert.Contains("high_equilibration has base 45", Corrupt(EditJson(json, n => n["segments"]![1]!["throughStep"] = 48)));
+        //Assert.Contains("high_equilibration has base 45", Corrupt(EditJson(json, n => n["segments"]![1]!["throughStep"] = 48))); // 261217Cl 変更前 (I52)
+        // 261217Cl 変更 (I52-P P257): 終わり 48 の窓の標本数 (⌊41/5⌋ = 8・⌊41/10⌋ = 4) もそろえて、次の窓との重なりで拒む
+        Assert.Contains("high_equilibration has base 45", Corrupt(EditJson(json, n =>
+        {
+            var s = n["segments"]![1]!;
+            (s["throughStep"], s["thermodynamicSamples"], s["structuralSamples"]) = (48, 8, 4);
+        })));
         Assert.Contains("capture limit 90", Corrupt(EditJson(json, n => n["segments"]![3]!["throughStep"] = 94)));
         Assert.Contains("at generation 1", Corrupt(EditJson(json, n => n["segments"]![1]!["generation"] = 1)));
         Assert.Contains("at generation -1", Corrupt(EditJson(json, n => n["segments"]![1]!["generation"] = -1)));
@@ -456,9 +487,8 @@ public partial class TrajectoryExportTests
         public List<string> CreatedPaths { get; } = [];
         public Action<string, string>? BeforeMove { get; init; }
         public List<(string From, string To)> Moved { get; } = [];
-        public bool FailRead { get; init; }
-
-        public override bool HasContent(string path, long bytes, byte[] sha256) => FailRead ? throw new IOException("Injected read failure.") : base.HasContent(path, bytes, sha256);
+        //public bool FailRead { get; init; } // 261217Cl 変更前 (I52-D D299): 取り下げ (中身の確認) を使わない
+        //public override bool HasContent(string path, long bytes, byte[] sha256) => FailRead ? throw new IOException("Injected read failure.") : base.HasContent(path, bytes, sha256);
         public int Created { get; private set; }
 
         /// <summary>Fail はコンマで区切って複数を指定できる (例: "write:json,dispose:json")</summary>
@@ -563,19 +593,39 @@ public partial class TrajectoryExportTests
 
             // 失敗の段・出る例外 (書き込みの失敗の後の閉じる失敗は飲んで、書き込みの失敗を出す)・片付けで消すもの (自分の一時ファイルと、JSON の公開に失敗したときの公開した extxyz。
             // 名前を変えた一時ファイルは消さない)
+            // 261217Cl 変更前 (I52): 「JSON の公開に失敗したら、公開した extxyz は自分専用の名前へ移してから消す」(I51) の段ごとの試験
+            //foreach (var (fail, message, deleted) in ((string, string, int)[])[("create:extxyz", "create", 0), ("create:json", "create", 1), ("write:extxyz", "write", 1),
+            //    ("write:json", "write", 2), ("write:json,dispose:json", "write", 2), ("flush:extxyz", "flush", 1), ("flush:json", "flush", 2), ("dispose:extxyz", "dispose", 1),
+            //    ("dispose:json", "dispose", 2), ("move:extxyz", "move", 2), ("move:json", "move", 2)])
+            //{
+            //    var files = new InjectedFiles { Fail = fail };
+            //    var e = Assert.Throws<IOException>(() => TrajectoryExportFiles.Publish(layout, Path.Combine(dir, "f.extxyz"), Path.Combine(dir, "f.json"), Created, files: files));
+            //    Assert.StartsWith($"Injected {message}", e.Message);
+            //    Assert.Equal(["run.extxyz", "run.json"], Names());
+            //    Assert.Equal(deleted, files.Deleted.Count);
+            //    Assert.Equal(fail == "move:json", files.Moved.Any(m => m.From == Path.Combine(dir, "f.extxyz")));
+            //    Assert.DoesNotContain(Path.Combine(dir, "f.extxyz"), files.Deleted);
+            //}
+            // 261217Cl 変更 (I52-D D299・I52-P P255): JSON の公開に失敗したら、公開した extxyz は消さずに残し、例外の Data で知らせる (ほかの段では何も残らない)
             foreach (var (fail, message, deleted) in ((string, string, int)[])[("create:extxyz", "create", 0), ("create:json", "create", 1), ("write:extxyz", "write", 1),
                 ("write:json", "write", 2), ("write:json,dispose:json", "write", 2), ("flush:extxyz", "flush", 1), ("flush:json", "flush", 2), ("dispose:extxyz", "dispose", 1),
-                ("dispose:json", "dispose", 2), ("move:extxyz", "move", 2), ("move:json", "move", 2)])
+                ("dispose:json", "dispose", 2), ("move:extxyz", "move", 2), ("move:json", "move", 1)])
             {
                 var files = new InjectedFiles { Fail = fail };
-                var e = Assert.Throws<IOException>(() => TrajectoryExportFiles.Publish(layout, Path.Combine(dir, "f.extxyz"), Path.Combine(dir, "f.json"), Created, files: files));
+                var f = Path.Combine(dir, "f.extxyz");
+                var e = Assert.Throws<IOException>(() => TrajectoryExportFiles.Publish(layout, f, Path.Combine(dir, "f.json"), Created, files: files));
                 Assert.StartsWith($"Injected {message}", e.Message);
-                Assert.Equal(["run.extxyz", "run.json"], Names());
                 Assert.Equal(deleted, files.Deleted.Count);
-                //Assert.Equal(fail == "move:json", files.Deleted.Contains(Path.Combine(dir, "f.extxyz"))); // 261217Cl 変更前 (I51)
-                // 261217Cl 変更 (I51-D D288): JSON の公開に失敗したら、公開した extxyz は自分専用の名前へ移してから消す (公開した名前では消さない)
-                Assert.Equal(fail == "move:json", files.Moved.Any(m => m.From == Path.Combine(dir, "f.extxyz")));
-                Assert.DoesNotContain(Path.Combine(dir, "f.extxyz"), files.Deleted);
+                Assert.DoesNotContain(f, files.Deleted);
+                Assert.DoesNotContain(files.Moved, m => m.From == f);
+                if (fail == "move:json")
+                {
+                    Assert.Equal([f], Assert.IsType<string[]>(e.Data[TrajectoryExportFiles.LeftPathsKey]));
+                    Assert.Equal(bytes, File.ReadAllBytes(f));
+                    File.Delete(f);
+                }
+                else Assert.Null(e.Data[TrajectoryExportFiles.LeftPathsKey]);
+                Assert.Equal(["run.extxyz", "run.json"], Names());
             }
             using (var cancel = new CancellationTokenSource())
             {
@@ -589,12 +639,14 @@ public partial class TrajectoryExportTests
             //    files: stubborn)).Message);
             //Assert.Contains(Path.Combine(dir, "g.extxyz"), stubborn.Deleted);
             // 261217Cl 変更 (I51-D D288): 消せなかった 2 つ (JSON の一時ファイルと、自分専用の名前へ移した extxyz) は例外の Data で知らせる
+            // 261217Cl 変更 (I52-D D299): 2 つは消せなかった JSON の一時ファイルと、消さずに残した公開済みの extxyz
             var stubbornError = Assert.Throws<IOException>(() => TrajectoryExportFiles.Publish(layout, Path.Combine(dir, "g.extxyz"), Path.Combine(dir, "g.json"), Created,
                 files: stubborn));
             Assert.StartsWith("Injected move", stubbornError.Message);
             var left = Assert.IsType<string[]>(stubbornError.Data[TrajectoryExportFiles.LeftPathsKey]);
             Assert.Equal(2, left.Length);
             Assert.All(left, p => Assert.True(File.Exists(p)));
+            Assert.Contains(Path.Combine(dir, "g.extxyz"), left);
             Assert.DoesNotContain(Path.Combine(dir, "g.extxyz"), stubborn.Deleted);
 
             // 変異試験で足した (A2a-2): 始める前の取り消しは何も作らない。公開先の名前のフォルダも既にある名前。一時ファイルは公開先と同じフォルダの . で始まる名前
@@ -618,6 +670,7 @@ public partial class TrajectoryExportTests
 
             // 261217Cl 追加 (I51-D D288・I51-P P250): JSON の公開の直前に、別の処理が公開した extxyz を別の名前へ移し、同じ名前に別のファイルを置いた。
             // 取り下げはそのファイルを消さない (中身が違うので元の名前へ戻す)。自分の extxyz は移された先に残る
+            // 261217Cl 変更 (I52-D D299・I52-P P255): 公開した名前のファイルには触れず、その名前を Data で知らせる
             var race = Directory.CreateDirectory(Path.Combine(dir, "race")).FullName;
             // 割り込んだファイルは自分の extxyz と同じ長さで中身が 1 バイト違う (長さでなく SHA-256 で見分ける)
             var (raceExtxyz, raceJson, moved) = (Path.Combine(race, "r.extxyz"), Path.Combine(race, "r.json"), Path.Combine(race, "own.moved"));
@@ -633,60 +686,78 @@ public partial class TrajectoryExportTests
                     File.WriteAllBytes(raceExtxyz, intruder);
                 },
             };
-            Assert.StartsWith("Injected move", Assert.Throws<IOException>(() => TrajectoryExportFiles.Publish(layout, raceExtxyz, raceJson, Created, files: intruding)).Message);
+            //Assert.StartsWith("Injected move", Assert.Throws<IOException>(() => TrajectoryExportFiles.Publish(layout, raceExtxyz, raceJson, Created, files: intruding)).Message); // 261217Cl 変更前 (I52)
+            var raceError = Assert.Throws<IOException>(() => TrajectoryExportFiles.Publish(layout, raceExtxyz, raceJson, Created, files: intruding));
+            Assert.StartsWith("Injected move", raceError.Message);
+            Assert.Equal([raceExtxyz], Assert.IsType<string[]>(raceError.Data[TrajectoryExportFiles.LeftPathsKey]));
             Assert.Equal(intruder, File.ReadAllBytes(raceExtxyz));
             Assert.Equal(bytes, File.ReadAllBytes(moved));
             Assert.Equal(["own.moved", "r.extxyz"], Directory.GetFiles(race).Select(f => Path.GetFileName(f)).Order(StringComparer.Ordinal));
 
-            // 取り下げで割り込んだファイルを元の名前へ戻せない: そのファイルは自分専用の名前に残り、Data で知らせる
-            var back = Directory.CreateDirectory(Path.Combine(dir, "back")).FullName;
-            var (backExtxyz, backJson) = (Path.Combine(back, "b.extxyz"), Path.Combine(back, "b.json"));
-            var intruded = false;
-            var unreturned = new InjectedFiles
+            // 261217Cl 変更前 (I52-D D299・I52-P P255): 取り下げ (元の名前へ戻せない・自分専用の名前へ移せない・移したファイルを読めない) の試験。取り下げは使わない
+            //var back = Directory.CreateDirectory(Path.Combine(dir, "back")).FullName;
+            //var (backExtxyz, backJson) = (Path.Combine(back, "b.extxyz"), Path.Combine(back, "b.json"));
+            //var intruded = false;
+            //var unreturned = new InjectedFiles
+            //{
+            //    Fail = "move:json",
+            //    BeforeMove = (_, to) =>
+            //    {
+            //        if (to == backJson)
+            //        {
+            //            File.Move(backExtxyz, Path.Combine(back, "own.moved"));
+            //            File.WriteAllBytes(backExtxyz, intruder);
+            //            intruded = true;
+            //        }
+            //        else if (intruded && to == backExtxyz) throw new IOException("Injected move-back failure.");
+            //    },
+            //};
+            //var backError = Assert.Throws<IOException>(() => TrajectoryExportFiles.Publish(layout, backExtxyz, backJson, Created, files: unreturned));
+            //var backLeft = Assert.Single(Assert.IsType<string[]>(backError.Data[TrajectoryExportFiles.LeftPathsKey]));
+            //Assert.Equal(intruder, File.ReadAllBytes(backLeft));
+            //Assert.False(File.Exists(backExtxyz));
+            //Assert.Equal(bytes, File.ReadAllBytes(Path.Combine(back, "own.moved")));
+            //var stuckDir = Directory.CreateDirectory(Path.Combine(dir, "stuck")).FullName;
+            //var stuckExtxyz = Path.Combine(stuckDir, "s.extxyz");
+            //var stuck = new InjectedFiles
+            //{
+            //    Fail = "move:json",
+            //    BeforeMove = (from, _) =>
+            //    {
+            //        if (from == stuckExtxyz) throw new IOException("Injected move-aside failure.");
+            //    },
+            //};
+            //var stuckError = Assert.Throws<IOException>(() => TrajectoryExportFiles.Publish(layout, stuckExtxyz, Path.Combine(stuckDir, "s.json"), Created, files: stuck));
+            //Assert.StartsWith("Injected move", stuckError.Message);
+            //Assert.Equal([stuckExtxyz], Assert.IsType<string[]>(stuckError.Data[TrajectoryExportFiles.LeftPathsKey]));
+            //Assert.Equal(["s.extxyz"], Directory.GetFiles(stuckDir).Select(f => Path.GetFileName(f)));
+            //var unreadDir = Directory.CreateDirectory(Path.Combine(dir, "unread")).FullName;
+            //var unread = new InjectedFiles { Fail = "move:json", FailRead = true };
+            //var unreadError = Assert.Throws<IOException>(() => TrajectoryExportFiles.Publish(layout, Path.Combine(unreadDir, "u.extxyz"), Path.Combine(unreadDir, "u.json"), Created,
+            //    files: unread));
+            //var unreadLeft = Assert.Single(Assert.IsType<string[]>(unreadError.Data[TrajectoryExportFiles.LeftPathsKey]));
+            //Assert.EndsWith(".tmp", unreadLeft);
+            //Assert.Equal(bytes, File.ReadAllBytes(unreadLeft));
+            //Assert.Equal([Path.GetFileName(unreadLeft)], Directory.GetFiles(unreadDir).Select(f => Path.GetFileName(f)));
+
+            // 261217Cl 追加 (I52-D D299・I52-P P255): JSON の公開の直前に、別の処理が公開した extxyz を移し、別の公開 (同じ layout・同じ時刻 = 同じ中身) が同じ名前に
+            // 2 つとも公開した。自分の JSON の公開は失敗する (名前がある) が、同じ中身の他者の extxyz は消さない (その組は照合が通る)。公開した名前は Data で知らせる
+            var twin = Directory.CreateDirectory(Path.Combine(dir, "twin")).FullName;
+            var (twinExtxyz, twinJson) = (Path.Combine(twin, "w.extxyz"), Path.Combine(twin, "w.json"));
+            var twinning = new InjectedFiles
             {
-                Fail = "move:json",
                 BeforeMove = (_, to) =>
                 {
-                    if (to == backJson)
-                    {
-                        File.Move(backExtxyz, Path.Combine(back, "own.moved"));
-                        File.WriteAllBytes(backExtxyz, intruder);
-                        intruded = true;
-                    }
-                    else if (intruded && to == backExtxyz) throw new IOException("Injected move-back failure.");
+                    if (to != twinJson) return;
+                    File.Move(twinExtxyz, Path.Combine(twin, "own.moved"));
+                    TrajectoryExportFiles.Publish(layout, twinExtxyz, twinJson, Created);
                 },
             };
-            var backError = Assert.Throws<IOException>(() => TrajectoryExportFiles.Publish(layout, backExtxyz, backJson, Created, files: unreturned));
-            var backLeft = Assert.Single(Assert.IsType<string[]>(backError.Data[TrajectoryExportFiles.LeftPathsKey]));
-            Assert.Equal(intruder, File.ReadAllBytes(backLeft));
-            Assert.False(File.Exists(backExtxyz));
-            Assert.Equal(bytes, File.ReadAllBytes(Path.Combine(back, "own.moved")));
-
-            // 取り下げで公開した extxyz を自分専用の名前へ移せない: 消さずに残し、Data で知らせる (JSON の一時ファイルは消す)
-            var stuckDir = Directory.CreateDirectory(Path.Combine(dir, "stuck")).FullName;
-            var stuckExtxyz = Path.Combine(stuckDir, "s.extxyz");
-            var stuck = new InjectedFiles
-            {
-                Fail = "move:json",
-                BeforeMove = (from, _) =>
-                {
-                    if (from == stuckExtxyz) throw new IOException("Injected move-aside failure.");
-                },
-            };
-            var stuckError = Assert.Throws<IOException>(() => TrajectoryExportFiles.Publish(layout, stuckExtxyz, Path.Combine(stuckDir, "s.json"), Created, files: stuck));
-            Assert.StartsWith("Injected move", stuckError.Message);
-            Assert.Equal([stuckExtxyz], Assert.IsType<string[]>(stuckError.Data[TrajectoryExportFiles.LeftPathsKey]));
-            Assert.Equal(["s.extxyz"], Directory.GetFiles(stuckDir).Select(f => Path.GetFileName(f)));
-
-            // 取り下げで移したファイルを読めない (自分のものか分からない): 消さずに自分専用の名前に残し、Data で知らせる
-            var unreadDir = Directory.CreateDirectory(Path.Combine(dir, "unread")).FullName;
-            var unread = new InjectedFiles { Fail = "move:json", FailRead = true };
-            var unreadError = Assert.Throws<IOException>(() => TrajectoryExportFiles.Publish(layout, Path.Combine(unreadDir, "u.extxyz"), Path.Combine(unreadDir, "u.json"), Created,
-                files: unread));
-            var unreadLeft = Assert.Single(Assert.IsType<string[]>(unreadError.Data[TrajectoryExportFiles.LeftPathsKey]));
-            Assert.EndsWith(".tmp", unreadLeft);
-            Assert.Equal(bytes, File.ReadAllBytes(unreadLeft));
-            Assert.Equal([Path.GetFileName(unreadLeft)], Directory.GetFiles(unreadDir).Select(f => Path.GetFileName(f)));
+            var twinError = Assert.Throws<IOException>(() => TrajectoryExportFiles.Publish(layout, twinExtxyz, twinJson, Created, files: twinning));
+            Assert.Equal([twinExtxyz], Assert.IsType<string[]>(twinError.Data[TrajectoryExportFiles.LeftPathsKey]));
+            Assert.Equal(ExportA, TrajectoryExportFiles.Verify(twinExtxyz, twinJson).ExportId);
+            Assert.Equal(bytes, File.ReadAllBytes(Path.Combine(twin, "own.moved")));
+            Assert.Equal(["own.moved", "w.extxyz", "w.json"], Directory.GetFiles(twin).Select(f => Path.GetFileName(f)).Order(StringComparer.Ordinal));
 
             // 261217Cl 追加 (I51-D D296): 230 文字の名前 (一時ファイルの名前は公開先の名前の先頭 64 文字まで)
             var longName = new string('n', 230);
@@ -776,7 +847,10 @@ public partial class TrajectoryExportTests
         var structural = new SampleLog<TimelineStructural>();
         structural.Add(new TimelineStructural(RunSegment.LowStatistics, 0, new StructuralSample(2, 0.01, 2.5, 1, 1, 1)));
         structural.Add(new TimelineStructural(RunSegment.LowStatistics, 0, new StructuralSample(3, 0.02, 2.6, 1, 1, 1)));
-        var source = new TrajectoryExportSource(RunA, synthetic.Plan, synthetic.Observation, null, null, HeatingPhase.LowStatistics, null, null, 3, 3, 3, null, null,
+        //var source = new TrajectoryExportSource(RunA, synthetic.Plan, synthetic.Observation, null, null, HeatingPhase.LowStatistics, null, null, 3, 3, 3, null, null, // 261217Cl 変更前 (I52)
+        // 261217Cl 変更 (I52-P P257): 構造の標本 (歩 2) があるので、構造の間隔 2 の観測の条件で (窓 b = 0〜2 で熱力学・構造とも 1 件)
+        var observed = new ObservationPlan(1, thermodynamicStride: 2, structuralStride: 2, configurationStride: 1, configurationBudgetBytes: 1 << 20);
+        var source = new TrajectoryExportSource(RunA, synthetic.Plan, observed, null, null, HeatingPhase.LowStatistics, null, null, 3, 3, 3, null, null,
             synthetic.InitialConfiguration, synthetic.Configurations, thermodynamic.View, structural.View, [], []);
         var layout = TrajectoryExportLayout.Create(source, exportId: ExportA);
         var (bytes, result) = Write(layout);
@@ -789,7 +863,11 @@ public partial class TrajectoryExportTests
         }
         Pair(bytes, json);
 
-        var bare = new TrajectoryExportSource(RunA, synthetic.Plan, synthetic.Observation, null, null, HeatingPhase.LowStatistics, null, null, 2, 2, 2, null, null,
+        //var bare = new TrajectoryExportSource(RunA, synthetic.Plan, synthetic.Observation, null, null, HeatingPhase.LowStatistics, null, null, 2, 2, 2, null, null, // 261217Cl 変更前 (I52)
+        //    synthetic.InitialConfiguration, synthetic.Configurations, new SampleLog<TimelineThermodynamic>().View, default, [], []);
+        // 261217Cl 変更 (I52-P P257): 標本の無い窓は、観測の間隔 3 (窓 b = 0〜2 で 0 件) の条件で
+        var sparse = new ObservationPlan(1, thermodynamicStride: 3, structuralStride: 3, configurationStride: 1, configurationBudgetBytes: 1 << 20);
+        var bare = new TrajectoryExportSource(RunA, synthetic.Plan, sparse, null, null, HeatingPhase.LowStatistics, null, null, 2, 2, 2, null, null,
             synthetic.InitialConfiguration, synthetic.Configurations, new SampleLog<TimelineThermodynamic>().View, default, [], []);
         var bareLayout = TrajectoryExportLayout.Create(bare, exportId: ExportA);
         var (bareBytes, bareResult) = Write(bareLayout);
@@ -831,6 +909,27 @@ public partial class TrajectoryExportTests
             var s = n["segments"]![1]!;
             (s["throughStep"], s["generation"], s["effectiveStride"], s["retained"], s["written"]) = (74, 1, 2, 32, 32);
         })));
+    }
+
+    /// <summary>261217Cl 追加 (I52-P P257): 平衡化・統計とも 10 歩、配置と熱力学の間隔 5 では、熱力学の値は配置のフレームのすべて (区間内の歩 5・10) にある。
+    /// JSON の熱力学の間隔を 4 にすると、各窓の件数は同じ 2 件 (⌊10/4⌋) で読み手は通るが、照合は区間内の歩 5 のフレームが熱力学の値を持つことで拒む</summary>
+    [Fact]
+    public void ManifestSamplesFollowTheObservationStrides()
+    {
+        var plan = new StandardHeatingPlan(cellsPerEdge: 4, equilibrationSteps: 10, statisticsSteps: 10, extensionSteps: 11);
+        var observation = new ObservationPlan(4, thermodynamicStride: 5, structuralStride: 10, configurationStride: 5, configurationBudgetBytes: Budget(64));
+        var x = new HeatingExperiment(plan, runId: RunA, observation: observation);
+        RunToCompletion(x);
+        var layout = TrajectoryExportLayout.Create(TrajectoryExportSource.Capture(x), exportId: ExportA);
+        var (bytes, result) = Write(layout);
+        var json = Manifest(layout, result);
+        using (var document = JsonDocument.Parse(json))
+            Assert.All(document.RootElement.GetProperty("segments").EnumerateArray(), s =>
+                Assert.Equal((2L, 2L, 1L), (s.GetProperty("retained").GetInt64(), s.GetProperty("thermodynamicSamples").GetInt64(), s.GetProperty("structuralSamples").GetInt64())));
+        Pair(bytes, json);
+        var shifted = EditJson(json, n => n["observation"]!["thermodynamicStride"] = 4);
+        TrajectoryManifestReader.Read(new MemoryStream(shifted));
+        Assert.Contains("Frame 1 (step 5) has thermodynamic values", Mismatch(bytes, shifted));
     }
 
     /// <summary>261217Cl 追加 (I51-D D293・D294): 最初の書き込みが失敗し Flush も失敗する Stream では、最初の書き込みの失敗が出る (閉じる時の Flush の失敗に置き換わらない)。
@@ -912,6 +1011,12 @@ public partial class TrajectoryExportTests
         Assert.Empty(root.GetProperty("segments").EnumerateArray());
         Assert.Equal(source.CompletedResults.Count, root.GetProperty("results").GetArrayLength());
         Pair(bytes, json);
+        // 261217Cl 追加 (I52-D D301・I52-P P258・I52-D D300): 上限 null でも観測の歩は負でない。歩 0 だけの JSON でも配置の間隔 0 は拒む
+        Assert.Contains("are out of order", Corrupt(EditJson(json, n => n["run"]!["lastObservedStep"] = -1)));
+        Assert.Contains("observation.configurationStride is 0", Corrupt(EditJson(json, n =>
+        {
+            (n["observation"]!["configurationStride"], n["observation"]!["configurationFramesPerSegment"]) = (0, 0);
+        })));
 
         var completed = Completed().Source;
         var r = completed.CompletedResults[0];

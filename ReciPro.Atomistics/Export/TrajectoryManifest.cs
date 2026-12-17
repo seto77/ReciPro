@@ -26,10 +26,14 @@ internal sealed class TrajectoryManifestException(string reason, bool exceedsLim
 internal sealed record TrajectoryManifestSegment(RunSegment Segment, bool Selected, long BaseStep, long ThroughStep, int Generation, long InitialStride, long EffectiveStride,
     int Retained, int Written, long? FirstFrame, long? LastFrame, long? FirstStep, long? LastStep, long ThermodynamicSamples, long StructuralSamples, double? MeanLatticeConstantA);
 
-/// <summary>261217Cl 追加 (A2a-2): 付属 JSON の照合に使う値 (読んだ値。ほかの項目は来歴の記録で、照合しない)</summary>
+/// <summary>261217Cl 追加 (A2a-2): 付属 JSON の照合に使う値 (読んだ値。ほかの項目は来歴の記録で、照合しない)。
+/// 261217Cl 変更 (I52-P P257・I52-D D302): 熱力学の観測の間隔 (照合で、各フレームが熱力学の値を持つ歩を決める) を足した</summary>
+//internal sealed record TrajectoryManifest(Guid ExportId, Guid RunId, DateTime CreatedUtc, long FrameCount, bool IncludesInitial, IReadOnlyList<RunSegment> SelectedSegments,
+//    string? ExtxyzFileName, long ExtxyzBytes, byte[] ExtxyzSha256, string Species, double MassU, bool MassesWritten, int AtomCount, double TimeStepFs,
+//    double LowTemperatureK, double HighTemperatureK, double PressureEvPerA3, IReadOnlyList<TrajectoryManifestSegment> Segments); // 261217Cl 変更前 (I52)
 internal sealed record TrajectoryManifest(Guid ExportId, Guid RunId, DateTime CreatedUtc, long FrameCount, bool IncludesInitial, IReadOnlyList<RunSegment> SelectedSegments,
     string? ExtxyzFileName, long ExtxyzBytes, byte[] ExtxyzSha256, string Species, double MassU, bool MassesWritten, int AtomCount, double TimeStepFs,
-    double LowTemperatureK, double HighTemperatureK, double PressureEvPerA3, IReadOnlyList<TrajectoryManifestSegment> Segments);
+    double LowTemperatureK, double HighTemperatureK, double PressureEvPerA3, IReadOnlyList<TrajectoryManifestSegment> Segments, int ThermodynamicStride);
 
 /// <summary>261217Cl 追加 (A2a-2、設計書 §8.12「A2」の JSON、codex2 I48-P P225・P233・I48-D D267〜D269・I49-P §4・§6): 1 回の書き出しの付属 JSON (来歴) を Stream へ書く。
 /// UTF-8・BOM なし・改行 LF・字下げ 2、数値は最短の往復表現 (ビットで戻る)、非 ASCII の文字は \u でエスケープ (出力は ASCII だけ)。非有限の値は書かずに InvalidOperationException。
@@ -403,7 +407,11 @@ internal static class TrajectoryManifestReader
                     Double(planNode, "barostatTimeConstant"), Double(planNode, "compressibility"), Double(planNode, "cutoffInSigma"), Double(planNode, "skinInSigma"),
                     Double(planNode, "stopDistanceInSigma"), Double(planNode, "maxDriftInSigma"), seed, Long(planNode, "equilibrationSteps"), Long(planNode, "statisticsSteps"),
                     Long(planNode, "extensionSteps"));
-                long[] pair = [.. Array(observationNode, "pairIds").Select(e => e.ValueKind == JsonValueKind.Number && e.TryGetInt64(out var id) ? id : 0)];
+                //long[] pair = [.. Array(observationNode, "pairIds").Select(e => e.ValueKind == JsonValueKind.Number && e.TryGetInt64(out var id) ? id : 0)]; // 261217Cl 変更前 (I52)
+                // 261217Cl 変更 (I52-D D303): 要素数を先に確かめる (長い配列を写さない)
+                _ = Array(observationNode, "pairIds");
+                var ids = Property(observationNode, "pairIds");
+                long[] pair = ids.GetArrayLength() == 2 ? [Id(ids[0]), Id(ids[1])] : [];
                 if (pair.Length != 2 || pair.Any(id => id < 1 || id > plan.AtomCount))
                     throw new TrajectoryManifestException($"observation.pairIds is not two atom IDs from 1 to {plan.AtomCount}.");
                 observation = new ObservationPlan(plan.CellsPerEdge, Int(observationNode, "thermodynamicStride"), Int(observationNode, "structuralStride"), (int)pair[0] - 1,
@@ -413,6 +421,8 @@ internal static class TrajectoryManifestReader
             {
                 throw new TrajectoryManifestException($"The plan of the manifest is not a valid plan: {e.Message}");
             }
+            // 261217Cl 追加 (I52-D D300・I52-P P256): 配置の間隔 0 (配置を保持しない) の書き出しは無い (歩 0 も保持しない)。0 での割り算の前に拒む
+            if (observation.ConfigurationStride == 0) throw new TrajectoryManifestException("observation.configurationStride is 0; an export keeps configurations at a positive stride.");
             var atoms = Long(planNode, "atomCount");
             if (atoms != plan.AtomCount) throw new TrajectoryManifestException($"plan.atomCount {atoms} is not 4 nc^3 = {plan.AtomCount}.");
             foreach (var (name, value) in ((string, double)[])[("latticeConstantA", plan.LatticeConstantA), ("lowTemperatureK", plan.LowTemperatureK),
@@ -453,7 +463,8 @@ internal static class TrajectoryManifestReader
 
             // 実行の歩 (捕捉の上限 ≤ 観測 ≤ 完成。TrajectoryExportSource と同じ)
             var (completed, observed, through) = (NullableLong(run, "completedStep"), NullableLong(run, "lastObservedStep"), NullableLong(run, "throughStep"));
-            if (completed < 0 || through < 0 || through is { } t && !(observed >= t) || observed is { } o && !(completed >= o))
+            //if (completed < 0 || through < 0 || through is { } t && !(observed >= t) || observed is { } o && !(completed >= o)) // 261217Cl 変更前 (I52)
+            if (completed < 0 || observed < 0 || through < 0 || through is { } t && !(observed >= t) || observed is { } o && !(completed >= o)) // 261217Cl 変更 (I52-D D301・I52-P P258)
                 throw new TrajectoryManifestException($"run.completedStep {completed}, lastObservedStep {observed} and throughStep {through} are out of order.");
 
             // 区間の窓: 区間の順に 1 回ずつ、捕捉の上限の中で重ならず、件数は歩だけで決まり (ConfigurationLog の不変条件)、選んだ区間なら全部を書き、
@@ -462,6 +473,7 @@ internal static class TrajectoryManifestReader
             long frame = includesInitial ? 1 : 0;
             long? lastStep = includesInitial ? 0 : null;
             var previousThrough = 0L;
+            var previousBase = -1L; // 261217Cl 追加 (I52-D D301): b は前の窓の b より真に大きい (TrajectoryExportSource と同じ)
             var capacity = observation.ConfigurationFramesPerSegment;
             foreach (var e in Array(root, "segments"))
             {
@@ -475,10 +487,12 @@ internal static class TrajectoryManifestReader
                 if (x.Selected != selected.Contains(segment)) throw new TrajectoryManifestException($"Segment {name} is selected in one place and not in the other.");
                 if (x.Retained < 0 || x.Written != (x.Selected ? x.Retained : 0)) throw new TrajectoryManifestException($"Segment {name} writes {x.Written} of {x.Retained} frames.");
                 var stride = (Int128)x.InitialStride << Math.Clamp(x.Generation, 0, 62);
-                if (x.BaseStep < previousThrough || through is not { } limit || x.BaseStep >= limit || x.ThroughStep < x.BaseStep || x.ThroughStep > limit
+                //if (x.BaseStep < previousThrough || through is not { } limit || x.BaseStep >= limit || x.ThroughStep < x.BaseStep || x.ThroughStep > limit // 261217Cl 変更前 (I52)
+                if (x.BaseStep < previousThrough || x.BaseStep <= previousBase || through is not { } limit || x.BaseStep >= limit || x.ThroughStep < x.BaseStep || x.ThroughStep > limit
                     || x.InitialStride != observation.ConfigurationStride || x.Generation is < 0 or > 62 || x.EffectiveStride != stride)
                     throw new TrajectoryManifestException($"Segment {name} has base {x.BaseStep}, through {x.ThroughStep} and strides {x.InitialStride}, {x.EffectiveStride} at generation {x.Generation} "
-                        + $"(configuration stride {observation.ConfigurationStride}, previous window through {previousThrough}, capture limit {through?.ToString(CultureInfo.InvariantCulture) ?? "none"}).");
+                        + $"(configuration stride {observation.ConfigurationStride}, previous window from {previousBase} through {previousThrough}, "
+                        + $"capture limit {through?.ToString(CultureInfo.InvariantCulture) ?? "none"}).");
                 var span = (Int128)x.ThroughStep - x.BaseStep;
                 if (x.Retained != span / stride || x.Retained > capacity || x.Generation > 0 && span / (stride / 2) <= capacity)
                     throw new TrajectoryManifestException($"Segment {name} keeps {x.Retained} frames; from base {x.BaseStep} through {x.ThroughStep} at stride {x.EffectiveStride} "
@@ -491,11 +505,17 @@ internal static class TrajectoryManifestReader
                 else if (x.FirstFrame != frame || x.LastFrame != frame + x.Written - 1 || x.FirstStep is not { } first || first != x.BaseStep + stride
                     || x.LastStep is not { } last || last != x.BaseStep + x.Written * stride)
                     throw new TrajectoryManifestException($"Segment {name} does not give {x.Written} consecutive frames from frame {frame} at stride {x.EffectiveStride}.");
-                if (x.ThermodynamicSamples < 0 || x.StructuralSamples < 0 || (x.ThermodynamicSamples == 0) != (x.MeanLatticeConstantA is null) || x.MeanLatticeConstantA <= 0)
+                //if (x.ThermodynamicSamples < 0 || x.StructuralSamples < 0 || (x.ThermodynamicSamples == 0) != (x.MeanLatticeConstantA is null) || x.MeanLatticeConstantA <= 0) // 261217Cl 変更前 (I52)
+                // 261217Cl 変更 (I52-D D302・I52-P P257): 標本は区間内の番号 k (1 ≤ k ≤ 終わり − b) が観測の間隔の倍数の歩 (HeatingObserver) なので、件数は ⌊(終わり − b)/間隔⌋
+                var (thermodynamicSamples, structuralSamples) = (span / observation.ThermodynamicStride, span / observation.StructuralStride);
+                if (x.ThermodynamicSamples != thermodynamicSamples || x.StructuralSamples != structuralSamples
+                    || (x.ThermodynamicSamples == 0) != (x.MeanLatticeConstantA is null) || x.MeanLatticeConstantA <= 0)
                     throw new TrajectoryManifestException($"Segment {name} has {x.ThermodynamicSamples} thermodynamic and {x.StructuralSamples} structural samples "
-                        + $"with the mean lattice constant {x.MeanLatticeConstantA?.ToString("R", CultureInfo.InvariantCulture) ?? "null"}.");
+                        + $"with the mean lattice constant {x.MeanLatticeConstantA?.ToString("R", CultureInfo.InvariantCulture) ?? "null"}; "
+                        + $"the window holds {thermodynamicSamples} and {structuralSamples} at strides {observation.ThermodynamicStride} and {observation.StructuralStride}.");
                 if (x.Written > 0) lastStep = x.LastStep;
                 previousThrough = x.ThroughStep;
+                previousBase = x.BaseStep; // 261217Cl 追加 (I52-D D301)
                 frame += x.Written;
                 segments.Add(x);
             }
@@ -505,7 +525,7 @@ internal static class TrajectoryManifestReader
 
             return new TrajectoryManifest(Guid(export, "id"), Guid(run, "id"), createdUtc, frameCount, includesInitial, selected.AsReadOnly(), fileName,
                 Long(extxyz, "bytes"), Convert.FromHexString(sha), species, massU, massesWritten, plan.AtomCount, plan.TimeStepFs, plan.LowTemperatureK, plan.HighTemperatureK,
-                plan.PressureEvPerA3, segments.AsReadOnly());
+                plan.PressureEvPerA3, segments.AsReadOnly(), observation.ThermodynamicStride);
         }
     }
 
@@ -543,6 +563,9 @@ internal static class TrajectoryManifestReader
     }
 
     static bool SameBits(double a, double b) => BitConverter.DoubleToInt64Bits(a) == BitConverter.DoubleToInt64Bits(b);
+
+    /// <summary>261217Cl 追加 (I52-D D303): 交換の ID (整数でなければ 0 = 範囲の外)</summary>
+    static long Id(JsonElement e) => e.ValueKind == JsonValueKind.Number && e.TryGetInt64(out var id) ? id : 0;
 
     // 261217Cl 変更前 (I51): 旧い Read
     ///// <summary>261217Cl 追加: input の終わりまで読む (input は閉じない)</summary>
@@ -765,6 +788,11 @@ internal static class TrajectoryPairVerifier
                     || BitConverter.DoubleToInt64Bits(f.TargetPressureEvPerA3!.Value) != BitConverter.DoubleToInt64Bits(m.PressureEvPerA3))
                     throw new TrajectoryManifestException($"The targets of frame {index} are not the plan of the manifest ({targetK} K, {m.PressureEvPerA3} eV/A^3).");
             }
+            // 261217Cl 追加 (I52-P P257): 熱力学の値は区間のフレームのうち区間内の番号が熱力学の間隔の倍数の歩だけ (歩 0 のフレームには無い)
+            var sampled = e.Segment is not null && (step - e.Base) % m.ThermodynamicStride == 0;
+            if ((f.Thermodynamics is not null) != sampled)
+                throw new TrajectoryManifestException($"Frame {index} (step {step}) {(sampled ? "lacks" : "has")} thermodynamic values; "
+                    + $"the manifest samples every {m.ThermodynamicStride} steps of a segment from its base {e.Base}.");
             (inPart, index) = (inPart + 1, index + 1);
         }
         while (part < parts.Count && inPart == parts[part].Count) (part, inPart) = (part + 1, 0);

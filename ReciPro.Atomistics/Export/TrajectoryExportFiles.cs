@@ -1,4 +1,4 @@
-using System.Security.Cryptography;
+//using System.Security.Cryptography; // 261217Cl 変更前 (I52): 中身の確認 (SHA-256) を使わない
 
 namespace ReciPro.Atomistics.Export;
 
@@ -30,12 +30,13 @@ internal class TrajectoryFileOperations
     /// <summary>261217Cl 追加: 消す (無ければ何もしない)</summary>
     public virtual void Delete(string path) => File.Delete(path);
 
-    /// <summary>261217Cl 追加 (I51-D D288・I51-P P250): path の中身が bytes バイトで、SHA-256 が sha256 か</summary>
-    public virtual bool HasContent(string path, long bytes, byte[] sha256)
-    {
-        using var stream = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.Read, 1 << 16);
-        return stream.Length == bytes && SHA256.HashData(stream).AsSpan().SequenceEqual(sha256);
-    }
+    // 261217Cl 変更前 (I52-D D299・I52-P P255): 取り下げを使わないので中身の確認も使わない
+//    /// <summary>261217Cl 追加 (I51-D D288・I51-P P250): path の中身が bytes バイトで、SHA-256 が sha256 か</summary>
+//    public virtual bool HasContent(string path, long bytes, byte[] sha256)
+//    {
+//        using var stream = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.Read, 1 << 16);
+//        return stream.Length == bytes && SHA256.HashData(stream).AsSpan().SequenceEqual(sha256);
+//    }
 }
 
 /// <summary>261217Cl 追加 (A2a-2、設計書 §8.12「A2」の 2 ファイルの公開、codex2 I48-D D260・I48-P P234・I49-D §5): extxyz と付属 JSON を 2 つのファイルとして公開する。
@@ -43,15 +44,18 @@ internal class TrajectoryFileOperations
 /// 手順: 書くフレームが無ければ何も作らずに InvalidOperationException → どちらかの名前が既にあれば何も作らずに IOException (上書きしない。V3 の保存の画面で作者に問う) →
 /// それぞれの公開先と同じフォルダに自分専用の一時ファイル (新規に作る) へ extxyz・JSON の順に書き、記憶装置まで出して閉じる (Flush・Dispose の失敗も公開の失敗) →
 /// 公開の直前に取り消しを確かめる → extxyz・JSON の順に名前を変える (移動先があれば上書きせずに失敗)。公開の途中で取り消しは見ない。
-/// 失敗・取り消しでは、自分が作った一時ファイルと、自分が公開した extxyz (JSON の公開に失敗したとき) だけを消して、元の例外を出す (片付けの I/O の失敗は元の例外を隠さない)。
+/// 失敗・取り消しでは、自分が作った一時ファイルだけを消して、元の例外を出す (片付けの I/O の失敗は元の例外を隠さない)。
 /// 2 つの名前の変更の間に、extxyz だけが見える短い時間がある (付属 JSON の無い extxyz は照合なしの単独の読み込みになる)。
-/// 261217Cl 追加 (I51-D D288・I51-P P250): 公開した extxyz は名前だけを根拠に消さない (公開の後に別の処理が入れ替えたファイルを消しうる)。自分専用の名前へ移してから
-/// 中身 (長さと SHA-256。ExportId を含むので自分の書き出しに固有) を確かめ、自分のものなら消し、違えば元の名前へ戻す。消せなかった・戻せなかったパスは
-/// 元の例外の Data[<see cref="LeftPathsKey"/>] (string[]) で知らせる。外の処理が公開の途中の名前を変える場合は、自分の extxyz がその名前で残りうる (保証しない)。
+/// 261217Cl 変更 (I52-D D299・I52-P P255): 公開した extxyz は消さない。名前でも中身 (長さと SHA-256) でも自分のファイルとは確かめられない
+/// (同じ layout で別に公開した同じ中身のファイルを消しうる。ハンドルで消す手段は純 .NET に無い)。JSON の公開に失敗したら、公開した extxyz は残し、
+/// 消せなかった一時ファイルとともに元の例外の Data[<see cref="LeftPathsKey"/>] (string[]) で知らせる (呼び手が利用者に示して扱いを決める)。
+/// 自分専用の一時ファイルの名前 (乱数を含む) を外の処理が変える・入れ替える場合は保証しない (自分が作ったと思って消しうる)。
+//261217Cl 変更前 (I52): 「公開した extxyz は名前だけを根拠に消さない。自分専用の名前へ移してから中身 (長さと SHA-256) を確かめ、自分のものなら消し、違えば元の名前へ戻す」(I51-D D288・I51-P P250)
 /// 記憶装置へ出すのはファイルの中身だけで、名前の変更 (フォルダの項目) の永続性は保証しない。一時ファイルの名前は公開先の名前の先頭 64 文字まで (I51-D D296)</summary>
 internal static class TrajectoryExportFiles
 {
-    /// <summary>261217Cl 追加 (I51-D D288): 片付けで消せなかった・戻せなかったパス (string[]) を載せる、元の例外の Data のキー</summary>
+    /// <summary>261217Cl 追加 (I51-D D288): 片付けで消せなかった・戻せなかったパス (string[]) を載せる、元の例外の Data のキー。
+    /// 261217Cl 変更 (I52-D D299・I52-P P255): 消せなかった一時ファイルと、JSON の公開に失敗したときに残した (消さない) 公開済みの extxyz</summary>
     public const string LeftPathsKey = "ReciPro.Atomistics.Export.LeftPaths";
 
     /// <summary>261217Cl 追加: layout を extxyzPath と manifestPath (違うパス) に公開する。createdUtc は JSON の作成の時刻 (null なら書き終えた時の UTC)。
@@ -100,7 +104,8 @@ internal static class TrajectoryExportFiles
             //if (published is not null) TryDelete(files, published); // 261217Cl 変更前 (I51)
             foreach (var path in temporary)
                 if (!TryDelete(files, path)) left.Add(path);
-            if (publishedExtxyz is not null) Withdraw(files, publishedExtxyz, result!, left);
+            //if (publishedExtxyz is not null) Withdraw(files, publishedExtxyz, result!, left); // 261217Cl 変更前 (I52)
+            if (publishedExtxyz is not null) left.Add(publishedExtxyz); // 261217Cl 変更 (I52-D D299・I52-P P255): 消さずに知らせる
             if (left.Count > 0)
             {
                 try
@@ -115,44 +120,45 @@ internal static class TrajectoryExportFiles
         }
     }
 
-    /// <summary>261217Cl 追加 (I51-D D288・I51-P P250): 公開した extxyz を取り下げる。自分専用の名前へ移してから中身 (長さと SHA-256) を確かめ、自分のものなら消し、
-    /// 違えば元の名前へ戻す (上書きしない)。移せない・確かめられない・消せない・戻せないものは left に足す</summary>
-    static void Withdraw(TrajectoryFileOperations files, string published, ExtxyzWriteResult result, List<string> left)
-    {
-        var aside = Temporary(published);
-        try
-        {
-            files.Move(published, aside);
-        }
-        catch (Exception e) when (e is IOException or UnauthorizedAccessException)
-        {
-            left.Add(published);
-            return;
-        }
-        bool ours;
-        try
-        {
-            ours = files.HasContent(aside, result.Bytes, result.Sha256);
-        }
-        catch (Exception e) when (e is IOException or UnauthorizedAccessException)
-        {
-            left.Add(aside);
-            return;
-        }
-        if (ours)
-        {
-            if (!TryDelete(files, aside)) left.Add(aside);
-            return;
-        }
-        try
-        {
-            files.Move(aside, published);
-        }
-        catch (Exception e) when (e is IOException or UnauthorizedAccessException)
-        {
-            left.Add(aside);
-        }
-    }
+    // 261217Cl 変更前 (I52-D D299・I52-P P255): 取り下げは使わない (公開した extxyz は消さずに知らせる)
+//    /// <summary>261217Cl 追加 (I51-D D288・I51-P P250): 公開した extxyz を取り下げる。自分専用の名前へ移してから中身 (長さと SHA-256) を確かめ、自分のものなら消し、
+//    /// 違えば元の名前へ戻す (上書きしない)。移せない・確かめられない・消せない・戻せないものは left に足す</summary>
+//    static void Withdraw(TrajectoryFileOperations files, string published, ExtxyzWriteResult result, List<string> left)
+//    {
+//        var aside = Temporary(published);
+//        try
+//        {
+//            files.Move(published, aside);
+//        }
+//        catch (Exception e) when (e is IOException or UnauthorizedAccessException)
+//        {
+//            left.Add(published);
+//            return;
+//        }
+//        bool ours;
+//        try
+//        {
+//            ours = files.HasContent(aside, result.Bytes, result.Sha256);
+//        }
+//        catch (Exception e) when (e is IOException or UnauthorizedAccessException)
+//        {
+//            left.Add(aside);
+//            return;
+//        }
+//        if (ours)
+//        {
+//            if (!TryDelete(files, aside)) left.Add(aside);
+//            return;
+//        }
+//        try
+//        {
+//            files.Move(aside, published);
+//        }
+//        catch (Exception e) when (e is IOException or UnauthorizedAccessException)
+//        {
+//            left.Add(aside);
+//        }
+//    }
 
     /// <summary>261217Cl 追加: 2 つのファイルを照合する (<see cref="TrajectoryPairVerifier.Verify"/>)。261217Cl 変更 (I51-D D293): JSON の大きさの上限を渡せる</summary>
     //public static TrajectoryManifest Verify(string extxyzPath, string manifestPath, ExtxyzReadLimits? limits = null, CancellationToken cancellation = default) // 261217Cl 変更前 (I51)

@@ -324,7 +324,9 @@ public partial class TrajectoryExportTests // 261217Cl 変更 (A2a-2): 付属 JS
     static TrajectoryExportSource Synthetic(LennardJonesScale? scale = null)
     {
         var plan = new StandardHeatingPlan(scale, cellsPerEdge: 1);
-        var observation = new ObservationPlan(1, configurationStride: 1, configurationBudgetBytes: 1 << 20);
+        //var observation = new ObservationPlan(1, configurationStride: 1, configurationBudgetBytes: 1 << 20); // 261217Cl 変更前 (I52)
+        // 261217Cl 変更 (I52-P P257): 熱力学の標本 (歩 2) が観測の間隔の倍数の歩になるように、熱力学の間隔は 2 (窓 b = 0〜2 で 1 件)。構造の標本は無いので構造の間隔は 3 (0 件)
+        var observation = new ObservationPlan(1, thermodynamicStride: 2, structuralStride: 3, configurationStride: 1, configurationBudgetBytes: 1 << 20);
         var dt = plan.TimeStepFs;
         var initial = new ConfigurationFrame(0, Matrix3d.Diagonal(8, 8, 8), [0, 0, 4, 4], [0, 4, 0, 4], [0, 4, 4, 0], [0, 0, 0, 0], [0, 0, 0, 0], [0, 0, 0, 0]);
         var e = Math.Pow(2, -47);
