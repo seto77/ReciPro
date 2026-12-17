@@ -53,6 +53,7 @@ internal sealed class MDViewerController : IDisposable
     string replayError = ""; // 261218Cl 追加 (I60-D D393・I60-P P353): 再生を止めた失敗の理由 (Live に戻った後も出す。次の再生の操作・リセットで消す)
     bool timelineFailed; // 261218Cl 追加 (I60-D D393): 直前の Snapshot で再生の表を作れなかった (作れたら replayError を消す)
     bool? lastGLUsable; // 261218Cl 追加 (I60-D D392): 前の Tick の GL の可否 (替わったら操作欄を直す)
+    bool replayBarFailed; // 261218Cl 追加 (I61-D D400): 再生の操作欄の更新が失敗した (リセットまで再生を止め、更新を繰り返さない)
     ObservationPlan? statistics; // 261217Cl 追加 (V1b): 実行中の実験の観測の条件 (開始の時点の選択。リセットで null)
     readonly LatticeConfiguration initial;
     readonly double[] px, py, pz;
@@ -176,7 +177,7 @@ internal sealed class MDViewerController : IDisposable
         //var text = $"MD Sandbox (trial) · Ar (LJ) {plan.AtomCount} atoms · step {displayedStep:N0} (t = {displayedStep * plan.TimeStepFs / 1000:F2} ps{target}) · displacements ×{Magnification:0.#}, " // 261218Cl 変更前 (V2)
         var what = displayedReplay ? $"replay of step {displayedStep:N0} (t = {displayedStep * plan.TimeStepFs / 1000:F2} ps{target}; {replayWhere})"
             //: $"step {displayedStep:N0} (t = {displayedStep * plan.TimeStepFs / 1000:F2} ps{target})"; // 261218Cl 変更前 (I60-P P358)
-            : $"live step {displayedStep:N0} (t = {displayedStep * plan.TimeStepFs / 1000:F2} ps{target}; {replayWhere})";
+            : $"{(displayedStep == 0 ? "" : "live ")}step {displayedStep:N0} (t = {displayedStep * plan.TimeStepFs / 1000:F2} ps{target}; {replayWhere})"; // 歩 0 は開始の前の初期配置 (I61-D D399)
         var text = $"MD Sandbox (trial) · Ar (LJ) {plan.AtomCount} atoms · {what} · displacements ×{Magnification:0.#}, "
             + $"{periodic}{(FollowCenterOfMass ? ", centre of mass followed" : "")} · A #{SelectedA + 1}, B #{SelectedB + 1}";
         if (displayedReplay) text += "\r\n" + replayValues;
@@ -562,6 +563,7 @@ internal sealed class MDViewerController : IDisposable
                     form.ShowInitial(sample);
                     sceneDisplay.Compute(0, initial.Cell, x, y, z, zeroImages, zeroImages, zeroImages, Magnification, px, py, pz, Periodic, FollowCenterOfMass);
                     (displayedCell, displayedStep, displayedTargetK, displayedReplay) = (initial.Cell, 0, null, false);
+                    replayWhere = "initial configuration, static FCC"; // 261218Cl 追加 (I61-D D399・I61-P P360): 前の実験の区間を画像の説明に残さない
                     UpdateEllipsoids(initial.Cell, null, "Ellipsoids: none yet (they come from a completed statistics interval).");
                     sceneLabel = "Initial configuration (static FCC, step 0). Start the run to see the atoms move; stored frames can then be replayed.";
                     (valuesDirty, sceneDataDirty, sceneDirty, replayBarDirty) = (false, false, true, true);
@@ -739,7 +741,7 @@ internal sealed class MDViewerController : IDisposable
     {
         cursor.GoLive();
         (timeline, timelineSnapshot, replayFrame, replayIndex, replayNote, dragTimeline) = (null, null, null, -1, "", null);
-        (replayError, timelineFailed) = ("", false); // 261218Cl 追加 (I60)
+        (replayError, timelineFailed, replayBarFailed) = ("", false, false); // 261218Cl 追加 (I60・I61-D D400)
         form.SetReplayMarker(null);
         form.SetReplayNote("");
         viewer.EndReplayDrag(); // 261218Cl 追加 (I60-D D394・I60-P P357)
@@ -850,23 +852,33 @@ internal sealed class MDViewerController : IDisposable
         _ => "initial configuration",
     };
 
-    /// <summary>261218Cl 追加 (V2、D379): 再生の操作欄 (配置が 2 つ以上で、GL が使えるときだけ。トラックバーの値は表示している配置の番号、Live なら最後の配置)</summary>
+    /// <summary>261218Cl 追加 (V2、D379): 再生の操作欄 (配置が 2 つ以上で、GL が使えるときだけ。トラックバーの値は表示している配置の番号、Live なら最後の配置)。
+    /// 261218Cl 変更 (I61-D D400): 失敗したら再生を止め (計算は止めない)、リセットまで更新を繰り返さない</summary>
     void UpdateReplayBar(SessionSnapshot? snapshot)
     {
         replayBarDirty = false;
-        var t = timeline;
-        var count = t?.Count ?? 0;
-        var enabled = t is not null && count >= 2 && viewer.GLUsable && !Resetting;
-        var index = cursor.Mode == ReplayMode.Live ? count - 1 : replayIndex;
-        var heat = snapshot?.Progress?.HeatAppliedAtStep is { } h && t is not null && t.IndexAtOrBefore(h - 1) >= 0;
-        viewer.UpdateReplayBar(new FormMDViewer.ReplayBarState(enabled, cursor.Mode, (int)Math.Min(int.MaxValue, count), (int)Math.Clamp(index, 0, int.MaxValue), enabled && heat));
+        if (replayBarFailed) return;
+        try
+        {
+            var t = timeline;
+            var count = t?.Count ?? 0;
+            var enabled = t is not null && count >= 2 && viewer.GLUsable && !Resetting;
+            var index = cursor.Mode == ReplayMode.Live ? count - 1 : replayIndex;
+            var heat = snapshot?.Progress?.HeatAppliedAtStep is { } h && t is not null && t.IndexAtOrBefore(h - 1) >= 0;
+            viewer.UpdateReplayBar(new FormMDViewer.ReplayBarState(enabled, cursor.Mode, (int)Math.Min(int.MaxValue, count), (int)Math.Clamp(index, 0, int.MaxValue), enabled && heat));
+        }
+        catch (Exception ex)
+        {
+            replayBarFailed = true;
+            StopReplay($"Replay controls failed: {ex.Message} (Reset to try again)");
+        }
     }
 
     #region 再生の操作 (261218Cl 追加 V2、D376・D379・P328)
     /// <summary>261218Cl 追加: 再生と一時停止の切り替え</summary>
     public void ReplayPlayPause()
     {
-        if (timeline is not { Count: >= 2 } t || !viewer.GLUsable) return;
+        if (timeline is not { Count: >= 2 } t || !viewer.GLUsable || replayBarFailed) return; // 261218Cl 変更 (I61-D D400): replayBarFailed を足した
         var now = Now();
         //if (cursor.Mode == ReplayMode.Playing) cursor.Pause(now); // 261218Cl 変更前 (I60)
         if (cursor.Mode == ReplayMode.Playing) cursor.Pause(t, now); // 終わりを越えていれば最後の配置で止める (I60-D D389・I60-P P349)
@@ -921,7 +933,8 @@ internal sealed class MDViewerController : IDisposable
 
     void ReplaySeek(ReplayTimeline t, long index)
     {
-        if (!viewer.GLUsable) return;
+        //if (!viewer.GLUsable) return; // 261218Cl 変更前 (I61-D D400)
+        if (!viewer.GLUsable || replayBarFailed) return;
         //cursor.Seek(t.StepAt(index)); // 261218Cl 変更前 (I60)
         //AfterReplayOperation();
         var step = t.StepAt(index);

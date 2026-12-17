@@ -331,28 +331,13 @@ internal partial class FormMDSimulation : FormBase
     {
         if (ps == replayMarkerPs) return;
         replayMarkerPs = ps;
-        //PointD[] marks = ps is { } x ? [new PointD(x, double.NaN)] : []; // 261218Cl 変更前 (I60)
+        PointD[] marks = ps is { } x ? [new PointD(x, double.NaN)] : [];
         foreach (var g in Graphs)
         {
-            //g.VerticalLineColor = Color.DarkSlateBlue; // 261218Cl 変更前 (I60)
-            //g.VerticalLines = marks;
-            ApplyReplayMarker(g, g.UpperX);
+            g.VerticalLineColor = Color.DarkSlateBlue;
+            g.VerticalLines = marks;
             g.Draw();
         }
-    }
-
-    /// <summary>261218Cl 追加 (I60-D D397・I60-P P359): 縦線を 1 枚に置く (描かない)。横軸の上端 end ちょうどは画像の幅の外 (最後の画素の 1 つ右) に写って見えないので、
-    /// 上端の近く (2 画素以内) は 2 画素だけ内側に描く (描く位置だけ。値は替えない。加熱待ちの最後の配置・完了した実験の最後の配置がここに来る)</summary>
-    void ApplyReplayMarker(GraphControl g, double end)
-    {
-        g.VerticalLineColor = Color.DarkSlateBlue;
-        if (replayMarkerPs is not { } x)
-        {
-            g.VerticalLines = [];
-            return;
-        }
-        if (end > 0 && g.Width > 0) x = Math.Min(x, end - 2 * end / g.Width);
-        g.VerticalLines = [new PointD(x, double.NaN)];
     }
 
     /// <summary>画素の幅に間引き、線の切れ目 (区間の境目・欠測) ごとに別の Profile にする</summary>
@@ -398,10 +383,8 @@ internal partial class FormMDSimulation : FormBase
     }
 
     /// <summary>zoomY なら縦軸を値の範囲 (上下に 10 % の余白) に合わせる</summary>
-    //static void Show(GraphControl g, List<Profile> profiles, double end, bool zoomY = false) // 261218Cl 変更前 (I60: 縦線を新しい上端で置き直すため)
-    void Show(GraphControl g, List<Profile> profiles, double end, bool zoomY = false)
+    static void Show(GraphControl g, List<Profile> profiles, double end, bool zoomY = false)
     {
-        ApplyReplayMarker(g, end); // 261218Cl 追加 (I60-D D397): 上端が伸びたら縦線を置き直す (次の AddProfiles で描く)
         if (profiles.Count == 0)
         {
             g.ClearProfile();
@@ -414,7 +397,11 @@ internal partial class FormMDSimulation : FormBase
             var pad = Math.Max(0.1 * (max - min), 1e-4 * Math.Abs(max));
             if (double.IsFinite(pad) && pad > 0) (y0, height) = (min - pad, max - min + 2 * pad);
         }
-        g.AddProfiles([.. profiles], new RectangleD(0, y0, end, height), minimalX: 0, maximalX: end); // 4 枚とも横軸 0〜end (データの範囲から決めさせない。D322・P274)
+        //g.AddProfiles([.. profiles], new RectangleD(0, y0, end, height), minimalX: 0, maximalX: end); // 4 枚とも横軸 0〜end (データの範囲から決めさせない。D322・P274) // 261218Cl 変更前 (I61)
+        // 261218Cl 変更 (I60-D D397・I61-P P361): 横軸の右に約 4 画素の余白 (上端 end ちょうどは画像の幅の外に写り、最後の配置の再生の縦線が見えない。
+        // 縦線の位置を内側へ寄せると、加熱の直後の配置の線が加熱の段より左に出るので、位置は替えずに軸を広げる。系列・推定値の線の終わりは end のまま)
+        var axisEnd = end * (1 + 4.0 / Math.Max(100, g.Width));
+        g.AddProfiles([.. profiles], new RectangleD(0, y0, axisEnd, height), minimalX: 0, maximalX: axisEnd);
     }
     #endregion
 

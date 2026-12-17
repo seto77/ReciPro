@@ -29,7 +29,7 @@ internal enum ReplayEllipsoidStatus
 /// 間引きの後も再生の位置は歩で持つ (表を作り直したら <see cref="IndexAtOrBefore"/> で引き直す。D372・P331)。
 /// 標準の加熱実験の物理量 (目標温度など) はここでは解釈しない (P328: V3 で自己形式の読み込みにも使う)。
 /// 261218Cl 追加 (I60-D D395・I60-P P355): 歩 0 の配置は歩 0 だけ。窓は区間の種類の順に 1 回ずつ、前の窓の観測の終わり (ThroughStep) ≤ 次の b、
-/// 保持した最後の配置 ≤ その窓の ThroughStep、原子数は 0 件の窓も含めてそろう (TrajectoryExportSource と同じ規則)</summary>
+/// 保持した最後の配置 ≤ その窓の ThroughStep、原子数は 0 件の窓も含めてそろう (TrajectoryExportSource と同じ規則)。b は 0 以上で狭義に増える (I61-P P363)</summary>
 internal sealed class ReplayTimeline
 {
     readonly ConfigurationFrame? initial;
@@ -47,6 +47,7 @@ internal sealed class ReplayTimeline
         var atoms = initial?.AtomCount ?? 0;
         long? previous = initial?.Step; // 直前に保持した配置の歩 (または直前の窓の b)
         RunSegment? previousSegment = null; // 261218Cl 追加 (I60-D D395・I60-P P355)
+        long previousBase = -1; // 261218Cl 追加 (I61-P P363): b は 0 以上で狭義に増える (0 件の窓の直後に同じ b を通さない)
         long next = initial is null ? 0 : 1;
         for (var i = 0; i < this.views.Length; i++)
         {
@@ -56,6 +57,7 @@ internal sealed class ReplayTimeline
             if (previous is { } p && v.BaseStep < p) throw new ArgumentException($"Window {i} starts after step {v.BaseStep}, before step {p} of the previous frames.", nameof(views));
             // 261218Cl 追加 (I60-D D395・I60-P P355): 区間の種類の順、窓の終わり、0 件の窓の原子数
             if (v.Segment <= previousSegment) throw new ArgumentException($"Window {i} of {v.Segment} does not follow the window of {previousSegment}.", nameof(views));
+            if (v.BaseStep <= previousBase) throw new ArgumentException($"Window {i} starts after step {v.BaseStep}, not after step {previousBase}.", nameof(views)); // 261218Cl 追加 (I61-P P363)
             if (v.ThroughStep < v.BaseStep || v.Count > 0 && v[v.Count - 1].Step > v.ThroughStep)
                 throw new ArgumentException($"Window {i} from step {v.BaseStep} through {v.ThroughStep} holds a frame beyond its end.", nameof(views));
             if (atoms == 0) atoms = v.AtomCount;
@@ -73,7 +75,7 @@ internal sealed class ReplayTimeline
                 }
             }
             //previous = v.Count > 0 ? v[v.Count - 1].Step : v.BaseStep; // 261218Cl 変更前 (I60-D D395: 前の窓の観測の終わりと重なる次の窓を通していた)
-            (previous, previousSegment) = (v.ThroughStep, v.Segment);
+            (previous, previousSegment, previousBase) = (v.ThroughStep, v.Segment, v.BaseStep);
             starts[i] = next;
             next = checked(next + v.Count);
         }

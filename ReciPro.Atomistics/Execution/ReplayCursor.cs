@@ -15,7 +15,8 @@ internal enum ReplayMode
 /// 一時停止の間の時間は足さない (隠す・最小化での一時停止も同じ)。終わりに追いついたら一時停止にし、時計も最後の配置で止める
 /// (後で配置が増えても自動では再開しない。Play で先に配置があれば続きから、無ければ先頭から。自動で Live に戻さない。D374・P330・P343)。
 /// 261218Cl 追加 (I60-D D389・I60-P P349): 一時停止・速さの変更も、先に終わりに達したかを見てから (終わりを越えた時間を一時停止の位置に持ち越さない)。
-/// 261218Cl 追加 (I60-D D396・I60-P P356): 時刻は単調であることを呼び手の契約とし、前に受けた時刻より前が来たら前の時刻とみなす (位置は戻らない)</summary>
+/// 261218Cl 追加 (I60-D D396・I60-P P356): 時刻は単調であることを呼び手の契約とし、前に受けた時刻より前が来たら前の時刻とみなす (位置は戻らない)。
+/// 時刻を受ける操作 (Resolve・Play・Pause・SetSpeed) は、状態に依らず非有限の時刻を拒む (I61-D D401・I61-P P364)</summary>
 internal sealed class ReplayCursor
 {
     long anchorStep;
@@ -51,6 +52,7 @@ internal sealed class ReplayCursor
     public long Resolve(ReplayTimeline timeline, double now)
     {
         ArgumentNullException.ThrowIfNull(timeline);
+        now = Monotonic(now); // 261218Cl 追加 (I61-D D401・I61-P P364): Live でも非有限は拒む
         if (Mode == ReplayMode.Live || timeline.Count == 0) return -1;
         var elapsed = ElapsedPs(now);
         var last = timeline.Count - 1;
@@ -80,6 +82,7 @@ internal sealed class ReplayCursor
     //public void Pause(double now) // 261218Cl 変更前 (I60)
     public void Pause(ReplayTimeline timeline, double now)
     {
+        now = Monotonic(now); // 261218Cl 追加 (I61-D D401・I61-P P364)
         if (Mode != ReplayMode.Playing) return;
         Resolve(timeline, now);
         if (Mode != ReplayMode.Playing) return;
@@ -96,6 +99,7 @@ internal sealed class ReplayCursor
     public void SetSpeed(double psPerSecond, ReplayTimeline? timeline, double now)
     {
         if (!(double.IsFinite(psPerSecond) && psPerSecond > 0)) throw new ArgumentOutOfRangeException(nameof(psPerSecond), psPerSecond, "The speed must be positive and finite.");
+        now = Monotonic(now); // 261218Cl 追加 (I61-D D401・I61-P P364): 速さを替える前に (非有限なら何も替えない)
         if (Mode == ReplayMode.Playing && timeline is not null) Resolve(timeline, now);
         if (Mode == ReplayMode.Playing) (anchorPs, anchorSeconds) = (ElapsedPs(now), Monotonic(now));
         SpeedPsPerSecond = psPerSecond;

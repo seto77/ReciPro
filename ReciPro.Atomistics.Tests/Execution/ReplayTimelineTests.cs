@@ -73,7 +73,8 @@ public class ReplayTimelineTests
         Assert.Throws<ArgumentException>(() => new ReplayTimeline(Dt, F(100), [View(RunSegment.LowEquilibration, 0, 50, 2)])); // 歩 0 の配置より前
         Assert.Throws<ArgumentException>(() => new ReplayTimeline(Dt, F(0, 2), [View(RunSegment.LowEquilibration, 0, 50, 2)])); // 原子数
         Assert.Throws<ArgumentException>(() => new ReplayTimeline(Dt, null, [View(RunSegment.LowEquilibration, 0, 50, 2, dt: 2 * Dt)])); // 時間刻み
-        var wrong = new ConfigurationView([F(50), F(120)], 2, RunSegment.LowEquilibration, 0, 100, 50, 50, 0, 1, Dt); // 窓の中の歩が規則と違う
+        //var wrong = new ConfigurationView([F(50), F(120)], 2, RunSegment.LowEquilibration, 0, 100, 50, 50, 0, 1, Dt); // 窓の中の歩が規則と違う // 261218Cl 変更前 (I61-P P362: 窓の終わりの検査で先に拒まれていた)
+        var wrong = new ConfigurationView([F(50), F(90)], 2, RunSegment.LowEquilibration, 0, 100, 50, 50, 0, 1, Dt); // 窓の中の歩が規則と違う (窓の終わりの中)
         Assert.Throws<ArgumentException>(() => new ReplayTimeline(Dt, null, [wrong]));
         // 261218Cl 追加 (I60-D D395・I60-P P355)
         Assert.Throws<ArgumentException>(() => new ReplayTimeline(Dt, F(100), [])); // 歩 0 でない最初の配置
@@ -84,6 +85,9 @@ public class ReplayTimelineTests
         var observed = new ConfigurationView([F(50)], 1, RunSegment.LowEquilibration, 0, 99, 50, 50, 0, 1, Dt); // 観測は歩 99 まで、次の b = 60 (区間が重なる)
         Assert.Throws<ArgumentException>(() => new ReplayTimeline(Dt, null, [observed, View(RunSegment.LowStatistics, 60, 50, 1)]));
         Assert.Equal(3, new ReplayTimeline(Dt, null, [observed, View(RunSegment.LowStatistics, 99, 50, 2)]).Count);
+        // 261218Cl 追加 (I61-P P363): 負の b、0 件の窓の直後の同じ b
+        Assert.Throws<ArgumentException>(() => new ReplayTimeline(Dt, null, [View(RunSegment.LowEquilibration, -50, 50, 2)]));
+        Assert.Throws<ArgumentException>(() => new ReplayTimeline(Dt, null, [View(RunSegment.LowEquilibration, 100, 50, 0), View(RunSegment.LowStatistics, 100, 50, 1)]));
     }
 
     [Theory]
@@ -146,6 +150,12 @@ public class ReplayTimelineTests
         Assert.Equal(1150, Shown(t, c, 400)); // 261218Cl 変更 (I60-D D396・I60-P P356): 前に受けた時刻より前は前の時刻とみなす (戻らない)
         Assert.Equal(1150, Shown(t, c, 500.55));
         Assert.Throws<ArgumentOutOfRangeException>(() => c.Resolve(t, double.NaN));
+        // 261218Cl 追加 (I61-D D401・I61-P P364): 状態に依らず非有限の時刻を拒み、何も替えない
+        var idle = new ReplayCursor();
+        Assert.Throws<ArgumentOutOfRangeException>(() => idle.Resolve(t, double.NaN));
+        Assert.Throws<ArgumentOutOfRangeException>(() => idle.Pause(t, double.PositiveInfinity));
+        Assert.Throws<ArgumentOutOfRangeException>(() => idle.SetSpeed(5, t, double.NaN));
+        Assert.Equal((ReplayMode.Live, 2.0), (idle.Mode, idle.SpeedPsPerSecond));
         c.GoLive();
         Assert.Equal((ReplayMode.Live, -1L), (c.Mode, c.Resolve(t, 600)));
     }
