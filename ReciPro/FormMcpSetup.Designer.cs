@@ -161,19 +161,19 @@ partial class FormMcpSetup
         // notice
         notice.Name = "notice";
         notice.Location = new Point(8, 194); // 261217Cl 変更 旧 (18, 295)
-        notice.Size = new Size(478, 28); // 261217Cl 変更 旧 (714, 33)
+        notice.Size = new Size(478, 38); // 261217Cl 変更 旧 (714, 33)
         notice.TextAlign = ContentAlignment.MiddleLeft;
         Controls.Add(notice);
         // cloud
         cloud.Name = "cloud";
-        cloud.Location = new Point(8, 222); // 261217Cl 変更 旧 (18, 331)
+        cloud.Location = new Point(8, 232); // 261217Cl 変更 旧 (18, 331)
         cloud.Size = new Size(478, 16); // 261217Cl 変更 旧 (714, 30)
         cloud.TextAlign = ContentAlignment.MiddleLeft;
         resources.ApplyResources(cloud, "cloud");
         Controls.Add(cloud);
         // help
         help.Name = "help";
-        help.Location = new Point(8, 242); // 261217Cl 変更 旧 (18, 374)
+        help.Location = new Point(8, 252); // 261217Cl 変更 旧 (18, 374)
         help.Size = new Size(86, 25); // 261217Cl 変更 旧 (138, 34)
         resources.ApplyResources(help, "help");
         toolTip.SetToolTip(help, resources.GetString("help.ToolTip"));
@@ -182,7 +182,7 @@ partial class FormMcpSetup
         Controls.Add(help);
         // apply
         apply.Name = "apply";
-        apply.Location = new Point(310, 242); // 261217Cl 変更 旧 (448, 374)
+        apply.Location = new Point(310, 252); // 261217Cl 変更 旧 (448, 374)
         apply.Size = new Size(86, 25); // 261217Cl 変更 旧 (138, 34)
         resources.ApplyResources(apply, "apply");
         toolTip.SetToolTip(apply, resources.GetString("apply.ToolTip"));
@@ -192,7 +192,7 @@ partial class FormMcpSetup
         Controls.Add(apply);
         // close
         close.Name = "close";
-        close.Location = new Point(400, 242); // 261217Cl 変更 旧 (594, 374)
+        close.Location = new Point(400, 252); // 261217Cl 変更 旧 (594, 374)
         close.Size = new Size(86, 25); // 261217Cl 変更 旧 (138, 34)
         resources.ApplyResources(close, "close");
         toolTip.SetToolTip(close, resources.GetString("close.ToolTip"));
@@ -203,7 +203,7 @@ partial class FormMcpSetup
         // FormMcpSetup
         AutoScaleDimensions = new SizeF(96F, 96F);
         AutoScaleMode = AutoScaleMode.Dpi;
-        ClientSize = new Size(494, 273); // 261217Cl 変更 旧 (750, 426)。作者「スカスカで逆に見にくい。ぎゅっと小さく」
+        ClientSize = new Size(494, 283); // 261217Cl 変更 旧 (750, 426)。作者「スカスカで逆に見にくい。ぎゅっと小さく」。案内の欄はポータブル版の OneDrive の一文で 2 行になる
         CancelButton = close;
         FormBorderStyle = FormBorderStyle.FixedDialog;
         MaximizeBox = false;

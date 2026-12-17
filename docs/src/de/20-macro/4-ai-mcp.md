@@ -44,7 +44,7 @@ Sie registrieren einmal den Pfad von `ReciPro.exe` mit dem Argument `--mcp`. Bei
 %LOCALAPPDATA%\Crystallography Software\ReciPro\ReciPro.exe
 ```
 
-Beim portablen ZIP verwenden Sie den Ordner, in den Sie es entpackt haben.
+Beim portablen ZIP verwenden Sie den Ordner, in den Sie es entpackt haben. Liegt dieser Ordner in OneDrive (zum Beispiel auf dem Desktop), klicken Sie ihn mit der rechten Maustaste an und wählen Sie **Immer auf diesem Gerät beibehalten**. Sonst wird die mitgelieferte Kristalldatenbank womöglich nur online vorgehalten, und die erste Kristallsuche wartet auf den Download oder schlägt fehl.
 
 ### Claude Code
 

@@ -2370,7 +2370,8 @@ public partial class FormMain : FormBase
     #region ProgramUpdates
 
     //260805Cl 追加: Portable ZIP 版判定 (README-PORTABLE.txt の同梱有無。release.yml / build-arm64-portable.yml が同梱する)
-    private static readonly bool IsPortable = File.Exists(Path.Combine(AppContext.BaseDirectory, "README-PORTABLE.txt"));
+    //private static readonly bool IsPortable = File.Exists(Path.Combine(AppContext.BaseDirectory, "README-PORTABLE.txt")); // 261217Cl 変更前
+    internal static readonly bool IsPortable = File.Exists(Path.Combine(AppContext.BaseDirectory, "README-PORTABLE.txt")); // 261217Cl 変更: 登録の窓 (FormMcpSetup) からも使う
 
     //260317Cl WebClient→HttpClient (ProgramUpdates.DownloadFileWithProgressAsync使用)
     //private void checkUpdatesToolStripMenuItem_Click(object sender, EventArgs e)

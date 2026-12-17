@@ -49,14 +49,30 @@ public partial class FormMcpSetup : Form
                     zhHans: "请完整解压到非临时文件夹并重新打开 ReciPro。", zhHant: "請完整解壓縮至非暫存資料夾並重新開啟 ReciPro。",
                     ko: "임시 폴더가 아닌 곳에 모두 압축 해제한 후 ReciPro를 다시 여세요.");
         }
-        if (notice.Text.Length == 0 && File.Exists(Path.Combine(AppContext.BaseDirectory, "README-PORTABLE.txt")))
+        // 261217Cl 変更前: 判定を FormMain.IsPortable に一本化し、OneDrive の案内の一文を足した
+        //if (notice.Text.Length == 0 && File.Exists(Path.Combine(AppContext.BaseDirectory, "README-PORTABLE.txt")))
+        //    notice.Text = Localization.Loc(
+        //        en: "If you move this folder, update the registration.", ja: "このフォルダーを移動したら登録を更新してください。",
+        //        de: "Nach einem Ordnerwechsel die Registrierung aktualisieren.", fr: "Si vous déplacez ce dossier, mettez à jour l’enregistrement.",
+        //        es: "Si mueve esta carpeta, actualice el registro.", pt: "Se mover esta pasta, atualize o registro.",
+        //        it: "Se sposti questa cartella, aggiorna la registrazione.", ru: "После перемещения папки обновите регистрацию.",
+        //        zhHans: "移动此文件夹后请更新注册。", zhHant: "移動此資料夾後請更新註冊。",
+        //        ko: "폴더를 옮기면 등록을 업데이트하세요.");
+        // 261217Cl 変更: ポータブル版だけ、OneDrive の中に置いたときの案内も出す。オンラインのみにされた AMCSD.cdb4 は、
+        // 在ることの確認は通るのに、MCP の最初の結晶の検索で取得待ち・失敗になりうるため (codex2 査読 261217 の任意 4、作者「ポータブル版にだけ」)
+        if (notice.Text.Length == 0 && FormMain.IsPortable)
             notice.Text = Localization.Loc(
-                en: "If you move this folder, update the registration.", ja: "このフォルダーを移動したら登録を更新してください。",
-                de: "Nach einem Ordnerwechsel die Registrierung aktualisieren.", fr: "Si vous déplacez ce dossier, mettez à jour l’enregistrement.",
-                es: "Si mueve esta carpeta, actualice el registro.", pt: "Se mover esta pasta, atualize o registro.",
-                it: "Se sposti questa cartella, aggiorna la registrazione.", ru: "После перемещения папки обновите регистрацию.",
-                zhHans: "移动此文件夹后请更新注册。", zhHant: "移動此資料夾後請更新註冊。",
-                ko: "폴더를 옮기면 등록을 업데이트하세요.");
+                en: "If you move this folder, update the registration.\r\nIn OneDrive, choose “Always keep on this device” for this folder.",
+                ja: "このフォルダーを移動したら登録を更新してください。\r\nOneDrive の中に置くときは、このフォルダーを「このデバイス上で常に保持する」にしてください。",
+                de: "Nach einem Ordnerwechsel die Registrierung aktualisieren.\r\nIn OneDrive für diesen Ordner „Immer auf diesem Gerät beibehalten“ wählen.",
+                fr: "Si vous déplacez ce dossier, mettez à jour l’enregistrement.\r\nDans OneDrive, choisissez « Toujours conserver sur cet appareil » pour ce dossier.",
+                es: "Si mueve esta carpeta, actualice el registro.\r\nEn OneDrive, elija «Mantenerlo siempre en este dispositivo» para esta carpeta.",
+                pt: "Se mover esta pasta, atualize o registro.\r\nNo OneDrive, escolha “Sempre manter neste dispositivo” para esta pasta.",
+                it: "Se sposti questa cartella, aggiorna la registrazione.\r\nIn OneDrive, scegli «Conserva sempre su questo dispositivo» per questa cartella.",
+                ru: "После перемещения папки обновите регистрацию.\r\nВ OneDrive выберите для этой папки «Всегда сохранять на этом устройстве».",
+                zhHans: "移动此文件夹后请更新注册。\r\n若放在 OneDrive 中，请将此文件夹设为“始终保留在此设备上”。",
+                zhHant: "移動此資料夾後請更新註冊。\r\n若放在 OneDrive 中，請將此資料夾設為「永遠保留在此裝置上」。",
+                ko: "폴더를 옮기면 등록을 업데이트하세요.\r\nOneDrive에 두는 경우 이 폴더를 '항상 이 장치에 유지'로 설정하세요.");
     }
 
     // 261213Ch 追加。変更前の実行パス以外の既存値を表示しない。

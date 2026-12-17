@@ -44,7 +44,7 @@ title: 從 AI 助理進行計算（MCP）
 %LOCALAPPDATA%\Crystallography Software\ReciPro\ReciPro.exe
 ```
 
-使用可攜版 ZIP 時，請使用解壓縮後的資料夾。
+使用可攜版 ZIP 時，請使用解壓縮後的資料夾。 如果該資料夾位於 OneDrive 中（例如桌面），請以滑鼠右鍵按一下它並選擇 **永遠保留在此裝置上**。否則，隨附的晶體資料庫可能只保存在雲端，第一次搜尋晶體時可能要等待下載或失敗。
 
 ### Claude Code
 

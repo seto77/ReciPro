@@ -44,7 +44,7 @@ Registra una volta il percorso di `ReciPro.exe` con l'argomento `--mcp`. Con il 
 %LOCALAPPDATA%\Crystallography Software\ReciPro\ReciPro.exe
 ```
 
-Con lo ZIP portatile, usa la cartella in cui l'hai estratto.
+Con lo ZIP portatile, usa la cartella in cui l'hai estratto. Se la cartella si trova in OneDrive (ad esempio sul Desktop), fai clic destro su di essa e scegli **Conserva sempre su questo dispositivo**. Altrimenti il database dei cristalli incluso può restare solo online e la prima ricerca di un cristallo può attendere il download o non riuscire.
 
 ### Claude Code
 

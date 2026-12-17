@@ -44,7 +44,7 @@ title: AI 어시스턴트에서 계산 (MCP)
 %LOCALAPPDATA%\Crystallography Software\ReciPro\ReciPro.exe
 ```
 
-포터블 ZIP 의 경우 압축을 푼 폴더를 사용합니다.
+포터블 ZIP 의 경우 압축을 푼 폴더를 사용합니다. 그 폴더가 OneDrive 안(예: 바탕 화면)에 있으면 폴더를 마우스 오른쪽 단추로 클릭하고 **항상 이 장치에 유지** 를 선택하세요. 그렇지 않으면 동봉된 결정 데이터베이스가 온라인에만 남아, 처음 결정을 찾을 때 다운로드를 기다리거나 실패할 수 있습니다.
 
 ### Claude Code
 

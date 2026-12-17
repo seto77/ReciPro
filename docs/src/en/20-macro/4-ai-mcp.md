@@ -44,7 +44,7 @@ You register the path of `ReciPro.exe` with the argument `--mcp` once. With the 
 %LOCALAPPDATA%\Crystallography Software\ReciPro\ReciPro.exe
 ```
 
-With the portable ZIP, use the folder where you extracted it.
+With the portable ZIP, use the folder where you extracted it. If that folder is in OneDrive (for example on the Desktop), right-click it and choose **Always keep on this device**. Otherwise, the bundled crystal database may be available only online. Your first crystal search may be delayed while the database downloads, or it may fail if you are offline.
 
 ### Claude Code
 
