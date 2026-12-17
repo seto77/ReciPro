@@ -75,6 +75,15 @@ public class ReplayTimelineTests
         Assert.Throws<ArgumentException>(() => new ReplayTimeline(Dt, null, [View(RunSegment.LowEquilibration, 0, 50, 2, dt: 2 * Dt)])); // 時間刻み
         var wrong = new ConfigurationView([F(50), F(120)], 2, RunSegment.LowEquilibration, 0, 100, 50, 50, 0, 1, Dt); // 窓の中の歩が規則と違う
         Assert.Throws<ArgumentException>(() => new ReplayTimeline(Dt, null, [wrong]));
+        // 261218Cl 追加 (I60-D D395・I60-P P355)
+        Assert.Throws<ArgumentException>(() => new ReplayTimeline(Dt, F(100), [])); // 歩 0 でない最初の配置
+        Assert.Throws<ArgumentException>(() => new ReplayTimeline(Dt, F(0), [View(RunSegment.LowEquilibration, 0, 50, 0, atoms: 2)])); // 0 件の窓の原子数
+        Assert.Throws<ArgumentException>(() => new ReplayTimeline(Dt, null, [View(RunSegment.HighStatistics, 0, 50, 2), View(RunSegment.LowStatistics, 100, 50, 2)])); // 区間の種類の逆順
+        var beyond = new ConfigurationView([F(50)], 1, RunSegment.LowEquilibration, 0, 49, 50, 50, 0, 1, Dt); // 配置が窓の終わりより後
+        Assert.Throws<ArgumentException>(() => new ReplayTimeline(Dt, null, [beyond]));
+        var observed = new ConfigurationView([F(50)], 1, RunSegment.LowEquilibration, 0, 99, 50, 50, 0, 1, Dt); // 観測は歩 99 まで、次の b = 60 (区間が重なる)
+        Assert.Throws<ArgumentException>(() => new ReplayTimeline(Dt, null, [observed, View(RunSegment.LowStatistics, 60, 50, 1)]));
+        Assert.Equal(3, new ReplayTimeline(Dt, null, [observed, View(RunSegment.LowStatistics, 99, 50, 2)]).Count);
     }
 
     [Theory]
@@ -84,16 +93,24 @@ public class ReplayTimelineTests
     {
         var t = Standard();
         var c = new ReplayCursor();
-        c.SetSpeed(speed, 0);
+        c.SetSpeed(speed, t, 0);
         c.Play(t, 0);
         var steps = new List<long>();
         for (var i = 1; i <= 100; i++) steps.Add(Shown(t, c, i * 0.033));
         Assert.Equal(reached, (long)Math.Floor(100 * 0.033 * speed * 1000 / Dt));
         Assert.Equal(shown, steps[^1]);
+        // 261218Cl 追加 (I60-D D398): 1 歩ごとの表で、同じ時計が実際にその歩へ届く
+        var fine = new ReplayTimeline(Dt, F(0), [View(RunSegment.LowEquilibration, 0, 1, 2000)]);
+        var f = new ReplayCursor();
+        f.SetSpeed(speed, fine, 0);
+        f.Play(fine, 0);
+        long last = 0;
+        for (var i = 1; i <= 100; i++) last = Shown(fine, f, i * 0.033);
+        Assert.Equal(reached, last);
         Assert.True(steps.Distinct().Count() > 5); // 表示した歩から進め直すと 0 のまま動かない (P329・D373)
         // 1 回で渡しても分けて渡しても同じ
         var once = new ReplayCursor();
-        once.SetSpeed(speed, 0);
+        once.SetSpeed(speed, t, 0);
         once.Play(t, 0);
         Assert.Equal(shown, Shown(t, once, 3.3));
     }
@@ -118,14 +135,17 @@ public class ReplayTimelineTests
         var c = new ReplayCursor();
         c.Play(t, 10);
         Assert.Equal(450, Shown(t, c, 11)); // 2 ps = 463.7 歩
-        c.Pause(11);
+        c.Pause(t, 11);
         Assert.Equal((ReplayMode.Paused, 450L), (c.Mode, Shown(t, c, 500))); // 一時停止 (隠す・最小化) の間の時間は足さない
         c.Play(t, 500);
         Assert.Equal(650, Shown(t, c, 500.5)); // 計 3 ps = 695.6 歩
-        c.SetSpeed(20, 500.5);
+        c.SetSpeed(20, t, 500.5);
         Assert.Equal(1150, Shown(t, c, 500.6)); // 3 + 2 ps = 1,159.3 歩
-        Assert.Throws<ArgumentOutOfRangeException>(() => c.SetSpeed(0, 501));
-        Assert.Throws<ArgumentOutOfRangeException>(() => c.Resolve(t, 400)); // 時計の逆行
+        Assert.Throws<ArgumentOutOfRangeException>(() => c.SetSpeed(0, t, 501));
+        //Assert.Throws<ArgumentOutOfRangeException>(() => c.Resolve(t, 400)); // 時計の逆行 // 261218Cl 変更前 (I60)
+        Assert.Equal(1150, Shown(t, c, 400)); // 261218Cl 変更 (I60-D D396・I60-P P356): 前に受けた時刻より前は前の時刻とみなす (戻らない)
+        Assert.Equal(1150, Shown(t, c, 500.55));
+        Assert.Throws<ArgumentOutOfRangeException>(() => c.Resolve(t, double.NaN));
         c.GoLive();
         Assert.Equal((ReplayMode.Live, -1L), (c.Mode, c.Resolve(t, 600)));
     }
@@ -155,9 +175,35 @@ public class ReplayTimelineTests
         Assert.Equal((200L, ReplayMode.Paused), (Shown(grown, c, 2e6), c.Mode)); // 増えても自動では再開しない (D374)
         c.Play(grown, 2e6);
         Assert.Equal(250, Shown(grown, c, 2e6 + grown.ElapsedPs(0, 75) / 2)); // 続きから (歩 200 + 75 歩相当)
-        c.Pause(2e6 + 1);
+        c.Pause(grown, 2e6 + 1);
         c.Play(small, 3e6); // 先が無ければ先頭から
         Assert.Equal(0, Shown(small, c, 3e6));
+    }
+
+    /// <summary>261218Cl 追加 (I60-D D389・I60-P P349): 次の Resolve より先に、終わりを越えてから一時停止・速さの変更をしても、越えた時間を持ち越さない
+    /// (持ち越すと、後で配置が増えたときに一時停止のまま先の配置 = 加熱の後へ移る)</summary>
+    [Fact]
+    public void Pause_or_speed_change_past_the_end_stops_at_the_last_frame()
+    {
+        var small = new ReplayTimeline(Dt, F(0), [View(RunSegment.LowEquilibration, 0, 50, 4)]); // 歩 200 まで (0.86 ps)
+        var grown = new ReplayTimeline(Dt, F(0), [View(RunSegment.LowEquilibration, 0, 50, 8)]);
+        var c = new ReplayCursor();
+        c.SetSpeed(20, small, 0);
+        c.Play(small, 0);
+        Assert.Equal(150, Shown(small, c, 0.04)); // 0.8 ps = 185 歩
+        c.Pause(small, 0.06); // 1.2 ps = 278 歩 (終わりを越えた)
+        Assert.Equal((ReplayMode.Paused, 200L), (c.Mode, c.AnchorStep));
+        Assert.Equal(200, Shown(grown, c, 10));
+        var s = new ReplayCursor();
+        s.SetSpeed(20, small, 0);
+        s.Play(small, 0);
+        s.SetSpeed(5, small, 0.06);
+        Assert.Equal((ReplayMode.Paused, 200L, 200L, 5.0), (s.Mode, s.AnchorStep, Shown(grown, s, 10), s.SpeedPsPerSecond));
+        var m = new ReplayCursor(); // 途中の一時停止は端数を保つ
+        m.SetSpeed(20, grown, 0);
+        m.Play(grown, 0);
+        m.Pause(grown, 0.06);
+        Assert.Equal((ReplayMode.Paused, 250L), (m.Mode, Shown(grown, m, 10)));
     }
 
     [Fact]

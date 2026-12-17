@@ -486,8 +486,23 @@ internal partial class FormMDViewer : FormBase
         controller.ReplayTrack(true);
     }
 
-    void trackBarReplay_MouseUp(object? sender, MouseEventArgs e)
+    //void trackBarReplay_MouseUp(object? sender, MouseEventArgs e) // 261218Cl 変更前 (I60)
+    //{
+    //    trackDragging = false;
+    //    controller.ReplayTrack(false);
+    //}
+    void trackBarReplay_MouseUp(object? sender, MouseEventArgs e) => EndReplayDrag();
+
+    /// <summary>261218Cl 追加 (I60-D D394・I60-P P357): マウスの捕捉を失ったらドラッグを終える (MouseUp が届かない場合。自分への捕捉の付け直しは除く)</summary>
+    void trackBarReplay_MouseCaptureChanged(object? sender, EventArgs e)
     {
+        if (!trackBarReplay.Capture) EndReplayDrag();
+    }
+
+    /// <summary>261218Cl 追加 (I60-D D394・I60-P P357): トラックバーのドラッグを終える (MouseUp・捕捉の喪失・リセット・再生の解除から。何度呼んでもよい)</summary>
+    public void EndReplayDrag()
+    {
+        if (!trackDragging) return;
         trackDragging = false;
         controller.ReplayTrack(false);
     }

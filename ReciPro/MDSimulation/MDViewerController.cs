@@ -50,6 +50,9 @@ internal sealed class MDViewerController : IDisposable
     long replayIndex = -1; // 261218Cl 追加 (V2): いま 3D に作った再生の配置の番号 (Live は −1)
     bool displayedReplay, sceneDataDirty = true, replayBarDirty = true; // 261218Cl 追加 (V2): 描いた配置が再生か・3D の配置を作り直すか・再生の操作欄を直すか
     string sceneLabel = "", replayValues = "", replayWhere = "", replayNote = "", lowFrameNote = ""; // 261218Cl 追加 (V2): 3D の窓の再生の欄・再生の値・区間と間隔・注記・緑の枠の出典
+    string replayError = ""; // 261218Cl 追加 (I60-D D393・I60-P P353): 再生を止めた失敗の理由 (Live に戻った後も出す。次の再生の操作・リセットで消す)
+    bool timelineFailed; // 261218Cl 追加 (I60-D D393): 直前の Snapshot で再生の表を作れなかった (作れたら replayError を消す)
+    bool? lastGLUsable; // 261218Cl 追加 (I60-D D392): 前の Tick の GL の可否 (替わったら操作欄を直す)
     ObservationPlan? statistics; // 261217Cl 追加 (V1b): 実行中の実験の観測の条件 (開始の時点の選択。リセットで null)
     readonly LatticeConfiguration initial;
     readonly double[] px, py, pz;
@@ -168,10 +171,12 @@ internal sealed class MDViewerController : IDisposable
     string CaptionNow()
     {
         var periodic = Periodic switch { PeriodicDisplay.InCell => "folded into the cell", PeriodicDisplay.Continuous => "continuous", _ => "near the lattice points" };
-        var target = displayedTargetK is { } tk ? $", target T = {tk:F1} K" : "";
+        //var target = displayedTargetK is { } tk ? $", target T = {tk:F1} K" : ""; // 261218Cl 変更前 (I60-P P358: 画面と桁をそろえる)
+        var target = displayedTargetK is { } tk ? $", target T = {tk:F2} K" : "";
         //var text = $"MD Sandbox (trial) · Ar (LJ) {plan.AtomCount} atoms · step {displayedStep:N0} (t = {displayedStep * plan.TimeStepFs / 1000:F2} ps{target}) · displacements ×{Magnification:0.#}, " // 261218Cl 変更前 (V2)
         var what = displayedReplay ? $"replay of step {displayedStep:N0} (t = {displayedStep * plan.TimeStepFs / 1000:F2} ps{target}; {replayWhere})"
-            : $"step {displayedStep:N0} (t = {displayedStep * plan.TimeStepFs / 1000:F2} ps{target})";
+            //: $"step {displayedStep:N0} (t = {displayedStep * plan.TimeStepFs / 1000:F2} ps{target})"; // 261218Cl 変更前 (I60-P P358)
+            : $"live step {displayedStep:N0} (t = {displayedStep * plan.TimeStepFs / 1000:F2} ps{target}; {replayWhere})";
         var text = $"MD Sandbox (trial) · Ar (LJ) {plan.AtomCount} atoms · {what} · displacements ×{Magnification:0.#}, "
             + $"{periodic}{(FollowCenterOfMass ? ", centre of mass followed" : "")} · A #{SelectedA + 1}, B #{SelectedB + 1}";
         if (displayedReplay) text += "\r\n" + replayValues;
@@ -595,20 +600,32 @@ internal sealed class MDViewerController : IDisposable
                     }
                     else if (snapshot.State is SessionState.Faulted or SessionState.Stopped) requestHeld = false;
                 }
-                RebuildTimeline(snapshot); // 261218Cl 追加 (V2): 保持した配置の表は Snapshot ごとに (D370)
+                //RebuildTimeline(snapshot); // 261218Cl 追加 (V2): 保持した配置の表は Snapshot ごとに (D370) // 261218Cl 変更前 (I60)
+                RebuildTimeline(snapshot, now); // 保持した配置の表は Snapshot ごとに (D370)。時計はこの Tick の時刻で (I60-D D396)
             }
 
             // 261218Cl 追加 (V2、D376): 3D の窓が描けない (隠れた・最小化) ら再生を一時停止 (位置は保つ)。GL が使えない・表が空なら Live へ
-            if (cursor.Mode == ReplayMode.Playing && !viewer.CanRender)
+            // 261218Cl 変更前 (I60)
+            //if (cursor.Mode == ReplayMode.Playing && !viewer.CanRender)
+            //{
+            //    cursor.Pause(now);
+            //    replayBarDirty = true;
+            //}
+            //if (cursor.Mode != ReplayMode.Live && (timeline is not { Count: > 0 } || !viewer.GLUsable))
+            //{
+            //    cursor.GoLive();
+            //    (sceneDataDirty, replayBarDirty) = (true, true);
+            //}
+            // 261218Cl 変更 (I60-D D390・D392・I60-P P351・P352): 一時停止は配置が同じでも説明を Paused に直す。GL の可否が替わったら操作欄を直し、
+            // GL が使えない・表が空なら再生を解除する (縦線・注記・ドラッグも。GL を無効にした経路 = 描画・Fit・初期化に依らない)
+            var glUsable = viewer.GLUsable;
+            if (glUsable != lastGLUsable) (lastGLUsable, replayBarDirty) = (glUsable, true);
+            if (cursor.Mode == ReplayMode.Playing && !viewer.CanRender && timeline is { } playing)
             {
-                cursor.Pause(now);
-                replayBarDirty = true;
-            }
-            if (cursor.Mode != ReplayMode.Live && (timeline is not { Count: > 0 } || !viewer.GLUsable))
-            {
-                cursor.GoLive();
+                cursor.Pause(playing, now);
                 (sceneDataDirty, replayBarDirty) = (true, true);
             }
+            if (cursor.Mode != ReplayMode.Live && (timeline is not { Count: > 0 } || !glUsable)) StopReplay();
 
             var acquired = session.TryAcquireFrame();
             var frame = session.Frame;
@@ -625,11 +642,19 @@ internal sealed class MDViewerController : IDisposable
             // 261218Cl 追加 (V2、P329・P330): 再生の時計から表示する配置を決める (表示した配置が替わったら 3D を作り直す)
             if (cursor.Mode != ReplayMode.Live)
             {
-                var mode = cursor.Mode;
-                var index = cursor.Resolve(timeline!, now);
-                if (cursor.Mode != mode || index != replayIndex) replayBarDirty = true;
-                if (!ReferenceEquals(timeline![index].Frame, replayFrame)) sceneDataDirty = true;
-                replayIndex = index;
+                try // 261218Cl 追加 (I60-D D393・I60-P P353): 再生だけの失敗は計算を止めずに Live へ
+                {
+                    var mode = cursor.Mode;
+                    var index = cursor.Resolve(timeline!, now);
+                    if (cursor.Mode != mode) sceneDataDirty = true; // 終わりで一時停止 (配置が同じでも説明を Paused に。I60-D D390)
+                    if (cursor.Mode != mode || index != replayIndex) replayBarDirty = true;
+                    if (!ReferenceEquals(timeline![index].Frame, replayFrame)) sceneDataDirty = true;
+                    replayIndex = index;
+                }
+                catch (Exception ex)
+                {
+                    StopReplay($"Replay stopped after an error: {ex.Message}");
+                }
             }
 
             if (sceneDataDirty) ComputeScene(frame, liveValid, snapshot);
@@ -659,17 +684,54 @@ internal sealed class MDViewerController : IDisposable
         }
     }
 
+    // 261218Cl 変更前 (I60)
+    //void RebuildTimeline(SessionSnapshot snapshot)
+    //{
+    //    if (timeline is { } old && old.RunId == snapshot.RunId && old.SnapshotNumber == snapshot.Number) return;
+    //    var shownBefore = cursor.Mode == ReplayMode.Paused && replayFrame is { } f ? f.Step : (long?)null;
+    //    (timeline, timelineSnapshot, replayBarDirty) = (ReplayTimeline.FromSnapshot(snapshot, plan.TimeStepFs), snapshot, true);
+    //    if (cursor.Mode == ReplayMode.Live) return;
+    //    sceneDataDirty = true; // 楕円体の出典・熱力学の標本・間隔の説明が替わり得る
+    //    if (shownBefore is { } before && timeline.Count > 0 && cursor.Resolve(timeline, Now()) is var i and >= 0 && timeline.StepAt(i) != before)
+    //        replayNote = $"Stored frames were thinned: showing step {timeline.StepAt(i):N0} instead of {before:N0}.";
+    //}
     /// <summary>261218Cl 追加 (V2、D370〜D372・P331): Snapshot の配置の窓から再生の表を作り直す (同じ Snapshot なら作り直さない)。
-    /// 一時停止中に間引きで表示する配置の歩が替わったら知らせる (再生の位置は歩で保つので、時計は替えない)</summary>
-    void RebuildTimeline(SessionSnapshot snapshot)
+    /// 一時停止中に間引きで表示する配置の歩が替わったら知らせる (再生の位置は歩で保つので、時計は替えない)。
+    /// 261218Cl 変更 (I60-D D391・D393・I60-P P350・P353): 知らせるのは、同じ一時停止の位置を旧表と新表で引いて、旧表の歩が新表で消えた (前へ戻った) ときだけ
+    /// (直前に描いた配置と比べると、▶ の直後の通常の Snapshot を間引きと取り違える)。表を作れなければ再生を解除して Live を続ける (計算は止めない)</summary>
+    void RebuildTimeline(SessionSnapshot snapshot, double now)
     {
         if (timeline is { } old && old.RunId == snapshot.RunId && old.SnapshotNumber == snapshot.Number) return;
-        var shownBefore = cursor.Mode == ReplayMode.Paused && replayFrame is { } f ? f.Step : (long?)null;
-        (timeline, timelineSnapshot, replayBarDirty) = (ReplayTimeline.FromSnapshot(snapshot, plan.TimeStepFs), snapshot, true);
+        ReplayTimeline next;
+        try
+        {
+            next = ReplayTimeline.FromSnapshot(snapshot, plan.TimeStepFs);
+        }
+        catch (Exception ex)
+        {
+            (timeline, timelineSnapshot, timelineFailed) = (null, null, true);
+            StopReplay($"Replay is not available: {ex.Message}");
+            return;
+        }
+        if (timelineFailed) (timelineFailed, replayError, sceneDataDirty) = (false, "", true);
+        var before = cursor.Mode == ReplayMode.Paused && timeline is { Count: > 0 } previous && previous.RunId == next.RunId ? previous.StepAt(cursor.Resolve(previous, now)) : (long?)null;
+        (timeline, timelineSnapshot, replayBarDirty) = (next, snapshot, true);
         if (cursor.Mode == ReplayMode.Live) return;
         sceneDataDirty = true; // 楕円体の出典・熱力学の標本・間隔の説明が替わり得る
-        if (shownBefore is { } before && timeline.Count > 0 && cursor.Resolve(timeline, Now()) is var i and >= 0 && timeline.StepAt(i) != before)
-            replayNote = $"Stored frames were thinned: showing step {timeline.StepAt(i):N0} instead of {before:N0}.";
+        if (before is { } b && next.Count > 0 && next.StepAt(cursor.Resolve(next, now)) is var shown && shown < b)
+            replayNote = $"Stored frames were thinned: showing step {shown:N0} instead of {b:N0}.";
+    }
+
+    /// <summary>261218Cl 追加 (I60-D D392・D393・I60-P P352・P353): 再生を解除して Live へ (位置・配置・ドラッグを捨て、縦線を消し、次の Tick で Live の配置と説明を作り直す)。
+    /// reason が空でなければ、失敗の理由として Live の説明と Sandbox の注記に出す</summary>
+    void StopReplay(string reason = "")
+    {
+        cursor.GoLive();
+        (replayIndex, replayFrame, dragTimeline, replayError) = (-1, null, null, reason);
+        (sceneDataDirty, replayBarDirty) = (true, true);
+        form.SetReplayMarker(null);
+        form.SetReplayNote(reason);
+        viewer.EndReplayDrag();
     }
 
     /// <summary>261218Cl 追加 (V2): 再生を解除して表と位置を捨てる (リセット)。グラフの縦線と Sandbox の注記も消す</summary>
@@ -677,8 +739,10 @@ internal sealed class MDViewerController : IDisposable
     {
         cursor.GoLive();
         (timeline, timelineSnapshot, replayFrame, replayIndex, replayNote, dragTimeline) = (null, null, null, -1, "", null);
+        (replayError, timelineFailed) = ("", false); // 261218Cl 追加 (I60)
         form.SetReplayMarker(null);
         form.SetReplayNote("");
+        viewer.EndReplayDrag(); // 261218Cl 追加 (I60-D D394・I60-P P357)
         replayBarDirty = true;
     }
 
@@ -694,8 +758,9 @@ internal sealed class MDViewerController : IDisposable
             }
             catch (Exception ex)
             {
-                cursor.GoLive();
-                (replayNote, replayBarDirty) = ($"Replay stopped after an error: {ex.Message}", true);
+                //cursor.GoLive(); // 261218Cl 変更前 (I60-D D393・I60-P P353: 理由が Live の説明に出なかった)
+                //(replayNote, replayBarDirty) = ($"Replay stopped after an error: {ex.Message}", true);
+                StopReplay($"Replay stopped after an error: {ex.Message}");
             }
         }
         if (cursor.Mode == ReplayMode.Live)
@@ -706,12 +771,15 @@ internal sealed class MDViewerController : IDisposable
                 var cell = frame.Cell!;
                 sceneDisplay.Compute(frame.Step, cell, frame.X, frame.Y, frame.Z, frame.ImageX, frame.ImageY, frame.ImageZ, Magnification, px, py, pz, Periodic, FollowCenterOfMass);
                 (displayedCell, displayedStep, displayedTargetK, displayedReplay) = (cell, frame.Step, frame.TargetTemperatureK, false);
+                replayWhere = SegmentName(frame.Segment); // 261218Cl 追加 (I60-P P358): 画像の説明にも Live の区間
                 UpdateEllipsoids(cell, ellipsoidSource, "Ellipsoids: none yet (they come from a completed statistics interval).");
                 sceneLabel = $"LIVE · step {frame.Step:N0} · t = {frame.TimeFs / 1000:F2} ps · {SegmentName(frame.Segment)}. "
-                    + "Play, ◀ ▶ or the slider replay the stored frames (the run continues).";
+                    + "Play, ◀ ▶ or the slider replay the stored frames (the run continues)."
+                    + GreenFrameLine() + (replayError.Length > 0 ? "\r\n" + replayError : ""); // 261218Cl 追加 (I60-P P354・I60-D D393)
             }
             form.SetReplayMarker(null);
-            form.SetReplayNote("");
+            //form.SetReplayNote(""); // 261218Cl 変更前 (I60)
+            form.SetReplayNote(replayError);
         }
         (sceneDataDirty, sceneDirty) = (false, true);
     }
@@ -763,10 +831,14 @@ internal sealed class MDViewerController : IDisposable
                 : $"Thinned to every {entry.Stride} steps ({entry.Stride * plan.TimeStepFs / 1000:F3} ps): fast vibrations may be aliased."; // P337
         replayValues = $"{thermo}a = {a:F4} Å · RMS = {Math.Sqrt(sample.MeanSquaredDisplacementA2):F3} Å · A #{SelectedA + 1}–B #{SelectedB + 1} = {sample.SelectedDistanceA:F3} Å (at this step)";
         sceneLabel = $"REPLAY · {state} · {SegmentName(entry.Segment)} · step {f.Step:N0} · t = {f.Step * plan.TimeStepFs / 1000:F2} ps{targetText} · frame {entry.Index + 1:N0} of {count:N0}\r\n"
-            + replayValues + "\r\n" + spacing + (replayNote.Length > 0 ? "\r\n" + replayNote : "");
+            + replayValues + "\r\n" + spacing + (replayNote.Length > 0 ? "\r\n" + replayNote : "")
+            + GreenFrameLine(); // 261218Cl 追加 (I60-P P354)
         form.SetReplayMarker(f.Step * plan.TimeStepFs / 1000); // 縦線は表示した配置の時刻 (D380・P332)
         form.SetReplayNote($"3D replay {state.ToLowerInvariant()} at step {f.Step:N0} (t = {f.Step * plan.TimeStepFs / 1000:F2} ps). The values above and the buttons act on the live run.");
     }
+
+    /// <summary>261218Cl 追加 (I60-P P354): 緑の枠の出典の行 (3D の窓にも。枠を描くときだけ、楕円体の表示に依らない)</summary>
+    string GreenFrameLine() => lowLatticeConstantA is not null && lowFrameNote.Length > 0 ? "\r\n" + lowFrameNote : "";
 
     /// <summary>261218Cl 追加 (V2): 区間の名前 (画面)</summary>
     static string SegmentName(RunSegment? segment) => segment switch
@@ -796,7 +868,8 @@ internal sealed class MDViewerController : IDisposable
     {
         if (timeline is not { Count: >= 2 } t || !viewer.GLUsable) return;
         var now = Now();
-        if (cursor.Mode == ReplayMode.Playing) cursor.Pause(now);
+        //if (cursor.Mode == ReplayMode.Playing) cursor.Pause(now); // 261218Cl 変更前 (I60)
+        if (cursor.Mode == ReplayMode.Playing) cursor.Pause(t, now); // 終わりを越えていれば最後の配置で止める (I60-D D389・I60-P P349)
         else cursor.Play(t, now);
         AfterReplayOperation();
     }
@@ -839,21 +912,31 @@ internal sealed class MDViewerController : IDisposable
     /// <summary>261218Cl 追加: 再生の速さ (ps/s)</summary>
     public void SetReplaySpeed(double psPerSecond)
     {
-        cursor.SetSpeed(psPerSecond, Now());
+        //cursor.SetSpeed(psPerSecond, Now()); // 261218Cl 変更前 (I60)
+        var mode = cursor.Mode;
+        cursor.SetSpeed(psPerSecond, timeline, Now()); // 終わりを越えていれば最後の配置で止める (I60-D D389)
+        if (cursor.Mode != mode) sceneDataDirty = true;
         replayBarDirty = true;
     }
 
     void ReplaySeek(ReplayTimeline t, long index)
     {
         if (!viewer.GLUsable) return;
-        cursor.Seek(t.StepAt(index));
+        //cursor.Seek(t.StepAt(index)); // 261218Cl 変更前 (I60)
+        //AfterReplayOperation();
+        var step = t.StepAt(index);
+        cursor.Seek(step);
         AfterReplayOperation();
+        // 261218Cl 追加 (I60-P P350): ドラッグを始めた時点の表で選んだ歩が、いまの表で間引かれていたら知らせる
+        if (replayIndex >= 0 && timeline is { } current && current.StepAt(replayIndex) is var shown && shown < step)
+            replayNote = $"Stored frames were thinned: showing step {shown:N0} instead of {step:N0}.";
     }
 
     /// <summary>操作の後: 注記を消し、配置と操作欄を作り直す (次の Tick を待たずに表示の番号を決める)</summary>
     void AfterReplayOperation()
     {
-        replayNote = "";
+        //replayNote = ""; // 261218Cl 変更前 (I60)
+        (replayNote, replayError) = ("", "");
         replayIndex = cursor.Mode == ReplayMode.Live || timeline is null ? -1 : cursor.Resolve(timeline, Now());
         (sceneDataDirty, replayBarDirty) = (true, true);
     }
@@ -925,8 +1008,9 @@ internal sealed class MDViewerController : IDisposable
         catch (Exception ex)
         {
             viewer.DisableGL($"3D drawing failed: {ex.Message}");
-            cursor.GoLive(); // 261218Cl 追加 (V2、D376): GL が無ければ再生しない
-            replayBarDirty = true;
+            //cursor.GoLive(); // 261218Cl 追加 (V2、D376): GL が無ければ再生しない // 261218Cl 変更前 (I60)
+            //replayBarDirty = true;
+            StopReplay(); // GL が無ければ再生しない (縦線・注記も消し、Live の説明を作り直す。I60-D D392・I60-P P352)
         }
         sceneDirty = false;
     }

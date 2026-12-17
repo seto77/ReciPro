@@ -27,7 +27,9 @@ internal enum ReplayEllipsoidStatus
 /// 並びの誤り (歩の逆行・重なり、窓の中の歩が規則と違う、原子数・時間刻みの違い) は拒み、並べ替えて直さない (D370・P331)。
 /// 最後に保持した配置の歩 (<see cref="LastStep"/>) は、TimelineThroughStep・LastObservedStep とは別 (D370)。
 /// 間引きの後も再生の位置は歩で持つ (表を作り直したら <see cref="IndexAtOrBefore"/> で引き直す。D372・P331)。
-/// 標準の加熱実験の物理量 (目標温度など) はここでは解釈しない (P328: V3 で自己形式の読み込みにも使う)</summary>
+/// 標準の加熱実験の物理量 (目標温度など) はここでは解釈しない (P328: V3 で自己形式の読み込みにも使う)。
+/// 261218Cl 追加 (I60-D D395・I60-P P355): 歩 0 の配置は歩 0 だけ。窓は区間の種類の順に 1 回ずつ、前の窓の観測の終わり (ThroughStep) ≤ 次の b、
+/// 保持した最後の配置 ≤ その窓の ThroughStep、原子数は 0 件の窓も含めてそろう (TrajectoryExportSource と同じ規則)</summary>
 internal sealed class ReplayTimeline
 {
     readonly ConfigurationFrame? initial;
@@ -41,8 +43,10 @@ internal sealed class ReplayTimeline
         (TimeStepFs, this.initial, RunId, SnapshotNumber) = (timeStepFs, initial, runId, snapshotNumber);
         this.views = views is null ? [] : [.. views];
         starts = new long[this.views.Length];
+        if (initial is not null && initial.Step != 0) throw new ArgumentException($"The initial configuration is step {initial.Step}, not step 0.", nameof(initial)); // 261218Cl 追加 (I60-D D395)
         var atoms = initial?.AtomCount ?? 0;
         long? previous = initial?.Step; // 直前に保持した配置の歩 (または直前の窓の b)
+        RunSegment? previousSegment = null; // 261218Cl 追加 (I60-D D395・I60-P P355)
         long next = initial is null ? 0 : 1;
         for (var i = 0; i < this.views.Length; i++)
         {
@@ -50,10 +54,16 @@ internal sealed class ReplayTimeline
             if (v.TimeStepFs != timeStepFs) throw new ArgumentException($"Window {i} has the time step {v.TimeStepFs} fs, not {timeStepFs} fs.", nameof(views));
             if (v.EffectiveStride < 1 || v.Count < 0) throw new ArgumentException($"Window {i} has the stride {v.EffectiveStride} and {v.Count} frames.", nameof(views));
             if (previous is { } p && v.BaseStep < p) throw new ArgumentException($"Window {i} starts after step {v.BaseStep}, before step {p} of the previous frames.", nameof(views));
+            // 261218Cl 追加 (I60-D D395・I60-P P355): 区間の種類の順、窓の終わり、0 件の窓の原子数
+            if (v.Segment <= previousSegment) throw new ArgumentException($"Window {i} of {v.Segment} does not follow the window of {previousSegment}.", nameof(views));
+            if (v.ThroughStep < v.BaseStep || v.Count > 0 && v[v.Count - 1].Step > v.ThroughStep)
+                throw new ArgumentException($"Window {i} from step {v.BaseStep} through {v.ThroughStep} holds a frame beyond its end.", nameof(views));
+            if (atoms == 0) atoms = v.AtomCount;
+            if (v.AtomCount != atoms) throw new ArgumentException($"Window {i} has {v.AtomCount} atoms, not {atoms}.", nameof(views));
             if (v.Count > 0)
             {
-                if (atoms == 0) atoms = v.AtomCount;
-                if (v.AtomCount != atoms) throw new ArgumentException($"Window {i} has {v.AtomCount} atoms, not {atoms}.", nameof(views));
+                //if (atoms == 0) atoms = v.AtomCount; // 261218Cl 変更前 (I60: 0 件の窓も検査するため上へ)
+                //if (v.AtomCount != atoms) throw new ArgumentException($"Window {i} has {v.AtomCount} atoms, not {atoms}.", nameof(views));
                 for (var j = 0; j < v.Count; j++)
                 {
                     var f = v[j];
@@ -62,7 +72,8 @@ internal sealed class ReplayTimeline
                         throw new ArgumentException($"Frame {j} of window {i} is step {f.Step} with {f.AtomCount} atoms; step {expected} with {atoms} atoms was expected.", nameof(views));
                 }
             }
-            previous = v.Count > 0 ? v[v.Count - 1].Step : v.BaseStep;
+            //previous = v.Count > 0 ? v[v.Count - 1].Step : v.BaseStep; // 261218Cl 変更前 (I60-D D395: 前の窓の観測の終わりと重なる次の窓を通していた)
+            (previous, previousSegment) = (v.ThroughStep, v.Segment);
             starts[i] = next;
             next = checked(next + v.Count);
         }

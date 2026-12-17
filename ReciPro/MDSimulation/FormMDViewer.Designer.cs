@@ -320,6 +320,7 @@
             trackBarReplay.Scroll += trackBarReplay_Scroll;
             trackBarReplay.MouseDown += trackBarReplay_MouseDown;
             trackBarReplay.MouseUp += trackBarReplay_MouseUp;
+            trackBarReplay.MouseCaptureChanged += trackBarReplay_MouseCaptureChanged;
             //
             // labelReplay
             //
