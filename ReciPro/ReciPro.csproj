@@ -200,14 +200,17 @@
     <PackageReference Include="MathNet.Numerics" Version="6.0.0-beta2" />
     <!-- <PackageReference Include="Tomlyn" Version="2.11.2" /> --><!-- 261213Ch 追加: MCP setup --><!-- 261218Cl 削除: 登録の窓ごと Crystallography.Mcp へ移した (そちらが参照する) -->
     <Content Include="Tomlyn.LICENSE.txt" CopyToOutputDirectory="PreserveNewest" ExcludeFromSingleFile="true" />
-    <PackageReference Include="ModelContextProtocol.Core" Version="2.4.1" /><!-- 261211Cl 追加 (作者の決定 12-11): ReciPro.exe の MCP サーバー (AI 連携、引数 mcp)。Core だけ (属性走査・Generic Host は使わない)。設計は .project-guidance/ReciPro/ReciPro_AI連携_MCP設計_261211.md -->
+    <!-- 261218Cl: <PackageReference Include="ModelContextProtocol.Core" Version="2.4.1" /> -->
+    <PackageReference Include="ModelContextProtocol.Core" Version="2.5.0" /><!-- 261218Cl: MCP C# SDK 2.5.0 (adds net11.0; ToContentBlock change does not apply, we build CallToolResult ourselves) --><!-- 261211Cl 追加 (作者の決定 12-11): ReciPro.exe の MCP サーバー (AI 連携、引数 mcp)。Core だけ (属性走査・Generic Host は使わない)。設計は .project-guidance/ReciPro/ReciPro_AI連携_MCP設計_261211.md -->
     <!--260405Cl MathNet.Numerics.MKL.Win-x64 を削除 (オプション化。ネイティブDLLは実行時にダウンロード)-->
     <!-- 261203Cl 削除 (MKL の provider の廃止。実行時のダウンロードも無くした): <PackageReference Include="MathNet.Numerics.Providers.MKL" Version="6.0.0-beta2" /> -->
     <PackageReference Include="OpenTK" Version="4.9.4" />
     <!--<PackageReference Include="SimdLinq" Version="1.3.2" />--><!-- 261111Cl 削除 (作者判断): 標準 LINQ に戻す -->
     <!-- 261106Ch: <PackageReference Include="System.Management" Version="10.0.14" /> -->
-    <PackageReference Include="System.Management" Version="11.0.0" /><!-- 261111Cl: .NET 11 GA (was 11.0.0-rc.3.26522.148) --><!-- 261106Ch: align with the .NET 11 package in Crystallography.OpenGL. -->
-    <PackageReference Include="System.Numerics.Tensors" Version="11.0.0" /><!-- 261111Cl 追加 (作者判断): 結晶子数規模の double 配列の和に TensorPrimitives.Sum を直接使う (Crystallography と同じ版) -->
+    <!-- 261218Cl: <PackageReference Include="System.Management" Version="11.0.0" /> -->
+    <PackageReference Include="System.Management" Version="11.0.1" /><!-- 261218Cl: pre-release NuGet update --><!-- 261111Cl: .NET 11 GA (was 11.0.0-rc.3.26522.148) --><!-- 261106Ch: align with the .NET 11 package in Crystallography.OpenGL. -->
+    <!-- 261218Cl: <PackageReference Include="System.Numerics.Tensors" Version="11.0.0" /> -->
+    <PackageReference Include="System.Numerics.Tensors" Version="11.0.1" /><!-- 261218Cl: pre-release NuGet update --><!-- 261111Cl 追加 (作者判断): 結晶子数規模の double 配列の和に TensorPrimitives.Sum を直接使う (Crystallography と同じ版) -->
     <!--<PackageReference Include="ZLinq" Version="1.6.1" />--><!-- 261105Cl 1.5.6 から更新 (Crystallography / Crystallography.Controls の 1.6.1 に揃える。揃えないと NU1605 でビルドできない) --><!-- 261111Cl 削除 (作者判断): 標準 LINQ / ループに戻す -->
   </ItemGroup>
 
