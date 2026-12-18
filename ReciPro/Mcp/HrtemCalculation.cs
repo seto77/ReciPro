@@ -309,7 +309,8 @@ internal static class HrtemCalculation
                 ["crystal_id"] = q.Crystal.CrystalId, ["record_key"] = q.Crystal.RecordKey, ["content_sha256"] = q.Crystal.ContentSha256,
                 ["source"] = q.Crystal.SourceText, ["source_sha256"] = q.Crystal.SourceSha256, ["citation"] = q.Crystal.Citation,
                 ["temperature_k"] = q.Crystal.TemperatureK, ["pressure_gpa"] = q.Crystal.PressureGpa,
-                ["handedness"] = q.Crystal.Material?.Handedness,
+                // ["handedness"] = q.Crystal.Material?.Handedness, // 261218Cl 変更前
+                ["handedness"] = q.Crystal.Handedness, // 261218Cl 変更 (codex2 repo_structure a4 §3.2: Material を直接読まない)
             },
             ["provenance"] = new JsonObject { ["origin"] = q.Crystal.Origin },
             ["requested"] = q.RawArguments,

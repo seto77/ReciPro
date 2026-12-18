@@ -344,7 +344,8 @@ internal static class CbedCalculation
                 // ["source"] = "AMCSD.cdb4 (bundled)", ["citation"] = q.Crystal.Citation, // 261211Cl 変更前 (利用者の CIF)
                 ["source"] = q.Crystal.SourceText, ["source_sha256"] = q.Crystal.SourceSha256, ["citation"] = q.Crystal.Citation, // 261211Cl 変更
                 ["temperature_k"] = q.Crystal.TemperatureK, ["pressure_gpa"] = q.Crystal.PressureGpa,
-                ["handedness"] = q.Crystal.Material?.Handedness,
+                // ["handedness"] = q.Crystal.Material?.Handedness, // 261218Cl 変更前
+                ["handedness"] = q.Crystal.Handedness, // 261218Cl 変更 (codex2 repo_structure a4 §3.2: Material を直接読まない)
             },
             ["provenance"] = new JsonObject { ["origin"] = q.Crystal.Origin },
             ["requested"] = q.RawArguments,

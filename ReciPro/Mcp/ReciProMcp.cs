@@ -20,6 +20,7 @@ internal static class ReciProMcp
         "To index a measured spot pattern or identify the phase, index_spot_pattern with the candidate crystal_ids. " + // 261211Cl 追加
         "To tilt a double-tilt holder to a zone axis from the current pattern, holder_tilt. " + // 261211Cl 追加
         "To draw a stereographic projection (stereonet) of chosen planes and directions, or a standard projection, stereonet. " + // 261218Cl 追加
+        "To find nearby zone axes and the Kikuchi bands to tilt along (a Kikuchi map around a zone axis), kikuchi_map. " + // 261218Cl 追加
         "For how deep electrons go in a bulk sample in an SEM (penetration depth, interaction volume, backscattered electrons), electron_trajectory. " + // 261218Cl 追加
         "For powder (polycrystal) diffraction peaks with X-rays, neutrons or electrons, powder_pattern. " + // 261211Cl 追加
         "For high-resolution TEM images (thickness-defocus maps included), simulate_hrtem. " + // 261211Cl 追加
@@ -41,6 +42,7 @@ internal static class ReciProMcp
         IndexSpotPatternTool.Tool, // 261211Cl 追加 (斑点の図形の指数づけ・相の同定)
         ElectronTrajectoryTool.Tool, // 261218Cl 追加 (電子の軌跡のモンテカルロ)
         StereonetTool.Tool, // 261218Cl 追加 (ステレオ投影)
+        KikuchiMapTool.Tool, // 261218Cl 追加 (菊池図)
         HolderTiltTool.Tool, // 261211Cl 追加 (二軸傾斜ホルダーの傾斜の案内)
         PowderPatternTool.Tool, // 261211Cl 追加 (粉末回折のピーク)
         SaedCalculation.SimulateSaedTool,
@@ -59,7 +61,8 @@ internal static class ReciProMcp
     // static readonly string[] plainNoteCodes = ["NO_SCHERZER_DEFOCUS"]; // 261218Cl 変更前
     // static readonly string[] plainNoteCodes = ["NO_SCHERZER_DEFOCUS", "ZONE_CONVERTED", "ARGUMENT_IGNORED"]; // 261218Cl 変更 (codex2 査読 a5): SAED だけが出す 2 つも共通側から移した // 261218Cl 変更前
     static readonly string[] plainNoteCodes = ["NO_SCHERZER_DEFOCUS", "ZONE_CONVERTED", "ARGUMENT_IGNORED",
-        "DETECTOR_GEOMETRY", "STATIC_LATTICE", "CHROMATIC_INCOMPLETE", "LOW_ANGLE_TDS", "DETECTOR_UNDERSAMPLED"]; // 261218Cl 変更: simulate_stem の注記 (渡された条件と、ADP_MISSING と同じ事実だけを書く)
+        "DETECTOR_GEOMETRY", "STATIC_LATTICE", "CHROMATIC_INCOMPLETE", "LOW_ANGLE_TDS", "DETECTOR_UNDERSAMPLED",
+        "ANGULAR_SAMPLING_FOR_THICKNESS"]; // 261218Cl 変更: simulate_stem の注記 (渡された条件と、ADP_MISSING と同じ事実だけを書く)。ANGULAR_SAMPLING_FOR_THICKNESS は電圧・厚さ・収束角・刻みだけから (codex2 a6 §2-2 A)
 
     /// <summary>261218Cl 移動: by_origin で定型の文に替える ReciPro 固有の注記 (旧 InputImport.genericNotes の一部。共通の符号は Disclosure)</summary>
     static readonly Dictionary<string, (string En, string Ja)> genericNotes = new()

@@ -257,10 +257,45 @@ internal static class StemCalculation
             if (!args.Has("source_fwhm_nm")) addDefault("point source (source size 0)", "点光源 (光源の大きさ 0)");
         }
         // 261218Cl 追加 (codex2 a2 §A-3): 低角の TDS は近似 (入射の方向の広がりを平均の位置で代表させる局所の核)
+        // 261218Cl 変更 (codex2 a5 §6-1): Si [110] の BF で、局所の検出の核が小角で半定値を破ること (q = 0 の 2×2 小行列の比 2.9。261218Cl 回転を直した試験では 3.16) と、中点の核との TDS の差 2.7 倍を見た。
+        //  独立の参照に対する誤差はまだ分からないので倍率は書かない。狭い明視野で TDS の量と割合が大きくずれうることを伝える
         if (relation != "outside" && !staticLattice)
             notes.Add(new McpNote("LOW_ANGLE_TDS",
-                "The detector takes in part of the probe cone (bright field). The elastic part is computed with full interference; the thermal diffuse scattering part is an approximation at these low angles. Both are given separately (tds_fraction).",
-                "検出器が収束の円錐の一部を受けています (明視野)。弾性の部分は干渉を含めて計算していますが、低角の熱散漫散乱 (TDS) の部分は近似です。両者は別々に返します (tds_fraction)。"));
+                // "The detector takes in part of the probe cone (bright field). The elastic part is computed with full interference; the thermal diffuse scattering part is an approximation at these low angles. Both are given separately (tds_fraction).",
+                // "検出器が収束の円錐の一部を受けています (明視野)。弾性の部分は干渉を含めて計算していますが、低角の熱散漫散乱 (TDS) の部分は近似です。両者は別々に返します (tds_fraction)。")); // 261218Cl 変更前
+                "The detector takes in part of the probe cone (bright field). The elastic image is computed with the interference of the diffracted waves. The thermal diffuse scattering (TDS) at these low angles uses an approximate detection model; especially for a narrow bright-field detector, the TDS intensity and its share of the total can have large errors. The elastic and TDS parts are given separately (tds_fraction).",
+                "検出器が収束の円錐の一部を受けています (明視野)。弾性像は回折波の干渉を含めて計算しています。低角の熱散漫散乱 (TDS) は検出の過程を近似しており、特に狭い明視野の検出器では、TDS の強度や全体に占める割合に大きな誤差が生じることがあります。弾性と TDS の成分は別々に返しています (tds_fraction)。"));
+
+        // 261218Cl 追加 (codex2 a5 §2-2、abTEM との比べ (Si、bfabf_261218)): 入射の方向の格子の周期の箱 L = 1/Δk (Δk = 2 sin(1.05α)/(λ (N_div − 1))、格子の端の点は ±sin(1.05α)) が、
+        //  探針の広がり 2 t_max tan α に比べて小さいと、厚い試料で像のコントラストが変わる (Si の 40 nm・25 mrad で R = 1.15 → 20 %、2.3 → 6 %、3.1 → 2 %)。
+        //  R = L / (2 t_max tan α) が 3 未満なら知らせる (経験の目安で、精度の保証ではない)。既定の刻みは変えない (自動で細かくすると時間とメモリが黙って増える)
+        {
+            var lambdaNm = UniversalConstants.Convert.EnergyToElectronWaveLength(voltage);
+            double alpha = conv / 1000, tMax = thicknesses.Max(), sinEdge = Math.Sin(alpha * 1.05);
+            double box = lambdaNm * (division - 1) / (2 * sinEdge), probeSpread = 2 * tMax * Math.Tan(alpha), ratio = box / probeSpread;
+            if (ratio < 3)
+            {
+                var divNeeded = (int)Math.Ceiling(3 * probeSpread * 2 * sinEdge / lambdaNm) + 1;
+                // var stepNeeded = Math.Floor(conv * 2 * 1.05 / divNeeded * 1000) / 1000; // 261218Cl 変更前 (4 行)
+                // var hint = divNeeded <= MaxDivision
+                //     ? ($"angular_step_mrad of about {stepNeeded.ToString("0.###", CultureInfo.InvariantCulture)} or smaller", $"angular_step_mrad を {stepNeeded.ToString("0.###", CultureInfo.InvariantCulture)} 程度以下")
+                //     : ("a smaller angular_step_mrad (the finest allowed may still not be enough; consider thinner thicknesses)", "angular_step_mrad を小さく (許される最も細かい刻みでも足りないかもしれません。厚さを薄くすることも考えてください)");
+                // 261218Cl 変更 (codex2 a6 §2-2 B): 切り下げた刻みが上限の分割数を超えないよう、許される最も細かい刻み (TOO_MANY_POINTS の案内と同じ式) で抑え、その値も添える
+                var minStep = Math.Ceiling(conv * 2 * 1.05 / MaxDivision * 1000) / 1000;
+                var stepNeeded = Math.Max(Math.Floor(conv * 2 * 1.05 / divNeeded * 1000) / 1000, minStep);
+                string S(double v) => v.ToString("0.###", CultureInfo.InvariantCulture);
+                var hint = divNeeded <= MaxDivision
+                    ? ($"angular_step_mrad of about {S(stepNeeded)} or smaller (the finest allowed is {S(minStep)})", $"angular_step_mrad を {S(stepNeeded)} 程度以下 (許される最も細かい刻みは {S(minStep)})")
+                    : ($"a smaller angular_step_mrad (the finest allowed, {S(minStep)}, may still not be enough; consider thinner thicknesses)", $"angular_step_mrad を小さく (許される最も細かい刻み {S(minStep)} でも足りないかもしれません。厚さを薄くすることも考えてください)");
+                notes.Add(new McpNote("ANGULAR_SAMPLING_FOR_THICKNESS",
+                    (ratio < 1.5 ? "The incident-direction step is likely too coarse for this thickness and convergence angle" : "The incident-direction step may be coarse for this thickness and convergence angle") +
+                    $" (the probe repeats every {box.ToString("0.#", CultureInfo.InvariantCulture)} nm, against a probe spread of about {probeSpread.ToString("0.#", CultureInfo.InvariantCulture)} nm at {tMax.ToString("0.#", CultureInfo.InvariantCulture)} nm). " +
+                    $"The image contrast of thick samples can change. Check by rerunning with {hint.Item1} and comparing.",
+                    (ratio < 1.5 ? "この厚さと収束角に対して、入射の方向の刻みが粗すぎる可能性が高いです" : "この厚さと収束角に対して、入射の方向の刻みが粗い可能性があります") +
+                    $" (探針は {box.ToString("0.#", CultureInfo.InvariantCulture)} nm ごとに繰り返し、厚さ {tMax.ToString("0.#", CultureInfo.InvariantCulture)} nm での探針の広がりは約 {probeSpread.ToString("0.#", CultureInfo.InvariantCulture)} nm)。" +
+                    $"厚い試料では像のコントラストが変わることがあります。{hint.Item2} にして計算し直し、結果の変化を確かめてください。"));
+            }
+        }
 
         // 261211Cl 追加 (codex2 査読 #7): 核の作業域の下限の見積もり。核は全スライスの透過係数 16·S·K·N と、固有ベクトル 16·K'·N² (K' = 対称で減らした代表の方向) の
         //   小さい方の経路を選べる。K' は最大で 1/48 まで減るので、それでも物理メモリの半分を超える要求は走らせても終わらない
@@ -396,23 +431,34 @@ internal static class StemCalculation
         var negative = new JsonObject();
         foreach (var (part, partJa, tds) in new[] { ("elastic", "弾性", false), ("TDS", "TDS", true) })
         {
-            var worst = r.ClampStats.Where(c => c.Tds == tds).MaxBy(c => -c.MinBeforeClamp / Math.Max(c.MaxBeforeClamp, 1e-300));
+            // var worst = r.ClampStats.Where(c => c.Tds == tds).MaxBy(c => -c.MinBeforeClamp / Math.Max(c.MaxBeforeClamp, 1e-300)); // 261218Cl 変更前
+            // 261218Cl 変更 (codex2 a5 §6-3): 注記の対象 (絶対の深さ 1e-8 と最大の 5 %) を先に選んでから最悪を取る。以前は比だけで最悪を選んでから絶対の条件を見たので、
+            //  ごく浅い負の像 (例 −1e−10 / 1e−11) が選ばれると、本来知らせるべき別の像 (−1e−4 / 1e−3) の注記が出なかった。JSON の最悪は全体から
+            bool flagged(StemClampStats c) => c.MinBeforeClamp < -1e-8 && c.MinBeforeClamp < -0.05 * c.MaxBeforeClamp;
+            double depth(StemClampStats c) => -c.MinBeforeClamp / Math.Max(c.MaxBeforeClamp, 1e-300);
+            var ofPart = r.ClampStats.Where(c => c.Tds == tds).ToList();
+            var worst = ofPart.Where(flagged).MaxBy(depth) ?? ofPart.MaxBy(depth);
             if (worst == null) continue;
             negative[tds ? "tds" : "elastic"] = new JsonObject
             {
                 ["min_before_clamp"] = worst.MinBeforeClamp, ["max_before_clamp"] = worst.MaxBeforeClamp, ["negative_pixel_fraction"] = worst.NegativeFraction,
                 ["clamped_mean_increment"] = worst.MeanIncrement, ["thickness_nm"] = q.Thicknesses[worst.ThicknessIndex], ["defocus_nm"] = q.Defocuses[worst.DefocusIndex] + 0.0,
             };
-            if (worst.MinBeforeClamp < -1e-8 && worst.MinBeforeClamp < -0.05 * worst.MaxBeforeClamp)
+            if (flagged(worst))
                 notes.Add(new McpNote("NEGATIVE_PIXELS_CLAMPED",
                     $"Physically impossible negative intensities appeared in the {part} part and were set to 0 (worst at thickness {q.Thicknesses[worst.ThicknessIndex].ToString(inv)} nm, defocus {(q.Defocuses[worst.DefocusIndex] + 0.0).ToString(inv)} nm: " +
                     $"down to {worst.MinBeforeClamp.ToString("G3", inv)} against a largest pixel of {worst.MaxBeforeClamp.ToString("G3", inv)}, {(worst.NegativeFraction * 100).ToString("0.#", inv)} % of the pixels; setting them to 0 raised the mean by {worst.MeanIncrement.ToString("G3", inv)}). " +
-                    $"Treat the quantitative values of the {part} part" + (tds ? " and its share of the total" : "") + " with caution. Possible causes include " +
-                    (tds ? "the approximation of the detector kernel at low angles, " : "") + "too few beams and a coarse angular_step_mrad.",
+                    // $"Treat the quantitative values of the {part} part" + (tds ? " and its share of the total" : "") + " with caution. Possible causes include " +
+                    // (tds ? "the approximation of the detector kernel at low angles, " : "") + "too few beams and a coarse angular_step_mrad.", // 261218Cl 変更前
+                    // 261218Cl 変更 (codex2 a5 §6-2): 原因を成分で分ける。TDS の負値は低角の検出の近似で生じ、ビームの数・刻みでは消えないことがある (Si [110] の BF で N 125→300・分割 64→128 は効かなかった)
+                    (tds ? "At low angles this can come from the approximation of the detection process, and may not go away with more beams or a finer angular step. Treat the TDS intensity and its share of the total with caution."
+                         : "Check the convergence of the calculation, such as the number of beams and the incident-direction step (angular_step_mrad)."),
                     $"{partJa}の部分に物理的にありえない負の強度が現れ、0 にしました (最も悪いのは厚さ {q.Thicknesses[worst.ThicknessIndex].ToString(inv)} nm・デフォーカス {(q.Defocuses[worst.DefocusIndex] + 0.0).ToString(inv)} nm で、" +
                     $"最小 {worst.MinBeforeClamp.ToString("G3", inv)}、最大の画素 {worst.MaxBeforeClamp.ToString("G3", inv)}、画素の {(worst.NegativeFraction * 100).ToString("0.#", inv)} %。0 にしたことで平均が {worst.MeanIncrement.ToString("G3", inv)} 増えました)。" +
-                    $"{partJa}の部分の定量値" + (tds ? "と、全体に対する TDS の寄与" : "") + "には注意が必要です。" +
-                    (tds ? "低角での検出の核の近似、" : "") + "ビームの数、角度の刻みなどが原因となることがあります。"));
+                    // $"{partJa}の部分の定量値" + (tds ? "と、全体に対する TDS の寄与" : "") + "には注意が必要です。" +
+                    // (tds ? "低角での検出の核の近似、" : "") + "ビームの数、角度の刻みなどが原因となることがあります。")); // 261218Cl 変更前
+                    (tds ? "低角では検出の過程の近似によってこの現象が生じることがあり、ビームの数を増やしたり角度の刻みを細かくしたりしても解消しない場合があります。TDS の強度と全体に占める割合の定量評価には注意してください。"
+                         : "ビームの数や入射の方向の刻み (angular_step_mrad) など、計算の収束を確かめてください。")));
         }
         // 261218Cl 追加 (codex2 a3 §F-2): 検出器が円錐に掛かるのに、真空で検出器に入る入射方向が格子に 1 つも無い (直進波を取り逃がした)
         if (q.Relation != "outside" && r.VacuumDirectionCount == 0)
@@ -472,7 +518,8 @@ internal static class StemCalculation
             ["elastic_min_pixel_before_clamp"] = rq.ElasticMinPixelBeforeClamp,
             ["tds_hermitian_max"] = rq.TdsHermitianMax, ["tds_q0_imag_max"] = rq.TdsQZeroImagMax, ["tds_imag_over_real_max"] = rq.TdsImagOverRealMax,
             ["tds_min_pixel_before_clamp"] = rq.TdsMinPixelBeforeClamp,
-            ["meaning"] = "Interpolation residuals of the incident-direction grid (relative), and the most negative pixels before the source blur and before negatives were set to 0. Large residuals suggest a too coarse angular_step_mrad; negative pixels can also come from too few beams or, for TDS, the approximation of the detector kernel (see negative_pixels).",
+            // ["meaning"] = "Interpolation residuals of the incident-direction grid (relative), and the most negative pixels before the source blur and before negatives were set to 0. Large residuals suggest a too coarse angular_step_mrad; negative pixels can also come from too few beams or, for TDS, the approximation of the detector kernel (see negative_pixels).", // 261218Cl 変更前
+            ["meaning"] = "Interpolation residuals of the incident-direction grid (relative), and the most negative pixels before the source blur and before negatives were set to 0. Large residuals suggest a too coarse angular_step_mrad. Negative elastic pixels call for checking convergence (beams, angular_step_mrad); negative TDS pixels at low angles can come from the approximation of the detection process and may not go away with more beams or a finer step (see negative_pixels).", // 261218Cl 変更 (codex2 a5 §6-2)
         };
         JsonArray nums(double[] xs) => new([.. xs.Select(x => (JsonNode)(x + 0.0))]);
         var summary = new JsonObject
@@ -547,7 +594,8 @@ internal static class StemCalculation
                 ["crystal_id"] = q.Crystal.CrystalId, ["record_key"] = q.Crystal.RecordKey, ["content_sha256"] = q.Crystal.ContentSha256,
                 ["source"] = q.Crystal.SourceText, ["source_sha256"] = q.Crystal.SourceSha256, ["citation"] = q.Crystal.Citation, // 261211Cl 変更
                 ["temperature_k"] = q.Crystal.TemperatureK, ["pressure_gpa"] = q.Crystal.PressureGpa,
-                ["handedness"] = q.Crystal.Material?.Handedness,
+                // ["handedness"] = q.Crystal.Material?.Handedness, // 261218Cl 変更前
+                ["handedness"] = q.Crystal.Handedness, // 261218Cl 変更 (codex2 repo_structure a4 §3.2: Material を直接読まない)
             },
             ["provenance"] = new JsonObject { ["origin"] = q.Crystal.Origin },
             ["requested"] = q.RawArguments,

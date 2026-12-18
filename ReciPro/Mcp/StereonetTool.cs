@@ -60,7 +60,7 @@ internal static class StereonetTool
         ["crystal_id", "center", "up", "planes", "directions", "include_equivalent", "max_index", "fill", "great_circles", "projection", "hemisphere", "net", "labels"]);
 
     /// <summary>3 指数か (六方軸なら) 4 指数を 3 指数に。零は誤り</summary>
-    static (int, int, int) Index(JsonElement x, string field, bool plane, bool hex)
+    internal static (int, int, int) Index(JsonElement x, string field, bool plane, bool hex) // 261218Cl 変更: kikuchi_map も使う (旧 static)
     {
         if (x.ValueKind != JsonValueKind.Array || x.GetArrayLength() is not (3 or 4) || !x.EnumerateArray().All(v => v.ValueKind == JsonValueKind.Number && v.TryGetInt32(out var n) && n is >= -99 and <= 99))
             throw new McpToolException(new McpError("INVALID_ARGUMENT", "Each index is three (or, for hexagonal axes, four) integers from -99 to 99.", field));
@@ -382,7 +382,7 @@ internal static class StereonetTool
     }
 
     /// <summary>指数を描く。線の位置は文字の範囲を測って決める (文字を 1 つずつ描いて足すと、測った幅と描いた幅がずれる)</summary>
-    static void DrawIndex(Graphics g, string text, Font font, Brush brush, float x, float y)
+    internal static void DrawIndex(Graphics g, string text, Font font, Brush brush, float x, float y) // 261218Cl 変更: kikuchi_map も使う (旧 static)
     {
         var (s, bars) = Compact(text);
         using var fmt = new StringFormat(StringFormat.GenericTypographic);
@@ -402,7 +402,7 @@ internal static class StereonetTool
         }
     }
 
-    static SizeF MeasureIndex(Graphics g, string text, Font font)
+    internal static SizeF MeasureIndex(Graphics g, string text, Font font) // 261218Cl 変更: kikuchi_map も使う (旧 static)
     {
         var s = g.MeasureString(Compact(text).Text, font, PointF.Empty, StringFormat.GenericTypographic);
         return new SizeF(s.Width + 0.5f, s.Height);

@@ -409,6 +409,8 @@ public class McpServerTests
         r = s.CallOk("job_result", new JsonObject { ["job_id"] = (string)straddle["job_id"] });
         Assert.Equal("straddling", (string)r["summary"]!["detector_relation_to_probe"]);
         Assert.Contains(r["notes"]!.AsArray(), n => (string)n!["code"] == "DETECTOR_GEOMETRY" && ((string)n["message"]).Contains("straddles"));
+        // 261218Cl 追加 (codex2 a5 §2-2): 刻み 2 mrad (21 分割、周期の箱 1.19 nm) に対し 20 nm での探針の広がり 0.8 nm → R 1.49 < 1.5 で「粗すぎる可能性が高い」
+        Assert.Contains(r["notes"]!.AsArray(), n => (string)n!["code"] == "ANGULAR_SAMPLING_FOR_THICKNESS" && ((string)n["message"]).Contains("likely too coarse"));
 
         // 261218Cl 追加: 検出器の名前と角度は片方だけ。名前が無い値は断る
         Assert.Equal("INVALID_ARGUMENT", (string)s.Call("simulate_stem", new JsonObject { ["crystal_id"] = si, ["detector"] = "bf", ["detector_mrad"] = A(0, 5) })["structuredContent"]!["error"]!["code"]);
@@ -584,6 +586,13 @@ public class McpServerTests
                 Assert.Equal(new[] { "crystal_id", "elapsed_s" }, res["structuredContent"]!["summary"]!.AsObject().Select(kv => kv.Key).Order());
             }
         }
+
+        // 261218Cl 追加 (codex2 a6 §2-2 A): 刻みの注記は電圧・厚さ・収束角・刻みだけから → by_origin でも原文を返す
+        Policy(null);
+        var stemJob = (string)s.CallOk("simulate_stem", new JsonObject { ["crystal_id"] = id, ["detector"] = "abf", ["convergence_mrad"] = 20, ["angular_step_mrad"] = 2, ["beams"] = 20, ["field_nm"] = 0.4, ["pixel_nm"] = 0.04 })["job_id"];
+        Assert.Equal("succeeded", (string)s.Wait(stemJob, 600)["state"]);
+        var stemRes = s.Call("job_result", new JsonObject { ["job_id"] = stemJob })["structuredContent"]!;
+        Assert.Contains(stemRes["notes"]!.AsArray(), n => (string)n!["code"] == "ANGULAR_SAMPLING_FOR_THICKNESS" && ((string)n["message"]).Contains("likely too coarse"));
 
         // 保存先: 私有の結晶の CIF は公開の結晶と別のフォルダー。公開のファイルに私有の名前・ラベルは入らない
         Policy("all");
@@ -1651,6 +1660,94 @@ public class McpServerTests
         Assert.Equal((double)p111["x"]!, (double)mine["structuredContent"]!["poles"]![0]!["x"]!, 9);
         File.WriteAllText(Path.Combine(s.Home, "settings.json"), "{\"return_policy\":\"all\"}");
         Assert.Single(s.Call("stereonet", new JsonObject { ["crystal_id"] = id })["content"]!.AsArray(), c => (string)c!["type"] == "image");
+        File.WriteAllText(Path.Combine(s.Home, "settings.json"), "{\"return_policy\":\"strict\"}");
+        Assert.Equal("WITHHELD_BY_SETTING", Code(new JsonObject { ["crystal_id"] = id }));
+    }
+
+    /// <summary>261218Cl 追加: kikuchi_map (菊池図)。Si [001] の既定 (運動学・図つき)、指定の晶帯軸 [0 1 6] は右 9.46° で中心と (1 0 0) を共有し (4 0 0) 帯に沿う、
+    /// 回転行列は holder_tilt にそのまま渡せる (目標まで 9.46°)、石英の 4 指数、誤り、私有の結晶 (by_origin は幾何だけで図なし・kinematical は断る・all は図・strict は断る)</summary>
+    [Fact]
+    public void KikuchiMap()
+    {
+        using var s = new McpServerProcess();
+        s.Initialize();
+        var si = s.ResolveId("silicon");
+        static JsonArray A(params int[] v) => [.. v.Select(x => (JsonNode)x)];
+        static int[] I(JsonNode n) => [.. n.AsArray().Select(x => (int)x!)];
+
+        var full = s.Call("kikuchi_map", new JsonObject { ["crystal_id"] = si, ["zones"] = new JsonArray(A(0, 1, 6)) });
+        var r = full["structuredContent"]!.AsObject();
+        Assert.Single(full["content"]!.AsArray(), c => (string)c!["type"] == "image");
+        Assert.Equal("kinematical", (string)r["weighting"]);
+        // ±10° の [001] に届くのは {220}{400}{331}{511} の 4 族だけ ({111} の跡は 35° 先)。届いた族は全部描く
+        Assert.Equal(4, (int)r["selected_families"]!);
+        Assert.Equal((int)r["candidate_families"]!, (int)r["selected_families"]!);
+        Assert.Contains("All 4 eligible families", (string)full["content"]![0]!["text"]);
+        Assert.All(r["bands"]!.AsArray(), b => Assert.True((double)b!["relative_f2"]! > 0));
+        Assert.DoesNotContain(r["bands"]!.AsArray(), b => I(b!["hkl"]!).SequenceEqual([2, 0, 0])); // Si の (200) は禁制
+        var center = r["zones"]!.AsArray().Single(z => (string)z!["kind"] == "center")!;
+        Assert.Equal(new[] { 0, 0, 1 }, I(center["uvw"]!));
+        Assert.Equal(0, (double)center["angle_from_center_deg"]!, 9);
+        var z016 = r["zones"]!.AsArray().Single(z => I(z!["uvw"]!).SequenceEqual([0, 1, 6]))!;
+        Assert.Equal("requested", (string)z016["kind"]);
+        Assert.Equal(1.0 / 6, (double)z016["gnomonic_x"]!, 6);
+        Assert.Equal(9.4623, (double)z016["angle_from_center_deg"]!, 3);
+        Assert.Equal(new[] { 1, 0, 0 }, I(z016["common_plane_hkl"]!));
+        Assert.Contains(z016["common_band_hkls"]!.AsArray(), b => I(b!).SequenceEqual([4, 0, 0]));
+        var notes = r["notes"]!.AsArray();
+        Assert.Contains(notes, n => (string)n!["code"] == "KINEMATICAL_ONLY");
+        Assert.Contains(notes, n => (string)n!["code"] == "DEFAULT_APPLIED");
+        Assert.Contains("[0 1 6]: 9.46° right", (string)full["content"]![0]!["text"]);
+
+        // 指定の晶帯軸は黙って落とさない・向きを取り違えない (codex2 a5 §1-2): [1 0 0] は画面と平行 (座標なし・90°)、[0 0 -1] は中心、[0 1 -6] は反対の [0 -1 6] を描く
+        var rq = s.Call("kikuchi_map", new JsonObject { ["crystal_id"] = si, ["zones"] = new JsonArray(A(1, 0, 0), A(0, 0, -1), A(0, 1, -6), A(0, -2, 12)) }); // 261218Cl 変更: 最後は [0 1 -6] と同じ軸 (codex2 a6 §1-2 A)
+        var rqs = rq["structuredContent"]!.AsObject();
+        var z100 = rqs["zones"]!.AsArray().Single(z => z!["requested_uvw"] is { } q && I(q).SequenceEqual([1, 0, 0]))!;
+        Assert.Null(z100["gnomonic_x"]); Assert.False((bool)z100["in_frame"]!); Assert.Equal(90, (double)z100["angle_from_center_deg"]!, 9);
+        var zc = rqs["zones"]!.AsArray().Single(z => (string)z!["kind"] == "center")!;
+        Assert.Equal(new[] { 0, 0, -1 }, I(zc["requested_uvw"]!)); Assert.True((bool)zc["antipode_used"]!);
+        var zr = rqs["zones"]!.AsArray().Single(z => z!["requested_uvw"] is { } q && I(q).SequenceEqual([0, 1, -6]))!;
+        Assert.Equal(new[] { 0, -1, 6 }, I(zr["uvw"]!)); Assert.True((bool)zr["antipode_used"]!);
+        Assert.Equal(-1.0 / 6, (double)zr["gnomonic_x"]!, 6);
+        var rqNotes = rqs["notes"]!.AsArray().Select(n => (string)n!["code"]).ToList();
+        Assert.Contains("REQUESTED_ZONE_PARALLEL", rqNotes); Assert.Contains("REQUESTED_ZONE_REVERSED", rqNotes);
+        Assert.Contains("DUPLICATE_ZONE_AXIS", rqNotes); // 261218Cl 追加: 同じ軸は一つにまとめ、最初の指定を残す
+        Assert.Single(rqs["zones"]!.AsArray(), z => I(z!["uvw"]!).SequenceEqual([0, -1, 6]));
+
+        // holder_tilt へ: 中心から [0 1 6] へ 9.46°
+        var tilt = s.CallOk("holder_tilt", new JsonObject { ["crystal_id"] = si, ["current_rotation_row_major"] = r["rotation_row_major"]!.DeepClone(), ["targets"] = new JsonArray(A(0, 1, 6)), ["include_equivalent"] = false });
+        Assert.Equal(9.4623, (double)tilt["targets"]![0]!["solutions"]![0]!["angle_from_current_deg"]!, 3);
+
+        // 六方: 石英 [0 0 0 1] は 4 指数で返す
+        var q = s.CallOk("kikuchi_map", new JsonObject { ["crystal_id"] = s.ResolveId("quartz"), ["zone"] = A(0, 0, 0, 1), ["field_deg"] = 15 });
+        Assert.Equal(new[] { 0, 0, 0, 1 }, I(q["zone_used"]!));
+        Assert.All(q["bands"]!.AsArray(), b => Assert.Equal(4, b!["hkl"]!.AsArray().Count));
+        Assert.Contains(q["notes"]!.AsArray(), n => (string)n!["code"] == "ZONE_CONVERTED");
+
+        // 誤り
+        string Code(JsonObject a) => (string)s.Call("kikuchi_map", a)["structuredContent"]!["error"]!["code"];
+        Assert.Equal("MISSING_ARGUMENT", Code(new JsonObject()));
+        Assert.Equal("INVALID_ARGUMENT", Code(new JsonObject { ["crystal_id"] = si, ["weighting"] = "dynamical" }));
+        Assert.Equal("INVALID_ARGUMENT", Code(new JsonObject { ["crystal_id"] = si, ["zones"] = new JsonArray(A(1, 0, -1, 0)) })); // 立方に 4 指数
+        Assert.Equal("INVALID_ARGUMENT", Code(new JsonObject { ["crystal_id"] = si, ["field_deg"] = 50 }));
+        Assert.Equal("INVALID_UP_PLANE", Code(new JsonObject { ["crystal_id"] = si, ["up_hkl"] = A(0, 0, 1) }));
+
+        // 私有の結晶
+        var geo = s.CallOk("kikuchi_map", new JsonObject { ["crystal_id"] = si, ["weighting"] = "geometry" });
+        var cif = (string)s.CallOk("crystal_structure", new JsonObject { ["crystal_id"] = si })["files"]!["cif"];
+        var id = (string)s.CallOk("import_input", new JsonObject { ["file_ref"] = cif })["crystal_id"];
+        var mine = s.Call("kikuchi_map", new JsonObject { ["crystal_id"] = id });
+        Assert.DoesNotContain(mine["content"]!.AsArray(), c => (string)c!["type"] == "image");
+        var m = mine["structuredContent"]!;
+        Assert.Equal("geometry", (string)m["weighting"]);
+        Assert.Contains(m["notes"]!.AsArray(), n => (string)n!["code"] == "IMAGE_WITHHELD");
+        Assert.Contains(m["notes"]!.AsArray(), n => (string)n!["code"] == "GEOMETRY_ONLY");
+        Assert.DoesNotContain(m["notes"]!.AsArray(), n => ((string)n!["code"]).StartsWith("ADP_"));
+        Assert.All(m["bands"]!.AsArray(), b => Assert.Null(b!["relative_f2"]));
+        Assert.Equal(geo["bands"]!.AsArray().Select(b => string.Join(",", I(b!["hkl"]!))), m["bands"]!.AsArray().Select(b => string.Join(",", I(b!["hkl"]!))));
+        Assert.Equal("WITHHELD_BY_SETTING", Code(new JsonObject { ["crystal_id"] = id, ["weighting"] = "kinematical" }));
+        File.WriteAllText(Path.Combine(s.Home, "settings.json"), "{\"return_policy\":\"all\"}");
+        Assert.Single(s.Call("kikuchi_map", new JsonObject { ["crystal_id"] = id })["content"]!.AsArray(), c => (string)c!["type"] == "image");
         File.WriteAllText(Path.Combine(s.Home, "settings.json"), "{\"return_policy\":\"strict\"}");
         Assert.Equal("WITHHELD_BY_SETTING", Code(new JsonObject { ["crystal_id"] = id }));
     }
