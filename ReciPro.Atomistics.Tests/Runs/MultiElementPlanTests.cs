@@ -1,3 +1,4 @@
+using ReciPro.Atomistics.Export;
 using ReciPro.Atomistics.Model;
 using ReciPro.Atomistics.Runs;
 using ReciPro.Atomistics.Tests.Fixtures;
@@ -165,5 +166,66 @@ public class MultiElementPlanTests
         for (var k = 0; k < 200; k++) Assert.True(pure.TryStep() && mixed.TryStep());
         Near.Relative(pure.Current.PotentialEv, mixed.Current.PotentialEv, 1e-9, "U");
         Near.Relative(pure.Current.KineticEv, mixed.Current.KineticEv, 1e-9, "K");
+    }
+
+    /// <summary>261218Cl 追加 (I76-D D537・D549): 静的な格子定数は探索の端を極小として返さない。σ_AB = 2σ_A の L1₂ は真の極小 (旧範囲 2.4 の外) を見つけ、
+    /// 極小が範囲の外 (σ_AB = 3σ_A) や種の数の違いは拒む</summary>
+    [Fact]
+    public void StaticSearchDoesNotReturnTheEdgeOfTheRange()
+    {
+        var (cu, au) = (LjElementTable.Get("Cu"), LjElementTable.Get("Au"));
+        var wide = new LjModel(cu.Species, au.Species, sigmaABA: 2 * cu.SigmaA);
+        var a = StandardHeatingPlan.MinimizeStaticLatticeConstant(wide, LatticeKind.L12, 5);
+        Assert.True(a > 2.4 && a < 3.6, $"{a}");
+        Assert.Throws<ArgumentException>(() => StandardHeatingPlan.MinimizeStaticLatticeConstant(new LjModel(cu.Species, au.Species, sigmaABA: 3 * cu.SigmaA), LatticeKind.L12, 5));
+        Assert.Throws<ArgumentException>(() => StandardHeatingPlan.MinimizeStaticLatticeConstant(Cu3Au, LatticeKind.Fcc, 5));
+        Assert.Throws<ArgumentException>(() => StandardHeatingPlan.MinimizeStaticLatticeConstant(LjModel.Single(LennardJonesScale.Argon), LatticeKind.B2, 6));
+    }
+
+    /// <summary>261218Cl 追加 (I76-D D539): 箱の幅は最大の r_c + skin の 2 倍を越える。σ_AB 0.94 倍の NiAl (a = 2.879 Å) は nc = 5 で足りず、6 で足りる</summary>
+    [Fact]
+    public void PlanNeedsABoxWiderThanTheCutoffAndTheSkin()
+    {
+        var a = 2.87876 / 2.282;
+        var e = Assert.Throws<ArgumentOutOfRangeException>(() => new MdRunCore(new StandardHeatingPlan(model: NiAl, lattice: LatticeKind.B2, cellsPerEdge: 5, latticeConstantInSigma: a)));
+        Assert.Contains("use more unit cells", e.Message);
+        Assert.True(new MdRunCore(new StandardHeatingPlan(model: NiAl, lattice: LatticeKind.B2, cellsPerEdge: 6, latticeConstantInSigma: a)).TryStep());
+    }
+
+    /// <summary>261218Cl 追加 (I76-D D540・P の固定値): 丸めで B が 0 個か全部になる割合は拒む。種 261216・500 原子・x = 0.02 の B は 10 個で番号は固定</summary>
+    [Fact]
+    public void SolidSolutionNeedsBothElementsAndIsFixedBySeed()
+    {
+        Assert.Throws<ArgumentOutOfRangeException>(() => CubicLattice.Build(LatticeKind.SolidSolution, 4, 5, 0.0009, 1));
+        Assert.Throws<ArgumentOutOfRangeException>(() => CubicLattice.Build(LatticeKind.SolidSolution, 4, 5, 0.9999, 1));
+        Assert.Throws<ArgumentOutOfRangeException>(() => new StandardHeatingPlan(model: Pair("Ar", "Kr"), lattice: LatticeKind.SolidSolution, fractionB: 0.0009));
+        var (_, species) = CubicLattice.Build(LatticeKind.SolidSolution, 4, 5, 0.02, 261216);
+        Assert.Equal([81, 136, 166, 187, 238, 289, 329, 348, 395, 406], Enumerable.Range(0, species.Length).Where(i => species[i] == 1));
+    }
+
+    /// <summary>261218Cl 追加 (I76-D D541): 反射を質量で重みづけする多元素では、等重みのガウス近似 G111・G222・G200 は取得不能</summary>
+    [Fact]
+    public void GaussianReflectionsAreUnavailableWhenWeighted()
+    {
+        var x = new HeatingExperiment(new StandardHeatingPlan(model: NiAl, lattice: LatticeKind.B2, cellsPerEdge: 6, latticeConstantInSigma: 2.87876 / 2.282, equilibrationSteps: 7, statisticsSteps: 40));
+        while (x.Advance(long.MaxValue) is var r && r.Reason != AdvanceStopReason.AwaitingHeating) Assert.NotEqual(AdvanceStopReason.Faulted, r.Reason);
+        Assert.True(x.Observer.WeightedReflections);
+        var d = x.CompletedResults[^1].Displacements!;
+        Assert.True(double.IsFinite(d.UIsoA2.Value!.Value));
+        foreach (var g in new[] { d.G111, d.G222, d.G200 })
+            Assert.Equal((null, EstimateStatus.Unavailable), (g.GaussianIntensity, g.Difference.Status));
+    }
+
+    /// <summary>261218Cl 追加 (I76-D D542・D544・D546): 多元素の書き出しは E4 まで拒む。表の Ar の質量を編集すると効く。元素記号は正規のものだけ</summary>
+    [Fact]
+    public void MultiElementExportIsRejectedAndTableEditsAreHonored()
+    {
+        var x = new HeatingExperiment(new StandardHeatingPlan(model: Cu3Au, lattice: LatticeKind.L12, latticeConstantInSigma: 3.77246 / 2.338));
+        Assert.Throws<NotSupportedException>(() => TrajectoryExportLayout.Create(TrajectoryExportSource.Capture(x)));
+        var ar = LjElementTable.Get("Ar");
+        Assert.Equal(LennardJonesScale.Argon, ar.Species.Scale);
+        Assert.Equal(40.0, (ar with { MassU = 40.0 }).Species.Scale.MassU);
+        Assert.Throws<ArgumentException>(() => new LjSpecies("ar", LennardJonesScale.Argon));
+        Assert.Throws<ArgumentException>(() => new LjSpecies("Qq", LennardJonesScale.Argon));
     }
 }

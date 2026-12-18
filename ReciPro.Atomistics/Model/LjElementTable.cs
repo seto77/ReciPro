@@ -9,7 +9,9 @@ public static class LjElementTable
     public sealed record Entry(string Symbol, double SigmaA, double EpsilonOverBoltzmannK, double MassU, string Source)
     {
         /// <summary>261218Cl 追加: LJ の種</summary>
-        public LjSpecies Species => new(Symbol, Symbol == "Ar" ? LennardJonesScale.Argon : LennardJonesScale.FromEpsilonOverBoltzmann(SigmaA, EpsilonOverBoltzmannK, MassU));
+        /// 261218Cl 変更 (I76-D D544): 全元素を同じ変換で (Ar の行を編集しても標準の Ar に戻らない。標準の Ar の値なら <see cref="LennardJonesScale.Argon"/> と同じ値)
+        //public LjSpecies Species => new(Symbol, Symbol == "Ar" ? LennardJonesScale.Argon : LennardJonesScale.FromEpsilonOverBoltzmann(SigmaA, EpsilonOverBoltzmannK, MassU)); // 261218Cl 変更前
+        public LjSpecies Species => new(Symbol, LennardJonesScale.FromEpsilonOverBoltzmann(SigmaA, EpsilonOverBoltzmannK, MassU));
     }
 
     const string RareGas = "Molecular Modelling (Univ. Wuppertal), Table IV.1", HaliciogluPound = "Halicioglu & Pound, Phys. Status Solidi A 30, 619 (1975), Table 1";

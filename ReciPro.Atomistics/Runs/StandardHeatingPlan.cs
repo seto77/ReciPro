@@ -118,14 +118,15 @@ public sealed record StandardHeatingPlan
 
         //Scale = scale ?? LennardJonesScale.Argon; // 261218Cl 変更前 (E2)
         // 261218Cl 変更 (E2): 模型を渡したら尺度は種 A のもの (別の尺度を同時に渡せない)。格子の種の数と模型の種の数をそろえる
-        if (model is not null && scale is not null && scale != model.Species[0].Scale) throw new ArgumentException("Give either a scale or a model (the scale is that of species A).", nameof(scale));
+        if (model is not null && scale is not null && scale != model.SpeciesAt(0).Scale) throw new ArgumentException("Give either a scale or a model (the scale is that of species A).", nameof(scale));
         if (!Enum.IsDefined(lattice)) throw new ArgumentOutOfRangeException(nameof(lattice), lattice, "Unknown lattice.");
-        Scale = model?.Species[0].Scale ?? scale ?? LennardJonesScale.Argon;
+        Scale = model?.SpeciesAt(0).Scale ?? scale ?? LennardJonesScale.Argon;
         Model = model ?? LjModel.Single(Scale);
         if (Model.Count != CubicLattice.SpeciesCount(lattice))
             throw new ArgumentException($"The {lattice} lattice needs {CubicLattice.SpeciesCount(lattice)} species, the model has {Model.Count}.", nameof(model));
         if (lattice == LatticeKind.SolidSolution ? !(fractionB > 0 && fractionB < 1) : fractionB != 0)
             throw new ArgumentOutOfRangeException(nameof(fractionB), fractionB, "The fraction of B is for solid solutions only (0 < x < 1).");
+        if (lattice == LatticeKind.SolidSolution) _ = CubicLattice.SolidSolutionCount(fractionB, CubicLattice.AtomsPerCell(lattice) * cellsPerEdge * cellsPerEdge * cellsPerEdge); // 261218Cl 追加 (I76-D D540)
         if ((Int128)CubicLattice.AtomsPerCell(lattice) * cellsPerEdge * cellsPerEdge * cellsPerEdge > FccLattice.MaxAtoms) throw new ArgumentOutOfRangeException(nameof(cellsPerEdge), cellsPerEdge, "Too many atoms.");
         (Lattice, FractionB) = (lattice, fractionB);
         (CellsPerEdge, LatticeConstantInSigma, LowTemperature, HighTemperature, Pressure, TimeStep) = (cellsPerEdge, latticeConstantInSigma, lowTemperature, highTemperature, pressure, timeStep);
@@ -161,7 +162,7 @@ public sealed record StandardHeatingPlan
     {
         ArgumentNullException.ThrowIfNull(species);
         var masses = new double[species.Length];
-        for (var i = 0; i < masses.Length; i++) masses[i] = Model.Species[species[i]].Scale.MassU;
+        for (var i = 0; i < masses.Length; i++) masses[i] = Model.SpeciesAt(species[i]).Scale.MassU;
         return masses;
     }
 
@@ -176,7 +177,7 @@ public sealed record StandardHeatingPlan
                 for (var j = i; j < Model.Count; j++)
                 {
                     var (sigma, epsilon) = Model.Pair(i, j);
-                    double mi = Model.Species[i].Scale.MassU, mj = Model.Species[j].Scale.MassU;
+                    double mi = Model.SpeciesAt(i).Scale.MassU, mj = Model.SpeciesAt(j).Scale.MassU;
                     tau = Math.Min(tau, sigma * Math.Sqrt(2 * (mi * mj / (mi + mj)) * PhysicalConstants.MassVelocityToEv / epsilon));
                 }
             return tau;
@@ -184,12 +185,15 @@ public sealed record StandardHeatingPlan
     }
 
     /// <summary>261218Cl 追加 (E2): 模型と格子の静的平衡 (0 K・圧力 0) の格子定数 (種 A の σ 単位)。実際の超格子 (固溶体は seed の割り当て) の U(a) を全対で求め、
-    /// a/σ_A = 0.9〜2.4 を 0.01 刻みで粗く探してから黄金分割で詰める。切断の外で力は不連続だが U は連続 (I75-D D522: 固溶体の原子に残る力や規則相の安定性はこれでは分からない。
-    /// 古典的な遊びの模型として、動かしてみて崩れれば実行中の診断で知らせる)。単元素の FCC は <see cref="StaticLatticeConstantInSigma"/> を使う</summary>
+    /// a/σ_A = 0.8〜3.6 を 0.01 刻みで粗く探してから黄金分割で詰める。切断の外で力は不連続だが U は連続 (I75-D D522: 固溶体の原子に残る力や規則相の安定性はこれでは分からない。
+    /// 古典的な遊びの模型として、動かしてみて崩れれば実行中の診断で知らせる)。単元素の FCC は <see cref="StaticLatticeConstantInSigma"/> を使う。
+    /// 261218Cl 追加 (I76-D D537・D538・D549): 最良点が探索の端か、隣がセル不足 (∞) なら極小を挟んでいないので ArgumentException。
+    /// 切断の殻で極小が複数あるとき、選ぶのは刻みの上で最も低いもの (初期の格子定数の近似。例: B2 の Pb–Ne と Ne–Pb で 0.3 % 違う。作者 12-18「高い品質を狙わない」)</summary>
     public static double MinimizeStaticLatticeConstant(LjModel model, LatticeKind lattice, int cellsPerEdge, double fractionB = 0, ulong seed = 261216, double cutoffInSigma = 2.5)
     {
         ArgumentNullException.ThrowIfNull(model);
-        var sigma = model.Species[0].Scale.SigmaA;
+        if (model.Count != CubicLattice.SpeciesCount(lattice)) throw new ArgumentException($"The {lattice} lattice needs {CubicLattice.SpeciesCount(lattice)} species, the model has {model.Count}.", nameof(model)); // 261218Cl 追加 (I76-D D549)
+        var sigma = model.SpeciesAt(0).Scale.SigmaA;
         var species = CubicLattice.Build(lattice, sigma, cellsPerEdge, fractionB, seed).Species;
         var lj = new LennardJonesTS(model, species, cutoffInSigma);
         double Energy(double aInSigma)
@@ -202,13 +206,18 @@ public sealed record StandardHeatingPlan
             catch (ArgumentException) { return double.PositiveInfinity; } // セルが切断に対して小さすぎる
             catch (ForceEvaluationException) { return double.PositiveInfinity; }
         }
+        //double best = double.NaN, bestEnergy = double.PositiveInfinity; // 261218Cl 変更前 (I76-D D537: 0.9〜2.4 で、端を平衡として返していた)
+        //for (var k = 90; k <= 240; k++)
+        // 261218Cl 変更 (I76-D D537): 0.8〜3.6 で探し、最良点が端か隣が ∞ なら拒む
+        const int first = 80, last = 360;
         double best = double.NaN, bestEnergy = double.PositiveInfinity;
-        for (var k = 90; k <= 240; k++)
+        for (var k = first; k <= last; k++)
         {
             var e = Energy(k / 100.0);
             if (e < bestEnergy) (best, bestEnergy) = (k / 100.0, e);
         }
-        if (double.IsNaN(best)) throw new ArgumentException("No lattice constant between 0.9 and 2.4 sigma fits the cell and the cutoff.");
+        if (double.IsNaN(best) || Math.Round(best * 100) is first or last || double.IsPositiveInfinity(Energy(best - 0.01)) || double.IsPositiveInfinity(Energy(best + 0.01)))
+            throw new ArgumentException($"No static equilibrium was found between {first / 100.0} and {last / 100.0} sigma that fits the cell and the cutoff (best {best}); change the parameters or use more unit cells.");
         double lo = best - 0.01, hi = best + 0.01, g = (Math.Sqrt(5) - 1) / 2;
         double c = hi - g * (hi - lo), d = lo + g * (hi - lo), ec = Energy(c), ed = Energy(d);
         for (var k = 0; k < 60; k++)

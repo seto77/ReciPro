@@ -61,6 +61,7 @@ internal sealed class TrajectoryExportLayout
         Guid exportId = default)
     {
         ArgumentNullException.ThrowIfNull(source);
+        if (source.Plan.Model.Count != 1) throw new NotSupportedException("Saving multi-element runs is not supported yet."); // 261218Cl 追加 (I76-D D542): E4 (種と質量を原子ごとに書く) まで
         var scale = source.Plan.Scale;
         var argon = LennardJonesScale.Argon;
         if (species is null)

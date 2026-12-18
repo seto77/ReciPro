@@ -284,6 +284,11 @@ internal sealed class MdRunCore
         var (lattice, species) = plan.Build();
         var lj = new LennardJonesTS(plan.Model, species, plan.CutoffInSigma, plan.StopDistanceInSigma);
         list = new VerletList(lj.CutoffA, plan.SkinA);
+        // 261218Cl 追加 (I76-D D539): 立方の箱の幅が r_c + skin の 2 倍を越えること (現れる対の最大の r_c)。近接リストの「セルが小さい」より先に、直し方の分かる言葉で拒む。
+        // 計画は書き出しの試験などで小さい nc も表すので、計画でなく走らせるときに検査する。格子定数は勝手に大きくしない。丸めの余裕の厳密な判定は近接リスト
+        if (!(plan.CellsPerEdge * plan.LatticeConstantA > 2 * list.ListRadiusA))
+            throw new ArgumentOutOfRangeException(nameof(plan), plan.CellsPerEdge,
+                $"The box ({plan.CellsPerEdge * plan.LatticeConstantA:G6} A) must be wider than twice the cutoff plus the skin ({2 * list.ListRadiusA:G6} A); use more unit cells.");
         var n = lattice.PositionsA.Length;
         var masses = plan.MassesU(species);
         var v = new Vec3d[n];

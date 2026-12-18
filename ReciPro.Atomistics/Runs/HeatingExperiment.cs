@@ -171,7 +171,8 @@ internal sealed class HeatingExperiment
         beforeBuild?.Invoke(s);
         var equilibration = s.Segment is RunSegment.LowEquilibration or RunSegment.HighEquilibration
             ? EquilibrationDiagnostic.From(s, Plan.Thermostat(s.Segment == RunSegment.HighEquilibration).TargetTemperatureK) : (EquilibrationDiagnostic?)null;
-        var displacements = s.Moments is null ? null : AtomicDisplacementStatistics.From(s, Observation, Observer.ReferenceFractional, version.HasValue);
+        //var displacements = s.Moments is null ? null : AtomicDisplacementStatistics.From(s, Observation, Observer.ReferenceFractional, version.HasValue); // 261218Cl 変更前 (I76-D D541)
+        var displacements = s.Moments is null ? null : AtomicDisplacementStatistics.From(s, Observation, Observer.ReferenceFractional, version.HasValue, !Observer.WeightedReflections);
         return new IntervalResult(RunId, s.Segment, s.BaseStep, s.LastStep, s.EndStep, version, IntervalResult.CurrentObservationVersion, IntervalResult.CurrentStatisticsVersion,
             s.Thermodynamic.Count, s.Structural.Count, SegmentStatistics.From(s, Observation),
             DriftDiagnostic.From(s, Plan.AtomCount, Plan.Scale.EpsilonEv, Plan.TimeStepFs), equilibration, displacements);

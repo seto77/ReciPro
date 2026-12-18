@@ -14,6 +14,8 @@ public sealed record LjSpecies
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(symbol);
         ArgumentNullException.ThrowIfNull(scale);
+        // 261218Cl 追加 (I76-D D546): 正規の元素記号だけ ("ar"・"H\0" を種にしない。書き出しの検査と同じ表)
+        if (!Export.ElementSymbols.TryCanonical(symbol, out var canonical) || canonical != symbol) throw new ArgumentException($"'{symbol}' is not an element symbol.", nameof(symbol));
         (Symbol, Scale) = (symbol, scale);
     }
 }
@@ -26,8 +28,11 @@ public sealed class LjModel : IEquatable<LjModel>
 {
     readonly LjSpecies[] species;
 
-    /// <summary>261218Cl 追加: 種 (1 つか 2 つ。番号 0 = A、1 = B)</summary>
-    public IReadOnlyList<LjSpecies> Species => Array.AsReadOnly(species);
+    /// <summary>261218Cl 追加: 種 (1 つか 2 つ。番号 0 = A、1 = B)。261218Cl 変更 (I76-D D543): 写しを返す (内側の配列を外から替えられない)。速く引くのは <see cref="SpeciesAt"/></summary>
+    public IReadOnlyList<LjSpecies> Species => Array.AsReadOnly((LjSpecies[])species.Clone());
+
+    /// <summary>261218Cl 追加 (I76-D D543・D547): 番号 i の種</summary>
+    public LjSpecies SpeciesAt(int i) => species[i];
 
     /// <summary>261218Cl 追加: 種の数</summary>
     public int Count => species.Length;
@@ -48,6 +53,9 @@ public sealed class LjModel : IEquatable<LjModel>
         if (epsilonABEv is { } e && !(double.IsFinite(e) && e > 0)) throw new ArgumentOutOfRangeException(nameof(epsilonABEv), e, "Must be positive and finite.");
         species = b is null ? [a] : [a, b];
         (SigmaABOverrideA, EpsilonABOverrideEv) = (sigmaABA, epsilonABEv);
+        // 261218Cl 追加 (I76-D D545): 混合した値も正で有限 (√(ε_A ε_B) は積のアンダーフロー・桁あふれで 0・∞ になりうる)
+        if (b is not null && Pair(0, 1) is var (sAB, eAB) && !(double.IsFinite(sAB) && sAB > 0 && double.IsFinite(eAB) && eAB > 0))
+            throw new ArgumentOutOfRangeException(nameof(b), $"The unlike pair is out of range (sigma {sAB} A, epsilon {eAB} eV).");
     }
 
     /// <summary>261218Cl 追加: 単元素の模型 (従来の <see cref="LennardJonesScale"/> の入口。記号の既定は Ar)</summary>

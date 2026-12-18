@@ -81,7 +81,8 @@ internal sealed record AtomicDisplacementStatistics(long SampleCount, double? La
     const int Slot = 1 + AtomDisplacementMoments.Components; // 1 原子の 1 ブロック: n・μ (3)・M (6)・μp・Mpp
 
     /// <summary>261217Cl 追加: 区間の標本と集計 (<see cref="SegmentSamples.Moments"/>)・観測の条件・歩 0 の格子点から。includeAtoms なら原子ごとの表も作る</summary>
-    public static AtomicDisplacementStatistics From(SegmentSamples samples, ObservationPlan plan, ReadOnlySpan<Vec3d> reference, bool includeAtoms)
+    /// 261218Cl 追加 (多元素化、I76-D D541): gaussianReflections = false (反射を質量で重みづけした多元素) なら G111・G222・G200 は取得不能 (等重みのガウス近似との差は意味を持たない)
+    public static AtomicDisplacementStatistics From(SegmentSamples samples, ObservationPlan plan, ReadOnlySpan<Vec3d> reference, bool includeAtoms, bool gaussianReflections = true)
     {
         if (samples.MomentsReleased) throw new InvalidOperationException($"The displacement moments of {samples.Segment} from step {samples.BaseStep} were released."); // 261217Cl 追加 (A1b、I45-D D246)
         var moments = samples.Moments ?? throw new ArgumentException("The segment has no displacement moments.", nameof(samples));
@@ -170,7 +171,8 @@ internal sealed record AtomicDisplacementStatistics(long SampleCount, double? La
         Estimate Make(int which, double value) => !double.IsFinite(value) ? unavailable with { Issue = EstimateIssue.NonFiniteValue }
             : missing ? new Estimate(value, null, EstimateStatus.MeanOnly, ns, l0, m0, b, Issue: EstimateIssue.MissingSamples)
             : BlockStatistics.FromLeaveOneOut(value, ns, l0, m0, b, (k, m) => Resample(which, k, m));
-        GaussianReflection Reflection(int r) => new(Finite(Gaussian(r)), Make(1 + r, Observed(r) - Gaussian(r)));
+        //GaussianReflection Reflection(int r) => new(Finite(Gaussian(r)), Make(1 + r, Observed(r) - Gaussian(r))); // 261218Cl 変更前 (I76-D D541)
+        GaussianReflection Reflection(int r) => gaussianReflections ? new(Finite(Gaussian(r)), Make(1 + r, Observed(r) - Gaussian(r))) : none;
         return new AtomicDisplacementStatistics(ns, finite ? a : null, finite ? Make(0, uIso) : unavailable with { Issue = EstimateIssue.NonFiniteValue },
             finite && meanU.IsFinite ? meanU : null, finite ? Finite(nc * a * Math.Sqrt(position.Value / n)) : null, finite ? Finite(traceSd) : null,
             Reflection(0), Reflection(1), Reflection(2), table is null ? null : new AtomDisplacementTable(table));

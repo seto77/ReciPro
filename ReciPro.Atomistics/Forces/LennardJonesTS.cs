@@ -37,7 +37,7 @@ public sealed class LennardJonesTS : IForceProvider
     public LjModel Model { get; }
 
     /// <summary>261218Cl 追加 (E1): 原子 ID ごとの種の番号 (null なら全原子が種 0 で、原子数を問わない)</summary>
-    public IReadOnlyList<int>? SpeciesByAtom => species is null ? null : Array.AsReadOnly(species);
+    public IReadOnlyList<int>? SpeciesByAtom => species is null ? null : Array.AsReadOnly((int[])species.Clone()); // 261218Cl 変更 (I76-D D543): 写しを返す
 
     /// <summary>261216Cl 追加: カットオフ r_c (σ 単位)</summary>
     public double CutoffInSigma { get; }
@@ -77,15 +77,15 @@ public sealed class LennardJonesTS : IForceProvider
         var count = model.Count;
         // 種ごとの原子数 (null は原子数を問わないので、同種の対はあるものとする)。同種の対は 2 原子から (最小像だけで自分の像とは対を作らない)
         var atoms = new long[count];
-        if (speciesByAtom is null) atoms[0] = 2;
+        species = speciesByAtom is null ? null : (int[])speciesByAtom.Clone(); // 261218Cl 変更 (I76-D D543): 先に写し、写しを検査して数える
+        if (species is null) atoms[0] = 2;
         else
-            foreach (var s in speciesByAtom)
+            foreach (var s in species)
             {
                 if ((uint)s >= (uint)count) throw new ArgumentOutOfRangeException(nameof(speciesByAtom), s, $"Species index must be 0 to {count - 1}.");
                 atoms[s]++;
             }
-        (Model, Scale, CutoffInSigma, StopDistanceInSigma, speciesCount) = (model, model.Species[0].Scale, cutoffInSigma, stopDistanceInSigma, count);
-        species = speciesByAtom is null ? null : (int[])speciesByAtom.Clone();
+        (Model, Scale, CutoffInSigma, StopDistanceInSigma, speciesCount) = (model, model.SpeciesAt(0).Scale, cutoffInSigma, stopDistanceInSigma, count);
         (sigma2, cutoff2, qc, fourEpsilon, twentyFourEpsilon, overlap2, stop2) = (new double[count * count], new double[count * count], new double[count * count],
             new double[count * count], new double[count * count], new double[count * count], new double[count * count]);
         double cutoffMax = 0, single = 0;
@@ -107,6 +107,8 @@ public sealed class LennardJonesTS : IForceProvider
                 if (!(overlap2[p] >= 2.2250738585072014E-308 && double.IsFinite(cutoff2[p]))) throw new ArgumentOutOfRangeException(nameof(model), sigmaA, "Length scale σ is too small or too large for double precision.");
                 var stopA = stopDistanceInSigma * sigmaA;
                 stop2[p] = stopA * stopA;
+                if (!(double.IsFinite(fourEpsilon[p]) && fourEpsilon[p] > 0 && double.IsFinite(twentyFourEpsilon[p]))) // 261218Cl 追加 (I76-D D545)
+                    throw new ArgumentOutOfRangeException(nameof(model), epsilonEv, "Energy scale ε is too small or too large for double precision.");
                 if (a == b ? atoms[a] >= 2 : atoms[a] >= 1 && atoms[b] >= 1) cutoffMax = Math.Max(cutoffMax, cutoffA);
                 if (a == b && atoms[a] >= 1) single = Math.Max(single, cutoffA);
             }
@@ -242,7 +244,7 @@ public sealed class LennardJonesTS : IForceProvider
                 // 261216Cl 変更 (M5a-1): 停止の距離 (≥ 重なりの距離) との比較 1 回にし、外れたときだけ非有限・重なり・接近を分ける
                 // 261218Cl 変更 (E1): 値は種の対の表から (単元素は従来と同じ値)。知らせに種の組を添える
                 if (!(r2 >= stop2[p] && double.IsFinite(r2)))
-                    throw !double.IsFinite(r2) ? new ForceEvaluationException(ForceFailureKind.NonFiniteResult, i, j, r2, $"Distance between atoms {i} and {j} is not finite.")
+                    throw !double.IsFinite(r2) ? new ForceEvaluationException(ForceFailureKind.NonFiniteResult, i, j, r2, $"Distance between atoms {i} and {j} is not finite.") // 261218Cl 注記: 停止・重なりは対の σᵢⱼ 単位
                         : r2 < overlap2[p] ? new ForceEvaluationException(ForceFailureKind.Overlap, i, j, r2, $"Atoms {i} and {j}{PairName(i, j)} overlap (r = {Math.Sqrt(r2)} A).")
                         : new ForceEvaluationException(ForceFailureKind.CloseApproach, i, j, r2, $"Atoms {i} and {j}{PairName(i, j)} are closer than the stop distance (r = {Math.Sqrt(r2)} A, stop {StopDistanceInSigma} sigma).");
                 if (r2 >= cutoff2[p])
@@ -272,7 +274,7 @@ public sealed class LennardJonesTS : IForceProvider
         return new ForceResult(u, wTotal, pairs);
 
         // 261218Cl 追加 (E1): 多元素なら知らせに元素の組 (単元素は従来の文のまま)
-        string PairName(int i, int j) => species is null || speciesCount == 1 ? "" : $" ({Model.Species[species[i]].Symbol}-{Model.Species[species[j]].Symbol})";
+        string PairName(int i, int j) => species is null || speciesCount == 1 ? "" : $" ({Model.SpeciesAt(species[i]).Symbol}-{Model.SpeciesAt(species[j]).Symbol})";
 
         // 261216Cl 追加 (M1d): 出力の 1 成分が座標のどれかと領域を共有するか
         static bool Aliases(ReadOnlySpan<double> f, ReadOnlySpan<double> x, ReadOnlySpan<double> y, ReadOnlySpan<double> z) => f.Overlaps(x) || f.Overlaps(y) || f.Overlaps(z);

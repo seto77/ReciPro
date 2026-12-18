@@ -30,6 +30,15 @@ public static class CubicLattice
     /// <summary>261218Cl 追加: 既定の観測の対の 2 原子目 (原子 0 の最近接。FCC 系は nc = (0, a/2, a/2)、B2 は nc² = (a/2, a/2, a/2) の B)</summary>
     public static int DefaultPairB(LatticeKind kind, int nc) => kind == LatticeKind.B2 ? nc * nc : nc;
 
+    /// <summary>261218Cl 追加 (I76-D D540): 固溶体の B の個数 round(x·N)。1 個以上 N − 1 個以下でなければ (丸めで単元素になる) ArgumentOutOfRangeException</summary>
+    public static int SolidSolutionCount(double fractionB, int atomCount)
+    {
+        if (!(fractionB > 0 && fractionB < 1)) throw new ArgumentOutOfRangeException(nameof(fractionB), fractionB, "The fraction of B in a solid solution must be between 0 and 1.");
+        var count = (int)Math.Round(fractionB * atomCount, MidpointRounding.AwayFromZero);
+        if (count < 1 || count >= atomCount) throw new ArgumentOutOfRangeException(nameof(fractionB), fractionB, $"{count} of {atomCount} atoms would be B; a solid solution needs both elements.");
+        return count;
+    }
+
     /// <summary>261218Cl 追加: 格子定数 a (Å)・各方向 nc 個の単位胞の超格子と種の番号。fractionB と seed は固溶体だけが使う (0 &lt; x_B &lt; 1)</summary>
     public static (LatticeConfiguration Lattice, int[] Species) Build(LatticeKind kind, double latticeConstantA, int nc, double fractionB = 0, ulong seed = 0)
     {
@@ -50,7 +59,7 @@ public static class CubicLattice
             else if (kind == LatticeKind.SolidSolution)
             {
                 if (!(fractionB > 0 && fractionB < 1)) throw new ArgumentOutOfRangeException(nameof(fractionB), fractionB, "The fraction of B in a solid solution must be between 0 and 1.");
-                var count = (int)Math.Round(fractionB * n, MidpointRounding.AwayFromZero);
+                var count = SolidSolutionCount(fractionB, n);
                 var ids = new int[n];
                 for (var i = 0; i < n; i++) ids[i] = i;
                 var random = RandomStream.Create(seed, RandomStreams.Arrangement);

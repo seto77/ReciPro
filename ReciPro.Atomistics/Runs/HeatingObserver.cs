@@ -105,7 +105,8 @@ internal readonly record struct ThermodynamicSample(long Step, double Temperatur
     double VolumeA3, double LatticeConstantA, double EffectiveDriftEv);
 
 /// <summary>261217Cl 追加 (M5a-2、I27-D D130・D131・P130・P131): 構造の 1 標本。MeanSquaredDisplacementA2 は格子点からの変位の二乗平均 M = Σ‖H(dᵢ − c)‖²/N (Å²、瞬間のセル)、
-/// SelectedDistanceA は選んだ 2 原子の最小像の距離、S111・S222・S200 は規格化した複素振幅 S_h = (1/N)Σexp[−2πi G·(sᵢ − c)] (G = nc·h)。
+/// SelectedDistanceA は選んだ 2 原子の最小像の距離、S111・S222・S200 は規格化した複素振幅 S_h = (1/N)Σexp[−2πi G·(sᵢ − c)] (G = nc·h。
+/// 261218Cl 追記 (I76-D D541): 質量が原子で違う多元素では質量の重み Σmᵢexp[…]/Σmᵢ。散乱能の粗い代わりで、既存の回折の定量的な強度とは比べない)。
 /// 区間の反射の強度は |⟨S_h⟩|² (平均してから二乗する。瞬間の |S_h|² の平均とは違う)、区間の RMS は √⟨M⟩</summary>
 internal readonly record struct StructuralSample(long Step, double MeanSquaredDisplacementA2, double SelectedDistanceA, Complex S111, Complex S222, Complex S200);
 
@@ -288,6 +289,9 @@ internal sealed class HeatingObserver(ObservationPlan plan) : IStepObserver
 
     /// <summary>261217Cl 追加 (A1a): 歩 0 の格子点 sᵢ⁰ (超格子の分率、整数像込み。開始の前は空)</summary>
     public ReadOnlySpan<Vec3d> ReferenceFractional => reference;
+
+    /// <summary>261218Cl 追加 (多元素化、I76-D D541): 反射を質量で重みづけしているか (多元素。開始の前は false)</summary>
+    public bool WeightedReflections => probe?.WeightedReflections == true;
 
     /// <summary>261217Cl 追加 (A1b、codex2 I45-D D238・I45-P D241): 歩 0 の配置 (H・折り返した位置・整数像。区間の配置の件数・間引きには数えない。保持しない条件 (間隔 0) と開始の前は null)</summary>
     public ConfigurationFrame? InitialConfiguration => initialConfiguration;
