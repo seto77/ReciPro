@@ -54,6 +54,7 @@ internal sealed class MDViewerController : IDisposable
     bool timelineFailed; // 261218Cl 追加 (I60-D D393): 直前の Snapshot で再生の表を作れなかった (作れたら replayError を消す)
     bool? lastGLUsable; // 261218Cl 追加 (I60-D D392): 前の Tick の GL の可否 (替わったら操作欄を直す)
     bool replayBarFailed; // 261218Cl 追加 (I61-D D400): 再生の操作欄の更新が失敗した (リセットまで再生を止め、更新を繰り返さない)
+    double? pendingSeekPs; // 261218Cl 追加 (I62-D D407): グラフの縦線のドラッグで最後に求めた時刻 (ps)。Tick でまとめて 1 回だけ配置を選ぶ
     ObservationPlan? statistics; // 261217Cl 追加 (V1b): 実行中の実験の観測の条件 (開始の時点の選択。リセットで null)
     readonly LatticeConfiguration initial;
     readonly double[] px, py, pz;
@@ -628,6 +629,7 @@ internal sealed class MDViewerController : IDisposable
                 (sceneDataDirty, replayBarDirty) = (true, true);
             }
             if (cursor.Mode != ReplayMode.Live && (timeline is not { Count: > 0 } || !glUsable)) StopReplay();
+            FlushPendingSeek(); // 261218Cl 追加 (I62-D D407): グラフの縦線のドラッグ (この Tick までの最後の要求だけ。最新の表で選ぶ)
 
             var acquired = session.TryAcquireFrame();
             var frame = session.Frame;
@@ -731,7 +733,8 @@ internal sealed class MDViewerController : IDisposable
         cursor.GoLive();
         (replayIndex, replayFrame, dragTimeline, replayError) = (-1, null, null, reason);
         (sceneDataDirty, replayBarDirty) = (true, true);
-        form.SetReplayMarker(null);
+        pendingSeekPs = null; // 261218Cl 追加 (I62-D D407)
+        form.SetReplayMarker(null); // グラフの縦線のドラッグも終わる (GraphControl は線が無くなるとドラッグを終える。I62-D D402・I62-P P365)
         form.SetReplayNote(reason);
         viewer.EndReplayDrag();
     }
@@ -742,6 +745,7 @@ internal sealed class MDViewerController : IDisposable
         cursor.GoLive();
         (timeline, timelineSnapshot, replayFrame, replayIndex, replayNote, dragTimeline) = (null, null, null, -1, "", null);
         (replayError, timelineFailed, replayBarFailed) = ("", false, false); // 261218Cl 追加 (I60・I61-D D400)
+        pendingSeekPs = null; // 261218Cl 追加 (I62-D D407)
         form.SetReplayMarker(null);
         form.SetReplayNote("");
         viewer.EndReplayDrag(); // 261218Cl 追加 (I60-D D394・I60-P P357)
@@ -878,6 +882,7 @@ internal sealed class MDViewerController : IDisposable
     /// <summary>261218Cl 追加: 再生と一時停止の切り替え</summary>
     public void ReplayPlayPause()
     {
+        FlushPendingSeek(); // 261218Cl 追加 (I63-D D427・I63-P P388): ドラッグで選んだ位置から
         if (timeline is not { Count: >= 2 } t || !viewer.GLUsable || replayBarFailed) return; // 261218Cl 変更 (I61-D D400): replayBarFailed を足した
         var now = Now();
         //if (cursor.Mode == ReplayMode.Playing) cursor.Pause(now); // 261218Cl 変更前 (I60)
@@ -891,13 +896,14 @@ internal sealed class MDViewerController : IDisposable
     {
         if (cursor.Mode == ReplayMode.Live) return;
         cursor.GoLive();
-        (valuesDirty, replayIndex) = (true, -1);
+        (valuesDirty, replayIndex, pendingSeekPs) = (true, -1, null); // 261218Cl 変更 (I62-D D407): pendingSeekPs を足した
         AfterReplayOperation();
     }
 
     /// <summary>261218Cl 追加: 1 枚送り (delta = ±1)。Live からは最後の配置を基準に</summary>
     public void ReplayStep(int delta)
     {
+        FlushPendingSeek(); // 261218Cl 追加 (I63-D D427・I63-P P388): ドラッグで選んだ位置の次へ
         if (timeline is not { Count: >= 2 } t) return;
         var from = cursor.Mode == ReplayMode.Live ? t.Count - 1 : replayIndex;
         ReplaySeek(t, Math.Clamp(from + delta, 0, t.Count - 1));
@@ -906,6 +912,7 @@ internal sealed class MDViewerController : IDisposable
     /// <summary>261218Cl 追加 (P328): 加熱の直前 (HeatAppliedAtStep − 1 以下の最後の配置) へ</summary>
     public void ReplayBeforeHeating()
     {
+        pendingSeekPs = null; // 261218Cl 追加 (I63-D D427・I63-P P388): 位置を直接選ぶ操作は、古いドラッグの要求を捨てる
         if (timeline is not { Count: >= 2 } t || timelineSnapshot?.Progress?.HeatAppliedAtStep is not { } h) return;
         var i = t.IndexAtOrBefore(h - 1);
         if (i >= 0) ReplaySeek(t, i);
@@ -914,8 +921,48 @@ internal sealed class MDViewerController : IDisposable
     /// <summary>261218Cl 追加 (D379): トラックバーの番号へ。ドラッグの間は始めた時点の表で番号を歩にする</summary>
     public void ReplaySeekIndex(int index)
     {
+        pendingSeekPs = null; // 261218Cl 追加 (I63-D D427・I63-P P388)
         if ((dragTimeline ?? timeline) is not { Count: >= 2 } t) return;
         ReplaySeek(t, Math.Clamp(index, 0, t.Count - 1));
+    }
+
+    /// <summary>261218Cl 追加: グラフの縦線のドラッグから。時刻 ps (歩 0 から) を控え、次の Tick で最も近い配置へ (I62-D D407: マウスの移動ごとに配置を作り直さない)。
+    /// 番号でなく時刻で選ぶので、ドラッグの間に表が間引かれても位置はずれない (I62-D D406・I62-P P368)。縦線は再生の間だけ出るので、Live では何もしない</summary>
+    public void ReplaySeekTime(double ps)
+    {
+        if (cursor.Mode == ReplayMode.Live || !double.IsFinite(ps)) return;
+        pendingSeekPs = ps;
+    }
+
+    /// <summary>261218Cl 追加 (I62-D D406・I62-P P368): グラフの縦線のドラッグの始まり (true) と終わり (false)。再生中につかんだら、その時点で一時停止する。
+    /// 261218Cl 変更 (I63-D D428): 終わりでは、ドラッグの間に保留したグラフの更新を次の Tick に予約する (Tick の通常の描画の経路で最新の Snapshot から)</summary>
+    public void ReplayGraphDrag(bool dragging, bool graphsDeferred = false)
+    {
+        if (!dragging)
+        {
+            if (graphsDeferred) graphsDirty = true;
+            return;
+        }
+        if (cursor.Mode != ReplayMode.Playing || timeline is not { } t || replayBarFailed) return;
+        cursor.Pause(t, Now());
+        AfterReplayOperation();
+    }
+
+    /// <summary>261218Cl 追加 (I62-P P367・I62-D D407・D408): 時刻 ps に最も近い配置へ (前後の配置の時刻と ps のまま比べる)。
+    /// 261218Cl 変更 (I63-D D426・I63-P P386・P387): 同じ配置なら作り直さない省略をやめた (間引きの直後に新旧の表の番号を取り違え、つかんだ時点の一時停止とも食い違うため)。
+    /// 選んだ配置を 3D・説明・縦線まで作り直す (保留を Tick ごとに 1 つにまとめているので、作り直しは Tick ごとに高々 1 回)</summary>
+    void ApplySeekTime(double ps)
+    {
+        if (timeline is not { Count: >= 2 } t || cursor.Mode == ReplayMode.Live) return;
+        ReplaySeek(t, t.IndexNearestTime(ps));
+    }
+
+    /// <summary>261218Cl 追加 (I63-D D427・I63-P P388): 保留したドラッグの時刻を先に適用する (いまの位置を基準にする操作 = Play・1 枚送り・速さの前。後から受けた操作を古い要求で上書きしない)</summary>
+    void FlushPendingSeek()
+    {
+        if (pendingSeekPs is not { } ps) return;
+        pendingSeekPs = null;
+        ApplySeekTime(ps);
     }
 
     /// <summary>261218Cl 追加 (D379): トラックバーのドラッグの始まりと終わり</summary>
@@ -924,6 +971,7 @@ internal sealed class MDViewerController : IDisposable
     /// <summary>261218Cl 追加: 再生の速さ (ps/s)</summary>
     public void SetReplaySpeed(double psPerSecond)
     {
+        FlushPendingSeek(); // 261218Cl 追加 (I63-D D427・I63-P P388)
         //cursor.SetSpeed(psPerSecond, Now()); // 261218Cl 変更前 (I60)
         var mode = cursor.Mode;
         cursor.SetSpeed(psPerSecond, timeline, Now()); // 終わりを越えていれば最後の配置で止める (I60-D D389)

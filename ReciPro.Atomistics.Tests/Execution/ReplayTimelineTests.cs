@@ -46,6 +46,31 @@ public class ReplayTimelineTests
         Assert.Throws<ArgumentOutOfRangeException>(() => t.StepAt(-1));
     }
 
+    /// <summary>261218Cl 追加 (グラフの縦線のドラッグ、I62-P P367・I62-D D408): 時刻から最も近い配置 (時刻の中点は前・その前後の 1 ulp で替わる・範囲の外は端・空は −1・
+    /// 非有限は例外・配置の時刻からは同じ配置)。中点 (歩 1,950 と 2,000 の時刻の平均) を歩へ換算すると 1975.0000000000002 になり、歩で比べると後を選んでしまう</summary>
+    [Fact]
+    public void Nearest_frame_to_a_dragged_time()
+    {
+        var t = Standard();
+        double Ps(long step) => t.ElapsedPs(0, step);
+        var (i1950, i2000) = (t.IndexAtOrBefore(1950), t.IndexAtOrBefore(2000));
+        Assert.Equal((39L, 40L), (i1950, i2000));
+        var mid = (Ps(1950) + Ps(2000)) / 2;
+        Assert.Equal(mid - Ps(1950), Ps(2000) - mid); // 標準の Δt で等距離 (0.10781747079911064 ps)
+        Assert.NotEqual(1975.0, mid * 1000 / Dt); // 歩へ換算すると中点からずれる (P367 の反例)
+        Assert.Equal((i1950, i1950, i2000), (t.IndexNearestTime(mid), t.IndexNearestTime(Math.BitDecrement(mid)), t.IndexNearestTime(Math.BitIncrement(mid))));
+        var mid475 = (Ps(450) + Ps(500)) / 2; // D408 の反例 (歩 450 と 500)
+        Assert.Equal(t.IndexAtOrBefore(450), t.IndexNearestTime(mid475));
+        Assert.Equal((0L, 0L, 2000L), (t.IndexNearestTime(-1e12), t.IndexNearestTime(0), t.IndexNearestTime(1e12)));
+        foreach (var i in new long[] { 0, 1, 199, 200, 999, 1000, 1001, 1500, 2000 })
+            Assert.Equal(i, t.IndexNearestTime(Ps(t.StepAt(i)))); // 縦線は配置の時刻に置く
+        var gap = new ReplayTimeline(Dt, F(0), [View(RunSegment.LowEquilibration, 0, 50, 0), View(RunSegment.LowStatistics, 100, 50, 2)]); // 歩 0・150・200
+        Assert.Equal((0L, 0L, 1L, 2L), (gap.IndexNearestTime(gap.ElapsedPs(0, 74)), gap.IndexNearestTime(gap.ElapsedPs(0, 75)), gap.IndexNearestTime(gap.ElapsedPs(0, 76)), gap.IndexNearestTime(gap.ElapsedPs(0, 176))));
+        Assert.Equal(-1L, new ReplayTimeline(Dt, null, null).IndexNearestTime(10));
+        Assert.Throws<ArgumentOutOfRangeException>(() => t.IndexNearestTime(double.NaN));
+        Assert.Throws<ArgumentOutOfRangeException>(() => t.IndexNearestTime(double.PositiveInfinity));
+    }
+
     [Fact]
     public void Empty_initial_only_and_zero_frame_windows()
     {

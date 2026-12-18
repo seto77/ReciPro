@@ -153,6 +153,19 @@ internal sealed class ReplayTimeline
         return initial is not null && step >= initial.Step ? 0 : -1;
     }
 
+    /// <summary>261218Cl 追加 (グラフの縦線のドラッグ、codex2 I62-P P367・I62-D D408): 歩 0 からの時刻 ps に最も近い配置の番号。等しく近ければ前の配置。
+    /// 前後の配置の時刻 (<see cref="ElapsedPs"/>) との差を ps のまま比べる (歩へ換算してから比べると、中点の時刻が 1975.0000000000002 歩になり、等距離の規則が崩れる)。
+    /// 最初より前は最初、最後より後は最後の配置。空なら −1。ps が非有限なら例外。時刻が double で区別できないほど大きな歩 (2⁵³ 付近) では、同じ時刻の配置のうち後のもの</summary>
+    public long IndexNearestTime(double ps)
+    {
+        if (!double.IsFinite(ps)) throw new ArgumentOutOfRangeException(nameof(ps), ps, "The time must be finite.");
+        if (Count == 0) return -1;
+        var before = IndexAtTime(0, ps);
+        if (before < 0) return 0;
+        if (before >= Count - 1) return Count - 1;
+        return ps - ElapsedPs(0, StepAt(before)) <= ElapsedPs(0, StepAt(before + 1)) - ps ? before : before + 1;
+    }
+
     /// <summary>261218Cl 追加 (P330): 基準の歩 anchorStep からの物理時間 (ps)。歩の差は long で取ってから時刻にする</summary>
     public double ElapsedPs(long anchorStep, long step) => checked(step - anchorStep) * TimeStepFs / 1000;
 

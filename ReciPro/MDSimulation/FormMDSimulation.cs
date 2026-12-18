@@ -37,6 +37,8 @@ internal partial class FormMDSimulation : FormBase
     SessionSnapshot? shownSnapshot; // 261217Cl 追加 (V1b): 釦の状態の再計算に使う最後の Snapshot
     string valuesText = "", replayNote = ""; // 261218Cl 追加 (V2): 数値の欄 (Live) と、3D の再生の位置の注記
     double? replayMarkerPs; // 261218Cl 追加 (V2): グラフの再生の位置の縦線 (ps、無ければ null)
+    bool graphsDeferred; // 261218Cl 追加 (I62-D D406・I62-P P368・I63-D D428): 縦線のドラッグの間にグラフの更新を保留した (ドラッグの終わりに Controller の次の Tick で最新の Snapshot から)
+    bool replayMarkerDirty; // 261218Cl 追加 (I63-P P387): 縦線をドラッグした (次の SetReplayMarker は同じ時刻でも 4 枚に設定し直す)
 
     /// <summary>261217Cl 追加</summary>
     //public FormMDSimulation(MDViewerController controller, StandardHeatingPlan plan, ObservationPlan observation) // 261217Cl 変更前 (V1b)
@@ -55,6 +57,23 @@ internal partial class FormMDSimulation : FormBase
         SetGraph(graphControlLattice, "Lattice constant a = ∛V / nc (green: low-temperature ā)", "a (Å)");
         SetGraph(graphControlRms, "RMS displacement from the lattice points", "RMS (Å)");
         SetGraph(graphControlReflections, "Reflection intensity R (blue 111, red 222, green 200)", "R");
+        // 261218Cl 追加: 再生の縦線をドラッグすると、その時刻に最も近い配置へ (Controller が次の Tick で選び、4 枚の縦線を配置の時刻へ揃え直す)。
+        // つかんだら再生を一時停止し、ドラッグの間はグラフの系列 (横軸) を作り直さない (I62-D D406・I62-P P368)
+        foreach (var g in Graphs)
+        {
+            g.LinePositionChanged += () =>
+            {
+                if (g.VerticalLines is not [var mark]) return;
+                replayMarkerDirty = true; // 次に 4 枚を設定するとき、同じ時刻でも設定し直す (ドラッグした 1 枚を配置の時刻へ戻す。I63-P P387)
+                controller.ReplaySeekTime(mark.X);
+            };
+            g.VerticalLineDragChanged += dragging =>
+            {
+                var deferred = !dragging && graphsDeferred && !Graphs.Any(x => x.IsDraggingVerticalLine);
+                if (deferred) graphsDeferred = false;
+                controller.ReplayGraphDrag(dragging, deferred); // 保留した更新は次の Tick で (I63-D D428)
+            };
+        }
         UpdateButtons(null);
     }
 
@@ -80,6 +99,7 @@ internal partial class FormMDSimulation : FormBase
     {
         g.GraphTitle = title;
         g.AllowMouseOperation = false; // 対数軸・範囲の変更は試作では使わない (時刻 0 の線と線形の間引きが壊れる。P275・D322)
+        g.AllowVerticalLineDrag = true; // 261218Cl 追加: 再生の縦線のドラッグだけは受け付ける
         g.AxisLabelX = "Time (ps)";
         g.AxisLabelY = axisY;
     }
@@ -263,6 +283,12 @@ internal partial class FormMDSimulation : FormBase
 
     void UpdateGraphs(SessionSnapshot s)
     {
+        // 261218Cl 追加 (I62-D D406・I62-P P368): 縦線のドラッグの間は横軸を変えない (計算が進んでも、同じ画素が同じ時刻を指す)。終わりに最新の Snapshot で
+        if (Graphs.Any(g => g.IsDraggingVerticalLine))
+        {
+            graphsDeferred = true;
+            return;
+        }
         double Ps(long step) => step * plan.TimeStepFs / 1000; // フレームの TimeFs / 1000 と同じ順 (P283)
         var end = Ps(s.TimelineThroughStep ?? 0);
         var thermo = new TimelineThermodynamic[s.Thermodynamic.Count];
@@ -326,11 +352,13 @@ internal partial class FormMDSimulation : FormBase
 
     /// <summary>261218Cl 追加 (V2、D380・P341・P342): 再生している配置の時刻 (ps) の縦線を 4 枚に (null なら消す)。系列は作り直さず Draw だけ。
     /// D380・P341 の案の Annotations の点線 (不透明度 90 で固定) は実機で見えにくかったので、色を選べる実線の VerticalLines にした (交点の値の表示は既定で出ない)。
-    /// 縦線は系列の更新 (AddProfiles) でも残る。ClearProfile では消えないので、消すときは空にする</summary>
+    /// 縦線は系列の更新 (AddProfiles) でも残る。ClearProfile では消えないので、消すときは空にする。
+    /// 261218Cl 変更 (I63-P P387): 縦線をドラッグした後は、同じ時刻でも 4 枚に設定し直す (replayMarkerDirty)</summary>
     public void SetReplayMarker(double? ps)
     {
-        if (ps == replayMarkerPs) return;
-        replayMarkerPs = ps;
+        //if (ps == replayMarkerPs) return; // 261218Cl 変更前
+        if (ps == replayMarkerPs && !replayMarkerDirty) return;
+        (replayMarkerPs, replayMarkerDirty) = (ps, false);
         PointD[] marks = ps is { } x ? [new PointD(x, double.NaN)] : [];
         foreach (var g in Graphs)
         {
