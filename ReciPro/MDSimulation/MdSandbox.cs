@@ -18,11 +18,13 @@ internal static class MdSandbox
     public const string CommandLineArg = "--md-sandbox";
 
     static MDViewerController? controller;
+    static FormMain? main; // 261219Cl 追加 (A4): 「T の結晶」を足す主画面
 
     /// <summary>261217Cl 追加: 主画面に入口をつなぐ (Application.Run の前に呼ぶ)</summary>
     public static void Attach(FormMain main)
     {
         ArgumentNullException.ThrowIfNull(main);
+        MdSandbox.main = main; // 261219Cl 追加 (A4)
         var opened = false;
         main.Shown += (_, _) =>
         {
@@ -122,6 +124,10 @@ internal static class MdSandbox
         };
         wait.Start();
     }
+
+    /// <summary>261219Cl 追加 (A4): 主画面の結晶の一覧へ足す (null = 成功、ほかは利用者への文)</summary>
+    public static string? AddCrystal(Crystallography.Crystal crystal, bool select) =>
+        main is { IsDisposed: false } m ? m.AddCrystalFromMdSandbox(crystal, select) : "The main window is not available.";
 
     static void Show(bool viewer)
     {

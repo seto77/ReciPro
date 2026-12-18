@@ -32,8 +32,10 @@ internal enum ExtendKind
 /// ファイルの操作の間 (Idle 以外) は Start・Stride・Reset・Save を止める (実験の計算の操作は従来どおり)。File の Reset は「ファイルを閉じる」(呼び手が文言を替える)</summary>
 //internal readonly record struct SandboxButtons(bool Start, bool Pause, bool Resume, bool Heat, bool Extend, bool Reset, ExtendKind ExtendKind) // 261218Cl 変更前 (V3a)
 //internal readonly record struct SandboxButtons(bool Start, bool Pause, bool Resume, bool Heat, bool Extend, bool Reset, ExtendKind ExtendKind, bool Save, bool CancelSave, bool Stride) // 261218Cl 変更前 (V3b)
+/// 261219Cl 追加 (A4、I74-D D513): 「T の結晶」を足す (AddCrystal) は、実験があって表示が止まっておらず、計算中・一時停止・待ちで、ファイルの操作が無く、確定した統計の区間があるとき
+/// (作れるかの判定は確認の箱で。Faulted・File・Ready・停止を待つ間は押せない)
 internal readonly record struct SandboxButtons(bool Start, bool Pause, bool Resume, bool Heat, bool Extend, bool Reset, ExtendKind ExtendKind, bool Save, bool CancelSave, bool Stride,
-    bool Open, bool CancelOpen)
+    bool Open, bool CancelOpen, bool AddCrystal = false)
 {
     /// <summary>261218Cl 追加。261218Cl 変更 (V3a): file はファイルの操作</summary>
     //public static SandboxButtons From(SandboxSource source, SessionSnapshot? snapshot, bool displayFailed, bool requestHeld) // 261218Cl 変更前 (V3a)
@@ -67,6 +69,8 @@ internal readonly record struct SandboxButtons(bool Start, bool Pause, bool Resu
             //Stride: source == SandboxSource.Ready); // 261218Cl 変更前 (V3b)
             Stride: source == SandboxSource.Ready && idle,
             Open: source is SandboxSource.Ready or SandboxSource.Experiment or SandboxSource.File && !displayFailed && idle,
-            CancelOpen: file == FileOperation.Opening);
+            CancelOpen: file == FileOperation.Opening,
+            AddCrystal: has && idle && state is SessionState.Running or SessionState.Paused or SessionState.Waiting // 261219Cl 追加 (A4)
+                && snapshot!.CompletedResults.Any(r => r.Segment is RunSegment.LowStatistics or RunSegment.HighStatistics && r.Version > 0));
     }
 }

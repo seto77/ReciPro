@@ -432,7 +432,10 @@ internal sealed class MDViewerController : IDisposable
     }
 
     /// <summary>261217Cl 追加 (V1b、D347・P308): いまの統計の区間を <see cref="StandardHeatingPlan.ExtensionSteps"/> 歩延ばす (最新の Snapshot の区間と b。適否は計算スレッドが決める)</summary>
-    public void Extend()
+    //public void Extend() // 261219Cl 変更前 (A4)
+    /// <param name="times">261219Cl 追加 (A4、作者 12-19「+100,000 歩」): 同じ区間の延長を続けて何回要求するか (計算スレッドが順に受理する。待つのは最後の要求。
+    /// 保存の形式は延長の 1 回ごとの記録のまま変わらない)</param>
+    public void Extend(int times = 1)
     {
         //if (session is null || pendingRequest > 0 || session.Snapshot.Progress is not { } progress) return; // 261218Cl 変更前 (D365)
         //if (session is null || requestHeld || session.Snapshot.Progress is not { } progress) return; // 261218Cl 変更前 (D364)
@@ -441,8 +444,56 @@ internal sealed class MDViewerController : IDisposable
         //trackedRequest = session.RequestExtend(progress.Segment, progress.SegmentBaseStep);
         //requestHeld = trackedRequest > 0;
         if (session is null || requests.Held || session.Snapshot.Progress is not { } progress) return;
-        requests.Begin(session.RunId, session.RequestExtend(progress.Segment, progress.SegmentBaseStep));
+        //requests.Begin(session.RunId, session.RequestExtend(progress.Segment, progress.SegmentBaseStep)); // 261219Cl 変更前 (A4)
+        var number = 0L;
+        for (var i = 0; i < Math.Max(times, 1); i++) number = session.RequestExtend(progress.Segment, progress.SegmentBaseStep);
+        requests.Begin(session.RunId, number);
         form.RefreshButtons();
+    }
+
+    bool addingCrystal; // 261219Cl 追加 (A4、I74-D D507): 確認の箱の間の再入を止める
+
+    /// <summary>261219Cl 追加 (A4、設計書 §8.18、codex2 I74-D D506〜D509・I81-D D580): 確定した統計の区間 (低温・高温の最新版) から「T の結晶」を作り、主画面の一覧へ足す。
+    /// 確認の箱の後で、同じ Controller・同じ実験・ファイルの操作が無い・表示が止まっていない・同じ版 (RunId・区間・b・終わり・版) かを確かめ直す
+    /// (箱を開いている間に延長が終わって版が上がったら、黙って新しい版を足さずに開き直しを頼む)</summary>
+    public void AddCrystal()
+    {
+        if (addingCrystal || disposed || session is not { } s) return;
+        addingCrystal = true;
+        try
+        {
+            var snapshot = s.Snapshot;
+            var (low, high) = (TemperatureCrystalText.LatestCompleted(snapshot, RunSegment.LowStatistics), TemperatureCrystalText.LatestCompleted(snapshot, RunSegment.HighStatistics));
+            if (low is null && high is null) return;
+            using var dialog = new FormMDAddCrystal(plan, low, high);
+            if (dialog.ShowDialog(form) != DialogResult.OK || dialog.Crystal is not { } t) return;
+            if (disposed || form.IsDisposed || !ReferenceEquals(session, s) || saving.State != FileOperation.Idle || displayError is not null)
+            {
+                if (!disposed && !form.IsDisposed) MessageBox.Show(form, "The run changed while the dialog was open; the crystal was not added.", "Add crystal", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                return;
+            }
+            var latest = TemperatureCrystalText.LatestCompleted(s.Snapshot, t.Segment);
+            if (latest is null || (latest.RunId, latest.Segment, latest.BaseStep, latest.ThroughStep, latest.Version) != (t.RunId, t.Segment, t.BaseStep, t.ThroughStep, (long?)t.Version))
+            {
+                MessageBox.Show(form, "A newer version of the interval was completed while the dialog was open; the crystal was not added. Open Add crystal again to see the new values.",
+                    "Add crystal", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                return;
+            }
+            string? error;
+            try
+            {
+                error = MdSandbox.AddCrystal(TemperatureCrystalConverter.ToCrystal(t), dialog.SelectNew);
+            }
+            catch (Exception e)
+            {
+                error = $"The crystal could not be made: {e.Message}";
+            }
+            if (error is not null) MessageBox.Show(form, error, "Add crystal", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+        }
+        finally
+        {
+            addingCrystal = false;
+        }
     }
 
     /// <summary>261217Cl 追加: リセット (停止を要求し、終わったら表示を初期の配置に戻す。終わりはタイマーで確かめる)。実験が無くても表示の失敗の状態は解除する</summary>

@@ -158,4 +158,22 @@ public class SandboxPresentationTests
         Assert.False(SandboxIntervals.LowLineOnGraph(Snap(SessionState.Running, through: 100_000))); // 確定した版が無い
         Assert.False(SandboxIntervals.LowLineOnGraph(Snap(SessionState.Running, completed: [v1]))); // 転記の上限が無い
     }
+
+    /// <summary>261219Cl 追加 (A4、I74-D D513): 「T の結晶」の釦は、実験があって計算中・一時停止・待ちで、ファイルの操作が無く、確定した統計の区間 (版あり) があるときだけ</summary>
+    [Fact]
+    public void Add_crystal_needs_a_completed_statistics_interval()
+    {
+        var v1 = Result(RunSegment.LowStatistics, 10_000, 50_000, 50_000, 1);
+        var running = Result(RunSegment.LowStatistics, 10_000, 30_000, 50_000, null);
+        var equilibration = Result(RunSegment.LowEquilibration, 0, 10_000, 10_000, 1);
+        bool Add(SandboxSource source, SessionSnapshot s, bool failed = false, FileOperation file = FileOperation.Idle) => SandboxButtons.From(source, s, failed, false, file).AddCrystal;
+        foreach (var state in new[] { SessionState.Running, SessionState.Paused, SessionState.Waiting })
+            Assert.True(Add(SandboxSource.Experiment, Snap(state, HeatingPhase.AwaitingHeating, completed: [equilibration, v1])));
+        Assert.False(Add(SandboxSource.Experiment, Snap(SessionState.Running, HeatingPhase.LowStatistics, completed: [equilibration], current: running))); // 途中の結果・平衡化だけ
+        Assert.False(Add(SandboxSource.Experiment, Snap(SessionState.Faulted, HeatingPhase.Faulted, completed: [v1])));
+        Assert.False(Add(SandboxSource.Experiment, Snap(SessionState.Waiting, HeatingPhase.AwaitingHeating, completed: [v1]), failed: true)); // 表示が止まった
+        Assert.False(Add(SandboxSource.Experiment, Snap(SessionState.Waiting, HeatingPhase.AwaitingHeating, completed: [v1]), file: FileOperation.Saving));
+        Assert.False(Add(SandboxSource.File, Snap(SessionState.Waiting, HeatingPhase.AwaitingHeating, completed: [v1])));
+        Assert.False(Add(SandboxSource.Stopping, Snap(SessionState.Waiting, HeatingPhase.AwaitingHeating, completed: [v1])));
+    }
 }

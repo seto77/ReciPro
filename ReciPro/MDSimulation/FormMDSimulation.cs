@@ -263,7 +263,9 @@ internal partial class FormMDSimulation : FormBase
         // 261217Cl 追加 (V1b、D347・P308): 加熱待ちの案内と、最後に受理した延長
         //if (s.Progress?.Phase == HeatingPhase.AwaitingHeating && s.Progress is { } waiting) // 261217Cl 変更前 (I57-P P317: 失敗した実験に加熱を勧めない)
         if (s.Progress is { Phase: HeatingPhase.AwaitingHeating } waiting && s.State is SessionState.Waiting or SessionState.Paused)
-            status += $"\r\nLow-temperature statistics complete at step {waiting.Step:N0}. Heat now, or continue at the same temperature to step {waiting.SegmentEndStep + controller.ExtensionSteps:N0}.";
+            //status += $"\r\nLow-temperature statistics complete at step {waiting.Step:N0}. Heat now, or continue at the same temperature to step {waiting.SegmentEndStep + controller.ExtensionSteps:N0}."; // 261219Cl 変更前 (A4)
+            status += $"\r\nLow-temperature statistics complete at step {waiting.Step:N0}. Heat now, or continue at the same temperature to step {waiting.SegmentEndStep + controller.ExtensionSteps:N0}."
+                + " A low-temperature crystal can be added now (Add crystal...); after heating, the low-temperature statistics cannot be extended."; // 261219Cl 変更 (A4、I74-D D498・P396)
         if (s.Commands.LastOrDefault(c => c is { Kind: SessionCommandKind.Extend, Accepted: true }) is { } extended)
             status += $"\r\nExtended the {(extended.Segment == RunSegment.LowStatistics ? "low" : "high")}-temperature statistics: end step {extended.OldEndStep:N0} → {extended.NewEndStep:N0}"
                 //+ (s.State == SessionState.Paused ? " (paused; press Resume to continue)" : ""); // 261217Cl 変更前 (I57-P P317: 過去の延長に今の一時停止を付けない)
@@ -354,6 +356,8 @@ internal partial class FormMDSimulation : FormBase
         //(buttonSave.Enabled, buttonCancelSave.Enabled, comboBoxStride.Enabled) = (b.Save, b.CancelSave, b.Stride); // 261218Cl 追加 (V3a) // 261218Cl 変更前 (V3b)
         (buttonSave.Enabled, buttonCancelSave.Enabled, comboBoxStride.Enabled, buttonOpen.Enabled) = (b.Save, b.CancelSave || b.CancelOpen, b.Stride, b.Open);
         buttonSetup.Enabled = b.Open; // 261218Cl 追加 (E5): 設定は開くのと同じ条件 (ファイルの操作が無いとき)
+        (buttonExtendLong.Enabled, buttonAddCrystal.Enabled) = (b.Extend, b.AddCrystal); // 261219Cl 追加 (A4)
+        buttonExtendLong.Text = $"+{5 * controller.ExtensionSteps:N0} steps"; // 261219Cl 追加 (A4): 延長 5 回分
         buttonCancelSave.Text = controller.FileKind == FileOperationKind.Open ? "Cancel open" : "Cancel save"; // 261218Cl 追加 (V3b)
         buttonReset.Text = controller.Source == SandboxSource.File ? "Close file" : "Reset"; // 261218Cl 追加 (V3b、D468)
         var steps = $"(+{controller.ExtensionSteps:N0} steps)";
@@ -688,6 +692,10 @@ internal partial class FormMDSimulation : FormBase
     //    controller.SetMagnification(comboBoxMagnification.SelectedIndex switch { 0 => 1, 2 => 5, 3 => 10, _ => 2 }); // 261217Cl 変更前 (V1b: 3D の窓へ)
 
     void buttonExtend_Click(object? sender, EventArgs e) => controller.Extend(); // 261217Cl 追加 (V1b)
+
+    void buttonExtendLong_Click(object? sender, EventArgs e) => controller.Extend(5); // 261219Cl 追加 (A4、作者 12-19): 延長 5 回分 (+100,000 歩) をまとめて
+
+    void buttonAddCrystal_Click(object? sender, EventArgs e) => controller.AddCrystal(); // 261219Cl 追加 (A4): 「T の結晶」を主画面の一覧へ
 
     void checkBoxEstimates_CheckedChanged(object? sender, EventArgs e) => controller?.SetIntervalEstimates(checkBoxEstimates.Checked); // 261217Cl 追加 (V1b)
 

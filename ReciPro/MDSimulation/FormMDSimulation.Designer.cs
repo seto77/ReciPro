@@ -36,6 +36,8 @@
             //labelMagnification = new System.Windows.Forms.Label(); // 261217Cl 変更前 (V1b)
             //comboBoxMagnification = new System.Windows.Forms.ComboBox();
             buttonExtend = new System.Windows.Forms.Button();
+            buttonExtendLong = new System.Windows.Forms.Button(); // 261219Cl 追加 (A4)
+            buttonAddCrystal = new System.Windows.Forms.Button(); // 261219Cl 追加 (A4)
             checkBoxEstimates = new System.Windows.Forms.CheckBox();
             labelReflections = new System.Windows.Forms.Label();
             comboBoxReflections = new System.Windows.Forms.ComboBox();
@@ -66,6 +68,7 @@
             flowLayoutPanelButtons.Controls.Add(buttonResume);
             flowLayoutPanelButtons.Controls.Add(buttonHeat);
             flowLayoutPanelButtons.Controls.Add(buttonExtend);
+            flowLayoutPanelButtons.Controls.Add(buttonExtendLong); // 261219Cl 追加 (A4)
             flowLayoutPanelButtons.Controls.Add(buttonReset);
             flowLayoutPanelButtons.Controls.Add(buttonShow3D);
             //flowLayoutPanelButtons.Controls.Add(labelMagnification); // 261217Cl 変更前 (V1b)
@@ -78,6 +81,7 @@
             flowLayoutPanelButtons.Controls.Add(buttonSave);
             flowLayoutPanelButtons.Controls.Add(buttonOpen); // 261218Cl 追加 (V3b)
             flowLayoutPanelButtons.Controls.Add(buttonSetup); // 261218Cl 追加 (E5)
+            flowLayoutPanelButtons.Controls.Add(buttonAddCrystal); // 261219Cl 追加 (A4)
             flowLayoutPanelButtons.Controls.Add(buttonCancelSave);
             flowLayoutPanelButtons.Controls.Add(labelSave);
             flowLayoutPanelButtons.Dock = System.Windows.Forms.DockStyle.Top;
@@ -134,6 +138,15 @@
             buttonExtend.Text = "Extend";
             buttonExtend.UseVisualStyleBackColor = true;
             buttonExtend.Click += buttonExtend_Click;
+            //
+            // buttonExtendLong (261219Cl 追加 A4、作者 12-19: 延長を 5 回まとめて要求する)
+            //
+            buttonExtendLong.AutoSize = true;
+            buttonExtendLong.Name = "buttonExtendLong";
+            buttonExtendLong.TabIndex = 19;
+            buttonExtendLong.Text = "+100,000 steps";
+            buttonExtendLong.UseVisualStyleBackColor = true;
+            buttonExtendLong.Click += buttonExtendLong_Click;
             //
             // buttonReset
             //
@@ -251,6 +264,15 @@
             buttonSetup.Text = "Setup...";
             buttonSetup.UseVisualStyleBackColor = true;
             buttonSetup.Click += buttonSetup_Click;
+            //
+            // buttonAddCrystal (261219Cl 追加 A4: 確定した統計の区間から「T の結晶」を主画面の一覧へ)
+            //
+            buttonAddCrystal.AutoSize = true;
+            buttonAddCrystal.Name = "buttonAddCrystal";
+            buttonAddCrystal.TabIndex = 20;
+            buttonAddCrystal.Text = "Add crystal...";
+            buttonAddCrystal.UseVisualStyleBackColor = true;
+            buttonAddCrystal.Click += buttonAddCrystal_Click;
             //
             // buttonCancelSave (261218Cl 追加 V3a。261218Cl 変更 V3b: 読み込みの取り消しにも使う。文言は窓が替える)
             //
@@ -389,6 +411,8 @@
         private System.Windows.Forms.Label labelSave; // 261218Cl 追加 (V3a)
         private System.Windows.Forms.Button buttonOpen; // 261218Cl 追加 (V3b)
         private System.Windows.Forms.Button buttonSetup; // 261218Cl 追加 (E5)
+        private System.Windows.Forms.Button buttonExtendLong; // 261219Cl 追加 (A4)
+        private System.Windows.Forms.Button buttonAddCrystal; // 261219Cl 追加 (A4)
         private System.Windows.Forms.Label labelPlan;
         private System.Windows.Forms.Label labelStatus;
         private System.Windows.Forms.Label labelValues;

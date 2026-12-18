@@ -21,4 +21,29 @@ public partial class FormMain
         }
         base.OnFormClosing(e);
     }
+
+    /// <summary>261219Cl 追加 (A4、codex2 I74-D D508・D509・I74-P P407): MD Sandbox の「T の結晶」を結晶の一覧の末尾に足す。主画面の元の結晶は変えない。
+    /// EBSD のマスターパターンの構築中 (窓を閉じていても計算が続く)・歪みの編集中・一覧が使えないときは足さずに理由を返す。
+    /// select なら新しい行だけを選ぶ (複数選択の一覧でも前の行の選択を外す。主画面の未反映の編集は失われうる)。
+    /// 足した後の選択・表示の更新の失敗は、足したことと分けて返す (行は ReferenceEquals で確かめ、自動で消さない)。戻り値は null = 成功、ほかは利用者への文</summary>
+    internal string? AddCrystalFromMdSandbox(Crystal crystal, bool select)
+    {
+        ArgumentNullException.ThrowIfNull(crystal);
+        if (IsDisposed || !listBox.Enabled || !crystalControl.Enabled || FormEBSD is { IsDisposed: false, IsBuildingForCapture: true })
+            return "The crystal list is locked (an EBSD master pattern may be building). Try again later.";
+        if (crystalControl.StrainControlVisible) return "The crystal list is locked while the strain is being edited. Close the strain editor and try again.";
+        var index = listBox.Items.Add(crystal);
+        if (!select) return null;
+        try
+        {
+            listBox.ClearSelected();
+            listBox.SelectedIndex = index;
+            return null;
+        }
+        catch (Exception e)
+        {
+            var added = index < listBox.Items.Count && ReferenceEquals(listBox.Items[index], crystal);
+            return added ? $"The crystal was added to the list, but selecting it failed: {e.Message}" : $"Adding the crystal failed: {e.Message}";
+        }
+    }
 }
