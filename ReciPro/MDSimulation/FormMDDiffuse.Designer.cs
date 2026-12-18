@@ -21,6 +21,8 @@
         /// <summary>Required method for Designer support - do not modify the contents of this method with the code editor.</summary>
         private void InitializeComponent()
         {
+            components = new System.ComponentModel.Container(); // 261219Cl 追加 (U1)
+            toolTip = new System.Windows.Forms.ToolTip(components); // 261219Cl 追加 (U1): 説明は ApplyLocalization で 11 言語
             comboBoxInterval = new System.Windows.Forms.ComboBox();
             buttonShuffle = new System.Windows.Forms.Button();
             labelStatus = new System.Windows.Forms.Label();
@@ -164,6 +166,12 @@
             buttonClose.UseVisualStyleBackColor = true;
             buttonClose.Click += buttonClose_Click;
             //
+            // toolTip (261219Cl 追加 U1)
+            //
+            toolTip.AutoPopDelay = 20000;
+            toolTip.InitialDelay = 500;
+            toolTip.ReshowDelay = 100;
+            //
             // FormMDDiffuse
             //
             AutoScaleDimensions = new System.Drawing.SizeF(96F, 96F);
@@ -195,6 +203,7 @@
 
         #endregion
 
+        private System.Windows.Forms.ToolTip toolTip; // 261219Cl 追加 (U1)
         private System.Windows.Forms.ComboBox comboBoxInterval;
         private System.Windows.Forms.Button buttonShuffle;
         private System.Windows.Forms.Label labelStatus;

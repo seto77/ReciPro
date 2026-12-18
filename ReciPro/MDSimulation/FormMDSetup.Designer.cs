@@ -21,6 +21,8 @@
         /// <summary>Required method for Designer support - do not modify the contents of this method with the code editor.</summary>
         private void InitializeComponent()
         {
+            components = new System.ComponentModel.Container(); // 261219Cl 追加 (U1)
+            toolTip = new System.Windows.Forms.ToolTip(components); // 261219Cl 追加 (U1): 説明は ApplyLocalization で 11 言語
             labelStructure = new System.Windows.Forms.Label();
             comboBoxStructure = new System.Windows.Forms.ComboBox();
             labelElementA = new System.Windows.Forms.Label();
@@ -241,6 +243,12 @@
             buttonCancel.Text = "Cancel";
             buttonCancel.UseVisualStyleBackColor = true;
             //
+            // toolTip (261219Cl 追加 U1)
+            //
+            toolTip.AutoPopDelay = 20000;
+            toolTip.InitialDelay = 500;
+            toolTip.ReshowDelay = 100;
+            //
             // FormMDSetup
             //
             AcceptButton = buttonOK;
@@ -304,5 +312,6 @@
         private System.Windows.Forms.Label labelResult;
         private System.Windows.Forms.Button buttonOK;
         private System.Windows.Forms.Button buttonCancel;
+        private System.Windows.Forms.ToolTip toolTip; // 261219Cl 追加 (U1)
     }
 }

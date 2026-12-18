@@ -32,7 +32,10 @@ internal static class MdSandbox
             opened = true;
             if (main.MainMenuStrip is { } menu)
             {
-                var item = new ToolStripMenuItem("MD Sandbox (trial)");
+                //var item = new ToolStripMenuItem("MD Sandbox (trial)"); // 261219Cl 変更前 (U1)
+                var item = new ToolStripMenuItem(Crystallography.Localization.Loc(en: "MD Sandbox (Preview)", ja: "MD サンドボックス (プレビュー)", de: "MD-Sandbox (Vorschau)",
+                    fr: "Bac à sable MD (aperçu)", es: "Entorno MD (vista previa)", pt: "Ambiente MD (prévia)", it: "MD Sandbox (anteprima)", ru: "MD-песочница (предварительная версия)",
+                    zhHans: "MD 沙盒 (预览版)", zhHant: "MD 沙盒 (預覽版)", ko: "MD 샌드박스 (미리 보기)")); // 261219Cl 変更 (U1): 11 言語
                 item.Click += (_, _) => Show(viewer: false);
                 menu.Items.Add(item);
             }

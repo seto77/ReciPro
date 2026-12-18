@@ -26,6 +26,8 @@
         // 261217Cl 変更 (V1b、codex2 I56-D D347・I56-P P304・P308): 倍率は 3D の窓へ移した (変更前の部品はコメントで残す)。延長の釦と、区間の推定値の線の切り替えを足した
         private void InitializeComponent()
         {
+            components = new System.ComponentModel.Container(); // 261219Cl 追加 (U1)
+            toolTip = new System.Windows.Forms.ToolTip(components); // 261219Cl 追加 (U1): 説明は ApplyLocalization で 11 言語
             flowLayoutPanelButtons = new System.Windows.Forms.FlowLayoutPanel();
             buttonStart = new System.Windows.Forms.Button();
             buttonPause = new System.Windows.Forms.Button();
@@ -376,6 +378,12 @@
             graphControlReflections.Smoothing = false;
             graphControlReflections.TabIndex = 3;
             //
+            // toolTip (261219Cl 追加 U1)
+            //
+            toolTip.AutoPopDelay = 20000;
+            toolTip.InitialDelay = 500;
+            toolTip.ReshowDelay = 100;
+            //
             // FormMDSimulation
             //
             AutoScaleDimensions = new System.Drawing.SizeF(96F, 96F);
@@ -433,5 +441,6 @@
         private Crystallography.Controls.GraphControl graphControlLattice;
         private Crystallography.Controls.GraphControl graphControlRms;
         private Crystallography.Controls.GraphControl graphControlReflections;
+        private System.Windows.Forms.ToolTip toolTip; // 261219Cl 追加 (U1)
     }
 }

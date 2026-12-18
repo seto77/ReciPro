@@ -30,6 +30,8 @@
         //  トラックバーの値は保持した配置の通し番号 (Scroll = 利用者の操作だけを Controller へ)
         private void InitializeComponent()
         {
+            components = new System.ComponentModel.Container(); // 261219Cl 追加 (U1)
+            toolTip = new System.Windows.Forms.ToolTip(components); // 261219Cl 追加 (U1): 説明は ApplyLocalization で 11 言語
             panelGL = new System.Windows.Forms.Panel();
             labelUnavailable = new System.Windows.Forms.Label();
             flowLayoutPanelTools = new System.Windows.Forms.FlowLayoutPanel();
@@ -331,6 +333,12 @@
             labelReplay.TabIndex = 2;
             labelReplay.Text = "replay";
             //
+            // toolTip (261219Cl 追加 U1)
+            //
+            toolTip.AutoPopDelay = 20000;
+            toolTip.InitialDelay = 500;
+            toolTip.ReshowDelay = 100;
+            //
             // FormMDViewer
             //
             AutoScaleDimensions = new System.Drawing.SizeF(96F, 96F);
@@ -391,5 +399,6 @@
         private System.Windows.Forms.ComboBox comboBoxSpeed;
         private System.Windows.Forms.TrackBar trackBarReplay;
         private System.Windows.Forms.Label labelReplay;
+        private System.Windows.Forms.ToolTip toolTip; // 261219Cl 追加 (U1)
     }
 }

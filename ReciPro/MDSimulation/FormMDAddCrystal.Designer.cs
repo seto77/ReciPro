@@ -21,6 +21,8 @@
         /// <summary>Required method for Designer support - do not modify the contents of this method with the code editor.</summary>
         private void InitializeComponent()
         {
+            components = new System.ComponentModel.Container(); // 261219Cl 追加 (U1)
+            toolTip = new System.Windows.Forms.ToolTip(components); // 261219Cl 追加 (U1): 説明は ApplyLocalization で 11 言語
             radioButtonLow = new System.Windows.Forms.RadioButton();
             radioButtonHigh = new System.Windows.Forms.RadioButton();
             checkBoxStatic = new System.Windows.Forms.CheckBox();
@@ -88,9 +90,11 @@
             //
             buttonOK.Anchor = System.Windows.Forms.AnchorStyles.Bottom | System.Windows.Forms.AnchorStyles.Right;
             buttonOK.DialogResult = System.Windows.Forms.DialogResult.OK;
-            buttonOK.Location = new System.Drawing.Point(496, 448);
+            //buttonOK.Location = new System.Drawing.Point(496, 448); // 261219Cl 変更前 (U1: de の「Hinzufügen」が入らない)
+            buttonOK.Location = new System.Drawing.Point(476, 448);
             buttonOK.Name = "buttonOK";
-            buttonOK.Size = new System.Drawing.Size(75, 26);
+            //buttonOK.Size = new System.Drawing.Size(75, 26); // 261219Cl 変更前 (U1)
+            buttonOK.Size = new System.Drawing.Size(95, 26);
             buttonOK.TabIndex = 5;
             buttonOK.Text = "Add";
             buttonOK.UseVisualStyleBackColor = true;
@@ -105,6 +109,12 @@
             buttonCancel.TabIndex = 6;
             buttonCancel.Text = "Cancel";
             buttonCancel.UseVisualStyleBackColor = true;
+            //
+            // toolTip (261219Cl 追加 U1)
+            //
+            toolTip.AutoPopDelay = 20000;
+            toolTip.InitialDelay = 500;
+            toolTip.ReshowDelay = 100;
             //
             // FormMDAddCrystal
             //
@@ -140,5 +150,6 @@
         private System.Windows.Forms.TextBox textBoxSummary;
         private System.Windows.Forms.Button buttonOK;
         private System.Windows.Forms.Button buttonCancel;
+        private System.Windows.Forms.ToolTip toolTip; // 261219Cl 追加 (U1)
     }
 }
