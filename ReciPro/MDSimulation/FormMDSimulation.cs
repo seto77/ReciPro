@@ -9,6 +9,7 @@ using Crystallography;
 using Crystallography.Controls;
 using ReciPro.Atomistics.Execution;
 using ReciPro.Atomistics.Model;
+using ReciPro.Atomistics.Presentation; // 261218Cl 追加 (D364)
 using ReciPro.Atomistics.Runs;
 
 namespace ReciPro.MDSimulation;
@@ -167,7 +168,8 @@ internal partial class FormMDSimulation : FormBase
         var lowDone = s.CompletedResults.LastOrDefault(r => r.Segment == RunSegment.LowStatistics);
         var highDone = s.CompletedResults.LastOrDefault(r => r.Segment == RunSegment.HighStatistics);
         if (lowLatticeConstantA is { } low && lowDone is not null)
-            status += $"\r\nLast completed low-T ā = {low:F4} Å (v{lowDone.Version}, through step {lowDone.ThroughStep:N0}; green frame{(lowDone.ThroughStep <= (s.TimelineThroughStep ?? 0) ? " and line" : "")}, strain reference)"; // 線はグラフの範囲内だけ (I57-D D366)
+            //status += $"\r\nLast completed low-T ā = {low:F4} Å (v{lowDone.Version}, through step {lowDone.ThroughStep:N0}; green frame{(lowDone.ThroughStep <= (s.TimelineThroughStep ?? 0) ? " and line" : "")}, strain reference)"; // 線はグラフの範囲内だけ (I57-D D366) // 261218Cl 変更前 (D364)
+            status += $"\r\nLast completed low-T ā = {low:F4} Å (v{lowDone.Version}, through step {lowDone.ThroughStep:N0}; green frame{(SandboxIntervals.LowLineOnGraph(s) ? " and line" : "")}, strain reference)"; // 線はグラフの範囲内だけ (I57-D D366)。261218Cl 変更 (D364): 判定を SandboxIntervals へ
         if (highDone?.Statistics.LatticeConstantA.Value is { } high)
             status += $"   last completed high-T ā = {high:F4} Å (v{highDone.Version}, through step {highDone.ThroughStep:N0})";
         // 261217Cl 追加 (V1b、D347・P308): 加熱待ちの案内と、最後に受理した延長
@@ -194,17 +196,18 @@ internal partial class FormMDSimulation : FormBase
     /// <summary>261217Cl 追加 (V1b): 要求の後に釦の状態だけを直ちに直す (加熱・延長を二重に押させない)</summary>
     public void RefreshButtons() => UpdateButtons(shownSnapshot);
 
-    /// <summary>261217Cl 追加 (V1b、D344・P307): 統計の区間ごとに 1 つ (確定した最新版か、同じ区間のより先まで観測した途中の結果)。区間の順</summary>
-    static List<IntervalResult> LatestIntervals(SessionSnapshot s)
-    {
-        var map = new Dictionary<(RunSegment, long), IntervalResult>();
-        foreach (var r in s.CompletedResults)
-            if (r.Segment is RunSegment.LowStatistics or RunSegment.HighStatistics) map[(r.Segment, r.BaseStep)] = r; // 後の版が上書き
-        if (s.Current is { Segment: RunSegment.LowStatistics or RunSegment.HighStatistics } c
-            && (!map.TryGetValue((c.Segment, c.BaseStep), out var v) || c.ThroughStep > v.ThroughStep))
-            map[(c.Segment, c.BaseStep)] = c;
-        return [.. map.Values.OrderBy(r => r.BaseStep)];
-    }
+    // 261218Cl 変更前 (D364、I65-D D440: SandboxIntervals.Latest へ移した。試験のため)
+    ///// <summary>261217Cl 追加 (V1b、D344・P307): 統計の区間ごとに 1 つ (確定した最新版か、同じ区間のより先まで観測した途中の結果)。区間の順</summary>
+    //static List<IntervalResult> LatestIntervals(SessionSnapshot s)
+    //{
+    //    var map = new Dictionary<(RunSegment, long), IntervalResult>();
+    //    foreach (var r in s.CompletedResults)
+    //        if (r.Segment is RunSegment.LowStatistics or RunSegment.HighStatistics) map[(r.Segment, r.BaseStep)] = r; // 後の版が上書き
+    //    if (s.Current is { Segment: RunSegment.LowStatistics or RunSegment.HighStatistics } c
+    //        && (!map.TryGetValue((c.Segment, c.BaseStep), out var v) || c.ThroughStep > v.ThroughStep))
+    //        map[(c.Segment, c.BaseStep)] = c;
+    //    return [.. map.Values.OrderBy(r => r.BaseStep)];
+    //}
 
     /// <summary>261217Cl 追加 (V1b、P303・P305): 推定値の文字 (状態ごと。SE を出せなければ平均だけ。SE が区間の終わりより前までなら、その歩を添える)</summary>
     static string Format(Estimate e, string format, string unit, long throughStep)
@@ -221,7 +224,8 @@ internal partial class FormMDSimulation : FormBase
     static string IntervalText(SessionSnapshot s)
     {
         var text = "";
-        foreach (var r in LatestIntervals(s))
+        //foreach (var r in LatestIntervals(s)) // 261218Cl 変更前 (D364)
+        foreach (var r in SandboxIntervals.Latest(s))
         {
             var name = r.Segment == RunSegment.LowStatistics ? "Low T" : "High T";
             var version = r.Version is { } v ? $"v{v}" : "collecting";
@@ -253,31 +257,49 @@ internal partial class FormMDSimulation : FormBase
         return text;
     }
 
+    /// <summary>261218Cl 変更 (D364、I65-D D438・D439): 有効・無効と延長の種類は SandboxButtons で (純粋な判定)。文言と歩数は窓で</summary>
     void UpdateButtons(SessionSnapshot? s)
     {
-        var failed = controller.DisplayFailed;
-        var has = controller.HasSession && !controller.Resetting && !failed;
-        buttonStart.Enabled = !controller.HasSession && !controller.Resetting && !failed;
-        buttonPause.Enabled = has && s?.State == SessionState.Running;
-        buttonResume.Enabled = has && s?.State == SessionState.Paused;
-        //buttonHeat.Enabled = has && s?.State is SessionState.Waiting or SessionState.Paused && s?.Progress?.Phase == HeatingPhase.AwaitingHeating; // Faulted では押せない (D327・P279) // 261217Cl 変更前 (V1b)
-        var pending = controller.RequestPending; // 261217Cl 追加 (V1b、D347): 加熱・延長の結果を待つ間は両方を止める
-        buttonHeat.Enabled = has && !pending && s?.State is SessionState.Waiting or SessionState.Paused && s?.Progress?.Phase == HeatingPhase.AwaitingHeating; // Faulted では押せない (D327・P279)
-        // 261217Cl 追加 (V1b、D347・P308): 延長 (統計の区間で、計算が生きているとき)。文言は段階で替える
-        var phase = s?.Progress?.Phase;
+        var b = SandboxButtons.From(controller.Source, s, controller.DisplayFailed, controller.RequestPending);
+        (buttonStart.Enabled, buttonPause.Enabled, buttonResume.Enabled, buttonHeat.Enabled, buttonExtend.Enabled, buttonReset.Enabled) = (b.Start, b.Pause, b.Resume, b.Heat, b.Extend, b.Reset);
         var steps = $"(+{controller.ExtensionSteps:N0} steps)";
-        buttonExtend.Text = phase switch
+        buttonExtend.Text = b.ExtendKind switch
         {
-            HeatingPhase.LowStatistics => $"Extend low-T statistics {steps}",
-            HeatingPhase.AwaitingHeating => $"Continue at low T {steps}",
-            HeatingPhase.HighStatistics => $"Extend high-T statistics {steps}",
-            HeatingPhase.Completed => $"Continue at high T {steps}",
+            ExtendKind.ExtendLow => $"Extend low-T statistics {steps}",
+            ExtendKind.ContinueLow => $"Continue at low T {steps}",
+            ExtendKind.ExtendHigh => $"Extend high-T statistics {steps}",
+            ExtendKind.ContinueHigh => $"Continue at high T {steps}",
             _ => $"Extend {steps}",
         };
-        buttonExtend.Enabled = has && !pending && s?.State is SessionState.Running or SessionState.Paused or SessionState.Waiting
-            && phase is HeatingPhase.LowStatistics or HeatingPhase.AwaitingHeating or HeatingPhase.HighStatistics or HeatingPhase.Completed;
-        buttonReset.Enabled = controller.HasSession && !controller.Resetting || failed;
     }
+
+    #region 261218Cl 変更前 (D364: 判定を SandboxButtons へ移した)
+    //void UpdateButtons(SessionSnapshot? s)
+    //{
+    //    var failed = controller.DisplayFailed;
+    //    var has = controller.HasSession && !controller.Resetting && !failed;
+    //    buttonStart.Enabled = !controller.HasSession && !controller.Resetting && !failed;
+    //    buttonPause.Enabled = has && s?.State == SessionState.Running;
+    //    buttonResume.Enabled = has && s?.State == SessionState.Paused;
+        //buttonHeat.Enabled = has && s?.State is SessionState.Waiting or SessionState.Paused && s?.Progress?.Phase == HeatingPhase.AwaitingHeating; // Faulted では押せない (D327・P279) // 261217Cl 変更前 (V1b)
+    //    var pending = controller.RequestPending; // 261217Cl 追加 (V1b、D347): 加熱・延長の結果を待つ間は両方を止める
+    //    buttonHeat.Enabled = has && !pending && s?.State is SessionState.Waiting or SessionState.Paused && s?.Progress?.Phase == HeatingPhase.AwaitingHeating; // Faulted では押せない (D327・P279)
+        // 261217Cl 追加 (V1b、D347・P308): 延長 (統計の区間で、計算が生きているとき)。文言は段階で替える
+    //    var phase = s?.Progress?.Phase;
+    //    var steps = $"(+{controller.ExtensionSteps:N0} steps)";
+    //    buttonExtend.Text = phase switch
+    //    {
+    //        HeatingPhase.LowStatistics => $"Extend low-T statistics {steps}",
+    //        HeatingPhase.AwaitingHeating => $"Continue at low T {steps}",
+    //        HeatingPhase.HighStatistics => $"Extend high-T statistics {steps}",
+    //        HeatingPhase.Completed => $"Continue at high T {steps}",
+    //        _ => $"Extend {steps}",
+    //    };
+    //    buttonExtend.Enabled = has && !pending && s?.State is SessionState.Running or SessionState.Paused or SessionState.Waiting
+    //        && phase is HeatingPhase.LowStatistics or HeatingPhase.AwaitingHeating or HeatingPhase.HighStatistics or HeatingPhase.Completed;
+    //    buttonReset.Enabled = controller.HasSession && !controller.Resetting || failed;
+    //}
+    #endregion
 
     static long Key(RunSegment segment, long baseStep) => baseStep * 8 + (int)segment;
 
@@ -313,14 +335,16 @@ internal partial class FormMDSimulation : FormBase
             temperature.Add(new Profile([new PointD(h, plan.LowTemperatureK), new PointD(h, plan.HighTemperatureK)], Color.Gray)); // 加熱の確定した歩の印 (P284)
         }
         AddSeries(temperature, tT, thermo.Select(x => x.Sample.TemperatureK).ToArray(), kT, end, graphControlTemperature, Color.Firebrick);
-        var intervals = controller.ShowIntervalEstimates ? LatestIntervals(s).Where(r => r.ThroughStep <= (s.TimelineThroughStep ?? 0)).ToList() : []; // 261217Cl 追加 (V1b、P309)
+        //var intervals = controller.ShowIntervalEstimates ? LatestIntervals(s).Where(r => r.ThroughStep <= (s.TimelineThroughStep ?? 0)).ToList() : []; // 261217Cl 追加 (V1b、P309) // 261218Cl 変更前 (D364)
+        var intervals = controller.ShowIntervalEstimates ? SandboxIntervals.OnGraph(s) : []; // 261217Cl 追加 (V1b、P309)。261218Cl 変更 (D364): 判定を SandboxIntervals へ
         AddEstimates(temperature, intervals, r => r.Statistics.TemperatureK, Ps, Color.Black, withSe: true); // 261217Cl 追加 (V1b)
         Show(graphControlTemperature, temperature, end);
 
         var lattice = new List<Profile>();
         //if (lowLatticeConstantA is { } low) AddLine(lattice, 0, end, low, Color.SeaGreen); // 261217Cl 変更前 (I57-P P315)
         // 緑の線は、確定した最新の低温の版がグラフの範囲 (TimelineThroughStep) に収まるときだけ (転記の失敗で標本が欠けたグラフに、先の標本の平均を重ねない。古い版へは戻らない)
-        if (lowLatticeConstantA is { } low && s.CompletedResults.LastOrDefault(r => r.Segment == RunSegment.LowStatistics) is { } lowDone && lowDone.ThroughStep <= (s.TimelineThroughStep ?? 0))
+        //if (lowLatticeConstantA is { } low && s.CompletedResults.LastOrDefault(r => r.Segment == RunSegment.LowStatistics) is { } lowDone && lowDone.ThroughStep <= (s.TimelineThroughStep ?? 0)) // 261218Cl 変更前 (D364)
+        if (lowLatticeConstantA is { } low && SandboxIntervals.LowLineOnGraph(s)) // 261218Cl 変更 (D364、I65-D D440): 判定を SandboxIntervals へ
             AddLine(lattice, 0, end, low, Color.SeaGreen);
         AddSeries(lattice, tT, thermo.Select(x => x.Sample.LatticeConstantA).ToArray(), kT, end, graphControlLattice, Color.Navy);
         AddEstimates(lattice, intervals, r => r.Statistics.LatticeConstantA, Ps, Color.Black, withSe: true); // 261217Cl 追加 (V1b)

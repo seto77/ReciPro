@@ -1,0 +1,54 @@
+using ReciPro.Atomistics.Execution;
+using ReciPro.Atomistics.Runs;
+
+namespace ReciPro.Atomistics.Presentation;
+
+/// <summary>261218Cl 追加 (D364、codex2 I62-D D411・I65-D D438): Sandbox の表示元 (計算の状態・再生の状態・ファイルの操作とは別の軸)。
+/// Ready = 実験が無い (初期の配置)、Experiment = 実験がある、Stopping = リセットで停止を待っている、File = 保存した実験のファイル (V3b から)</summary>
+internal enum SandboxSource
+{
+    Ready,
+    Experiment,
+    Stopping,
+    File,
+}
+
+/// <summary>261218Cl 追加 (D364、I65-D D439): 延長の釦の種類 (文言と歩数は窓が作る)</summary>
+internal enum ExtendKind
+{
+    Generic,
+    ExtendLow,
+    ContinueLow,
+    ExtendHigh,
+    ContinueHigh,
+}
+
+/// <summary>261218Cl 追加 (D364、I65-D D438・D439): Sandbox の釦の有効・無効と延長の釦の種類 (WinForms に依らない純粋な判定)。
+/// 計算の操作は実験があって表示が止まっていないときだけ。加熱・延長は要求の結果を待つ間 (requestHeld) は止める (一時停止・再開は止めない。D347)。
+/// Reset は実験がある間か、表示が止まったとき (停止を待つ間も押せる。再入は Controller が拒む)。File (V3b) では計算の釦をすべて止める</summary>
+internal readonly record struct SandboxButtons(bool Start, bool Pause, bool Resume, bool Heat, bool Extend, bool Reset, ExtendKind ExtendKind)
+{
+    /// <summary>261218Cl 追加</summary>
+    public static SandboxButtons From(SandboxSource source, SessionSnapshot? snapshot, bool displayFailed, bool requestHeld)
+    {
+        var has = source == SandboxSource.Experiment && !displayFailed;
+        var state = snapshot?.State;
+        var phase = snapshot?.Progress?.Phase;
+        var kind = phase switch
+        {
+            HeatingPhase.LowStatistics => ExtendKind.ExtendLow,
+            HeatingPhase.AwaitingHeating => ExtendKind.ContinueLow,
+            HeatingPhase.HighStatistics => ExtendKind.ExtendHigh,
+            HeatingPhase.Completed => ExtendKind.ContinueHigh,
+            _ => ExtendKind.Generic,
+        };
+        return new SandboxButtons(
+            Start: source == SandboxSource.Ready && !displayFailed,
+            Pause: has && state == SessionState.Running,
+            Resume: has && state == SessionState.Paused,
+            Heat: has && !requestHeld && state is SessionState.Waiting or SessionState.Paused && phase == HeatingPhase.AwaitingHeating, // Faulted では押せない (D327・P279)
+            Extend: has && !requestHeld && state is SessionState.Running or SessionState.Paused or SessionState.Waiting && kind != ExtendKind.Generic,
+            Reset: source == SandboxSource.Experiment || displayFailed,
+            ExtendKind: kind);
+    }
+}
