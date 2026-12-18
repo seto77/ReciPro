@@ -50,6 +50,7 @@ internal partial class FormMDSimulation : FormBase
         (this.controller, this.plan) = (controller, plan);
         //comboBoxMagnification.SelectedIndex = 1; // ×2 // 261217Cl 変更前 (V1b: 3D の窓へ)
         comboBoxReflections.SelectedIndex = 0; // 移動窓
+        comboBoxStride.SelectedIndex = 0; // 261218Cl 追加 (V3a): 50 歩ごと
         //labelPlan.Text = $"Ar (Lennard-Jones), {plan.AtomCount} atoms (FCC {plan.CellsPerEdge}×{plan.CellsPerEdge}×{plan.CellsPerEdge}), "
         //    + $"T = {plan.LowTemperatureK:F1} K → {plan.HighTemperatureK:F1} K, P = {plan.PressureEvPerA3 * MPa:F2} MPa, Δt = {plan.TimeStepFs:F2} fs, "
         //    + $"atoms A–B = {observation.PairA + 1}–{observation.PairB + 1} (IDs from 1, as in the exported files)"; // 261217Cl 変更前 (V1b: UpdatePlan)
@@ -87,7 +88,8 @@ internal partial class FormMDSimulation : FormBase
         var pair = controller.StatisticsPairFixed ? $"statistics pair #{a + 1}–#{b + 1} (fixed at Start)" : $"statistics pair at Start: #{a + 1}–#{b + 1} (the selected pair)";
         labelPlan.Text = $"Ar (Lennard-Jones), {plan.AtomCount} atoms (FCC {plan.CellsPerEdge}×{plan.CellsPerEdge}×{plan.CellsPerEdge}), "
             + $"T = {plan.LowTemperatureK:F1} K → {plan.HighTemperatureK:F1} K, P = {plan.PressureEvPerA3 * MPa:F2} MPa, Δt = {plan.TimeStepFs:F2} fs, "
-            + $"{pair}. Atom IDs from 1, as in the exported files.";
+            //+ $"{pair}. Atom IDs from 1, as in the exported files."; // 261218Cl 変更前 (V3a)
+            + $"{pair}, initial stored-frame interval {controller.StoredFrameStride} steps{(controller.StatisticsPairFixed ? "" : " at Start")}. Atom IDs from 1, as in the exported files."; // I67-D D452: 間引くと実効の間隔は倍になる
     }
 
     /// <summary>261217Cl 追加 (V1b、D338・P292・P293): 選んだ対の瞬間の距離 (いまのセルの最小像。3D の表示に依らない)</summary>
@@ -104,6 +106,49 @@ internal partial class FormMDSimulation : FormBase
         g.AxisLabelX = "Time (ps)";
         g.AxisLabelY = axisY;
     }
+
+    #region 保存 (261218Cl 追加 V3a、設計書 §8.15、codex2 I62-D D413〜D415・I62-P P381)
+    /// <summary>261218Cl 追加: 保存の進み具合</summary>
+    public void ShowSaveProgress(string text) => labelSave.Text = text;
+
+    /// <summary>261218Cl 追加: 保存する extxyz の名前を選び、写した中身と 2 つのファイルの名前を確かめてもらう (取りやめたら null)。
+    /// 上書きしない: どちらかの名前が既にあれば選び直してもらう (書く直前にも Publish が確かめる)</summary>
+    public string? ChooseSavePath(string summary)
+    {
+        using var dialog = new SaveFileDialog
+        {
+            Title = "Save the run (extxyz and its manifest)",
+            Filter = "Extended XYZ (*.extxyz)|*.extxyz",
+            DefaultExt = "extxyz",
+            AddExtension = true,
+            FileName = "run.extxyz",
+            OverwritePrompt = false,
+        };
+        while (true)
+        {
+            if (dialog.ShowDialog(this) != DialogResult.OK) return null;
+            var path = dialog.FileName;
+            var existing = new[] { path, path + ".json" }.Where(p => System.IO.File.Exists(p) || System.IO.Directory.Exists(p)).ToArray();
+            if (existing.Length > 0)
+            {
+                MessageBox.Show(this, "The save does not overwrite files. These already exist; choose another name:\r\n" + string.Join("\r\n", existing),
+                    "Save the run", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                dialog.FileName = System.IO.Path.GetFileName(path);
+                continue;
+            }
+            var answer = MessageBox.Show(this, $"{summary}\r\n\r\nSaving does not pause the simulation. Files:\r\n{path}\r\n{path}.json",
+                "Save the run", MessageBoxButtons.OKCancel, MessageBoxIcon.Information);
+            return answer == DialogResult.OK ? path : null;
+        }
+    }
+
+    /// <summary>261218Cl 追加: 保存の結果 (成功・取り消し・失敗と残ったファイル)</summary>
+    public void ShowSaveOutcome(string text, bool saved)
+    {
+        if (IsDisposed) return;
+        MessageBox.Show(this, text, "Save the run", MessageBoxButtons.OK, saved ? MessageBoxIcon.Information : MessageBoxIcon.Warning);
+    }
+    #endregion
 
     #region 数値の欄
     /// <summary>261217Cl 追加: 開始の前 (歩 0 の静止した FCC)</summary>
@@ -260,8 +305,10 @@ internal partial class FormMDSimulation : FormBase
     /// <summary>261218Cl 変更 (D364、I65-D D438・D439): 有効・無効と延長の種類は SandboxButtons で (純粋な判定)。文言と歩数は窓で</summary>
     void UpdateButtons(SessionSnapshot? s)
     {
-        var b = SandboxButtons.From(controller.Source, s, controller.DisplayFailed, controller.RequestPending);
+        //var b = SandboxButtons.From(controller.Source, s, controller.DisplayFailed, controller.RequestPending); // 261218Cl 変更前 (V3a)
+        var b = SandboxButtons.From(controller.Source, s, controller.DisplayFailed, controller.RequestPending, controller.FileState);
         (buttonStart.Enabled, buttonPause.Enabled, buttonResume.Enabled, buttonHeat.Enabled, buttonExtend.Enabled, buttonReset.Enabled) = (b.Start, b.Pause, b.Resume, b.Heat, b.Extend, b.Reset);
+        (buttonSave.Enabled, buttonCancelSave.Enabled, comboBoxStride.Enabled) = (b.Save, b.CancelSave, b.Stride); // 261218Cl 追加 (V3a)
         var steps = $"(+{controller.ExtensionSteps:N0} steps)";
         buttonExtend.Text = b.ExtendKind switch
         {
@@ -505,6 +552,17 @@ internal partial class FormMDSimulation : FormBase
     void checkBoxEstimates_CheckedChanged(object? sender, EventArgs e) => controller?.SetIntervalEstimates(checkBoxEstimates.Checked); // 261217Cl 追加 (V1b)
 
     void comboBoxReflections_SelectedIndexChanged(object? sender, EventArgs e) => controller.SetCumulativeReflections(comboBoxReflections.SelectedIndex == 1);
+
+    /// <summary>261218Cl 追加 (V3a): 次の開始で使う保持の間隔 (窓の作成中は Controller の form がまだ無いので、計画の欄は窓が直す)</summary>
+    void comboBoxStride_SelectedIndexChanged(object? sender, EventArgs e)
+    {
+        controller.SetConfigurationStride(comboBoxStride.SelectedIndex == 1 ? 20 : 50);
+        UpdatePlan();
+    }
+
+    async void buttonSave_Click(object? sender, EventArgs e) => await controller.SaveAsync(); // 261218Cl 追加 (V3a。SaveAsync は例外を出さない。I67-D D449)
+
+    void buttonCancelSave_Click(object? sender, EventArgs e) => controller.CancelSave(); // 261218Cl 追加 (V3a)
 
     /// <summary>閉じる操作は隠すだけ (隠れている間は Controller が計算を一時停止する)。本当の終了 (ApplicationExitCall・Windows の終了の問い合わせ) は FormBase が取り消しを外す (D320・P289)</summary>
     void FormMDSimulation_FormClosing(object? sender, FormClosingEventArgs e)

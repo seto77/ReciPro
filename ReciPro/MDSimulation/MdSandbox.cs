@@ -40,6 +40,9 @@ internal static class MdSandbox
         };
     }
 
+    /// <summary>261218Cl 追加 (V3a、I67-D D448): 主画面を閉じる操作 (FormMain.OnFormClosing の入口から)。保存の間なら取り消しを要求して閉じるのを保留し true</summary>
+    public static bool HoldClose(Form main) => controller?.HoldClose(main) == true;
+
     static void Show(bool viewer)
     {
         controller ??= new MDViewerController();

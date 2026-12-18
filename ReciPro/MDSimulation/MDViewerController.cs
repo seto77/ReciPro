@@ -3,7 +3,10 @@ using System;
 using System.Diagnostics; // 261218Cl 追加 (V2): 再生の時計
 using System.Drawing;
 using System.Linq;
+using System.Threading.Tasks; // 261218Cl 追加 (V3a): 背景の保存
+using System.Windows.Forms; // 261218Cl 追加 (V3a): 主画面を閉じるのを保留する
 using ReciPro.Atomistics.Execution;
+using ReciPro.Atomistics.Export; // 261218Cl 追加 (V3a)
 using ReciPro.Atomistics.Model;
 using ReciPro.Atomistics.Presentation; // 261218Cl 追加 (D364)
 using ReciPro.Atomistics.Runs;
@@ -76,6 +79,9 @@ internal sealed class MDViewerController : IDisposable
     //bool requestHeld; // 261218Cl 追加 (D365): 加熱・延長の釦を止めているか // 261218Cl 変更前 (D364)
     //long trackedRequest; // 261218Cl 追加 (D365): 記録を探している加熱・延長の要求の番号 (0 = 無し)
     readonly RequestTracker requests = new(); // 261218Cl 追加 (D364、I65-D D437): 加熱・延長の要求の追跡 (釦の保留・番号・却下の記録)
+    readonly SaveOperation saving = new(); // 261218Cl 追加 (V3a、I62-D D411・D414): 保存の操作 (同時に 1 件)
+    Form? closeAfterSave; // 261218Cl 追加 (V3a、D414): 保存の間に閉じるのを保留した主画面 (保存が終わったら閉じ直す)
+    string saveProgress = ""; // 261218Cl 追加 (V3a): いま出している保存の進み具合
     IntervalResult? ellipsoidSource; // 261217Cl 追加 (V1b、D341): 楕円体の出典 (最新の統計の区間の確定した版)
     FormMDViewer.EllipsoidShape? ellipsoidA, ellipsoidB; // 261217Cl 追加 (V1b): いまの表示の楕円体
     string ellipsoidNote = ""; // 261217Cl 追加 (V1b): 楕円体の出典・描けない理由
@@ -104,6 +110,15 @@ internal sealed class MDViewerController : IDisposable
         timer.Tick += (_, _) => Tick();
         timer.Start();
     }
+
+    /// <summary>261218Cl 追加 (V3a、I62-D D421・I62-P P380): 次の開始で使う配置の保持の間隔 (歩。50 か 20。熱力学 5・構造 10・予算 256 MiB は替えない)</summary>
+    public int ConfigurationStride { get; private set; } = 50;
+
+    /// <summary>261218Cl 追加 (V3a): いまの実験の保持の間隔 (実験が無ければ次の開始で使う間隔)</summary>
+    public int StoredFrameStride => statistics?.ConfigurationStride ?? ConfigurationStride;
+
+    /// <summary>261218Cl 追加 (V3a): ファイルの操作</summary>
+    public FileOperation FileState => saving.State;
 
     /// <summary>261217Cl 追加: 表示の倍率 (表示だけ。物理量・標本・保存に影響しない)</summary>
     public double Magnification { get; private set; } = 2;
@@ -297,7 +312,8 @@ internal sealed class MDViewerController : IDisposable
     {
         if (disposed || session is not null || stopping is not null || displayError is not null) return;
         //session = new MdSession(plan, observation: observation); // 261217Cl 変更前 (V1b)
-        statistics = new ObservationPlan(plan.CellsPerEdge, pairA: SelectedA, pairB: SelectedB);
+        //statistics = new ObservationPlan(plan.CellsPerEdge, pairA: SelectedA, pairB: SelectedB); // 261218Cl 変更前 (V3a)
+        statistics = new ObservationPlan(plan.CellsPerEdge, pairA: SelectedA, pairB: SelectedB, configurationStride: ConfigurationStride); // 保持の間隔は開始の時点で固定
         session = new MdSession(plan, observation: statistics);
         session.Start();
         //(lastSnapshot, pausedForHiddenAt, lowLatticeConstantA, pendingRequest, ellipsoidSource) = (-1, -1, null, 0, null); // 261218Cl 変更前 (D365)
@@ -307,6 +323,7 @@ internal sealed class MDViewerController : IDisposable
         //(valuesDirty, sceneDirty, graphsDirty) = (true, true, true); // 261218Cl 変更前 (V2)
         (valuesDirty, sceneDataDirty, graphsDirty, replayBarDirty) = (true, true, true, true);
         form.UpdatePlan();
+        form.RefreshButtons(); // 261218Cl 追加 (I67-D D453): 保持の間隔の選択を直ちに止める (次の Tick を待たない)
     }
 
     /// <summary>261217Cl 追加: 一時停止・再開・加熱の要求 (受け付けたかは Snapshot の Commands で分かる)</summary>
@@ -347,7 +364,8 @@ internal sealed class MDViewerController : IDisposable
     /// <summary>261217Cl 追加: リセット (停止を要求し、終わったら表示を初期の配置に戻す。終わりはタイマーで確かめる)。実験が無くても表示の失敗の状態は解除する</summary>
     public void Reset()
     {
-        if (stopping is not null) return;
+        //if (stopping is not null) return; // 261218Cl 変更前 (V3a)
+        if (stopping is not null || saving.State != FileOperation.Idle) return; // 261218Cl 変更 (V3a、D414): 保存の間はリセットしない
         if (session is null)
         {
             if (displayError is null) return;
@@ -560,6 +578,9 @@ internal sealed class MDViewerController : IDisposable
         busy = true;
         try
         {
+            // 261218Cl 追加 (V3a、D415): 保存の進み具合 (書き手のスレッドの値を読む。替わったときだけ出す)
+            var progressText = SandboxSaveText.Progress(saving.State, saving.Progress, saving.FrameCount);
+            if (progressText != saveProgress) form.ShowSaveProgress(saveProgress = progressText);
             if (stopping is not null)
             {
                 if (!stopping.Stop(TimeSpan.Zero)) return;
@@ -1054,6 +1075,142 @@ internal sealed class MDViewerController : IDisposable
     //}
     #endregion
 
+    #region 保存 (261218Cl 追加 V3a、設計書 §8.15、codex2 I62-D D413〜D415・I62-P P381)
+    /// <summary>261218Cl 追加 (V3a): 次の開始で使う配置の保持の間隔 (実験の間は替えない。窓の選択は実験が無いときだけ)</summary>
+    public void SetConfigurationStride(int steps)
+    {
+        if (steps is not (50 or 20)) throw new ArgumentOutOfRangeException(nameof(steps), steps, "The stored-frame interval is 50 or 20 steps.");
+        if (Source != SandboxSource.Ready) return; // 261218Cl 追加 (I67-D D453): 実験の間は替えない (釦の更新の前の操作も)
+        ConfigurationStride = steps;
+    }
+
+    /// <summary>261218Cl 追加 (V3a): いまの実験を run.extxyz と run.extxyz.json に保存する (同時に 1 件)。
+    /// ダイアログを開く前に Snapshot を 1 回だけ写して中身を決め (D413)、名前を選んで確認した後に背景で書く (計算・加熱・延長は続けてよい。UI のスレッドで待たない)。
+    /// 終わったら結果を示す。取り消しの要求の後でも公開を終えたら成功、失敗と取り消しでは残った可能性のあるパスを示して消さない (D414)。
+    /// 261218Cl 変更 (I67-D D449): どの段で例外が出ても状態を戻す (選んでいる間なら Abandon、書き始めたら背景の終わりを待って必ず 1 回 Finish、閉じる保留は finally で)。
+    /// 結果の表示の失敗は保存の失敗として扱わない。この Task は例外を出さない</summary>
+    public async Task SaveAsync()
+    {
+        if (disposed || session is null || !saving.TryChoose()) return;
+        var close = false;
+        try
+        {
+            TrajectoryExportLayout layout;
+            string? path;
+            try
+            {
+                layout = TrajectoryExportLayout.Create(TrajectoryExportSource.Capture(session));
+                if (layout.EmptyReason != TrajectoryEmptyReason.None)
+                {
+                    form.ShowSaveOutcome($"There is no frame to save ({layout.EmptyReason}).", false);
+                    return;
+                }
+                path = form.ChooseSavePath(SandboxSaveText.Summary(layout));
+            }
+            catch (Exception e)
+            {
+                if (!disposed) form.ShowSaveOutcome($"The save could not be prepared: {e.Message}", false);
+                return;
+            }
+            if (path is null || disposed) return;
+            var progress = new TrajectoryExportProgress();
+            var cancellation = saving.Begin(progress, layout.FrameCount);
+            (TrajectoryExportPublished? published, Exception? error) = (null, null);
+            try // Begin の後は、背景を起こせなかったときも含めて必ず 1 回 Finish (I68-D D457)
+            {
+                var task = Task.Run(() => TrajectoryExportFiles.Publish(layout, path, path + ".json", cancellation: cancellation, progress: progress));
+                try
+                {
+                    form.RefreshButtons();
+                }
+                catch (Exception e)
+                {
+                    Debug.WriteLine($"MD Sandbox: the buttons could not be refreshed while saving: {e}");
+                }
+                published = await task;
+            }
+            catch (Exception e)
+            {
+                error = e;
+            }
+            finally
+            {
+                close = saving.Finish();
+            }
+            if (disposed || form.IsDisposed) return;
+            var (text, saved) = SandboxSaveText.Outcome(published, error);
+            // 閉じるのを保留していたら、ただの取り消し (残った可能性のあるパスが無い) は黙って閉じる。ほかは結果を示してから閉じる
+            if (!close || saved || error is not OperationCanceledException || error.Data[TrajectoryExportFiles.LeftPathsKey] is string[] { Length: > 0 })
+                form.ShowSaveOutcome(text, saved);
+        }
+        catch (Exception e)
+        {
+            Debug.WriteLine($"MD Sandbox: the save could not report its result: {e}");
+        }
+        finally
+        {
+            saving.Abandon(); // 選んでいる間に抜けたときだけ Idle に戻す (書いている間・終えた後は何もしない)
+            try
+            {
+                if (!disposed && !form.IsDisposed) form.RefreshButtons();
+            }
+            catch (Exception e)
+            {
+                Debug.WriteLine($"MD Sandbox: the buttons could not be refreshed after saving: {e}");
+            }
+            var owner = closeAfterSave;
+            if (close)
+            {
+                closeAfterSave = null;
+                if (owner is { IsDisposed: false, Disposing: false, IsHandleCreated: true })
+                {
+                    try
+                    {
+                        owner.BeginInvoke(() =>
+                        {
+                            try
+                            {
+                                if (!owner.IsDisposed) owner.Close(); // 予約の後に閉じられていたら何もしない (I68-D D459)
+                            }
+                            catch (Exception e)
+                            {
+                                Debug.WriteLine($"MD Sandbox: the main window could not be closed after saving: {e}");
+                            }
+                        });
+                    }
+                    catch (Exception e)
+                    {
+                        Debug.WriteLine($"MD Sandbox: the main window could not be closed after saving: {e}");
+                    }
+                }
+            }
+        }
+    }
+
+    /// <summary>261218Cl 追加 (V3a): 保存の取り消しを要求する (終わりは Save が示す)</summary>
+    public void CancelSave()
+    {
+        if (saving.Cancel()) form.RefreshButtons();
+    }
+
+    /// <summary>261218Cl 追加 (V3a、D414): 主画面を閉じる操作。保存の間なら取り消しを要求し、閉じるのを保留して true (保存が終わったら main を閉じ直す)。
+    /// ほかは false (そのまま閉じてよい)</summary>
+    public bool HoldClose(Form main)
+    {
+        if (disposed || !saving.HoldClose()) return false;
+        closeAfterSave = main;
+        try
+        {
+            form.RefreshButtons();
+        }
+        catch (Exception e) // 釦の更新の失敗で保留の判定を壊さない (I68-D D458)
+        {
+            Debug.WriteLine($"MD Sandbox: the buttons could not be refreshed while holding the close: {e}");
+        }
+        return true;
+    }
+    #endregion
+
     #region 再生の操作 (261218Cl 追加 V2、D376・D379・P328。261218Cl 変更 (D364、I65-D D432〜D436): 判定は ReplayState に。GL の可否は操作のたびに渡す)
     /// <summary>261218Cl 追加: 再生と一時停止の切り替え</summary>
     public void ReplayPlayPause()
@@ -1215,6 +1372,7 @@ internal sealed class MDViewerController : IDisposable
     {
         if (disposed) return;
         disposed = true;
+        saving.Cancel(); // 261218Cl 追加 (V3a): 閉じるのを保留しない終了 (Windows の終了など) では取り消しだけ要求する (背景のスレッドなのでプロセスの終了は妨げない)
         timer.Stop();
         timer.Dispose();
         foreach (var s in new[] { session, stopping })

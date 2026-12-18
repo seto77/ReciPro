@@ -483,6 +483,7 @@ public partial class TrajectoryExportTests
         public string? Fail { get; init; }
         public bool FailDelete { get; init; }
         public Action<string>? OnCreate { get; init; }
+        public Action<string>? OnClosed { get; init; } // 261218Cl 追加 (I67-D D454): 閉じた直後 (Flush・Dispose が成功した後)
         public List<string> Deleted { get; } = [];
         public List<string> CreatedPaths { get; } = [];
         public Action<string, string>? BeforeMove { get; init; }
@@ -494,7 +495,8 @@ public partial class TrajectoryExportTests
         /// <summary>Fail はコンマで区切って複数を指定できる (例: "write:json,dispose:json")</summary>
         bool Fails(string what) => Fail?.Split(',').Contains(what) == true;
 
-        static string Kind(string path) => Path.GetFileName(path).Contains(".extxyz") ? "extxyz" : "json";
+        //static string Kind(string path) => Path.GetFileName(path).Contains(".extxyz") ? "extxyz" : "json"; // 261218Cl 変更前 (I67-D D455: 実際の名前 run.extxyz.json を extxyz と見ていた)
+        static string Kind(string path) => Path.GetFileName(path).Contains(".json") ? "json" : "extxyz";
 
         public override Stream CreateNew(string path)
         {
@@ -554,6 +556,7 @@ public partial class TrajectoryExportTests
                 if (!disposing) return;
                 inner.Dispose();
                 if (owner.Fails("dispose:" + kind)) throw new IOException("Injected dispose failure.");
+                owner.OnClosed?.Invoke(kind); // 261218Cl 追加 (I67-D D454)
             }
         }
     }

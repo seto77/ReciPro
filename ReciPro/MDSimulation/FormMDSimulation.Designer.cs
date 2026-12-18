@@ -39,6 +39,11 @@
             checkBoxEstimates = new System.Windows.Forms.CheckBox();
             labelReflections = new System.Windows.Forms.Label();
             comboBoxReflections = new System.Windows.Forms.ComboBox();
+            labelStride = new System.Windows.Forms.Label();
+            comboBoxStride = new System.Windows.Forms.ComboBox();
+            buttonSave = new System.Windows.Forms.Button();
+            buttonCancelSave = new System.Windows.Forms.Button();
+            labelSave = new System.Windows.Forms.Label();
             labelPlan = new System.Windows.Forms.Label();
             labelStatus = new System.Windows.Forms.Label();
             labelValues = new System.Windows.Forms.Label();
@@ -66,11 +71,17 @@
             flowLayoutPanelButtons.Controls.Add(labelReflections);
             flowLayoutPanelButtons.Controls.Add(comboBoxReflections);
             flowLayoutPanelButtons.Controls.Add(checkBoxEstimates);
+            flowLayoutPanelButtons.Controls.Add(labelStride);
+            flowLayoutPanelButtons.Controls.Add(comboBoxStride);
+            flowLayoutPanelButtons.Controls.Add(buttonSave);
+            flowLayoutPanelButtons.Controls.Add(buttonCancelSave);
+            flowLayoutPanelButtons.Controls.Add(labelSave);
             flowLayoutPanelButtons.Dock = System.Windows.Forms.DockStyle.Top;
             flowLayoutPanelButtons.Location = new System.Drawing.Point(0, 0);
             flowLayoutPanelButtons.Name = "flowLayoutPanelButtons";
             flowLayoutPanelButtons.Padding = new System.Windows.Forms.Padding(4);
-            flowLayoutPanelButtons.Size = new System.Drawing.Size(1104, 39);
+            flowLayoutPanelButtons.SetFlowBreak(checkBoxEstimates, true);
+            flowLayoutPanelButtons.Size = new System.Drawing.Size(1104, 68);
             flowLayoutPanelButtons.TabIndex = 0;
             //
             // buttonStart
@@ -190,6 +201,51 @@
             comboBoxReflections.TabIndex = 9;
             comboBoxReflections.SelectedIndexChanged += comboBoxReflections_SelectedIndexChanged;
             //
+            // labelStride (261218Cl 追加 V3a、I62-D D421・P380: 保持する配置の間隔。開始の時点で固定)
+            //
+            labelStride.Anchor = System.Windows.Forms.AnchorStyles.Left;
+            labelStride.AutoSize = true;
+            labelStride.Margin = new System.Windows.Forms.Padding(3, 0, 0, 0);
+            labelStride.Name = "labelStride";
+            labelStride.TabIndex = 12;
+            labelStride.Text = "Stored frames";
+            //
+            // comboBoxStride (261218Cl 追加 V3a)
+            //
+            comboBoxStride.DropDownStyle = System.Windows.Forms.ComboBoxStyle.DropDownList;
+            comboBoxStride.FormattingEnabled = true;
+            comboBoxStride.Items.AddRange(new object[] { "Every 50 steps", "Every 20 steps (finer replay, more memory)" });
+            comboBoxStride.Name = "comboBoxStride";
+            comboBoxStride.Size = new System.Drawing.Size(270, 23);
+            comboBoxStride.TabIndex = 13;
+            comboBoxStride.SelectedIndexChanged += comboBoxStride_SelectedIndexChanged;
+            //
+            // buttonSave (261218Cl 追加 V3a、I62-D D413・D414: run.extxyz と run.extxyz.json を書く)
+            //
+            buttonSave.AutoSize = true;
+            buttonSave.Margin = new System.Windows.Forms.Padding(12, 3, 3, 3);
+            buttonSave.Name = "buttonSave";
+            buttonSave.TabIndex = 14;
+            buttonSave.Text = "Save run...";
+            buttonSave.UseVisualStyleBackColor = true;
+            buttonSave.Click += buttonSave_Click;
+            //
+            // buttonCancelSave (261218Cl 追加 V3a)
+            //
+            buttonCancelSave.AutoSize = true;
+            buttonCancelSave.Name = "buttonCancelSave";
+            buttonCancelSave.TabIndex = 15;
+            buttonCancelSave.Text = "Cancel save";
+            buttonCancelSave.UseVisualStyleBackColor = true;
+            buttonCancelSave.Click += buttonCancelSave_Click;
+            //
+            // labelSave (261218Cl 追加 V3a、I62-D D415: 保存の進み具合)
+            //
+            labelSave.Anchor = System.Windows.Forms.AnchorStyles.Left;
+            labelSave.AutoSize = true;
+            labelSave.Name = "labelSave";
+            labelSave.TabIndex = 16;
+            //
             // labelPlan
             //
             labelPlan.AutoSize = true;
@@ -304,6 +360,11 @@
         private System.Windows.Forms.CheckBox checkBoxEstimates;
         private System.Windows.Forms.Label labelReflections;
         private System.Windows.Forms.ComboBox comboBoxReflections;
+        private System.Windows.Forms.Label labelStride; // 261218Cl 追加 (V3a)
+        private System.Windows.Forms.ComboBox comboBoxStride; // 261218Cl 追加 (V3a)
+        private System.Windows.Forms.Button buttonSave; // 261218Cl 追加 (V3a)
+        private System.Windows.Forms.Button buttonCancelSave; // 261218Cl 追加 (V3a)
+        private System.Windows.Forms.Label labelSave; // 261218Cl 追加 (V3a)
         private System.Windows.Forms.Label labelPlan;
         private System.Windows.Forms.Label labelStatus;
         private System.Windows.Forms.Label labelValues;

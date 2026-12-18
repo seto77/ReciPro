@@ -247,6 +247,10 @@ public partial class TrajectoryExportTests // 261217Cl 変更 (A2a-2): 付属 JS
         var read = Read(Write(TrajectoryExportLayout.Create(source, exportId: ExportA)).Bytes);
         Assert.Equal(Enumerable.Range(0, 10).Select(z => (long)z), read.Frames.Select(z => z.Configuration.Step));
         Assert.Equal([5L], read.Frames.Where(z => z.Thermodynamics is not null).Select(z => z.Configuration.Step));
+        // 261218Cl 追加 (I67-D D451): 保存の確認は上限 (歩 9) を「写した」歩とし、観測した歩 10 を別に添える
+        var ps = plan.TimeStepFs / 1000;
+        Assert.StartsWith(FormattableString.Invariant($"Captured through step 9 ({9 * ps:F2} ps); the last saved frame is at step 9 ({9 * ps:F2} ps). The simulation was observed through step 10.\r\n10 frames:\r\n  initial configuration: 1\r\n  low-T equilibration: 9 (every 1 steps)\r\n"),
+            ReciPro.Atomistics.Presentation.SandboxSaveText.Summary(TrajectoryExportLayout.Create(source, exportId: ExportA)));
     }
 
     /// <summary>I48-D D272 (ExportFreezesSnapshotAcrossThinning): 歩 71 で捕捉した入力は、その後の歩 72 の間引きで変わらない (低温の統計は世代 0 の 64 枚)。歩 81 で捕捉し直すと世代 1 (間隔 2)</summary>

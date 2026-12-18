@@ -5,6 +5,35 @@ namespace ReciPro.Atomistics.Export;
 /// <summary>261217Cl 追加 (A2a-2): 公開した 2 つのファイル (完全なパス)・extxyz の書き出しの結果・JSON のバイト数・作成の時刻 (UTC)</summary>
 internal sealed record TrajectoryExportPublished(string ExtxyzPath, string ManifestPath, ExtxyzWriteResult Extxyz, long ManifestBytes, DateTime CreatedUtc);
 
+/// <summary>261218Cl 追加 (V3a、codex2 I62-D D415): 保存の段階 (Writing = extxyz を書く・Manifest = 付属 JSON を書く・Publishing = 2 つの名前を変える・Done = 公開を終えた)</summary>
+internal enum TrajectoryExportStage
+{
+    Writing,
+    Manifest,
+    Publishing,
+    Done,
+}
+
+/// <summary>261218Cl 追加 (V3a、codex2 I62-D D415): 保存の進み具合 (書き手のスレッドが書き、窓のタイマーが読む。どのスレッドからも読める)。
+/// Frames は書き終えたフレームの数 (extxyz の書き手が 1 枚ごとに上げる)、Stage は段階。失敗・取り消しでは最後の値のまま (結果は Publish の例外で分かる)</summary>
+internal sealed class TrajectoryExportProgress
+{
+    long frames;
+    int stage;
+
+    /// <summary>261218Cl 追加</summary>
+    public long Frames => Interlocked.Read(ref frames);
+
+    /// <summary>261218Cl 追加</summary>
+    public TrajectoryExportStage Stage => (TrajectoryExportStage)Volatile.Read(ref stage);
+
+    /// <summary>261218Cl 追加: 書き終えたフレームの数を知らせる</summary>
+    internal void ReportFrames(long count) => Interlocked.Exchange(ref frames, count);
+
+    /// <summary>261218Cl 追加: 段階を知らせる</summary>
+    internal void Enter(TrajectoryExportStage value) => Volatile.Write(ref stage, (int)value);
+}
+
 /// <summary>261217Cl 追加 (A2a-2): 公開が使うファイルの操作 (試験は派生して失敗を差し込む)。既定は実際のファイル</summary>
 internal class TrajectoryFileOperations
 {
@@ -61,9 +90,11 @@ internal static class TrajectoryExportFiles
     public const string LeftPathsKey = "ReciPro.Atomistics.Export.LeftPaths";
 
     /// <summary>261217Cl 追加: layout を extxyzPath と manifestPath (違うパス) に公開する。createdUtc は JSON の作成の時刻 (null なら書き終えた時の UTC)。
-    /// files は試験が失敗を差し込むため (null なら実際のファイル)</summary>
+    /// files は試験が失敗を差し込むため (null なら実際のファイル)。261218Cl 追加 (V3a、I62-D D415): progress に書いたフレームの数と段階を知らせる (null なら知らせない)</summary>
+    //public static TrajectoryExportPublished Publish(TrajectoryExportLayout layout, string extxyzPath, string manifestPath, DateTimeOffset? createdUtc = null,
+    //    CancellationToken cancellation = default, TrajectoryFileOperations? files = null) // 261218Cl 変更前 (V3a)
     public static TrajectoryExportPublished Publish(TrajectoryExportLayout layout, string extxyzPath, string manifestPath, DateTimeOffset? createdUtc = null,
-        CancellationToken cancellation = default, TrajectoryFileOperations? files = null)
+        CancellationToken cancellation = default, TrajectoryFileOperations? files = null, TrajectoryExportProgress? progress = null)
     {
         ArgumentNullException.ThrowIfNull(layout);
         ArgumentException.ThrowIfNullOrEmpty(extxyzPath);
@@ -85,7 +116,10 @@ internal static class TrajectoryExportFiles
         try
         {
             var extxyzTemporary = Temporary(extxyz);
-            result = WriteFile(files, extxyzTemporary, temporary, s => ExtxyzWriter.Write(s, layout, cancellation));
+            //result = WriteFile(files, extxyzTemporary, temporary, s => ExtxyzWriter.Write(s, layout, cancellation)); // 261218Cl 変更前 (V3a)
+            progress?.Enter(TrajectoryExportStage.Writing);
+            result = WriteFile(files, extxyzTemporary, temporary, s => ExtxyzWriter.Write(s, layout, cancellation, progress));
+            progress?.Enter(TrajectoryExportStage.Manifest);
             var created = (createdUtc ?? DateTimeOffset.UtcNow).UtcDateTime;
             var manifestTemporary = Temporary(manifest);
             var extxyzResult = result;
@@ -93,11 +127,13 @@ internal static class TrajectoryExportFiles
             var manifestBytes = WriteFile(files, manifestTemporary, temporary, s => TrajectoryManifestWriter.Write(s, layout, extxyzResult, created, Path.GetFileName(extxyz), cancellation));
             var published = new TrajectoryExportPublished(extxyz, manifest, result, manifestBytes, created); // 261217Cl 追加 (I51-D D295): 確定の後に確保しない
             cancellation.ThrowIfCancellationRequested();
+            progress?.Enter(TrajectoryExportStage.Publishing); // 261218Cl 追加 (V3a): ここから先は取り消しを見ない
             files.Move(extxyzTemporary, extxyz);
             temporary.Remove(extxyzTemporary);
             publishedExtxyz = extxyz;
             files.Move(manifestTemporary, manifest);
             temporary.Remove(manifestTemporary);
+            progress?.Enter(TrajectoryExportStage.Done); // 261218Cl 追加 (V3a)
             //return new TrajectoryExportPublished(extxyz, manifest, result, manifestBytes, created); // 261217Cl 変更前 (I51)
             return published;
         }

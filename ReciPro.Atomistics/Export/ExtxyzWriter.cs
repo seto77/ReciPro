@@ -49,8 +49,10 @@ internal static class ExtxyzWriter
     public const string InitialSegmentName = "initial";
 
     /// <summary>261217Cl 追加: layout の全フレームを output へ書く (output は閉じない)。フレームが無ければ (<see cref="TrajectoryExportLayout.EmptyReason"/>) 何も書かずに InvalidOperationException。
-    /// 取り消しは OperationCanceledException (それまでに書いたバイトは output に残る)</summary>
-    public static ExtxyzWriteResult Write(Stream output, TrajectoryExportLayout layout, CancellationToken cancellation = default)
+    /// 取り消しは OperationCanceledException (それまでに書いたバイトは output に残る)。
+    /// 261218Cl 追加 (V3a、I62-D D415): progress に 1 枚書くごとに書き終えたフレームの数を知らせる (null なら知らせない。バッファに残る分も書き終えたと数える)</summary>
+    //public static ExtxyzWriteResult Write(Stream output, TrajectoryExportLayout layout, CancellationToken cancellation = default) // 261218Cl 変更前 (V3a)
+    public static ExtxyzWriteResult Write(Stream output, TrajectoryExportLayout layout, CancellationToken cancellation = default, TrajectoryExportProgress? progress = null)
     {
         ArgumentNullException.ThrowIfNull(output);
         ArgumentNullException.ThrowIfNull(layout);
@@ -74,7 +76,12 @@ internal static class ExtxyzWriter
         using var sink = new AsciiSink(output, cancellation);
         var common = new FrameText(source.RunId, layout.ExportId, layout.FrameCount, properties, plan.TimeStepFs, layout.Species, layout.WritesMasses, layout.MassU);
         long index = 0;
-        if (layout.IncludesInitial) WriteFrame(sink, common, source.InitialConfiguration!, index++, null, null, cancellation);
+        //if (layout.IncludesInitial) WriteFrame(sink, common, source.InitialConfiguration!, index++, null, null, cancellation); // 261218Cl 変更前 (V3a)
+        if (layout.IncludesInitial)
+        {
+            WriteFrame(sink, common, source.InitialConfiguration!, index++, null, null, cancellation);
+            progress?.ReportFrames(index);
+        }
         var thermodynamic = source.Thermodynamic;
         long cursor = 0;
         foreach (var v in layout.Windows)
@@ -90,6 +97,7 @@ internal static class ExtxyzWriter
                 if (cursor < thermodynamic.Count && thermodynamic[cursor] is { } t && t.Sample.Step == frame.Step && t.Segment == v.Segment && t.SegmentBaseStep == v.BaseStep)
                     sample = t.Sample;
                 WriteFrame(sink, common, frame, index++, segment, sample, cancellation);
+                progress?.ReportFrames(index); // 261218Cl 追加 (V3a)
             }
         }
         var (bytes, hash) = sink.Complete();

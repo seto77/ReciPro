@@ -25,11 +25,15 @@ internal enum ExtendKind
 
 /// <summary>261218Cl 追加 (D364、I65-D D438・D439): Sandbox の釦の有効・無効と延長の釦の種類 (WinForms に依らない純粋な判定)。
 /// 計算の操作は実験があって表示が止まっていないときだけ。加熱・延長は要求の結果を待つ間 (requestHeld) は止める (一時停止・再開は止めない。D347)。
-/// Reset は実験がある間か、表示が止まったとき (停止を待つ間も押せる。再入は Controller が拒む)。File (V3b) では計算の釦をすべて止める</summary>
-internal readonly record struct SandboxButtons(bool Start, bool Pause, bool Resume, bool Heat, bool Extend, bool Reset, ExtendKind ExtendKind)
+/// Reset は実験がある間か、表示が止まったとき (停止を待つ間も押せる。再入は Controller が拒む)。File (V3b) では計算の釦をすべて止める。
+/// 261218Cl 追加 (V3a、I62-D D414): 保存 (Save) は実験があってファイルの操作が無いとき (表示が止まっていても保存はできる)、保存の取り消し (CancelSave) は書いている間 (取り消しの要求の後は押せない)、
+/// 保持の間隔 (Stride) は実験が無いときだけ (開始の時点で固定)。保存の間 (Idle 以外) は Reset を止める (計算・加熱・延長は続けてよい)</summary>
+//internal readonly record struct SandboxButtons(bool Start, bool Pause, bool Resume, bool Heat, bool Extend, bool Reset, ExtendKind ExtendKind) // 261218Cl 変更前 (V3a)
+internal readonly record struct SandboxButtons(bool Start, bool Pause, bool Resume, bool Heat, bool Extend, bool Reset, ExtendKind ExtendKind, bool Save, bool CancelSave, bool Stride)
 {
-    /// <summary>261218Cl 追加</summary>
-    public static SandboxButtons From(SandboxSource source, SessionSnapshot? snapshot, bool displayFailed, bool requestHeld)
+    /// <summary>261218Cl 追加。261218Cl 変更 (V3a): file はファイルの操作</summary>
+    //public static SandboxButtons From(SandboxSource source, SessionSnapshot? snapshot, bool displayFailed, bool requestHeld) // 261218Cl 変更前 (V3a)
+    public static SandboxButtons From(SandboxSource source, SessionSnapshot? snapshot, bool displayFailed, bool requestHeld, FileOperation file = FileOperation.Idle)
     {
         var has = source == SandboxSource.Experiment && !displayFailed;
         var state = snapshot?.State;
@@ -48,7 +52,11 @@ internal readonly record struct SandboxButtons(bool Start, bool Pause, bool Resu
             Resume: has && state == SessionState.Paused,
             Heat: has && !requestHeld && state is SessionState.Waiting or SessionState.Paused && phase == HeatingPhase.AwaitingHeating, // Faulted では押せない (D327・P279)
             Extend: has && !requestHeld && state is SessionState.Running or SessionState.Paused or SessionState.Waiting && kind != ExtendKind.Generic,
-            Reset: source == SandboxSource.Experiment || displayFailed,
-            ExtendKind: kind);
+            //Reset: source == SandboxSource.Experiment || displayFailed, // 261218Cl 変更前 (V3a)
+            Reset: (source == SandboxSource.Experiment || displayFailed) && file == FileOperation.Idle,
+            ExtendKind: kind,
+            Save: source == SandboxSource.Experiment && file == FileOperation.Idle,
+            CancelSave: file == FileOperation.Saving,
+            Stride: source == SandboxSource.Ready);
     }
 }
