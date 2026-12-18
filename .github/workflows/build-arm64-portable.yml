@@ -191,7 +191,9 @@ jobs:
           "ReciPro.exe size: {0:f1} MB" -f ($exeSize / 1MB)
           if ($exeSize -lt 150MB) { throw "ReciPro.exe is too small ($([math]::Round($exeSize/1MB)) MB) - single-file self-contained bundling did not happen?" }
           $exeText = [Text.Encoding]::ASCII.GetString([IO.File]::ReadAllBytes($exePath))
-          foreach ($n in @("libxrl-11.dll", "glfw3.dll", "ReciPro.resources.dll")) {
+          # foreach ($n in @("libxrl-11.dll", "glfw3.dll", "ReciPro.resources.dll")) { # 261218Cl 変更前
+          # 261218Cl 変更: 共有の MCP の基盤 (Crystallography.Mcp submodule) とその依存・日本語のサテライトも同梱されているか
+          foreach ($n in @("libxrl-11.dll", "glfw3.dll", "ReciPro.resources.dll", "Crystallography.Mcp.dll", "ja/Crystallography.Mcp.resources.dll", "ModelContextProtocol.Core.dll", "Microsoft.Extensions.AI.Abstractions.dll", "Tomlyn.dll")) {
             if (-not $exeText.Contains($n)) { throw "Bundled file '$n' not found inside the single-file exe." }
             Write-Host "bundled: $n"
           }
@@ -284,7 +286,7 @@ jobs:
           if (-not (Test-Path "$s\libxrl-11.dll") -or -not (Test-Path "$s\glfw3.dll")) { throw "arm64 native deps (libxrl/glfw) missing" }
           # 261218Cl 追加: 共有の MCP の DLL (submodule Crystallography.Mcp) と各言語の DLL を名指しで確かめる (MSI は staging を丸ごと取り込むので、ここで欠ければ MSI からも欠ける)
           $mcpCultures = @('ja','de','fr','es','pt','it','ru','zh-Hans','zh-Hant','ko')
-          $missingMcp = @(@('Crystallography.Mcp.dll','ModelContextProtocol.Core.dll','Tomlyn.dll') + ($mcpCultures | ForEach-Object { "$_\Crystallography.Mcp.resources.dll" })) | Where-Object { -not (Test-Path "$s\$_") }
+          $missingMcp = @(@('Crystallography.Mcp.dll','ModelContextProtocol.Core.dll','Microsoft.Extensions.AI.Abstractions.dll','Tomlyn.dll') + ($mcpCultures | ForEach-Object { "$_\Crystallography.Mcp.resources.dll" })) | Where-Object { -not (Test-Path "$s\$_") }
           if ($missingMcp) { throw "MCP files missing from staging: $($missingMcp -join ', ')" }
           function Get-PEMachine([string]$path) {
             $b = [IO.File]::ReadAllBytes($path)

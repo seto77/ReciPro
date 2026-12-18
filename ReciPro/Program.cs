@@ -66,7 +66,7 @@ internal static class Program
             // using var setup = new FormMcpSetup(); // 261218Cl 変更前 (2 行)
             // setup.RefreshClients();
             using var setup = new global::Crystallography.Mcp.Setup.FormMcpSetup(); // 261218Cl 変更: 登録の窓は Crystallography.Mcp へ移した
-            setup.RefreshClients(Mcp.ReciProMcp.Registration);
+            setup.RefreshClients(Mcp.ReciProMcp.Registration());
             Application.Run(setup);
             return;
         }

@@ -49,7 +49,8 @@ internal static class ReciProMcp
     ];
 
     /// <summary>261218Cl 移動: by_origin でも文面をそのまま返してよい ReciPro 固有の注記 (旧 InputImport.plainNoteCodes の一部。共通の符号は Disclosure)</summary>
-    static readonly string[] plainNoteCodes = ["NO_SCHERZER_DEFOCUS"];
+    // static readonly string[] plainNoteCodes = ["NO_SCHERZER_DEFOCUS"]; // 261218Cl 変更前
+    static readonly string[] plainNoteCodes = ["NO_SCHERZER_DEFOCUS", "ZONE_CONVERTED", "ARGUMENT_IGNORED"]; // 261218Cl 変更 (codex2 査読 a5): SAED だけが出す 2 つも共通側から移した
 
     /// <summary>261218Cl 移動: by_origin で定型の文に替える ReciPro 固有の注記 (旧 InputImport.genericNotes の一部。共通の符号は Disclosure)</summary>
     static readonly Dictionary<string, (string En, string Ja)> genericNotes = new()
@@ -78,6 +79,6 @@ internal static class ReciProMcp
     public static void Initialize() => McpApplication.Initialize(Create());
 
     /// <summary>261218Cl 追加: 登録の窓 (FormMcpSetup) の設定。MCP の道具の表は作らない</summary>
-    public static McpRegistration Registration => new("recipro", "ReciPro", "ReciPro.exe", ["AMCSD.cdb4"],
+    public static McpRegistration Registration() => new("recipro", "ReciPro", "ReciPro.exe", ["AMCSD.cdb4"],
         FormMain.IsPortable, FormMain.HelpBaseUrl() + "20-macro/4-ai-mcp/");
 }

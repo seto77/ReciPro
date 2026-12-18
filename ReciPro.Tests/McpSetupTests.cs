@@ -341,6 +341,55 @@ public sealed class McpSetupTests : IDisposable
         return null;
     }
 
+    // 261218Cl 追加 (codex2 査読 a5): 2 つのアプリ (ReciPro と PDIndexer を模したもの) が同じ設定ファイルに登録しても、
+    // 一方の追加・移動・解除がもう一方の登録を壊さない。同じ原本から作った 2 つの計画は、先に書いた方の後では拒まれる
+    [Theory]
+    [InlineData(0, ".claude.json", "{\"projects\":{}}")]
+    [InlineData(1, ".codex/config.toml", "# keep\n[mcp_servers.other]\ncommand='other'\n")]
+    [InlineData(2, "AppData/Roaming/Claude/claude_desktop_config.json", "{}")]
+    public void TwoApplicationsShareOneFile(int id, string relative, string value)
+    {
+        var client = (Client)id;
+        var file = Fixture(relative, value);
+        var home = root.FullName;
+        var pdi = new McpRegistration("pdindexer", "PDIndexer", "PDIndexer.exe", []);
+        // 一時フォルダーの外 (exe のフォルダーの隣) に、偽の PDIndexer.exe を 2 か所置く (CanRegister は一時フォルダーの中を拒む)
+        var dir = Path.Combine(Path.GetDirectoryName(Path.GetDirectoryName(exe)), "pdindexer_setup_" + Guid.NewGuid().ToString("N"));
+        string pdiA = Path.Combine(dir, "a", "PDIndexer.exe"), pdiB = Path.Combine(dir, "b", "PDIndexer.exe");
+        try
+        {
+            foreach (var p in new[] { pdiA, pdiB }) { Directory.CreateDirectory(Path.GetDirectoryName(p)); File.WriteAllBytes(p, []); }
+            void State(McpRegistration app, string path, SetupState expected) => Assert.Equal(expected, McpSetup.Plan(app, client, path, home: home).State);
+            // 控えの名前は秒単位で、同じ秒の 2 回目は既存の控えを守って拒む。Lifecycle と同じく適用ごとに控えを消す
+            bool Apply(SetupPlan plan) { bool ok = McpSetup.Apply(plan, out var backup, home); if (backup != null) File.Delete(backup); return ok; }
+
+            Assert.True(Apply(McpSetup.Plan(App, client, exe, home: home)));
+            Assert.True(Apply(McpSetup.Plan(pdi, client, pdiA, home: home)));
+            State(App, exe, SetupState.Registered);
+            State(pdi, pdiA, SetupState.Registered);
+
+            var move = McpSetup.Plan(pdi, client, pdiB, home: home);
+            Assert.Equal(SetupState.Update, move.State);
+            Assert.Equal(pdiA, move.Current);
+            Assert.True(Apply(move));
+            State(App, exe, SetupState.Registered);
+            State(pdi, pdiB, SetupState.Registered);
+
+            Assert.True(Apply(McpSetup.Plan(pdi, client, pdiB, true, home)));
+            State(App, exe, SetupState.Registered);
+            State(pdi, pdiB, SetupState.Add);
+
+            var addPdi = McpSetup.Plan(pdi, client, pdiA, home: home);
+            var removeReciPro = McpSetup.Plan(App, client, exe, true, home);
+            Assert.True(Apply(addPdi));
+            Assert.False(Apply(removeReciPro));
+            State(App, exe, SetupState.Registered);
+            State(pdi, pdiA, SetupState.Registered);
+            if (id == 1) Assert.Contains("# keep", File.ReadAllText(file));
+        }
+        finally { Directory.Delete(dir, true); }
+    }
+
     // 261213Ch 追加
     [Fact]
     public void AmbiguousOrMissing()

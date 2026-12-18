@@ -120,7 +120,7 @@ jobs:
           if ($missingSat) { throw "satellite assemblies missing for culture(s): $($missingSat -join ', ')" }
           # 261218Cl 追加: 共有の MCP の DLL (submodule Crystallography.Mcp) と各言語の DLL を名指しで確かめる (上の言語の検査は、そのフォルダに何かの .resources.dll があれば通る)
           $mcpCultures = @('ja','de','fr','es','pt','it','ru','zh-Hans','zh-Hant','ko')
-          $missingMcp = @(@('Crystallography.Mcp.dll','ModelContextProtocol.Core.dll','Tomlyn.dll') + ($mcpCultures | ForEach-Object { "$_\Crystallography.Mcp.resources.dll" })) | Where-Object { -not (Test-Path "$s\$_") }
+          $missingMcp = @(@('Crystallography.Mcp.dll','ModelContextProtocol.Core.dll','Microsoft.Extensions.AI.Abstractions.dll','Tomlyn.dll') + ($mcpCultures | ForEach-Object { "$_\Crystallography.Mcp.resources.dll" })) | Where-Object { -not (Test-Path "$s\$_") }
           if ($missingMcp) { throw "MCP files missing from staging: $($missingMcp -join ', ')" }
           Write-Host "x64 staging OK: $((Get-ChildItem $s -Recurse -File).Count) files"
 
@@ -157,7 +157,7 @@ jobs:
           if ($missingSat) { throw "satellite assemblies missing for culture(s): $($missingSat -join ', ')" }
           # 261218Cl 追加: 共有の MCP の DLL (submodule Crystallography.Mcp) と各言語の DLL を名指しで確かめる (上の言語の検査は、そのフォルダに何かの .resources.dll があれば通る)
           $mcpCultures = @('ja','de','fr','es','pt','it','ru','zh-Hans','zh-Hant','ko')
-          $missingMcp = @(@('Crystallography.Mcp.dll','ModelContextProtocol.Core.dll','Tomlyn.dll') + ($mcpCultures | ForEach-Object { "$_\Crystallography.Mcp.resources.dll" })) | Where-Object { -not (Test-Path "$s\$_") }
+          $missingMcp = @(@('Crystallography.Mcp.dll','ModelContextProtocol.Core.dll','Microsoft.Extensions.AI.Abstractions.dll','Tomlyn.dll') + ($mcpCultures | ForEach-Object { "$_\Crystallography.Mcp.resources.dll" })) | Where-Object { -not (Test-Path "$s\$_") }
           if ($missingMcp) { throw "MCP files missing from staging: $($missingMcp -join ', ')" }
           Write-Host "arm64 staging OK: $((Get-ChildItem $s -Recurse -File).Count) files"
 
@@ -275,7 +275,9 @@ jobs:
           if ($prods.Count -ne 1) { throw "expected exactly 1 product after upgrade (ARP must be replaced), got $($prods.Count): $($prods | ConvertTo-Json -Compress)" }
           if ($prods[0].Version -ne '${{ steps.version.outputs.test_product_version }}') { throw "upgraded version mismatch: $($prods[0].Version)" }
           Write-Host "upgraded: v$($prods[0].Version) $($prods[0].Code)"
-          foreach ($f in 'ReciPro.exe','Crystallography.Native.dll','Crystallography.Native.avx2.dll','Crystallography.Native.avx512.dll','initial.xml','AMCSD.cdb4','LICENSE.rtf','REQUIREMENT.rtf') {
+          # 261218Cl 変更: 共有の MCP の基盤 (Crystallography.Mcp) とその依存・日本語のサテライトも、インストール先まで届いたか
+          # foreach ($f in 'ReciPro.exe','Crystallography.Native.dll','Crystallography.Native.avx2.dll','Crystallography.Native.avx512.dll','initial.xml','AMCSD.cdb4','LICENSE.rtf','REQUIREMENT.rtf') { # 261218Cl 変更前
+          foreach ($f in 'ReciPro.exe','Crystallography.Native.dll','Crystallography.Native.avx2.dll','Crystallography.Native.avx512.dll','initial.xml','AMCSD.cdb4','LICENSE.rtf','REQUIREMENT.rtf','Crystallography.Mcp.dll','ja\Crystallography.Mcp.resources.dll','ModelContextProtocol.Core.dll','Microsoft.Extensions.AI.Abstractions.dll','Tomlyn.dll') {
             if (-not (Test-Path "$appDir\$f")) { throw "upgrade: $f missing in install dir" }
           }
           if (-not (Test-Path $desktopLnk)) { throw "upgrade: desktop shortcut missing" }
