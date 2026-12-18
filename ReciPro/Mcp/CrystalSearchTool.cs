@@ -2,6 +2,7 @@
 using System.Collections.Generic;
 using System.Globalization;
 using System.Linq;
+using System.Text; // 261218Cl 追加: GroupRuleText.Describe
 using System.Text.Json;
 using System.Text.Json.Nodes;
 using System.Threading;
@@ -13,14 +14,15 @@ namespace ReciPro.Mcp;
 /// 発端: 「炭酸塩鉱物は何個？」に、AI が自分で AMCSD を全件読む C# を書き始めた (12-17)。設計は codex2 と相談した
 /// (.project-guidance/reports/codex2_261217_mcp_search/)。元素の条件は化学式で、基は原子の座標で見る。結晶 ID は作らない (続けて計算するなら resolve_crystal に住所を渡す)。
 /// 対象は同梱の AMCSD だけ (利用者の CIF は含めない)。名前つきの基の判定の結果は接続の間だけ覚える (自由な指定は覚えない)。
-/// 絞り込みの順: 名前・空間群・元素 → 基 → モデル・温度・圧力 (除いた数は、基に合った記録の中で数える)</summary>
+/// 絞り込みの順: 名前・空間群・元素 → 基 → モデル・温度・圧力 (除いた数は、基に合った記録の中で数える)
+/// 261218Cl 変更: 検索の判定は核へ移った (Crystallography の CrystalSearch・CrystalGroupSearch)。基の判定の呼び名を CrystalSearch.X から CrystalGroupSearch.X に (中身は不変)</summary>
 internal static class CrystalSearchTool
 {
     const int MaxLimit = 500, MaxOffset = 1_000_000;
     static readonly string[] Systems = ["triclinic", "monoclinic", "orthorhombic", "tetragonal", "trigonal", "hexagonal", "cubic"];
     static readonly string[] Linkages = ["isolated", "linked"];
     static readonly string[] Networks = ["Si+Al", "Si"];
-    static readonly string[] Classes = [.. Enum.GetValues<SilicateClass>().Select(CrystalSearch.Name)];
+    static readonly string[] Classes = [.. Enum.GetValues<SilicateClass>().Select(CrystalGroupSearch.Name)];
     static readonly (string Name, int Max)[] ElementArgs = [("elements_all", 30), ("elements_any", 30), ("elements_none", 30), ("elements_only", 103)];
 
     /// <summary>名前つきの基の判定の表 (候補 = 原子の一覧に中心と配位子の元素を含むレコード、全件を 1 回で判定する)。SiO4 は網 (Si+Al / Si) ごとに別の表</summary>
@@ -53,9 +55,9 @@ internal static class CrystalSearchTool
                 "space_group": { "type": "integer", "minimum": 1, "maximum": 230 },
                 "crystal_system": { "type": "string", "enum": ["triclinic", "monoclinic", "orthorhombic", "tetragonal", "trigonal", "hexagonal", "cubic"] },
                 "group": {
-                  "description": "A structural group judged from the atomic coordinates. A name ({{string.Join(", ", CrystalSearch.Named.Select(r => r.Name))}}) uses a tested geometric rule; an object asks for a center atom with exactly count ligand atoms within max_distance_angstrom (none closer than min_distance_angstrom).",
+                  "description": "A structural group judged from the atomic coordinates. A name ({{string.Join(", ", CrystalGroupSearch.Named.Select(r => r.Name))}}) uses a tested geometric rule; an object asks for a center atom with exactly count ligand atoms within max_distance_angstrom (none closer than min_distance_angstrom).",
                   "oneOf": [
-                    { "type": "string", "enum": [{{string.Join(", ", CrystalSearch.Named.Select(r => $"\"{r.Name}\""))}}] },
+                    { "type": "string", "enum": [{{string.Join(", ", CrystalGroupSearch.Named.Select(r => $"\"{r.Name}\""))}}] },
                     { "type": "object",
                       "properties": {
                         "center": { "type": "string", "minLength": 1, "maxLength": 3 },
@@ -136,10 +138,10 @@ internal static class CrystalSearchTool
     static (GroupRule Rule, bool Named) ReadGroup(McpArgs args)
     {
         var v = args.Raw("group");
-        var names = string.Join(", ", CrystalSearch.Named.Select(r => r.Name));
+        var names = string.Join(", ", CrystalGroupSearch.Named.Select(r => r.Name));
         var expected = $"one of {names}, or an object {{center, ligand, count, max_distance_angstrom}}";
         if (v.ValueKind == JsonValueKind.String)
-            return CrystalSearch.FindNamed(v.GetString() ?? "") is { } named ? (named, true) : throw Bad("/group", expected, $"Unknown group '{v.GetString()}'.");
+            return CrystalGroupSearch.FindNamed(v.GetString() ?? "") is { } named ? (named, true) : throw Bad("/group", expected, $"Unknown group '{v.GetString()}'.");
         if (v.ValueKind != JsonValueKind.Object) throw Bad("/group", expected);
 
         string[] allowed = ["center", "ligand", "count", "max_distance_angstrom", "min_distance_angstrom"];
@@ -181,7 +183,7 @@ internal static class CrystalSearchTool
             catch (Exception e) when (e is not OperationCanceledException) { Console.Error.WriteLine($"[recipro-mcp] search_crystals: {key} could not be read: {e.Message}"); }
             (bool ok, GroupMatch? m) = (false, null);
             // 1 件の壊れた結晶で検索全体を誤りにしない (判定できなかった記録として数える。codex2 a5 §4)
-            try { if (crystal != null) (ok, m) = CrystalSearch.Evaluate(crystal, rule, connect, siliconOnly); }
+            try { if (crystal != null) (ok, m) = CrystalGroupSearch.Evaluate(crystal, rule, connect, siliconOnly); }
             catch (Exception e) when (e is not OperationCanceledException) { Console.Error.WriteLine($"[recipro-mcp] search_crystals: {key} could not be assessed: {e.Message}"); }
             if (!ok) unassessed.Add(key);
             else if (m is { } mm) matches[key] = mm;
@@ -320,9 +322,9 @@ internal static class CrystalSearchTool
         if (args.Has("silicate_class"))
         {
             var s = args.String("silicate_class", 1, 32).ToLowerInvariant();
-            silicate = Enum.GetValues<SilicateClass>().FirstOrDefault(c => CrystalSearch.Name(c) == s) is var c && CrystalSearch.Name(c) == s ? c
+            silicate = Enum.GetValues<SilicateClass>().FirstOrDefault(c => CrystalGroupSearch.Name(c) == s) is var c && CrystalGroupSearch.Name(c) == s ? c
                 : throw Bad("/silicate_class", "one of: " + string.Join(", ", Classes));
-            if (rule == null) (rule, named) = (CrystalSearch.FindNamed("SiO4"), true);
+            if (rule == null) (rule, named) = (CrystalGroupSearch.FindNamed("SiO4"), true);
             else if (rule.Name != "SiO4" || !named) throw Bad("/silicate_class", "group SiO4 (or no group)", "silicate_class applies to the group SiO4.");
         }
         string network = null;
@@ -330,7 +332,7 @@ internal static class CrystalSearchTool
         {
             var s = args.String("network", 1, 8);
             network = Networks.FirstOrDefault(n => n.Equals(s.Replace(" ", ""), StringComparison.OrdinalIgnoreCase)) ?? throw Bad("/network", "Si+Al or Si");
-            if (rule == null) (rule, named) = (CrystalSearch.FindNamed("SiO4"), true);
+            if (rule == null) (rule, named) = (CrystalGroupSearch.FindNamed("SiO4"), true);
             else if (rule.Name != "SiO4" || !named) throw Bad("/network", "group SiO4 (or no group)", "network applies to the group SiO4.");
         }
         if (rule is { Name: "SiO4" } && named) network ??= "Si+Al";
@@ -478,8 +480,8 @@ internal static class CrystalSearchTool
                 }
                 if (g.Silicate is { } sc)
                 {
-                    o["silicate_class"] = CrystalSearch.Name(sc);
-                    o["silicate_units"] = new JsonArray([.. g.Units.Select(u => (JsonNode)CrystalSearch.Name(u))]);
+                    o["silicate_class"] = CrystalGroupSearch.Name(sc);
+                    o["silicate_units"] = new JsonArray([.. g.Units.Select(u => (JsonNode)CrystalGroupSearch.Name(u))]);
                 }
                 if (g.UnmatchedSilicon > 0) o["unmatched_si_sites"] = g.UnmatchedSilicon;
                 if (g.Warnings != NetworkWarning.None)
@@ -513,7 +515,7 @@ internal static class CrystalSearchTool
             g["rule"] = rule.Describe(named);
             if (network != null) g["network"] = network;
             if (linkage != null) g["linkage"] = linkage;
-            if (silicate is { } sc) g["silicate_class"] = CrystalSearch.Name(sc);
+            if (silicate is { } sc) g["silicate_class"] = CrystalGroupSearch.Name(sc);
             result["group"] = g;
             result["partial_occupancy_only_records"] = partialOnly;
             if (unassessed > 0) result["unassessed_records"] = unassessed;
@@ -612,5 +614,22 @@ internal static class CrystalSearchTool
         if (items.Count > 0) text += $" Listed{(onePerName ? " (one per name)" : "")}: {offset + 1}–{offset + items.Count}. Pass a record to resolve_crystal for calculations.";
         else if (limit > 0 && offset >= listed.Count && listed.Count > 0) text += " The offset is past the last item.";
         return McpToolCatalog.Ok(result, text, notes);
+    }
+}
+
+/// <summary>261218Cl 移動: 基の規則の短い説明 (英語。MCP の注記に使う)。旧 GroupRule.Describe (ReciPro/Calculations/CrystalSearch.cs)。規則は核へ移したが、英文は MCP の側に置く。
+/// 名前つきの基は小数 2 桁、自由な指定は受けた値のまま</summary>
+internal static class GroupRuleText
+{
+    public static string Describe(this GroupRule r, bool named = true)
+    {
+        var inv = CultureInfo.InvariantCulture;
+        string f(double v) => named ? v.ToString("0.00", inv) : v.ToString("G", inv);
+        string c = AtomStatic.AtomicName(r.Center), l = AtomStatic.AtomicName(r.Ligand);
+        var sb = new StringBuilder($"exactly {r.Count} {l} within {f(r.Max)} Å of {c}");
+        if (r.Min > 0) sb.Append($", none closer than {f(r.Min)} Å");
+        if (r.Next > r.Max) sb.Append($", no further {l} within {f(r.Next)} Å");
+        if (r.AngleMin is { } a) sb.Append($", every {l}–{c}–{l} angle ≥ {a.ToString("0", inv)}°");
+        return sb.ToString();
     }
 }
