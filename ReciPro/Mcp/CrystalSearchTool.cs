@@ -28,6 +28,7 @@ internal static class CrystalSearchTool
     static readonly Dictionary<string, GroupTable> tables = [];
     static readonly object tableLock = new();
 
+    // 261218Cl 変更: Schema の any_axis_order の説明を「軸の並べ替えと反転 (反転した軸を挟む 2 つの角が 180° − 角)」に (旧: 角を 180° − 角に置き換えて)
     public static readonly McpToolEntry Tool = new(
         McpToolCatalog.MakeTool("search_crystals", "Search crystals",
             "Counts and lists records of the bundled AMCSD database (about 22,000 published crystal structures) that meet all the given conditions: " +
@@ -87,7 +88,7 @@ internal static class CrystalSearchTool
                     "volume": { "type": "number", "exclusiveMinimum": 0, "maximum": 1000000000 },
                     "length_tolerance_percent": { "type": "number", "minimum": 0, "maximum": 20, "default": 1, "description": "Relative tolerance of lengths (the volume uses three times this)." },
                     "angle_tolerance_deg": { "type": "number", "minimum": 0, "maximum": 30, "default": 1 },
-                    "any_axis_order": { "type": "boolean", "default": false, "description": "Also match with the axes permuted and angles replaced by 180° − angle (other settings of the same lattice); still not a reduced-cell comparison." }
+                    "any_axis_order": { "type": "boolean", "default": false, "description": "Also match with the axes permuted or reversed (other settings of the same lattice; reversing an axis turns the two angles at that axis into 180° − angle); still not a reduced-cell comparison." }
                   },
                   "additionalProperties": false },
                 "density_min": { "type": "number", "minimum": 0, "maximum": 30, "description": "Density range in g/cm³ (the density stated in the record)." },
@@ -582,7 +583,8 @@ internal static class CrystalSearchTool
         if (cell != null)
             notes.Add(new McpNote("CELL_SETTING",
                 "Lattice parameters are compared as stored in each record, in its own setting and with its own axis order" +
-                (cell.AnyOrder ? " (any_axis_order also tries permuted axes and 180° − angle)" : "") +
+                // (cell.AnyOrder ? " (any_axis_order also tries permuted axes and 180° − angle)" : "") + // 261218Cl 変更前
+                (cell.AnyOrder ? " (any_axis_order also tries permuted and reversed axes; reversing an axis turns the two angles at that axis into 180° − angle)" : "") + // 261218Cl 変更 (補角は軸の反転の組でだけ)
                 ". The same lattice can be described by other cells (other settings, centred or primitive, supercells); this is not a reduced-cell comparison, so try the volume or any_axis_order when a known phase is missing."));
         if (dQuery != null)
             notes.Add(new McpNote("D_SPACING_MATCH",

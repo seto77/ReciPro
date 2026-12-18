@@ -166,7 +166,8 @@ internal static class CrystalCatalog
             double[] all = [v.A, v.B, v.C, v.Alpha, v.Beta, v.Gamma];
             return all.All(x => double.IsFinite(x) && x > 0) ? v : null;
         }
-        catch (Exception e) when (e is FormatException or IndexOutOfRangeException or NullReferenceException) { return null; }
+        // catch (Exception e) when (e is FormatException or IndexOutOfRangeException or NullReferenceException) { return null; } // 261218Cl 変更前
+        catch (Exception e) when (e is FormatException or IndexOutOfRangeException or NullReferenceException or System.IO.InvalidDataException) { return null; } // 261218Cl 変更 (codex2 の指摘): 核は 12-17 から格子定数の無いレコードで InvalidDataException を投げる
     }
 
     /// <summary>261211Cl 追加: どれかの原子に 0 でない変位パラメータ (等方か異方性) があるか</summary>

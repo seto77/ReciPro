@@ -515,7 +515,9 @@ internal static class CrystalSearch
 
     #region 格子定数と d 値 (261217Cl 追加)
     /// <summary>格子定数の条件。null の項目は問わない。長さ Å・角度 度・体積 Å³。LengthTolerance は比 (0.01 = 1 %、体積はその 3 倍の比)、AngleTolerance は度。
-    /// AnyOrder = true なら、軸の順 (a・b・c とその対角) の入れ替えと、角の補角 (180° − θ。単斜晶・三斜晶の別の設定) も許す</summary>
+    /// AnyOrder = true なら、軸の順 (a・b・c とその対角) の入れ替えと、軸の向きの反転も許す (同じ格子の別の設定)。
+    /// 261218Cl 変更 (codex2 の指摘): 軸を 1 本反転すると、その軸を挟む 2 つの角が一緒に 180° − θ になる。許す補角の組は「なし・(β,γ)・(α,γ)・(α,β)」の 4 通りだけ
+    /// (以前は 3 つの角それぞれに独立に補角を許していて、体積の違う別の格子 (例: α だけ補角) も当てていた)</summary>
     internal sealed record CellQuery(double? A, double? B, double? C, double? Alpha, double? Beta, double? Gamma, double? Volume,
         double LengthTolerance, double AngleTolerance, bool AnyOrder);
 
@@ -528,22 +530,38 @@ internal static class CrystalSearch
 
     static readonly int[][] AxisOrders = [[0, 1, 2], [0, 2, 1], [1, 0, 2], [1, 2, 0], [2, 0, 1], [2, 1, 0]];
 
+    /// <summary>261218Cl 追加: 軸の反転で補角になる角 (α・β・γ の順)。反転なし、a・b・c のどれか 1 本 (2 本・3 本の反転はこのどれかと同じ)</summary>
+    static readonly bool[][] AngleFlips = [[false, false, false], [false, true, true], [true, false, true], [true, true, false]];
+
     /// <summary>登録の格子定数 cell (Å・度) が条件 q に合うか (境界は相対 1e-9 の余裕で含む)</summary>
     public static bool CellMatches(CellQuery q, (double A, double B, double C, double Alpha, double Beta, double Gamma) cell)
     {
         if (q.Volume is { } v && Math.Abs(Volume(cell) - v) > (3 * q.LengthTolerance + 1e-9) * v) return false;
         double[] l = [cell.A, cell.B, cell.C], g = [cell.Alpha, cell.Beta, cell.Gamma];
         double?[] ql = [q.A, q.B, q.C], qg = [q.Alpha, q.Beta, q.Gamma];
+        // foreach (var o in q.AnyOrder ? AxisOrders : AxisOrders[..1]) // 261218Cl 変更前 (角ごとに独立に補角を許していた)
+        // {
+        //     var ok = true;
+        //     for (int i = 0; i < 3 && ok; i++)
+        //     {
+        //         if (ql[i] is { } x && Math.Abs(l[o[i]] - x) > (q.LengthTolerance + 1e-9) * x) ok = false;
+        //         if (qg[i] is { } y && Math.Abs(g[o[i]] - y) > q.AngleTolerance + 1e-9 && !(q.AnyOrder && Math.Abs(180 - g[o[i]] - y) <= q.AngleTolerance + 1e-9)) ok = false;
+        //     }
+        //     if (ok) return true;
+        // }
+        // return false;
+        // 261218Cl 変更: 軸の並べ替え (6 通り) と、許される補角の組 (4 通り) の組み合わせ。並べ替えた後の角 i は、元の軸 o[i] に向かい合う角
         foreach (var o in q.AnyOrder ? AxisOrders : AxisOrders[..1])
-        {
-            var ok = true;
-            for (int i = 0; i < 3 && ok; i++)
+            foreach (var f in q.AnyOrder ? AngleFlips : AngleFlips[..1])
             {
-                if (ql[i] is { } x && Math.Abs(l[o[i]] - x) > (q.LengthTolerance + 1e-9) * x) ok = false;
-                if (qg[i] is { } y && Math.Abs(g[o[i]] - y) > q.AngleTolerance + 1e-9 && !(q.AnyOrder && Math.Abs(180 - g[o[i]] - y) <= q.AngleTolerance + 1e-9)) ok = false;
+                var ok = true;
+                for (int i = 0; i < 3 && ok; i++)
+                {
+                    if (ql[i] is { } x && Math.Abs(l[o[i]] - x) > (q.LengthTolerance + 1e-9) * x) ok = false;
+                    if (qg[i] is { } y && Math.Abs((f[i] ? 180 - g[o[i]] : g[o[i]]) - y) > q.AngleTolerance + 1e-9) ok = false;
+                }
+                if (ok) return true;
             }
-            if (ok) return true;
-        }
         return false;
     }
 

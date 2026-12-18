@@ -1,4 +1,7 @@
+﻿using ModelContextProtocol.Protocol;
+using System.Collections.Concurrent;
 using System.Collections.Generic;
+using System.ComponentModel; // 261211Cl 追加: RunWorkerCompletedEventArgs
 using System.Diagnostics;
 using System.Globalization;
 using System.IO;
@@ -7,13 +10,98 @@ using System.Security.Cryptography;
 using System.Text.Json;
 using System.Text.Json.Nodes;
 using System.Text.RegularExpressions;
+using System.Threading;
+using System.Threading.Tasks;
 
 namespace ReciPro.Mcp;
 
-// 261212Ch 追加。仕事の状態はワーカーだけが書き換える。取消要求は別のファイルに置く。
-// 結果は manifest から読み、私有の結果を外に返す判断は従来通り ReadForClient に集める。
+// 261218Cl 変更: 作者のスタイル (意味の近い型は 1 つのファイルに) に合わせ、McpJobs.cs の McpJob (状態・進捗・取消・成功・失敗) と
+// JobRecord.cs の McpJob (保存と読み直し) をこのファイルにまとめた。本文は変えていない
+/// <summary>261211Cl 追加: 計算の仕事 1 つ。状態は queued → running → succeeded / failed / cancelled (取消の受付中は cancelling)</summary>
 internal sealed partial class McpJob
 {
+    public required string Id { get; init; }
+    public required string Tool { get; init; }
+    /// <summary>入力の由来。1 つでも user なら user (設計 §9.3)。結果を作るときに固定する</summary>
+    public required string Origin { get; init; }
+    public string Directory => ResultStore.JobDirectory(Id);
+    public readonly CancellationTokenSource Cts = new();
+    public readonly Stopwatch Watch = new();
+
+    readonly Lock gate = new();
+    public string State { get; private set; } = "queued";
+    public string Stage { get; private set; } = "queued";
+    public int Completed { get; private set; }
+    public int? Total { get; private set; }
+    public McpError Error { get; private set; }
+
+    // 成功したときだけ入る (取消・失敗の仕事は前の成功の結果を返さない。仕事ごとに別のフォルダー)
+    public JsonObject Summary { get; private set; }
+    public IReadOnlyList<McpArtifact> Artifacts { get; private set; } = [];
+    public McpTable Table { get; private set; }
+    public IReadOnlyList<McpNote> Notes { get; private set; } = [];
+
+    /// <summary>261212Cl 追加: 経過の秒。保存先から読んだ仕事では記録された値</summary>
+    internal double ElapsedSeconds => Elapsed ?? Math.Round(Watch.Elapsed.TotalSeconds, 2);
+
+    public void Progress(string stage, int completed, int? total) { lock (gate) (Stage, Completed, Total) = (stage, completed, total); }
+    public void MarkRunning() { lock (gate) { if (State == "queued") State = "running"; } Watch.Start(); }
+    // public void Succeed(JsonObject summary, IReadOnlyList<McpArtifact> artifacts, McpTable table, IReadOnlyList<McpNote> notes) // 261211Cl 変更前 (codex2 査読 #5)
+    // { lock (gate) (Summary, Artifacts, Table, Notes, State, Stage) = (summary, artifacts, table, notes, "succeeded", "done"); Watch.Stop(); }
+    /// <summary>261211Cl 追加 (codex2 査読 #5): 成功の確定。取消の受付 (RequestCancel) と同じ鍵の中で、まだ running のときだけ commit (manifest を正式の名で書く) を呼んで成功にする。
+    /// 取消が先に来ていれば何も公開せず false (取消済みの仕事のフォルダーに成功の manifest を残さない)</summary>
+    public bool TrySucceed(JsonObject summary, IReadOnlyList<McpArtifact> artifacts, McpTable table, IReadOnlyList<McpNote> notes, Action commit)
+    {
+        lock (gate)
+        {
+            if (State != "running" || Cts.IsCancellationRequested) return false;
+            commit?.Invoke();
+            (Summary, Artifacts, Table, Notes, State, Stage) = (summary, artifacts, table, notes, "succeeded", "done");
+        }
+        Watch.Stop();
+        return true;
+    }
+    public void Fail(McpError e) { lock (gate) (Error, State, Stage) = (e, "failed", "failed"); Watch.Stop(); }
+    public void MarkCancelled() { lock (gate) (State, Stage) = ("cancelled", "cancelled"); Watch.Stop(); }
+    public void RequestCancel()
+    {
+        // lock (gate) { if (State is "queued" or "running") State = "cancelling"; } // 261211Cl 変更前 (codex2 査読 #5)
+        // Cts.Cancel();
+        lock (gate) // 261211Cl 変更: 確定 (TrySucceed) と同じ鍵の中で取消を受ける。確定した後の取消は何もしない
+        {
+            if (State is not ("queued" or "running")) return;
+            State = "cancelling";
+            Cts.Cancel();
+        }
+    }
+
+    // public JsonObject StatusJson() // 261211Cl 変更前
+    /// <summary>261211Cl 変更 (codex2 査読 r_import): policy は応答ごとに 1 回読んだ return_policy。私有の失敗は McpJobs.PublicError の形で、strict の私有は進捗の数も返さない</summary>
+    public JsonObject StatusJson(string policy)
+    {
+        lock (gate)
+        {
+            // var o = new JsonObject // 261211Cl 変更前 (4 行)
+            // {
+            //     ["job_id"] = Id, ["tool"] = Tool, ["state"] = State, ["stage"] = Stage,
+            //     ["completed"] = Completed, ["total"] = Total, ["elapsed_s"] = Math.Round(Watch.Elapsed.TotalSeconds, 2),
+            // };
+            var o = new JsonObject { ["job_id"] = Id, ["tool"] = Tool, ["state"] = State, ["stage"] = Stage };
+            if (!(Origin == "user" && policy == "strict")) (o["completed"], o["total"]) = (Completed, Total);
+            else o["stage"] = State; // 261212Ch 追加。段階名にも厚さの通し番号を含むことがある。
+            // o["elapsed_s"] = Elapsed ?? Math.Round(Watch.Elapsed.TotalSeconds, 2); // 261212Ch 変更前は Watch のみ // 261212Cl 変更前
+            o["elapsed_s"] = ElapsedSeconds; // 261212Cl
+            // if (Error != null) o["error"] = new JsonObject { ["code"] = Error.Code, ["message"] = Error.Message, ["field"] = Error.Field, ["retryable"] = Error.Retryable }; // 261211Cl 変更前
+            // if (Error != null) o["error"] = new JsonObject { ["code"] = Error.Code, ["message"] = McpJobs.ErrorMessageFor(this, Error), ["field"] = Error.Field, ["retryable"] = Error.Retryable }; // 261211Cl 変更前
+            if (McpJobs.PublicError(this, Error, policy) is { } e)
+                o["error"] = new JsonObject { ["code"] = e.Code, ["message"] = e.Message, ["field"] = e.Field, ["retryable"] = e.Retryable };
+            return o;
+        }
+    }
+
+    #region 保存と読み直し (261218Cl: 旧 JobRecord.cs)
+    // 261212Ch 追加。仕事の状態はワーカーだけが書き換える。取消要求は別のファイルに置く。
+    // 結果は manifest から読み、私有の結果を外に返す判断は従来通り ReadForClient に集める。
     // 261212Ch 追加
     internal string CancelFile => Path.Combine(Directory, "cancel");
     internal int TotalRows;
@@ -194,4 +282,5 @@ internal sealed partial class McpJob
         }
         catch (Exception) { throw Broken(); }
     }
+    #endregion
 }

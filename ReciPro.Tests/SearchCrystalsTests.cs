@@ -361,6 +361,22 @@ public class SearchCrystalsTests
         Assert.True(unordered > ordered && unordered > 50, $"forsterite: {ordered} in the given order, {unordered} in any order");
         Assert.Equal(141, (int)search(new JsonObject { ["cell"] = new JsonObject { ["volume"] = 290 }, ["name_contains"] = "forsterite", ["limit"] = 0 })["total_records"]!);
 
+        // 261218Cl 追加 (codex2 の指摘): 三斜晶で、補角は軸の反転の組 (反転した軸を挟む 2 つの角) でだけ当たる。
+        // 曹長石の 1 件の格子定数から、(1) そのまま、(2) 軸を b, c, a に並べ替えて新しい a を反転 (β, 180−γ, 180−α)、(3) α だけ補角 (体積の違う別の格子) を作る
+        var albite = search(new JsonObject { ["name_contains"] = "albite", ["crystal_system"] = "triclinic", ["limit"] = 500 })["items"]!.AsArray()
+            .Select(i => i!.AsObject()).First(i => new[] { "alpha", "beta", "gamma" }.All(k => Math.Abs((double)i["cell"]![k]! - 90) > 3));
+        var (ra, rb, rc) = ((double)albite["cell"]!["a"]!, (double)albite["cell"]!["b"]!, (double)albite["cell"]!["c"]!);
+        var (ral, rbe, rga) = ((double)albite["cell"]!["alpha"]!, (double)albite["cell"]!["beta"]!, (double)albite["cell"]!["gamma"]!);
+        bool hit(double a, double b, double c, double al, double be, double ga) =>
+            search(new JsonObject
+            {
+                ["cell"] = new JsonObject { ["a"] = a, ["b"] = b, ["c"] = c, ["alpha"] = al, ["beta"] = be, ["gamma"] = ga, ["length_tolerance_percent"] = 0.2, ["angle_tolerance_deg"] = 0.2, ["any_axis_order"] = true },
+                ["name_contains"] = "albite", ["limit"] = 500,
+            })["items"]!.AsArray().Any(i => (string)i!["record"] == (string)albite["record"]);
+        Assert.True(hit(ra, rb, rc, ral, rbe, rga), $"{albite["record"]}: as stored");
+        Assert.True(hit(rb, rc, ra, rbe, 180 - rga, 180 - ral), $"{albite["record"]}: permuted and one axis reversed");
+        Assert.False(hit(ra, rb, rc, 180 - ral, rbe, rga), $"{albite["record"]}: only alpha replaced by its supplement is another lattice");
+
         // d 値: 石英と方解石の強い 3 本で、その鉱物が 1 位 (ずれの小さい順)
         var dq = search(new JsonObject { ["d_spacings_angstrom"] = new JsonArray(4.257, 3.343, 1.818), ["limit"] = 5 });
         Assert.Equal("Quartz", names(dq)[0]);
