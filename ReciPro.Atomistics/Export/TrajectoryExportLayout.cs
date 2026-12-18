@@ -17,13 +17,27 @@ internal enum TrajectoryEmptyReason
 /// 書き始める前に決める (extxyz の全フレームの rp_frame_count と、後の付属 JSON が同じ値を使う)。区間の一部だけを選ぶことはしない (窓の全部)。
 /// 元素記号: 尺度が <see cref="LennardJonesScale.Argon"/> なら既定は Ar。ほかの尺度は呼び手が正規の元素記号を渡さなければ ArgumentException (σ・ε・m から推定しない)。
 /// 質量の列 (masses:R:1) は Ar の尺度 (σ・ε・m とも) で元素が Ar のときだけ省く (ほかは書く。ASE は列が無いと元素の標準の質量、X なら 1 を使う。I48-D D266・I48-P P230。
-/// 261217Cl 変更 (I49-D D281・I49-P P239): 変更前は質量だけを比べ、σ だけ違う Ar の尺度でも省いていた)</summary>
+/// 261217Cl 変更 (I49-D D281・I49-P P239): 変更前は質量だけを比べ、σ だけ違う Ar の尺度でも省いていた)。
+/// 261218Cl 追記 (多元素化 E4、I76-D D550): 多元素は模型の記号を使い (species は渡せない)、質量の列を常に書く。原子ごとの種は計画の格子 (<see cref="StandardHeatingPlan.Build"/>) から</summary>
 internal sealed class TrajectoryExportLayout
 {
-    TrajectoryExportLayout(TrajectoryExportSource source, Guid exportId, string species, bool writesMasses, bool includesInitial, IReadOnlyList<ConfigurationView> windows,
-        IReadOnlyList<RunSegment> selected, long frameCount, TrajectoryEmptyReason emptyReason)
-        => (Source, ExportId, Species, WritesMasses, IncludesInitial, Windows, SelectedSegments, FrameCount, EmptyReason)
-            = (source, exportId, species, writesMasses, includesInitial, windows, selected, frameCount, emptyReason);
+    //TrajectoryExportLayout(TrajectoryExportSource source, Guid exportId, string species, bool writesMasses, bool includesInitial, IReadOnlyList<ConfigurationView> windows,
+    //    IReadOnlyList<RunSegment> selected, long frameCount, TrajectoryEmptyReason emptyReason)
+    //    => (Source, ExportId, Species, WritesMasses, IncludesInitial, Windows, SelectedSegments, FrameCount, EmptyReason)
+    //        = (source, exportId, species, writesMasses, includesInitial, windows, selected, frameCount, emptyReason); // 261218Cl 変更前 (E4)
+    TrajectoryExportLayout(TrajectoryExportSource source, Guid exportId, string[] species, int[]? speciesByAtom, bool writesMasses, bool includesInitial,
+        IReadOnlyList<ConfigurationView> windows, IReadOnlyList<RunSegment> selected, long frameCount, TrajectoryEmptyReason emptyReason)
+    {
+        (Source, ExportId, WritesMasses, IncludesInitial, Windows, SelectedSegments, FrameCount, EmptyReason)
+            = (source, exportId, writesMasses, includesInitial, windows, selected, frameCount, emptyReason);
+        (this.species, this.speciesByAtom) = (species, speciesByAtom);
+        masses = [.. Enumerable.Range(0, species.Length).Select(k => source.Plan.Model.SpeciesAt(k).Scale.MassU)];
+    }
+
+    // 261218Cl 追加 (E4): 種ごとの記号と質量、原子ごとの種 (単元素は null)
+    readonly string[] species;
+    readonly double[] masses;
+    readonly int[]? speciesByAtom;
 
     /// <summary>261217Cl 追加: 入力</summary>
     public TrajectoryExportSource Source { get; }
@@ -31,14 +45,24 @@ internal sealed class TrajectoryExportLayout
     /// <summary>261217Cl 追加 (I48-P P227・I48-D D259): 書き出しごとの識別 (同じ実行の別の時点・別の選択の書き出しを区別する)</summary>
     public Guid ExportId { get; }
 
-    /// <summary>261217Cl 追加: 全原子の元素記号 (単元素)</summary>
-    public string Species { get; }
+    ///// <summary>261217Cl 追加: 全原子の元素記号 (単元素)</summary>
+    //public string Species { get; } // 261218Cl 変更前 (E4)
+    /// <summary>261218Cl 変更 (多元素化 E4): 種ごとの元素記号 (模型の種の順。単元素は 1 つ)</summary>
+    public IReadOnlyList<string> Species => Array.AsReadOnly(species);
+
+    /// <summary>261218Cl 追加 (E4): 原子 i (ID − 1) の元素記号</summary>
+    public string SymbolOf(int i) => species[speciesByAtom is null ? 0 : speciesByAtom[i]];
+
+    /// <summary>261218Cl 追加 (E4): 原子 i (ID − 1) の質量 (u)</summary>
+    public double MassOf(int i) => masses[speciesByAtom is null ? 0 : speciesByAtom[i]];
 
     /// <summary>261217Cl 追加: 質量の列を書くか</summary>
     public bool WritesMasses { get; }
 
-    /// <summary>261217Cl 追加: 書く質量 (u)</summary>
-    public double MassU => Source.Plan.Scale.MassU;
+    ///// <summary>261217Cl 追加: 書く質量 (u)</summary>
+    //public double MassU => Source.Plan.Scale.MassU; // 261218Cl 変更前 (E4)
+    /// <summary>261218Cl 変更 (多元素化 E4): 種ごとの質量 (u、模型の種の順)</summary>
+    public IReadOnlyList<double> MassesU => Array.AsReadOnly(masses);
 
     /// <summary>261217Cl 追加: 歩 0 を先頭に書くか (選んで、かつ保持しているとき)</summary>
     public bool IncludesInitial { get; }
@@ -61,26 +85,40 @@ internal sealed class TrajectoryExportLayout
         Guid exportId = default)
     {
         ArgumentNullException.ThrowIfNull(source);
-        if (source.Plan.Model.Count != 1) throw new NotSupportedException("Saving multi-element runs is not supported yet."); // 261218Cl 追加 (I76-D D542): E4 (種と質量を原子ごとに書く) まで
+        //if (source.Plan.Model.Count != 1) throw new NotSupportedException("Saving multi-element runs is not supported yet."); // 261218Cl 変更前 (I76-D D542: E4 まで)
         var scale = source.Plan.Scale;
         var argon = LennardJonesScale.Argon;
-        if (species is null)
+        var model = source.Plan.Model;
+        string[]? symbols = null; // 261218Cl 追加 (多元素化 E4)
+        int[]? speciesByAtom = null;
+        if (model.Count > 1)
+        {
+            // 261218Cl 追加 (E4): 多元素は模型の記号 (LjSpecies が正規の記号を保証)。原子ごとの種は計画から作り直す (乱数の系列 7 と種で決まる)
+            if (species is not null) throw new ArgumentException("The element symbols of a multi-element run come from its model.", nameof(species));
+            symbols = [.. Enumerable.Range(0, model.Count).Select(k => model.SpeciesAt(k).Symbol)];
+            speciesByAtom = source.Plan.Build().Species;
+        }
+        else if (species is null)
         {
             if (scale != argon) throw new ArgumentException("The element symbol must be given for a Lennard-Jones scale other than argon.", nameof(species));
             species = "Ar";
         }
         else if (!ElementSymbols.TryCanonical(species, out var canonical)) throw new ArgumentException($"'{species}' is not an element symbol.", nameof(species));
         else species = canonical;
+        symbols ??= [species!];
         //var writesMasses = !(species == "Ar" && scale.MassU == argon.MassU); // 261217Cl 変更前 (I49)
-        var writesMasses = !(species == "Ar" && scale == argon); // 261217Cl 変更 (I49-D D281・I49-P P239): 設計書どおり
+        //var writesMasses = !(species == "Ar" && scale == argon); // 261217Cl 変更 (I49-D D281・I49-P P239): 設計書どおり // 261218Cl 変更前 (E4)
+        var writesMasses = model.Count > 1 || !(species == "Ar" && scale == argon); // 261218Cl 変更 (E4): 多元素は常に書く
         var chosen = segments is null ? null : new HashSet<RunSegment>(segments);
         var selected = Enum.GetValues<RunSegment>().Where(s => chosen is null || chosen.Contains(s)).ToArray();
         var windows = source.Configurations.Where(v => chosen is null || chosen.Contains(v.Segment)).ToArray();
         var includesInitial = includeInitial && source.InitialConfiguration is not null;
         var count = (includesInitial ? 1L : 0L) + windows.Sum(v => (long)v.Count);
         var empty = count > 0 ? TrajectoryEmptyReason.None : source.Observation.ConfigurationStride == 0 ? TrajectoryEmptyReason.NotKept : TrajectoryEmptyReason.NothingSelected;
-        return new TrajectoryExportLayout(source, exportId == Guid.Empty ? Guid.NewGuid() : exportId, species, writesMasses, includesInitial, Array.AsReadOnly(windows),
-            Array.AsReadOnly(selected), count, empty);
+        //return new TrajectoryExportLayout(source, exportId == Guid.Empty ? Guid.NewGuid() : exportId, species, writesMasses, includesInitial, Array.AsReadOnly(windows),
+        //    Array.AsReadOnly(selected), count, empty); // 261218Cl 変更前 (E4)
+        return new TrajectoryExportLayout(source, exportId == Guid.Empty ? Guid.NewGuid() : exportId, symbols, speciesByAtom, writesMasses, includesInitial,
+            Array.AsReadOnly(windows), Array.AsReadOnly(selected), count, empty);
     }
 }
 

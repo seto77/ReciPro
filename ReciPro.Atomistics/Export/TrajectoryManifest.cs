@@ -37,8 +37,9 @@ internal sealed record TrajectoryManifestSegment(RunSegment Segment, bool Select
 //internal sealed record TrajectoryManifest(Guid ExportId, Guid RunId, DateTime CreatedUtc, long FrameCount, bool IncludesInitial, IReadOnlyList<RunSegment> SelectedSegments,
 //    string? ExtxyzFileName, long ExtxyzBytes, byte[] ExtxyzSha256, string Species, double MassU, bool MassesWritten, int AtomCount, double TimeStepFs,
 //    double LowTemperatureK, double HighTemperatureK, double PressureEvPerA3, IReadOnlyList<TrajectoryManifestSegment> Segments, int ThermodynamicStride); // 261218Cl 変更前 (V3b)
+// 261218Cl 変更 (多元素化 E4): Species・MassesU は種ごと (模型の種の順。変更前は string Species, double MassU)
 internal sealed record TrajectoryManifest(Guid ExportId, Guid RunId, DateTime CreatedUtc, long FrameCount, bool IncludesInitial, IReadOnlyList<RunSegment> SelectedSegments,
-    string? ExtxyzFileName, long ExtxyzBytes, byte[] ExtxyzSha256, string Species, double MassU, bool MassesWritten, int AtomCount, double TimeStepFs,
+    string? ExtxyzFileName, long ExtxyzBytes, byte[] ExtxyzSha256, IReadOnlyList<string> Species, IReadOnlyList<double> MassesU, bool MassesWritten, int AtomCount, double TimeStepFs,
     double LowTemperatureK, double HighTemperatureK, double PressureEvPerA3, IReadOnlyList<TrajectoryManifestSegment> Segments, int ThermodynamicStride,
     StandardHeatingPlan Plan, ObservationPlan Observation, SessionState? SessionState, HeatingPhase? Phase, long? CompletedStep, long? LastObservedStep, long? ThroughStep,
     long? HeatRequestedAtStep, long? HeatAppliedAtStep);
@@ -56,7 +57,8 @@ internal static class TrajectoryManifestWriter
     public const string Format = "ReciPro MD Sandbox trajectory";
 
     /// <summary>261217Cl 追加: 形式の版 (変えたら上げる。読み手は同じ版だけを読む)</summary>
-    public const int FormatVersion = 1;
+    //public const int FormatVersion = 1; // 261218Cl 変更前 (E4)
+    public const int FormatVersion = 2; // 261218Cl 変更 (多元素化 E4、I76-D D550): 種の配列・異種の対・格子の種類。Preview の前なので版 1 は読まない (作者: 利用者は常に最新版)
 
     /// <summary>261217Cl 追加: layout の書き出しの付属 JSON を output へ書く (output は閉じない)。extxyz は同じ layout を書いた結果 (フレーム数が違えば ArgumentException)、
     /// createdUtc は作成の時刻 (UTC に直して書く)、extxyzFileName は extxyz のファイル名 (フォルダを含めない。null なら null)。戻り値は書いたバイト数。
@@ -103,8 +105,15 @@ internal static class TrajectoryManifestWriter
         w.WriteNumber("rpVersion", ExtxyzWriter.FormatVersion);
         w.WriteNumber("bytes", extxyz.Bytes);
         w.WriteString("sha256", Convert.ToHexStringLower(extxyz.Sha256));
-        w.WriteString("species", layout.Species);
-        Number(w, "massU", layout.MassU);
+        //w.WriteString("species", layout.Species); // 261218Cl 変更前 (E4: ここから 2 行)
+        //Number(w, "massU", layout.MassU);
+        // 261218Cl 変更 (多元素化 E4): 種ごとの記号と質量 (模型の種の順。原子ごとの種は計画の格子から)
+        w.WriteStartArray("species");
+        foreach (var symbol in layout.Species) w.WriteStringValue(symbol);
+        w.WriteEndArray();
+        w.WriteStartArray("massesU");
+        foreach (var mass in layout.MassesU) w.WriteNumberValue(mass); // 質量は LennardJonesScale が正で有限を保証
+        w.WriteEndArray();
         w.WriteBoolean("massesWritten", layout.WritesMasses);
         w.WriteEndObject();
         w.WriteEndObject();
@@ -166,21 +175,65 @@ internal static class TrajectoryManifestWriter
         w.WriteNumber("equilibrationSteps", plan.EquilibrationSteps);
         w.WriteNumber("statisticsSteps", plan.StatisticsSteps);
         w.WriteNumber("extensionSteps", plan.ExtensionSteps);
+        // 261218Cl 追加 (多元素化 E4): 格子の種類・固溶体の B の割合・単位胞の原子数・種ごとの原子数
+        w.WriteString("lattice", plan.Lattice.ToString());
+        Number(w, "fractionB", plan.FractionB);
+        w.WriteNumber("atomsPerCell", plan.AtomsPerCell);
+        var speciesOfAtoms = plan.Build().Species;
+        w.WriteStartArray("speciesCounts");
+        for (var k = 0; k < plan.Model.Count; k++) w.WriteNumberValue(speciesOfAtoms.Count(s => s == k));
+        w.WriteEndArray();
         w.WriteEndObject();
 
         // 模型
         w.WriteStartObject("model");
-        w.WriteString("potential", "Lennard-Jones, single element");
+        //w.WriteString("potential", "Lennard-Jones, single element"); // 261218Cl 変更前 (E4)
+        w.WriteString("potential", "Lennard-Jones 12-6, cut at cutoffInSigma times the pair sigma"); // 261218Cl 変更 (多元素化 E4)
         w.WriteNumber("algorithmVersion", EnsembleStepper.AlgorithmVersion); // 261217Cl 追加 (I51-D D297・I51-P P249)
         w.WriteString("ensemble", "NPT"); // 261217Cl 追加 (I51-P P249)
         w.WriteString("initialVelocities", "Maxwell-Boltzmann at the low target temperature from random stream 0; center-of-mass velocity removed; not rescaled to the exact temperature"); // 261217Cl 追加 (I51-P P249)
-        Number(w, "sigmaA", scale.SigmaA);
-        Number(w, "epsilonEv", scale.EpsilonEv);
-        Number(w, "massU", scale.MassU);
+        //Number(w, "sigmaA", scale.SigmaA); // 261218Cl 変更前 (E4: ここから 3 行)
+        //Number(w, "epsilonEv", scale.EpsilonEv);
+        //Number(w, "massU", scale.MassU);
+        // 261218Cl 変更 (多元素化 E4): 種の配列 (記号は書き出しの記号)・異種の対の値と上書きの有無。単位の換算は種 A
+        w.WriteStartArray("species");
+        for (var k = 0; k < plan.Model.Count; k++)
+        {
+            var s = plan.Model.SpeciesAt(k).Scale;
+            w.WriteStartObject();
+            w.WriteString("symbol", layout.Species[k]);
+            Number(w, "sigmaA", s.SigmaA);
+            Number(w, "epsilonEv", s.EpsilonEv);
+            Number(w, "massU", s.MassU);
+            w.WriteEndObject();
+        }
+        w.WriteEndArray();
+        if (plan.Model.Count == 1) w.WriteNull("unlikePair");
+        else
+        {
+            var (sigmaAB, epsilonAB) = plan.Model.Pair(0, 1);
+            w.WriteStartObject("unlikePair");
+            w.WriteString("mixingRule", "Lorentz-Berthelot (arithmetic mean of sigma, geometric mean of epsilon) unless overridden");
+            Number(w, "sigmaA", sigmaAB);
+            Number(w, "epsilonEv", epsilonAB);
+            w.WriteBoolean("sigmaOverridden", plan.Model.SigmaABOverrideA is not null);
+            w.WriteBoolean("epsilonOverridden", plan.Model.EpsilonABOverrideEv is not null);
+            w.WriteEndObject();
+        }
         w.WriteBoolean("energyShiftedAtCutoff", true);
         w.WriteBoolean("forceShiftedAtCutoff", false);
         w.WriteBoolean("tailCorrection", false);
-        w.WriteString("lattice", "fcc; integer points (x, y, z) in units of a/2, each from 0 to 2n - 1, with an even coordinate sum; z fastest, then y, then x");
+        //w.WriteString("lattice", "fcc; integer points (x, y, z) in units of a/2, each from 0 to 2n - 1, with an even coordinate sum; z fastest, then y, then x"); // 261218Cl 変更前 (E4)
+        w.WriteString("lattice", plan.Lattice switch // 261218Cl 変更 (多元素化 E4)
+        {
+            LatticeKind.B2 => "B2 (CsCl); integer points (x, y, z) in units of a/2, each from 0 to 2n - 1, with x, y, z all even (A) or all odd (B); z fastest, then y, then x",
+            var kind => "fcc; integer points (x, y, z) in units of a/2, each from 0 to 2n - 1, with an even coordinate sum; z fastest, then y, then x" + kind switch
+            {
+                LatticeKind.L12 => "; B where x, y, z are all even (cube corners), A elsewhere",
+                LatticeKind.SolidSolution => "; round(fractionB N) points are B, chosen by a partial Fisher-Yates shuffle from random stream 7",
+                _ => "",
+            },
+        });
         w.WriteString("atomIds", "1-based order of the lattice enumeration (extxyz id)");
         w.WriteBoolean("centerOfMassVelocityRemoved", true);
         w.WriteString("degreesOfFreedom", "3N - 3");
@@ -196,7 +249,9 @@ internal static class TrajectoryManifestWriter
         w.WriteString("generator", "xoshiro256** seeded by SplitMix64; stream n jumps n times; uniform from the top 52 bits; normal by Box-Muller, keeping the second value"); // 261217Cl 追加 (I51-P P249・I48-D D267)
         w.WriteString("seed", plan.Seed.ToString(CultureInfo.InvariantCulture));
         w.WriteStartArray("streams");
-        foreach (var (index, use) in ((int, string)[])[(RandomStreams.InitialVelocity, "initial velocities"), (RandomStreams.Thermostat, "thermostat"), (RandomStreams.Barostat, "barostat")])
+        //foreach (var (index, use) in ((int, string)[])[(RandomStreams.InitialVelocity, "initial velocities"), (RandomStreams.Thermostat, "thermostat"), (RandomStreams.Barostat, "barostat")]) // 261218Cl 変更前 (E4)
+        foreach (var (index, use) in ((int, string)[])[(RandomStreams.InitialVelocity, "initial velocities"), (RandomStreams.Thermostat, "thermostat"), (RandomStreams.Barostat, "barostat"),
+            .. plan.Lattice == LatticeKind.SolidSolution ? ((int, string)[])[(RandomStreams.Arrangement, "arrangement of the solid solution")] : []]) // 261218Cl 変更 (多元素化 E4)
         {
             w.WriteStartObject();
             w.WriteNumber("index", index);
@@ -409,12 +464,36 @@ internal static class TrajectoryManifestReader
             ObservationPlan observation;
             try
             {
-                var scale = new LennardJonesScale(Double(model, "sigmaA"), Double(model, "epsilonEv"), Double(model, "massU"));
-                plan = new StandardHeatingPlan(scale, Int(planNode, "cellsPerEdge"), Double(planNode, "latticeConstantInSigma"), Double(planNode, "lowTemperature"),
+                //var scale = new LennardJonesScale(Double(model, "sigmaA"), Double(model, "epsilonEv"), Double(model, "massU")); // 261218Cl 変更前 (E4)
+                // 261218Cl 変更 (多元素化 E4): 種の配列と異種の対から模型を組み直し、記録した対の値とビットで照合する
+                JsonElement[] speciesNodes = [.. Array(model, "species")];
+                if (speciesNodes.Length is < 1 or > 2 || speciesNodes.Any(e => e.ValueKind != JsonValueKind.Object))
+                    throw new TrajectoryManifestException("model.species is not one or two objects.");
+                var parts = speciesNodes.Select(e => new LjSpecies(Text(e, "symbol"), new LennardJonesScale(Double(e, "sigmaA"), Double(e, "epsilonEv"), Double(e, "massU")))).ToArray();
+                var unlike = Property(model, "unlikePair");
+                LjModel lj;
+                if (parts.Length == 1)
+                {
+                    if (unlike.ValueKind != JsonValueKind.Null) throw new TrajectoryManifestException("model.unlikePair of a single element is not null.");
+                    lj = new LjModel(parts[0]);
+                }
+                else
+                {
+                    if (unlike.ValueKind != JsonValueKind.Object) throw new TrajectoryManifestException("model.unlikePair is not an object.");
+                    var (sigmaAB, epsilonAB) = (Double(unlike, "sigmaA"), Double(unlike, "epsilonEv"));
+                    lj = new LjModel(parts[0], parts[1], Bool(unlike, "sigmaOverridden") ? sigmaAB : null, Bool(unlike, "epsilonOverridden") ? epsilonAB : null);
+                    if (!SameBits(lj.Pair(0, 1).SigmaA, sigmaAB) || !SameBits(lj.Pair(0, 1).EpsilonEv, epsilonAB))
+                        throw new TrajectoryManifestException("model.unlikePair does not follow from the species and the mixing rule.");
+                }
+                var latticeName = Text(planNode, "lattice");
+                if (!Enum.TryParse<LatticeKind>(latticeName, out var latticeKind) || latticeKind.ToString() != latticeName)
+                    throw new TrajectoryManifestException($"plan.lattice '{latticeName}' is not a lattice kind.");
+                //plan = new StandardHeatingPlan(scale, Int(planNode, "cellsPerEdge"), // 261218Cl 変更前 (E4)
+                plan = new StandardHeatingPlan(null, Int(planNode, "cellsPerEdge"), Double(planNode, "latticeConstantInSigma"), Double(planNode, "lowTemperature"),
                     Double(planNode, "highTemperature"), Double(planNode, "pressure"), Double(planNode, "timeStep"), Double(planNode, "thermostatTimeConstant"),
                     Double(planNode, "barostatTimeConstant"), Double(planNode, "compressibility"), Double(planNode, "cutoffInSigma"), Double(planNode, "skinInSigma"),
                     Double(planNode, "stopDistanceInSigma"), Double(planNode, "maxDriftInSigma"), seed, Long(planNode, "equilibrationSteps"), Long(planNode, "statisticsSteps"),
-                    Long(planNode, "extensionSteps"));
+                    Long(planNode, "extensionSteps"), lj, latticeKind, Double(planNode, "fractionB")); // 261218Cl 変更 (E4): 模型・格子・x
                 //long[] pair = [.. Array(observationNode, "pairIds").Select(e => e.ValueKind == JsonValueKind.Number && e.TryGetInt64(out var id) ? id : 0)]; // 261217Cl 変更前 (I52)
                 // 261217Cl 変更 (I52-D D303): 要素数を先に確かめる (長い配列を写さない)
                 _ = Array(observationNode, "pairIds");
@@ -423,7 +502,7 @@ internal static class TrajectoryManifestReader
                 if (pair.Length != 2 || pair.Any(id => id < 1 || id > plan.AtomCount))
                     throw new TrajectoryManifestException($"observation.pairIds is not two atom IDs from 1 to {plan.AtomCount}.");
                 observation = new ObservationPlan(plan.CellsPerEdge, Int(observationNode, "thermodynamicStride"), Int(observationNode, "structuralStride"), (int)pair[0] - 1,
-                    (int)pair[1] - 1, Int(observationNode, "configurationStride"), Long(observationNode, "configurationBudgetBytes"));
+                    (int)pair[1] - 1, Int(observationNode, "configurationStride"), Long(observationNode, "configurationBudgetBytes"), plan.AtomsPerCell); // 261218Cl 変更 (E4): atomsPerCell
             }
             catch (Exception e) when (e is ArgumentException or OverflowException)
             {
@@ -432,7 +511,14 @@ internal static class TrajectoryManifestReader
             // 261217Cl 追加 (I52-D D300・I52-P P256): 配置の間隔 0 (配置を保持しない) の書き出しは無い (歩 0 も保持しない)。0 での割り算の前に拒む
             if (observation.ConfigurationStride == 0) throw new TrajectoryManifestException("observation.configurationStride is 0; an export keeps configurations at a positive stride.");
             var atoms = Long(planNode, "atomCount");
-            if (atoms != plan.AtomCount) throw new TrajectoryManifestException($"plan.atomCount {atoms} is not 4 nc^3 = {plan.AtomCount}.");
+            //if (atoms != plan.AtomCount) throw new TrajectoryManifestException($"plan.atomCount {atoms} is not 4 nc^3 = {plan.AtomCount}."); // 261218Cl 変更前 (E4)
+            if (atoms != plan.AtomCount) throw new TrajectoryManifestException($"plan.atomCount {atoms} is not {plan.AtomsPerCell} nc^3 = {plan.AtomCount}.");
+            // 261218Cl 追加 (多元素化 E4): 単位胞の原子数と種ごとの原子数も計画から
+            if (Long(planNode, "atomsPerCell") != plan.AtomsPerCell) throw new TrajectoryManifestException($"plan.atomsPerCell is not {plan.AtomsPerCell} for the {plan.Lattice} lattice.");
+            var builtSpecies = plan.Build().Species;
+            JsonElement[] counts = [.. Array(planNode, "speciesCounts")];
+            if (counts.Length != plan.Model.Count || Enumerable.Range(0, counts.Length).Any(k => Id(counts[k]) != builtSpecies.Count(s => s == k)))
+                throw new TrajectoryManifestException("plan.speciesCounts does not follow from the lattice, the fraction and the seed.");
             foreach (var (name, value) in ((string, double)[])[("latticeConstantA", plan.LatticeConstantA), ("lowTemperatureK", plan.LowTemperatureK),
                 ("highTemperatureK", plan.HighTemperatureK), ("pressureEvPerA3", plan.PressureEvPerA3), ("timeStepFs", plan.TimeStepFs)])
                 if (!SameBits(Double(planNode, name), value)) throw new TrajectoryManifestException($"plan.{name} does not follow from the reduced plan and the model.");
@@ -451,14 +537,33 @@ internal static class TrajectoryManifestReader
             if (sha.Length != 2 * SHA256.HashSizeInBytes || sha.Any(c => !char.IsAsciiHexDigitLower(c) && !char.IsAsciiDigit(c)))
                 throw new TrajectoryManifestException("export.extxyz.sha256 is not 64 lowercase hexadecimal digits.");
             var fileName = Property(extxyz, "fileName").ValueKind == JsonValueKind.Null ? null : Text(extxyz, "fileName");
-            var species = Text(extxyz, "species");
-            if (!ElementSymbols.TryCanonical(species, out var canonical) || canonical != species)
-                throw new TrajectoryManifestException($"export.extxyz.species '{species}' is not an element symbol.");
-            var massU = Double(extxyz, "massU");
-            if (!SameBits(massU, plan.Scale.MassU)) throw new TrajectoryManifestException("export.extxyz.massU is not model.massU.");
+            //var species = Text(extxyz, "species"); // 261218Cl 変更前 (E4: ここから 8 行)
+            //if (!ElementSymbols.TryCanonical(species, out var canonical) || canonical != species)
+            //    throw new TrajectoryManifestException($"export.extxyz.species '{species}' is not an element symbol.");
+            //var massU = Double(extxyz, "massU");
+            //if (!SameBits(massU, plan.Scale.MassU)) throw new TrajectoryManifestException("export.extxyz.massU is not model.massU.");
+            //var massesWritten = Bool(extxyz, "massesWritten");
+            //if (massesWritten == (species == "Ar" && plan.Scale == LennardJonesScale.Argon))
+            //    throw new TrajectoryManifestException($"export.extxyz.massesWritten is {massesWritten}; the mass column is left out exactly for Ar on the argon scale.");
+            // 261218Cl 変更 (多元素化 E4): 種ごとの記号と質量は模型と同じ (記号は LjSpecies が検査済み)。質量の列を省くのは単元素の Ar の尺度の Ar だけ
+            JsonElement[] speciesArray = [.. Array(extxyz, "species")];
+            var species = new string[speciesArray.Length];
+            for (var k = 0; k < species.Length; k++)
+            {
+                species[k] = speciesArray[k].ValueKind == JsonValueKind.String ? speciesArray[k].GetString()! : "";
+                if (!ElementSymbols.TryCanonical(species[k], out var canonical) || canonical != species[k])
+                    throw new TrajectoryManifestException($"export.extxyz.species '{species[k]}' is not an element symbol.");
+            }
+            if (!species.SequenceEqual(Enumerable.Range(0, plan.Model.Count).Select(k => plan.Model.SpeciesAt(k).Symbol)))
+                throw new TrajectoryManifestException("export.extxyz.species are not the symbols of model.species.");
+            JsonElement[] massArray = [.. Array(extxyz, "massesU")];
+            var massesU = new double[massArray.Length];
+            for (var k = 0; k < massesU.Length; k++) massesU[k] = massArray[k].ValueKind == JsonValueKind.Number ? massArray[k].GetDouble() : double.NaN;
+            if (massesU.Length != plan.Model.Count || Enumerable.Range(0, massesU.Length).Any(k => !SameBits(massesU[k], plan.Model.SpeciesAt(k).Scale.MassU)))
+                throw new TrajectoryManifestException("export.extxyz.massesU are not the masses of model.species.");
             var massesWritten = Bool(extxyz, "massesWritten");
-            if (massesWritten == (species == "Ar" && plan.Scale == LennardJonesScale.Argon))
-                throw new TrajectoryManifestException($"export.extxyz.massesWritten is {massesWritten}; the mass column is left out exactly for Ar on the argon scale.");
+            if (massesWritten == (plan.Model.Count == 1 && species[0] == "Ar" && plan.Scale == LennardJonesScale.Argon))
+                throw new TrajectoryManifestException($"export.extxyz.massesWritten is {massesWritten}; the mass column is left out exactly for a single element Ar on the argon scale.");
             var selected = new List<RunSegment>();
             foreach (var e in Array(export, "selectedSegments"))
             {
@@ -550,7 +655,8 @@ internal static class TrajectoryManifestReader
                 throw new TrajectoryManifestException($"export.lastStep is not the last written step {lastStep?.ToString(CultureInfo.InvariantCulture) ?? "null"}.");
 
             return new TrajectoryManifest(Guid(export, "id"), Guid(run, "id"), createdUtc, frameCount, includesInitial, selected.AsReadOnly(), fileName,
-                Long(extxyz, "bytes"), Convert.FromHexString(sha), species, massU, massesWritten, plan.AtomCount, plan.TimeStepFs, plan.LowTemperatureK, plan.HighTemperatureK,
+                Long(extxyz, "bytes"), Convert.FromHexString(sha), System.Array.AsReadOnly(species), System.Array.AsReadOnly(massesU), massesWritten, plan.AtomCount, // 261218Cl 変更 (E4): 種ごと
+                plan.TimeStepFs, plan.LowTemperatureK, plan.HighTemperatureK,
                 plan.PressureEvPerA3, segments.AsReadOnly(), observation.ThermodynamicStride,
                 plan, observation, sessionState, phase, completed, observed, through, heatRequested, heatApplied); // 261218Cl 追加 (V3b)
         }
@@ -824,10 +930,21 @@ internal static class TrajectoryPairVerifier
                     || BitConverter.DoubleToInt64Bits(reader.TimeStepFs) != BitConverter.DoubleToInt64Bits(m.TimeStepFs))
                     throw new TrajectoryManifestException($"The extxyz declares {reader.DeclaredFrameCount} frames of {reader.AtomCount} atoms at {reader.TimeStepFs} fs; "
                         + $"the manifest gives {m.FrameCount} frames of {m.AtomCount} atoms at {m.TimeStepFs} fs.");
-                if (reader.Species.Any(s => s != m.Species)) throw new TrajectoryManifestException($"The extxyz has elements other than the {m.Species} of the manifest.");
-                if ((reader.Masses is not null) != m.MassesWritten
-                    || reader.Masses is { } masses && masses.Any(x => BitConverter.DoubleToInt64Bits(x) != BitConverter.DoubleToInt64Bits(m.MassU)))
-                    throw new TrajectoryManifestException($"The masses of the extxyz are not the mass column of the manifest ({(m.MassesWritten ? m.MassU.ToString("R", CultureInfo.InvariantCulture) + " u" : "none")}).");
+                //if (reader.Species.Any(s => s != m.Species)) throw new TrajectoryManifestException($"The extxyz has elements other than the {m.Species} of the manifest."); // 261218Cl 変更前 (E4: ここから 4 行)
+                //if ((reader.Masses is not null) != m.MassesWritten
+                //    || reader.Masses is { } masses && masses.Any(x => BitConverter.DoubleToInt64Bits(x) != BitConverter.DoubleToInt64Bits(m.MassU)))
+                //    throw new TrajectoryManifestException($"The masses of the extxyz are not the mass column of the manifest ({(m.MassesWritten ? m.MassU.ToString("R", CultureInfo.InvariantCulture) + " u" : "none")}).");
+                // 261218Cl 変更 (多元素化 E4): ID ごとの元素と質量を、計画の格子の種 (単元素は全部 0) と照合する
+                var kinds = m.Species.Count > 1 ? m.Plan.Build().Species : new int[reader.AtomCount];
+                for (var i = 0; i < reader.AtomCount; i++)
+                    if (reader.Species[i] != m.Species[kinds[i]])
+                        throw new TrajectoryManifestException($"Atom {i + 1} of the extxyz is {reader.Species[i]}; the manifest gives {m.Species[kinds[i]]}.");
+                if ((reader.Masses is not null) != m.MassesWritten)
+                    throw new TrajectoryManifestException($"The extxyz {(reader.Masses is null ? "has no" : "has a")} mass column; the manifest says massesWritten is {m.MassesWritten}.");
+                if (reader.Masses is { } masses)
+                    for (var i = 0; i < reader.AtomCount; i++)
+                        if (BitConverter.DoubleToInt64Bits(masses[i]) != BitConverter.DoubleToInt64Bits(m.MassesU[kinds[i]]))
+                            throw new TrajectoryManifestException($"The mass of atom {i + 1} of the extxyz is not the {m.MassesU[kinds[i]].ToString("R", CultureInfo.InvariantCulture)} u of the manifest.");
             }
             while (part < parts.Count && inPart == parts[part].Count) (part, inPart) = (part + 1, 0);
             if (part == parts.Count) throw new TrajectoryManifestException($"Frame {index} is after the frames the manifest lists.");

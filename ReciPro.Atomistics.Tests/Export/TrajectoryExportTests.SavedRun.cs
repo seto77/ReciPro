@@ -9,6 +9,59 @@ namespace ReciPro.Atomistics.Tests.Export;
 /// <summary>261218Cl 追加 (V3b-1、設計書 §8.15、codex2 I69-D D464・D467・D470〜D476): 照合済みの組から表示の原本 (<see cref="SavedRun"/>) を作る</summary>
 public partial class TrajectoryExportTests
 {
+    /// <summary>261218Cl 追加 (多元素化 E4、I76-D D550): 多元素の走行 (L1₂ の Cu₃Au・Ar–Kr の固溶体・σ_AB 0.94 倍の B2 NiAl) を書いて照合しながら読む。
+    /// extxyz の元素と質量は ID ごとに計画の格子の種と同じ、付属 JSON は種の配列・異種の対・格子・種ごとの原子数、組み直した計画は元と値で同じ、
+    /// 固溶体は乱数の系列 7 を載せる。SavedRun も作れ、反射は質量で重みづけ。JSON の異種の対・原子数を書き換えると拒む</summary>
+    [Fact]
+    public void MultiElementRunsRoundTrip()
+    {
+        LjModel Alloy(string a, string b, double sigmaFactor = 1)
+        {
+            var (ea, eb) = (LjElementTable.Get(a), LjElementTable.Get(b));
+            return sigmaFactor == 1 ? new LjModel(ea.Species, eb.Species) : new LjModel(ea.Species, eb.Species, sigmaABA: sigmaFactor * 0.5 * (ea.SigmaA + eb.SigmaA));
+        }
+        foreach (var (model, lattice, nc, a, x) in new (LjModel, LatticeKind, int, double, double)[]
+        {
+            (Alloy("Cu", "Au"), LatticeKind.L12, 5, 3.77246 / 2.338, 0),
+            (Alloy("Ar", "Kr"), LatticeKind.SolidSolution, 5, 1.56, 0.3),
+            (Alloy("Ni", "Al", LjElementTable.IllustrativeB2SigmaFactor), LatticeKind.B2, 6, 2.87876 / 2.282, 0),
+        })
+        {
+            var plan = new StandardHeatingPlan(model: model, lattice: lattice, cellsPerEdge: nc, latticeConstantInSigma: a, fractionB: x,
+                equilibrationSteps: 7, statisticsSteps: 38, extensionSteps: 11);
+            var experiment = new HeatingExperiment(plan, runId: RunA, observation: new ObservationPlan(nc, configurationStride: 7, atomsPerCell: plan.AtomsPerCell));
+            RunToCompletion(experiment);
+            var layout = TrajectoryExportLayout.Create(TrajectoryExportSource.Capture(experiment), exportId: ExportA);
+            Assert.Throws<ArgumentException>(() => TrajectoryExportLayout.Create(TrajectoryExportSource.Capture(experiment), species: "Cu"));
+            var symbols = new[] { model.SpeciesAt(0).Symbol, model.SpeciesAt(1).Symbol };
+            Assert.Equal(symbols, layout.Species);
+            Assert.True(layout.WritesMasses);
+            var (bytes, result) = Write(layout);
+            var json = Manifest(layout, result);
+            var m = Pair(bytes, json);
+            Assert.Equal(symbols, m.Species);
+            Assert.Equal((plan.Model, plan.Lattice, plan.FractionB, plan.AtomsPerCell), (m.Plan.Model, m.Plan.Lattice, m.Plan.FractionB, m.Plan.AtomsPerCell));
+            Assert.Equal(plan, m.Plan);
+            var species = plan.Build().Species;
+            var read = Read(bytes);
+            for (var i = 0; i < species.Length; i++)
+                Assert.Equal((symbols[species[i]], model.SpeciesAt(species[i]).Scale.MassU), (read.Species[i], read.Masses![i]));
+            using (var document = System.Text.Json.JsonDocument.Parse(json))
+            {
+                var root = document.RootElement;
+                Assert.Equal((lattice.ToString(), species.Count(s => s == 1)), (root.GetProperty("plan").GetProperty("lattice").GetString(),
+                    root.GetProperty("plan").GetProperty("speciesCounts")[1].GetInt32()));
+                Assert.Equal(lattice == LatticeKind.B2, root.GetProperty("model").GetProperty("unlikePair").GetProperty("sigmaOverridden").GetBoolean());
+                Assert.Equal(lattice == LatticeKind.SolidSolution, root.GetProperty("random").GetProperty("streams").EnumerateArray().Any(e => e.GetProperty("index").GetInt32() == 7));
+            }
+            var saved = Open(layout);
+            Assert.Equal(plan, saved.Plan);
+            Assert.Contains("unlikePair does not follow", Corrupt(EditJson(json, n => n["model"]!["unlikePair"]!["epsilonEv"] = Math.BitIncrement(model.Pair(0, 1).EpsilonEv))));
+            Assert.Contains("plan.speciesCounts", Corrupt(EditJson(json, n => n["plan"]!["speciesCounts"]![1] = species.Count(s => s == 1) + 1)));
+            Assert.Contains("not a valid plan", Corrupt(EditJson(json, n => n["model"]!["species"]![1]!["symbol"] = symbols[0])));
+        }
+    }
+
     /// <summary>layout を書いて、照合しながら読み、SavedRun を作る (ファイルを経ない。tamper で JSON の文字列を替えられる)</summary>
     static SavedRun Open(TrajectoryExportLayout layout, Func<string, string>? tamper = null, ExtxyzReadLimits? limits = null, TrajectoryExportProgress? progress = null)
     {

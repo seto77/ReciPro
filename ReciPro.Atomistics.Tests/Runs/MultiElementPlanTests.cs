@@ -180,6 +180,19 @@ public class MultiElementPlanTests
         Assert.Throws<ArgumentException>(() => StandardHeatingPlan.MinimizeStaticLatticeConstant(new LjModel(cu.Species, au.Species, sigmaABA: 3 * cu.SigmaA), LatticeKind.L12, 5));
         Assert.Throws<ArgumentException>(() => StandardHeatingPlan.MinimizeStaticLatticeConstant(Cu3Au, LatticeKind.Fcc, 5));
         Assert.Throws<ArgumentException>(() => StandardHeatingPlan.MinimizeStaticLatticeConstant(LjModel.Single(LennardJonesScale.Argon), LatticeKind.B2, 6));
+        // 261218Cl 追加 (I77-D D554): 範囲の内で、最良点の隣がセル不足 (nc = 2 では a/σ ≤ 2.5 が使えず、真の極小 1.55 に届かない)
+        Assert.Throws<ArgumentException>(() => StandardHeatingPlan.MinimizeStaticLatticeConstant(LjModel.Single(LennardJonesScale.Argon), LatticeKind.Fcc, 2));
+    }
+
+    /// <summary>261218Cl 追加 (I77-D D554・I76-D D545): 混合した ε_AB = √(ε_A ε_B) が 0 へアンダーフローする・∞ へ桁あふれする組は拒む</summary>
+    [Fact]
+    public void MixedValuesMustBeFiniteAndPositive()
+    {
+        foreach (var epsilon in new[] { 1e-200, 1e200 })
+        {
+            var (a, b) = (new LjSpecies("Ne", new LennardJonesScale(2, epsilon, 20)), new LjSpecies("Xe", new LennardJonesScale(3, epsilon, 131)));
+            Assert.Throws<ArgumentOutOfRangeException>(() => new LjModel(a, b));
+        }
     }
 
     /// <summary>261218Cl 追加 (I76-D D539): 箱の幅は最大の r_c + skin の 2 倍を越える。σ_AB 0.94 倍の NiAl (a = 2.879 Å) は nc = 5 で足りず、6 で足りる</summary>
@@ -216,12 +229,13 @@ public class MultiElementPlanTests
             Assert.Equal((null, EstimateStatus.Unavailable), (g.GaussianIntensity, g.Difference.Status));
     }
 
-    /// <summary>261218Cl 追加 (I76-D D542・D544・D546): 多元素の書き出しは E4 まで拒む。表の Ar の質量を編集すると効く。元素記号は正規のものだけ</summary>
+    /// <summary>261218Cl 追加 (I76-D D544・D546): 表の Ar の質量を編集すると効く。元素記号は正規のものだけ。
+    /// 261218Cl 変更 (E4): 多元素の書き出しを拒む検査 (D542) は E4 で外した (往復は TrajectoryExportTests.MultiElementRunsRoundTrip)</summary>
     [Fact]
-    public void MultiElementExportIsRejectedAndTableEditsAreHonored()
+    public void TableEditsAreHonoredAndSymbolsAreChecked() // 261218Cl 変更 (E4): 旧名 MultiElementExportIsRejectedAndTableEditsAreHonored
     {
-        var x = new HeatingExperiment(new StandardHeatingPlan(model: Cu3Au, lattice: LatticeKind.L12, latticeConstantInSigma: 3.77246 / 2.338));
-        Assert.Throws<NotSupportedException>(() => TrajectoryExportLayout.Create(TrajectoryExportSource.Capture(x)));
+        //var x = new HeatingExperiment(new StandardHeatingPlan(model: Cu3Au, lattice: LatticeKind.L12, latticeConstantInSigma: 3.77246 / 2.338)); // 261218Cl 変更前 (E4: ここから 2 行)
+        //Assert.Throws<NotSupportedException>(() => TrajectoryExportLayout.Create(TrajectoryExportSource.Capture(x)));
         var ar = LjElementTable.Get("Ar");
         Assert.Equal(LennardJonesScale.Argon, ar.Species.Scale);
         Assert.Equal(40.0, (ar with { MassU = 40.0 }).Species.Scale.MassU);

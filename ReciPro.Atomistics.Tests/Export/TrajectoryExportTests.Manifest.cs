@@ -76,7 +76,8 @@ public partial class TrajectoryExportTests
         Assert.All(json, b => Assert.True(b == '\n' || b is >= 0x20 and <= 0x7E, $"byte 0x{b:X2}"));
         using var document = JsonDocument.Parse(json);
         var root = document.RootElement;
-        Assert.Equal(("ReciPro MD Sandbox trajectory", 1), (root.GetProperty("format").GetString(), root.GetProperty("formatVersion").GetInt32()));
+        //Assert.Equal(("ReciPro MD Sandbox trajectory", 1), (root.GetProperty("format").GetString(), root.GetProperty("formatVersion").GetInt32())); // 261218Cl 変更前 (E4)
+        Assert.Equal(("ReciPro MD Sandbox trajectory", 2), (root.GetProperty("format").GetString(), root.GetProperty("formatVersion").GetInt32()));
         // 261217Cl 追加 (I51-D D297・I51-P P249): 模型の算法の版・アンサンブル・初速度、乱数の生成器
         var model = root.GetProperty("model");
         Assert.Equal((1, "NPT"), (model.GetProperty("algorithmVersion").GetInt32(), model.GetProperty("ensemble").GetString()));
@@ -90,8 +91,13 @@ public partial class TrajectoryExportTests
         var extxyz = export.GetProperty("extxyz");
         Assert.Equal(("run.extxyz", 1, (long)bytes.Length, Convert.ToHexStringLower(SHA256.HashData(bytes)), "Ar", false),
             (extxyz.GetProperty("fileName").GetString(), extxyz.GetProperty("rpVersion").GetInt32(), extxyz.GetProperty("bytes").GetInt64(), extxyz.GetProperty("sha256").GetString(),
-             extxyz.GetProperty("species").GetString(), extxyz.GetProperty("massesWritten").GetBoolean()));
-        Assert.Equal(BitConverter.DoubleToInt64Bits(plan.Scale.MassU), DoubleBits(extxyz.GetProperty("massU")));
+             string.Join(",", extxyz.GetProperty("species").EnumerateArray().Select(e => e.GetString())), extxyz.GetProperty("massesWritten").GetBoolean())); // 261218Cl 変更 (E4): 種は配列
+        //Assert.Equal(BitConverter.DoubleToInt64Bits(plan.Scale.MassU), DoubleBits(extxyz.GetProperty("massU"))); // 261218Cl 変更前 (E4)
+        Assert.Equal(BitConverter.DoubleToInt64Bits(plan.Scale.MassU), DoubleBits(extxyz.GetProperty("massesU")[0]));
+        // 261218Cl 追加 (多元素化 E4): 単元素の模型・計画の格子
+        Assert.Equal(("Ar", JsonValueKind.Null), (model.GetProperty("species")[0].GetProperty("symbol").GetString(), model.GetProperty("unlikePair").ValueKind));
+        Assert.Equal(("Fcc", 4, 256), (root.GetProperty("plan").GetProperty("lattice").GetString(), root.GetProperty("plan").GetProperty("atomsPerCell").GetInt32(),
+            root.GetProperty("plan").GetProperty("speciesCounts")[0].GetInt32()));
 
         var run = root.GetProperty("run");
         Assert.Equal((RunA.ToString("D"), "Completed", JsonValueKind.Null, JsonValueKind.Null, 90L, 90L, 90L, 45L, 46L),
@@ -135,7 +141,7 @@ public partial class TrajectoryExportTests
 
         var m = Pair(bytes, json);
         Assert.Equal((ExportA, RunA, Created.UtcDateTime, 13L, (long)bytes.Length, "run.extxyz", "Ar", false, 256), (m.ExportId, m.RunId, m.CreatedUtc, m.FrameCount, m.ExtxyzBytes,
-            m.ExtxyzFileName, m.Species, m.MassesWritten, m.AtomCount));
+            m.ExtxyzFileName, string.Join(",", m.Species), m.MassesWritten, m.AtomCount)); // 261218Cl 変更 (E4): 種は配列
         Assert.Equal(SHA256.HashData(bytes), m.ExtxyzSha256);
         Assert.Equal(4, m.Segments.Count);
 
@@ -263,7 +269,11 @@ public partial class TrajectoryExportTests
         // 261217Cl 変更 (I51-D D289・D290・I51-P P246〜P248): JSON の質量の列・元素・計画の物理値・原子数・b の書き換えは、読み手が JSON の内部の整合で拒む。
         // 照合の目標の検査は extxyz の書き換え (低温の目標を全フレームで 1 ulp 上げる。SHA-256 の照合より先に当たる) で
         Assert.Contains("massesWritten", Mismatch(bytes, EditJson(json, n => n["export"]!["extxyz"]!["massesWritten"] = true)));
-        Assert.Contains("massesWritten", Mismatch(bytes, EditJson(json, n => n["export"]!["extxyz"]!["species"] = "Ne")));
+        //Assert.Contains("massesWritten", Mismatch(bytes, EditJson(json, n => n["export"]!["extxyz"]!["species"] = "Ne"))); // 261218Cl 変更前 (E4)
+        // 261218Cl 変更 (多元素化 E4): 記号は模型と書き出しの両方にある。両方を Ne にすると質量の列の規則で、片方だけなら模型との不一致で拒む
+        Assert.Contains("massesWritten", Mismatch(bytes, EditJson(json, n => { n["model"]!["species"]![0]!["symbol"] = "Ne"; n["export"]!["extxyz"]!["species"] = new JsonArray("Ne"); })));
+        Assert.Contains("not the symbols of model.species", Mismatch(bytes, EditJson(json, n => n["export"]!["extxyz"]!["species"] = new JsonArray("Ne"))));
+        Assert.Contains("species is not an array", Mismatch(bytes, EditJson(json, n => n["export"]!["extxyz"]!["species"] = "Ar")));
         Assert.Contains("plan.lowTemperatureK does not follow", Mismatch(bytes, EditJson(json, n => n["plan"]!["lowTemperatureK"] = Math.BitIncrement(source.Plan.LowTemperatureK))));
         Assert.Contains("plan.pressureEvPerA3 does not follow", Mismatch(bytes, EditJson(json, n => n["plan"]!["pressureEvPerA3"] = Math.BitIncrement(source.Plan.PressureEvPerA3))));
         Assert.Contains("plan.timeStepFs does not follow", Mismatch(bytes, EditJson(json, n => n["plan"]!["timeStepFs"] = Math.BitIncrement(source.Plan.TimeStepFs))));
@@ -275,9 +285,11 @@ public partial class TrajectoryExportTests
         Assert.Contains("targets", Mismatch(Encoding.ASCII.GetBytes(text.Replace(low,
             $" rp_target_K={Math.BitIncrement(source.Plan.LowTemperatureK).ToString(CultureInfo.InvariantCulture)} rp_target_eVA3=")), json));
 
-        Assert.Throws<NotSupportedException>(() => Pair(bytes, Replace(json, "\"formatVersion\": 1", "\"formatVersion\": 2")));
+        //Assert.Throws<NotSupportedException>(() => Pair(bytes, Replace(json, "\"formatVersion\": 1", "\"formatVersion\": 2"))); // 261218Cl 変更前 (E4: 版 2 へ。版 1 も読まない)
+        Assert.Throws<NotSupportedException>(() => Pair(bytes, Replace(json, "\"formatVersion\": 2", "\"formatVersion\": 3")));
+        Assert.Throws<NotSupportedException>(() => Pair(bytes, Replace(json, "\"formatVersion\": 2", "\"formatVersion\": 1")));
         Assert.Contains("is not a ReciPro", Mismatch(bytes, Replace(json, "\"format\": \"ReciPro MD Sandbox trajectory\"", "\"format\": \"ReciPro\"")));
-        Assert.Contains("not valid JSON", Mismatch(bytes, Replace(json, "\"formatVersion\": 1,", "\"formatVersion\": 1,\n  \"formatVersion\": 1,")));
+        Assert.Contains("not valid JSON", Mismatch(bytes, Replace(json, "\"formatVersion\": 2,", "\"formatVersion\": 2,\n  \"formatVersion\": 2,"))); // 261218Cl 変更 (E4): 版 2
         Assert.Contains("createdUtc", Mismatch(bytes, Replace(json, "2026-12-17T01:02:03.0000000Z", "2026-12-17T01:02:03Z")));
         Assert.Contains("GUID", Mismatch(bytes, Replace(json, $"\"id\": \"{ExportA:D}\"", $"\"id\": \"{ExportA.ToString("D").ToUpperInvariant()}\"")));
         Assert.Contains("frameCount", Mismatch(bytes, Replace(json, "\"frameCount\": 13", "\"frameCount\": 12")));
@@ -373,13 +385,28 @@ public partial class TrajectoryExportTests
         Assert.Throws<OperationCanceledException>(() => TrajectoryManifestReader.Read(new MemoryStream(json), cancellation: new CancellationToken(true)));
 
         // 261217Cl 追加 (I51-D D289・I51-P P246): 質量は model と同じ (質量の列の無い Ar でも)
-        Assert.Contains("massU is not model.massU", Corrupt(EditJson(json, n => n["export"]!["extxyz"]!["massU"] = 40)));
-        Assert.Contains("massU is not model.massU", Corrupt(EditJson(json, n => n["export"]!["extxyz"]!["massU"] = -1)));
-        Assert.Contains("plan.timeStepFs does not follow", Corrupt(EditJson(json, n => n["model"]!["massU"] = 40)));
+        //Assert.Contains("massU is not model.massU", Corrupt(EditJson(json, n => n["export"]!["extxyz"]!["massU"] = 40))); // 261218Cl 変更前 (E4: ここから 3 行)
+        //Assert.Contains("massU is not model.massU", Corrupt(EditJson(json, n => n["export"]!["extxyz"]!["massU"] = -1)));
+        //Assert.Contains("plan.timeStepFs does not follow", Corrupt(EditJson(json, n => n["model"]!["massU"] = 40)));
+        // 261218Cl 変更 (多元素化 E4): 質量は種の配列
+        Assert.Contains("massesU are not the masses of model.species", Corrupt(EditJson(json, n => n["export"]!["extxyz"]!["massesU"] = new JsonArray(40))));
+        Assert.Contains("massesU are not the masses of model.species", Corrupt(EditJson(json, n => n["export"]!["extxyz"]!["massesU"] = new JsonArray(-1))));
+        Assert.Contains("massesU are not the masses of model.species", Corrupt(EditJson(json, n => n["export"]!["extxyz"]!["massesU"] = new JsonArray(LennardJonesScale.Argon.MassU, 40))));
+        Assert.Contains("plan.timeStepFs does not follow", Corrupt(EditJson(json, n => n["model"]!["species"]![0]!["massU"] = 40)));
         // 261217Cl 追加 (I51-P P247): 計画の換算値・模型・定数・乱数の種・観測の条件・必須の節
         Assert.Contains("plan.lowTemperatureK does not follow", Corrupt(EditJson(json, n => n["plan"]!["lowTemperature"] = source.Plan.LowTemperature * 1.25)));
         Assert.Contains("plan.timeStepFs does not follow", Corrupt(EditJson(json, n => n["plan"]!["timeStep"] = source.Plan.TimeStep * 1.5)));
-        Assert.Contains("plan.latticeConstantA does not follow", Corrupt(EditJson(json, n => n["model"]!["sigmaA"] = 3.406)));
+        //Assert.Contains("plan.latticeConstantA does not follow", Corrupt(EditJson(json, n => n["model"]!["sigmaA"] = 3.406))); // 261218Cl 変更前 (E4)
+        Assert.Contains("plan.latticeConstantA does not follow", Corrupt(EditJson(json, n => n["model"]!["species"]![0]!["sigmaA"] = 3.406)));
+        // 261218Cl 追加 (多元素化 E4): 模型の種・異種の対・格子の検査
+        Assert.Contains("model.species is not one or two objects", Corrupt(EditJson(json, n => n["model"]!["species"] = new JsonArray())));
+        Assert.Contains("unlikePair of a single element is not null", Corrupt(EditJson(json, n => n["model"]!["unlikePair"] = new JsonObject())));
+        Assert.Contains("not a valid plan", Corrupt(EditJson(json, n => n["model"]!["species"]![0]!["symbol"] = "ar")));
+        Assert.Contains("plan.lattice 'fcc' is not a lattice kind", Corrupt(EditJson(json, n => n["plan"]!["lattice"] = "fcc")));
+        Assert.Contains("not a valid plan", Corrupt(EditJson(json, n => n["plan"]!["lattice"] = "L12")));
+        Assert.Contains("not a valid plan", Corrupt(EditJson(json, n => n["plan"]!["fractionB"] = 0.5)));
+        Assert.Contains("plan.atomsPerCell", Corrupt(EditJson(json, n => n["plan"]!["atomsPerCell"] = 2)));
+        Assert.Contains("plan.speciesCounts", Corrupt(EditJson(json, n => n["plan"]!["speciesCounts"] = new JsonArray(255))));
         Assert.Contains("not a valid plan", Corrupt(EditJson(json, n => n["plan"]!["highTemperature"] = source.Plan.LowTemperature)));
         Assert.Contains("not a valid plan", Corrupt(EditJson(json, n => n["observation"]!["pairIds"] = new JsonArray(1, 1))));
         Assert.Contains("pairIds", Corrupt(EditJson(json, n => n["observation"]!["pairIds"] = new JsonArray(1, 257))));
@@ -982,22 +1009,29 @@ public partial class TrajectoryExportTests
         var json = Manifest(layout, result);
         using var document = JsonDocument.Parse(json);
         var extxyz = document.RootElement.GetProperty("export").GetProperty("extxyz");
-        Assert.Equal(("Ne", true, BitConverter.DoubleToInt64Bits(20.1797)), (extxyz.GetProperty("species").GetString(), extxyz.GetProperty("massesWritten").GetBoolean(),
-            DoubleBits(extxyz.GetProperty("massU"))));
-        Assert.Equal(("Ne", true), (Pair(bytes, json).Species, Pair(bytes, json).MassesWritten));
+        // 261218Cl 変更 (多元素化 E4): 種と質量は配列。模型の記号も書き出しの記号 Ne (旧い尺度だけの入口は記号 Ar の模型を作る。I76-D D546)
+        Assert.Equal(("Ne", true, BitConverter.DoubleToInt64Bits(20.1797)), (extxyz.GetProperty("species")[0].GetString(), extxyz.GetProperty("massesWritten").GetBoolean(),
+            DoubleBits(extxyz.GetProperty("massesU")[0])));
+        Assert.Equal("Ne", document.RootElement.GetProperty("model").GetProperty("species")[0].GetProperty("symbol").GetString());
+        Assert.Equal(("Ne", true), (string.Join(",", Pair(bytes, json).Species), Pair(bytes, json).MassesWritten));
+        Assert.Equal("Ne", Pair(bytes, json).Plan.Model.SpeciesAt(0).Symbol);
         //Assert.Contains("mass column", Mismatch(bytes, EditJson(json, n => n["export"]!["extxyz"]!["massU"] = Math.BitIncrement(20.1797)))); // 261217Cl 変更前 (I51)
         //Assert.Contains("mass column", Mismatch(bytes, EditJson(json, n => n["export"]!["extxyz"]!["massesWritten"] = false))); // 261217Cl 変更前 (I51)
         // 261217Cl 変更 (I51-D D289・I51-P P246): JSON の質量と質量の列の有無の書き換えは読み手が拒む。照合の質量の検査は extxyz の質量の列を 1 ulp 上げて
         // (JSON の質量は計画の刻みにも効くので、JSON の側だけでは整合を保って食い違わせられない)
-        Assert.Contains("massU is not model.massU", Mismatch(bytes, EditJson(json, n => n["export"]!["extxyz"]!["massU"] = Math.BitIncrement(20.1797))));
+        //Assert.Contains("massU is not model.massU", Mismatch(bytes, EditJson(json, n => n["export"]!["extxyz"]!["massU"] = Math.BitIncrement(20.1797)))); // 261218Cl 変更前 (E4)
+        Assert.Contains("massesU are not the masses", Mismatch(bytes, EditJson(json, n => n["export"]!["extxyz"]!["massesU"] = new JsonArray(Math.BitIncrement(20.1797)))));
         Assert.Contains("massesWritten", Mismatch(bytes, EditJson(json, n => n["export"]!["extxyz"]!["massesWritten"] = false)));
         foreach (var symbol in (string[])["ne", "Xx", ""])
-            Assert.Contains($"species '{symbol}' is not an element symbol", Mismatch(bytes, EditJson(json, n => n["export"]!["extxyz"]!["species"] = symbol)));
+            Assert.Contains($"species '{symbol}' is not an element symbol", Mismatch(bytes, EditJson(json, n => n["export"]!["extxyz"]!["species"] = new JsonArray(symbol)))); // 261218Cl 変更 (E4): 配列
         var text = Encoding.ASCII.GetString(bytes);
         var mass = $" {20.1797.ToString(CultureInfo.InvariantCulture)}\n";
         Assert.Contains(mass, text);
-        Assert.Contains("mass column", Mismatch(Encoding.ASCII.GetBytes(text.Replace(mass, $" {Math.BitIncrement(20.1797).ToString(CultureInfo.InvariantCulture)}\n")), json));
-        Assert.Contains("elements", Mismatch(bytes, EditJson(json, n => n["export"]!["extxyz"]!["species"] = "Ar")));
+        //Assert.Contains("mass column", Mismatch(Encoding.ASCII.GetBytes(text.Replace(mass, $" {Math.BitIncrement(20.1797).ToString(CultureInfo.InvariantCulture)}\n")), json)); // 261218Cl 変更前 (E4: ここから 2 行)
+        //Assert.Contains("elements", Mismatch(bytes, EditJson(json, n => n["export"]!["extxyz"]!["species"] = "Ar")));
+        // 261218Cl 変更 (多元素化 E4): 照合は ID ごと。JSON の記号を模型ごと Ar にすると (Ne の尺度なので質量の列は要る) extxyz の原子との不一致で拒む
+        Assert.Contains("The mass of atom 1", Mismatch(Encoding.ASCII.GetBytes(text.Replace(mass, $" {Math.BitIncrement(20.1797).ToString(CultureInfo.InvariantCulture)}\n")), json));
+        Assert.Contains("Atom 1 of the extxyz is Ne; the manifest gives Ar", Mismatch(bytes, EditJson(json, n => { n["model"]!["species"]![0]!["symbol"] = "Ar"; n["export"]!["extxyz"]!["species"] = new JsonArray("Ar"); })));
     }
 
     /// <summary>I49-D §7 (ThroughStep = null): 背景実行の最初の転記 (歩 1 の構造の標本) が失敗すると、上限は null で歩 0 の 1 枚だけを書き、窓は無い。照合は通る。

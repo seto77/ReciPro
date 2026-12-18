@@ -178,7 +178,8 @@ internal sealed class MDViewerController : IDisposable
     public StandardHeatingPlan ShownPlan => file?.Plan ?? plan;
 
     /// <summary>261218Cl 追加 (V3b): 表示している元素</summary>
-    public string ShownSpecies => file?.Manifest.Species ?? "Ar";
+    //public string ShownSpecies => file?.Manifest.Species ?? "Ar"; // 261218Cl 変更前 (E4)
+    public string ShownSpecies => file is null ? "Ar" : string.Join("-", file.Manifest.Species); // 261218Cl 変更 (多元素化 E4): 種ごとの記号を - でつなぐ (Cu-Au)
 
     /// <summary>261218Cl 追加 (V3b): 表示している保存の組 (File でなければ null)</summary>
     public SavedRun? ShownFile => file;

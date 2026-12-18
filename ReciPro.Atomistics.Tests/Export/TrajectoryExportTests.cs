@@ -123,7 +123,7 @@ public partial class TrajectoryExportTests // 261217Cl 変更 (A2a-2): 付属 JS
         Assert.Equal((45L, 46L), (x.Run.HeatRequestedAtStep!.Value, x.Run.HeatAppliedAtStep!.Value));
         var source = TrajectoryExportSource.Capture(x);
         var layout = TrajectoryExportLayout.Create(source, exportId: ExportA);
-        Assert.Equal((13L, TrajectoryEmptyReason.None, "Ar", false), (layout.FrameCount, layout.EmptyReason, layout.Species, layout.WritesMasses));
+        Assert.Equal((13L, TrajectoryEmptyReason.None, "Ar", false), (layout.FrameCount, layout.EmptyReason, string.Join(",", layout.Species), layout.WritesMasses)); // 261218Cl 変更 (E4): 種は配列
         var (bytes, result) = Write(layout);
         Assert.Equal((13L, (long)bytes.Length), (result.FrameCount, result.Bytes));
         Assert.Equal(SHA256.HashData(bytes), result.Sha256);
@@ -407,7 +407,8 @@ public partial class TrajectoryExportTests // 261217Cl 変更 (A2a-2): 付属 JS
         foreach (var bad in (string[])["Xx", "ar", "AR", "Ar Ne", "A\"r", "", "X", "Uue", "Ä", "H\0", "Ar\0", " H", "H "])
             Assert.Throws<ArgumentException>(() => TrajectoryExportLayout.Create(Synthetic(neon), species: bad));
         var layout = TrajectoryExportLayout.Create(Synthetic(neon), species: "Ne", exportId: ExportA);
-        Assert.Equal(("Ne", true, 20.1797), (layout.Species, layout.WritesMasses, layout.MassU));
+        //Assert.Equal(("Ne", true, 20.1797), (layout.Species, layout.WritesMasses, layout.MassU)); // 261218Cl 変更前 (E4)
+        Assert.Equal(("Ne", true, 20.1797), (string.Join(",", layout.Species), layout.WritesMasses, layout.MassesU[0]));
         var (bytes, _) = Write(layout);
         var text = Encoding.ASCII.GetString(bytes);
         Assert.Contains("Properties=species:S:1:pos:R:3:id:I:1:map_shift:I:3:masses:R:1 ", text);

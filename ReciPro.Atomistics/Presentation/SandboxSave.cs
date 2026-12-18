@@ -2,6 +2,7 @@ using System.Globalization;
 using System.Text;
 using ReciPro.Atomistics.Execution;
 using ReciPro.Atomistics.Export;
+using ReciPro.Atomistics.Model;
 using ReciPro.Atomistics.Runs;
 
 namespace ReciPro.Atomistics.Presentation;
@@ -211,7 +212,16 @@ internal static class SandboxSaveText
         var ps = plan.TimeStepFs / 1000;
         var (first, last) = (t.StepAt(0), t.StepAt(t.Count - 1));
         var b = new StringBuilder(Path.GetFileName(run.ExtxyzPath));
-        b.Append(Culture, $"\r\n{m.Species}, {m.AtomCount:N0} atoms ({plan.CellsPerEdge}x{plan.CellsPerEdge}x{plan.CellsPerEdge} FCC cells), time step {plan.TimeStepFs:G4} fs, ");
+        //b.Append(Culture, $"\r\n{m.Species}, {m.AtomCount:N0} atoms ({plan.CellsPerEdge}x{plan.CellsPerEdge}x{plan.CellsPerEdge} FCC cells), time step {plan.TimeStepFs:G4} fs, "); // 261218Cl 変更前 (E4)
+        // 261218Cl 変更 (多元素化 E4): 元素を並べ、格子の種類 (固溶体は B の割合) を添える
+        var lattice = plan.Lattice switch
+        {
+            LatticeKind.SolidSolution => string.Format(Culture, "FCC solid solution with {0:P1} {1}", plan.FractionB, m.Species[1]),
+            LatticeKind.L12 => "L1_2",
+            LatticeKind.B2 => "B2",
+            _ => "FCC",
+        };
+        b.Append(Culture, $"\r\n{string.Join("-", m.Species)}, {m.AtomCount:N0} atoms ({lattice}, {plan.CellsPerEdge}x{plan.CellsPerEdge}x{plan.CellsPerEdge} cells), time step {plan.TimeStepFs:G4} fs, ");
         b.Append(Culture, $"{plan.LowTemperatureK:F1} K -> {plan.HighTemperatureK:F1} K.");
         b.Append(Culture, $"\r\n{t.Count:N0} {(t.Count == 1 ? "frame" : "frames")}, step {first:N0} ({first * ps:F2} ps)");
         if (t.Count > 1) b.Append(Culture, $" to {last:N0} ({last * ps:F2} ps)");

@@ -74,7 +74,8 @@ internal static class ExtxyzWriter
         var properties = layout.WritesMasses ? "species:S:1:pos:R:3:id:I:1:map_shift:I:3:masses:R:1" : "species:S:1:pos:R:3:id:I:1:map_shift:I:3";
         //using var sink = new AsciiSink(output); // 261217Cl 変更前 (I49)
         using var sink = new AsciiSink(output, cancellation);
-        var common = new FrameText(source.RunId, layout.ExportId, layout.FrameCount, properties, plan.TimeStepFs, layout.Species, layout.WritesMasses, layout.MassU);
+        //var common = new FrameText(source.RunId, layout.ExportId, layout.FrameCount, properties, plan.TimeStepFs, layout.Species, layout.WritesMasses, layout.MassU); // 261218Cl 変更前 (E4)
+        var common = new FrameText(source.RunId, layout.ExportId, layout.FrameCount, properties, plan.TimeStepFs, layout, layout.WritesMasses); // 261218Cl 変更 (多元素化 E4): 原子ごとの記号と質量
         long index = 0;
         //if (layout.IncludesInitial) WriteFrame(sink, common, source.InitialConfiguration!, index++, null, null, cancellation); // 261218Cl 変更前 (V3a)
         if (layout.IncludesInitial)
@@ -106,7 +107,8 @@ internal static class ExtxyzWriter
     }
 
     /// <summary>書き出し全体で共通の値</summary>
-    sealed record FrameText(Guid RunId, Guid ExportId, long FrameCount, string Properties, double TimeStepFs, string Species, bool WritesMasses, double MassU);
+    //sealed record FrameText(Guid RunId, Guid ExportId, long FrameCount, string Properties, double TimeStepFs, string Species, bool WritesMasses, double MassU); // 261218Cl 変更前 (E4)
+    sealed record FrameText(Guid RunId, Guid ExportId, long FrameCount, string Properties, double TimeStepFs, TrajectoryExportLayout Layout, bool WritesMasses);
 
     /// <summary>区間の窓で共通の値</summary>
     sealed record SegmentText(string Name, long BaseStep, long Stride, double TargetK, double TargetEvPerA3);
@@ -178,13 +180,15 @@ internal static class ExtxyzWriter
             var s = inverse * new Vec3d(r[3 * i], r[3 * i + 1], r[3 * i + 2]); // 261217Cl 追加 (I49-P P237): 読み手・積分器と同じ式と同じ閉区間
             if (!(s.X >= -band && s.X <= 1 + band && s.Y >= -band && s.Y <= 1 + band && s.Z >= -band && s.Z <= 1 + band))
                 throw new InvalidOperationException($"Atom {i + 1} of step {frame.Step} has fractional coordinates ({s.X}, {s.Y}, {s.Z}) outside the wrapped range [-{band}, 1 + {band}].");
-            w.Ascii(c.Species);
+            //w.Ascii(c.Species); // 261218Cl 変更前 (E4)
+            w.Ascii(c.Layout.SymbolOf(i)); // 261218Cl 変更 (多元素化 E4)
             w.Byte((byte)' '); w.Double(r[3 * i]); w.Byte((byte)' '); w.Double(r[3 * i + 1]); w.Byte((byte)' '); w.Double(r[3 * i + 2]);
             w.Byte((byte)' '); w.Long(i + 1L);
             w.Byte((byte)' '); w.Long(image[3 * i]); w.Byte((byte)' '); w.Long(image[3 * i + 1]); w.Byte((byte)' '); w.Long(image[3 * i + 2]);
             if (c.WritesMasses)
             {
-                w.Byte((byte)' '); w.Double(c.MassU);
+                //w.Byte((byte)' '); w.Double(c.MassU); // 261218Cl 変更前 (E4)
+                w.Byte((byte)' '); w.Double(c.Layout.MassOf(i)); // 261218Cl 変更 (多元素化 E4)
             }
             w.Byte((byte)'\n');
         }
