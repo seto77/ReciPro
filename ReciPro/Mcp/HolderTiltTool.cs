@@ -19,7 +19,7 @@ internal static class HolderTiltTool
     const double MaxMisfitDeg = 3;
 
     public static readonly McpToolEntry Tool = new(
-        McpToolCatalog.MakeTool("holder_tilt", "Tilt to a zone axis",
+        McpTools.MakeTool("holder_tilt", "Tilt to a zone axis",
             "Double-tilt holder guide: the Tilt X and Tilt Y that bring a target zone axis along the beam, from the current orientation. Give the current orientation by two indexed spots of the current pattern " +
             "with their directions on the screen (e.g. from index_spot_pattern), or by rotation_row_major from simulate_saed, together with the current tilts. " +
             "The current pattern should be at (or near) a zone axis, with its spot directions measured on an unmirrored screen frame as in ReciPro (a mirrored camera image reverses the sign of the zone axis, which no residual can detect). " +
@@ -244,7 +244,7 @@ internal static class HolderTiltTool
 
         if (defaults.Count > 0)
             notes.Add(new McpNote("DEFAULT_APPLIED", "Defaults used: " + string.Join(", ", defaults.Select(d => d.En)) + ".", "既定で補いました: " + string.Join("、", defaults.Select(d => d.Ja)) + "。"));
-        notes.AddRange(InputImport.PrivateNotes(r.Notes, r.Origin, policy));
-        return McpToolCatalog.Ok(result, text.ToString().TrimEnd(), [.. notes.Distinct()]);
+        notes.AddRange(Disclosure.PrivateNotes(r.Notes, r.Origin, policy));
+        return McpTools.Ok(result, text.ToString().TrimEnd(), [.. notes.Distinct()]);
     }
 }

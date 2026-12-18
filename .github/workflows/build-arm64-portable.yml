@@ -282,6 +282,10 @@ jobs:
           $nat = Get-ChildItem $s -Filter "Crystallography.Native*.dll"
           if ($nat.Count -ne 1) { throw "arm64 native DLL count != 1: $($nat.Count)" }
           if (-not (Test-Path "$s\libxrl-11.dll") -or -not (Test-Path "$s\glfw3.dll")) { throw "arm64 native deps (libxrl/glfw) missing" }
+          # 261218Cl 追加: 共有の MCP の DLL (submodule Crystallography.Mcp) と各言語の DLL を名指しで確かめる (MSI は staging を丸ごと取り込むので、ここで欠ければ MSI からも欠ける)
+          $mcpCultures = @('ja','de','fr','es','pt','it','ru','zh-Hans','zh-Hant','ko')
+          $missingMcp = @(@('Crystallography.Mcp.dll','ModelContextProtocol.Core.dll','Tomlyn.dll') + ($mcpCultures | ForEach-Object { "$_\Crystallography.Mcp.resources.dll" })) | Where-Object { -not (Test-Path "$s\$_") }
+          if ($missingMcp) { throw "MCP files missing from staging: $($missingMcp -join ', ')" }
           function Get-PEMachine([string]$path) {
             $b = [IO.File]::ReadAllBytes($path)
             return [BitConverter]::ToUInt16($b, [BitConverter]::ToInt32($b, 0x3C) + 4)

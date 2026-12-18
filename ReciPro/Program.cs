@@ -44,7 +44,8 @@ internal static class Program
         if (args is ["--mcp-worker", var jobId, var pipeName])
             Environment.Exit(Mcp.JobWorker.Run(jobId, pipeName));
         if (args.Length >= 1 && args[0] == McpArg)
-            Environment.Exit(Mcp.McpHost.Run(args));
+            // Environment.Exit(Mcp.McpHost.Run(args)); // 261218Cl 変更前
+            Environment.Exit(global::Crystallography.Mcp.McpHost.Run(Mcp.ReciProMcp.Create)); // 261218Cl 変更: 共有の McpHost に ReciPro の設定を作る関数を渡す (stdout を守った後に呼ばれる)
 
         // 261213Ch 追加。通常の起動処理や設定の保存をせずに、登録画面だけを開く。
         if (args is ["--mcp-setup"])
@@ -62,8 +63,10 @@ internal static class Program
             ApplicationConfiguration.Initialize();
             Application.SetColorMode(ReadDarkMode() ? SystemColorMode.Dark : SystemColorMode.Classic);
             Application.SetDefaultFont(FontHelper.GetUIFont());
-            using var setup = new FormMcpSetup();
-            setup.RefreshClients();
+            // using var setup = new FormMcpSetup(); // 261218Cl 変更前 (2 行)
+            // setup.RefreshClients();
+            using var setup = new global::Crystallography.Mcp.Setup.FormMcpSetup(); // 261218Cl 変更: 登録の窓は Crystallography.Mcp へ移した
+            setup.RefreshClients(Mcp.ReciProMcp.Registration);
             Application.Run(setup);
             return;
         }

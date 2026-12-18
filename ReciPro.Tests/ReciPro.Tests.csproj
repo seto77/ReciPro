@@ -17,8 +17,10 @@
 
   <ItemGroup>
     <PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.12.0" />
-    <PackageReference Include="Tomlyn" Version="2.11.2" /><!-- 261213Ch 追加: MCP setup -->
-    <Compile Include="..\ReciPro\Mcp\Setup\*.cs" Link="Setup\%(Filename)%(Extension)" />
+    <!-- <PackageReference Include="Tomlyn" Version="2.11.2" /> --><!-- 261213Ch 追加: MCP setup -->
+    <!-- <Compile Include="..\ReciPro\Mcp\Setup\*.cs" Link="Setup\%(Filename)%(Extension)" /> -->
+    <!-- 261218Cl 変更: 登録の処理は Crystallography.Mcp へ移した。ソースのリンクをやめ、プロジェクトを参照する (内部は InternalsVisibleTo で見せている) -->
+    <ProjectReference Include="..\Crystallography.Mcp\Crystallography.Mcp.csproj" />
     <PackageReference Include="xunit" Version="2.9.2" />
     <PackageReference Include="xunit.runner.visualstudio" Version="2.8.2" />
   </ItemGroup>

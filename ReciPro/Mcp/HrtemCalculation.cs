@@ -21,7 +21,7 @@ internal static class HrtemCalculation
     const double MaxWork = 5e10; // 261211Cl 追加 (codex 査読): 画素 × 像 × 項 (線形像はビーム、TCC はビームの対の差) の上限 (並列 4 本で約 1.7 ns/項 → 1.5 分ほど)
 
     public static readonly McpToolEntry SimulateHrtemTool = new(
-        McpToolCatalog.MakeTool("simulate_hrtem", "Simulate HRTEM",
+        McpTools.MakeTool("simulate_hrtem", "Simulate HRTEM",
             "Start a high-resolution TEM image calculation (Bloch-wave exit wave, then the objective lens: spherical aberration, defocus, objective aperture and partial coherence; " +
             "the same calculation as the ReciPro HRTEM window) for a crystal_id from resolve_crystal. Partial coherence: \"linear\" multiplies each beam by the spatial and temporal envelopes " +
             "before the waves are summed and squared; \"tcc\" applies the envelopes to each pair of beams (transmission cross coefficient). " +

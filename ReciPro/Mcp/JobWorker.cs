@@ -102,6 +102,7 @@ internal static class JobWorker
     {
         Console.SetOut(TextWriter.Null);
         Console.SetError(TextWriter.Null);
+        ReciProMcp.Initialize(); // 261218Cl 追加: ワーカーは McpHost を通らないので、ここで同じ設定 (保存先・道具の表) を作る (codex2 a4 §2.3)
         try
         {
             using var self = Process.GetCurrentProcess();
@@ -201,7 +202,7 @@ internal static class JobWorker
                 var resolved = CrystalCatalog.RegisterUser(record, crystal, request.Source, request.Sha, request.BlockNumber, [], request.Block, request.Notes);
                 if (resolved.CrystalId != request.Args["crystal_id"].GetString()) throw new InvalidDataException();
             }
-            var result = McpToolCatalog.CallAsync(new CallToolRequestParams { Name = job.Tool, Arguments = request.Args }, job.Cts.Token).AsTask().GetAwaiter().GetResult();
+            var result = McpTools.CallAsync(new CallToolRequestParams { Name = job.Tool, Arguments = request.Args }, job.Cts.Token).AsTask().GetAwaiter().GetResult();
             if (result.IsError == true || calculate == null) throw new InvalidDataException();
             job.Cts.Token.ThrowIfCancellationRequested();
             return calculate(job, job.Cts.Token);

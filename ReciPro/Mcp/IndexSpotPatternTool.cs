@@ -19,7 +19,7 @@ internal static class IndexSpotPatternTool
     const int MaxCrystals = 8;
 
     public static readonly McpToolEntry Tool = new(
-        McpToolCatalog.MakeTool("index_spot_pattern", "Index a spot pattern",
+        McpTools.MakeTool("index_spot_pattern", "Index a spot pattern",
             "Index a measured single-crystal spot pattern (SAED or similar, one zero-order Laue zone) and rank candidate phases. Give the d-spacings of two spots and the angle between them " +
             "with the direct beam as the vertex; optionally the d-spacing of g1 - g2 (the distance between the two spots) as a closure check. For each crystal_id, returns candidate zone axes [uvw] " +
             "with the indices of the two spots and the calculated values. Every candidate has each error within its tolerance; the score (root mean square of the errors divided by the tolerances) ranks them. " +
@@ -96,7 +96,7 @@ internal static class IndexSpotPatternTool
                 text.Append($"{r.CrystalId}: not searched. {e.Message}\n");
                 crystals.Add(new JsonObject { ["crystal_id"] = r.CrystalId, ["error"] = e.Message, ["solutions"] = new JsonArray() });
                 ranking.Add((r.CrystalId, double.PositiveInfinity, 0, true));
-                notes.AddRange(InputImport.PrivateNotes(r.Notes, r.Origin, policy));
+                notes.AddRange(Disclosure.PrivateNotes(r.Notes, r.Origin, policy));
                 continue;
             }
             var list = new JsonArray();
@@ -129,7 +129,7 @@ internal static class IndexSpotPatternTool
             }
             crystals.Add(new JsonObject { ["crystal_id"] = r.CrystalId, ["solutions"] = list });
             ranking.Add((r.CrystalId, sols.Count > 0 ? sols[0].Score : double.PositiveInfinity, sols.Count, false));
-            notes.AddRange(InputImport.PrivateNotes(r.Notes, r.Origin, policy));
+            notes.AddRange(Disclosure.PrivateNotes(r.Notes, r.Origin, policy));
         }
         if (failed == records.Count)
             throw new McpToolException(new McpError("INVALID_ARGUMENT", lastError, null,
@@ -150,6 +150,6 @@ internal static class IndexSpotPatternTool
                 "Ordered spot pairs related by the Laue class (point group plus inversion) are listed once; one representative is shown. " +
                 "Space-group absences are excluded unless include_forbidden; lattice-centring absences are always excluded.",
         };
-        return McpToolCatalog.Ok(result, text.ToString().TrimEnd(), [.. notes.Distinct()]);
+        return McpTools.Ok(result, text.ToString().TrimEnd(), [.. notes.Distinct()]);
     }
 }

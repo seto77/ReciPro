@@ -247,6 +247,10 @@ jobs:
           $expectedCultures = @('ja','de','fr','es','pt','it','ru','zh-Hans','zh-Hant','ko')
           $missingSat = $expectedCultures | Where-Object { -not (Get-ChildItem "$s\$_" -Filter *.resources.dll -ErrorAction SilentlyContinue) }
           if ($missingSat) { throw "satellite assemblies missing for culture(s): $($missingSat -join ', ')" }
+          # 261218Cl 追加: 共有の MCP の DLL (submodule Crystallography.Mcp) と各言語の DLL を名指しで確かめる (上の言語の検査は、そのフォルダに何かの .resources.dll があれば通る)
+          $mcpCultures = @('ja','de','fr','es','pt','it','ru','zh-Hans','zh-Hant','ko')
+          $missingMcp = @(@('Crystallography.Mcp.dll','ModelContextProtocol.Core.dll','Tomlyn.dll') + ($mcpCultures | ForEach-Object { "$_\Crystallography.Mcp.resources.dll" })) | Where-Object { -not (Test-Path "$s\$_") }
+          if ($missingMcp) { throw "MCP files missing from staging: $($missingMcp -join ', ')" }
           Write-Host "MSI staging OK: $((Get-ChildItem $s -Recurse -File).Count) files"
 
       # 261211Cl 追加: MCP サーバー (ReciPro.exe --mcp) の受入試験 (設計 §9.1・§9.6 の 1)。MSI に入る実体 (framework-dependent) で

@@ -14,3 +14,7 @@
 	path = Crystallography.Native
 	url = https://github.com/seto77/Crystallography.Native.git
 	branch = main
+[submodule "Crystallography.Mcp"]
+	path = Crystallography.Mcp
+	url = https://github.com/seto77/Crystallography.Mcp.git
+	branch = main

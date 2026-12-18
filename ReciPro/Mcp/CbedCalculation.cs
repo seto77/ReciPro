@@ -25,7 +25,7 @@ internal static class CbedCalculation
     const long MaxAmplitudeBytes = CbedGrid.MaxAmplitudeBytes; // 261212Ch 旧値 2L << 30
 
     public static readonly McpToolEntry SimulateCbedTool = new(
-        McpToolCatalog.MakeTool("simulate_cbed", "Simulate CBED",
+        McpTools.MakeTool("simulate_cbed", "Simulate CBED",
             "Start a dynamical convergent-beam electron diffraction calculation (Bloch-wave method; the same incident-direction grid and beam selection as the ReciPro CBED window) for a crystal_id from resolve_crystal. " +
             "The probe is a cone of half-angle convergence_mrad sampled every angular_step_mrad; each disk pixel is one incident direction. " +
             "zone is a zone axis [u,v,w] or, for hexagonal axes, [U,V,T,W] with U+V+T=0. thickness_nm is one value or a series {start, stop, step} (end points included, up to 41 points). " +
@@ -125,7 +125,7 @@ internal static class CbedCalculation
         // var job = McpJobs.Start("simulate_cbed", crystal.Origin, (job, ct) => Run(request, notes, job, ct)); // 261212Ch 変更前
         var job = McpJobs.Start("simulate_cbed", crystal, (job, ct) => Run(request, notes, job, ct), request.RawArguments); // 261212Ch
         var o = new JsonObject { ["job_id"] = job.Id, ["state"] = job.State, ["directions"] = directions, ["disk_pixels_across"] = division, ["thickness_points"] = thicknesses.Length };
-        // return McpToolCatalog.Ok(o, $"Started job {job.Id} (CBED, ...)"); // 261211Cl 変更前
+        // return McpTools.Ok(o, $"Started job {job.Id} (CBED, ...)"); // 261211Cl 変更前
         return McpJobs.Started(job, o, $"Started job {job.Id} (CBED, {directions:#,0} incident directions, {thicknesses.Length} thickness point(s)). Poll job_status, then call job_result.");
     }
 

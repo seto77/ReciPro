@@ -1992,8 +1992,10 @@ public partial class FormMain : FormBase
     // 261213Ch 追加。手動で開いたときだけクライアントを探索する。
     private void toolStripMenuItemMcpSetup_Click(object sender, EventArgs e)
     {
-        using var setup = new FormMcpSetup();
-        setup.RefreshClients();
+        // using var setup = new FormMcpSetup(); // 261218Cl 変更前 (2 行)
+        // setup.RefreshClients();
+        using var setup = new global::Crystallography.Mcp.Setup.FormMcpSetup(); // 261218Cl 変更: 登録の窓は Crystallography.Mcp へ移した
+        setup.RefreshClients(Mcp.ReciProMcp.Registration);
         setup.ShowDialog(this);
     }
 

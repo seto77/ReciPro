@@ -1,6 +1,7 @@
 ﻿using System.Text;
 using System.Text.Json;
-using ReciPro.Mcp.Setup;
+using Crystallography.Mcp;
+using Crystallography.Mcp.Setup; // 261218Cl 変更: 旧 ReciPro.Mcp.Setup
 using Xunit;
 
 namespace ReciPro.Tests;
@@ -8,6 +9,9 @@ namespace ReciPro.Tests;
 // 261213Ch 追加。クライアントの実設定を参照しない。テストごとに独立したルートを渡す。
 public sealed class McpSetupTests : IDisposable
 {
+    /// <summary>261218Cl 追加: 登録の処理はアプリの設定を受ける (ReciPro と同じ値)</summary>
+    static readonly McpRegistration App = new("recipro", "ReciPro", "ReciPro.exe", ["AMCSD.cdb4"]);
+
     private const string Old = @"D:\旧版\ReciPro.exe";
     private const string New = @"D:\実験 🧪\O'Brien\ReciPro.exe";
     private readonly DirectoryInfo root = Directory.CreateTempSubdirectory("recipro_setup_");
@@ -38,7 +42,7 @@ public sealed class McpSetupTests : IDisposable
         var client = (Client)id;
         var file = Fixture(relative, value);
         var home = root.FullName;
-        var add = McpSetup.Plan(client, exe, home: home);
+        var add = McpSetup.Plan(App, client, exe, home: home);
         Assert.Equal(SetupState.Add, add.State);
         Assert.Equal(file, add.FileName);
         Assert.True(add.CanRegister);
@@ -48,23 +52,23 @@ public sealed class McpSetupTests : IDisposable
         Assert.Matches(@"\.recipro-backup-\d{8}-\d{6}$", backup);
         Assert.Equal(value, File.ReadAllText(backup));
         Assert.Equal(add.Proposed, File.ReadAllBytes(file));
-        var same = McpSetup.Plan(client, exe, home: home);
+        var same = McpSetup.Plan(App, client, exe, home: home);
         Assert.Equal(SetupState.Registered, same.State);
         Assert.True(same.CanRemove);
         Assert.True(McpSetup.Apply(same, out var none, home));
         Assert.Null(none);
         File.Delete(backup);
-        File.WriteAllBytes(file, Registration.Edit(same.Original, id == 1, Old, out _));
-        var update = McpSetup.Plan(client, exe, home: home);
+        File.WriteAllBytes(file, Registration.Edit(App, same.Original, id == 1, Old, out _));
+        var update = McpSetup.Plan(App, client, exe, home: home);
         Assert.Equal(SetupState.Update, update.State);
         Assert.True(update.CanRemove);
         Assert.Equal(Old, update.Current);
         Assert.True(McpSetup.Apply(update, out backup, home));
         Assert.Equal(update.Original, File.ReadAllBytes(backup));
         File.Delete(backup);
-        var remove = McpSetup.Plan(client, exe, true, home);
+        var remove = McpSetup.Plan(App, client, exe, true, home);
         Assert.True(McpSetup.Apply(remove, out backup, home));
-        var missing = McpSetup.Plan(client, exe, true, home);
+        var missing = McpSetup.Plan(App, client, exe, true, home);
         Assert.Equal(SetupState.Add, missing.State);
         Assert.True(McpSetup.Apply(missing, out none, home));
         Assert.Null(none);
@@ -83,13 +87,13 @@ public sealed class McpSetupTests : IDisposable
         var other = toml ? "# 日本語 🧪\n[mcp_servers.other]\ncommand='unchanged' # fake-secret\n" :
             "  {\n\t\"mcpServers\": {\n\t\t\"other\" : { \"env\": { \"key\":\"fake-secret\" } }\n\t}\n}\n";
         byte[] original = [.. bom ? Encoding.UTF8.GetPreamble() : Array.Empty<byte>(), .. Encoding.UTF8.GetBytes(other.Replace("\n", nl))];
-        var added = Registration.Edit(original, toml, Old, out var first);
+        var added = Registration.Edit(App, original, toml, Old, out var first);
         Assert.Null(first.Command);
-        var updated = Registration.Edit(added, toml, New, out var before);
+        var updated = Registration.Edit(App, added, toml, New, out var before);
         Assert.Equal(Old, before.Command);
-        Assert.Same(updated, Registration.Edit(updated, toml, New, out var current));
+        Assert.Same(updated, Registration.Edit(App, updated, toml, New, out var current));
         Assert.Equal(New, current.Command);
-        var removed = Registration.Edit(updated, toml, null, out _, true);
+        var removed = Registration.Edit(App, updated, toml, null, out _, true);
         Assert.True(toml ? removed.AsSpan().StartsWith(original) : removed.SequenceEqual(original));
         Assert.DoesNotContain("recipro", Encoding.UTF8.GetString(removed));
         Assert.DoesNotContain("\r\r", Encoding.UTF8.GetString(updated));
@@ -102,10 +106,10 @@ public sealed class McpSetupTests : IDisposable
         const string start = "# 🧪\r\n[mcp_servers.recipro] # keep\r\n# about this\r\ncommand = ";
         const string end = " # path\r\nargs = [\r\n  '--mcp', # embedded\r\n] # args\r\n# next\r\n[b]\r\nkey = 'secret'";
         var original = Encoding.UTF8.GetBytes(start + "'" + Old + "'" + end);
-        var changed = Registration.Edit(original, true, New, out _);
+        var changed = Registration.Edit(App, original, true, New, out _);
         Assert.StartsWith(start, Encoding.UTF8.GetString(changed));
         Assert.EndsWith(end, Encoding.UTF8.GetString(changed));
-        var removed = Encoding.UTF8.GetString(Registration.Edit(changed, true, null, out _, true));
+        var removed = Encoding.UTF8.GetString(Registration.Edit(App, changed, true, null, out _, true));
         Assert.EndsWith("# next\r\n[b]\r\nkey = 'secret'", removed);
         Assert.Contains("# keep", removed);
         Assert.Contains("# path", removed);
@@ -122,8 +126,8 @@ public sealed class McpSetupTests : IDisposable
     public void ClaudeCliShape(string left, string right)
     {
         var s = "{\"mcpServers\":{" + left + "\"recipro\":{\"type\":\"stdio\",\"command\":\"D:\\\\ReciPro.exe\",\"args\":[\"--mcp\"],\"env\":{}}" + right + "}}";
-        var updated = Registration.Edit(Encoding.UTF8.GetBytes(s), false, New, out _);
-        var removed = Registration.Edit(updated, false, null, out _, true);
+        var updated = Registration.Edit(App, Encoding.UTF8.GetBytes(s), false, New, out _);
+        var removed = Registration.Edit(App, updated, false, null, out _, true);
         using var doc = JsonDocument.Parse(removed);
         Assert.Equal((left.Length > 0 ? 1 : 0) + (right.Length > 0 ? 1 : 0), doc.RootElement.GetProperty("mcpServers").EnumerateObject().Count());
     }
@@ -142,7 +146,7 @@ public sealed class McpSetupTests : IDisposable
         var file = Fixture(toml ? ".codex/config.toml" : ".claude.json", text);
         foreach (var remove in new[] { false, true })
         {
-            var plan = McpSetup.Plan(toml ? Client.Codex : Client.ClaudeCode, exe, remove, root.FullName);
+            var plan = McpSetup.Plan(App, toml ? Client.Codex : Client.ClaudeCode, exe, remove, root.FullName);
             Assert.Equal(SetupState.Conflict, plan.State);
             Assert.Null(plan.Current);
             Assert.False(McpSetup.Apply(plan, out _, root.FullName));
@@ -186,12 +190,12 @@ public sealed class McpSetupTests : IDisposable
         File.WriteAllBytes(file, original);
         foreach (var state in new[] { SetupState.Update, SetupState.Registered })
         {
-            var plan = McpSetup.Plan(client, exe, home: root.FullName);
+            var plan = McpSetup.Plan(App, client, exe, home: root.FullName);
             Assert.Equal(state, plan.State);
             Assert.Equal(state == SetupState.Update ? Old : exe, plan.Current);
             Assert.False(plan.CanRemove);
             Assert.Equal(expected, plan.Proposed);
-            var remove = McpSetup.Plan(client, exe, true, root.FullName);
+            var remove = McpSetup.Plan(App, client, exe, true, root.FullName);
             Assert.Equal(state, remove.State);
             Assert.Same(remove.Original, remove.Proposed);
             Assert.False(McpSetup.Apply(remove, out var none, root.FullName));
@@ -218,7 +222,7 @@ public sealed class McpSetupTests : IDisposable
     public void Refuse(bool toml, string text)
     {
         var file = Fixture(toml ? ".codex/config.toml" : ".claude.json", text);
-        var plan = McpSetup.Plan(toml ? Client.Codex : Client.ClaudeCode, exe, home: root.FullName);
+        var plan = McpSetup.Plan(App, toml ? Client.Codex : Client.ClaudeCode, exe, home: root.FullName);
         Assert.True(plan.State is SetupState.Conflict or SetupState.Invalid);
         Assert.False(McpSetup.Apply(plan, out _, root.FullName));
         Assert.Equal(text, File.ReadAllText(file));
@@ -229,7 +233,7 @@ public sealed class McpSetupTests : IDisposable
     public void ConcurrentEdit()
     {
         var file = Fixture(".claude.json", "{}");
-        var plan = McpSetup.Plan(Client.ClaudeCode, exe, home: root.FullName);
+        var plan = McpSetup.Plan(App, Client.ClaudeCode, exe, home: root.FullName);
         File.WriteAllText(file, "{\"external\":true}");
         Assert.False(McpSetup.Apply(plan, out var backup, root.FullName));
         Assert.Null(backup);
@@ -242,7 +246,7 @@ public sealed class McpSetupTests : IDisposable
     public void BlockedReplace()
     {
         var file = Fixture(".claude.json", "{}");
-        var plan = McpSetup.Plan(Client.ClaudeCode, exe, home: root.FullName);
+        var plan = McpSetup.Plan(App, Client.ClaudeCode, exe, home: root.FullName);
         using var locked = File.Open(file, FileMode.Open, FileAccess.Read, FileShare.Read);
         Assert.False(McpSetup.Apply(plan, out _, root.FullName));
         Assert.Equal("{}", File.ReadAllText(file));
@@ -255,11 +259,11 @@ public sealed class McpSetupTests : IDisposable
     {
         var temp = Fixture("ReciPro.exe", "");
         Fixture("AMCSD.cdb4", "");
-        Assert.False(McpSetup.CanRegister(temp));
+        Assert.False(McpSetup.CanRegister(App, temp));
         var file = Fixture(".claude.json", "{}");
-        Assert.False(McpSetup.Apply(McpSetup.Plan(Client.ClaudeCode, temp, home: root.FullName), out _, root.FullName));
-        File.WriteAllBytes(file, Registration.Edit("{}"u8.ToArray(), false, Old, out _));
-        Assert.True(McpSetup.Apply(McpSetup.Plan(Client.ClaudeCode, temp, true, root.FullName), out _, root.FullName));
+        Assert.False(McpSetup.Apply(McpSetup.Plan(App, Client.ClaudeCode, temp, home: root.FullName), out _, root.FullName));
+        File.WriteAllBytes(file, Registration.Edit(App, "{}"u8.ToArray(), false, Old, out _));
+        Assert.True(McpSetup.Apply(McpSetup.Plan(App, Client.ClaudeCode, temp, true, root.FullName), out _, root.FullName));
     }
 
     // 261213Ch 追加
@@ -272,9 +276,9 @@ public sealed class McpSetupTests : IDisposable
         catch (IOException e) when ((e.HResult & 0xffff) == 1314) { return; } // リンクの作成権限のない PC
         try
         {
-            Assert.Equal(SetupState.Invalid, McpSetup.Plan(Client.Codex, exe, home: root.FullName).State);
+            Assert.Equal(SetupState.Invalid, McpSetup.Plan(App, Client.Codex, exe, home: root.FullName).State);
             File.CreateSymbolicLink(Path.Combine(root.FullName, ".claude.json"), target);
-            Assert.Equal(SetupState.Invalid, McpSetup.Plan(Client.ClaudeCode, exe, home: root.FullName).State);
+            Assert.Equal(SetupState.Invalid, McpSetup.Plan(App, Client.ClaudeCode, exe, home: root.FullName).State);
             Assert.Equal("# private", File.ReadAllText(target));
         }
         finally { Directory.Delete(link); }
@@ -291,9 +295,9 @@ public sealed class McpSetupTests : IDisposable
         {
             Assert.NotEqual(0, (int)(File.GetAttributes(link) & FileAttributes.ReparsePoint));
             var viaLink = Path.Combine(link, Path.GetFileName(exe));
-            Assert.True(McpSetup.CanRegister(viaLink));
+            Assert.True(McpSetup.CanRegister(App, viaLink));
             var file = Fixture("AppData/Roaming/Claude/claude_desktop_config.json", "{}");
-            var add = McpSetup.Plan(Client.Desktop, viaLink, home: root.FullName);
+            var add = McpSetup.Plan(App, Client.Desktop, viaLink, home: root.FullName);
             Assert.Equal(SetupState.Add, add.State);
             Assert.True(add.CanRegister);
             Assert.True(McpSetup.Apply(add, out _, root.FullName));
@@ -314,9 +318,9 @@ public sealed class McpSetupTests : IDisposable
         {
             var viaLink = Path.Combine(link, "ReciPro.exe");
             Assert.True(File.Exists(viaLink));
-            Assert.False(McpSetup.CanRegister(viaLink));
+            Assert.False(McpSetup.CanRegister(App, viaLink));
             Fixture(".claude.json", "{}");
-            var plan = McpSetup.Plan(Client.ClaudeCode, viaLink, home: root.FullName);
+            var plan = McpSetup.Plan(App, Client.ClaudeCode, viaLink, home: root.FullName);
             Assert.Equal(SetupState.Add, plan.State);
             Assert.False(plan.CanRegister);
         }
@@ -342,12 +346,12 @@ public sealed class McpSetupTests : IDisposable
     public void AmbiguousOrMissing()
     {
         foreach (var client in Enum.GetValues<Client>())
-            Assert.Equal(SetupState.Missing, McpSetup.Plan(client, exe, home: root.FullName).State);
+            Assert.Equal(SetupState.Missing, McpSetup.Plan(App, client, exe, home: root.FullName).State);
         Fixture("AppData/Roaming/Claude/claude_desktop_config.json", "{}");
         Fixture("AppData/Local/Packages/Claude_test/LocalCache/Roaming/Claude/claude_desktop_config.json", "{}");
-        Assert.Equal(SetupState.Multiple, McpSetup.Plan(Client.Desktop, exe, home: root.FullName).State);
-        Assert.Equal(SetupState.Invalid, McpSetup.Plan(Client.Codex, exe, home: "").State);
+        Assert.Equal(SetupState.Multiple, McpSetup.Plan(App, Client.Desktop, exe, home: root.FullName).State);
+        Assert.Equal(SetupState.Invalid, McpSetup.Plan(App, Client.Codex, exe, home: "").State);
         File.WriteAllBytes(Fixture(".claude.json", ""), [0xff, 0xfe, 123, 0, 125, 0]);
-        Assert.Equal(SetupState.Invalid, McpSetup.Plan(Client.ClaudeCode, exe, home: root.FullName).State);
+        Assert.Equal(SetupState.Invalid, McpSetup.Plan(App, Client.ClaudeCode, exe, home: root.FullName).State);
     }
 }

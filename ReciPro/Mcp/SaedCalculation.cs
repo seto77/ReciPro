@@ -22,9 +22,9 @@ internal static class SaedCalculation
     const double DefaultGMax = 10; // 261211Cl 追加: 運動学の |g| の上限 (1/nm)
 
     public static readonly McpToolEntry SimulateSaedTool = new(
-        // McpToolCatalog.MakeTool("simulate_saed", "Simulate SAED (dynamical)", // 261211Cl 変更前
+        // McpTools.MakeTool("simulate_saed", "Simulate SAED (dynamical)", // 261211Cl 変更前
         //     "Start a dynamical selected-area electron diffraction calculation (Bloch-wave method) for a crystal_id from resolve_crystal. " +
-        McpToolCatalog.MakeTool("simulate_saed", "Simulate SAED", // 261211Cl 変更: 運動学のモデルを足した
+        McpTools.MakeTool("simulate_saed", "Simulate SAED", // 261211Cl 変更: 運動学のモデルを足した
             "Start a selected-area electron diffraction calculation for a crystal_id from resolve_crystal. model 'dynamical' (default) uses the Bloch-wave method; " +
             "model 'kinematical' gives |F_g|^2 of the zero-order Laue zone reflections up to g_max_nm_inv with their excitation errors (no thickness dependence, no double diffraction: forbidden reflections stay absent). " +
             "zone is a zone axis [u,v,w] or, for hexagonal axes, [U,V,T,W] with U+V+T=0 (e.g. [0,0,0,1]). " +
@@ -139,14 +139,14 @@ internal static class SaedCalculation
         //     args.ToJson());
         // var job = McpJobs.Start("simulate_saed", crystal.Origin, (job, ct) => Run(request, notes, job, ct));
         // var o = new JsonObject { ["job_id"] = job.Id, ["state"] = job.State, ["thickness_points"] = thicknesses.Length };
-        // return McpToolCatalog.Ok(o, $"Started job {job.Id} (SAED, {thicknesses.Length} thickness point(s)). Poll job_status, then call job_result.");
+        // return McpTools.Ok(o, $"Started job {job.Id} (SAED, {thicknesses.Length} thickness point(s)). Poll job_status, then call job_result.");
         var request = new Request(crystal, zoneIn, axis, upIn == null ? default : (upIn[0], upIn[1], upIn[2]), voltage, beams, thicknesses, thicknessRequest, reflections,
             args.ToJson(), model, gMax); // 261211Cl
         // var job = McpJobs.Start("simulate_saed", crystal.Origin, (job, ct) => kinematical ? RunKinematical(request, notes, job, ct) : Run(request, notes, job, ct)); // 261211Cl // 261212Ch 変更前
         var job = McpJobs.Start("simulate_saed", crystal, (job, ct) => kinematical ? RunKinematical(request, notes, job, ct) : Run(request, notes, job, ct), request.RawArguments); // 261211Cl // 261212Ch
         var o = new JsonObject { ["job_id"] = job.Id, ["state"] = job.State, ["model"] = model };
         if (!kinematical) o["thickness_points"] = thicknesses.Length;
-        // return McpToolCatalog.Ok(o, kinematical ? $"Started job {job.Id} (kinematical SAED). Poll job_status, then call job_result." // 261211Cl 変更前 (2 行)
+        // return McpTools.Ok(o, kinematical ? $"Started job {job.Id} (kinematical SAED). Poll job_status, then call job_result." // 261211Cl 変更前 (2 行)
         //     : $"Started job {job.Id} (SAED, {thicknesses.Length} thickness point(s)). Poll job_status, then call job_result.");
         return McpJobs.Started(job, o, kinematical ? $"Started job {job.Id} (kinematical SAED). Poll job_status, then call job_result." // 261211Cl 変更: strict の私有は ID だけ
             : $"Started job {job.Id} (SAED, {thicknesses.Length} thickness point(s)). Poll job_status, then call job_result.");

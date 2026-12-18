@@ -88,6 +88,8 @@ try {
     $native = $manifest.software.native
     Write-Host "SAED: $($sc.summary.beams_used) beams, $([math]::Round($sw.Elapsed.TotalSeconds, 1)) s, native enabled = $($native.enabled) $($native.library)"
     if ($ExpectNative -and -not $native.enabled) { throw "The native library is not enabled in the MCP server: $($native | ConvertTo-Json -Compress)" }
+    # 261218Cl 追加: 共有の MCP (Crystallography.Mcp) へ移した後も、manifest がアプリと共有の DLL を取り違えずに記録しているか
+    if ($manifest.software.app.name -ne 'ReciPro' -or $manifest.software.mcp.name -ne 'Crystallography.Mcp' -or -not $manifest.software.recipro) { throw "manifest.software: $($manifest.software | ConvertTo-Json -Depth 4 -Compress)" }
     Write-Host $r.content[0].text
 
     $p.StandardInput.Close()

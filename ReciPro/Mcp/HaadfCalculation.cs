@@ -25,7 +25,7 @@ internal static class HaadfCalculation
     const int DefaultBeams = 80, MaxThicknessPoints = 21, MaxImagePixels = 512, MaxDivision = 400;
 
     public static readonly McpToolEntry SimulateHaadfTool = new(
-        McpToolCatalog.MakeTool("simulate_haadf", "Simulate HAADF-STEM",
+        McpTools.MakeTool("simulate_haadf", "Simulate HAADF-STEM",
             "Start a dynamical annular-detector STEM image calculation (Bloch-wave method; elastic scattering plus thermal diffuse scattering, the same method and incident-direction grid as the ReciPro STEM window) for a crystal_id from resolve_crystal. " +
             "Defaults are one versioned preset (haadf-261211): convergence 25 mrad, detector 80-250 mrad, an ideal corrected probe (Cs 0, defocus 0, no chromatic spread, point source), 80 beams, 20 nm, a 2 nm x 2 nm field at 0.01 nm per pixel. " +
             "The image is periodic; its center is the center of the unit cell projected along the zone axis; +Y is the normal of up_hkl. " +
@@ -172,7 +172,7 @@ internal static class HaadfCalculation
         // var job = McpJobs.Start("simulate_haadf", crystal.Origin, (job, ct) => Run(request, notes, job, ct)); // 261212Ch 変更前
         var job = McpJobs.Start("simulate_haadf", crystal, (job, ct) => Run(request, notes, job, ct), request.RawArguments); // 261212Ch
         var o = new JsonObject { ["job_id"] = job.Id, ["state"] = job.State, ["probe_grid_across"] = division, ["image_pixels"] = new JsonArray(pixels, pixels), ["thickness_points"] = thicknesses.Length };
-        // return McpToolCatalog.Ok(o, $"Started job {job.Id} (HAADF-STEM, ...)"); // 261211Cl 変更前
+        // return McpTools.Ok(o, $"Started job {job.Id} (HAADF-STEM, ...)"); // 261211Cl 変更前
         return McpJobs.Started(job, o, $"Started job {job.Id} (HAADF-STEM, {pixels} x {pixels} pixels, {thicknesses.Length} thickness point(s)). This may take minutes. Poll job_status, then call job_result.");
     }
 

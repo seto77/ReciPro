@@ -21,7 +21,7 @@ internal static class ShowResult
     static readonly Regex rxJob = new(@"^job_[0-9a-f]{12}$", RegexOptions.CultureInvariant);
 
     public static readonly McpToolEntry Tool = new(
-        McpToolCatalog.MakeTool("show_result", "Show a result in ReciPro",
+        McpTools.MakeTool("show_result", "Show a result in ReciPro",
             "Open a finished job (simulate_saed, simulate_hrtem, simulate_haadf, simulate_cbed) in ReciPro's own windows on this computer, so the user can look at it, " +
             "change the conditions and go on there. ReciPro starts as a separate window with the job's crystal, orientation and conditions: " +
             "simulate_saed in the diffraction simulator (at the last thickness); simulate_hrtem in the image simulator, computed at once; simulate_haadf in the image simulator, " +
@@ -193,7 +193,7 @@ internal static class ShowResult
                 throw new McpToolException(new McpError("LAUNCH_FAILED", "ReciPro's window could not be started on this computer.", Retryable: true));
             }
         }
-        return McpToolCatalog.Ok(new JsonObject { ["job_id"] = jobId, ["tool"] = tool, ["launched"] = launch, ["window"] = window },
+        return McpTools.Ok(new JsonObject { ["job_id"] = jobId, ["tool"] = tool, ["launched"] = launch, ["window"] = window },
             launch ? $"Started ReciPro with the job {jobId} in {window}. If the window cannot take a condition exactly, it says so there. The window works on its own; closing it does not affect this session."
                 : $"Prepared the job {jobId} for {window}, but did not start ReciPro ({NoLaunchEnv} is set).", notes);
     }
