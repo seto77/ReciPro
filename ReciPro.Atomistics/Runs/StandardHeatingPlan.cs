@@ -9,14 +9,26 @@ namespace ReciPro.Atomistics.Runs;
 /// 低温の平衡化 → 低温の統計 → (利用者の加熱) → 高温の平衡化 → 高温の統計 と進める。
 /// 温度・圧力・時間・圧縮率・距離は換算値 (LJ の単位) が原本で、物理単位の値は <see cref="Scale"/> から求める取得専用の性質 (積分器にはこれを渡す)。
 /// 検査はコンストラクタで済ませる。性質は取得専用なので、with で検査を経ずに値を変えることはできない (I26-D D116)。歩数は long で、合計を checked で検査する。
-/// 既定の値は M4d の標準実験 (BarostatStepperTests.StandardHeatingExperiment) と同じ軌跡になるようにしてある (試験は製品のこの型を使わない独立の参照として残す)</summary>
+/// 既定の値は M4d の標準実験 (BarostatStepperTests.StandardHeatingExperiment) と同じ軌跡になるようにしてある (試験は製品のこの型を使わない独立の参照として残す)。
+/// 261218Cl 追加 (多元素化 E2、作者 12-18・codex2 I75): 模型 <see cref="Model"/> (1〜2 種の LJ) と格子 <see cref="Lattice"/> (FCC・固溶体・L1₂・B2)。
+/// 換算値の単位は種 A の尺度 (<see cref="Scale"/>)。ただし時間刻みの単位は種の対の最短の時間尺度 τᵢⱼ = σᵢⱼ√(2μᵢⱼ C/εᵢⱼ) (μ は換算質量、I75-P P424。単元素は従来の Scale.TimeFs のまま)。
+/// 熱浴・圧力浴の時定数と圧縮率は種 A の尺度 (古典的な遊びの模型なので、ここは凝らない。作者 12-18「最初から高い品質を狙わない」)</summary>
 public sealed record StandardHeatingPlan
 {
     /// <summary>261217Cl 追加: 静的平衡の格子定数 (σ 単位、r_c = 2.5σ の TS 模型)。× 3.405 Å が設計書 §2.2 の 5.276399659024653 Å に丸めまで一致する値</summary>
     public const double StaticLatticeConstantInSigma = 1.5496034240894723;
 
-    /// <summary>261217Cl 追加: LJ の尺度 (既定は Ar)</summary>
+    /// <summary>261217Cl 追加: LJ の尺度 (既定は Ar)。261218Cl 追記 (E2): 多元素では種 A の尺度 (換算値の単位)</summary>
     public LennardJonesScale Scale { get; }
+
+    /// <summary>261218Cl 追加 (E2): LJ の模型 (単元素の既定は Scale の 1 種で、記号は Ar)</summary>
+    public LjModel Model { get; }
+
+    /// <summary>261218Cl 追加 (E2): 格子の種類</summary>
+    public LatticeKind Lattice { get; }
+
+    /// <summary>261218Cl 追加 (E2): 固溶体の B の割合 (ほかの格子は 0)</summary>
+    public double FractionB { get; }
 
     /// <summary>261217Cl 追加: 各方向の FCC の単位胞の数 (原子数は 4nc³)</summary>
     public int CellsPerEdge { get; }
@@ -77,7 +89,8 @@ public sealed record StandardHeatingPlan
         double lowTemperature = 0.30, double highTemperature = 0.50, double pressure = 0.10, double timeStep = 0.002, double thermostatTimeConstant = 0.5,
         double barostatTimeConstant = 2, double compressibility = 0.02, double cutoffInSigma = 2.5, double skinInSigma = 0.3,
         double stopDistanceInSigma = 0.70, double maxDriftInSigma = 0.15, ulong seed = 261216,
-        long equilibrationSteps = 10_000, long statisticsSteps = 40_000, long extensionSteps = 20_000)
+        long equilibrationSteps = 10_000, long statisticsSteps = 40_000, long extensionSteps = 20_000,
+        LjModel? model = null, LatticeKind lattice = LatticeKind.Fcc, double fractionB = 0) // 261218Cl 追加 (E2): model・lattice・fractionB
     {
         static void Positive(double value, string name)
         {
@@ -103,7 +116,18 @@ public sealed record StandardHeatingPlan
         if (extensionSteps < 1) throw new ArgumentOutOfRangeException(nameof(extensionSteps), extensionSteps, "Must be at least one step.");
         _ = checked(2 * (equilibrationSteps + statisticsSteps)); // 延長なしの全歩数が long に収まる
 
-        Scale = scale ?? LennardJonesScale.Argon;
+        //Scale = scale ?? LennardJonesScale.Argon; // 261218Cl 変更前 (E2)
+        // 261218Cl 変更 (E2): 模型を渡したら尺度は種 A のもの (別の尺度を同時に渡せない)。格子の種の数と模型の種の数をそろえる
+        if (model is not null && scale is not null && scale != model.Species[0].Scale) throw new ArgumentException("Give either a scale or a model (the scale is that of species A).", nameof(scale));
+        if (!Enum.IsDefined(lattice)) throw new ArgumentOutOfRangeException(nameof(lattice), lattice, "Unknown lattice.");
+        Scale = model?.Species[0].Scale ?? scale ?? LennardJonesScale.Argon;
+        Model = model ?? LjModel.Single(Scale);
+        if (Model.Count != CubicLattice.SpeciesCount(lattice))
+            throw new ArgumentException($"The {lattice} lattice needs {CubicLattice.SpeciesCount(lattice)} species, the model has {Model.Count}.", nameof(model));
+        if (lattice == LatticeKind.SolidSolution ? !(fractionB > 0 && fractionB < 1) : fractionB != 0)
+            throw new ArgumentOutOfRangeException(nameof(fractionB), fractionB, "The fraction of B is for solid solutions only (0 < x < 1).");
+        if ((Int128)CubicLattice.AtomsPerCell(lattice) * cellsPerEdge * cellsPerEdge * cellsPerEdge > FccLattice.MaxAtoms) throw new ArgumentOutOfRangeException(nameof(cellsPerEdge), cellsPerEdge, "Too many atoms.");
+        (Lattice, FractionB) = (lattice, fractionB);
         (CellsPerEdge, LatticeConstantInSigma, LowTemperature, HighTemperature, Pressure, TimeStep) = (cellsPerEdge, latticeConstantInSigma, lowTemperature, highTemperature, pressure, timeStep);
         (ThermostatTimeConstant, BarostatTimeConstant, Compressibility, CutoffInSigma, SkinInSigma) = (thermostatTimeConstant, barostatTimeConstant, compressibility, cutoffInSigma, skinInSigma);
         (StopDistanceInSigma, MaxDriftInSigma, Seed) = (stopDistanceInSigma, maxDriftInSigma, seed);
@@ -122,8 +146,86 @@ public sealed record StandardHeatingPlan
         _ = Barostat;
     }
 
-    /// <summary>261217Cl 追加: 原子数 4nc³</summary>
-    public int AtomCount => 4 * CellsPerEdge * CellsPerEdge * CellsPerEdge;
+    /// <summary>261217Cl 追加: 原子数 4nc³。261218Cl 変更 (E2): 単位胞の原子数 × nc³ (B2 は 2nc³)</summary>
+    //public int AtomCount => 4 * CellsPerEdge * CellsPerEdge * CellsPerEdge; // 261218Cl 変更前 (E2)
+    public int AtomCount => AtomsPerCell * CellsPerEdge * CellsPerEdge * CellsPerEdge;
+
+    /// <summary>261218Cl 追加 (E2): 単位胞の原子数</summary>
+    public int AtomsPerCell => CubicLattice.AtomsPerCell(Lattice);
+
+    /// <summary>261218Cl 追加 (E2): 歩 0 の超格子 (静的平衡の格子定数) と原子 ID ごとの種の番号。固溶体の割り当ては seed から (系列 7)</summary>
+    public (LatticeConfiguration Lattice, int[] Species) Build() => CubicLattice.Build(Lattice, LatticeConstantA, CellsPerEdge, FractionB, Seed);
+
+    /// <summary>261218Cl 追加 (E2): 原子 ID ごとの質量 (u)</summary>
+    public double[] MassesU(int[] species)
+    {
+        ArgumentNullException.ThrowIfNull(species);
+        var masses = new double[species.Length];
+        for (var i = 0; i < masses.Length; i++) masses[i] = Model.Species[species[i]].Scale.MassU;
+        return masses;
+    }
+
+    /// <summary>261218Cl 追加 (E2、I75-P P424): 時間刻みの単位 (fs)。単元素は Scale.TimeFs、多元素は種の対の最短の τᵢⱼ = σᵢⱼ√(2μᵢⱼ C/εᵢⱼ) (μᵢⱼ = mᵢmⱼ/(mᵢ + mⱼ))</summary>
+    public double TimeUnitFs
+    {
+        get
+        {
+            if (Model.Count == 1) return Scale.TimeFs;
+            var tau = double.PositiveInfinity;
+            for (var i = 0; i < Model.Count; i++)
+                for (var j = i; j < Model.Count; j++)
+                {
+                    var (sigma, epsilon) = Model.Pair(i, j);
+                    double mi = Model.Species[i].Scale.MassU, mj = Model.Species[j].Scale.MassU;
+                    tau = Math.Min(tau, sigma * Math.Sqrt(2 * (mi * mj / (mi + mj)) * PhysicalConstants.MassVelocityToEv / epsilon));
+                }
+            return tau;
+        }
+    }
+
+    /// <summary>261218Cl 追加 (E2): 模型と格子の静的平衡 (0 K・圧力 0) の格子定数 (種 A の σ 単位)。実際の超格子 (固溶体は seed の割り当て) の U(a) を全対で求め、
+    /// a/σ_A = 0.9〜2.4 を 0.01 刻みで粗く探してから黄金分割で詰める。切断の外で力は不連続だが U は連続 (I75-D D522: 固溶体の原子に残る力や規則相の安定性はこれでは分からない。
+    /// 古典的な遊びの模型として、動かしてみて崩れれば実行中の診断で知らせる)。単元素の FCC は <see cref="StaticLatticeConstantInSigma"/> を使う</summary>
+    public static double MinimizeStaticLatticeConstant(LjModel model, LatticeKind lattice, int cellsPerEdge, double fractionB = 0, ulong seed = 261216, double cutoffInSigma = 2.5)
+    {
+        ArgumentNullException.ThrowIfNull(model);
+        var sigma = model.Species[0].Scale.SigmaA;
+        var species = CubicLattice.Build(lattice, sigma, cellsPerEdge, fractionB, seed).Species;
+        var lj = new LennardJonesTS(model, species, cutoffInSigma);
+        double Energy(double aInSigma)
+        {
+            var (l, _) = CubicLattice.Build(lattice, aInSigma * sigma, cellsPerEdge, fractionB, seed);
+            var n = l.PositionsA.Length;
+            double[] x = new double[n], y = new double[n], z = new double[n], fx = new double[n], fy = new double[n], fz = new double[n];
+            for (var i = 0; i < n; i++) (x[i], y[i], z[i]) = l.PositionsA[i];
+            try { return lj.Evaluate(new ForceInput(l.Cell, x, y, z), NeighborView.AllPairs, new ForceOutput(fx, fy, fz)).PotentialEv; }
+            catch (ArgumentException) { return double.PositiveInfinity; } // セルが切断に対して小さすぎる
+            catch (ForceEvaluationException) { return double.PositiveInfinity; }
+        }
+        double best = double.NaN, bestEnergy = double.PositiveInfinity;
+        for (var k = 90; k <= 240; k++)
+        {
+            var e = Energy(k / 100.0);
+            if (e < bestEnergy) (best, bestEnergy) = (k / 100.0, e);
+        }
+        if (double.IsNaN(best)) throw new ArgumentException("No lattice constant between 0.9 and 2.4 sigma fits the cell and the cutoff.");
+        double lo = best - 0.01, hi = best + 0.01, g = (Math.Sqrt(5) - 1) / 2;
+        double c = hi - g * (hi - lo), d = lo + g * (hi - lo), ec = Energy(c), ed = Energy(d);
+        for (var k = 0; k < 60; k++)
+            if (ec < ed)
+            {
+                (hi, d, ed) = (d, c, ec);
+                c = hi - g * (hi - lo);
+                ec = Energy(c);
+            }
+            else
+            {
+                (lo, c, ec) = (c, d, ed);
+                d = lo + g * (hi - lo);
+                ed = Energy(d);
+            }
+        return 0.5 * (lo + hi);
+    }
 
     /// <summary>261217Cl 追加: 延長なしの全歩数 2 × (平衡化 + 統計)</summary>
     public long TotalSteps => 2 * (EquilibrationSteps + StatisticsSteps);
@@ -140,8 +242,9 @@ public sealed record StandardHeatingPlan
     /// <summary>261217Cl 追加</summary>
     public double PressureEvPerA3 => Pressure * Scale.PressureEvPerA3;
 
-    /// <summary>261217Cl 追加</summary>
-    public double TimeStepFs => TimeStep * Scale.TimeFs;
+    /// <summary>261217Cl 追加。261218Cl 変更 (E2): 単位は <see cref="TimeUnitFs"/> (単元素は従来の Scale.TimeFs)</summary>
+    //public double TimeStepFs => TimeStep * Scale.TimeFs; // 261218Cl 変更前 (E2)
+    public double TimeStepFs => TimeStep * TimeUnitFs;
 
     /// <summary>261217Cl 追加</summary>
     public double SkinA => SkinInSigma * Scale.SigmaA;

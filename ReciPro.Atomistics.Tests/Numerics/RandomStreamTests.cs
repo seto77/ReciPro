@@ -37,7 +37,8 @@ public class RandomStreamTests(Xunit.Abstractions.ITestOutputHelper output)
 
     [Theory]
     [InlineData(-1)]
-    [InlineData(7)]
+    //[InlineData(7)] // 261218Cl 変更前 (E2: 系列 7 = 固溶体の割り当てを足した)
+    [InlineData(8)]
     public void StreamIdOutsideTheTableIsRejected(int id) => Assert.Throws<ArgumentOutOfRangeException>(() => RandomStream.Create(Seed, id));
 
     /// <summary>((X ≫ 12) + 0.5)·2⁻⁵² の端: 0 と 1 を含まない</summary>
@@ -286,7 +287,7 @@ public class RandomStreamTests(Xunit.Abstractions.ITestOutputHelper output)
         Assert.Equal(random.State, copy.State);
         for (var k = 0; k < 10; k++) Assert.Equal(random.NextNormal(), copy.NextNormal());
         var state = Stream(1).State;
-        Assert.Throws<ArgumentException>(() => RandomStream.FromState(state with { StreamId = 7 }));
+        Assert.Throws<ArgumentException>(() => RandomStream.FromState(state with { StreamId = 8 }) /* 261218Cl 変更 (E2): 7 → 8 */);
         Assert.Throws<ArgumentException>(() => RandomStream.FromState(state with { HasSpareNormal = true, SpareNormal = double.NaN }));
     }
 

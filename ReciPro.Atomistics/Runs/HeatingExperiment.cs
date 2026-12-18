@@ -66,7 +66,8 @@ internal sealed class HeatingExperiment
         Plan = plan;
         RunId = runId == Guid.Empty ? Guid.NewGuid() : runId;
         //Observation = new ObservationPlan(plan.CellsPerEdge); // 261217Cl 変更前
-        Observation = observation ?? new ObservationPlan(plan.CellsPerEdge);
+        //Observation = observation ?? new ObservationPlan(plan.CellsPerEdge); // 261218Cl 変更前 (E2)
+        Observation = observation ?? new ObservationPlan(plan.CellsPerEdge, atomsPerCell: plan.AtomsPerCell);
         Observer = new HeatingObserver(Observation);
         Run = new MdRunCore(plan, wrapObserver is null ? Observer : wrapObserver(Observer), wrapForces);
     }

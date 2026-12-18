@@ -32,6 +32,12 @@ internal sealed record ObservationPlan
     /// <summary>261217Cl 追加: 各方向の単位胞の数 (格子定数 = ∛V / nc、反射の超格子の指数 nc·h)</summary>
     public int CellsPerEdge { get; }
 
+    /// <summary>261218Cl 追加 (多元素化 E2、codex2 I75-D D519・I75-P P430): 単位胞の原子数 (FCC 系 4、B2 2)。原子数は AtomsPerCell·nc³</summary>
+    public int AtomsPerCell { get; }
+
+    /// <summary>261218Cl 追加 (E2)</summary>
+    public Int128 AtomCount => AtomsPerCell * (Int128)CellsPerEdge * CellsPerEdge * CellsPerEdge;
+
     /// <summary>261217Cl 追加</summary>
     public int ThermodynamicStride { get; }
 
@@ -56,19 +62,23 @@ internal sealed record ObservationPlan
     /// <summary>261217Cl 追加 (A1b、I45-D D241・I45-P D237): 予算の外の、原子ごとの変位のモーメントの最大の作業領域 (統計の区間 1 つ分。合わせる直前の 161 ブロック × 11 成分 × 8 バイト × N)。
     /// 加熱実験は低温の集計を高温の最初の観測の後に解放するので、同時に生きるのは 1 区間分 (観測者を直接使う計算は呼び手が決める)。
     /// 261217Cl 追加 (I46-D D250): ただし低温の最後の版の発行が失敗した実行は低温の集計を解放しないので、高温の分と 2 区間分が生きる</summary>
-    public Int128 MomentsPeakBytes => (AtomDisplacementMoments.CompactionBlocks + 1) * (4 * (Int128)CellsPerEdge * CellsPerEdge * CellsPerEdge) * AtomDisplacementMoments.Components * sizeof(double);
+    //public Int128 MomentsPeakBytes => (AtomDisplacementMoments.CompactionBlocks + 1) * (4 * (Int128)CellsPerEdge * CellsPerEdge * CellsPerEdge) * AtomDisplacementMoments.Components * sizeof(double); // 261218Cl 変更前 (E2)
+    public Int128 MomentsPeakBytes => (AtomDisplacementMoments.CompactionBlocks + 1) * AtomCount * AtomDisplacementMoments.Components * sizeof(double);
 
     /// <summary>261217Cl 追加: pairB の既定 (−1) は nc (予約値は −1 だけ。I28-D D144)。
-    /// 261217Cl 追加 (A1b): configurationStride (既定 50、0 なら保持しない) と configurationBudgetBytes (既定 256 MiB)</summary>
+    /// 261217Cl 追加 (A1b): configurationStride (既定 50、0 なら保持しない) と configurationBudgetBytes (既定 256 MiB)。
+    /// 261218Cl 追加 (E2): atomsPerCell (4 か 2)。pairB の既定は原子 0 の最近接 (4 なら nc、2 なら B2 の nc²。<see cref="CubicLattice.DefaultPairB"/>)</summary>
     //public ObservationPlan(int cellsPerEdge, int thermodynamicStride = 5, int structuralStride = 10, int pairA = 0, int pairB = -1) // 261217Cl 変更前
     public ObservationPlan(int cellsPerEdge, int thermodynamicStride = 5, int structuralStride = 10, int pairA = 0, int pairB = -1, int configurationStride = 50,
-        long configurationBudgetBytes = DefaultConfigurationBudgetBytes)
+        long configurationBudgetBytes = DefaultConfigurationBudgetBytes, int atomsPerCell = 4)
     {
         if (cellsPerEdge < 1) throw new ArgumentOutOfRangeException(nameof(cellsPerEdge), cellsPerEdge, "At least one unit cell per edge is needed.");
+        if (atomsPerCell is not (4 or 2)) throw new ArgumentOutOfRangeException(nameof(atomsPerCell), atomsPerCell, "Atoms per cell must be 4 (FCC lattices) or 2 (B2)."); // 261218Cl 追加 (E2)
         if (thermodynamicStride < 1) throw new ArgumentOutOfRangeException(nameof(thermodynamicStride), thermodynamicStride, "Stride must be at least one step.");
         if (structuralStride < 1) throw new ArgumentOutOfRangeException(nameof(structuralStride), structuralStride, "Stride must be at least one step.");
         if (pairB < -1) throw new ArgumentOutOfRangeException(nameof(pairB), pairB, "Only -1 selects the default atom.");
-        if (pairB == -1) pairB = cellsPerEdge;
+        //if (pairB == -1) pairB = cellsPerEdge; // 261218Cl 変更前 (E2)
+        if (pairB == -1) pairB = CubicLattice.DefaultPairB(atomsPerCell == 2 ? LatticeKind.B2 : LatticeKind.Fcc, cellsPerEdge);
         if (pairA < 0 || pairA == pairB) throw new ArgumentOutOfRangeException(nameof(pairA), pairA, "The selected pair needs two different atoms.");
         // 261217Cl 追加 (A1b、I45-D D240・I45-P D237): 上限 K は予算から求めて偶数に切り下げ、64 に満たなければ切り上げずに拒む (積は Int128 で)
         if (configurationStride < 0) throw new ArgumentOutOfRangeException(nameof(configurationStride), configurationStride, "Stride must be at least one step, or zero to keep no configurations.");
@@ -76,13 +86,15 @@ internal sealed record ObservationPlan
         if (configurationStride > 0)
         {
             if (configurationBudgetBytes <= 0) throw new ArgumentOutOfRangeException(nameof(configurationBudgetBytes), configurationBudgetBytes, "The configuration budget must be positive.");
-            var atoms = 4 * (Int128)cellsPerEdge * cellsPerEdge * cellsPerEdge;
+            //var atoms = 4 * (Int128)cellsPerEdge * cellsPerEdge * cellsPerEdge; // 261218Cl 変更前 (E2)
+            var atoms = atomsPerCell * (Int128)cellsPerEdge * cellsPerEdge * cellsPerEdge;
             frames = (int)Int128.Min(configurationBudgetBytes / (ConfigurationSegments * ConfigurationFrame.Bytes(atoms)), MaximumConfigurationFrames) & ~1;
             if (frames < MinimumConfigurationFrames)
                 throw new ArgumentOutOfRangeException(nameof(configurationBudgetBytes), configurationBudgetBytes,
                     $"The budget keeps {frames} frames of {atoms} atoms per segment; at least {MinimumConfigurationFrames} are needed (raise the budget, or pass stride zero to keep no configurations).");
         }
         (CellsPerEdge, ThermodynamicStride, StructuralStride, PairA, PairB) = (cellsPerEdge, thermodynamicStride, structuralStride, pairA, pairB);
+        AtomsPerCell = atomsPerCell; // 261218Cl 追加 (E2)
         (ConfigurationStride, ConfigurationBudgetBytes, ConfigurationFramesPerSegment) = (configurationStride, configurationBudgetBytes, frames); // 261217Cl 追加 (A1b)
     }
 }
@@ -100,11 +112,14 @@ internal readonly record struct StructuralSample(long Step, double MeanSquaredDi
 /// <summary>261217Cl 追加 (M5a-2、I27-D D131・P130・P131): 格子点からの変位・選んだ距離・反射の複素振幅を、1 つの配置から求める (状態を持たない計算。作業の配列だけ持つ)。
 /// 格子点は基準の分率座標 sᵢ⁰ (セルとともに伸縮する)。変位は分率で dᵢ = H⁻¹rᵢ + Iᵢ − sᵢ⁰ (整数像を使い、最小像で切り戻さない: 格子点から離れたことを残す)、
 /// 全体の並進 c = Σmᵢdᵢ/Σmᵢ を引く。反射の位相は折り返した分率 sᵢ = H⁻¹rᵢ から c を引いて −2π G·(sᵢ − c) (負号。G は整数なので像に依らない)。
-/// I28-D D143: 全原子に共通の整数像 (原子 0 の像) を long の差で先に除き、位相には c − round(c) を使う (大きな像でも小数部分と位相の精度を保つ。整数の並進なので結果は同じ)</summary>
+/// I28-D D143: 全原子に共通の整数像 (原子 0 の像) を long の差で先に除き、位相には c − round(c) を使う (大きな像でも小数部分と位相の精度を保つ。整数の並進なので結果は同じ)。
+/// 261218Cl 追加 (多元素化 E3、codex2 I75-D D528・I75-P P427): 質量が原子で違う (多元素) なら、反射の振幅は質量で重みをつける S_h = Σmᵢexp[…]/Σmᵢ
+/// (散乱能の粗い代わり。全原子が同じ重みだと B2 の 111 が消える)。質量がそろう単元素は従来の (1/N)Σexp[…] のまま (同じ演算)</summary>
 internal sealed class StructureProbe
 {
     readonly double[] s0x, s0y, s0z, mass, sx, sy, sz, dx, dy, dz;
     readonly double totalMass;
+    readonly bool weighted; // 261218Cl 追加 (E3): 質量が原子で違う
     readonly int n, cellsPerEdge, pairA, pairB;
 
     /// <summary>261217Cl 追加: 基準の分率座標・質量・単位胞の数・選んだ 2 原子</summary>
@@ -128,7 +143,11 @@ internal sealed class StructureProbe
         }
         totalMass = total.Value;
         if (!double.IsFinite(totalMass)) throw new ArgumentOutOfRangeException(nameof(massesU), totalMass, "The total mass must be finite."); // 261217Cl 追加 (I28-D D144)
+        weighted = Array.Exists(mass, m => m != mass[0]); // 261218Cl 追加 (E3)
     }
+
+    /// <summary>261218Cl 追加 (E3): 反射の振幅を質量で重みづけするか (原子で質量が違う)</summary>
+    public bool WeightedReflections => weighted;
 
     /// <summary>261217Cl 追加: 原子数</summary>
     public int AtomCount => n;
@@ -166,19 +185,26 @@ internal sealed class StructureProbe
         {
             squared.Add((h * new Vec3d(dx[i] - c.X, dy[i] - c.Y, dz[i] - c.Z)).LengthSquared);
             double ux = sx[i] - px, uy = sy[i] - py, uz = sz[i] - pz;
+            var w = weighted ? mass[i] : 1; // 261218Cl 追加 (E3): 単元素は 1 (従来と同じ値を足す)
             var (sin, cos) = Math.SinCos(-twoPi * g * (ux + uy + uz));
-            re111.Add(cos);
-            im111.Add(sin);
+            //re111.Add(cos); // 261218Cl 変更前 (E3: 下の 6 つの Add も w を掛けない形だった)
+            re111.Add(w * cos);
+            im111.Add(w * sin);
             (sin, cos) = Math.SinCos(-twoPi * 2 * g * (ux + uy + uz));
-            re222.Add(cos);
-            im222.Add(sin);
+            re222.Add(w * cos);
+            im222.Add(w * sin);
             (sin, cos) = Math.SinCos(-twoPi * 2 * g * ux);
-            re200.Add(cos);
-            im200.Add(sin);
+            re200.Add(w * cos);
+            im200.Add(w * sin);
         }
         var distance = cell.NearestImage(inverse * new Vec3d(x[pairA] - x[pairB], y[pairA] - y[pairB], z[pairA] - z[pairB])).DisplacementA.Length;
         if (centered)
             for (var i = 0; i < n; i++) (centeredX[i], centeredY[i], centeredZ[i]) = (dx[i] - c.X, dy[i] - c.Y, dz[i] - c.Z);
+        //return new StructuralSample(step, squared.Value / n, distance, new Complex(re111.Value / n, im111.Value / n), new Complex(re222.Value / n, im222.Value / n),
+        //    new Complex(re200.Value / n, im200.Value / n)); // 261218Cl 変更前 (E3)
+        if (weighted) // 261218Cl 追加 (E3): 重みの和で割る
+            return new StructuralSample(step, squared.Value / n, distance, new Complex(re111.Value / totalMass, im111.Value / totalMass),
+                new Complex(re222.Value / totalMass, im222.Value / totalMass), new Complex(re200.Value / totalMass, im200.Value / totalMass));
         return new StructuralSample(step, squared.Value / n, distance, new Complex(re111.Value / n, im111.Value / n), new Complex(re222.Value / n, im222.Value / n),
             new Complex(re200.Value / n, im200.Value / n));
     }
@@ -274,7 +300,8 @@ internal sealed class HeatingObserver(ObservationPlan plan) : IStepObserver
         if (!initial.IsInitialState) throw new InvalidOperationException($"Observation must start from step zero, not step {initial.Step}.");
         var n = initial.AtomCount;
         var nc = Plan.CellsPerEdge;
-        if ((Int128)4 * nc * nc * nc != n) throw new ArgumentException($"Observation cells ({nc}) do not match the initial atom count ({n}).", nameof(initial));
+        //if ((Int128)4 * nc * nc * nc != n) throw new ArgumentException($"Observation cells ({nc}) do not match the initial atom count ({n}).", nameof(initial)); // 261218Cl 変更前 (E2)
+        if (Plan.AtomCount != n) throw new ArgumentException($"Observation cells ({nc}, {Plan.AtomsPerCell} atoms per cell) do not match the initial atom count ({n}).", nameof(initial));
         var reference = new Vec3d[n];
         var inverse = initial.Cell.InverseH;
         for (var i = 0; i < n; i++)

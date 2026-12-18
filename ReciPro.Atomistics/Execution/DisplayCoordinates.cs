@@ -40,14 +40,22 @@ internal sealed class DisplayCoordinates
     public static DisplayCoordinates ForPlan(StandardHeatingPlan plan, ObservationPlan? observation = null)
     {
         ArgumentNullException.ThrowIfNull(plan);
-        observation ??= new ObservationPlan(plan.CellsPerEdge);
-        if (observation.CellsPerEdge != plan.CellsPerEdge)
-            throw new ArgumentException($"The observation has {observation.CellsPerEdge} cells per edge, the plan {plan.CellsPerEdge}.", nameof(observation));
-        var lattice = FccLattice.Build(plan.LatticeConstantA, plan.CellsPerEdge, plan.CellsPerEdge, plan.CellsPerEdge);
+        //observation ??= new ObservationPlan(plan.CellsPerEdge); // 261218Cl 変更前 (E2: ここから 8 行)
+        //if (observation.CellsPerEdge != plan.CellsPerEdge)
+        //    throw new ArgumentException($"The observation has {observation.CellsPerEdge} cells per edge, the plan {plan.CellsPerEdge}.", nameof(observation));
+        //var lattice = FccLattice.Build(plan.LatticeConstantA, plan.CellsPerEdge, plan.CellsPerEdge, plan.CellsPerEdge);
+        //var reference = new Vec3d[lattice.PositionsA.Length];
+        //for (var i = 0; i < reference.Length; i++) reference[i] = lattice.Cell.ToFractional(lattice.PositionsA[i]);
+        //var masses = new double[reference.Length];
+        //Array.Fill(masses, plan.Scale.MassU);
+        // 261218Cl 変更 (多元素化 E2): 計画の格子 (FCC・固溶体・L1₂・B2) と原子ごとの質量
+        observation ??= new ObservationPlan(plan.CellsPerEdge, atomsPerCell: plan.AtomsPerCell);
+        if (observation.CellsPerEdge != plan.CellsPerEdge || observation.AtomsPerCell != plan.AtomsPerCell)
+            throw new ArgumentException($"The observation has {observation.CellsPerEdge} cells per edge ({observation.AtomsPerCell} atoms per cell), the plan {plan.CellsPerEdge} ({plan.AtomsPerCell}).", nameof(observation));
+        var (lattice, species) = plan.Build();
         var reference = new Vec3d[lattice.PositionsA.Length];
         for (var i = 0; i < reference.Length; i++) reference[i] = lattice.Cell.ToFractional(lattice.PositionsA[i]);
-        var masses = new double[reference.Length];
-        Array.Fill(masses, plan.Scale.MassU);
+        var masses = plan.MassesU(species);
         return new DisplayCoordinates(reference, masses, plan.CellsPerEdge, observation.PairA, observation.PairB);
     }
 

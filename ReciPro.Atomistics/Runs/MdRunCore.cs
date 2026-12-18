@@ -273,13 +273,19 @@ internal sealed class MdRunCore
         Plan = plan;
         this.observer = observer;
         // 261217Cl 変更 (I27-P P123): 力場と近接リストを先に作る (カットオフ・skin の誤りを、大きな配列を作る前に拒む)
-        var lj = new LennardJonesTS(plan.Scale, plan.CutoffInSigma, plan.StopDistanceInSigma);
+        //var lj = new LennardJonesTS(plan.Scale, plan.CutoffInSigma, plan.StopDistanceInSigma); // 261218Cl 変更前 (E2: ここから 7 行)
+        //list = new VerletList(lj.CutoffA, plan.SkinA);
+        //var nc = plan.CellsPerEdge;
+        //var lattice = FccLattice.Build(plan.LatticeConstantA, nc, nc, nc);
+        //var n = lattice.PositionsA.Length;
+        //var masses = new double[n];
+        //Array.Fill(masses, plan.Scale.MassU);
+        // 261218Cl 変更 (多元素化 E2): 格子と原子ごとの種を先に作る (力場は種の配列を持つ)。単元素の FCC は従来と同じ配置・質量・力 (ビットで同じ)
+        var (lattice, species) = plan.Build();
+        var lj = new LennardJonesTS(plan.Model, species, plan.CutoffInSigma, plan.StopDistanceInSigma);
         list = new VerletList(lj.CutoffA, plan.SkinA);
-        var nc = plan.CellsPerEdge;
-        var lattice = FccLattice.Build(plan.LatticeConstantA, nc, nc, nc);
         var n = lattice.PositionsA.Length;
-        var masses = new double[n];
-        Array.Fill(masses, plan.Scale.MassU);
+        var masses = plan.MassesU(species);
         var v = new Vec3d[n];
         var random = RandomStream.Create(plan.Seed, RandomStreams.InitialVelocity);
         InitialVelocities.Generate(v, masses, plan.LowTemperatureK, ref random, exactTemperature: false);

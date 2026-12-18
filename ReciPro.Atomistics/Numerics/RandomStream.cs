@@ -17,8 +17,11 @@ public static class RandomStreams
     public const int AdpIndependent = 5;
     /// <summary>261216Cl 追加 (M3): 6. bootstrap (予約)</summary>
     public const int Bootstrap = 6;
+    /// <summary>261218Cl 追加 (多元素化 E2、codex2 I75-D D521・I75-P P426): 7. 固溶体の元素の割り当て (初期速度・熱浴・圧力浴と独立)</summary>
+    public const int Arrangement = 7;
     /// <summary>261216Cl 追加 (M3): 系列の番号の上限</summary>
-    public const int Max = 6;
+    //public const int Max = 6; // 261218Cl 変更前 (E2)
+    public const int Max = 7;
 }
 
 /// <summary>261216Cl 追加 (M3): 乱数の系列の状態 (読み取り専用の値。保存・再現の確認・比較用。進める操作を持たない。I16-D D35)</summary>

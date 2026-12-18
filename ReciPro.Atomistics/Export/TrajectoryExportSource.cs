@@ -26,8 +26,9 @@ internal sealed class TrajectoryExportSource
         ArgumentNullException.ThrowIfNull(configurations);
         ArgumentNullException.ThrowIfNull(commands);
         ArgumentNullException.ThrowIfNull(completedResults);
-        if (observation.CellsPerEdge != plan.CellsPerEdge)
-            throw new ArgumentException($"The observation has {observation.CellsPerEdge} cells per edge, the plan {plan.CellsPerEdge}.", nameof(observation));
+        //if (observation.CellsPerEdge != plan.CellsPerEdge) // 261218Cl 変更前 (E2)
+        if (observation.CellsPerEdge != plan.CellsPerEdge || observation.AtomsPerCell != plan.AtomsPerCell) // 261218Cl 変更 (E2)
+            throw new ArgumentException($"The observation has {observation.CellsPerEdge} cells per edge ({observation.AtomsPerCell} atoms per cell), the plan {plan.CellsPerEdge} ({plan.AtomsPerCell}).", nameof(observation));
         var n = plan.AtomCount;
         if (initialConfiguration is { } initial && (initial.Step != 0 || initial.AtomCount != n))
             throw new ArgumentException($"The initial configuration (step {initial.Step}, {initial.AtomCount} atoms) is not step zero of {n} atoms.", nameof(initialConfiguration));

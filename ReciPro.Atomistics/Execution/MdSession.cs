@@ -131,9 +131,11 @@ internal sealed class MdSession : IDisposable
         if (!(statisticsPerSecond > 0)) throw new ArgumentOutOfRangeException(nameof(statisticsPerSecond), statisticsPerSecond, "The statistics rate must be positive.");
         (this.plan, this.wrapForces, this.wrapObserver, this.beforeBuild, this.beforeStructuralTransfer, this.beforeFrame) = (plan, wrapForces, wrapObserver, beforeBuild, beforeStructuralTransfer, beforeFrame);
         //this.observation = observation; // 261217Cl 追加 (A1b)、変更前
-        this.observation = observation ?? new ObservationPlan(plan.CellsPerEdge); // 261217Cl 変更 (I46-D D249)
-        if (this.observation.CellsPerEdge != plan.CellsPerEdge)
-            throw new ArgumentException($"The observation has {this.observation.CellsPerEdge} cells per edge, the plan {plan.CellsPerEdge}.", nameof(observation)); // 261217Cl 追加 (I46-D D249)
+        //this.observation = observation ?? new ObservationPlan(plan.CellsPerEdge); // 261217Cl 変更 (I46-D D249) // 261218Cl 変更前 (E2)
+        this.observation = observation ?? new ObservationPlan(plan.CellsPerEdge, atomsPerCell: plan.AtomsPerCell); // 261218Cl 変更 (E2)
+        //if (this.observation.CellsPerEdge != plan.CellsPerEdge) // 261218Cl 変更前 (E2)
+        if (this.observation.CellsPerEdge != plan.CellsPerEdge || this.observation.AtomsPerCell != plan.AtomsPerCell) // 261218Cl 変更 (E2): 単位胞の原子数も
+            throw new ArgumentException($"The observation has {this.observation.CellsPerEdge} cells per edge ({this.observation.AtomsPerCell} atoms per cell), the plan {plan.CellsPerEdge} ({plan.AtomsPerCell}).", nameof(observation)); // 261217Cl 追加 (I46-D D249)
         frameTicks = double.IsPositiveInfinity(framesPerSecond) ? 0 : (long)(Stopwatch.Frequency / framesPerSecond);
         statisticsTicks = double.IsPositiveInfinity(statisticsPerSecond) ? 0 : (long)(Stopwatch.Frequency / statisticsPerSecond);
         var n = plan.AtomCount;

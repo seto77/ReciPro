@@ -133,7 +133,8 @@ public class HeatingObserverTests(Xunit.Abstractions.ITestOutputHelper output)
     }
 
     /// <summary>重心のずれは質量の重み: 1/4 の原子 (質量 3) を x に −a/12、3/4 (質量 1) を +a/12 動かすと質量の重みの重心は動かず、
-    /// M = (a/12)²、S₁₁₁ = (3/4)e^{−iπ/6} + (1/4)e^{iπ/6} = √3/2 − i/4 (重みなしの平均を引くと a/24 ずれて違う値)</summary>
+    /// M = (a/12)²、S₁₁₁ = (3/4)e^{−iπ/6} + (1/4)e^{iπ/6} = √3/2 − i/4 (重みなしの平均を引くと a/24 ずれて違う値)。
+    /// 261218Cl 変更 (多元素化 E3): 質量が原子で違うと反射も質量の重み → 両群の重みが 3·¼ = 1·¾ で等しく S₁₁₁ = cos(π/6) = √3/2 (虚部 0)</summary>
     [Fact]
     public void CenterOfMassIsMassWeighted()
     {
@@ -141,7 +142,8 @@ public class HeatingObserverTests(Xunit.Abstractions.ITestOutputHelper output)
         for (var i = 0; i < c.Masses.Length; i++) c.Masses[i] = i % 4 == 0 ? 3 : 1;
         var s = Measure(c);
         Near.Relative(A * A / 144, s.MeanSquaredDisplacementA2, 1e-13, "M");
-        NearComplex(new Complex(Math.Sqrt(3) / 2, -0.25), s.S111, 1e-13, "S111");
+        //NearComplex(new Complex(Math.Sqrt(3) / 2, -0.25), s.S111, 1e-13, "S111"); // 261218Cl 変更前 (E3)
+        NearComplex(new Complex(Math.Sqrt(3) / 2, 0), s.S111, 1e-13, "S111");
     }
 
     /// <summary>原子・格子点・質量・選んだ 2 原子を一緒に並べ替えても同じ標本 (足す順だけ違う)。質量が違えば重心の重みも一緒に動く</summary>

@@ -107,11 +107,16 @@ internal sealed class SavedRun
 
         // 構造の標本の基準: 計画の FCC (DisplayCoordinates.ForPlan と同じ作り方。整数像は 0)。質量・2 原子はファイルの値
         var nc = plan.CellsPerEdge;
-        var lattice = FccLattice.Build(plan.LatticeConstantA, nc, nc, nc);
+        //var lattice = FccLattice.Build(plan.LatticeConstantA, nc, nc, nc); // 261218Cl 変更前 (E2: ここから 5 行)
+        //var reference = new Vec3d[n];
+        //for (var i = 0; i < n; i++) reference[i] = lattice.Cell.ToFractional(lattice.PositionsA[i]);
+        //var masses = new double[n];
+        //Array.Fill(masses, m.MassU);
+        var (lattice, species) = plan.Build(); // 261218Cl 変更 (多元素化 E2): 計画の格子と原子ごとの質量 (単元素は manifest の massU と同じ値。読み手が照合済み)
+        if (lattice.PositionsA.Length != n) throw new TrajectoryManifestException($"The plan builds {lattice.PositionsA.Length} atoms, the file has {n}.");
         var reference = new Vec3d[n];
         for (var i = 0; i < n; i++) reference[i] = lattice.Cell.ToFractional(lattice.PositionsA[i]);
-        var masses = new double[n];
-        Array.Fill(masses, m.MassU);
+        var masses = plan.MassesU(species);
         var probe = new StructureProbe(reference, masses, nc, m.Observation.PairA, m.Observation.PairB);
 
         var (x, y, z, ix, iy, iz) = (new double[n], new double[n], new double[n], new int[n], new int[n], new int[n]);
