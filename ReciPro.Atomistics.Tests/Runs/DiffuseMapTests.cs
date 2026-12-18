@@ -224,4 +224,35 @@ public class DiffuseMapTests
         Assert.Throws<ArgumentException>(() => DiffuseMap.Compute(other, part));
         _ = plan;
     }
+
+    /// <summary>261219Cl 追加 (I85-D D614・D621): 静止した 512 枚 (全原子に共通の大きな像と、原子ごとに違う大きな像) では、MD・シャッフル後・独立した原子の 3 図とも
+    /// 丸めの範囲で 0 (1e-12 以下。窓は 1e-9 以下を黒にする)。B2 の静止した配置の超格子反射 100 は質量の重みの直接和 N((m_A − m_B)/(m_A + m_B))²</summary>
+    [Fact]
+    public void StaticConfigurationsGiveNoDiffuseEvenWithLargeImages()
+    {
+        var plan = new StandardHeatingPlan(cellsPerEdge: 5);
+        var (a, edge) = (plan.LatticeConstantA, plan.CellsPerEdge * plan.LatticeConstantA);
+        var sample = Synthetic(plan, DiffuseMap.MaxFrames, (_, r) =>
+            edge * new Vec3d(100_000 + 37 * Math.Round(2 * r.X / a), -50_000 + 11 * Math.Round(2 * r.Y / a), 7 * Math.Round(2 * r.Z / a)));
+        Assert.Equal(DiffuseMap.MaxFrames, sample.Frames.Count);
+        var r = DiffuseMap.Compute(plan, sample);
+        var n = plan.AtomCount;
+        foreach (var map in new[] { r.Diffuse, r.DiffuseShuffled, r.DiffuseIndependent })
+            Assert.True(map.Max(Math.Abs) <= 1e-12, $"max {map.Max(Math.Abs)}");
+        SameBragg(r, n);
+        Assert.Equal(n, r.At(r.Coherent, 2 * plan.CellsPerEdge, 0), 9);
+
+        var (ni, al) = (LjElementTable.Get("Ni"), LjElementTable.Get("Al"));
+        var model = new LjModel(ni.Species, al.Species, sigmaABA: LjElementTable.IllustrativeB2SigmaFactor * 0.5 * (ni.SigmaA + al.SigmaA));
+        var b2 = new StandardHeatingPlan(model: model, lattice: LatticeKind.B2, cellsPerEdge: 4, latticeConstantInSigma: 2.87876 / 2.282);
+        var x = DiffuseMap.Compute(b2, Synthetic(b2, DiffuseMap.MinimumFrames, (_, _) => default), parentRange: 2);
+        var masses = b2.MassesU(b2.Build().Species);
+        var (ma, mb) = (masses.Max(), masses.Min());
+        var expected = b2.AtomCount * Math.Pow((ma - mb) / (ma + mb), 2);
+        Assert.True(x.Weighted);
+        Assert.Equal(1, x.At(x.Coherent, b2.CellsPerEdge, 0) / expected, 12);
+        Assert.Equal(1, x.At(x.Coherent, 2 * b2.CellsPerEdge, 0) / b2.AtomCount, 12);
+        foreach (var map in new[] { x.Diffuse, x.DiffuseShuffled, x.DiffuseIndependent })
+            Assert.True(map.Max(Math.Abs) <= 1e-12, $"max {map.Max(Math.Abs)}");
+    }
 }

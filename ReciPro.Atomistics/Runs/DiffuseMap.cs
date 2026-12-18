@@ -85,12 +85,16 @@ internal static class DiffuseMap
         var s0 = new Vec3d[n];
         for (var i = 0; i < n; i++) s0[i] = lattice.PositionsA[i] / scale;
         var mass = plan.MassesU(species);
-        var totalMass = mass.Sum();
+        //var totalMass = mass.Sum(); // 261219Cl 変更前
+        var totalSum = new CompensatedSum(); // 261219Cl 変更 (I85-D D615): 観測者 (StructureProbe) と同じ補償和
+        foreach (var x in mass) totalSum.Add(x);
+        var totalMass = totalSum.Value;
         var weighted = Array.Exists(mass, x => x != mass[0]);
         var p = new double[n];
         for (var i = 0; i < n; i++) p[i] = weighted ? mass[i] / totalMass : 1.0 / n;
 
-        // 重心を引いた分率の変位 (観測者と同じ。像は原子 0 からの差を long で。D599)
+        // 重心を引いた分率の変位 (観測者と同じ。像は原子 0 からの差を long で。D599)。
+        // 261219Cl 変更 (I85-D D615): 位相に使う座標は観測者と同じく折り返した分率 s から c − round(c) を引く (大きな像の差を足してから格子点を足し戻すと下位桁を失う。整数の差は位相を変えない)
         var ux = new double[frames][];
         var uy = new double[frames][];
         for (var t = 0; t < frames; t++)
@@ -101,17 +105,21 @@ internal static class DiffuseMap
             var r = f.PositionsA;
             var img = f.Images;
             var (dx, dy) = (new double[n], new double[n]);
+            var (wx, wy) = (new double[n], new double[n]); // 261219Cl 追加 (I85-D D615): 折り返した分率
             CompensatedSum cx = new(), cy = new();
             for (var i = 0; i < n; i++)
             {
                 var s = inverse * new Vec3d(r[3 * i], r[3 * i + 1], r[3 * i + 2]);
                 (dx[i], dy[i]) = (s.X - s0[i].X + ((long)img[3 * i] - img[0]), s.Y - s0[i].Y + ((long)img[3 * i + 1] - img[1]));
+                (wx[i], wy[i]) = (s.X, s.Y);
                 if (!(double.IsFinite(dx[i]) && double.IsFinite(dy[i]) && double.IsFinite(s.Z))) throw new InvalidOperationException($"Atom {i + 1} has a non-finite position at step {f.Step}.");
                 cx.Add(mass[i] * dx[i]);
                 cy.Add(mass[i] * dy[i]);
             }
             double c0 = cx.Value / totalMass, c1 = cy.Value / totalMass;
-            for (var i = 0; i < n; i++) (dx[i], dy[i]) = (dx[i] - c0, dy[i] - c1);
+            //for (var i = 0; i < n; i++) (dx[i], dy[i]) = (dx[i] - c0, dy[i] - c1); // 261219Cl 変更前
+            double p0 = c0 - Math.Round(c0), p1 = c1 - Math.Round(c1);
+            for (var i = 0; i < n; i++) (dx[i], dy[i]) = (wx[i] - p0, wy[i] - p1);
             (ux[t], uy[t]) = (dx, dy);
         }
 
@@ -121,6 +129,8 @@ internal static class DiffuseMap
         var random = RandomStream.Create(plan.Seed, RandomStreams.Shuffle);
         for (var i = 0; i < n; i++) target[i] = new int[frames];
         for (var round = 0; round < shuffleNumber; round++)
+        {
+            cancellation.ThrowIfCancellationRequested(); // 261219Cl 追加 (I85-D D617): 各 round で取り消しを見る
             for (var i = 0; i < n; i++)
             {
                 for (var t = 0; t < frames; t++) order[t] = t;
@@ -131,6 +141,7 @@ internal static class DiffuseMap
                 }
                 for (var t = 0; t < frames; t++) target[i][order[t]] = t; // シャッフル後のフレーム t は元のフレーム order[t] = πᵢ(t)
             }
+        }
 
         // 振幅 S(t) と S′(t) を全フレーム分持つ (フレーム × 点 × 2)。原子ごとの位相の和 Σₜ zᵢ も (原子 × 点)
         var sRe = new double[(long)frames * points];
@@ -149,8 +160,10 @@ internal static class DiffuseMap
             cancellation.ThrowIfCancellationRequested();
             for (var i = 0; i < n; i++)
             {
-                Powers(s0[i].X + ux[t][i], exRe, exIm, i * size);
-                Powers(s0[i].Y + uy[t][i], eyRe, eyIm, i * size);
+                //Powers(s0[i].X + ux[t][i], exRe, exIm, i * size); // 261219Cl 変更前 (I85-D D615: ux・uy は位相の座標そのもの)
+                //Powers(s0[i].Y + uy[t][i], eyRe, eyIm, i * size);
+                Powers(ux[t][i], exRe, exIm, i * size);
+                Powers(uy[t][i], eyRe, eyIm, i * size);
             }
             var frame = (long)t * points;
             Parallel.For(0, size, options, row =>

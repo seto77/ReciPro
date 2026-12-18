@@ -459,57 +459,99 @@ internal sealed class MDViewerController : IDisposable
     /// <summary>261219Cl 追加 (A3a、設計書 §8.19、codex2 I84-D D594・D595・D603): 散漫散乱と相関シャッフルの窓を開く。低温・高温の統計の区間ごとに、
     /// 確定した最新版の範囲 (実験は Snapshot の結果、開いたファイルは付属 JSON の結果の要約) の保持した配置を、この時点で固定して渡す
     /// (延長の途中の未確定の歩を含めない。捕捉の上限を越える版は使わない)。使える区間が無ければ理由を出す</summary>
+    // 261219Cl 変更前 (I85-D D611・D618: 区間の選び方を DiffuseSources へ移した)
+//    public void ShowDiffuse()
+//    {
+//        if (disposed || displayError is not null || saving.State != FileOperation.Idle) return;
+//        var sources = new List<FormMDDiffuse.Source>();
+//        var reasons = new List<string>();
+//        foreach (var segment in (RunSegment[])[RunSegment.LowStatistics, RunSegment.HighStatistics])
+//        {
+//            var low = segment == RunSegment.LowStatistics;
+//            var name = low ? "Low-temperature statistics" : "High-temperature statistics";
+//            try
+//            {
+//                StandardHeatingPlan p;
+//                ConfigurationView? view = null;
+//                long through, version;
+//                if (Source == SandboxSource.Experiment && session is { } s)
+//                {
+//                    var snapshot = s.Snapshot;
+//                    if (TemperatureCrystalText.LatestCompleted(snapshot, segment) is not { } r) continue;
+//                    (p, through, version) = (plan, r.ThroughStep, r.Version!.Value);
+//                    foreach (var v in snapshot.Configurations ?? []) if (v.Segment == segment && v.BaseStep == r.BaseStep) view = v;
+//                }
+//                else if (Source == SandboxSource.File && file is { } f)
+//                {
+//                    var r = f.Manifest.Results?.Where(x => x.Segment == segment && x.Complete && !x.BeyondCapture && x.Version is not null).MaxBy(x => x.Version);
+//                    if (r is null) continue;
+//                    (p, through, version) = (f.Plan, r.ThroughStep, r.Version!.Value);
+//                    foreach (var v in f.Views) if (v.Segment == segment && v.BaseStep == r.BaseStep) view = v;
+//                }
+//                else return;
+//                if (view is not { } w || w.ThroughStep < through)
+//                {
+//                    reasons.Add($"{name} v{version}: the stored configurations do not reach step {through:N0}.");
+//                    continue;
+//                }
+//                var target = low ? p.LowTemperatureK : p.HighTemperatureK;
+//                sources.Add(new FormMDDiffuse.Source($"{name} v{version} ({target:F0} K target)", p, DiffuseSample.Select(w, through), target));
+//            }
+//            catch (InvalidOperationException e)
+//            {
+//                reasons.Add($"{name}: {e.Message}");
+//            }
+//        }
+//        if (sources.Count == 0)
+//        {
+//            MessageBox.Show(form, reasons.Count > 0 ? string.Join(Environment.NewLine, reasons) : "No statistics interval has been completed yet.", "Diffuse scattering",
+//                MessageBoxButtons.OK, MessageBoxIcon.Information);
+//            return;
+//        }
+//        if (diffuseForm is { IsDisposed: false } old) old.Close();
+//        diffuseForm = new FormMDDiffuse(sources);
+//        diffuseForm.Show(form);
+//    }
     public void ShowDiffuse()
     {
         if (disposed || displayError is not null || saving.State != FileOperation.Idle) return;
-        var sources = new List<FormMDDiffuse.Source>();
-        var reasons = new List<string>();
-        foreach (var segment in (RunSegment[])[RunSegment.LowStatistics, RunSegment.HighStatistics])
+        // 261219Cl 変更 (I85-D D611・D618・D619): 実験は Snapshot を 1 回だけ読み、実験・ファイルとも最新版を先に選ぶ。窓には元素・構造と RunId (ファイル名) を出す
+        string origin;
+        (IReadOnlyList<DiffuseSource> Sources, IReadOnlyList<string> Reasons) picked;
+        if (Source == SandboxSource.Experiment && session is { } s)
         {
-            var low = segment == RunSegment.LowStatistics;
-            var name = low ? "Low-temperature statistics" : "High-temperature statistics";
-            try
-            {
-                StandardHeatingPlan p;
-                ConfigurationView? view = null;
-                long through, version;
-                if (Source == SandboxSource.Experiment && session is { } s)
-                {
-                    var snapshot = s.Snapshot;
-                    if (TemperatureCrystalText.LatestCompleted(snapshot, segment) is not { } r) continue;
-                    (p, through, version) = (plan, r.ThroughStep, r.Version!.Value);
-                    foreach (var v in snapshot.Configurations ?? []) if (v.Segment == segment && v.BaseStep == r.BaseStep) view = v;
-                }
-                else if (Source == SandboxSource.File && file is { } f)
-                {
-                    var r = f.Manifest.Results?.Where(x => x.Segment == segment && x.Complete && !x.BeyondCapture && x.Version is not null).MaxBy(x => x.Version);
-                    if (r is null) continue;
-                    (p, through, version) = (f.Plan, r.ThroughStep, r.Version!.Value);
-                    foreach (var v in f.Views) if (v.Segment == segment && v.BaseStep == r.BaseStep) view = v;
-                }
-                else return;
-                if (view is not { } w || w.ThroughStep < through)
-                {
-                    reasons.Add($"{name} v{version}: the stored configurations do not reach step {through:N0}.");
-                    continue;
-                }
-                var target = low ? p.LowTemperatureK : p.HighTemperatureK;
-                sources.Add(new FormMDDiffuse.Source($"{name} v{version} ({target:F0} K target)", p, DiffuseSample.Select(w, through), target));
-            }
-            catch (InvalidOperationException e)
-            {
-                reasons.Add($"{name}: {e.Message}");
-            }
+            var snapshot = s.Snapshot;
+            picked = DiffuseSources.FromExperiment(snapshot, plan);
+            origin = $"{Describe(plan)}; run {snapshot.RunId.ToString()[..8]}";
         }
-        if (sources.Count == 0)
+        else if (Source == SandboxSource.File && file is { } f)
         {
-            MessageBox.Show(form, reasons.Count > 0 ? string.Join(Environment.NewLine, reasons) : "No statistics interval has been completed yet.", "Diffuse scattering",
+            picked = DiffuseSources.FromFile(f);
+            origin = $"{Describe(f.Plan)}; file {System.IO.Path.GetFileName(f.ManifestPath)}";
+        }
+        else return;
+        if (picked.Sources.Count == 0)
+        {
+            MessageBox.Show(form, picked.Reasons.Count > 0 ? string.Join(Environment.NewLine, picked.Reasons) : "No statistics interval has been completed yet.", "Diffuse scattering",
                 MessageBoxButtons.OK, MessageBoxIcon.Information);
             return;
         }
-        if (diffuseForm is { IsDisposed: false } old) old.Close();
-        diffuseForm = new FormMDDiffuse(sources);
+        CloseDiffuse();
+        diffuseForm = new FormMDDiffuse(picked.Sources, origin, picked.Reasons);
         diffuseForm.Show(form);
+
+        static string Describe(StandardHeatingPlan p)
+        {
+            var symbols = string.Join("-", p.Model.Species.Select(x => x.Symbol));
+            return $"{symbols} {p.Lattice}, {p.CellsPerEdge}³ cells, {p.AtomCount} atoms";
+        }
+    }
+
+    /// <summary>261219Cl 追加 (I85-D D613): 散漫の窓を閉じる (表示元の交換・リセット・Close file・Dispose。通常の延長では閉じない)</summary>
+    void CloseDiffuse()
+    {
+        if (diffuseForm is { IsDisposed: false } d) d.Close();
+        diffuseForm = null;
     }
 
     /// <summary>261219Cl 追加 (A4、設計書 §8.18、codex2 I74-D D506〜D509・I81-D D580): 確定した統計の区間 (低温・高温の最新版) から「T の結晶」を作り、主画面の一覧へ足す。
@@ -605,6 +647,7 @@ internal sealed class MDViewerController : IDisposable
         }
         session.RequestStop();
         (stopping, session) = (session, null);
+        CloseDiffuse(); // 261219Cl 追加 (I85-D D613)
         //pendingRequest = 0; // 261217Cl 追加 (V1b) // 261218Cl 変更前 (D365)
         //(requestHeld, trackedRequest) = (false, 0); // 261218Cl 変更前 (D364)
         //ClearReplay(); // 261218Cl 追加 (V2、D376): リセットで直ちに再生を解除して表を捨てる
@@ -1699,6 +1742,7 @@ internal sealed class MDViewerController : IDisposable
                 session.RequestStop();
                 //(stopping, session, pendingFile) = (session, null, run); // 261218Cl 変更前 (I70)
                 (stopping, session, pendingFile) = (session, null, (run!, display!));
+                CloseDiffuse(); // 261219Cl 追加 (I85-D D613)
                 requests.Clear();
                 replay.Clear();
                 ApplyReplayChanges();
@@ -1742,6 +1786,7 @@ internal sealed class MDViewerController : IDisposable
     //void ShowFile(SavedRun run) // 261218Cl 変更前 (I70)
     void ShowFile(SavedRun run, DisplayCoordinates display)
     {
+        CloseDiffuse(); // 261219Cl 追加 (I85-D D613)
         replay.Clear();
         selectionBeforeFile ??= (SelectedA, SelectedB); // File から File へ替えても、最初の選択を戻す
         (file, sourceNumber, sceneDisplay) = (run, sourceNumber + 1, display);
@@ -1777,6 +1822,7 @@ internal sealed class MDViewerController : IDisposable
     /// 261218Cl 変更 (I71-D D488): 作業領域を先に作り、表示元・再生・選択・作業の状態を UI を呼ばずにそろえてから窓を作り直す (途中の例外で file と再生の状態が食い違わない)</summary>
     void CloseFile()
     {
+        CloseDiffuse(); // 261219Cl 追加 (I85-D D613)
         // 261218Cl 変更前 (I71)
         //replay.Clear();
         //ApplyReplayChanges();
@@ -1992,6 +2038,7 @@ internal sealed class MDViewerController : IDisposable
     {
         if (disposed) return;
         disposed = true;
+        CloseDiffuse(); // 261219Cl 追加 (I85-D D613)
         saving.Cancel(); // 261218Cl 追加 (V3a): 閉じるのを保留しない終了 (Windows の終了など) では取り消しだけ要求する (背景のスレッドなのでプロセスの終了は妨げない)
         timer.Stop();
         timer.Dispose();
