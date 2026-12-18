@@ -281,7 +281,8 @@ internal sealed class MDViewerController : IDisposable
         var what = file is not null ? $"saved run {System.IO.Path.GetFileName(file.ExtxyzPath)}, step {displayedStep:N0} (t = {ps:F2} ps{target}; {replayWhere})"
             : displayedReplay ? $"replay of step {displayedStep:N0} (t = {ps:F2} ps{target}; {replayWhere})"
             : $"{(displayedStep == 0 ? "" : "live ")}step {displayedStep:N0} (t = {ps:F2} ps{target}; {replayWhere})"; // 歩 0 は開始の前の初期配置 (I61-D D399)
-        var text = $"MD Sandbox (trial) · {ShownSpecies} (LJ) {shown.AtomCount} atoms · {what} · displacements ×{Magnification:0.#}, "
+        //var text = $"MD Sandbox (trial) · {ShownSpecies} (LJ) ... // 261219Cl 変更前 (I88-D D632)
+        var text = $"MD Sandbox (Preview) · {ShownSpecies} (LJ) {shown.AtomCount} atoms · {what} · displacements ×{Magnification:0.#}, "
             + $"{periodic}{(FollowCenterOfMass ? ", centre of mass followed" : "")} · A #{SelectedA + 1}, B #{SelectedB + 1}";
         if (displayedReplay) text += "\r\n" + replayValues;
         if (lowLatticeConstantA is not null && lowFrameNote.Length > 0) text += "\r\n" + lowFrameNote;

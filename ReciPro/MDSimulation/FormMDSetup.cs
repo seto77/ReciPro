@@ -48,8 +48,11 @@ internal partial class FormMDSetup : Form
     {
         InitializeComponent();
         ApplyLocalization(); // 261219Cl 追加 (U1)
+        toolTip.Active = Crystallography.Controls.FormBase.ShowToolTips; // 261219Cl 追加 (I88-D D630): FormBase を継がない窓も主画面の「Show Tooltips」に合わせて開く (開いている間の切り替えは FormBase が開いている窓を回って揃える)
+        if (!Crystallography.Controls.FormBase.ShowToolTips) dataGridViewTable.ShowCellToolTips = false; // 261219Cl 追加 (I88-D D630): 表のセルのツールチップも (この窓はモーダルなので開いている間には切り替わらない)
         skipEvents = true;
         comboBoxStructure.Items.AddRange([.. Structures.Select(s => (object)s.Name)]);
+        comboBoxStructure.DropDownWidth = Math.Max(comboBoxStructure.Width, Structures.Max(s => TextRenderer.MeasureText(s.Name, comboBoxStructure.Font).Width) + SystemInformation.VerticalScrollBarWidth); // 261219Cl 追加 (I88-D D639): 長い訳の項目もドロップダウンで切れない
         FillTable(table);
         var symbols = table.Select(e => e.Symbol).ToArray();
         comboBoxElementA.Items.AddRange([.. symbols]);
@@ -77,7 +80,7 @@ internal partial class FormMDSetup : Form
         labelElementB.Text = L("Element B", "元素 B", "Element B", "Élément B", "Elemento B", "Elemento B", "Elemento B", "Элемент B", "元素 B", "元素 B", "원소 B");
         labelFraction.Text = L("Fraction of B", "B の割合", "Anteil B", "Fraction de B", "Fracción de B", "Fração de B", "Frazione di B", "Доля B", "B 的比例", "B 的比例", "B의 비율");
         labelCells.Text = L("Unit cells per edge", "一辺の単位胞の数", "Einheitszellen je Kante", "Mailles par arête", "Celdas unidad por arista", "Células unitárias por aresta",
-            "Celle elementari per lato", "Элементарных ячеек на ребро", "每边晶胞数", "每邊晶胞數", "한 변의 단위포 수");
+            "Celle elementari per lato", "Ячеек по ребру", "每边晶胞数", "每邊晶胞數", "한 변의 단위포 수");
         checkBoxShortenAB.Text = L("Shorten σ_AB to 0.94 × the mixing rule (illustrative B2 setting)", "σ_AB を混合則の 0.94 倍に縮める (B2 の教材用の設定)",
             "σ_AB auf 0,94 × Mischungsregel verkürzen (anschauliche B2-Einstellung)", "Réduire σ_AB à 0,94 × la règle de mélange (réglage B2 illustratif)",
             "Acortar σ_AB a 0,94 × la regla de mezcla (ajuste B2 ilustrativo)", "Encurtar σ_AB para 0,94 × a regra de mistura (ajuste B2 ilustrativo)",
@@ -143,28 +146,28 @@ internal partial class FormMDSetup : Form
             "立方盒子每条边上的晶胞数。3D 窗口最多显示 500 个原子 (FCC 类最多 5，B2 最多 6)。",
             "立方盒子每條邊上的晶胞數。3D 視窗最多顯示 500 個原子 (FCC 類最多 5，B2 最多 6)。",
             "입방 상자 한 변의 단위포 수. 3D 창은 원자 500개까지 표시합니다 (FCC 계열 5, B2 6까지)."));
-        toolTip.SetToolTip(checkBoxShortenAB, L("With the plain mixing rule, B2 alloys such as NiAl are mechanically unstable in this model. Shortening σ_AB keeps the B2 order (teaching setting).",
-            "混合則のままでは、この模型の NiAl などの B2 は力学的に不安定。σ_AB を縮めると B2 の秩序が保たれる (教材用の設定)。",
-            "Mit der reinen Mischungsregel sind B2-Legierungen wie NiAl in diesem Modell mechanisch instabil. Ein kürzeres σ_AB erhält die B2-Ordnung (Lehreinstellung).",
-            "Avec la règle de mélange simple, les alliages B2 comme NiAl sont mécaniquement instables dans ce modèle. Réduire σ_AB conserve l'ordre B2 (réglage pédagogique).",
-            "Con la regla de mezcla simple, aleaciones B2 como NiAl son mecánicamente inestables en este modelo. Acortar σ_AB mantiene el orden B2 (ajuste didáctico).",
-            "Com a regra de mistura simples, ligas B2 como NiAl são mecanicamente instáveis neste modelo. Encurtar σ_AB mantém a ordem B2 (ajuste didático).",
-            "Con la semplice regola di miscela, leghe B2 come NiAl sono meccanicamente instabili in questo modello. Ridurre σ_AB mantiene l'ordine B2 (impostazione didattica).",
-            "По простому правилу смешения сплавы B2, например NiAl, в этой модели механически неустойчивы. Уменьшение σ_AB сохраняет порядок B2 (учебная настройка).",
-            "按单纯的混合规则，此模型中 NiAl 等 B2 合金力学不稳定。缩短 σ_AB 可保持 B2 有序 (教学设置)。",
-            "依單純的混合規則，此模型中 NiAl 等 B2 合金力學不穩定。縮短 σ_AB 可保持 B2 有序 (教學設定)。",
-            "단순 혼합 규칙으로는 이 모형에서 NiAl 같은 B2 합금이 역학적으로 불안정합니다. σ_AB를 줄이면 B2 질서가 유지됩니다 (교육용 설정)."));
-        toolTip.SetToolTip(dataGridViewTable, L("σ, ε/k and mass of each element. Edited rows are marked user-edited; the values are kept until ReciPro is closed.",
-            "元素ごとの σ・ε/k・質量。編集した行は user-edited と記す。値は ReciPro を閉じるまで保つ。",
-            "σ, ε/k und Masse je Element. Bearbeitete Zeilen werden als user-edited markiert; die Werte bleiben bis zum Schließen von ReciPro.",
-            "σ, ε/k et masse de chaque élément. Les lignes modifiées sont marquées user-edited ; les valeurs sont conservées jusqu'à la fermeture de ReciPro.",
-            "σ, ε/k y masa de cada elemento. Las filas editadas se marcan como user-edited; los valores se conservan hasta cerrar ReciPro.",
-            "σ, ε/k e massa de cada elemento. As linhas editadas são marcadas como user-edited; os valores são mantidos até fechar o ReciPro.",
-            "σ, ε/k e massa di ogni elemento. Le righe modificate sono segnate user-edited; i valori restano fino alla chiusura di ReciPro.",
-            "σ, ε/k и масса каждого элемента. Изменённые строки помечаются user-edited; значения сохраняются до закрытия ReciPro.",
-            "各元素的 σ、ε/k 与质量。编辑过的行标记为 user-edited；数值保留到关闭 ReciPro。",
-            "各元素的 σ、ε/k 與質量。編輯過的列標記為 user-edited；數值保留到關閉 ReciPro。",
-            "원소별 σ, ε/k, 질량. 편집한 행은 user-edited로 표시되며, 값은 ReciPro를 닫을 때까지 유지됩니다."));
+        toolTip.SetToolTip(checkBoxShortenAB, L("With the plain mixing rule, B2 alloys such as NiAl are mechanically unstable in this model. A shorter σ_AB helps the built-in NiAl example keep its B2 order (teaching setting; not guaranteed for other elements or edited values).",
+            "混合則のままでは、この模型の NiAl などの B2 は力学的に不安定。σ_AB を縮めると、内蔵の NiAl の例で B2 の配列を保ちやすくなる (教材用の設定。ほかの元素や編集した値での安定は保証しない)。",
+            "Mit der reinen Mischungsregel sind B2-Legierungen wie NiAl in diesem Modell mechanisch instabil. Ein kürzeres σ_AB hilft dem eingebauten NiAl-Beispiel, die B2-Ordnung zu halten (Lehreinstellung; für andere Elemente oder bearbeitete Werte nicht garantiert).",
+            "Avec la règle de mélange simple, les alliages B2 comme NiAl sont mécaniquement instables dans ce modèle. Réduire σ_AB aide l'exemple NiAl intégré à conserver l'ordre B2 (réglage pédagogique ; non garanti pour d'autres éléments ou des valeurs modifiées).",
+            "Con la regla de mezcla simple, aleaciones B2 como NiAl son mecánicamente inestables en este modelo. Acortar σ_AB ayuda a que el ejemplo NiAl incorporado mantenga el orden B2 (ajuste didáctico; no garantizado para otros elementos o valores editados).",
+            "Com a regra de mistura simples, ligas B2 como NiAl são mecanicamente instáveis neste modelo. Encurtar σ_AB ajuda o exemplo NiAl incorporado a manter a ordem B2 (ajuste didático; não garantido para outros elementos ou valores editados).",
+            "Con la semplice regola di miscela, leghe B2 come NiAl sono meccanicamente instabili in questo modello. Ridurre σ_AB aiuta l'esempio NiAl incorporato a mantenere l'ordine B2 (impostazione didattica; non garantito per altri elementi o valori modificati).",
+            "По простому правилу смешения сплавы B2, например NiAl, в этой модели механически неустойчивы. Уменьшение σ_AB помогает встроенному примеру NiAl сохранить порядок B2 (учебная настройка; для других элементов или изменённых значений не гарантируется).",
+            "按单纯的混合规则，此模型中 NiAl 等 B2 合金力学不稳定。缩短 σ_AB 有助于内置的 NiAl 示例保持 B2 有序 (教学设置；对其他元素或修改后的值不作保证)。",
+            "依單純的混合規則，此模型中 NiAl 等 B2 合金力學不穩定。縮短 σ_AB 有助於內建的 NiAl 範例保持 B2 有序 (教學設定；對其他元素或修改後的值不作保證)。",
+            "단순 혼합 규칙으로는 이 모형에서 NiAl 같은 B2 합금이 역학적으로 불안정합니다. σ_AB를 줄이면 내장된 NiAl 예가 B2 질서를 유지하기 쉬워집니다 (교육용 설정. 다른 원소나 편집한 값에서는 보장되지 않음)."));
+        toolTip.SetToolTip(dataGridViewTable, L("σ, ε/k and mass of each element. Edited rows are marked user-edited; the values are kept until ReciPro is closed. Use . as the decimal point.",
+            "元素ごとの σ・ε/k・質量。編集した行は user-edited と記す。値は ReciPro を閉じるまで保つ。小数点は . で入力する。",
+            "σ, ε/k und Masse je Element. Bearbeitete Zeilen werden als user-edited markiert; die Werte bleiben bis zum Schließen von ReciPro. Dezimaltrennzeichen ist der Punkt (.).",
+            "σ, ε/k et masse de chaque élément. Les lignes modifiées sont marquées user-edited ; les valeurs sont conservées jusqu'à la fermeture de ReciPro. Utilisez le point (.) comme séparateur décimal.",
+            "σ, ε/k y masa de cada elemento. Las filas editadas se marcan como user-edited; los valores se conservan hasta cerrar ReciPro. Use el punto (.) como separador decimal.",
+            "σ, ε/k e massa de cada elemento. As linhas editadas são marcadas como user-edited; os valores são mantidos até fechar o ReciPro. Use o ponto (.) como separador decimal.",
+            "σ, ε/k e massa di ogni elemento. Le righe modificate sono segnate user-edited; i valori restano fino alla chiusura di ReciPro. Usa il punto (.) come separatore decimale.",
+            "σ, ε/k и масса каждого элемента. Изменённые строки помечаются user-edited; значения сохраняются до закрытия ReciPro. Десятичный разделитель — точка (.).",
+            "各元素的 σ、ε/k 与质量。编辑过的行标记为 user-edited；数值保留到关闭 ReciPro。小数点请用 .。",
+            "各元素的 σ、ε/k 與質量。編輯過的列標記為 user-edited；數值保留到關閉 ReciPro。小數點請用 .。",
+            "원소별 σ, ε/k, 질량. 편집한 행은 user-edited로 표시되며, 값은 ReciPro를 닫을 때까지 유지됩니다. 소수점은 . 을 사용합니다."));
         toolTip.SetToolTip(buttonResetTable, L("Restore the built-in table (noble gases: Wuppertal MolModell; metals: Halicioglu and Pound 1975).",
             "内蔵の表に戻す (希ガス: Wuppertal MolModell、金属: Halicioglu と Pound 1975)。",
             "Eingebaute Tabelle wiederherstellen (Edelgase: Wuppertal MolModell; Metalle: Halicioglu und Pound 1975).",
