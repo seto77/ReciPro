@@ -24,6 +24,8 @@ internal partial class FormMDSetup : Form
         (LatticeKind.B2, "B2 ordered (AB, CsCl type)"),
     ];
     bool skipEvents;
+    /// <summary>261218Cl 追加 (I79-D D568): 結果の欄の既定の文 (温度は元素 A の ε で決まることも示す)</summary>
+    const string Note = "The lattice constant is the static minimum, found when you press OK. Temperatures are set in units of ε/k of element A (low 0.30, high 0.50), so they change with element A.";
 
     /// <summary>261218Cl 追加: table は表の値 (前回の編集を含む)、current はいまの実験の計画 (初期の選択)</summary>
     public FormMDSetup(IReadOnlyList<LjElementTable.Entry> table, StandardHeatingPlan current)
@@ -41,6 +43,7 @@ internal partial class FormMDSetup : Form
         if (current.Lattice == LatticeKind.SolidSolution) numericUpDownFraction.Value = (decimal)current.FractionB;
         checkBoxShortenAB.Checked = current.Model.SigmaABOverrideA is not null;
         UpdateControls();
+        labelResult.Text = Note; // 261218Cl 追加 (I79-D D568)
         numericUpDownCells.Value = Math.Min(numericUpDownCells.Maximum, current.CellsPerEdge);
         skipEvents = false;
     }
@@ -75,8 +78,10 @@ internal partial class FormMDSetup : Form
         UpdateControls();
         if (skipEvents) return;
         skipEvents = true;
-        // 2 種の構造で A と B が同じなら、その構造の例の組にする (作者 12-18: B2 の既定は σ_AB 0.94 倍の NiAl)
-        if (Kind != LatticeKind.Fcc && Equals(comboBoxElementA.SelectedItem, comboBoxElementB.SelectedItem))
+        //// 2 種の構造で A と B が同じなら、その構造の例の組にする (作者 12-18: B2 の既定は σ_AB 0.94 倍の NiAl)
+        //if (Kind != LatticeKind.Fcc && Equals(comboBoxElementA.SelectedItem, comboBoxElementB.SelectedItem)) // 261218Cl 変更前 (I79)
+        // 261218Cl 変更 (I79-D D565): 2 種の構造に替えたら、いつもその構造の既定の組にする (作者 12-18: L1₂ は Cu₃Au、B2 は σ_AB 0.94 倍の NiAl、固溶体は Ar–Kr)
+        if (Kind != LatticeKind.Fcc)
             (comboBoxElementA.SelectedItem, comboBoxElementB.SelectedItem) = Kind switch { LatticeKind.L12 => ("Cu", "Au"), LatticeKind.B2 => ("Ni", "Al"), _ => ("Ar", "Kr") };
         checkBoxShortenAB.Checked = Kind == LatticeKind.B2;
         numericUpDownCells.Value = Kind == LatticeKind.B2 ? 6 : 5;
@@ -87,7 +92,8 @@ internal partial class FormMDSetup : Form
     void inputs_Changed(object? sender, EventArgs e)
     {
         if (skipEvents) return;
-        labelResult.Text = "The lattice constant is the static minimum, found when you press OK.";
+        //labelResult.Text = "The lattice constant is the static minimum, found when you press OK."; // 261218Cl 変更前 (I79)
+        labelResult.Text = Note; // 261218Cl 変更 (I79-D D568)
     }
 
     void buttonResetTable_Click(object? sender, EventArgs e)
@@ -102,7 +108,7 @@ internal partial class FormMDSetup : Form
         var entries = new List<LjElementTable.Entry>();
         foreach (DataGridViewRow row in dataGridViewTable.Rows)
         {
-            var symbol = (string)row.Cells[0].Value;
+            var symbol = Convert.ToString(row.Cells[0].Value, Culture) ?? ""; // 261218Cl 変更 (I79): null 許容の警告
             var values = new double[3];
             for (var c = 0; c < 3; c++)
                 if (!double.TryParse(Convert.ToString(row.Cells[c + 1].Value, Culture), NumberStyles.Float, Culture, out values[c]) || !(double.IsFinite(values[c]) && values[c] > 0))
@@ -110,7 +116,12 @@ internal partial class FormMDSetup : Form
                     error = $"{symbol}: {dataGridViewTable.Columns[c + 1].HeaderText} must be a positive number.";
                     return null;
                 }
-            entries.Add(new LjElementTable.Entry(symbol, values[0], values[1], values[2], (string)row.Cells[4].Value));
+            //entries.Add(new LjElementTable.Entry(symbol, values[0], values[1], values[2], (string)row.Cells[4].Value)); // 261218Cl 変更前 (I79)
+            // 261218Cl 変更 (I79-D D566): 組み込みの値と違う行は出典に (user-edited) を足す (値は "R" で書いた文字列から読むので、編集しなければ厳密に一致する)
+            var builtIn = LjElementTable.Entries.FirstOrDefault(t => t.Symbol == symbol);
+            var source = builtIn is null ? Convert.ToString(row.Cells[4].Value, Culture) ?? ""
+                : builtIn.SigmaA == values[0] && builtIn.EpsilonOverBoltzmannK == values[1] && builtIn.MassU == values[2] ? builtIn.Source : builtIn.Source + " (user-edited)";
+            entries.Add(new LjElementTable.Entry(symbol, values[0], values[1], values[2], source));
         }
         error = "";
         return entries;
@@ -130,12 +141,12 @@ internal partial class FormMDSetup : Form
         Cursor = Cursors.WaitCursor;
         try
         {
-            var a = table.First(t => t.Symbol == (string)comboBoxElementA.SelectedItem);
+            var a = table.First(t => t.Symbol == (string?)comboBoxElementA.SelectedItem); // 261218Cl 変更 (I79): null 許容の警告
             LjModel model;
             if (kind == LatticeKind.Fcc) model = new LjModel(a.Species);
             else
             {
-                var b = table.First(t => t.Symbol == (string)comboBoxElementB.SelectedItem);
+                var b = table.First(t => t.Symbol == (string?)comboBoxElementB.SelectedItem);
                 double? sigmaAB = kind == LatticeKind.B2 && checkBoxShortenAB.Checked ? LjElementTable.IllustrativeB2SigmaFactor * 0.5 * (a.SigmaA + b.SigmaA) : null;
                 model = new LjModel(a.Species, b.Species, sigmaAB);
             }

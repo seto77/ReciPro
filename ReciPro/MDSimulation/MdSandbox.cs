@@ -48,25 +48,79 @@ internal static class MdSandbox
 
     static IReadOnlyList<LjElementTable.Entry> table = LjElementTable.Entries; // 261218Cl 追加 (E5): 設定の窓で編集した LJ の表 (このプロセスの間だけ保つ)
 
-    /// <summary>261218Cl 追加 (多元素化 E5、I76-D D551): 設定の窓を出し、OK なら (実験・開いたファイルがあれば捨ててよいか確かめて) 新しい計画で Controller ごと作り直す。
-    /// 作り直しはクリックの処理を抜けてから (押した釦の窓も破棄するため)。窓の位置と 3D の窓の表示は引き継ぐ</summary>
+    #region 261218Cl 変更前 (I79: 交換の手順を D563・D564・D566 で直した。新しい Setup は下)
+    ///// <summary>261218Cl 追加 (多元素化 E5、I76-D D551): 設定の窓を出し、OK なら (実験・開いたファイルがあれば捨ててよいか確かめて) 新しい計画で Controller ごと作り直す。
+    ///// 作り直しはクリックの処理を抜けてから (押した釦の窓も破棄するため)。窓の位置と 3D の窓の表示は引き継ぐ</summary>
+    //public static void Setup(Form owner)
+    //{
+    //    if (controller is null) return;
+    //    using var dialog = new FormMDSetup(table, controller.ExperimentPlan);
+    //    if (dialog.ShowDialog(owner) != DialogResult.OK || dialog.Plan is not { } plan) return;
+    //    table = dialog.Table;
+    //    if (controller.Source != SandboxSource.Ready && MessageBox.Show(owner, $"Discard the current run and set up:\r\n{FormMDSetup.Describe(plan)}?", "MD Sandbox setup",
+    //        MessageBoxButtons.OKCancel, MessageBoxIcon.Question) != DialogResult.OK) return;
+    //    owner.BeginInvoke(() =>
+    //    {
+    //        if (controller is null) return;
+    //        var layout = controller.WindowLayout;
+    //        controller.Dispose();
+    //        controller = new MDViewerController(plan);
+    //        controller.PlaceWindows(layout);
+    //        controller.ShowWindows(layout.ViewerShown);
+    //    });
+    //}
+    #endregion
+
+    /// <summary>261218Cl 追加 (多元素化 E5、I76-D D551)、261218Cl 変更 (I79-D D563・D564・D566): 設定の窓を出し、OK なら (実験・開いたファイルがあれば捨ててよいか確かめて)
+    /// 新しい計画で Controller ごと作り直す。実験は通常の Reset の経路で止め、止まってから (クリックの処理も抜けてから) 交換する。待つ間は MD Sandbox の窓の操作を止める。
+    /// 新しい Controller を先に作り、できてから古いものを破棄する (作れなければ古いものを戻して理由を出す)。編集した表は交換できてから保つ。窓の位置と 3D の窓の表示は引き継ぐ</summary>
     public static void Setup(Form owner)
     {
-        if (controller is null) return;
-        using var dialog = new FormMDSetup(table, controller.ExperimentPlan);
-        if (dialog.ShowDialog(owner) != DialogResult.OK || dialog.Plan is not { } plan) return;
-        table = dialog.Table;
-        if (controller.Source != SandboxSource.Ready && MessageBox.Show(owner, $"Discard the current run and set up:\r\n{FormMDSetup.Describe(plan)}?", "MD Sandbox setup",
+        if (controller is not { } before || before.FileState != FileOperation.Idle || before.Source == SandboxSource.Stopping) return;
+        using var dialog = new FormMDSetup(table, before.ExperimentPlan);
+        if (dialog.ShowDialog(owner) != DialogResult.OK || dialog.Plan is not { } plan || !ReferenceEquals(controller, before)) return;
+        if (before.Source != SandboxSource.Ready && MessageBox.Show(owner, $"Discard the current run and set up:\r\n{FormMDSetup.Describe(plan)}?", "MD Sandbox setup",
             MessageBoxButtons.OKCancel, MessageBoxIcon.Question) != DialogResult.OK) return;
-        owner.BeginInvoke(() =>
+        // 確認の間に保存・読み込みが始まった・止め始めた・作り直されたなら、何もしない
+        if (!ReferenceEquals(controller, before) || before.FileState != FileOperation.Idle || before.Source == SandboxSource.Stopping) return;
+        var edited = dialog.Table;
+        before.HoldForSetup(true);
+        if (before.Source == SandboxSource.Experiment) before.Reset(); // 通常の停止 (止まるのは Controller の Tick が確かめる)
+        var wait = new System.Windows.Forms.Timer { Interval = 50 };
+        wait.Tick += (_, _) =>
         {
-            if (controller is null) return;
-            var layout = controller.WindowLayout;
-            controller.Dispose();
-            controller = new MDViewerController(plan);
-            controller.PlaceWindows(layout);
-            controller.ShowWindows(layout.ViewerShown);
-        });
+            if (!ReferenceEquals(controller, before)) // 主画面を閉じた等
+            {
+                wait.Dispose();
+                return;
+            }
+            if (before.Source is SandboxSource.Stopping or SandboxSource.Experiment) return;
+            wait.Dispose();
+            var layout = before.WindowLayout;
+            MDViewerController next;
+            try
+            {
+                next = new MDViewerController(plan);
+            }
+            catch (Exception ex)
+            {
+                before.HoldForSetup(false);
+                MessageBox.Show($"The new setup could not be opened; the previous one is kept.\r\n{ex.Message}", "MD Sandbox setup", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                return;
+            }
+            (controller, table) = (next, edited);
+            try
+            {
+                before.Dispose();
+                next.PlaceWindows(layout);
+                next.ShowWindows(layout.ViewerShown);
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show($"The MD Sandbox windows could not be shown.\r\n{ex.Message}", "MD Sandbox setup", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            }
+        };
+        wait.Start();
     }
 
     static void Show(bool viewer)

@@ -145,7 +145,7 @@
             checkBoxShortenAB.Location = new System.Drawing.Point(12, 108);
             checkBoxShortenAB.Name = "checkBoxShortenAB";
             checkBoxShortenAB.TabIndex = 10;
-            checkBoxShortenAB.Text = "Shorten σ_AB to 0.94 × the mixing rule (illustrative; keeps B2 stable)";
+            checkBoxShortenAB.Text = "Shorten σ_AB to 0.94 × the mixing rule (illustrative B2 setting)"; // 261218Cl 変更 (I79-D D568): 任意の編集値で安定とは言えない
             checkBoxShortenAB.UseVisualStyleBackColor = true;
             checkBoxShortenAB.CheckedChanged += inputs_Changed;
             //

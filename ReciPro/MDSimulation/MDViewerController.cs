@@ -106,7 +106,8 @@ internal sealed class MDViewerController : IDisposable
     //public MDViewerController() // 261218Cl 変更前 (E5)
     public MDViewerController(StandardHeatingPlan? plan = null)
     {
-        this.plan = plan ?? new(); // 261218Cl 追加 (E5)
+        //this.plan = plan ?? new(); // 261218Cl 追加 (E5) // 261218Cl 変更前 (I79)
+        this.plan = plan ??= new(); // 261218Cl 変更 (I79-D D561): 引数も既定の計画にする (この後の plan は引数。null のままだと引数なしの最初の起動で投げた)
         //observation = new ObservationPlan(plan.CellsPerEdge); // 261217Cl 変更前 (V1b)
         //display = DisplayCoordinates.ForPlan(plan, observation);
         //var defaults = new ObservationPlan(plan.CellsPerEdge); // 既定の対 (原子 0 と最近接の nc) // 261218Cl 変更前 (E5)
@@ -117,9 +118,14 @@ internal sealed class MDViewerController : IDisposable
         //initial = FccLattice.Build(plan.LatticeConstantA, plan.CellsPerEdge, plan.CellsPerEdge, plan.CellsPerEdge); // 261218Cl 変更前 (E5)
         initial = this.plan.Build().Lattice; // 261218Cl 変更 (多元素化 E5): 計画の格子 (FCC・L1₂・B2・固溶体。単元素の FCC は従来と同じ)
         var n = plan.AtomCount;
-        (px, py, pz, zeroImages) = (new double[n], new double[n], new double[n], new int[n]);
-        (lx, ly, lz, rx, ry, rz) = (new double[n], new double[n], new double[n], new double[n], new double[n], new double[n]); // 261218Cl 追加 (V2)
-        (rix, riy, riz) = (new int[n], new int[n], new int[n]);
+        //(px, py, pz, zeroImages) = (new double[n], new double[n], new double[n], new int[n]);
+        //(lx, ly, lz, rx, ry, rz) = (new double[n], new double[n], new double[n], new double[n], new double[n], new double[n]); // 261218Cl 追加 (V2)
+        //(rix, riy, riz) = (new int[n], new int[n], new int[n]); // 261218Cl 変更前 (I79)
+        // 261218Cl 変更 (I79-D D562): 作業の配列は 3D の窓の上限 (500 原子) まで取る (開くファイルの原子数が計画より多くてもよい。使うのは先頭の原子数だけ)
+        var buffer = Math.Max(n, SavedRun.MaxDisplayedAtoms);
+        (px, py, pz, zeroImages) = (new double[buffer], new double[buffer], new double[buffer], new int[buffer]);
+        (lx, ly, lz, rx, ry, rz) = (new double[buffer], new double[buffer], new double[buffer], new double[buffer], new double[buffer], new double[buffer]);
+        (rix, riy, riz) = (new int[buffer], new int[buffer], new int[buffer]);
         replay = new ReplayState(plan.TimeStepFs); // 261218Cl 追加 (D364)
         //form = new FormMDSimulation(this, plan, observation); // 261217Cl 変更前 (V1b: 対は Controller から読む)
         form = new FormMDSimulation(this, plan);
@@ -193,7 +199,16 @@ internal sealed class MDViewerController : IDisposable
         [.. Enumerable.Range(0, shown.Model.Count).Select(k => shown.Model.SpeciesAt(k).Scale.SigmaA / LennardJonesScale.Argon.SigmaA)]);
 
     /// <summary>261218Cl 追加 (E5): 窓の位置と大きさ・3D の窓を出しているか (設定で作り直すとき引き継ぐ)</summary>
-    public (System.Drawing.Rectangle Form, System.Drawing.Rectangle Viewer, bool ViewerShown) WindowLayout => (form.Bounds, viewer.Bounds, viewer.Visible);
+    //public (System.Drawing.Rectangle Form, System.Drawing.Rectangle Viewer, bool ViewerShown) WindowLayout => (form.Bounds, viewer.Bounds, viewer.Visible); // 261218Cl 変更前 (I79)
+    public (System.Drawing.Rectangle Form, System.Drawing.Rectangle Viewer, bool ViewerShown) WindowLayout => // 261218Cl 変更 (I79-D D567): 最小化・最大化の間は通常の位置と大きさ
+        (form.WindowState == System.Windows.Forms.FormWindowState.Normal ? form.Bounds : form.RestoreBounds,
+         viewer.WindowState == System.Windows.Forms.FormWindowState.Normal ? viewer.Bounds : viewer.RestoreBounds, viewer.Visible);
+
+    /// <summary>261218Cl 追加 (I79-D D564): 設定で作り直すまで MD Sandbox の窓の操作を止める (hold = false で戻す)</summary>
+    public void HoldForSetup(bool hold)
+    {
+        if (!disposed && !form.IsDisposed) form.Enabled = !hold;
+    }
 
     /// <summary>261218Cl 追加 (E5): 窓の位置と大きさを置く (最初に出す前に)</summary>
     public void PlaceWindows((System.Drawing.Rectangle Form, System.Drawing.Rectangle Viewer, bool ViewerShown) layout)
@@ -735,9 +750,14 @@ internal sealed class MDViewerController : IDisposable
                 {
                     var p = initial.PositionsA;
                     var (x, y, z) = (p.Select(v => v.X).ToArray(), p.Select(v => v.Y).ToArray(), p.Select(v => v.Z).ToArray());
-                    var sample = liveDisplay.Compute(0, initial.Cell, x, y, z, zeroImages, zeroImages, zeroImages, Magnification, lx, ly, lz, Periodic, FollowCenterOfMass);
+                    //var sample = liveDisplay.Compute(0, initial.Cell, x, y, z, zeroImages, zeroImages, zeroImages, Magnification, lx, ly, lz, Periodic, FollowCenterOfMass);
+                    //form.ShowInitial(sample);
+                    //sceneDisplay.Compute(0, initial.Cell, x, y, z, zeroImages, zeroImages, zeroImages, Magnification, px, py, pz, Periodic, FollowCenterOfMass); // 261218Cl 変更前 (I79)
+                    var m = x.Length; // 261218Cl 変更 (I79-D D562): 作業の配列は先頭の原子数だけ (Compute は長さの一致を求める)
+                    var zero = zeroImages.AsSpan(0, m);
+                    var sample = liveDisplay.Compute(0, initial.Cell, x, y, z, zero, zero, zero, Magnification, lx.AsSpan(0, m), ly.AsSpan(0, m), lz.AsSpan(0, m), Periodic, FollowCenterOfMass);
                     form.ShowInitial(sample);
-                    sceneDisplay.Compute(0, initial.Cell, x, y, z, zeroImages, zeroImages, zeroImages, Magnification, px, py, pz, Periodic, FollowCenterOfMass);
+                    sceneDisplay.Compute(0, initial.Cell, x, y, z, zero, zero, zero, Magnification, px.AsSpan(0, m), py.AsSpan(0, m), pz.AsSpan(0, m), Periodic, FollowCenterOfMass);
                     (displayedCell, displayedStep, displayedTargetK, displayedReplay) = (initial.Cell, 0, null, false);
                     replayWhere = $"initial configuration, static {SandboxSaveText.LatticeName(ShownPlan)}"; // 261218Cl 変更 (D558) // 261218Cl 追加 (I61-D D399・I61-P P360): 前の実験の区間を画像の説明に残さない
                     UpdateEllipsoids(initial.Cell, null, "Ellipsoids: none yet (they come from a completed statistics interval).");
@@ -819,7 +839,9 @@ internal sealed class MDViewerController : IDisposable
             if (liveValid && (acquired || valuesDirty))
             {
                 // Sandbox の数値は Live の作業領域で (3D の配置・楕円体の d′ と混ぜない。D375・P333)
-                var sample = liveDisplay.Compute(frame.Step, frame.Cell!, frame.X, frame.Y, frame.Z, frame.ImageX, frame.ImageY, frame.ImageZ, Magnification, lx, ly, lz, Periodic, FollowCenterOfMass);
+                //var sample = liveDisplay.Compute(frame.Step, frame.Cell!, frame.X, frame.Y, frame.Z, frame.ImageX, frame.ImageY, frame.ImageZ, Magnification, lx, ly, lz, Periodic, FollowCenterOfMass); // 261218Cl 変更前 (I79)
+                var m = frame.X.Length; // 261218Cl 変更 (I79-D D562): 作業の配列は先頭の原子数だけ
+                var sample = liveDisplay.Compute(frame.Step, frame.Cell!, frame.X, frame.Y, frame.Z, frame.ImageX, frame.ImageY, frame.ImageZ, Magnification, lx.AsSpan(0, m), ly.AsSpan(0, m), lz.AsSpan(0, m), Periodic, FollowCenterOfMass);
                 form.ShowFrame(frame, sample, lowLatticeConstantA);
                 valuesDirty = false;
                 //if (cursor.Mode == ReplayMode.Live) sceneDataDirty = true; // 261218Cl 変更前 (D364)
@@ -966,7 +988,9 @@ internal sealed class MDViewerController : IDisposable
             if (liveValid)
             {
                 var cell = frame.Cell!;
-                sceneDisplay.Compute(frame.Step, cell, frame.X, frame.Y, frame.Z, frame.ImageX, frame.ImageY, frame.ImageZ, Magnification, px, py, pz, Periodic, FollowCenterOfMass);
+                //sceneDisplay.Compute(frame.Step, cell, frame.X, frame.Y, frame.Z, frame.ImageX, frame.ImageY, frame.ImageZ, Magnification, px, py, pz, Periodic, FollowCenterOfMass); // 261218Cl 変更前 (I79)
+                var m = frame.X.Length; // 261218Cl 変更 (I79-D D562): 作業の配列は先頭の原子数だけ
+                sceneDisplay.Compute(frame.Step, cell, frame.X, frame.Y, frame.Z, frame.ImageX, frame.ImageY, frame.ImageZ, Magnification, px.AsSpan(0, m), py.AsSpan(0, m), pz.AsSpan(0, m), Periodic, FollowCenterOfMass);
                 (displayedCell, displayedStep, displayedTargetK, displayedReplay) = (cell, frame.Step, frame.TargetTemperatureK, false);
                 replayWhere = SegmentName(frame.Segment); // 261218Cl 追加 (I60-P P358): 画像の説明にも Live の区間
                 UpdateEllipsoids(cell, ellipsoidSource, "Ellipsoids: none yet (they come from a completed statistics interval).");

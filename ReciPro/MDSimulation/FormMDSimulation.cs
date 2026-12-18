@@ -58,7 +58,8 @@ internal partial class FormMDSimulation : FormBase
         SetGraph(graphControlTemperature, "Temperature (grey: target)", "T (K)");
         SetGraph(graphControlLattice, "Lattice constant a = ∛V / nc (green: low-temperature ā)", "a (Å)");
         SetGraph(graphControlRms, "RMS displacement from the lattice points", "RMS (Å)");
-        SetGraph(graphControlReflections, "Reflection intensity R (blue 111, red 222, green 200)", "R");
+        //SetGraph(graphControlReflections, "Reflection intensity R (blue 111, red 222, green 200)", "R"); // 261218Cl 変更前 (I79)
+        SetGraph(graphControlReflections, ReflectionTitle(), "R");
         // 261218Cl 追加: 再生の縦線をドラッグすると、その時刻に最も近い配置へ (Controller が次の Tick で選び、4 枚の縦線を配置の時刻へ揃え直す)。
         // つかんだら再生を一時停止し、ドラッグの間はグラフの系列 (横軸) を作り直さない (I62-D D406・I62-P P368)
         foreach (var g in Graphs)
@@ -521,8 +522,17 @@ internal partial class FormMDSimulation : FormBase
             AddSeries(reflections, tS, r, kS, end, graphControlReflections, color, tick);
         }
         Show(graphControlReflections, reflections, end);
-        graphControlReflections.GraphTitle = controller.CumulativeReflections ? "Reflection intensity R (blue 111, red 222, green 200; cumulative over the saved frames)"
-            : "Reflection intensity R (blue 111, red 222, green 200; moving: last 50 saved frames)";
+        //graphControlReflections.GraphTitle = controller.CumulativeReflections ? "Reflection intensity R (blue 111, red 222, green 200; cumulative over the saved frames)"
+        //    : "Reflection intensity R (blue 111, red 222, green 200; moving: last 50 saved frames)"; // 261218Cl 変更前 (I79)
+        graphControlReflections.GraphTitle = ReflectionTitle(controller.CumulativeReflections ? "; cumulative over the saved frames" : "; moving: last 50 saved frames");
+    }
+
+    /// <summary>261218Cl 追加 (I79-D D568): 反射のグラフの題。元素で質量が違えば反射は質量で重みづけしている (HeatingObserver.WeightedReflections と同じ条件)</summary>
+    string ReflectionTitle(string tail = "")
+    {
+        var model = controller.ShownPlan.Model;
+        var weighted = model.Count > 1 && model.SpeciesAt(1).Scale.MassU != model.SpeciesAt(0).Scale.MassU;
+        return $"Reflection intensity R (blue 111, red 222, green 200{(weighted ? "; mass-weighted" : "")}{tail})";
     }
 
     GraphControl[] Graphs => [graphControlTemperature, graphControlLattice, graphControlRms, graphControlReflections];
@@ -646,7 +656,8 @@ internal partial class FormMDSimulation : FormBase
         lowLatticeConstantA = null;
         shownSnapshot = null; // 261217Cl 追加 (V1b)
         foreach (var g in Graphs) g.ClearProfile();
-        graphControlReflections.GraphTitle = "Reflection intensity R (blue 111, red 222, green 200)"; // 261218Cl 追加 (V3b): File の題を戻す
+        //graphControlReflections.GraphTitle = "Reflection intensity R (blue 111, red 222, green 200)"; // 261218Cl 追加 (V3b): File の題を戻す // 261218Cl 変更前 (I79)
+        graphControlReflections.GraphTitle = ReflectionTitle();
         SetReplayMarker(null); // 261218Cl 追加 (V2)
         SetReplayNote("");
         UpdateButtons(null);
