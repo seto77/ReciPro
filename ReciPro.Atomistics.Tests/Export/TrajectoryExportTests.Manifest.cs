@@ -192,6 +192,8 @@ public partial class TrajectoryExportTests
         Assert.Equal(source.SnapshotNumber!.Value, root.GetProperty("export").GetProperty("snapshotNumber").GetInt64());
         var r = Assert.Single(root.GetProperty("results").EnumerateArray().ToArray());
         Assert.Equal(("low_equilibration", 10L, true), (r.GetProperty("segment").GetString(), r.GetProperty("throughStep").GetInt64(), r.GetProperty("beyondCapture").GetBoolean()));
+        var read = Assert.Single(TrajectoryManifestReader.Read(new MemoryStream(json)).Results!); // 261219Cl 追加 (A3a、I84-D D594): 読み手も要約を返す
+        Assert.Equal((RunSegment.LowEquilibration, 10L, true, r.GetProperty("complete").GetBoolean()), (read.Segment, read.ThroughStep, read.BeyondCapture, read.Complete));
         var w = Assert.Single(root.GetProperty("segments").EnumerateArray().ToArray());
         Assert.Equal((9L, 9, 1L, 9L, 1L, 0L), (w.GetProperty("throughStep").GetInt64(), w.GetProperty("written").GetInt32(), w.GetProperty("firstStep").GetInt64(),
             w.GetProperty("lastStep").GetInt64(), w.GetProperty("thermodynamicSamples").GetInt64(), w.GetProperty("structuralSamples").GetInt64()));
@@ -500,6 +502,15 @@ public partial class TrajectoryExportTests
             (n["segments"]![1]!["generation"], n["segments"]![1]!["effectiveStride"]) = (40, 7L << 40);
         })));
         Assert.Contains("A result of the manifest is not an object", Corrupt(EditJson(json, n => n["results"] = new JsonArray(1))));
+        // 261219Cl 追加 (A3a、I84-D D594): 結果の要約の確定・版・歩の食い違いを拒む
+        static JsonObject Summary(long through, long end, bool complete, long? version) => new()
+        {
+            ["segment"] = "low_statistics", ["baseStep"] = 10, ["throughStep"] = through, ["endStep"] = end, ["complete"] = complete, ["version"] = version, ["beyondCapture"] = false,
+        };
+        Assert.Contains("through 20, end 30, complete True", Corrupt(EditJson(json, n => n["results"] = new JsonArray(Summary(20, 30, true, 1)))));
+        Assert.Contains("complete True and version none", Corrupt(EditJson(json, n => n["results"] = new JsonArray(Summary(30, 30, true, null)))));
+        Assert.Contains("complete False and version 2", Corrupt(EditJson(json, n => n["results"] = new JsonArray(Summary(20, 30, false, 2)))));
+        Assert.Contains("through 40, end 30", Corrupt(EditJson(json, n => n["results"] = new JsonArray(Summary(40, 30, false, null)))));
         // 261217Cl 追加 (I51-D D292・I51-P P251): 不正な UTF-8 と孤立したサロゲート (未知の項目・キーでも)
         Assert.Contains("not valid UTF-8", Corrupt([.. json[..1], .. "\n  \"x\": \""u8, 0xFF, .. "\","u8, .. json[1..]]));
         Assert.Contains("not valid Unicode", Corrupt(Replace(json, "\"format\": \"ReciPro", "\"x\": \"\\uD800\",\n  \"format\": \"ReciPro")));

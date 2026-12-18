@@ -358,6 +358,7 @@ internal partial class FormMDSimulation : FormBase
         (buttonSave.Enabled, buttonCancelSave.Enabled, comboBoxStride.Enabled, buttonOpen.Enabled) = (b.Save, b.CancelSave || b.CancelOpen, b.Stride, b.Open);
         buttonSetup.Enabled = b.Open; // 261218Cl 追加 (E5): 設定は開くのと同じ条件 (ファイルの操作が無いとき)
         (buttonExtendLong.Enabled, buttonAddCrystal.Enabled) = (b.Extend, b.AddCrystal); // 261219Cl 追加 (A4)
+        buttonDiffuse.Enabled = b.Diffuse; // 261219Cl 追加 (A3a)
         buttonExtendLong.Text = $"+{5 * controller.ExtensionSteps:N0} steps"; // 261219Cl 追加 (A4): 延長 5 回分
         buttonCancelSave.Text = controller.FileKind == FileOperationKind.Open ? "Cancel open" : "Cancel save"; // 261218Cl 追加 (V3b)
         buttonReset.Text = controller.Source == SandboxSource.File ? "Close file" : "Reset"; // 261218Cl 追加 (V3b、D468)
@@ -697,6 +698,8 @@ internal partial class FormMDSimulation : FormBase
     void buttonExtendLong_Click(object? sender, EventArgs e) => controller.Extend(5); // 261219Cl 追加 (A4、作者 12-19): 延長 5 回分 (+100,000 歩) をまとめて
 
     void buttonAddCrystal_Click(object? sender, EventArgs e) => controller.AddCrystal(); // 261219Cl 追加 (A4): 「T の結晶」を主画面の一覧へ
+
+    void buttonDiffuse_Click(object? sender, EventArgs e) => controller.ShowDiffuse(); // 261219Cl 追加 (A3a): 散漫散乱と相関シャッフル
 
     void checkBoxEstimates_CheckedChanged(object? sender, EventArgs e) => controller?.SetIntervalEstimates(checkBoxEstimates.Checked); // 261217Cl 追加 (V1b)
 

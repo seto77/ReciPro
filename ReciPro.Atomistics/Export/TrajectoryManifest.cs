@@ -42,7 +42,11 @@ internal sealed record TrajectoryManifest(Guid ExportId, Guid RunId, DateTime Cr
     string? ExtxyzFileName, long ExtxyzBytes, byte[] ExtxyzSha256, IReadOnlyList<string> Species, IReadOnlyList<double> MassesU, bool MassesWritten, int AtomCount, double TimeStepFs,
     double LowTemperatureK, double HighTemperatureK, double PressureEvPerA3, IReadOnlyList<TrajectoryManifestSegment> Segments, int ThermodynamicStride,
     StandardHeatingPlan Plan, ObservationPlan Observation, SessionState? SessionState, HeatingPhase? Phase, long? CompletedStep, long? LastObservedStep, long? ThroughStep,
-    long? HeatRequestedAtStep, long? HeatAppliedAtStep);
+    long? HeatRequestedAtStep, long? HeatAppliedAtStep, IReadOnlyList<TrajectoryManifestResult>? Results = null); // 261219Cl 変更 (A3a、I84-D D594): 発行済みの結果の要約を足した
+
+/// <summary>261219Cl 追加 (A3a、codex2 I84-D D594): 付属 JSON の発行済みの結果の要約 1 つ (区間・b・確定までの歩・予定の終わり・確定・版・捕捉の上限を越えるか)。
+/// 開いたファイルで、確定した版の範囲 (延長の途中で保存した未確定の歩を含めない) を決めるのに使う</summary>
+internal sealed record TrajectoryManifestResult(RunSegment Segment, long BaseStep, long ThroughStep, long EndStep, bool Complete, long? Version, bool BeyondCapture);
 
 /// <summary>261217Cl 追加 (A2a-2、設計書 §8.12「A2」の JSON、codex2 I48-P P225・P233・I48-D D267〜D269・I49-P §4・§6): 1 回の書き出しの付属 JSON (来歴) を Stream へ書く。
 /// UTF-8・BOM なし・改行 LF・字下げ 2、数値は最短の往復表現 (ビットで戻る)、非 ASCII の文字は \u でエスケープ (出力は ASCII だけ)。非有限の値は書かずに InvalidOperationException。
@@ -446,8 +450,20 @@ internal static class TrajectoryManifestReader
                 throw new NotSupportedException($"Manifest format version {version} is not supported (this version reads {TrajectoryManifestWriter.FormatVersion}).");
             var (model, random, constants, observationNode, planNode, run) = (Object(root, "model"), Object(root, "random"), Object(root, "constants"),
                 Object(root, "observation"), Object(root, "plan"), Object(root, "run"));
+            //foreach (var e in Array(root, "results")) // 261219Cl 変更前
+            //    if (e.ValueKind != JsonValueKind.Object) throw new TrajectoryManifestException("A result of the manifest is not an object.");
+            var results = new List<TrajectoryManifestResult>(); // 261219Cl 変更 (A3a、I84-D D594): 要約を読んで検査する
             foreach (var e in Array(root, "results"))
+            {
                 if (e.ValueKind != JsonValueKind.Object) throw new TrajectoryManifestException("A result of the manifest is not an object.");
+                var summary = new TrajectoryManifestResult(Segment(Property(e, "segment"), "results.segment"), Long(e, "baseStep"), Long(e, "throughStep"), Long(e, "endStep"),
+                    Bool(e, "complete"), NullableLong(e, "version"), Bool(e, "beyondCapture"));
+                if (summary.BaseStep < 0 || summary.ThroughStep < summary.BaseStep || summary.EndStep < summary.ThroughStep || summary.Complete != (summary.ThroughStep == summary.EndStep) || summary.Version is <= 0
+                    || summary.Complete != summary.Version.HasValue)
+                    throw new TrajectoryManifestException($"A result of segment {ExtxyzWriter.SegmentName(summary.Segment)} has base {summary.BaseStep}, through {summary.ThroughStep}, end {summary.EndStep}, "
+                        + $"complete {summary.Complete} and version {summary.Version?.ToString(CultureInfo.InvariantCulture) ?? "none"}.");
+                results.Add(summary);
+            }
 
             // 定数・算法の版・乱数の種
             if (Text(constants, "codata") != PhysicalConstants.CodataEdition)
@@ -671,7 +687,8 @@ internal static class TrajectoryManifestReader
                 Long(extxyz, "bytes"), Convert.FromHexString(sha), System.Array.AsReadOnly(species), System.Array.AsReadOnly(massesU), massesWritten, plan.AtomCount, // 261218Cl 変更 (E4): 種ごと
                 plan.TimeStepFs, plan.LowTemperatureK, plan.HighTemperatureK,
                 plan.PressureEvPerA3, segments.AsReadOnly(), observation.ThermodynamicStride,
-                plan, observation, sessionState, phase, completed, observed, through, heatRequested, heatApplied); // 261218Cl 追加 (V3b)
+                //plan, observation, sessionState, phase, completed, observed, through, heatRequested, heatApplied); // 261218Cl 追加 (V3b) // 261219Cl 変更前
+                plan, observation, sessionState, phase, completed, observed, through, heatRequested, heatApplied, results.AsReadOnly()); // 261219Cl 変更 (A3a、D594)
         }
     }
 

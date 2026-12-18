@@ -35,7 +35,8 @@ internal enum ExtendKind
 /// 261219Cl 追加 (A4、I74-D D513): 「T の結晶」を足す (AddCrystal) は、実験があって表示が止まっておらず、計算中・一時停止・待ちで、ファイルの操作が無く、確定した統計の区間があるとき
 /// (作れるかの判定は確認の箱で。Faulted・File・Ready・停止を待つ間は押せない)
 internal readonly record struct SandboxButtons(bool Start, bool Pause, bool Resume, bool Heat, bool Extend, bool Reset, ExtendKind ExtendKind, bool Save, bool CancelSave, bool Stride,
-    bool Open, bool CancelOpen, bool AddCrystal = false)
+    //bool Open, bool CancelOpen, bool AddCrystal = false) // 261219Cl 変更前 (A4)
+    bool Open, bool CancelOpen, bool AddCrystal = false, bool Diffuse = false) // 261219Cl 変更 (A3a): 散漫の図 (Diffuse) は、表示が止まっておらずファイルの操作が無く、開いたファイルか、確定した統計の区間のある実験
 {
     /// <summary>261218Cl 追加。261218Cl 変更 (V3a): file はファイルの操作</summary>
     //public static SandboxButtons From(SandboxSource source, SessionSnapshot? snapshot, bool displayFailed, bool requestHeld) // 261218Cl 変更前 (V3a)
@@ -72,6 +73,8 @@ internal readonly record struct SandboxButtons(bool Start, bool Pause, bool Resu
             CancelOpen: file == FileOperation.Opening,
             //AddCrystal: has && idle && state is SessionState.Running or SessionState.Paused or SessionState.Waiting // 261219Cl 追加 (A4)
             AddCrystal: has && idle && !requestHeld && state is SessionState.Running or SessionState.Paused or SessionState.Waiting // 261219Cl 変更 (I82-D D584: 加熱・延長の受理待ちでは押せない)
-                && snapshot!.CompletedResults.Any(r => r.Segment is RunSegment.LowStatistics or RunSegment.HighStatistics && r.Version > 0));
+                && snapshot!.CompletedResults.Any(r => r.Segment is RunSegment.LowStatistics or RunSegment.HighStatistics && r.Version > 0),
+            Diffuse: idle && !displayFailed && (source == SandboxSource.File // 261219Cl 追加 (A3a): 区間が使えるかは窓を開くときに確かめる
+                || has && snapshot is not null && snapshot.CompletedResults.Any(r => r.Segment is RunSegment.LowStatistics or RunSegment.HighStatistics && r.Version > 0)));
     }
 }

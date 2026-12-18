@@ -1,5 +1,6 @@
 ﻿#nullable enable
 using System;
+using System.Collections.Generic; // 261219Cl 追加 (A3a)
 using System.Diagnostics; // 261218Cl 追加 (V2): 再生の時計
 using System.Drawing;
 using System.Linq;
@@ -452,6 +453,64 @@ internal sealed class MDViewerController : IDisposable
     }
 
     bool addingCrystal; // 261219Cl 追加 (A4、I74-D D507): 確認の箱の間の再入を止める
+
+    FormMDDiffuse? diffuseForm; // 261219Cl 追加 (A3a): 開いている散漫の図の窓 (開き直すと前のものを閉じる)
+
+    /// <summary>261219Cl 追加 (A3a、設計書 §8.19、codex2 I84-D D594・D595・D603): 散漫散乱と相関シャッフルの窓を開く。低温・高温の統計の区間ごとに、
+    /// 確定した最新版の範囲 (実験は Snapshot の結果、開いたファイルは付属 JSON の結果の要約) の保持した配置を、この時点で固定して渡す
+    /// (延長の途中の未確定の歩を含めない。捕捉の上限を越える版は使わない)。使える区間が無ければ理由を出す</summary>
+    public void ShowDiffuse()
+    {
+        if (disposed || displayError is not null || saving.State != FileOperation.Idle) return;
+        var sources = new List<FormMDDiffuse.Source>();
+        var reasons = new List<string>();
+        foreach (var segment in (RunSegment[])[RunSegment.LowStatistics, RunSegment.HighStatistics])
+        {
+            var low = segment == RunSegment.LowStatistics;
+            var name = low ? "Low-temperature statistics" : "High-temperature statistics";
+            try
+            {
+                StandardHeatingPlan p;
+                ConfigurationView? view = null;
+                long through, version;
+                if (Source == SandboxSource.Experiment && session is { } s)
+                {
+                    var snapshot = s.Snapshot;
+                    if (TemperatureCrystalText.LatestCompleted(snapshot, segment) is not { } r) continue;
+                    (p, through, version) = (plan, r.ThroughStep, r.Version!.Value);
+                    foreach (var v in snapshot.Configurations ?? []) if (v.Segment == segment && v.BaseStep == r.BaseStep) view = v;
+                }
+                else if (Source == SandboxSource.File && file is { } f)
+                {
+                    var r = f.Manifest.Results?.Where(x => x.Segment == segment && x.Complete && !x.BeyondCapture && x.Version is not null).MaxBy(x => x.Version);
+                    if (r is null) continue;
+                    (p, through, version) = (f.Plan, r.ThroughStep, r.Version!.Value);
+                    foreach (var v in f.Views) if (v.Segment == segment && v.BaseStep == r.BaseStep) view = v;
+                }
+                else return;
+                if (view is not { } w || w.ThroughStep < through)
+                {
+                    reasons.Add($"{name} v{version}: the stored configurations do not reach step {through:N0}.");
+                    continue;
+                }
+                var target = low ? p.LowTemperatureK : p.HighTemperatureK;
+                sources.Add(new FormMDDiffuse.Source($"{name} v{version} ({target:F0} K target)", p, DiffuseSample.Select(w, through), target));
+            }
+            catch (InvalidOperationException e)
+            {
+                reasons.Add($"{name}: {e.Message}");
+            }
+        }
+        if (sources.Count == 0)
+        {
+            MessageBox.Show(form, reasons.Count > 0 ? string.Join(Environment.NewLine, reasons) : "No statistics interval has been completed yet.", "Diffuse scattering",
+                MessageBoxButtons.OK, MessageBoxIcon.Information);
+            return;
+        }
+        if (diffuseForm is { IsDisposed: false } old) old.Close();
+        diffuseForm = new FormMDDiffuse(sources);
+        diffuseForm.Show(form);
+    }
 
     /// <summary>261219Cl 追加 (A4、設計書 §8.18、codex2 I74-D D506〜D509・I81-D D580): 確定した統計の区間 (低温・高温の最新版) から「T の結晶」を作り、主画面の一覧へ足す。
     /// 確認の箱の後で、同じ Controller・同じ実験・ファイルの操作が無い・表示が止まっていない・同じ版 (RunId・区間・b・終わり・版) かを確かめ直す

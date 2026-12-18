@@ -38,6 +38,7 @@
             buttonExtend = new System.Windows.Forms.Button();
             buttonExtendLong = new System.Windows.Forms.Button(); // 261219Cl 追加 (A4)
             buttonAddCrystal = new System.Windows.Forms.Button(); // 261219Cl 追加 (A4)
+            buttonDiffuse = new System.Windows.Forms.Button(); // 261219Cl 追加 (A3a)
             checkBoxEstimates = new System.Windows.Forms.CheckBox();
             labelReflections = new System.Windows.Forms.Label();
             comboBoxReflections = new System.Windows.Forms.ComboBox();
@@ -82,6 +83,7 @@
             flowLayoutPanelButtons.Controls.Add(buttonOpen); // 261218Cl 追加 (V3b)
             flowLayoutPanelButtons.Controls.Add(buttonSetup); // 261218Cl 追加 (E5)
             flowLayoutPanelButtons.Controls.Add(buttonAddCrystal); // 261219Cl 追加 (A4)
+            flowLayoutPanelButtons.Controls.Add(buttonDiffuse); // 261219Cl 追加 (A3a)
             flowLayoutPanelButtons.Controls.Add(buttonCancelSave);
             flowLayoutPanelButtons.Controls.Add(labelSave);
             flowLayoutPanelButtons.Dock = System.Windows.Forms.DockStyle.Top;
@@ -274,6 +276,15 @@
             buttonAddCrystal.UseVisualStyleBackColor = true;
             buttonAddCrystal.Click += buttonAddCrystal_Click;
             //
+            // buttonDiffuse (261219Cl 追加 A3a: 散漫散乱と相関シャッフルの窓)
+            //
+            buttonDiffuse.AutoSize = true;
+            buttonDiffuse.Name = "buttonDiffuse";
+            buttonDiffuse.TabIndex = 21;
+            buttonDiffuse.Text = "Diffuse...";
+            buttonDiffuse.UseVisualStyleBackColor = true;
+            buttonDiffuse.Click += buttonDiffuse_Click;
+            //
             // buttonCancelSave (261218Cl 追加 V3a。261218Cl 変更 V3b: 読み込みの取り消しにも使う。文言は窓が替える)
             //
             buttonCancelSave.AutoSize = true;
@@ -413,6 +424,7 @@
         private System.Windows.Forms.Button buttonSetup; // 261218Cl 追加 (E5)
         private System.Windows.Forms.Button buttonExtendLong; // 261219Cl 追加 (A4)
         private System.Windows.Forms.Button buttonAddCrystal; // 261219Cl 追加 (A4)
+        private System.Windows.Forms.Button buttonDiffuse; // 261219Cl 追加 (A3a)
         private System.Windows.Forms.Label labelPlan;
         private System.Windows.Forms.Label labelStatus;
         private System.Windows.Forms.Label labelValues;

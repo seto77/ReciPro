@@ -177,4 +177,23 @@ public class SandboxPresentationTests
         Assert.False(Add(SandboxSource.File, Snap(SessionState.Waiting, HeatingPhase.AwaitingHeating, completed: [v1])));
         Assert.False(Add(SandboxSource.Stopping, Snap(SessionState.Waiting, HeatingPhase.AwaitingHeating, completed: [v1])));
     }
+
+    /// <summary>261219Cl 追加 (A3a): 散漫の図の釦は、開いたファイル (区間は窓を開くときに確かめる) か、確定した統計の区間のある実験 (失敗の後も) で、
+    /// 表示が止まっておらずファイルの操作が無いとき。受理待ちでも押せる (配置を読むだけ)</summary>
+    [Fact]
+    public void Diffuse_needs_a_file_or_a_completed_statistics_interval()
+    {
+        var v1 = Result(RunSegment.HighStatistics, 60_000, 100_000, 100_000, 1);
+        bool Diffuse(SandboxSource source, SessionSnapshot? s, bool failed = false, bool held = false, FileOperation file = FileOperation.Idle) => SandboxButtons.From(source, s, failed, held, file).Diffuse;
+        foreach (var state in new[] { SessionState.Running, SessionState.Paused, SessionState.Waiting, SessionState.Faulted, SessionState.Stopped })
+            Assert.True(Diffuse(SandboxSource.Experiment, Snap(state, completed: [v1])));
+        Assert.True(Diffuse(SandboxSource.Experiment, Snap(SessionState.Running, completed: [v1]), held: true));
+        Assert.False(Diffuse(SandboxSource.Experiment, Snap(SessionState.Running, completed: [Result(RunSegment.LowEquilibration, 0, 10_000, 10_000, 1)])));
+        Assert.False(Diffuse(SandboxSource.Experiment, Snap(SessionState.Running, completed: [v1]), failed: true));
+        Assert.False(Diffuse(SandboxSource.Experiment, Snap(SessionState.Running, completed: [v1]), file: FileOperation.Saving));
+        Assert.True(Diffuse(SandboxSource.File, null));
+        Assert.False(Diffuse(SandboxSource.File, null, file: FileOperation.Opening));
+        Assert.False(Diffuse(SandboxSource.Ready, null));
+        Assert.False(Diffuse(SandboxSource.Stopping, Snap(SessionState.Running, completed: [v1])));
+    }
 }

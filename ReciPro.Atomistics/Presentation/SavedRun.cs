@@ -32,6 +32,9 @@ internal sealed class SavedRun
         => (ExtxyzPath, ManifestPath, Manifest, Timeline, this.values, this.structural, BeforeHeatingIndex)
             = (saved.ExtxyzPath, saved.ManifestPath, saved.Manifest, timeline, Array.AsReadOnly(values), structural, beforeHeatingIndex);
 
+    /// <summary>261219Cl 追加 (A3a、I84-D D594): 書いた区間の配置の窓 (区間の順。散漫の図はここから確定した版の範囲を選ぶ)</summary>
+    public IReadOnlyList<ConfigurationView> Views { get; private init; } = [];
+
     /// <summary>261218Cl 追加</summary>
     public string ExtxyzPath { get; }
 
@@ -146,6 +149,7 @@ internal sealed class SavedRun
             && values[i0 + 1].Segment is RunSegment.HighEquilibration or RunSegment.HighStatistics)
             before = i0;
         progress?.Enter(TrajectoryExportStage.Done);
-        return new SavedRun(saved, timeline, values, [.. structural], before);
+        //return new SavedRun(saved, timeline, values, [.. structural], before); // 261219Cl 変更前
+        return new SavedRun(saved, timeline, values, [.. structural], before) { Views = views.AsReadOnly() }; // 261219Cl 変更 (A3a): 散漫の図のために窓も持つ
     }
 }
