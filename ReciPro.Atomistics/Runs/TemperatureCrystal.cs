@@ -77,17 +77,22 @@ internal sealed record TemperatureCrystal(StandardHeatingPlan Plan, Guid RunId, 
         ArgumentNullException.ThrowIfNull(result);
         TemperatureCrystalAssessment Fail(TemperatureCrystalIssue issue, string text) => new(null, issue, text);
         if (result.Segment is not (RunSegment.LowStatistics or RunSegment.HighStatistics)) return Fail(TemperatureCrystalIssue.NotStatistics, "Only a statistics interval makes a crystal.");
-        if (result.Version is not { } version || version <= 0) return Fail(TemperatureCrystalIssue.NotCompleted, "The interval is not complete yet.");
+        //if (result.Version is not { } version || version <= 0) return Fail(TemperatureCrystalIssue.NotCompleted, "The interval is not complete yet."); // 261219Cl 変更前
+        if (result.Version is not { } version || version <= 0 || !result.IsComplete) return Fail(TemperatureCrystalIssue.NotCompleted, "The interval is not complete yet."); // 261219Cl 変更 (I82-D D585)
         if (result.Displacements is not { Atoms: { } atoms } d) return Fail(TemperatureCrystalIssue.NoAtoms, "The interval has no per-atom displacements.");
         var (la, u) = (result.Statistics.LatticeConstantA, d.UIsoA2);
-        if (la.StandardError is null || u.StandardError is null)
+        //if (la.StandardError is null || u.StandardError is null) // 261219Cl 変更前
+        static bool HasError(Estimate e) => e.Status is EstimateStatus.Provisional or EstimateStatus.StabilityCriterionMet
+            && e.StandardError is { } se && double.IsFinite(se) && se >= 0; // 261219Cl 変更 (I82-D D585: 状態と SE の有限・非負も)
+        if (!HasError(la) || !HasError(u))
             return Fail(TemperatureCrystalIssue.NoStandardError, "The lattice constant and Uiso have no standard error yet (too few samples).");
         if (la.Value is not { } aBar || !(double.IsFinite(aBar) && aBar > 0) || u.Value is not { } uIso || !(double.IsFinite(uIso) && uIso > 0))
             return Fail(TemperatureCrystalIssue.NonFinite, "The lattice constant or Uiso is not a positive finite number.");
 
         var nc = plan.CellsPerEdge;
         var n = plan.AtomCount;
-        var species = plan.Build().Species;
+        //var species = plan.Build().Species; // 261219Cl 変更前
+        var (built, species) = plan.Build(); // 261219Cl 変更 (I82-D D586: ID ごとの基準の格子点も照合する)
         if (atoms.Count != n) return Fail(TemperatureCrystalIssue.AtomMismatch, $"The interval has {atoms.Count} atoms; the plan has {n}.");
         var kind = plan.Lattice;
         // 原子 → 席 (I81-D D573): 2·nc·(歩 0 の超格子の分率) を整数に丸め、残差と偶奇で決める。席の番号は 0 = 角の席 (4a・1a)、1 = 3c (L1₂ の A)、2 = 1b (B2 の B)
@@ -101,12 +106,16 @@ internal sealed record TemperatureCrystal(StandardHeatingPlan Plan, Guid RunId, 
             seen[id] = true;
             var p = 2 * nc * atom.ReferenceFractional;
             var k = new[] { p.X, p.Y, p.Z };
+            var q = built.PositionsA[id]; // 261219Cl 追加 (I82-D D586)
+            var own = new[] { q.X, q.Y, q.Z };
             var odd = new bool[3];
             for (var c = 0; c < 3; c++)
             {
                 var r = Math.Round(k[c]);
                 if (!(Math.Abs(k[c] - r) < 1e-6)) return Fail(TemperatureCrystalIssue.AtomMismatch, $"Atom {id} does not start on a lattice site.");
                 odd[c] = Math.Abs(r % 2) == 1;
+                var expectedIndex = Math.Round(2 * own[c] / plan.LatticeConstantA); // 261219Cl 追加 (I82-D D586): 同じ元素の別の格子点との取り違え (L1_2 の面心同士など) を拒む
+                if (((r - expectedIndex) % (2 * nc) + 2 * nc) % (2 * nc) != 0) return Fail(TemperatureCrystalIssue.AtomMismatch, $"Atom {id} does not start on its own lattice site.");
             }
             var oddCount = odd.Count(o => o);
             var expected = species[id];
@@ -135,7 +144,8 @@ internal sealed record TemperatureCrystal(StandardHeatingPlan Plan, Guid RunId, 
         foreach (var atom in atoms) mean += atom.MeanDisplacementFractional;
         mean /= n;
         var nearest = kind == LatticeKind.B2 ? Math.Sqrt(3) * aBar / 2 : aBar / Math.Sqrt(2);
-        var (maxShift, maxId) = (0.0, -1);
+        //var (maxShift, maxId) = (0.0, -1); // 261219Cl 変更前
+        var (maxShift, maxId) = (0.0, 0); // 261219Cl 変更 (I82-D D592: ずれが全部 0 でも atom 0 と書かない)
         foreach (var atom in atoms)
         {
             var shift = scale * (atom.MeanDisplacementFractional - mean).Length;

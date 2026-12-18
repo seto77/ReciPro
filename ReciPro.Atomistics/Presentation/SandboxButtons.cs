@@ -70,7 +70,8 @@ internal readonly record struct SandboxButtons(bool Start, bool Pause, bool Resu
             Stride: source == SandboxSource.Ready && idle,
             Open: source is SandboxSource.Ready or SandboxSource.Experiment or SandboxSource.File && !displayFailed && idle,
             CancelOpen: file == FileOperation.Opening,
-            AddCrystal: has && idle && state is SessionState.Running or SessionState.Paused or SessionState.Waiting // 261219Cl 追加 (A4)
+            //AddCrystal: has && idle && state is SessionState.Running or SessionState.Paused or SessionState.Waiting // 261219Cl 追加 (A4)
+            AddCrystal: has && idle && !requestHeld && state is SessionState.Running or SessionState.Paused or SessionState.Waiting // 261219Cl 変更 (I82-D D584: 加熱・延長の受理待ちでは押せない)
                 && snapshot!.CompletedResults.Any(r => r.Segment is RunSegment.LowStatistics or RunSegment.HighStatistics && r.Version > 0));
     }
 }

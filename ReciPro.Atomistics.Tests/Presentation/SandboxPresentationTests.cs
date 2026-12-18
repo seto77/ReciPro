@@ -173,6 +173,7 @@ public class SandboxPresentationTests
         Assert.False(Add(SandboxSource.Experiment, Snap(SessionState.Faulted, HeatingPhase.Faulted, completed: [v1])));
         Assert.False(Add(SandboxSource.Experiment, Snap(SessionState.Waiting, HeatingPhase.AwaitingHeating, completed: [v1]), failed: true)); // 表示が止まった
         Assert.False(Add(SandboxSource.Experiment, Snap(SessionState.Waiting, HeatingPhase.AwaitingHeating, completed: [v1]), file: FileOperation.Saving));
+        Assert.False(SandboxButtons.From(SandboxSource.Experiment, Snap(SessionState.Waiting, HeatingPhase.AwaitingHeating, completed: [v1]), false, true).AddCrystal); // 261219Cl 追加 (I82-D D584): 加熱・延長の受理待ち
         Assert.False(Add(SandboxSource.File, Snap(SessionState.Waiting, HeatingPhase.AwaitingHeating, completed: [v1])));
         Assert.False(Add(SandboxSource.Stopping, Snap(SessionState.Waiting, HeatingPhase.AwaitingHeating, completed: [v1])));
     }

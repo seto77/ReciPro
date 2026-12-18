@@ -265,7 +265,8 @@ internal partial class FormMDSimulation : FormBase
         if (s.Progress is { Phase: HeatingPhase.AwaitingHeating } waiting && s.State is SessionState.Waiting or SessionState.Paused)
             //status += $"\r\nLow-temperature statistics complete at step {waiting.Step:N0}. Heat now, or continue at the same temperature to step {waiting.SegmentEndStep + controller.ExtensionSteps:N0}."; // 261219Cl 変更前 (A4)
             status += $"\r\nLow-temperature statistics complete at step {waiting.Step:N0}. Heat now, or continue at the same temperature to step {waiting.SegmentEndStep + controller.ExtensionSteps:N0}."
-                + " A low-temperature crystal can be added now (Add crystal...); after heating, the low-temperature statistics cannot be extended."; // 261219Cl 変更 (A4、I74-D D498・P396)
+                //+ " A low-temperature crystal can be added now (Add crystal...); after heating, the low-temperature statistics cannot be extended."; // 261219Cl 変更 (A4、I74-D D498・P396)
+                + " Check whether a low-temperature crystal can be added (Add crystal...); after heating, the low-temperature statistics cannot be extended."; // 261219Cl 変更 (I82-D D587)
         if (s.Commands.LastOrDefault(c => c is { Kind: SessionCommandKind.Extend, Accepted: true }) is { } extended)
             status += $"\r\nExtended the {(extended.Segment == RunSegment.LowStatistics ? "low" : "high")}-temperature statistics: end step {extended.OldEndStep:N0} → {extended.NewEndStep:N0}"
                 //+ (s.State == SessionState.Paused ? " (paused; press Resume to continue)" : ""); // 261217Cl 変更前 (I57-P P317: 過去の延長に今の一時停止を付けない)

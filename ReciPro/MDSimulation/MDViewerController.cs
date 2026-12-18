@@ -458,7 +458,8 @@ internal sealed class MDViewerController : IDisposable
     /// (箱を開いている間に延長が終わって版が上がったら、黙って新しい版を足さずに開き直しを頼む)</summary>
     public void AddCrystal()
     {
-        if (addingCrystal || disposed || session is not { } s) return;
+        //if (addingCrystal || disposed || session is not { } s) return; // 261219Cl 変更前
+        if (addingCrystal || disposed || session is not { } s || requests.Held) return; // 261219Cl 変更 (I82-D D584: 加熱・延長の受理待ちでは作らない)
         addingCrystal = true;
         try
         {
@@ -467,12 +468,16 @@ internal sealed class MDViewerController : IDisposable
             if (low is null && high is null) return;
             using var dialog = new FormMDAddCrystal(plan, low, high);
             if (dialog.ShowDialog(form) != DialogResult.OK || dialog.Crystal is not { } t) return;
-            if (disposed || form.IsDisposed || !ReferenceEquals(session, s) || saving.State != FileOperation.Idle || displayError is not null)
+            //if (disposed || form.IsDisposed || !ReferenceEquals(session, s) || saving.State != FileOperation.Idle || displayError is not null) // 261219Cl 変更前
+            var after = s.Snapshot; // 261219Cl 追加 (I82-D D583): 状態と最新の版は同じ Snapshot で確かめる (箱の間に別の区間が Faulted になったら作らない)
+            if (disposed || form.IsDisposed || !ReferenceEquals(session, s) || saving.State != FileOperation.Idle || displayError is not null || requests.Held
+                || after.State is not (SessionState.Running or SessionState.Paused or SessionState.Waiting))
             {
                 if (!disposed && !form.IsDisposed) MessageBox.Show(form, "The run changed while the dialog was open; the crystal was not added.", "Add crystal", MessageBoxButtons.OK, MessageBoxIcon.Information);
                 return;
             }
-            var latest = TemperatureCrystalText.LatestCompleted(s.Snapshot, t.Segment);
+            //var latest = TemperatureCrystalText.LatestCompleted(s.Snapshot, t.Segment); // 261219Cl 変更前
+            var latest = TemperatureCrystalText.LatestCompleted(after, t.Segment); // 261219Cl 変更 (I82-D D583)
             if (latest is null || (latest.RunId, latest.Segment, latest.BaseStep, latest.ThroughStep, latest.Version) != (t.RunId, t.Segment, t.BaseStep, t.ThroughStep, (long?)t.Version))
             {
                 MessageBox.Show(form, "A newer version of the interval was completed while the dialog was open; the crystal was not added. Open Add crystal again to see the new values.",

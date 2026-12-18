@@ -72,7 +72,11 @@ internal static class TemperatureCrystalText
         + "It contains no MD snapshots or displacement correlations. Diffraction simulations may use the displacement parameters in their own thermal diffuse scattering and absorption models.";
 
     /// <summary>261219Cl 追加 (作者 12-19): 暫定の注意</summary>
-    public const string ProvisionalNote = "Provisional: the lattice constant or Uiso has not met the statistical stability criterion; their standard errors may be underestimated. Extend the interval for a stable value.";
+    //public const string ProvisionalNote = "Provisional: the lattice constant or Uiso has not met the statistical stability criterion; their standard errors may be underestimated. Extend the interval for a stable value."; // 261219Cl 変更前
+    public const string ProvisionalNote = "Provisional: the lattice constant or Uiso has not met the statistical stability criterion; their standard errors may be underestimated. A longer interval may improve them."; // 261219Cl 変更 (I82-D D588: 加熱の後は低温を延長できない)
+
+    /// <summary>261219Cl 追加 (I82-D D590): 静的なずれを足したときの注意</summary>
+    public const string StaticNote = "The U values include an estimated static displacement (random-alloy relaxation); diffraction simulations may treat it as thermal motion in their diffuse scattering and absorption models.";
 
     /// <summary>261219Cl 追加: 確認の箱の要約 (値と状態・席ごとの U・測った T と P・診断・注意)</summary>
     public static string Summary(TemperatureCrystal c)
@@ -89,6 +93,7 @@ internal static class TemperatureCrystalText
         Line("Largest mean shift from an ideal site: {0:F4} Å (atom {1}; limit {2:F3} Å)", c.MaxShiftA, c.MaxShiftAtomId + 1, TemperatureCrystal.LeftSiteFraction * c.NearestNeighborA);
         if (c.Plan.Model.Count > 1) b.AppendLine("Site and element values have no standard error; only the overall a and Uiso are checked against the statistical criterion.");
         if (c.Provisional) b.AppendLine(ProvisionalNote);
+        if (c.IncludesStatic) b.AppendLine(StaticNote); // 261219Cl 追加 (I82-D D590)
         b.Append(DiffractionNote);
         return b.ToString();
     }
@@ -105,8 +110,12 @@ internal static class TemperatureCrystalText
             var s = plan.Model.SpeciesAt(k);
             Line("{0}: sigma = {1:G6} Å, epsilon/k = {2:G6} K, mass = {3:G6} u", s.Symbol, s.Scale.SigmaA, s.Scale.TemperatureK, s.Scale.MassU);
         }
-        if (plan.Model.Count > 1)
-            Line("Unlike pair: {0}", plan.Model.SigmaABOverrideA is { } sAB ? string.Format(Culture, "sigma_AB = {0:G6} Å (set), epsilon_AB by the Lorentz-Berthelot rule", sAB) : "Lorentz-Berthelot rule");
+        //if (plan.Model.Count > 1) // 261219Cl 変更前
+        //    Line("Unlike pair: {0}", plan.Model.SigmaABOverrideA is { } sAB ? string.Format(Culture, "sigma_AB = {0:G6} Å (set), epsilon_AB by the Lorentz-Berthelot rule", sAB) : "Lorentz-Berthelot rule");
+        if (plan.Model.Count > 1) // 261219Cl 変更 (I82-D D593: σ_AB・ε_AB の上書きをどちらも記録)
+            Line("Unlike pair: sigma_AB {0}, epsilon_AB {1}",
+                plan.Model.SigmaABOverrideA is { } sAB ? string.Format(Culture, "= {0:G6} Å (set)", sAB) : "by the Lorentz-Berthelot rule",
+                plan.Model.EpsilonABOverrideEv is { } eAB ? string.Format(Culture, "= {0:G6} eV (set)", eAB) : "by the Lorentz-Berthelot rule");
         Line("Pair cutoff {0} sigma_ij, truncated and shifted, no tail correction. Isotropic NPT (stochastic cell rescaling), {1} atoms ({2} × {2} × {2} cells), seed {3}, time step {4:F3} fs.",
             plan.CutoffInSigma, plan.AtomCount, plan.CellsPerEdge, plan.Seed, plan.TimeStepFs);
         Line("Structure {0}{1}.", SandboxSaveText.LatticeName(plan), plan.Lattice == LatticeKind.SolidSolution
@@ -114,15 +123,21 @@ internal static class TemperatureCrystalText
         Line("Run {0}, {1} statistics v{2}, steps {3:N0}–{4:N0}.", c.RunId, c.Low ? "low-temperature" : "high-temperature", c.Version, c.BaseStep + 1, c.ThroughStep);
         Line("T = {0:F3} ± {1:F3} K (target {2:F2} K, {3:0.##} epsilon_A/k); P = {4}.", c.TemperatureK.Value, c.TemperatureK.StandardError, c.TargetTemperatureK,
             c.Low ? plan.LowTemperature : plan.HighTemperature,
-            c.PressureEvPerA3.Value is { } p ? string.Format(Culture, "{0:F3} ± {1:F3} MPa (target {2:F3} MPa)", p * MPa, (c.PressureEvPerA3.StandardError ?? double.NaN) * MPa, plan.PressureEvPerA3 * MPa) : "missing");
-        Line("a = {0:F6} ± {1:F6} Å ({2}; 1 SE by block jackknife, {3} blocks of {4} steps; the three axes share one estimate).",
-            c.LatticeConstantA.Value, c.LatticeConstantA.StandardError, Status(c.LatticeConstantA), c.LatticeConstantA.BlockCount, c.LatticeConstantA.BlockLengthSteps);
-        Line("Overall Uiso = {0:F6} ± {1:F6} Å² ({2}; 1 SE by block jackknife).", c.UIsoA2.Value, c.UIsoA2.StandardError, Status(c.UIsoA2));
+            c.PressureEvPerA3.Value is { } p ? string.Format(Culture, "{0:F3} ± {1:F3} MPa (target {2:F3} MPa)", p * MPa, c.PressureEvPerA3.StandardError is { } pe ? (pe * MPa).ToString("F3", Culture) : "(no SE)", plan.PressureEvPerA3 * MPa) : "missing"); // 261219Cl 変更 (I82-D D588: SE が無いとき ± NaN を出さない)
+        //Line("a = {0:F6} ± {1:F6} Å ({2}; 1 SE by block jackknife, {3} blocks of {4} steps; the three axes share one estimate).", // 261219Cl 変更前
+        //    c.LatticeConstantA.Value, c.LatticeConstantA.StandardError, Status(c.LatticeConstantA), c.LatticeConstantA.BlockCount, c.LatticeConstantA.BlockLengthSteps);
+        //Line("Overall Uiso = {0:F6} ± {1:F6} Å² ({2}; 1 SE by block jackknife).", c.UIsoA2.Value, c.UIsoA2.StandardError, Status(c.UIsoA2));
+        // 261219Cl 変更 (I82-D D589): SE のブロックが届く歩 (平均の区間の終わりより手前になり得る) も書く
+        Line("a = {0:F6} ± {1:F6} Å ({2}; 1 SE by block jackknife, {3} blocks of {4} steps through step {5:N0}; the three axes share one estimate).",
+            c.LatticeConstantA.Value, c.LatticeConstantA.StandardError, Status(c.LatticeConstantA), c.LatticeConstantA.BlockCount, c.LatticeConstantA.BlockLengthSteps, c.LatticeConstantA.SeThroughStep);
+        Line("Overall Uiso = {0:F6} ± {1:F6} Å² ({2}; 1 SE by block jackknife, {3} blocks of {4} steps through step {5:N0}).",
+            c.UIsoA2.Value, c.UIsoA2.StandardError, Status(c.UIsoA2), c.UIsoA2.BlockCount, c.UIsoA2.BlockLengthSteps, c.UIsoA2.SeThroughStep);
         foreach (var line in SiteLines(c)) b.AppendLine(line.TrimStart());
         b.AppendLine("Displacements exclude the centre-of-mass motion and the uniform cell change; ADPs use the mean cell; no quantum zero-point motion.");
         if (plan.Model.Count > 1) b.AppendLine("Site and element values have no standard error; only the overall a and Uiso are checked against the statistical criterion.");
         Line("Largest mean shift from an ideal site {0:F4} Å (atom {1}).", c.MaxShiftA, c.MaxShiftAtomId + 1);
         if (c.Provisional) b.AppendLine(ProvisionalNote);
+        if (c.IncludesStatic) b.AppendLine(StaticNote); // 261219Cl 追加 (I82-D D590)
         b.Append(DiffractionNote);
         return b.ToString();
     }

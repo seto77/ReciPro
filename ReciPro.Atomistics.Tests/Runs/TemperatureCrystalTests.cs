@@ -33,7 +33,10 @@ public class TemperatureCrystalTests
             var a = kind == LatticeKind.Fcc ? StandardHeatingPlan.StaticLatticeConstantInSigma : StandardHeatingPlan.MinimizeStaticLatticeConstant(model, kind, nc, x);
             var plan = new StandardHeatingPlan(model: model, lattice: kind, cellsPerEdge: nc, latticeConstantInSigma: a, fractionB: x, equilibrationSteps: 1_000, statisticsSteps: 8_000);
             var experiment = new HeatingExperiment(plan);
-            while (experiment.Advance(long.MaxValue).Reason != AdvanceStopReason.AwaitingHeating) { }
+            //while (experiment.Advance(long.MaxValue).Reason != AdvanceStopReason.AwaitingHeating) { } // 261219Cl 変更前
+            AdvanceStopReason reason; // 261219Cl 変更 (I82-D D591: 失敗で止まっても無限に回らない)
+            while ((reason = experiment.Advance(long.MaxValue).Reason) == AdvanceStopReason.SegmentBoundary) { }
+            Assert.Equal(AdvanceStopReason.AwaitingHeating, reason);
             return Runs[kind] = (plan, experiment.CompletedResults.Last(r => r.Segment == RunSegment.LowStatistics));
         }
     }
@@ -207,6 +210,21 @@ public class TemperatureCrystalTests
         Assert.Equal(TemperatureCrystalIssue.AtomMismatch, TemperatureCrystal.Assess(plan, low with { Displacements = low.Displacements with { Atoms = new AtomDisplacementTable(swapped) } }).Issue);
         var repeated = atoms.Select(x => x.AtomId == 3 ? x with { AtomId = 2 } : x).ToArray();
         Assert.Equal(TemperatureCrystalIssue.AtomMismatch, TemperatureCrystal.Assess(plan, low with { Displacements = low.Displacements with { Atoms = new AtomDisplacementTable(repeated) } }).Issue);
+        // 261219Cl 追加 (I82-D D585): 終わっていない区間 (版はあるが ThroughStep < EndStep)、SE が NaN・負、状態が平均だけ
+        Assert.Equal(TemperatureCrystalIssue.NotCompleted, TemperatureCrystal.Assess(plan, low with { EndStep = low.EndStep + 1 }).Issue);
+        foreach (var bad in new[] { double.NaN, -1e-9 })
+        {
+            var badSe = low.Statistics.LatticeConstantA with { StandardError = bad };
+            Assert.Equal(TemperatureCrystalIssue.NoStandardError, TemperatureCrystal.Assess(plan, low with { Statistics = low.Statistics with { LatticeConstantA = badSe } }).Issue);
+        }
+        var meanOnly = low.Displacements.UIsoA2 with { Status = EstimateStatus.MeanOnly };
+        Assert.Equal(TemperatureCrystalIssue.NoStandardError, TemperatureCrystal.Assess(plan, low with { Displacements = low.Displacements with { UIsoA2 = meanOnly } }).Issue);
+        // 261219Cl 追加 (I82-D D586): 同じ元素 (A) の面心同士を入れ替える (偶奇は合うが、3c の一意の軸を取り違える)
+        var faceX = atoms.First(x => Parity(x, nc) is [0, 1, 1]);
+        var faceY = atoms.First(x => Parity(x, nc) is [1, 0, 1]);
+        var exchanged = atoms.Select(x => x.AtomId == faceX.AtomId ? x with { ReferenceFractional = faceY.ReferenceFractional }
+            : x.AtomId == faceY.AtomId ? x with { ReferenceFractional = faceX.ReferenceFractional } : x).ToArray();
+        Assert.Equal(TemperatureCrystalIssue.AtomMismatch, TemperatureCrystal.Assess(plan, low with { Displacements = low.Displacements with { Atoms = new AtomDisplacementTable(exchanged) } }).Issue);
     }
 
     [Fact]
@@ -215,7 +233,8 @@ public class TemperatureCrystalTests
         var (_, low) = Run(LatticeKind.Fcc);
         var run = low.RunId;
         var v1 = low with { Version = 1 };
-        var v2 = low with { Version = 2, ThroughStep = low.ThroughStep + 20_000 };
+        //var v2 = low with { Version = 2, ThroughStep = low.ThroughStep + 20_000 }; // 261219Cl 変更前
+        var v2 = low with { Version = 2, ThroughStep = low.ThroughStep + 20_000, EndStep = low.EndStep + 20_000 }; // 261219Cl 変更 (I82-D D585: 確定した版は ThroughStep = EndStep)
         var other = low with { RunId = Guid.NewGuid(), Version = 3 };
         var current = low with { Version = null, ThroughStep = low.ThroughStep + 30_000 };
         SessionSnapshot Snap(params IntervalResult[] completed) => new(run, 1, SessionState.Running, null, null, null, completed, current, []);
