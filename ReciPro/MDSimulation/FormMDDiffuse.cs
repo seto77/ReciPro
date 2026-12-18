@@ -120,7 +120,12 @@ internal partial class FormMDDiffuse : Form
         }
         catch (Exception ex)
         {
-            if (g == generation && !IsDisposed) labelStatus.Text = $"Failed: {ex.Message}";
+            //if (g == generation && !IsDisposed) labelStatus.Text = $"Failed: {ex.Message}"; // 261219Cl 変更前 (I86-D D627)
+            if (g == generation && !IsDisposed)
+            {
+                ClearMaps(); // 描きかけの絵を残さない
+                labelStatus.Text = $"Failed: {ex.Message}";
+            }
         }
         finally
         {
@@ -154,23 +159,31 @@ internal partial class FormMDDiffuse : Form
         foreach (var (box, map) in ((PictureBox, double[])[])[(pictureBoxMd, r.Diffuse), (pictureBoxShuffled, r.DiffuseShuffled), (pictureBoxIndependent, r.DiffuseIndependent)])
         {
             var bitmap = new Bitmap(size * block, size * block);
-            using (var graphics = Graphics.FromImage(bitmap))
+            try // 261219Cl 追加 (I86-D D627): 描画の途中の例外で作りかけの Bitmap を残さない
             {
-                for (var k = -r.HalfWidth; k <= r.HalfWidth; k++)
-                    for (var h = -r.HalfWidth; h <= r.HalfWidth; h++)
-                    {
-                        //var t = Math.Log(1 + Math.Max(r.At(map, h, k), 0) / scale.I0) / scale.Max; // 261219Cl 変更前
-                        var t = Math.Log(1 + Clip(r.At(map, h, k)) / scale.I0) / scale.Max; // 261219Cl 変更 (I85-D D614)
-                        using var brush = new SolidBrush(Colour(t));
-                        graphics.FillRectangle(brush, (h + r.HalfWidth) * block, (r.HalfWidth - k) * block, block, block);
-                    }
-                // Bragg の位置 (平均振幅の強い点) を灰色の枠で
-                using var pen = new Pen(Color.Gray);
-                var atoms = r.At(r.Coherent, 0, 0); // 原点の Coherent = N
-                for (var k = -r.HalfWidth; k <= r.HalfWidth; k++)
-                    for (var h = -r.HalfWidth; h <= r.HalfWidth; h++)
-                        if (r.At(r.Coherent, h, k) > 0.01 * atoms && block >= 3)
-                            graphics.DrawRectangle(pen, (h + r.HalfWidth) * block, (r.HalfWidth - k) * block, block - 1, block - 1);
+                using (var graphics = Graphics.FromImage(bitmap))
+                {
+                    for (var k = -r.HalfWidth; k <= r.HalfWidth; k++)
+                        for (var h = -r.HalfWidth; h <= r.HalfWidth; h++)
+                        {
+                            //var t = Math.Log(1 + Math.Max(r.At(map, h, k), 0) / scale.I0) / scale.Max; // 261219Cl 変更前
+                            var t = Math.Log(1 + Clip(r.At(map, h, k)) / scale.I0) / scale.Max; // 261219Cl 変更 (I85-D D614)
+                            using var brush = new SolidBrush(Colour(t));
+                            graphics.FillRectangle(brush, (h + r.HalfWidth) * block, (r.HalfWidth - k) * block, block, block);
+                        }
+                    // Bragg の位置 (平均振幅の強い点) を灰色の枠で
+                    using var pen = new Pen(Color.Gray);
+                    var atoms = r.At(r.Coherent, 0, 0); // 原点の Coherent = N
+                    for (var k = -r.HalfWidth; k <= r.HalfWidth; k++)
+                        for (var h = -r.HalfWidth; h <= r.HalfWidth; h++)
+                            if (r.At(r.Coherent, h, k) > 0.01 * atoms && block >= 3)
+                                graphics.DrawRectangle(pen, (h + r.HalfWidth) * block, (r.HalfWidth - k) * block, block - 1, block - 1);
+                }
+            }
+            catch
+            {
+                bitmap.Dispose();
+                throw;
             }
             var old = box.Image;
             box.Image = bitmap;

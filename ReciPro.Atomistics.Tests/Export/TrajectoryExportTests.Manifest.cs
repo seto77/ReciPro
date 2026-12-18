@@ -343,6 +343,7 @@ public partial class TrajectoryExportTests
             n["export"]!["selectedSegments"] = new JsonArray("low_statistics");
             n["segments"]!.AsArray().RemoveAt(1);
             n["segments"]![0]!["name"] = "low_statistics";
+            n["results"] = new JsonArray(); // 261219Cl 追加 (I86-D D624): 結果の要約の窓の照合より先の、組の照合を見る
         })));
         //Assert.Contains("lists step 7 of low_equilibration (base 0, stride 1)", Mismatch(earlyBytes, EditJson(earlyJson, n => // 261217Cl 変更前 (I51)
         Assert.Contains("strides 1, 1", Mismatch(earlyBytes, EditJson(earlyJson, n => // 261217Cl 変更 (I51-D D290): 初めの間隔は配置の間隔 (7)

@@ -225,6 +225,83 @@ public class DiffuseMapTests
         _ = plan;
     }
 
+    /// <summary>261219Cl 追加 (I86-D D626): 原子ごとに ±2²⁹ の大きな像と時間で変わる小さな変位。位相は折り返した分率から c − round(c) を引いた座標 (D615) で、
+    /// 重心の整数部分を long で分けた直接和と比べる。重心は観測者と同じく倍精度の補償和なので、像の差 2³⁰ では約 1e-8 の丸め (全原子に共通の位相) が残り、
+    /// Bragg から離れた点で約 7e-8 ずれる。許容は 2e-7 (格子点を足し戻す旧い経路は原子ごとに約 1e-7 の分率を失い、4e-7 ずれる。変異で確かめた)、Bragg の点は相対 1e-7</summary>
+    [Fact]
+    public void LargeImagesKeepThePhasesOfTheWrappedPositions()
+    {
+        var plan = new StandardHeatingPlan(cellsPerEdge: 2);
+        var (lattice, _) = plan.Build();
+        var (n, edge, frames) = (plan.AtomCount, plan.CellsPerEdge * plan.LatticeConstantA, 16);
+        var random = RandomStream.Create(261219, 0);
+        var list = new ConfigurationFrame[frames];
+        for (var t = 0; t < frames; t++)
+        {
+            var (x, y, z, ix, iy, iz) = (new double[n], new double[n], new double[n], new int[n], new int[n], new int[n]);
+            for (var i = 0; i < n; i++)
+            {
+                var r = lattice.PositionsA[i] + new Vec3d(0.15 * random.NextNormal(), 0.15 * random.NextNormal(), 0.15 * random.NextNormal());
+                double[] c = [r.X, r.Y, r.Z];
+                int[] k = new int[3];
+                for (var d = 0; d < 3; d++)
+                {
+                    var f = (int)Math.Floor(c[d] / edge);
+                    (c[d], k[d]) = (c[d] - f * edge, f + ((i + d) % 2 == 0 ? 1 : -1) * (1 << 29));
+                }
+                (x[i], y[i], z[i], ix[i], iy[i], iz[i]) = (c[0], c[1], c[2], k[0], k[1], k[2]);
+            }
+            list[t] = new ConfigurationFrame(1_000 + 50 * (t + 1), Matrix3d.Diagonal(edge, edge, edge), x, y, z, ix, iy, iz);
+        }
+        var sample = DiffuseSample.Select(new ConfigurationView(list, frames, RunSegment.LowStatistics, 1_000, 1_000 + 50 * frames, 50, 50, 0, n, plan.TimeStepFs), long.MaxValue);
+        var result = DiffuseMap.Compute(plan, sample, parentRange: 2);
+        var m = result.HalfWidth;
+        var amplitudes = new System.Numerics.Complex[frames, 2 * m + 1, 2 * m + 1];
+        for (var t = 0; t < frames; t++)
+        {
+            var f = sample.Frames[t];
+            var (px, py) = (Shift(f, 0), Shift(f, 1));
+            for (var i = 0; i < n; i++)
+            {
+                var (ux, uy) = (f.PositionsA[3 * i] / edge - px, f.PositionsA[3 * i + 1] / edge - py);
+                for (var k = -m; k <= m; k++)
+                    for (var h = -m; h <= m; h++)
+                    {
+                        var arg = -2 * Math.PI * (h * ux + k * uy);
+                        amplitudes[t, h + m, k + m] += new System.Numerics.Complex(Math.Cos(arg), Math.Sin(arg)) / n;
+                    }
+            }
+        }
+        var (off, bragg) = (0.0, 0.0);
+        for (var k = -m; k <= m; k++)
+            for (var h = -m; h <= m; h++)
+            {
+                var mean = System.Numerics.Complex.Zero;
+                for (var t = 0; t < frames; t++) mean += amplitudes[t, h + m, k + m] / frames;
+                var diffuse = 0.0;
+                for (var t = 0; t < frames; t++) diffuse += Math.Pow((amplitudes[t, h + m, k + m] - mean).Magnitude, 2) / frames * n;
+                var coherent = n * mean.Magnitude * mean.Magnitude;
+                var error = Math.Max(Math.Abs(result.At(result.Diffuse, h, k) - diffuse), Math.Abs(result.At(result.Coherent, h, k) - coherent));
+                if (coherent > 0.01 * n) bragg = Math.Max(bragg, error / n);
+                else off = Math.Max(off, error);
+            }
+        Assert.True(off <= 2e-7 && bragg <= 1e-7, $"off-Bragg {off:G3}, Bragg {bragg:G3} (relative)"); // 実測は 7.0e-8・1.2e-8 (旧い経路は 4.1e-7・2.4e-8)
+
+        // 重心 c (単元素なので単純な平均) の c − round(c)。像の差の和は long で、余りと小数部分を合わせてから丸める
+        double Shift(ConfigurationFrame f, int d)
+        {
+            long images = 0;
+            var fraction = 0.0;
+            for (var i = 0; i < n; i++)
+            {
+                images += (long)f.Images[3 * i + d] - f.Images[d];
+                fraction += f.PositionsA[3 * i + d] / edge - (d == 0 ? lattice.PositionsA[i].X : lattice.PositionsA[i].Y) / edge;
+            }
+            var c = (double)(images % n) / n + fraction / n;
+            return c - Math.Round(c);
+        }
+    }
+
     /// <summary>261219Cl 追加 (I85-D D614・D621): 静止した 512 枚 (全原子に共通の大きな像と、原子ごとに違う大きな像) では、MD・シャッフル後・独立した原子の 3 図とも
     /// 丸めの範囲で 0 (1e-12 以下。窓は 1e-9 以下を黒にする)。B2 の静止した配置の超格子反射 100 は質量の重みの直接和 N((m_A − m_B)/(m_A + m_B))²</summary>
     [Fact]

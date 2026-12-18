@@ -75,6 +75,13 @@ public partial class TrajectoryExportTests
         })));
         Assert.Contains("has version 1 through 38 after version 1", Corrupt(EditJson(json, n => Result(n, 2)["version"] = 1)));
         Assert.Contains("has version 2 through 38 after version 2", Corrupt(EditJson(json, n => Result(n, 1)["version"] = 2)));
+        // I86-D D624・D625: 捕捉の内の結果は同じ区間と b の窓に収まる。同じ終わりの再発行も拒む
+        Assert.Contains("from base 8 through 38 has no window that holds it", Corrupt(EditJson(json, n => Result(n, 2)["baseStep"] = 8)));
+        Assert.Contains("has version 2 through 27 after version 1 through 27", Corrupt(EditJson(json, n =>
+        {
+            var r = Result(n, 2);
+            (r["throughStep"], r["endStep"]) = (27, 27);
+        })));
         Assert.Contains("has version 2 through 26 after version 1 through 27", Corrupt(EditJson(json, n =>
         {
             var r = Result(n, 2);

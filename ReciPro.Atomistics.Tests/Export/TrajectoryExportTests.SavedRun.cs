@@ -161,6 +161,7 @@ public partial class TrajectoryExportTests
             var n = System.Text.Json.Nodes.JsonNode.Parse(j)!;
             var segments = n["segments"]!.AsArray();
             segments.Remove(segments.First(s => (string)s!["name"]! == ExtxyzWriter.SegmentName(RunSegment.LowStatistics)));
+            n["results"] = new System.Text.Json.Nodes.JsonArray(); // 261219Cl 追加 (I86-D D624): 結果の要約の窓の照合より先の、窓の隙間を見る
             return n.ToJsonString();
         }));
         Assert.Contains("gap", gap.Message);
@@ -173,6 +174,7 @@ public partial class TrajectoryExportTests
             var n = System.Text.Json.Nodes.JsonNode.Parse(j)!;
             var segments = n["segments"]!.AsArray();
             segments.Remove(segments.First(s => (string)s!["name"]! == ExtxyzWriter.SegmentName(RunSegment.HighStatistics)));
+            n["results"] = new System.Text.Json.Nodes.JsonArray(); // 261219Cl 追加 (I86-D D624)
             return n.ToJsonString();
         }));
         Assert.Contains("end at step 52, not at the capture limit 90", shortEnd.Message);

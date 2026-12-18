@@ -683,7 +683,8 @@ internal static class TrajectoryManifestReader
             if (NullableLong(export, "lastStep") != lastStep)
                 throw new TrajectoryManifestException($"export.lastStep is not the last written step {lastStep?.ToString(CultureInfo.InvariantCulture) ?? "null"}.");
             // 261219Cl 追加 (A3a、I85-D D610): 結果の要約を捕捉の上限・観測の上限と照合する。同じ区間と b では版が上がり、終わりは戻らない
-            // (HeatingExperiment.Publish は結果を発行の順に足し、同じ区間と b の次の版は前の版 + 1)
+            // (HeatingExperiment.Publish は結果を発行の順に足し、同じ区間と b の次の版は前の版 + 1)。
+            // 261219Cl 追加 (I86-D D624): 捕捉の内の結果は同じ区間と b の窓 (選ばなかった窓も) を持ち、窓の終わりを越えない。D625: 同じ終わりの再発行は無い
             var latest = new Dictionary<(RunSegment, long), TrajectoryManifestResult>();
             foreach (var x in results)
             {
@@ -691,8 +692,11 @@ internal static class TrajectoryManifestReader
                 if (x.BeyondCapture != (x.ThroughStep > (through ?? 0)) || observed is not { } o2 || x.ThroughStep > o2)
                     throw new TrajectoryManifestException($"A result of segment {name} through {x.ThroughStep} is marked beyondCapture {x.BeyondCapture} "
                         + $"(capture limit {through?.ToString(CultureInfo.InvariantCulture) ?? "none"}, last observed step {observed?.ToString(CultureInfo.InvariantCulture) ?? "none"}).");
+                if (!x.BeyondCapture && !segments.Exists(w => w.Segment == x.Segment && w.BaseStep == x.BaseStep && x.ThroughStep <= w.ThroughStep))
+                    throw new TrajectoryManifestException($"A result of segment {name} from base {x.BaseStep} through {x.ThroughStep} has no window that holds it.");
                 if (x.Version is null) continue;
-                if (latest.TryGetValue((x.Segment, x.BaseStep), out var p) && (x.Version <= p.Version || x.ThroughStep < p.ThroughStep))
+                //if (latest.TryGetValue((x.Segment, x.BaseStep), out var p) && (x.Version <= p.Version || x.ThroughStep < p.ThroughStep)) // 261219Cl 変更前 (I86-D D625)
+                if (latest.TryGetValue((x.Segment, x.BaseStep), out var p) && (x.Version <= p.Version || x.ThroughStep <= p.ThroughStep))
                     throw new TrajectoryManifestException($"A result of segment {name} from base {x.BaseStep} has version {x.Version} through {x.ThroughStep} "
                         + $"after version {p.Version} through {p.ThroughStep}.");
                 latest[(x.Segment, x.BaseStep)] = x;
