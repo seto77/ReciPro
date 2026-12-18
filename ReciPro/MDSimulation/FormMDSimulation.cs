@@ -87,7 +87,8 @@ internal partial class FormMDSimulation : FormBase
         if (controller.ShownFile is { } run) // 261218Cl 追加 (V3b、D467): 保存した組の計画・元素・観測の 2 原子・保持の間隔
         {
             var p = run.Plan;
-            labelPlan.Text = $"Saved run {System.IO.Path.GetFileName(run.ExtxyzPath)}: {run.Manifest.Species} (Lennard-Jones), {p.AtomCount} atoms (FCC {p.CellsPerEdge}×{p.CellsPerEdge}×{p.CellsPerEdge}), "
+            //labelPlan.Text = $"Saved run {System.IO.Path.GetFileName(run.ExtxyzPath)}: {run.Manifest.Species} (Lennard-Jones), {p.AtomCount} atoms (FCC {p.CellsPerEdge}×{p.CellsPerEdge}×{p.CellsPerEdge}), " // 261218Cl 変更前 (I78-D D558)
+            labelPlan.Text = $"Saved run {System.IO.Path.GetFileName(run.ExtxyzPath)}: {controller.ShownSpecies} (Lennard-Jones), {p.AtomCount} atoms ({SandboxSaveText.LatticeName(p)} {p.CellsPerEdge}×{p.CellsPerEdge}×{p.CellsPerEdge}), "
                 + $"T = {p.LowTemperatureK:F1} K → {p.HighTemperatureK:F1} K, P = {p.PressureEvPerA3 * MPa:F2} MPa, Δt = {p.TimeStepFs:F2} fs, "
                 + $"statistics pair #{run.Observation.PairA + 1}–#{run.Observation.PairB + 1}, initial stored-frame interval {run.Observation.ConfigurationStride} steps.";
             // + "Close file returns to the standard experiment."; // 261218Cl 実機で右端が切れたので外す (ボタンの名が Close file)
@@ -95,7 +96,8 @@ internal partial class FormMDSimulation : FormBase
         }
         var (a, b) = controller.StatisticsPair;
         var pair = controller.StatisticsPairFixed ? $"statistics pair #{a + 1}–#{b + 1} (fixed at Start)" : $"statistics pair at Start: #{a + 1}–#{b + 1} (the selected pair)";
-        labelPlan.Text = $"Ar (Lennard-Jones), {plan.AtomCount} atoms (FCC {plan.CellsPerEdge}×{plan.CellsPerEdge}×{plan.CellsPerEdge}), "
+        //labelPlan.Text = $"Ar (Lennard-Jones), {plan.AtomCount} atoms (FCC {plan.CellsPerEdge}×{plan.CellsPerEdge}×{plan.CellsPerEdge}), " // 261218Cl 変更前 (E5)
+        labelPlan.Text = $"{controller.ShownSpecies} (Lennard-Jones), {plan.AtomCount} atoms ({SandboxSaveText.LatticeName(plan)} {plan.CellsPerEdge}×{plan.CellsPerEdge}×{plan.CellsPerEdge}), "
             + $"T = {plan.LowTemperatureK:F1} K → {plan.HighTemperatureK:F1} K, P = {plan.PressureEvPerA3 * MPa:F2} MPa, Δt = {plan.TimeStepFs:F2} fs, "
             //+ $"{pair}. Atom IDs from 1, as in the exported files."; // 261218Cl 変更前 (V3a)
             + $"{pair}, initial stored-frame interval {controller.StoredFrameStride} steps{(controller.StatisticsPairFixed ? "" : " at Start")}. Atom IDs from 1, as in the exported files."; // I67-D D452: 間引くと実効の間隔は倍になる
@@ -190,7 +192,8 @@ internal partial class FormMDSimulation : FormBase
         //labelValues.Text = $"Step 0 (static FCC, a = {plan.LatticeConstantA:F4} Å)\r\n"
         //    + $"distance A–B = {sample.SelectedDistanceA:F3} Å"; // 261217Cl 変更前 (V1b)
         //labelValues.Text = $"Step 0 (static FCC, a = {plan.LatticeConstantA:F4} Å)\r\n" + SelectionLine(sample); // 261218Cl 変更前 (V2)
-        valuesText = $"Step 0 (static FCC, a = {plan.LatticeConstantA:F4} Å)\r\n" + SelectionLine(sample);
+        //valuesText = $"Step 0 (static FCC, a = {plan.LatticeConstantA:F4} Å)\r\n" + SelectionLine(sample); // 261218Cl 変更前 (E5)
+        valuesText = $"Step 0 (static {SandboxSaveText.LatticeName(plan)}, a = {plan.LatticeConstantA:F4} Å)\r\n" + SelectionLine(sample);
         ShowValues();
         UpdateButtons(null);
     }
@@ -349,6 +352,7 @@ internal partial class FormMDSimulation : FormBase
         (buttonStart.Enabled, buttonPause.Enabled, buttonResume.Enabled, buttonHeat.Enabled, buttonExtend.Enabled, buttonReset.Enabled) = (b.Start, b.Pause, b.Resume, b.Heat, b.Extend, b.Reset);
         //(buttonSave.Enabled, buttonCancelSave.Enabled, comboBoxStride.Enabled) = (b.Save, b.CancelSave, b.Stride); // 261218Cl 追加 (V3a) // 261218Cl 変更前 (V3b)
         (buttonSave.Enabled, buttonCancelSave.Enabled, comboBoxStride.Enabled, buttonOpen.Enabled) = (b.Save, b.CancelSave || b.CancelOpen, b.Stride, b.Open);
+        buttonSetup.Enabled = b.Open; // 261218Cl 追加 (E5): 設定は開くのと同じ条件 (ファイルの操作が無いとき)
         buttonCancelSave.Text = controller.FileKind == FileOperationKind.Open ? "Cancel open" : "Cancel save"; // 261218Cl 追加 (V3b)
         buttonReset.Text = controller.Source == SandboxSource.File ? "Close file" : "Reset"; // 261218Cl 追加 (V3b、D468)
         var steps = $"(+{controller.ExtensionSteps:N0} steps)";
@@ -690,6 +694,8 @@ internal partial class FormMDSimulation : FormBase
     void buttonCancelSave_Click(object? sender, EventArgs e) => controller.CancelSave(); // 261218Cl 追加 (V3a)。261218Cl 変更 (V3b): 読み込みの取り消しも
 
     async void buttonOpen_Click(object? sender, EventArgs e) => await controller.OpenAsync(); // 261218Cl 追加 (V3b。OpenAsync は例外を出さない)
+
+    void buttonSetup_Click(object? sender, EventArgs e) => MdSandbox.Setup(this); // 261218Cl 追加 (多元素化 E5): 元素・構造を選ぶ窓 (決めたら Controller ごと作り直す)
 
     /// <summary>閉じる操作は隠すだけ (隠れている間は Controller が計算を一時停止する)。本当の終了 (ApplicationExitCall・Windows の終了の問い合わせ) は FormBase が取り消しを外す (D320・P289)</summary>
     void FormMDSimulation_FormClosing(object? sender, FormClosingEventArgs e)

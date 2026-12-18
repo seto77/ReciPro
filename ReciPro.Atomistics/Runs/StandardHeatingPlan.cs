@@ -121,7 +121,8 @@ public sealed record StandardHeatingPlan
         if (model is not null && scale is not null && scale != model.SpeciesAt(0).Scale) throw new ArgumentException("Give either a scale or a model (the scale is that of species A).", nameof(scale));
         if (!Enum.IsDefined(lattice)) throw new ArgumentOutOfRangeException(nameof(lattice), lattice, "Unknown lattice.");
         Scale = model?.SpeciesAt(0).Scale ?? scale ?? LennardJonesScale.Argon;
-        Model = model ?? LjModel.Single(Scale);
+        //Model = model ?? LjModel.Single(Scale); // 261218Cl 変更前 (I78-D D557)
+        Model = model ?? LjModel.Assumed(Scale); // 261218Cl 変更 (I78-D D557): 尺度だけの入口の記号 Ar は仮定 (等価は同じ)
         if (Model.Count != CubicLattice.SpeciesCount(lattice))
             throw new ArgumentException($"The {lattice} lattice needs {CubicLattice.SpeciesCount(lattice)} species, the model has {Model.Count}.", nameof(model));
         if (lattice == LatticeKind.SolidSolution ? !(fractionB > 0 && fractionB < 1) : fractionB != 0)

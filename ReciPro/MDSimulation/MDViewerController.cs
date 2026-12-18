@@ -44,7 +44,8 @@ namespace ReciPro.MDSimulation;
 /// ・「Close file」(Reset の釦) で標準の Ar の実験の表示 (Ready) に戻す (ファイルを開く前の選択も戻す)</summary>
 internal sealed class MDViewerController : IDisposable
 {
-    readonly StandardHeatingPlan plan = new();
+    //readonly StandardHeatingPlan plan = new(); // 261218Cl 変更前 (E5)
+    readonly StandardHeatingPlan plan; // 261218Cl 変更 (多元素化 E5): 設定の窓で選んだ計画 (替えるときは Controller ごと作り直す。MdSandbox.Setup)
     //readonly ObservationPlan observation; // 261217Cl 変更前 (V1b: 統計の対は開始の時点の選択で作る)
     //readonly DisplayCoordinates display; // 261217Cl 変更前 (V1b: 選択で作り直す)
     //DisplayCoordinates display; // 261218Cl 変更前 (V2: Live と 3D の作業領域を分ける。D375・P333)
@@ -101,16 +102,20 @@ internal sealed class MDViewerController : IDisposable
     long displayedStep; // 261217Cl 追加 (V1b): いま表示している歩 (画像の説明)
     double? displayedTargetK; // 261217Cl 追加 (V1b、I57-P P323): いま表示している歩の目標温度 (初期の配置は null)
 
-    /// <summary>261217Cl 追加</summary>
-    public MDViewerController()
+    /// <summary>261217Cl 追加。261218Cl 変更 (多元素化 E5): plan は実験の計画 (null なら標準の Ar)</summary>
+    //public MDViewerController() // 261218Cl 変更前 (E5)
+    public MDViewerController(StandardHeatingPlan? plan = null)
     {
+        this.plan = plan ?? new(); // 261218Cl 追加 (E5)
         //observation = new ObservationPlan(plan.CellsPerEdge); // 261217Cl 変更前 (V1b)
         //display = DisplayCoordinates.ForPlan(plan, observation);
-        var defaults = new ObservationPlan(plan.CellsPerEdge); // 既定の対 (原子 0 と最近接の nc)
+        //var defaults = new ObservationPlan(plan.CellsPerEdge); // 既定の対 (原子 0 と最近接の nc) // 261218Cl 変更前 (E5)
+        var defaults = new ObservationPlan(this.plan.CellsPerEdge, atomsPerCell: this.plan.AtomsPerCell); // 既定の対 (原子 0 と最近接の格子点)。261218Cl 変更 (E5・I78-D D555): 単位胞の原子数
         (SelectedA, SelectedB) = (defaults.PairA, defaults.PairB);
         //display = DisplayCoordinates.ForPlan(plan, defaults); // 261218Cl 変更前 (V2)
         (liveDisplay, sceneDisplay) = (DisplayCoordinates.ForPlan(plan, defaults), DisplayCoordinates.ForPlan(plan, defaults));
-        initial = FccLattice.Build(plan.LatticeConstantA, plan.CellsPerEdge, plan.CellsPerEdge, plan.CellsPerEdge);
+        //initial = FccLattice.Build(plan.LatticeConstantA, plan.CellsPerEdge, plan.CellsPerEdge, plan.CellsPerEdge); // 261218Cl 変更前 (E5)
+        initial = this.plan.Build().Lattice; // 261218Cl 変更 (多元素化 E5): 計画の格子 (FCC・L1₂・B2・固溶体。単元素の FCC は従来と同じ)
         var n = plan.AtomCount;
         (px, py, pz, zeroImages) = (new double[n], new double[n], new double[n], new int[n]);
         (lx, ly, lz, rx, ry, rz) = (new double[n], new double[n], new double[n], new double[n], new double[n], new double[n]); // 261218Cl 追加 (V2)
@@ -120,6 +125,7 @@ internal sealed class MDViewerController : IDisposable
         form = new FormMDSimulation(this, plan);
         //viewer = new FormMDViewer(this, n, observation.PairA, observation.PairB, plan.LatticeConstantA * plan.CellsPerEdge); // 261217Cl 変更前 (V1b)
         viewer = new FormMDViewer(this, n, plan.LatticeConstantA * plan.CellsPerEdge);
+        ShowSpecies(this.plan); // 261218Cl 追加 (E5): 元素ごとの色と半径
         timer.Tick += (_, _) => Tick();
         timer.Start();
     }
@@ -179,7 +185,25 @@ internal sealed class MDViewerController : IDisposable
 
     /// <summary>261218Cl 追加 (V3b): 表示している元素</summary>
     //public string ShownSpecies => file?.Manifest.Species ?? "Ar"; // 261218Cl 変更前 (E4)
-    public string ShownSpecies => file is null ? "Ar" : string.Join("-", file.Manifest.Species); // 261218Cl 変更 (多元素化 E4): 種ごとの記号を - でつなぐ (Cu-Au)
+    //public string ShownSpecies => file is null ? "Ar" : string.Join("-", file.Manifest.Species); // 261218Cl 変更 (多元素化 E4): 種ごとの記号を - でつなぐ (Cu-Au)
+    public string ShownSpecies => SandboxSaveText.Elements(ShownPlan); // 261218Cl 変更 (E5): 表示している計画の元素 (Cu-Au)
+
+    /// <summary>261218Cl 追加 (多元素化 E5): 3D の球を計画の元素の色と半径にする (半径は σ に比例。Ar の 1 Å を基準)</summary>
+    void ShowSpecies(StandardHeatingPlan shown) => viewer.SetSpecies(shown.Model.Count > 1 ? shown.Build().Species : null,
+        [.. Enumerable.Range(0, shown.Model.Count).Select(k => shown.Model.SpeciesAt(k).Scale.SigmaA / LennardJonesScale.Argon.SigmaA)]);
+
+    /// <summary>261218Cl 追加 (E5): 窓の位置と大きさ・3D の窓を出しているか (設定で作り直すとき引き継ぐ)</summary>
+    public (System.Drawing.Rectangle Form, System.Drawing.Rectangle Viewer, bool ViewerShown) WindowLayout => (form.Bounds, viewer.Bounds, viewer.Visible);
+
+    /// <summary>261218Cl 追加 (E5): 窓の位置と大きさを置く (最初に出す前に)</summary>
+    public void PlaceWindows((System.Drawing.Rectangle Form, System.Drawing.Rectangle Viewer, bool ViewerShown) layout)
+    {
+        (form.StartPosition, viewer.StartPosition) = (System.Windows.Forms.FormStartPosition.Manual, System.Windows.Forms.FormStartPosition.Manual);
+        (form.Bounds, viewer.Bounds) = (layout.Form, layout.Viewer);
+    }
+
+    /// <summary>261218Cl 追加 (E5): 実験の計画 (表示元が File でも、標準の実験側の計画)</summary>
+    public StandardHeatingPlan ExperimentPlan => plan;
 
     /// <summary>261218Cl 追加 (V3b): 表示している保存の組 (File でなければ null)</summary>
     public SavedRun? ShownFile => file;
@@ -322,8 +346,10 @@ internal sealed class MDViewerController : IDisposable
         //var pair = new ObservationPlan(plan.CellsPerEdge, pairA: a, pairB: b); // 261218Cl 変更前 (V3b)
         //(liveDisplay, sceneDisplay) = (DisplayCoordinates.ForPlan(plan, pair), DisplayCoordinates.ForPlan(plan, pair));
         var shown = ShownPlan; // 261218Cl 変更 (V3b、D467): 3D は表示元の計画で。Live (標準の実験) の作業領域は File の間は替えない (閉じたときに作り直す)
-        sceneDisplay = DisplayCoordinates.ForPlan(shown, new ObservationPlan(shown.CellsPerEdge, pairA: a, pairB: b));
-        if (file is null) liveDisplay = DisplayCoordinates.ForPlan(plan, new ObservationPlan(plan.CellsPerEdge, pairA: a, pairB: b));
+        //sceneDisplay = DisplayCoordinates.ForPlan(shown, new ObservationPlan(shown.CellsPerEdge, pairA: a, pairB: b)); // 261218Cl 変更前 (I78-D D555: ここから 2 行)
+        //if (file is null) liveDisplay = DisplayCoordinates.ForPlan(plan, new ObservationPlan(plan.CellsPerEdge, pairA: a, pairB: b));
+        sceneDisplay = DisplayCoordinates.ForPlan(shown, new ObservationPlan(shown.CellsPerEdge, pairA: a, pairB: b, atomsPerCell: shown.AtomsPerCell)); // 261218Cl 変更 (D555): 単位胞の原子数
+        if (file is null) liveDisplay = DisplayCoordinates.ForPlan(plan, new ObservationPlan(plan.CellsPerEdge, pairA: a, pairB: b, atomsPerCell: plan.AtomsPerCell));
         //(SelectedA, SelectedB) = (a, b); // 261218Cl 変更前 (I72)
         (SelectedA, SelectedB, pairNote) = (a, b, ""); // 261218Cl 変更 (I72-D D495): 選び直したら戻した知らせを消す
         //(valuesDirty, sceneDirty) = (true, true); // 261218Cl 変更前 (V2)
@@ -355,7 +381,8 @@ internal sealed class MDViewerController : IDisposable
         if (disposed || session is not null || stopping is not null || displayError is not null || file is not null || saving.State != FileOperation.Idle) return; // 261218Cl 変更 (V3b、D468)
         //session = new MdSession(plan, observation: observation); // 261217Cl 変更前 (V1b)
         //statistics = new ObservationPlan(plan.CellsPerEdge, pairA: SelectedA, pairB: SelectedB); // 261218Cl 変更前 (V3a)
-        statistics = new ObservationPlan(plan.CellsPerEdge, pairA: SelectedA, pairB: SelectedB, configurationStride: ConfigurationStride); // 保持の間隔は開始の時点で固定
+        //statistics = new ObservationPlan(plan.CellsPerEdge, pairA: SelectedA, pairB: SelectedB, configurationStride: ConfigurationStride); // 保持の間隔は開始の時点で固定 // 261218Cl 変更前 (E5)
+        statistics = new ObservationPlan(plan.CellsPerEdge, pairA: SelectedA, pairB: SelectedB, configurationStride: ConfigurationStride, atomsPerCell: plan.AtomsPerCell); // 保持の間隔は開始の時点で固定
         session = new MdSession(plan, observation: statistics);
         session.Start();
         //(lastSnapshot, pausedForHiddenAt, lowLatticeConstantA, pendingRequest, ellipsoidSource) = (-1, -1, null, 0, null); // 261218Cl 変更前 (D365)
@@ -712,9 +739,9 @@ internal sealed class MDViewerController : IDisposable
                     form.ShowInitial(sample);
                     sceneDisplay.Compute(0, initial.Cell, x, y, z, zeroImages, zeroImages, zeroImages, Magnification, px, py, pz, Periodic, FollowCenterOfMass);
                     (displayedCell, displayedStep, displayedTargetK, displayedReplay) = (initial.Cell, 0, null, false);
-                    replayWhere = "initial configuration, static FCC"; // 261218Cl 追加 (I61-D D399・I61-P P360): 前の実験の区間を画像の説明に残さない
+                    replayWhere = $"initial configuration, static {SandboxSaveText.LatticeName(ShownPlan)}"; // 261218Cl 変更 (D558) // 261218Cl 追加 (I61-D D399・I61-P P360): 前の実験の区間を画像の説明に残さない
                     UpdateEllipsoids(initial.Cell, null, "Ellipsoids: none yet (they come from a completed statistics interval).");
-                    sceneLabel = "Initial configuration (static FCC, step 0). Start the run to see the atoms move; stored frames can then be replayed.";
+                    sceneLabel = $"Initial configuration (static {SandboxSaveText.LatticeName(ShownPlan)}, step 0). Start the run to see the atoms move; stored frames can then be replayed.";
                     (valuesDirty, sceneDataDirty, sceneDirty, replayBarDirty) = (false, false, true, true);
                 }
                 if (replayBarDirty) UpdateReplayBar(null);
@@ -1001,7 +1028,7 @@ internal sealed class MDViewerController : IDisposable
         var count = replay.Timeline?.Count ?? 0;
         var state = replay.Mode == ReplayMode.Playing ? "Playing" : "Paused";
         var targetText = target is { } tk ? $" · target {tk:F2} K" : "";
-        var spacing = entry.Segment is null ? "Initial configuration (static FCC)."
+        var spacing = entry.Segment is null ? $"Initial configuration (static {SandboxSaveText.LatticeName(ShownPlan)})." // 261218Cl 変更 (I78-D D558): 格子の名前
             : entry.Stride == entry.InitialStride
                 ? $"Stored every {entry.Stride} steps ({entry.Stride * plan.TimeStepFs / 1000:F3} ps): snapshots only; fast vibrations may appear slower or irregular."
                 : $"Thinned to every {entry.Stride} steps ({entry.Stride * plan.TimeStepFs / 1000:F3} ps): fast vibrations may be aliased."; // P337
@@ -1068,7 +1095,8 @@ internal sealed class MDViewerController : IDisposable
             {
                 if (toSaved && (SelectedA, SelectedB) != savedPair)
                 {
-                    sceneDisplay = DisplayCoordinates.ForPlan(shown, new ObservationPlan(shown.CellsPerEdge, pairA: savedPair.PairA, pairB: savedPair.PairB));
+                    //sceneDisplay = DisplayCoordinates.ForPlan(shown, new ObservationPlan(shown.CellsPerEdge, pairA: savedPair.PairA, pairB: savedPair.PairB)); // 261218Cl 変更前 (I78-D D555)
+                    sceneDisplay = DisplayCoordinates.ForPlan(shown, new ObservationPlan(shown.CellsPerEdge, pairA: savedPair.PairA, pairB: savedPair.PairB, atomsPerCell: shown.AtomsPerCell));
                     (SelectedA, SelectedB) = savedPair;
                     form.UpdatePlan();
                     pairNote = $"\r\nThe selected pair could not be measured at frame {replay.Index + 1:N0} (the image search failed); the pair saved in the file (#{savedPair.PairA + 1}–#{savedPair.PairB + 1}) is selected again.";
@@ -1107,7 +1135,7 @@ internal sealed class MDViewerController : IDisposable
             replayValues = $"{thermo}a = {v.LatticeConstantA:F4} Å · RMS = {Math.Sqrt(sample.MeanSquaredDisplacementA2):F3} Å · A #{SelectedA + 1}–B #{SelectedB + 1} = {sample.SelectedDistanceA:F3} Å (at this step)";
             var state = replay.Mode == ReplayMode.Playing ? "Playing" : "Paused";
             var targetText = target is { } tk ? $" · target {tk:F2} K" : "";
-            var spacing = entry.Segment is null ? "Initial configuration (static FCC)."
+            var spacing = entry.Segment is null ? $"Initial configuration (static {SandboxSaveText.LatticeName(ShownPlan)})." // 261218Cl 変更 (I78-D D558): 格子の名前
                 : entry.Stride == entry.InitialStride
                     ? $"Stored every {entry.Stride} steps ({entry.Stride * ps:F3} ps): snapshots only; fast vibrations may appear slower or irregular."
                     : $"Thinned to every {entry.Stride} steps ({entry.Stride * ps:F3} ps): fast vibrations may be aliased.";
@@ -1489,7 +1517,8 @@ internal sealed class MDViewerController : IDisposable
                 var task = Task.Run(() =>
                 {
                     var r = SavedRun.Create(TrajectoryExportFiles.Load(path, path + ".json", cancellation: cancellation, progress: progress), cancellation, progress);
-                    return (r, DisplayCoordinates.ForPlan(r.Plan, new ObservationPlan(r.Plan.CellsPerEdge, pairA: r.Observation.PairA, pairB: r.Observation.PairB)));
+                    //return (r, DisplayCoordinates.ForPlan(r.Plan, new ObservationPlan(r.Plan.CellsPerEdge, pairA: r.Observation.PairA, pairB: r.Observation.PairB))); // 261218Cl 変更前 (I78-D D555)
+                    return (r, DisplayCoordinates.ForPlan(r.Plan, r.Observation)); // 261218Cl 変更 (I78-D D555): ファイルの観測の条件そのもの (単位胞の原子数も)
                 });
                 try
                 {
@@ -1586,6 +1615,7 @@ internal sealed class MDViewerController : IDisposable
             ApplyReplayChanges();
             var shown = run.Plan;
             viewer.ResetScene(shown.LatticeConstantA * shown.CellsPerEdge, run.Timeline.AtomCount);
+            ShowSpecies(shown); // 261218Cl 追加 (E5): ファイルの元素の色と半径
             form.ClearRun();
             form.UpdatePlan();
             form.RefreshButtons();
@@ -1622,7 +1652,8 @@ internal sealed class MDViewerController : IDisposable
         //form.ClearRun();
         //form.UpdatePlan();
         var (a, b) = selectionBeforeFile ?? (SelectedA, SelectedB);
-        var pair = new ObservationPlan(plan.CellsPerEdge, pairA: a, pairB: b);
+        //var pair = new ObservationPlan(plan.CellsPerEdge, pairA: a, pairB: b); // 261218Cl 変更前 (E5)
+        var pair = new ObservationPlan(plan.CellsPerEdge, pairA: a, pairB: b, atomsPerCell: plan.AtomsPerCell);
         var (live, scene) = (DisplayCoordinates.ForPlan(plan, pair), DisplayCoordinates.ForPlan(plan, pair));
         replay.Clear();
         (file, sourceNumber, displayError, displayedCell, fileNote, fileFolded, selectionBeforeFile, pairNote) = (null, sourceNumber + 1, null, null, "", false, null, "");
@@ -1630,6 +1661,7 @@ internal sealed class MDViewerController : IDisposable
         (valuesDirty, sceneDataDirty, graphsDirty, replayBarDirty) = (true, true, true, true);
         ApplyReplayChanges();
         viewer.ResetScene(plan.LatticeConstantA * plan.CellsPerEdge, plan.AtomCount);
+        ShowSpecies(plan); // 261218Cl 追加 (E5): 実験の元素の色と半径へ戻す
         form.ClearRun();
         form.UpdatePlan();
     }

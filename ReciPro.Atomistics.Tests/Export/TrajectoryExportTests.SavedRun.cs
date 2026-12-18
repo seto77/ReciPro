@@ -56,6 +56,12 @@ public partial class TrajectoryExportTests
             }
             var saved = Open(layout);
             Assert.Equal(plan, saved.Plan);
+            // I78-D D555: 画面が使う表示の座標 (ファイルの観測の条件そのもの・対の選び直し) も通る (B2 は単位胞 2 原子)
+            _ = DisplayCoordinates.ForPlan(saved.Plan, saved.Observation);
+            _ = DisplayCoordinates.ForPlan(saved.Plan, new ObservationPlan(nc, pairA: 1, pairB: 7, atomsPerCell: saved.Plan.AtomsPerCell));
+            // I78-D: 固溶体の配置は種と系列 7 で決まる。JSON の種だけ替えると (原子数と SHA は同じでも) ID ごとの元素の照合で拒む
+            if (lattice == LatticeKind.SolidSolution)
+                Assert.Contains("of the extxyz is", Mismatch(bytes, EditJson(json, n => n["random"]!["seed"] = "261217")));
             Assert.Contains("unlikePair does not follow", Corrupt(EditJson(json, n => n["model"]!["unlikePair"]!["epsilonEv"] = Math.BitIncrement(model.Pair(0, 1).EpsilonEv))));
             Assert.Contains("plan.speciesCounts", Corrupt(EditJson(json, n => n["plan"]!["speciesCounts"]![1] = species.Count(s => s == 1) + 1)));
             Assert.Contains("not a valid plan", Corrupt(EditJson(json, n => n["model"]!["species"]![1]!["symbol"] = symbols[0])));

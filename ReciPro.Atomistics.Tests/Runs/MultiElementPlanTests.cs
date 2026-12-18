@@ -241,5 +241,14 @@ public class MultiElementPlanTests
         Assert.Equal(40.0, (ar with { MassU = 40.0 }).Species.Scale.MassU);
         Assert.Throws<ArgumentException>(() => new LjSpecies("ar", LennardJonesScale.Argon));
         Assert.Throws<ArgumentException>(() => new LjSpecies("Qq", LennardJonesScale.Argon));
+        // I78-D D557: 明示した単元素の模型は記号が正本 (Ne を省いても Ne、別の記号は拒む)。表で編集した Ar は Ar のまま質量の列を書く。旧い尺度だけの入口は従来どおり記号を求める
+        var neon = new StandardHeatingPlan(model: new LjModel(LjElementTable.Get("Ne").Species));
+        var source = TrajectoryExportSource.Capture(new HeatingExperiment(neon));
+        Assert.Equal(["Ne"], TrajectoryExportLayout.Create(source).Species);
+        Assert.Throws<ArgumentException>(() => TrajectoryExportLayout.Create(source, species: "Ar"));
+        var edited = TrajectoryExportLayout.Create(TrajectoryExportSource.Capture(new HeatingExperiment(new StandardHeatingPlan(model: new LjModel((ar with { MassU = 40.0 }).Species)))));
+        Assert.Equal(["Ar"], edited.Species);
+        Assert.True(edited.WritesMasses);
+        Assert.Throws<ArgumentException>(() => TrajectoryExportLayout.Create(TrajectoryExportSource.Capture(new HeatingExperiment(new StandardHeatingPlan(scale: LjElementTable.Get("Ne").Species.Scale)))));
     }
 }

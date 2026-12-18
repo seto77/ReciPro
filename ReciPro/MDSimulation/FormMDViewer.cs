@@ -41,6 +41,10 @@ internal partial class FormMDViewer : FormBase
     double initialEdgeA;
     int activeAtoms; // 261218Cl 追加 (V3b、I69-D D467): 表示している原子の数 (先頭から。残りの球は描かず、当たり判定もしない)
     readonly Material plain = new(Color.FromArgb(150, 175, 210).ToArgb()), atomA = new(Color.FromArgb(230, 120, 40).ToArgb()), atomB = new(Color.FromArgb(150, 70, 190).ToArgb()); // 261217Cl 追加 (V1b)
+    // 261218Cl 追加 (多元素化 E5、I75-D D532): 元素ごとの色 (種 A は従来の青灰、種 B は淡い金) と半径 (Å)、原子ごとの種 (単元素は null)
+    readonly Material elementB = new(Color.FromArgb(225, 195, 120).ToArgb());
+    int[]? speciesOfAtoms;
+    double[] speciesRadiiA = [SphereRadiusA, SphereRadiusA];
     GLControlAlpha? gl;
     bool glFailed, sceneBuilt;
     bool sceneDrawn; // 261217Cl 追加 (V1b、I56-D D337): 有効な配置を一度でも描いたか (それまでは選ばない・画像を取らない)
@@ -59,13 +63,16 @@ internal partial class FormMDViewer : FormBase
         this.initialEdgeA = initialEdgeA;
         //var plain = new Material(Color.FromArgb(150, 175, 210).ToArgb()); // 261217Cl 変更前 (V1b: フィールドへ)
         //var marked = new Material(Color.FromArgb(230, 120, 40).ToArgb());
-        spheres = new Sphere[atomCount];
+        //spheres = new Sphere[atomCount]; // 261218Cl 変更前 (E5)
+        spheres = new Sphere[Math.Max(atomCount, ReciPro.Atomistics.Presentation.SavedRun.MaxDisplayedAtoms)]; // 261218Cl 変更 (多元素化 E5): 開くファイルの原子数が計画と違っても足りるよう上限まで
         activeAtoms = atomCount; // 261218Cl 追加 (V3b)
         var probe = new Vector3d(1, 2, 3);
-        for (var i = 0; i < atomCount; i++)
+        //for (var i = 0; i < atomCount; i++) // 261218Cl 変更前 (E5)
+        for (var i = 0; i < spheres.Length; i++)
         {
             //spheres[i] = new Sphere(probe, SphereRadiusA, i == pairA || i == pairB ? marked : plain, DrawingMode.Surfaces); // 261217Cl 変更前 (V1b)
-            spheres[i] = new Sphere(probe, SphereRadiusA, plain, DrawingMode.Surfaces);
+            //spheres[i] = new Sphere(probe, SphereRadiusA, plain, DrawingMode.Surfaces); // 261218Cl 変更前 (E5)
+            spheres[i] = new Sphere(probe, SphereRadiusA, plain, DrawingMode.Surfaces) { Rendered = i < atomCount }; // 261218Cl 変更 (E5): 表示する原子数より後の球は描かない
             // 既定の共有メッシュ (中心 = ObjectMatrix の 4 行目) でなければ、中心を行列だけで動かせない (頂点に中心を焼き込む経路では 4 行目は (0, 0, 0, 1))
             if (spheres[i].ObjectMatrix.Row3 != new Vector4(1, 2, 3, 1))
                 throw new NotSupportedException("The sphere was not built on the shared default mesh, so its centre cannot be moved by its matrix.");
@@ -252,10 +259,15 @@ internal partial class FormMDViewer : FormBase
         var (a, b, c) = (h.Column0, h.Column1, h.Column2);
         var centre = new Vector3d(0.5 * (a.X + b.X + c.X), 0.5 * (a.Y + b.Y + c.Y), 0.5 * (a.Z + b.Z + c.Z));
         // 261217Cl 追加 (V1b): 選択の色と球の大きさ (前の選択は元に戻す)
+        //foreach (var i in new[] { markedA, markedB })
+        //    if (i >= 0 && i != selectedA && i != selectedB) SetSphere(spheres[i], plain, SphereRadiusA);
+        //SetSphere(spheres[selectedA], atomA, BallRadius(ellipsoidA));
+        //SetSphere(spheres[selectedB], atomB, BallRadius(ellipsoidB)); // 261218Cl 変更前 (E5)
+        // 261218Cl 変更 (多元素化 E5): 選択を外した球は元素の色と半径へ戻す。選んだ球は楕円体が無ければ元素の半径
         foreach (var i in new[] { markedA, markedB })
-            if (i >= 0 && i != selectedA && i != selectedB) SetSphere(spheres[i], plain, SphereRadiusA);
-        SetSphere(spheres[selectedA], atomA, BallRadius(ellipsoidA));
-        SetSphere(spheres[selectedB], atomB, BallRadius(ellipsoidB));
+            if (i >= 0 && i != selectedA && i != selectedB) SetSphere(spheres[i], ElementMaterial(i), ElementRadius(i));
+        SetSphere(spheres[selectedA], atomA, ellipsoidA is null ? ElementRadius(selectedA) : BallRadius(ellipsoidA));
+        SetSphere(spheres[selectedB], atomB, ellipsoidB is null ? ElementRadius(selectedB) : BallRadius(ellipsoidB));
         (markedA, markedB) = (selectedA, selectedB);
         //for (var i = 0; i < spheres.Length; i++) // 261218Cl 変更前 (V3b)
         for (var i = 0; i < activeAtoms; i++) // 261218Cl 変更 (V3b、D467): 表示している原子だけ (位置の配列は先頭の activeAtoms 個)
@@ -291,6 +303,17 @@ internal partial class FormMDViewer : FormBase
             UpdateTools();
         }
     }
+
+    /// <summary>261218Cl 追加 (多元素化 E5): 原子ごとの種 (単元素は null) と種ごとの球の半径 (Å) を替える (表示元の交換のとき。選択は次の UpdateScene で付け直す)</summary>
+    public void SetSpecies(int[]? species, double[] radiiA)
+    {
+        (speciesOfAtoms, speciesRadiiA, markedA, markedB) = (species, radiiA, -1, -1);
+        for (var i = 0; i < spheres.Length; i++) SetSphere(spheres[i], ElementMaterial(i), ElementRadius(i));
+    }
+
+    // 261218Cl 追加 (E5): 原子 i の元素の色と半径
+    Material ElementMaterial(int i) => speciesOfAtoms is { } s && i < s.Length && s[i] == 1 ? elementB : plain;
+    double ElementRadius(int i) => speciesRadiiA[speciesOfAtoms is { } s && i < s.Length ? s[i] : 0];
 
     /// <summary>261217Cl 追加 (V1b、I56-D D337・D343・I56-P P301): 球の色と半径 (ObjectMatrix の上 3 行・Radius・半径のベクトル・外接球をそろえる)</summary>
     static void SetSphere(Sphere s, Material material, double radius)

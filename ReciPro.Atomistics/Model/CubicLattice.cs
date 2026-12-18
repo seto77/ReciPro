@@ -30,6 +30,16 @@ public static class CubicLattice
     /// <summary>261218Cl 追加: 既定の観測の対の 2 原子目 (原子 0 の最近接。FCC 系は nc = (0, a/2, a/2)、B2 は nc² = (a/2, a/2, a/2) の B)</summary>
     public static int DefaultPairB(LatticeKind kind, int nc) => kind == LatticeKind.B2 ? nc * nc : nc;
 
+    /// <summary>261218Cl 追加 (I78-D D556): 種ごとの原子数 (配置を作らずに式で。FCC は [N]、L1₂ は [3N/4, N/4]、B2 は [N/2, N/2]、固溶体は [N − round(xN), round(xN)])</summary>
+    public static int[] SpeciesCounts(LatticeKind kind, int atomCount, double fractionB = 0) => kind switch
+    {
+        LatticeKind.Fcc => [atomCount],
+        LatticeKind.L12 => [atomCount - atomCount / 4, atomCount / 4],
+        LatticeKind.B2 => [atomCount / 2, atomCount / 2],
+        LatticeKind.SolidSolution => SolidSolutionCount(fractionB, atomCount) is var b ? [atomCount - b, b] : [],
+        _ => throw new ArgumentOutOfRangeException(nameof(kind), kind, "Unknown lattice."),
+    };
+
     /// <summary>261218Cl 追加 (I76-D D540): 固溶体の B の個数 round(x·N)。1 個以上 N − 1 個以下でなければ (丸めで単元素になる) ArgumentOutOfRangeException</summary>
     public static int SolidSolutionCount(double fractionB, int atomCount)
     {

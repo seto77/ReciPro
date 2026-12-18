@@ -1,6 +1,9 @@
 ﻿#nullable enable
 using System;
+using System.Collections.Generic; // 261218Cl 追加 (E5)
 using System.Windows.Forms;
+using ReciPro.Atomistics.Model; // 261218Cl 追加 (E5)
+using ReciPro.Atomistics.Presentation; // 261218Cl 追加 (E5)
 
 namespace ReciPro.MDSimulation;
 
@@ -42,6 +45,29 @@ internal static class MdSandbox
 
     /// <summary>261218Cl 追加 (V3a、I67-D D448): 主画面を閉じる操作 (FormMain.OnFormClosing の入口から)。保存の間なら取り消しを要求して閉じるのを保留し true</summary>
     public static bool HoldClose(Form main) => controller?.HoldClose(main) == true;
+
+    static IReadOnlyList<LjElementTable.Entry> table = LjElementTable.Entries; // 261218Cl 追加 (E5): 設定の窓で編集した LJ の表 (このプロセスの間だけ保つ)
+
+    /// <summary>261218Cl 追加 (多元素化 E5、I76-D D551): 設定の窓を出し、OK なら (実験・開いたファイルがあれば捨ててよいか確かめて) 新しい計画で Controller ごと作り直す。
+    /// 作り直しはクリックの処理を抜けてから (押した釦の窓も破棄するため)。窓の位置と 3D の窓の表示は引き継ぐ</summary>
+    public static void Setup(Form owner)
+    {
+        if (controller is null) return;
+        using var dialog = new FormMDSetup(table, controller.ExperimentPlan);
+        if (dialog.ShowDialog(owner) != DialogResult.OK || dialog.Plan is not { } plan) return;
+        table = dialog.Table;
+        if (controller.Source != SandboxSource.Ready && MessageBox.Show(owner, $"Discard the current run and set up:\r\n{FormMDSetup.Describe(plan)}?", "MD Sandbox setup",
+            MessageBoxButtons.OKCancel, MessageBoxIcon.Question) != DialogResult.OK) return;
+        owner.BeginInvoke(() =>
+        {
+            if (controller is null) return;
+            var layout = controller.WindowLayout;
+            controller.Dispose();
+            controller = new MDViewerController(plan);
+            controller.PlaceWindows(layout);
+            controller.ShowWindows(layout.ViewerShown);
+        });
+    }
 
     static void Show(bool viewer)
     {

@@ -61,6 +61,12 @@ public sealed class LjModel : IEquatable<LjModel>
     /// <summary>261218Cl 追加: 単元素の模型 (従来の <see cref="LennardJonesScale"/> の入口。記号の既定は Ar)</summary>
     public static LjModel Single(LennardJonesScale scale, string symbol = "Ar") => new(new LjSpecies(symbol, scale));
 
+    /// <summary>261218Cl 追加 (I78-D D557): 旧い尺度だけの入口 (計画に模型を渡さない) の模型。記号 Ar は仮定で、Ar の尺度でなければ書き出しで記号を求める (値の等価には含めない)</summary>
+    internal static LjModel Assumed(LennardJonesScale scale) => new(new LjSpecies("Ar", scale)) { SymbolAssumed = true };
+
+    /// <summary>261218Cl 追加 (I78-D D557): 記号が仮定か (<see cref="Assumed"/>)</summary>
+    internal bool SymbolAssumed { get; private init; }
+
     /// <summary>261218Cl 追加</summary>
     public bool Equals(LjModel? other) => other is not null && species.AsSpan().SequenceEqual(other.species)
         && Nullable.Equals(SigmaABOverrideA, other.SigmaABOverrideA) && Nullable.Equals(EpsilonABOverrideEv, other.EpsilonABOverrideEv);

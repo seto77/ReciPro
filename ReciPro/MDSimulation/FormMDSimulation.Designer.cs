@@ -44,6 +44,7 @@
             buttonSave = new System.Windows.Forms.Button();
             buttonCancelSave = new System.Windows.Forms.Button();
             buttonOpen = new System.Windows.Forms.Button(); // 261218Cl 追加 (V3b)
+            buttonSetup = new System.Windows.Forms.Button(); // 261218Cl 追加 (E5)
             labelSave = new System.Windows.Forms.Label();
             labelPlan = new System.Windows.Forms.Label();
             labelStatus = new System.Windows.Forms.Label();
@@ -76,6 +77,7 @@
             flowLayoutPanelButtons.Controls.Add(comboBoxStride);
             flowLayoutPanelButtons.Controls.Add(buttonSave);
             flowLayoutPanelButtons.Controls.Add(buttonOpen); // 261218Cl 追加 (V3b)
+            flowLayoutPanelButtons.Controls.Add(buttonSetup); // 261218Cl 追加 (E5)
             flowLayoutPanelButtons.Controls.Add(buttonCancelSave);
             flowLayoutPanelButtons.Controls.Add(labelSave);
             flowLayoutPanelButtons.Dock = System.Windows.Forms.DockStyle.Top;
@@ -241,6 +243,15 @@
             buttonOpen.UseVisualStyleBackColor = true;
             buttonOpen.Click += buttonOpen_Click;
             //
+            // buttonSetup (261218Cl 追加 E5: 元素・構造・単位胞の数を選ぶ窓。決めると実験を作り直す)
+            //
+            buttonSetup.AutoSize = true;
+            buttonSetup.Name = "buttonSetup";
+            buttonSetup.TabIndex = 18;
+            buttonSetup.Text = "Setup...";
+            buttonSetup.UseVisualStyleBackColor = true;
+            buttonSetup.Click += buttonSetup_Click;
+            //
             // buttonCancelSave (261218Cl 追加 V3a。261218Cl 変更 V3b: 読み込みの取り消しにも使う。文言は窓が替える)
             //
             buttonCancelSave.AutoSize = true;
@@ -377,6 +388,7 @@
         private System.Windows.Forms.Button buttonCancelSave; // 261218Cl 追加 (V3a)
         private System.Windows.Forms.Label labelSave; // 261218Cl 追加 (V3a)
         private System.Windows.Forms.Button buttonOpen; // 261218Cl 追加 (V3b)
+        private System.Windows.Forms.Button buttonSetup; // 261218Cl 追加 (E5)
         private System.Windows.Forms.Label labelPlan;
         private System.Windows.Forms.Label labelStatus;
         private System.Windows.Forms.Label labelValues;

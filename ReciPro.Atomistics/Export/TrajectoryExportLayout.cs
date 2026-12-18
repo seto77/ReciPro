@@ -98,6 +98,18 @@ internal sealed class TrajectoryExportLayout
             symbols = [.. Enumerable.Range(0, model.Count).Select(k => model.SpeciesAt(k).Symbol)];
             speciesByAtom = source.Plan.Build().Species;
         }
+        // 261218Cl 変更 (I78-D D557): 明示した模型は記号が正本 (別の記号は拒む)。旧い尺度だけの入口 (記号は仮定) は従来どおり、Ar の尺度以外で記号を求める
+        //else if (species is null)
+        //{
+        //    if (scale != argon) throw new ArgumentException("The element symbol must be given for a Lennard-Jones scale other than argon.", nameof(species));
+        //    species = "Ar";
+        //}
+        else if (!model.SymbolAssumed)
+        {
+            if (species is not null && species != model.SpeciesAt(0).Symbol)
+                throw new ArgumentException($"The model gives the element {model.SpeciesAt(0).Symbol}; '{species}' cannot replace it.", nameof(species));
+            species = model.SpeciesAt(0).Symbol;
+        }
         else if (species is null)
         {
             if (scale != argon) throw new ArgumentException("The element symbol must be given for a Lennard-Jones scale other than argon.", nameof(species));
