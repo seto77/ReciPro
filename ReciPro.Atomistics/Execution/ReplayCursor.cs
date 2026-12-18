@@ -57,12 +57,14 @@ internal sealed class ReplayCursor
         var elapsed = ElapsedPs(now);
         var last = timeline.Count - 1;
         var lastStep = timeline.StepAt(last);
-        if (Mode == ReplayMode.Playing && elapsed >= timeline.ElapsedPs(anchorStep, lastStep))
+        //if (Mode == ReplayMode.Playing && elapsed >= timeline.ElapsedPs(anchorStep, lastStep)) // 261218Cl 変更前 (V3b、I69-D D473: 時計は飛ばす範囲を除いた時刻)
+        if (Mode == ReplayMode.Playing && elapsed >= timeline.ElapsedPs(anchorStep, lastStep, play: true))
         {
             (Mode, anchorStep, anchorPs) = (ReplayMode.Paused, lastStep, 0); // 終わりで止める (超過の時間を持ち越さない。P330)
             return last;
         }
-        var index = timeline.IndexAtTime(anchorStep, elapsed);
+        //var index = timeline.IndexAtTime(anchorStep, elapsed); // 261218Cl 変更前 (V3b)
+        var index = timeline.IndexAtTime(anchorStep, elapsed, play: true);
         return index < 0 ? 0 : index; // 基準が最初の配置より前 (歩 0 の無い表) なら最初の配置
     }
 

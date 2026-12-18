@@ -37,7 +37,9 @@ internal partial class FormMDViewer : FormBase
     readonly Sphere[] spheres;
     readonly Lines[] frameEdges = new Lines[12], lowFrameEdges = new Lines[12];
     readonly Lines[] ellipses = new Lines[6]; // 261217Cl 追加 (V1b): A の 3 本・B の 3 本
-    readonly double initialEdgeA;
+    //readonly double initialEdgeA; // 261218Cl 変更前 (V3b: 開いたファイルのセルに合わせて替える)
+    double initialEdgeA;
+    int activeAtoms; // 261218Cl 追加 (V3b、I69-D D467): 表示している原子の数 (先頭から。残りの球は描かず、当たり判定もしない)
     readonly Material plain = new(Color.FromArgb(150, 175, 210).ToArgb()), atomA = new(Color.FromArgb(230, 120, 40).ToArgb()), atomB = new(Color.FromArgb(150, 70, 190).ToArgb()); // 261217Cl 追加 (V1b)
     GLControlAlpha? gl;
     bool glFailed, sceneBuilt;
@@ -58,6 +60,7 @@ internal partial class FormMDViewer : FormBase
         //var plain = new Material(Color.FromArgb(150, 175, 210).ToArgb()); // 261217Cl 変更前 (V1b: フィールドへ)
         //var marked = new Material(Color.FromArgb(230, 120, 40).ToArgb());
         spheres = new Sphere[atomCount];
+        activeAtoms = atomCount; // 261218Cl 追加 (V3b)
         var probe = new Vector3d(1, 2, 3);
         for (var i = 0; i < atomCount; i++)
         {
@@ -140,7 +143,9 @@ internal partial class FormMDViewer : FormBase
     }
 
     /// <summary>261218Cl 追加 (V2): 再生の欄の状態 (操作できるか・表示の状態・配置の数・表示している配置の番号・加熱の直前へ行けるか)</summary>
-    public readonly record struct ReplayBarState(bool Enabled, ReplayMode Mode, int Count, int Index, bool CanBeforeHeating);
+    /// 261218Cl 追加 (V3b、I69-D D463): LiveAvailable = Live へ戻れるか (保存したファイルには Live が無い)
+    //public readonly record struct ReplayBarState(bool Enabled, ReplayMode Mode, int Count, int Index, bool CanBeforeHeating); // 261218Cl 変更前 (V3b)
+    public readonly record struct ReplayBarState(bool Enabled, ReplayMode Mode, int Count, int Index, bool CanBeforeHeating, bool LiveAvailable = true);
 
     /// <summary>261218Cl 追加 (V2、D379): 再生の欄を状態に合わせる (0・1 枚では止める。ドラッグの間はトラックバーの最大値と値を替えない)</summary>
     public void UpdateReplayBar(ReplayBarState s)
@@ -151,7 +156,8 @@ internal partial class FormMDViewer : FormBase
         buttonPrevFrame.Enabled = on && s.Index > 0;
         buttonNextFrame.Enabled = on && s.Mode != ReplayMode.Live && s.Index < s.Count - 1;
         buttonBeforeHeating.Enabled = on && s.CanBeforeHeating;
-        buttonLive.Enabled = s.Mode != ReplayMode.Live;
+        //buttonLive.Enabled = s.Mode != ReplayMode.Live; // 261218Cl 変更前 (V3b)
+        buttonLive.Enabled = s.LiveAvailable && s.Mode != ReplayMode.Live;
         trackBarReplay.Enabled = on;
         if (trackDragging) return;
         trackBarReplay.Maximum = Math.Max(1, s.Count - 1); // 範囲 0〜0 にしない (D379)
@@ -251,10 +257,12 @@ internal partial class FormMDViewer : FormBase
         SetSphere(spheres[selectedA], atomA, BallRadius(ellipsoidA));
         SetSphere(spheres[selectedB], atomB, BallRadius(ellipsoidB));
         (markedA, markedB) = (selectedA, selectedB);
-        for (var i = 0; i < spheres.Length; i++)
+        //for (var i = 0; i < spheres.Length; i++) // 261218Cl 変更前 (V3b)
+        for (var i = 0; i < activeAtoms; i++) // 261218Cl 変更 (V3b、D467): 表示している原子だけ (位置の配列は先頭の activeAtoms 個)
         {
             var o = new Vector3d(x[i], y[i], z[i]) - centre;
             var s = spheres[i];
+            s.Rendered = true; // 261218Cl 追加 (I70-D D477): 表示の失敗で隠した球を戻す
             s.ObjectMatrix.Row3 = new Vector4((float)o.X, (float)o.Y, (float)o.Z, 1);
             s.Origin = o;
             s.CircumscribedSphereCenter = new Vector4d(o, 1);
@@ -267,7 +275,7 @@ internal partial class FormMDViewer : FormBase
             corner = Math.Max(corner, 0.5 * new Vector3d(a.X + sa * b.X + sb * c.X, a.Y + sa * b.Y + sb * c.Y, a.Z + sa * b.Z + sb * c.Z).Length);
         outerRadiusA = corner; // 261217Cl 追加 (V1b)
         foreach (var line in frameEdges)
-            (line.ObjectMatrix, line.CircumscribedSphereCenter, line.CircumscribedSphereRadius) = (frame, new Vector4d(0, 0, 0, 1), corner);
+            (line.Rendered, line.ObjectMatrix, line.CircumscribedSphereCenter, line.CircumscribedSphereRadius) = (true, frame, new Vector4d(0, 0, 0, 1), corner); // 261218Cl 変更 (I70-D D477): 隠した枠を戻す
         var showLow = lowEdgeA is > 0;
         var edge = (float)(lowEdgeA ?? 0);
         foreach (var line in lowFrameEdges)
@@ -315,6 +323,38 @@ internal partial class FormMDViewer : FormBase
         }
     }
 
+    /// <summary>261218Cl 追加 (V3b、I69-D D466・D467): 表示元を替えた (保存したファイルを開いた・閉じた)。先頭の atomCount 個の球だけを描き (残りは Rendered = false)、
+    /// 視野を超格子の一辺 edgeA に合わせて Fit し直す。新しい表示元を最初に描くまで、当たり判定と画像の取得を止める (前の配置が GL に残っているため)。
+    /// 261218Cl 変更 (I70-D D482・I71-D D489): すべて隠してから Fit するので、描いても空の絵 (古い配置・枠・楕円体を出さない。最初に配置を描くのは次の UpdateScene)。
+    /// 261218Cl 追加 (I70-D D477): blank なら球・枠・楕円体をすべて隠して空の絵を描く (配置を計算できなかったとき。視野は替えない)</summary>
+    //public void ResetScene(double edgeA, int atomCount) // 261218Cl 変更前 (I70)
+    public void ResetScene(double edgeA, int atomCount, bool blank = false)
+    {
+        if (atomCount < 2 || atomCount > spheres.Length) throw new ArgumentOutOfRangeException(nameof(atomCount), atomCount, $"The viewer shows 2 to {spheres.Length} atoms.");
+        (initialEdgeA, activeAtoms, sceneDrawn) = (edgeA, atomCount, false);
+        //for (var i = 0; i < spheres.Length; i++) spheres[i].Rendered = i < atomCount; // 261218Cl 変更前 (I70)
+        // 261218Cl 変更 (I71-D D487・D489): 球・枠・低温の枠・楕円体をいったんすべて隠す (次の UpdateScene が要るものを戻す)。
+        // こうすれば Fit の描画や、次の UpdateScene までの Paint・Resize の描画も空の絵で、古い配置は出ない (SkipRendering を退避しない)
+        foreach (var s in spheres) s.Rendered = false;
+        foreach (var line in (Lines[])[.. frameEdges, .. lowFrameEdges, .. ellipses]) line.Rendered = false;
+        UpdateTools();
+        if (!blank)
+        {
+            outerRadiusA = edgeA * Math.Sqrt(3) / 2;
+            buttonFit_Click(null, EventArgs.Empty); // 向き・中心・視野を戻す (GL の失敗は中で 3D の窓だけを無効にする)
+            return;
+        }
+        if (!CanRender) return;
+        try
+        {
+            gl!.Render();
+        }
+        catch (Exception ex)
+        {
+            DisableGL($"3D drawing failed: {ex.Message}"); // 空の絵の失敗も 3D の窓だけに閉じ込める (D356)
+        }
+    }
+
     /// <summary>261217Cl 追加 (V1b、I56-D D350・I56-P P311): 視野の幅 = 1.15 × 枠の外接球の直径 × max(1, 幅/高さ) (横長の窓でも短辺に収める)</summary>
     double FitWidth() => gl is { ClientSize: { Width: > 0, Height: > 0 } size } ? 2.3 * outerRadiusA * Math.Max(1, (double)size.Width / size.Height) : 2.3 * outerRadiusA;
 
@@ -356,7 +396,8 @@ internal partial class FormMDViewer : FormBase
         var m = gl.WorldMatrix * gl.ViewMatrix * gl.ProjMatrix; // 行ベクトルの規約: クリップ座標 = (x, y, z, 1)·World·View·Proj
         double[] matrix = [m.M11, m.M12, m.M13, m.M14, m.M21, m.M22, m.M23, m.M24, m.M31, m.M32, m.M33, m.M34, m.M41, m.M42, m.M43, m.M44];
         if (RayPick.Ray(matrix, click.X, click.Y) is not { } ray) return;
-        var n = spheres.Length;
+        //var n = spheres.Length; // 261218Cl 変更前 (V3b、D467: 描いていない球を拾わない)
+        var n = activeAtoms;
         var (x, y, z, r) = (new double[n], new double[n], new double[n], new double[n]);
         for (var i = 0; i < n; i++) (x[i], y[i], z[i], r[i]) = (spheres[i].Origin.X, spheres[i].Origin.Y, spheres[i].Origin.Z, spheres[i].Radius);
         var id = RayPick.Nearest(ray.Near, ray.Far, x, y, z, r);

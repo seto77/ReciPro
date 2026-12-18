@@ -35,9 +35,14 @@ internal sealed class ReplayTimeline
     readonly ConfigurationFrame? initial;
     readonly ConfigurationView[] views;
     readonly long[] starts;
+    readonly (long BaseStep, long ThroughStep)[] skipped; // 261218Cl 追加 (V3b、I69-D D473)
 
-    /// <summary>261218Cl 追加: 時間刻み (fs、正の有限)・歩 0 の配置 (null 可)・区間の順の窓 (null は空)・実験の識別と Snapshot の番号 (照合だけに使う)</summary>
-    public ReplayTimeline(double timeStepFs, ConfigurationFrame? initial, IReadOnlyList<ConfigurationView>? views, Guid runId = default, long snapshotNumber = 0)
+    /// <summary>261218Cl 追加: 時間刻み (fs、正の有限)・歩 0 の配置 (null 可)・区間の順の窓 (null は空)・実験の識別と Snapshot の番号 (照合だけに使う)。
+    /// 261218Cl 追加 (V3b、I69-D D473): skipped は自動再生の時計が飛ばす歩の範囲 (b, ThroughStep] (保存で選ばなかった区間。既定は無し)。
+    /// 範囲は b ≥ 0・b &lt; ThroughStep・互いに重ならない昇順で、保持した配置を含まないこと (外れたら ArgumentException)</summary>
+    //public ReplayTimeline(double timeStepFs, ConfigurationFrame? initial, IReadOnlyList<ConfigurationView>? views, Guid runId = default, long snapshotNumber = 0) // 261218Cl 変更前 (V3b)
+    public ReplayTimeline(double timeStepFs, ConfigurationFrame? initial, IReadOnlyList<ConfigurationView>? views, Guid runId = default, long snapshotNumber = 0,
+        IReadOnlyList<(long BaseStep, long ThroughStep)>? skipped = null)
     {
         if (!(double.IsFinite(timeStepFs) && timeStepFs > 0)) throw new ArgumentOutOfRangeException(nameof(timeStepFs), timeStepFs, "The time step must be positive and finite.");
         (TimeStepFs, this.initial, RunId, SnapshotNumber) = (timeStepFs, initial, runId, snapshotNumber);
@@ -80,6 +85,25 @@ internal sealed class ReplayTimeline
             next = checked(next + v.Count);
         }
         (Count, AtomCount) = (next, atoms);
+        // 261218Cl 追加 (V3b、I69-D D473): 飛ばす範囲は昇順で重ならず、保持した配置を含まない
+        this.skipped = skipped is null ? [] : [.. skipped];
+        var end = -1L;
+        foreach (var (b, through) in this.skipped)
+        {
+            if (b < 0 || through <= b || b < end) throw new ArgumentException($"The skipped steps ({b}, {through}] are empty or overlap the steps before {end}.", nameof(skipped));
+            var i = IndexAtOrBefore(through);
+            if (i >= 0 && StepAt(i) > b) throw new ArgumentException($"The skipped steps ({b}, {through}] hold the stored frame at step {StepAt(i)}.", nameof(skipped));
+            end = through;
+        }
+    }
+
+    /// <summary>261218Cl 追加 (V3b、I69-D D473): 飛ばす範囲を除いた歩 (自動再生の時計の位置。範囲が無ければ step そのもの)。歩の順を保つ</summary>
+    public long PlayStep(long step)
+    {
+        var removed = 0L;
+        foreach (var (b, through) in skipped)
+            if (step > b) removed += Math.Min(step, through) - b;
+        return step - removed;
     }
 
     /// <summary>261218Cl 追加: Snapshot の歩 0 の配置と配置の窓から (標本・結果も同じ Snapshot から読むこと。D370)</summary>
@@ -167,11 +191,15 @@ internal sealed class ReplayTimeline
     }
 
     /// <summary>261218Cl 追加 (P330): 基準の歩 anchorStep からの物理時間 (ps)。歩の差は long で取ってから時刻にする</summary>
-    public double ElapsedPs(long anchorStep, long step) => checked(step - anchorStep) * TimeStepFs / 1000;
+    //public double ElapsedPs(long anchorStep, long step) => checked(step - anchorStep) * TimeStepFs / 1000; // 261218Cl 変更前 (V3b)
+    /// 261218Cl 追加 (V3b、I69-D D473): play なら飛ばす範囲を除いた歩 (<see cref="PlayStep"/>) の差 (自動再生の時計だけが使う。グラフ・縦線は物理の時刻)
+    public double ElapsedPs(long anchorStep, long step, bool play = false) => (play ? checked(PlayStep(step) - PlayStep(anchorStep)) : checked(step - anchorStep)) * TimeStepFs / 1000;
 
     /// <summary>261218Cl 追加 (I59-P P330): 基準の歩から elapsedPs (ps、有限) 進んだ時点の、それ以前の最後の配置の番号 (無ければ −1)。
     /// 整数の歩を経由せず、配置の時刻 (Stepⱼ − anchorStep)·Δt/1000 を直接比べる (歩 250 のちょうどの時刻が 249.99999999999997 歩になり、1 つ前の配置を選ぶことを避ける)</summary>
-    public long IndexAtTime(long anchorStep, double elapsedPs)
+    /// 261218Cl 追加 (V3b): play なら飛ばす範囲を除いた時刻で (<see cref="ElapsedPs"/>)
+    //public long IndexAtTime(long anchorStep, double elapsedPs) // 261218Cl 変更前 (V3b)
+    public long IndexAtTime(long anchorStep, double elapsedPs, bool play = false)
     {
         if (!double.IsFinite(elapsedPs)) throw new ArgumentOutOfRangeException(nameof(elapsedPs), elapsedPs, "The elapsed time must be finite.");
         var (lo, hi) = (0L, Count - 1); // 時刻 ≤ elapsedPs の最後を二分探索
@@ -179,7 +207,8 @@ internal sealed class ReplayTimeline
         while (lo <= hi)
         {
             var mid = lo + (hi - lo) / 2;
-            if (ElapsedPs(anchorStep, StepAt(mid)) <= elapsedPs) (found, lo) = (mid, mid + 1);
+            //if (ElapsedPs(anchorStep, StepAt(mid)) <= elapsedPs) (found, lo) = (mid, mid + 1); // 261218Cl 変更前 (V3b)
+            if (ElapsedPs(anchorStep, StepAt(mid), play) <= elapsedPs) (found, lo) = (mid, mid + 1);
             else hi = mid - 1;
         }
         return found;

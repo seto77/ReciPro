@@ -73,11 +73,14 @@ public class SandboxSaveTests
                 {
                     var b = SandboxButtons.From(source, running, failed, false, file);
                     var idle = SandboxButtons.From(source, running, failed, false);
-                    Assert.Equal((idle.Start, idle.Pause, idle.Resume, idle.Heat, idle.Extend, idle.ExtendKind), (b.Start, b.Pause, b.Resume, b.Heat, b.Extend, b.ExtendKind));
+                    //Assert.Equal((idle.Start, idle.Pause, idle.Resume, idle.Heat, idle.Extend, idle.ExtendKind), (b.Start, b.Pause, b.Resume, b.Heat, b.Extend, b.ExtendKind)); // 261218Cl 変更前 (V3b)
+                    Assert.Equal((idle.Pause, idle.Resume, idle.Heat, idle.Extend, idle.ExtendKind), (b.Pause, b.Resume, b.Heat, b.Extend, b.ExtendKind));
+                    Assert.Equal(idle.Start && file == FileOperation.Idle, b.Start); // 261218Cl 追加 (V3b、I69-D D468): ファイルの操作の間は開始しない
                     Assert.Equal(idle.Reset && file == FileOperation.Idle, b.Reset);
                     Assert.Equal(source == SandboxSource.Experiment && file == FileOperation.Idle, b.Save);
                     Assert.Equal(file == FileOperation.Saving, b.CancelSave);
-                    Assert.Equal(source == SandboxSource.Ready, b.Stride);
+                    //Assert.Equal(source == SandboxSource.Ready, b.Stride); // 261218Cl 変更前 (V3b)
+                    Assert.Equal(source == SandboxSource.Ready && file == FileOperation.Idle, b.Stride);
                 }
         Assert.True(SandboxButtons.From(SandboxSource.Experiment, running, true, false).Save); // 表示が止まっても保存はできる
     }

@@ -193,6 +193,11 @@ public partial class TrajectoryExportTests
         Assert.Equal(5L, five.Step);
         Assert.Equal(BitConverter.DoubleToInt64Bits(five.LatticeConstantA), DoubleBits(w.GetProperty("meanLatticeConstantA")));
         Pair(bytes, json);
+
+        // 261218Cl 追加 (I70-D D483): 開いたときの説明は実行の失敗と、観測 (歩 10) が捕捉の上限 (歩 9) より先なことを示す
+        var text = ReciPro.Atomistics.Presentation.SandboxSaveText.Describe(Open(layout));
+        Assert.Contains(" (run failed).", text);
+        Assert.EndsWith("Frames were captured through step 9; the run was observed through step 10.", text);
     }
 
     /// <summary>I49-D §7: 同じ歩 10 の 2 回の延長 (27 → 38 → 49) と、要求して未確定の加熱 (歩 49、HeatingPending)。JSON の操作は受理の順に 3 件、加熱の確定は null。
@@ -1037,6 +1042,8 @@ public partial class TrajectoryExportTests
         var r7 = Assert.Single(document7.RootElement.GetProperty("results").EnumerateArray().ToArray());
         Assert.Equal((7L, true), (r7.GetProperty("throughStep").GetInt64(), r7.GetProperty("beyondCapture").GetBoolean()));
         Pair(bytes7, json7);
+        // 261218Cl 追加 (I71-D D492): 開いたときの説明は、歩 0 だけを写して実験は歩 7 まで観測したことを示す
+        Assert.EndsWith("Only the initial configuration was captured; the run was observed through step 7.", ReciPro.Atomistics.Presentation.SandboxSaveText.Describe(Open(layout7)));
     }
 
     /// <summary>I50-D D285: 読み手の上限の超過は ExceedsLimit (原子数・フレーム数・保持の総量・注釈の行の長さ・キーの数・原子の行の長さ・保持する注釈の量)、

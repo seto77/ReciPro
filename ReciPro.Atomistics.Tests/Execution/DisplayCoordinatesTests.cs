@@ -356,4 +356,24 @@ public class DisplayCoordinatesTests
         Close(7.3, continuous.X[0], 1e-6);
         Close(3.2, continuous.Y[0], 1e-6);
     }
+
+    /// <summary>261218Cl 追加 (I70-D D477・I71-D D490 の反例、保存した組を開く Controller の退避の前提): a = (1, 0, 0)・b = (0.25, 1, 0)・c = (0, 0, 4096) の極端なセルで、
+    /// FCC の 4 点の分率の z を 0.25・0.25・0.75・0.25 にする。重心を除いた z の変位が約 ±0.25 (≈ 1,024 Å) なので、格子点の近くは最小像の候補の上限で InvalidOperationException。
+    /// 同じ入力のセルへの折り返しは通る (選んだ対 #1–#2 は z の差 0)。z の差が 0.5 の対 #1–#3 は折り返しでも距離の探索が上限で失敗する (Controller は保存した対へ戻す)</summary>
+    [Fact]
+    public void ImageSearchLimit_FailsNearTheLatticePointsButNotFoldedIntoTheCell()
+    {
+        var cell = Cell.Create(Matrix3d.FromColumns(new(1, 0, 0), new(0.25, 1, 0), new(0, 0, 4096)));
+        Vec3d[] reference = [new(0, 0, 0), new(0.5, 0.5, 0), new(0.5, 0, 0.5), new(0, 0.5, 0.5)];
+        Vec3d[] fractional = [new(0, 0, 0.25), new(0.5, 0.5, 0.25), new(0.5, 0, 0.75), new(0, 0.5, 0.25)];
+        var r = fractional.Select(s => cell.ToCartesian(s)).ToArray();
+        var images = new Int3[4];
+        var d = new DisplayCoordinates(reference, [1.0, 1.0, 1.0, 1.0], 1, 0, 1);
+        Assert.Throws<InvalidOperationException>(() => Run(d, cell, r, images, 1, PeriodicDisplay.NearLatticePoint));
+        var folded = Run(d, cell, r, images, 1, PeriodicDisplay.InCell);
+        Assert.All(folded.X.Concat(folded.Y).Concat(folded.Z), v => Assert.True(double.IsFinite(v)));
+        Close(0.625, folded.Sample.SelectedDistanceA, 1e-9); // 最小像は分率 (−0.5, 0.5, 0) = (−0.375, 0.5, 0) Å
+        var far = new DisplayCoordinates(reference, [1.0, 1.0, 1.0, 1.0], 1, 0, 2);
+        Assert.Throws<InvalidOperationException>(() => Run(far, cell, r, images, 1, PeriodicDisplay.InCell));
+    }
 }

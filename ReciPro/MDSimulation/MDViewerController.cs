@@ -36,7 +36,12 @@ namespace ReciPro.MDSimulation;
 /// ・Live (Sandbox の数値) と 3D (描く配置と楕円体) は別の DisplayCoordinates と配列で計算する (CenteredDisplacement は最後の Compute の値なので、共有すると楕円体の中心がずれる。D375・P333)。
 /// ・表は Snapshot ごとに作り直し (<see cref="ReplayTimeline"/>)、位置は歩で保つ (間引きの後も)。標本・結果も表と同じ Snapshot から読む (D370〜D372)。
 /// ・歩・時刻・区間・目標温度・値・楕円体・グラフの縦線・画像の説明は、すべて表示した配置の歩にそろえる (P332)。楕円体はその配置の区間の、その歩を含む最新の確定版 (D382・P335)。
-/// ・加熱・延長の要求は、釦の保留と番号の追跡を分ける (I58-D D365・I59-D D387・P345)</summary>
+/// ・加熱・延長の要求は、釦の保留と番号の追跡を分ける (I58-D D365・I59-D D387・P345)
+/// 261218Cl 追加 (V3b、設計書 §8.15、codex2 I69-D D462〜D476): 保存した組 (run.extxyz と run.extxyz.json) を開いて同じ窓で再生する (表示元 File)。
+/// ・背景で照合しながら読み、表示の準備 (<see cref="SavedRun"/>) まで済ませてから、いまの実験を捨ててよいか確かめる (失敗・取り消し・確認の拒否では元の表示のまま。D465)。
+/// ・実験があれば停止を要求し、停止を確かめた後に切り替える (pendingFile)。交換は必ず replay.Clear → 後片付け → OpenFile の順 (D466)。
+/// ・File の計画・元素・原子数・時間刻み・観測の 2 原子はファイルの値 (Ne・256 原子も。3D の球は先頭の原子数だけ描く。D467)。File では Live に戻らない (D463)。
+/// ・「Close file」(Reset の釦) で標準の Ar の実験の表示 (Ready) に戻す (ファイルを開く前の選択も戻す)</summary>
 internal sealed class MDViewerController : IDisposable
 {
     readonly StandardHeatingPlan plan = new();
@@ -79,7 +84,15 @@ internal sealed class MDViewerController : IDisposable
     //bool requestHeld; // 261218Cl 追加 (D365): 加熱・延長の釦を止めているか // 261218Cl 変更前 (D364)
     //long trackedRequest; // 261218Cl 追加 (D365): 記録を探している加熱・延長の要求の番号 (0 = 無し)
     readonly RequestTracker requests = new(); // 261218Cl 追加 (D364、I65-D D437): 加熱・延長の要求の追跡 (釦の保留・番号・却下の記録)
-    readonly SaveOperation saving = new(); // 261218Cl 追加 (V3a、I62-D D411・D414): 保存の操作 (同時に 1 件)
+    readonly SaveOperation saving = new(); // 261218Cl 追加 (V3a、I62-D D411・D414): 保存の操作 (同時に 1 件)。261218Cl 変更 (V3b): 読み込みも
+    //SavedRun? file, pendingFile; // 261218Cl 追加 (V3b): 表示している保存の組と、実験の停止を待っている組 (D465) // 261218Cl 変更前 (I70)
+    SavedRun? file; // 261218Cl 追加 (V3b): 表示している保存の組
+    (SavedRun Run, DisplayCoordinates Display)? pendingFile; // 261218Cl 変更 (I70-D D478): 実験の停止を待っている組と、背景で用意した表示の座標 (pendingFile があれば stopping があり session は無い)
+    (int A, int B)? selectionBeforeFile; // 261218Cl 追加 (V3b): ファイルを開く前の選択 (閉じたら戻す。D467)
+    long sourceNumber; // 261218Cl 追加 (V3b、D466): 表示元の交換の番号 (読み込みの間に表示元が替わったら、読んだものを捨てる)
+    string fileNote = ""; // 261218Cl 追加 (V3b、D474): File の配置で格子点の近くの表示が使えなかったときの説明
+    bool fileFolded; // 261218Cl 追加 (I71-D D490): File の表示した配置を、格子点の近くの代わりにセルへ折り返して描いた (画像の説明)
+    string pairNote = ""; // 261218Cl 追加 (I72-D D495): 保存した対へ選択を戻した知らせ (次の選択・ファイルの交換・Close file まで残す)
     Form? closeAfterSave; // 261218Cl 追加 (V3a、D414): 保存の間に閉じるのを保留した主画面 (保存が終わったら閉じ直す)
     string saveProgress = ""; // 261218Cl 追加 (V3a): いま出している保存の進み具合
     IntervalResult? ellipsoidSource; // 261217Cl 追加 (V1b、D341): 楕円体の出典 (最新の統計の区間の確定した版)
@@ -120,6 +133,9 @@ internal sealed class MDViewerController : IDisposable
     /// <summary>261218Cl 追加 (V3a): ファイルの操作</summary>
     public FileOperation FileState => saving.State;
 
+    /// <summary>261218Cl 追加 (V3b、D469): ファイルの操作の種類 (取り消しの釦の文言)</summary>
+    public FileOperationKind FileKind => saving.Kind;
+
     /// <summary>261217Cl 追加: 表示の倍率 (表示だけ。物理量・標本・保存に影響しない)</summary>
     public double Magnification { get; private set; } = 2;
 
@@ -155,7 +171,17 @@ internal sealed class MDViewerController : IDisposable
     public SessionCommandRecord? RejectedRequest => requests.Rejected;
 
     /// <summary>261218Cl 追加 (D364、I65-D D438): 表示元 (Controller の実体から導く。session・stopping と別に替える状態を増やさない)</summary>
-    public SandboxSource Source => stopping is not null ? SandboxSource.Stopping : session is not null ? SandboxSource.Experiment : SandboxSource.Ready;
+    //public SandboxSource Source => stopping is not null ? SandboxSource.Stopping : session is not null ? SandboxSource.Experiment : SandboxSource.Ready; // 261218Cl 変更前 (V3b)
+    public SandboxSource Source => stopping is not null ? SandboxSource.Stopping : session is not null ? SandboxSource.Experiment : file is not null ? SandboxSource.File : SandboxSource.Ready;
+
+    /// <summary>261218Cl 追加 (V3b、D467): 表示している計画 (File ならファイルの計画、ほかは標準の Ar の実験)</summary>
+    public StandardHeatingPlan ShownPlan => file?.Plan ?? plan;
+
+    /// <summary>261218Cl 追加 (V3b): 表示している元素</summary>
+    public string ShownSpecies => file?.Manifest.Species ?? "Ar";
+
+    /// <summary>261218Cl 追加 (V3b): 表示している保存の組 (File でなければ null)</summary>
+    public SavedRun? ShownFile => file;
 
     /// <summary>261217Cl 追加 (V1b): 延長 1 回の歩数</summary>
     public long ExtensionSteps => plan.ExtensionSteps;
@@ -198,14 +224,23 @@ internal sealed class MDViewerController : IDisposable
     /// 261218Cl 変更 (V2、I59-D D381・I59-P P344・P336): 再生なら「replay of step N」・区間と間隔・その配置の値、緑の枠の出典 (版と歩) を添える</summary>
     string CaptionNow()
     {
-        var periodic = Periodic switch { PeriodicDisplay.InCell => "folded into the cell", PeriodicDisplay.Continuous => "continuous", _ => "near the lattice points" };
+        //var periodic = Periodic switch { PeriodicDisplay.InCell => "folded into the cell", PeriodicDisplay.Continuous => "continuous", _ => "near the lattice points" }; // 261218Cl 変更前 (I70)
+        // 261218Cl 変更 (I70-D D480): 保存した組で格子点の近くを諦めてセルへ折り返した配置は、実際に描いた形と理由を書く
+        var periodic = file is not null && fileFolded ? "folded into the cell (near the lattice points was not available for this frame)"
+            : Periodic switch { PeriodicDisplay.InCell => "folded into the cell", PeriodicDisplay.Continuous => "continuous", _ => "near the lattice points" };
         //var target = displayedTargetK is { } tk ? $", target T = {tk:F1} K" : ""; // 261218Cl 変更前 (I60-P P358: 画面と桁をそろえる)
         var target = displayedTargetK is { } tk ? $", target T = {tk:F2} K" : "";
         //var text = $"MD Sandbox (trial) · Ar (LJ) {plan.AtomCount} atoms · step {displayedStep:N0} (t = {displayedStep * plan.TimeStepFs / 1000:F2} ps{target}) · displacements ×{Magnification:0.#}, " // 261218Cl 変更前 (V2)
-        var what = displayedReplay ? $"replay of step {displayedStep:N0} (t = {displayedStep * plan.TimeStepFs / 1000:F2} ps{target}; {replayWhere})"
-            //: $"step {displayedStep:N0} (t = {displayedStep * plan.TimeStepFs / 1000:F2} ps{target})"; // 261218Cl 変更前 (I60-P P358)
-            : $"{(displayedStep == 0 ? "" : "live ")}step {displayedStep:N0} (t = {displayedStep * plan.TimeStepFs / 1000:F2} ps{target}; {replayWhere})"; // 歩 0 は開始の前の初期配置 (I61-D D399)
-        var text = $"MD Sandbox (trial) · Ar (LJ) {plan.AtomCount} atoms · {what} · displacements ×{Magnification:0.#}, "
+        // 261218Cl 変更前 (V3b、I69-D D467: 計画・元素・原子数・時間刻みは表示元の値)
+        //var what = displayedReplay ? $"replay of step {displayedStep:N0} (t = {displayedStep * plan.TimeStepFs / 1000:F2} ps{target}; {replayWhere})"
+        //    : $"{(displayedStep == 0 ? "" : "live ")}step {displayedStep:N0} (t = {displayedStep * plan.TimeStepFs / 1000:F2} ps{target}; {replayWhere})"; // 歩 0 は開始の前の初期配置 (I61-D D399)
+        //var text = $"MD Sandbox (trial) · Ar (LJ) {plan.AtomCount} atoms · {what} · displacements ×{Magnification:0.#}, "
+        var shown = ShownPlan;
+        var ps = displayedStep * shown.TimeStepFs / 1000;
+        var what = file is not null ? $"saved run {System.IO.Path.GetFileName(file.ExtxyzPath)}, step {displayedStep:N0} (t = {ps:F2} ps{target}; {replayWhere})"
+            : displayedReplay ? $"replay of step {displayedStep:N0} (t = {ps:F2} ps{target}; {replayWhere})"
+            : $"{(displayedStep == 0 ? "" : "live ")}step {displayedStep:N0} (t = {ps:F2} ps{target}; {replayWhere})"; // 歩 0 は開始の前の初期配置 (I61-D D399)
+        var text = $"MD Sandbox (trial) · {ShownSpecies} (LJ) {shown.AtomCount} atoms · {what} · displacements ×{Magnification:0.#}, "
             + $"{periodic}{(FollowCenterOfMass ? ", centre of mass followed" : "")} · A #{SelectedA + 1}, B #{SelectedB + 1}";
         if (displayedReplay) text += "\r\n" + replayValues;
         if (lowLatticeConstantA is not null && lowFrameNote.Length > 0) text += "\r\n" + lowFrameNote;
@@ -276,15 +311,20 @@ internal sealed class MDViewerController : IDisposable
     /// 一時停止中・開始の前でも、数値・色・楕円体を手元のフレームで描き直す。統計の対は替えない</summary>
     public void Select(int id, bool asB)
     {
-        if (disposed || stopping is not null || displayError is not null || id < 0 || id >= plan.AtomCount) return; // リセットの途中・表示の停止中は替えない (I57-P P314・D354)
+        //if (disposed || stopping is not null || displayError is not null || id < 0 || id >= plan.AtomCount) return; // リセットの途中・表示の停止中は替えない (I57-P P314・D354) // 261218Cl 変更前 (V3b)
+        if (disposed || stopping is not null || displayError is not null || id < 0 || id >= ShownPlan.AtomCount) return; // 261218Cl 変更 (V3b、D467): 表示元の原子数
         var (a, b) = (SelectedA, SelectedB);
         if (asB ? id == b : id == a) return;
         if (asB) (a, b) = id == a ? (b, a) : (a, id);
         else (a, b) = id == b ? (b, a) : (id, b);
         //display = DisplayCoordinates.ForPlan(plan, new ObservationPlan(plan.CellsPerEdge, pairA: a, pairB: b)); // 261218Cl 変更前 (V2: Live と 3D の両方)
-        var pair = new ObservationPlan(plan.CellsPerEdge, pairA: a, pairB: b);
-        (liveDisplay, sceneDisplay) = (DisplayCoordinates.ForPlan(plan, pair), DisplayCoordinates.ForPlan(plan, pair));
-        (SelectedA, SelectedB) = (a, b);
+        //var pair = new ObservationPlan(plan.CellsPerEdge, pairA: a, pairB: b); // 261218Cl 変更前 (V3b)
+        //(liveDisplay, sceneDisplay) = (DisplayCoordinates.ForPlan(plan, pair), DisplayCoordinates.ForPlan(plan, pair));
+        var shown = ShownPlan; // 261218Cl 変更 (V3b、D467): 3D は表示元の計画で。Live (標準の実験) の作業領域は File の間は替えない (閉じたときに作り直す)
+        sceneDisplay = DisplayCoordinates.ForPlan(shown, new ObservationPlan(shown.CellsPerEdge, pairA: a, pairB: b));
+        if (file is null) liveDisplay = DisplayCoordinates.ForPlan(plan, new ObservationPlan(plan.CellsPerEdge, pairA: a, pairB: b));
+        //(SelectedA, SelectedB) = (a, b); // 261218Cl 変更前 (I72)
+        (SelectedA, SelectedB, pairNote) = (a, b, ""); // 261218Cl 変更 (I72-D D495): 選び直したら戻した知らせを消す
         //(valuesDirty, sceneDirty) = (true, true); // 261218Cl 変更前 (V2)
         (valuesDirty, sceneDataDirty) = (true, true); // 3D の配置も作り直す (Live・再生とも)
         form.UpdatePlan();
@@ -310,7 +350,8 @@ internal sealed class MDViewerController : IDisposable
     /// 261217Cl 変更 (V1b): 統計の対はいまの選択 (実験の間は替えない)</summary>
     public void Start()
     {
-        if (disposed || session is not null || stopping is not null || displayError is not null) return;
+        //if (disposed || session is not null || stopping is not null || displayError is not null) return; // 261218Cl 変更前 (V3b)
+        if (disposed || session is not null || stopping is not null || displayError is not null || file is not null || saving.State != FileOperation.Idle) return; // 261218Cl 変更 (V3b、D468)
         //session = new MdSession(plan, observation: observation); // 261217Cl 変更前 (V1b)
         //statistics = new ObservationPlan(plan.CellsPerEdge, pairA: SelectedA, pairB: SelectedB); // 261218Cl 変更前 (V3a)
         statistics = new ObservationPlan(plan.CellsPerEdge, pairA: SelectedA, pairB: SelectedB, configurationStride: ConfigurationStride); // 保持の間隔は開始の時点で固定
@@ -366,13 +407,42 @@ internal sealed class MDViewerController : IDisposable
     {
         //if (stopping is not null) return; // 261218Cl 変更前 (V3a)
         if (stopping is not null || saving.State != FileOperation.Idle) return; // 261218Cl 変更 (V3a、D414): 保存の間はリセットしない
+        // 261218Cl 変更前 (I72)
+        //if (file is not null && session is null) // 261218Cl 追加 (V3b): File の Reset は「ファイルを閉じる」(表示の失敗も解除する)
+        //{
+        //    CloseFile();
+        //    return;
+        //}
+        //if (session is null)
+        //{
+        //    if (displayError is null) return;
+        //    displayError = null;
+        //    //(valuesDirty, sceneDirty, graphsDirty) = (true, true, true); // 261218Cl 変更前 (V2)
+        //    (valuesDirty, sceneDataDirty, graphsDirty) = (true, true, true);
+        //    form.ClearRun();
+        //    return;
+        //}
+        // 261218Cl 変更 (V3b・I71-D D488・I72-D D494): 実験が無ければ、File の「Close file」も表示の失敗の解除も同じ Ready への復旧 (CloseFile) で行う。
+        // CloseFile は Ar の状態からでも球の数・視野・計画・グラフを作り直すので、前の復旧が途中で失敗していても再試行で戻る。失敗はまた表示の失敗として示す
         if (session is null)
         {
-            if (displayError is null) return;
-            displayError = null;
-            //(valuesDirty, sceneDirty, graphsDirty) = (true, true, true); // 261218Cl 変更前 (V2)
-            (valuesDirty, sceneDataDirty, graphsDirty) = (true, true, true);
-            form.ClearRun();
+            if (file is null && displayError is null) return;
+            try
+            {
+                CloseFile();
+            }
+            catch (Exception ex)
+            {
+                displayError = ex;
+                try
+                {
+                    form.ShowError(ex);
+                }
+                catch (Exception f)
+                {
+                    Debug.WriteLine($"MD Sandbox: the failure could not be shown: {f}");
+                }
+            }
             return;
         }
         session.RequestStop();
@@ -584,6 +654,8 @@ internal sealed class MDViewerController : IDisposable
             if (stopping is not null)
             {
                 if (!stopping.Stop(TimeSpan.Zero)) return;
+                var next = pendingFile; // 261218Cl 追加 (I70-D D478): UI を呼ぶ前に取り出して空にする (後の例外で古い組が残り、別の実験の停止で開くことがない)
+                pendingFile = null;
                 stopping.Dispose();
                 stopping = null;
                 (lastSnapshot, pausedForHiddenAt, lowLatticeConstantA, displayedCell, displayError) = (-1, -1, null, null, null);
@@ -592,12 +664,42 @@ internal sealed class MDViewerController : IDisposable
                 (statistics, ellipsoidSource) = (null, null); // 統計の対・楕円体の出典・保留の要求を捨てる (選択は保つ)
                 requests.Clear();
                 replay.Clear(); // 再生を解除して表を捨てる (D376)
-                ApplyReplayChanges();
-                (valuesDirty, sceneDataDirty, graphsDirty) = (true, true, true);
-                form.ClearRun();
-                form.UpdatePlan();
+                // 261218Cl 変更前 (I70)
+                //ApplyReplayChanges();
+                //(valuesDirty, sceneDataDirty, graphsDirty) = (true, true, true);
+                //form.ClearRun();
+                //form.UpdatePlan();
+                //if (pendingFile is { } next) // 261218Cl 追加 (V3b、D465): 停止を確かめた後に、確認した組へ切り替える (1 回だけ)
+                //{
+                //    pendingFile = null;
+                //    ShowFile(next);
+                //}
+                // 261218Cl 変更 (I70-D D478): 確認した組があれば、Ready の表示を挟まずに切り替える (ShowFile が窓を作り直す)
+                if (next is { } n) ShowFile(n.Run, n.Display);
+                else
+                {
+                    ApplyReplayChanges();
+                    (valuesDirty, sceneDataDirty, graphsDirty) = (true, true, true);
+                    form.ClearRun();
+                    form.UpdatePlan();
+                }
             }
             if (displayError is not null) return; // 表示は止めたまま。停止の確認とリセットだけ続ける (D318)
+
+            if (file is { } shown && session is null) // 261218Cl 追加 (V3b、D463): 保存した組の再生 (Live に戻らない。時計・GL の可否は ReplayState.UpdateFile で)
+            {
+                replay.UpdateFile(Now(), viewer.GLUsable, viewer.CanRender);
+                ApplyReplayChanges();
+                if (sceneDataDirty) ComputeFileScene(shown);
+                if (graphsDirty)
+                {
+                    graphsDirty = false;
+                    form.ShowFile(shown);
+                }
+                if (replayBarDirty) UpdateReplayBar(null);
+                DrawScene();
+                return;
+            }
 
             if (session is null)
             {
@@ -858,12 +960,14 @@ internal sealed class MDViewerController : IDisposable
         var f = entry.Frame;
         var n = f.AtomCount;
         if (n != plan.AtomCount) throw new InvalidOperationException($"The stored frame has {n} atoms, not {plan.AtomCount}.");
-        var r = f.PositionsA;
-        var im = f.Images;
-        for (var i = 0; i < n; i++)
-            (rx[i], ry[i], rz[i], rix[i], riy[i], riz[i]) = (r[3 * i], r[3 * i + 1], r[3 * i + 2], im[3 * i], im[3 * i + 1], im[3 * i + 2]);
-        var cell = Cell.Create(f.H);
-        var sample = sceneDisplay.Compute(f.Step, cell, rx, ry, rz, rix, riy, riz, Magnification, px, py, pz, Periodic, FollowCenterOfMass);
+        // 261218Cl 変更前 (V3b: File と共用するため PlaceFrame へ移した。中身は同じ)
+        //var r = f.PositionsA;
+        //var im = f.Images;
+        //for (var i = 0; i < n; i++)
+        //    (rx[i], ry[i], rz[i], rix[i], riy[i], riz[i]) = (r[3 * i], r[3 * i + 1], r[3 * i + 2], im[3 * i], im[3 * i + 1], im[3 * i + 2]);
+        //var cell = Cell.Create(f.H);
+        //var sample = sceneDisplay.Compute(f.Step, cell, rx, ry, rz, rix, riy, riz, Magnification, px, py, pz, Periodic, FollowCenterOfMass);
+        var cell = PlaceFrame(f, Periodic, out var sample);
         var target = entry.Segment switch
         {
             RunSegment.LowEquilibration or RunSegment.LowStatistics => plan.LowTemperatureK,
@@ -909,6 +1013,138 @@ internal sealed class MDViewerController : IDisposable
         form.SetReplayNote($"3D replay {state.ToLowerInvariant()} at step {f.Step:N0} (t = {f.Step * plan.TimeStepFs / 1000:F2} ps). The values above and the buttons act on the live run.");
     }
 
+    /// <summary>261218Cl 追加 (V3b、ComputeReplayScene から移した): 保持した配置を作業の配列へ並べ替え、3D の表示の位置 (先頭の原子数) と構造の標本を求める (原子数は 500 まで。D467)</summary>
+    Cell PlaceFrame(ConfigurationFrame f, PeriodicDisplay periodic, out StructuralSample sample)
+    {
+        var n = f.AtomCount;
+        var r = f.PositionsA;
+        var im = f.Images;
+        for (var i = 0; i < n; i++)
+            (rx[i], ry[i], rz[i], rix[i], riy[i], riz[i]) = (r[3 * i], r[3 * i + 1], r[3 * i + 2], im[3 * i], im[3 * i + 1], im[3 * i + 2]);
+        var cell = Cell.Create(f.H);
+        sample = sceneDisplay.Compute(f.Step, cell, rx.AsSpan(0, n), ry.AsSpan(0, n), rz.AsSpan(0, n), rix.AsSpan(0, n), riy.AsSpan(0, n), riz.AsSpan(0, n), Magnification,
+            px.AsSpan(0, n), py.AsSpan(0, n), pz.AsSpan(0, n), periodic, FollowCenterOfMass);
+        return cell;
+    }
+
+    /// <summary>261218Cl 追加 (V3b、I69-D D467・D471・D474): 保存した組の表示する配置から 3D の配置・数値・説明・縦線を作る (計画・時間刻み・目標・nc はファイルの値。
+    /// 楕円体・緑の枠は無い)。格子点の近くの表示が大きな像で使えない配置は、セルへ折り返して理由を添える (D474)。失敗は一時停止して理由を出す (Live に戻らない)</summary>
+    void ComputeFileScene(SavedRun run)
+    {
+        try
+        {
+            var t = run.Timeline;
+            var entry = t[replay.Index];
+            var f = entry.Frame;
+            var shown = run.Plan;
+            var ps = shown.TimeStepFs / 1000;
+            // 261218Cl 変更前 (V3b)
+            //Cell cell;
+            //StructuralSample sample;
+            //fileNote = "";
+            //try
+            //{
+            //    cell = PlaceFrame(f, Periodic, out sample);
+            //}
+            //catch (ArgumentException) when (Periodic == PeriodicDisplay.NearLatticePoint)
+            //{
+            //    cell = PlaceFrame(f, PeriodicDisplay.InCell, out sample);
+            //    fileNote = "\r\nNear the lattice points is not available for this frame (very large image counts); shown folded into the cell.";
+            //}
+            // 261218Cl 変更 (I70-D D477・I71-D D490): 像の探索の失敗 (大きな相対像の ArgumentException・候補の上限の InvalidOperationException) は、配置の位置 (格子点の近く) と
+            // 選んだ 2 原子の距離の両方で起こる。格子点の近く → セルへの折り返し → 保存した対へ戻す、の順に試す (選択を戻せないまま空の絵にしない)
+            var attempts = new System.Collections.Generic.List<(PeriodicDisplay Periodic, bool SavedPair)> { (Periodic, false) };
+            if (Periodic == PeriodicDisplay.NearLatticePoint) attempts.Add((PeriodicDisplay.InCell, false));
+            var savedPair = (run.Observation.PairA, run.Observation.PairB);
+            if ((SelectedA, SelectedB) != savedPair)
+            {
+                attempts.Add((Periodic, true));
+                if (Periodic == PeriodicDisplay.NearLatticePoint) attempts.Add((PeriodicDisplay.InCell, true));
+            }
+            (Cell? cell, StructuralSample sample, Exception? failure) = (null, default, null);
+            (fileNote, fileFolded) = (pairNote, false);
+            foreach (var (periodic, toSaved) in attempts)
+            {
+                if (toSaved && (SelectedA, SelectedB) != savedPair)
+                {
+                    sceneDisplay = DisplayCoordinates.ForPlan(shown, new ObservationPlan(shown.CellsPerEdge, pairA: savedPair.PairA, pairB: savedPair.PairB));
+                    (SelectedA, SelectedB) = savedPair;
+                    form.UpdatePlan();
+                    pairNote = $"\r\nThe selected pair could not be measured at frame {replay.Index + 1:N0} (the image search failed); the pair saved in the file (#{savedPair.PairA + 1}–#{savedPair.PairB + 1}) is selected again.";
+                    fileNote = pairNote;
+                }
+                try
+                {
+                    cell = PlaceFrame(f, periodic, out sample);
+                }
+                catch (Exception e) when (e is ArgumentException or InvalidOperationException)
+                {
+                    failure = e;
+                    continue;
+                }
+                if (periodic != Periodic)
+                {
+                    fileFolded = true;
+                    fileNote += "\r\nNear the lattice points is not available for this frame (the image search failed); shown folded into the cell.";
+                }
+                break;
+            }
+            if (cell is null) throw failure!;
+            var target = entry.Segment switch
+            {
+                RunSegment.LowEquilibration or RunSegment.LowStatistics => shown.LowTemperatureK,
+                RunSegment.HighEquilibration or RunSegment.HighStatistics => shown.HighTemperatureK,
+                _ => (double?)null,
+            };
+            (displayedCell, displayedStep, displayedTargetK, displayedReplay) = (cell, f.Step, target, true);
+            replayWhere = entry.Segment is null ? "initial configuration" : $"{SegmentName(entry.Segment)}, stored every {entry.Stride} steps";
+            UpdateEllipsoids(cell, null, "Ellipsoids: not shown for a saved run (the file holds no interval results).", replay: true);
+            var v = run.Values[(int)replay.Index];
+            var thermo = v.Thermodynamics is { } th
+                ? $"T = {th.TemperatureK:F1} K · P = {(th.PressureEvPerA3 is { } p ? $"{p * MPa:F1} MPa" : "—")} · K/N = {th.KineticEv / t.AtomCount * 1000:F2} meV · U/N = {th.PotentialEv / t.AtomCount * 1000:F2} meV · "
+                : "T, P: not saved at this step · ";
+            replayValues = $"{thermo}a = {v.LatticeConstantA:F4} Å · RMS = {Math.Sqrt(sample.MeanSquaredDisplacementA2):F3} Å · A #{SelectedA + 1}–B #{SelectedB + 1} = {sample.SelectedDistanceA:F3} Å (at this step)";
+            var state = replay.Mode == ReplayMode.Playing ? "Playing" : "Paused";
+            var targetText = target is { } tk ? $" · target {tk:F2} K" : "";
+            var spacing = entry.Segment is null ? "Initial configuration (static FCC)."
+                : entry.Stride == entry.InitialStride
+                    ? $"Stored every {entry.Stride} steps ({entry.Stride * ps:F3} ps): snapshots only; fast vibrations may appear slower or irregular."
+                    : $"Thinned to every {entry.Stride} steps ({entry.Stride * ps:F3} ps): fast vibrations may be aliased.";
+            var where = $"step {f.Step:N0} · t = {f.Step * ps:F2} ps{targetText} · frame {replay.Index + 1:N0} of {t.Count:N0}";
+            sceneLabel = $"SAVED RUN · {state} · {SegmentName(entry.Segment)} · {where}\r\n" + replayValues + "\r\n" + spacing + fileNote
+                + (replay.Note.Length > 0 ? "\r\n" + replay.Note : "") + (replay.Error.Length > 0 ? "\r\n" + replay.Error : "");
+            form.ShowFileValues($"Saved run ({System.IO.Path.GetFileName(run.ExtxyzPath)}) — {SegmentName(entry.Segment)} · {where}\r\n{replayValues}");
+            form.SetReplayMarker(f.Step * ps); // 縦線は表示した配置の時刻 (D380・P332)
+            form.SetReplayNote(replay.Error);
+        }
+        catch (Exception ex)
+        {
+            //replay.Stop($"The saved run could not be shown at this frame: {ex.Message}"); // File では一時停止して理由を出す (D463) // 261218Cl 変更前 (I70)
+            //ApplyReplayChanges();
+            //sceneLabel = replay.Error;
+            // 261218Cl 変更 (I70-D D477): 途中まで書いた位置・前の歩の配置を描かない (3D は空にして当たり判定・画像を止める)。失敗した歩と理由を両方の窓に出し、縦線はその歩へ
+            var index = replay.Index;
+            var step = run.Timeline.StepAt(index);
+            var ps = run.Plan.TimeStepFs / 1000;
+            replay.Stop($"The saved run could not be shown at frame {index + 1:N0} (step {step:N0}): {ex.Message}"); // File では一時停止して理由を出す (D463)
+            displayedCell = null;
+            sceneLabel = $"SAVED RUN · Paused · step {step:N0} · t = {step * ps:F2} ps · frame {index + 1:N0} of {run.Timeline.Count:N0}\r\n" + replay.Error;
+            try
+            {
+                viewer.ResetScene(run.Plan.LatticeConstantA * run.Plan.CellsPerEdge, run.Timeline.AtomCount, blank: true);
+                viewer.ShowInfo("");
+                viewer.ShowReplayText(sceneLabel);
+                form.ShowFileValues($"Saved run ({System.IO.Path.GetFileName(run.ExtxyzPath)}) — step {step:N0} · t = {step * ps:F2} ps · frame {index + 1:N0} of {run.Timeline.Count:N0}\r\n{replay.Error}");
+                form.SetReplayMarker(step * ps);
+            }
+            finally
+            {
+                ApplyReplayChanges();
+            }
+        }
+        (sceneDataDirty, sceneDirty) = (false, true); // 失敗でも作り直しを繰り返さない
+    }
+
     /// <summary>261218Cl 追加 (I60-P P354): 緑の枠の出典の行 (3D の窓にも。枠を描くときだけ、楕円体の表示に依らない)</summary>
     string GreenFrameLine() => lowLatticeConstantA is not null && lowFrameNote.Length > 0 ? "\r\n" + lowFrameNote : "";
 
@@ -937,9 +1173,13 @@ internal sealed class MDViewerController : IDisposable
             var enabled = t is not null && count >= 2 && viewer.GLUsable && !Resetting;
             //var index = cursor.Mode == ReplayMode.Live ? count - 1 : replayIndex; // 261218Cl 変更前 (D364)
             var index = replay.Mode == ReplayMode.Live ? count - 1 : replay.Index;
-            var heat = snapshot?.Progress?.HeatAppliedAtStep is { } h && t is not null && t.IndexAtOrBefore(h - 1) >= 0;
+            //var heat = snapshot?.Progress?.HeatAppliedAtStep is { } h && t is not null && t.IndexAtOrBefore(h - 1) >= 0; // 261218Cl 変更前 (V3b)
+            var heat = file is not null ? file.BeforeHeatingIndex is not null // 261218Cl 変更 (V3b、D470): ファイルは加熱の前後に低温・高温の配置があるときだけ
+                : snapshot?.Progress?.HeatAppliedAtStep is { } h && t is not null && t.IndexAtOrBefore(h - 1) >= 0;
             //viewer.UpdateReplayBar(new FormMDViewer.ReplayBarState(enabled, cursor.Mode, (int)Math.Min(int.MaxValue, count), (int)Math.Clamp(index, 0, int.MaxValue), enabled && heat)); // 261218Cl 変更前 (D364)
-            viewer.UpdateReplayBar(new FormMDViewer.ReplayBarState(enabled, replay.Mode, (int)Math.Min(int.MaxValue, count), (int)Math.Clamp(index, 0, int.MaxValue), enabled && heat));
+            //viewer.UpdateReplayBar(new FormMDViewer.ReplayBarState(enabled, replay.Mode, (int)Math.Min(int.MaxValue, count), (int)Math.Clamp(index, 0, int.MaxValue), enabled && heat)); // 261218Cl 変更前 (V3b)
+            viewer.UpdateReplayBar(new FormMDViewer.ReplayBarState(enabled, replay.Mode, (int)Math.Min(int.MaxValue, count), (int)Math.Clamp(index, 0, int.MaxValue), enabled && heat,
+                LiveAvailable: file is null)); // File には Live が無い (D463)
         }
         catch (Exception ex)
         {
@@ -1158,36 +1398,242 @@ internal sealed class MDViewerController : IDisposable
             {
                 Debug.WriteLine($"MD Sandbox: the buttons could not be refreshed after saving: {e}");
             }
-            var owner = closeAfterSave;
-            if (close)
-            {
-                closeAfterSave = null;
-                if (owner is { IsDisposed: false, Disposing: false, IsHandleCreated: true })
-                {
-                    try
-                    {
-                        owner.BeginInvoke(() =>
-                        {
-                            try
-                            {
-                                if (!owner.IsDisposed) owner.Close(); // 予約の後に閉じられていたら何もしない (I68-D D459)
-                            }
-                            catch (Exception e)
-                            {
-                                Debug.WriteLine($"MD Sandbox: the main window could not be closed after saving: {e}");
-                            }
-                        });
-                    }
-                    catch (Exception e)
-                    {
-                        Debug.WriteLine($"MD Sandbox: the main window could not be closed after saving: {e}");
-                    }
-                }
-            }
+            // 261218Cl 変更前 (V3b: 読み込みと共用するため CloseHeldOwner へ移した。中身は同じ)
+            //var owner = closeAfterSave;
+            //if (close)
+            //{
+            //    closeAfterSave = null;
+            //    if (owner is { IsDisposed: false, Disposing: false, IsHandleCreated: true })
+            //    {
+            //        try
+            //        {
+            //            owner.BeginInvoke(() =>
+            //            {
+            //                try
+            //                {
+            //                    if (!owner.IsDisposed) owner.Close(); // 予約の後に閉じられていたら何もしない (I68-D D459)
+            //                }
+            //                catch (Exception e)
+            //                {
+            //                    Debug.WriteLine($"MD Sandbox: the main window could not be closed after saving: {e}");
+            //                }
+            //            });
+            //        }
+            //        catch (Exception e)
+            //        {
+            //            Debug.WriteLine($"MD Sandbox: the main window could not be closed after saving: {e}");
+            //        }
+            //    }
+            //}
+            if (close) CloseHeldOwner();
         }
     }
 
-    /// <summary>261218Cl 追加 (V3a): 保存の取り消しを要求する (終わりは Save が示す)</summary>
+    /// <summary>261218Cl 追加 (V3b、SaveAsync から移した): 閉じるのを保留していた主画面を、次のメッセージで閉じ直す (予約の後に閉じられていたら何もしない。I68-D D459)</summary>
+    void CloseHeldOwner()
+    {
+        var owner = closeAfterSave;
+        closeAfterSave = null;
+        if (owner is not { IsDisposed: false, Disposing: false, IsHandleCreated: true }) return;
+        try
+        {
+            owner.BeginInvoke(() =>
+            {
+                try
+                {
+                    if (!owner.IsDisposed) owner.Close();
+                }
+                catch (Exception e)
+                {
+                    Debug.WriteLine($"MD Sandbox: the main window could not be closed after the file operation: {e}");
+                }
+            });
+        }
+        catch (Exception e)
+        {
+            Debug.WriteLine($"MD Sandbox: the main window could not be closed after the file operation: {e}");
+        }
+    }
+
+    /// <summary>261218Cl 追加 (V3b、設計書 §8.15、codex2 I69-D D465・D468・D469・D475): 保存した組 (選んだ .extxyz と、同じ名前 + .json) を開く (同時に 1 件)。
+    /// 背景で照合しながら読み (<see cref="TrajectoryExportFiles.Load"/>)、再生の表とグラフの値 (<see cref="SavedRun"/>) まで用意する。その間、表示元はいまのまま。
+    /// 読めたら、実験があれば捨ててよいか確かめ、停止を要求して停止を確かめた後に切り替える (実験が無ければ直ちに)。
+    /// 失敗 (破損・組の不一致・未対応の版・上限・表示の上限・ファイルの不足)・取り消し (読み終えた後の取り消しも)・確認の拒否・読む間の表示元の交換では、元の表示のまま。
+    /// 主画面を閉じる操作は読む間だけ保留し、終わったら確かめずに閉じ直す。この Task は例外を出さない</summary>
+    public async Task OpenAsync()
+    {
+        if (disposed || stopping is not null || displayError is not null || !saving.TryChoose(FileOperationKind.Open)) return;
+        var close = false;
+        var number = sourceNumber;
+        try
+        {
+            string? path;
+            try
+            {
+                path = form.ChooseOpenPath();
+            }
+            catch (Exception e)
+            {
+                if (!disposed) form.ShowOpenOutcome($"Opening failed: {e.Message}");
+                return;
+            }
+            if (path is null || disposed) return;
+            var progress = new TrajectoryExportProgress();
+            var cancellation = saving.Begin(progress, 0);
+            (SavedRun? run, Exception? error) = (null, null);
+            DisplayCoordinates? display = null; // 261218Cl 追加 (I70-D D478): 3D の表示の座標も背景で用意する (確認の前に、UI に依らない準備を済ませる)
+            try // Begin の後は必ず 1 回 Finish (I68-D D457 と同じ)
+            {
+                //var task = Task.Run(() => SavedRun.Create(TrajectoryExportFiles.Load(path, path + ".json", cancellation: cancellation, progress: progress), cancellation, progress)); // 261218Cl 変更前 (I70)
+                var task = Task.Run(() =>
+                {
+                    var r = SavedRun.Create(TrajectoryExportFiles.Load(path, path + ".json", cancellation: cancellation, progress: progress), cancellation, progress);
+                    return (r, DisplayCoordinates.ForPlan(r.Plan, new ObservationPlan(r.Plan.CellsPerEdge, pairA: r.Observation.PairA, pairB: r.Observation.PairB)));
+                });
+                try
+                {
+                    form.RefreshButtons();
+                }
+                catch (Exception e)
+                {
+                    Debug.WriteLine($"MD Sandbox: the buttons could not be refreshed while opening: {e}");
+                }
+                //run = await task; // 261218Cl 変更前 (I70)
+                (run, display) = await task;
+            }
+            catch (Exception e)
+            {
+                error = e;
+            }
+            finally
+            {
+                close = saving.Finish(confirm: run is not null); // 取り消し・閉じる保留が無く読めたときだけ Confirming (D469)
+            }
+            if (disposed || form.IsDisposed || close) return; // 閉じる保留は結果を示さずに閉じ直す
+            if (saving.State != FileOperation.Confirming)
+            {
+                form.ShowOpenOutcome(SandboxSaveText.OpenFailure(error ?? new OperationCanceledException()));
+                return;
+            }
+            if (number != sourceNumber || stopping is not null || displayError is not null) // 読む間に表示元が替わった (D466)
+            {
+                form.ShowOpenOutcome("The display changed while the file was being read; the file was not opened. Open it again.");
+                return;
+            }
+            var confirmed = session; // 261218Cl 追加 (I70-D D478): 確認した実験 (確認の後にも表示元と実験が同じか確かめる)
+            if (session is not null && !form.ConfirmOpen(SandboxSaveText.Describe(run!, discardsRun: true))) return;
+            //if (disposed || form.IsDisposed || stopping is not null || displayError is not null) return; // 261218Cl 変更前 (I70)
+            if (disposed || form.IsDisposed || stopping is not null || displayError is not null || number != sourceNumber || !ReferenceEquals(session, confirmed)) return;
+            if (session is not null)
+            {
+                // 実験を止めてから切り替える (停止を確かめるまで待つ。D465・D468)
+                session.RequestStop();
+                //(stopping, session, pendingFile) = (session, null, run); // 261218Cl 変更前 (I70)
+                (stopping, session, pendingFile) = (session, null, (run!, display!));
+                requests.Clear();
+                replay.Clear();
+                ApplyReplayChanges();
+                form.ShowResetting();
+                return;
+            }
+            //ShowFile(run!); // 261218Cl 変更前 (I70)
+            ShowFile(run!, display!);
+        }
+        catch (Exception e)
+        {
+            Debug.WriteLine($"MD Sandbox: the file could not be opened: {e}");
+            try // 261218Cl 追加 (I70-D D478): 交換の失敗も利用者に知らせる (ShowFile は失敗すると Ready へ戻す)
+            {
+                if (!disposed && !form.IsDisposed) form.ShowOpenOutcome($"Opening failed: {e.Message}");
+            }
+            catch (Exception f)
+            {
+                Debug.WriteLine($"MD Sandbox: the failure could not be shown: {f}");
+            }
+        }
+        finally
+        {
+            saving.Abandon(); // 選んでいる間・確かめている間に抜けたときだけ Idle に戻す
+            try
+            {
+                if (!disposed && !form.IsDisposed) form.RefreshButtons();
+            }
+            catch (Exception e)
+            {
+                Debug.WriteLine($"MD Sandbox: the buttons could not be refreshed after opening: {e}");
+            }
+            if (close) CloseHeldOwner();
+        }
+    }
+
+    /// <summary>261218Cl 追加 (V3b、I69-D D466・D467): 表示元を保存した組へ替える (実験は無いこと)。再生を Clear して後片付けをしてから表を開き、
+    /// 選択をファイルの観測の 2 原子にし、3D の球の数と視野をファイルの超格子に合わせる (最初の描画まで当たり判定・画像を止める)。数値・グラフ・釦も作り直す。
+    /// 261218Cl 変更 (I70-D D478): 表示の座標 (display) は背景で用意したもの。先に表示元・再生・選択・作業の状態をそろえてから窓を作り直し、
+    /// 途中で失敗したら Ready (Close file と同じ) へ戻して投げ直す (file があるのに File の再生でない状態を残さない)</summary>
+    //void ShowFile(SavedRun run) // 261218Cl 変更前 (I70)
+    void ShowFile(SavedRun run, DisplayCoordinates display)
+    {
+        replay.Clear();
+        selectionBeforeFile ??= (SelectedA, SelectedB); // File から File へ替えても、最初の選択を戻す
+        (file, sourceNumber, sceneDisplay) = (run, sourceNumber + 1, display);
+        (SelectedA, SelectedB) = (run.Observation.PairA, run.Observation.PairB);
+        (lowLatticeConstantA, ellipsoidSource, displayedCell, statistics, lowFrameNote, fileNote, pairNote) = (null, null, null, null, "", "", "");
+        replay.OpenFile(run.Timeline, run.BeforeHeatingIndex);
+        (sceneDataDirty, graphsDirty, replayBarDirty, sceneDirty) = (true, true, true, true);
+        try
+        {
+            ApplyReplayChanges();
+            var shown = run.Plan;
+            viewer.ResetScene(shown.LatticeConstantA * shown.CellsPerEdge, run.Timeline.AtomCount);
+            form.ClearRun();
+            form.UpdatePlan();
+            form.RefreshButtons();
+        }
+        catch
+        {
+            try
+            {
+                CloseFile();
+            }
+            catch (Exception e)
+            {
+                Debug.WriteLine($"MD Sandbox: the display could not return to the experiment after a failed switch: {e}");
+            }
+            throw;
+        }
+    }
+
+    /// <summary>261218Cl 追加 (V3b): 「Close file」。標準の Ar の実験の初期の表示 (Ready) へ戻す (500 個の球・ファイルを開く前の選択・視野)。表示の失敗も解除する。
+    /// 261218Cl 変更 (I71-D D488): 作業領域を先に作り、表示元・再生・選択・作業の状態を UI を呼ばずにそろえてから窓を作り直す (途中の例外で file と再生の状態が食い違わない)</summary>
+    void CloseFile()
+    {
+        // 261218Cl 変更前 (I71)
+        //replay.Clear();
+        //ApplyReplayChanges();
+        //(file, sourceNumber, displayError, displayedCell, fileNote) = (null, sourceNumber + 1, null, null, "");
+        //var (a, b) = selectionBeforeFile ?? (SelectedA, SelectedB);
+        //selectionBeforeFile = null;
+        //(SelectedA, SelectedB) = (a, b);
+        //var pair = new ObservationPlan(plan.CellsPerEdge, pairA: a, pairB: b);
+        //(liveDisplay, sceneDisplay) = (DisplayCoordinates.ForPlan(plan, pair), DisplayCoordinates.ForPlan(plan, pair));
+        //viewer.ResetScene(plan.LatticeConstantA * plan.CellsPerEdge, plan.AtomCount);
+        //(valuesDirty, sceneDataDirty, graphsDirty, replayBarDirty) = (true, true, true, true);
+        //form.ClearRun();
+        //form.UpdatePlan();
+        var (a, b) = selectionBeforeFile ?? (SelectedA, SelectedB);
+        var pair = new ObservationPlan(plan.CellsPerEdge, pairA: a, pairB: b);
+        var (live, scene) = (DisplayCoordinates.ForPlan(plan, pair), DisplayCoordinates.ForPlan(plan, pair));
+        replay.Clear();
+        (file, sourceNumber, displayError, displayedCell, fileNote, fileFolded, selectionBeforeFile, pairNote) = (null, sourceNumber + 1, null, null, "", false, null, "");
+        (SelectedA, SelectedB, liveDisplay, sceneDisplay) = (a, b, live, scene);
+        (valuesDirty, sceneDataDirty, graphsDirty, replayBarDirty) = (true, true, true, true);
+        ApplyReplayChanges();
+        viewer.ResetScene(plan.LatticeConstantA * plan.CellsPerEdge, plan.AtomCount);
+        form.ClearRun();
+        form.UpdatePlan();
+    }
+
+    /// <summary>261218Cl 追加 (V3a): 保存の取り消しを要求する (終わりは Save が示す)。261218Cl 追加 (V3b): 読み込みの取り消しも (終わりは OpenAsync が示す)</summary>
     public void CancelSave()
     {
         if (saving.Cancel()) form.RefreshButtons();
@@ -1348,11 +1794,13 @@ internal sealed class MDViewerController : IDisposable
                 }
                 return;
             }
-            viewer.UpdateScene(px, py, pz, displayedCell.H, lowLatticeConstantA * plan.CellsPerEdge, SelectedA, SelectedB,
+            //viewer.UpdateScene(px, py, pz, displayedCell.H, lowLatticeConstantA * plan.CellsPerEdge, SelectedA, SelectedB, // 261218Cl 変更前 (V3b)
+            viewer.UpdateScene(px, py, pz, displayedCell.H, lowLatticeConstantA * ShownPlan.CellsPerEdge, SelectedA, SelectedB,
                 ShowEllipsoids ? ellipsoidA : null, ShowEllipsoids ? ellipsoidB : null);
             viewer.ShowInfo(EllipsoidNote);
             viewer.ShowReplayText(sceneLabel);
-            (ImageCaption, ImageFileName) = (CaptionNow(), displayedReplay ? $"MD_Sandbox_step{displayedStep}_replay.png" : $"MD_Sandbox_step{displayedStep}.png"); // 描き終えた配置の説明 (I57-P P314・I59-P P344)
+            //(ImageCaption, ImageFileName) = (CaptionNow(), displayedReplay ? $"MD_Sandbox_step{displayedStep}_replay.png" : $"MD_Sandbox_step{displayedStep}.png"); // 描き終えた配置の説明 (I57-P P314・I59-P P344) // 261218Cl 変更前 (V3b)
+            (ImageCaption, ImageFileName) = (CaptionNow(), file is not null ? $"MD_Sandbox_step{displayedStep}_saved.png" : displayedReplay ? $"MD_Sandbox_step{displayedStep}_replay.png" : $"MD_Sandbox_step{displayedStep}.png");
         }
         catch (Exception ex)
         {

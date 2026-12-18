@@ -12,6 +12,10 @@ internal enum TrajectoryExportStage
     Manifest,
     Publishing,
     Done,
+    /// <summary>261218Cl 追加 (V3b、I69-D D475): 読み込みの段階。Reading = 2 つのファイルを照合しながら読む</summary>
+    Reading,
+    /// <summary>261218Cl 追加 (V3b): 読んだ配置から再生の表とグラフの値を用意する (<see cref="Presentation.SavedRun.Create"/>)</summary>
+    Preparing,
 }
 
 /// <summary>261218Cl 追加 (V3a、codex2 I62-D D415): 保存の進み具合 (書き手のスレッドが書き、窓のタイマーが読む。どのスレッドからも読める)。
@@ -20,6 +24,7 @@ internal sealed class TrajectoryExportProgress
 {
     long frames;
     int stage;
+    long total; // 261218Cl 追加 (V3b)
 
     /// <summary>261218Cl 追加</summary>
     public long Frames => Interlocked.Read(ref frames);
@@ -30,9 +35,18 @@ internal sealed class TrajectoryExportProgress
     /// <summary>261218Cl 追加: 書き終えたフレームの数を知らせる</summary>
     internal void ReportFrames(long count) => Interlocked.Exchange(ref frames, count);
 
+    /// <summary>261218Cl 追加 (V3b): フレームの総数 (知らせる前は 0。読み込みでは付属 JSON を読んだ後に分かる)</summary>
+    public long Total => Interlocked.Read(ref total);
+
+    /// <summary>261218Cl 追加 (V3b)</summary>
+    internal void ReportTotal(long count) => Interlocked.Exchange(ref total, count);
+
     /// <summary>261218Cl 追加: 段階を知らせる</summary>
     internal void Enter(TrajectoryExportStage value) => Volatile.Write(ref stage, (int)value);
 }
+
+/// <summary>261218Cl 追加 (V3b、設計書 §8.15、codex2 I62-D D416・P382): 照合と読み込みを 1 回で済ませた保存の組 (付属 JSON の値と、照合を通った全フレーム)</summary>
+internal sealed record SavedTrajectory(string ExtxyzPath, string ManifestPath, TrajectoryManifest Manifest, IReadOnlyList<ExtxyzFrame> Frames);
 
 /// <summary>261217Cl 追加 (A2a-2): 公開が使うファイルの操作 (試験は派生して失敗を差し込む)。既定は実際のファイル</summary>
 internal class TrajectoryFileOperations
@@ -208,6 +222,19 @@ internal static class TrajectoryExportFiles
         using var manifest = new FileStream(manifestPath, FileMode.Open, FileAccess.Read, FileShare.Read);
         //return TrajectoryPairVerifier.Verify(extxyz, manifest, limits, cancellation); // 261217Cl 変更前 (I51)
         return TrajectoryPairVerifier.Verify(extxyz, manifest, limits, cancellation, maxManifestBytes);
+    }
+
+    /// <summary>261218Cl 追加 (V3b、I62-D D416・P382): 2 つのファイルを照合しながら全フレームを読む (照合した後にパスから開き直さない)。どちらも FileShare.Read で開き、
+    /// 付属 JSON → extxyz の順に読む。照合・形式・上限の失敗は Verify と同じ例外で、何も返さない。progress に照合を通ったフレームの数と総数を知らせる</summary>
+    public static SavedTrajectory Load(string extxyzPath, string manifestPath, ExtxyzReadLimits? limits = null, CancellationToken cancellation = default,
+        int maxManifestBytes = TrajectoryManifestReader.DefaultMaxBytes, TrajectoryExportProgress? progress = null)
+    {
+        var (extxyzFull, manifestFull) = (Path.GetFullPath(extxyzPath), Path.GetFullPath(manifestPath));
+        using var extxyz = new FileStream(extxyzFull, FileMode.Open, FileAccess.Read, FileShare.Read, 1 << 16);
+        using var manifest = new FileStream(manifestFull, FileMode.Open, FileAccess.Read, FileShare.Read);
+        progress?.Enter(TrajectoryExportStage.Reading);
+        var (m, frames) = TrajectoryPairVerifier.Read(extxyz, manifest, limits, cancellation, maxManifestBytes, progress);
+        return new SavedTrajectory(extxyzFull, manifestFull, m, frames);
     }
 
     /// <summary>公開先と同じフォルダの自分専用の一時ファイルの名前 (隠しの印の . で始め、公開先の名前と乱数を含める)。

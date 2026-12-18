@@ -43,6 +43,7 @@
             comboBoxStride = new System.Windows.Forms.ComboBox();
             buttonSave = new System.Windows.Forms.Button();
             buttonCancelSave = new System.Windows.Forms.Button();
+            buttonOpen = new System.Windows.Forms.Button(); // 261218Cl 追加 (V3b)
             labelSave = new System.Windows.Forms.Label();
             labelPlan = new System.Windows.Forms.Label();
             labelStatus = new System.Windows.Forms.Label();
@@ -74,6 +75,7 @@
             flowLayoutPanelButtons.Controls.Add(labelStride);
             flowLayoutPanelButtons.Controls.Add(comboBoxStride);
             flowLayoutPanelButtons.Controls.Add(buttonSave);
+            flowLayoutPanelButtons.Controls.Add(buttonOpen); // 261218Cl 追加 (V3b)
             flowLayoutPanelButtons.Controls.Add(buttonCancelSave);
             flowLayoutPanelButtons.Controls.Add(labelSave);
             flowLayoutPanelButtons.Dock = System.Windows.Forms.DockStyle.Top;
@@ -230,7 +232,16 @@
             buttonSave.UseVisualStyleBackColor = true;
             buttonSave.Click += buttonSave_Click;
             //
-            // buttonCancelSave (261218Cl 追加 V3a)
+            // buttonOpen (261218Cl 追加 V3b、I69-D D465・D468: 保存した run.extxyz と run.extxyz.json を照合して開き、同じ窓で再生する)
+            //
+            buttonOpen.AutoSize = true;
+            buttonOpen.Name = "buttonOpen";
+            buttonOpen.TabIndex = 17;
+            buttonOpen.Text = "Open run...";
+            buttonOpen.UseVisualStyleBackColor = true;
+            buttonOpen.Click += buttonOpen_Click;
+            //
+            // buttonCancelSave (261218Cl 追加 V3a。261218Cl 変更 V3b: 読み込みの取り消しにも使う。文言は窓が替える)
             //
             buttonCancelSave.AutoSize = true;
             buttonCancelSave.Name = "buttonCancelSave";
@@ -365,6 +376,7 @@
         private System.Windows.Forms.Button buttonSave; // 261218Cl 追加 (V3a)
         private System.Windows.Forms.Button buttonCancelSave; // 261218Cl 追加 (V3a)
         private System.Windows.Forms.Label labelSave; // 261218Cl 追加 (V3a)
+        private System.Windows.Forms.Button buttonOpen; // 261218Cl 追加 (V3b)
         private System.Windows.Forms.Label labelPlan;
         private System.Windows.Forms.Label labelStatus;
         private System.Windows.Forms.Label labelValues;

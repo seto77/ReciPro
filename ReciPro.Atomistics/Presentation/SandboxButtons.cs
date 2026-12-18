@@ -27,9 +27,13 @@ internal enum ExtendKind
 /// 計算の操作は実験があって表示が止まっていないときだけ。加熱・延長は要求の結果を待つ間 (requestHeld) は止める (一時停止・再開は止めない。D347)。
 /// Reset は実験がある間か、表示が止まったとき (停止を待つ間も押せる。再入は Controller が拒む)。File (V3b) では計算の釦をすべて止める。
 /// 261218Cl 追加 (V3a、I62-D D414): 保存 (Save) は実験があってファイルの操作が無いとき (表示が止まっていても保存はできる)、保存の取り消し (CancelSave) は書いている間 (取り消しの要求の後は押せない)、
-/// 保持の間隔 (Stride) は実験が無いときだけ (開始の時点で固定)。保存の間 (Idle 以外) は Reset を止める (計算・加熱・延長は続けてよい)</summary>
+/// 保持の間隔 (Stride) は実験が無いときだけ (開始の時点で固定)。保存の間 (Idle 以外) は Reset を止める (計算・加熱・延長は続けてよい)。
+/// 261218Cl 追加 (V3b、I69-D D468): 開く (Open) は Ready・Experiment・File でファイルの操作が無いとき、読み込みの取り消し (CancelOpen) は読んでいる間。
+/// ファイルの操作の間 (Idle 以外) は Start・Stride・Reset・Save を止める (実験の計算の操作は従来どおり)。File の Reset は「ファイルを閉じる」(呼び手が文言を替える)</summary>
 //internal readonly record struct SandboxButtons(bool Start, bool Pause, bool Resume, bool Heat, bool Extend, bool Reset, ExtendKind ExtendKind) // 261218Cl 変更前 (V3a)
-internal readonly record struct SandboxButtons(bool Start, bool Pause, bool Resume, bool Heat, bool Extend, bool Reset, ExtendKind ExtendKind, bool Save, bool CancelSave, bool Stride)
+//internal readonly record struct SandboxButtons(bool Start, bool Pause, bool Resume, bool Heat, bool Extend, bool Reset, ExtendKind ExtendKind, bool Save, bool CancelSave, bool Stride) // 261218Cl 変更前 (V3b)
+internal readonly record struct SandboxButtons(bool Start, bool Pause, bool Resume, bool Heat, bool Extend, bool Reset, ExtendKind ExtendKind, bool Save, bool CancelSave, bool Stride,
+    bool Open, bool CancelOpen)
 {
     /// <summary>261218Cl 追加。261218Cl 変更 (V3a): file はファイルの操作</summary>
     //public static SandboxButtons From(SandboxSource source, SessionSnapshot? snapshot, bool displayFailed, bool requestHeld) // 261218Cl 変更前 (V3a)
@@ -46,17 +50,23 @@ internal readonly record struct SandboxButtons(bool Start, bool Pause, bool Resu
             HeatingPhase.Completed => ExtendKind.ContinueHigh,
             _ => ExtendKind.Generic,
         };
+        var idle = file == FileOperation.Idle; // 261218Cl 追加 (V3b)
         return new SandboxButtons(
-            Start: source == SandboxSource.Ready && !displayFailed,
+            //Start: source == SandboxSource.Ready && !displayFailed, // 261218Cl 変更前 (V3b)
+            Start: source == SandboxSource.Ready && !displayFailed && idle,
             Pause: has && state == SessionState.Running,
             Resume: has && state == SessionState.Paused,
             Heat: has && !requestHeld && state is SessionState.Waiting or SessionState.Paused && phase == HeatingPhase.AwaitingHeating, // Faulted では押せない (D327・P279)
             Extend: has && !requestHeld && state is SessionState.Running or SessionState.Paused or SessionState.Waiting && kind != ExtendKind.Generic,
             //Reset: source == SandboxSource.Experiment || displayFailed, // 261218Cl 変更前 (V3a)
-            Reset: (source == SandboxSource.Experiment || displayFailed) && file == FileOperation.Idle,
+            //Reset: (source == SandboxSource.Experiment || displayFailed) && file == FileOperation.Idle, // 261218Cl 変更前 (V3b)
+            Reset: (source is SandboxSource.Experiment or SandboxSource.File || displayFailed) && idle,
             ExtendKind: kind,
             Save: source == SandboxSource.Experiment && file == FileOperation.Idle,
             CancelSave: file == FileOperation.Saving,
-            Stride: source == SandboxSource.Ready);
+            //Stride: source == SandboxSource.Ready); // 261218Cl 変更前 (V3b)
+            Stride: source == SandboxSource.Ready && idle,
+            Open: source is SandboxSource.Ready or SandboxSource.Experiment or SandboxSource.File && !displayFailed && idle,
+            CancelOpen: file == FileOperation.Opening);
     }
 }

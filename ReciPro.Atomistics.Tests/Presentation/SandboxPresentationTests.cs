@@ -64,7 +64,8 @@ public class SandboxPresentationTests
         Assert.True(SandboxButtons.From(SandboxSource.Stopping, null, true, false).Reset);
         // ファイル (V3b) では計算の釦をすべて止める
         var file = SandboxButtons.From(SandboxSource.File, Snap(SessionState.Paused, HeatingPhase.AwaitingHeating), false, false);
-        Assert.Equal((false, false, false, false, false, false), (file.Start, file.Pause, file.Resume, file.Heat, file.Extend, file.Reset));
+        //Assert.Equal((false, false, false, false, false, false), (file.Start, file.Pause, file.Resume, file.Heat, file.Extend, file.Reset)); // 261218Cl 変更前 (V3b)
+        Assert.Equal((false, false, false, false, false, true), (file.Start, file.Pause, file.Resume, file.Heat, file.Extend, file.Reset)); // 261218Cl 変更 (V3b、I69-D D468): Reset は「ファイルを閉じる」
         // 延長の釦の種類 (I65-D D447: 段階ごとに)
         foreach (var (phase, kind) in new[] { (HeatingPhase.LowEquilibration, ExtendKind.Generic), (HeatingPhase.LowStatistics, ExtendKind.ExtendLow),
             (HeatingPhase.AwaitingHeating, ExtendKind.ContinueLow), (HeatingPhase.HeatingPending, ExtendKind.Generic), (HeatingPhase.HighEquilibration, ExtendKind.Generic),

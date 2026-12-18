@@ -4,6 +4,7 @@ using System.Security.Cryptography;
 using System.Text.Json;
 using System.Text.Unicode;
 using ReciPro.Atomistics.Dynamics;
+using ReciPro.Atomistics.Execution; // 261218Cl 追加 (V3b): 実行の状態
 using ReciPro.Atomistics.Model;
 using ReciPro.Atomistics.Numerics;
 using ReciPro.Atomistics.Runs;
@@ -31,9 +32,16 @@ internal sealed record TrajectoryManifestSegment(RunSegment Segment, bool Select
 //internal sealed record TrajectoryManifest(Guid ExportId, Guid RunId, DateTime CreatedUtc, long FrameCount, bool IncludesInitial, IReadOnlyList<RunSegment> SelectedSegments,
 //    string? ExtxyzFileName, long ExtxyzBytes, byte[] ExtxyzSha256, string Species, double MassU, bool MassesWritten, int AtomCount, double TimeStepFs,
 //    double LowTemperatureK, double HighTemperatureK, double PressureEvPerA3, IReadOnlyList<TrajectoryManifestSegment> Segments); // 261217Cl 変更前 (I52)
+/// 261218Cl 変更 (V3b、設計書 §8.15、codex2 I62-D D417・P373): 読み手が組み直して照合した計画と観測の条件、実行の状態・相・歩 (完成・観測・捕捉の上限・加熱の要求と確定) を足した
+/// (保存した実験を開いたとき、表示全体の原本にする)
+//internal sealed record TrajectoryManifest(Guid ExportId, Guid RunId, DateTime CreatedUtc, long FrameCount, bool IncludesInitial, IReadOnlyList<RunSegment> SelectedSegments,
+//    string? ExtxyzFileName, long ExtxyzBytes, byte[] ExtxyzSha256, string Species, double MassU, bool MassesWritten, int AtomCount, double TimeStepFs,
+//    double LowTemperatureK, double HighTemperatureK, double PressureEvPerA3, IReadOnlyList<TrajectoryManifestSegment> Segments, int ThermodynamicStride); // 261218Cl 変更前 (V3b)
 internal sealed record TrajectoryManifest(Guid ExportId, Guid RunId, DateTime CreatedUtc, long FrameCount, bool IncludesInitial, IReadOnlyList<RunSegment> SelectedSegments,
     string? ExtxyzFileName, long ExtxyzBytes, byte[] ExtxyzSha256, string Species, double MassU, bool MassesWritten, int AtomCount, double TimeStepFs,
-    double LowTemperatureK, double HighTemperatureK, double PressureEvPerA3, IReadOnlyList<TrajectoryManifestSegment> Segments, int ThermodynamicStride);
+    double LowTemperatureK, double HighTemperatureK, double PressureEvPerA3, IReadOnlyList<TrajectoryManifestSegment> Segments, int ThermodynamicStride,
+    StandardHeatingPlan Plan, ObservationPlan Observation, SessionState? SessionState, HeatingPhase? Phase, long? CompletedStep, long? LastObservedStep, long? ThroughStep,
+    long? HeatRequestedAtStep, long? HeatAppliedAtStep);
 
 /// <summary>261217Cl 追加 (A2a-2、設計書 §8.12「A2」の JSON、codex2 I48-P P225・P233・I48-D D267〜D269・I49-P §4・§6): 1 回の書き出しの付属 JSON (来歴) を Stream へ書く。
 /// UTF-8・BOM なし・改行 LF・字下げ 2、数値は最短の往復表現 (ビットで戻る)、非 ASCII の文字は \u でエスケープ (出力は ASCII だけ)。非有限の値は書かずに InvalidOperationException。
@@ -466,6 +474,12 @@ internal static class TrajectoryManifestReader
             //if (completed < 0 || through < 0 || through is { } t && !(observed >= t) || observed is { } o && !(completed >= o)) // 261217Cl 変更前 (I52)
             if (completed < 0 || observed < 0 || through < 0 || through is { } t && !(observed >= t) || observed is { } o && !(completed >= o)) // 261217Cl 変更 (I52-D D301・I52-P P258)
                 throw new TrajectoryManifestException($"run.completedStep {completed}, lastObservedStep {observed} and throughStep {through} are out of order.");
+            // 261218Cl 追加 (V3b): 実行の状態・相 (名前は列挙の名前そのまま、null 可) と加熱の要求・確定の歩 (要求 ≤ 確定 ≤ 完成。確定は要求の後だけ)
+            var sessionState = NullableName<SessionState>(run, "sessionState");
+            var phase = NullableName<HeatingPhase>(run, "phase");
+            var (heatRequested, heatApplied) = (NullableLong(run, "heatRequestedAtStep"), NullableLong(run, "heatAppliedAtStep"));
+            if (heatRequested < 0 || heatRequested > completed || heatApplied is { } applied && !(heatRequested <= applied && applied <= completed))
+                throw new TrajectoryManifestException($"run.heatRequestedAtStep {heatRequested} and heatAppliedAtStep {heatApplied} are out of order with completedStep {completed}.");
 
             // 区間の窓: 区間の順に 1 回ずつ、捕捉の上限の中で重ならず、件数は歩だけで決まり (ConfigurationLog の不変条件)、選んだ区間なら全部を書き、
             // フレームの番号は歩 0 の後から続く (I51-D D290・D291・I51-P P248)
@@ -520,13 +534,36 @@ internal static class TrajectoryManifestReader
                 segments.Add(x);
             }
             if (frame != frameCount || frameCount < 1) throw new TrajectoryManifestException($"export.frameCount {frameCount} is not the {frame} frames of the segments.");
+            // 261218Cl 追加 (I70-D D479): 加熱の歩と区間の照合 (MdRunCore.Heat: 要求は AwaitingHeating の歩 n で高温の平衡化の b = n、確定は次の歩の成功で n + 1)。
+            // 確定は要求の次の歩だけ。高温の窓 (選ばなかった窓も) は確定の後だけあり、高温の平衡化の b は要求の歩・高温の窓は要求の歩から。低温の窓は要求の歩までで終わる
+            if (heatApplied is { } a && (heatRequested is not { } r || (Int128)r + 1 != a))
+                throw new TrajectoryManifestException($"run.heatAppliedAtStep {a} is not the step after heatRequestedAtStep {heatRequested?.ToString(CultureInfo.InvariantCulture) ?? "null"}.");
+            foreach (var x in segments)
+            {
+                var high = x.Segment is RunSegment.HighEquilibration or RunSegment.HighStatistics;
+                if (high ? heatApplied is null || x.BaseStep < heatRequested || x.Segment == RunSegment.HighEquilibration && x.BaseStep != heatRequested
+                         : heatRequested is { } requested && x.ThroughStep > requested)
+                    throw new TrajectoryManifestException($"Segment {ExtxyzWriter.SegmentName(x.Segment)} from base {x.BaseStep} through {x.ThroughStep} is on the wrong side of the heating "
+                        + $"(requested at step {heatRequested?.ToString(CultureInfo.InvariantCulture) ?? "null"}, applied at step {heatApplied?.ToString(CultureInfo.InvariantCulture) ?? "null"}).");
+            }
             if (NullableLong(export, "lastStep") != lastStep)
                 throw new TrajectoryManifestException($"export.lastStep is not the last written step {lastStep?.ToString(CultureInfo.InvariantCulture) ?? "null"}.");
 
             return new TrajectoryManifest(Guid(export, "id"), Guid(run, "id"), createdUtc, frameCount, includesInitial, selected.AsReadOnly(), fileName,
                 Long(extxyz, "bytes"), Convert.FromHexString(sha), species, massU, massesWritten, plan.AtomCount, plan.TimeStepFs, plan.LowTemperatureK, plan.HighTemperatureK,
-                plan.PressureEvPerA3, segments.AsReadOnly(), observation.ThermodynamicStride);
+                plan.PressureEvPerA3, segments.AsReadOnly(), observation.ThermodynamicStride,
+                plan, observation, sessionState, phase, completed, observed, through, heatRequested, heatApplied); // 261218Cl 追加 (V3b)
         }
+    }
+
+    /// <summary>261218Cl 追加 (V3b): 列挙の名前 (書き手の ToString() そのまま) か null</summary>
+    static T? NullableName<T>(JsonElement e, string name) where T : struct, Enum
+    {
+        if (Property(e, name).ValueKind == JsonValueKind.Null) return null;
+        var text = Text(e, name);
+        foreach (var v in Enum.GetValues<T>())
+            if (v.ToString() == text) return v;
+        throw new TrajectoryManifestException($"{name} '{text}' is not a {typeof(T).Name}.");
     }
 
     /// <summary>261217Cl 追加 (I51-D D292・I51-P P251): キーと文字列の値 (未知の項目も) が Unicode として読める (孤立したサロゲートの \u エスケープを拒む)</summary>
@@ -747,13 +784,31 @@ internal static class TrajectoryPairVerifier
     //public static TrajectoryManifest Verify(Stream extxyz, Stream manifest, ExtxyzReadLimits? limits = null, CancellationToken cancellation = default) // 261217Cl 変更前 (I51)
     public static TrajectoryManifest Verify(Stream extxyz, Stream manifest, ExtxyzReadLimits? limits = null, CancellationToken cancellation = default,
         int maxManifestBytes = TrajectoryManifestReader.DefaultMaxBytes)
+        => Check(extxyz, manifest, limits, cancellation, maxManifestBytes, retain: false, progress: null).Manifest; // 261218Cl 変更 (V3b): 中身は Check へ
+
+    /// <summary>261218Cl 追加 (V3b、I62-D D416・P382、I69-D D464): 照合しながら全フレームを読み、JSON の値とフレームを返す (全部を持つ読み手で読み、上限は MaxRetainedBytes。
+    /// 照合したバイト列と表示する配置を同じにする)。フレームは EOF・総数・バイト数・SHA-256 の一致を確かめた後にだけ、読み取り専用で返す (途中で失敗したら何も返さない)。
+    /// progress には照合を通ったフレームの数と総数を知らせる</summary>
+    public static (TrajectoryManifest Manifest, IReadOnlyList<ExtxyzFrame> Frames) Read(Stream extxyz, Stream manifest, ExtxyzReadLimits? limits = null,
+        CancellationToken cancellation = default, int maxManifestBytes = TrajectoryManifestReader.DefaultMaxBytes, TrajectoryExportProgress? progress = null)
+    {
+        var (m, frames) = Check(extxyz, manifest, limits, cancellation, maxManifestBytes, retain: true, progress);
+        return (m, frames!.AsReadOnly());
+    }
+
+    /// <summary>261218Cl 追加 (V3b): 照合の本体 (Verify から移した)。retain なら照合を通ったフレームを内部の一覧へ足し、最後の照合まで通ったときだけ返す</summary>
+    static (TrajectoryManifest Manifest, List<ExtxyzFrame>? Frames) Check(Stream extxyz, Stream manifest, ExtxyzReadLimits? limits, CancellationToken cancellation,
+        int maxManifestBytes, bool retain, TrajectoryExportProgress? progress)
     {
         ArgumentNullException.ThrowIfNull(extxyz);
         //var m = TrajectoryManifestReader.Read(manifest); // 261217Cl 変更前 (I51)
         var m = TrajectoryManifestReader.Read(manifest, maxManifestBytes, cancellation);
         cancellation.ThrowIfCancellationRequested();
         using var hashing = new HashingReadStream(extxyz);
-        var reader = new ExtxyzFrameReader(hashing, limits);
+        //var reader = new ExtxyzFrameReader(hashing, limits); // 261218Cl 変更前 (V3b)
+        var reader = new ExtxyzFrameReader(hashing, limits, retaining: retain);
+        var frames = retain ? new List<ExtxyzFrame>((int)Math.Min(m.FrameCount, 1024)) : null; // 261218Cl 追加 (V3b): 初期容量は ExtxyzReader.Read と同じ
+        progress?.ReportTotal(m.FrameCount); // 261218Cl 追加 (V3b)
         var parts = new List<(RunSegment? Segment, long Base, long Stride, long FirstStep, long Count)>();
         if (m.IncludesInitial) parts.Add((null, 0, 0, 0, 1));
         foreach (var s in m.Segments)
@@ -794,13 +849,16 @@ internal static class TrajectoryPairVerifier
                 throw new TrajectoryManifestException($"Frame {index} (step {step}) {(sampled ? "lacks" : "has")} thermodynamic values; "
                     + $"the manifest samples every {m.ThermodynamicStride} steps of a segment from its base {e.Base}.");
             (inPart, index) = (inPart + 1, index + 1);
+            frames?.Add(f); // 261218Cl 追加 (V3b)
+            progress?.ReportFrames(index);
         }
         while (part < parts.Count && inPart == parts[part].Count) (part, inPart) = (part + 1, 0);
         if (part != parts.Count) throw new TrajectoryManifestException($"The extxyz ends after {index} frames, before the frames the manifest lists.");
         var (bytes, hash) = hashing.Complete();
         if (bytes != m.ExtxyzBytes || !hash.AsSpan().SequenceEqual(m.ExtxyzSha256))
             throw new TrajectoryManifestException($"The extxyz has {bytes} bytes with SHA-256 {Convert.ToHexStringLower(hash)}; the manifest gives {m.ExtxyzBytes} bytes with {Convert.ToHexStringLower(m.ExtxyzSha256)}.");
-        return m;
+        //return m; // 261218Cl 変更前 (V3b)
+        return (m, frames);
 
         static string Name(RunSegment? s) => s is { } x ? ExtxyzWriter.SegmentName(x) : ExtxyzWriter.InitialSegmentName;
     }

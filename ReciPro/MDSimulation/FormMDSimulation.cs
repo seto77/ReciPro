@@ -84,6 +84,15 @@ internal partial class FormMDSimulation : FormBase
     /// <summary>261217Cl 追加 (V1b、D338・P292): 計画の欄 (統計の対は、実験の間は開始の時点で固定、実験が無ければ次の開始で固定する対 = いまの選択)</summary>
     public void UpdatePlan()
     {
+        if (controller.ShownFile is { } run) // 261218Cl 追加 (V3b、D467): 保存した組の計画・元素・観測の 2 原子・保持の間隔
+        {
+            var p = run.Plan;
+            labelPlan.Text = $"Saved run {System.IO.Path.GetFileName(run.ExtxyzPath)}: {run.Manifest.Species} (Lennard-Jones), {p.AtomCount} atoms (FCC {p.CellsPerEdge}×{p.CellsPerEdge}×{p.CellsPerEdge}), "
+                + $"T = {p.LowTemperatureK:F1} K → {p.HighTemperatureK:F1} K, P = {p.PressureEvPerA3 * MPa:F2} MPa, Δt = {p.TimeStepFs:F2} fs, "
+                + $"statistics pair #{run.Observation.PairA + 1}–#{run.Observation.PairB + 1}, initial stored-frame interval {run.Observation.ConfigurationStride} steps.";
+            // + "Close file returns to the standard experiment."; // 261218Cl 実機で右端が切れたので外す (ボタンの名が Close file)
+            return;
+        }
         var (a, b) = controller.StatisticsPair;
         var pair = controller.StatisticsPairFixed ? $"statistics pair #{a + 1}–#{b + 1} (fixed at Start)" : $"statistics pair at Start: #{a + 1}–#{b + 1} (the selected pair)";
         labelPlan.Text = $"Ar (Lennard-Jones), {plan.AtomCount} atoms (FCC {plan.CellsPerEdge}×{plan.CellsPerEdge}×{plan.CellsPerEdge}), "
@@ -142,6 +151,29 @@ internal partial class FormMDSimulation : FormBase
         }
     }
 
+    /// <summary>261218Cl 追加 (V3b、I69-D D465): 開く extxyz を選ぶ (付属 JSON は同じ名前 + .json。取りやめたら null)</summary>
+    public string? ChooseOpenPath()
+    {
+        using var dialog = new OpenFileDialog
+        {
+            Title = "Open a saved run (extxyz with its .json manifest)",
+            Filter = "Extended XYZ (*.extxyz)|*.extxyz",
+            CheckFileExists = true,
+        };
+        return dialog.ShowDialog(this) == DialogResult.OK ? dialog.FileName : null;
+    }
+
+    /// <summary>261218Cl 追加 (V3b、D465): 読めた組の説明を示し、いまの実験を捨てて切り替えてよいか確かめる</summary>
+    public bool ConfirmOpen(string description) =>
+        !IsDisposed && MessageBox.Show(this, description, "Open the saved run", MessageBoxButtons.OKCancel, MessageBoxIcon.Warning, MessageBoxDefaultButton.Button2) == DialogResult.OK;
+
+    /// <summary>261218Cl 追加 (V3b、D475): 開けなかった理由 (取り消しを含む)</summary>
+    public void ShowOpenOutcome(string text)
+    {
+        if (IsDisposed) return;
+        MessageBox.Show(this, text, "Open the saved run", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+    }
+
     /// <summary>261218Cl 追加: 保存の結果 (成功・取り消し・失敗と残ったファイル)</summary>
     public void ShowSaveOutcome(string text, bool saved)
     {
@@ -180,6 +212,13 @@ internal partial class FormMDSimulation : FormBase
             + $"RMS from the lattice points = {Math.Sqrt(sample.MeanSquaredDisplacementA2):F3} Å   (3D: displacements ×{controller.Magnification:0}, display only)\r\n"
             + SelectionLine(sample);
         ShowValues(); // 261218Cl 追加 (V2)
+    }
+
+    /// <summary>261218Cl 追加 (V3b): 保存した組の表示している配置の値 (Live の値の代わり)</summary>
+    public void ShowFileValues(string text)
+    {
+        valuesText = text;
+        ShowValues();
     }
 
     /// <summary>261218Cl 追加 (V2): 数値の欄 = Live の値 + 3D の再生の位置の注記</summary>
@@ -308,7 +347,10 @@ internal partial class FormMDSimulation : FormBase
         //var b = SandboxButtons.From(controller.Source, s, controller.DisplayFailed, controller.RequestPending); // 261218Cl 変更前 (V3a)
         var b = SandboxButtons.From(controller.Source, s, controller.DisplayFailed, controller.RequestPending, controller.FileState);
         (buttonStart.Enabled, buttonPause.Enabled, buttonResume.Enabled, buttonHeat.Enabled, buttonExtend.Enabled, buttonReset.Enabled) = (b.Start, b.Pause, b.Resume, b.Heat, b.Extend, b.Reset);
-        (buttonSave.Enabled, buttonCancelSave.Enabled, comboBoxStride.Enabled) = (b.Save, b.CancelSave, b.Stride); // 261218Cl 追加 (V3a)
+        //(buttonSave.Enabled, buttonCancelSave.Enabled, comboBoxStride.Enabled) = (b.Save, b.CancelSave, b.Stride); // 261218Cl 追加 (V3a) // 261218Cl 変更前 (V3b)
+        (buttonSave.Enabled, buttonCancelSave.Enabled, comboBoxStride.Enabled, buttonOpen.Enabled) = (b.Save, b.CancelSave || b.CancelOpen, b.Stride, b.Open);
+        buttonCancelSave.Text = controller.FileKind == FileOperationKind.Open ? "Cancel open" : "Cancel save"; // 261218Cl 追加 (V3b)
+        buttonReset.Text = controller.Source == SandboxSource.File ? "Close file" : "Reset"; // 261218Cl 追加 (V3b、D468)
         var steps = $"(+{controller.ExtensionSteps:N0} steps)";
         buttonExtend.Text = b.ExtendKind switch
         {
@@ -419,6 +461,66 @@ internal partial class FormMDSimulation : FormBase
         Show(graphControlReflections, reflections, end);
     }
 
+    /// <summary>261218Cl 追加 (V3b、設計書 §8.15、codex2 I69-D D471・D472): 保存した組の状態とグラフ。a・RMS は全配置、T は熱力学の値がある配置だけ (欠測は結ばない)、
+    /// 反射は歩 0 を除く配置から (移動窓は直近 50 枚の保存した配置)。区間の推定値・緑の線は無い (ファイルに区間の結果が無い)。
+    /// 孤立した 1 点も見えるよう、前後と結ばない点は短い横線にする (GraphControl は 2 点未満の線を描かない)</summary>
+    public void ShowFile(SavedRun run)
+    {
+        labelStatus.Text = SandboxSaveText.Describe(run);
+        shownSnapshot = null;
+        lowLatticeConstantA = null;
+        UpdateButtons(null);
+        if (Graphs.Any(g => g.IsDraggingVerticalLine))
+        {
+            graphsDeferred = true;
+            return;
+        }
+        var p = run.Plan;
+        double Ps(long step) => step * p.TimeStepFs / 1000;
+        var t = run.Timeline;
+        var through = Math.Max(run.Manifest.ThroughStep ?? 0, t.StepAt(t.Count - 1));
+        var end = Ps(Math.Max(1, through)); // 歩 0 だけでも横軸の幅を 0 にしない
+        var values = run.Values;
+        var x = values.Select(v => Ps(v.Step)).ToArray();
+        var keys = values.Select(v => v.Segment is { } s ? Key(s, v.BaseStep) : -1).ToArray();
+        var tick = end * 2.0 / Math.Max(100, graphControlTemperature.Width); // 孤立点の横線の半幅 (約 2 画素)
+
+        var temperature = new List<Profile>();
+        double? heat = run.Manifest.HeatAppliedAtStep is { } applied && applied <= through ? Ps(applied) : null;
+        AddLine(temperature, 0, heat ?? end, p.LowTemperatureK, Color.Gray);
+        if (heat is { } h)
+        {
+            AddLine(temperature, h, end, p.HighTemperatureK, Color.Gray);
+            temperature.Add(new Profile([new PointD(h, p.LowTemperatureK), new PointD(h, p.HighTemperatureK)], Color.Gray));
+        }
+        AddSeries(temperature, x, values.Select(v => v.Thermodynamics?.TemperatureK ?? double.NaN).ToArray(), keys, end, graphControlTemperature, Color.Firebrick, tick);
+        Show(graphControlTemperature, temperature, end);
+
+        var lattice = new List<Profile>();
+        AddSeries(lattice, x, values.Select(v => v.LatticeConstantA).ToArray(), keys, end, graphControlLattice, Color.Navy, tick);
+        Show(graphControlLattice, lattice, end, zoomY: true);
+
+        var rms = new List<Profile>();
+        AddSeries(rms, x, values.Select(v => v.RmsDisplacementA).ToArray(), keys, end, graphControlRms, Color.DarkOrange, tick);
+        //Show(graphControlRms, rms, end); // 261218Cl 変更前 (I70)
+        Show(graphControlRms, rms, end, flatHeight: 0.3); // 261218Cl 変更 (I70-D D484): 歩 0 だけ (RMS = 0) でも縦軸に幅を持たせて点を描く
+
+        var structural = run.Structural.ToArray();
+        var tS = structural.Select(s => Ps(s.Sample.Step)).ToArray();
+        var kS = structural.Select(s => Key(s.Segment, s.SegmentBaseStep)).ToArray();
+        var reflections = new List<Profile>();
+        foreach (var (amplitude, color) in new (Func<StructuralSample, Complex>, Color)[] { (x => x.S111, Color.RoyalBlue), (x => x.S222, Color.Crimson), (x => x.S200, Color.ForestGreen) })
+        {
+            var r = new double[structural.Length];
+            if (controller.CumulativeReflections) TimelineMath.CumulativeIntensity(structural, amplitude, r);
+            else TimelineMath.MovingIntensity(structural, amplitude, ReflectionWindow, r);
+            AddSeries(reflections, tS, r, kS, end, graphControlReflections, color, tick);
+        }
+        Show(graphControlReflections, reflections, end);
+        graphControlReflections.GraphTitle = controller.CumulativeReflections ? "Reflection intensity R (blue 111, red 222, green 200; cumulative over the saved frames)"
+            : "Reflection intensity R (blue 111, red 222, green 200; moving: last 50 saved frames)";
+    }
+
     GraphControl[] Graphs => [graphControlTemperature, graphControlLattice, graphControlRms, graphControlReflections];
 
     /// <summary>261218Cl 追加 (V2、D380・P341・P342): 再生している配置の時刻 (ps) の縦線を 4 枚に (null なら消す)。系列は作り直さず Draw だけ。
@@ -439,8 +541,10 @@ internal partial class FormMDSimulation : FormBase
         }
     }
 
-    /// <summary>画素の幅に間引き、線の切れ目 (区間の境目・欠測) ごとに別の Profile にする</summary>
-    void AddSeries(List<Profile> profiles, double[] x, double[] y, long[] keys, double end, GraphControl g, Color color)
+    /// <summary>画素の幅に間引き、線の切れ目 (区間の境目・欠測) ごとに別の Profile にする。
+    /// 261218Cl 追加 (V3b、I69-D D472): isolatedTick &gt; 0 なら、1 点だけの Profile を半幅 isolatedTick の短い横線にする (GraphControl は 2 点未満を描かない)</summary>
+    //void AddSeries(List<Profile> profiles, double[] x, double[] y, long[] keys, double end, GraphControl g, Color color) // 261218Cl 変更前 (V3b)
+    void AddSeries(List<Profile> profiles, double[] x, double[] y, long[] keys, double end, GraphControl g, Color color, double isolatedTick = 0)
     {
         if (x.Length == 0) return;
         work.Clear();
@@ -456,6 +560,13 @@ internal partial class FormMDSimulation : FormBase
             p.Pt.Add(new PointD(q.X, q.Y));
         }
         if (p is { Pt.Count: > 0 }) profiles.Add(p);
+        if (isolatedTick > 0) // 261218Cl 追加 (V3b)
+            foreach (var single in profiles.Where(s => s.Pt.Count == 1 && s.Color == color))
+            {
+                var q = single.Pt[0];
+                single.Pt.Clear();
+                single.Pt.AddRange([new PointD(q.X - isolatedTick, q.Y), new PointD(q.X + isolatedTick, q.Y)]);
+            }
     }
 
     /// <summary>261217Cl 追加 (V1b、P304・D345): 区間ごとに、区間の時間 (b, 観測の終わり] の平均の線と ±1 SE の線 (SE が無ければ平均だけ。取得不能なら出さない)</summary>
@@ -481,8 +592,10 @@ internal partial class FormMDSimulation : FormBase
         if (x1 > x0) profiles.Add(new Profile([new PointD(x0, y), new PointD(x1, y)], color));
     }
 
-    /// <summary>zoomY なら縦軸を値の範囲 (上下に 10 % の余白) に合わせる</summary>
-    static void Show(GraphControl g, List<Profile> profiles, double end, bool zoomY = false)
+    /// <summary>zoomY なら縦軸を値の範囲 (上下に 10 % の余白) に合わせる。
+    /// 261218Cl 追加 (I70-D D484): flatHeight &gt; 0 なら、全点が同じ値 (歩 0 だけの RMS = 0 など) のときの縦軸を min(0, 値) から高さ h = max(flatHeight, 1.2|値|) に、上下に 5 % の余白をつけて (高さ 0 では描かれない)</summary>
+    //static void Show(GraphControl g, List<Profile> profiles, double end, bool zoomY = false) // 261218Cl 変更前 (I70)
+    static void Show(GraphControl g, List<Profile> profiles, double end, bool zoomY = false, double flatHeight = 0)
     {
         if (profiles.Count == 0)
         {
@@ -495,6 +608,17 @@ internal partial class FormMDSimulation : FormBase
             var (min, max) = (profiles.Min(p => p.Pt.Min(q => q.Y)), profiles.Max(p => p.Pt.Max(q => q.Y)));
             var pad = Math.Max(0.1 * (max - min), 1e-4 * Math.Abs(max));
             if (double.IsFinite(pad) && pad > 0) (y0, height) = (min - pad, max - min + 2 * pad);
+        }
+        else if (flatHeight > 0) // 261218Cl 追加 (I70-D D484)
+        {
+            var finite = profiles.SelectMany(p => p.Pt).Select(q => q.Y).Where(double.IsFinite).ToArray();
+            var h = finite.Length > 0 ? Math.Max(flatHeight, 1.2 * Math.Abs(finite[0])) : 0;
+            if (finite.Length > 0 && finite.Min() == finite.Max())
+            {
+                (y0, height) = (Math.Min(0, finite[0]) - 0.05 * h, 1.1 * h); // 下に 5 % の余白 (値 0 の線を軸の線に重ねない)
+                // GraphControl はデータの範囲の外の表示範囲を無視するので、見えない縦の線でデータの範囲を広げる (共有の部品は替えない)
+                profiles.Add(new Profile([new PointD(0, y0), new PointD(0, y0 + height)], Color.Transparent));
+            }
         }
         //g.AddProfiles([.. profiles], new RectangleD(0, y0, end, height), minimalX: 0, maximalX: end); // 4 枚とも横軸 0〜end (データの範囲から決めさせない。D322・P274) // 261218Cl 変更前 (I61)
         // 261218Cl 変更 (I60-D D397・I61-P P361): 横軸の右に約 4 画素の余白 (上端 end ちょうどは画像の幅の外に写り、最後の配置の再生の縦線が見えない。
@@ -518,6 +642,7 @@ internal partial class FormMDSimulation : FormBase
         lowLatticeConstantA = null;
         shownSnapshot = null; // 261217Cl 追加 (V1b)
         foreach (var g in Graphs) g.ClearProfile();
+        graphControlReflections.GraphTitle = "Reflection intensity R (blue 111, red 222, green 200)"; // 261218Cl 追加 (V3b): File の題を戻す
         SetReplayMarker(null); // 261218Cl 追加 (V2)
         SetReplayNote("");
         UpdateButtons(null);
@@ -562,7 +687,9 @@ internal partial class FormMDSimulation : FormBase
 
     async void buttonSave_Click(object? sender, EventArgs e) => await controller.SaveAsync(); // 261218Cl 追加 (V3a。SaveAsync は例外を出さない。I67-D D449)
 
-    void buttonCancelSave_Click(object? sender, EventArgs e) => controller.CancelSave(); // 261218Cl 追加 (V3a)
+    void buttonCancelSave_Click(object? sender, EventArgs e) => controller.CancelSave(); // 261218Cl 追加 (V3a)。261218Cl 変更 (V3b): 読み込みの取り消しも
+
+    async void buttonOpen_Click(object? sender, EventArgs e) => await controller.OpenAsync(); // 261218Cl 追加 (V3b。OpenAsync は例外を出さない)
 
     /// <summary>閉じる操作は隠すだけ (隠れている間は Controller が計算を一時停止する)。本当の終了 (ApplicationExitCall・Windows の終了の問い合わせ) は FormBase が取り消しを外す (D320・P289)</summary>
     void FormMDSimulation_FormClosing(object? sender, FormClosingEventArgs e)

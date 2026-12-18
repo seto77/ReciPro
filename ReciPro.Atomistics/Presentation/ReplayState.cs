@@ -16,7 +16,10 @@ internal readonly record struct ReplayChanges(bool RecomputeScene, bool RefreshB
 /// グラフのドラッグの保留の時刻は最新の表で、トラックバーの番号はドラッグを始めた時点の表で解く (D379・D406)。
 /// 更新の要求はイベントにせず貯め、呼び手が UI を触る前に <see cref="TakeChanges"/> で取り出す (後片付けの UI からの呼び戻しが足した要求を消さない。D433)。
 /// 解除の種類: <see cref="Live"/> (表を保ち、理由を消す)・<see cref="Stop"/> (表を保ち、理由を残す)・表を作れない (表を捨て、次に作れるまで理由を残す)・
-/// <see cref="FailBar"/> (リセットまで再生しない)・<see cref="Clear"/> (表も理由も捨てる。速さは保つ)。D435</summary>
+/// <see cref="FailBar"/> (リセットまで再生しない)・<see cref="Clear"/> (表も理由も捨てる。速さは保つ)。D435。
+/// 261218Cl 追加 (V3b、設計書 §8.15、codex2 I69-D D463・D466・D470): 保存したファイルの表示 (<see cref="OpenFile"/> → <see cref="UpdateFile"/>)。File では Live に戻らない
+/// (表は 1 枚以上、番号はいつも表の中、Mode は Paused か Playing。GL が使えない・描けない・再生の失敗・操作欄の失敗では一時停止して理由を出す。1 枚だけでも表示する)。
+/// 表示元の交換は必ず <see cref="Clear"/> → (Controller が後片付け) → <see cref="OpenFile"/> の順 (D466)</summary>
 internal sealed class ReplayState(double timeStepFs)
 {
     readonly ReplayCursor cursor = new();
@@ -28,6 +31,10 @@ internal sealed class ReplayState(double timeStepFs)
     Guid seenRunId;
     long seenNumber = -1; // 前の Update の Snapshot (替わったら表を作り直す。D370)
     bool recompute, refresh, cleanup;
+    long? fileBeforeHeating; // 261218Cl 追加 (V3b、D470): ファイルの加熱の直前の番号
+
+    /// <summary>261218Cl 追加 (V3b): 保存したファイルを表示している (<see cref="OpenFile"/> から <see cref="Clear"/> まで)</summary>
+    public bool IsFile { get; private set; }
 
     /// <summary>261218Cl 追加</summary>
     public ReplayMode Mode => cursor.Mode;
@@ -73,6 +80,7 @@ internal sealed class ReplayState(double timeStepFs)
     public void Update(SessionSnapshot snapshot, double now, bool glUsable, bool canRender)
     {
         ArgumentNullException.ThrowIfNull(snapshot);
+        if (IsFile) throw new InvalidOperationException("A file is shown; clear the replay before following a run."); // 261218Cl 追加 (V3b)
         if (glUsable != lastGLUsable) (lastGLUsable, refresh) = (glUsable, true);
         if (snapshot.RunId != seenRunId || snapshot.Number != seenNumber)
         {
@@ -86,6 +94,27 @@ internal sealed class ReplayState(double timeStepFs)
         }
         if (Mode != ReplayMode.Live && (Timeline is not { Count: > 0 } || !glUsable)) Stop();
         FlushPendingSeek(now, glUsable);
+        //if (Mode == ReplayMode.Live) return; // 261218Cl 変更前 (V3b: 番号を解く処理を File と共用するため ResolveShown へ移した。中身は同じ)
+        //try
+        //{
+        //    var mode = Mode;
+        //    var index = cursor.Resolve(Timeline!, now);
+        //    if (Mode != mode) recompute = true; // 終わりで一時停止 (配置が同じでも説明を Paused に。I60-D D390)
+        //    if (Mode != mode || index != Index) refresh = true;
+        //    var f = Timeline![index].Frame;
+        //    if (!ReferenceEquals(f, frame)) recompute = true;
+        //    (Index, frame) = (index, f);
+        //}
+        //catch (Exception ex)
+        //{
+        //    Stop($"Replay stopped after an error: {ex.Message}");
+        //}
+        ResolveShown(now);
+    }
+
+    /// <summary>261218Cl 追加 (V3b、Update から移した): 時計から表示する番号を解く (Live なら何もしない)。再生だけの失敗は <see cref="Stop"/> へ</summary>
+    void ResolveShown(double now)
+    {
         if (Mode == ReplayMode.Live) return;
         try
         {
@@ -101,6 +130,35 @@ internal sealed class ReplayState(double timeStepFs)
         {
             Stop($"Replay stopped after an error: {ex.Message}");
         }
+    }
+
+    /// <summary>261218Cl 追加 (V3b、I69-D D463・D466・D470): 保存したファイルの表を表示する (先に <see cref="Clear"/> しておくこと。表示中なら InvalidOperationException)。
+    /// 先頭の配置で一時停止する (I62-D D411)。beforeHeatingIndex は加熱の直前の番号 (無ければ null)</summary>
+    public void OpenFile(ReplayTimeline timeline, long? beforeHeatingIndex = null)
+    {
+        ArgumentNullException.ThrowIfNull(timeline);
+        if (timeline.Count < 1) throw new ArgumentException("The file holds no frames.", nameof(timeline));
+        if (beforeHeatingIndex is { } h && (h < 0 || h >= timeline.Count)) throw new ArgumentOutOfRangeException(nameof(beforeHeatingIndex), h, $"The file holds {timeline.Count} frames.");
+        if (IsFile || Timeline is not null) throw new InvalidOperationException("Clear the replay before opening a file.");
+        cursor.Seek(timeline.StepAt(0));
+        (Timeline, TimelineSnapshot, IsFile, fileBeforeHeating) = (timeline, null, true, beforeHeatingIndex);
+        (Index, frame) = (0, timeline[0].Frame);
+        (recompute, refresh) = (true, true);
+    }
+
+    /// <summary>261218Cl 追加 (V3b、I69-D D463): File の Tick ごとに 1 回 (<see cref="Update"/> の代わり)。GL の可否の変化 → GL が使えないか描けなければ一時停止 →
+    /// 保留したドラッグ → 時計から表示する番号を解く。Live には戻らない</summary>
+    public void UpdateFile(double now, bool glUsable, bool canRender)
+    {
+        if (!IsFile) throw new InvalidOperationException("No file is shown.");
+        if (glUsable != lastGLUsable) (lastGLUsable, refresh) = (glUsable, true);
+        if (Mode == ReplayMode.Playing && !(canRender && glUsable))
+        {
+            cursor.Pause(Timeline!, now);
+            (recompute, refresh) = (true, true);
+        }
+        FlushPendingSeek(now, glUsable);
+        ResolveShown(now);
     }
 
     /// <summary>Snapshot の配置の窓から表を作り直す (V2、D370〜D372・P331)。一時停止中に、同じ位置を旧表と新表で引いて旧表の歩が新表で消えた (前へ戻った) ら知らせる
@@ -131,6 +189,14 @@ internal sealed class ReplayState(double timeStepFs)
     /// reason が空でなければ、失敗の理由として Live の説明と Sandbox の注記に出す</summary>
     public void Stop(string reason = "")
     {
+        if (IsFile) // 261218Cl 追加 (V3b、I69-D D463): File では、いまの配置で一時停止して理由を出す (Live に戻らない。縦線は残す)
+        {
+            Index = Math.Clamp(Index, 0, Timeline!.Count - 1);
+            cursor.Seek(Timeline.StepAt(Index));
+            (frame, dragTimeline, Error, pendingSeekPs) = (Timeline[Index].Frame, null, reason, null);
+            (recompute, refresh) = (true, true);
+            return;
+        }
         cursor.GoLive();
         (Index, frame, dragTimeline, Error, pendingSeekPs) = (-1, null, null, reason, null);
         (recompute, refresh, cleanup) = (true, true, true);
@@ -148,6 +214,7 @@ internal sealed class ReplayState(double timeStepFs)
     {
         cursor.GoLive();
         (Timeline, TimelineSnapshot, frame, Index, Note, dragTimeline, pendingSeekPs) = (null, null, null, -1, "", null, null);
+        (IsFile, fileBeforeHeating, lastGLUsable) = (false, null, null); // 261218Cl 追加 (V3b)
         (Error, timelineFailed, BarFailed) = ("", false, false);
         (seenRunId, seenNumber) = (Guid.Empty, -1);
         (refresh, cleanup) = (true, true);
@@ -166,7 +233,8 @@ internal sealed class ReplayState(double timeStepFs)
     /// <summary>261218Cl 追加 (P343): Live へ (表を保ち、注記・理由・保留を消す)。替わったら true (呼び手は手元のフレームで Live の値を描き直す)</summary>
     public bool Live()
     {
-        if (Mode == ReplayMode.Live) return false;
+        //if (Mode == ReplayMode.Live) return false; // 261218Cl 変更前 (V3b)
+        if (Mode == ReplayMode.Live || IsFile) return false; // 261218Cl 変更 (V3b、D463): File には Live が無い
         cursor.GoLive();
         (Index, frame, pendingSeekPs, Note, Error) = (-1, null, null, "", "");
         (recompute, refresh) = (true, true);
@@ -186,6 +254,11 @@ internal sealed class ReplayState(double timeStepFs)
     public void BeforeHeating(double now, bool glUsable)
     {
         pendingSeekPs = null;
+        if (IsFile) // 261218Cl 追加 (V3b、D470): 加熱の確定の前後に低温・高温の配置があるときだけ (SavedRun.BeforeHeatingIndex)
+        {
+            if (Timeline is { Count: >= 2 } file && fileBeforeHeating is { } fh) Seek(file, fh, now, glUsable);
+            return;
+        }
         if (Timeline is not { Count: >= 2 } t || TimelineSnapshot?.Progress?.HeatAppliedAtStep is not { } h) return;
         var i = t.IndexAtOrBefore(h - 1);
         if (i >= 0) Seek(t, i, now, glUsable);
@@ -233,14 +306,24 @@ internal sealed class ReplayState(double timeStepFs)
     {
         if (pendingSeekPs is not { } ps) return;
         pendingSeekPs = null;
-        if (Timeline is not { Count: >= 2 } t || Mode == ReplayMode.Live) return;
+        //if (Timeline is not { Count: >= 2 } t || Mode == ReplayMode.Live) return; // 261218Cl 変更前 (I70)
+        if (Timeline is not { Count: >= 2 } t || Mode == ReplayMode.Live)
+        {
+            recompute |= Mode != ReplayMode.Live; // 261218Cl 追加 (I70-D D481): 動かせない (1 枚など) ドラッグも、縦線を表示している配置へ戻させる
+            return;
+        }
         Seek(t, t.IndexNearestTime(ps), now, glUsable);
     }
 
     /// <summary>表 t の index 番目の歩で一時停止する。ドラッグを始めた時点の表で選んだ歩が、いまの表で間引かれていたら知らせる (I60-P P350)</summary>
     void Seek(ReplayTimeline t, long index, double now, bool glUsable)
     {
-        if (!glUsable || BarFailed) return;
+        //if (!glUsable || BarFailed) return; // 261218Cl 変更前 (I70)
+        if (!glUsable || BarFailed)
+        {
+            recompute = true; // 261218Cl 追加 (I70-D D481): 拒んだ操作も、縦線を表示している配置へ戻させる (ドラッグの途中で GL が失敗した場合も)
+            return;
+        }
         var step = t.StepAt(index);
         cursor.Seek(step);
         AfterOperation(now);
