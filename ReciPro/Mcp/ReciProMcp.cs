@@ -11,12 +11,16 @@ internal static class ReciProMcp
         // "ReciPro computes electron diffraction of crystals. Typical flow: resolve_crystal (a name such as \"quartz\" or \"石英\") -> crystal_structure for the cell and atoms, or simulate_saed (model dynamical or kinematical) with the returned crystal_id -> job_status until the job ends -> job_result. " + // 261211Cl 変更前 (CBED の前)
         // "ReciPro computes electron diffraction of crystals. Typical flow: resolve_crystal (a name such as \"quartz\" or \"石英\") -> crystal_structure for the cell and atoms, or simulate_saed (model dynamical or kinematical) or simulate_cbed or simulate_haadf with the returned crystal_id -> job_status until the job ends -> job_result. " + // 261211Cl CBED・HAADF を足した // 261211Cl 変更前 (利用者の CIF)
         // "ReciPro computes electron diffraction of crystals. Typical flow: resolve_crystal (a name such as \"quartz\" or \"石英\"), or import_input (the user's own CIF file) -> crystal_structure for the cell and atoms, or simulate_saed (model dynamical or kinematical) or simulate_cbed or simulate_haadf with the returned crystal_id -> job_status until the job ends -> job_result. " + // 261211Cl 変更 // 261211Cl 変更前 (結晶の幾何の前)
-        "ReciPro computes electron diffraction of crystals. Typical flow: resolve_crystal (a name such as \"quartz\" or \"石英\"), or import_input (the user's own CIF file) -> crystal_structure for the cell and atoms, crystal_geometry for d-spacings, angles, zone axes and structure factors, or simulate_saed (model dynamical or kinematical) or simulate_cbed or simulate_haadf with the returned crystal_id -> job_status until the job ends -> job_result. " + // 261211Cl 変更
+        // "ReciPro computes electron diffraction of crystals. Typical flow: resolve_crystal (a name such as \"quartz\" or \"石英\"), or import_input (the user's own CIF file) -> crystal_structure for the cell and atoms, crystal_geometry for d-spacings, angles, zone axes and structure factors, or simulate_saed (model dynamical or kinematical) or simulate_cbed or simulate_haadf with the returned crystal_id -> job_status until the job ends -> job_result. " + // 261211Cl 変更 // 261218Cl 変更前
+        "ReciPro computes electron diffraction of crystals. Typical flow: resolve_crystal (a name such as \"quartz\" or \"石英\"), or import_input (the user's own CIF file) -> crystal_structure for the cell and atoms, crystal_geometry for d-spacings, angles, zone axes and structure factors, or simulate_saed (model dynamical or kinematical) or simulate_cbed or simulate_stem with the returned crystal_id -> job_status until the job ends -> job_result. " + // 261218Cl 変更 (simulate_haadf を改名)
+        "For STEM images, simulate_stem with detector bf, abf, laadf or haadf (or any angles), thickness and defocus series, and Cs, Cc and energy spread. " + // 261218Cl 追加
         // "Keep each job_id. Calculations continue after disconnection. Use job_status, job_result or job_cancel with the same id after reconnecting. " + // 261212Ch // 261212Cl 変更前
         "Calculations continue after a normal disconnection: use job_status, job_result or job_cancel with the same job_id after reconnecting, and job_list to find the jobs of earlier sessions or whatever is still running. " + // 261212Cl
         "To count or list crystals of the bundled AMCSD database by elements, name, space group or a structural group, search_crystals (limit=0 for counts only; group=\"CO3\" for carbonate groups); pass a returned record to resolve_crystal for calculations. " + // 261217Cl 追加
         "To index a measured spot pattern or identify the phase, index_spot_pattern with the candidate crystal_ids. " + // 261211Cl 追加
         "To tilt a double-tilt holder to a zone axis from the current pattern, holder_tilt. " + // 261211Cl 追加
+        "To draw a stereographic projection (stereonet) of chosen planes and directions, or a standard projection, stereonet. " + // 261218Cl 追加
+        "For how deep electrons go in a bulk sample in an SEM (penetration depth, interaction volume, backscattered electrons), electron_trajectory. " + // 261218Cl 追加
         "For powder (polycrystal) diffraction peaks with X-rays, neutrons or electrons, powder_pattern. " + // 261211Cl 追加
         "For high-resolution TEM images (thickness-defocus maps included), simulate_hrtem. " + // 261211Cl 追加
         "To let the user look at a finished job in ReciPro's own window (and go on there), show_result. " + // 261211Cl 追加 (機能 6)
@@ -35,11 +39,14 @@ internal static class ReciProMcp
         CrystalStructure.CrystalStructureTool, // 261211Cl 追加
         CrystalGeometryTool.Tool, // 261211Cl 追加 (結晶の幾何)
         IndexSpotPatternTool.Tool, // 261211Cl 追加 (斑点の図形の指数づけ・相の同定)
+        ElectronTrajectoryTool.Tool, // 261218Cl 追加 (電子の軌跡のモンテカルロ)
+        StereonetTool.Tool, // 261218Cl 追加 (ステレオ投影)
         HolderTiltTool.Tool, // 261211Cl 追加 (二軸傾斜ホルダーの傾斜の案内)
         PowderPatternTool.Tool, // 261211Cl 追加 (粉末回折のピーク)
         SaedCalculation.SimulateSaedTool,
         CbedCalculation.SimulateCbedTool, // 261211Cl 追加
-        HaadfCalculation.SimulateHaadfTool, // 261211Cl 追加
+        // HaadfCalculation.SimulateHaadfTool, // 261211Cl 追加 // 261218Cl 変更前
+        StemCalculation.SimulateStemTool, // 261218Cl 変更 (simulate_haadf を改名。BF・ABF・LAADF・HAADF)
         HrtemCalculation.SimulateHrtemTool, // 261211Cl 追加 (HRTEM)
         McpJobs.JobStatusTool,
         McpJobs.JobListTool, // 261212Cl 追加 (job_id を控えていない仕事を探す)
@@ -50,7 +57,9 @@ internal static class ReciProMcp
 
     /// <summary>261218Cl 移動: by_origin でも文面をそのまま返してよい ReciPro 固有の注記 (旧 InputImport.plainNoteCodes の一部。共通の符号は Disclosure)</summary>
     // static readonly string[] plainNoteCodes = ["NO_SCHERZER_DEFOCUS"]; // 261218Cl 変更前
-    static readonly string[] plainNoteCodes = ["NO_SCHERZER_DEFOCUS", "ZONE_CONVERTED", "ARGUMENT_IGNORED"]; // 261218Cl 変更 (codex2 査読 a5): SAED だけが出す 2 つも共通側から移した
+    // static readonly string[] plainNoteCodes = ["NO_SCHERZER_DEFOCUS", "ZONE_CONVERTED", "ARGUMENT_IGNORED"]; // 261218Cl 変更 (codex2 査読 a5): SAED だけが出す 2 つも共通側から移した // 261218Cl 変更前
+    static readonly string[] plainNoteCodes = ["NO_SCHERZER_DEFOCUS", "ZONE_CONVERTED", "ARGUMENT_IGNORED",
+        "DETECTOR_GEOMETRY", "STATIC_LATTICE", "CHROMATIC_INCOMPLETE", "LOW_ANGLE_TDS", "DETECTOR_UNDERSAMPLED"]; // 261218Cl 変更: simulate_stem の注記 (渡された条件と、ADP_MISSING と同じ事実だけを書く)
 
     /// <summary>261218Cl 移動: by_origin で定型の文に替える ReciPro 固有の注記 (旧 InputImport.genericNotes の一部。共通の符号は Disclosure)</summary>
     static readonly Dictionary<string, (string En, string Ja)> genericNotes = new()
@@ -59,6 +68,8 @@ internal static class ReciProMcp
             "円盤が重なっています (中心の間隔が収束半角の 2 倍より近い)。重なる所の pattern.png は各円盤の強度の和です。"),
         ["IMAGE_UNDERSAMPLED"] = ("Beams passing the aperture can make fringes finer than twice the pixel size; such fringes may appear with a wrong period (aliasing). Use a smaller pixel_nm.", // 261211Cl 追加 (HRTEM)
             "絞りを通るビームが画素の 2 倍より細かい格子縞を作りうるため、違う周期で写ることがあります (折り返し)。pixel_nm を小さくしてください。"),
+        ["NEGATIVE_PIXELS_CLAMPED"] = ("Large negative intensities appeared in the elastic or TDS part and were set to 0; treat the quantitative values of that part with caution.", // 261218Cl 追加 (simulate_stem。値は像から出るので定型の文に。codex2 a3 §G-6 の文)
+            "弾性か TDS の部分に大きな負の強度が現れ、0 にしました。その部分の定量値には注意が必要です。"),
         ["HOLZ_RING_UNDERCOVERED"] = ("Few beams of the HOLZ ring reaching the detector are in the basis; the elastic and TDS parts can both be off. Raise beams until the result stops changing.",
             "検出器に届く HOLZ の環のビームが基底にあまり入っていません。弾性と TDS の両方がずれることがあります。結果が変わらなくなるまでビームの数を増やして確かめてください。"),
     };

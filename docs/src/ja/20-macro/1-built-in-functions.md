@@ -47,6 +47,7 @@ ReciProマクロで使用可能な組み込みクラスと関数の一覧です�
 | `Crystal.GetStructureFactor(h, k, l, source)` | 変位パラメータを含む運動学の構造因子 `[振幅, 位相 (度)]`。`source` は `'electron'` (Å、既定) か `'xray'` (電子の数) |
 | `Crystal.FindZoneAxes(d1, d2, angle, dTolPercent, angleTolDeg, maxResults, d3, includeForbidden)` | 実測の斑点の図形を指数づけします。2 つの斑点の面間隔 (Å) と、透過斑点を頂点とするなす角 (度) から、晶帯軸の候補を当てはまりのよい順に、行 `[u, v, w, h1, k1, l1, h2, k2, l2, d1, d2, angle, score]` (計算値) で返します。どの候補も各誤差は許容幅の中で、`score` は順位づけ用です。既定は 2 %・2°・10 件。`d3` (2 つの斑点の間の距離を面間隔にしたもの) は省略できる照合です。禁制の斑点は `includeForbidden` でなければ除きます |
 | `Crystal.GetPowderPeaks(radiation, wavelengthInAng, twoThetaMaxDeg, dMinInAng, anomalousDispersion)` | 選んだ結晶の粉末回折のピークを、反射ごとの行 `[peak, h, k, l, multiplicity, d, twoTheta, peakIntensity, reflectionIntensity]` (d は Å、2θ は度、強度は最強のピークを 100 とした相対値) で、d の大きい順に返します。d の等しい反射は同じピークの番号です。`radiation` は `'xray'` (既定)・`'neutron'`・`'electron'`、`wavelengthInAng` が 0 なら X 線は Cu Kα1、電子は 200 kV (中性子では必須)、範囲は 2θ ≤ `twoThetaMaxDeg` (既定 120°) と d ≥ `dMinInAng` (電子の既定は 0.8 Å) です。強度は運動学で、X 線は Lorentz–偏光因子つき。空間群で禁制の反射は除きます |
+| `Crystal.ElectronTrajectoryStatistics(voltageKv, tiltDeg, electrons)` | 選んだ結晶の組成と密度の平らで厚い試料に、加速電圧 `voltageKv` (5〜30 kV、既定 20)・傾斜 `tiltDeg` (0〜80°、既定 0) で電子を `electrons` 本 (100〜20000、既定 5000) 入れるモンテカルロ (電子の軌跡の窓と同じモデル) の統計を、`[侵入深さ p50, p90, p95, 損失の深さ p50, p90, p95, 損失の半径 p50, p90, p95, 後方散乱係数, その 95% 区間の下, 上, 後方散乱電子の平均エネルギー (keV), Kanaya–Okayama の到達範囲]` (長さは nm) で返します。侵入深さは各電子の最深点、損失の p90 は試料に落ちたエネルギーの 90% が収まる深さ (半径は入射点からの距離) です。乱数を使うので値は実行ごとに少し揺れます。MCP の `electron_trajectory` と同じ計算です |
 
 ### 生成・編集 (下書き → Commit)
 
@@ -126,6 +127,7 @@ for k in range(-2, 3):
 | `Dir.SetRotationMatrix(r11, r12, r13, r21, r22, r23, r31, r32, r33)` | 回転行列の 9 要素から方位を設定（検証と再直交化を経て適用） |
 | `Dir.HolderTilts(u, v, w, tiltX, tiltY, tiltXDirection, tiltYPlus, limitX, limitY, includeEquivalent)` | 二軸傾斜ホルダーの傾斜の案内。今の方位を傾き `tiltX`・`tiltY` (度) のときの方位とみなし、晶帯軸 [uvw] (`includeEquivalent` なら反転を含む等価な軸も) をビームに沿わせる Tilt X・Tilt Y を、行 `[u, v, w, tiltX, tiltY, angle, reachable]` (角度は度、`reachable` は 1 か 0) で返します (届くものを先に、近い順)。ホルダーの設定は TEMホルダーシミュレーションの窓と同じで、`tiltXDirection` は正の Tilt X でビームが結晶の上を動く画面上の向き (既定 −29°。回転の軸はそこから 90°)、`tiltYPlus` は Tilt Y の極性、限界は既定で ±30° (目安) です |
 | `Dir.ReachableZoneAxes(maxIndex, tiltX, tiltY, tiltXDirection, tiltYPlus, limitX, limitY, maxResults)` | 指数が `maxIndex` (1〜6) 以下で、傾きの限界の中で届く晶帯軸を、近い順に `HolderTilts` と同じ行で返します (既定 20 件) |
+| `Dir.StereonetPosition(i1, i2, i3, isPlane, centerU, centerV, centerW, schmidt)` | 選んだ結晶の面 (i1 i2 i3) の極 (`isPlane` が True、既定) か方向 [i1 i2 i3] の、方向 [`centerU` `centerV` `centerW`] (既定 [001]) を中心とするステレオ投影での位置を `[x, y, 中心からの角度, 方位角, 上半球]` で返します。x・y は投影の外周を単位円とする座標 (右・上が正)、角度は度、方位角は右から反時計回り (中心では NaN)、上半球は 1 (見る側) か 0 (向こう側。鏡の位置に描く) です。既定は Wulff (等角)、`schmidt` が True なら Schmidt (等積)。上は c 軸を図の面に射影した向き (中心が c 軸なら b 軸) で、主窓の方位にはよりません。MCP の `stereonet` と同じ計算です |
 
 オイラー角はジンバル位置（θ = 0, 180°）で一意に決まらないため、`Euler()` の後の `GetEuler()` は同じ姿勢を再現しますが、同じ数値列になるとは限りません。方位を正確に保存・復元するには `Dir.GetRotationMatrix()` / `Dir.SetRotationMatrix()` を使ってください。 規約の詳細は[回転ジオメトリ](../4-rotation-geometry.md)を参照してください。
 
@@ -369,6 +371,7 @@ ReciPro.StructureViewer.Export3DModel('D:/print/NaCl_edges.stl', maxSizeInMM=60,
 | `STEM.DisplayBoth()` | 弾性 + TDS を表示 |
 | `STEM.DisplayElastic()` | 弾性のみ表示 |
 | `STEM.DisplayTDS()` | TDS（非弾性）のみ表示 |
+| `STEM.EdxEnabled` | STEM の計算で EDX の像も計算するか (取得・設定) |
 | `STEM.GetImageValues(thicknessIndex, defocusIndex)` | 最後の計算の、表示中の STEM 信号（Both・Elastic・TDS・選んでいる EDX マップ）の生の値を、表示の正規化とぼかしの前の値で、行ごと（幅 × 高さ）のリストで返す。Both・Elastic・TDS は検出器に届く入射電子の割合。`thicknessIndex`・`defocusIndex`（0 から）はシリーズ画像の順。1 枚の画像では省略する |
 | `STEM.BasisSummary()` | 最後の STEM の計算 (`STEM.GetImageValues` が読む像) で使ったビームの基底の要約を返す: ビームの数 (と要求した数)・晶帯軸と入射からのずれの角・ラウエ帯の層 l ごとのビームの数と面内の範囲・中心が検出器の環に入る弾性のビームの数・検出器の中の最も低い HOLZ の環とその帯のビームが基底に入る数・使ったオプション |
 | `HRTEM.GetImageValues(thicknessIndex, defocusIndex)` | 最後の HRTEM の像の生の値を、行ごと (幅 × 高さ、行 0 が上) のリストで返す。表示の規格化とぼかしの前の値で、入射を 1 とした強度。`thicknessIndex` と `defocusIndex` (0 から) は連続像の順。1 枚の像では省く。像シミュレーターで最後に計算し終えた HRTEM の像で、最後の計算が HRTEM でないか終わらなかったときは失敗する |
@@ -390,7 +393,7 @@ ReciPro.StructureViewer.Export3DModel('D:/print/NaCl_edges.stl', maxSizeInMM=60,
 
 | 関数 | 説明 |
 |------|------|
-| `ReciPro.ApiVersion` | マクロ API の版番号 (int). `ReciPro.ApiVersion >= 1` → `CrystalList.SelectByName`. `ReciPro.ApiVersion >= 2` → `DifSim.SimulateCBED`, TIFF, EMF |
+| `ReciPro.ApiVersion` | マクロ API の版番号 (int). `ReciPro.ApiVersion >= 1` → `CrystalList.SelectByName`. `ReciPro.ApiVersion >= 2` → `DifSim.SimulateCBED`, TIFF, EMF. `ReciPro.ApiVersion >= 3` → `Dir.StereonetPosition`, `Crystal.ElectronTrajectoryStatistics` |
 | `ReciPro.Sleep(ms)` | <!-- 261105Cl コードから起こした修正。別担当がコードと再照合済み (誤りは訂正) (根拠: Macro.cs:Macro.Sleep / Macro ctor (addHelp は子クラスのみ)) --> 指定ミリ秒だけ待機。`ReciPro.Sleep(ms)` の形で呼ぶ <!-- 261105Cl 監査: エディタの関数表にも出るようになった (41cb5a7b) --> |
 
 ---

@@ -122,4 +122,54 @@ public class MacroTests
         assert L.SelectByName("Si")
         assert L.SelectedIndex == 0 and c.Name == "Si"
         """);
+    // 261218Cl 追加: Dir.StereonetPosition (MCP の stereonet と同じ計算)。立方の [001] 中心で (100) は右の外周、(111) は 54.74°・方位 45°、(00-1) は向こう側
+    [Fact]
+    public void StereonetPosition() => Run("""
+        import math
+        assert ReciPro.ApiVersion >= 3
+        c = ReciPro.Crystal
+        c.BeginCreate("test")
+        c.SetSpaceGroupByNumber(225)
+        c.SetCellInAng(5.43)
+        c.AddAtom("Si1", "Si", 0, 0, 0)
+        c.Commit()
+        d = ReciPro.Dir
+        p = d.StereonetPosition(1, 0, 0)
+        assert abs(p[0] - 1) < 1e-9 and abs(p[1]) < 1e-9 and abs(p[2] - 90) < 1e-9 and p[4] == 1
+        p = d.StereonetPosition(1, 1, 1)
+        th = math.acos(1 / math.sqrt(3))
+        assert abs(p[2] - math.degrees(th)) < 1e-9 and abs(p[3] - 45) < 1e-9
+        assert abs(math.hypot(p[0], p[1]) - math.tan(th / 2)) < 1e-9
+        p = d.StereonetPosition(1, 1, 1, True, 0, 0, 1, True)
+        assert abs(math.hypot(p[0], p[1]) - math.sqrt(2) * math.sin(th / 2)) < 1e-9
+        p = d.StereonetPosition(0, 0, -1)
+        assert p[4] == 0 and abs(p[2] - 180) < 1e-9 and math.isnan(p[3])
+        p = d.StereonetPosition(-1, 1, 0, False, 1, 1, 1)
+        assert abs(p[3]) < 1e-9 and abs(p[2] - 90) < 1e-9
+        """);
+    // 261218Cl 追加: Crystal.ElectronTrajectoryStatistics (MCP の electron_trajectory と同じ計算)。Si 20 kV の η・分位の順・Kanaya–Okayama、範囲外の拒否
+    [Fact]
+    public void ElectronTrajectoryStatistics() => Run("""
+        c = ReciPro.Crystal
+        c.BeginCreate("test")
+        c.SetSpaceGroupByNumber(227, "1")
+        c.SetCellInAng(5.431)
+        c.AddAtom("Si1", "Si", 0, 0, 0)
+        c.Commit()
+        r = c.ElectronTrajectoryStatistics(20, 0, 1000)
+        assert len(r) == 14
+        assert 0 < r[0] <= r[1] <= r[2] and 0 < r[3] <= r[4] <= r[5] and 0 < r[6] <= r[7] <= r[8]
+        assert 0.1 < r[9] < 0.23 and r[10] < r[9] < r[11]
+        assert 4600 < r[13] < 4850
+        assert 2500 < r[1] < 3800
+        def reject(f):
+            try:
+                f()
+            except Exception:
+                return
+            raise AssertionError("accepted")
+        reject(lambda: c.ElectronTrajectoryStatistics(4, 0, 1000))
+        reject(lambda: c.ElectronTrajectoryStatistics(20, 85, 1000))
+        reject(lambda: c.ElectronTrajectoryStatistics(20, 0, 50))
+        """);
 }

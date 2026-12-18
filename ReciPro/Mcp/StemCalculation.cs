@@ -1,0 +1,681 @@
+﻿using System.Collections.Generic;
+using System.ComponentModel;
+using System.Drawing;
+using System.Drawing.Drawing2D;
+using System.Drawing.Imaging;
+using System.Globalization;
+using System.IO;
+using System.Linq;
+using System.Runtime.InteropServices;
+using System.Text.Json;
+using System.Text.Json.Nodes;
+using System.Threading;
+using System.Threading.Tasks;
+
+namespace ReciPro.Mcp;
+
+/// <summary>261211Cl 追加: simulate_haadf (環状の検出器の STEM 像、Bloch 波法の弾性 + TDS)。画面 (FormImageSimulator の STEM) と同じ入射の方向の格子
+/// (一辺 ceil(2 × 1.05 α / 刻み)) で <see cref="BetheMethod.RunSTEM"/> を呼び、終わりを仕事の糸で待つ。既定は版つきのプリセット 1 つ
+/// (収束 25 mrad・環 80〜250 mrad・理想の補正プローブ = Cs 0・デフォーカス 0・色収差なし・光源の大きさ 0。設計 §9.2)。
+/// 261218Cl 変更 (作者 12-18「BF や ADF の指定、試料厚みや収差も」、codex2 261218 a2): simulate_stem に改名 (旧 HaadfCalculation・simulate_haadf)。
+/// 検出器の名前 (bf・abf・laadf・haadf = 画面のプリセットの角度) か任意の角度、デフォーカスの系列 (厚さとの格子)、色収差 (Cc・エネルギーの幅)、
+/// BF・ABF の ADP の無い結晶は静止格子で警告つき、真空の基準・RMS コントラスト・TDS の割合・数値の診断を返す。核の物理は変えない</summary>
+// internal static class HaadfCalculation // 261218Cl 変更前
+internal static class StemCalculation
+{
+    // const string Preset = "haadf-261211"; // 261218Cl 変更前
+    const string Preset = "stem-261218"; // 既定の条件の版 (結果に必ず表示する)。261218Cl: 既定の値は haadf-261211 と同じ (色収差 0 を明示した)
+    // const double DefaultVoltageKv = 200, DefaultThicknessNm = 20, DefaultConvergenceMrad = 25, DefaultInnerMrad = 80, DefaultOuterMrad = 250, // 261218Cl 変更前 (検出器は下の表へ)
+    //     DefaultStepMrad = 0.4, DefaultFieldNm = 2, DefaultPixelNm = 0.01, SliceNm = 1;
+    const double DefaultVoltageKv = 200, DefaultThicknessNm = 20, DefaultConvergenceMrad = 25, DefaultStepMrad = 0.4, DefaultFieldNm = 2, DefaultPixelNm = 0.01, SliceNm = 1, MaxDefocusNm = 1000;
+    // const int DefaultBeams = 80, MaxThicknessPoints = 21, MaxImagePixels = 512, MaxDivision = 400; // 261218Cl 変更前
+    const int DefaultBeams = 80, MaxSeriesPoints = 21, MaxPanels = 64, MaxImagePixels = 512, MaxDivision = 400;
+    const long MaxImageValues = 1L << 22; // 261218Cl 追加: 画素 × 像の上限 (simulate_hrtem と同じ。核の 3 成分と npy の写しで 200 MB ほど)
+
+    /// <summary>261218Cl 追加: 検出器の名前 (画面 FormImageSimulator の STEM のプリセットと同じ角度。収束 25 mrad 用で、収束角に合わせて伸び縮みしない)</summary>
+    static readonly (string Name, string Label, double Inner, double Outer)[] Detectors =
+        [("bf", "BF", 0, 5), ("abf", "ABF", 12, 24), ("laadf", "LAADF", 26, 60), ("haadf", "HAADF", 80, 250)];
+
+    // public static readonly McpToolEntry SimulateHaadfTool = new( // 261218Cl 変更前
+    //     McpTools.MakeTool("simulate_haadf", "Simulate HAADF-STEM", ...
+    public static readonly McpToolEntry SimulateStemTool = new(
+        McpTools.MakeTool("simulate_stem", "Simulate STEM (BF, ABF, ADF)",
+            "Start a dynamical STEM image calculation (Bloch-wave method; elastic scattering plus thermal diffuse scattering (TDS), the same method and incident-direction grid as the ReciPro STEM window) " +
+            "for a crystal_id from resolve_crystal, with a bright-field (BF), annular bright-field (ABF) or annular dark-field (ADF: LAADF, HAADF) detector. " +
+            "detector names a preset: bf 0-5, abf 12-24, laadf 26-60, haadf 80-250 mrad (default haadf; the angles are fixed, chosen for convergence 25 mrad); or give detector_mrad [inner, outer] instead (not both). One detector per job. " +
+            "Defaults are one versioned preset (stem-261218): convergence 25 mrad, an ideal corrected probe (Cs 0, defocus 0, no chromatic focus spread, point source), 80 beams, 20 nm, a 2 nm x 2 nm field at 0.01 nm per pixel. " +
+            "thickness_nm and defocus_nm are each one value or {start, stop, step} (up to 21 points each, 64 images in all), so a thickness-defocus map is one call; defocus < 0 is underfocus. " +
+            "Chromatic focus spread needs both cc_mm and energy_spread_ev. " +
+            "The image is periodic; its center is the center of the unit cell projected along the zone axis; +Y is the normal of up_hkl. " +
+            "Intensity is the fraction of incident electrons that reach the detector (1 = every electron); vacuum_fraction is the same quantity without a specimen (the bright-field background). " +
+            "TDS is a large part of the dark-field signal and needs displacement parameters: with a detector outside the probe cone (laadf and haadf at convergence 25 mrad), a record without them is refused (MISSING_ADP); with a detector that reaches into the probe cone (bf, abf) it is computed as a static lattice, with a note. " +
+            "At low angles (BF, ABF) the TDS part is an approximation and 80 beams is for a first look: raise beams (300 or more) until the result stops changing. " +
+            "Returns a job_id at once: poll job_status, then call job_result. Pass notes[] on to the user.",
+            """
+            {
+              "type": "object",
+              "properties": {
+                "crystal_id": { "type": "string", "minLength": 1, "maxLength": 160 },
+                "zone": { "type": "array", "items": { "type": "integer", "minimum": -999, "maximum": 999 }, "minItems": 3, "maxItems": 4, "default": [0, 0, 1],
+                          "description": "Zone axis [u,v,w], or [U,V,T,W] (hexagonal axes, U+V+T=0). Points to the viewer; electrons travel along -Z." },
+                "up_hkl": { "type": "array", "items": { "type": "integer", "minimum": -999, "maximum": 999 }, "minItems": 3, "maxItems": 3,
+                            "description": "Plane (hkl) whose normal points up (+Y) in the image; must satisfy hu+kv+lw=0. Omitted: the same rule as the ReciPro window ([001] -> (100))." },
+                "voltage_kv": { "type": "number", "minimum": 1, "maximum": 1000, "default": 200 },
+                "convergence_mrad": { "type": "number", "exclusiveMinimum": 0, "maximum": 100, "default": 25, "description": "Probe semi-angle (mrad)." },
+                "detector": { "type": "string", "enum": ["bf", "abf", "laadf", "haadf"], "default": "haadf",
+                              "description": "Preset detector: bf 0-5, abf 12-24, laadf 26-60, haadf 80-250 mrad (semi-angles). Not with detector_mrad." },
+                "detector_mrad": { "type": "array", "items": { "type": "number", "minimum": 0, "maximum": 1000 }, "minItems": 2, "maxItems": 2,
+                                   "description": "Inner and outer semi-angles of the detector (mrad), instead of detector; inner 0 is a disc (bright field)." },
+                "angular_step_mrad": { "type": "number", "exclusiveMinimum": 0, "maximum": 10, "default": 0.4,
+                                       "description": "Sampling of the probe cone (mrad); the grid is ceil(2 x 1.05 x convergence / step) points across (at most 400)." },
+                "beams": { "type": "integer", "minimum": 8, "maximum": 1000, "default": 80, "description": "Number of Bloch waves (beams) in the basis." },
+                "thickness_nm": {
+                  "oneOf": [
+                    { "type": "number", "exclusiveMinimum": 0, "maximum": 1000 },
+                    { "type": "object",
+                      "properties": { "start": { "type": "number", "exclusiveMinimum": 0, "maximum": 1000 }, "stop": { "type": "number", "exclusiveMinimum": 0, "maximum": 1000 }, "step": { "type": "number", "minimum": 0.000001, "maximum": 1000 } },
+                      "required": ["start", "stop", "step"], "additionalProperties": false }
+                  ],
+                  "default": 20
+                },
+                "defocus_nm": {
+                  "oneOf": [
+                    { "type": "number", "minimum": -1000, "maximum": 1000 },
+                    { "type": "object",
+                      "properties": { "start": { "type": "number", "minimum": -1000, "maximum": 1000 }, "stop": { "type": "number", "minimum": -1000, "maximum": 1000 }, "step": { "type": "number", "minimum": 0.000001, "maximum": 2000 } },
+                      "required": ["start", "stop", "step"], "additionalProperties": false }
+                  ],
+                  "default": 0, "description": "Probe defocus (nm); < 0 is underfocus." },
+                "field_nm": { "type": "number", "exclusiveMinimum": 0, "maximum": 20, "default": 2, "description": "Width and height of the square image (nm)." },
+                "pixel_nm": { "type": "number", "minimum": 0.001, "maximum": 0.1, "default": 0.01, "description": "Pixel size (nm). The image is field_nm / pixel_nm pixels across (at most 512)." },
+                "cs_mm": { "type": "number", "minimum": -10, "maximum": 10, "default": 0, "description": "Spherical aberration (mm)." },
+                "cc_mm": { "type": "number", "minimum": 0, "maximum": 10, "default": 0, "description": "Chromatic aberration (mm); with energy_spread_ev it gives a Gaussian focus spread." },
+                "energy_spread_ev": { "type": "number", "minimum": 0, "maximum": 10, "default": 0, "description": "Energy spread of the beam (FWHM, eV)." },
+                "source_fwhm_nm": { "type": "number", "minimum": 0, "maximum": 1, "default": 0, "description": "Effective source size (FWHM, nm); the image is blurred by this Gaussian." }
+              },
+              "required": ["crystal_id"],
+              "additionalProperties": false
+            }
+            """, readOnly: false, idempotent: false),
+        (args, ct) => ValueTask.FromResult(Start(args)),
+        // ["crystal_id", "zone", "up_hkl", "voltage_kv", "convergence_mrad", "detector_mrad", "angular_step_mrad", "beams", "thickness_nm", "field_nm", "pixel_nm", "defocus_nm", "cs_mm", "source_fwhm_nm"]); // 261218Cl 変更前
+        ["crystal_id", "zone", "up_hkl", "voltage_kv", "convergence_mrad", "detector", "detector_mrad", "angular_step_mrad", "beams", "thickness_nm", "defocus_nm", "field_nm", "pixel_nm",
+         "cs_mm", "cc_mm", "energy_spread_ev", "source_fwhm_nm"]);
+
+    // sealed record Request(ResolvedCrystal Crystal, int[] ZoneInput, (int U, int V, int W) Axis, (int H, int K, int L) Up, double VoltageKv, // 261218Cl 変更前
+    //     double ConvergenceMrad, double InnerMrad, double OuterMrad, double StepMrad, int Division, int Beams, double[] Thicknesses,
+    //     int ImagePixels, double PixelNm, double DefocusNm, double CsMm, double SourceFwhmNm, JsonNode RawArguments);
+    sealed record Request(ResolvedCrystal Crystal, int[] ZoneInput, (int U, int V, int W) Axis, (int H, int K, int L) Up, double VoltageKv,
+        double ConvergenceMrad, string Detector, string Label, string Relation, double InnerMrad, double OuterMrad, double StepMrad, int Division, int Beams,
+        double[] Thicknesses, double[] Defocuses, int ImagePixels, double PixelNm, double CsMm, double CcMm, double EnergySpreadEv, double DeltaNm, double SourceFwhmNm,
+        bool StaticLattice, JsonNode RawArguments);
+
+    /// <summary>入力を確かめ、既定を補って、仕事を始める</summary>
+    static ModelContextProtocol.Protocol.CallToolResult Start(McpArgs args)
+    {
+        var inv = CultureInfo.InvariantCulture;
+        var crystal = CrystalCatalog.Get(args.String("crystal_id", 1, 160, required: true));
+        var (missing, total, _) = CrystalCatalog.AdpStats(crystal.CreateCrystal());
+        // 261218Cl 移動: 変位パラメータの無い結晶の拒否は、検出器を読んだ後へ (BF・ABF では静止格子で計算する)
+        // if (missing == total)
+        //     throw new McpToolException(crystal.Origin == "user" ? ... : ...);
+        var notes = new List<McpNote>(crystal.Notes);
+        var defaults = new List<(string En, string Ja)>();
+        void addDefault(string en, string ja) => defaults.Add((en, ja));
+        var (zoneIn, axis, upIn) = SaedCalculation.ReadOrientation(args, crystal, notes, addDefault);
+
+        var voltage = args.Number("voltage_kv", 1, 1000, double.NaN);
+        if (double.IsNaN(voltage)) { voltage = DefaultVoltageKv; addDefault($"accelerating voltage {DefaultVoltageKv} kV", $"加速電圧 {DefaultVoltageKv} kV"); }
+        var conv = args.Number("convergence_mrad", 0, 100, double.NaN, minExclusive: true);
+        if (double.IsNaN(conv)) { conv = DefaultConvergenceMrad; addDefault($"convergence semi-angle {DefaultConvergenceMrad} mrad", $"収束半角 {DefaultConvergenceMrad} mrad"); }
+
+        // 261218Cl 変更: 検出器は名前 (detector) か角度 (detector_mrad) のどちらか
+        string detector = null;
+        double inner, outer;
+        if (args.Has("detector") && args.Has("detector_mrad"))
+            throw new McpToolException(new McpError("INVALID_ARGUMENT", "Give detector or detector_mrad, not both.", "/detector_mrad", Expected: "detector (bf, abf, laadf, haadf) or detector_mrad [inner, outer]"));
+        // if (!args.Has("detector_mrad")) { (inner, outer) = (DefaultInnerMrad, DefaultOuterMrad); addDefault($"detector {DefaultInnerMrad}-{DefaultOuterMrad} mrad", $"検出器 {DefaultInnerMrad}〜{DefaultOuterMrad} mrad"); } // 261218Cl 変更前
+        if (!args.Has("detector_mrad"))
+        {
+            detector = args.String("detector", 1, 10, "haadf");
+            var p = Detectors.FirstOrDefault(x => x.Name == detector);
+            if (p.Name == null)
+                throw new McpToolException(new McpError("INVALID_ARGUMENT", "detector is \"bf\", \"abf\", \"laadf\" or \"haadf\".", "/detector", Suggestion: "Or give the angles as detector_mrad [inner, outer]."));
+            (inner, outer) = (p.Inner, p.Outer);
+            if (!args.Has("detector")) addDefault($"HAADF detector {p.Inner}-{p.Outer} mrad", $"HAADF の検出器 {p.Inner}〜{p.Outer} mrad");
+        }
+        else
+        {
+            var d = args.Raw("detector_mrad");
+            if (d.ValueKind != JsonValueKind.Array || d.GetArrayLength() != 2)
+                throw new McpToolException(new McpError("INVALID_ARGUMENT", "detector_mrad is [inner, outer].", "/detector_mrad"));
+            inner = McpArgs.NumberOf(d[0], "detector_mrad/0", 0, 1000);
+            outer = McpArgs.NumberOf(d[1], "detector_mrad/1", 0, 1000);
+            if (!(outer > inner)) throw new McpToolException(new McpError("INVALID_ARGUMENT", "The outer angle must be larger than the inner angle.", "/detector_mrad", Expected: "[inner, outer] with inner < outer"));
+        }
+        // 261218Cl 追加: 直進の円盤 (収束の円錐) との位置。検出器は [inner, outer)、円盤は収束半角まで
+        var relation = outer <= conv ? "inside" : inner >= conv ? "outside" : "straddling";
+        string mrad(double a, double b) => $"{a.ToString("0.###", inv)}–{b.ToString("0.###", inv)} mrad";
+        var label = detector != null ? Detectors.First(x => x.Name == detector).Label + "-STEM" : $"STEM ({mrad(inner, outer)})";
+        // 名前と幾何が合わなければ注記し、見出しは角度に (codex2 a3 §B-2: BF・ABF は検出器が円錐の内にあるとき、LAADF・HAADF は外にあるときだけその名で呼ぶ)
+        if (detector is "bf" or "abf" && relation != "inside" || detector is "laadf" or "haadf" && relation != "outside")
+        {
+            var named = Detectors.First(x => x.Name == detector).Label;
+            var (en, ja) = relation switch
+            {
+                "outside" => ($"lies outside the probe cone: the image is a dark-field image, not {named}", $"は収束の円錐の外にあり、像は {named} ではなく暗視野の像です"),
+                "inside" => ($"lies inside the probe cone: the image is a bright-field image, not {named}", $"は収束の円錐の内にあり、像は {named} ではなく明視野の像です"),
+                _ => ("straddles the edge of the probe cone: the image contains both bright-field and dark-field signal", "は収束の円錐の縁をまたぎ、像は明視野と暗視野の両方の信号を含みます"),
+            };
+            notes.Add(new McpNote("DETECTOR_GEOMETRY",
+                $"With convergence {conv.ToString(inv)} mrad, the {named} detector ({mrad(inner, outer)}) {en}. Use convergence 25 mrad for the preset, or give detector_mrad.",
+                $"収束 {conv.ToString(inv)} mrad では、{named} の検出器 ({mrad(inner, outer)}) {ja}。プリセットは収束 25 mrad で使うか、detector_mrad で角度を指定してください。",
+                "/convergence_mrad"));
+            label = $"STEM ({mrad(inner, outer)})";
+        }
+
+        // 261218Cl 変更 (codex2 a2 §B-3、a3 §B-3 の案 1): 変位パラメータの無い結晶は、検出器の幾何だけで決める (名前で指定しても角度で指定しても同じ)。
+        //  円錐の外 (暗視野だけ) は拒否、円錐に掛かる検出器は静止格子の弾性像として計算して注記
+        var staticLattice = missing == total;
+        if (staticLattice && relation == "outside")
+            throw new McpToolException(crystal.Origin == "user"
+                ? new McpError("MISSING_ADP", "The imported structure has no atomic displacement parameters; a detector outside the probe cone (dark field) needs them (thermal diffuse scattering is a large part of the signal).", "/crystal_id",
+                    Suggestion: "Add displacement parameters (_atom_site_U_iso_or_equiv or B_iso, or the aniso loop) to the CIF and import it again.")
+                : new McpError("MISSING_ADP",
+                    $"{crystal.Record.name?.Trim()} ({crystal.RecordKey}) has no atomic displacement parameters; a detector outside the probe cone (dark field) needs them (thermal diffuse scattering is a large part of the signal).", "/crystal_id",
+                    Suggestion: "Choose a record of the same phase with displacement parameters (resolve_crystal reports adp for each candidate)."));
+        if (staticLattice)
+            notes.Add(new McpNote("STATIC_LATTICE",
+                "The crystal has no atomic displacement parameters, so the elastic image of a static lattice (B = 0) was computed: no thermal diffuse scattering, and the absorption and Debye–Waller damping are those of a static lattice. Signal from outside the bright-field disc, in particular, can differ much from reality; for numbers, use a record with displacement parameters.",
+                "結晶に原子変位パラメータが無いため、静止した格子 (B = 0) の弾性像を計算しました。熱散漫散乱 (TDS) は無く、吸収と Debye–Waller の減衰も静止格子のものです。特に明視野の円盤の外の信号は、実際と大きく違うことがあります。数値を使うなら変位パラメータのあるレコードを選んでください。",
+                "/crystal_id"));
+
+        var step = args.Number("angular_step_mrad", 0, 10, double.NaN, minExclusive: true);
+        if (double.IsNaN(step)) { step = DefaultStepMrad; addDefault($"angular step {DefaultStepMrad} mrad", $"角度の刻み {DefaultStepMrad} mrad"); }
+        var division = (int)Math.Ceiling(conv * 2 * 1.05 / step); // 画面 (FormImageSimulator.StemProbeDivision) と同じ式
+        if (division < 4)
+            throw new McpToolException(new McpError("INVALID_ARGUMENT", $"angular_step_mrad {step} is too coarse for convergence {conv} mrad.", "/angular_step_mrad",
+                Suggestion: $"Use a step of at most {conv * 2 * 1.05 / 4:0.###} mrad."));
+        if (division > MaxDivision)
+            throw new McpToolException(new McpError("TOO_MANY_POINTS", $"{division} points across the probe cone; at most {MaxDivision}.", "/angular_step_mrad",
+                Suggestion: $"Use angular_step_mrad of at least {Math.Ceiling(conv * 2 * 1.05 / MaxDivision * 1000) / 1000:0.###} mrad."));
+        var beams = args.Int("beams", 8, 1000, -1);
+        if (beams < 0) { beams = DefaultBeams; addDefault($"{DefaultBeams} beams (Bloch waves)", $"ビーム (Bloch 波) {DefaultBeams} 本"); }
+
+        double[] thicknesses;
+        if (!args.Has("thickness_nm")) { thicknesses = [DefaultThicknessNm]; addDefault($"thickness {DefaultThicknessNm} nm", $"厚さ {DefaultThicknessNm} nm"); }
+        else
+        {
+            var t = args.Raw("thickness_nm");
+            // thicknesses = t.ValueKind == JsonValueKind.Object ? SaedCalculation.ThicknessSeries(t, MaxThicknessPoints, 1000, positive: true) : [McpArgs.NumberOf(t, "thickness_nm", 0, 1000, minExclusive: true)]; // 261218Cl 変更前
+            thicknesses = t.ValueKind == JsonValueKind.Object ? SaedCalculation.ThicknessSeries(t, MaxSeriesPoints, 1000, positive: true) : [McpArgs.NumberOf(t, "thickness_nm", 0, 1000, minExclusive: true)];
+        }
+        // 261218Cl 追加 (codex2 a2 §B-4): デフォーカスの系列 (核は焦点ごとに固有値を解き直さない)。HRTEM と同じ読み方
+        // var defocus = args.Number("defocus_nm", -1000, 1000, 0); // 261218Cl 変更前
+        double[] defocuses = [0];
+        if (args.Has("defocus_nm"))
+        {
+            var d = args.Raw("defocus_nm");
+            defocuses = d.ValueKind == JsonValueKind.Object ? HrtemCalculation.DefocusSeries(d, MaxDefocusNm) : [McpArgs.NumberOf(d, "defocus_nm", -MaxDefocusNm, MaxDefocusNm)];
+        }
+        if (thicknesses.Length * defocuses.Length > MaxPanels)
+            throw new McpToolException(new McpError("TOO_MANY_POINTS", $"{thicknesses.Length} thicknesses x {defocuses.Length} defocuses = {thicknesses.Length * defocuses.Length} images; at most {MaxPanels}.", "/defocus_nm",
+                Suggestion: "Use larger steps for thickness_nm or defocus_nm."));
+
+        var field = args.Number("field_nm", 0, 20, double.NaN, minExclusive: true);
+        var pixel = args.Number("pixel_nm", 0.001, 0.1, double.NaN);
+        if (double.IsNaN(field)) { field = DefaultFieldNm; addDefault($"field {DefaultFieldNm} nm", $"視野 {DefaultFieldNm} nm"); }
+        if (double.IsNaN(pixel)) { pixel = DefaultPixelNm; addDefault($"pixel {DefaultPixelNm} nm", $"画素 {DefaultPixelNm} nm"); }
+        var pixels = (int)Math.Round(field / pixel);
+        if (pixels < 8 || pixels > MaxImagePixels)
+            throw new McpToolException(new McpError("INVALID_ARGUMENT", $"field_nm / pixel_nm = {pixels} pixels; 8 to {MaxImagePixels}.", "/field_nm",
+                Suggestion: $"Use pixel_nm of at least {field / MaxImagePixels:0.####} nm, or a smaller field."));
+        var images = thicknesses.Length * defocuses.Length;
+        if ((long)pixels * pixels * images > MaxImageValues) // 261218Cl 追加
+            throw new McpToolException(new McpError("TOO_LARGE", $"{images} images of {pixels} x {pixels} pixels; at most {MaxImageValues:#,0} pixels in all.", "/field_nm",
+                Suggestion: "Use fewer thickness or defocus points, a smaller field or a larger pixel_nm."));
+        // var defocus = args.Number("defocus_nm", -1000, 1000, 0); // 261218Cl 移動: 上の系列へ
+        var cs = args.Number("cs_mm", -10, 10, 0);
+        var cc = args.Number("cc_mm", 0, 10, 0); // 261218Cl 追加 (codex2 a2 §C-2: 既定は両方 0 = 焦点ぶれ無し)
+        var spread = args.Number("energy_spread_ev", 0, 10, 0); // 261218Cl 追加
+        var source = args.Number("source_fwhm_nm", 0, 1, 0);
+        var delta = HrtemImaging.FocusSpreadNm(cc * 1e6, spread / 1000, voltage); // 261218Cl 追加: 画面の Delta と同じ式 (焦点ぶれの標準偏差、nm)
+        if ((cc > 0) != (spread > 0))
+            notes.Add(new McpNote("CHROMATIC_INCOMPLETE",
+                cc > 0 ? "cc_mm is given but energy_spread_ev is 0, so there is no chromatic focus spread. Give both." : "energy_spread_ev is given but cc_mm is 0, so there is no chromatic focus spread. Give both.",
+                cc > 0 ? "cc_mm がありますが energy_spread_ev が 0 なので、色収差による焦点ぶれはありません。両方を指定してください。" : "energy_spread_ev がありますが cc_mm が 0 なので、色収差による焦点ぶれはありません。両方を指定してください。",
+                cc > 0 ? "/energy_spread_ev" : "/cc_mm"));
+        // if (!args.Has("defocus_nm") && !args.Has("cs_mm") && !args.Has("source_fwhm_nm")) // 261218Cl 変更前 (色収差の 2 つを足した)
+        //     addDefault("an ideal corrected probe (Cs 0, defocus 0, point source)", "理想の補正プローブ (Cs 0・デフォーカス 0・点光源)");
+        if (!args.Has("defocus_nm") && !args.Has("cs_mm") && !args.Has("source_fwhm_nm") && !args.Has("cc_mm") && !args.Has("energy_spread_ev"))
+            addDefault("an ideal corrected probe (Cs 0, defocus 0, no chromatic focus spread, point source)", "理想の補正プローブ (Cs 0・デフォーカス 0・色収差による焦点ぶれ無し・点光源)");
+        else // 261211Cl 追加: 省いたものを 1 つずつ
+        {
+            if (!args.Has("cs_mm")) addDefault("Cs 0 mm", "Cs 0 mm");
+            if (!args.Has("defocus_nm")) addDefault("defocus 0 nm", "デフォーカス 0 nm");
+            if (!args.Has("cc_mm") && !args.Has("energy_spread_ev")) addDefault("no chromatic focus spread (Cc 0, energy spread 0)", "色収差による焦点ぶれ無し (Cc 0・エネルギーの幅 0)"); // 261218Cl 追加
+            if (!args.Has("source_fwhm_nm")) addDefault("point source (source size 0)", "点光源 (光源の大きさ 0)");
+        }
+        // 261218Cl 追加 (codex2 a2 §A-3): 低角の TDS は近似 (入射の方向の広がりを平均の位置で代表させる局所の核)
+        if (relation != "outside" && !staticLattice)
+            notes.Add(new McpNote("LOW_ANGLE_TDS",
+                "The detector takes in part of the probe cone (bright field). The elastic part is computed with full interference; the thermal diffuse scattering part is an approximation at these low angles. Both are given separately (tds_fraction).",
+                "検出器が収束の円錐の一部を受けています (明視野)。弾性の部分は干渉を含めて計算していますが、低角の熱散漫散乱 (TDS) の部分は近似です。両者は別々に返します (tds_fraction)。"));
+
+        // 261211Cl 追加 (codex2 査読 #7): 核の作業域の下限の見積もり。核は全スライスの透過係数 16·S·K·N と、固有ベクトル 16·K'·N² (K' = 対称で減らした代表の方向) の
+        //   小さい方の経路を選べる。K' は最大で 1/48 まで減るので、それでも物理メモリの半分を超える要求は走らせても終わらない
+        var dirsInCone = Enumerable.Range(0, division * division).Count(i => { double r = division / 2.0, x = i % division - r + 0.5, y = i / division - r + 0.5; return x * x + y * y <= r * r; });
+        // var slices = thicknesses.Sum(t => Math.Ceiling(t / SliceNm)); // 261218Cl 変更前 (codex2 a2 §B-4: 核は直前の厚さとの差を切る。系列では数え過ぎた)
+        var slices = (double)thicknesses.Select((t, i) => Math.Max(1, (int)((t - (i == 0 ? 0 : thicknesses[i - 1])) / SliceNm))).Sum(); // BetheMethod の _thick と同じ数
+        // var lowerBound = 16.0 * Math.Min(slices * dirsInCone * beams, dirsInCone / 48.0 * beams * beams); // 261218Cl 変更前
+        var lowerBound = 16.0 * Math.Min(slices * dirsInCone * beams, dirsInCone / 48.0 * beams * beams) + 16.0 * 3 * images * pixels * pixels; // 261218Cl 変更: 像 (核の 3 成分と写し)
+        var physical = (double)GC.GetGCMemoryInfo().TotalAvailableMemoryBytes;
+        if (lowerBound > physical / 2)
+            throw new McpToolException(new McpError("TOO_LARGE", $"The calculation needs at least about {lowerBound / (1 << 30):0.#} GiB of working memory ({dirsInCone:#,0} incident directions, {beams} beams, {slices:#,0} slices); this computer has {physical / (1 << 30):0.#} GiB.",
+                "/angular_step_mrad", Suggestion: "Use a larger angular_step_mrad, fewer beams, or fewer or thinner thicknesses."));
+
+        if (defaults.Count > 0)
+            notes.Add(new McpNote("DEFAULT_APPLIED", $"Defaults used (preset {Preset}): " + string.Join(", ", defaults.Select(d => d.En)) + ".",
+                $"既定で補いました (プリセット {Preset}): " + string.Join("、", defaults.Select(d => d.Ja)) + "。"));
+
+        // var request = new Request(crystal, zoneIn, axis, upIn == null ? default : (upIn[0], upIn[1], upIn[2]), voltage, conv, inner, outer, step, division, beams, thicknesses, // 261218Cl 変更前
+        //     pixels, pixel, defocus, cs, source, args.ToJson());
+        var request = new Request(crystal, zoneIn, axis, upIn == null ? default : (upIn[0], upIn[1], upIn[2]), voltage, conv, detector, label, relation, inner, outer, step, division, beams,
+            thicknesses, defocuses, pixels, pixel, cs, cc, spread, delta, source, staticLattice, args.ToJson());
+        // var job = McpJobs.Start("simulate_haadf", crystal, (job, ct) => Run(request, notes, job, ct), request.RawArguments); // 261218Cl 変更前
+        var job = McpJobs.Start("simulate_stem", crystal, (job, ct) => Run(request, notes, job, ct), request.RawArguments);
+        var o = new JsonObject { ["job_id"] = job.Id, ["state"] = job.State, ["detector"] = label, ["probe_grid_across"] = division, ["image_pixels"] = new JsonArray(pixels, pixels),
+            ["thickness_points"] = thicknesses.Length, ["defocus_points"] = defocuses.Length };
+        // return McpJobs.Started(job, o, $"Started job {job.Id} (HAADF-STEM, {pixels} x {pixels} pixels, {thicknesses.Length} thickness point(s)). This may take minutes. Poll job_status, then call job_result."); // 261218Cl 変更前
+        return McpJobs.Started(job, o, $"Started job {job.Id} ({label}, {pixels} x {pixels} pixels, {thicknesses.Length} thickness and {defocuses.Length} defocus point(s)). This may take minutes. Poll job_status, then call job_result.");
+    }
+
+    /// <summary>計算の本体 (仕事の糸で動く)</summary>
+    static McpJobs.Output Run(Request q, List<McpNote> notes, McpJob job, CancellationToken ct)
+    {
+        var started = DateTime.UtcNow;
+        var crystal = q.Crystal.CreateCrystal();
+        var (rotation, up) = CrystalOrientation.FromZoneAxis(crystal, q.Axis, q.Up);
+        crystal.RotationMatrix = new Matrix3D(rotation); // 像の原点 (投影した単位胞の中心) は結晶の向きで決まる (画面と同じ)
+        var bethe = new BetheMethod(crystal);
+
+        // 入射の方向 (画面の simulateSTEM と同じ格子: 半角の 1.05 倍まで)
+        int div = q.Division;
+        double sin = Math.Sin(q.ConvergenceMrad * 1.05 / 1000), radius = div / 2.0;
+        var dirs = new Vector3DBase[div * div];
+        for (int h = 0; h < div; h++)
+            for (int w = 0; w < div; w++)
+            {
+                var x = (w - radius + 0.5) / (radius - 0.5) * sin;
+                var y = -(h - radius + 0.5) / (radius - 0.5) * sin;
+                dirs[h * div + w] = new Vector3DBase(x, y, -Math.Sqrt(1 - x * x - y * y));
+            }
+        var threads = McpJobs.ThreadCap;
+        void progress(object s, ProgressChangedEventArgs e)
+        {
+            if (e.UserState is not StemProgressInfo p) return;
+            var stage = p.Stage switch
+            {
+                StemStage.EigenSolve => "eigen solutions (incident directions)",
+                StemStage.ElasticQ => "elastic image",
+                StemStage.PotentialMatrix => "absorptive potentials",
+                StemStage.InelasticQ => "thermal diffuse scattering",
+                _ => p.Stage.ToString(),
+            };
+            job.Progress(stage, (int)Math.Round(Math.Clamp(p.Fraction, 0, 1) * 1000), 1000);
+        }
+        bethe.StemProgressChanged += progress;
+        var sw = System.Diagnostics.Stopwatch.StartNew();
+        // 261211Cl 追加 (codex 査読 r_usability): HOLZ の基底と TDS の核は、核と同じ規則 (研究用の環境変数、無ければ既定) でここで決めて渡し、manifest に残す (show_result が画面に同じ値を渡す)
+        var holzBothSides = Environment.GetEnvironmentVariable("RECIPRO_STEM_HOLZ_BOTHSIDES") != "0";
+        var tdsKernel = Environment.GetEnvironmentVariable("RECIPRO_STEM_TDS_NONLOCAL") == "1" ? StemTdsKernel.Midpoint : StemTdsKernel.Local;
+        try
+        {
+            McpJobs.RunWorker(h => bethe.StemCompleted += h, h => bethe.StemCompleted -= h,
+                // () => bethe.RunSTEM(q.Beams, q.VoltageKv, q.CsMm * 1e6, 0, SliceNm, new Size(q.ImagePixels, q.ImagePixels), q.PixelNm, q.SourceFwhmNm, // 261218Cl 変更前 (焦点ぶれ 0・デフォーカス 1 点)
+                //     rotation, q.Thicknesses, [q.DefocusNm], dirs, q.ConvergenceMrad / 1000, q.InnerMrad / 1000, q.OuterMrad / 1000, thread: threads,
+                //     holzBothSides: holzBothSides, tdsKernel: tdsKernel),
+                () => bethe.RunSTEM(q.Beams, q.VoltageKv, q.CsMm * 1e6, q.DeltaNm, SliceNm, new Size(q.ImagePixels, q.ImagePixels), q.PixelNm, q.SourceFwhmNm,
+                    rotation, q.Thicknesses, q.Defocuses, dirs, q.ConvergenceMrad / 1000, q.InnerMrad / 1000, q.OuterMrad / 1000, thread: threads,
+                    holzBothSides: holzBothSides, tdsKernel: tdsKernel), // 261218Cl 変更
+                bethe.CancelSTEM, ct);
+        }
+        finally { bethe.StemProgressChanged -= progress; }
+        var seconds = sw.Elapsed.TotalSeconds;
+        var r = bethe.ResultStem ?? throw new InvalidOperationException("The STEM calculation finished without a result.");
+        job.Progress("writing results", 1, 1);
+
+        // int nT = q.Thicknesses.Length, n = q.ImagePixels; // 261218Cl 変更前
+        // double[] plane(StemImageStack s, int t) => s.Planes[t][0];
+        int nT = q.Thicknesses.Length, nD = q.Defocuses.Length, n = q.ImagePixels;
+        double[] plane(StemImageStack s, int t, int d) => s.Planes[t][d];
+        // var cube = new double[(long)nT * 3 * n * n]; // 261218Cl 変更前 ([thickness][component])
+        var cube = new double[(long)nT * nD * 3 * n * n];
+        for (int t = 0; t < nT; t++)
+            for (int d = 0; d < nD; d++)
+            {
+                var o = (long)(t * nD + d) * 3 * n * n;
+                Array.Copy(plane(r.ImageBoth, t, d), 0, cube, o, n * n);
+                Array.Copy(plane(r.ImageEla, t, d), 0, cube, o + n * n, n * n);
+                Array.Copy(plane(r.ImageTDS, t, d), 0, cube, o + 2L * n * n, n * n);
+            }
+        if (cube.Any(v => !double.IsFinite(v)))
+            throw new McpToolException(new McpError("NUMERIC_FAILURE", "STEM: some image values are not finite."));
+
+        // 261218Cl 追加 (codex2 a2 §D-1): 真空の基準 (核と同じ離散化)、標準偏差・RMS コントラスト・TDS の割合
+        var vacuum = r.VacuumFraction;
+        double? overVacuum(double mean) => vacuum > 0 ? mean / vacuum : null;
+        static double std(double[] p) { var m = p.Average(); return Math.Sqrt(p.Sum(v => (v - m) * (v - m)) / p.Length); }
+        // var table = new McpTable( // 261218Cl 変更前 (厚さごとの 6 列)
+        //     [("thickness", "number", "nm"), ("total_mean", ...), ("total_min", ...), ("total_max", ...), ("elastic_mean", ...), ("tds_mean", ...)],
+        //     [.. Enumerable.Range(0, nT).Select(t => new object[] { q.Thicknesses[t], plane(r.ImageBoth, t).Average(), ... })]);
+        const string frac = "fraction of incident electrons";
+        var table = new McpTable(
+            [("thickness", "number", "nm"), ("defocus", "number", "nm"), ("total_mean", "number", frac), ("total_min", "number", frac), ("total_max", "number", frac),
+             ("total_std", "number", frac), ("elastic_mean", "number", frac), ("tds_mean", "number", frac), ("tds_fraction", "number", "TDS mean / total mean"),
+             ("rms_contrast", "number", "total std / total mean"), ("total_mean_over_vacuum", "number", "total mean / vacuum_fraction")],
+            [.. Enumerable.Range(0, nT * nD).Select(i =>
+            {
+                int t = i / nD, d = i % nD;
+                var both = plane(r.ImageBoth, t, d);
+                double mean = both.Average(), sd = std(both), tds = plane(r.ImageTDS, t, d).Average();
+                return new object[] { q.Thicknesses[t], q.Defocuses[d], mean, both.Min(), both.Max(), sd, plane(r.ImageEla, t, d).Average(), tds,
+                    mean > 0 ? tds / mean : null, mean > 0 ? sd / mean : null, overVacuum(mean) }; // 平均 0 では比は定まらない (空)
+            })]);
+
+        // 基底の開示 (検出器の中の HOLZ の環の帯が基底に半分も入っていない)
+        if (r.Basis is { HolzRingUndercovered: true } basis)
+            notes.Add(new McpNote("HOLZ_RING_UNDERCOVERED",
+                $"Few beams of the HOLZ ring reaching the detector are in the basis ({basis.HolzRingText}); that ring's elastic intensity is missing and the elastic and TDS parts can both be off (often by a few percent, in either direction). Raise beams until the result stops changing.",
+                $"検出器に届く HOLZ の環のビームが基底にあまり入っていません ({basis.HolzRingText})。その環の弾性の強度が欠け、弾性と TDS の両方がずれることがあります (多くは数 %、向きは場合による)。結果が変わらなくなるまでビームの数を増やして確かめてください。"));
+
+        // 261218Cl 追加 (codex2 a2 §D-2、a3 §G): 核は負の画素を 0 にする。0 にする直前 (光源のぼかしの後) の像ごとの最小・最大 (核の ClampStats) を比べ、
+        //  最小が同じ像の最大の 5 % より深く (かつ 1e-8 より深く) 負なら、その成分で最も悪い像を知らせる。原因は断定しない
+        //  (低角の検出の核の近似・ビームの数・角度の刻みなど。Si [110] の BF で TDS の最小 −1.3e-3・最大 2e-4 を見た)
+        var inv = CultureInfo.InvariantCulture;
+        var negative = new JsonObject();
+        foreach (var (part, partJa, tds) in new[] { ("elastic", "弾性", false), ("TDS", "TDS", true) })
+        {
+            var worst = r.ClampStats.Where(c => c.Tds == tds).MaxBy(c => -c.MinBeforeClamp / Math.Max(c.MaxBeforeClamp, 1e-300));
+            if (worst == null) continue;
+            negative[tds ? "tds" : "elastic"] = new JsonObject
+            {
+                ["min_before_clamp"] = worst.MinBeforeClamp, ["max_before_clamp"] = worst.MaxBeforeClamp, ["negative_pixel_fraction"] = worst.NegativeFraction,
+                ["clamped_mean_increment"] = worst.MeanIncrement, ["thickness_nm"] = q.Thicknesses[worst.ThicknessIndex], ["defocus_nm"] = q.Defocuses[worst.DefocusIndex] + 0.0,
+            };
+            if (worst.MinBeforeClamp < -1e-8 && worst.MinBeforeClamp < -0.05 * worst.MaxBeforeClamp)
+                notes.Add(new McpNote("NEGATIVE_PIXELS_CLAMPED",
+                    $"Physically impossible negative intensities appeared in the {part} part and were set to 0 (worst at thickness {q.Thicknesses[worst.ThicknessIndex].ToString(inv)} nm, defocus {(q.Defocuses[worst.DefocusIndex] + 0.0).ToString(inv)} nm: " +
+                    $"down to {worst.MinBeforeClamp.ToString("G3", inv)} against a largest pixel of {worst.MaxBeforeClamp.ToString("G3", inv)}, {(worst.NegativeFraction * 100).ToString("0.#", inv)} % of the pixels; setting them to 0 raised the mean by {worst.MeanIncrement.ToString("G3", inv)}). " +
+                    $"Treat the quantitative values of the {part} part" + (tds ? " and its share of the total" : "") + " with caution. Possible causes include " +
+                    (tds ? "the approximation of the detector kernel at low angles, " : "") + "too few beams and a coarse angular_step_mrad.",
+                    $"{partJa}の部分に物理的にありえない負の強度が現れ、0 にしました (最も悪いのは厚さ {q.Thicknesses[worst.ThicknessIndex].ToString(inv)} nm・デフォーカス {(q.Defocuses[worst.DefocusIndex] + 0.0).ToString(inv)} nm で、" +
+                    $"最小 {worst.MinBeforeClamp.ToString("G3", inv)}、最大の画素 {worst.MaxBeforeClamp.ToString("G3", inv)}、画素の {(worst.NegativeFraction * 100).ToString("0.#", inv)} %。0 にしたことで平均が {worst.MeanIncrement.ToString("G3", inv)} 増えました)。" +
+                    $"{partJa}の部分の定量値" + (tds ? "と、全体に対する TDS の寄与" : "") + "には注意が必要です。" +
+                    (tds ? "低角での検出の核の近似、" : "") + "ビームの数、角度の刻みなどが原因となることがあります。"));
+        }
+        // 261218Cl 追加 (codex2 a3 §F-2): 検出器が円錐に掛かるのに、真空で検出器に入る入射方向が格子に 1 つも無い (直進波を取り逃がした)
+        if (q.Relation != "outside" && r.VacuumDirectionCount == 0)
+            notes.Add(new McpNote("DETECTOR_UNDERSAMPLED",
+                "The detector reaches into the probe cone, but no incident direction of the grid falls on it without a specimen (vacuum_fraction 0): the direct beam on the detector is not sampled. Use a smaller angular_step_mrad.",
+                "検出器は収束の円錐に掛かっていますが、試料が無いときに検出器に入る入射方向が格子に 1 つもありません (vacuum_fraction 0)。検出器に入る直進波を取り逃がしています。angular_step_mrad を小さくしてください。",
+                "/angular_step_mrad"));
+
+        // 成果物 (261218Cl 変更: 名前は検出器の種類 = bf・abf・laadf・haadf、任意の角度は stem)
+        var dir = job.Directory;
+        var zoneText = "[" + string.Join(" ", q.ZoneInput) + "]";
+        var name = q.Crystal.Record.name?.Trim();
+        var artifacts = new List<McpArtifact>();
+        var file = q.Label.EndsWith("-STEM") ? q.Detector : "stem";
+        // 代表の像 = 最後の厚さと、0 に最も近いデフォーカス (要約の *_last はこの像)
+        int last = nT - 1, rd = Enumerable.Range(0, nD).MinBy(d => (Math.Abs(q.Defocuses[d]), d));
+        string tText(int t) => $"{q.Thicknesses[t].ToString("0.###", inv)} nm";
+        string dText(int d) => $"{(q.Defocuses[d] + 0.0).ToString("0.###", inv)} nm";
+        string panelLabel(int t, int d) => nD == 1 ? $"t = {tText(t)}" : nT == 1 ? $"Δf = {dText(d)}" : $"t {tText(t)}, Δf {dText(d)}";
+        // var condition = $"{q.VoltageKv:0.###} kV  α {q.ConvergenceMrad:0.##} mrad  {q.InnerMrad:0.##}–{q.OuterMrad:0.##} mrad"; // 261218Cl 変更前
+        // 261218Cl 変更 (codex2 a3 §C-2): 図だけを取り出しても検出器・厚さ・デフォーカス・収差が分かるよう、副題に条件
+        var optics = (q.CsMm != 0 ? $"  Cs {q.CsMm.ToString("0.###", inv)} mm" : "") + (q.DeltaNm > 0 ? $"  Cc {q.CcMm.ToString("0.###", inv)} mm, ΔE {q.EnergySpreadEv.ToString("0.###", inv)} eV (σ_f {q.DeltaNm.ToString("0.##", inv)} nm)" : "")
+            + (q.SourceFwhmNm > 0 ? $"  source {q.SourceFwhmNm.ToString("0.###", inv)} nm" : "");
+        var condition = $"{q.VoltageKv.ToString("0.###", inv)} kV  α {q.ConvergenceMrad.ToString("0.##", inv)} mrad  detector {q.InnerMrad.ToString("0.##", inv)}–{q.OuterMrad.ToString("0.##", inv)} mrad"
+            + (nT == 1 ? $"  t = {tText(0)}" : "") + (nD == 1 ? $"  Δf = {dText(0)}" : "") + optics;
+        // artifacts.Add(ResultStore.Write(dir, "image", "figure", "image/png", "haadf.png", ... // 261218Cl 変更前 (各像を自分の範囲に伸ばした)
+        artifacts.Add(ResultStore.Write(dir, "image", "figure", "image/png", file + ".png",
+            DrawImages([.. Enumerable.Range(0, nT * nD).Select(i => (plane(r.ImageBoth, i / nD, i % nD), panelLabel(i / nD, i % nD)))], n, q.PixelNm,
+                $"{name}  {zoneText}  {q.Label}  (total)", maxCols: nT > 1 && nD > 1 ? nD : 4, minTile: nT > 1 && nD > 1 ? 76 : 0, commonRange: true, subtitle: condition),
+            new JsonObject { ["description"] = $"{q.Label} image (elastic + TDS) at each thickness and defocus; all panels share one intensity scale (black = the lowest, white = the highest value of all panels; given under each panel is its own range)." }));
+        artifacts.Add(ResultStore.Write(dir, "components", "figure", "image/png", "components.png",
+            DrawImages([(plane(r.ImageBoth, last, rd), "total"), (plane(r.ImageEla, last, rd), "elastic"), (plane(r.ImageTDS, last, rd), "TDS")], n, q.PixelNm,
+                $"{name}  {zoneText}  {q.Label}", subtitle: $"t = {tText(last)}  Δf = {dText(rd)}  {q.VoltageKv.ToString("0.###", inv)} kV  α {q.ConvergenceMrad.ToString("0.##", inv)} mrad" + optics),
+            new JsonObject { ["thickness_nm"] = q.Thicknesses[last], ["defocus_nm"] = q.Defocuses[rd], ["description"] = "Total, elastic and TDS parts at the last thickness (and the defocus closest to 0); each panel has its own minimum-maximum stretch." }));
+        // artifacts.Add(ResultStore.WriteNpy(dir, "images", "data", "haadf.npy", cube, [nT, 3, n, n], ... // 261218Cl 変更前
+        artifacts.Add(ResultStore.WriteNpy(dir, "images", "data", file + ".npy", cube, [nT, nD, 3, n, n],
+            new JsonObject
+            {
+                ["shape"] = new JsonArray(nT, nD, 3, n, n), ["dtype"] = "float64",
+                ["description"] = "[thickness][defocus][component][row][column]; component 0 = total, 1 = elastic, 2 = TDS; fraction of incident electrons reaching the detector; row 0 is the top (+Y), column 0 the left (-X).",
+            }));
+        // artifacts.Add(ResultStore.WriteCsv(dir, "table", table, "thickness.csv")); // 261218Cl 変更前
+        artifacts.Add(ResultStore.WriteCsv(dir, "table", table, "series.csv"));
+
+        // 要約
+        var rot = new[] { rotation.E11, rotation.E12, rotation.E13, rotation.E21, rotation.E22, rotation.E23, rotation.E31, rotation.E32, rotation.E33 };
+        var b = r.Basis;
+        // double mean(StemImageStack s) => plane(s, last).Average(); // 261218Cl 変更前
+        double mean(StemImageStack s) => plane(s, last, rd).Average();
+        double contrast(StemImageStack s) { var p = plane(s, last, rd); var (mn, mx) = (p.Min(), p.Max()); return mx + mn > 0 ? (mx - mn) / (mx + mn) : 0; }
+        double meanBoth = mean(r.ImageBoth), sdBoth = std(plane(r.ImageBoth, last, rd));
+        var rq = r.ReferenceQuality;
+        // 261218Cl 追加 (codex2 a2 §D-2): 数値の診断 (補間の残差・clamp の前の最小の画素)。大きいほど角度の刻みが粗い
+        JsonObject quality() => rq == null ? null : new JsonObject
+        {
+            ["elastic_hermitian_max"] = rq.ElasticHermitianMax, ["elastic_q0_imag_max"] = rq.ElasticQZeroImagMax, ["elastic_imag_over_real_max"] = rq.ElasticImagOverRealMax,
+            ["elastic_min_pixel_before_clamp"] = rq.ElasticMinPixelBeforeClamp,
+            ["tds_hermitian_max"] = rq.TdsHermitianMax, ["tds_q0_imag_max"] = rq.TdsQZeroImagMax, ["tds_imag_over_real_max"] = rq.TdsImagOverRealMax,
+            ["tds_min_pixel_before_clamp"] = rq.TdsMinPixelBeforeClamp,
+            ["meaning"] = "Interpolation residuals of the incident-direction grid (relative), and the most negative pixels before the source blur and before negatives were set to 0. Large residuals suggest a too coarse angular_step_mrad; negative pixels can also come from too few beams or, for TDS, the approximation of the detector kernel (see negative_pixels).",
+        };
+        JsonArray nums(double[] xs) => new([.. xs.Select(x => (JsonNode)(x + 0.0))]);
+        var summary = new JsonObject
+        {
+            ["crystal_id"] = q.Crystal.CrystalId,
+            ["crystal_name"] = name,
+            ["preset"] = Preset,
+            ["detector"] = q.Detector ?? "custom", ["detector_label"] = q.Label, // 261218Cl 追加
+            ["detector_relation_to_probe"] = q.Relation, // 261218Cl 追加: inside・straddling・outside (直進の円盤に対して)
+            ["zone_input"] = new JsonArray([.. q.ZoneInput.Select(x => (JsonNode)x)]),
+            ["zone_used"] = new JsonArray(q.Axis.U, q.Axis.V, q.Axis.W),
+            ["up_hkl_used"] = new JsonArray(up.H, up.K, up.L),
+            ["rotation_row_major"] = new JsonArray([.. rot.Select(x => (JsonNode)x)]),
+            ["voltage_kv"] = q.VoltageKv,
+            ["convergence_mrad"] = q.ConvergenceMrad,
+            ["detector_mrad"] = new JsonArray(q.InnerMrad, q.OuterMrad),
+            // ["defocus_nm"] = q.DefocusNm, ["cs_mm"] = q.CsMm, ["source_fwhm_nm"] = q.SourceFwhmNm, // 261218Cl 変更前
+            ["defocus_nm"] = nums(q.Defocuses), ["cs_mm"] = q.CsMm, ["cc_mm"] = q.CcMm, ["energy_spread_ev_fwhm"] = q.EnergySpreadEv, ["chromatic_delta_nm"] = q.DeltaNm,
+            ["source_fwhm_nm"] = q.SourceFwhmNm,
+            ["static_lattice"] = q.StaticLattice, // 261218Cl 追加
+            ["image_pixels"] = new JsonArray(n, n), ["pixel_nm"] = q.PixelNm, ["field_nm"] = n * q.PixelNm,
+            ["image_center"] = "center of the unit cell projected along the zone axis",
+            ["thickness_points"] = nT,
+            ["thickness_nm_first"] = q.Thicknesses[0],
+            ["thickness_nm_last"] = q.Thicknesses[^1],
+            ["defocus_points"] = nD, // 261218Cl 追加
+            ["intensity_definition"] = "Fraction of incident electrons that reach the detector (elastic + thermal diffuse scattering); 1 = every incident electron.",
+            ["vacuum_fraction"] = vacuum, // 261218Cl 追加
+            ["representative"] = new JsonObject { ["thickness_nm"] = q.Thicknesses[last], ["defocus_nm"] = q.Defocuses[rd] + 0.0, ["thickness_index"] = last, ["defocus_index"] = rd,
+                ["selection"] = "last_thickness_nearest_zero_defocus", ["meaning"] = "the *_last values are for this image: the last thickness and the defocus closest to 0 (the earlier one on a tie)" }, // 261218Cl 追加
+            ["total_mean_last"] = meanBoth, ["elastic_mean_last"] = mean(r.ImageEla), ["tds_mean_last"] = mean(r.ImageTDS),
+            ["total_contrast_last"] = contrast(r.ImageBoth),
+            ["total_std_last"] = sdBoth, ["rms_contrast_last"] = meanBoth > 0 ? sdBoth / meanBoth : null, // 261218Cl 追加 (平均 0 では null)
+            ["tds_fraction_last"] = meanBoth > 0 ? mean(r.ImageTDS) / meanBoth : null, // 261218Cl 追加
+            ["negative_pixels"] = negative, // 261218Cl 追加 (codex2 a3 §G-2: 成分ごとに最も負の深い像)
+            ["vacuum_directions"] = r.VacuumDirectionCount, // 261218Cl 追加 (codex2 a3 §F-2)
+            ["total_mean_over_vacuum_last"] = overVacuum(meanBoth), // 261218Cl 追加 (ADF では null)
+            ["reference_quality"] = quality(), // 261218Cl 追加
+            ["beams_requested"] = q.Beams, ["beams_used"] = b?.BeamCount,
+            ["basis"] = b?.ShortText,
+            ["incident_directions_used"] = r.IncidentDirectionCount,
+            ["symmetry_used"] = string.IsNullOrEmpty(r.SymmetryDetail) ? null : r.SymmetryDetail,
+            ["elapsed_s"] = Math.Round(seconds, 2),
+        };
+        // summary["text"] = $"HAADF-STEM of {name} ... // 261218Cl 変更前
+        summary["text"] = $"{q.Label} of {name} ({q.Crystal.RecordKey}) along {zoneText}" + (q.ZoneInput.Length == 4 ? $" (= [{q.Axis.U} {q.Axis.V} {q.Axis.W}])" : "")
+            + $", {q.VoltageKv.ToString(inv)} kV, convergence {q.ConvergenceMrad.ToString(inv)} mrad, detector {q.InnerMrad.ToString(inv)}–{q.OuterMrad.ToString(inv)} mrad ({q.Relation} the probe cone), {b?.BeamCount} beams, "
+            + (q.CsMm != 0 ? $"Cs {q.CsMm.ToString(inv)} mm, " : "")
+            + (q.DeltaNm > 0 ? $"Cc {q.CcMm.ToString(inv)} mm with an energy spread of {q.EnergySpreadEv.ToString(inv)} eV (FWHM), i.e. a focus spread σ of {q.DeltaNm.ToString("0.###", inv)} nm, " : "")
+            + (q.SourceFwhmNm > 0 ? $"source size {q.SourceFwhmNm.ToString(inv)} nm (FWHM), " : "")
+            + $"{n} x {n} pixels of {q.PixelNm.ToString(inv)} nm, "
+            + (nT == 1 ? $"thickness {q.Thicknesses[0].ToString(inv)} nm" : $"{nT} thicknesses from {q.Thicknesses[0].ToString(inv)} to {q.Thicknesses[^1].ToString(inv)} nm")
+            + (nD == 1 ? (q.Defocuses[0] != 0 ? $", defocus {q.Defocuses[0].ToString(inv)} nm." : ".") : $", {nD} defocuses from {q.Defocuses[0].ToString(inv)} to {q.Defocuses[^1].ToString(inv)} nm.")
+            + $" At {q.Thicknesses[last].ToString(inv)} nm" + (nD > 1 ? $" and defocus {(q.Defocuses[rd] + 0.0).ToString(inv)} nm" : "")
+            + $" the detector receives {meanBoth.ToString("G4", inv)} of the incident electrons on average"
+            + $" (elastic {mean(r.ImageEla).ToString("G4", inv)}, TDS {mean(r.ImageTDS).ToString("G4", inv)}); image range {plane(r.ImageBoth, last, rd).Min().ToString("G4", inv)}–{plane(r.ImageBoth, last, rd).Max().ToString("G4", inv)}"
+            + (vacuum > 0 ? $"; without a specimen (vacuum) it would receive {vacuum.ToString("G4", inv)}, so sample / vacuum = {(meanBoth / vacuum).ToString("G4", inv)}." : ".");
+
+        // manifest (最後に確定)
+        var manifest = new JsonObject
+        {
+            ["schema_version"] = 1,
+            ["job_id"] = job.Id,
+            // ["tool"] = "simulate_haadf", // 261218Cl 変更前
+            ["tool"] = "simulate_stem",
+            ["state"] = "succeeded",
+            ["started_utc"] = started.ToString("O"),
+            ["finished_utc"] = DateTime.UtcNow.ToString("O"),
+            ["software"] = ResultStore.Software(),
+            ["inputs"] = new JsonObject
+            {
+                ["crystal_id"] = q.Crystal.CrystalId, ["record_key"] = q.Crystal.RecordKey, ["content_sha256"] = q.Crystal.ContentSha256,
+                ["source"] = q.Crystal.SourceText, ["source_sha256"] = q.Crystal.SourceSha256, ["citation"] = q.Crystal.Citation, // 261211Cl 変更
+                ["temperature_k"] = q.Crystal.TemperatureK, ["pressure_gpa"] = q.Crystal.PressureGpa,
+                ["handedness"] = q.Crystal.Material?.Handedness,
+            },
+            ["provenance"] = new JsonObject { ["origin"] = q.Crystal.Origin },
+            ["requested"] = q.RawArguments,
+            ["effective"] = new JsonObject
+            {
+                ["preset"] = Preset,
+                ["zone_input"] = summary["zone_input"]!.DeepClone(), ["zone_used"] = summary["zone_used"]!.DeepClone(),
+                ["up_hkl_used"] = summary["up_hkl_used"]!.DeepClone(), ["rotation_row_major"] = summary["rotation_row_major"]!.DeepClone(),
+                ["axes"] = "+Z = zone axis toward the viewer (electrons travel along -Z), +Y = normal of up_hkl, +X = Y x Z; image row 0 is the top (+Y)",
+                ["voltage_kv"] = q.VoltageKv, ["convergence_mrad"] = q.ConvergenceMrad, ["detector_mrad"] = new JsonArray(q.InnerMrad, q.OuterMrad),
+                ["detector"] = q.Detector ?? "custom", ["detector_label"] = q.Label, ["detector_relation_to_probe"] = q.Relation, // 261218Cl 追加
+                ["angular_step_mrad"] = q.StepMrad,
+                ["incident_direction_grid"] = $"{div} x {div} square grid of tilts out to 1.05 x the convergence semi-angle (the ReciPro STEM window's grid)",
+                // ["defocus_nm"] = q.DefocusNm, ["cs_mm"] = q.CsMm, ["chromatic_delta_nm"] = 0, ["source_fwhm_nm"] = q.SourceFwhmNm, // 261218Cl 変更前
+                ["defocus_nm"] = nums(q.Defocuses), ["cs_mm"] = q.CsMm, ["cc_mm"] = q.CcMm, ["energy_spread_ev_fwhm"] = q.EnergySpreadEv, ["chromatic_delta_nm"] = q.DeltaNm,
+                ["source_fwhm_nm"] = q.SourceFwhmNm,
+                ["static_lattice"] = q.StaticLattice, // 261218Cl 追加
+                ["image_pixels"] = new JsonArray(n, n), ["pixel_nm"] = q.PixelNm,
+                ["tds_slice_nm"] = SliceNm,
+                ["beams_requested"] = q.Beams, ["beams_used"] = b?.BeamCount,
+                ["thickness_nm"] = new JsonArray([.. q.Thicknesses.Select(x => (JsonNode)x)]),
+                ["vacuum_fraction"] = vacuum, // 261218Cl 追加
+                ["calculation"] = new JsonObject
+                {
+                    ["method"] = "Bloch wave (BetheMethod.RunSTEM): elastic image plus thermal diffuse scattering (TDS) from the absorptive potential, integrated over the detector",
+                    ["threads"] = threads,
+                    ["holz_both_sides"] = holzBothSides, ["tds_kernel"] = tdsKernel == StemTdsKernel.Midpoint ? "midpoint" : "local", // 261211Cl 追加 (codex 査読 r_usability)
+                    // 261211Cl 追加 (codex2 査読): 核の TDS の積分を変える研究用の環境変数 (空 = 既定。深さの位相あり・方位角 48 点の周期則)
+                    ["environment"] = new JsonObject
+                    {
+                        ["RECIPRO_STEM_TDS_ZPHASE"] = Environment.GetEnvironmentVariable("RECIPRO_STEM_TDS_ZPHASE"),
+                        ["RECIPRO_STEM_TDS_PHI"] = Environment.GetEnvironmentVariable("RECIPRO_STEM_TDS_PHI"),
+                        ["RECIPRO_STEM_ALLSLICE"] = Environment.GetEnvironmentVariable("RECIPRO_STEM_ALLSLICE"),
+                        ["RECIPRO_STEM_HOLZ_BOTHSIDES"] = Environment.GetEnvironmentVariable("RECIPRO_STEM_HOLZ_BOTHSIDES"), // 261211Cl 追加
+                        ["RECIPRO_STEM_TDS_NONLOCAL"] = Environment.GetEnvironmentVariable("RECIPRO_STEM_TDS_NONLOCAL"), // 261211Cl 追加
+                        ["RECIPRO_STEM_HOLZ_TOTAL"] = Environment.GetEnvironmentVariable("RECIPRO_STEM_HOLZ_TOTAL"), // 261211Cl 追加 (研究用の両側の本数の規則。show_result は引き継がない)
+                    },
+                    ["basis"] = b?.DetailText,
+                    ["incident_directions_used"] = r.IncidentDirectionCount,
+                    ["zone_axis_symmetry"] = string.IsNullOrEmpty(r.SymmetryDetail) ? "not used" : r.SymmetryDetail,
+                    ["path"] = r.PathDetail,
+                    ["absorption_detail"] = string.IsNullOrEmpty(r.AbsorptionDetail) ? null : r.AbsorptionDetail,
+                    // ["reference_quality"] = r.ReferenceQuality?.ToString(), // 261218Cl 変更前 (文字列)
+                    ["reference_quality"] = quality(), // 261218Cl 変更: 数値の JSON
+                    ["elastic_ion_model"] = BetheMethod.ElasticIonModel.ToString(),
+                    ["elastic_factor_table"] = BetheMethod.ElasticFactorTable.ToString(),
+                    ["absorption_model"] = BetheMethod.AbsorptionElasticModel.ToString(),
+                    ["anisotropic_absorption"] = BetheMethod.AnisotropicAbsorption.ToString(),
+                    ["surface_normal"] = new JsonArray(bethe.Surface.X, bethe.Surface.Y, bethe.Surface.Z),
+                },
+            },
+            ["quantity"] = new JsonObject { ["intensity"] = summary["intensity_definition"]!.DeepClone() },
+            ["notes"] = new JsonArray([.. notes.Select(x => (JsonNode)x.ToJson())]),
+            ["artifacts"] = new JsonArray([.. artifacts.Select(a => (JsonNode)a.ToJson())]),
+        };
+        return new McpJobs.Output(summary, artifacts, table, notes, manifest); // 261211Cl 変更
+    }
+
+    #region 図
+    /// <summary>像を横に並べる (論理 幅 400、最大 4 列)。各像は自分の最小 (黒) 〜 最大 (白) に伸ばし、下に名前と値の範囲。1 枚目の下に目盛り。
+    /// 261218Cl 変更 (codex2 a2 §D-3): commonRange なら全部の像を同じ濃淡 (全体の最小〜最大) で描く (コントラストの消えた焦点を強い模様に見せない)。下の値は各像の範囲</summary>
+    // static byte[] DrawImages((double[] Image, string Label)[] panels, int n, double pixelNm, string title) // 261211Cl 変更前
+    // internal static byte[] DrawImages((double[] Image, string Label)[] panels, int n, double pixelNm, string title, int maxCols = 4, float minTile = 0) // 261218Cl 変更前
+    internal static byte[] DrawImages((double[] Image, string Label)[] panels, int n, double pixelNm, string title, int maxCols = 4, float minTile = 0, bool commonRange = false, string subtitle = null) // 261211Cl 変更: simulate_hrtem と共有 (厚さ × デフォーカスの格子は列の数を変える。minTile は像の最小の幅で、足りなければ図を広げる)。261218Cl: subtitle = 題の下の条件の行
+    {
+        // int count = panels.Length, cols = Math.Min(4, count), rows = (count + cols - 1) / cols; // 261211Cl 変更前
+        int count = panels.Length, cols = Math.Min(maxCols, count), rows = (count + cols - 1) / cols;
+        // const float W = 400, top = 24, pad = 6, caption = 20; // 261211Cl 変更前
+        const float pad = 6, caption = 20;
+        var lines2 = new[] { subtitle, commonRange && count > 1 ? "" : null }.Count(x => x != null); // 261218Cl 追加: 題の下の行の数 (副題・共通の濃淡)
+        float top = 24 + 10 * lines2; // 261218Cl 変更 (旧 const 24)
+        var W = Math.Max(400f, pad + cols * (minTile + pad));
+        var tile = Math.Min(count == 1 ? 260f : 190f, (W - pad * (cols + 1)) / cols);
+        var H = top + rows * (tile + caption + pad) + 6;
+        var S = SaedCalculation.Scale;
+        int bw = (int)(W * S), bh = (int)(H * S), ts = (int)(tile * S);
+        var px32 = new int[bw * bh];
+        Array.Fill(px32, unchecked((int)0xFFFFFFFF));
+        var ranges = new (double Min, double Max)[count];
+        for (int i = 0; i < count; i++) ranges[i] = (panels[i].Image.Min(), panels[i].Image.Max()); // 261218Cl 変更: 先に全部の範囲を
+        var (allMin, allMax) = (ranges.Min(x => x.Min), ranges.Max(x => x.Max)); // 261218Cl 追加
+        for (int i = 0; i < count; i++)
+        {
+            var img = panels[i].Image;
+            // var (mn, mx) = (img.Min(), img.Max()); // 261218Cl 変更前
+            // ranges[i] = (mn, mx);
+            var (mn, mx) = commonRange ? (allMin, allMax) : ranges[i];
+            int ox = (int)((pad + i % cols * (tile + pad)) * S), oy = (int)((top + i / cols * (tile + caption + pad)) * S);
+            for (int y = 0; y < ts; y++)
+                for (int x = 0; x < ts; x++)
+                {
+                    var v = img[Math.Min(n - 1, y * n / ts) * n + Math.Min(n - 1, x * n / ts)];
+                    var gray = mx > mn ? (int)Math.Round(255 * (v - mn) / (mx - mn)) : 128;
+                    px32[(oy + y) * bw + ox + x] = unchecked((int)0xFF000000) | (gray << 16) | (gray << 8) | gray;
+                }
+        }
+        using var bmp = new Bitmap(bw, bh, PixelFormat.Format32bppArgb);
+        var data = bmp.LockBits(new Rectangle(0, 0, bw, bh), ImageLockMode.WriteOnly, PixelFormat.Format32bppArgb);
+        Marshal.Copy(px32, 0, data.Scan0, px32.Length);
+        bmp.UnlockBits(data);
+        using var g = Graphics.FromImage(bmp);
+        g.SmoothingMode = SmoothingMode.AntiAlias;
+        g.TextRenderingHint = System.Drawing.Text.TextRenderingHint.AntiAliasGridFit;
+        g.ScaleTransform(S, S);
+        using var font = new Font("Segoe UI", 7.5f, GraphicsUnit.Point);
+        using var fontSmall = new Font("Segoe UI", 6f, GraphicsUnit.Point);
+        using var ink = new SolidBrush(SaedCalculation.Ink);
+        using var ink2 = new SolidBrush(SaedCalculation.Ink2);
+        g.DrawString(title, font, ink, 8, 6);
+        var inv = CultureInfo.InvariantCulture;
+        float y2 = 19; // 261218Cl 追加: 副題と共通の濃淡の範囲を 1 行ずつ
+        if (subtitle != null) { g.DrawString(subtitle, fontSmall, ink2, 8, y2); y2 += 10; }
+        if (commonRange && count > 1) g.DrawString($"one scale for all panels: {allMin.ToString("G4", inv)} (black) – {allMax.ToString("G4", inv)} (white)", fontSmall, ink2, 8, y2);
+        for (int i = 0; i < count; i++)
+        {
+            float ox = pad + i % cols * (tile + pad), oy = top + i / cols * (tile + caption + pad);
+            g.DrawString(panels[i].Label, fontSmall, ink, ox, oy + tile + 1);
+            g.DrawString($"{ranges[i].Min.ToString("G4", inv)}–{ranges[i].Max.ToString("G4", inv)}", fontSmall, ink2, ox, oy + tile + 9); // 261212Cl 変更
+        }
+        // 目盛り (1 枚目の左下、白地の線の上に黒)
+        var fieldNm = n * pixelNm;
+        var bar = new[] { 0.001, 0.002, 0.005, 0.01, 0.02, 0.05, 0.1, 0.2, 0.5, 1, 2, 5 }.LastOrDefault(v => v / fieldNm * tile < tile / 2.5, 0.001);
+        var barLen = (float)(bar / fieldNm * tile);
+        var barText = $"{bar.ToString(inv)} nm";
+        using (var back = new SolidBrush(Color.FromArgb(0xc0, 255, 255, 255))) g.FillRectangle(back, pad + 3, top + tile - 17, Math.Max(barLen, g.MeasureString(barText, fontSmall).Width) + 4, 15);
+        using (var barPen = new Pen(SaedCalculation.Ink, 1.5f)) g.DrawLine(barPen, pad + 5, top + tile - 4, pad + 5 + barLen, top + tile - 4);
+        g.DrawString(barText, fontSmall, ink, pad + 4, top + tile - 17);
+        return SaedCalculation.Png(bmp);
+    }
+    #endregion
+}

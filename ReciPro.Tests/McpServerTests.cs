@@ -174,7 +174,8 @@ public class McpServerTests
         Assert.Equal("/reflections/1", (string)e["field"]);
 
         // 261211Cl 追加 (codex2 査読): 系列も単値と同じ上下限 (HAADF 1000 nm・CBED は正)、刻みは 1e-6 nm 以上、CBED の容量の拒否
-        e = Err("simulate_haadf", new() { ["crystal_id"] = id, ["thickness_nm"] = Range(1500, 1500, 1) });
+        // e = Err("simulate_haadf", new() { ["crystal_id"] = id, ["thickness_nm"] = Range(1500, 1500, 1) }); // 261218Cl 変更前 (改名)
+        e = Err("simulate_stem", new() { ["crystal_id"] = id, ["thickness_nm"] = Range(1500, 1500, 1) });
         Assert.Equal("/thickness_nm/start", (string)e["field"]);
         e = Err("simulate_saed", new() { ["crystal_id"] = id, ["thickness_nm"] = Range(1, 2, 1e-30) });
         Assert.Equal("/thickness_nm/step", (string)e["field"]);
@@ -293,7 +294,8 @@ public class McpServerTests
     [Fact]
     public void CbedAndHaadfSmall()
     {
-        using var s = new McpServerProcess();
+        // using var s = new McpServerProcess(); // 261218Cl 変更前
+        using var s = new McpServerProcess(new Dictionary<string, string> { ["RECIPRO_MCP_NO_LAUNCH"] = "1" }); // 261218Cl 変更: show_result のマクロも見る (ReciPro は起こさない)
         s.Initialize();
         var si = s.ResolveId("Si");
 
@@ -330,29 +332,107 @@ public class McpServerTests
         Assert.Contains(r["notes"]!.AsArray(), n => (string)n!["code"] == "DEFAULT_APPLIED" && ((string)n["message"]).Contains("up plane ("));
 
         // HAADF: 全体 = 弾性 + TDS、原子の柱で明るい (最大 > 最小の 5 倍)
-        jobId = (string)s.CallOk("simulate_haadf", new JsonObject
+        // jobId = (string)s.CallOk("simulate_haadf", new JsonObject // 261218Cl 変更前 (改名)
+        jobId = (string)s.CallOk("simulate_stem", new JsonObject
         {
             ["crystal_id"] = si, ["zone"] = A(1, 1, 0), ["beams"] = 40, ["angular_step_mrad"] = 2, ["field_nm"] = 0.8, ["pixel_nm"] = 0.02, ["thickness_nm"] = 5,
         })["job_id"];
         Assert.Equal("succeeded", (string)s.Wait(jobId, 600)["state"]);
         r = s.CallOk("job_result", new JsonObject { ["job_id"] = jobId });
-        var row = r["table"]!["rows"]![0]!.AsArray().Select(x => (double)x!).ToArray(); // thickness, total_mean, total_min, total_max, elastic_mean, tds_mean
+        // var row = r["table"]!["rows"]![0]!.AsArray().Select(x => (double)x!).ToArray(); // thickness, total_mean, total_min, total_max, elastic_mean, tds_mean // 261218Cl 変更前 (列を足した)
+        // Assert.Equal(5, row[0]);
+        // Assert.Equal(row[1], row[4] + row[5], 1e-12);
+        // Assert.True(row[3] > 5 * row[2], $"contrast {row[2]}-{row[3]}");
+        // Assert.Equal("haadf-261211", (string)r["summary"]!["preset"]);
+        // Assert.True(File.Exists(Path.Combine((string)r["result_directory"], "haadf.npy")));
+        // 261218Cl 変更: thickness, defocus, total_mean, total_min, total_max, total_std, elastic_mean, tds_mean, tds_fraction, rms_contrast, total_mean_over_vacuum (ADF では空)
+        var cells = r["table"]!["rows"]![0]!.AsArray();
+        Assert.Null(cells[10]);
+        var row = cells.Take(10).Select(x => (double)x!).ToArray();
         Assert.Equal(5, row[0]);
-        Assert.Equal(row[1], row[4] + row[5], 1e-12);
-        Assert.True(row[3] > 5 * row[2], $"contrast {row[2]}-{row[3]}");
-        Assert.Equal("haadf-261211", (string)r["summary"]!["preset"]);
+        Assert.Equal(0, row[1]);
+        Assert.Equal(row[2], row[6] + row[7], 1e-12);
+        Assert.True(row[4] > 5 * row[3], $"contrast {row[3]}-{row[4]}");
+        Assert.Equal(row[7] / row[2], row[8], 1e-12);
+        Assert.Equal(row[5] / row[2], row[9], 1e-12);
+        Assert.Equal("stem-261218", (string)r["summary"]!["preset"]);
+        Assert.Equal("HAADF-STEM", (string)r["summary"]!["detector_label"]);
+        Assert.Equal("outside", (string)r["summary"]!["detector_relation_to_probe"]);
+        Assert.Equal(0, (double)r["summary"]!["vacuum_fraction"]!);
+        Assert.Null(r["summary"]!["total_mean_over_vacuum_last"]);
+        Assert.True(r["summary"]!["reference_quality"]!["elastic_hermitian_max"] is JsonValue);
         Assert.True(File.Exists(Path.Combine((string)r["result_directory"], "haadf.npy")));
         // 261212Cl 追加: 要約の文の平均は有効 4 桁 (小数 4 桁では、薄い試料や弾性の小さい値が 0 と出た)
         var means = System.Text.RegularExpressions.Regex.Match((string)r["summary"]!["text"], @"receives (\S+) of .*\(elastic (\S+), TDS ([^\s)]+)\)");
         Assert.True(means.Success);
-        foreach (var (group, column) in new[] { (1, 1), (2, 4), (3, 5) })
+        // foreach (var (group, column) in new[] { (1, 1), (2, 4), (3, 5) }) // 261218Cl 変更前 (列を足した)
+        foreach (var (group, column) in new[] { (1, 2), (2, 6), (3, 7) })
             Assert.Equal(row[column], double.Parse(means.Groups[group].Value, System.Globalization.CultureInfo.InvariantCulture), Math.Abs(row[column]) * 1e-3);
+
+        // 261218Cl 追加: BF (円盤の中の検出器)。厚さ 2 点 × デフォーカス 3 点、Cc と幅。真空の基準は 0 と 1 の間、行ごとの比、npy の形 [厚さ][焦点][成分][行][列]
+        jobId = (string)s.CallOk("simulate_stem", new JsonObject
+        {
+            ["crystal_id"] = si, ["zone"] = A(1, 1, 0), ["beams"] = 40, ["angular_step_mrad"] = 2, ["field_nm"] = 0.8, ["pixel_nm"] = 0.04, ["detector"] = "bf",
+            ["thickness_nm"] = Range(5, 10, 5), ["defocus_nm"] = Range(-4, 4, 4), ["cc_mm"] = 1.4, ["energy_spread_ev"] = 0.8,
+        })["job_id"];
+        Assert.Equal("succeeded", (string)s.Wait(jobId, 600)["state"]);
+        r = s.CallOk("job_result", new JsonObject { ["job_id"] = jobId });
+        var bfSum = r["summary"]!;
+        Assert.Equal("BF-STEM", (string)bfSum["detector_label"]);
+        Assert.Equal("inside", (string)bfSum["detector_relation_to_probe"]);
+        var vac = (double)bfSum["vacuum_fraction"]!;
+        Assert.InRange(vac, 0.02, 0.06); // 連続の極限 (5/25)² = 0.04
+        Assert.Equal(2.378, (double)bfSum["chromatic_delta_nm"]!, 0.01); // 1.4 mm × 0.8 eV / 2.3548 / 200 kV
+        Assert.Equal(0, (double)bfSum["representative"]!["defocus_nm"]!);
+        var bfRows = r["table"]!["rows"]!.AsArray();
+        Assert.Equal(6, bfRows.Count);
+        foreach (var x in bfRows)
+            Assert.Equal((double)x![2]! / vac, (double)x[10]!, 1e-9);
+        Assert.Equal([-4.0, 0.0, 4.0, -4.0, 0.0, 4.0], bfRows.Select(x => (double)x![1]!).ToArray());
+        Assert.Contains(r["notes"]!.AsArray(), n => (string)n!["code"] == "LOW_ANGLE_TDS");
+        var bfNpy = File.ReadAllBytes(Path.Combine((string)r["result_directory"], "bf.npy"));
+        Assert.Contains("'shape': (2, 3, 3, 20, 20)", System.Text.Encoding.ASCII.GetString(bfNpy, 10, BitConverter.ToUInt16(bfNpy, 8)));
+        Assert.Equal(1, (int)bfSum["representative"]!["defocus_index"]!);
+        Assert.True((int)bfSum["vacuum_directions"]! > 0);
+        Assert.True(bfSum["negative_pixels"]!["tds"]!["min_before_clamp"] is JsonValue);
+        // show_result のマクロ: 厚さ × 焦点の系列 (個数をいったん 1 にして一覧を作り直させる)、Cc・幅、EDX は切る
+        s.CallOk("show_result", new JsonObject { ["job_id"] = jobId });
+        var mcr = File.ReadAllText(Directory.GetFiles((string)r["result_directory"], "show_*.mcr").Single());
+        foreach (var line in new[] { "s.SerialImageMode(True, True)", "s.SerialImageDefocusNum = 1", "_set(s, 'SerialImageDefocusStart', -4)", "_set(s, 'SerialImageDefocusNum', 3)",
+                     "_set(s, 'SerialImageThicknessNum', 2)", "_set(s, 'Cc', 1.4)", "_set(s, 'DeltaV', 0.8)", "s.EdxEnabled = False", "_set(s, 'DetectorOuterAngle', 5)" })
+            Assert.Contains(line, mcr);
+
+        // 261218Cl 追加 (codex2 a3 §B-2): 収束 20 mrad の ABF (12〜24 mrad) は円錐の縁をまたぐ → 見出しは角度、注記
+        var straddle = s.CallOk("simulate_stem", new JsonObject { ["crystal_id"] = si, ["detector"] = "abf", ["convergence_mrad"] = 20, ["angular_step_mrad"] = 2, ["beams"] = 20, ["field_nm"] = 0.4, ["pixel_nm"] = 0.04 });
+        Assert.Equal("STEM (12–24 mrad)", (string)straddle["detector"]);
+        Assert.Equal("succeeded", (string)s.Wait((string)straddle["job_id"], 600)["state"]);
+        r = s.CallOk("job_result", new JsonObject { ["job_id"] = (string)straddle["job_id"] });
+        Assert.Equal("straddling", (string)r["summary"]!["detector_relation_to_probe"]);
+        Assert.Contains(r["notes"]!.AsArray(), n => (string)n!["code"] == "DETECTOR_GEOMETRY" && ((string)n["message"]).Contains("straddles"));
+
+        // 261218Cl 追加: 検出器の名前と角度は片方だけ。名前が無い値は断る
+        Assert.Equal("INVALID_ARGUMENT", (string)s.Call("simulate_stem", new JsonObject { ["crystal_id"] = si, ["detector"] = "bf", ["detector_mrad"] = A(0, 5) })["structuredContent"]!["error"]!["code"]);
+        Assert.Equal("INVALID_ARGUMENT", (string)s.Call("simulate_stem", new JsonObject { ["crystal_id"] = si, ["detector"] = "adf" })["structuredContent"]!["error"]!["code"]);
 
         // 変位パラメータの無いレコード (岩塩 AMCSD 0007956)
         var halite = s.ResolveId("amcsd:0007956");
-        var e = s.Call("simulate_haadf", new JsonObject { ["crystal_id"] = halite });
+        // var e = s.Call("simulate_haadf", new JsonObject { ["crystal_id"] = halite }); // 261218Cl 変更前 (改名)
+        var e = s.Call("simulate_stem", new JsonObject { ["crystal_id"] = halite });
         Assert.True(e["isError"]!.GetValue<bool>());
         Assert.Equal("MISSING_ADP", (string)e["structuredContent"]!["error"]!["code"]);
+        // 261218Cl 追加: 収束 10 mrad の ABF (12〜24 mrad) は円盤の外 = 暗視野なので、ADP が無ければ断る。BF は静止格子で計算し注記
+        e = s.Call("simulate_stem", new JsonObject { ["crystal_id"] = halite, ["detector"] = "abf", ["convergence_mrad"] = 10 });
+        Assert.Equal("MISSING_ADP", (string)e["structuredContent"]!["error"]!["code"]);
+        jobId = (string)s.CallOk("simulate_stem", new JsonObject
+        {
+            ["crystal_id"] = halite, ["beams"] = 20, ["angular_step_mrad"] = 2.5, ["field_nm"] = 0.56, ["pixel_nm"] = 0.04, ["detector"] = "bf", ["thickness_nm"] = 5,
+        })["job_id"];
+        Assert.Equal("succeeded", (string)s.Wait(jobId, 600)["state"]);
+        r = s.CallOk("job_result", new JsonObject { ["job_id"] = jobId });
+        Assert.True((bool)r["summary"]!["static_lattice"]!);
+        Assert.True((double)r["summary"]!["tds_mean_last"]! < 1e-10, $"static lattice TDS {(double)r["summary"]!["tds_mean_last"]!}");
+        Assert.Contains(r["notes"]!.AsArray(), n => (string)n!["code"] == "STATIC_LATTICE");
+        Assert.DoesNotContain(r["notes"]!.AsArray(), n => (string)n!["code"] == "LOW_ANGLE_TDS");
     }
 
     /// <summary>261211Cl 追加: 利用者の CIF (import_input)。由来は user、return_policy (既定 by_origin・strict・all) で返す中身が変わる。
@@ -1463,5 +1543,193 @@ public class McpServerTests
         Assert.Null(r["table"]);
         Assert.False(File.Exists(Path.Combine(s.Home, "jobs", jobId, "manifest.json")));
         Assert.False(File.Exists(Path.Combine(s.Home, "jobs", jobId, "error.json"))); // 261212Ch
+    }
+
+    /// <summary>261218Cl 追加: stereonet (ステレオ投影)。立方の [001] 中心で右が [100]・上が [010] (中心が c 軸なので b 軸)、(111) は 54.74° (Wulff は tan(θ/2)、Schmidt は √2 sin(θ/2))。
+    /// [111] 中心の上は c 軸の射影 [-1 -1 2]・右は [-1 1 0]。(100) と (200) は 1 つの極、既定の範囲は上半球の 57 極、向こう側の極 (upper は省いて知らせる・both は白抜き)、
+    /// 晶帯の大円、六方の 4 指数、誤り、私有の結晶 (by_origin は座標だけ・strict は断る)</summary>
+    [Fact]
+    public void Stereonet()
+    {
+        using var s = new McpServerProcess();
+        s.Initialize();
+        var si = s.ResolveId("silicon");
+        static JsonArray A(params int[] v) => [.. v.Select(x => (JsonNode)x)];
+        static JsonObject D(params int[] v) => new() { ["direction"] = A(v) };
+        static JsonObject P(params int[] v) => new() { ["plane"] = A(v) };
+        static int[] I(JsonNode n, string key = "plane") => [.. n[key]!.AsArray().Select(x => (int)x!)];
+        static double[] Row(JsonObject r) => [.. r["rotation_row_major"]!.AsArray().Select(x => (double)x!)];
+        var t = 1e-6;
+
+        // 既定: [001] 中心、上は b 軸 (中心が c 軸)、指数 2 までのすべての面の上半球 57 極、図つき
+        var full = s.Call("stereonet", new JsonObject { ["crystal_id"] = si });
+        var r = full["structuredContent"]!.AsObject();
+        Assert.Equal(57, r["poles"]!.AsArray().Count);
+        Assert.Equal("auto_b_axis", (string)r["up_source"]);
+        Assert.Equal(new[] { 1.0, 0, 0, 0, 1, 0, 0, 0, 1 }, Row(r), new Tol(t));
+        Assert.Single(full["content"]!.AsArray(), c => (string)c!["type"] == "image");
+        Assert.Contains(r["notes"]!.AsArray(), n => (string)n!["code"] == "DEFAULT_APPLIED");
+
+        // 指定の面: (100) は右の外周、(111) は 54.74°、(100) と (200) は 1 つの極、角度
+        var w = s.CallOk("stereonet", new JsonObject { ["crystal_id"] = si, ["planes"] = new JsonArray(A(1, 0, 0), A(2, 0, 0), A(1, 1, 1)) });
+        var poles = w["poles"]!.AsArray();
+        Assert.Equal(2, poles.Count);
+        var p100 = poles.First(x => I(x!).SequenceEqual([1, 0, 0]))!;
+        Assert.Equal(new[] { 1.0, 0 }, new[] { (double)p100["x"]!, (double)p100["y"]! }, new Tol(t));
+        Assert.Equal("equator", (string)p100["hemisphere"]);
+        Assert.Equal(2, p100["requested"]!.AsArray().Count);
+        var p111 = poles.First(x => I(x!).SequenceEqual([1, 1, 1]))!;
+        var th = Math.Acos(1 / Math.Sqrt(3));
+        Assert.Equal(th * 180 / Math.PI, (double)p111["angle_from_center_deg"]!, 1e-4);
+        Assert.Equal(Math.Tan(th / 2) / Math.Sqrt(2), (double)p111["x"]!, 2e-6);
+        Assert.Equal(45, (double)p111["azimuth_deg"]!, 1e-4);
+        Assert.Contains(w["angles"]!.AsArray(), a => Math.Abs((double)a!["angle_deg"]! - th * 180 / Math.PI) < 1e-3);
+        var sc = s.CallOk("stereonet", new JsonObject { ["crystal_id"] = si, ["planes"] = new JsonArray(A(1, 1, 1)), ["projection"] = "schmidt" });
+        Assert.Equal(Math.Sqrt(2) * Math.Sin(th / 2) / Math.Sqrt(2), (double)sc["poles"]![0]!["x"]!, 2e-6);
+
+        // [111] 中心: 上は c 軸の射影 [-1 -1 2]、右は [-1 1 0]
+        var c111 = s.CallOk("stereonet", new JsonObject { ["crystal_id"] = si, ["center"] = D(1, 1, 1), ["directions"] = new JsonArray(A(-1, 1, 0), A(-1, -1, 2)) });
+        Assert.Equal("auto_c_axis", (string)c111["up_source"]);
+        var row = Row(c111);
+        Assert.Equal(new[] { -1 / Math.Sqrt(2), 1 / Math.Sqrt(2), 0, -1 / Math.Sqrt(6), -1 / Math.Sqrt(6), 2 / Math.Sqrt(6), 1 / Math.Sqrt(3), 1 / Math.Sqrt(3), 1 / Math.Sqrt(3) }, row, new Tol(t));
+        var dirs = c111["poles"]!.AsArray();
+        Assert.Equal(0, (double)dirs.First(x => I(x!, "direction").SequenceEqual([-1, 1, 0]))!["azimuth_deg"]!, 1e-4);
+        Assert.Equal(90, (double)dirs.First(x => I(x!, "direction").SequenceEqual([-1, -1, 2]))!["azimuth_deg"]!, 1e-4);
+        // 上を指定
+        var up = s.CallOk("stereonet", new JsonObject { ["crystal_id"] = si, ["up"] = P(1, 0, 0), ["planes"] = new JsonArray(A(1, 0, 0)) });
+        Assert.Equal("given", (string)up["up_source"]);
+        Assert.Equal(90, (double)up["poles"]![0]!["azimuth_deg"]!, 1e-4);
+
+        // 等価な面: {100} は 6 極、上半球では 5 (赤道 4 + 中心 1)、(0 0 -1) は向こう側
+        var eq = s.CallOk("stereonet", new JsonObject { ["crystal_id"] = si, ["planes"] = new JsonArray(A(1, 0, 0)), ["include_equivalent"] = true });
+        Assert.Equal(5, eq["poles"]!.AsArray().Count);
+        Assert.Single(eq["omitted_poles"]!.AsArray());
+        Assert.Contains(eq["notes"]!.AsArray(), n => (string)n!["code"] == "POLES_ON_FAR_SIDE");
+        var both = s.CallOk("stereonet", new JsonObject { ["crystal_id"] = si, ["planes"] = new JsonArray(A(0, 0, -1)), ["hemisphere"] = "both" });
+        var far = both["poles"]![0]!;
+        Assert.Equal("lower", (string)far["hemisphere"]);
+        Assert.Equal(180, (double)far["angle_from_center_deg"]!, 1e-6);
+        Assert.Null(far["azimuth_deg"]);
+        Assert.Null(both["omitted_poles"]);
+
+        // 晶帯の大円: [001] の晶帯に (100)・(110) は乗り、(111) は乗らない
+        var gc = s.CallOk("stereonet", new JsonObject { ["crystal_id"] = si, ["planes"] = new JsonArray(A(1, 0, 0), A(1, 1, 0), A(1, 1, 1)), ["great_circles"] = new JsonArray(D(0, 0, 1)) });
+        foreach (var x in gc["poles"]!.AsArray())
+            Assert.Equal(!I(x!).SequenceEqual([1, 1, 1]), x!["on_great_circles"] != null);
+        // 大円だけなら範囲の極を足さない
+        Assert.Empty(s.CallOk("stereonet", new JsonObject { ["crystal_id"] = si, ["great_circles"] = new JsonArray(D(1, 1, 0)) })["poles"]!.AsArray());
+        // 方向の範囲
+        Assert.Equal(57, s.CallOk("stereonet", new JsonObject { ["crystal_id"] = si, ["max_index"] = 2, ["fill"] = "directions" })["poles"]!.AsArray().Count(x => x!["direction"] != null));
+
+        // 六方の 4 指数: 石英の [0001] 中心で (1 0 -1 0) は右 (上は b 軸 = [-1 2 -1 0])
+        var qz = s.ResolveId("quartz");
+        var q = s.CallOk("stereonet", new JsonObject { ["crystal_id"] = qz, ["center"] = D(0, 0, 0, 1), ["planes"] = new JsonArray(A(1, 0, -1, 0), A(0, 1, -1, 1)) });
+        Assert.Equal(new[] { -1, 2, -1, 0 }, I(q["up_reference"]!, "index4"));
+        var q1 = q["poles"]!.AsArray().First(x => I(x!).SequenceEqual([1, 0, 0]))!;
+        Assert.Equal(new[] { 1, 0, -1, 0 }, I(q1, "index4"));
+        Assert.Equal(0, (double)q1["azimuth_deg"]!, 1e-4);
+        Assert.Equal(90, (double)q1["angle_from_center_deg"]!, 1e-6);
+
+        // 誤り
+        string Code(JsonObject a) => (string)s.Call("stereonet", a)["structuredContent"]!["error"]!["code"];
+        Assert.Equal("MISSING_ARGUMENT", Code(new JsonObject()));
+        Assert.Equal("INVALID_ARGUMENT", Code(new JsonObject { ["crystal_id"] = si, ["center"] = D(0, 0, 0) }));
+        Assert.Equal("INVALID_ARGUMENT", Code(new JsonObject { ["crystal_id"] = si, ["planes"] = new JsonArray(A(1, 0, -1, 0)) })); // 立方に 4 指数
+        Assert.Equal("INVALID_ARGUMENT", Code(new JsonObject { ["crystal_id"] = qz, ["planes"] = new JsonArray(A(1, 0, 0, 0)) })); // i ≠ −(h + k)
+        Assert.Equal("INVALID_ARGUMENT", Code(new JsonObject { ["crystal_id"] = si, ["up"] = D(0, 0, 2) })); // 中心と平行
+        Assert.Equal("INVALID_ARGUMENT", Code(new JsonObject { ["crystal_id"] = si, ["center"] = new JsonObject { ["direction"] = A(0, 0, 1), ["plane"] = A(0, 0, 1) } }));
+        Assert.Equal("INVALID_ARGUMENT", Code(new JsonObject { ["crystal_id"] = si, ["fill"] = "directions" }));
+        Assert.Equal("INVALID_ARGUMENT", Code(new JsonObject { ["crystal_id"] = si, ["projection"] = "lambert" }));
+        Assert.Equal("INVALID_ARGUMENT", Code(new JsonObject { ["crystal_id"] = si, ["max_index"] = 5 }));
+
+        // 私有の結晶: by_origin は座標を返し図は返さない、all は図も、strict は断る
+        var cif = (string)s.CallOk("crystal_structure", new JsonObject { ["crystal_id"] = si })["files"]!["cif"];
+        var id = (string)s.CallOk("import_input", new JsonObject { ["file_ref"] = cif })["crystal_id"];
+        var mine = s.Call("stereonet", new JsonObject { ["crystal_id"] = id, ["planes"] = new JsonArray(A(1, 1, 1)) });
+        Assert.DoesNotContain(mine["content"]!.AsArray(), c => (string)c!["type"] == "image");
+        Assert.Contains(mine["structuredContent"]!["notes"]!.AsArray(), n => (string)n!["code"] == "IMAGE_WITHHELD");
+        Assert.Equal((double)p111["x"]!, (double)mine["structuredContent"]!["poles"]![0]!["x"]!, 9);
+        File.WriteAllText(Path.Combine(s.Home, "settings.json"), "{\"return_policy\":\"all\"}");
+        Assert.Single(s.Call("stereonet", new JsonObject { ["crystal_id"] = id })["content"]!.AsArray(), c => (string)c!["type"] == "image");
+        File.WriteAllText(Path.Combine(s.Home, "settings.json"), "{\"return_policy\":\"strict\"}");
+        Assert.Equal("WITHHELD_BY_SETTING", Code(new JsonObject { ["crystal_id"] = id }));
+    }
+
+    /// <summary>261218Cl 追加: electron_trajectory (SEM の電子の軌跡のモンテカルロ)。Si 20 kV の η・侵入深さ・Kanaya–Okayama (式どおり)、エネルギーの収支が 1、分位の順、
+    /// Au は η が大きく浅く損失モデルの飽和を知らせる、70° 傾斜で η が増え損失の中心が下りへずれる、5 kV で打ち切りの残りを知らせる、誤り、私有の結晶 (by_origin は数値だけ・strict は断る)。
+    /// 乱数で値が揺れるので、範囲は η の標準誤差の 5 倍以上の幅で取る</summary>
+    [Fact]
+    public void ElectronTrajectory()
+    {
+        using var s = new McpServerProcess();
+        s.Initialize();
+        var si = s.ResolveId("silicon");
+        static double[] Q(JsonNode q) => [(double)q["p50"]!, (double)q["p90"]!, (double)q["p95"]!];
+        static bool HasNote(JsonObject r, string code) => r["notes"]?.AsArray().Any(n => (string)n!["code"] == code) == true;
+
+        // Si 20 kV 垂直: η ≈ 0.16、侵入深さの p90 ≈ 3.1 µm、Kanaya–Okayama 4.73 µm
+        var full = s.Call("electron_trajectory", new JsonObject { ["crystal_id"] = si, ["electrons"] = 3000 });
+        var r = full["structuredContent"]!.AsObject();
+        Assert.Single(full["content"]!.AsArray(), c => (string)c!["type"] == "image");
+        Assert.Equal(20, (double)r["voltage_kv"]!);
+        Assert.Equal(3000, (int)r["electrons"]!);
+        Assert.False((bool)r["reproducible"]!);
+        var eta = (double)r["backscatter"]!["coefficient"]!;
+        Assert.InRange(eta, 0.12, 0.21);
+        var ci = r["backscatter"]!["coefficient_95_interval"]!.AsArray().Select(x => (double)x!).ToArray();
+        Assert.True(ci[0] < eta && eta < ci[1]);
+        var pen = Q(r["penetration_depth_nm"]!);
+        Assert.InRange(pen[1], 2600, 3700);
+        var lossD = Q(r["energy_loss_depth_nm"]!);
+        var lossR = Q(r["energy_loss_radius_nm"]!);
+        foreach (var q in new[] { pen, lossD, lossR, Q(r["backscatter"]!["max_depth_nm"]!) })
+            Assert.True(0 < q[0] && q[0] <= q[1] && q[1] <= q[2]);
+        Assert.True(lossD[1] < pen[2]);
+        var m = r["material"]!;
+        var ko = 0.0276 * (double)m["mean_atomic_weight"]! * Math.Pow(20, 1.67) / (Math.Pow((double)m["mean_atomic_number"]!, 0.89) * (double)m["density_g_cm3"]!) * 1000;
+        Assert.Equal(ko, (double)r["reference_ranges_nm"]!["kanaya_okayama"]!, ko * 1e-3);
+        Assert.InRange(ko, 4700, 4760);
+        var bal = r["energy_balance"]!;
+        Assert.Equal(1, (double)bal["deposited_fraction"]! + (double)bal["backscattered_fraction"]! + (double)bal["cutoff_residual_fraction"]!, 1e-3);
+        Assert.InRange((double)r["backscatter"]!["mean_energy_kev"]!, 9, 16);
+        Assert.True(HasNote(r, "DEFAULT_APPLIED"));
+        Assert.DoesNotContain(r["notes"]!.AsArray(), n => ((string)n!["code"]).StartsWith("ADP_")); // 温度因子の注記は渡さない
+        Assert.False(HasNote(r, "LOSS_MODEL_SATURATED"));
+
+        // Au 30 kV: η ≈ 0.5、Si より浅い、損失モデルの飽和
+        var au = s.CallOk("electron_trajectory", new JsonObject { ["crystal_id"] = s.ResolveId("gold"), ["voltage_kv"] = 30, ["electrons"] = 2000 });
+        Assert.InRange((double)au["backscatter"]!["coefficient"]!, 0.44, 0.57);
+        Assert.InRange(Q(au["penetration_depth_nm"]!)[1], 500, 1000);
+        Assert.True(HasNote(au, "LOSS_MODEL_SATURATED"));
+
+        // 70° 傾斜: η が増え (≈ 0.5)、損失の中心は下りへずれる
+        var tilt = s.CallOk("electron_trajectory", new JsonObject { ["crystal_id"] = si, ["tilt_deg"] = 70, ["electrons"] = 2000 });
+        Assert.InRange((double)tilt["backscatter"]!["coefficient"]!, 0.42, 0.58);
+        Assert.True((double)tilt["energy_loss_mean_shift_nm"]! > 300);
+        Assert.True(Q(tilt["penetration_depth_nm"]!)[0] < pen[0]);
+
+        // 5 kV: 打ち切りの残りが大きい
+        var low = s.CallOk("electron_trajectory", new JsonObject { ["crystal_id"] = si, ["voltage_kv"] = 5, ["electrons"] = 1000 });
+        Assert.True(HasNote(low, "CUTOFF_RESIDUAL_LARGE"));
+        Assert.InRange(Q(low["penetration_depth_nm"]!)[1], 180, 380);
+
+        // 誤り
+        string Code(JsonObject a) => (string)s.Call("electron_trajectory", a)["structuredContent"]!["error"]!["code"];
+        Assert.Equal("MISSING_ARGUMENT", Code(new JsonObject()));
+        Assert.Equal("INVALID_ARGUMENT", Code(new JsonObject { ["crystal_id"] = si, ["voltage_kv"] = 4 }));
+        Assert.Equal("INVALID_ARGUMENT", Code(new JsonObject { ["crystal_id"] = si, ["voltage_kv"] = 31 }));
+        Assert.Equal("INVALID_ARGUMENT", Code(new JsonObject { ["crystal_id"] = si, ["tilt_deg"] = -10 }));
+        Assert.Equal("INVALID_ARGUMENT", Code(new JsonObject { ["crystal_id"] = si, ["electrons"] = 50 }));
+        Assert.Equal("INVALID_ARGUMENT", Code(new JsonObject { ["crystal_id"] = si, ["electrons"] = 20001 }));
+
+        // 私有の結晶: by_origin は数値を返し図は返さない、strict は断る
+        var cif = (string)s.CallOk("crystal_structure", new JsonObject { ["crystal_id"] = si })["files"]!["cif"];
+        var id = (string)s.CallOk("import_input", new JsonObject { ["file_ref"] = cif })["crystal_id"];
+        var mine = s.Call("electron_trajectory", new JsonObject { ["crystal_id"] = id, ["electrons"] = 500 });
+        Assert.DoesNotContain(mine["content"]!.AsArray(), c => (string)c!["type"] == "image");
+        Assert.True(HasNote(mine["structuredContent"]!.AsObject(), "IMAGE_WITHHELD"));
+        Assert.InRange((double)mine["structuredContent"]!["backscatter"]!["coefficient"]!, 0.09, 0.25);
+        File.WriteAllText(Path.Combine(s.Home, "settings.json"), "{\"return_policy\":\"strict\"}");
+        Assert.Equal("WITHHELD_BY_SETTING", Code(new JsonObject { ["crystal_id"] = id }));
     }
 }

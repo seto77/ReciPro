@@ -45,6 +45,7 @@ ReciPro 宏中可用的类与函数完整参考。
 | `Crystal.GetStructureFactor(h, k, l, source)` | 含位移参数的运动学结构因子 `[振幅, 相位（度）]`；`source` 为 `'electron'`（Å，默认）或 `'xray'`（电子数） |
 | `Crystal.FindZoneAxes(d1, d2, angle, dTolPercent, angleTolDeg, maxResults, d3, includeForbidden)` | 标定实测的斑点花样：由两个斑点的晶面间距（Å）及以透射斑为顶点的夹角（度），按吻合程度从好到差返回候选晶带轴，每行为 `[u, v, w, h1, k1, l1, h2, k2, l2, d1, d2, angle, score]`（计算值）。每个候选的各项误差都在容差内，`score` 用于排序。默认 2 %、2°、10 个结果；`d3`（两个斑点之间的距离换算成的晶面间距）是可省略的核对；除非 `includeForbidden`，否则排除禁止的斑点 |
 | `Crystal.GetPowderPeaks(radiation, wavelengthInAng, twoThetaMaxDeg, dMinInAng, anomalousDispersion)` | 当前晶体的粉末衍射峰，每个反射一行：`[peak, h, k, l, multiplicity, d, twoTheta, peakIntensity, reflectionIntensity]`（d 单位为 Å，2θ 单位为度，强度为以最强峰 = 100 的相对值），按 d 由大到小排列；d 相同的反射共用同一峰号。`radiation` 为 `'xray'`（默认）、`'neutron'` 或 `'electron'`；`wavelengthInAng` 为 0 时 X 射线用 Cu Kα1、电子用 200 kV（中子必须给出）；范围为 2θ ≤ `twoThetaMaxDeg`（默认 120°）和 d ≥ `dMinInAng`（电子默认 0.8 Å）。强度为运动学强度，X 射线含洛伦兹-偏振因子；省略空间群禁止的反射 |
+| `Crystal.ElectronTrajectoryStatistics(voltageKv, tiltDeg, electrons)` | 对当前晶体的成分和密度的平整厚试样，以加速电压 `voltageKv`（5–30 kV，默认 20）、倾斜 `tiltDeg`（0–80°，默认 0）射入 `electrons` 个电子（100–20000，默认 5000）的蒙特卡罗统计（与电子轨迹窗口相同的模型），以 `[穿透深度 p50, p90, p95, 损失深度 p50, p90, p95, 损失半径 p50, p90, p95, 背散射系数, 其 95% 区间下限, 上限, 背散射电子平均能量 (keV), Kanaya–Okayama 射程]`（长度单位 nm）返回。穿透深度为每个电子的最深点；损失的 p90 为沉积在试样中能量的 90% 所在的深度（半径为距入射点的距离）。由于使用随机抽样，值每次略有不同。与 MCP 工具 `electron_trajectory` 的计算相同 |
 
 ### 创建与编辑（草稿 → Commit）
 
@@ -120,6 +121,7 @@ for k in range(-2, 3):
 | `Dir.SetRotationMatrix(r11, r12, r13, r21, r22, r23, r31, r32, r33)` | 由旋转矩阵的 9 个元素设置取向（应用前经过校验与再正交化） |
 | `Dir.HolderTilts(u, v, w, tiltX, tiltY, tiltXDirection, tiltYPlus, limitX, limitY, includeEquivalent)` | 双倾样品台的倾转指引：把当前取向视为倾角 `tiltX`、`tiltY`（度）时的取向，返回使晶带轴 [uvw]（若 `includeEquivalent` 也包括含反演的等价轴）沿电子束的 Tilt X 和 Tilt Y，每行为 `[u, v, w, tiltX, tiltY, angle, reachable]`（角度单位为度，`reachable` 为 1 或 0），可到达的在前、近的在前。样品台设置与 TEM 样品台模拟窗口相同：`tiltXDirection` 是正的倾转 X 使电子束在晶体上移动的屏幕方向（默认 −29°；转轴与之成 90°），`tiltYPlus` 是 Tilt Y 的极性，限度默认为 ±30°（参考值） |
 | `Dir.ReachableZoneAxes(maxIndex, tiltX, tiltY, tiltXDirection, tiltYPlus, limitX, limitY, maxResults)` | 在倾角限度内可到达、指数不超过 `maxIndex`（1–6）的晶带轴，按由近到远，以与 `HolderTilts` 相同的行返回（默认 20 个） |
+| `Dir.StereonetPosition(i1, i2, i3, isPlane, centerU, centerV, centerW, schmidt)` | 当前晶体的面 (i1 i2 i3) 的极点（`isPlane` 为 True，默认）或方向 [i1 i2 i3] 在以方向 [`centerU` `centerV` `centerW`]（默认 [001]）为中心的极射赤面投影中的位置，以 `[x, y, 与中心的夹角, 方位角, 上半球]` 返回。x、y 以投影外圆为单位圆（向右、向上为正），角度单位为度，方位角从右侧逆时针计（中心处为 NaN），上半球为 1（观察者一侧）或 0（另一侧，画在镜像位置）。默认 Wulff（等角），`schmidt` 为 True 时为 Schmidt（等面积）。朝上为 c 轴在图面上的投影（中心沿 c 轴时为 b 轴），与主窗口的取向无关。与 MCP 工具 `stereonet` 的计算相同 |
 
 欧拉角在万向节位置（θ = 0 或 180°）不唯一：`Euler()` 之后的 `GetEuler()` 会再现相同的姿态，但不一定是相同的数值。要精确保存和恢复取向，请使用 `Dir.GetRotationMatrix()` / `Dir.SetRotationMatrix()`。完整约定见[旋转几何](../4-rotation-geometry.md)。
 
@@ -345,6 +347,7 @@ ReciPro.StructureViewer.Export3DModel('D:/print/NaCl_edges.stl', maxSizeInMM=60,
 | `STEM.DisplayBoth()` | 同时显示弹性与 TDS 分量 |
 | `STEM.DisplayElastic()` | 仅显示弹性分量 |
 | `STEM.DisplayTDS()` | 仅显示 TDS（非弹性）分量 |
+| `STEM.EdxEnabled` | 获取/设置 STEM 计算是否同时计算 EDX 图 |
 | `STEM.GetImageValues(thicknessIndex, defocusIndex)` | 以列表形式按行（宽 × 高）返回最近一次计算中当前显示的 STEM 信号（Both、Elastic、TDS 或所选 EDX 图）的原始值（显示归一化与模糊之前）。Both、Elastic、TDS 为到达探测器的入射电子比例。`thicknessIndex` 与 `defocusIndex`（从 0 开始）按系列图像的顺序；单幅图像可省略 |
 | `STEM.BasisSummary()` | 返回最近一次 STEM 计算（即 `STEM.GetImageValues` 读取的像）所用衍射束基组的摘要：束数（及要求的束数）、晶带轴及其与入射束的偏离角、各劳厄带层 l 的束数及其面内范围、中心落在探测器环内的弹性束数、探测器内最低的 HOLZ 环及其环带在基组内的束数，以及所用选项 |
 | `HRTEM.GetImageValues(thicknessIndex, defocusIndex)` | 以列表形式按行（宽 × 高，第 0 行在上）返回最近一次 HRTEM 像的原始值，即显示归一化和模糊之前、以入射束 = 1 的强度。`thicknessIndex` 和 `defocusIndex`（从 0 开始）按连续像的顺序；单张像时省略。这是图像模拟器中最近一次完成计算的 HRTEM 像；若最近一次计算不是 HRTEM 像或未完成，则调用失败 |
@@ -366,7 +369,7 @@ ReciPro.StructureViewer.Export3DModel('D:/print/NaCl_edges.stl', maxSizeInMM=60,
 
 | 函数 | 说明 |
 |----------|-------------|
-| `ReciPro.ApiVersion` | 宏 API 版本号 (int). `ReciPro.ApiVersion >= 1` → `CrystalList.SelectByName`. `ReciPro.ApiVersion >= 2` → `DifSim.SimulateCBED`, TIFF, EMF |
+| `ReciPro.ApiVersion` | 宏 API 版本号 (int). `ReciPro.ApiVersion >= 1` → `CrystalList.SelectByName`. `ReciPro.ApiVersion >= 2` → `DifSim.SimulateCBED`, TIFF, EMF. `ReciPro.ApiVersion >= 3` → `Dir.StereonetPosition`, `Crystal.ElectronTrajectoryStatistics` |
 | `ReciPro.Sleep(ms)` | 等待指定的毫秒数。以 `ReciPro.Sleep(ms)` 的形式调用 <!-- 261105Cl 監査: エディタの関数表にも出るようになった (41cb5a7b) --> |
 
 ---

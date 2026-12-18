@@ -78,8 +78,10 @@ public class Macro : MacroBase
 
 
     // 261212Ch 追加。マクロ API の拡張時に整数を増やす。
-    [Help("Gets the macro API revision as an integer. Revision 1 includes CrystalList.SelectByName. Revision 2 adds DifSim holder tilts, CBED, TIFF and EMF.")]
-    public int ApiVersion => 2;
+    // [Help("Gets the macro API revision as an integer. Revision 1 includes CrystalList.SelectByName. Revision 2 adds DifSim holder tilts, CBED, TIFF and EMF.")] // 261218Cl 変更前
+    // public int ApiVersion => 2;
+    [Help("Gets the macro API revision as an integer. Revision 1 includes CrystalList.SelectByName. Revision 2 adds DifSim holder tilts, CBED, TIFF and EMF. Revision 3 adds Dir.StereonetPosition and Crystal.ElectronTrajectoryStatistics.")]
+    public int ApiVersion => 3; // 261218Cl 変更: ステレオ投影の位置と電子の軌跡の統計を足した
 
     #region マクロサンプル集
     // 260415Cl 改修 英語/日本語を隣接ペア配置、1-2行の短いサンプルを統合、行幅を約1.5倍に拡大 (旧: 並列2配列・15件)
@@ -663,6 +665,23 @@ public class Macro : MacroBase
         }
         #endregion
 
+        #region 261218Cl 追加: 電子の軌跡の統計 (計算は ElectronTrajectoryStatistics。MCP の electron_trajectory と同じ)
+        [Help("Monte Carlo electron trajectories in a flat, thick sample of the current crystal's composition and density (as in an SEM; the model of the electron trajectory window), " +
+            "at the accelerating voltage voltageKv (5 to 30 kV), the sample tilt tiltDeg (0 to 80 degrees between the beam and the surface normal) and the number of electrons (100 to 20000). Lengths in nm. Returns " +
+            "[penetration depth p50, p90, p95 (the deepest point of each electron), energy-loss depth p50, p90, p95, energy-loss radius p50, p90, p95 (distance from the beam entry point along the surface), " +
+            "backscatter coefficient, its 95% interval low, high, mean energy of the backscattered electrons (keV; NaN if none), Kanaya-Okayama range]. " +
+            "The p90 of the energy loss is the depth (or radius) within which 90% of the energy deposited in the sample lies. Random sampling: the values change slightly from run to run. The same calculation as the MCP tool electron_trajectory.",
+            "double voltageKv, double tiltDeg, int electrons")]
+        public double[] ElectronTrajectoryStatistics(double voltageKv = 20, double tiltDeg = 0, int electrons = 5000)
+        {
+            var crystal = main.Crystal ?? throw new InvalidOperationException("ElectronTrajectoryStatistics: no crystal is selected.");
+            var s = Crystallography.ElectronTrajectoryStatistics.Run(crystal, voltageKv, tiltDeg, electrons, paths: 0); // 入力の検査は Run
+            return [s.PenetrationDepthNm.P50, s.PenetrationDepthNm.P90, s.PenetrationDepthNm.P95, s.EnergyLossDepthNm.P50, s.EnergyLossDepthNm.P90, s.EnergyLossDepthNm.P95,
+                s.EnergyLossRadiusNm.P50, s.EnergyLossRadiusNm.P90, s.EnergyLossRadiusNm.P95, s.BackscatterCoefficient, s.BackscatterLow95, s.BackscatterHigh95,
+                s.BseMeanEnergyKev ?? double.NaN, s.KanayaOkayamaRangeNm];
+        }
+        #endregion
+
         [Help("Gets whether a pending crystal draft (started by BeginCreate(), BeginEdit(), or LoadCifText()) is open.")]
         public bool HasPending => pending != null;
 
@@ -1202,6 +1221,23 @@ public class Macro : MacroBase
             if (maxResults < 1) throw new ArgumentException("maxResults is 1 or more.");
             var c = main.Crystal ?? throw new InvalidOperationException("No crystal is selected.");
             return holderRows(HolderTilt.Solve(c, c.RotationMatrix, tiltX, tiltY, settings, HolderTilt.LowIndexAxes(maxIndex)).Where(s => s.Reachable), maxResults);
+        }
+        #endregion
+
+        #region 261218Cl 追加: ステレオ投影の位置 (計算は StereonetProjection。MCP の stereonet と同じ式)
+        [Help("Stereographic projection: the position of the pole of the plane (i1 i2 i3) (isPlane = true) or of the direction [i1 i2 i3] (isPlane = false) of the current crystal, " +
+            "on a projection centered on the direction [centerU centerV centerW] (default [0 0 1]). Returns [x, y, angle from the center (degrees), azimuth (degrees, counterclockwise from right; NaN at the center), upper (1: on the viewer's side; 0: far side, plotted at the mirror position)]. " +
+            "x and y are on the unit circle of the projection (right and up positive); Wulff (equal-angle) by default, Schmidt (equal-area) when schmidt is true. " +
+            "Up is the c axis [0 0 1] projected on the picture, or the b axis [0 1 0] when the center is along c; this does not follow the main window's orientation. The same calculation as the MCP tool stereonet.",
+            "int i1, int i2, int i3, bool isPlane, int centerU, int centerV, int centerW, bool schmidt")]
+        public double[] StereonetPosition(int i1, int i2, int i3, bool isPlane = true, int centerU = 0, int centerV = 0, int centerW = 1, bool schmidt = false)
+        {
+            if ((i1, i2, i3) == (0, 0, 0)) throw new ArgumentException("The index 0 0 0 has no direction.");
+            if ((centerU, centerV, centerW) == (0, 0, 0)) throw new ArgumentException("The center [0 0 0] has no direction.");
+            var c = main.Crystal ?? throw new InvalidOperationException("No crystal is selected.");
+            var (frame, _) = StereonetProjection.MakeFrame(c, CrystalGeometry.R(c, (centerU, centerV, centerW)), null);
+            var p = StereonetProjection.Project(frame, StereonetProjection.Vector(c, isPlane ? StereonetProjection.Kind.Plane : StereonetProjection.Kind.Direction, (i1, i2, i3)), schmidt);
+            return [p.X, p.Y, p.AngleFromCenterDeg, p.AzimuthDeg ?? double.NaN, p.Upper ? 1 : 0];
         }
         #endregion
     }
@@ -1848,6 +1884,9 @@ public class Macro : MacroBase
         
         [Help("Displays only the TDS (inelastic) component.")]
         public void DisplayTDS() => sim.STEM_Mode = FormImageSimulator.STEM_ModeEnum.TDS;
+
+        [Help("Gets or sets whether the STEM calculation also computes EDX maps (all characteristic X-ray lines available for the crystal and voltage).")] // 261218Cl 追加 (MCP の show_result が前回の EDX の設定を切る)
+        public bool EdxEnabled { get => sim.EdxEnabled; set => sim.EdxEnabled = value; }
 
         // 261209Cl 追加: 像の生値を読む口 (TIFF は既定で表示の正規化の後の値なので、強度を数で比べる手段が無かった)
         [Help("Returns the raw values of the displayed STEM signal (Both, Elastic, TDS, or the selected EDX map) of the last STEM calculation, row by row (width × height), before the display normalization and blur. Both, Elastic and TDS are the fraction of incident electrons that reach the detector. The indices (from 0) follow the thicknesses and defocus values of the serial images; use 0, 0 for a single image.", "int thicknessIndex, int defocusIndex")]

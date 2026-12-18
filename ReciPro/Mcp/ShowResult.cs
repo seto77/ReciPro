@@ -22,9 +22,11 @@ internal static class ShowResult
 
     public static readonly McpToolEntry Tool = new(
         McpTools.MakeTool("show_result", "Show a result in ReciPro",
-            "Open a finished job (simulate_saed, simulate_hrtem, simulate_haadf, simulate_cbed) in ReciPro's own windows on this computer, so the user can look at it, " +
+            // "Open a finished job (simulate_saed, simulate_hrtem, simulate_haadf, simulate_cbed) in ReciPro's own windows on this computer, so the user can look at it, " + // 261218Cl 変更前
+            "Open a finished job (simulate_saed, simulate_hrtem, simulate_stem, simulate_cbed) in ReciPro's own windows on this computer, so the user can look at it, " + // 261218Cl 変更 (simulate_haadf を改名)
             "change the conditions and go on there. ReciPro starts as a separate window with the job's crystal, orientation and conditions: " +
-            "simulate_saed in the diffraction simulator (at the last thickness); simulate_hrtem in the image simulator, computed at once; simulate_haadf in the image simulator, " +
+            // "simulate_saed in the diffraction simulator (at the last thickness); simulate_hrtem in the image simulator, computed at once; simulate_haadf in the image simulator, " + // 261218Cl 変更前
+            "simulate_saed in the diffraction simulator (at the last thickness); simulate_hrtem in the image simulator, computed at once; simulate_stem in the image simulator, " +
             "waiting for the user to press Simulate (it takes long); simulate_cbed shows the crystal and orientation in the diffraction simulator (its CBED settings are not carried over). " +
             "Settings of the windows that the job does not fix keep the user's last values, so the window's numbers can differ slightly from the job's; if a box of the window cannot take a value exactly (limited digits or range), the window says so. " +
             "Works for jobs of earlier sessions too, as long as their crystal is still known (built-in, or kept by import_input).",
@@ -57,8 +59,10 @@ internal static class ShowResult
         var tool = (string)m?["tool"];
         if ((string)m?["state"] != "succeeded" || m["effective"] is not JsonObject eff || m["inputs"]?["crystal_id"] is not { } cid)
             throw Fail("UNKNOWN_JOB_ID", $"The job '{jobId}' has no usable record.");
-        if (tool is not ("simulate_saed" or "simulate_hrtem" or "simulate_haadf" or "simulate_cbed"))
-            throw Fail("UNSUPPORTED_JOB", $"Jobs of {tool} cannot be shown in ReciPro's windows.", "show_result takes simulate_saed, simulate_hrtem, simulate_haadf and simulate_cbed jobs.");
+        // if (tool is not ("simulate_saed" or "simulate_hrtem" or "simulate_haadf" or "simulate_cbed")) // 261218Cl 変更前
+        //     throw Fail("UNSUPPORTED_JOB", $"Jobs of {tool} cannot be shown in ReciPro's windows.", "show_result takes simulate_saed, simulate_hrtem, simulate_haadf and simulate_cbed jobs.");
+        if (tool is not ("simulate_saed" or "simulate_hrtem" or "simulate_stem" or "simulate_haadf" or "simulate_cbed")) // 261218Cl 変更: simulate_stem (旧名 simulate_haadf の仕事も)
+            throw Fail("UNSUPPORTED_JOB", $"Jobs of {tool} cannot be shown in ReciPro's windows.", "show_result takes simulate_saed, simulate_hrtem, simulate_stem and simulate_cbed jobs.");
         var r = CrystalCatalog.Get((string)cid, "/job_id");
 
         var inv = CultureInfo.InvariantCulture;
@@ -88,7 +92,10 @@ internal static class ShowResult
         {
             sb.Append($"_set({v}, '{kind}', {f(xs[0])})\n");
             if (xs.Length > 1)
-                sb.Append($"_set({v}, 'SerialImage{kind}Start', {f(xs[0])})\n_set({v}, 'SerialImage{kind}Step', {f(xs[1] - xs[0])})\n_set({v}, 'SerialImage{kind}Num', {xs.Length})\n");
+                // sb.Append($"_set({v}, 'SerialImage{kind}Start', {f(xs[0])})\n_set({v}, 'SerialImage{kind}Step', {f(xs[1] - xs[0])})\n_set({v}, 'SerialImage{kind}Num', {xs.Length})\n"); // 261218Cl 変更前
+                // 261218Cl 変更 (codex2 a3 §D-4): 窓の系列の一覧は数の欄が変わったときだけ作り直される (同じ値の代入では作り直さず、前回の手で直した一覧が残りうる)。
+                //  個数をいったん別の値にしてから開始・刻み・個数を入れ、最後の個数の変化で一覧を作り直させる
+                sb.Append($"{v}.SerialImage{kind}Num = 1\n_set({v}, 'SerialImage{kind}Start', {f(xs[0])})\n_set({v}, 'SerialImage{kind}Step', {f(xs[1] - xs[0])})\n_set({v}, 'SerialImage{kind}Num', {xs.Length})\n");
         }
         void size(string v)
         {
@@ -131,20 +138,28 @@ internal static class ShowResult
                 (last, window) = ("h.Open()\nh.Simulate()\n", "the image simulator (HRTEM), computed with the job's conditions");
                 break;
             }
-            default: // simulate_haadf
+            default: // simulate_stem (261218Cl。旧名 simulate_haadf の仕事は defocus_nm が 1 つの数、Cc・エネルギーの幅が無い = 焦点ぶれ 0)
             {
                 var ts = arr("thickness_nm");
+                double[] ds = eff["defocus_nm"] is JsonArray ? arr("defocus_nm") : [(double)eff["defocus_nm"]]; // 261218Cl 追加
                 var det = arr("detector_mrad");
                 sb.Append("s = ReciPro.STEM\n");
                 sb.Append($"_set(s, 'AccVol', {f((double)eff["voltage_kv"])})\n_set(s, 'NumberOfDiffractedWaves', {(int)eff["beams_requested"]})\n");
                 sb.Append($"_set(s, 'ConvergenceAngle', {f((double)eff["convergence_mrad"])})\n_set(s, 'DetectorInnerAngle', {f(det[0])})\n_set(s, 'DetectorOuterAngle', {f(det[1])})\n");
-                sb.Append($"_set(s, 'AngularResolution', {f((double)eff["angular_step_mrad"])})\n_set(s, 'Defocus', {f((double)eff["defocus_nm"])})\n_set(s, 'Cs', {f((double)eff["cs_mm"])})\n_set(s, 'DeltaV', 0)\n");
+                // sb.Append($"_set(s, 'AngularResolution', {f((double)eff["angular_step_mrad"])})\n_set(s, 'Defocus', {f((double)eff["defocus_nm"])})\n_set(s, 'Cs', {f((double)eff["cs_mm"])})\n_set(s, 'DeltaV', 0)\n"); // 261218Cl 変更前
+                sb.Append($"_set(s, 'AngularResolution', {f((double)eff["angular_step_mrad"])})\n_set(s, 'Cs', {f((double)eff["cs_mm"])})\n");
+                if (eff["cc_mm"] is JsonValue ccv && ccv.TryGetValue<double>(out var cc)) // 261218Cl 追加: 色収差 (Cc と幅で画面の焦点ぶれ Δ が同じになる)
+                    sb.Append($"_set(s, 'Cc', {f(cc)})\n_set(s, 'DeltaV', {f((double)eff["energy_spread_ev_fwhm"])})\n");
+                else sb.Append("_set(s, 'DeltaV', 0)\n");
                 sb.Append($"_set(s, 'EffectiveSourceSize', {f((double)eff["source_fwhm_nm"] * 1000)})\n_set(s, 'SliceThickness', {f((double)eff["tds_slice_nm"])})\n");
+                sb.Append("s.EdxEnabled = False\ns.DisplayBoth()\n"); // 261218Cl 追加 (codex2 a3 §D-5): 仕事は EDX を計算しない (前回の窓の EDX の設定を引き継がない)。表示は全体
                 if (eff["calculation"]?["holz_both_sides"] is JsonValue hv && hv.TryGetValue<bool>(out var holz)) sb.Append($"s.HolzBothSides = {(holz ? "True" : "False")}\n");
                 if (eff["calculation"]?["tds_kernel"] is JsonValue kv && kv.TryGetValue<string>(out var kernel) && kernel is "local" or "midpoint") sb.Append($"s.TdsKernel = '{kernel}'\n");
                 size("s");
-                sb.Append(ts.Length == 1 ? "s.SingleImageMode()\n" : "s.SerialImageMode(True, False)\n");
+                // sb.Append(ts.Length == 1 ? "s.SingleImageMode()\n" : "s.SerialImageMode(True, False)\n"); // 261218Cl 変更前
+                sb.Append(ts.Length == 1 && ds.Length == 1 ? "s.SingleImageMode()\n" : $"s.SerialImageMode({(ts.Length > 1 ? "True" : "False")}, {(ds.Length > 1 ? "True" : "False")})\n");
                 series("s", "Thickness", ts);
+                series("s", "Defocus", ds); // 261218Cl 追加
                 (last, window) = ("s.Open()\n", "the image simulator (STEM), set to the job's conditions; press Simulate there to compute (it takes long)");
                 break;
             }

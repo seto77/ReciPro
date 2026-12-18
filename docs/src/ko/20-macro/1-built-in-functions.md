@@ -45,6 +45,7 @@ ReciPro 매크로에서 사용할 수 있는 클래스와 함수의 전체 레�
 | `Crystal.GetStructureFactor(h, k, l, source)` | 변위 파라미터를 포함한 운동학적 구조 인자 `[진폭, 위상 (도)]`. `source`는 `'electron'` (Å, 기본값) 또는 `'xray'` (전자 수) |
 | `Crystal.FindZoneAxes(d1, d2, angle, dTolPercent, angleTolDeg, maxResults, d3, includeForbidden)` | 측정한 스폿 패턴을 지수화합니다. 두 스폿의 면간 거리 (Å)와 투과 스폿을 꼭짓점으로 하는 사잇각 (도)으로부터 정대축 후보를 잘 맞는 순서로 행 `[u, v, w, h1, k1, l1, h2, k2, l2, d1, d2, angle, score]` (계산값)로 반환합니다. 모든 후보는 각 오차가 허용 범위 안이며, `score`는 순위용입니다. 기본값은 2 %, 2°, 10개. `d3` (두 스폿 사이의 거리를 면간 거리로 나타낸 값)은 생략할 수 있는 확인입니다. 금지 스폿은 `includeForbidden`이 아니면 제외합니다 |
 | `Crystal.GetPowderPeaks(radiation, wavelengthInAng, twoThetaMaxDeg, dMinInAng, anomalousDispersion)` | 선택한 결정의 분말 회절 피크를 반사마다 한 행 `[peak, h, k, l, multiplicity, d, twoTheta, peakIntensity, reflectionIntensity]` (d는 Å, 2θ는 도, 강도는 가장 강한 피크를 100으로 한 상대값)으로, d가 큰 순서로 반환합니다. d가 같은 반사는 같은 피크 번호입니다. `radiation`은 `'xray'` (기본값), `'neutron'`, `'electron'`; `wavelengthInAng`가 0이면 X선은 Cu Kα1, 전자는 200 kV (중성자는 필수); 범위는 2θ ≤ `twoThetaMaxDeg` (기본값 120°)와 d ≥ `dMinInAng` (전자의 기본값 0.8 Å)입니다. 강도는 운동학적이며 X선은 로렌츠-편광 인자를 포함합니다. 공간군으로 금지된 반사는 제외합니다 |
+| `Crystal.ElectronTrajectoryStatistics(voltageKv, tiltDeg, electrons)` | 선택한 결정의 조성과 밀도를 가진 평평하고 두꺼운 시료에 가속 전압 `voltageKv` (5~30 kV, 기본값 20), 기울기 `tiltDeg` (0~80°, 기본값 0)로 전자 `electrons`개 (100~20000, 기본값 5000)를 넣는 몬테카를로 (전자 궤적 창과 같은 모델)의 통계를 `[침투 깊이 p50, p90, p95, 손실 깊이 p50, p90, p95, 손실 반경 p50, p90, p95, 후방 산란 계수, 그 95% 구간의 하한, 상한, 후방 산란 전자의 평균 에너지 (keV), Kanaya–Okayama 도달 범위]` (길이는 nm)로 반환합니다. 침투 깊이는 각 전자의 가장 깊은 점, 손실의 p90은 시료에 남은 에너지의 90%가 들어가는 깊이 (반경은 입사점으로부터의 거리)입니다. 난수를 쓰므로 값은 실행마다 조금씩 달라집니다. MCP의 `electron_trajectory`와 같은 계산입니다 |
 
 ### 생성과 편집 (초안 → Commit)
 
@@ -120,6 +121,7 @@ for k in range(-2, 3):
 | `Dir.SetRotationMatrix(r11, r12, r13, r21, r22, r23, r31, r32, r33)` | 회전 행렬의 9 요소로 방위를 설정(검증과 재직교화를 거쳐 적용) |
 | `Dir.HolderTilts(u, v, w, tiltX, tiltY, tiltXDirection, tiltYPlus, limitX, limitY, includeEquivalent)` | 이축 경사 홀더의 경사 안내. 현재 방위를 경사 `tiltX`, `tiltY` (도)에서의 방위로 보고, 정대축 [uvw] (`includeEquivalent`이면 반전을 포함한 등가축도)을 빔에 맞추는 Tilt X, Tilt Y를 행 `[u, v, w, tiltX, tiltY, angle, reachable]` (각도는 도, `reachable`은 1 또는 0)로 반환합니다 (도달 가능한 것을 먼저, 가까운 순). 홀더 설정은 TEM 홀더 시뮬레이션 창과 같으며, `tiltXDirection`은 양의 기울기 X로 빔이 결정 위를 움직이는 화면상의 방향 (기본값 −29°. 회전축은 거기서 90°), `tiltYPlus`는 Tilt Y의 극성, 한계는 기본 ±30° (기준값)입니다 |
 | `Dir.ReachableZoneAxes(maxIndex, tiltX, tiltY, tiltXDirection, tiltYPlus, limitX, limitY, maxResults)` | 지수가 `maxIndex` (1–6) 이하이고 경사 한계 안에서 도달할 수 있는 정대축을 가까운 순으로 `HolderTilts`와 같은 행으로 반환합니다 (기본 20개) |
+| `Dir.StereonetPosition(i1, i2, i3, isPlane, centerU, centerV, centerW, schmidt)` | 선택한 결정의 면 (i1 i2 i3)의 극 (`isPlane`이 True, 기본값) 또는 방향 [i1 i2 i3]의, 방향 [`centerU` `centerV` `centerW`] (기본값 [001])를 중심으로 하는 스테레오 투영에서의 위치를 `[x, y, 중심으로부터의 각도, 방위각, 위 반구]`로 반환합니다. x·y는 투영의 바깥 원을 단위원으로 하는 좌표 (오른쪽·위가 양), 각도는 도, 방위각은 오른쪽에서 반시계 방향 (중심에서는 NaN), 위 반구는 1 (보는 쪽) 또는 0 (반대쪽, 거울 위치에 그림)입니다. 기본값은 Wulff (등각), `schmidt`가 True이면 Schmidt (등적). 위쪽은 c축을 그림 면에 투영한 방향 (중심이 c축이면 b축)이며 주 창의 방위와는 무관합니다. MCP의 `stereonet`과 같은 계산입니다 |
 
 오일러 각은 짐벌 위치(θ = 0 또는 180°)에서 유일하지 않으므로, `Euler()` 뒤의 `GetEuler()` 는 같은 자세를 재현하지만 같은 숫자가 된다고는 보장하지 않습니다. 방위를 정확히 저장·복원하려면 `Dir.GetRotationMatrix()` / `Dir.SetRotationMatrix()` 를 사용하십시오. 전체 규약은 [회전 기하학](../4-rotation-geometry.md) 에 설명되어 있습니다.
 
@@ -345,6 +347,7 @@ ReciPro.StructureViewer.Export3DModel('D:/print/NaCl_edges.stl', maxSizeInMM=60,
 | `STEM.DisplayBoth()` | 탄성 성분과 TDS 성분을 모두 표시 |
 | `STEM.DisplayElastic()` | 탄성 성분만 표시 |
 | `STEM.DisplayTDS()` | TDS (비탄성) 성분만 표시 |
+| `STEM.EdxEnabled` | STEM 계산에서 EDX 맵도 계산할지 (조회·설정) |
 | `STEM.GetImageValues(thicknessIndex, defocusIndex)` | 마지막 계산에서 표시 중인 STEM 신호(Both, Elastic, TDS 또는 선택한 EDX 맵)의 원시 값을, 표시 정규화와 흐림 적용 전의 값으로 행 단위(폭 × 높이)의 리스트로 반환. Both, Elastic, TDS는 검출기에 도달하는 입사 전자의 비율. `thicknessIndex`와 `defocusIndex`(0부터)는 연속 이미지의 순서를 따르며, 단일 이미지에서는 생략 |
 | `STEM.BasisSummary()` | 마지막 STEM 계산(`STEM.GetImageValues`가 읽는 상)에 사용한 빔 기저의 요약을 반환: 빔 수(및 요청한 수), 정대축과 입사빔으로부터의 어긋남 각, 라우에 영역 층 l별 빔 수와 면내 범위, 중심이 검출기 고리 안에 들어가는 탄성 빔 수, 검출기 안의 가장 낮은 HOLZ 고리와 그 띠의 빔 중 기저에 들어 있는 수, 사용한 옵션 |
 | `HRTEM.GetImageValues(thicknessIndex, defocusIndex)` | 마지막 HRTEM 상의 원시 값을 행 단위 (폭 × 높이, 행 0이 위) 리스트로 반환합니다. 표시용 정규화와 흐림 전의 값이며, 입사 빔을 1로 한 강도입니다. `thicknessIndex`와 `defocusIndex` (0부터)는 연속 상의 순서이며, 단일 상에서는 생략합니다. 상 시뮬레이터에서 마지막으로 계산을 마친 HRTEM 상이며, 마지막 계산이 HRTEM이 아니거나 끝나지 않았으면 실패합니다 |
@@ -366,7 +369,7 @@ ReciPro.StructureViewer.Export3DModel('D:/print/NaCl_edges.stl', maxSizeInMM=60,
 
 | 함수 | 설명 |
 |----------|-------------|
-| `ReciPro.ApiVersion` | 매크로 API 버전 (int). `ReciPro.ApiVersion >= 1` → `CrystalList.SelectByName`. `ReciPro.ApiVersion >= 2` → `DifSim.SimulateCBED`, TIFF, EMF |
+| `ReciPro.ApiVersion` | 매크로 API 버전 (int). `ReciPro.ApiVersion >= 1` → `CrystalList.SelectByName`. `ReciPro.ApiVersion >= 2` → `DifSim.SimulateCBED`, TIFF, EMF. `ReciPro.ApiVersion >= 3` → `Dir.StereonetPosition`, `Crystal.ElectronTrajectoryStatistics` |
 | `ReciPro.Sleep(ms)` | 지정한 밀리초만큼 대기. `ReciPro.Sleep(ms)`로 호출한다 <!-- 261105Cl 監査: エディタの関数表にも出るようになった (41cb5a7b) --> |
 
 ---

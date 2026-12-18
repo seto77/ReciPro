@@ -903,7 +903,7 @@ namespace ReciPro
             resources.ApplyResources(numericBoxDefocusNum, "numericBoxDefocusNum");
             numericBoxDefocusNum.BackColor = System.Drawing.SystemColors.Control;
             numericBoxDefocusNum.DecimalPlaces = 0;
-            numericBoxDefocusNum.Maximum = 20D;
+            numericBoxDefocusNum.Maximum = 21D;
             numericBoxDefocusNum.Minimum = 1D;
             numericBoxDefocusNum.Name = "numericBoxDefocusNum";
             numericBoxDefocusNum.ShowUpDown = true;
@@ -963,7 +963,7 @@ namespace ReciPro
             resources.ApplyResources(numericBoxThicknessNum, "numericBoxThicknessNum");
             numericBoxThicknessNum.BackColor = System.Drawing.SystemColors.Control;
             numericBoxThicknessNum.DecimalPlaces = 0;
-            numericBoxThicknessNum.Maximum = 20D;
+            numericBoxThicknessNum.Maximum = 21D;
             numericBoxThicknessNum.Minimum = 1D;
             numericBoxThicknessNum.Name = "numericBoxThicknessNum";
             numericBoxThicknessNum.ShowUpDown = true;

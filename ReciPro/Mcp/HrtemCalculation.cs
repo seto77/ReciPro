@@ -9,7 +9,7 @@ using System.Threading.Tasks;
 namespace ReciPro.Mcp;
 
 /// <summary>261211Cl 追加: simulate_hrtem (高分解能 TEM 像、Bloch 波法 + 対物レンズの伝達関数・部分コヒーレンス)。計算は <see cref="HrtemImaging"/> (画面・マクロと共有)。
-/// 既定は版つきのプリセット 1 つ (画面の既定: Cs 1 mm・Cc 1.4 mm・ΔV 0.8 eV・β 0・絞り 12 mrad・Scherzer デフォーカス・80 本・準コヒーレント。視野は simulate_haadf と同じ 2 nm・0.01 nm)。
+/// 既定は版つきのプリセット 1 つ (画面の既定: Cs 1 mm・Cc 1.4 mm・ΔV 0.8 eV・β 0・絞り 12 mrad・Scherzer デフォーカス・80 本・準コヒーレント。視野は simulate_stem (261218Cl 旧 simulate_haadf) と同じ 2 nm・0.01 nm)。
 /// 厚さとデフォーカスの格子 (合わせて 64 枚まで) を仕事で計算する</summary>
 internal static class HrtemCalculation
 {
@@ -78,13 +78,16 @@ internal static class HrtemCalculation
     sealed record Request(ResolvedCrystal Crystal, int[] ZoneInput, (int U, int V, int W) Axis, (int H, int K, int L) Up, HrtemImaging.Settings Settings,
         double CsMm, double CcMm, double EnergySpreadEv, double BetaMrad, double ApertureMrad, bool DefocusIsScherzer, JsonNode RawArguments);
 
-    /// <summary>デフォーカスの系列 {start, stop, step} (負も可)。厚さの系列 (SaedCalculation.ThicknessSeries) と同じ検査</summary>
-    static double[] DefocusSeries(JsonElement t)
+    /// <summary>デフォーカスの系列 {start, stop, step} (負も可)。厚さの系列 (SaedCalculation.ThicknessSeries) と同じ検査。
+    /// 261218Cl 変更: simulate_stem と共有 (internal)。limit は start・stop の絶対値の上限 (刻みは 2 × limit まで)</summary>
+    // static double[] DefocusSeries(JsonElement t) // 261218Cl 変更前
+    internal static double[] DefocusSeries(JsonElement t, double limit = 10000)
     {
         foreach (var p in t.EnumerateObject())
             if (p.Name is not ("start" or "stop" or "step"))
                 throw new McpToolException(new McpError("UNKNOWN_ARGUMENT", $"Unknown field '{p.Name}' in defocus_nm.", "/defocus_nm/" + p.Name, Expected: "start, stop, step"));
-        double get(string n) => t.TryGetProperty(n, out var v) ? (n == "step" ? McpArgs.NumberOf(v, "defocus_nm/step", 1e-6, 20000) : McpArgs.NumberOf(v, "defocus_nm/" + n, -10000, 10000))
+        // double get(string n) => t.TryGetProperty(n, out var v) ? (n == "step" ? McpArgs.NumberOf(v, "defocus_nm/step", 1e-6, 20000) : McpArgs.NumberOf(v, "defocus_nm/" + n, -10000, 10000)) // 261218Cl 変更前
+        double get(string n) => t.TryGetProperty(n, out var v) ? (n == "step" ? McpArgs.NumberOf(v, "defocus_nm/step", 1e-6, 2 * limit) : McpArgs.NumberOf(v, "defocus_nm/" + n, -limit, limit))
             : throw new McpToolException(new McpError("MISSING_ARGUMENT", $"defocus_nm.{n} is required.", "/defocus_nm/" + n));
         // decimal start = (decimal)get("start"), stop = (decimal)get("stop"), step = (decimal)get("step"); // 261212Ch 変更前
         decimal start = ParameterSeries.AsDecimal(get("start")), stop = ParameterSeries.AsDecimal(get("stop")), step = ParameterSeries.AsDecimal(get("step"));
@@ -244,7 +247,8 @@ internal static class HrtemCalculation
         var condition = $"{s.VoltageKv:0.###} kV  Cs {q.CsMm:0.###} mm  aperture {(double.IsFinite(q.ApertureMrad) ? q.ApertureMrad.ToString("0.#", inv) + " mrad" : "open")}";
         artifacts.Add(ResultStore.Write(dir, "image", "figure", "image/png", "hrtem.png",
             // HaadfCalculation.DrawImages(panels, n, s.PixelNm, $"{name}  {zoneText}  {condition}", maxCols: nD > 1 ? Math.Min(nD, 8) : 4), // 261211Cl 変更前 (codex 査読: デフォーカスが 9 点以上で格子が崩れた)
-            HaadfCalculation.DrawImages(panels, n, s.PixelNm, $"{name}  {zoneText}  {condition}", maxCols: nT > 1 && nD > 1 ? nD : 4, minTile: nT > 1 && nD > 1 ? 76 : 0),
+            // HaadfCalculation.DrawImages(panels, n, s.PixelNm, $"{name}  {zoneText}  {condition}", maxCols: nT > 1 && nD > 1 ? nD : 4, minTile: nT > 1 && nD > 1 ? 76 : 0), // 261218Cl 変更前 (改名)
+            StemCalculation.DrawImages(panels, n, s.PixelNm, $"{name}  {zoneText}  {condition}", maxCols: nT > 1 && nD > 1 ? nD : 4, minTile: nT > 1 && nD > 1 ? 76 : 0),
             new JsonObject { ["description"] = "HRTEM images; when both thickness and defocus vary, rows are thicknesses and columns defocuses, otherwise the images run in reading order. Each panel is stretched from its own minimum (black) to maximum (white), given under the panel." }));
         artifacts.Add(ResultStore.WriteNpy(dir, "images", "data", "hrtem.npy", cube, [nT, nD, n, n],
             new JsonObject

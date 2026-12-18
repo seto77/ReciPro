@@ -180,7 +180,8 @@ internal sealed partial class McpJob
             if (s == null)
                 throw new McpToolException(new McpError("UNKNOWN_JOB_ID", "No such job is kept on this computer.", "/job_id", Suggestion: "job_list shows the jobs kept here.")); // 261212Cl Suggestion を追加
             if (s.Id != id || s.Origin is not ("user" or "public") ||
-                s.Tool is not ("simulate_saed" or "simulate_cbed" or "simulate_hrtem" or "simulate_haadf") ||
+                // s.Tool is not ("simulate_saed" or "simulate_cbed" or "simulate_hrtem" or "simulate_haadf") || // 261218Cl 変更前
+                s.Tool is not ("simulate_saed" or "simulate_cbed" or "simulate_hrtem" or "simulate_stem" or "simulate_haadf") || // 261218Cl 変更: simulate_stem (旧名 simulate_haadf の仕事も読む)
                 s.State is not ("queued" or "running" or "cancelling" or "cancelled" or "failed" or "succeeded") ||
                 s.State == "succeeded" && m == null || (s.State == "failed") != (s.Error != null)) throw Broken();
             var job = new McpJob { Id = id, Origin = s.Origin, Tool = s.Tool, State = s.State, Stage = s.Stage,
