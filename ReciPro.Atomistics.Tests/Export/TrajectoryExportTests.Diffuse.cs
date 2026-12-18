@@ -77,6 +77,12 @@ public partial class TrajectoryExportTests
         Assert.Contains("has version 2 through 38 after version 2", Corrupt(EditJson(json, n => Result(n, 1)["version"] = 2)));
         // I86-D D624・D625: 捕捉の内の結果は同じ区間と b の窓に収まる。同じ終わりの再発行も拒む
         Assert.Contains("from base 8 through 38 has no window that holds it", Corrupt(EditJson(json, n => Result(n, 2)["baseStep"] = 8)));
+        // I87-D D628: 窓の終わり (低温の平衡化は歩 7) を越える結果も拒む (捕捉の上限 38 の内)
+        Assert.Contains("segment low_equilibration from base 0 through 8 has no window that holds it", Corrupt(EditJson(json, n =>
+        {
+            var r = n["results"]!.AsArray().Single(x => x!["segment"]!.GetValue<string>() == "low_equilibration")!;
+            (r["throughStep"], r["endStep"]) = (8, 8);
+        })));
         Assert.Contains("has version 2 through 27 after version 1 through 27", Corrupt(EditJson(json, n =>
         {
             var r = Result(n, 2);

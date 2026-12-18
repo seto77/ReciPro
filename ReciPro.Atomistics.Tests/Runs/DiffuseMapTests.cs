@@ -227,7 +227,7 @@ public class DiffuseMapTests
 
     /// <summary>261219Cl 追加 (I86-D D626): 原子ごとに ±2²⁹ の大きな像と時間で変わる小さな変位。位相は折り返した分率から c − round(c) を引いた座標 (D615) で、
     /// 重心の整数部分を long で分けた直接和と比べる。重心は観測者と同じく倍精度の補償和なので、像の差 2³⁰ では約 1e-8 の丸め (全原子に共通の位相) が残り、
-    /// Bragg から離れた点で約 7e-8 ずれる。許容は 2e-7 (格子点を足し戻す旧い経路は原子ごとに約 1e-7 の分率を失い、4e-7 ずれる。変異で確かめた)、Bragg の点は相対 1e-7</summary>
+    /// Bragg から離れた点で約 7e-8 ずれる。許容は 2e-7 (格子点を足し戻す旧い経路は原子ごとに約 1e-7 の分率を失い、4e-7 ずれる。変異で確かめた)、Bragg の点は N で割って 1e-7 (I87-D D629)</summary>
     [Fact]
     public void LargeImagesKeepThePhasesOfTheWrappedPositions()
     {
@@ -285,7 +285,7 @@ public class DiffuseMapTests
                 if (coherent > 0.01 * n) bragg = Math.Max(bragg, error / n);
                 else off = Math.Max(off, error);
             }
-        Assert.True(off <= 2e-7 && bragg <= 1e-7, $"off-Bragg {off:G3}, Bragg {bragg:G3} (relative)"); // 実測は 7.0e-8・1.2e-8 (旧い経路は 4.1e-7・2.4e-8)
+        Assert.True(off <= 2e-7 && bragg <= 1e-7, $"off-Bragg {off:G3}, Bragg {bragg:G3} (normalized by N)"); // 実測は 7.0e-8・1.2e-8 (旧い経路は 4.1e-7・2.4e-8)
 
         // 重心 c (単元素なので単純な平均) の c − round(c)。像の差の和は long で、余りと小数部分を合わせてから丸める
         double Shift(ConfigurationFrame f, int d)
