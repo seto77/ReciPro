@@ -118,8 +118,8 @@ La línea **Posición del ratón:** situada sobre el patrón muestra, para la po
 
 | Elemento de menú | Descripción |
 |-----------|-------------|
-| **Guardar imagen** | Guardar el patrón de difracción mostrado, **como imagen (formato PNG)** o **como metarchivo (EMF)**. |
-| **Guardar área del detector** | Guardar solo el recorte del área del detector (PNG / EMF) sobre la rejilla de píxeles del detector. Solo aparece mientras se muestra el área del detector. Solo se pregunta si se incluye la imagen superpuesta cuando hay una cargada. <!-- 261105Cl 監査: SaveOrCopyDetector (C18) --> |
+| **Guardar imagen** | Guardar el patrón de difracción mostrado, **Como imagen (formato PNG)** o **Como metarchivo (EMF/SVG/PDF)**. Para el metarchivo, el tipo de archivo elegido en el cuadro de diálogo de guardado decide entre EMF, SVG y PDF; los tres conservan los puntos, los índices y las etiquetas como vectores, y en SVG y PDF el texto sigue siendo texto (el PDF incrusta las fuentes). <!-- 261219Cl SVG・PDF の保存 (4aef2b1a・88bb3ba1) --> |
+| **Guardar área del detector** | Guardar solo el recorte del área del detector (PNG / EMF / SVG / PDF) sobre la rejilla de píxeles del detector. Solo aparece mientras se muestra el área del detector. Solo se pregunta si se incluye la imagen superpuesta cuando hay una cargada. <!-- 261105Cl 監査: SaveOrCopyDetector (C18) --> |
 | **Guardar discos CBED** | Solo en modo CBED: guardar los discos calculados **como imágenes individuales (formato PNG / TIFF)** o **como imagen colectiva (formato PNG / TIFF)**. Siempre son los discos CBED, también mientras se muestra el área del detector. |
 | **Copiar** | Copiar la imagen mostrada al portapapeles (**como imagen** / **como metarchivo (EMF)**). |
 | **Copiar área del detector** | Copiar solo el recorte del área del detector sobre la rejilla de píxeles del detector. Solo aparece mientras se muestra el área del detector. Solo se pregunta si se incluye la imagen superpuesta cuando hay una cargada. |

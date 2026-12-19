@@ -191,7 +191,7 @@ CBED · `0 < convergenceMrad ≤ 100` · `0.001 ≤ angularStepMrad ≤ 100` · 
 | Funktion | Beschreibung |
 |----------|-------------|
 | `SaveAsTif(filename)` | TIFF. Speichert das angezeigte Muster mit Überlagerungen in Anzeigefarben. Ohne Dateinamen öffnet sich ein Dialog. |
-| `SaveAsEmf(filename)` | EMF. Speichert das angezeigte Muster mit Überlagerungen in Anzeigefarben. Ohne Dateinamen öffnet sich ein Dialog. |
+| `SaveAsEmf(filename)` | EMF. Speichert das angezeigte Muster mit Überlagerungen in Anzeigefarben. Endet der Dateiname auf `.svg` oder `.pdf`, wird SVG bzw. PDF gespeichert. Ohne Dateinamen öffnet sich ein Dialog. <!-- 261219Cl SVG・PDF の保存 (4aef2b1a・88bb3ba1) --> |
 | `SaveAsPng(filename)` | Aktuelles Muster als PNG speichern; ohne `filename` öffnet sich ein Dialog |
 | `SpotInfo()` | Reflexdaten als CSV-String abrufen |
 
@@ -359,7 +359,7 @@ Diese drei Bildsimulationsklassen teilen sich viele Mitglieder. Um Wiederholunge
 |---------------------|-------------|
 | `#.SaveImageAsPng(filename)` | Als PNG speichern (Dialog, falls filename weggelassen) |
 | `#.SaveImageAsTif(filename)` | Als TIFF speichern (Dialog, falls filename weggelassen) |
-| `#.SaveImageAsEmf(filename)` | Als EMF-Metadatei speichern (Dialog, falls filename weggelassen) |
+| `#.SaveImageAsEmf(filename)` | Als EMF-Metadatei speichern, als SVG / PDF, wenn filename auf `.svg` / `.pdf` endet (Dialog, falls filename weggelassen) |
 | `#.SaveIndividually` | Im Serienmodus jedes Bild einzeln speichern (true/false) |
 | `#.OverprintSymbols` | Elementarzelle / Beschriftungen / Maßstabsbalken auf gespeicherte Bilder aufdrucken (true/false) |
 

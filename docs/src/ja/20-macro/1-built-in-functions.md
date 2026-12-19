@@ -215,7 +215,7 @@ CBED · `0 < convergenceMrad ≤ 100` · `0.001 ≤ angularStepMrad ≤ 100` · 
 | 関数 | 説明 |
 |------|------|
 | `DifSim.SaveAsTif(filename)` | 重ね描きを含む表示像を TIFF で保存します。画素値は表示色です。ファイル名を省略するとダイアログを開きます。 |
-| `DifSim.SaveAsEmf(filename)` | 重ね描きを含む表示像を拡張メタファイル（EMF）で保存します。ファイル名を省略するとダイアログを開きます。 |
+| `DifSim.SaveAsEmf(filename)` | 重ね描きを含む表示像を拡張メタファイル（EMF）で保存します。ファイル名が `.svg`・`.pdf` で終わるときは SVG・PDF で保存します。ファイル名を省略するとダイアログを開きます。 <!-- 261219Cl SVG・PDF の保存 (4aef2b1a・88bb3ba1) --> |
 | `DifSim.SaveAsPng(filename)` | 現在の回折パターンをPNGファイルとして保存。`filename` を省略するとダイアログを開く |
 | `DifSim.SpotInfo()` | スポット情報をCSV形式で取得 |
 
@@ -383,7 +383,7 @@ ReciPro.StructureViewer.Export3DModel('D:/print/NaCl_edges.stl', maxSizeInMM=60,
 |----------------|------|
 | `#.SaveImageAsPng(filename)` | PNG 形式で保存（filename 省略時はダイアログ） |
 | `#.SaveImageAsTif(filename)` | TIFF 形式で保存（filename 省略時はダイアログ） |
-| `#.SaveImageAsEmf(filename)` | EMFメタファイルで保存（filename 省略時はダイアログ） |
+| `#.SaveImageAsEmf(filename)` | EMFメタファイルで保存。filename が `.svg`・`.pdf` で終わるときは SVG・PDF で保存（filename 省略時はダイアログ） |
 | `#.SaveIndividually` | シリーズモード時に各画像を個別保存 (true/false) |
 | `#.OverprintSymbols` | 保存画像に単位胞・ラベル・スケールバーを焼き込む (true/false) |
 

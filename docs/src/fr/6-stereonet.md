@@ -40,11 +40,11 @@ La projection stéréonet des plans cristallins, des indices de direction et des
 
 ## Menu Fichier
 
-Enregistrer ou copier en image matricielle (PNG) ou en métafichier vectoriel (EMF). Un métafichier collé permet d'éditer les polices et l'épaisseur des traits dans PowerPoint ou d'autres éditeurs vectoriels.
+Enregistrer ou copier en image matricielle (PNG) ou en métafichier vectoriel (EMF) ; l'enregistrement propose aussi les formats vectoriels SVG et PDF. Un métafichier collé permet d'éditer les polices et l'épaisseur des traits dans PowerPoint ou d'autres éditeurs vectoriels.
 
 | Élément de menu | Description |
 |-----------------|-------------|
-| Enregistrer l'image ▸ comme image (format PNG) / comme métafichier (EMF) | Enregistrer le stéréonet dans un fichier PNG ou dans un fichier vectoriel EMF <!-- 261105Cl 監査: as Metafile (EMF) の保存を配線 (FormStereonet.cs, 268779a1) --> |
+| Enregistrer l'image ▸ Comme image (format PNG) / Comme métafichier (EMF/SVG/PDF) | Enregistrer le stéréonet dans un fichier PNG ou dans un fichier vectoriel (EMF, SVG ou PDF, selon le type de fichier choisi dans la boîte de dialogue d'enregistrement) <!-- 261105Cl 監査: as Metafile (EMF) の保存を配線 (FormStereonet.cs, 268779a1) --> <!-- 261219Cl SVG・PDF の保存 (4aef2b1a・88bb3ba1) --> |
 | Copier dans le presse-papiers ▸ Comme image / comme métafichier (EMF) | Copier le stéréonet |
 | Enregistrer la vidéo ▸ Stéréonet / 3D | Enregistrer une vidéo de rotation (MP4) du stéréonet ou de la vue 3-D, avec la même boîte de dialogue de réglage du film que le [Visualiseur de structure](5-structure-viewer.md#menu-fichier) (rotation uniquement) |
 | Mise en page / Aperçu avant impression / Imprimer | Imprimer le stéréonet |

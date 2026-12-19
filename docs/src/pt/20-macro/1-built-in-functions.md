@@ -191,7 +191,7 @@ CBED · `0 < convergenceMrad ≤ 100` · `0.001 ≤ angularStepMrad ≤ 100` · 
 | Função | Descrição |
 |----------|-------------|
 | `SaveAsTif(filename)` | TIFF. Salva o padrão com as sobreposições e cores exibidas. Sem nome de arquivo, abre uma caixa de diálogo. |
-| `SaveAsEmf(filename)` | EMF. Salva o padrão com as sobreposições e cores exibidas. Sem nome de arquivo, abre uma caixa de diálogo. |
+| `SaveAsEmf(filename)` | EMF. Salva o padrão com as sobreposições e cores exibidas. Se o nome do arquivo terminar em `.svg` ou `.pdf`, salva em SVG ou PDF. Sem nome de arquivo, abre uma caixa de diálogo. <!-- 261219Cl SVG・PDF の保存 (4aef2b1a・88bb3ba1) --> |
 | `SaveAsPng(filename)` | Salvar o padrão atual como PNG; omita `filename` para abrir um diálogo |
 | `SpotInfo()` | Obter os dados dos pontos como string CSV |
 
@@ -359,7 +359,7 @@ Essas três classes de simulação de imagem compartilham muitos membros. Para e
 |---------------------|-------------|
 | `#.SaveImageAsPng(filename)` | Salvar como PNG (diálogo se filename for omitido) |
 | `#.SaveImageAsTif(filename)` | Salvar como TIFF (diálogo se filename for omitido) |
-| `#.SaveImageAsEmf(filename)` | Salvar como metarquivo EMF (diálogo se filename for omitido) |
+| `#.SaveImageAsEmf(filename)` | Salvar como metarquivo EMF, ou como SVG / PDF se filename terminar em `.svg` / `.pdf` (diálogo se filename for omitido) |
 | `#.SaveIndividually` | No modo serial, salvar cada imagem separadamente (true/false) |
 | `#.OverprintSymbols` | Sobrepor célula unitária / rótulos / barra de escala nas imagens salvas (true/false) |
 

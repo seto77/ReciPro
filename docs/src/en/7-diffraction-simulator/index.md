@@ -124,8 +124,8 @@ The **Mouse position:** line above the pattern shows, for the cursor position, *
 <!-- 261105Cl コードから起こした修正。別担当がコードと再照合済み (誤りは訂正) (根拠: FormDiffractionSimulator.Designer.cs:fileToolStripMenuItem; FormDiffractionSimulator.cs:radioButtonIntensityCalculationMethod_CheckedChanged, FormDiffractionSimulatorCBED.cs:FormDiffractionSimulatorCBED_VisibleChanged) -->
 | Menu item | Description |
 |-----------|-------------|
-| **Save image** | Save the displayed diffraction pattern, **as image (PNG format)** or **as metafile (EMF)**. |
-| **Save detector area** | Save only the detector-area crop (PNG / EMF) on the detector's pixel grid. Shown only while the detector area is displayed. You are asked whether to include the overlapped image only when one is loaded. <!-- 261105Cl 監査: SaveOrCopyDetector (C18) --> |
+| **Save image** | Save the displayed diffraction pattern, **As image (PNG format)** or **As metafile (EMF/SVG/PDF)**. For a metafile, the file type in the save dialog chooses EMF, SVG or PDF; all three keep the spots, indices and labels as vectors, and in SVG and PDF the text stays text (the PDF embeds the fonts). <!-- 261219Cl SVG・PDF の保存 (4aef2b1a・88bb3ba1) --> |
+| **Save detector area** | Save only the detector-area crop (PNG / EMF / SVG / PDF) on the detector's pixel grid. Shown only while the detector area is displayed. You are asked whether to include the overlapped image only when one is loaded. <!-- 261105Cl 監査: SaveOrCopyDetector (C18) --> |
 | **Save CBED disks** | CBED mode only: save the computed disks **As individual images (PNG / TIFF format)** or **as collective image (PNG / Tiff format)**. Always the CBED disks, also while the detector area is displayed. |
 | **Copy** | Copy the displayed image to the clipboard (**as image** / **as metafile (EMF)**). |
 | **Copy detector area** | Copy only the detector-area crop on the detector's pixel grid. Shown only while the detector area is displayed. You are asked whether to include the overlapped image only when one is loaded. |

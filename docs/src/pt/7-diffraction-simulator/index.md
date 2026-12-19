@@ -118,8 +118,8 @@ A linha **Posição do mouse:** acima do padrão mostra, para a posição do cur
 
 | Item de menu | Descrição |
 |-----------|-------------|
-| **Salvar imagem** | Salvar o padrão de difração exibido, **como imagem (formato PNG)** ou **como metarquivo (EMF)**. |
-| **Salvar área do detector** | Salvar apenas o recorte da área do detector (PNG / EMF) na grade de pixels do detector. Exibido apenas enquanto a área do detector estiver sendo mostrada. Pergunta-se se a imagem sobreposta deve ser incluída somente quando há uma carregada. <!-- 261105Cl 監査: SaveOrCopyDetector (C18) --> |
+| **Salvar imagem** | Salvar o padrão de difração exibido, **Como imagem (formato PNG)** ou **Como metarquivo (EMF/SVG/PDF)**. Para o metarquivo, o tipo de arquivo escolhido na caixa de diálogo de salvamento define EMF, SVG ou PDF; os três mantêm os pontos, os índices e os rótulos como vetores, e em SVG e PDF o texto continua sendo texto (o PDF incorpora as fontes). <!-- 261219Cl SVG・PDF の保存 (4aef2b1a・88bb3ba1) --> |
+| **Salvar área do detector** | Salvar apenas o recorte da área do detector (PNG / EMF / SVG / PDF) na grade de pixels do detector. Exibido apenas enquanto a área do detector estiver sendo mostrada. Pergunta-se se a imagem sobreposta deve ser incluída somente quando há uma carregada. <!-- 261105Cl 監査: SaveOrCopyDetector (C18) --> |
 | **Salvar discos CBED** | Apenas no modo CBED: salvar os discos calculados **como imagens individuais (formato PNG / TIFF)** ou **como imagem coletiva (formato PNG / TIFF)**. Sempre os discos CBED, mesmo enquanto a área do detector está sendo exibida. |
 | **Copiar** | Copiar a imagem exibida para a área de transferência (**como imagem** / **como metarquivo (EMF)**). |
 | **Copiar área do detector** | Copiar apenas o recorte da área do detector na grade de pixels do detector. Exibido apenas enquanto a área do detector estiver sendo mostrada. Pergunta-se se a imagem sobreposta deve ser incluída somente quando há uma carregada. |

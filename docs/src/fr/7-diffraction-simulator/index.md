@@ -118,8 +118,8 @@ La ligne **Position de la souris :** au-dessus du diagramme affiche, pour la pos
 
 | Élément de menu | Description |
 |-----------|-------------|
-| **Enregistrer l'image** | Enregistrer le diagramme de diffraction affiché, **comme image (format PNG)** ou **comme métafichier (EMF)**. |
-| **Enregistrer la zone du détecteur** | Enregistrer uniquement le recadrage de la zone du détecteur (PNG / EMF) sur la grille de pixels du détecteur. Affiché uniquement lorsque la zone du détecteur est visible. On vous demande s'il faut inclure l'image superposée uniquement lorsqu'une image est chargée. <!-- 261105Cl 監査: SaveOrCopyDetector (C18) --> |
+| **Enregistrer l'image** | Enregistrer le diagramme de diffraction affiché, **Comme image (format PNG)** ou **Comme métafichier (EMF/SVG/PDF)**. Pour le métafichier, le type de fichier choisi dans la boîte de dialogue d'enregistrement donne EMF, SVG ou PDF ; les trois conservent les taches, les indices et les étiquettes sous forme vectorielle, et en SVG et PDF le texte reste du texte (le PDF incorpore les polices). <!-- 261219Cl SVG・PDF の保存 (4aef2b1a・88bb3ba1) --> |
+| **Enregistrer la zone du détecteur** | Enregistrer uniquement le recadrage de la zone du détecteur (PNG / EMF / SVG / PDF) sur la grille de pixels du détecteur. Affiché uniquement lorsque la zone du détecteur est visible. On vous demande s'il faut inclure l'image superposée uniquement lorsqu'une image est chargée. <!-- 261105Cl 監査: SaveOrCopyDetector (C18) --> |
 | **Enregistrer les disques CBED** | Mode CBED uniquement : enregistrer les disques calculés **comme images individuelles (format PNG / TIFF)** ou **comme image collective (format PNG / TIFF)**. Toujours les disques CBED, même lorsque la zone du détecteur est affichée. |
 | **Copier** | Copier l'image affichée dans le presse-papiers (**comme image** / **comme métafichier (EMF)**). |
 | **Copier la zone du détecteur** | Copier uniquement le recadrage de la zone du détecteur sur la grille de pixels du détecteur. Affiché uniquement lorsque la zone du détecteur est visible. On vous demande s'il faut inclure l'image superposée uniquement lorsqu'une image est chargée. |

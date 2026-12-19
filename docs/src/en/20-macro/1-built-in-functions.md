@@ -191,7 +191,7 @@ CBED · `0 < convergenceMrad ≤ 100` · `0.001 ≤ angularStepMrad ≤ 100` · 
 | Function | Description |
 |----------|-------------|
 | `SaveAsTif(filename)` | Save the displayed colors and overlays as a TIFF image. Omit filename for a dialog. |
-| `SaveAsEmf(filename)` | Save the rendered pattern and overlays as an enhanced metafile. Omit filename for a dialog. |
+| `SaveAsEmf(filename)` | Save the rendered pattern and overlays as an enhanced metafile; a filename ending in `.svg` or `.pdf` saves SVG or PDF instead. Omit filename for a dialog. <!-- 261219Cl SVG・PDF の保存 (4aef2b1a・88bb3ba1) --> |
 | `SaveAsPng(filename)` | Save current pattern as PNG; omit `filename` to open a dialog |
 | `SpotInfo()` | Get spot data as CSV string |
 
@@ -359,7 +359,7 @@ These three image-simulation classes share many members. To avoid repetition, th
 |---------------------|-------------|
 | `#.SaveImageAsPng(filename)` | Save as PNG (dialog if filename omitted) |
 | `#.SaveImageAsTif(filename)` | Save as TIFF (dialog if filename omitted) |
-| `#.SaveImageAsEmf(filename)` | Save as EMF metafile (dialog if filename omitted) |
+| `#.SaveImageAsEmf(filename)` | Save as EMF metafile, or as SVG / PDF when filename ends in `.svg` / `.pdf` (dialog if filename omitted) |
 | `#.SaveIndividually` | In serial mode, save each image separately (true/false) |
 | `#.OverprintSymbols` | Overprint unit cell / labels / scale bar on saved images (true/false) |
 

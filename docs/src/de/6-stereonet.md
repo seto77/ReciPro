@@ -40,11 +40,11 @@ Hier wird die Stereonetz-Projektion der Kristallebenen, Richtungsindizes und Kik
 
 ## Datei-Menü
 
-Speichern oder Kopieren als Rasterbild (PNG) oder als Vektor-Metadatei (EMF). Eine eingefügte Metadatei erlaubt das Bearbeiten von Schriftarten und Linienstärken in PowerPoint oder anderen Vektoreditoren.
+Speichern oder Kopieren als Rasterbild (PNG) oder als Vektor-Metadatei (EMF); beim Speichern stehen außerdem die Vektorformate SVG und PDF zur Wahl. Eine eingefügte Metadatei erlaubt das Bearbeiten von Schriftarten und Linienstärken in PowerPoint oder anderen Vektoreditoren.
 
 | Menüeintrag | Beschreibung |
 |-------------|--------------|
-| Bild speichern ▸ als Bild (PNG-Format) / als Metadatei (EMF) | Das Stereonetz als PNG-Datei oder als Vektor-EMF-Datei speichern <!-- 261105Cl 監査: as Metafile (EMF) の保存を配線 (FormStereonet.cs, 268779a1) --> |
+| Bild speichern ▸ Als Bild (PNG-Format) / Als Metadatei (EMF/SVG/PDF) | Das Stereonetz als PNG-Datei oder als Vektordatei (EMF, SVG oder PDF, gewählt über den Dateityp im Speichern-Dialog) speichern <!-- 261105Cl 監査: as Metafile (EMF) の保存を配線 (FormStereonet.cs, 268779a1) --> <!-- 261219Cl SVG・PDF の保存 (4aef2b1a・88bb3ba1) --> |
 | In Zwischenablage kopieren ▸ Als Bild / als Metadatei (EMF) | Das Stereonetz kopieren |
 | Video speichern ▸ Stereonetz / 3D | Ein Rotationsvideo (MP4) des Stereonetzes oder der 3-D-Ansicht speichern, mit demselben Dialog zur Filmeinstellung wie in der [Strukturansicht](5-structure-viewer.md#menü-datei) (nur Rotation) |
 | Seite einrichten / Druckvorschau / Drucken | Das Stereonetz drucken |

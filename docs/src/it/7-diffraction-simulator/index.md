@@ -118,8 +118,8 @@ La riga **Posizione mouse:** sopra il pattern mostra, per la posizione del curso
 
 | Voce di menu | Descrizione |
 |-----------|-------------|
-| **Salva immagine** | Salvare il pattern di diffrazione visualizzato, **come immagine (formato PNG)** o **come metafile (EMF)**. |
-| **Salva area rivelatore** | Salvare solo il ritaglio dell'area del rivelatore (PNG / EMF) sulla griglia di pixel del rivelatore. Visibile solo mentre l'area del rivelatore è mostrata. Viene chiesto se includere l'immagine sovrapposta solo quando ne è caricata una. <!-- 261105Cl 監査: SaveOrCopyDetector (C18) --> |
+| **Salva immagine** | Salvare il pattern di diffrazione visualizzato, **Come immagine (formato PNG)** o **Come metafile (EMF/SVG/PDF)**. Per il metafile, il tipo di file scelto nella finestra di salvataggio decide tra EMF, SVG e PDF; tutti e tre mantengono riflessi, indici ed etichette come vettori, e in SVG e PDF il testo resta testo (il PDF incorpora i caratteri). <!-- 261219Cl SVG・PDF の保存 (4aef2b1a・88bb3ba1) --> |
+| **Salva area rivelatore** | Salvare solo il ritaglio dell'area del rivelatore (PNG / EMF / SVG / PDF) sulla griglia di pixel del rivelatore. Visibile solo mentre l'area del rivelatore è mostrata. Viene chiesto se includere l'immagine sovrapposta solo quando ne è caricata una. <!-- 261105Cl 監査: SaveOrCopyDetector (C18) --> |
 | **Salva dischi CBED** | Solo in modalità CBED: salvare i dischi calcolati **come immagini singole (formato PNG / TIFF)** o **come immagine collettiva (formato PNG / TIFF)**. Sempre i dischi CBED, anche mentre è mostrata l'area del rivelatore. |
 | **Copia** | Copiare l'immagine visualizzata negli appunti (**come immagine** / **come metafile (EMF)**). |
 | **Copia area rivelatore** | Copiare solo il ritaglio dell'area del rivelatore sulla griglia di pixel del rivelatore. Visibile solo mentre l'area del rivelatore è mostrata. Viene chiesto se includere l'immagine sovrapposta solo quando ne è caricata una. |

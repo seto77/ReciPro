@@ -191,7 +191,7 @@ CBED · `0 < convergenceMrad ≤ 100` · `0.001 ≤ angularStepMrad ≤ 100` · 
 | Función | Descripción |
 |----------|-------------|
 | `SaveAsTif(filename)` | TIFF. Guarda el patrón con las superposiciones y los colores de pantalla. Sin nombre de archivo se abre un diálogo. |
-| `SaveAsEmf(filename)` | EMF. Guarda el patrón con las superposiciones y los colores de pantalla. Sin nombre de archivo se abre un diálogo. |
+| `SaveAsEmf(filename)` | EMF. Guarda el patrón con las superposiciones y los colores de pantalla. Si el nombre de archivo termina en `.svg` o `.pdf`, guarda en SVG o PDF. Sin nombre de archivo se abre un diálogo. <!-- 261219Cl SVG・PDF の保存 (4aef2b1a・88bb3ba1) --> |
 | `SaveAsPng(filename)` | Guardar el patrón actual como PNG; omite `filename` para abrir un diálogo |
 | `SpotInfo()` | Obtener los datos de reflexiones como cadena CSV |
 
@@ -359,7 +359,7 @@ Estas tres clases de simulación de imágenes comparten muchos miembros. Para ev
 |---------------------|-------------|
 | `#.SaveImageAsPng(filename)` | Guardar como PNG (diálogo si se omite filename) |
 | `#.SaveImageAsTif(filename)` | Guardar como TIFF (diálogo si se omite filename) |
-| `#.SaveImageAsEmf(filename)` | Guardar como metarchivo EMF (diálogo si se omite filename) |
+| `#.SaveImageAsEmf(filename)` | Guardar como metarchivo EMF, o como SVG / PDF si filename termina en `.svg` / `.pdf` (diálogo si se omite filename) |
 | `#.SaveIndividually` | En modo serie, guardar cada imagen por separado (true/false) |
 | `#.OverprintSymbols` | Sobreimprimir celda elemental / etiquetas / barra de escala en las imágenes guardadas (true/false) |
 

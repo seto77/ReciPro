@@ -40,11 +40,11 @@ Viene visualizzata la proiezione stereografica dei piani cristallini, degli indi
 
 ## Menu File
 
-Salva o copia come immagine raster (PNG) o come metafile vettoriale (EMF). Un metafile incollato consente di modificare i caratteri e lo spessore delle linee in PowerPoint o in altri editor vettoriali.
+Salva o copia come immagine raster (PNG) o come metafile vettoriale (EMF); al salvataggio si possono scegliere anche i formati vettoriali SVG e PDF. Un metafile incollato consente di modificare i caratteri e lo spessore delle linee in PowerPoint o in altri editor vettoriali.
 
 | Voce di menu | Descrizione |
 |--------------|-------------|
-| Salva immagine ▸ come immagine (formato PNG) / come metafile (EMF) | Salva lo stereogramma come file PNG o come file vettoriale EMF <!-- 261105Cl 監査: as Metafile (EMF) の保存を配線 (FormStereonet.cs, 268779a1) --> |
+| Salva immagine ▸ Come immagine (formato PNG) / Come metafile (EMF/SVG/PDF) | Salva lo stereogramma come file PNG o come file vettoriale (EMF, SVG o PDF, secondo il tipo di file scelto nella finestra di salvataggio) <!-- 261105Cl 監査: as Metafile (EMF) の保存を配線 (FormStereonet.cs, 268779a1) --> <!-- 261219Cl SVG・PDF の保存 (4aef2b1a・88bb3ba1) --> |
 | Copia negli appunti ▸ Come immagine / come metafile (EMF) | Copia lo stereogramma |
 | Salva video ▸ Stereogramma / 3D | Salva un filmato di rotazione (MP4) dello stereogramma o della vista 3-D, con la stessa finestra di dialogo delle impostazioni del filmato del [Visualizzatore struttura](5-structure-viewer.md#menu-file) (solo rotazione) |
 | Imposta pagina / Anteprima di stampa / Stampa | Stampa lo stereogramma |

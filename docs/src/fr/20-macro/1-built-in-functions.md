@@ -191,7 +191,7 @@ CBED · `0 < convergenceMrad ≤ 100` · `0.001 ≤ angularStepMrad ≤ 100` · 
 | Fonction | Description |
 |----------|-------------|
 | `SaveAsTif(filename)` | TIFF. Enregistre le cliché avec les superpositions et les couleurs affichées. Sans nom de fichier, ouvre une boîte de dialogue. |
-| `SaveAsEmf(filename)` | EMF. Enregistre le cliché avec les superpositions et les couleurs affichées. Sans nom de fichier, ouvre une boîte de dialogue. |
+| `SaveAsEmf(filename)` | EMF. Enregistre le cliché avec les superpositions et les couleurs affichées. Si le nom de fichier se termine par `.svg` ou `.pdf`, enregistre en SVG ou en PDF. Sans nom de fichier, ouvre une boîte de dialogue. <!-- 261219Cl SVG・PDF の保存 (4aef2b1a・88bb3ba1) --> |
 | `SaveAsPng(filename)` | Enregistrer le diagramme actuel au format PNG ; sans `filename`, une boîte de dialogue s'ouvre |
 | `SpotInfo()` | Obtenir les données des taches sous forme de chaîne CSV |
 
@@ -359,7 +359,7 @@ Ces trois classes de simulation d'image partagent de nombreux membres. Pour évi
 |---------------------|-------------|
 | `#.SaveImageAsPng(filename)` | Enregistrer au format PNG (dialogue si filename omis) |
 | `#.SaveImageAsTif(filename)` | Enregistrer au format TIFF (dialogue si filename omis) |
-| `#.SaveImageAsEmf(filename)` | Enregistrer au format métafichier EMF (dialogue si filename omis) |
+| `#.SaveImageAsEmf(filename)` | Enregistrer au format métafichier EMF, ou en SVG / PDF si filename se termine par `.svg` / `.pdf` (dialogue si filename omis) |
 | `#.SaveIndividually` | En mode série, enregistrer chaque image séparément (true/false) |
 | `#.OverprintSymbols` | Surimprimer maille élémentaire / étiquettes / barre d'échelle sur les images enregistrées (true/false) |
 

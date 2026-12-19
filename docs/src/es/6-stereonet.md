@@ -40,11 +40,11 @@ Aquí se muestra la proyección en estereograma de los planos cristalinos, los �
 
 ## Menú Archivo
 
-Guardar o copiar como imagen ráster (PNG) o como metarchivo vectorial (EMF). Un metarchivo pegado permite editar las fuentes y los grosores de línea en PowerPoint u otros editores vectoriales.
+Guardar o copiar como imagen ráster (PNG) o como metarchivo vectorial (EMF); al guardar también se pueden elegir los formatos vectoriales SVG y PDF. Un metarchivo pegado permite editar las fuentes y los grosores de línea en PowerPoint u otros editores vectoriales.
 
 | Elemento de menú | Descripción |
 |-----------|-------------|
-| Guardar imagen ▸ como imagen (formato PNG) / como metarchivo (EMF) | Guardar el estereograma como archivo PNG o como archivo EMF vectorial <!-- 261105Cl 監査: as Metafile (EMF) の保存を配線 (FormStereonet.cs, 268779a1) --> |
+| Guardar imagen ▸ Como imagen (formato PNG) / Como metarchivo (EMF/SVG/PDF) | Guardar el estereograma como archivo PNG o como archivo vectorial (EMF, SVG o PDF, según el tipo de archivo elegido en el cuadro de diálogo de guardado) <!-- 261105Cl 監査: as Metafile (EMF) の保存を配線 (FormStereonet.cs, 268779a1) --> <!-- 261219Cl SVG・PDF の保存 (4aef2b1a・88bb3ba1) --> |
 | Copiar al portapapeles ▸ Como imagen / como metarchivo (EMF) | Copiar el estereograma |
 | Guardar vídeo ▸ Estereograma / 3D | Guardar un vídeo de rotación (MP4) del estereograma o de la vista 3-D, con el mismo cuadro de diálogo de configuración de vídeo que el [Visor de estructura](5-structure-viewer.md#menú-archivo) (solo rotación) |
 | Configurar página / Vista previa de impresión / Imprimir | Imprimir el estereograma |

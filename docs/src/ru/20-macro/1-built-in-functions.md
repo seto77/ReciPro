@@ -191,7 +191,7 @@ CBED · `0 < convergenceMrad ≤ 100` · `0.001 ≤ angularStepMrad ≤ 100` · 
 | Функция | Описание |
 |----------|-------------|
 | `SaveAsTif(filename)` | TIFF. Сохраняет картину с наложениями в экранных цветах. Если имя файла опущено, открывается диалог. |
-| `SaveAsEmf(filename)` | EMF. Сохраняет картину с наложениями в экранных цветах. Если имя файла опущено, открывается диалог. |
+| `SaveAsEmf(filename)` | EMF. Сохраняет картину с наложениями в экранных цветах. Если имя файла оканчивается на `.svg` или `.pdf`, сохраняется SVG или PDF. Если имя файла опущено, открывается диалог. <!-- 261219Cl SVG・PDF の保存 (4aef2b1a・88bb3ba1) --> |
 | `SaveAsPng(filename)` | Сохранить текущую картину как PNG; без `filename` откроется диалог |
 | `SpotInfo()` | Получить данные о рефлексах в виде строки CSV |
 
@@ -359,7 +359,7 @@ ReciPro.StructureViewer.Export3DModel('D:/print/NaCl_edges.stl', maxSizeInMM=60,
 |---------------------|-------------|
 | `#.SaveImageAsPng(filename)` | Сохранить как PNG (диалог, если filename опущен) |
 | `#.SaveImageAsTif(filename)` | Сохранить как TIFF (диалог, если filename опущен) |
-| `#.SaveImageAsEmf(filename)` | Сохранить как метафайл EMF (диалог, если filename опущен) |
+| `#.SaveImageAsEmf(filename)` | Сохранить как метафайл EMF, либо как SVG / PDF, если filename оканчивается на `.svg` / `.pdf` (диалог, если filename опущен) |
 | `#.SaveIndividually` | В серийном режиме сохранять каждое изображение отдельно (true/false) |
 | `#.OverprintSymbols` | Наносить элементарную ячейку / подписи / шкалу масштаба на сохраняемые изображения (true/false) |
 

@@ -191,7 +191,7 @@ CBED · `0 < convergenceMrad ≤ 100` · `0.001 ≤ angularStepMrad ≤ 100` · 
 | 函式 | 說明 |
 |----------|-------------|
 | `SaveAsTif(filename)` | TIFF. 儲存包含疊加內容的顯示圖樣，像素值為顯示色彩。省略檔名時開啟對話方塊。 |
-| `SaveAsEmf(filename)` | EMF. 儲存包含疊加內容的顯示圖樣，像素值為顯示色彩。省略檔名時開啟對話方塊。 |
+| `SaveAsEmf(filename)` | EMF. 儲存包含疊加內容的顯示圖樣，像素值為顯示色彩。檔名以 `.svg` 或 `.pdf` 結尾時儲存為 SVG 或 PDF。省略檔名時開啟對話方塊。 <!-- 261219Cl SVG・PDF の保存 (4aef2b1a・88bb3ba1) --> |
 | `SaveAsPng(filename)` | 將目前圖樣儲存為 PNG；省略 `filename` 則開啟對話方塊 |
 | `SpotInfo()` | 以 CSV 字串取得繞射點資料 |
 
@@ -359,7 +359,7 @@ ReciPro.StructureViewer.Export3DModel('D:/print/NaCl_edges.stl', maxSizeInMM=60,
 |---------------------|-------------|
 | `#.SaveImageAsPng(filename)` | 儲存為 PNG（省略 filename 時彈出對話方塊） |
 | `#.SaveImageAsTif(filename)` | 儲存為 TIFF（省略 filename 時彈出對話方塊） |
-| `#.SaveImageAsEmf(filename)` | 儲存為 EMF 中繼檔（省略 filename 時彈出對話方塊） |
+| `#.SaveImageAsEmf(filename)` | 儲存為 EMF 中繼檔，filename 以 `.svg` / `.pdf` 結尾時儲存為 SVG / PDF（省略 filename 時彈出對話方塊） |
 | `#.SaveIndividually` | 在系列模式下，分別儲存每幅影像 (true/false) |
 | `#.OverprintSymbols` | 在儲存的影像上疊印晶胞 / 標籤 / 比例尺 (true/false) |
 

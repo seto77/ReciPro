@@ -191,7 +191,7 @@ CBED · `0 < convergenceMrad ≤ 100` · `0.001 ≤ angularStepMrad ≤ 100` · 
 | 함수 | 설명 |
 |----------|-------------|
 | `SaveAsTif(filename)` | TIFF. 겹쳐 그린 요소와 화면 색상을 포함한 패턴을 저장합니다. 파일 이름을 생략하면 대화 상자가 열립니다. |
-| `SaveAsEmf(filename)` | EMF. 겹쳐 그린 요소와 화면 색상을 포함한 패턴을 저장합니다. 파일 이름을 생략하면 대화 상자가 열립니다. |
+| `SaveAsEmf(filename)` | EMF. 겹쳐 그린 요소와 화면 색상을 포함한 패턴을 저장합니다. 파일 이름이 `.svg` 또는 `.pdf`로 끝나면 SVG 또는 PDF로 저장합니다. 파일 이름을 생략하면 대화 상자가 열립니다. <!-- 261219Cl SVG・PDF の保存 (4aef2b1a・88bb3ba1) --> |
 | `SaveAsPng(filename)` | 현재 패턴을 PNG로 저장. `filename` 을 생략하면 대화 상자를 연다 |
 | `SpotInfo()` | 스폿 데이터를 CSV 문자열로 가져오기 |
 
@@ -359,7 +359,7 @@ ReciPro.StructureViewer.Export3DModel('D:/print/NaCl_edges.stl', maxSizeInMM=60,
 |---------------------|-------------|
 | `#.SaveImageAsPng(filename)` | PNG로 저장 (filename을 생략하면 대화 상자 표시) |
 | `#.SaveImageAsTif(filename)` | TIFF로 저장 (filename을 생략하면 대화 상자 표시) |
-| `#.SaveImageAsEmf(filename)` | EMF 메타파일로 저장 (filename을 생략하면 대화 상자 표시) |
+| `#.SaveImageAsEmf(filename)` | EMF 메타파일로 저장, filename이 `.svg` / `.pdf`로 끝나면 SVG / PDF로 저장 (filename을 생략하면 대화 상자 표시) |
 | `#.SaveIndividually` | 연속 모드에서 각 이미지를 개별적으로 저장 (true/false) |
 | `#.OverprintSymbols` | 저장된 이미지에 단위 격자 / 레이블 / 축척 막대를 겹쳐 인쇄 (true/false) |
 

@@ -42,12 +42,12 @@ The stereonet projection of the selected crystal's crystal planes, direction ind
 
 ## File menu
 
-Save or copy as a raster image (PNG) or a vector metafile (EMF). A pasted metafile lets you edit fonts and line widths in PowerPoint or other vector editors.
+Save or copy as a raster image (PNG) or a vector metafile (EMF); saving can also write the vector formats SVG and PDF. A pasted metafile lets you edit fonts and line widths in PowerPoint or other vector editors.
 
 <!-- 261105Cl コードから起こした修正。別担当がコードと再照合済み (誤りは訂正) (根拠: FormStereonet.Designer.cs:fileToolStripMenuItem; FormStereonet.cs:toolStripMenuItemSaveMovieStereonet_Click/toolStripMenuItemSaveMovie3D_Click) -->
 | Menu item | Description |
 |-----------|-------------|
-| Save image ▸ as image (PNG format) / as metafile (EMF) | Save the stereonet as a PNG file or as a vector EMF file <!-- 261105Cl 監査: as Metafile (EMF) の保存を配線 (FormStereonet.cs, 268779a1) --> |
+| Save image ▸ As image (PNG format) / As metafile (EMF/SVG/PDF) | Save the stereonet as a PNG file or as a vector file (EMF, SVG or PDF, chosen with the file type in the save dialog) <!-- 261105Cl 監査: as Metafile (EMF) の保存を配線 (FormStereonet.cs, 268779a1) --> <!-- 261219Cl SVG・PDF の保存 (4aef2b1a・88bb3ba1) --> |
 | Copy to clipboard ▸ As image / as metafile (EMF) | Copy the stereonet |
 | Save movie ▸ Stereonet / 3D | Save a rotation movie (MP4) of the stereonet or of the 3-D view, using the same Movie setting dialog as the [Structure Viewer](5-structure-viewer.md#file-menu) (rotation only) |
 | Page setup / Print preview / Print | Print the stereonet |

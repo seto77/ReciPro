@@ -191,7 +191,7 @@ CBED · `0 < convergenceMrad ≤ 100` · `0.001 ≤ angularStepMrad ≤ 100` · 
 | Funzione | Descrizione |
 |----------|-------------|
 | `SaveAsTif(filename)` | TIFF. Salva il diffrattogramma con le sovrapposizioni e i colori visualizzati. Senza nome file si apre una finestra di dialogo. |
-| `SaveAsEmf(filename)` | EMF. Salva il diffrattogramma con le sovrapposizioni e i colori visualizzati. Senza nome file si apre una finestra di dialogo. |
+| `SaveAsEmf(filename)` | EMF. Salva il diffrattogramma con le sovrapposizioni e i colori visualizzati. Se il nome file termina con `.svg` o `.pdf`, salva in SVG o PDF. Senza nome file si apre una finestra di dialogo. <!-- 261219Cl SVG・PDF の保存 (4aef2b1a・88bb3ba1) --> |
 | `SaveAsPng(filename)` | Salva il pattern corrente come PNG; omettendo `filename` si apre una finestra di dialogo |
 | `SpotInfo()` | Ottieni i dati degli spot come stringa CSV |
 
@@ -359,7 +359,7 @@ Queste tre classi di simulazione delle immagini condividono molti membri. Per ev
 |---------------------|-------------|
 | `#.SaveImageAsPng(filename)` | Salva come PNG (finestra di dialogo se filename è omesso) |
 | `#.SaveImageAsTif(filename)` | Salva come TIFF (finestra di dialogo se filename è omesso) |
-| `#.SaveImageAsEmf(filename)` | Salva come metafile EMF (finestra di dialogo se filename è omesso) |
+| `#.SaveImageAsEmf(filename)` | Salva come metafile EMF, oppure come SVG / PDF se filename termina con `.svg` / `.pdf` (finestra di dialogo se filename è omesso) |
 | `#.SaveIndividually` | In modalità seriale, salva ogni immagine separatamente (true/false) |
 | `#.OverprintSymbols` | Sovrastampa cella elementare / etichette / barra di scala sulle immagini salvate (true/false) |
 

@@ -118,8 +118,8 @@ Die Zeile **Mausposition:** über dem Muster zeigt für die Cursorposition *d* u
 
 | Menüpunkt | Beschreibung |
 |-----------|-------------|
-| **Bild speichern** | Das angezeigte Beugungsmuster speichern, **als Bild (PNG-Format)** oder **als Metadatei (EMF)**. |
-| **Detektorbereich speichern** | Nur den Ausschnitt des Detektorbereichs speichern (PNG / EMF), auf dem Pixelraster des Detektors. Wird nur angezeigt, solange der Detektorbereich dargestellt ist. Ob das überlagerte Bild einbezogen werden soll, wird nur gefragt, wenn eines geladen ist. <!-- 261105Cl 監査: SaveOrCopyDetector (C18) --> |
+| **Bild speichern** | Das angezeigte Beugungsmuster speichern, **Als Bild (PNG-Format)** oder **Als Metadatei (EMF/SVG/PDF)**. Bei der Metadatei wählt der Dateityp im Speichern-Dialog EMF, SVG oder PDF; alle drei behalten Reflexe, Indizes und Beschriftungen als Vektoren, und in SVG und PDF bleibt Text als Text erhalten (das PDF bettet die Schriften ein). <!-- 261219Cl SVG・PDF の保存 (4aef2b1a・88bb3ba1) --> |
+| **Detektorbereich speichern** | Nur den Ausschnitt des Detektorbereichs speichern (PNG / EMF / SVG / PDF), auf dem Pixelraster des Detektors. Wird nur angezeigt, solange der Detektorbereich dargestellt ist. Ob das überlagerte Bild einbezogen werden soll, wird nur gefragt, wenn eines geladen ist. <!-- 261105Cl 監査: SaveOrCopyDetector (C18) --> |
 | **CBED-Scheiben speichern** | Nur im CBED-Modus: die berechneten Scheiben **als Einzelbilder (PNG-Format / TIFF-Format)** oder **als Sammelbild (PNG-Format / TIFF-Format)** speichern. Immer die CBED-Scheiben, auch während der Detektorbereich angezeigt wird. |
 | **Kopieren** | Das angezeigte Bild in die Zwischenablage kopieren (**als Bild** / **als Metadatei (EMF)**). |
 | **Detektorbereich kopieren** | Nur den Ausschnitt des Detektorbereichs kopieren, auf dem Pixelraster des Detektors. Wird nur angezeigt, solange der Detektorbereich dargestellt ist. Ob das überlagerte Bild einbezogen werden soll, wird nur gefragt, wenn eines geladen ist. |

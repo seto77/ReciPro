@@ -40,11 +40,11 @@ A projeção em estereonete dos planos cristalinos, índices de direção e linh
 
 ## Menu Arquivo
 
-Salvar ou copiar como imagem raster (PNG) ou como metarquivo vetorial (EMF). Um metarquivo colado permite editar fontes e espessuras de linha no PowerPoint ou em outros editores vetoriais.
+Salvar ou copiar como imagem raster (PNG) ou como metarquivo vetorial (EMF); ao salvar, também é possível escolher os formatos vetoriais SVG e PDF. Um metarquivo colado permite editar fontes e espessuras de linha no PowerPoint ou em outros editores vetoriais.
 
 | Item de menu | Descrição |
 |-----------|-------------|
-| Salvar imagem ▸ como imagem (formato PNG) / como metarquivo (EMF) | Salvar a estereonete como arquivo PNG ou como arquivo vetorial EMF <!-- 261105Cl 監査: as Metafile (EMF) の保存を配線 (FormStereonet.cs, 268779a1) --> |
+| Salvar imagem ▸ Como imagem (formato PNG) / Como metarquivo (EMF/SVG/PDF) | Salvar a estereonete como arquivo PNG ou como arquivo vetorial (EMF, SVG ou PDF, conforme o tipo de arquivo escolhido na caixa de diálogo de salvamento) <!-- 261105Cl 監査: as Metafile (EMF) の保存を配線 (FormStereonet.cs, 268779a1) --> <!-- 261219Cl SVG・PDF の保存 (4aef2b1a・88bb3ba1) --> |
 | Copiar para a área de transferência ▸ Como imagem / como metarquivo (EMF) | Copiar a estereonete |
 | Salvar vídeo ▸ Estereonete / 3D | Salvar um vídeo de rotação (MP4) da estereonete ou da vista 3-D, com o mesmo diálogo de configuração de filme do [Visualizador de estrutura](5-structure-viewer.md#menu-arquivo) (apenas rotação) |
 | Configurar página / Visualizar impressão / Imprimir | Imprimir a estereonete |
