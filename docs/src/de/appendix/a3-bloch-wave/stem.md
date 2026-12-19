@@ -74,7 +74,7 @@ ReciPro rekonstruiert daher die elastischen, TDS- und STEM-EDX-Bilder aus dem Re
 
 $$\mathsf S(t)=\exp(2\pi i\,\mathsf A\,t)=\mathsf C\,\mathrm{diag}\!\left(e^{2\pi i\gamma_j t}\right)\mathsf C^{-1}$$
 
-Die Lösung für die einfallende Welle $\boldsymbol\kappa+\mathbf g_0$ ist die Spalte $\mathbf g_0$ von $\mathsf S$. Eine einzige Eigenwertzerlegung liefert also die Lösungen für alle Einfallsrichtungen, die sich um einen reziproken Gittervektor unterscheiden. Für die gesamte Sonde sind Strukturmatrix und Streumatrix blockdiagonal, mit einem Block für jedes $\boldsymbol\kappa$. Die Drehungen und Spiegelungen der Zonenachse verknüpfen einige der Blöcke miteinander und verringern die Anzahl der zu lösenden Blöcke weiter.
+Die Lösung für die einfallende Welle $\boldsymbol\kappa+\mathbf g_0$ ist die Spalte $\mathbf g_0$ von $\mathsf S$. Eine einzige Streumatrix liefert also die Lösungen für alle Einfallsrichtungen, die sich um einen reziproken Gittervektor unterscheiden. Für die gesamte Sonde sind Strukturmatrix und Streumatrix blockdiagonal, mit einem Block für jedes $\boldsymbol\kappa$. Die Drehungen und Spiegelungen der Zonenachse verknüpfen einige der Blöcke miteinander und verringern die Anzahl der zu lösenden Blöcke weiter.
 
 Es sei $T_{\mathbf p,\mathbf K}(t)$ die Amplitude mit dem transversalen Wellenvektor $\mathbf p$ an der Austrittsfläche für die einfallende Welle $\mathbf K$. Mit $N_0$ Einfallsrichtungen innerhalb der Blende lauten die Fourier-Koeffizienten des elastischen Bildes ohne Fokusstreuung
 
@@ -84,13 +84,16 @@ Dabei ist $P$ die Menge der Einfallsrichtungen innerhalb der Blende, $L$ der Pha
 
 Mit Laue-Zonen höherer Ordnung wird jede einfallende Welle in die nullte Zone ihrer Matrix gelegt, und die Amplituden, die dasselbe $\mathbf p$ erreichen, werden mit ihren Phasen entlang des Strahls addiert. Dann können auch Wellen interferieren, die mit verschiedenen Matrizen berechnet wurden; der obige Ausdruck enthält diese Interferenz. Das Gitter muss außerdem die transversalen Komponenten der Reflexe dieser Zonen enthalten, deshalb verfeinert ReciPro es bei Bedarf. Für Zonenachsen, bei denen dies zu viele Richtungen erfordern würde, steht nur das projizierte Potential (0 HOLZ-Schichten) zur Verfügung.
 
-Der TDS-Anteil verwendet dieselben Eigenvektoren. Für jedes Paar interferierender Wellen wird der Detektorkern mit beiden transversalen Wellenvektoren ausgewertet, für unabhängig schwingende Atome (Einstein-Modell), und das Integral über die Tiefe ist analytisch. Den Unterschied zur lokalen Näherung behandelt der [Abschnitt weiter unten](#local-nonlocal).
+Für diese Methode diagonalisiert ReciPro $\mathsf A$ nicht. Abgesehen von der Diagonale hängt ein Element von $\mathsf A$ nur von der Differenz zweier reziproker Gittervektoren ab; das Produkt von $\mathsf A$ mit einer Spalte ist daher eine Faltung, die sich mit schnellen Fourier-Transformationen (FFT) rasch berechnen lässt. Mit höheren Laue-Zonen wird für jedes Paar von Zonen eine Faltung ausgeführt. Über die Dicke wird die Spalte mit einer Tschebyscheff-Entwicklung der Exponentialfunktion propagiert (Tal-Ezer und Kosloff, 1984). Die Matrix selbst wird nie gespeichert. In unseren Tests stimmten die Bilder mit denen aus der Eigenwertzerlegung bis auf eine relative Abweichung von $10^{-7}$ überein.
+
+Der TDS-Anteil verwendet dieselben propagierten Wellen. Für jedes Paar interferierender Wellen wird der Detektorkern mit beiden transversalen Wellenvektoren ausgewertet, für unabhängig schwingende Atome (Einstein-Modell), und die Beiträge werden mit der Gauß-Legendre-Quadratur über die Tiefe integriert. Den Unterschied zur lokalen Näherung behandelt der [Abschnitt weiter unten](#local-nonlocal).
 
 Schon frühere Arbeiten haben die Translationssymmetrie perfekter Kristalle in diesem Sinn genutzt. Findlay et al. (2003) beschreiben die Blockdiagonalisierung der Strukturmatrix für eine konvergente Sonde. Watanabe et al. (2004) beschränken die einfallenden Wellen einer STEM-Rechnung auf die erste Brillouin-Zone und nutzen außerdem die zweidimensionale Punktgruppe. Sinkler und Marks (2010) verwenden die nicht zentralen Spalten der Streumatrix für die Präzessions-Elektronenbeugung.
 
 - S. D. Findlay, L. J. Allen, M. P. Oxley, C. J. Rossouw, *Ultramicroscopy* **96** (2003) 65–81. [doi:10.1016/S0304-3991(02)00381-9](https://doi.org/10.1016/S0304-3991(02)00381-9)
 - K. Watanabe, E. Asano, T. Yamazaki, Y. Kikuchi, I. Hashimoto, *Ultramicroscopy* **102** (2004) 13–21. [doi:10.1016/j.ultramic.2004.08.001](https://doi.org/10.1016/j.ultramic.2004.08.001)
 - W. Sinkler, L. D. Marks, *Z. Kristallogr.* **225** (2010) 47–55. [doi:10.1524/zkri.2010.1199](https://doi.org/10.1524/zkri.2010.1199)
+- H. Tal-Ezer, R. Kosloff, *J. Chem. Phys.* **81** (1984) 3967–3971. [doi:10.1063/1.448136](https://doi.org/10.1063/1.448136)
 
 ---
 

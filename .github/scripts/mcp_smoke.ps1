@@ -1,5 +1,5 @@
 # 261211Cl 追加: 配布する ReciPro.exe の MCP サーバー (引数 --mcp) の短い受入試験 (設計 §9.1・§9.6 の 1)。
-#   空の一時領域で initialize → tools/list → resolve_crystal("quartz") → simulate_saed ([0001]、10〜200 nm、20 点) → job_status → job_result → stdin を閉じる。
+#   空の一時領域で initialize → tools/list → resolve_crystal("quartz") → simulate_saed ([0001]、10〜200 nm、20 点) → job_status → job_result → simulate_stem (Si [001]、ABF 5 nm、行列共有の方法。261219Cl 追加) → stdin を閉じる。
 #   managed・Win32・CRT の 3 経路から雑音を出させ (RECIPRO_MCP_TEST_NOISE=1)、親が受ける stdout の全行が JSON-RPC であることを確かめる。
 #   使い方: pwsh .github/scripts/mcp_smoke.ps1 -Exe <ReciPro.exe> [-ExpectNative] [-Keep]  (-Keep: 結果の領域を消さずに場所を表示する)
 param(
@@ -62,7 +62,7 @@ try {
     $p.StandardInput.WriteLine('{"jsonrpc":"2.0","method":"notifications/initialized"}'); $p.StandardInput.Flush()
 
     $tools = (Send-Request 'tools/list' $null).tools.name
-    foreach ($t in 'resolve_crystal', 'simulate_saed', 'job_status', 'job_cancel', 'job_result') {
+    foreach ($t in 'resolve_crystal', 'simulate_saed', 'simulate_stem', 'job_status', 'job_cancel', 'job_result') {
         if ($tools -notcontains $t) { throw "tools/list lacks $t (has: $($tools -join ', '))." }
     }
 
@@ -92,6 +92,24 @@ try {
     # 261218Cl 変更 (codex2 査読 a5): software.recipro は serverInfo.version と同じ版か (旧: -or -not $manifest.software.recipro)
     if ($manifest.software.app.name -ne 'ReciPro' -or $manifest.software.mcp.name -ne 'Crystallography.Mcp' -or $manifest.software.recipro -ne $init.serverInfo.version) { throw "manifest.software: $($manifest.software | ConvertTo-Json -Depth 4 -Compress)" }
     Write-Host $r.content[0].text
+
+    # 261219Cl 追加 (codex2 a26 §4): STEM の行列共有の方法を小さな条件で 1 本。方法を名指しする (auto では、入射方向別に切り替わっても通ってしまう)
+    #   石英のレコードは異方性の変位パラメータでこの方法が使えないので、等方性のケイ素で
+    $si = (Invoke-Tool 'resolve_crystal' @{ query = 'Si' }).structuredContent.candidates[0].crystal_id
+    $sw.Restart()
+    $job = (Invoke-Tool 'simulate_stem' @{ crystal_id = $si; zone = @(0, 0, 1); detector = 'abf'; method = 'shared_matrix'; holz_layers = 0; angular_step_mrad = 3; thickness_nm = 5; field_nm = 0.5; pixel_nm = 0.025 }).structuredContent.job_id
+    do {
+        Start-Sleep -Milliseconds 200
+        $st = (Invoke-Tool 'job_status' @{ job_id = $job }).structuredContent
+        if ($sw.Elapsed.TotalSeconds -gt $TimeoutSec) { throw "The STEM job did not finish within $TimeoutSec s: $($st | ConvertTo-Json -Compress)" }
+    } while ($st.state -in 'queued', 'running', 'cancelling')
+    if ($st.state -ne 'succeeded') { throw "The STEM job ended $($st.state): $($st | ConvertTo-Json -Depth 8 -Compress)" }
+    $sc = (Invoke-Tool 'job_result' @{ job_id = $job }).structuredContent
+    if ($sc.summary.method -ne 'shared_matrix' -or $null -ne $sc.summary.beams_used) { throw "STEM method = $($sc.summary.method), beams_used = $($sc.summary.beams_used)." }
+    if (-not ($sc.summary.total_mean_last -gt 0 -and $sc.summary.total_mean_last -lt 1 -and $sc.summary.tds_mean_last -gt 0)) { throw "STEM means: $($sc.summary | ConvertTo-Json -Depth 4 -Compress)" }
+    foreach ($f in 'abf.png', 'abf.npy', 'series.csv', 'manifest.json') { if (-not (Test-Path (Join-Path $sc.result_directory $f))) { throw "The STEM job has no $f." } }
+    Write-Host "STEM: $($sc.summary.matrices_solved) matrices, dimension up to $($sc.summary.matrix_dimension_max), $([math]::Round($sw.Elapsed.TotalSeconds, 1)) s"
+    Write-Host $sc.summary.text
 
     $p.StandardInput.Close()
     if (-not $p.WaitForExit($TimeoutSec * 1000)) { throw 'The server did not exit after stdin closed.' }

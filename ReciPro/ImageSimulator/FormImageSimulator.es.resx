@@ -1035,19 +1035,19 @@ Por dirección: resuelve una matriz para cada dirección incidente con el númer
   </data>
   <data name="numericBoxStemElasticLimit.ToolTip" xml:space="preserve">
     <value>Mayor ángulo de dispersión elástica incluido en el cálculo. Solo para «Matriz común». Es independiente del ángulo exterior del detector.
-Cumple el papel del número de ondas difractadas de «Por dirección»: un ángulo mayor pone más haces en cada matriz. La dimensión de las matrices crece como el cuadrado del ángulo, y el tiempo aproximadamente como la sexta potencia.
+Cumple el papel del número de ondas difractadas de «Por dirección»: un ángulo mayor pone más haces en cada matriz. La dimensión de las matrices crece como el cuadrado del ángulo, y también aumentan el tiempo de cálculo y la memoria.
 Auto: unos 75 mrad a 200 kV con un semiángulo de convergencia de 25 mrad (al menos 30 nm⁻¹, y al menos 20 nm⁻¹ más allá del borde de la sonda); más si un anillo HOLZ lo requiere.
 La dispersión elástica más allá de este ángulo no está en la imagen. La dispersión difusa térmica se calcula en todo el detector.</value>
   </data>
   <data name="checkBoxStemElasticLimitAuto.ToolTip" xml:space="preserve">
     <value>Mayor ángulo de dispersión elástica incluido en el cálculo. Solo para «Matriz común». Es independiente del ángulo exterior del detector.
-Cumple el papel del número de ondas difractadas de «Por dirección»: un ángulo mayor pone más haces en cada matriz. La dimensión de las matrices crece como el cuadrado del ángulo, y el tiempo aproximadamente como la sexta potencia.
+Cumple el papel del número de ondas difractadas de «Por dirección»: un ángulo mayor pone más haces en cada matriz. La dimensión de las matrices crece como el cuadrado del ángulo, y también aumentan el tiempo de cálculo y la memoria.
 Auto: unos 75 mrad a 200 kV con un semiángulo de convergencia de 25 mrad (al menos 30 nm⁻¹, y al menos 20 nm⁻¹ más allá del borde de la sonda); más si un anillo HOLZ lo requiere.
 La dispersión elástica más allá de este ángulo no está en la imagen. La dispersión difusa térmica se calcula en todo el detector.</value>
   </data>
   <data name="numericBoxStemElasticLimit.ToolTip1" xml:space="preserve">
     <value>Mayor ángulo de dispersión elástica incluido en el cálculo. Solo para «Matriz común». Es independiente del ángulo exterior del detector.
-Cumple el papel del número de ondas difractadas de «Por dirección»: un ángulo mayor pone más haces en cada matriz. La dimensión de las matrices crece como el cuadrado del ángulo, y el tiempo aproximadamente como la sexta potencia.
+Cumple el papel del número de ondas difractadas de «Por dirección»: un ángulo mayor pone más haces en cada matriz. La dimensión de las matrices crece como el cuadrado del ángulo, y también aumentan el tiempo de cálculo y la memoria.
 Auto: unos 75 mrad a 200 kV con un semiángulo de convergencia de 25 mrad (al menos 30 nm⁻¹, y al menos 20 nm⁻¹ más allá del borde de la sonda); más si un anillo HOLZ lo requiere.
 La dispersión elástica más allá de este ángulo no está en la imagen. La dispersión difusa térmica se calcula en todo el detector.</value>
   </data>

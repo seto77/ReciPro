@@ -101,16 +101,16 @@ Gli angoli del rivelatore si applicano solo all'immagine STEM di riferimento (El
 | Griglia delle direzioni di incidenza | Allineata con il reticolo reciproco | Quadrata |
 | Tra le direzioni | Nessuna interpolazione | Le ampiezze sono interpolate |
 | Fasci in una matrice | Tutti i fasci entro **Limite diffusione elastica**, nelle zone di Laue date da **Strati HOLZ** | Circa il numero richiesto in **Onde** |
-| TDS (predefinito) | Usa gli impulsi individuali delle due onde che interferiscono; integrazione analitica sulla profondità | Approssimazione locale del nucleo del rivelatore; integrazione per fette |
+| TDS (predefinito) | Usa gli impulsi individuali delle due onde che interferiscono; integrazione numerica sulla profondità (Gauss–Legendre) | Approssimazione locale del nucleo del rivelatore; integrazione per fette |
 | Si applica a | Fascio lungo un asse di zona a indici bassi e perpendicolare alla superficie del campione; parametri di spostamento isotropi o reticolo statico | Qualsiasi orientazione, parametri di spostamento anisotropi, STEM-EDX |
 
-**Auto** usa Matrice comune quando è possibile, altrimenti Per direzione. Oltre alle condizioni della tabella, Auto richiede memoria sufficiente e una dimensione stimata delle matrici di 2500 al massimo; se anche **Strati HOLZ** è su Auto, si prova prima con meno strati. Se si sceglie Matrice comune e questa non può essere usata, ReciPro mostra il motivo e non calcola. La macro `STEM.RunInfo()` indica quale metodo è stato usato per l'immagine visualizzata.
+**Auto** usa Matrice comune quando è possibile, altrimenti Per direzione. Oltre alle condizioni della tabella, Auto richiede memoria sufficiente e una dimensione stimata delle matrici di 20 000 al massimo (con la TDS, anche non più di 5000 vettori d'onda trasversali alla superficie di uscita); se anche **Strati HOLZ** è su Auto, si prova prima con meno strati. Se si sceglie Matrice comune e questa non può essere usata, ReciPro mostra il motivo e non calcola. La macro `STEM.RunInfo()` indica quale metodo è stato usato per l'immagine visualizzata.
 
-**Perché molte direzioni possono condividere una matrice.** In un cristallo perfetto, le onde incidenti i cui vettori d'onda trasversali differiscono di un vettore del reticolo reciproco perpendicolare al fascio si mescolano con lo stesso insieme di onde diffratte. Le loro soluzioni sono colonne diverse di un'unica matrice di diffusione, quindi una sola decomposizione agli autovalori basta per tutte. Questo è noto come diagonalizzazione a blocchi del problema mediante la simmetria di traslazione. Quando la griglia delle direzioni di incidenza è allineata con il reticolo reciproco, ogni ampiezza necessaria all'immagine è calcolata direttamente, senza interpolazione. Per la teoria e la bibliografia, vedere l'[Appendice A3.4](../appendix/a3-bloch-wave/stem.md#shared-matrix).
+**Perché molte direzioni possono condividere una matrice.** In un cristallo perfetto, le onde incidenti i cui vettori d'onda trasversali differiscono di un vettore del reticolo reciproco perpendicolare al fascio si mescolano con lo stesso insieme di onde diffratte. Le loro soluzioni sono colonne diverse di un'unica matrice di diffusione e possono essere calcolate insieme. Questo è noto come diagonalizzazione a blocchi del problema mediante la simmetria di traslazione. ReciPro non memorizza né diagonalizza la matrice: propaga le colonne attraverso il cristallo con trasformate di Fourier veloci (FFT). Quando la griglia delle direzioni di incidenza è allineata con il reticolo reciproco, ogni ampiezza necessaria all'immagine è calcolata direttamente, senza interpolazione. Per la teoria e la bibliografia, vedere l'[Appendice A3.4](../appendix/a3-bloch-wave/stem.md#shared-matrix).
 
 **Esempio.** Spinello (MgAl₂O₄) lungo [001] a 200 kV, con α = 25 mrad e una risoluzione angolare di 0,4 mrad: il passo diventa 0,388 mrad e la sonda contiene 13 053 direzioni di incidenza. Con 0 strati HOLZ esse condividono 256 matrici, circa 51 direzioni ciascuna, e la simmetria del cristallo lascia 45 matrici da risolvere. Ogni matrice contiene circa 460 fasci; questa è la sua dimensione.
 
-Matrice comune risolve molte meno matrici, ma con il limite automatico ciascuna è più grande degli 80 fasci di Per direzione; non è quindi sempre più veloce.
+Con il limite automatico ogni matrice è più grande degli 80 fasci di Per direzione, ma le matrici sono molte meno e non occorre diagonalizzarle. Per questo esempio con $B$ = 0,5 Å², 20 nm e 512 × 512 pixel, Matrice comune ha richiesto 3 s su un PC con processore a 16 core; Per direzione ha richiesto 5 s con 80 fasci e 51 s con 300 fasci. Il rapporto dipende dal cristallo e dalle condizioni.
 
 ### Accuratezza e limiti {#method-accuracy}
 
@@ -125,7 +125,7 @@ Matrice comune risolve molte meno matrici, ma con il limite automatico ciascuna 
 
 ### Strati HOLZ {#holz-layers}
 
-Con 0, il potenziale del cristallo è proiettato lungo il fascio e si calcola solo la zona di Laue di ordine zero. Con 1, la prima zona di Laue è inclusa su entrambi i lati; a parità di limite di diffusione elastica, la dimensione delle matrici diventa circa tripla e, nelle nostre prove, il calcolo ha richiesto da 3 a 20 volte più tempo. La tabella dà il rapporto tra la media dell'immagine con 0 e quella con 1 per otto cristalli lungo [001] (Si, SrTiO₃, Al₂O₃, Fe₂O₃, FeS, Au, quarzo e spinello; 200 kV, α = 25 mrad, $B$ = 0,5 Å², 10–40 nm, fasci fino a 30 nm⁻¹ in entrambi). Mostra l'effetto degli strati, non l'errore rispetto a un esperimento.
+Con 0, il potenziale del cristallo è proiettato lungo il fascio e si calcola solo la zona di Laue di ordine zero. Con 1, la prima zona di Laue è inclusa su entrambi i lati; a parità di limite di diffusione elastica, la dimensione delle matrici diventa circa tripla e, nelle nostre prove, il calcolo ha richiesto da 2 a 11 volte più tempo. La tabella dà il rapporto tra la media dell'immagine con 0 e quella con 1 per otto cristalli lungo [001] (Si, SrTiO₃, Al₂O₃, Fe₂O₃, FeS, Au, quarzo e spinello; 200 kV, α = 25 mrad, $B$ = 0,5 Å², 10–40 nm, fasci fino a 30 nm⁻¹ in entrambi). Mostra l'effetto degli strati, non l'errore rispetto a un esperimento.
 
 | Rivelatore (mrad) | 0–5 | 12–24 | 26–60 | 80–250 |
 |---|---|---|---|---|
@@ -255,8 +255,9 @@ La simulazione STEM è computazionalmente onerosa, quindi impostare i seguenti p
 |--------|--------|
 | **Angolo di convergenza** | Maggiore → più sovrapposizione dei dischi CBED → costo più elevato |
 | **Onde di Bloch** (Per direzione) | Il costo del problema agli autovalori scala come N³ |
-| **Limite diffusione elastica** (Matrice comune) | La dimensione delle matrici cresce come il suo quadrato, il tempo circa come la sesta potenza |
-| **Strati HOLZ** (Matrice comune) | Nelle nostre prove, 1 ha richiesto da 3 a 20 volte più tempo di 0 |
+| **Limite diffusione elastica** (Matrice comune) | La dimensione delle matrici cresce come il suo quadrato; aumentano anche il tempo e la memoria |
+| **Strati HOLZ** (Matrice comune) | Nelle nostre prove, 1 ha richiesto da 2 a 11 volte più tempo di 0 |
+| **Spessore** (Matrice comune) | Maggiore → le onde si propagano per una distanza più lunga → più tempo |
 | **Risoluzione angolare** | Più fine → più accurata ma il costo scala come N² |
 | **Pixel dell'immagine (Dimensione)** | Solo la sintesi finale nello spazio reale (pixel × numero di vettori $Q$); le fasi 1–4 non ne dipendono |
 

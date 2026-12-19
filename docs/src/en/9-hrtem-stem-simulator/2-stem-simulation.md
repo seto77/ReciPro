@@ -102,16 +102,16 @@ The detector angles apply only to the STEM reference image (Elastic / TDS / Elas
 | Grid of incident directions | Aligned with the reciprocal lattice | Square |
 | Between the directions | No interpolation | Amplitudes are interpolated |
 | Beams in a matrix | All beams inside the **Elastic scattering limit**, in the Laue zones given by **HOLZ layers** | About the number requested in **Diffracted waves** |
-| TDS (default) | Uses the individual momenta of the two interfering waves; analytical integration over depth | Local approximation of the detector kernel; integration over slices |
+| TDS (default) | Uses the individual momenta of the two interfering waves; numerical integration over depth (Gauss–Legendre) | Local approximation of the detector kernel; integration over slices |
 | Applies to | Beam along a low-index zone axis and normal to the specimen surface; isotropic displacement parameters or a static lattice | Any orientation, anisotropic displacement parameters, STEM-EDX |
 
-**Auto** uses Shared matrix when it can be used, and Per direction otherwise. Besides the conditions in the table, Auto requires enough memory and an estimated matrix dimension of 2500 or less; if **HOLZ layers** is also Auto, fewer layers are tried first. If you select Shared matrix yourself and it cannot be used, ReciPro shows the reason and does not calculate. The macro `STEM.RunInfo()` tells which method was used for the displayed image.
+**Auto** uses Shared matrix when it can be used, and Per direction otherwise. Besides the conditions in the table, Auto requires enough memory and an estimated matrix dimension of 20,000 or less (with TDS, also no more than 5,000 transverse wavevectors at the exit surface); if **HOLZ layers** is also Auto, fewer layers are tried first. If you select Shared matrix yourself and it cannot be used, ReciPro shows the reason and does not calculate. The macro `STEM.RunInfo()` tells which method was used for the displayed image.
 
-**Why many directions can share one matrix.** In a perfect crystal, incident waves whose transverse wavevectors differ by a reciprocal-lattice vector perpendicular to the beam are mixed with the same set of diffracted waves. Their solutions are different columns of one scattering matrix, so a single eigendecomposition serves all of them. This is known as the block diagonalization of the problem by translational symmetry. When the grid of incident directions is aligned with the reciprocal lattice, every amplitude that the image needs is calculated directly, without interpolation. See [Appendix A3.4](../appendix/a3-bloch-wave/stem.md#shared-matrix) for the theory and the literature.
+**Why many directions can share one matrix.** In a perfect crystal, incident waves whose transverse wavevectors differ by a reciprocal-lattice vector perpendicular to the beam are mixed with the same set of diffracted waves. Their solutions are different columns of one scattering matrix and can be calculated together. This is known as the block diagonalization of the problem by translational symmetry. ReciPro neither stores nor diagonalizes the matrix: it propagates the columns through the crystal with fast Fourier transforms (FFTs). When the grid of incident directions is aligned with the reciprocal lattice, every amplitude that the image needs is calculated directly, without interpolation. See [Appendix A3.4](../appendix/a3-bloch-wave/stem.md#shared-matrix) for the theory and the literature.
 
 **Example.** Spinel (MgAl₂O₄) along [001] at 200 kV with α = 25 mrad and an angular resolution of 0.4 mrad: the step becomes 0.388 mrad, and the probe contains 13,053 incident directions. With 0 HOLZ layers they share 256 matrices, about 51 directions each, and the symmetry of the crystal leaves 45 matrices to be solved. Each matrix contains about 460 beams; this is its dimension.
 
-Shared matrix solves far fewer matrices, but with the automatic limit each of them is larger than the 80 beams of Per direction, so it is not always faster.
+With the automatic limit each matrix is larger than the 80 beams of Per direction, but there are far fewer of them, and they need not be diagonalized. For this example with $B$ = 0.5 Å², 20 nm and 512 × 512 pixels, Shared matrix took 3 s on a PC with a 16-core processor; Per direction took 5 s with 80 beams and 51 s with 300 beams. The ratio depends on the crystal and the conditions.
 
 ### Accuracy and limits {#method-accuracy}
 
@@ -126,7 +126,7 @@ Shared matrix solves far fewer matrices, but with the automatic limit each of th
 
 ### HOLZ layers {#holz-layers}
 
-With 0, the crystal potential is projected along the beam and only the zero-order Laue zone is calculated. With 1, the first-order Laue zone is included on both sides; for the same elastic scattering limit, the dimension of the matrices becomes about three times larger, and in our tests the calculation took 3–20 times as long. The table gives the ratio of the image mean with 0 to that with 1 for eight crystals along [001] (Si, SrTiO₃, Al₂O₃, Fe₂O₃, FeS, Au, quartz and spinel; 200 kV, α = 25 mrad, $B$ = 0.5 Å², 10–40 nm, beams up to 30 nm⁻¹ in both). It shows the effect of the layers, not the error relative to an experiment.
+With 0, the crystal potential is projected along the beam and only the zero-order Laue zone is calculated. With 1, the first-order Laue zone is included on both sides; for the same elastic scattering limit, the dimension of the matrices becomes about three times larger, and in our tests the calculation took 2–11 times as long. The table gives the ratio of the image mean with 0 to that with 1 for eight crystals along [001] (Si, SrTiO₃, Al₂O₃, Fe₂O₃, FeS, Au, quartz and spinel; 200 kV, α = 25 mrad, $B$ = 0.5 Å², 10–40 nm, beams up to 30 nm⁻¹ in both). It shows the effect of the layers, not the error relative to an experiment.
 
 | Detector (mrad) | 0–5 | 12–24 | 26–60 | 80–250 |
 |---|---|---|---|---|
@@ -260,8 +260,9 @@ STEM simulation is computationally expensive, so set the following parameters ap
 |--------|--------|
 | **Convergence angle** | Larger → more CBED disk overlap → higher cost |
 | **Bloch waves** (Per direction) | Eigenvalue-problem cost scales as N³ |
-| **Elastic scattering limit** (Shared matrix) | Matrix dimension scales as its square, time as about its sixth power |
-| **HOLZ layers** (Shared matrix) | In our tests, 1 took 3–20 times as long as 0 |
+| **Elastic scattering limit** (Shared matrix) | Matrix dimension scales as its square; time and memory also increase |
+| **HOLZ layers** (Shared matrix) | In our tests, 1 took 2–11 times as long as 0 |
+| **Thickness** (Shared matrix) | Thicker → the waves are propagated over a longer distance → longer |
 | **Angular resolution** | Finer → more accurate but cost scales as N² |
 | **Image pixels (Size)** | <!-- 261105Cl コードから起こした修正。別担当がコードと再照合済み (誤りは訂正) (根拠: BetheMethod.cs:RunSTEM) --> Only the final real-space synthesis (pixels × number of $Q$ vectors); Stages 1–4 do not depend on it |
 

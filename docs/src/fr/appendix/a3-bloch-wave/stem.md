@@ -74,7 +74,7 @@ ReciPro reconstruit donc les images élastique, TDS et STEM-EDX à partir de la 
 
 $$\mathsf S(t)=\exp(2\pi i\,\mathsf A\,t)=\mathsf C\,\mathrm{diag}\!\left(e^{2\pi i\gamma_j t}\right)\mathsf C^{-1}$$
 
-La solution pour l'onde incidente $\boldsymbol\kappa+\mathbf g_0$ est la colonne $\mathbf g_0$ de $\mathsf S$. Une seule décomposition en valeurs propres donne donc les solutions pour toutes les directions d'incidence qui diffèrent d'un vecteur du réseau réciproque. Pour la sonde entière, la matrice de structure et la matrice de diffusion sont diagonales par blocs, avec un bloc pour chaque $\boldsymbol\kappa$. Les rotations et les miroirs de l'axe de zone relient certains de ces blocs entre eux et réduisent encore le nombre de blocs à résoudre.
+La solution pour l'onde incidente $\boldsymbol\kappa+\mathbf g_0$ est la colonne $\mathbf g_0$ de $\mathsf S$. Une seule matrice de diffusion donne donc les solutions pour toutes les directions d'incidence qui diffèrent d'un vecteur du réseau réciproque. Pour la sonde entière, la matrice de structure et la matrice de diffusion sont diagonales par blocs, avec un bloc pour chaque $\boldsymbol\kappa$. Les rotations et les miroirs de l'axe de zone relient certains de ces blocs entre eux et réduisent encore le nombre de blocs à résoudre.
 
 Soit $T_{\mathbf p,\mathbf K}(t)$ l'amplitude de vecteur d'onde transverse $\mathbf p$ à la face de sortie pour l'onde incidente $\mathbf K$. Avec $N_0$ directions d'incidence à l'intérieur du diaphragme, les coefficients de Fourier de l'image élastique, sans étalement du foyer, sont
 
@@ -84,13 +84,16 @@ où $P$ est l'ensemble des directions d'incidence à l'intérieur du diaphragme,
 
 Avec les zones de Laue d'ordre supérieur, chaque onde incidente est placée dans la zone d'ordre zéro de sa matrice, et les amplitudes qui atteignent le même $\mathbf p$ sont additionnées avec leurs phases suivant le faisceau. Des ondes calculées avec des matrices différentes peuvent alors aussi interférer, et l'expression ci-dessus inclut cette interférence. La grille doit en outre contenir les composantes transverses des réflexions de ces zones ; ReciPro l'affine donc si nécessaire. Pour les axes de zone où cela demanderait trop de directions, seul le potentiel projeté (0 couche HOLZ) est disponible.
 
-La partie TDS utilise les mêmes vecteurs propres. Pour chaque paire d'ondes qui interfèrent, le noyau du détecteur est évalué avec les deux vecteurs d'onde transverses, pour des atomes vibrant indépendamment (modèle d'Einstein), et l'intégrale sur la profondeur est analytique. Voir [plus bas](#local-nonlocal) la différence avec l'approximation locale.
+Pour cette méthode, ReciPro ne diagonalise pas $\mathsf A$. En dehors de la diagonale, un élément de $\mathsf A$ ne dépend que de la différence de deux vecteurs du réseau réciproque ; le produit de $\mathsf A$ par une colonne est donc une convolution, que les transformées de Fourier rapides (FFT) calculent rapidement. Avec des zones de Laue d'ordre supérieur, une convolution est effectuée pour chaque paire de zones. La colonne est propagée à travers l'épaisseur au moyen d'un développement de Tchebychev de l'exponentielle (Tal-Ezer et Kosloff, 1984). La matrice elle-même n'est jamais stockée. Dans nos essais, les images concordaient avec celles de la décomposition en valeurs propres à une différence relative de $10^{-7}$ près.
+
+La partie TDS utilise les mêmes ondes propagées. Pour chaque paire d'ondes qui interfèrent, le noyau du détecteur est évalué avec les deux vecteurs d'onde transverses, pour des atomes vibrant indépendamment (modèle d'Einstein), et les contributions sont intégrées sur la profondeur par la quadrature de Gauss–Legendre. Voir [plus bas](#local-nonlocal) la différence avec l'approximation locale.
 
 Des travaux antérieurs ont utilisé dans le même esprit la symétrie de translation des cristaux parfaits. Findlay et al. (2003) décrivent la diagonalisation par blocs de la matrice de structure pour une sonde convergente. Watanabe et al. (2004) limitent les ondes incidentes d'un calcul STEM à la première zone de Brillouin et utilisent aussi le groupe ponctuel bidimensionnel. Sinkler et Marks (2010) utilisent les colonnes non centrales de la matrice de diffusion pour la diffraction électronique en précession.
 
 - S. D. Findlay, L. J. Allen, M. P. Oxley, C. J. Rossouw, *Ultramicroscopy* **96** (2003) 65–81. [doi:10.1016/S0304-3991(02)00381-9](https://doi.org/10.1016/S0304-3991(02)00381-9)
 - K. Watanabe, E. Asano, T. Yamazaki, Y. Kikuchi, I. Hashimoto, *Ultramicroscopy* **102** (2004) 13–21. [doi:10.1016/j.ultramic.2004.08.001](https://doi.org/10.1016/j.ultramic.2004.08.001)
 - W. Sinkler, L. D. Marks, *Z. Kristallogr.* **225** (2010) 47–55. [doi:10.1524/zkri.2010.1199](https://doi.org/10.1524/zkri.2010.1199)
+- H. Tal-Ezer, R. Kosloff, *J. Chem. Phys.* **81** (1984) 3967–3971. [doi:10.1063/1.448136](https://doi.org/10.1063/1.448136)
 
 ---
 

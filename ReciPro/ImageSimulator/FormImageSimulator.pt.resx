@@ -1044,19 +1044,19 @@ Por direção: resolve uma matriz para cada direção incidente com o número de
   </data>
   <data name="numericBoxStemElasticLimit.ToolTip" xml:space="preserve">
     <value>Maior ângulo de espalhamento elástico incluído no cálculo. Só para “Matriz comum”. É independente do ângulo externo do detector.
-Faz o papel do número de ondas difratadas de “Por direção”: um ângulo maior põe mais feixes em cada matriz. A dimensão das matrizes cresce com o quadrado do ângulo, e o tempo aproximadamente com a sexta potência.
+Faz o papel do número de ondas difratadas de “Por direção”: um ângulo maior põe mais feixes em cada matriz. A dimensão das matrizes cresce com o quadrado do ângulo; o tempo de cálculo e a memória também aumentam.
 Auto: cerca de 75 mrad a 200 kV com um semiângulo de convergência de 25 mrad (pelo menos 30 nm⁻¹, e pelo menos 20 nm⁻¹ além da borda da sonda); mais quando um anel HOLZ o exige.
 O espalhamento elástico além deste ângulo não está na imagem. O espalhamento difuso térmico é calculado em todo o detector.</value>
   </data>
   <data name="checkBoxStemElasticLimitAuto.ToolTip" xml:space="preserve">
     <value>Maior ângulo de espalhamento elástico incluído no cálculo. Só para “Matriz comum”. É independente do ângulo externo do detector.
-Faz o papel do número de ondas difratadas de “Por direção”: um ângulo maior põe mais feixes em cada matriz. A dimensão das matrizes cresce com o quadrado do ângulo, e o tempo aproximadamente com a sexta potência.
+Faz o papel do número de ondas difratadas de “Por direção”: um ângulo maior põe mais feixes em cada matriz. A dimensão das matrizes cresce com o quadrado do ângulo; o tempo de cálculo e a memória também aumentam.
 Auto: cerca de 75 mrad a 200 kV com um semiângulo de convergência de 25 mrad (pelo menos 30 nm⁻¹, e pelo menos 20 nm⁻¹ além da borda da sonda); mais quando um anel HOLZ o exige.
 O espalhamento elástico além deste ângulo não está na imagem. O espalhamento difuso térmico é calculado em todo o detector.</value>
   </data>
   <data name="numericBoxStemElasticLimit.ToolTip1" xml:space="preserve">
     <value>Maior ângulo de espalhamento elástico incluído no cálculo. Só para “Matriz comum”. É independente do ângulo externo do detector.
-Faz o papel do número de ondas difratadas de “Por direção”: um ângulo maior põe mais feixes em cada matriz. A dimensão das matrizes cresce com o quadrado do ângulo, e o tempo aproximadamente com a sexta potência.
+Faz o papel do número de ondas difratadas de “Por direção”: um ângulo maior põe mais feixes em cada matriz. A dimensão das matrizes cresce com o quadrado do ângulo; o tempo de cálculo e a memória também aumentam.
 Auto: cerca de 75 mrad a 200 kV com um semiângulo de convergência de 25 mrad (pelo menos 30 nm⁻¹, e pelo menos 20 nm⁻¹ além da borda da sonda); mais quando um anel HOLZ o exige.
 O espalhamento elástico além deste ângulo não está na imagem. O espalhamento difuso térmico é calculado em todo o detector.</value>
   </data>

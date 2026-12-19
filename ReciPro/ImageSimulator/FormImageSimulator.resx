@@ -9061,13 +9061,13 @@ transfer function) and image contrast.</value>
   </data>
   <data name="numericBoxStemElasticLimit.ToolTip" xml:space="preserve">
     <value>Largest elastic scattering angle included in the calculation. Shared matrix only. It is separate from the outer angle of the detector.
-It plays the part that the number of diffracted waves has in Per direction: a larger angle puts more beams into each matrix. The dimension of the matrices grows as the square of the angle, and the time as about the sixth power.
+It plays the part that the number of diffracted waves has in Per direction: a larger angle puts more beams into each matrix. The dimension of the matrices grows as the square of the angle, and the calculation needs more time and memory.
 Auto: about 75 mrad at 200 kV with a 25 mrad probe (at least 30 nm⁻¹, and at least 20 nm⁻¹ beyond the edge of the probe); wider when a HOLZ ring needs it.
 Elastic scattering beyond this angle is not in the image. Thermal diffuse scattering is calculated over the whole detector.</value>
   </data>
   <data name="checkBoxStemElasticLimitAuto.ToolTip" xml:space="preserve">
     <value>Largest elastic scattering angle included in the calculation. Shared matrix only. It is separate from the outer angle of the detector.
-It plays the part that the number of diffracted waves has in Per direction: a larger angle puts more beams into each matrix. The dimension of the matrices grows as the square of the angle, and the time as about the sixth power.
+It plays the part that the number of diffracted waves has in Per direction: a larger angle puts more beams into each matrix. The dimension of the matrices grows as the square of the angle, and the calculation needs more time and memory.
 Auto: about 75 mrad at 200 kV with a 25 mrad probe (at least 30 nm⁻¹, and at least 20 nm⁻¹ beyond the edge of the probe); wider when a HOLZ ring needs it.
 Elastic scattering beyond this angle is not in the image. Thermal diffuse scattering is calculated over the whole detector.</value>
   </data>

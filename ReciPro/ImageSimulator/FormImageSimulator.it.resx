@@ -1026,19 +1026,19 @@ Per direzione: risolve una matrice per ogni direzione incidente con il numero di
   </data>
   <data name="numericBoxStemElasticLimit.ToolTip" xml:space="preserve">
     <value>Massimo angolo di diffusione elastica incluso nel calcolo. Solo per «Matrice comune». È indipendente dall'angolo esterno del rivelatore.
-Svolge il ruolo del numero di onde diffratte di «Per direzione»: un angolo maggiore mette più fasci in ogni matrice. La dimensione delle matrici cresce con il quadrato dell'angolo, il tempo all'incirca con la sesta potenza.
+Svolge il ruolo del numero di onde diffratte di «Per direzione»: un angolo maggiore mette più fasci in ogni matrice. La dimensione delle matrici cresce con il quadrato dell'angolo; aumentano anche il tempo di calcolo e la memoria.
 Auto: circa 75 mrad a 200 kV con un semiangolo di convergenza di 25 mrad (almeno 30 nm⁻¹, e almeno 20 nm⁻¹ oltre il bordo della sonda); di più quando un anello HOLZ lo richiede.
 La diffusione elastica oltre questo angolo non è nell'immagine. La diffusione diffusa termica è calcolata su tutto il rivelatore.</value>
   </data>
   <data name="checkBoxStemElasticLimitAuto.ToolTip" xml:space="preserve">
     <value>Massimo angolo di diffusione elastica incluso nel calcolo. Solo per «Matrice comune». È indipendente dall'angolo esterno del rivelatore.
-Svolge il ruolo del numero di onde diffratte di «Per direzione»: un angolo maggiore mette più fasci in ogni matrice. La dimensione delle matrici cresce con il quadrato dell'angolo, il tempo all'incirca con la sesta potenza.
+Svolge il ruolo del numero di onde diffratte di «Per direzione»: un angolo maggiore mette più fasci in ogni matrice. La dimensione delle matrici cresce con il quadrato dell'angolo; aumentano anche il tempo di calcolo e la memoria.
 Auto: circa 75 mrad a 200 kV con un semiangolo di convergenza di 25 mrad (almeno 30 nm⁻¹, e almeno 20 nm⁻¹ oltre il bordo della sonda); di più quando un anello HOLZ lo richiede.
 La diffusione elastica oltre questo angolo non è nell'immagine. La diffusione diffusa termica è calcolata su tutto il rivelatore.</value>
   </data>
   <data name="numericBoxStemElasticLimit.ToolTip1" xml:space="preserve">
     <value>Massimo angolo di diffusione elastica incluso nel calcolo. Solo per «Matrice comune». È indipendente dall'angolo esterno del rivelatore.
-Svolge il ruolo del numero di onde diffratte di «Per direzione»: un angolo maggiore mette più fasci in ogni matrice. La dimensione delle matrici cresce con il quadrato dell'angolo, il tempo all'incirca con la sesta potenza.
+Svolge il ruolo del numero di onde diffratte di «Per direzione»: un angolo maggiore mette più fasci in ogni matrice. La dimensione delle matrici cresce con il quadrato dell'angolo; aumentano anche il tempo di calcolo e la memoria.
 Auto: circa 75 mrad a 200 kV con un semiangolo di convergenza di 25 mrad (almeno 30 nm⁻¹, e almeno 20 nm⁻¹ oltre il bordo della sonda); di più quando un anello HOLZ lo richiede.
 La diffusione elastica oltre questo angolo non è nell'immagine. La diffusione diffusa termica è calcolata su tutto il rivelatore.</value>
   </data>

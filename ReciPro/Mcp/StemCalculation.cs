@@ -42,25 +42,35 @@ internal static class StemCalculation
     public static readonly McpToolEntry SimulateStemTool = new(
         McpTools.MakeTool("simulate_stem", "Simulate STEM (BF, ABF, ADF)",
             // "Start a dynamical STEM image calculation (Bloch-wave method; elastic scattering plus thermal diffuse scattering (TDS), the same method and incident-direction grid as the ReciPro STEM window) " + // 261219Cl 変更前
-            "Start a dynamical STEM image calculation (elastic scattering plus thermal diffuse scattering (TDS), the same calculation as the ReciPro STEM window) " +
-            "for a crystal_id from resolve_crystal, with a bright-field (BF), annular bright-field (ABF) or annular dark-field (ADF: LAADF, HAADF) detector. " +
-            "detector names a preset: bf 0-5, abf 12-24, laadf 26-60, haadf 80-250 mrad (default haadf; the angles are fixed, chosen for convergence 25 mrad); or give detector_mrad [inner, outer] instead (not both). One detector per job. " +
+            // "Start a dynamical STEM image calculation (elastic scattering plus thermal diffuse scattering (TDS), the same calculation as the ReciPro STEM window) " +
+            // "for a crystal_id from resolve_crystal, with a bright-field (BF), annular bright-field (ABF) or annular dark-field (ADF: LAADF, HAADF) detector. " +
+            // "detector names a preset: bf 0-5, abf 12-24, laadf 26-60, haadf 80-250 mrad (default haadf; the angles are fixed, chosen for convergence 25 mrad); or give detector_mrad [inner, outer] instead (not both). One detector per job. " +
             // "Defaults are one versioned preset (stem-261218): convergence 25 mrad, an ideal corrected probe (Cs 0, defocus 0, no chromatic focus spread, point source), 80 beams, 20 nm, a 2 nm x 2 nm field at 0.01 nm per pixel. " + // 261219Cl 変更前
-            "Defaults are one versioned preset (stem-261219): convergence 25 mrad, an ideal corrected probe (Cs 0, defocus 0, no chromatic focus spread, point source), 20 nm, a 2 nm x 2 nm field at 0.01 nm per pixel. " +
+            // "Defaults are one versioned preset (stem-261219): convergence 25 mrad, an ideal corrected probe (Cs 0, defocus 0, no chromatic focus spread, point source), 20 nm, a 2 nm x 2 nm field at 0.01 nm per pixel. " +
             // 261219Cl 追加: 計算の方法 (codex2 a17 §9)
-            "method auto (default) uses the shared-matrix method whenever it applies: incident waves whose transverse wavevectors differ by a reciprocal-lattice vector are solved together with one matrix (the translational symmetry of the crystal makes the problem block-diagonal), so nothing is interpolated between incident directions. " +
-            "Its basis is controlled by elastic_limit_mrad and holz_layers; for quantitative work, check convergence with respect to these and angular_step_mrad. With automatic holz_layers it falls back to the projected potential when higher-order Laue zones cannot be included. " +
-            "When the shared-matrix method itself is unavailable (for example anisotropic displacement parameters, or matrices that would be too large), auto uses the per-direction method, which solves a matrix for each incident direction with the given number of beams and interpolates the amplitudes between directions; notes[] says so with the reason. " +
-            "thickness_nm and defocus_nm are each one value or {start, stop, step} (up to 21 points each, 64 images in all), so a thickness-defocus map is one call; defocus < 0 is underfocus. " +
-            "Chromatic focus spread needs both cc_mm and energy_spread_ev. " +
-            "The image is periodic; its center is the center of the unit cell projected along the zone axis; +Y is the normal of up_hkl. " +
-            "Intensity is the fraction of incident electrons that reach the detector (1 = every electron); vacuum_fraction is the same quantity without a specimen (the bright-field background). " +
-            "TDS is a large part of the dark-field signal and needs displacement parameters: with a detector outside the probe cone (laadf and haadf at convergence 25 mrad), a record without them is refused (MISSING_ADP); with a detector that reaches into the probe cone (bf, abf) it is computed as a static lattice, with a note. " +
+            // "method auto (default) uses the shared-matrix method whenever it applies: incident waves whose transverse wavevectors differ by a reciprocal-lattice vector are solved together with one matrix (the translational symmetry of the crystal makes the problem block-diagonal), so nothing is interpolated between incident directions. " +
+            // "Its basis is controlled by elastic_limit_mrad and holz_layers; for quantitative work, check convergence with respect to these and angular_step_mrad. With automatic holz_layers it falls back to the projected potential when higher-order Laue zones cannot be included. " +
+            // "When the shared-matrix method itself is unavailable (for example anisotropic displacement parameters, or matrices that would be too large), auto uses the per-direction method, which solves a matrix for each incident direction with the given number of beams and interpolates the amplitudes between directions; notes[] says so with the reason. " +
+            // "thickness_nm and defocus_nm are each one value or {start, stop, step} (up to 21 points each, 64 images in all), so a thickness-defocus map is one call; defocus < 0 is underfocus. " +
+            // "Chromatic focus spread needs both cc_mm and energy_spread_ev. " +
+            // "The image is periodic; its center is the center of the unit cell projected along the zone axis; +Y is the normal of up_hkl. " +
+            // "Intensity is the fraction of incident electrons that reach the detector (1 = every electron); vacuum_fraction is the same quantity without a specimen (the bright-field background). " +
+            // "TDS is a large part of the dark-field signal and needs displacement parameters: with a detector outside the probe cone (laadf and haadf at convergence 25 mrad), a record without them is refused (MISSING_ADP); with a detector that reaches into the probe cone (bf, abf) it is computed as a static lattice, with a note. " +
             // "At low angles (BF, ABF) the TDS part is an approximation and 80 beams is for a first look: raise beams (300 or more) until the result stops changing. " + // 261219Cl 変更前
             // "At low angles (BF, ABF) the TDS part is an approximation and 80 beams is for a first look: raise beams step by step (several hundred or more) until the result stops changing; for thick specimens the BF and ABF mean intensity can keep changing over that range. " + // 261219Cl 変更 (codex2 a7 §6-1): 300 本を精度の保証と読ませない // 261219Cl 変更前
-            "The TDS model omits diffraction after diffuse scattering, which can affect the distribution of intensity between detector angles; it can substantially underestimate the diffuse contribution in a narrow bright-field detector. " + // 261219Cl 追加 (codex2 a9 §5-2、xq の凍結フォノンとの比べ)
-            "With the per-direction method, 80 beams is for a first look: raise beams step by step (several hundred or more) until the result stops changing; for thick specimens the BF and ABF mean intensity can keep changing over that range. " + // 261219Cl 変更: 入射方向別の方法だけの話に
-            "With a narrow bright-field or annular detector, the intensity can depend on how many incident directions fall near the detector edge; for quantitative work, change angular_step_mrad and check both vacuum_fraction and the image. " + // 261219Cl 追加 (codex2 a11 §8-5): 検出器の縁の量子化 (BF 0-5 mrad、Δ 0.58 mrad で真空 +1.8 %・像 5〜7 %)
+            // "The TDS model omits diffraction after diffuse scattering, which can affect the distribution of intensity between detector angles; it can substantially underestimate the diffuse contribution in a narrow bright-field detector. " + // 261219Cl 追加 (codex2 a9 §5-2、xq の凍結フォノンとの比べ)
+            // "With the per-direction method, 80 beams is for a first look: raise beams step by step (several hundred or more) until the result stops changing; for thick specimens the BF and ABF mean intensity can keep changing over that range. " + // 261219Cl 変更: 入射方向別の方法だけの話に
+            // "With a narrow bright-field or annular detector, the intensity can depend on how many incident directions fall near the detector edge; for quantitative work, change angular_step_mrad and check both vacuum_fraction and the image. " + // 261219Cl 追加 (codex2 a11 §8-5): 検出器の縁の量子化 (BF 0-5 mrad、Δ 0.58 mrad で真空 +1.8 %・像 5〜7 %)
+            // 261219Cl 変更 (codex2 a26 §A-3 ③): 公開の前に短くした。細かい既定・単位・方法の選び方は引数の説明に、実際に使った条件は要約と notes に置く
+            "Start a dynamical STEM image simulation (the same calculation as the ReciPro STEM window) for a crystal_id from resolve_crystal, with one bright-field (BF), annular bright-field (ABF) or annular dark-field (LAADF, HAADF) detector, or a custom angular range. " +
+            "detector names a preset (the angles are fixed, chosen for convergence 25 mrad); detector_mrad gives the range instead (not both). One detector per job. " +
+            "Omitted arguments take one versioned preset (stem-261219): HAADF, 200 kV, convergence 25 mrad, an ideal corrected probe, thickness 20 nm, a 2 nm x 2 nm field. " +
+            "thickness_nm and defocus_nm are each one value or {start, stop, step}, so a thickness-defocus map is one call (up to 21 points each, 64 images in all). " +
+            "Keep method auto unless the user asks for a particular method. For quantitative work, check convergence: repeat with a smaller angular_step_mrad and a larger elastic_limit_mrad (beams for method per_direction). " +
+            "Intensity is the fraction of incident electrons that reach the detector (1 = every electron); the elastic and thermal diffuse scattering (TDS) parts are also given separately, and vacuum_fraction is the same quantity without a specimen. " +
+            "TDS needs atomic displacement parameters: with a detector outside the probe cone (laadf and haadf at convergence 25 mrad) a record without them is refused (MISSING_ADP); with bf or abf it is computed as a static lattice, with a note. " +
+            "The TDS model omits diffraction after diffuse scattering, so it can underestimate the diffuse part in a narrow bright-field detector. " +
+            "The image is periodic; its center is the center of the unit cell projected along the zone axis; +Y is the normal of up_hkl. " +
             "Returns a job_id at once: poll job_status, then call job_result. Pass notes[] on to the user.",
             """
             {
@@ -78,13 +88,13 @@ internal static class StemCalculation
                 "detector_mrad": { "type": "array", "items": { "type": "number", "minimum": 0, "maximum": 1000 }, "minItems": 2, "maxItems": 2,
                                    "description": "Inner and outer semi-angles of the detector (mrad), instead of detector; inner 0 is a disc (bright field)." },
                 "angular_step_mrad": { "type": "number", "exclusiveMinimum": 0, "maximum": 10, "default": 0.4,
-                                       "description": "Largest step between incident directions in the probe cone (mrad). The shared-matrix method uses a grid aligned with the reciprocal lattice with at most this step; the per-direction method a square grid of ceil(2 x 1.05 x convergence / step) points across (at most 400)." },
+                                       "description": "Largest step between incident directions in the probe cone (mrad); at most 400 steps across the cone (2 x 1.05 x convergence / step). The shared-matrix method uses a grid aligned with the reciprocal lattice, so its step can be smaller than this (angular_step_mrad_used in the result). The intensity of a narrow detector can depend on how many directions fall near its edge." },
                 "method": { "type": "string", "enum": ["auto", "shared_matrix", "per_direction"], "default": "auto",
-                            "description": "Calculation method. auto: shared_matrix when it applies, else per_direction (notes[] gives the reason). shared_matrix: refuse if it does not apply." },
+                            "description": "Calculation method. shared_matrix: incident waves whose transverse wavevectors differ by a reciprocal-lattice vector share one scattering matrix, so nothing is interpolated between directions; refused when it does not apply (for example anisotropic displacement parameters). per_direction: one matrix for each incident direction with the given number of beams, and the amplitudes are interpolated between directions. auto: shared_matrix when it applies, else per_direction (notes[] gives the reason)." },
                 "holz_layers": { "type": "integer", "minimum": 0, "maximum": 3, "description": "Shared-matrix method: highest order of Laue zones included. Omit for automatic selection: normally 0 (projected potential); 1 is attempted when the estimated thermal damping of the first-order Laue zone ring is weak. Higher orders take much longer. The result reports the order used." },
                 "elastic_limit_mrad": { "type": "number", "exclusiveMinimum": 0, "maximum": 250,
-                                        "description": "Shared-matrix method: largest elastic scattering angle included (mrad), at least convergence_mrad; it is independent of the outer angle of the detector. Omitted: chosen automatically (about 75 mrad at 200 kV and 25 mrad convergence; wider when a first-order Laue zone ring has to be included). It sets the number of beams in each matrix, as beams does for the per-direction method. Raise it to include elastic scattering in a HAADF ring; the time grows as about the sixth power. TDS always covers the whole detector." },
-                "beams": { "type": "integer", "minimum": 8, "maximum": 1000, "default": 80, "description": "Per-direction method only: number of Bloch waves (beams) in the basis." },
+                                        "description": "Shared-matrix method: largest elastic scattering angle included (mrad), at least convergence_mrad; it is independent of the outer angle of the detector. Omitted: chosen automatically (about 75 mrad at 200 kV and 25 mrad convergence; wider when a first-order Laue zone ring has to be included). A larger limit includes more beams, so it takes more time and memory; raise it to include elastic scattering in a HAADF ring. TDS always covers the whole detector." },
+                "beams": { "type": "integer", "minimum": 8, "maximum": 1000, "default": 80, "description": "Per-direction method only: number of beams (Bloch waves) in the matrix. 80 is for a first look; raise it step by step (several hundred or more) until the result stops changing." },
                 "thickness_nm": {
                   "oneOf": [
                     { "type": "number", "exclusiveMinimum": 0, "maximum": 1000 },
@@ -411,8 +421,9 @@ internal static class StemCalculation
             thicknesses, defocuses, pixels, pixel, cs, cc, spread, delta, source, staticLattice, args.ToJson(), options, cosetNotes, conventionalNotes); // 261219Cl 変更
         // var job = McpJobs.Start("simulate_haadf", crystal, (job, ct) => Run(request, notes, job, ct), request.RawArguments); // 261218Cl 変更前
         var job = McpJobs.Start("simulate_stem", crystal, (job, ct) => Run(request, notes, job, ct), request.RawArguments);
-        var o = new JsonObject { ["job_id"] = job.Id, ["state"] = job.State, ["detector"] = label, ["probe_grid_across"] = division, ["image_pixels"] = new JsonArray(pixels, pixels),
+        var o = new JsonObject { ["job_id"] = job.Id, ["state"] = job.State, ["detector"] = label, ["image_pixels"] = new JsonArray(pixels, pixels), // 261219Cl 変更 (codex2 a26 §A-3 ②): probe_grid_across (入射方向別の正方格子の分割) は下へ
             ["thickness_points"] = thicknesses.Length, ["defocus_points"] = defocuses.Length, ["method"] = forecast.Method == StemMethod.Coset ? "shared_matrix" : "per_direction" }; // 261219Cl 追加: method
+        if (forecast.Method == StemMethod.Conventional) o["probe_grid_across"] = division; // 261219Cl 変更: 行列共有の格子は逆格子に合わせるので、この分割は使わない
         // return McpJobs.Started(job, o, $"Started job {job.Id} (HAADF-STEM, {pixels} x {pixels} pixels, {thicknesses.Length} thickness point(s)). This may take minutes. Poll job_status, then call job_result."); // 261218Cl 変更前
         return McpJobs.Started(job, o, $"Started job {job.Id} ({label}, {pixels} x {pixels} pixels, {thicknesses.Length} thickness and {defocuses.Length} defocus point(s)). This may take minutes. Poll job_status, then call job_result.");
     }
@@ -447,7 +458,7 @@ internal static class StemCalculation
                 StemStage.ElasticQ => "elastic image",
                 StemStage.PotentialMatrix => "absorptive potentials",
                 StemStage.InelasticQ => "thermal diffuse scattering",
-                StemStage.CosetMatrix => "scattering matrices (elastic and thermal diffuse)", // 261219Cl 追加
+                StemStage.CosetMatrix => "propagation of the incident waves (elastic and thermal diffuse)", // 261219Cl 変更: FFT の伝播に (行列を作らない)
                 _ => p.Stage.ToString(),
             };
             job.Progress(stage, (int)Math.Round(Math.Clamp(p.Fraction, 0, 1) * 1000), 1000);
@@ -485,11 +496,11 @@ internal static class StemCalculation
             string lim = (coset.ElasticMaxAngle * 1e3).ToString("0.#", CultureInfo.InvariantCulture), inner = (coset.DetectorInner * 1e3).ToString("0.#", CultureInfo.InvariantCulture);
             notes.Add(coset.DetectorInner > coset.ElasticMaxAngle
                 ? new McpNote("ELASTIC_ANGLE_LIMIT",
-                    $"The elastic scattering limit is {lim} mrad, below the inner angle of the detector ({inner} mrad). The calculated image therefore contains only the modeled thermal diffuse scattering; elastic scattering into this detector is omitted, and tds_fraction = 1 is not evidence that the real signal is all diffuse. Raise elastic_limit_mrad to include the elastic part; to include the first-order Laue zone ring as well, use holz_layers of at least 1.",
-                    $"弾性散乱の計算上限は {lim} mrad で、検出器の内角 {inner} mrad より小さいため、この像は計算した熱散漫散乱 (TDS) の成分だけからなります。検出器に入る弾性散乱は省かれています。tds_fraction = 1 は、実際の信号がすべて散漫散乱である証拠ではありません。弾性成分を含めるには elastic_limit_mrad を大きくしてください。第 1 ラウエ帯の環も含めるには holz_layers を 1 以上にしてください。", "/elastic_limit_mrad")
+                    $"The elastic scattering limit is {lim} mrad, below the inner angle of the detector ({inner} mrad). The calculated image therefore contains only the modeled thermal diffuse scattering; elastic scattering into this detector is omitted, and tds_fraction = 1 is not evidence that the real signal is all diffuse. Raise elastic_limit_mrad to include the elastic part.", // 261219Cl 変更: holz_layers の案内は PROJECTED_POTENTIAL・FOLZ_NOT_INCLUDED に任せる
+                    $"弾性散乱の計算上限は {lim} mrad で、検出器の内角 {inner} mrad より小さいため、この像は計算した熱散漫散乱 (TDS) の成分だけからなります。検出器に入る弾性散乱は省かれています。tds_fraction = 1 は、実際の信号がすべて散漫散乱である証拠ではありません。弾性成分を含めるには elastic_limit_mrad を大きくしてください。", "/elastic_limit_mrad")
                 : new McpNote("ELASTIC_ANGLE_LIMIT",
-                    $"Elastic scattering is included up to {lim} mrad, so the elastic signal on the part of this detector beyond it is missing{(coset.HasTds ? "; thermal diffuse scattering covers the whole detector" : "")}. Raise elastic_limit_mrad to include it; to include the first-order Laue zone ring as well, use holz_layers of at least 1.",
-                    $"弾性散乱は {lim} mrad までを計算しているので、この検出器のうち、その外の部分に入る弾性の信号が欠けています{(coset.HasTds ? " (熱散漫散乱は検出器の全体で計算しています)" : "")}。含めるには elastic_limit_mrad を大きくしてください。第 1 ラウエ帯の環も含めるには holz_layers を 1 以上にしてください。", "/elastic_limit_mrad"));
+                    $"Elastic scattering is included up to {lim} mrad, so the elastic signal on the part of this detector beyond it is missing{(coset.HasTds ? "; thermal diffuse scattering covers the whole detector" : "")}. Raise elastic_limit_mrad to include it.",
+                    $"弾性散乱は {lim} mrad までを計算しているので、この検出器のうち、その外の部分に入る弾性の信号が欠けています{(coset.HasTds ? " (熱散漫散乱は検出器の全体で計算しています)" : "")}。含めるには elastic_limit_mrad を大きくしてください。", "/elastic_limit_mrad"));
         }
         if (coset != null && !double.IsNaN(coset.MissingFolzAngle))
         {
@@ -506,8 +517,8 @@ internal static class StemCalculation
         }
         else if (coset is { HolzLayers: 0 }) // 261219Cl 変更 (codex2 a18 §C-6 ④): 0 を指定したときも同じ注意。比べの数値は説明書に置く
             notes.Add(new McpNote("PROJECTED_POTENTIAL",
-                "The calculation used the projected potential (holz_layers 0). Omitting higher-order Laue zones can affect image contrast and mean intensity; in particular, high-angle dark-field intensities can be several percent higher than in calculations that include the first-order Laue zone. For quantitative work, compare with holz_layers 1 where feasible, using a sufficiently large elastic_limit_mrad.",
-                "投影ポテンシャル (holz_layers 0) で計算しました。高次ラウエ帯を省くと、像のコントラストや平均強度が変わることがあります。特に高角の暗視野では、第 1 ラウエ帯を含めた計算より平均強度が数 % 高くなる場合があります。定量的に比べるときは、可能であれば elastic_limit_mrad を十分に大きくし、holz_layers 1 の結果と比べてください。", "/holz_layers"));
+                "The projected potential was used (holz_layers 0), without higher-order Laue zones. This can change the contrast, and the mean intensity by several percent (often higher in high-angle dark field). For quantitative work, compare with holz_layers 1 and an elastic_limit_mrad that contains the first-order Laue zone ring.",
+                "投影ポテンシャルで計算し (holz_layers 0)、高次ラウエ帯は含めていません。像のコントラストが変わったり、平均強度が数 % 変わったり (高角の暗視野では高めに出やすい) することがあります。定量的に比べるときは、holz_layers を 1、elastic_limit_mrad を第 1 ラウエ帯の環より大きくした結果と比べてください。", "/holz_layers")); // 261219Cl 変更: 短く
 
         // int nT = q.Thicknesses.Length, n = q.ImagePixels; // 261218Cl 変更前
         // double[] plane(StemImageStack s, int t) => s.Planes[t][0];
@@ -656,6 +667,7 @@ internal static class StemCalculation
                 : "Interpolation residuals of the incident-direction grid (relative), and the most negative pixels before the source blur and before negatives were set to 0. Large residuals suggest a too coarse angular_step_mrad. Negative elastic pixels call for checking convergence (beams, angular_step_mrad); negative TDS pixels at low angles can come from the approximation of the detection process and may not go away with more beams or a finer step (see negative_pixels).", // 261218Cl 変更 (codex2 a5 §6-2)
         };
         JsonArray nums(double[] xs) => new([.. xs.Select(x => (JsonNode)(x + 0.0))]);
+        var methodRequested = q.Options.Method switch { StemMethod.Coset => "shared_matrix", StemMethod.Conventional => "per_direction", _ => "auto" }; // 261219Cl 追加
         var summary = new JsonObject
         {
             ["crystal_id"] = q.Crystal.CrystalId,
@@ -694,18 +706,19 @@ internal static class StemCalculation
             ["reference_quality"] = quality(), // 261218Cl 追加
             // ["beams_requested"] = q.Beams, ["beams_used"] = b?.BeamCount, // 261219Cl 変更前 (2 行)
             // ["basis"] = b?.ShortText,
-            ["method"] = coset != null ? "shared_matrix" : "per_direction", ["method_reason"] = r.MethodReason == "" ? null : r.MethodReason, // 261219Cl 追加
-            ["beams_requested"] = coset != null ? null : q.Beams, ["beams_used"] = coset?.MatrixMax ?? b?.BeamCount,
+            // 261219Cl 変更 (codex2 a26 §A-3 ②): 公開の前に意味を 1 つに。method = 使った方法、method_requested = 指定、beams_* は入射方向別だけ、matri* は行列共有だけ (もう一方は null)。manifest の effective も同じ鍵
+            ["method"] = coset != null ? "shared_matrix" : "per_direction", ["method_requested"] = methodRequested, ["method_reason"] = r.MethodReason == "" ? null : r.MethodReason,
+            ["beams_requested"] = coset != null ? null : q.Beams, ["beams_used"] = b?.BeamCount,
             ["matrices_solved"] = coset?.EigenCount, ["matrix_dimension_min"] = coset?.MatrixMin, ["matrix_dimension_max"] = coset?.MatrixMax, // 261219Cl 追加 (codex2 a20 §4-2): 行列の個数と次元 (次元 = 1 つの行列に入るビームの数)
             ["basis"] = coset?.ShortText ?? b?.ShortText,
-            ["holz_layers"] = coset?.HolzLayers, ["elastic_limit_mrad"] = coset != null ? Math.Round(coset.ElasticMaxAngle * 1e3, 2) : null, ["angular_step_mrad_used"] = coset != null ? Math.Round(coset.AngularStep * 1e3, 4) : null,
+            ["holz_layers"] = coset?.HolzLayers, ["elastic_limit_mrad"] = coset != null ? Math.Round(coset.ElasticMaxAngle * 1e3, 2) : null, ["angular_step_mrad"] = q.StepMrad, ["angular_step_mrad_used"] = coset != null ? Math.Round(coset.AngularStep * 1e3, 4) : null,
             ["incident_directions_used"] = r.IncidentDirectionCount,
             ["symmetry_used"] = string.IsNullOrEmpty(r.SymmetryDetail) ? null : r.SymmetryDetail,
             ["elapsed_s"] = Math.Round(seconds, 2),
         };
         // summary["text"] = $"HAADF-STEM of {name} ... // 261218Cl 変更前
         summary["text"] = $"{q.Label} of {name} ({q.Crystal.RecordKey}) along {zoneText}" + (q.ZoneInput.Length == 4 ? $" (= [{q.Axis.U} {q.Axis.V} {q.Axis.W}])" : "")
-            + $", {q.VoltageKv.ToString(inv)} kV, convergence {q.ConvergenceMrad.ToString(inv)} mrad, detector {q.InnerMrad.ToString(inv)}–{q.OuterMrad.ToString(inv)} mrad ({q.Relation} the probe cone), " + (coset != null ? $"shared-matrix method ({coset.EigenCount} matrices solved, up to {coset.MatrixMax} beams each), " : $"per-direction method with {b?.BeamCount} beams, ") // 261219Cl 変更: 方法
+            + $", {q.VoltageKv.ToString(inv)} kV, convergence {q.ConvergenceMrad.ToString(inv)} mrad, detector {q.InnerMrad.ToString(inv)}–{q.OuterMrad.ToString(inv)} mrad ({q.Relation} the probe cone), " + (coset != null ? $"shared-matrix method ({coset.EigenCount} matrices, up to {coset.MatrixMax} beams each), " : $"per-direction method with {b?.BeamCount} beams, ") // 261219Cl 変更: 方法
             + (q.CsMm != 0 ? $"Cs {q.CsMm.ToString(inv)} mm, " : "")
             + (q.DeltaNm > 0 ? $"Cc {q.CcMm.ToString(inv)} mm with an energy spread of {q.EnergySpreadEv.ToString(inv)} eV (FWHM), i.e. a focus spread σ of {q.DeltaNm.ToString("0.###", inv)} nm, " : "")
             + (q.SourceFwhmNm > 0 ? $"source size {q.SourceFwhmNm.ToString(inv)} nm (FWHM), " : "")
@@ -750,7 +763,10 @@ internal static class StemCalculation
                 // ["incident_direction_grid"] = $"{div} x {div} square grid of tilts out to 1.05 x the convergence semi-angle (the ReciPro STEM window's grid)", // 261219Cl 変更前
                 ["incident_direction_grid"] = coset != null ? $"lattice-aligned grid inside the probe cone, step {(coset.AngularStep * 1e3).ToString("0.####", inv)} mrad, {coset.IncidentCount} directions"
                     : $"{div} x {div} square grid of tilts out to 1.05 x the convergence semi-angle (the ReciPro STEM window's grid)",
-                ["stem_method"] = coset != null ? "shared_matrix" : "per_direction", ["method_requested"] = q.Options.Method switch { StemMethod.Coset => "shared_matrix", StemMethod.Conventional => "per_direction", _ => "auto" }, ["method_reason"] = r.MethodReason == "" ? null : r.MethodReason, // 261219Cl 追加
+                // ["stem_method"] = ..., // 261219Cl 変更前: 鍵の名前を要約・引数と同じ method に
+                ["method"] = coset != null ? "shared_matrix" : "per_direction", ["method_requested"] = methodRequested, ["method_reason"] = r.MethodReason == "" ? null : r.MethodReason, // 261219Cl 追加
+                ["angular_step_mrad_used"] = coset != null ? coset.AngularStep * 1e3 : null, // 261219Cl 追加
+                ["matrices_solved"] = coset?.EigenCount, ["matrix_dimension_min"] = coset?.MatrixMin, ["matrix_dimension_max"] = coset?.MatrixMax, // 261219Cl 追加
                 ["holz_layers"] = coset?.HolzLayers, ["elastic_limit_mrad"] = coset != null ? coset.ElasticMaxAngle * 1e3 : null, // 261219Cl 追加
                 // ["defocus_nm"] = q.DefocusNm, ["cs_mm"] = q.CsMm, ["chromatic_delta_nm"] = 0, ["source_fwhm_nm"] = q.SourceFwhmNm, // 261218Cl 変更前
                 ["defocus_nm"] = nums(q.Defocuses), ["cs_mm"] = q.CsMm, ["cc_mm"] = q.CcMm, ["energy_spread_ev_fwhm"] = q.EnergySpreadEv, ["chromatic_delta_nm"] = q.DeltaNm,
@@ -766,7 +782,7 @@ internal static class StemCalculation
                 ["calculation"] = new JsonObject
                 {
                     // ["method"] = "Bloch wave (BetheMethod.RunSTEM): elastic image plus thermal diffuse scattering (TDS) from the absorptive potential, integrated over the detector", // 261219Cl 変更前
-                    ["method"] = coset != null ? "Scattering matrices shared by incident directions (BetheMethod.RunSTEM, StemMethod.Coset): elastic image plus single thermal diffuse scattering (TDS), integrated over the detector"
+                    ["method"] = coset != null ? "Scattering matrices shared by incident directions, propagated with FFTs (BetheMethod.RunSTEM, StemMethod.Coset): elastic image plus single thermal diffuse scattering (TDS), integrated over the detector"
                         : "Bloch wave (BetheMethod.RunSTEM): elastic image plus thermal diffuse scattering (TDS) from the absorptive potential, integrated over the detector",
                     ["threads"] = threads,
                     // ["holz_both_sides"] = holzBothSides, ["tds_kernel"] = tdsKernel == StemTdsKernel.Midpoint ? "midpoint" : "local", // 261211Cl 追加 (codex 査読 r_usability) // 261219Cl 変更前
@@ -786,7 +802,7 @@ internal static class StemCalculation
                     ["incident_directions_used"] = r.IncidentDirectionCount,
                     ["holz_layers_automatic"] = coset?.AutoHolzLayers, ["holz_layers_reason"] = string.IsNullOrEmpty(coset?.HolzReason) ? null : coset.HolzReason, // 261219Cl 追加 (codex2 a18 §C-2)
                     ["first_order_ring_mrad"] = coset != null ? finite(coset.FolzAngle * 1e3) : null, ["first_order_ring_damping"] = coset != null ? finite(coset.FolzDamping) : null,
-                    ["zone_axis_symmetry"] = coset != null ? $"{coset.SymmetryOrder} operations, {coset.EigenCount} matrices solved" : string.IsNullOrEmpty(r.SymmetryDetail) ? "not used" : r.SymmetryDetail,
+                    ["zone_axis_symmetry"] = coset != null ? $"{coset.SymmetryOrder} operations" : string.IsNullOrEmpty(r.SymmetryDetail) ? "not used" : r.SymmetryDetail,
                     ["path"] = r.PathDetail,
                     ["absorption_detail"] = string.IsNullOrEmpty(r.AbsorptionDetail) ? null : r.AbsorptionDetail,
                     // ["reference_quality"] = r.ReferenceQuality?.ToString(), // 261218Cl 変更前 (文字列)

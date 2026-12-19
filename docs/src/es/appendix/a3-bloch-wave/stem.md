@@ -74,7 +74,7 @@ Por ello ReciPro reconstruye las imágenes elástica, TDS y STEM-EDX a partir de
 
 $$\mathsf S(t)=\exp(2\pi i\,\mathsf A\,t)=\mathsf C\,\mathrm{diag}\!\left(e^{2\pi i\gamma_j t}\right)\mathsf C^{-1}$$
 
-La solución para la onda incidente $\boldsymbol\kappa+\mathbf g_0$ es la columna $\mathbf g_0$ de $\mathsf S$. Por tanto, una sola descomposición en valores propios da las soluciones para todas las direcciones de incidencia que difieren en un vector de la red recíproca. Para toda la sonda, la matriz de estructura y la matriz de dispersión son diagonales por bloques, con un bloque para cada $\boldsymbol\kappa$. Las rotaciones y los espejos del eje de zona relacionan algunos de los bloques entre sí y reducen aún más el número que hay que resolver.
+La solución para la onda incidente $\boldsymbol\kappa+\mathbf g_0$ es la columna $\mathbf g_0$ de $\mathsf S$. Por tanto, una sola matriz de dispersión da las soluciones para todas las direcciones de incidencia que difieren en un vector de la red recíproca. Para toda la sonda, la matriz de estructura y la matriz de dispersión son diagonales por bloques, con un bloque para cada $\boldsymbol\kappa$. Las rotaciones y los espejos del eje de zona relacionan algunos de los bloques entre sí y reducen aún más el número que hay que resolver.
 
 Sea $T_{\mathbf p,\mathbf K}(t)$ la amplitud con vector de onda transversal $\mathbf p$ en la superficie de salida para la onda incidente $\mathbf K$. Con $N_0$ direcciones de incidencia dentro del diafragma, los coeficientes de Fourier de la imagen elástica, sin dispersión del foco, son
 
@@ -84,13 +84,16 @@ donde $P$ es el conjunto de direcciones de incidencia dentro del diafragma, $L$ 
 
 Con zonas de Laue de orden superior, cada onda incidente se coloca en la zona de orden cero de su matriz, y las amplitudes que llegan al mismo $\mathbf p$ se suman con sus fases a lo largo del haz. Entonces también pueden interferir ondas calculadas con matrices distintas, y la expresión anterior incluye esta interferencia. La cuadrícula debe contener además las componentes transversales de las reflexiones de estas zonas, por lo que ReciPro la refina cuando es necesario. Para los ejes de zona en los que esto exigiría demasiadas direcciones, solo está disponible el potencial proyectado (0 capas HOLZ).
 
-La parte TDS usa los mismos vectores propios. Para cada par de ondas que interfieren, el núcleo del detector se evalúa con los dos vectores de onda transversales, para átomos que vibran de forma independiente (modelo de Einstein), y la integral en profundidad es analítica. Véase [más abajo](#local-nonlocal) la diferencia con la aproximación local.
+En este método ReciPro no diagonaliza $\mathsf A$. Salvo en la diagonal, cada elemento de $\mathsf A$ depende solo de la diferencia entre dos vectores de la red recíproca, de modo que el producto de $\mathsf A$ por una columna es una convolución, que se calcula rápidamente con transformadas rápidas de Fourier (FFT); con zonas de Laue de orden superior se hace una convolución por cada par de zonas. La columna se propaga a través del espesor con un desarrollo de Chebyshev de la función exponencial (Tal-Ezer y Kosloff, 1984). La matriz no se almacena nunca. En nuestras pruebas, las imágenes coincidieron con las de la descomposición en valores propios con una diferencia relativa inferior a $10^{-7}$.
+
+La parte TDS usa las mismas ondas propagadas. Para cada par de ondas que interfieren, el núcleo del detector se evalúa con los dos vectores de onda transversales, para átomos que vibran de forma independiente (modelo de Einstein), y las contribuciones se integran en profundidad mediante la cuadratura de Gauss–Legendre. Véase [más abajo](#local-nonlocal) la diferencia con la aproximación local.
 
 Trabajos anteriores han usado la simetría de traslación de los cristales perfectos con la misma idea. Findlay et al. (2003) describen la diagonalización por bloques de la matriz de estructura para una sonda convergente. Watanabe et al. (2004) limitan las ondas incidentes de un cálculo STEM a la primera zona de Brillouin y usan también el grupo puntual bidimensional. Sinkler y Marks (2010) usan las columnas no centrales de la matriz de dispersión para la difracción de electrones en precesión.
 
 - S. D. Findlay, L. J. Allen, M. P. Oxley, C. J. Rossouw, *Ultramicroscopy* **96** (2003) 65–81. [doi:10.1016/S0304-3991(02)00381-9](https://doi.org/10.1016/S0304-3991(02)00381-9)
 - K. Watanabe, E. Asano, T. Yamazaki, Y. Kikuchi, I. Hashimoto, *Ultramicroscopy* **102** (2004) 13–21. [doi:10.1016/j.ultramic.2004.08.001](https://doi.org/10.1016/j.ultramic.2004.08.001)
 - W. Sinkler, L. D. Marks, *Z. Kristallogr.* **225** (2010) 47–55. [doi:10.1524/zkri.2010.1199](https://doi.org/10.1524/zkri.2010.1199)
+- H. Tal-Ezer, R. Kosloff, *J. Chem. Phys.* **81** (1984) 3967–3971. [doi:10.1063/1.448136](https://doi.org/10.1063/1.448136)
 
 ---
 

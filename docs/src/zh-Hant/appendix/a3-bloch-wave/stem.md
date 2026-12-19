@@ -74,7 +74,7 @@ STEM 選項中的 **共用矩陣** 用一個矩陣求解許多入射方向。先
 
 $$\mathsf S(t)=\exp(2\pi i\,\mathsf A\,t)=\mathsf C\,\mathrm{diag}\!\left(e^{2\pi i\gamma_j t}\right)\mathsf C^{-1}$$
 
-入射波 $\boldsymbol\kappa+\mathbf g_0$ 的解就是 $\mathsf S$ 的 $\mathbf g_0$ 行（column）。因此，一次本徵值分解就給出所有相差一個倒晶格向量的入射方向的解。對整個探針而言，結構矩陣與散射矩陣是區塊對角的，每個 $\boldsymbol\kappa$ 對應一個區塊。晶帶軸的旋轉與鏡面把其中一些區塊聯繫起來，進一步減少需要求解的區塊數。
+入射波 $\boldsymbol\kappa+\mathbf g_0$ 的解就是 $\mathsf S$ 的 $\mathbf g_0$ 行（column）。因此，一個散射矩陣就給出所有相差一個倒晶格向量的入射方向的解。對整個探針而言，結構矩陣與散射矩陣是區塊對角的，每個 $\boldsymbol\kappa$ 對應一個區塊。晶帶軸的旋轉與鏡面把其中一些區塊聯繫起來，進一步減少需要求解的區塊數。
 
 設 $T_{\mathbf p,\mathbf K}(t)$ 為入射波 $\mathbf K$ 在出射面上橫向波向量為 $\mathbf p$ 的振幅。光圈內有 $N_0$ 個入射方向時，彈性影像的傅立葉係數（不計焦點展寬）為
 
@@ -84,13 +84,16 @@ $$I_{\mathrm{ela}}(\mathbf q,t)=\frac{1}{N_0}\sum_{\substack{\mathbf K\in P\\ \m
 
 包含高階勞厄帶時，每個入射波都放在其矩陣的零階勞厄帶中，到達同一 $\mathbf p$ 的各振幅帶上沿入射方向的相位後相加。此時，用不同矩陣求得的波之間也會干涉，上式已包含這種干涉。格點還必須包含這些勞厄帶中反射的橫向分量，因此 ReciPro 會在需要時加密格點。對於會因此需要過多方向的晶帶軸，只能使用投影位能（HOLZ 層數 0）。
 
-TDS 部分使用相同的本徵向量。對每一對相干波，用兩者各自的橫向波向量計算偵測器核，原子按獨立振動處理（愛因斯坦模型），對深度的積分是解析的。與局域近似的區別參見[下文](#local-nonlocal)。
+在這種方法中，ReciPro 不對 $\mathsf A$ 進行對角化。除對角元外，$\mathsf A$ 的矩陣元只取決於兩個倒晶格向量之差，因此 $\mathsf A$ 與一個行向量（column）的乘積是捲積，可以用快速傅立葉轉換（FFT）快速計算；計入高階勞厄帶時，對每一對勞厄帶做一次捲積。沿厚度方向的傳播採用指數函數的柴比雪夫展開（Tal-Ezer 與 Kosloff，1984）。矩陣本身從不儲存。在我們的測試中，影像與本徵值分解的結果在相對差 $10^{-7}$ 以內一致。
+
+TDS 部分使用同樣傳播得到的波。對每一對相干波，用兩者各自的橫向波向量計算偵測器核，原子按獨立振動處理（愛因斯坦模型），對深度以高斯–勒讓德求積法積分。與局域近似的區別參見[下文](#local-nonlocal)。
 
 早先的研究已經以同樣的思路利用了完美晶體的平移對稱性。Findlay 等 (2003) 對會聚探針描述了結構矩陣的區塊對角化。Watanabe 等 (2004) 把 STEM 計算的入射波限制在第一布里淵區，並利用了二維點群。Sinkler 與 Marks (2010) 把散射矩陣的非中央行（column）用於進動電子繞射。
 
 - S. D. Findlay, L. J. Allen, M. P. Oxley, C. J. Rossouw, *Ultramicroscopy* **96** (2003) 65–81. [doi:10.1016/S0304-3991(02)00381-9](https://doi.org/10.1016/S0304-3991(02)00381-9)
 - K. Watanabe, E. Asano, T. Yamazaki, Y. Kikuchi, I. Hashimoto, *Ultramicroscopy* **102** (2004) 13–21. [doi:10.1016/j.ultramic.2004.08.001](https://doi.org/10.1016/j.ultramic.2004.08.001)
 - W. Sinkler, L. D. Marks, *Z. Kristallogr.* **225** (2010) 47–55. [doi:10.1524/zkri.2010.1199](https://doi.org/10.1524/zkri.2010.1199)
+- H. Tal-Ezer, R. Kosloff, *J. Chem. Phys.* **81** (1984) 3967–3971. [doi:10.1063/1.448136](https://doi.org/10.1063/1.448136)
 
 ---
 

@@ -101,16 +101,16 @@ Die Detektorwinkel gelten nur für das STEM-Referenzbild (Elast. / TDS / Elast. 
 | Gitter der Einfallsrichtungen | Am reziproken Gitter ausgerichtet | Quadratisch |
 | Zwischen den Richtungen | Keine Interpolation | Amplituden werden interpoliert |
 | Strahlen in einer Matrix | Alle Strahlen innerhalb von **Grenze elast. Streuung** in den durch **HOLZ-Schichten** gewählten Laue-Zonen | Etwa die unter **Wellen** angeforderte Anzahl |
-| TDS (Standard) | Verwendet die einzelnen Impulse der beiden interferierenden Wellen; analytische Integration über die Tiefe | Lokale Näherung des Detektorkerns; Integration über Schichten |
+| TDS (Standard) | Verwendet die einzelnen Impulse der beiden interferierenden Wellen; numerische Integration über die Tiefe (Gauß-Legendre) | Lokale Näherung des Detektorkerns; Integration über Schichten |
 | Anwendbar auf | Strahl entlang einer niedrig indizierten Zonenachse und senkrecht zur Probenoberfläche; isotrope Auslenkungsparameter oder statisches Gitter | Jede Orientierung, anisotrope Auslenkungsparameter, STEM-EDX |
 
-**Auto** verwendet Gemeinsame Matrix, wenn das möglich ist, sonst Je Richtung. Zusätzlich zu den Bedingungen in der Tabelle verlangt Auto genügend Speicher und eine geschätzte Matrixdimension von höchstens 2500; stehen auch die **HOLZ-Schichten** auf Auto, werden zuerst weniger Schichten versucht. Wählst du Gemeinsame Matrix selbst und sie kann nicht verwendet werden, zeigt ReciPro den Grund an und rechnet nicht. Das Makro `STEM.RunInfo()` gibt an, welche Methode für das angezeigte Bild verwendet wurde.
+**Auto** verwendet Gemeinsame Matrix, wenn das möglich ist, sonst Je Richtung. Zusätzlich zu den Bedingungen in der Tabelle verlangt Auto genügend Speicher und eine geschätzte Matrixdimension von höchstens 20 000 (mit TDS außerdem höchstens 5000 transversale Wellenvektoren an der Austrittsfläche); stehen auch die **HOLZ-Schichten** auf Auto, werden zuerst weniger Schichten versucht. Wählst du Gemeinsame Matrix selbst und sie kann nicht verwendet werden, zeigt ReciPro den Grund an und rechnet nicht. Das Makro `STEM.RunInfo()` gibt an, welche Methode für das angezeigte Bild verwendet wurde.
 
-**Warum sich viele Richtungen eine Matrix teilen können.** In einem perfekten Kristall mischen sich einfallende Wellen, deren transversale Wellenvektoren sich um einen reziproken Gittervektor senkrecht zum Strahl unterscheiden, mit demselben Satz gebeugter Wellen. Ihre Lösungen sind verschiedene Spalten einer einzigen Streumatrix, sodass eine Eigenwertzerlegung für alle genügt. Dies ist als Blockdiagonalisierung des Problems durch die Translationssymmetrie bekannt. Ist das Gitter der Einfallsrichtungen am reziproken Gitter ausgerichtet, wird jede Amplitude, die das Bild benötigt, direkt und ohne Interpolation berechnet. Theorie und Literatur stehen im [Anhang A3.4](../appendix/a3-bloch-wave/stem.md#shared-matrix).
+**Warum sich viele Richtungen eine Matrix teilen können.** In einem perfekten Kristall mischen sich einfallende Wellen, deren transversale Wellenvektoren sich um einen reziproken Gittervektor senkrecht zum Strahl unterscheiden, mit demselben Satz gebeugter Wellen. Ihre Lösungen sind verschiedene Spalten einer einzigen Streumatrix und lassen sich gemeinsam berechnen. Dies ist als Blockdiagonalisierung des Problems durch die Translationssymmetrie bekannt. ReciPro speichert und diagonalisiert die Matrix nicht, sondern lässt die Spalten mit schnellen Fourier-Transformationen (FFT) durch den Kristall propagieren. Ist das Gitter der Einfallsrichtungen am reziproken Gitter ausgerichtet, wird jede Amplitude, die das Bild benötigt, direkt und ohne Interpolation berechnet. Theorie und Literatur stehen im [Anhang A3.4](../appendix/a3-bloch-wave/stem.md#shared-matrix).
 
 **Beispiel.** Spinell (MgAl₂O₄) entlang [001] bei 200 kV mit α = 25 mrad und einer Winkelauflösung von 0,4 mrad: Die Schrittweite wird 0,388 mrad, und die Sonde enthält 13.053 Einfallsrichtungen. Mit 0 HOLZ-Schichten teilen sie sich 256 Matrizen, etwa 51 Richtungen je Matrix, und durch die Symmetrie des Kristalls bleiben 45 Matrizen zu lösen. Jede Matrix enthält etwa 460 Strahlen; das ist ihre Dimension.
 
-Gemeinsame Matrix löst viel weniger Matrizen, aber mit der automatischen Grenze ist jede davon größer als die 80 Strahlen von Je Richtung; sie ist daher nicht immer schneller.
+Mit der automatischen Grenze ist jede Matrix größer als die 80 Strahlen von Je Richtung, aber es sind viel weniger Matrizen, und sie müssen nicht diagonalisiert werden. Für dieses Beispiel mit $B$ = 0,5 Å², 20 nm und 512 × 512 Pixeln brauchte Gemeinsame Matrix auf einem PC mit 16-Kern-Prozessor 3 s, Je Richtung 5 s mit 80 Strahlen und 51 s mit 300 Strahlen. Das Verhältnis hängt vom Kristall und von den Bedingungen ab.
 
 ### Genauigkeit und Grenzen {#method-accuracy}
 
@@ -125,7 +125,7 @@ Gemeinsame Matrix löst viel weniger Matrizen, aber mit der automatischen Grenze
 
 ### HOLZ-Schichten {#holz-layers}
 
-Mit 0 wird das Kristallpotential entlang des Strahls projiziert und nur die Laue-Zone nullter Ordnung berechnet. Mit 1 wird die Laue-Zone erster Ordnung auf beiden Seiten einbezogen; bei gleicher Grenze der elastischen Streuung wird die Dimension der Matrizen etwa dreimal so groß, und in unseren Tests dauerte die Rechnung 3–20-mal so lange. Die Tabelle gibt das Verhältnis des Bildmittelwerts mit 0 zu dem mit 1 für acht Kristalle entlang [001] an (Si, SrTiO₃, Al₂O₃, Fe₂O₃, FeS, Au, Quarz und Spinell; 200 kV, α = 25 mrad, $B$ = 0,5 Å², 10–40 nm, beide mit Strahlen bis 30 nm⁻¹). Sie zeigt die Wirkung der Schichten, nicht den Fehler gegenüber einem Experiment.
+Mit 0 wird das Kristallpotential entlang des Strahls projiziert und nur die Laue-Zone nullter Ordnung berechnet. Mit 1 wird die Laue-Zone erster Ordnung auf beiden Seiten einbezogen; bei gleicher Grenze der elastischen Streuung wird die Dimension der Matrizen etwa dreimal so groß, und in unseren Tests dauerte die Rechnung 2–11-mal so lange. Die Tabelle gibt das Verhältnis des Bildmittelwerts mit 0 zu dem mit 1 für acht Kristalle entlang [001] an (Si, SrTiO₃, Al₂O₃, Fe₂O₃, FeS, Au, Quarz und Spinell; 200 kV, α = 25 mrad, $B$ = 0,5 Å², 10–40 nm, beide mit Strahlen bis 30 nm⁻¹). Sie zeigt die Wirkung der Schichten, nicht den Fehler gegenüber einem Experiment.
 
 | Detektor (mrad) | 0–5 | 12–24 | 26–60 | 80–250 |
 |---|---|---|---|---|
@@ -255,8 +255,9 @@ Die STEM-Simulation ist rechenaufwendig, daher sollten die folgenden Parameter a
 |--------|--------|
 | **Konvergenzwinkel** | Größer → mehr Überlappung der CBED-Scheiben → höherer Aufwand |
 | **Bloch-Wellen** (Je Richtung) | Aufwand des Eigenwertproblems skaliert mit N³ |
-| **Grenze elast. Streuung** (Gemeinsame Matrix) | Die Matrixdimension wächst mit ihrem Quadrat, die Zeit etwa mit der sechsten Potenz |
-| **HOLZ-Schichten** (Gemeinsame Matrix) | In unseren Tests dauerte 1 3–20-mal so lange wie 0 |
+| **Grenze elast. Streuung** (Gemeinsame Matrix) | Die Matrixdimension wächst mit ihrem Quadrat; auch Rechenzeit und Speicherbedarf nehmen zu |
+| **HOLZ-Schichten** (Gemeinsame Matrix) | In unseren Tests dauerte 1 2–11-mal so lange wie 0 |
+| **Dicke** (Gemeinsame Matrix) | Dicker → die Wellen werden über eine längere Strecke propagiert → längere Rechenzeit |
 | **Winkelauflösung** | Feiner → genauer, aber Aufwand skaliert mit N² |
 | **Bildpixel (Größe)** | Nur die abschließende Realraumsynthese (Pixel × Anzahl der $Q$-Vektoren); die Stufen 1–4 hängen nicht davon ab |
 

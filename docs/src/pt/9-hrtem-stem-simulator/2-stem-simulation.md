@@ -101,16 +101,16 @@ Os ângulos do detector se aplicam apenas à imagem STEM de referência (Elásti
 | Grade das direções de incidência | Alinhada com a rede recíproca | Quadrada |
 | Entre as direções | Sem interpolação | As amplitudes são interpoladas |
 | Feixes em uma matriz | Todos os feixes dentro de **Limite de espalhamento elástico**, nas zonas de Laue dadas por **Camadas HOLZ** | Aproximadamente o número pedido em **Ondas** |
-| TDS (padrão) | Usa os momentos individuais das duas ondas que interferem; integração analítica na profundidade | Aproximação local do núcleo do detector; integração por fatias |
+| TDS (padrão) | Usa os momentos individuais das duas ondas que interferem; integração numérica na profundidade (Gauss–Legendre) | Aproximação local do núcleo do detector; integração por fatias |
 | Aplica-se a | Feixe ao longo de um eixo de zona de índices baixos e perpendicular à superfície da amostra; parâmetros de deslocamento isotrópicos ou rede estática | Qualquer orientação, parâmetros de deslocamento anisotrópicos, STEM-EDX |
 
-**Auto** usa Matriz comum quando possível e Por direção nos demais casos. Além das condições da tabela, Auto exige memória suficiente e uma dimensão estimada das matrizes de no máximo 2500; se **Camadas HOLZ** também estiver em Auto, menos camadas são tentadas primeiro. Se você mesmo escolher Matriz comum e ela não puder ser usada, o ReciPro mostra o motivo e não calcula. A macro `STEM.RunInfo()` informa qual método foi usado para a imagem exibida.
+**Auto** usa Matriz comum quando possível e Por direção nos demais casos. Além das condições da tabela, Auto exige memória suficiente e uma dimensão estimada das matrizes de no máximo 20.000 (com TDS, também no máximo 5.000 vetores de onda transversais na superfície de saída); se **Camadas HOLZ** também estiver em Auto, menos camadas são tentadas primeiro. Se você mesmo escolher Matriz comum e ela não puder ser usada, o ReciPro mostra o motivo e não calcula. A macro `STEM.RunInfo()` informa qual método foi usado para a imagem exibida.
 
-**Por que muitas direções podem compartilhar uma matriz.** Em um cristal perfeito, as ondas incidentes cujos vetores de onda transversais diferem por um vetor da rede recíproca perpendicular ao feixe se misturam com o mesmo conjunto de ondas difratadas. As suas soluções são colunas diferentes de uma mesma matriz de espalhamento, de modo que uma única decomposição em autovalores serve para todas. Isso é conhecido como a diagonalização em blocos do problema pela simetria de translação. Quando a grade das direções de incidência está alinhada com a rede recíproca, cada amplitude de que a imagem precisa é calculada diretamente, sem interpolação. Para a teoria e a bibliografia, veja o [Apêndice A3.4](../appendix/a3-bloch-wave/stem.md#shared-matrix).
+**Por que muitas direções podem compartilhar uma matriz.** Em um cristal perfeito, as ondas incidentes cujos vetores de onda transversais diferem por um vetor da rede recíproca perpendicular ao feixe se misturam com o mesmo conjunto de ondas difratadas. As suas soluções são colunas diferentes de uma mesma matriz de espalhamento e podem ser calculadas juntas. Isso é conhecido como a diagonalização em blocos do problema pela simetria de translação. O ReciPro não armazena nem diagonaliza a matriz: ele propaga as colunas através do cristal com transformadas rápidas de Fourier (FFT). Quando a grade das direções de incidência está alinhada com a rede recíproca, cada amplitude de que a imagem precisa é calculada diretamente, sem interpolação. Para a teoria e a bibliografia, veja o [Apêndice A3.4](../appendix/a3-bloch-wave/stem.md#shared-matrix).
 
 **Exemplo.** Espinélio (MgAl₂O₄) ao longo de [001] a 200 kV, com α = 25 mrad e resolução angular de 0,4 mrad: o passo passa a ser 0,388 mrad e a sonda contém 13 053 direções de incidência. Com 0 camadas HOLZ, elas compartilham 256 matrizes, cerca de 51 direções cada uma, e a simetria do cristal deixa 45 matrizes a resolver. Cada matriz contém cerca de 460 feixes; essa é a sua dimensão.
 
-Matriz comum resolve muito menos matrizes, mas, com o limite automático, cada uma é maior que os 80 feixes de Por direção; por isso, nem sempre é mais rápida.
+Com o limite automático, cada matriz é maior que os 80 feixes de Por direção, mas há muito menos matrizes e não é preciso diagonalizá-las. Neste exemplo, com $B$ = 0,5 Å², 20 nm e 512 × 512 pixels, Matriz comum levou 3 s em um PC com processador de 16 núcleos; Por direção levou 5 s com 80 feixes e 51 s com 300 feixes. A razão depende do cristal e das condições.
 
 ### Precisão e limites {#method-accuracy}
 
@@ -125,7 +125,7 @@ Matriz comum resolve muito menos matrizes, mas, com o limite automático, cada u
 
 ### Camadas HOLZ {#holz-layers}
 
-Com 0, o potencial do cristal é projetado ao longo do feixe e só a zona de Laue de ordem zero é calculada. Com 1, a primeira zona de Laue é incluída dos dois lados; com o mesmo limite de espalhamento elástico, a dimensão das matrizes aproximadamente triplica e, nos nossos testes, o cálculo demorou de 3 a 20 vezes mais. A tabela dá a razão entre a média da imagem com 0 e com 1 para oito cristais ao longo de [001] (Si, SrTiO₃, Al₂O₃, Fe₂O₃, FeS, Au, quartzo e espinélio; 200 kV, α = 25 mrad, $B$ = 0,5 Å², 10–40 nm, feixes até 30 nm⁻¹ em ambos). Ela mostra o efeito das camadas, não o erro em relação a um experimento.
+Com 0, o potencial do cristal é projetado ao longo do feixe e só a zona de Laue de ordem zero é calculada. Com 1, a primeira zona de Laue é incluída dos dois lados; com o mesmo limite de espalhamento elástico, a dimensão das matrizes aproximadamente triplica e, nos nossos testes, o cálculo demorou de 2 a 11 vezes mais. A tabela dá a razão entre a média da imagem com 0 e com 1 para oito cristais ao longo de [001] (Si, SrTiO₃, Al₂O₃, Fe₂O₃, FeS, Au, quartzo e espinélio; 200 kV, α = 25 mrad, $B$ = 0,5 Å², 10–40 nm, feixes até 30 nm⁻¹ em ambos). Ela mostra o efeito das camadas, não o erro em relação a um experimento.
 
 | Detector (mrad) | 0–5 | 12–24 | 26–60 | 80–250 |
 |---|---|---|---|---|
@@ -253,8 +253,9 @@ A simulação STEM é computacionalmente cara, portanto defina os parâmetros a 
 |--------|--------|
 | **Ângulo de convergência** | Maior → mais sobreposição dos discos CBED → custo maior |
 | **Ondas de Bloch** (Por direção) | O custo do problema de autovalores escala com N³ |
-| **Limite de espalhamento elástico** (Matriz comum) | A dimensão das matrizes cresce com o seu quadrado; o tempo, aproximadamente com a sexta potência |
-| **Camadas HOLZ** (Matriz comum) | Nos nossos testes, 1 demorou de 3 a 20 vezes mais que 0 |
+| **Limite de espalhamento elástico** (Matriz comum) | A dimensão das matrizes cresce com o seu quadrado; o tempo e a memória também aumentam |
+| **Camadas HOLZ** (Matriz comum) | Nos nossos testes, 1 demorou de 2 a 11 vezes mais que 0 |
+| **Espessura** (Matriz comum) | Maior → as ondas são propagadas por uma distância maior → mais tempo |
 | **Resolução angular** | Mais fina → mais precisa, mas o custo escala com N² |
 | **Pixels da imagem (Tamanho)** | Apenas a síntese final no espaço real (pixels × número de vetores $Q$); os Estágios 1–4 não dependem dele |
 

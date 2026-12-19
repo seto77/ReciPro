@@ -357,6 +357,8 @@ public class McpServerTests
         Assert.Equal(row[5] / row[2], row[9], 1e-12);
         Assert.Equal("stem-261219", (string)r["summary"]!["preset"]);
         Assert.Equal("per_direction", (string)r["summary"]!["method"]); // 261219Cl 追加
+        Assert.True((int)r["summary"]!["beams_used"]! > 0); // 261219Cl 追加
+        Assert.Null(r["summary"]!["matrix_dimension_max"]);
         Assert.DoesNotContain(r["notes"]!.AsArray(), n => (string)n!["code"] == "PER_DIRECTION_METHOD_USED"); // 自分で選んだときは知らせない
         Assert.Equal("HAADF-STEM", (string)r["summary"]!["detector_label"]);
         Assert.Equal("outside", (string)r["summary"]!["detector_relation_to_probe"]);
@@ -407,6 +409,7 @@ public class McpServerTests
         // 261218Cl 追加 (codex2 a3 §B-2): 収束 20 mrad の ABF (12〜24 mrad) は円錐の縁をまたぐ → 見出しは角度、注記
         var straddle = s.CallOk("simulate_stem", new JsonObject { ["crystal_id"] = si, ["method"] = "per_direction", ["detector"] = "abf", ["convergence_mrad"] = 20, ["angular_step_mrad"] = 2, ["beams"] = 20, ["field_nm"] = 0.4, ["pixel_nm"] = 0.04 });
         Assert.Equal("STEM (12–24 mrad)", (string)straddle["detector"]);
+        Assert.Equal(21, (int)straddle["probe_grid_across"]!); // 261219Cl 追加
         Assert.Equal("succeeded", (string)s.Wait((string)straddle["job_id"], 600)["state"]);
         r = s.CallOk("job_result", new JsonObject { ["job_id"] = (string)straddle["job_id"] });
         Assert.Equal("straddling", (string)r["summary"]!["detector_relation_to_probe"]);
@@ -415,16 +418,29 @@ public class McpServerTests
         Assert.Contains(r["notes"]!.AsArray(), n => (string)n!["code"] == "ANGULAR_SAMPLING_FOR_THICKNESS" && ((string)n["message"]).Contains("likely too coarse"));
 
         // 261219Cl 追加: 計算の方法の既定 (auto) は、晶帯軸に平行な入射では行列共有の方法。基底は弾性の角で決まり、beams は使わない (注記)。要約・manifest・show_result のマクロに方法が残る
-        jobId = (string)s.CallOk("simulate_stem", new JsonObject
+        var sharedStart = s.CallOk("simulate_stem", new JsonObject
         {
             ["crystal_id"] = si, ["zone"] = A(1, 1, 0), ["beams"] = 40, ["angular_step_mrad"] = 3, ["field_nm"] = 0.8, ["pixel_nm"] = 0.04, ["detector_mrad"] = A(0, 100), ["thickness_nm"] = Range(5, 10, 5),
-        })["job_id"];
+        });
+        Assert.Equal("shared_matrix", (string)sharedStart["method"]);
+        Assert.Null(sharedStart["probe_grid_across"]); // 261219Cl: 入射方向別の正方格子の分割
+        jobId = (string)sharedStart["job_id"];
         Assert.Equal("succeeded", (string)s.Wait(jobId, 600)["state"]);
         r = s.CallOk("job_result", new JsonObject { ["job_id"] = jobId });
         var cosetSum = r["summary"]!;
         Assert.Equal("shared_matrix", (string)cosetSum["method"]);
         Assert.Null(cosetSum["method_reason"]);
         Assert.Null(cosetSum["beams_requested"]);
+        // 261219Cl 追加 (codex2 a26 §A-3 ②): 鍵の意味を固定する。beams_* は入射方向別だけ、matri* は行列共有だけ。manifest の effective も同じ鍵
+        Assert.Null(cosetSum["beams_used"]);
+        Assert.Equal("auto", (string)cosetSum["method_requested"]);
+        Assert.Equal(3, (double)cosetSum["angular_step_mrad"]!);
+        Assert.True((int)cosetSum["matrix_dimension_max"]! >= (int)cosetSum["matrix_dimension_min"]!);
+        var stemEff = JsonNode.Parse(File.ReadAllText(Path.Combine((string)r["result_directory"], "manifest.json")))!["effective"]!;
+        foreach (var key in new[] { "method", "method_requested", "matrices_solved", "matrix_dimension_min", "matrix_dimension_max", "angular_step_mrad", "preset" })
+            Assert.True(JsonNode.DeepEquals(cosetSum[key], stemEff[key]) && stemEff[key] != null, $"{key}: summary {cosetSum[key]}, manifest {stemEff[key]}");
+        Assert.Null(stemEff["beams_used"]);
+        Assert.Null(stemEff["tds_slice_nm"]);
         Assert.InRange((double)cosetSum["elastic_limit_mrad"]!, 75, 76); // asin(30 nm⁻¹ · 2.508 pm)
         Assert.InRange((double)cosetSum["angular_step_mrad_used"]!, 1, 3);
         Assert.InRange((double)cosetSum["total_mean_last"]!, 0.97, 1.0); // 100 mrad までの検出器にほぼ全部の電子が入る (外は高角の TDS)

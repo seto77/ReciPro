@@ -1044,19 +1044,19 @@ Je Richtung: löst für jede Einfallsrichtung eine Matrix mit der oben eingestel
   </data>
   <data name="numericBoxStemElasticLimit.ToolTip" xml:space="preserve">
     <value>Größter elastischer Streuwinkel, der in die Rechnung eingeht. Nur für „Gemeinsame Matrix“. Unabhängig vom Außenwinkel des Detektors.
-Entspricht der Anzahl gebeugter Wellen bei „Je Richtung“: Ein größerer Winkel bringt mehr Strahlen in jede Matrix. Die Dimension der Matrizen wächst mit dem Quadrat des Winkels, die Rechenzeit etwa mit der sechsten Potenz.
+Entspricht der Anzahl gebeugter Wellen bei „Je Richtung“: Ein größerer Winkel bringt mehr Strahlen in jede Matrix. Die Dimension der Matrizen wächst mit dem Quadrat des Winkels; auch Rechenzeit und Speicherbedarf nehmen zu.
 Auto: etwa 75 mrad bei 200 kV und 25 mrad Konvergenz-Halbwinkel (mindestens 30 nm⁻¹ und mindestens 20 nm⁻¹ über den Rand der Sonde hinaus); mehr, wenn ein HOLZ-Ring es erfordert.
 Elastische Streuung jenseits dieses Winkels fehlt im Bild. Thermisch diffuse Streuung wird über den ganzen Detektor berechnet.</value>
   </data>
   <data name="checkBoxStemElasticLimitAuto.ToolTip" xml:space="preserve">
     <value>Größter elastischer Streuwinkel, der in die Rechnung eingeht. Nur für „Gemeinsame Matrix“. Unabhängig vom Außenwinkel des Detektors.
-Entspricht der Anzahl gebeugter Wellen bei „Je Richtung“: Ein größerer Winkel bringt mehr Strahlen in jede Matrix. Die Dimension der Matrizen wächst mit dem Quadrat des Winkels, die Rechenzeit etwa mit der sechsten Potenz.
+Entspricht der Anzahl gebeugter Wellen bei „Je Richtung“: Ein größerer Winkel bringt mehr Strahlen in jede Matrix. Die Dimension der Matrizen wächst mit dem Quadrat des Winkels; auch Rechenzeit und Speicherbedarf nehmen zu.
 Auto: etwa 75 mrad bei 200 kV und 25 mrad Konvergenz-Halbwinkel (mindestens 30 nm⁻¹ und mindestens 20 nm⁻¹ über den Rand der Sonde hinaus); mehr, wenn ein HOLZ-Ring es erfordert.
 Elastische Streuung jenseits dieses Winkels fehlt im Bild. Thermisch diffuse Streuung wird über den ganzen Detektor berechnet.</value>
   </data>
   <data name="numericBoxStemElasticLimit.ToolTip1" xml:space="preserve">
     <value>Größter elastischer Streuwinkel, der in die Rechnung eingeht. Nur für „Gemeinsame Matrix“. Unabhängig vom Außenwinkel des Detektors.
-Entspricht der Anzahl gebeugter Wellen bei „Je Richtung“: Ein größerer Winkel bringt mehr Strahlen in jede Matrix. Die Dimension der Matrizen wächst mit dem Quadrat des Winkels, die Rechenzeit etwa mit der sechsten Potenz.
+Entspricht der Anzahl gebeugter Wellen bei „Je Richtung“: Ein größerer Winkel bringt mehr Strahlen in jede Matrix. Die Dimension der Matrizen wächst mit dem Quadrat des Winkels; auch Rechenzeit und Speicherbedarf nehmen zu.
 Auto: etwa 75 mrad bei 200 kV und 25 mrad Konvergenz-Halbwinkel (mindestens 30 nm⁻¹ und mindestens 20 nm⁻¹ über den Rand der Sonde hinaus); mehr, wenn ein HOLZ-Ring es erfordert.
 Elastische Streuung jenseits dieses Winkels fehlt im Bild. Thermisch diffuse Streuung wird über den ganzen Detektor berechnet.</value>
   </data>

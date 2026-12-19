@@ -74,7 +74,7 @@ ReciPro therefore reconstructs the elastic, TDS and STEM-EDX images from the rea
 
 $$\mathsf S(t)=\exp(2\pi i\,\mathsf A\,t)=\mathsf C\,\mathrm{diag}\!\left(e^{2\pi i\gamma_j t}\right)\mathsf C^{-1}$$
 
-The solution for the incident wave $\boldsymbol\kappa+\mathbf g_0$ is the column $\mathbf g_0$ of $\mathsf S$. One eigendecomposition therefore gives the solutions for all incident directions that differ by a reciprocal-lattice vector. For the whole probe, the structure matrix and the scattering matrix are block-diagonal, with one block for each $\boldsymbol\kappa$. The rotations and mirrors of the zone axis relate some of the blocks to each other and further reduce the number to be solved.
+The solution for the incident wave $\boldsymbol\kappa+\mathbf g_0$ is the column $\mathbf g_0$ of $\mathsf S$. One scattering matrix therefore gives the solutions for all incident directions that differ by a reciprocal-lattice vector. For the whole probe, the structure matrix and the scattering matrix are block-diagonal, with one block for each $\boldsymbol\kappa$. The rotations and mirrors of the zone axis relate some of the blocks to each other and further reduce the number to be solved.
 
 Let $T_{\mathbf p,\mathbf K}(t)$ be the amplitude with the transverse wavevector $\mathbf p$ at the exit surface for the incident wave $\mathbf K$. With $N_0$ incident directions inside the aperture, the Fourier coefficients of the elastic image, without focus spread, are
 
@@ -84,13 +84,16 @@ where $P$ is the set of incident directions inside the aperture, $L$ the phase f
 
 With higher-order Laue zones, each incident wave is placed in the zero-order zone of its matrix, and the amplitudes that reach the same $\mathbf p$ are added with their phases along the beam. Waves calculated with different matrices can then also interfere, and the expression above includes this interference. The grid must also contain the transverse components of the reflections in these zones, so ReciPro refines it where necessary. For zone axes where this would need too many directions, only the projected potential (HOLZ layers 0) is available.
 
-The TDS part uses the same eigenvectors. For each pair of interfering waves, the detector kernel is evaluated with both transverse wavevectors, for atoms that vibrate independently (Einstein model), and the integral over depth is analytical. See [below](#local-nonlocal) for the difference from the local approximation.
+ReciPro does not diagonalize $\mathsf A$ for this method. Apart from the diagonal, an element of $\mathsf A$ depends only on the difference between two reciprocal-lattice vectors, so the product of $\mathsf A$ and a column is a convolution, which fast Fourier transforms (FFTs) calculate quickly; with higher-order Laue zones, one convolution is made for each pair of zones. The column is propagated through the thickness with a Chebyshev expansion of the exponential function (Tal-Ezer and Kosloff, 1984). The matrix itself is never stored. In our tests the images agreed with those from the eigendecomposition to within a relative difference of $10^{-7}$.
+
+The TDS part uses the same propagated waves. For each pair of interfering waves, the detector kernel is evaluated with both transverse wavevectors, for atoms that vibrate independently (Einstein model), and the contributions are integrated over depth by Gauss–Legendre quadrature. See [below](#local-nonlocal) for the difference from the local approximation.
 
 Earlier work has used the translational symmetry of perfect crystals in the same spirit. Findlay et al. (2003) describe the block diagonalization of the structure matrix for a convergent probe. Watanabe et al. (2004) restrict the incident waves of a STEM calculation to the first Brillouin zone and also use the two-dimensional point group. Sinkler and Marks (2010) use the off-center columns of the scattering matrix for precession electron diffraction.
 
 - S. D. Findlay, L. J. Allen, M. P. Oxley, C. J. Rossouw, *Ultramicroscopy* **96** (2003) 65–81. [doi:10.1016/S0304-3991(02)00381-9](https://doi.org/10.1016/S0304-3991(02)00381-9)
 - K. Watanabe, E. Asano, T. Yamazaki, Y. Kikuchi, I. Hashimoto, *Ultramicroscopy* **102** (2004) 13–21. [doi:10.1016/j.ultramic.2004.08.001](https://doi.org/10.1016/j.ultramic.2004.08.001)
 - W. Sinkler, L. D. Marks, *Z. Kristallogr.* **225** (2010) 47–55. [doi:10.1524/zkri.2010.1199](https://doi.org/10.1524/zkri.2010.1199)
+- H. Tal-Ezer, R. Kosloff, *J. Chem. Phys.* **81** (1984) 3967–3971. [doi:10.1063/1.448136](https://doi.org/10.1063/1.448136)
 
 ---
 

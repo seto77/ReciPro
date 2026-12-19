@@ -1959,14 +1959,14 @@ public class Macro : MacroBase
             };
         }
 
-        [Help("Gets or sets the highest order of Laue zones in the shared-matrix method, 0 to 3. -1 (default) chooses automatically: 1 when the estimated thermal damping of the first-order Laue zone ring is weak and the matrices do not become too large, otherwise 0. 0 uses the projected potential and is several times faster than 1.")]
+        [Help("Gets or sets the highest order of Laue zones in the shared-matrix method, 0 to 3. -1 (default) chooses automatically: 1 when the estimated thermal damping of the first-order Laue zone ring is weak and the calculation does not become too large, otherwise 0. 0 uses the projected potential and is several times faster than 1.")]
         public int HolzLayers
         {
             get => sim.STEM_HolzLayers;
             set => sim.STEM_HolzLayers = value is >= -1 and <= 3 ? value : throw new ArgumentException("HolzLayers must be -1 (automatic) or between 0 and 3.");
         }
 
-        [Help("Gets or sets the largest elastic scattering angle (mrad) included in the shared-matrix method. 0 (default) chooses it automatically: about 75 mrad at 200 kV and 25 mrad convergence, wider when a first-order Laue zone ring has to be included. A larger value includes the elastic scattering in a high-angle detector, but the time grows as about the sixth power. Thermal diffuse scattering always covers the whole detector. A value other than 0 must be between the convergence semi-angle and 523 mrad, so set ConvergenceAngle first.")]
+        [Help("Gets or sets the largest elastic scattering angle (mrad) included in the shared-matrix method. 0 (default) chooses it automatically: about 75 mrad at 200 kV and 25 mrad convergence, wider when a first-order Laue zone ring has to be included. A larger value includes the elastic scattering in a high-angle detector, but needs more time and memory. Thermal diffuse scattering always covers the whole detector. A value other than 0 must be between the convergence semi-angle and 523 mrad, so set ConvergenceAngle first.")]
         public double ElasticLimit
         {
             get => sim.STEM_ElasticLimit * 1000;

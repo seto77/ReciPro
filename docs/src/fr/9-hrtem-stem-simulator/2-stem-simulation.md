@@ -101,16 +101,16 @@ Les angles du détecteur ne s'appliquent qu'à l'image STEM de référence (Éla
 | Grille des directions d'incidence | Alignée sur le réseau réciproque | Carrée |
 | Entre les directions | Pas d'interpolation | Les amplitudes sont interpolées |
 | Faisceaux dans une matrice | Tous les faisceaux à l'intérieur de **Limite de diffusion élastique**, dans les zones de Laue données par **Couches HOLZ** | Environ le nombre demandé dans **Ondes** |
-| TDS (par défaut) | Utilise les impulsions individuelles des deux ondes qui interfèrent ; intégration analytique sur la profondeur | Approximation locale du noyau du détecteur ; intégration par tranches |
+| TDS (par défaut) | Utilise les impulsions individuelles des deux ondes qui interfèrent ; intégration numérique sur la profondeur (Gauss–Legendre) | Approximation locale du noyau du détecteur ; intégration par tranches |
 | S'applique à | Faisceau suivant un axe de zone de bas indices et perpendiculaire à la surface de l'échantillon ; paramètres de déplacement isotropes ou réseau statique | Toute orientation, paramètres de déplacement anisotropes, STEM-EDX |
 
-**Auto** utilise Matrice commune lorsque c'est possible, et Par direction sinon. Outre les conditions du tableau, Auto exige assez de mémoire et une dimension de matrice estimée à 2500 au plus ; si **Couches HOLZ** est aussi sur Auto, un nombre plus petit de couches est d'abord essayé. Si vous choisissez vous-même Matrice commune et qu'elle ne peut pas être utilisée, ReciPro en affiche la raison et ne calcule pas. La macro `STEM.RunInfo()` indique la méthode utilisée pour l'image affichée.
+**Auto** utilise Matrice commune lorsque c'est possible, et Par direction sinon. Outre les conditions du tableau, Auto exige assez de mémoire et une dimension de matrice estimée à 20 000 au plus (avec la TDS, également 5000 vecteurs d'onde transverses au plus à la surface de sortie) ; si **Couches HOLZ** est aussi sur Auto, un nombre plus petit de couches est d'abord essayé. Si vous choisissez vous-même Matrice commune et qu'elle ne peut pas être utilisée, ReciPro en affiche la raison et ne calcule pas. La macro `STEM.RunInfo()` indique la méthode utilisée pour l'image affichée.
 
-**Pourquoi de nombreuses directions peuvent partager une matrice.** Dans un cristal parfait, les ondes incidentes dont les vecteurs d'onde transverses diffèrent d'un vecteur du réseau réciproque perpendiculaire au faisceau se mélangent avec le même ensemble d'ondes diffractées. Leurs solutions sont des colonnes différentes d'une même matrice de diffusion ; une seule décomposition en valeurs propres suffit donc pour toutes. C'est ce qu'on appelle la diagonalisation par blocs du problème grâce à la symétrie de translation. Lorsque la grille des directions d'incidence est alignée sur le réseau réciproque, chaque amplitude nécessaire à l'image est calculée directement, sans interpolation. Pour la théorie et la bibliographie, voir l'[annexe A3.4](../appendix/a3-bloch-wave/stem.md#shared-matrix).
+**Pourquoi de nombreuses directions peuvent partager une matrice.** Dans un cristal parfait, les ondes incidentes dont les vecteurs d'onde transverses diffèrent d'un vecteur du réseau réciproque perpendiculaire au faisceau se mélangent avec le même ensemble d'ondes diffractées. Leurs solutions sont des colonnes différentes d'une même matrice de diffusion et peuvent être calculées ensemble. C'est ce qu'on appelle la diagonalisation par blocs du problème grâce à la symétrie de translation. ReciPro ne stocke pas la matrice et ne la diagonalise pas : il propage les colonnes à travers le cristal à l'aide de transformées de Fourier rapides (FFT). Lorsque la grille des directions d'incidence est alignée sur le réseau réciproque, chaque amplitude nécessaire à l'image est calculée directement, sans interpolation. Pour la théorie et la bibliographie, voir l'[annexe A3.4](../appendix/a3-bloch-wave/stem.md#shared-matrix).
 
 **Exemple.** Spinelle (MgAl₂O₄) suivant [001] à 200 kV, avec α = 25 mrad et une résolution angulaire de 0,4 mrad : le pas devient 0,388 mrad et la sonde contient 13 053 directions d'incidence. Avec 0 couche HOLZ, elles se partagent 256 matrices, soit environ 51 directions chacune, et la symétrie du cristal laisse 45 matrices à résoudre. Chaque matrice contient environ 460 faisceaux ; c'est sa dimension.
 
-Matrice commune résout beaucoup moins de matrices, mais avec la limite automatique chacune est plus grande que les 80 faisceaux de Par direction ; elle n'est donc pas toujours plus rapide.
+Avec la limite automatique, chaque matrice est plus grande que les 80 faisceaux de Par direction, mais les matrices sont beaucoup moins nombreuses et il n'est pas nécessaire de les diagonaliser. Pour cet exemple avec $B$ = 0,5 Å², 20 nm et 512 × 512 pixels, Matrice commune a pris 3 s sur un PC doté d'un processeur à 16 cœurs ; Par direction a pris 5 s avec 80 faisceaux et 51 s avec 300 faisceaux. Le rapport dépend du cristal et des conditions.
 
 ### Précision et limites {#method-accuracy}
 
@@ -125,7 +125,7 @@ Matrice commune résout beaucoup moins de matrices, mais avec la limite automati
 
 ### Couches HOLZ {#holz-layers}
 
-Avec 0, le potentiel du cristal est projeté suivant le faisceau et seule la zone de Laue d'ordre zéro est calculée. Avec 1, la première zone de Laue est incluse des deux côtés ; à limite de diffusion élastique égale, la dimension des matrices est environ triplée et, dans nos essais, le calcul durait 3 à 20 fois plus longtemps. Le tableau donne le rapport entre la moyenne de l'image avec 0 et celle avec 1 pour huit cristaux suivant [001] (Si, SrTiO₃, Al₂O₃, Fe₂O₃, FeS, Au, quartz et spinelle ; 200 kV, α = 25 mrad, $B$ = 0,5 Å², 10–40 nm, faisceaux jusqu'à 30 nm⁻¹ dans les deux cas). Il montre l'effet des couches, pas l'erreur par rapport à une expérience.
+Avec 0, le potentiel du cristal est projeté suivant le faisceau et seule la zone de Laue d'ordre zéro est calculée. Avec 1, la première zone de Laue est incluse des deux côtés ; à limite de diffusion élastique égale, la dimension des matrices est environ triplée et, dans nos essais, le calcul durait 2 à 11 fois plus longtemps. Le tableau donne le rapport entre la moyenne de l'image avec 0 et celle avec 1 pour huit cristaux suivant [001] (Si, SrTiO₃, Al₂O₃, Fe₂O₃, FeS, Au, quartz et spinelle ; 200 kV, α = 25 mrad, $B$ = 0,5 Å², 10–40 nm, faisceaux jusqu'à 30 nm⁻¹ dans les deux cas). Il montre l'effet des couches, pas l'erreur par rapport à une expérience.
 
 | Détecteur (mrad) | 0–5 | 12–24 | 26–60 | 80–250 |
 |---|---|---|---|---|
@@ -253,8 +253,9 @@ La simulation STEM est coûteuse en calcul, il convient donc de régler les para
 |--------|--------|
 | **Angle de convergence** | Plus grand → plus de recouvrement des disques CBED → coût plus élevé |
 | **Ondes de Bloch** (Par direction) | Le coût du problème aux valeurs propres varie comme N³ |
-| **Limite de diffusion élastique** (Matrice commune) | La dimension des matrices croît comme son carré, le temps environ comme sa puissance sixième |
-| **Couches HOLZ** (Matrice commune) | Dans nos essais, 1 prenait 3 à 20 fois plus de temps que 0 |
+| **Limite de diffusion élastique** (Matrice commune) | La dimension des matrices croît comme son carré ; le temps et la mémoire augmentent aussi |
+| **Couches HOLZ** (Matrice commune) | Dans nos essais, 1 prenait 2 à 11 fois plus de temps que 0 |
+| **Épaisseur** (Matrice commune) | Plus grande → les ondes sont propagées sur une plus longue distance → plus long |
 | **Résolution angulaire** | Plus fine → plus précise mais le coût varie comme N² |
 | **Pixels de l'image (Taille)** | Seule la synthèse finale dans l'espace réel (pixels × nombre de vecteurs $Q$) ; les étapes 1–4 n'en dépendent pas |
 

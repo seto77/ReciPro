@@ -1041,19 +1041,19 @@ Par direction : résout une matrice pour chaque direction incidente, avec le nom
   </data>
   <data name="numericBoxStemElasticLimit.ToolTip" xml:space="preserve">
     <value>Plus grand angle de diffusion élastique pris en compte dans le calcul. « Matrice commune » seulement. Ce réglage est distinct de l'angle extérieur du détecteur.
-Il joue le rôle du nombre d'ondes diffractées de « Par direction » : un angle plus grand met plus de faisceaux dans chaque matrice. La dimension des matrices croît comme le carré de l'angle, et le temps environ comme sa puissance six.
+Il joue le rôle du nombre d'ondes diffractées de « Par direction » : un angle plus grand met plus de faisceaux dans chaque matrice. La dimension des matrices croît comme le carré de l'angle ; le temps de calcul et la mémoire augmentent aussi.
 Auto : environ 75 mrad à 200 kV avec un demi-angle de convergence de 25 mrad (au moins 30 nm⁻¹, et au moins 20 nm⁻¹ au-delà du bord de la sonde) ; davantage si un anneau HOLZ l'exige.
 La diffusion élastique au-delà de cet angle n'est pas dans l'image. La diffusion diffuse thermique est calculée sur tout le détecteur.</value>
   </data>
   <data name="checkBoxStemElasticLimitAuto.ToolTip" xml:space="preserve">
     <value>Plus grand angle de diffusion élastique pris en compte dans le calcul. « Matrice commune » seulement. Ce réglage est distinct de l'angle extérieur du détecteur.
-Il joue le rôle du nombre d'ondes diffractées de « Par direction » : un angle plus grand met plus de faisceaux dans chaque matrice. La dimension des matrices croît comme le carré de l'angle, et le temps environ comme sa puissance six.
+Il joue le rôle du nombre d'ondes diffractées de « Par direction » : un angle plus grand met plus de faisceaux dans chaque matrice. La dimension des matrices croît comme le carré de l'angle ; le temps de calcul et la mémoire augmentent aussi.
 Auto : environ 75 mrad à 200 kV avec un demi-angle de convergence de 25 mrad (au moins 30 nm⁻¹, et au moins 20 nm⁻¹ au-delà du bord de la sonde) ; davantage si un anneau HOLZ l'exige.
 La diffusion élastique au-delà de cet angle n'est pas dans l'image. La diffusion diffuse thermique est calculée sur tout le détecteur.</value>
   </data>
   <data name="numericBoxStemElasticLimit.ToolTip1" xml:space="preserve">
     <value>Plus grand angle de diffusion élastique pris en compte dans le calcul. « Matrice commune » seulement. Ce réglage est distinct de l'angle extérieur du détecteur.
-Il joue le rôle du nombre d'ondes diffractées de « Par direction » : un angle plus grand met plus de faisceaux dans chaque matrice. La dimension des matrices croît comme le carré de l'angle, et le temps environ comme sa puissance six.
+Il joue le rôle du nombre d'ondes diffractées de « Par direction » : un angle plus grand met plus de faisceaux dans chaque matrice. La dimension des matrices croît comme le carré de l'angle ; le temps de calcul et la mémoire augmentent aussi.
 Auto : environ 75 mrad à 200 kV avec un demi-angle de convergence de 25 mrad (au moins 30 nm⁻¹, et au moins 20 nm⁻¹ au-delà du bord de la sonde) ; davantage si un anneau HOLZ l'exige.
 La diffusion élastique au-delà de cet angle n'est pas dans l'image. La diffusion diffuse thermique est calculée sur tout le détecteur.</value>
   </data>

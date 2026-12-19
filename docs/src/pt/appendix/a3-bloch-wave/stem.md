@@ -74,7 +74,7 @@ Por isso o ReciPro reconstrói as imagens elástica, TDS e STEM-EDX a partir da 
 
 $$\mathsf S(t)=\exp(2\pi i\,\mathsf A\,t)=\mathsf C\,\mathrm{diag}\!\left(e^{2\pi i\gamma_j t}\right)\mathsf C^{-1}$$
 
-A solução para a onda incidente $\boldsymbol\kappa+\mathbf g_0$ é a coluna $\mathbf g_0$ de $\mathsf S$. Portanto, uma única decomposição em autovalores dá as soluções para todas as direções de incidência que diferem por um vetor da rede recíproca. Para toda a sonda, a matriz de estrutura e a matriz de espalhamento são diagonais em blocos, com um bloco para cada $\boldsymbol\kappa$. As rotações e os espelhos do eixo de zona relacionam alguns dos blocos entre si e reduzem ainda mais o número a resolver.
+A solução para a onda incidente $\boldsymbol\kappa+\mathbf g_0$ é a coluna $\mathbf g_0$ de $\mathsf S$. Portanto, uma única matriz de espalhamento dá as soluções para todas as direções de incidência que diferem por um vetor da rede recíproca. Para toda a sonda, a matriz de estrutura e a matriz de espalhamento são diagonais em blocos, com um bloco para cada $\boldsymbol\kappa$. As rotações e os espelhos do eixo de zona relacionam alguns dos blocos entre si e reduzem ainda mais o número a resolver.
 
 Seja $T_{\mathbf p,\mathbf K}(t)$ a amplitude com vetor de onda transversal $\mathbf p$ na superfície de saída para a onda incidente $\mathbf K$. Com $N_0$ direções de incidência dentro da abertura, os coeficientes de Fourier da imagem elástica, sem dispersão de foco, são
 
@@ -84,13 +84,16 @@ em que $P$ é o conjunto das direções de incidência dentro da abertura, $L$ o
 
 Com zonas de Laue de ordem superior, cada onda incidente é colocada na zona de ordem zero da sua matriz, e as amplitudes que chegam ao mesmo $\mathbf p$ são somadas com as suas fases ao longo do feixe. Então também podem interferir ondas calculadas com matrizes diferentes, e a expressão acima inclui essa interferência. A grade também precisa conter as componentes transversais das reflexões dessas zonas, por isso o ReciPro a refina quando necessário. Para os eixos de zona em que isso exigiria direções demais, só está disponível o potencial projetado (0 camadas HOLZ).
 
-A parte TDS usa os mesmos autovetores. Para cada par de ondas que interferem, o núcleo do detector é avaliado com os dois vetores de onda transversais, para átomos que vibram de forma independente (modelo de Einstein), e a integral na profundidade é analítica. Veja [mais abaixo](#local-nonlocal) a diferença em relação à aproximação local.
+Neste método, o ReciPro não diagonaliza $\mathsf A$. Fora da diagonal, um elemento de $\mathsf A$ depende apenas da diferença entre dois vetores da rede recíproca; o produto de $\mathsf A$ por uma coluna é, portanto, uma convolução, que as transformadas rápidas de Fourier (FFT) calculam rapidamente; com zonas de Laue de ordem superior, faz-se uma convolução para cada par de zonas. A coluna é propagada através da espessura com uma expansão de Chebyshev da função exponencial (Tal-Ezer e Kosloff, 1984). A matriz em si nunca é armazenada. Nos nossos testes, as imagens concordaram com as da decomposição em autovalores com diferença relativa inferior a $10^{-7}$.
+
+A parte TDS usa as mesmas ondas propagadas. Para cada par de ondas que interferem, o núcleo do detector é avaliado com os dois vetores de onda transversais, para átomos que vibram de forma independente (modelo de Einstein), e as contribuições são integradas na profundidade pela quadratura de Gauss–Legendre. Veja [mais abaixo](#local-nonlocal) a diferença em relação à aproximação local.
 
 Trabalhos anteriores usaram a simetria de translação dos cristais perfeitos com a mesma ideia. Findlay et al. (2003) descrevem a diagonalização em blocos da matriz de estrutura para uma sonda convergente. Watanabe et al. (2004) restringem as ondas incidentes de um cálculo STEM à primeira zona de Brillouin e usam também o grupo pontual bidimensional. Sinkler e Marks (2010) usam as colunas não centrais da matriz de espalhamento para a difração de elétrons em precessão.
 
 - S. D. Findlay, L. J. Allen, M. P. Oxley, C. J. Rossouw, *Ultramicroscopy* **96** (2003) 65–81. [doi:10.1016/S0304-3991(02)00381-9](https://doi.org/10.1016/S0304-3991(02)00381-9)
 - K. Watanabe, E. Asano, T. Yamazaki, Y. Kikuchi, I. Hashimoto, *Ultramicroscopy* **102** (2004) 13–21. [doi:10.1016/j.ultramic.2004.08.001](https://doi.org/10.1016/j.ultramic.2004.08.001)
 - W. Sinkler, L. D. Marks, *Z. Kristallogr.* **225** (2010) 47–55. [doi:10.1524/zkri.2010.1199](https://doi.org/10.1524/zkri.2010.1199)
+- H. Tal-Ezer, R. Kosloff, *J. Chem. Phys.* **81** (1984) 3967–3971. [doi:10.1063/1.448136](https://doi.org/10.1063/1.448136)
 
 ---
 
