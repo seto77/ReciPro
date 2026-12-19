@@ -65,6 +65,7 @@ internal static class DiffuseMap
     /// 系列 4 (Shuffle) の乱数で原子 0 から順に Fisher–Yates を shuffleNumber 回 (前の回の乱数を読み飛ばすため、毎回最初から作り直す)</summary>
     internal static int[][] ShuffleTargets(ulong seed, int atoms, int frames, int shuffleNumber, CancellationToken cancellation = default)
     {
+        ArgumentOutOfRangeException.ThrowIfLessThan(shuffleNumber, 1); // 261219Cl 追加 (I90-D D666): 0 回では置換にならない
         var target = new int[atoms][];
         var order = new int[frames];
         var random = RandomStream.Create(seed, RandomStreams.Shuffle);

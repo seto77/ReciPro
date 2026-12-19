@@ -344,7 +344,7 @@ public class DiffuseMapTests
     }
 
     /// <summary>261219Cl 追加 (I89-D D653): 実際の置換 (ShuffleTargets) は原子ごとに完全な置換で、決定的、原子と回で違う。固溶体 (Ar0.7Kr0.3) の MD の配置を
-    /// 原子ごとにその置換で並べ替えても、原子ごとの平均の変位 (像を戻した直交座標)・Uij・複素の平均振幅 F̄ (禁制の 100 と超格子の位置を含む) が規格化した差 1e-11 以下で同じ。
+    /// 原子ごとにその置換で並べ替えても、原子ごとの平均の変位 (像を戻した直交座標)・Uij・複素の平均振幅 F̄ (平均の FCC では禁制となる 100 の位置を含む。有限の乱数固溶体では組成のばらつきで 0 にはならない。261219Cl 変更 I90-D D665) が規格化した差 1e-11 以下で同じ。
     /// 地図でも Bragg が全点で同じで、シャッフル後の散漫は MD と違う (同じ時刻の相関が変わる)</summary>
     [Fact]
     public void ShufflesArePermutationsThatKeepTheMeansTheUijAndTheComplexAmplitudes()
