@@ -908,7 +908,7 @@ Miller 指数 (h k l) としてラベル表示します。</value>
     <value>画像として (PNG 形式)...</value>
   </data>
   <data name="asMetafileToolStripMenuItem1.Text" xml:space="preserve">
-    <value>メタファイルとして (EMF/SVG)...</value>
+    <value>メタファイルとして (EMF/SVG/PDF)...</value>
   </data>
   <data name="toolStripMenuItem2.Text" xml:space="preserve">
     <value>動画を保存</value>

@@ -233,7 +233,7 @@
     <value>이미지로 (PNG 형식)...</value>
   </data>
   <data name="saveAsMetafileToolStripMenuItem.Text" xml:space="preserve">
-    <value>메타파일로 (EMF/SVG)...</value>
+    <value>메타파일로 (EMF/SVG/PDF)...</value>
   </data>
   <data name="saveImageToolStripMenuItem.Text" xml:space="preserve">
     <value>이미지 저장</value>
@@ -242,7 +242,7 @@
     <value>이미지로 (PNG 형식)...</value>
   </data>
   <data name="saveDetectorAsMetafileToolStripMenuItem.Text" xml:space="preserve">
-    <value>메타파일로 (EMF/SVG)...</value>
+    <value>메타파일로 (EMF/SVG/PDF)...</value>
   </data>
   <data name="saveDetectorAreaToolStripMenuItem.Text" xml:space="preserve">
     <value>검출기 영역 저장</value>

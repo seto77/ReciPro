@@ -233,7 +233,7 @@
     <value>存為影像 (PNG 格式)...</value>
   </data>
   <data name="saveAsMetafileToolStripMenuItem.Text" xml:space="preserve">
-    <value>存為中繼檔 (EMF/SVG)...</value>
+    <value>存為中繼檔 (EMF/SVG/PDF)...</value>
   </data>
   <data name="saveImageToolStripMenuItem.Text" xml:space="preserve">
     <value>儲存影像</value>
@@ -242,7 +242,7 @@
     <value>存為影像 (PNG 格式)...</value>
   </data>
   <data name="saveDetectorAsMetafileToolStripMenuItem.Text" xml:space="preserve">
-    <value>存為中繼檔 (EMF/SVG)...</value>
+    <value>存為中繼檔 (EMF/SVG/PDF)...</value>
   </data>
   <data name="saveDetectorAreaToolStripMenuItem.Text" xml:space="preserve">
     <value>儲存偵測器區域</value>

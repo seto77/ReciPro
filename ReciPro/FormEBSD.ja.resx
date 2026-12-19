@@ -408,7 +408,7 @@ Cold-Warm / Spectrum / Fire)を選択します。</value>
     <value>保存</value>
   </data>
   <data name="buttonSaveImage.ToolTip" xml:space="preserve">
-    <value>パターン表示をファイルへ保存します (PNG / TIFF / EMF / SVG)。
+    <value>パターン表示をファイルへ保存します (PNG / TIFF / EMF / SVG / PDF)。
 範囲と解像度はここでの選択に従い、形式は保存
 ダイアログで選びます。「Pattern values (*.csv)」を選ぶと、
 画像ではなく検出器ピクセル格子上の生の強度値を

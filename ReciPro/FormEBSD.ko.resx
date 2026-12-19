@@ -148,7 +148,7 @@
     <value>저장</value>
   </data>
   <data name="buttonSaveImage.ToolTip" xml:space="preserve">
-    <value>패턴 표시를 파일로 저장합니다 (PNG / TIFF / EMF / SVG).
+    <value>패턴 표시를 파일로 저장합니다 (PNG / TIFF / EMF / SVG / PDF).
 범위와 해상도는 여기서 선택한 값을 따르며, 형식은
 저장 대화 상자에서 선택합니다.
 "Pattern values (*.csv)"를 선택하면 이미지가 아니라

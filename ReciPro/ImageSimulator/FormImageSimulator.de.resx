@@ -357,7 +357,7 @@ Simulator" angezeigt</value>
     <value>Als Bild (TIFF-Format)...</value>
   </data>
   <data name="toolStripMenuItemSaveMetafile.Text" xml:space="preserve">
-    <value>Als Metadatei (EMF/SVG)...</value>
+    <value>Als Metadatei (EMF/SVG/PDF)...</value>
   </data>
   <data name="toolStripMenuItemSaveIndividually.Text" xml:space="preserve">
     <value>   Einzeln speichern im Serienbildmodus </value>

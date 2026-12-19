@@ -2925,7 +2925,7 @@ public partial class FormEBSD : FormBase
     /// <para><paramref name="filename"/> が空ならクリップボードへ、そうでなければファイルへ。
     /// この「空ならクリップボード」は <see cref="ClipboardMetafileHelper.SaveOrCopyDrawingAsEnhMetafile"/> の規約に合わせてある。</para></summary>
     /// <param name="filename">出力先。空文字ならクリップボード</param>
-    /// <param name="emf">true なら拡張メタファイル (オーバーレイをベクトルのまま保持)。filename が .svg なら、その記録を SVG に変換して書く (261219Cl 追記)</param>
+    /// <param name="emf">true なら拡張メタファイル (オーバーレイをベクトルのまま保持)。filename が .svg・.pdf なら、その記録を SVG・PDF に変換して書く (261219Cl 追記)</param>
     /// <param name="format">ビットマップ形式で**ファイルへ**書くときの形式。クリップボード出力時 (filename が空) と emf 時は使わない</param>
     /// <returns>出力できたら true。⚠ 呼び出し側はこれを見てから「保存しました」と表示すること
     /// (視野が潰れている・メタファイル生成に失敗した場合、1 バイトも書かずに false で戻る)。260812Cl 追加</returns>
@@ -2964,7 +2964,8 @@ public partial class FormEBSD : FormBase
         using var dlg = new SaveFileDialog
         {
             //Filter = "PNG image (*.png)|*.png|TIFF image (*.tif)|*.tif|Enhanced metafile (*.emf)|*.emf|Pattern values (*.csv)|*.csv", // 261219Cl 変更前
-            Filter = "PNG image (*.png)|*.png|TIFF image (*.tif)|*.tif|Enhanced metafile (*.emf)|*.emf|SVG image (*.svg)|*.svg|Pattern values (*.csv)|*.csv", // 261219Cl 変更: SVG を足す (ExportKind の並びと同じ順)
+            //Filter = "PNG image (*.png)|*.png|TIFF image (*.tif)|*.tif|Enhanced metafile (*.emf)|*.emf|SVG image (*.svg)|*.svg|Pattern values (*.csv)|*.csv", // 261219Cl 変更: SVG を足す (ExportKind の並びと同じ順) // 261219Cl 変更前 (PDF を足す前)
+            Filter = "PNG image (*.png)|*.png|TIFF image (*.tif)|*.tif|Enhanced metafile (*.emf)|*.emf|SVG image (*.svg)|*.svg|PDF document (*.pdf)|*.pdf|Pattern values (*.csv)|*.csv", // 261219Cl 変更: SVG・PDF を足す (ExportKind の並びと同じ順)
             FilterIndex = radioButtonCopyEmf.Checked ? 3 : 1,
             AddExtension = true,
         };
@@ -2978,6 +2979,7 @@ public partial class FormEBSD : FormBase
             ".tif" or ".tiff" => ExportKind.Tiff,
             ".emf" => ExportKind.Emf,
             ".svg" => ExportKind.Svg, // 261219Cl 追加
+            ".pdf" => ExportKind.Pdf, // 261219Cl 追加
             ".csv" => ExportKind.Csv,
             _ => (ExportKind)(dlg.FilterIndex - 1),//SaveFileDialog の FilterIndex は 1 始まり。Filter の並びと ExportKind の順を揃えてある
         };
@@ -2987,7 +2989,8 @@ public partial class FormEBSD : FormBase
     /// <summary>Save の出力種別。<c>buttonSaveImage_Click</c> の Filter の並びと同じ順にしておくこと。260812Cl 追加</summary>
     // private enum ExportKind { Png, Tiff, Emf, Csv } // 260919Cl 変更前
     //internal enum ExportKind { Png, Tiff, Emf, Csv } // 260919Cl 変更: 外部ハーネス (InternalsVisibleTo) から使えるよう internal // 261219Cl 変更前
-    internal enum ExportKind { Png, Tiff, Emf, Svg, Csv } // 261219Cl 変更: Svg を足す (Filter の並びに合わせて Emf の次。外部ハーネスは名前で使っている)
+    //internal enum ExportKind { Png, Tiff, Emf, Svg, Csv } // 261219Cl 変更: Svg を足す (Filter の並びに合わせて Emf の次。外部ハーネスは名前で使っている) // 261219Cl 変更前 (PDF を足す前)
+    internal enum ExportKind { Png, Tiff, Emf, Svg, Pdf, Csv } // 261219Cl 変更: Svg・Pdf を足す (Filter の並びに合わせて Emf の次。外部ハーネスは名前で使っている)
 
     /// <summary>パターンを filename へ書き出す。260811Cl 追加</summary>
     // private void SavePatternTo(string filename, ExportKind kind) // 260919Cl 変更前 (private)
@@ -2996,10 +2999,13 @@ public partial class FormEBSD : FormBase
         try
         {
             if (kind == ExportKind.Csv) { SavePatternValuesAsCsv(filename); return; }
-            // 261219Cl 追加: SVG は EMF と同じ記録を変換して書く。変換するかどうかはファイル名 (.svg) で決まるので、
-            //  ほかの拡張子のまま SVG を選んだときは .svg を足す (足さないと EMF の中身が書かれる)
-            if (kind == ExportKind.Svg && !filename.EndsWith(".svg", StringComparison.OrdinalIgnoreCase))
-                filename += ".svg";
+            // 261219Cl 追加: SVG・PDF は EMF と同じ記録を変換して書く。変換するかどうかはファイル名 (.svg・.pdf) で決まるので、
+            //  ほかの拡張子のまま SVG・PDF を選んだときは .svg・.pdf を足す (足さないと EMF の中身が書かれる)
+            //if (kind == ExportKind.Svg && !filename.EndsWith(".svg", StringComparison.OrdinalIgnoreCase)) // 261219Cl 変更前 (2 行、PDF を足す前)
+            //    filename += ".svg";
+            var vectorExt = kind switch { ExportKind.Svg => ".svg", ExportKind.Pdf => ".pdf", _ => null }; // 261219Cl 変更: PDF も同じ
+            if (vectorExt != null && !filename.EndsWith(vectorExt, StringComparison.OrdinalIgnoreCase))
+                filename += vectorExt;
 
             //260907Cl 追加 (作者指示): 「検出器」範囲 + 「動力学EBSD」表示 + 「実測画像」非表示 のときの tif は、
             //「補助図形」の状態に関わらずパターンだけを 16bit グレースケールで書き出す。
@@ -3024,7 +3030,8 @@ public partial class FormEBSD : FormBase
             //範囲・解像度・描画は Copy と同一実体 (EmitPattern)。片方だけ直して図と数値がずれることが起きない
             //260812Cl: 戻り値を見るようにした。以前は 1 バイトも書けていなくても "Pattern saved" と出していた
             //if (EmitPattern(filename, kind == ExportKind.Emf, // 261219Cl 変更前
-            if (EmitPattern(filename, kind is ExportKind.Emf or ExportKind.Svg, // 261219Cl 変更: SVG もメタファイルの経路 (菊池線・指数などはベクトルのまま)
+            //if (EmitPattern(filename, kind is ExportKind.Emf or ExportKind.Svg, // 261219Cl 変更: SVG もメタファイルの経路 (菊池線・指数などはベクトルのまま) // 261219Cl 変更前 (PDF を足す前)
+            if (EmitPattern(filename, kind is ExportKind.Emf or ExportKind.Svg or ExportKind.Pdf, // 261219Cl 変更: SVG・PDF もメタファイルの経路 (菊池線・指数などはベクトルのまま)
                 kind == ExportKind.Tiff ? ImageFormat.Tiff : ImageFormat.Png))
             {
                 toolStripStatusLabelSummary.Text = "Pattern saved";

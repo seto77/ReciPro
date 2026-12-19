@@ -75,7 +75,7 @@
     <value>comme métafichier (EMF)</value>
   </data>
   <data name="asMetafileToolStripMenuItem1.Text" xml:space="preserve">
-    <value>Comme métafichier (EMF/SVG)...</value>
+    <value>Comme métafichier (EMF/SVG/PDF)...</value>
   </data>
   <data name="saveImageToolStripMenuItem.Text" xml:space="preserve">
     <value>Enregistrer l'image</value>

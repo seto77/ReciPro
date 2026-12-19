@@ -1122,11 +1122,13 @@ public partial class FormStereonet : FormBase
     private void saveMetafileToolStripMenuItem_Click(object sender, EventArgs e)
     {
         //using var dialog = new SaveFileDialog() { Filter = "*.emf|*.emf" }; // 261219Cl 変更前
-        using var dialog = new SaveFileDialog() { Filter = "EMF (*.emf)|*.emf|SVG (*.svg)|*.svg" }; // 261219Cl 変更: SVG も選べる (記録した EMF+ を変換する)
+        //using var dialog = new SaveFileDialog() { Filter = "EMF (*.emf)|*.emf|SVG (*.svg)|*.svg" }; // 261219Cl 変更: SVG も選べる (記録した EMF+ を変換する) // 261219Cl 変更前 (PDF を足す前)
+        using var dialog = new SaveFileDialog() { Filter = ClipboardMetafileHelper.VectorFileFilter }; // 261219Cl 変更: SVG・PDF も選べる (記録した EMF+ を変換する)
         if (dialog.ShowDialog() != DialogResult.OK) return;
         var filename = dialog.FileName;
         //if (!filename.EndsWith(".emf", StringComparison.OrdinalIgnoreCase)) filename += ".emf"; // 261219Cl 変更前
-        if (!filename.EndsWith(".emf", StringComparison.OrdinalIgnoreCase) && !filename.EndsWith(".svg", StringComparison.OrdinalIgnoreCase)) filename += ".emf"; // 261219Cl 変更: .svg はそのまま
+        //if (!filename.EndsWith(".emf", StringComparison.OrdinalIgnoreCase) && !filename.EndsWith(".svg", StringComparison.OrdinalIgnoreCase)) filename += ".emf"; // 261219Cl 変更: .svg はそのまま // 261219Cl 変更前 (PDF を足す前)
+        if (!ClipboardMetafileHelper.HasVectorExtension(filename)) filename += ".emf"; // 261219Cl 変更: .svg・.pdf はそのまま
         ClipboardMetafileHelper.SaveOrCopyDrawingAsEnhMetafile(this.Handle, g => Draw(g), filename);
     }
 

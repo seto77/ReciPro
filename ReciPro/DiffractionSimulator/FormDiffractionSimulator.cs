@@ -3829,14 +3829,16 @@ public partial class FormDiffractionSimulator : FormBase
                 {
                     //SaveFileDialog dlg = new() { Filter = "*.emf|*.emf" }; // 旧: ダイアログが未解放、キャンセル後も空名で続行
                     //using SaveFileDialog dlg = new() { Filter = "*.emf|*.emf" }; // (260715Ch) // 261219Cl 変更前
-                    using SaveFileDialog dlg = new() { Filter = "EMF (*.emf)|*.emf|SVG (*.svg)|*.svg" }; // 261219Cl 変更: SVG も選べる (記録した EMF+ を変換する)
+                    //using SaveFileDialog dlg = new() { Filter = "EMF (*.emf)|*.emf|SVG (*.svg)|*.svg" }; // 261219Cl 変更: SVG も選べる (記録した EMF+ を変換する) // 261219Cl 変更前 (PDF を足す前)
+                    using SaveFileDialog dlg = new() { Filter = ClipboardMetafileHelper.VectorFileFilter }; // 261219Cl 変更: SVG・PDF も選べる (記録した EMF+ を変換する)
                     if (dlg.ShowDialog() != DialogResult.OK)
                         return; // (260715Ch)
                     filename = dlg.FileName;
                 }
                 //if (filename.EndsWith(".emf")) filename += ".emf"; // 旧: 正しい拡張子に .emf を重複付加
                 //if (!filename.EndsWith(".emf", StringComparison.OrdinalIgnoreCase)) // (260715Ch) // 261219Cl 変更前
-                if (!filename.EndsWith(".emf", StringComparison.OrdinalIgnoreCase) && !filename.EndsWith(".svg", StringComparison.OrdinalIgnoreCase)) // 261219Cl 変更: .svg はそのまま (SVG で書く)
+                //if (!filename.EndsWith(".emf", StringComparison.OrdinalIgnoreCase) && !filename.EndsWith(".svg", StringComparison.OrdinalIgnoreCase)) // 261219Cl 変更: .svg はそのまま (SVG で書く) // 261219Cl 変更前 (PDF を足す前)
+                if (!ClipboardMetafileHelper.HasVectorExtension(filename)) // 261219Cl 変更: .svg・.pdf はそのまま (その形式で書く)
                     filename += ".emf";
             }
             // ClipboardMetafileHelper.SaveOrCopyDrawingAsEnhMetafile(this.Handle, g => Draw(g, true, drawOverlappedImage), save ? filename : ""); // 261212Ch 変更前

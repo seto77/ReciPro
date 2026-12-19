@@ -350,7 +350,7 @@
     <value>為影像 (TIFF 格式)...</value>
   </data>
   <data name="toolStripMenuItemSaveMetafile.Text" xml:space="preserve">
-    <value>為中繼檔 (EMF/SVG)...</value>
+    <value>為中繼檔 (EMF/SVG/PDF)...</value>
   </data>
   <data name="toolStripMenuItemSaveIndividually.Text" xml:space="preserve">
     <value>   序列影像模式下個別儲存 </value>

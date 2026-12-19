@@ -233,7 +233,7 @@
     <value>Как изображение (формат PNG)...</value>
   </data>
   <data name="saveAsMetafileToolStripMenuItem.Text" xml:space="preserve">
-    <value>Как метафайл (EMF/SVG)...</value>
+    <value>Как метафайл (EMF/SVG/PDF)...</value>
   </data>
   <data name="saveImageToolStripMenuItem.Text" xml:space="preserve">
     <value>Сохранить изображение</value>
@@ -242,7 +242,7 @@
     <value>Как изображение (формат PNG)...</value>
   </data>
   <data name="saveDetectorAsMetafileToolStripMenuItem.Text" xml:space="preserve">
-    <value>Как метафайл (EMF/SVG)...</value>
+    <value>Как метафайл (EMF/SVG/PDF)...</value>
   </data>
   <data name="saveDetectorAreaToolStripMenuItem.Text" xml:space="preserve">
     <value>Сохранить область детектора</value>

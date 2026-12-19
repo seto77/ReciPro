@@ -233,7 +233,7 @@ simulation</value>
     <value>Als Bild (PNG-Format)...</value>
   </data>
   <data name="saveAsMetafileToolStripMenuItem.Text" xml:space="preserve">
-    <value>Als Metadatei (EMF/SVG)...</value>
+    <value>Als Metadatei (EMF/SVG/PDF)...</value>
   </data>
   <data name="saveImageToolStripMenuItem.Text" xml:space="preserve">
     <value>Bild speichern</value>
@@ -242,7 +242,7 @@ simulation</value>
     <value>Als Bild (PNG-Format)...</value>
   </data>
   <data name="saveDetectorAsMetafileToolStripMenuItem.Text" xml:space="preserve">
-    <value>Als Metadatei (EMF/SVG)...</value>
+    <value>Als Metadatei (EMF/SVG/PDF)...</value>
   </data>
   <data name="saveDetectorAreaToolStripMenuItem.Text" xml:space="preserve">
     <value>Detektorbereich speichern</value>

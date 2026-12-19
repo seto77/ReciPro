@@ -1755,7 +1755,7 @@ excess/deficient の微細構造が滑らかになりますが
     <value>画像として (PNG 形式)...</value>
   </data>
   <data name="saveAsMetafileToolStripMenuItem.Text" xml:space="preserve">
-    <value>メタファイルとして (EMF/SVG)...</value>
+    <value>メタファイルとして (EMF/SVG/PDF)...</value>
   </data>
   <data name="saveDetectorAreaToolStripMenuItem.Text" xml:space="preserve">
     <value>検出器領域を保存</value>
@@ -1764,7 +1764,7 @@ excess/deficient の微細構造が滑らかになりますが
     <value>画像として (PNG 形式)...</value>
   </data>
   <data name="saveDetectorAsMetafileToolStripMenuItem.Text" xml:space="preserve">
-    <value>メタファイルとして (EMF/SVG)...</value>
+    <value>メタファイルとして (EMF/SVG/PDF)...</value>
   </data>
   <data name="saveCBEDPatternToolStripMenuItem.Text" xml:space="preserve">
     <value>CBED ディスクを保存</value>

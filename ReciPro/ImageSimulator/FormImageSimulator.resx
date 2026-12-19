@@ -2091,7 +2091,7 @@ center, in mrad (for tilted/dark-field imaging).</value>
     <value>3</value>
   </data>
   <data name="toolStripMenuItemSaveMetafile.Text" xml:space="preserve">
-    <value>As metafile (EMF/SVG)...</value>
+    <value>As metafile (EMF/SVG/PDF)...</value>
   </data>
   <data name="&gt;&gt;radioButtonPotentialShowImag.ZOrder" xml:space="preserve">
     <value>2</value>

@@ -233,7 +233,7 @@
     <value>为图像（PNG 格式）...</value>
   </data>
   <data name="saveAsMetafileToolStripMenuItem.Text" xml:space="preserve">
-    <value>为图元文件 (EMF/SVG)...</value>
+    <value>为图元文件 (EMF/SVG/PDF)...</value>
   </data>
   <data name="saveImageToolStripMenuItem.Text" xml:space="preserve">
     <value>保存图像</value>
@@ -242,7 +242,7 @@
     <value>为图像（PNG 格式）...</value>
   </data>
   <data name="saveDetectorAsMetafileToolStripMenuItem.Text" xml:space="preserve">
-    <value>为图元文件 (EMF/SVG)...</value>
+    <value>为图元文件 (EMF/SVG/PDF)...</value>
   </data>
   <data name="saveDetectorAreaToolStripMenuItem.Text" xml:space="preserve">
     <value>保存探测器区域</value>

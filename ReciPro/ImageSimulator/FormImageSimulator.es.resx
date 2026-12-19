@@ -348,7 +348,7 @@ Simulator"</value>
     <value>Como imagen (formato TIFF)...</value>
   </data>
   <data name="toolStripMenuItemSaveMetafile.Text" xml:space="preserve">
-    <value>Como metarchivo (EMF/SVG)...</value>
+    <value>Como metarchivo (EMF/SVG/PDF)...</value>
   </data>
   <data name="toolStripMenuItemSaveIndividually.Text" xml:space="preserve">
     <value>   Guardar individualmente en modo de imagen en serie </value>
