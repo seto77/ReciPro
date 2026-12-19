@@ -55,8 +55,22 @@ public class StructureCautionTests
         var text = StructureCaution.Text(LatticeKind.Fcc, big, "High T v2");
         Assert.NotNull(text);
         Assert.StartsWith("Caution (High T v2): ", text);
-        Assert.Contains("Lindemann ratio 0.30 > 0.20", text);
-        Assert.Contains("mean-position RMS 0.30 d_nn > 0.25 d_nn", text);
+        Assert.Contains("Lindemann ratio above 0.2 (0.30)", text);
+        Assert.Contains("mean-position RMS above 0.25 d_nn (0.30)", text);
         Assert.Null(StructureCaution.Text(LatticeKind.Fcc, low with { Displacements = null }, "x"));
+
+        // 境目 (I91-D D669): a = √2 で d_nn = 1。U = 0.04/3・RMS 0.25 ちょうどは注意しない。わずかに越えると、その理由だけを書き、丸めて閾値と同じ値は添えない
+        IntervalResult With(double? u, double? rms) => low with { Displacements = d with { LatticeConstantA = Math.Sqrt(2), UIsoA2 = d.UIsoA2 with { Value = u }, MeanPositionRmsA = rms } };
+        Assert.Equal(1, StructureCaution.NearestNeighborDistance(LatticeKind.Fcc, Math.Sqrt(2)), 15);
+        Assert.Null(StructureCaution.Text(LatticeKind.Fcc, With(0.04 / 3, 0.25), "x"));
+        var onlyL = StructureCaution.Text(LatticeKind.Fcc, With(0.04 / 3 * (1 + 1e-9), 0.25), "x");
+        Assert.Equal("Caution (x): large atomic displacements or site shifts (Lindemann ratio above 0.2). The original crystal structure may have changed; interpret the displacement parameters with caution.", onlyL);
+        var onlyShift = StructureCaution.Text(LatticeKind.Fcc, With(0.04 / 3, Math.BitIncrement(0.25)), "x");
+        Assert.NotNull(onlyShift);
+        Assert.Contains("(mean-position RMS above 0.25 d_nn)", onlyShift);
+        Assert.DoesNotContain("Lindemann", onlyShift);
+        Assert.Contains("mean-position RMS above 0.25 d_nn (0.40)", StructureCaution.Text(LatticeKind.Fcc, With(null, 0.4), "x"));
+        Assert.DoesNotContain("mean-position", StructureCaution.Text(LatticeKind.Fcc, With(0.1, null), "x"));
+        Assert.Equal((null, null), StructureCaution.Ratios(LatticeKind.Fcc, 1e-300, double.MaxValue, double.MaxValue));
     }
 }

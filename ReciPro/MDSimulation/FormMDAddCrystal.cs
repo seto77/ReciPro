@@ -170,5 +170,8 @@ internal partial class FormMDAddCrystal : Form
             ? TemperatureCrystalText.Summary(c).Replace("\n", "\r\n").Replace("\r\r\n", "\r\n")
               + "\r\n\r\nThe crystal is added at the end of the main window's crystal list and is kept there (it is not updated when the run is extended or reset)."
             : $"This crystal cannot be made: {a.Reason}";
+        // 261219Cl 追加 (R1、I91-D D672): 状態の欄と同じ振動・席のずれの注意を、一覧へ追加する直前にも見せる (作成は止めない)
+        if (StructureCaution.Text(plan.Lattice, source, $"{(source.Segment == RunSegment.LowStatistics ? "Low T" : "High T")} v{source.Version}") is { } caution)
+            textBoxSummary.Text = caution + "\r\n\r\n" + textBoxSummary.Text;
     }
 }
