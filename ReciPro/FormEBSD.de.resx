@@ -149,7 +149,7 @@ Kikuchi-Linien-Intensität anwenden</value>
   </data>
   <data name="buttonSaveImage.ToolTip" xml:space="preserve">
     <value>Speichert die Musteransicht in eine Datei
-(PNG / TIFF / EMF). Bereich und Auflösung folgen der
+(PNG / TIFF / EMF / SVG). Bereich und Auflösung folgen der
 Auswahl hier; das Dateiformat wird im Speicherdialog
 gewählt. „Pattern values (*.csv)“ schreibt die rohen
 Intensitäten auf dem Detektorpixelraster statt

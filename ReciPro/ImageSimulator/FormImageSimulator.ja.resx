@@ -1394,7 +1394,7 @@ microscopy, 走査透過電子顕微鏡）像を、収束半角と
     <value>画像として (TIFF 形式)...</value>
   </data>
   <data name="toolStripMenuItemSaveMetafile.Text" xml:space="preserve">
-    <value>メタファイルとして (EMF)...</value>
+    <value>メタファイルとして (EMF/SVG)...</value>
   </data>
   <data name="toolStripMenuItemSaveIndividually.Text" xml:space="preserve">
     <value>   シリーズ画像モードで個別に保存 </value>

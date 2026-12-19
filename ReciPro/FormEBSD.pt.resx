@@ -148,7 +148,7 @@
     <value>Salvar</value>
   </data>
   <data name="buttonSaveImage.ToolTip" xml:space="preserve">
-    <value>Salva a vista do padrão em um arquivo (PNG / TIFF / EMF).
+    <value>Salva a vista do padrão em um arquivo (PNG / TIFF / EMF / SVG).
 O intervalo e a resolução seguem a seleção aqui; o
 formato é escolhido na caixa de diálogo de salvamento.
 “Pattern values (*.csv)” grava as intensidades brutas na

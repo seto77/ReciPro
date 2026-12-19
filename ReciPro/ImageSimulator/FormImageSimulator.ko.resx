@@ -353,7 +353,7 @@ Simulator"에 표시됩니다</value>
     <value>이미지로 (TIFF 형식)...</value>
   </data>
   <data name="toolStripMenuItemSaveMetafile.Text" xml:space="preserve">
-    <value>메타파일로 (EMF)...</value>
+    <value>메타파일로 (EMF/SVG)...</value>
   </data>
   <data name="toolStripMenuItemSaveIndividually.Text" xml:space="preserve">
     <value>   연속 이미지 모드에서 개별 저장 </value>

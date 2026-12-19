@@ -233,7 +233,7 @@ intensidade relativa</value>
     <value>Como imagem (formato PNG)...</value>
   </data>
   <data name="saveAsMetafileToolStripMenuItem.Text" xml:space="preserve">
-    <value>Como metarquivo (EMF)...</value>
+    <value>Como metarquivo (EMF/SVG)...</value>
   </data>
   <data name="saveImageToolStripMenuItem.Text" xml:space="preserve">
     <value>Salvar imagem</value>
@@ -242,7 +242,7 @@ intensidade relativa</value>
     <value>Como imagem (formato PNG)...</value>
   </data>
   <data name="saveDetectorAsMetafileToolStripMenuItem.Text" xml:space="preserve">
-    <value>Como metarquivo (EMF)...</value>
+    <value>Como metarquivo (EMF/SVG)...</value>
   </data>
   <data name="saveDetectorAreaToolStripMenuItem.Text" xml:space="preserve">
     <value>Salvar área do detector</value>

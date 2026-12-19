@@ -354,7 +354,7 @@ est affiché dans le
     <value>Comme image (format TIFF)...</value>
   </data>
   <data name="toolStripMenuItemSaveMetafile.Text" xml:space="preserve">
-    <value>Comme métafichier (EMF)...</value>
+    <value>Comme métafichier (EMF/SVG)...</value>
   </data>
   <data name="toolStripMenuItemSaveIndividually.Text" xml:space="preserve">
     <value>   Enregistrer individuellement en mode série </value>

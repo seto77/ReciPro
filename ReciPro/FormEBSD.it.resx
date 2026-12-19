@@ -148,7 +148,7 @@ all'intensità delle linee di Kikuchi</value>
     <value>Salva</value>
   </data>
   <data name="buttonSaveImage.ToolTip" xml:space="preserve">
-    <value>Salva la vista del pattern in un file (PNG / TIFF / EMF).
+    <value>Salva la vista del pattern in un file (PNG / TIFF / EMF / SVG).
 L'intervallo e la risoluzione seguono la selezione qui;
 il formato si sceglie nella finestra di salvataggio.
 «Pattern values (*.csv)» scrive le intensità grezze sulla

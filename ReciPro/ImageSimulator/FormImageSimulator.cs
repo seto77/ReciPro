@@ -2519,7 +2519,8 @@ public partial class FormImageSimulator : FormBase
         if (_filename == null && action == ActionEnum.Save)
         {
             //var dlg = new SaveFileDialog { Filter = ... }; // 旧: ダイアログが未解放
-            using var dlg = new SaveFileDialog { Filter = format switch { FormatEnum.Meta => "*.emf|*.emf", FormatEnum.PNG => "*.png|*.png", _ => "*.tif|*.tif" } }; // (260715Ch)
+            //using var dlg = new SaveFileDialog { Filter = format switch { FormatEnum.Meta => "*.emf|*.emf", FormatEnum.PNG => "*.png|*.png", _ => "*.tif|*.tif" } }; // (260715Ch) // 261219Cl 変更前
+            using var dlg = new SaveFileDialog { Filter = format switch { FormatEnum.Meta => "EMF (*.emf)|*.emf|SVG (*.svg)|*.svg", FormatEnum.PNG => "*.png|*.png", _ => "*.tif|*.tif" } }; // 261219Cl 変更: メタファイルの保存は SVG も選べる (記録した EMF+ を変換する)
             if (dlg.ShowDialog() == DialogResult.OK)
                 filename = dlg.FileName;
             else
@@ -2540,7 +2541,9 @@ public partial class FormImageSimulator : FormBase
             else if (format == FormatEnum.TIFF && !filename.EndsWith(".tif", StringComparison.OrdinalIgnoreCase)
                 && !filename.EndsWith(".tiff", StringComparison.OrdinalIgnoreCase)) // (260715Ch)
                 filename += ".tif";
-            else if (format == FormatEnum.Meta && !filename.EndsWith(".emf", StringComparison.OrdinalIgnoreCase)) // (260715Ch)
+            //else if (format == FormatEnum.Meta && !filename.EndsWith(".emf", StringComparison.OrdinalIgnoreCase)) // (260715Ch) // 261219Cl 変更前
+            else if (format == FormatEnum.Meta && !filename.EndsWith(".emf", StringComparison.OrdinalIgnoreCase)
+                && !filename.EndsWith(".svg", StringComparison.OrdinalIgnoreCase)) // 261219Cl 変更: .svg はそのまま (SVG で書く)
                 filename += ".emf";
         }
 
@@ -2552,7 +2555,8 @@ public partial class FormImageSimulator : FormBase
         {
             if (individually)
                 foreach (var cell in cells)
-                    actionForMetafile(cell, Path.Combine(dir, $"{stem} ({CellName(cell)}).emf"));
+                    //actionForMetafile(cell, Path.Combine(dir, $"{stem} ({CellName(cell)}).emf")); // 261219Cl 変更前
+                    actionForMetafile(cell, Path.Combine(dir, $"{stem} ({CellName(cell)}){Path.GetExtension(filename)}")); // 261219Cl 変更: 選んだ形式 (.emf か .svg) で 1 枚ずつ書く
             else//全体保存 or 全体コピー
                 actionForMetafile(null, action == ActionEnum.Save ? filename : "");//filename を "" にすると、コピー
         }

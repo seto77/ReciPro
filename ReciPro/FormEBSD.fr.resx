@@ -149,7 +149,7 @@
   </data>
   <data name="buttonSaveImage.ToolTip" xml:space="preserve">
     <value>Enregistre la vue du diagramme dans un fichier
-(PNG / TIFF / EMF). La plage et la résolution suivent
+(PNG / TIFF / EMF / SVG). La plage et la résolution suivent
 la sélection ici ; le format est choisi dans la boîte
 de dialogue. « Pattern values (*.csv) » écrit les
 intensités brutes sur la grille de pixels du détecteur

@@ -3698,7 +3698,7 @@ Ewald-sphere reflection list shown on the stereonet</value>
     <value>210, 22</value>
   </data>
   <data name="asMetafileToolStripMenuItem1.Text" xml:space="preserve">
-    <value>As metafile (EMF)...</value>
+    <value>As metafile (EMF/SVG)...</value>
   </data>
   <data name="saveImageToolStripMenuItem.Size" type="System.Drawing.Size, System.Drawing">
     <value>182, 22</value>

@@ -1410,7 +1410,8 @@ public class Macro : MacroBase
         public void SaveAsTif(string filename = "") => Execute(() => difSim.SaveOrCopy(true, true, true, filename, failOnDynamicalFailure: true, tiff: true));
 
         // 261212Ch 追加
-        [Help("Saves the rendered pattern as an enhanced metafile. Omit filename for a dialog.", "string filename")]
+        //[Help("Saves the rendered pattern as an enhanced metafile. Omit filename for a dialog.", "string filename")] // 261219Cl 変更前
+        [Help("Saves the rendered pattern as an enhanced metafile, or as SVG when 'filename' ends with '.svg'. Omit filename for a dialog.", "string filename")] // 261219Cl 変更: .svg なら SVG
         public void SaveAsEmf(string filename = "") => Execute(() => difSim.SaveOrCopy(true, false, true, filename, failOnDynamicalFailure: true));
 
         // 260723Cl Help文言更新 (旧: "Returns spot information for the current dynamical calculation as CSV text.")
@@ -1795,7 +1796,8 @@ public class Macro : MacroBase
         // public void SaveImageAsTif(string filename = null) => sim.Save(FormImageSimulator.FormatEnum.TIFF, FormImageSimulator.ActionEnum.Save, filename); // 261118Cl 変更前
         public void SaveImageAsTif(string filename = null) { RequireImage(); sim.Save(FormImageSimulator.FormatEnum.TIFF, FormImageSimulator.ActionEnum.Save, filename); }
 
-        [Help("Saves the simulated image as an EMF file. If 'filename' is omitted, opens a save dialog.", "string filename")]//260805Cl: Argument 追加
+        //[Help("Saves the simulated image as an EMF file. If 'filename' is omitted, opens a save dialog.", "string filename")]//260805Cl: Argument 追加 // 261219Cl 変更前
+        [Help("Saves the simulated image as an EMF file, or as SVG when 'filename' ends with '.svg'. If 'filename' is omitted, opens a save dialog.", "string filename")] // 261219Cl 変更: .svg なら SVG
         // public void SaveImageAsEmf(string filename = null) => sim.Save(FormImageSimulator.FormatEnum.Meta, FormImageSimulator.ActionEnum.Save, filename); // 261118Cl 変更前
         public void SaveImageAsEmf(string filename = null) { RequireImage(); sim.Save(FormImageSimulator.FormatEnum.Meta, FormImageSimulator.ActionEnum.Save, filename); }
 

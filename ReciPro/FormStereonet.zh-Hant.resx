@@ -75,7 +75,7 @@
     <value>複製為中繼檔 (EMF)</value>
   </data>
   <data name="asMetafileToolStripMenuItem1.Text" xml:space="preserve">
-    <value>另存為中繼檔 (EMF)...</value>
+    <value>另存為中繼檔 (EMF/SVG)...</value>
   </data>
   <data name="saveImageToolStripMenuItem.Text" xml:space="preserve">
     <value>儲存影像</value>
