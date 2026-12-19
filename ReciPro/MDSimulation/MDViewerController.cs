@@ -193,7 +193,8 @@ internal sealed class MDViewerController : IDisposable
     /// <summary>261218Cl 追加 (V3b): 表示している元素</summary>
     //public string ShownSpecies => file?.Manifest.Species ?? "Ar"; // 261218Cl 変更前 (E4)
     //public string ShownSpecies => file is null ? "Ar" : string.Join("-", file.Manifest.Species); // 261218Cl 変更 (多元素化 E4): 種ごとの記号を - でつなぐ (Cu-Au)
-    public string ShownSpecies => SandboxSaveText.Elements(ShownPlan); // 261218Cl 変更 (E5): 表示している計画の元素 (Cu-Au)
+    //public string ShownSpecies => SandboxSaveText.Elements(ShownPlan); // 261218Cl 変更 (E5): 表示している計画の元素 (Cu-Au) // 261219Cl 変更前 (指摘 3)
+    public string ShownSpecies => SandboxSaveText.Formula(ShownPlan); // 261219Cl 変更 (作者の目視 12-19 の指摘 3): 組成式 (Cu3Ar・Ar0.7Kr0.3。計画の行・3D の画像の説明)
 
     /// <summary>261218Cl 追加 (多元素化 E5): 3D の球を計画の元素の色と半径にする (半径は σ に比例。Ar の 1 Å を基準)</summary>
     void ShowSpecies(StandardHeatingPlan shown) => viewer.SetSpecies(shown.Model.Count > 1 ? shown.Build().Species : null,
@@ -543,8 +544,9 @@ internal sealed class MDViewerController : IDisposable
 
         static string Describe(StandardHeatingPlan p)
         {
-            var symbols = string.Join("-", p.Model.Species.Select(x => x.Symbol));
-            return $"{symbols} {p.Lattice}, {p.CellsPerEdge}³ cells, {p.AtomCount} atoms";
+            //var symbols = string.Join("-", p.Model.Species.Select(x => x.Symbol));
+            //return $"{symbols} {p.Lattice}, {p.CellsPerEdge}³ cells, {p.AtomCount} atoms"; // 261219Cl 変更前 (指摘 3)
+            return $"{SandboxSaveText.Formula(p)} ({SandboxSaveText.LatticeName(p)}), {p.CellsPerEdge}³ cells, {p.AtomCount} atoms"; // 261219Cl 変更 (作者の目視 12-19 の指摘 3): 組成式と格子の名前
         }
     }
 

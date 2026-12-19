@@ -56,6 +56,7 @@ internal partial class FormMDSimulation : FormBase
         //    + $"T = {plan.LowTemperatureK:F1} K → {plan.HighTemperatureK:F1} K, P = {plan.PressureEvPerA3 * MPa:F2} MPa, Δt = {plan.TimeStepFs:F2} fs, "
         //    + $"atoms A–B = {observation.PairA + 1}–{observation.PairB + 1} (IDs from 1, as in the exported files)"; // 261217Cl 変更前 (V1b: UpdatePlan)
         UpdatePlan();
+        FormMDSimulation_Resize(this, EventArgs.Empty); // 261219Cl 追加 (指摘 1): 最初の幅で折り返す
         SetGraph(graphControlTemperature, "Temperature (grey: target)", "T (K)");
         SetGraph(graphControlLattice, "Lattice constant a = ∛V / nc (green: low-temperature ā)", "a (Å)");
         SetGraph(graphControlRms, "RMS displacement from the lattice points", "RMS (Å)");
@@ -279,7 +280,13 @@ internal partial class FormMDSimulation : FormBase
         // 待っていた加熱・延長の却下は、後の別の操作の記録に隠れないよう Controller が番号で拾ったものを出す
         if ((controller.RejectedRequest ?? (s.Commands.LastOrDefault() is { Accepted: false } last ? last : null)) is { } rejected)
             status += $"\r\nRejected: {rejected.Kind} ({rejected.RejectedReason})";
-        if (s.Failure is { } f) status += $"\r\nFailed: {f.Kind} {f.StepFailure?.ToString() ?? f.Exception?.Message ?? ""}";
+        //if (s.Failure is { } f) status += $"\r\nFailed: {f.Kind} {f.StepFailure?.ToString() ?? f.Exception?.Message ?? ""}"; // 261219Cl 変更前 (指摘 4)
+        if (s.Failure is { } f) // 261219Cl 変更 (作者の目視 12-19 の指摘 4): 記録の型をそのまま出さず、1 始まりの原子の番号・対の元素・距離の文に
+        {
+            var p = controller.ShownPlan;
+            var species = f.StepFailure is null ? null : p.Build().Species; // 原子の並びは計画から決まる (実行と同じ乱数の種)
+            status += "\r\n" + FailureText.Text(f, species is null ? null : i => (uint)i < (uint)species.Length ? p.Model.SpeciesAt(species[i]).Symbol : "?");
+        }
         labelStatus.Text = status;
         shownSnapshot = s; // 261217Cl 追加 (V1b)
         UpdateButtons(s);
@@ -804,6 +811,13 @@ internal partial class FormMDSimulation : FormBase
         Hide();
     }
 
-    void FormMDSimulation_Resize(object? sender, EventArgs e) => controller?.MarkGraphsDirty();
+    //void FormMDSimulation_Resize(object? sender, EventArgs e) => controller?.MarkGraphsDirty(); // 261219Cl 変更前 (指摘 1)
+    void FormMDSimulation_Resize(object? sender, EventArgs e)
+    {
+        // 261219Cl 追加 (作者の目視 12-19 の指摘 1): 計画の行・状態の欄・値の欄を窓の幅で折り返す (AutoSize の Label は MaximumSize の幅で折り返す)
+        foreach (var label in (Label[])[labelPlan, labelStatus, labelValues])
+            label.MaximumSize = new Size(Math.Max(1, ClientSize.Width), 0);
+        controller?.MarkGraphsDirty();
+    }
     #endregion
 }

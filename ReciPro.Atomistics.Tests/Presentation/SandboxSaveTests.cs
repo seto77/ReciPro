@@ -1,5 +1,6 @@
 using ReciPro.Atomistics.Execution;
 using ReciPro.Atomistics.Export;
+using ReciPro.Atomistics.Model; // 261219Cl 追加 (指摘 3)
 using ReciPro.Atomistics.Presentation;
 using ReciPro.Atomistics.Runs;
 
@@ -112,5 +113,16 @@ public class SandboxSaveTests
         cancelled.Data[TrajectoryExportFiles.LeftPathsKey] = new[] { @"C:\a\.run.json.2.tmp" };
         Assert.Equal(("The save was cancelled.\r\nCheck the following paths. Files may remain there or may have been replaced by another operation. Verify their contents before deleting anything:\r\n  C:\\a\\.run.json.2.tmp", false), SandboxSaveText.Outcome(null, cancelled));
         Assert.Equal(("The save failed: Disk full.", false), SandboxSaveText.Outcome(null, new IOException("Disk full.")));
+    }
+
+    /// <summary>261219Cl 追加 (作者の目視 12-19 の指摘 3): 計画の組成式 (L1₂ は A3B、B2 は AB、固溶体は計画の B の割合)</summary>
+    [Fact]
+    public void FormulaFollowsTheLattice()
+    {
+        static LjModel Pair(string a, string b) => new(LjElementTable.Get(a).Species, LjElementTable.Get(b).Species);
+        Assert.Equal("Ar", SandboxSaveText.Formula(new StandardHeatingPlan()));
+        Assert.Equal("Cu3Ar", SandboxSaveText.Formula(new StandardHeatingPlan(model: Pair("Cu", "Ar"), lattice: LatticeKind.L12)));
+        Assert.Equal("NiAl", SandboxSaveText.Formula(new StandardHeatingPlan(model: Pair("Ni", "Al"), lattice: LatticeKind.B2)));
+        Assert.Equal("Ar0.7Kr0.3", SandboxSaveText.Formula(new StandardHeatingPlan(model: Pair("Ar", "Kr"), lattice: LatticeKind.SolidSolution, fractionB: 0.3)));
     }
 }

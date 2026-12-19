@@ -2099,6 +2099,10 @@ public partial class FormMain : FormBase
             WorkingDirectory = Environment.CurrentDirectory,
             UseShellExecute = true,
         };
+#if MD_SANDBOX
+        // 261219Cl 追加 (MD Sandbox、作者の目視 12-19 の指摘 5): --md-sandbox で起動していたら、言語・外観の切り替えの再起動でも MD Sandbox の窓を開く
+        if (MDSimulation.MdSandbox.Attached) startInfo.Arguments = MDSimulation.MdSandbox.CommandLineArg;
+#endif
 
         try
         {

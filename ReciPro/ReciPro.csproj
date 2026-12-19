@@ -108,6 +108,16 @@
     <Error Text="MD Sandbox is a trial build (MdSandbox=true) and must not be published. Build without -p:MdSandbox=true for a release." />
   </Target>
 
+  <!-- 261219Cl 追加 (作者の目視 12-19 の指摘 6): 旗ありの出力にも Crystallography.Native の DLL を写す。vcxproj の成果物は旗なしの bin\Release に出るので、
+       写さないと旗ありの exe は native を読めず、主画面の「Crystallography.Native.dll を無効化」に印が付いて回折の計算が C# の経路になる -->
+  <Target Name="CopyNativeToMdSandboxOutput" AfterTargets="Build" Condition="'$(MdSandbox)' == 'true' And '$(Platform)' == 'x64'">
+    <ItemGroup>
+      <MdSandboxNative Include="$(MSBuildProjectDirectory)\bin\Release\Crystallography.Native*.dll" />
+    </ItemGroup>
+    <Copy SourceFiles="@(MdSandboxNative)" DestinationFolder="$(OutDir)" SkipUnchangedFiles="true" />
+    <Warning Condition="'@(MdSandboxNative)' == ''" Text="Crystallography.Native*.dll not found in bin\Release; the MD Sandbox build runs without the native library. Build Crystallography.Native (Release|x64) first." />
+  </Target>
+
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">
     <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
   </PropertyGroup>

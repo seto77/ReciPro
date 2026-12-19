@@ -20,6 +20,9 @@ internal static class MdSandbox
     static MDViewerController? controller;
     static FormMain? main; // 261219Cl 追加 (A4): 「T の結晶」を足す主画面
 
+    /// <summary>261219Cl 追加 (作者の目視 12-19 の指摘 5): 主画面に入口をつないだ (--md-sandbox で起動した)。再起動で引数を引き継ぐため</summary>
+    public static bool Attached => main is not null;
+
     /// <summary>261217Cl 追加: 主画面に入口をつなぐ (Application.Run の前に呼ぶ)</summary>
     public static void Attach(FormMain main)
     {

@@ -206,6 +206,19 @@ internal static class SandboxSaveText
     /// <summary>261218Cl 追加 (多元素化 E4・E5): 計画の元素 (模型の種の順に - でつなぐ。例 Cu-Au)</summary>
     public static string Elements(StandardHeatingPlan plan) => string.Join("-", Enumerable.Range(0, plan.Model.Count).Select(k => plan.Model.SpeciesAt(k).Symbol));
 
+    /// <summary>261219Cl 追加 (作者の目視 12-19 の指摘 3): 計画の組成式 (Ar・Cu3Au・NiAl・Ar0.7Kr0.3。固溶体は計画の B の割合。L1₂ は A3B、B2 は AB)</summary>
+    public static string Formula(StandardHeatingPlan plan)
+    {
+        var a = plan.Model.SpeciesAt(0).Symbol;
+        return plan.Lattice switch
+        {
+            LatticeKind.SolidSolution => string.Format(Culture, "{0}{1:0.###}{2}{3:0.###}", a, 1 - plan.FractionB, plan.Model.SpeciesAt(1).Symbol, plan.FractionB),
+            LatticeKind.L12 => a + "3" + plan.Model.SpeciesAt(1).Symbol,
+            LatticeKind.B2 => a + plan.Model.SpeciesAt(1).Symbol,
+            _ => a,
+        };
+    }
+
     /// <summary>261218Cl 追加 (多元素化 E4・E5): 格子の名前 (FCC・FCC solid solution with 30.0% Kr・L1_2・B2)</summary>
     public static string LatticeName(StandardHeatingPlan plan) => plan.Lattice switch
     {
@@ -226,7 +239,8 @@ internal static class SandboxSaveText
         var b = new StringBuilder(Path.GetFileName(run.ExtxyzPath));
         //b.Append(Culture, $"\r\n{m.Species}, {m.AtomCount:N0} atoms ({plan.CellsPerEdge}x{plan.CellsPerEdge}x{plan.CellsPerEdge} FCC cells), time step {plan.TimeStepFs:G4} fs, "); // 261218Cl 変更前 (E4)
         // 261218Cl 変更 (多元素化 E4): 元素を並べ、格子の種類 (固溶体は B の割合) を添える
-        b.Append(Culture, $"\r\n{Elements(plan)}, {m.AtomCount:N0} atoms ({LatticeName(plan)}, {plan.CellsPerEdge}x{plan.CellsPerEdge}x{plan.CellsPerEdge} cells), time step {plan.TimeStepFs:G4} fs, ");
+        //b.Append(Culture, $"\r\n{Elements(plan)}, {m.AtomCount:N0} atoms ({LatticeName(plan)}, {plan.CellsPerEdge}x{plan.CellsPerEdge}x{plan.CellsPerEdge} cells), time step {plan.TimeStepFs:G4} fs, "); // 261219Cl 変更前 (指摘 3)
+        b.Append(Culture, $"\r\n{Formula(plan)}, {m.AtomCount:N0} atoms ({LatticeName(plan)}, {plan.CellsPerEdge}x{plan.CellsPerEdge}x{plan.CellsPerEdge} cells), time step {plan.TimeStepFs:G4} fs, ");
         b.Append(Culture, $"{plan.LowTemperatureK:F1} K -> {plan.HighTemperatureK:F1} K.");
         b.Append(Culture, $"\r\n{t.Count:N0} {(t.Count == 1 ? "frame" : "frames")}, step {first:N0} ({first * ps:F2} ps)");
         if (t.Count > 1) b.Append(Culture, $" to {last:N0} ({last * ps:F2} ps)");

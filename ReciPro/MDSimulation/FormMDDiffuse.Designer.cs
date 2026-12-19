@@ -46,14 +46,16 @@
             comboBoxInterval.DropDownStyle = System.Windows.Forms.ComboBoxStyle.DropDownList;
             comboBoxInterval.Location = new System.Drawing.Point(12, 12);
             comboBoxInterval.Name = "comboBoxInterval";
-            comboBoxInterval.Size = new System.Drawing.Size(520, 23);
+            //comboBoxInterval.Size = new System.Drawing.Size(520, 23); // 261219Cl 変更前 (指摘 2)
+            comboBoxInterval.Size = new System.Drawing.Size(400, 23); // 261219Cl 変更 (作者の目視 12-19 の指摘 2): 右の文に幅を回す (最長の fr の区間名でも約 320 px)
             comboBoxInterval.TabIndex = 0;
             comboBoxInterval.SelectedIndexChanged += comboBoxInterval_SelectedIndexChanged;
             //
             // buttonShuffle
             //
             buttonShuffle.AutoSize = true;
-            buttonShuffle.Location = new System.Drawing.Point(544, 11);
+            //buttonShuffle.Location = new System.Drawing.Point(544, 11); // 261219Cl 変更前 (指摘 2)
+            buttonShuffle.Location = new System.Drawing.Point(424, 11); // 261219Cl 変更 (指摘 2)
             buttonShuffle.Name = "buttonShuffle";
             buttonShuffle.TabIndex = 1;
             buttonShuffle.Text = "Shuffle again";
@@ -64,10 +66,13 @@
             //
             labelStatus.Anchor = System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Left | System.Windows.Forms.AnchorStyles.Right;
             labelStatus.AutoEllipsis = true;
-            labelStatus.Location = new System.Drawing.Point(660, 15);
+            //labelStatus.Location = new System.Drawing.Point(660, 15); // 261219Cl 変更前 (指摘 2)
+            labelStatus.Location = new System.Drawing.Point(572, 6); // 261219Cl 変更 (作者の目視 12-19 の指摘 2): 2 行で折り返す (地図の枠は y = 44 から)
             labelStatus.Name = "labelStatus";
-            labelStatus.Size = new System.Drawing.Size(288, 18);
+            //labelStatus.Size = new System.Drawing.Size(288, 18); // 261219Cl 変更前 (指摘 2)
+            labelStatus.Size = new System.Drawing.Size(376, 36); // 261219Cl 変更 (指摘 2)
             labelStatus.TabIndex = 2;
+            labelStatus.TextAlign = System.Drawing.ContentAlignment.MiddleLeft; // 261219Cl 追加 (指摘 2): 1 行のときは釦と同じ高さに
             //
             // tableLayoutPanelMaps
             //

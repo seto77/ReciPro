@@ -314,6 +314,7 @@ internal partial class FormMDSetup : Form
     /// <summary>261218Cl 追加: 計画の説明 (確認の文・状態の欄に使う)</summary>
     public static string Describe(StandardHeatingPlan plan) =>
         string.Format(Culture, "{0} ({1}), {2} atoms, a = {3:F4} Å, Δt = {4:F3} fs, T = {5:F0} K → {6:F0} K ({7:0.##} and {8:0.##} ε_A/k)",
-            SandboxSaveText.Elements(plan), SandboxSaveText.LatticeName(plan), plan.AtomCount, plan.LatticeConstantA, plan.TimeStepFs, plan.LowTemperatureK, plan.HighTemperatureK,
+            //SandboxSaveText.Elements(plan), SandboxSaveText.LatticeName(plan), plan.AtomCount, // 261219Cl 変更前 (指摘 3)
+            SandboxSaveText.Formula(plan), SandboxSaveText.LatticeName(plan), plan.AtomCount, // 261219Cl 変更 (作者の目視 12-19 の指摘 3): 組成式 (Cu3Ar) plan.LatticeConstantA, plan.TimeStepFs, plan.LowTemperatureK, plan.HighTemperatureK,
             plan.LowTemperature, plan.HighTemperature);
 }
