@@ -1911,4 +1911,137 @@ public class McpServerTests
         File.WriteAllText(Path.Combine(s.Home, "settings.json"), "{\"return_policy\":\"strict\"}");
         Assert.Equal("WITHHELD_BY_SETTING", Code(new JsonObject { ["crystal_id"] = id }));
     }
+
+    /// <summary>261220Cl 追加: simulate_ebsd。入力の誤り (計算を始めない)、Si の (001) で晶帯軸の位置が手計算の式と一致・左右対称・4 回対称で同じ像・行列で渡しても同じ、
+    /// 既定で返す図は全方位を並べた 2 枚だけ (方位ごとの図は名指しで)、変位パラメータの無い席の注記、私有の結晶で返す欄。画面との一致は tools/EbsdScreenCheck で見る</summary>
+    [Fact]
+    public void Ebsd()
+    {
+        using var s = new McpServerProcess();
+        s.Initialize();
+        var si = s.ResolveId("silicon");
+        static JsonObject Surface(JsonArray hkl, JsonArray uvw = null) => uvw == null ? new() { ["surface_hkl"] = hkl } : new() { ["surface_hkl"] = hkl, ["down_tilt_uvw"] = uvw };
+        static JsonObject Rotation(params double[] r) => new() { ["rotation_row_major"] = new JsonArray([.. r.Select(x => (JsonNode)x)]) };
+        JsonObject Quick(string id, JsonObject more) // 小さい条件
+        {
+            var a = new JsonObject { ["crystal_id"] = id, ["beams"] = 16, ["master_grid"] = 128, ["incident_electrons"] = 100000 };
+            foreach (var kv in more) a[kv.Key] = kv.Value?.DeepClone();
+            return a;
+        }
+
+        // 誤り: どれも仕事を始めない
+        foreach (var (args, code, field) in new (JsonObject, string, string)[]
+        {
+            (new() { ["orientations"] = new JsonArray(Surface(A(0, 0, 1), A(1, 0, 1))) }, "INVALID_ARGUMENT", "/orientations/0/down_tilt_uvw"), // 面の中に無い
+            (new() { ["orientations"] = new JsonArray(Surface(A(0, 0, 1)), Surface(A(0, 0, 0))) }, "INVALID_ARGUMENT", "/orientations/1/surface_hkl"),
+            (new() { ["orientations"] = new JsonArray(Surface(A(1, 0, -1, 0))) }, "INVALID_ARGUMENT", "/orientations/0/surface_hkl"), // 立方晶に 4 指数
+            (new() { ["orientations"] = new JsonArray(Rotation(1, 0, 0, 0, 1, 0, 0, 0, -1)) }, "INVALID_ARGUMENT", "/orientations/0/rotation_row_major"), // 鏡映
+            (new() { ["orientations"] = new JsonArray(Rotation(1, 0.1, 0, 0, 1, 0, 0, 0, 1)) }, "INVALID_ARGUMENT", "/orientations/0/rotation_row_major"), // 直交していない
+            (new() { ["orientations"] = new JsonArray() }, "INVALID_ARGUMENT", "/orientations"),
+            (new() { ["orientations"] = new JsonArray(new JsonObject { ["surface"] = A(0, 0, 1) }) }, "UNKNOWN_ARGUMENT", "/orientations/0/surface"),
+            (new() { ["sample_tilt_deg"] = 70 }, "INVALID_ARGUMENT", "/sample_tilt_deg"), // 符号は画面と同じ (黙って直さない)
+            (new() { ["detector"] = new JsonObject { ["distance_mm"] = 20 } }, "UNKNOWN_ARGUMENT", "/detector/distance_mm"),
+            (new() { ["detector"] = new JsonObject { ["width_px"] = 100.5 } }, "INVALID_ARGUMENT", "/detector/width_px"),
+            (new() { ["detector"] = new JsonObject { ["y_mm"] = 0 } }, "INVALID_ARGUMENT", "/detector"), // 検出器の面がビームの当たる点を通る
+            (new() { ["detector"] = new JsonObject { ["y_mm"] = 35 } }, "INVALID_ARGUMENT", "/detector"), // 全部が試料の陰
+            (new() { ["master_grid"] = 200 }, "INVALID_ARGUMENT", "/master_grid"),
+        })
+        {
+            var e = s.Call("simulate_ebsd", Quick(si, args))["structuredContent"]!["error"]!;
+            Assert.Equal((code, field), ((string)e["code"], (string)e["field"]));
+        }
+        Assert.Empty(s.CallOk("job_list", new())["jobs"]!.AsArray());
+
+        // Si (001)、[100] が斜面の下向き。検出器の中心はビームの当たる点の高さ (z = 0)
+        const int W = 200, H = 160;
+        const double pixel = 0.25, dist = 35;
+        var detector = new JsonObject { ["z_mm"] = 0, ["width_px"] = W, ["height_px"] = H, ["pixel_mm"] = pixel };
+        var job = (string)s.CallOk("simulate_ebsd", Quick(si, new()
+        {
+            ["detector"] = detector, ["orientations"] = new JsonArray(Surface(A(0, 0, 1)), Surface(A(0, 0, 1), A(0, 1, 0)), Rotation(0, -1, 0, 1, 0, 0, 0, 0, 1)),
+        }))["job_id"];
+        Assert.Equal("succeeded", (string)s.Wait(job)["state"]);
+        var full = s.Call("job_result", new JsonObject { ["job_id"] = job });
+        Assert.Equal(2, full["content"]!.AsArray().Count(c => (string)c!["type"] == "image")); // 並べた図 (そのまま・背景を引いたもの)
+        var r = full["structuredContent"]!;
+        Assert.Equal(1 * 2 + 3 * 2 + 1 + 1 + 1, r["artifacts"]!.AsArray().Count); // 並べた図・方位ごと・npy・csv・manifest
+        Assert.Equal(1, s.Call("job_result", new JsonObject { ["job_id"] = job, ["artifact_id"] = "pattern_2_flattened" })["content"]!.AsArray().Count(c => (string)c!["type"] == "image"));
+        var sum = r["summary"]!;
+        Assert.Equal(A(1, 0, 0).ToJsonString(), sum["orientations"]![0]!["down_tilt_uvw"]!.ToJsonString()); // 省いたら最も短い方向
+        Assert.Equal((99.5, 79.5, dist), ((double)sum["pattern_center"]!["col_px"]!, Math.Round((double)sum["pattern_center"]!["row_px"]!, 9), (double)sum["pattern_center"]!["distance_mm"]!));
+        Assert.InRange((double)sum["backscattered_fraction"]!, 0.42, 0.58);
+        // 試料の陰: 表面を延ばした面は、検出器の面をビームの点より 35·tan70° = 96 mm 下で切る → この検出器には陰が無い
+        Assert.Equal(0, (double)sum["shadowed_fraction"]!);
+
+        // 晶帯軸の位置: 立方晶なので [uvw] を手で試料 → 実験室の向きに直す (X = −[010]、Y = [100]、Z = [001]。傾斜 70° で Y は下向き 70°、Z は検出器の側へ 70°)。
+        // 検出器の側から見た像なので、試料の +X は左
+        var (sin, cos) = Math.SinCos(70 * Math.PI / 180);
+        var rows = r["table"]!["rows"]!.AsArray().Where(x => (int)x![0]! == 1).ToArray();
+        Assert.True(rows.Length >= 3);
+        foreach (var x in rows)
+        {
+            double u = (int)x![1]!, v = (int)x[2]!, w = (int)x[3]!;
+            double lx = -v, ly = u * cos + w * sin, lz = -u * sin + w * cos; // ly = 検出器へ、lz = 上
+            Assert.Equal(99.5 - lx / ly * dist / pixel, (double)x[4]!, 6);
+            Assert.Equal(79.5 - lz / ly * dist / pixel, (double)x[5]!, 6);
+        }
+        Assert.Contains(rows, x => ((int)x![1]!, (int)x[2]!, (int)x[3]!) == (0, 0, 1));
+
+        // 像: [100] を含む鏡面で左右対称、4 回対称で方位 2 も同じ、方位 3 は方位 1 と同じ行列
+        var npy = File.ReadAllBytes(Path.Combine((string)r["result_directory"], "patterns.npy"));
+        Assert.Equal((10 + BitConverter.ToUInt16(npy, 8)) + 4L * 3 * H * W, npy.Length);
+        var data = System.Runtime.InteropServices.MemoryMarshal.Cast<byte, float>(npy.AsSpan(npy.Length - 4 * 3 * H * W)).ToArray();
+        var max = data.Max();
+        Assert.True(data.Min() > 0);
+        double mirror = 0, fourfold = 0, same = 0;
+        for (int row = 0; row < H; row++)
+            for (int col = 0; col < W; col++)
+            {
+                int k = row * W + col;
+                mirror = Math.Max(mirror, Math.Abs(data[k] - data[row * W + W - 1 - col]) / max);
+                fourfold = Math.Max(fourfold, Math.Abs(data[k] - data[H * W + k]) / max);
+                same = Math.Max(same, Math.Abs(data[k] - data[2 * H * W + k]) / max);
+            }
+        Assert.InRange(mirror, 0, 0.15); // モンテカルロの統計で左右の重みが違う (最大で 10 万個 9 %、200 万個 1.9 %、1000 万個 0.3 %。1/√N で減る)
+        Assert.InRange(fourfold, 0, 0.01);
+        Assert.InRange(same, 0, 1e-6);
+
+        // 変位パラメータの無い Si: 「B = 0 で計算する」という結晶の注記でなく、B = 0.5 Å² を仮定したと知らせる。左右反転で像が裏返る
+        var noAdp = s.ResolveId("amcsd:0011243");
+        job = (string)s.CallOk("simulate_ebsd", Quick(noAdp, new() { ["detector"] = new JsonObject { ["z_mm"] = 0, ["flip_left_right"] = true }, ["orientations"] = new JsonArray(Surface(A(0, 0, 1))) }))["job_id"];
+        Assert.Equal("succeeded", (string)s.Wait(job)["state"]);
+        full = s.Call("job_result", new JsonObject { ["job_id"] = job });
+        Assert.Equal(2, full["content"]!.AsArray().Count(c => (string)c!["type"] == "image")); // 1 方位なら、その図を 2 枚
+        r = full["structuredContent"]!;
+        var codes = r["notes"]!.AsArray().Select(n => (string)n!["code"]).ToArray();
+        Assert.Contains("EBSD_ADP_ASSUMED", codes);
+        Assert.DoesNotContain("ADP_MISSING", codes);
+        var side = r["table"]!["rows"]!.AsArray().First(x => (int)x![2]! != 0)!; // v ≠ 0 の晶帯軸: 反転すると v > 0 が左
+        Assert.Equal((int)side[2]! > 0, (double)side[4]! < 199.5);
+
+        // 私有の結晶: by_origin は入力と幾何だけ、strict は ID だけ。方位の行列・晶帯軸・後方散乱の割合・図は返さない
+        var cif = Path.Combine(s.Home, "mine.cif");
+        File.WriteAllText(cif, "data_SecretBlock\n_chemical_name_mineral 'SecretName123'\n_cell_length_a 5.64\n_cell_length_b 5.64\n_cell_length_c 7.1\n_cell_angle_alpha 90\n_cell_angle_beta 90\n_cell_angle_gamma 90\n" +
+            "_symmetry_space_group_name_H-M 'P 4/m m m'\nloop_\n_atom_site_label\n_atom_site_type_symbol\n_atom_site_fract_x\n_atom_site_fract_y\n_atom_site_fract_z\nSecretNa Na 0 0 0\nSecretCl Cl 0.5 0.5 0.5\n");
+        var id = (string)s.CallOk("import_input", new JsonObject { ["file_ref"] = cif })["crystal_id"];
+        job = (string)s.CallOk("simulate_ebsd", Quick(id, new() { ["orientations"] = new JsonArray(Surface(A(1, 0, 1))) }))["job_id"];
+        Assert.Equal("succeeded", (string)s.Wait(job)["state"]);
+        foreach (var policy in new[] { "by_origin", "strict", "all" })
+        {
+            File.WriteAllText(Path.Combine(s.Home, "settings.json"), $"{{\"return_policy\":\"{policy}\"}}");
+            full = s.Call("job_result", new JsonObject { ["job_id"] = job });
+            Assert.Equal(policy == "all" ? 2 : 0, full["content"]!.AsArray().Count(c => (string)c!["type"] == "image"));
+            var text = full.ToJsonString();
+            foreach (var secret in new[] { "SecretName123", "rotation_row_major", "strongest_zone_axes", "backscattered_fraction", "intensity_max" })
+                Assert.Equal(policy == "all", text.Contains(secret));
+            var summary = full["structuredContent"]!["summary"]!.AsObject();
+            if (policy == "strict") Assert.Equal(new[] { "crystal_id", "elapsed_s" }, summary.Select(kv => kv.Key).Order());
+            else
+            {
+                Assert.Equal(-70, (double)summary["sample_tilt_deg"]!);
+                Assert.Equal(35, (double)summary["pattern_center"]!["distance_mm"]!);
+                Assert.Contains(full["structuredContent"]!["notes"]!.AsArray(), n => (string)n!["code"] == "EBSD_ADP_ASSUMED" && ((string)n["message"]).Contains("0.5 Å²"));
+            }
+        }
+    }
 }

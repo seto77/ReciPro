@@ -299,11 +299,16 @@ internal static class McpJobs
         "detector", "detector_label", "detector_relation_to_probe", "defocus_nm", "defocus_points", "cs_mm", "cc_mm", "energy_spread_ev_fwhm", "chromatic_delta_nm",
         "source_fwhm_nm", "static_lattice", "representative",
         // "method", "holz_layers", // 261219Cl 変更前
+        // 261220Cl 追加: simulate_ebsd の条件 (どれも入力か、入力だけから決まる幾何)。方位の行列・晶帯軸・後方散乱の割合・エネルギーと深さの格子は返さない
+        "sample_tilt_deg", "detector_geometry", "pattern_center", "shadowed_fraction", "master_grid", "incident_electrons", "orientation_count",
         "method", "method_requested", // 261219Cl 追加: STEM の計算の方法。angular_step_mrad_used は逆格子の間隔の整数分の 1、elastic_limit_mrad と holz_layers の自動は環の角と減衰によるので返さない (codex2 a27 §2)
     ];
 
     /// <summary>261211Cl 追加 (codex2 査読 r_import): strict の私有の結果で返す要約の欄 (ID と経過の秒だけ)</summary>
     static readonly string[] strictSummaryKeys = ["crystal_id", "elapsed_s"];
+
+    /// <summary>261220Cl 追加: 成果物の説明 (<see cref="McpArtifact.Meta"/>) の印。true の図は、artifact_id で名指しされたときだけ返す (simulate_ebsd の方位ごとの図。既定では全方位を並べた図だけ)</summary>
+    internal const string OnRequest = "on_request";
 
     /// <summary>261211Cl 追加: 外へ返すところはここだけ (由来と設定で返す中身を決める。設計 §9.3)。261211Cl: 設定は応答ごとに 1 回だけ読む</summary>
     static CallToolResult ReadForClient(McpJob j, string artifactId, int offset, int limit)
@@ -344,7 +349,8 @@ internal static class McpJobs
                 return McpTools.Error(new McpError("UNKNOWN_ARTIFACT_ID", $"Job {j.Id} has no artifact '{artifactId}'.", "/artifact_id",
                     Expected: string.Join(", ", j.Artifacts.Select(a => a.Id))));
             o["artifacts"] = new JsonArray([.. j.Artifacts.Select(a => (JsonNode)a.ToJson())]);
-            foreach (var a in arts.Where(a => a.Mime == "image/png"))
+            // foreach (var a in arts.Where(a => a.Mime == "image/png")) // 261220Cl 変更前
+            foreach (var a in arts.Where(a => a.Mime == "image/png" && (artifactId != null || (bool?)a.Meta?[OnRequest] != true))) // 261220Cl 変更
                 // images.Add(ImageContentBlock.FromBytes(File.ReadAllBytes(Path.Combine(j.Directory, a.RelativePath)), "image/png")); // 261212Ch 変更前
                 images.Add(ImageContentBlock.FromBytes(j.Image(a), "image/png"));
             if (j.Table != null && (artifactId == null || arts.Any(a => a.Role == "table")))

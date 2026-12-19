@@ -13,6 +13,7 @@ internal static class ReciProMcp
         // "ReciPro computes electron diffraction of crystals. Typical flow: resolve_crystal (a name such as \"quartz\" or \"石英\"), or import_input (the user's own CIF file) -> crystal_structure for the cell and atoms, or simulate_saed (model dynamical or kinematical) or simulate_cbed or simulate_haadf with the returned crystal_id -> job_status until the job ends -> job_result. " + // 261211Cl 変更 // 261211Cl 変更前 (結晶の幾何の前)
         // "ReciPro computes electron diffraction of crystals. Typical flow: resolve_crystal (a name such as \"quartz\" or \"石英\"), or import_input (the user's own CIF file) -> crystal_structure for the cell and atoms, crystal_geometry for d-spacings, angles, zone axes and structure factors, or simulate_saed (model dynamical or kinematical) or simulate_cbed or simulate_haadf with the returned crystal_id -> job_status until the job ends -> job_result. " + // 261211Cl 変更 // 261218Cl 変更前
         "ReciPro computes electron diffraction of crystals. Typical flow: resolve_crystal (a name such as \"quartz\" or \"石英\"), or import_input (the user's own CIF file) -> crystal_structure for the cell and atoms, crystal_geometry for d-spacings, angles, zone axes and structure factors, or simulate_saed (model dynamical or kinematical) or simulate_cbed or simulate_stem with the returned crystal_id -> job_status until the job ends -> job_result. " + // 261218Cl 変更 (simulate_haadf を改名)
+        "For EBSD (backscattered Kikuchi) patterns in an SEM, simulate_ebsd with all orientations of interest in one job. " + // 261220Cl 追加
         "For STEM images, simulate_stem with detector bf, abf, laadf or haadf (or any angles), thickness and defocus series, and Cs, Cc and energy spread. " + // 261218Cl 追加
         // "Keep each job_id. Calculations continue after disconnection. Use job_status, job_result or job_cancel with the same id after reconnecting. " + // 261212Ch // 261212Cl 変更前
         "Calculations continue after a normal disconnection: use job_status, job_result or job_cancel with the same job_id after reconnecting, and job_list to find the jobs of earlier sessions or whatever is still running. " + // 261212Cl
@@ -50,6 +51,7 @@ internal static class ReciProMcp
         // HaadfCalculation.SimulateHaadfTool, // 261211Cl 追加 // 261218Cl 変更前
         StemCalculation.SimulateStemTool, // 261218Cl 変更 (simulate_haadf を改名。BF・ABF・LAADF・HAADF)
         HrtemCalculation.SimulateHrtemTool, // 261211Cl 追加 (HRTEM)
+        EbsdCalculation.SimulateEbsdTool, // 261220Cl 追加 (EBSD)
         McpJobs.JobStatusTool,
         McpJobs.JobListTool, // 261212Cl 追加 (job_id を控えていない仕事を探す)
         McpJobs.JobCancelTool,
@@ -63,6 +65,7 @@ internal static class ReciProMcp
     static readonly string[] plainNoteCodes = ["NO_SCHERZER_DEFOCUS", "ZONE_CONVERTED", "ARGUMENT_IGNORED",
         "DETECTOR_GEOMETRY", "STATIC_LATTICE", "CHROMATIC_INCOMPLETE", "LOW_ANGLE_TDS", "DETECTOR_UNDERSAMPLED",
         "BEAMS_NOT_USED", "SHARED_MATRIX_OPTIONS_NOT_USED", "PROJECTED_POTENTIAL", // 261219Cl 追加: 計算の方法の注記 (決まった文だけ。PER_DIRECTION_METHOD_USED の理由・FOLZ_NOT_INCLUDED の角・ELASTIC_ANGLE_LIMIT の自動の角は結晶の中身によるので入れない)
+        "EBSD_ADP_ASSUMED", "SPECIMEN_SHADOW", // 261220Cl 追加: simulate_ebsd (ADP_MISSING と同じ事実と、渡された幾何だけから決まる割合)
         "ANGULAR_SAMPLING_FOR_THICKNESS", "LOW_ANGLE_BEAM_CONVERGENCE"]; // 261219Cl LOW_ANGLE_BEAM_CONVERGENCE (入力の条件だけの一般の注意、codex2 a7 §6-2) も。 // 261218Cl 変更: simulate_stem の注記 (渡された条件と、ADP_MISSING と同じ事実だけを書く)。ANGULAR_SAMPLING_FOR_THICKNESS は電圧・厚さ・収束角・刻みだけから (codex2 a6 §2-2 A)
 
     /// <summary>261218Cl 移動: by_origin で定型の文に替える ReciPro 固有の注記 (旧 InputImport.genericNotes の一部。共通の符号は Disclosure)</summary>
