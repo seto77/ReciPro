@@ -1,4 +1,5 @@
 using System.Globalization;
+using System.Text.RegularExpressions;
 using ReciPro.Atomistics.Dynamics;
 using ReciPro.Atomistics.Execution;
 using ReciPro.Atomistics.Forces;
@@ -41,7 +42,9 @@ internal static class FailureText
             // 1 歩の移動の超過の Value は移動 (Å)
             (StepFailureKind.ExcessiveDrift, _) when finite
                 => string.Format(Culture, "atom {0} moved {1:F2} Å in one step, more than allowed", Id(s.Atom), s.Value),
-            _ => s.Message.TrimEnd('.'),
+            // 261219Cl 変更 (I92-D D677): ほかの失敗は記録の文。文の中の内部の添字 (atom i・atoms i and j) も 1 始まりに
+            _ => Regex.Replace(s.Message.TrimEnd('.'), @"\b([Aa]toms?) (\d+)(?: and (\d+))?", m => m.Groups[1].Value + " " + (long.Parse(m.Groups[2].Value, Culture) + 1).ToString(Culture)
+                + (m.Groups[3].Success ? " and " + (long.Parse(m.Groups[3].Value, Culture) + 1).ToString(Culture) : "")),
         };
         return string.Format(Culture, "Stopped at step {0:N0}: {1}.", s.AttemptedStep, what);
     }
