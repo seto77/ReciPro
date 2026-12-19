@@ -273,7 +273,8 @@ internal partial class FormMDSimulation : FormBase
                 //+ (s.State == SessionState.Paused ? " (paused; press Resume to continue)" : ""); // 261217Cl 変更前 (I57-P P317: 過去の延長に今の一時停止を付けない)
                 + (s.State == SessionState.Paused && s.Progress is { } now && now.Segment == extended.Segment && now.SegmentBaseStep == extended.BaseStep
                     && now.SegmentEndStep == extended.NewEndStep && now.Step < extended.NewEndStep ? " (paused; press Resume to continue)" : "");
-        status += IntervalText(s); // 261217Cl 追加 (V1b、P303〜P306)
+        //status += IntervalText(s); // 261217Cl 追加 (V1b、P303〜P306) // 261219Cl 変更前 (R1)
+        status += IntervalText(s, controller.ShownPlan.Lattice); // 261219Cl 変更 (R1、I90-D D662): 振動・平均位置のずれの注意に格子の種類を渡す
         //if (s.Commands.LastOrDefault() is { Accepted: false } rejected) status += $"\r\nRejected: {rejected.Kind} ({rejected.RejectedReason})"; // 261217Cl 変更前 (I57-D D361)
         // 待っていた加熱・延長の却下は、後の別の操作の記録に隠れないよう Controller が番号で拾ったものを出す
         if ((controller.RejectedRequest ?? (s.Commands.LastOrDefault() is { Accepted: false } last ? last : null)) is { } rejected)
@@ -313,7 +314,8 @@ internal partial class FormMDSimulation : FormBase
     }
 
     /// <summary>261217Cl 追加 (V1b、P303〜P306): 低温・高温の区間の推定値と、平均の格子定数の変化 (比の誤差伝播。独立の近似)</summary>
-    static string IntervalText(SessionSnapshot s)
+    //static string IntervalText(SessionSnapshot s) // 261219Cl 変更前のシグネチャ (R1)
+    static string IntervalText(SessionSnapshot s, LatticeKind lattice)
     {
         var text = "";
         //foreach (var r in LatestIntervals(s)) // 261218Cl 変更前 (D364)
@@ -331,6 +333,10 @@ internal partial class FormMDSimulation : FormBase
         // 確定した最新版どうしで比べる
         var lowDone = s.CompletedResults.LastOrDefault(r => r.Segment == RunSegment.LowStatistics); // 261217Cl 変更 (I57-P P316: 版を名前に出す)
         var highDone = s.CompletedResults.LastOrDefault(r => r.Segment == RunSegment.HighStatistics);
+        // 261219Cl 追加 (R1、I90-D D661・D662、作者の回答「結果に応じて注意」): 確定した最新版で振動や平均位置のずれが大きければ注意 (実行は止めない)
+        foreach (var (done, name) in new[] { (lowDone, "Low T"), (highDone, "High T") })
+            if (done is not null && StructureCaution.Text(lattice, done, $"{name} v{done.Version}") is { } caution)
+                text += "\r\n" + caution;
         var low = lowDone?.Statistics.LatticeConstantA;
         var high = highDone?.Statistics.LatticeConstantA;
         if (low is { Value: { } aL } el && high is { Value: { } aH } eh && aL > 0)
