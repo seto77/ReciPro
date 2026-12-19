@@ -17,9 +17,19 @@ public class DiffuseMapTests
         lock (Runs)
         {
             if (Runs.TryGetValue(kind, out var done)) return done;
-            var model = kind == LatticeKind.L12 ? new LjModel(LjElementTable.Get("Cu").Species, LjElementTable.Get("Au").Species) : new LjModel(LjElementTable.Get("Ar").Species);
-            var a = kind == LatticeKind.Fcc ? StandardHeatingPlan.StaticLatticeConstantInSigma : StandardHeatingPlan.MinimizeStaticLatticeConstant(model, kind, 5, 0);
-            var plan = new StandardHeatingPlan(model: model, lattice: kind, cellsPerEdge: 5, latticeConstantInSigma: a, equilibrationSteps: 1_000, statisticsSteps: 8_000);
+            //var model = kind == LatticeKind.L12 ? new LjModel(LjElementTable.Get("Cu").Species, LjElementTable.Get("Au").Species) : new LjModel(LjElementTable.Get("Ar").Species); // 261219Cl 変更前 (I89-D D651)
+            //var a = kind == LatticeKind.Fcc ? StandardHeatingPlan.StaticLatticeConstantInSigma : StandardHeatingPlan.MinimizeStaticLatticeConstant(model, kind, 5, 0);
+            //var plan = new StandardHeatingPlan(model: model, lattice: kind, cellsPerEdge: 5, latticeConstantInSigma: a, equilibrationSteps: 1_000, statisticsSteps: 8_000);
+            // 261219Cl 変更 (I89-D D651): 固溶体 (Ar0.7Kr0.3) の動的な配置も
+            var model = kind switch
+            {
+                LatticeKind.L12 => new LjModel(LjElementTable.Get("Cu").Species, LjElementTable.Get("Au").Species),
+                LatticeKind.SolidSolution => new LjModel(LjElementTable.Get("Ar").Species, LjElementTable.Get("Kr").Species),
+                _ => new LjModel(LjElementTable.Get("Ar").Species),
+            };
+            var x = kind == LatticeKind.SolidSolution ? 0.3 : 0;
+            var a = kind == LatticeKind.Fcc ? StandardHeatingPlan.StaticLatticeConstantInSigma : StandardHeatingPlan.MinimizeStaticLatticeConstant(model, kind, 5, x);
+            var plan = new StandardHeatingPlan(model: model, lattice: kind, cellsPerEdge: 5, latticeConstantInSigma: a, equilibrationSteps: 1_000, statisticsSteps: 8_000, fractionB: x);
             var experiment = new HeatingExperiment(plan);
             AdvanceStopReason reason;
             while ((reason = experiment.Advance(long.MaxValue).Reason) == AdvanceStopReason.SegmentBoundary) { }
@@ -331,5 +341,96 @@ public class DiffuseMapTests
         Assert.Equal(1, x.At(x.Coherent, 2 * b2.CellsPerEdge, 0) / b2.AtomCount, 12);
         foreach (var map in new[] { x.Diffuse, x.DiffuseShuffled, x.DiffuseIndependent })
             Assert.True(map.Max(Math.Abs) <= 1e-12, $"max {map.Max(Math.Abs)}");
+    }
+
+    /// <summary>261219Cl 追加 (I89-D D653): 実際の置換 (ShuffleTargets) は原子ごとに完全な置換で、決定的、原子と回で違う。固溶体 (Ar0.7Kr0.3) の MD の配置を
+    /// 原子ごとにその置換で並べ替えても、原子ごとの平均の変位 (像を戻した直交座標)・Uij・複素の平均振幅 F̄ (禁制の 100 と超格子の位置を含む) が規格化した差 1e-11 以下で同じ。
+    /// 地図でも Bragg が全点で同じで、シャッフル後の散漫は MD と違う (同じ時刻の相関が変わる)</summary>
+    [Fact]
+    public void ShufflesArePermutationsThatKeepTheMeansTheUijAndTheComplexAmplitudes()
+    {
+        var (plan, view, through) = Run(LatticeKind.SolidSolution);
+        var sample = DiffuseSample.Select(view, through);
+        var (n, frames) = (plan.AtomCount, sample.Frames.Count);
+        var targets = DiffuseMap.ShuffleTargets(plan.Seed, n, frames, 1);
+        var again = DiffuseMap.ShuffleTargets(plan.Seed, n, frames, 1);
+        var second = DiffuseMap.ShuffleTargets(plan.Seed, n, frames, 2);
+        var (identity, sameAsPrevious, sameAsSecond) = (0, 0, 0);
+        for (var i = 0; i < n; i++)
+        {
+            Assert.Equal(Enumerable.Range(0, frames), targets[i].Order());
+            Assert.Equal(targets[i], again[i]);
+            Assert.Equal(Enumerable.Range(0, frames), second[i].Order());
+            if (targets[i].SequenceEqual(Enumerable.Range(0, frames))) identity++;
+            if (i > 0 && targets[i].SequenceEqual(targets[i - 1])) sameAsPrevious++;
+            if (targets[i].SequenceEqual(second[i])) sameAsSecond++;
+        }
+        Assert.Equal(0, identity);
+        Assert.Equal(0, sameAsPrevious);
+        Assert.Equal(0, sameAsSecond);
+
+        // 原子 i のシャッフル後のフレーム τᵢ(t) は元のフレーム t の位置を持つ
+        var (_, species) = plan.Build();
+        var mass = plan.MassesU(species);
+        var p = mass.Select(m => m / mass.Sum()).ToArray();
+        var r = new Vec3d[frames][];
+        var s = new Vec3d[frames][];
+        for (var t = 0; t < frames; t++)
+        {
+            var f = sample.Frames[t];
+            var inverse = Cell.Create(f.H).InverseH;
+            (r[t], s[t]) = (new Vec3d[n], new Vec3d[n]);
+            for (var i = 0; i < n; i++)
+            {
+                var w = new Vec3d(f.PositionsA[3 * i], f.PositionsA[3 * i + 1], f.PositionsA[3 * i + 2]);
+                r[t][i] = w + f.H * new Vec3d(f.Images[3 * i], f.Images[3 * i + 1], f.Images[3 * i + 2]);
+                s[t][i] = inverse * w;
+            }
+        }
+        var shuffled = new Vec3d[frames][];
+        var shuffledS = new Vec3d[frames][];
+        for (var t = 0; t < frames; t++) (shuffled[t], shuffledS[t]) = (new Vec3d[n], new Vec3d[n]);
+        for (var i = 0; i < n; i++)
+            for (var t = 0; t < frames; t++) (shuffled[targets[i][t]][i], shuffledS[targets[i][t]][i]) = (r[t][i], s[t][i]);
+
+        var scale = plan.CellsPerEdge * plan.LatticeConstantA;
+        static double C(Vec3d v, int d) => d == 0 ? v.X : d == 1 ? v.Y : v.Z;
+        for (var i = 0; i < n; i++)
+        {
+            Vec3d Mean(Vec3d[][] x) { var m = new Vec3d(0, 0, 0); for (var t = 0; t < frames; t++) m += x[t][i]; return m / frames; }
+            var (m0, m1) = (Mean(r), Mean(shuffled));
+            Assert.True((m0 - m1).Length / scale <= 1e-11, $"atom {i} mean");
+            for (var a = 0; a < 3; a++)
+                for (var b = a; b < 3; b++)
+                {
+                    double U(Vec3d[][] x, Vec3d m) { var c = 0.0; for (var t = 0; t < frames; t++) c += C(x[t][i] - m, a) * C(x[t][i] - m, b); return c / frames; }
+                    Assert.True(Math.Abs(U(r, m0) - U(shuffled, m1)) <= 1e-11 * plan.LatticeConstantA * plan.LatticeConstantA, $"atom {i} U{a}{b}");
+                }
+        }
+        var nc = plan.CellsPerEdge;
+        foreach (var (h, k, l) in new[] { (1, 1, 1), (2, 0, 0), (1, 0, 0), (2, 2, 2), (3, 1, 0) })
+        {
+            (double Re, double Im) Mean(Vec3d[][] x)
+            {
+                var (re, im) = (0.0, 0.0);
+                for (var t = 0; t < frames; t++)
+                    for (var i = 0; i < n; i++)
+                    {
+                        var phase = 2 * Math.PI * nc * (h * x[t][i].X + k * x[t][i].Y + l * x[t][i].Z);
+                        (re, im) = (re + p[i] * Math.Cos(phase), im + p[i] * Math.Sin(phase));
+                    }
+                return (re / frames, im / frames);
+            }
+            var (f0, f1) = (Mean(s), Mean(shuffledS));
+            Assert.True(Math.Abs(f0.Re - f1.Re) <= 1e-11 && Math.Abs(f0.Im - f1.Im) <= 1e-11, $"{h}{k}{l}: {f0} {f1}");
+        }
+
+        var map = DiffuseMap.Compute(plan, sample, parentRange: 2);
+        Assert.True(map.Weighted);
+        SameBragg(map, n);
+        var differs = 0;
+        for (var q = 0; q < map.Diffuse.Length; q++)
+            if (Math.Abs(map.Diffuse[q] - map.DiffuseShuffled[q]) > 1e-6 * Math.Max(map.Diffuse[q], 1e-9)) differs++;
+        Assert.True(differs > map.Diffuse.Length / 2, $"{differs} of {map.Diffuse.Length} points differ");
     }
 }

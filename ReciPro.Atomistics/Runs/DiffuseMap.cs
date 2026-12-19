@@ -61,6 +61,31 @@ internal static class DiffuseMap
     /// <summary>261219Cl 追加: 親の指数の範囲の既定 (±4)</summary>
     public const int DefaultParentRange = 4;
 
+    /// <summary>261219Cl 追加 (I89-D D653、Compute から出した): 原子ごとの置換の逆 τᵢ = πᵢ⁻¹。target[i][t] は、元のフレーム t の原子 i の寄与を足すシャッフル後のフレーム。
+    /// 系列 4 (Shuffle) の乱数で原子 0 から順に Fisher–Yates を shuffleNumber 回 (前の回の乱数を読み飛ばすため、毎回最初から作り直す)</summary>
+    internal static int[][] ShuffleTargets(ulong seed, int atoms, int frames, int shuffleNumber, CancellationToken cancellation = default)
+    {
+        var target = new int[atoms][];
+        var order = new int[frames];
+        var random = RandomStream.Create(seed, RandomStreams.Shuffle);
+        for (var i = 0; i < atoms; i++) target[i] = new int[frames];
+        for (var round = 0; round < shuffleNumber; round++)
+        {
+            cancellation.ThrowIfCancellationRequested(); // 各 round で取り消しを見る (I85-D D617)
+            for (var i = 0; i < atoms; i++)
+            {
+                for (var t = 0; t < frames; t++) order[t] = t;
+                for (var t = frames - 1; t > 0; t--)
+                {
+                    var j = (int)(random.NextUInt64() % (ulong)(t + 1));
+                    (order[t], order[j]) = (order[j], order[t]);
+                }
+                for (var t = 0; t < frames; t++) target[i][order[t]] = t; // シャッフル後のフレーム t は元のフレーム order[t] = πᵢ(t)
+            }
+        }
+        return target;
+    }
+
     /// <summary>261219Cl 追加: 固定した配置の組から計算する。shuffleNumber は何回目のシャッフルか (1 から。系列 4 を順に進める)。progress は 0〜1</summary>
     public static DiffuseMapResult Compute(StandardHeatingPlan plan, DiffuseSample sample, int shuffleNumber = 1, int parentRange = DefaultParentRange,
         CancellationToken cancellation = default, IProgress<double>? progress = null)
@@ -124,24 +149,25 @@ internal static class DiffuseMap
         }
 
         // 原子ごとの置換の逆 τᵢ = πᵢ⁻¹: 元のフレーム t の原子 i の寄与は、シャッフル後のフレーム τᵢ(t) へ足す (位相は一度だけ計算する。D607)
-        var target = new int[n][];
-        var order = new int[frames];
-        var random = RandomStream.Create(plan.Seed, RandomStreams.Shuffle);
-        for (var i = 0; i < n; i++) target[i] = new int[frames];
-        for (var round = 0; round < shuffleNumber; round++)
-        {
-            cancellation.ThrowIfCancellationRequested(); // 261219Cl 追加 (I85-D D617): 各 round で取り消しを見る
-            for (var i = 0; i < n; i++)
-            {
-                for (var t = 0; t < frames; t++) order[t] = t;
-                for (var t = frames - 1; t > 0; t--)
-                {
-                    var j = (int)(random.NextUInt64() % (ulong)(t + 1));
-                    (order[t], order[j]) = (order[j], order[t]);
-                }
-                for (var t = 0; t < frames; t++) target[i][order[t]] = t; // シャッフル後のフレーム t は元のフレーム order[t] = πᵢ(t)
-            }
-        }
+        //var target = new int[n][]; // 261219Cl 変更前 (I89-D D653: 置換の組み立てを ShuffleTargets へ出して直接試す)
+        //var order = new int[frames];
+        //var random = RandomStream.Create(plan.Seed, RandomStreams.Shuffle);
+        //for (var i = 0; i < n; i++) target[i] = new int[frames];
+        //for (var round = 0; round < shuffleNumber; round++)
+        //{
+        //    cancellation.ThrowIfCancellationRequested(); // 261219Cl 追加 (I85-D D617): 各 round で取り消しを見る
+        //    for (var i = 0; i < n; i++)
+        //    {
+        //        for (var t = 0; t < frames; t++) order[t] = t;
+        //        for (var t = frames - 1; t > 0; t--)
+        //        {
+        //            var j = (int)(random.NextUInt64() % (ulong)(t + 1));
+        //            (order[t], order[j]) = (order[j], order[t]);
+        //        }
+        //        for (var t = 0; t < frames; t++) target[i][order[t]] = t; // シャッフル後のフレーム t は元のフレーム order[t] = πᵢ(t)
+        //    }
+        //}
+        var target = ShuffleTargets(plan.Seed, n, frames, shuffleNumber, cancellation); // 261219Cl 変更 (I89-D D653)
 
         // 振幅 S(t) と S′(t) を全フレーム分持つ (フレーム × 点 × 2)。原子ごとの位相の和 Σₜ zᵢ も (原子 × 点)
         var sRe = new double[(long)frames * points];
