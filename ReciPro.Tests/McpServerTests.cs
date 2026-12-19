@@ -593,6 +593,7 @@ public class McpServerTests
         Assert.Equal("succeeded", (string)s.Wait(stemJob, 600)["state"]);
         var stemRes = s.Call("job_result", new JsonObject { ["job_id"] = stemJob })["structuredContent"]!;
         Assert.Contains(stemRes["notes"]!.AsArray(), n => (string)n!["code"] == "ANGULAR_SAMPLING_FOR_THICKNESS" && ((string)n["message"]).Contains("likely too coarse"));
+        Assert.Contains(stemRes["notes"]!.AsArray(), n => (string)n!["code"] == "LOW_ANGLE_BEAM_CONVERGENCE" && ((string)n["message"]).Contains("do not guarantee convergence")); // 261219Cl 追加
 
         // 保存先: 私有の結晶の CIF は公開の結晶と別のフォルダー。公開のファイルに私有の名前・ラベルは入らない
         Policy("all");

@@ -62,7 +62,7 @@ internal static class ReciProMcp
     // static readonly string[] plainNoteCodes = ["NO_SCHERZER_DEFOCUS", "ZONE_CONVERTED", "ARGUMENT_IGNORED"]; // 261218Cl 変更 (codex2 査読 a5): SAED だけが出す 2 つも共通側から移した // 261218Cl 変更前
     static readonly string[] plainNoteCodes = ["NO_SCHERZER_DEFOCUS", "ZONE_CONVERTED", "ARGUMENT_IGNORED",
         "DETECTOR_GEOMETRY", "STATIC_LATTICE", "CHROMATIC_INCOMPLETE", "LOW_ANGLE_TDS", "DETECTOR_UNDERSAMPLED",
-        "ANGULAR_SAMPLING_FOR_THICKNESS"]; // 261218Cl 変更: simulate_stem の注記 (渡された条件と、ADP_MISSING と同じ事実だけを書く)。ANGULAR_SAMPLING_FOR_THICKNESS は電圧・厚さ・収束角・刻みだけから (codex2 a6 §2-2 A)
+        "ANGULAR_SAMPLING_FOR_THICKNESS", "LOW_ANGLE_BEAM_CONVERGENCE"]; // 261219Cl LOW_ANGLE_BEAM_CONVERGENCE (入力の条件だけの一般の注意、codex2 a7 §6-2) も。 // 261218Cl 変更: simulate_stem の注記 (渡された条件と、ADP_MISSING と同じ事実だけを書く)。ANGULAR_SAMPLING_FOR_THICKNESS は電圧・厚さ・収束角・刻みだけから (codex2 a6 §2-2 A)
 
     /// <summary>261218Cl 移動: by_origin で定型の文に替える ReciPro 固有の注記 (旧 InputImport.genericNotes の一部。共通の符号は Disclosure)</summary>
     static readonly Dictionary<string, (string En, string Ja)> genericNotes = new()

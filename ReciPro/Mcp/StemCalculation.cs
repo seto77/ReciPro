@@ -49,7 +49,10 @@ internal static class StemCalculation
             "The image is periodic; its center is the center of the unit cell projected along the zone axis; +Y is the normal of up_hkl. " +
             "Intensity is the fraction of incident electrons that reach the detector (1 = every electron); vacuum_fraction is the same quantity without a specimen (the bright-field background). " +
             "TDS is a large part of the dark-field signal and needs displacement parameters: with a detector outside the probe cone (laadf and haadf at convergence 25 mrad), a record without them is refused (MISSING_ADP); with a detector that reaches into the probe cone (bf, abf) it is computed as a static lattice, with a note. " +
-            "At low angles (BF, ABF) the TDS part is an approximation and 80 beams is for a first look: raise beams (300 or more) until the result stops changing. " +
+            // "At low angles (BF, ABF) the TDS part is an approximation and 80 beams is for a first look: raise beams (300 or more) until the result stops changing. " + // 261219Cl 変更前
+            "At low angles (BF, ABF) the TDS part is an approximation and 80 beams is for a first look: raise beams step by step (several hundred or more) until the result stops changing; for thick specimens the BF and ABF mean intensity can keep changing over that range. " + // 261219Cl 変更 (codex2 a7 §6-1): 300 本を精度の保証と読ませない
+            "The TDS model omits diffraction after diffuse scattering, which can affect the distribution of intensity between detector angles. " + // 261219Cl 追加 (codex2 a9 §5-2、xq の凍結フォノンとの比べ)
+            "With a narrow bright-field or annular detector, the intensity can depend on how many incident directions fall near the detector edge; for quantitative work, change angular_step_mrad and check both vacuum_fraction and the image. " + // 261219Cl 追加 (codex2 a11 §8-5): 検出器の縁の量子化 (BF 0-5 mrad、Δ 0.58 mrad で真空 +1.8 %・像 5〜7 %)
             "Returns a job_id at once: poll job_status, then call job_result. Pass notes[] on to the user.",
             """
             {
@@ -184,10 +187,14 @@ internal static class StemCalculation
                 : new McpError("MISSING_ADP",
                     $"{crystal.Record.name?.Trim()} ({crystal.RecordKey}) has no atomic displacement parameters; a detector outside the probe cone (dark field) needs them (thermal diffuse scattering is a large part of the signal).", "/crystal_id",
                     Suggestion: "Choose a record of the same phase with displacement parameters (resolve_crystal reports adp for each candidate)."));
+        // 261219Cl 変更 (codex2 a9 §5-1): 静止格子を低温の結果と混同させない。BF でも大きく違う (Si [001] 40 nm の BF/BF₀ のセル平均は、ReciPro の収束した値で B 0 が約 0.93、B 0.5 Å² が 0.81)。
+        //  AdpStats は BisoEffective == 0 を見るので、明示の 0 と欠損を区別しない言い方に
         if (staticLattice)
             notes.Add(new McpNote("STATIC_LATTICE",
-                "The crystal has no atomic displacement parameters, so the elastic image of a static lattice (B = 0) was computed: no thermal diffuse scattering, and the absorption and Debye–Waller damping are those of a static lattice. Signal from outside the bright-field disc, in particular, can differ much from reality; for numbers, use a record with displacement parameters.",
-                "結晶に原子変位パラメータが無いため、静止した格子 (B = 0) の弾性像を計算しました。熱散漫散乱 (TDS) は無く、吸収と Debye–Waller の減衰も静止格子のものです。特に明視野の円盤の外の信号は、実際と大きく違うことがあります。数値を使うなら変位パラメータのあるレコードを選んでください。",
+                // "The crystal has no atomic displacement parameters, so the elastic image of a static lattice (B = 0) was computed: no thermal diffuse scattering, and the absorption and Debye–Waller damping are those of a static lattice. Signal from outside the bright-field disc, in particular, can differ much from reality; for numbers, use a record with displacement parameters.",
+                // "結晶に原子変位パラメータが無いため、静止した格子 (B = 0) の弾性像を計算しました。熱散漫散乱 (TDS) は無く、吸収と Debye–Waller の減衰も静止格子のものです。特に明視野の円盤の外の信号は、実際と大きく違うことがあります。数値を使うなら変位パラメータのあるレコードを選んでください。", // 261219Cl 変更前
+                "No nonzero atomic displacement parameters are available. The image was calculated for a static lattice (B = 0), without thermal diffuse scattering or Debye–Waller damping. This is an idealized reference, even at low temperatures. Both bright-field and dark-field intensities can differ substantially from those of a real specimen. For quantitative work, use displacement parameters appropriate to the material and temperature.",
+                "有効な原子変位パラメータがないため、静止格子 (B = 0) として計算しました。熱散漫散乱と Debye–Waller 因子による減衰を含みません。低温でも原子の振動は残るため、静止格子は理想化した比較用の条件です。実際の試料とは明視野・暗視野ともに強度が大きく異なることがあります。定量的に比較するときは、物質と温度に合った変位パラメータを使ってください。",
                 "/crystal_id"));
 
         var step = args.Number("angular_step_mrad", 0, 10, double.NaN, minExclusive: true);
@@ -263,19 +270,44 @@ internal static class StemCalculation
             notes.Add(new McpNote("LOW_ANGLE_TDS",
                 // "The detector takes in part of the probe cone (bright field). The elastic part is computed with full interference; the thermal diffuse scattering part is an approximation at these low angles. Both are given separately (tds_fraction).",
                 // "検出器が収束の円錐の一部を受けています (明視野)。弾性の部分は干渉を含めて計算していますが、低角の熱散漫散乱 (TDS) の部分は近似です。両者は別々に返します (tds_fraction)。")); // 261218Cl 変更前
-                "The detector takes in part of the probe cone (bright field). The elastic image is computed with the interference of the diffracted waves. The thermal diffuse scattering (TDS) at these low angles uses an approximate detection model; especially for a narrow bright-field detector, the TDS intensity and its share of the total can have large errors. The elastic and TDS parts are given separately (tds_fraction).",
-                "検出器が収束の円錐の一部を受けています (明視野)。弾性像は回折波の干渉を含めて計算しています。低角の熱散漫散乱 (TDS) は検出の過程を近似しており、特に狭い明視野の検出器では、TDS の強度や全体に占める割合に大きな誤差が生じることがあります。弾性と TDS の成分は別々に返しています (tds_fraction)。"));
+                // "The detector takes in part of the probe cone (bright field). The elastic image is computed with the interference of the diffracted waves. The thermal diffuse scattering (TDS) at these low angles uses an approximate detection model; especially for a narrow bright-field detector, the TDS intensity and its share of the total can have large errors. The elastic and TDS parts are given separately (tds_fraction).",
+                // "検出器が収束の円錐の一部を受けています (明視野)。弾性像は回折波の干渉を含めて計算しています。低角の熱散漫散乱 (TDS) は検出の過程を近似しており、特に狭い明視野の検出器では、TDS の強度や全体に占める割合に大きな誤差が生じることがあります。弾性と TDS の成分は別々に返しています (tds_fraction)。")); // 261219Cl 変更前
+                // 261219Cl 変更 (codex2 a9 §5-2、xq の凍結フォノン 64 配置との比べ (Si [001]・B 0.5 Å²・BF 0–5)): 散漫成分は FP の 0.15〜0.3 倍 (列の上は負で 0 に)。
+                //  生成時の角度分布の近似と、生成後の回折の省略の両方。過小評価の向きを書く
+                "The elastic image includes interference between diffracted waves. At low detection angles, the thermal diffuse scattering (TDS) model approximates the angular distribution at the scattering event and omits subsequent diffraction of the scattered electrons. In particular, a narrow bright-field detector can receive substantially more diffuse intensity than predicted. Treat the TDS intensity and tds_fraction as estimates. Increasing the beam count alone cannot remove this limitation.",
+                "弾性像は回折波の干渉を含めて計算しています。低角の熱散漫散乱 (TDS) については、散乱が起きたときの角度分布を近似し、その後の回折による強度の再分配を省略しています。特に検出角の狭い明視野では、散漫成分を大幅に過小評価することがあります。TDS の強度とその割合 (tds_fraction) は参考値として扱ってください。ビーム数を増やすだけでは、この近似による誤差は解消しません。"));
+
+        // 261219Cl 追加 (codex2 a7 §6-2、abTEM との比べ (Si [001] 静止格子 BF 0–5、bfabf_261218)): 厚さ 40 nm の BF/真空 が abTEM 0.920 に対し
+        //  ReciPro 既定の基底 N200 0.987・N400 0.983・N800 0.949・N1200 0.946。検出器の外 (HOLZ) へ散乱するビームが足りないと明視野の平均が高く出る。
+        //  方向の刻みでは直らない。境目の厚さ・本数は決められないので、円錐に届く検出器には常に出す (HOLZ_RING_UNDERCOVERED は検出器に入る環だけを見るので拾えない)
+        if (relation != "outside")
+            notes.Add(new McpNote("LOW_ANGLE_BEAM_CONVERGENCE",
+                // "BF and ABF mean intensities and contrast can be sensitive to the number and selection of beams, especially for thicker specimens: missing scattering paths outside the detector (for example to the higher-order Laue zones) can make the bright-field mean intensity too high. For quantitative comparisons, check convergence at several increasing beam counts; a finer angular step alone does not resolve this.",
+                // "BF・ABF の平均の強度やコントラストは、特に厚い試料で、計算に含めるビームの数と選び方に左右されます。検出器の外 (高次ラウエ帯など) へ散乱するビームが足りないと、明視野の平均の強度が高めに出ることがあります。定量的に比べるときは、ビーム数を段階的に増やして確かめてください。角度の刻みを細かくするだけでは、この影響は解消しません。")); // 261219Cl 変更前
+                // 261219Cl 変更 (codex2 a8 §7): N800 と N1200 が近いのに abTEM と約 3 % 違った → 「2 条件が近くても収束とは限らない」を足す
+                // "BF and ABF mean intensities and contrast can be sensitive to beam selection, especially for thicker specimens. Missing scattering paths to higher-order Laue zones can make the bright-field mean intensity too high. For quantitative work, compare several substantially different beam counts. Similar results at two beam counts do not guarantee convergence. A finer angular step alone cannot correct an incomplete beam basis.",
+                // "BF・ABF の平均強度やコントラストは、特に厚い試料で、計算に含めるビームの選び方に左右されます。高次ラウエ帯への散乱経路が不足すると、明視野の平均強度が高めに出ることがあります。定量的に比較するときは、ビーム数を大きく変えて複数の条件で確かめてください。2 条件の結果が近くても、収束しているとは限りません。角度の刻みを細かくするだけでは、ビームの不足は解消しません。")); // 261219Cl 変更前
+                // 261219Cl 変更 (codex2 a9 §5-3): HOLZ の不足で BF が高く出るのは静止格子・小さな変位で目立つ (Si [001] 40 nm の N80→N800: B 0.5 Å² −0.1 %、0.25 −0.5 %、0.1 −2.2 %、0 は数千本まで動く)。
+                //  熱振動ありでも重い元素・大きい胞ではビーム数が効く (SrTiO₃・Au) ので、出す条件は変えない
+                "BF and ABF intensities and contrast can depend on the number and selection of beams, especially for thick specimens. For a static lattice or small atomic displacements, missing scattering paths to higher-order Laue zones can make the bright-field mean intensity too high. For quantitative work, compare several substantially different beam counts. Similar results at two beam counts do not guarantee convergence. A finer angular step alone cannot correct an incomplete beam basis.",
+                "BF・ABF の強度やコントラストは、特に厚い試料で、計算に含めるビームの数と選び方に左右されます。静止格子や原子の変位が小さい条件では、高次ラウエ帯への散乱経路が不足し、明視野の平均強度が高めに出ることがあります。定量的に比較するときは、ビーム数を大きく変えて複数の条件で確かめてください。2 条件の結果が近くても収束しているとは限りません。角度の刻みを細かくするだけでは、ビームの不足は解消しません。"));
 
         // 261218Cl 追加 (codex2 a5 §2-2、abTEM との比べ (Si、bfabf_261218)): 入射の方向の格子の周期の箱 L = 1/Δk (Δk = 2 sin(1.05α)/(λ (N_div − 1))、格子の端の点は ±sin(1.05α)) が、
         //  探針の広がり 2 t_max tan α に比べて小さいと、厚い試料で像のコントラストが変わる (Si の 40 nm・25 mrad で R = 1.15 → 20 %、2.3 → 6 %、3.1 → 2 %)。
         //  R = L / (2 t_max tan α) が 3 未満なら知らせる (経験の目安で、精度の保証ではない)。既定の刻みは変えない (自動で細かくすると時間とメモリが黙って増える)
+        //  261219Cl: 境目は 5 未満、案内の目標は R = 6 に変えた (codex2 a10 §6、下の if)
         {
             var lambdaNm = UniversalConstants.Convert.EnergyToElectronWaveLength(voltage);
             double alpha = conv / 1000, tMax = thicknesses.Max(), sinEdge = Math.Sin(alpha * 1.05);
             double box = lambdaNm * (division - 1) / (2 * sinEdge), probeSpread = 2 * tMax * Math.Tan(alpha), ratio = box / probeSpread;
-            if (ratio < 3)
+            // if (ratio < 3) // 261219Cl 変更前
+            // 261219Cl 変更 (codex2 a10 §6): R < 5 に広げ、案内の目標も R = 6 へ。Si [001] 25 mrad 40 nm の分割 96→192→384 (R 2.3→4.6→9.2) で、
+            //  静止格子の全角度の弾性像の画素ごとのずれ (流束は 1 のはず) の最大が 4.3→2.1→1.6 %、熱振動ありの列上の ABF の弾性が凍結フォノン比 +8.6→+3.2→+1.8 %。
+            //  平均はほとんど変わらないまま局所の強度が動く。主因は K+q の振幅の双線形補間 (逆格子に合わせた格子で最大のずれ 3.9→0.6 %)
+            if (ratio < 5)
             {
-                var divNeeded = (int)Math.Ceiling(3 * probeSpread * 2 * sinEdge / lambdaNm) + 1;
+                // var divNeeded = (int)Math.Ceiling(3 * probeSpread * 2 * sinEdge / lambdaNm) + 1; // 261219Cl 変更前
+                var divNeeded = (int)Math.Ceiling(6 * probeSpread * 2 * sinEdge / lambdaNm) + 1;
                 // var stepNeeded = Math.Floor(conv * 2 * 1.05 / divNeeded * 1000) / 1000; // 261218Cl 変更前 (4 行)
                 // var hint = divNeeded <= MaxDivision
                 //     ? ($"angular_step_mrad of about {stepNeeded.ToString("0.###", CultureInfo.InvariantCulture)} or smaller", $"angular_step_mrad を {stepNeeded.ToString("0.###", CultureInfo.InvariantCulture)} 程度以下")
@@ -288,12 +320,19 @@ internal static class StemCalculation
                     ? ($"angular_step_mrad of about {S(stepNeeded)} or smaller (the finest allowed is {S(minStep)})", $"angular_step_mrad を {S(stepNeeded)} 程度以下 (許される最も細かい刻みは {S(minStep)})")
                     : ($"a smaller angular_step_mrad (the finest allowed, {S(minStep)}, may still not be enough; consider thinner thicknesses)", $"angular_step_mrad を小さく (許される最も細かい刻み {S(minStep)} でも足りないかもしれません。厚さを薄くすることも考えてください)");
                 notes.Add(new McpNote("ANGULAR_SAMPLING_FOR_THICKNESS",
-                    (ratio < 1.5 ? "The incident-direction step is likely too coarse for this thickness and convergence angle" : "The incident-direction step may be coarse for this thickness and convergence angle") +
+                    // (ratio < 1.5 ? "The incident-direction step is likely too coarse for this thickness and convergence angle" : "The incident-direction step may be coarse for this thickness and convergence angle") + // 261219Cl 変更前
+                    // 261219Cl 変更 (codex2 a10 §6): 補間で局所の強度が動くこと、平均とコントラストの両方を確かめることを書く
+                    (ratio < 1.5 ? "The incident-direction grid is likely too coarse for this thickness and convergence angle" : "The incident-direction grid may be too coarse for this thickness and convergence angle") +
                     $" (the probe repeats every {box.ToString("0.#", CultureInfo.InvariantCulture)} nm, against a probe spread of about {probeSpread.ToString("0.#", CultureInfo.InvariantCulture)} nm at {tMax.ToString("0.#", CultureInfo.InvariantCulture)} nm). " +
-                    $"The image contrast of thick samples can change. Check by rerunning with {hint.Item1} and comparing.",
-                    (ratio < 1.5 ? "この厚さと収束角に対して、入射の方向の刻みが粗すぎる可能性が高いです" : "この厚さと収束角に対して、入射の方向の刻みが粗い可能性があります") +
+                    // $"The image contrast of thick samples can change. Check by rerunning with {hint.Item1} and comparing.", // 261219Cl 変更前
+                    "Interpolation of the propagated waves can affect local intensities and image contrast, even when the mean intensity changes little. " +
+                    $"For quantitative comparisons, repeat the calculation with {hint.Item1} and check both the mean intensity and the image contrast.",
+                    // (ratio < 1.5 ? "この厚さと収束角に対して、入射の方向の刻みが粗すぎる可能性が高いです" : "この厚さと収束角に対して、入射の方向の刻みが粗い可能性があります") + // 261219Cl 変更前
+                    (ratio < 1.5 ? "この厚さと収束角に対して、入射方向の刻みが粗すぎる可能性が高いです" : "この厚さと収束角に対して、入射方向の刻みが粗い可能性があります") +
                     $" (探針は {box.ToString("0.#", CultureInfo.InvariantCulture)} nm ごとに繰り返し、厚さ {tMax.ToString("0.#", CultureInfo.InvariantCulture)} nm での探針の広がりは約 {probeSpread.ToString("0.#", CultureInfo.InvariantCulture)} nm)。" +
-                    $"厚い試料では像のコントラストが変わることがあります。{hint.Item2} にして計算し直し、結果の変化を確かめてください。"));
+                    // $"厚い試料では像のコントラストが変わることがあります。{hint.Item2} にして計算し直し、結果の変化を確かめてください。")); // 261219Cl 変更前
+                    "伝播した波の補間の影響で、平均強度の変化が小さくても、局所的な強度や像のコントラストが変わることがあります。" +
+                    $"定量的に比較するときは、{hint.Item2} にして再計算し、平均強度とコントラストの両方を確かめてください。"));
             }
         }
 
@@ -451,13 +490,16 @@ internal static class StemCalculation
                     // $"Treat the quantitative values of the {part} part" + (tds ? " and its share of the total" : "") + " with caution. Possible causes include " +
                     // (tds ? "the approximation of the detector kernel at low angles, " : "") + "too few beams and a coarse angular_step_mrad.", // 261218Cl 変更前
                     // 261218Cl 変更 (codex2 a5 §6-2): 原因を成分で分ける。TDS の負値は低角の検出の近似で生じ、ビームの数・刻みでは消えないことがある (Si [110] の BF で N 125→300・分割 64→128 は効かなかった)
-                    (tds ? "At low angles this can come from the approximation of the detection process, and may not go away with more beams or a finer angular step. Treat the TDS intensity and its share of the total with caution."
+                    // (tds ? "At low angles this can come from the approximation of the detection process, and may not go away with more beams or a finer angular step. Treat the TDS intensity and its share of the total with caution." // 261219Cl 変更前
+                    // 261219Cl 変更 (codex2 a10 §7-2): 0 にした画素に散漫散乱が無いとは限らない (Si [001] の BF の原子列の上で、凍結フォノンには散漫成分がある)
+                    (tds ? "At low angles this can come from the approximation of the detection process, and may not go away with more beams or a finer angular step. Treat the TDS intensity and its share of the total with caution. A reported zero at a clamped pixel does not establish that diffuse scattering is absent there."
                          : "Check the convergence of the calculation, such as the number of beams and the incident-direction step (angular_step_mrad)."),
                     $"{partJa}の部分に物理的にありえない負の強度が現れ、0 にしました (最も悪いのは厚さ {q.Thicknesses[worst.ThicknessIndex].ToString(inv)} nm・デフォーカス {(q.Defocuses[worst.DefocusIndex] + 0.0).ToString(inv)} nm で、" +
                     $"最小 {worst.MinBeforeClamp.ToString("G3", inv)}、最大の画素 {worst.MaxBeforeClamp.ToString("G3", inv)}、画素の {(worst.NegativeFraction * 100).ToString("0.#", inv)} %。0 にしたことで平均が {worst.MeanIncrement.ToString("G3", inv)} 増えました)。" +
                     // $"{partJa}の部分の定量値" + (tds ? "と、全体に対する TDS の寄与" : "") + "には注意が必要です。" +
                     // (tds ? "低角での検出の核の近似、" : "") + "ビームの数、角度の刻みなどが原因となることがあります。")); // 261218Cl 変更前
-                    (tds ? "低角では検出の過程の近似によってこの現象が生じることがあり、ビームの数を増やしたり角度の刻みを細かくしたりしても解消しない場合があります。TDS の強度と全体に占める割合の定量評価には注意してください。"
+                    // (tds ? "低角では検出の過程の近似によってこの現象が生じることがあり、ビームの数を増やしたり角度の刻みを細かくしたりしても解消しない場合があります。TDS の強度と全体に占める割合の定量評価には注意してください。" // 261219Cl 変更前
+                    (tds ? "低角では検出の過程の近似によってこの現象が生じることがあり、ビームの数を増やしたり角度の刻みを細かくしたりしても解消しない場合があります。TDS の強度と全体に占める割合の定量評価には注意してください。0 に切り詰めた画素でも、実際の散漫散乱がないとは限りません。"
                          : "ビームの数や入射の方向の刻み (angular_step_mrad) など、計算の収束を確かめてください。")));
         }
         // 261218Cl 追加 (codex2 a3 §F-2): 検出器が円錐に掛かるのに、真空で検出器に入る入射方向が格子に 1 つも無い (直進波を取り逃がした)
