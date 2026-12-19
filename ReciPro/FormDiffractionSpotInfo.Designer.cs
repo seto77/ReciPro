@@ -479,6 +479,7 @@
             dataGridViewCellStyle11.SelectionForeColor = System.Drawing.SystemColors.HighlightText;
             dataGridViewCellStyle11.WrapMode = System.Windows.Forms.DataGridViewTriState.False;
             dataGridView.DefaultCellStyle = dataGridViewCellStyle11;
+            dataGridView.EnableTableExportMenu = false; // 261219Cl 追加: 独自の Copy・CSV (条件と単位つき) のボタンがあるので、表の右クリックの汎用の書き出しは出さない
             dataGridView.Location = new System.Drawing.Point(1, 298);
             dataGridView.Margin = new System.Windows.Forms.Padding(0);
             dataGridView.MultiSelect = false;

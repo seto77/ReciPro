@@ -1121,10 +1121,12 @@ public partial class FormStereonet : FormBase
     // 261105Cl 追加 (監査 G-24): 「画像を保存 > メタファイルとして (EMF)」。旧: 項目が無効のまま、ハンドラも無かった
     private void saveMetafileToolStripMenuItem_Click(object sender, EventArgs e)
     {
-        using var dialog = new SaveFileDialog() { Filter = "*.emf|*.emf" };
+        //using var dialog = new SaveFileDialog() { Filter = "*.emf|*.emf" }; // 261219Cl 変更前
+        using var dialog = new SaveFileDialog() { Filter = "EMF (*.emf)|*.emf|SVG (*.svg)|*.svg" }; // 261219Cl 変更: SVG も選べる (記録した EMF+ を変換する)
         if (dialog.ShowDialog() != DialogResult.OK) return;
         var filename = dialog.FileName;
-        if (!filename.EndsWith(".emf", StringComparison.OrdinalIgnoreCase)) filename += ".emf";
+        //if (!filename.EndsWith(".emf", StringComparison.OrdinalIgnoreCase)) filename += ".emf"; // 261219Cl 変更前
+        if (!filename.EndsWith(".emf", StringComparison.OrdinalIgnoreCase) && !filename.EndsWith(".svg", StringComparison.OrdinalIgnoreCase)) filename += ".emf"; // 261219Cl 変更: .svg はそのまま
         ClipboardMetafileHelper.SaveOrCopyDrawingAsEnhMetafile(this.Handle, g => Draw(g), filename);
     }
 

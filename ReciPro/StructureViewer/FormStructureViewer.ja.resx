@@ -838,7 +838,7 @@ List、新しい OpenGL が必要）かを選びます。</value>
     <value>動画を保存</value>
   </data>
   <data name="exportModelToolStripMenuItem.Text" xml:space="preserve">
-    <value>3D モデルを書き出し (3MF/STL)...</value>
+    <value>3D モデルを書き出し (3MF/STL/GLB)...</value>
   </data>
   <data name="SaveMovieMainImageToolStripMenuItem.Text" xml:space="preserve">
     <value>メイン...</value>

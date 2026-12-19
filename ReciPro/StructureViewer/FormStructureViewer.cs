@@ -1692,13 +1692,15 @@ public partial class FormStructureViewer : FormBase
             return;
         }
 
-        using var dlg = new FormExport3DModel(snaps, lineSnaps);
+        //using var dlg = new FormExport3DModel(snaps, lineSnaps); // 261219Cl 変更前
+        using var dlg = new FormExport3DModel(snaps, lineSnaps, Crystal?.RotationMatrix); // 261219Cl 変更: GLB の寸法は表示の向きに回した後の範囲で決める
         if (dlg.ShowDialog(this) != DialogResult.OK)
             return;
 
         //ファイル名に使えない文字を除去した結晶名を既定ファイル名にする
         var name = string.Concat((Crystal?.Name ?? "model").Split(System.IO.Path.GetInvalidFileNameChars()));
-        var sfd = new SaveFileDialog { Filter = dlg.Use3mf ? "3MF File[*.3mf]|*.3mf" : "STL File[*.stl]|*.stl", FileName = name };
+        //var sfd = new SaveFileDialog { Filter = dlg.Use3mf ? "3MF File[*.3mf]|*.3mf" : "STL File[*.stl]|*.stl", FileName = name }; // 261219Cl 変更前
+        var sfd = new SaveFileDialog { Filter = dlg.UseGlb ? "glTF binary[*.glb]|*.glb" : dlg.Use3mf ? "3MF File[*.3mf]|*.3mf" : "STL File[*.stl]|*.stl", FileName = name }; // 261219Cl 変更: GLB を追加
         if (sfd.ShowDialog() != DialogResult.OK)
             return;
 
@@ -1706,7 +1708,8 @@ public partial class FormStructureViewer : FormBase
         ExportModel(sfd.FileName, dlg.Use3mf, dlg.MmPerNm,
             dlg.IncludeAtoms, dlg.IncludeBonds, dlg.IncludePolyhedra, dlg.PolyhedraAsEdges, dlg.PolyEdgeRadiusNm,
             dlg.IncludeCellEdges, dlg.EdgeRadiusNm, dlg.ThickenBonds, dlg.MinBondRadiusNm, snaps, lineSnaps,
-            dlg.PolyhedraAsMesh, dlg.PolyPitchNm, dlg.PolyBarRadiusNm);//260805Cl 追加: 透かし格子 (バー径は稜線とは別指定)
+            dlg.PolyhedraAsMesh, dlg.PolyPitchNm, dlg.PolyBarRadiusNm,//260805Cl 追加: 透かし格子 (バー径は稜線とは別指定)
+            dlg.UseGlb);//261219Cl 追加: glTF (GLB)
     }
 
     /// <summary>
@@ -1722,7 +1725,8 @@ public partial class FormStructureViewer : FormBase
         bool includeAtoms, bool includeBonds, bool includePolyhedra, bool polyhedraAsEdges, double polyEdgeRadiusNm,
         bool includeCellEdges, double cellEdgeRadiusNm, bool thickenBonds, double minBondRadiusNm,
         List<MeshSnapshot> snaps, List<MeshSnapshot> lineSnaps, bool polyhedraAsMesh = false, double polyPitchNm = 0,
-        double polyBarRadiusNm = 0)//260805Cl 追加: メッシュバー径 (0 なら稜線径と同じ)
+        double polyBarRadiusNm = 0,//260805Cl 追加: メッシュバー径 (0 なら稜線径と同じ)
+        bool useGlb = false)//261219Cl 追加: glTF (GLB) で書く (use3mf より優先)。旧シグネチャの末尾は double polyBarRadiusNm = 0)
     {
         //オプションに従ってエクスポート対象を組み立てる
         var export = new List<MeshSnapshot>();
@@ -1751,7 +1755,8 @@ public partial class FormStructureViewer : FormBase
 
         var name = string.Concat((Crystal?.Name ?? "model").Split(System.IO.Path.GetInvalidFileNameChars()));
         int count;
-        if (use3mf)
+        //if (use3mf) // 261219Cl 変更前
+        if (use3mf || useGlb) // 261219Cl 変更: GLB も材質の名前に元素名を使う
         {
             //RGB → 元素名のマップ (同色の複数元素は "/" 連結)。原子由来でない色 (対称要素・枠など) は #RRGGBB のまま
             var colorNames = new Dictionary<int, string>();
@@ -1763,12 +1768,16 @@ public partial class FormStructureViewer : FormBase
                 else if (!nm.Split('/').Contains(a.ElementName))
                     colorNames[key] = nm + "/" + a.ElementName;
             }
-            count = ModelExporter.Export3mf(filename, export, scale, name, colorNames);
+            //count = ModelExporter.Export3mf(filename, export, scale, name, colorNames); // 261219Cl 変更前
+            count = useGlb // 261219Cl 変更: GLB は表示の向き (結晶の回転) で書く
+                ? ModelExporter.ExportGlb(filename, export, scale, name, colorNames, Crystal?.RotationMatrix)
+                : ModelExporter.Export3mf(filename, export, scale, name, colorNames);
         }
         else
             count = ModelExporter.ExportStl(filename, export, scale);
 
-        var (mn, mx) = ModelExporter.GetBounds(export);
+        //var (mn, mx) = ModelExporter.GetBounds(export); // 261219Cl 変更前
+        var (mn, mx) = ModelExporter.GetBounds(export, useGlb ? Crystal?.RotationMatrix : null); // 261219Cl 変更: GLB は表示の向きに回して書くので、寸法も回した後の範囲で
         var size = mx - mn;
         var info = $"Exported {count} triangles to {System.IO.Path.GetFileName(filename)} " +
             $"({size.X * scale:f1} × {size.Y * scale:f1} × {size.Z * scale:f1} mm, {scale:f3} mm/nm).";

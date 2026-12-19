@@ -62,6 +62,7 @@ namespace ReciPro
             groupBoxFormat = new System.Windows.Forms.GroupBox();
             radioButtonStl = new System.Windows.Forms.RadioButton();
             radioButton3mf = new System.Windows.Forms.RadioButton();
+            radioButtonGlb = new System.Windows.Forms.RadioButton(); // 261219Cl 追加
             buttonOK = new System.Windows.Forms.Button();
             buttonCancel = new System.Windows.Forms.Button();
             labelClipNote = new System.Windows.Forms.Label(); // 261105Cl 追加 (監査 H10)
@@ -591,10 +592,12 @@ namespace ReciPro
             //
             groupBoxFormat.Controls.Add(radioButtonStl);
             groupBoxFormat.Controls.Add(radioButton3mf);
+            groupBoxFormat.Controls.Add(radioButtonGlb); // 261219Cl 追加
             groupBoxFormat.Font = new System.Drawing.Font("Segoe UI", 9F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
             groupBoxFormat.Location = new System.Drawing.Point(10, 407); // 260805Cl 変更: 382→407
             groupBoxFormat.Name = "groupBoxFormat";
-            groupBoxFormat.Size = new System.Drawing.Size(382, 46);
+            //groupBoxFormat.Size = new System.Drawing.Size(382, 46); // 261219Cl 変更前
+            groupBoxFormat.Size = new System.Drawing.Size(382, 68); // 261219Cl 変更: GLB の行の分 46→68
             groupBoxFormat.TabIndex = 5;
             groupBoxFormat.TabStop = false;
             groupBoxFormat.Text = "Format";
@@ -623,12 +626,25 @@ namespace ReciPro
             radioButton3mf.UseVisualStyleBackColor = true;
             radioButton3mf.CheckedChanged += update;
             //
+            // radioButtonGlb
+            // 261219Cl 追加: glTF 2.0 のバイナリ。表示の色と透明度のまま、表示の向きで書く (PowerPoint・Word の 3D モデル、Web、Blender、AR 向け)
+            //
+            radioButtonGlb.AutoSize = true;
+            radioButtonGlb.Location = new System.Drawing.Point(12, 42);
+            radioButtonGlb.Name = "radioButtonGlb";
+            radioButtonGlb.Size = new System.Drawing.Size(330, 19);
+            radioButtonGlb.TabIndex = 2;
+            radioButtonGlb.Text = "GLB (glTF: colors, transparency; PowerPoint, web, AR)";
+            radioButtonGlb.UseVisualStyleBackColor = true;
+            radioButtonGlb.CheckedChanged += update;
+            //
             // buttonOK
             //
             buttonOK.DialogResult = System.Windows.Forms.DialogResult.OK;
             buttonOK.Font = new System.Drawing.Font("Segoe UI", 9F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
             //buttonOK.Location = new System.Drawing.Point(216, 461); // 260805Cl 変更: 436→461 // 261105Cl 変更前
-            buttonOK.Location = new System.Drawing.Point(216, 481); // 261105Cl 変更: 注記 (labelClipNote) の 1 行分 461→481
+            //buttonOK.Location = new System.Drawing.Point(216, 481); // 261105Cl 変更: 注記 (labelClipNote) の 1 行分 461→481 // 261219Cl 変更前
+            buttonOK.Location = new System.Drawing.Point(216, 503); // 261219Cl 変更: 出力形式の GLB の行の分 481→503
             buttonOK.Name = "buttonOK";
             buttonOK.Size = new System.Drawing.Size(100, 25);
             buttonOK.TabIndex = 6;
@@ -640,7 +656,8 @@ namespace ReciPro
             buttonCancel.DialogResult = System.Windows.Forms.DialogResult.Cancel;
             buttonCancel.Font = new System.Drawing.Font("Segoe UI", 9F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
             //buttonCancel.Location = new System.Drawing.Point(322, 461); // 260805Cl 変更: 436→461 // 261105Cl 変更前
-            buttonCancel.Location = new System.Drawing.Point(322, 481); // 261105Cl 変更: 461→481
+            //buttonCancel.Location = new System.Drawing.Point(322, 481); // 261105Cl 変更: 461→481 // 261219Cl 変更前
+            buttonCancel.Location = new System.Drawing.Point(322, 503); // 261219Cl 変更: 481→503
             buttonCancel.Name = "buttonCancel";
             buttonCancel.Size = new System.Drawing.Size(65, 25);
             buttonCancel.TabIndex = 7;
@@ -653,7 +670,8 @@ namespace ReciPro
             //
             labelClipNote.AutoSize = true;
             labelClipNote.Font = new System.Drawing.Font("Segoe UI", 9F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            labelClipNote.Location = new System.Drawing.Point(12, 459);
+            //labelClipNote.Location = new System.Drawing.Point(12, 459); // 261219Cl 変更前
+            labelClipNote.Location = new System.Drawing.Point(12, 481); // 261219Cl 変更: 459→481
             labelClipNote.MaximumSize = new System.Drawing.Size(382, 0);
             labelClipNote.Name = "labelClipNote";
             labelClipNote.Size = new System.Drawing.Size(343, 15);
@@ -670,7 +688,8 @@ namespace ReciPro
             AutoScaleMode = System.Windows.Forms.AutoScaleMode.Dpi;
             CancelButton = buttonCancel;
             //ClientSize = new System.Drawing.Size(402, 496); // 260805Cl 変更: バー径/ピッチの2行化で 471→496 // 261105Cl 変更前
-            ClientSize = new System.Drawing.Size(402, 516); // 261105Cl 変更: 注記 (labelClipNote) の 1 行分 496→516
+            //ClientSize = new System.Drawing.Size(402, 516); // 261105Cl 変更: 注記 (labelClipNote) の 1 行分 496→516 // 261219Cl 変更前
+            ClientSize = new System.Drawing.Size(402, 538); // 261219Cl 変更: 出力形式の GLB の行の分 516→538
             Controls.Add(labelInfo);
             Controls.Add(labelSizeAng);
             Controls.Add(groupBoxScale);
@@ -745,6 +764,7 @@ namespace ReciPro
         private System.Windows.Forms.GroupBox groupBoxFormat;
         private System.Windows.Forms.RadioButton radioButtonStl;
         private System.Windows.Forms.RadioButton radioButton3mf;
+        private System.Windows.Forms.RadioButton radioButtonGlb; // 261219Cl 追加
         private System.Windows.Forms.Button buttonOK;
         private System.Windows.Forms.Button buttonCancel;
         private System.Windows.Forms.Label labelClipNote; // 261105Cl 追加 (監査 H10)

@@ -143,18 +143,26 @@ public static class ModelExporter
         return result;
     }
 
-    /// <summary>全三角形のバウンディングボックス (ワールド座標 = nm)</summary>
-    public static (V3 Min, V3 Max) GetBounds(IEnumerable<MeshSnapshot> snaps)
+    /// <summary>全三角形のバウンディングボックス (ワールド座標 = nm)。rotation を渡すと、その向きに回した後の範囲 (261219Cl 追加)</summary>
+    //public static (V3 Min, V3 Max) GetBounds(IEnumerable<MeshSnapshot> snaps) // 261219Cl 変更前のシグネチャ
+    public static (V3 Min, V3 Max) GetBounds(IEnumerable<MeshSnapshot> snaps, Matrix3D rotation = null)
     {
         V3 min = new(double.MaxValue), max = new(double.MinValue);
         foreach (var s in snaps)
-            foreach (var p in s.Triangles)
+            foreach (var p0 in s.Triangles)
             {
+                var p = Rotate(rotation, p0); // 261219Cl 追加
                 min = V3.ComponentMin(min, p);
                 max = V3.ComponentMax(max, p);
             }
         return (min, max);
     }
+
+    /// <summary>261219Cl 追加: r·p (r の行 E1j・E2j・E3j と p の内積)。r が null なら p のまま。表示の向き (画面 = 回転行列·結晶の座標) に回すときに使う</summary>
+    public static V3 Rotate(Matrix3D r, V3 p) => r == null ? p : new V3(
+        r.E11 * p.X + r.E12 * p.Y + r.E13 * p.Z,
+        r.E21 * p.X + r.E22 * p.Y + r.E23 * p.Z,
+        r.E31 * p.X + r.E32 * p.Y + r.E33 * p.Z);
 
     /// <summary>
     /// 261105Cl 追加: 倍率 scale (mm/nm) で出力したときの外形寸法 (mm)。boxes は要素ごとの範囲 (nm) と、その要素が範囲の外へ張り出す量 PadMm
@@ -417,4 +425,341 @@ public static class ModelExporter
         }
         return parts.Sum(p => p.Triangles.Count);
     }
+
+    #region glTF (GLB) 出力 (261219Cl 追加)
+
+    //261219Cl 追加: glTF 2.0 のバイナリ (.glb) 出力。PowerPoint・Word の 3D モデル、Web (three.js・model-viewer)、Blender、AR で開ける。
+    // - 拡張 (extensions) は使わない (PowerPoint や Android の Scene Viewer で読めるように)。三角形だけ・頂点の色は使わず材質で色を付ける
+    // - 原子 (球) は同じ形を 1 つのメッシュにし、節点 (node) の平行移動と拡大で並べる (ファイルが小さくなる)。ほかは色 (透明度を含む) ごとに 1 つのメッシュ
+    // - 表示の向きのまま書く (画面の右 = +X、上 = +Y、手前 = +Z。glTF の既定の見る向きと同じなので、開いたときに画面と同じ向きで見える)
+
+    /// <summary>
+    /// 261219Cl 追加: 表示の色と透明度のまま、glTF 2.0 のバイナリ (.glb) を書き出す。座標は rotation (結晶の回転。null なら回さない) で表示の向きに回し、
+    /// 範囲の中心を原点にして、scale (mm/nm) で寸法を決めて m の単位で書く。戻り値は書いた三角形の数 (並べた原子の分も数える)。
+    /// </summary>
+    /// <param name="colorNames">RGB (0xRRGGBB) → 材質の名前 (元素名など)。無いときは #RRGGBB</param>
+    public static int ExportGlb(string path, List<MeshSnapshot> snaps, double scale, string title, Dictionary<int, string> colorNames = null, Matrix3D rotation = null)
+    {
+        var mPerNm = scale / 1000;
+        V3 rot(V3 p) => Rotate(rotation, p);
+        var (min, max) = GetBounds(snaps, rotation);
+        if (min.X > max.X)
+            throw new InvalidOperationException("ExportGlb: nothing to export.");
+        var center = (min + max) / 2;
+        V3 world(V3 p) => (rot(p) - center) * mPerNm;
+        var extent = (max - min) * mPerNm;
+        var weldEps = Math.Max(Math.Max(extent.X, Math.Max(extent.Y, extent.Z)), 1E-12) * 1E-7;//頂点を同じとみなす距離 (模型の大きさの 1e-7)
+
+        var materials = new List<int>();//ARGB
+        int materialOf(int argb)
+        {
+            var i = materials.IndexOf(argb);
+            if (i < 0) { i = materials.Count; materials.Add(argb); }
+            return i;
+        }
+        string materialName(int argb)
+            => (colorNames != null && colorNames.TryGetValue(argb & 0xFFFFFF, out var nm) ? nm : $"#{argb & 0xFFFFFF:X6}") + ((argb >>> 24) < 255 ? $" (alpha {(argb >>> 24) / 255.0:0.##})" : "");
+
+        var meshes = new List<GlbMesh>();
+        var nodes = new List<(string Name, int Mesh, V3 Translation, double Scale)>();
+
+        //原子 (球): 単位球に戻した形が同じもの (頂点の差が 1e-4 未満) を 1 つのメッシュにまとめる。
+        //  頂点は float の誤差を含むので、丸めたハッシュでは別の形と見なされることが多い (丸めの境目をまたぐ) ため、許容差つきで比べる
+        var instanceMesh = new Dictionary<(int Argb, int Tris), List<(V3[] Unit, int Mesh)>>();
+        var rest = new List<MeshSnapshot>();
+        foreach (var s in snaps)
+        {
+            if (s.Kind != SnapshotKind.Sphere || s.SphereRadius <= 0 || s.Triangles.Length == 0)
+            { rest.Add(s); continue; }
+            var unit = new V3[s.Triangles.Length];
+            var onSphere = true;
+            for (int i = 0; i < unit.Length && onSphere; i++)
+            {
+                unit[i] = rot((s.Triangles[i] - s.SphereCenter) / s.SphereRadius);
+                onSphere = Math.Abs(unit[i].Length - 1) < 1E-3;
+            }
+            if (!onSphere)//中心と半径から単位球に戻らない (想定外) ものは、ほかの立体と同じくまとめて書く
+            { rest.Add(s); continue; }
+            if (!instanceMesh.TryGetValue((s.Argb, unit.Length / 3), out var candidates))
+                instanceMesh.Add((s.Argb, unit.Length / 3), candidates = []);
+            var mi = -1;
+            foreach (var (u0, m) in candidates)
+            {
+                var same = true;
+                for (int i = 0; i < u0.Length && same; i++)
+                    same = Math.Abs(u0[i].X - unit[i].X) < 1E-4 && Math.Abs(u0[i].Y - unit[i].Y) < 1E-4 && Math.Abs(u0[i].Z - unit[i].Z) < 1E-4;
+                if (same) { mi = m; break; }
+            }
+            if (mi < 0)
+            {
+                var mesh = new GlbMesh(materialName(s.Argb), materialOf(s.Argb), 1E-9);
+                for (int i = 0; i < unit.Length; i += 3)
+                {
+                    V3 a = unit[i], b = unit[i + 1], c = unit[i + 2];
+                    var n = V3.Cross(b - a, c - a);
+                    if (n.LengthSquared < 1E-24) continue;
+                    if (V3.Dot(n, a + b + c) < 0) (b, c) = (c, b);//外向きに揃える
+                    mesh.Add(a, V3.Normalize(a)); mesh.Add(b, V3.Normalize(b)); mesh.Add(c, V3.Normalize(c));
+                }
+                mi = meshes.Count;
+                meshes.Add(mesh);
+                candidates.Add((unit, mi));
+            }
+            nodes.Add((meshes[mi].Name, mi, world(s.SphereCenter), s.SphereRadius * mPerNm));
+        }
+
+        //ほかの立体: 色 (透明度を含む) ごとに 1 つのメッシュ。多面体は平らに、ほかは折れ目 (45°) を越えない範囲で法線をなめらかにする
+        var mergedMesh = new Dictionary<int, int>();
+        foreach (var s in rest)
+        {
+            if (s.Triangles.Length == 0) continue;
+            if (!mergedMesh.TryGetValue(s.Argb, out var mi))
+            {
+                mi = meshes.Count;
+                meshes.Add(new GlbMesh(materialName(s.Argb), materialOf(s.Argb), weldEps));
+                mergedMesh.Add(s.Argb, mi);
+                nodes.Add((meshes[mi].Name, mi, V3.Zero, 1));
+            }
+            var convex = s.Kind != SnapshotKind.Torus;
+            var c0 = world(s.Center);
+            var tris = new List<(V3 A, V3 B, V3 C, V3 N, double Area)>(s.Triangles.Length / 3);
+            for (int i = 0; i < s.Triangles.Length; i += 3)
+            {
+                V3 a = world(s.Triangles[i]), b = world(s.Triangles[i + 1]), c = world(s.Triangles[i + 2]);
+                var n = V3.Cross(b - a, c - a);
+                var len = n.Length;
+                if (len < weldEps * weldEps) continue;
+                n /= len;
+                if (convex && V3.Dot(n, (a + b + c) / 3 - c0) < 0) { (b, c) = (c, b); n = -n; }
+                tris.Add((a, b, c, n, len / 2));
+            }
+            if (s.Kind == SnapshotKind.Polyhedron)
+                foreach (var (a, b, c, n, _) in tris) { meshes[mi].Add(a, n); meshes[mi].Add(b, n); meshes[mi].Add(c, n); }
+            else
+                AddSmooth(meshes[mi], tris, Math.Cos(45 * Math.PI / 180), weldEps);
+        }
+
+        WriteGlb(path, title, meshes, nodes, materials, materialName, mPerNm);
+        return nodes.Sum(n => meshes[n.Mesh].Indices.Count / 3);
+    }
+
+    /// <summary>261219Cl 追加: GLB の 1 つのメッシュ (1 つの材質の三角形)。位置と法線の組が同じ頂点は共有する</summary>
+    private sealed class GlbMesh(string name, int material, double eps)
+    {
+        public readonly string Name = name;
+        public readonly int Material = material;
+        public readonly List<float> Positions = [], Normals = [];
+        public readonly List<int> Indices = [];
+        private readonly Dictionary<(long, long, long, int, int, int), int> index = [];
+        public void Add(V3 p, V3 n)
+        {
+            var key = ((long)Math.Round(p.X / eps), (long)Math.Round(p.Y / eps), (long)Math.Round(p.Z / eps),
+                (int)Math.Round(n.X * 1E4), (int)Math.Round(n.Y * 1E4), (int)Math.Round(n.Z * 1E4));
+            if (!index.TryGetValue(key, out var i))
+            {
+                i = Positions.Count / 3;
+                index.Add(key, i);
+                Positions.AddRange([(float)p.X, (float)p.Y, (float)p.Z]);
+                Normals.AddRange([(float)n.X, (float)n.Y, (float)n.Z]);
+            }
+            Indices.Add(i);
+        }
+    }
+
+    /// <summary>261219Cl 追加: 頂点の法線を、その頂点を共有する三角形のうち面の向きの差が折れ目 (cosCrease) より小さいものの面積の重みつき平均にして加える</summary>
+    private static void AddSmooth(GlbMesh mesh, List<(V3 A, V3 B, V3 C, V3 N, double Area)> tris, double cosCrease, double eps)
+    {
+        var ids = new Dictionary<(long, long, long), int>();
+        var incident = new List<List<int>>();
+        var corner = new int[tris.Count * 3];
+        for (int t = 0; t < tris.Count; t++)
+            foreach (var (k, p) in new[] { (0, tris[t].A), (1, tris[t].B), (2, tris[t].C) })
+            {
+                var key = ((long)Math.Round(p.X / eps), (long)Math.Round(p.Y / eps), (long)Math.Round(p.Z / eps));
+                if (!ids.TryGetValue(key, out var id)) { id = incident.Count; ids.Add(key, id); incident.Add([]); }
+                incident[id].Add(t);
+                corner[t * 3 + k] = id;
+            }
+        for (int t = 0; t < tris.Count; t++)
+        {
+            var (a, b, c, nt, _) = tris[t];
+            foreach (var (k, p) in new[] { (0, a), (1, b), (2, c) })
+            {
+                var sum = new V3();
+                foreach (var u in incident[corner[t * 3 + k]])
+                    if (V3.Dot(tris[u].N, nt) >= cosCrease)
+                        sum += tris[u].N * tris[u].Area;
+                mesh.Add(p, sum.LengthSquared > 0 ? V3.Normalize(sum) : nt);
+            }
+        }
+    }
+
+    /// <summary>261219Cl 追加: GLB (glTF 2.0 のバイナリ) を書く。JSON の部と、位置・法線・頂点番号を詰めた BIN の部からなる</summary>
+    private static void WriteGlb(string path, string title, List<GlbMesh> meshes, List<(string Name, int Mesh, V3 Translation, double Scale)> nodes,
+        List<int> materials, Func<int, string> materialName, double mPerNm)
+    {
+        using var bin = new MemoryStream();
+        var bw = new BinaryWriter(bin);
+        var views = new List<(int Offset, int Length, int Target)>();
+        var accessors = new List<(int View, int ComponentType, int Count, string Type, float[] Min, float[] Max)>();
+        int addView(Action write, int target)
+        {
+            while (bin.Length % 4 != 0) bw.Write((byte)0);
+            var offset = (int)bin.Length;
+            write();
+            views.Add((offset, (int)bin.Length - offset, target));
+            return views.Count - 1;
+        }
+        var primitives = new List<(int Position, int Normal, int Indices, int Material)>();
+        foreach (var m in meshes)
+        {
+            var count = m.Positions.Count / 3;
+            float[] pMin = [float.MaxValue, float.MaxValue, float.MaxValue], pMax = [float.MinValue, float.MinValue, float.MinValue];
+            for (int i = 0; i < m.Positions.Count; i++)
+            {
+                pMin[i % 3] = Math.Min(pMin[i % 3], m.Positions[i]);
+                pMax[i % 3] = Math.Max(pMax[i % 3], m.Positions[i]);
+            }
+            var pv = addView(() => { foreach (var f in m.Positions) bw.Write(f); }, 34962);//ARRAY_BUFFER
+            accessors.Add((pv, 5126, count, "VEC3", pMin, pMax));//FLOAT
+            var nv = addView(() => { foreach (var f in m.Normals) bw.Write(f); }, 34962);
+            accessors.Add((nv, 5126, count, "VEC3", null, null));
+            var shortIndex = count <= ushort.MaxValue;
+            var iv = addView(() => { foreach (var i in m.Indices) if (shortIndex) bw.Write((ushort)i); else bw.Write((uint)i); }, 34963);//ELEMENT_ARRAY_BUFFER
+            accessors.Add((iv, shortIndex ? 5123 : 5125, m.Indices.Count, "SCALAR", null, null));//UNSIGNED_SHORT / UNSIGNED_INT
+            primitives.Add((accessors.Count - 3, accessors.Count - 2, accessors.Count - 1, m.Material));
+        }
+        while (bin.Length % 4 != 0) bw.Write((byte)0);
+        bw.Flush();
+
+        using var json = new MemoryStream();
+        using (var w = new System.Text.Json.Utf8JsonWriter(json))
+        {
+            w.WriteStartObject();
+            w.WriteStartObject("asset");
+            w.WriteString("version", "2.0");
+            w.WriteString("generator", $"ReciPro {Version.VersionAndDate}");
+            w.WriteEndObject();
+            w.WriteNumber("scene", 0);
+            w.WriteStartArray("scenes");
+            w.WriteStartObject();
+            w.WriteString("name", title);
+            w.WriteStartArray("nodes"); w.WriteNumberValue(0); w.WriteEndArray();
+            w.WriteStartObject("extras");
+            w.WriteNumber("metersPerNanometer", mPerNm);//模型の縮尺 (1 nm を何 m で書いたか)
+            w.WriteString("orientation", "as displayed in the ReciPro structure viewer (+X right, +Y up, +Z toward the viewer)");
+            w.WriteEndObject();
+            w.WriteEndObject();
+            w.WriteEndArray();
+
+            w.WriteStartArray("nodes");
+            w.WriteStartObject();//根: 子に全部の節点
+            w.WriteString("name", title);
+            w.WriteStartArray("children");
+            for (int i = 0; i < nodes.Count; i++) w.WriteNumberValue(i + 1);
+            w.WriteEndArray();
+            w.WriteEndObject();
+            foreach (var (name, mesh, t, s) in nodes)
+            {
+                w.WriteStartObject();
+                w.WriteString("name", name);
+                w.WriteNumber("mesh", mesh);
+                if (t != V3.Zero) { w.WriteStartArray("translation"); w.WriteNumberValue((float)t.X); w.WriteNumberValue((float)t.Y); w.WriteNumberValue((float)t.Z); w.WriteEndArray(); }
+                if (s != 1) { w.WriteStartArray("scale"); w.WriteNumberValue((float)s); w.WriteNumberValue((float)s); w.WriteNumberValue((float)s); w.WriteEndArray(); }
+                w.WriteEndObject();
+            }
+            w.WriteEndArray();
+
+            w.WriteStartArray("meshes");
+            for (int i = 0; i < meshes.Count; i++)
+            {
+                w.WriteStartObject();
+                w.WriteString("name", meshes[i].Name);
+                w.WriteStartArray("primitives");
+                w.WriteStartObject();
+                w.WriteStartObject("attributes");
+                w.WriteNumber("POSITION", primitives[i].Position);
+                w.WriteNumber("NORMAL", primitives[i].Normal);
+                w.WriteEndObject();
+                w.WriteNumber("indices", primitives[i].Indices);
+                w.WriteNumber("material", primitives[i].Material);
+                w.WriteEndObject();
+                w.WriteEndArray();
+                w.WriteEndObject();
+            }
+            w.WriteEndArray();
+
+            w.WriteStartArray("materials");
+            foreach (var argb in materials)
+            {
+                //glTF の baseColorFactor は線形の値なので、表示の色 (sRGB) を線形に直す
+                static double linear(int c) { var v = c / 255.0; return v <= 0.04045 ? v / 12.92 : Math.Pow((v + 0.055) / 1.055, 2.4); }
+                var alpha = (argb >>> 24) / 255.0;
+                w.WriteStartObject();
+                w.WriteString("name", materialName(argb));
+                w.WriteStartObject("pbrMetallicRoughness");
+                w.WriteStartArray("baseColorFactor");
+                w.WriteNumberValue(Math.Round(linear(argb >> 16 & 0xFF), 5)); w.WriteNumberValue(Math.Round(linear(argb >> 8 & 0xFF), 5)); w.WriteNumberValue(Math.Round(linear(argb & 0xFF), 5)); w.WriteNumberValue(Math.Round(alpha, 5));
+                w.WriteEndArray();
+                w.WriteNumber("metallicFactor", 0);
+                w.WriteNumber("roughnessFactor", 0.5);
+                w.WriteEndObject();
+                if (alpha < 1)
+                {
+                    w.WriteString("alphaMode", "BLEND");
+                    w.WriteBoolean("doubleSided", true);//半透明の面は裏 (奥の面) も見えるように (画面の表示と同じ)
+                }
+                w.WriteEndObject();
+            }
+            w.WriteEndArray();
+
+            w.WriteStartArray("accessors");
+            foreach (var (view, componentType, count, type, aMin, aMax) in accessors)
+            {
+                w.WriteStartObject();
+                w.WriteNumber("bufferView", view);
+                w.WriteNumber("componentType", componentType);
+                w.WriteNumber("count", count);
+                w.WriteString("type", type);
+                if (aMin != null)
+                {
+                    w.WriteStartArray("min"); foreach (var f in aMin) w.WriteNumberValue(f); w.WriteEndArray();
+                    w.WriteStartArray("max"); foreach (var f in aMax) w.WriteNumberValue(f); w.WriteEndArray();
+                }
+                w.WriteEndObject();
+            }
+            w.WriteEndArray();
+
+            w.WriteStartArray("bufferViews");
+            foreach (var (offset, length, target) in views)
+            {
+                w.WriteStartObject();
+                w.WriteNumber("buffer", 0);
+                w.WriteNumber("byteOffset", offset);
+                w.WriteNumber("byteLength", length);
+                w.WriteNumber("target", target);
+                w.WriteEndObject();
+            }
+            w.WriteEndArray();
+
+            w.WriteStartArray("buffers");
+            w.WriteStartObject(); w.WriteNumber("byteLength", bin.Length); w.WriteEndObject();
+            w.WriteEndArray();
+            w.WriteEndObject();
+        }
+        while (json.Length % 4 != 0) json.WriteByte(0x20);//JSON の部は空白で 4 バイト境界に揃える
+
+        using var fs = File.Create(path);
+        var fw = new BinaryWriter(fs);
+        fw.Write(0x46546C67u);//"glTF"
+        fw.Write(2u);
+        fw.Write((uint)(12 + 8 + json.Length + 8 + bin.Length));
+        fw.Write((uint)json.Length); fw.Write(0x4E4F534Au);//"JSON"
+        json.WriteTo(fs);
+        fw.Write((uint)bin.Length); fw.Write(0x004E4942u);//"BIN\0"
+        bin.WriteTo(fs);
+        fw.Flush();
+    }
+
+    #endregion
 }

@@ -251,11 +251,13 @@ public partial class FormDiffractionSpotInfo : FormBase
             var dlg = new SaveFileDialog { Filter = "*.csv|*.csv" };
             if (dlg.ShowDialog() == DialogResult.OK)
                 using (var sw = new StreamWriter(dlg.FileName, false, Encoding.UTF8))
-                    sw.Write(text.Replace('\t', ',')); // 261105Cl 旧: sb.ToString().Replace('\t', ',')
+                    //sw.Write(text.Replace('\t', ',')); // 261105Cl 旧: sb.ToString().Replace('\t', ',') // 261219Cl 変更前
+                    sw.Write(text); // 261219Cl 変更: BuildTableText(false) がカンマ区切りの CSV を返す
         }
     }
 
-    /// <summary>261105Cl 追加: Copy to clipboard・Save as CSV の文字列 (列の区切りはタブ。CSV は呼び出し側でカンマに置き換える)。行が無ければ null。
+    // /// <summary>261105Cl 追加: Copy to clipboard・Save as CSV の文字列 (列の区切りはタブ。CSV は呼び出し側でカンマに置き換える)。行が無ければ null。 // 261219Cl 変更前
+    /// <summary>261105Cl 追加: Copy to clipboard・Save as CSV の文字列 (クリップボードはタブ区切りで h k l を 1 つのセルに、CSV はカンマ区切りで 1 つの値を 1 つのセルに。261219Cl 変更)。行が無ければ null。
     /// 先頭に計算の条件を "# key: value" の行で置き、見出しに単位を付ける (作者決定 C22)。</summary>
     /// <param name="toClipboard">true ならクリップボード用 (数値は今のカルチャ)、false なら CSV 用 (InvariantCulture)</param>
     internal string BuildTableText(bool toClipboard)
@@ -322,6 +324,11 @@ public partial class FormDiffractionSpotInfo : FormBase
             spaceSep[i] = headers[i] == "h" || headers[i] == "k" || headers[i] == "i";
         }
 
+        // 261219Cl 追加: CSV は 1 つの値を 1 つのセルにし (h・k・i・l も別の列)、行末に区切りを置かず、カンマ・引用符を含む値は RFC 4180 の引用符で囲む。
+        //  旧は CSV もクリップボード用のタブ区切りのタブをカンマに置き換えて作っていたので、h k l が 1 つのセル ("1 1 1") に入り、行末に空の列ができていた。
+        //  クリップボードは従来の形のまま
+        static string quote(string s) => s.IndexOfAny([',', '"', '\r', '\n']) >= 0 ? $"\"{s.Replace("\"", "\"\"")}\"" : s; // 261219Cl 追加
+        var cells = new List<string>(colCount); // 261219Cl 追加: CSV の 1 行のセル
         for (int i = 0; i < colCount; i++)
             if (visible[i])
             {
@@ -337,19 +344,24 @@ public partial class FormDiffractionSpotInfo : FormBase
                     _ => null,
                 };
                 var header = unit == null ? headers[i] : $"{headers[i]} ({unit})"; // 261105Cl
-                sb.Append(spaceSep[i] ? header : $"{header}\t"); // 261105Cl
+                //sb.Append(spaceSep[i] ? header : $"{header}\t"); // 261105Cl // 261219Cl 変更前
+                if (toClipboard) sb.Append(spaceSep[i] ? header : $"{header}\t"); else cells.Add(quote(header)); // 261219Cl 変更
             }
+        if (!toClipboard) sb.AppendJoin(',', cells); // 261219Cl 追加
         sb.Append("\r\n");
 
         for (int j = 0; j < dataGridView.Rows.Count; j++)
         {
+            cells.Clear(); // 261219Cl 追加
             for (int i = 0; i < colCount; i++)
                 if (visible[i])
                 {
                     //sb.Append(spaceSep[i] ? $"{dataGridView[i, j].Value} " : $"{dataGridView[i, j].Value}\t"); // 260723Cl 旧
                     var value = toClipboard ? $"{dataGridView[i, j].Value}" : Convert.ToString(dataGridView[i, j].Value, inv);
-                    sb.Append(spaceSep[i] ? $"{value} " : $"{value}\t");
+                    //sb.Append(spaceSep[i] ? $"{value} " : $"{value}\t"); // 261219Cl 変更前
+                    if (toClipboard) sb.Append(spaceSep[i] ? $"{value} " : $"{value}\t"); else cells.Add(quote(value)); // 261219Cl 変更
                 }
+            if (!toClipboard) sb.AppendJoin(',', cells); // 261219Cl 追加
             sb.Append("\r\n");
         }
         return sb.ToString();

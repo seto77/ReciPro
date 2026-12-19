@@ -296,6 +296,7 @@ namespace ReciPro
             dataGridViewCellStyle14.SelectionForeColor = System.Drawing.SystemColors.HighlightText;
             dataGridViewCellStyle14.WrapMode = System.Windows.Forms.DataGridViewTriState.False;
             dataGridViewSpots.DefaultCellStyle = dataGridViewCellStyle14;
+            dataGridViewSpots.EnableTableExportMenu = false; // 261219Cl 追加: File メニューに読み戻せる独自の CSV があるので、表の右クリックの汎用の書き出し (形式が違う) は出さない
             resources.ApplyResources(dataGridViewSpots, "dataGridViewSpots");
             dataGridViewSpots.MultiSelect = false;
             dataGridViewSpots.Name = "dataGridViewSpots";
@@ -877,6 +878,7 @@ namespace ReciPro
             dataGridViewCellStyle17.SelectionForeColor = System.Drawing.SystemColors.HighlightText;
             dataGridViewCellStyle17.WrapMode = System.Windows.Forms.DataGridViewTriState.False;
             dataGridViewCandidates.DefaultCellStyle = dataGridViewCellStyle17;
+            dataGridViewCandidates.EnableTableExportMenu = false; // 261219Cl 追加: File メニューに読み戻せる独自の CSV があるので、表の右クリックの汎用の書き出し (形式が違う) は出さない
             resources.ApplyResources(dataGridViewCandidates, "dataGridViewCandidates");
             dataGridViewCandidates.MultiSelect = false;
             dataGridViewCandidates.Name = "dataGridViewCandidates";

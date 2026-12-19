@@ -1603,7 +1603,8 @@ public class Macro : MacroBase
         }
 
         //[Help("Exports the displayed structure as a 3D-print model, like File > Export 3D Model (3MF/STL). The extension picks the format: '.stl' (single color) or '.3mf' (parts colored by element). The model is scaled so that its largest dimension becomes maxSizeInMM, or by the fixed scale fixedScaleInMMperNm when that is > 0. The include switches act only on element kinds actually displayed; polyhedraAsEdges outputs coordination polyhedra as edge frames of diameter polyEdgeDiaInMM; includeCellEdges turns the unit-cell frame into cylinders of diameter cellEdgeDiaInMM; bonds that would print thinner than thickenBondsToMM are thickened to that diameter (0 disables). The defaults equal the dialog defaults. Returns an information string with the triangle count and the printed size.", "string filename, double maxSizeInMM, double fixedScaleInMMperNm, bool includeAtoms, bool includeBonds, bool includePolyhedra, bool polyhedraAsEdges, double polyEdgeDiaInMM, bool includeCellEdges, double cellEdgeDiaInMM, double thickenBondsToMM")] // 261106Cl 変更前
-        [Help("Exports the displayed structure as a 3D-print model, like File > Export 3D model (3MF/STL). The extension picks the format: '.stl' (single color) or '.3mf' (parts colored by element). The model is scaled so that its largest dimension becomes maxSizeInMM, or by the fixed scale fixedScaleInMMperNm when that is > 0. The include switches act only on element kinds actually displayed; polyhedraAsEdges outputs coordination polyhedra as edge frames of diameter polyEdgeDiaInMM; includeCellEdges turns the unit-cell frame into cylinders of diameter cellEdgeDiaInMM; bonds that would print thinner than thickenBondsToMM are thickened to that diameter (0 disables). The defaults equal the dialog defaults. Returns an information string with the triangle count and the printed size.", "string filename, double maxSizeInMM, double fixedScaleInMMperNm, bool includeAtoms, bool includeBonds, bool includePolyhedra, bool polyhedraAsEdges, double polyEdgeDiaInMM, bool includeCellEdges, double cellEdgeDiaInMM, double thickenBondsToMM")] // 261106Cl 変更: メニューの表示名 (sentence case) に合わせる
+        //[Help("Exports the displayed structure as a 3D-print model, like File > Export 3D model (3MF/STL). The extension picks the format: '.stl' (single color) or '.3mf' (parts colored by element). The model is scaled so that its largest dimension becomes maxSizeInMM, or by the fixed scale fixedScaleInMMperNm when that is > 0. The include switches act only on element kinds actually displayed; polyhedraAsEdges outputs coordination polyhedra as edge frames of diameter polyEdgeDiaInMM; includeCellEdges turns the unit-cell frame into cylinders of diameter cellEdgeDiaInMM; bonds that would print thinner than thickenBondsToMM are thickened to that diameter (0 disables). The defaults equal the dialog defaults. Returns an information string with the triangle count and the printed size.", "string filename, double maxSizeInMM, double fixedScaleInMMperNm, bool includeAtoms, bool includeBonds, bool includePolyhedra, bool polyhedraAsEdges, double polyEdgeDiaInMM, bool includeCellEdges, double cellEdgeDiaInMM, double thickenBondsToMM")] // 261106Cl 変更: メニューの表示名 (sentence case) に合わせる // 261219Cl 変更前
+        [Help("Exports the displayed structure as a 3D model, like File > Export 3D model (3MF/STL/GLB). The extension picks the format: '.stl' (single color), '.3mf' (parts colored by element) or '.glb' (glTF binary with the displayed colors and transparency, in the displayed orientation, for PowerPoint, web pages and AR; thickenBondsToMM is ignored, and a thinner cellEdgeDiaInMM such as 0.6 suits screens). The model is scaled so that its largest dimension becomes maxSizeInMM, or by the fixed scale fixedScaleInMMperNm when that is > 0. The include switches act only on element kinds actually displayed; polyhedraAsEdges outputs coordination polyhedra as edge frames of diameter polyEdgeDiaInMM; includeCellEdges turns the unit-cell frame into cylinders of diameter cellEdgeDiaInMM; bonds that would print thinner than thickenBondsToMM are thickened to that diameter (0 disables). The defaults equal the dialog defaults. Returns an information string with the triangle count and the printed size.", "string filename, double maxSizeInMM, double fixedScaleInMMperNm, bool includeAtoms, bool includeBonds, bool includePolyhedra, bool polyhedraAsEdges, double polyEdgeDiaInMM, bool includeCellEdges, double cellEdgeDiaInMM, double thickenBondsToMM")] // 261219Cl 変更: .glb (glTF) を追加
         public string Export3DModel(string filename, double maxSizeInMM = 80, double fixedScaleInMMperNm = 0,
             bool includeAtoms = true, bool includeBonds = true, bool includePolyhedra = true, bool polyhedraAsEdges = false,
             double polyEdgeDiaInMM = 2.0, bool includeCellEdges = true, double cellEdgeDiaInMM = 2.4, double thickenBondsToMM = 1.2)
@@ -1617,9 +1618,13 @@ public class Macro : MacroBase
                 if (string.IsNullOrWhiteSpace(filename))
                     throw new ArgumentException("Export3DModel: filename is required.");
                 bool use3mf;
-                if (filename.EndsWith(".3mf", StringComparison.OrdinalIgnoreCase)) use3mf = true;
+                var useGlb = filename.EndsWith(".glb", StringComparison.OrdinalIgnoreCase); // 261219Cl 追加
+                if (useGlb) use3mf = false; // 261219Cl 追加
+                //if (filename.EndsWith(".3mf", StringComparison.OrdinalIgnoreCase)) use3mf = true; // 261219Cl 変更前
+                else if (filename.EndsWith(".3mf", StringComparison.OrdinalIgnoreCase)) use3mf = true; // 261219Cl 変更
                 else if (filename.EndsWith(".stl", StringComparison.OrdinalIgnoreCase)) use3mf = false;
-                else throw new ArgumentException("Export3DModel: the filename must end with '.stl' or '.3mf'.");
+                //else throw new ArgumentException("Export3DModel: the filename must end with '.stl' or '.3mf'."); // 261219Cl 変更前
+                else throw new ArgumentException("Export3DModel: the filename must end with '.stl', '.3mf' or '.glb'."); // 261219Cl 変更
 
                 //GLObject[] objs; // 261105Cl 変更前 (4 行): 分解後の多面体の面と対称要素も対象にしていた (多面体が出ず、対称要素が原子・枠として出た)
                 //lock (viewer.lockObj1)
@@ -1653,12 +1658,18 @@ public class Macro : MacroBase
                 //          : maxExtent > 0 ? maxSizeInMM / maxExtent
                 //          : throw new InvalidOperationException("Export3DModel: the model extent is zero; pass fixedScaleInMMperNm.");
                 // 261105Cl 変更: 要素ごとの範囲 (nm) と、円柱化して外へ張り出す量 (片側 mm) から、ダイアログと同じく円柱の太さを含めて最大寸法に合わせる
-                var (solidMin, solidMax) = ModelExporter.GetBounds(snaps.Where(s => isAtom(s) ? includeAtoms : !isPoly(s) && includeBonds));
-                var (polyMin, polyMax) = ModelExporter.GetBounds(snaps.Where(s => isPoly(s) && includePolyhedra));
+                //var (solidMin, solidMax) = ModelExporter.GetBounds(snaps.Where(s => isAtom(s) ? includeAtoms : !isPoly(s) && includeBonds)); // 261219Cl 変更前 (2 行)
+                //var (polyMin, polyMax) = ModelExporter.GetBounds(snaps.Where(s => isPoly(s) && includePolyhedra));
+                // 261219Cl 変更: GLB は表示の向きに回して書くので、寸法も回した後の範囲で合わせる (ダイアログと同じ)
+                var rotation = useGlb ? viewer.Crystal?.RotationMatrix : null;
+                var (solidMin, solidMax) = ModelExporter.GetBounds(snaps.Where(s => isAtom(s) ? includeAtoms : !isPoly(s) && includeBonds), rotation);
+                var (polyMin, polyMax) = ModelExporter.GetBounds(snaps.Where(s => isPoly(s) && includePolyhedra), rotation);
                 V3 lineMin = new(double.MaxValue), lineMax = new(double.MinValue);
                 if (includeCellEdges)
-                    foreach (var (s, t) in lineSnaps.SelectMany(l => l.Segments))
+                    //foreach (var (s, t) in lineSnaps.SelectMany(l => l.Segments)) // 261219Cl 変更前
+                    foreach (var (s0, t0) in lineSnaps.SelectMany(l => l.Segments)) // 261219Cl 変更: GLB は回した後の端点
                     {
+                        V3 s = ModelExporter.Rotate(rotation, s0), t = ModelExporter.Rotate(rotation, t0); // 261219Cl 追加
                         lineMin = V3.ComponentMin(V3.ComponentMin(lineMin, s), t);
                         lineMax = V3.ComponentMax(V3.ComponentMax(lineMax, s), t);
                     }
@@ -1667,9 +1678,12 @@ public class Macro : MacroBase
                           : ModelExporter.FitScale(boxes, maxSizeInMM) is var fit && fit > 0 ? fit
                           : throw new InvalidOperationException("Export3DModel: the model extent is zero; pass fixedScaleInMMperNm.");
 
-                return viewer.ExportModel(filename, use3mf, scale,
+                //return viewer.ExportModel(filename, use3mf, scale, // 261219Cl 変更前 (3 行)
+                //    includeAtoms, includeBonds, includePolyhedra, polyhedraAsEdges, polyEdgeDiaInMM / 2 / scale,
+                //    includeCellEdges, cellEdgeDiaInMM / 2 / scale, thickenBondsToMM > 0, thickenBondsToMM / 2 / scale, snaps, lineSnaps);
+                return viewer.ExportModel(filename, use3mf, scale, // 261219Cl 変更: GLB は結合を太らせない (画面用)
                     includeAtoms, includeBonds, includePolyhedra, polyhedraAsEdges, polyEdgeDiaInMM / 2 / scale,
-                    includeCellEdges, cellEdgeDiaInMM / 2 / scale, thickenBondsToMM > 0, thickenBondsToMM / 2 / scale, snaps, lineSnaps);
+                    includeCellEdges, cellEdgeDiaInMM / 2 / scale, thickenBondsToMM > 0 && !useGlb, thickenBondsToMM / 2 / scale, snaps, lineSnaps, useGlb: useGlb);
             }
         }
     }
