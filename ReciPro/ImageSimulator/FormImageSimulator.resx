@@ -1264,7 +1264,8 @@ Electron Microscopy) image simulation.</value>
   <data name="numericBoxNumOfBlochWave.ToolTip" xml:space="preserve">
     <value>Number of Bloch waves requested for the Bethe method.
 Larger values slow the calculation and generally improve accuracy; individual values can still rise or fall with the number.
-The default is for a quick look. As a guide for HAADF images (200 kV, 25 mrad probe, 80–200 mrad, zone axis), the error of the image mean is 4 % for Si [001] and 22 % for SrTiO₃ [001] with 80 beams, 2 % and 4 % with 300, and 1 % with 600. Crystals with large unit cells may need 1000 or more.</value>
+The default is for a quick look. As a guide for HAADF images (200 kV, 25 mrad probe, 80–200 mrad, zone axis), the error of the image mean is 4 % for Si [001] and 22 % for SrTiO₃ [001] with 80 beams, 2 % and 4 % with 300, and 1 % with 600. Crystals with large unit cells may need 1000 or more.
+For STEM images, only Per direction uses this number; Shared matrix sets its beams from the elastic scattering limit.</value>
   </data>
   <data name="&gt;&gt;checkBoxIntensityMax.Parent" xml:space="preserve">
     <value>flowLayoutPanelIntensityRange</value>
@@ -1314,6 +1315,246 @@ The default is for a quick look. As a guide for HAADF images (200 kV, 25 mrad pr
   <data name="labelEdxProbeGrid.Font" type="System.Drawing.Font, System.Drawing">
     <value>Segoe UI, 9pt</value>
   </data>
+  <data name="flowLayoutPanelStemMethod.AutoSize" type="System.Boolean, mscorlib">
+    <value>True</value>
+  </data>
+  <data name="flowLayoutPanelStemMethod.AutoSizeMode" type="System.Windows.Forms.AutoSizeMode, System.Windows.Forms">
+    <value>GrowAndShrink</value>
+  </data>
+  <data name="flowLayoutPanelStemMethod.Location" type="System.Drawing.Point, System.Drawing">
+    <value>0, 0</value>
+  </data>
+  <data name="flowLayoutPanelStemMethod.Margin" type="System.Windows.Forms.Padding, System.Windows.Forms">
+    <value>0, 0, 0, 1</value>
+  </data>
+  <data name="flowLayoutPanelStemMethod.MaximumSize" type="System.Drawing.Size, System.Drawing">
+    <value>290, 0</value>
+  </data>
+  <data name="flowLayoutPanelStemMethod.Size" type="System.Drawing.Size, System.Drawing">
+    <value>300, 23</value>
+  </data>
+  <data name="flowLayoutPanelStemMethod.TabIndex" type="System.Int32, mscorlib">
+    <value>0</value>
+  </data>
+  <data name="&gt;&gt;flowLayoutPanelStemMethod.Name" xml:space="preserve">
+    <value>flowLayoutPanelStemMethod</value>
+  </data>
+  <data name="&gt;&gt;flowLayoutPanelStemMethod.Type" xml:space="preserve">
+    <value>System.Windows.Forms.FlowLayoutPanel, System.Windows.Forms, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </data>
+  <data name="&gt;&gt;flowLayoutPanelStemMethod.Parent" xml:space="preserve">
+    <value>flowLayoutPanel11</value>
+  </data>
+  <data name="&gt;&gt;flowLayoutPanelStemMethod.ZOrder" xml:space="preserve">
+    <value>0</value>
+  </data>
+  <data name="labelStemMethod.AutoSize" type="System.Boolean, mscorlib">
+    <value>True</value>
+  </data>
+  <data name="labelStemMethod.Font" type="System.Drawing.Font, System.Drawing">
+    <value>Segoe UI, 9pt</value>
+  </data>
+  <data name="labelStemMethod.Location" type="System.Drawing.Point, System.Drawing">
+    <value>3, 4</value>
+  </data>
+  <data name="labelStemMethod.Margin" type="System.Windows.Forms.Padding, System.Windows.Forms">
+    <value>3, 4, 0, 0</value>
+  </data>
+  <data name="labelStemMethod.Size" type="System.Drawing.Size, System.Drawing">
+    <value>49, 15</value>
+  </data>
+  <data name="labelStemMethod.TabIndex" type="System.Int32, mscorlib">
+    <value>0</value>
+  </data>
+  <data name="labelStemMethod.Text" xml:space="preserve">
+    <value>Method</value>
+  </data>
+  <data name="&gt;&gt;labelStemMethod.Name" xml:space="preserve">
+    <value>labelStemMethod</value>
+  </data>
+  <data name="&gt;&gt;labelStemMethod.Type" xml:space="preserve">
+    <value>System.Windows.Forms.Label, System.Windows.Forms, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </data>
+  <data name="&gt;&gt;labelStemMethod.Parent" xml:space="preserve">
+    <value>flowLayoutPanelStemMethod</value>
+  </data>
+  <data name="&gt;&gt;labelStemMethod.ZOrder" xml:space="preserve">
+    <value>0</value>
+  </data>
+  <data name="comboBoxStemMethod.Font" type="System.Drawing.Font, System.Drawing">
+    <value>Segoe UI, 9pt</value>
+  </data>
+  <data name="comboBoxStemMethod.Location" type="System.Drawing.Point, System.Drawing">
+    <value>55, 0</value>
+  </data>
+  <data name="comboBoxStemMethod.Margin" type="System.Windows.Forms.Padding, System.Windows.Forms">
+    <value>3, 0, 0, 0</value>
+  </data>
+  <data name="comboBoxStemMethod.Size" type="System.Drawing.Size, System.Drawing">
+    <value>185, 23</value>
+  </data>
+  <data name="comboBoxStemMethod.TabIndex" type="System.Int32, mscorlib">
+    <value>1</value>
+  </data>
+  <data name="&gt;&gt;comboBoxStemMethod.Name" xml:space="preserve">
+    <value>comboBoxStemMethod</value>
+  </data>
+  <data name="&gt;&gt;comboBoxStemMethod.Type" xml:space="preserve">
+    <value>System.Windows.Forms.ComboBox, System.Windows.Forms, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </data>
+  <data name="&gt;&gt;comboBoxStemMethod.Parent" xml:space="preserve">
+    <value>flowLayoutPanelStemMethod</value>
+  </data>
+  <data name="&gt;&gt;comboBoxStemMethod.ZOrder" xml:space="preserve">
+    <value>1</value>
+  </data>
+  <data name="labelStemHolzLayers.AutoSize" type="System.Boolean, mscorlib">
+    <value>True</value>
+  </data>
+  <data name="labelStemHolzLayers.Location" type="System.Drawing.Point, System.Drawing">
+    <value>167, 4</value>
+  </data>
+  <data name="labelStemHolzLayers.Margin" type="System.Windows.Forms.Padding, System.Windows.Forms">
+    <value>8, 4, 0, 0</value>
+  </data>
+  <data name="labelStemHolzLayers.Size" type="System.Drawing.Size, System.Drawing">
+    <value>70, 15</value>
+  </data>
+  <data name="labelStemHolzLayers.TabIndex" type="System.Int32, mscorlib">
+    <value>2</value>
+  </data>
+  <data name="&gt;&gt;labelStemHolzLayers.Name" xml:space="preserve">
+    <value>labelStemHolzLayers</value>
+  </data>
+  <data name="&gt;&gt;labelStemHolzLayers.Type" xml:space="preserve">
+    <value>System.Windows.Forms.Label, System.Windows.Forms, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </data>
+  <data name="&gt;&gt;labelStemHolzLayers.Parent" xml:space="preserve">
+    <value>flowLayoutPanelStemMethod</value>
+  </data>
+  <data name="&gt;&gt;labelStemHolzLayers.ZOrder" xml:space="preserve">
+    <value>2</value>
+  </data>
+  <data name="comboBoxStemHolzLayers.Location" type="System.Drawing.Point, System.Drawing">
+    <value>240, 0</value>
+  </data>
+  <data name="comboBoxStemHolzLayers.Margin" type="System.Windows.Forms.Padding, System.Windows.Forms">
+    <value>3, 0, 0, 0</value>
+  </data>
+  <data name="comboBoxStemHolzLayers.Size" type="System.Drawing.Size, System.Drawing">
+    <value>54, 23</value>
+  </data>
+  <data name="comboBoxStemHolzLayers.TabIndex" type="System.Int32, mscorlib">
+    <value>3</value>
+  </data>
+  <data name="&gt;&gt;comboBoxStemHolzLayers.Name" xml:space="preserve">
+    <value>comboBoxStemHolzLayers</value>
+  </data>
+  <data name="&gt;&gt;comboBoxStemHolzLayers.Type" xml:space="preserve">
+    <value>System.Windows.Forms.ComboBox, System.Windows.Forms, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </data>
+  <data name="&gt;&gt;comboBoxStemHolzLayers.Parent" xml:space="preserve">
+    <value>flowLayoutPanelStemMethod</value>
+  </data>
+  <data name="&gt;&gt;comboBoxStemHolzLayers.ZOrder" xml:space="preserve">
+    <value>3</value>
+  </data>
+  <data name="comboBoxStemHolzLayers.Items1" xml:space="preserve">
+    <value>0</value>
+  </data>
+  <data name="comboBoxStemHolzLayers.Items2" xml:space="preserve">
+    <value>1</value>
+  </data>
+  <data name="comboBoxStemHolzLayers.Items3" xml:space="preserve">
+    <value>2</value>
+  </data>
+  <data name="comboBoxStemHolzLayers.Items4" xml:space="preserve">
+    <value>3</value>
+  </data>
+  <data name="labelStemHolzLayers.Font" type="System.Drawing.Font, System.Drawing">
+    <value>Segoe UI, 9pt</value>
+  </data>
+  <data name="comboBoxStemHolzLayers.Font" type="System.Drawing.Font, System.Drawing">
+    <value>Segoe UI, 9pt</value>
+  </data>
+  <data name="labelStemHolzLayers.Text" xml:space="preserve">
+    <value>HOLZ layers</value>
+  </data>
+  <data name="comboBoxStemHolzLayers.Items" xml:space="preserve">
+    <value>Auto</value>
+  </data>
+  <data name="labelStemHolzLayers.ToolTip" xml:space="preserve">
+    <value>Higher-order Laue zones (HOLZ) included on each side of the zero-order zone. Shared matrix only.
+Auto: up to the first-order Laue zone when the estimated thermal damping of its ring is weak, otherwise none. If that zone cannot be included, the projected potential is used.
+0: projected potential, the fastest. In tests with B = 0.5 Å² it differed from 1 by about 1 % or less in bright-field to low-angle images; high-angle images (80–250 mrad) came out 0–5 % higher.
+1: up to the first-order Laue zone; takes several times longer. 2 or 3: for checking.</value>
+  </data>
+  <data name="comboBoxStemHolzLayers.ToolTip" xml:space="preserve">
+    <value>Higher-order Laue zones (HOLZ) included on each side of the zero-order zone. Shared matrix only.
+Auto: up to the first-order Laue zone when the estimated thermal damping of its ring is weak, otherwise none. If that zone cannot be included, the projected potential is used.
+0: projected potential, the fastest. In tests with B = 0.5 Å² it differed from 1 by about 1 % or less in bright-field to low-angle images; high-angle images (80–250 mrad) came out 0–5 % higher.
+1: up to the first-order Laue zone; takes several times longer. 2 or 3: for checking.</value>
+  </data>
+  <data name="labelStemForecast.AutoSize" type="System.Boolean, mscorlib">
+    <value>True</value>
+  </data>
+  <data name="labelStemForecast.Font" type="System.Drawing.Font, System.Drawing">
+    <value>Segoe UI, 9pt</value>
+  </data>
+  <data name="labelStemForecast.Location" type="System.Drawing.Point, System.Drawing">
+    <value>8, 24</value>
+  </data>
+  <data name="labelStemForecast.Margin" type="System.Windows.Forms.Padding, System.Windows.Forms">
+    <value>8, 0, 0, 2</value>
+  </data>
+  <data name="labelStemForecast.MaximumSize" type="System.Drawing.Size, System.Drawing">
+    <value>300, 0</value>
+  </data>
+  <data name="labelStemForecast.Size" type="System.Drawing.Size, System.Drawing">
+    <value>0, 15</value>
+  </data>
+  <data name="labelStemForecast.TabIndex" type="System.Int32, mscorlib">
+    <value>1</value>
+  </data>
+  <data name="&gt;&gt;labelStemForecast.Name" xml:space="preserve">
+    <value>labelStemForecast</value>
+  </data>
+  <data name="&gt;&gt;labelStemForecast.Type" xml:space="preserve">
+    <value>System.Windows.Forms.Label, System.Windows.Forms, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </data>
+  <data name="&gt;&gt;labelStemForecast.Parent" xml:space="preserve">
+    <value>flowLayoutPanel11</value>
+  </data>
+  <data name="&gt;&gt;labelStemForecast.ZOrder" xml:space="preserve">
+    <value>2</value>
+  </data>
+  <data name="comboBoxStemMethod.Items" xml:space="preserve">
+    <value>Auto</value>
+  </data>
+  <data name="comboBoxStemMethod.Items1" xml:space="preserve">
+    <value>Shared matrix</value>
+  </data>
+  <data name="comboBoxStemMethod.Items2" xml:space="preserve">
+    <value>Per direction</value>
+  </data>
+  <data name="labelStemMethod.ToolTip" xml:space="preserve">
+    <value>How the STEM image is calculated.
+Auto: Shared matrix when it can be used (beam along a low-index zone axis, isotropic displacement parameters), otherwise Per direction. The line below shows which one applies to the current conditions.
+Shared matrix: incident waves whose transverse wavevectors differ by a reciprocal-lattice vector are solved together with one matrix, so nothing is interpolated between incident directions. The elastic scattering limit sets which beams are included.
+Per direction: solves a matrix for each incident direction with the number of diffracted waves set above, and interpolates the amplitudes needed to form the image. Use it for tilted incidence, anisotropic displacement parameters and STEM-EDX, or to compare with earlier versions.</value>
+  </data>
+  <data name="comboBoxStemMethod.ToolTip" xml:space="preserve">
+    <value>How the STEM image is calculated.
+Auto: Shared matrix when it can be used (beam along a low-index zone axis, isotropic displacement parameters), otherwise Per direction. The line below shows which one applies to the current conditions.
+Shared matrix: incident waves whose transverse wavevectors differ by a reciprocal-lattice vector are solved together with one matrix, so nothing is interpolated between incident directions. The elastic scattering limit sets which beams are included.
+Per direction: solves a matrix for each incident direction with the number of diffracted waves set above, and interpolates the amplitudes needed to form the image. Use it for tilted incidence, anisotropic displacement parameters and STEM-EDX, or to compare with earlier versions.</value>
+  </data>
+  <data name="labelStemForecast.ToolTip" xml:space="preserve">
+    <value>How the STEM image is calculated.
+Auto: Shared matrix when it can be used (beam along a low-index zone axis, isotropic displacement parameters), otherwise Per direction. The line below shows which one applies to the current conditions.
+Shared matrix: incident waves whose transverse wavevectors differ by a reciprocal-lattice vector are solved together with one matrix, so nothing is interpolated between incident directions. The elastic scattering limit sets which beams are included.
+Per direction: solves a matrix for each incident direction with the number of diffracted waves set above, and interpolates the amplitudes needed to form the image. Use it for tilted incidence, anisotropic displacement parameters and STEM-EDX, or to compare with earlier versions.</value>
+  </data>
   <data name="labelStemBasis.AutoSize" type="System.Boolean, mscorlib">
     <value>True</value>
   </data>
@@ -1339,7 +1580,7 @@ The default is for a quick look. As a guide for HAADF images (200 kV, 25 mrad pr
     <value>flowLayoutPanel11</value>
   </data>
   <data name="&gt;&gt;labelStemBasis.ZOrder" xml:space="preserve">
-    <value>3</value>
+    <value>6</value>
   </data>
   <data name="labelStemRingBeams.AutoSize" type="System.Boolean, mscorlib">
     <value>True</value>
@@ -1366,7 +1607,7 @@ The default is for a quick look. As a guide for HAADF images (200 kV, 25 mrad pr
     <value>flowLayoutPanel11</value>
   </data>
   <data name="&gt;&gt;labelStemRingBeams.ZOrder" xml:space="preserve">
-    <value>4</value>
+    <value>7</value>
   </data>
   <data name="panelImageStatus.TabIndex" type="System.Int32, mscorlib">
     <value>0</value>
@@ -1961,7 +2202,8 @@ Reserved for a future release: no self-absorption is applied yet.</value>
     <value>Slice thickness (nm) used when calculating
 TDS (thermal diffuse scattering, inelastic)
 electron intensity. Smaller values improve
-accuracy but slow the calculation.</value>
+accuracy but slow the calculation.
+Used by Per direction only; Shared matrix integrates over depth analytically.</value>
   </data>
   <data name="numericBoxThicknessStep.HeaderPadding" type="System.Windows.Forms.Padding, System.Windows.Forms">
     <value>0, 5, 0, 0</value>
@@ -6392,7 +6634,7 @@ excite many strong diffracted beams.
     <value>633, 724</value>
   </data>
   <data name="&gt;&gt;numericBoxSTEM_AngleResolution.ZOrder" xml:space="preserve">
-    <value>0</value>
+    <value>3</value>
   </data>
   <data name="radioButtonPotentialShowPhase.TabIndex" type="System.Int32, mscorlib">
     <value>58</value>
@@ -7875,7 +8117,7 @@ Gaussian blur applied to the displayed image.</value>
     <value>Stop the current simulation</value>
   </data>
   <data name="&gt;&gt;numericBoxSTEM_SliceThicknessForInelastic.ZOrder" xml:space="preserve">
-    <value>2</value>
+    <value>5</value>
   </data>
   <data name="label12.AutoSize" type="System.Boolean, mscorlib">
     <value>True</value>
@@ -7914,7 +8156,7 @@ Gaussian blur applied to the displayed image.</value>
     <value>301, 26</value>
   </data>
   <data name="&gt;&gt;labelEdxProbeGrid.ZOrder" xml:space="preserve">
-    <value>1</value>
+    <value>4</value>
   </data>
   <data name="panelSimulationActions.Size" type="System.Drawing.Size, System.Drawing">
     <value>331, 31</value>
@@ -8702,5 +8944,131 @@ transfer function) and image contrast.</value>
   </data>
   <data name="&gt;&gt;shortcutHint08ToolStripMenuItem.Type" xml:space="preserve">
     <value>System.Windows.Forms.ToolStripMenuItem, System.Windows.Forms, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </data>
+  <data name="flowLayoutPanelStemElasticLimit.AutoSize" type="System.Boolean, mscorlib">
+    <value>True</value>
+  </data>
+  <data name="flowLayoutPanelStemElasticLimit.AutoSizeMode" type="System.Windows.Forms.AutoSizeMode, System.Windows.Forms">
+    <value>GrowAndShrink</value>
+  </data>
+  <data name="flowLayoutPanelStemElasticLimit.Location" type="System.Drawing.Point, System.Drawing">
+    <value>0, 24</value>
+  </data>
+  <data name="flowLayoutPanelStemElasticLimit.Margin" type="System.Windows.Forms.Padding, System.Windows.Forms">
+    <value>0, 0, 0, 0</value>
+  </data>
+  <data name="flowLayoutPanelStemElasticLimit.MaximumSize" type="System.Drawing.Size, System.Drawing">
+    <value>290, 0</value>
+  </data>
+  <data name="flowLayoutPanelStemElasticLimit.Size" type="System.Drawing.Size, System.Drawing">
+    <value>270, 23</value>
+  </data>
+  <data name="flowLayoutPanelStemElasticLimit.TabIndex" type="System.Int32, mscorlib">
+    <value>1</value>
+  </data>
+  <data name=">>flowLayoutPanelStemElasticLimit.Name" xml:space="preserve">
+    <value>flowLayoutPanelStemElasticLimit</value>
+  </data>
+  <data name=">>flowLayoutPanelStemElasticLimit.Type" xml:space="preserve">
+    <value>System.Windows.Forms.FlowLayoutPanel, System.Windows.Forms, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </data>
+  <data name=">>flowLayoutPanelStemElasticLimit.Parent" xml:space="preserve">
+    <value>flowLayoutPanel11</value>
+  </data>
+  <data name=">>flowLayoutPanelStemElasticLimit.ZOrder" xml:space="preserve">
+    <value>1</value>
+  </data>
+  <data name="numericBoxStemElasticLimit.FooterFont" type="System.Drawing.Font, System.Drawing">
+    <value>Segoe UI, 9pt</value>
+  </data>
+  <data name="numericBoxStemElasticLimit.FooterPadding" type="System.Windows.Forms.Padding, System.Windows.Forms">
+    <value>0, 5, 0, 0</value>
+  </data>
+  <data name="numericBoxStemElasticLimit.FooterText" xml:space="preserve">
+    <value>mrad</value>
+  </data>
+  <data name="numericBoxStemElasticLimit.HeaderFont" type="System.Drawing.Font, System.Drawing">
+    <value>Segoe UI, 9pt</value>
+  </data>
+  <data name="numericBoxStemElasticLimit.HeaderPadding" type="System.Windows.Forms.Padding, System.Windows.Forms">
+    <value>0, 5, 0, 0</value>
+  </data>
+  <data name="numericBoxStemElasticLimit.Location" type="System.Drawing.Point, System.Drawing">
+    <value>3, 0</value>
+  </data>
+  <data name="numericBoxStemElasticLimit.Margin" type="System.Windows.Forms.Padding, System.Windows.Forms">
+    <value>3, 0, 0, 0</value>
+  </data>
+  <data name="numericBoxStemElasticLimit.MaximumSize" type="System.Drawing.Size, System.Drawing">
+    <value>1000, 28</value>
+  </data>
+  <data name="numericBoxStemElasticLimit.MinimumSize" type="System.Drawing.Size, System.Drawing">
+    <value>1, 18</value>
+  </data>
+  <data name="numericBoxStemElasticLimit.Size" type="System.Drawing.Size, System.Drawing">
+    <value>210, 23</value>
+  </data>
+  <data name="numericBoxStemElasticLimit.TabIndex" type="System.Int32, mscorlib">
+    <value>0</value>
+  </data>
+  <data name=">>numericBoxStemElasticLimit.Name" xml:space="preserve">
+    <value>numericBoxStemElasticLimit</value>
+  </data>
+  <data name=">>numericBoxStemElasticLimit.Type" xml:space="preserve">
+    <value>Crystallography.Controls.NumericBox, Crystallography.Controls, Culture=neutral, PublicKeyToken=null</value>
+  </data>
+  <data name=">>numericBoxStemElasticLimit.Parent" xml:space="preserve">
+    <value>flowLayoutPanelStemElasticLimit</value>
+  </data>
+  <data name=">>numericBoxStemElasticLimit.ZOrder" xml:space="preserve">
+    <value>0</value>
+  </data>
+  <data name="checkBoxStemElasticLimitAuto.AutoSize" type="System.Boolean, mscorlib">
+    <value>True</value>
+  </data>
+  <data name="checkBoxStemElasticLimitAuto.Font" type="System.Drawing.Font, System.Drawing">
+    <value>Segoe UI, 9pt</value>
+  </data>
+  <data name="checkBoxStemElasticLimitAuto.Location" type="System.Drawing.Point, System.Drawing">
+    <value>219, 3</value>
+  </data>
+  <data name="checkBoxStemElasticLimitAuto.Margin" type="System.Windows.Forms.Padding, System.Windows.Forms">
+    <value>6, 3, 0, 0</value>
+  </data>
+  <data name="checkBoxStemElasticLimitAuto.Size" type="System.Drawing.Size, System.Drawing">
+    <value>52, 19</value>
+  </data>
+  <data name="checkBoxStemElasticLimitAuto.TabIndex" type="System.Int32, mscorlib">
+    <value>1</value>
+  </data>
+  <data name=">>checkBoxStemElasticLimitAuto.Name" xml:space="preserve">
+    <value>checkBoxStemElasticLimitAuto</value>
+  </data>
+  <data name=">>checkBoxStemElasticLimitAuto.Type" xml:space="preserve">
+    <value>System.Windows.Forms.CheckBox, System.Windows.Forms, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </data>
+  <data name=">>checkBoxStemElasticLimitAuto.Parent" xml:space="preserve">
+    <value>flowLayoutPanelStemElasticLimit</value>
+  </data>
+  <data name=">>checkBoxStemElasticLimitAuto.ZOrder" xml:space="preserve">
+    <value>1</value>
+  </data>
+  <data name="numericBoxStemElasticLimit.HeaderText" xml:space="preserve">
+    <value>Elastic scattering limit</value>
+  </data>
+  <data name="checkBoxStemElasticLimitAuto.Text" xml:space="preserve">
+    <value>Auto</value>
+  </data>
+  <data name="numericBoxStemElasticLimit.ToolTip" xml:space="preserve">
+    <value>Largest elastic scattering angle included in the calculation. Shared matrix only. It is separate from the outer angle of the detector.
+It plays the part that the number of diffracted waves has in Per direction: a larger angle puts more beams into each matrix. The dimension of the matrices grows as the square of the angle, and the time as about the sixth power.
+Auto: about 75 mrad at 200 kV with a 25 mrad probe (at least 30 nm⁻¹, and at least 20 nm⁻¹ beyond the edge of the probe); wider when a HOLZ ring needs it.
+Elastic scattering beyond this angle is not in the image. Thermal diffuse scattering is calculated over the whole detector.</value>
+  </data>
+  <data name="checkBoxStemElasticLimitAuto.ToolTip" xml:space="preserve">
+    <value>Largest elastic scattering angle included in the calculation. Shared matrix only. It is separate from the outer angle of the detector.
+It plays the part that the number of diffracted waves has in Per direction: a larger angle puts more beams into each matrix. The dimension of the matrices grows as the square of the angle, and the time as about the sixth power.
+Auto: about 75 mrad at 200 kV with a 25 mrad probe (at least 30 nm⁻¹, and at least 20 nm⁻¹ beyond the edge of the probe); wider when a HOLZ ring needs it.
+Elastic scattering beyond this angle is not in the image. Thermal diffuse scattering is calculated over the whole detector.</value>
   </data>
 </root>

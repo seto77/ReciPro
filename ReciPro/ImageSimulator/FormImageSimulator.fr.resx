@@ -504,13 +504,15 @@ sonde STEM plus finement mais ralentissent le calcul.</value>
     <value>Épaisseur de tranche (nm) utilisée lors du calcul de
 l'intensité des électrons TDS (thermal diffuse scattering,
 diffusion diffuse thermique, inélastique). Des valeurs plus petites
-améliorent la précision mais ralentissent le calcul.</value>
+améliorent la précision mais ralentissent le calcul.
+Utilisée par « Par direction » seulement ; « Matrice commune » intègre analytiquement sur la profondeur.</value>
   </data>
   <data name="numericBoxSTEM_SliceThicknessForInelastic.ToolTip1" xml:space="preserve">
     <value>Épaisseur de tranche (nm) utilisée lors du calcul de
 l'intensité des électrons TDS (thermal diffuse scattering,
 diffusion diffuse thermique, inélastique). Des valeurs plus petites
-améliorent la précision mais ralentissent le calcul.</value>
+améliorent la précision mais ralentissent le calcul.
+Utilisée par « Par direction » seulement ; « Matrice commune » intègre analytiquement sur la profondeur.</value>
   </data>
   <data name="radioButtonModeQuasiCoherent.ToolTip" xml:space="preserve">
     <value>Modèle d'image linéaire à faible coût de calcul.
@@ -536,12 +538,14 @@ excitent de nombreux faisceaux diffractés intenses.
   <data name="numericBoxNumOfBlochWave.ToolTip" xml:space="preserve">
     <value>Nombre d'ondes de Bloch demandé pour la méthode de Bethe.
 Des valeurs plus grandes ralentissent le calcul et améliorent en général la précision ; une valeur donnée peut augmenter ou diminuer selon ce nombre.
-La valeur par défaut sert à un aperçu rapide. À titre indicatif pour les images HAADF (200 kV, convergence de 25 mrad, 80–200 mrad, axe de zone), l'erreur sur la moyenne de l'image est de 4 % pour Si [001] et de 22 % pour SrTiO₃ [001] avec 80 faisceaux, de 2 % et 4 % avec 300, et de 1 % avec 600. Les cristaux à grande maille peuvent en nécessiter 1000 ou plus.</value>
+La valeur par défaut sert à un aperçu rapide. À titre indicatif pour les images HAADF (200 kV, convergence de 25 mrad, 80–200 mrad, axe de zone), l'erreur sur la moyenne de l'image est de 4 % pour Si [001] et de 22 % pour SrTiO₃ [001] avec 80 faisceaux, de 2 % et 4 % avec 300, et de 1 % avec 600. Les cristaux à grande maille peuvent en nécessiter 1000 ou plus.
+Pour les images STEM, seule « Par direction » utilise ce nombre ; pour « Matrice commune », la limite de diffusion élastique fixe les faisceaux.</value>
   </data>
   <data name="numericBoxNumOfBlochWave.ToolTip1" xml:space="preserve">
     <value>Nombre d'ondes de Bloch demandé pour la méthode de Bethe.
 Des valeurs plus grandes ralentissent le calcul et améliorent en général la précision ; une valeur donnée peut augmenter ou diminuer selon ce nombre.
-La valeur par défaut sert à un aperçu rapide. À titre indicatif pour les images HAADF (200 kV, convergence de 25 mrad, 80–200 mrad, axe de zone), l'erreur sur la moyenne de l'image est de 4 % pour Si [001] et de 22 % pour SrTiO₃ [001] avec 80 faisceaux, de 2 % et 4 % avec 300, et de 1 % avec 600. Les cristaux à grande maille peuvent en nécessiter 1000 ou plus.</value>
+La valeur par défaut sert à un aperçu rapide. À titre indicatif pour les images HAADF (200 kV, convergence de 25 mrad, 80–200 mrad, axe de zone), l'erreur sur la moyenne de l'image est de 4 % pour Si [001] et de 22 % pour SrTiO₃ [001] avec 80 faisceaux, de 2 % et 4 % avec 300, et de 1 % avec 600. Les cristaux à grande maille peuvent en nécessiter 1000 ou plus.
+Pour les images STEM, seule « Par direction » utilise ce nombre ; pour « Matrice commune », la limite de diffusion élastique fixe les faisceaux.</value>
   </data>
   <data name="numericBoxSTEM_DetectorOuterAngle.ToolTip" xml:space="preserve">
     <value>Demi-angle de collecte externe du détecteur STEM
@@ -980,5 +984,77 @@ le long de l'axe horizontal de la grille d'images en série.</value>
   </data>
   <data name="shortcutHint08ToolStripMenuItem.Text" xml:space="preserve">
     <value>Déplacer la souris (sans bouton) : Lire la position (pm) et la valeur du pixel à la position du curseur</value>
+  </data>
+  <data name="labelStemMethod.Text" xml:space="preserve">
+    <value>Méthode</value>
+  </data>
+  <data name="labelStemHolzLayers.Text" xml:space="preserve">
+    <value>Couches HOLZ</value>
+  </data>
+  <data name="comboBoxStemHolzLayers.Items" xml:space="preserve">
+    <value>Auto</value>
+  </data>
+  <data name="labelStemHolzLayers.ToolTip" xml:space="preserve">
+    <value>Zones de Laue d'ordre supérieur (HOLZ) prises en compte de chaque côté de la zone d'ordre zéro. « Matrice commune » seulement.
+Auto : jusqu'à la première zone de Laue quand l'amortissement thermique estimé de son anneau est faible, sinon aucune. Si cette zone ne peut pas être incluse, le potentiel projeté est utilisé.
+0 : potentiel projeté, le plus rapide. Dans des essais avec B = 0,5 Å², l'écart avec 1 était d'environ 1 % au plus pour les images en champ clair et à bas angle ; les images à grand angle (80–250 mrad) étaient plus intenses de 0 à 5 %.
+1 : jusqu'à la première zone de Laue ; plusieurs fois plus long. 2 ou 3 : pour vérification.</value>
+  </data>
+  <data name="comboBoxStemHolzLayers.ToolTip" xml:space="preserve">
+    <value>Zones de Laue d'ordre supérieur (HOLZ) prises en compte de chaque côté de la zone d'ordre zéro. « Matrice commune » seulement.
+Auto : jusqu'à la première zone de Laue quand l'amortissement thermique estimé de son anneau est faible, sinon aucune. Si cette zone ne peut pas être incluse, le potentiel projeté est utilisé.
+0 : potentiel projeté, le plus rapide. Dans des essais avec B = 0,5 Å², l'écart avec 1 était d'environ 1 % au plus pour les images en champ clair et à bas angle ; les images à grand angle (80–250 mrad) étaient plus intenses de 0 à 5 %.
+1 : jusqu'à la première zone de Laue ; plusieurs fois plus long. 2 ou 3 : pour vérification.</value>
+  </data>
+  <data name="comboBoxStemMethod.Items" xml:space="preserve">
+    <value>Auto</value>
+  </data>
+  <data name="comboBoxStemMethod.Items1" xml:space="preserve">
+    <value>Matrice commune</value>
+  </data>
+  <data name="comboBoxStemMethod.Items2" xml:space="preserve">
+    <value>Par direction</value>
+  </data>
+  <data name="labelStemMethod.ToolTip" xml:space="preserve">
+    <value>Méthode de calcul de l'image STEM.
+Auto : « Matrice commune » quand elle est utilisable (faisceau le long d'un axe de zone de bas indices, paramètres de déplacement isotropes), sinon « Par direction ». La ligne ci-dessous indique celle qui s'applique aux conditions actuelles.
+Matrice commune : les ondes incidentes dont les vecteurs d'onde transverses diffèrent d'un vecteur du réseau réciproque sont résolues ensemble avec une seule matrice ; rien n'est donc interpolé entre les directions incidentes. La limite de diffusion élastique fixe les faisceaux pris en compte.
+Par direction : résout une matrice pour chaque direction incidente, avec le nombre d'ondes diffractées réglé ci-dessus, et interpole les amplitudes nécessaires à l'image. À utiliser en incidence inclinée, avec des paramètres de déplacement anisotropes, pour le STEM-EDX ou pour comparer avec les versions antérieures.</value>
+  </data>
+  <data name="comboBoxStemMethod.ToolTip" xml:space="preserve">
+    <value>Méthode de calcul de l'image STEM.
+Auto : « Matrice commune » quand elle est utilisable (faisceau le long d'un axe de zone de bas indices, paramètres de déplacement isotropes), sinon « Par direction ». La ligne ci-dessous indique celle qui s'applique aux conditions actuelles.
+Matrice commune : les ondes incidentes dont les vecteurs d'onde transverses diffèrent d'un vecteur du réseau réciproque sont résolues ensemble avec une seule matrice ; rien n'est donc interpolé entre les directions incidentes. La limite de diffusion élastique fixe les faisceaux pris en compte.
+Par direction : résout une matrice pour chaque direction incidente, avec le nombre d'ondes diffractées réglé ci-dessus, et interpole les amplitudes nécessaires à l'image. À utiliser en incidence inclinée, avec des paramètres de déplacement anisotropes, pour le STEM-EDX ou pour comparer avec les versions antérieures.</value>
+  </data>
+  <data name="labelStemForecast.ToolTip" xml:space="preserve">
+    <value>Méthode de calcul de l'image STEM.
+Auto : « Matrice commune » quand elle est utilisable (faisceau le long d'un axe de zone de bas indices, paramètres de déplacement isotropes), sinon « Par direction ». La ligne ci-dessous indique celle qui s'applique aux conditions actuelles.
+Matrice commune : les ondes incidentes dont les vecteurs d'onde transverses diffèrent d'un vecteur du réseau réciproque sont résolues ensemble avec une seule matrice ; rien n'est donc interpolé entre les directions incidentes. La limite de diffusion élastique fixe les faisceaux pris en compte.
+Par direction : résout une matrice pour chaque direction incidente, avec le nombre d'ondes diffractées réglé ci-dessus, et interpole les amplitudes nécessaires à l'image. À utiliser en incidence inclinée, avec des paramètres de déplacement anisotropes, pour le STEM-EDX ou pour comparer avec les versions antérieures.</value>
+  </data>
+  <data name="numericBoxStemElasticLimit.HeaderText" xml:space="preserve">
+    <value>Limite de diffusion élastique</value>
+  </data>
+  <data name="checkBoxStemElasticLimitAuto.Text" xml:space="preserve">
+    <value>Auto</value>
+  </data>
+  <data name="numericBoxStemElasticLimit.ToolTip" xml:space="preserve">
+    <value>Plus grand angle de diffusion élastique pris en compte dans le calcul. « Matrice commune » seulement. Ce réglage est distinct de l'angle extérieur du détecteur.
+Il joue le rôle du nombre d'ondes diffractées de « Par direction » : un angle plus grand met plus de faisceaux dans chaque matrice. La dimension des matrices croît comme le carré de l'angle, et le temps environ comme sa puissance six.
+Auto : environ 75 mrad à 200 kV avec un demi-angle de convergence de 25 mrad (au moins 30 nm⁻¹, et au moins 20 nm⁻¹ au-delà du bord de la sonde) ; davantage si un anneau HOLZ l'exige.
+La diffusion élastique au-delà de cet angle n'est pas dans l'image. La diffusion diffuse thermique est calculée sur tout le détecteur.</value>
+  </data>
+  <data name="checkBoxStemElasticLimitAuto.ToolTip" xml:space="preserve">
+    <value>Plus grand angle de diffusion élastique pris en compte dans le calcul. « Matrice commune » seulement. Ce réglage est distinct de l'angle extérieur du détecteur.
+Il joue le rôle du nombre d'ondes diffractées de « Par direction » : un angle plus grand met plus de faisceaux dans chaque matrice. La dimension des matrices croît comme le carré de l'angle, et le temps environ comme sa puissance six.
+Auto : environ 75 mrad à 200 kV avec un demi-angle de convergence de 25 mrad (au moins 30 nm⁻¹, et au moins 20 nm⁻¹ au-delà du bord de la sonde) ; davantage si un anneau HOLZ l'exige.
+La diffusion élastique au-delà de cet angle n'est pas dans l'image. La diffusion diffuse thermique est calculée sur tout le détecteur.</value>
+  </data>
+  <data name="numericBoxStemElasticLimit.ToolTip1" xml:space="preserve">
+    <value>Plus grand angle de diffusion élastique pris en compte dans le calcul. « Matrice commune » seulement. Ce réglage est distinct de l'angle extérieur du détecteur.
+Il joue le rôle du nombre d'ondes diffractées de « Par direction » : un angle plus grand met plus de faisceaux dans chaque matrice. La dimension des matrices croît comme le carré de l'angle, et le temps environ comme sa puissance six.
+Auto : environ 75 mrad à 200 kV avec un demi-angle de convergence de 25 mrad (au moins 30 nm⁻¹, et au moins 20 nm⁻¹ au-delà du bord de la sonde) ; davantage si un anneau HOLZ l'exige.
+La diffusion élastique au-delà de cet angle n'est pas dans l'image. La diffusion diffuse thermique est calculée sur tout le détecteur.</value>
   </data>
 </root>

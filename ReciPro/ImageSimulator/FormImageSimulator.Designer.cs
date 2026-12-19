@@ -168,6 +168,15 @@ namespace ReciPro
             numericBoxSTEM_AngleResolution = new NumericBox();
             labelEdxProbeGrid = new System.Windows.Forms.Label();
             numericBoxSTEM_SliceThicknessForInelastic = new NumericBox();
+            flowLayoutPanelStemMethod = new System.Windows.Forms.FlowLayoutPanel();
+            labelStemMethod = new System.Windows.Forms.Label();
+            comboBoxStemMethod = new System.Windows.Forms.ComboBox();
+            labelStemHolzLayers = new System.Windows.Forms.Label();
+            comboBoxStemHolzLayers = new System.Windows.Forms.ComboBox();
+            flowLayoutPanelStemElasticLimit = new System.Windows.Forms.FlowLayoutPanel();
+            numericBoxStemElasticLimit = new NumericBox();
+            checkBoxStemElasticLimitAuto = new System.Windows.Forms.CheckBox();
+            labelStemForecast = new System.Windows.Forms.Label();
             labelStemBasis = new System.Windows.Forms.Label();
             labelStemRingBeams = new System.Windows.Forms.Label();
             groupBoxHREMoption2 = new System.Windows.Forms.GroupBox();
@@ -330,6 +339,8 @@ namespace ReciPro
             flowLayoutPanelRealAndImaiginary.SuspendLayout();
             groupBoxSTEMoption2.SuspendLayout();
             flowLayoutPanel11.SuspendLayout();
+            flowLayoutPanelStemMethod.SuspendLayout();
+            flowLayoutPanelStemElasticLimit.SuspendLayout();
             groupBoxHREMoption2.SuspendLayout();
             flowLayoutPanel10.SuspendLayout();
             panelImageProperties.SuspendLayout();
@@ -1357,6 +1368,9 @@ namespace ReciPro
             // flowLayoutPanel11
             // 
             resources.ApplyResources(flowLayoutPanel11, "flowLayoutPanel11");
+            flowLayoutPanel11.Controls.Add(flowLayoutPanelStemMethod);
+            flowLayoutPanel11.Controls.Add(flowLayoutPanelStemElasticLimit);
+            flowLayoutPanel11.Controls.Add(labelStemForecast);
             flowLayoutPanel11.Controls.Add(numericBoxSTEM_AngleResolution);
             flowLayoutPanel11.Controls.Add(labelEdxProbeGrid);
             flowLayoutPanel11.Controls.Add(numericBoxSTEM_SliceThicknessForInelastic);
@@ -1364,6 +1378,87 @@ namespace ReciPro
             flowLayoutPanel11.Controls.Add(labelStemRingBeams);
             flowLayoutPanel11.Name = "flowLayoutPanel11";
             toolTip.SetToolTip(flowLayoutPanel11, resources.GetString("flowLayoutPanel11.ToolTip"));
+            // 
+            // flowLayoutPanelStemMethod
+            // 
+            resources.ApplyResources(flowLayoutPanelStemMethod, "flowLayoutPanelStemMethod");
+            flowLayoutPanelStemMethod.Controls.Add(labelStemMethod);
+            flowLayoutPanelStemMethod.Controls.Add(comboBoxStemMethod);
+            flowLayoutPanelStemMethod.Controls.Add(labelStemHolzLayers);
+            flowLayoutPanelStemMethod.Controls.Add(comboBoxStemHolzLayers);
+            flowLayoutPanelStemMethod.Name = "flowLayoutPanelStemMethod";
+            // 
+            // labelStemMethod
+            // 
+            resources.ApplyResources(labelStemMethod, "labelStemMethod");
+            labelStemMethod.Name = "labelStemMethod";
+            toolTip.SetToolTip(labelStemMethod, resources.GetString("labelStemMethod.ToolTip"));
+            // 
+            // comboBoxStemMethod
+            // 
+            resources.ApplyResources(comboBoxStemMethod, "comboBoxStemMethod");
+            comboBoxStemMethod.DropDownStyle = System.Windows.Forms.ComboBoxStyle.DropDownList;
+            comboBoxStemMethod.FormattingEnabled = true;
+            comboBoxStemMethod.Items.AddRange(new object[] { resources.GetString("comboBoxStemMethod.Items"), resources.GetString("comboBoxStemMethod.Items1"), resources.GetString("comboBoxStemMethod.Items2") });
+            comboBoxStemMethod.Name = "comboBoxStemMethod";
+            toolTip.SetToolTip(comboBoxStemMethod, resources.GetString("comboBoxStemMethod.ToolTip"));
+            comboBoxStemMethod.SelectedIndexChanged += StemMethod_Changed;
+            // 
+            // labelStemHolzLayers
+            // 
+            resources.ApplyResources(labelStemHolzLayers, "labelStemHolzLayers");
+            labelStemHolzLayers.Name = "labelStemHolzLayers";
+            toolTip.SetToolTip(labelStemHolzLayers, resources.GetString("labelStemHolzLayers.ToolTip"));
+            // 
+            // comboBoxStemHolzLayers
+            // 
+            resources.ApplyResources(comboBoxStemHolzLayers, "comboBoxStemHolzLayers");
+            comboBoxStemHolzLayers.DropDownStyle = System.Windows.Forms.ComboBoxStyle.DropDownList;
+            comboBoxStemHolzLayers.FormattingEnabled = true;
+            comboBoxStemHolzLayers.Items.AddRange(new object[] { resources.GetString("comboBoxStemHolzLayers.Items"), resources.GetString("comboBoxStemHolzLayers.Items1"), resources.GetString("comboBoxStemHolzLayers.Items2"), resources.GetString("comboBoxStemHolzLayers.Items3"), resources.GetString("comboBoxStemHolzLayers.Items4") });
+            comboBoxStemHolzLayers.Name = "comboBoxStemHolzLayers";
+            toolTip.SetToolTip(comboBoxStemHolzLayers, resources.GetString("comboBoxStemHolzLayers.ToolTip"));
+            comboBoxStemHolzLayers.SelectedIndexChanged += StemMethod_Changed;
+            // 
+            // flowLayoutPanelStemElasticLimit
+            // 
+            resources.ApplyResources(flowLayoutPanelStemElasticLimit, "flowLayoutPanelStemElasticLimit");
+            flowLayoutPanelStemElasticLimit.Controls.Add(numericBoxStemElasticLimit);
+            flowLayoutPanelStemElasticLimit.Controls.Add(checkBoxStemElasticLimitAuto);
+            flowLayoutPanelStemElasticLimit.Name = "flowLayoutPanelStemElasticLimit";
+            // 
+            // numericBoxStemElasticLimit
+            // 
+            resources.ApplyResources(numericBoxStemElasticLimit, "numericBoxStemElasticLimit");
+            numericBoxStemElasticLimit.BackColor = System.Drawing.SystemColors.Control;
+            numericBoxStemElasticLimit.DecimalPlaces = 1;
+            numericBoxStemElasticLimit.Maximum = 523D;
+            numericBoxStemElasticLimit.Minimum = 1D;
+            numericBoxStemElasticLimit.Name = "numericBoxStemElasticLimit";
+            numericBoxStemElasticLimit.ReadOnly = true;
+            numericBoxStemElasticLimit.ShowUpDown = true;
+            numericBoxStemElasticLimit.SmartIncrement = true;
+            toolTip.SetToolTip(numericBoxStemElasticLimit, resources.GetString("numericBoxStemElasticLimit.ToolTip"));
+            numericBoxStemElasticLimit.Value = 75D;
+            numericBoxStemElasticLimit.ValueBoxWidth = 40;
+            numericBoxStemElasticLimit.ValueFontSize = 9F;
+            numericBoxStemElasticLimit.ValueChanged += StemElasticLimit_Changed;
+            // 
+            // checkBoxStemElasticLimitAuto
+            // 
+            resources.ApplyResources(checkBoxStemElasticLimitAuto, "checkBoxStemElasticLimitAuto");
+            checkBoxStemElasticLimitAuto.Checked = true;
+            checkBoxStemElasticLimitAuto.CheckState = System.Windows.Forms.CheckState.Checked;
+            checkBoxStemElasticLimitAuto.Name = "checkBoxStemElasticLimitAuto";
+            toolTip.SetToolTip(checkBoxStemElasticLimitAuto, resources.GetString("checkBoxStemElasticLimitAuto.ToolTip"));
+            checkBoxStemElasticLimitAuto.UseVisualStyleBackColor = true;
+            checkBoxStemElasticLimitAuto.CheckedChanged += StemElasticLimit_Changed;
+            // 
+            // labelStemForecast
+            // 
+            resources.ApplyResources(labelStemForecast, "labelStemForecast");
+            labelStemForecast.Name = "labelStemForecast";
+            toolTip.SetToolTip(labelStemForecast, resources.GetString("labelStemForecast.ToolTip"));
             // 
             // numericBoxSTEM_AngleResolution
             // 
@@ -2605,6 +2700,10 @@ namespace ReciPro
             groupBoxSTEMoption2.PerformLayout();
             flowLayoutPanel11.ResumeLayout(false);
             flowLayoutPanel11.PerformLayout();
+            flowLayoutPanelStemMethod.ResumeLayout(false);
+            flowLayoutPanelStemMethod.PerformLayout();
+            flowLayoutPanelStemElasticLimit.ResumeLayout(false);
+            flowLayoutPanelStemElasticLimit.PerformLayout();
             groupBoxHREMoption2.ResumeLayout(false);
             groupBoxHREMoption2.PerformLayout();
             flowLayoutPanel10.ResumeLayout(false);
@@ -2893,6 +2992,15 @@ namespace ReciPro
         private System.Windows.Forms.CheckBox checkBoxCalculateEdx;
         private System.Windows.Forms.Label labelEdxSummary;
         private System.Windows.Forms.Label labelEdxProbeGrid;
+        private System.Windows.Forms.FlowLayoutPanel flowLayoutPanelStemMethod;//261219Cl 追加: STEM の計算の方法 (6 つ)
+        private System.Windows.Forms.Label labelStemMethod;
+        private System.Windows.Forms.ComboBox comboBoxStemMethod;
+        private System.Windows.Forms.Label labelStemHolzLayers;
+        private System.Windows.Forms.ComboBox comboBoxStemHolzLayers;
+        private System.Windows.Forms.FlowLayoutPanel flowLayoutPanelStemElasticLimit;//261219Cl 追加 (作者の判断 12-19): 弾性散乱角の上限 (3 つ)
+        private NumericBox numericBoxStemElasticLimit;
+        private System.Windows.Forms.CheckBox checkBoxStemElasticLimitAuto;
+        private System.Windows.Forms.Label labelStemForecast;
         private System.Windows.Forms.Label labelStemBasis;//261210Cl 追加 (作者の判断 (1)): 使った基底の読み出し
         private System.Windows.Forms.Label labelStemRingBeams;//261210Cl 追加 (作者の判断 (1)): 検出の環へ届く弾性のビームの読み出し
         //260802Cl 追加: EDX 検出器ジオメトリ (現状は Enabled = false の場所取り)

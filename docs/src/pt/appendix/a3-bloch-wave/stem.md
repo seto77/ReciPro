@@ -48,7 +48,7 @@ $$I(-\mathbf q)=I(\mathbf q)^{*}$$
 
 e o conjunto de $\mathbf q$ gerado por todos os pares de feixes é fechado sob $\mathbf q\rightarrow-\mathbf q$. A soma é portanto real por construção, e **qualquer parte imaginária que sobreviva é erro numérico, não física**.
 
-Na prática uma pequena parte imaginária sobrevive, porque a amplitude em $\mathbf k+\mathbf q$ é obtida por interpolação bilinear na grade finita de direções de incidência (veja [Amostragem angular da sonda](#angular-sampling)). Isso faz com que $I(-\mathbf q)$ e $I(\mathbf q)^{*}$ difiram de uma quantidade da ordem de $h^{2}$, onde $h$ é o passo angular.
+Na prática uma pequena parte imaginária sobrevive, porque a amplitude em $\mathbf k+\mathbf q$ é obtida por interpolação bilinear na grade finita de direções de incidência (veja [Amostragem angular da sonda](#angular-sampling)). Isso faz com que $I(-\mathbf q)$ e $I(\mathbf q)^{*}$ difiram de uma quantidade da ordem de $h^{2}$, onde $h$ é o passo angular. **Matriz comum** não interpola e não tem essa fonte de erro.
 
 Escrevendo um pixel somado como $a+ib$, a maneira correta de reduzi-lo a uma imagem real é tomar a **parte real** $a$. Essa é a projeção ortogonal sobre o eixo real e é idêntica a simetrizar primeiro os coeficientes,
 
@@ -59,7 +59,7 @@ e somar depois. Tomar o módulo $\sqrt{a^{2}+b^{2}}\simeq a+b^{2}/2a$ **não** �
 - o termo adicional $b^{2}/2a$ é estritamente positivo, portanto nunca se cancela: é um viés, não ruído;
 - é maior em relação ao sinal onde $a$ é pequeno, isto é, nos pixels **escuros**, atacando assim o contraste da imagem em vez do nível global;
 - quebra a linearidade, de modo que a imagem combinada deixa de ser igual a elástica + TDS, pois $\lvert z_1+z_2\rvert\neq\lvert z_1\rvert+\lvert z_2\rvert$;
-- oculta pixels negativos, que são o sintoma visível de um conjunto de $\mathbf q$ insuficiente e que de outro modo alertariam o usuário.
+- oculta pixels negativos, que podem surgir do truncamento numérico ou da aproximação local do núcleo do detector para o TDS e que devem continuar visíveis como aviso.
 
 Por isso o ReciPro reconstrói as imagens elástica, TDS e STEM-EDX a partir da parte real e só limita a zero depois do borramento pelo tamanho da fonte, de modo que um pixel genuinamente negativo permanece detectável até esse ponto.
 
@@ -68,7 +68,35 @@ Por isso o ReciPro reconstrói as imagens elástica, TDS e STEM-EDX a partir da 
 
 ---
 
+## Uma matriz para muitas direções de incidência {#shared-matrix}
+
+**Matriz comum**, nas opções de STEM, resolve muitas direções de incidência com uma só matriz. Considere primeiro o potencial projetado. Sejam $\mathbf g$ os vetores da rede recíproca perpendiculares ao feixe e $\boldsymbol\kappa$ um ponto da primeira zona de Brillouin. As ondas com vetores de onda transversais $\boldsymbol\kappa+\mathbf g$ só se acoplam entre si. Com a matriz de estrutura $\mathsf A$ desse conjunto e os seus autovalores $\gamma_j$, a matriz de espalhamento para a espessura $t$ é
+
+$$\mathsf S(t)=\exp(2\pi i\,\mathsf A\,t)=\mathsf C\,\mathrm{diag}\!\left(e^{2\pi i\gamma_j t}\right)\mathsf C^{-1}$$
+
+A solução para a onda incidente $\boldsymbol\kappa+\mathbf g_0$ é a coluna $\mathbf g_0$ de $\mathsf S$. Portanto, uma única decomposição em autovalores dá as soluções para todas as direções de incidência que diferem por um vetor da rede recíproca. Para toda a sonda, a matriz de estrutura e a matriz de espalhamento são diagonais em blocos, com um bloco para cada $\boldsymbol\kappa$. As rotações e os espelhos do eixo de zona relacionam alguns dos blocos entre si e reduzem ainda mais o número a resolver.
+
+Seja $T_{\mathbf p,\mathbf K}(t)$ a amplitude com vetor de onda transversal $\mathbf p$ na superfície de saída para a onda incidente $\mathbf K$. Com $N_0$ direções de incidência dentro da abertura, os coeficientes de Fourier da imagem elástica, sem dispersão de foco, são
+
+$$I_{\mathrm{ela}}(\mathbf q,t)=\frac{1}{N_0}\sum_{\substack{\mathbf K\in P\\ \mathbf K+\mathbf q\in P}}L(\mathbf K)\,L^{*}(\mathbf K+\mathbf q)\sum_{\mathbf p}D(\mathbf p)\,T_{\mathbf p,\mathbf K}(t)\,T^{*}_{\mathbf p,\mathbf K+\mathbf q}(t)$$
+
+em que $P$ é o conjunto das direções de incidência dentro da abertura, $L$ o fator de fase da lente e $D$ a função do detector. Se as direções de incidência estiverem em uma grade cujos passos dividem os vetores da rede recíproca, tanto $\mathbf K$ quanto $\mathbf K+\mathbf q$ estão na grade, e nada precisa ser interpolado. Todas as matrizes contêm as ondas dentro de um mesmo círculo em torno do eixo de zona (**Limite de espalhamento elástico**).
+
+Com zonas de Laue de ordem superior, cada onda incidente é colocada na zona de ordem zero da sua matriz, e as amplitudes que chegam ao mesmo $\mathbf p$ são somadas com as suas fases ao longo do feixe. Então também podem interferir ondas calculadas com matrizes diferentes, e a expressão acima inclui essa interferência. A grade também precisa conter as componentes transversais das reflexões dessas zonas, por isso o ReciPro a refina quando necessário. Para os eixos de zona em que isso exigiria direções demais, só está disponível o potencial projetado (0 camadas HOLZ).
+
+A parte TDS usa os mesmos autovetores. Para cada par de ondas que interferem, o núcleo do detector é avaliado com os dois vetores de onda transversais, para átomos que vibram de forma independente (modelo de Einstein), e a integral na profundidade é analítica. Veja [mais abaixo](#local-nonlocal) a diferença em relação à aproximação local.
+
+Trabalhos anteriores usaram a simetria de translação dos cristais perfeitos com a mesma ideia. Findlay et al. (2003) descrevem a diagonalização em blocos da matriz de estrutura para uma sonda convergente. Watanabe et al. (2004) restringem as ondas incidentes de um cálculo STEM à primeira zona de Brillouin e usam também o grupo pontual bidimensional. Sinkler e Marks (2010) usam as colunas não centrais da matriz de espalhamento para a difração de elétrons em precessão.
+
+- S. D. Findlay, L. J. Allen, M. P. Oxley, C. J. Rossouw, *Ultramicroscopy* **96** (2003) 65–81. [doi:10.1016/S0304-3991(02)00381-9](https://doi.org/10.1016/S0304-3991(02)00381-9)
+- K. Watanabe, E. Asano, T. Yamazaki, Y. Kikuchi, I. Hashimoto, *Ultramicroscopy* **102** (2004) 13–21. [doi:10.1016/j.ultramic.2004.08.001](https://doi.org/10.1016/j.ultramic.2004.08.001)
+- W. Sinkler, L. D. Marks, *Z. Kristallogr.* **225** (2010) 47–55. [doi:10.1524/zkri.2010.1199](https://doi.org/10.1524/zkri.2010.1199)
+
+---
+
 ## Amostragem angular da sonda {#angular-sampling}
+
+Esta seção descreve a grade quadrada de **Por direção**. **Matriz comum** usa uma grade alinhada com a rede recíproca e não interpola (veja [acima](#shared-matrix)); também ali o passo determina com que detalhe a sonda é amostrada.
 
 O cone incidente é amostrado em uma grade quadrada de direções com passo $\Delta\alpha$ (**Resolução angular** nas opções de STEM), cobrindo o semiângulo de convergência $\alpha$ com uma pequena margem. O número de divisões ao longo de um eixo é
 
@@ -76,19 +104,16 @@ $$N=\left\lceil\frac{2\alpha\times1.05}{\Delta\alpha}\right\rceil$$
 
 de modo que o número de direções, e portanto de problemas de autovalores a resolver, cresce como $N^{2}$. Essa grade não tem relação com o número de pontos de varredura: ela discretiza as *direções dentro da sonda*, não as *posições da sonda*.
 
-Ela é também a única fonte do resíduo hermitiano descrito acima, o que torna esse resíduo um indicador de convergência conveniente. Os valores a seguir foram medidos para SrTiO₃ [001] a 200 kV com $\alpha=25$ mrad, 128 feixes e 32×32 pontos de varredura (medidos com uma base de feixes anterior). O «resíduo» é $\max_{\mathbf q}\lvert I(\mathbf q)-I(-\mathbf q)^{*}\rvert$ relativo a $I(\mathbf 0)$, e as duas últimas colunas dão o clareamento que a soma em módulo teria acrescentado ao pixel mais brilhante.
+A interpolação nessa grade é a principal fonte do resíduo hermitiano descrito acima; por isso, esse resíduo é um indicador conveniente da amostragem angular. Os valores a seguir foram medidos para SrTiO₃ [001] a 200 kV com $\alpha=25$ mrad, 128 feixes e 32×32 pontos de varredura (medidos com uma base de feixes anterior). O «resíduo» é $\max_{\mathbf q}\lvert I(\mathbf q)-I(-\mathbf q)^{*}\rvert$ relativo a $I(\mathbf 0)$, e as duas últimas colunas dão o clareamento que a soma em módulo teria acrescentado ao pixel mais brilhante.
 
-| $N$ | Direções | Resíduo elástico | Resíduo TDS | Viés de módulo, elástico | Viés de módulo, TDS |
+| $N$ | Pontos da grade | Resíduo elástico | Resíduo TDS | Viés de módulo, elástico | Viés de módulo, TDS |
 |----:|-----------:|-----------------:|-------------:|------------------------:|--------------------:|
 | 16  | 256    | 1.2×10⁻³ | 6.1×10⁻³ | 2.4×10⁻⁵ | 1.1×10⁻⁴ |
 | 32  | 1024   | 4.1×10⁻⁴ | 2.6×10⁻³ | 1.1×10⁻⁶ | 1.3×10⁻⁵ |
 | 64  | 4096   | 5.6×10⁻⁵ | 7.2×10⁻⁴ | 5.8×10⁻⁸ | 4.3×10⁻⁷ |
 | 132 | 17424  | 3.8×10⁻⁵ | 1.1×10⁻⁴ | 4.2×10⁻⁸ | 3.6×10⁻⁸ |
 
-A resolução angular padrão de 0,4 mrad dá $N=132$ para $\alpha=25$ mrad, o que já está na região convergida. Dois pontos merecem nota:
-
-- O resíduo TDS é cerca de uma ordem de grandeza maior que o elástico em todas as grades, porque os coeficientes TDS carregam adicionalmente a integral em espessura da absorção selecionada pelo detector.
-- O resíduo é um máximo sobre todos os $\mathbf q$, de modo que oscila um pouco de grade para grade em vez de cair perfeitamente suave; a tendência subjacente é $O(h^{2})$.
+Neste exemplo, a resolução angular padrão de 0,4 mrad ($N=132$) dá um resíduo pequeno. O resíduo é um máximo sobre todos os $\mathbf q$, por isso não diminui de forma perfeitamente suave. Um resíduo pequeno, por si só, não mostra que a base de feixes, a amostragem das bordas do detector ou o modelo de TDS são adequados; verifique-os separadamente.
 
 ---
 
@@ -101,9 +126,9 @@ Para uma faixa angular do detector $\theta_1\leq\theta\leq\theta_2$, o fator de 
 $$f'_{\kappa}(\mathbf g;\theta_1,\theta_2)=
 \int_{\theta_1}^{\theta_2}\sin\theta\,d\theta
 \int_0^{2\pi}
-\left|\Delta f_{e,\kappa}(\mathbf g,\theta,\phi)\right|^2\,d\phi$$
+F_{\kappa}(\mathbf g,\theta,\phi)\,d\phi$$
 
-Escolher essa faixa de forma a corresponder a um detector BF, ADF ou HAADF avalia a contribuição de TDS que entra nesse detector.
+Aqui $F_{\kappa}$ é o integrando do fator de espalhamento de absorção do [Apêndice A3.1](calculation.md). A expressão depende apenas do vetor diferença $\mathbf g$ e é, portanto, a aproximação local. Escolher essa faixa de forma a corresponder a um detector BF, ADF ou HAADF avalia a contribuição de TDS que entra nesse detector.
 
 A intensidade STEM de TDS é a integral em espessura da absorção selecionada pelo detector:
 
@@ -115,7 +140,7 @@ onde $\widehat W_{\mathrm{det}}$ representa o TDS selecionado pelo detector. Uma
 
 ---
 
-## Absorção local e não local
+## Absorção local e não local {#local-nonlocal}
 
 O potencial de absorção pode ser tratado de duas maneiras principais.
 
@@ -126,7 +151,7 @@ O potencial de absorção pode ser tratado de duas maneiras principais.
 
 Na aproximação local, os elementos de matriz podem ser avaliados a partir de diferenças de vetores recíprocos como $U'_{\mathbf g-\mathbf h}$. Na forma não local, cada par $(\mathbf g,\mathbf h)$ requer sua própria integração angular, de modo que o custo cresce rapidamente com o número de feixes.
 
-Por padrão, o sinal TDS do detector anular usa uma aproximação local do núcleo do detector. Em testes com poucos feixes (32), a 30 nm e com convergência de 15 mrad, a média da imagem diferiu de um cálculo com o núcleo não local completo em −7 a −11 % para Si e Au a 200 kV e em +38 % para Au a 20 kV. A referência não estava convergida nas direções do feixe; portanto, esses números indicam apenas o sinal e a ordem de grandeza. Leve isso em conta ao usar intensidades HAADF absolutas.
+O potencial de absorção descreve a atenuação da onda elástica, e o núcleo do detector, quanta intensidade difusa entra em um dado detector. Matriz comum usa um potencial de absorção local para a onda elástica e, por padrão, um núcleo de detector que conserva os momentos individuais das duas ondas que interferem. Por direção usa por padrão a aproximação local para ambos. Nenhum dos dois métodos calcula a difração dos elétrons depois do espalhamento difuso; veja a [comparação com fônons congelados](../../9-hrtem-stem-simulator/2-stem-simulation.md#method-accuracy).
 
 ---
 
@@ -141,7 +166,7 @@ No ReciPro, o STEM é mais fácil de entender da seguinte forma: comece com a me
 ## Parâmetros práticos
 
 - **Ângulo do detector**: BF / ABF / ADF / HAADF são definições de $D(\mathbf Q)$ e $f'_{\kappa}(\mathbf g;\theta_1,\theta_2)$.
-- **Número de feixes**: As componentes de imagem de alta frequência e o channeling são sensíveis ao número de feixes incluídos.
+- **Número de feixes**: As componentes de imagem de alta frequência e o channeling são sensíveis ao número de feixes incluídos (**Ondas** para Por direção, **Limite de espalhamento elástico** e **Camadas HOLZ** para Matriz comum).
 - **Passo de espessura**: Se for usada uma integração numérica por fatias, verifique a alteração quando a espessura da fatia é reduzida à metade.
 - **Resolução angular**: Define a grade de direções $N$ da sonda (veja [Amostragem angular da sonda](#angular-sampling)). O custo cresce como $N^{2}$, sendo portanto a principal alavanca sobre o tempo de cálculo.
 - **Modelo de TDS**: Para o contraste $Z$ em HAADF, o termo de TDS é tão importante quanto o termo elástico.

@@ -48,7 +48,7 @@ $$I(-\mathbf q)=I(\mathbf q)^{*}$$
 
 et l'ensemble des $\mathbf q$ engendrés par toutes les paires de faisceaux est stable par $\mathbf q\rightarrow-\mathbf q$. La somme est donc réelle par construction, et **toute partie imaginaire subsistante est une erreur numérique, non de la physique**.
 
-En pratique, une petite partie imaginaire subsiste, car l'amplitude en $\mathbf k+\mathbf q$ est obtenue par interpolation bilinéaire sur la grille finie des directions d'incidence (voir [Échantillonnage angulaire de la sonde](#angular-sampling)). $I(-\mathbf q)$ et $I(\mathbf q)^{*}$ diffèrent alors d'une quantité d'ordre $h^{2}$, où $h$ est le pas angulaire.
+En pratique, une petite partie imaginaire subsiste, car l'amplitude en $\mathbf k+\mathbf q$ est obtenue par interpolation bilinéaire sur la grille finie des directions d'incidence (voir [Échantillonnage angulaire de la sonde](#angular-sampling)). $I(-\mathbf q)$ et $I(\mathbf q)^{*}$ diffèrent alors d'une quantité d'ordre $h^{2}$, où $h$ est le pas angulaire. **Matrice commune** n'interpole pas et n'a pas cette source d'erreur.
 
 En écrivant un pixel sommé sous la forme $a+ib$, la manière correcte de le ramener à une image réelle est de prendre la **partie réelle** $a$. C'est la projection orthogonale sur l'axe réel, et elle est identique à une symétrisation préalable des coefficients,
 
@@ -59,7 +59,7 @@ suivie de la sommation. Prendre le module $\sqrt{a^{2}+b^{2}}\simeq a+b^{2}/2a$ 
 - le terme supplémentaire $b^{2}/2a$ est strictement positif et ne se compense donc jamais : c'est un biais, pas du bruit ;
 - il est le plus grand par rapport au signal là où $a$ est petit, c'est-à-dire dans les pixels **sombres**, et il attaque donc le contraste de l'image plutôt que son niveau global ;
 - il rompt la linéarité : l'image combinée n'est plus égale à élastique + TDS, puisque $\lvert z_1+z_2\rvert\neq\lvert z_1\rvert+\lvert z_2\rvert$ ;
-- il masque les pixels négatifs, qui sont le symptôme visible d'un ensemble de $\mathbf q$ insuffisant et devraient au contraire alerter l'utilisateur.
+- il masque les pixels négatifs, qui peuvent provenir de la troncature numérique ou de l'approximation locale du noyau du détecteur pour le TDS et qui doivent rester visibles comme avertissement.
 
 ReciPro reconstruit donc les images élastique, TDS et STEM-EDX à partir de la partie réelle, et n'écrête à zéro qu'après le flou dû à la taille de source, de sorte qu'un pixel réellement négatif reste détectable jusqu'à ce point.
 
@@ -68,7 +68,35 @@ ReciPro reconstruit donc les images élastique, TDS et STEM-EDX à partir de la 
 
 ---
 
+## Une matrice pour de nombreuses directions d'incidence {#shared-matrix}
+
+**Matrice commune**, dans les options STEM, résout de nombreuses directions d'incidence avec une seule matrice. Considérons d'abord le potentiel projeté. Soient $\mathbf g$ les vecteurs du réseau réciproque perpendiculaires au faisceau et $\boldsymbol\kappa$ un point de la première zone de Brillouin. Les ondes de vecteurs d'onde transverses $\boldsymbol\kappa+\mathbf g$ ne se couplent qu'entre elles. Avec la matrice de structure $\mathsf A$ de cet ensemble et ses valeurs propres $\gamma_j$, la matrice de diffusion pour l'épaisseur $t$ est
+
+$$\mathsf S(t)=\exp(2\pi i\,\mathsf A\,t)=\mathsf C\,\mathrm{diag}\!\left(e^{2\pi i\gamma_j t}\right)\mathsf C^{-1}$$
+
+La solution pour l'onde incidente $\boldsymbol\kappa+\mathbf g_0$ est la colonne $\mathbf g_0$ de $\mathsf S$. Une seule décomposition en valeurs propres donne donc les solutions pour toutes les directions d'incidence qui diffèrent d'un vecteur du réseau réciproque. Pour la sonde entière, la matrice de structure et la matrice de diffusion sont diagonales par blocs, avec un bloc pour chaque $\boldsymbol\kappa$. Les rotations et les miroirs de l'axe de zone relient certains de ces blocs entre eux et réduisent encore le nombre de blocs à résoudre.
+
+Soit $T_{\mathbf p,\mathbf K}(t)$ l'amplitude de vecteur d'onde transverse $\mathbf p$ à la face de sortie pour l'onde incidente $\mathbf K$. Avec $N_0$ directions d'incidence à l'intérieur du diaphragme, les coefficients de Fourier de l'image élastique, sans étalement du foyer, sont
+
+$$I_{\mathrm{ela}}(\mathbf q,t)=\frac{1}{N_0}\sum_{\substack{\mathbf K\in P\\ \mathbf K+\mathbf q\in P}}L(\mathbf K)\,L^{*}(\mathbf K+\mathbf q)\sum_{\mathbf p}D(\mathbf p)\,T_{\mathbf p,\mathbf K}(t)\,T^{*}_{\mathbf p,\mathbf K+\mathbf q}(t)$$
+
+où $P$ est l'ensemble des directions d'incidence à l'intérieur du diaphragme, $L$ le facteur de phase de la lentille et $D$ la fonction du détecteur. Si les directions d'incidence se trouvent sur une grille dont les pas divisent les vecteurs du réseau réciproque, $\mathbf K$ et $\mathbf K+\mathbf q$ sont tous deux sur la grille et rien n'est à interpoler. Toutes les matrices contiennent les ondes situées dans un même cercle autour de l'axe de zone (**Limite de diffusion élastique**).
+
+Avec les zones de Laue d'ordre supérieur, chaque onde incidente est placée dans la zone d'ordre zéro de sa matrice, et les amplitudes qui atteignent le même $\mathbf p$ sont additionnées avec leurs phases suivant le faisceau. Des ondes calculées avec des matrices différentes peuvent alors aussi interférer, et l'expression ci-dessus inclut cette interférence. La grille doit en outre contenir les composantes transverses des réflexions de ces zones ; ReciPro l'affine donc si nécessaire. Pour les axes de zone où cela demanderait trop de directions, seul le potentiel projeté (0 couche HOLZ) est disponible.
+
+La partie TDS utilise les mêmes vecteurs propres. Pour chaque paire d'ondes qui interfèrent, le noyau du détecteur est évalué avec les deux vecteurs d'onde transverses, pour des atomes vibrant indépendamment (modèle d'Einstein), et l'intégrale sur la profondeur est analytique. Voir [plus bas](#local-nonlocal) la différence avec l'approximation locale.
+
+Des travaux antérieurs ont utilisé dans le même esprit la symétrie de translation des cristaux parfaits. Findlay et al. (2003) décrivent la diagonalisation par blocs de la matrice de structure pour une sonde convergente. Watanabe et al. (2004) limitent les ondes incidentes d'un calcul STEM à la première zone de Brillouin et utilisent aussi le groupe ponctuel bidimensionnel. Sinkler et Marks (2010) utilisent les colonnes non centrales de la matrice de diffusion pour la diffraction électronique en précession.
+
+- S. D. Findlay, L. J. Allen, M. P. Oxley, C. J. Rossouw, *Ultramicroscopy* **96** (2003) 65–81. [doi:10.1016/S0304-3991(02)00381-9](https://doi.org/10.1016/S0304-3991(02)00381-9)
+- K. Watanabe, E. Asano, T. Yamazaki, Y. Kikuchi, I. Hashimoto, *Ultramicroscopy* **102** (2004) 13–21. [doi:10.1016/j.ultramic.2004.08.001](https://doi.org/10.1016/j.ultramic.2004.08.001)
+- W. Sinkler, L. D. Marks, *Z. Kristallogr.* **225** (2010) 47–55. [doi:10.1524/zkri.2010.1199](https://doi.org/10.1524/zkri.2010.1199)
+
+---
+
 ## Échantillonnage angulaire de la sonde {#angular-sampling}
+
+Cette section décrit la grille carrée de **Par direction**. **Matrice commune** utilise une grille alignée sur le réseau réciproque et n'interpole pas (voir [plus haut](#shared-matrix)) ; là aussi, le pas détermine la finesse de l'échantillonnage de la sonde.
 
 Le cône incident est échantillonné sur une grille carrée de directions de pas $\Delta\alpha$ (**Résolution angulaire** dans les options STEM), couvrant le demi-angle de convergence $\alpha$ avec une petite marge. Le nombre de divisions le long d'un axe vaut
 
@@ -76,19 +104,16 @@ $$N=\left\lceil\frac{2\alpha\times1.05}{\Delta\alpha}\right\rceil$$
 
 de sorte que le nombre de directions, et donc de problèmes aux valeurs propres à résoudre, croît comme $N^{2}$. Cette grille est sans rapport avec le nombre de points de balayage : elle discrétise les *directions à l'intérieur de la sonde*, et non les *positions de la sonde*.
 
-Elle est aussi la seule source du résidu hermitien décrit plus haut, ce qui fait de ce résidu un indicateur de convergence commode. Les valeurs suivantes ont été mesurées pour SrTiO₃ [001] à 200 kV avec $\alpha=25$ mrad, 128 faisceaux et 32×32 points de balayage (mesures faites avec une base de faisceaux antérieure). Le « résidu » est $\max_{\mathbf q}\lvert I(\mathbf q)-I(-\mathbf q)^{*}\rvert$ rapporté à $I(\mathbf 0)$, et les deux dernières colonnes donnent l'éclaircissement que la somme en module aurait ajouté au pixel le plus brillant.
+L'interpolation sur cette grille est la principale source du résidu hermitien décrit plus haut ; ce résidu est donc un indicateur commode de l'échantillonnage angulaire. Les valeurs suivantes ont été mesurées pour SrTiO₃ [001] à 200 kV avec $\alpha=25$ mrad, 128 faisceaux et 32×32 points de balayage (mesures faites avec une base de faisceaux antérieure). Le « résidu » est $\max_{\mathbf q}\lvert I(\mathbf q)-I(-\mathbf q)^{*}\rvert$ rapporté à $I(\mathbf 0)$, et les deux dernières colonnes donnent l'éclaircissement que la somme en module aurait ajouté au pixel le plus brillant.
 
-| $N$ | Directions | Résidu élastique | Résidu TDS | Biais de module, élastique | Biais de module, TDS |
+| $N$ | Points de grille | Résidu élastique | Résidu TDS | Biais de module, élastique | Biais de module, TDS |
 |----:|-----------:|-----------------:|-------------:|------------------------:|--------------------:|
 | 16  | 256    | 1.2×10⁻³ | 6.1×10⁻³ | 2.4×10⁻⁵ | 1.1×10⁻⁴ |
 | 32  | 1024   | 4.1×10⁻⁴ | 2.6×10⁻³ | 1.1×10⁻⁶ | 1.3×10⁻⁵ |
 | 64  | 4096   | 5.6×10⁻⁵ | 7.2×10⁻⁴ | 5.8×10⁻⁸ | 4.3×10⁻⁷ |
 | 132 | 17424  | 3.8×10⁻⁵ | 1.1×10⁻⁴ | 4.2×10⁻⁸ | 3.6×10⁻⁸ |
 
-La résolution angulaire par défaut de 0,4 mrad donne $N=132$ pour $\alpha=25$ mrad, ce qui se situe déjà dans le domaine convergé. Deux points méritent d'être notés :
-
-- Le résidu TDS est environ un ordre de grandeur plus grand que le résidu élastique sur toutes les grilles, car les coefficients TDS portent en plus l'intégrale en épaisseur de l'absorption sélectionnée par le détecteur.
-- Le résidu est un maximum sur tous les $\mathbf q$ ; il fluctue donc quelque peu d'une grille à l'autre au lieu de décroître parfaitement régulièrement, la tendance sous-jacente étant en $O(h^{2})$.
+Dans cet exemple, la résolution angulaire par défaut de 0,4 mrad ($N=132$) donne un petit résidu. Le résidu est un maximum sur tous les $\mathbf q$ ; il ne décroît donc pas de façon parfaitement régulière. Un petit résidu ne montre pas à lui seul que la base de faisceaux, l'échantillonnage des bords du détecteur ou le modèle TDS conviennent ; vérifiez-les séparément.
 
 ---
 
@@ -101,9 +126,9 @@ Pour une plage angulaire de détecteur $\theta_1\leq\theta\leq\theta_2$, le fact
 $$f'_{\kappa}(\mathbf g;\theta_1,\theta_2)=
 \int_{\theta_1}^{\theta_2}\sin\theta\,d\theta
 \int_0^{2\pi}
-\left|\Delta f_{e,\kappa}(\mathbf g,\theta,\phi)\right|^2\,d\phi$$
+F_{\kappa}(\mathbf g,\theta,\phi)\,d\phi$$
 
-Choisir cette plage de manière à correspondre à un détecteur BF, ADF ou HAADF évalue la contribution TDS qui entre dans ce détecteur.
+Ici, $F_{\kappa}$ est l'intégrande du facteur de diffusion d'absorption de l'[annexe A3.1](calculation.md). L'expression ne dépend que du vecteur différence $\mathbf g$ ; c'est donc l'approximation locale. Choisir cette plage de manière à correspondre à un détecteur BF, ADF ou HAADF évalue la contribution TDS qui entre dans ce détecteur.
 
 L'intensité TDS du STEM est l'intégrale sur l'épaisseur de l'absorption sélectionnée par le détecteur :
 
@@ -115,7 +140,7 @@ où $\widehat W_{\mathrm{det}}$ représente la TDS sélectionnée par le détect
 
 ---
 
-## Absorption locale et non locale
+## Absorption locale et non locale {#local-nonlocal}
 
 Le potentiel d'absorption peut être traité de deux manières principales.
 
@@ -126,7 +151,7 @@ Le potentiel d'absorption peut être traité de deux manières principales.
 
 Dans l'approximation locale, les éléments de matrice peuvent être évalués à partir de différences de vecteurs réciproques telles que $U'_{\mathbf g-\mathbf h}$. Dans la forme non locale, chaque paire $(\mathbf g,\mathbf h)$ requiert sa propre intégration angulaire, de sorte que le coût croît rapidement avec le nombre de faisceaux.
 
-Par défaut, le signal TDS du détecteur annulaire utilise une approximation locale du noyau de détection. Dans des essais avec peu de faisceaux (32), à 30 nm et avec une convergence de 15 mrad, la moyenne de l'image s'écartait d'un calcul avec le noyau non local complet de −7 à −11 % pour Si et Au à 200 kV et de +38 % pour Au à 20 kV. La référence n'était pas convergée selon les directions du faisceau ; ces chiffres n'indiquent donc que le signe et l'ordre de grandeur. Tenez-en compte lorsque vous utilisez des intensités HAADF absolues.
+Le potentiel d'absorption décrit l'atténuation de l'onde élastique, et le noyau du détecteur la part d'intensité diffuse qui entre dans un détecteur donné. Matrice commune utilise un potentiel d'absorption local pour l'onde élastique et, par défaut, un noyau de détecteur qui conserve les impulsions individuelles des deux ondes qui interfèrent. Par direction utilise par défaut l'approximation locale pour les deux. Aucune des deux méthodes ne calcule la diffraction des électrons après la diffusion diffuse ; voir la [comparaison avec les phonons gelés](../../9-hrtem-stem-simulator/2-stem-simulation.md#method-accuracy).
 
 ---
 
@@ -141,7 +166,7 @@ Dans ReciPro, le STEM se comprend le plus simplement ainsi : on part de la même
 ## Paramètres pratiques
 
 - **Angle du détecteur** : BF / ABF / ADF / HAADF sont des définitions de $D(\mathbf Q)$ et $f'_{\kappa}(\mathbf g;\theta_1,\theta_2)$.
-- **Nombre de faisceaux** : Les composantes haute fréquence de l'image et la canalisation (channeling) sont sensibles au nombre de faisceaux inclus.
+- **Nombre de faisceaux** : Les composantes haute fréquence de l'image et la canalisation (channeling) sont sensibles au nombre de faisceaux inclus (**Ondes** pour Par direction, **Limite de diffusion élastique** et **Couches HOLZ** pour Matrice commune).
 - **Pas d'épaisseur** : Si une intégration numérique par tranches est utilisée, vérifiez la variation lorsque l'épaisseur de tranche est divisée par deux.
 - **Résolution angulaire** : Fixe la grille de directions $N$ de la sonde (voir [Échantillonnage angulaire de la sonde](#angular-sampling)). Le coût croît comme $N^{2}$, ce qui en fait le principal levier sur le temps de calcul.
 - **Modèle TDS** : Pour le contraste en $Z$ HAADF, le terme TDS est aussi important que le terme élastique.

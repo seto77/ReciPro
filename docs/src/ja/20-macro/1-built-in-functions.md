@@ -341,9 +341,12 @@ ReciPro.StructureViewer.Export3DModel('D:/print/NaCl_edges.stl', maxSizeInMM=60,
 | `#.ImageSize(width, height)` | 画像サイズを設定 (pixel) |
 | `#.ImageResolution` | 画像解像度 (nm/pixel) |
 | `STEM.AngularResolution` | 収束ビームの角度分解能 (mrad) |
-| `STEM.SliceThickness` | TDS計算用のスライス厚さ (nm) |
-| `STEM.HolzBothSides` | ビームの基底に、0 層の両側の高次ラウエ帯 (HOLZ) を入れる (true/false、既定は true)。候補のビームを g → −g で閉じ、g と −g の組ごとに、見積もった重要度の和で順位をつけて、ほぼ指定の数になるように各ラウエ層の本数を決める。同じ本数でも、計算の時間は片側の基底より長くなることがある。false は片側の基底 (主にエワルド球の側) で、ビームの数を増やしても TDS が数 % 小さく出る。保存しない |
-| `STEM.TdsKernel` | 実験的。TDS の計算の検出器の核: `"local"` (局所、既定) または `"midpoint"` (中点・非局所。検出器の環を各ビームの組の平均の運動量だけずらし、深い層での散漫な電子の生成を物理に近づける。時間は局所とほぼ同じ。生成の後の散漫な電子の再分配は扱わないので、40–85 mrad あたりの出口の像は frozen-phonon の参照から離れることがある)。保存しない |
+| `STEM.SliceThickness` | TDS計算用のスライス厚さ (nm)。入射方向別だけで使う |
+| `STEM.Method` | 計算方法: `"auto"` (既定。使えれば `"shared_matrix"`、使えなければ `"per_direction"`)、`"shared_matrix"` (行列共有)、`"per_direction"` (入射方向別)。[計算方法](../9-hrtem-stem-simulator/2-stem-simulation.md#calculation-methods)を参照。設定すると、その方法で使えない `TdsKernel` と `HolzBothSides` が既定に戻る (`"auto"` ではいつも) ので、先に設定する |
+| `STEM.HolzLayers` | 行列共有で、0 次のラウエ帯の両側に入れる高次ラウエ帯の層の数 (0〜3)。−1 (既定) は自動 |
+| `STEM.ElasticLimit` | 行列共有の弾性散乱角の上限 (mrad)。収束半角から 523 まで。0 (既定) は自動 |
+| `STEM.HolzBothSides` | 入射方向別だけで使う。ビームの基底に、0 層の両側の高次ラウエ帯 (HOLZ) を入れる (true/false、既定は true)。候補のビームを g → −g で閉じ、g と −g の組ごとに、見積もった重要度の和で順位をつけて、ほぼ指定の数になるように各ラウエ層の本数を決める。同じ本数でも、計算の時間は片側の基底より長くなることがある。false は片側の基底 (主にエワルド球の側) で、試験では、ビームの数を増やしても TDS が数 % 小さく出た。保存しない |
+| `STEM.TdsKernel` | TDS の計算の検出器の核: `"default"` (行列共有では `"momentum"`、入射方向別では `"local"`)、`"momentum"` (行列共有だけ。干渉する 2 つの波の運動量を別々に扱う)、`"local"` (局所近似。角度の狭い明視野では散漫な強度が負になることがある)、`"midpoint"` (入射方向別だけ、実験的。検出器の環を各ビームの組の平均の運動量だけずらす)。保存しない |
 | `STEM.Threads` | STEM の計算で使う並列の本数の上限 (0 = 全 CPU、既定は 0)。正の値で並列を抑える (ほかの重い計算と同時に走らせるときなど)。時間は延びるが、像は変わらない (丸め誤差の範囲)。保存しない |
 | `HRTEM.Mode_LinearImage()` | 線形像（準コヒーレント）モデルを使用 |
 | `HRTEM.Mode_TCC()` | TCC（透過交差係数）モデルを使用 |
@@ -373,9 +376,9 @@ ReciPro.StructureViewer.Export3DModel('D:/print/NaCl_edges.stl', maxSizeInMM=60,
 | `STEM.DisplayTDS()` | TDS（非弾性）のみ表示 |
 | `STEM.EdxEnabled` | STEM の計算で EDX の像も計算するか (取得・設定) |
 | `STEM.GetImageValues(thicknessIndex, defocusIndex)` | 最後の計算の、表示中の STEM 信号（Both・Elastic・TDS・選んでいる EDX マップ）の生の値を、表示の正規化とぼかしの前の値で、行ごと（幅 × 高さ）のリストで返す。Both・Elastic・TDS は検出器に届く入射電子の割合。`thicknessIndex`・`defocusIndex`（0 から）はシリーズ画像の順。1 枚の画像では省略する |
-| `STEM.BasisSummary()` | 最後の STEM の計算 (`STEM.GetImageValues` が読む像) で使ったビームの基底の要約を返す: ビームの数 (と要求した数)・晶帯軸と入射からのずれの角・ラウエ帯の層 l ごとのビームの数と面内の範囲・中心が検出器の環に入る弾性のビームの数・検出器の中の最も低い HOLZ の環とその帯のビームが基底に入る数・使ったオプション |
+| `STEM.BasisSummary()` | 最後の STEM の計算 (`STEM.GetImageValues` が読む像) で使ったビームの基底の要約を返す: ビームの数 (と要求した数)・晶帯軸と入射からのずれの角・ラウエ帯の層 l ごとのビームの数と面内の範囲・中心が検出器の環に入る弾性のビームの数・検出器の中の最も低い HOLZ の環とその帯のビームが基底に入る数・使ったオプション。行列共有では、入射方向の数・解いた行列の個数と次元・弾性散乱角の上限・入れたラウエ帯・第 1 ラウエ帯の環・TDS の核 |
 | `HRTEM.GetImageValues(thicknessIndex, defocusIndex)` | 最後の HRTEM の像の生の値を、行ごと (幅 × 高さ、行 0 が上) のリストで返す。表示の規格化とぼかしの前の値で、入射を 1 とした強度。`thicknessIndex` と `defocusIndex` (0 から) は連続像の順。1 枚の像では省く。像シミュレーターで最後に計算し終えた HRTEM の像で、最後の計算が HRTEM でないか終わらなかったときは失敗する |
-| `STEM.RunInfo()`, `HRTEM.RunInfo()` | 最後の STEM または HRTEM の計算の条件を、英語の文で返す: 結晶 (構造の識別値つき)・電圧・要求したビームの数と実際の数・光学条件・厚さとデフォーカスの値・結晶の向き・散乱因子と吸収の模型・解法・模型の設定のうち既定と違うもの。その計算に使った条件で、今の画面の値ではない。最後の計算が別の種類か、終わっていないときは失敗する。 |
+| `STEM.RunInfo()`, `HRTEM.RunInfo()` | 最後の STEM または HRTEM の計算の条件を、英語の文で返す: 結晶 (構造の識別値つき)・電圧・要求したビームの数と実際の数 (行列共有では 1 つの行列に入るビームの数の最大)・光学条件・厚さとデフォーカスの値・結晶の向き・散乱因子と吸収の模型・解法・模型の設定のうち既定と違うもの。その計算に使った条件で、今の画面の値ではない。最後の計算が別の種類か、終わっていないときは失敗する。 |
 
 ### 画像の保存
 

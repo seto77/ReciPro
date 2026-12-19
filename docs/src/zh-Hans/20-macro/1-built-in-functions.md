@@ -317,9 +317,12 @@ ReciPro.StructureViewer.Export3DModel('D:/print/NaCl_edges.stl', maxSizeInMM=60,
 | `#.ImageSize(width, height)` | 设置图像尺寸（像素） |
 | `#.ImageResolution` | 图像分辨率 (nm/pixel) |
 | `STEM.AngularResolution` | 会聚束的角分辨率 (mrad) |
-| `STEM.SliceThickness` | TDS 计算的切片厚度 (nm) |
-| `STEM.HolzBothSides` | 在衍射束基组中加入零层两侧的高阶劳厄带 (HOLZ)（true/false，默认 true）。候选束在 g → −g 下闭合并对每一对（g，−g）按两束估计重要度之和排序，由此决定各劳厄层的束数，总数约为指定的数目。束数相同时，计算时间可能比单侧基组更长。false 为单侧基组（主要是埃瓦尔德球一侧），无论用多少束，TDS 强度都会相对偏低百分之几。不保存 |
-| `STEM.TdsKernel` | 实验性。TDS 计算的探测器核：`"local"`（局域，默认）或 `"midpoint"`（中点，非局域：将探测器环按每对束的平均动量平移，使深层中漫散射电子的产生更接近物理；耗时与局域核大致相同。漫散射电子产生后不再重新分配，因此 40–85 mrad 附近的出射像可能偏离冻结声子的参考）。不保存 |
+| `STEM.SliceThickness` | TDS 计算的切片厚度 (nm)；仅逐入射方向使用 |
+| `STEM.Method` | 计算方法：`"auto"`（默认；可用时为 `"shared_matrix"`，否则为 `"per_direction"`）、`"shared_matrix"`（共享矩阵）或 `"per_direction"`（逐入射方向）。参见[计算方法](../9-hrtem-stem-simulator/2-stem-simulation.md#calculation-methods)。请最先设置：当该方法不能使用 `TdsKernel` 和 `HolzBothSides` 的当前值时，会将其恢复为默认值（`"auto"` 时总是恢复） |
+| `STEM.HolzLayers` | 共享矩阵：在零阶劳厄带两侧各纳入的高阶劳厄带的层数，0–3；−1（默认）为自动选择 |
+| `STEM.ElasticLimit` | 共享矩阵：最大弹性散射角（mrad），从会聚半角到 523；0（默认）为自动选择 |
+| `STEM.HolzBothSides` | 仅逐入射方向使用。在衍射束基组中加入零层两侧的高阶劳厄带 (HOLZ)（true/false，默认 true）。候选束在 g → −g 下闭合并对每一对（g，−g）按两束估计重要度之和排序，由此决定各劳厄层的束数，总数约为指定的数目。束数相同时，计算时间可能比单侧基组更长。false 为单侧基组（主要是埃瓦尔德球一侧），在测试中，即使束数很多，TDS 强度也偏低百分之几。不保存 |
+| `STEM.TdsKernel` | TDS 计算的探测器核：`"default"`（共享矩阵时为 `"momentum"`，逐入射方向时为 `"local"`）、`"momentum"`（仅共享矩阵；分别处理两个相干波的动量）、`"local"`（局域近似；在窄明场探测器中可能给出负的漫散射强度）或 `"midpoint"`（仅逐入射方向，实验性；将探测器环按每对束的平均动量平移）。不保存 |
 | `STEM.Threads` | STEM 计算使用的线程数上限（0 = 全部逻辑处理器，默认 0）。正值限制并行计算，例如与其他繁重程序同时运行时；计算耗时变长，但像不变（在舍入误差范围内）。不保存 |
 | `HRTEM.Mode_LinearImage()` | 使用线性成像（准相干）模型 |
 | `HRTEM.Mode_TCC()` | 使用 TCC（透射交叉系数）模型 |
@@ -349,9 +352,9 @@ ReciPro.StructureViewer.Export3DModel('D:/print/NaCl_edges.stl', maxSizeInMM=60,
 | `STEM.DisplayTDS()` | 仅显示 TDS（非弹性）分量 |
 | `STEM.EdxEnabled` | 获取/设置 STEM 计算是否同时计算 EDX 图 |
 | `STEM.GetImageValues(thicknessIndex, defocusIndex)` | 以列表形式按行（宽 × 高）返回最近一次计算中当前显示的 STEM 信号（Both、Elastic、TDS 或所选 EDX 图）的原始值（显示归一化与模糊之前）。Both、Elastic、TDS 为到达探测器的入射电子比例。`thicknessIndex` 与 `defocusIndex`（从 0 开始）按系列图像的顺序；单幅图像可省略 |
-| `STEM.BasisSummary()` | 返回最近一次 STEM 计算（即 `STEM.GetImageValues` 读取的像）所用衍射束基组的摘要：束数（及要求的束数）、晶带轴及其与入射束的偏离角、各劳厄带层 l 的束数及其面内范围、中心落在探测器环内的弹性束数、探测器内最低的 HOLZ 环及其环带在基组内的束数，以及所用选项 |
+| `STEM.BasisSummary()` | 返回最近一次 STEM 计算（即 `STEM.GetImageValues` 读取的像）所用衍射束基组的摘要：束数（及要求的束数）、晶带轴及其与入射束的偏离角、各劳厄带层 l 的束数及其面内范围、中心落在探测器环内的弹性束数、探测器内最低的 HOLZ 环及其环带在基组内的束数，以及所用选项。共享矩阵时：入射方向数、求解的矩阵的个数和维数、弹性散射角上限、所含的劳厄带、第一阶劳厄带的环以及 TDS 的核 |
 | `HRTEM.GetImageValues(thicknessIndex, defocusIndex)` | 以列表形式按行（宽 × 高，第 0 行在上）返回最近一次 HRTEM 像的原始值，即显示归一化和模糊之前、以入射束 = 1 的强度。`thicknessIndex` 和 `defocusIndex`（从 0 开始）按连续像的顺序；单张像时省略。这是图像模拟器中最近一次完成计算的 HRTEM 像；若最近一次计算不是 HRTEM 像或未完成，则调用失败 |
-| `STEM.RunInfo()`, `HRTEM.RunInfo()` | 以英文文本返回最后一次 STEM 或 HRTEM 计算的条件：晶体（附结构标识值）、电压、请求的束数和实际束数、光学条件、厚度和欠焦值、晶体取向、散射因子和吸收模型、求解方法，以及不同于默认值的模型设置。这些是该次计算所用的条件，而不是当前的条件；如果最后一次计算是另一种类型或未完成，则调用失败。 |
+| `STEM.RunInfo()`, `HRTEM.RunInfo()` | 以英文文本返回最后一次 STEM 或 HRTEM 计算的条件：晶体（附结构标识值）、电压、请求的束数和实际束数（共享矩阵时为一个矩阵所含束数的最大值）、光学条件、厚度和欠焦值、晶体取向、散射因子和吸收模型、求解方法，以及不同于默认值的模型设置。这些是该次计算所用的条件，而不是当前的条件；如果最后一次计算是另一种类型或未完成，则调用失败。 |
 
 ### 保存图像
 

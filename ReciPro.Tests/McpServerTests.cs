@@ -335,7 +335,7 @@ public class McpServerTests
         // jobId = (string)s.CallOk("simulate_haadf", new JsonObject // 261218Cl 変更前 (改名)
         jobId = (string)s.CallOk("simulate_stem", new JsonObject
         {
-            ["crystal_id"] = si, ["zone"] = A(1, 1, 0), ["beams"] = 40, ["angular_step_mrad"] = 2, ["field_nm"] = 0.8, ["pixel_nm"] = 0.02, ["thickness_nm"] = 5,
+            ["crystal_id"] = si, ["zone"] = A(1, 1, 0), ["method"] = "per_direction", ["beams"] = 40, ["angular_step_mrad"] = 2, ["field_nm"] = 0.8, ["pixel_nm"] = 0.02, ["thickness_nm"] = 5, // 261219Cl method
         })["job_id"];
         Assert.Equal("succeeded", (string)s.Wait(jobId, 600)["state"]);
         r = s.CallOk("job_result", new JsonObject { ["job_id"] = jobId });
@@ -355,7 +355,9 @@ public class McpServerTests
         Assert.True(row[4] > 5 * row[3], $"contrast {row[3]}-{row[4]}");
         Assert.Equal(row[7] / row[2], row[8], 1e-12);
         Assert.Equal(row[5] / row[2], row[9], 1e-12);
-        Assert.Equal("stem-261218", (string)r["summary"]!["preset"]);
+        Assert.Equal("stem-261219", (string)r["summary"]!["preset"]);
+        Assert.Equal("per_direction", (string)r["summary"]!["method"]); // 261219Cl 追加
+        Assert.DoesNotContain(r["notes"]!.AsArray(), n => (string)n!["code"] == "PER_DIRECTION_METHOD_USED"); // 自分で選んだときは知らせない
         Assert.Equal("HAADF-STEM", (string)r["summary"]!["detector_label"]);
         Assert.Equal("outside", (string)r["summary"]!["detector_relation_to_probe"]);
         Assert.Equal(0, (double)r["summary"]!["vacuum_fraction"]!);
@@ -372,7 +374,7 @@ public class McpServerTests
         // 261218Cl 追加: BF (円盤の中の検出器)。厚さ 2 点 × デフォーカス 3 点、Cc と幅。真空の基準は 0 と 1 の間、行ごとの比、npy の形 [厚さ][焦点][成分][行][列]
         jobId = (string)s.CallOk("simulate_stem", new JsonObject
         {
-            ["crystal_id"] = si, ["zone"] = A(1, 1, 0), ["beams"] = 40, ["angular_step_mrad"] = 2, ["field_nm"] = 0.8, ["pixel_nm"] = 0.04, ["detector"] = "bf",
+            ["crystal_id"] = si, ["zone"] = A(1, 1, 0), ["method"] = "per_direction", ["beams"] = 40, ["angular_step_mrad"] = 2, ["field_nm"] = 0.8, ["pixel_nm"] = 0.04, ["detector"] = "bf", // 261219Cl method
             ["thickness_nm"] = Range(5, 10, 5), ["defocus_nm"] = Range(-4, 4, 4), ["cc_mm"] = 1.4, ["energy_spread_ev"] = 0.8,
         })["job_id"];
         Assert.Equal("succeeded", (string)s.Wait(jobId, 600)["state"]);
@@ -403,7 +405,7 @@ public class McpServerTests
             Assert.Contains(line, mcr);
 
         // 261218Cl 追加 (codex2 a3 §B-2): 収束 20 mrad の ABF (12〜24 mrad) は円錐の縁をまたぐ → 見出しは角度、注記
-        var straddle = s.CallOk("simulate_stem", new JsonObject { ["crystal_id"] = si, ["detector"] = "abf", ["convergence_mrad"] = 20, ["angular_step_mrad"] = 2, ["beams"] = 20, ["field_nm"] = 0.4, ["pixel_nm"] = 0.04 });
+        var straddle = s.CallOk("simulate_stem", new JsonObject { ["crystal_id"] = si, ["method"] = "per_direction", ["detector"] = "abf", ["convergence_mrad"] = 20, ["angular_step_mrad"] = 2, ["beams"] = 20, ["field_nm"] = 0.4, ["pixel_nm"] = 0.04 });
         Assert.Equal("STEM (12–24 mrad)", (string)straddle["detector"]);
         Assert.Equal("succeeded", (string)s.Wait((string)straddle["job_id"], 600)["state"]);
         r = s.CallOk("job_result", new JsonObject { ["job_id"] = (string)straddle["job_id"] });
@@ -411,6 +413,39 @@ public class McpServerTests
         Assert.Contains(r["notes"]!.AsArray(), n => (string)n!["code"] == "DETECTOR_GEOMETRY" && ((string)n["message"]).Contains("straddles"));
         // 261218Cl 追加 (codex2 a5 §2-2): 刻み 2 mrad (21 分割、周期の箱 1.19 nm) に対し 20 nm での探針の広がり 0.8 nm → R 1.49 < 1.5 で「粗すぎる可能性が高い」
         Assert.Contains(r["notes"]!.AsArray(), n => (string)n!["code"] == "ANGULAR_SAMPLING_FOR_THICKNESS" && ((string)n["message"]).Contains("likely too coarse"));
+
+        // 261219Cl 追加: 計算の方法の既定 (auto) は、晶帯軸に平行な入射では行列共有の方法。基底は弾性の角で決まり、beams は使わない (注記)。要約・manifest・show_result のマクロに方法が残る
+        jobId = (string)s.CallOk("simulate_stem", new JsonObject
+        {
+            ["crystal_id"] = si, ["zone"] = A(1, 1, 0), ["beams"] = 40, ["angular_step_mrad"] = 3, ["field_nm"] = 0.8, ["pixel_nm"] = 0.04, ["detector_mrad"] = A(0, 100), ["thickness_nm"] = Range(5, 10, 5),
+        })["job_id"];
+        Assert.Equal("succeeded", (string)s.Wait(jobId, 600)["state"]);
+        r = s.CallOk("job_result", new JsonObject { ["job_id"] = jobId });
+        var cosetSum = r["summary"]!;
+        Assert.Equal("shared_matrix", (string)cosetSum["method"]);
+        Assert.Null(cosetSum["method_reason"]);
+        Assert.Null(cosetSum["beams_requested"]);
+        Assert.InRange((double)cosetSum["elastic_limit_mrad"]!, 75, 76); // asin(30 nm⁻¹ · 2.508 pm)
+        Assert.InRange((double)cosetSum["angular_step_mrad_used"]!, 1, 3);
+        Assert.InRange((double)cosetSum["total_mean_last"]!, 0.97, 1.0); // 100 mrad までの検出器にほぼ全部の電子が入る (外は高角の TDS)
+        Assert.Contains("shared-matrix method", (string)cosetSum["text"]);
+        Assert.Null(cosetSum["reference_quality"]!["elastic_hermitian_max"]); // 測っていない値は null
+        string[] codes = [.. r["notes"]!.AsArray().Select(n => (string)n!["code"])];
+        Assert.Contains("BEAMS_NOT_USED", codes);
+        Assert.Contains("ELASTIC_ANGLE_LIMIT", codes);
+        Assert.Contains("LOW_ANGLE_TDS", codes);
+        Assert.Equal(0, (int)cosetSum["holz_layers"]!); // 層の数の自動: 室温の Si は投影ポテンシャル
+        Assert.Contains("PROJECTED_POTENTIAL", codes);
+        Assert.DoesNotContain("FOLZ_NOT_INCLUDED", codes);
+        Assert.DoesNotContain("LOW_ANGLE_BEAM_CONVERGENCE", codes);
+        Assert.DoesNotContain("ANGULAR_SAMPLING_FOR_THICKNESS", codes);
+        s.CallOk("show_result", new JsonObject { ["job_id"] = jobId });
+        mcr = File.ReadAllText(Directory.GetFiles((string)r["result_directory"], "show_*.mcr").Single());
+        foreach (var line in new[] { "s.Method = 'shared_matrix'", "_set(s, 'HolzLayers', 0)", "_set(s, 'ElasticLimit', 75.", "s.Method = 'auto'", "s.TdsKernel = 'default'" })
+            Assert.Contains(line, mcr);
+        foreach (var line in new[] { "HolzBothSides", "NumberOfDiffractedWaves", "SliceThickness", "'momentum'" }) Assert.DoesNotContain(line, mcr); // 行列共有の方法が使わない設定は書かない
+        // 値の誤りと、使えない方法の指定は、仕事を始める前に断る
+        Assert.Equal("INVALID_ARGUMENT", (string)s.Call("simulate_stem", new JsonObject { ["crystal_id"] = si, ["elastic_limit_mrad"] = 20 })["structuredContent"]!["error"]!["code"]);
 
         // 261218Cl 追加: 検出器の名前と角度は片方だけ。名前が無い値は断る
         Assert.Equal("INVALID_ARGUMENT", (string)s.Call("simulate_stem", new JsonObject { ["crystal_id"] = si, ["detector"] = "bf", ["detector_mrad"] = A(0, 5) })["structuredContent"]!["error"]!["code"]);
@@ -427,7 +462,7 @@ public class McpServerTests
         Assert.Equal("MISSING_ADP", (string)e["structuredContent"]!["error"]!["code"]);
         jobId = (string)s.CallOk("simulate_stem", new JsonObject
         {
-            ["crystal_id"] = halite, ["beams"] = 20, ["angular_step_mrad"] = 2.5, ["field_nm"] = 0.56, ["pixel_nm"] = 0.04, ["detector"] = "bf", ["thickness_nm"] = 5,
+            ["crystal_id"] = halite, ["holz_layers"] = 0, ["angular_step_mrad"] = 2.5, ["field_nm"] = 0.56, ["pixel_nm"] = 0.04, ["detector"] = "bf", ["thickness_nm"] = 5,
         })["job_id"];
         Assert.Equal("succeeded", (string)s.Wait(jobId, 600)["state"]);
         r = s.CallOk("job_result", new JsonObject { ["job_id"] = jobId });
@@ -589,7 +624,7 @@ public class McpServerTests
 
         // 261218Cl 追加 (codex2 a6 §2-2 A): 刻みの注記は電圧・厚さ・収束角・刻みだけから → by_origin でも原文を返す
         Policy(null);
-        var stemJob = (string)s.CallOk("simulate_stem", new JsonObject { ["crystal_id"] = id, ["detector"] = "abf", ["convergence_mrad"] = 20, ["angular_step_mrad"] = 2, ["beams"] = 20, ["field_nm"] = 0.4, ["pixel_nm"] = 0.04 })["job_id"];
+        var stemJob = (string)s.CallOk("simulate_stem", new JsonObject { ["crystal_id"] = id, ["method"] = "per_direction", ["detector"] = "abf", ["convergence_mrad"] = 20, ["angular_step_mrad"] = 2, ["beams"] = 20, ["field_nm"] = 0.4, ["pixel_nm"] = 0.04 })["job_id"];
         Assert.Equal("succeeded", (string)s.Wait(stemJob, 600)["state"]);
         var stemRes = s.Call("job_result", new JsonObject { ["job_id"] = stemJob })["structuredContent"]!;
         Assert.Contains(stemRes["notes"]!.AsArray(), n => (string)n!["code"] == "ANGULAR_SAMPLING_FOR_THICKNESS" && ((string)n["message"]).Contains("likely too coarse"));

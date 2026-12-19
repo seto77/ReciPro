@@ -298,6 +298,7 @@ internal static class McpJobs
         // 261218Cl 追加 (codex2 a3 §F-4): simulate_stem の計算の条件 (入力と、入力から決まる値。static_lattice は ADP_MISSING と同じ事実)
         "detector", "detector_label", "detector_relation_to_probe", "defocus_nm", "defocus_points", "cs_mm", "cc_mm", "energy_spread_ev_fwhm", "chromatic_delta_nm",
         "source_fwhm_nm", "static_lattice", "representative",
+        "method", "holz_layers", // 261219Cl 追加: STEM の計算の方法。angular_step_mrad_used は逆格子の間隔の整数分の 1、elastic_limit_mrad の自動は環の角によるので返さない
     ];
 
     /// <summary>261211Cl 追加 (codex2 査読 r_import): strict の私有の結果で返す要約の欄 (ID と経過の秒だけ)</summary>

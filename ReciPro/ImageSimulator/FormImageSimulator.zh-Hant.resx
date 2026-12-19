@@ -498,13 +498,15 @@ TDS（thermal diffuse scattering,
     <value>計算 TDS（thermal diffuse scattering,
 熱漫散射、非彈性）電子強度時所用的
 切片厚度 (nm)。數值越小精度越高，
-但會使計算變慢。</value>
+但會使計算變慢。
+僅用於「逐入射方向」；「共用矩陣」對深度做解析積分。</value>
   </data>
   <data name="numericBoxSTEM_SliceThicknessForInelastic.ToolTip1" xml:space="preserve">
     <value>計算 TDS（thermal diffuse scattering,
 熱散漫散射、非彈性）電子強度時所用的
 切片厚度 (nm)。數值越小精度越高，
-但會使計算變慢。</value>
+但會使計算變慢。
+僅用於「逐入射方向」；「共用矩陣」對深度做解析積分。</value>
   </data>
   <data name="radioButtonModeQuasiCoherent.ToolTip" xml:space="preserve">
     <value>線性影像模型，計算成本低。
@@ -530,12 +532,14 @@ TDS（thermal diffuse scattering,
   <data name="numericBoxNumOfBlochWave.ToolTip" xml:space="preserve">
     <value>Bethe 法所請求的布洛赫波數目。
 數值越大計算越慢，精度一般越高；個別數值可能隨數目增減而升降。
-預設值用於快速檢視。HAADF 像的參考（200 kV、會聚半角 25 mrad、80～200 mrad、晶帶軸）：像平均值的誤差在 80 個束時為 Si [001] 4 %、SrTiO₃ [001] 22 %，300 個束時為 2 % 與 4 %，600 個束時均為 1 %。晶胞較大的晶體可能需要 1000 個以上。</value>
+預設值用於快速檢視。HAADF 像的參考（200 kV、會聚半角 25 mrad、80～200 mrad、晶帶軸）：像平均值的誤差在 80 個束時為 Si [001] 4 %、SrTiO₃ [001] 22 %，300 個束時為 2 % 與 4 %，600 個束時均為 1 %。晶胞較大的晶體可能需要 1000 個以上。
+對於 STEM 像，只有「逐入射方向」使用此數目；「共用矩陣」的繞射束由彈性散射角上限決定。</value>
   </data>
   <data name="numericBoxNumOfBlochWave.ToolTip1" xml:space="preserve">
     <value>Bethe 法所請求的布洛赫波數目。
 數值越大計算越慢，精度一般越高；個別數值可能隨數目增減而升降。
-預設值用於快速檢視。HAADF 像的參考（200 kV、會聚半角 25 mrad、80～200 mrad、晶帶軸）：像平均值的誤差在 80 個束時為 Si [001] 4 %、SrTiO₃ [001] 22 %，300 個束時為 2 % 與 4 %，600 個束時均為 1 %。晶胞較大的晶體可能需要 1000 個以上。</value>
+預設值用於快速檢視。HAADF 像的參考（200 kV、會聚半角 25 mrad、80～200 mrad、晶帶軸）：像平均值的誤差在 80 個束時為 Si [001] 4 %、SrTiO₃ [001] 22 %，300 個束時為 2 % 與 4 %，600 個束時均為 1 %。晶胞較大的晶體可能需要 1000 個以上。
+對於 STEM 像，只有「逐入射方向」使用此數目；「共用矩陣」的繞射束由彈性散射角上限決定。</value>
   </data>
   <data name="numericBoxSTEM_DetectorOuterAngle.ToolTip" xml:space="preserve">
     <value>環狀 STEM 偵測器的外側收集半角 (mrad)；
@@ -971,5 +975,77 @@ sin(theta)/lambda (nm^-1) 表示；
   </data>
   <data name="shortcutHint08ToolStripMenuItem.Text" xml:space="preserve">
     <value>移動滑鼠 (不按鍵) : 讀取游標處的位置 (pm) 與像素值</value>
+  </data>
+  <data name="labelStemMethod.Text" xml:space="preserve">
+    <value>計算方法</value>
+  </data>
+  <data name="labelStemHolzLayers.Text" xml:space="preserve">
+    <value>HOLZ 層數</value>
+  </data>
+  <data name="comboBoxStemHolzLayers.Items" xml:space="preserve">
+    <value>自動</value>
+  </data>
+  <data name="labelStemHolzLayers.ToolTip" xml:space="preserve">
+    <value>在零階勞厄帶兩側各計入的高階勞厄帶（HOLZ）層數。僅用於「共用矩陣」。
+自動：估算的第一階勞厄帶環的熱衰減較弱時計入到第一階勞厄帶，否則不計入。無法計入該帶時使用投影位能。
+0：投影位能，最快。在 B = 0.5 Å² 的測試中，與 1 相比，明場到低角像的差約在 1 % 以內，高角像（80～250 mrad）偏高 0～5 %。
+1：到第一階勞厄帶，需要數倍時間。2、3：用於檢查。</value>
+  </data>
+  <data name="comboBoxStemHolzLayers.ToolTip" xml:space="preserve">
+    <value>在零階勞厄帶兩側各計入的高階勞厄帶（HOLZ）層數。僅用於「共用矩陣」。
+自動：估算的第一階勞厄帶環的熱衰減較弱時計入到第一階勞厄帶，否則不計入。無法計入該帶時使用投影位能。
+0：投影位能，最快。在 B = 0.5 Å² 的測試中，與 1 相比，明場到低角像的差約在 1 % 以內，高角像（80～250 mrad）偏高 0～5 %。
+1：到第一階勞厄帶，需要數倍時間。2、3：用於檢查。</value>
+  </data>
+  <data name="comboBoxStemMethod.Items" xml:space="preserve">
+    <value>自動</value>
+  </data>
+  <data name="comboBoxStemMethod.Items1" xml:space="preserve">
+    <value>共用矩陣</value>
+  </data>
+  <data name="comboBoxStemMethod.Items2" xml:space="preserve">
+    <value>逐入射方向</value>
+  </data>
+  <data name="labelStemMethod.ToolTip" xml:space="preserve">
+    <value>STEM 像的計算方法。
+自動：能使用「共用矩陣」時（入射束沿低指數晶帶軸、原子位移參數為各向同性）使用它，否則使用「逐入射方向」。下面一行顯示目前條件下將使用哪種方法。
+共用矩陣：橫向波向量相差一個倒易點陣向量的入射波用同一個矩陣一起求解，因此入射方向之間不做內插。計入哪些繞射束由彈性散射角上限決定。
+逐入射方向：對每個入射方向用上面設定的繞射波數求解一個矩陣，並對成像所需的振幅進行內插。用於傾斜入射、各向異性原子位移參數和 STEM-EDX，或與以前的版本比較。</value>
+  </data>
+  <data name="comboBoxStemMethod.ToolTip" xml:space="preserve">
+    <value>STEM 像的計算方法。
+自動：能使用「共用矩陣」時（入射束沿低指數晶帶軸、原子位移參數為各向同性）使用它，否則使用「逐入射方向」。下面一行顯示目前條件下將使用哪種方法。
+共用矩陣：橫向波向量相差一個倒易點陣向量的入射波用同一個矩陣一起求解，因此入射方向之間不做內插。計入哪些繞射束由彈性散射角上限決定。
+逐入射方向：對每個入射方向用上面設定的繞射波數求解一個矩陣，並對成像所需的振幅進行內插。用於傾斜入射、各向異性原子位移參數和 STEM-EDX，或與以前的版本比較。</value>
+  </data>
+  <data name="labelStemForecast.ToolTip" xml:space="preserve">
+    <value>STEM 像的計算方法。
+自動：能使用「共用矩陣」時（入射束沿低指數晶帶軸、原子位移參數為各向同性）使用它，否則使用「逐入射方向」。下面一行顯示目前條件下將使用哪種方法。
+共用矩陣：橫向波向量相差一個倒易點陣向量的入射波用同一個矩陣一起求解，因此入射方向之間不做內插。計入哪些繞射束由彈性散射角上限決定。
+逐入射方向：對每個入射方向用上面設定的繞射波數求解一個矩陣，並對成像所需的振幅進行內插。用於傾斜入射、各向異性原子位移參數和 STEM-EDX，或與以前的版本比較。</value>
+  </data>
+  <data name="numericBoxStemElasticLimit.HeaderText" xml:space="preserve">
+    <value>彈性散射角上限</value>
+  </data>
+  <data name="checkBoxStemElasticLimitAuto.Text" xml:space="preserve">
+    <value>自動</value>
+  </data>
+  <data name="numericBoxStemElasticLimit.ToolTip" xml:space="preserve">
+    <value>計算中計入的彈性散射角上限。僅用於「共用矩陣」。與偵測器的外角是不同的設定。
+其作用相當於「逐入射方向」中的繞射波數：角度越大，每個矩陣包含的束越多。矩陣的維數按角度的平方增加，計算時間約按六次方增加。
+自動：200 kV、會聚半角 25 mrad 時約為 75 mrad（橫向波數不小於 30 nm⁻¹，且至少超出會聚圓邊緣 20 nm⁻¹）；需要計入 HOLZ 環時會更大。
+超出該角度的彈性散射不在像中。熱漫散射在整個偵測器範圍內計算。</value>
+  </data>
+  <data name="checkBoxStemElasticLimitAuto.ToolTip" xml:space="preserve">
+    <value>計算中計入的彈性散射角上限。僅用於「共用矩陣」。與偵測器的外角是不同的設定。
+其作用相當於「逐入射方向」中的繞射波數：角度越大，每個矩陣包含的束越多。矩陣的維數按角度的平方增加，計算時間約按六次方增加。
+自動：200 kV、會聚半角 25 mrad 時約為 75 mrad（橫向波數不小於 30 nm⁻¹，且至少超出會聚圓邊緣 20 nm⁻¹）；需要計入 HOLZ 環時會更大。
+超出該角度的彈性散射不在像中。熱漫散射在整個偵測器範圍內計算。</value>
+  </data>
+  <data name="numericBoxStemElasticLimit.ToolTip1" xml:space="preserve">
+    <value>計算中計入的彈性散射角上限。僅用於「共用矩陣」。與偵測器的外角是不同的設定。
+其作用相當於「逐入射方向」中的繞射波數：角度越大，每個矩陣包含的束越多。矩陣的維數按角度的平方增加，計算時間約按六次方增加。
+自動：200 kV、會聚半角 25 mrad 時約為 75 mrad（橫向波數不小於 30 nm⁻¹，且至少超出會聚圓邊緣 20 nm⁻¹）；需要計入 HOLZ 環時會更大。
+超出該角度的彈性散射不在像中。熱漫散射在整個偵測器範圍內計算。</value>
   </data>
 </root>

@@ -62,6 +62,7 @@ internal static class ReciProMcp
     // static readonly string[] plainNoteCodes = ["NO_SCHERZER_DEFOCUS", "ZONE_CONVERTED", "ARGUMENT_IGNORED"]; // 261218Cl 変更 (codex2 査読 a5): SAED だけが出す 2 つも共通側から移した // 261218Cl 変更前
     static readonly string[] plainNoteCodes = ["NO_SCHERZER_DEFOCUS", "ZONE_CONVERTED", "ARGUMENT_IGNORED",
         "DETECTOR_GEOMETRY", "STATIC_LATTICE", "CHROMATIC_INCOMPLETE", "LOW_ANGLE_TDS", "DETECTOR_UNDERSAMPLED",
+        "BEAMS_NOT_USED", "SHARED_MATRIX_OPTIONS_NOT_USED", "PROJECTED_POTENTIAL", // 261219Cl 追加: 計算の方法の注記 (決まった文だけ。PER_DIRECTION_METHOD_USED の理由・FOLZ_NOT_INCLUDED の角・ELASTIC_ANGLE_LIMIT の自動の角は結晶の中身によるので入れない)
         "ANGULAR_SAMPLING_FOR_THICKNESS", "LOW_ANGLE_BEAM_CONVERGENCE"]; // 261219Cl LOW_ANGLE_BEAM_CONVERGENCE (入力の条件だけの一般の注意、codex2 a7 §6-2) も。 // 261218Cl 変更: simulate_stem の注記 (渡された条件と、ADP_MISSING と同じ事実だけを書く)。ANGULAR_SAMPLING_FOR_THICKNESS は電圧・厚さ・収束角・刻みだけから (codex2 a6 §2-2 A)
 
     /// <summary>261218Cl 移動: by_origin で定型の文に替える ReciPro 固有の注記 (旧 InputImport.genericNotes の一部。共通の符号は Disclosure)</summary>
@@ -73,6 +74,12 @@ internal static class ReciProMcp
             "絞りを通るビームが画素の 2 倍より細かい格子縞を作りうるため、違う周期で写ることがあります (折り返し)。pixel_nm を小さくしてください。"),
         ["NEGATIVE_PIXELS_CLAMPED"] = ("Large negative intensities appeared in the elastic or TDS part and were set to 0; treat the quantitative values of that part with caution.", // 261218Cl 追加 (simulate_stem。値は像から出るので定型の文に。codex2 a3 §G-6 の文)
             "弾性か TDS の部分に大きな負の強度が現れ、0 にしました。その部分の定量値には注意が必要です。"),
+        ["ELASTIC_ANGLE_LIMIT"] = ("Part or all of the detector lies beyond the elastic scattering limit of the calculation; elastic scattering there is omitted, so tds_fraction is not evidence of how much of the real signal is diffuse. Raise elastic_limit_mrad to include it.", // 261219Cl 追加
+            "検出器の一部か全部が、弾性散乱の計算上限の外にあります。そこに入る弾性散乱は省かれているので、tds_fraction は実際の信号に占める散漫散乱の割合の証拠にはなりません。含めるには elastic_limit_mrad を大きくしてください。"),
+        ["FOLZ_NOT_INCLUDED"] = ("The estimated thermal damping of the first-order Laue zone ring is weak, but the ring is not included, so bright-field intensities of thick specimens can be several percent too high.", // 261219Cl 追加
+            "第 1 ラウエ帯の環は、見積もりでは熱振動による減衰が弱いのに、計算に入っていません。厚い試料の明視野の強度が数 % 高めに出ることがあります。"),
+        ["PER_DIRECTION_METHOD_USED"] = ("The per-direction method was used because the shared-matrix method was not available. The result depends on the number of beams and on the angular step; check the convergence for quantitative work.", // 261219Cl 追加
+            "行列共有の方法が使えないため、入射方向別の方法で計算しました。結果はビームの数と角度の刻みに左右されるので、定量的に使うときは収束を確かめてください。"),
         ["HOLZ_RING_UNDERCOVERED"] = ("Few beams of the HOLZ ring reaching the detector are in the basis; the elastic and TDS parts can both be off. Raise beams until the result stops changing.",
             "検出器に届く HOLZ の環のビームが基底にあまり入っていません。弾性と TDS の両方がずれることがあります。結果が変わらなくなるまでビームの数を増やして確かめてください。"),
     };

@@ -1919,7 +1919,7 @@ public class Macro : MacroBase
         // 261211Cl 変更 (作者の判断 12-11): 既定を両側 (規則つき = 閉じた後の総数が要求の本数) に。false で旧の片側。起動ごとに既定の true へ戻る
         // [Help("Experimental. Gets or sets whether the STEM beam basis includes the higher-order Laue zones on both sides of the zero layer. When true, the default selection is kept and every selected beam g is joined by its Friedel mate -g, so the basis has as many beams in layer -l as in layer +l (the default basis keeps mainly the Ewald-sphere side). The number of beams grows up to about twice, and the time grows faster than the number of beams (the eigenvalue problem scales as the cube of the number of beams). Not saved; resets to false when ReciPro starts (unless the environment variable RECIPRO_STEM_HOLZ_BOTHSIDES=1 is set).")] // 261211Cl 変更前
         // [Help("Gets or sets whether the STEM beam basis includes the higher-order Laue zones on both sides of the zero layer (default true). When true, the candidate beams are closed under g -> -g (every beam g is joined by its Friedel mate -g) and the smallest |g| shells are taken up to the requested number of beams, so the basis has as many beams in layer -l as in layer +l and about the same number of beams (and time) as the one-sided basis. When false, the beams are taken in |g| order in the Ewald-shell window, which keeps the HOLZ mainly on the Ewald-sphere side; this one-sided basis underestimates the thermal diffuse scattering by a few percent however many beams are used. Not saved; resets to true when ReciPro starts (unless the environment variable RECIPRO_STEM_HOLZ_BOTHSIDES=0 is set).")] // 261212Cl 変更前
-        [Help("Gets or sets whether the STEM beam basis includes the higher-order Laue zones on both sides of the zero layer (default true). When true, the candidate beams are closed under g -> -g (every beam g is joined by its Friedel mate -g) and each pair (g, -g) is ranked by the sum of the estimated importance of its two beams; the ranking fixes the number of beams in each Laue layer, up to about the requested number of beams, so the basis has as many beams in layer -l as in layer +l. For the same number of beams the calculation can take longer than with the one-sided basis. When false, the beams are taken in |g| order in the Ewald-shell window, which keeps the HOLZ mainly on the Ewald-sphere side; this one-sided basis underestimates the thermal diffuse scattering by a few percent however many beams are used. Not saved; resets to true when ReciPro starts (unless the environment variable RECIPRO_STEM_HOLZ_BOTHSIDES=0 is set).")] // 261212Cl 変更: 12-12 の既定の規則 (重要度の順) に合わせた
+        [Help("Gets or sets whether the STEM beam basis includes the higher-order Laue zones on both sides of the zero layer (default true). When true, the candidate beams are closed under g -> -g (every beam g is joined by its Friedel mate -g) and each pair (g, -g) is ranked by the sum of the estimated importance of its two beams; the ranking fixes the number of beams in each Laue layer, up to about the requested number of beams, so the basis has as many beams in layer -l as in layer +l. For the same number of beams the calculation can take longer than with the one-sided basis. When false, the beams are taken in |g| order in the Ewald-shell window, which keeps the HOLZ mainly on the Ewald-sphere side; in tests, this one-sided basis gave a thermal diffuse scattering that was a few percent too low, even with many beams. Not saved; resets to true when ReciPro starts (unless the environment variable RECIPRO_STEM_HOLZ_BOTHSIDES=0 is set).")] // 261212Cl 変更: 12-12 の既定の規則 (重要度の順) に合わせた
         public bool HolzBothSides
         {
             // get => sim.STEM_HolzBothSides ?? Environment.GetEnvironmentVariable("RECIPRO_STEM_HOLZ_BOTHSIDES") == "1"; // 261211Cl 変更前
@@ -1928,16 +1928,50 @@ public class Macro : MacroBase
         }
 
         // 261210Cl 追加 (作者の判断 (3)、12-10): TDS の検出器の核 (実験的。画面には出さない)
-        [Help("Experimental. Gets or sets the detector kernel of the TDS calculation: \"local\" (default; the kernel depends only on the momentum transfer q + g_i - g_j of each cross term, as if every beam travelled along the optical axis) or \"midpoint\" (non-local; the detector ring is shifted by the mean momentum (g_i + g_j)/2 of each beam pair). The midpoint kernel brings the generation of diffuse electrons in deep layers closer to the physics, but ReciPro does not redistribute the diffuse electrons after they are generated, so the exit image near 40-85 mrad can move away from a frozen-phonon reference. The time is about the same as with the local kernel. Not saved; resets to \"local\" when ReciPro starts (unless the environment variable RECIPRO_STEM_TDS_NONLOCAL=1 is set).", "string kernel")]
+// [Help("Experimental. Gets or sets the detector kernel of the TDS calculation: \"local\" (default; the kernel depends only on the momentum transfer q + g_i - g_j of each cross term, as if every beam travelled along the optical axis) or \"midpoint\" (non-local; the detector ring is shifted by the mean momentum (g_i + g_j)/2 of each beam pair). The midpoint kernel brings the generation of diffuse electrons in deep layers closer to the physics, but ReciPro does not redistribute the diffuse electrons after they are generated, so the exit image near 40-85 mrad can move away from a frozen-phonon reference. The time is about the same as with the local kernel. Not saved; resets to \"local\" when ReciPro starts (unless the environment variable RECIPRO_STEM_TDS_NONLOCAL=1 is set).", "string kernel")] // 261219Cl 変更前
+        [Help("Gets or sets the detector kernel of the TDS calculation: \"default\" (\"momentum\" with the shared-matrix method, \"local\" with the per-direction method), \"momentum\" (shared-matrix method only; uses the individual momenta of the two interfering waves, for atoms that vibrate independently; when set explicitly, the calculation stops if the shared-matrix method cannot be used), \"local\" (the kernel depends only on the momentum transfer between the two interfering waves, as if every beam travelled along the optical axis; it can give negative diffuse intensity in a narrow bright-field detector) or \"midpoint\" (per-direction method only, experimental; the detector ring is shifted by the mean momentum of each beam pair). Not saved; resets to \"default\" when ReciPro starts.", "string kernel")]
         public string TdsKernel
         {
-            get => (sim.STEM_TdsKernel ?? (Environment.GetEnvironmentVariable("RECIPRO_STEM_TDS_NONLOCAL") == "1" ? StemTdsKernel.Midpoint : StemTdsKernel.Local)) == StemTdsKernel.Midpoint ? "midpoint" : "local";
+            // get => (sim.STEM_TdsKernel ?? (Environment.GetEnvironmentVariable("RECIPRO_STEM_TDS_NONLOCAL") == "1" ? StemTdsKernel.Midpoint : StemTdsKernel.Local)) == StemTdsKernel.Midpoint ? "midpoint" : "local"; // 261219Cl 変更前
+            get => sim.STEM_TdsKernel?.ToString().ToLowerInvariant() ?? "default"; // 261219Cl 変更: 既定の核は計算の方法で違う
             set => sim.STEM_TdsKernel = value?.Trim().ToLowerInvariant() switch
             {
                 "local" => StemTdsKernel.Local,
                 "midpoint" => StemTdsKernel.Midpoint,
-                _ => throw new ArgumentException("TdsKernel must be \"local\" or \"midpoint\".")
+                "momentum" => StemTdsKernel.Momentum, // 261219Cl 追加
+                "default" or "" or null => null, // 261219Cl 追加
+                // _ => throw new ArgumentException("TdsKernel must be \"local\" or \"midpoint\".") // 261219Cl 変更前
+                _ => throw new ArgumentException("TdsKernel must be \"default\", \"local\", \"midpoint\" or \"momentum\".")
             };
+        }
+
+        // 261219Cl 追加: 計算の方法と、行列共有の方法の基底
+        [Help("Gets or sets the calculation method of STEM: \"auto\" (default; \"shared_matrix\" when it applies, otherwise \"per_direction\"), \"shared_matrix\" (incident waves whose transverse wavevectors differ by a reciprocal-lattice vector are solved together with one matrix, so nothing is interpolated between incident directions; the incident beam must be parallel to a zone axis; the basis is set by ElasticLimit and HolzLayers) or \"per_direction\" (one matrix per incident direction with NumberOfDiffractedWaves beams, and interpolation of the amplitudes between directions; required for STEM-EDX and anisotropic displacement parameters). Setting it also returns TdsKernel and HolzBothSides to their defaults when the method cannot use them (always with \"auto\"), so set Method first. RunInfo tells which method the last calculation used, and why when \"auto\" could not use \"shared_matrix\".", "string method")]
+        public string Method
+        {
+            get => sim.STEM_Method switch { StemMethod.Coset => "shared_matrix", StemMethod.Conventional => "per_direction", _ => "auto" };
+            set => sim.STEM_Method = value?.Trim().ToLowerInvariant() switch
+            {
+                "auto" => StemMethod.Auto,
+                "shared_matrix" => StemMethod.Coset,
+                "per_direction" => StemMethod.Conventional,
+                _ => throw new ArgumentException("Method must be \"auto\", \"shared_matrix\" or \"per_direction\".")
+            };
+        }
+
+        [Help("Gets or sets the highest order of Laue zones in the shared-matrix method, 0 to 3. -1 (default) chooses automatically: 1 when the estimated thermal damping of the first-order Laue zone ring is weak and the matrices do not become too large, otherwise 0. 0 uses the projected potential and is several times faster than 1.")]
+        public int HolzLayers
+        {
+            get => sim.STEM_HolzLayers;
+            set => sim.STEM_HolzLayers = value is >= -1 and <= 3 ? value : throw new ArgumentException("HolzLayers must be -1 (automatic) or between 0 and 3.");
+        }
+
+        [Help("Gets or sets the largest elastic scattering angle (mrad) included in the shared-matrix method. 0 (default) chooses it automatically: about 75 mrad at 200 kV and 25 mrad convergence, wider when a first-order Laue zone ring has to be included. A larger value includes the elastic scattering in a high-angle detector, but the time grows as about the sixth power. Thermal diffuse scattering always covers the whole detector. A value other than 0 must be between the convergence semi-angle and 523 mrad, so set ConvergenceAngle first.")]
+        public double ElasticLimit
+        {
+            get => sim.STEM_ElasticLimit * 1000;
+            set => sim.STEM_ElasticLimit = value == 0 || value >= ConvergenceAngle - 1e-6 && value <= 523 ? value / 1000 // 523 = 画面の欄の上限
+                : throw new ArgumentException("ElasticLimit must be 0 (automatic) or an angle in mrad between ConvergenceAngle and 523.");
         }
 
         // 261210Cl 追加 (作者の指示 12-10「マクロの項目も足してください」): STEM の計算の並列の本数の上限 (画面には出さない。起動ごとに 0 = 全 CPU へ戻る)
@@ -1950,7 +1984,7 @@ public class Macro : MacroBase
 
         // 261210Cl 追加 (作者の判断 (1)、12-10): 表示中の STEM の像で使った基底の要約
         // [Help("Returns a summary of the beam basis used for the STEM image of the last STEM calculation (the image GetImageValues reads): the number of beams (and the number requested), the zone axis and its deviation from the incident beam, the number of beams in each Laue-zone layer l with their in-plane range, the number of elastic beams centered inside the detector ring, and the options used (HolzBothSides, TdsKernel). Lines are separated by line breaks.")] // 261211Cl 変更前
-        [Help("Returns a summary of the beam basis used for the STEM image of the last STEM calculation (the image GetImageValues reads): the number of beams (and the number requested), the zone axis and its deviation from the incident beam, the number of beams in each Laue-zone layer l with their in-plane range, the number of elastic beams centered inside the detector ring, the lowest HOLZ ring inside the detector with the number of beams of its band in the basis, and the options used (HolzBothSides, TdsKernel). Lines are separated by line breaks.")] // 261211Cl 変更: HOLZ の環の行
+        [Help("Returns a summary of the beam basis used for the STEM image of the last STEM calculation (the image GetImageValues reads). For the shared-matrix method: the number of incident directions, the number and the dimension of the matrices solved, the elastic scattering limit, the Laue zones included, the first-order Laue zone ring and the TDS kernel. For the per-direction method: the number of beams (and the number requested), the zone axis and its deviation from the incident beam, the number of beams in each Laue-zone layer l with their in-plane range, the number of elastic beams centered inside the detector ring, the lowest HOLZ ring inside the detector with the number of beams of its band in the basis, and the options used (HolzBothSides, TdsKernel). Lines are separated by line breaks.")] // 261211Cl 変更: HOLZ の環の行
         public string BasisSummary()
         {
             // RequireImage(); // 261210Cl 変更前

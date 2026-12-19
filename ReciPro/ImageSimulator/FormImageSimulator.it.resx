@@ -489,13 +489,15 @@ STEM più finemente ma rallentano il calcolo.</value>
     <value>Spessore della sezione (nm) usato nel calcolo dell'intensità
 degli elettroni TDS (thermal diffuse scattering,
 anelastici). Valori più piccoli migliorano l'accuratezza
-ma rallentano il calcolo.</value>
+ma rallentano il calcolo.
+Usato solo da «Per direzione»; «Matrice comune» integra analiticamente in profondità.</value>
   </data>
   <data name="numericBoxSTEM_SliceThicknessForInelastic.ToolTip1" xml:space="preserve">
     <value>Spessore della fetta (nm) usato nel calcolo dell'intensità
 degli elettroni TDS (thermal diffuse scattering,
 anelastici). Valori più piccoli migliorano l'accuratezza
-ma rallentano il calcolo.</value>
+ma rallentano il calcolo.
+Usato solo da «Per direzione»; «Matrice comune» integra analiticamente in profondità.</value>
   </data>
   <data name="radioButtonModeQuasiCoherent.ToolTip" xml:space="preserve">
     <value>Modello di immagine lineare a basso costo computazionale.
@@ -521,12 +523,14 @@ eccitano molti fasci diffratti intensi.
   <data name="numericBoxNumOfBlochWave.ToolTip" xml:space="preserve">
     <value>Numero di onde di Bloch richiesto per il metodo di Bethe.
 Valori maggiori rallentano il calcolo e in genere migliorano l'accuratezza; i singoli valori possono salire o scendere con il numero.
-Il valore predefinito serve per uno sguardo rapido. Come riferimento per le immagini HAADF (200 kV, convergenza di 25 mrad, 80–200 mrad, asse di zona), l'errore della media dell'immagine è del 4 % per Si [001] e del 22 % per SrTiO₃ [001] con 80 fasci, del 2 % e del 4 % con 300, e dell'1 % con 600. I cristalli con cella elementare grande possono richiederne 1000 o più.</value>
+Il valore predefinito serve per uno sguardo rapido. Come riferimento per le immagini HAADF (200 kV, convergenza di 25 mrad, 80–200 mrad, asse di zona), l'errore della media dell'immagine è del 4 % per Si [001] e del 22 % per SrTiO₃ [001] con 80 fasci, del 2 % e del 4 % con 300, e dell'1 % con 600. I cristalli con cella elementare grande possono richiederne 1000 o più.
+Per le immagini STEM, solo «Per direzione» usa questo numero; in «Matrice comune» il limite di diffusione elastica stabilisce i fasci.</value>
   </data>
   <data name="numericBoxNumOfBlochWave.ToolTip1" xml:space="preserve">
     <value>Numero di onde di Bloch richiesto per il metodo di Bethe.
 Valori maggiori rallentano il calcolo e in genere migliorano l'accuratezza; i singoli valori possono salire o scendere con il numero.
-Il valore predefinito serve per uno sguardo rapido. Come riferimento per le immagini HAADF (200 kV, convergenza di 25 mrad, 80–200 mrad, asse di zona), l'errore della media dell'immagine è del 4 % per Si [001] e del 22 % per SrTiO₃ [001] con 80 fasci, del 2 % e del 4 % con 300, e dell'1 % con 600. I cristalli con cella elementare grande possono richiederne 1000 o più.</value>
+Il valore predefinito serve per uno sguardo rapido. Come riferimento per le immagini HAADF (200 kV, convergenza di 25 mrad, 80–200 mrad, asse di zona), l'errore della media dell'immagine è del 4 % per Si [001] e del 22 % per SrTiO₃ [001] con 80 fasci, del 2 % e del 4 % con 300, e dell'1 % con 600. I cristalli con cella elementare grande possono richiederne 1000 o più.
+Per le immagini STEM, solo «Per direzione» usa questo numero; in «Matrice comune» il limite di diffusione elastica stabilisce i fasci.</value>
   </data>
   <data name="numericBoxSTEM_DetectorOuterAngle.ToolTip" xml:space="preserve">
     <value>Semiangolo di raccolta esterno del rivelatore STEM
@@ -965,5 +969,77 @@ lungo l'asse orizzontale della griglia di immagini seriali.</value>
   </data>
   <data name="shortcutHint08ToolStripMenuItem.Text" xml:space="preserve">
     <value>Movimento del mouse (senza tasto) : Legge la posizione (pm) e il valore del pixel in corrispondenza del cursore</value>
+  </data>
+  <data name="labelStemMethod.Text" xml:space="preserve">
+    <value>Metodo</value>
+  </data>
+  <data name="labelStemHolzLayers.Text" xml:space="preserve">
+    <value>Strati HOLZ</value>
+  </data>
+  <data name="comboBoxStemHolzLayers.Items" xml:space="preserve">
+    <value>Auto</value>
+  </data>
+  <data name="labelStemHolzLayers.ToolTip" xml:space="preserve">
+    <value>Zone di Laue di ordine superiore (HOLZ) incluse da ciascun lato della zona di ordine zero. Solo per «Matrice comune».
+Auto: fino alla prima zona di Laue quando lo smorzamento termico stimato del suo anello è debole, altrimenti nessuna. Se quella zona non può essere inclusa, si usa il potenziale proiettato.
+0: potenziale proiettato, il più veloce. In prove con B = 0,5 Å² differiva da 1 di circa l'1 % al massimo nelle immagini in campo chiaro e a basso angolo; quelle ad alto angolo (80–250 mrad) risultavano più alte dello 0–5 %.
+1: fino alla prima zona di Laue; richiede parecchie volte più tempo. 2 o 3: per verifica.</value>
+  </data>
+  <data name="comboBoxStemHolzLayers.ToolTip" xml:space="preserve">
+    <value>Zone di Laue di ordine superiore (HOLZ) incluse da ciascun lato della zona di ordine zero. Solo per «Matrice comune».
+Auto: fino alla prima zona di Laue quando lo smorzamento termico stimato del suo anello è debole, altrimenti nessuna. Se quella zona non può essere inclusa, si usa il potenziale proiettato.
+0: potenziale proiettato, il più veloce. In prove con B = 0,5 Å² differiva da 1 di circa l'1 % al massimo nelle immagini in campo chiaro e a basso angolo; quelle ad alto angolo (80–250 mrad) risultavano più alte dello 0–5 %.
+1: fino alla prima zona di Laue; richiede parecchie volte più tempo. 2 o 3: per verifica.</value>
+  </data>
+  <data name="comboBoxStemMethod.Items" xml:space="preserve">
+    <value>Auto</value>
+  </data>
+  <data name="comboBoxStemMethod.Items1" xml:space="preserve">
+    <value>Matrice comune</value>
+  </data>
+  <data name="comboBoxStemMethod.Items2" xml:space="preserve">
+    <value>Per direzione</value>
+  </data>
+  <data name="labelStemMethod.ToolTip" xml:space="preserve">
+    <value>Metodo di calcolo dell'immagine STEM.
+Auto: «Matrice comune» quando è utilizzabile (fascio lungo un asse di zona a indici bassi, parametri di spostamento isotropi), altrimenti «Per direzione». La riga sotto indica quale verrà usato nelle condizioni attuali.
+Matrice comune: le onde incidenti i cui vettori d'onda trasversali differiscono di un vettore del reticolo reciproco vengono risolte insieme con una sola matrice, quindi nulla viene interpolato tra le direzioni incidenti. Il limite di diffusione elastica stabilisce quali fasci sono inclusi.
+Per direzione: risolve una matrice per ogni direzione incidente con il numero di onde diffratte impostato sopra e interpola le ampiezze necessarie a formare l'immagine. Da usare per incidenza inclinata, parametri di spostamento anisotropi e STEM-EDX, o per il confronto con le versioni precedenti.</value>
+  </data>
+  <data name="comboBoxStemMethod.ToolTip" xml:space="preserve">
+    <value>Metodo di calcolo dell'immagine STEM.
+Auto: «Matrice comune» quando è utilizzabile (fascio lungo un asse di zona a indici bassi, parametri di spostamento isotropi), altrimenti «Per direzione». La riga sotto indica quale verrà usato nelle condizioni attuali.
+Matrice comune: le onde incidenti i cui vettori d'onda trasversali differiscono di un vettore del reticolo reciproco vengono risolte insieme con una sola matrice, quindi nulla viene interpolato tra le direzioni incidenti. Il limite di diffusione elastica stabilisce quali fasci sono inclusi.
+Per direzione: risolve una matrice per ogni direzione incidente con il numero di onde diffratte impostato sopra e interpola le ampiezze necessarie a formare l'immagine. Da usare per incidenza inclinata, parametri di spostamento anisotropi e STEM-EDX, o per il confronto con le versioni precedenti.</value>
+  </data>
+  <data name="labelStemForecast.ToolTip" xml:space="preserve">
+    <value>Metodo di calcolo dell'immagine STEM.
+Auto: «Matrice comune» quando è utilizzabile (fascio lungo un asse di zona a indici bassi, parametri di spostamento isotropi), altrimenti «Per direzione». La riga sotto indica quale verrà usato nelle condizioni attuali.
+Matrice comune: le onde incidenti i cui vettori d'onda trasversali differiscono di un vettore del reticolo reciproco vengono risolte insieme con una sola matrice, quindi nulla viene interpolato tra le direzioni incidenti. Il limite di diffusione elastica stabilisce quali fasci sono inclusi.
+Per direzione: risolve una matrice per ogni direzione incidente con il numero di onde diffratte impostato sopra e interpola le ampiezze necessarie a formare l'immagine. Da usare per incidenza inclinata, parametri di spostamento anisotropi e STEM-EDX, o per il confronto con le versioni precedenti.</value>
+  </data>
+  <data name="numericBoxStemElasticLimit.HeaderText" xml:space="preserve">
+    <value>Limite diffusione elastica</value>
+  </data>
+  <data name="checkBoxStemElasticLimitAuto.Text" xml:space="preserve">
+    <value>Auto</value>
+  </data>
+  <data name="numericBoxStemElasticLimit.ToolTip" xml:space="preserve">
+    <value>Massimo angolo di diffusione elastica incluso nel calcolo. Solo per «Matrice comune». È indipendente dall'angolo esterno del rivelatore.
+Svolge il ruolo del numero di onde diffratte di «Per direzione»: un angolo maggiore mette più fasci in ogni matrice. La dimensione delle matrici cresce con il quadrato dell'angolo, il tempo all'incirca con la sesta potenza.
+Auto: circa 75 mrad a 200 kV con un semiangolo di convergenza di 25 mrad (almeno 30 nm⁻¹, e almeno 20 nm⁻¹ oltre il bordo della sonda); di più quando un anello HOLZ lo richiede.
+La diffusione elastica oltre questo angolo non è nell'immagine. La diffusione diffusa termica è calcolata su tutto il rivelatore.</value>
+  </data>
+  <data name="checkBoxStemElasticLimitAuto.ToolTip" xml:space="preserve">
+    <value>Massimo angolo di diffusione elastica incluso nel calcolo. Solo per «Matrice comune». È indipendente dall'angolo esterno del rivelatore.
+Svolge il ruolo del numero di onde diffratte di «Per direzione»: un angolo maggiore mette più fasci in ogni matrice. La dimensione delle matrici cresce con il quadrato dell'angolo, il tempo all'incirca con la sesta potenza.
+Auto: circa 75 mrad a 200 kV con un semiangolo di convergenza di 25 mrad (almeno 30 nm⁻¹, e almeno 20 nm⁻¹ oltre il bordo della sonda); di più quando un anello HOLZ lo richiede.
+La diffusione elastica oltre questo angolo non è nell'immagine. La diffusione diffusa termica è calcolata su tutto il rivelatore.</value>
+  </data>
+  <data name="numericBoxStemElasticLimit.ToolTip1" xml:space="preserve">
+    <value>Massimo angolo di diffusione elastica incluso nel calcolo. Solo per «Matrice comune». È indipendente dall'angolo esterno del rivelatore.
+Svolge il ruolo del numero di onde diffratte di «Per direzione»: un angolo maggiore mette più fasci in ogni matrice. La dimensione delle matrici cresce con il quadrato dell'angolo, il tempo all'incirca con la sesta potenza.
+Auto: circa 75 mrad a 200 kV con un semiangolo di convergenza di 25 mrad (almeno 30 nm⁻¹, e almeno 20 nm⁻¹ oltre il bordo della sonda); di più quando un anello HOLZ lo richiede.
+La diffusione elastica oltre questo angolo non è nell'immagine. La diffusione diffusa termica è calcolata su tutto il rivelatore.</value>
   </data>
 </root>

@@ -48,7 +48,7 @@ $$I(-\mathbf q)=I(\mathbf q)^{*}$$
 
 e l'insieme dei $\mathbf q$ generati da tutte le coppie di fasci è chiuso rispetto a $\mathbf q\rightarrow-\mathbf q$. La somma è quindi reale per costruzione, e **qualsiasi parte immaginaria residua è errore numerico, non fisica**.
 
-In pratica una piccola parte immaginaria sopravvive, perché l'ampiezza in $\mathbf k+\mathbf q$ è ottenuta per interpolazione bilineare sulla griglia finita delle direzioni di incidenza (vedi [Campionamento angolare della sonda](#angular-sampling)). Ciò fa sì che $I(-\mathbf q)$ e $I(\mathbf q)^{*}$ differiscano di una quantità dell'ordine di $h^{2}$, dove $h$ è il passo angolare.
+In pratica una piccola parte immaginaria sopravvive, perché l'ampiezza in $\mathbf k+\mathbf q$ è ottenuta per interpolazione bilineare sulla griglia finita delle direzioni di incidenza (vedi [Campionamento angolare della sonda](#angular-sampling)). Ciò fa sì che $I(-\mathbf q)$ e $I(\mathbf q)^{*}$ differiscano di una quantità dell'ordine di $h^{2}$, dove $h$ è il passo angolare. **Matrice comune** non interpola e non ha questa fonte di errore.
 
 Scrivendo un pixel sommato come $a+ib$, il modo corretto di ridurlo a un'immagine reale è prendere la **parte reale** $a$. Questa è la proiezione ortogonale sull'asse reale ed è identica al simmetrizzare prima i coefficienti,
 
@@ -59,7 +59,7 @@ e sommare in seguito. Prendere il modulo $\sqrt{a^{2}+b^{2}}\simeq a+b^{2}/2a$ *
 - il termine aggiuntivo $b^{2}/2a$ è strettamente positivo, quindi non si annulla mai: è un bias, non rumore;
 - è massimo rispetto al segnale dove $a$ è piccolo, cioè nei pixel **scuri**, e quindi attacca il contrasto dell'immagine anziché il livello complessivo;
 - rompe la linearità, per cui l'immagine combinata non è più uguale a elastico + TDS, dato che $\lvert z_1+z_2\rvert\neq\lvert z_1\rvert+\lvert z_2\rvert$;
-- nasconde i pixel negativi, che sono il sintomo visibile di un insieme di $\mathbf q$ insufficiente e che altrimenti metterebbero in guardia l'utente.
+- nasconde i pixel negativi, che possono derivare dal troncamento numerico o dall'approssimazione locale del nucleo del rivelatore per il TDS e che devono restare visibili come avvertimento.
 
 ReciPro ricostruisce perciò le immagini elastica, TDS e STEM-EDX dalla parte reale e taglia a zero solo dopo la sfocatura dovuta alla dimensione della sorgente, così che un pixel realmente negativo resti rilevabile fino a quel punto.
 
@@ -68,7 +68,35 @@ ReciPro ricostruisce perciò le immagini elastica, TDS e STEM-EDX dalla parte re
 
 ---
 
+## Una matrice per molte direzioni di incidenza {#shared-matrix}
+
+**Matrice comune**, nelle opzioni STEM, risolve molte direzioni di incidenza con una sola matrice. Si consideri dapprima il potenziale proiettato. Siano $\mathbf g$ i vettori del reticolo reciproco perpendicolari al fascio e $\boldsymbol\kappa$ un punto della prima zona di Brillouin. Le onde con vettori d'onda trasversali $\boldsymbol\kappa+\mathbf g$ si accoppiano solo tra loro. Con la matrice di struttura $\mathsf A$ di questo insieme e i suoi autovalori $\gamma_j$, la matrice di diffusione per lo spessore $t$ è
+
+$$\mathsf S(t)=\exp(2\pi i\,\mathsf A\,t)=\mathsf C\,\mathrm{diag}\!\left(e^{2\pi i\gamma_j t}\right)\mathsf C^{-1}$$
+
+La soluzione per l'onda incidente $\boldsymbol\kappa+\mathbf g_0$ è la colonna $\mathbf g_0$ di $\mathsf S$. Una sola decomposizione agli autovalori dà quindi le soluzioni per tutte le direzioni di incidenza che differiscono di un vettore del reticolo reciproco. Per l'intera sonda, la matrice di struttura e la matrice di diffusione sono diagonali a blocchi, con un blocco per ogni $\boldsymbol\kappa$. Le rotazioni e gli specchi dell'asse di zona mettono in relazione alcuni dei blocchi e riducono ulteriormente il numero da risolvere.
+
+Sia $T_{\mathbf p,\mathbf K}(t)$ l'ampiezza con vettore d'onda trasversale $\mathbf p$ alla superficie di uscita per l'onda incidente $\mathbf K$. Con $N_0$ direzioni di incidenza dentro il diaframma, i coefficienti di Fourier dell'immagine elastica, senza dispersione del fuoco, sono
+
+$$I_{\mathrm{ela}}(\mathbf q,t)=\frac{1}{N_0}\sum_{\substack{\mathbf K\in P\\ \mathbf K+\mathbf q\in P}}L(\mathbf K)\,L^{*}(\mathbf K+\mathbf q)\sum_{\mathbf p}D(\mathbf p)\,T_{\mathbf p,\mathbf K}(t)\,T^{*}_{\mathbf p,\mathbf K+\mathbf q}(t)$$
+
+dove $P$ è l'insieme delle direzioni di incidenza dentro il diaframma, $L$ il fattore di fase della lente e $D$ la funzione del rivelatore. Se le direzioni di incidenza stanno su una griglia i cui passi dividono i vettori del reticolo reciproco, sia $\mathbf K$ sia $\mathbf K+\mathbf q$ sono sulla griglia e non c'è nulla da interpolare. Tutte le matrici contengono le onde dentro uno stesso cerchio attorno all'asse di zona (**Limite diffusione elastica**).
+
+Con le zone di Laue di ordine superiore, ogni onda incidente è posta nella zona di ordine zero della sua matrice, e le ampiezze che raggiungono lo stesso $\mathbf p$ sono sommate con le loro fasi lungo il fascio. Possono allora interferire anche onde calcolate con matrici diverse, e l'espressione qui sopra include questa interferenza. La griglia deve inoltre contenere le componenti trasversali delle riflessioni di queste zone, perciò ReciPro la infittisce quando è necessario. Per gli assi di zona in cui ciò richiederebbe troppe direzioni è disponibile solo il potenziale proiettato (0 strati HOLZ).
+
+La parte TDS usa gli stessi autovettori. Per ogni coppia di onde che interferiscono, il nucleo del rivelatore è valutato con entrambi i vettori d'onda trasversali, per atomi che vibrano in modo indipendente (modello di Einstein), e l'integrale sulla profondità è analitico. Vedere [più sotto](#local-nonlocal) la differenza rispetto all'approssimazione locale.
+
+Lavori precedenti hanno usato la simmetria di traslazione dei cristalli perfetti con la stessa idea. Findlay et al. (2003) descrivono la diagonalizzazione a blocchi della matrice di struttura per una sonda convergente. Watanabe et al. (2004) limitano le onde incidenti di un calcolo STEM alla prima zona di Brillouin e usano anche il gruppo puntuale bidimensionale. Sinkler e Marks (2010) usano le colonne non centrali della matrice di diffusione per la diffrazione elettronica in precessione.
+
+- S. D. Findlay, L. J. Allen, M. P. Oxley, C. J. Rossouw, *Ultramicroscopy* **96** (2003) 65–81. [doi:10.1016/S0304-3991(02)00381-9](https://doi.org/10.1016/S0304-3991(02)00381-9)
+- K. Watanabe, E. Asano, T. Yamazaki, Y. Kikuchi, I. Hashimoto, *Ultramicroscopy* **102** (2004) 13–21. [doi:10.1016/j.ultramic.2004.08.001](https://doi.org/10.1016/j.ultramic.2004.08.001)
+- W. Sinkler, L. D. Marks, *Z. Kristallogr.* **225** (2010) 47–55. [doi:10.1524/zkri.2010.1199](https://doi.org/10.1524/zkri.2010.1199)
+
+---
+
 ## Campionamento angolare della sonda {#angular-sampling}
+
+Questa sezione descrive la griglia quadrata di **Per direzione**. **Matrice comune** usa una griglia allineata con il reticolo reciproco e non interpola (vedere [sopra](#shared-matrix)); anche lì il passo determina quanto finemente è campionata la sonda.
 
 Il cono incidente è campionato su una griglia quadrata di direzioni con passo $\Delta\alpha$ (**Risoluzione angolare** nelle opzioni STEM), che copre il semiangolo di convergenza $\alpha$ con un piccolo margine. Il numero di suddivisioni lungo un asse è
 
@@ -76,19 +104,16 @@ $$N=\left\lceil\frac{2\alpha\times1.05}{\Delta\alpha}\right\rceil$$
 
 cosicché il numero di direzioni, e quindi di problemi agli autovalori da risolvere, cresce come $N^{2}$. Questa griglia non ha nulla a che vedere con il numero di punti di scansione: discretizza le *direzioni all'interno della sonda*, non le *posizioni della sonda*.
 
-È inoltre l'unica sorgente del residuo hermitiano descritto sopra, il che rende quel residuo un comodo indicatore di convergenza. I valori seguenti sono stati misurati per SrTiO₃ [001] a 200 kV con $\alpha=25$ mrad, 128 fasci e 32×32 punti di scansione (misurati con una base di fasci precedente). Il «residuo» è $\max_{\mathbf q}\lvert I(\mathbf q)-I(-\mathbf q)^{*}\rvert$ rapportato a $I(\mathbf 0)$, e le ultime due colonne danno lo schiarimento che la somma in modulo avrebbe aggiunto al pixel più luminoso.
+L'interpolazione su questa griglia è la principale sorgente del residuo hermitiano descritto sopra; quel residuo è quindi un comodo indicatore del campionamento angolare. I valori seguenti sono stati misurati per SrTiO₃ [001] a 200 kV con $\alpha=25$ mrad, 128 fasci e 32×32 punti di scansione (misurati con una base di fasci precedente). Il «residuo» è $\max_{\mathbf q}\lvert I(\mathbf q)-I(-\mathbf q)^{*}\rvert$ rapportato a $I(\mathbf 0)$, e le ultime due colonne danno lo schiarimento che la somma in modulo avrebbe aggiunto al pixel più luminoso.
 
-| $N$ | Direzioni | Residuo elastico | Residuo TDS | Bias di modulo, elastico | Bias di modulo, TDS |
+| $N$ | Punti della griglia | Residuo elastico | Residuo TDS | Bias di modulo, elastico | Bias di modulo, TDS |
 |----:|-----------:|-----------------:|-------------:|------------------------:|--------------------:|
 | 16  | 256    | 1.2×10⁻³ | 6.1×10⁻³ | 2.4×10⁻⁵ | 1.1×10⁻⁴ |
 | 32  | 1024   | 4.1×10⁻⁴ | 2.6×10⁻³ | 1.1×10⁻⁶ | 1.3×10⁻⁵ |
 | 64  | 4096   | 5.6×10⁻⁵ | 7.2×10⁻⁴ | 5.8×10⁻⁸ | 4.3×10⁻⁷ |
 | 132 | 17424  | 3.8×10⁻⁵ | 1.1×10⁻⁴ | 4.2×10⁻⁸ | 3.6×10⁻⁸ |
 
-La risoluzione angolare predefinita di 0,4 mrad dà $N=132$ per $\alpha=25$ mrad, che è già nella regione convergente. Due punti meritano attenzione:
-
-- Il residuo TDS è circa un ordine di grandezza maggiore di quello elastico su ogni griglia, perché i coefficienti TDS portano in più l'integrale in spessore dell'assorbimento selezionato dal rivelatore.
-- Il residuo è un massimo su tutti i $\mathbf q$, quindi oscilla un poco da griglia a griglia invece di decrescere in modo perfettamente regolare; l'andamento di fondo è $O(h^{2})$.
+In questo esempio, la risoluzione angolare predefinita di 0,4 mrad ($N=132$) dà un residuo piccolo. Il residuo è un massimo su tutti i $\mathbf q$, quindi non diminuisce in modo perfettamente regolare. Un residuo piccolo non dimostra da solo che la base di fasci, il campionamento dei bordi del rivelatore o il modello TDS siano adeguati; verificarli separatamente.
 
 ---
 
@@ -101,9 +126,9 @@ Per un intervallo angolare del rivelatore $\theta_1\leq\theta\leq\theta_2$, il f
 $$f'_{\kappa}(\mathbf g;\theta_1,\theta_2)=
 \int_{\theta_1}^{\theta_2}\sin\theta\,d\theta
 \int_0^{2\pi}
-\left|\Delta f_{e,\kappa}(\mathbf g,\theta,\phi)\right|^2\,d\phi$$
+F_{\kappa}(\mathbf g,\theta,\phi)\,d\phi$$
 
-Scegliendo questo intervallo in modo da corrispondere a un rivelatore BF, ADF o HAADF, si valuta il contributo TDS che entra in quel rivelatore.
+Qui $F_{\kappa}$ è l'integrando del fattore di diffusione di assorbimento dell'[Appendice A3.1](calculation.md). L'espressione dipende solo dal vettore differenza $\mathbf g$ ed è quindi l'approssimazione locale. Scegliendo questo intervallo in modo da corrispondere a un rivelatore BF, ADF o HAADF, si valuta il contributo TDS che entra in quel rivelatore.
 
 L'intensità TDS dello STEM è l'integrale sullo spessore dell'assorbimento selezionato dal rivelatore:
 
@@ -115,7 +140,7 @@ dove $\widehat W_{\mathrm{det}}$ rappresenta la TDS selezionata dal rivelatore. 
 
 ---
 
-## Assorbimento locale e non locale
+## Assorbimento locale e non locale {#local-nonlocal}
 
 Il potenziale di assorbimento può essere trattato in due modi principali.
 
@@ -126,7 +151,7 @@ Il potenziale di assorbimento può essere trattato in due modi principali.
 
 Nell'approssimazione locale, gli elementi di matrice possono essere valutati a partire da differenze di vettori reciproci come $U'_{\mathbf g-\mathbf h}$. Nella forma non locale, ogni coppia $(\mathbf g,\mathbf h)$ richiede una propria integrazione angolare, per cui il costo cresce rapidamente con il numero di fasci.
 
-Per impostazione predefinita, il segnale TDS del rivelatore anulare usa un'approssimazione locale del nucleo del rivelatore. In prove con pochi fasci (32), a 30 nm e con convergenza di 15 mrad, la media dell'immagine si scostava da un calcolo con il nucleo non locale completo da −7 a −11 % per Si e Au a 200 kV e di +38 % per Au a 20 kV. Il riferimento non era a convergenza rispetto alle direzioni del fascio, quindi questi numeri indicano solo il segno e l'entità. Tenerne conto quando si usano intensità HAADF assolute.
+Il potenziale di assorbimento descrive l'attenuazione dell'onda elastica, e il nucleo del rivelatore quanta intensità diffusa entra in un dato rivelatore. Matrice comune usa un potenziale di assorbimento locale per l'onda elastica e, per impostazione predefinita, un nucleo del rivelatore che conserva gli impulsi individuali delle due onde che interferiscono. Per direzione usa per impostazione predefinita l'approssimazione locale per entrambi. Nessuno dei due metodi calcola la diffrazione degli elettroni dopo la diffusione diffusa; vedere il [confronto con i fononi congelati](../../9-hrtem-stem-simulator/2-stem-simulation.md#method-accuracy).
 
 ---
 
@@ -141,7 +166,7 @@ In ReciPro, il modo più semplice per comprendere lo STEM è il seguente: si par
 ## Parametri pratici
 
 - **Angolo del rivelatore**: BF / ABF / ADF / HAADF sono definizioni di $D(\mathbf Q)$ e $f'_{\kappa}(\mathbf g;\theta_1,\theta_2)$.
-- **Numero di fasci**: Le componenti dell'immagine ad alta frequenza e il channeling sono sensibili al numero di fasci inclusi.
+- **Numero di fasci**: Le componenti dell'immagine ad alta frequenza e il channeling sono sensibili al numero di fasci inclusi (**Onde** per Per direzione, **Limite diffusione elastica** e **Strati HOLZ** per Matrice comune).
 - **Passo di spessore**: Se si utilizza l'integrazione numerica per fette, verificare la variazione quando lo spessore della fetta viene dimezzato.
 - **Risoluzione angolare**: Fissa la griglia di direzioni $N$ della sonda (vedi [Campionamento angolare della sonda](#angular-sampling)). Il costo cresce come $N^{2}$, per cui è la leva principale sul tempo di calcolo.
 - **Modello TDS**: Per il contrasto $Z$ in HAADF, il termine TDS è importante quanto il termine elastico.

@@ -507,13 +507,15 @@ STEM-Sonde feiner ab, verlangsamen aber die Berechnung.</value>
     <value>Schichtdicke (nm), die bei der Berechnung der
 TDS- (thermal diffuse scattering, inelastisch)
 Elektronenintensität verwendet wird. Kleinere Werte verbessern
-die Genauigkeit, verlangsamen aber die Berechnung.</value>
+die Genauigkeit, verlangsamen aber die Berechnung.
+Nur für „Je Richtung“; „Gemeinsame Matrix“ integriert analytisch über die Tiefe.</value>
   </data>
   <data name="numericBoxSTEM_SliceThicknessForInelastic.ToolTip1" xml:space="preserve">
     <value>Schichtdicke (nm), die bei der Berechnung der
 TDS- (thermal diffuse scattering, inelastisch)
 Elektronenintensität verwendet wird. Kleinere Werte verbessern
-die Genauigkeit, verlangsamen aber die Berechnung.</value>
+die Genauigkeit, verlangsamen aber die Berechnung.
+Nur für „Je Richtung“; „Gemeinsame Matrix“ integriert analytisch über die Tiefe.</value>
   </data>
   <data name="radioButtonModeQuasiCoherent.ToolTip" xml:space="preserve">
     <value>Lineares Bildmodell mit geringem Rechenaufwand.
@@ -539,12 +541,14 @@ viele starke gebeugte Strahlen anregen.
   <data name="numericBoxNumOfBlochWave.ToolTip" xml:space="preserve">
     <value>Für die Bethe-Methode angeforderte Anzahl der Bloch-Wellen.
 Größere Werte verlangsamen die Berechnung und erhöhen meist die Genauigkeit; einzelne Werte können mit der Anzahl steigen oder fallen.
-Der Standardwert dient einem schnellen Überblick. Richtwert für HAADF-Bilder (200 kV, 25 mrad Konvergenz, 80–200 mrad, Zonenachse): Der Fehler des Bildmittelwerts beträgt mit 80 Strahlen 4 % für Si [001] und 22 % für SrTiO₃ [001], mit 300 Strahlen 2 % und 4 %, mit 600 Strahlen 1 %. Kristalle mit großen Elementarzellen können 1000 oder mehr benötigen.</value>
+Der Standardwert dient einem schnellen Überblick. Richtwert für HAADF-Bilder (200 kV, 25 mrad Konvergenz, 80–200 mrad, Zonenachse): Der Fehler des Bildmittelwerts beträgt mit 80 Strahlen 4 % für Si [001] und 22 % für SrTiO₃ [001], mit 300 Strahlen 2 % und 4 %, mit 600 Strahlen 1 %. Kristalle mit großen Elementarzellen können 1000 oder mehr benötigen.
+Bei STEM-Bildern verwendet nur „Je Richtung“ diese Anzahl; bei „Gemeinsame Matrix“ bestimmt die Grenze der elastischen Streuung die Strahlen.</value>
   </data>
   <data name="numericBoxNumOfBlochWave.ToolTip1" xml:space="preserve">
     <value>Für die Bethe-Methode angeforderte Anzahl der Bloch-Wellen.
 Größere Werte verlangsamen die Berechnung und erhöhen meist die Genauigkeit; einzelne Werte können mit der Anzahl steigen oder fallen.
-Der Standardwert dient einem schnellen Überblick. Richtwert für HAADF-Bilder (200 kV, 25 mrad Konvergenz, 80–200 mrad, Zonenachse): Der Fehler des Bildmittelwerts beträgt mit 80 Strahlen 4 % für Si [001] und 22 % für SrTiO₃ [001], mit 300 Strahlen 2 % und 4 %, mit 600 Strahlen 1 %. Kristalle mit großen Elementarzellen können 1000 oder mehr benötigen.</value>
+Der Standardwert dient einem schnellen Überblick. Richtwert für HAADF-Bilder (200 kV, 25 mrad Konvergenz, 80–200 mrad, Zonenachse): Der Fehler des Bildmittelwerts beträgt mit 80 Strahlen 4 % für Si [001] und 22 % für SrTiO₃ [001], mit 300 Strahlen 2 % und 4 %, mit 600 Strahlen 1 %. Kristalle mit großen Elementarzellen können 1000 oder mehr benötigen.
+Bei STEM-Bildern verwendet nur „Je Richtung“ diese Anzahl; bei „Gemeinsame Matrix“ bestimmt die Grenze der elastischen Streuung die Strahlen.</value>
   </data>
   <data name="numericBoxSTEM_DetectorOuterAngle.ToolTip" xml:space="preserve">
     <value>Äußerer Sammel-Halbwinkel des ringförmigen STEM-
@@ -983,5 +987,77 @@ der horizontalen Achse des Bildserien-Gitters variiert.</value>
   </data>
   <data name="shortcutHint08ToolStripMenuItem.Text" xml:space="preserve">
     <value>Maus bewegen (ohne Taste) : Position (pm) und Pixelwert an der Cursorposition ablesen</value>
+  </data>
+  <data name="labelStemMethod.Text" xml:space="preserve">
+    <value>Methode</value>
+  </data>
+  <data name="labelStemHolzLayers.Text" xml:space="preserve">
+    <value>HOLZ-Schichten</value>
+  </data>
+  <data name="comboBoxStemHolzLayers.Items" xml:space="preserve">
+    <value>Auto</value>
+  </data>
+  <data name="labelStemHolzLayers.ToolTip" xml:space="preserve">
+    <value>Höhere Laue-Zonen (HOLZ), die auf jeder Seite der nullten Zone einbezogen werden. Nur für „Gemeinsame Matrix“.
+Auto: bis zur ersten Laue-Zone, wenn die geschätzte thermische Dämpfung ihres Rings schwach ist, sonst keine. Lässt sich diese Zone nicht einbeziehen, wird das projizierte Potential verwendet.
+0: projiziertes Potential, am schnellsten. In Tests mit B = 0,5 Å² wichen Hellfeld- bis Kleinwinkelbilder um höchstens etwa 1 % von 1 ab; Großwinkelbilder (80–250 mrad) fielen 0–5 % höher aus.
+1: bis zur ersten Laue-Zone; dauert mehrmals so lange. 2 oder 3: zur Kontrolle.</value>
+  </data>
+  <data name="comboBoxStemHolzLayers.ToolTip" xml:space="preserve">
+    <value>Höhere Laue-Zonen (HOLZ), die auf jeder Seite der nullten Zone einbezogen werden. Nur für „Gemeinsame Matrix“.
+Auto: bis zur ersten Laue-Zone, wenn die geschätzte thermische Dämpfung ihres Rings schwach ist, sonst keine. Lässt sich diese Zone nicht einbeziehen, wird das projizierte Potential verwendet.
+0: projiziertes Potential, am schnellsten. In Tests mit B = 0,5 Å² wichen Hellfeld- bis Kleinwinkelbilder um höchstens etwa 1 % von 1 ab; Großwinkelbilder (80–250 mrad) fielen 0–5 % höher aus.
+1: bis zur ersten Laue-Zone; dauert mehrmals so lange. 2 oder 3: zur Kontrolle.</value>
+  </data>
+  <data name="comboBoxStemMethod.Items" xml:space="preserve">
+    <value>Auto</value>
+  </data>
+  <data name="comboBoxStemMethod.Items1" xml:space="preserve">
+    <value>Gemeinsame Matrix</value>
+  </data>
+  <data name="comboBoxStemMethod.Items2" xml:space="preserve">
+    <value>Je Richtung</value>
+  </data>
+  <data name="labelStemMethod.ToolTip" xml:space="preserve">
+    <value>Berechnungsmethode des STEM-Bildes.
+Auto: „Gemeinsame Matrix“, wenn sie anwendbar ist (Strahl entlang einer niedrig indizierten Zonenachse, isotrope Auslenkungsparameter), sonst „Je Richtung“. Die Zeile darunter zeigt, welche unter den aktuellen Bedingungen verwendet wird.
+Gemeinsame Matrix: Einfallende Wellen, deren transversale Wellenvektoren sich um einen reziproken Gittervektor unterscheiden, werden zusammen mit einer einzigen Matrix gelöst; zwischen den Einfallsrichtungen wird daher nicht interpoliert. Die Grenze der elastischen Streuung legt fest, welche Strahlen eingehen.
+Je Richtung: löst für jede Einfallsrichtung eine Matrix mit der oben eingestellten Anzahl gebeugter Wellen und interpoliert die für das Bild benötigten Amplituden. Für geneigten Einfall, anisotrope Auslenkungsparameter und STEM-EDX oder zum Vergleich mit früheren Versionen.</value>
+  </data>
+  <data name="comboBoxStemMethod.ToolTip" xml:space="preserve">
+    <value>Berechnungsmethode des STEM-Bildes.
+Auto: „Gemeinsame Matrix“, wenn sie anwendbar ist (Strahl entlang einer niedrig indizierten Zonenachse, isotrope Auslenkungsparameter), sonst „Je Richtung“. Die Zeile darunter zeigt, welche unter den aktuellen Bedingungen verwendet wird.
+Gemeinsame Matrix: Einfallende Wellen, deren transversale Wellenvektoren sich um einen reziproken Gittervektor unterscheiden, werden zusammen mit einer einzigen Matrix gelöst; zwischen den Einfallsrichtungen wird daher nicht interpoliert. Die Grenze der elastischen Streuung legt fest, welche Strahlen eingehen.
+Je Richtung: löst für jede Einfallsrichtung eine Matrix mit der oben eingestellten Anzahl gebeugter Wellen und interpoliert die für das Bild benötigten Amplituden. Für geneigten Einfall, anisotrope Auslenkungsparameter und STEM-EDX oder zum Vergleich mit früheren Versionen.</value>
+  </data>
+  <data name="labelStemForecast.ToolTip" xml:space="preserve">
+    <value>Berechnungsmethode des STEM-Bildes.
+Auto: „Gemeinsame Matrix“, wenn sie anwendbar ist (Strahl entlang einer niedrig indizierten Zonenachse, isotrope Auslenkungsparameter), sonst „Je Richtung“. Die Zeile darunter zeigt, welche unter den aktuellen Bedingungen verwendet wird.
+Gemeinsame Matrix: Einfallende Wellen, deren transversale Wellenvektoren sich um einen reziproken Gittervektor unterscheiden, werden zusammen mit einer einzigen Matrix gelöst; zwischen den Einfallsrichtungen wird daher nicht interpoliert. Die Grenze der elastischen Streuung legt fest, welche Strahlen eingehen.
+Je Richtung: löst für jede Einfallsrichtung eine Matrix mit der oben eingestellten Anzahl gebeugter Wellen und interpoliert die für das Bild benötigten Amplituden. Für geneigten Einfall, anisotrope Auslenkungsparameter und STEM-EDX oder zum Vergleich mit früheren Versionen.</value>
+  </data>
+  <data name="numericBoxStemElasticLimit.HeaderText" xml:space="preserve">
+    <value>Grenze elast. Streuung</value>
+  </data>
+  <data name="checkBoxStemElasticLimitAuto.Text" xml:space="preserve">
+    <value>Auto</value>
+  </data>
+  <data name="numericBoxStemElasticLimit.ToolTip" xml:space="preserve">
+    <value>Größter elastischer Streuwinkel, der in die Rechnung eingeht. Nur für „Gemeinsame Matrix“. Unabhängig vom Außenwinkel des Detektors.
+Entspricht der Anzahl gebeugter Wellen bei „Je Richtung“: Ein größerer Winkel bringt mehr Strahlen in jede Matrix. Die Dimension der Matrizen wächst mit dem Quadrat des Winkels, die Rechenzeit etwa mit der sechsten Potenz.
+Auto: etwa 75 mrad bei 200 kV und 25 mrad Konvergenz-Halbwinkel (mindestens 30 nm⁻¹ und mindestens 20 nm⁻¹ über den Rand der Sonde hinaus); mehr, wenn ein HOLZ-Ring es erfordert.
+Elastische Streuung jenseits dieses Winkels fehlt im Bild. Thermisch diffuse Streuung wird über den ganzen Detektor berechnet.</value>
+  </data>
+  <data name="checkBoxStemElasticLimitAuto.ToolTip" xml:space="preserve">
+    <value>Größter elastischer Streuwinkel, der in die Rechnung eingeht. Nur für „Gemeinsame Matrix“. Unabhängig vom Außenwinkel des Detektors.
+Entspricht der Anzahl gebeugter Wellen bei „Je Richtung“: Ein größerer Winkel bringt mehr Strahlen in jede Matrix. Die Dimension der Matrizen wächst mit dem Quadrat des Winkels, die Rechenzeit etwa mit der sechsten Potenz.
+Auto: etwa 75 mrad bei 200 kV und 25 mrad Konvergenz-Halbwinkel (mindestens 30 nm⁻¹ und mindestens 20 nm⁻¹ über den Rand der Sonde hinaus); mehr, wenn ein HOLZ-Ring es erfordert.
+Elastische Streuung jenseits dieses Winkels fehlt im Bild. Thermisch diffuse Streuung wird über den ganzen Detektor berechnet.</value>
+  </data>
+  <data name="numericBoxStemElasticLimit.ToolTip1" xml:space="preserve">
+    <value>Größter elastischer Streuwinkel, der in die Rechnung eingeht. Nur für „Gemeinsame Matrix“. Unabhängig vom Außenwinkel des Detektors.
+Entspricht der Anzahl gebeugter Wellen bei „Je Richtung“: Ein größerer Winkel bringt mehr Strahlen in jede Matrix. Die Dimension der Matrizen wächst mit dem Quadrat des Winkels, die Rechenzeit etwa mit der sechsten Potenz.
+Auto: etwa 75 mrad bei 200 kV und 25 mrad Konvergenz-Halbwinkel (mindestens 30 nm⁻¹ und mindestens 20 nm⁻¹ über den Rand der Sonde hinaus); mehr, wenn ein HOLZ-Ring es erfordert.
+Elastische Streuung jenseits dieses Winkels fehlt im Bild. Thermisch diffuse Streuung wird über den ganzen Detektor berechnet.</value>
   </data>
 </root>

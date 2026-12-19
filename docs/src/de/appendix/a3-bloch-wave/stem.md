@@ -48,7 +48,7 @@ $$I(-\mathbf q)=I(\mathbf q)^{*}$$
 
 und die Menge der von allen Strahlpaaren erzeugten $\mathbf q$ ist unter $\mathbf q\rightarrow-\mathbf q$ abgeschlossen. Die Summe ist daher konstruktionsbedingt reell, und **jeder verbleibende Imaginärteil ist numerischer Fehler, keine Physik**.
 
-In der Praxis bleibt ein kleiner Imaginärteil übrig, weil die Amplitude bei $\mathbf k+\mathbf q$ durch bilineare Interpolation auf dem endlichen Gitter der Einfallsrichtungen gewonnen wird (siehe [Winkelabtastung der Sonde](#angular-sampling)). Dadurch unterscheiden sich $I(-\mathbf q)$ und $I(\mathbf q)^{*}$ um einen Betrag der Ordnung $h^{2}$, wobei $h$ der Winkelschritt ist.
+In der Praxis bleibt ein kleiner Imaginärteil übrig, weil die Amplitude bei $\mathbf k+\mathbf q$ durch bilineare Interpolation auf dem endlichen Gitter der Einfallsrichtungen gewonnen wird (siehe [Winkelabtastung der Sonde](#angular-sampling)). Dadurch unterscheiden sich $I(-\mathbf q)$ und $I(\mathbf q)^{*}$ um einen Betrag der Ordnung $h^{2}$, wobei $h$ der Winkelschritt ist. **Gemeinsame Matrix** interpoliert nicht und hat diese Fehlerquelle nicht.
 
 Schreibt man ein summiertes Pixel als $a+ib$, so besteht der korrekte Weg zum reellen Bild darin, den **Realteil** $a$ zu nehmen. Das ist die orthogonale Projektion auf die reelle Achse und identisch damit, zuerst die Koeffizienten zu symmetrisieren,
 
@@ -59,7 +59,7 @@ und erst danach zu summieren. Den Betrag $\sqrt{a^{2}+b^{2}}\simeq a+b^{2}/2a$ z
 - der Zusatzterm $b^{2}/2a$ ist strikt positiv und hebt sich daher nie auf — er ist ein systematischer Fehler, kein Rauschen;
 - er ist relativ zum Signal dort am größten, wo $a$ klein ist, also in den **dunklen** Pixeln, und greift damit den Bildkontrast an statt das Gesamtniveau;
 - er zerstört die Linearität, sodass das kombinierte Bild nicht mehr gleich elastisch + TDS ist, denn $\lvert z_1+z_2\rvert\neq\lvert z_1\rvert+\lvert z_2\rvert$;
-- er verbirgt negative Pixel, die das sichtbare Symptom eines unzureichenden $\mathbf q$-Satzes sind und andernfalls den Benutzer warnen würden.
+- er verbirgt negative Pixel, die durch numerischen Abbruch oder durch die lokale Näherung des TDS-Detektorkerns entstehen können und als Warnung sichtbar bleiben sollten.
 
 ReciPro rekonstruiert daher die elastischen, TDS- und STEM-EDX-Bilder aus dem Realteil und begrenzt erst nach der Unschärfe durch die Quellgröße auf null, sodass ein tatsächlich negatives Pixel bis dahin nachweisbar bleibt.
 
@@ -68,7 +68,35 @@ ReciPro rekonstruiert daher die elastischen, TDS- und STEM-EDX-Bilder aus dem Re
 
 ---
 
+## Eine Matrix für viele Einfallsrichtungen {#shared-matrix}
+
+**Gemeinsame Matrix** in den STEM-Optionen löst viele Einfallsrichtungen mit einer Matrix. Betrachte zunächst das projizierte Potential. Es seien $\mathbf g$ die reziproken Gittervektoren senkrecht zum Strahl und $\boldsymbol\kappa$ ein Punkt in der ersten Brillouin-Zone. Die Wellen mit den transversalen Wellenvektoren $\boldsymbol\kappa+\mathbf g$ koppeln nur untereinander. Mit der Strukturmatrix $\mathsf A$ dieses Satzes und ihren Eigenwerten $\gamma_j$ lautet die Streumatrix für die Dicke $t$
+
+$$\mathsf S(t)=\exp(2\pi i\,\mathsf A\,t)=\mathsf C\,\mathrm{diag}\!\left(e^{2\pi i\gamma_j t}\right)\mathsf C^{-1}$$
+
+Die Lösung für die einfallende Welle $\boldsymbol\kappa+\mathbf g_0$ ist die Spalte $\mathbf g_0$ von $\mathsf S$. Eine einzige Eigenwertzerlegung liefert also die Lösungen für alle Einfallsrichtungen, die sich um einen reziproken Gittervektor unterscheiden. Für die gesamte Sonde sind Strukturmatrix und Streumatrix blockdiagonal, mit einem Block für jedes $\boldsymbol\kappa$. Die Drehungen und Spiegelungen der Zonenachse verknüpfen einige der Blöcke miteinander und verringern die Anzahl der zu lösenden Blöcke weiter.
+
+Es sei $T_{\mathbf p,\mathbf K}(t)$ die Amplitude mit dem transversalen Wellenvektor $\mathbf p$ an der Austrittsfläche für die einfallende Welle $\mathbf K$. Mit $N_0$ Einfallsrichtungen innerhalb der Blende lauten die Fourier-Koeffizienten des elastischen Bildes ohne Fokusstreuung
+
+$$I_{\mathrm{ela}}(\mathbf q,t)=\frac{1}{N_0}\sum_{\substack{\mathbf K\in P\\ \mathbf K+\mathbf q\in P}}L(\mathbf K)\,L^{*}(\mathbf K+\mathbf q)\sum_{\mathbf p}D(\mathbf p)\,T_{\mathbf p,\mathbf K}(t)\,T^{*}_{\mathbf p,\mathbf K+\mathbf q}(t)$$
+
+Dabei ist $P$ die Menge der Einfallsrichtungen innerhalb der Blende, $L$ der Phasenfaktor der Linse und $D$ die Detektorfunktion. Liegen die Einfallsrichtungen auf einem Gitter, dessen Schritte die reziproken Gittervektoren teilen, so liegen sowohl $\mathbf K$ als auch $\mathbf K+\mathbf q$ auf dem Gitter, und nichts muss interpoliert werden. Alle Matrizen enthalten die Wellen innerhalb eines gemeinsamen Kreises um die Zonenachse (**Grenze elast. Streuung**).
+
+Mit Laue-Zonen höherer Ordnung wird jede einfallende Welle in die nullte Zone ihrer Matrix gelegt, und die Amplituden, die dasselbe $\mathbf p$ erreichen, werden mit ihren Phasen entlang des Strahls addiert. Dann können auch Wellen interferieren, die mit verschiedenen Matrizen berechnet wurden; der obige Ausdruck enthält diese Interferenz. Das Gitter muss außerdem die transversalen Komponenten der Reflexe dieser Zonen enthalten, deshalb verfeinert ReciPro es bei Bedarf. Für Zonenachsen, bei denen dies zu viele Richtungen erfordern würde, steht nur das projizierte Potential (0 HOLZ-Schichten) zur Verfügung.
+
+Der TDS-Anteil verwendet dieselben Eigenvektoren. Für jedes Paar interferierender Wellen wird der Detektorkern mit beiden transversalen Wellenvektoren ausgewertet, für unabhängig schwingende Atome (Einstein-Modell), und das Integral über die Tiefe ist analytisch. Den Unterschied zur lokalen Näherung behandelt der [Abschnitt weiter unten](#local-nonlocal).
+
+Schon frühere Arbeiten haben die Translationssymmetrie perfekter Kristalle in diesem Sinn genutzt. Findlay et al. (2003) beschreiben die Blockdiagonalisierung der Strukturmatrix für eine konvergente Sonde. Watanabe et al. (2004) beschränken die einfallenden Wellen einer STEM-Rechnung auf die erste Brillouin-Zone und nutzen außerdem die zweidimensionale Punktgruppe. Sinkler und Marks (2010) verwenden die nicht zentralen Spalten der Streumatrix für die Präzessions-Elektronenbeugung.
+
+- S. D. Findlay, L. J. Allen, M. P. Oxley, C. J. Rossouw, *Ultramicroscopy* **96** (2003) 65–81. [doi:10.1016/S0304-3991(02)00381-9](https://doi.org/10.1016/S0304-3991(02)00381-9)
+- K. Watanabe, E. Asano, T. Yamazaki, Y. Kikuchi, I. Hashimoto, *Ultramicroscopy* **102** (2004) 13–21. [doi:10.1016/j.ultramic.2004.08.001](https://doi.org/10.1016/j.ultramic.2004.08.001)
+- W. Sinkler, L. D. Marks, *Z. Kristallogr.* **225** (2010) 47–55. [doi:10.1524/zkri.2010.1199](https://doi.org/10.1524/zkri.2010.1199)
+
+---
+
 ## Winkelabtastung der Sonde {#angular-sampling}
+
+Dieser Abschnitt beschreibt das quadratische Gitter von **Je Richtung**. **Gemeinsame Matrix** verwendet ein am reziproken Gitter ausgerichtetes Gitter und interpoliert nicht (siehe [oben](#shared-matrix)); auch dort bestimmt die Schrittweite, wie fein die Sonde abgetastet wird.
 
 Der einfallende Kegel wird auf einem quadratischen Richtungsgitter mit Schrittweite $\Delta\alpha$ (**Winkelauflösung** in den STEM-Optionen) abgetastet und überdeckt den Konvergenz-Halbwinkel $\alpha$ mit einem kleinen Rand. Die Zahl der Unterteilungen entlang einer Achse ist
 
@@ -76,19 +104,16 @@ $$N=\left\lceil\frac{2\alpha\times1.05}{\Delta\alpha}\right\rceil$$
 
 sodass die Zahl der Richtungen — und damit der zu lösenden Eigenwertprobleme — wie $N^{2}$ wächst. Dieses Gitter hat nichts mit der Zahl der Rasterpunkte zu tun: es diskretisiert die *Richtungen innerhalb der Sonde*, nicht die *Positionen der Sonde*.
 
-Es ist außerdem die einzige Quelle des oben beschriebenen hermiteschen Residuums, was dieses Residuum zu einem praktischen Konvergenzindikator macht. Die folgenden Werte wurden für SrTiO₃ [001] bei 200 kV mit $\alpha=25$ mrad, 128 Strahlen und 32×32 Rasterpunkten gemessen (mit einer früheren Strahlbasis). „Residuum“ ist $\max_{\mathbf q}\lvert I(\mathbf q)-I(-\mathbf q)^{*}\rvert$ bezogen auf $I(\mathbf 0)$; die letzten beiden Spalten geben die Aufhellung an, die die Betragssumme am hellsten Pixel hinzugefügt hätte.
+Die Interpolation auf diesem Gitter ist die Hauptquelle des oben beschriebenen hermiteschen Residuums; es ist daher ein praktischer Indikator für die Winkelabtastung. Die folgenden Werte wurden für SrTiO₃ [001] bei 200 kV mit $\alpha=25$ mrad, 128 Strahlen und 32×32 Rasterpunkten gemessen (mit einer früheren Strahlbasis). „Residuum“ ist $\max_{\mathbf q}\lvert I(\mathbf q)-I(-\mathbf q)^{*}\rvert$ bezogen auf $I(\mathbf 0)$; die letzten beiden Spalten geben die Aufhellung an, die die Betragssumme am hellsten Pixel hinzugefügt hätte.
 
-| $N$ | Richtungen | Elastisches Residuum | TDS-Residuum | Betragsfehler, elastisch | Betragsfehler, TDS |
+| $N$ | Gitterpunkte | Elastisches Residuum | TDS-Residuum | Betragsfehler, elastisch | Betragsfehler, TDS |
 |----:|-----------:|-----------------:|-------------:|------------------------:|--------------------:|
 | 16  | 256    | 1.2×10⁻³ | 6.1×10⁻³ | 2.4×10⁻⁵ | 1.1×10⁻⁴ |
 | 32  | 1024   | 4.1×10⁻⁴ | 2.6×10⁻³ | 1.1×10⁻⁶ | 1.3×10⁻⁵ |
 | 64  | 4096   | 5.6×10⁻⁵ | 7.2×10⁻⁴ | 5.8×10⁻⁸ | 4.3×10⁻⁷ |
 | 132 | 17424  | 3.8×10⁻⁵ | 1.1×10⁻⁴ | 4.2×10⁻⁸ | 3.6×10⁻⁸ |
 
-Die voreingestellte Winkelauflösung von 0,4 mrad ergibt $N=132$ für $\alpha=25$ mrad und liegt damit bereits im konvergierten Bereich. Zwei Punkte sind erwähnenswert:
-
-- Das TDS-Residuum ist auf jedem Gitter etwa eine Größenordnung größer als das elastische, weil die TDS-Koeffizienten zusätzlich das Dickenintegral der detektorselektierten Absorption enthalten.
-- Das Residuum ist ein Maximum über alle $\mathbf q$ und streut daher von Gitter zu Gitter, statt völlig gleichmäßig zu fallen; der zugrunde liegende Trend ist $O(h^{2})$.
+In diesem Beispiel ergibt die Standard-Winkelauflösung von 0,4 mrad ($N=132$) ein kleines Residuum. Das Residuum ist ein Maximum über alle $\mathbf q$ und fällt daher nicht völlig glatt ab. Ein kleines Residuum allein zeigt nicht, dass die Strahlbasis, die Abtastung der Detektorränder oder das TDS-Modell ausreicht; prüfe diese getrennt.
 
 ---
 
@@ -101,9 +126,9 @@ Für einen Detektor-Winkelbereich $\theta_1\leq\theta\leq\theta_2$ lässt sich d
 $$f'_{\kappa}(\mathbf g;\theta_1,\theta_2)=
 \int_{\theta_1}^{\theta_2}\sin\theta\,d\theta
 \int_0^{2\pi}
-\left|\Delta f_{e,\kappa}(\mathbf g,\theta,\phi)\right|^2\,d\phi$$
+F_{\kappa}(\mathbf g,\theta,\phi)\,d\phi$$
 
-Wählt man diesen Bereich passend zu einem BF-, ADF- oder HAADF-Detektor, so wird der TDS-Beitrag ausgewertet, der in diesen Detektor gelangt.
+Hier ist $F_{\kappa}$ der Integrand des absorptiven Streufaktors in [Anhang A3.1](calculation.md). Der Ausdruck hängt nur vom Differenzvektor $\mathbf g$ ab und ist daher die lokale Näherung. Wählt man diesen Bereich passend zu einem BF-, ADF- oder HAADF-Detektor, so wird der TDS-Beitrag ausgewertet, der in diesen Detektor gelangt.
 
 Die STEM-TDS-Intensität ist das Dickenintegral der detektorselektierten Absorption:
 
@@ -115,7 +140,7 @@ wobei $\widehat W_{\mathrm{det}}$ die detektorselektierte TDS darstellt. Sind di
 
 ---
 
-## Lokale und nichtlokale Absorption
+## Lokale und nichtlokale Absorption {#local-nonlocal}
 
 Das Absorptionspotential kann auf zwei Hauptarten behandelt werden.
 
@@ -126,7 +151,7 @@ Das Absorptionspotential kann auf zwei Hauptarten behandelt werden.
 
 In der lokalen Näherung lassen sich die Matrixelemente aus Differenzen reziproker Vektoren wie $U'_{\mathbf g-\mathbf h}$ auswerten. In der nichtlokalen Form erfordert jedes Paar $(\mathbf g,\mathbf h)$ eine eigene Winkelintegration, sodass der Aufwand mit der Strahlzahl rasch wächst.
 
-Standardmäßig verwendet das TDS-Signal des Ringdetektors eine lokale Näherung des Detektorkerns. In Tests mit wenigen Strahlen (32) bei 30 nm Dicke und 15 mrad Konvergenz wich der Bildmittelwert von einer Rechnung mit dem vollständigen nichtlokalen Kern um −7 bis −11 % für Si und Au bei 200 kV und um +38 % für Au bei 20 kV ab. Die Referenz war in den Strahlrichtungen nicht konvergiert; die Zahlen geben daher nur Vorzeichen und Größenordnung an. Berücksichtige dies, wenn du absolute HAADF-Intensitäten verwendest.
+Das Absorptionspotential beschreibt die Schwächung der elastischen Welle, der Detektorkern, wie viel diffuse Intensität in einen bestimmten Detektor gelangt. Gemeinsame Matrix verwendet für die elastische Welle ein lokales Absorptionspotential und standardmäßig einen Detektorkern, der die einzelnen Impulse der beiden interferierenden Wellen beibehält. Je Richtung verwendet standardmäßig für beides die lokale Näherung. Keine der beiden Methoden berechnet die Beugung der Elektronen nach der diffusen Streuung; siehe den [Vergleich mit Frozen Phonons](../../9-hrtem-stem-simulator/2-stem-simulation.md#method-accuracy).
 
 ---
 
@@ -141,7 +166,7 @@ In ReciPro versteht man STEM am einfachsten wie folgt: man beginnt mit derselben
 ## Praktische Parameter
 
 - **Detektorwinkel**: BF / ABF / ADF / HAADF sind Definitionen von $D(\mathbf Q)$ und $f'_{\kappa}(\mathbf g;\theta_1,\theta_2)$.
-- **Strahlzahl**: Hochfrequente Bildanteile und Channeling reagieren empfindlich auf die Zahl der einbezogenen Strahlen.
+- **Strahlzahl**: Hochfrequente Bildanteile und Channeling reagieren empfindlich auf die Zahl der einbezogenen Strahlen (**Wellen** bei Je Richtung, **Grenze elast. Streuung** und **HOLZ-Schichten** bei Gemeinsame Matrix).
 - **Dickenschritt**: Wird eine numerische Schichtintegration verwendet, prüfen Sie die Änderung, wenn die Schichtdicke halbiert wird.
 - **Winkelauflösung**: Legt das Richtungsgitter $N$ der Sonde fest (siehe [Winkelabtastung der Sonde](#angular-sampling)). Der Aufwand wächst wie $N^{2}$ und ist damit der wichtigste Hebel für die Rechenzeit.
 - **TDS-Modell**: Für HAADF-$Z$-Kontrast ist der TDS-Term ebenso wichtig wie der elastische Term.

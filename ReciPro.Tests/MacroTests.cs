@@ -172,4 +172,88 @@ public class MacroTests
         reject(lambda: c.ElectronTrajectoryStatistics(20, 85, 1000))
         reject(lambda: c.ElectronTrajectoryStatistics(20, 0, 50))
         """);
+    // 261219Cl 追加 (codex2 a18 §D-1): 同じ窓で STEM の計算の方法・核・HOLZ の層・弾性の上限・結晶を替えても、前の隠れた設定が次の計算に残らない
+    [Fact]
+    public void StemMethodSwitching() => Run("""
+        c = ReciPro.Crystal
+        def crystal(name, sg, sub, a, atoms):
+            c.BeginCreate(name)
+            if sub: c.SetSpaceGroupByNumber(sg, sub)
+            else: c.SetSpaceGroupByNumber(sg)
+            c.SetCellInAng(a)
+            for x in atoms: c.AddAtom(*x)
+            c.Commit()
+            ReciPro.Dir.SetRotationMatrix(1,0,0,0,1,0,0,0,1)
+        crystal("Si", 227, "1", 5.431, [("Si1", "Si", 0, 0, 0, 1, 0.5)])
+        s = ReciPro.STEM
+        s.AccVol = 200; s.ConvergenceAngle = 12; s.DetectorInnerAngle = 14; s.DetectorOuterAngle = 40
+        s.AngularResolution = 2; s.Thickness = 10; s.Defocus = 0; s.Cs = 0; s.DeltaV = 0; s.EffectiveSourceSize = 0
+        s.SingleImageMode(); s.ImageSize(6, 6); s.ImageResolution = 50; s.Threads = 4
+        s.EdxEnabled = False; s.DisplayBoth()
+        def run():
+            s.Simulate()
+            return list(s.GetImageValues())
+        def same(a, b): return len(a) == len(b) and max(abs(x - y) for x, y in zip(a, b)) < 1e-9 * max(abs(x) for x in a)
+        def shared(): return "shared-matrix" in s.RunInfo()
+        # 既定と、行列共有の基準
+        s.Method = "auto"; s.HolzLayers = 0; s.ElasticLimit = 45; s.TdsKernel = "default"
+        a0 = run()
+        assert shared() and s.HolzBothSides and s.TdsKernel == "default", s.RunInfo()
+        # 入射方向別: 片側の HOLZ と局所の核
+        s.Method = "per_direction"; s.NumberOfDiffractedWaves = 40; s.SliceThickness = 2
+        b0 = run()
+        assert not shared() and not same(a0, b0), s.RunInfo()
+        s.HolzBothSides = False; s.TdsKernel = "midpoint"
+        b1 = run()
+        assert not same(b0, b1)
+        # 行列共有へ戻すと、片側と中点の核は消え、最初の像と同じ
+        s.Method = "shared_matrix"
+        assert s.HolzBothSides and s.TdsKernel == "default"
+        assert same(a0, run()) and shared()
+        # 局所の核はどちらの方法でも使えるので、明示した値が残る。運動量の核は入射方向別へ替えると消える
+        s.TdsKernel = "local"
+        a1 = run()
+        assert not same(a0, a1)
+        s.Method = "per_direction"
+        assert s.TdsKernel == "local" and same(b0, run())
+        s.Method = "shared_matrix"; s.TdsKernel = "momentum"
+        assert same(a0, run())
+        s.Method = "per_direction"
+        assert s.TdsKernel == "default" and same(b0, run()) and not shared()
+        # 自動 + EDX は入射方向別、EDX を切ると行列共有へ戻る (EDX は分割 48 未満だと確認の窓を出すので、刻みを細かくする)
+        s.AngularResolution = 0.5
+        b2 = run()
+        s.Method = "shared_matrix"; s.TdsKernel = "momentum"; s.Method = "auto"
+        assert s.TdsKernel == "default"
+        s.EdxEnabled = True
+        e = run()
+        assert not shared() and same(b2, e), s.RunInfo()
+        s.EdxEnabled = False; s.AngularResolution = 2
+        assert same(a0, run()) and shared()
+        # HOLZ の層 0 → 自動 → 1 → 0
+        s.HolzLayers = -1
+        h = run()
+        assert shared()
+        s.HolzLayers = 1
+        h1 = run()
+        assert not same(a0, h1) and (same(h, a0) or same(h, h1)), s.BasisSummary()
+        s.HolzLayers = 0
+        assert same(a0, run())
+        # 明示した弾性の上限は別の結晶でも残り、自動に戻すと結晶ごとの値になる
+        def sto(): crystal("SrTiO3", 221, "", 3.905, [("Sr1", "Sr", 0, 0, 0, 1, 0.5), ("Ti1", "Ti", 0.5, 0.5, 0.5, 1, 0.5), ("O1", "O", 0.5, 0.5, 0, 1, 0.5)])
+        sto()
+        t0 = run()
+        assert abs(s.ElasticLimit - 45) < 1e-9 and "45" in s.BasisSummary(), s.BasisSummary()
+        s.ElasticLimit = 0
+        t1 = run()
+        assert s.ElasticLimit == 0 and not same(t0, t1), s.BasisSummary()
+        s.ElasticLimit = 45
+        assert same(t0, run())
+        # 収束角より小さい上限は断り、値は変わらない
+        try:
+            s.ElasticLimit = 5
+        except Exception: pass
+        else: raise AssertionError("accepted")
+        assert abs(s.ElasticLimit - 45) < 1e-9
+        """);
 }

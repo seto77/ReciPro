@@ -237,6 +237,12 @@ public partial struct ImageSimulatorSetting
     /// <summary>261105Cl 追加: シリーズのデフォーカスの開始値・刻み (nm)・個数</summary>
     public double SerialDefocusStart, SerialDefocusStep;
     public int SerialDefocusNum;
+
+    /// <summary>261219Cl 追加: STEM の計算の方法と HOLZ の層。**末尾に追加** (上の MemoryPack の注意)。StemHolzLayers が null = この版より前に保存した設定 (方法には触れない)</summary>
+    public StemMethod StemMethod;
+    public int? StemHolzLayers;
+    /// <summary>261219Cl 追加: 弾性散乱角の上限 (rad、0 = 自動)。StemHolzLayers が null なら触れない</summary>
+    public double StemElasticLimit;
     #endregion
 
     public override readonly string ToString() => Name;
@@ -295,6 +301,7 @@ public partial struct ImageSimulatorSetting
         EdxEnabled = f.EdxEnabled;
         EdxChannels = null;//260802Cl: 未使用 (EDX が ON なら利用可能な特性 X 線を常に全部計算する)。枠だけ残す
         EdxLineSeries = f.EdxLineSeries;//260925Cl 追加
+        (StemMethod, StemHolzLayers, StemElasticLimit) = (f.STEM_Method, f.STEM_HolzLayers, f.STEM_ElasticLimit); // 261219Cl 追加
     }
 
     public readonly void Apply(FormImageSimulator f)
@@ -351,6 +358,7 @@ public partial struct ImageSimulatorSetting
         //旧 blob では AngularResolution が 0 になるので、その場合だけ現在値を保つ (0 は probe 分割数が 0 除算になる無効値)
         if (AngularResolution > 0)
             f.STEM_AngularResolution = AngularResolution;
+        if (StemHolzLayers is { } layers) (f.STEM_Method, f.STEM_HolzLayers, f.STEM_ElasticLimit) = (StemMethod, layers, StemElasticLimit); // 261219Cl 追加
         f.EdxLineSeries = EdxLineSeries;//260925Cl 追加: 候補一覧を作る EdxEnabled より前に (同じ条件で 1 回だけ列挙する)
         f.EdxEnabled = EdxEnabled;
         //260802Cl: EdxChannels は未使用 (常に全チャネル計算) なので適用しない

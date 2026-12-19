@@ -317,9 +317,12 @@ ReciPro.StructureViewer.Export3DModel('D:/print/NaCl_edges.stl', maxSizeInMM=60,
 | `#.ImageSize(width, height)` | 이미지 크기 설정 (pixel) |
 | `#.ImageResolution` | 이미지 해상도 (nm/pixel) |
 | `STEM.AngularResolution` | 수렴빔의 각도 해상도 (mrad) |
-| `STEM.SliceThickness` | TDS 계산을 위한 슬라이스 두께 (nm) |
-| `STEM.HolzBothSides` | 빔 기저에 0층 양쪽의 고차 라우에 영역(HOLZ)을 넣는다(true/false, 기본값 true). 후보 빔을 g → −g로 닫고 쌍(g, −g)마다 두 빔의 추정 중요도의 합으로 순위를 매겨, 대략 지정한 수가 되도록 각 라우에 층의 빔 수를 정한다. 빔 수가 같아도 계산 시간은 한쪽 기저보다 길어질 수 있다. false는 한쪽 기저(주로 에발트 구 쪽)로, 빔 수를 늘려도 TDS가 몇 % 작게 나온다. 저장하지 않음 |
-| `STEM.TdsKernel` | 실험적. TDS 계산의 검출기 커널: `"local"`(국소, 기본값) 또는 `"midpoint"`(중점, 비국소: 검출기 고리를 각 빔 쌍의 평균 운동량만큼 옮겨, 깊은 층에서 확산 전자의 생성을 물리에 가깝게 한다. 시간은 국소와 거의 같다. 생성된 확산 전자의 재분배는 다루지 않으므로, 40–85 mrad 부근의 출사 상은 동결 포논 참조에서 벗어날 수 있다). 저장하지 않음 |
+| `STEM.SliceThickness` | TDS 계산을 위한 슬라이스 두께 (nm). 입사 방향별에서만 사용 |
+| `STEM.Method` | 계산 방법: `"auto"`(기본값. 쓸 수 있으면 `"shared_matrix"`, 아니면 `"per_direction"`), `"shared_matrix"`(행렬 공유) 또는 `"per_direction"`(입사 방향별). [계산 방법](../9-hrtem-stem-simulator/2-stem-simulation.md#calculation-methods) 참조. 먼저 설정한다: 그 방법이 쓸 수 없는 `TdsKernel`과 `HolzBothSides`를 기본값으로 되돌린다(`"auto"`에서는 항상) |
+| `STEM.HolzLayers` | 행렬 공유: 0차 라우에 영역의 양쪽에 각각 넣는 고차 라우에 영역의 층 수(0–3). −1(기본값)은 자동 |
+| `STEM.ElasticLimit` | 행렬 공유: 탄성 산란각 상한(mrad). 수렴 반각부터 523까지. 0(기본값)은 자동 |
+| `STEM.HolzBothSides` | 입사 방향별에서만 사용. 빔 기저에 0층 양쪽의 고차 라우에 영역(HOLZ)을 넣는다(true/false, 기본값 true). 후보 빔을 g → −g로 닫고 쌍(g, −g)마다 두 빔의 추정 중요도의 합으로 순위를 매겨, 대략 지정한 수가 되도록 각 라우에 층의 빔 수를 정한다. 빔 수가 같아도 계산 시간은 한쪽 기저보다 길어질 수 있다. false는 한쪽 기저(주로 에발트 구 쪽)로, 시험에서는 빔 수를 늘려도 TDS가 몇 % 작게 나왔다. 저장하지 않음 |
+| `STEM.TdsKernel` | TDS 계산의 검출기 커널: `"default"`(행렬 공유에서는 `"momentum"`, 입사 방향별에서는 `"local"`), `"momentum"`(행렬 공유만. 간섭하는 두 파의 운동량을 따로 다룸), `"local"`(국소 근사. 좁은 명시야 검출기에서는 산만 강도가 음수가 될 수 있음) 또는 `"midpoint"`(입사 방향별만, 실험적. 검출기 고리를 각 빔 쌍의 평균 운동량만큼 옮김). 저장하지 않음 |
 | `STEM.Threads` | STEM 계산에 사용하는 스레드 수의 상한(0 = 모든 논리 프로세서, 기본값 0). 양의 값은 병렬 작업을 제한한다(다른 무거운 프로그램과 동시에 실행할 때 등). 계산 시간은 늘어나지만 상은 변하지 않는다(반올림 오차 범위). 저장하지 않음 |
 | `HRTEM.Mode_LinearImage()` | 선형 이미지 (준-가간섭성) 모델 사용 |
 | `HRTEM.Mode_TCC()` | TCC (transmission cross coefficient) 모델 사용 |
@@ -349,9 +352,9 @@ ReciPro.StructureViewer.Export3DModel('D:/print/NaCl_edges.stl', maxSizeInMM=60,
 | `STEM.DisplayTDS()` | TDS (비탄성) 성분만 표시 |
 | `STEM.EdxEnabled` | STEM 계산에서 EDX 맵도 계산할지 (조회·설정) |
 | `STEM.GetImageValues(thicknessIndex, defocusIndex)` | 마지막 계산에서 표시 중인 STEM 신호(Both, Elastic, TDS 또는 선택한 EDX 맵)의 원시 값을, 표시 정규화와 흐림 적용 전의 값으로 행 단위(폭 × 높이)의 리스트로 반환. Both, Elastic, TDS는 검출기에 도달하는 입사 전자의 비율. `thicknessIndex`와 `defocusIndex`(0부터)는 연속 이미지의 순서를 따르며, 단일 이미지에서는 생략 |
-| `STEM.BasisSummary()` | 마지막 STEM 계산(`STEM.GetImageValues`가 읽는 상)에 사용한 빔 기저의 요약을 반환: 빔 수(및 요청한 수), 정대축과 입사빔으로부터의 어긋남 각, 라우에 영역 층 l별 빔 수와 면내 범위, 중심이 검출기 고리 안에 들어가는 탄성 빔 수, 검출기 안의 가장 낮은 HOLZ 고리와 그 띠의 빔 중 기저에 들어 있는 수, 사용한 옵션 |
+| `STEM.BasisSummary()` | 마지막 STEM 계산(`STEM.GetImageValues`가 읽는 상)에 사용한 빔 기저의 요약을 반환: 빔 수(및 요청한 수), 정대축과 입사빔으로부터의 어긋남 각, 라우에 영역 층 l별 빔 수와 면내 범위, 중심이 검출기 고리 안에 들어가는 탄성 빔 수, 검출기 안의 가장 낮은 HOLZ 고리와 그 띠의 빔 중 기저에 들어 있는 수, 사용한 옵션. 행렬 공유에서는 입사 방향의 수, 푼 행렬의 개수와 차원, 탄성 산란각 상한, 넣은 라우에 영역, 1차 라우에 영역의 고리, TDS 커널 |
 | `HRTEM.GetImageValues(thicknessIndex, defocusIndex)` | 마지막 HRTEM 상의 원시 값을 행 단위 (폭 × 높이, 행 0이 위) 리스트로 반환합니다. 표시용 정규화와 흐림 전의 값이며, 입사 빔을 1로 한 강도입니다. `thicknessIndex`와 `defocusIndex` (0부터)는 연속 상의 순서이며, 단일 상에서는 생략합니다. 상 시뮬레이터에서 마지막으로 계산을 마친 HRTEM 상이며, 마지막 계산이 HRTEM이 아니거나 끝나지 않았으면 실패합니다 |
-| `STEM.RunInfo()`, `HRTEM.RunInfo()` | 마지막 STEM 또는 HRTEM 계산의 조건을 영어 텍스트로 반환합니다: 결정(구조 식별값 포함), 전압, 요청한 빔 수와 실제 빔 수, 광학 조건, 두께와 디포커스 값, 결정 방위, 산란 인자와 흡수 모델, 풀이 방법, 기본값과 다른 모델 설정. 현재 화면의 값이 아니라 그 계산에 사용한 조건입니다. 마지막 계산이 다른 종류이거나 완료되지 않았으면 실패합니다. |
+| `STEM.RunInfo()`, `HRTEM.RunInfo()` | 마지막 STEM 또는 HRTEM 계산의 조건을 영어 텍스트로 반환합니다: 결정(구조 식별값 포함), 전압, 요청한 빔 수와 실제 빔 수(행렬 공유에서는 한 행렬에 들어가는 빔 수의 최댓값), 광학 조건, 두께와 디포커스 값, 결정 방위, 산란 인자와 흡수 모델, 풀이 방법, 기본값과 다른 모델 설정. 현재 화면의 값이 아니라 그 계산에 사용한 조건입니다. 마지막 계산이 다른 종류이거나 완료되지 않았으면 실패합니다. |
 
 ### 이미지 저장
 
