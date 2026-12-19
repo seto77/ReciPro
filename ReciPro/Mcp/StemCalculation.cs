@@ -66,9 +66,11 @@ internal static class StemCalculation
             "detector names a preset (the angles are fixed, chosen for convergence 25 mrad); detector_mrad gives the range instead (not both). One detector per job. " +
             "Omitted arguments take one versioned preset (stem-261219): HAADF, 200 kV, convergence 25 mrad, an ideal corrected probe, thickness 20 nm, a 2 nm x 2 nm field. " +
             "thickness_nm and defocus_nm are each one value or {start, stop, step}, so a thickness-defocus map is one call (up to 21 points each, 64 images in all). " +
-            "Keep method auto unless the user asks for a particular method. For quantitative work, check convergence: repeat with a smaller angular_step_mrad and a larger elastic_limit_mrad (beams for method per_direction). " +
+            // "Keep method auto unless the user asks for a particular method. For quantitative work, check convergence: repeat with a smaller angular_step_mrad and a larger elastic_limit_mrad (beams for method per_direction). " + // 261219Cl 変更前 (codex2 a27 §10-1: auto のまま上限を大きくすると、方法そのものが替わることがある)
+            "Keep method auto unless the user asks for a particular method. For quantitative work, check convergence with the same method in every run (give method the value of summary.method): reduce angular_step_mrad, then for shared_matrix increase elastic_limit_mrad and compare holz_layers, or for per_direction increase beams. " +
             "Intensity is the fraction of incident electrons that reach the detector (1 = every electron); the elastic and thermal diffuse scattering (TDS) parts are also given separately, and vacuum_fraction is the same quantity without a specimen. " +
-            "TDS needs atomic displacement parameters: with a detector outside the probe cone (laadf and haadf at convergence 25 mrad) a record without them is refused (MISSING_ADP); with bf or abf it is computed as a static lattice, with a note. " +
+            // "TDS needs atomic displacement parameters: with a detector outside the probe cone (laadf and haadf at convergence 25 mrad) a record without them is refused (MISSING_ADP); with bf or abf it is computed as a static lattice, with a note. " + // 261219Cl 変更前 (§10-2: 検出器の名前では決まらない)
+            "TDS needs atomic displacement parameters. Without them, a detector entirely outside the probe cone is refused (MISSING_ADP); if the detector overlaps the cone, the image of a static lattice is computed, with a note. " +
             "The TDS model omits diffraction after diffuse scattering, so it can underestimate the diffuse part in a narrow bright-field detector. " +
             "The image is periodic; its center is the center of the unit cell projected along the zone axis; +Y is the normal of up_hkl. " +
             "Returns a job_id at once: poll job_status, then call job_result. Pass notes[] on to the user.",
@@ -88,13 +90,13 @@ internal static class StemCalculation
                 "detector_mrad": { "type": "array", "items": { "type": "number", "minimum": 0, "maximum": 1000 }, "minItems": 2, "maxItems": 2,
                                    "description": "Inner and outer semi-angles of the detector (mrad), instead of detector; inner 0 is a disc (bright field)." },
                 "angular_step_mrad": { "type": "number", "exclusiveMinimum": 0, "maximum": 10, "default": 0.4,
-                                       "description": "Largest step between incident directions in the probe cone (mrad); at most 400 steps across the cone (2 x 1.05 x convergence / step). The shared-matrix method uses a grid aligned with the reciprocal lattice, so its step can be smaller than this (angular_step_mrad_used in the result). The intensity of a narrow detector can depend on how many directions fall near its edge." },
+                                       "description": "Requested sampling step between incident directions in the probe cone (mrad); at most 400 steps across the cone (2 x 1.05 x convergence / step). The shared-matrix method uses a grid aligned with the reciprocal lattice, so its step can be smaller than this (angular_step_mrad_used in the result). The intensity of a narrow detector can depend on how many directions fall near its edge." },
                 "method": { "type": "string", "enum": ["auto", "shared_matrix", "per_direction"], "default": "auto",
                             "description": "Calculation method. shared_matrix: incident waves whose transverse wavevectors differ by a reciprocal-lattice vector share one scattering matrix, so nothing is interpolated between directions; refused when it does not apply (for example anisotropic displacement parameters). per_direction: one matrix for each incident direction with the given number of beams, and the amplitudes are interpolated between directions. auto: shared_matrix when it applies, else per_direction (notes[] gives the reason)." },
                 "holz_layers": { "type": "integer", "minimum": 0, "maximum": 3, "description": "Shared-matrix method: highest order of Laue zones included. Omit for automatic selection: normally 0 (projected potential); 1 is attempted when the estimated thermal damping of the first-order Laue zone ring is weak. Higher orders take much longer. The result reports the order used." },
                 "elastic_limit_mrad": { "type": "number", "exclusiveMinimum": 0, "maximum": 250,
-                                        "description": "Shared-matrix method: largest elastic scattering angle included (mrad), at least convergence_mrad; it is independent of the outer angle of the detector. Omitted: chosen automatically (about 75 mrad at 200 kV and 25 mrad convergence; wider when a first-order Laue zone ring has to be included). A larger limit includes more beams, so it takes more time and memory; raise it to include elastic scattering in a HAADF ring. TDS always covers the whole detector." },
-                "beams": { "type": "integer", "minimum": 8, "maximum": 1000, "default": 80, "description": "Per-direction method only: number of beams (Bloch waves) in the matrix. 80 is for a first look; raise it step by step (several hundred or more) until the result stops changing." },
+                                        "description": "Shared-matrix method: largest elastic scattering angle included (mrad), at least convergence_mrad; it is independent of the outer angle of the detector. Omitted: chosen automatically (about 75 mrad at 200 kV and 25 mrad convergence; wider when a first-order Laue zone ring has to be included). A larger limit includes more beams, so it takes more time and memory; raise it to include elastic scattering in a HAADF ring. TDS, when included, always covers the whole detector." },
+                "beams": { "type": "integer", "minimum": 8, "maximum": 1000, "default": 80, "description": "Per-direction method only: requested number of beams (Bloch waves) in the matrix (beams_used in the result is the actual number). 80 is for a first look; raise it step by step (several hundred or more) until the result stops changing." },
                 "thickness_nm": {
                   "oneOf": [
                     { "type": "number", "exclusiveMinimum": 0, "maximum": 1000 },
@@ -141,7 +143,7 @@ internal static class StemCalculation
     {
         var inv = CultureInfo.InvariantCulture;
         var crystal = CrystalCatalog.Get(args.String("crystal_id", 1, 160, required: true));
-        var (missing, total, _) = CrystalCatalog.AdpStats(crystal.CreateCrystal());
+        // var (missing, total, _) = CrystalCatalog.AdpStats(crystal.CreateCrystal()); // 261219Cl 変更前
         // 261218Cl 移動: 変位パラメータの無い結晶の拒否は、検出器を読んだ後へ (BF・ABF では静止格子で計算する)
         // if (missing == total)
         //     throw new McpToolException(crystal.Origin == "user" ? ... : ...);
@@ -202,7 +204,8 @@ internal static class StemCalculation
 
         // 261218Cl 変更 (codex2 a2 §B-3、a3 §B-3 の案 1): 変位パラメータの無い結晶は、検出器の幾何だけで決める (名前で指定しても角度で指定しても同じ)。
         //  円錐の外 (暗視野だけ) は拒否、円錐に掛かる検出器は静止格子の弾性像として計算して注記
-        var staticLattice = missing == total;
+        // var staticLattice = missing == total; // 261219Cl 変更前 (codex2 a27 §5: 占有率 0 の席も数えたので、そこだけに変位パラメータがあると、TDS の無い計算を断らなかった)
+        var staticLattice = !crystal.CreateCrystal().Atoms.Any(a => a.Occ != 0 && a.Dsf.BisoEffective > 0); // 計算と同じ条件
         if (staticLattice && relation == "outside")
             throw new McpToolException(crystal.Origin == "user"
                 ? new McpError("MISSING_ADP", "The imported structure has no atomic displacement parameters; a detector outside the probe cone (dark field) needs them (thermal diffuse scattering is a large part of the signal).", "/crystal_id",
@@ -211,7 +214,7 @@ internal static class StemCalculation
                     $"{crystal.Record.name?.Trim()} ({crystal.RecordKey}) has no atomic displacement parameters; a detector outside the probe cone (dark field) needs them (thermal diffuse scattering is a large part of the signal).", "/crystal_id",
                     Suggestion: "Choose a record of the same phase with displacement parameters (resolve_crystal reports adp for each candidate)."));
         // 261219Cl 変更 (codex2 a9 §5-1): 静止格子を低温の結果と混同させない。BF でも大きく違う (Si [001] 40 nm の BF/BF₀ のセル平均は、ReciPro の収束した値で B 0 が約 0.93、B 0.5 Å² が 0.81)。
-        //  AdpStats は BisoEffective == 0 を見るので、明示の 0 と欠損を区別しない言い方に
+        //  BisoEffective が 0 かどうかを見るので、明示の 0 と欠損を区別しない言い方に
         if (staticLattice)
             notes.Add(new McpNote("STATIC_LATTICE",
                 // "The crystal has no atomic displacement parameters, so the elastic image of a static lattice (B = 0) was computed: no thermal diffuse scattering, and the absorption and Debye–Waller damping are those of a static lattice. Signal from outside the bright-field disc, in particular, can differ much from reality; for numbers, use a record with displacement parameters.",
@@ -390,7 +393,9 @@ internal static class StemCalculation
         model.RotationMatrix = new Matrix3D(rotation);
         var forecast = new BetheMethod(model).ForecastStemMethod(options, voltage, rotation, conv / 1000, images, pixels * pixels, thread: McpJobs.ThreadCap);
         if (method == StemMethod.Coset && forecast.Method != StemMethod.Coset)
-            throw new McpToolException(new McpError("METHOD_UNAVAILABLE", $"The shared-matrix method cannot be used: {forecast.Reason}.", "/method",
+            throw new McpToolException(crystal.Origin != "public" && ResultStore.ReturnPolicy != "all" // 261219Cl 変更 (codex2 a27 §1): 理由には行列の次元など、格子の大きさを推せる値が入る
+                ? new McpError("METHOD_UNAVAILABLE", "The shared-matrix method cannot be used for this structure with these settings.", "/method", Suggestion: "Use method auto or per_direction.")
+                : new McpError("METHOD_UNAVAILABLE", $"The shared-matrix method cannot be used: {forecast.Reason}.", "/method",
                 Suggestion: forecast.Obstacle == StemCosetObstacle.HolzOffGrid ? "Use holz_layers 0 (projected potential), or method per_direction." : "Use method auto or per_direction."));
         if (forecast.Method == StemMethod.Conventional && !args.Has("beams")) addDefault($"{DefaultBeams} beams (Bloch waves)", $"ビーム (Bloch 波) {DefaultBeams} 本");
         if (args.Has("beams"))
@@ -422,7 +427,7 @@ internal static class StemCalculation
         // var job = McpJobs.Start("simulate_haadf", crystal, (job, ct) => Run(request, notes, job, ct), request.RawArguments); // 261218Cl 変更前
         var job = McpJobs.Start("simulate_stem", crystal, (job, ct) => Run(request, notes, job, ct), request.RawArguments);
         var o = new JsonObject { ["job_id"] = job.Id, ["state"] = job.State, ["detector"] = label, ["image_pixels"] = new JsonArray(pixels, pixels), // 261219Cl 変更 (codex2 a26 §A-3 ②): probe_grid_across (入射方向別の正方格子の分割) は下へ
-            ["thickness_points"] = thicknesses.Length, ["defocus_points"] = defocuses.Length, ["method"] = forecast.Method == StemMethod.Coset ? "shared_matrix" : "per_direction" }; // 261219Cl 追加: method
+            ["thickness_points"] = thicknesses.Length, ["defocus_points"] = defocuses.Length, ["method_forecast"] = forecast.Method == StemMethod.Coset ? "shared_matrix" : "per_direction" }; // 261219Cl 追加。codex2 a27 §7-2: 計算を始めるときの空きメモリで替わりうるので見込み (確定は要約の method)
         if (forecast.Method == StemMethod.Conventional) o["probe_grid_across"] = division; // 261219Cl 変更: 行列共有の格子は逆格子に合わせるので、この分割は使わない
         // return McpJobs.Started(job, o, $"Started job {job.Id} (HAADF-STEM, {pixels} x {pixels} pixels, {thicknesses.Length} thickness point(s)). This may take minutes. Poll job_status, then call job_result."); // 261218Cl 変更前
         return McpJobs.Started(job, o, $"Started job {job.Id} ({label}, {pixels} x {pixels} pixels, {thicknesses.Length} thickness and {defocuses.Length} defocus point(s)). This may take minutes. Poll job_status, then call job_result.");
@@ -604,7 +609,15 @@ internal static class StemCalculation
                          : "ビームの数や入射の方向の刻み (angular_step_mrad) など、計算の収束を確かめてください。")));
         }
         // 261218Cl 追加 (codex2 a3 §F-2): 検出器が円錐に掛かるのに、真空で検出器に入る入射方向が格子に 1 つも無い (直進波を取り逃がした)
-        if (q.Relation != "outside" && r.VacuumDirectionCount == 0)
+        // 261219Cl 変更 (codex2 a27 §2): 行列共有の格子は逆格子に合わせるので、実際に入ったかどうかは格子の大きさの手掛かりになる。私有の結晶では、渡された角度だけで決める (検出器の幅が刻みの 2 倍より狭い)
+        if (q.Crystal.Origin != "public")
+        {
+            if (q.Relation != "outside" && q.OuterMrad - q.InnerMrad < 2 * q.StepMrad)
+                notes.Add(new McpNote("DETECTOR_UNDERSAMPLED",
+                    "The detector is narrower than twice the angular step, so the direct beam on it may be poorly sampled. Use a smaller angular_step_mrad.",
+                    "検出器の幅が角度の刻みの 2 倍より狭いので、検出器に入る直進波を十分に拾えていない可能性があります。angular_step_mrad を小さくしてください。", "/angular_step_mrad"));
+        }
+        else if (q.Relation != "outside" && r.VacuumDirectionCount == 0)
             notes.Add(new McpNote("DETECTOR_UNDERSAMPLED",
                 "The detector reaches into the probe cone, but no incident direction of the grid falls on it without a specimen (vacuum_fraction 0): the direct beam on the detector is not sampled. Use a smaller angular_step_mrad.",
                 "検出器は収束の円錐に掛かっていますが、試料が無いときに検出器に入る入射方向が格子に 1 つもありません (vacuum_fraction 0)。検出器に入る直進波を取り逃がしています。angular_step_mrad を小さくしてください。",

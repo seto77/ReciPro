@@ -95,6 +95,7 @@ try {
 
     # 261219Cl 追加 (codex2 a26 §4): STEM の行列共有の方法を小さな条件で 1 本。方法を名指しする (auto では、入射方向別に切り替わっても通ってしまう)
     #   石英のレコードは異方性の変位パラメータでこの方法が使えないので、等方性のケイ素で
+    if ($native.enabled) { # native が無いと TDS の行列の積ができず、この方法は使えない (-ExpectNative なら上で失敗にしている)
     $si = (Invoke-Tool 'resolve_crystal' @{ query = 'Si' }).structuredContent.candidates[0].crystal_id
     $sw.Restart()
     $job = (Invoke-Tool 'simulate_stem' @{ crystal_id = $si; zone = @(0, 0, 1); detector = 'abf'; method = 'shared_matrix'; holz_layers = 0; angular_step_mrad = 3; thickness_nm = 5; field_nm = 0.5; pixel_nm = 0.025 }).structuredContent.job_id
@@ -110,6 +111,7 @@ try {
     foreach ($f in 'abf.png', 'abf.npy', 'series.csv', 'manifest.json') { if (-not (Test-Path (Join-Path $sc.result_directory $f))) { throw "The STEM job has no $f." } }
     Write-Host "STEM: $($sc.summary.matrices_solved) matrices, dimension up to $($sc.summary.matrix_dimension_max), $([math]::Round($sw.Elapsed.TotalSeconds, 1)) s"
     Write-Host $sc.summary.text
+    }
 
     $p.StandardInput.Close()
     if (-not $p.WaitForExit($TimeoutSec * 1000)) { throw 'The server did not exit after stdin closed.' }

@@ -422,7 +422,7 @@ public class McpServerTests
         {
             ["crystal_id"] = si, ["zone"] = A(1, 1, 0), ["beams"] = 40, ["angular_step_mrad"] = 3, ["field_nm"] = 0.8, ["pixel_nm"] = 0.04, ["detector_mrad"] = A(0, 100), ["thickness_nm"] = Range(5, 10, 5),
         });
-        Assert.Equal("shared_matrix", (string)sharedStart["method"]);
+        Assert.Equal("shared_matrix", (string)sharedStart["method_forecast"]);
         Assert.Null(sharedStart["probe_grid_across"]); // 261219Cl: 入射方向別の正方格子の分割
         jobId = (string)sharedStart["job_id"];
         Assert.Equal("succeeded", (string)s.Wait(jobId, 600)["state"]);
@@ -440,6 +440,10 @@ public class McpServerTests
         foreach (var key in new[] { "method", "method_requested", "matrices_solved", "matrix_dimension_min", "matrix_dimension_max", "angular_step_mrad", "preset" })
             Assert.True(JsonNode.DeepEquals(cosetSum[key], stemEff[key]) && stemEff[key] != null, $"{key}: summary {cosetSum[key]}, manifest {stemEff[key]}");
         Assert.Null(stemEff["beams_used"]);
+        // 261219Cl 追加 (codex2 a27 §7-3): 使わない鍵は null で残す。丸めた値と、manifest の計算の欄の値も合う
+        foreach (var key in new[] { "method_reason", "beams_requested", "beams_used" }) Assert.True(cosetSum.AsObject().ContainsKey(key) && stemEff.AsObject().ContainsKey(key), key);
+        Assert.Equal((double)stemEff["angular_step_mrad_used"]!, (double)cosetSum["angular_step_mrad_used"]!, 1e-4);
+        Assert.Equal((int)stemEff["calculation"]!["incident_directions_used"]!, (int)cosetSum["incident_directions_used"]!);
         Assert.Null(stemEff["tds_slice_nm"]);
         Assert.InRange((double)cosetSum["elastic_limit_mrad"]!, 75, 76); // asin(30 nm⁻¹ · 2.508 pm)
         Assert.InRange((double)cosetSum["angular_step_mrad_used"]!, 1, 3);
@@ -460,6 +464,13 @@ public class McpServerTests
         foreach (var line in new[] { "s.Method = 'shared_matrix'", "_set(s, 'HolzLayers', 0)", "_set(s, 'ElasticLimit', 75.", "s.Method = 'auto'", "s.TdsKernel = 'default'" })
             Assert.Contains(line, mcr);
         foreach (var line in new[] { "HolzBothSides", "NumberOfDiffractedWaves", "SliceThickness", "'momentum'" }) Assert.DoesNotContain(line, mcr); // 行列共有の方法が使わない設定は書かない
+        // 261219Cl 追加 (codex2 a27 §7-1): 鍵の名前が stem_method だった仕事 (261219 の途中まで) も、行列共有の方法として開ける
+        var oldManifest = Path.Combine((string)r["result_directory"], "manifest.json"); var saved = File.ReadAllText(oldManifest);
+        var edited = JsonNode.Parse(saved)!.AsObject(); edited["effective"]!["stem_method"] = "shared_matrix"; edited["effective"]!.AsObject().Remove("method");
+        File.WriteAllText(oldManifest, edited.ToJsonString());
+        s.CallOk("show_result", new JsonObject { ["job_id"] = jobId });
+        Assert.Contains(Directory.GetFiles((string)r["result_directory"], "show_*.mcr"), f => File.ReadAllText(f).Contains("s.Method = 'shared_matrix'"));
+        File.WriteAllText(oldManifest, saved);
         // 値の誤りと、使えない方法の指定は、仕事を始める前に断る
         Assert.Equal("INVALID_ARGUMENT", (string)s.Call("simulate_stem", new JsonObject { ["crystal_id"] = si, ["elastic_limit_mrad"] = 20 })["structuredContent"]!["error"]!["code"]);
 
@@ -645,6 +656,25 @@ public class McpServerTests
         var stemRes = s.Call("job_result", new JsonObject { ["job_id"] = stemJob })["structuredContent"]!;
         Assert.Contains(stemRes["notes"]!.AsArray(), n => (string)n!["code"] == "ANGULAR_SAMPLING_FOR_THICKNESS" && ((string)n["message"]).Contains("likely too coarse"));
         Assert.Contains(stemRes["notes"]!.AsArray(), n => (string)n!["code"] == "LOW_ANGLE_BEAM_CONVERGENCE" && ((string)n["message"]).Contains("do not guarantee convergence")); // 261219Cl 追加
+
+        // 261219Cl 追加 (codex2 a27): 私有の結晶では、実際の本数・自動で決まる層の数・行列の次元 (格子の大きさを推せる) を返さない
+        var stemSum = stemRes["summary"]!.AsObject();
+        Assert.Equal(20, (int)stemSum["beams_requested"]!);
+        foreach (var key in new[] { "beams_used", "holz_layers", "matrix_dimension_max", "angular_step_mrad_used", "text" }) Assert.False(stemSum.ContainsKey(key), key);
+        var largeCell = (string)s.CallOk("import_input", new JsonObject { ["file_ref"] = W("large.cif", nacl.Replace("5.64", "12.0")) })["crystal_id"];
+        JsonNode tooLarge() => s.Call("simulate_stem", new JsonObject { ["crystal_id"] = largeCell, ["method"] = "shared_matrix", ["voltage_kv"] = 1000, ["elastic_limit_mrad"] = 250, ["holz_layers"] = 0 });
+        var refusal = tooLarge();
+        Assert.Equal("METHOD_UNAVAILABLE", Code(refusal));
+        Assert.DoesNotContain("dimension", refusal.ToJsonString());
+        Policy("all");
+        refusal = tooLarge();
+        Assert.Equal("METHOD_UNAVAILABLE", Code(refusal));
+        Assert.Contains("dimension", refusal.ToJsonString());
+        Policy(null);
+        // 占有率 0 の席だけに変位パラメータがある結晶は、静止格子として扱う (暗視野は断る)
+        var emptySite = (string)s.CallOk("import_input", new JsonObject { ["file_ref"] = W("empty.cif", nacl.Replace("_atom_site_U_iso_or_equiv\n", "_atom_site_U_iso_or_equiv\n_atom_site_occupancy\n")
+            .Replace("SecretNa Na 0 0 0 0.01", "SecretNa Na 0 0 0 0 1").Replace("SecretCl Cl 0.5 0.5 0.5 0.01", "SecretCl Cl 0.5 0.5 0.5 0.01 0")) })["crystal_id"];
+        Assert.Equal("MISSING_ADP", Code(s.Call("simulate_stem", new JsonObject { ["crystal_id"] = emptySite })));
 
         // 保存先: 私有の結晶の CIF は公開の結晶と別のフォルダー。公開のファイルに私有の名前・ラベルは入らない
         Policy("all");

@@ -298,7 +298,8 @@ internal static class McpJobs
         // 261218Cl 追加 (codex2 a3 §F-4): simulate_stem の計算の条件 (入力と、入力から決まる値。static_lattice は ADP_MISSING と同じ事実)
         "detector", "detector_label", "detector_relation_to_probe", "defocus_nm", "defocus_points", "cs_mm", "cc_mm", "energy_spread_ev_fwhm", "chromatic_delta_nm",
         "source_fwhm_nm", "static_lattice", "representative",
-        "method", "holz_layers", // 261219Cl 追加: STEM の計算の方法。angular_step_mrad_used は逆格子の間隔の整数分の 1、elastic_limit_mrad の自動は環の角によるので返さない
+        // "method", "holz_layers", // 261219Cl 変更前
+        "method", "method_requested", // 261219Cl 追加: STEM の計算の方法。angular_step_mrad_used は逆格子の間隔の整数分の 1、elastic_limit_mrad と holz_layers の自動は環の角と減衰によるので返さない (codex2 a27 §2)
     ];
 
     /// <summary>261211Cl 追加 (codex2 査読 r_import): strict の私有の結果で返す要約の欄 (ID と経過の秒だけ)</summary>
@@ -329,7 +330,7 @@ internal static class McpJobs
         // 261211Cl 変更 (利用者の CIF): 私有の結果は要約を白リストの欄だけにする (強度・指数・像の統計は返さない)
         var summary = full ? (JsonObject)j.Summary.DeepClone()
             // : new JsonObject([.. privateSummaryKeys.Where(k => j.Summary.ContainsKey(k)).Select(k => KeyValuePair.Create(k, j.Summary[k]?.DeepClone()))]); // 261211Cl 変更前
-            : new JsonObject([.. (policy == "strict" ? strictSummaryKeys : privateSummaryKeys).Where(k => j.Summary.ContainsKey(k)).Select(k => KeyValuePair.Create(k, j.Summary[k]?.DeepClone()))]); // 261211Cl 変更
+            : new JsonObject([.. (policy == "strict" ? strictSummaryKeys : privateSummaryKeys).Where(k => j.Summary.ContainsKey(k) && !(j.Tool == "simulate_stem" && k == "beams_used")).Select(k => KeyValuePair.Create(k, j.Summary[k]?.DeepClone()))]); // 261211Cl 変更。261219Cl 変更 (codex2 a27 §2): STEM の実際の本数は返さない (消滅則と等しい長さの反射の数で決まる。261219 の途中までの仕事では行列の次元)
         var o = new JsonObject
         {
             ["job_id"] = j.Id, ["state"] = j.State, ["disclosure"] = full ? "full" : "summary",

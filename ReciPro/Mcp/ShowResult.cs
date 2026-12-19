@@ -155,7 +155,7 @@ internal static class ShowResult
                 sb.Append("s.EdxEnabled = False\ns.DisplayBoth()\n"); // 261218Cl 追加 (codex2 a3 §D-5): 仕事は EDX を計算しない (前回の窓の EDX の設定を引き継がない)。表示は全体
                 // 261219Cl 追加: 計算の方法。無い仕事 (261219 より前) は入射方向別の方法。先に auto・自動に戻す (前の窓で使った方法の設定を引き継がない。codex2 a18 §C-1) ので、既定と違う値だけを書けばよい
                 sb.Append("s.Method = 'auto'\ns.HolzLayers = -1\ns.ElasticLimit = 0\ns.TdsKernel = 'default'\n");
-                var isCoset = (string)eff["method"] == "shared_matrix"; // 261219Cl 変更: 鍵の名前 (旧 stem_method)
+                var isCoset = (string)(eff["method"] ?? eff["stem_method"]) == "shared_matrix"; // 261219Cl 変更: 鍵の名前 (stem_method は 261219 の途中までの仕事)
                 if (isCoset) sb.Append($"s.Method = 'shared_matrix'\n_set(s, 'HolzLayers', {(int)eff["holz_layers"]})\n_set(s, 'ElasticLimit', {f((double)eff["elastic_limit_mrad"])})\n");
                 else sb.Append($"s.Method = 'per_direction'\n_set(s, 'NumberOfDiffractedWaves', {(int)eff["beams_requested"]})\n_set(s, 'SliceThickness', {f((double)eff["tds_slice_nm"])})\n");
                 if (!isCoset && eff["calculation"]?["holz_both_sides"] is JsonValue hv && hv.TryGetValue<bool>(out var holz)) sb.Append($"s.HolzBothSides = {(holz ? "True" : "False")}\n");
