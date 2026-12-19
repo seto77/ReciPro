@@ -499,14 +499,14 @@
 热漫散射，非弹性）电子强度时所用的
 切片厚度（nm）。数值越小，精度越高，
 但计算速度越慢。
-仅用于“逐入射方向”；“共享矩阵”对深度做解析积分。</value>
+仅用于“逐入射方向”；“共享矩阵”自动选择深度步长。</value>
   </data>
   <data name="numericBoxSTEM_SliceThicknessForInelastic.ToolTip1" xml:space="preserve">
     <value>计算 TDS（thermal diffuse scattering，
 热漫散射，非弹性）电子强度时所用的
 切片厚度（nm）。数值越小，精度越高，
 但计算速度越慢。
-仅用于“逐入射方向”；“共享矩阵”对深度做解析积分。</value>
+仅用于“逐入射方向”；“共享矩阵”自动选择深度步长。</value>
   </data>
   <data name="radioButtonModeQuasiCoherent.ToolTip" xml:space="preserve">
     <value>计算成本较低的线性成像模型。
@@ -1007,6 +1007,14 @@ code（高速 C++/Eigen 原生代码）或 Managed code
 自动：能使用“共享矩阵”时（入射束沿低指数晶带轴、原子位移参数为各向同性）使用它，否则使用“逐入射方向”。下面一行显示当前条件下将使用哪种方法。
 共享矩阵：横向波矢相差一个倒易点阵矢量的入射波用同一个矩阵一起求解，因此入射方向之间不做插值。计入哪些衍射束由弹性散射角上限决定。
 逐入射方向：对每个入射方向用上面设定的衍射波数求解一个矩阵，并对成像所需的振幅进行插值。用于倾斜入射、各向异性原子位移参数和 STEM-EDX，或与以前的版本比较。</value>
+  </data>
+  <data name="labelStemStaticLattice.Text" xml:space="preserve">
+    <value>没有有效的原子位移参数，按无热振动计算（TDS = 0）。暗场像可能比实验弱得多。</value>
+  </data>
+  <data name="labelStemStaticLattice.ToolTip" xml:space="preserve">
+    <value>该晶体所有原子的位移参数均为 0，计算时视原子为静止，因此没有热漫散射（TDS）。
+暗场像（LAADF、HAADF）的强度主要来自 TDS。
+要计入 TDS，请在主窗口的“原子信息”选项卡的“原子位移 (B)”选项卡中输入参数。若没有已知数值，可先用约 0.5 Å² 的 B 试算。</value>
   </data>
   <data name="labelStemForecast.ToolTip" xml:space="preserve">
     <value>STEM 像的计算方法。

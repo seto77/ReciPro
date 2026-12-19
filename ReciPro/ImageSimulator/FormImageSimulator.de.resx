@@ -508,14 +508,14 @@ STEM-Sonde feiner ab, verlangsamen aber die Berechnung.</value>
 TDS- (thermal diffuse scattering, inelastisch)
 Elektronenintensität verwendet wird. Kleinere Werte verbessern
 die Genauigkeit, verlangsamen aber die Berechnung.
-Nur für „Je Richtung“; „Gemeinsame Matrix“ integriert analytisch über die Tiefe.</value>
+Nur für „Je Richtung“; „Gemeinsame Matrix“ wählt die Tiefenschritte selbst.</value>
   </data>
   <data name="numericBoxSTEM_SliceThicknessForInelastic.ToolTip1" xml:space="preserve">
     <value>Schichtdicke (nm), die bei der Berechnung der
 TDS- (thermal diffuse scattering, inelastisch)
 Elektronenintensität verwendet wird. Kleinere Werte verbessern
 die Genauigkeit, verlangsamen aber die Berechnung.
-Nur für „Je Richtung“; „Gemeinsame Matrix“ integriert analytisch über die Tiefe.</value>
+Nur für „Je Richtung“; „Gemeinsame Matrix“ wählt die Tiefenschritte selbst.</value>
   </data>
   <data name="radioButtonModeQuasiCoherent.ToolTip" xml:space="preserve">
     <value>Lineares Bildmodell mit geringem Rechenaufwand.
@@ -1029,6 +1029,14 @@ Je Richtung: löst für jede Einfallsrichtung eine Matrix mit der oben eingestel
 Auto: „Gemeinsame Matrix“, wenn sie anwendbar ist (Strahl entlang einer niedrig indizierten Zonenachse, isotrope Auslenkungsparameter), sonst „Je Richtung“. Die Zeile darunter zeigt, welche unter den aktuellen Bedingungen verwendet wird.
 Gemeinsame Matrix: Einfallende Wellen, deren transversale Wellenvektoren sich um einen reziproken Gittervektor unterscheiden, werden zusammen mit einer einzigen Matrix gelöst; zwischen den Einfallsrichtungen wird daher nicht interpoliert. Die Grenze der elastischen Streuung legt fest, welche Strahlen eingehen.
 Je Richtung: löst für jede Einfallsrichtung eine Matrix mit der oben eingestellten Anzahl gebeugter Wellen und interpoliert die für das Bild benötigten Amplituden. Für geneigten Einfall, anisotrope Auslenkungsparameter und STEM-EDX oder zum Vergleich mit früheren Versionen.</value>
+  </data>
+  <data name="labelStemStaticLattice.Text" xml:space="preserve">
+    <value>Keine wirksamen atomaren Auslenkungsparameter: Rechnung ohne thermische Schwingung (TDS = 0). Dunkelfeldbilder können viel schwächer sein als im Experiment.</value>
+  </data>
+  <data name="labelStemStaticLattice.ToolTip" xml:space="preserve">
+    <value>Alle Atome dieses Kristalls haben den Auslenkungsparameter 0. Sie gelten als unbeweglich, und es gibt keine thermisch diffuse Streuung (TDS).
+Dunkelfeldbilder (LAADF, HAADF) bestehen hauptsächlich aus TDS.
+Geben Sie die Parameter im Hauptfenster ein: Registerkarte „Atominfo“, dort „Auslenkung (B)“. Sind keine Werte bekannt, eignet sich B von etwa 0,5 Å² als Probewert.</value>
   </data>
   <data name="labelStemForecast.ToolTip" xml:space="preserve">
     <value>Berechnungsmethode des STEM-Bildes.

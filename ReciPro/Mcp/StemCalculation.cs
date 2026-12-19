@@ -205,7 +205,8 @@ internal static class StemCalculation
         // 261218Cl 変更 (codex2 a2 §B-3、a3 §B-3 の案 1): 変位パラメータの無い結晶は、検出器の幾何だけで決める (名前で指定しても角度で指定しても同じ)。
         //  円錐の外 (暗視野だけ) は拒否、円錐に掛かる検出器は静止格子の弾性像として計算して注記
         // var staticLattice = missing == total; // 261219Cl 変更前 (codex2 a27 §5: 占有率 0 の席も数えたので、そこだけに変位パラメータがあると、TDS の無い計算を断らなかった)
-        var staticLattice = !crystal.CreateCrystal().Atoms.Any(a => a.Occ != 0 && a.Dsf.BisoEffective > 0); // 計算と同じ条件
+        // var staticLattice = !crystal.CreateCrystal().Atoms.Any(a => a.Occ != 0 && a.Dsf.BisoEffective > 0); // 計算と同じ条件 // 261220Cl 変更前
+        var staticLattice = crystal.CreateCrystal().IsStaticLattice; // 261220Cl 変更: 画面の案内と共通の判定 (計算と同じ条件)
         if (staticLattice && relation == "outside")
             throw new McpToolException(crystal.Origin == "user"
                 ? new McpError("MISSING_ADP", "The imported structure has no atomic displacement parameters; a detector outside the probe cone (dark field) needs them (thermal diffuse scattering is a large part of the signal).", "/crystal_id",

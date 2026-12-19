@@ -842,6 +842,17 @@ through-thickness シリーズ) を生成します。</value>
 行列共有: 横の波数が逆格子ベクトルだけ異なる入射波を、1 つの行列でまとめて解きます。入射方向の間の補間が要らないので、補間による誤差がありません。入れるビームは「弾性散乱角の上限」で決まります。
 入射方向別: 入射方向ごとに、上の「回折波の数」のビームで行列を解き、像の合成に必要な中間の方向の振幅を補間します。傾いた入射、異方性の原子変位、STEM-EDX と、前の版との比較に使います。</value>
   </data>
+  <data name="labelStemStaticLattice.Font" type="System.Drawing.Font, System.Drawing">
+    <value>Yu Gothic UI, 9pt</value>
+  </data>
+  <data name="labelStemStaticLattice.Text" xml:space="preserve">
+    <value>有効な原子変位パラメータがないため、熱振動なしで計算します (TDS = 0)。暗視野像は実際より著しく弱くなることがあります。</value>
+  </data>
+  <data name="labelStemStaticLattice.ToolTip" xml:space="preserve">
+    <value>この結晶は、どの原子の変位パラメータも 0 です。原子が静止しているものとして計算するので、熱散漫散乱 (TDS) が出ません。
+暗視野の像 (LAADF・HAADF) の強度は、主に TDS によるものです。
+TDS を入れるには、メイン画面の「原子情報」タブの「原子変位 (B)」タブで値を入れてください。値が分からないときは、試しに B = 0.5 Å² 程度を使えます。</value>
+  </data>
   <data name="labelStemForecast.ToolTip" xml:space="preserve">
     <value>STEM 像の計算の方法です。
 自動: 「行列共有」が使えるとき (入射が指数の低い晶帯軸に平行で、原子変位が等方性) は「行列共有」、そうでなければ「入射方向別」を使います。今の条件でどちらになるかは、下の行に出ます。
@@ -865,7 +876,7 @@ through-thickness シリーズ) を生成します。</value>
 熱散漫散乱による非弾性）電子強度を計算する
 際の試料スライス厚さ (nm) を設定します。小さ
 いほど精度は上がりますが計算は遅くなります。
-「入射方向別」だけで使います。「行列共有」は深さの積分を解析的に計算します。</value>
+「入射方向別」だけで使います。「行列共有」は深さの刻みを自動で決めます。</value>
   </data>
   <data name="flowLayoutPanel11.ToolTip" xml:space="preserve">
     <value />

@@ -499,14 +499,14 @@ STEM con más detalle pero ralentizan el cálculo.</value>
 la intensidad de electrones TDS (dispersión térmica difusa,
 inelástica). Valores menores mejoran la
 precisión pero ralentizan el cálculo.
-Solo lo usa «Por dirección»; «Matriz común» integra analíticamente en profundidad.</value>
+Solo lo usa «Por dirección»; «Matriz común» elige por sí misma los pasos en profundidad.</value>
   </data>
   <data name="numericBoxSTEM_SliceThicknessForInelastic.ToolTip1" xml:space="preserve">
     <value>Espesor de rebanada (nm) usado al calcular
 la intensidad de electrones TDS (dispersión difusa térmica,
 inelástica). Valores menores mejoran la
 precisión pero ralentizan el cálculo.
-Solo lo usa «Por dirección»; «Matriz común» integra analíticamente en profundidad.</value>
+Solo lo usa «Por dirección»; «Matriz común» elige por sí misma los pasos en profundidad.</value>
   </data>
   <data name="radioButtonModeQuasiCoherent.ToolTip" xml:space="preserve">
     <value>Modelo de imagen lineal con bajo coste computacional.
@@ -1020,6 +1020,14 @@ Por dirección: resuelve una matriz para cada dirección incidente con el númer
 Auto: «Matriz común» cuando se puede usar (haz a lo largo de un eje de zona de índices bajos, parámetros de desplazamiento isotrópicos); si no, «Por dirección». La línea de abajo indica cuál se usará en las condiciones actuales.
 Matriz común: las ondas incidentes cuyos vectores de onda transversales difieren en un vector de la red recíproca se resuelven juntas con una sola matriz, de modo que no se interpola entre direcciones incidentes. El límite de dispersión elástica determina qué haces se incluyen.
 Por dirección: resuelve una matriz para cada dirección incidente con el número de ondas difractadas indicado arriba e interpola las amplitudes necesarias para formar la imagen. Úselo con incidencia inclinada, parámetros de desplazamiento anisotrópicos y STEM-EDX, o para comparar con versiones anteriores.</value>
+  </data>
+  <data name="labelStemStaticLattice.Text" xml:space="preserve">
+    <value>Sin parámetros de desplazamiento atómico efectivos: cálculo sin vibración térmica (TDS = 0). Las imágenes de campo oscuro pueden ser mucho más débiles que en un experimento.</value>
+  </data>
+  <data name="labelStemStaticLattice.ToolTip" xml:space="preserve">
+    <value>Todos los átomos de este cristal tienen un parámetro de desplazamiento igual a 0. Se tratan como inmóviles y no hay dispersión difusa térmica (TDS).
+Las imágenes de campo oscuro (LAADF, HAADF) se deben sobre todo a la TDS.
+Para incluirla, introduzca los parámetros en la ventana principal: pestaña «Info. átomos», pestaña «Desplazamiento (B)». Si no se conoce ningún valor, puede usarse B de unos 0,5 Å² como valor de prueba.</value>
   </data>
   <data name="labelStemForecast.ToolTip" xml:space="preserve">
     <value>Método de cálculo de la imagen STEM.

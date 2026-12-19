@@ -1549,6 +1549,44 @@ Auto: Shared matrix when it can be used (beam along a low-index zone axis, isotr
 Shared matrix: incident waves whose transverse wavevectors differ by a reciprocal-lattice vector are solved together with one matrix, so nothing is interpolated between incident directions. The elastic scattering limit sets which beams are included.
 Per direction: solves a matrix for each incident direction with the number of diffracted waves set above, and interpolates the amplitudes needed to form the image. Use it for tilted incidence, anisotropic displacement parameters and STEM-EDX, or to compare with earlier versions.</value>
   </data>
+  <data name="labelStemStaticLattice.AutoSize" type="System.Boolean, mscorlib">
+    <value>True</value>
+  </data>
+  <data name="labelStemStaticLattice.Font" type="System.Drawing.Font, System.Drawing">
+    <value>Segoe UI, 9pt</value>
+  </data>
+  <data name="labelStemStaticLattice.Margin" type="System.Windows.Forms.Padding, System.Windows.Forms">
+    <value>8, 0, 0, 2</value>
+  </data>
+  <data name="labelStemStaticLattice.MaximumSize" type="System.Drawing.Size, System.Drawing">
+    <value>290, 0</value>
+  </data>
+  <data name="labelStemStaticLattice.TabIndex" type="System.Int32, mscorlib">
+    <value>2</value>
+  </data>
+  <data name="labelStemStaticLattice.Visible" type="System.Boolean, mscorlib">
+    <value>False</value>
+  </data>
+  <data name="&gt;&gt;labelStemStaticLattice.Name" xml:space="preserve">
+    <value>labelStemStaticLattice</value>
+  </data>
+  <data name="&gt;&gt;labelStemStaticLattice.Type" xml:space="preserve">
+    <value>System.Windows.Forms.Label, System.Windows.Forms, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </data>
+  <data name="&gt;&gt;labelStemStaticLattice.Parent" xml:space="preserve">
+    <value>flowLayoutPanel11</value>
+  </data>
+  <data name="&gt;&gt;labelStemStaticLattice.ZOrder" xml:space="preserve">
+    <value>3</value>
+  </data>
+  <data name="labelStemStaticLattice.Text" xml:space="preserve">
+    <value>No effective atomic displacement parameters: calculated without thermal vibration (TDS = 0). Dark-field images can be much weaker than in an experiment.</value>
+  </data>
+  <data name="labelStemStaticLattice.ToolTip" xml:space="preserve">
+    <value>Every atom of this crystal has a displacement parameter of 0, so the atoms are treated as fixed and there is no thermal diffuse scattering (TDS).
+Dark-field images (LAADF, HAADF) consist mainly of TDS.
+To include it, enter the parameters in the main window: "Atom info." tab, "Atomic displacement (B)" tab. If no values are known, B of about 0.5 Å² can be used as a trial value.</value>
+  </data>
   <data name="labelStemForecast.ToolTip" xml:space="preserve">
     <value>How the STEM image is calculated.
 Auto: Shared matrix when it can be used (beam along a low-index zone axis, isotropic displacement parameters), otherwise Per direction. The line below shows which one applies to the current conditions.
@@ -1580,7 +1618,7 @@ Per direction: solves a matrix for each incident direction with the number of di
     <value>flowLayoutPanel11</value>
   </data>
   <data name="&gt;&gt;labelStemBasis.ZOrder" xml:space="preserve">
-    <value>6</value>
+    <value>7</value>
   </data>
   <data name="labelStemRingBeams.AutoSize" type="System.Boolean, mscorlib">
     <value>True</value>
@@ -1607,7 +1645,7 @@ Per direction: solves a matrix for each incident direction with the number of di
     <value>flowLayoutPanel11</value>
   </data>
   <data name="&gt;&gt;labelStemRingBeams.ZOrder" xml:space="preserve">
-    <value>7</value>
+    <value>8</value>
   </data>
   <data name="panelImageStatus.TabIndex" type="System.Int32, mscorlib">
     <value>0</value>
@@ -2203,7 +2241,7 @@ Reserved for a future release: no self-absorption is applied yet.</value>
 TDS (thermal diffuse scattering, inelastic)
 electron intensity. Smaller values improve
 accuracy but slow the calculation.
-Used by Per direction only; Shared matrix integrates over depth analytically.</value>
+Used by Per direction only; Shared matrix chooses the depth steps itself.</value>
   </data>
   <data name="numericBoxThicknessStep.HeaderPadding" type="System.Windows.Forms.Padding, System.Windows.Forms">
     <value>0, 5, 0, 0</value>
@@ -6634,7 +6672,7 @@ excite many strong diffracted beams.
     <value>633, 724</value>
   </data>
   <data name="&gt;&gt;numericBoxSTEM_AngleResolution.ZOrder" xml:space="preserve">
-    <value>3</value>
+    <value>4</value>
   </data>
   <data name="radioButtonPotentialShowPhase.TabIndex" type="System.Int32, mscorlib">
     <value>58</value>
@@ -8117,7 +8155,7 @@ Gaussian blur applied to the displayed image.</value>
     <value>Stop the current simulation</value>
   </data>
   <data name="&gt;&gt;numericBoxSTEM_SliceThicknessForInelastic.ZOrder" xml:space="preserve">
-    <value>5</value>
+    <value>6</value>
   </data>
   <data name="label12.AutoSize" type="System.Boolean, mscorlib">
     <value>True</value>
@@ -8156,7 +8194,7 @@ Gaussian blur applied to the displayed image.</value>
     <value>301, 26</value>
   </data>
   <data name="&gt;&gt;labelEdxProbeGrid.ZOrder" xml:space="preserve">
-    <value>4</value>
+    <value>5</value>
   </data>
   <data name="panelSimulationActions.Size" type="System.Drawing.Size, System.Drawing">
     <value>331, 31</value>

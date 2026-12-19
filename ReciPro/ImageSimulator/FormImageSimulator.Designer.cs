@@ -177,6 +177,7 @@ namespace ReciPro
             numericBoxStemElasticLimit = new NumericBox();
             checkBoxStemElasticLimitAuto = new System.Windows.Forms.CheckBox();
             labelStemForecast = new System.Windows.Forms.Label();
+            labelStemStaticLattice = new System.Windows.Forms.Label();
             labelStemBasis = new System.Windows.Forms.Label();
             labelStemRingBeams = new System.Windows.Forms.Label();
             groupBoxHREMoption2 = new System.Windows.Forms.GroupBox();
@@ -1371,6 +1372,7 @@ namespace ReciPro
             flowLayoutPanel11.Controls.Add(flowLayoutPanelStemMethod);
             flowLayoutPanel11.Controls.Add(flowLayoutPanelStemElasticLimit);
             flowLayoutPanel11.Controls.Add(labelStemForecast);
+            flowLayoutPanel11.Controls.Add(labelStemStaticLattice);
             flowLayoutPanel11.Controls.Add(numericBoxSTEM_AngleResolution);
             flowLayoutPanel11.Controls.Add(labelEdxProbeGrid);
             flowLayoutPanel11.Controls.Add(numericBoxSTEM_SliceThicknessForInelastic);
@@ -1459,6 +1461,13 @@ namespace ReciPro
             resources.ApplyResources(labelStemForecast, "labelStemForecast");
             labelStemForecast.Name = "labelStemForecast";
             toolTip.SetToolTip(labelStemForecast, resources.GetString("labelStemForecast.ToolTip"));
+            // 
+            // labelStemStaticLattice
+            // 
+            resources.ApplyResources(labelStemStaticLattice, "labelStemStaticLattice");
+            labelStemStaticLattice.ForeColor = System.Drawing.Color.DarkOrange;
+            labelStemStaticLattice.Name = "labelStemStaticLattice";
+            toolTip.SetToolTip(labelStemStaticLattice, resources.GetString("labelStemStaticLattice.ToolTip"));
             // 
             // numericBoxSTEM_AngleResolution
             // 
@@ -3001,6 +3010,7 @@ namespace ReciPro
         private NumericBox numericBoxStemElasticLimit;
         private System.Windows.Forms.CheckBox checkBoxStemElasticLimitAuto;
         private System.Windows.Forms.Label labelStemForecast;
+        private System.Windows.Forms.Label labelStemStaticLattice;//261220Cl 追加 (作者の決定 12-20): 有効な原子変位パラメータがない結晶の案内
         private System.Windows.Forms.Label labelStemBasis;//261210Cl 追加 (作者の判断 (1)): 使った基底の読み出し
         private System.Windows.Forms.Label labelStemRingBeams;//261210Cl 追加 (作者の判断 (1)): 検出の環へ届く弾性のビームの読み出し
         //260802Cl 追加: EDX 検出器ジオメトリ (現状は Enabled = false の場所取り)

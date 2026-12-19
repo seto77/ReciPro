@@ -566,6 +566,7 @@ public partial class FormImageSimulator : FormBase
         if (labelStemForecast is null || numericBoxNumOfBlochWave is null || FormMain?.Crystal is not { } crystal) return;
         if (comboBoxStemMethod.SelectedIndex < 0) { comboBoxStemMethod.SelectedIndex = 0; return; } // 初期値 = Auto (選ぶとここへ戻ってくる)
         if (comboBoxStemHolzLayers.SelectedIndex < 0) { comboBoxStemHolzLayers.SelectedIndex = 0; return; } // 同上 (自動)
+        labelStemStaticLattice.Visible = crystal.Atoms.Length > 0 && crystal.IsStaticLattice; // 261220Cl 追加 (作者の決定 12-20): 有効な原子変位パラメータがない結晶では TDS が 0 になることを知らせる
         numericBoxStemElasticLimit.Minimum = Ceiling(numericBoxSTEM_ConvergenceAngle.Value * 10) / 10; // 上限は収束の円より内側にはできない
         StemMethodForecast forecast = null;
         if (ImageMode == ImageModes.STEM)
@@ -580,6 +581,7 @@ public partial class FormImageSimulator : FormBase
         groupBoxDiffractedWaves.Visible = numericBoxSTEM_SliceThicknessForInelastic.Visible = !stem || STEM_Method != StemMethod.Coset && forecast?.Method != StemMethod.Coset;
         labelStemHolzLayers.Visible = comboBoxStemHolzLayers.Visible = flowLayoutPanelStemElasticLimit.Visible = STEM_Method == StemMethod.Coset
             || STEM_Method == StemMethod.Auto && (forecast is null || forecast.Method == StemMethod.Coset || forecast.Obstacle is StemCosetObstacle.HolzOffGrid or StemCosetObstacle.TooManyBeams or StemCosetObstacle.Memory);
+        if (displayedStemResult is null) RenewStemBasisLabels(); // 261220Cl 追加: 計算の前の「環へ届く弾性」の行は、方法の見通しが変わるたびに出し入れする
         if (forecast is null) return;
         if (forecast.Method == StemMethod.Coset) // 261219Cl 追加: 正方の格子の分割数の代わりに、逆格子にそろえた格子の入射方向の数と刻みを出す
         {
@@ -1652,6 +1654,7 @@ public partial class FormImageSimulator : FormBase
                 // 261212Cl 変更 (束 S1.4): 変位テンソルの吸収に加えて、既定と違う設定 (イオンの散乱因子・研究用の環境変数など) も欄に出し、条件の全文をツールチップに
                 if (displayedStemResult?.Run is { } run)
                 {
+                    if (run.Conditions.StaticLattice) toolStripStatusLabel1.Text += "  Static lattice (TDS = 0)"; // 261220Cl 追加
                     if (run.ShortText != "") toolStripStatusLabel1.Text += "  " + run.ShortText;
                     tips.Add(run.DetailText);
                 }

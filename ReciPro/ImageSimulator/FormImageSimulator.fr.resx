@@ -505,14 +505,14 @@ sonde STEM plus finement mais ralentissent le calcul.</value>
 l'intensité des électrons TDS (thermal diffuse scattering,
 diffusion diffuse thermique, inélastique). Des valeurs plus petites
 améliorent la précision mais ralentissent le calcul.
-Utilisée par « Par direction » seulement ; « Matrice commune » intègre analytiquement sur la profondeur.</value>
+Utilisée par « Par direction » seulement ; « Matrice commune » choisit elle-même les pas en profondeur.</value>
   </data>
   <data name="numericBoxSTEM_SliceThicknessForInelastic.ToolTip1" xml:space="preserve">
     <value>Épaisseur de tranche (nm) utilisée lors du calcul de
 l'intensité des électrons TDS (thermal diffuse scattering,
 diffusion diffuse thermique, inélastique). Des valeurs plus petites
 améliorent la précision mais ralentissent le calcul.
-Utilisée par « Par direction » seulement ; « Matrice commune » intègre analytiquement sur la profondeur.</value>
+Utilisée par « Par direction » seulement ; « Matrice commune » choisit elle-même les pas en profondeur.</value>
   </data>
   <data name="radioButtonModeQuasiCoherent.ToolTip" xml:space="preserve">
     <value>Modèle d'image linéaire à faible coût de calcul.
@@ -1026,6 +1026,14 @@ Par direction : résout une matrice pour chaque direction incidente, avec le nom
 Auto : « Matrice commune » quand elle est utilisable (faisceau le long d'un axe de zone de bas indices, paramètres de déplacement isotropes), sinon « Par direction ». La ligne ci-dessous indique celle qui s'applique aux conditions actuelles.
 Matrice commune : les ondes incidentes dont les vecteurs d'onde transverses diffèrent d'un vecteur du réseau réciproque sont résolues ensemble avec une seule matrice ; rien n'est donc interpolé entre les directions incidentes. La limite de diffusion élastique fixe les faisceaux pris en compte.
 Par direction : résout une matrice pour chaque direction incidente, avec le nombre d'ondes diffractées réglé ci-dessus, et interpole les amplitudes nécessaires à l'image. À utiliser en incidence inclinée, avec des paramètres de déplacement anisotropes, pour le STEM-EDX ou pour comparer avec les versions antérieures.</value>
+  </data>
+  <data name="labelStemStaticLattice.Text" xml:space="preserve">
+    <value>Aucun paramètre de déplacement atomique effectif : calcul sans vibration thermique (TDS = 0). Les images en champ sombre peuvent être bien plus faibles qu'en expérience.</value>
+  </data>
+  <data name="labelStemStaticLattice.ToolTip" xml:space="preserve">
+    <value>Tous les atomes de ce cristal ont un paramètre de déplacement nul. Ils sont traités comme immobiles et il n'y a pas de diffusion diffuse thermique (TDS).
+Les images en champ sombre (LAADF, HAADF) proviennent surtout de la TDS.
+Pour l'inclure, saisissez les paramètres dans la fenêtre principale : onglet « Infos atome », puis « Déplacement (B) ». Si aucune valeur n'est connue, B d'environ 0,5 Å² convient comme valeur d'essai.</value>
   </data>
   <data name="labelStemForecast.ToolTip" xml:space="preserve">
     <value>Méthode de calcul de l'image STEM.

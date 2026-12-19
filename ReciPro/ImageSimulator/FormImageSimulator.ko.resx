@@ -502,14 +502,14 @@ scattering, 열 확산 산란에 의한 비탄성)
 비탄성) 전자 강도를 계산할 때 사용하는
 슬라이스 두께(nm)입니다. 값이 작을수록 정확도는
 높아지지만 계산이 느려집니다.
-'입사 방향별'에서만 사용하며, '행렬 공유'는 깊이에 대해 해석적으로 적분합니다.</value>
+'입사 방향별'에서만 사용하며, '행렬 공유'는 깊이 간격을 자동으로 정합니다.</value>
   </data>
   <data name="numericBoxSTEM_SliceThicknessForInelastic.ToolTip1" xml:space="preserve">
     <value>TDS(thermal diffuse scattering, 열 확산 산란에 의한
 비탄성) 전자 강도를 계산할 때 사용하는
 슬라이스 두께(nm)입니다. 값이 작을수록 정확도는
 높아지지만 계산이 느려집니다.
-'입사 방향별'에서만 사용하며, '행렬 공유'는 깊이에 대해 해석적으로 적분합니다.</value>
+'입사 방향별'에서만 사용하며, '행렬 공유'는 깊이 간격을 자동으로 정합니다.</value>
   </data>
   <data name="radioButtonModeQuasiCoherent.ToolTip" xml:space="preserve">
     <value>계산 비용이 낮은 선형 이미지 모델입니다.
@@ -1022,6 +1022,14 @@ Step 및 Num과 조합하여 아래의
 자동: '행렬 공유'를 사용할 수 있으면(입사 빔이 저지수 정대축에 평행하고 원자 변위 파라미터가 등방성) '행렬 공유'를, 그렇지 않으면 '입사 방향별'을 사용합니다. 현재 조건에서 어느 쪽이 쓰이는지는 아래 줄에 나타납니다.
 행렬 공유: 가로 방향 파수가 역격자 벡터만큼 다른 입사파를 하나의 행렬로 함께 풉니다. 따라서 입사 방향 사이를 보간하지 않습니다. 포함하는 빔은 탄성 산란각 상한으로 정해집니다.
 입사 방향별: 입사 방향마다 위에서 정한 회절파 수로 행렬을 풀고, 상을 만드는 데 필요한 진폭을 보간합니다. 기울어진 입사, 비등방성 원자 변위 파라미터, STEM-EDX, 이전 버전과의 비교에 사용합니다.</value>
+  </data>
+  <data name="labelStemStaticLattice.Text" xml:space="preserve">
+    <value>유효한 원자 변위 파라미터가 없어 열진동 없이 계산합니다(TDS = 0). 암시야상은 실험보다 훨씬 약할 수 있습니다.</value>
+  </data>
+  <data name="labelStemStaticLattice.ToolTip" xml:space="preserve">
+    <value>이 결정은 모든 원자의 변위 파라미터가 0입니다. 원자가 정지해 있는 것으로 계산하므로 열 확산 산란(TDS)이 없습니다.
+암시야상(LAADF, HAADF)의 강도는 주로 TDS에서 나옵니다.
+TDS를 포함하려면 주 창의 '원자 정보' 탭에 있는 '원자 변위 (B)' 탭에서 값을 입력하세요. 알려진 값이 없으면 시험 삼아 B = 0.5 Å² 정도를 쓸 수 있습니다.</value>
   </data>
   <data name="labelStemForecast.ToolTip" xml:space="preserve">
     <value>STEM 상의 계산 방법입니다.
