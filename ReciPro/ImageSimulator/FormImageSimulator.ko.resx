@@ -934,7 +934,7 @@ Step 및 Num과 조합하여 아래의
     <value>EDX 맵 계산</value>
   </data>
   <data name="checkBoxCalculateEdx.ToolTip" xml:space="preserve">
-    <value>현재 결정과 가속 전압에서 계산할 수 있는 모든 특성 X선 채널(원소 × 전자 껍질)의&#xD;&#xA;STEM-EDX 맵을 계산합니다. 채널 목록은 아래에 표시됩니다.&#xD;&#xA;STEM 영상(ADF / 탄성 / TDS)은 항상 함께 계산합니다. 채널이 많을수록 계산 시간이 길어집니다.&#xD;&#xA;EDX 강도는 고각으로 산란된 파에 민감합니다. '행렬 공유'에서 '탄성 산란각 상한'이&#xD;&#xA;'자동'이면 점유율이 0이 아닌 원자 자리의 B 최솟값이 작을수록 대체로 상한이 높아집니다.&#xD;&#xA;B 값을 빠뜨린 원자가 없는지 확인하세요. B가 0이면 상한을 높여도 EDX 강도가 느리게 수렴합니다.</value>
+    <value>현재 결정과 가속 전압에서 계산할 수 있는 모든 특성 X선 채널(원소 × 전자 껍질)의&#xD;&#xA;STEM-EDX 맵을 계산합니다. 채널 목록은 아래에 표시됩니다.&#xD;&#xA;STEM 영상(ADF / 탄성 / TDS)은 항상 함께 계산합니다. 채널이 많을수록 계산 시간이 길어집니다.&#xD;&#xA;EDX 강도는 고각으로 산란된 파에 민감합니다. '행렬 공유'에서 '탄성 산란각 상한'이&#xD;&#xA;'자동'이면 점유율이 0이 아닌 원자 자리의 B 최솟값이 작을수록 대체로 상한이 높아집니다.&#xD;&#xA;B 값을 빠뜨린 원자가 없는지 확인하세요.&#xD;&#xA;B = 0이면 수렴이 느립니다. Au [001] (20 nm) 시험에서 자동 설정으로 얻은 Au-L 평균 강도는&#xD;&#xA;HOLZ 층 수와 상한을 모두 높여 계산한 값보다 24.5 % 높았습니다.</value>
   </data>
   <data name="checkBoxEdxCommonScale.Text" xml:space="preserve">
     <value>EDX 공통</value>

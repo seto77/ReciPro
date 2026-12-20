@@ -928,7 +928,7 @@ code（高速 C++/Eigen 原生代码）或 Managed code
     <value>计算 EDX 分布图</value>
   </data>
   <data name="checkBoxCalculateEdx.ToolTip" xml:space="preserve">
-    <value>同时计算当前晶体在此加速电压下所有可用的特征 X 射线通道&#xD;&#xA;（元素 × 壳层）的 STEM-EDX 分布图。各通道列在下方。&#xD;&#xA;程序始终在同一次计算中生成 STEM 像（ADF / 弹性 / TDS）。通道越多，计算时间越长。&#xD;&#xA;EDX 强度对高角散射波很敏感。使用“共享矩阵”且“弹性散射角上限”设为“自动”时，&#xD;&#xA;占有率非零的原子位点中，B 的最小值越小，上限通常越高。&#xD;&#xA;请检查是否漏填 B 值。若 B = 0，即使上限很高，EDX 强度也收敛得很慢。</value>
+    <value>同时计算当前晶体在此加速电压下所有可用的特征 X 射线通道&#xD;&#xA;（元素 × 壳层）的 STEM-EDX 分布图。各通道列在下方。&#xD;&#xA;程序始终在同一次计算中生成 STEM 像（ADF / 弹性 / TDS）。通道越多，计算时间越长。&#xD;&#xA;EDX 强度对高角散射波很敏感。使用“共享矩阵”且“弹性散射角上限”设为“自动”时，&#xD;&#xA;占有率非零的原子位点中，B 的最小值越小，上限通常越高。&#xD;&#xA;请检查是否漏填 B 值。&#xD;&#xA;B = 0 时收敛很慢。在一次 Au [001]（20 nm）测试中，自动设置下的 Au-L 平均强度&#xD;&#xA;比同时增加 HOLZ 层数并提高上限后算出的值高 24.5%。</value>
   </data>
   <data name="checkBoxEdxCommonScale.Text" xml:space="preserve">
     <value>EDX 共用</value>

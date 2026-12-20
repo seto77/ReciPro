@@ -931,7 +931,7 @@ sin(theta)/lambda (nm^-1) 表示；
     <value>計算 EDX 分布圖</value>
   </data>
   <data name="checkBoxCalculateEdx.ToolTip" xml:space="preserve">
-    <value>同時計算此晶體在目前加速電壓下所有可用的特徵 X 射線通道&#xD;&#xA;（元素 × 殼層）的 STEM-EDX 分布圖。通道清單顯示在下方。&#xD;&#xA;STEM 影像（ADF / 彈性 / TDS）一律同時計算。&#xD;&#xA;每增加一個通道，計算時間就會延長。&#xD;&#xA;EDX 強度對大角度散射波很敏感。使用「共用矩陣」且&#xD;&#xA;「彈性散射角上限」設為「自動」時，程式會依有原子佔據的位點中&#xD;&#xA;最小的 B 值調整上限。此值越小，上限通常越高。&#xD;&#xA;請檢查是否有原子未設定 B 值。B = 0 時，即使上限很高，&#xD;&#xA;EDX 強度仍收斂得很慢。</value>
+    <value>同時計算此晶體在目前加速電壓下所有可用的特徵 X 射線通道&#xD;&#xA;（元素 × 殼層）的 STEM-EDX 分布圖。通道清單顯示在下方。&#xD;&#xA;STEM 影像（ADF / 彈性 / TDS）一律同時計算。&#xD;&#xA;每增加一個通道，計算時間就會延長。&#xD;&#xA;EDX 強度對大角度散射波很敏感。使用「共用矩陣」且&#xD;&#xA;「彈性散射角上限」設為「自動」時，程式會依有原子佔據的位點中&#xD;&#xA;最小的 B 值調整上限。此值越小，上限通常越高。&#xD;&#xA;請檢查是否有原子未設定 B 值。&#xD;&#xA;B = 0 時收斂很慢。在一次 Au [001]（20 nm）測試中，自動設定下的 Au-L 平均強度&#xD;&#xA;比同時增加 HOLZ 層數並提高上限後算出的值高 24.5%。</value>
   </data>
   <data name="checkBoxEdxCommonScale.Text" xml:space="preserve">
     <value>EDX 共用</value>

@@ -200,7 +200,10 @@
     <value>Also compute STEM-EDX maps for every characteristic X-ray channel (element × shell)
 that can be calculated for this crystal at this accelerating voltage (listed below).
 The STEM image (ADF / elastic / TDS) is always calculated in the same run; each channel adds to the calculation time.
-EDX intensities are sensitive to waves scattered to high angles. With Shared matrix and the elastic scattering limit on Auto, a smaller minimum B among the occupied atomic sites generally leads to a higher limit. Check for missing B values: with B = 0, EDX intensities converge slowly even with a high limit.</value>
+EDX intensities are sensitive to waves scattered to high angles. With Shared matrix and the elastic scattering limit on Auto, a smaller minimum B among the occupied atomic sites generally leads to a higher limit.
+Check for missing B values. With B = 0, convergence is slow.
+In a test on Au [001] (20 nm), the mean Au-L intensity on Auto was 24.5 % higher than
+with more HOLZ layers and a higher limit.</value>
   </data>
   <data name="label31.Anchor" type="System.Windows.Forms.AnchorStyles, System.Windows.Forms">
     <value>Top, Right</value>
