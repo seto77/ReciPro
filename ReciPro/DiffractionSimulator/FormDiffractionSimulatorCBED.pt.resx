@@ -148,7 +148,7 @@ Bloch do CBED (Difração de Elétrons por Feixe Convergente),
   <data name="numericBoxThread.ToolTip1" xml:space="preserve">
     <value>Número de threads de CPU usados para o cálculo de ondas de
 Bloch do CBED (Difração de Elétrons por Feixe Convergente),
-1-128. Desativado quando o Solver está em Auto.</value>
+1-128. Desativado quando o Solucionador está em Auto.</value>
   </data>
   <data name="radioButtonCBED.ToolTip" xml:space="preserve">
     <value>Modo CBED (Difração de Elétrons por Feixe Convergente):

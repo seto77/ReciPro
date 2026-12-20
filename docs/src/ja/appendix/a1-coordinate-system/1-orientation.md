@@ -53,4 +53,4 @@ ReciPro のほとんどの計算では、結晶方位を表す 3×3 の回転行
 
 3つの回転軸には階層があります。<span class="rp-olive">$\Phi$</span>が最上位、次に<span class="rp-cyan">$\theta$</span>、最下位が<span class="rp-magenta">$\Psi$</span>です。下位の回転軸の方向は、上位の回転の状態によって変化します。例えば <span class="rp-olive">$\Phi$</span> = <span class="rp-cyan">$\theta$</span> = <span class="rp-magenta">$\Psi$</span> = 15° のとき、<span class="rp-olive">$\Phi$</span>の回転軸は<span class="rp-blue">$Z$</span>軸と一致しますが、<span class="rp-cyan">$\theta$</span>と<span class="rp-magenta">$\Psi$</span>の回転軸は一般に<span class="rp-red">$X$</span>, <span class="rp-green">$Y$</span>, <span class="rp-blue">$Z$</span>のいずれとも一致しません。
 
-> **Rotation Geometry** ウィンドウを使うと、同じ結晶方位を、実験装置に合わせて指定した回転軸と回転順序で表せます（例: 実験室のゴニオメーターに合わせる）。詳しくは [4. 回転ジオメトリ](../../4-rotation-geometry.md) を参照してください。
+> **回転ジオメトリ** ウィンドウを使うと、同じ結晶方位を、実験装置に合わせて指定した回転軸と回転順序で表せます（例: 実験室のゴニオメーターに合わせる）。詳しくは [4. 回転ジオメトリ](../../4-rotation-geometry.md) を参照してください。

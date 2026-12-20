@@ -86,7 +86,7 @@ Se você é novo no ReciPro, siga estes passos:
 
 | Item de menu | Descrição |
 |-----------|-------------|
-| Verificar atualizações | Verificar se há uma nova versão do ReciPro disponível e instalá-la |
+| Verificar atualizações | Verifica se há atualizações. Após a confirmação, a versão instalada inicia a atualização e a portátil abre a página de download. |
 | Dicas | Exibir dicas de uso (obsoleto) |
 | Histórico de versões | Abrir a caixa de diálogo do histórico de versões |
 | Licença | Exibir a licença MIT |
@@ -219,16 +219,16 @@ Defina a espécie, a posição, o fator de temperatura e o fator de espalhamento
 | X, Y, Z | Coordenadas fracionárias (0–1). Frações como 1/2 ou 2/3 podem ser inseridas. |
 | Occ | Ocupação (0–1). |
 
-Clique com o botão direito em uma linha de átomo e escolha **Mostrar posições equivalentes do átomo** para abrir uma pequena janela que lista todas as posições geradas pelas operações de simetria do grupo espacial; seu botão **Copy** copia a lista como texto separado por tabulações (por exemplo, para colar em uma planilha).
+Clique com o botão direito em uma linha de átomo e escolha **Mostrar posições equivalentes do átomo** para abrir uma pequena janela que lista todas as posições geradas pelas operações de simetria do grupo espacial; seu botão **Copiar** copia a lista como texto separado por tabulações (por exemplo, para colar em uma planilha).
 
-**Deslocamento da origem** soma o deslocamento especificado às coordenadas fracionárias de cada átomo. Escolha o sinal com **+** / **−** e pressione um dos vetores predefinidos — (⅛ ⅛ ⅛), (¼ ¼ ¼), (0 ¼ ⅛), (¼ 0 ¼), (0 ¼ ¼), (¼ ¼ 0), (¼ −¼ 0), (¼ −¼ ¼), (0 ¼ −⅛) — ou use **Aplicar deslocamento personalizado** para um valor arbitrário.
+**Deslocamento da origem** soma o deslocamento especificado às coordenadas fracionárias de todos os átomos. Para usar um dos vetores predefinidos, escolha o sinal (**+** ou **-**) e clique no botão correspondente. Os vetores disponíveis são (⅛ ⅛ ⅛), (¼ ¼ ¼), (0 ¼ ⅛), (¼ 0 ¼), (0 ¼ ¼), (¼ ¼ 0), (¼ -¼ 0), (¼ -¼ ¼) e (0 ¼ -⅛). Para qualquer outro deslocamento, digite cada componente com o respectivo sinal e clique em **Aplicar deslocamento personalizado**. Nesse caso, a seleção de **+** ou **-** não tem efeito.
 
 **Deslocamento (B)** (fator de Debye–Waller / de temperatura):
 
 | Item | Descrição |
 |------|------|
 | Notation | Usar a notação U ou B. Ao trocar, os valores exibidos são convertidos ($B = 8\pi^2 U$). |
-| Modelo | Isotropia ou anisotropia. |
+| Modelo | **Isotropia** ou **Anisotropia**. Se o átomo só tiver parâmetros anisotrópicos, o programa preenche o campo com o valor isotrópico equivalente quando você seleciona **Isotropia**. |
 | U##, β## | Para o caso anisotrópico, inserir cada componente: $U_{ij}$ em Å², ou na notação B os $\beta_{ij} = 2\pi^2 a^*_i a^*_j U_{ij}$ adimensionais (iguais a B(i,j) nos arquivos AMCSD). |
 
 **Fator de dispersão**: escolha o fator de espalhamento usado para cada átomo.

@@ -86,7 +86,7 @@ Si vous débutez avec ReciPro, suivez les étapes ci-dessous :
 
 | Élément de menu | Description |
 |-----------|-------------|
-| Rechercher des mises à jour | Vérifier si une nouvelle version de ReciPro est disponible et l'installer |
+| Rechercher des mises à jour | Recherche les mises à jour. Après confirmation, la version installée lance la mise à jour et la version portable ouvre la page de téléchargement. |
 | Astuces | Afficher les conseils d'utilisation (obsolète) |
 | Historique des versions | Ouvrir la boîte de dialogue de l'historique des versions |
 | Licence | Afficher la licence MIT |
@@ -221,14 +221,14 @@ Définissez l'espèce, la position, le facteur de température et le facteur de 
 
 Faites un clic droit sur une ligne d'atome et choisissez **Afficher les positions atomiques équivalentes** pour ouvrir une petite fenêtre listant toutes les positions générées par les opérations de symétrie du groupe d'espace ; son bouton **Copier** copie la liste sous forme de texte séparé par des tabulations (p. ex. pour un collage dans un tableur).
 
-**Décalage d'origine** ajoute le vecteur indiqué aux coordonnées fractionnaires de chaque atome. Choisissez le signe avec **+** / **−**, puis appuyez sur l'un des vecteurs prédéfinis — (⅛ ⅛ ⅛), (¼ ¼ ¼), (0 ¼ ⅛), (¼ 0 ¼), (0 ¼ ¼), (¼ ¼ 0), (¼ −¼ 0), (¼ −¼ ¼), (0 ¼ −⅛) — ou utilisez **Appliquer un décalage personnalisé** pour une valeur arbitraire.
+**Décalage d'origine** ajoute le même vecteur aux coordonnées fractionnaires de tous les atomes. Choisissez le signe avec **+** ou **-**, puis cliquez sur le vecteur prédéfini voulu parmi (⅛ ⅛ ⅛), (¼ ¼ ¼), (0 ¼ ⅛), (¼ 0 ¼), (0 ¼ ¼), (¼ ¼ 0), (¼ -¼ 0), (¼ -¼ ¼) et (0 ¼ -⅛). Pour tout autre décalage, saisissez les composantes avec leur signe, puis cliquez sur **Appliquer un décalage personnalisé**. Le choix **+** ou **-** est alors sans effet.
 
 **Déplacement (B)** (facteur de Debye–Waller / de température) :
 
 | Élément | Description |
 |------|------|
 | Notation | Utiliser la notation U ou B. Changer de notation convertit les valeurs affichées ($B = 8\pi^2 U$). |
-| Modèle | Isotrope ou anisotrope. |
+| Modèle | Isotrope ou anisotrope. Si un atome ne possède que des paramètres anisotropes, ReciPro renseigne automatiquement la valeur isotrope équivalente lorsque vous passez au modèle isotrope. |
 | U##, β## | Pour le cas anisotrope, saisir chaque composante : $U_{ij}$ en Å², ou en notation B les $\beta_{ij} = 2\pi^2 a^*_i a^*_j U_{ij}$ sans dimension (identiques aux B(i,j) des fichiers AMCSD). |
 
 **Facteur de diffusion** : choisissez le facteur de diffusion utilisé pour chaque atome.

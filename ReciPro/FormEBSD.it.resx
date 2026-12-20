@@ -305,16 +305,16 @@ Visibile solo se esistono siti di questo tipo.</value>
     <value>Simulatore EBSD</value>
   </data>
   <data name="colorControlBackGround.ToolTip" xml:space="preserve">
-    <value>Imposta il colore di sfondo della vista
-del pattern EBSD. È anche il colore verso
-cui sfumano le linee di Kikuchi deboli
-quando "Apply structure factors" è attivo.</value>
+    <value>Imposta il colore di sfondo della vista del pattern
+EBSD. È anche il colore verso cui sfumano le linee di
+Kikuchi deboli quando "Applica fattori di struttura
+all'intensità delle linee di Kikuchi" è attivo.</value>
   </data>
   <data name="colorControlBackGround.ToolTip1" xml:space="preserve">
-    <value>Imposta il colore di sfondo della vista
-del pattern EBSD. È anche il colore verso
-cui sfumano le linee di Kikuchi deboli
-quando "Apply structure factors" è attivo.</value>
+    <value>Imposta il colore di sfondo della vista del pattern
+EBSD. È anche il colore verso cui sfumano le linee di
+Kikuchi deboli quando "Applica fattori di struttura
+all'intensità delle linee di Kikuchi" è attivo.</value>
   </data>
   <data name="colorControlString.ToolTip" xml:space="preserve">
     <value>Imposta il colore del testo in sovrapposizione, comprese
@@ -345,14 +345,15 @@ L'intensità in singoli punti del pattern può salire o scendere con il numero.<
   <data name="numericBoxThicknessStart.ToolTip" xml:space="preserve">
     <value>Prima sezione di profondità (la meno profonda) del master
 pattern, in nm. La profondità è la lunghezza del percorso nella
-direzione di uscita (profondità della sorgente ÷ cos χ). Start,
-End e Step definiscono le sezioni.
+direzione di uscita (profondità della sorgente ÷ cos χ).
+L’intervallo di profondità e il passo determinano le sezioni.
 Impostata automaticamente finché "Intervalli di energia e
 profondità automatici (MC)" è selezionato.</value>
   </data>
   <data name="numericBoxThicknessEnd.ToolTip" xml:space="preserve">
     <value>Ultima sezione di profondità (la più profonda) del master
-pattern, in nm; Start, End e Step definiscono le sezioni.</value>
+pattern, in nm.
+L’intervallo di profondità e il passo determinano le sezioni.</value>
   </data>
   <data name="numericBoxEnergyEnd.ToolTip" xml:space="preserve">
     <value>Energia finale (inferiore) degli elettroni
@@ -367,9 +368,9 @@ Impostata automaticamente finché "Intervalli di energia e
 profondità automatici (MC)" è selezionato.</value>
   </data>
   <data name="numericBoxEnergyStep.ToolTip" xml:space="preserve">
-    <value>Passo della scansione dell'energia degli
-elettroni retrodiffusi, in keV; le energie sono calcolate
-da Start fino a End con questo incremento.</value>
+    <value>Passo in energia degli elettroni retrodiffusi (keV).
+L’energia diminuisce di questo valore a ogni passo,
+dal limite superiore a quello inferiore.</value>
   </data>
   <data name="buttonCopyImage.ToolTip" xml:space="preserve">
     <value>Copia la vista del pattern negli appunti con
@@ -443,11 +444,11 @@ normale alla superficie del campione.</value>
 il gruppo di opzioni del contorno del rivelatore.</value>
   </data>
   <data name="checkBoxKikuchiLine_Kinematical.ToolTip" xml:space="preserve">
-    <value>Pesa ciascuna linea di Kikuchi in base al suo fattore
-di struttura (intensità di diffrazione cinematica =
-ampiezza diffusa da una cella elementare),
-fondendo il colore della linea verso lo sfondo
-così che le riflessioni più forti appaiano più scure.</value>
+    <value>Il colore della linea è pesato in base all’intensità
+cinematica relativa, proporzionale al quadrato del
+modulo del fattore di struttura F. Più debole è
+la riflessione, più il colore si avvicina a quello
+dello sfondo.</value>
   </data>
   <data name="checkBoxMasterPattern3DAxisArrows.ToolTip" xml:space="preserve">
     <value>Mostra l'inserto con le frecce degli assi cristallini
@@ -968,19 +969,22 @@ master pattern.</value>
     <value>Distribuzione di energia da istogramma MC</value>
   </data>
   <data name="checkBoxEnergyHistogram.ToolTip" xml:space="preserve">
-    <value>Costruisce la distribuzione dell'energia di uscita di ogni bin di
-direzione dall'istogramma Monte Carlo grezzo (pesato con φ, ripartito
-linearmente tra le due fette di energia vicine) invece che dal fit
-gaussiano asimmetrico. La gaussiana sottostima il picco vicino a E₀
-di un fattore 2–3 e allarga le bande. Attivandolo, anche il contrasto
-dipendente dalla perdita A(E) viene applicato a ogni elettrone alla
-sua energia di uscita prima della ripartizione, non alle energie delle
-fette. Disattivato per impostazione predefinita: l'E_c predefinito
-(0,8 keV) è stato tarato con la gaussiana, quindi attivandolo E_c va
-ricalibrato. Per Si004 a 20 kV la mediana delle larghezze di 18 bande
-fisse dà circa 0,9 keV come riferimento provvisorio; altre misure danno
-valori diversi. Si applica ri-raggruppando gli elettroni Monte Carlo
-memorizzati.</value>
+    <value>Per ogni classe di direzioni, ricava la distribuzione delle energie
+di uscita dall'istogramma grezzo della simulazione Monte Carlo
+anziché da un fit con una gaussiana asimmetrica. La gaussiana
+sottostima il picco vicino a E₀ di un fattore 2–3 e allarga le bande.
+Con questa opzione il contributo di ogni elettrone, ponderato con φ,
+viene ripartito linearmente fra i due livelli di energia adiacenti.
+Prima della ripartizione si applica il fattore di contrasto A(E),
+che dipende dalla perdita di energia. Lo si valuta all'energia di
+uscita dell'elettrone anziché alle energie dei due livelli.
+L'opzione è disattivata per impostazione predefinita. Se E_c non è
+stato modificato, passa a 0,9 keV quando si attiva l'opzione e
+a 0,8 keV quando la si disattiva. Il valore provvisorio di 0,9 keV
+deriva dalla mediana delle larghezze di 18 bande prefissate
+(Si004, 20 kV). Altre misure danno valori diversi.
+La modifica ridistribuisce in classi gli elettroni già memorizzati
+senza ripetere la simulazione Monte Carlo.</value>
   </data>
   <data name="checkBoxFlattenBackground.Text" xml:space="preserve">
     <value>Appiattire il fondo</value>

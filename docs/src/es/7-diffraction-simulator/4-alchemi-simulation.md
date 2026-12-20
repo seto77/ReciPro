@@ -118,7 +118,7 @@ Las últimas líneas del cuadro de diagnóstico de solo lectura bajo la curva (d
 Las primeras líneas del cuadro de diagnóstico indican el estado de la base.
 
 ```text
-basis 347 (184 + 163)   s ≤ 6.20 Å⁻¹   expanded-basis 6.7e-3
+basis 347 (184 + 163)   s ≤ 6.20 Å⁻¹   expanded-basis 6.7e-003
 ⚠ aptitud para ajuste NO evaluada (v1 no certifica ajustes cuantitativos de ocupación)
 ⚠ Experimental: contrastado solo frente a un código multislice (beta-AlCo [001], 250 keV)
 ```

@@ -6,6 +6,13 @@
 
 > This page lists every setting that appears on the right when **Image mode = STEM**. For the result display, brightness, and normalisation controls on the left, see the [overview page](index.md). Only the STEM-specific **display target** is repeated below.
 
+!!! tip "For a first calculation"
+    1. Select a crystal and beam direction in the main window. Choose **STEM**.
+    2. Set the accelerating voltage, convergence semi-angle, inner and outer detector angles and specimen thickness.
+    3. Leave the calculation method, HOLZ layers and elastic scattering limit at **Auto**. For EDX, select **Calculate EDX maps**.
+    4. Check the predicted method on the → line and click **Simulate**.
+    5. Check the settings actually used below the controls and any warnings in the status bar. Before comparing intensities, check convergence as described in [Accuracy and limits](#method-accuracy).
+
 ---
 
 ## Overview
@@ -73,7 +80,7 @@ Set the geometry of the convergent probe and the annular detector. Each angle is
 | **Annular detector — Outer radius** | Outer collection semi-angle of the annular detector (mrad). Signal at or beyond this angle is excluded | 20 (default); BF: 5, HAADF: 250 |
 | **Effective source size (FWHM)** <!-- 261105Cl 監査: 見出しを numericBoxSTEM_EffectiveSourceSize.HeaderText に合わせた --> | Effective electron source size (pm). Every Elastic / TDS / EDX image is convolved with a Gaussian of this width, even when it is smaller than a pixel. Larger values blur the image and reduce fine-detail contrast | 20 pm (default) |
 
-The detector angles apply only to the STEM reference image (Elastic / TDS / Elastic & TDS); STEM-EDX maps do not use them. The defaults apply on first start only; afterwards the last-used values are restored.
+The detector angles apply only to the STEM reference image (Elastic / TDS / Elastic &TDS); STEM-EDX maps do not use them. The defaults apply on first start only; afterwards the last-used values are restored.
 
 ---
 
@@ -92,9 +99,6 @@ The detector angles apply only to the STEM reference image (Elastic / TDS / Elas
 ---
 
 ## Calculation methods {#calculation-methods}
-
-!!! tip "For a first calculation"
-    Leave **Method**, **HOLZ layers** and **Elastic scattering limit** at **Auto**. The “→” line shows the method before the calculation, and the lines at the bottom of the box show what was used for the displayed image. Before comparing intensities quantitatively, check the convergence as described in [Accuracy and limits](#method-accuracy).
 
 | | Shared matrix | Per direction |
 |---|---|---|
@@ -228,14 +232,14 @@ The display switch at the bottom-left of the window selects which scattering com
 |----------------|-------------|
 | **Elastic** | Elastic-scattering only image |
 | **TDS** | Thermal-diffuse-scattering only image |
-| **Elastic & TDS** | Sum of elastic + TDS |
+| **Elastic &TDS** | Sum of elastic + TDS |
 | **EDX** | Characteristic X-ray map. The line to show (for example `O-K`) is chosen in the combo box below, and **EDX: common** in *Normalization* puts the channels of the same quantity (shell channels: vacancies; line series: X-ray photons) on one shared display range, so switching between them does not rescale the image |
 
 !!! note
-    All three images are reconstructed from the real part of the Fourier sum, so **Elastic & TDS** is exactly the sum of the other two. Versions up to 4.944 took the magnitude instead, which broke that identity and slightly brightened the dark pixels. See [Reconstructing a real image](../appendix/a3-bloch-wave/stem.md#real-image-reconstruction).
+    All three images are reconstructed from the real part of the Fourier sum, so **Elastic &TDS** is exactly the sum of the other two. Versions up to 4.944 took the magnitude instead, which broke that identity and slightly brightened the dark pixels. See [Reconstructing a real image](../appendix/a3-bloch-wave/stem.md#real-image-reconstruction).
 
 !!! note "Pixel values"
-    **Elastic**, **TDS** and **Elastic & TDS** give the calculated fraction of incident electrons that reach the detector. For a detector covering all angles, the zero-thickness limits are 1 for **Elastic** and **Elastic & TDS**, and 0 for **TDS**. Negative values are set to 0 (see [Accuracy and limits](#method-accuracy)). These values are written to TIFF when **Min** / **Max** under *Normalization* and **Gaussian blur (FWHM)** under *Adjust* are all unchecked, and are returned by the macro function `STEM.GetImageValues()`. Versions up to 4.956 divided by (div/2)², where div is the number of probe directions along one side of the grid (`Grid: div²` under **Angular resolution**), instead of by the number of incident directions, so their values were about 2.7 times larger, by a factor that depends slightly on div; the displayed images are unchanged. The detector range includes its inner angle and excludes its outer angle, so adjacent annular detectors do not count an elastic beam on their boundary twice.
+    **Elastic**, **TDS** and **Elastic &TDS** give the calculated fraction of incident electrons that reach the detector. For a detector covering all angles, the zero-thickness limits are 1 for **Elastic** and **Elastic &TDS**, and 0 for **TDS**. Negative values are set to 0 (see [Accuracy and limits](#method-accuracy)). These values are written to TIFF when **Min** / **Max** under *Normalization* and **Gaussian blur (FWHM)** under *Adjust* are all unchecked, and are returned by the macro function `STEM.GetImageValues()`. Versions up to 4.956 divided by (div/2)², where div is the number of probe directions along one side of the grid (`Grid: div²` under **Angular resolution**), instead of by the number of incident directions, so their values were about 2.7 times larger, by a factor that depends slightly on div; the displayed images are unchanged. The detector range includes its inner angle and excludes its outer angle, so adjacent annular detectors do not count an elastic beam on their boundary twice.
 
 ---
 

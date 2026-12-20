@@ -68,7 +68,7 @@ Si applicano alla finestra del pattern di diffrazione condivisa dalle simulazion
 | Clic destro | Zoom indietro (×1/1.2) |
 | Trascinamento destro di un riquadro | Zoom avanti sulla regione selezionata |
 | Doppio clic destro sulla barra di stato | Copiare un riepilogo testuale delle impostazioni correnti: cristallo e angoli di Eulero, sorgente, energia, lunghezza d'onda, ottica, forma dei riflessi, calcolo dell'intensità (per **Teoria dinamica** anche lo spessore, il numero di onde diffratte e, per PED, l'angolo di precessione) e la geometria del rivelatore <!-- 261105Cl 監査: statusStrip1_MouseDown (C24) --> |
-| Doppio clic destro su un pulsante di livello acceso (Riflessi / Linee di Kikuchi / Anelli di Debye / Scala) | Far lampeggiare quel livello accendendolo e spegnendolo |
+| Doppio clic destro su un pulsante di livello acceso (**Riflessi** / **Linee di Kikuchi** / **Anelli di Debye** / **Scala**) | Far lampeggiare quel livello accendendolo e spegnendolo |
 
 Il menu **Suggerimenti scorciatoie** della finestra elenca anche queste combinazioni.
 
@@ -81,7 +81,7 @@ Le finestre ausiliarie aperte da qui aggiungono ancora qualche scorciatoia:
 | Rilasciare un file `.prm` o un'immagine — **Geometria del rivelatore** | Caricare la geometria del rivelatore / l'immagine di overlay |
 | Rilasciare un profilo `.txt` — **Compressione dinamica** | Caricare profili posizione/tempo/pressione (scegli l'istante con il cursore **Tempo**; trascina le linee verticali nel grafico per impostare fronte/retro) |
 
-Le scorciatoie <kbd>CTRL</kbd>+<kbd>SHIFT</kbd> a livello di applicazione della finestra principale funzionano anche mentre questa finestra è in primo piano (vedi [finestra principale](../0-main-window.md)).
+Quando questa finestra è attiva, funzionano anche le scorciatoie della [finestra principale](../0-main-window.md) per ruotare il cristallo (<kbd>CTRL</kbd>+<kbd>SHIFT</kbd> + tasti freccia).
 
 → Vedi **[21. Scorciatoie da tastiera e mouse](../21-shortcuts.md)** per tutte le finestre a colpo d'occhio.
 
@@ -120,7 +120,7 @@ La riga **Posizione mouse:** sopra il pattern mostra, per la posizione del curso
 
 | Voce di menu | Descrizione |
 |-----------|-------------|
-| **Salva immagine** | Salvare il pattern di diffrazione visualizzato, **Come immagine (formato PNG)** o **Come metafile (EMF/SVG/PDF)**. Per il metafile, il tipo di file scelto nella finestra di salvataggio decide tra EMF, SVG e PDF; tutti e tre mantengono riflessi, indici ed etichette come vettori, e in SVG e PDF il testo resta testo (il PDF incorpora i caratteri). <!-- 261219Cl SVG・PDF の保存 (4aef2b1a・88bb3ba1) --> |
+| **Salva immagine** | Salvare il pattern di diffrazione visualizzato, **Come immagine (formato PNG)** o **Come metafile (EMF/SVG/PDF)**. Per il metafile, il tipo di file scelto nella finestra di salvataggio decide tra EMF, SVG e PDF; tutti e tre mantengono riflessi, indici ed etichette come vettori. SVG e PDF in genere conservano il testo. Il PDF incorpora i font consentiti e può convertire i caratteri in tracciati. <!-- 261219Cl SVG・PDF の保存 (4aef2b1a・88bb3ba1) --> |
 | **Salva area rivelatore** | Salvare solo il ritaglio dell'area del rivelatore (PNG / EMF / SVG / PDF) sulla griglia di pixel del rivelatore. Visibile solo mentre l'area del rivelatore è mostrata. Viene chiesto se includere l'immagine sovrapposta solo quando ne è caricata una. <!-- 261105Cl 監査: SaveOrCopyDetector (C18) --> |
 | **Salva dischi CBED** | Solo in modalità CBED: salvare i dischi calcolati **come immagini singole (formato PNG / TIFF)** o **come immagine collettiva (formato PNG / TIFF)**. Sempre i dischi CBED, anche mentre è mostrata l'area del rivelatore. |
 | **Copia** | Copiare l'immagine visualizzata negli appunti (**come immagine** / **come metafile (EMF)**). |
@@ -273,7 +273,7 @@ Lo schema (in alto a sinistra) mostra i vettori sulla sfera di Ewald e definisce
 | Colonna | Significato |
 |--------|---------|
 | **R** | funzione di valutazione $R = \lvert\mathbf{g}\rvert\, Q_g^2$ (sopra; usata per selezionare / ordinare i riflessi) |
-| **h, k, (i,) l** | Indici di Miller. L'indice ridondante *i* compare solo se il cristallo è descritto con assi esagonali e nella finestra principale è attiva l'opzione **Opzioni ▸ Usa indici di Miller-Bravais (hkil)** |
+| **h, k, (i,) l** | Indici di Miller. Il quarto indice *i*, ridondante, compare solo se il cristallo è descritto con assi esagonali e nella finestra principale è attiva l'opzione **Opzioni ▸ Usa indici di Miller-Bravais (hkil)** |
 | **d** | distanza interplanare (nm) |
 | **gX, gY, gZ** | componenti del vettore del reticolo reciproco *g* (1/nm) |
 | **\|g\|** | modulo di *g* (1/nm) |
@@ -291,7 +291,7 @@ Lo schema (in alto a sinistra) mostra i vettori sulla sfera di Ewald e definisce
 - **Unità di potenziale:** commuta il potenziale visualizzato tra **Vg [eV]** (energia potenziale dell'elettrone, eV) e **Ug [nm⁻²]** (la grandezza scalata $U_g = (2 m_0/h^2)\, V_g$ che entra nelle equazioni delle onde di Bloch). Le intestazioni delle colonne cambiano di conseguenza tra *Vg / V'g* e *Ug / U'g*. Mostrata solo per gli elettroni. <!-- 261106Cl 作者の決定 C5 -->
 - Sopra la tabella sono mostrati la tensione di accelerazione, la lunghezza d'onda ($\lambda = 1/k_\text{vac}$), il rapporto di massa relativistico $m/m_0$, il rapporto di velocità $v/c$, il volume del reticolo, lo spessore del campione e (in modalità CBED) il semiangolo di convergenza α. Lo spessore compare solo per un calcolo con **Teoria dinamica** (in modalità CBED, lo spessore della finestra CBED) e il semiangolo solo in modalità CBED; altrimenti vengono mostrati come "-".
 - **Nota 1:** l'unità di lunghezza è **nm**, non Å. **Nota 2:** l'unità di numero d'onda è **1/nm**, non 2π/nm.
-- **Cifra significativa** : numero di cifre significative mostrate nella tabella (1–16, predefinito 4). **Adatta larghezza riga automaticamente** : adatta automaticamente le larghezze delle colonne. **Copia negli appunti** : esporta la tabella come testo che può essere incollato in un foglio di calcolo. **Salva come CSV** : scrive la stessa tabella (le colonne visibili) in un file CSV; il separatore decimale è sempre il punto, così il file resta valido anche nelle localizzazioni con la virgola decimale. **Copia negli appunti** e **Salva come CSV** funzionano anche quando la tabella ha una sola riga. Entrambi iniziano con righe `# key: value` che riportano le condizioni (sorgente, tensione di accelerazione o energia, lunghezza d'onda, spessore, semiangolo di convergenza in CBED, cristallo, angoli di Eulero, modalità di calcolo), e le intestazioni delle colonne riportano le unità, ad es. `d (nm)`, `Sg (nm⁻¹)`, `Qg (nm⁻²)`. <!-- 261106Cl 作者の決定 C22 -->
+- **Cifra significativa** : numero di cifre significative mostrate nella tabella (1–16, predefinito 4). **Adatta larghezza colonna automaticamente** regola la larghezza delle colonne in base al contenuto. **Copia negli appunti** : esporta la tabella come testo che può essere incollato in un foglio di calcolo. **Salva come CSV** : scrive la stessa tabella (le colonne visibili) in un file CSV; il separatore decimale è sempre il punto, così il file resta valido anche nelle localizzazioni con la virgola decimale. **Copia negli appunti** e **Salva come CSV** funzionano anche quando la tabella ha una sola riga. Entrambi iniziano con righe `# key: value` che riportano le condizioni (sorgente, tensione di accelerazione o energia, lunghezza d'onda, spessore, semiangolo di convergenza in CBED, cristallo, angoli di Eulero, modalità di calcolo), e le intestazioni delle colonne riportano le unità, ad es. `d (nm)`, `Sg (nm⁻¹)`, `Qg (nm⁻²)`. La copia riunisce gli indici in una cella. Il CSV usa colonne distinte per h, k, l (h, k, i, l con quattro indici). <!-- 261106Cl 作者の決定 C22 -->
 
 ---
 
@@ -321,7 +321,7 @@ Vedi anche [Sistema di coordinate del rivelatore](../appendix/a1-coordinate-syst
 
 ![Compressione dinamica](../../assets/cap-it-auto/FormDiffractionSimulatorDynamicCompression.png)
 
-Una finestra per simulare la diffrazione da un campione compresso da onda d'urto (compressione dinamica). Trascina sulla finestra un file `.txt` separato da tabulazioni con tre colonne (profondità in µm, tempo in ns, pressione in MBar) per caricare i profili di pressione per ciascun istante; l'asse orizzontale del grafico è la profondità (µm); il cursore **Tempo** (ns) seleziona il profilo mostrato nel grafico. Le due linee verticali nel grafico (**Fronte** / **Retro**) possono essere trascinate per impostare il fronte e il retro della compressione. La finestra contiene inoltre il modello di compressione (**2018 model** / **2019 model**), la velocità dell'onda d'urto **Us** e quella dell'onda di rilascio **Ur** (km/s), l'**EOS** (K0, K'0), il **Piano d'urto** / **Piano scorrim.**, le distribuzioni di rotazione delle aree compressa e rilasciata, il coefficiente di assorbimento di massa, l'incremento di Ω e **Salva pattern** (`#.tif`), e si avvia con **Simula**. Una larghezza di rotazione σ pari a 0 (o un numero di divisioni pari a 0 per l'angolo di rotazione) viene trattata come un'unica orientazione. Che l'esecuzione riesca o fallisca, il cristallo e la sua orientazione vengono poi ripristinati. <!-- 261105Cl 監査: FormDiffractionSimulatorDynamicCompression.cs execute / buttonSimulate_Click (fb26838, 4a21154, 8461e90) -->
+Una finestra per simulare la diffrazione da un campione compresso da onda d'urto (compressione dinamica). Trascina sulla finestra un file `.txt` separato da tabulazioni con tre colonne (profondità in µm, tempo in ns, pressione in MBar) per caricare i profili di pressione per ciascun istante; l'asse orizzontale del grafico è la profondità (µm); il cursore **Tempo** (ns) seleziona il profilo mostrato nel grafico. Le due linee verticali nel grafico (**Fronte** / **Retro**) possono essere trascinate per impostare il fronte e il retro della compressione. La finestra contiene inoltre il modello di compressione (**2018 model** / **2019 model**), la velocità dell'onda d'urto **Us** e quella dell'onda di rilascio **Ur** (km/s), l'**EOS** (K0, K'0), il **Piano d'urto** / **Piano scorrim.**, le distribuzioni di rotazione delle aree compressa e rilasciata, il coefficiente di assorbimento di massa, l'incremento di Ω e **Salva pattern** (`#.tif`), e si avvia con **Simula**. Se l'ampiezza σ della distribuzione delle rotazioni è 0 o se il numero di suddivisioni dell'angolo di rotazione è 0, ReciPro calcola un solo angolo per ciascun asse di rotazione. Che l'esecuzione riesca o fallisca, il cristallo e la sua orientazione vengono poi ripristinati. <!-- 261105Cl 監査: FormDiffractionSimulatorDynamicCompression.cs execute / buttonSimulate_Click (fb26838, 4a21154, 8461e90) -->
 
 ---
 

@@ -857,7 +857,7 @@ through-thickness シリーズ) を生成します。</value>
     <value>有効な原子変位パラメータがないため、熱振動なしで計算します (TDS = 0)。暗視野像は実際より著しく弱くなることがあります。</value>
   </data>
   <data name="labelStemStaticLattice.ToolTip" xml:space="preserve">
-    <value>この結晶には、0 より大きい変位パラメータをもつ原子がありません。原子が静止しているものとして計算するので、熱散漫散乱 (TDS) が出ません。
+    <value>この結晶では、占有率が 0 でない原子サイトのうち、有効な変位パラメータが 0 より大きいものがありません。原子が静止しているものとして計算するので、熱散漫散乱 (TDS) が出ません。
 暗視野の像 (LAADF・HAADF) の強度は、主に TDS によるものです。
 TDS を入れるには、メイン画面の「原子情報」タブの「原子変位 (B)」タブで値を入れてください。値が分からないときは、試しに B = 0.5 Å² 程度を使えます。</value>
   </data>
@@ -958,7 +958,7 @@ TDS を入れるには、メイン画面の「原子情報」タブの「原子�
     <value>ベーテ法で使うブロッホ波の指定本数。
 値が大きいほど計算は遅くなり、一般に精度は上がります。個々の値は本数で上下することがあります。
 既定の値は手早く様子を見るためのものです。HAADF 像の目安 (200 kV・収束半角 25 mrad・80〜200 mrad・晶帯軸) では、像の平均の誤差は、80 本で Si [001] 4 %・SrTiO₃ [001] 22 %、300 本で 2 %・4 %、600 本でどちらも 1 % です。単位胞の大きい結晶では 1000 以上が要ることがあります。
-STEM 像では、この数を使うのは「入射方向別」だけです。「行列共有」のビームは「弾性散乱角の上限」で決まります。</value>
+STEM 像では、この本数を使うのは「入射方向別」だけです。「行列共有」では「弾性散乱角の上限」と「HOLZ の最高次数」に応じて回折波を選びます。</value>
   </data>
   <data name="groupBoxDiffractedWaves.Font" type="System.Drawing.Font, System.Drawing">
     <value>Yu Gothic UI, 9.75pt</value>
@@ -1043,7 +1043,7 @@ STEM 像では、この数を使うのは「入射方向別」だけです。「
   <data name="checkBoxCalculateEdx.ToolTip" xml:space="preserve">
     <value>この結晶・この加速電圧で計算できる特性 X 線のチャネル (元素 × 殻) の STEM-EDX マップをすべて計算します (一覧は下に表示)。
 STEM 像 (ADF / 弾性 / TDS) も必ず同時に計算します。チャネルの数に応じて計算時間が長くなります。
-EDX の強度は、高角に散乱された波にも影響されます。「行列共有」で「弾性散乱角の上限」が自動のときは、原子の B が小さいほど広い範囲を計算します。B が未設定の原子がないか確認してください。B が 0 だと、範囲を広げても強度の収束が遅くなります。</value>
+EDX の強度は、高角に散乱された波にも影響されます。「行列共有」で「弾性散乱角の上限」が自動のときは、占有率が 0 でない原子サイトの B の最小値が小さいほど、通常は広い範囲を計算します。B が未設定の原子がないか確認してください。B が 0 だと、範囲を広げても強度の収束が遅くなります。</value>
   </data>
   <data name="checkBoxEdxSelfAbsorption.Font" type="System.Drawing.Font, System.Drawing">
     <value>Yu Gothic UI, 9pt</value>
@@ -1414,8 +1414,8 @@ microscopy, 走査透過電子顕微鏡）像を、収束半角と
     <value>厚さ</value>
   </data>
   <data name="numericBoxThickness.ToolTip" xml:space="preserve">
-    <value>試料厚さ
-「シリーズ画像」モードが選択されている場合、この値は無視されます。</value>
+    <value>試料の厚さです。「シリーズ画像」で「試料厚さ (nm)」に
+チェックを入れたときだけ、この値は使われません。</value>
   </data>
   <data name="groupBoxSampleProperty.Font" type="System.Drawing.Font, System.Drawing">
     <value>Yu Gothic UI, 9.75pt, style=Bold</value>
@@ -1509,7 +1509,7 @@ microscopy, 走査透過電子顕微鏡）像を、収束半角と
     <value>TEMパラメータを読込...</value>
   </data>
   <data name="loadTEMParameterToolStripMenuItem.ToolTipText" xml:space="preserve">
-    <value>「TEMパラメータを保存」で保存したファイル (*.rpis) から計算条件を
+    <value>「TEMパラメータを保存...」で保存したファイル (*.rpis) から計算条件を
 読み込みます。ファイルに無い項目 (古い版のファイルなど) は初期値になります。</value>
   </data>
   <data name="saveTEMParametersToolStripMenuItem.Text" xml:space="preserve">
@@ -1653,13 +1653,13 @@ Auger 遷移によるカスケードは考慮していません (Mα は約 5 % 
   <data name="numericBoxStemElasticLimit.ToolTip" xml:space="preserve">
     <value>計算に含める弾性散乱の角度の上限です。「行列共有」だけで使います。検出器の外角とは別に設定します。
 大きくすると、計算に含める回折波が増え、計算時間とメモリ使用量も増えます。「入射方向別」の「回折波の数」にあたる設定です。
-自動: 200 kV・収束半角 25 mrad では約 75 mrad、EDX マップも計算する場合は約 100〜150 mrad が目安です (原子の B が小さいほど大きくなります)。実際の上限は、HOLZ リングやメモリなどの条件によっても変わります。
+自動: 200 kV・収束半角 25 mrad では約 75 mrad、EDX マップも計算する場合は約 100〜150 mrad が目安です (占有率が 0 でない原子サイトの B の最小値が小さいほど、通常は大きくなります)。実際の上限は、HOLZ リングやメモリなどの条件によっても変わります。
 上限を超える角度の弾性散乱は像に含まれません。熱散漫散乱は検出器の全範囲で計算します。</value>
   </data>
   <data name="checkBoxStemElasticLimitAuto.ToolTip" xml:space="preserve">
     <value>計算に含める弾性散乱の角度の上限です。「行列共有」だけで使います。検出器の外角とは別に設定します。
 大きくすると、計算に含める回折波が増え、計算時間とメモリ使用量も増えます。「入射方向別」の「回折波の数」にあたる設定です。
-自動: 200 kV・収束半角 25 mrad では約 75 mrad、EDX マップも計算する場合は約 100〜150 mrad が目安です (原子の B が小さいほど大きくなります)。実際の上限は、HOLZ リングやメモリなどの条件によっても変わります。
+自動: 200 kV・収束半角 25 mrad では約 75 mrad、EDX マップも計算する場合は約 100〜150 mrad が目安です (占有率が 0 でない原子サイトの B の最小値が小さいほど、通常は大きくなります)。実際の上限は、HOLZ リングやメモリなどの条件によっても変わります。
 上限を超える角度の弾性散乱は像に含まれません。熱散漫散乱は検出器の全範囲で計算します。</value>
   </data>
 </root>

@@ -38,9 +38,9 @@ Le faisceau choisi détermine aussi quels onglets et quelles courbes ont un sens
 
 | Faisceau | Réflexions | Atténuations & transport | Facteurs de diffusion | Fluorescence |
 |------|------|------|------|------|
-| **X-ray** | facteurs de structure incl. dispersion anomale | µ/ρ, µ, transmission + seuils d'absorption (vs énergie) | $f(s)$ (Waasmaier–Kirfel ou Temari) ou $F(q)+S(q)$ | raies caractéristiques + bâtons EDX |
-| **Electron** | facteurs de structure électroniques | σ, MFP, \|dE/ds\|, IMFP, parcours (vs énergie) | Peng / Kirkland / 8-Gaussians / Temari | — (masqué) |
-| **Neutron** | facteurs de structure nucléaires | longueurs de diffusion & sections efficaces (pas de courbe d'énergie) | longueurs de diffusion (pas de dépendance en *s*) | — (masqué) |
+| **Rayons X** | facteurs de structure incl. dispersion anomale | µ/ρ, µ, transmission + seuils d'absorption (vs énergie) | $f(s)$ (Waasmaier–Kirfel ou Temari) ou $F(q)+S(q)$ | raies caractéristiques + bâtons EDX |
+| **Électrons** | facteurs de structure électroniques | σ, MFP, \|dE/ds\|, IMFP, parcours (vs énergie) | Peng / Kirkland / 8-Gaussians / Temari | — (masqué) |
+| **Neutrons** | facteurs de structure nucléaires | longueurs de diffusion & sections efficaces (pas de courbe d'énergie) | longueurs de diffusion (pas de dépendance en *s*) | — (masqué) |
 
 L'onglet **Fluorescence** est réservé aux rayons X et disparaît pour les faisceaux d'électrons et de neutrons. Pour les neutrons, les graphiques dépendant de l'énergie dans **Atténuations & transport** et **Facteurs de diffusion** sont remplacés par des tableaux par élément. La section efficace d'absorption est estimée à la longueur d'onde choisie.
 
@@ -87,7 +87,7 @@ Chaque ligne correspond à une réflexion (ou à un groupe de plans équivalents
 
 - Le sélecteur d'axe horizontal permet de choisir entre **2θ** (angle de diffusion en degrés), **d** (distance entre plans réticulaires) et **Q** ($= 4\pi\sin\theta/\lambda$, norme du vecteur de diffusion, correspondant à un transfert de quantité de mouvement de norme ℏQ). Les trois options décrivent les mêmes réflexions ; seule l'échelle horizontale change.
 - **Log I** bascule l'axe d'intensité entre linéaire et logarithmique. Les intensités de diffraction s'étendent sur plusieurs ordres de grandeur, aussi une échelle logarithmique étire le bas pour révéler les pics faibles qu'une échelle linéaire aplatit contre la ligne de base.
-- Les champs **Range** définissent les plages horizontale et d'intensité tracées.
+- Les champs **Plage** définissent les plages horizontale et d'intensité tracées.
 
 ---
 
@@ -125,7 +125,7 @@ Le sélecteur de grandeur choisit ce qui est tracé en fonction de l'énergie du
 - **IMFP (nm)** — libre parcours moyen inélastique : la distance moyenne entre les collisions avec perte d'énergie.
 - **Portée CSDA (µm)** — longueur du trajet estimée dans l'approximation du ralentissement continu. Dans ReciPro, l'intégration s'arrête à 0,2 keV.
 
-Le tableau scalaire liste la **wavelength** de l'électron, **σ elastic**, **Elastic MFP**, **|dE/ds|**, **IMFP**, la **Plasma E** et l'énergie d'excitation moyenne **J**, deux **ranges** électroniques (l'estimation de profondeur de pénétration de Kanaya–Okayama et la longueur de trajet intégrée CSDA) et les **Z, A** moyens. Le tableau par élément donne, pour chaque élément, la fraction atomique et la section efficace élastique σ. Les sections efficaces élastiques utilisent les données **NIST Mott** (50 eV–36 keV) et se rabattent sur le **screened Rutherford** au-dessus de 36 keV.
+Le tableau scalaire liste la longueur d’onde de l’électron **λ (électron)**, **σ élastique**, **MFP élastique**, **|dE/ds| (perte)**, **IMFP**, l’énergie du plasma **E plasma** et l'énergie d'excitation moyenne **J**, deux **portées** des électrons (l'estimation de profondeur de pénétration de Kanaya–Okayama et la longueur de trajet intégrée CSDA) et les **Z, A** moyens. Le tableau par élément donne, pour chaque élément, la fraction atomique et la section efficace élastique σ. Les sections efficaces élastiques utilisent les données **NIST Mott** (50 eV–36 keV) et se rabattent sur le **screened Rutherford** au-dessus de 36 keV.
 
 ### Neutron
 
@@ -146,9 +146,9 @@ Le facteur de diffusion atomique de chaque élément constitutif, tracé en fonc
 === "Neutron"
     ![Facteurs de diffusion — neutron](../assets/cap-fr-auto/FormBeamInteraction-neutron-scattering.png)
 
-- **X-ray** propose deux modes **Modèle** : **f(s)** trace le facteur de diffusion atomique des rayons X conventionnel (en unités d'électron) ; **F(q)+S(q)** trace le facteur de forme **cohérent** Rayleigh $F(q)$ avec la fonction de diffusion **incohérente** Compton $S(q)$ (depuis xraylib). Le tableau liste aussi les termes de dispersion anomale **f'(E)** et **f''(E)** à l'énergie actuelle, ainsi qu'une colonne **modèle** indiquant de quelle source provient la colonne f(s). Lorsque **f(s)** est sélectionné, une seconde ligne de boutons radio choisit **d'où provient la courbe** : **Waasmaier–Kirfel** (l'ajustement par défaut, qui couvre aussi les ions sur Z = 1–98) ou **Temari**. Elle est grisée pendant l'affichage de **F(q)+S(q)**, car ces deux courbes proviennent de xraylib et n'offrent pas de choix de source.
-- **Electron** propose quatre sources pour le facteur de diffusion électronique : **Peng**, **Kirkland**, **8-Gaussians** et **Temari**. Le tableau montre $f_e(s)$ (nm) et quel **modèle** l'a produit. **Kirkland** et **8-Gaussians** n'ont pas de paramètres pour les ions : pour les ions, leurs courbes sont donc omises et leurs cellules laissées vides (**Peng** donne des valeurs pour les ions). <!-- 261106Cl 作者の決定 J12 -->
-- Les longueurs de diffusion **Neutron** ne dépendent pas de $s$, aussi aucune courbe n'est tracée ; le tableau liste, pour chaque élément, la longueur de diffusion cohérente **b_coh** et ses sections efficaces cohérente / incohérente.
+- Le mode **Rayons X** propose deux modes **Modèle** : **f(s)** trace le facteur de diffusion atomique des rayons X conventionnel (en unités d'électron) ; **F(q)+S(q)** trace le facteur de forme **cohérent** Rayleigh $F(q)$ avec la fonction de diffusion **incohérente** Compton $S(q)$ (depuis xraylib). Le tableau liste aussi les termes de dispersion anomale **f'(E)** et **f''(E)** à l'énergie actuelle, ainsi qu'une colonne **modèle** indiquant de quelle source provient la colonne f(s). Lorsque **f(s)** est sélectionné, une seconde ligne de boutons radio choisit **d'où provient la courbe** : **Waasmaier–Kirfel** (l'ajustement par défaut, qui couvre aussi les ions sur Z = 1–98) ou **Temari**. Elle est grisée pendant l'affichage de **F(q)+S(q)**, car ces deux courbes proviennent de xraylib et n'offrent pas de choix de source.
+- Le mode **Électrons** propose quatre sources pour le facteur de diffusion électronique : **Peng**, **Kirkland**, **8-Gaussians** et **Temari**. Le tableau montre $f_e(s)$ (nm) et quel **modèle** l'a produit. **Kirkland** et **8-Gaussians** n'ont pas de paramètres pour les ions : pour les ions, leurs courbes sont donc omises et leurs cellules laissées vides (**Peng** donne des valeurs pour les ions). <!-- 261106Cl 作者の決定 J12 -->
+- En mode **Neutrons**, les longueurs de diffusion ne dépendent pas de $s$, aussi aucune courbe n'est tracée ; le tableau liste, pour chaque élément, la longueur de diffusion cohérente **b_coh** et ses sections efficaces cohérente / incohérente.
 - **Temari** n'est pas un ajustement mais une table calculée (Temari dataset-factors v2.0.0, CC-BY-4.0, issue d'un calcul de champ auto-cohérent de Dirac complet). Elle couvre **uniquement les atomes neutres Z = 1–86** : les ions et Z = 87–98 n'ont pas d'entrée, leurs courbes sont omises et leurs cellules laissées vides plutôt que remplies avec des valeurs d'atome neutre.
 - **Déplacement (B)** multiplie chaque facteur par l'amortissement thermique $e^{-B s^2}$ en utilisant le paramètre de déplacement isotrope de chaque atome.
 

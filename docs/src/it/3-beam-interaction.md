@@ -38,9 +38,9 @@ Il fascio scelto decide anche quali schede e curve sono significative:
 
 | Fascio | Riflessioni | Attenuazioni & trasporto | Fattori di diffusione | Fluorescenza |
 |------|------|------|------|------|
-| **X-ray** | fattori di struttura incl. dispersione anomala | µ/ρ, µ, trasmissione + bordi di assorbimento (vs energia) | $f(s)$ (Waasmaier–Kirfel o Temari) o $F(q)+S(q)$ | righe caratteristiche + barre EDX |
-| **Electron** | fattori di struttura elettronici | σ, MFP, \|dE/ds\|, IMFP, range (vs energia) | Peng / Kirkland / 8-Gaussians / Temari | — (nascosta) |
-| **Neutron** | fattori di struttura nucleari | lunghezze di diffusione e sezioni d'urto (nessuna curva in energia) | lunghezze di diffusione (nessuna dipendenza da *s*) | — (nascosta) |
+| **Raggi X** | fattori di struttura incl. dispersione anomala | µ/ρ, µ, trasmissione + bordi di assorbimento (vs energia) | $f(s)$ (Waasmaier–Kirfel o Temari) o $F(q)+S(q)$ | righe caratteristiche + barre EDX |
+| **Elettroni** | fattori di struttura elettronici | σ, MFP, \|dE/ds\|, IMFP, range (vs energia) | Peng / Kirkland / 8-Gaussians / Temari | — (nascosta) |
+| **Neutroni** | fattori di struttura nucleari | lunghezze di diffusione e sezioni d'urto (nessuna curva in energia) | lunghezze di diffusione (nessuna dipendenza da *s*) | — (nascosta) |
 
 La scheda **Fluorescenza** è solo per i raggi X e scompare per i fasci di elettroni e di neutroni. Per i neutroni i grafici dipendenti dall'energia in **Attenuazioni & trasporto** e **Fattori di diffusione** sono sostituiti da tabelle per elemento. La sezione d'urto di assorbimento è stimata alla lunghezza d'onda selezionata.
 
@@ -59,7 +59,7 @@ Elenca i piani cristallini permessi (riflessioni) del cristallo e il **fattore d
 === "Neutron"
     ![Riflessioni — neutron](../assets/cap-it-auto/FormBeamInteraction-neutron-reflections.png)
 
-**Options**
+**Opzioni**
 
 - **Intensità di diffrazione da polveri (ottica Bragg-Brentano)** : calcola l'intensità relativa come intensità di diffrazione da polveri (Bragg–Brentano), $I \propto m\,\lvert F\rvert^2 / V^2 \times L$, dove $m$ è la molteplicità, $V$ il volume della cella e $L = (1+\cos^2 2\theta)/(\sin 2\theta\,\sin\theta)$ (fattore di Lorentz–polarizzazione) per i raggi X oppure $L = 1/(\sin 2\theta\,\sin\theta)$ (solo fattore di Lorentz, senza termine di polarizzazione) per elettroni e neutroni. Le riflessioni che il fascio non può raggiungere (d < λ/2, 2θ mostrato come ∞) hanno intensità 0. <!-- 261105Cl 監査: J25 届かない反射の BB 強度は 0 --> Quando è disattivata, mostra l'intensità del fattore di struttura $\lvert F\rvert^2$. Attivandola si attivano forzatamente anche *Nascondi piani equivalenti* e *Nascondi piani proibiti*, che diventano non modificabili (in grigio).
 - **Nascondi piani equivalenti** (attiva per impostazione predefinita) : raggruppa i piani cristallograficamente equivalenti in un'unica voce. La colonna **Molt.** è mostrata solo mentre questa opzione è attiva.
@@ -87,7 +87,7 @@ Ogni riga è una riflessione (o un gruppo di piani simmetricamente equivalenti):
 
 - Il selettore dell'asse orizzontale sceglie tra **2θ** (angolo di diffusione in gradi), **d** (distanza tra i piani reticolari) e **Q** ($= 4\pi\sin\theta/\lambda$, il modulo del vettore di diffusione, cui corrisponde un trasferimento di quantità di moto di modulo ℏQ). Le tre opzioni descrivono le stesse riflessioni; cambia solo la scala orizzontale.
 - **Log I** commuta l'asse delle intensità tra lineare e logaritmico. Le intensità di diffrazione si estendono su molti ordini di grandezza, quindi una scala logaritmica dilata la parte inferiore per rivelare i picchi deboli che una scala lineare appiattisce contro la linea di base.
-- I campi **Range** impostano l'intervallo orizzontale e di intensità rappresentato.
+- I campi **Intervallo** impostano l'intervallo orizzontale e di intensità rappresentato.
 
 ---
 
@@ -125,7 +125,7 @@ Il selettore di grandezza sceglie cosa viene rappresentato in funzione dell'ener
 - **IMFP (nm)** — libero cammino medio anelastico: la distanza media tra le collisioni con perdita di energia.
 - **Percorso CSDA (µm)** — lunghezza del cammino dell'elettrone stimata nell'approssimazione del rallentamento continuo. ReciPro integra fino a un'energia di 0,2 keV.
 
-La tabella scalare elenca la **wavelength** dell'elettrone, **σ elastic**, **Elastic MFP**, **|dE/ds|**, **IMFP**, la **Plasma E** e l'energia media di eccitazione **J**, due **range** dell'elettrone (la stima di penetrazione di Kanaya–Okayama e la lunghezza di percorso integrata CSDA) e il valore medio di **Z, A**. La tabella per elemento fornisce per ciascun elemento la frazione atomica e la sezione d'urto elastica σ. Le sezioni d'urto elastiche usano i dati **NIST Mott** (50 eV–36 keV) e ricorrono a **screened Rutherford** sopra i 36 keV.
+La tabella scalare elenca la lunghezza d'onda dell'elettrone **λ (elettrone)**, **σ elastica**, **MFP elastico**, **|dE/ds| (perdita)**, **IMFP**, l'energia di plasma **E di plasma** e l'energia media di eccitazione **J**, due **percorsi** dell'elettrone (la stima di penetrazione di Kanaya–Okayama e la lunghezza di percorso integrata CSDA) e il valore medio di **Z, A**. La tabella per elemento fornisce per ciascun elemento la frazione atomica e la sezione d'urto elastica σ. Le sezioni d'urto elastiche usano i dati **NIST Mott** (50 eV–36 keV) e ricorrono a **screened Rutherford** sopra i 36 keV.
 
 ### Neutron
 
@@ -146,9 +146,9 @@ Il fattore di diffusione atomico di ciascun elemento costituente, rappresentato 
 === "Neutron"
     ![Fattori di diffusione — neutron](../assets/cap-it-auto/FormBeamInteraction-neutron-scattering.png)
 
-- **X-ray** offre due modalità di **Modello**: **f(s)** rappresenta il fattore di diffusione atomico convenzionale per raggi X (in unità elettroniche); **F(q)+S(q)** rappresenta il fattore di forma **coerente** di Rayleigh $F(q)$ insieme alla funzione di diffusione **incoerente** di Compton $S(q)$ (da xraylib). La tabella elenca inoltre i termini di dispersione anomala **f'(E)** e **f''(E)** all'energia corrente e una colonna **modello** che indica da quale sorgente proviene la colonna f(s). Quando è selezionato **f(s)**, una seconda riga di pulsanti di opzione sceglie **da dove proviene la curva**: **Waasmaier–Kirfel** (l'adattamento predefinito, che copre anche gli ioni su Z = 1–98) oppure **Temari**. È disattivata mentre è mostrato **F(q)+S(q)**, perché quelle due curve provengono da xraylib e non ammettono scelta della sorgente.
-- **Electron** offre quattro sorgenti per il fattore di diffusione elettronico: **Peng**, **Kirkland**, **8-Gaussians** e **Temari**. La tabella mostra $f_e(s)$ (nm) e quale **modello** lo ha prodotto. **Kirkland** e **8-Gaussians** non hanno parametri per gli ioni, quindi per gli ioni le loro curve sono omesse e le celle della tabella restano vuote (**Peng** fornisce valori per gli ioni). <!-- 261106Cl 作者の決定 J12 -->
-- Le lunghezze di diffusione **Neutron** non dipendono da $s$, quindi non viene disegnata alcuna curva; la tabella elenca per ciascun elemento la lunghezza di diffusione coerente **b_coh** e le sue sezioni d'urto coerente / incoerente.
+- La modalità **Raggi X** offre due modalità di **Modello**: **f(s)** rappresenta il fattore di diffusione atomico convenzionale per raggi X (in unità elettroniche); **F(q)+S(q)** rappresenta il fattore di forma **coerente** di Rayleigh $F(q)$ insieme alla funzione di diffusione **incoerente** di Compton $S(q)$ (da xraylib). La tabella elenca inoltre i termini di dispersione anomala **f'(E)** e **f''(E)** all'energia corrente e una colonna **modello** che indica da quale sorgente proviene la colonna f(s). Quando è selezionato **f(s)**, una seconda riga di pulsanti di opzione sceglie **da dove proviene la curva**: **Waasmaier–Kirfel** (l'adattamento predefinito, che copre anche gli ioni su Z = 1–98) oppure **Temari**. È disattivata mentre è mostrato **F(q)+S(q)**, perché quelle due curve provengono da xraylib e non ammettono scelta della sorgente.
+- La modalità **Elettroni** offre quattro sorgenti per il fattore di diffusione elettronico: **Peng**, **Kirkland**, **8-Gaussians** e **Temari**. La tabella mostra $f_e(s)$ (nm) e quale **modello** lo ha prodotto. **Kirkland** e **8-Gaussians** non hanno parametri per gli ioni, quindi per gli ioni le loro curve sono omesse e le celle della tabella restano vuote (**Peng** fornisce valori per gli ioni). <!-- 261106Cl 作者の決定 J12 -->
+- In modalità **Neutroni** le lunghezze di diffusione non dipendono da $s$, quindi non viene disegnata alcuna curva; la tabella elenca per ciascun elemento la lunghezza di diffusione coerente **b_coh** e le sue sezioni d'urto coerente / incoerente.
 - **Temari** non è un adattamento ma una tabella calcolata (Temari dataset-factors v2.0.0, CC-BY-4.0, da un calcolo di campo autoconsistente di Dirac completo). Copre **solo atomi neutri Z = 1–86**: ioni e Z = 87–98 non hanno voce, quindi le loro curve sono omesse e le celle restano vuote invece di essere riempite con valori di atomo neutro.
 - **Spostamento (B)** moltiplica ciascun fattore per lo smorzamento termico $e^{-B s^2}$ usando il parametro di spostamento isotropo di ciascun atomo.
 
@@ -160,7 +160,7 @@ Per un fascio di raggi X, l'emissione di **fluorescenza** caratteristica del cam
 
 ![Fluorescenza (X-ray)](../assets/cap-it-auto/FormBeamInteraction-xray-fluorescence.png)
 
-Il grafico **Righe di emissione EDX (elenco di riferimento; eccitazione non considerata)** disegna le righe caratteristiche (Kα1, Kα2, Kβ1, Lα1, Lα2, Lβ1) di ogni elemento come barre alle loro energie fotoniche, con l'altezza proporzionale a frazione atomica × rapporto di diramazione radiativa × resa di fluorescenza (un'anteprima qualitativa in stile EDX e un elenco di riferimento: la sezione d'urto di eccitazione e l'efficienza del rivelatore non sono modellate, quindi la «riga più intensa» non è necessariamente la più intensa in uno spettro misurato). <!-- 261106Cl 作者の決定 J6 --> La tabella inferiore elenca, per riga, l'elemento, il nome della riga, l'energia **E keV**, l'intensità relativa **Rel.I** (la quota di questa riga tra le transizioni radiative che riempiono una lacuna nel suo guscio, %) e la resa di fluorescenza **ω**. La tabella scalare riporta la resa di guscio K **ω_K** di ciascun elemento, la **riga più intensa (eccit. ignorata)** nello spettro e la **fonte** dei valori: *xraylib (E, I, ω)* quando xraylib è disponibile (energie delle righe, intensità relative e rese provengono tutte da xraylib), altrimenti *internal (E only)*. <!-- 261105Cl 監査: FormBeamInteraction.cs (Rel.I = LineRadRate × 100、出典の行, Controls c6d62ed) -->
+Il grafico **Righe di emissione EDX (elenco di riferimento; eccitazione non considerata)** disegna le righe caratteristiche (Kα1, Kα2, Kβ1, Lα1, Lα2, Lβ1) di ogni elemento come barre alle loro energie fotoniche, con l'altezza proporzionale a frazione atomica × rapporto di diramazione radiativa × resa di fluorescenza (un'anteprima qualitativa in stile EDX e un elenco di riferimento: la sezione d'urto di eccitazione e l'efficienza del rivelatore non sono modellate, quindi la riga più intensa nel grafico può non esserlo nello spettro misurato). <!-- 261106Cl 作者の決定 J6 --> La tabella inferiore elenca, per riga, l'elemento, il nome della riga, l'energia **E keV**, l'intensità relativa **Rel.I** (la quota di questa riga tra le transizioni radiative che riempiono una lacuna nel suo guscio, %) e la resa di fluorescenza **ω**. La tabella scalare riporta la resa di fluorescenza **ω_K** del guscio K di ciascun elemento, la **riga più intensa (eccit. ignorata)** fra tutte le righe dello spettro e la **fonte** dei valori: *xraylib (E, I, ω)* quando xraylib è disponibile (energie delle righe, intensità relative e rese provengono tutte da xraylib), altrimenti *internal (E only)*. <!-- 261105Cl 監査: FormBeamInteraction.cs (Rel.I = LineRadRate × 100、出典の行, Controls c6d62ed) -->
 
 ---
 

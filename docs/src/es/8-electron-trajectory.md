@@ -57,7 +57,7 @@ Las trayectorias de los electrones retrodispersados se dibujan en **rojo**, y la
 
 La sección eficaz, el recorrido libre medio elástico y el poder de frenado corresponden a la energía incidente del último cálculo. El coeficiente de retrodispersión y la energía media de salida se obtienen a partir de las trayectorias. La sección eficaz y el poder de frenado llevan entre corchetes el nombre del modelo utilizado.
 
-- **Sección eficaz de dispersión (σ_E)** (nm²): sección eficaz elástica total por átomo.
+- **Sección eficaz elástica (σ_E)** (nm²): sección eficaz elástica total por átomo.
 - **Recorrido libre medio elástico (λ)** (nm): distancia media entre eventos de dispersión elástica.
 - **Poder de frenado (dE/ds)** (eV/nm, negativo): variación con signo de la energía del electrón por unidad de longitud de trayectoria.
 - **Coeficiente de retrodispersión electrónica, η** (%): fracción de electrones incidentes que vuelven a salir por la superficie de entrada con una energía superior a 2 keV. Es la magnitud en la que se basa el contraste de las imágenes de BSE.
@@ -73,7 +73,7 @@ Distribución angular de los electrones retrodispersados, dibujada sobre un este
 
 - **Frecuencia** / **Energía media** / **Desviación estándar de energía** : el color representa el número de electrones de cada intervalo de direcciones dividido por el área proyectada del intervalo, la energía media de esos electrones o la desviación estándar de su energía.
 - **Dibujar ejes** : superpone las direcciones +X / ±Y / ±Z.
-- **Min** / **Max**, **Resolution**, **Color** : los límites de la escala de color, el número de subdivisiones radiales de la proyección y el mapa de color.
+- **Min** y **Max** fijan los límites de la escala de color. **Resolución** define la resolución angular de la proyección en grados y **Color** permite elegir el mapa de color.
 
 ---
 

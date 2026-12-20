@@ -54,7 +54,7 @@ sodass $B$ mit der Temperatur ansteigt und für schwere Atome abnimmt. ReciPro v
 
 Ein Reflex kann aus zwei verschiedenen Gründen **fehlen**:
 
-- **Systematische (raumgruppenbedingte) Auslöschungen.** Gitterzentrierung und Symmetrieelemente mit einer translatorischen Komponente (Schraubenachsen, Gleitspiegelebenen) lassen ganze Klassen von Reflexen *exakt* verschwinden, für jeden Kristall dieser Raumgruppe, unabhängig vom atomaren Inhalt. Dies sind die Regeln hinter **Hide prohibited planes**.
+- **Systematische (raumgruppenbedingte) Auslöschungen.** Gitterzentrierung und Symmetrieelemente mit einer translatorischen Komponente (Schraubenachsen, Gleitspiegelebenen) lassen ganze Klassen von Reflexen *exakt* verschwinden, für jeden Kristall dieser Raumgruppe, unabhängig vom atomaren Inhalt. Dies sind die Regeln hinter **Verbotene Ebenen ausblenden**.
 - **Zufällige Beinahe-Auslöschungen.** Wenn sich die atomaren Beiträge für eine bestimmte Struktur zufällig aufheben, ist die Intensität klein, aber nicht symmetrieverboten, und sie kann wieder auftauchen, wenn sich die Zusammensetzung oder die Positionen ändern. Diese werden *nicht* durch die Auslöschungsregeln entfernt.
 
 Eine systematische Auslöschung ist eine Phasenauslöschung zwischen den symmetrieverwandten Kopien der Zelle. Für Zentrierungstranslationen $\mathbf t_\alpha$ trägt der Strukturfaktor einen gemeinsamen Faktor

@@ -138,21 +138,21 @@ y los ángulos de inclinación del portamuestras entre ellos;
 abre la ventana de resultados de candidatos.</value>
   </data>
   <data name="buttonSearchPhoto1.ToolTip" xml:space="preserve">
-    <value>Busca en el/los cristal(es) cargado(s) los ejes de zona cuyo
-patrón de difracción calculado coincida con Pattern 1
-(los l1/l2/l3 y θ introducidos) dentro de las
-tolerancias; las coincidencias se listan en una ventana de resultados.</value>
+    <value>Busca en los cristales cargados los ejes de zona cuyo
+patrón de difracción calculado coincide, dentro de las
+tolerancias, con el de «Foto 1» (valores de l1, l2, l3 y θ).
+Las coincidencias se muestran en la ventana de resultados.</value>
   </data>
   <data name="buttonSearchPhoto2.ToolTip" xml:space="preserve">
-    <value>Busca en el/los cristal(es) cargado(s) los ejes de zona cuyo
-patrón de difracción calculado coincida con Pattern 2
-(los l1/l2/l3 y θ introducidos) dentro de las
-tolerancias; las coincidencias se listan en una ventana de resultados.</value>
+    <value>Busca en los cristales cargados los ejes de zona cuyo
+patrón de difracción calculado coincide, dentro de las
+tolerancias, con el de «Foto 2» (valores de l1, l2, l3 y θ).
+Las coincidencias se muestran en la ventana de resultados.</value>
   </data>
   <data name="buttonSearchPhoto3.ToolTip" xml:space="preserve">
-    <value>Busca los ejes de zona de los cristales que coincidan con el patrón
-de difracción de Photo 3 por sí solo (los vectores l1, l2 y el
-ángulo/tercer lado), usando todos los cristales cargados.</value>
+    <value>Busca en todos los cristales cargados los ejes de zona
+compatibles con el patrón de «Foto 3» por sí solo
+(vectores l1 y l2 y ángulo θ o tercer lado).</value>
   </data>
   <data name="checkBoxEquivalentPhoto1L1Photo2L1.ToolTip" xml:space="preserve">
     <value>Fija la longitud de l1 en «Foto 2» al valor de «Foto 1».
@@ -175,15 +175,14 @@ La búsqueda no exige que coincidan los índices de las
 reflexiones.</value>
   </data>
   <data name="checkBoxPhoto2.ToolTip" xml:space="preserve">
-    <value>Habilita un segundo patrón de difracción (Photo 2):
-muestra sus campos de entrada para poder buscar ejes de zona
-a partir de dos patrones y su inclinación relativa del portamuestras.</value>
+    <value>Muestra los campos de «Foto 2» para buscar ejes de zona
+a partir de dos patrones de difracción y de la inclinación
+relativa del portamuestras entre ambas fotos.</value>
   </data>
   <data name="checkBoxPhoto3.ToolTip" xml:space="preserve">
-    <value>Habilita un tercer patrón de difracción (Photo
-3): muestra sus campos de entrada para poder buscar
-ejes de zona a partir de tres patrones y sus inclinaciones
-relativas del portamuestras (requiere Photo 2).</value>
+    <value>Muestra los campos de «Foto 3» para buscar ejes de zona
+a partir de tres patrones de difracción y de las inclinaciones
+relativas del portamuestras. Requiere activar «Foto 2».</value>
   </data>
   <data name="numericBoxAccVol.ToolTip" xml:space="preserve">
     <value>Voltaje de aceleración (kV) del microscopio electrónico
@@ -196,214 +195,225 @@ convierte las distancias medidas entre puntos (mm) en
 distancias de la red recíproca para la indexación.</value>
   </data>
   <data name="numericBoxP1Theta.ToolTip" xml:space="preserve">
-    <value>Ángulo θ (grados) entre los dos vectores recíprocos
-l1 y l2 de Pattern 1. Editable en el modo 'Two
-Sides and an Angle'; en el modo 'Tres lados'
-se calcula a partir de l1/l2/l3 y se muestra como solo lectura.</value>
+    <value>Ángulo θ (en grados) entre los vectores de la red recíproca
+l1 y l2 de «Foto 1». En el modo «Dos lados y un ángulo»
+puede editarlo. En «Tres lados» se calcula a partir de
+l1, l2 y l3 y se muestra en modo de solo lectura.</value>
   </data>
   <data name="numericBoxP1Tilt1.ToolTip" xml:space="preserve">
     <value>Primer ángulo de inclinación del portamuestras del goniómetro
-(Tilt 1, en grados) con el que se tomó Photo 1.
+(Tilt 1, en grados) con el que se tomó «Foto 1».
 Se usa para relacionar los patrones entre sí al
 buscar ejes de zona a partir de varias fotos.</value>
   </data>
   <data name="numericBoxP1Tilt2.ToolTip" xml:space="preserve">
     <value>Segundo ángulo de inclinación del portamuestras del goniómetro
-(Tilt 2, en grados) con el que se tomó Photo 1
+(Tilt 2, en grados) con el que se tomó «Foto 1»
 (el segundo eje de inclinación, ortogonal, del portamuestras).</value>
   </data>
   <data name="numericBoxP2Theta.ToolTip" xml:space="preserve">
-    <value>Ángulo θ (grados) entre los dos vectores recíprocos
-l1 y l2 de Pattern 2. Editable en el modo 'Two
-Sides and an Angle'; se calcula a partir de l1/l2/l3
-y se muestra como solo lectura en el modo 'Tres lados'.</value>
+    <value>Ángulo θ (en grados) entre los vectores de la red recíproca
+l1 y l2 de «Foto 2». En el modo «Dos lados y un ángulo»
+puede editarlo. En «Tres lados» se calcula a partir de
+l1, l2 y l3 y se muestra en modo de solo lectura.</value>
   </data>
   <data name="numericBoxP2Tilt1.ToolTip" xml:space="preserve">
     <value>Primer ángulo de inclinación del portamuestras del goniómetro
-(Tilt 1, en grados) con el que se tomó Photo 2. Se usa
-para relacionar Photo 2 con los demás patrones al
+(Tilt 1, en grados) con el que se tomó «Foto 2». Se usa
+para relacionar «Foto 2» con los demás patrones al
 buscar ejes de zona a partir de varias fotos.</value>
   </data>
   <data name="numericBoxP2Tilt2.ToolTip" xml:space="preserve">
     <value>Segundo ángulo de inclinación del portamuestras del goniómetro
-(Tilt 2, en grados) con el que se tomó Photo 2
+(Tilt 2, en grados) con el que se tomó «Foto 2»
 (el segundo eje de inclinación, ortogonal, del portamuestras).</value>
   </data>
   <data name="numericBoxP3Theta.ToolTip" xml:space="preserve">
-    <value>Ángulo θ (grados) entre los dos vectores de difracción
-l1 y l2 de Photo 3. De solo lectura y calculado
-a partir de los tres lados en el modo 'Tres lados';
-editable en el modo 'Dos lados y un ángulo'.</value>
+    <value>Ángulo θ (en grados) entre los vectores de difracción
+l1 y l2 de «Foto 3». En el modo «Dos lados y un ángulo»
+puede editarlo. En «Tres lados» se calcula a partir de
+l1, l2 y l3 y se muestra en modo de solo lectura.</value>
   </data>
   <data name="numericBoxP3Tilt1.ToolTip" xml:space="preserve">
     <value>Ángulo de inclinación (grados) del primer eje del portamuestras
-usado al registrar Photo 3; combinado con Tilt 2 para
+usado al registrar «Foto 3»; combinado con Tilt 2 para
 calcular el ángulo entre las configuraciones del portamuestras
 de los distintos patrones.</value>
   </data>
   <data name="label34.ToolTip" xml:space="preserve">
     <value>Ángulo de inclinación (grados) del primer eje del portamuestras
-usado al registrar Photo 3; combinado con Tilt 2 para
+usado al registrar «Foto 3»; combinado con Tilt 2 para
 calcular el ángulo entre las configuraciones del portamuestras
 de los distintos patrones.</value>
   </data>
   <data name="numericBoxP3Tilt2.ToolTip" xml:space="preserve">
     <value>Ángulo de inclinación (grados) del segundo eje del
-portamuestras usado al registrar Photo 3; combinado
+portamuestras usado al registrar «Foto 3»; combinado
 con Tilt 1 para calcular el ángulo entre las configuraciones
 del portamuestras de los distintos patrones.</value>
   </data>
   <data name="label35.ToolTip" xml:space="preserve">
     <value>Ángulo de inclinación (grados) del segundo eje del
-portamuestras usado al registrar Photo 3; combinado
+portamuestras usado al registrar «Foto 3»; combinado
 con Tilt 1 para calcular el ángulo entre las configuraciones
 del portamuestras de los distintos patrones.</value>
   </data>
   <data name="numericBoxPhoto1L1Err.ToolTip" xml:space="preserve">
-    <value>Tolerancia de búsqueda para l1 de Pattern 1, como
-porcentaje de su longitud (0-50%, predeterminado 5). Los ejes
-de zona cuyo l1 difiera del valor introducido hasta
-esta fracción se aceptan igualmente como coincidencias.</value>
+    <value>Tolerancia de búsqueda para l1 de «Foto 1», expresada
+como porcentaje de su longitud (0–50 %, por defecto 5 %).
+Se aceptan los ejes de zona si el valor calculado de l1
+no difiere del introducido en más de ese porcentaje.</value>
   </data>
   <data name="numericBoxPhoto1L2Err.ToolTip" xml:space="preserve">
-    <value>Tolerancia de búsqueda para l2 de Pattern 1, como
-porcentaje de su longitud (0-50%, predeterminado 5). Los ejes
-de zona cuyo l2 difiera del valor introducido hasta
-esta fracción se aceptan igualmente como coincidencias.</value>
+    <value>Tolerancia de búsqueda para l2 de «Foto 1», expresada
+como porcentaje de su longitud (0–50 %, por defecto 5 %).
+Se aceptan los ejes de zona si el valor calculado de l2
+no difiere del introducido en más de ese porcentaje.</value>
   </data>
   <data name="numericBoxPhoto1L3Err.ToolTip" xml:space="preserve">
-    <value>Tolerancia de búsqueda para l3 de Pattern 1, como
-porcentaje de su longitud (0-50%, predeterminado 5).
-Se usa solo en el modo 'Tres lados'; se aceptan las coincidencias
-dentro de esta fracción del l3 introducido.</value>
+    <value>Tolerancia de búsqueda para l3 de «Foto 1», expresada
+como porcentaje de su longitud (0–50 %, por defecto 5 %).
+Solo se usa en el modo «Tres lados».
+Se aceptan los ejes de zona si el valor calculado de l3
+no difiere del introducido en más de ese porcentaje.</value>
   </data>
   <data name="numericBoxPhoto1ThetaErr.ToolTip" xml:space="preserve">
-    <value>Tolerancia de búsqueda para el ángulo θ de Pattern 1, en
-grados (0-30, predeterminado 3). Se usa solo en el modo 'Two Sides
-and an Angle'; los ejes de zona cuyo ángulo difiera hasta
-esta cantidad de grados se aceptan igualmente como coincidencias.</value>
+    <value>Tolerancia de búsqueda para el ángulo θ de «Foto 1»,
+en grados (0–30, por defecto 3). Solo se usa en el modo
+«Dos lados y un ángulo». Se aceptan los ejes de zona
+cuya desviación angular no supere este valor.</value>
   </data>
   <data name="numericBoxPhoto1Tilt1Err.ToolTip" xml:space="preserve">
-    <value>Tolerancia de búsqueda para el Tilt 1 de Photo 1, en
-grados (0-10). Define cuánto puede diferir el ángulo de
-inclinación del portamuestras al asociar candidatos.</value>
+    <value>Tolerancia de búsqueda para «Tilt 1» de «Foto 1»,
+en grados (0–10). Indica cuánto puede variar el
+primer ángulo de inclinación del portamuestras
+al comparar los candidatos.</value>
   </data>
   <data name="numericBoxPhoto1Tilt2Err.ToolTip" xml:space="preserve">
-    <value>Tolerancia de búsqueda para el Tilt 2 de Photo 1, en grados
-(0-10). Define cuánto puede diferir el segundo ángulo de
-inclinación del portamuestras al asociar candidatos.</value>
+    <value>Tolerancia de búsqueda para «Tilt 2» de «Foto 1»,
+en grados (0–10). Indica cuánto puede variar el
+segundo ángulo de inclinación del portamuestras
+al comparar los candidatos.</value>
   </data>
   <data name="numericBoxPhoto2L1Err.ToolTip" xml:space="preserve">
-    <value>Tolerancia de búsqueda para l1 de Pattern 2, como
-porcentaje de su longitud (0-50%, predeterminado
-5). Los ejes de zona cuyo l1 difiera hasta
-esta fracción se aceptan igualmente como coincidencias.</value>
+    <value>Tolerancia de búsqueda para l1 de «Foto 2», expresada
+como porcentaje de su longitud (0–50 %, por defecto 5 %).
+Se aceptan los ejes de zona si el valor calculado de l1
+no difiere del introducido en más de ese porcentaje.</value>
   </data>
   <data name="numericBoxPhoto2L2Err.ToolTip" xml:space="preserve">
-    <value>Tolerancia de búsqueda para l2 de Pattern 2, como
-porcentaje de su longitud (0-50%, predeterminado
-5). Los ejes de zona cuyo l2 difiera hasta
-esta fracción se aceptan igualmente como coincidencias.</value>
+    <value>Tolerancia de búsqueda para l2 de «Foto 2», expresada
+como porcentaje de su longitud (0–50 %, por defecto 5 %).
+Se aceptan los ejes de zona si el valor calculado de l2
+no difiere del introducido en más de ese porcentaje.</value>
   </data>
   <data name="numericBoxPhoto2L3Err.ToolTip" xml:space="preserve">
-    <value>Tolerancia de búsqueda para l3 de Pattern 2, como
-porcentaje de su longitud (0-50%, predeterminado 5).
-Se usa solo en el modo 'Tres lados'; se aceptan las coincidencias
-dentro de esta fracción de l3.</value>
+    <value>Tolerancia de búsqueda para l3 de «Foto 2», expresada
+como porcentaje de su longitud (0–50 %, por defecto 5 %).
+Solo se usa en el modo «Tres lados».
+Se aceptan los ejes de zona si el valor calculado de l3
+no difiere del introducido en más de ese porcentaje.</value>
   </data>
   <data name="numericBoxPhoto2ThetaErr.ToolTip" xml:space="preserve">
-    <value>Tolerancia de búsqueda para el ángulo θ de Pattern
-2, en grados (0-30, predeterminado 3). Se usa solo en el modo
-'Dos lados y un ángulo'; los ángulos dentro de
-esta cantidad de grados se aceptan como coincidencias.</value>
+    <value>Tolerancia de búsqueda para el ángulo θ de «Foto 2»,
+en grados (0–30, por defecto 3). Solo se usa en el modo
+«Dos lados y un ángulo». Se aceptan los ejes de zona
+cuya desviación angular no supere este valor.</value>
   </data>
   <data name="numericBoxPhoto2Tilt1Err.ToolTip" xml:space="preserve">
-    <value>Tolerancia de búsqueda para el Tilt 1 de Photo 2, en
-grados (0-10). Define cuánto puede diferir el ángulo de
-inclinación del portamuestras al asociar candidatos.</value>
+    <value>Tolerancia de búsqueda para «Tilt 1» de «Foto 2»,
+en grados (0–10). Indica cuánto puede variar el
+primer ángulo de inclinación del portamuestras
+al comparar los candidatos.</value>
   </data>
   <data name="numericBoxPhoto2Tilt2Err.ToolTip" xml:space="preserve">
-    <value>Tolerancia de búsqueda para el Tilt 2 de Photo 2, en grados
-(0-10). Define cuánto puede diferir el segundo ángulo de
-inclinación del portamuestras al asociar candidatos.</value>
+    <value>Tolerancia de búsqueda para «Tilt 2» de «Foto 2»,
+en grados (0–10). Indica cuánto puede variar el
+segundo ángulo de inclinación del portamuestras
+al comparar los candidatos.</value>
   </data>
   <data name="numericBoxPhoto3L1Err.ToolTip" xml:space="preserve">
-    <value>Tolerancia de búsqueda para la longitud del vector l1 de Photo 3, en
-porcentaje (0-50). Se aceptan como coincidencias los candidatos cuyo l1
-calculado difiera hasta esta cantidad.</value>
+    <value>Tolerancia de búsqueda para l1 de «Foto 3», expresada
+como porcentaje de su longitud (0–50 %).
+Se aceptan los ejes de zona si el valor calculado de l1
+no difiere del introducido en más de ese porcentaje.</value>
   </data>
   <data name="numericBoxPhoto3L2Err.ToolTip" xml:space="preserve">
-    <value>Tolerancia de búsqueda para la longitud del vector l2 de Photo 3, en
-porcentaje (0-50). Se aceptan como coincidencias los candidatos cuyo l2
-calculado difiera hasta esta cantidad.</value>
+    <value>Tolerancia de búsqueda para l2 de «Foto 3», expresada
+como porcentaje de su longitud (0–50 %).
+Se aceptan los ejes de zona si el valor calculado de l2
+no difiere del introducido en más de ese porcentaje.</value>
   </data>
   <data name="numericBoxPhoto3L3Err.ToolTip" xml:space="preserve">
-    <value>Tolerancia de búsqueda para la longitud del tercer lado l3 de Photo 3,
-en porcentaje (0-50). Se usa solo en el modo 'Tres lados'.</value>
+    <value>Tolerancia de búsqueda para l3 de «Foto 3», expresada
+como porcentaje de su longitud (0–50 %).
+Solo se usa en el modo «Tres lados».</value>
   </data>
   <data name="numericBoxPhoto3ThetaErr.ToolTip" xml:space="preserve">
-    <value>Tolerancia de búsqueda para el ángulo θ de Photo 3, en
-grados (0-30). Se aceptan los candidatos cuyo ángulo calculado
-difiera hasta esta cantidad. Se usa
-solo en el modo 'Dos lados y un ángulo'.</value>
+    <value>Tolerancia de búsqueda para el ángulo θ de «Foto 3»,
+en grados (0–30). Solo se usa en el modo
+«Dos lados y un ángulo». Se aceptan los candidatos
+cuya desviación angular no supere este valor.</value>
   </data>
   <data name="numericBoxPhoto3Tilt1Err.ToolTip" xml:space="preserve">
-    <value>Tolerancia (± grados, 0-10) sobre el ángulo Tilt
-1 de Photo 3, usada para aceptar candidatos de eje
-de zona cuyo ángulo del portamuestras entre patrones
-calculado coincida dentro de este intervalo.</value>
+    <value>Tolerancia para «Tilt 1» de «Foto 3» (±, de 0 a 10 grados).
+Se aceptan los ejes de zona si el ángulo calculado
+entre las dos posiciones del portamuestras coincide
+con el indicado dentro de esta tolerancia.</value>
   </data>
   <data name="numericBoxPhoto3Tilt2Err.ToolTip" xml:space="preserve">
-    <value>Tolerancia (± grados, 0-10) sobre el ángulo Tilt
-2 de Photo 3, usada para aceptar candidatos de eje
-de zona cuyo ángulo del portamuestras entre patrones
-calculado coincida dentro de este intervalo.</value>
+    <value>Tolerancia para «Tilt 2» de «Foto 3» (±, de 0 a 10 grados).
+Se aceptan los ejes de zona si el ángulo calculado
+entre las dos posiciones del portamuestras coincide
+con el indicado dentro de esta tolerancia.</value>
   </data>
   <data name="radioButtonPhoto1Mode1.ToolTip" xml:space="preserve">
-    <value>Define Pattern 1 mediante las tres longitudes de lado l1,
-l2 y l3; el ángulo θ se calcula entonces a partir de
-ellas. (El otro botón de opción define en su lugar
-el patrón mediante dos lados y el ángulo.)</value>
+    <value>Define el triángulo del patrón de «Foto 1» a partir de
+las longitudes l1, l2 y l3. El ángulo θ se calcula
+automáticamente. La otra opción permite indicar dos
+lados y el ángulo que forman.</value>
   </data>
   <data name="radioButtonPhoto1Mode2.ToolTip" xml:space="preserve">
-    <value>Define Pattern 1 mediante dos longitudes de lado l1, l2
-y el ángulo θ entre ellos; l3 se calcula
-entonces. (El otro botón de opción define en su
-lugar el patrón mediante tres lados.)</value>
+    <value>Define el patrón de «Foto 1» a partir de las longitudes
+l1 y l2 y del ángulo θ que forman los dos lados.
+El tercer lado l3 se calcula automáticamente.
+La otra opción permite indicar los tres lados.</value>
   </data>
   <data name="radioButtonPhoto2Mode1.ToolTip" xml:space="preserve">
-    <value>Define Pattern 2 mediante las tres longitudes de lado l1, l2 y
-l3; el ángulo θ se calcula entonces a partir de ellas. (El otro
-botón de opción usa en su lugar dos lados y el ángulo.)</value>
+    <value>Define el triángulo del patrón de «Foto 2» a partir de
+las longitudes l1, l2 y l3. El ángulo θ se calcula
+automáticamente. La otra opción permite indicar dos
+lados y el ángulo que forman.</value>
   </data>
   <data name="radioButtonPhoto2Mode2.ToolTip" xml:space="preserve">
-    <value>Define Pattern 2 mediante dos longitudes de lado l1, l2 y
-el ángulo θ entre ellos; l3 se calcula entonces.
-(El otro botón de opción usa en su lugar tres lados.)</value>
+    <value>Define el patrón de «Foto 2» a partir de las longitudes
+l1 y l2 y del ángulo θ que forman los dos lados.
+El tercer lado l3 se calcula automáticamente.
+La otra opción permite indicar los tres lados.</value>
   </data>
   <data name="radioButtonPhoto3Mode1.ToolTip" xml:space="preserve">
-    <value>Define el triángulo del patrón de Photo 3 mediante sus
-tres longitudes de lado l1, l2, l3; el ángulo
-θ se calcula entonces automáticamente.</value>
+    <value>Define el triángulo del patrón de «Foto 3» a partir de
+las longitudes l1, l2 y l3. El ángulo θ se calcula
+automáticamente.</value>
   </data>
   <data name="radioButtonPhoto3Mode2.ToolTip" xml:space="preserve">
-    <value>Define el patrón de Photo 3 mediante dos longitudes de lado
-l1, l2 y el ángulo θ entre ellos; el
-tercer lado l3 se calcula entonces automáticamente.</value>
+    <value>Define el patrón de «Foto 3» a partir de las longitudes
+l1 y l2 y del ángulo θ que forman los dos lados.
+El tercer lado l3 se calcula automáticamente.</value>
   </data>
   <data name="textBoxAngleBetween12.ToolTip" xml:space="preserve">
     <value>Ángulo (grados) entre las configuraciones de inclinación
-del portamuestras de Photo 1 y Photo 2, calculado
+del portamuestras de «Foto 1» y «Foto 2», calculado
 a partir de sus valores Tilt 1 / Tilt 2 (solo lectura).</value>
   </data>
   <data name="textBoxAngleBetween23.ToolTip" xml:space="preserve">
     <value>Ángulo (grados) entre las configuraciones de inclinación
-del portamuestras de Photo 2 y Photo 3, calculado
+del portamuestras de «Foto 2» y «Foto 3», calculado
 a partir de sus valores Tilt 1 / Tilt 2 (solo lectura).</value>
   </data>
   <data name="textBoxAngleBetween31.ToolTip" xml:space="preserve">
     <value>Ángulo (grados) entre las configuraciones de inclinación
-del portamuestras de Photo 3 y Photo 1, calculado
+del portamuestras de «Foto 3» y «Foto 1», calculado
 a partir de sus valores Tilt 1 / Tilt 2 (solo lectura).</value>
   </data>
   <data name="textBoxWaveLength.ToolTip" xml:space="preserve">
@@ -416,67 +426,69 @@ a partir del voltaje de aceleración (solo lectura).</value>
   </data>
   <data name="label1.ToolTip" xml:space="preserve">
     <value>Segundo ángulo de inclinación del portamuestras del goniómetro
-(Tilt 2, grados) con el que se tomó Photo 1.</value>
+(Tilt 2, grados) con el que se tomó «Foto 1».</value>
   </data>
   <data name="label11.ToolTip" xml:space="preserve">
-    <value>l3: longitud (mm en la foto) del tercer
-vector de la red recíproca de Pattern 1, usada para
-definir el triángulo de puntos en el modo 'Tres lados'.</value>
+    <value>Longitud l3 del tercer vector de la red recíproca
+de «Foto 1», medida en mm en la fotografía.
+En el modo «Tres lados» se usa para definir
+el triángulo de puntos de difracción.</value>
   </data>
   <data name="label12.ToolTip" xml:space="preserve">
-    <value>l2: longitud (mm en la foto) del segundo
-vector de la red recíproca de Pattern 1.</value>
+    <value>Longitud l2 del segundo vector de la red recíproca
+de «Foto 1», medida en mm en la fotografía.</value>
   </data>
   <data name="label131.ToolTip" xml:space="preserve">
-    <value>Tolerancia de búsqueda para l1 de Pattern 1, como
-porcentaje de su longitud (0-50%, predeterminado 5).</value>
+    <value>Tolerancia de búsqueda para l1 de «Foto 1», como
+porcentaje de su longitud (0–50 %, por defecto 5 %).</value>
   </data>
   <data name="label14.ToolTip" xml:space="preserve">
     <value>Primer ángulo de inclinación del portamuestras del goniómetro
-(Tilt 1, grados) con el que se tomó Photo 1.</value>
+(Tilt 1, grados) con el que se tomó «Foto 1».</value>
   </data>
   <data name="label20.ToolTip" xml:space="preserve">
-    <value>l1: longitud (mm en la foto) del primer
-vector de la red recíproca de Pattern 1.</value>
+    <value>Longitud l1 del primer vector de la red recíproca
+de «Foto 1», medida en mm en la fotografía.</value>
   </data>
   <data name="label22.ToolTip" xml:space="preserve">
-    <value>Percent: unidad de la tolerancia de búsqueda de l1
-de Pattern 2 (0-50%, predeterminado 5).</value>
+    <value>La tolerancia de búsqueda para l1 de «Foto 2»
+se expresa en porcentaje (0–50 %, por defecto 5 %).</value>
   </data>
   <data name="label23.ToolTip" xml:space="preserve">
-    <value>Degrees: unidad de la tolerancia de búsqueda del ángulo
-θ de Pattern 2 (0-30, predeterminado 3).</value>
+    <value>La tolerancia de búsqueda para el ángulo θ de «Foto 2»
+se expresa en grados (0–30, por defecto 3).</value>
   </data>
   <data name="label24.ToolTip" xml:space="preserve">
-    <value>Percent: unidad de la tolerancia de búsqueda de l2
-de Pattern 2 (0-50%, predeterminado 5).</value>
+    <value>La tolerancia de búsqueda para l2 de «Foto 2»
+se expresa en porcentaje (0–50 %, por defecto 5 %).</value>
   </data>
   <data name="label26.ToolTip" xml:space="preserve">
-    <value>Percent: unidad de la tolerancia de búsqueda de l3 de Pattern
-2 (0-50%, predeterminado 5; usada en el modo 'Tres lados').</value>
+    <value>La tolerancia de búsqueda para l3 de «Foto 2»
+se expresa en porcentaje (0–50 %, por defecto 5 %).
+Solo se usa en el modo «Tres lados».</value>
   </data>
   <data name="label27.ToolTip" xml:space="preserve">
     <value>l1: longitud (mm en la foto) del primer
-vector de la red recíproca del Patrón 2.</value>
+vector de la red recíproca de la Foto 2.</value>
   </data>
   <data name="label28.ToolTip" xml:space="preserve">
     <value>l2: longitud (mm en la foto) del segundo
-vector de la red recíproca del Patrón 2.</value>
+vector de la red recíproca de la Foto 2.</value>
   </data>
   <data name="label29.ToolTip" xml:space="preserve">
     <value>Ángulo θ (grados) entre los vectores
-recíprocos l1 y l2 del Patrón 2.</value>
+recíprocos l1 y l2 de la Foto 2.</value>
   </data>
   <data name="label30.ToolTip" xml:space="preserve">
     <value>l3: longitud (mm en la foto) del
-tercer vector de la red recíproca del
-Patrón 2, usado en el modo 'Tres lados'.</value>
+tercer vector de la red recíproca de la
+Foto 2, usado en el modo 'Tres lados'.</value>
   </data>
   <data name="label31.ToolTip" xml:space="preserve">
-    <value>Grados: unidad del ángulo θ entre l1 y l2 del Patrón 2.</value>
+    <value>Grados: unidad del ángulo θ entre l1 y l2 de la Foto 2.</value>
   </data>
   <data name="label4.ToolTip" xml:space="preserve">
-    <value>Tolerancia de búsqueda para l2 del Patrón 1, como
+    <value>Tolerancia de búsqueda para l2 de la Foto 1, como
 porcentaje de su longitud (0-50%, predeterminado 5).</value>
   </data>
   <data name="label47.ToolTip" xml:space="preserve">
@@ -500,7 +512,7 @@ de la Foto 3, en mm (usado en el modo 'Tres lados').</value>
   </data>
   <data name="label69.ToolTip" xml:space="preserve">
     <value>Tolerancia de búsqueda más/menos aplicada a l1
-del Patrón 1 (porcentaje de su longitud).</value>
+de la Foto 1 (porcentaje de su longitud).</value>
   </data>
   <data name="label7.ToolTip" xml:space="preserve">
     <value>Segundo ángulo de inclinación del portamuestras del goniómetro
@@ -508,47 +520,47 @@ del Patrón 1 (porcentaje de su longitud).</value>
   </data>
   <data name="label70.ToolTip" xml:space="preserve">
     <value>Tolerancia de búsqueda más/menos aplicada a l2
-del Patrón 1 (porcentaje de su longitud).</value>
+de la Foto 1 (porcentaje de su longitud).</value>
   </data>
   <data name="label71.ToolTip" xml:space="preserve">
-    <value>Tolerancia de búsqueda más/menos aplicada a l3 del Patrón 1
+    <value>Tolerancia de búsqueda más/menos aplicada a l3 de la Foto 1
 (porcentaje de su longitud; usado en el modo 'Tres lados').</value>
   </data>
   <data name="label75.ToolTip" xml:space="preserve">
     <value>Tolerancia de búsqueda más/menos aplicada
-al ángulo θ del Patrón 1 (grados;
+al ángulo θ de la Foto 1 (grados;
 usado en el modo 'Dos lados y un ángulo').</value>
   </data>
   <data name="label76.ToolTip" xml:space="preserve">
     <value>Tolerancia de búsqueda más/menos aplicada a l1
-del Patrón 2 (porcentaje de su longitud).</value>
+de la Foto 2 (porcentaje de su longitud).</value>
   </data>
   <data name="label77.ToolTip" xml:space="preserve">
     <value>Tolerancia de búsqueda más/menos aplicada a l2
-del Patrón 2 (porcentaje de su longitud).</value>
+de la Foto 2 (porcentaje de su longitud).</value>
   </data>
   <data name="label78.ToolTip" xml:space="preserve">
-    <value>Tolerancia de búsqueda más/menos aplicada a l3 del Patrón 2
+    <value>Tolerancia de búsqueda más/menos aplicada a l3 de la Foto 2
 (porcentaje de su longitud; usado en el modo 'Tres lados').</value>
   </data>
   <data name="label79.ToolTip" xml:space="preserve">
     <value>Tolerancia de búsqueda más/menos aplicada
-al ángulo θ del Patrón 2 (grados;
+al ángulo θ de la Foto 2 (grados;
 usado en el modo 'Dos lados y un ángulo').</value>
   </data>
   <data name="labelPhoto1Mode1_1.ToolTip" xml:space="preserve">
     <value>Ángulo θ (grados) entre los vectores
-recíprocos l1 y l2 del Patrón 1.</value>
+recíprocos l1 y l2 de la Foto 1.</value>
   </data>
   <data name="labelPhoto1Mode1_3.ToolTip" xml:space="preserve">
-    <value>Grados: unidad del ángulo θ entre l1 y l2 del Patrón 1.</value>
+    <value>Grados: unidad del ángulo θ entre l1 y l2 de la Foto 1.</value>
   </data>
   <data name="labelPhoto1Mode1_4.ToolTip" xml:space="preserve">
     <value>Grados: unidad de la tolerancia de búsqueda angular
-para θ del Patrón 1 (0-30, predeterminado 3).</value>
+para θ de la Foto 1 (0-30, predeterminado 3).</value>
   </data>
   <data name="labelPhoto1Mode2_6.ToolTip" xml:space="preserve">
-    <value>Tolerancia de búsqueda para l3 del Patrón 1,
+    <value>Tolerancia de búsqueda para l3 de la Foto 1,
 como porcentaje de su longitud (0-50%,
 predeterminado 5; usado en el modo 'Tres lados').</value>
   </data>

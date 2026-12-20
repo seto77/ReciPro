@@ -54,7 +54,7 @@ de modo que $B$ aumenta com a temperatura e diminui para átomos pesados. O Reci
 
 Uma reflexão pode estar **ausente** por dois motivos distintos:
 
-- **Ausências sistemáticas (do grupo espacial).** A centragem da rede e os elementos de simetria com componente translacional (eixos helicoidais, planos de deslizamento) fazem com que classes inteiras de reflexões se anulem *exatamente*, para todo cristal daquele grupo espacial, independentemente do conteúdo atômico. Essas são as regras por trás de **Hide prohibited planes**.
+- **Ausências sistemáticas (do grupo espacial).** A centragem da rede e os elementos de simetria com componente translacional (eixos helicoidais, planos de deslizamento) fazem com que classes inteiras de reflexões se anulem *exatamente*, para todo cristal daquele grupo espacial, independentemente do conteúdo atômico. Essas são as regras por trás de **Ocultar planos proibidos**.
 - **Quase-extinções acidentais.** Quando as contribuições atômicas se cancelam por acaso para uma estrutura particular, a intensidade é pequena, mas não proibida por simetria, e pode reaparecer se a composição ou as posições mudarem. Essas *não* são removidas pelas regras de extinção.
 
 Uma ausência sistemática é um cancelamento de fase entre as cópias da célula relacionadas por simetria. Para translações de centragem $\mathbf t_\alpha$, o fator de estrutura carrega um fator comum

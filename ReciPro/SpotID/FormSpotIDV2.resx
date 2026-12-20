@@ -401,9 +401,9 @@
     <value>1192, 17</value>
   </metadata>
   <data name="dataGridViewSpots.ToolTip" xml:space="preserve">
-    <value>Table of observed spots; tick 'Direct' to set the
-direct-beam spot, click a row's 'Fit' to fit its
-peak, or select a row to highlight it on the pattern</value>
+    <value>Select the checkbox in the 'Di- rect' column for
+the direct beam. Click 'Fit' to fit a spot's peak.
+Select a row to highlight the spot on the pattern.</value>
   </data>
   <data name="&gt;&gt;dataGridViewSpots.Name" xml:space="preserve">
     <value>dataGridViewSpots</value>
@@ -457,8 +457,8 @@ peak, or select a row to highlight it on the pattern</value>
     <value>Delete</value>
   </data>
   <data name="buttonDeleteSpot.ToolTip" xml:space="preserve">
-    <value>Delete the currently selected spot from the
-list (use the Clear button to remove all spots).</value>
+    <value>Delete the selected spot from the list.
+To remove all spots, click "Clear all spots".</value>
   </data>
   <data name="&gt;&gt;buttonDeleteSpot.Name" xml:space="preserve">
     <value>buttonDeleteSpot</value>
@@ -1335,7 +1335,7 @@ this circle are fitted with the pseudo-Voigt function.</value>
   </data>
   <data name="buttonResetRangeForAllSpots.ToolTip" xml:space="preserve">
     <value>Set every spot's fitting radius to the
-current 'Fitting range' value (px).</value>
+current 'Fitting range (radius)' value (px).</value>
   </data>
   <data name="&gt;&gt;buttonResetRangeForAllSpots.Name" xml:space="preserve">
     <value>buttonResetRangeForAllSpots</value>

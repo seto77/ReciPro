@@ -98,7 +98,7 @@ Verwendet von den Ergebnisbereichen von [HRTEM/STEM](9-hrtem-stem-simulator/inde
 | Klick auf ein Element im Popup **Periodensystem** | Seinen Filter durchschalten: *kann enthalten oder nicht* → *muss enthalten* → *muss ausschließen* |
 
 ### 2. Symmetrieinformationen · 3. Strahl-Wechselwirkung
-Symmetrieinformationen haben keine besonderen Tasten-/Mauskombinationen. In der Strahl-Wechselwirkung lässt sich neben <kbd>F1</kbd> und den **Copy**-Schaltflächen der vertikale Cursor im Diagramm **Scattering factors** ziehen, um den Wert jedes Elements abzulesen.
+Symmetrieinformationen haben keine besonderen Tasten-/Mauskombinationen. In der Strahl-Wechselwirkung lässt sich neben <kbd>F1</kbd> und den **Kopieren**-Schaltflächen der vertikale Cursor im Diagramm **Streufaktoren** ziehen, um den Wert jedes Elements abzulesen.
 [Symmetrie →](2-symmetry-information.md) · [Strahl-Wechselwirkung →](3-beam-interaction.md)
 
 ### 4. Rotationsgeometrie

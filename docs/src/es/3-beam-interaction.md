@@ -87,7 +87,7 @@ Cada fila es una reflexión (o un grupo de planos equivalentes por simetría):
 
 - El selector del eje horizontal elige entre **2θ** (ángulo de dispersión en grados), **d** (distancia interplanar) y **Q** ($= 4\pi\sin\theta/\lambda$, módulo del vector de dispersión, que corresponde a una transferencia de momento de módulo ℏQ). Las tres opciones describen las mismas reflexiones. Solo cambia la escala horizontal.
 - **Log I** conmuta el eje de intensidad entre lineal y logarítmico. Las intensidades de difracción abarcan muchos órdenes de magnitud, por lo que una escala logarítmica estira la parte inferior para revelar los picos débiles que una escala lineal aplana contra la línea de base.
-- Los campos **Range** establecen el intervalo horizontal y de intensidad representado.
+- Los campos **Intervalo** establecen el intervalo horizontal y de intensidad representado.
 
 ---
 
@@ -125,7 +125,7 @@ El selector de magnitud elige qué se representa frente a la energía del haz (c
 - **IMFP (nm)** — recorrido libre medio inelástico: la distancia media entre colisiones con pérdida de energía.
 - **Alcance CSDA (µm)** es la longitud de la trayectoria estimada mediante la aproximación de frenado continuo. ReciPro integra hasta una energía de 0,2 keV.
 
-La tabla escalar enumera la **wavelength** del electrón, **σ elástica**, **MFP elástico**, **|dE/ds|**, **IMFP**, la **E de plasma** y la energía media de excitación **J**, dos **ranges** del electrón (la estimación de penetración de Kanaya–Okayama y la longitud de camino integrada CSDA), y los valores medios **Z, A**. La tabla por elemento da la fracción atómica de cada elemento y la sección eficaz elástica σ. Las secciones eficaces elásticas usan los datos **NIST Mott** (50 eV–36 keV) y recurren a **screened Rutherford** por encima de 36 keV.
+La tabla escalar enumera la longitud de onda del electrón **λ (electrón)**, **σ elástica**, **MFP elástico**, **|dE/ds| (pérdida)**, **IMFP**, la energía del plasma **E de plasma** y la energía media de excitación **J**, dos **alcances** del electrón (la estimación de penetración de Kanaya–Okayama y la longitud de camino integrada CSDA), y los valores medios **Z, A**. La tabla por elemento da la fracción atómica de cada elemento y la sección eficaz elástica σ. Las secciones eficaces elásticas usan los datos **NIST Mott** (50 eV–36 keV) y recurren a **screened Rutherford** por encima de 36 keV.
 
 ### Neutron
 
@@ -160,7 +160,7 @@ Para un haz de rayos X, la emisión de **fluorescencia** característica de la m
 
 ![Fluorescencia (X-ray)](../assets/cap-es-auto/FormBeamInteraction-xray-fluorescence.png)
 
-La gráfica **Líneas de emisión EDX (lista de referencia; sin considerar la excitación)** dibuja las líneas características (Kα1, Kα2, Kβ1, Lα1, Lα2, Lβ1) de cada elemento como barras a sus energías de fotón, con una altura proporcional al producto de la fracción atómica, la relación de ramificación de la transición radiativa y el rendimiento de fluorescencia. La gráfica sirve de referencia cualitativa. No se modelan la sección eficaz de excitación ni la eficiencia del detector, así que la «línea más intensa» no tiene por qué ser la más intensa en un espectro medido. <!-- 261106Cl 作者の決定 J6 --> La tabla inferior enumera, por línea, el elemento, el nombre de la línea, la energía **E keV**, la intensidad relativa **Rel.I** (la proporción de esta línea entre las transiciones radiativas que llenan una vacante de su capa, en %) y el rendimiento de fluorescencia **ω**. La tabla escalar indica el rendimiento de la capa K **ω_K** de cada elemento, la línea más intensa sin tener en cuenta la excitación (**strongest line (all lines)**) y la **fuente** de los valores: *xraylib (E, I, ω)* cuando xraylib está disponible (las energías de las líneas, las intensidades relativas y los rendimientos proceden todos de xraylib) y, en caso contrario, *internal (E only)*. <!-- 261105Cl 監査: FormBeamInteraction.cs (Rel.I = LineRadRate × 100、出典の行, Controls c6d62ed) -->
+La gráfica **Líneas de emisión EDX (lista de referencia; sin considerar la excitación)** dibuja las líneas características (Kα1, Kα2, Kβ1, Lα1, Lα2, Lβ1) de cada elemento como barras a sus energías de fotón, con una altura proporcional al producto de la fracción atómica, la relación de ramificación de la transición radiativa y el rendimiento de fluorescencia. La gráfica sirve de referencia cualitativa. No se modelan la sección eficaz de excitación ni la eficiencia del detector, así que la «línea más intensa» no tiene por qué ser la más intensa en un espectro medido. <!-- 261106Cl 作者の決定 J6 --> La tabla inferior enumera, por línea, el elemento, el nombre de la línea, la energía **E keV**, la intensidad relativa **Rel.I** (la proporción de esta línea entre las transiciones radiativas que llenan una vacante de su capa, en %) y el rendimiento de fluorescencia **ω**. La tabla escalar indica el rendimiento de la capa K **ω_K** de cada elemento, la **línea más intensa (excit. ignorada)** del espectro y la **fuente** de los valores: *xraylib (E, I, ω)* cuando xraylib está disponible (las energías de las líneas, las intensidades relativas y los rendimientos proceden todos de xraylib) y, en caso contrario, *internal (E only)*. <!-- 261105Cl 監査: FormBeamInteraction.cs (Rel.I = LineRadRate × 100、出典の行, Controls c6d62ed) -->
 
 ---
 

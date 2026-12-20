@@ -54,7 +54,7 @@ cosicché $B$ cresce con la temperatura e diminuisce per gli atomi pesanti. Reci
 
 Una riflessione può essere **assente** per due motivi distinti:
 
-- **Estinzioni sistematiche (dovute al gruppo spaziale).** La centratura del reticolo e gli elementi di simmetria con una componente traslazionale (assi elicogiri, piani di scorrimento) fanno svanire *esattamente* intere classi di riflessioni, per ogni cristallo di quel gruppo spaziale, indipendentemente dal contenuto atomico. Sono queste le regole alla base di **Hide prohibited planes**.
+- **Estinzioni sistematiche (dovute al gruppo spaziale).** La centratura del reticolo e gli elementi di simmetria con una componente traslazionale (assi elicogiri, piani di scorrimento) fanno svanire *esattamente* intere classi di riflessioni, per ogni cristallo di quel gruppo spaziale, indipendentemente dal contenuto atomico. Sono queste le regole alla base di **Nascondi piani proibiti**.
 - **Quasi-estinzioni accidentali.** Quando i contributi atomici si cancellano per caso in una particolare struttura, l'intensità è piccola ma non vietata dalla simmetria, e può ricomparire se la composizione o le posizioni cambiano. Queste *non* vengono rimosse dalle regole di estinzione.
 
 Un'estinzione sistematica è una cancellazione di fase tra le copie della cella legate dalla simmetria. Per le traslazioni di centratura $\mathbf t_\alpha$ il fattore di struttura porta un fattore comune

@@ -72,7 +72,7 @@ derzeit wird keine Selbstabsorption angewandt.</value>
     <value>Linienserien (Kα, Lα…)</value>
   </data>
   <data name="checkBoxEdxLineSeries.ToolTip" xml:space="preserve">
-    <value>Berechnet zusätzlich Karten der charakteristischen Röntgenlinienserien Kα, Kβ, Lα, Lβ und Mα&#xD;&#xA;(erzeugte Röntgenphotonen pro einfallendem Elektron, vor der Detektion).&#xD;&#xA;Jede Serie kombiniert die Ionisationskarten der Unterschalen mit Fluoreszenzausbeuten,&#xD;&#xA;Coster-Kronig- und Strahlungskaskaden sowie Linienverzweigung (xraylib 4.2.1).&#xD;&#xA;Die Auger-Kaskade ist nicht enthalten (Mα etwa 5 % zu niedrig).&#xD;&#xA;Jede Serie fügt einen Ionisationsdurchlauf hinzu.</value>
+    <value>Berechnet zusätzlich Karten für die charakteristischen Röntgenlinienserien Kα, Kβ, Lα, Lβ und Mα&#xD;&#xA;(erzeugte Röntgenphotonen pro einfallendem Elektron vor der Detektion).&#xD;&#xA;Für jede Serie kombiniert ReciPro die Ionisationskarten der Unterschalen mit den&#xD;&#xA;Fluoreszenzausbeuten, den Kaskaden aus Coster-Kronig- und Strahlungsübergängen&#xD;&#xA;und den Verzweigungsverhältnissen der Linien (xraylib 4.2.1).&#xD;&#xA;Die Auger-Kaskade bleibt unberücksichtigt (Mα etwa 5 % zu niedrig).&#xD;&#xA;Jede weitere Serie verlängert die Rechenzeit.</value>
   </data>
   <data name="comboBoxEdxDetectorWindow.Items" xml:space="preserve">
     <value>Ohne Fenster</value>
@@ -381,7 +381,7 @@ Simulator" angezeigt</value>
     <value>TEM-Parameter laden...</value>
   </data>
   <data name="loadTEMParameterToolStripMenuItem.ToolTipText" xml:space="preserve">
-    <value>Lädt Simulationsbedingungen aus einer mit „TEM-Parameter speichern“
+    <value>Lädt Simulationsbedingungen aus einer mit „TEM-Parameter speichern...“
 gespeicherten Datei (*.rpis). Einträge, die in der Datei fehlen
 (z. B. aus einer älteren Version), erhalten ihre Standardwerte.</value>
   </data>
@@ -444,9 +444,8 @@ inelastisch) an.</value>
 gestreute Elektronen an.</value>
   </data>
   <data name="radioButtonSTEM_target_both.ToolTip" xml:space="preserve">
-    <value>Zeigt im STEM-Bild sowohl elastische Elektronen als auch TDS-
-(thermal diffuse scattering,
-inelastisch) Elektronen an.</value>
+    <value>Zeigt im STEM-Bild sowohl elastisch als auch
+thermisch diffus gestreute Elektronen (TDS, inelastisch).</value>
   </data>
   <data name="colorControlScale.ToolTip" xml:space="preserve">
     <value>Farbe des Maßstabsbalkens</value>
@@ -542,23 +541,25 @@ viele starke gebeugte Strahlen anregen.
     <value>Für die Bethe-Methode angeforderte Anzahl der Bloch-Wellen.
 Größere Werte verlangsamen die Berechnung und erhöhen meist die Genauigkeit; einzelne Werte können mit der Anzahl steigen oder fallen.
 Der Standardwert dient einem schnellen Überblick. Richtwert für HAADF-Bilder (200 kV, 25 mrad Konvergenz, 80–200 mrad, Zonenachse): Der Fehler des Bildmittelwerts beträgt mit 80 Strahlen 4 % für Si [001] und 22 % für SrTiO₃ [001], mit 300 Strahlen 2 % und 4 %, mit 600 Strahlen 1 %. Kristalle mit großen Elementarzellen können 1000 oder mehr benötigen.
-Bei STEM-Bildern verwendet nur „Je Richtung“ diese Anzahl; bei „Gemeinsame Matrix“ bestimmt die Grenze der elastischen Streuung die Strahlen.</value>
+Bei STEM-Bildern verwendet nur „Je Richtung“ diese Anzahl. Bei „Gemeinsame Matrix“ bestimmen die Grenze der elastischen Streuung und die Anzahl der HOLZ-Schichten die Strahlauswahl.</value>
   </data>
   <data name="numericBoxNumOfBlochWave.ToolTip1" xml:space="preserve">
     <value>Für die Bethe-Methode angeforderte Anzahl der Bloch-Wellen.
 Größere Werte verlangsamen die Berechnung und erhöhen meist die Genauigkeit; einzelne Werte können mit der Anzahl steigen oder fallen.
 Der Standardwert dient einem schnellen Überblick. Richtwert für HAADF-Bilder (200 kV, 25 mrad Konvergenz, 80–200 mrad, Zonenachse): Der Fehler des Bildmittelwerts beträgt mit 80 Strahlen 4 % für Si [001] und 22 % für SrTiO₃ [001], mit 300 Strahlen 2 % und 4 %, mit 600 Strahlen 1 %. Kristalle mit großen Elementarzellen können 1000 oder mehr benötigen.
-Bei STEM-Bildern verwendet nur „Je Richtung“ diese Anzahl; bei „Gemeinsame Matrix“ bestimmt die Grenze der elastischen Streuung die Strahlen.</value>
+Bei STEM-Bildern verwendet nur „Je Richtung“ diese Anzahl. Bei „Gemeinsame Matrix“ bestimmen die Grenze der elastischen Streuung und die Anzahl der HOLZ-Schichten die Strahlauswahl.</value>
   </data>
   <data name="numericBoxSTEM_DetectorOuterAngle.ToolTip" xml:space="preserve">
-    <value>Äußerer Sammel-Halbwinkel des ringförmigen STEM-
-Detektors (mrad); Signale oberhalb dieses Winkels werden ausgeschlossen.
-Gilt nur für das STEM-Referenzbild (ADF / elastisch / TDS) - nicht für STEM-EDX-Karten.</value>
+    <value>Äußerer Erfassungshalbwinkel des STEM-Ringdetektors (mrad).
+Signale bei diesem und bei größeren Winkeln bleiben unberücksichtigt.
+Der Winkel gilt nur für das STEM-Referenzbild (ADF / elastisch / TDS).
+Er hat keinen Einfluss auf die STEM-EDX-Karten.</value>
   </data>
   <data name="numericBoxSTEM_DetectorOuterAngle.ToolTip1" xml:space="preserve">
-    <value>Äußerer Sammel-Halbwinkel des ringförmigen STEM-
-Detektors (mrad); Signale oberhalb dieses Winkels werden ausgeschlossen.
-Gilt nur für das STEM-Referenzbild (ADF / elastisch / TDS) - nicht für STEM-EDX-Karten.</value>
+    <value>Äußerer Erfassungshalbwinkel des STEM-Ringdetektors (mrad).
+Signale bei diesem und bei größeren Winkeln bleiben unberücksichtigt.
+Der Winkel gilt nur für das STEM-Referenzbild (ADF / elastisch / TDS).
+Er hat keinen Einfluss auf die STEM-EDX-Karten.</value>
   </data>
   <data name="numericBoxSTEM_EffectiveSourceSize.ToolTip" xml:space="preserve">
     <value>Effektive Elektronenquellengröße: Halbwertsbreite (FWHM) des
@@ -681,9 +682,9 @@ microscopy): simuliert ein Phasenkontrast-TEM-Bild
 für den ausgewählten Kristall, die Dicke und den Defokus.</value>
   </data>
   <data name="radioButtonSTEM.ToolTip" xml:space="preserve">
-    <value>STEM (scanning transmission electron microscopy):
-simuliert ein Rastersonden-Bild unter Verwendung des
-Konvergenzwinkels und der Einstellungen des ringförmigen Detektors.</value>
+    <value>Simuliert ein STEM-Bild (Rastertransmissionselektronenmikroskopie)
+mit dem gewählten Konvergenzhalbwinkel und den
+Einstellungen des Ringdetektors.</value>
   </data>
   <data name="radioButtonProjectedPotential.ToolTip" xml:space="preserve">
     <value>Potential-Modus: berechnet das projizierte
@@ -691,12 +692,12 @@ Kristallpotential, anstatt die TEM/STEM-
 Bildübertragungseffekte anzuwenden.</value>
   </data>
   <data name="numericBoxThickness.ToolTip" xml:space="preserve">
-    <value>Probendicke.
-Dieser Wert wird ignoriert, wenn der Modus "Serienbild" ausgewählt ist.</value>
+    <value>Probendicke. Dieser Wert wird nur ignoriert, wenn
+„Serienbild“ und „Dicke (nm)“ ausgewählt sind.</value>
   </data>
   <data name="numericBoxThickness.ToolTip1" xml:space="preserve">
-    <value>Probendicke.
-Dieser Wert wird ignoriert, wenn der Modus "Serienbild" ausgewählt ist.</value>
+    <value>Probendicke. Dieser Wert wird nur ignoriert, wenn
+„Serienbild“ und „Dicke (nm)“ ausgewählt sind.</value>
   </data>
   <data name="checkBoxRealTimeSimulation.ToolTip" xml:space="preserve">
     <value>Wenn aktiviert, wird das Bild sofort
@@ -941,19 +942,19 @@ der horizontalen Achse des Bildserien-Gitters variiert.</value>
     <value>EDX-Karten berechnen</value>
   </data>
   <data name="checkBoxCalculateEdx.ToolTip" xml:space="preserve">
-    <value>Berechnet zusätzlich STEM-EDX-Karten für alle charakteristischen Röntgenkanäle (Element × Schale),&#xD;&#xA;die für diesen Kristall bei dieser Beschleunigungsspannung berechnet werden können (Liste unten).&#xD;&#xA;Das STEM-Referenzbild (ADF / elastisch / TDS) wird immer berechnet;&#xD;&#xA;jeder EDX-Kanal fügt danach einen weiteren Ionisationsdurchlauf hinzu.</value>
+    <value>Berechnet zusätzlich STEM-EDX-Karten für alle Kanäle der charakteristischen Röntgenstrahlung&#xD;&#xA;(Element × Schale), die für diesen Kristall bei dieser Beschleunigungsspannung verfügbar sind&#xD;&#xA;(siehe Liste unten). Das STEM-Bild (ADF / elastisch / TDS) wird immer im selben Durchlauf&#xD;&#xA;berechnet. Jeder weitere Kanal verlängert die Rechenzeit.&#xD;&#xA;Auch unter großen Winkeln gestreute Wellen beeinflussen die EDX-Intensitäten. Bei&#xD;&#xA;„Gemeinsame Matrix“ mit „Grenze elast. Streuung“ auf „Auto“ richtet sich die Grenze nach dem&#xD;&#xA;kleinsten B-Wert der besetzten Atomlagen. Je kleiner dieser Wert, desto höher ist die Grenze&#xD;&#xA;in der Regel. Prüfen Sie, ob B-Werte fehlen.&#xD;&#xA;Bei B = 0 konvergieren die EDX-Intensitäten auch bei hoher Grenze nur langsam.</value>
   </data>
   <data name="checkBoxEdxCommonScale.Text" xml:space="preserve">
     <value>EDX gemeinsam</value>
   </data>
   <data name="checkBoxEdxCommonScale.ToolTip" xml:space="preserve">
-    <value>Verwendet einen gemeinsamen Anzeigebereich für die berechneten EDX-Kanäle derselben Größe (Schalenkanäle = Ionisationslücken, Linienserien = Röntgenphotonen), sodass ein Kanalwechsel die Skalierung nicht ändert. Die Werte sind modellierte Größen, keine gemessenen Röntgenzählraten.</value>
+    <value>Beim Wechsel zwischen Schalenkanälen (Leerstellen in inneren Schalen) oder zwischen Linienserien (Röntgenphotonen) bleibt die Anzeigeskala gleich. Die angezeigten Werte sind Modellgrößen. Sie geben keine am Detektor gemessenen Impulszahlen an.</value>
   </data>
   <data name="radioButtonSTEM_target_EDX.Text" xml:space="preserve">
     <value>EDX</value>
   </data>
   <data name="radioButtonSTEM_target_EDX.ToolTip" xml:space="preserve">
-    <value>Zeigt die STEM-EDX-Elementkarte anstelle des ADF-artigen Bildes; die charakteristische Röntgenlinie wird unten gewählt. Für einen Schalenkanal (K, L, M) sind die Werte modellierte Ionisationslücken pro einfallendem Elektron. Für eine Linienserie (Kα, Kβ, Lα, Lβ, Mα) sind es erzeugte Röntgenphotonen pro einfallendem Elektron: Fluoreszenzausbeute, Coster-Kronig- und Strahlungskaskaden sowie Linienverzweigung sind berücksichtigt, die Auger-Kaskade nicht. Selbstabsorption, Detektorraumwinkel und Detektoreffizienz sind NICHT berücksichtigt - beides ist also keine vorhergesagte Röntgenzählrate.</value>
+    <value>Zeigt die STEM-EDX-Elementkarte anstelle des ADF-Bildes. Wählen Sie unten den Röntgenkanal. Die Karte gibt pro einfallendem Elektron die Zahl der erzeugten Leerstellen in inneren Schalen (K, L, M) oder der erzeugten Röntgenphotonen (Kα, Kβ, Lα, Lβ, Mα) an. Für die Linienserien berücksichtigt ReciPro Fluoreszenzausbeute, Coster-Kronig- und Strahlungskaskaden sowie die Verzweigungsverhältnisse der Linien. Die Auger-Kaskade entfällt. Ohne Selbstabsorption, Detektorraumwinkel und Detektoreffizienz lässt sich aus keiner der Karten die Impulszahl am Detektor vorhersagen.</value>
   </data>
   <data name="numericBoxSTEM_ConvergenceAngle.HeaderText" xml:space="preserve">
     <value>Konv.-Halbwinkel α</value>
@@ -998,16 +999,16 @@ der horizontalen Achse des Bildserien-Gitters variiert.</value>
     <value>Auto</value>
   </data>
   <data name="labelStemHolzLayers.ToolTip" xml:space="preserve">
-    <value>Höhere Laue-Zonen (HOLZ), die auf jeder Seite der nullten Zone einbezogen werden. Nur für „Gemeinsame Matrix“.
-Auto: bis zur ersten Laue-Zone, wenn die geschätzte thermische Dämpfung ihres Rings schwach ist, sonst keine. Lässt sich diese Zone nicht einbeziehen, wird das projizierte Potential verwendet.
-0: projiziertes Potential, am schnellsten. In Tests mit B = 0,5 Å² wichen Hellfeld- bis Kleinwinkelbilder um höchstens etwa 1 % von 1 ab; Großwinkelbilder (80–250 mrad) fielen 0–5 % höher aus.
-1: bis zur ersten Laue-Zone; dauert mehrmals so lange. 2 oder mehr: zur Kontrolle.</value>
+    <value>Höchste Ordnung der Laue-Zonen (HOLZ), die beiderseits der Zone nullter Ordnung einbezogen werden. Nur für „Gemeinsame Matrix“.
+„Auto“ schätzt die Streustärke und die thermische Dämpfung jeder Zone und berücksichtigt alle Zonen bis zur voraussichtlich maßgeblichen Ordnung. Trägt keine Zone wesentlich bei oder würden die Matrizen zu groß, wählt ReciPro 0.
+Mit 0 (projiziertes Potential) ist die Rechenzeit am kürzesten. In Tests mit B = 0,5 Å² wichen die Intensitäten im Hellfeld und bei kleinen Winkeln um höchstens etwa 1 % von denen mit 1 Schicht ab. Bei 80–250 mrad (hier nur TDS) lagen sie um 0–5 % höher.
+Mit 1 wird die Laue-Zone erster Ordnung einbezogen. Die Rechenzeit steigt dabei auf ein Mehrfaches. Werte ab 2 dienen vor allem der Kontrolle.</value>
   </data>
   <data name="comboBoxStemHolzLayers.ToolTip" xml:space="preserve">
-    <value>Höhere Laue-Zonen (HOLZ), die auf jeder Seite der nullten Zone einbezogen werden. Nur für „Gemeinsame Matrix“.
-Auto: bis zur ersten Laue-Zone, wenn die geschätzte thermische Dämpfung ihres Rings schwach ist, sonst keine. Lässt sich diese Zone nicht einbeziehen, wird das projizierte Potential verwendet.
-0: projiziertes Potential, am schnellsten. In Tests mit B = 0,5 Å² wichen Hellfeld- bis Kleinwinkelbilder um höchstens etwa 1 % von 1 ab; Großwinkelbilder (80–250 mrad) fielen 0–5 % höher aus.
-1: bis zur ersten Laue-Zone; dauert mehrmals so lange. 2 oder mehr: zur Kontrolle.</value>
+    <value>Höchste Ordnung der Laue-Zonen (HOLZ), die beiderseits der Zone nullter Ordnung einbezogen werden. Nur für „Gemeinsame Matrix“.
+„Auto“ schätzt die Streustärke und die thermische Dämpfung jeder Zone und berücksichtigt alle Zonen bis zur voraussichtlich maßgeblichen Ordnung. Trägt keine Zone wesentlich bei oder würden die Matrizen zu groß, wählt ReciPro 0.
+Mit 0 (projiziertes Potential) ist die Rechenzeit am kürzesten. In Tests mit B = 0,5 Å² wichen die Intensitäten im Hellfeld und bei kleinen Winkeln um höchstens etwa 1 % von denen mit 1 Schicht ab. Bei 80–250 mrad (hier nur TDS) lagen sie um 0–5 % höher.
+Mit 1 wird die Laue-Zone erster Ordnung einbezogen. Die Rechenzeit steigt dabei auf ein Mehrfaches. Werte ab 2 dienen vor allem der Kontrolle.</value>
   </data>
   <data name="comboBoxStemMethod.Items" xml:space="preserve">
     <value>Auto</value>
@@ -1019,30 +1020,30 @@ Auto: bis zur ersten Laue-Zone, wenn die geschätzte thermische Dämpfung ihres 
     <value>Je Richtung</value>
   </data>
   <data name="labelStemMethod.ToolTip" xml:space="preserve">
-    <value>Berechnungsmethode des STEM-Bildes.
-Auto: „Gemeinsame Matrix“, wenn sie anwendbar ist (Strahl entlang einer niedrig indizierten Zonenachse, isotrope Auslenkungsparameter), sonst „Je Richtung“. Die Zeile darunter zeigt, welche unter den aktuellen Bedingungen verwendet wird.
-Gemeinsame Matrix: Einfallende Wellen, deren transversale Wellenvektoren sich um einen reziproken Gittervektor unterscheiden, werden zusammen mit einer einzigen Matrix gelöst; zwischen den Einfallsrichtungen wird daher nicht interpoliert. Die Grenze der elastischen Streuung legt fest, welche Strahlen eingehen.
-Je Richtung: löst für jede Einfallsrichtung eine Matrix mit der oben eingestellten Anzahl gebeugter Wellen und interpoliert die für das Bild benötigten Amplituden. Für geneigten Einfall, anisotrope Auslenkungsparameter und STEM-EDX oder zum Vergleich mit früheren Versionen.</value>
+    <value>Berechnungsverfahren für das STEM-Bild und die EDX-Karten.
+„Auto“ wählt nach Möglichkeit „Gemeinsame Matrix“ (Einstrahlung entlang einer niedrig indizierten Zonenachse, isotrope Auslenkungsparameter, genügend Arbeitsspeicher), sonst „Je Richtung“. Die Zeile darunter zeigt die aktuelle Auswahl.
+Bei „Gemeinsame Matrix“ teilen sich einfallende Wellen eine Matrix, wenn sich ihre transversalen Wellenvektoren um einen reziproken Gittervektor unterscheiden. Eine Interpolation zwischen den Einfallsrichtungen entfällt. „HOLZ-Schichten“ und „Grenze elast. Streuung“ bestimmen, welche gebeugten Wellen eingehen.
+„Je Richtung“ berechnet die dynamische Beugung für jede Einfallsrichtung mit der unter „Wellen“ eingestellten Strahlzahl und interpoliert die Amplituden für die Bildsynthese. Wählen Sie diese Methode bei schrägem Einfall, bei anisotropen Auslenkungsparametern oder zum Vergleich mit früheren Versionen.</value>
   </data>
   <data name="comboBoxStemMethod.ToolTip" xml:space="preserve">
-    <value>Berechnungsmethode des STEM-Bildes.
-Auto: „Gemeinsame Matrix“, wenn sie anwendbar ist (Strahl entlang einer niedrig indizierten Zonenachse, isotrope Auslenkungsparameter), sonst „Je Richtung“. Die Zeile darunter zeigt, welche unter den aktuellen Bedingungen verwendet wird.
-Gemeinsame Matrix: Einfallende Wellen, deren transversale Wellenvektoren sich um einen reziproken Gittervektor unterscheiden, werden zusammen mit einer einzigen Matrix gelöst; zwischen den Einfallsrichtungen wird daher nicht interpoliert. Die Grenze der elastischen Streuung legt fest, welche Strahlen eingehen.
-Je Richtung: löst für jede Einfallsrichtung eine Matrix mit der oben eingestellten Anzahl gebeugter Wellen und interpoliert die für das Bild benötigten Amplituden. Für geneigten Einfall, anisotrope Auslenkungsparameter und STEM-EDX oder zum Vergleich mit früheren Versionen.</value>
+    <value>Berechnungsverfahren für das STEM-Bild und die EDX-Karten.
+„Auto“ wählt nach Möglichkeit „Gemeinsame Matrix“ (Einstrahlung entlang einer niedrig indizierten Zonenachse, isotrope Auslenkungsparameter, genügend Arbeitsspeicher), sonst „Je Richtung“. Die Zeile darunter zeigt die aktuelle Auswahl.
+Bei „Gemeinsame Matrix“ teilen sich einfallende Wellen eine Matrix, wenn sich ihre transversalen Wellenvektoren um einen reziproken Gittervektor unterscheiden. Eine Interpolation zwischen den Einfallsrichtungen entfällt. „HOLZ-Schichten“ und „Grenze elast. Streuung“ bestimmen, welche gebeugten Wellen eingehen.
+„Je Richtung“ berechnet die dynamische Beugung für jede Einfallsrichtung mit der unter „Wellen“ eingestellten Strahlzahl und interpoliert die Amplituden für die Bildsynthese. Wählen Sie diese Methode bei schrägem Einfall, bei anisotropen Auslenkungsparametern oder zum Vergleich mit früheren Versionen.</value>
   </data>
   <data name="labelStemStaticLattice.Text" xml:space="preserve">
     <value>Keine wirksamen atomaren Auslenkungsparameter: Rechnung ohne thermische Schwingung (TDS = 0). Dunkelfeldbilder können viel schwächer sein als im Experiment.</value>
   </data>
   <data name="labelStemStaticLattice.ToolTip" xml:space="preserve">
-    <value>Alle Atome dieses Kristalls haben den Auslenkungsparameter 0. Sie gelten als unbeweglich, und es gibt keine thermisch diffuse Streuung (TDS).
-Dunkelfeldbilder (LAADF, HAADF) bestehen hauptsächlich aus TDS.
-Geben Sie die Parameter im Hauptfenster ein: Registerkarte „Atominfo“, dort „Auslenkung (B)“. Sind keine Werte bekannt, eignet sich B von etwa 0,5 Å² als Probewert.</value>
+    <value>Kein besetzter Gitterplatz hat einen effektiven Auslenkungsparameter größer als 0. ReciPro behandelt die Atome daher als ortsfest. Die thermisch diffuse Streuung (TDS) entfällt.
+In Dunkelfeldbildern (LAADF, HAADF) liefert die TDS meist den größten Beitrag.
+Geben Sie die Parameter im Hauptfenster unter „Atominfo“ auf der Registerkarte „Auslenkung (B)“ ein. Sind keine Werte bekannt, können Sie für eine erste Rechnung B = 0,5 Å² ansetzen.</value>
   </data>
   <data name="labelStemForecast.ToolTip" xml:space="preserve">
-    <value>Berechnungsmethode des STEM-Bildes.
-Auto: „Gemeinsame Matrix“, wenn sie anwendbar ist (Strahl entlang einer niedrig indizierten Zonenachse, isotrope Auslenkungsparameter), sonst „Je Richtung“. Die Zeile darunter zeigt, welche unter den aktuellen Bedingungen verwendet wird.
-Gemeinsame Matrix: Einfallende Wellen, deren transversale Wellenvektoren sich um einen reziproken Gittervektor unterscheiden, werden zusammen mit einer einzigen Matrix gelöst; zwischen den Einfallsrichtungen wird daher nicht interpoliert. Die Grenze der elastischen Streuung legt fest, welche Strahlen eingehen.
-Je Richtung: löst für jede Einfallsrichtung eine Matrix mit der oben eingestellten Anzahl gebeugter Wellen und interpoliert die für das Bild benötigten Amplituden. Für geneigten Einfall, anisotrope Auslenkungsparameter und STEM-EDX oder zum Vergleich mit früheren Versionen.</value>
+    <value>Berechnungsverfahren für das STEM-Bild und die EDX-Karten.
+„Auto“ wählt nach Möglichkeit „Gemeinsame Matrix“ (Einstrahlung entlang einer niedrig indizierten Zonenachse, isotrope Auslenkungsparameter, genügend Arbeitsspeicher), sonst „Je Richtung“. Die Zeile darunter zeigt die aktuelle Auswahl.
+Bei „Gemeinsame Matrix“ teilen sich einfallende Wellen eine Matrix, wenn sich ihre transversalen Wellenvektoren um einen reziproken Gittervektor unterscheiden. Eine Interpolation zwischen den Einfallsrichtungen entfällt. „HOLZ-Schichten“ und „Grenze elast. Streuung“ bestimmen, welche gebeugten Wellen eingehen.
+„Je Richtung“ berechnet die dynamische Beugung für jede Einfallsrichtung mit der unter „Wellen“ eingestellten Strahlzahl und interpoliert die Amplituden für die Bildsynthese. Wählen Sie diese Methode bei schrägem Einfall, bei anisotropen Auslenkungsparametern oder zum Vergleich mit früheren Versionen.</value>
   </data>
   <data name="numericBoxStemElasticLimit.HeaderText" xml:space="preserve">
     <value>Grenze elast. Streuung</value>
@@ -1051,21 +1052,21 @@ Je Richtung: löst für jede Einfallsrichtung eine Matrix mit der oben eingestel
     <value>Auto</value>
   </data>
   <data name="numericBoxStemElasticLimit.ToolTip" xml:space="preserve">
-    <value>Größter elastischer Streuwinkel, der in die Rechnung eingeht. Nur für „Gemeinsame Matrix“. Unabhängig vom Außenwinkel des Detektors.
-Entspricht der Anzahl gebeugter Wellen bei „Je Richtung“: Ein größerer Winkel bringt mehr Strahlen in jede Matrix. Die Dimension der Matrizen wächst mit dem Quadrat des Winkels; auch Rechenzeit und Speicherbedarf nehmen zu.
-Auto: etwa 75 mrad bei 200 kV und 25 mrad Konvergenz-Halbwinkel (mindestens 30 nm⁻¹ und mindestens 20 nm⁻¹ über den Rand der Sonde hinaus); mehr, wenn ein HOLZ-Ring es erfordert.
-Elastische Streuung jenseits dieses Winkels fehlt im Bild. Thermisch diffuse Streuung wird über den ganzen Detektor berechnet.</value>
+    <value>Größter berücksichtigter elastischer Streuwinkel. Nur für „Gemeinsame Matrix“. Die Grenze ist unabhängig vom Außenwinkel des Detektors.
+Bei einer höheren Grenze gehen mehr gebeugte Wellen in die Rechnung ein. Rechenzeit und Speicherbedarf steigen. Bei „Je Richtung“ übernimmt die Anzahl der gebeugten Wellen dieselbe Funktion.
+„Auto“ wählt bei 200 kV und 25 mrad Konvergenzhalbwinkel meist etwa 75 mrad, mit EDX-Karten etwa 100–150 mrad. Je kleiner die B-Werte der Atome, desto höher die Grenze für EDX. Auch die HOLZ-Ringe und der verfügbare Arbeitsspeicher beeinflussen die Wahl.
+Elastische Streuung oberhalb der Grenze fehlt im Bild. Die thermisch diffuse Streuung wird über den gesamten Detektor berechnet.</value>
   </data>
   <data name="checkBoxStemElasticLimitAuto.ToolTip" xml:space="preserve">
-    <value>Größter elastischer Streuwinkel, der in die Rechnung eingeht. Nur für „Gemeinsame Matrix“. Unabhängig vom Außenwinkel des Detektors.
-Entspricht der Anzahl gebeugter Wellen bei „Je Richtung“: Ein größerer Winkel bringt mehr Strahlen in jede Matrix. Die Dimension der Matrizen wächst mit dem Quadrat des Winkels; auch Rechenzeit und Speicherbedarf nehmen zu.
-Auto: etwa 75 mrad bei 200 kV und 25 mrad Konvergenz-Halbwinkel (mindestens 30 nm⁻¹ und mindestens 20 nm⁻¹ über den Rand der Sonde hinaus); mehr, wenn ein HOLZ-Ring es erfordert.
-Elastische Streuung jenseits dieses Winkels fehlt im Bild. Thermisch diffuse Streuung wird über den ganzen Detektor berechnet.</value>
+    <value>Größter berücksichtigter elastischer Streuwinkel. Nur für „Gemeinsame Matrix“. Die Grenze ist unabhängig vom Außenwinkel des Detektors.
+Bei einer höheren Grenze gehen mehr gebeugte Wellen in die Rechnung ein. Rechenzeit und Speicherbedarf steigen. Bei „Je Richtung“ übernimmt die Anzahl der gebeugten Wellen dieselbe Funktion.
+„Auto“ wählt bei 200 kV und 25 mrad Konvergenzhalbwinkel meist etwa 75 mrad, mit EDX-Karten etwa 100–150 mrad. Je kleiner die B-Werte der Atome, desto höher die Grenze für EDX. Auch die HOLZ-Ringe und der verfügbare Arbeitsspeicher beeinflussen die Wahl.
+Elastische Streuung oberhalb der Grenze fehlt im Bild. Die thermisch diffuse Streuung wird über den gesamten Detektor berechnet.</value>
   </data>
   <data name="numericBoxStemElasticLimit.ToolTip1" xml:space="preserve">
-    <value>Größter elastischer Streuwinkel, der in die Rechnung eingeht. Nur für „Gemeinsame Matrix“. Unabhängig vom Außenwinkel des Detektors.
-Entspricht der Anzahl gebeugter Wellen bei „Je Richtung“: Ein größerer Winkel bringt mehr Strahlen in jede Matrix. Die Dimension der Matrizen wächst mit dem Quadrat des Winkels; auch Rechenzeit und Speicherbedarf nehmen zu.
-Auto: etwa 75 mrad bei 200 kV und 25 mrad Konvergenz-Halbwinkel (mindestens 30 nm⁻¹ und mindestens 20 nm⁻¹ über den Rand der Sonde hinaus); mehr, wenn ein HOLZ-Ring es erfordert.
-Elastische Streuung jenseits dieses Winkels fehlt im Bild. Thermisch diffuse Streuung wird über den ganzen Detektor berechnet.</value>
+    <value>Größter berücksichtigter elastischer Streuwinkel. Nur für „Gemeinsame Matrix“. Die Grenze ist unabhängig vom Außenwinkel des Detektors.
+Bei einer höheren Grenze gehen mehr gebeugte Wellen in die Rechnung ein. Rechenzeit und Speicherbedarf steigen. Bei „Je Richtung“ übernimmt die Anzahl der gebeugten Wellen dieselbe Funktion.
+„Auto“ wählt bei 200 kV und 25 mrad Konvergenzhalbwinkel meist etwa 75 mrad, mit EDX-Karten etwa 100–150 mrad. Je kleiner die B-Werte der Atome, desto höher die Grenze für EDX. Auch die HOLZ-Ringe und der verfügbare Arbeitsspeicher beeinflussen die Wahl.
+Elastische Streuung oberhalb der Grenze fehlt im Bild. Die thermisch diffuse Streuung wird über den gesamten Detektor berechnet.</value>
   </data>
 </root>

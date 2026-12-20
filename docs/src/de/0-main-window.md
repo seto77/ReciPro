@@ -86,7 +86,7 @@ Wenn Sie ReciPro zum ersten Mal verwenden, folgen Sie diesen Schritten:
 
 | Menüpunkt | Beschreibung |
 |-----------|-------------|
-| Auf Updates prüfen | Prüfen, ob eine neue Version von ReciPro verfügbar ist, und sie installieren |
+| Auf Updates prüfen | Sucht nach Updates. Nach Bestätigung startet die installierte Version das Update. Die portable Version öffnet die Downloadseite. |
 | Hinweise | Bedienungshinweise anzeigen (veraltet) |
 | Versionsverlauf | Den Versionsverlauf-Dialog öffnen |
 | Lizenz | Die MIT-Lizenz anzeigen |
@@ -219,16 +219,16 @@ Legen Sie Spezies, Position, Temperaturfaktor und Streufaktor jedes Atoms fest. 
 | X, Y, Z | Fraktionelle Koordinaten (0–1). Brüche wie 1/2 oder 2/3 können eingegeben werden. |
 | Occ | Besetzung (0–1). |
 
-Klicken Sie mit der rechten Maustaste auf eine Atomzeile und wählen Sie **Äquivalente Atompositionen anzeigen**, um ein kleines Fenster zu öffnen, das alle durch die Symmetrieoperationen der Raumgruppe erzeugten Positionen auflistet; die Schaltfläche **Copy** kopiert die Liste als tabulatorgetrennten Text (z. B. zum Einfügen in eine Tabellenkalkulation).
+Klicken Sie mit der rechten Maustaste auf eine Atomzeile und wählen Sie **Äquivalente Atompositionen anzeigen**, um ein kleines Fenster zu öffnen, das alle durch die Symmetrieoperationen der Raumgruppe erzeugten Positionen auflistet; die Schaltfläche **Kopieren** kopiert die Liste als tabulatorgetrennten Text (z. B. zum Einfügen in eine Tabellenkalkulation).
 
-**Ursprungsverschiebung** addiert den angegebenen Verschiebungsvektor zu den fraktionellen Koordinaten aller Atome. Wählen Sie das Vorzeichen mit **+** / **−** und drücken Sie dann einen der voreingestellten Vektoren — (⅛ ⅛ ⅛), (¼ ¼ ¼), (0 ¼ ⅛), (¼ 0 ¼), (0 ¼ ¼), (¼ ¼ 0), (¼ −¼ 0), (¼ −¼ ¼), (0 ¼ −⅛) — oder verwenden Sie **Benutzerdefinierte Verschiebung anwenden** für einen beliebigen Vektor.
+Mit **Ursprungsverschiebung** addieren Sie denselben Verschiebungsvektor zu den fraktionellen Koordinaten aller Atome. Für einen voreingestellten Vektor wählen Sie das Vorzeichen mit **+** oder **-** und klicken dann auf die entsprechende Schaltfläche (⅛ ⅛ ⅛), (¼ ¼ ¼), (0 ¼ ⅛), (¼ 0 ¼), (0 ¼ ¼), (¼ ¼ 0), (¼ -¼ 0), (¼ -¼ ¼) oder (0 ¼ -⅛). Für andere Verschiebungen geben Sie die Komponenten mit Vorzeichen ein und klicken auf **Benutzerdefinierte Verschiebung anwenden**. Die Auswahl **+** oder **-** hat darauf keinen Einfluss.
 
 **Auslenkung (B)** (Debye–Waller- / Temperaturfaktor):
 
 | Element | Beschreibung |
 |------|------|
 | Notation | Die U- oder B-Notation verwenden. Beim Umschalten werden die angezeigten Werte umgerechnet ($B = 8\pi^2 U$). |
-| Modell | Isotrop oder anisotrop. |
+| Modell | **Isotrop** oder **Anisotrop**. Liegen für ein Atom nur anisotrope Auslenkungsparameter vor, trägt ReciPro beim Wechsel zu **Isotrop** automatisch den äquivalenten isotropen Wert ein. |
 | U##, β## | Für den anisotropen Fall jede Komponente eingeben: $U_{ij}$ in Å² oder in der B-Notation die dimensionslosen $\beta_{ij} = 2\pi^2 a^*_i a^*_j U_{ij}$ (wie B(i,j) in AMCSD-Dateien). |
 
 **Streufaktor**: Wählen Sie den für jedes Atom verwendeten Streufaktor.

@@ -311,12 +311,14 @@ den Kristall zu ändern. Nur sichtbar, wenn es solche Plätze gibt.</value>
   <data name="colorControlBackGround.ToolTip" xml:space="preserve">
     <value>Legt die Hintergrundfarbe der EBSD-Musteransicht fest.
 Es ist auch die Farbe, in die schwache Kikuchi-Linien
-übergehen, wenn "Apply structure factors" aktiv ist.</value>
+übergehen, wenn "Strukturfaktoren auf Kikuchi-Linien-
+Intensität anwenden" aktiv ist.</value>
   </data>
   <data name="colorControlBackGround.ToolTip1" xml:space="preserve">
     <value>Legt die Hintergrundfarbe der EBSD-Musteransicht fest.
 Es ist auch die Farbe, in die schwache Kikuchi-Linien
-übergehen, wenn "Apply structure factors" aktiv ist.</value>
+übergehen, wenn "Strukturfaktoren auf Kikuchi-Linien-
+Intensität anwenden" aktiv ist.</value>
   </data>
   <data name="colorControlString.ToolTip" xml:space="preserve">
     <value>Legt die Farbe des Überlagerungstexts fest, einschließlich
@@ -347,14 +349,14 @@ Die Intensität an einzelnen Stellen des Musters kann mit der Anzahl steigen ode
   <data name="numericBoxThicknessStart.ToolTip" xml:space="preserve">
     <value>Erste (flachste) Tiefenscheibe des Master-Patterns, in nm.
 Die Tiefe ist die Weglänge in Austrittsrichtung
-(Quelltiefe ÷ cos χ). Start, Ende und Schritt legen die
-Tiefenscheiben fest.
+(Quelltiefe ÷ cos χ).
+Tiefenbereich und Schrittweite bestimmen die Tiefenscheiben.
 Wird automatisch gesetzt, solange „Energie- und
 Tiefenbereich automatisch aus MC“ aktiviert ist.</value>
   </data>
   <data name="numericBoxThicknessEnd.ToolTip" xml:space="preserve">
-    <value>Letzte (tiefste) Tiefenscheibe des Master-Patterns, in nm;
-Start, Ende und Schritt legen die Tiefenscheiben fest.</value>
+    <value>Letzte (tiefste) Tiefenscheibe des Master-Patterns, in nm.
+Tiefenbereich und Schrittweite bestimmen die Tiefenscheiben.</value>
   </data>
   <data name="numericBoxEnergyEnd.ToolTip" xml:space="preserve">
     <value>End-Energie (untere) der rückgestreuten
@@ -369,9 +371,9 @@ Wird automatisch gesetzt, solange „Energie- und
 Tiefenbereich automatisch aus MC“ aktiviert ist.</value>
   </data>
   <data name="numericBoxEnergyStep.ToolTip" xml:space="preserve">
-    <value>Schrittweite des Energie-Scans der rückgestreuten
-Elektronen, in keV; die Energien werden von Start
-bis Ende mit diesem Inkrement berechnet.</value>
+    <value>Energieschritt für rückgestreute Elektronen (keV).
+Die Energie nimmt von der oberen bis zur unteren
+Grenze jeweils um diesen Wert ab.</value>
   </data>
   <data name="buttonCopyImage.ToolTip" xml:space="preserve">
     <value>Kopiert die Musteransicht mit dem hier
@@ -446,11 +448,11 @@ des Stereonetzes ist die Probenoberflächennormale.</value>
 die Optionsgruppe für den Detektorumriss.</value>
   </data>
   <data name="checkBoxKikuchiLine_Kinematical.ToolTip" xml:space="preserve">
-    <value>Gewichtet jede Kikuchi-Linie mit ihrem Strukturfaktor
-(kinematische Beugungsintensität =
-Amplitude, die von einer Elementarzelle gestreut wird),
-wobei die Linienfarbe zum Hintergrund hin gemischt wird,
-sodass stärkere Reflexe dunkler erscheinen.</value>
+    <value>Die Linienfarbe wird mit der relativen kinematischen
+Intensität gewichtet. Diese ist proportional zum
+Betragsquadrat des Strukturfaktors F. Je schwächer
+der Reflex, desto näher liegt die Linienfarbe
+an der Hintergrundfarbe.</value>
   </data>
   <data name="checkBoxMasterPattern3DAxisArrows.ToolTip" xml:space="preserve">
     <value>Zeigt den Einschub mit den Kristallachsenpfeilen
@@ -967,19 +969,22 @@ werden nicht neu berechnet.</value>
     <value>Energieverteilung aus MC-Histogramm</value>
   </data>
   <data name="checkBoxEnergyHistogram.ToolTip" xml:space="preserve">
-    <value>Bildet die Austrittsenergieverteilung jedes Richtungs-Bins aus dem
-rohen Monte-Carlo-Histogramm (φ-gewichtet, linear auf die zwei
-benachbarten Energiescheiben verteilt) statt aus der asymmetrischen
-Gauß-Anpassung. Die Gaußfunktion unterschätzt den Peak nahe E₀ um
-den Faktor 2–3 und verbreitert so die Bänder. Eingeschaltet wird auch
-der verlustabhängige Kontrast A(E) auf jedes Elektron bei seiner
-eigenen Austrittsenergie vor der Verteilung angewendet, nicht an den
-Scheibenenergien. Standard: aus, denn das Standard-E_c (0,8 keV)
-wurde mit der Gaußfunktion abgestimmt; eingeschaltet muss E_c neu
-kalibriert werden. Für Si004 bei 20 kV ergibt der Median der Breiten
-von 18 festen Bändern vorläufig etwa 0,9 keV; andere Maße ergeben
-andere Werte. Wirkt durch Neu-Binning der gespeicherten
-Monte-Carlo-Elektronen.</value>
+    <value>Ermittelt für jede Richtungsklasse die Verteilung der
+Austrittsenergien direkt aus dem Monte-Carlo-Histogramm.
+Die Beiträge werden mit φ gewichtet und linear auf die beiden
+benachbarten Energiescheiben verteilt. Die sonst verwendete
+asymmetrische Gaußfunktion unterschätzt die Peakhöhe nahe E₀
+um den Faktor 2–3. Dadurch erscheinen die Bänder zu breit.
+Bei aktivierter Option berechnet ReciPro den verlustabhängigen
+Kontrast A(E) vor der Aufteilung für jedes Elektron bei seiner
+Austrittsenergie statt bei den Energien der Scheiben.
+Die Option ist standardmäßig aus. Solange Sie E_c nicht selbst
+geändert haben, wechselt E_c beim Einschalten auf 0,9 keV und
+beim Ausschalten auf 0,8 keV. Der vorläufige Wert von 0,9 keV
+beruht auf dem Median der Breiten von 18 fest vorgegebenen
+Bändern (Si004, 20 kV). Andere Maße ergeben andere Werte.
+ReciPro gruppiert dafür die gespeicherten Elektronen aus der
+Monte-Carlo-Simulation neu.</value>
   </data>
   <data name="checkBoxFlattenBackground.Text" xml:space="preserve">
     <value>Untergrund glätten</value>

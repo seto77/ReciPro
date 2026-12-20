@@ -81,9 +81,9 @@ En la parte superior del cuadro de diálogo se indican el número de objetos y t
 **Incluir** : elementos que se incorporan al modelo exportado
 
 - **Átomos** / **Enlaces** / **Poliedros** : solo pueden seleccionarse los tipos que se muestran en ese momento. Al desmarcar uno, permanece en pantalla pero queda fuera del modelo exportado.
-- **Poliedros: caras** / **aristas,  Ø:** : exporta los poliedros de coordinación como cuerpos macizos con caras o como un armazón de aristas (cilindros más esferas en los vértices, 2.0 mm de forma predeterminada). El armazón deja visibles los átomos del interior.
+- **Poliedros: caras** / **aristas,  Ø:** : exporta los poliedros de coordinación como cuerpos macizos con caras o como un armazón de aristas (cilindros más esferas en los vértices, 2.0 mm (3MF/STL) de forma predeterminada). El armazón deja visibles los átomos del interior.
 - **rejilla calada:** **Ø barra:** / **paso:** : el armazón de aristas más una rejilla de barras finas en cada cara (diámetro de barra 0.8–5.0 mm, 1.2 mm de forma predeterminada; paso 1.5–20 mm, 5.0 mm de forma predeterminada). Vistas de lejos, las caras parecen llenas, pero el interior sigue siendo visible.
-- **Aristas de celda (cil.),  Ø:** : incluye el armazón de la celda elemental, sustituido por cilindros del diámetro indicado (2.4 mm de forma predeterminada). Esta casilla está marcada por defecto siempre que se muestra el armazón de la celda.
+- **Aristas de celda (cil.),  Ø:** : incluye el armazón de la celda elemental, sustituido por cilindros del diámetro indicado (2.4 mm (3MF/STL) de forma predeterminada). Esta casilla está marcada por defecto siempre que se muestra el armazón de la celda.
 
 **Imprimibilidad** : idoneidad para la impresión
 
@@ -93,7 +93,7 @@ En la parte superior del cuadro de diálogo se indican el número de objetos y t
 
 - **STL (un color)** : un STL binario de un solo color.
 - **3MF (coloreado por elemento)** : 3MF con las piezas coloreadas por elemento; los nombres de color llevan los nombres de los elementos.
-- **GLB (glTF: colores, transparencia; PowerPoint, web, RA)** exporta el modelo con sus colores y transparencias en la orientación actual para PowerPoint, la web o la realidad aumentada. Se desactivan los ajustes de **Imprimibilidad**.
+- **GLB (glTF: colores, transparencia; PowerPoint, web, RA)** exporta el modelo con sus colores y transparencias en la orientación actual para PowerPoint, la web o la realidad aumentada. Se desactivan los ajustes de **Imprimibilidad**. Al elegir GLB, el diálogo cambia a 0,6 mm los diámetros predeterminados de las aristas de la celda y de los poliedros. Conserva los demás valores introducidos.
 
 **Guardar...** pide el nombre del archivo. Cuando termina la exportación, el número de triángulos, las dimensiones del modelo exportado y la escala se registran en el cuadro de información de la parte inferior izquierda.
 
@@ -110,7 +110,7 @@ Especifica el intervalo de dibujo del cristal. Hay dos modos, que se cambian con
 En este modo, los ejes *a*, *b*, *c* de la celda elemental son la unidad del intervalo de dibujo.
 
 - **Centro**: desplazamiento del centro del intervalo de dibujo respecto al [Centro de proyección](#centro-de-proyección), en coordenadas fraccionarias (los valores positivos lo mueven hacia +*a*, +*b*, +*c*). El intervalo dibujado es (centro de proyección + Centro) ± Rango. <!-- 261106Cl 作者の決定 H3/H18, C4 -->
-- **Rango** indica la semianchura del intervalo de dibujo a lo largo de los ejes *a*, *b* y *c*, medida desde el centro en ambos sentidos.
+- **Rango (±)** indica la semianchura del intervalo de dibujo a lo largo de los ejes *a*, *b* y *c*, medida desde el centro en ambos sentidos.
 - Los **botones de preajuste** de la derecha proporcionan valores de uso frecuente (p. ej. celda 1×1×1, celda 2×2×2).
 
 ### Límites definidos por planos cristalinos

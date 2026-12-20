@@ -118,7 +118,7 @@ ICP 正規化是將每條曲線除以該曲線在整段掃描中的平均值。�
 診斷框的前幾行顯示基組狀態。
 
 ```text
-basis 347 (184 + 163)   s ≤ 6.20 Å⁻¹   expanded-basis 6.7e-3
+basis 347 (184 + 163)   s ≤ 6.20 Å⁻¹   expanded-basis 6.7e-003
 ⚠ 擬合適用性未評估（v1 不保證定量占有率擬合）
 ⚠ Experimental：僅與 multislice 程式對比驗證（beta-AlCo [001], 250 keV）
 ```

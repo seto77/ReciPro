@@ -68,7 +68,7 @@ Estos se aplican a la ventana del patrón de difracción compartida por las simu
 | Clic derecho | Alejar el zoom (×1/1.2) |
 | Arrastre de un recuadro con el botón derecho | Acercar el zoom a la región seleccionada |
 | Doble clic derecho en la barra de estado | Copiar un resumen de texto de los ajustes actuales: cristal y ángulos de Euler, fuente, energía, longitud de onda, óptica, forma de los puntos, cálculo de intensidad (con **Teoría dinámica**, también el espesor, el número de ondas difractadas y, para PED, el ángulo de precesión) y la geometría del detector <!-- 261105Cl 監査: statusStrip1_MouseDown (C24) --> |
-| Doble clic derecho en un botón de capa activa (Puntos / Líneas de Kikuchi / Anillos de Debye / Escala) | Hacer parpadear esa capa para activarla y desactivarla |
+| Doble clic derecho en un botón de capa activa (**Puntos** / **Líneas de Kikuchi** / **Anillos de Debye** / **Escala**) | Hacer parpadear esa capa para activarla y desactivarla |
 
 Las ventanas auxiliares que se abren desde aquí añaden algunos más:
 
@@ -79,7 +79,9 @@ Las ventanas auxiliares que se abren desde aquí añaden algunos más:
 | Soltar un archivo `.prm` o una imagen — **Geometría del detector** | Cargar la geometría del detector / imagen de superposición |
 | Soltar un perfil `.txt` — **Compresión dinámica** | Cargar perfiles de posición/tiempo/presión (elija el tiempo con el deslizador **Tiempo**; arrastre las líneas verticales del gráfico para fijar el frente y la parte posterior) |
 
-Los atajos <kbd>CTRL</kbd>+<kbd>SHIFT</kbd> de toda la aplicación de la ventana principal también funcionan mientras esta ventana tiene el foco (consulte la [ventana principal](../0-main-window.md)).
+Los atajos de teclado de la [ventana principal](../0-main-window.md) para girar el cristal (<kbd>CTRL</kbd>+<kbd>SHIFT</kbd> + teclas de dirección) también funcionan cuando esta ventana tiene el foco.
+
+El menú **Atajos de teclado** de esta ventana también muestra estas combinaciones.
 
 → Consulte **[21. Atajos de teclado y ratón](../21-shortcuts.md)** para ver todas las ventanas de un vistazo.
 
@@ -118,7 +120,7 @@ La línea **Posición del ratón:** situada sobre el patrón muestra, para la po
 
 | Elemento de menú | Descripción |
 |-----------|-------------|
-| **Guardar imagen** | Guardar el patrón de difracción mostrado, **Como imagen (formato PNG)** o **Como metarchivo (EMF/SVG/PDF)**. Para el metarchivo, el tipo de archivo elegido en el cuadro de diálogo de guardado decide entre EMF, SVG y PDF; los tres conservan los puntos, los índices y las etiquetas como vectores, y en SVG y PDF el texto sigue siendo texto (el PDF incrusta las fuentes). <!-- 261219Cl SVG・PDF の保存 (4aef2b1a・88bb3ba1) --> |
+| **Guardar imagen** | Guardar el patrón de difracción mostrado, **Como imagen (formato PNG)** o **Como metarchivo (EMF/SVG/PDF)**. Para el metarchivo, el tipo de archivo elegido en el cuadro de diálogo de guardado decide entre EMF, SVG y PDF; los tres conservan los puntos, los índices y las etiquetas como vectores. SVG y PDF suelen conservar el texto. PDF incrusta las fuentes permitidas y puede convertir caracteres en contornos. <!-- 261219Cl SVG・PDF の保存 (4aef2b1a・88bb3ba1) --> |
 | **Guardar área del detector** | Guardar solo el recorte del área del detector (PNG / EMF / SVG / PDF) sobre la rejilla de píxeles del detector. Solo aparece mientras se muestra el área del detector. Solo se pregunta si se incluye la imagen superpuesta cuando hay una cargada. <!-- 261105Cl 監査: SaveOrCopyDetector (C18) --> |
 | **Guardar discos CBED** | Solo en modo CBED: guardar los discos calculados **como imágenes individuales (formato PNG / TIFF)** o **como imagen colectiva (formato PNG / TIFF)**. Siempre son los discos CBED, también mientras se muestra el área del detector. |
 | **Copiar** | Copiar la imagen mostrada al portapapeles (**como imagen** / **como metarchivo (EMF)**). |
@@ -271,7 +273,7 @@ El esquema (arriba a la izquierda) muestra los vectores sobre la esfera de Ewald
 | Columna | Significado |
 |--------|---------|
 | **R** | función de evaluación $R = \lvert\mathbf{g}\rvert\, Q_g^2$ (arriba; usada para seleccionar / ordenar los reflejos) |
-| **h, k, (i,) l** | índices de Miller (*i* es el índice hexagonal redundante, mostrado solo para cristales hexagonales) |
+| **h, k, (i,) l** | Índices de Miller. En la notación de cuatro índices, *i* es redundante. Solo se muestra en cristales con ejes hexagonales cuando se activa **Usar índices de Miller-Bravais (hkil)** |
 | **d** | distancia interplanar (nm) |
 | **gX, gY, gZ** | componentes del vector de la red recíproca *g* (1/nm) |
 | **\|g\|** | módulo de *g* (1/nm) |
@@ -289,7 +291,7 @@ El esquema (arriba a la izquierda) muestra los vectores sobre la esfera de Ewald
 - **Unidad de potencial:** Cambia el potencial mostrado entre **Vg [eV]** (energía potencial del electrón, eV) y **Ug [nm⁻²]** (la magnitud escalada $U_g = (2 m_0/h^2)\, V_g$ que entra en las ecuaciones de ondas de Bloch). Los encabezados de columna cambian en consecuencia entre *Vg / V'g* y *Ug / U'g*. Solo se muestra para electrones. <!-- 261106Cl 作者の決定 C5 -->
 - Sobre la tabla se muestran el voltaje de aceleración, la longitud de onda ($\lambda = 1/k_\text{vac}$), la relación de masa relativista $m/m_0$, la relación de velocidad $v/c$, el volumen de la red, el espesor de la muestra y (en modo CBED) el semiángulo de convergencia α. El espesor solo aparece en un cálculo con **Teoría dinámica** (en modo CBED, el espesor de la ventana CBED) y el semiángulo solo en modo CBED; en los demás casos se muestran como "-".
 - **Nota 1:** la unidad de longitud es **nm**, no Å. **Nota 2:** la unidad de número de onda es **1/nm**, no 2π/nm.
-- **Dígito efectivo** : número de cifras significativas mostradas en la tabla (1–16, por defecto 4). **Ajustar ancho de fila automáticamente** : ajustar automáticamente el ancho de las columnas. **Copiar al portapapeles** : exporta la tabla como texto que puede pegarse en una hoja de cálculo. **Guardar como CSV** : escribe la misma tabla (las columnas visibles) en un archivo CSV; el separador decimal es siempre el punto, por lo que el archivo sigue siendo válido en configuraciones regionales con coma decimal. **Copiar al portapapeles** y **Guardar como CSV** funcionan aunque la tabla tenga una sola fila. Ambos empiezan con líneas `# key: value` que indican las condiciones (fuente, voltaje de aceleración o energía, longitud de onda, espesor, semiángulo de convergencia en CBED, cristal, ángulos de Euler, modo de cálculo), y los encabezados de columna llevan unidades, p. ej. `d (nm)`, `Sg (nm⁻¹)`, `Qg (nm⁻²)`. <!-- 261106Cl 作者の決定 C22 -->
+- **Dígito efectivo** : número de cifras significativas mostradas en la tabla (1–16, por defecto 4). **Ajustar ancho de columna automáticamente** adapta el ancho de cada columna a su contenido. **Copiar al portapapeles** : exporta la tabla como texto que puede pegarse en una hoja de cálculo. **Guardar como CSV** : escribe la misma tabla (las columnas visibles) en un archivo CSV; el separador decimal es siempre el punto, por lo que el archivo sigue siendo válido en configuraciones regionales con coma decimal. **Copiar al portapapeles** y **Guardar como CSV** funcionan aunque la tabla tenga una sola fila. Ambos empiezan con líneas `# key: value` que indican las condiciones (fuente, voltaje de aceleración o energía, longitud de onda, espesor, semiángulo de convergencia en CBED, cristal, ángulos de Euler, modo de cálculo), y los encabezados de columna llevan unidades, p. ej. `d (nm)`, `Sg (nm⁻¹)`, `Qg (nm⁻²)`. Al copiar, los índices ocupan una celda. El CSV usa columnas separadas para h, k, l (h, k, i, l con cuatro índices). <!-- 261106Cl 作者の決定 C22 -->
 
 ---
 
@@ -319,7 +321,7 @@ Consulte también el [sistema de coordenadas del detector](../appendix/a1-coordi
 
 ![Compresión dinámica](../../assets/cap-es-auto/FormDiffractionSimulatorDynamicCompression.png)
 
-Una ventana para simular la difracción de una muestra comprimida por choque (compresión dinámica). Suelte un archivo `.txt` separado por tabulaciones con tres columnas (profundidad en µm, tiempo en ns, presión en MBar) para cargar los perfiles de presión de cada tiempo; el eje horizontal del gráfico es la profundidad (µm); el deslizador **Tiempo** (ns) selecciona el perfil que se muestra en el gráfico. Las dos líneas verticales del gráfico (**Frente** / **Atrás**) pueden arrastrarse para fijar el frente y la parte posterior de la compresión. La ventana contiene además el modelo de compresión (**2018 / 2019 model**), la velocidad de la onda de choque **Us** y la de la onda de descarga **Ur** (km/s), la **EOS** (K0, K'0), el **Plano de choque** / **Plano deslizam.**, las distribuciones de rotación de las áreas comprimida y liberada, el coeficiente de absorción másico, el incremento de Ω y **Guardar patrones** (`#.tif`), y se ejecuta con **Simular**. Una anchura de rotación σ de 0 (o un número de divisiones 0 del ángulo de rotación) se trata como una única orientación. Tanto si la ejecución termina bien como si falla, el cristal y su orientación se restauran después. <!-- 261105Cl 監査: FormDiffractionSimulatorDynamicCompression.cs execute / buttonSimulate_Click (fb26838, 4a21154, 8461e90) -->
+Una ventana para simular la difracción de una muestra comprimida por choque (compresión dinámica). Suelte un archivo `.txt` separado por tabulaciones con tres columnas (profundidad en µm, tiempo en ns, presión en MBar) para cargar los perfiles de presión de cada tiempo; el eje horizontal del gráfico es la profundidad (µm); el deslizador **Tiempo** (ns) selecciona el perfil que se muestra en el gráfico. Las dos líneas verticales del gráfico (**Frente** / **Atrás**) pueden arrastrarse para fijar el frente y la parte posterior de la compresión. La ventana contiene además el modelo de compresión (**2018 model** o **2019 model**), la velocidad de la onda de choque **Us** y la de la onda de descarga **Ur** (km/s), la **EOS** (K0, K'0), el **Plano de choque** / **Plano deslizam.**, las distribuciones de rotación de las áreas comprimida y liberada, el coeficiente de absorción másico, el incremento de Ω y **Guardar patrones** (`#.tif`), y se ejecuta con **Simular**. Si la anchura de la distribución de ángulos de rotación σ es 0 o el número de divisiones del ángulo es 0, se calcula un solo ángulo de rotación por eje. Tanto si la ejecución termina bien como si falla, el cristal y su orientación se restauran después. <!-- 261105Cl 監査: FormDiffractionSimulatorDynamicCompression.cs execute / buttonSimulate_Click (fb26838, 4a21154, 8461e90) -->
 
 ---
 

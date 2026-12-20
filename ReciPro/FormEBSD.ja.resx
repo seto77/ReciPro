@@ -215,9 +215,9 @@ PCHIP補間で圧縮し、生成ソースを出力します。</value>
     <value>背景色</value>
   </data>
   <data name="colorControlBackGround.ToolTip" xml:space="preserve">
-    <value>EBSD パターン表示の背景色を設定します。
-「Apply structure factors」がオンのと
-き、弱い菊池線がこの色へ溶け込みます。</value>
+    <value>EBSD パターンの背景色を設定します。
+「構造因子を線の色に反映」がオンのとき、
+反射が弱いほど菊池線の色はこの色に近づきます。</value>
   </data>
   <data name="radioButtonKikuchiThresholdOfStructureFactor.Text" xml:space="preserve">
     <value>構造因子</value>
@@ -229,9 +229,9 @@ PCHIP補間で圧縮し、生成ソースを出力します。</value>
     <value>構造因子を線の色に反映</value>
   </data>
   <data name="checkBoxKikuchiLine_Kinematical.ToolTip" xml:space="preserve">
-    <value>各菊池線の濃さを構造因子(運動学的回折
-強度=単位胞1個が散乱する振幅)で重み付け
-します。強い反射ほど濃く表示されます。</value>
+    <value>菊池線の色を運動学的回折強度の相対値で重み付けします。
+強度は構造因子 F の絶対値の二乗に比例します。
+反射が弱いほど線の色は背景色に近づきます。</value>
   </data>
   <data name="radioButtonKikuchiThresholdOfLength.Text" xml:space="preserve">
     <value>1/dの閾値</value>
@@ -323,9 +323,9 @@ U' (熱散漫散乱、TDS) の側で、両者は独立です。</value>
     <value>深さ範囲</value>
   </data>
   <data name="numericBoxThicknessStart.ToolTip" xml:space="preserve">
-    <value>マスターパターンの深さスライスの最初 (最も浅い) の値 (nm) です。
+    <value>マスターパターンの最も浅いスライスの深さ (nm) です。
 深さは出射方向に測った経路長 (散乱源の深さ ÷ cos χ) です。
-Start、End、Step で深さのスライスを決めます。
+「深さ範囲」と「ステップ」で各スライスの深さを決めます。
 「エネルギー・深さの範囲を MC から自動で決める」がオンの間は
 自動で設定されます。</value>
   </data>
@@ -333,8 +333,8 @@ Start、End、Step で深さのスライスを決めます。
     <value>～</value>
   </data>
   <data name="numericBoxThicknessEnd.ToolTip" xml:space="preserve">
-    <value>マスターパターンの深さスライスの最後 (最も深い) の値 (nm)
-です。Start、End、Step で深さのスライスを決めます。</value>
+    <value>マスターパターンの最も深いスライスの深さ (nm) です。
+「深さ範囲」と「ステップ」で各スライスの深さを決めます。</value>
   </data>
   <data name="buttonStop.Text" xml:space="preserve">
     <value>停止</value>
@@ -443,8 +443,9 @@ Cold-warm / Spectrum / Fire)を選択します。</value>
     <value>ステップ</value>
   </data>
   <data name="numericBoxEnergyStep.ToolTip" xml:space="preserve">
-    <value>後方散乱電子のエネルギースキャンのステップ幅 (keV) で
-す。Start から End へこの増分で下げながら計算します。</value>
+    <value>後方散乱電子のエネルギーの刻み幅 (keV) です。
+「エネルギー範囲」の上限から下限に向かって、
+この幅ずつエネルギーを下げて計算します。</value>
   </data>
   <data name="labelBseDepth.Text" xml:space="preserve">
     <value>深さ (nm)</value>
@@ -1079,9 +1080,9 @@ px を超えると、縦横比を保って縮小します。</value>
 晶帯軸指数など）の色を設定します。</value>
   </data>
   <data name="colorControlBackGround.ToolTip1" xml:space="preserve">
-    <value>EBSD パターン表示の背景色を設定します。
-「Apply structure factors」がオンのと
-き、弱い菊池線がこの色へ溶け込みます。</value>
+    <value>EBSD パターンの背景色を設定します。
+「構造因子を線の色に反映」がオンのとき、
+反射が弱いほど菊池線の色はこの色に近づきます。</value>
   </data>
   <data name="colorControlExcessLine.ToolTip1" xml:space="preserve">
     <value>菊池線の描画色を設定します。</value>

@@ -283,9 +283,9 @@ X선과 중성자에서는 항상 무시합니다
 지정해야 합니다.</value>
   </data>
   <data name="numericBoxNearestNeighbor.ToolTip1" xml:space="preserve">
-    <value>검출 스폿 간에 허용되는 최소 간격(px)입니다.
-이보다 가까운 피크는 병합되어 동일한
-스폿이 이중으로 계수되지 않습니다.</value>
+    <value>검출된 스폿 사이의 최소 거리(px)입니다.
+중복 검출을 막기 위해 거리가 이 값 이하인
+후보는 제외합니다.</value>
   </data>
   <data name="numericBoxNearestNeighbor.ToolTip" xml:space="preserve">
     <value>검출된 스폿 사이의 최소 거리(px)입니다.
@@ -314,9 +314,9 @@ X선과 중성자에서는 항상 무시합니다
     <value>현재 계산을 중지</value>
   </data>
   <data name="dataGridViewSpots.ToolTip" xml:space="preserve">
-    <value>관측 스폿의 목록 표입니다. '직접'을 체크하면
-직접 빔 스폿을 지정하고, 행의 '피팅'을 클릭하면
-해당 피크를 피팅하며, 행을 선택하면 패턴 위에서 강조됩니다</value>
+    <value>관측 스폿 목록입니다. 직접 빔 스폿의 ‘직접’에
+체크하세요. ‘Fit’을 누르면 해당 피크를 피팅하고,
+행을 선택하면 패턴에서 스폿이 강조됩니다.</value>
   </data>
   <data name="numericBoxDiffractedWaves.ToolTip" xml:space="preserve">
     <value>동역학 이론으로 두께와 방향을 정밀화할 때
@@ -325,10 +325,10 @@ X선과 중성자에서는 항상 무시합니다
 계산 시간이 길어집니다.</value>
   </data>
   <data name="numericBoxDiffractedWaves.ToolTip1" xml:space="preserve">
-    <value>동력학적 두께/방향 정밀화에 포함하는
-회절빔(블로흐 파)의 최대 개수입니다.
-많을수록 정밀도가 높아지지만 계산은
-느려집니다(1–2048).</value>
+    <value>동역학 이론으로 두께와 방향을 정밀화할 때
+사용할 회절 빔 수를 지정합니다(1–2048).
+빔 수를 늘리면 정확도가 높아지지만
+계산 시간이 길어집니다.</value>
   </data>
   <data name="numericBoxDonut.ToolTip" xml:space="preserve">
     <value>도넛형 배경 제거에서 각 스폿 주위에
@@ -419,7 +419,7 @@ X선과 중성자에서는 항상 무시합니다
   </data>
   <data name="buttonResetRangeForAllSpots.ToolTip" xml:space="preserve">
     <value>모든 스폿의 피팅 반지름을 현재
-'피팅 범위' 값(px)으로 맞춥니다.</value>
+'피팅 범위 (반지름)' 값(px)으로 맞춥니다.</value>
   </data>
   <data name="radioButtonPixelSizeUnitInverse.ToolTip" xml:space="preserve">
     <value>픽셀 크기 단위: nm⁻¹</value>

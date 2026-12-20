@@ -54,7 +54,7 @@ $U_g$ 與 $U'_g$ 可同時顯示（每勾選一個就會增加一個顯示窗格
 
 ![影像屬性](../../assets/cap-zh-Hant-auto/FormImageSimulator.splitContainer1.groupBoxSimulation.panelModeOptions.panelImageProperties.groupBoxImageProperty.png)
 
-- **Size (W×H)** — 產生影像的像素尺寸（預設 512×512）。
+- **尺寸 (寬×高)** — 產生影像的像素尺寸（預設 512×512）。
 - **Resolution** — 取樣解析度（pm/px）。
 
 ---
@@ -69,7 +69,7 @@ $U_g$ 與 $U'_g$ 可同時顯示（每勾選一個就會增加一個顯示窗格
 
 ## 影像調整（左側）
 
-亮度（Min / Max）、色階及晶胞點陣疊加是在左側的 **Adjust** 與 **Display** 中設定（請參閱[總覽頁面](index.md#display-settings)）。
+亮度（Min / Max）、色階及晶胞點陣疊加是在左側的 **調整** 與 **顯示** 中設定（請參閱[總覽頁面](index.md#display-settings)）。
 
 ---
 

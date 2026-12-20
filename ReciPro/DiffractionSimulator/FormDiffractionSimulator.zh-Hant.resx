@@ -944,16 +944,18 @@ Beam/Top/Right 方向導引箭頭。</value>
 （動力學計算）的相關設定</value>
   </data>
   <data name="numericBoxNumOfBlochWave.ToolTip" xml:space="preserve">
-    <value>設定動力學多重散射計算中所含的
-繞射波（布洛赫波）數量。波數越多
-精度一般越高，但計算速度越慢。個別
-反射的強度可能隨波數增減而升降。</value>
+    <value>設定動力學多重散射計算所用的繞射波（布洛赫波）數目。
+達到上限時，與最後入選的繞射波同順位者也會一併納入，
+因此實際數目可能略多於設定值。
+繞射波越多，精度通常越高，但計算時間也越長。
+個別反射的強度則可能增強，也可能減弱。</value>
   </data>
   <data name="numericBoxNumOfBlochWave.ToolTip1" xml:space="preserve">
-    <value>設定動力學多重散射計算中所含的
-繞射波（布洛赫波）數量。波數越多
-精度一般越高，但計算速度越慢。個別
-反射的強度可能隨波數增減而升降。</value>
+    <value>設定動力學多重散射計算所用的繞射波（布洛赫波）數目。
+達到上限時，與最後入選的繞射波同順位者也會一併納入，
+因此實際數目可能略多於設定值。
+繞射波越多，精度通常越高，但計算時間也越長。
+個別反射的強度則可能增強，也可能減弱。</value>
   </data>
   <data name="numericBoxThickness.ToolTip" xml:space="preserve">
     <value>設定試料的厚度</value>

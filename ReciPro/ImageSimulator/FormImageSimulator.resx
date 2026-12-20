@@ -1265,7 +1265,7 @@ Electron Microscopy) image simulation.</value>
     <value>Number of Bloch waves requested for the Bethe method.
 Larger values slow the calculation and generally improve accuracy; individual values can still rise or fall with the number.
 The default is for a quick look. As a guide for HAADF images (200 kV, 25 mrad probe, 80–200 mrad, zone axis), the error of the image mean is 4 % for Si [001] and 22 % for SrTiO₃ [001] with 80 beams, 2 % and 4 % with 300, and 1 % with 600. Crystals with large unit cells may need 1000 or more.
-For STEM images, only Per direction uses this number; Shared matrix sets its beams from the elastic scattering limit.</value>
+For STEM images, only Per direction uses this number. Shared matrix selects beams using the elastic scattering limit and the number of HOLZ layers.</value>
   </data>
   <data name="&gt;&gt;checkBoxIntensityMax.Parent" xml:space="preserve">
     <value>flowLayoutPanelIntensityRange</value>
@@ -1598,7 +1598,7 @@ Per direction: calculates dynamical diffraction for each incident direction with
     <value>No effective atomic displacement parameters: calculated without thermal vibration (TDS = 0). Dark-field images can be much weaker than in an experiment.</value>
   </data>
   <data name="labelStemStaticLattice.ToolTip" xml:space="preserve">
-    <value>No atom in this crystal has a displacement parameter greater than 0, so the atoms are treated as fixed and there is no thermal diffuse scattering (TDS).
+    <value>No occupied site in this crystal has an effective displacement parameter greater than 0, so the atoms are treated as fixed and there is no thermal diffuse scattering (TDS).
 Dark-field images (LAADF, HAADF) consist mainly of TDS.
 To include it, enter the parameters in the main window: "Atom info." tab, "Atomic displacement (B)" tab. If no values are known, B of about 0.5 Å² can be used as a trial value.</value>
   </data>
@@ -1696,8 +1696,8 @@ Per direction: calculates dynamical diffraction for each incident direction with
     <value>3, 4</value>
   </data>
   <data name="numericBoxThickness.ToolTip" xml:space="preserve">
-    <value>Sample thickness.
-This value is ignored when "Serial image" mode is selected.</value>
+    <value>Sample thickness. This value is ignored only when
+both "Serial image" and "Thickness (nm)" are selected.</value>
   </data>
   <data name="numericBoxNumOfBlochWave.MaximumSize" type="System.Drawing.Size, System.Drawing">
     <value>1000, 28</value>
@@ -3398,7 +3398,7 @@ in serial (through-focus) mode.</value>
   </data>
   <data name="loadTEMParameterToolStripMenuItem.ToolTipText" xml:space="preserve">
     <value>Load simulation conditions from a file saved with
-"Save TEM parameters" (*.rpis). Items that are not in
+"Save TEM parameters..." (*.rpis). Items that are not in
 the file (e.g. from an older version) are set to their defaults.</value>
   </data>
   <data name="numericBoxAccVol.Margin" type="System.Windows.Forms.Padding, System.Windows.Forms">
@@ -9120,13 +9120,13 @@ Each series adds to the calculation time.</value>
   <data name="numericBoxStemElasticLimit.ToolTip" xml:space="preserve">
     <value>Largest elastic scattering angle included in the calculation. Shared matrix only. It is separate from the outer angle of the detector.
 A larger limit includes more diffracted waves, and the calculation needs more time and memory. It plays the part that the number of diffracted waves has in Per direction.
-Auto, at 200 kV with a 25 mrad probe: typically about 75 mrad, or about 100–150 mrad when EDX maps are calculated (the smaller the B values of the atoms, the larger). The actual limit also depends on HOLZ rings and the available memory.
+Auto, at 200 kV with a 25 mrad probe: typically about 75 mrad, or about 100–150 mrad when EDX maps are calculated (usually higher for a smaller minimum B among occupied sites). The actual limit also depends on HOLZ rings and the available memory.
 Elastic scattering beyond this angle is not in the image. Thermal diffuse scattering is calculated over the whole detector.</value>
   </data>
   <data name="checkBoxStemElasticLimitAuto.ToolTip" xml:space="preserve">
     <value>Largest elastic scattering angle included in the calculation. Shared matrix only. It is separate from the outer angle of the detector.
 A larger limit includes more diffracted waves, and the calculation needs more time and memory. It plays the part that the number of diffracted waves has in Per direction.
-Auto, at 200 kV with a 25 mrad probe: typically about 75 mrad, or about 100–150 mrad when EDX maps are calculated (the smaller the B values of the atoms, the larger). The actual limit also depends on HOLZ rings and the available memory.
+Auto, at 200 kV with a 25 mrad probe: typically about 75 mrad, or about 100–150 mrad when EDX maps are calculated (usually higher for a smaller minimum B among occupied sites). The actual limit also depends on HOLZ rings and the available memory.
 Elastic scattering beyond this angle is not in the image. Thermal diffuse scattering is calculated over the whole detector.</value>
   </data>
 </root>

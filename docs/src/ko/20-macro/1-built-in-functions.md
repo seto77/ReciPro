@@ -261,8 +261,8 @@ for i in range(d.SimulateCBED()):
 |---|---|
 | `StructureViewer.Open()` | 결정 구조 뷰어 창을 연다 |
 | `StructureViewer.Close()` | 결정 구조 뷰어 창을 닫는다 |
-| `StructureViewer.SaveImage(filename)` | 메인 뷰의 렌더링 이미지를 PNG 로 저장(픽셀 크기는 창의 **Size (W×H)** 상자). `filename` 을 생략하면 저장 대화 상자를 연다 |
-| `StructureViewer.Export3DModel(filename, maxSizeInMM, fixedScaleInMMperNm, includeAtoms, includeBonds, includePolyhedra, polyhedraAsEdges, polyEdgeDiaInMM, includeCellEdges, cellEdgeDiaInMM, thickenBondsToMM)` | 표시 중인 구조를 3D 모델로 내보낸다(**파일** 메뉴의 **Export 3D model (3MF/STL/GLB)...** 과 동일). 확장자로 형식을 정한다(`.stl` 단색 / `.3mf` 원소별 색 / `.glb` 화면 표시용). GLB는 현재 방위를 유지하고 결합을 굵게 하는 설정은 무시한다. 필수는 `filename` 뿐이며 나머지 기본값은 대화 상자와 동일(최장변 80 mm·단위 격자 테두리 ⌀2.4 mm·결합 지름 ⌀1.2 mm). `fixedScaleInMMperNm` > 0 을 주면 여러 모형을 같은 축척으로 만들 수 있다. `filename` 은 `.stl`, `.3mf` 또는 `.glb`로 끝나야 한다(대화 상자는 열리지 않음). 삼각형 수와 출력 크기를 담은 정보 문자열을 반환한다 |
+| `StructureViewer.SaveImage(filename)` | 메인 뷰의 렌더링 이미지를 PNG 로 저장(픽셀 크기는 창의 **크기 (W×H)** 상자). `filename` 을 생략하면 저장 대화 상자를 연다 |
+| `StructureViewer.Export3DModel(filename, maxSizeInMM, fixedScaleInMMperNm, includeAtoms, includeBonds, includePolyhedra, polyhedraAsEdges, polyEdgeDiaInMM, includeCellEdges, cellEdgeDiaInMM, thickenBondsToMM)` | 표시 중인 구조를 3D 모델로 내보낸다(**파일** 메뉴의 **Export 3D model (3MF/STL/GLB)...** 과 동일). 확장자로 형식을 정한다(`.stl` 단색 / `.3mf` 원소별 색 / `.glb` 화면 표시용). GLB는 현재 방위를 유지하고 결합을 굵게 하는 설정은 무시한다. 필수는 `filename` 뿐입니다. `maxSizeInMM=80, cellEdgeDiaInMM=2.4, polyEdgeDiaInMM=2.0, thickenBondsToMM=1.2`. 매크로는 인쇄 기본값을 사용합니다. GLB 대화 상자와 같게 하려면 다음을 지정하세요 `cellEdgeDiaInMM=0.6, polyEdgeDiaInMM=0.6`. `fixedScaleInMMperNm` > 0 을 주면 여러 모형을 같은 축척으로 만들 수 있다. `filename` 은 `.stl`, `.3mf` 또는 `.glb`로 끝나야 한다(대화 상자는 열리지 않음). 삼각형 수와 출력 크기를 담은 정보 문자열을 반환한다 |
 
 ```python
 ReciPro.StructureViewer.Export3DModel('D:/print/NaCl_60mm.stl', maxSizeInMM=60)
@@ -316,7 +316,7 @@ ReciPro.StructureViewer.Export3DModel('D:/print/NaCl_edges.stl', maxSizeInMM=60,
 | `#.ImageWidth` / `#.ImageHeight` | 이미지 크기 (pixel) |
 | `#.ImageSize(width, height)` | 이미지 크기 설정 (pixel) |
 | `#.ImageResolution` | 이미지 해상도 (nm/pixel) |
-| `STEM.AngularResolution` | 수렴빔의 각도 해상도 (mrad) |
+| `STEM.AngularResolution` | 수렴빔의 각도 해상도 (mrad). 0보다 크고 `STEM.ConvergenceAngle`보다 작은 값을 지정합니다. |
 | `STEM.SliceThickness` | TDS 계산을 위한 슬라이스 두께 (nm). 입사 방향별에서만 사용 |
 | `STEM.Method` | 계산 방법: `"auto"`(기본값. 쓸 수 있으면 `"shared_matrix"`, 아니면 `"per_direction"`), `"shared_matrix"`(행렬 공유) 또는 `"per_direction"`(입사 방향별). [계산 방법](../9-hrtem-stem-simulator/2-stem-simulation.md#calculation-methods) 참조. 먼저 설정한다: 그 방법이 쓸 수 없는 `TdsKernel`과 `HolzBothSides`를 기본값으로 되돌린다(`"auto"`에서는 항상) |
 | `STEM.HolzLayers` | 행렬 공유: 0차 라우에 영역의 양쪽에 각각 넣는 고차 라우에 영역의 층 수(0–8). −1(기본값)은 자동 |
@@ -350,7 +350,7 @@ ReciPro.StructureViewer.Export3DModel('D:/print/NaCl_edges.stl', maxSizeInMM=60,
 | `STEM.DisplayBoth()` | 탄성 성분과 TDS 성분을 모두 표시 |
 | `STEM.DisplayElastic()` | 탄성 성분만 표시 |
 | `STEM.DisplayTDS()` | TDS (비탄성) 성분만 표시 |
-| `STEM.EdxEnabled` | STEM 계산에서 EDX 맵도 계산할지 (조회·설정) |
+| `STEM.EdxEnabled` | 내각 껍질별로 생성된 빈자리 수의 EDX 맵을 계산합니다. 특성 X선 광자 수 맵도 계산하려면 STEM 창에서 **선 계열 (Kα, Lα…)**을 선택합니다. |
 | `STEM.GetImageValues(thicknessIndex, defocusIndex)` | 마지막 계산에서 표시 중인 STEM 신호(Both, Elastic, TDS 또는 선택한 EDX 맵)의 표시용 정규화와 흐림 적용 전 원시 값을 행 순서대로 1차원 `double[]` 배열로 반환(원소 수는 폭 × 높이, 맨 위가 0행). Both, Elastic, TDS는 검출기에 도달하는 입사 전자의 비율. `thicknessIndex`와 `defocusIndex`(0부터)는 연속 이미지의 순서를 따르며, 단일 이미지에서는 생략 |
 | `STEM.BasisSummary()` | 마지막 STEM 계산(`STEM.GetImageValues`가 읽는 상)에 사용한 빔 기저의 요약을 반환: 빔 수(및 요청한 수), 정대축과 입사빔으로부터의 어긋남 각, 라우에 영역 층 l별 빔 수와 면내 범위, 중심이 검출기 고리 안에 들어가는 탄성 빔 수, 검출기 안의 가장 낮은 HOLZ 고리와 그 띠의 빔 중 기저에 들어 있는 수, 사용한 옵션. 행렬 공유에서는 입사 방향의 수, 푼 행렬의 개수와 차원, 탄성 산란각 상한, 넣은 라우에 영역, 1차 라우에 영역의 고리, TDS 커널 |
 | `HRTEM.GetImageValues(thicknessIndex, defocusIndex)` | 마지막 HRTEM 상의 원시 값을 행 순서대로 1차원 `double[]` 배열로 반환합니다(원소 수는 폭 × 높이, 맨 위가 0행). 표시용 정규화와 흐림 전의 값이며, 입사 빔을 1로 한 강도입니다. `thicknessIndex`와 `defocusIndex` (0부터)는 연속 상의 순서이며, 단일 상에서는 생략합니다. 상 시뮬레이터에서 마지막으로 계산을 마친 HRTEM 상이며, 마지막 계산이 HRTEM이 아니거나 끝나지 않았으면 실패합니다 |
@@ -362,7 +362,7 @@ ReciPro.StructureViewer.Export3DModel('D:/print/NaCl_edges.stl', maxSizeInMM=60,
 |---------------------|-------------|
 | `#.SaveImageAsPng(filename)` | PNG로 저장 (filename을 생략하면 대화 상자 표시) |
 | `#.SaveImageAsTif(filename)` | TIFF로 저장 (filename을 생략하면 대화 상자 표시) |
-| `#.SaveImageAsEmf(filename)` | EMF 메타파일로 저장, filename이 `.svg` / `.pdf`로 끝나면 SVG / PDF로 저장 (filename을 생략하면 대화 상자 표시) |
+| `#.SaveImageAsEmf(filename)` | 파일 이름을 지정하면 EMF로 저장합니다. 끝에 `.emf`가 없으면 `.svg`나 `.pdf` 뒤에도 `.emf`를 붙입니다. 파일 이름을 생략하면 대화 상자에서 EMF, SVG, PDF를 선택할 수 있습니다. |
 | `#.SaveIndividually` | 연속 모드에서 각 이미지를 개별적으로 저장 (true/false) |
 | `#.OverprintSymbols` | 저장된 이미지에 단위 격자 / 레이블 / 축척 막대를 겹쳐 인쇄 (true/false) |
 

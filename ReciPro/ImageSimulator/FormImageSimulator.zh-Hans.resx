@@ -71,7 +71,7 @@
     <value>谱线系 (Kα, Lα…)</value>
   </data>
   <data name="checkBoxEdxLineSeries.ToolTip" xml:space="preserve">
-    <value>同时计算特征 X 射线谱线系 Kα、Kβ、Lα、Lβ、Mα 的图&#xD;&#xA;（每个入射电子产生的 X 射线光子数，探测之前）。&#xD;&#xA;每个谱线系由各支壳层的电离图结合荧光产额、&#xD;&#xA;Coster–Kronig 与辐射级联以及谱线分支比 (xraylib 4.2.1) 组成。&#xD;&#xA;不含俄歇级联（Mα 约偏低 5 %）。&#xD;&#xA;每个谱线系增加一次电离计算。</value>
+    <value>同时计算特征 X 射线谱线系 Kα、Kβ、Lα、Lβ 和 Mα 的分布图&#xD;&#xA;（每个入射电子产生的 X 射线光子数，探测之前）。&#xD;&#xA;计算各谱线系的分布图时，在亚壳层电离分布图的基础上计入荧光产额、&#xD;&#xA;Coster–Kronig 级联、辐射级联和谱线分支比（xraylib 4.2.1）。&#xD;&#xA;未计入俄歇级联，因此 Mα 强度偏低约 5%。&#xD;&#xA;计算的谱线系越多，耗时越长。</value>
   </data>
   <data name="comboBoxEdxDetectorWindow.Items" xml:space="preserve">
     <value>无窗</value>
@@ -83,9 +83,10 @@
     <value>铍窗, 7.6 µm</value>
   </data>
   <data name="comboBoxEdxDetectorWindow.ToolTip" xml:space="preserve">
-    <value>EDX 探测器的窗口、死层与耗尽层厚度模型。其透过率强烈
-依赖光子能量，因此会改变元素分布图之间的比值（但绝不会
-改变单幅图内的分布）。为将来的实现预留的项目。</value>
+    <value>EDX 探测器的窗口、接触层或死层，以及灵敏层厚度。
+透过率随光子能量显著变化，因此会改变不同元素分布图
+之间的强度比，但不改变单幅图内的相对强度分布。
+此选项预留，尚未启用。</value>
   </data>
   <data name="groupBox1.Text" xml:space="preserve">
     <value>环形探测器</value>
@@ -374,8 +375,8 @@
     <value>加载 TEM 参数...</value>
   </data>
   <data name="loadTEMParameterToolStripMenuItem.ToolTipText" xml:space="preserve">
-    <value>从用「保存 TEM 参数」保存的文件 (*.rpis) 读取模拟条件。
-文件中没有的项目（例如旧版本的文件）将设为默认值。</value>
+    <value>读取用“保存 TEM 参数...”生成的文件 (*.rpis)，载入模拟条件。
+文件中缺少的项目（如旧版本未包含的项目）将采用默认值。</value>
   </data>
   <data name="saveTEMParametersToolStripMenuItem.Text" xml:space="preserve">
     <value>保存 TEM 参数...</value>
@@ -443,13 +444,13 @@
     <value>比例尺的颜色</value>
   </data>
   <data name="colorControlScale.ToolTip1" xml:space="preserve">
-    <value>刻度条的颜色</value>
+    <value>比例尺的颜色</value>
   </data>
   <data name="numericBoxScaleLength.ToolTip" xml:space="preserve">
     <value>比例尺的长度（nm）</value>
   </data>
   <data name="numericBoxScaleLength.ToolTip1" xml:space="preserve">
-    <value>刻度条的长度（nm）</value>
+    <value>比例尺的长度（nm）</value>
   </data>
   <data name="checkBoxShowScale.ToolTip" xml:space="preserve">
     <value>在模拟图像上显示或隐藏比例尺；
@@ -530,34 +531,42 @@
     <value>模拟图像的分辨率（pm/像素）</value>
   </data>
   <data name="numericBoxNumOfBlochWave.ToolTip" xml:space="preserve">
-    <value>贝特法所请求的布洛赫波数目。
-数值越大，计算越慢，精度一般越高；个别数值可能随数目增减而升降。
-默认值用于快速查看。HAADF 像的参考（200 kV、会聚半角 25 mrad、80～200 mrad、晶带轴）：像平均值的误差在 80 个束时为 Si [001] 4 %、SrTiO₃ [001] 22 %，300 个束时为 2 % 和 4 %，600 个束时均为 1 %。晶胞较大的晶体可能需要 1000 个以上。
-对于 STEM 像，只有“逐入射方向”使用此数目；“共享矩阵”的衍射束由弹性散射角上限决定。</value>
+    <value>贝特法中指定的布洛赫波数量。束数越多，计算越慢，精度通常越高，
+但单个强度值可能随束数增加而上下波动。默认值适合快速预览。
+以沿晶带轴入射的 HAADF 像为例（200 kV，会聚半角 25 mrad，探测角 80–200 mrad），
+取 80 束时，Si [001] 和 SrTiO₃ [001] 的图像平均强度误差分别为 4% 和 22%，
+取 300 束时分别为 2% 和 4%，取 600 束时均为 1%。大晶胞可能需要 1000 束或更多。
+计算 STEM 像时，只有“逐入射方向”使用此值。“共享矩阵”根据“弹性散射角上限”
+和“HOLZ 层数”选取衍射束。</value>
   </data>
   <data name="numericBoxNumOfBlochWave.ToolTip1" xml:space="preserve">
-    <value>贝特法所请求的布洛赫波数目。
-数值越大，计算越慢，精度一般越高；个别数值可能随数目增减而升降。
-默认值用于快速查看。HAADF 像的参考（200 kV、会聚半角 25 mrad、80～200 mrad、晶带轴）：像平均值的误差在 80 个束时为 Si [001] 4 %、SrTiO₃ [001] 22 %，300 个束时为 2 % 和 4 %，600 个束时均为 1 %。晶胞较大的晶体可能需要 1000 个以上。
-对于 STEM 像，只有“逐入射方向”使用此数目；“共享矩阵”的衍射束由弹性散射角上限决定。</value>
+    <value>贝特法中指定的布洛赫波数量。束数越多，计算越慢，精度通常越高，
+但单个强度值可能随束数增加而上下波动。默认值适合快速预览。
+以沿晶带轴入射的 HAADF 像为例（200 kV，会聚半角 25 mrad，探测角 80–200 mrad），
+取 80 束时，Si [001] 和 SrTiO₃ [001] 的图像平均强度误差分别为 4% 和 22%，
+取 300 束时分别为 2% 和 4%，取 600 束时均为 1%。大晶胞可能需要 1000 束或更多。
+计算 STEM 像时，只有“逐入射方向”使用此值。“共享矩阵”根据“弹性散射角上限”
+和“HOLZ 层数”选取衍射束。</value>
   </data>
   <data name="numericBoxSTEM_DetectorOuterAngle.ToolTip" xml:space="preserve">
-    <value>环形 STEM 探测器的外收集半角（mrad）；
-大于此角度的信号将被排除。
-仅适用于 STEM 参考像 (ADF / 弹性 / TDS)，不用于 STEM-EDX 分布图。</value>
+    <value>环形 STEM 探测器的外侧收集半角（mrad）。
+不计入散射角大于或等于该值的信号。
+仅用于 STEM 参考像（ADF / 弹性 / TDS），不用于 STEM-EDX 分布图。</value>
   </data>
   <data name="numericBoxSTEM_DetectorOuterAngle.ToolTip1" xml:space="preserve">
-    <value>环形 STEM 探测器的外收集半角（mrad）；
-大于此角度的信号将被排除。
-仅适用于 STEM 参考像 (ADF / 弹性 / TDS)，不用于 STEM-EDX 分布图。</value>
+    <value>环形 STEM 探测器的外侧收集半角（mrad）。
+不计入散射角大于或等于该值的信号。
+仅用于 STEM 参考像（ADF / 弹性 / TDS），不用于 STEM-EDX 分布图。</value>
   </data>
   <data name="numericBoxSTEM_EffectiveSourceSize.ToolTip" xml:space="preserve">
-    <value>有效电子源尺寸：试样上高斯光源像的半高全宽 (FWHM)，
-单位 pm。数值越大，STEM 探针越模糊，图像细部越少。</value>
+    <value>有效电子源尺寸（pm），用样品面上电子源像的
+高斯强度分布的半高全宽（FWHM）表示。
+数值越大，STEM 探针越模糊，图像细节越少。</value>
   </data>
   <data name="numericBoxSTEM_EffectiveSourceSize.ToolTip1" xml:space="preserve">
-    <value>有效电子源尺寸：试样上高斯光源像的半高全宽 (FWHM)，
-单位 pm。数值越大，STEM 探针越模糊，图像细部越少。</value>
+    <value>有效电子源尺寸（pm），用样品面上电子源像的
+高斯强度分布的半高全宽（FWHM）表示。
+数值越大，STEM 探针越模糊，图像细节越少。</value>
   </data>
   <data name="numericBoxSTEM_ConvergenceAngle.ToolTip" xml:space="preserve">
     <value>STEM 入射探针的会聚半角（mrad）；数值越大，
@@ -568,14 +577,14 @@
 探针越细，并改变衍射衬度。</value>
   </data>
   <data name="numericBoxSTEM_DetectorInnerAngle.ToolTip" xml:space="preserve">
-    <value>环形 STEM 探测器的内收集半角（mrad）；
-小于此角度的信号将被排除。
-仅适用于 STEM 参考像 (ADF / 弹性 / TDS)，不用于 STEM-EDX 分布图。</value>
+    <value>环形 STEM 探测器的内侧收集半角（mrad）。
+不计入散射角小于该值的信号。
+仅用于 STEM 参考像（ADF / 弹性 / TDS），不用于 STEM-EDX 分布图。</value>
   </data>
   <data name="numericBoxSTEM_DetectorInnerAngle.ToolTip1" xml:space="preserve">
-    <value>环形 STEM 探测器的内收集半角（mrad）；
-小于此角度的信号将被排除。
-仅适用于 STEM 参考像 (ADF / 弹性 / TDS)，不用于 STEM-EDX 分布图。</value>
+    <value>环形 STEM 探测器的内侧收集半角（mrad）。
+不计入散射角小于该值的信号。
+仅用于 STEM 参考像（ADF / 弹性 / TDS），不用于 STEM-EDX 分布图。</value>
   </data>
   <data name="numericBoxObjAperRadius.ToolTip" xml:space="preserve">
     <value>物镜光阑半角（mrad）。光阑越小，越能切除
@@ -588,14 +597,14 @@
 细部变得平滑。</value>
   </data>
   <data name="numericBoxDeltaV.ToolTip" xml:space="preserve">
-    <value>ΔV：电子束能量展宽的半高全宽
-（FWHM），单位 eV；它与色差系数 Cc 一起
-决定色差引起的焦点扩展（图像模糊）。</value>
+    <value>ΔV 为电子束能量分布的半高全宽（FWHM），
+单位为 eV。它与色差系数 Cc 共同决定
+色差引起的焦距展宽（图像模糊）。</value>
   </data>
   <data name="numericBoxDeltaV.ToolTip1" xml:space="preserve">
-    <value>ΔV：电子束能量展宽的半高全宽
-（FWHM），单位 eV；它与色差系数 Cc 一起
-决定色差焦散（图像模糊）。</value>
+    <value>ΔV 为电子束能量分布的半高全宽（FWHM），
+单位为 eV。它与色差系数 Cc 共同决定
+色差引起的焦距展宽（图像模糊）。</value>
   </data>
   <data name="numericBoxCc.ToolTip" xml:space="preserve">
     <value>物镜的色差系数 Cc（mm）；数值越大，
@@ -674,12 +683,12 @@ microscopy，高分辨率透射电子显微术）：针对所选
 效应。</value>
   </data>
   <data name="numericBoxThickness.ToolTip" xml:space="preserve">
-    <value>样品厚度。
-当选择“连续图像”模式时，此值将被忽略。</value>
+    <value>样品厚度。仅在“序列图像”模式下
+勾选“厚度 (nm)”时才忽略此值。</value>
   </data>
   <data name="numericBoxThickness.ToolTip1" xml:space="preserve">
-    <value>样品厚度。
-当选择“序列图像”模式时，此值将被忽略。</value>
+    <value>样品厚度。仅在“序列图像”模式下
+勾选“厚度 (nm)”时才忽略此值。</value>
   </data>
   <data name="checkBoxRealTimeSimulation.ToolTip" xml:space="preserve">
     <value>勾选后，将随晶体的旋转
@@ -919,7 +928,7 @@ code（高速 C++/Eigen 原生代码）或 Managed code
     <value>计算 EDX 分布图</value>
   </data>
   <data name="checkBoxCalculateEdx.ToolTip" xml:space="preserve">
-    <value>计算该晶体在此加速电压下可计算的所有特征 X 射线通道（元素 × 壳层）的&#xD;&#xA;STEM-EDX 分布图（列表显示在下方）。&#xD;&#xA;STEM 参考像 (ADF / 弹性 / TDS) 始终会计算；&#xD;&#xA;每个 EDX 通道会在其后额外增加一次电离计算。</value>
+    <value>同时计算当前晶体在此加速电压下所有可用的特征 X 射线通道&#xD;&#xA;（元素 × 壳层）的 STEM-EDX 分布图。各通道列在下方。&#xD;&#xA;程序始终在同一次计算中生成 STEM 像（ADF / 弹性 / TDS）。通道越多，计算时间越长。&#xD;&#xA;EDX 强度对高角散射波很敏感。使用“共享矩阵”且“弹性散射角上限”设为“自动”时，&#xD;&#xA;占有率非零的原子位点中，B 的最小值越小，上限通常越高。&#xD;&#xA;请检查是否漏填 B 值。若 B = 0，即使上限很高，EDX 强度也收敛得很慢。</value>
   </data>
   <data name="checkBoxEdxCommonScale.Text" xml:space="preserve">
     <value>EDX 共用</value>
@@ -955,7 +964,7 @@ code（高速 C++/Eigen 原生代码）或 Managed code
     <value>右键拖出一个矩形框 : 放大到所选区域</value>
   </data>
   <data name="shortcutHint05ToolStripMenuItem.Text" xml:space="preserve">
-    <value>右键单击 / 右键双击 : 缩小 （×1/1.2，双击按两次计）</value>
+    <value>右键单击 / 右键双击：缩小（×1/1.2，双击缩小两次）</value>
   </data>
   <data name="shortcutHint06ToolStripMenuItem.Text" xml:space="preserve">
     <value>Ctrl + 右键拖出一个矩形框 : 选择一个矩形区域</value>
@@ -976,16 +985,20 @@ code（高速 C++/Eigen 原生代码）或 Managed code
     <value>自动</value>
   </data>
   <data name="labelStemHolzLayers.ToolTip" xml:space="preserve">
-    <value>在零阶劳厄带两侧各计入的高阶劳厄带（HOLZ）层数。仅用于“共享矩阵”。
-自动：估算的第一阶劳厄带环的热衰减较弱时计入到第一阶劳厄带，否则不计入。无法计入该带时使用投影势。
-0：投影势，最快。在 B = 0.5 Å² 的测试中，与 1 相比，明场到低角像的差约在 1 % 以内，高角像（80～250 mrad）偏高 0～5 %。
-1：到第一阶劳厄带，需要数倍时间。2 以上：用于检查。</value>
+    <value>零阶劳厄带两侧各计入的高阶劳厄带（HOLZ）层数。仅用于“共享矩阵”。
+自动：估算各阶劳厄带的散射强度和热衰减，计入至预计会影响图像的最高阶。
+若没有这样的劳厄带，或计算规模过大，则选 0 层。
+0：采用投影势，计算最快。在 B = 0.5 Å² 的测试中，与 1 层相比，明场到低角像的
+平均强度相差约 1% 或更少，80–250 mrad 的高角像（这些测试中仅含 TDS 信号）偏高 0–5%。
+1：计入至第一阶劳厄带，耗时为 0 层的数倍。2 层及以上主要用于检查收敛性。</value>
   </data>
   <data name="comboBoxStemHolzLayers.ToolTip" xml:space="preserve">
-    <value>在零阶劳厄带两侧各计入的高阶劳厄带（HOLZ）层数。仅用于“共享矩阵”。
-自动：估算的第一阶劳厄带环的热衰减较弱时计入到第一阶劳厄带，否则不计入。无法计入该带时使用投影势。
-0：投影势，最快。在 B = 0.5 Å² 的测试中，与 1 相比，明场到低角像的差约在 1 % 以内，高角像（80～250 mrad）偏高 0～5 %。
-1：到第一阶劳厄带，需要数倍时间。2 以上：用于检查。</value>
+    <value>零阶劳厄带两侧各计入的高阶劳厄带（HOLZ）层数。仅用于“共享矩阵”。
+自动：估算各阶劳厄带的散射强度和热衰减，计入至预计会影响图像的最高阶。
+若没有这样的劳厄带，或计算规模过大，则选 0 层。
+0：采用投影势，计算最快。在 B = 0.5 Å² 的测试中，与 1 层相比，明场到低角像的
+平均强度相差约 1% 或更少，80–250 mrad 的高角像（这些测试中仅含 TDS 信号）偏高 0–5%。
+1：计入至第一阶劳厄带，耗时为 0 层的数倍。2 层及以上主要用于检查收敛性。</value>
   </data>
   <data name="comboBoxStemMethod.Items" xml:space="preserve">
     <value>自动</value>
@@ -997,30 +1010,45 @@ code（高速 C++/Eigen 原生代码）或 Managed code
     <value>逐入射方向</value>
   </data>
   <data name="labelStemMethod.ToolTip" xml:space="preserve">
-    <value>STEM 像的计算方法。
-自动：能使用“共享矩阵”时（入射束沿低指数晶带轴、原子位移参数为各向同性）使用它，否则使用“逐入射方向”。下面一行显示当前条件下将使用哪种方法。
-共享矩阵：横向波矢相差一个倒易点阵矢量的入射波用同一个矩阵一起求解，因此入射方向之间不做插值。计入哪些衍射束由弹性散射角上限决定。
-逐入射方向：对每个入射方向用上面设定的衍射波数求解一个矩阵，并对成像所需的振幅进行插值。用于倾斜入射、各向异性原子位移参数和 STEM-EDX，或与以前的版本比较。</value>
+    <value>STEM 像和 EDX 分布图的计算方法。
+自动：满足沿低指数晶带轴入射、原子位移参数各向同性、内存充足等条件时，
+选用“共享矩阵”，否则选用“逐入射方向”。下方一行显示当前条件下将采用的方法。
+共享矩阵：用同一矩阵求解横向波矢相差一个倒格矢的入射波，无需在入射方向之间插值。
+“HOLZ 层数”和“弹性散射角上限”共同决定计入哪些衍射束。
+逐入射方向：按上方“衍射波”中设置的束数，分别计算各入射方向的动力学衍射，
+再插值得到成像所需的振幅。倾斜入射或原子位移参数为各向异性时可用此法，
+也可用于与早期版本的结果比较。</value>
   </data>
   <data name="comboBoxStemMethod.ToolTip" xml:space="preserve">
-    <value>STEM 像的计算方法。
-自动：能使用“共享矩阵”时（入射束沿低指数晶带轴、原子位移参数为各向同性）使用它，否则使用“逐入射方向”。下面一行显示当前条件下将使用哪种方法。
-共享矩阵：横向波矢相差一个倒易点阵矢量的入射波用同一个矩阵一起求解，因此入射方向之间不做插值。计入哪些衍射束由弹性散射角上限决定。
-逐入射方向：对每个入射方向用上面设定的衍射波数求解一个矩阵，并对成像所需的振幅进行插值。用于倾斜入射、各向异性原子位移参数和 STEM-EDX，或与以前的版本比较。</value>
+    <value>STEM 像和 EDX 分布图的计算方法。
+自动：满足沿低指数晶带轴入射、原子位移参数各向同性、内存充足等条件时，
+选用“共享矩阵”，否则选用“逐入射方向”。下方一行显示当前条件下将采用的方法。
+共享矩阵：用同一矩阵求解横向波矢相差一个倒格矢的入射波，无需在入射方向之间插值。
+“HOLZ 层数”和“弹性散射角上限”共同决定计入哪些衍射束。
+逐入射方向：按上方“衍射波”中设置的束数，分别计算各入射方向的动力学衍射，
+再插值得到成像所需的振幅。倾斜入射或原子位移参数为各向异性时可用此法，
+也可用于与早期版本的结果比较。</value>
   </data>
   <data name="labelStemStaticLattice.Text" xml:space="preserve">
     <value>没有有效的原子位移参数，按无热振动计算（TDS = 0）。暗场像可能比实验弱得多。</value>
   </data>
   <data name="labelStemStaticLattice.ToolTip" xml:space="preserve">
-    <value>该晶体所有原子的位移参数均为 0，计算时视原子为静止，因此没有热漫散射（TDS）。
+    <value>该晶体中，占位率非零的原子位点均无大于 0 的有效位移参数。
+计算时将原子视为静止，因此没有热漫散射（TDS）。
 暗场像（LAADF、HAADF）的强度主要来自 TDS。
-要计入 TDS，请在主窗口的“原子信息”选项卡的“原子位移 (B)”选项卡中输入参数。若没有已知数值，可先用约 0.5 Å² 的 B 试算。</value>
+要计入 TDS，请在主窗口的“原子信息”选项卡中打开
+“原子位移 (B)”选项卡，输入位移参数。
+若数值未知，可先用 B ≈ 0.5 Å² 试算。</value>
   </data>
   <data name="labelStemForecast.ToolTip" xml:space="preserve">
-    <value>STEM 像的计算方法。
-自动：能使用“共享矩阵”时（入射束沿低指数晶带轴、原子位移参数为各向同性）使用它，否则使用“逐入射方向”。下面一行显示当前条件下将使用哪种方法。
-共享矩阵：横向波矢相差一个倒易点阵矢量的入射波用同一个矩阵一起求解，因此入射方向之间不做插值。计入哪些衍射束由弹性散射角上限决定。
-逐入射方向：对每个入射方向用上面设定的衍射波数求解一个矩阵，并对成像所需的振幅进行插值。用于倾斜入射、各向异性原子位移参数和 STEM-EDX，或与以前的版本比较。</value>
+    <value>STEM 像和 EDX 分布图的计算方法。
+自动：满足沿低指数晶带轴入射、原子位移参数各向同性、内存充足等条件时，
+选用“共享矩阵”，否则选用“逐入射方向”。下方一行显示当前条件下将采用的方法。
+共享矩阵：用同一矩阵求解横向波矢相差一个倒格矢的入射波，无需在入射方向之间插值。
+“HOLZ 层数”和“弹性散射角上限”共同决定计入哪些衍射束。
+逐入射方向：按上方“衍射波”中设置的束数，分别计算各入射方向的动力学衍射，
+再插值得到成像所需的振幅。倾斜入射或原子位移参数为各向异性时可用此法，
+也可用于与早期版本的结果比较。</value>
   </data>
   <data name="numericBoxStemElasticLimit.HeaderText" xml:space="preserve">
     <value>弹性散射角上限</value>
@@ -1029,21 +1057,27 @@ code（高速 C++/Eigen 原生代码）或 Managed code
     <value>自动</value>
   </data>
   <data name="numericBoxStemElasticLimit.ToolTip" xml:space="preserve">
-    <value>计算中计入的弹性散射角上限。仅用于“共享矩阵”。与探测器的外角是不同的设定。
-其作用相当于“逐入射方向”中的衍射波数：角度越大，每个矩阵包含的束越多。矩阵的维数按角度的平方增加，计算时间和内存也随之增加。
-自动：200 kV、会聚半角 25 mrad 时约为 75 mrad（横向波数不小于 30 nm⁻¹，且至少超出会聚圆边缘 20 nm⁻¹）；需要计入 HOLZ 环时会更大。
-超出该角度的弹性散射不在像中。热漫散射在整个探测器范围内计算。</value>
+    <value>计算中计入的最大弹性散射角。仅用于“共享矩阵”，与探测器外角分别设置。
+上限越高，计入的衍射束越多，计算时间越长，占用的内存也越多。
+这一设置的作用相当于“逐入射方向”中的衍射束数。
+自动：200 kV、会聚半角 25 mrad 时，上限通常约为 75 mrad，同时计算 EDX 分布图时
+约为 100–150 mrad（原子的 B 值越小，上限越高）。实际值还取决于 HOLZ 环和可用内存。
+超出上限的弹性散射不计入图像。热漫散射在整个探测器范围内计算。</value>
   </data>
   <data name="checkBoxStemElasticLimitAuto.ToolTip" xml:space="preserve">
-    <value>计算中计入的弹性散射角上限。仅用于“共享矩阵”。与探测器的外角是不同的设定。
-其作用相当于“逐入射方向”中的衍射波数：角度越大，每个矩阵包含的束越多。矩阵的维数按角度的平方增加，计算时间和内存也随之增加。
-自动：200 kV、会聚半角 25 mrad 时约为 75 mrad（横向波数不小于 30 nm⁻¹，且至少超出会聚圆边缘 20 nm⁻¹）；需要计入 HOLZ 环时会更大。
-超出该角度的弹性散射不在像中。热漫散射在整个探测器范围内计算。</value>
+    <value>计算中计入的最大弹性散射角。仅用于“共享矩阵”，与探测器外角分别设置。
+上限越高，计入的衍射束越多，计算时间越长，占用的内存也越多。
+这一设置的作用相当于“逐入射方向”中的衍射束数。
+自动：200 kV、会聚半角 25 mrad 时，上限通常约为 75 mrad，同时计算 EDX 分布图时
+约为 100–150 mrad（原子的 B 值越小，上限越高）。实际值还取决于 HOLZ 环和可用内存。
+超出上限的弹性散射不计入图像。热漫散射在整个探测器范围内计算。</value>
   </data>
   <data name="numericBoxStemElasticLimit.ToolTip1" xml:space="preserve">
-    <value>计算中计入的弹性散射角上限。仅用于“共享矩阵”。与探测器的外角是不同的设定。
-其作用相当于“逐入射方向”中的衍射波数：角度越大，每个矩阵包含的束越多。矩阵的维数按角度的平方增加，计算时间和内存也随之增加。
-自动：200 kV、会聚半角 25 mrad 时约为 75 mrad（横向波数不小于 30 nm⁻¹，且至少超出会聚圆边缘 20 nm⁻¹）；需要计入 HOLZ 环时会更大。
-超出该角度的弹性散射不在像中。热漫散射在整个探测器范围内计算。</value>
+    <value>计算中计入的最大弹性散射角。仅用于“共享矩阵”，与探测器外角分别设置。
+上限越高，计入的衍射束越多，计算时间越长，占用的内存也越多。
+这一设置的作用相当于“逐入射方向”中的衍射束数。
+自动：200 kV、会聚半角 25 mrad 时，上限通常约为 75 mrad，同时计算 EDX 分布图时
+约为 100–150 mrad（原子的 B 值越小，上限越高）。实际值还取决于 HOLZ 环和可用内存。
+超出上限的弹性散射不计入图像。热漫散射在整个探测器范围内计算。</value>
   </data>
 </root>

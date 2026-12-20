@@ -940,16 +940,24 @@ le cône plus finement mais prend plus de temps.</value>
 par ondes de Bloch (dynamique)</value>
   </data>
   <data name="numericBoxNumOfBlochWave.ToolTip" xml:space="preserve">
-    <value>Nombre de faisceaux diffractés (ondes de Bloch) inclus dans
-le calcul dynamique de diffusion multiple. Davantage
-d'ondes améliore en général la précision mais ralentit le calcul.
-L'intensité d'une réflexion donnée peut augmenter ou diminuer selon ce nombre.</value>
+    <value>Nombre de faisceaux diffractés (ondes de Bloch) à inclure
+dans le calcul dynamique de diffusion multiple.
+Tous les faisceaux de même priorité que le dernier faisceau
+retenu sont inclus. Leur nombre peut donc dépasser légèrement
+la valeur demandée.
+Augmenter le nombre d’ondes améliore en général la précision
+mais allonge le calcul. L’intensité d’une réflexion donnée
+peut alors augmenter ou diminuer.</value>
   </data>
   <data name="numericBoxNumOfBlochWave.ToolTip1" xml:space="preserve">
-    <value>Nombre de faisceaux diffractés (ondes de Bloch) inclus dans
-le calcul dynamique de diffusion multiple. Davantage
-d'ondes améliore en général la précision mais ralentit le calcul.
-L'intensité d'une réflexion donnée peut augmenter ou diminuer selon ce nombre.</value>
+    <value>Nombre de faisceaux diffractés (ondes de Bloch) à inclure
+dans le calcul dynamique de diffusion multiple.
+Tous les faisceaux de même priorité que le dernier faisceau
+retenu sont inclus. Leur nombre peut donc dépasser légèrement
+la valeur demandée.
+Augmenter le nombre d’ondes améliore en général la précision
+mais allonge le calcul. L’intensité d’une réflexion donnée
+peut alors augmenter ou diminuer.</value>
   </data>
   <data name="numericBoxThickness.ToolTip" xml:space="preserve">
     <value>Définir une épaisseur de l'échantillon</value>

@@ -880,9 +880,9 @@ Kikuchi-line and zone-axis index labels.</value>
     <value>123</value>
   </data>
   <data name="colorControlBackGround.ToolTip" xml:space="preserve">
-    <value>Set the background color of the EBSD pattern view.
-It is also the color that weak Kikuchi lines fade
-into when 'Apply structure factors' is on.</value>
+    <value>Set the background color of the EBSD pattern.
+When "Apply structure factors to Kikuchi line intensity"
+is on, weaker lines appear closer to this color.</value>
   </data>
   <data name="&gt;&gt;colorControlBackGround.Name" xml:space="preserve">
     <value>colorControlBackGround</value>
@@ -953,11 +953,10 @@ the strongest ones ranked by structure factor.</value>
 to Kikuchi line intensity</value>
   </data>
   <data name="checkBoxKikuchiLine_Kinematical.ToolTip" xml:space="preserve">
-    <value>Weight the Kikuchi lines by the kinematical
-structure factor, blending each line's color
-toward the background in proportion to its
-intensity, so strong reflections are drawn in
-the full line color and weak ones fade out.</value>
+    <value>The line color is weighted by the relative
+kinematical intensity, proportional to |F|²,
+where F is the structure factor. Weaker
+reflections appear closer to the background color.</value>
   </data>
   <data name="&gt;&gt;checkBoxKikuchiLine_Kinematical.Name" xml:space="preserve">
     <value>checkBoxKikuchiLine_Kinematical</value>
@@ -1496,8 +1495,8 @@ ranges.</value>
   <data name="numericBoxThicknessStart.ToolTip" xml:space="preserve">
     <value>First (shallowest) depth slice of the master pattern, in nm.
 The depth is the path length along the exit direction
-(source depth ÷ cos χ). Start, End and Step define the
-depth slices.
+(source depth ÷ cos χ).
+The depth range and step determine the slices.
 Set automatically while "Energy and Depth ranges from
 MC (automatic)" is checked.</value>
   </data>
@@ -1547,8 +1546,8 @@ MC (automatic)" is checked.</value>
     <value>134</value>
   </data>
   <data name="numericBoxThicknessEnd.ToolTip" xml:space="preserve">
-    <value>Last (deepest) depth slice of the master pattern, in nm;
-Start, End and Step define the depth slices.</value>
+    <value>Last (deepest) depth slice of the master pattern, in nm.
+The depth range and step determine the slices.</value>
   </data>
   <data name="&gt;&gt;numericBoxThicknessEnd.Name" xml:space="preserve">
     <value>numericBoxThicknessEnd</value>
@@ -2348,9 +2347,9 @@ MC (automatic)" is checked.</value>
     <value>135</value>
   </data>
   <data name="numericBoxEnergyStep.ToolTip" xml:space="preserve">
-    <value>Step size of the backscattered-electron
-energy scan, in keV; energies are calculated
-from Start down to End by this increment.</value>
+    <value>Energy step for backscattered electrons (keV).
+The scan proceeds from the upper energy limit
+to the lower one in steps of this size.</value>
   </data>
   <data name="&gt;&gt;numericBoxEnergyStep.Name" xml:space="preserve">
     <value>numericBoxEnergyStep</value>

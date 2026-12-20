@@ -106,13 +106,13 @@
     <value>Максимальное расстояние ОРЭ вдоль поверхности</value>
   </data>
   <data name="checkBoxDrawAbsorved.Text" xml:space="preserve">
-    <value>Рисовать траектории, поглощённые в образце</value>
+    <value>Показывать траектории, заканчивающиеся в образце</value>
   </data>
   <data name="checkBoxDrawPathAfterEscape.Text" xml:space="preserve">
     <value>Рисовать путь после выхода</value>
   </data>
   <data name="label4.Text" xml:space="preserve">
-    <value>Упругая средняя длина свободного пробега (λ)</value>
+    <value>Средняя длина свободного пробега при упругом рассеянии (λ)</value>
   </data>
   <data name="groupBoxEnergyDistribution.Text" xml:space="preserve">
     <value>Распределение энергии ОРЭ при выходе</value>
@@ -154,9 +154,10 @@
 то есть вдоль направления падающего пучка.</value>
   </data>
   <data name="checkBoxDrawAbsorved.ToolTip" xml:space="preserve">
-    <value>Показывает в трёхмерном изображении также траектории электронов,
-энергия которых упала до 2 кэВ или ниже до выхода из образца.
-Если выключено, показываются только обратно рассеянные электроны.</value>
+    <value>Показывать в трёхмерном виде также траектории электронов,
+отслеживание которых прекратилось внутри образца при снижении
+энергии до 2 кэВ или ниже. Если флажок снят, видны только
+траектории обратно рассеянных электронов.</value>
   </data>
   <data name="checkBoxDrawAxes.ToolTip" xml:space="preserve">
     <value>Показывает координатные оси X (красная), Y (зелёная) и Z = направление

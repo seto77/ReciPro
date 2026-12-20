@@ -148,7 +148,7 @@
   </data>
   <data name="numericBoxThread.ToolTip1" xml:space="preserve">
     <value>用於 CBED（會聚電子繞射）布洛赫波
-計算的 CPU 執行緒數，1-128。當 Solver
+計算的 CPU 執行緒數，1-128。當求解器
 設為 Auto 時無效。</value>
   </data>
   <data name="radioButtonCBED.ToolTip" xml:space="preserve">

@@ -86,7 +86,7 @@ Se è la prima volta che usi ReciPro, segui questi passaggi:
 
 | Voce di menu | Descrizione |
 |-----------|-------------|
-| Controlla aggiornamenti | Verifica se è disponibile una nuova versione di ReciPro e la installa |
+| Controlla aggiornamenti | Cerca aggiornamenti. Alla conferma, la versione installata avvia l’aggiornamento e quella portatile apre la pagina di download. |
 | Suggerimenti | Mostra suggerimenti d'uso (deprecato) |
 | Cronologia delle versioni | Apre la finestra di dialogo della cronologia delle versioni |
 | Licenza | Mostra la licenza MIT |
@@ -219,16 +219,16 @@ Imposta la specie, la posizione, il fattore di temperatura e il fattore di diffu
 | X, Y, Z | Coordinate frazionarie (0–1). Si possono immettere frazioni come 1/2 o 2/3. |
 | Occ | Occupazione (0–1). |
 
-Fai clic con il tasto destro su una riga di atomo e scegli **Mostra posizioni atomiche equivalenti** per aprire una piccola finestra che elenca tutte le posizioni generate dalle operazioni di simmetria del gruppo spaziale; il pulsante **Copy** copia l'elenco come testo separato da tabulazioni (ad esempio per incollarlo in un foglio di calcolo).
+Fai clic con il tasto destro su una riga di atomo e scegli **Mostra posizioni atomiche equivalenti** per aprire una piccola finestra che elenca tutte le posizioni generate dalle operazioni di simmetria del gruppo spaziale; il pulsante **Copia** copia l'elenco come testo separato da tabulazioni (ad esempio per incollarlo in un foglio di calcolo).
 
-**Traslazione origine**: somma il vettore indicato alle coordinate frazionarie di ogni atomo. Scegli il segno con **+** / **-**, poi premi uno dei vettori preimpostati — (⅛ ⅛ ⅛), (¼ ¼ ¼), (0 ¼ ⅛), (¼ 0 ¼), (0 ¼ ¼), (¼ ¼ 0), (¼ −¼ 0), (¼ −¼ ¼), (0 ¼ −⅛) — oppure usa **Applica traslazione personalizzata** per un valore arbitrario.
+**Traslazione origine** somma il vettore indicato alle coordinate frazionarie di tutti gli atomi. Per usare uno dei vettori preimpostati, scegli il segno con **+** / **-** e premi il pulsante corrispondente a (⅛ ⅛ ⅛), (¼ ¼ ¼), (0 ¼ ⅛), (¼ 0 ¼), (0 ¼ ¼), (¼ ¼ 0), (¼ -¼ 0), (¼ -¼ ¼) o (0 ¼ -⅛). Per qualsiasi altra traslazione, inserisci le componenti con il rispettivo segno e premi **Applica traslazione personalizzata**. In questo caso la scelta **+** / **-** non ha effetto.
 
 **Spostamento (B)** (fattore di Debye–Waller / fattore di temperatura):
 
 | Voce | Descrizione |
 |------|------|
 | Notation | Usa la notazione U o B. Cambiando notazione i valori mostrati vengono convertiti ($B = 8\pi^2 U$). |
-| Modello | Isotropia o Anisotropia. |
+| Modello | Isotropia o Anisotropia. Se passi a **Isotropia** per un atomo di cui sono noti solo i parametri anisotropi, ReciPro inserisce automaticamente il valore isotropo equivalente. |
 | U##, β## | Per il caso anisotropico, immetti ciascuna componente: $U_{ij}$ in Å², oppure nella notazione B i $\beta_{ij} = 2\pi^2 a^*_i a^*_j U_{ij}$ adimensionali (come B(i,j) nei file AMCSD). |
 
 **Fattore di diffusione**: scegli il fattore di diffusione usato per ciascun atomo.

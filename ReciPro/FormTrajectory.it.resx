@@ -106,7 +106,7 @@ assi</value>
     <value>Massima distanza BSE parallela alla superficie</value>
   </data>
   <data name="checkBoxDrawAbsorved.Text" xml:space="preserve">
-    <value>Disegna le traiettorie assorbite nel campione</value>
+    <value>Mostra le traiettorie che terminano nel campione</value>
   </data>
   <data name="checkBoxDrawPathAfterEscape.Text" xml:space="preserve">
     <value>Disegna il percorso dopo l'uscita</value>
@@ -154,9 +154,9 @@ che è l'asse di rotazione (inclinazione) del campione.</value>
 cioè lungo la direzione del fascio incidente.</value>
   </data>
   <data name="checkBoxDrawAbsorved.ToolTip" xml:space="preserve">
-    <value>Disegna anche, nella vista 3D, le traiettorie degli elettroni la cui energia
-è scesa a 2 keV o meno prima dell'uscita dal campione.
-Se disattivato, vengono disegnati solo gli elettroni retrodiffusi.</value>
+    <value>Mostra nella vista 3D anche le traiettorie degli elettroni la cui energia
+scende a 2 keV o meno prima dell'uscita dal campione. Se la casella non è
+selezionata, si vedono solo le traiettorie degli elettroni retrodiffusi.</value>
   </data>
   <data name="checkBoxDrawAxes.ToolTip" xml:space="preserve">
     <value>Mostra gli assi coordinati X (rosso), Y (verde) e Z = direzione del fascio

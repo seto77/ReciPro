@@ -85,9 +85,9 @@ The top of the dialog reports the number of objects and triangles involved, and 
 **Include** : which elements to include in the exported model
 
 - **Atoms** / **Bonds** / **Polyhedra** : only the kinds currently displayed can be selected; unticking one keeps it on screen but leaves it out of the print.
-- **Polyhedra: solid faces** / **edges, dia.** : export coordination polyhedra either as solid bodies with faces, or as an edge frame (cylinders plus spheres at the vertices, 2.0 mm by default). The frame leaves the atoms inside visible.
+- **Polyhedra: solid faces** / **edges, dia.** : export coordination polyhedra either as solid bodies with faces, or as an edge frame (cylinders plus spheres at the vertices, 2.0 mm (3MF/STL) by default). The frame leaves the atoms inside visible.
 - **see-through mesh: bar dia. / pitch** : the edge frame plus a grid of thin bars on each face (bar diameter 0.8–5.0 mm, 1.2 mm by default; pitch 1.5–20 mm, 5.0 mm by default). The faces look filled from a distance but the inside stays visible. <!-- 261105Cl コードから起こした修正。別担当がコードと再照合済み (誤りは訂正) (根拠: FormExport3DModel.cs:PolyhedraAsMesh/PolyBarRadiusNm/PolyPitchNm; FormStructureViewer.cs:ExportModel) -->
-- **Unit cell edges as cylinders, dia.** : include the unit cell frame, replaced by cylinders of the given diameter (2.4 mm by default). This box is ticked by default whenever the cell frame is displayed.
+- **Unit cell edges as cylinders, dia.** : include the unit cell frame, replaced by cylinders of the given diameter (2.4 mm (3MF/STL) by default). This box is ticked by default whenever the cell frame is displayed.
 
 **Printability** : print soundness
 
@@ -97,7 +97,7 @@ The top of the dialog reports the number of objects and triangles involved, and 
 
 - **STL (single color)** : a single-colour binary STL.
 - **3MF (parts colored by element)** : 3MF with the parts coloured by element; the colour names carry the element names.
-- **GLB** — a glTF model with colours and transparency, exported in the current orientation for PowerPoint, the web or AR. **Printability** settings are disabled.
+- **GLB** — a glTF model with colours and transparency, exported in the current orientation for PowerPoint, the web or AR. **Printability** settings are disabled. When you select GLB, the dialog changes the default diameters of the unit-cell and polyhedron edges to 0.6 mm each. It keeps any other values you entered.
 
 **Save...** asks for the file name. Once the export finishes, the triangle count, output dimensions and scale are logged in the information box at the bottom left.
 

@@ -139,7 +139,7 @@ $$I_{\mathrm{STEM}}^{\mathrm{TDS}}(\mathbf R_0)=
 \int_0^t
 \langle\psi(z;\mathbf R_0)|\widehat W_{\mathrm{det}}|\psi(z;\mathbf R_0)\rangle\,dz$$
 
-dove $\widehat W_{\mathrm{det}}$ rappresenta la TDS selezionata dal rivelatore. Una volta noti gli autovalori e gli autovettori delle onde di Bloch, questo integrale in $z$ può essere trattato analiticamente. È possibile anche un'integrazione numerica per fette, e ReciPro utilizza l'approccio appropriato in base alla modalità di calcolo.
+dove $\widehat W_{\mathrm{det}}$ rappresenta la TDS selezionata dal rivelatore. Una volta noti gli autovalori e gli autovettori delle onde di Bloch, questo integrale in $z$ può essere trattato analiticamente. È possibile anche un'integrazione numerica per fette, e ReciPro utilizza l'approccio appropriato in base alla modalità di calcolo. Il metodo a matrice condivisa sceglie automaticamente i punti di integrazione in profondità.
 
 ---
 
@@ -170,7 +170,7 @@ In ReciPro, il modo più semplice per comprendere lo STEM è il seguente: si par
 
 - **Angolo del rivelatore**: BF / ABF / ADF / HAADF sono definizioni di $D(\mathbf Q)$ e $f'_{\kappa}(\mathbf g;\theta_1,\theta_2)$.
 - **Numero di fasci**. Le componenti dell'immagine ad alta frequenza e il channeling sono sensibili al numero di fasci inclusi. Con **Per direzione** si regola **Onde**, con **Matrice comune** si regolano **Limite diffusione elastica** e **Strati HOLZ**.
-- **Passo di spessore**: Se si utilizza l'integrazione numerica per fette, verificare la variazione quando lo spessore della fetta viene dimezzato.
+- **Passo di spessore** — Nel metodo per direzione dimezza lo spessore delle sezioni e confronta i risultati. Il metodo a matrice condivisa sceglie automaticamente i punti di integrazione in profondità.
 - **Risoluzione angolare**, in modalità **Per direzione**, imposta la dimensione $N$ della griglia quadrata delle direzioni della sonda (vedi [Campionamento angolare della sonda](#angular-sampling)). Il costo cresce come $N^{2}$, per cui è la leva principale sul tempo di calcolo.
 - **Modello TDS**: Per il contrasto $Z$ in HAADF, il termine TDS è importante quanto il termine elastico.
 

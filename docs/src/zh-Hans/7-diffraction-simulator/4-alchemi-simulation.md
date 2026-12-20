@@ -118,7 +118,7 @@ ICP 归一化是将每条曲线除以其在整个扫描范围内的平均值。�
 诊断框开头的几行给出基组的状态。
 
 ```text
-basis 347 (184 + 163)   s ≤ 6.20 Å⁻¹   expanded-basis 6.7e-3
+basis 347 (184 + 163)   s ≤ 6.20 Å⁻¹   expanded-basis 6.7e-003
 ⚠ 拟合适用性未评估（v1 不保证定量占有率拟合）
 ⚠ Experimental：仅与 multislice 程序对比验证（beta-AlCo [001], 250 keV）
 ```

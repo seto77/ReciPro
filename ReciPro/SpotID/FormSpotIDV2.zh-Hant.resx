@@ -282,9 +282,9 @@ X 射線與中子一律忽略這些反射
 （實驗性功能）。須先指定直射點。</value>
   </data>
   <data name="numericBoxNearestNeighbor.ToolTip1" xml:space="preserve">
-    <value>偵測斑點之間允許的最小間隔 (px)；
-比此值更接近的峰會被合併，
-以避免同一斑點被重複計算。</value>
+    <value>偵測到的繞射點之間的最小距離 (px)。
+距離小於或等於此值的候選點會被排除，
+以免重複偵測。</value>
   </data>
   <data name="numericBoxNearestNeighbor.ToolTip" xml:space="preserve">
     <value>偵測到的繞射點之間的最小距離 (px)。
@@ -313,9 +313,8 @@ X 射線與中子一律忽略這些反射
     <value>中止目前的計算</value>
   </data>
   <data name="dataGridViewSpots.ToolTip" xml:space="preserve">
-    <value>觀測繞射點的清單表；勾選「直接」可設定
-直射點，按某列的「擬合」可擬合其
-峰，或選取某列以在圖樣上突顯它</value>
+    <value>在直射點所在列勾選「直接」。按「Fit」可擬合該列
+繞射點的峰。選取某列可在圖樣上醒目顯示對應的繞射點。</value>
   </data>
   <data name="numericBoxDiffractedWaves.ToolTip" xml:space="preserve">
     <value>指定動力學精修厚度與方向時
@@ -324,10 +323,10 @@ X 射線與中子一律忽略這些反射
 但計算也越慢。</value>
   </data>
   <data name="numericBoxDiffractedWaves.ToolTip1" xml:space="preserve">
-    <value>在動力學厚度／方向精修中納入的
-繞射波（布洛赫波）最大數目；
-波數越多精度越高，
-但計算越慢（1-2048）。</value>
+    <value>指定動力學精修厚度與方向時
+要納入的繞射束數（1–2048）。
+束數越多，精度越高，
+但計算也越慢。</value>
   </data>
   <data name="numericBoxDonut.ToolTip" xml:space="preserve">
     <value>甜甜圈形背景扣除中，每個繞射點外側用作
@@ -358,13 +357,13 @@ X 射線與中子一律忽略這些反射
 會以準佛克特（pseudo-Voigt）函數加以擬合。</value>
   </data>
   <data name="numericBoxFittingRange.ToolTip1" xml:space="preserve">
-    <value>用於峰擬合的每個斑點周圍圓形區域的半徑
+    <value>用於峰擬合的每個繞射點周圍圓形區域的半徑
 （以像素計，0–100）；此圓內的像素
 會以準佛克特（pseudo-Voigt）函數加以擬合。</value>
   </data>
   <data name="buttonDeleteSpot.ToolTip" xml:space="preserve">
-    <value>從清單中刪除目前選取的繞射點
-（使用「清除所有繞射點」按鈕可移除所有繞射點）。</value>
+    <value>從清單中刪除目前選取的繞射點。
+若要全部移除，請按「清除所有斑點」。</value>
   </data>
   <data name="dataGridViewCandidates.ToolTip" xml:space="preserve">
     <value>找到的指標化候選清單；選取某列
@@ -388,7 +387,7 @@ X 射線與中子一律忽略這些反射
     <value>指定要偵測的繞射點數目</value>
   </data>
   <data name="numericBoxNumberOfSpots.ToolTip1" xml:space="preserve">
-    <value>指定要偵測的斑點數目</value>
+    <value>指定要偵測的繞射點數目</value>
   </data>
   <data name="checkBoxShowObsSpotLabel.ToolTip" xml:space="preserve">
     <value>在觀測繞射點上顯示編號</value>
@@ -402,7 +401,7 @@ X 射線與中子一律忽略這些反射
 （0.1–10%）。</value>
   </data>
   <data name="numericBoxAcceptableError.ToolTip1" xml:space="preserve">
-    <value>將觀測斑點與候選反射進行比對時所允許的
+    <value>將觀測繞射點與候選反射進行比對時所允許的
 最大相對長度（晶面間距）容差，以 % 表示
 （0.1–10%）。</value>
   </data>
@@ -417,7 +416,7 @@ X 射線與中子一律忽略這些反射
   </data>
   <data name="buttonResetRangeForAllSpots.ToolTip" xml:space="preserve">
     <value>將所有繞射點的擬合半徑設為目前的
-「擬合範圍」值 (px)。</value>
+「擬合範圍（半徑）」值 (px)。</value>
   </data>
   <data name="radioButtonPixelSizeUnitInverse.ToolTip" xml:space="preserve">
     <value>像素大小的單位：奈米倒數</value>

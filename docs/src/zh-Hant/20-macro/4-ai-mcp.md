@@ -76,7 +76,7 @@ title: 搭配 AI 助理使用 ReciPro（MCP）
 | 面間距、夾角與結構因子 | 矽的 (111) 和 (220) 面間距各是多少？兩個晶面法線的夾角是多少？ |
 | | 請比較矽的 111、220 和 222 反射的電子繞射結構因子。 |
 | 標定實測繞射圖樣的指數 | 矽的電子繞射圖樣中有兩個繞射點，面間距分別為 3.14 Å 和 1.92 Å，以直射點為頂點量得的夾角為 90°。可能的晶帶軸和繞射點指數有哪些？ |
-| 傾轉試樣台 | 以剛才矽 [001] 的 SAED 圖樣為目前取向。Tilt X 和 Tilt Y 目前都是 0°。雙傾試樣台要怎麼設定，才能讓 [103] 對準入射束？ |
+| 傾轉試樣台 | 先計算矽 [001] 的 SAED 圖樣。以此為目前取向，兩個傾角都是 0°。要怎麼調整雙傾試樣台才能讓 [103] 對準束軸？ |
 | 粉末繞射峰 | 請列出石英的 X 射線粉末繞射峰（Cu Kα1），2θ 範圍為 20 到 60°。 |
 | 繪製極網 | 請以矽的 [001] 為中心繪製極網，標出 {111} 和 {110} 的極點。 |
 | 繪製菊池圖 | 請繪製矽在 200 kV 下 [110] 附近的菊池圖，並標出附近的晶帶軸。 |
@@ -372,7 +372,7 @@ AI 助理也能執行您在[巨集編輯器](index.md)中儲存的巨集，適�
     |------|----------|----------|
     | `simulate_saed` | 以布洛赫波法計算 SAED 圖樣及強度隨厚度的變化。選用 `kinematical` 時則以零階勞厄帶的結構因子計算運動學圖樣。 | 200 kV。動力學計算預設 240 束（`beams` 8–1000）、厚度 50 nm，最多 1001 個厚度。運動學模型不使用束數和厚度，倒晶格向量長度上限預設為 10 nm⁻¹（`g_max_nm_inv` 1–50）。可用 `reflections` 選取最多 64 個反射列入表格和曲線圖，不影響完整圖樣。 |
     | `simulate_cbed` | 以布洛赫波法計算 CBED 圖樣與各繞射盤的強度。 | 200 kV，會聚半角 6 mrad，繞射盤解析度 0.1 mrad/px，64 束（8–1000），厚度 50 nm。最多 41 個厚度，繞射盤直徑 2–600 像素，振幅陣列的估計大小不得超過 2 GiB。入射方向的實際間距請查看 `direction_spacing_mrad`。 |
-    | `simulate_stem` | STEM 影像（彈性散射與熱漫散射），每次計算一個偵測器。 | 200 kV，HAADF，會聚半角 25 mrad，角解析度 0.4 mrad，無像差，厚度 20 nm，視野 2 nm，像素大小 0.01 nm。偵測器可選 BF（0–5 mrad）、ABF（12–24 mrad）、LAADF（26–60 mrad）、HAADF（80–250 mrad），也可用 `detector_mrad` 自訂角度（0 ≤ 內角 < 外角 ≤ 1000 mrad）。`detector` 和 `detector_mrad` 只能指定其中一個。用 `method` 設定[計算方法](../9-hrtem-stem-simulator/2-stem-simulation.md#calculation-methods)（預設 `auto`）。`shared_matrix` 可指定 `holz_layers`（0–8）和 `elastic_limit_mrad`（從會聚半角到 250 mrad），省略的項目由程式自動選擇。`per_direction` 使用 `beams`（預設 80，範圍 8–1000）。最多 21 個厚度、21 個散焦量，合計最多 64 張影像。 |
+    | `simulate_stem` | STEM 影像（彈性散射與熱漫散射），每次計算一個偵測器。 | 200 kV，HAADF，會聚半角 25 mrad，角解析度 0.4 mrad，無像差，厚度 20 nm，視野 2 nm，像素大小 0.01 nm。偵測器可選 BF（0–5 mrad）、ABF（12–24 mrad）、LAADF（26–60 mrad）、HAADF（80–250 mrad），也可用 `detector_mrad` 自訂角度（0 ≤ 內角 < 外角 ≤ 1000 mrad）。`detector` 和 `detector_mrad` 只能指定其中一個。用 `method` 設定[計算方法](../9-hrtem-stem-simulator/2-stem-simulation.md#calculation-methods)（預設 `auto`）。`shared_matrix` 可指定 `holz_layers`（0–8）和 `elastic_limit_mrad`（從會聚半角到 250 mrad），省略的項目由程式自動選擇。`per_direction` 使用 `beams`（預設 80，範圍 8–1000）。最多 21 個厚度、21 個散焦量，合計最多 64 張影像。 請在 STEM 視窗或透過巨集計算 EDX 分布圖。 |
     | `simulate_hrtem` | 計算 HRTEM 影像，並傳回點解析度和資訊極限。 | 200 kV，Cs 1 mm，Cc 1.4 mm，能量展寬 0.8 eV，物鏡光闌 12 mrad，Scherzer 散焦，80 束（8–1000），厚度 20 nm，視野 2 nm，像素大小 0.01 nm。預設採用線性成像模型（`coherence_model` 可設為 `linear` 或 `tcc`）。最多 21 個厚度、21 個散焦量，合計最多 64 張影像。 |
     | `simulate_ebsd` | 計算 EBSD 圖樣（方法同 [EBSD 模擬器](../12-ebsd-simulation.md)）。各取向以平行於試樣表面的晶面和指向下坡的晶向指定。 | 20 kV，試樣傾角 −70°（正負號與 EBSD 模擬器相同，對應 `electron_trajectory` 中的 +70°），主圖樣每個方向 32 束（16–128），偵測器 400 × 400 像素，入射電子數 200 萬。每次最多 12 個取向。 |
     | `run_saved_macro` | 執行[已獲允許的巨集](#own-macros)（可用 `list_saved_macros` 列出）。 | 預設時限為 10 分鐘，提交工作時可設為 0.1 到 60 分鐘。 |

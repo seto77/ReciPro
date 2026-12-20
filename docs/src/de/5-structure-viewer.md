@@ -83,9 +83,9 @@ Oben im Dialog stehen die Anzahl der beteiligten Objekte und Dreiecke sowie die 
 **Einschließen** legt fest, welche Elemente in das exportierte Modell eingehen.
 
 - **Atome** / **Bindungen** / **Polyeder** : auswählbar sind nur die gerade dargestellten Arten; wird ein Haken entfernt, bleibt das Objekt auf dem Bildschirm, wird aber nicht exportiert.
-- **Polyeder: Flächen** / **Kanten, Ø** : Koordinationspolyeder werden entweder als massive Körper mit Flächen oder als Kantengerüst (Zylinder plus Kugeln an den Ecken, standardmäßig 2.0 mm) ausgegeben. Beim Gerüst bleiben die Atome im Inneren sichtbar.
+- **Polyeder: Flächen** / **Kanten, Ø** : Koordinationspolyeder werden entweder als massive Körper mit Flächen oder als Kantengerüst (Zylinder plus Kugeln an den Ecken, standardmäßig 2.0 mm (3MF/STL)) ausgegeben. Beim Gerüst bleiben die Atome im Inneren sichtbar.
 - **Gitternetz: Steg-Ø / Teilung** : das Kantengerüst plus ein Gitter aus dünnen Stegen auf jeder Fläche (Stegdurchmesser 0.8–5.0 mm, standardmäßig 1.2 mm; Teilung 1.5–20 mm, standardmäßig 5.0 mm). Aus der Ferne wirken die Flächen geschlossen, das Innere bleibt aber sichtbar.
-- **Zellkanten als Zylinder, Ø** : bindet den Rahmen der Elementarzelle ein, ersetzt durch Zylinder des angegebenen Durchmessers (standardmäßig 2.4 mm). Dieses Kästchen ist standardmäßig aktiviert, sobald der Zellrahmen angezeigt wird.
+- **Zellkanten als Zylinder, Ø** : bindet den Rahmen der Elementarzelle ein, ersetzt durch Zylinder des angegebenen Durchmessers (standardmäßig 2.4 mm (3MF/STL)). Dieses Kästchen ist standardmäßig aktiviert, sobald der Zellrahmen angezeigt wird.
 
 **Druckbarkeit** : Drucktauglichkeit
 
@@ -95,7 +95,7 @@ Oben im Dialog stehen die Anzahl der beteiligten Objekte und Dreiecke sowie die 
 
 - **STL (einfarbig)** : eine einfarbige binäre STL-Datei.
 - **3MF (nach Element gefärbt)** : 3MF mit nach Element eingefärbten Teilen; die Farbnamen tragen die Elementnamen.
-- **GLB (glTF: Farben, Transparenz; PowerPoint, Web, AR)** exportiert das Modell mit Farben und Transparenz in der aktuellen Orientierung. Die Einstellungen unter **Druckbarkeit** sind deaktiviert.
+- **GLB (glTF: Farben, Transparenz; PowerPoint, Web, AR)** exportiert das Modell mit Farben und Transparenz in der aktuellen Orientierung. Die Einstellungen unter **Druckbarkeit** sind deaktiviert. Bei GLB setzt der Dialog die Standarddurchmesser der Zell- und Polyederkanten auf jeweils 0,6 mm. Andere eingegebene Werte bleiben erhalten.
 
 **Speichern...** fragt nach dem Dateinamen. Nach Abschluss des Exports werden Dreieckszahl, Ausgabeabmessungen und Maßstab im Informationsfeld unten links protokolliert.
 
@@ -112,7 +112,7 @@ Legt den Zeichenbereich des Kristalls fest. Es gibt zwei Modi, die mit den Optio
 In diesem Modus sind die Achsen *a*, *b*, *c* der Elementarzelle die Einheit des Zeichenbereichs.
 
 - **Zentrum**: Versatz des Zentrums des Zeichenbereichs gegenüber dem [Projektionszentrum](#projektionszentrum), in fraktionellen Koordinaten (positive Werte verschieben ihn in Richtung +*a*, +*b*, +*c*). Der gezeichnete Bereich ist (Projektionszentrum + Zentrum) ± Bereich. <!-- 261106Cl 作者の決定 H3/H18, C4 -->
-- **Bereich** gibt die halbe Breite des Zeichenbereichs entlang der Achsen *a*, *b* und *c* an, jeweils vom Zentrum aus in beide Richtungen gemessen.
+- **Bereich (±)** gibt die halbe Breite des Zeichenbereichs entlang der Achsen *a*, *b* und *c* an, jeweils vom Zentrum aus in beide Richtungen gemessen.
 - **Voreinstellungs-Schaltflächen** rechts liefern häufig verwendete Werte (z. B. 1×1×1-Zelle, 2×2×2-Zelle).
 
 ### Durch Kristallebenen definierte Grenzen
@@ -174,7 +174,7 @@ Die Liste der Atome im Kristall. Verwenden Sie **Add / Replace / Delete**, um di
 
 ![Ursprungsverschiebung](../assets/cap-de-auto/FormStructureViewer.splitContainer1.tabControl.tabPageAtom.atomControl.tabControl.tabPageOriginShift.png)
 
-Verschiebt jedes Atom um denselben fraktionellen Versatz. Drücken Sie eine Voreinstellungs-Schaltfläche (zum Beispiel, um zwischen Ursprungswahl 1 / 2 für dieselbe Raumgruppe zu wechseln) oder geben Sie ein benutzerdefiniertes (Δx, Δy, Δz) ein und drücken Sie **Apply custom shift**.
+Verschiebt jedes Atom um denselben fraktionellen Versatz. Drücken Sie eine Voreinstellungs-Schaltfläche (zum Beispiel, um zwischen Ursprungswahl 1 / 2 für dieselbe Raumgruppe zu wechseln) oder geben Sie ein benutzerdefiniertes (Δx, Δy, Δz) ein und drücken Sie **Benutzerdefinierte Verschiebung anwenden**.
 
 #### Darstellung
 

@@ -71,7 +71,7 @@ exp(-µT/sin α)(α = 취출각)를 적용합니다. 향후 구현을
     <value>선 계열 (Kα, Lα…)</value>
   </data>
   <data name="checkBoxEdxLineSeries.ToolTip" xml:space="preserve">
-    <value>특성 X 선 계열 Kα, Kβ, Lα, Lβ, Mα 의 맵도 계산합니다&#xD;&#xA;(입사 전자 1 개당 생성되는 X 선 광자 수, 검출 전).&#xD;&#xA;각 계열은 부껍질 이온화 맵에 형광 수율,&#xD;&#xA;Coster–Kronig 및 복사 캐스케이드와 선 분기비 (xraylib 4.2.1) 를 결합해 만듭니다.&#xD;&#xA;오제 캐스케이드는 포함하지 않습니다 (Mα 는 약 5 % 낮음).&#xD;&#xA;계열 하나마다 이온화 계산이 1 회 추가됩니다.</value>
+    <value>특성 X선 계열 Kα, Kβ, Lα, Lβ, Mα의 맵도 계산합니다.&#xD;&#xA;값은 입사 전자 1개당 생성되는 X선 광자 수입니다(검출 전).&#xD;&#xA;각 계열의 맵은 부껍질별 이온화 맵에 형광 수율, Coster–Kronig 전이와&#xD;&#xA;복사 전이에 따른 연쇄 과정, 선 분기비(xraylib 4.2.1)를 적용해 구합니다.&#xD;&#xA;오제 전이에 따른 연쇄 과정은 포함하지 않아 Mα가 약 5 % 낮게 나옵니다.&#xD;&#xA;선 계열이 많을수록 계산 시간이 길어집니다.</value>
   </data>
   <data name="comboBoxEdxDetectorWindow.Items" xml:space="preserve">
     <value>창 없음</value>
@@ -83,10 +83,10 @@ exp(-µT/sin α)(α = 취출각)를 적용합니다. 향후 구현을
     <value>Be 창, 7.6 µm</value>
   </data>
   <data name="comboBoxEdxDetectorWindow.ToolTip" xml:space="preserve">
-    <value>EDX 검출기의 창·불감층·공핍층 두께 모델입니다.
-투과율이 광자 에너지에 강하게 의존하므로 원소 맵
-사이의 비를 바꿉니다(맵 한 장 안의 분포는 바꾸지 않음).
-향후 구현을 위한 예약 항목입니다.</value>
+    <value>EDX 검출기의 창, 접촉층·불감층, 활성층 두께를 설정합니다.
+투과율이 광자 에너지에 따라 크게 달라져 원소 맵 간의
+강도비는 달라지지만 한 맵 안의 분포는 바뀌지 않습니다.
+향후 구현할 기능으로, 현재는 적용되지 않습니다.</value>
   </data>
   <data name="groupBox1.Text" xml:space="preserve">
     <value>환형 검출기</value>
@@ -377,7 +377,7 @@ Simulator"에 표시됩니다</value>
     <value>TEM 파라미터 불러오기...</value>
   </data>
   <data name="loadTEMParameterToolStripMenuItem.ToolTipText" xml:space="preserve">
-    <value>'TEM 파라미터 저장'으로 저장한 파일(*.rpis)에서 시뮬레이션 조건을
+    <value>'TEM 파라미터 저장...'으로 저장한 파일(*.rpis)에서 시뮬레이션 조건을
 불러옵니다. 파일에 없는 항목(예: 이전 버전의 파일)은 기본값이 됩니다.</value>
   </data>
   <data name="saveTEMParametersToolStripMenuItem.Text" xml:space="preserve">
@@ -446,13 +446,13 @@ scattering, 열 확산 산란에 의한 비탄성)
     <value>축척 막대의 색</value>
   </data>
   <data name="colorControlScale.ToolTip1" xml:space="preserve">
-    <value>스케일 바의 색</value>
+    <value>축척 막대의 색</value>
   </data>
   <data name="numericBoxScaleLength.ToolTip" xml:space="preserve">
     <value>축척 막대의 길이 (nm)</value>
   </data>
   <data name="numericBoxScaleLength.ToolTip1" xml:space="preserve">
-    <value>스케일 바의 길이 (nm)</value>
+    <value>축척 막대의 길이 (nm)</value>
   </data>
   <data name="checkBoxShowScale.ToolTip" xml:space="preserve">
     <value>시뮬레이션 이미지 위에 축척 막대를 표시하거나
@@ -530,39 +530,39 @@ scattering, 열 확산 산란에 의한 비탄성)
     <value>시뮬레이션 이미지의 해상도 (pm/픽셀)</value>
   </data>
   <data name="numericBoxResolution.ToolTip1" xml:space="preserve">
-    <value>시뮬레이션 이미지의 분해능 (pm/픽셀)</value>
+    <value>시뮬레이션 이미지의 해상도 (pm/픽셀)</value>
   </data>
   <data name="numericBoxNumOfBlochWave.ToolTip" xml:space="preserve">
     <value>베테 방법에 요청하는 블로흐파의 개수입니다.
 값이 클수록 계산은 느려지고 대체로 정확도는 높아집니다. 개별 값은 개수에 따라 오르내릴 수 있습니다.
 기본값은 빠르게 살펴보기 위한 값입니다. HAADF 상의 기준(200 kV, 수렴 반각 25 mrad, 80–200 mrad, 정대축)에서 상 평균의 오차는 80개에서 Si [001] 4 %, SrTiO₃ [001] 22 %, 300개에서 2 %와 4 %, 600개에서 모두 1 %입니다. 단위 격자가 큰 결정에서는 1000개 이상이 필요할 수 있습니다.
-STEM 상에서는 '입사 방향별'만 이 수를 사용하며, '행렬 공유'의 빔은 탄성 산란각 상한으로 정해집니다.</value>
+STEM 상에서는 ‘입사 방향별’에서만 이 수를 사용합니다. ‘행렬 공유’에서는 탄성 산란각 상한과 HOLZ 층 수에 따라 빔을 선택합니다.</value>
   </data>
   <data name="numericBoxNumOfBlochWave.ToolTip1" xml:space="preserve">
     <value>베테 방법에 요청하는 블로흐파의 개수입니다.
 값이 클수록 계산은 느려지고 대체로 정확도는 높아집니다. 개별 값은 개수에 따라 오르내릴 수 있습니다.
 기본값은 빠르게 살펴보기 위한 값입니다. HAADF 상의 기준(200 kV, 수렴 반각 25 mrad, 80–200 mrad, 정대축)에서 상 평균의 오차는 80개에서 Si [001] 4 %, SrTiO₃ [001] 22 %, 300개에서 2 %와 4 %, 600개에서 모두 1 %입니다. 단위 격자가 큰 결정에서는 1000개 이상이 필요할 수 있습니다.
-STEM 상에서는 '입사 방향별'만 이 수를 사용하며, '행렬 공유'의 빔은 탄성 산란각 상한으로 정해집니다.</value>
+STEM 상에서는 ‘입사 방향별’에서만 이 수를 사용합니다. ‘행렬 공유’에서는 탄성 산란각 상한과 HOLZ 층 수에 따라 빔을 선택합니다.</value>
   </data>
   <data name="numericBoxSTEM_DetectorOuterAngle.ToolTip" xml:space="preserve">
     <value>환형 STEM 검출기의 외측 수집 반각(mrad)입니다.
-이 각도보다 바깥쪽의 신호는 제외됩니다.
-STEM 참조 이미지(ADF / 탄성 / TDS)에만 적용되며 STEM-EDX 맵에는 사용되지 않습니다.</value>
+이 각도 이상의 신호는 제외합니다.
+STEM 기준 영상(ADF / 탄성 / TDS)에만 적용되며 STEM-EDX 맵에는 적용되지 않습니다.</value>
   </data>
   <data name="numericBoxSTEM_DetectorOuterAngle.ToolTip1" xml:space="preserve">
-    <value>환상 STEM 검출기의 외측 수집 반각(mrad)입니다.
-이 각도보다 바깥쪽의 신호는 제외됩니다.
-STEM 참조 이미지(ADF / 탄성 / TDS)에만 적용되며 STEM-EDX 맵에는 사용되지 않습니다.</value>
+    <value>환형 STEM 검출기의 외측 수집 반각(mrad)입니다.
+이 각도 이상의 신호는 제외합니다.
+STEM 기준 영상(ADF / 탄성 / TDS)에만 적용되며 STEM-EDX 맵에는 적용되지 않습니다.</value>
   </data>
   <data name="numericBoxSTEM_EffectiveSourceSize.ToolTip" xml:space="preserve">
-    <value>유효 전자원 크기: 시료 위 가우시안 광원 상의 반값 전폭(FWHM)
-(pm)입니다. 값이 클수록 STEM 프로브가 흐려지고
-미세한 이미지 디테일이 줄어듭니다.</value>
+    <value>유효 전자원 크기(pm)입니다. 시료면에 맺힌 전자원 상의
+가우스 분포에서 반치전폭(FWHM)으로 나타냅니다.
+값이 클수록 STEM 프로브가 퍼져 영상의 미세 구조가 흐려집니다.</value>
   </data>
   <data name="numericBoxSTEM_EffectiveSourceSize.ToolTip1" xml:space="preserve">
-    <value>유효 전자원 크기: 시료 위 가우시안 광원 상의 반값 전폭(FWHM)
-(pm)입니다. 값이 클수록 STEM 프로브가 흐려지고
-미세한 이미지 디테일이 줄어듭니다.</value>
+    <value>유효 전자원 크기(pm)입니다. 시료면에 맺힌 전자원 상의
+가우스 분포에서 반치전폭(FWHM)으로 나타냅니다.
+값이 클수록 STEM 프로브가 퍼져 영상의 미세 구조가 흐려집니다.</value>
   </data>
   <data name="numericBoxSTEM_ConvergenceAngle.ToolTip" xml:space="preserve">
     <value>STEM 입사 프로브의 수렴 반각(mrad)입니다.
@@ -576,13 +576,13 @@ STEM 참조 이미지(ADF / 탄성 / TDS)에만 적용되며 STEM-EDX 맵에는 
   </data>
   <data name="numericBoxSTEM_DetectorInnerAngle.ToolTip" xml:space="preserve">
     <value>환형 STEM 검출기의 내측 수집 반각(mrad)입니다.
-이 각도보다 안쪽의 신호는 제외됩니다.
-STEM 참조 이미지(ADF / 탄성 / TDS)에만 적용되며 STEM-EDX 맵에는 사용되지 않습니다.</value>
+이 각도 미만의 신호는 제외합니다.
+STEM 기준 영상(ADF / 탄성 / TDS)에만 적용되며 STEM-EDX 맵에는 적용되지 않습니다.</value>
   </data>
   <data name="numericBoxSTEM_DetectorInnerAngle.ToolTip1" xml:space="preserve">
-    <value>환상 STEM 검출기의 내측 수집 반각(mrad)입니다.
-이 각도보다 안쪽의 신호는 제외됩니다.
-STEM 참조 이미지(ADF / 탄성 / TDS)에만 적용되며 STEM-EDX 맵에는 사용되지 않습니다.</value>
+    <value>환형 STEM 검출기의 내측 수집 반각(mrad)입니다.
+이 각도 미만의 신호는 제외합니다.
+STEM 기준 영상(ADF / 탄성 / TDS)에만 적용되며 STEM-EDX 맵에는 적용되지 않습니다.</value>
   </data>
   <data name="numericBoxObjAperRadius.ToolTip" xml:space="preserve">
     <value>대물 조리개의 반각(mrad)입니다. 조리개가
@@ -621,7 +621,7 @@ STEM 참조 이미지(ADF / 탄성 / TDS)에만 적용되며 STEM-EDX 맵에는 
 조사 반각 (mrad)</value>
   </data>
   <data name="numericBoxHRTEM_BetaAgnle.ToolTip1" xml:space="preserve">
-    <value>β: 유한한 선원 크기 효과에 의한
+    <value>β: 유한한 전자원 크기 효과에 의한
 조사 반각 (mrad)</value>
   </data>
   <data name="numericBoxCs.ToolTip" xml:space="preserve">
@@ -632,7 +632,7 @@ CTF(contrast transfer function, 콘트라스트 전달
   <data name="numericBoxCs.ToolTip1" xml:space="preserve">
     <value>대물 렌즈의 구면 수차 계수 Cs(mm)입니다.
 CTF(contrast transfer function, 콘트라스트 전달
-함수)와 Scherzer 디포커스에 영향을 줍니다.</value>
+함수)와 셰르처 디포커스에 영향을 줍니다.</value>
   </data>
   <data name="numericBoxDefocus.ToolTip" xml:space="preserve">
     <value>대물 렌즈의 디포커스 양(nm)입니다. 디포커스를
@@ -685,12 +685,12 @@ microscopy, 고분해능 투과 전자 현미경): 선택한
 퍼텐셜을 계산합니다.</value>
   </data>
   <data name="numericBoxThickness.ToolTip" xml:space="preserve">
-    <value>시료 두께입니다.
-"연속 이미지" 모드가 선택된 경우 이 값은 무시됩니다.</value>
+    <value>시료 두께입니다. ‘연속 이미지’ 모드에서
+‘두께 (nm)’를 선택한 경우에만 이 값을 무시합니다.</value>
   </data>
   <data name="numericBoxThickness.ToolTip1" xml:space="preserve">
-    <value>시료 두께입니다.
-"연속 이미지" 모드가 선택된 경우 이 값은 무시됩니다.</value>
+    <value>시료 두께입니다. ‘연속 이미지’ 모드에서
+‘두께 (nm)’를 선택한 경우에만 이 값을 무시합니다.</value>
   </data>
   <data name="checkBoxRealTimeSimulation.ToolTip" xml:space="preserve">
     <value>체크하면 결정이 회전함에 따라
@@ -934,7 +934,7 @@ Step 및 Num과 조합하여 아래의
     <value>EDX 맵 계산</value>
   </data>
   <data name="checkBoxCalculateEdx.ToolTip" xml:space="preserve">
-    <value>이 결정과 이 가속 전압에서 계산할 수 있는 모든 특성 X 선 채널(원소 × 껍질)의&#xD;&#xA;STEM-EDX 맵을 계산합니다(목록은 아래에 표시).&#xD;&#xA;STEM 참조 이미지(ADF / 탄성 / TDS)는 항상 계산되며,&#xD;&#xA;EDX 채널마다 이온화 패스가 한 번씩 추가됩니다.</value>
+    <value>현재 결정과 가속 전압에서 계산할 수 있는 모든 특성 X선 채널(원소 × 전자 껍질)의&#xD;&#xA;STEM-EDX 맵을 계산합니다. 채널 목록은 아래에 표시됩니다.&#xD;&#xA;STEM 영상(ADF / 탄성 / TDS)은 항상 함께 계산합니다. 채널이 많을수록 계산 시간이 길어집니다.&#xD;&#xA;EDX 강도는 고각으로 산란된 파에 민감합니다. '행렬 공유'에서 '탄성 산란각 상한'이&#xD;&#xA;'자동'이면 점유율이 0이 아닌 원자 자리의 B 최솟값이 작을수록 대체로 상한이 높아집니다.&#xD;&#xA;B 값을 빠뜨린 원자가 없는지 확인하세요. B가 0이면 상한을 높여도 EDX 강도가 느리게 수렴합니다.</value>
   </data>
   <data name="checkBoxEdxCommonScale.Text" xml:space="preserve">
     <value>EDX 공통</value>
@@ -946,7 +946,12 @@ Step 및 Num과 조합하여 아래의
     <value>EDX</value>
   </data>
   <data name="radioButtonSTEM_target_EDX.ToolTip" xml:space="preserve">
-    <value>ADF 계열 상 대신 STEM-EDX 원소 맵을 표시합니다. 특성 X 선 종류는 아래 목록에서 고릅니다. 껍질 채널(K, L, M)의 값은 입사 전자당 내각 공공 생성량(모델 값)입니다. 선 계열(Kα, Kβ, Lα, Lβ, Mα)의 값은 입사 전자당 생성되는 X 선 광자 수로, 형광 수율·Coster–Kronig 및 복사 캐스케이드·선 분기비를 적용했으며 오제 캐스케이드는 포함하지 않습니다. 자기흡수·검출기 입체각·검출 효율은 어느 쪽에도 적용되지 않았으므로 실측 X 선 계수가 아닙니다.</value>
+    <value>ADF 계열 영상 대신 STEM-EDX 원소 맵을 표시합니다. 아래 목록에서 특성 X선을 선택하세요.
+껍질 채널(K, L, M)의 값은 입사 전자 1개당 생성되는 내각 공공 수를 계산한 값입니다.
+선 계열(Kα, Kβ, Lα, Lβ, Mα)의 값은 입사 전자 1개당 생성되는 X선 광자 수입니다.
+형광 수율, Coster–Kronig 전이와 복사 전이에 따른 연쇄 과정, 선 분기비를 적용하며
+오제 전이에 따른 연쇄 과정은 포함하지 않습니다.
+자체 흡수, 검출기 입체각, 검출 효율을 적용하지 않으므로 두 값 모두 검출될 X선 계수의 예측값은 아닙니다.</value>
   </data>
   <data name="numericBoxSTEM_ConvergenceAngle.HeaderText" xml:space="preserve">
     <value>수렴 반각 α</value>
@@ -991,16 +996,20 @@ Step 및 Num과 조합하여 아래의
     <value>자동</value>
   </data>
   <data name="labelStemHolzLayers.ToolTip" xml:space="preserve">
-    <value>0차 라우에 영역의 양쪽에 각각 포함하는 고차 라우에 영역(HOLZ)의 층 수입니다. '행렬 공유'에서만 사용합니다.
-자동: 1차 라우에 영역 고리의 열감쇠를 추정하여 약할 때만 1차까지 포함하고, 그 밖에는 포함하지 않습니다. 이 영역을 포함할 수 없으면 투영 퍼텐셜로 계산합니다.
-0: 투영 퍼텐셜로 가장 빠릅니다. B = 0.5 Å²의 시험에서 1과의 차이는 명시야에서 저각까지의 상에서 약 1 % 이내였고, 고각 상(80–250 mrad)은 0–5 % 높게 나왔습니다.
-1: 1차 라우에 영역까지이며 몇 배의 시간이 걸립니다. 2 이상: 확인용.</value>
+    <value>0차 라우에 영역의 양쪽에 각각 포함할 고차 라우에 영역(HOLZ)의 층 수입니다. '행렬 공유'에서만 사용합니다.
+자동: 각 라우에 영역의 산란 강도와 열진동에 의한 감쇠를 추정해 기여가 클 것으로 예상되는 차수까지 포함합니다.
+해당하는 영역이 없거나 계산 규모가 너무 크면 0으로 설정합니다.
+0: 투영 퍼텐셜을 사용하므로 계산이 가장 빠릅니다. B = 0.5 Å²로 시험했을 때 명시야부터 저각까지의 영상에서
+1로 설정한 경우와의 강도 차이는 약 1 % 이내였습니다. 80–250 mrad 영상(이 시험에서는 TDS만 포함)의 강도는 0–5 % 높았습니다.
+1: 1차 라우에 영역까지 포함합니다. 계산 시간이 몇 배로 늘어납니다. 2 이상은 주로 결과를 확인할 때 사용합니다.</value>
   </data>
   <data name="comboBoxStemHolzLayers.ToolTip" xml:space="preserve">
-    <value>0차 라우에 영역의 양쪽에 각각 포함하는 고차 라우에 영역(HOLZ)의 층 수입니다. '행렬 공유'에서만 사용합니다.
-자동: 1차 라우에 영역 고리의 열감쇠를 추정하여 약할 때만 1차까지 포함하고, 그 밖에는 포함하지 않습니다. 이 영역을 포함할 수 없으면 투영 퍼텐셜로 계산합니다.
-0: 투영 퍼텐셜로 가장 빠릅니다. B = 0.5 Å²의 시험에서 1과의 차이는 명시야에서 저각까지의 상에서 약 1 % 이내였고, 고각 상(80–250 mrad)은 0–5 % 높게 나왔습니다.
-1: 1차 라우에 영역까지이며 몇 배의 시간이 걸립니다. 2 이상: 확인용.</value>
+    <value>0차 라우에 영역의 양쪽에 각각 포함할 고차 라우에 영역(HOLZ)의 층 수입니다. '행렬 공유'에서만 사용합니다.
+자동: 각 라우에 영역의 산란 강도와 열진동에 의한 감쇠를 추정해 기여가 클 것으로 예상되는 차수까지 포함합니다.
+해당하는 영역이 없거나 계산 규모가 너무 크면 0으로 설정합니다.
+0: 투영 퍼텐셜을 사용하므로 계산이 가장 빠릅니다. B = 0.5 Å²로 시험했을 때 명시야부터 저각까지의 영상에서
+1로 설정한 경우와의 강도 차이는 약 1 % 이내였습니다. 80–250 mrad 영상(이 시험에서는 TDS만 포함)의 강도는 0–5 % 높았습니다.
+1: 1차 라우에 영역까지 포함합니다. 계산 시간이 몇 배로 늘어납니다. 2 이상은 주로 결과를 확인할 때 사용합니다.</value>
   </data>
   <data name="comboBoxStemMethod.Items" xml:space="preserve">
     <value>자동</value>
@@ -1012,30 +1021,42 @@ Step 및 Num과 조합하여 아래의
     <value>입사 방향별</value>
   </data>
   <data name="labelStemMethod.ToolTip" xml:space="preserve">
-    <value>STEM 상의 계산 방법입니다.
-자동: '행렬 공유'를 사용할 수 있으면(입사 빔이 저지수 정대축에 평행하고 원자 변위 파라미터가 등방성) '행렬 공유'를, 그렇지 않으면 '입사 방향별'을 사용합니다. 현재 조건에서 어느 쪽이 쓰이는지는 아래 줄에 나타납니다.
-행렬 공유: 가로 방향 파수가 역격자 벡터만큼 다른 입사파를 하나의 행렬로 함께 풉니다. 따라서 입사 방향 사이를 보간하지 않습니다. 포함하는 빔은 탄성 산란각 상한으로 정해집니다.
-입사 방향별: 입사 방향마다 위에서 정한 회절파 수로 행렬을 풀고, 상을 만드는 데 필요한 진폭을 보간합니다. 기울어진 입사, 비등방성 원자 변위 파라미터, STEM-EDX, 이전 버전과의 비교에 사용합니다.</value>
+    <value>STEM 영상과 EDX 맵의 계산 방법입니다. 두 방법 모두 STEM-EDX를 지원합니다.
+자동: '행렬 공유'를 쓸 수 있으면 이 방법을, 그렇지 않으면 '입사 방향별'을 선택합니다.
+'행렬 공유'를 쓰려면 입사 빔이 저지수 정대축에 평행하고 원자 변위 파라미터가 등방성이며 메모리가 충분해야 합니다.
+현재 조건에서 사용할 방법은 아래 줄에 표시됩니다.
+행렬 공유: 파수 벡터의 횡방향 성분 차이가 역격자 벡터인 입사파들을 하나의 행렬로 함께 풉니다.
+입사 방향 사이의 보간이 필요 없습니다. 계산에 포함할 회절파는 'HOLZ 층 수'와 '탄성 산란각 상한'으로 정합니다.
+입사 방향별: 위에서 지정한 회절파 수로 입사 방향마다 동역학적 회절을 계산하고 영상 합성에 필요한 진폭을 보간합니다.
+빔이 기울어져 있거나 원자 변위 파라미터가 비등방성일 때, 또는 이전 버전과 비교할 때 사용합니다.</value>
   </data>
   <data name="comboBoxStemMethod.ToolTip" xml:space="preserve">
-    <value>STEM 상의 계산 방법입니다.
-자동: '행렬 공유'를 사용할 수 있으면(입사 빔이 저지수 정대축에 평행하고 원자 변위 파라미터가 등방성) '행렬 공유'를, 그렇지 않으면 '입사 방향별'을 사용합니다. 현재 조건에서 어느 쪽이 쓰이는지는 아래 줄에 나타납니다.
-행렬 공유: 가로 방향 파수가 역격자 벡터만큼 다른 입사파를 하나의 행렬로 함께 풉니다. 따라서 입사 방향 사이를 보간하지 않습니다. 포함하는 빔은 탄성 산란각 상한으로 정해집니다.
-입사 방향별: 입사 방향마다 위에서 정한 회절파 수로 행렬을 풀고, 상을 만드는 데 필요한 진폭을 보간합니다. 기울어진 입사, 비등방성 원자 변위 파라미터, STEM-EDX, 이전 버전과의 비교에 사용합니다.</value>
+    <value>STEM 영상과 EDX 맵의 계산 방법입니다. 두 방법 모두 STEM-EDX를 지원합니다.
+자동: '행렬 공유'를 쓸 수 있으면 이 방법을, 그렇지 않으면 '입사 방향별'을 선택합니다.
+'행렬 공유'를 쓰려면 입사 빔이 저지수 정대축에 평행하고 원자 변위 파라미터가 등방성이며 메모리가 충분해야 합니다.
+현재 조건에서 사용할 방법은 아래 줄에 표시됩니다.
+행렬 공유: 파수 벡터의 횡방향 성분 차이가 역격자 벡터인 입사파들을 하나의 행렬로 함께 풉니다.
+입사 방향 사이의 보간이 필요 없습니다. 계산에 포함할 회절파는 'HOLZ 층 수'와 '탄성 산란각 상한'으로 정합니다.
+입사 방향별: 위에서 지정한 회절파 수로 입사 방향마다 동역학적 회절을 계산하고 영상 합성에 필요한 진폭을 보간합니다.
+빔이 기울어져 있거나 원자 변위 파라미터가 비등방성일 때, 또는 이전 버전과 비교할 때 사용합니다.</value>
   </data>
   <data name="labelStemStaticLattice.Text" xml:space="preserve">
     <value>유효한 원자 변위 파라미터가 없어 열진동 없이 계산합니다(TDS = 0). 암시야상은 실험보다 훨씬 약할 수 있습니다.</value>
   </data>
   <data name="labelStemStaticLattice.ToolTip" xml:space="preserve">
-    <value>이 결정은 모든 원자의 변위 파라미터가 0입니다. 원자가 정지해 있는 것으로 계산하므로 열 확산 산란(TDS)이 없습니다.
-암시야상(LAADF, HAADF)의 강도는 주로 TDS에서 나옵니다.
-TDS를 포함하려면 주 창의 '원자 정보' 탭에 있는 '원자 변위 (B)' 탭에서 값을 입력하세요. 알려진 값이 없으면 시험 삼아 B = 0.5 Å² 정도를 쓸 수 있습니다.</value>
+    <value>이 결정에서 점유율이 0이 아닌 원자 자리 중 유효 변위 파라미터가 0보다 큰 자리가 없습니다. 원자가 정지해 있다고 가정하므로 열 확산 산란(TDS)이 없습니다.
+암시야 영상(LAADF, HAADF)의 강도는 주로 TDS에서 나옵니다.
+TDS를 포함하려면 메인 창의 '원자 정보' 탭에서 '원자 변위 (B)' 탭을 열고 값을 입력하세요. 값을 모르면 시험 삼아 B = 0.5 Å² 정도를 사용해 보세요.</value>
   </data>
   <data name="labelStemForecast.ToolTip" xml:space="preserve">
-    <value>STEM 상의 계산 방법입니다.
-자동: '행렬 공유'를 사용할 수 있으면(입사 빔이 저지수 정대축에 평행하고 원자 변위 파라미터가 등방성) '행렬 공유'를, 그렇지 않으면 '입사 방향별'을 사용합니다. 현재 조건에서 어느 쪽이 쓰이는지는 아래 줄에 나타납니다.
-행렬 공유: 가로 방향 파수가 역격자 벡터만큼 다른 입사파를 하나의 행렬로 함께 풉니다. 따라서 입사 방향 사이를 보간하지 않습니다. 포함하는 빔은 탄성 산란각 상한으로 정해집니다.
-입사 방향별: 입사 방향마다 위에서 정한 회절파 수로 행렬을 풀고, 상을 만드는 데 필요한 진폭을 보간합니다. 기울어진 입사, 비등방성 원자 변위 파라미터, STEM-EDX, 이전 버전과의 비교에 사용합니다.</value>
+    <value>STEM 영상과 EDX 맵의 계산 방법입니다. 두 방법 모두 STEM-EDX를 지원합니다.
+자동: '행렬 공유'를 쓸 수 있으면 이 방법을, 그렇지 않으면 '입사 방향별'을 선택합니다.
+'행렬 공유'를 쓰려면 입사 빔이 저지수 정대축에 평행하고 원자 변위 파라미터가 등방성이며 메모리가 충분해야 합니다.
+현재 조건에서 사용할 방법은 아래 줄에 표시됩니다.
+행렬 공유: 파수 벡터의 횡방향 성분 차이가 역격자 벡터인 입사파들을 하나의 행렬로 함께 풉니다.
+입사 방향 사이의 보간이 필요 없습니다. 계산에 포함할 회절파는 'HOLZ 층 수'와 '탄성 산란각 상한'으로 정합니다.
+입사 방향별: 위에서 지정한 회절파 수로 입사 방향마다 동역학적 회절을 계산하고 영상 합성에 필요한 진폭을 보간합니다.
+빔이 기울어져 있거나 원자 변위 파라미터가 비등방성일 때, 또는 이전 버전과 비교할 때 사용합니다.</value>
   </data>
   <data name="numericBoxStemElasticLimit.HeaderText" xml:space="preserve">
     <value>탄성 산란각 상한</value>
@@ -1044,21 +1065,24 @@ TDS를 포함하려면 주 창의 '원자 정보' 탭에 있는 '원자 변위 (
     <value>자동</value>
   </data>
   <data name="numericBoxStemElasticLimit.ToolTip" xml:space="preserve">
-    <value>계산에 넣는 탄성 산란각의 상한입니다. '행렬 공유'에서만 사용합니다. 검출기의 바깥쪽 각과는 다른 설정입니다.
-'입사 방향별'의 회절파 수에 해당하는 설정으로, 각도가 클수록 한 행렬에 들어가는 빔이 늘어납니다. 행렬의 차원은 각도의 제곱으로 늘어나고, 계산 시간과 메모리도 늘어납니다.
-자동: 200 kV, 수렴 반각 25 mrad에서 약 75 mrad입니다(가로 방향 파수로 30 nm⁻¹ 이상, 수렴 원의 가장자리보다 20 nm⁻¹ 이상 바깥까지). HOLZ 고리를 넣는 데 필요하면 더 넓힙니다.
-이보다 바깥의 탄성 산란은 상에 들어가지 않습니다. 열 확산 산란은 검출기 전체에서 계산합니다.</value>
+    <value>계산에 포함할 최대 탄성 산란각입니다. '행렬 공유'에서만 사용하며 검출기의 외측 수집 반각과는 별개입니다.
+'입사 방향별'의 회절파 수에 해당하는 설정입니다. 상한을 높이면 회절파 수가 늘어 계산 시간과 메모리 사용량이 증가합니다.
+자동: 200 kV, 수렴 반각 25 mrad에서 보통 약 75 mrad입니다. EDX 맵도 계산하면 약 100–150 mrad로 높아집니다.
+원자의 B 값이 작을수록 상한이 높아집니다. 실제 상한은 HOLZ 고리와 사용 가능한 메모리에 따라서도 달라집니다.
+상한을 넘는 탄성 산란은 영상에 포함되지 않습니다. 열 확산 산란은 검출기 전 범위에서 계산합니다.</value>
   </data>
   <data name="checkBoxStemElasticLimitAuto.ToolTip" xml:space="preserve">
-    <value>계산에 넣는 탄성 산란각의 상한입니다. '행렬 공유'에서만 사용합니다. 검출기의 바깥쪽 각과는 다른 설정입니다.
-'입사 방향별'의 회절파 수에 해당하는 설정으로, 각도가 클수록 한 행렬에 들어가는 빔이 늘어납니다. 행렬의 차원은 각도의 제곱으로 늘어나고, 계산 시간과 메모리도 늘어납니다.
-자동: 200 kV, 수렴 반각 25 mrad에서 약 75 mrad입니다(가로 방향 파수로 30 nm⁻¹ 이상, 수렴 원의 가장자리보다 20 nm⁻¹ 이상 바깥까지). HOLZ 고리를 넣는 데 필요하면 더 넓힙니다.
-이보다 바깥의 탄성 산란은 상에 들어가지 않습니다. 열 확산 산란은 검출기 전체에서 계산합니다.</value>
+    <value>계산에 포함할 최대 탄성 산란각입니다. '행렬 공유'에서만 사용하며 검출기의 외측 수집 반각과는 별개입니다.
+'입사 방향별'의 회절파 수에 해당하는 설정입니다. 상한을 높이면 회절파 수가 늘어 계산 시간과 메모리 사용량이 증가합니다.
+자동: 200 kV, 수렴 반각 25 mrad에서 보통 약 75 mrad입니다. EDX 맵도 계산하면 약 100–150 mrad로 높아집니다.
+원자의 B 값이 작을수록 상한이 높아집니다. 실제 상한은 HOLZ 고리와 사용 가능한 메모리에 따라서도 달라집니다.
+상한을 넘는 탄성 산란은 영상에 포함되지 않습니다. 열 확산 산란은 검출기 전 범위에서 계산합니다.</value>
   </data>
   <data name="numericBoxStemElasticLimit.ToolTip1" xml:space="preserve">
-    <value>계산에 넣는 탄성 산란각의 상한입니다. '행렬 공유'에서만 사용합니다. 검출기의 바깥쪽 각과는 다른 설정입니다.
-'입사 방향별'의 회절파 수에 해당하는 설정으로, 각도가 클수록 한 행렬에 들어가는 빔이 늘어납니다. 행렬의 차원은 각도의 제곱으로 늘어나고, 계산 시간과 메모리도 늘어납니다.
-자동: 200 kV, 수렴 반각 25 mrad에서 약 75 mrad입니다(가로 방향 파수로 30 nm⁻¹ 이상, 수렴 원의 가장자리보다 20 nm⁻¹ 이상 바깥까지). HOLZ 고리를 넣는 데 필요하면 더 넓힙니다.
-이보다 바깥의 탄성 산란은 상에 들어가지 않습니다. 열 확산 산란은 검출기 전체에서 계산합니다.</value>
+    <value>계산에 포함할 최대 탄성 산란각입니다. '행렬 공유'에서만 사용하며 검출기의 외측 수집 반각과는 별개입니다.
+'입사 방향별'의 회절파 수에 해당하는 설정입니다. 상한을 높이면 회절파 수가 늘어 계산 시간과 메모리 사용량이 증가합니다.
+자동: 200 kV, 수렴 반각 25 mrad에서 보통 약 75 mrad입니다. EDX 맵도 계산하면 약 100–150 mrad로 높아집니다.
+원자의 B 값이 작을수록 상한이 높아집니다. 실제 상한은 HOLZ 고리와 사용 가능한 메모리에 따라서도 달라집니다.
+상한을 넘는 탄성 산란은 영상에 포함되지 않습니다. 열 확산 산란은 검출기 전 범위에서 계산합니다.</value>
   </data>
 </root>

@@ -129,7 +129,7 @@
     <value>Détecter &amp;&amp; ajuster les taches</value>
   </data>
   <data name="toolStripMenuItem1.Text" xml:space="preserve">
-    <value>Clic droit / double-clic droit : Dézoomer (×1/1.2 ; un double-clic compte deux fois)</value>
+    <value>Clic droit / double-clic droit : dézoomer (×1/1,2, le double-clic compte deux fois)</value>
   </data>
   <data name="numericBoxAcceptableError.HeaderText" xml:space="preserve">
     <value>Erreur acceptable</value>
@@ -281,9 +281,9 @@ intégrées des taches (expérimental). Il faut d'abord
 désigner la tache du faisceau direct.</value>
   </data>
   <data name="numericBoxNearestNeighbor.ToolTip1" xml:space="preserve">
-    <value>Séparation minimale (px) autorisée entre les
-taches détectées ; les pics plus proches que cela sont
-fusionnés pour qu'une même tache ne soit pas comptée deux fois.</value>
+    <value>Distance seuil entre les taches (px). Pour éviter les
+doublons, la détection écarte un candidat si sa distance à
+une tache déjà retenue est inférieure ou égale à ce seuil.</value>
   </data>
   <data name="numericBoxNearestNeighbor.ToolTip" xml:space="preserve">
     <value>Distance seuil entre les taches (px). Pour éviter les
@@ -312,9 +312,11 @@ une tache déjà retenue est inférieure ou égale à ce seuil.</value>
     <value>Arrêter le calcul en cours</value>
   </data>
   <data name="dataGridViewSpots.ToolTip" xml:space="preserve">
-    <value>Tableau des taches observées ; cochez « Direct » pour définir la
-tache du faisceau direct, cliquez sur « Ajust. » d'une ligne pour ajuster son
-pic, ou sélectionnez une ligne pour la surligner sur le cliché</value>
+    <value>Tableau des taches observées. Cochez la case de la première
+colonne pour désigner la tache du faisceau direct.
+Cliquez sur « Fit » pour ajuster le pic de la tache.
+Sélectionnez une ligne pour mettre la tache en évidence
+sur le cliché.</value>
   </data>
   <data name="numericBoxDiffractedWaves.ToolTip" xml:space="preserve">
     <value>Nombre demandé de faisceaux diffractés pour l'affinement de
@@ -323,10 +325,10 @@ l'épaisseur et de la direction en théorie dynamique (1 à
 allonge le calcul.</value>
   </data>
   <data name="numericBoxDiffractedWaves.ToolTip1" xml:space="preserve">
-    <value>Nombre maximal de faisceaux diffractés (ondes de
-Bloch) inclus dans l'affinement dynamique de
-l'épaisseur/direction ; plus d'ondes donne une
-précision supérieure mais un calcul plus lent (1-2048).</value>
+    <value>Nombre demandé de faisceaux diffractés pour l'affinement de
+l'épaisseur et de la direction en théorie dynamique (1 à
+2048). Augmenter ce nombre améliore la précision mais
+allonge le calcul.</value>
   </data>
   <data name="numericBoxDonut.ToolTip" xml:space="preserve">
     <value>Largeur (px) de l'anneau extérieur entourant
@@ -363,8 +365,9 @@ autour de chaque tache utilisée pour l'ajustement du pic ; les pixels à l'int�
 de ce cercle sont ajustés avec la fonction pseudo-Voigt.</value>
   </data>
   <data name="buttonDeleteSpot.ToolTip" xml:space="preserve">
-    <value>Supprime la tache actuellement sélectionnée de la
-liste (utilisez le bouton « Effacer toutes les taches » pour supprimer toutes les taches).</value>
+    <value>Supprime la tache sélectionnée de la liste.
+Pour supprimer toutes les taches, cliquez sur
+« Tout effacer ».</value>
   </data>
   <data name="dataGridViewCandidates.ToolTip" xml:space="preserve">
     <value>Liste des candidats d'indexation trouvés ; sélectionnez une
@@ -416,8 +419,8 @@ observées aux réflexions candidates (0,1-10%).</value>
     <value>Enregistrer les informations ci-dessus</value>
   </data>
   <data name="buttonResetRangeForAllSpots.ToolTip" xml:space="preserve">
-    <value>Régler le rayon d'ajustement de chaque tache à la
-valeur actuelle de « Plage d'ajustement (rayon) » (px).</value>
+    <value>Applique à toutes les taches la valeur actuelle
+de « Rayon d'ajust. » (px).</value>
   </data>
   <data name="radioButtonPixelSizeUnitInverse.ToolTip" xml:space="preserve">
     <value>Unité de la taille de pixel : nanomètres inverses</value>

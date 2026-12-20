@@ -45,8 +45,8 @@ $U_g$와 $U'_g$는 동시에 표시할 수 있습니다(체크된 각 항목마�
 
 | 모드 | 옵션 |
 |------|---------|
-| **Magnitude and phase** | **Both** / **Magnitude only** / **Phase only** (위상은 컬러 휠로 렌더링되며, 아래에 위상 척도가 표시됩니다) |
-| **Real and imaginary part** | **Both** / **Real only** / **Imaginary only** |
+| **크기와 위상** | **둘 다** / **크기만** / **위상만** (위상은 컬러 휠로 렌더링되며, 아래에 위상 척도가 표시됩니다) |
+| **실수부와 허수부** | **둘 다** / **실수부만** / **허수부만** |
 
 ---
 
@@ -54,7 +54,7 @@ $U_g$와 $U'_g$는 동시에 표시할 수 있습니다(체크된 각 항목마�
 
 ![이미지 속성](../../assets/cap-ko-auto/FormImageSimulator.splitContainer1.groupBoxSimulation.panelModeOptions.panelImageProperties.groupBoxImageProperty.png)
 
-- **Size (W×H)** — 생성되는 이미지의 픽셀 크기(기본값 512×512).
+- **크기 (W×H)** — 생성되는 이미지의 픽셀 크기(기본값 512×512).
 - **Resolution** — 샘플링 해상도(pm/px).
 
 ---
@@ -69,7 +69,7 @@ $U_g$와 $U'_g$는 동시에 표시할 수 있습니다(체크된 각 항목마�
 
 ## 이미지 조정(왼쪽)
 
-밝기(Min / Max), 색상 척도 및 단위 격자 그리드 오버레이는 왼쪽의 **Adjust**와 **Display**에서 설정합니다(자세한 내용은 [개요 페이지](index.md#display-settings) 참조).
+밝기(Min / Max), 색상 척도 및 단위 격자 그리드 오버레이는 왼쪽의 **조정**와 **표시**에서 설정합니다(자세한 내용은 [개요 페이지](index.md#display-settings) 참조).
 
 ---
 

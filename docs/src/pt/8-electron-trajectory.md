@@ -46,7 +46,7 @@ As trajetórias dos elétrons retroespalhados são desenhadas em **vermelho**, e
 - **Do eixo Z (=direção do feixe)** / **Do eixo X (eixo de rotação)** / **Da normal à superfície** : alinham a vista com as direções padrão.
 - **Número de trajetórias a desenhar** (1–100 000, padrão 500) : quantas das trajetórias calculadas renderizar (desenhar todas as 100 000 seria ilegível e lento). São tomadas as primeiras na ordem de cálculo, contando apenas os elétrons retroespalhados quando as trajetórias que terminam dentro da amostra estão ocultas.
 - **Desenhar eixos** / **Desenhar círculos-guia** : as setas dos eixos e a escala de distância.
-- **Desenhar trajetórias absorvidas na amostra** inclui as trajetórias encerradas quando a energia do elétron cai para 2 keV ou menos dentro da amostra.
+- **Desenhar trajetórias encerradas na amostra** inclui as trajetórias dos elétrons cujo rastreamento termina dentro da amostra quando a energia cai para 2 keV ou menos.
 - **Desenhar o caminho após o escape** : continua desenhando o caminho de um elétron retroespalhado depois que ele deixou a superfície.
 
 ---
@@ -57,7 +57,7 @@ As trajetórias dos elétrons retroespalhados são desenhadas em **vermelho**, e
 
 A seção de choque, o livre caminho médio elástico e o poder de freamento se referem à energia incidente do último cálculo. O coeficiente de retroespalhamento e a energia média de saída são calculados a partir das trajetórias. A seção de choque e o poder de freamento trazem entre colchetes o nome do modelo que os produziu.
 
-- **Seção de choque de dispersão (σ_E)** (nm²) — seção de choque elástica total por átomo.
+- **Seção de choque elástica (σ_E)** (nm²) — seção de choque elástica total por átomo.
 - **Livre caminho médio elástico (λ)** (nm) — distância média entre eventos de espalhamento elástico.
 - **Poder de freamento (dE/ds)** (eV/nm, negativo) — variação da energia do elétron, com sinal, por unidade de comprimento de trajetória.
 - **Coeficiente de elétrons retroespalhados, η** (%) — a fração dos elétrons incidentes que escapam pela superfície de entrada com energia superior a 2 keV. É a grandeza na qual se baseia o contraste das imagens BSE.
@@ -73,7 +73,7 @@ Distribuição angular dos elétrons retroespalhados, desenhada em uma estereone
 
 - **Frequência** / **Energia média** / **Desvio padrão da energia** : a grandeza mapeada em cor — o número de elétrons em cada intervalo de direção dividido pela área projetada desse intervalo, a energia média dos elétrons ou o desvio padrão da energia.
 - **Desenhar eixos** : sobrepõe as direções +X / ±Y / ±Z.
-- **Min** e **Max** definem os limites da escala de cores. Quanto menor o valor em graus indicado em **Resolução**, maior o número de subdivisões radiais da projeção. Em **Cor**, escolha o mapa de cores.
+- **Min** e **Max** definem os limites da escala de cores. **Resolução** define a resolução angular da projeção, em graus. Em **Cor**, escolha o mapa de cores.
 
 ---
 

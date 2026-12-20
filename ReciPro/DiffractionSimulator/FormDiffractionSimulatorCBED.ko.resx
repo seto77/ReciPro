@@ -149,9 +149,9 @@
 설정합니다. 솔버가 Auto일 때는 비활성화됩니다.</value>
   </data>
   <data name="numericBoxThread.ToolTip1" xml:space="preserve">
-    <value>CBED(수렴 전자 회절)의 블로흐 파동
+    <value>CBED(수렴빔 전자 회절)의 블로흐파
 계산에 사용하는 CPU 스레드 수(1~128)를
-설정합니다. Solver가 Auto일 때는 비활성화됩니다.</value>
+설정합니다. 솔버가 Auto일 때는 비활성화됩니다.</value>
   </data>
   <data name="radioButtonCBED.ToolTip" xml:space="preserve">
     <value>CBED(수렴빔 전자 회절) 모드:
@@ -193,19 +193,19 @@
     <value>시료 두께의 범위와 간격을 설정합니다</value>
   </data>
   <data name="numericBoxWholeThicknessStart.ToolTip1" xml:space="preserve">
-    <value>시료 두께의 범위와 단계를 설정합니다</value>
+    <value>시료 두께의 범위와 간격을 설정합니다</value>
   </data>
   <data name="numericBoxThicknessEnd.ToolTip" xml:space="preserve">
     <value>시료 두께의 범위와 간격을 설정합니다</value>
   </data>
   <data name="numericBoxThicknessEnd.ToolTip1" xml:space="preserve">
-    <value>시료 두께의 범위와 단계를 설정합니다</value>
+    <value>시료 두께의 범위와 간격을 설정합니다</value>
   </data>
   <data name="numericBoxThicknessStep.ToolTip" xml:space="preserve">
     <value>시료 두께의 범위와 간격을 설정합니다</value>
   </data>
   <data name="numericBoxThicknessStep.ToolTip1" xml:space="preserve">
-    <value>시료 두께의 범위와 단계를 설정합니다</value>
+    <value>시료 두께의 범위와 간격을 설정합니다</value>
   </data>
   <data name="buttonStop.ToolTip" xml:space="preserve">
     <value>현재 시뮬레이션을 중지합니다</value>

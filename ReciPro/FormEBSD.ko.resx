@@ -307,13 +307,11 @@
     <value>EBSD 시뮬레이터</value>
   </data>
   <data name="colorControlBackGround.ToolTip" xml:space="preserve">
-    <value>EBSD 패턴 표시의 배경색을 설정합니다.
-"Apply structure factors"가 켜져 있을 때
+    <value>EBSD 패턴 표시의 배경색을 설정합니다. "구조 인자를 기쿠치 선 강도에 적용"가 켜져 있을 때
 약한 기쿠치 선이 이 색으로 흐려집니다.</value>
   </data>
   <data name="colorControlBackGround.ToolTip1" xml:space="preserve">
-    <value>EBSD 패턴 표시의 배경색을 설정합니다.
-"Apply structure factors"가 켜져 있을 때
+    <value>EBSD 패턴 표시의 배경색을 설정합니다. "구조 인자를 기쿠치 선 강도에 적용"가 켜져 있을 때
 약한 기쿠치 선이 이 색으로 흐려집니다.</value>
   </data>
   <data name="colorControlString.ToolTip" xml:space="preserve">
@@ -437,11 +435,9 @@ a축(빨강)·b축(초록)·c축(파랑)을 ± 양방향
 그룹이 활성화됩니다.</value>
   </data>
   <data name="checkBoxKikuchiLine_Kinematical.ToolTip" xml:space="preserve">
-    <value>각 기쿠치 선을 구조 인자(운동학적 회절
-강도 = 단위 격자 하나가 산란하는
-진폭)로 가중하여, 선 색을 배경 쪽으로
-혼합함으로써 강한 반사일수록 더 진하게
-표시합니다.</value>
+    <value>구조 인자 F의 절댓값의 제곱에 비례하는 운동학적
+회절 강도의 상대값에 따라 기쿠치 선의 색을 조절합니다.
+반사가 약할수록 선의 색이 배경색에 가까워집니다.</value>
   </data>
   <data name="checkBoxMasterPattern3DAxisArrows.ToolTip" xml:space="preserve">
     <value>3D 마스터 패턴 뷰에 결정축(a, b, c) 화살표
@@ -916,16 +912,20 @@ Radon 밴드 증거의 z 값, ZNCC = 시뮬레이션 패턴과의
     <value>MC 히스토그램으로 에너지 분포</value>
   </data>
   <data name="checkBoxEnergyHistogram.ToolTip" xml:space="preserve">
-    <value>방향 빈마다의 출사 에너지 분포를 비대칭 가우스 피팅 대신
-몬테카를로 전자의 원시 히스토그램(φ 가중, 이웃한 두 에너지
-슬라이스에 선형 배분)으로 만듭니다. 가우스는 E₀ 부근의 피크를
-2~3분의 1로 과소평가하여 밴드를 넓게 보이게 합니다.
-켜면 손실 의존 콘트라스트 A(E) 도 슬라이스의 에너지가 아니라
-전자마다 자신의 출사 에너지로 곱한 뒤 배분합니다.
-기본값은 OFF: 기본 E_c(0.8 keV)는 가우스로 맞춘 값이므로,
-켜면 E_c를 재교정해야 합니다. Si004, 20 kV의 고정 18개 밴드 폭의
-중앙값으로는 약 0.9 keV가 잠정적인 기준이지만, 평가 지표에 따라
-다릅니다. 저장된 몬테카를로 전자의 재비닝으로 적용됩니다.</value>
+    <value>각 출사 방향 구간의 에너지 분포를 비대칭 가우스 함수로
+근사하는 대신 몬테카를로 계산의 원시 히스토그램을 사용합니다.
+각 전자에 φ 가중치를 적용해 인접한 두 에너지 슬라이스에
+선형으로 배분합니다.
+E₀ 부근의 피크는 히스토그램에서 가우스 근사보다 2~3배
+높습니다. 가우스 근사에서는 밴드가 더 넓게 나타납니다.
+이 옵션을 켜면 에너지 손실에 따른 대비 계수 A(E)도 각 전자의
+출사 에너지로 계산해 슬라이스에 배분하기 전에 적용합니다.
+기본값은 꺼짐입니다. E_c를 직접 수정하지 않았다면 이 옵션을
+켤 때 0.9 keV, 끌 때 0.8 keV로 자동 전환됩니다.
+직접 입력한 값은 유지됩니다. 0.9 keV는 미리 정한 밴드 18개의
+폭의 중앙값(Si004, 20 kV)을 기준으로 한 잠정값이며,
+평가 지표에 따라 달라집니다. 설정을 바꾸면 저장된 몬테카를로
+전자 데이터를 구간별로 다시 집계합니다.</value>
   </data>
   <data name="checkBoxFlattenBackground.Text" xml:space="preserve">
     <value>배경 평탄화</value>

@@ -68,7 +68,7 @@ Estes se aplicam à janela do padrão de difração compartilhada pelas simulaç
 | Clique direito | Reduzir o zoom (×1/1.2) |
 | Arrastar com o botão direito um retângulo | Ampliar o zoom na região selecionada |
 | Clique duplo direito na barra de status | Copiar um resumo em texto das configurações atuais: cristal e ângulos de Euler, fonte, energia, comprimento de onda, óptica, forma dos pontos, cálculo de intensidade (para **Teoria dinâmica**, também a espessura, o número de ondas difratadas e, para PED, o ângulo de precessão) e a geometria do detector <!-- 261105Cl 監査: statusStrip1_MouseDown (C24) --> |
-| Clique duplo direito em um botão de camada ativo (Spots / Kikuchi / Debye / Scale) | Piscar essa camada ligando e desligando |
+| Clique duplo direito em um botão de camada ativo (**Pontos** / **Linhas de Kikuchi** / **Anéis de Debye** / **Escala**) | Piscar essa camada ligando e desligando |
 
 Essas combinações também aparecem no menu **Dicas de atalhos** da janela.
 
@@ -81,7 +81,7 @@ As janelas auxiliares abertas a partir daqui adicionam mais alguns:
 | Soltar um arquivo `.prm` ou uma imagem — **Geometria do detector** | Carregar geometria do detector / imagem de overlay |
 | Soltar um perfil `.txt` — **Compressão dinâmica** | Carregar perfis de posição/tempo/pressão (escolha o tempo com o controle deslizante **Tempo**; arraste as linhas verticais no gráfico para definir a frente / a traseira) |
 
-Os atalhos <kbd>CTRL</kbd>+<kbd>SHIFT</kbd> de toda a aplicação, da janela principal, também funcionam enquanto esta janela está em foco (consulte [janela principal](../0-main-window.md)).
+Os atalhos da [janela principal](../0-main-window.md) para girar o cristal (<kbd>CTRL</kbd>+<kbd>SHIFT</kbd> + teclas de seta) também funcionam quando esta janela está em foco.
 
 → Consulte **[21. Atalhos de teclado e mouse](../21-shortcuts.md)** para todas as janelas de uma só vez.
 
@@ -120,7 +120,7 @@ A linha **Posição do mouse:** acima do padrão mostra, para a posição do cur
 
 | Item de menu | Descrição |
 |-----------|-------------|
-| **Salvar imagem** | Salvar o padrão de difração exibido, **Como imagem (formato PNG)** ou **Como metarquivo (EMF/SVG/PDF)**. Para o metarquivo, o tipo de arquivo escolhido na caixa de diálogo de salvamento define EMF, SVG ou PDF; os três mantêm os pontos, os índices e os rótulos como vetores, e em SVG e PDF o texto continua sendo texto (o PDF incorpora as fontes). <!-- 261219Cl SVG・PDF の保存 (4aef2b1a・88bb3ba1) --> |
+| **Salvar imagem** | Salvar o padrão de difração exibido, **Como imagem (formato PNG)** ou **Como metarquivo (EMF/SVG/PDF)**. Para o metarquivo, o tipo de arquivo escolhido na caixa de diálogo de salvamento define EMF, SVG ou PDF; os três mantêm os pontos, os índices e os rótulos como vetores. SVG e PDF geralmente preservam o texto. O PDF incorpora as fontes permitidas e pode converter caracteres em contornos. <!-- 261219Cl SVG・PDF の保存 (4aef2b1a・88bb3ba1) --> |
 | **Salvar área do detector** | Salvar apenas o recorte da área do detector (PNG / EMF / SVG / PDF) na grade de pixels do detector. Exibido apenas enquanto a área do detector estiver sendo mostrada. Pergunta-se se a imagem sobreposta deve ser incluída somente quando há uma carregada. <!-- 261105Cl 監査: SaveOrCopyDetector (C18) --> |
 | **Salvar discos CBED** | Apenas no modo CBED: salvar os discos calculados **como imagens individuais (formato PNG / TIFF)** ou **como imagem coletiva (formato PNG / TIFF)**. Sempre os discos CBED, mesmo enquanto a área do detector está sendo exibida. |
 | **Copiar** | Copiar a imagem exibida para a área de transferência (**como imagem** / **como metarquivo (EMF)**). |
@@ -273,7 +273,7 @@ O esquema (canto superior esquerdo) mostra os vetores na esfera de Ewald e defin
 | Coluna | Significado |
 |--------|---------|
 | **R** | função de avaliação $R = \lvert\mathbf{g}\rvert\, Q_g^2$ (acima; usada para selecionar / ordenar reflexos) |
-| **h, k, (i,) l** | índices de Miller (*i* é o índice hexagonal redundante, mostrado apenas para cristais hexagonais) |
+| **h, k, (i,) l** | índices de Miller. O índice adicional *i* é redundante e aparece para cristais descritos em eixos hexagonais quando a notação de quatro índices de Miller–Bravais está ativada |
 | **d** | distância interplanar (nm) |
 | **gX, gY, gZ** | componentes do vetor da rede recíproca *g* (1/nm) |
 | **\|g\|** | magnitude de *g* (1/nm) |
@@ -291,7 +291,7 @@ O esquema (canto superior esquerdo) mostra os vetores na esfera de Ewald e defin
 - Em **Unidade de potencial:**, escolha entre **Vg [eV]** (energia potencial do elétron, eV) e **Ug [nm⁻²]** (a grandeza escalonada $U_g = (2 m_0/h^2)\, V_g$ que entra nas equações de ondas de Bloch). Conforme a escolha, os cabeçalhos das colunas mostram *Vg / V'g* ou *Ug / U'g*. Essa opção só aparece para elétrons. <!-- 261106Cl 作者の決定 C5 -->
 - Acima da tabela são exibidos a tensão de aceleração, o comprimento de onda ($\lambda = 1/k_\text{vac}$), a razão de massa relativística $m/m_0$, a razão de velocidade $v/c$, o volume da rede, a espessura da amostra e (no modo CBED) o semiângulo de convergência α. A espessura só aparece num cálculo de **Teoria dinâmica** (no modo CBED, a espessura da janela CBED) e o semiângulo só no modo CBED; caso contrário, aparecem como "-".
 - **Nota 1:** a unidade de comprimento é **nm**, não Å. **Nota 2:** a unidade de número de onda é **1/nm**, não 2π/nm.
-- **Dígito efetivo** : número de algarismos significativos mostrados na tabela (1–16, padrão 4). **Ajustar largura da linha automaticamente** : ajustar automaticamente as larguras das colunas. **Copiar p/ área de transf.** : exporta a tabela como texto que pode ser colado em uma planilha. **Salvar como CSV** : grava a mesma tabela (as colunas visíveis) em um arquivo CSV; o separador decimal é sempre o ponto, de modo que o arquivo continua válido em locales com vírgula decimal. **Copiar p/ área de transf.** e **Salvar como CSV** funcionam mesmo quando a tabela tem uma única linha. Ambos começam com linhas `# chave: valor` que dão as condições (fonte, tensão de aceleração ou energia, comprimento de onda, espessura, semiângulo de convergência em CBED, cristal, ângulos de Euler, modo de cálculo), e os cabeçalhos das colunas trazem as unidades, p. ex. `d (nm)`, `Sg (nm⁻¹)`, `Qg (nm⁻²)`. <!-- 261106Cl 作者の決定 C22 -->
+- **Dígito efetivo** : número de algarismos significativos mostrados na tabela (1–16, padrão 4). **Ajustar largura da coluna automaticamente** adapta a largura de cada coluna ao conteúdo. **Copiar p/ área de transf.** : exporta a tabela como texto que pode ser colado em uma planilha. **Salvar como CSV** : grava a mesma tabela (as colunas visíveis) em um arquivo CSV; o separador decimal é sempre o ponto, de modo que o arquivo continua válido em locales com vírgula decimal. **Copiar p/ área de transf.** e **Salvar como CSV** funcionam mesmo quando a tabela tem uma única linha. Ambos começam com linhas `# chave: valor` que dão as condições (fonte, tensão de aceleração ou energia, comprimento de onda, espessura, semiângulo de convergência em CBED, cristal, ângulos de Euler, modo de cálculo), e os cabeçalhos das colunas trazem as unidades, p. ex. `d (nm)`, `Sg (nm⁻¹)`, `Qg (nm⁻²)`. A cópia reúne os índices em uma célula. O CSV usa colunas separadas para h, k, l (h, k, i, l com quatro índices). <!-- 261106Cl 作者の決定 C22 -->
 
 ---
 
@@ -321,7 +321,7 @@ Consulte também [Sistema de coordenadas do detector](../appendix/a1-coordinate-
 
 ![Compressão dinâmica](../../assets/cap-pt-auto/FormDiffractionSimulatorDynamicCompression.png)
 
-Uma janela para simular a difração de uma amostra comprimida por choque (compressão dinâmica). Solte um arquivo `.txt` separado por tabulações com três colunas (profundidade em µm, tempo em ns, pressão em MBar) para carregar perfis de pressão para cada tempo; o eixo horizontal do gráfico é a profundidade (µm); o controle deslizante **Tempo** (ns) seleciona o perfil mostrado no gráfico. As duas linhas verticais no gráfico (**Frente** / **Trás**) podem ser arrastadas para definir a frente e a traseira da compressão. A janela também reúne o modelo de compressão (**2018 model** ou **2019 model**), a velocidade da onda de choque **Us** e a da onda de descompressão **Ur** (km/s), a **EOS** (K0, K'0), o **Plano de choque** / **Plano deslizam.**, as distribuições de rotação das áreas comprimida e liberada, o coeficiente de absorção de massa, o passo em Ω e **Salvar padrões** (`#.tif`), e é executada com **Simular**. Uma largura de rotação σ igual a 0 (ou um número de divisões 0 para o ângulo de rotação) é tratada como uma única orientação. Quer a execução tenha êxito ou falhe, o cristal e a sua orientação são restaurados em seguida. <!-- 261105Cl 監査: FormDiffractionSimulatorDynamicCompression.cs execute / buttonSimulate_Click (fb26838, 4a21154, 8461e90) -->
+Uma janela para simular a difração de uma amostra comprimida por choque (compressão dinâmica). Solte um arquivo `.txt` separado por tabulações com três colunas (profundidade em µm, tempo em ns, pressão em MBar) para carregar perfis de pressão para cada tempo; o eixo horizontal do gráfico é a profundidade (µm); o controle deslizante **Tempo** (ns) seleciona o perfil mostrado no gráfico. As duas linhas verticais no gráfico (**Frente** / **Trás**) podem ser arrastadas para definir a frente e a traseira da compressão. A janela também reúne o modelo de compressão (**2018 model** ou **2019 model**), a velocidade da onda de choque **Us** e a da onda de descompressão **Ur** (km/s), a **EOS** (K0, K'0), o **Plano de choque** / **Plano deslizam.**, as distribuições de rotação das áreas comprimida e liberada, o coeficiente de absorção de massa, o passo em Ω e **Salvar padrões** (`#.tif`), e é executada com **Simular**. Se a largura da distribuição de rotações σ for 0 ou se o ângulo de rotação tiver 0 divisões, o programa calcula um único ângulo de rotação para cada eixo. Quer a execução tenha êxito ou falhe, o cristal e a sua orientação são restaurados em seguida. <!-- 261105Cl 監査: FormDiffractionSimulatorDynamicCompression.cs execute / buttonSimulate_Click (fb26838, 4a21154, 8461e90) -->
 
 ---
 

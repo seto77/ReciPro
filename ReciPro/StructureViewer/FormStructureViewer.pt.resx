@@ -485,7 +485,7 @@ mín/máx: (centro de projeção + Centro) ± Intervalo.</value>
     <value>Opacidade dos planos delimitadores (0=transparente, 1=opaco)</value>
   </data>
   <data name="numericBoxBoundPlanesOpacity.ToolTip1" xml:space="preserve">
-    <value>Opacidade dos planos limítrofes (0=transparente, 1=opaco)</value>
+    <value>Opacidade dos planos delimitadores (0=transparente, 1=opaco)</value>
   </data>
   <data name="checkBoxClipObjects.ToolTip" xml:space="preserve">
     <value>Recorta átomos e ligações nos planos delimitadores</value>
@@ -561,7 +561,7 @@ eixo a (usada quando 'Cada aresta' está selecionada).</value>
   </data>
   <data name="colorControlCellEdgeA.ToolTip1" xml:space="preserve">
     <value>Cor das arestas da célula unitária ao longo do
-eixo a (usada quando 'Cada aresta' está selecionado).</value>
+eixo a (usada quando 'Cada aresta' está selecionada).</value>
   </data>
   <data name="colorControlCellEdgeB.ToolTip" xml:space="preserve">
     <value>Cor das arestas da célula unitária ao longo do
@@ -569,7 +569,7 @@ eixo b (usada quando 'Cada aresta' está selecionada).</value>
   </data>
   <data name="colorControlCellEdgeB.ToolTip1" xml:space="preserve">
     <value>Cor das arestas da célula unitária ao longo do
-eixo b (usada quando 'Cada aresta' está selecionado).</value>
+eixo b (usada quando 'Cada aresta' está selecionada).</value>
   </data>
   <data name="colorControlCellEdgeC.ToolTip" xml:space="preserve">
     <value>Cor das arestas da célula unitária ao longo do
@@ -577,7 +577,7 @@ eixo c (usada quando 'Cada aresta' está selecionada).</value>
   </data>
   <data name="colorControlCellEdgeC.ToolTip1" xml:space="preserve">
     <value>Cor das arestas da célula unitária ao longo do
-eixo c (usada quando 'Cada aresta' está selecionado).</value>
+eixo c (usada quando 'Cada aresta' está selecionada).</value>
   </data>
   <data name="trackBarCellEdgeWidth.ToolTip" xml:space="preserve">
     <value>Largura da linha das arestas da célula unitária, em pixels (1–5).</value>

@@ -286,7 +286,7 @@ for i in range(d.SimulateCBED()):
 | `StructureViewer.Open()` | 結晶構造ビューアのウィンドウを開く |
 | `StructureViewer.Close()` | 結晶構造ビューアのウィンドウを閉じる |
 | `StructureViewer.SaveImage(filename)` | メインビューの描画画像を PNG 保存（画像の幅と高さはウィンドウの **サイズ (W×H)** 欄で指定したピクセル数）。`filename` 省略で保存ダイアログ |
-| `StructureViewer.Export3DModel(filename, maxSizeInMM, fixedScaleInMMperNm, includeAtoms, includeBonds, includePolyhedra, polyhedraAsEdges, polyEdgeDiaInMM, includeCellEdges, cellEdgeDiaInMM, thickenBondsToMM)` | 表示中の構造を 3D モデルとして出力（ファイルメニューの **3D モデルを書き出し (3MF/STL/GLB)...** と同じ）。形式は拡張子で決まる（`.stl` = 単色 / `.3mf` = 元素色分け / `.glb` = 画面表示用）。GLB では表示中の向きを反映し、細い結合を太らせる設定は無効。必須は `filename` のみで、他の既定値はダイアログの既定と同じ（最長辺 80 mm・単位胞枠 ⌀2.4 mm・結合を表す棒の最小直径 1.2 mm）。`fixedScaleInMMperNm` > 0 を渡すと複数の 3D モデルを同じ縮尺で出力できる。<!-- 261105Cl コードから起こした修正。別担当がコードと再照合済み (誤りは訂正) (根拠: Macro.cs:StructureViewerClass.Export3DModel) --> `filename` は `.stl`、`.3mf`、`.glb` のいずれか で終わる必要がある（ダイアログは開かない）。戻り値は三角形数と出力サイズを含む情報文字列 |
+| `StructureViewer.Export3DModel(filename, maxSizeInMM, fixedScaleInMMperNm, includeAtoms, includeBonds, includePolyhedra, polyhedraAsEdges, polyEdgeDiaInMM, includeCellEdges, cellEdgeDiaInMM, thickenBondsToMM)` | 表示中の構造を 3D モデルとして出力（ファイルメニューの **3D モデルを書き出し (3MF/STL/GLB)...** と同じ）。形式は拡張子で決まる（`.stl` = 単色 / `.3mf` = 元素色分け / `.glb` = 画面表示用）。GLB では表示中の向きを反映し、細い結合を太らせる設定は無効。必須は `filename` のみ。 `maxSizeInMM=80, cellEdgeDiaInMM=2.4, polyEdgeDiaInMM=2.0, thickenBondsToMM=1.2`。 マクロでは全形式で印刷用の既定値を使います。GLB の画面と同じ太さにする指定は `cellEdgeDiaInMM=0.6, polyEdgeDiaInMM=0.6` です。`fixedScaleInMMperNm` > 0 を渡すと複数の 3D モデルを同じ縮尺で出力できる。<!-- 261105Cl コードから起こした修正。別担当がコードと再照合済み (誤りは訂正) (根拠: Macro.cs:StructureViewerClass.Export3DModel) --> `filename` は `.stl`、`.3mf`、`.glb` のいずれか で終わる必要がある（ダイアログは開かない）。戻り値は三角形数と出力サイズを含む情報文字列 |
 
 ```python
 ReciPro.StructureViewer.Export3DModel('D:/print/NaCl_60mm.stl', maxSizeInMM=60)
@@ -340,7 +340,7 @@ ReciPro.StructureViewer.Export3DModel('D:/print/NaCl_edges.stl', maxSizeInMM=60,
 | `#.ImageWidth` / `#.ImageHeight` | 画像サイズ (pixel) |
 | `#.ImageSize(width, height)` | 画像サイズを設定 (pixel) |
 | `#.ImageResolution` | 画像解像度 (nm/pixel) |
-| `STEM.AngularResolution` | 収束ビームの角度分解能 (mrad) |
+| `STEM.AngularResolution` | 収束ビームの角度分解能 (mrad)。0 より大きく、`STEM.ConvergenceAngle` より小さい値を指定します。 |
 | `STEM.SliceThickness` | TDS計算用のスライス厚さ (nm)。入射方向別だけで使う |
 | `STEM.Method` | 計算方法: `"auto"` (既定。使えれば `"shared_matrix"`、使えなければ `"per_direction"`)、`"shared_matrix"` (行列共有)、`"per_direction"` (入射方向別)。[計算方法](../9-hrtem-stem-simulator/2-stem-simulation.md#calculation-methods)を参照。計算方法を変更すると、選んだ方法で使用できない `TdsKernel` と `HolzBothSides` の設定が既定値に戻る。`"auto"` を指定すると両方とも既定値に戻るため、計算方法を先に設定する |
 | `STEM.HolzLayers` | 行列共有で、0 次ラウエ帯の両側で、それぞれ計算に含める高次ラウエ帯の最高次数 (0〜8)。−1 (既定) は自動 |
@@ -374,7 +374,7 @@ ReciPro.StructureViewer.Export3DModel('D:/print/NaCl_edges.stl', maxSizeInMM=60,
 | `STEM.DisplayBoth()` | 弾性 + TDS を表示 |
 | `STEM.DisplayElastic()` | 弾性のみ表示 |
 | `STEM.DisplayTDS()` | TDS（非弾性）のみ表示 |
-| `STEM.EdxEnabled` | STEM の計算で EDX の像も計算するか (取得・設定) |
+| `STEM.EdxEnabled` | EDX マップを計算するかどうかを指定します。内殻ごとに生成した空孔の数を計算します。STEM ウィンドウで **特性 X 線 (Kα, Lα…)** をオンにすると、発生する X 線の光子数も計算します。 |
 | `STEM.GetImageValues(thicknessIndex, defocusIndex)` | 直前の STEM 計算で得た信号のうち、現在表示している信号（Both・Elastic・TDS・選択中の EDX マップ）のピクセル値を返す。値は表示用の規格化とぼかしを適用する前のもので、画像の各行を順に連結した 1 次元配列（要素数は幅 × 高さ）になっている。Both・Elastic・TDS は検出器に届く入射電子の割合。`thicknessIndex`・`defocusIndex` は、厚さとデフォーカスの各リストでの位置を 0 から始まる番号で指定する。単一画像の場合は省略できる |
 | `STEM.BasisSummary()` | 直前の STEM 計算（`STEM.GetImageValues` で取得できる像の計算）に使用した基底の情報を返す。入射方向別では、ビーム数の指定値と実際の本数、晶帯軸と入射方向のずれ角、ラウエ帯の次数 l ごとのビーム数と面内の範囲、回折ディスクの中心が検出範囲内にある弾性散乱ビーム数、使用したオプションが分かる。検出範囲にかかる最も低次の HOLZ リングと、それに対応するビームのうち基底に含めた本数も分かる。行列共有では、入射方向の数、計算した行列数と次元、弾性散乱角の上限、計算に含めたラウエ帯、第 1 ラウエ帯のリング、TDS 計算に使った検出器の積分核が分かる |
 | `HRTEM.GetImageValues(thicknessIndex, defocusIndex)` | 直前に計算した HRTEM 像のピクセル値を、最上行から順に連結した 1 次元配列（要素数は幅 × 高さ）で返す。値は入射強度を 1 とした強度で、表示用の規格化とぼかしを適用する前のもの。`thicknessIndex` と `defocusIndex` は、厚さとデフォーカスの各リストでの位置を 0 から始まる番号で指定する。単一画像の場合は省略できる。HRTEM/STEM シミュレータでの直前の計算が HRTEM 以外の場合や、計算が完了しなかった場合はエラーになる |
@@ -386,7 +386,7 @@ ReciPro.StructureViewer.Export3DModel('D:/print/NaCl_edges.stl', maxSizeInMM=60,
 |----------------|------|
 | `#.SaveImageAsPng(filename)` | PNG 形式で保存（filename 省略時はダイアログ） |
 | `#.SaveImageAsTif(filename)` | TIFF 形式で保存（filename 省略時はダイアログ） |
-| `#.SaveImageAsEmf(filename)` | EMFメタファイルで保存。filename が `.svg`・`.pdf` で終わるときは SVG・PDF で保存（filename 省略時はダイアログ） |
+| `#.SaveImageAsEmf(filename)` | ファイル名を指定すると EMF で保存します。末尾が `.emf` でなければ、`.svg` や `.pdf` の後にも `.emf` を付けます。ファイル名を省略すると、ダイアログで EMF・SVG・PDF を選べます。 |
 | `#.SaveIndividually` | シリーズモード時に各画像を個別保存 (true/false) |
 | `#.OverprintSymbols` | 保存画像に単位胞・ラベル・スケールバーを焼き込む (true/false) |
 

@@ -420,7 +420,7 @@ Atome innerhalb von Zentrum ± Bereich werden gezeichnet.</value>
   <data name="numericBoxCRange.ToolTip1" xml:space="preserve">
     <value>Halbe Breite des angezeigten Bereichs entlang
 der c-Achse, in fraktionellen Koordinaten;
-Atome innerhalb von Zentrum ± Range werden gezeichnet.</value>
+Atome innerhalb von Zentrum ± Bereich werden gezeichnet.</value>
   </data>
   <data name="numericBoxBRange.ToolTip" xml:space="preserve">
     <value>Halbe Breite des angezeigten Bereichs entlang
@@ -430,7 +430,7 @@ Atome innerhalb von Zentrum ± Bereich werden gezeichnet.</value>
   <data name="numericBoxBRange.ToolTip1" xml:space="preserve">
     <value>Halbe Breite des angezeigten Bereichs entlang
 der b-Achse, in fraktionellen Koordinaten;
-Atome innerhalb von Zentrum ± Range werden gezeichnet.</value>
+Atome innerhalb von Zentrum ± Bereich werden gezeichnet.</value>
   </data>
   <data name="numericBoxARange.ToolTip" xml:space="preserve">
     <value>Halbe Breite des angezeigten Bereichs entlang
@@ -440,7 +440,7 @@ Atome innerhalb von Zentrum ± Bereich werden gezeichnet.</value>
   <data name="numericBoxARange.ToolTip1" xml:space="preserve">
     <value>Halbe Breite des angezeigten Bereichs entlang
 der a-Achse, in fraktionellen Koordinaten;
-Atome innerhalb von Zentrum ± Range werden gezeichnet.</value>
+Atome innerhalb von Zentrum ± Bereich werden gezeichnet.</value>
   </data>
   <data name="numericBoxCCenter.ToolTip" xml:space="preserve">
     <value>Verschiebung der Mitte des angezeigten Bereichs gegenüber dem

@@ -949,16 +949,18 @@ mm（原点：图样垂足）。</value>
 的相关设置</value>
   </data>
   <data name="numericBoxNumOfBlochWave.ToolTip" xml:space="preserve">
-    <value>动力学多重散射计算中纳入的衍射束
-（布洛赫波）数目。波数越多精度一般越高，
-但计算越慢。单个反射的强度可能随
-波数增减而升降。</value>
+    <value>设置动力学多重散射计算中计入的衍射束（布洛赫波）数。
+达到设定束数时，与最后一束优先级相同的衍射束
+也会全部计入，因此实际束数可能略多于设定值。
+衍射束越多，精度通常越高，计算也越慢。
+增加束数时，单个反射的强度可能升高，也可能降低。</value>
   </data>
   <data name="numericBoxNumOfBlochWave.ToolTip1" xml:space="preserve">
-    <value>动力学多重散射计算中纳入的衍射束
-（布洛赫波）数目。波数越多精度一般越高，
-但计算越慢。单个反射的强度可能随
-波数增减而升降。</value>
+    <value>设置动力学多重散射计算中计入的衍射束（布洛赫波）数。
+达到设定束数时，与最后一束优先级相同的衍射束
+也会全部计入，因此实际束数可能略多于设定值。
+衍射束越多，精度通常越高，计算也越慢。
+增加束数时，单个反射的强度可能升高，也可能降低。</value>
   </data>
   <data name="numericBoxThickness.ToolTip" xml:space="preserve">
     <value>设置试样的厚度</value>

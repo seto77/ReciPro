@@ -183,10 +183,10 @@
     <value>Grão único</value>
   </data>
   <data name="checkBoxDetailsOfFunction.Text" xml:space="preserve">
-    <value>Detalhes função</value>
+    <value>Detalhes da função</value>
   </data>
   <data name="checkBoxDetailsOfSpot.Text" xml:space="preserve">
-    <value>Detalhes spot</value>
+    <value>Detalhes do spot</value>
   </data>
   <data name="numericBoxFittingRange.HeaderText" xml:space="preserve">
     <value>Intervalo de ajuste (raio)</value>
@@ -280,9 +280,10 @@ integradas dos spots (experimental). É preciso indicar o spot do
 feixe direto.</value>
   </data>
   <data name="numericBoxNearestNeighbor.ToolTip1" xml:space="preserve">
-    <value>Separação mínima (px) permitida entre
-pontos detectados; picos mais próximos que isto são
-mesclados para que um único ponto não seja contado duas vezes.</value>
+    <value>Distância mínima entre spots (px) para evitar duplicatas.
+Na detecção, são rejeitados os candidatos a uma distância
+menor ou igual ao limite. Após o ajuste, são removidas as
+duplicatas a uma distância menor que o limite.</value>
   </data>
   <data name="numericBoxNearestNeighbor.ToolTip" xml:space="preserve">
     <value>Distância mínima entre spots (px) para evitar duplicatas.
@@ -312,9 +313,9 @@ duplicatas a uma distância menor que o limite.</value>
     <value>Interromper o cálculo atual</value>
   </data>
   <data name="dataGridViewSpots.ToolTip" xml:space="preserve">
-    <value>Tabela de spots observados; marque 'Direto' para definir o
-spot do feixe direto, clique em 'Ajuste' de uma linha para ajustar seu
-pico, ou selecione uma linha para destacá-la no padrão</value>
+    <value>Marque a caixa na linha do spot do feixe direto.
+Clique em “Fit” para ajustar o pico de um spot.
+Selecione a linha para destacar o spot no padrão.</value>
   </data>
   <data name="numericBoxDiffractedWaves.ToolTip" xml:space="preserve">
     <value>Número solicitado de feixes difratados no
@@ -323,10 +324,10 @@ refinamento dinâmico da espessura e da direção
 tempo de cálculo.</value>
   </data>
   <data name="numericBoxDiffractedWaves.ToolTip1" xml:space="preserve">
-    <value>Número máximo de feixes difratados (ondas de
-Bloch) incluídos no refinamento dinâmico de
-espessura/direção; mais ondas dão maior precisão,
-mas cálculo mais lento (1-2048).</value>
+    <value>Número solicitado de feixes difratados no
+refinamento dinâmico da espessura e da direção
+(1–2048). Mais feixes aumentam a precisão e o
+tempo de cálculo.</value>
   </data>
   <data name="numericBoxDonut.ToolTip" xml:space="preserve">
     <value>Largura (px) do anel anular externo
@@ -359,12 +360,12 @@ desse círculo são ajustados com a função pseudo-Voigt.</value>
   </data>
   <data name="numericBoxFittingRange.ToolTip1" xml:space="preserve">
     <value>Raio (em pixels, 0–100) da região circular
-em torno de cada ponto usada para o ajuste do pico; os pixels dentro
+em torno de cada spot usada para o ajuste do pico; os pixels dentro
 desse círculo são ajustados com a função pseudo-Voigt.</value>
   </data>
   <data name="buttonDeleteSpot.ToolTip" xml:space="preserve">
     <value>Exclui o spot atualmente selecionado da
-lista (use o botão Limpar para remover todos os spots).</value>
+lista (use o botão Limpar tudo para remover todos os spots).</value>
   </data>
   <data name="dataGridViewCandidates.ToolTip" xml:space="preserve">
     <value>Lista de candidatos de indexação encontrados; selecione uma
@@ -388,7 +389,7 @@ grão selecionado (apenas difração de elétrons).</value>
     <value>Especificar o número de spots a detectar</value>
   </data>
   <data name="numericBoxNumberOfSpots.ToolTip1" xml:space="preserve">
-    <value>Especificar o número de pontos a detectar</value>
+    <value>Especificar o número de spots a detectar</value>
   </data>
   <data name="checkBoxShowObsSpotLabel.ToolTip" xml:space="preserve">
     <value>Exibir números de índice nos spots observados</value>
@@ -403,7 +404,7 @@ as reflexões candidatas (0,1–10%).</value>
   </data>
   <data name="numericBoxAcceptableError.ToolTip1" xml:space="preserve">
     <value>Tolerância máxima de comprimento relativo (distância interplanar),
-em %, permitida ao fazer coincidir os pontos observados com
+em %, permitida ao fazer coincidir os spots observados com
 as reflexões candidatas (0,1–10%).</value>
   </data>
   <data name="radioButtonSingleGrain.ToolTip" xml:space="preserve">
@@ -417,7 +418,7 @@ as reflexões candidatas (0,1–10%).</value>
   </data>
   <data name="buttonResetRangeForAllSpots.ToolTip" xml:space="preserve">
     <value>Define o raio de ajuste de cada spot para o
-valor atual de 'Intervalo de ajuste' (px).</value>
+valor atual de 'Intervalo de ajuste (raio)' (px).</value>
   </data>
   <data name="radioButtonPixelSizeUnitInverse.ToolTip" xml:space="preserve">
     <value>Unidade do tamanho de pixel: nanômetros recíprocos</value>

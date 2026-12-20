@@ -106,7 +106,7 @@ eixos</value>
     <value>Distância máxima de BSE paralela à superfície</value>
   </data>
   <data name="checkBoxDrawAbsorved.Text" xml:space="preserve">
-    <value>Desenhar trajetórias absorvidas na amostra</value>
+    <value>Desenhar trajetórias encerradas na amostra</value>
   </data>
   <data name="checkBoxDrawPathAfterEscape.Text" xml:space="preserve">
     <value>Desenhar o caminho após o escape</value>
@@ -154,9 +154,10 @@ que é o eixo de rotação (inclinação) da amostra.</value>
 ou seja, na direção do feixe incidente.</value>
   </data>
   <data name="checkBoxDrawAbsorved.ToolTip" xml:space="preserve">
-    <value>Desenha também, na visualização 3D, as trajetórias dos elétrons cuja energia
-caiu para 2 keV ou menos antes de saírem da amostra.
-Quando desativado, só são desenhados os elétrons retroespalhados.</value>
+    <value>Mostra também, na vista 3D, as trajetórias dos elétrons
+cujo rastreamento termina dentro da amostra quando a
+energia cai para 2 keV ou menos. Com a opção desmarcada,
+só aparecem as trajetórias dos elétrons retroespalhados.</value>
   </data>
   <data name="checkBoxDrawAxes.ToolTip" xml:space="preserve">
     <value>Mostra os eixos de coordenadas X (vermelho), Y (verde) e Z = direção do feixe
@@ -201,9 +202,9 @@ para espalhamento elástico na energia incidente;
 valores maiores significam espalhamento mais frequente (nm²).</value>
   </data>
   <data name="label6.ToolTip" xml:space="preserve">
-    <value>Seção de choque de espalhamento σ_E: área efetiva do alvo
-para espalhamento elástico na energia incidente;
-valores maiores significam espalhamento mais frequente (nm²).</value>
+    <value>Seção de choque elástica σ_E (nm²) na energia incidente.
+É a área efetiva do alvo para o espalhamento elástico.
+Quanto maior o valor, mais frequente é o espalhamento.</value>
   </data>
   <data name="labelMeanFreePath.ToolTip" xml:space="preserve">
     <value>Livre caminho médio elástico λ: distância média que o

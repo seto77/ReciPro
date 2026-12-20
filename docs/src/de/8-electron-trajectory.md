@@ -46,7 +46,7 @@ Trajektorien rückgestreuter Elektronen werden **rot** gezeichnet, **blau** die 
 - **Von der Z-Achse (=Strahlrichtung)** / **Von der X-Achse (Rotationsachse)** / **Flächennormale** : richten die Ansicht auf die Standardrichtungen aus.
 - **Anzahl der zu zeichnenden Trajektorien** (1–100.000, Standard 500) : wie viele der berechneten Trajektorien dargestellt werden (alle 100.000 zu zeichnen wäre unübersichtlich und langsam). Die Auswahl folgt der Berechnungsreihenfolge. Sind die in der Probe endenden Bahnen ausgeblendet, werden nur rückgestreute Elektronen gezählt.
 - **Achsen zeichnen** / **Hilfskreise zeichnen** : die Achsenpfeile und der Entfernungsmaßstab.
-- **In der Probe absorbierte Trajektorien zeichnen** : auch Bahnen anzeigen, deren Verfolgung endet, sobald die Elektronenenergie in der Probe auf 2 keV oder darunter sinkt.
+- **In der Probe endende Trajektorien zeichnen** : auch Bahnen anzeigen, deren Verfolgung endet, sobald die Elektronenenergie in der Probe auf 2 keV oder darunter sinkt.
 - **Pfad nach dem Austritt zeichnen** : den Weg eines rückgestreuten Elektrons auch nach dem Verlassen der Oberfläche weiterzeichnen.
 
 ---
@@ -57,7 +57,7 @@ Trajektorien rückgestreuter Elektronen werden **rot** gezeichnet, **blau** die 
 
 Wirkungsquerschnitt, mittlere freie Weglänge für elastische Streuung und Bremsvermögen beziehen sich auf die Einfallsenergie der letzten Berechnung. Rückstreukoeffizient und mittlere Austrittsenergie ergeben sich aus den Elektronenbahnen. Beim Wirkungsquerschnitt und beim Bremsvermögen ist das Modell, das den Wert geliefert hat, in Klammern angegeben.
 
-- **Streuquerschnitt (σ_E)** (nm²) — gesamter elastischer Wirkungsquerschnitt pro Atom.
+- **Elastischer Streuquerschnitt (σ_E)** (nm²) — gesamter elastischer Wirkungsquerschnitt pro Atom.
 - **Elastische mittlere freie Weglänge (λ)** (nm) — mittlere Strecke zwischen elastischen Streuereignissen.
 - **Bremsvermögen (dE/ds)** (eV/nm, negativ) — Änderung der Elektronenenergie pro Weglängeneinheit mit Vorzeichen.
 - **Rückstreukoeffizient, η** (%) — der Anteil der einfallenden Elektronen, die die Probe mit einer Energie über 2 keV durch die Eintrittsfläche verlassen. Auf dieser Größe beruht der BSE-Bildkontrast.
@@ -73,7 +73,7 @@ Winkelverteilung der rückgestreuten Elektronen, dargestellt in einem Stereonetz
 
 - **Häufigkeit** / **Mittlere Energie** / **Energie-Standardabweichung** : die farbkodierte Größe — Anzahl der Elektronen je Richtungsklasse geteilt durch deren projizierte Fläche, mittlere Energie der Elektronen oder Standardabweichung ihrer Energie.
 - **Achsen zeichnen** : blendet die Richtungen +X / ±Y / ±Z ein.
-- **Min** / **Max**, **Resolution**, **Color** : die Grenzen der Farbskala, die Anzahl der radialen Unterteilungen der Projektion und die Farbpalette.
+- Mit **Min** und **Max** legen Sie die Grenzen der Farbskala fest, mit **Auflösung** die Winkelauflösung der Projektion in Grad und mit **Farbe** die Farbpalette.
 
 ---
 

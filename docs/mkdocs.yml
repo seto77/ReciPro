@@ -723,10 +723,19 @@ extra:
   unreleased:
     current: "4.956"
     pages:
-      - 20-macro/4-ai-mcp.md
-      - 20-macro/1-built-in-functions.md
-      - 9-hrtem-stem-simulator/2-stem-simulation.md
+      - 0-main-window.md
       - 5-structure-viewer.md
+      - 6-stereonet.md
+      - 7-diffraction-simulator/index.md
+      - 9-hrtem-stem-simulator/index.md
+      - 9-hrtem-stem-simulator/2-stem-simulation.md
+      - 12-ebsd-simulation.md
+      - 20-macro/index.md
+      - 20-macro/1-built-in-functions.md
+      - 20-macro/4-ai-mcp.md
+      - appendix/a3-bloch-wave/stem.md
+      - faq.md
+      - troubleshooting.md
 
 nav:
   - Home: index.md

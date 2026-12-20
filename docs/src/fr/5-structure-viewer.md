@@ -83,9 +83,9 @@ Le haut de la boîte de dialogue indique le nombre d'objets et de triangles conc
 **Inclure** permet de choisir les éléments à exporter.
 
 - **Atomes** / **Liaisons** / **Polyèdres** : seuls les types actuellement affichés peuvent être sélectionnés ; décocher l'un d'eux le laisse à l'écran mais l'exclut de l'export.
-- **Polyèdres : faces** / **arêtes, Ø** : exporte les polyèdres de coordination soit comme des corps pleins avec faces, soit comme une armature d'arêtes (cylindres plus sphères aux sommets, 2.0 mm par défaut). L'armature laisse voir les atomes à l'intérieur.
+- **Polyèdres : faces** / **arêtes, Ø** : exporte les polyèdres de coordination soit comme des corps pleins avec faces, soit comme une armature d'arêtes (cylindres plus sphères aux sommets, 2.0 mm (3MF/STL) par défaut). L'armature laisse voir les atomes à l'intérieur.
 - **grille ajourée : Ø barreau / pas** : l'armature d'arêtes plus une grille de barreaux fins sur chaque face (diamètre des barreaux 0.8–5.0 mm, 1.2 mm par défaut ; pas 1.5–20 mm, 5.0 mm par défaut). De loin, les faces paraissent pleines, mais l'intérieur reste visible.
-- **Arêtes de maille (cyl.), Ø** : inclut le cadre de la maille, remplacé par des cylindres du diamètre indiqué (2.4 mm par défaut). Cette case est cochée par défaut dès que le cadre de la maille est affiché.
+- **Arêtes de maille (cyl.), Ø** : inclut le cadre de la maille, remplacé par des cylindres du diamètre indiqué (2.4 mm (3MF/STL) par défaut). Cette case est cochée par défaut dès que le cadre de la maille est affiché.
 
 **Imprimabilité** : aptitude à l'impression
 
@@ -95,7 +95,7 @@ Le haut de la boîte de dialogue indique le nombre d'objets et de triangles conc
 
 - **STL (monocouleur)** : un STL binaire monochrome.
 - **3MF (coloré par élément)** : 3MF dont les pièces sont colorées par élément ; les noms de couleur reprennent les noms des éléments.
-- **GLB** — modèle glTF en couleurs avec transparence, exporté dans l'orientation actuelle pour PowerPoint, le Web ou la réalité augmentée. Les réglages d'**Imprimabilité** sont désactivés.
+- **GLB** — modèle glTF en couleurs avec transparence, exporté dans l'orientation actuelle pour PowerPoint, le Web ou la réalité augmentée. Les réglages d'**Imprimabilité** sont désactivés. En choisissant GLB, les diamètres par défaut des arêtes de la maille et des polyèdres passent à 0,6 mm chacun. Les autres valeurs saisies sont conservées.
 
 **Enregistrer...** demande le nom du fichier. Une fois l'export terminé, le nombre de triangles, les dimensions du modèle exporté et l'échelle sont consignés dans la zone d'informations en bas à gauche.
 
@@ -174,7 +174,7 @@ La liste des atomes du cristal. Utilisez **Ajouter / Remplacer / Supprimer** pou
 
 ![Décalage d'origine](../assets/cap-fr-auto/FormStructureViewer.splitContainer1.tabControl.tabPageAtom.atomControl.tabControl.tabPageOriginShift.png)
 
-Décale chaque atome du même décalage fractionnaire. Appuyez sur un bouton prédéfini (par exemple, pour échanger le choix d'origine 1 / 2 pour le même groupe d'espace), ou saisissez un décalage personnalisé (Δx, Δy, Δz) et appuyez sur **Apply custom shift**.
+Décale chaque atome du même décalage fractionnaire. Appuyez sur un bouton prédéfini (par exemple, pour échanger le choix d'origine 1 / 2 pour le même groupe d'espace), ou saisissez un décalage personnalisé (Δx, Δy, Δz) et appuyez sur **Appliquer un décalage personnalisé**.
 
 #### Apparence
 

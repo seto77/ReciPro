@@ -29,7 +29,7 @@ Nelle piccole viste *Axes* e *Objects* lo zoom e lo spostamento sono disabilitat
 La metà sinistra della finestra mostra lo stato di rotazione nel "sistema di coordinate ReciPro".
 
 - **Φ, Θ, Ψ** sono caselle di sola lettura che mostrano l'orientazione corrente (gli angoli di Eulero della Finestra principale). Le rotazioni effettuate mentre questa finestra è chiusa vengono mostrate quando la si riapre. <!-- 261105Cl 監査: 読み取り専用の表示・開き直したときの反映 (FormRotation.cs) -->
-- **Rotation matrix** mostra la matrice 3×3 corrispondente allo stato di rotazione corrente.
+- **Matrice di rotazione** mostra la matrice 3×3 corrispondente allo stato di rotazione corrente.
 
 ### Φ, Θ, Ψ (angoli di Eulero Z–X–Z)
 

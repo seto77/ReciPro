@@ -118,7 +118,7 @@ Les dernières lignes de la zone de diagnostic en lecture seule sous la courbe (
 Les premières lignes de la zone de diagnostic indiquent l'état de la base.
 
 ```text
-basis 347 (184 + 163)   s ≤ 6.20 Å⁻¹   expanded-basis 6.7e-3
+basis 347 (184 + 163)   s ≤ 6.20 Å⁻¹   expanded-basis 6.7e-003
 ⚠ aptitude au fit NON évaluée (la v1 ne certifie pas les ajustements quantitatifs d'occupation)
 ⚠ Experimental : vérifié uniquement face à un code multislice (beta-AlCo [001], 250 keV)
 ```

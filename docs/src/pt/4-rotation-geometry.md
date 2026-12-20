@@ -29,7 +29,7 @@ As pequenas visualizações *Axes* e *Objects* têm zoom e deslocamento desativa
 A metade esquerda da janela mostra o estado de rotação no "sistema de coordenadas do ReciPro".
 
 - **Φ, Θ, Ψ** são caixas somente leitura que mostram a orientação atual (os ângulos de Euler da Janela principal). As rotações feitas enquanto esta janela está fechada são exibidas quando ela é reaberta. <!-- 261105Cl 監査: 読み取り専用の表示・開き直したときの反映 (FormRotation.cs) -->
-- **Rotation matrix** exibe a matriz 3×3 correspondente ao estado de rotação atual.
+- **Matriz de rotação** exibe a matriz 3×3 correspondente ao estado de rotação atual.
 
 ### Φ, Θ, Ψ (ângulos de Euler Z–X–Z)
 

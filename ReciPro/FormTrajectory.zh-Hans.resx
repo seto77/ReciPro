@@ -60,7 +60,7 @@
     <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
   </resheader>
   <data name="groupBoxPenetrationDepth.Text" xml:space="preserve">
-    <value>最大BSE穿透深度</value>
+    <value>BSE 最大穿透深度</value>
   </data>
   <data name="radioButtonAverageEnergy.Text" xml:space="preserve">
     <value>平均能量</value>
@@ -103,7 +103,7 @@
     <value>绘制辅助圆</value>
   </data>
   <data name="groupBoxSurfaceDistance.Text" xml:space="preserve">
-    <value>最大BSE沿表面平行距离</value>
+    <value>BSE 最大横向位移</value>
   </data>
   <data name="checkBoxDrawAbsorved.Text" xml:space="preserve">
     <value>绘制样品内被吸收的轨迹</value>

@@ -82,9 +82,9 @@ In alto nella finestra di dialogo sono riportati il numero di oggetti e di trian
 **Includi** permette di scegliere gli elementi da includere nel modello esportato.
 
 - **Atomi** / **Legami** / **Poliedri** : si possono selezionare solo i tipi attualmente visualizzati; togliendo la spunta a uno di essi resta a schermo ma esce dalla stampa.
-- **Poliedri: facce** / **spigoli, Ø** : esporta i poliedri di coordinazione come corpi pieni con facce oppure come telaio di spigoli (cilindri più sfere ai vertici, 2.0 mm per impostazione predefinita). Il telaio lascia visibili gli atomi all'interno.
+- **Poliedri: facce** / **spigoli, Ø** : esporta i poliedri di coordinazione come corpi pieni con facce oppure come telaio di spigoli (cilindri più sfere ai vertici, 2.0 mm (3MF/STL) per impostazione predefinita). Il telaio lascia visibili gli atomi all'interno.
 - **griglia traforata: Ø barra / passo** : il telaio di spigoli più una griglia di barre sottili su ciascuna faccia (diametro della barra 0.8–5.0 mm, 1.2 mm per impostazione predefinita; passo 1.5–20 mm, 5.0 mm per impostazione predefinita). Da lontano le facce sembrano piene, ma l'interno resta visibile.
-- **Spigoli di cella (cil.), Ø** : include il telaio della cella elementare, sostituito da cilindri del diametro indicato (2.4 mm per impostazione predefinita). Questa casella è selezionata per impostazione predefinita ogni volta che il telaio della cella è visualizzato.
+- **Spigoli di cella (cil.), Ø** : include il telaio della cella elementare, sostituito da cilindri del diametro indicato (2.4 mm (3MF/STL) per impostazione predefinita). Questa casella è selezionata per impostazione predefinita ogni volta che il telaio della cella è visualizzato.
 
 **Stampabilità** : idoneità alla stampa
 
@@ -94,7 +94,7 @@ In alto nella finestra di dialogo sono riportati il numero di oggetti e di trian
 
 - **STL (colore unico)** : un STL binario a colore singolo.
 - **3MF (colorato per elemento)** : 3MF con le parti colorate per elemento; i nomi dei colori riportano i nomi degli elementi.
-- **GLB** — modello glTF con colori e trasparenza, esportato nell'orientazione corrente per PowerPoint, il web o la realtà aumentata (AR). Le opzioni di **Stampabilità** sono disabilitate.
+- **GLB** — modello glTF con colori e trasparenza, esportato nell'orientazione corrente per PowerPoint, il web o la realtà aumentata (AR). Le opzioni di **Stampabilità** sono disabilitate. Scegliendo GLB, i diametri predefiniti degli spigoli della cella e dei poliedri passano entrambi a 0,6 mm. Gli altri valori impostati restano invariati.
 
 **Salva...** chiede il nome del file. A esportazione conclusa, il numero di triangoli, le dimensioni del modello esportato e la scala vengono registrati nel riquadro delle informazioni in basso a sinistra.
 
@@ -111,7 +111,7 @@ Specifica l'intervallo di disegno del cristallo. Sono disponibili due modalità,
 In questa modalità gli assi *a*, *b*, *c* della cella elementare sono l'unità dell'intervallo di disegno.
 
 - **Centro**: scostamento del centro dell'intervallo di disegno dal [Centro di proiezione](#centro-di-proiezione), in coordinate frazionarie (i valori positivi lo spostano verso +*a*, +*b*, +*c*). L'intervallo disegnato è (centro di proiezione + Centro) ± Intervallo. <!-- 261106Cl 作者の決定 H3/H18, C4 -->
-- **Intervallo** imposta la semiampiezza della regione da disegnare lungo ciascuno degli assi *a*, *b* e *c*, misurata dal centro in entrambi i versi.
+- **Intervallo (±)** imposta la semiampiezza della regione da disegnare lungo ciascuno degli assi *a*, *b* e *c*, misurata dal centro in entrambi i versi.
 - **Pulsanti preimpostati** a destra forniscono valori usati di frequente (ad esempio, cella 1×1×1, cella 2×2×2).
 
 ### Limiti definiti dai piani cristallini
@@ -175,7 +175,7 @@ L'elenco degli atomi nel cristallo. Usa **Aggiungi / Sostituisci / Elimina** per
 
 ![Traslazione origine](../assets/cap-it-auto/FormStructureViewer.splitContainer1.tabControl.tabPageAtom.atomControl.tabControl.tabPageOriginShift.png)
 
-Sposta ogni atomo dello stesso scostamento frazionario. Premi un pulsante preimpostato (ad esempio, per scambiare la scelta dell'origine 1 / 2 per lo stesso gruppo spaziale), oppure inserisci un (Δx, Δy, Δz) personalizzato e premi **Apply custom shift**.
+Sposta ogni atomo dello stesso scostamento frazionario. Premi un pulsante preimpostato (ad esempio, per scambiare la scelta dell'origine 1 / 2 per lo stesso gruppo spaziale), oppure inserisci un (Δx, Δy, Δz) personalizzato e premi **Applica traslazione personalizzata**.
 
 #### Aspetto
 

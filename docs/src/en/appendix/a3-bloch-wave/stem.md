@@ -139,7 +139,7 @@ $$I_{\mathrm{STEM}}^{\mathrm{TDS}}(\mathbf R_0)=
 \int_0^t
 \langle\psi(z;\mathbf R_0)|\widehat W_{\mathrm{det}}|\psi(z;\mathbf R_0)\rangle\,dz$$
 
-where $\widehat W_{\mathrm{det}}$ represents detector-selected TDS. Once the Bloch-wave eigenvalues and eigenvectors are known, this $z$ integral can be handled analytically. A numerical slice integration is also possible, and ReciPro uses the appropriate approach for the calculation mode.
+where $\widehat W_{\mathrm{det}}$ represents detector-selected TDS. Once the Bloch-wave eigenvalues and eigenvectors are known, this $z$ integral can be handled analytically. A numerical slice integration is also possible, and ReciPro uses the appropriate approach for the calculation mode. The shared-matrix method selects the depth integration points automatically.
 
 ---
 
@@ -170,7 +170,7 @@ In ReciPro, STEM is easiest to understand as follows: start with the same conver
 
 - **Detector angle**: BF / ABF / ADF / HAADF are definitions of $D(\mathbf Q)$ and $f'_{\kappa}(\mathbf g;\theta_1,\theta_2)$.
 - **Beam count**: High-frequency image components and channeling are sensitive to the number of beams included (**Diffracted waves** for Per direction, **Elastic scattering limit** and **HOLZ layers** for Shared matrix).
-- **Thickness step**: If numerical slice integration is used, check the change when the slice thickness is halved.
+- **Thickness step** — For the per-direction method, halve the slice thickness and compare the results. The shared-matrix method selects the depth integration points automatically.
 - **Angular resolution**: In **Per direction** mode, sets the size $N$ of the square probe-direction grid (see [Angular sampling of the probe](#angular-sampling)). Cost grows as $N^{2}$, so it is the main lever on calculation time.
 - **TDS model**: For HAADF $Z$-contrast, the TDS term is as important as the elastic term.
 

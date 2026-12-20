@@ -951,16 +951,22 @@ o cone de forma mais suave mas levam mais tempo.</value>
 dinâmica por ondas de Bloch</value>
   </data>
   <data name="numericBoxNumOfBlochWave.ToolTip" xml:space="preserve">
-    <value>Número de feixes difratados (ondas de Bloch) incluídos no
-cálculo dinâmico de espalhamento múltiplo. Mais
-ondas em geral melhoram a precisão mas tornam o cálculo mais lento.
-A intensidade de cada reflexão pode subir ou descer conforme o número.</value>
+    <value>Número de feixes difratados (ondas de Bloch) no cálculo
+dinâmico de espalhamento múltiplo. Se houver empate na
+última posição, todos os feixes com a mesma prioridade
+serão incluídos. Assim, o total pode ser um pouco maior
+que o número indicado. Em geral, mais feixes aumentam a precisão
+e o tempo de cálculo. A intensidade de cada reflexão pode
+aumentar ou diminuir à medida que se incluem mais feixes.</value>
   </data>
   <data name="numericBoxNumOfBlochWave.ToolTip1" xml:space="preserve">
-    <value>Número de feixes difratados (ondas de Bloch) incluídos no
-cálculo dinâmico de espalhamento múltiplo. Mais
-ondas em geral melhoram a precisão mas tornam o cálculo mais lento.
-A intensidade de cada reflexão pode subir ou descer conforme o número.</value>
+    <value>Número de feixes difratados (ondas de Bloch) no cálculo
+dinâmico de espalhamento múltiplo. Se houver empate na
+última posição, todos os feixes com a mesma prioridade
+serão incluídos. Assim, o total pode ser um pouco maior
+que o número indicado. Em geral, mais feixes aumentam a precisão
+e o tempo de cálculo. A intensidade de cada reflexão pode
+aumentar ou diminuir à medida que se incluem mais feixes.</value>
   </data>
   <data name="numericBoxThickness.ToolTip" xml:space="preserve">
     <value>Define a espessura da amostra</value>

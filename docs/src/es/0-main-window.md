@@ -86,7 +86,7 @@ Si utiliza ReciPro por primera vez, siga estos pasos:
 
 | Elemento del menú | Descripción |
 |-----------|-------------|
-| Buscar actualizaciones | Comprobar si hay una nueva versión de ReciPro disponible e instalarla |
+| Buscar actualizaciones | Busca actualizaciones. Al confirmar, la versión instalada inicia la actualización y la portátil abre la página de descarga. |
 | Sugerencias | Mostrar sugerencias de uso (obsoleto) |
 | Historial de versiones | Abrir el diálogo de historial de versiones |
 | Licencia | Mostrar la licencia MIT |
@@ -221,14 +221,14 @@ Establezca la especie, posición, factor de temperatura y factor de dispersión 
 
 Haga clic con el botón derecho en una fila de átomo y elija **Mostrar posiciones atómicas equivalentes** para abrir una pequeña ventana que enumera todas las posiciones generadas por las operaciones de simetría del grupo espacial; su botón **Copiar** copia la lista como texto separado por tabulaciones (p. ej. para pegarla en una hoja de cálculo).
 
-**Desplazamiento de origen** suma el desplazamiento indicado a las coordenadas fraccionarias de todos los átomos. Elija el signo con **+** / **−** y pulse uno de los vectores predefinidos — (⅛ ⅛ ⅛), (¼ ¼ ¼), (0 ¼ ⅛), (¼ 0 ¼), (0 ¼ ¼), (¼ ¼ 0), (¼ −¼ 0), (¼ −¼ ¼), (0 ¼ −⅛) — o use **Aplicar desplazamiento personalizado** para especificar otro desplazamiento.
+**Desplazamiento de origen** suma el desplazamiento indicado a las coordenadas fraccionarias de todos los átomos. Para usar uno de los vectores predefinidos, elija el signo con **+** / **-** y pulse el botón correspondiente a (⅛ ⅛ ⅛), (¼ ¼ ¼), (0 ¼ ⅛), (¼ 0 ¼), (0 ¼ ¼), (¼ ¼ 0), (¼ -¼ 0), (¼ -¼ ¼) o (0 ¼ -⅛). Para cualquier otro desplazamiento, introduzca cada componente con su signo y pulse **Aplicar desplazamiento personalizado**. En este caso no se aplica el signo elegido con **+** / **-**.
 
 **Desplazamiento (B)** (factor de Debye–Waller / de temperatura):
 
 | Elemento | Descripción |
 |------|------|
 | Notation | Usar la notación U o B. Al cambiar, los valores mostrados se convierten ($B = 8\pi^2 U$). |
-| Modelo | Isótropo (**Isotropía**) o anisótropo (**Anisotropía**). |
+| Modelo | Isótropo (**Isotropía**) o anisótropo (**Anisotropía**). Si un átomo solo tiene parámetros anisótropos, al elegir **Isotropía** se introduce automáticamente el valor isótropo equivalente. |
 | U##, β## | Para el caso anisótropo, introduzca cada componente: $U_{ij}$ en Å², o en la notación B las $\beta_{ij} = 2\pi^2 a^*_i a^*_j U_{ij}$ adimensionales (igual que B(i,j) en los archivos de AMCSD). |
 
 **Factor de dispersión**: elija el factor de dispersión utilizado para cada átomo.

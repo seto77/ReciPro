@@ -134,7 +134,7 @@ ReciPro.CrystalList.*  # Manage the crystal list
 ReciPro.Dir.*          # Crystal orientation (Euler, zone-axis, rotation)
 ReciPro.DifSim.*       # Diffraction simulator (SetHolderTilts, SetCBED, SimulateCBED, TIFF, EMF)
 ReciPro.SpotID.*       # Spot ID (v2): detecção de pontos e busca de orientação
-ReciPro.StructureViewer.*  # Visualizador de estrutura: exportação de imagem e modelo 3D
+ReciPro.StructureViewer.*  # Exportação de imagens e modelos 3D (3MF, STL, GLB)
 ReciPro.HRTEM.*        # HRTEM simulation
 ReciPro.STEM.*         # STEM simulation
 ReciPro.Potential.*    # Potential simulation

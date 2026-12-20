@@ -118,7 +118,7 @@ Le ultime righe della casella di diagnostica in sola lettura sotto la curva (sco
 Le prime righe della casella di diagnostica riportano lo stato della base.
 
 ```text
-basis 347 (184 + 163)   s ≤ 6.20 Å⁻¹   expanded-basis 6.7e-3
+basis 347 (184 + 163)   s ≤ 6.20 Å⁻¹   expanded-basis 6.7e-003
 ⚠ idoneità al fit NON valutata (la v1 non certifica fit quantitativi di occupazione)
 ⚠ Experimental: confrontato solo con un codice multislice (beta-AlCo [001], 250 keV)
 ```

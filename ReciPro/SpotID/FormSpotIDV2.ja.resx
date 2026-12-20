@@ -128,9 +128,9 @@
     <value>Yu Gothic UI, 7pt</value>
   </data>
   <data name="dataGridViewSpots.ToolTip" xml:space="preserve">
-    <value>観測スポットの一覧表です。'Direct' でダイレクトビームの位置に対
-応するスポットを指定、行の'Fit'でピークをフィット、行選択でパタ
-ーン上の該当スポットを強調します</value>
+    <value>観測スポットの一覧です。ダイレクトビームに対応する行の
+「直接」にチェックを入れます。「Fit」でその行のピークを
+フィットし、行を選ぶと図上のスポットを強調表示します。</value>
   </data>
   <data name="checkBoxDetailsOfSpot.Font" type="System.Drawing.Font, System.Drawing">
     <value>Yu Gothic UI, 9.75pt</value>
@@ -275,7 +275,7 @@
   </data>
   <data name="buttonResetRangeForAllSpots.ToolTip" xml:space="preserve">
     <value>すべてのスポットのフィッティング半径を、現在の
-「フィッティング範囲」の値 (px) に揃えます。</value>
+「フィッティング半径」の値 (px) に揃えます。</value>
   </data>
   <data name="groupBoxOptics.Font" type="System.Drawing.Font, System.Drawing">
     <value>Yu Gothic UI, 9.75pt</value>

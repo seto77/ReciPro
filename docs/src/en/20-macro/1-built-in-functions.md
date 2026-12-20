@@ -262,7 +262,7 @@ Drives the Structure Viewer window from a macro. `SaveImage()` and `Export3DMode
 | `StructureViewer.Open()` | Open the Structure Viewer window |
 | `StructureViewer.Close()` | Close the Structure Viewer window |
 | `StructureViewer.SaveImage(filename)` | Save the rendered main view as a PNG file, at the pixel size given by the **Size (W×H)** box; omit `filename` to open a dialog |
-| `StructureViewer.Export3DModel(filename, maxSizeInMM, fixedScaleInMMperNm, includeAtoms, includeBonds, includePolyhedra, polyhedraAsEdges, polyEdgeDiaInMM, includeCellEdges, cellEdgeDiaInMM, thickenBondsToMM)` | Export the displayed structure as a 3D model, like **Export 3D model (3MF/STL/GLB)...** in the File menu. The extension selects the format (`.stl` single color / `.3mf` colored by element / `.glb` for on-screen viewing). GLB preserves the current orientation and ignores bond thickening; only `filename` is required — the other defaults equal the dialog defaults (largest dimension 80 mm, unit-cell edges ⌀2.4 mm, bonds thickened to ⌀1.2 mm). Pass `fixedScaleInMMperNm` > 0 to build several models at the same scale. <!-- 261105Cl コードから起こした修正。別担当がコードと再照合済み (誤りは訂正) (根拠: Macro.cs:StructureViewerClass.Export3DModel) --> `filename` must end with `.stl`, `.3mf` or `.glb` (no dialog is opened); returns an information string with the triangle count and the output dimensions |
+| `StructureViewer.Export3DModel(filename, maxSizeInMM, fixedScaleInMMperNm, includeAtoms, includeBonds, includePolyhedra, polyhedraAsEdges, polyEdgeDiaInMM, includeCellEdges, cellEdgeDiaInMM, thickenBondsToMM)` | Export the displayed structure as a 3D model, like **Export 3D model (3MF/STL/GLB)...** in the File menu. The extension selects the format (`.stl` single color / `.3mf` colored by element / `.glb` for on-screen viewing). GLB preserves the current orientation and ignores bond thickening; only `filename` is required. `maxSizeInMM=80, cellEdgeDiaInMM=2.4, polyEdgeDiaInMM=2.0, thickenBondsToMM=1.2`. The macro uses the print defaults for every format. To match the GLB dialog, set `cellEdgeDiaInMM=0.6, polyEdgeDiaInMM=0.6`. Pass `fixedScaleInMMperNm` > 0 to build several models at the same scale. <!-- 261105Cl コードから起こした修正。別担当がコードと再照合済み (誤りは訂正) (根拠: Macro.cs:StructureViewerClass.Export3DModel) --> `filename` must end with `.stl`, `.3mf` or `.glb` (no dialog is opened); returns an information string with the triangle count and the output dimensions |
 
 ```python
 ReciPro.StructureViewer.Export3DModel('D:/print/NaCl_60mm.stl', maxSizeInMM=60)
@@ -316,7 +316,7 @@ These three image-simulation classes share many members. To avoid repetition, th
 | `#.ImageWidth` / `#.ImageHeight` | Image size (pixels) |
 | `#.ImageSize(width, height)` | Set the image size (pixels) |
 | `#.ImageResolution` | Image resolution (nm/pixel) |
-| `STEM.AngularResolution` | Angular resolution of the convergent beam (mrad) |
+| `STEM.AngularResolution` | Angular resolution of the convergent beam (mrad). The value must be positive and smaller than `STEM.ConvergenceAngle`. |
 | `STEM.SliceThickness` | Slice thickness for TDS calculation (nm), used by the per-direction method only |
 | `STEM.Method` | Calculation method: `"auto"` (default; `"shared_matrix"` when it can be used, otherwise `"per_direction"`), `"shared_matrix"` or `"per_direction"`. See [Calculation methods](../9-hrtem-stem-simulator/2-stem-simulation.md#calculation-methods). Set it first: it returns `TdsKernel` and `HolzBothSides` to their defaults when the method cannot use them (always with `"auto"`) |
 | `STEM.HolzLayers` | Shared-matrix method: number of higher-order Laue zones included on each side of the zero-order zone, 0–8; −1 (default) chooses automatically |
@@ -350,7 +350,7 @@ These three image-simulation classes share many members. To avoid repetition, th
 | `STEM.DisplayBoth()` | Show both elastic and TDS components |
 | `STEM.DisplayElastic()` | Show the elastic component only |
 | `STEM.DisplayTDS()` | Show the TDS (inelastic) component only |
-| `STEM.EdxEnabled` | Get/set whether the STEM calculation also computes EDX maps |
+| `STEM.EdxEnabled` | Enables EDX maps of vacancies created in the available inner shells. To calculate characteristic X-ray photon maps too, select **Line series (Kα, Lα…)** in the STEM window. |
 | `STEM.GetImageValues(thicknessIndex, defocusIndex)` | Return the raw values of the displayed STEM signal (Both, Elastic, TDS or the selected EDX map) of the last calculation as a one-dimensional `double[]` array in row order (width × height elements, row 0 at the top), before the display normalization and blur. Both, Elastic and TDS are the fraction of incident electrons that reach the detector. `thicknessIndex` and `defocusIndex` (from 0) follow the order of the serial images; omit them for a single image |
 | `STEM.BasisSummary()` | Return a summary of the beam basis of the last STEM calculation (the image that `STEM.GetImageValues` reads): the number of beams (and the number requested), the zone axis and its deviation from the incident beam, the beams in each Laue-zone layer l with their in-plane range, the elastic beams centered in the detector ring, the lowest HOLZ ring inside the detector with the number of beams of its band in the basis, and the options used. For the shared-matrix method: the number of incident directions, the number and dimension of the matrices solved, the elastic scattering limit, the Laue zones, the first-order Laue zone ring and the TDS kernel |
 | `HRTEM.GetImageValues(thicknessIndex, defocusIndex)` | Return the raw values of the last HRTEM image as a one-dimensional `double[]` array in row order (width × height elements, row 0 at the top), before the display normalization and blur: the intensity with the incident beam = 1. `thicknessIndex` and `defocusIndex` (from 0) follow the order of the serial images; omit them for a single image; this is the last HRTEM image calculated in the image simulator, and the call fails if the last calculation was not an HRTEM image or did not finish |
@@ -362,7 +362,7 @@ These three image-simulation classes share many members. To avoid repetition, th
 |---------------------|-------------|
 | `#.SaveImageAsPng(filename)` | Save as PNG (dialog if filename omitted) |
 | `#.SaveImageAsTif(filename)` | Save as TIFF (dialog if filename omitted) |
-| `#.SaveImageAsEmf(filename)` | Save as EMF metafile, or as SVG / PDF when filename ends in `.svg` / `.pdf` (dialog if filename omitted) |
+| `#.SaveImageAsEmf(filename)` | An explicit filename always saves EMF. If needed, the macro appends `.emf`, even after `.svg` or `.pdf`. Omit the filename to select EMF, SVG or PDF in the dialog. |
 | `#.SaveIndividually` | In serial mode, save each image separately (true/false) |
 | `#.OverprintSymbols` | Overprint unit cell / labels / scale bar on saved images (true/false) |
 

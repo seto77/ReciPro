@@ -54,7 +54,7 @@ $U_g$ und $U'_g$ können gleichzeitig angezeigt werden (für jedes angekreuzte w
 
 ![Bildeigenschaften](../../assets/cap-de-auto/FormImageSimulator.splitContainer1.groupBoxSimulation.panelModeOptions.panelImageProperties.groupBoxImageProperty.png)
 
-- **Size (W×H)** — Pixelabmessungen des erzeugten Bildes (Standard 512×512).
+- **Größe (B×H)** — Pixelabmessungen des erzeugten Bildes (Standard 512×512).
 - **Resolution** — Abtastauflösung (pm/px).
 
 ---
@@ -69,7 +69,7 @@ $U_g$ und $U'_g$ können gleichzeitig angezeigt werden (für jedes angekreuzte w
 
 ## Bildanpassung (linke Seite)
 
-Helligkeit (Min / Max), Farbskala und das Elementarzellen-Gitter-Overlay werden auf der linken Seite unter **Adjust** und **Display** eingestellt (siehe die [Übersichtsseite](index.md#display-settings)).
+Helligkeit (Min / Max), Farbskala und das Elementarzellen-Gitter-Overlay werden auf der linken Seite unter **Anpassen** und **Anzeige** eingestellt (siehe die [Übersichtsseite](index.md#display-settings)).
 
 ---
 

@@ -281,14 +281,16 @@ integradas de los puntos (experimental). Antes hay que indicar
 qué punto corresponde al haz directo.</value>
   </data>
   <data name="numericBoxNearestNeighbor.ToolTip1" xml:space="preserve">
-    <value>Separación mínima (px) permitida entre los
-puntos detectados; los picos más próximos entre sí que esta
-separación se fusionan para no contar dos veces un mismo punto.</value>
+    <value>Separación mínima entre puntos detectados (px).
+Para evitar detecciones duplicadas, se descartan
+los candidatos cuya separación sea igual o
+inferior a este valor.</value>
   </data>
   <data name="numericBoxNearestNeighbor.ToolTip" xml:space="preserve">
-    <value>Separación mínima (px) entre los puntos detectados.
-Se descartan los candidatos más próximos para evitar
-detecciones duplicadas.</value>
+    <value>Separación mínima entre puntos detectados (px).
+Para evitar detecciones duplicadas, se descartan
+los candidatos cuya separación sea igual o
+inferior a este valor.</value>
   </data>
   <data name="radioButtonMultiGrain.ToolTip" xml:space="preserve">
     <value>Buscar las orientaciones de varios granos cristalinos</value>
@@ -312,9 +314,10 @@ detecciones duplicadas.</value>
     <value>Detener el cálculo en curso</value>
   </data>
   <data name="dataGridViewSpots.ToolTip" xml:space="preserve">
-    <value>Tabla de puntos observados; marque 'Direct' para fijar el
-punto del haz directo, haga clic en 'Fit' de una fila para ajustar
-su pico, o seleccione una fila para resaltarla en el patrón</value>
+    <value>Tabla de puntos observados. Marque la casilla del punto
+que corresponde al haz directo. Pulse «Fit» en una fila
+para ajustar el pico o seleccione la fila para resaltar
+el punto en el patrón de difracción.</value>
   </data>
   <data name="numericBoxDiffractedWaves.ToolTip" xml:space="preserve">
     <value>Número de haces difractados solicitado para el
@@ -323,10 +326,10 @@ refinamiento dinámico del espesor y la dirección
 pero el cálculo tarda más.</value>
   </data>
   <data name="numericBoxDiffractedWaves.ToolTip1" xml:space="preserve">
-    <value>Número máximo de haces difractados (ondas de
-Bloch) incluidos en el refinamiento dinámico de
-espesor/dirección; más ondas dan mayor precisión
-pero un cálculo más lento (1-2048).</value>
+    <value>Número de haces difractados solicitado para el
+refinamiento dinámico del espesor y la dirección
+(1–2048). Con más haces aumenta la precisión,
+pero el cálculo tarda más.</value>
   </data>
   <data name="numericBoxDonut.ToolTip" xml:space="preserve">
     <value>Anchura (px) del anillo exterior
@@ -364,7 +367,7 @@ de este círculo se ajustan con la función pseudo-Voigt.</value>
   </data>
   <data name="buttonDeleteSpot.ToolTip" xml:space="preserve">
     <value>Elimina de la lista el punto actualmente
-seleccionado (use el botón Clear para eliminar todos los puntos).</value>
+seleccionado (use el botón Borrar todo para eliminar todos los puntos).</value>
   </data>
   <data name="dataGridViewCandidates.ToolTip" xml:space="preserve">
     <value>Lista de candidatos de indexación encontrados; seleccione
@@ -416,8 +419,8 @@ reflexiones candidatas (0,1-10%).</value>
     <value>Guardar la información anterior</value>
   </data>
   <data name="buttonResetRangeForAllSpots.ToolTip" xml:space="preserve">
-    <value>Igualar el radio de ajuste de todos los puntos al
-valor actual de 'Fitting range' (px).</value>
+    <value>Asigna a todos los puntos el radio de ajuste
+indicado en «Rango de ajuste (radio)» (px).</value>
   </data>
   <data name="radioButtonPixelSizeUnitInverse.ToolTip" xml:space="preserve">
     <value>Unidad del tamaño de píxel: nanómetros inversos</value>

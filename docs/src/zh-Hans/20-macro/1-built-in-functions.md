@@ -261,8 +261,8 @@ for i in range(d.SimulateCBED()):
 |---|---|
 | `StructureViewer.Open()` | 打开结构查看器窗口 |
 | `StructureViewer.Close()` | 关闭结构查看器窗口 |
-| `StructureViewer.SaveImage(filename)` | 将主视图渲染图像保存为 PNG（像素尺寸取窗口的 **Size (W×H)** 框）。省略 `filename` 则打开保存对话框 |
-| `StructureViewer.Export3DModel(filename, maxSizeInMM, fixedScaleInMMperNm, includeAtoms, includeBonds, includePolyhedra, polyhedraAsEdges, polyEdgeDiaInMM, includeCellEdges, cellEdgeDiaInMM, thickenBondsToMM)` | 将当前显示的结构导出为 3D 模型（与 **文件** 菜单的 **Export 3D model (3MF/STL/GLB)...** 相同）。格式由扩展名决定（`.stl` = 单色 / `.3mf` = 按元素着色 / `.glb` = 在屏幕上查看）。GLB 保留当前取向，忽略化学键增粗设置。仅 `filename` 为必需，其余默认值与对话框相同（最长边 80 mm、晶胞边框 ⌀2.4 mm、化学键增粗至 ⌀1.2 mm）。传入 `fixedScaleInMMperNm` > 0 可按同一比例制作多个模型。`filename` 必须以 `.stl`、`.3mf` 或 `.glb` 结尾（不会打开对话框）；返回包含三角形数和输出尺寸的信息字符串 |
+| `StructureViewer.SaveImage(filename)` | 将主视图渲染图像保存为 PNG（像素尺寸取窗口的 **尺寸 (宽×高)** 框）。省略 `filename` 则打开保存对话框 |
+| `StructureViewer.Export3DModel(filename, maxSizeInMM, fixedScaleInMMperNm, includeAtoms, includeBonds, includePolyhedra, polyhedraAsEdges, polyEdgeDiaInMM, includeCellEdges, cellEdgeDiaInMM, thickenBondsToMM)` | 将当前显示的结构导出为 3D 模型（与 **文件** 菜单的 **Export 3D model (3MF/STL/GLB)...** 相同）。格式由扩展名决定（`.stl` = 单色 / `.3mf` = 按元素着色 / `.glb` = 在屏幕上查看）。GLB 保留当前取向，忽略化学键增粗设置。仅 `filename` 为必需。 `maxSizeInMM=80, cellEdgeDiaInMM=2.4, polyEdgeDiaInMM=2.0, thickenBondsToMM=1.2`。 宏使用打印默认值。要与 GLB 对话框一致，请指定 `cellEdgeDiaInMM=0.6, polyEdgeDiaInMM=0.6`。传入 `fixedScaleInMMperNm` > 0 可按同一比例制作多个模型。`filename` 必须以 `.stl`、`.3mf` 或 `.glb` 结尾（不会打开对话框）；返回包含三角形数和输出尺寸的信息字符串 |
 
 ```python
 ReciPro.StructureViewer.Export3DModel('D:/print/NaCl_60mm.stl', maxSizeInMM=60)
@@ -316,7 +316,7 @@ ReciPro.StructureViewer.Export3DModel('D:/print/NaCl_edges.stl', maxSizeInMM=60,
 | `#.ImageWidth` / `#.ImageHeight` | 图像尺寸（像素） |
 | `#.ImageSize(width, height)` | 设置图像尺寸（像素） |
 | `#.ImageResolution` | 图像分辨率 (nm/pixel) |
-| `STEM.AngularResolution` | 会聚束的角分辨率 (mrad) |
+| `STEM.AngularResolution` | 会聚束的角分辨率 (mrad)。该值必须大于 0 且小于 `STEM.ConvergenceAngle`。 |
 | `STEM.SliceThickness` | TDS 计算的切片厚度 (nm)；仅逐入射方向使用 |
 | `STEM.Method` | 计算方法：`"auto"`（默认；可用时为 `"shared_matrix"`，否则为 `"per_direction"`）、`"shared_matrix"`（共享矩阵）或 `"per_direction"`（逐入射方向）。参见[计算方法](../9-hrtem-stem-simulator/2-stem-simulation.md#calculation-methods)。请最先设置：当该方法不能使用 `TdsKernel` 和 `HolzBothSides` 的当前值时，会将其恢复为默认值（`"auto"` 时总是恢复） |
 | `STEM.HolzLayers` | 共享矩阵：在零阶劳厄带两侧各纳入的高阶劳厄带的层数，0–8；−1（默认）为自动选择 |
@@ -350,7 +350,7 @@ ReciPro.StructureViewer.Export3DModel('D:/print/NaCl_edges.stl', maxSizeInMM=60,
 | `STEM.DisplayBoth()` | 同时显示弹性与 TDS 分量 |
 | `STEM.DisplayElastic()` | 仅显示弹性分量 |
 | `STEM.DisplayTDS()` | 仅显示 TDS（非弹性）分量 |
-| `STEM.EdxEnabled` | 获取/设置 STEM 计算是否同时计算 EDX 图 |
+| `STEM.EdxEnabled` | 启用 EDX 分布图，计算各内壳层产生的空位数。在 STEM 窗口勾选 **谱线系 (Kα, Lα…)** 还可计算特征 X 射线光子数分布图。 |
 | `STEM.GetImageValues(thicknessIndex, defocusIndex)` | 按行返回一维 `double[]` 数组（元素个数为宽 × 高，第 0 行在最上方），包含最近一次计算中当前显示的 STEM 信号（Both、Elastic、TDS 或所选 EDX 图）的原始值（显示归一化与模糊之前）。Both、Elastic、TDS 为到达探测器的入射电子比例。`thicknessIndex` 与 `defocusIndex`（从 0 开始）按序列图像的顺序；单幅图像可省略 |
 | `STEM.BasisSummary()` | 返回最近一次 STEM 计算（即 `STEM.GetImageValues` 读取的像）所用衍射束基组的摘要：束数（及要求的束数）、晶带轴及其与入射束的偏离角、各劳厄带层 l 的束数及其面内范围、中心落在探测器环内的弹性束数、探测器内最低的 HOLZ 环及其环带在基组内的束数，以及所用选项。共享矩阵时：入射方向数、求解的矩阵的个数和维数、弹性散射角上限、所含的劳厄带、第一阶劳厄带的环以及 TDS 的核 |
 | `HRTEM.GetImageValues(thicknessIndex, defocusIndex)` | 按行返回一维 `double[]` 数组（元素个数为宽 × 高，第 0 行在最上方），包含最近一次 HRTEM 像的原始值，即显示归一化和模糊之前、以入射束强度为 1 的相对强度。`thicknessIndex` 和 `defocusIndex`（从 0 开始）按序列图像的顺序；单幅图像可省略。若图像模拟器最近一次计算的不是 HRTEM 像，或计算尚未完成，则调用失败 |
@@ -362,7 +362,7 @@ ReciPro.StructureViewer.Export3DModel('D:/print/NaCl_edges.stl', maxSizeInMM=60,
 |---------------------|-------------|
 | `#.SaveImageAsPng(filename)` | 保存为 PNG（省略 filename 时弹出对话框） |
 | `#.SaveImageAsTif(filename)` | 保存为 TIFF（省略 filename 时弹出对话框） |
-| `#.SaveImageAsEmf(filename)` | 保存为 EMF 元文件，filename 以 `.svg` / `.pdf` 结尾时保存为 SVG / PDF（省略 filename 时弹出对话框） |
+| `#.SaveImageAsEmf(filename)` | 指定文件名时始终保存为 EMF。若末尾没有 `.emf`，即使以 `.svg` 或 `.pdf` 结尾也会追加 `.emf`。省略文件名可在对话框中选择 EMF、SVG 或 PDF。 |
 | `#.SaveIndividually` | 在系列模式下，分别保存每幅图像 (true/false) |
 | `#.OverprintSymbols` | 在保存的图像上叠印晶胞 / 标签 / 比例尺 (true/false) |
 

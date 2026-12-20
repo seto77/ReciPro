@@ -106,7 +106,7 @@ axes</value>
     <value>Distance maximale des BSE parallèle à la surface</value>
   </data>
   <data name="checkBoxDrawAbsorved.Text" xml:space="preserve">
-    <value>Tracer les trajectoires absorbées dans l'échantillon</value>
+    <value>Tracer les trajectoires interrompues dans l’échantillon</value>
   </data>
   <data name="checkBoxDrawPathAfterEscape.Text" xml:space="preserve">
     <value>Tracer le trajet après l'échappement</value>
@@ -154,9 +154,10 @@ qui est l'axe de rotation (inclinaison) de l'échantillon.</value>
 c'est-à-dire dans la direction du faisceau incident.</value>
   </data>
   <data name="checkBoxDrawAbsorved.ToolTip" xml:space="preserve">
-    <value>Trace aussi, dans la vue 3D, les trajectoires des électrons dont l'énergie
-est tombée à 2 keV ou moins avant de quitter l'échantillon.
-Si la case est décochée, seuls les électrons rétrodiffusés sont tracés.</value>
+    <value>Affiche aussi, dans la vue 3D, les trajectoires dont le suivi
+s’arrête dans l’échantillon à 2 keV ou moins.
+Si la case est décochée, seules les trajectoires des électrons
+rétrodiffusés sont affichées.</value>
   </data>
   <data name="checkBoxDrawAxes.ToolTip" xml:space="preserve">
     <value>Affiche les axes de coordonnées X (rouge), Y (vert) et Z = direction du

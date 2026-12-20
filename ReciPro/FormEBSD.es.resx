@@ -305,16 +305,18 @@ cristal. Solo aparece cuando existen tales sitios.</value>
     <value>Simulador EBSD</value>
   </data>
   <data name="colorControlBackGround.ToolTip" xml:space="preserve">
-    <value>Establece el color de fondo de la vista del
-patrón EBSD. Es también el color hacia el que
-se desvanecen las líneas de Kikuchi débiles
-cuando "Apply structure factors" está activado.</value>
+    <value>Fija el color de fondo del patrón EBSD.
+Si se marca «Aplicar factores de estructura
+a la intensidad de las líneas de Kikuchi»,
+las líneas débiles se difuminan hasta
+confundirse con este color.</value>
   </data>
   <data name="colorControlBackGround.ToolTip1" xml:space="preserve">
-    <value>Establece el color de fondo de la vista del
-patrón EBSD. Es también el color hacia el que
-se desvanecen las líneas de Kikuchi débiles
-cuando "Apply structure factors" está activado.</value>
+    <value>Fija el color de fondo del patrón EBSD.
+Si se marca «Aplicar factores de estructura
+a la intensidad de las líneas de Kikuchi»,
+las líneas débiles se difuminan hasta
+confundirse con este color.</value>
   </data>
   <data name="colorControlString.ToolTip" xml:space="preserve">
     <value>Fija el color del texto superpuesto, incluidas
@@ -345,14 +347,15 @@ La intensidad en puntos concretos del patrón puede subir o bajar según el núm
   <data name="numericBoxThicknessStart.ToolTip" xml:space="preserve">
     <value>Primera sección de profundidad (la más superficial) del patrón
 maestro, en nm. La profundidad es la longitud de la trayectoria en
-la dirección de salida (profundidad de la fuente ÷ cos χ). Inicio,
-Fin y Paso definen las secciones.
+la dirección de salida (profundidad de la fuente ÷ cos χ).
+El intervalo de profundidades y el paso definen las secciones.
 Se fija automáticamente mientras «Rangos de energía y
 profundidad automáticos (MC)» está marcado.</value>
   </data>
   <data name="numericBoxThicknessEnd.ToolTip" xml:space="preserve">
     <value>Última sección de profundidad (la más profunda) del patrón
-maestro, en nm; Inicio, Fin y Paso definen las secciones.</value>
+maestro, en nm.
+El intervalo de profundidades y el paso definen las secciones.</value>
   </data>
   <data name="numericBoxEnergyEnd.ToolTip" xml:space="preserve">
     <value>Energía final (inferior) de los electrones
@@ -367,9 +370,9 @@ Se fija automáticamente mientras «Rangos de energía y
 profundidad automáticos (MC)» está marcado.</value>
   </data>
   <data name="numericBoxEnergyStep.ToolTip" xml:space="preserve">
-    <value>Tamaño de paso del barrido de energía de los
-electrones retrodispersados, en keV; las energías se calculan
-desde Inicio hasta Fin con este incremento.</value>
+    <value>Paso de energía de los electrones retrodispersados (keV).
+La energía disminuye en este valor en cada paso,
+desde el límite superior hasta el inferior.</value>
   </data>
   <data name="buttonCopyImage.ToolTip" xml:space="preserve">
     <value>Copia la vista del patrón al portapapeles con el
@@ -443,11 +446,11 @@ normal a la superficie de la muestra.</value>
 el grupo de opciones del contorno del detector.</value>
   </data>
   <data name="checkBoxKikuchiLine_Kinematical.ToolTip" xml:space="preserve">
-    <value>Pondera cada línea de Kikuchi según su factor
-de estructura (intensidad de difracción cinemática =
-amplitud dispersada por una celda unidad),
-mezclando el color de la línea hacia el fondo
-para que las reflexiones más intensas aparezcan más oscuras.</value>
+    <value>El peso del color de la línea es la intensidad
+cinemática relativa, proporcional al cuadrado
+del módulo del factor de estructura F. Cuanto
+más débil es la reflexión, más se acerca el
+color de la línea al del fondo.</value>
   </data>
   <data name="checkBoxMasterPattern3DAxisArrows.ToolTip" xml:space="preserve">
     <value>Muestra el recuadro de flechas de los ejes
@@ -497,14 +500,14 @@ intersecciones de las bandas de Kikuchi.</value>
   <data name="checkBoxTDSBackground.ToolTip" xml:space="preserve">
     <value>Sustituye la fuente de retrodispersión localizada
 en los sitios atómicos por la forma no local del
-potencial absorbente (U'_back integrado sobre el
-hemisferio posterior). Ambas usan la misma
-sección eficaz física: es un cambio de modelo, no
-un fondo aditivo. Este es el término de fuente de
-retrodispersión; el vecino «modelo de absorción
-no local» controla el potencial absorbente U'
-(dispersión térmica difusa, TDS) que atenúa la
-onda, y ambos son independientes.</value>
+potencial de absorción (U'_back integrado sobre el
+hemisferio posterior). Ambos modelos usan la misma
+sección eficaz física. El cambio de modelo no añade
+un fondo. Esta opción controla el término fuente de
+la retrodispersión. La casilla «Absorción no local»
+controla el potencial de absorción U' (dispersión
+térmica difusa, TDS) que atenúa la onda.
+Las dos opciones son independientes.</value>
   </data>
   <data name="checkBoxDressedTailLight.Text" xml:space="preserve">
     <value>Ligero (N32, radio 40)</value>
@@ -964,19 +967,22 @@ simulación de Monte Carlo ni recalcular el patrón maestro.</value>
     <value>Distribución de energía desde histograma MC</value>
   </data>
   <data name="checkBoxEnergyHistogram.ToolTip" xml:space="preserve">
-    <value>Construye la distribución de energía de salida de cada bin de
-dirección a partir del histograma Monte Carlo en bruto (ponderado
-por φ, repartido linealmente entre las dos rebanadas de energía
-vecinas) en lugar del ajuste gaussiano asimétrico. La gaussiana
-subestima el pico cerca de E₀ en un factor 2–3 y ensancha las bandas.
-Al activarlo, el contraste dependiente de la pérdida A(E) también se
-aplica a cada electrón con su propia energía de salida antes del
-reparto, no en las energías de las rebanadas. Desactivado por
-defecto: el E_c por defecto (0,8 keV) se ajustó con la gaussiana, así
-que al activarlo E_c debe recalibrarse. Para Si004 a 20 kV, la
-mediana del ancho de 18 bandas fijas da unos 0,9 keV como guía
-provisional; otras medidas dan valores distintos. Se aplica
-reagrupando los electrones Monte Carlo guardados.</value>
+    <value>Para cada intervalo de direcciones, obtiene la distribución de
+energía de salida a partir del histograma original de Monte Carlo
+en lugar de usar un ajuste gaussiano asimétrico. Pondera cada
+contribución por φ y la reparte linealmente entre los dos
+niveles de energía vecinos. La gaussiana subestima el pico
+próximo a E₀ en un factor de 2 a 3, lo que ensancha las bandas.
+Al activar esta opción, se aplica también a cada electrón el
+contraste A(E), que depende de la pérdida de energía. Se evalúa
+a la energía de salida del electrón antes del reparto, en vez de
+a las energías de los dos niveles. Opción desactivada por defecto.
+Si no ha modificado E_c, su valor pasa a 0,9 keV al activar
+la opción y a 0,8 keV al desactivarla. El de 0,9 keV es provisional
+y se basa en la mediana de las anchuras de 18 bandas fijas
+(Si004, 20 kV). Otras medidas dan valores distintos.
+Para aplicar el cambio se reagrupan los electrones registrados
+en la simulación de Monte Carlo.</value>
   </data>
   <data name="checkBoxFlattenBackground.Text" xml:space="preserve">
     <value>Aplanar el fondo</value>

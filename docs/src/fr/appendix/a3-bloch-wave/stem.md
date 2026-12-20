@@ -139,7 +139,7 @@ $$I_{\mathrm{STEM}}^{\mathrm{TDS}}(\mathbf R_0)=
 \int_0^t
 \langle\psi(z;\mathbf R_0)|\widehat W_{\mathrm{det}}|\psi(z;\mathbf R_0)\rangle\,dz$$
 
-où $\widehat W_{\mathrm{det}}$ représente la TDS sélectionnée par le détecteur. Une fois connues les valeurs propres et les vecteurs propres des ondes de Bloch, cette intégrale en $z$ peut être traitée analytiquement. Une intégration numérique par tranches est également possible, et ReciPro utilise l'approche appropriée selon le mode de calcul.
+où $\widehat W_{\mathrm{det}}$ représente la TDS sélectionnée par le détecteur. Une fois connues les valeurs propres et les vecteurs propres des ondes de Bloch, cette intégrale en $z$ peut être traitée analytiquement. Une intégration numérique par tranches est également possible, et ReciPro utilise l'approche appropriée selon le mode de calcul. La méthode à matrice partagée choisit automatiquement les points d’intégration en profondeur.
 
 ---
 
@@ -170,7 +170,7 @@ Dans ReciPro, le STEM se comprend le plus simplement ainsi : on part de la même
 
 - **Angle du détecteur** : BF / ABF / ADF / HAADF sont des définitions de $D(\mathbf Q)$ et $f'_{\kappa}(\mathbf g;\theta_1,\theta_2)$.
 - **Nombre de faisceaux** : Les composantes haute fréquence de l'image et la canalisation (channeling) sont sensibles au nombre de faisceaux inclus (**Ondes** pour Par direction, **Limite de diffusion élastique** et **Couches HOLZ** pour Matrice commune).
-- **Pas d'épaisseur** : Si une intégration numérique par tranches est utilisée, vérifiez la variation lorsque l'épaisseur de tranche est divisée par deux.
+- **Pas d'épaisseur** — Pour le calcul par direction, divisez par deux l’épaisseur des tranches et comparez les résultats. La méthode à matrice partagée choisit automatiquement les points d’intégration en profondeur.
 - **Résolution angulaire** : en mode **Par direction**, fixe la taille $N$ de la grille carrée des directions de la sonde (voir [Échantillonnage angulaire de la sonde](#angular-sampling)). Le coût croît comme $N^{2}$, ce qui en fait le principal levier sur le temps de calcul.
 - **Modèle TDS** : Pour le contraste en $Z$ HAADF, le terme TDS est aussi important que le terme élastique.
 

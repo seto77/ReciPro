@@ -139,7 +139,7 @@ $$I_{\mathrm{STEM}}^{\mathrm{TDS}}(\mathbf R_0)=
 \int_0^t
 \langle\psi(z;\mathbf R_0)|\widehat W_{\mathrm{det}}|\psi(z;\mathbf R_0)\rangle\,dz$$
 
-wobei $\widehat W_{\mathrm{det}}$ die detektorselektierte TDS darstellt. Sind die Bloch-Wellen-Eigenwerte und -Eigenvektoren bekannt, lässt sich dieses $z$-Integral analytisch behandeln. Auch eine numerische Schichtintegration ist möglich, und ReciPro verwendet je nach Berechnungsmodus den geeigneten Ansatz.
+wobei $\widehat W_{\mathrm{det}}$ die detektorselektierte TDS darstellt. Sind die Bloch-Wellen-Eigenwerte und -Eigenvektoren bekannt, lässt sich dieses $z$-Integral analytisch behandeln. Auch eine numerische Schichtintegration ist möglich, und ReciPro verwendet je nach Berechnungsmodus den geeigneten Ansatz. Bei gemeinsamer Matrix werden die Integrationspunkte in der Tiefe automatisch gewählt.
 
 ---
 
@@ -170,7 +170,7 @@ In ReciPro versteht man STEM am einfachsten wie folgt: man beginnt mit derselben
 
 - **Detektorwinkel**: BF / ABF / ADF / HAADF sind Definitionen von $D(\mathbf Q)$ und $f'_{\kappa}(\mathbf g;\theta_1,\theta_2)$.
 - **Strahlzahl**: Hochfrequente Bildanteile und Channeling reagieren empfindlich auf die Zahl der einbezogenen Strahlen (**Wellen** bei Je Richtung, **Grenze elast. Streuung** und **HOLZ-Schichten** bei Gemeinsame Matrix).
-- **Dickenschritt**: Wird eine numerische Schichtintegration verwendet, prüfen Sie die Änderung, wenn die Schichtdicke halbiert wird.
+- **Dickenschritt** — Bei der Berechnung je Einstrahlrichtung die Schichtdicke halbieren und die Ergebnisse vergleichen. Bei gemeinsamer Matrix werden die Integrationspunkte in der Tiefe automatisch gewählt.
 - **Winkelauflösung**: Legt bei **Je Richtung** die Größe $N$ des quadratischen Gitters der Einfallsrichtungen der Sonde fest (siehe [Winkelabtastung der Sonde](#angular-sampling)). Da der Aufwand mit $N^{2}$ wächst, hat diese Einstellung den größten Einfluss auf die Rechenzeit.
 - **TDS-Modell**: Für HAADF-$Z$-Kontrast ist der TDS-Term ebenso wichtig wie der elastische Term.
 

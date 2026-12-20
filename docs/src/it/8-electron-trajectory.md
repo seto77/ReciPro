@@ -46,7 +46,7 @@ Le traiettorie degli elettroni retrodiffusi sono disegnate in **rosso**, quelle 
 - **Dall'asse Z (=direzione del fascio)** / **Dall'asse X (asse di rotazione)** / **Normale alla superficie** : allineano la vista alle direzioni standard.
 - **Numero di traiettorie da disegnare** (1–100.000, predefinito 500) : quante delle traiettorie calcolate visualizzare (disegnarle tutte e 100.000 sarebbe illeggibile e lento). Vengono prese le prime in ordine di calcolo, contando solo gli elettroni retrodiffusi quando le traiettorie che terminano nel campione sono nascoste.
 - **Disegna assi** / **Disegna cerchi guida** : le frecce degli assi e la scala delle distanze.
-- **Disegna le traiettorie assorbite nel campione** include le traiettorie il cui tracciamento termina nel campione quando l'energia dell'elettrone scende a 2 keV o meno.
+- Seleziona **Mostra le traiettorie che terminano nel campione** per vedere anche i percorsi degli elettroni la cui energia scende a 2 keV o meno prima dell'uscita dal campione.
 - **Disegna il percorso dopo l'uscita** : continua a disegnare il percorso di un elettrone retrodiffuso dopo che ha lasciato la superficie.
 
 ---
@@ -57,7 +57,7 @@ Le traiettorie degli elettroni retrodiffusi sono disegnate in **rosso**, quelle 
 
 La sezione d'urto, il libero cammino medio elastico e il potere frenante si riferiscono all'energia incidente dell'ultimo calcolo. Il coefficiente di retrodiffusione e l'energia media di uscita si ricavano dalle traiettorie. La sezione d'urto e il potere frenante riportano tra parentesi il nome del modello che li ha prodotti.
 
-- **Sezione d'urto di diffusione (σ_E)** (nm²) — sezione d'urto elastica totale per atomo.
+- **Sezione d'urto elastica (σ_E)** (nm²) — sezione d'urto elastica totale per atomo.
 - **Libero cammino medio elastico (λ)** (nm) — distanza media tra eventi di diffusione elastica.
 - **Potere frenante (dE/ds)** (eV/nm, negativo) — variazione con segno dell'energia dell'elettrone per unità di cammino.
 - **Coefficiente di elettroni retrodiffusi, η** (%) — la frazione di elettroni incidenti che escono dalla superficie di ingresso con energia superiore a 2 keV. È la grandezza su cui si basa il contrasto delle immagini BSE.
@@ -73,7 +73,7 @@ Distribuzione angolare degli elettroni retrodiffusi, tracciata su uno stereogram
 
 - **Frequenza** / **Energia media** / **Deviazione standard dell'energia** : la grandezza rappresentata dal colore — il numero di elettroni in ciascuna classe di direzioni diviso per l'area proiettata della classe, la loro energia media o la dispersione di tale energia.
 - **Disegna assi** : sovrappone le direzioni +X / ±Y / ±Z.
-- **Min** / **Max**, **Risoluz.**, **Colore** : i limiti della scala dei colori, il numero di suddivisioni radiali della proiezione e la mappa dei colori.
+- **Min** / **Max**, **Risoluz.** e **Colore** regolano rispettivamente i limiti della scala dei colori, la risoluzione angolare della proiezione (in gradi) e la mappa dei colori.
 
 ---
 

@@ -121,7 +121,7 @@
 
 ```text
 basis 347 (184 + 163)   s ≤ 6.20 Å⁻¹   expanded-basis 6.7e-003
-⚠ fit 適格性は未評価 (v1 は定量占有率フィットを保証しません)
+⚠ 占有率の定量解析への適用可否は未評価です
 ⚠ Experimental: 検証は multislice コードとの比較のみ (β-AlCo [001] 250 keV)
 ```
 

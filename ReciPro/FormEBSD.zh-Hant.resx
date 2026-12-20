@@ -304,12 +304,16 @@
     <value>EBSD 模擬器</value>
   </data>
   <data name="colorControlBackGround.ToolTip" xml:space="preserve">
-    <value>設定 EBSD 圖樣顯示的背景色。啟用「Apply
-structure factors」時，弱菊池線會融入此顏色。</value>
+    <value>設定 EBSD 圖樣的背景色。
+勾選「將結構因子套用於
+菊池線強度」時，反射越弱，菊池線的顏色
+就越接近背景色。</value>
   </data>
   <data name="colorControlBackGround.ToolTip1" xml:space="preserve">
-    <value>設定 EBSD 圖樣顯示的背景色。啟用「Apply
-structure factors」時，弱菊池線會融入此顏色。</value>
+    <value>設定 EBSD 圖樣的背景色。
+勾選「將結構因子套用於
+菊池線強度」時，反射越弱，菊池線的顏色
+就越接近背景色。</value>
   </data>
   <data name="colorControlString.ToolTip" xml:space="preserve">
     <value>設定疊加文字的顏色，包括
@@ -338,12 +342,12 @@ structure factors」時，弱菊池線會融入此顏色。</value>
   <data name="numericBoxThicknessStart.ToolTip" xml:space="preserve">
     <value>主圖樣深度切片的第一個（最淺）值，單位為 nm。
 深度為沿出射方向的路徑長度（源深度 ÷ cos χ）。
-Start、End 與 Step 決定深度切片。
+深度範圍和步階決定各切片的深度。
 勾選「由 MC 自動設定能量與深度範圍」時自動設定。</value>
   </data>
   <data name="numericBoxThicknessEnd.ToolTip" xml:space="preserve">
-    <value>主圖樣深度切片的最後一個（最深）值，單位為 nm；
-Start、End 與 Step 決定深度切片。</value>
+    <value>主圖樣深度切片的最後一個（最深）值，單位為 nm。
+深度範圍和步階決定各切片的深度。</value>
   </data>
   <data name="numericBoxEnergyEnd.ToolTip" xml:space="preserve">
     <value>EBSD（電子背向散射繞射）掃描中所用
@@ -357,8 +361,8 @@ Start、End 與 Step 決定深度切片。</value>
 勾選「由 MC 自動設定能量與深度範圍」時自動設定。</value>
   </data>
   <data name="numericBoxEnergyStep.ToolTip" xml:space="preserve">
-    <value>背向散射電子能量掃描的步階大小，單位為
-keV；能量自 Start 向下以此增量計算至 End。</value>
+    <value>背向散射電子的能量步階，單位為 keV。
+能量從上限開始，依此步階逐步降低至下限。</value>
   </data>
   <data name="buttonCopyImage.ToolTip" xml:space="preserve">
     <value>依此處選擇的範圍、解析度與格式，將圖樣檢視複製到剪
@@ -425,10 +429,9 @@ keV；能量自 Start 向下以此增量計算至 End。</value>
 輪廓。會啟用偵測器輪廓選項群組。</value>
   </data>
   <data name="checkBoxKikuchiLine_Kinematical.ToolTip" xml:space="preserve">
-    <value>以結構因子（運動學繞射強度 =
-單一晶胞所散射的振幅）對各菊池線
-加權，將線條顏色朝背景混合，
-使較強的反射顯得較暗。</value>
+    <value>依運動學繞射強度（結構因子絕對值的平方）
+調整菊池線的顏色。反射越強，線條的顏色
+越接近設定的線色。反射越弱，則越接近背景色。</value>
   </data>
   <data name="checkBoxMasterPattern3DAxisArrows.ToolTip" xml:space="preserve">
     <value>在 3D 主圖樣視圖上顯示晶體軸
@@ -470,11 +473,12 @@ a, b, c 軸標籤文字。</value>
 晶帶軸指數 [u v w]。</value>
   </data>
   <data name="checkBoxTDSBackground.ToolTip" xml:space="preserve">
-    <value>將局域於原子位置的背向散射源替換為在後半球積分的
-非局域吸收勢形式 (U'_back)。兩者使用相同的物理截
-面，因此這是模型切換，而非疊加背景。
-這是背向散射源項；相鄰的「非局域吸收模型」控制使
-波衰減的吸收勢 U' (熱漫散射，TDS)，兩者相互獨立。</value>
+    <value>將位於原子位置的局域背向散射源改為非局域吸收位能
+（在後半球積分所得的 U'_back）。兩種模型採用相同的
+散射截面。切換模型不會額外疊加背景。
+此選項控制背向散射源項。旁邊的「使用非局域吸收模型」
+控制使電子波衰減的吸收位能 U'（熱漫散射，TDS）。
+兩項設定彼此獨立。</value>
   </data>
   <data name="checkBoxDressedTailLight.Text" xml:space="preserve">
     <value>輕量 (N32，半徑 40)</value>
@@ -870,15 +874,18 @@ Radon 帶證據的 z 值，ZNCC = 與模擬圖樣的相關
     <value>用 MC 直方圖產生能量分布</value>
   </data>
   <data name="checkBoxEnergyHistogram.ToolTip" xml:space="preserve">
-    <value>按方向分箱的出射能量分布不再用非對稱高斯擬合，而用蒙地卡羅
-電子的原始直方圖（φ 加權，線性分配到相鄰的兩個能量切片）產生。
-高斯函數把 E₀ 附近的峰低估 2~3 倍，使菊池帶顯得更寬。
-開啟後，損失相關對比 A(E) 也不按切片的能量取值，而是對每個電子
-依其自身的出射能量相乘後再分配。
-預設關閉：預設 E_c (0.8 keV) 是用高斯函數校準的，
-開啟後需要重新校準 E_c。對 Si004、20 kV，按 18 條固定菊池帶寬度的
-中位數約 0.9 keV 可作暫定參考，但隨評價指標而不同。
-透過對已儲存的蒙地卡羅電子重新分箱生效。</value>
+    <value>以蒙地卡羅模擬的原始直方圖取代非對稱高斯擬合，
+求出各出射方向區間的能量分布。各電子的貢獻以 φ 加權，
+再線性分配到相鄰的兩個能量切片。
+高斯擬合可能將 E₀ 附近的峰高低估為直方圖的 1/2 至 1/3，
+使菊池帶看起來較寬。
+開啟時，分配前會依各電子的出射能量套用對比衰減因子 A(E)，
+不再用切片能量計算 A(E)。此選項預設關閉。
+若尚未手動修改 E_c，開啟時會切換至 0.9 keV，
+關閉時會切換至 0.8 keV。0.9 keV 是根據 Si004 在 20 kV 下
+選定的 18 條菊池帶的帶寬中位數求得的暫定值。
+改用其他評估指標會得到不同的值。
+切換時，程式會將已儲存的蒙地卡羅模擬電子重新分箱。</value>
   </data>
   <data name="checkBoxFlattenBackground.Text" xml:space="preserve">
     <value>平坦化背景</value>

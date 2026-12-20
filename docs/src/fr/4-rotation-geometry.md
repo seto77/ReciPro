@@ -29,7 +29,7 @@ Dans les petites vues *Axes* et *Objects*, le zoom et le déplacement sont désa
 La moitié gauche de la fenêtre affiche l'état de rotation dans le cadre **Système de coordonnées ReciPro (ZXZ)**.
 
 - **Φ, Θ, Ψ** sont des champs en lecture seule qui affichent l'orientation actuelle (les angles d'Euler de la Fenêtre principale). Les rotations effectuées pendant que cette fenêtre est fermée sont affichées à sa réouverture. <!-- 261105Cl 監査: 読み取り専用の表示・開き直したときの反映 (FormRotation.cs) -->
-- **Rotation matrix** affiche la matrice 3×3 correspondant à l'état de rotation actuel.
+- **Matrice de rotation** affiche la matrice 3×3 correspondant à l'état de rotation actuel.
 
 ### Φ, Θ, Ψ (angles d'Euler Z–X–Z)
 

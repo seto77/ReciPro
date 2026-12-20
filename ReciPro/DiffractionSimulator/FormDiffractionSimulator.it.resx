@@ -945,16 +945,22 @@ il cono in modo più uniforme ma richiede più tempo.</value>
 con onde di Bloch (dinamica)</value>
   </data>
   <data name="numericBoxNumOfBlochWave.ToolTip" xml:space="preserve">
-    <value>Numero di fasci diffratti (onde di Bloch) inclusi nel
-calcolo dinamico di scattering multiplo. Un numero maggiore
-di onde in genere migliora la precisione ma rallenta il calcolo.
-L'intensità dei singoli riflessi può salire o scendere con il numero.</value>
+    <value>Numero di fasci diffratti (onde di Bloch) da includere nel
+calcolo dinamico della diffusione multipla. Si includono tutti
+i fasci con la stessa priorità dell’ultimo selezionato. Il numero
+effettivo può quindi superare di poco quello impostato.
+Con più fasci il calcolo è in genere più accurato ma più lento.
+L’intensità di una singola riflessione può aumentare
+o diminuire al crescere del numero di fasci.</value>
   </data>
   <data name="numericBoxNumOfBlochWave.ToolTip1" xml:space="preserve">
-    <value>Numero di fasci diffratti (onde di Bloch) inclusi nel
-calcolo dinamico di scattering multiplo. Un numero maggiore
-di onde in genere migliora la precisione ma rallenta il calcolo.
-L'intensità dei singoli riflessi può salire o scendere con il numero.</value>
+    <value>Numero di fasci diffratti (onde di Bloch) da includere nel
+calcolo dinamico della diffusione multipla. Si includono tutti
+i fasci con la stessa priorità dell’ultimo selezionato. Il numero
+effettivo può quindi superare di poco quello impostato.
+Con più fasci il calcolo è in genere più accurato ma più lento.
+L’intensità di una singola riflessione può aumentare
+o diminuire al crescere del numero di fasci.</value>
   </data>
   <data name="numericBoxThickness.ToolTip" xml:space="preserve">
     <value>Imposta lo spessore del campione</value>

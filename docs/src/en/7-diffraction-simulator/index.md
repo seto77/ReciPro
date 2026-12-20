@@ -83,7 +83,7 @@ The auxiliary windows opened from here add a few more:
 | Drop a `.prm` file or an image — **Detector geometry** | Load detector geometry / overlay image |
 | Drop a `.txt` profile — **Dynamic compression** | Load position/time/pressure profiles (choose the time with the **Time** slider; drag the vertical lines in the graph to set front/back) |
 
-The crystal rotation shortcuts of the main window (<kbd>CTRL</kbd>+<kbd>SHIFT</kbd>) also work while this window is focused (see [main window](../0-main-window.md)).
+The crystal rotation shortcuts of the main window (<kbd>CTRL</kbd>+<kbd>SHIFT</kbd> + arrow keys) also work while this window is focused (see [main window](../0-main-window.md)).
 
 → See **[21. Keyboard & mouse shortcuts](../21-shortcuts.md)** for every window at a glance.
 
@@ -124,7 +124,7 @@ The **Mouse position:** line above the pattern shows, for the cursor position, *
 <!-- 261105Cl コードから起こした修正。別担当がコードと再照合済み (誤りは訂正) (根拠: FormDiffractionSimulator.Designer.cs:fileToolStripMenuItem; FormDiffractionSimulator.cs:radioButtonIntensityCalculationMethod_CheckedChanged, FormDiffractionSimulatorCBED.cs:FormDiffractionSimulatorCBED_VisibleChanged) -->
 | Menu item | Description |
 |-----------|-------------|
-| **Save image** | Save the displayed diffraction pattern, **As image (PNG format)** or **As metafile (EMF/SVG/PDF)**. For a metafile, the file type in the save dialog chooses EMF, SVG or PDF; all three keep the spots, indices and labels as vectors, and in SVG and PDF the text stays text (the PDF embeds the fonts). <!-- 261219Cl SVG・PDF の保存 (4aef2b1a・88bb3ba1) --> |
+| **Save image** | Save the displayed diffraction pattern, **As image (PNG format)** or **As metafile (EMF/SVG/PDF)**. For a metafile, the file type in the save dialog chooses EMF, SVG or PDF; all three keep the spots, indices and labels as vectors. SVG and PDF normally preserve text. PDF embeds fonts where permitted and can convert text to outlines. <!-- 261219Cl SVG・PDF の保存 (4aef2b1a・88bb3ba1) --> |
 | **Save detector area** | Save only the detector-area crop (PNG / EMF / SVG / PDF) on the detector's pixel grid. Shown only while the detector area is displayed. You are asked whether to include the overlapped image only when one is loaded. <!-- 261105Cl 監査: SaveOrCopyDetector (C18) --> |
 | **Save CBED disks** | CBED mode only: save the computed disks **As individual images (PNG / TIFF format)** or **as collective image (PNG / Tiff format)**. Always the CBED disks, also while the detector area is displayed. |
 | **Copy** | Copy the displayed image to the clipboard (**as image** / **as metafile (EMF)**). |
@@ -283,7 +283,7 @@ The schematic (top left) shows the vectors on the Ewald sphere and defines the q
 | Column | Meaning |
 |--------|---------|
 | **R** | evaluation function $R = \lvert\mathbf{g}\rvert\, Q_g^2$ (above; used for selecting / ordering reflections) |
-| **h, k, (i,) l** | Miller indices (*i* is the redundant fourth index, shown for crystals on hexagonal axes when Miller–Bravais indices are turned on) |
+| **h, k, (i,) l** | Miller indices (*i* is the redundant index in four-index notation, shown for crystals on hexagonal axes when Miller–Bravais indices are turned on) |
 | **d** | interplanar spacing (nm) |
 | **gX, gY, gZ** | components of the reciprocal-lattice vector *g* (1/nm) |
 | **\|g\|** | magnitude of *g* (1/nm) |
@@ -301,7 +301,7 @@ The schematic (top left) shows the vectors on the Ewald sphere and defines the q
 - **Unit of potential** : Switches the displayed potential between **Vg [eV]** (electron potential energy, eV) and **Ug [nm⁻²]** (the scaled quantity $U_g = (2 m_0/h^2)\, V_g$ that enters the Bloch-wave equations). The column headers change accordingly between *Vg / V'g* and *Ug / U'g*. Shown for electrons only. <!-- 261106Cl 作者の決定 C5 -->
 - Above the table, the accelerating voltage, wavelength ($\lambda = 1/k_\text{vac}$), relativistic mass ratio $m/m_0$, speed ratio $v/c$, lattice volume, sample thickness, and (in CBED mode) the convergence semi-angle α are shown. The thickness appears only for a **Dynamical** calculation (in CBED mode, the thickness of the CBED window) and the semi-angle only in CBED mode; otherwise they read "-".
 - **Note 1:** the unit of length is **nm**, not Å. **Note 2:** the unit of wavenumber is **1/nm**, not 2π/nm.
-- **Effective digit** : number of significant digits shown in the table (1–16, default 4). **Auto-fit column widths** : adjusts the column widths to the contents. **Copy to clipboard** : exports the table as text that can be pasted into a spreadsheet. **Save as CSV** : writes the same table (the visible columns) to a CSV file; the decimal separator is always a period, so the file stays valid in comma-decimal locales. **Copy to clipboard** and **Save as CSV** work even when the table has a single row. Both start with `# key: value` lines giving the conditions (source, accelerating voltage or energy, wavelength, thickness, convergence semi-angle in CBED, crystal, Euler angles, calculation mode), and the column headers carry units, e.g. `d (nm)`, `Sg (nm⁻¹)`, `Qg (nm⁻²)`. <!-- 261106Cl 作者の決定 C22 -->
+- **Effective digit** : number of significant digits shown in the table (1–16, default 4). **Auto-fit column widths** : adjusts the column widths to the contents. **Copy to clipboard** : exports the table as text that can be pasted into a spreadsheet. **Save as CSV** : writes the same table (the visible columns) to a CSV file; the decimal separator is always a period, so the file stays valid in comma-decimal locales. **Copy to clipboard** and **Save as CSV** work even when the table has a single row. Both start with `# key: value` lines giving the conditions (source, accelerating voltage or energy, wavelength, thickness, convergence semi-angle in CBED, crystal, Euler angles, calculation mode), and the column headers carry units, e.g. `d (nm)`, `Sg (nm⁻¹)`, `Qg (nm⁻²)`. Copy keeps the indices in one cell. CSV uses separate columns for h, k, l (h, k, i, l for four indices). <!-- 261106Cl 作者の決定 C22 -->
 
 ---
 

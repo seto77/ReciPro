@@ -28,6 +28,8 @@ El renderizado 3-D utiliza la [navegación de vista OpenGL](21-shortcuts.md) est
 
 Los atajos <kbd>CTRL</kbd>+<kbd>SHIFT</kbd> de la [ventana principal](0-main-window.md#keyboard-mouse-shortcuts) para girar el cristal también funcionan mientras esta ventana tiene el foco.
 
+El menú **Atajos de teclado** de esta ventana también muestra estas combinaciones.
+
 → Consulte **[21. Atajos de teclado y ratón](21-shortcuts.md)** para ver todas las ventanas de un vistazo.
 
 ---

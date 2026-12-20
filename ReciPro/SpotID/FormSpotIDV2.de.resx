@@ -284,14 +284,14 @@ integrierten Reflexintensitäten neu (experimentell). Der
 direkte Strahl muss zugewiesen sein.</value>
   </data>
   <data name="numericBoxNearestNeighbor.ToolTip1" xml:space="preserve">
-    <value>Mindestabstand (px), der zwischen erkannten
-Spots zugelassen wird; näher beieinanderliegende Peaks
-werden zusammengeführt, damit ein einzelner Spot nicht doppelt gezählt wird.</value>
+    <value>Der Abstand zwischen Reflexen muss größer als dieser
+Wert (px) sein. Kandidaten mit gleichem oder kleinerem
+Abstand werden verworfen, um Doppelerfassungen zu vermeiden.</value>
   </data>
   <data name="numericBoxNearestNeighbor.ToolTip" xml:space="preserve">
-    <value>Mindestabstand zwischen erkannten Reflexen (px).
-Zu nahe beieinanderliegende Kandidaten werden
-verworfen, um Doppelerfassungen zu vermeiden.</value>
+    <value>Der Abstand zwischen Reflexen muss größer als dieser
+Wert (px) sein. Kandidaten mit gleichem oder kleinerem
+Abstand werden verworfen, um Doppelerfassungen zu vermeiden.</value>
   </data>
   <data name="radioButtonMultiGrain.ToolTip" xml:space="preserve">
     <value>Orientierungen mehrerer Kristallkörner suchen</value>
@@ -315,9 +315,10 @@ verworfen, um Doppelerfassungen zu vermeiden.</value>
     <value>Aktuelle Berechnung anhalten</value>
   </data>
   <data name="dataGridViewSpots.ToolTip" xml:space="preserve">
-    <value>Tabelle der beobachteten Spots; aktivieren Sie 'Direct', um den
-Direktstrahl-Spot festzulegen, klicken Sie auf 'Fit' einer Zeile, um deren
-Peak anzupassen, oder wählen Sie eine Zeile, um sie im Bild hervorzuheben</value>
+    <value>Markieren Sie den Spot des Direktstrahls mit dem
+Kontrollkästchen in seiner Zeile. Mit „Fit“ passen
+Sie den Peak an. Wenn Sie eine Zeile auswählen,
+wird der Spot im Beugungsbild hervorgehoben.</value>
   </data>
   <data name="numericBoxDiffractedWaves.ToolTip" xml:space="preserve">
     <value>Gewünschte Anzahl gebeugter Strahlen für die
@@ -326,10 +327,10 @@ dynamische Verfeinerung von Dicke und Strahlrichtung
 und verlängern die Rechenzeit.</value>
   </data>
   <data name="numericBoxDiffractedWaves.ToolTip1" xml:space="preserve">
-    <value>Maximale Anzahl der gebeugten Strahlen (Bloch-
-Wellen), die in die dynamische
-Dicken-/Richtungsverfeinerung einbezogen werden; mehr Wellen liefern
-höhere Genauigkeit, aber langsamere Berechnung (1-2048).</value>
+    <value>Gewünschte Anzahl gebeugter Strahlen für die
+dynamische Verfeinerung von Dicke und Strahlrichtung
+(1–2048). Mehr Strahlen erhöhen die Genauigkeit
+und verlängern die Rechenzeit.</value>
   </data>
   <data name="numericBoxDonut.ToolTip" xml:space="preserve">
     <value>Breite (px) des äußeren ringförmigen Bereichs
@@ -367,7 +368,7 @@ dieses Kreises werden mit der Pseudo-Voigt-Funktion angepasst.</value>
   </data>
   <data name="buttonDeleteSpot.ToolTip" xml:space="preserve">
     <value>Löscht den aktuell ausgewählten Spot aus der
-Liste (mit der Schaltfläche Clear werden alle Spots entfernt).</value>
+Liste (mit der Schaltfläche Alle leeren werden alle Spots entfernt).</value>
   </data>
   <data name="dataGridViewCandidates.ToolTip" xml:space="preserve">
     <value>Liste der gefundenen Indizierungskandidaten; wählen Sie eine
@@ -420,7 +421,7 @@ Kandidatenreflexen zulässig ist (0,1–10 %).</value>
   </data>
   <data name="buttonResetRangeForAllSpots.ToolTip" xml:space="preserve">
     <value>Setzt den Anpassungsradius jedes Spots auf den
-aktuellen Wert von 'Fitting range' (px).</value>
+aktuellen Wert von 'Anpassungsradius' (px).</value>
   </data>
   <data name="radioButtonPixelSizeUnitInverse.ToolTip" xml:space="preserve">
     <value>Einheit der Pixelgröße: inverse Nanometer</value>

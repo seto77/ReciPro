@@ -283,9 +283,9 @@ X 射线和中子始终忽略这些反射
 须先指定直射斑点。</value>
   </data>
   <data name="numericBoxNearestNeighbor.ToolTip1" xml:space="preserve">
-    <value>允许的已检测斑点之间的最小间隔 (px)；
-比此距离更近的峰会被合并，以免将
-同一斑点重复计数。</value>
+    <value>检测时，剔除与已有衍射点的间距
+小于或等于此值 (px) 的候选点，
+避免重复检测。</value>
   </data>
   <data name="numericBoxNearestNeighbor.ToolTip" xml:space="preserve">
     <value>检测时，剔除与已有衍射点的间距
@@ -314,9 +314,8 @@ X 射线和中子始终忽略这些反射
     <value>停止当前计算</value>
   </data>
   <data name="dataGridViewSpots.ToolTip" xml:space="preserve">
-    <value>观测衍射点的列表；勾选 '透射' 以设定透射
-点，点击某行的 '拟合' 以拟合其峰，
-或选择某行以在图样上高亮该衍射点</value>
+    <value>在透射斑点所在行勾选“透射”。单击“Fit”可拟合该行
+衍射点的峰。选择某行可在图样上突出显示对应的衍射点。</value>
   </data>
   <data name="numericBoxDiffractedWaves.ToolTip" xml:space="preserve">
     <value>指定用动力学理论精修厚度和方向时
@@ -324,10 +323,9 @@ X 射线和中子始终忽略这些反射
 束数越多，精度越高，计算也越慢。</value>
   </data>
   <data name="numericBoxDiffractedWaves.ToolTip1" xml:space="preserve">
-    <value>动力学厚度/方向精修中纳入的衍射波
-（布洛赫波）的最大数量；波数越多
-精度越高，但计算越慢
-（1-2048）。</value>
+    <value>指定用动力学理论精修厚度和方向时
+要计入的衍射束数（1–2048）。
+束数越多，精度越高，计算也越慢。</value>
   </data>
   <data name="numericBoxDonut.ToolTip" xml:space="preserve">
     <value>在环形背景扣除中，用作每个斑点
@@ -418,7 +416,7 @@ X 射线和中子始终忽略这些反射
   </data>
   <data name="buttonResetRangeForAllSpots.ToolTip" xml:space="preserve">
     <value>将每个衍射点的拟合半径都设为当前
-'拟合范围' 的值 (px)。</value>
+'拟合范围 (半径)' 的值 (px)。</value>
   </data>
   <data name="radioButtonPixelSizeUnitInverse.ToolTip" xml:space="preserve">
     <value>像素尺寸单位：倒纳米 (nm⁻¹)</value>

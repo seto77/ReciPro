@@ -347,19 +347,19 @@
   </data>
   <data name="radioButtonPhoto1Mode1.ToolTip" xml:space="preserve">
     <value>写真1 を 3 辺 l1・l2・l3 で指定するモード。角 θ は
-3 辺から計算されます (もう一方は「2 辺＋角」で指定)。</value>
+3 辺から計算されます (もう一方は「二辺とその間の角」で指定)。</value>
   </data>
   <data name="radioButtonPhoto1Mode2.ToolTip" xml:space="preserve">
     <value>写真1 を 2 辺 l1・l2 とその間の角 θ で指定する
-モード。l3 は計算されます (もう一方は「3 辺」で指定)。</value>
+モード。l3 は計算されます (もう一方は「三辺」で指定)。</value>
   </data>
   <data name="radioButtonPhoto2Mode1.ToolTip" xml:space="preserve">
     <value>写真2 を 3 辺 l1・l2・l3 で指定するモード。角 θ は
-3 辺から計算されます (もう一方は「2 辺＋角」で指定)。</value>
+3 辺から計算されます (もう一方は「二辺とその間の角」で指定)。</value>
   </data>
   <data name="radioButtonPhoto2Mode2.ToolTip" xml:space="preserve">
     <value>写真2 を 2 辺 l1・l2 とその間の角 θ で指定する
-モード。l3 は計算されます (もう一方は「3 辺」で指定)。</value>
+モード。l3 は計算されます (もう一方は「三辺」で指定)。</value>
   </data>
   <data name="radioButtonPhoto3Mode1.ToolTip" xml:space="preserve">
     <value>写真3 のパターン三角形を三辺 l1・l2・l3 の

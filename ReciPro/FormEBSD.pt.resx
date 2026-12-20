@@ -305,16 +305,16 @@ somente quando existem tais sítios.</value>
     <value>Simulador EBSD</value>
   </data>
   <data name="colorControlBackGround.ToolTip" xml:space="preserve">
-    <value>Define a cor de fundo da vista do padrão
-EBSD. É também a cor para a qual as linhas
-de Kikuchi fracas se desvanecem quando
-"Apply structure factors" está ativado.</value>
+    <value>Define a cor de fundo da vista do padrão EBSD. É
+também a cor para a qual as linhas de Kikuchi fracas
+se desvanecem quando "Aplicar fatores de estrutura à
+intensidade das linhas de Kikuchi" está ativado.</value>
   </data>
   <data name="colorControlBackGround.ToolTip1" xml:space="preserve">
-    <value>Define a cor de fundo da vista do padrão
-EBSD. É também a cor para a qual as linhas
-de Kikuchi fracas se desvanecem quando
-"Apply structure factors" está ativado.</value>
+    <value>Define a cor de fundo da vista do padrão EBSD. É
+também a cor para a qual as linhas de Kikuchi fracas
+se desvanecem quando "Aplicar fatores de estrutura à
+intensidade das linhas de Kikuchi" está ativado.</value>
   </data>
   <data name="colorControlString.ToolTip" xml:space="preserve">
     <value>Define a cor do texto de sobreposição, incluindo
@@ -345,14 +345,15 @@ A intensidade em pontos individuais do padrão pode subir ou descer conforme o n
   <data name="numericBoxThicknessStart.ToolTip" xml:space="preserve">
     <value>Primeira fatia de profundidade (a mais rasa) do master pattern,
 em nm. A profundidade é o comprimento do percurso na direção de
-saída (profundidade da fonte ÷ cos χ). Start, End e Step definem
-as fatias.
+saída (profundidade da fonte ÷ cos χ).
+A faixa de profundidade e o passo definem as fatias.
 Definida automaticamente enquanto "Faixas de energia e
 profundidade automáticas (MC)" estiver marcada.</value>
   </data>
   <data name="numericBoxThicknessEnd.ToolTip" xml:space="preserve">
     <value>Última fatia de profundidade (a mais funda) do master pattern,
-em nm; Start, End e Step definem as fatias.</value>
+em nm.
+A faixa de profundidade e o passo definem as fatias.</value>
   </data>
   <data name="numericBoxEnergyEnd.ToolTip" xml:space="preserve">
     <value>Energia final (inferior) dos elétrons
@@ -367,9 +368,9 @@ Definida automaticamente enquanto "Faixas de energia e
 profundidade automáticas (MC)" estiver marcada.</value>
   </data>
   <data name="numericBoxEnergyStep.ToolTip" xml:space="preserve">
-    <value>Tamanho do passo da varredura de energia
-dos elétrons retroespalhados, em keV; as energias são calculadas
-de Start até End por este incremento.</value>
+    <value>Passo de energia dos elétrons retroespalhados (keV).
+A energia diminui nesse valor a cada passo,
+do limite superior ao inferior.</value>
   </data>
   <data name="buttonCopyImage.ToolTip" xml:space="preserve">
     <value>Copia a vista do padrão para a área de transferência
@@ -443,11 +444,11 @@ estereográfica é a normal à superfície da amostra.</value>
 o grupo de opções de contorno do detector.</value>
   </data>
   <data name="checkBoxKikuchiLine_Kinematical.ToolTip" xml:space="preserve">
-    <value>Pondera cada linha de Kikuchi pelo seu fator
-de estrutura (intensidade de difração cinemática =
-amplitude espalhada por uma célula unitária),
-mesclando a cor da linha em direção ao fundo
-de modo que reflexões mais fortes apareçam mais escuras.</value>
+    <value>A cor da linha é ponderada pela intensidade
+cinemática relativa, proporcional ao quadrado do
+módulo do fator de estrutura F. Quanto mais fraca
+a reflexão, mais a cor da linha se aproxima da cor
+de fundo.</value>
   </data>
   <data name="checkBoxMasterPattern3DAxisArrows.ToolTip" xml:space="preserve">
     <value>Mostra a inserção com as setas dos eixos
@@ -961,18 +962,20 @@ de Monte Carlo nem recalcular o master pattern.</value>
     <value>Distribuição de energia por histograma MC</value>
   </data>
   <data name="checkBoxEnergyHistogram.ToolTip" xml:space="preserve">
-    <value>Constrói a distribuição de energia de saída de cada bin de direção a
-partir do histograma Monte Carlo bruto (ponderado por φ, repartido
-linearmente entre as duas fatias de energia vizinhas) em vez do
-ajuste gaussiano assimétrico. A gaussiana subestima o pico perto de
-E₀ por um fator 2–3, o que alarga as bandas. Ao ativar, o contraste
-dependente da perda A(E) também é aplicado a cada elétron na sua
-própria energia de saída antes da repartição, não nas energias das
-fatias. Desligado por padrão: o E_c padrão (0,8 keV) foi ajustado com
-a gaussiana, portanto ao ativar E_c deve ser recalibrado. Para Si004 a
-20 kV, a mediana das larguras de 18 bandas fixas dá cerca de 0,9 keV
-como guia provisório; outras medidas dão valores diferentes.
-Aplicado reagrupando os elétrons Monte Carlo armazenados.</value>
+    <value>Para cada intervalo de direções de saída, calcula a distribuição
+de energia a partir do histograma bruto de Monte Carlo, sem o ajuste
+gaussiano assimétrico. A contribuição de cada elétron é ponderada
+por φ e distribuída linearmente entre as duas faixas de energia
+vizinhas. A gaussiana subestima o pico próximo de E₀ por um fator
+de 2 a 3, o que alarga as bandas. Com a opção ativada, o contraste
+A(E), que depende da perda de energia, é calculado para a energia
+de saída de cada elétron e aplicado antes da divisão entre as faixas.
+A opção vem desativada. Se você ainda não editou E_c, o valor muda
+para 0,9 keV ao ativá-la e volta a 0,8 keV ao desativá-la. O valor
+provisório de 0,9 keV vem da mediana das larguras de 18 bandas
+predefinidas (Si004, 20 kV). Outros critérios dão valores diferentes.
+Ao mudar essa opção, o programa reagrupa os dados dos elétrons
+já obtidos na simulação de Monte Carlo.</value>
   </data>
   <data name="checkBoxFlattenBackground.Text" xml:space="preserve">
     <value>Aplanar o fundo</value>

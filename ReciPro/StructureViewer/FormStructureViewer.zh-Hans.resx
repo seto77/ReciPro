@@ -419,7 +419,7 @@
   <data name="numericBoxCRange.ToolTip1" xml:space="preserve">
     <value>沿 c 轴显示区域的半宽，
 以分数坐标表示；绘制处于
-中心 ± Range 范围内的原子。</value>
+中心 ± 范围内的原子。</value>
   </data>
   <data name="numericBoxBRange.ToolTip" xml:space="preserve">
     <value>沿 b 轴显示区域的半宽，
@@ -429,7 +429,7 @@
   <data name="numericBoxBRange.ToolTip1" xml:space="preserve">
     <value>沿 b 轴显示区域的半宽，
 以分数坐标表示；绘制处于
-中心 ± Range 范围内的原子。</value>
+中心 ± 范围内的原子。</value>
   </data>
   <data name="numericBoxARange.ToolTip" xml:space="preserve">
     <value>沿 a 轴显示区域的半宽，
@@ -439,7 +439,7 @@
   <data name="numericBoxARange.ToolTip1" xml:space="preserve">
     <value>沿 a 轴显示区域的半宽，
 以分数坐标表示；绘制处于
-中心 ± Range 范围内的原子。</value>
+中心 ± 范围内的原子。</value>
   </data>
   <data name="numericBoxCCenter.ToolTip" xml:space="preserve">
     <value>显示区域中心相对于投影中心沿 c 轴的偏移，以分数坐标表示

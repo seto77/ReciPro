@@ -278,9 +278,9 @@ intensità integrate degli spot (sperimentale). Occorre prima
 assegnare lo spot diretto.</value>
   </data>
   <data name="numericBoxNearestNeighbor.ToolTip1" xml:space="preserve">
-    <value>Separazione minima (px) consentita tra gli
-spot rilevati; i picchi più vicini di questo valore vengono
-uniti, così uno stesso spot non viene conteggiato due volte.</value>
+    <value>Distanza minima (px) tra gli spot rilevati. Per evitare
+duplicati, il rilevamento scarta i candidati a distanza
+minore o uguale a questa soglia.</value>
   </data>
   <data name="numericBoxNearestNeighbor.ToolTip" xml:space="preserve">
     <value>Distanza minima (px) tra gli spot rilevati. Per evitare
@@ -312,9 +312,10 @@ minore o uguale a questa soglia.</value>
     <value>Arresta</value>
   </data>
   <data name="dataGridViewSpots.ToolTip" xml:space="preserve">
-    <value>Tabella degli spot osservati; spunta 'Diretto' per impostare lo
-spot del fascio diretto, fai clic su 'Adatta' di una riga per eseguire
-l'adattamento del suo picco, oppure seleziona una riga per evidenziarla sul pattern</value>
+    <value>Spunta la casella nella riga dello spot del fascio
+diretto. Fai clic su «Fit» per adattare il picco
+di uno spot. Seleziona la riga per evidenziare
+lo spot nel diagramma.</value>
   </data>
   <data name="numericBoxDiffractedWaves.ToolTip" xml:space="preserve">
     <value>Numero di fasci diffratti richiesto per
@@ -323,10 +324,10 @@ direzione (1–2048). Con più fasci il calcolo
 è più accurato ma richiede più tempo.</value>
   </data>
   <data name="numericBoxDiffractedWaves.ToolTip1" xml:space="preserve">
-    <value>Numero massimo di fasci diffratti (onde di
-Bloch) inclusi nell'affinamento dinamico di
-spessore/direzione; più onde danno
-maggiore accuratezza ma calcolo più lento (1-2048).</value>
+    <value>Numero di fasci diffratti richiesto per
+l'affinamento dinamico dello spessore e della
+direzione (1–2048). Con più fasci il calcolo
+è più accurato ma richiede più tempo.</value>
   </data>
   <data name="numericBoxDonut.ToolTip" xml:space="preserve">
     <value>Larghezza (px) dell'anello esterno
@@ -359,12 +360,12 @@ a questo cerchio vengono adattati con la funzione pseudo-Voigt.</value>
   </data>
   <data name="numericBoxFittingRange.ToolTip1" xml:space="preserve">
     <value>Raggio (in pixel, 0–100) della regione circolare
-attorno a ciascuno spot usata per il fitting del picco; i pixel interni
-a questo cerchio vengono fittati con la funzione pseudo-Voigt.</value>
+attorno a ciascuno spot usata per l'adattamento del picco; i pixel interni
+a questo cerchio vengono adattati con la funzione pseudo-Voigt.</value>
   </data>
   <data name="buttonDeleteSpot.ToolTip" xml:space="preserve">
     <value>Elimina lo spot attualmente selezionato
-dall'elenco (usa il pulsante Cancella per rimuovere tutti gli spot).</value>
+dall'elenco (usa il pulsante Cancella tutto per rimuovere tutti gli spot).</value>
   </data>
   <data name="dataGridViewCandidates.ToolTip" xml:space="preserve">
     <value>Elenco dei candidati di indicizzazione trovati; seleziona una
@@ -417,7 +418,7 @@ riflessioni candidate (0,1–10%).</value>
   </data>
   <data name="buttonResetRangeForAllSpots.ToolTip" xml:space="preserve">
     <value>Imposta il raggio di adattamento di ogni spot al
-valore corrente di 'Intervallo di adattamento' (px).</value>
+valore corrente di 'Raggio adattam.' (px).</value>
   </data>
   <data name="radioButtonPixelSizeUnitInverse.ToolTip" xml:space="preserve">
     <value>Unità della dimensione dei pixel: nanometri inversi</value>

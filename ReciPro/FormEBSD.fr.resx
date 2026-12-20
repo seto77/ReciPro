@@ -306,16 +306,16 @@ Affiché seulement si de tels sites existent.</value>
     <value>Simulateur EBSD</value>
   </data>
   <data name="colorControlBackGround.ToolTip" xml:space="preserve">
-    <value>Définit la couleur de fond de la vue du diagramme
-EBSD. C'est aussi la couleur vers laquelle
-s'estompent les lignes de Kikuchi faibles lorsque
-"Apply structure factors" est activé.</value>
+    <value>Définit la couleur de fond du diagramme EBSD.
+Si vous cochez « Appliquer les facteurs de structure
+à l'intensité des lignes de Kikuchi », les lignes
+de faible intensité se fondent dans cette couleur.</value>
   </data>
   <data name="colorControlBackGround.ToolTip1" xml:space="preserve">
-    <value>Définit la couleur de fond de la vue du diagramme
-EBSD. C'est aussi la couleur vers laquelle
-s'estompent les lignes de Kikuchi faibles lorsque
-"Apply structure factors" est activé.</value>
+    <value>Définit la couleur de fond du diagramme EBSD.
+Si vous cochez « Appliquer les facteurs de structure
+à l'intensité des lignes de Kikuchi », les lignes
+de faible intensité se fondent dans cette couleur.</value>
   </data>
   <data name="colorControlString.ToolTip" xml:space="preserve">
     <value>Définit la couleur du texte en surimpression, y compris
@@ -344,16 +344,16 @@ plus de faisceaux améliore en général la précision mais ralentit le calcul.
 L'intensité en un point donné du diagramme peut augmenter ou diminuer selon ce nombre.</value>
   </data>
   <data name="numericBoxThicknessStart.ToolTip" xml:space="preserve">
-    <value>Première tranche de profondeur (la moins profonde) du master
-pattern, en nm. La profondeur est la longueur du trajet dans la
-direction de sortie (profondeur de la source ÷ cos χ). Start, End
-et Step définissent les tranches.
-Réglée automatiquement tant que « Plages d'énergie et de
-profondeur automatiques (MC) » est cochée.</value>
+    <value>Profondeur de la première tranche du master pattern (nm).
+La profondeur correspond au trajet dans la direction de sortie
+(profondeur de la source ÷ cos χ). En mode manuel, les deux
+bornes et le pas déterminent les tranches.
+Le réglage est automatique si la case
+« Plages d'énergie et de profondeur automatiques (MC) » est cochée.</value>
   </data>
   <data name="numericBoxThicknessEnd.ToolTip" xml:space="preserve">
-    <value>Dernière tranche de profondeur (la plus profonde) du master
-pattern, en nm ; Start, End et Step définissent les tranches.</value>
+    <value>Profondeur de la dernière tranche du master pattern (nm).
+En mode manuel, les deux bornes et le pas déterminent les tranches.</value>
   </data>
   <data name="numericBoxEnergyEnd.ToolTip" xml:space="preserve">
     <value>Énergie de fin (inférieure) des électrons
@@ -361,16 +361,15 @@ rétrodiffusés utilisée dans le balayage EBSD (diffraction
 des électrons rétrodiffusés), en keV.</value>
   </data>
   <data name="numericBoxEnergyStart.ToolTip" xml:space="preserve">
-    <value>Énergie de début (supérieure) des électrons
-rétrodiffusés utilisée dans le balayage EBSD (diffraction
-des électrons rétrodiffusés), en keV.
-Réglée automatiquement tant que « Plages d'énergie et de
-profondeur automatiques (MC) » est cochée.</value>
+    <value>Limite supérieure de la plage d’énergie des électrons
+rétrodiffusés pour le balayage EBSD (keV).
+Le réglage est automatique si la case
+« Plages d'énergie et de profondeur automatiques (MC) » est cochée.</value>
   </data>
   <data name="numericBoxEnergyStep.ToolTip" xml:space="preserve">
-    <value>Pas du balayage en énergie des électrons
-rétrodiffusés, en keV ; les énergies sont calculées
-de Start jusqu'à End selon cet incrément.</value>
+    <value>Pas du balayage en énergie des électrons rétrodiffusés (keV).
+L’énergie diminue de ce pas à chaque étape, de la borne
+supérieure à la borne inférieure.</value>
   </data>
   <data name="buttonCopyImage.ToolTip" xml:space="preserve">
     <value>Copie la vue du diagramme dans le presse-papiers avec
@@ -439,16 +438,15 @@ directions + et -. Le centre du stéréonet est la
 normale à la surface de l'échantillon.</value>
   </data>
   <data name="checkBoxDrawDetectorOutline.ToolTip" xml:space="preserve">
-    <value>Superpose le contour du détecteur
-(écran phosphorescent) sur le diagramme. Active
-le groupe d'options du contour de détecteur.</value>
+    <value>Superpose au diagramme le contour du détecteur
+(écran luminescent) et active les options
+de tracé de ce contour.</value>
   </data>
   <data name="checkBoxKikuchiLine_Kinematical.ToolTip" xml:space="preserve">
-    <value>Pondère chaque ligne de Kikuchi par son facteur
-de structure (intensité de diffraction cinématique =
-amplitude diffusée par une maille élémentaire),
-en fondant la couleur de la ligne vers l'arrière-plan
-de sorte que les réflexions plus fortes apparaissent plus sombres.</value>
+    <value>La couleur de la ligne est pondérée par l’intensité
+cinématique relative, proportionnelle au carré du
+module du facteur de structure F. Plus la réflexion
+est faible, plus la couleur se rapproche de celle du fond.</value>
   </data>
   <data name="checkBoxMasterPattern3DAxisArrows.ToolTip" xml:space="preserve">
     <value>Affiche l'encart fléché des axes cristallins (a, b, c)
@@ -464,10 +462,10 @@ optique complexe tenant compte de la diffusion thermique
 diffuse) lors de la construction du master pattern.</value>
   </data>
   <data name="checkBoxShowCircle.ToolTip" xml:space="preserve">
-    <value>Trace le rectangle jaune marquant le contour du
-détecteur (écran phosphore) sur le diagramme. Il
-est omis lors de la copie de la plage "Détecteur",
-car le bord de la copie coïncide déjà avec lui.</value>
+    <value>Trace sur le diagramme un rectangle jaune
+délimitant le détecteur (écran luminescent).
+En mode « Détecteur », ce contour est omis
+à la copie, car il coïncide avec le bord de l’image.</value>
   </data>
   <data name="checkBoxShowDyanmicalEBSD.ToolTip" xml:space="preserve">
     <value>Affiche le diagramme EBSD dynamique (diffraction des électrons
@@ -496,15 +494,15 @@ le contour du détecteur par-dessus le diagramme.</value>
 intersections des bandes de Kikuchi.</value>
   </data>
   <data name="checkBoxTDSBackground.ToolTip" xml:space="preserve">
-    <value>Remplace la source de rétrodiffusion localisée aux
-sites atomiques par la forme non locale du potentiel
-absorbant (U'_back intégré sur l'hémisphère arrière).
-Les deux utilisent la même section efficace physique :
-c'est un changement de modèle, pas un fond additif. Il
-s'agit du terme de source de rétrodiffusion ; le «
-modèle d'absorption non local » voisin agit sur le
-potentiel absorbant U' (diffusion thermique diffuse,
-TDS) qui atténue l'onde, et les deux sont indépendants.</value>
+    <value>Remplace la source de rétrodiffusion localisée aux sites
+atomiques par une source non locale fondée sur le potentiel
+d’absorption (U'_back intégré sur l’hémisphère arrière).
+Les deux modèles utilisent la même section efficace.
+Changer de modèle n’ajoute donc pas de fond.
+Ce réglage agit sur la source de rétrodiffusion.
+La case voisine « Absorption non locale » agit sur le
+potentiel d’absorption U' (diffusion thermique diffuse, TDS)
+qui atténue l’onde. Les deux réglages sont indépendants.</value>
   </data>
   <data name="checkBoxDressedTailLight.Text" xml:space="preserve">
     <value>Léger (N32, rayon 40)</value>
@@ -822,10 +820,9 @@ diagramme lui-même est incorporé en mode raster.</value>
   </data>
   <data name="radioButtonDetector.ToolTip" xml:space="preserve">
     <value>Copie uniquement la zone du détecteur (écran
-phosphore), indépendamment du déplacement et
-du zoom actuels. Le contour jaune du
-détecteur est omis, de sorte que l'image se
-termine exactement au bord du détecteur.</value>
+luminescent), quels que soient le déplacement
+et le zoom. Le contour jaune est omis pour que
+l’image s’arrête exactement au bord du détecteur.</value>
   </data>
   <data name="radioButtonIndexingDictionary.ToolTip" xml:space="preserve">
     <value>Génère un dictionnaire de diagrammes pour toutes les
@@ -947,18 +944,21 @@ modulation de Kikuchi. 0 désactive ; un changement re-binne les
 électrons mémorisés sans relancer le Monte-Carlo.</value>
   </data>
   <data name="checkBoxPhosphorWeight.Text" xml:space="preserve">
-    <value>Pondérer par la réponse du phosphore</value>
+    <value>Pondérer par la réponse du luminophore</value>
   </data>
   <data name="checkBoxPhosphorWeight.ToolTip" xml:space="preserve">
-    <value>Pondère chaque électron par le rendement lumineux d'un écran
-phosphore, φ(E) = max(0, E − E_dead), au lieu de le compter une fois.
-Aplatit le gradient de haut en bas (Si, 20 kV : ≈ 2,5 → 1,7).
-À désactiver pour un détecteur comptant directement les électrons.</value>
+    <value>Pondère la contribution de chaque électron par le rendement
+lumineux du luminophore de l’écran, φ(E) = max(0, E − E_dead),
+au lieu de compter chaque électron pour une unité. Le gradient
+vertical d’intensité diminue (Si, 20 kV, ≈ 2,5 → 1,7).
+Décochez cette case si le détecteur compte directement les électrons.</value>
   </data>
   <data name="numericBoxPhosphorDeadEnergy.ToolTip" xml:space="preserve">
-    <value>Énergie de couche morte (seuil) du phosphore en keV : rendement
-lumineux ∝ E − E_dead, nul en dessous. Typiquement 0–3 keV pour
-un écran P43 revêtu d'Al ; défaut 2 keV.</value>
+    <value>Énergie seuil due à la couche morte du luminophore (keV).
+Le rendement lumineux est proportionnel à E − E_dead au-dessus
+du seuil et nul en dessous. Le seuil est généralement compris
+entre 0 et 3 keV pour un écran P43 aluminisé.
+Valeur par défaut de 2 keV, plage de saisie de 0 à 10 keV.</value>
   </data>
   <data name="numericBoxEnergyFilter.ToolTip" xml:space="preserve">
     <value>Les électrons dont l'énergie de sortie est inférieure ou
@@ -973,19 +973,22 @@ Monte-Carlo ni recalculer le master pattern.</value>
     <value>Distribution d'énergie par histogramme MC</value>
   </data>
   <data name="checkBoxEnergyHistogram.ToolTip" xml:space="preserve">
-    <value>Construit la distribution d'énergie de sortie de chaque classe de
-direction à partir de l'histogramme Monte Carlo brut (pondéré par φ,
-réparti linéairement entre les deux tranches d'énergie voisines) au
-lieu de l'ajustement gaussien asymétrique. La gaussienne sous-estime
-le pic près de E₀ d'un facteur 2–3, ce qui élargit les bandes.
-Une fois activé, le contraste dépendant de la perte A(E) est lui aussi
-appliqué à chaque électron à sa propre énergie de sortie avant la
-répartition, et non aux énergies des tranches. Désactivé par défaut :
-l'E_c par défaut (0,8 keV) a été ajusté avec la gaussienne ; une fois
-activé, E_c doit être recalibré. Pour Si004 à 20 kV, la médiane des
-largeurs de 18 bandes fixes donne environ 0,9 keV comme repère
-provisoire ; d'autres mesures donnent d'autres valeurs. Appliqué en
-regroupant les électrons Monte Carlo stockés.</value>
+    <value>Pour chaque classe de directions de sortie, détermine la distribution
+des énergies de sortie à partir de l’histogramme brut de la simulation
+Monte-Carlo, sans ajustement par une gaussienne asymétrique.
+La contribution de chaque électron, pondérée par φ, est répartie
+linéairement entre les deux tranches d’énergie voisines.
+La gaussienne sous-estime d’un facteur 2 à 3 la hauteur du pic
+proche de E₀, ce qui élargit les bandes.
+Si la case est cochée, le facteur de contraste A(E), qui dépend de la
+perte d’énergie, est aussi appliqué avant la répartition, à l’énergie
+de sortie de chaque électron et non aux énergies des tranches.
+La case est décochée par défaut. Si vous n’avez pas modifié E_c,
+il passe à 0,9 keV quand vous cochez la case et à 0,8 keV quand
+vous la décochez. La valeur provisoire de 0,9 keV provient de la
+médiane des largeurs de 18 bandes présélectionnées (Si004, 20 kV).
+D’autres critères donnent d’autres valeurs. ReciPro recalcule
+l’histogramme à partir des électrons Monte-Carlo en mémoire.</value>
   </data>
   <data name="checkBoxFlattenBackground.Text" xml:space="preserve">
     <value>Aplanir le fond</value>

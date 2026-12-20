@@ -417,7 +417,7 @@ vengono disegnati gli atomi entro Centro ± Intervallo.</value>
   <data name="numericBoxCRange.ToolTip1" xml:space="preserve">
     <value>Semilarghezza della regione visualizzata lungo
 l'asse c, in coordinate frazionarie;
-vengono disegnati gli atomi entro Centro ± Range.</value>
+vengono disegnati gli atomi entro Centro ± Intervallo.</value>
   </data>
   <data name="numericBoxBRange.ToolTip" xml:space="preserve">
     <value>Semilarghezza della regione visualizzata lungo
@@ -427,7 +427,7 @@ vengono disegnati gli atomi entro Centro ± Intervallo.</value>
   <data name="numericBoxBRange.ToolTip1" xml:space="preserve">
     <value>Semilarghezza della regione visualizzata lungo
 l'asse b, in coordinate frazionarie;
-vengono disegnati gli atomi entro Centro ± Range.</value>
+vengono disegnati gli atomi entro Centro ± Intervallo.</value>
   </data>
   <data name="numericBoxARange.ToolTip" xml:space="preserve">
     <value>Semilarghezza della regione visualizzata lungo
@@ -437,7 +437,7 @@ vengono disegnati gli atomi entro Centro ± Intervallo.</value>
   <data name="numericBoxARange.ToolTip1" xml:space="preserve">
     <value>Semilarghezza della regione visualizzata lungo
 l'asse a, in coordinate frazionarie;
-vengono disegnati gli atomi entro Centro ± Range.</value>
+vengono disegnati gli atomi entro Centro ± Intervallo.</value>
   </data>
   <data name="numericBoxCCenter.ToolTip" xml:space="preserve">
     <value>Spostamento del centro della regione visualizzata rispetto al centro

@@ -173,7 +173,7 @@ Auto 时此项不可用。</value>
     <value>最大会聚半角（mrad）</value>
   </data>
   <data name="numericBoxAlphaMax.ToolTip1" xml:space="preserve">
-    <value>最大半会聚角（mrad）</value>
+    <value>最大会聚半角（mrad）</value>
   </data>
   <data name="numericBoxDiskResolution.ToolTip" xml:space="preserve">
     <value>横穿每个盘时每像素的角度采样步长

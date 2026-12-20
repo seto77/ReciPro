@@ -304,12 +304,12 @@
     <value>EBSD模拟器</value>
   </data>
   <data name="colorControlBackGround.ToolTip" xml:space="preserve">
-    <value>设定 EBSD 花样显示的背景色。启用“Apply
-structure factors”时，弱菊池线会融入该颜色。</value>
+    <value>设置 EBSD 花样的背景色。勾选“将结构因子应用于
+菊池线强度”后，菊池线越弱，颜色越接近背景色。</value>
   </data>
   <data name="colorControlBackGround.ToolTip1" xml:space="preserve">
-    <value>设定 EBSD 花样显示的背景色。启用“Apply
-structure factors”时，弱菊池线会融入该颜色。</value>
+    <value>设置 EBSD 花样的背景色。勾选“将结构因子应用于
+菊池线强度”后，菊池线越弱，颜色越接近背景色。</value>
   </data>
   <data name="colorControlString.ToolTip" xml:space="preserve">
     <value>设置叠加文字的颜色，包括
@@ -338,12 +338,12 @@ structure factors”时，弱菊池线会融入该颜色。</value>
   <data name="numericBoxThicknessStart.ToolTip" xml:space="preserve">
     <value>主花样深度切片的第一个（最浅）值，单位为 nm。
 深度为沿出射方向的路径长度（源深度 ÷ cos χ）。
-Start、End 和 Step 共同定义深度切片。
+深度范围和步长决定各切片的深度。
 勾选“由 MC 自动设定能量与深度范围”时自动设定。</value>
   </data>
   <data name="numericBoxThicknessEnd.ToolTip" xml:space="preserve">
-    <value>主花样深度切片的最后一个（最深）值，单位为 nm；
-Start、End 和 Step 共同定义深度切片。</value>
+    <value>主花样深度切片的最后一个（最深）值，单位为 nm。
+深度范围和步长决定各切片的深度。</value>
   </data>
   <data name="numericBoxEnergyEnd.ToolTip" xml:space="preserve">
     <value>EBSD（电子背散射衍射）扫描中使用的
@@ -357,9 +357,8 @@ Start、End 和 Step 共同定义深度切片。</value>
 勾选“由 MC 自动设定能量与深度范围”时自动设定。</value>
   </data>
   <data name="numericBoxEnergyStep.ToolTip" xml:space="preserve">
-    <value>背散射电子能量扫描的步长，单位为 keV；
-能量从 Start 到 End 按该增量
-逐步计算。</value>
+    <value>背散射电子的能量步长，单位为 keV。
+能量从上限开始，按此步长逐步降低至下限。</value>
   </data>
   <data name="buttonCopyImage.ToolTip" xml:space="preserve">
     <value>按此处选择的范围、分辨率与格式，将花样视图复制到剪
@@ -427,10 +426,9 @@ Z 轴（电子束方向）观察。</value>
 探测器轮廓选项组。</value>
   </data>
   <data name="checkBoxKikuchiLine_Kinematical.ToolTip" xml:space="preserve">
-    <value>按各菊池线的结构因子（运动学衍射强度 =
-单个晶胞散射的振幅）对其加权，
-使线条颜色向背景混合，
-从而让较强的衍射显示得更深。</value>
+    <value>按相对运动学衍射强度调整菊池线的颜色。
+强度与结构因子 F 的模的平方成正比。
+反射越弱，线条的颜色越接近背景色。</value>
   </data>
   <data name="checkBoxMasterPattern3DAxisArrows.ToolTip" xml:space="preserve">
     <value>在三维主花样视图上显示
@@ -475,30 +473,34 @@ a、b、c 轴标签文字。</value>
     <value>将局域于原子位置的背散射源替换为在后半球积分的
 非局域吸收势形式 (U'_back)。两者使用相同的物理
 截面，因此这是模型切换，而不是叠加背景。
-这是背散射源项；相邻的“非局域吸收模型”控制使波
-衰减的吸收势 U' (热漫散射，TDS)，两者相互独立。</value>
+这是背散射源项；相邻的“使用非局域吸收模型”控制
+使波衰减的吸收势 U' (热漫散射，TDS)，两者相互独立。</value>
   </data>
   <data name="checkBoxDressedTailLight.Text" xml:space="preserve">
     <value>轻量 (N32，半径 40)</value>
   </data>
   <data name="checkBoxDressedTailLight.ToolTip" xml:space="preserve">
-    <value>修饰尾部方法的轻量设置：显式基准光束 32 条，候选在 40 nm⁻¹ 以内
-(核心 31 nm⁻¹)，用于快速查看。时间约为传统 N32 的 20～25 倍，
-对 Si 约精确 10 倍 (误差约 3 %，传统约 27 %)。强散射晶体 (如 MnAl)
-最大约残留 13 %，请勿用于定量拟合。取消勾选后，可在衍射波数一栏
-指定显式光束数。</value>
+    <value>Dressed-tail 法的轻量设置，适合快速预览。显式求解的基准衍射束数
+为 32，候选反射限于 40 nm⁻¹ 以内（核心区半径为 31 nm⁻¹）。
+耗时约为传统 N32 的 20–25 倍。对 Si，精度约为传统 N32 的
+10 倍（误差约为 3%，传统 N32 约为 27%）。对 MnAl 等强散射晶体，
+误差仍可达约 13%，请勿用于定量拟合。取消勾选后，可在“衍射波数”
+中指定显式求解的衍射束数。</value>
   </data>
   <data name="checkBoxDressedTail.Text" xml:space="preserve">
-    <value>修饰尾部的光束选择 (新)</value>
+    <value>Dressed-tail 选束法（新）</value>
   </data>
   <data name="checkBoxDressedTail.ToolTip" xml:space="preserve">
-    <value>母图的光束选择：修饰尾部方法 (新)。
-约 300 条强光束和靠近 Ewald 球的反射被显式求解，其余约 2 万条
-弱光束不丢弃，而以静态响应耦合进来。对 Si 比传统选择精确约 30 倍
-(误差约 0.3 %，传统约 10 %)，时间约 3～4 倍。需要非局域背散射源，
-此时衍射波数为显式求解的基准光束数 (默认 300；MnAl 等强散射晶体
-增大后更精确，时间大致成比例增加)。内存放不下的大晶胞会退回传统方法
-(原因显示在状态栏)。</value>
+    <value>用 Dressed-tail 法（新）选择计算主花样时计入的衍射束。
+显式求解约 300 个强衍射束和靠近埃瓦尔德球的反射，
+其余约 2 万个弱衍射束的影响以静态修正项计入。
+对 Si，误差约为 0.3%（传统选束法约为 10%），
+精度约为传统方法的 30 倍，耗时约为其 3–4 倍。
+此方法需启用“非局域背散射源”。用“衍射波数”设置
+显式求解的基准衍射束数（默认 300）。对 MnAl 等强散射晶体，
+建议增加束数，耗时大致随束数成比例增加。
+若晶胞过大导致内存不足，程序会改用传统方法，
+并在状态栏说明原因。</value>
   </data>
   <data name="checkBoxWithBSEDistribution.ToolTip" xml:space="preserve">
     <value>以模拟的 BSE（背散射电子）能量和深度分布
@@ -652,8 +654,8 @@ EBSD 图案能量切片 (keV)；
 （Gray、Cold-warm、Spectrum、Fire）。</value>
   </data>
   <data name="labelMasterPatternGrid.ToolTip" xml:space="preserve">
-    <value>方形 Lambert 主图案网格的
-分辨率（每边像素数，64–8192）。</value>
+    <value>方形 Lambert 主花样网格的
+分辨率（每边 64–8192 像素）。</value>
   </data>
   <data name="colorControlExcessLine.FooterText" xml:space="preserve">
     <value>颜色</value>
@@ -876,15 +878,17 @@ Radon 带证据的 z 值，ZNCC = 与模拟花样的相关
     <value>用 MC 直方图生成能量分布</value>
   </data>
   <data name="checkBoxEnergyHistogram.ToolTip" xml:space="preserve">
-    <value>按方向分箱的出射能量分布不再用非对称高斯拟合，而用蒙特卡罗
-电子的原始直方图（φ 加权，线性分配到相邻的两个能量切片）生成。
-高斯函数把 E₀ 附近的峰低估 2~3 倍，使菊池带显得更宽。
-开启后，损失相关衬度 A(E) 也不按切片的能量取值，而是对每个电子
-按其自身的出射能量相乘后再分配。
-默认关闭：默认 E_c (0.8 keV) 是用高斯函数标定的，
-开启后需要重新标定 E_c。对 Si004、20 kV，按 18 条固定菊池带宽度的
-中位数约 0.9 keV 可作暂定参考，但随评价指标而不同。
-通过对已保存的蒙特卡罗电子重新分箱生效。</value>
+    <value>用蒙特卡罗模拟的原始直方图生成各方向区间的出射能量分布。
+按 φ 加权后，将各电子的贡献线性分配到相邻的两个能量切片。
+默认采用非对称高斯拟合，E₀ 附近的实际峰高约为拟合值的
+2–3 倍，因此拟合得到的菊池带偏宽。开启此选项后，程序按
+每个电子的出射能量计算随能量损失变化的衬度因子 A(E)，
+先乘以该因子，再分配到能量切片。默认按切片能量计算 A(E)。
+此选项默认关闭。若未手动修改 E_c，开启时 E_c 自动切换为
+0.9 keV，关闭时切换为 0.8 keV。暂定值 0.9 keV 是根据
+Si004（20 kV）中固定选取的 18 条菊池带的带宽中位数确定的。
+采用其他评价指标会得到不同的值。
+更改此设置后，程序会对已保存的蒙特卡罗电子数据重新分箱。</value>
   </data>
   <data name="checkBoxFlattenBackground.Text" xml:space="preserve">
     <value>平坦化背景</value>
@@ -1046,7 +1050,7 @@ E0 减去能量损失的第 95 百分位数。深度上限为出射路径长度�
     <value>Ctrl + 在 3D 视图中右键双击 : 切换正交 / 透视投影</value>
   </data>
   <data name="shortcutHint09ToolStripMenuItem.Text" xml:space="preserve">
-    <value>在 2D master pattern 上拖动 / 滚轮 : 平移 / 缩放图像</value>
+    <value>在 2D 主花样上拖动 / 滚动鼠标滚轮：平移 / 缩放图像</value>
   </data>
   <data name="shortcutHint10ToolStripMenuItem.Text" xml:space="preserve">
     <value>左键双击（Zone axis 开启时） : 添加点</value>

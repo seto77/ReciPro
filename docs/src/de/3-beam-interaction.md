@@ -59,7 +59,7 @@ Listet die erlaubten Reflexe des Kristalls mit **Strukturfaktor** und Beugungsin
 === "Neutron"
     ![Reflexe — neutron](../assets/cap-de-auto/FormBeamInteraction-neutron-reflections.png)
 
-**Options**
+**Optionen**
 
 - **Pulverbeugungsintensitäten (Bragg-Brentano-Optik)** : berechnet die relative Intensität als Pulverbeugungs-Intensität (Bragg–Brentano), $I \propto m\,\lvert F\rvert^2 / V^2 \times L$, wobei $m$ die Multiplizität, $V$ das Zellvolumen und $L = (1+\cos^2 2\theta)/(\sin 2\theta\,\sin\theta)$ (Lorentz–Polarisations-Faktor) für Röntgenstrahlen bzw. $L = 1/(\sin 2\theta\,\sin\theta)$ (nur Lorentz-Faktor, ohne Polarisationsterm) für Elektronen und Neutronen ist. Reflexe, die der Strahl nicht erreichen kann (d < λ/2, 2θ als ∞ angezeigt), erhalten die Intensität 0. <!-- 261105Cl 監査: J25 届かない反射の BB 強度は 0 --> Wenn deaktiviert, wird die Strukturfaktor-Intensität $\lvert F\rvert^2$ angezeigt. Das Aktivieren erzwingt zudem *Äquivalente Ebenen ausblenden* und *Verbotene Ebenen ausblenden* und graut beide aus.
 - **Äquivalente Ebenen ausblenden** (standardmäßig an) : fasst kristallographisch äquivalente Ebenen zu einem einzelnen Eintrag zusammen. Die Spalte **Mult.** wird nur angezeigt, solange diese Option aktiv ist.
@@ -87,7 +87,7 @@ Jede Zeile ist ein Reflex (oder eine Gruppe symmetrieäquivalenter Ebenen):
 
 - Die Auswahl der horizontalen Achse wählt zwischen **2θ** (Streuwinkel in Grad), **d** (Netzebenenabstand) und **Q** ($= 4\pi\sin\theta/\lambda$, Betrag des Streuvektors, entsprechend einem Impulsübertrag vom Betrag ℏQ). Die drei Optionen beschreiben dieselben Reflexe; nur die horizontale Skala ändert sich.
 - **Log I** schaltet die Intensitätsachse zwischen linear und logarithmisch um. Beugungsintensitäten erstrecken sich über viele Größenordnungen, daher dehnt eine logarithmische Skala den unteren Bereich, um die schwachen Peaks sichtbar zu machen, die eine lineare Skala gegen die Grundlinie abflacht.
-- Die **Range**-Felder legen den dargestellten horizontalen Bereich und Intensitätsbereich fest.
+- Die **Bereich**-Felder legen den dargestellten horizontalen Bereich und Intensitätsbereich fest.
 
 ---
 
@@ -125,7 +125,7 @@ Die Größenauswahl bestimmt, was gegen die Strahlenergie dargestellt wird (bere
 - **IMFP (nm)** — inelastische mittlere freie Weglänge: die durchschnittliche Strecke zwischen energieverlierenden Stößen.
 - **Reichweite CSDA (µm)** – geschätzte Weglänge in der Näherung kontinuierlicher Abbremsung. ReciPro integriert bis zu einer Restenergie von 0,2 keV.
 
-Die Skalartabelle listet die Elektronen-**wavelength**, **σ elastic**, **Elastic MFP**, **|dE/ds|**, **IMFP**, die **Plasma E** und die mittlere Anregungsenergie **J**, zwei Elektronen-**ranges** (die Kanaya–Okayama-Eindringtiefe-Schätzung und die CSDA-integrierte Weglänge) sowie das mittlere **Z, A** auf. Die Tabelle pro Element gibt für jedes Element den Atomanteil und den elastischen Streuquerschnitt σ an. Die elastischen Streuquerschnitte verwenden die **NIST Mott**-Daten (50 eV–36 keV) und greifen oberhalb von 36 keV auf **screened Rutherford** zurück.
+Die Skalartabelle listet die Elektronenwellenlänge **λ (Elektron)**, **σ elastisch**, **Elastische MFP**, **|dE/ds| (Verlust)**, **IMFP**, die Plasmaenergie **Plasma-E** und die mittlere Anregungsenergie **J**, zwei **Reichweiten** der Elektronen (die Kanaya–Okayama-Eindringtiefe-Schätzung und die CSDA-integrierte Weglänge) sowie das mittlere **Z, A** auf. Die Tabelle pro Element gibt für jedes Element den Atomanteil und den elastischen Streuquerschnitt σ an. Die elastischen Streuquerschnitte verwenden die **NIST Mott**-Daten (50 eV–36 keV) und greifen oberhalb von 36 keV auf **screened Rutherford** zurück.
 
 ### Neutron
 

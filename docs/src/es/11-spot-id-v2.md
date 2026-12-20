@@ -25,6 +25,8 @@ La lista de reflexiones se construye directamente sobre la imagen cargada. El pa
 | Clic derecho / doble clic derecho | Reducir la ampliación (×1/1,2 por clic, dos veces en un doble clic) |
 | Doble clic en el encabezado de fila de una reflexión (tabla) | Hacer zoom a esa reflexión (×2) |
 
+El menú **Atajos de teclado** de esta ventana también muestra estas combinaciones.
+
 → Consulte **[21. Atajos de teclado y ratón](21-shortcuts.md)** para ver todas las ventanas de un vistazo.
 
 ---

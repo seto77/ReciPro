@@ -262,7 +262,7 @@ for i in range(d.SimulateCBED()):
 | `StructureViewer.Open()` | 開啟結構檢視器視窗 |
 | `StructureViewer.Close()` | 關閉結構檢視器視窗 |
 | `StructureViewer.SaveImage(filename)` | 將主檢視的算繪影像儲存為 PNG（像素尺寸取視窗的 **尺寸 (寬×高)** 方塊）。省略 `filename` 則開啟儲存對話方塊 |
-| `StructureViewer.Export3DModel(filename, maxSizeInMM, fixedScaleInMMperNm, includeAtoms, includeBonds, includePolyhedra, polyhedraAsEdges, polyEdgeDiaInMM, includeCellEdges, cellEdgeDiaInMM, thickenBondsToMM)` | 將目前顯示的結構匯出為 3D 模型，與 **檔案** 選單的 **Export 3D model (3MF/STL/GLB)...** 相同。副檔名決定格式（`.stl` 為單色，`.3mf` 依元素著色，`.glb` 供螢幕檢視）。GLB 保留目前的取向，忽略鍵的加粗設定。只有 `filename` 為必填項目，其餘預設值與對話方塊相同（最長邊 80 mm、晶胞外框 ⌀2.4 mm、鍵增粗至 ⌀1.2 mm）。傳入 `fixedScaleInMMperNm` > 0 可以同一比例製作多個模型。`filename` 必須以 `.stl`、`.3mf` 或 `.glb` 結尾（不會開啟對話方塊）；傳回含三角形數與輸出尺寸的資訊字串 |
+| `StructureViewer.Export3DModel(filename, maxSizeInMM, fixedScaleInMMperNm, includeAtoms, includeBonds, includePolyhedra, polyhedraAsEdges, polyEdgeDiaInMM, includeCellEdges, cellEdgeDiaInMM, thickenBondsToMM)` | 將目前顯示的結構匯出為 3D 模型，與 **檔案** 選單的 **Export 3D model (3MF/STL/GLB)...** 相同。副檔名決定格式（`.stl` 為單色，`.3mf` 依元素著色，`.glb` 供螢幕檢視）。GLB 保留目前的取向，忽略鍵的加粗設定。只有 `filename` 為必填項目。 `maxSizeInMM=80, cellEdgeDiaInMM=2.4, polyEdgeDiaInMM=2.0, thickenBondsToMM=1.2`。 巨集使用列印預設值。若要與 GLB 對話方塊一致，請指定 `cellEdgeDiaInMM=0.6, polyEdgeDiaInMM=0.6`。傳入 `fixedScaleInMMperNm` > 0 可以同一比例製作多個模型。`filename` 必須以 `.stl`、`.3mf` 或 `.glb` 結尾（不會開啟對話方塊）；傳回含三角形數與輸出尺寸的資訊字串 |
 
 ```python
 ReciPro.StructureViewer.Export3DModel('D:/print/NaCl_60mm.stl', maxSizeInMM=60)
@@ -316,7 +316,7 @@ ReciPro.StructureViewer.Export3DModel('D:/print/NaCl_edges.stl', maxSizeInMM=60,
 | `#.ImageWidth` / `#.ImageHeight` | 影像尺寸（像素） |
 | `#.ImageSize(width, height)` | 設定影像尺寸（像素） |
 | `#.ImageResolution` | 影像解析度 (nm/pixel) |
-| `STEM.AngularResolution` | 會聚束的角解析度 (mrad) |
+| `STEM.AngularResolution` | 會聚束的角解析度 (mrad)。此值必須大於 0 且小於 `STEM.ConvergenceAngle`。 |
 | `STEM.SliceThickness` | TDS 計算的切片厚度 (nm)；僅逐入射方向使用 |
 | `STEM.Method` | 計算方法：`"auto"`（預設；可用時為 `"shared_matrix"`，否則為 `"per_direction"`）、`"shared_matrix"`（共用矩陣）或 `"per_direction"`（逐入射方向）。參見[計算方法](../9-hrtem-stem-simulator/2-stem-simulation.md#calculation-methods)。請最先設定：當該方法無法使用 `TdsKernel` 與 `HolzBothSides` 的目前值時，會將其恢復為預設值（`"auto"` 時總是恢復） |
 | `STEM.HolzLayers` | 共用矩陣在零階勞厄帶兩側各納入的高階勞厄帶層數，範圍為 0–8。設為 −1（預設）時自動選擇 |
@@ -350,7 +350,7 @@ ReciPro.StructureViewer.Export3DModel('D:/print/NaCl_edges.stl', maxSizeInMM=60,
 | `STEM.DisplayBoth()` | 同時顯示彈性與 TDS 分量 |
 | `STEM.DisplayElastic()` | 僅顯示彈性分量 |
 | `STEM.DisplayTDS()` | 僅顯示 TDS（非彈性）分量 |
-| `STEM.EdxEnabled` | 取得/設定 STEM 計算是否同時計算 EDX 圖 |
+| `STEM.EdxEnabled` | 啟用 EDX 分布圖，計算各內殼層產生的空位數。在 STEM 視窗勾選 **譜線系 (Kα, Lα…)** 也可計算特性 X 射線光子數分布圖。 |
 | `STEM.GetImageValues(thicknessIndex, defocusIndex)` | 傳回上次計算中目前顯示的 STEM 訊號（兩者、彈性、TDS 或所選的 EDX 分布圖）在顯示正規化與模糊處理前的原始值。傳回值為一維 `double[]` 陣列，逐列排列，共寬 × 高個元素，第 0 列在最上方。「兩者」、「彈性」和 TDS 的數值表示入射電子中到達偵測器的比例。`thicknessIndex` 和 `defocusIndex` 依影像序列的順序從 0 起算，單張影像可省略 |
 | `STEM.BasisSummary()` | 傳回最近一次 STEM 計算（即 `STEM.GetImageValues` 讀取的像）所用繞射束基組的摘要：束數（及要求的束數）、晶帶軸及其與入射束的偏離角、各勞厄帶層 l 的束數及其面內範圍、中心落在偵測器環內的彈性束數、偵測器內最低的 HOLZ 環及其環帶在基組內的束數，以及所用選項。共用矩陣時：入射方向數、求解的矩陣的個數與維數、彈性散射角上限、所含的勞厄帶、第一階勞厄帶的環以及 TDS 的核 |
 | `HRTEM.GetImageValues(thicknessIndex, defocusIndex)` | 傳回最近一次計算的 HRTEM 影像在顯示正規化與模糊處理前的原始強度，以入射束強度為 1。傳回值為一維 `double[]` 陣列，逐列排列，共寬 × 高個元素，第 0 列在最上方。`thicknessIndex` 和 `defocusIndex` 依影像序列的順序從 0 起算，單張影像可省略。若影像模擬器最近一次計算的不是 HRTEM 影像，或計算尚未完成，呼叫就會失敗 |
@@ -362,7 +362,7 @@ ReciPro.StructureViewer.Export3DModel('D:/print/NaCl_edges.stl', maxSizeInMM=60,
 |---------------------|-------------|
 | `#.SaveImageAsPng(filename)` | 儲存為 PNG（省略 filename 時彈出對話方塊） |
 | `#.SaveImageAsTif(filename)` | 儲存為 TIFF（省略 filename 時彈出對話方塊） |
-| `#.SaveImageAsEmf(filename)` | 儲存為 EMF 中繼檔，filename 以 `.svg` / `.pdf` 結尾時儲存為 SVG / PDF（省略 filename 時彈出對話方塊） |
+| `#.SaveImageAsEmf(filename)` | 指定檔名時一律儲存為 EMF。若結尾沒有 `.emf`，即使以 `.svg` 或 `.pdf` 結尾也會附加 `.emf`。省略檔名可在對話方塊中選擇 EMF、SVG 或 PDF。 |
 | `#.SaveIndividually` | 在系列模式下，分別儲存每幅影像 (true/false) |
 | `#.OverprintSymbols` | 在儲存的影像上疊印晶胞 / 標籤 / 比例尺 (true/false) |
 

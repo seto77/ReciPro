@@ -139,7 +139,7 @@ $$I_{\mathrm{STEM}}^{\mathrm{TDS}}(\mathbf R_0)=
 \int_0^t
 \langle\psi(z;\mathbf R_0)|\widehat W_{\mathrm{det}}|\psi(z;\mathbf R_0)\rangle\,dz$$
 
-onde $\widehat W_{\mathrm{det}}$ representa o TDS selecionado pelo detector. Uma vez conhecidos os autovalores e autovetores das ondas de Bloch, essa integral em $z$ pode ser tratada analiticamente. Uma integração numérica por fatias também é possível, e o ReciPro utiliza a abordagem apropriada conforme o modo de cálculo.
+onde $\widehat W_{\mathrm{det}}$ representa o TDS selecionado pelo detector. Uma vez conhecidos os autovalores e autovetores das ondas de Bloch, essa integral em $z$ pode ser tratada analiticamente. Uma integração numérica por fatias também é possível, e o ReciPro utiliza a abordagem apropriada conforme o modo de cálculo. O método de matriz compartilhada escolhe automaticamente os pontos de integração em profundidade.
 
 ---
 
@@ -170,7 +170,7 @@ No ReciPro, o STEM é mais fácil de entender da seguinte forma: comece com a me
 
 - **Ângulo do detector**: BF / ABF / ADF / HAADF são definições de $D(\mathbf Q)$ e $f'_{\kappa}(\mathbf g;\theta_1,\theta_2)$.
 - **Número de feixes**: As componentes de imagem de alta frequência e o channeling são sensíveis ao número de feixes incluídos (**Ondas** para Por direção, **Limite de espalhamento elástico** e **Camadas HOLZ** para Matriz comum).
-- **Passo de espessura**: Se for usada uma integração numérica por fatias, verifique a alteração quando a espessura da fatia é reduzida à metade.
+- **Passo de espessura** — No método por direção, reduza à metade a espessura das fatias e compare os resultados. O método de matriz compartilhada escolhe automaticamente os pontos de integração em profundidade.
 - **Resolução angular** define, no modo **Por direção**, o tamanho $N$ da grade quadrada de direções da sonda (veja [Amostragem angular da sonda](#angular-sampling)). Como o custo cresce com $N^{2}$, esse é o principal parâmetro para controlar o tempo de cálculo.
 - **Modelo de TDS**: Para o contraste $Z$ em HAADF, o termo de TDS é tão importante quanto o termo elástico.
 

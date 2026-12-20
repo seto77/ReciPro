@@ -83,9 +83,9 @@ A parte superior do diálogo informa o número de objetos e triângulos envolvid
 **Incluir** define os elementos do modelo exportado.
 
 - **Átomos** / **Ligações** / **Poliedros** : só é possível selecionar os tipos exibidos no momento; ao desmarcar um deles, ele permanece na tela mas fica de fora da impressão.
-- **Poliedros: faces** / **arestas, Ø** : exporta os poliedros de coordenação como corpos maciços com faces ou como uma armação de arestas (cilindros mais esferas nos vértices, 2.0 mm por padrão). A armação deixa visíveis os átomos internos.
+- **Poliedros: faces** / **arestas, Ø** : exporta os poliedros de coordenação como corpos maciços com faces ou como uma armação de arestas (cilindros mais esferas nos vértices, 2.0 mm (3MF/STL) por padrão). A armação deixa visíveis os átomos internos.
 - **grade vazada: Ø barra / passo** : a armação de arestas mais uma grade de barras finas em cada face (diâmetro da barra 0.8–5.0 mm, 1.2 mm por padrão; passo 1.5–20 mm, 5.0 mm por padrão). De longe, as faces parecem preenchidas, mas o interior continua visível.
-- **Arestas da célula (cil.), Ø** : inclui a moldura da célula unitária, substituída por cilindros do diâmetro indicado (2.4 mm por padrão). Esta caixa vem marcada por padrão sempre que a moldura da célula é exibida.
+- **Arestas da célula (cil.), Ø** : inclui a moldura da célula unitária, substituída por cilindros do diâmetro indicado (2.4 mm (3MF/STL) por padrão). Esta caixa vem marcada por padrão sempre que a moldura da célula é exibida.
 
 **Imprimibilidade** : adequação à impressão
 
@@ -95,7 +95,7 @@ A parte superior do diálogo informa o número de objetos e triângulos envolvid
 
 - **STL (cor única)** : um STL binário de cor única.
 - **3MF (colorido por elemento)** : 3MF com as peças coloridas por elemento; os nomes das cores trazem os nomes dos elementos.
-- **GLB** — modelo glTF com cores e transparência, exportado na orientação atual para uso no PowerPoint, na web ou em realidade aumentada. As opções de **Imprimibilidade** ficam desativadas.
+- **GLB** — modelo glTF com cores e transparência, exportado na orientação atual para uso no PowerPoint, na web ou em realidade aumentada. As opções de **Imprimibilidade** ficam desativadas. Ao selecionar GLB, os diâmetros padrão das arestas da célula e dos poliedros passam a 0,6 mm cada. Outros valores informados são mantidos.
 
 **Salvar...** pede o nome do arquivo. Concluída a exportação, a contagem de triângulos, as dimensões do modelo exportado e a escala são registradas na caixa de informações no canto inferior esquerdo.
 
@@ -111,8 +111,8 @@ Especifica o intervalo de desenho do cristal. Há dois modos, alternados com os 
 
 Neste modo, os eixos *a*, *b*, *c* da célula unitária são a unidade do intervalo de desenho.
 
-- **Centro**: deslocamento do centro do intervalo de desenho a partir do [centro de projeção](#centro-de-projeção), em coordenadas fracionárias (valores positivos o movem em direção a +*a*, +*b*, +*c*). O intervalo desenhado é (centro de projeção + **Centro**) ± **Intervalo**. <!-- 261106Cl 作者の決定 H3/H18, C4 -->
-- **Intervalo** define a metade da extensão do desenho ao longo dos eixos *a*, *b* e *c*, medida a partir do centro em ambos os sentidos.
+- **Centro**: deslocamento do centro do intervalo de desenho a partir do [centro de projeção](#centro-de-projeção), em coordenadas fracionárias (valores positivos o movem em direção a +*a*, +*b*, +*c*). O intervalo desenhado é (centro de projeção + **Centro**) ± o valor de **Intervalo (±)**. <!-- 261106Cl 作者の決定 H3/H18, C4 -->
+- **Intervalo (±)** define até onde o desenho se estende a partir do centro, nos dois sentidos de cada eixo (*a*, *b* e *c*). O valor corresponde à metade da extensão total em cada eixo.
 - **Botões de predefinição** à direita fornecem valores usados com frequência (por exemplo, célula 1×1×1, célula 2×2×2).
 
 ### Limites definidos por planos cristalinos
@@ -174,7 +174,7 @@ A lista de átomos no cristal. Use **Adicionar / Substituir / Excluir** para man
 
 ![Deslocamento da origem](../assets/cap-pt-auto/FormStructureViewer.splitContainer1.tabControl.tabPageAtom.atomControl.tabControl.tabPageOriginShift.png)
 
-Desloca cada átomo pelo mesmo deslocamento fracionário. Pressione um botão de predefinição (por exemplo, para alternar entre as escolhas de origem 1 / 2 do mesmo grupo espacial) ou insira um (Δx, Δy, Δz) personalizado e pressione **Apply custom shift**.
+Desloca cada átomo pelo mesmo deslocamento fracionário. Pressione um botão de predefinição (por exemplo, para alternar entre as escolhas de origem 1 / 2 do mesmo grupo espacial) ou insira um (Δx, Δy, Δz) personalizado e pressione **Aplicar deslocamento personalizado**.
 
 #### Aparência
 

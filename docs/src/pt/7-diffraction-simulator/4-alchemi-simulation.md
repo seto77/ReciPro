@@ -118,7 +118,7 @@ As últimas linhas da caixa de diagnóstico sob a curva mostram, para cada séri
 As primeiras linhas da caixa de diagnóstico descrevem a base usada no cálculo.
 
 ```text
-basis 347 (184 + 163)   s ≤ 6.20 Å⁻¹   expanded-basis 6.7e-3
+basis 347 (184 + 163)   s ≤ 6.20 Å⁻¹   expanded-basis 6.7e-003
 ⚠ aptidão para ajuste NÃO avaliada (a v1 não certifica ajustes quantitativos de ocupação)
 ⚠ Experimental: confrontado apenas com um código multislice (beta-AlCo [001], 250 keV)
 ```
