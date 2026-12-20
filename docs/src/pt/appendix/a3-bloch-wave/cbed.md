@@ -49,7 +49,7 @@ $$I_{\mathrm{CBED}}(\mathbf Q)=
 \sum_{\mathbf K\in\mathrm{aperture}}
 \left|\psi_{\mathbf K}(\mathbf Q,t)\right|^2$$
 
-Para modos do tipo LACBED, em que a coerência de fase sobre uma região mais ampla é importante, as amplitudes devem ser somadas primeiro e a intensidade tomada em seguida.
+Quando ondas difratadas sobrepostas interferem de forma coerente, somam-se primeiro as amplitudes complexas e depois calcula-se o quadrado do módulo da soma. O modo LACBED do ReciPro mostra apenas o disco transmitido (000) e exclui as contribuições dos discos vizinhos sobrepostos.
 
 ---
 
@@ -76,4 +76,4 @@ O CBED é, portanto, a maneira mais direta de visualizar o resultado das ondas d
 
 - [Cálculo dinâmico (núcleo comum)](calculation.md)
 - [Apêndice A3. Difração dinâmica pelo método de ondas de Bloch](index.md)
-- [7.4. Simulação CBED](../../7-diffraction-simulator/3-cbed-simulation.md)
+- [7.3. Simulação de CBED](../../7-diffraction-simulator/3-cbed-simulation.md)

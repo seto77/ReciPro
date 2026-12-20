@@ -37,7 +37,7 @@ Essas três convenções descrevem a mesma geometria; apenas a escala difere. Va
 
 ### Bragg, Laue e a esfera de Ewald
 
-A condição de Bragg é uma face de um único requisito geométrico. A interferência construtiva (a **condição de Laue**) exige que o vetor de espalhamento seja igual a um vetor da rede recíproca,
+A condição de Bragg expressa um requisito geométrico. A interferência construtiva (a **condição de Laue**) exige que a diferença entre os vetores de onda $\mathbf k_s-\mathbf k_i$ seja igual a um vetor da rede recíproca,
 
 $$\mathbf k_s = \mathbf k_i + \mathbf g, \qquad |\mathbf k_i + \mathbf g|^2 = |\mathbf k_i|^2 ,$$
 
@@ -61,7 +61,7 @@ isto é, um sinal de **menos** no expoente. Essa escolha fixa o sinal da parte i
 
 ## Espalhamento cinemático vs. dinâmico
 
-Este apêndice trata do **espalhamento simples (cinemático)**: o feixe incidente espalha uma vez, e a amplitude difratada é o fator de estrutura da próxima página. Essa é a imagem correta quando a interação é fraca — raios X e nêutrons em pós, cristais imperfeitos e amostras finas, e elétrons em espécimes *muito finos*. (Mesmo os raios X se tornam dinâmicos em um cristal grande e quase perfeito, onde a extinção primária enfraquece as reflexões mais intensas.)
+Este apêndice trata do **espalhamento simples (cinemático)**: o feixe incidente espalha uma vez, e a amplitude difratada é proporcional ao fator de estrutura descrito na próxima página. Essa é a imagem correta quando a interação é fraca — raios X e nêutrons em pós, cristais imperfeitos e amostras finas, e elétrons em espécimes *muito finos*. (Mesmo os raios X se tornam dinâmicos em um cristal grande e quase perfeito, onde a extinção primária enfraquece as reflexões mais intensas.)
 
 Quando a interação é forte — elétrons em qualquer cristal que não seja o mais fino — o feixe espalha muitas vezes antes de sair, a intensidade é redistribuída entre as reflexões, e $\lvert F\rvert^2$ não fornece mais a intensidade medida. Esse regime requer a teoria **dinâmica** do [Appendix A3](../a3-bloch-wave/index.md). Os fatores de espalhamento e os fatores de estrutura aqui deduzidos são a *entrada* para ambas as imagens.
 
@@ -69,7 +69,7 @@ Mesmo no limite cinemático, a amplitude difratada não é apenas o fator de est
 
 $$A_{\mathbf g}(t) \;\propto\; F_{\mathbf g}\int_0^t e^{\,2\pi i S_{\mathbf g} z}\,dz = F_{\mathbf g}\, t\, e^{\,\pi i S_{\mathbf g} t}\,\operatorname{sinc}(\pi S_{\mathbf g} t),$$
 
-onde $S_{\mathbf g}$ é o **erro de excitação** — a distância do ponto da rede recíproca à esfera de Ewald. A intensidade atinge um pico acentuado em $S_{\mathbf g}=0$ e oscila com a espessura (a origem das franjas de espessura); a teoria dinâmica do [Appendix A3](../a3-bloch-wave/index.md) substitui esse resultado de feixe único pelo comportamento de feixes acoplados.
+onde $S_{\mathbf g}$ é o **erro de excitação**, a distância do ponto da rede recíproca à esfera de Ewald. Para uma espessura fixa, a intensidade é máxima em $S_{\mathbf g}=0$. Nessa condição, ela é proporcional a $t^2$. Quando o erro de excitação é diferente de zero, a intensidade oscila com a espessura e dá origem às franjas de espessura. A teoria dinâmica do [Apêndice A3](../a3-bloch-wave/index.md) substitui esse resultado de feixe único pela descrição dos feixes acoplados.
 
 ---
 

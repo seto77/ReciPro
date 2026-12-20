@@ -54,12 +54,12 @@ Scrivendo un pixel sommato come $a+ib$, il modo corretto di ridurlo a un'immagin
 
 $$I_{\mathrm{sym}}(\mathbf q)=\tfrac12\left[I(\mathbf q)+I(-\mathbf q)^{*}\right]$$
 
-e sommare in seguito. Prendere il modulo $\sqrt{a^{2}+b^{2}}\simeq a+b^{2}/2a$ **non** è equivalente e sbaglia in quattro modi distinti:
+e poi sommare. Usare il modulo $\sqrt{a^{2}+b^{2}}$ presenta quattro inconvenienti. Per $a>0$ e $|b|\ll a$ il modulo vale circa $a+b^{2}/(2a)$.
 
-- il termine aggiuntivo $b^{2}/2a$ è strettamente positivo, quindi non si annulla mai: è un bias, non rumore;
-- è massimo rispetto al segnale dove $a$ è piccolo, cioè nei pixel **scuri**, e quindi attacca il contrasto dell'immagine anziché il livello complessivo;
-- rompe la linearità, per cui l'immagine combinata non è più uguale a elastico + TDS, dato che $\lvert z_1+z_2\rvert\neq\lvert z_1\rvert+\lvert z_2\rvert$;
-- nasconde i pixel negativi, che possono derivare dal troncamento numerico o dall'approssimazione locale del nucleo del rivelatore per il TDS e che devono restare visibili come avvertimento.
+- La differenza $\sqrt{a^2+b^2}-a$ è sempre non negativa. Gli errori non possono quindi compensarsi e si introduce uno scostamento sistematico.
+- A parità di $|b|$ l'errore relativo cresce al diminuire di $a$ positivo. I pixel **scuri** sono particolarmente sensibili e ne risente soprattutto il contrasto dell'immagine.
+- Si perde la linearità. L'immagine combinata può differire dalla somma delle immagini elastica e TDS perché in generale $\lvert z_1+z_2\rvert\neq\lvert z_1\rvert+\lvert z_2\rvert$.
+- Il modulo nasconde i pixel negativi, che possono derivare dal troncamento numerico o dall'approssimazione locale del nucleo del rivelatore per il TDS e che devono restare visibili come avvertimento.
 
 ReciPro ricostruisce perciò le immagini elastica, TDS e STEM-EDX dalla parte reale e taglia a zero solo dopo la sfocatura dovuta alla dimensione della sorgente, così che un pixel realmente negativo resti rilevabile fino a quel punto.
 
@@ -107,7 +107,7 @@ $$N=\left\lceil\frac{2\alpha\times1.05}{\Delta\alpha}\right\rceil$$
 
 cosicché il numero di direzioni, e quindi di problemi agli autovalori da risolvere, cresce come $N^{2}$. Questa griglia non ha nulla a che vedere con il numero di punti di scansione: discretizza le *direzioni all'interno della sonda*, non le *posizioni della sonda*.
 
-L'interpolazione su questa griglia è la principale sorgente del residuo hermitiano descritto sopra; quel residuo è quindi un comodo indicatore del campionamento angolare. I valori seguenti sono stati misurati per SrTiO₃ [001] a 200 kV con $\alpha=25$ mrad, 128 fasci e 32×32 punti di scansione (misurati con una base di fasci precedente). Il «residuo» è $\max_{\mathbf q}\lvert I(\mathbf q)-I(-\mathbf q)^{*}\rvert$ rapportato a $I(\mathbf 0)$, e le ultime due colonne danno lo schiarimento che la somma in modulo avrebbe aggiunto al pixel più luminoso.
+L'interpolazione su questa griglia è la principale sorgente del residuo hermitiano descritto sopra; quel residuo è quindi un comodo indicatore del campionamento angolare. I valori seguenti sono stati ottenuti da simulazioni numeriche di SrTiO₃ [001] a 200 kV con $\alpha=25$ mrad, 128 fasci e 32×32 punti di scansione (con un precedente metodo di selezione dei fasci). Il «residuo» è $\max_{\mathbf q}\lvert I(\mathbf q)-I(-\mathbf q)^{*}\rvert$ rapportato a $I(\mathbf 0)$, e le ultime due colonne stimano lo scostamento sistematico relativo introdotto dall'uso del modulo. Riportano $\sqrt{1+r^2}-1$, dove $r=\max|b|/\max|a|$. I due massimi sono calcolati indipendentemente.
 
 | $N$ | Punti della griglia | Residuo elastico | Residuo TDS | Bias di modulo, elastico | Bias di modulo, TDS |
 |----:|-----------:|-----------------:|-------------:|------------------------:|--------------------:|
@@ -169,9 +169,9 @@ In ReciPro, il modo più semplice per comprendere lo STEM è il seguente: si par
 ## Parametri pratici
 
 - **Angolo del rivelatore**: BF / ABF / ADF / HAADF sono definizioni di $D(\mathbf Q)$ e $f'_{\kappa}(\mathbf g;\theta_1,\theta_2)$.
-- **Numero di fasci**: Le componenti dell'immagine ad alta frequenza e il channeling sono sensibili al numero di fasci inclusi (**Onde** per Per direzione, **Limite diffusione elastica** e **Strati HOLZ** per Matrice comune).
+- **Numero di fasci**. Le componenti dell'immagine ad alta frequenza e il channeling sono sensibili al numero di fasci inclusi. Con **Per direzione** si regola **Onde**, con **Matrice comune** si regolano **Limite diffusione elastica** e **Strati HOLZ**.
 - **Passo di spessore**: Se si utilizza l'integrazione numerica per fette, verificare la variazione quando lo spessore della fetta viene dimezzato.
-- **Risoluzione angolare**: Fissa la griglia di direzioni $N$ della sonda (vedi [Campionamento angolare della sonda](#angular-sampling)). Il costo cresce come $N^{2}$, per cui è la leva principale sul tempo di calcolo.
+- **Risoluzione angolare**, in modalità **Per direzione**, imposta la dimensione $N$ della griglia quadrata delle direzioni della sonda (vedi [Campionamento angolare della sonda](#angular-sampling)). Il costo cresce come $N^{2}$, per cui è la leva principale sul tempo di calcolo.
 - **Modello TDS**: Per il contrasto $Z$ in HAADF, il termine TDS è importante quanto il termine elastico.
 
 ## Vedi anche

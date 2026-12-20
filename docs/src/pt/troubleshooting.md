@@ -70,7 +70,7 @@ Enquanto o OpenGL estiver desativado, os botões **Visualizador de Estrutura** e
 
 Estes requisitos aplicam-se às compilações .NET 11 deste código-fonte. Para versões publicadas, siga os requisitos de runtime indicados para a versão correspondente.
 
-**Causa**: O .NET Desktop Runtime necessário não está instalado. As versões atuais exigem o **.NET Desktop Runtime 11.0** (builds antigos: v4.895–v4.91x exigiam 9.0; consulte o issue [#43](https://github.com/seto77/ReciPro/issues/43)).
+**Causa**: O .NET Desktop Runtime necessário não está instalado. As versões atuais distribuídas pelo instalador MSI padrão exigem o **.NET Desktop Runtime 11.0** (builds antigos: v4.895–v4.91x exigiam 9.0; consulte o issue [#43](https://github.com/seto77/ReciPro/issues/43)).
 
 **Solução**: Baixe e instale a partir de <https://dotnet.microsoft.com/download/dotnet/11.0> (escolha o **Desktop Runtime**, x64 para a maioria dos PCs).
 
@@ -92,7 +92,7 @@ Estes requisitos aplicam-se às compilações .NET 11 deste código-fonte. Para 
 
 ### Sintoma: Botões ou painéis estão cortados / ocultos, ou o layout parece quebrado
 
-Por exemplo, o botão **Peak Identification** no Spot ID v2 está oculto, ou a página Sobre e outros formulários estão desalinhados nas versões recentes. (Issues [#56](https://github.com/seto77/ReciPro/issues/56), [#59](https://github.com/seto77/ReciPro/issues/59))
+Por exemplo, o botão **Identificar spots** no Spot ID v2 está oculto, ou a página Sobre e outros formulários estão desalinhados nas versões recentes. (Issues [#56](https://github.com/seto77/ReciPro/issues/56), [#59](https://github.com/seto77/ReciPro/issues/59))
 
 **Causa**: Uma regressão de escala DPI / fonte da interface introduzida em alguns builds recentes.
 
@@ -112,8 +112,8 @@ Por exemplo, o botão **Peak Identification** no Spot ID v2 está oculto, ou a p
 
 **Solução**:
 
-- Reduza **Ondas difratadas** (comece com poucas e use o número a partir do qual a imagem ou as intensidades não mudam mais; STEM pode exigir mais de 1000 ondas)
-- Reduza a resolução da imagem para simulações STEM
+- Para STEM com **Matriz comum**, confira a faixa angular necessária do detector antes de reduzir o **Limite de espalhamento elástico** ou o número de **Camadas HOLZ**. Verifique o efeito na imagem. Para STEM com **Por direção** ou para HRTEM, reduza **Ondas**. Comece com poucos feixes e aumente o número até que a imagem ou as intensidades se estabilizem. Em STEM, podem ser necessários mais de 1000 feixes.
+- Para simulações STEM, reduza o número de pixels em **Tamanho (L×A)**.
 - Feche outros aplicativos que consomem muita memória
 
 ### Sintoma: A imagem HAADF-STEM está preta
@@ -196,12 +196,12 @@ Se as fontes não estiverem instaladas, o ReciPro mantém seus nomes de fonte pa
 Sim — há dois caminhos:
 
 - **Pacote ARM64 nativo (experimental, recomendado)**: a partir da v4.938, um pacote portátil ARM64 nativo experimental (`ReciPro-v.X_arm64.zip`; chamado `ReciPro-v.X-arm64.zip` até a v.4.939) é publicado na [página de releases](https://github.com/seto77/ReciPro/releases/latest). Ele é self-contained, então nenhuma instalação do .NET Runtime é necessária — extraia o ZIP para uma pasta gravável pelo usuário e execute `ReciPro.exe`. Se o Windows bloquear o ZIP baixado (Mark of the Web), clique com o botão direito no ZIP → **Propriedades** → marque **Desbloquear** → **OK** *antes* de extrair (ou execute `Unblock-File .\ReciPro-*arm64.zip` no PowerShell). Os detalhes estão no `README-PORTABLE.txt` incluído.
-- **Pacote x64 sob emulação**: o instalador MSI regular e o win-x64 portable ZIP também rodam no Windows ARM64 através da emulação x64 integrada, com o .NET Desktop Runtime (x64) instalado (confirmado a partir de cerca da v4.913 com o .NET 10). Cálculos pesados rodam mais lentamente do que no build nativo. (Issue [#47](https://github.com/seto77/ReciPro/issues/47))
+- **Pacote x64 sob emulação** — o instalador MSI padrão e o ZIP portátil win-x64 também funcionam no Windows ARM64 com a emulação x64 integrada. O MSI padrão requer o .NET Desktop Runtime x64. O ZIP portátil win-x64 já inclui esse runtime (confirmado desde aproximadamente a v4.913 com .NET 10). Cálculos pesados demoram mais que na versão nativa. (Issue [#47](https://github.com/seto77/ReciPro/issues/47))
 
 Observações sobre o pacote ARM64 nativo:
 
 - Os cálculos dinâmicos usam a biblioteca nativa otimizada com NEON incluída; em casos de validação representativos, seus resultados coincidiram com o build x64 dentro da tolerância de ponto flutuante esperada.
-- As visualizações 3D (Visualizador de estrutura e janelas relacionadas) podem funcionar, mas o Windows on ARM fornece OpenGL apenas através de uma camada de tradução Direct3D 12 (GLOn12 / Mesa), de modo que a renderização 3D é perceptivelmente mais lenta do que em um PC com um driver OpenGL nativo — isso é uma limitação de plataforma, não um bug, e um build ARM64 nativo não pode mudar isso. O modo de transparência **High quality (Per-Pixel Linked List)** no Visualizador de estrutura é particularmente lento nessa pilha de drivers; o modo padrão **Approximate** é recomendado. Se as visualizações 3D não iniciarem, instale o "OpenCL, OpenGL, and Vulkan Compatibility Pack" da Microsoft Store.
+- As visualizações 3D (Visualizador de estrutura e janelas relacionadas) podem funcionar, mas o Windows on ARM fornece OpenGL apenas através de uma camada de tradução Direct3D 12 (GLOn12 / Mesa), de modo que a renderização 3D é perceptivelmente mais lenta do que em um PC com um driver OpenGL nativo — isso é uma limitação de plataforma, não um bug, e um build ARM64 nativo não pode mudar isso. No Visualizador de Estrutura, a opção **High quality (per-pixel linked list, OpenGL 4.3+)** de **Modo de transparência** é particularmente lenta com esses drivers. Recomenda-se a opção padrão **Approximate (Z depth sorting, OpenGL 4.1+)**. Se as visualizações 3D não iniciarem, instale o "OpenCL, OpenGL, and Vulkan Compatibility Pack" da Microsoft Store.
 - O pacote ARM64 **não** roda no macOS + Wine (consulte a pergunta anterior). Em um Mac, use o win-x64 portable ZIP.
 
 ### Como devo citar o ReciPro?

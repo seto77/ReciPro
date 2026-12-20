@@ -6,9 +6,9 @@ O ReciPro associa muitas funções a **combinações de teclas** e a **botões d
 
 ---
 
-## Atalhos válidos em todo o aplicativo
+## Inicialização, rotação do cristal e captura da interface
 
-Estes são instalados pela [janela principal](0-main-window.md), mas permanecem ativos enquanto as janelas Visualizador de estrutura, Estereonete, Simulador de difração e Spot ID v1 estiverem em foco.
+A [janela principal](0-main-window.md) registra os atalhos de rotação do cristal. Eles também funcionam quando o foco está no Visualizador de Estrutura, no Estereonete, no Simulador de Difração ou no Spot ID v1.
 
 | Atalho | Ação |
 |----------|--------|
@@ -48,7 +48,7 @@ Janelas individuais podem desativar o deslocamento ou o zoom (por exemplo, nas T
 
 ### Visualizações de padrão de difração { #pattern }
 
-Usadas pelo padrão do [Simulador de difração](7-diffraction-simulator/index.md), pelo padrão de Kikuchi do [EBSD](12-ebsd-simulation.md) e pela [Estereonete](6-stereonet.md) 2-D. A diferença essencial em relação às visualizações 3-D: **arrastar gira o próprio cristal**, não apenas a câmera, de modo que cada janela vinculada é atualizada em conjunto.
+Esses controles se aplicam ao padrão do [Simulador de Difração](7-diffraction-simulator/index.md), ao padrão de Kikuchi do [EBSD](12-ebsd-simulation.md) e ao [Estereonete](6-stereonet.md) 2D. **Arrastar gira o próprio cristal** e atualiza todas as janelas vinculadas. Na vista 3D principal do Visualizador de Estrutura, arrastar com o botão esquerdo também altera a orientação do cristal.
 
 | Ação | Resultado |
 |--------|--------|
@@ -59,7 +59,7 @@ Usadas pelo padrão do [Simulador de difração](7-diffraction-simulator/index.m
 | Arrastar uma caixa com o botão direito | Ampliar o zoom na região selecionada |
 | Arrastar com o botão do meio | Deslocar |
 
-<!-- 261124Cl 作者の決定: ステレオネットと EBSD の菊池パターンにもホイールズームを付け、右クリックの縮小率を全表示で 1/1.2 に揃えた -->O padrão do Simulador de difração, a Estereonete e o padrão de Kikuchi do EBSD aceitam zoom pela roda do mouse (×2 / ×1/2, recentrado no cursor). Não há zoom pelas teclas <kbd>+</kbd> / <kbd>-</kbd>.
+<!-- 261124Cl 作者の決定: ステレオネットと EBSD の菊池パターンにもホイールズームを付け、右クリックの縮小率を全表示で 1/1.2 に揃えた -->O padrão do Simulador de Difração, o Estereonete e o padrão de Kikuchi do EBSD permitem aplicar zoom com a roda do mouse. Em geral, o centro passa para a posição do cursor. No Simulador de Difração, o centro permanece fixo se **Fixar** estiver marcada. As teclas <kbd>+</kbd> e <kbd>-</kbd> não controlam o zoom.
 
 ### Visualizações de imagem { #image }
 
@@ -77,7 +77,7 @@ Usadas pelos painéis de resultado do [HRTEM/STEM](9-hrtem-stem-simulator/index.
 ## Referência por janela
 
 ### 0. Janela principal
-[Abrir página →](0-main-window.md) · além dos atalhos válidos em todo o aplicativo acima.
+[Abrir página →](0-main-window.md) · além dos atalhos de inicialização, rotação do cristal e captura da interface descritos acima.
 
 | Atalho | Ação |
 |----------|--------|
@@ -110,7 +110,7 @@ A Informação de simetria não tem combinações especiais de tecla/mouse. Na I
 | Atalho | Ação |
 |----------|--------|
 | <kbd>CTRL</kbd>+<kbd>SHIFT</kbd>+<kbd>C</kbd> | Copiar a imagem renderizada para a área de transferência |
-| Clique duplo esquerdo em um átomo | Mostrar coordenadas, distâncias aos vizinhos mais próximos e ângulos de ligação |
+| Clique duplo esquerdo em um átomo | Mostrar coordenadas, distâncias aos átomos próximos e ângulos de ligação |
 | Arrastar com o botão esquerdo o gizmo de eixos cristalinos | Girar o modelo (sem rotação no plano) |
 | Arrastar com o botão esquerdo o gizmo de luz | Alterar a direção da iluminação |
 
@@ -165,7 +165,7 @@ A Informação de simetria não tem combinações especiais de tecla/mouse. Na I
 | Clique esquerdo em um ponto | Selecionar o ponto mais próximo |
 | <kbd>CTRL</kbd> + clique direito em um ponto | Excluir o ponto mais próximo |
 | <kbd>CTRL</kbd> + teclas de seta | Deslocar o ponto selecionado em um pixel da tela |
-| Segurar <kbd>SHIFT</kbd> e clicar com o botão esquerdo em três pontos em sequência | Medir o ângulo na imagem (extremo → vértice → extremo); <kbd>ESC</kbd> apaga |
+| Manter <kbd>SHIFT</kbd> pressionada e clicar com o botão esquerdo em três spots em sequência | Mede o ângulo na imagem (extremo → vértice → extremo). Para apagar a medição, mantenha <kbd>SHIFT</kbd> pressionada e clique fora dos spots ou pressione <kbd>ESC</kbd>. |
 | Clique duplo no cabeçalho da linha de um ponto | Dar zoom nesse ponto (×2) |
 
 ### 12. Simulação EBSD
@@ -181,7 +181,7 @@ A Informação de simetria não tem combinações especiais de tecla/mouse. Na I
 
 | Atalho | Ação |
 |----------|--------|
-| <kbd>CTRL</kbd>+<kbd>S</kbd> | Salvar o texto do editor de volta na entrada selecionada da lista de macros |
+| <kbd>CTRL</kbd>+<kbd>S</kbd> | Salva o texto do editor na entrada selecionada da lista de macros se o campo de nome contiver o nome dessa macro. |
 | <kbd>F10</kbd> | Avançar um passo (durante a execução passo a passo) |
 | Clique duplo em uma linha da lista de ajuda de funções | Inserir a assinatura dessa função no ponto de inserção |
 | Soltar um arquivo `.mcr` sobre a janela | Carregá-lo no editor e adicioná-lo à lista de macros (o nome do arquivo passa a ser o nome da macro) |

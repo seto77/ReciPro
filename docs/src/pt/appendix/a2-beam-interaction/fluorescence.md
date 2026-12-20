@@ -17,7 +17,7 @@ e é, portanto, característica do elemento:
 - **Linhas K** — vacância na camada $K$ preenchida a partir de $L$ ($K\alpha$) ou $M$ ($K\beta$).
 - **Linhas L** — vacância na camada $L$ preenchida a partir de $M$/$N$ ($L\alpha$, $L\beta$, …).
 
-O espectro é formado por algumas linhas discretas (K$\alpha_1$, K$\alpha_2$, K$\beta_1$, L$\alpha_1$, …) em vez de um contínuo porque as próprias energias das camadas são quantizadas; as regras de seleção de dipolo elétrico decidem então quais dessas transições são intensas (linhas proibidas, multipolares e satélites mais fracas também existem). Suas energias seguem a **lei de Moseley**; na aproximação hidrogenoide blindada,
+O espectro é formado por algumas linhas discretas (K$\alpha_1$, K$\alpha_2$, K$\beta_1$, L$\alpha_1$, …) em vez de um contínuo porque as próprias energias das camadas são quantizadas; as regras de seleção determinam quais transições são permitidas por dipolo elétrico (linhas proibidas, multipolares e satélites mais fracas também existem). Suas energias seguem a **lei de Moseley**; na aproximação hidrogenoide blindada,
 
 $$E_{n_2\to n_1} \approx R_\infty hc\,(Z-\sigma)^2\left(\frac{1}{n_1^2} - \frac{1}{n_2^2}\right), \qquad \text{so}\qquad \sqrt{E} \propto (Z-\sigma),$$
 
@@ -67,7 +67,7 @@ Portanto, a prévia serve para a identificação de linhas e o raciocínio sobre
 
 ## Da prévia à quantificação
 
-Uma análise EDX/XRF real converte intensidades de linha em concentrações por meio de uma **correção de matriz (ZAF)** — para o número atômico ($Z$), a absorção ($A$) dos fótons emitidos em seu caminho de saída da amostra e a **fluorescência** secundária ($F$) excitada por outras linhas — combinada com a seção de choque de excitação e a resposta do detector mencionadas acima. Na forma completa, a intensidade medida da linha $\ell$ do elemento $i$ é
+A análise quantitativa por EDX ou XRF requer as seções de choque de excitação, a resposta do detector e correções de matriz. Em EDX com excitação por elétrons, a **correção ZAF** leva em conta os efeitos do número atômico ($Z$), a absorção ($A$) e a fluorescência secundária ($F$). Em XRF, as correções de matriz consideram a absorção dos raios X incidentes e emitidos e o aumento de intensidade por fluorescência secundária. Os principais fatores que determinam a intensidade medida da linha $\ell$ do elemento $i$ aparecem na expressão a seguir.
 
 $$I_\ell \;\propto\; C_i\,\Phi_0\,\sigma_{\text{ion},X,i}(E_0)\,\omega_{X,i}\,p_{\ell\mid X}\,\epsilon(E_\ell)\,A_\text{matrix}(E_0,E_\ell),$$
 

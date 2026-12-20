@@ -131,39 +131,39 @@ apre la finestra dei risultati candidati.</value>
   <data name="buttonSearchPhoto1.ToolTip" xml:space="preserve">
     <value>Cerca nei cristalli caricati gli assi di zona il cui
 pattern di diffrazione calcolato corrisponde al Pattern 1
-(L1/L2/L3 e θ inseriti) entro le
+(l1/l2/l3 e θ inseriti) entro le
 tolleranze; le corrispondenze sono elencate in una finestra dei risultati.</value>
   </data>
   <data name="buttonSearchPhoto2.ToolTip" xml:space="preserve">
     <value>Cerca nei cristalli caricati gli assi di zona il cui
 pattern di diffrazione calcolato corrisponde al Pattern 2
-(L1/L2/L3 e θ inseriti) entro le
+(l1/l2/l3 e θ inseriti) entro le
 tolleranze; le corrispondenze sono elencate in una finestra dei risultati.</value>
   </data>
   <data name="buttonSearchPhoto3.ToolTip" xml:space="preserve">
     <value>Cerca gli assi di zona dei cristalli che corrispondono al solo
-pattern di diffrazione della Foto 3 (vettori L1, L2 e
+pattern di diffrazione della Foto 3 (vettori l1, l2 e
 l'angolo/terzo lato), usando tutti i cristalli caricati.</value>
   </data>
   <data name="checkBoxEquivalentPhoto1L1Photo2L1.ToolTip" xml:space="preserve">
-    <value>Tratta la riflessione L1 di Foto 1 e Foto 2 come lo
-stesso spot (la riflessione comune condivisa lungo l'asse di
-inclinazione); blocca la lunghezza L1 di Foto 2 al valore di Foto 1.</value>
+    <value>Blocca la lunghezza l1 di Foto 2 al valore di Foto 1.
+La ricerca non richiede che le due riflessioni abbiano
+gli stessi indici.</value>
   </data>
   <data name="checkBoxEquivalentPhoto1L2Photo2L2.ToolTip" xml:space="preserve">
-    <value>Tratta la riflessione L2 di Foto 1 e Foto 2 come lo
-stesso spot (la riflessione comune condivisa lungo l'asse di
-inclinazione); blocca la lunghezza L2 di Foto 2 al valore di Foto 1.</value>
+    <value>Blocca la lunghezza l2 di Foto 2 al valore di Foto 1.
+La ricerca non richiede che le due riflessioni abbiano
+gli stessi indici.</value>
   </data>
   <data name="checkBoxEquivalentPhoto2L1Photo3L1.ToolTip" xml:space="preserve">
-    <value>Tratta la riflessione L1 di Foto 2 e Foto 3 come lo
-stesso spot (la riflessione comune condivisa lungo l'asse di
-inclinazione); blocca la lunghezza L1 di Foto 3 al valore di Foto 2.</value>
+    <value>Blocca la lunghezza l1 di Foto 3 al valore di Foto 2.
+La ricerca non richiede che le due riflessioni abbiano
+gli stessi indici.</value>
   </data>
   <data name="checkBoxEquivalentPhoto2L2Photo3L2.ToolTip" xml:space="preserve">
-    <value>Tratta la riflessione L2 di Foto 2 e Foto 3 come lo
-stesso spot (la riflessione comune condivisa lungo l'asse di
-inclinazione); blocca la lunghezza L2 di Foto 3 al valore di Foto 2.</value>
+    <value>Blocca la lunghezza l2 di Foto 3 al valore di Foto 2.
+La ricerca non richiede che le due riflessioni abbiano
+gli stessi indici.</value>
   </data>
   <data name="checkBoxPhoto2.ToolTip" xml:space="preserve">
     <value>Abilita un secondo pattern di diffrazione (Foto 2):
@@ -188,9 +188,9 @@ distanze del reticolo reciproco per l'indicizzazione.</value>
   </data>
   <data name="numericBoxP1Theta.ToolTip" xml:space="preserve">
     <value>Angolo θ (gradi) tra i due vettori reciproci
-L1 e L2 del Pattern 1. Modificabile in modalità 'Due lati
+l1 e l2 del Pattern 1. Modificabile in modalità 'Due lati
 e un angolo'; in modalità 'Tre lati'
-è calcolato da L1/L2/L3 e mostrato in sola lettura.</value>
+è calcolato da l1/l2/l3 e mostrato in sola lettura.</value>
   </data>
   <data name="numericBoxP1Tilt1.ToolTip" xml:space="preserve">
     <value>Primo angolo di inclinazione del portacampione del goniometro (Tilt
@@ -205,8 +205,8 @@ si cercano gli assi di zona da più foto.</value>
   </data>
   <data name="numericBoxP2Theta.ToolTip" xml:space="preserve">
     <value>Angolo θ (gradi) tra i due vettori reciproci
-L1 e L2 del Pattern 2. Modificabile in modalità 'Due lati
-e un angolo'; calcolato da L1/L2/L3
+l1 e l2 del Pattern 2. Modificabile in modalità 'Due lati
+e un angolo'; calcolato da l1/l2/l3
 e mostrato in sola lettura in modalità 'Tre lati'.</value>
   </data>
   <data name="numericBoxP2Tilt1.ToolTip" xml:space="preserve">
@@ -222,7 +222,7 @@ si cercano gli assi di zona da più foto.</value>
   </data>
   <data name="numericBoxP3Theta.ToolTip" xml:space="preserve">
     <value>Angolo θ (gradi) tra i due vettori di diffrazione
-L1 e L2 di Foto 3. In sola lettura e
+l1 e l2 di Foto 3. In sola lettura e
 calcolato dai tre lati in modalità 'Tre lati';
 modificabile in modalità 'Due lati e un angolo'.</value>
   </data>
@@ -251,22 +251,22 @@ con Tilt 1 per calcolare l'angolo tra le impostazioni
 del portacampione dei diversi pattern.</value>
   </data>
   <data name="numericBoxPhoto1L1Err.ToolTip" xml:space="preserve">
-    <value>Tolleranza di ricerca per L1 del Pattern 1, come
+    <value>Tolleranza di ricerca per l1 del Pattern 1, come
 percentuale della sua lunghezza (0-50%, predefinito 5). Gli assi
-di zona il cui L1 si discosta dal valore inserito
+di zona il cui l1 si discosta dal valore inserito
 fino a questa frazione vengono comunque accettati come corrispondenze.</value>
   </data>
   <data name="numericBoxPhoto1L2Err.ToolTip" xml:space="preserve">
-    <value>Tolleranza di ricerca per L2 del Pattern 1, come
+    <value>Tolleranza di ricerca per l2 del Pattern 1, come
 percentuale della sua lunghezza (0-50%, predefinito 5). Gli assi
-di zona il cui L2 si discosta dal valore inserito
+di zona il cui l2 si discosta dal valore inserito
 fino a questa frazione vengono comunque accettati come corrispondenze.</value>
   </data>
   <data name="numericBoxPhoto1L3Err.ToolTip" xml:space="preserve">
-    <value>Tolleranza di ricerca per L3 del Pattern 1, come
+    <value>Tolleranza di ricerca per l3 del Pattern 1, come
 percentuale della sua lunghezza (0-50%, predefinito 5).
 Usata solo in modalità 'Tre lati'; le corrispondenze entro
-questa frazione del valore L3 inserito vengono accettate.</value>
+questa frazione del valore l3 inserito vengono accettate.</value>
   </data>
   <data name="numericBoxPhoto1ThetaErr.ToolTip" xml:space="preserve">
     <value>Tolleranza di ricerca per l'angolo θ del Pattern 1, in
@@ -285,22 +285,22 @@ inclinazione del portacampione nell'abbinare i candidati.</value>
 inclinazione del portacampione nell'abbinare i candidati.</value>
   </data>
   <data name="numericBoxPhoto2L1Err.ToolTip" xml:space="preserve">
-    <value>Tolleranza di ricerca per L1 del Pattern 2, come
+    <value>Tolleranza di ricerca per l1 del Pattern 2, come
 percentuale della sua lunghezza (0-50%, predefinito
-5). Gli assi di zona il cui L1 si discosta fino a
+5). Gli assi di zona il cui l1 si discosta fino a
 questa frazione vengono comunque accettati come corrispondenze.</value>
   </data>
   <data name="numericBoxPhoto2L2Err.ToolTip" xml:space="preserve">
-    <value>Tolleranza di ricerca per L2 del Pattern 2, come
+    <value>Tolleranza di ricerca per l2 del Pattern 2, come
 percentuale della sua lunghezza (0-50%, predefinito
-5). Gli assi di zona il cui L2 si discosta fino a
+5). Gli assi di zona il cui l2 si discosta fino a
 questa frazione vengono comunque accettati come corrispondenze.</value>
   </data>
   <data name="numericBoxPhoto2L3Err.ToolTip" xml:space="preserve">
-    <value>Tolleranza di ricerca per L3 del Pattern 2, come
+    <value>Tolleranza di ricerca per l3 del Pattern 2, come
 percentuale della sua lunghezza (0-50%, predefinito 5).
 Usata solo in modalità 'Tre lati'; le corrispondenze
-entro questa frazione di L3 vengono accettate.</value>
+entro questa frazione di l3 vengono accettate.</value>
   </data>
   <data name="numericBoxPhoto2ThetaErr.ToolTip" xml:space="preserve">
     <value>Tolleranza di ricerca per l'angolo θ del Pattern
@@ -319,17 +319,17 @@ inclinazione del portacampione nell'abbinare i candidati.</value>
 inclinazione del portacampione nell'abbinare i candidati.</value>
   </data>
   <data name="numericBoxPhoto3L1Err.ToolTip" xml:space="preserve">
-    <value>Tolleranza di ricerca per la lunghezza del vettore L1 di Photo 3, in
-percentuale (0-50). I candidati il cui L1 calcolato si discosta
+    <value>Tolleranza di ricerca per la lunghezza del vettore l1 di Photo 3, in
+percentuale (0-50). I candidati il cui l1 calcolato si discosta
 fino a questa quantità vengono accettati come corrispondenze.</value>
   </data>
   <data name="numericBoxPhoto3L2Err.ToolTip" xml:space="preserve">
-    <value>Tolleranza di ricerca per la lunghezza del vettore L2 di Photo 3, in
-percentuale (0-50). I candidati il cui L2 calcolato si discosta
+    <value>Tolleranza di ricerca per la lunghezza del vettore l2 di Photo 3, in
+percentuale (0-50). I candidati il cui l2 calcolato si discosta
 fino a questa quantità vengono accettati come corrispondenze.</value>
   </data>
   <data name="numericBoxPhoto3L3Err.ToolTip" xml:space="preserve">
-    <value>Tolleranza di ricerca per la lunghezza del terzo lato L3 di Foto 3,
+    <value>Tolleranza di ricerca per la lunghezza del terzo lato l3 di Foto 3,
 in percentuale (0-50). Usata solo in modalità 'Tre lati'.</value>
   </data>
   <data name="numericBoxPhoto3ThetaErr.ToolTip" xml:space="preserve">
@@ -351,36 +351,36 @@ di zona il cui angolo inter-pattern del portacampione
 corrisponde entro questo intervallo.</value>
   </data>
   <data name="radioButtonPhoto1Mode1.ToolTip" xml:space="preserve">
-    <value>Definisce il Pattern 1 mediante le tre lunghezze dei lati L1,
-L2 e L3; l'angolo θ viene quindi calcolato da
+    <value>Definisce il Pattern 1 mediante le tre lunghezze dei lati l1,
+l2 e l3; l'angolo θ viene quindi calcolato da
 esse. (L'altro pulsante di opzione definisce invece
 il pattern mediante due lati e l'angolo.)</value>
   </data>
   <data name="radioButtonPhoto1Mode2.ToolTip" xml:space="preserve">
-    <value>Definisce il Pattern 1 mediante due lunghezze dei lati L1, L2
-e l'angolo θ tra di essi; L3 viene quindi
+    <value>Definisce il Pattern 1 mediante due lunghezze dei lati l1, l2
+e l'angolo θ tra di essi; l3 viene quindi
 calcolato. (L'altro pulsante di opzione definisce invece
 il pattern mediante tre lati.)</value>
   </data>
   <data name="radioButtonPhoto2Mode1.ToolTip" xml:space="preserve">
-    <value>Definisce il Pattern 2 mediante le tre lunghezze dei lati L1, L2 e
-L3; l'angolo θ viene quindi calcolato da esse. (L'altro
+    <value>Definisce il Pattern 2 mediante le tre lunghezze dei lati l1, l2 e
+l3; l'angolo θ viene quindi calcolato da esse. (L'altro
 pulsante di opzione usa invece due lati e l'angolo.)</value>
   </data>
   <data name="radioButtonPhoto2Mode2.ToolTip" xml:space="preserve">
-    <value>Definisce il Pattern 2 mediante due lunghezze dei lati L1, L2 e
-l'angolo θ tra di essi; L3 viene quindi calcolato.
+    <value>Definisce il Pattern 2 mediante due lunghezze dei lati l1, l2 e
+l'angolo θ tra di essi; l3 viene quindi calcolato.
 (L'altro pulsante di opzione usa invece tre lati.)</value>
   </data>
   <data name="radioButtonPhoto3Mode1.ToolTip" xml:space="preserve">
     <value>Definisce il triangolo del pattern di Photo 3 mediante le sue
-tre lunghezze dei lati L1, L2, L3; l'angolo
+tre lunghezze dei lati l1, l2, l3; l'angolo
 θ viene quindi calcolato automaticamente.</value>
   </data>
   <data name="radioButtonPhoto3Mode2.ToolTip" xml:space="preserve">
     <value>Definisce il pattern di Photo 3 mediante due lunghezze dei lati
-L1, L2 e l'angolo θ tra di essi; il
-terzo lato L3 viene quindi calcolato automaticamente.</value>
+l1, l2 e l'angolo θ tra di essi; il
+terzo lato l3 viene quindi calcolato automaticamente.</value>
   </data>
   <data name="textBoxAngleBetween12.ToolTip" xml:space="preserve">
     <value>Angolo (gradi) tra le impostazioni di inclinazione del
@@ -410,16 +410,16 @@ dalla tensione di accelerazione (sola lettura).</value>
 2, gradi) al quale è stata acquisita Photo 1.</value>
   </data>
   <data name="label11.ToolTip" xml:space="preserve">
-    <value>L3: lunghezza (mm sulla foto) del terzo
+    <value>l3: lunghezza (mm sulla foto) del terzo
 vettore del reticolo reciproco del Pattern 1, usata per
-definire il triangolo degli spot in modalità 'Three sides'.</value>
+definire il triangolo degli spot in modalità 'Tre lati'.</value>
   </data>
   <data name="label12.ToolTip" xml:space="preserve">
-    <value>L2: lunghezza (mm sulla foto) del secondo
+    <value>l2: lunghezza (mm sulla foto) del secondo
 vettore del reticolo reciproco del Pattern 1.</value>
   </data>
   <data name="label131.ToolTip" xml:space="preserve">
-    <value>Tolleranza di ricerca per L1 del Pattern 1, come
+    <value>Tolleranza di ricerca per l1 del Pattern 1, come
 percentuale della sua lunghezza (0-50%, predefinito 5).</value>
   </data>
   <data name="label14.ToolTip" xml:space="preserve">
@@ -427,11 +427,11 @@ percentuale della sua lunghezza (0-50%, predefinito 5).</value>
 1, gradi) al quale è stata acquisita Photo 1.</value>
   </data>
   <data name="label20.ToolTip" xml:space="preserve">
-    <value>L1: lunghezza (mm sulla foto) del primo
+    <value>l1: lunghezza (mm sulla foto) del primo
 vettore del reticolo reciproco del Pattern 1.</value>
   </data>
   <data name="label22.ToolTip" xml:space="preserve">
-    <value>Percentuale: unità della tolleranza di ricerca su L1
+    <value>Percentuale: unità della tolleranza di ricerca su l1
 del Pattern 2 (0-50%, predefinito 5).</value>
   </data>
   <data name="label23.ToolTip" xml:space="preserve">
@@ -439,50 +439,50 @@ del Pattern 2 (0-50%, predefinito 5).</value>
 θ del Pattern 2 (0-30, predefinito 3).</value>
   </data>
   <data name="label24.ToolTip" xml:space="preserve">
-    <value>Percentuale: unità della tolleranza di ricerca su L2
+    <value>Percentuale: unità della tolleranza di ricerca su l2
 del Pattern 2 (0-50%, predefinito 5).</value>
   </data>
   <data name="label26.ToolTip" xml:space="preserve">
-    <value>Percentuale: unità della tolleranza di ricerca su L3 del Pattern
+    <value>Percentuale: unità della tolleranza di ricerca su l3 del Pattern
 2 (0-50%, predefinito 5; usata in modalità 'Tre lati').</value>
   </data>
   <data name="label27.ToolTip" xml:space="preserve">
-    <value>L1: lunghezza (mm sulla foto) del primo
+    <value>l1: lunghezza (mm sulla foto) del primo
 vettore del reticolo reciproco del Pattern 2.</value>
   </data>
   <data name="label28.ToolTip" xml:space="preserve">
-    <value>L2: lunghezza (mm sulla foto) del secondo
+    <value>l2: lunghezza (mm sulla foto) del secondo
 vettore del reticolo reciproco del Pattern 2.</value>
   </data>
   <data name="label29.ToolTip" xml:space="preserve">
     <value>Angolo θ (gradi) tra i vettori reciproci
-L1 e L2 del Pattern 2.</value>
+l1 e l2 del Pattern 2.</value>
   </data>
   <data name="label30.ToolTip" xml:space="preserve">
-    <value>L3: lunghezza (mm sulla foto) del
+    <value>l3: lunghezza (mm sulla foto) del
 terzo vettore del reticolo reciproco del
 Pattern 2, usato nella modalità 'Tre lati'.</value>
   </data>
   <data name="label31.ToolTip" xml:space="preserve">
-    <value>Gradi: unità dell'angolo θ tra L1 e L2 del Pattern 2.</value>
+    <value>Gradi: unità dell'angolo θ tra l1 e l2 del Pattern 2.</value>
   </data>
   <data name="label4.ToolTip" xml:space="preserve">
-    <value>Tolleranza di ricerca per L2 del Pattern 1, come
+    <value>Tolleranza di ricerca per l2 del Pattern 1, come
 percentuale della sua lunghezza (0-50%, predefinito 5).</value>
   </data>
   <data name="label47.ToolTip" xml:space="preserve">
-    <value>Lunghezza misurata L1 del primo vettore di diffrazione
+    <value>Lunghezza misurata l1 del primo vettore di diffrazione
 della Photo 3, in mm sul supporto di registrazione.</value>
   </data>
   <data name="label52.ToolTip" xml:space="preserve">
-    <value>Lunghezza misurata L2 del secondo vettore di
+    <value>Lunghezza misurata l2 del secondo vettore di
 diffrazione della Photo 3, in mm sul supporto di registrazione.</value>
   </data>
   <data name="label55.ToolTip" xml:space="preserve">
-    <value>Angolo θ (gradi) tra i vettori L1 e L2 della Photo 3.</value>
+    <value>Angolo θ (gradi) tra i vettori l1 e l2 della Photo 3.</value>
   </data>
   <data name="label56.ToolTip" xml:space="preserve">
-    <value>Lunghezza L3 del terzo lato del triangolo
+    <value>Lunghezza l3 del terzo lato del triangolo
 della Foto 3, in mm (usata nella modalità 'Tre lati').</value>
   </data>
   <data name="label6.ToolTip" xml:space="preserve">
@@ -490,7 +490,7 @@ della Foto 3, in mm (usata nella modalità 'Tre lati').</value>
 (Tilt 1, gradi) al quale è stata acquisita la Photo 2.</value>
   </data>
   <data name="label69.ToolTip" xml:space="preserve">
-    <value>Tolleranza di ricerca più/meno applicata a L1
+    <value>Tolleranza di ricerca più/meno applicata a l1
 del Pattern 1 (percentuale della sua lunghezza).</value>
   </data>
   <data name="label7.ToolTip" xml:space="preserve">
@@ -498,11 +498,11 @@ del Pattern 1 (percentuale della sua lunghezza).</value>
 (Tilt 2, gradi) al quale è stata acquisita la Photo 2.</value>
   </data>
   <data name="label70.ToolTip" xml:space="preserve">
-    <value>Tolleranza di ricerca più/meno applicata a L2
+    <value>Tolleranza di ricerca più/meno applicata a l2
 del Pattern 1 (percentuale della sua lunghezza).</value>
   </data>
   <data name="label71.ToolTip" xml:space="preserve">
-    <value>Tolleranza di ricerca più/meno applicata a L3 del Pattern 1
+    <value>Tolleranza di ricerca più/meno applicata a l3 del Pattern 1
 (percentuale della sua lunghezza; usata nella modalità 'Tre lati').</value>
   </data>
   <data name="label75.ToolTip" xml:space="preserve">
@@ -511,15 +511,15 @@ all'angolo θ del Pattern 1 (gradi;
 usata nella modalità 'Due lati e un angolo').</value>
   </data>
   <data name="label76.ToolTip" xml:space="preserve">
-    <value>Tolleranza di ricerca più/meno applicata a L1
+    <value>Tolleranza di ricerca più/meno applicata a l1
 del Pattern 2 (percentuale della sua lunghezza).</value>
   </data>
   <data name="label77.ToolTip" xml:space="preserve">
-    <value>Tolleranza di ricerca più/meno applicata a L2
+    <value>Tolleranza di ricerca più/meno applicata a l2
 del Pattern 2 (percentuale della sua lunghezza).</value>
   </data>
   <data name="label78.ToolTip" xml:space="preserve">
-    <value>Tolleranza di ricerca più/meno applicata a L3 del Pattern 2
+    <value>Tolleranza di ricerca più/meno applicata a l3 del Pattern 2
 (percentuale della sua lunghezza; usata nella modalità 'Tre lati').</value>
   </data>
   <data name="label79.ToolTip" xml:space="preserve">
@@ -529,17 +529,17 @@ usata nella modalità 'Due lati e un angolo').</value>
   </data>
   <data name="labelPhoto1Mode1_1.ToolTip" xml:space="preserve">
     <value>Angolo θ (gradi) tra i vettori reciproci
-L1 e L2 del Pattern 1.</value>
+l1 e l2 del Pattern 1.</value>
   </data>
   <data name="labelPhoto1Mode1_3.ToolTip" xml:space="preserve">
-    <value>Gradi: unità dell'angolo θ tra L1 e L2 del Pattern 1.</value>
+    <value>Gradi: unità dell'angolo θ tra l1 e l2 del Pattern 1.</value>
   </data>
   <data name="labelPhoto1Mode1_4.ToolTip" xml:space="preserve">
     <value>Gradi: unità della tolleranza di ricerca angolare
 per θ del Pattern 1 (0-30, predefinito 3).</value>
   </data>
   <data name="labelPhoto1Mode2_6.ToolTip" xml:space="preserve">
-    <value>Tolleranza di ricerca per L3 del Pattern 1,
+    <value>Tolleranza di ricerca per l3 del Pattern 1,
 come percentuale della sua lunghezza (0-50%,
 predefinito 5; usata nella modalità 'Tre lati').</value>
   </data>

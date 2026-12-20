@@ -66,7 +66,7 @@
     <value>원자 정보 (모든 좌표는 Å 단위)</value>
   </data>
   <data name="label2.Text" xml:space="preserve">
-    <value>범위</value>
+    <value>범위 (±)</value>
   </data>
   <data name="label4.Text" xml:space="preserve">
     <value>범위 설정 대상</value>
@@ -492,7 +492,7 @@
 기준으로 다음과 같이 정의됩니다</value>
   </data>
   <data name="checkBoxUnitCell.ToolTip" xml:space="preserve">
-    <value>단위 격자의 모서리를 3D 구조에 겹쳐 표시합니다.</value>
+    <value>단위 격자(모서리, 면, 부분 격자)의 표시/숨김을 전환합니다.</value>
   </data>
   <data name="radioButtonCellPlaneColorAll.ToolTip" xml:space="preserve">
     <value>모든 단위 격자 면의 색을 설정</value>
@@ -511,7 +511,7 @@
 ('각 면' 선택 시 사용).</value>
   </data>
   <data name="colorControlCellPlaneA.ToolTip1" xml:space="preserve">
-    <value>a축에 수직인 단위 격자 면의 색('Each plane'
+    <value>a축에 수직인 단위 격자 면의 색('각 면'
 선택 시 사용).</value>
   </data>
   <data name="colorControlCellPlaneB.ToolTip" xml:space="preserve">
@@ -519,7 +519,7 @@
 ('각 면' 선택 시 사용).</value>
   </data>
   <data name="colorControlCellPlaneB.ToolTip1" xml:space="preserve">
-    <value>b축에 수직인 단위 격자 면의 색('Each plane'
+    <value>b축에 수직인 단위 격자 면의 색('각 면'
 선택 시 사용).</value>
   </data>
   <data name="colorControlCellPlaneC.ToolTip" xml:space="preserve">
@@ -527,7 +527,7 @@
 ('각 면' 선택 시 사용).</value>
   </data>
   <data name="colorControlCellPlaneC.ToolTip1" xml:space="preserve">
-    <value>c축에 수직인 단위 격자 면의 색('Each plane'
+    <value>c축에 수직인 단위 격자 면의 색('각 면'
 선택 시 사용).</value>
   </data>
   <data name="numericBoxCellPlaneAlpha.ToolTip" xml:space="preserve">
@@ -553,7 +553,7 @@
 ('각 모서리' 선택 시 사용).</value>
   </data>
   <data name="colorControlCellEdgeA.ToolTip1" xml:space="preserve">
-    <value>a축 방향 단위 격자 모서리의 색('Each edge'
+    <value>a축 방향 단위 격자 모서리의 색('각 모서리'
 선택 시 사용).</value>
   </data>
   <data name="colorControlCellEdgeB.ToolTip" xml:space="preserve">
@@ -561,7 +561,7 @@
 ('각 모서리' 선택 시 사용).</value>
   </data>
   <data name="colorControlCellEdgeB.ToolTip1" xml:space="preserve">
-    <value>b축 방향 단위 격자 모서리의 색('Each edge'
+    <value>b축 방향 단위 격자 모서리의 색('각 모서리'
 선택 시 사용).</value>
   </data>
   <data name="colorControlCellEdgeC.ToolTip" xml:space="preserve">
@@ -569,7 +569,7 @@
 ('각 모서리' 선택 시 사용).</value>
   </data>
   <data name="colorControlCellEdgeC.ToolTip1" xml:space="preserve">
-    <value>c축 방향 단위 격자 모서리의 색('Each edge'
+    <value>c축 방향 단위 격자 모서리의 색('각 모서리'
 선택 시 사용).</value>
   </data>
   <data name="trackBarCellEdgeWidth.ToolTip" xml:space="preserve">
@@ -845,7 +845,7 @@
 표시/숨김을 전환합니다.</value>
   </data>
   <data name="toolStripButtonUnitCell.ToolTipText" xml:space="preserve">
-    <value>단위 격자의 프레임과 면의 표시/숨김을 전환합니다.</value>
+    <value>단위 격자(모서리, 면, 부분 격자)의 표시/숨김을 전환합니다.</value>
   </data>
   <data name="checkBoxShowSymmetryElements.ToolTip" xml:space="preserve">
     <value>결정의 대칭 요소 (회전축, 거울면/미끄럼면,

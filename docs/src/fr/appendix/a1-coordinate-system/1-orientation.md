@@ -27,8 +27,8 @@ La plupart des opérations dans ReciPro ne concernent que des *directions* (expr
 L'orientation initiale (au premier lancement ou après **Réinit. la rotation**) est définie comme suit :
 
 1. L'axe <span class="rp-blue">$c$</span> est aligné sur l'axe <span class="rp-blue">$Z$</span>.
-2. L'axe <span class="rp-green">$b$</span> se trouve dans le plan <span class="rp-green">$Y$</span><span class="rp-blue">$Z$</span>, proche de l'axe <span class="rp-green">$Y$</span>.
-3. L'axe <span class="rp-red">$a$</span> est alors fixé par les axes <span class="rp-green">$b$</span> et <span class="rp-blue">$c$</span> (règle de la main droite).
+2. L'axe <span class="rp-green">$b$</span> se trouve dans le plan <span class="rp-green">$Y$</span><span class="rp-blue">$Z$</span>, avec une composante positive suivant l'axe <span class="rp-green">$Y$</span>.
+3. L'axe <span class="rp-red">$a$</span> forme les angles $\gamma$ et $\beta$ avec les axes <span class="rp-green">$b$</span> et <span class="rp-blue">$c$</span>, respectivement, et complète le trièdre direct.
 
 ![Orientation initiale : les axes a / b / c du cristal par rapport à X / Y / Z, avec le faisceau incident le long de −Z](../../../assets/references/Coordinates2.png){width=300px}
 
@@ -41,9 +41,9 @@ De manière équivalente :
 
 ## Angles d'Euler
 
-L'orientation du cristal est exprimée à l'aide de trois angles d'Euler <span class="rp-olive">$\Phi$</span>, <span class="rp-cyan">$\theta$</span>, <span class="rp-magenta">$\Psi$</span>, appliqués dans l'ordre <span class="rp-blue">$Z$</span>–<span class="rp-red">$X$</span>–<span class="rp-blue">$Z$</span> (<span class="rp-magenta">$\Psi$</span>, puis <span class="rp-cyan">$\theta$</span>, puis <span class="rp-olive">$\Phi$</span>). Lorsque les trois angles sont nuls, les axes de rotation correspondants sont :
+L'orientation du cristal est exprimée à l'aide de trois angles d'Euler <span class="rp-olive">$\Phi$</span>, <span class="rp-cyan">$\theta$</span>, <span class="rp-magenta">$\Psi$</span>. Autour des axes fixes, les rotations s'appliquent dans l'ordre <span class="rp-blue">$Z$</span>–<span class="rp-red">$X$</span>–<span class="rp-blue">$Z$</span> (<span class="rp-magenta">$\Psi$</span>, puis <span class="rp-cyan">$\theta$</span>, puis <span class="rp-olive">$\Phi$</span>). Lorsque les trois angles sont nuls, les axes de rotation correspondants sont :
 
-| Angle | Axe (lorsque tous les angles = 0) | Rang |
+| Angle | Axe (lorsque tous les angles = 0) | Hiérarchie des axes de rotation |
 |-------|----------------------------|------|
 | <span class="rp-olive">$\Phi$</span> | <span class="rp-blue">$Z$</span> | 1er (le plus élevé) |
 | <span class="rp-cyan">$\theta$</span> | <span class="rp-red">$X$</span> | 2e (intermédiaire) |

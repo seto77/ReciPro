@@ -24,11 +24,15 @@ $$\gamma = \frac{m}{m_0} = 1 + \frac{e_0 E}{m_0 c^2}, \qquad \beta = \frac{v}{c}
 
 ## 탄성 산란에 대한 결정 퍼텐셜
 
-탄성 산란에 대한 결정 퍼텐셜의 푸리에 계수는, 위치 $\mathbf r_k$에 있는 원자 $k$에 대해 합산하여
+부록 A2의 위상 규약을 따른다. 아래 식에서 행 $\mathbf g$와 열 $\mathbf h$에 대해 $\mathbf g-\mathbf h$를 쓴다. 실제 구현에서는 순서를 바꾼 차이 $\mathbf h-\mathbf g$를 넘기고 지수에 양의 부호를 쓴다. 위치 $\mathbf r_k$에 있는 원자 $k$의 점유율을 $o_k$라 하면 탄성 산란에 대한 결정 퍼텐셜의 푸리에 계수는 다음과 같다.
 
-$$U_{\mathbf g}^{C} = \gamma\,\frac{1}{\pi\Omega}\sum_k f_k(\mathbf g)\,\exp\!\left[2\pi i\,\mathbf g\cdot\mathbf r_k\right]T_k(\mathbf g, M_k)$$
+$$U_{\mathbf g}^{C} = \gamma\,\frac{1}{\pi\Omega}\sum_k o_k f_k(\mathbf g)\,\exp\!\left[-2\pi i\,\mathbf g\cdot\mathbf r_k\right]T_k(\mathbf g, M_k)$$
 
-로 주어진다. 여기서 **원자 산란 인자**는 가우스 매개변수화 $(a_i, b_i)$를 사용하며,
+중성 원자의 **원자 산란 인자**에는 기본적으로 Kirkland 모델을 사용한다. $q_K=|\mathbf g|=2s$로 놓고 원소별 계수 $a_i,b_i,c_i,d_i$를 쓰면 다음과 같다.
+
+$$f_k(\mathbf g)=\sum_{i=1}^{3}\left[\frac{a_i}{q_K^2+b_i}+c_i\exp(-d_i q_K^2)\right]$$
+
+Kirkland 계수에 $q_K$를 Å⁻¹ 단위로 넣으면 $f_k$는 Å 단위로 나온다. ReciPro는 길이를 nm로 환산해 계산한다. 가우스 함수 5개를 쓰는 Peng 근사식(이온에서는 유한한 부분)은 다음과 같다.
 
 $$f_k(\mathbf g) = \sum_i a_i\exp\!\left[-b_i\,\frac{|\mathbf g|^2}{4}\right]$$
 
@@ -57,7 +61,7 @@ $$\begin{pmatrix} g_x\\ g_y\\ g_z\end{pmatrix} = \begin{pmatrix} a_x^{*} & b_x^{
 
 열 확산 산란 (TDS)을 설명하는 허수 (흡수) 퍼텐셜은
 
-$$U'_{g,h} = \gamma\,\frac{1}{\pi\Omega}\sum_k f'_k(\mathbf g,\mathbf h)\,\exp\!\left[2\pi i(\mathbf g-\mathbf h)\cdot\mathbf r_k\right]T_k(\mathbf g-\mathbf h, M_k)$$
+$$U'_{g,h} = \gamma\,\frac{1}{\pi\Omega}\sum_k o_k f'_k(\mathbf g,\mathbf h)\,\exp\!\left[-2\pi i(\mathbf g-\mathbf h)\cdot\mathbf r_k\right]T_k(\mathbf g-\mathbf h, M_k)$$
 
 이고, **흡수 산란 인자**는 탄성 산란 인자 $f_e$를 Ewald 구면 위에서 합성곱하는 적분
 
@@ -71,7 +75,7 @@ $$f'_k(\mathbf g,\mathbf h) = \frac{\gamma\,k_{vac}}{2}\oint_{|\mathbf K|=k_{vac
 
     $$f'_k\,T_k = \frac{\gamma\,k_{vac}}{2}\oint_{|\mathbf K|=k_{vac}} f_{e,k}\!\left(\tfrac{|\mathbf q_-|}{2}\right) f_{e,k}\!\left(\tfrac{|\mathbf q_+|}{2}\right)\left[e^{-W_k(\mathbf G)}-e^{-W_k(\mathbf q_-)-W_k(\mathbf q_+)}\right]\mathrm d\Omega,\qquad \mathbf q_\mp=\mathbf K-\mathbf k_{vac}\mp\frac{\mathbf G}{2},\qquad W_k(\mathbf q)=2\pi^2\,\mathbf q^{t}\mathbf U_k\,\mathbf q$$
 
-    이다. 값은 $\mathbf G$뿐 아니라 입사 방향에도 의존한다. PED에서는 입사 방향마다 계산하며, 평균한 반사에 표시되는 $U'_g$는 세차 축에서의 값이다. CBED에서는 원판 안에서 입사 방향이 바뀌므로, 원판 중심의 내부 입사 방향 주위에 8 mrad 간격의 노드를 두어 값을 구하고 각 방향으로 쌍선형 보간한다 (20 keV와 200 keV, 반각 30 mrad까지의 시험에서 반사 세기의 상대 RMS 차이는 방향마다 계산한 값에 대해 0.001 % 미만). 원판 중심에서 60°를 넘는 방향과, 노드 표가 1 GiB를 넘을 때의 모든 방향은 그 방향에서 직접 계산한다. CBED의 **반사점 세부정보**의 $U'_g$는 원판 중심의 값이다. CBED의 dressed tail 빔 선택은 이전의 흡수를 그대로 쓴다. STEM에서는 프로브 중심의 내부 입사 방향 주위의 같은 노드로부터 수렴 빔의 각 방향의 전파에 쓰는 흡수를 구한다 (석영 [123], 20 keV, 반각 15 mrad의 시험에서 이미지는 방향마다 계산한 값과 0.0001 % 미만의 차이). 환형 TDS 신호의 검출기 커널과 EDX 이온화 커널은 이전 형태를 그대로 쓰지만, 전파의 변화는 두 이미지 모두에 나타난다. **옵션 ▸ 흡수에 원자 변위 텐서를 그대로 사용**을 끄면 v.4.954 이전 (CBED와 STEM은 v.4.955 이전)의 흡수와 같이 $\mathbf G$ 방향의 스칼라 $M_k$를 적분 전체에 사용한다. 그 형태는 열적으로 변위한 퍼텐셜의 분산이 아니므로, 비등방성이 강한 원자에서는 흡수 행렬에 물리적이지 않은 음의 고윳값이 나타날 수 있다. 이 설정은 다른 계산(EBSD, ALCHEMI, 키쿠치 선, STEM의 검출기 및 이온화 커널)과 운동학적 **반사점 세부정보**의 $U'_g$에는 작용하지 않는다. Spot ID의 동역학적 정밀화는 CBED 계산을 사용하므로 이 설정을 따른다. 모든 사이트의 변위 파라미터가 등방성인 결정에서는 두 경우의 값이 같다.
+    이다. 값은 $\mathbf G$뿐 아니라 입사 방향에도 의존한다. PED에서는 입사 방향마다 계산하며, 평균한 반사에 표시되는 $U'_g$는 세차 축에서의 값이다. CBED에서는 원판 안에서 입사 방향이 바뀌므로, 원판 중심의 내부 입사 방향 주위에 8 mrad 간격의 노드를 두어 값을 구하고 각 방향으로 쌍선형 보간한다 (20 keV와 200 keV, 반각 30 mrad까지의 시험에서 반사 세기의 상대 RMS 차이는 방향마다 계산한 값에 대해 0.001 % 미만). 원판 중심에서 60°를 넘는 방향과, 노드 표가 1 GiB를 넘을 때의 모든 방향은 그 방향에서 직접 계산한다. CBED의 **반사점 세부정보**의 $U'_g$는 원판 중심의 값이다. CBED의 dressed tail 빔 선택은 이전의 흡수를 그대로 쓴다. STEM에서는 프로브 중심의 내부 입사 방향 주위의 같은 노드로부터 수렴 빔의 각 방향의 전파에 쓰는 흡수를 구한다 (석영 [123], 20 keV, 반각 15 mrad의 시험에서 이미지는 방향마다 계산한 값과 0.0001 % 미만의 차이). 환형 TDS 신호의 검출기 커널과 EDX 이온화 커널은 이전 형태를 그대로 쓰지만, 전파의 변화는 두 이미지 모두에 나타난다. **옵션 ▸ 흡수에 원자 변위 텐서를 그대로 사용**을 끄면 v.4.954 이전 (CBED와 STEM은 v.4.955 이전)의 흡수와 같이 $\mathbf G$ 방향의 스칼라 $M_k$를 적분 전체에 사용한다. 그 형태는 열적으로 변위한 퍼텐셜의 분산이 아니므로, 비등방성이 강한 원자에서는 흡수 행렬에 물리적이지 않은 음의 고윳값이 나타날 수 있다. 이 설정은 다른 계산(EBSD, ALCHEMI, 기쿠치 선, STEM의 검출기 및 이온화 커널)과 운동학적 **반사점 세부정보**의 $U'_g$에는 작용하지 않는다. Spot ID의 동역학적 정밀화는 CBED 계산을 사용하므로 이 설정을 따른다. 모든 사이트의 변위 파라미터가 등방성인 결정에서는 두 경우의 값이 같다.
 
 피적분 함수의 $f_{e,k}$는 두 출처로 구성한다. **$Z = 1\text{–}86$의 중성 원자**에서는 $0 \le s \le 6$ Å⁻¹ 구간에 **Temari** dataset-factors v2.0.0([DOI 10.5281/zenodo.22820415](https://doi.org/10.5281/zenodo.22820415). [산란 인자 페이지](../a2-beam-interaction/scattering-factor.md) 참조)의 제일원리 $f_e$를, $s = 6$ Å⁻¹ 너머에서는 **Mott–Bethe 관계식**을 Waasmaier–Kirfel X선 인자 $f_0(s)$로 직접 계산한 값을 쓴다. **6 Å⁻¹ 너머는 Temari의 계산값이 아니다.** 두 부분은 $s = 6$ Å⁻¹에서 값을 맞추지 않고 잇는다(그곳의 불연속은 Si·Fe·Au에서 0.005–0.041 %). dataset-factors v2.0.0이 수록하지 않은 **이온 엔트리**와 $Z = 87\text{–}98$에서는 낮은 $s$ 쪽에 **Peng 5-가우스 근사**를 쓰고, $1.5$ 와 $2.5$ Å⁻¹ 사이에서 같은 Mott–Bethe 꼬리로 매끄럽게 보간한다. 동역학적 계산에서 이온 엔트리가 쓰이는 것은 메인 창의 **옵션 ▸ 이온 산란 인자 사용**을 켰을 때뿐이다. 기본값에서는 이온을 할당한 원자도 동역학적 계산에서는 중성 원자로 취급하므로, $Z = 1\text{–}86$에서는 위의 Temari $f_e$를 쓴다. 애초에 꼬리가 필요한 것은 가우스 합이 $s \gtrsim 2$ Å⁻¹를 넘으면 실제 산란 인자보다 훨씬 빨리 감소하며(가우스 꼬리는 지수적으로 소멸하지만 실제 $f_e$는 $1/s^2$ 꼬리를 가짐), $s$가 $k_{vac}$ 수준(200 kV에서 약 40 Å⁻¹)에 이르는 후방 산란에서는 여러 자릿수의 과소평가가 되기 때문이다. 구현 세부 사항 두 가지: $f_0(s)$는 $[0, Z]$로 클램프하며(일부 적합 형식은 적합 범위 밖에서 발산), 이온 엔트리에서도 중성 원자의 $f_0$를 사용한다(높은 $s$에서는 전자 구름이 아니라 핵전하만 보이기 때문).
 
@@ -79,7 +83,7 @@ $$f'_k(\mathbf g,\mathbf h) = \frac{\gamma\,k_{vac}}{2}\oint_{|\mathbf K|=k_{vac
     $s = 6$ Å⁻¹ 너머의 부분은 $f'(0)$의 1.5–4.7 %를 차지한다(80–300 kV, $B = 0.3\text{–}1.0$ Å², Si·Fe·Au, $|\mathbf g|/2 \le 25$ nm⁻¹. 20 kV에서는 1.3–3.7 %). 꼬리 모형을 바꿔도 $f'$의 변화는 $f'(0)$의 0.04–0.43 %에 그친다. 6 Å⁻¹ 이하를, 1.5–2.5 Å⁻¹에서 Mott–Bethe 꼬리로 매끄럽게 보간한 Peng 근사에서 Temari로 바꾼 효과는 $f'$에서는 $f'(0)$의 0.06–0.27 %, 시뮬레이션 관측량(CBED·STEM·HRTEM)에서는 최대 0.45 %이다(상대 L2 노름. Si·Au·석영·흑연·Fe₃O₄, 80–300 kV, $B = 0.3\text{–}1.0$ Å², STEM과 HRTEM은 두께 10 nm와 20 nm, CBED는 20–100 nm). Temari 표는 계산값이며 인증된 오차 상한을 주장하지 않는다(`certification_status = not_certified`).
 
 !!! note
-    $f_e$가 순수한 가우스 합인 경우 이 적분에는 이중 가우스 합 형태의 닫힌 해가 존재하며, 이전 버전의 ReciPro는 그것을 흡수 산란 인자로 사용했다. 높은 $s$ 꼬리를 가진 $f_e$에는 닫힌 형태가 존재하지 않으므로 수치 구적법으로 대체했고, 꼬리를 비활성화한 조건에서 닫힌 형태와 일치함을 검증했다.
+    $f_e$가 가우스 함수의 합으로만 주어지면 이 적분은 가우스 함수의 이중 합으로 나타내는 해석해를 갖는다. 이전 버전의 ReciPro는 이 해를 흡수 산란 인자로 사용했다. 높은 $s$ 영역의 꼬리를 포함하는 현재의 $f_e$에는 기존 가우스 식을 적용할 수 없어 수치 적분을 사용한다. 순수한 가우스 합의 경우 해석해와 비교해 수치 적분을 검증했다.
 
 계수 $U^{C}$와 $U'$는 [부록 A3](index.md)의 구조 행렬 $\mathbf A$의 원소이다.
 
@@ -103,11 +107,9 @@ $$T_{\mathbf g} = e^{-2\pi i(\mathbf k_{vac}\cdot\mathbf n)\,t}\; e^{\pi i P_g t
 - $\alpha^{(j)}$ : 각 블로흐파의 가중 (여기) 계수로, 입사면의 경계 조건에 의해 결정된다.
 - $t$ : 시료 두께.
 
-빔 $\mathbf g$의 회절 강도는 그러면
+따라서 빔 $\mathbf g$의 회절 강도는 다음과 같다.
 
 $$I_{\mathbf g} = \left|T_{\mathbf g}\right|^2$$
-
-이다.
 
 ---
 
@@ -159,7 +161,7 @@ $$R_{\mathbf g}=|\mathbf g|\,Q_{\mathbf g}^{\,2}$$
 
 이며, $R_{\mathbf g}$가 더 작은 빔이 먼저 포함된다. 이는 짧은 역격자 벡터를 가지면서 동시에 에발트 구에 가까운 빔을 선호한다.
 
-순위는 제한된 후보에만 적용된다. 후보는 에발트 구에 가까운지의 조건을 통과한 반사를 원점에서 바깥쪽으로 모은 것으로, 많아도 약 $8N$개이다. $N$개의 빔에는 입사빔이 포함되며, 목록 끝의 등가 빔은 함께 취하므로 $N$을 넘을 수 있다. $N$을 늘리면 후보 수의 상한은 커지지만 가까움의 조건은 완화되지 않으므로, 서로 다른 $N$을 비교해도 이 조건의 영향은 드러나지 않는다. 같은 결정이라도 다른 격자로 기술하면(예: F 격자를 P1로) 이 조건과 탐색이 모두 달라져 기저가 바뀔 수 있다. STEM은 다른 규칙을 사용한다. [9.2. STEM 시뮬레이션](../../9-hrtem-stem-simulator/2-stem-simulation.md)을 참조하라.
+순위는 제한된 후보에만 적용된다. 후보는 에발트 구에 가까운지의 조건을 통과한 반사를 원점에서 바깥쪽으로 모은 것으로, 많아도 약 $8N$개이다. $N$개의 빔에는 입사빔이 포함되며, 기본적으로 선택 경계에서 점수 차이가 허용 오차 이내인 빔은 모두 포함하므로 $N$을 넘을 수 있다. $N$을 늘리면 후보 수의 상한은 커지지만 가까움의 조건은 완화되지 않으므로, 서로 다른 $N$을 비교해도 이 조건의 영향은 드러나지 않는다. 같은 결정이라도 다른 격자로 기술하면(예: F 격자를 P1로) 이 조건과 탐색이 모두 달라져 기저가 바뀔 수 있다. STEM은 다른 규칙을 사용한다. [9.2. STEM 시뮬레이션](../../9-hrtem-stem-simulator/2-stem-simulation.md)을 참조하라.
 
 실제 계산에서는, 블로흐파의 지정 개수를 증가시킬 때 강도나 이미지가 얼마나 변하는지 점검하는 것이 중요하다. 강한 정대축 조건과 HOLZ 선의 세부가 있는 CBED 패턴은 수백 개의 빔을 필요로 할 수 있는 반면, 정대축에서 벗어난 조건은 더 적은 빔으로 수렴할 수 있다.
 
@@ -184,13 +186,13 @@ $$R_{\mathbf g}=|\mathbf g|\,Q_{\mathbf g}^{\,2}$$
 
 $$\Delta I_N=\frac{|I_N-I_{N-\Delta N}|}{I_N}$$
 
-STEM의 경우, 이를 검출기 각도 설정과 함께 점검하라. CBED의 경우, 디스크 내부와 HOLZ 선을 살펴보라. EBSD의 경우, master pattern에서 키쿠치 밴드 폭과 배경을 추가로 비교하라. 이는 수치적 수렴을 시뮬레이션 결과에서 보이는 물리적 특징과 연결한다.
+STEM의 경우, 이를 검출기 각도 설정과 함께 점검하라. CBED의 경우, 디스크 내부와 HOLZ 선을 살펴보라. EBSD의 경우, master pattern에서 기쿠치 밴드 폭과 배경을 추가로 비교하라. 이는 수치적 수렴을 시뮬레이션 결과에서 보이는 물리적 특징과 연결한다.
 
 ---
 
 ## 같이 보기
 
 - [부록 A3. 블로흐파 방법에 의한 동역학적 회절](index.md)
-- [7.2. SAED simulation](../../7-diffraction-simulator/1-saed-simulation.md)
-- [7.4. CBED simulation](../../7-diffraction-simulator/3-cbed-simulation.md)
+- [7.1. SAED 시뮬레이션](../../7-diffraction-simulator/1-saed-simulation.md)
+- [7.3. CBED 시뮬레이션](../../7-diffraction-simulator/3-cbed-simulation.md)
 - [7. 회절 시뮬레이터](../../7-diffraction-simulator/index.md)

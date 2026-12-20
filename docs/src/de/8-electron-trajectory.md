@@ -31,7 +31,7 @@ Die Bedienelemente am oberen Fensterrand legen den Lauf fest:
 - **Trajektorien simulieren** : startet den Monte-Carlo-Lauf. Die Statusleiste am unteren Rand meldet die verstrichene Zeit für die Trajektorienberechnung, das Zeichnen der Diagramme und das 3-D-Rendering getrennt.
 - **Number of trajectories** (100–1.000.000, Standard 100.000) : wie viele einfallende Elektronen verfolgt werden. Mehr Elektronen verringern das statistische Rauschen aller unten beschriebenen Verteilungen; die Laufzeit wächst dabei linear.
 - **Probenkippung** (°, −90 bis 0, Standard 0) : Kippung der Probenoberfläche um die *X*-Achse. Für senkrechten Einfall bei 0 belassen; mit **−70°** lässt sich die Geometrie des [EBSD-Simulators](12-ebsd-simulation.md) nachbilden, bei der die starke Kippung die Rückstreuausbeute erhöht.
-- **Energie** (keV) / **Wellenlänge** / **Unit** : die Beschleunigungsspannung des einfallenden Strahls und die damit verknüpfte, relativistisch korrigierte Elektronenwellenlänge. Die Energie legt die kinetische Energie fest, die sowohl vom elastischen (NIST-Mott) als auch vom inelastischen (Bremsvermögen / IMFP) Modell verwendet wird.
+- **Energie** (keV) / **Wellenlänge** / **Unit** – kinetische Energie der einfallenden Elektronen und zugehörige relativistische Wellenlänge. Bei der Bahnverfolgung werden die Parameter der elastischen und inelastischen Streuung für die jeweils aktuelle Elektronenenergie bestimmt.
 
 Eine Änderung von **Probenkippung** oder **Energie** nach einem Lauf ändert das angezeigte Ergebnis nicht: Bis **Trajektorien simulieren** erneut gedrückt wird, verwendet jedes Neuzeichnen (3-D-Ansicht, Stereonetz, Histogramme) die Kippung und Energie, mit denen die Trajektorien berechnet wurden. <!-- 261105Cl 監査: FormTrajectory.cs calcTilt/calcEnergy (9890ced0) -->
 
@@ -41,12 +41,12 @@ Die Streumodelle selbst sind nicht wählbar: Die elastischen Wirkungsquerschnitt
 
 ### 3-D-Trajektorienansicht
 
-Trajektorien rückgestreuter Elektronen werden **rot** gezeichnet, die der in der Probe absorbierten Elektronen **blau**; entlang jedes Weges verblasst die Farbe in 16 Stufen zu Weiß/transparent, während das Elektron Energie verliert. Der Weg nach dem Austritt (siehe unten) wird als kurzes **orangefarbenes** Segment gezeichnet, dessen Länge proportional zur Austrittsenergie ist. Die konzentrischen Hilfskreise sind in nm (bzw. µm) beschriftet, und **+X**, **+Y**, **+Z (=beam)** kennzeichnen die Achsen.
+Trajektorien rückgestreuter Elektronen werden **rot** gezeichnet, **blau** die Bahnen, deren Verfolgung in der Probe bei einer Energie von 2 keV oder weniger endet. Entlang jedes Weges verblasst die Farbe in 16 Stufen zu Weiß/transparent, während das Elektron Energie verliert. Der Weg nach dem Austritt (siehe unten) wird als kurzes **orangefarbenes** Segment gezeichnet, dessen Länge proportional zur Austrittsenergie ist. Die konzentrischen Hilfskreise sind in nm (bzw. µm) beschriftet, und **+X**, **+Y**, **+Z (=beam)** kennzeichnen die Achsen.
 
 - **Von der Z-Achse (=Strahlrichtung)** / **Von der X-Achse (Rotationsachse)** / **Flächennormale** : richten die Ansicht auf die Standardrichtungen aus.
-- **Anzahl der zu zeichnenden Trajektorien** (1–100.000, Standard 500) : wie viele der berechneten Trajektorien dargestellt werden (alle 100.000 zu zeichnen wäre unübersichtlich und langsam). Genommen werden die ersten in Berechnungsreihenfolge; absorbierte Elektronen werden übersprungen, wenn sie nicht gezeichnet werden.
+- **Anzahl der zu zeichnenden Trajektorien** (1–100.000, Standard 500) : wie viele der berechneten Trajektorien dargestellt werden (alle 100.000 zu zeichnen wäre unübersichtlich und langsam). Die Auswahl folgt der Berechnungsreihenfolge. Sind die in der Probe endenden Bahnen ausgeblendet, werden nur rückgestreute Elektronen gezählt.
 - **Achsen zeichnen** / **Hilfskreise zeichnen** : die Achsenpfeile und der Entfernungsmaßstab.
-- **In der Probe absorbierte Trajektorien zeichnen** : auch die Elektronen einbeziehen, die nie austreten.
+- **In der Probe absorbierte Trajektorien zeichnen** : auch Bahnen anzeigen, deren Verfolgung endet, sobald die Elektronenenergie in der Probe auf 2 keV oder darunter sinkt.
 - **Pfad nach dem Austritt zeichnen** : den Weg eines rückgestreuten Elektrons auch nach dem Verlassen der Oberfläche weiterzeichnen.
 
 ---
@@ -55,12 +55,12 @@ Trajektorien rückgestreuter Elektronen werden **rot** gezeichnet, die der in de
 
 ![Statistik](../assets/cap-de-auto/FormTrajectory.panel2.groupBoxStatistics.png)
 
-Werte für die aktuelle Strahlenergie. Beim Wirkungsquerschnitt und beim Bremsvermögen ist das Modell, das den Wert geliefert hat, in Klammern angegeben.
+Wirkungsquerschnitt, mittlere freie Weglänge für elastische Streuung und Bremsvermögen beziehen sich auf die Einfallsenergie der letzten Berechnung. Rückstreukoeffizient und mittlere Austrittsenergie ergeben sich aus den Elektronenbahnen. Beim Wirkungsquerschnitt und beim Bremsvermögen ist das Modell, das den Wert geliefert hat, in Klammern angegeben.
 
 - **Streuquerschnitt (σ_E)** (nm²) — gesamter elastischer Wirkungsquerschnitt pro Atom.
 - **Elastische mittlere freie Weglänge (λ)** (nm) — mittlere Strecke zwischen elastischen Streuereignissen.
-- **Bremsvermögen (dE/ds)** (eV/nm, negativ) — Energieverlust pro Weglängeneinheit.
-- **Rückstreukoeffizient, η** (%) — der Anteil der einfallenden Elektronen, die die Probe wieder durch die Eintrittsfläche verlassen. Auf dieser Größe beruht der BSE-Bildkontrast.
+- **Bremsvermögen (dE/ds)** (eV/nm, negativ) — Änderung der Elektronenenergie pro Weglängeneinheit mit Vorzeichen.
+- **Rückstreukoeffizient, η** (%) — der Anteil der einfallenden Elektronen, die die Probe mit einer Energie über 2 keV durch die Eintrittsfläche verlassen. Auf dieser Größe beruht der BSE-Bildkontrast.
 - **Mittlere BSE-Energie** (keV) — mittlere Energie der rückgestreuten Elektronen im Moment ihres Austritts. Wird als „-“ angezeigt, wenn kein Elektron rückgestreut wird (die Histogramme sind dann leer). <!-- 261105Cl 監査: FormTrajectory.cs DrawStatistics (count == 0) -->
 
 ---
@@ -71,9 +71,9 @@ Werte für die aktuelle Strahlenergie. Beim Wirkungsquerschnitt und beim Bremsve
 
 Winkelverteilung der rückgestreuten Elektronen, dargestellt in einem Stereonetz, dessen Zentrum der Richtung der Oberflächennormalen entspricht.
 
-- **Häufigkeit** / **Mittlere Energie** / **Energie-Standardabweichung** : die farbkodierte Größe — wie viele Elektronen in die jeweilige Richtung austreten, ihre mittlere Energie oder die Streuung dieser Energie.
+- **Häufigkeit** / **Mittlere Energie** / **Energie-Standardabweichung** : die farbkodierte Größe — Anzahl der Elektronen je Richtungsklasse geteilt durch deren projizierte Fläche, mittlere Energie der Elektronen oder Standardabweichung ihrer Energie.
 - **Achsen zeichnen** : blendet die Richtungen +X / ±Y / ±Z ein.
-- **Min** / **Max**, **Resolution**, **Color** : die Grenzen der Farbskala, die Winkel-Klassenbreite des Histogramms und die Farbpalette.
+- **Min** / **Max**, **Resolution**, **Color** : die Grenzen der Farbskala, die Anzahl der radialen Unterteilungen der Projektion und die Farbpalette.
 
 ---
 
@@ -89,7 +89,7 @@ Histogramm der **Energie, die die rückgestreuten Elektronen beim Verlassen der 
 
 ### Maximale oberflächenparallele BSE-Distanz
 
-Histogramm der Strecke, die jedes rückgestreute Elektron vor dem Austritt **lateral** (parallel zur Oberfläche, nm) zurückgelegt hat. Sie entspricht der lateralen Ausdehnung des Wechselwirkungsvolumens und damit der intrinsischen Grenze der Ortsauflösung einer BSE- oder EBSD-Messung.
+Das Histogramm zeigt für jedes rückgestreute Elektron den größten **lateralen** Abstand (nm) vom Eintrittspunkt. Dazu wird die Bahn auf die Probenoberfläche projiziert. An der Verteilung lässt sich abschätzen, wie weit sich die rückgestreuten Elektronen seitlich ausbreiten und wie sich das auf die Ortsauflösung bei der BSE-Bildgebung und bei EBSD auswirkt.
 
 ### Maximale BSE-Eindringtiefe
 

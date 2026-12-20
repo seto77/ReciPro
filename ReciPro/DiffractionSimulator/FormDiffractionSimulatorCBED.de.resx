@@ -213,7 +213,7 @@ kehrt die Skala um, sodass dunkel stark ist.</value>
   </data>
   <data name="comboBoxScale.ToolTip" xml:space="preserve">
     <value>Wählen Sie die Farbskala, mit der die Scheibenintensität auf die
-Anzeigefarbe abgebildet wird (Gray, Cold-Warm, Spectrum oder Fire).</value>
+Anzeigefarbe abgebildet wird (Gray, Cold-warm, Spectrum oder Fire).</value>
   </data>
   <data name="trackBarGamma.ToolTip" xml:space="preserve">
     <value>Einen Gamma-Wert festlegen.
@@ -275,7 +275,7 @@ die Rechenzeit proportional zu dieser Zahl.</value>
 desto heller erscheint die äußere Scheibe.</value>
   </data>
   <data name="label11.ToolTip" xml:space="preserve">
-    <value>Eine Farbskala auswählen (Gray / Cold-Warm / Spectrum / Fire).</value>
+    <value>Eine Farbskala auswählen (Gray / Cold-warm / Spectrum / Fire).</value>
   </data>
   <data name="label3.ToolTip" xml:space="preserve">
     <value>Die Verlaufsrichtung auswählen

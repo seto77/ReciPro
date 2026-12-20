@@ -31,7 +31,7 @@ Os controles na parte superior da janela definem a execução:
 - **Simular trajetórias** : inicia a execução de Monte Carlo. A barra de status na parte inferior informa separadamente o tempo decorrido do cálculo das trajetórias, do desenho dos gráficos e da renderização 3D.
 - **Number of trajectories** (100–1 000 000, padrão 100 000) : quantos elétrons incidentes rastrear. Mais elétrons reduzem o ruído estatístico de todas as distribuições abaixo, com um tempo de execução que cresce linearmente.
 - **Inclinação da amostra** (°, −90 a 0, padrão 0) : inclinação da superfície da amostra em torno do eixo *X*. Deixe em 0 para incidência normal; use **−70°** para reproduzir a geometria do [simulador EBSD](12-ebsd-simulation.md), em que a grande inclinação aumenta o rendimento de retroespalhamento.
-- **Energia** (keV) / **Compr. de onda** / **Unit** : a tensão de aceleração do feixe incidente e o comprimento de onda do elétron, com correção relativística, vinculado a ela. A energia define a energia cinética usada tanto pelo modelo elástico (NIST Mott) quanto pelo inelástico (poder de freamento / IMFP).
+- **Energia** (keV) / **Compr. de onda** / **Unit** — energia cinética dos elétrons incidentes e comprimento de onda relativístico correspondente. Ao longo da trajetória, os parâmetros de espalhamento elástico e inelástico são avaliados para a energia do elétron naquele instante.
 
 Alterar **Inclinação da amostra** ou **Energia** depois de uma execução não altera o resultado exibido: até que **Simular trajetórias** seja pressionado novamente, cada redesenho (vista 3D, estereonete, histogramas) usa a inclinação e a energia com que as trajetórias foram calculadas. <!-- 261105Cl 監査: FormTrajectory.cs calcTilt/calcEnergy (9890ced0) -->
 
@@ -41,12 +41,12 @@ Os próprios modelos de espalhamento não podem ser escolhidos pelo usuário: as
 
 ### Vista 3D das trajetórias
 
-As trajetórias dos elétrons retroespalhados são desenhadas em **vermelho**, e as dos elétrons absorvidos na amostra em **azul**; ao longo de cada caminho, a cor esmaece em direção ao branco/transparente em 16 passos à medida que o elétron perde energia. O caminho após o escape (veja abaixo) é desenhado como um curto segmento **laranja** cujo comprimento é proporcional à energia de escape. Os círculos-guia concêntricos são rotulados em nm (ou µm), e **+X**, **+Y**, **+Z (=beam)** marcam os eixos.
+As trajetórias dos elétrons retroespalhados são desenhadas em **vermelho**, e as dos elétrons cujo rastreamento termina dentro da amostra com energia de 2 keV ou menos em **azul**; ao longo de cada caminho, a cor esmaece em direção ao branco/transparente em 16 passos à medida que o elétron perde energia. O caminho após o escape (veja abaixo) é desenhado como um curto segmento **laranja** cujo comprimento é proporcional à energia de escape. Os círculos-guia concêntricos são rotulados em nm (ou µm), e **+X**, **+Y**, **+Z (=beam)** marcam os eixos.
 
 - **Do eixo Z (=direção do feixe)** / **Do eixo X (eixo de rotação)** / **Da normal à superfície** : alinham a vista com as direções padrão.
-- **Número de trajetórias a desenhar** (1–100 000, padrão 500) : quantas das trajetórias calculadas renderizar (desenhar todas as 100 000 seria ilegível e lento). São tomadas as primeiras na ordem de cálculo, pulando os elétrons absorvidos quando estes não são desenhados.
+- **Número de trajetórias a desenhar** (1–100 000, padrão 500) : quantas das trajetórias calculadas renderizar (desenhar todas as 100 000 seria ilegível e lento). São tomadas as primeiras na ordem de cálculo, contando apenas os elétrons retroespalhados quando as trajetórias que terminam dentro da amostra estão ocultas.
 - **Desenhar eixos** / **Desenhar círculos-guia** : as setas dos eixos e a escala de distância.
-- **Desenhar trajetórias absorvidas na amostra** : inclui os elétrons que nunca escapam.
+- **Desenhar trajetórias absorvidas na amostra** inclui as trajetórias encerradas quando a energia do elétron cai para 2 keV ou menos dentro da amostra.
 - **Desenhar o caminho após o escape** : continua desenhando o caminho de um elétron retroespalhado depois que ele deixou a superfície.
 
 ---
@@ -55,12 +55,12 @@ As trajetórias dos elétrons retroespalhados são desenhadas em **vermelho**, e
 
 ![Estatísticas](../assets/cap-pt-auto/FormTrajectory.panel2.groupBoxStatistics.png)
 
-Valores para a energia do feixe atual. A seção de choque e o poder de freamento trazem entre colchetes o nome do modelo que os produziu.
+A seção de choque, o livre caminho médio elástico e o poder de freamento se referem à energia incidente do último cálculo. O coeficiente de retroespalhamento e a energia média de saída são calculados a partir das trajetórias. A seção de choque e o poder de freamento trazem entre colchetes o nome do modelo que os produziu.
 
 - **Seção de choque de dispersão (σ_E)** (nm²) — seção de choque elástica total por átomo.
 - **Livre caminho médio elástico (λ)** (nm) — distância média entre eventos de espalhamento elástico.
-- **Poder de freamento (dE/ds)** (eV/nm, negativo) — energia perdida por unidade de comprimento de trajetória.
-- **Coeficiente de elétrons retroespalhados, η** (%) — a fração dos elétrons incidentes que saem novamente pela superfície de entrada. É a grandeza na qual se baseia o contraste das imagens BSE.
+- **Poder de freamento (dE/ds)** (eV/nm, negativo) — variação da energia do elétron, com sinal, por unidade de comprimento de trajetória.
+- **Coeficiente de elétrons retroespalhados, η** (%) — a fração dos elétrons incidentes que escapam pela superfície de entrada com energia superior a 2 keV. É a grandeza na qual se baseia o contraste das imagens BSE.
 - **Energia média de BSE** (keV) — energia média dos elétrons retroespalhados no momento em que escapam. Exibida como “-” quando nenhum elétron é retroespalhado (os histogramas ficam então vazios). <!-- 261105Cl 監査: FormTrajectory.cs DrawStatistics (count == 0) -->
 
 ---
@@ -71,9 +71,9 @@ Valores para a energia do feixe atual. A seção de choque e o poder de freament
 
 Distribuição angular dos elétrons retroespalhados, desenhada em uma estereonete cujo centro é a direção normal à superfície.
 
-- **Frequência** / **Energia média** / **Desvio padrão da energia** : a grandeza mapeada em cor — quantos elétrons saem em cada direção, sua energia média ou a dispersão dessa energia.
+- **Frequência** / **Energia média** / **Desvio padrão da energia** : a grandeza mapeada em cor — o número de elétrons em cada intervalo de direção dividido pela área projetada desse intervalo, a energia média dos elétrons ou o desvio padrão da energia.
 - **Desenhar eixos** : sobrepõe as direções +X / ±Y / ±Z.
-- **Min** / **Max**, **Resolution**, **Color** : os limites da escala de cores, o tamanho da classe angular do histograma e o mapa de cores.
+- **Min** e **Max** definem os limites da escala de cores. Quanto menor o valor em graus indicado em **Resolução**, maior o número de subdivisões radiais da projeção. Em **Cor**, escolha o mapa de cores.
 
 ---
 
@@ -89,7 +89,7 @@ Histograma da **energia que os elétrons retroespalhados ainda carregam ao deixa
 
 ### Distância máxima de BSE paralela à superfície
 
-Histograma de quanto cada elétron retroespalhado percorreu **lateralmente** (paralelamente à superfície, nm) antes de escapar. É o tamanho lateral do volume de interação e, portanto, o limite intrínseco de resolução espacial de uma medição BSE ou EBSD.
+O histograma mostra a distância **lateral** máxima (nm) que cada elétron retroespalhado atinge em relação ao ponto de entrada, medida na projeção da trajetória sobre a superfície da amostra. A distribuição ajuda a avaliar a dispersão lateral dos elétrons e seu efeito na resolução espacial das imagens de BSE e do EBSD.
 
 ### Profundidade máxima de penetração de BSE
 

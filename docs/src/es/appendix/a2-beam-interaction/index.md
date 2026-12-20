@@ -37,7 +37,7 @@ Estas tres convenciones describen la misma geometría; solo difiere la escala. C
 
 ### Bragg, Laue y la esfera de Ewald
 
-La condición de Bragg es una cara de un único requisito geométrico. La interferencia constructiva (la **condición de Laue**) exige que el vector de dispersión sea igual a un vector de la red recíproca,
+La condición de Bragg expresa un requisito geométrico. Para que haya interferencia constructiva (**condición de Laue**), la diferencia de vectores de onda $\mathbf k_s-\mathbf k_i$ debe coincidir con un vector de la red recíproca,
 
 $$\mathbf k_s = \mathbf k_i + \mathbf g, \qquad |\mathbf k_i + \mathbf g|^2 = |\mathbf k_i|^2 ,$$
 
@@ -61,7 +61,7 @@ es decir, con un signo **menos** en el exponente. Esta elección fija el signo d
 
 ## Dispersión cinemática frente a dinámica
 
-Este apéndice trata la **dispersión simple (cinemática)**: el haz incidente se dispersa una vez, y la amplitud difractada es el factor de estructura de la página siguiente. Esa es la imagen correcta cuando la interacción es débil — rayos X y neutrones en polvos, cristales imperfectos y muestras delgadas, y electrones en especímenes *muy delgados*. (Incluso los rayos X se vuelven dinámicos en un cristal grande y casi perfecto, donde la extinción primaria debilita las reflexiones más intensas).
+Este apéndice trata la **dispersión simple (cinemática)**: el haz incidente se dispersa una vez, y la amplitud difractada es proporcional al factor de estructura descrito en la página siguiente. Esa es la imagen correcta cuando la interacción es débil — rayos X y neutrones en polvos, cristales imperfectos y muestras delgadas, y electrones en especímenes *muy delgados*. (Incluso los rayos X se vuelven dinámicos en un cristal grande y casi perfecto, donde la extinción primaria debilita las reflexiones más intensas).
 
 Cuando la interacción es fuerte — electrones en cualquier cristal salvo los más delgados — el haz se dispersa muchas veces antes de salir, la intensidad se redistribuye entre las reflexiones, y $\lvert F\rvert^2$ ya no proporciona la intensidad medida. Ese régimen requiere la teoría **dinámica** del [Appendix A3](../a3-bloch-wave/index.md). Los factores de dispersión y los factores de estructura aquí deducidos son la *entrada* de ambas imágenes.
 
@@ -69,7 +69,7 @@ Incluso en el límite cinemático la amplitud difractada no es únicamente el fa
 
 $$A_{\mathbf g}(t) \;\propto\; F_{\mathbf g}\int_0^t e^{\,2\pi i S_{\mathbf g} z}\,dz = F_{\mathbf g}\, t\, e^{\,\pi i S_{\mathbf g} t}\,\operatorname{sinc}(\pi S_{\mathbf g} t),$$
 
-donde $S_{\mathbf g}$ es el **error de excitación** — la distancia del punto de la red recíproca a la esfera de Ewald. La intensidad alcanza un máximo agudo en $S_{\mathbf g}=0$ y oscila con el espesor (el origen de las franjas de espesor); la teoría dinámica del [Appendix A3](../a3-bloch-wave/index.md) sustituye este resultado de haz único por un comportamiento de haces acoplados.
+donde $S_{\mathbf g}$ es el **error de excitación**, la distancia del nodo de la red recíproca a la esfera de Ewald. Para un espesor fijo, la intensidad es máxima en $S_{\mathbf g}=0$. En esa condición es proporcional a $t^2$. Si el error de excitación es distinto de cero, la intensidad oscila con el espesor y da lugar a las franjas de espesor. La teoría dinámica del [apéndice A3](../a3-bloch-wave/index.md) sustituye este resultado para un solo haz por una descripción con haces acoplados.
 
 ---
 

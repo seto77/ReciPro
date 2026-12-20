@@ -66,7 +66,7 @@
     <value>Informations sur les atomes (toutes les coordonnées sont en Å)</value>
   </data>
   <data name="label2.Text" xml:space="preserve">
-    <value>Plage</value>
+    <value>Plage (±)</value>
   </data>
   <data name="label4.Text" xml:space="preserve">
     <value>Définir la plage sur</value>
@@ -484,7 +484,7 @@ définies à partir de la maille élémentaire comme suit</value>
 à partir des plans cristallins comme suit</value>
   </data>
   <data name="checkBoxUnitCell.ToolTip" xml:space="preserve">
-    <value>Afficher les arêtes de la maille élémentaire superposées à la structure 3D.</value>
+    <value>Affiche ou masque la maille élémentaire : arêtes, faces et sous-mailles.</value>
   </data>
   <data name="radioButtonCellPlaneColorAll.ToolTip" xml:space="preserve">
     <value>Définir la couleur de tous les plans de maille</value>
@@ -500,27 +500,27 @@ définies à partir de la maille élémentaire comme suit</value>
   </data>
   <data name="colorControlCellPlaneA.ToolTip" xml:space="preserve">
     <value>Couleur de la face de la maille élémentaire normale à
-l'axe a (utilisée lorsque « Each plane » est sélectionné).</value>
+l'axe a (utilisée lorsque « Chaque plan » est sélectionné).</value>
   </data>
   <data name="colorControlCellPlaneA.ToolTip1" xml:space="preserve">
     <value>Couleur de la face de la maille élémentaire normale à
-l'axe a (utilisée lorsque « Each plane » est sélectionné).</value>
+l'axe a (utilisée lorsque « Chaque plan » est sélectionné).</value>
   </data>
   <data name="colorControlCellPlaneB.ToolTip" xml:space="preserve">
     <value>Couleur de la face de la maille élémentaire normale à
-l'axe b (utilisée lorsque « Each plane » est sélectionné).</value>
+l'axe b (utilisée lorsque « Chaque plan » est sélectionné).</value>
   </data>
   <data name="colorControlCellPlaneB.ToolTip1" xml:space="preserve">
     <value>Couleur de la face de la maille élémentaire normale à
-l'axe b (utilisée lorsque « Each plane » est sélectionné).</value>
+l'axe b (utilisée lorsque « Chaque plan » est sélectionné).</value>
   </data>
   <data name="colorControlCellPlaneC.ToolTip" xml:space="preserve">
     <value>Couleur de la face de la maille élémentaire normale à
-l'axe c (utilisée lorsque « Each plane » est sélectionné).</value>
+l'axe c (utilisée lorsque « Chaque plan » est sélectionné).</value>
   </data>
   <data name="colorControlCellPlaneC.ToolTip1" xml:space="preserve">
     <value>Couleur de la face de la maille élémentaire normale à
-l'axe c (utilisée lorsque « Each plane » est sélectionné).</value>
+l'axe c (utilisée lorsque « Chaque plan » est sélectionné).</value>
   </data>
   <data name="numericBoxCellPlaneAlpha.ToolTip" xml:space="preserve">
     <value>Opacité des plans de maille (1 : opaque, 0 : transparent)</value>
@@ -542,27 +542,27 @@ l'axe c (utilisée lorsque « Each plane » est sélectionné).</value>
   </data>
   <data name="colorControlCellEdgeA.ToolTip" xml:space="preserve">
     <value>Couleur des arêtes de la maille élémentaire le long de
-l'axe a (utilisée lorsque « Each edge » est sélectionné).</value>
+l'axe a (utilisée lorsque « Chaque arête » est sélectionné).</value>
   </data>
   <data name="colorControlCellEdgeA.ToolTip1" xml:space="preserve">
     <value>Couleur des arêtes de la maille élémentaire le long de
-l'axe a (utilisée lorsque « Each edge » est sélectionné).</value>
+l'axe a (utilisée lorsque « Chaque arête » est sélectionné).</value>
   </data>
   <data name="colorControlCellEdgeB.ToolTip" xml:space="preserve">
     <value>Couleur des arêtes de la maille élémentaire le long de
-l'axe b (utilisée lorsque « Each edge » est sélectionné).</value>
+l'axe b (utilisée lorsque « Chaque arête » est sélectionné).</value>
   </data>
   <data name="colorControlCellEdgeB.ToolTip1" xml:space="preserve">
     <value>Couleur des arêtes de la maille élémentaire le long de
-l'axe b (utilisée lorsque « Each edge » est sélectionné).</value>
+l'axe b (utilisée lorsque « Chaque arête » est sélectionné).</value>
   </data>
   <data name="colorControlCellEdgeC.ToolTip" xml:space="preserve">
     <value>Couleur des arêtes de la maille élémentaire le long de
-l'axe c (utilisée lorsque « Each edge » est sélectionné).</value>
+l'axe c (utilisée lorsque « Chaque arête » est sélectionné).</value>
   </data>
   <data name="colorControlCellEdgeC.ToolTip1" xml:space="preserve">
     <value>Couleur des arêtes de la maille élémentaire le long de
-l'axe c (utilisée lorsque « Each edge » est sélectionné).</value>
+l'axe c (utilisée lorsque « Chaque arête » est sélectionné).</value>
   </data>
   <data name="trackBarCellEdgeWidth.ToolTip" xml:space="preserve">
     <value>Largeur de trait des arêtes de la maille élémentaire, en pixels (1–5).</value>
@@ -777,11 +777,11 @@ suivie d'une inversion) du groupe d'espace</value>
   </data>
   <data name="colorControlLabelColor.ToolTip" xml:space="preserve">
     <value>Couleur fixe appliquée aux étiquettes des atomes (utilisée
-lorsque « Use fixed color » est sélectionné)</value>
+lorsque « Utiliser une couleur fixe » est sélectionné)</value>
   </data>
   <data name="colorControlLabelColor.ToolTip1" xml:space="preserve">
     <value>Couleur fixe appliquée aux étiquettes des atomes (utilisée
-lorsque « Use fixed color » est sélectionné)</value>
+lorsque « Utiliser une couleur fixe » est sélectionné)</value>
   </data>
   <data name="numericBoxAxisLineWidth.ToolTip" xml:space="preserve">
     <value>Largeur du trait des symboles d'axes de symétrie (0,5-10)</value>
@@ -804,17 +804,17 @@ de symétrie, en pourcentage (20-500 %)</value>
   <data name="numericBoxSubCellA.ToolTip" xml:space="preserve">
     <value>Nombre de subdivisions de la maille élémentaire le long
 de l'axe a (entier, 1-10) pour la grille de sous-maille
-affichée lorsque « Show subcell » est activé.</value>
+affichée lorsque « Afficher la sous-maille » est activé.</value>
   </data>
   <data name="numericBoxSubCellB.ToolTip" xml:space="preserve">
     <value>Nombre de subdivisions de la maille élémentaire le long
 de l'axe b (entier, 1-10) pour la grille de sous-maille
-affichée lorsque « Show subcell » est activé.</value>
+affichée lorsque « Afficher la sous-maille » est activé.</value>
   </data>
   <data name="numericBoxSubCellC.ToolTip" xml:space="preserve">
     <value>Nombre de subdivisions de la maille élémentaire le long
 de l'axe c (entier, 1-10) pour la grille de sous-maille
-affichée lorsque « Show subcell » est activé.</value>
+affichée lorsque « Afficher la sous-maille » est activé.</value>
   </data>
   <data name="toolStripButtonAtomLabels.ToolTipText" xml:space="preserve">
     <value>Affiche/masque les étiquettes des atomes (symboles
@@ -838,7 +838,7 @@ de visualisation de structures cristallines très répandu).</value>
 (axes de rotation, plans miroirs, axes hélicoïdaux, etc.).</value>
   </data>
   <data name="toolStripButtonUnitCell.ToolTipText" xml:space="preserve">
-    <value>Affiche/masque le cadre et les faces de la maille élémentaire.</value>
+    <value>Affiche ou masque la maille élémentaire : arêtes, faces et sous-mailles.</value>
   </data>
   <data name="checkBoxShowSymmetryElements.ToolTip" xml:space="preserve">
     <value>Superpose les éléments de symétrie du cristal

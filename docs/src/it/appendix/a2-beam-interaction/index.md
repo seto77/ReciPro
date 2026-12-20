@@ -37,7 +37,7 @@ Queste tre convenzioni descrivono la stessa geometria; differisce solo la scala.
 
 ### Bragg, Laue e la sfera di Ewald
 
-La condizione di Bragg è una faccia di un unico requisito geometrico. L'interferenza costruttiva (la **condizione di Laue**) richiede che il vettore di diffusione sia uguale a un vettore del reticolo reciproco,
+La condizione di Bragg esprime un requisito geometrico. Per avere interferenza costruttiva (**condizione di Laue**), la differenza fra i vettori d'onda $\mathbf k_s-\mathbf k_i$ deve coincidere con un vettore del reticolo reciproco,
 
 $$\mathbf k_s = \mathbf k_i + \mathbf g, \qquad |\mathbf k_i + \mathbf g|^2 = |\mathbf k_i|^2 ,$$
 
@@ -61,7 +61,7 @@ cioè con un segno **meno** nell'esponente. Questa scelta fissa il segno della p
 
 ## Diffusione cinematica vs dinamica
 
-Questa appendice tratta la **diffusione singola (cinematica)**: il fascio incidente viene diffuso una sola volta, e l'ampiezza diffratta è il fattore di struttura della pagina successiva. È l'immagine corretta quando l'interazione è debole — raggi X e neutroni in polveri, cristalli imperfetti e campioni sottili, ed elettroni in campioni *molto sottili*. (Anche i raggi X diventano dinamici in un cristallo grande e quasi perfetto, dove l'estinzione primaria indebolisce le riflessioni più intense.)
+Questa appendice tratta la **diffusione singola (cinematica)**: il fascio incidente viene diffuso una sola volta, e l'ampiezza diffratta è proporzionale al fattore di struttura descritto nella pagina successiva. È l'immagine corretta quando l'interazione è debole — raggi X e neutroni in polveri, cristalli imperfetti e campioni sottili, ed elettroni in campioni *molto sottili*. (Anche i raggi X diventano dinamici in un cristallo grande e quasi perfetto, dove l'estinzione primaria indebolisce le riflessioni più intense.)
 
 Quando l'interazione è forte — elettroni in tutti i cristalli tranne i più sottili — il fascio viene diffuso molte volte prima di uscire, l'intensità viene ridistribuita tra le riflessioni, e $\lvert F\rvert^2$ non fornisce più l'intensità misurata. Questo regime richiede la teoria **dinamica** dell'[Appendix A3](../a3-bloch-wave/index.md). I fattori di diffusione e i fattori di struttura qui derivati sono l'*input* per entrambe le immagini.
 
@@ -69,7 +69,7 @@ Anche nel limite cinematico l'ampiezza diffratta non è il solo fattore di strut
 
 $$A_{\mathbf g}(t) \;\propto\; F_{\mathbf g}\int_0^t e^{\,2\pi i S_{\mathbf g} z}\,dz = F_{\mathbf g}\, t\, e^{\,\pi i S_{\mathbf g} t}\,\operatorname{sinc}(\pi S_{\mathbf g} t),$$
 
-dove $S_{\mathbf g}$ è l'**errore di eccitazione** — la distanza del punto del reticolo reciproco dalla sfera di Ewald. L'intensità ha un picco netto in $S_{\mathbf g}=0$ e oscilla con lo spessore (l'origine delle frange di spessore); la teoria dinamica dell'[Appendix A3](../a3-bloch-wave/index.md) sostituisce questo risultato a fascio singolo con un comportamento a fasci accoppiati.
+dove $S_{\mathbf g}$ è l'**errore di eccitazione** — la distanza del punto del reticolo reciproco dalla sfera di Ewald. A spessore fissato l'intensità è massima per $S_{\mathbf g}=0$. In questa condizione è proporzionale a $t^2$. Per un errore di eccitazione non nullo oscilla al variare dello spessore, dando origine alle frange di spessore. La teoria dinamica dell'[Appendice A3](../a3-bloch-wave/index.md) sostituisce questo risultato a fascio singolo con un comportamento a fasci accoppiati.
 
 ---
 

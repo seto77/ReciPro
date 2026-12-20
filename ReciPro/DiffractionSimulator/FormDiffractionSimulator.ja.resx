@@ -170,7 +170,7 @@
 結晶子による粉末回折リング）をシミュレートします。</value>
   </data>
   <data name="toolStripButtonScale.Text" xml:space="preserve">
-    <value>目盛線</value>
+    <value>目盛り線</value>
   </data>
   <data name="toolStripButtonScale.ToolTipText" xml:space="preserve">
     <value>チェックすると、スケール線がシミュレートされます。</value>
@@ -405,7 +405,7 @@ Tanh = tanh(x)。滑らかなソフトリミッタ (既定)。
 コントラスト c = (I − I_ref)/I_ref をピクセルごとに
 合算し、選択したスケールカーブ (Linear / Log / Tanh)
 で一度だけ不透明度へ圧縮しています (excess =
-正の色、deficient = 負の色)。 「源と吸収が非整合」:
+正の色、deficient = 負の色)。 「散乱源と吸収のモデルが異なる」:
 本バージョンは吸収と拡散源を同一の散乱カーネルから
 導いていないため、意味を持つのは相対的な形だけです。
 弱いバンドの excess/deficient の左右差は目安です。
@@ -420,7 +420,7 @@ Tanh = tanh(x)。滑らかなソフトリミッタ (既定)。
     <value>菊池線に用いる反射を、面間隔の逆数 1/d のしきい値で選択します。</value>
   </data>
   <data name="numericBoxKikuchiThresholdOfStructureFactor.HeaderText" xml:space="preserve">
-    <value>トップ</value>
+    <value>上位</value>
   </data>
   <data name="numericBoxKikuchiThresholdOfStructureFactor.ToolTip" xml:space="preserve">
     <value>構造因子（相対強度）の大きい順に
@@ -1038,11 +1038,10 @@ Beam/Top/Right の方向ガイド矢印を表示します。</value>
     <value>回折波の数</value>
   </data>
   <data name="numericBoxNumOfBlochWave.ToolTip" xml:space="preserve">
-    <value>動力学的な多重散乱計算に含める
-回折波（Bloch 波）の本数を設定します。多い
-ほど一般に精度は上がりますが計算は遅くなり
-ます。個々の反射の強度は本数で上下すること
-があります。</value>
+    <value>動力学的な多重散乱計算に含める回折波 (Bloch 波) の本数を設定します。
+境目で優先度が同じ回折波はすべて含めるので、実際の本数は少し多くなることがあります。
+一般に、多いほど精度は上がりますが、計算は遅くなります。
+個々の反射の強度は、本数を増やすと強くなることも弱くなることもあります。</value>
   </data>
   <data name="numericBoxThickness.HeaderText" xml:space="preserve">
     <value>試料厚さ</value>
@@ -1154,7 +1153,7 @@ Gray のときだけ有効です。</value>
     <value>一般的なスポットの色を設定</value>
   </data>
   <data name="colorControlScrewGlide.FooterText" xml:space="preserve">
-    <value>禁制反射 (らせん or 映進)</value>
+    <value>禁制反射 (らせん軸・映進面)</value>
   </data>
   <data name="colorControlScrewGlide.ToolTip" xml:space="preserve">
     <value>消滅スポット（らせん・映進）の色を設定</value>
@@ -1345,11 +1344,10 @@ Gray のときだけ有効です。</value>
 ます。多いほど滑らかですが計算は遅くなります。</value>
   </data>
   <data name="numericBoxNumOfBlochWave.ToolTip1" xml:space="preserve">
-    <value>動力学的な多重散乱計算に含める
-回折波（Bloch 波）の本数を設定します。多い
-ほど一般に精度は上がりますが計算は遅くなり
-ます。個々の反射の強度は本数で上下すること
-があります。</value>
+    <value>動力学的な多重散乱計算に含める回折波 (Bloch 波) の本数を設定します。
+境目で優先度が同じ回折波はすべて含めるので、実際の本数は少し多くなることがあります。
+一般に、多いほど精度は上がりますが、計算は遅くなります。
+個々の反射の強度は、本数を増やすと強くなることも弱くなることもあります。</value>
   </data>
   <data name="numericBoxThickness.ToolTip1" xml:space="preserve">
     <value>試料厚さを設定</value>

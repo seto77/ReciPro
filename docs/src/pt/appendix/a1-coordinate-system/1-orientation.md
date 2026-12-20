@@ -27,8 +27,8 @@ A maioria das operações no ReciPro envolve apenas *direções* (expressas como
 A orientação inicial (no primeiro início, ou após **Redefinir rotação**) é definida como:
 
 1. O eixo <span class="rp-blue">$c$</span> está alinhado com o eixo <span class="rp-blue">$Z$</span>.
-2. O eixo <span class="rp-green">$b$</span> está no plano <span class="rp-green">$Y$</span><span class="rp-blue">$Z$</span>, próximo ao eixo <span class="rp-green">$Y$</span>.
-3. O eixo <span class="rp-red">$a$</span> é então fixado pelos eixos <span class="rp-green">$b$</span> e <span class="rp-blue">$c$</span> (regra da mão direita).
+2. O eixo <span class="rp-green">$b$</span> está no plano <span class="rp-green">$Y$</span><span class="rp-blue">$Z$</span>, com componente positiva ao longo do eixo <span class="rp-green">$Y$</span>.
+3. O eixo <span class="rp-red">$a$</span> forma os ângulos $\gamma$ e $\beta$ com os eixos <span class="rp-green">$b$</span> e <span class="rp-blue">$c$</span>, respectivamente, e completa uma base dextrógira.
 
 ![Orientação inicial: os eixos a / b / c do cristal em relação a X / Y / Z, com o feixe incidente ao longo de −Z](../../../assets/references/Coordinates2.png){width=300px}
 
@@ -41,9 +41,9 @@ De forma equivalente:
 
 ## Ângulos de Euler
 
-A orientação do cristal é expressa com três ângulos de Euler <span class="rp-olive">$\Phi$</span>, <span class="rp-cyan">$\theta$</span>, <span class="rp-magenta">$\Psi$</span>, aplicados na ordem <span class="rp-blue">$Z$</span>–<span class="rp-red">$X$</span>–<span class="rp-blue">$Z$</span> (<span class="rp-magenta">$\Psi$</span>, depois <span class="rp-cyan">$\theta$</span>, depois <span class="rp-olive">$\Phi$</span>). Quando os três ângulos são zero, os eixos de rotação correspondentes são:
+A orientação do cristal é expressa com três ângulos de Euler <span class="rp-olive">$\Phi$</span>, <span class="rp-cyan">$\theta$</span>, <span class="rp-magenta">$\Psi$</span>. Em torno de eixos fixos, as rotações atuam na ordem <span class="rp-blue">$Z$</span>–<span class="rp-red">$X$</span>–<span class="rp-blue">$Z$</span> (<span class="rp-magenta">$\Psi$</span>, depois <span class="rp-cyan">$\theta$</span>, depois <span class="rp-olive">$\Phi$</span>). Quando os três ângulos são zero, os eixos de rotação correspondentes são:
 
-| Ângulo | Eixo (quando todos os ângulos = 0) | Posto |
+| Ângulo | Eixo (quando todos os ângulos = 0) | Hierarquia dos eixos de rotação |
 |-------|----------------------------|------|
 | <span class="rp-olive">$\Phi$</span> | <span class="rp-blue">$Z$</span> | 1º (mais alto) |
 | <span class="rp-cyan">$\theta$</span> | <span class="rp-red">$X$</span> | 2º (intermediário) |

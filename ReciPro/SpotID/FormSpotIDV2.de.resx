@@ -132,7 +132,7 @@
     <value>Reflexe finden &amp;&amp; anpassen</value>
   </data>
   <data name="toolStripMenuItem1.Text" xml:space="preserve">
-    <value>Rechtsklick / Rechts-Doppelklick : Herauszoomen (×1/1.2)</value>
+    <value>Rechtsklick / Rechts-Doppelklick : Herauszoomen (×1/1.2; ein Doppelklick zählt zweimal)</value>
   </data>
   <data name="numericBoxAcceptableError.HeaderText" xml:space="preserve">
     <value>Zulässiger Fehler</value>
@@ -274,12 +274,14 @@ Bei Röntgenstrahlen und Neutronen werden sie immer
 ignoriert (kinematische Behandlung).</value>
   </data>
   <data name="numericBoxSemiangle.ToolTip" xml:space="preserve">
-    <value>Winkel-Halbbereich (der Halbkonvergenzwinkel,
-in mrad), über den die Einfallsstrahl-Richtungen bei
-der Dicken-/Orientierungsverfeinerung durchsucht werden.</value>
+    <value>Nomineller Winkelradius (mrad) für die Suche nach
+Einfallsrichtungen bei der Verfeinerung von
+Probendicke und Orientierung.</value>
   </data>
   <data name="buttonGlobalFit.ToolTip" xml:space="preserve">
-    <value>Globale Anpassung aller Spot-Positionen durchführen (experimentell)</value>
+    <value>Passt den Untergrund im gesamten Bild an und berechnet die
+integrierten Reflexintensitäten neu (experimentell). Der
+direkte Strahl muss zugewiesen sein.</value>
   </data>
   <data name="numericBoxNearestNeighbor.ToolTip1" xml:space="preserve">
     <value>Mindestabstand (px), der zwischen erkannten
@@ -287,9 +289,9 @@ Spots zugelassen wird; näher beieinanderliegende Peaks
 werden zusammengeführt, damit ein einzelner Spot nicht doppelt gezählt wird.</value>
   </data>
   <data name="numericBoxNearestNeighbor.ToolTip" xml:space="preserve">
-    <value>Mindestabstand (px), der zwischen erkannten
-Spots zugelassen wird; näher beieinanderliegende Peaks
-werden zusammengeführt, damit ein einzelner Spot nicht doppelt gezählt wird.</value>
+    <value>Mindestabstand zwischen erkannten Reflexen (px).
+Zu nahe beieinanderliegende Kandidaten werden
+verworfen, um Doppelerfassungen zu vermeiden.</value>
   </data>
   <data name="radioButtonMultiGrain.ToolTip" xml:space="preserve">
     <value>Orientierungen mehrerer Kristallkörner suchen</value>
@@ -318,10 +320,10 @@ Direktstrahl-Spot festzulegen, klicken Sie auf 'Fit' einer Zeile, um deren
 Peak anzupassen, oder wählen Sie eine Zeile, um sie im Bild hervorzuheben</value>
   </data>
   <data name="numericBoxDiffractedWaves.ToolTip" xml:space="preserve">
-    <value>Maximale Anzahl der gebeugten Strahlen (Bloch-
-Wellen), die in die dynamische
-Dicken-/Richtungsverfeinerung einbezogen werden; mehr Wellen liefern
-höhere Genauigkeit, aber langsamere Berechnung (1-2048).</value>
+    <value>Gewünschte Anzahl gebeugter Strahlen für die
+dynamische Verfeinerung von Dicke und Strahlrichtung
+(1–2048). Mehr Strahlen erhöhen die Genauigkeit
+und verlängern die Rechenzeit.</value>
   </data>
   <data name="numericBoxDiffractedWaves.ToolTip1" xml:space="preserve">
     <value>Maximale Anzahl der gebeugten Strahlen (Bloch-

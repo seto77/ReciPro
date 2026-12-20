@@ -685,7 +685,7 @@ microscopy, 高解析度穿透式電子顯微術）：以所
   </data>
   <data name="numericBoxThickness.ToolTip1" xml:space="preserve">
     <value>試樣厚度。
-當選取「Serial image」模式時，此值將被忽略。</value>
+當選取「序列影像」模式時，此值將被忽略。</value>
   </data>
   <data name="checkBoxRealTimeSimulation.ToolTip" xml:space="preserve">
     <value>勾選時，影像會隨晶體的旋轉
@@ -965,7 +965,7 @@ sin(theta)/lambda (nm^-1) 表示；
     <value>以右鍵拖曳出方框 : 放大至所選區域</value>
   </data>
   <data name="shortcutHint05ToolStripMenuItem.Text" xml:space="preserve">
-    <value>右鍵點按 / 右鍵雙擊 : 縮小 (×1/1.2)</value>
+    <value>右鍵點按 / 右鍵雙擊 : 縮小 （×1/1.2，雙擊以兩次計）</value>
   </data>
   <data name="shortcutHint06ToolStripMenuItem.Text" xml:space="preserve">
     <value>Ctrl + 以右鍵拖曳出方框 : 選取矩形區域</value>

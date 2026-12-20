@@ -390,7 +390,7 @@
   </data>
   <data name="colorControl1DegLine.ToolTip1" xml:space="preserve">
     <value>Задать цвет линий сетки 1° (тонкие линии,
-отображаются только при включённом «1° lines»).</value>
+отображаются только при включённом «Линии 1°»).</value>
   </data>
   <data name="radioButtonOutlineEquator.ToolTip" xml:space="preserve">
     <value>Проецировать линии широты и долготы
@@ -670,7 +670,7 @@
   </data>
   <data name="colorControlIndex.ToolTip1" xml:space="preserve">
     <value>Задаёт цвет построения для добавляемого или текущего
-выбранного индекса (используется, когда «Rotate color» выключен).</value>
+выбранного индекса (используется, когда «Менять цвет» выключен).</value>
   </data>
   <data name="checkBoxRotateColor.ToolTip" xml:space="preserve">
     <value>Автоматически назначает каждому индексу цвет из

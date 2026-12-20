@@ -91,7 +91,7 @@
     <value>背散射电子系数，η</value>
   </data>
   <data name="label6.Text" xml:space="preserve">
-    <value>散射截面（σ_E）</value>
+    <value>弹性散射截面（σ_E）</value>
   </data>
   <data name="buttonSimulate.Text" xml:space="preserve">
     <value>模拟轨迹</value>
@@ -153,9 +153,9 @@
 即沿入射束方向。</value>
   </data>
   <data name="checkBoxDrawAbsorved.ToolTip" xml:space="preserve">
-    <value>在3D视图中，同时绘制被样品吸收的电子
-（未发生背散射的电子）的轨迹，
-而不仅是背散射电子的轨迹。</value>
+    <value>在 3D 视图中，同时绘制离开样品之前
+能量已降至 2 keV 或以下的电子的轨迹。
+关闭时只绘制背散射电子。</value>
   </data>
   <data name="checkBoxDrawAxes.ToolTip" xml:space="preserve">
     <value>在3D轨迹视图中显示 X（红）、Y（绿）和

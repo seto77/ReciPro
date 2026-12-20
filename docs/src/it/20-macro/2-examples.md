@@ -10,7 +10,7 @@ Esempi pratici per le macro di ReciPro. I primi sono introduzioni adatte ai prin
 
 ### A. Ciclo di base
 
-Il modo più semplice per imparare a usare l'editor. Esegui questo codice con **Step by step** e osserva come cambiano `i` e `sq` nel pannello di debug — è il modo di ReciPro di "stampare" i valori (`print()` non funziona).
+Per prendere confidenza con l'editor, esegui questo codice con **Step by step** e osserva come cambiano `i` e `sq` nel pannello di debug. L'editor delle macro non mostra l'output di `print()`.
 
 ```python
 # Loop 10 times and compute the squares.
@@ -45,6 +45,8 @@ ReciPro.Dir.ProjectAlongAxis(0, 0, 1)
 
 ### E. Iterare sui primi cristalli
 
+Questo esempio richiede almeno cinque voci nell'elenco dei cristalli.
+
 ```python
 # Collect the names of the first 5 crystals in the list.
 names = []
@@ -71,6 +73,8 @@ ReciPro.Dir.ProjectAlongAxis(0, 0, 1)
 ## Esempi in batch
 
 ### 1. Salvare i pattern di diffrazione per tutti i cristalli
+
+Questo esempio usa la teoria cinematica della diffrazione. `SkipRendering` disattiva il disegno degli spot solo in modalità dinamica.
 
 ```python
 folder = ReciPro.File.GetDirectoryPath()
@@ -146,7 +150,7 @@ ReciPro.File.SaveText(info, "spot_info.csv")
 
 ## Suggerimenti
 
-- **Ispezionare i valori**: `print()` non funziona in questo ambiente (nessuna console). Usa l'esecuzione **Step by step** e osserva il pannello di debug, che elenca le variabili locali a ogni riga.
+- **Per esaminare i valori**, usa **Step by step** e osserva il pannello di debug, che elenca le variabili locali a ogni riga. L'editor delle macro non visualizza l'output di `print()`. Puoi acquisirlo eseguendo la macro dall'esterno.
 - **`math` è preimportato**: `math.sqrt(x)`, `math.sin(x)`, `math.pi`, `math.radians(deg)` sono disponibili senza `import math`.
 - **Accelerazione in batch**: `ReciPro.DifSim.SkipRendering = True` salta il disegno degli spot solo in modalità **dinamica** (il calcolo in sé viene comunque eseguito, quindi è adatto ai batch con `SpotInfo()`; le immagini salvate non conterranno spot). Riportalo a `False` al termine. Non ha effetto in modalità cinematica/di eccitazione.
 - **Attendere il rendering**: chiama `ReciPro.Sleep(ms)` per mettere in pausa l'esecuzione quando la GUI deve mettersi al passo.

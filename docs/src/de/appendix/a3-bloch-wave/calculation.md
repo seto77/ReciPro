@@ -24,15 +24,19 @@ $$\gamma = \frac{m}{m_0} = 1 + \frac{e_0 E}{m_0 c^2}, \qquad \beta = \frac{v}{c}
 
 ## Kristallpotential für die elastische Streuung
 
-Der Fourier-Koeffizient des Kristallpotentials für die elastische Streuung, summiert über die Atome $k$ an den Positionen $\mathbf r_k$, lautet
+Wir verwenden die Phasenkonvention aus Anhang A2. Für die Zeile $\mathbf g$ und die Spalte $\mathbf h$ steht in den folgenden Ausdrücken $\mathbf g-\mathbf h$. Die Implementierung übergibt die umgekehrte Differenz $\mathbf h-\mathbf g$ und verwendet im Exponenten ein positives Vorzeichen. Mit dem Besetzungsgrad $o_k$ des Atoms $k$ an der Position $\mathbf r_k$ lautet der Fourier-Koeffizient des elastischen Kristallpotentials
 
-$$U_{\mathbf g}^{C} = \gamma\,\frac{1}{\pi\Omega}\sum_k f_k(\mathbf g)\,\exp\!\left[2\pi i\,\mathbf g\cdot\mathbf r_k\right]T_k(\mathbf g, M_k)$$
+$$U_{\mathbf g}^{C} = \gamma\,\frac{1}{\pi\Omega}\sum_k o_k f_k(\mathbf g)\,\exp\!\left[-2\pi i\,\mathbf g\cdot\mathbf r_k\right]T_k(\mathbf g, M_k)$$
 
-wobei der **Atomformfaktor** eine Gauß-Parametrisierung $(a_i, b_i)$ verwendet:
+Für den **atomaren Streufaktor** neutraler Atome verwendet ReciPro standardmäßig das Kirkland-Modell. Mit $q_K=|\mathbf g|=2s$ und den elementspezifischen Koeffizienten $a_i,b_i,c_i,d_i$ gilt
+
+$$f_k(\mathbf g)=\sum_{i=1}^{3}\left[\frac{a_i}{q_K^2+b_i}+c_i\exp(-d_i q_K^2)\right]$$
+
+Die Kirkland-Koeffizienten setzen $q_K$ in Å⁻¹ voraus und liefern $f_k$ in Å. Für die Berechnung rechnet ReciPro Längen in nm um. Die Näherung nach Peng mit fünf Gaußfunktionen (bei Ionen der endliche Anteil) lautet
 
 $$f_k(\mathbf g) = \sum_i a_i\exp\!\left[-b_i\,\frac{|\mathbf g|^2}{4}\right]$$
 
-und $T_k$ der **Debye–Waller-(Temperatur-)Faktor** ist. Für einen isotropen Temperaturfaktor $M_k$ gilt
+$T_k$ ist der **Debye-Waller-Faktor (Temperaturfaktor)**. Für einen isotropen Temperaturfaktor $M_k$ gilt
 
 $$T_k(\mathbf g, M_k) = \exp\!\left[-M_k\,\frac{|\mathbf g|^2}{4}\right]$$
 
@@ -57,7 +61,7 @@ $$\begin{pmatrix} g_x\\ g_y\\ g_z\end{pmatrix} = \begin{pmatrix} a_x^{*} & b_x^{
 
 Das imaginäre (Absorptions-)Potential, das die thermisch diffuse Streuung (TDS) berücksichtigt, lautet
 
-$$U'_{g,h} = \gamma\,\frac{1}{\pi\Omega}\sum_k f'_k(\mathbf g,\mathbf h)\,\exp\!\left[2\pi i(\mathbf g-\mathbf h)\cdot\mathbf r_k\right]T_k(\mathbf g-\mathbf h, M_k)$$
+$$U'_{g,h} = \gamma\,\frac{1}{\pi\Omega}\sum_k o_k f'_k(\mathbf g,\mathbf h)\,\exp\!\left[-2\pi i(\mathbf g-\mathbf h)\cdot\mathbf r_k\right]T_k(\mathbf g-\mathbf h, M_k)$$
 
 mit dem **Absorptions-Streufaktor** — einem Integral, das den elastischen Streufaktor $f_e$ über die Ewald-Kugel faltet:
 
@@ -79,7 +83,7 @@ Der elastische Faktor $f_{e,k}$ im Integranden stammt aus zwei Quellen. Für **n
     Der Teil jenseits von $s = 6$ Å⁻¹ trägt 1,5–4,7 % zu $f'(0)$ bei (80–300 kV, $B = 0{,}3\text{–}1{,}0$ Å², Si/Fe/Au, $|\mathbf g|/2 \le 25$ nm⁻¹; bei 20 kV 1,3–3,7 %). Ein anderes Ausläufer-Modell ändert $f'$ nur um 0,04–0,43 % von $f'(0)$. Temari unterhalb von 6 Å⁻¹ statt der Peng-Anpassung, die bei 1,5–2,5 Å⁻¹ glatt in den Mott-Bethe-Ausläufer übergeht, ändert $f'$ um 0,06–0,27 % von $f'(0)$ und die simulierten Messgrößen (CBED, STEM, HRTEM) um höchstens 0,45 % (relative L2-Norm; Si, Au, Quarz, Graphit und Fe₃O₄; 80–300 kV; $B = 0{,}3\text{–}1{,}0$ Å²; STEM und HRTEM bei 10 und 20 nm, CBED bei 20–100 nm). Die Temari-Tabellen sind berechnete Werte, die ohne zertifizierte Fehlerschranke veröffentlicht sind (`certification_status = not_certified`).
 
 !!! note
-    Wenn $f_e$ eine reine Gauß-Summe ist, besitzt dieses Integral eine geschlossene Lösung als doppelte Gauß-Summe, die frühere Versionen von ReciPro als absorptiven Streufaktor verwendeten. Für ein $f_e$ mit dem Hoch-$s$-Ausläufer existiert keine geschlossene Form, daher wurde sie durch die numerische Quadratur ersetzt; verifiziert wurde, dass diese bei deaktiviertem Ausläufer die geschlossene Form reproduziert.
+    Wenn $f_e$ eine reine Gauß-Summe ist, besitzt dieses Integral eine geschlossene Lösung als doppelte Gauß-Summe, die frühere Versionen von ReciPro als absorptiven Streufaktor verwendeten. Auf das heutige $f_e$ mit seinem Ausläufer bei hohen $s$ ist diese Gaußformel nicht anwendbar. ReciPro verwendet daher numerische Quadratur. Das Verfahren wurde für eine reine Gaußsumme anhand des analytischen Ergebnisses überprüft.
 
 Die Koeffizienten $U^{C}$ und $U'$ sind die Einträge der Strukturmatrix $\mathbf A$ in [Anhang A3](index.md).
 
@@ -157,7 +161,7 @@ $$R_{\mathbf g}=|\mathbf g|\,Q_{\mathbf g}^{\,2}$$
 
 und Strahlen mit kleinerem $R_{\mathbf g}$ werden zuerst aufgenommen. Dies bevorzugt Strahlen mit kurzen reziproken Gittervektoren, die zugleich nahe an der Ewald-Kugel liegen.
 
-Die Reihung wird auf eine begrenzte Kandidatenmenge angewandt: höchstens etwa $8N$ Reflexe, die eine Bedingung für die Nähe zur Ewald-Kugel erfüllen und vom Ursprung nach außen gesammelt werden. Die $N$ Strahlen schließen den einfallenden Strahl ein, und äquivalente Strahlen am Ende der Liste werden gemeinsam aufgenommen, sodass die Anzahl $N$ überschreiten kann. Ein größeres $N$ erhöht die Obergrenze für die Kandidatenzahl, lockert aber nicht die Nähebedingung; der Vergleich verschiedener $N$ zeigt deren Einfluss daher nicht. Wird derselbe Kristall mit einer anderen Zelle beschrieben (zum Beispiel eine F-Zelle als P1), ändern sich sowohl die Bedingung als auch die Suche, und die Basis kann sich ändern. STEM verwendet eine andere Regel; siehe [9.2. STEM-Simulation](../../9-hrtem-stem-simulator/2-stem-simulation.md).
+Für die Rangfolge berücksichtigt ReciPro höchstens etwa $8N$ Reflexe. Es sucht vom Ursprung aus nach außen und wählt nur Reflexe aus, die ein Kriterium für die Nähe zur Ewald-Kugel erfüllen. Die $N$ Strahlen schließen den einfallenden Strahl ein. Standardmäßig werden an der Auswahlgrenze alle Strahlen gemeinsam aufgenommen, deren Bewertungen innerhalb einer Toleranz übereinstimmen. Daher kann die Zahl der Strahlen $N$ überschreiten. Ein größeres $N$ erhöht die Obergrenze für die Kandidatenzahl, lockert aber nicht das Kriterium für die Nähe zur Ewald-Kugel. Der Einfluss dieses Kriteriums lässt sich daher durch einen Vergleich verschiedener $N$ nicht erkennen. Wird derselbe Kristall mit einer anderen Zelle beschrieben (zum Beispiel eine F-Zelle als P1), ändern sich sowohl die Bedingung als auch die Suche, und die Basis kann sich ändern. STEM verwendet eine andere Regel; siehe [9.2. STEM-Simulation](../../9-hrtem-stem-simulator/2-stem-simulation.md).
 
 In praktischen Berechnungen ist es wichtig zu prüfen, wie stark sich die Intensität oder das Bild ändert, wenn die angeforderte Zahl der Bloch-Wellen erhöht wird. Starke Zonenachsenbedingungen und CBED-Muster mit HOLZ-Linien-Details können mehrere hundert Strahlen erfordern, während Bedingungen abseits der Zonenachse bereits mit weniger Strahlen konvergieren können.
 
@@ -189,6 +193,6 @@ Prüfen Sie dies bei STEM zusammen mit der Detektorwinkel-Einstellung. Inspizier
 ## Siehe auch
 
 - [Anhang A3. Dynamische Beugung mit der Bloch-Wellen-Methode](index.md)
-- [7.2. SAED simulation](../../7-diffraction-simulator/1-saed-simulation.md)
-- [7.4. CBED simulation](../../7-diffraction-simulator/3-cbed-simulation.md)
+- [7.1. SAED-Simulation](../../7-diffraction-simulator/1-saed-simulation.md)
+- [7.3. CBED-Simulation](../../7-diffraction-simulator/3-cbed-simulation.md)
 - [7. Beugungssimulator](../../7-diffraction-simulator/index.md)

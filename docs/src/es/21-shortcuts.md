@@ -6,9 +6,9 @@ ReciPro asocia muchas funciones a **combinaciones de teclas** y a **botones del 
 
 ---
 
-## Atajos para toda la aplicación
+## Atajos de inicio, rotación del cristal y captura de la interfaz
 
-Estos se instalan desde la [ventana principal](0-main-window.md), pero permanecen activos mientras las ventanas Visor de estructura, Estereograma, Simulador de difracción y Spot ID v1 tienen el foco.
+Los atajos para girar el cristal se registran en la [ventana principal](0-main-window.md) y siguen activos cuando el foco está en el Visor de estructura, el Estereograma, el Simulador de difracción o Spot ID v1.
 
 | Atajo | Acción |
 |----------|--------|
@@ -48,7 +48,7 @@ Algunas ventanas pueden desactivar el desplazamiento o el zoom (por ejemplo, en 
 
 ### Vistas de patrón de difracción { #pattern }
 
-Usadas por el patrón del [Simulador de difracción](7-diffraction-simulator/index.md), el patrón de Kikuchi de [EBSD](12-ebsd-simulation.md) y el [Estereograma](6-stereonet.md) 2-D. La diferencia clave respecto a las vistas 3-D: **arrastrar rota el propio cristal**, no solo la cámara, de modo que cada ventana vinculada se actualiza a la vez.
+Se usan en el patrón del [Simulador de difracción](7-diffraction-simulator/index.md), el patrón de Kikuchi de [EBSD](12-ebsd-simulation.md) y el [Estereograma](6-stereonet.md) 2D. **Al arrastrar se gira el propio cristal** y todas las ventanas vinculadas se actualizan a la vez. Arrastrar con el botón izquierdo en la vista 3D principal del Visor de estructura también cambia la orientación del cristal.
 
 | Acción | Resultado |
 |--------|--------|
@@ -59,7 +59,7 @@ Usadas por el patrón del [Simulador de difracción](7-diffraction-simulator/ind
 | Arrastrar un recuadro con el botón derecho | Acercar el zoom a la región seleccionada |
 | Arrastrar con el botón central | Desplazar |
 
-<!-- 261124Cl 作者の決定: ステレオネットと EBSD の菊池パターンにもホイールズームを付け、右クリックの縮小率を全表示で 1/1.2 に揃えた -->El patrón del Simulador de difracción, el Estereograma y el patrón de Kikuchi de EBSD hacen zoom con la rueda del ratón (×2 / ×1/2, recentrado en el cursor). No hay zoom con las teclas <kbd>+</kbd> / <kbd>-</kbd>.
+<!-- 261124Cl 作者の決定: ステレオネットと EBSD の菊池パターンにもホイールズームを付け、右クリックの縮小率を全表示で 1/1.2 に揃えた -->El patrón del Simulador de difracción, el Estereograma y el patrón de Kikuchi de EBSD se amplían o reducen con la rueda del ratón, normalmente con el centro en el cursor. En el Simulador de difracción, el centro permanece fijo si se marca **Fijar**. No hay zoom con las teclas <kbd>+</kbd> / <kbd>-</kbd>.
 
 ### Vistas de imagen { #image }
 
@@ -77,7 +77,7 @@ Usadas por los paneles de resultados de [HRTEM/STEM](9-hrtem-stem-simulator/inde
 ## Referencia por ventana
 
 ### 0. Ventana principal
-[Abrir página →](0-main-window.md) · además de los atajos para toda la aplicación anteriores.
+[Abrir página →](0-main-window.md) · además de los atajos de inicio, rotación del cristal y captura de la interfaz indicados arriba.
 
 | Atajo | Acción |
 |----------|--------|
@@ -110,7 +110,7 @@ La Información de simetría no tiene combinaciones especiales de teclas/ratón.
 | Atajo | Acción |
 |----------|--------|
 | <kbd>CTRL</kbd>+<kbd>SHIFT</kbd>+<kbd>C</kbd> | Copiar la imagen renderizada al portapapeles |
-| Doble clic izquierdo en un átomo | Mostrar coordenadas, distancias a los vecinos más próximos y ángulos de enlace |
+| Doble clic izquierdo en un átomo | Mostrar coordenadas, distancias a los átomos cercanos y ángulos de enlace |
 | Arrastrar con el botón izquierdo el gizmo de ejes cristalográficos | Rotar el modelo (sin giro en el plano) |
 | Arrastrar con el botón izquierdo el gizmo de luz | Cambiar la dirección de iluminación |
 
@@ -181,7 +181,7 @@ La Información de simetría no tiene combinaciones especiales de teclas/ratón.
 
 | Atajo | Acción |
 |----------|--------|
-| <kbd>CTRL</kbd>+<kbd>S</kbd> | Guardar el texto del editor de vuelta en la entrada seleccionada de la lista de macros |
+| <kbd>CTRL</kbd>+<kbd>S</kbd> | Guardar el texto del editor en la macro seleccionada si el campo de nombre coincide con el nombre de esa macro |
 | <kbd>F10</kbd> | Avanzar un paso (durante la ejecución paso a paso) |
 | Doble clic en una fila de la lista de ayuda de funciones | Insertar la firma de esa función en el cursor |
 | Soltar un archivo `.mcr` sobre la ventana | Cargarlo en el editor y añadirlo a la lista de macros (el nombre del archivo pasa a ser el nombre de la macro) |

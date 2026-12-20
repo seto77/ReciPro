@@ -2,7 +2,7 @@
 
 **ALCHEMI (Atom Location by CHannelling-Enhanced MIcroanalysis)** détermine **quel site occupe un dopant** en mesurant les rendements de rayons X caractéristiques pendant que le cristal est incliné le long d'une rangée systématique, puis en exploitant la dépendance en orientation. Le simulateur ALCHEMI de ReciPro calcule, en direct (forward), la **courbe d'inclinaison (rendement d'ionisation en fonction de l'orientation)** à partir d'une structure cristalline et d'un jeu d'hypothèses de site.
 
-> **Il s'agit d'une fonction Preview.** La v1 n'effectue qu'un **calcul direct unidimensionnel** ; l'ajustement aux données expérimentales et la carte 2D (2D-HARECXS) ne sont pas implémentés (ces onglets sont masqués). **À la connaissance des auteurs, il n'existe aucun autre simulateur direct ALCHEMI accessible au public.** Faute d'implémentation permettant un recoupement, lisez [Domaine de validité et limites connues](#domaine-de-validité-et-limites-connues) avant d'exploiter les résultats de façon quantitative.
+> **Il s'agit d'une fonction en version préliminaire.** La v1 n'effectue qu'un **calcul direct unidimensionnel** ; l'ajustement aux données expérimentales et la carte 2D (2D-HARECXS) ne sont pas implémentés (ces onglets sont masqués). **À la connaissance des auteurs, il n'existe aucun autre simulateur direct ALCHEMI accessible au public.** Lisez [Domaine de validité et limites connues](#domaine-de-validité-et-limites-connues) avant d'exploiter les résultats de façon quantitative.
 
 Ouvrez-le depuis le menu **Options** du [Simulateur de diffraction](index.md) → **Simulateur ALCHEMI...**
 
@@ -25,7 +25,7 @@ Les formules et les définitions des symboles figurent dans [A3.6. Calcul ALCHEM
 
 ### Composante déchenalisée
 
-Décocher **Inclure la composante déchenalisée** dans le cadre **Calcul** supprime ce terme. Il représente plusieurs dizaines de pour cent du rendement total aux épaisseurs usuelles ; l'omettre fait paraître le contraste de site plus fort qu'il ne l'est.
+Décochez **Inclure la composante déchenalisée** dans le cadre **Calcul** pour supprimer ce terme. Selon l'épaisseur, il peut représenter plusieurs dizaines de pour cent du rendement total. L'omettre peut exagérer le contraste entre sites après normalisation.
 
 ### Grandeur de sortie {#output-quantity}
 
@@ -39,7 +39,7 @@ Pour un canal de couche, la grandeur primaire est le **nombre de lacunes de couc
 
 L'étape 2 en particulier ne se rattrape pas après coup en multipliant la courbe finie par un unique facteur d'absorption : il faudrait d'abord résoudre le rendement en profondeur. Comparer ces courbes à des intensités mesurées, à des facteurs k ou à des compositions suppose donc d'effectuer en dehors de ReciPro les étapes que ReciPro n'effectue pas : les trois pour un canal de couche et, pour une série de raies, les étapes 2 et 3 ainsi que la cascade Auger de l'étape 1.
 
-Notez lesquelles survivent à une normalisation. Les étapes 1 et 3, ainsi que toute absorption traitée comme une constante, sont **multiplicatives et indépendantes de l'orientation** : elles disparaissent donc dans la normalisation ICP (moyenne du balayage), même pour deux raies d'énergies très différentes. **L'auto-absorption, en général, non** : la canalisation modifie la distribution en profondeur où les lacunes sont créées, si bien que la fraction absorbée varie elle-même au long du balayage et survit à la normalisation. C'est contre ce résidu que le choix de raies d'énergies voisines est utile.
+La normalisation ICP divise chaque courbe par sa moyenne sur le balayage. Les effets des étapes 1 et 3 et ceux de l'absorption s'annulent lorsqu'ils interviennent comme **facteurs multiplicatifs indépendants de l'orientation**, même pour des raies d'énergies très différentes. Un fond additif ou un recouvrement de pics peut subsister. **L'auto-absorption ne s'annule généralement pas.** La canalisation modifie la répartition en profondeur des lacunes créées. La fraction absorbée varie donc au cours du balayage et son effet persiste après normalisation. Choisir des raies d'énergies proches aide à limiter cet effet résiduel.
 
 ---
 
@@ -50,14 +50,14 @@ Notez lesquelles survivent à une normalisation. Les étapes 1 et 3, ainsi que t
 | Élément | Description | Défaut |
 |---------|-------------|--------|
 | **Rangée g = ( h k l )** | Rangée systématique à balayer, donnée par les indices de réflexion $(h\,k\,l)$ de son vecteur du réseau réciproque $\mathbf{g} = h\mathbf{a}^* + k\mathbf{b}^* + l\mathbf{c}^*$ — et non une direction $[u\,v\,w]$. L'axe d'inclinaison est pris perpendiculaire à la fois au faisceau et à ce $\mathbf{g}$, de sorte que le balayage traverse les conditions de Bragg de cette rangée | (1 0 0) |
-| **Plage ±** | Demi-largeur du balayage en inclinaison (mrad). Au-delà d'environ 10 mrad, une base union fixe n'est plus garantie ; au-delà de 30 mrad, on sort de la garantie v1 | 8 mrad |
+| **Plage ±** | Demi-largeur du balayage en inclinaison (mrad). Les avertissements portent sur la largeur totale. Au-delà de 10 mrad, vérifiez la convergence avec la base élargie. Au-delà de 30 mrad, le balayage sort du domaine garanti pour la base fixe de la v1. Le réglage par défaut de ±8 mrad dépasse déjà le premier seuil. | 8 mrad |
 | **Points** | Nombre de points de balayage (3–1001) | 101 |
 
-La ligne du dessous indique l'angle de Bragg $\theta_B$ de la rangée choisie, à combien de $\theta_B$ correspond la largeur de balayage, et le pas d'inclinaison — vous voyez donc avant l'exécution jusqu'où va réellement le balayage.
+La ligne suivante indique l'angle de Bragg $\theta_B$ de la rangée choisie, la demi-largeur du balayage en unités de $\theta_B$ et le pas d'inclinaison. Vous connaissez ainsi l'étendue réelle du balayage avant de lancer le calcul.
 
 ⚠ **La valeur par défaut de ±8 mrad est un point de départ commode, pas un optimum de la littérature.** La revue de Jones (2002) ne prescrit aucune largeur de balayage chiffrée en mrad, et les bornes supérieures citées dans le tableau ci-dessus sont des limites du calcul numérique de la v1, non des recommandations. Jugez plutôt l'étendue en unités de $\theta_B$ (c'est ce qu'indique la ligne sous le tableau) et choisissez-la de sorte que les traits dynamiques que vous voulez comparer tombent à l'intérieur du balayage.
 
-⚠ L'affirmation selon laquelle l'éclairement peut être ouvert jusqu'à **environ l'angle de Bragg** — donnée par Jones pour la condition optimisée en rangée systématique — porte sur le **demi-angle de convergence du cône incident**, c'est-à-dire sur **Étalement angulaire** dans le cadre **Calcul** ci-dessous. Ce n'est **pas** une demi-largeur de balayage recommandée. Ce sont deux grandeurs différentes, à ne pas confondre.
+⚠ Pour la condition optimisée en rangée systématique, Jones indique qu'on peut ouvrir le cône d'éclairement jusqu'à **environ l'angle de Bragg**. Il s'agit du **demi-angle de convergence du cône incident**. Le réglage **Étalement angulaire** du cadre **Calcul** attend la largeur à mi-hauteur d'une gaussienne. L'indication de Jones ne constitue **pas** une recommandation pour la demi-largeur du balayage.
 
 ### Épaisseur
 
@@ -69,18 +69,18 @@ Le contraste de site varie fortement — et peut même changer de signe — entr
 
 | Élément | Description | Défaut |
 |---------|-------------|--------|
-| **Ondes diffr. max.** | Borne supérieure du nombre d'ondes de Bloch par orientation (1–1600). L'union sur tout le balayage est plus grande | 120 |
+| **Ondes diffr. max.** | Nombre demandé de faisceaux diffractés par orientation (1–1600). Les ex æquo au seuil de sélection peuvent augmenter le nombre réel. Le calcul utilise l'union des réflexions retenues pour toutes les orientations du balayage. | 120 |
 | **Solveur** | Moteur de calcul du problème aux valeurs propres : **Natif** (Eigen C++) ou **Managé** (.NET). Là où le solveur natif est indisponible, le choix est fixé à Managé | Natif |
 | **Inclure la composante déchenalisée** | Ajouter ou non la composante déchenalisée ($Y_\text{dech}$ dans [A3.6](../appendix/a3-bloch-wave/alchemi.md)) | activé |
 | **Étalement angulaire** | Convolue la courbe avec l'étalement angulaire du faisceau incident : **Aucun** ou **Gaussian** avec une largeur à mi-hauteur en mrad. C'est un post-traitement sur l'axe des orientations, appliqué **avant** la normalisation d'affichage | Aucun |
 
-**Le plafond de 1600 faisceaux est le pendant de la plage tabulée $s \le 16\ \text{Å}^{-1}$ du facteur de forme d'ionisation.** En pratique, même 1600 faisceaux n'exigent qu'environ 10,5 Å⁻¹, de sorte que la plage tabulée n'est jamais épuisée tant que le plafond est respecté. La valeur réellement atteinte est indiquée sur la première ligne de la zone de [diagnostic de base](#diagnostic-de-base) sous le graphique.
+La limite de saisie de 1600 faisceaux a été choisie en tenant compte de la plage tabulée $s \le 16\ \text{Å}^{-1}$. Lors d'un essai sur β-AlCo, une demande de 1600 faisceaux a donné une borne supérieure d'environ 10,5 Å⁻¹. Dans d'autres conditions, la plage tabulée peut être dépassée. La première ligne du [diagnostic de base](#diagnostic-de-base) sous le graphique indique la borne supérieure estimée pour la base retenue.
 
 ### Canaux d'ionisation
 
-Liste des couples élément / couche à ioniser. Chaque ligne se lit `élément (Z) couche   énergie de seuil   U = surtension`, avec une étiquette entre parenthèses là où la prudence s'impose.
+La liste indique les couches électroniques et les séries de raies X caractéristiques prises en charge pour les éléments du cristal actuel. Chaque ligne se lit `élément (Z) couche   énergie de seuil   U = surtension`, avec une étiquette entre parenthèses là où la prudence s'impose.
 
-- Les canaux qui **ne peuvent pas être excités** (l'énergie incidente est sous le seuil d'absorption) ou qui sont **hors de la plage tabulée** sont listés avec le motif et ne peuvent pas être cochés
+- Les canaux qui **ne peuvent pas être excités** (l'énergie incidente est sous le seuil d'absorption) ou qui sont **hors de la plage d'énergie incidente tabulée** sont listés avec le motif et ne peuvent pas être cochés
 - Les canaux dont la surtension $U = E_0/E_\text{seuil}$ est inférieure à 1,2 portent un avertissement, la section efficace y étant moins fiable
 
 ### Hypothèses de site
@@ -111,31 +111,31 @@ Une fois le calcul terminé, une courbe est tracée par couple site × canal. La
 
 ### Contraste et corrélation
 
-Les dernières lignes de la zone de diagnostic en lecture seule sous la courbe (faire défiler pour la suite ; le texte peut être sélectionné et copié) donnent, par série, le **contraste** $(\max-\min)/\text{moyenne}$ et le **coefficient de corrélation** $r$ par rapport à la première série. C'est un résumé permettant de juger d'un coup d'œil quel site agit : deux séries dont $r$ est proche de $+1$ ont la même dépendance en orientation, ce qui signifie que ces données ne peuvent pas séparer ces sites.
+Les dernières lignes de la zone de diagnostic en lecture seule sous la courbe (faire défiler pour la suite ; le texte peut être sélectionné et copié) donnent, par série, le **contraste** $(\max-\min)/\text{moyenne}$ et le **coefficient de corrélation** $r$ par rapport à la première série. Ces indications aident à distinguer les contributions des sites. Deux séries dont $r$ est proche de $+1$ varient de façon similaire avec l'orientation. Il peut alors être difficile de distinguer les contributions des sites à partir de ces seules données.
 
 ### Diagnostic de base
 
-Les premières lignes de la zone de diagnostic indiquent l'état de la base, un élément par ligne.
+Les premières lignes de la zone de diagnostic indiquent l'état de la base.
 
 ```text
-basis 347 (184 + 163)   F(s) ≤ 6.20 Å⁻¹   expanded-basis 6.7e-3
+basis 347 (184 + 163)   s ≤ 6.20 Å⁻¹   expanded-basis 6.7e-3
 ⚠ aptitude au fit NON évaluée (la v1 ne certifie pas les ajustements quantitatifs d'occupation)
 ⚠ Experimental : vérifié uniquement face à un code multislice (beta-AlCo [001], 250 keV)
 ```
 
-- **basis N (centre seul + ajoutés par l'union)** : taille de la véritable union des réflexions sur toutes les orientations du balayage
-- **F(s) ≤ … Å⁻¹** : le plus grand argument de facteur de forme réellement exigé par la base
-- **expanded-basis** : écart relatif maximal lorsque le centre et les deux extrémités du balayage sont résolus de nouveau avec une base 1,25×. C'est un **indicateur indirect de l'erreur de convergence**
-- **aptitude au fit** : la v1 indique toujours **NON évaluée**. Le diagnostic présente trois défauts connus — son dénominateur est le
-  maximum sur tout le tenseur, son numérateur est le rendement absolu, et il passe trivialement quand la base 1,25× n'augmente
-  pas réellement — de sorte que certifier un résultat « apte » se tromperait dans la mauvaise direction
+- **basis N** donne le nombre de réflexions distinctes retenues pour l'ensemble des orientations du balayage. Les deux nombres entre parenthèses indiquent combien sont retenues au centre du balayage et combien s'y ajoutent pour les autres orientations.
+- **s ≤ … Å⁻¹** indique une borne supérieure de l'argument $s$ du facteur de forme, estimée à partir de la plus grande norme des vecteurs du réseau réciproque de la base.
+- **expanded-basis** fournit un **indicateur de l'erreur de convergence**. Le nombre demandé de faisceaux par orientation est multiplié par 1,25, puis la base est reconstruite par union des réflexions. Les rendements sont recalculés au point central du balayage et aux deux extrémités. Le diagnostic rapporte le plus grand écart absolu à la plus grande valeur absolue des rendements recalculés, toutes comparaisons confondues.
+- **aptitude au fit**. La v1 indique toujours **NON évaluée**. Le diagnostic présente trois limites. Son dénominateur est la
+  plus grande valeur absolue des rendements recalculés, toutes comparaisons confondues. Il utilise des rendements non normalisés et peut donner un écart nul si la base retenue
+  ne s'agrandit pas effectivement. Certifier l'aptitude à l'ajustement risquerait donc de donner une fausse assurance.
 - **Experimental** : chaque exécution porte cette étiquette avec le domaine vérifié, car seul β-AlCo a été contrôlé quantitativement
 
-⚠ **La v1 ne certifie pas les ajustements quantitatifs d'occupation.** La valeur brute du diagnostic reste affichée et plus elle est petite mieux c'est, mais traitez-la comme une indication, non comme une note de réussite. Notez aussi qu'elle est définie sur le **rendement absolu** : elle est donc conservatrice si vous ne regardez que l'ICP (qui divise par la moyenne du balayage).
+⚠ **La v1 ne certifie pas les ajustements quantitatifs des taux d'occupation.** Plus la valeur brute affichée est faible, mieux c'est. Elle ne fournit toutefois aucun seuil de validation. Le diagnostic utilise les **rendements non normalisés**. Après division par la moyenne du balayage, les variations de l'ICP peuvent être plus grandes ou plus petites.
 
 D'autres avertissements sont ajoutés sous forme de lignes séparées (chacune précédée de ⚠) dans la zone de diagnostic, dans les situations suivantes.
 
-- **Tension d'accélération inférieure à 80 kV** : à cette tension, la table de facteurs de forme ne garantit pas $s$ jusqu'à $16\ \text{Å}^{-1}$. Le calcul reste correct tant que le $s$ exigé par la base reste dans la plage certifiée : c'est donc un **avis, pas un refus**
+- **Tension d'accélération de 30 kV inclus à 80 kV exclus**. Dans cet intervalle, la table des facteurs de forme ne garantit pas la couverture de $s$ jusqu'à $16\ \text{Å}^{-1}$. Cette limite reste sans effet tant que les valeurs de $s$ requises par la base restent dans la plage certifiée. Il s'agit d'un **avertissement qui ne bloque pas le calcul**.
 - **Troncature du facteur de forme** : là où $F(s)$ au-delà de la plage certifiée a été tronqué à zéro, **la borne d'erreur correspondante $|F| \le \varepsilon$ est affichée numériquement**. Rien n'est extrapolé en silence
 
 ---
@@ -191,20 +191,20 @@ Pour juger un résultat, distinguez trois choses différentes.
 
 ### Domaine vérifié quantitativement
 
-**β-AlCo [001] à 250 keV, canaux Al-K / Co-K / Co-L** — et rien d'autre. Comparaison avec un calcul multitranche + phonons gelés (py_multislice), dont la formulation dynamique est totalement indépendante :
+La comparaison initiale se limite à **β-AlCo [001] à 250 keV, canaux Al-K, Co-K et Co-L**. Elle repose sur les données de facteurs de forme v3 et un calcul multislice indépendant avec phonons gelés (py_multislice). Les valeurs ci-dessous correspondent respectivement à 2, 4, 10, 20 et 30 nm. Chaque valeur est le rapport entre la racine de la moyenne des carrés des résidus (RMS) et l'amplitude crête à crête de l'ICP de py_multislice.
 
-- **Site Al (colonne légère)** : résidu RMS rapporté à la modulation ICP ≤3,2 % à toutes les épaisseurs, ≤0,6 % pour $t \ge 10$ nm
-- **Site Co (colonne lourde)** : ≤3 % pour $t \le 4$ nm, mais **6–17 % pour $t \gtrsim 10$ nm**
+- **Site Al (colonne légère)**. Pour Al-K, les résidus relatifs valent 3,24, 1,60, 0,40, 0,37 et 0,55 %.
+- **Site Co (colonne lourde)**. Ils valent 3,30, 1,09, 6,18, 9,08 et 8,43 % pour Co-K et 4,07, 2,14, 16,52, 11,16 et 4,70 % pour Co-L.
 
-Tout autre système, élément, couche ou tension est « calculable » mais non « vérifié quantitativement ».
+Les autres systèmes, éléments, couches et tensions pris en charge n'ont pas fait l'objet des mêmes vérifications quantitatives.
 
 **Aucune comparaison avec des données expérimentales n'a été effectuée.** La comparaison ci-dessus est une comparaison entre codes, sur $t$ = 2–30 nm. La valeur de 10–19 points citée dans la section suivante est un *diagnostic* servant à isoler la cause de l'écart : ce n'est pas une correction appliquée par le simulateur, et l'accord obtenu après son application n'est pas revendiqué comme une vérification.
 
 ### Erreur systématique connue — le terme déchenalisé n'a pas de corrélation de site
 
-Le terme déchenalisé de la v1 est une constante indépendante de l'orientation ; son seul effet sur l'ICP est de le ramener vers 1. En réalité, une partie des électrons diffusés thermiquement se rechenalise dans les colonnes et, étant de forts diffuseurs, revient **préférentiellement vers les colonnes lourdes**. Dans la comparaison ci-dessus, la valeur effective de cette contribution était **sous-estimée de 10 à 19 points sur les colonnes lourdes**.
+Dans la v1, le rendement de la composante déchenalisée dépend du flux cohérent perdu à chaque orientation, sans corrélation avec le site. Il peut réduire la modulation de l'ICP. Une explication possible de l'écart est qu'une partie des électrons diffusés thermiquement se canalise à nouveau, de préférence dans les colonnes lourdes. Pour Co-K à 10, 20 et 30 nm, la fraction effective de fond déduite d'un ajustement à fond constant dépassait la fraction déchenalisée calculée d'**environ 10 à 19 points de pourcentage**.
 
-→ **Pour les sites légers ou faiblement diffusants, ou pour $t \lesssim 5$ nm, l'accord avec une implémentation indépendante est de 1–3 %. Pour les colonnes lourdes avec $t \gtrsim 10$ nm, il subsiste une erreur systématique de 6–17 % de la modulation ICP.** Un modèle de réinjection portant une corrélation de site est reporté à la v1.1 ou plus tard.
+→ **Dans cette comparaison, les résidus relatifs de Co-K et de Co-L étaient plus élevés à 10, 20 et 30 nm qu'à 2 et 4 nm. Pour Al-K, le résidu relatif restait inférieur à 0,6 % à 10, 20 et 30 nm.** L'introduction d'un modèle de réinjection tenant compte des corrélations avec les sites est reportée à la v1.1 ou à une version ultérieure.
 
 ### Non inclus dans le modèle direct
 
@@ -223,7 +223,7 @@ La matrice d'ionisation de la v1 est fonction du seul vecteur $G = \mathbf{g}_h 
 
 ⚠ **Ce chiffre est un repère empirique et dépendant du modèle, pas un seuil strict — et ReciPro ne s'en sert pas pour rejeter quoi que ce soit.** Les raies situées en dessous sont calculées normalement, et ce sont souvent celles qui intéressent : Al-K est à 1,49 keV et Co-L à 0,79 keV, toutes deux appartenant au jeu β-AlCo utilisé pour la comparaison entre codes ci-dessus.
 
-Ce que ce chiffre repère, c'est l'endroit où la réduction à un **seul** vecteur $G$ commence à devenir insuffisante. L'événement d'ionisation ne se produit pas sur le noyau : sa probabilité est maximale à une distance finie du noyau, et cette distance croît quand l'énergie requise diminue. Notez ce que l'approximation conserve et ce qu'elle abandonne : $F_c(|G|/2)$ dépend du moment, une portée d'interaction finie **est** donc conservée ; ce qui est abandonné, c'est la dépendance séparée vis-à-vis des deux transferts de moment, c'est-à-dire la structure non locale de la MDFF complète. À mesure que la délocalisation augmente, c'est cette structure abandonnée qui commence à compter.
+Cette valeur indique à partir de quand la réduction à un **seul** vecteur $G$ devient insuffisante. En général, plus la perte d'énergie est faible, plus l'ionisation des couches internes par le faisceau d'électrons est délocalisée dans l'espace. La dépendance de $F_c(|G|/2)$ vis-à-vis du transfert de quantité de mouvement **préserve** une portée d'interaction finie. En revanche, l'approximation néglige la dépendance distincte à l'égard des deux transferts de quantité de mouvement, c'est-à-dire la structure non locale de la MDFF complète. Cette structure devient importante quand la délocalisation augmente.
 
 L'énergie de la raie ne suffit pas à certifier un résultat : l'extension spatiale de la couche, l'orientation, l'épaisseur et les vecteurs réciproques réellement exigés par la base interviennent tous. Traitez 3–4 keV comme une invitation à regarder de plus près, non comme une note de réussite. Lorsque le choix existe, comparer des raies d'**énergies voisines** rend les biais de délocalisation des deux plus comparables ; Jones (2002) recommande précisément cela comme première mesure pratique, et comme seconde de préférer une rangée systématique à un axe de zone — c'est la géométrie que calcule la v1 (un axe de zone canalise plus fortement, mais demande une correction de délocalisation plus grande).
 
@@ -234,7 +234,7 @@ L'énergie de la raie ne suffit pas à certifier un résultat : l'extension spat
 - **Approximation traceur uniquement** : la superposition linéaire des réponses de site n'est valable que dans la limite diluée où le dopant ne perturbe pas le champ d'onde élastique. La VCA à concentration finie est hors du périmètre de la v1
 - **Approximation du facteur de forme local** : la matrice d'ionisation $\mu$ ([A3.6](../appendix/a3-bloch-wave/alchemi.md)) n'est fonction que de $G = \mathbf{g}_h - \mathbf{g}_g$, et non de la MDFF à deux impulsions (Modèle A d'OAR 1999). L'approximation est la plus faible pour les couches K des éléments légers et les seuils de basse énergie — voir [ci-dessus](#local-approximation)
 - **Des lacunes pour les canaux de couche, des photons X générés pour les séries de raies** : le rendement de fluorescence et le branchement des raies ne sont appliqués qu'aux séries de raies, sans la cascade Auger
-- **La borne inférieure de la tension d'accélération est 80 kV** : c'est la tension la plus basse à laquelle $s = 16\ \text{Å}^{-1}$ peut être garanti, non un seuil de refus
+- **Les tensions d'accélération prises en charge vont de 30 à 400 kV.** La couverture complète jusqu'à $s = 16\ \text{Å}^{-1}$ est garantie de 80 à 400 kV. Aux tensions plus basses comprises dans la plage prise en charge, le domaine certifié de $s$ peut être plus restreint.
 
 ---
 

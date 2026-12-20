@@ -10,7 +10,7 @@ ReciPro 매크로의 실용 예제입니다. 처음 몇 개는 초보자를 위�
 
 ### A. 기본 루프
 
-에디터를 익히는 가장 쉬운 방법입니다. **Step by step**으로 실행하고 디버그 패널에서 `i`와 `sq`가 변하는 것을 관찰하세요 — 이것이 값을 "출력"하는 ReciPro 방식입니다 (`print()`는 동작하지 않습니다).
+편집기 사용법을 익히기 좋은 예제입니다. **Step by step**으로 한 줄씩 실행하면서 디버그 패널에서 `i`와 `sq`의 변화를 확인하세요. 매크로 편집기에는 `print()` 출력이 표시되지 않습니다.
 
 ```python
 # Loop 10 times and compute the squares.
@@ -45,6 +45,8 @@ ReciPro.Dir.ProjectAlongAxis(0, 0, 1)
 
 ### E. 처음 몇 개 결정을 순회하기
 
+이 예제를 실행하려면 결정 목록에 항목이 5개 이상 있어야 합니다.
+
 ```python
 # Collect the names of the first 5 crystals in the list.
 names = []
@@ -71,6 +73,8 @@ ReciPro.Dir.ProjectAlongAxis(0, 0, 1)
 ## 일괄 처리 예제
 
 ### 1. 모든 결정의 회절 패턴 저장하기
+
+이 예제는 운동학적 회절을 사용합니다. `SkipRendering`은 동역학적 회절 모드에서만 스폿 그리기를 생략합니다.
 
 ```python
 folder = ReciPro.File.GetDirectoryPath()
@@ -146,7 +150,7 @@ ReciPro.File.SaveText(info, "spot_info.csv")
 
 ## 팁
 
-- **값 확인하기**: 이 환경에서는 `print()`가 동작하지 않습니다 (콘솔 없음). **Step by step** 실행을 사용하고, 각 줄의 지역 변수를 나열하는 디버그 패널을 관찰하세요.
+- **값 확인하기** — 매크로 편집기에는 `print()` 출력이 표시되지 않습니다. 외부에서 실행하면 출력을 받을 수 있습니다. 편집기에서는 **Step by step**으로 한 줄씩 실행하면서 디버그 패널에서 지역 변수를 확인하세요.
 - **`math`는 미리 임포트됨**: `math.sqrt(x)`, `math.sin(x)`, `math.pi`, `math.radians(deg)`는 `import math` 없이 사용할 수 있습니다.
 - **일괄 처리 가속**: `ReciPro.DifSim.SkipRendering = True`는 **동역학** 모드에서만 반사점 그리기를 건너뜁니다 (계산 자체는 그대로 실행되므로 `SpotInfo()` 일괄 처리에 적합하며, 그동안 저장한 이미지에는 반사점이 없습니다). 이후에 `False`로 되돌리세요. 운동학/여기 오차 모드에서는 효과가 없습니다.
 - **렌더링 대기**: GUI가 따라잡아야 할 때는 `ReciPro.Sleep(ms)`를 호출하여 실행을 일시 정지하세요.

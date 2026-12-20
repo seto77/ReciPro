@@ -5,7 +5,7 @@
 La fonction **Simulateur de diffraction** simule le cliché de diffraction enregistré sur un détecteur. Le détecteur est un plan fini de pixels placé à une distance fixe de l'échantillon, et il peut être incliné par rapport au faisceau incident. Pour reproduire cela avec précision, il faut connaître la relation géométrique entre le détecteur et l'échantillon, ainsi que la taille des pixels et leur nombre. Pour le système de coordonnées de base (orientation), voir [A1.1. Système de coordonnées de base et orientation du cristal](1-orientation.md).
 
 !!! note "Z et Y diffèrent du système d'orientation"
-    Dans le système de coordonnées du détecteur, <span class="rp-steel">$Z$</span> est parallèle au faisceau et <span class="rp-steel">$Y$</span> pointe vers le bas. Cela diffère du système de coordonnées d'orientation, dans lequel le faisceau est dirigé selon <span class="rp-blue">$-Z$</span> et <span class="rp-green">$Y$</span> pointe vers le haut. Le système du détecteur suit la convention habituelle d'image/détecteur (origine en haut à gauche, <span class="rp-steel">$Y$</span> croissant vers le bas).
+    Dans le repère de l'espace réel centré sur l'échantillon, <span class="rp-steel">$Z$</span> est parallèle au faisceau et <span class="rp-steel">$Y$</span> pointe vers le bas. Cela diffère du système de coordonnées d'orientation, dans lequel le faisceau est dirigé selon <span class="rp-blue">$-Z$</span> et <span class="rp-green">$Y$</span> pointe vers le haut. Les coordonnées en pixels ont leur origine dans le coin supérieur gauche, avec <span class="rp-cyan">$Y''$</span> croissant vers le bas. L'origine des coordonnées du détecteur est le pied de la perpendiculaire abaissée de l'échantillon sur le plan du détecteur.
 
 ## Avant la rotation (détecteur perpendiculaire au faisceau)
 
@@ -36,7 +36,7 @@ Une fois le détecteur incliné :
 - <span class="rp-red">**Camera length 1** ($C_1$)</span> = distance de l'<span class="rp-steel">échantillon</span> au <span class="rp-red">direct spot</span>.
 - <span class="rp-brown">**Camera length 2** ($C_2$)</span> = distance de l'<span class="rp-steel">échantillon</span> au <span class="rp-brown">foot</span>.
 - L'origine des <span class="rp-brown">**coordonnées du détecteur**</span> reste au <span class="rp-brown">**foot**</span> ; l'origine des <span class="rp-cyan">**coordonnées en pixels**</span> reste au <span class="rp-cyan">**coin supérieur gauche**</span>.
-- Les directions <span class="rp-steel">$X$ / $Y$</span> ne coïncident plus avec <span class="rp-brown">$X'$ / $Y'$</span>.
+- Les directions <span class="rp-steel">$X$ / $Y$</span> ne coïncident généralement plus avec <span class="rp-brown">$X'$ / $Y'$</span>.
 
 ## Glossaire des paramètres
 

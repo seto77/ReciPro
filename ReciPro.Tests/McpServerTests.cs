@@ -1493,6 +1493,11 @@ public class McpServerTests
             }
             finally { record.ReleaseMutex(); }
         }
+        using (File.Open(Path.Combine(s.Home, "jobs", ids[1], "job.json"), FileMode.Open, FileAccess.Read, FileShare.None)) // ほかのソフトがファイルだけを開いている (codex2 a48 #7-A)
+        {
+            Assert.Equal("JOB_BUSY", (string)s.Call("job_status", new() { ["job_id"] = ids[1], ["wait_s"] = 0 })["structuredContent"]!["error"]!["code"]);
+            Assert.Equal("TOO_MANY_JOBS", (string)start()["error"]!["code"]);
+        }
         Assert.Equal("running", (string)s.CallOk("job_status", new() { ["job_id"] = ids[0], ["wait_s"] = 0 })["state"]);
         Directory.Delete(Path.Combine(s.Home, "jobs", ids[0]), true);
         Assert.Equal("succeeded", (string)s.Wait((string)start()["job_id"]!, 120)["state"]); // 1 件空けば受け付ける

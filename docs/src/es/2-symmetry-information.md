@@ -36,7 +36,7 @@ El panel superior izquierdo enumera, para el grupo espacial actual:
 
 Introduzca dos planos cristalinos \((h_1, k_1, l_1)\), \((h_2, k_2, l_2)\) o dos índices de dirección \([u_1, v_1, w_1]\), \([u_2, v_2, w_2]\) para obtener:
 
-- el espaciado d de cada plano / la longitud de cada eje,
+- la distancia interplanar d de cada familia de planos / la longitud del vector de red definido por cada conjunto de índices de dirección,
 - el ángulo entre los dos planos (o los dos ejes),
 - el ángulo entre la normal del plano 1 y el eje 1, y entre la normal del plano 2 y el eje 2 (90° cuando el eje está contenido en el plano),
 - **Eje paralelo a ambos planos** (el eje de zona [*uvw*] de los dos planos) y **Plano que contiene ambos ejes** (el plano (*hkl*) que contiene los dos ejes). Los signos siguen [*uvw*] = (*h*₁*k*₁*l*₁) × (*h*₂*k*₂*l*₂) y (*hkl*) = [*u*₁*v*₁*w*₁] × [*u*₂*v*₂*w*₂]. <!-- 261106Cl 作者の決定 B16 --> <!-- 261105Cl 監査: 画面のラベル (FormSymmetryInformation.cs label40/label42) と面・軸の角度のツールチップ (numericBoxAnglePlaneAxis1/2.ToolTip) に合わせた。以前の「normal to」は逆 -->

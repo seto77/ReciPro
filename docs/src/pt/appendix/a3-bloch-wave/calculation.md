@@ -24,11 +24,15 @@ $$\gamma = \frac{m}{m_0} = 1 + \frac{e_0 E}{m_0 c^2}, \qquad \beta = \frac{v}{c}
 
 ## Potencial do cristal para o espalhamento elástico
 
-O coeficiente de Fourier do potencial do cristal para o espalhamento elástico, somado sobre os átomos $k$ nas posições $\mathbf r_k$, é
+Adotamos a convenção de fase do Apêndice A2. Para a linha $\mathbf g$ e a coluna $\mathbf h$, as expressões a seguir usam $\mathbf g-\mathbf h$. A implementação passa a diferença oposta, $\mathbf h-\mathbf g$, e usa sinal positivo no expoente. Sendo $o_k$ a ocupação do átomo $k$ na posição $\mathbf r_k$, o coeficiente de Fourier do potencial elástico do cristal é
 
-$$U_{\mathbf g}^{C} = \gamma\,\frac{1}{\pi\Omega}\sum_k f_k(\mathbf g)\,\exp\!\left[2\pi i\,\mathbf g\cdot\mathbf r_k\right]T_k(\mathbf g, M_k)$$
+$$U_{\mathbf g}^{C} = \gamma\,\frac{1}{\pi\Omega}\sum_k o_k f_k(\mathbf g)\,\exp\!\left[-2\pi i\,\mathbf g\cdot\mathbf r_k\right]T_k(\mathbf g, M_k)$$
 
-onde o **fator de espalhamento atômico** usa uma parametrização gaussiana $(a_i, b_i)$,
+onde o modelo padrão para o **fator de espalhamento atômico** dos átomos neutros é o de Kirkland. Para $q_K=|\mathbf g|=2s$ e coeficientes $a_i,b_i,c_i,d_i$ específicos de cada elemento, temos
+
+$$f_k(\mathbf g)=\sum_{i=1}^{3}\left[\frac{a_i}{q_K^2+b_i}+c_i\exp(-d_i q_K^2)\right]$$
+
+Os coeficientes de Kirkland usam $q_K$ em Å⁻¹ e fornecem $f_k$ em Å. O ReciPro converte os comprimentos para nm no cálculo. A aproximação de Peng com cinco gaussianas (a parte finita para íons) é dada por
 
 $$f_k(\mathbf g) = \sum_i a_i\exp\!\left[-b_i\,\frac{|\mathbf g|^2}{4}\right]$$
 
@@ -57,7 +61,7 @@ $$\begin{pmatrix} g_x\\ g_y\\ g_z\end{pmatrix} = \begin{pmatrix} a_x^{*} & b_x^{
 
 O potencial imaginário (de absorção) que leva em conta o espalhamento térmico difuso (TDS) é
 
-$$U'_{g,h} = \gamma\,\frac{1}{\pi\Omega}\sum_k f'_k(\mathbf g,\mathbf h)\,\exp\!\left[2\pi i(\mathbf g-\mathbf h)\cdot\mathbf r_k\right]T_k(\mathbf g-\mathbf h, M_k)$$
+$$U'_{g,h} = \gamma\,\frac{1}{\pi\Omega}\sum_k o_k f'_k(\mathbf g,\mathbf h)\,\exp\!\left[-2\pi i(\mathbf g-\mathbf h)\cdot\mathbf r_k\right]T_k(\mathbf g-\mathbf h, M_k)$$
 
 com o **fator de espalhamento de absorção** — uma integral que convolve o fator de espalhamento elástico $f_e$ sobre a esfera de Ewald:
 
@@ -79,7 +83,7 @@ O fator elástico $f_{e,k}$ do integrando vem de duas fontes. Para **átomos neu
     A parte além de $s = 6$ Å⁻¹ contribui com 1,5–4,7 % de $f'(0)$ (80–300 kV, $B = 0{,}3\text{–}1{,}0$ Å², Si/Fe/Au, $|\mathbf g|/2 \le 25$ nm⁻¹; 1,3–3,7 % a 20 kV). Trocar o modelo da cauda altera $f'$ em apenas 0,04–0,43 % de $f'(0)$. Usar o Temari abaixo de 6 Å⁻¹ em vez do ajuste de Peng misturado suavemente com a cauda de Mott–Bethe em 1,5–2,5 Å⁻¹ altera $f'$ em 0,06–0,27 % de $f'(0)$, e os observáveis simulados (CBED, STEM, HRTEM) em no máximo 0,45 % (norma L2 relativa; Si, Au, quartzo, grafite e Fe₃O₄; 80–300 kV; $B = 0{,}3\text{–}1{,}0$ Å²; STEM e HRTEM a 10 e 20 nm, CBED a 20–100 nm). As tabelas do Temari são valores calculados publicados sem limite de erro certificado (`certification_status = not_certified`).
 
 !!! note
-    Quando $f_e$ é uma soma gaussiana pura, esta integral tem uma solução fechada como soma gaussiana dupla, que versões anteriores do ReciPro usavam como fator de espalhamento de absorção. Não existe forma fechada para um $f_e$ com a cauda de $s$ alto, então ela foi substituída pela quadratura numérica, verificada para reproduzir a forma fechada quando a cauda está desativada.
+    Para uma soma pura de gaussianas em $f_e$, a integral admite uma solução analítica em forma de soma dupla de gaussianas, usada nas versões anteriores do ReciPro como fator de espalhamento de absorção. Essa fórmula não se aplica ao $f_e$ atual, com sua cauda em valores altos de $s$. Por isso, o ReciPro usa quadratura numérica, validada por comparação com o resultado analítico para uma soma pura de gaussianas.
 
 Os coeficientes $U^{C}$ e $U'$ são os elementos da matriz de estrutura $\mathbf A$ no [Apêndice A3](index.md).
 
@@ -157,7 +161,7 @@ $$R_{\mathbf g}=|\mathbf g|\,Q_{\mathbf g}^{\,2}$$
 
 e os feixes com $R_{\mathbf g}$ menor são incluídos primeiro. Isso favorece feixes com vetores da rede recíproca curtos que também estão próximos da esfera de Ewald.
 
-A ordenação é aplicada a um conjunto limitado de candidatos: no máximo cerca de $8N$ reflexões que satisfazem um critério de proximidade à esfera de Ewald, coletadas a partir da origem para fora. Os $N$ feixes incluem o feixe incidente, e os feixes equivalentes no fim da lista são tomados juntos, de modo que o número pode exceder $N$. Aumentar $N$ eleva o limite do número de candidatos, mas não relaxa o critério de proximidade; por isso, comparar diferentes $N$ não mostra o efeito desse critério. Descrever o mesmo cristal com outra célula (por exemplo, uma célula F como P1) muda tanto o critério quanto a busca, e pode mudar a base. O STEM usa outra regra; veja [9.2. Simulação STEM](../../9-hrtem-stem-simulator/2-stem-simulation.md).
+A ordenação é aplicada a um conjunto limitado de candidatos: no máximo cerca de $8N$ reflexões que satisfazem um critério de proximidade à esfera de Ewald, coletadas a partir da origem para fora. Os $N$ feixes incluem o feixe incidente, e, por padrão, os feixes cujas pontuações empatam dentro de uma tolerância no limite de seleção são incluídos em conjunto. Assim, o número de feixes pode ultrapassar $N$. Aumentar $N$ eleva o limite do número de candidatos, mas não relaxa o critério de proximidade; por isso, comparar diferentes $N$ não mostra o efeito desse critério. Descrever o mesmo cristal com outra célula (por exemplo, uma célula F como P1) muda tanto o critério quanto a busca, e pode mudar a base. O STEM usa outra regra; veja [9.2. Simulação STEM](../../9-hrtem-stem-simulator/2-stem-simulation.md).
 
 Em cálculos práticos, é importante verificar quanto a intensidade ou a imagem muda à medida que o número solicitado de ondas de Bloch é aumentado. Condições de eixo de zona fortes e padrões CBED com detalhes de linhas HOLZ podem exigir várias centenas de feixes, enquanto condições fora do eixo de zona podem convergir com menos feixes.
 
@@ -189,6 +193,6 @@ Para STEM, verifique isso junto com a configuração do ângulo do detector. Par
 ## Veja também
 
 - [Apêndice A3. Difração dinâmica pelo método de ondas de Bloch](index.md)
-- [7.2. SAED simulation](../../7-diffraction-simulator/1-saed-simulation.md)
-- [7.4. CBED simulation](../../7-diffraction-simulator/3-cbed-simulation.md)
+- [7.1. Simulação de SAED](../../7-diffraction-simulator/1-saed-simulation.md)
+- [7.3. Simulação de CBED](../../7-diffraction-simulator/3-cbed-simulation.md)
 - [7. Simulador de difração](../../7-diffraction-simulator/index.md)

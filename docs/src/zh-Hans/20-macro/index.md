@@ -17,12 +17,12 @@ ReciPro 内置了一个基于 **IronPython** 的宏系统，可通过脚本自�
 | 快捷键 | 操作 |
 |----------|--------|
 | <kbd>F1</kbd> | 打开在线手册的此页面 |
-| <kbd>CTRL</kbd>+<kbd>S</kbd> | 将编辑器中的文本保存回所选的宏列表条目 |
+| <kbd>CTRL</kbd>+<kbd>S</kbd> | 仅当名称栏与所选宏同名时，才将编辑器中的文本保存到该条目 |
 | <kbd>F10</kbd> | 前进一步（单步执行期间） |
 | 双击函数帮助列表中的某一行 | 在光标处插入该函数的签名 |
 | 将 `.mcr` 文件拖放到窗口上 | 将其加载到编辑器中，并添加到宏列表（文件名即为宏名） |
 
-**Run**、**Step** 和 **Stop** 都是按钮（没有键盘加速键）。
+**Run macro**、**Step by step** 和 **Stop** 都是按钮，没有快捷键。按 **Step by step** 开始单步执行后，可按 **Next step (F10)** 或 <kbd>F10</kbd> 执行下一步。
 
 → 请参阅 **[21. 键盘与鼠标快捷键](../21-shortcuts.md)**，一览所有窗口的快捷键。
 
@@ -34,7 +34,7 @@ ReciPro 内置了一个基于 **IronPython** 的宏系统，可通过脚本自�
 
 - **语言**：Python 3（IronPython 3.4）
 - **存储**：以压缩二进制形式保存在 Windows 注册表中（在多次会话间保持）
-- **访问方式**：主窗口菜单中的 **宏 > Editor** 打开宏编辑器。列表中的每个宏也会作为 **宏** 菜单的一项添加；选择该项即可直接运行该宏
+- **访问方式**：主窗口菜单中的 **宏(M) > Editor** 打开宏编辑器。列表中的每个宏也会作为 **宏(M)** 菜单的一项添加；选择该项即可直接运行该宏
 
 ---
 
@@ -44,7 +44,7 @@ ReciPro 内置了一个基于 **IronPython** 的宏系统，可通过脚本自�
 
 | 区域 | 用途 |
 |------|---------|
-| **宏列表**（左侧） | 已存储的宏。`Add` 追加一个新宏，`Replace` 覆盖所选的宏，`Delete` 将其删除。Up/Down 用于重新排序。 |
+| **宏列表**（左侧） | 已存储的宏。`Add` 追加一个新宏，`Replace` 覆盖所选的宏，`Delete` 将其删除。用 ↑ 和 ↓ 按钮调整宏的顺序。 |
 | **名称字段**（顶部） | 正在编辑的宏的标识符。 |
 | **File 菜单** | **Load file** 读取 `.mcr` 文件（UTF-8）并将其添加到列表；**Save file** 将编辑器中的文本写入 `.mcr` 文件。 |
 | **代码区域**（右侧） | Python 代码编辑器，带有行号栏、自动缩进和语法帮助弹出框。 |
@@ -74,12 +74,12 @@ ReciPro 内置了一个基于 **IronPython** 的宏系统，可通过脚本自�
 
 | 快捷键 | 操作 |
 |----------|--------|
-| <kbd>CTRL</kbd>+<kbd>S</kbd> | 将当前代码就地保存到所选的宏条目中 |
+| <kbd>CTRL</kbd>+<kbd>S</kbd> | 仅当名称栏中的名称与所选宏的名称一致时，才覆盖该宏 |
 | <kbd>F10</kbd> | 单步执行到下一行（单步执行期间） |
 | <kbd>ENTER</kbd> | 插入换行并自动缩进 |
 | <kbd>TAB</kbd> / <kbd>SHIFT</kbd>+<kbd>TAB</kbd> | 缩进 / 取消缩进 |
 | <kbd>BACKSPACE</kbd> | 若位于前导空白内，则删除一级缩进 |
-| <kbd>CTRL</kbd>+<kbd>↑</kbd> / <kbd>CTRL</kbd>+<kbd>↓</kbd> | 不适用 —— 请使用 Up/Down 按钮来重新排序宏 |
+| <kbd>CTRL</kbd>+<kbd>↑</kbd> / <kbd>CTRL</kbd>+<kbd>↓</kbd> | 不适用 —— 请使用 ↑ 和 ↓ 按钮来重新排序宏 |
 
 ---
 
@@ -107,15 +107,18 @@ ReciPro 内置了一个基于 **IronPython** 的宏系统，可通过脚本自�
 - 控制流：`if`/`elif`/`else`、`for`、`while`、`def`、`class`、`return`、`try`/`except`/`finally`、`pass`、`break`、`continue`、`lambda`
 - 字面量：`True`、`False`、`None`
 - 内置函数：`len`、`range`、`abs`、`min`、`max`、`sum`、`sorted`、`enumerate`、`zip`、`int`、`float`、`str`、`list`、`dict`、`tuple`、`type`、`isinstance`
-- 纯 Python 实现的标准库模块：`random`、`datetime`、`time`、`re`、`json`、`itertools`、`functools`、`collections`
+- 已导入 `math`。其他标准库模块是否可用取决于运行环境。
 
 这些基础内容已预先注册到自动补全弹出框中，因此你只需输入前几个字母即可发现它们。
 
+### 输出和文件
+
+- **`print()`**：宏编辑器不显示输出。要查看变量值，请使用 **Step by step** 和调试面板。从外部运行宏时，可以通过命令行选项 `/o`、[命名管道](3-external-control.md)或 [AI 助手](4-ai-mcp.md#own-macros)捕获输出。
+- **文件**：用 `ReciPro.File.*` 读写晶体数据和文本。若用 Python 的 `open()`，请使用 `with open(...)` 语句块，确保文件关闭。
+
 ### 不可用
 
-- **`print()`**：没有控制台窗口；输出无处可去。请使用 **Step by step** 并查看调试面板来检查取值。（例外：从外部运行宏时——命令行 `/o` 或[命名管道](3-external-control.md)——`print()` 的输出*会*被捕获并返回。）
-- **`input()`**：没有 stdin。
-- **文件 I/O**（`open`、`with open`）：不适用于宏。请改用 `ReciPro.File.*` 辅助函数。
+- **`input()`**：没有标准输入。
 - **C 扩展包**：`numpy`、`scipy`、`pandas`、`matplotlib` —— 与 IronPython 不兼容。
 
 ---
@@ -164,4 +167,4 @@ NameError: name 'abc' is not defined
 - [20.1. 内置函数](1-built-in-functions.md)
 - [20.2. 示例](2-examples.md)
 - [20.3. 外部控制（命令行・命名管道）](3-external-control.md)
-- [20.4. 从 AI 助手进行计算（MCP）](4-ai-mcp.md)
+- [20.4. 通过 AI 助手使用 ReciPro（MCP）](4-ai-mcp.md)

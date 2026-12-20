@@ -70,7 +70,7 @@ ReciPro 已启动（在任务管理器中可见），但其窗口始终不在屏
 
 以下要求适用于由此源代码构建的 .NET 11 版本。对于已发布的版本，请遵循该版本注明的运行时要求。
 
-**原因**：未安装所需的 .NET Desktop Runtime。当前版本需要 **.NET Desktop Runtime 11.0**（较旧的构建：v4.895–v4.91x 需要 9.0；参见 issue [#43](https://github.com/seto77/ReciPro/issues/43)）。
+**原因**：未安装所需的 .NET Desktop Runtime。当前的标准 MSI 安装版需要 **.NET Desktop Runtime 11.0**（v4.895–v4.91x 需要 9.0；参见 issue [#43](https://github.com/seto77/ReciPro/issues/43)）。
 
 **解决方法**：从 <https://dotnet.microsoft.com/download/dotnet/11.0> 下载并安装（选择 **Desktop Runtime**，大多数 PC 选 x64）。
 
@@ -92,7 +92,7 @@ ReciPro 已启动（在任务管理器中可见），但其窗口始终不在屏
 
 ### 症状：按钮或面板被裁切 / 隐藏，或布局看起来已损坏
 
-例如，在较新的版本中，Spot ID v2 中的 **Peak Identification** 按钮被隐藏，或者“关于”页面及其他窗体未对齐。（Issues [#56](https://github.com/seto77/ReciPro/issues/56)、[#59](https://github.com/seto77/ReciPro/issues/59)）
+例如，在较新的版本中，Spot ID v2 中的 **识别衍射点** 按钮被隐藏，或者“关于”页面及其他窗体未对齐。（Issues [#56](https://github.com/seto77/ReciPro/issues/56)、[#59](https://github.com/seto77/ReciPro/issues/59)）
 
 **原因**：在某些较新的构建中引入的 DPI 缩放 / UI 字体回归问题。
 
@@ -112,8 +112,8 @@ ReciPro 已启动（在任务管理器中可见），但其窗口始终不在屏
 
 **解决方法**：
 
-- 减少 **衍射波数目**（从较少的数目开始，采用增加后图像或强度不再变化的数目；STEM 可能需要 1000 个以上的波）
-- 降低 STEM 模拟的图像分辨率
+- 使用 **共享矩阵** 进行 STEM 模拟时，先确认探测器所需的角度范围，再尝试调低 **弹性散射角上限** 或减少 **HOLZ 层数**，并检查图像的变化。使用 **逐入射方向** 进行 STEM 模拟或进行 HRTEM 模拟时，可减少 **衍射波** 的数量。先从少量衍射波开始，逐步增加，直至图像或强度不再变化。STEM 可能需要 1000 束以上。
+- 进行 STEM 模拟时，减小 **尺寸 (宽×高)** 中设置的图像宽度和高度（像素数）。
 - 关闭其他占用大量内存的应用程序
 
 ### 症状：HAADF-STEM 图像为黑色
@@ -196,12 +196,12 @@ ReciPro 已启动（在任务管理器中可见），但其窗口始终不在屏
 可以——有两条途径：
 
 - **原生 ARM64 软件包（实验性，推荐）**：从 v4.938 起，[发布页面](https://github.com/seto77/ReciPro/releases/latest) 上发布了一个实验性的原生 ARM64 portable 软件包（`ReciPro-v.X_arm64.zip`；v.4.939 及之前的版本中命名为 `ReciPro-v.X-arm64.zip`）。它是 self-contained 的，因此无需安装 .NET Runtime——将 ZIP 解压到一个用户可写的文件夹并运行 `ReciPro.exe`。如果 Windows 阻止了下载的 ZIP（Mark of the Web），请在解压*之前*右键单击该 ZIP → **属性** → 勾选**解除锁定** → **确定**（或在 PowerShell 中运行 `Unblock-File .\ReciPro-*arm64.zip`）。详情见随附的 `README-PORTABLE.txt`。
-- **在模拟下运行的 x64 软件包**：常规的 MSI 安装程序和 win-x64 portable ZIP 在安装了 .NET Desktop Runtime（x64）后，也可通过内置的 x64 模拟在 ARM64 Windows 上运行（约从 v4.913 配合 .NET 10 起确认可行）。繁重的计算运行起来比原生构建慢。（Issue [#47](https://github.com/seto77/ReciPro/issues/47)）
+- **通过模拟运行 x64 版**：常规 MSI 安装版和 win-x64 便携版 ZIP 均可通过 ARM64 Windows 内置的 x64 模拟功能运行。常规 MSI 安装版需要安装 x64 版 .NET Desktop Runtime，win-x64 便携版 ZIP 已包含该运行时（约从 v4.913 搭配 .NET 10 起已确认）。计算量大时，运行速度低于原生版。（Issue [#47](https://github.com/seto77/ReciPro/issues/47)）
 
 关于原生 ARM64 软件包的说明：
 
 - 动力学计算使用随附的经 NEON 优化的原生库；在具有代表性的验证案例中，其结果在预期的浮点容差范围内与 x64 构建一致。
-- 3D 视图（结构查看器及相关窗口）可以运行，但 Windows on ARM 仅通过 Direct3D 12 转换层（GLOn12 / Mesa）提供 OpenGL，因此 3D 渲染明显慢于配备原生 OpenGL 驱动程序的 PC——这是平台限制，并非缺陷，原生 ARM64 构建也无法改变这一点。结构查看器中的 **High quality (Per-Pixel Linked List)** 透明模式在此驱动栈上尤其缓慢；推荐使用默认的 **Approximate** 模式。如果 3D 视图无法启动，请从 Microsoft Store 安装 “OpenCL, OpenGL, and Vulkan Compatibility Pack”。
+- 3D 视图（结构查看器及相关窗口）可以运行，但 Windows on ARM 仅通过 Direct3D 12 转换层（GLOn12 / Mesa）提供 OpenGL，3D 渲染明显慢于配备原生 OpenGL 驱动程序的电脑。这是平台本身的限制，使用原生 ARM64 版也一样。在结构查看器的 **透明模式** 中，**High quality (per-pixel linked list, OpenGL 4.3+)** 在此环境下尤其慢，建议使用默认的 **Approximate (Z depth sorting, OpenGL 4.1+)**。若无法启动 3D 视图，请从 Microsoft Store 安装“OpenCL, OpenGL, and Vulkan Compatibility Pack”。
 - ARM64 软件包**不能**在 macOS + Wine 下运行（参见上一个问题）。在 Mac 上请使用 win-x64 portable ZIP。
 
 ### 我应该如何引用 ReciPro？

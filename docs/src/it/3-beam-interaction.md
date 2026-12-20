@@ -10,13 +10,13 @@ Il fascio incidente si seleziona nella banda in cima alla finestra; le quattro s
     La diffusione e la fisica dello stato solido alla base di queste quattro schede — fattori di diffusione atomici, fattore di struttura, attenuazione e trasporto del fascio, e fluorescenza — sono spiegate nell'**[Appendice A2. Interazione del fascio (background di fisica dello stato solido)](appendix/a2-beam-interaction/index.md)**.
 
 !!! note "Dati sui raggi X e libreria xraylib inclusa"
-    Molte delle grandezze relative ai raggi X (dispersione anomala $f'/f''$, la suddivisione di diffusione $F(q)+S(q)$, la scomposizione foto / Rayleigh / Compton dell'attenuazione massica, i salti dei bordi di assorbimento e le rese di fluorescenza) sono valutate con la libreria inclusa **[xraylib](https://github.com/tschoonj/xraylib)**. Se xraylib non è disponibile, ReciPro ricorre alle sue tabelle interne (attenuazione di sola fotoassorbimento, solo energie delle righe caratteristiche) e le celle interessate mostrano **N/A**. La riga **source** di ogni tabella indica quale set di dati è stato utilizzato.
+    Molte delle grandezze relative ai raggi X (dispersione anomala $f'/f''$, la suddivisione di diffusione $F(q)+S(q)$, la scomposizione foto / Rayleigh / Compton dell'attenuazione massica, i salti dei bordi di assorbimento e le rese di fluorescenza) sono valutate con la libreria inclusa **[xraylib](https://github.com/tschoonj/xraylib)**. Se xraylib non è disponibile, ReciPro ricorre alle sue tabelle interne (attenuazione dovuta al solo fotoassorbimento, solo energie delle righe caratteristiche) e le celle interessate mostrano **N/A** o restano vuote. La riga **fonte** di ogni tabella indica quale set di dati è stato utilizzato.
 
 ---
 
 ## Scorciatoie da tastiera e mouse
 
-Questa finestra non ha combinazioni di tasti speciali. <kbd>F1</kbd> apre questa pagina del manuale. Nella scheda **Fattori di diffusione** la linea verticale del cursore può essere **trascinata** per leggere il fattore di diffusione di ciascun elemento in quella posizione, e ogni scheda ha un pulsante **Copia** che esporta la sua tabella come testo incollabile in un foglio di calcolo.
+Questa finestra non ha combinazioni di tasti speciali. <kbd>F1</kbd> apre questa pagina del manuale. Nella scheda **Fattori di diffusione** la linea verticale del cursore può essere **trascinata** per leggere il fattore di diffusione di ciascun elemento in quella posizione. Per copiare una tabella, usa **Copia** nella scheda **Riflessioni**. Nelle altre schede fai clic con il pulsante destro sulla tabella e scegli **Copia tabella**.
 
 → Vedi **[21. Scorciatoie da tastiera e mouse](21-shortcuts.md)** per tutte le finestre a colpo d'occhio.
 
@@ -30,9 +30,9 @@ La banda superiore è un **Wave Length Control** condiviso con gli altri simulat
 
 - **Raggi X / Elettroni / Neutroni** : i fattori di diffusione atomici e la fisica dell'interazione differiscono a seconda del tipo di fascio incidente, quindi vengono commutati qui.
 - Per i **Raggi X**, la scelta dell'**Element** (materiale dell'anodo) e della riga caratteristica (Kα, ecc.) imposta automaticamente la lunghezza d'onda di quel raggio X caratteristico.
-- **Energia (keV)** e **Lungh. d'onda (Å)** sono collegati; impostando l'uno si aggiorna l'altro, ed entrambi determinano il 2θ usato nella tabella **Riflessioni**.
+- **Energia** (keV per raggi X ed elettroni, meV per neutroni) e **Lungh. d'onda** (Å o nm) sono collegate. Modificando l'una si aggiorna l'altra. La scelta di una riga X caratteristica determina entrambi i valori. La tabella **Riflessioni** usa la lunghezza d'onda per calcolare 2θ.
 - **Unit (Å / nm)** cambia l'unità di lunghezza usata per le distanze interplanari e per grandezze simili.
-- Cambiando la sorgente si ripristina l'energia usata l'ultima volta con quella sorgente (per i raggi X anche l'elemento e la riga). Una sorgente non ancora usata parte da Cu Kα per i raggi X, 200 kV per gli elettroni e 25,3 meV (neutroni termici). Questi valori non vengono mantenuti dopo la chiusura di ReciPro. <!-- 261106Cl 作者の決定 J18 -->
+- Cambiando la sorgente si ripristina l'energia usata l'ultima volta con quella sorgente (per i raggi X anche l'elemento e la riga). Una sorgente non ancora usata parte da Cu Kα per i raggi X, 200 keV per gli elettroni e 25,3 meV (neutroni termici). Questi valori non vengono mantenuti dopo la chiusura di ReciPro. <!-- 261106Cl 作者の決定 J18 -->
 
 Il fascio scelto decide anche quali schede e curve sono significative:
 
@@ -42,13 +42,13 @@ Il fascio scelto decide anche quali schede e curve sono significative:
 | **Electron** | fattori di struttura elettronici | σ, MFP, \|dE/ds\|, IMFP, range (vs energia) | Peng / Kirkland / 8-Gaussians / Temari | — (nascosta) |
 | **Neutron** | fattori di struttura nucleari | lunghezze di diffusione e sezioni d'urto (nessuna curva in energia) | lunghezze di diffusione (nessuna dipendenza da *s*) | — (nascosta) |
 
-La scheda **Fluorescenza** è solo per i raggi X e scompare per i fasci di elettroni e di neutroni. Per i neutroni i grafici dipendenti dall'energia in **Attenuazioni & trasporto** e **Fattori di diffusione** sono sostituiti da tabelle per elemento, perché la lunghezza di diffusione nucleare non dipende dall'angolo di diffusione né dall'energia.
+La scheda **Fluorescenza** è solo per i raggi X e scompare per i fasci di elettroni e di neutroni. Per i neutroni i grafici dipendenti dall'energia in **Attenuazioni & trasporto** e **Fattori di diffusione** sono sostituiti da tabelle per elemento. La sezione d'urto di assorbimento è stimata alla lunghezza d'onda selezionata.
 
 ---
 
 ## Scheda Riflessioni {#reflections-tab}
 
-Elenca i piani cristallini permessi (riflessioni) del cristallo e il **fattore di struttura** e l'intensità di diffrazione di ciascuno. Per i raggi X il fattore di struttura include ora i termini di **dispersione anomala** $f'/f''$ all'energia corrente, così `F_inv` (la parte immaginaria) è in genere diversa da zero in prossimità di un bordo di assorbimento. Il layout è lo stesso per ogni fascio; cambiano solo i valori del fattore di struttura e il 2θ di ciascuna riflessione.
+Elenca i piani cristallini permessi (riflessioni) del cristallo e il **fattore di struttura** e l'intensità di diffrazione di ciascuno. Per i raggi X il fattore di struttura include ora i termini di **dispersione anomala** $f'/f''$ all'energia corrente. Anche in assenza di dispersione anomala, le differenze di fase dovute alle posizioni atomiche possono dare una parte immaginaria (`F_inv`) diversa da zero. Cambiando il fascio possono cambiare i fattori di struttura, le intensità assolute e relative e i valori di 2θ.
 
 === "X-ray"
     ![Riflessioni — X-ray](../assets/cap-it-auto/FormBeamInteraction-xray-reflections.png)
@@ -76,16 +76,16 @@ Ogni riga è una riflessione (o un gruppo di piani simmetricamente equivalenti):
 | **q (2π/d)** | modulo del vettore di diffusione |
 | **2θ (°)** | angolo di diffrazione per la lunghezza d'onda selezionata |
 | **F_real** | parte reale del fattore di struttura |
-| **F_inv** | parte immaginaria del fattore di struttura (diversa da zero con dispersione anomala dei raggi X) |
+| **F_inv** | parte immaginaria del fattore di struttura |
 | **\|F\|** | ampiezza del fattore di struttura ($= \sqrt{F_\text{real}^2 + F_\text{inv}^2}$) |
 | **F^2** | intensità del fattore di struttura ($\lvert F\rvert^2$) |
 | **Rel. Int. (%)** | intensità relativa, con la riflessione più forte posta a 100 |
-| **Condizione** | condizione (o condizioni) di estinzione violate dal piano (mostrata solo quando *Nascondi piani proibiti* è disattivata) |
+| **Condizione** | condizioni di riflessione non soddisfatte dalla riflessione considerata (mostrata solo quando *Nascondi piani proibiti* è disattivata) |
 | **i** | l'indice di Miller–Bravais ridondante $i=-(h+k)$ (mostrato solo quando nella finestra principale è attiva **Opzioni ▸ Usa indici di Miller-Bravais (hkil)** e il cristallo usa assi esagonali — esagonale, oppure trigonale non in un setting ad assi romboedrici); **Copia** lo scrive così come è visualizzato <!-- 261105Cl 監査: J9 i 列は表示している値をコピー --> |
 
 **Grafico dei picchi di diffrazione.** Sotto la tabella le stesse riflessioni sono disegnate come pattern a barre, con i picchi più forti etichettati dai loro *hkl*.
 
-- Il selettore dell'asse orizzontale sceglie tra **2θ** (angolo di diffusione in gradi), **d** (distanza tra i piani reticolari) e **Q** ($= 4\pi\sin\theta/\lambda$, il vettore di diffusione / trasferimento di quantità di moto). Le tre opzioni descrivono le stesse riflessioni; cambia solo la scala orizzontale.
+- Il selettore dell'asse orizzontale sceglie tra **2θ** (angolo di diffusione in gradi), **d** (distanza tra i piani reticolari) e **Q** ($= 4\pi\sin\theta/\lambda$, il modulo del vettore di diffusione, cui corrisponde un trasferimento di quantità di moto di modulo ℏQ). Le tre opzioni descrivono le stesse riflessioni; cambia solo la scala orizzontale.
 - **Log I** commuta l'asse delle intensità tra lineare e logaritmico. Le intensità di diffrazione si estendono su molti ordini di grandezza, quindi una scala logaritmica dilata la parte inferiore per rivelare i picchi deboli che una scala lineare appiattisce contro la linea di base.
 - I campi **Range** impostano l'intervallo orizzontale e di intensità rappresentato.
 
@@ -108,11 +108,11 @@ Quanto a fondo il fascio penetra nel materiale e come perde energia. Il contenut
 
 I pulsanti di opzione scelgono il coefficiente rappresentato in funzione dell'energia dei fotoni (calcolato su 1–60 keV con asse dell'energia lineare; l'asse verticale è logaritmico per µ/ρ e µ e lineare per T %; se l'energia corrente è fuori da questo intervallo, il titolo del grafico lo indica, ad es. *(0,5 keV attuali fuori intervallo)*): <!-- 261106Cl 作者の決定 J5 -->
 
-- **µ/ρ** — il coefficiente di attenuazione **massico** (cm²/g): quanto fortemente il materiale rimuove i raggi X per grammo, indipendentemente da quanto è densamente impacchettato (è il valore che si trova nelle tabelle di riferimento). Il grafico mostra il valore **total** insieme alle sue componenti **photo**, **Rayleigh** e **Compton**.
-- **µ** — il coefficiente di attenuazione **lineare** $\mu = (\mu/\rho)\cdot\rho$ (cm⁻¹): l'attenuazione per centimetro del materiale reale alla sua densità effettiva. L'intensità trasmessa segue $I = I_0\,e^{-\mu t}$, e $1/\mu$ è la distanza su cui l'intensità scende a circa il 37 % (1/e).
+- **µ/ρ** — il coefficiente di attenuazione **massico** (cm²/g): si ottiene dividendo il coefficiente di attenuazione lineare per la densità (è il valore che si trova nelle tabelle di riferimento). Il grafico mostra il valore **total** insieme alle sue componenti **photo**, **Rayleigh** e **Compton**.
+- **µ** — il coefficiente di attenuazione **lineare** $\mu = (\mu/\rho)\cdot\rho$ (cm⁻¹): determina l'attenuazione esponenziale in funzione della distanza percorsa nel materiale. L'intensità trasmessa segue $I = I_0\,e^{-\mu t}$, e $1/\mu$ è la distanza su cui l'intensità scende a circa il 37 % (1/e).
 - **T %** — la **trasmissione** $T = e^{-\mu t}$ in percentuale per lo spessore del campione **t** impostato nel campo **Spessore t** (µm, predefinito 100 µm). 100 % = trasparente, 0 % = completamente bloccato; usalo per valutare uno spessore di campione sensato all'energia corrente.
 
-La linea verticale indica l'energia corrente. La tabella scalare a sinistra elenca, all'energia corrente: **µ/ρ (total)**, **µ (linear)**, **Attenuation length** ($1/\mu$), **HVL** (strato di dimezzamento, $\ln 2/\mu$), **Transmission** allo spessore *t*, **µ_en/ρ** (coefficiente di assorbimento di energia massico), i decrementi dell'indice di rifrazione per raggi X **δ** e **β** ($n = 1-\delta+i\beta$), l'angolo **θc (critical)** per la riflessione esterna totale e la **X-ray SLD** reale (densità di lunghezza di diffusione). La tabella inferiore elenca le energie dei **bordi** di assorbimento **K** e **L3** e i loro rapporti di **Salto** per ciascun elemento.
+La linea verticale indica l'energia corrente. La tabella scalare a sinistra elenca, all'energia corrente: **µ/ρ (totale)**, **µ (lineare)**, **Lunghezza di attenuazione** ($1/\mu$), **HVL** (strato di dimezzamento, $\ln 2/\mu$), **Trasmissione** allo spessore *t*, **µ_en/ρ** (coefficiente di assorbimento di energia massico), il decremento **δ** della parte reale dell'indice di rifrazione dei raggi X rispetto all'unità e la sua parte immaginaria **β** ($n = 1-\delta+i\beta$), l'angolo **θc (critico)** per la riflessione esterna totale e la **SLD raggi X (Re)** (densità di lunghezza di diffusione). La tabella inferiore elenca le energie dei **bordi** di assorbimento **K** e **L3** e i loro rapporti di **Salto** per ciascun elemento.
 
 ### Electron
 
@@ -123,13 +123,13 @@ Il selettore di grandezza sceglie cosa viene rappresentato in funzione dell'ener
 - **MFP elastico (nm)** — libero cammino medio: la distanza media percorsa dall'elettrone tra eventi di diffusione elastica.
 - **|dE/ds| (keV/nm)** — modulo del potere frenante: l'energia che l'elettrone perde per nanometro di percorso.
 - **IMFP (nm)** — libero cammino medio anelastico: la distanza media tra le collisioni con perdita di energia.
-- **Percorso CSDA (µm)** — la lunghezza totale del percorso che l'elettrone compie prima di fermarsi.
+- **Percorso CSDA (µm)** — lunghezza del cammino dell'elettrone stimata nell'approssimazione del rallentamento continuo. ReciPro integra fino a un'energia di 0,2 keV.
 
 La tabella scalare elenca la **wavelength** dell'elettrone, **σ elastic**, **Elastic MFP**, **|dE/ds|**, **IMFP**, la **Plasma E** e l'energia media di eccitazione **J**, due **range** dell'elettrone (la stima di penetrazione di Kanaya–Okayama e la lunghezza di percorso integrata CSDA) e il valore medio di **Z, A**. La tabella per elemento fornisce per ciascun elemento la frazione atomica e la sezione d'urto elastica σ. Le sezioni d'urto elastiche usano i dati **NIST Mott** (50 eV–36 keV) e ricorrono a **screened Rutherford** sopra i 36 keV.
 
 ### Neutron
 
-L'interazione neutronica è determinata dalle sezioni d'urto nucleari piuttosto che da una curva dipendente dall'energia, quindi questa scheda mostra solo tabelle. La tabella scalare elenca la lunghezza di diffusione coerente media **b̄**, la **Coherent SLD**, le sezioni d'urto medie coerente / incoerente / di assorbimento / totale (**σ̄_coh**, **σ̄_incoh**, **σ̄_abs**, **σ̄_total**), la sezione d'urto totale macroscopica **Σ_total** e la corrispondente **attenuation length**. La sezione d'urto di assorbimento è valutata con la legge 1/v alla lunghezza d'onda corrente; i nuclidi per cui ciò non è valido (Cd, Sm, Eu, Gd, assorbitori risonanti) sono contrassegnati. La tabella per elemento elenca **b_coh**, **σ_coh** e la frazione atomica.
+Per i neutroni questa scheda mostra solo tabelle. La tabella scalare elenca la lunghezza di diffusione coerente media **b̄ (coerente)**, la **SLD coerente**, le sezioni d'urto medie coerente / incoerente / di assorbimento / totale (**σ̄_coh**, **σ̄_incoh**, **σ̄_abs**, **σ̄_total**), la sezione d'urto totale macroscopica **Σ_total (macro)** e la corrispondente **Lungh. di attenuazione (1/Σ)**. La sezione d'urto di assorbimento è valutata con la legge 1/v alla lunghezza d'onda corrente. Un asterisco accanto alla sezione d'urto media di assorbimento indica che il campione contiene Cd, Sm, Eu o Gd. Per questi elementi l'assorbimento risonante può rendere poco affidabile l'approssimazione 1/v. La tabella per elemento elenca **b_coh**, **σ_coh** e la frazione atomica.
 
 ---
 
@@ -160,13 +160,13 @@ Per un fascio di raggi X, l'emissione di **fluorescenza** caratteristica del cam
 
 ![Fluorescenza (X-ray)](../assets/cap-it-auto/FormBeamInteraction-xray-fluorescence.png)
 
-Il grafico **Righe di emissione EDX (elenco di riferimento; eccitazione non considerata)** disegna le righe caratteristiche (Kα1, Kα2, Kβ1, Lα1, Lα2, Lβ1) di ogni elemento come barre alle loro energie fotoniche, con l'altezza proporzionale a frazione atomica × tasso radiativo × resa di fluorescenza (un'anteprima qualitativa in stile EDX e un elenco di riferimento: la sezione d'urto di eccitazione e l'efficienza del rivelatore non sono modellate, quindi la «riga più intensa» non è necessariamente la più intensa in uno spettro misurato). <!-- 261106Cl 作者の決定 J6 --> La tabella inferiore elenca, per riga, l'elemento, il nome della riga, l'energia **E keV**, l'intensità relativa **Rel.I** (la quota di questa riga tra le transizioni radiative che riempiono una lacuna nel suo guscio, %) e la resa di fluorescenza **ω**. La tabella scalare riporta la resa di guscio K **ω_K** di ciascun elemento, la **riga più intensa (eccit. ignorata)** nello spettro e la **fonte** dei valori: *xraylib (E, I, ω)* quando xraylib è disponibile (energie delle righe, intensità relative e rese provengono tutte da xraylib), altrimenti *internal (E only)*. <!-- 261105Cl 監査: FormBeamInteraction.cs (Rel.I = LineRadRate × 100、出典の行, Controls c6d62ed) -->
+Il grafico **Righe di emissione EDX (elenco di riferimento; eccitazione non considerata)** disegna le righe caratteristiche (Kα1, Kα2, Kβ1, Lα1, Lα2, Lβ1) di ogni elemento come barre alle loro energie fotoniche, con l'altezza proporzionale a frazione atomica × rapporto di diramazione radiativa × resa di fluorescenza (un'anteprima qualitativa in stile EDX e un elenco di riferimento: la sezione d'urto di eccitazione e l'efficienza del rivelatore non sono modellate, quindi la «riga più intensa» non è necessariamente la più intensa in uno spettro misurato). <!-- 261106Cl 作者の決定 J6 --> La tabella inferiore elenca, per riga, l'elemento, il nome della riga, l'energia **E keV**, l'intensità relativa **Rel.I** (la quota di questa riga tra le transizioni radiative che riempiono una lacuna nel suo guscio, %) e la resa di fluorescenza **ω**. La tabella scalare riporta la resa di guscio K **ω_K** di ciascun elemento, la **riga più intensa (eccit. ignorata)** nello spettro e la **fonte** dei valori: *xraylib (E, I, ω)* quando xraylib è disponibile (energie delle righe, intensità relative e rese provengono tutte da xraylib), altrimenti *internal (E only)*. <!-- 261105Cl 監査: FormBeamInteraction.cs (Rel.I = LineRadRate × 100、出典の行, Controls c6d62ed) -->
 
 ---
 
 ## Copia negli appunti
 
-Ogni scheda ha un pulsante **Copia** che copia la sua tabella negli appunti come testo che può essere incollato in un foglio di calcolo come Excel.
+Nella scheda **Riflessioni** usa **Copia**. Nelle altre schede fai clic con il pulsante destro sulla tabella e scegli **Copia tabella**. Entrambi i comandi copiano la tabella negli appunti come testo da incollare in un foglio di calcolo, per esempio in Excel.
 
 ---
 

@@ -23,7 +23,9 @@ La fenêtre comporte une grande vue 3D ainsi que deux petits gizmos — la boît
 | Glisser-gauche sur le gizmo des **axes cristallins** | Faire pivoter le modèle (sans rotation dans le plan) |
 | Glisser-gauche sur le gizmo de **lumière** | Modifier la direction de l'éclairage |
 
-Les raccourcis <kbd>CTRL</kbd>+<kbd>SHIFT</kbd> valables dans toute l'application, issus de la [fenêtre principale](0-main-window.md#keyboard-mouse-shortcuts), fonctionnent également lorsque cette fenêtre a le focus.
+Le menu **Aide raccourcis clavier** de la fenêtre répertorie aussi ces combinaisons.
+
+Les raccourcis <kbd>CTRL</kbd>+<kbd>SHIFT</kbd> de rotation du cristal, issus de la [fenêtre principale](0-main-window.md#keyboard-mouse-shortcuts), fonctionnent également lorsque cette fenêtre a le focus.
 
 → Consultez **[21. Raccourcis clavier et souris](21-shortcuts.md)** pour un aperçu de toutes les fenêtres.
 
@@ -49,7 +51,7 @@ La structure cristalline en 3D, dessinée avec le gizmo de direction de la lumi�
 | Enregistrer l'image ▸ Image principale / Légende / Axes cristallins / Direction de la lumière | Enregistrer la vue principale, la légende des atomes ou l'un des gizmos en PNG |
 | Copier l'image dans le presse-papiers ▸ Image principale / Légende / Axes cristallins / Direction de la lumière <!-- 261105Cl 監査: copyToClipboardToolStripMenuItem.Text --> | Copier l'image (Ctrl+Shift+C copie la vue principale) |
 | Enregistrer la vidéo ▸ Image principale / Axes cristallins | Enregistrer en MP4 une vidéo de rotation/translation de la vue principale ou du gizmo des axes cristallins (vitesse, durée, fps, qualité, etc.) |
-| Export 3D model (3MF/STL) | Exporter la structure affichée sous forme de modèle solide pour l'impression 3D |
+| Export 3D model (3MF/STL/GLB)... | Exporter la structure affichée pour l'impression 3D ou la visualisation à l'écran |
 
 Menu **Outils** : **J'aime VESTA** (identique au bouton *Comme Vesta* de la barre d'outils) et **Enable DDP** (affiche/masque l'entrée *Dual Depth Peeling* du [Mode de transparence](#mode-de-transparence)).
 
@@ -64,9 +66,9 @@ Réglez la longueur du film (**Durée**), la fréquence d'images (**FPS**, 1–1
 
 ![Boîte de dialogue de réglage du film](../assets/cap-fr-auto/FormMovie.png)
 
-#### Export 3D model (3MF/STL)
+#### Export 3D model (3MF/STL/GLB)
 
-**Export 3D model (3MF/STL)** exporte le modèle de structure actuellement dessiné à l'écran sous forme de modèle solide pour l'impression 3D. Seuls les solides fermés peuvent être exportés : atomes (sphères et ellipsoïdes), liaisons (cylindres) et polyèdres de coordination. Les étiquettes d'atomes, les plans de délimitation, les plans réticulaires et les symboles des éléments de symétrie ne sont pas exportés. <!-- 261105Cl 監査: 配位多面体を出力し、対称要素は出さない (6c31fc0d) --> Le cadre de la maille est constitué de segments : il n'est remplacé par des cylindres (avec des sphères aux sommets) que si vous cochez l'option correspondante. **Découper les objets aux plans limites** n'est pas appliqué à la sortie : les objets qui traversent les plans limites sont exportés entiers (la boîte de dialogue le signale). <!-- 261106Cl 作者の決定 H10 -->
+**Export 3D model (3MF/STL/GLB)...** exporte la structure affichée pour l'impression 3D (3MF ou STL) ou la visualisation à l'écran (GLB). Seuls les solides fermés peuvent être exportés : atomes (sphères et ellipsoïdes), liaisons (cylindres) et polyèdres de coordination. Les étiquettes d'atomes, les plans de délimitation, les plans réticulaires et les symboles des éléments de symétrie ne sont pas exportés. <!-- 261105Cl 監査: 配位多面体を出力し、対称要素は出さない (6c31fc0d) --> Le cadre de la maille est constitué de segments : il n'est remplacé par des cylindres (avec des sphères aux sommets) que si vous cochez l'option correspondante. **Découper les objets aux plans limites** n'est pas appliqué à la sortie : les objets qui traversent les plans limites sont exportés entiers (la boîte de dialogue le signale). <!-- 261106Cl 作者の決定 H10 -->
 
 ![Boîte de dialogue Exporter le modèle 3D](../assets/cap-fr-auto/FormExport3DModel.png)
 
@@ -76,11 +78,11 @@ Le haut de la boîte de dialogue indique le nombre d'objets et de triangles conc
 
 - **Plus grande dim.** : met le modèle à l'échelle automatiquement pour que sa plus grande arête atteigne la longueur indiquée (5–500 mm, 80 mm par défaut). L'épaisseur des cylindres qui remplacent le cadre de la maille et les armatures d'arêtes des polyèdres est prise en compte. <!-- 261105Cl 監査: 円柱の太さを含めて合わせる (82e50b62) -->
 - **Échelle fixe** : donne l'échelle (mm/nm) directement. Utile pour construire plusieurs cristaux à la même échelle et les placer côte à côte. En basculant sur cette option, l'échelle en vigueur juste avant sert de valeur de départ.
-- La ligne du dessous affiche l'échelle obtenue et les dimensions imprimées (**Taille de sortie**, mm), épaisseur de ces cylindres comprise.
+- La ligne du dessous affiche l'échelle obtenue et les dimensions du modèle exporté (**Taille de sortie**, mm), épaisseur de ces cylindres comprise.
 
-**Inclure** : les éléments inclus dans l'impression
+**Inclure** permet de choisir les éléments à exporter.
 
-- **Atomes** / **Liaisons** / **Polyèdres** : seuls les types actuellement affichés peuvent être sélectionnés ; décocher l'un d'eux le laisse à l'écran mais l'exclut de l'impression.
+- **Atomes** / **Liaisons** / **Polyèdres** : seuls les types actuellement affichés peuvent être sélectionnés ; décocher l'un d'eux le laisse à l'écran mais l'exclut de l'export.
 - **Polyèdres : faces** / **arêtes, Ø** : exporte les polyèdres de coordination soit comme des corps pleins avec faces, soit comme une armature d'arêtes (cylindres plus sphères aux sommets, 2.0 mm par défaut). L'armature laisse voir les atomes à l'intérieur.
 - **grille ajourée : Ø barreau / pas** : l'armature d'arêtes plus une grille de barreaux fins sur chaque face (diamètre des barreaux 0.8–5.0 mm, 1.2 mm par défaut ; pas 1.5–20 mm, 5.0 mm par défaut). De loin, les faces paraissent pleines, mais l'intérieur reste visible.
 - **Arêtes de maille (cyl.), Ø** : inclut le cadre de la maille, remplacé par des cylindres du diamètre indiqué (2.4 mm par défaut). Cette case est cochée par défaut dès que le cadre de la maille est affiché.
@@ -93,8 +95,9 @@ Le haut de la boîte de dialogue indique le nombre d'objets et de triangles conc
 
 - **STL (monocouleur)** : un STL binaire monochrome.
 - **3MF (coloré par élément)** : 3MF dont les pièces sont colorées par élément ; les noms de couleur reprennent les noms des éléments.
+- **GLB** — modèle glTF en couleurs avec transparence, exporté dans l'orientation actuelle pour PowerPoint, le Web ou la réalité augmentée. Les réglages d'**Imprimabilité** sont désactivés.
 
-**Enregistrer...** demande le nom du fichier. Une fois l'export terminé, le nombre de triangles, les dimensions imprimées et l'échelle sont consignés dans la zone d'informations en bas à gauche.
+**Enregistrer...** demande le nom du fichier. Une fois l'export terminé, le nombre de triangles, les dimensions du modèle exporté et l'échelle sont consignés dans la zone d'informations en bas à gauche.
 
 ---
 
@@ -109,7 +112,7 @@ Spécifie la plage de dessin du cristal. Il existe deux modes, commutés à l'ai
 Dans ce mode, les axes *a*, *b*, *c* de la maille sont l'unité de la plage de dessin.
 
 - **Centre** : décalage du centre de la plage de dessin par rapport au [Centre de projection](#centre-de-projection), en coordonnées fractionnaires (les valeurs positives le déplacent vers +*a*, +*b*, +*c*). La plage dessinée est (centre de projection + Centre) ± Plage. <!-- 261106Cl 作者の決定 H3/H18, C4 -->
-- **Plage** : limite supérieure/inférieure pour chacun des axes *a*, *b*, *c*.
+- **Plage (±)** définit la demi-largeur de la zone de dessin sur chacun des axes *a*, *b* et *c*, mesurée dans les deux sens à partir du centre.
 - Les **boutons prédéfinis** à droite fournissent des valeurs fréquemment utilisées (par exemple, maille 1×1×1, maille 2×2×2).
 
 ### Limites définies par les plans cristallins
@@ -180,9 +183,9 @@ Décale chaque atome du même décalage fractionnaire. Appuyez sur un bouton pr�
 Rayon, couleur et matériau par atome.
 
 - **Radius** : rayon atomique dessiné.
-- **Atom color** : couleur de surface.
+- **Couleur** définit la couleur de la surface.
 - **Material** : propriétés de texture / matériau utilisées par le shader OpenGL.
-- **Appliquer au même élément** : applique le rayon et la couleur actuels à tous les atomes de la même espèce d'élément.
+- **Appliquer au même élément** copie le rayon, la couleur, le matériau et l'état d'affichage de l'étiquette de l'atome sélectionné sur tous les atomes du même élément.
 
 ### Liaisons et polyèdres
 
@@ -221,19 +224,19 @@ Définit la position de la maille dessinée et l'affichage ou non de ses faces e
 
 #### Translation
 
-Chaque groupe d'espace possède une origine par défaut. Pour éloigner le centre de la maille dessinée de cette origine, réglez la translation le long de *a*, *b*, *c*.
+Pour décaler l'origine de la maille dessinée par rapport à celle du cristal, réglez les composantes de la translation suivant *a*, *b* et *c*.
 
 La translation est liée au [Centre de projection](#centre-de-projection) : régler le centre de projection sur $(x, y, z)$ règle la translation sur $(x-0.5,\ y-0.5,\ z-0.5)$. Une translation positive déplace la maille dessinée vers +*a*, +*b*, +*c*. <!-- 261106Cl 作者の決定 H3/H18 -->
 
 #### Afficher le plan de maille
 
-Indique si les six faces qui délimitent la maille sont dessinées. Lorsque cette option est activée, vous pouvez régler la couleur des faces et leur transparence.
+Indique si les six faces qui délimitent la maille sont dessinées. Lorsque cette option est activée, vous pouvez régler la couleur des faces et leur opacité.
 
 #### Afficher l'arête de maille
 
 Indique si les arêtes de la maille sont dessinées. La couleur des arêtes est configurable.
 
-La case maîtresse **Afficher la maille élémentaire** (= le bouton *Maille élémentaire* de la barre d'outils) active/désactive toute la maille. Les couleurs des faces et des arêtes se règlent soit pour **Tous les plans** / **Toutes les arêtes** à la fois, soit pour **Chaque plan** / **Chaque arête** (*a*, *b*, *c* séparément) ; **Largeur d'arête** définit l'épaisseur de ligne et **Opacité** la transparence des faces.
+La case maîtresse **Afficher la maille élémentaire** (= le bouton *Maille élémentaire* de la barre d'outils) active/désactive toute la maille. Les couleurs des faces et des arêtes se règlent soit pour **Tous les plans** / **Toutes les arêtes** à la fois, soit pour **Chaque plan** / **Chaque arête** (*a*, *b*, *c* séparément) ; **Largeur d'arête** définit l'épaisseur de ligne et **Opacité** l'opacité des faces.
 
 #### Afficher la sous-maille
 
@@ -251,7 +254,7 @@ Spécifie le plan réticulaire par son indice de Miller. La case à cocher inclu
 
 #### Translation
 
-Décale les plans réticulaires dessinés le long de leur normale d'une fraction de la distance interréticulaire *d* (**× d**, −0.5 à 0.5) ; les valeurs positives les déplacent vers +**g** (les plans se trouvent en **g**·**r** = (*m* + T)*d*). Les valeurs enregistrées dans les listes de cristaux par des versions antérieures sont donc dessinées du côté opposé (0 et ±0.5 donnent le même résultat). <!-- 261106Cl 作者の決定 C5 --> Tous les plans de la famille qui traversent la plage de dessin sont dessinés, un par *d*. Les plans sont fixés au réseau cristallin : à 0, ils passent par les nœuds du réseau, et ils se déplacent avec la structure lorsque le [Centre de projection](#centre-de-projection) change. <!-- 261105Cl 監査: LatticePlaneControl numericBoxDistance (−0.5〜0.5, × d)、FormStructureViewer.cs:SetLatticePlanes (4fd9e8c3)。「d の整数倍」は誤り -->
+Décale les plans réticulaires dessinés le long de leur normale d'une fraction de la distance interréticulaire *d* (**× d**, −0.5 à 0.5) ; les valeurs positives les déplacent dans le sens de la normale unitaire +**g** (les plans se trouvent en **g**·**r** = (*m* + T)*d*). Les valeurs enregistrées dans les listes de cristaux par des versions antérieures sont donc dessinées du côté opposé (0 et ±0.5 donnent le même résultat). <!-- 261106Cl 作者の決定 C5 --> Tous les plans de la famille qui traversent la plage de dessin sont dessinés, un par *d*. Les plans sont fixés au réseau cristallin : à 0, ils passent par les nœuds du réseau, et ils se déplacent avec la structure lorsque le [Centre de projection](#centre-de-projection) change. <!-- 261105Cl 監査: LatticePlaneControl numericBoxDistance (−0.5〜0.5, × d)、FormStructureViewer.cs:SetLatticePlanes (4fd9e8c3)。「d の整数倍」は誤り -->
 
 ### Coordination
 
@@ -335,7 +338,7 @@ L'interrupteur principal est **Afficher les éléments de symétrie**. Pour chaq
 | Légende | Légende des atomes |
 | Atomes | Afficher/masquer les atomes ; les liaisons, polyèdres et étiquettes étant construits sur les atomes, ils sont également masqués <!-- 261105Cl 監査: toolStripButtonAtomObjects.ToolTipText (2028c4a1) --> |
 | Étiquettes | Basculer les étiquettes des atomes |
-| Maille élémentaire | Basculer les arêtes de la maille |
+| Maille élémentaire | Afficher ou masquer la maille entière, y compris les faces, les arêtes et les sous-mailles |
 | Élém. sym. | Basculer la superposition des éléments de symétrie (voir ci-dessus) |
 | Réinitialiser la rotation | Revenir à l'orientation initiale |
 | Comme Vesta | Passer à une apparence de style VESTA : les couleurs et rayons des atomes sont réinitialisés, et la liste des liaisons est **remplacée** par les liaisons par défaut |

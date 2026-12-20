@@ -31,7 +31,7 @@ I controlli nella parte superiore della finestra impostano l'esecuzione:
 - **Simula traiettorie** : avvia la simulazione Monte-Carlo. La barra di stato in basso riporta separatamente il tempo trascorso per il calcolo delle traiettorie, per il disegno dei grafici e per il rendering 3-D.
 - **Number of trajectories** (100–1.000.000, predefinito 100.000) : quanti elettroni incidenti seguire. Un numero maggiore di elettroni riduce il rumore statistico di tutte le distribuzioni descritte di seguito, con un tempo di esecuzione che cresce linearmente.
 - **Inclinazione campione** (°, da −90 a 0, predefinito 0) : inclinazione della superficie del campione attorno all'asse *X*. Lasciarla a 0 per l'incidenza normale; usare **−70°** per riprodurre la geometria del [simulatore EBSD](12-ebsd-simulation.md), dove la forte inclinazione aumenta la resa di retrodiffusione.
-- **Energia** (keV) / **Lungh. d'onda** / **Unit** : la tensione di accelerazione del fascio incidente e la lunghezza d'onda elettronica corretta relativisticamente a essa associata. L'energia imposta l'energia cinetica utilizzata sia dal modello elastico (NIST Mott) sia da quello anelastico (potere frenante / IMFP).
+- **Energia** (keV) / **Lungh. d'onda** / **Unit** indicano l'energia cinetica degli elettroni incidenti e la corrispondente lunghezza d'onda relativistica. Durante il tracciamento, i parametri della diffusione elastica e anelastica sono valutati all'energia che l'elettrone ha in quel momento.
 
 Modificare **Inclinazione campione** o **Energia** dopo un'esecuzione non cambia il risultato mostrato: finché non si preme di nuovo **Simula traiettorie**, ogni ridisegno (vista 3-D, stereogramma, istogrammi) usa l'inclinazione e l'energia con cui le traiettorie sono state calcolate. <!-- 261105Cl 監査: FormTrajectory.cs calcTilt/calcEnergy (9890ced0) -->
 
@@ -41,12 +41,12 @@ I modelli di diffusione non sono selezionabili dall'utente: le sezioni d'urto el
 
 ### Vista 3-D delle traiettorie
 
-Le traiettorie degli elettroni retrodiffusi sono disegnate in **rosso**, quelle degli elettroni assorbiti nel campione in **blu**; lungo ciascun percorso il colore sfuma verso il bianco/trasparente in 16 passi man mano che l'elettrone perde energia. Il percorso dopo l'uscita (vedi sotto) è disegnato come un breve segmento **arancione** di lunghezza proporzionale all'energia di uscita. I cerchi guida concentrici sono etichettati in nm (o µm), e **+X**, **+Y**, **+Z (=beam)** indicano gli assi.
+Le traiettorie degli elettroni retrodiffusi sono disegnate in **rosso**, quelle il cui tracciamento termina all'interno del campione a 2 keV o meno in **blu**. Lungo ciascun percorso il colore sfuma verso il bianco/trasparente in 16 passi man mano che l'elettrone perde energia. Il percorso dopo l'uscita (vedi sotto) è disegnato come un breve segmento **arancione** di lunghezza proporzionale all'energia di uscita. I cerchi guida concentrici sono etichettati in nm (o µm), e **+X**, **+Y**, **+Z (=beam)** indicano gli assi.
 
 - **Dall'asse Z (=direzione del fascio)** / **Dall'asse X (asse di rotazione)** / **Normale alla superficie** : allineano la vista alle direzioni standard.
-- **Numero di traiettorie da disegnare** (1–100.000, predefinito 500) : quante delle traiettorie calcolate visualizzare (disegnarle tutte e 100.000 sarebbe illeggibile e lento). Vengono prese le prime in ordine di calcolo, saltando gli elettroni assorbiti quando questi non vengono disegnati.
+- **Numero di traiettorie da disegnare** (1–100.000, predefinito 500) : quante delle traiettorie calcolate visualizzare (disegnarle tutte e 100.000 sarebbe illeggibile e lento). Vengono prese le prime in ordine di calcolo, contando solo gli elettroni retrodiffusi quando le traiettorie che terminano nel campione sono nascoste.
 - **Disegna assi** / **Disegna cerchi guida** : le frecce degli assi e la scala delle distanze.
-- **Disegna le traiettorie assorbite nel campione** : include gli elettroni che non escono mai.
+- **Disegna le traiettorie assorbite nel campione** include le traiettorie il cui tracciamento termina nel campione quando l'energia dell'elettrone scende a 2 keV o meno.
 - **Disegna il percorso dopo l'uscita** : continua a disegnare il percorso di un elettrone retrodiffuso dopo che ha lasciato la superficie.
 
 ---
@@ -55,12 +55,12 @@ Le traiettorie degli elettroni retrodiffusi sono disegnate in **rosso**, quelle 
 
 ![Statistiche](../assets/cap-it-auto/FormTrajectory.panel2.groupBoxStatistics.png)
 
-Valori per l'energia del fascio attuale. La sezione d'urto e il potere frenante riportano tra parentesi il nome del modello che li ha prodotti.
+La sezione d'urto, il libero cammino medio elastico e il potere frenante si riferiscono all'energia incidente dell'ultimo calcolo. Il coefficiente di retrodiffusione e l'energia media di uscita si ricavano dalle traiettorie. La sezione d'urto e il potere frenante riportano tra parentesi il nome del modello che li ha prodotti.
 
 - **Sezione d'urto di diffusione (σ_E)** (nm²) — sezione d'urto elastica totale per atomo.
 - **Libero cammino medio elastico (λ)** (nm) — distanza media tra eventi di diffusione elastica.
-- **Potere frenante (dE/ds)** (eV/nm, negativo) — energia persa per unità di lunghezza di percorso.
-- **Coefficiente di elettroni retrodiffusi, η** (%) — la frazione di elettroni incidenti che escono di nuovo attraverso la superficie di ingresso. È la grandezza su cui si basa il contrasto delle immagini BSE.
+- **Potere frenante (dE/ds)** (eV/nm, negativo) — variazione con segno dell'energia dell'elettrone per unità di cammino.
+- **Coefficiente di elettroni retrodiffusi, η** (%) — la frazione di elettroni incidenti che escono dalla superficie di ingresso con energia superiore a 2 keV. È la grandezza su cui si basa il contrasto delle immagini BSE.
 - **Energia media BSE** (keV) — energia media degli elettroni retrodiffusi nel momento in cui escono. Viene mostrato «-» quando nessun elettrone è retrodiffuso (gli istogrammi sono allora vuoti). <!-- 261105Cl 監査: FormTrajectory.cs DrawStatistics (count == 0) -->
 
 ---
@@ -71,9 +71,9 @@ Valori per l'energia del fascio attuale. La sezione d'urto e il potere frenante 
 
 Distribuzione angolare degli elettroni retrodiffusi, tracciata su uno stereogramma il cui centro corrisponde alla direzione della normale alla superficie.
 
-- **Frequenza** / **Energia media** / **Deviazione standard dell'energia** : la grandezza rappresentata dal colore — quanti elettroni escono in ciascuna direzione, la loro energia media o la dispersione di tale energia.
+- **Frequenza** / **Energia media** / **Deviazione standard dell'energia** : la grandezza rappresentata dal colore — il numero di elettroni in ciascuna classe di direzioni diviso per l'area proiettata della classe, la loro energia media o la dispersione di tale energia.
 - **Disegna assi** : sovrappone le direzioni +X / ±Y / ±Z.
-- **Min** / **Max**, **Risoluz.**, **Colore** : i limiti della scala dei colori, l'ampiezza angolare delle classi dell'istogramma e la mappa dei colori.
+- **Min** / **Max**, **Risoluz.**, **Colore** : i limiti della scala dei colori, il numero di suddivisioni radiali della proiezione e la mappa dei colori.
 
 ---
 
@@ -89,7 +89,7 @@ Istogramma dell'**energia che gli elettroni retrodiffusi possiedono ancora quand
 
 ### Massima distanza BSE parallela alla superficie
 
-Istogramma della distanza percorsa **lateralmente** (parallelamente alla superficie, nm) da ciascun elettrone retrodiffuso prima di uscire. Corrisponde all'estensione laterale del volume di interazione, e quindi al limite intrinseco di risoluzione spaziale di una misura BSE o EBSD.
+Istogramma della massima distanza **laterale** (nm) raggiunta da ciascun elettrone retrodiffuso rispetto al punto di ingresso. La distanza si misura proiettando la traiettoria sulla superficie del campione. La distribuzione aiuta a valutare la dispersione laterale degli elettroni retrodiffusi e il suo effetto sulla risoluzione spaziale delle immagini BSE e dell'EBSD.
 
 ### Massima profondità di penetrazione BSE
 

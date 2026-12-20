@@ -532,10 +532,10 @@ Negative（反相）灰度。</value>
   </data>
   <data name="comboBoxScale.ToolTip" xml:space="preserve">
     <value>选择将强度映射为颜色的色阶
-（Gray、Cold-Warm、Spectrum 或 Fire）。</value>
+（Gray、Cold-warm、Spectrum 或 Fire）。</value>
   </data>
   <data name="indexControl.ToolTip" xml:space="preserve">
-    <value>输入 'View along' 按钮用于定向三维主花样的
+    <value>输入 '沿轴观察' 按钮用于定向三维主花样的
 晶带轴指数 [u v w]。</value>
   </data>
   <data name="numericBoxDepth.ToolTip" xml:space="preserve">
@@ -649,11 +649,11 @@ EBSD 图案能量切片 (keV)；
   </data>
   <data name="labelColor.ToolTip" xml:space="preserve">
     <value>选择用于将强度映射为颜色的色阶
-（Gray、Cold-Warm、Spectrum、Fire）。</value>
+（Gray、Cold-warm、Spectrum、Fire）。</value>
   </data>
   <data name="labelMasterPatternGrid.ToolTip" xml:space="preserve">
     <value>方形 Lambert 主图案网格的
-分辨率（每边像素数，64–2048）。</value>
+分辨率（每边像素数，64–8192）。</value>
   </data>
   <data name="colorControlExcessLine.FooterText" xml:space="preserve">
     <value>颜色</value>
@@ -712,9 +712,10 @@ EBSD 图案能量切片 (keV)；
 探测器倾角保持固定，结果会写回探测器中心的 X/Y/Z 栏。</value>
   </data>
   <data name="buttonFindOrientation.ToolTip" xml:space="preserve">
-    <value>用上方选择的引擎搜索最能解释已载入实验花
-样的取向。下表最多列出 10 个候选；若已有
-主花样，最优候选会精修至 ±0.25°。</value>
+    <value>用上方选定的方法搜索与已加载的实验
+花样最吻合的取向。下表最多列出 10 个
+候选取向。如有主花样，还会根据图像
+相关性精修排名第一的取向。</value>
   </data>
   <data name="checkBoxFlipDetectorLeftRight.ToolTip" xml:space="preserve">
     <value>将花样及其全部叠加层左右镜像。未勾选（默认）为
@@ -722,9 +723,9 @@ EBSD 图案能量切片 (keV)；
 图像；仅当实验图像左右相反时才勾选。</value>
   </data>
   <data name="checkBoxMatchDetectorResolution.ToolTip" xml:space="preserve">
-    <value>按探测器自身的像素尺寸复制（图像 1 px = 探测器 1
-px）。与范围“探测器”配合使用时，输出与探测器像素数严
-格一致；长边限制为 4096 px。未勾选时使用屏幕分辨率。</value>
+    <value>按探测器的像素尺寸复制，即 1 个图像像素对应 1 个探测器
+像素。取消勾选时使用屏幕分辨率。两种设置均保持原图
+宽高比，长边最多为 4096 px。</value>
   </data>
   <data name="checkBoxShowExperimentalImage.ToolTip" xml:space="preserve">
     <value>将拖放到本窗口的实验 EBSD 图像叠加到探测器区
@@ -754,9 +755,10 @@ Radon 带证据的 z 值，ZNCC = 与模拟花样的相关
 不含黄色探测器轮廓，因此图像正好在探测器边缘处结束。</value>
   </data>
   <data name="radioButtonIndexingDictionary.ToolTip" xml:space="preserve">
-    <value>从动力学主花样生成覆盖全部取向的字典花样，用
-robust ZNCC 逐一比较以搜索取向。
-需要主花样且耗时数秒，但比 Radon 搜索更可靠。</value>
+    <value>根据动力学主花样生成覆盖所有取向的字典花样，
+用稳健的零均值归一化互相关（ZNCC）逐一比较，
+搜索取向。需要先有主花样。搜索耗时和结果
+取决于参数设置和实验图像。</value>
   </data>
   <data name="radioButtonIndexingRadon.ToolTip" xml:space="preserve">
     <value>将运动学菊池带模板与实验图像的 Radon 变换（直线检测）
@@ -865,10 +867,10 @@ robust ZNCC 逐一比较以搜索取向。
 带铝镀层的 P43 荧光屏典型值 0–3 keV；默认 2 keV。</value>
   </data>
   <data name="numericBoxEnergyFilter.ToolTip" xml:space="preserve">
-    <value>能量过滤：出射能量不高于此值 (keV) 的电子不参与成像
-(相当于在探测器前放置理想的高通能量过滤器)。0 = 关闭
-(默认)。通过对已保存的蒙特卡罗电子重新分箱实现，
-不会重新计算蒙特卡罗与主图案。</value>
+    <value>能量过滤：出射能量不高于此值 (keV) 的电子不参与成像，
+相当于在探测器前放置理想的高通能量过滤器。设为 0（默认）
+或不低于入射能量的值时，过滤关闭。只需对已保存的蒙特卡罗
+电子数据重新分箱，无需重做蒙特卡罗模拟或重新构建主花样。</value>
   </data>
   <data name="checkBoxEnergyHistogram.Text" xml:space="preserve">
     <value>用 MC 直方图生成能量分布</value>
@@ -976,19 +978,21 @@ robust ZNCC 逐一比较以搜索取向。
     <value>匹配到图像</value>
   </data>
   <data name="buttonMatchSimulation.ToolTip" xml:space="preserve">
-    <value>设置模拟图样的最小、最大和对比度，使其 2 % 与 98 % 的强度
-显示为与本图像相同的灰度。不改变极性、颜色以及两侧的平坦化
-设置，因此请两侧同时开启或同时关闭平坦化。</value>
+    <value>调整模拟花样的“最小”“最大”和“对比度”，使强度的第 2 和
+第 98 百分位数对应的灰度分别与本图像相同。“极性”“颜色”
+及两侧的“平坦化背景”设置均保持不变。请在两侧同时开启
+或同时关闭“平坦化背景”。</value>
   </data>
   <data name="checkBoxCoherenceLoss.Text" xml:space="preserve">
     <value>对比度随能量损失衰减</value>
   </data>
   <data name="checkBoxCoherenceLoss.ToolTip" xml:space="preserve">
-    <value>将每个能量切片的菊池对比度乘以
-A(E) = exp(-(E0 - E) / E_c)，损失的部分转为平坦基座，
-总强度不变。
-关闭时所有切片都带满额对比度，带宽会偏大
-(Si 20 kV：比单色宽 5 %；E_c = 1 keV 时为 1.7 %)。</value>
+    <value>将各能量切片的菊池带衬度乘以
+A(E) = exp(-(E0 - E) / E_c)，衰减的部分计入
+均匀背景，总强度不变。
+关闭时，各切片均保留全部衬度。在 Si 的 20 kV 测试中，
+此时的菊池带比单色计算结果宽约 12–13%（取决于合成设置）。
+采用默认 E_c 时，带宽与实测花样基本一致。</value>
   </data>
   <!-- (260928Ch) Align E_c guidance with the manual. Previous value:
 对比度衰减 A(E) = exp(-(E0 - E) / E_c) 的特征损失 E_c (keV)。
@@ -1006,11 +1010,13 @@ A(E) = exp(-(E0 - E) / E_c)，损失的部分转为平坦基座，
     <value>由 MC 自动设定能量与深度范围</value>
   </data>
   <data name="checkBoxRangesFromMonteCarlo.ToolTip" xml:space="preserve">
-    <value>开启（默认）：每次“模拟”和“构建主花样”时，由 MC 结果设定下方的
-能量与深度范围（能量：从 E0 到能量损失约 95 % 处；深度：到出射路径
-长度的 99.9 % 处，40 个不等间距点）。此时范围栏为只读。
-关闭：范围栏保留您输入的值，并按此范围构建主花样。若下限不小于上限、
-能量高于 E0 或范围与 MC 分布不重叠，则不构建并以消息提示。</value>
+    <value>勾选时（默认），每次点击“模拟”或“构建主花样”都会根据蒙特卡罗
+结果自动设置下方的能量和深度范围。能量上限为 E0，下限约为
+E0 减去能量损失的第 95 百分位数。深度上限为出射路径长度的
+第 99.9 百分位数，分为 40 个不等长的区间。此时范围输入框只读。
+取消勾选后，输入值会保留，点击“构建主花样”时使用这些值。
+若下限不小于上限、能量高于 E0，或输入范围与蒙特卡罗模拟
+自动确定的范围不重叠，程序会提示并停止构建。</value>
   </data>
   <data name="shortcutHintsToolStripMenuItem.Text" xml:space="preserve">
     <value>快捷键提示</value>

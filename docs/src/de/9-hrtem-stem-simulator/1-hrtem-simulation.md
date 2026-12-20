@@ -10,7 +10,7 @@ Die **HRTEM-Simulation (High-Resolution Transmission Electron Microscopy)** bere
 
 ## Übersicht
 
-Ein HRTEM-Bild entsteht, wenn die durch die Probe transmittierte Elektronenwelle unter dem Einfluss der Aberrationen der Objektivlinse abgebildet wird. ReciPro berechnet die Ausbreitung der Elektronenwelle in der Probe mit der Bloch-Wellen-Methode (dynamische Berechnung) und erzeugt das HRTEM-Bild über die Phasenkontrast-Übertragungsfunktion (PCTF).
+Ein HRTEM-Bild entsteht, wenn die durch die Probe transmittierte Elektronenwelle unter dem Einfluss der Aberrationen der Objektivlinse abgebildet wird. ReciPro berechnet die Ausbreitung der Elektronenwelle in der Probe mit der Bloch-Wellen-Methode (dynamische Berechnung) und berechnet das HRTEM-Bild wahlweise in der quasikohärenten Näherung mit komplexer Übertragungsfunktion der Linse oder mit dem Verfahren der Transmissionskreuzkoeffizienten (TCC).
 
 ### Berechnungsablauf
 
@@ -27,7 +27,7 @@ Zur Theorie siehe [Anhang A3.2 — HRTEM-Bildentstehung](../appendix/a3-bloch-wa
 
 ![Probe](../../assets/cap-de-auto/FormImageSimulator.splitContainer1.flowLayoutPanelModeSelection.groupBoxSampleProperty.png)
 
-- **Dicke** : Probendicke (nm). HRTEM-Bilder hängen stark von der Dicke ab. Im Modus **Serienbild** wird dieser Wert ignoriert und stattdessen die unten beschriebene Dickenliste verwendet.
+- **Dicke** : Probendicke (nm). HRTEM-Bilder hängen stark von der Dicke ab. Im Modus **Serienbild** ersetzt die unten beschriebene Dickenliste diesen Wert nur, wenn **Dicke (nm)** aktiviert ist. Bei einer reinen Defokusserie gilt weiterhin dieser Wert.
 
 ---
 
@@ -60,7 +60,7 @@ Der Defokuswert, in dessen Nähe der Phasenkontrast optimal ist, berechnet aus d
 
 $$\Delta f_{\text{Scherzer}} = -\sqrt{\tfrac{4}{3}\,C_s \lambda}\quad\left(\approx -1.155\,\sqrt{C_s \lambda}\right)$$
 
-Unter dieser Bedingung ist die PCTF über einen weiten Bereich von Ortsfrequenzen negativ, sodass Atompositionen als dunkler Kontrast erscheinen. ReciPro verwendet diesen ursprünglichen Scherzer-Wert (abgeleitet, indem das Minimum der Aberrationsphase $\chi$ auf $-2\pi/3$ gesetzt wird), und der in der GUI angezeigte Wert folgt dieser Formel. Beachten Sie, dass manche Quellen stattdessen den *erweiterten Scherzer*-Wert $-1.2\sqrt{C_s\lambda}$ verwenden, der das Übertragungsband weiter verbreitert.
+Bei positiver sphärischer Aberration und einem schwachen Phasenobjekt ist die PCTF bei diesem Defokus über einen weiten Ortsfrequenzbereich negativ. Atompositionen erscheinen dann in der Regel dunkel. ReciPro verwendet diesen ursprünglichen Scherzer-Wert (abgeleitet, indem das Minimum der Aberrationsphase $\chi$ auf $-2\pi/3$ gesetzt wird), und der in der GUI angezeigte Wert folgt dieser Formel. Beachten Sie, dass manche Quellen stattdessen den *erweiterten Scherzer*-Wert $-1.2\sqrt{C_s\lambda}$ verwenden, der das Übertragungsband weiter verbreitert.
 
 ---
 
@@ -86,7 +86,7 @@ $$E_\text{s}(u)=\exp\!\left[-\pi^2\beta^2u^2\left(\Delta f+C_s\lambda^2u^2\right
 
 ![Objektivblende (HRTEM-Option)](../../assets/cap-de-auto/FormImageSimulator.splitContainer1.groupBoxOpticalProperty.groupBoxHREMoption1.png)
 
-Beschränkt die gebeugten Wellen, die die Objektivblende passieren. Die Bloch-Wellen-Berechnung selbst verwendet stets die in **Wellen** eingestellte Anzahl von Wellen; die Blende wählt dann aus, welche dieser Strahlen zum Bild beitragen (ein Strahl passiert, wenn $|\mathbf{g}-\mathbf{c}| < 2\sin(\alpha_\text{obj}/2)/\lambda$, mit $\mathbf{c}$ als Blendenmittelpunkt). Passieren weniger als zwei Strahlen, bricht die Berechnung mit einer Meldung ab, die Blende zu vergrößern.
+Beschränkt die gebeugten Wellen, die die Objektivblende passieren. Bei der Strahlauswahl für die Bloch-Wellen-Berechnung dient der unter **Wellen** eingestellte Wert als Zielgröße. Die Blende bestimmt anschließend, welche dieser Strahlen zum Bild beitragen (ein Strahl passiert, wenn $|\mathbf{g}-\mathbf{c}| < 2\sin(\alpha_\text{obj}/2)/\lambda$, mit $\mathbf{c}$ als Blendenmittelpunkt). Passieren weniger als zwei Strahlen, bricht die Berechnung mit einer Meldung ab, die Blende zu vergrößern.
 
 - **Größe** : Halbwinkel der Objektivblende (mrad, Standard 12). Je kleiner er ist, desto mehr gebeugte Wellen großer Winkel werden abgeschnitten und desto glatter werden die hochaufgelösten Details. Der entsprechende Radius im reziproken Raum $\sin\theta/\lambda$ (nm⁻¹) wird angezeigt.
 - **Versatz X** / **Y** : Verschiebung des Mittelpunkts der Objektivblende (mrad). Wird für die Dunkelfeldabbildung mit verschobener Blende verwendet; die Beleuchtung selbst wird nicht gekippt.
@@ -126,7 +126,7 @@ Für ein Serienbild legen Sie Folgendes fest.
 | **Start / Schritt / Anz** | Startwert, Schrittweite und Anzahl der Bilder. Sie werden in das Listenfeld darunter übertragen, das auch direkt bearbeitet werden kann |
 | **Horizontale Richtung:** | Wenn Dicke und Defokus beide variiert werden: die Größe, die entlang der horizontalen Richtung des Rasters angeordnet wird (**Defokus** oder **Dicke**) |
 
-Werden Dicke und Defokus beide variiert, entsteht eine Bildmatrix aus Zeilen × Spalten. **Anz** ist für jede Größe auf 20 begrenzt. Wird nur eine Größe variiert und sind es mehr als zwei Bilder, wird die Zeile in ein annähernd quadratisches Raster umgebrochen.
+Werden Dicke und Defokus beide variiert, entsteht eine Bildmatrix aus Zeilen × Spalten. Im Feld **Anz** können Sie für jede Größe bis zu 21 eingeben. Wird nur eine Größe variiert und sind es mehr als zwei Bilder, wird die Zeile in ein annähernd quadratisches Raster umgebrochen.
 
 ---
 

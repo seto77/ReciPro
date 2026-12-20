@@ -670,7 +670,7 @@ atualmente selecionado (usada quando 'Alternar cor' está desativado).</value>
   </data>
   <data name="colorControlIndex.ToolTip1" xml:space="preserve">
     <value>Define a cor de plotagem para o índice que está sendo adicionado ou
-atualmente selecionado (usada quando 'Rotate color' está desativado).</value>
+atualmente selecionado (usada quando 'Alternar cor' está desativado).</value>
   </data>
   <data name="checkBoxRotateColor.ToolTip" xml:space="preserve">
     <value>Atribui automaticamente uma cor de paleta rotativa a cada

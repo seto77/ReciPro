@@ -27,8 +27,8 @@ ReciPro использует **правую систему координат**,
 Начальная ориентация (при первом запуске или после **Сбросить поворот**) определяется так:
 
 1. Ось <span class="rp-blue">$c$</span> совмещена с осью <span class="rp-blue">$Z$</span>.
-2. Ось <span class="rp-green">$b$</span> лежит в плоскости <span class="rp-green">$Y$</span><span class="rp-blue">$Z$</span>, вблизи оси <span class="rp-green">$Y$</span>.
-3. Ось <span class="rp-red">$a$</span> затем задаётся осями <span class="rp-green">$b$</span> и <span class="rp-blue">$c$</span> (правило правой руки).
+2. Ось <span class="rp-green">$b$</span> лежит в плоскости <span class="rp-green">$Y$</span><span class="rp-blue">$Z$</span> и имеет положительную проекцию на ось <span class="rp-green">$Y$</span>.
+3. Ось <span class="rp-red">$a$</span> образует углы $\gamma$ и $\beta$ с осями <span class="rp-green">$b$</span> и <span class="rp-blue">$c$</span> соответственно и дополняет их до правого базиса.
 
 ![Начальная ориентация: оси кристалла a / b / c относительно X / Y / Z, с падающим пучком вдоль −Z](../../../assets/references/Coordinates2.png){width=300px}
 
@@ -41,9 +41,9 @@ ReciPro использует **правую систему координат**,
 
 ## Углы Эйлера
 
-Ориентация кристалла выражается тремя углами Эйлера <span class="rp-olive">$\Phi$</span>, <span class="rp-cyan">$\theta$</span>, <span class="rp-magenta">$\Psi$</span>, применяемыми в порядке <span class="rp-blue">$Z$</span>–<span class="rp-red">$X$</span>–<span class="rp-blue">$Z$</span> (<span class="rp-magenta">$\Psi$</span>, затем <span class="rp-cyan">$\theta$</span>, затем <span class="rp-olive">$\Phi$</span>). Когда все три угла равны нулю, соответствующие оси поворота таковы:
+Ориентация кристалла выражается тремя углами Эйлера <span class="rp-olive">$\Phi$</span>, <span class="rp-cyan">$\theta$</span>, <span class="rp-magenta">$\Psi$</span>. Вращения вокруг неподвижных осей выполняются в порядке <span class="rp-blue">$Z$</span>–<span class="rp-red">$X$</span>–<span class="rp-blue">$Z$</span> (<span class="rp-magenta">$\Psi$</span>, затем <span class="rp-cyan">$\theta$</span>, затем <span class="rp-olive">$\Phi$</span>). Когда все три угла равны нулю, соответствующие оси поворота таковы:
 
-| Угол | Ось (когда все углы = 0) | Ранг |
+| Угол | Ось (когда все углы = 0) | Иерархия осей вращения |
 |-------|----------------------------|------|
 | <span class="rp-olive">$\Phi$</span> | <span class="rp-blue">$Z$</span> | 1-й (высший) |
 | <span class="rp-cyan">$\theta$</span> | <span class="rp-red">$X$</span> | 2-й (средний) |

@@ -36,7 +36,7 @@ Le panneau en haut à gauche liste, pour le groupe d'espace actuel :
 
 Saisissez deux plans cristallins \((h_1, k_1, l_1)\), \((h_2, k_2, l_2)\) ou deux indices de direction \([u_1, v_1, w_1]\), \([u_2, v_2, w_2]\) pour obtenir :
 
-- la distance interréticulaire de chaque plan / la longueur de chaque axe,
+- la distance interréticulaire de chaque famille de plans / la longueur du vecteur du réseau défini par chaque jeu d'indices de direction,
 - l'angle entre les deux plans (ou les deux axes),
 - l'angle entre la normale du plan 1 et l'axe 1, et entre la normale du plan 2 et l'axe 2 (90° lorsque l'axe est contenu dans le plan),
 - **L'axe parallèle aux deux plans** (l'axe de zone [*uvw*] des deux plans) et **Le plan contenant les deux axes** (le plan (*hkl*) qui contient les deux axes). Les signes suivent [*uvw*] = (*h*₁*k*₁*l*₁) × (*h*₂*k*₂*l*₂) et (*hkl*) = [*u*₁*v*₁*w*₁] × [*u*₂*v*₂*w*₂]. <!-- 261106Cl 作者の決定 B16 --> <!-- 261105Cl 監査: 画面のラベル (FormSymmetryInformation.cs label40/label42) と面・軸の角度のツールチップ (numericBoxAnglePlaneAxis1/2.ToolTip) に合わせた。以前の「normal to」は逆 -->

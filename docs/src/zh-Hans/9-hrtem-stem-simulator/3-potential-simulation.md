@@ -45,8 +45,8 @@ $U_g$ 与 $U'_g$ 可以同时显示（每勾选一项就会增加一个窗格）
 
 | 模式 | 选项 |
 |------|---------|
-| **Magnitude and phase** | **Both** / **Magnitude only** / **Phase only**（相位以色轮渲染，下方显示相位标尺） |
-| **Real and imaginary part** | **Both** / **Real only** / **Imaginary only** |
+| **幅值与相位** | **两者** / **仅幅值** / **仅相位**（相位用色轮表示，下方显示相位标尺） |
+| **实部与虚部** | **两者** / **仅实部** / **仅虚部** |
 
 ---
 
@@ -63,13 +63,13 @@ $U_g$ 与 $U'_g$ 可以同时显示（每勾选一项就会增加一个窗格）
 
 ![衍射波](../../assets/cap-zh-Hans-auto/FormImageSimulator.splitContainer1.groupBoxSimulation.panelModeOptions.panelImageProperties.groupBoxDiffractedWaves.png)
 
-- 在势的傅里叶合成中纳入的布洛赫波（傅里叶系数）的最大数量（默认 80）。数值越大，纳入的空间频率越高，越能再现势的细节。
+- 指定衍射束数（默认 80）。程序用这些束对应的势的傅里叶系数合成晶体势。束数越多，计入的空间频率越高，能再现的细节越精细。
 
 ---
 
 ## 图像调整（左侧）
 
-亮度（Min / Max）、色阶以及晶胞点阵叠加层在左侧的 **Adjust** 和 **Display** 中设置（参见[概览页](index.md#display-settings)）。
+亮度（Min / Max）、色阶以及晶胞点阵叠加层在左侧的 **调整** 和 **显示** 中设置（参见[概览页](index.md#display-settings)）。
 
 ---
 

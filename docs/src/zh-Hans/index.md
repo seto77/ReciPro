@@ -25,11 +25,11 @@
 | 理解空间群符号与群-子群关系 | [2. 对称性信息](2-symmetry-information.md) | [附录 A4. 对称性与空间群](appendix/a4-symmetry-space-groups/index.md)、[空间群符号与对称性示意图](appendix/a4-symmetry-space-groups/symbols-and-diagrams.md)、[群-子群关系](appendix/a4-symmetry-space-groups/group-subgroup-relations.md) |
 
 ## 功能
-* **Full GUI** : 所有操作均通过图形界面完成。大多数文件输入/输出支持拖放。
+* **图形用户界面**：通过菜单和控件操作 ReciPro。也可以拖放载入晶体文件、运行宏，或通过外部程序控制 ReciPro。
 * **晶体列表** : 同时管理多个晶体；无需为每个晶体单独打开窗口。
 * **空间群数据库** : 内置数据库涵盖 International Tables Volume A 的 230 个空间群，以及 530 个 Hall 符号，包含对称元素、威科夫位置和消光规则。对称元素和一般位置可绘制为 *International Tables* Vol. A 风格的示意图（参见 [2. 对称性信息](2-symmetry-information.md)）。
 * **原子信息** : 包含元素 H (1) – Cf (98) 的散射因子（X 射线、电子、中子）、特征 X 射线能量、同位素比等。
-* **灵活的晶体旋转** : 可通过晶带轴/晶面指数或鼠标拖动来设置取向。三方/六方晶系支持米勒-布拉维（4 指数 *hkil*）记法。旋转状态会在所有模拟窗口之间同步。
+* **灵活的晶体旋转**：输入晶带轴或晶面指数，或用鼠标拖动来设置取向。六方晶系和采用六方轴的三方晶系均支持米勒–布拉维四指数记法（*hkil*）。所有模拟窗口同步更新晶体取向。
 * **衍射模拟** : 运动学和动力学（布洛赫波法）电子衍射、X 射线衍射（包括进动相机和后劳厄相机）、进动电子衍射 (PED) 以及会聚束电子衍射 (CBED)。TEM 样品台模拟将衍射图样与样品台倾斜角联系起来。
 * **HRTEM / STEM 模拟** : 采用部分相干模型的高分辨 TEM 图像模拟；含热漫散射的 STEM。
 * **EBSD 模拟** : 以动力学（Bloch 波）方法计算全球面的 master pattern，并用背散射电子的蒙特卡罗分布加权后投影到探测器上；master pattern 可以保存和读取。实验花样可通过 Radon 搜索或字典搜索进行标定，并可自动校准探测器几何（参见 [12. EBSD 模拟](12-ebsd-simulation.md)）。

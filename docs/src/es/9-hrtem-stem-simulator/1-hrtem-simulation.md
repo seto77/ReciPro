@@ -10,7 +10,7 @@ La simulación **HRTEM (microscopía electrónica de transmisión de alta resolu
 
 ## Introducción
 
-Una imagen HRTEM se forma cuando la onda electrónica transmitida a través de la muestra se proyecta en imagen bajo la influencia de las aberraciones de la lente objetivo. ReciPro calcula la propagación de la onda electrónica dentro de la muestra con el método de ondas de Bloch (cálculo dinámico) y genera la imagen HRTEM a través de la función de transferencia de contraste de fase (PCTF).
+La imagen HRTEM se forma al proyectar la onda electrónica transmitida por la muestra a través de la lente objetivo, cuyas aberraciones influyen en la imagen. ReciPro calcula la propagación de la onda dentro de la muestra por el método de las ondas de Bloch (cálculo dinámico). Para formar la imagen usa la aproximación cuasicoherente con una función de transferencia compleja de la lente o el método del coeficiente de transmisión cruzada (TCC).
 
 ### Flujo de cálculo
 
@@ -27,7 +27,7 @@ Para la teoría, consulte el [Apéndice A3.2 — Formación de la imagen HRTEM](
 
 ![Muestra](../../assets/cap-es-auto/FormImageSimulator.splitContainer1.flowLayoutPanelModeSelection.groupBoxSampleProperty.png)
 
-- **Espesor** : espesor de la muestra (nm). Las imágenes HRTEM dependen fuertemente del espesor. En modo **Imagen en serie** este valor se ignora y se utiliza en su lugar la lista de espesores descrita más abajo.
+- **Espesor** : espesor de la muestra (nm). Las imágenes HRTEM dependen fuertemente del espesor. En modo **Imagen en serie** la lista de espesores descrita más abajo solo sustituye a este valor si se marca **Espesor (nm)**. Si solo se varía el desenfoque, se usa este espesor.
 
 ---
 
@@ -60,7 +60,7 @@ El valor de desenfoque en torno al cual el contraste de fase es óptimo, calcula
 
 $$\Delta f_{\text{Scherzer}} = -\sqrt{\tfrac{4}{3}\,C_s \lambda}\quad\left(\approx -1.155\,\sqrt{C_s \lambda}\right)$$
 
-En esta condición la PCTF es negativa en un amplio intervalo de frecuencias espaciales, de modo que las posiciones atómicas aparecen con contraste oscuro. ReciPro adopta este valor original de Scherzer (obtenido al fijar el mínimo de la fase de aberración $\chi$ en $-2\pi/3$), y el valor mostrado en la GUI sigue esta fórmula. Tenga en cuenta que algunas referencias utilizan en su lugar el valor de *Scherzer extendido* $-1.2\sqrt{C_s\lambda}$, que ensancha aún más la banda de transferencia.
+Si la aberración esférica es positiva y el objeto es de fase débil, con este enfoque la PCTF es negativa en un amplio intervalo de frecuencias espaciales, y las posiciones atómicas suelen verse oscuras. ReciPro adopta este valor original de Scherzer (obtenido al fijar el mínimo de la fase de aberración $\chi$ en $-2\pi/3$), y el valor mostrado en la GUI sigue esta fórmula. Tenga en cuenta que algunas referencias utilizan en su lugar el valor de *Scherzer extendido* $-1.2\sqrt{C_s\lambda}$, que ensancha aún más la banda de transferencia.
 
 ---
 
@@ -86,7 +86,7 @@ $$E_\text{s}(u)=\exp\!\left[-\pi^2\beta^2u^2\left(\Delta f+C_s\lambda^2u^2\right
 
 ![Apertura de objetivo (opción HRTEM)](../../assets/cap-es-auto/FormImageSimulator.splitContainer1.groupBoxOpticalProperty.groupBoxHREMoption1.png)
 
-Limita las ondas difractadas que atraviesan el diafragma objetivo. El propio cálculo de ondas de Bloch utiliza siempre el número de ondas fijado en **Ondas**; el diafragma selecciona después cuáles de esos haces contribuyen a la imagen (un haz pasa cuando $|\mathbf{g}-\mathbf{c}| < 2\sin(\alpha_\text{obj}/2)/\lambda$, siendo $\mathbf{c}$ el centro del diafragma). Si pasan menos de dos haces, el cálculo se detiene con un mensaje que pide agrandar el diafragma.
+Limita las ondas difractadas que atraviesan el diafragma objetivo. En el cálculo por ondas de Bloch se seleccionan los haces tomando como objetivo el número indicado en **Ondas**. El diafragma selecciona después cuáles de esos haces contribuyen a la imagen (un haz pasa cuando $|\mathbf{g}-\mathbf{c}| < 2\sin(\alpha_\text{obj}/2)/\lambda$, siendo $\mathbf{c}$ el centro del diafragma). Si pasan menos de dos haces, el cálculo se detiene con un mensaje que pide agrandar el diafragma.
 
 - **Tamaño** : semiángulo del diafragma objetivo (mrad, por defecto 12). Cuanto menor es, más ondas difractadas de ángulo alto se cortan y más se suavizan los detalles de alta resolución. Se muestra el radio equivalente en el espacio recíproco $\sin\theta/\lambda$ (nm⁻¹).
 - **Desplaz. X** / **Y** : desplazamiento del centro del diafragma objetivo (mrad). Se utiliza para imágenes de campo oscuro con diafragma desplazado; la iluminación en sí no se inclina.
@@ -126,7 +126,7 @@ Para una imagen en serie, establezca lo siguiente.
 | **Inicio / Paso / Núm** | Valor inicial, anchura del paso y número de imágenes. Se expanden en el cuadro de lista inferior, que también puede editarse directamente |
 | **Dirección horizontal:** | Cuando se barren tanto el espesor como el desenfoque, la magnitud dispuesta en la dirección horizontal de la rejilla (**Desenfoque** o **Espesor**) |
 
-Barrer a la vez el espesor y el desenfoque produce una matriz de imágenes de filas × columnas. **Núm** está limitado a 20 para cada magnitud. Cuando solo se barre una magnitud y hay más de dos imágenes, la fila se reparte en una rejilla casi cuadrada.
+Barrer a la vez el espesor y el desenfoque produce una matriz de imágenes de filas × columnas. El campo **Núm** admite hasta 21 para cada magnitud. Cuando solo se barre una magnitud y hay más de dos imágenes, la fila se reparte en una rejilla casi cuadrada.
 
 ---
 

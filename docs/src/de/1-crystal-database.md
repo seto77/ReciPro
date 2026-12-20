@@ -40,7 +40,7 @@ Dieses Fenster hat keine Tastenkombinationen mit Modifizierertasten; es wird dur
 
 ![Kristalldatenbank-Tabelle](../assets/cap-de-auto/FormCrystalDatabase.crystalDatabaseControl.png)
 
-Zeigt Kristalle an, die den Suchkriterien entsprechen. Wählen Sie einen Kristall aus, um ihn in die Kristallinformation des Hauptfensters zu übertragen. Drücken Sie **Add** oder **Replace**, um ihn zur Kristallliste hinzuzufügen.
+Die Liste zeigt alle Kristalle, die den Suchkriterien entsprechen. Wählen Sie einen Kristall aus, um seine Daten in die Kristallinformation im Hauptfenster zu übertragen. Mit **↑ Hinzufügen ↑** hängen Sie ihn an die Kristallliste an. Mit **↑ Ersetzen ↑** überschreiben Sie den ausgewählten Eintrag.
 
 ---
 

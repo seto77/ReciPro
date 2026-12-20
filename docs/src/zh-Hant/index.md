@@ -25,11 +25,11 @@
 | 理解空間群符號與群–子群關係 | [2. 對稱性資訊](2-symmetry-information.md) | [附錄 A4. 對稱性與空間群](appendix/a4-symmetry-space-groups/index.md)、[空間群符號與對稱性示意圖](appendix/a4-symmetry-space-groups/symbols-and-diagrams.md)、[群與子群的關係](appendix/a4-symmetry-space-groups/group-subgroup-relations.md) |
 
 ## 功能
-* **Full GUI** : 所有操作均透過圖形介面完成。大多數檔案輸入/輸出支援拖放。
+* **完整的圖形使用者介面**：可透過選單和控制項操作 ReciPro，也可拖放檔案載入晶體、執行巨集，或由外部程式控制 ReciPro。
 * **晶體清單** : 同時管理多個晶體；無需為每個晶體個別開啟視窗。
 * **空間群資料庫** : 內建資料庫涵蓋 International Tables Volume A 的 230 個空間群，以及 530 個 Hall 符號，並含對稱元素、維科夫位置與消光規則。對稱元素與一般位置可繪製為 *International Tables* Vol. A 風格的示意圖（參見 [2. 對稱性資訊](2-symmetry-information.md)）。
 * **原子資訊** : 包含元素 H (1) – Cf (98) 的散射因子（X 射線、電子、中子）、特徵 X 射線能量、同位素比等。
-* **靈活的晶體旋轉** : 可透過晶帶軸/晶面指數或滑鼠拖動來設定取向。三方/六方晶系支援米勒-布拉維（4 指數 *hkil*）記法。旋轉狀態會在所有模擬視窗之間同步。
+* **靈活的晶體旋轉** : 可透過晶帶軸/晶面指數或滑鼠拖動來設定取向。六方晶系及採用六方軸的三方晶系支援米勒-布拉維（4 指數 *hkil*）記法。旋轉狀態會在所有模擬視窗之間同步。
 * **繞射模擬** : 運動學與動力學（布洛赫波法）電子繞射、X 射線繞射（包括進動相機與後勞厄相機）、進動電子繞射 (PED) 以及會聚束電子繞射 (CBED)。TEM 試樣台模擬將繞射圖樣與試樣台傾斜角聯繫起來。
 * **HRTEM / STEM 模擬** : 採用部分同調模型的高解析 TEM 影像模擬；含熱漫散射的 STEM。
 * **EBSD 模擬** : 以動力學（Bloch 波）方法計算全球面的 master pattern，並以背向散射電子的蒙地卡羅分布加權後投影到偵測器上；master pattern 可以儲存與讀取。實驗圖樣可透過 Radon 搜尋或字典搜尋進行標定，並可自動校準偵測器幾何（參見 [12. EBSD 模擬](12-ebsd-simulation.md)）。

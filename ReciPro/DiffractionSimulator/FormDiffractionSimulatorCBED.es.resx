@@ -216,7 +216,7 @@ invierte la escala de modo que lo oscuro es fuerte.</value>
   </data>
   <data name="comboBoxScale.ToolTip" xml:space="preserve">
     <value>Seleccione la escala de color usada para mapear la intensidad del disco
-al color de visualización (Gray, Cold-Warm, Spectrum o Fire).</value>
+al color de visualización (Gray, Cold-warm, Spectrum o Fire).</value>
   </data>
   <data name="trackBarGamma.ToolTip" xml:space="preserve">
     <value>Establece un valor de gamma.
@@ -278,7 +278,7 @@ píxel, por lo que el tiempo de cálculo es proporcional a él.</value>
 más brillante aparecerá el disco exterior.</value>
   </data>
   <data name="label11.ToolTip" xml:space="preserve">
-    <value>Seleccione una escala de color (Gray / Cold-Warm / Spectrum / Fire).</value>
+    <value>Seleccione una escala de color (Gray / Cold-warm / Spectrum / Fire).</value>
   </data>
   <data name="label3.ToolTip" xml:space="preserve">
     <value>Seleccione la dirección del gradiente

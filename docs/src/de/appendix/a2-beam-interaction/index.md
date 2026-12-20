@@ -37,7 +37,7 @@ Diese drei Konventionen beschreiben dieselbe Geometrie; nur die Skala unterschei
 
 ### Bragg, Laue und die Ewald-Kugel
 
-Die Bragg-Bedingung ist eine Facette einer einzigen geometrischen Anforderung. Konstruktive Interferenz (die **Laue-Bedingung**) verlangt, dass der Streuvektor gleich einem reziproken Gittervektor ist,
+Die Bragg-Bedingung ist eine Facette einer einzigen geometrischen Anforderung. Konstruktive Interferenz (die **Laue-Bedingung**) verlangt, dass die Differenz der Wellenvektoren $\mathbf k_s-\mathbf k_i$ gleich einem reziproken Gittervektor ist,
 
 $$\mathbf k_s = \mathbf k_i + \mathbf g, \qquad |\mathbf k_i + \mathbf g|^2 = |\mathbf k_i|^2 ,$$
 
@@ -61,7 +61,7 @@ d. h. einem **Minus**-Zeichen im Exponenten. Diese Wahl legt das Vorzeichen des 
 
 ## Kinematische vs. dynamische Streuung
 
-Dieser Anhang behandelt **Einfach- (kinematische) Streuung**: der einfallende Strahl wird einmal gestreut, und die gebeugte Amplitude ist der Strukturfaktor der nächsten Seite. Das ist das richtige Bild, wenn die Wechselwirkung schwach ist — Röntgenstrahlen und Neutronen in Pulvern, gestörten Kristallen und dünnen Proben, und Elektronen in *sehr dünnen* Präparaten. (Selbst Röntgenstrahlen verhalten sich in einem großen, nahezu perfekten Kristall dynamisch; dort schwächt die Primärextinktion die stärksten Reflexe.)
+Dieser Anhang behandelt **Einfach- (kinematische) Streuung**: der einfallende Strahl wird einmal gestreut, und die gebeugte Amplitude ist proportional zum Strukturfaktor, der auf der nächsten Seite beschrieben wird. Das ist das richtige Bild, wenn die Wechselwirkung schwach ist — Röntgenstrahlen und Neutronen in Pulvern, gestörten Kristallen und dünnen Proben, und Elektronen in *sehr dünnen* Präparaten. (Selbst Röntgenstrahlen verhalten sich in einem großen, nahezu perfekten Kristall dynamisch; dort schwächt die Primärextinktion die stärksten Reflexe.)
 
 Wenn die Wechselwirkung stark ist — Elektronen in allen außer den dünnsten Kristallen — wird der Strahl vielfach gestreut, bevor er austritt, die Intensität wird unter den Reflexen umverteilt, und $\lvert F\rvert^2$ liefert nicht mehr die gemessene Intensität. Dieses Regime erfordert die **dynamische** Theorie aus [Appendix A3](../a3-bloch-wave/index.md). Die hier hergeleiteten Streufaktoren und Strukturfaktoren sind die *Eingabe* für beide Bilder.
 
@@ -69,7 +69,7 @@ Selbst im kinematischen Grenzfall ist die gebeugte Amplitude nicht allein der St
 
 $$A_{\mathbf g}(t) \;\propto\; F_{\mathbf g}\int_0^t e^{\,2\pi i S_{\mathbf g} z}\,dz = F_{\mathbf g}\, t\, e^{\,\pi i S_{\mathbf g} t}\,\operatorname{sinc}(\pi S_{\mathbf g} t),$$
 
-wobei $S_{\mathbf g}$ der **Anregungsfehler** ist — der Abstand des reziproken Gitterpunkts von der Ewald-Kugel. Die Intensität erreicht ihr scharfes Maximum bei $S_{\mathbf g}=0$ und oszilliert mit der Dicke (der Ursprung der Dickenstreifen); die dynamische Theorie aus [Appendix A3](../a3-bloch-wave/index.md) ersetzt dieses Einstrahlergebnis durch ein gekoppeltes Mehrstrahlverhalten.
+wobei $S_{\mathbf g}$ der **Anregungsfehler** ist — der Abstand des reziproken Gitterpunkts von der Ewald-Kugel. Bei fester Dicke erreicht die Intensität ihr Maximum bei $S_{\mathbf g}=0$. Dann ist sie proportional zu $t^2$. Bei einem Anregungsfehler ungleich null oszilliert sie mit der Dicke. Dadurch entstehen Dickenstreifen. Die dynamische Theorie in [Anhang A3](../a3-bloch-wave/index.md) ersetzt dieses Einstrahlergebnis durch ein gekoppeltes Mehrstrahlverhalten.
 
 ---
 

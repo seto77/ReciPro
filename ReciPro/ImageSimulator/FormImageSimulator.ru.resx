@@ -689,11 +689,11 @@ TDS (термическое диффузное рассеяние).</value>
   </data>
   <data name="numericBoxThickness.ToolTip" xml:space="preserve">
     <value>Толщина образца.
-Это значение игнорируется, когда выбран режим «Serial image».</value>
+Это значение игнорируется, когда выбран режим «Серия изображений».</value>
   </data>
   <data name="numericBoxThickness.ToolTip1" xml:space="preserve">
     <value>Толщина образца.
-Это значение игнорируется, когда выбран режим «Serial image».</value>
+Это значение игнорируется, когда выбран режим «Серия изображений».</value>
   </data>
   <data name="checkBoxRealTimeSimulation.ToolTip" xml:space="preserve">
     <value>Если флажок установлен, изображение рассчитывается
@@ -974,7 +974,7 @@ U'g) как изображения действительной и мнимой 
     <value>Перетаскивание прямоугольника правой кнопкой : Приблизить к выбранной области</value>
   </data>
   <data name="shortcutHint05ToolStripMenuItem.Text" xml:space="preserve">
-    <value>Щелчок правой кнопкой / двойной щелчок правой кнопкой : Отдалить (×1/1.2)</value>
+    <value>Щелчок правой кнопкой / двойной щелчок правой кнопкой : Отдалить (×1/1.2; двойной щелчок считается за два)</value>
   </data>
   <data name="shortcutHint06ToolStripMenuItem.Text" xml:space="preserve">
     <value>Ctrl + перетаскивание прямоугольника правой кнопкой : Выбрать прямоугольную область</value>

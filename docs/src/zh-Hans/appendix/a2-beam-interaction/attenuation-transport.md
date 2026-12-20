@@ -33,7 +33,7 @@ $$I(t) = I_0\, e^{-\mu t}, \qquad \mu = \rho\,(\mu/\rho).$$
 
 $$\left(\frac{\mu}{\rho}\right)_\text{total} = \left(\frac{\tau}{\rho}\right)_\text{photo} + \left(\frac{\mu}{\rho}\right)_\text{Rayleigh} + \left(\frac{\mu}{\rho}\right)_\text{Compton}.$$
 
-对于化合物，质量衰减是各元素值的质量加权和，而线系数则直接将原子截面相加：
+对于化合物，质量衰减系数是各元素质量衰减系数按质量分数加权的和，线性衰减系数则是各元素的原子截面与相应原子数密度的乘积之和：
 
 $$\left(\frac{\mu}{\rho}\right)_\text{mix} = \sum_i w_i\left(\frac{\mu}{\rho}\right)_i, \qquad \mu = \sum_i n_i\,\sigma_i,$$
 
@@ -55,11 +55,11 @@ $$\Delta\lambda = \lambda' - \lambda = \frac{h}{m_e c}\,(1-\cos\varphi),$$
 
 $$n = 1 - \delta + i\beta, \qquad \beta = \frac{\mu_\text{abs}\lambda}{4\pi} = \frac{r_e\lambda^2}{2\pi}\sum_i n_i\,f''_i, \qquad \delta \simeq \frac{r_e\lambda^2}{2\pi}\sum_i n_i\,(Z_i+f'_i),$$
 
-其中 $n_i$ 为元素 $i$ 的数密度，$r_e$ 为经典电子半径。这里 $\mu_\text{abs}$ 是衰减中的吸收部分（与 $f''$ 关联）；它不必等于上文的总 $\mu$，后者还包含瑞利散射和康普顿散射。当 $\delta>0$ 时折射率小于 1，因此 X 射线在一个小的掠射**临界角** $\alpha_c$ 以下会发生**全外反射**：
+其中 $n_i$ 为元素 $i$ 的数密度，$r_e$ 为经典电子半径。这里 $\mu_\text{abs}$ 是衰减中的吸收部分（与 $f''$ 关联）；它不必等于上文的总 $\mu$，后者还包含瑞利散射和康普顿散射。当 $\delta>0$ 时，折射率的实部小于 1。无吸收时，若掠射角低于**临界角** $\alpha_c$ ，X 射线就会发生**全外反射**：
 
 $$\alpha_c \simeq \sqrt{2\delta}.$$
 
-这源自折射几何：对于掠射角 $\alpha$，固体内部的竖直波矢为 $k_z^2 \simeq k^2(\alpha^2 - 2\delta)$，它在 $\alpha = \alpha_c = \sqrt{2\delta}$ 处达到零；在此以下波无法传入材料并被全反射。该表达式假设无损耗极限 $\beta \ll \delta$：当 $\beta$ 有限时，倏逝波仍会穿透几纳米，反射率也略低于 1。在吸收边的高能侧附近，$\delta$ 甚至可能变为负值，此时不存在临界角，ReciPro 也不给出该值。**散射长度密度**的实部 $\text{SLD} = r_e\sum_i n_i (Z_i + f'_i)$ 决定 $\delta$，是反射率测量中所用中子 SLD 的 X 射线类比量。ReciPro 给出 $\delta$、$\beta$、$\alpha_c$（在标量表中列为 **θc**）以及 X 射线 SLD。
+当掠射角 $\alpha$ 很小且吸收可忽略时，固体中波矢沿表面法线的分量 $k_z$ 满足 $k_z^2 \simeq k^2(\alpha^2 - 2\delta)$。低于临界角时，若无损耗，$k_z$ 为纯虚数，对应于随深度衰减的倏逝波。吸收会使反射率低于 1。能量刚超过吸收边时，$\delta$ 甚至可能为负，此时不存在临界角，ReciPro 也不显示该值。**散射长度密度**的实部 $\text{SLD} = r_e\sum_i n_i (Z_i + f'_i)$ 决定 $\delta$，它与中子反射率测量中的中子 SLD 相对应。ReciPro 给出 $\delta$、$\beta$、$\alpha_c$（标量表中的 **θc (临界角)**）和 X 射线 SLD。
 
 ---
 
@@ -73,7 +73,7 @@ $$\alpha_c \simeq \sqrt{2\delta}.$$
 
 $$\sigma_\text{el} = 2\pi\int_0^\pi \frac{d\sigma}{d\Omega}\,\sin\Theta\,d\Theta, \qquad \frac{d\sigma}{d\Omega} \propto \frac{Z^2}{E^2}\,\frac{1}{\big[\sin^2(\Theta/2)+\eta\big]^2},$$
 
-其中屏蔽参数 $\eta$ 抹平了裸 Rutherford 截面的前向发散；Mott 处理还额外包含了屏蔽 Rutherford 所略去的自旋效应与相对论效应。由截面可得
+其中屏蔽参数 $\eta$ 消除了未屏蔽的 Rutherford 截面在前向的发散。Mott 理论用相对论描述散射，并计入电子自旋。ReciPro 的屏蔽 Rutherford 近似也用相对论公式计算电子的质量和速度。由截面可得
 
 $$\Sigma_\text{el} = \sum_i n_i\,\sigma_{\text{el},i}, \qquad \lambda_\text{el} = \frac{1}{\Sigma_\text{el}},$$
 
@@ -85,7 +85,7 @@ $$\Sigma_\text{el} = \sum_i n_i\,\sigma_{\text{el},i}, \qquad \lambda_\text{el} 
 
 $$S(E) = -\frac{dE}{ds} > 0,$$
 
-其中此处的 $s$ 是沿轨迹的**路径长度**（选项卡 *|dE/ds|* 曲线的变量），而非本附录其他地方所用的散射变量 $\sin\theta/\lambda$。梯度 $dE/ds$ 本身为负，因此选项卡将其大小 $S$ 向上绘出。在 keV 能量下，它在概念上遵循 **Bethe** 形式
+这里的 $s$ 是沿轨迹的**路径长度**，而非本附录其他地方所用的散射变量 $\sin\theta/\lambda$。梯度 $dE/ds$ 本身为负，因此阻止本领图以电子能量 $E$ 为横轴，绘出其绝对值 $S$。在 keV 能量下，它在概念上遵循 **Bethe** 形式
 
 $$S(E) \;\propto\; \frac{Z\rho}{A}\,\frac{1}{E}\,\ln\!\frac{E}{J},$$
 
@@ -97,7 +97,7 @@ $$\lambda_\text{in}(E) = \frac{E}{E_p^2\left[\beta_\text{T}\ln(\gamma_\text{T} E
 
 ### 两种射程
 
-- **CSDA 射程** —— 连续减速近似（continuous-slowing-down approximation）对阻止本领积分，给出电子停下之前所走过的总路径长度：
+- **CSDA 射程** —— 在连续减速近似（continuous-slowing-down approximation）下，对阻止本领的倒数按能量积分，估算电子减速过程中经过的总路径长度：
 
 $$R_\text{CSDA} = \int_{E_\text{cut}}^{E_0} \frac{dE}{S(E)}.$$
 
@@ -113,7 +113,7 @@ $$R_\text{KO}\,[\mu\text{m}] = 0.0276\,\frac{A\,E_0^{1.67}}{\rho\,Z^{0.89}}, \qq
 
 ## 中子——宏观截面与 1/v 定律
 
-对于中子，不存在依赖于能量的衰减曲线；相互作用由**核截面**确定。射束通过宏观总截面被衰减，而总截面本身是相干、非相干和吸收部分之和：
+对于中子，ReciPro 以表格列出具有天然同位素丰度的各元素的**核截面**，不绘制衰减随能量变化的曲线。中子束的衰减由宏观总截面决定，它是相干、非相干和吸收部分之和：
 
 $$\Sigma_\text{total} = \sum_i n_i\,\sigma_{\text{total},i}, \qquad \sigma_\text{total} = \sigma_\text{coh} + \sigma_\text{inc} + \sigma_\text{abs}(\lambda), \qquad T = e^{-\Sigma_\text{total} t},$$
 
@@ -121,7 +121,7 @@ $$\Sigma_\text{total} = \sum_i n_i\,\sigma_{\text{total},i}, \qquad \sigma_\text
 
 $$\sigma_\text{abs}(\lambda) = \sigma_\text{abs}(\lambda_0)\,\frac{\lambda}{\lambda_0}, \qquad \lambda_0 = 1.798\ \text{Å}\ (\text{thermal}, 2200\ \text{m/s}).$$
 
-少数强吸收体（Cd、Sm、Eu、Gd）具有低能量**共振**，会违反简单的 1/v 标度；ReciPro 会标记这些核素。相干的**散射长度密度** $\text{SLD} = \sum_i n_i\, b_{\text{coh},i}$ 是上述 X 射线 SLD 的中子类比量。
+少数强吸收体（Cd、Sm、Eu、Gd）具有低能量**共振**，会违反简单的 1/v 标度；若样品含有其中任一元素，ReciPro 会在平均吸收截面旁标上星号。相干的**散射长度密度** $\text{SLD} = \sum_i n_i\, b_{\text{coh},i}$ 是上述 X 射线 SLD 的中子类比量。
 
 ---
 
@@ -129,10 +129,10 @@ $$\sigma_\text{abs}(\lambda) = \sigma_\text{abs}(\lambda_0)\,\frac{\lambda}{\lam
 
 这三种射束探测的深度差异巨大——这正是它们回答不同问题的现实原因：
 
-| 射束 | 典型样品 | 穿透深度（数量级） | 由什么决定 |
+| 射束 | 典型样品 | 典型衰减长度或适用的样品厚度 | 相关物理量 |
 |---|---|---|---|
 | X 射线（≈8 keV） | 粉末 / 单晶 | 10–100 µm | $\mu = \rho(\mu/\rho)$ |
-| 电子（≈200 keV） | TEM 薄膜 | 10–100 nm（可用） | 弹性 MFP + 非弹性损失 |
+| 电子（≈200 keV） | TEM 薄膜 | 10–100 nm（适合 TEM 观察的薄膜厚度示例） | 弹性 MFP + 非弹性损失 |
 | 中子（热中子） | 块体，厘米尺度 | 1–10 cm | $\Sigma_\text{total}$ |
 
 同样的长度尺度也解释了为什么电子需要超薄样品和动力学理论，而中子则能在单次散射运动学下观测整个块体样品。

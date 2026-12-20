@@ -23,7 +23,9 @@ A janela possui uma grande visualização 3D, além de dois pequenos gizmos — 
 | Arraste com o botão esquerdo no gizmo de **eixos do cristal** | Girar o modelo (sem giro no plano) |
 | Arraste com o botão esquerdo no gizmo de **luz** | Alterar a direção da iluminação |
 
-Os atalhos <kbd>CTRL</kbd>+<kbd>SHIFT</kbd> de toda a aplicação, descritos na [janela principal](0-main-window.md#keyboard-mouse-shortcuts), também funcionam enquanto esta janela está em foco.
+Essas combinações também aparecem no menu **Dicas de atalhos** da janela.
+
+Os atalhos <kbd>CTRL</kbd>+<kbd>SHIFT</kbd> de rotação do cristal, descritos na [janela principal](0-main-window.md#keyboard-mouse-shortcuts), também funcionam enquanto esta janela está em foco.
 
 → Consulte **[21. Atalhos de teclado e mouse](21-shortcuts.md)** para uma visão geral de todas as janelas.
 
@@ -49,7 +51,7 @@ Estrutura cristalina 3D com fonte de luz, eixos do cristal e legenda de átomos.
 | Salvar imagem ▸ Imagem principal / Legenda / Eixos cristalinos / Direção da luz | Salvar a visualização principal, a legenda de átomos ou um dos gizmos como PNG |
 | Copiar imagem para a área de transferência ▸ Imagem principal / Legenda / Eixos cristalinos / Direção da luz <!-- 261105Cl 監査: copyToClipboardToolStripMenuItem.Text --> | Copiar a imagem (Ctrl+Shift+C copia a visualização principal) |
 | Salvar vídeo ▸ Imagem principal / Eixos cristalinos | Salvar em MP4 um vídeo de rotação/translação da visualização principal ou do gizmo dos eixos cristalinos (velocidade, duração, fps, qualidade e assim por diante) |
-| Export 3D model (3MF/STL) | Exportar a estrutura exibida como modelo sólido para impressão 3D |
+| Export 3D model (3MF/STL/GLB)... | Exporta a estrutura exibida para impressão 3D ou visualização na tela. |
 
 Menu **Ferramentas**: **Eu gosto do VESTA** (o mesmo que o botão *Como Vesta* da barra de ferramentas) e **Enable DDP** (mostra/oculta a opção *Dual Depth Peeling* em [Modo de transparência](#modo-de-transparência)).
 
@@ -64,9 +66,9 @@ Defina a duração do filme (**Duração**), a taxa de quadros (**FPS**, 1–120
 
 ![Diálogo de configuração de filme](../assets/cap-pt-auto/FormMovie.png)
 
-#### Export 3D model (3MF/STL)
+#### Export 3D model (3MF/STL/GLB)
 
-**Export 3D model (3MF/STL)** exporta o modelo de estrutura desenhado na tela como um modelo sólido para impressão 3D. Só é possível exportar sólidos fechados: átomos (esferas e elipsoides), ligações (cilindros) e poliedros de coordenação. Os rótulos dos átomos, os planos de limite, os planos reticulares e os símbolos dos elementos de simetria não são exportados. <!-- 261105Cl 監査: 配位多面体を出力し、対称要素は出さない (6c31fc0d) --> A moldura da célula unitária é feita de segmentos de reta, por isso só é substituída por cilindros (com esferas nos vértices) quando você marca a opção correspondente. **Cortar objetos nos planos delimitadores** não é aplicado à saída: os objetos que atravessam os planos limitantes são exportados inteiros (o diálogo o indica). <!-- 261106Cl 作者の決定 H10 -->
+**Export 3D model (3MF/STL/GLB)...** exporta a estrutura exibida para impressão 3D (3MF ou STL) ou visualização na tela (GLB). Só é possível exportar sólidos fechados: átomos (esferas e elipsoides), ligações (cilindros) e poliedros de coordenação. Os rótulos dos átomos, os planos de limite, os planos reticulares e os símbolos dos elementos de simetria não são exportados. <!-- 261105Cl 監査: 配位多面体を出力し、対称要素は出さない (6c31fc0d) --> A moldura da célula unitária é feita de segmentos de reta, por isso só é substituída por cilindros (com esferas nos vértices) quando você marca a opção correspondente. **Cortar objetos nos planos delimitadores** não é aplicado à saída: os objetos que atravessam os planos limitantes são exportados inteiros (o diálogo o indica). <!-- 261106Cl 作者の決定 H10 -->
 
 ![Diálogo Exportar modelo 3D](../assets/cap-pt-auto/FormExport3DModel.png)
 
@@ -78,7 +80,7 @@ A parte superior do diálogo informa o número de objetos e triângulos envolvid
 - **Escala fixa** : informe a escala (mm/nm) diretamente. Use para construir vários cristais na mesma escala e colocá-los lado a lado. Ao mudar para esta opção, parte-se da escala que estava em vigor momentos antes.
 - A linha abaixo mostra a escala resultante e as dimensões impressas (**Tam. saída**, mm), incluindo também essa espessura dos cilindros.
 
-**Incluir** : quais elementos entram na impressão
+**Incluir** define os elementos do modelo exportado.
 
 - **Átomos** / **Ligações** / **Poliedros** : só é possível selecionar os tipos exibidos no momento; ao desmarcar um deles, ele permanece na tela mas fica de fora da impressão.
 - **Poliedros: faces** / **arestas, Ø** : exporta os poliedros de coordenação como corpos maciços com faces ou como uma armação de arestas (cilindros mais esferas nos vértices, 2.0 mm por padrão). A armação deixa visíveis os átomos internos.
@@ -93,8 +95,9 @@ A parte superior do diálogo informa o número de objetos e triângulos envolvid
 
 - **STL (cor única)** : um STL binário de cor única.
 - **3MF (colorido por elemento)** : 3MF com as peças coloridas por elemento; os nomes das cores trazem os nomes dos elementos.
+- **GLB** — modelo glTF com cores e transparência, exportado na orientação atual para uso no PowerPoint, na web ou em realidade aumentada. As opções de **Imprimibilidade** ficam desativadas.
 
-**Salvar...** pede o nome do arquivo. Concluída a exportação, a contagem de triângulos, as dimensões impressas e a escala são registradas na caixa de informações no canto inferior esquerdo.
+**Salvar...** pede o nome do arquivo. Concluída a exportação, a contagem de triângulos, as dimensões do modelo exportado e a escala são registradas na caixa de informações no canto inferior esquerdo.
 
 ---
 
@@ -109,7 +112,7 @@ Especifica o intervalo de desenho do cristal. Há dois modos, alternados com os 
 Neste modo, os eixos *a*, *b*, *c* da célula unitária são a unidade do intervalo de desenho.
 
 - **Centro**: deslocamento do centro do intervalo de desenho a partir do [centro de projeção](#centro-de-projeção), em coordenadas fracionárias (valores positivos o movem em direção a +*a*, +*b*, +*c*). O intervalo desenhado é (centro de projeção + **Centro**) ± **Intervalo**. <!-- 261106Cl 作者の決定 H3/H18, C4 -->
-- **Intervalo**: limite superior/inferior para cada um dos eixos *a*, *b*, *c*.
+- **Intervalo** define a metade da extensão do desenho ao longo dos eixos *a*, *b* e *c*, medida a partir do centro em ambos os sentidos.
 - **Botões de predefinição** à direita fornecem valores usados com frequência (por exemplo, célula 1×1×1, célula 2×2×2).
 
 ### Limites definidos por planos cristalinos
@@ -182,7 +185,7 @@ Raio, cor e material por átomo.
 - **Radius**: raio atômico desenhado.
 - **Cor**: cor da superfície.
 - **Material**: propriedades de textura / material usadas pelo shader OpenGL.
-- **Aplicar ao mesmo elemento**: aplica o raio e a cor atuais a todos os átomos da mesma espécie de elemento.
+- **Aplicar ao mesmo elemento** copia o raio, a cor, o material e a visibilidade do rótulo do átomo atual para todos os átomos do mesmo elemento.
 
 ### Ligações e poliedros
 
@@ -221,19 +224,19 @@ Translação, planos da célula, arestas.
 
 #### Translação
 
-Todo grupo espacial tem uma origem padrão. Para mover o centro da célula unitária desenhada para longe dessa origem, defina a translação ao longo de *a*, *b*, *c*.
+Para deslocar a origem da célula unitária desenhada em relação à origem do cristal, defina a translação ao longo de *a*, *b* e *c*.
 
 A translação está ligada ao [Centro de projeção](#centro-de-projeção): definir o centro de projeção como $(x, y, z)$ define a translação como $(x-0.5,\ y-0.5,\ z-0.5)$. Uma translação positiva move a célula desenhada em direção a +*a*, +*b*, +*c*. <!-- 261106Cl 作者の決定 H3/H18 -->
 
 #### Mostrar plano da célula
 
-Define se as seis faces que delimitam a célula unitária são desenhadas. Quando ativado, você pode definir a cor da face e a transparência.
+Define se as seis faces que delimitam a célula unitária são desenhadas. Quando ativado, você pode definir a cor da face e a opacidade.
 
 #### Mostrar aresta da célula
 
 Define se as arestas da célula unitária são desenhadas. A cor das arestas é configurável.
 
-A caixa de seleção principal **Mostrar célula unitária** (= o botão *Célula unitária* da barra de ferramentas) liga/desliga a célula inteira. As cores das faces e das arestas podem ser definidas de uma vez para **Todos os planos** / **Todas as arestas** ou para **Cada plano** / **Cada aresta** (*a*, *b*, *c* separadamente); **Largura da aresta** define a espessura da linha e **Opacidade** a transparência das faces.
+A caixa de seleção principal **Mostrar célula unitária** (= o botão *Célula unitária* da barra de ferramentas) liga/desliga a célula inteira. As cores das faces e das arestas podem ser definidas de uma vez para **Todos os planos** / **Todas as arestas** ou para **Cada plano** / **Cada aresta** (*a*, *b*, *c* separadamente); **Largura da aresta** define a espessura da linha e **Opacidade** a opacidade das faces.
 
 #### Mostrar subcélula
 
@@ -251,7 +254,7 @@ Especifica o plano reticular por seu índice de Miller. A caixa de seleção inc
 
 #### Translação
 
-Desloca os planos reticulares desenhados ao longo da sua normal por uma fração da distância interplanar *d* (**× d**, −0,5 a 0,5); valores positivos os movem em direção a +**g** (os planos ficam em **g**·**r** = (*m* + T)*d*). Por isso, os valores salvos em listas de cristais por versões anteriores são desenhados do lado oposto (0 e ±0,5 têm a mesma aparência). <!-- 261106Cl 作者の決定 C5 --> É desenhado cada plano da família que atravessa o intervalo de desenho, um por *d*. Os planos estão fixos à rede cristalina: em 0 passam pelos pontos da rede e se movem com a estrutura quando o [centro de projeção](#centro-de-projeção) muda. <!-- 261105Cl 監査: LatticePlaneControl numericBoxDistance (−0.5〜0.5, × d)、FormStructureViewer.cs:SetLatticePlanes (4fd9e8c3)。「d の整数倍」は誤り -->
+Desloca os planos reticulares desenhados ao longo da sua normal por uma fração da distância interplanar *d* (**× d**, −0,5 a 0,5); valores positivos os movem no sentido da normal unitária +**g** (os planos ficam em **g**·**r** = (*m* + T)*d*). Por isso, os valores salvos em listas de cristais por versões anteriores são desenhados do lado oposto (0 e ±0,5 têm a mesma aparência). <!-- 261106Cl 作者の決定 C5 --> O programa desenha todos os planos da família que atravessam o intervalo de desenho, espaçados de *d*. Os planos estão fixos à rede cristalina: em 0 passam pelos pontos da rede e se movem com a estrutura quando o [centro de projeção](#centro-de-projeção) muda. <!-- 261105Cl 監査: LatticePlaneControl numericBoxDistance (−0.5〜0.5, × d)、FormStructureViewer.cs:SetLatticePlanes (4fd9e8c3)。「d の整数倍」は誤り -->
 
 ### Coordenação
 
@@ -335,7 +338,7 @@ A chave geral é **Mostrar elementos de simetria**. Para cada grupo você pode a
 | Legenda | Legenda de átomos |
 | Átomos | Mostrar/ocultar os átomos; as ligações, os poliedros e os rótulos são construídos sobre os átomos, por isso também são ocultados <!-- 261105Cl 監査: toolStripButtonAtomObjects.ToolTipText (2028c4a1) --> |
 | Rótulos | Alternar rótulos de átomos |
-| Célula unitária | Alternar arestas da célula unitária |
+| Célula unitária | Mostra ou oculta toda a célula unitária, inclusive faces, arestas e subcélulas. |
 | Elem. sim. | Alternar a sobreposição de elementos de simetria (veja acima) |
 | Redefinir rotação | Retornar à orientação inicial |
 | Como Vesta | Mudar para uma aparência no estilo VESTA: as cores e os raios dos átomos são redefinidos e a lista de ligações é **substituída** pelas ligações padrão |

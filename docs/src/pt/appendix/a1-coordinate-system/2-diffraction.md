@@ -5,7 +5,7 @@
 A função **Simulador de difração** simula o padrão de difração registrado em um detector. O detector é um plano finito de pixels posicionado a uma distância fixa da amostra e pode estar inclinado em relação ao feixe incidente. Para reproduzir isso com precisão, são necessárias a relação geométrica entre o detector e a amostra, bem como o tamanho do pixel e a quantidade de pixels do detector. Para o sistema de coordenadas básico (de orientação), veja [A1.1. Sistema de coordenadas básico e orientação do cristal](1-orientation.md).
 
 !!! note "Z e Y diferem do sistema de orientação"
-    No sistema de coordenadas do detector, <span class="rp-steel">$Z$</span> é paralelo ao feixe e <span class="rp-steel">$Y$</span> aponta para baixo. Isso difere do sistema de coordenadas de orientação, em que o feixe segue ao longo de <span class="rp-blue">$-Z$</span> e <span class="rp-green">$Y$</span> aponta para cima. O sistema do detector segue a convenção usual de imagem/detector (origem no canto superior esquerdo, <span class="rp-steel">$Y$</span> aumentando para baixo).
+    No sistema de coordenadas reais com origem na amostra, <span class="rp-steel">$Z$</span> é paralelo ao feixe e <span class="rp-steel">$Y$</span> aponta para baixo. Isso difere do sistema de coordenadas de orientação, em que o feixe segue ao longo de <span class="rp-blue">$-Z$</span> e <span class="rp-green">$Y$</span> aponta para cima. As coordenadas em pixels têm origem no canto superior esquerdo, com <span class="rp-cyan">$Y''$</span> crescente para baixo. A origem das coordenadas do detector é a projeção ortogonal da amostra no plano do detector.
 
 ## Antes da rotação (detector perpendicular ao feixe)
 
@@ -36,7 +36,7 @@ Uma vez que o detector esteja inclinado:
 - <span class="rp-red">**Camera length 1** ($C_1$)</span> = distância da <span class="rp-steel">amostra</span> ao <span class="rp-red">direct spot</span>.
 - <span class="rp-brown">**Camera length 2** ($C_2$)</span> = distância da <span class="rp-steel">amostra</span> ao <span class="rp-brown">foot</span>.
 - A origem das <span class="rp-brown">**Coordenadas do detector**</span> permanece no <span class="rp-brown">**foot**</span>; a origem das <span class="rp-cyan">**Coordenadas de pixel**</span> permanece no <span class="rp-cyan">**canto superior esquerdo**</span>.
-- As direções <span class="rp-steel">$X$ / $Y$</span> não coincidem mais com <span class="rp-brown">$X'$ / $Y'$</span>.
+- As direções <span class="rp-steel">$X$ / $Y$</span> em geral não coincidem com <span class="rp-brown">$X'$ / $Y'$</span>.
 
 ## Glossário de parâmetros
 

@@ -10,7 +10,7 @@ ReciPro 巨集的實用範例。開頭幾個是適合初學者的入門介紹；
 
 ### A. 基本迴圈
 
-熟悉編輯器最簡單的方式。用 **Step by step** 執行下面的程式碼，並在偵錯面板中觀察 `i` 與 `sq` 的變化 —— 這就是 ReciPro 中「輸出」值的方式（`print()` 無法運作）。
+要熟悉編輯器，最簡單的方法是用 **Step by step** 執行下列程式碼，在除錯面板中觀察 `i` 和 `sq` 的變化。巨集編輯器不會顯示 `print()` 的輸出，可用這個方式查看數值。
 
 ```python
 # Loop 10 times and compute the squares.
@@ -45,6 +45,8 @@ ReciPro.Dir.ProjectAlongAxis(0, 0, 1)
 
 ### E. 遍歷前幾個晶體
 
+這個範例需要晶體清單中至少有 5 筆資料。
+
 ```python
 # Collect the names of the first 5 crystals in the list.
 names = []
@@ -71,6 +73,8 @@ ReciPro.Dir.ProjectAlongAxis(0, 0, 1)
 ## 批次處理範例
 
 ### 1. 為所有晶體儲存繞射圖樣
+
+這個範例採用運動學繞射。`SkipRendering` 只在動力學繞射模式下才會略過繞射點的繪製。
 
 ```python
 folder = ReciPro.File.GetDirectoryPath()
@@ -146,7 +150,7 @@ ReciPro.File.SaveText(info, "spot_info.csv")
 
 ## 提示
 
-- **檢視變數值**：`print()` 在此環境中無法運作（沒有主控台）。請使用 **Step by step** 執行方式，並觀察偵錯面板，它會在每一行列出區域變數。
+- **檢視變數值**：巨集編輯器不會顯示 `print()` 的輸出，從外部執行時則可擷取。使用 **Step by step** 逐步執行時，除錯面板會列出每一行的區域變數。
 - **`math` 已預先匯入**：`math.sqrt(x)`、`math.sin(x)`、`math.pi`、`math.radians(deg)` 無需 `import math` 即可使用。
 - **批次處理加速**：`ReciPro.DifSim.SkipRendering = True` 僅在**動力學**模式下跳過繞射點的繪製（計算本身照常執行，因此適合 `SpotInfo()` 的批次處理；儲存的影像不含繞射點）。之後請將其重設為 `False`。在運動學／激發誤差模式下無作用。
 - **等待算繪**：當需要讓 GUI 跟上時，呼叫 `ReciPro.Sleep(ms)` 來暫停執行。

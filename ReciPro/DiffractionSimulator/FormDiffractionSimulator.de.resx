@@ -489,19 +489,23 @@ aus gemessen, positiv im Uhrzeigersinn, im Bereich von
 Azimut-Skalenlinien)</value>
   </data>
   <data name="toolStripButtonExcitationError.ToolTipText" xml:space="preserve">
-    <value>Wenn aktiviert, wird der Anregungsfehler s_g für jeden
-Reflex angezeigt, der angibt, wie weit der reziproke
-Gitterpunkt von der exakten Bragg-/Ewald-Kugel-Bedingung entfernt ist.</value>
+    <value>Zeigt für jeden Reflex den Abstand des reziproken
+Gitterpunkts von der Ewald-Kugel an. Bei dynamischer
+Beugung ist dies der Anregungsfehler s_g, in den übrigen
+Modi mit parallelem Strahl die radiale Abweichung
+mit Vorzeichen.</value>
   </data>
   <data name="toolStripButtonFg.Text" xml:space="preserve">
     <value>Intensität</value>
   </data>
   <data name="toolStripButtonFg.ToolTipText" xml:space="preserve">
-    <value>Wenn aktiviert, wird die Intensität jedes Reflexes in %
-des stärksten Reflexes angezeigt: |Fg|² (kinematisch, ohne
-Anregungsfehler) bzw. |Φg|² gefolgt von der komplexen
-Amplitude Φg = Re + Im i (dynamische Theorie).
-Bei „Nur Anregungsfehler“ wird nichts angezeigt.</value>
+    <value>Zeigt die Intensität jedes Reflexes in % der Intensität
+des stärksten Reflexes an. Kinematisch wird |Fg|² ohne
+Anregungsfehler angezeigt, dynamisch |Φg|² und danach
+Real- und Imaginärteil von Φg. Bei PED ist Φg die Wurzel
+aus der gemittelten Intensität und enthält keine
+Phaseninformation. Bei „Nur Anregungsfehler“ entfällt
+die Anzeige.</value>
   </data>
   <data name="trackBarStrSize.ToolTip" xml:space="preserve">
     <value>Legt die Größe der Zeichenketten fest</value>
@@ -552,8 +556,9 @@ der Senkrechten von der Probe fest.</value>
 Strukturfaktor aus (stärkste Reflexe zuerst).</value>
   </data>
   <data name="radioButtonKikuchiThresholdOfLength.ToolTip" xml:space="preserve">
-    <value>Wählt die Reflexe für Kikuchi-Linien
-über einen 1/d-Grenzwert (d-Wert) aus.</value>
+    <value>Wählt Reflexe für Kikuchi-Linien anhand
+eines Grenzwerts für 1/d aus. 1/d ist der
+Kehrwert des Netzebenenabstands.</value>
   </data>
   <data name="numericBoxKikuchiThresholdOfStructureFactor.ToolTip" xml:space="preserve">
     <value>Legt die Anzahl der stärksten Reflexe (nach
@@ -979,7 +984,8 @@ Die Intensität einzelner Reflexe kann mit der Anzahl steigen oder fallen.</valu
     <value>Legt die Deckkraft der Beugungsreflexe fest</value>
   </data>
   <data name="trackBarSpotOpacity.ToolTip" xml:space="preserve">
-    <value>Legt die Deckkraft der Beugungsreflexe fest</value>
+    <value>Legt die Deckkraft der Reflexe fest. Bei Gauß-Profilen
+wirkt die Einstellung nur für die Farbskala „Gray“.</value>
   </data>
   <data name="flowLayoutPanelSpotOpacity.ToolTip" xml:space="preserve">
     <value>Legt eine Deckkraft der Beugungsreflexe fest</value>

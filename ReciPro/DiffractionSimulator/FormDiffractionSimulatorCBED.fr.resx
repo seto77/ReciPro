@@ -216,7 +216,7 @@ inverse l'échelle de sorte que le sombre est fort.</value>
   </data>
   <data name="comboBoxScale.ToolTip" xml:space="preserve">
     <value>Sélectionner l'échelle de couleurs utilisée pour associer l'intensité du
-disque à la couleur d'affichage (Gray, Cold-Warm, Spectrum ou Fire).</value>
+disque à la couleur d'affichage (Gray, Cold-warm, Spectrum ou Fire).</value>
   </data>
   <data name="trackBarGamma.ToolTip" xml:space="preserve">
     <value>Définir une valeur gamma.
@@ -278,7 +278,7 @@ de calcul est donc proportionnel à ce nombre.</value>
 plus le disque extérieur paraît lumineux.</value>
   </data>
   <data name="label11.ToolTip" xml:space="preserve">
-    <value>Sélectionner une échelle de couleurs (Gray / Cold-Warm / Spectrum / Fire).</value>
+    <value>Sélectionner une échelle de couleurs (Gray / Cold-warm / Spectrum / Fire).</value>
   </data>
   <data name="label3.ToolTip" xml:space="preserve">
     <value>Sélectionner le sens du dégradé

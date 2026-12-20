@@ -154,7 +154,7 @@ a 10° disegnate sullo stereonet.</value>
   </data>
   <data name="colorControl1DegLine.ToolTip" xml:space="preserve">
     <value>Colore delle linee a 1 grado
-Attivo quando "Show 1° lines" è selezionato</value>
+Attivo quando "Mostra linee a 1°" è selezionato</value>
   </data>
   <data name="colorControlUniqueAxis.ToolTip" xml:space="preserve">
     <value>Colore delle etichette degli assi [100], [010], [001]</value>
@@ -165,11 +165,11 @@ Attivo quando "Show 1° lines" è selezionato</value>
   </data>
   <data name="colorControlTiltX.ToolTip" xml:space="preserve">
     <value>Colore della freccia di direzione Tilt-X (asse primario)
-(mostrata quando "Show tilt directions" è selezionato)</value>
+(mostrata quando "Direzioni di inclinazione" è selezionato)</value>
   </data>
   <data name="colorControlTiltY.ToolTip" xml:space="preserve">
     <value>Colore della freccia di direzione Tilt-Y (asse secondario)
-(mostrata quando "Show tilt directions" è selezionato)</value>
+(mostrata quando "Direzioni di inclinazione" è selezionato)</value>
   </data>
   <data name="checkBoxEnableArrow.ToolTip" xml:space="preserve">
     <value>Se selezionato, i tasti freccia inclinano il

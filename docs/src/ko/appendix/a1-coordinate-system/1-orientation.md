@@ -27,8 +27,8 @@ ReciPro의 대부분의 연산은 *방향*(3×3 회전 행렬로 표현됨)만 �
 초기 방위(최초 실행 시 또는 **회전 초기화** 후)는 다음과 같이 정의된다:
 
 1. <span class="rp-blue">$c$</span> 축은 <span class="rp-blue">$Z$</span> 축에 정렬된다.
-2. <span class="rp-green">$b$</span> 축은 <span class="rp-green">$Y$</span><span class="rp-blue">$Z$</span> 평면 안에 놓이며, <span class="rp-green">$Y$</span> 축에 가깝다.
-3. <span class="rp-red">$a$</span> 축은 이어서 <span class="rp-green">$b$</span> 축과 <span class="rp-blue">$c$</span> 축에 의해 결정된다(오른손 법칙).
+2. <span class="rp-green">$b$</span> 축은 <span class="rp-green">$Y$</span><span class="rp-blue">$Z$</span> 평면 안에 놓이며, <span class="rp-green">$Y$</span> 방향 성분이 양수이다.
+3. <span class="rp-red">$a$</span>축은 <span class="rp-green">$b$</span>축과 <span class="rp-blue">$c$</span>축에 대해 각각 $\gamma$, $\beta$의 각을 이루며 세 축은 오른손 좌표계를 이룬다.
 
 ![초기 방위: 결정의 a / b / c 축이 X / Y / Z 에 대해 가지는 관계, 입사빔은 −Z 방향](../../../assets/references/Coordinates2.png){width=300px}
 
@@ -41,13 +41,13 @@ ReciPro의 대부분의 연산은 *방향*(3×3 회전 행렬로 표현됨)만 �
 
 ## 오일러 각
 
-결정 방위는 세 개의 오일러 각 <span class="rp-olive">$\Phi$</span>, <span class="rp-cyan">$\theta$</span>, <span class="rp-magenta">$\Psi$</span> 로 표현되며, <span class="rp-blue">$Z$</span>–<span class="rp-red">$X$</span>–<span class="rp-blue">$Z$</span> 순서로 적용된다(<span class="rp-magenta">$\Psi$</span>, 그다음 <span class="rp-cyan">$\theta$</span>, 그다음 <span class="rp-olive">$\Phi$</span>). 세 각이 모두 0일 때, 대응하는 회전축은 다음과 같다:
+결정 방위는 세 개의 오일러 각 <span class="rp-olive">$\Phi$</span>, <span class="rp-cyan">$\theta$</span>, <span class="rp-magenta">$\Psi$</span> 로 나타낸다. 고정축을 기준으로 회전은 <span class="rp-blue">$Z$</span>–<span class="rp-red">$X$</span>–<span class="rp-blue">$Z$</span> 순서로 적용된다(<span class="rp-magenta">$\Psi$</span>, 그다음 <span class="rp-cyan">$\theta$</span>, 그다음 <span class="rp-olive">$\Phi$</span>). 세 각이 모두 0일 때, 대응하는 회전축은 다음과 같다:
 
-| 각 | 축 (모든 각 = 0일 때) | 순위 |
+| 각 | 축 (모든 각이 0일 때) | 회전축의 위계 |
 |-------|----------------------------|------|
-| <span class="rp-olive">$\Phi$</span> | <span class="rp-blue">$Z$</span> | 1번째 (가장 높음) |
-| <span class="rp-cyan">$\theta$</span> | <span class="rp-red">$X$</span> | 2번째 (중간) |
-| <span class="rp-magenta">$\Psi$</span> | <span class="rp-blue">$Z$</span> | 3번째 (가장 낮음) |
+| <span class="rp-olive">$\Phi$</span> | <span class="rp-blue">$Z$</span> | 1순위 (가장 높음) |
+| <span class="rp-cyan">$\theta$</span> | <span class="rp-red">$X$</span> | 2순위 (중간) |
+| <span class="rp-magenta">$\Psi$</span> | <span class="rp-blue">$Z$</span> | 3순위 (가장 낮음) |
 
 ![오일러 각 회전축 — Φ (노랑), θ (시안), Ψ (마젠타) — 0° (위)와 15° (아래)에서 표시](../../../assets/references/Coordinates3.png){width=400px}
 

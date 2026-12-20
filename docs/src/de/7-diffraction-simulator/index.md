@@ -8,7 +8,7 @@ title: Diffraction Simulator
 
 ![Beugungssimulator](../../assets/cap-de-auto/FormDiffractionSimulator.png)
 
-Das Fenster besitzt **links** einen Zeichenbereich für das Beugungsmuster und **rechts** den Bereich **Simulationseinstellungen** (Wellenquelle, Optik, Intensitätsberechnung, Darstellung usw.). Die Kombination aus Wellenquelle und Optik bestimmt den Aufnahmemodus (Röntgenbeugung, SAED, PED, CBED), und die rechten Bereiche werden entsprechend neu konfiguriert.
+Das Fenster besitzt **links** einen Zeichenbereich für das Beugungsmuster und **rechts** den Bereich **Simulationseinstellungen** (Wellenquelle, Optik, Intensitätsberechnung, Darstellung usw.). Die Kombination aus Wellenquelle und Optik bestimmt den Aufnahmemodus (Röntgenbeugung, Neutronenbeugung, SAED, PED, CBED), und die rechten Bereiche werden entsprechend neu konfiguriert.
 
 ---
 
@@ -19,7 +19,7 @@ Das Fenster besitzt **links** einen Zeichenbereich für das Beugungsmuster und *
 
 | Modus | Inhalt | Seite |
 |------|----------|------|
-| **Röntgenbeugung (und Neutronenbeugung)** | Einkristall-Röntgen-/Neutronenbeugungsmuster (parallel, Präzessions-Röntgen, Back Laue) | [Röntgenbeugungssimulation](5-x-ray-neutron-diffraction.md) |
+| **Röntgenbeugung (und Neutronenbeugung)** | Einkristallbeugung mit Röntgenstrahlung (paralleler Strahl, Präzession oder Rück-Laue) und Neutronen (nur paralleler Strahl) | [Röntgenbeugungssimulation](5-x-ray-neutron-diffraction.md) |
 | **SAED** | Parallelstrahl-Elektronenbeugung (selected-area electron diffraction) | [SAED-Simulation](1-saed-simulation.md) |
 | **PED** | Präzessions-Elektronenbeugung | [PED-Simulation](2-ped-simulation.md) |
 | **CBED** | Konvergente Elektronenbeugung | [CBED-Simulation](3-cbed-simulation.md) |
@@ -68,7 +68,9 @@ Diese gelten für das Beugungsmuster-Fenster, das von der Röntgen-, SAED- und P
 | Rechtsklick | Herauszoomen (×1/1,2) |
 | Rechtsziehen eines Rahmens | In den ausgewählten Bereich hineinzoomen |
 | Rechtsdoppelklick auf die Statusleiste | Eine Textzusammenfassung der aktuellen Einstellungen kopieren: Kristall und Euler-Winkel, Quelle, Energie, Wellenlänge, Optik, Reflexform, Intensitätsberechnung (bei **Dynamische Theorie** auch die Dicke, die Anzahl der gebeugten Wellen und bei PED der Präzessionswinkel) und die Detektorgeometrie <!-- 261105Cl 監査: statusStrip1_MouseDown (C24) --> |
-| Rechtsdoppelklick auf eine aktive Ebenen-Schaltfläche (Spots / Kikuchi / Debye / Scale) | Diese Ebene ein- und ausblinken lassen |
+| Doppelklick mit der rechten Maustaste auf eine aktive Schaltfläche (**Reflexe** / **Kikuchi-Linien** / **Debye-Ringe** / **Maßstab**) | Die zugehörige Ebene blinken lassen |
+
+Diese Kombinationen finden Sie auch im Menü **Tastenkürzel-Hinweise**.
 
 Die von hier geöffneten Hilfsfenster fügen einige weitere hinzu:
 
@@ -79,7 +81,7 @@ Die von hier geöffneten Hilfsfenster fügen einige weitere hinzu:
 | Eine `.prm`-Datei oder ein Bild ablegen — **Detektorgeometrie** | Detektorgeometrie / Overlay-Bild laden |
 | Ein `.txt`-Profil ablegen — **Dynamische Kompression** | Positions-/Zeit-/Druckprofile laden (die Zeit mit dem Schieberegler **Zeit** wählen; die senkrechten Linien im Diagramm ziehen, um Vorder- und Rückseite festzulegen) |
 
-Die anwendungsweiten <kbd>CTRL</kbd>+<kbd>SHIFT</kbd>-Kurzbefehle des Hauptfensters funktionieren ebenfalls, während dieses Fenster fokussiert ist (siehe [Hauptfenster](../0-main-window.md)).
+Wenn dieses Fenster aktiv ist, können Sie den Kristall auch mit den Tastenkürzeln aus dem [Hauptfenster](../0-main-window.md) drehen (<kbd>CTRL</kbd>+<kbd>SHIFT</kbd> und die jeweilige Taste).
 
 → Siehe **[21. Tastatur- & Maus-Kurzbefehle](../21-shortcuts.md)** für alle Fenster auf einen Blick.
 
@@ -90,7 +92,7 @@ Die anwendungsweiten <kbd>CTRL</kbd>+<kbd>SHIFT</kbd>-Kurzbefehle des Hauptfenst
 | Ziel | Beginnen bei | Referenz |
 |------|------------|-----------|
 | Parallelstrahl-Elektronenbeugung (SAED) erzeugen | **Optik** auf **Paralleler Strahl** und **Wellenquelle** auf **Elektron** setzen | [SAED-Simulation](1-saed-simulation.md), [Parallelstrahl-SAED-Berechnung](../appendix/a3-bloch-wave/calculation.md) |
-| Einkristall-Röntgenbeugung erzeugen | **Wellenquelle** auf **Röntgen** umschalten (für Synchrotronstrahlung **Element** auf **0: Custom** setzen) | [Röntgenbeugungssimulation](5-x-ray-neutron-diffraction.md) |
+| Einkristall-Röntgenbeugung erzeugen | **Wellenquelle** auf **Röntgen** umschalten (für Synchrotronstrahlung **Element** auf **0:  Custom** setzen) | [Röntgenbeugungssimulation](5-x-ray-neutron-diffraction.md) |
 | Präzessions-Elektronenbeugung (PED) erzeugen | **Optik** auf **Präzession (Elektron)** setzen, dann Präzessionswinkel und Schritt festlegen | [PED-Simulation](2-ped-simulation.md) |
 | Konvergente Elektronenbeugung (CBED) erzeugen | **Optik** auf **Konvergenz (Elektron)** setzen und die Bedingungen im CBED-Fenster festlegen | [CBED-Simulation](3-cbed-simulation.md), [CBED-Berechnung](../appendix/a3-bloch-wave/cbed.md) |
 | Die Reflexliste aus der dynamischen Berechnung prüfen | **Dynamische Theorie** auswählen und **Reflexdetails** drücken | [Dynamische Berechnung (gemeinsamer Kern)](../appendix/a3-bloch-wave/calculation.md) |
@@ -112,26 +114,26 @@ Die Zeile **Mausposition:** über dem Muster zeigt für die Cursorposition *d* u
 
 ---
 
-## Menü "File"
+## Menü „Datei“
 
 ![Datei-Menü](../../assets/cap-de-auto/FormDiffractionSimulator.toolStripContainer1.menuStrip1.fileToolStripMenuItem.png)
 
 | Menüpunkt | Beschreibung |
 |-----------|-------------|
-| **Bild speichern** | Das angezeigte Beugungsmuster speichern, **Als Bild (PNG-Format)** oder **Als Metadatei (EMF/SVG/PDF)**. Bei der Metadatei wählt der Dateityp im Speichern-Dialog EMF, SVG oder PDF; alle drei behalten Reflexe, Indizes und Beschriftungen als Vektoren, und in SVG und PDF bleibt Text als Text erhalten (das PDF bettet die Schriften ein). <!-- 261219Cl SVG・PDF の保存 (4aef2b1a・88bb3ba1) --> |
+| **Bild speichern** | Das angezeigte Beugungsmuster mit **Als Bild (PNG-Format)...** oder **Als Metadatei (EMF/SVG/PDF)...** speichern. Bei einer Metadatei wählen Sie im Speicherdialog den Dateityp EMF, SVG oder PDF. Alle drei Formate erhalten Reflexe, Indizes und Beschriftungen als Vektoren. In SVG und PDF bleibt Text als Text erhalten. In die PDF-Datei werden die Schriften eingebettet. <!-- 261219Cl SVG・PDF の保存 (4aef2b1a・88bb3ba1) --> |
 | **Detektorbereich speichern** | Nur den Ausschnitt des Detektorbereichs speichern (PNG / EMF / SVG / PDF), auf dem Pixelraster des Detektors. Wird nur angezeigt, solange der Detektorbereich dargestellt ist. Ob das überlagerte Bild einbezogen werden soll, wird nur gefragt, wenn eines geladen ist. <!-- 261105Cl 監査: SaveOrCopyDetector (C18) --> |
-| **CBED-Scheiben speichern** | Nur im CBED-Modus: die berechneten Scheiben **als Einzelbilder (PNG-Format / TIFF-Format)** oder **als Sammelbild (PNG-Format / TIFF-Format)** speichern. Immer die CBED-Scheiben, auch während der Detektorbereich angezeigt wird. |
+| **CBED-Scheiben speichern** | Nur im CBED-Modus verfügbar. Wählen Sie **Als Einzelbilder (PNG-Format)...**, **Als Einzelbilder (TIFF-Format)...**, **als Sammelbild (PNG-Format)** oder **als Sammelbild (TIFF-Format)**. Gespeichert werden stets die berechneten CBED-Scheiben, auch wenn der Detektorbereich angezeigt wird. |
 | **Kopieren** | Das angezeigte Bild in die Zwischenablage kopieren (**als Bild** / **als Metadatei (EMF)**). |
 | **Detektorbereich kopieren** | Nur den Ausschnitt des Detektorbereichs kopieren, auf dem Pixelraster des Detektors. Wird nur angezeigt, solange der Detektorbereich dargestellt ist. Ob das überlagerte Bild einbezogen werden soll, wird nur gefragt, wenn eines geladen ist. |
 | **CBED-Scheiben kopieren** | Nur im CBED-Modus: die Scheiben **als Sammelbild** kopieren (immer die CBED-Scheiben, auch während der Detektorbereich angezeigt wird). |
 | **Video speichern** | Ein Video des **Beugungsmuster**s oder der Ansicht **Reziproker Raum** aufzeichnen. |
 | **Seite einrichten / Druckvorschau / Drucken** | Das angezeigte Muster drucken. |
 
-### Preset
+### Voreinstellungen
 
 ![Voreinstellungen-Menü](../../assets/cap-de-auto/FormDiffractionSimulator.toolStripContainer1.menuStrip1.presetToolStripMenuItem.png)
 
-Feste Wellenquellen-Voreinstellungen, die nur die Strahlung und ihre Energie setzen: **Elektron 300 kV**, **Elektron 200 kV**, **Elektron 120 kV**, **Röntgen 30 keV**, **Röntgen 20 keV**, **Röntgen 17.48 keV (MoKα₁)** und **Röntgen 8.041 keV (CuKα₁)** (die letzten beiden wählen die charakteristische Linie Mo bzw. Cu Kα₁). Andere Einstellungen (Detektorgeometrie, Registerkarten, Reflexeigenschaften) werden weder gespeichert noch geändert.
+Feste Wellenquellen-Voreinstellungen, die nur die Strahlung und ihre Energie setzen: **Elektron 300 kV**, **Elektron 200 kV**, **Elektron 120 kV**, **Röntgen 30 keV**, **Röntgen 20 keV**, **Röntgen 17.48 keV (MoKα₁)** und **Röntgen 8.048 keV (CuKα₁)** (die letzten beiden wählen die Kα₁-Linie von Mo bzw. Cu). Detektorgeometrie, Einstellungen der Registerkarten und Reflexeigenschaften werden in den Voreinstellungen nicht gespeichert. Ein Wechsel der Wellenquelle setzt **Optik** auf **Paralleler Strahl** zurück.
 
 ### Menüs Optionen und Hilfe
 
@@ -153,7 +155,7 @@ Feste Wellenquellen-Voreinstellungen, die nur die Strahlung und ihre Energie set
 | Kikuchi-Linien | Die Ebene der Kikuchi-Linien ein-/ausblenden |
 | Debye-Ringe | Die Ebene der Debye-Ringe ein-/ausblenden |
 | Maßstab | Die Ebene der Skalenlinien ein-/ausblenden |
-| Index / d / 1/d / Abstand / 2θ / χ / Anregungsfehler / Intensität <!-- 261106Cl 作者の決定 C11, C1 --> | Auswahl der Beschriftung, die an jeden Reflex angehängt wird |
+| Index / d / 1/d / Abstand / 2θ / χ / Anr.-Fehler / Intensität <!-- 261106Cl 作者の決定 C11, C1 --> | Beschriftung für die einzelnen Reflexe auswählen |
 
 ---
 
@@ -178,12 +180,12 @@ Feste Wellenquellen-Voreinstellungen, die nur die Strahlung und ihre Energie set
 - **Kameralänge 2** : Abstand (mm) von der Probe zum Fußpunkt des auf die Detektorebene gefällten Lots (Standard 1000 mm). Er entspricht der üblichen Kameralänge, wenn der Detektor nicht gekippt ist (τ = 0).
 - **Details** : Öffnet das Fenster der Detektorgeometrie-Einstellungen (siehe [Detektorgeometrie](#detector-geometry) unten).
 
-### Misc
+### Sonstiges {#misc}
 
 ![Sonstiges](../../assets/cap-de-auto/FormDiffractionSimulator.toolStripContainer1.flowLayoutPanel6.panelDetectorAndMisc.groupBoxMisc.png)
 
-- **Rotationssensitivität** : Betrag der Kristalldrehung pro Pixel des Mausziehens.
-- **TEM-Halter-Simulation** : Öffnet das halterverknüpfte Simulationsfenster (siehe unten).
+- **Rotationssensitivität** legt fest, um welchen Winkel sich der Kristall beim Ziehen mit der Maus pro Pixel dreht.
+- Mit dieser Schaltfläche öffnen Sie das Fenster **TEM-Halter-Simulation** (siehe unten).
 
 ---
 
@@ -195,23 +197,23 @@ Feste Wellenquellen-Voreinstellungen, die nur die Strahlung und ihre Energie set
 
 ---
 
-## Zeichen-Overlay-Registerkarten {#drawing-overlay-tabs}
+## Registerkarten für die Überlagerungen {#drawing-overlay-tabs}
 
-### General
+### Allgemein
 
 ![Registerkarte Allgemein](../../assets/cap-de-auto/FormDiffractionSimulator.toolStripContainer1.panelMain.tabControl.tabPageGeneral.png)
 
 Legt die **Textgröße** der Beschriftungen fest sowie die Farben der Beschriftung (**Text**), der Markierung **Lotfußpunkt von der Probe**, der Markierung **Direkte Position** und des **Hintergrund**s (die beiden Markierungen lassen sich jeweils abschalten). Reflexfarben werden unter **Darstellung** festgelegt (siehe die Seiten der einzelnen Modi), die Farben von Kikuchi-Linien, Debye-Ringen und Skalenlinien in deren eigenen Registerkarten. Die hier vorgenommenen Einstellungen gelten für alle Rendermodi.
 
-### Kikuchi-Linien
+### Kikuchi
 
-![Registerkarte Kikuchi-Linien](../../assets/cap-de-auto/FormDiffractionSimulator.toolStripContainer1.panelMain.tabControl.tabPageKikuchi.png)
+![Registerkarte Kikuchi](../../assets/cap-de-auto/FormDiffractionSimulator.toolStripContainer1.panelMain.tabControl.tabPageKikuchi.png)
 
 ![Kikuchi-Registerkarte (Modus Dynamisch)](../../assets/cap-de-auto/FormDiffractionSimulator.toolStripContainer1.panelMain.tabControl.tabPageKikuchi-dynamical.png)
 
 Aktiv, wenn Kikuchi-Linien in der Symbolleiste aktiviert sind.
 
-- **Auswahl der Reflexe** : Wählt aus, welche Reflexe die Kikuchi-Linien erzeugen. Entweder **Strukturfaktor** (die *N* stärksten Reflexe nach $\lvert F_{hkl}\rvert$, Feld **Max.**; 1–1000, Standard 100) oder **1/d-Grenzwert** (alle Reflexe, deren 1/d unterhalb des Schwellenwerts liegt; 0–100 nm⁻¹, Standard 10).
+- **Auswahl der Reflexe** : Wählt aus, welche Reflexe die Kikuchi-Linien erzeugen. Entweder **Strukturfaktor** (die *N* stärksten Reflexe nach $\lvert F_{hkl}\rvert$, einschließlich unmittelbar folgender symmetrieäquivalenter Reflexe an der Auswahlgrenze, Feld **Max.** von 1–1000, Standard 100) oder **1/d-Grenzwert** (alle Reflexe, deren 1/d unterhalb des Schwellenwerts liegt; 0–100 nm⁻¹, Standard 10).
 - **Modus** : Wie die Kikuchi-Linien gezeichnet werden (Standard **Kinematisch**). Die Einstellungen unter dem Kombinationsfeld wechseln mit dem Modus.
     - **Geometrisch** : alle gewählten Linien in einer festen Farbe.
     - **Kinematisch** : Die Liniendunkelheit folgt der kinematischen relativen Intensität jedes Reflexes.
@@ -227,33 +229,33 @@ Aktiv, wenn Kikuchi-Linien in der Symbolleiste aktiviert sind.
     - Die graue Hinweiszeile zeigt den Quelle/Verlust-Hinweis, die Zahl der gezeichneten Bänder und Diagnosen. *B→0.5 Å²* bedeutet, dass für Atome, deren *B* nicht gesetzt oder praktisch null ist, *B* = 0,5 Å² sowohl in der diffusen Quelle als auch für die Absorption während der Ausbreitung verwendet wird. Der Kristall selbst bleibt unverändert.
 - (Den früheren separaten Parameter **Threshold** gibt es nicht mehr; die Reflexe werden nur durch die obige Auswahl begrenzt.)
 
-### Debye-Ringe
+### Debye
 
-![Registerkarte Debye-Ringe](../../assets/cap-de-auto/FormDiffractionSimulator.toolStripContainer1.panelMain.tabControl.tabPageDebye.png)
+![Registerkarte Debye](../../assets/cap-de-auto/FormDiffractionSimulator.toolStripContainer1.panelMain.tabControl.tabPageDebye.png)
 
 Aktiv, wenn Debye-Ringe in der Symbolleiste aktiviert sind.
 
 - **Beugungsintensität ignorieren** : Falls angehakt, werden alle Debye-Ringe mit derselben Farbe und Intensität gezeichnet (unter Vernachlässigung des Strukturfaktors des Kristalls). Verwenden Sie dies für einen rein geometrischen Vergleich.
 - **Index-Beschriftungen anzeigen** : Falls angehakt, erscheinen die Indizes {*hkl*} in der Nähe jedes Rings (vier Indizes {*hkil*}, wenn im Hauptfenster **Optionen ▸ Miller-Bravais-Index (hkil) verwenden** aktiv ist und der Kristall hexagonale Achsen verwendet). <!-- 261105Cl 監査: DrawDebyeRing (C23)。ラベルは波かっこ -->
 
-### Scale
+### Maßstab
 
 ![Registerkarte Maßstab](../../assets/cap-de-auto/FormDiffractionSimulator.toolStripContainer1.panelMain.tabControl.tabPageScale.png)
 
 Aktiv, wenn die Skalenlinien in der Symbolleiste aktiviert sind.
 
-- **2θ / Azimuth scale lines** : **2θ** stellt einen konstanten Streuwinkel dar (konzentrische Kreise), **Azimuth** stellt einen konstanten Azimutwinkel dar (radiale Linien vom Zentrum aus). Die Farben sind unabhängig voneinander konfigurierbar. Im Rück-Laue-Modus sind die 2θ-Beschriftungen Streuwinkel, das Zentrum liegt also bei 180°.
+- Mit **2θ-Maßstabslinie** und **Azimut-Maßstabslinie** stellen Sie die Farben der beiden Linienscharen getrennt ein. Die konzentrischen Kreise verbinden Punkte mit gleichem Streuwinkel 2θ, die radialen Linien Punkte mit gleichem Azimut. Im Rück-Laue-Modus geben die 2θ-Beschriftungen den Streuwinkel an. Das Zentrum entspricht also 180°.
 - **Linienbreite** : Dicke der Skalenlinien.
 - **Teilung** : Dichte der Skalenlinien, **Fein** / **Mittel** (Standard) / **Grob**.
 - **Maßstabsbeschriftungen anzeigen** : Ob numerische Beschriftungen auf die Skalenlinien gezeichnet werden.
 
-(Eine eigene Registerkarte *Misc* gibt es nicht; die **Rotationssensitivität** der Maus befindet sich in der Gruppe **Sonstiges** im rechten Bereich, siehe [Misc](#misc) oben.)
+Die **Rotationssensitivität** der Maus finden Sie rechts in der Gruppe [Sonstiges](#misc). Eine eigene Registerkarte dafür gibt es nicht.
 
 ---
 
 ## Beugungsreflex-Informationen {#diffraction-spot-information}
 
-Listet die per Reflex berechneten Details auf, die mit der Bloch-Wellen-Methode (Dynamical-Berechnung) ermittelt wurden. Öffnen Sie es mit der Schaltfläche **Reflexdetails** im Intensitätsberechnungsbereich. Im Modus **Nur Anregungsfehler** / **Kinematisch & Anr.-Fehler** listet die Schaltfläche die aktuell gezeichneten Reflexe mit ihren Elektronenpotentialen sowie $P_g$, $Q_g$ auf (ohne dynamische Amplituden); im CBED-Modus folgt die Tabelle der im CBED-Fenster gewählten Dicke. Für Röntgenstrahlen und Neutronen werden $S_g$, $P_g$ und $Q_g$ mit der tatsächlichen Wellenlänge berechnet (ohne Brechungskorrektur), die Potentialspalten und die Auswahl der Potentialeinheit werden ausgeblendet, und Beschleunigungsspannung, $m/m_0$ und $v/c$ werden als „-“ angezeigt. <!-- 261105Cl 監査: FormDiffractionSpotInfo.cs SetTable (C 組) -->
+Die Schaltfläche **Reflexdetails** im Bereich **Intensitätsberechnung** öffnet eine Tabelle der berechneten Größen für jeden Reflex. Bei Elektronen enthält sie die Kristallpotentiale sowie $P_g$ und $Q_g$. Die Spalten für Φ, Intensität und kumulierte Intensität sind bei dynamischer SAED und PED aussagekräftig. Bei CBED steht die gewählte Dicke über der Tabelle. Amplituden und Intensitäten innerhalb der Scheiben sind nicht aufgeführt. Für Röntgenstrahlung und Neutronen werden $S_g$, $P_g$ und $Q_g$ mit der tatsächlichen Wellenlänge ohne Brechungskorrektur berechnet. Die Potentialspalten und die Auswahl der Potentialeinheit werden ausgeblendet. Für Beschleunigungsspannung, $m/m_0$ und $v/c$ erscheint „-“. <!-- 261105Cl 監査: FormDiffractionSpotInfo.cs SetTable (C 組) -->
 
 ![Beugungsreflex-Informationen](../../assets/cap-de-auto/FormDiffractionSpotInfo.png)
 
@@ -264,7 +266,7 @@ Das Schema (oben links) zeigt die Vektoren auf der Ewald-Kugel und definiert die
 - $P_g = 2\,\hat{\mathbf{n}} \cdot (\mathbf{k} + \mathbf{g})$
 - $Q_g = |\mathbf{k}|^2 - |\mathbf{k} + \mathbf{g}|^2 = -\mathbf{g} \cdot (2\mathbf{k} + \mathbf{g})$
 - **Anregungsfehler:** $S_g = \dfrac{\sqrt{P_g^2 + 4 Q_g} - P_g}{2}$
-- **Bewertungsfunktion:** $R = |\mathbf{g}|\, Q_g^2$ — ordnet Reflexe danach, wie stark sie angeregt sind (kleiner = näher an der Ewald-Kugel = stärker angeregt; der durchgehende Strahl $g=0$ hat $R=0$ und kommt zuerst). Die Tabelle ist nach aufsteigendem $R$ sortiert.
+- Die **Bewertungsfunktion** $R = |\mathbf{g}|\, Q_g^2$ legt die Priorität bei der Strahlauswahl für die dynamische Berechnung fest. Kleinere Werte haben Vorrang. Für den durchgehenden Strahl $g=0$ gilt $R=0$. Bei dynamischer SAED und PED sind die Reflexe in der Regel nach aufsteigendem $R$ geordnet.
 
 ### Tabellenspalten
 
@@ -280,13 +282,13 @@ Das Schema (oben links) zeigt die Vektoren auf der Ewald-Kugel und definiert die
 | **Sg** | Anregungsfehler $S_g$ (oben; 1/nm) |
 | **Pg** | Hilfsgröße $P_g = 2\,\hat{\mathbf{n}}\cdot(\mathbf{k}+\mathbf{g})$ (oben) |
 | **Qg** | Hilfsgröße $Q_g = -\mathbf{g}\cdot(2\mathbf{k}+\mathbf{g})$ (oben) |
-| **Φ re / Φ im** | komplexe Amplitude $\Phi$ der dynamischen gebeugten Welle an der Austrittsoberfläche (real / imaginär) |
+| **Φ re / Φ im** | Real- und Imaginärteil der komplexen Amplitude $\Phi$ an der Austrittsfläche bei dynamischer SAED. Bei PED ist der Realteil die Wurzel aus der über die Orientierungen gemittelten Intensität und der Imaginärteil null. Die Phaseninformation geht verloren. |
 | **\|Φ\|^2** | gebeugte Intensität $\lvert\Phi\rvert^2$ dieses Reflexes |
-| **Σ\|Φ\|^2** | kumulative Summe von $\lvert\Phi\rvert^2$ (Gesamtsumme über die Reflexe; nützlich als Prüfung der Intensitätserhaltung) |
+| **Σ\|Φ\|^2** | Summe von $\lvert\Phi\rvert^2$ bis einschließlich der aktuellen Zeile. Bei vernachlässigbarer Absorption und nahezu parallelen Strahlen lässt sich mit der Endsumme die Intensitätserhaltung näherungsweise prüfen. |
 
 ### Potentialeinheiten und weitere Steuerelemente
 
-- **Einheit des Potentials** : Schaltet das angezeigte Potential zwischen **Vg [eV]** (elektrostatisches Potential, eV) und **Ug [nm⁻²]** um (die skalierte Größe $U_g = (2 m_0/h^2)\, V_g$, die in die Bloch-Wellen-Gleichungen eingeht). Die Spaltenüberschriften wechseln entsprechend zwischen *Vg / V'g* und *Ug / U'g*. Nur für Elektronen angezeigt. <!-- 261106Cl 作者の決定 C5 -->
+- **Einheit des Potentials:** Schaltet das angezeigte Potential zwischen **Vg [eV]** (potentielle Energie des Elektrons, eV) und **Ug [nm⁻²]** um (die skalierte Größe $U_g = (2 m_0/h^2)\, V_g$, die in die Bloch-Wellen-Gleichungen eingeht). Die Spaltenüberschriften wechseln entsprechend zwischen *Vg / V'g* und *Ug / U'g*. Nur für Elektronen angezeigt. <!-- 261106Cl 作者の決定 C5 -->
 - Über der Tabelle werden die Beschleunigungsspannung, die Wellenlänge ($\lambda = 1/k_\text{vac}$), das relativistische Massenverhältnis $m/m_0$, das Geschwindigkeitsverhältnis $v/c$, das Gittervolumen, die Probendicke und (im CBED-Modus) der Konvergenz-Halbwinkel α angezeigt. Die Dicke erscheint nur bei der Berechnung **Dynamische Theorie** (im CBED-Modus die Dicke des CBED-Fensters) und der Halbwinkel nur im CBED-Modus; andernfalls steht dort „-“.
 - **Anmerkung 1:** Die Längeneinheit ist **nm**, nicht Å. **Anmerkung 2:** Die Wellenzahleinheit ist **1/nm**, nicht 2π/nm.
 - **Effektive Stelle** : Anzahl der in der Tabelle angezeigten signifikanten Stellen (1–16, Standard 4). **Zeilenbreite automatisch anpassen** : Spaltenbreiten automatisch anpassen. **In Zwischenablage kopieren** : exportiert die Tabelle als Text, der in eine Tabellenkalkulation eingefügt werden kann. **Als CSV speichern** : schreibt dieselbe Tabelle (die sichtbaren Spalten) in eine CSV-Datei; das Dezimaltrennzeichen ist stets ein Punkt, sodass die Datei auch in Gebietsschemata mit Dezimalkomma gültig bleibt. **In Zwischenablage kopieren** und **Als CSV speichern** funktionieren auch, wenn die Tabelle nur eine Zeile hat. Beide beginnen mit Zeilen `# key: value`, die die Bedingungen angeben (Quelle, Beschleunigungsspannung bzw. Energie, Wellenlänge, Dicke, Konvergenz-Halbwinkel bei CBED, Kristall, Euler-Winkel, Berechnungsmodus), und die Spaltenüberschriften tragen Einheiten, z. B. `d (nm)`, `Sg (nm⁻¹)`, `Qg (nm⁻²)`. <!-- 261106Cl 作者の決定 C22 -->
@@ -319,7 +321,7 @@ Siehe auch [Detektor-Koordinatensystem](../appendix/a1-coordinate-system/2-diffr
 
 ![Dynamische Kompression](../../assets/cap-de-auto/FormDiffractionSimulatorDynamicCompression.png)
 
-Ein Fenster zur Simulation der Beugung an einer stoßkomprimierten Probe (dynamische Kompression). Legen Sie eine tabulatorgetrennte `.txt`-Datei mit drei Spalten (Tiefe in µm, Zeit in ns, Druck in MBar) ab, um für jeden Zeitpunkt Druckprofile zu laden; die horizontale Achse des Diagramms ist die Tiefe (µm); der Schieberegler **Zeit** (ns) wählt das im Diagramm gezeigte Profil. Die beiden senkrechten Linien im Diagramm (**Vorne** / **Hinten**) lassen sich ziehen, um Vorder- und Rückseite der Kompression festzulegen. Das Fenster enthält außerdem das Kompressionsmodell (**2018 / 2019 model**), die Stoßgeschwindigkeiten (**Us**, **Ur**, km/s), die **EOS** (K0, K'0), **Stoßwellenebene** / **Gleitebene**, die Rotationsverteilungen des komprimierten und des freigegebenen Bereichs, den Massenabsorptionskoeffizienten, die Ω-Schrittweite und **Muster speichern** (`#.tif`) und startet mit **Simulieren**. Eine Rotationsbreite σ von 0 (oder eine Teilungszahl 0 für den Rotationswinkel) wird als eine einzige Orientierung behandelt. Ob der Lauf gelingt oder fehlschlägt, Kristall und Orientierung werden anschließend wiederhergestellt. <!-- 261105Cl 監査: FormDiffractionSimulatorDynamicCompression.cs execute / buttonSimulate_Click (fb26838, 4a21154, 8461e90) -->
+Ein Fenster zur Simulation der Beugung an einer stoßkomprimierten Probe (dynamische Kompression). Legen Sie eine tabulatorgetrennte `.txt`-Datei mit drei Spalten (Tiefe in µm, Zeit in ns, Druck in MBar) ab, um für jeden Zeitpunkt Druckprofile zu laden; die horizontale Achse des Diagramms ist die Tiefe (µm); der Schieberegler **Zeit** (ns) wählt das im Diagramm gezeigte Profil. Die beiden senkrechten Linien im Diagramm (**Vorne** / **Hinten**) lassen sich ziehen, um Vorder- und Rückseite der Kompression festzulegen. Das Fenster enthält außerdem das Kompressionsmodell (**2018 / 2019 model**), die Geschwindigkeit **Us** der Stoßwelle und **Ur** der Entlastungswelle (km/s), die **EOS** (K0, K'0), **Stoßwellenebene** / **Gleitebene**, die Rotationsverteilungen des komprimierten und des freigegebenen Bereichs, den Massenabsorptionskoeffizienten, die Ω-Schrittweite und **Muster speichern** (`#.tif`) und startet mit **Simulieren**. Eine Rotationsbreite σ von 0 (oder eine Teilungszahl 0 für den Rotationswinkel) wird als eine einzige Orientierung behandelt. Ob der Lauf gelingt oder fehlschlägt, Kristall und Orientierung werden anschließend wiederhergestellt. <!-- 261105Cl 監査: FormDiffractionSimulatorDynamicCompression.cs execute / buttonSimulate_Click (fb26838, 4a21154, 8461e90) -->
 
 ---
 

@@ -79,6 +79,8 @@ internal static class JobWorker
                 Directory.CreateDirectory(job.Directory);
                 created = true;
                 var p = Process.Start(start);
+                // 261220Cl 追加: 子はサーバーの優先度 (通常以下) を継ぐので、混んだ機械では起動が 30 秒の期限に間に合わなかった。要求を受け取ると、自分で Idle に下げる (Run)
+                try { p.PriorityClass = ProcessPriorityClass.Normal; } catch (Exception e) when (e is InvalidOperationException or System.ComponentModel.Win32Exception) { }
                 job.SaveStatus(p);
                 return p;
             });
@@ -120,11 +122,28 @@ internal static class JobWorker
     {
         // using var mutex = new Mutex(false, @"Local\ReciPro.Mcp." + id); // 261212Cl 変更前
         using var mutex = Shared("ReciPro.Mcp." + id); // 261212Cl
+        // 261220Cl 追加: 計算の側は優先度が Idle なので、記録を持ったまま混んだ CPU の順番を待つと、問い合わせの側が待ちきれず JOB_BUSY になる (全テストを混んだ機械で走らせて起きた)。持っている間だけ普通に戻す
+        using var idle = loweredPriority ? Process.GetCurrentProcess() : null;
+        idle?.PriorityClass = ProcessPriorityClass.Normal;
+        try { return LockedCore(mutex, action, wait); }
+        finally { idle?.PriorityClass = ProcessPriorityClass.Idle; }
+    }
+
+    /// <summary>261220Cl 追加: 記録が使用中で、いまは読めない (もう一度呼べる)</summary>
+    internal static McpToolException Busy() =>
+        new(new McpError("JOB_BUSY", "The record of this job is in use by another process at the moment.", "/job_id", Suggestion: "Call the tool again in a few seconds.", Retryable: true));
+
+    /// <summary>261220Cl 追加: このプロセスが計算の側で、優先度を Idle に下げた後か</summary>
+    static volatile bool loweredPriority;
+
+    /// <summary>261220Cl 追加: Locked の本体 (優先度の上げ下げの内側)</summary>
+    static T LockedCore<T>(Mutex mutex, Func<T> action, int wait)
+    {
         // try { mutex.WaitOne(); } catch (AbandonedMutexException) { } // 261220Cl 変更前
         try
         {
             if (!mutex.WaitOne(wait))
-                throw new McpToolException(new McpError("JOB_BUSY", "The record of this job is in use by another process at the moment.", "/job_id", Suggestion: "Call the tool again in a few seconds.", Retryable: true));
+                throw Busy();
         }
         catch (AbandonedMutexException) { }
         try { return action(); }
@@ -146,6 +165,7 @@ internal static class JobWorker
             pipe.Connect(30000);
             var request = JsonSerializer.Deserialize<Request>(pipe);
             self.PriorityClass = ProcessPriorityClass.Idle; // 261212Cl 移動: 要求を受け取ってから下げる
+            loweredPriority = true; // 261220Cl 追加
             var job = current = McpJob.Read(id, worker: self);
             // using var serial = new Mutex(false, @"Local\ReciPro.Mcp.Calculate." + System.Security.Principal.WindowsIdentity.GetCurrent().User.Value); // 261212Cl 変更前
             using var serial = Shared(LaneName(job.Tool)); // 261212Cl

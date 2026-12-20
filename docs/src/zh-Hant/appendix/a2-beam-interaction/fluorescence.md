@@ -17,7 +17,7 @@ $$E_\gamma = E_B(\text{inner shell}) - E_B(\text{outer shell}),$$
 - **K 譜線** — $K$ 殼層的空缺由 $L$（$K\alpha$）或 $M$（$K\beta$）填補。
 - **L 譜線** — $L$ 殼層的空缺由 $M$/$N$（$L\alpha$、$L\beta$、…）填補。
 
-光譜之所以由少數幾條離散譜線（K$\alpha_1$、K$\alpha_2$、K$\beta_1$、L$\alpha_1$、…）構成而非連續譜，是因為殼層能量本身是量子化的；電偶極選擇定則則決定其中哪些躍遷較強（較弱的禁制譜線、多極譜線與衛星譜線確實存在）。其能量遵循 **Moseley 定律**；在遮蔽類氫近似下，
+光譜之所以由少數幾條離散譜線（K$\alpha_1$、K$\alpha_2$、K$\beta_1$、L$\alpha_1$、…）構成而非連續譜，是因為殼層能量本身是量子化的；選擇定則決定哪些躍遷是允許的電偶極躍遷（較弱的禁制譜線、多極譜線與衛星譜線確實存在）。其能量遵循 **Moseley 定律**；在遮蔽類氫近似下，
 
 $$E_{n_2\to n_1} \approx R_\infty hc\,(Z-\sigma)^2\left(\frac{1}{n_1^2} - \frac{1}{n_2^2}\right), \qquad \text{so}\qquad \sqrt{E} \propto (Z-\sigma),$$
 
@@ -67,7 +67,7 @@ $$\text{(atomic fraction)} \times \text{(radiative rate)} \times \omega.$$
 
 ## 從預覽到定量
 
-真實的 EDX/XRF 分析透過**基質（ZAF）校正**將譜線強度轉換為濃度 — 包含原子序（$Z$）、發射光子在離開試樣途中的吸收（$A$），以及由其他譜線所激發的二次**螢光**（$F$）— 並結合上述的激發截面與偵測器響應。完整形式下，來自元素 $i$ 的譜線 $\ell$ 的量測強度為
+定量 EDX 和 XRF 分析都需要激發截面、偵測器響應和基質校正。電子激發的 EDX 以 **ZAF 校正**考慮原子序效應（$Z$）、吸收（$A$）和二次**螢光**（$F$）。XRF 的基質校正則考慮入射和發射 X 射線的吸收，以及二次螢光造成的增強。影響元素 $i$ 的譜線 $\ell$ 實測強度的主要因素如下。
 
 $$I_\ell \;\propto\; C_i\,\Phi_0\,\sigma_{\text{ion},X,i}(E_0)\,\omega_{X,i}\,p_{\ell\mid X}\,\epsilon(E_\ell)\,A_\text{matrix}(E_0,E_\ell),$$
 

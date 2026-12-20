@@ -77,8 +77,8 @@ PEDは電子回折なので、線源は **電子線** を選びます。電子�
 - **球の断面 / ガウス関数** : 逆格子点の幾何モデル。PED では、**球の断面** を選ぶと回折強度に比例する面積の円を描きます。**ガウス関数** を選ぶと、$\sigma = R$ の 2 次元ガウス関数でスポットを描きます。
 - **不透明度** : スポットの不透明度（0〜100 %）。**球の断面** では 0 % で透明、100 % で不透明です。**ガウス関数** では、カラーが **Gray** のときだけ、濃淡に応じた不透明度にこの割合を掛けます。
 - **半径 (R)** : 逆格子点の半径。線形表示では、ガウス関数で描いたスポットの積分強度 $=$ 明るさの倍率 $\times I_\text{dyn}$ です。球の断面で描く場合は、円の半径が $R \times I_\text{dyn}^{1/2}$ となり、面積が動力学計算による相対強度に比例します。
-- **明るさ・カラー・ログスケール** : **ガウス関数** のときのみ表示。**明るさ** はガウス関数で描画するスポットの明るさを調整する設定、**カラー** は **Gray**（下の描画色を使用）/ **Cold-Warm** / **Spectrum** / **Fire**、**ログスケール** は強度の対数表示。<!-- 261105Cl コードから起こした修正。別担当がコードと再照合済み (誤りは訂正) (根拠: FormDiffractionSimulator.cs:DrawDiffractionSpots, comboBoxScaleColorScale_SelectedIndexChanged; FormDiffractionSimulator.Designer.cs:flowLayoutPanelGaussianOption, comboBoxScaleColorScale) -->
-- **描画色** : **カラー** が **Gray**（初期設定）のときに表示。**一般反射** / **禁制反射 (らせん or 映進)** / **禁制反射 (複合格子)** の色。
+- **明るさ・カラー・ログスケール** : **ガウス関数** のときのみ表示。**明るさ** はガウス関数で描画するスポットの明るさを調整する設定、**カラー** は **Gray**（下の描画色を使用）/ **Cold-warm** / **Spectrum** / **Fire**、**ログスケール** は強度の対数表示。<!-- 261105Cl コードから起こした修正。別担当がコードと再照合済み (誤りは訂正) (根拠: FormDiffractionSimulator.cs:DrawDiffractionSpots, comboBoxScaleColorScale_SelectedIndexChanged; FormDiffractionSimulator.Designer.cs:flowLayoutPanelGaussianOption, comboBoxScaleColorScale) -->
+- **描画色** : **カラー** が **Gray**（初期設定）のときに表示。**一般反射** / **禁制反射 (らせん軸・映進面)** / **禁制反射 (複合格子)** の色。
 - **結晶毎の指定色** : 結晶ごとに設定した色でスポットを描画します。
 
 ---

@@ -12,7 +12,7 @@ Condições da GUI: Fonte de ondas = Raios X / Nêutrons · Óptica = Feixe para
 
 ## Visão geral
 
-Os raios X têm um comprimento de onda maior que os elétrons (Cu Kα: 0.15406 nm = 1.5406 Å), de modo que a esfera de Ewald é mais fortemente curvada. Como resultado, menos pontos da rede recíproca satisfazem a condição de difração simultaneamente do que no caso dos elétrons. Como o poder de espalhamento atômico é pequeno e o espalhamento múltiplo é fraco, a teoria cinemática da difração fornece precisão suficiente para as intensidades (o cálculo dinâmico é suportado apenas para elétrons).
+Os raios X usados em difração (Cu Kα₁, 0,15406 nm = 1,5406 Å) costumam ter comprimentos de onda maiores que os dos elétrons em um microscópio eletrônico de transmissão típico. Por isso, a esfera de Ewald tem maior curvatura e, em geral, menos pontos da rede recíproca satisfazem simultaneamente a condição de difração. A teoria cinemática permite estimar as intensidades quando o espalhamento múltiplo é fraco. O ReciPro só oferece cálculos dinâmicos para elétrons.
 
 ---
 
@@ -71,22 +71,22 @@ Simula um padrão de Laue de retrorreflexão com raios X brancos (policromático
 
 ![Intensity](../../assets/cap-pt-auto/FormDiffractionSimulator.groupBoxSpotProperty.panelSimulationOptions.flowLayoutPanelIntensity.png)
 
-Seleciona o método usado para calcular as intensidades dos spots. Dois modos estão disponíveis para raios X.
+Selecione o método de cálculo das intensidades dos pontos. As descrições a seguir valem para difração de raios X com feixe paralelo ou com precessão. Em **Retro-Laue (raios X)**, as duas opções usam o quadrado do módulo do fator de estrutura e somam as intensidades dos harmônicos sobrepostos.
 
 ### Apenas erro de exc.
 
-A intensidade é determinada exclusivamente pela distância geométrica entre a esfera de Ewald e o ponto da rede recíproca (o erro de excitação $S_g$). Ela é máxima em $S_g = 0$ — exatamente sobre a esfera — e decai à medida que $\lvert S_g\rvert$ aumenta, chegando a zero assim que $\lvert S_g\rvert$ excede o **Raio do ponto** indicado para o ponto da rede recíproca. O fator de estrutura é ignorado.
+O tamanho ou o brilho do ponto depende da distância radial à esfera de Ewald no caso de feixe paralelo e da distância ao plano da zona de Laue de ordem zero no caso de precessão. Em **Esfera sólida**, os pontos são omitidos a distâncias maiores ou iguais ao **Raio do ponto**. Em **Gaussiana**, são omitidos a partir de três vezes o **Raio do ponto**. O fator de estrutura é ignorado.
 
 Somente neste modo aparecem as seguintes opções:
 
 - **Excluir todas as reflexões proibidas** / **Excluir reflexões proibidas por centragem de rede** (padrão: apenas centragem de rede) : ocultam os reflexos proibidos pelo grupo espacial. Os reflexos não ocultados são desenhados nas cores separadas definidas em **Cor do ponto** (proibidos por eixo helicoidal/plano de deslizamento e proibidos pela centragem de rede).
-- **Desenhar todos os pontos com o mesmo raio** : desenha todos os spots com o tamanho correspondente a $S_g = 0$, independentemente do erro de excitação.
+- **Desenhar todos os pontos com o mesmo raio** desenha cada ponto incluído com o tamanho e o brilho que teria na condição de difração. O limite de corte permanece o mesmo.
 
 ### Cinemático & erro exc.
 
-Além do erro de excitação, o fator de estrutura cinemático $\lvert F_{hkl} \rvert^2$ é incorporado à intensidade. As regras de extinção são estritamente obedecidas. Os fatores de Lorentz e de polarização não são incluídos (esta é uma simulação do padrão geométrico).
+Além do erro de excitação, o quadrado do módulo do fator de estrutura $\lvert F_{hkl} \rvert^2$ é incorporado à intensidade. Este cálculo cinemático respeita as ausências sistemáticas. Os fatores de Lorentz e de polarização não são incluídos (esta é uma simulação do padrão geométrico).
 
-- **Dispersão anômala (f', f'')** (apenas raios X, ativada por padrão) : adiciona ao fator de estrutura os termos de dispersão anômala f′, f″ na energia atual dos raios X (também aos anéis de Debye). Em uma estrutura não centrossimétrica que contém espalhadores anômalos quimicamente distintos, a lei de Friedel deixa então de valer e as intensidades de $hkl$ / $\bar h\bar k\bar l$ diferem (pares de Bijvoet); o efeito é mais forte perto de uma borda de absorção. Desativada para Retro-Laue. Consulte [Fator de estrutura](../appendix/a2-beam-interaction/structure-factor.md).
+- **Dispersão anômala (f', f'')** (só para raios X, ativada por padrão) acrescenta as correções de dispersão anômala f′ e f″ na energia atual dos raios X aos fatores de espalhamento atômico, inclusive aos usados nos anéis de Debye. Em um cristal não centrossimétrico, o espalhamento anômalo pode violar a lei de Friedel e produzir intensidades diferentes para $hkl$ e $\bar h\bar k\bar l$ (um par de Bijvoet). A diferença depende da estrutura, da reflexão e da energia dos raios X. A opção fica desativada em **Retro-Laue (raios X)**. Veja [Fator de estrutura](../appendix/a2-beam-interaction/structure-factor.md).
 
 > **Nota**: A **teoria dinâmica** está desabilitada para raios X (disponível somente quando a radiação de elétrons está selecionada).
 
@@ -98,8 +98,8 @@ Além do erro de excitação, o fator de estrutura cinemático $\lvert F_{hkl} \
 
 Controla como cada spot de difração é renderizado.
 
-- **Esfera sólida / Gaussiana** : modelo geométrico do ponto da rede recíproca. **Esfera sólida** desenha a seção transversal entre uma esfera e a esfera de Ewald; com **Cinemático & erro exc.**, o raio da esfera é $R \times I_\text{rel}^{1/3}$ (de modo que o *volume* da esfera é proporcional à intensidade relativa), e com **Apenas erro de exc.** é o próprio *R*. **Gaussiana** usa a seção transversal entre uma gaussiana 3D com σ = *R* e a esfera de Ewald (a integral da gaussiana 2D corresponde à intensidade de difração); spots com $\lvert S_g\rvert \ge 3R$ não são desenhados.
-- **Opacidade** : transparência do spot (0 = transparente, 1 = opaco).
+- **Esfera sólida / Gaussiana** : modelo geométrico do ponto da rede recíproca. A descrição a seguir vale para feixe paralelo. **Esfera sólida** desenha a seção transversal entre uma esfera e a esfera de Ewald; com **Cinemático & erro exc.**, o raio da esfera é $R \times I_\text{rel}^{1/3}$ (de modo que o *volume* da esfera é proporcional à intensidade relativa), e com **Apenas erro de exc.** é o próprio *R*. **Gaussiana** usa a seção transversal entre uma gaussiana 3D com σ = *R* e a esfera de Ewald e omite os pontos da rede recíproca cuja distância radial à esfera de Ewald é maior ou igual a $3R$.
+- **Opacidade** varia de 0 a 100 %. Para **Esfera sólida**, 0 % corresponde a um ponto transparente e 100 % a um ponto opaco. Para **Gaussiana**, o ajuste só modifica a opacidade dependente da intensidade na escala de cores **Gray**.
 - **Raio do ponto (R)** : raio do ponto da rede recíproca. O tamanho do spot renderizado é determinado pela combinação de **Aparência** e **Cálculo de intensidade**.
 - **Brilho** : ativo apenas no modo **Gaussiana**. Define a intensidade integrada da gaussiana renderizada.
 - **Escala de cores** (apenas Gaussiana) : **Gray**, **Cold-warm**, **Spectrum** ou **Fire**.
@@ -136,7 +136,7 @@ Insira a energia (meV) ou o comprimento de onda (Å ou nm, alternável; padrão 
 | Reflexões simultâneas | Poucas | Muitas |
 | Fator de espalhamento | Fator de espalhamento atômico $f(s)$ | Fator de espalhamento eletrônico $f_e(s)$ |
 | Efeitos dinâmicos | Geralmente pequenos | Grandes |
-| Regras de extinção | Estritamente obedecidas | Podem ser violadas pelo espalhamento múltiplo |
+| Regras de extinção | Respeitadas no cálculo cinemático. Em experimentos, a difração múltipla pode produzir reflexões proibidas. | Podem ser violadas pelo espalhamento múltiplo |
 
 ---
 

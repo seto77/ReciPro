@@ -40,7 +40,7 @@ Esta janela não possui combinações com teclas modificadoras; ela é operada p
 
 ![Tabela do banco de dados de cristais](../assets/cap-pt-auto/FormCrystalDatabase.crystalDatabaseControl.png)
 
-Exibe os cristais que correspondem aos critérios de pesquisa. Selecione um cristal para transferi-lo para a Informação do cristal da janela principal. Pressione **Adicionar** ou **Substituir** para adicioná-lo à Lista de cristais.
+A lista mostra os cristais que atendem aos critérios de busca. Selecione um cristal para ver seus dados em **Informação do cristal** na janela principal. Clique em **↑ Adicionar ↑** para incluí-lo no fim da **Lista de cristais** ou em **↑ Substituir ↑** para substituir a entrada selecionada.
 
 ---
 

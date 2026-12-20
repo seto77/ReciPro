@@ -123,7 +123,7 @@ for k in range(-2, 3):
 | `Dir.ReachableZoneAxes(maxIndex, tiltX, tiltY, tiltXDirection, tiltYPlus, limitX, limitY, maxResults)` | 在傾角限度內可到達、指數不超過 `maxIndex`（1–6）的晶帶軸，按由近到遠，以與 `HolderTilts` 相同的列傳回（預設 20 個） |
 | `Dir.StereonetPosition(i1, i2, i3, isPlane, centerU, centerV, centerW, schmidt)` | 目前晶體的面 (i1 i2 i3) 的極點（`isPlane` 為 True，預設）或方向 [i1 i2 i3] 在以方向 [`centerU` `centerV` `centerW`]（預設 [001]）為中心的極射赤面投影中的位置，以 `[x, y, 與中心的夾角, 方位角, 上半球]` 傳回。x、y 以投影外圓為單位圓（向右、向上為正），角度單位為度，方位角從右側逆時針計（中心處為 NaN），上半球為 1（觀察者一側）或 0（另一側，畫在鏡像位置）。預設 Wulff（等角），`schmidt` 為 True 時為 Schmidt（等面積）。朝上為 c 軸在圖面上的投影（中心沿 c 軸時為 b 軸），與主視窗的取向無關。與 MCP 工具 `stereonet` 的計算相同 |
 
-尤拉角在萬向節位置（θ = 0 或 180°）並不唯一：`Euler()` 之後的 `GetEuler()` 會重現相同的姿態，但不一定是相同的數值。要精確儲存與還原取向，請使用 `Dir.GetRotationMatrix()` / `Dir.SetRotationMatrix()`。完整約定見[旋轉幾何](../4-rotation-geometry.md)。
+尤拉角在萬向節位置（θ = 0 或 180°）並不唯一：`Euler()` 之後的 `GetEuler()` 會重現相同的姿態，但不一定是相同的數值。要精確儲存與還原取向，請使用 `Dir.GetRotationMatrix()` / `Dir.SetRotationMatrix()`。完整約定見[4. 旋轉幾何](../4-rotation-geometry.md)。
 
 ---
 
@@ -262,7 +262,7 @@ for i in range(d.SimulateCBED()):
 | `StructureViewer.Open()` | 開啟結構檢視器視窗 |
 | `StructureViewer.Close()` | 關閉結構檢視器視窗 |
 | `StructureViewer.SaveImage(filename)` | 將主檢視的算繪影像儲存為 PNG（像素尺寸取視窗的 **尺寸 (寬×高)** 方塊）。省略 `filename` 則開啟儲存對話方塊 |
-| `StructureViewer.Export3DModel(filename, maxSizeInMM, fixedScaleInMMperNm, includeAtoms, includeBonds, includePolyhedra, polyhedraAsEdges, polyEdgeDiaInMM, includeCellEdges, cellEdgeDiaInMM, thickenBondsToMM)` | 將顯示中的結構匯出用於 3D 列印（與 **檔案** 選單的 **Export 3D model (3MF/STL)** 相同）。格式由副檔名決定（`.stl` = 單色 / `.3mf` = 依元素著色）。僅 `filename` 為必要，其餘預設值與對話方塊相同（最長邊 80 mm、晶胞外框 ⌀2.4 mm、鍵增粗至 ⌀1.2 mm）。傳入 `fixedScaleInMMperNm` > 0 可以同一比例製作多個模型。`filename` 必須以 `.stl` 或 `.3mf` 結尾（不會開啟對話方塊）；傳回含三角形數與列印尺寸的資訊字串 |
+| `StructureViewer.Export3DModel(filename, maxSizeInMM, fixedScaleInMMperNm, includeAtoms, includeBonds, includePolyhedra, polyhedraAsEdges, polyEdgeDiaInMM, includeCellEdges, cellEdgeDiaInMM, thickenBondsToMM)` | 將目前顯示的結構匯出為 3D 模型，與 **檔案** 選單的 **Export 3D model (3MF/STL/GLB)...** 相同。副檔名決定格式（`.stl` 為單色，`.3mf` 依元素著色，`.glb` 供螢幕檢視）。GLB 保留目前的取向，忽略鍵的加粗設定。只有 `filename` 為必填項目，其餘預設值與對話方塊相同（最長邊 80 mm、晶胞外框 ⌀2.4 mm、鍵增粗至 ⌀1.2 mm）。傳入 `fixedScaleInMMperNm` > 0 可以同一比例製作多個模型。`filename` 必須以 `.stl`、`.3mf` 或 `.glb` 結尾（不會開啟對話方塊）；傳回含三角形數與輸出尺寸的資訊字串 |
 
 ```python
 ReciPro.StructureViewer.Export3DModel('D:/print/NaCl_60mm.stl', maxSizeInMM=60)
@@ -319,11 +319,11 @@ ReciPro.StructureViewer.Export3DModel('D:/print/NaCl_edges.stl', maxSizeInMM=60,
 | `STEM.AngularResolution` | 會聚束的角解析度 (mrad) |
 | `STEM.SliceThickness` | TDS 計算的切片厚度 (nm)；僅逐入射方向使用 |
 | `STEM.Method` | 計算方法：`"auto"`（預設；可用時為 `"shared_matrix"`，否則為 `"per_direction"`）、`"shared_matrix"`（共用矩陣）或 `"per_direction"`（逐入射方向）。參見[計算方法](../9-hrtem-stem-simulator/2-stem-simulation.md#calculation-methods)。請最先設定：當該方法無法使用 `TdsKernel` 與 `HolzBothSides` 的目前值時，會將其恢復為預設值（`"auto"` 時總是恢復） |
-| `STEM.HolzLayers` | 共用矩陣：在零階勞厄帶兩側各納入的高階勞厄帶的層數，0–3；−1（預設）為自動選擇 |
-| `STEM.ElasticLimit` | 共用矩陣：最大彈性散射角（mrad），從會聚半角到 523；0（預設）為自動選擇 |
+| `STEM.HolzLayers` | 共用矩陣在零階勞厄帶兩側各納入的高階勞厄帶層數，範圍為 0–8。設為 −1（預設）時自動選擇 |
+| `STEM.ElasticLimit` | 「共用矩陣」的彈性散射角上限（mrad），範圍從會聚半角到 523。設為 0（預設）時自動選擇，計算 EDX 分布圖時會提高上限 |
 | `STEM.HolzBothSides` | 僅逐入射方向使用。在繞射束基組中加入零層兩側的高階勞厄帶 (HOLZ)（true/false，預設 true）。候選束在 g → −g 下閉合並對每一對（g，−g）按兩束估計重要度之和排序，由此決定各勞厄層的束數，總數約為指定的數目。束數相同時，計算時間可能比單側基組更長。false 為單側基組（主要是厄瓦爾德球一側），在測試中，即使束數很多，TDS 強度也偏低百分之幾。不儲存 |
 | `STEM.TdsKernel` | TDS 計算的偵測器核：`"default"`（共用矩陣時為 `"momentum"`，逐入射方向時為 `"local"`）、`"momentum"`（僅共用矩陣；分別處理兩個相干波的動量）、`"local"`（局域近似；在窄明場偵測器中可能給出負的漫散射強度）或 `"midpoint"`（僅逐入射方向，實驗性；將偵測器環按每對束的平均動量平移）。不儲存 |
-| `STEM.Threads` | STEM 計算使用的執行緒數上限（0 = 全部邏輯處理器，預設 0）。正值限制平行計算，例如與其他繁重程式同時執行時；計算耗時變長，但像不變（在捨入誤差範圍內）。不儲存 |
+| `STEM.Threads` | STEM 計算的執行緒數上限。設為 0（預設）時，以可用的邏輯處理器數目為上限。若同時執行其他耗用大量資源的程式，可設為正值來限制平行運算。計算時間會增加，但影像不變（容許捨入誤差）。此設定不會儲存 |
 | `HRTEM.Mode_LinearImage()` | 使用線性成像（準同調）模型 |
 | `HRTEM.Mode_TCC()` | 使用 TCC（透射交叉係數）模型 |
 
@@ -351,9 +351,9 @@ ReciPro.StructureViewer.Export3DModel('D:/print/NaCl_edges.stl', maxSizeInMM=60,
 | `STEM.DisplayElastic()` | 僅顯示彈性分量 |
 | `STEM.DisplayTDS()` | 僅顯示 TDS（非彈性）分量 |
 | `STEM.EdxEnabled` | 取得/設定 STEM 計算是否同時計算 EDX 圖 |
-| `STEM.GetImageValues(thicknessIndex, defocusIndex)` | 以清單形式逐列（寬 × 高）傳回最近一次計算中目前顯示的 STEM 訊號（Both、Elastic、TDS 或所選 EDX 圖）的原始值（顯示正規化與模糊之前）。Both、Elastic、TDS 為到達偵測器的入射電子比例。`thicknessIndex` 與 `defocusIndex`（從 0 開始）依系列影像的順序；單張影像可省略 |
+| `STEM.GetImageValues(thicknessIndex, defocusIndex)` | 傳回上次計算中目前顯示的 STEM 訊號（兩者、彈性、TDS 或所選的 EDX 分布圖）在顯示正規化與模糊處理前的原始值。傳回值為一維 `double[]` 陣列，逐列排列，共寬 × 高個元素，第 0 列在最上方。「兩者」、「彈性」和 TDS 的數值表示入射電子中到達偵測器的比例。`thicknessIndex` 和 `defocusIndex` 依影像序列的順序從 0 起算，單張影像可省略 |
 | `STEM.BasisSummary()` | 傳回最近一次 STEM 計算（即 `STEM.GetImageValues` 讀取的像）所用繞射束基組的摘要：束數（及要求的束數）、晶帶軸及其與入射束的偏離角、各勞厄帶層 l 的束數及其面內範圍、中心落在偵測器環內的彈性束數、偵測器內最低的 HOLZ 環及其環帶在基組內的束數，以及所用選項。共用矩陣時：入射方向數、求解的矩陣的個數與維數、彈性散射角上限、所含的勞厄帶、第一階勞厄帶的環以及 TDS 的核 |
-| `HRTEM.GetImageValues(thicknessIndex, defocusIndex)` | 以列表形式按列（寬 × 高，第 0 列在上）傳回最近一次 HRTEM 影像的原始值，即顯示正規化與模糊之前、以入射束 = 1 的強度。`thicknessIndex` 與 `defocusIndex`（從 0 開始）依連續影像的順序；單張影像時省略。這是影像模擬器中最近一次完成計算的 HRTEM 影像；若最近一次計算不是 HRTEM 影像或未完成，則呼叫失敗 |
+| `HRTEM.GetImageValues(thicknessIndex, defocusIndex)` | 傳回最近一次計算的 HRTEM 影像在顯示正規化與模糊處理前的原始強度，以入射束強度為 1。傳回值為一維 `double[]` 陣列，逐列排列，共寬 × 高個元素，第 0 列在最上方。`thicknessIndex` 和 `defocusIndex` 依影像序列的順序從 0 起算，單張影像可省略。若影像模擬器最近一次計算的不是 HRTEM 影像，或計算尚未完成，呼叫就會失敗 |
 | `STEM.RunInfo()`, `HRTEM.RunInfo()` | 以英文文字傳回最後一次 STEM 或 HRTEM 計算的條件：晶體（附結構識別值）、電壓、要求的束數與實際束數（共用矩陣時為一個矩陣所含束數的最大值）、光學條件、厚度與散焦值、晶體取向、散射因子與吸收模型、求解方法，以及不同於預設值的模型設定。這些是該次計算所用的條件，而非目前的條件；如果最後一次計算是另一種類型或未完成，則呼叫會失敗。 |
 
 ### 儲存影像

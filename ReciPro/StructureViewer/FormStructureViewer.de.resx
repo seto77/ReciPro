@@ -66,7 +66,7 @@
     <value>Atominformation (alle Koordinaten in Å)</value>
   </data>
   <data name="label2.Text" xml:space="preserve">
-    <value>Bereich</value>
+    <value>Bereich (±)</value>
   </data>
   <data name="label4.Text" xml:space="preserve">
     <value>Bereich setzen auf</value>
@@ -499,7 +499,7 @@ wie folgt auf Basis der Elementarzelle definiert</value>
 wie folgt auf Basis von Kristallebenen definiert</value>
   </data>
   <data name="checkBoxUnitCell.ToolTip" xml:space="preserve">
-    <value>Die Kanten der Elementarzelle über der 3D-Struktur einblenden.</value>
+    <value>Blendet die Elementarzelle ein oder aus: Kanten, Flächen und Subzellen.</value>
   </data>
   <data name="radioButtonCellPlaneColorAll.ToolTip" xml:space="preserve">
     <value>Die Farbe für alle Zellebenen festlegen</value>
@@ -519,7 +519,7 @@ a-Achse (verwendet, wenn 'Jede Ebene' ausgewählt ist).</value>
   </data>
   <data name="colorControlCellPlaneA.ToolTip1" xml:space="preserve">
     <value>Farbe der Elementarzellenfläche senkrecht zur
-a-Achse (verwendet, wenn 'Each plane' ausgewählt ist).</value>
+a-Achse (verwendet, wenn 'Jede Ebene' ausgewählt ist).</value>
   </data>
   <data name="colorControlCellPlaneB.ToolTip" xml:space="preserve">
     <value>Farbe der Elementarzellenfläche senkrecht zur
@@ -527,7 +527,7 @@ b-Achse (verwendet, wenn 'Jede Ebene' ausgewählt ist).</value>
   </data>
   <data name="colorControlCellPlaneB.ToolTip1" xml:space="preserve">
     <value>Farbe der Elementarzellenfläche senkrecht zur
-b-Achse (verwendet, wenn 'Each plane' ausgewählt ist).</value>
+b-Achse (verwendet, wenn 'Jede Ebene' ausgewählt ist).</value>
   </data>
   <data name="colorControlCellPlaneC.ToolTip" xml:space="preserve">
     <value>Farbe der Elementarzellenfläche senkrecht zur
@@ -535,7 +535,7 @@ c-Achse (verwendet, wenn 'Jede Ebene' ausgewählt ist).</value>
   </data>
   <data name="colorControlCellPlaneC.ToolTip1" xml:space="preserve">
     <value>Farbe der Elementarzellenfläche senkrecht zur
-c-Achse (verwendet, wenn 'Each plane' ausgewählt ist).</value>
+c-Achse (verwendet, wenn 'Jede Ebene' ausgewählt ist).</value>
   </data>
   <data name="numericBoxCellPlaneAlpha.ToolTip" xml:space="preserve">
     <value>Deckkraft der Zellebenen (1: undurchsichtig, 0: transparent)</value>
@@ -561,7 +561,7 @@ a-Achse (verwendet, wenn 'Jede Kante' ausgewählt ist).</value>
   </data>
   <data name="colorControlCellEdgeA.ToolTip1" xml:space="preserve">
     <value>Farbe der Elementarzellenkanten entlang der
-a-Achse (verwendet, wenn 'Each edge' ausgewählt ist).</value>
+a-Achse (verwendet, wenn 'Jede Kante' ausgewählt ist).</value>
   </data>
   <data name="colorControlCellEdgeB.ToolTip" xml:space="preserve">
     <value>Farbe der Elementarzellenkanten entlang der
@@ -569,7 +569,7 @@ b-Achse (verwendet, wenn 'Jede Kante' ausgewählt ist).</value>
   </data>
   <data name="colorControlCellEdgeB.ToolTip1" xml:space="preserve">
     <value>Farbe der Elementarzellenkanten entlang der
-b-Achse (verwendet, wenn 'Each edge' ausgewählt ist).</value>
+b-Achse (verwendet, wenn 'Jede Kante' ausgewählt ist).</value>
   </data>
   <data name="colorControlCellEdgeC.ToolTip" xml:space="preserve">
     <value>Farbe der Elementarzellenkanten entlang der
@@ -577,7 +577,7 @@ c-Achse (verwendet, wenn 'Jede Kante' ausgewählt ist).</value>
   </data>
   <data name="colorControlCellEdgeC.ToolTip1" xml:space="preserve">
     <value>Farbe der Elementarzellenkanten entlang der
-c-Achse (verwendet, wenn 'Each edge' ausgewählt ist).</value>
+c-Achse (verwendet, wenn 'Jede Kante' ausgewählt ist).</value>
   </data>
   <data name="trackBarCellEdgeWidth.ToolTip" xml:space="preserve">
     <value>Linienbreite der Elementarzellenkanten, in Pixeln (1-5).</value>
@@ -819,17 +819,17 @@ Symbole, in Prozent (20-500%)</value>
   <data name="numericBoxSubCellA.ToolTip" xml:space="preserve">
     <value>Anzahl der Unterteilungen der Elementarzelle entlang
 der a-Achse (ganzzahlig, 1-10) für das Subzellen-
-Gitter, das bei aktiviertem 'Show subcell' erscheint.</value>
+Gitter, das bei aktiviertem 'Subzelle anzeigen' erscheint.</value>
   </data>
   <data name="numericBoxSubCellB.ToolTip" xml:space="preserve">
     <value>Anzahl der Unterteilungen der Elementarzelle entlang
 der b-Achse (ganzzahlig, 1-10) für das Subzellen-
-Gitter, das bei aktiviertem 'Show subcell' erscheint.</value>
+Gitter, das bei aktiviertem 'Subzelle anzeigen' erscheint.</value>
   </data>
   <data name="numericBoxSubCellC.ToolTip" xml:space="preserve">
     <value>Anzahl der Unterteilungen der Elementarzelle entlang
 der c-Achse (ganzzahlig, 1-10) für das Subzellen-
-Gitter, das bei aktiviertem 'Show subcell' erscheint.</value>
+Gitter, das bei aktiviertem 'Subzelle anzeigen' erscheint.</value>
   </data>
   <data name="toolStripButtonAtomLabels.ToolTipText" xml:space="preserve">
     <value>Blendet die Atom-Beschriftungen (Element-
@@ -853,7 +853,7 @@ verbreitetes Programm zur Visualisierung von Kristallstrukturen).</value>
 (Drehachsen, Spiegelebenen, Schraubenachsen usw.) ein/aus.</value>
   </data>
   <data name="toolStripButtonUnitCell.ToolTipText" xml:space="preserve">
-    <value>Blendet den Rahmen und die Flächen der Elementarzelle ein/aus.</value>
+    <value>Blendet die Elementarzelle ein oder aus: Kanten, Flächen und Subzellen.</value>
   </data>
   <data name="checkBoxShowSymmetryElements.ToolTip" xml:space="preserve">
     <value>Überlagert die Symmetrieelemente des Kristalls

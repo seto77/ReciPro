@@ -6968,8 +6968,9 @@ the cone more smoothly but take longer.</value>
   </data>
   <data name="numericBoxNumOfBlochWave.ToolTip" xml:space="preserve">
     <value>Number of diffracted beams (Bloch waves) included in
-the dynamical, multiple-scattering calculation. More
-waves generally improve accuracy but slow the computation.
+the dynamical, multiple-scattering calculation. Beams tied
+at the limit are all included, so slightly more may be used.
+More waves generally improve accuracy but slow the computation.
 Individual reflection intensities can rise or fall with the number.</value>
   </data>
   <data name="&gt;&gt;numericBoxNumOfBlochWave.Name" xml:space="preserve">

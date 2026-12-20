@@ -129,7 +129,7 @@
     <value>Rileva &amp;&amp; adatta spot</value>
   </data>
   <data name="toolStripMenuItem1.Text" xml:space="preserve">
-    <value>Clic destro / Doppio clic destro : Riduci lo zoom (×1/1.2)</value>
+    <value>Clic destro / Doppio clic destro : Riduci lo zoom (×1/1.2; un doppio clic conta due volte)</value>
   </data>
   <data name="numericBoxAcceptableError.HeaderText" xml:space="preserve">
     <value>Errore accettabile</value>
@@ -268,12 +268,14 @@ Con raggi X e neutroni vengono sempre ignorate
 (trattamento cinematico).</value>
   </data>
   <data name="numericBoxSemiangle.ToolTip" xml:space="preserve">
-    <value>Semi-intervallo angolare (il semi-angolo di convergenza,
-in mrad) entro cui vengono cercate le direzioni del fascio
-incidente durante l'affinamento di spessore/orientazione.</value>
+    <value>Raggio angolare nominale (mrad) entro cui si cercano
+le direzioni del fascio incidente durante l'affinamento
+dello spessore e dell'orientazione.</value>
   </data>
   <data name="buttonGlobalFit.ToolTip" xml:space="preserve">
-    <value>Esegue l'adattamento globale di tutte le posizioni degli spot (sperimentale)</value>
+    <value>Adatta un modello al fondo dell'intera immagine e ricalcola le
+intensità integrate degli spot (sperimentale). Occorre prima
+assegnare lo spot diretto.</value>
   </data>
   <data name="numericBoxNearestNeighbor.ToolTip1" xml:space="preserve">
     <value>Separazione minima (px) consentita tra gli
@@ -281,9 +283,9 @@ spot rilevati; i picchi più vicini di questo valore vengono
 uniti, così uno stesso spot non viene conteggiato due volte.</value>
   </data>
   <data name="numericBoxNearestNeighbor.ToolTip" xml:space="preserve">
-    <value>Separazione minima (px) consentita tra gli
-spot rilevati; i picchi più vicini di questo valore vengono
-uniti, così uno stesso spot non viene conteggiato due volte.</value>
+    <value>Distanza minima (px) tra gli spot rilevati. Per evitare
+duplicati, il rilevamento scarta i candidati a distanza
+minore o uguale a questa soglia.</value>
   </data>
   <data name="radioButtonMultiGrain.ToolTip" xml:space="preserve">
     <value>Cerca le orientazioni di più grani cristallini</value>
@@ -315,10 +317,10 @@ spot del fascio diretto, fai clic su 'Adatta' di una riga per eseguire
 l'adattamento del suo picco, oppure seleziona una riga per evidenziarla sul pattern</value>
   </data>
   <data name="numericBoxDiffractedWaves.ToolTip" xml:space="preserve">
-    <value>Numero massimo di fasci diffratti (onde di
-Bloch) inclusi nell'affinamento dinamico di
-spessore/direzione; più onde danno
-maggiore accuratezza ma calcolo più lento (1-2048).</value>
+    <value>Numero di fasci diffratti richiesto per
+l'affinamento dinamico dello spessore e della
+direzione (1–2048). Con più fasci il calcolo
+è più accurato ma richiede più tempo.</value>
   </data>
   <data name="numericBoxDiffractedWaves.ToolTip1" xml:space="preserve">
     <value>Numero massimo di fasci diffratti (onde di

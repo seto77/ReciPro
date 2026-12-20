@@ -24,10 +24,10 @@ ReciPro.exe /m <macro.mcr> [/o <result.txt>] [/x]
 | Option | Signification |
 |--------|---------|
 | `/m` | Exécute au démarrage le premier fichier `*.mcr` existant trouvé parmi les arguments. |
-| `/o <fichier>` | Mode *silencieux* : aucune boîte de dialogue n'est affichée ; la sortie `print()` de la macro et toute trace d'erreur sont écrites dans `<fichier>` (UTF-8). En cas d'échec, le code de sortie du processus vaut **1**. |
+| `/o <file>` | En mode *silencieux*, les boîtes de dialogue d'erreur de macro sont désactivées. La sortie de `print()` et les éventuelles traces d'erreur sont écrites dans `<file>` (UTF-8). En cas d'échec, le code de sortie du processus vaut **1**. |
 | `/x` | Ferme ReciPro à la fin de la macro (recommandé pour un usage par lots — le code de sortie n'est renvoyé à l'appelant qu'à la fin du processus). |
 
-Sans `/o`, les erreurs apparaissent sous forme de boîtes de dialogue ordinaires (utile pendant le développement de la macro). Avec `/o`, l'exécution est entièrement automatique : erreurs de syntaxe, erreurs d'exécution, fichier de macro introuvable et même échec d'écriture du fichier de résultat se terminent tous par le code de sortie 1.
+Sans `/o`, les erreurs s'affichent dans des boîtes de dialogue, ce qui est utile pendant la mise au point de la macro. Pour une exécution sans intervention avec `/o`, évitez les appels qui ouvrent une boîte de sélection de fichier ou de dossier. Une erreur de syntaxe ou d'exécution, un fichier de macro introuvable ou un échec d'écriture du fichier de résultats entraînent tous le code de sortie 1.
 
 ### Exemple : fichier batch
 
@@ -222,15 +222,15 @@ Les violations de protocole sont signalées de la même manière (`error` commen
 
 ### Remarques et limites
 
-- Le délai de 30 secondes s'applique **uniquement au transfert de la requête** — l'*exécution* de la macro peut durer indéfiniment ; la réponse arrive à la fin.
+- La lecture de la requête et l'écriture de la réponse disposent chacune d'un délai distinct de 30 secondes. Ce délai ne s'applique pas à l'exécution de la macro. La réponse est envoyée dès que l'exécution se termine.
 - Les caractères non ASCII de la réponse JSON sont échappés en `\uXXXX` (JSON standard) ; tout analyseur JSON les restitue.
 - Si ReciPro n'est pas lancé (ou si l'écouteur est désactivé), l'ouverture/la connexion du client échoue ou expire — démarrez d'abord ReciPro.
-- Comme tout s'exécute sur le thread de l'interface, les commandes sont mises en file et exécutées strictement une à une ; évitez d'envoyer une nouvelle commande pendant qu'une très longue est en cours depuis un autre script.
+- Le serveur accepte une seule connexion à la fois. Si un autre script exécute une commande longue, une nouvelle connexion peut échouer ou dépasser le délai d'attente. Attendez la fin de la commande ou réessayez de vous connecter.
 
 ---
 
 ## Voir aussi
 
 - [20. Macro](index.md)
-- [Fonctions intégrées](1-built-in-functions.md)
-- [Exemples de macros](2-examples.md)
+- [20.1. Fonctions intégrées](1-built-in-functions.md)
+- [20.2. Exemples de macros](2-examples.md)

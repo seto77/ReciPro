@@ -1185,7 +1185,7 @@ public partial class FormEBSD : FormBase
         {
             MonteCarloDistributionDepthMode.LastTransportEventDepth => Localization.Loc(
                 en: "Distribution of the depth (nm) of the last\nscattering event (elastic or inelastic) of the\ndetected backscattered electrons before they\nleft the sample. Follows \"Source depth (MC)\";\nthe same depth weights the master pattern.",
-                ja: "検出された後方散乱電子が試料を出る前の最後の散乱\n(弾性・非弾性を問わず) の深さ (nm) の分布です。\n「源の深さ (MC)」の選択に従い、マスターパターンの\n重み付けにも同じ深さを使います。",
+                ja: "検出された後方散乱電子が試料を出る前の最後の散乱\n(弾性・非弾性を問わず) の深さ (nm) の分布です。\n「散乱源の深さ (MC)」の選択に従い、マスターパターンの\n重み付けにも同じ深さを使います。",
                 de: "Verteilung der Tiefe (nm) des letzten Streuereignisses\n(elastisch oder inelastisch) der detektierten\nrückgestreuten Elektronen vor dem Austritt aus der\nProbe. Folgt „Quelltiefe (MC)“; mit derselben Tiefe\nwird das Master-Pattern gewichtet.",
                 fr: "Distribution de la profondeur (nm) de la dernière\ndiffusion (élastique ou inélastique) des électrons\nrétrodiffusés détectés avant leur sortie de\nl'échantillon. Suit « Profondeur de la source (MC) » ;\nla même profondeur pondère le master pattern.",
                 es: "Distribución de la profundidad (nm) de la última\ndispersión (elástica o inelástica) de los electrones\nretrodispersados detectados antes de salir de la\nmuestra. Sigue «Profundidad de la fuente (MC)»; la\nmisma profundidad pondera el patrón maestro.",
@@ -1197,7 +1197,7 @@ public partial class FormEBSD : FormBase
                 ko: "검출된 후방산란 전자가 시료를 빠져나가기 전\n마지막 산란(탄성·비탄성 불문)의 깊이(nm)\n분포입니다. '소스 깊이 (MC)' 선택을 따르며,\n마스터 패턴의 가중에도 같은 깊이를 사용합니다."),
             MonteCarloDistributionDepthMode.LastDecoherenceEventDepth => Localization.Loc(
                 en: "Distribution of the depth (nm) of the last\ndecoherence event (DW-weighted) of the detected\nbackscattered electrons (electrons without one:\nthe depth of their last scattering event).\nFollows \"Source depth (MC)\"; the same depth\nweights the master pattern.",
-                ja: "検出された後方散乱電子の最後のコヒーレンス破壊 (DW 重み)\nの深さ (nm) の分布です (コヒーレンス破壊が無い電子は\n最後の散乱の深さ)。「源の深さ (MC)」の選択に従い、\nマスターパターンの重み付けにも同じ深さを使います。",
+                ja: "検出された後方散乱電子の最後のコヒーレンス破壊 (DW 重み)\nの深さ (nm) の分布です (コヒーレンス破壊が無い電子は\n最後の散乱の深さ)。「散乱源の深さ (MC)」の選択に従い、\nマスターパターンの重み付けにも同じ深さを使います。",
                 de: "Verteilung der Tiefe (nm) des letzten Kohärenzverlusts\n(DW-gewichtet) der detektierten rückgestreuten\nElektronen (ohne einen solchen: Tiefe des letzten\nStreuereignisses). Folgt „Quelltiefe (MC)“; mit\nderselben Tiefe wird das Master-Pattern gewichtet.",
                 fr: "Distribution de la profondeur (nm) de la dernière\ndécohérence (pondérée DW) des électrons rétrodiffusés\ndétectés (sinon : profondeur de leur dernière\ndiffusion). Suit « Profondeur de la source (MC) » ;\nla même profondeur pondère le master pattern.",
                 es: "Distribución de la profundidad (nm) de la última\ndecoherencia (ponderada por DW) de los electrones\nretrodispersados detectados (si no hubo ninguna:\nprofundidad de su última dispersión). Sigue\n«Profundidad de la fuente (MC)»; la misma\nprofundidad pondera el patrón maestro.",
@@ -1209,7 +1209,7 @@ public partial class FormEBSD : FormBase
                 ko: "검출된 후방산란 전자의 마지막 결맞음 상실\n(DW 가중)의 깊이(nm) 분포입니다(결맞음 상실이\n없는 전자는 마지막 산란의 깊이). '소스 깊이 (MC)'\n선택을 따르며, 마스터 패턴의 가중에도 같은 깊이를\n사용합니다."),
             _ => Localization.Loc(
                 en: "Distribution of the depth (nm) at which the\ndetected backscattered electrons had their\nlast inelastic scattering event (electrons\nwithout one: the depth of their last\nscattering event). Follows \"Source depth (MC)\";\nthe same depth weights the master pattern.",
-                ja: "検出された後方散乱電子が最後に非弾性散乱を起こした深さ\n(nm) の分布です (非弾性散乱が無い電子は最後の散乱の深さ)。\n「源の深さ (MC)」の選択に従い、マスターパターンの\n重み付けにも同じ深さを使います。",
+                ja: "検出された後方散乱電子が最後に非弾性散乱を起こした深さ\n(nm) の分布です (非弾性散乱が無い電子は最後の散乱の深さ)。\n「散乱源の深さ (MC)」の選択に従い、マスターパターンの\n重み付けにも同じ深さを使います。",
                 de: "Verteilung der Tiefe (nm), in der die detektierten\nrückgestreuten Elektronen ihr letztes inelastisches\nStreuereignis hatten (ohne ein solches: Tiefe des\nletzten Streuereignisses). Folgt „Quelltiefe (MC)“;\nmit derselben Tiefe wird das Master-Pattern gewichtet.",
                 fr: "Distribution de la profondeur (nm) à laquelle les\nélectrons rétrodiffusés détectés ont subi leur\ndernière diffusion inélastique (sinon : profondeur\nde leur dernière diffusion). Suit « Profondeur de la\nsource (MC) » ; la même profondeur pondère le master\npattern.",
                 es: "Distribución de la profundidad (nm) a la que los\nelectrones retrodispersados detectados sufrieron\nsu último evento de dispersión inelástica (si no\nhubo ninguno: profundidad de su última dispersión).\nSigue «Profundidad de la fuente (MC)»; la misma\nprofundidad pondera el patrón maestro.",
@@ -3707,39 +3707,39 @@ public partial class FormEBSD : FormBase
                         + $"入力: エネルギー {eLow:g6} ～ {eHigh:g6} keV、深さ {dLow:g6} ～ {dHigh:g6} nm\n"
                         + $"MC の範囲と重なるように直すか、「{cb}」をオンにしてください。",
                     de: "Die von Hand eingegebenen Energie- und Tiefenbereiche liegen außerhalb der Monte-Carlo-Verteilung; das Master-Pattern wurde nicht erstellt.\n"
-                        + $"Monte Carlo: Energie {autoLow:g4} – {Voltage:g6} keV (95 % des Energieverlusts), Tiefe bis {T:g4} nm (99,9 % der Austrittsweglänge)\n"
+                        + $"Monte Carlo: Energie {autoLow:g4} – {Voltage:g6} keV (95. Perzentil des Energieverlusts), Tiefe bis {T:g4} nm (99,9. Perzentil der Austrittsweglänge)\n"
                         + $"Eingegeben: Energie {eLow:g6} – {eHigh:g6} keV, Tiefe {dLow:g6} – {dHigh:g6} nm\n"
                         + $"Wählen Sie Bereiche, die sich mit denen der Monte-Carlo-Rechnung überschneiden, oder aktivieren Sie „{cb}“.",
                     fr: "Les plages d'énergie et de profondeur saisies à la main sont hors de la distribution Monte-Carlo ; le master pattern n'a pas été créé.\n"
-                        + $"Monte-Carlo : énergie {autoLow:g4} – {Voltage:g6} keV (95 % de la perte d'énergie), profondeur jusqu'à {T:g4} nm (99,9 % de la longueur du trajet de sortie)\n"
+                        + $"Monte-Carlo : énergie {autoLow:g4} – {Voltage:g6} keV (95e centile de la perte d'énergie), profondeur jusqu'à {T:g4} nm (centile 99,9 de la longueur du trajet de sortie)\n"
                         + $"Saisi : énergie {eLow:g6} – {eHigh:g6} keV, profondeur {dLow:g6} – {dHigh:g6} nm\n"
                         + $"Choisissez des plages qui recouvrent celles du Monte-Carlo, ou cochez « {cb} ».",
                     es: "Los rangos de energía y profundidad introducidos a mano quedan fuera de la distribución de Monte Carlo; no se creó el patrón maestro.\n"
-                        + $"Monte Carlo: energía {autoLow:g4} – {Voltage:g6} keV (95 % de la pérdida de energía), profundidad hasta {T:g4} nm (99,9 % de la longitud de la trayectoria de salida)\n"
+                        + $"Monte Carlo: energía {autoLow:g4} – {Voltage:g6} keV (percentil 95 de la pérdida de energía), profundidad hasta {T:g4} nm (percentil 99,9 de la longitud de la trayectoria de salida)\n"
                         + $"Introducido: energía {eLow:g6} – {eHigh:g6} keV, profundidad {dLow:g6} – {dHigh:g6} nm\n"
                         + $"Elija rangos que se solapen con los de Monte Carlo o marque «{cb}».",
                     pt: "As faixas de energia e profundidade digitadas à mão estão fora da distribuição de Monte Carlo; o master pattern não foi criado.\n"
-                        + $"Monte Carlo: energia {autoLow:g4} – {Voltage:g6} keV (95 % da perda de energia), profundidade até {T:g4} nm (99,9 % do comprimento do percurso de saída)\n"
+                        + $"Monte Carlo: energia {autoLow:g4} – {Voltage:g6} keV (percentil 95 da perda de energia), profundidade até {T:g4} nm (percentil 99,9 do comprimento do percurso de saída)\n"
                         + $"Digitado: energia {eLow:g6} – {eHigh:g6} keV, profundidade {dLow:g6} – {dHigh:g6} nm\n"
                         + $"Escolha faixas que se sobreponham às de Monte Carlo ou marque \"{cb}\".",
                     it: "Gli intervalli di energia e profondità inseriti a mano sono fuori dalla distribuzione Monte Carlo; il master pattern non è stato creato.\n"
-                        + $"Monte Carlo: energia {autoLow:g4} – {Voltage:g6} keV (95 % della perdita di energia), profondità fino a {T:g4} nm (99,9 % della lunghezza del percorso di uscita)\n"
+                        + $"Monte Carlo: energia {autoLow:g4} – {Voltage:g6} keV (95º percentile della perdita di energia), profondità fino a {T:g4} nm (percentile 99,9 della lunghezza del percorso di uscita)\n"
                         + $"Inserito: energia {eLow:g6} – {eHigh:g6} keV, profondità {dLow:g6} – {dHigh:g6} nm\n"
                         + $"Scegliere intervalli che si sovrappongano a quelli Monte Carlo o selezionare \"{cb}\".",
                     ru: "Введённые вручную диапазоны энергии и глубины лежат вне распределения Монте-Карло; мастер-картина не создана.\n"
-                        + $"Монте-Карло: энергия {autoLow:g4} – {Voltage:g6} keV (95 % потерь энергии), глубина до {T:g4} nm (99,9 % длины пути выхода)\n"
+                        + $"Монте-Карло: энергия {autoLow:g4} – {Voltage:g6} keV (95-й процентиль потерь энергии), глубина до {T:g4} nm (99,9-й процентиль длины пути выхода)\n"
                         + $"Введено: энергия {eLow:g6} – {eHigh:g6} keV, глубина {dLow:g6} – {dHigh:g6} nm\n"
                         + $"Задайте диапазоны, пересекающиеся с диапазонами Монте-Карло, или включите «{cb}».",
                     zhHans: "手动输入的能量与深度范围位于 MC 分布之外，未构建主花样。\n"
-                        + $"MC：能量 {autoLow:g4} – {Voltage:g6} keV（能量损失的 95 %），深度至 {T:g4} nm（出射路径长度的 99.9 %）\n"
+                        + $"MC：能量 {autoLow:g4} – {Voltage:g6} keV（能量损失的第 95 百分位数），深度至 {T:g4} nm（出射路径长度的第 99.9 百分位数）\n"
                         + $"输入：能量 {eLow:g6} – {eHigh:g6} keV，深度 {dLow:g6} – {dHigh:g6} nm\n"
                         + $"请设置与 MC 范围重叠的范围，或勾选“{cb}”。",
                     zhHant: "手動輸入的能量與深度範圍位於 MC 分佈之外，未建立主圖樣。\n"
-                        + $"MC：能量 {autoLow:g4} – {Voltage:g6} keV（能量損失的 95 %），深度至 {T:g4} nm（出射路徑長度的 99.9 %）\n"
+                        + $"MC：能量 {autoLow:g4} – {Voltage:g6} keV（能量損失的第 95 百分位數），深度至 {T:g4} nm（出射路徑長度的第 99.9 百分位數）\n"
                         + $"輸入：能量 {eLow:g6} – {eHigh:g6} keV，深度 {dLow:g6} – {dHigh:g6} nm\n"
                         + $"請設定與 MC 範圍重疊的範圍，或勾選「{cb}」。",
                     ko: "직접 입력한 에너지·깊이 범위가 MC 분포 밖에 있어 마스터 패턴을 생성하지 않았습니다.\n"
-                        + $"MC: 에너지 {autoLow:g4} – {Voltage:g6} keV (에너지 손실의 95 %), 깊이 {T:g4} nm까지 (출사 경로 길이의 99.9 %)\n"
+                        + $"MC: 에너지 {autoLow:g4} – {Voltage:g6} keV (에너지 손실의 95번째 백분위수), 깊이 {T:g4} nm까지 (출사 경로 길이의 99.9번째 백분위수)\n"
                         + $"입력: 에너지 {eLow:g6} – {eHigh:g6} keV, 깊이 {dLow:g6} – {dHigh:g6} nm\n"
                         + $"MC 범위와 겹치도록 고치거나 '{cb}'을(를) 켜 주세요.");
                 buttonStop.Visible = false;

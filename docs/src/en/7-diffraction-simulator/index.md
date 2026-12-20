@@ -83,7 +83,7 @@ The auxiliary windows opened from here add a few more:
 | Drop a `.prm` file or an image — **Detector geometry** | Load detector geometry / overlay image |
 | Drop a `.txt` profile — **Dynamic compression** | Load position/time/pressure profiles (choose the time with the **Time** slider; drag the vertical lines in the graph to set front/back) |
 
-The application-wide <kbd>CTRL</kbd>+<kbd>SHIFT</kbd> shortcuts of the main window also work while this window is focused (see [main window](../0-main-window.md)).
+The crystal rotation shortcuts of the main window (<kbd>CTRL</kbd>+<kbd>SHIFT</kbd>) also work while this window is focused (see [main window](../0-main-window.md)).
 
 → See **[21. Keyboard & mouse shortcuts](../21-shortcuts.md)** for every window at a glance.
 
@@ -283,7 +283,7 @@ The schematic (top left) shows the vectors on the Ewald sphere and defines the q
 | Column | Meaning |
 |--------|---------|
 | **R** | evaluation function $R = \lvert\mathbf{g}\rvert\, Q_g^2$ (above; used for selecting / ordering reflections) |
-| **h, k, (i,) l** | Miller indices (*i* is the redundant hexagonal index, shown only for hexagonal crystals) |
+| **h, k, (i,) l** | Miller indices (*i* is the redundant fourth index, shown for crystals on hexagonal axes when Miller–Bravais indices are turned on) |
 | **d** | interplanar spacing (nm) |
 | **gX, gY, gZ** | components of the reciprocal-lattice vector *g* (1/nm) |
 | **\|g\|** | magnitude of *g* (1/nm) |
@@ -301,7 +301,7 @@ The schematic (top left) shows the vectors on the Ewald sphere and defines the q
 - **Unit of potential** : Switches the displayed potential between **Vg [eV]** (electron potential energy, eV) and **Ug [nm⁻²]** (the scaled quantity $U_g = (2 m_0/h^2)\, V_g$ that enters the Bloch-wave equations). The column headers change accordingly between *Vg / V'g* and *Ug / U'g*. Shown for electrons only. <!-- 261106Cl 作者の決定 C5 -->
 - Above the table, the accelerating voltage, wavelength ($\lambda = 1/k_\text{vac}$), relativistic mass ratio $m/m_0$, speed ratio $v/c$, lattice volume, sample thickness, and (in CBED mode) the convergence semi-angle α are shown. The thickness appears only for a **Dynamical** calculation (in CBED mode, the thickness of the CBED window) and the semi-angle only in CBED mode; otherwise they read "-".
 - **Note 1:** the unit of length is **nm**, not Å. **Note 2:** the unit of wavenumber is **1/nm**, not 2π/nm.
-- **Effective digit** : number of significant digits shown in the table (1–16, default 4). **Auto resize row width** : auto-fit column widths. **Copy to clipboard** : exports the table as text that can be pasted into a spreadsheet. **Save as CSV** : writes the same table (the visible columns) to a CSV file; the decimal separator is always a period, so the file stays valid in comma-decimal locales. **Copy to clipboard** and **Save as CSV** work even when the table has a single row. Both start with `# key: value` lines giving the conditions (source, accelerating voltage or energy, wavelength, thickness, convergence semi-angle in CBED, crystal, Euler angles, calculation mode), and the column headers carry units, e.g. `d (nm)`, `Sg (nm⁻¹)`, `Qg (nm⁻²)`. <!-- 261106Cl 作者の決定 C22 -->
+- **Effective digit** : number of significant digits shown in the table (1–16, default 4). **Auto-fit column widths** : adjusts the column widths to the contents. **Copy to clipboard** : exports the table as text that can be pasted into a spreadsheet. **Save as CSV** : writes the same table (the visible columns) to a CSV file; the decimal separator is always a period, so the file stays valid in comma-decimal locales. **Copy to clipboard** and **Save as CSV** work even when the table has a single row. Both start with `# key: value` lines giving the conditions (source, accelerating voltage or energy, wavelength, thickness, convergence semi-angle in CBED, crystal, Euler angles, calculation mode), and the column headers carry units, e.g. `d (nm)`, `Sg (nm⁻¹)`, `Qg (nm⁻²)`. <!-- 261106Cl 作者の決定 C22 -->
 
 ---
 
@@ -333,7 +333,7 @@ See also [Detector coordinate system](../appendix/a1-coordinate-system/2-diffrac
 ![Dynamic compression](../../assets/cap-en-auto/FormDiffractionSimulatorDynamicCompression.png)
 
 <!-- 261105Cl コードから起こした修正。別担当がコードと再照合済み (誤りは訂正) (根拠: FormDiffractionSimulatorDynamicCompression.cs:FormDiffractionSimulatorDynamicCompression_DragDrop, buttonPaste_Click, graphControl1_LinePositionChanged) -->
-A window for simulating diffraction from a shock-compressed (dynamic-compression) sample. Drop a tab-separated `.txt` file with three columns (depth in µm, time in ns, pressure in MBar) to load pressure profiles for each time; the horizontal axis of the graph is the depth (µm); the **Time** slider (ns) selects the profile shown in the graph. The two vertical lines in the graph (**Front** / **Back**) can be dragged to set the compression front and back. The window also holds the compression model (**2018 / 2019 model**), shock-wave speed **Us** and release-wave speed **Ur** (km/s), **EOS** (K0, K'0), **Shocked plane** / **Slip plane**, rotation distributions of the compressed and released areas, the mass absorption coefficient, the Ω stepping and **Save patterns** (`#.tif`), and runs with **Simulate**. A rotation width σ of 0 (or a division number of 0 for the rotation angle) is treated as a single orientation. Whether the run succeeds or fails, the crystal and its orientation are restored afterwards. <!-- 261105Cl 監査: FormDiffractionSimulatorDynamicCompression.cs execute / buttonSimulate_Click (fb26838, 4a21154, 8461e90) -->
+A window for simulating diffraction from a shock-compressed (dynamic-compression) sample. Drop a tab-separated `.txt` file with three columns (depth in µm, time in ns, pressure in MBar) to load pressure profiles for each time; the horizontal axis of the graph is the depth (µm); the **Time** slider (ns) selects the profile shown in the graph. The two vertical lines in the graph (**Front** / **Back**) can be dragged to set the compression front and back. The window also holds the compression model (**2018 model** or **2019 model**), shock-wave speed **Us** and release-wave speed **Ur** (km/s), **EOS** (K0, K'0), **Shocked plane** / **Slip plane**, rotation distributions of the compressed and released areas, the mass absorption coefficient, the Ω stepping and **Save patterns** (`#.tif`), and runs with **Simulate**. With a rotation width σ of 0 (or a division number of 0 for the rotation angle), only one rotation angle is calculated for each rotation axis. Whether the run succeeds or fails, the crystal and its orientation are restored afterwards. <!-- 261105Cl 監査: FormDiffractionSimulatorDynamicCompression.cs execute / buttonSimulate_Click (fb26838, 4a21154, 8461e90) -->
 
 ---
 

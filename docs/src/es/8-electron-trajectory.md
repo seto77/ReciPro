@@ -31,7 +31,7 @@ Los controles de la parte superior de la ventana configuran la ejecución:
 - **Simular trayectorias** : inicia la ejecución de Monte Carlo. La barra de estado de la parte inferior muestra por separado el tiempo empleado en el cálculo de trayectorias, en el dibujo de los gráficos y en la representación 3-D.
 - **Number of trajectories** (100–1 000 000, por defecto 100 000) : cuántos electrones incidentes se siguen. Más electrones reducen el ruido estadístico de todas las distribuciones descritas más abajo, a costa de un tiempo de ejecución que crece linealmente.
 - **Inclinación de la muestra** (°, de −90 a 0, por defecto 0) : inclinación de la superficie de la muestra alrededor del eje *X*. Déjela en 0 para incidencia normal; utilice **−70°** para reproducir la geometría del [simulador EBSD](12-ebsd-simulation.md), donde la gran inclinación aumenta el rendimiento de retrodispersión.
-- **Energía** (keV) / **Long. de onda** / **Unit** : el voltaje de aceleración del haz incidente y la longitud de onda del electrón asociada, con corrección relativista. La energía fija la energía cinética utilizada tanto por el modelo elástico (Mott del NIST) como por los inelásticos (poder de frenado / IMFP).
+- **Energía** (keV) / **Long. de onda** / **Unit** : energía cinética del electrón incidente y longitud de onda relativista correspondiente. Durante el seguimiento, los parámetros de dispersión elástica e inelástica se evalúan con la energía que tiene el electrón en cada momento.
 
 Cambiar **Inclinación de la muestra** o **Energía** después de una ejecución no cambia el resultado mostrado: hasta que se vuelva a pulsar **Simular trayectorias**, cada redibujado (vista 3-D, estereograma, histogramas) usa la inclinación y la energía con las que se calcularon las trayectorias. <!-- 261105Cl 監査: FormTrajectory.cs calcTilt/calcEnergy (9890ced0) -->
 
@@ -41,12 +41,12 @@ Los modelos de dispersión en sí no son seleccionables por el usuario: las secc
 
 ### Vista 3-D de trayectorias
 
-Las trayectorias de los electrones retrodispersados se dibujan en **rojo**, y las de los electrones absorbidos en la muestra, en **azul**; a lo largo de cada trayectoria el color se desvanece hacia blanco/transparente en 16 pasos a medida que el electrón pierde energía. La trayectoria tras el escape (véase más abajo) se dibuja como un breve segmento **naranja** cuya longitud es proporcional a la energía de escape. Los círculos guía concéntricos están rotulados en nm (o µm), y **+X**, **+Y**, **+Z (=beam)** marcan los ejes.
+Las trayectorias de los electrones retrodispersados se dibujan en **rojo**, y las de los electrones cuyo seguimiento termina dentro de la muestra con una energía de 2 keV o menos, en **azul**. A lo largo de cada trayectoria el color se desvanece hacia blanco/transparente en 16 pasos a medida que el electrón pierde energía. La trayectoria tras el escape (véase más abajo) se dibuja como un breve segmento **naranja** cuya longitud es proporcional a la energía de escape. Los círculos guía concéntricos están rotulados en nm (o µm), y **+X**, **+Y**, **+Z (=beam)** marcan los ejes.
 
 - **Desde el eje Z (=dirección del haz)** / **Desde el eje X (eje de rotación)** / **Normal a la superficie** : ajustan la vista a las direcciones estándar.
-- **Número de trayectorias a dibujar** (1–100 000, por defecto 500) : cuántas de las trayectorias calculadas se representan (dibujar las 100 000 sería ilegible y lento). Se toman las primeras en el orden de cálculo, omitiendo los electrones absorbidos cuando estos no se dibujan.
+- **Número de trayectorias a dibujar** (1–100 000, por defecto 500) : cuántas de las trayectorias calculadas se representan (dibujar las 100 000 sería ilegible y lento). Se toman las primeras en el orden de cálculo, contando solo los electrones retrodispersados si se ocultan las trayectorias que terminan dentro de la muestra.
 - **Dibujar ejes** / **Dibujar círculos guía** : las flechas de los ejes y la escala de distancias.
-- **Dibujar trayectorias absorbidas en la muestra** : incluye los electrones que nunca escapan.
+- **Dibujar trayectorias absorbidas en la muestra** : incluye las trayectorias cuyo seguimiento finaliza cuando la energía del electrón desciende a 2 keV o menos dentro de la muestra.
 - **Dibujar la trayectoria tras el escape** : sigue dibujando la trayectoria de un electrón retrodispersado después de que haya abandonado la superficie.
 
 ---
@@ -55,12 +55,12 @@ Las trayectorias de los electrones retrodispersados se dibujan en **rojo**, y la
 
 ![Estadísticas](../assets/cap-es-auto/FormTrajectory.panel2.groupBoxStatistics.png)
 
-Valores para la energía del haz actual. La sección eficaz y el poder de frenado llevan entre corchetes el nombre del modelo que los ha producido.
+La sección eficaz, el recorrido libre medio elástico y el poder de frenado corresponden a la energía incidente del último cálculo. El coeficiente de retrodispersión y la energía media de salida se obtienen a partir de las trayectorias. La sección eficaz y el poder de frenado llevan entre corchetes el nombre del modelo utilizado.
 
 - **Sección eficaz de dispersión (σ_E)** (nm²): sección eficaz elástica total por átomo.
 - **Recorrido libre medio elástico (λ)** (nm): distancia media entre eventos de dispersión elástica.
-- **Poder de frenado (dE/ds)** (eV/nm, negativo): energía perdida por unidad de longitud de trayectoria.
-- **Coeficiente de retrodispersión electrónica, η** (%): fracción de electrones incidentes que vuelven a salir por la superficie de entrada. Es la magnitud en la que se basa el contraste de las imágenes de BSE.
+- **Poder de frenado (dE/ds)** (eV/nm, negativo): variación con signo de la energía del electrón por unidad de longitud de trayectoria.
+- **Coeficiente de retrodispersión electrónica, η** (%): fracción de electrones incidentes que vuelven a salir por la superficie de entrada con una energía superior a 2 keV. Es la magnitud en la que se basa el contraste de las imágenes de BSE.
 - **Energía media de BSE** (keV): energía media de los electrones retrodispersados en el momento en que escapan. Se muestra como «-» cuando no se retrodispersa ningún electrón (los histogramas quedan entonces vacíos). <!-- 261105Cl 監査: FormTrajectory.cs DrawStatistics (count == 0) -->
 
 ---
@@ -71,9 +71,9 @@ Valores para la energía del haz actual. La sección eficaz y el poder de frenad
 
 Distribución angular de los electrones retrodispersados, dibujada sobre un estereograma cuyo centro es la dirección normal a la superficie.
 
-- **Frecuencia** / **Energía media** / **Desviación estándar de energía** : la magnitud representada en color: cuántos electrones salen en cada dirección, su energía media o la dispersión de esa energía.
+- **Frecuencia** / **Energía media** / **Desviación estándar de energía** : el color representa el número de electrones de cada intervalo de direcciones dividido por el área proyectada del intervalo, la energía media de esos electrones o la desviación estándar de su energía.
 - **Dibujar ejes** : superpone las direcciones +X / ±Y / ±Z.
-- **Min** / **Max**, **Resolution**, **Color** : los límites de la escala de color, el tamaño de clase angular del histograma y el mapa de color.
+- **Min** / **Max**, **Resolution**, **Color** : los límites de la escala de color, el número de subdivisiones radiales de la proyección y el mapa de color.
 
 ---
 
@@ -89,7 +89,7 @@ Histograma de la **energía que los electrones retrodispersados conservan todav�
 
 ### Distancia máxima de BSE paralela a la superficie
 
-Histograma de la distancia que cada electrón retrodispersado recorrió **lateralmente** (en paralelo a la superficie, nm) antes de escapar. Corresponde al tamaño lateral del volumen de interacción y, por tanto, al límite intrínseco de resolución espacial de una medida de BSE o EBSD.
+Histograma de la distancia **lateral** máxima (nm) que alcanza cada electrón retrodispersado respecto a su punto de entrada. Se mide proyectando la trayectoria sobre la superficie de la muestra. Esta distribución ayuda a evaluar la dispersión lateral de los electrones y su efecto en la resolución espacial de las imágenes de BSE y de la EBSD.
 
 ### Profundidad máxima de penetración de BSE
 

@@ -24,11 +24,15 @@ $$\gamma = \frac{m}{m_0} = 1 + \frac{e_0 E}{m_0 c^2}, \qquad \beta = \frac{v}{c}
 
 ## Potenziale cristallino per la diffusione elastica
 
-Il coefficiente di Fourier del potenziale cristallino per la diffusione elastica, sommato sugli atomi $k$ nelle posizioni $\mathbf r_k$, è
+Si adotta la convenzione di fase dell'appendice A2. Per la riga $\mathbf g$ e la colonna $\mathbf h$ le espressioni seguenti usano $\mathbf g-\mathbf h$. Il codice passa la differenza opposta $\mathbf h-\mathbf g$ e usa il segno positivo nell'esponente. Indicando con $o_k$ l'occupazione dell'atomo $k$ nella posizione $\mathbf r_k$, il coefficiente di Fourier del potenziale cristallino elastico è
 
-$$U_{\mathbf g}^{C} = \gamma\,\frac{1}{\pi\Omega}\sum_k f_k(\mathbf g)\,\exp\!\left[2\pi i\,\mathbf g\cdot\mathbf r_k\right]T_k(\mathbf g, M_k)$$
+$$U_{\mathbf g}^{C} = \gamma\,\frac{1}{\pi\Omega}\sum_k o_k f_k(\mathbf g)\,\exp\!\left[-2\pi i\,\mathbf g\cdot\mathbf r_k\right]T_k(\mathbf g, M_k)$$
 
-dove il **fattore di diffusione atomico** utilizza una parametrizzazione gaussiana $(a_i, b_i)$,
+dove il modello predefinito per il **fattore di diffusione atomico** degli atomi neutri è quello di Kirkland. Con $q_K=|\mathbf g|=2s$ e i coefficienti $a_i,b_i,c_i,d_i$ caratteristici dell'elemento, si ha
+
+$$f_k(\mathbf g)=\sum_{i=1}^{3}\left[\frac{a_i}{q_K^2+b_i}+c_i\exp(-d_i q_K^2)\right]$$
+
+I coefficienti di Kirkland richiedono $q_K$ in Å⁻¹ e forniscono $f_k$ in Å. Per il calcolo ReciPro converte le lunghezze in nm. L'approssimazione di Peng a cinque gaussiane (la parte finita nel caso degli ioni) è
 
 $$f_k(\mathbf g) = \sum_i a_i\exp\!\left[-b_i\,\frac{|\mathbf g|^2}{4}\right]$$
 
@@ -57,7 +61,7 @@ $$\begin{pmatrix} g_x\\ g_y\\ g_z\end{pmatrix} = \begin{pmatrix} a_x^{*} & b_x^{
 
 Il potenziale immaginario (di assorbimento) che tiene conto della diffusione termica diffusa (TDS) è
 
-$$U'_{g,h} = \gamma\,\frac{1}{\pi\Omega}\sum_k f'_k(\mathbf g,\mathbf h)\,\exp\!\left[2\pi i(\mathbf g-\mathbf h)\cdot\mathbf r_k\right]T_k(\mathbf g-\mathbf h, M_k)$$
+$$U'_{g,h} = \gamma\,\frac{1}{\pi\Omega}\sum_k o_k f'_k(\mathbf g,\mathbf h)\,\exp\!\left[-2\pi i(\mathbf g-\mathbf h)\cdot\mathbf r_k\right]T_k(\mathbf g-\mathbf h, M_k)$$
 
 con il **fattore di diffusione di assorbimento** — un integrale che convolve il fattore di diffusione elastico $f_e$ sulla sfera di Ewald:
 
@@ -79,7 +83,7 @@ Il fattore elastico $f_{e,k}$ nell'integrando proviene da due fonti. Per gli **a
     La parte oltre $s = 6$ Å⁻¹ contribuisce per l'1,5–4,7 % a $f'(0)$ (80–300 kV, $B = 0{,}3\text{–}1{,}0$ Å², Si/Fe/Au, $|\mathbf g|/2 \le 25$ nm⁻¹; 1,3–3,7 % a 20 kV). Cambiare il modello della coda modifica $f'$ solo dello 0,04–0,43 % di $f'(0)$. Usare Temari sotto 6 Å⁻¹ al posto dell'adattamento di Peng raccordato in modo liscio alla coda di Mott–Bethe tra 1,5 e 2,5 Å⁻¹ modifica $f'$ dello 0,06–0,27 % di $f'(0)$, e le osservabili simulate (CBED, STEM, HRTEM) al massimo dello 0,45 % (norma L2 relativa; Si, Au, quarzo, grafite e Fe₃O₄; 80–300 kV; $B = 0{,}3\text{–}1{,}0$ Å²; STEM e HRTEM a 10 e 20 nm, CBED a 20–100 nm). Le tabelle di Temari sono valori calcolati pubblicati senza un limite d'errore certificato (`certification_status = not_certified`).
 
 !!! note
-    Quando $f_e$ è una somma gaussiana pura, questo integrale ammette una soluzione in forma chiusa come doppia somma gaussiana, che le versioni precedenti di ReciPro usavano come fattore di diffusione di assorbimento. Non esiste forma chiusa per un $f_e$ con la coda ad alto $s$, quindi è stata sostituita dalla quadratura numerica, verificata riprodurre la forma chiusa quando la coda è disattivata.
+    Quando $f_e$ è una somma gaussiana pura, questo integrale ammette una soluzione in forma chiusa come doppia somma gaussiana, che le versioni precedenti di ReciPro usavano come fattore di diffusione di assorbimento. La precedente formula gaussiana non si applica alla funzione $f_e$ attuale con la sua coda ad alto $s$. ReciPro usa quindi una quadratura numerica, verificata per confronto con il risultato analitico per una somma di sole gaussiane.
 
 I coefficienti $U^{C}$ e $U'$ sono gli elementi della matrice di struttura $\mathbf A$ nell'[Appendice A3](index.md).
 
@@ -157,7 +161,7 @@ $$R_{\mathbf g}=|\mathbf g|\,Q_{\mathbf g}^{\,2}$$
 
 e i fasci con $R_{\mathbf g}$ minore vengono inclusi per primi. Ciò favorisce i fasci con vettori del reticolo reciproco corti che siano anche vicini alla sfera di Ewald.
 
-L'ordinamento si applica a un insieme limitato di candidati: al massimo circa $8N$ riflessioni che soddisfano un criterio di vicinanza alla sfera di Ewald, raccolte a partire dall'origine verso l'esterno. Gli $N$ fasci comprendono il fascio incidente, e i fasci equivalenti alla fine dell'elenco vengono presi insieme, quindi il loro numero può superare $N$. Aumentare $N$ alza il limite del numero di candidati ma non allenta il criterio di vicinanza, per cui il confronto tra diversi $N$ non mostra l'effetto di tale criterio. Descrivere lo stesso cristallo con un'altra cella (ad esempio una cella F come P1) cambia sia il criterio sia la ricerca, e può cambiare la base. STEM usa una regola diversa; vedere [9.2. Simulazione STEM](../../9-hrtem-stem-simulator/2-stem-simulation.md).
+L'ordinamento si applica a un insieme limitato di candidati: al massimo circa $8N$ riflessioni che soddisfano un criterio di vicinanza alla sfera di Ewald, raccolte a partire dall'origine verso l'esterno. Gli $N$ fasci comprendono il fascio incidente, e per impostazione predefinita i fasci con punteggi uguali entro una certa tolleranza alla soglia di selezione vengono inclusi insieme. Il numero effettivo può quindi superare $N$. Aumentare $N$ alza il limite del numero di candidati ma non allenta il criterio di vicinanza, per cui il confronto tra diversi $N$ non mostra l'effetto di tale criterio. Descrivere lo stesso cristallo con un'altra cella (ad esempio una cella F come P1) cambia sia il criterio sia la ricerca, e può cambiare la base. STEM usa una regola diversa; vedere [9.2. Simulazione STEM](../../9-hrtem-stem-simulator/2-stem-simulation.md).
 
 Nei calcoli pratici, è importante verificare quanto cambia l'intensità o l'immagine al crescere del numero richiesto di onde di Bloch. Condizioni di asse di zona intense e pattern CBED con dettaglio delle linee HOLZ possono richiedere diverse centinaia di fasci, mentre le condizioni fuori asse di zona possono convergere con un numero inferiore di fasci.
 
@@ -189,6 +193,6 @@ Per lo STEM, controllare questo insieme all'impostazione dell'angolo del rivelat
 ## Vedere anche
 
 - [Appendice A3. Diffrazione dinamica con il metodo delle onde di Bloch](index.md)
-- [7.2. SAED simulation](../../7-diffraction-simulator/1-saed-simulation.md)
-- [7.4. CBED simulation](../../7-diffraction-simulator/3-cbed-simulation.md)
+- [7.1. Simulazione SAED](../../7-diffraction-simulator/1-saed-simulation.md)
+- [7.3. Simulazione CBED](../../7-diffraction-simulator/3-cbed-simulation.md)
 - [7. Simulatore di diffrazione](../../7-diffraction-simulator/index.md)

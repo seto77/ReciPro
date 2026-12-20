@@ -509,7 +509,7 @@ public partial class FormImageSimulator : FormBase
                   zhHans: "该晶体没有可计算的特征 X 射线", zhHant: "該晶體沒有可計算的特徵 X 射線",
                   ko: "이 결정에서 계산할 수 있는 특성 X 선이 없습니다")
             : Loc(en: "{0} map(s): {1}", ja: "{0} 個のマップ: {1}", de: "{0} Karte(n): {1}", fr: "{0} carte(s) : {1}",
-                  es: "{0} mapa(s): {1}", pt: "{0} mapa(s): {1}", it: "{0} mappa/e: {1}", ru: "{0} карт: {1}",
+                  es: "{0} mapa(s): {1}", pt: "{0} mapa(s): {1}", it: "{0} mappa/e: {1}", ru: "Число карт: {0} ({1})",
                   zhHans: "{0} 张图: {1}", zhHant: "{0} 張圖: {1}", ko: "{0} 개 맵: {1}")
               .Replace("{0}", names.Length.ToString()).Replace("{1}", string.Join(", ", names));
 
@@ -561,6 +561,18 @@ public partial class FormImageSimulator : FormBase
         if (sender == checkBoxStemElasticLimitAuto || !checkBoxStemElasticLimitAuto.Checked) RenewStemMethodForecast();
     }
 
+    /// <summary>261220Cl 追加 (RenewStemMethodForecast から分けた): 今の条件で STEM をどの方法で計算するかの予測。条件の誤り (角度の刻みが収束角より大きいなど) は、例外にせずに error で返す (表示だけの予測なので、画面の操作は止めない)</summary>
+    private StemMethodForecast ForecastStem(out string error)
+    {
+        error = ""; var crystal = FormMain.Crystal;
+        try
+        {
+            return crystal.Bethe.ForecastStemMethod(StemOptions(), AccVol, crystal.RotationMatrix, STEM_ConvergenceAngle, ThicknessArray.Length * DefocusArray.Length, ImageSize.Width * ImageSize.Height,
+                thread: STEM_Thread, edxChannels: EdxEnabled ? AvailableEdxChannels.Length : 0, tdsKernel: STEM_TdsKernel, conventionalBasis: STEM_HolzBothSides != null); // 261220Cl 変更: 旧 edx: EdxEnabled
+        }
+        catch (Exception ex) { error = ex.Message.Split('\r', '\n')[0]; return null; }
+    }
+
     /// <summary>261219Cl 追加: 今の条件で STEM をどの方法で計算するかを、計算せずに調べて 1 行で出す (行列共有の方法が使えないときは理由も)。
     /// 使わない入力欄は隠す (作者の判断 12-19: 行列共有の方法では「回折波の数」を「弾性散乱角の上限」に入れ替える。TDS のスライス厚と HOLZ の層も同じ)</summary>
     private void RenewStemMethodForecast()
@@ -570,14 +582,8 @@ public partial class FormImageSimulator : FormBase
         if (comboBoxStemHolzLayers.SelectedIndex < 0) { comboBoxStemHolzLayers.SelectedIndex = 0; return; } // 同上 (自動)
         labelStemStaticLattice.Visible = crystal.Atoms.Length > 0 && crystal.IsStaticLattice; // 261220Cl 追加 (作者の決定 12-20): 有効な原子変位パラメータがない結晶では TDS が 0 になることを知らせる
         numericBoxStemElasticLimit.Minimum = Ceiling(numericBoxSTEM_ConvergenceAngle.Value * 10) / 10; // 上限は収束の円より内側にはできない
-        StemMethodForecast forecast = null;
-        if (ImageMode == ImageModes.STEM)
-            try
-            {
-                forecast = crystal.Bethe.ForecastStemMethod(StemOptions(), AccVol, crystal.RotationMatrix, STEM_ConvergenceAngle,
-                    ThicknessArray.Length * DefocusArray.Length, ImageSize.Width * ImageSize.Height, thread: STEM_Thread, edx: EdxEnabled, tdsKernel: STEM_TdsKernel, conventionalBasis: STEM_HolzBothSides != null);
-            }
-            catch (Exception ex) { labelStemForecast.Text = ex.Message.Split('\r', '\n')[0]; } // 角度の刻みが収束角より大きいなど。表示だけの予測なので、失敗しても画面の操作は止めない
+        string error = ""; var forecast = ImageMode == ImageModes.STEM ? ForecastStem(out error) : null; // 261220Cl 変更: 予測を ForecastStem へ移した (計算開始前の EDX の確認と共有)
+        if (error != "") labelStemForecast.Text = error;
         // 使う入力欄だけを出す。自動で入射方向別の方法になるときも、行列共有の方法の設定を変えれば使えるようになる理由 (次元・メモリ・HOLZ) なら、その設定を残す
         var stem = ImageMode == ImageModes.STEM;
         groupBoxDiffractedWaves.Visible = numericBoxSTEM_SliceThicknessForInelastic.Visible = !stem || STEM_Method != StemMethod.Coset && forecast?.Method != StemMethod.Coset;
@@ -591,7 +597,7 @@ public partial class FormImageSimulator : FormBase
             labelEdxProbeGrid.Text = Loc(en: "{0} incident directions, step {1} mrad", ja: "入射方向 {0} 個 (刻み {1} mrad)", de: "{0} Einfallsrichtungen, Schritt {1} mrad", fr: "{0} directions incidentes, pas {1} mrad",
                     es: "{0} direcciones incidentes, paso {1} mrad", pt: "{0} direções incidentes, passo {1} mrad", it: "{0} direzioni incidenti, passo {1} mrad", ru: "Направлений падения: {0}, шаг {1} мрад",
                     zhHans: "入射方向 {0} 个（步长 {1} mrad）", zhHant: "入射方向 {0} 個（步長 {1} mrad）", ko: "입사 방향 {0}개 (간격 {1} mrad)")
-                .Replace("{0}", forecast.IncidentCount.ToString("#,0", System.Globalization.CultureInfo.InvariantCulture)).Replace("{1}", $"{forecast.AngularStep * 1000:0.###}");
+                .Replace("{0}", forecast.IncidentCount.ToString("#,0")).Replace("{1}", $"{forecast.AngularStep * 1000:0.###}");
         }
         else RenewSquareGridLabel();
         if (forecast.Method == StemMethod.Coset && checkBoxStemElasticLimitAuto.Checked) numericBoxStemElasticLimit.Value = Round(forecast.ElasticMaxAngle * 1000, 1); // 自動で使う値
@@ -599,7 +605,7 @@ public partial class FormImageSimulator : FormBase
         var unavailable = STEM_Method == StemMethod.Coset && forecast.Method != StemMethod.Coset;
         labelStemForecast.ForeColor = unavailable ? Color.DarkOrange : SystemColors.ControlText;
         if (forecast.Method == StemMethod.Coset)
-            labelStemForecast.Text = Loc(en: "→ Shared matrix: up to {0} matrices, dimension about {1} (HOLZ layers: {2})", ja: "→ 行列共有: 行列 最大 {0} 個、次元 約 {1} (HOLZ の層 {2})",
+            labelStemForecast.Text = Loc(en: "→ Shared matrix: up to {0} matrices, dimension about {1} (HOLZ layers: {2})", ja: "→ 行列共有: 行列 最大 {0} 個、次元 約 {1} (HOLZ の最高次数 {2})",
                     de: "→ Gemeinsame Matrix: bis zu {0} Matrizen, Dimension etwa {1} (HOLZ-Schichten: {2})", fr: "→ Matrice commune : jusqu'à {0} matrices, dimension environ {1} (couches HOLZ : {2})",
                     es: "→ Matriz común: hasta {0} matrices, dimensión aproximada {1} (capas HOLZ: {2})", pt: "→ Matriz comum: até {0} matrizes, dimensão cerca de {1} (camadas HOLZ: {2})",
                     it: "→ Matrice comune: fino a {0} matrici, dimensione circa {1} (strati HOLZ: {2})", ru: "→ Общая матрица: матриц до {0}, размерность около {1} (слоёв HOLZ: {2})",
@@ -607,8 +613,8 @@ public partial class FormImageSimulator : FormBase
                 .Replace("{0}", forecast.Matrices.ToString()).Replace("{1}", forecast.Dimension.ToString()).Replace("{2}", forecast.HolzLayers.ToString())
                 + (STEM_DetectorOuterAngle <= forecast.ElasticMaxAngle ? "" : Environment.NewLine + (STEM_DetectorInnerAngle > forecast.ElasticMaxAngle // 検出器が弾性の上限の外まで広がるとき
                     ? Loc(en: "Detector beyond the elastic limit: thermal diffuse scattering only", ja: "検出範囲が弾性散乱角の上限より外にあるため、熱散漫散乱だけの像です", de: "Detektor jenseits der elastischen Grenze: nur thermisch diffuse Streuung",
-                        fr: "Détecteur au-delà de la limite élastique : diffusion diffuse thermique seule", es: "Detector más allá del límite elástico: solo dispersión difusa térmica", pt: "Detector além do limite elástico: apenas espalhamento difuso térmico",
-                        it: "Rivelatore oltre il limite elastico: solo diffusione diffusa termica", ru: "Детектор за пределом упругого рассеяния: только тепловое диффузное", zhHans: "探测器在弹性上限之外：像只含热漫散射", zhHant: "偵測器在彈性上限之外：像只含熱漫散射", ko: "검출기가 탄성 상한 바깥에 있어 열 확산 산란만의 상입니다")
+                        fr: "Détecteur au-delà de la limite élastique : diffusion thermique diffuse seule", es: "Detector más allá del límite elástico: solo dispersión difusa térmica", pt: "Detector além do limite elástico: apenas espalhamento difuso térmico",
+                        it: "Rivelatore oltre il limite elastico: solo diffusione termica diffusa", ru: "Детектор за пределом упругого рассеяния: только тепловое диффузное", zhHans: "探测器在弹性上限之外：像只含热漫散射", zhHant: "偵測器在彈性上限之外：像只含熱漫散射", ko: "검출기가 탄성 상한 바깥에 있어 열 확산 산란만의 상입니다")
                     : Loc(en: "Elastic scattering beyond {0} mrad is left out on this detector", ja: "{0} mrad より高角の弾性散乱は、この検出器の信号に含まれません", de: "Elastische Streuung jenseits von {0} mrad fehlt auf diesem Detektor",
                         fr: "La diffusion élastique au-delà de {0} mrad manque sur ce détecteur", es: "En este detector falta la dispersión elástica más allá de {0} mrad", pt: "Neste detector falta o espalhamento elástico além de {0} mrad",
                         it: "Su questo rivelatore manca la diffusione elastica oltre {0} mrad", ru: "Упругое рассеяние за {0} мрад на этом детекторе не учтено", zhHans: "探测器上 {0} mrad 以外的弹性散射未计入", zhHant: "偵測器上 {0} mrad 以外的彈性散射未計入", ko: "검출기의 {0} mrad 바깥 탄성 산란은 들어가지 않음")
@@ -630,7 +636,7 @@ public partial class FormImageSimulator : FormBase
                         de: "Strahl nicht entlang einer niedrig indizierten Zonenachse", fr: "faisceau non parallèle à un axe de zone de bas indices", es: "el haz no es paralelo a un eje de zona de índices bajos",
                         pt: "o feixe não é paralelo a um eixo de zona de índices baixos", it: "il fascio non è parallelo a un asse di zona a indici bassi", ru: "пучок не направлен вдоль оси зоны с малыми индексами",
                         zhHans: "入射束不平行于低指数晶带轴", zhHant: "入射束不平行於低指數晶帶軸", ko: "입사 빔이 저지수 정대축에 평행하지 않음"),
-                    StemCosetObstacle.HolzOffGrid => Loc(en: "HOLZ does not fit the direction grid (0 HOLZ layers can be used)", ja: "この晶帯軸では HOLZ を含めた計算に使えない (HOLZ の層 0 なら使える)",
+                    StemCosetObstacle.HolzOffGrid => Loc(en: "HOLZ does not fit the direction grid (0 HOLZ layers can be used)", ja: "この晶帯軸では HOLZ を含めた計算に使えない (HOLZ の最高次数 0 なら使える)",
                         de: "HOLZ passt nicht auf das Richtungsgitter (mit 0 HOLZ-Schichten möglich)", fr: "les HOLZ ne tombent pas sur la grille de directions (possible avec 0 couche HOLZ)",
                         es: "las HOLZ no coinciden con la malla de direcciones (posible con 0 capas HOLZ)", pt: "as HOLZ não coincidem com a malha de direções (possível com 0 camadas HOLZ)",
                         it: "le HOLZ non cadono sulla griglia delle direzioni (possibile con 0 strati HOLZ)", ru: "HOLZ не попадают на сетку направлений (возможно при 0 слоёв HOLZ)",
@@ -638,12 +644,6 @@ public partial class FormImageSimulator : FormBase
                     StemCosetObstacle.AnisotropicDisplacement => Loc(en: "anisotropic displacement parameters", ja: "異方性の原子変位パラメータ", de: "anisotrope Auslenkungsparameter",
                         fr: "paramètres de déplacement anisotropes", es: "parámetros de desplazamiento anisotrópicos", pt: "parâmetros de deslocamento anisotrópicos", it: "parametri di spostamento anisotropi",
                         ru: "анизотропные параметры смещения", zhHans: "各向异性原子位移参数", zhHant: "各向異性原子位移參數", ko: "비등방성 원자 변위 파라미터"),
-                    // StemCosetObstacle.Edx => "STEM-EDX", // 261220Cl 変更前 (作者の指摘: EDX だけが入射方向別になるように読めた)
-                    StemCosetObstacle.Edx => Loc(en: "the shared matrix does not support EDX maps, so the STEM image is also calculated per direction", ja: "EDX マップには行列共有を使えないため、同時に計算する STEM 像も入射方向別になります",
-                        de: "die gemeinsame Matrix unterstützt keine EDX-Karten; auch das STEM-Bild wird je Richtung berechnet", fr: "la matrice commune ne prend pas en charge les cartes EDX ; l'image STEM est aussi calculée par direction",
-                        es: "la matriz común no admite mapas EDX; la imagen STEM también se calcula por dirección", pt: "a matriz comum não suporta mapas EDX; a imagem STEM também é calculada por direção",
-                        it: "la matrice comune non supporta le mappe EDX; anche l'immagine STEM è calcolata per direzione", ru: "общая матрица не поддерживает карты EDX, поэтому STEM-изображение тоже рассчитывается по направлениям",
-                        zhHans: "共享矩阵不支持 EDX 图，因此同时计算的 STEM 像也逐入射方向计算", zhHant: "共用矩陣不支援 EDX 圖，因此同時計算的 STEM 像也逐入射方向計算", ko: "행렬 공유는 EDX 맵을 지원하지 않으므로 함께 계산하는 STEM 상도 입사 방향별로 계산합니다"),
                     StemCosetObstacle.TooManyBeams => Loc(en: "the matrices would be too large (large cell)", ja: "行列の次元が大きすぎる (単位胞が大きい)", de: "Matrizen zu groß (große Zelle)", fr: "matrices trop grandes (grande maille)",
                         es: "matrices demasiado grandes (celda grande)", pt: "matrizes grandes demais (célula grande)", it: "matrici troppo grandi (cella grande)", ru: "слишком большие матрицы (большая ячейка)",
                         zhHans: "矩阵维数过大（晶胞较大）", zhHant: "矩陣維數過大（晶胞較大）", ko: "행렬 차원이 너무 큼 (큰 단위포)"),
@@ -651,6 +651,11 @@ public partial class FormImageSimulator : FormBase
                         it: "memoria insufficiente", ru: "недостаточно памяти", zhHans: "内存不足", zhHant: "記憶體不足", ko: "메모리 부족"),
                     _ => forecast.Reason, // まれな理由は英語のまま
                 });
+        // 261220Cl 追加 (codex2 a50 D-2): 入射方向別の EDX は、回折波の数の不足が STEM 像より大きく出る (48 分割の表示は角度の細かさで、これとは別)
+        if (EdxEnabled && forecast.Method != StemMethod.Coset && !unavailable)
+            labelStemForecast.Text += Environment.NewLine + Loc(en: "EDX: check the convergence with more diffracted waves", ja: "EDX は、回折波の数を増やして収束を確かめてください", de: "EDX: Konvergenz mit mehr gebeugten Wellen prüfen",
+                fr: "EDX : vérifiez la convergence avec plus d'ondes diffractées", es: "EDX: compruebe la convergencia con más ondas difractadas", pt: "EDX: verifique a convergência com mais ondas difratadas",
+                it: "EDX: verificare la convergenza con più onde diffratte", ru: "EDX: проверьте сходимость, увеличив число дифрагированных волн", zhHans: "EDX：请增加衍射波数并确认收敛", zhHant: "EDX：請增加繞射波數並確認收斂", ko: "EDX: 회절파 수를 늘려 수렴을 확인하세요");
     }
 
     /// <summary>261219Cl 追加: 画面の条件から作る STEM の計算の方法の指定 (計算と予測で共通)</summary>
@@ -670,7 +675,7 @@ public partial class FormImageSimulator : FormBase
         var basis = displayedStemResult?.Basis;
         if (displayedStemResult?.Coset is { } coset) // 261219Cl 追加: 行列共有の方法の像
         {
-            labelStemBasis.Text = Loc(en: "Used: {0} matrices, dimension up to {1} (HOLZ layers: {2}, elastic to {3} mrad)", ja: "計算した行列 {0} 個、次元 最大 {1} (HOLZ の層 {2}、弾性 {3} mrad まで)",
+            labelStemBasis.Text = Loc(en: "Used: {0} matrices, dimension up to {1} (HOLZ layers: {2}, elastic to {3} mrad)", ja: "計算した行列 {0} 個、次元 最大 {1} (HOLZ の最高次数 {2}、弾性 {3} mrad まで)",
                     de: "Verwendet: {0} Matrizen, Dimension bis {1} (HOLZ-Schichten: {2}, elastisch bis {3} mrad)", fr: "Utilisé : {0} matrices, dimension jusqu'à {1} (couches HOLZ : {2}, élastique jusqu'à {3} mrad)",
                     es: "Usado: {0} matrices, dimensión hasta {1} (capas HOLZ: {2}, elástica hasta {3} mrad)", pt: "Usado: {0} matrizes, dimensão até {1} (camadas HOLZ: {2}, elástico até {3} mrad)",
                     it: "Usato: {0} matrici, dimensione fino a {1} (strati HOLZ: {2}, elastica fino a {3} mrad)", ru: "Использовано: матриц {0}, размерность до {1} (слоёв HOLZ: {2}, упругое до {3} мрад)",
@@ -690,10 +695,10 @@ public partial class FormImageSimulator : FormBase
                 en: "The basis used for the displayed STEM image (Shared matrix): the number of matrices solved, and their largest dimension, which is the number of beams in one matrix. Elastic scattering beyond the angle given here is not in the image; thermal diffuse scattering is included over the whole detector. An orange line means that a HOLZ ring that may be strong, because thermal vibrations are weak, is not, or only partly, in the basis; low-angle intensities of thick specimens may then be several percent too high. For details, point to the status bar or use the macro STEM.BasisSummary().",
                 ja: "表示中の STEM 像の計算条件です (行列共有)。計算した行列の個数と、その次元 (1 つの行列に含まれる回折波の数) の最大値を示します。「弾性」の角度より高角の弾性散乱は像に含まれません。熱散漫散乱は検出器の全範囲で計算しています。オレンジ色の行は、熱振動が弱いために強く現れる可能性のある HOLZ リングの全体または一部が、計算に含まれていないことを示します。この場合、厚い試料では低角の強度が数 % 大きめに計算されることがあります。詳しい内訳は、ステータスバーにマウスポインターを合わせるか、マクロの STEM.BasisSummary() で確認できます。",
                 de: "Die Basis des angezeigten STEM-Bildes (Gemeinsame Matrix): die Anzahl der gelösten Matrizen und ihre größte Dimension, also die Anzahl der Strahlen in einer Matrix. Elastische Streuung jenseits des angegebenen Winkels fehlt im Bild; thermisch diffuse Streuung ist über den ganzen Detektor enthalten. Eine orange Zeile bedeutet, dass ein HOLZ-Ring, der bei schwacher Wärmebewegung stark sein kann, ganz oder teilweise außerhalb der Basis liegt; die Intensitäten dicker Proben bei kleinen Winkeln können dann um einige Prozent zu hoch sein. Einzelheiten zeigt die Statusleiste beim Daraufzeigen oder das Makro STEM.BasisSummary().",
-                fr: "Base utilisée pour l'image STEM affichée (Matrice commune) : le nombre de matrices résolues et leur plus grande dimension, c'est-à-dire le nombre de faisceaux dans une matrice. La diffusion élastique au-delà de l'angle indiqué n'est pas dans l'image ; la diffusion diffuse thermique est incluse sur tout le détecteur. Une ligne orange signale qu'un anneau HOLZ, qui peut être intense quand l'agitation thermique est faible, se trouve en tout ou en partie hors de la base ; les intensités à bas angle des échantillons épais peuvent alors être surestimées de quelques pour cent. Pour le détail, survolez la barre d'état ou utilisez la macro STEM.BasisSummary().",
-                es: "Base usada para la imagen STEM mostrada (Matriz común): el número de matrices resueltas y su mayor dimensión, es decir, el número de haces en una matriz. La dispersión elástica más allá del ángulo indicado no está en la imagen; la dispersión difusa térmica se incluye en todo el detector. Una línea naranja indica que un anillo HOLZ, que puede ser intenso cuando la vibración térmica es débil, queda total o parcialmente fuera de la base; las intensidades a bajo ángulo de muestras gruesas pueden resultar entonces varios por ciento altas. Para más detalles, sitúe el puntero sobre la barra de estado o use la macro STEM.BasisSummary().",
+                fr: "Base utilisée pour l'image STEM affichée (Matrice commune) : le nombre de matrices résolues et leur plus grande dimension, c'est-à-dire le nombre de faisceaux dans une matrice. La diffusion élastique au-delà de l'angle indiqué n'est pas dans l'image ; la diffusion thermique diffuse est incluse sur tout le détecteur. Une ligne orange signale qu'un anneau HOLZ, qui peut être intense quand l'agitation thermique est faible, se trouve en tout ou en partie hors de la base ; les intensités à bas angle des échantillons épais peuvent alors être surestimées de quelques pour cent. Pour le détail, survolez la barre d'état ou utilisez la macro STEM.BasisSummary().",
+                es: "Base usada para la imagen STEM mostrada (Matriz común): el número de matrices resueltas y su mayor dimensión, es decir, el número de haces en una matriz. La dispersión elástica más allá del ángulo indicado no está en la imagen; la dispersión difusa térmica se incluye en todo el detector. Una línea naranja indica que un anillo HOLZ, que puede ser intenso cuando la vibración térmica es débil, queda total o parcialmente fuera de la base; en muestras gruesas, las intensidades a ángulos bajos pueden sobrestimarse entonces en un pequeño porcentaje. Para más detalles, sitúe el puntero sobre la barra de estado o use la macro STEM.BasisSummary().",
                 pt: "Base usada na imagem STEM exibida (Matriz comum): o número de matrizes resolvidas e a sua maior dimensão, isto é, o número de feixes numa matriz. O espalhamento elástico além do ângulo indicado não está na imagem; o espalhamento difuso térmico é incluído em todo o detector. Uma linha laranja indica que um anel HOLZ, que pode ser intenso quando a vibração térmica é fraca, está total ou parcialmente fora da base; as intensidades em baixo ângulo de amostras espessas podem então ficar alguns por cento altas. Para detalhes, aponte para a barra de status ou use a macro STEM.BasisSummary().",
-                it: "Base usata per l'immagine STEM visualizzata (Matrice comune): il numero di matrici risolte e la loro dimensione massima, cioè il numero di fasci in una matrice. La diffusione elastica oltre l'angolo indicato non è nell'immagine; la diffusione diffusa termica è inclusa su tutto il rivelatore. Una riga arancione segnala che un anello HOLZ, che può essere intenso quando la vibrazione termica è debole, è in tutto o in parte fuori dalla base; le intensità a basso angolo di campioni spessi possono allora risultare di qualche percento troppo alte. Per i dettagli puntare sulla barra di stato o usare la macro STEM.BasisSummary().",
+                it: "Base usata per l'immagine STEM visualizzata (Matrice comune): il numero di matrici risolte e la loro dimensione massima, cioè il numero di fasci in una matrice. La diffusione elastica oltre l'angolo indicato non è nell'immagine; la diffusione termica diffusa è inclusa su tutto il rivelatore. Una riga arancione segnala che un anello HOLZ, che può essere intenso quando la vibrazione termica è debole, è in tutto o in parte fuori dalla base; le intensità a basso angolo di campioni spessi possono allora risultare di qualche percento troppo alte. Per i dettagli puntare sulla barra di stato o usare la macro STEM.BasisSummary().",
                 ru: "Базис показанного STEM-изображения (Общая матрица): число решённых матриц и их наибольшая размерность, то есть число пучков в одной матрице. Упругое рассеяние за указанным углом в изображение не входит; тепловое диффузное рассеяние учтено по всему детектору. Оранжевая строка означает, что вне базиса полностью или частично лежит кольцо HOLZ, которое может быть сильным при слабых тепловых колебаниях; тогда малоугловые интенсивности толстых образцов могут быть завышены на несколько процентов. Подробности — при наведении на строку состояния или в макросе STEM.BasisSummary().",
                 zhHans: "计算当前显示的 STEM 像所用的基组（共享矩阵）：求解的矩阵个数及其最大维数（一个矩阵所含的束数）。超出所示角度的弹性散射不在像中；热漫散射在整个探测器范围内都已计入。橙色的行表示有一个 HOLZ 环全部或部分在基组之外，热振动较弱时该环可能很强，此时厚试样的低角强度可能偏高百分之几。详细内容可将鼠标移到状态栏查看，或用宏 STEM.BasisSummary() 读取。",
                 zhHant: "計算目前顯示的 STEM 像所用的基組（共用矩陣）：求解的矩陣個數及其最大維數（一個矩陣所含的束數）。超出所示角度的彈性散射不在像中；熱漫散射在整個偵測器範圍內都已計入。橙色的行表示有一個 HOLZ 環全部或部分在基組之外，熱振動較弱時該環可能很強，此時厚試樣的低角強度可能偏高百分之幾。詳細內容可將滑鼠移到狀態列查看，或用巨集 STEM.BasisSummary() 讀取。",
@@ -750,7 +755,7 @@ public partial class FormImageSimulator : FormBase
                 labelStemRingBeams.Text += Environment.NewLine + Loc(en: "HOLZ ring {0} mrad (l={1}): {2} of {3} band beams", ja: "HOLZ リング {0} mrad (l={1}): 対象 {3} 本中 {2} 本を計算",
                         de: "HOLZ-Ring {0} mrad (l={1}): {2} von {3} Bandstrahlen", fr: "Anneau HOLZ {0} mrad (l={1}) : {2} des {3} faisceaux de la bande",
                         es: "Anillo HOLZ {0} mrad (l={1}): {2} de {3} haces de la banda", pt: "Anel HOLZ {0} mrad (l={1}): {2} de {3} feixes da faixa",
-                        it: "Anello HOLZ {0} mrad (l={1}): {2} di {3} fasci della banda", ru: "Кольцо HOLZ {0} mrad (l={1}): {2} из {3} пучков полосы",
+                        it: "Anello HOLZ {0} mrad (l={1}): {2} di {3} fasci della banda", ru: "Кольцо HOLZ {0} мрад (l={1}): {2} из {3} пучков полосы",
                         zhHans: "HOLZ 环 {0} mrad（l={1}）: 环带 {3} 个束中的 {2} 个", zhHant: "HOLZ 環 {0} mrad（l={1}）: 環帶 {3} 個束中的 {2} 個",
                         ko: "HOLZ 고리 {0} mrad (l={1}): 띠의 빔 {3}개 중 {2}개")
                     .Replace("{0}", $"{holzRing.Angle * 1e3:f0}–{holzRing.AngleMax * 1e3:f0}").Replace("{1}", holzRing.L.ToString())
@@ -773,17 +778,17 @@ public partial class FormImageSimulator : FormBase
             // 261212Cl 変更 (S1.3): 括弧の例を 12-12 の既定の基底 (重要度の順) の測定に替えた (11 言語)。
             // 旧 (en): "the total ADF is 3.7–4.7 % low with almost none of the band and 0.3–0.5 % low with half" (ほかの言語も同じ数値)
             + Loc(
-            en: " The third line (on a zone axis) gives the lowest HOLZ ring whose beams can reach the detector, with its exit angles from the center to the edge of the probe cone, and how many beams of its band are in the basis; the band is the beams of that layer that some incident direction in the cone excites exactly. The second and third lines turn orange while less than half of the band is in: few beams of this ring are then in the basis, so check the result by raising the number of beams (Si [001], 200 kV, 25 mrad, 80–200 mrad: the image mean was 1.5 % off with 68 of 352 band beams and 1.0 % off with 128).",
-            ja: "3 行目は、晶帯軸入射のときに、検出器に届く最も低角の HOLZ リング (角度の範囲は、収束ビームの中心から端までに対応) と、そのリングに寄与する回折波のうち計算に含まれている本数です。リングに寄与する回折波とは、そのラウエ帯の回折波のうち、収束ビーム内のいずれかの入射方向でブラッグ条件を厳密に満たすものです。計算に含まれる本数が半分に満たないときは、2・3 行目をオレンジ色で示します。この場合は、回折波の数を増やして結果が変わらないか確かめてください (例: Si [001]、200 kV、25 mrad、80–200 mrad では、352 本のうち 68 本で像の平均の誤差 1.5 %、128 本で 1.0 %)。",
-            de: " Die dritte Zeile (auf einer Zonenachse) nennt den niedrigsten HOLZ-Ring, dessen Strahlen den Detektor erreichen können, mit seinen Austrittswinkeln von der Mitte bis zum Rand des Sondenkegels, und wie viele Strahlen seines Bandes in der Basis sind; das Band sind die Strahlen dieser Schicht, die eine Einfallsrichtung im Kegel exakt anregt. Solange weniger als die Hälfte des Bandes enthalten ist, sind die zweite und dritte Zeile orange: Dann sind nur wenige Strahlen dieses Rings in der Basis, also das Ergebnis mit mehr Strahlen prüfen (Si [001], 200 kV, 25 mrad, 80–200 mrad: der Bildmittelwert wich mit 68 von 352 Bandstrahlen um 1,5 % ab, mit 128 um 1,0 %).",
-            fr: " La troisième ligne (sur un axe de zone) indique le plus bas anneau HOLZ dont les faisceaux peuvent atteindre le détecteur, avec ses angles de sortie du centre au bord du cône de la sonde, et combien de faisceaux de sa bande sont dans la base ; la bande regroupe les faisceaux de cette couche qu'une direction d'incidence du cône excite exactement. Les deuxième et troisième lignes sont orange tant que moins de la moitié de la bande est incluse : peu de faisceaux de cet anneau sont alors dans la base, vérifiez donc le résultat en augmentant le nombre de faisceaux (Si [001], 200 kV, 25 mrad, 80–200 mrad : la moyenne de l'image s'écartait de 1,5 % avec 68 des 352 faisceaux de la bande et de 1,0 % avec 128).",
-            es: " La tercera línea (en un eje de zona) indica el anillo HOLZ más bajo cuyos haces pueden llegar al detector, con sus ángulos de salida desde el centro hasta el borde del cono de la sonda, y cuántos haces de su banda están en la base; la banda son los haces de esa capa que alguna dirección de incidencia del cono excita exactamente. La segunda y la tercera línea se muestran en naranja mientras haya menos de la mitad de la banda: entonces hay pocos haces de este anillo en la base, así que compruebe el resultado aumentando el número de haces (Si [001], 200 kV, 25 mrad, 80–200 mrad: la media de la imagen se desvió un 1,5 % con 68 de los 352 haces de la banda y un 1,0 % con 128).",
-            pt: " A terceira linha (num eixo de zona) indica o anel HOLZ mais baixo cujos feixes podem chegar ao detector, com os seus ângulos de saída do centro à borda do cone da sonda, e quantos feixes da sua faixa estão na base; a faixa são os feixes dessa camada que alguma direção de incidência do cone excita exatamente. A segunda e a terceira linhas ficam laranja enquanto menos da metade da faixa estiver incluída: há então poucos feixes deste anel na base, por isso verifique o resultado aumentando o número de feixes (Si [001], 200 kV, 25 mrad, 80–200 mrad: a média da imagem desviou 1,5 % com 68 dos 352 feixes da faixa e 1,0 % com 128).",
-            it: " La terza riga (su un asse di zona) indica l'anello HOLZ più basso i cui fasci possono raggiungere il rivelatore, con i suoi angoli di uscita dal centro al bordo del cono della sonda, e quanti fasci della sua banda sono nella base; la banda è l'insieme dei fasci di quello strato che una direzione di incidenza del cono eccita esattamente. La seconda e la terza riga sono arancioni finché meno di metà della banda è inclusa: allora pochi fasci di questo anello sono nella base, quindi verificare il risultato aumentando il numero di fasci (Si [001], 200 kV, 25 mrad, 80–200 mrad: la media dell'immagine si scostava dell'1,5 % con 68 dei 352 fasci della banda e dell'1,0 % con 128).",
-            ru: " Третья строка (на оси зоны) показывает самое низкое кольцо HOLZ, пучки которого могут попасть в детектор, с его углами выхода от центра до края конуса зонда, и сколько пучков его полосы входит в базис; полоса — это пучки этого слоя, которые точно возбуждает какое-либо направление падения в конусе. Пока в базис входит меньше половины полосы, вторая и третья строки оранжевые: тогда в базисе мало пучков этого кольца, и результат следует проверить, увеличив число пучков (Si [001], 200 kV, 25 mrad, 80–200 mrad: среднее по изображению отличалось на 1,5 % при 68 из 352 пучков полосы и на 1,0 % при 128).",
-            zhHans: "第三行（晶带轴入射时）给出其束能到达探测器的最低 HOLZ 环（出射角为探针会聚锥从中心到边缘的范围），以及该环带中有多少个束在基组内；环带是该层中被会聚锥内某个入射方向精确激发的束。基组所含的环带不足一半时，第二、三行显示为橙色：此时该环的束在基组中很少，请增加束数确认结果（Si [001]、200 kV、25 mrad、80–200 mrad：含环带 352 个束中的 68 个时像平均值的误差为 1.5 %，含 128 个时为 1.0 %）。",
-            zhHant: "第三行（晶帶軸入射時）給出其束能到達偵測器的最低 HOLZ 環（出射角為探針會聚錐從中心到邊緣的範圍），以及該環帶中有多少個束在基組內；環帶是該層中被會聚錐內某個入射方向精確激發的束。基組所含的環帶不足一半時，第二、三行顯示為橙色：此時該環的束在基組中很少，請增加束數確認結果（Si [001]、200 kV、25 mrad、80–200 mrad：含環帶 352 個束中的 68 個時像平均值的誤差為 1.5 %，含 128 個時為 1.0 %）。",
-            ko: " 셋째 줄(정대축 입사일 때)은 빔이 검출기에 닿을 수 있는 가장 낮은 HOLZ 고리(출구 각도는 프로브 수렴 원뿔의 중심부터 가장자리까지의 범위)와, 그 띠의 빔 중 기저에 들어 있는 수입니다. 띠는 그 층의 빔 가운데 원뿔 안의 어떤 입사 방향이 정확히 여기하는 빔입니다. 띠의 절반도 들어 있지 않으면 둘째·셋째 줄이 주황색으로 표시됩니다. 이때는 이 고리의 빔이 기저에 거의 없으므로 빔 수를 늘려 결과를 확인하십시오(Si [001], 200 kV, 25 mrad, 80–200 mrad: 띠의 빔 352개 중 68개에서 상 평균의 오차 1.5 %, 128개에서 1.0 %).");
+            en: " The third line (on a zone axis) gives the lowest HOLZ ring whose beams can reach the detector, with its exit angles from the center to the edge of the probe cone, and how many beams of its band are in the basis; the band is the beams of that layer whose elastic structure factor is not negligible and that some incident direction in the cone excites exactly. The second and third lines turn orange while less than half of the band is in: few beams of this ring are then in the basis, so check the result by raising the number of beams (Si [001], 200 kV, 25 mrad, 80–200 mrad: the image mean was 1.5 % off with 68 of 352 band beams and 1.0 % off with 128).",
+            ja: "3 行目は、晶帯軸入射のときに、検出器に届く最も低角の HOLZ リング (角度の範囲は、収束ビームの中心から端までに対応) と、そのリングに寄与する回折波のうち計算に含まれている本数です。リングに寄与する回折波とは、そのラウエ帯の回折波のうち、弾性散乱の構造因子が無視できず、収束ビーム内のいずれかの入射方向でブラッグ条件を厳密に満たすものです。計算に含まれる本数が半分に満たないときは、2・3 行目をオレンジ色で示します。この場合は、回折波の数を増やして結果が変わらないか確かめてください (例: Si [001]、200 kV、25 mrad、80–200 mrad では、352 本のうち 68 本で像の平均の誤差 1.5 %、128 本で 1.0 %)。",
+            de: " Die dritte Zeile (auf einer Zonenachse) nennt den niedrigsten HOLZ-Ring, dessen Strahlen den Detektor erreichen können, mit seinen Austrittswinkeln von der Mitte bis zum Rand des Sondenkegels, und wie viele Strahlen seines Bandes in der Basis sind; das Band sind die Strahlen dieser Schicht mit nicht vernachlässigbarem elastischem Strukturfaktor, die eine Einfallsrichtung im Kegel exakt anregt. Solange weniger als die Hälfte des Bandes enthalten ist, sind die zweite und dritte Zeile orange: Dann sind nur wenige Strahlen dieses Rings in der Basis, also das Ergebnis mit mehr Strahlen prüfen (Si [001], 200 kV, 25 mrad, 80–200 mrad: der Bildmittelwert wich mit 68 von 352 Bandstrahlen um 1,5 % ab, mit 128 um 1,0 %).",
+            fr: " La troisième ligne (sur un axe de zone) indique le plus bas anneau HOLZ dont les faisceaux peuvent atteindre le détecteur, avec ses angles de sortie du centre au bord du cône de la sonde, et combien de faisceaux de sa bande sont dans la base ; la bande regroupe les faisceaux de cette couche dont le facteur de structure élastique n'est pas négligeable et qu'une direction d'incidence du cône excite exactement. Les deuxième et troisième lignes sont orange tant que moins de la moitié de la bande est incluse : peu de faisceaux de cet anneau sont alors dans la base, vérifiez donc le résultat en augmentant le nombre de faisceaux (Si [001], 200 kV, 25 mrad, 80–200 mrad : la moyenne de l'image s'écartait de 1,5 % avec 68 des 352 faisceaux de la bande et de 1,0 % avec 128).",
+            es: " La tercera línea (en un eje de zona) indica el anillo HOLZ más bajo cuyos haces pueden llegar al detector, con sus ángulos de salida desde el centro hasta el borde del cono de la sonda, y cuántos haces de su banda están en la base; la banda son los haces de esa capa cuyo factor de estructura elástico no es despreciable y que alguna dirección de incidencia del cono excita exactamente. La segunda y la tercera línea se muestran en naranja mientras haya menos de la mitad de la banda: entonces hay pocos haces de este anillo en la base, así que compruebe el resultado aumentando el número de haces (Si [001], 200 kV, 25 mrad, 80–200 mrad: la media de la imagen se desvió un 1,5 % con 68 de los 352 haces de la banda y un 1,0 % con 128).",
+            pt: " A terceira linha (num eixo de zona) indica o anel HOLZ mais baixo cujos feixes podem chegar ao detector, com os seus ângulos de saída do centro à borda do cone da sonda, e quantos feixes da sua faixa estão na base; a faixa são os feixes dessa camada cujo fator de estrutura elástico não é desprezível e que alguma direção de incidência do cone excita exatamente. A segunda e a terceira linhas ficam laranja enquanto menos da metade da faixa estiver incluída: há então poucos feixes deste anel na base, por isso verifique o resultado aumentando o número de feixes (Si [001], 200 kV, 25 mrad, 80–200 mrad: a média da imagem desviou 1,5 % com 68 dos 352 feixes da faixa e 1,0 % com 128).",
+            it: " La terza riga (su un asse di zona) indica l'anello HOLZ più basso i cui fasci possono raggiungere il rivelatore, con i suoi angoli di uscita dal centro al bordo del cono della sonda, e quanti fasci della sua banda sono nella base; la banda è l'insieme dei fasci di quello strato il cui fattore di struttura elastico non è trascurabile e che una direzione di incidenza del cono eccita esattamente. La seconda e la terza riga sono arancioni finché meno di metà della banda è inclusa: allora pochi fasci di questo anello sono nella base, quindi verificare il risultato aumentando il numero di fasci (Si [001], 200 kV, 25 mrad, 80–200 mrad: la media dell'immagine si scostava dell'1,5 % con 68 dei 352 fasci della banda e dell'1,0 % con 128).",
+            ru: " Третья строка (на оси зоны) показывает самое низкое кольцо HOLZ, пучки которого могут попасть в детектор, с его углами выхода от центра до края конуса зонда, и сколько пучков его полосы входит в базис; полоса — это пучки этого слоя с непренебрежимо малым упругим структурным фактором, которые точно возбуждает какое-либо направление падения в конусе. Пока в базис входит меньше половины полосы, вторая и третья строки оранжевые: тогда в базисе мало пучков этого кольца, и результат следует проверить, увеличив число пучков (Si [001], 200 kV, 25 mrad, 80–200 mrad: среднее по изображению отличалось на 1,5 % при 68 из 352 пучков полосы и на 1,0 % при 128).",
+            zhHans: "第三行（晶带轴入射时）给出其束能到达探测器的最低 HOLZ 环（出射角为探针会聚锥从中心到边缘的范围），以及该环带中有多少个束在基组内；环带是该层中弹性结构因子不可忽略、且被会聚锥内某个入射方向精确激发的束。基组所含的环带不足一半时，第二、三行显示为橙色：此时该环的束在基组中很少，请增加束数确认结果（Si [001]、200 kV、25 mrad、80–200 mrad：含环带 352 个束中的 68 个时像平均值的误差为 1.5 %，含 128 个时为 1.0 %）。",
+            zhHant: "第三行（晶帶軸入射時）給出其束能到達偵測器的最低 HOLZ 環（出射角為探針會聚錐從中心到邊緣的範圍），以及該環帶中有多少個束在基組內；環帶是該層中彈性結構因子不可忽略、且被會聚錐內某個入射方向精確激發的束。基組所含的環帶不足一半時，第二、三行顯示為橙色：此時該環的束在基組中很少，請增加束數確認結果（Si [001]、200 kV、25 mrad、80–200 mrad：含環帶 352 個束中的 68 個時像平均值的誤差為 1.5 %，含 128 個時為 1.0 %）。",
+            ko: " 셋째 줄(정대축 입사일 때)은 빔이 검출기에 닿을 수 있는 가장 낮은 HOLZ 고리(출구 각도는 프로브 수렴 원뿔의 중심부터 가장자리까지의 범위)와, 그 띠의 빔 중 기저에 들어 있는 수입니다. 띠는 그 층에서 탄성 구조 인자가 무시할 수 없는 크기이고 원뿔 안의 어떤 입사 방향이 정확히 여기하는 빔입니다. 띠의 절반도 들어 있지 않으면 둘째·셋째 줄이 주황색으로 표시됩니다. 이때는 이 고리의 빔이 기저에 거의 없으므로 빔 수를 늘려 결과를 확인하십시오(Si [001], 200 kV, 25 mrad, 80–200 mrad: 띠의 빔 352개 중 68개에서 상 평균의 오차 1.5 %, 128개에서 1.0 %).");
         toolTip.SetToolTip(labelStemBasis, tip);
         toolTip.SetToolTip(labelStemRingBeams, tip);
     }
@@ -841,8 +846,8 @@ public partial class FormImageSimulator : FormBase
         if (NativeWrapper.Enabled && !BetheMethod.EigenEnabled)
         {
             notifyRun( // 261220Cl 変更: 旧 MessageBox.Show
-                Loc(en: "STEM-EDX requires the native library (Crystallography.Native), which is turned off in Options > \"Disable Crystallography.Native library\". STEM itself runs without it, but EDX maps cannot be computed.\r\nClear that option and restart ReciPro, or clear the checkbox to run without EDX.",
-                    ja: "STEM-EDX にはネイティブライブラリ (Crystallography.Native) が必要ですが、オプション >「Crystallography.Native.dll を無効化」で止められています。STEM 自体は動作しますが、EDX マップは計算できません。\r\nその項目のチェックを外して ReciPro を再起動するか、EDX なしで実行するにはチェックを外してください。",
+                Loc(en: "STEM-EDX requires the native library (Crystallography.Native), which is turned off in Options > \"Disable Crystallography.Native library (requires restart)\". STEM itself runs without it, but EDX maps cannot be computed.\r\nClear that option and restart ReciPro, or clear the checkbox to run without EDX.",
+                    ja: "STEM-EDX にはネイティブライブラリ (Crystallography.Native) が必要ですが、オプション >「Crystallography.Native.dll を無効化 (要再起動)」で止められています。STEM 自体は動作しますが、EDX マップは計算できません。\r\nその項目のチェックを外して ReciPro を再起動するか、EDX なしで実行するにはチェックを外してください。",
                     de: "STEM-EDX benötigt die native Bibliothek (Crystallography.Native), die unter Optionen > „Crystallography.Native-Bibliothek deaktivieren“ ausgeschaltet ist. STEM selbst funktioniert auch ohne sie, aber EDX-Karten können nicht berechnet werden.\r\nDeaktivieren Sie diese Option und starten Sie ReciPro neu, oder deaktivieren Sie das Kontrollkästchen, um ohne EDX zu rechnen.",
                     fr: "STEM-EDX nécessite la bibliothèque native (Crystallography.Native), qui est désactivée dans Options > « Désactiver la bibliothèque Crystallography.Native ». STEM fonctionne sans elle, mais les cartes EDX ne peuvent pas être calculées.\r\nDécochez cette option et redémarrez ReciPro, ou décochez la case pour calculer sans EDX.",
                     es: "STEM-EDX requiere la biblioteca nativa (Crystallography.Native), que está desactivada en Opciones > «Desactivar biblioteca Crystallography.Native». STEM funciona sin ella, pero los mapas EDX no se pueden calcular.\r\nDesmarque esa opción y reinicie ReciPro, o desmarque la casilla para calcular sin EDX.",
@@ -874,7 +879,10 @@ public partial class FormImageSimulator : FormBase
             return false;
         }
 
-        if (division < StemIonizationRequest.RecommendedProbeDivision)
+        // if (division < StemIonizationRequest.RecommendedProbeDivision) // 261220Cl 変更前
+        // 261220Cl 変更: 推奨の分割数は、入射方向の間を補間する入射方向別の方法だけのもの (行列共有の方法には補間による ±q の残差が無い)
+        // 261220Cl 変更 (codex2 a50 ⑧): 行列共有を指定して使えないときは、計算せずに理由を示すので、入射方向別の確認は出さない
+        if (division < StemIonizationRequest.RecommendedProbeDivision && STEM_Method != StemMethod.Coset && ForecastStem(out _)?.Method == StemMethod.Conventional)
         {
             //±q Hermitian 残差は div に対し O(h²) なので、粗いグリッドでは backend が §3.4 で hard fail する。
             //ユーザーの角度分解能を黙って書き換えず、続行するかだけ尋ねる (§5.9.1-3)
@@ -1678,6 +1686,7 @@ public partial class FormImageSimulator : FormBase
                 toolStripStatusLabel1.Text = $"Completed! Total elapsed time: {(s1 + s2 + s3 + s4 + s5) / 1000.0:f1} s"; // 260520Cl: typo fix (ellapsed → elapsed)
                 if (displayedStemResult?.NegativeNotes is { Length: > 0 }) // 261220Cl 追加 (codex2 a31 §1-1): 欄は右端で切れるので前のほうに。詳細はツールチップ
                     toolStripStatusLabel1.Text += "  Negative intensities were set to 0 (see the tooltip)";
+                if (displayedStemResult?.Coset is { EdxBasisReduced: true }) toolStripStatusLabel1.Text += "  EDX basis reduced (see the tooltip)"; // 261220Cl 追加 (codex2 a50 ②): メモリなどの都合で、EDX の基底を既定より狭めたとき
                 if (displayedStemResult?.Method != StemMethod.Coset) // 261219Cl 追加: 行列共有の方法は段が 1 つ
                     toolStripStatusLabel1.Text += $"  Stage 1: {s1 / 1000.0:f1} s  Stage 2: {s2 / 1000.0:f1} s  Stage 3: {s3 / 1000.0:f1} s  Stage 4: {s4 / 1000.0:f1} s";
                 if (s5 > 0) toolStripStatusLabel1.Text += $"  Stage 5 (EDX): {s5 / 1000.0:f1} s";//260801Cl 追加
@@ -2890,8 +2899,8 @@ public partial class FormImageSimulator : FormBase
         catch (Exception ex)
         {
             MessageBox.Show(
-                Loc(en: "This file could not be read as TEM parameters. Choose a file saved with \"Save TEM parameters\" ({0}).",
-                    ja: "このファイルは TEM パラメータとして読み込めませんでした。「TEMパラメータを保存」で保存したファイル ({0}) を選んでください。",
+                Loc(en: "This file could not be read as TEM parameters. Choose a file saved with \"Save TEM parameters...\" ({0}).",
+                    ja: "このファイルは TEM パラメータとして読み込めませんでした。「TEMパラメータを保存...」で保存したファイル ({0}) を選んでください。",
                     de: "Diese Datei konnte nicht als TEM-Parameter gelesen werden. Wählen Sie eine mit „TEM-Parameter speichern“ gespeicherte Datei ({0}).",
                     fr: "Impossible de lire ce fichier comme paramètres TEM. Choisissez un fichier enregistré avec « Enregistrer les paramètres TEM » ({0}).",
                     es: "No se pudo leer este archivo como parámetros TEM. Elija un archivo guardado con «Guardar parámetros TEM» ({0}).",

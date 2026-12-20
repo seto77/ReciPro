@@ -17,7 +17,7 @@ y, por lo tanto, es característica del elemento:
 - **Líneas K** — vacante en la capa $K$ rellenada desde $L$ ($K\alpha$) o $M$ ($K\beta$).
 - **Líneas L** — vacante en la capa $L$ rellenada desde $M$/$N$ ($L\alpha$, $L\beta$, …).
 
-El espectro consta de unas pocas líneas discretas (K$\alpha_1$, K$\alpha_2$, K$\beta_1$, L$\alpha_1$, …) en lugar de un continuo porque las propias energías de las capas están cuantizadas; las reglas de selección de dipolo eléctrico deciden después cuáles de esas transiciones son intensas (también existen líneas prohibidas, multipolares y satélite más débiles). Sus energías siguen la **ley de Moseley**; en la aproximación hidrogenoide apantallada,
+El espectro consta de unas pocas líneas discretas (K$\alpha_1$, K$\alpha_2$, K$\beta_1$, L$\alpha_1$, …) en lugar de un continuo porque las propias energías de las capas están cuantizadas. Las reglas de selección determinan qué transiciones están permitidas en la aproximación de dipolo eléctrico (también existen líneas prohibidas, multipolares y satélite más débiles). Sus energías siguen la **ley de Moseley**; en la aproximación hidrogenoide apantallada,
 
 $$E_{n_2\to n_1} \approx R_\infty hc\,(Z-\sigma)^2\left(\frac{1}{n_1^2} - \frac{1}{n_2^2}\right), \qquad \text{so}\qquad \sqrt{E} \propto (Z-\sigma),$$
 
@@ -67,7 +67,7 @@ Así pues, la vista previa sirve para la identificación de líneas y el razonam
 
 ## De la vista previa a la cuantificación
 
-Un análisis EDX/XRF real convierte las intensidades de las líneas en concentraciones mediante una **corrección de matriz (ZAF)** — para el número atómico ($Z$), la absorción ($A$) de los fotones emitidos en su salida de la muestra y la **fluorescencia** secundaria ($F$) excitada por otras líneas — combinada con la sección eficaz de excitación y la respuesta del detector mencionadas arriba. En su forma completa, la intensidad medida de la línea $\ell$ del elemento $i$ es
+El análisis cuantitativo por EDX y XRF requiere conocer las secciones eficaces de excitación y la respuesta del detector, y aplicar correcciones de matriz. En EDX con excitación por electrones, la **corrección ZAF** tiene en cuenta los efectos del número atómico ($Z$), la absorción ($A$) y la **fluorescencia** secundaria ($F$). En XRF, las correcciones de matriz consideran la absorción de los rayos X incidentes y emitidos y el aumento de intensidad por fluorescencia secundaria. Los principales factores que determinan la intensidad medida de la línea $\ell$ del elemento $i$ se expresan como
 
 $$I_\ell \;\propto\; C_i\,\Phi_0\,\sigma_{\text{ion},X,i}(E_0)\,\omega_{X,i}\,p_{\ell\mid X}\,\epsilon(E_\ell)\,A_\text{matrix}(E_0,E_\ell),$$
 

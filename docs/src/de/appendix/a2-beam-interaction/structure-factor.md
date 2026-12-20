@@ -86,11 +86,11 @@ Für eine Struktur mit reellen (nicht-resonanten) Streufaktoren zeigt das Konjug
 
 $$F_{-\mathbf g} = \sum_j f_j\, e^{+2\pi i\,\mathbf g\cdot\mathbf r_j} = \left(\sum_j f_j\, e^{-2\pi i\,\mathbf g\cdot\mathbf r_j}\right)^{*} = F_{\mathbf g}^{*}, \qquad\text{hence}\qquad \lvert F_{hkl}\rvert = \lvert F_{\bar h\bar k\bar l}\rvert \quad\text{(Friedel's law).}$$
 
-Die Beugung erscheint dann zentrosymmetrisch, selbst wenn der Kristall es nicht ist. **Anomale Dispersion kann dies aufbrechen.** Schreibt man den Strukturfaktor als einen normalen Teil (der sauber konjugiert) plus einen anomalen Teil, $F_{\mathbf g} = A_{\mathbf g} - i B_{\mathbf g}$ und $F_{-\mathbf g} = A_{\mathbf g}^{*} - i B_{\mathbf g}^{*}$ in ReciPros $f = f_0 + f' - i f''$ Konvention, so ist die **Bijvoet-Differenz**
+Die Beugung erscheint dann auch bei einem nichtzentrosymmetrischen Kristall zentrosymmetrisch. **Anomale Dispersion kann diese Symmetrie aufheben.** Bezeichnen $A_{\mathbf g}$ und $B_{\mathbf g}$ die Beiträge von $f_0+f'$ bzw. $f''$, so gelten nach der in ReciPro verwendeten Konvention $f = f_0 + f' - i f''$ die Beziehungen $F_{\mathbf g} = A_{\mathbf g} - i B_{\mathbf g}$ und $F_{-\mathbf g} = A_{\mathbf g}^{*} - i B_{\mathbf g}^{*}$. Damit ergibt sich die **Bijvoet-Differenz**
 
 $$\lvert F_{\mathbf g}\rvert^2 - \lvert F_{-\mathbf g}\rvert^2 = -4\,\operatorname{Im}\!\left(A_{\mathbf g}\, B_{\mathbf g}^{*}\right),$$
 
-nur dann von null verschieden, wenn der normale und der anomale Teil unterschiedliche Phasen haben — das heißt, wenn chemisch verschiedene anomale Streuer nicht-zentrosymmetrische Plätze einnehmen. (Die Differenz verschwindet für eine zentrosymmetrische Struktur, ein einzelnes Element oder jeden Fall, in dem jedes Atom denselben komplexen Faktor trägt.) Dies ist es, was die Bestimmung der absoluten Struktur (Händigkeit) eines nicht-zentrosymmetrischen Kristalls ermöglicht, und es ist der physikalische Grund, weshalb ReciPro einen von null verschiedenen `F_inv` und unterschiedliche $\lvert F\rvert$ für Friedel-Paare meldet, sobald eine Röntgenenergie nahe einer Kante gewählt wird.
+Sie ist genau dann ungleich null, wenn $A_{\mathbf g}$ und $B_{\mathbf g}$ beide ungleich null sind und ihre Phasendifferenz kein ganzzahliges Vielfaches von $\pi$ ist. Die Differenz verschwindet bei zentrosymmetrischen Strukturen oder wenn alle atomaren Streufaktoren reelle Vielfache derselben komplexen Zahl sind. Mit Bijvoet-Differenzen lässt sich die absolute Struktur eines nichtzentrosymmetrischen Kristalls bestimmen, auch wenn er achiral ist. Nahe einer Absorptionskante kann ReciPro für ein Friedel-Paar unterschiedliche Werte von $\lvert F\rvert$ liefern. Aus einem Wert von `F_inv` ungleich null allein folgt noch keine Bijvoet-Differenz.
 
 ---
 

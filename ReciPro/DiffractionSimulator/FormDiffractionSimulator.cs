@@ -2361,7 +2361,7 @@ public partial class FormDiffractionSimulator : FormBase
             //$" ({kikuchiBandCount}{Crystallography.Localization.Loc(en: " bands", ja: " バンド")}{(kikuchiUsedDefaultBiso ? ", B→0.5" : "")})"; // 261212Cl 変更前
             $" ({kikuchiBandCount}{Crystallography.Localization.Loc(en: " bands", ja: " バンド")}{(kikuchiUsedDefaultBiso ? ", B→0.5 Å²" : "")})"; // 261212Cl 変更 (Q3): 源と伝播の両方に 0.5 Å² を使う
         labelKikuchiNotice.Text = Crystallography.Localization.Loc(
-            en: "source-loss unbalanced", ja: "源と吸収が非整合") + bands;
+            en: "source-loss unbalanced", ja: "散乱源と吸収のモデルが異なる") + bands;
     }
 
     #endregion

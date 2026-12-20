@@ -132,7 +132,7 @@
     <value>Detectar &amp;&amp; ajustar spots</value>
   </data>
   <data name="toolStripMenuItem1.Text" xml:space="preserve">
-    <value>Clique direito / clique duplo direito : Reduzir o zoom (×1/1.2)</value>
+    <value>Clique direito / clique duplo direito : Reduzir o zoom (×1/1.2; um clique duplo conta duas vezes)</value>
   </data>
   <data name="numericBoxAcceptableError.HeaderText" xml:space="preserve">
     <value>Erro aceitável</value>
@@ -271,12 +271,13 @@ Com raios X e nêutrons, são sempre ignoradas
 (tratamento cinemático).</value>
   </data>
   <data name="numericBoxSemiangle.ToolTip" xml:space="preserve">
-    <value>Semi-amplitude angular (o semiângulo de convergência,
-em mrad) sobre a qual as direções do feixe incidente são
-procuradas durante o refinamento de espessura/orientação.</value>
+    <value>Raio angular nominal (mrad) da busca de direções do feixe
+incidente no refinamento da espessura e da orientação.</value>
   </data>
   <data name="buttonGlobalFit.ToolTip" xml:space="preserve">
-    <value>Realizar ajuste global de todas as posições dos spots (experimental)</value>
+    <value>Ajusta o fundo da imagem inteira e recalcula as intensidades
+integradas dos spots (experimental). É preciso indicar o spot do
+feixe direto.</value>
   </data>
   <data name="numericBoxNearestNeighbor.ToolTip1" xml:space="preserve">
     <value>Separação mínima (px) permitida entre
@@ -284,9 +285,10 @@ pontos detectados; picos mais próximos que isto são
 mesclados para que um único ponto não seja contado duas vezes.</value>
   </data>
   <data name="numericBoxNearestNeighbor.ToolTip" xml:space="preserve">
-    <value>Separação mínima (px) permitida entre
-spots detectados; picos mais próximos que isto são
-mesclados para que um único spot não seja contado duas vezes.</value>
+    <value>Distância mínima entre spots (px) para evitar duplicatas.
+Na detecção, são rejeitados os candidatos a uma distância
+menor ou igual ao limite. Após o ajuste, são removidas as
+duplicatas a uma distância menor que o limite.</value>
   </data>
   <data name="radioButtonMultiGrain.ToolTip" xml:space="preserve">
     <value>Procurar orientações de múltiplos grãos cristalinos</value>
@@ -315,10 +317,10 @@ spot do feixe direto, clique em 'Ajuste' de uma linha para ajustar seu
 pico, ou selecione uma linha para destacá-la no padrão</value>
   </data>
   <data name="numericBoxDiffractedWaves.ToolTip" xml:space="preserve">
-    <value>Número máximo de feixes difratados (ondas de
-Bloch) incluídos no refinamento dinâmico de
-espessura/direção; mais ondas dão maior precisão,
-mas cálculo mais lento (1-2048).</value>
+    <value>Número solicitado de feixes difratados no
+refinamento dinâmico da espessura e da direção
+(1–2048). Mais feixes aumentam a precisão e o
+tempo de cálculo.</value>
   </data>
   <data name="numericBoxDiffractedWaves.ToolTip1" xml:space="preserve">
     <value>Número máximo de feixes difratados (ondas de

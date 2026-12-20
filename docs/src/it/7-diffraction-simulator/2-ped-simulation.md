@@ -12,10 +12,10 @@ Condizioni GUI: **Sorgente d'onda = Elettroni, Ottica = Precessione (elettroni),
 
 ## Panoramica
 
-Nella PED il fascio elettronico viene fatto precessare lungo un cono attorno all'asse ottico, e i pattern di diffrazione ottenuti per ciascuna direzione del fascio sul cono di precessione vengono integrati. Rispetto alla SAED convenzionale, ciò offre i seguenti vantaggi:
+Nella PED il fascio elettronico descrive un cono di precessione intorno all'asse ottico. Per ogni riflessione si calcola la media delle intensità diffratte sulle direzioni del fascio lungo il cono. Rispetto alla SAED convenzionale si possono ottenere i seguenti vantaggi.
 
-- Gli effetti dinamici sono ridotti dalla media sulle direzioni del fascio, ma non eliminati: le intensità dipendono ancora dallo spessore e non sono intensità cinematiche
-- Le riflessioni delle zone di Laue di ordine superiore (HOLZ) si osservano più chiaramente
+- Gli effetti dinamici possono essere ridotti dalla media sulle direzioni del fascio, ma non eliminati. Le intensità dipendono ancora dallo spessore e non sono intensità cinematiche
+- Le riflessioni delle zone di Laue di ordine superiore (HOLZ) possono risultare più visibili
 - Le intensità sono spesso più adatte all'analisi strutturale di quelle SAED
 
 ---
@@ -24,7 +24,7 @@ Nella PED il fascio elettronico viene fatto precessare lungo un cono attorno all
 
 ![Sorgente d'onda](../../assets/cap-it-auto/FormDiffractionSimulator.groupBoxSpotProperty.panelSimulationOptions.flowLayoutPanelWaveLength.png)
 
-Poiché la PED è una diffrazione elettronica, selezionare **Elettroni** come **Sorgente d'onda**. Inserendo l'energia degli elettroni (keV) o la lunghezza d'onda (Å o nm, commutabile; predefinito Å) si calcola la lunghezza d'onda corretta relativisticamente.
+Poiché la PED è una diffrazione elettronica, selezionare **Elettroni** come **Sorgente d'onda**. Inserendo l'energia degli elettroni (keV) o la lunghezza d'onda (Å o nm, commutabile; predefinito Å) si ricava l'altra grandezza con la relazione relativistica fra energia e lunghezza d'onda.
 
 ---
 
@@ -53,13 +53,13 @@ Impostare la forma e il campionamento del cono di precessione (gruppo **Propriet
 
 ## Calcolo dell'intensità e impostazioni del metodo delle onde di Bloch
 
-Nel momento in cui si seleziona **Precessione (elettroni)**, **Calcolo intensità** viene fissato su **Teoria dinamica** (automatico). Per il fascio parallelo in ciascuna direzione di precessione, l'intensità di diffrazione viene calcolata con il metodo delle onde di Bloch (calcolo dinamico), e l'integrazione su tutte le direzioni fornisce il pattern PED.
+Nel momento in cui si seleziona **Precessione (elettroni)**, **Calcolo intensità** viene fissato su **Teoria dinamica** (automatico). Per il fascio parallelo in ciascuna direzione di precessione, l'intensità di diffrazione viene calcolata con il metodo delle onde di Bloch (calcolo dinamico). Il pattern PED si ottiene mediando, per ciascuna riflessione, le intensità calcolate a tutti i passi di precessione.
 
 ![Parametri delle onde di Bloch](../../assets/cap-it-auto/FormDiffractionSimulator.groupBoxSpotProperty.panelSimulationOptions.flowLayoutPanelBethe.png)
 
 | Parametro | Descrizione | Consigliato |
 |-----------|-------------|-------------|
-| **Numero di onde diffratte** | Numero di onde di Bloch incluse nel problema agli autovalori (8–1000, predefinito 240). Valori maggiori danno intensità più accurate ma il tempo di calcolo cresce come $O(N^3)$ | Partire dal valore predefinito e verificare aumentandolo |
+| **Onde diffratte** | Numero richiesto di fasci diffratti per ciascuna direzione di incidenza (8–1000, valore predefinito 240). In caso di parità alla soglia di selezione, il numero effettivo può essere maggiore. Il costo del calcolo degli autovalori cresce come $O(N^3)$ | Partire dal valore predefinito e verificare la convergenza aumentandolo |
 | **Spessore** | Spessore del campione usato nel calcolo dinamico (nm; 0.01–10000, predefinito 50) | — |
 
 Il costo computazionale è all'incirca "numero di passi × calcolo delle onde di Bloch per direzione". Per i dettagli del calcolo dinamico, vedere [Calcolo dinamico (metodo delle onde di Bloch)](../appendix/a3-bloch-wave/calculation.md).
@@ -72,9 +72,9 @@ Il costo computazionale è all'incirca "numero di passi × calcolo delle onde di
 
 Controlla il modo in cui viene disegnato ciascuno spot di diffrazione (gruppo **Aspetto**).
 
-- **Sfera piena / Gaussiana** : modello geometrico dei punti del reticolo reciproco. **Sfera piena** disegna la sezione tra una sfera di raggio $R$ e la sfera di Ewald, mentre **Gaussiana** disegna la sezione (una gaussiana 2D) tra una gaussiana 3D con $\sigma = R$ e la sfera di Ewald.
-- **Opacità** : trasparenza dello spot (0 = trasparente, 1 = opaco).
-- **Raggio riflesso (R)** : raggio dei punti del reticolo reciproco. Per le intensità dinamiche, l'integrale della gaussiana $=$ Luminosità $\times I_\text{dyn}$, e Sfera piena usa il raggio $R \times I_\text{dyn}^{1/2}$ (in modo che l'area sia proporzionale all'intensità dinamica).
+- **Sfera piena / Gaussiana**. In PED **Sfera piena** disegna un disco di area proporzionale all'intensità di diffrazione mediata sulle orientazioni. **Gaussiana** disegna una gaussiana bidimensionale con $\sigma = R$.
+- **Opacità** regola l'opacità degli spot da 0 a 100 %. Con **Sfera piena**, 0 % indica uno spot trasparente e 100 % uno opaco. Con **Gaussiana**, il cursore modifica l'opacità, che dipende dall'intensità, solo se la scala dei colori è **Gray**.
+- **Raggio riflesso (R)** : raggio dei punti del reticolo reciproco. Su una scala lineare delle intensità, l'integrale della gaussiana $=$ Luminosità $\times I_\text{dyn}$, e Sfera piena usa il raggio $R \times I_\text{dyn}^{1/2}$ (in modo che l'area sia proporzionale all'intensità dinamica).
 - **Luminosità**, **Scala colori**, **Scala log** : mostrati solo nella modalità **Gaussiana**. **Luminosità** scala l'intensità integrata della gaussiana disegnata; **Scala colori** è **Gray** (spot nei colori degli spot indicati sotto), **Cold-warm**, **Spectrum** o **Fire**; **Scala log** visualizza l'intensità in scala logaritmica.
 - **Colore riflesso** : mostrato finché la **Scala colori** è **Gray** (impostazione iniziale): **Spot generali** / **Spot estinti (vite/slitt.)** / **Spot estinti (centratura)**.
 - **Colore per cristallo** : disegna gli spot nel colore assegnato a ciascun cristallo.
@@ -86,8 +86,8 @@ Controlla il modo in cui viene disegnato ciascuno spot di diffrazione (gruppo **
 | Caratteristica | SAED | PED |
 |---------|------|-----|
 | Fascio | Parallelo, fisso | In precessione (scansione conica) |
-| Effetti dinamici | Grandi | Mediati, minori |
-| Riflessioni HOLZ | Deboli | Compaiono marcate |
+| Effetti dinamici | Possono essere rilevanti | La media sulle orientazioni può ridurli |
+| Riflessioni HOLZ | Possono essere difficili da osservare | Possono risultare più visibili |
 | Affidabilità dell'intensità | Può essere insufficiente per l'analisi strutturale | Spesso più adatta all'analisi strutturale di quella SAED |
 | Tempo di calcolo | Breve | Lungo |
 

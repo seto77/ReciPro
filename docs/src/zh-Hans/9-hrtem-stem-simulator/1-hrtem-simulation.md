@@ -10,7 +10,7 @@
 
 ## 概述
 
-透过样品的电子波在物镜像差的影响下成像，从而形成 HRTEM 像。ReciPro 用布洛赫波法（动力学计算）计算电子波在样品内部的传播，并通过相位衬度传递函数 (PCTF) 生成 HRTEM 像。
+透过样品的电子波在物镜像差的影响下成像，从而形成 HRTEM 像。ReciPro 用布洛赫波法（动力学计算）计算电子波在样品内部的传播，成像时可选用基于复透镜函数的准相干近似或传递交叉系数（TCC）法。
 
 ### 计算流程
 
@@ -27,7 +27,7 @@
 
 ![样品](../../assets/cap-zh-Hans-auto/FormImageSimulator.splitContainer1.flowLayoutPanelModeSelection.groupBoxSampleProperty.png)
 
-- **厚度** ：样品厚度 (nm)。HRTEM 像强烈依赖于厚度。在 **序列图像** 模式下，此值被忽略，改用下文所述的厚度列表。
+- **厚度** ：样品厚度 (nm)。HRTEM 像强烈依赖于厚度。在 **序列图像** 模式下，只有勾选 **厚度 (nm)** 时才改用厚度列表中的值。仅改变离焦量的序列仍使用此处的厚度。
 
 ---
 
@@ -60,7 +60,7 @@ $$\chi(u) = \pi\lambda\,\Delta f\,u^2 + \tfrac{\pi}{2}\,C_s\lambda^3 u^4 ,$$
 
 $$\Delta f_{\text{Scherzer}} = -\sqrt{\tfrac{4}{3}\,C_s \lambda}\quad\left(\approx -1.155\,\sqrt{C_s \lambda}\right)$$
 
-在此条件下，PCTF 在很宽的空间频率范围内为负，因此原子位置呈现为暗衬度。ReciPro 采用这一原始的谢尔策值（通过将像差相位 $\chi$ 的最小值设为 $-2\pi/3$ 推导得到），GUI 中显示的值也遵循此公式。注意，某些文献改用可进一步拓宽传递频带的*扩展谢尔策*值 $-1.2\sqrt{C_s\lambda}$。
+当球差为正且样品为弱相位物体时，在这一离焦量下，PCTF 在很宽的空间频率范围内为负，原子位置通常呈暗衬度。ReciPro 采用这一原始的谢尔策值（通过将像差相位 $\chi$ 的最小值设为 $-2\pi/3$ 推导得到），GUI 中显示的值也遵循此公式。注意，某些文献改用可进一步拓宽传递频带的*扩展谢尔策*值 $-1.2\sqrt{C_s\lambda}$。
 
 ---
 
@@ -86,7 +86,7 @@ $$E_\text{s}(u)=\exp\!\left[-\pi^2\beta^2u^2\left(\Delta f+C_s\lambda^2u^2\right
 
 ![物镜光阑 (HRTEM 选项)](../../assets/cap-zh-Hans-auto/FormImageSimulator.splitContainer1.groupBoxOpticalProperty.groupBoxHREMoption1.png)
 
-限制通过物镜光阑的衍射波。布洛赫波计算本身始终使用 **衍射波** 中设置的波数；光阑随后从这些束中选出参与成像的束（当 $|\mathbf{g}-\mathbf{c}| < 2\sin(\alpha_\text{obj}/2)/\lambda$ 时束通过，$\mathbf{c}$ 为光阑中心）。若通过的束少于两个，计算会停止并提示您放大光阑。
+限制通过物镜光阑的衍射波。布洛赫波计算以 **衍射波** 中的设置值为目标束数进行选束；光阑随后从这些束中选出参与成像的束（当 $|\mathbf{g}-\mathbf{c}| < 2\sin(\alpha_\text{obj}/2)/\lambda$ 时束通过，$\mathbf{c}$ 为光阑中心）。若通过的束少于两个，计算会停止并提示您放大光阑。
 
 - **大小** ：物镜光阑的半角 (mrad，默认 12)。值越小，被截去的高角度衍射波越多，高分辨细节越平滑。同时显示对应的倒易空间半径 $\sin\theta/\lambda$ (nm⁻¹)。
 - **偏移 X** / **Y** ：物镜光阑中心的偏移量 (mrad)。用于移动光阑的暗场成像；照明本身并不倾斜。
@@ -126,7 +126,7 @@ $$E_\text{s}(u)=\exp\!\left[-\pi^2\beta^2u^2\left(\Delta f+C_s\lambda^2u^2\right
 | **起始 / 步长 / 数量** | 起始值、步长和图像数量。这些值会展开到下方的列表框中，也可以直接编辑该列表 |
 | **水平方向：** | 同时扫描厚度和欠焦时，沿网格水平方向排列的量（**欠焦** 或 **厚度**） |
 
-同时扫描厚度和欠焦时，会生成行 × 列的图像矩阵。每个量的 **数量** 上限为 20。只扫描一个量且图像多于两幅时，该行会被折成接近正方形的网格。
+同时改变厚度和离焦量时，会生成行 × 列的图像矩阵。厚度和离焦量的 **数量** 输入框均可设至 21。只扫描一个量且图像多于两幅时，该行会被折成接近正方形的网格。
 
 ---
 
@@ -143,7 +143,7 @@ $$E_\text{s}(u)=\exp\!\left[-\pi^2\beta^2u^2\left(\Delta f+C_s\lambda^2u^2\right
 
 ![衍射波](../../assets/cap-zh-Hans-auto/FormImageSimulator.splitContainer1.groupBoxSimulation.panelModeOptions.panelImageProperties.groupBoxDiffractedWaves.png)
 
-- Bethe 法（动力学计算）中使用的布洛赫波指定数目，默认为 80。数量越大精度越高，但求解本征值问题需要 $O(N^3)$ 的时间。
+- Bethe 法（动力学计算）中使用的指定衍射束数，默认为 80。数量越大精度越高，但求解本征值问题需要 $O(N^3)$ 的时间。
 
 ---
 

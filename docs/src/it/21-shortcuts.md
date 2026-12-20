@@ -6,9 +6,9 @@ ReciPro associa molte funzioni a **combinazioni di tasti** e a **pulsanti del mo
 
 ---
 
-## Scorciatoie valide per l'intera applicazione
+## Avvio, rotazione del cristallo e cattura dell'interfaccia
 
-Queste vengono installate dalla [finestra principale](0-main-window.md) ma restano attive mentre le finestre Visualizzatore struttura, Stereogramma, Simulatore di diffrazione e Spot ID v1 hanno il fuoco.
+Le scorciatoie per ruotare il cristallo sono registrate dalla [finestra principale](0-main-window.md). Funzionano anche quando è attiva una delle finestre Visualizzatore struttura, Stereogramma, Simulatore di diffrazione o Spot ID v1.
 
 | Scorciatoia | Azione |
 |----------|--------|
@@ -48,7 +48,7 @@ Singole finestre possono disattivare lo spostamento o lo zoom (per esempio, nell
 
 ### Viste a figura di diffrazione { #pattern }
 
-Utilizzate dalla figura del [Simulatore di diffrazione](7-diffraction-simulator/index.md), dalla figura di Kikuchi di [EBSD](12-ebsd-simulation.md) e dallo [Stereogramma](6-stereonet.md) 2-D. La differenza fondamentale rispetto alle viste 3-D: **il trascinamento ruota il cristallo stesso**, non solo la camera, quindi ogni finestra collegata si aggiorna contemporaneamente.
+Utilizzate dalla figura del [Simulatore di diffrazione](7-diffraction-simulator/index.md), dalla figura di Kikuchi di [EBSD](12-ebsd-simulation.md) e dallo [Stereogramma](6-stereonet.md) 2-D. **Il trascinamento ruota il cristallo** e tutte le finestre collegate si aggiornano insieme. Anche il trascinamento con il pulsante sinistro nella vista 3D principale del Visualizzatore struttura cambia l'orientazione del cristallo.
 
 | Azione | Risultato |
 |--------|--------|
@@ -59,7 +59,7 @@ Utilizzate dalla figura del [Simulatore di diffrazione](7-diffraction-simulator/
 | Trascinamento destro di un riquadro | Ingrandisci la regione selezionata |
 | Trascinamento centrale | Spostamento |
 
-<!-- 261124Cl 作者の決定: ステレオネットと EBSD の菊池パターンにもホイールズームを付け、右クリックの縮小率を全表示で 1/1.2 に揃えた -->La figura del Simulatore di diffrazione, lo Stereogramma e la figura di Kikuchi di EBSD si ingrandiscono tutti anche con la rotellina del mouse (×2 / ×1/2, ricentrando sul cursore). Non esiste lo zoom con i tasti <kbd>+</kbd> / <kbd>-</kbd>.
+<!-- 261124Cl 作者の決定: ステレオネットと EBSD の菊池パターンにもホイールズームを付け、右クリックの縮小率を全表示で 1/1.2 に揃えた -->La figura del Simulatore di diffrazione, lo Stereogramma e la figura di Kikuchi di EBSD si ingrandiscono tutti anche con la rotellina del mouse (di norma ricentrando sul cursore). Nel Simulatore di diffrazione il centro resta fisso se è selezionato **Fissa**. Non esiste lo zoom con i tasti <kbd>+</kbd> / <kbd>-</kbd>.
 
 ### Viste immagine { #image }
 
@@ -77,7 +77,7 @@ Utilizzate dai pannelli dei risultati di [HRTEM/STEM](9-hrtem-stem-simulator/ind
 ## Riferimento per finestra
 
 ### 0. Finestra principale
-[Apri pagina →](0-main-window.md) · più le scorciatoie valide per l'intera applicazione qui sopra.
+[Apri pagina →](0-main-window.md) · vedi anche le scorciatoie per l'avvio, la rotazione del cristallo e la cattura dell'interfaccia riportate sopra.
 
 | Scorciatoia | Azione |
 |----------|--------|
@@ -110,7 +110,7 @@ Le Informazioni di simmetria non hanno combinazioni speciali di tasti/mouse. Nel
 | Scorciatoia | Azione |
 |----------|--------|
 | <kbd>CTRL</kbd>+<kbd>SHIFT</kbd>+<kbd>C</kbd> | Copia l'immagine renderizzata negli appunti |
-| Doppio clic sinistro su un atomo | Mostra coordinate, distanze dai vicini più prossimi e angoli di legame |
+| Doppio clic sinistro su un atomo | Mostra coordinate, distanze dagli atomi vicini e angoli di legame |
 | Trascinamento sinistro del gizmo degli assi cristallografici | Ruota il modello (nessun rotolamento nel piano) |
 | Trascinamento sinistro del gizmo della luce | Cambia la direzione dell'illuminazione |
 
@@ -165,7 +165,7 @@ Le Informazioni di simmetria non hanno combinazioni speciali di tasti/mouse. Nel
 | Clic sinistro su una riflessione | Seleziona la riflessione più vicina |
 | <kbd>CTRL</kbd> + Clic destro su una riflessione | Elimina la riflessione più vicina |
 | <kbd>CTRL</kbd> + tasti freccia | Sposta la riflessione selezionata di un pixel sullo schermo |
-| Tenere premuto <kbd>SHIFT</kbd> e fare clic sinistro su tre riflessioni in sequenza | Misura l'angolo sull'immagine (estremo → vertice → estremo); <kbd>ESC</kbd> lo cancella |
+| Tenere premuto <kbd>SHIFT</kbd> e fare clic sinistro su tre riflessioni in sequenza | Misura l'angolo sull'immagine (estremo → vertice → estremo). Per cancellare la misura, usare <kbd>SHIFT</kbd> + clic fuori dagli spot oppure <kbd>ESC</kbd> |
 | Doppio clic sull'intestazione di riga di una riflessione | Zoom su quella riflessione (×2) |
 
 ### 12. Simulazione EBSD
@@ -181,7 +181,7 @@ Le Informazioni di simmetria non hanno combinazioni speciali di tasti/mouse. Nel
 
 | Scorciatoia | Azione |
 |----------|--------|
-| <kbd>CTRL</kbd>+<kbd>S</kbd> | Salva il testo dell'editor nella voce selezionata dell'elenco macro |
+| <kbd>CTRL</kbd>+<kbd>S</kbd> | Salva il testo dell'editor nella voce selezionata dell'elenco delle macro se il nome inserito corrisponde a quello della macro selezionata |
 | <kbd>F10</kbd> | Avanza di un passo (durante l'esecuzione passo-passo) |
 | Doppio clic su una riga nell'elenco della guida alle funzioni | Inserisci la firma di quella funzione in corrispondenza del cursore |
 | Rilascia un file `.mcr` sulla finestra | Caricalo nell'editor e aggiungilo all'elenco delle macro (il nome del file diventa il nome della macro) |

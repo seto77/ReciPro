@@ -2,7 +2,7 @@
 
 **ALCHEMI (Atom Location by CHannelling-Enhanced MIcroanalysis)** bestimmt, **welchen Platz ein Dotierungsatom besetzt**, indem die Ausbeute charakteristischer Röntgenstrahlung gemessen wird, während der Kristall entlang einer systematischen Reihe verkippt wird, und indem die Orientierungsabhängigkeit ausgewertet wird. Der ALCHEMI-Simulator von ReciPro berechnet aus einer Kristallstruktur und einem Satz von Platzhypothesen die **Rocking-Kurve (Ionisationsausbeute in Abhängigkeit von der Orientierung) in Vorwärtsrichtung**.
 
-> **Dies ist eine Preview-Funktion.** v1 führt **ausschließlich eindimensionale Vorwärtsrechnungen** durch; die Anpassung an experimentelle Daten und die 2D-Karte (2D-HARECXS) sind nicht implementiert (diese Registerkarten sind ausgeblendet). **Nach bestem Wissen der Autoren existiert kein anderer öffentlich verfügbarer ALCHEMI-Vorwärtssimulator.** Da es keine Implementierung zum Gegenprüfen gibt, lesen Sie [Geltungsbereich und bekannte Grenzen](#geltungsbereich-und-bekannte-grenzen), bevor Sie die Ergebnisse quantitativ verwenden.
+> **Diese Funktion liegt als Vorschau vor.** v1 führt **ausschließlich eindimensionale Vorwärtsrechnungen** durch; die Anpassung an experimentelle Daten und die 2D-Karte (2D-HARECXS) sind nicht implementiert (diese Registerkarten sind ausgeblendet). **Nach bestem Wissen der Autoren existiert kein anderer öffentlich verfügbarer ALCHEMI-Vorwärtssimulator.** Lesen Sie [Geltungsbereich und bekannte Grenzen](#geltungsbereich-und-bekannte-grenzen), bevor Sie die Ergebnisse quantitativ verwenden.
 
 Öffnen über das Menü **Optionen** des [Beugungssimulators](index.md) → **ALCHEMI-Simulator...**
 
@@ -25,7 +25,7 @@ Die Formeln und die Definitionen der Symbole stehen in [A3.6. ALCHEMI-Berechnung
 
 ### Dechannelling-Anteil
 
-Das Abwählen von **Dechannelling-Anteil einbeziehen** im Feld **Berechnung** lässt diesen Term entfallen. Er macht bei typischen Dicken mehrere zehn Prozent der Gesamtausbeute aus; wird er weggelassen, erscheint der Platzkontrast stärker, als er ist.
+Das Abwählen von **Dechannelling-Anteil einbeziehen** im Feld **Berechnung** lässt diesen Term entfallen. Je nach Probendicke kann er mehrere zehn Prozent der Gesamtausbeute ausmachen. Ohne diesen Anteil kann der Kontrast zwischen den Atomlagen nach der Normierung zu groß erscheinen.
 
 ### Ausgabegröße {#output-quantity}
 
@@ -39,7 +39,7 @@ Für einen Schalenkanal ist die primäre Größe die **Anzahl der pro einfallend
 
 Insbesondere Stufe 2 lässt sich nicht nachträglich zurückgewinnen, indem man die fertige Kurve mit einem einzigen Absorptionsfaktor multipliziert — die Ausbeute müsste zuvor tiefenaufgelöst vorliegen. Ein Vergleich dieser Kurven mit gemessenen Intensitäten, k-Faktoren oder Zusammensetzungen erfordert daher, die Stufen, die ReciPro nicht ausführt, außerhalb von ReciPro auszuführen: für einen Schalenkanal alle drei, für eine Linienserie die Stufen 2 und 3 sowie die Auger-Kaskade von Stufe 1.
 
-Beachten Sie, welche davon eine Normierung überleben. Die Stufen 1 und 3 sowie jede als Konstante behandelte Absorption sind **multiplikativ und orientierungsunabhängig** und fallen deshalb in der ICP-Normierung (Scan-Mittel) heraus — selbst für zwei Linien sehr unterschiedlicher Energie. **Die Selbstabsorption im Allgemeinen nicht**: Die Kanalisierung verändert die Tiefenverteilung, in der die Löcher entstehen, sodass der absorbierte Anteil selbst über den Scan variiert und die Normierung übersteht. Genau gegen diesen Rest hilft die Wahl von Linien ähnlicher Energie.
+Bei der ICP-Normierung wird jede Kurve durch ihren Mittelwert über den Scan geteilt. Beiträge der Stufen 1 und 3 sowie der Absorption kürzen sich heraus, soweit sie als **orientierungsunabhängige multiplikative Faktoren** eingehen. Das gilt auch für zwei Linien mit sehr unterschiedlichen Energien. Additiver Untergrund und überlagerte Peaks können dagegen erhalten bleiben. **Auch die Selbstabsorption fällt im Allgemeinen nicht heraus.** Durch Channeling ändert sich die Tiefenverteilung der erzeugten Leerstellen. Der absorbierte Anteil variiert daher über den Scan und wirkt sich auch nach der Normierung aus. Die Wahl von Linien ähnlicher Energie verringert diesen Resteffekt.
 
 ---
 
@@ -50,14 +50,14 @@ Beachten Sie, welche davon eine Normierung überleben. Die Stufen 1 und 3 sowie 
 | Eintrag | Beschreibung | Standard |
 |---------|--------------|----------|
 | **Reihe g = ( h k l )** | Die abzutastende systematische Reihe, angegeben als Reflexindizes $(h\,k\,l)$ ihres reziproken Gittervektors $\mathbf{g} = h\mathbf{a}^* + k\mathbf{b}^* + l\mathbf{c}^*$ — keine Richtung $[u\,v\,w]$. Die Kippachse steht senkrecht sowohl auf dem Strahl als auch auf diesem $\mathbf{g}$, sodass der Scan diese Reihe durch ihre Bragg-Bedingungen führt | (1 0 0) |
-| **Bereich ±** | Halbe Breite des Kippscans (mrad). Oberhalb von etwa 10 mrad ist eine feste Vereinigungsbasis nicht mehr garantiert, oberhalb von 30 mrad liegt es außerhalb der v1-Zusicherung | 8 mrad |
+| **Bereich  ±** | Halbe Breite des Kippscans (mrad). Die Warnungen beziehen sich auf die volle Scanbreite. Prüfen Sie bei mehr als 10 mrad die Konvergenz mit erweiterter Basis. Über 30 mrad liegt der Scan außerhalb des Bereichs, für den v1 eine feste Basis garantiert. Schon die Voreinstellung ±8 mrad überschreitet die erste Schwelle. | 8 mrad |
 | **Punkte** | Anzahl der Scanpunkte (3–1001) | 101 |
 
-Die Zeile darunter zeigt den Bragg-Winkel $\theta_B$ der gewählten Reihe, wie vielen $\theta_B$ die Scanbreite entspricht, und die Kippschrittweite — so sehen Sie schon vor dem Start, wie weit der Scan tatsächlich reicht.
+Die Zeile darunter zeigt den Bragg-Winkel $\theta_B$ der gewählten Reihe, die halbe Scanbreite in Einheiten von $\theta_B$ und die Kippschrittweite — so sehen Sie schon vor dem Start, wie weit der Scan tatsächlich reicht.
 
 ⚠ **Der Vorgabewert ±8 mrad ist ein bequemer Startwert, kein Literaturoptimum.** Die Übersichtsarbeit von Jones (2002) gibt keine zahlenmäßige Rocking-Scan-Breite in mrad vor, und die in der Tabelle oben genannten Obergrenzen sind Grenzen der v1-Numerik, keine Empfehlungen. Beurteilen Sie die Spanne stattdessen in Einheiten von $\theta_B$ (das gibt die Zeile unter der Tabelle an) und wählen Sie sie so, dass die dynamischen Merkmale, die Sie vergleichen wollen, innerhalb des Scans liegen.
 
-⚠ Die Aussage, die Beleuchtung dürfe bis etwa **auf den Bragg-Winkel** geöffnet werden — von Jones für die optimierte Bedingung der systematischen Reihe angegeben —, betrifft den **Konvergenzhalbwinkel des einfallenden Kegels**, also **Winkelverbreiterung** im Kasten **Berechnung** weiter unten. Sie ist **keine** empfohlene halbe Rocking-Scan-Breite. Beides sind verschiedene Größen und dürfen nicht verwechselt werden.
+⚠ Jones gibt für die optimierte Anregung einer systematischen Reflexreihe an, dass die Beleuchtung bis **etwa zum Bragg-Winkel** geöffnet werden darf. Gemeint ist der **Konvergenzhalbwinkel des einfallenden Strahlenkegels**. Unter **Winkelverbreiterung** im Feld **Berechnung** geben Sie die volle Halbwertsbreite einer Gaußverteilung ein. Aus der Angabe von Jones lässt sich **keine** Empfehlung für die halbe Breite des Kippscans ableiten. Halten Sie diese Winkelgrößen auseinander.
 
 ### Dicke
 
@@ -69,18 +69,18 @@ Der Platzkontrast ändert sich zwischen dünnen und dicken Proben stark und kann
 
 | Eintrag | Beschreibung | Standard |
 |---------|--------------|----------|
-| **Gebeugte Wellen** | Obergrenze der Zahl der Bloch-Wellen pro Orientierung (1–1600). Die Vereinigung über den gesamten Scan ist größer | 120 |
+| **Gebeugte Wellen** | Gewünschte Zahl gebeugter Strahlen je Orientierung (1–1600). Bei Gleichstand an der Auswahlgrenze können es mehr sein. Die Berechnung verwendet die Vereinigungsmenge der für alle Orientierungen des Scans ausgewählten Reflexe. | 120 |
 | **Löser** | Rechenkern für das Eigenwertproblem: **Nativ** (Eigen C++) oder **Verwaltet** (.NET). Wo der native Löser nicht verfügbar ist, wird die Auswahl auf Verwaltet festgelegt | Nativ |
 | **Dechannelling-Anteil einbeziehen** | Ob der Dechannelling-Anteil ($Y_\text{dech}$ in [A3.6](../appendix/a3-bloch-wave/alchemi.md)) addiert wird | ein |
 | **Winkelverbreiterung** | Faltet die Kurve mit der Winkelverbreiterung des einfallenden Strahls: **Keine** oder **Gaussian** mit einer Halbwertsbreite in mrad. Ein Nachbearbeitungsschritt auf der Orientierungsachse, angewendet **vor** der Anzeigenormierung | Keine |
 
-**Die Obergrenze von 1600 Strahlen ist das Gegenstück zum tabellierten Bereich $s \le 16\ \text{Å}^{-1}$ des Ionisationsformfaktors.** In der Praxis erfordern selbst 1600 Strahlen nur etwa 10,5 Å⁻¹, sodass der tabellierte Bereich bei Einhaltung der Obergrenze nie ausgeschöpft wird. Der tatsächlich erreichte Wert steht in der ersten Zeile des Felds [Basisdiagnose](#basisdiagnose) unter dem Diagramm.
+Die Eingabegrenze von 1600 Strahlen wurde mit Blick auf den tabellierten Bereich $s \le 16\ \text{Å}^{-1}$ gewählt. In einem Test mit β-AlCo ergab sich für 1600 angeforderte Strahlen eine obere Schranke von etwa 10,5 Å⁻¹. Unter anderen Bedingungen kann der tabellierte Bereich überschritten werden. Die geschätzte obere Schranke für die gewählte Basis steht in der ersten Zeile der [Basisdiagnose](#basisdiagnose) unter dem Diagramm.
 
 ### Ionisationskanäle
 
-Die Liste von Element und Schale, die ionisiert werden sollen. Jede Zeile lautet `Element (Z) Schale   Kantenenergie   U = Überspannung`, mit einer Kennzeichnung in Klammern, wo Vorsicht geboten ist.
+Die Liste zeigt für die Elemente des aktuellen Kristalls die unterstützten Schalen und charakteristischen Röntgenserien. Jede Zeile lautet `Element (Z) Schale   Kantenenergie   U = Überspannung`, mit einer Kennzeichnung in Klammern, wo Vorsicht geboten ist.
 
-- Kanäle, die **nicht angeregt werden können** (die Primärenergie liegt unter der Absorptionskante) oder die **außerhalb des tabellierten Bereichs** liegen, werden mit Begründung aufgeführt und lassen sich nicht anwählen
+- Kanäle, die **nicht angeregt werden können** (die Primärenergie liegt unter der Absorptionskante) oder die **außerhalb des tabellierten Bereichs der Einfallsenergie** liegen, werden mit Begründung aufgeführt und lassen sich nicht anwählen
 - Kanäle mit einer Überspannung $U = E_0/E_\text{Kante}$ unter 1,2 tragen einen Warnhinweis, weil der Querschnitt dort weniger zuverlässig ist
 
 ### Platzhypothesen
@@ -111,31 +111,31 @@ Nach Abschluss der Rechnung wird pro Paar aus Platz × Kanal eine Kurve gezeichn
 
 ### Kontrast und Korrelation
 
-Die letzten Zeilen des schreibgeschützten Diagnosefelds unter der Kurve (für den Rest scrollen; der Text lässt sich markieren und kopieren) nennen je Serie den **Kontrast** $(\max-\min)/\text{Mittel}$ und den **Korrelationskoeffizienten** $r$ gegenüber der ersten Serie. Sie ist eine Zusammenfassung, um auf einen Blick zu beurteilen, welcher Platz wirkt: Zwei Serien mit $r$ nahe $+1$ haben dieselbe Orientierungsabhängigkeit, das heißt, diese Daten können jene Plätze nicht trennen.
+Die letzten Zeilen des schreibgeschützten Diagnosefelds unter der Kurve (für den Rest scrollen; der Text lässt sich markieren und kopieren) nennen je Serie den **Kontrast** $(\max-\min)/\text{Mittel}$ und den **Korrelationskoeffizienten** $r$ gegenüber der ersten Serie. So lassen sich die Beiträge der Atomlagen rasch einschätzen. Zwei Serien mit $r$ nahe $+1$ hängen ähnlich von der Orientierung ab. Anhand dieser Daten allein lassen sich die Beiträge der beiden Lagen dann unter Umständen nur schwer unterscheiden.
 
 ### Basisdiagnose
 
-Die ersten Zeilen des Diagnosefelds melden den Zustand der Basis, ein Eintrag je Zeile.
+Die ersten Zeilen des Diagnosefelds melden den Zustand der Basis.
 
 ```text
-basis 347 (184 + 163)   F(s) ≤ 6.20 Å⁻¹   expanded-basis 6.7e-3
+basis 347 (184 + 163)   s ≤ 6.20 Å⁻¹   expanded-basis 6.7e-3
 ⚠ Fit-Tauglichkeit NICHT bewertet (v1 zertifiziert keine quantitativen Besetzungsfits)
 ⚠ Experimental: nur gegen einen Multislice-Code geprüft (beta-AlCo [001], 250 keV)
 ```
 
 - **basis N (nur Zentrum + durch Vereinigung ergänzt)** : Größe der echten Vereinigung der Reflexe über alle Orientierungen des Scans
-- **F(s) ≤ … Å⁻¹** : das größte Formfaktor-Argument, das die Basis tatsächlich benötigt hat
-- **expanded-basis** : die maximale relative Abweichung, wenn Zentrum und beide Enden des Scans mit einer 1,25-fachen Basis erneut gelöst werden. Das ist ein **Stellvertreter für den Konvergenzfehler**
-- **Fit-Tauglichkeit** : v1 meldet stets **NICHT bewertet**. Die Diagnose hat drei bekannte Mängel — ihr Nenner ist das Maximum
-  über den gesamten Tensor, ihr Zähler ist die absolute Ausbeute, und sie besteht trivialerweise, wenn die 1,25-fache Basis gar
-  nicht wächst — sodass eine Bescheinigung als „tauglich" in die gefährliche Richtung irren würde
+- **s ≤ … Å⁻¹** – obere Schranke für das Argument $s$ des Formfaktors, geschätzt aus der Länge des größten reziproken Gittervektors in der Basis
+- **expanded-basis** – ReciPro multipliziert die gewünschte Strahlzahl je Orientierung mit 1,25 und bildet die Vereinigungsbasis neu. Es berechnet die Ausbeuten am mittleren Scanpunkt und an beiden Enden erneut. Der Diagnosewert ist die größte absolute Differenz geteilt durch den größten Betrag der neu berechneten Ausbeuten über alle Vergleiche. Er dient als **Schätzwert für den Konvergenzfehler**.
+- **Fit-Tauglichkeit** – v1 meldet stets **NICHT bewertet**. Der Diagnosewert hat drei Einschränkungen. Im Nenner steht der
+  größte Betrag der neu berechneten Ausbeuten über alle Vergleiche. Die Ausbeuten sind unnormiert. Die Differenz kann null sein,
+  wenn die ausgewählte Basis gar nicht größer wird. Eine Freigabe für quantitative Anpassungen wäre daher riskant.
 - **Experimental** : jeder Lauf trägt diese Kennzeichnung samt verifiziertem Bereich, da nur β-AlCo quantitativ geprüft ist
 
-⚠ **v1 bescheinigt keine quantitativen Besetzungsanpassungen.** Der rohe Diagnosewert wird weiterhin angezeigt und kleiner ist besser, aber behandeln Sie ihn als Anhaltspunkt, nicht als Bestehensmarke. Beachten Sie außerdem: Er ist auf der **absoluten Ausbeute** definiert und fällt daher konservativ aus, wenn Sie nur das ICP betrachten (das durch das Scan-Mittel teilt).
+⚠ **v1 bestätigt keine Eignung zur quantitativen Verfeinerung von Besetzungsgraden.** Je kleiner der angezeigte Diagnosewert, desto besser. Er dient nur zur Orientierung und hat keinen festen Grenzwert für die Eignung. Die Diagnose verwendet **unnormierte Ausbeuten**. Nach Division durch den Scanmittelwert können die Änderungen im ICP größer oder kleiner ausfallen.
 
 In den folgenden Situationen werden weitere Warnungen als eigene Zeilen (jeweils mit ⚠) im Diagnosefeld ergänzt.
 
-- **Beschleunigungsspannung unter 80 kV** : Bei dieser Spannung kann die Formfaktortabelle $s$ bis $16\ \text{Å}^{-1}$ nicht garantieren. Die Rechnung selbst bleibt korrekt, solange das von der Basis benötigte $s$ im zertifizierten Bereich bleibt — daher ist dies ein **Hinweis, keine Ablehnung**
+- **Beschleunigungsspannung ab 30 kV und unter 80 kV** – In diesem Bereich sind die Werte der Formfaktortabelle für $s$ bis $16\ \text{Å}^{-1}$ nicht durchgehend abgesichert. Solange das für die Basis benötigte $s$ im abgesicherten Bereich bleibt, hat diese Einschränkung keine Auswirkung. ReciPro gibt einen **Hinweis** aus und lässt die Berechnung zu.
 - **Abschneiden des Formfaktors** : Wo $F(s)$ jenseits des zertifizierten Bereichs auf null gesetzt wurde, **wird die resultierende Fehlerschranke $|F| \le \varepsilon$ numerisch angezeigt**. Es wird nichts stillschweigend extrapoliert
 
 ---
@@ -191,20 +191,20 @@ Halten Sie bei der Bewertung eines Ergebnisses drei verschiedene Dinge auseinand
 
 ### Quantitativ verifizierter Bereich
 
-**β-AlCo [001] bei 250 keV, Kanäle Al-K / Co-K / Co-L** — und sonst nichts. Verglichen mit einer Multislice-Rechnung mit eingefrorenen Phononen (py_multislice), deren dynamische Formulierung vollständig unabhängig ist:
+Der erste Vergleich beschränkte sich auf **β-AlCo [001] bei 250 keV mit den Kanälen Al-K, Co-K und Co-L**. Verwendet wurden die Formfaktordaten v3 und eine unabhängige Multislice-Rechnung mit eingefrorenen Phononen (py_multislice). Die folgenden Werte gelten der Reihe nach für 2, 4, 10, 20 und 30 nm. Jeder Wert ist das RMS-Residuum geteilt durch die Differenz zwischen Maximum und Minimum des mit py_multislice berechneten ICP.
 
-- **Al-Platz (leichte Säule)** : RMS-Residuum bezogen auf die ICP-Modulation ≤3,2 % bei allen Dicken, ≤0,6 % für $t \ge 10$ nm
-- **Co-Platz (schwere Säule)** : ≤3 % für $t \le 4$ nm, aber **6–17 % für $t \gtrsim 10$ nm**
+- **Al-Platz (leichte Säule)** – Al-K mit 3,24, 1,60, 0,40, 0,37 und 0,55 %
+- **Co-Platz (schwere Säule)** – Co-K mit 3,30, 1,09, 6,18, 9,08 und 8,43 %. Co-L mit 4,07, 2,14, 16,52, 11,16 und 4,70 %
 
-Jedes andere System, Element, jede andere Schale oder Spannung ist „berechenbar", aber nicht „quantitativ verifiziert".
+Für andere unterstützte Systeme, Elemente, Schalen und Spannungen fehlen vergleichbare quantitative Prüfungen.
 
-**Ein Vergleich mit experimentellen Daten wurde nicht durchgeführt.** Der obige Vergleich ist ein Vergleich zweier Programme über $t$ = 2–30 nm. Der im nächsten Abschnitt genannte Wert von 10–19 Punkten ist eine *Diagnosegröße* zur Eingrenzung der Ursache der Abweichung — er ist keine Korrektur, die der Simulator anwendet, und die danach erzielte Übereinstimmung wird nicht als Verifikation beansprucht.
+**Ein Vergleich mit experimentellen Daten wurde nicht durchgeführt.** Verglichen wurden die Ergebnisse zweier Programme für $t$ = 2–30 nm. Die im nächsten Abschnitt genannte Differenz von 10–19 Prozentpunkten dient allein dazu, die Ursache der Abweichung einzugrenzen. Der Simulator nimmt keine solche Korrektur vor. Die nach einer Korrektur erzielte Übereinstimmung gilt daher nicht als Verifikation.
 
 ### Bekannter systematischer Fehler — der Dechannelling-Term hat keine Platzkorrelation
 
-Der Dechannelling-Term von v1 ist eine von der Orientierung unabhängige Konstante; seine einzige Wirkung auf das ICP ist, es in Richtung 1 zu ziehen. Tatsächlich kanalisiert ein Teil der thermisch gestreuten Elektronen erneut in die Säulen und kehrt, da starke Streuer, **bevorzugt zu den schweren Säulen** zurück. Im obigen Vergleich wurde die effektive Größe dieses Beitrags **an den schweren Säulen um 10–19 Punkte unterschätzt**.
+In v1 hängt die Ausbeute des Dechannelling-Anteils vom Verlust an kohärentem Elektronenfluss bei der jeweiligen Orientierung ab. Eine Korrelation mit den Atomlagen fehlt. Dieser Anteil kann die ICP-Modulation abschwächen. Eine mögliche Erklärung für die Abweichung ist, dass ein Teil der thermisch gestreuten Elektronen bevorzugt wieder in schwere Atomsäulen eingekoppelt wird. Bei Co-K lag der aus einer Anpassung mit konstantem Untergrund abgeleitete effektive Untergrundanteil bei 10, 20 und 30 nm um **etwa 10–19 Prozentpunkte** über dem berechneten Dechannelling-Anteil.
 
-→ **Für leichte oder schwach streuende Plätze oder für $t \lesssim 5$ nm beträgt die Übereinstimmung mit einer unabhängigen Implementierung 1–3 %. Für schwere Säulen mit $t \gtrsim 10$ nm besteht ein systematischer Fehler von 6–17 % der ICP-Modulation.** Ein Wiedereinspeisungsmodell mit Platzkorrelation ist auf v1.1 oder später verschoben.
+→ **In diesem Vergleich waren die relativen Residuen für Co-K und Co-L bei 10, 20 und 30 nm größer als bei 2 und 4 nm. Bei Al-K lag das relative Residuum bei 10, 20 und 30 nm unter 0,6 %.** Ein Modell für die erneute Einkopplung mit Korrelation zu den Atomlagen ist für v1.1 oder später vorgesehen.
 
 ### Nicht im Vorwärtsmodell enthalten
 
@@ -223,7 +223,7 @@ Die Ionisationsmatrix von v1 ist eine Funktion des einzelnen Vektors $G = \mathb
 
 ⚠ **Dieser Wert ist ein empirischer, modellabhängiger Anhaltspunkt, kein harter Grenzwert — und ReciPro lehnt damit nichts ab.** Linien darunter werden ganz normal gerechnet, und oft sind gerade sie von Interesse: Al-K liegt bei 1,49 keV und Co-L bei 0,79 keV, und beide gehören zum β-AlCo-Satz, der für den Codevergleich weiter oben verwendet wurde.
 
-Was der Wert markiert, ist die Stelle, an der die Reduktion auf einen **einzigen** Vektor $G$ unzureichend zu werden beginnt. Das Ionisationsereignis findet nicht am Kern statt: Seine Wahrscheinlichkeit ist in einem endlichen Abstand vom Kern maximal, und dieser Abstand wächst, je kleiner die benötigte Energie ist. Beachten Sie, was die Näherung behält und was nicht — $F_c(|G|/2)$ ist impulsabhängig, eine endliche Wechselwirkungsreichweite bleibt also **erhalten**; fallen gelassen wird die getrennte Abhängigkeit von den beiden Impulsüberträgen, d. h. die nichtlokale Struktur der vollständigen MDFF. Mit wachsender Delokalisierung beginnt genau diese weggelassene Struktur ins Gewicht zu fallen.
+Der Wert gibt an, ab wann die Reduktion auf einen **einzigen** Vektor $G$ voraussichtlich nicht mehr ausreicht. Im Allgemeinen nimmt die räumliche Delokalisierung der Ionisation innerer Schalen durch den Elektronenstrahl mit abnehmendem Energieverlust zu. Beachten Sie, was die Näherung behält und was nicht — $F_c(|G|/2)$ ist impulsabhängig, eine endliche Wechselwirkungsreichweite bleibt also **erhalten**; fallen gelassen wird die getrennte Abhängigkeit von den beiden Impulsüberträgen, d. h. die nichtlokale Struktur der vollständigen MDFF. Mit wachsender Delokalisierung beginnt genau diese weggelassene Struktur ins Gewicht zu fallen.
 
 Die Energie der Linie allein kann ein Ergebnis nicht absichern: Die räumliche Ausdehnung der Schale, die Orientierung, die Dicke und die vom Basissystem tatsächlich benötigten reziproken Vektoren gehen alle ein. Behandeln Sie 3–4 keV als Hinweis auf genaueres Hinsehen, nicht als Bestehensmarke. Wo Sie die Wahl haben, macht der Vergleich von Linien **ähnlicher Energie** die Delokalisierungsverzerrung beider eher vergleichbar; Jones (2002) empfiehlt genau das als ersten praktischen Schritt und als zweiten, eine systematische Reihe einer Zonenachse vorzuziehen — die systematische Reihe ist die Geometrie, die v1 rechnet (eine Zonenachse kanalisiert stärker, benötigt aber eine größere Delokalisierungskorrektur).
 
@@ -234,7 +234,7 @@ Die Energie der Linie allein kann ein Ergebnis nicht absichern: Die räumliche A
 - **Nur Tracer-Näherung** : Die lineare Überlagerung von Platzantworten gilt nur im verdünnten Grenzfall, in dem das Dotierungsatom das elastische Wellenfeld nicht stört. VCA bei endlicher Konzentration liegt außerhalb des Umfangs von v1
 - **Lokale Formfaktor-Näherung** : Die Ionisationsmatrix $\mu$ ([A3.6](../appendix/a3-bloch-wave/alchemi.md)) ist allein eine Funktion von $G = \mathbf{g}_h - \mathbf{g}_g$, nicht die Zwei-Impuls-MDFF (Modell A von OAR 1999). Die Näherung ist bei K-Schalen leichter Elemente und niederenergetischen Kanten am schwächsten — siehe [oben](#local-approximation)
 - **Löcher für Schalenkanäle, erzeugte Röntgenphotonen für Linienserien** : Fluoreszenzausbeute und Linienverzweigung werden nur bei den Linienserien angewendet, ohne die Auger-Kaskade
-- **Die untere Grenze der Beschleunigungsspannung liegt bei 80 kV** : Das ist die niedrigste Spannung, bei der $s = 16\ \text{Å}^{-1}$ garantiert werden kann, keine Ablehnungsschwelle
+- **Unterstützt werden Beschleunigungsspannungen von 30–400 kV.** Von 80 bis 400 kV ist der gesamte Bereich bis $s = 16\ \text{Å}^{-1}$ garantiert. Bei niedrigeren unterstützten Spannungen kann der abgesicherte Bereich von $s$ kleiner sein.
 
 ---
 

@@ -86,11 +86,11 @@ Per una struttura con fattori di diffusione reali (non risonanti), il coniugare 
 
 $$F_{-\mathbf g} = \sum_j f_j\, e^{+2\pi i\,\mathbf g\cdot\mathbf r_j} = \left(\sum_j f_j\, e^{-2\pi i\,\mathbf g\cdot\mathbf r_j}\right)^{*} = F_{\mathbf g}^{*}, \qquad\text{hence}\qquad \lvert F_{hkl}\rvert = \lvert F_{\bar h\bar k\bar l}\rvert \quad\text{(Friedel's law).}$$
 
-La diffrazione appare allora centrosimmetrica anche quando il cristallo non lo è. **La dispersione anomala può violare questo.** Scrivendo il fattore di struttura come una parte normale (che si coniuga in modo pulito) più una parte anomala, $F_{\mathbf g} = A_{\mathbf g} - i B_{\mathbf g}$ e $F_{-\mathbf g} = A_{\mathbf g}^{*} - i B_{\mathbf g}^{*}$ nella convenzione $f = f_0 + f' - i f''$ di ReciPro, la **differenza di Bijvoet** è
+La diffrazione appare quindi centrosimmetrica anche quando il cristallo non lo è. **La dispersione anomala può rompere questa simmetria.** Indichiamo con $A_{\mathbf g}$ e $B_{\mathbf g}$ i contributi rispettivamente di $f_0+f'$ e $f''$. Nella convenzione $f = f_0 + f' - i f''$ di ReciPro si ha $F_{\mathbf g} = A_{\mathbf g} - i B_{\mathbf g}$ e $F_{-\mathbf g} = A_{\mathbf g}^{*} - i B_{\mathbf g}^{*}$. La **differenza di Bijvoet** è quindi
 
 $$\lvert F_{\mathbf g}\rvert^2 - \lvert F_{-\mathbf g}\rvert^2 = -4\,\operatorname{Im}\!\left(A_{\mathbf g}\, B_{\mathbf g}^{*}\right),$$
 
-diversa da zero soltanto quando la parte normale e quella anomala hanno fasi differenti — cioè quando diffusori anomali chimicamente distinti occupano siti non centrosimmetrici. (La differenza si annulla per una struttura centrosimmetrica, per un singolo elemento o per qualsiasi caso in cui ogni atomo porti lo stesso fattore complesso.) È questo che consente di determinare la struttura assoluta (chiralità) di un cristallo non centrosimmetrico, ed è la ragione fisica per cui ReciPro riporta un `F_inv` diverso da zero e valori $\lvert F\rvert$ distinti per le coppie di Friedel non appena si sceglie un'energia dei raggi X vicina a una soglia di assorbimento.
+ed è diversa da zero se e solo se $A_{\mathbf g}$ e $B_{\mathbf g}$ sono entrambi non nulli e la loro differenza di fase non è un multiplo intero di $\pi$. La differenza si annulla per una struttura centrosimmetrica o quando tutti i fattori di diffusione atomici sono multipli reali di uno stesso numero complesso. Le differenze di Bijvoet permettono di determinare la struttura assoluta di un cristallo non centrosimmetrico, anche se achirale. In prossimità di una soglia di assorbimento, ReciPro può dare valori di $\lvert F\rvert$ diversi per i due membri di una coppia di Friedel. Un valore non nullo di `F_inv` da solo non implica una differenza di Bijvoet.
 
 ---
 

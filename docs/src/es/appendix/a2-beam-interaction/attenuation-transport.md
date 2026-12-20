@@ -33,7 +33,7 @@ La atenuación másica total es la suma de tres procesos, representados por sepa
 
 $$\left(\frac{\mu}{\rho}\right)_\text{total} = \left(\frac{\tau}{\rho}\right)_\text{photo} + \left(\frac{\mu}{\rho}\right)_\text{Rayleigh} + \left(\frac{\mu}{\rho}\right)_\text{Compton}.$$
 
-Para un compuesto, la atenuación másica es la suma ponderada por masa de los valores elementales, mientras que el coeficiente lineal suma directamente las secciones eficaces atómicas:
+En un compuesto, el coeficiente de atenuación másico es la suma de los valores de cada elemento ponderados por sus fracciones másicas. El coeficiente de atenuación lineal es la suma de las secciones eficaces atómicas ponderadas por las correspondientes densidades numéricas.
 
 $$\left(\frac{\mu}{\rho}\right)_\text{mix} = \sum_i w_i\left(\frac{\mu}{\rho}\right)_i, \qquad \mu = \sum_i n_i\,\sigma_i,$$
 
@@ -55,11 +55,11 @@ El índice de refracción de rayos X de un sólido es **ligeramente menor que 1*
 
 $$n = 1 - \delta + i\beta, \qquad \beta = \frac{\mu_\text{abs}\lambda}{4\pi} = \frac{r_e\lambda^2}{2\pi}\sum_i n_i\,f''_i, \qquad \delta \simeq \frac{r_e\lambda^2}{2\pi}\sum_i n_i\,(Z_i+f'_i),$$
 
-donde $n_i$ es la densidad numérica del elemento $i$ y $r_e$ el radio clásico del electrón. Aquí $\mu_\text{abs}$ es la parte absortiva de la atenuación (ligada a $f''$); no tiene por qué ser igual al $\mu$ total de arriba, que también contiene dispersión Rayleigh y Compton. Cuando $\delta>0$ el índice de refracción es menor que 1, de modo que los rayos X experimentan **reflexión externa total** por debajo de un pequeño **ángulo crítico** rasante $\alpha_c$:
+donde $n_i$ es la densidad numérica del elemento $i$ y $r_e$ el radio clásico del electrón. Aquí $\mu_\text{abs}$ es la parte absortiva de la atenuación (ligada a $f''$); no tiene por qué ser igual al $\mu$ total de arriba, que también contiene dispersión Rayleigh y Compton. Cuando $\delta>0$ la parte real del índice de refracción es menor que 1. En ausencia de absorción, los rayos X experimentan **reflexión externa total** por debajo de un pequeño **ángulo crítico** rasante $\alpha_c$:
 
 $$\alpha_c \simeq \sqrt{2\delta}.$$
 
-Esto se sigue de la geometría de refracción: para un ángulo rasante $\alpha$ el vector de onda vertical dentro del sólido es $k_z^2 \simeq k^2(\alpha^2 - 2\delta)$, que alcanza cero en $\alpha = \alpha_c = \sqrt{2\delta}$; por debajo de ese valor la onda no puede propagarse en el material y se refleja totalmente. La expresión supone el límite sin pérdidas $\beta \ll \delta$: con un $\beta$ finito, una onda evanescente sigue penetrando unos pocos nanómetros y la reflectividad queda ligeramente por debajo de 1. Justo por encima de un borde de absorción $\delta$ puede incluso volverse negativo, en cuyo caso no existe ángulo crítico y ReciPro no indica ninguno. La parte real de la **densidad de longitud de dispersión**, $\text{SLD} = r_e\sum_i n_i (Z_i + f'_i)$, fija $\delta$ y es el análogo de rayos X de la SLD de neutrones usada en reflectometría. ReciPro indica $\delta$, $\beta$, $\alpha_c$ (que figura como **θc** en la tabla escalar) y la SLD de rayos X.
+Para un ángulo rasante pequeño $\alpha$ y absorción despreciable, la componente $k_z$ del vector de onda en el sólido normal a la superficie satisface $k_z^2 \simeq k^2(\alpha^2 - 2\delta)$. Por debajo del ángulo crítico, en ausencia de pérdidas, $k_z$ es puramente imaginaria y da lugar a una onda evanescente que decae con la profundidad. La absorción reduce la reflectividad por debajo de 1. Justo por encima de un borde de absorción $\delta$ puede incluso volverse negativo, en cuyo caso no existe ángulo crítico y ReciPro no indica ninguno. La parte real de la **densidad de longitud de dispersión**, $\text{SLD} = r_e\sum_i n_i (Z_i + f'_i)$, fija $\delta$ y es el análogo de rayos X de la SLD de neutrones usada en reflectometría. ReciPro indica $\delta$, $\beta$, $\alpha_c$ (que figura como **θc** en la tabla escalar) y la SLD de rayos X.
 
 ---
 
@@ -73,7 +73,7 @@ La sección eficaz elástica $\sigma_\text{el}$ mide con qué facilidad un solo 
 
 $$\sigma_\text{el} = 2\pi\int_0^\pi \frac{d\sigma}{d\Omega}\,\sin\Theta\,d\Theta, \qquad \frac{d\sigma}{d\Omega} \propto \frac{Z^2}{E^2}\,\frac{1}{\big[\sin^2(\Theta/2)+\eta\big]^2},$$
 
-donde el parámetro de apantallamiento $\eta$ redondea la divergencia hacia adelante de la sección eficaz de Rutherford desnuda; el tratamiento de Mott incluye además los efectos de espín y relativistas que la Rutherford apantallada omite. A partir de la sección eficaz,
+donde el parámetro de apantallamiento $\eta$ redondea la divergencia hacia adelante de la sección eficaz de Rutherford sin apantallamiento. El tratamiento de Mott describe la dispersión de forma relativista e incluye el espín del electrón. La aproximación de Rutherford con apantallamiento que usa ReciPro también emplea expresiones relativistas para la masa y la velocidad del electrón. A partir de la sección eficaz,
 
 $$\Sigma_\text{el} = \sum_i n_i\,\sigma_{\text{el},i}, \qquad \lambda_\text{el} = \frac{1}{\Sigma_\text{el}},$$
 
@@ -85,7 +85,7 @@ La energía se pierde principalmente en excitaciones electrónicas (ionización,
 
 $$S(E) = -\frac{dE}{ds} > 0,$$
 
-donde aquí $s$ es la **longitud de recorrido** a lo largo de la trayectoria (la variable de la curva *|dE/ds|* de la pestaña), no la variable de dispersión $\sin\theta/\lambda$ usada en otras partes de este apéndice. El gradiente $dE/ds$ en sí es negativo, por lo que la pestaña representa su magnitud $S$ hacia arriba. A energías de keV sigue, conceptualmente, la forma de **Bethe**
+donde aquí $s$ es la **longitud de recorrido** a lo largo de la trayectoria, no la variable de dispersión $\sin\theta/\lambda$ usada en otras partes de este apéndice. El gradiente $dE/ds$ en sí es negativo, por lo que la gráfica del poder de frenado representa su módulo $S$ en función de la energía del electrón $E$. A energías de keV sigue, conceptualmente, la forma de **Bethe**
 
 $$S(E) \;\propto\; \frac{Z\rho}{A}\,\frac{1}{E}\,\ln\!\frac{E}{J},$$
 
@@ -97,7 +97,7 @@ con $E$ en eV, $\lambda_\text{in}$ en Å, y los parámetros $\beta_\text{T},\gam
 
 ### Dos tipos de alcance
 
-- **Alcance CSDA** — la aproximación de frenado continuo (continuous-slowing-down approximation) integra el poder de frenado para dar la longitud de recorrido total recorrida antes de que el electrón se detenga:
+- **Alcance CSDA**. En la aproximación de frenado continuo se integra el inverso del poder de frenado respecto a la energía para estimar la longitud total de la trayectoria del electrón a medida que pierde velocidad.
 
 $$R_\text{CSDA} = \int_{E_\text{cut}}^{E_0} \frac{dE}{S(E)}.$$
 
@@ -113,7 +113,7 @@ Los dos responden a preguntas diferentes — distancia total recorrida frente a 
 
 ## Neutrones — sección eficaz macroscópica y la ley 1/v
 
-Para los neutrones no hay una curva de atenuación dependiente de la energía; la interacción está fijada por las **secciones eficaces nucleares**. El haz se atenúa a través de la sección eficaz total macroscópica, que es a su vez la suma de las partes coherente, incoherente y de absorción:
+Para los neutrones, ReciPro muestra una tabla de **secciones eficaces nucleares** de elementos con composición isotópica natural. No representa la atenuación en función de la energía. El haz se atenúa a través de la sección eficaz total macroscópica, que es a su vez la suma de las partes coherente, incoherente y de absorción:
 
 $$\Sigma_\text{total} = \sum_i n_i\,\sigma_{\text{total},i}, \qquad \sigma_\text{total} = \sigma_\text{coh} + \sigma_\text{inc} + \sigma_\text{abs}(\lambda), \qquad T = e^{-\Sigma_\text{total} t},$$
 
@@ -121,7 +121,7 @@ con longitud de atenuación $1/\Sigma_\text{total}$. La parte de absorción depe
 
 $$\sigma_\text{abs}(\lambda) = \sigma_\text{abs}(\lambda_0)\,\frac{\lambda}{\lambda_0}, \qquad \lambda_0 = 1.798\ \text{Å}\ (\text{thermal}, 2200\ \text{m/s}).$$
 
-Unos pocos absorbentes fuertes (Cd, Sm, Eu, Gd) presentan **resonancias** de baja energía que violan el sencillo escalado 1/v; ReciPro marca estos nucleidos. La **densidad de longitud de dispersión** coherente, $\text{SLD} = \sum_i n_i\, b_{\text{coh},i}$, es el análogo de neutrones de la SLD de rayos X anterior.
+Unos pocos absorbentes fuertes (Cd, Sm, Eu, Gd) presentan **resonancias** de baja energía que se apartan de la ley 1/v. Si está presente alguno de estos elementos, ReciPro marca con un asterisco la sección eficaz media de absorción. La **densidad de longitud de dispersión** coherente, $\text{SLD} = \sum_i n_i\, b_{\text{coh},i}$, es el análogo de neutrones de la SLD de rayos X anterior.
 
 ---
 
@@ -129,10 +129,10 @@ Unos pocos absorbentes fuertes (Cd, Sm, Eu, Gd) presentan **resonancias** de baj
 
 Los tres haces sondean profundidades enormemente diferentes — la razón práctica por la que responden a preguntas distintas:
 
-| Haz | Muestra típica | Penetración (orden de magnitud) | Determinada por |
+| Haz | Muestra típica | Longitud de atenuación típica o espesor útil de la muestra | Magnitudes relevantes |
 |---|---|---|---|
 | Rayos X (≈8 keV) | polvo / monocristal | 10–100 µm | $\mu = \rho(\mu/\rho)$ |
-| Electrón (≈200 keV) | lámina TEM | 10–100 nm (útil) | MFP elástico + pérdida inelástica |
+| Electrón (≈200 keV) | lámina TEM | 10–100 nm (ejemplo de espesor adecuado de una lámina para TEM) | MFP elástico + pérdida inelástica |
 | Neutrón (térmico) | volumen, tamaño cm | 1–10 cm | $\Sigma_\text{total}$ |
 
 Las mismas escalas de longitud explican por qué los electrones exigen muestras ultrafinas y teoría dinámica, mientras que los neutrones ven una muestra de volumen entera bajo cinemática de dispersión simple.

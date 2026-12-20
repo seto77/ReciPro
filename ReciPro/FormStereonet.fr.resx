@@ -375,7 +375,7 @@ fines, affichées uniquement lorsque « Lignes à 1° » est activé).</value>
   </data>
   <data name="colorControl1DegLine.ToolTip1" xml:space="preserve">
     <value>Définit la couleur des lignes de grille à 1° (lignes
-fines, affichées uniquement lorsque « 1° lines » est activé).</value>
+fines, affichées uniquement lorsque « Lignes à 1° » est activé).</value>
   </data>
   <data name="radioButtonOutlineEquator.ToolTip" xml:space="preserve">
     <value>Projette les lignes de latitude et de
@@ -655,7 +655,7 @@ actuellement sélectionné (utilisée lorsque « Rotation des couleurs » est d�
   </data>
   <data name="colorControlIndex.ToolTip1" xml:space="preserve">
     <value>Définit la couleur de tracé de l'indice en cours d'ajout ou
-actuellement sélectionné (utilisée lorsque « Rotate color » est désactivé).</value>
+actuellement sélectionné (utilisée lorsque « Rotation des couleurs » est désactivé).</value>
   </data>
   <data name="checkBoxRotateColor.ToolTip" xml:space="preserve">
     <value>Attribue automatiquement à chaque indice une couleur

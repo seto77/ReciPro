@@ -10,7 +10,7 @@ La simulazione **HRTEM (High-Resolution Transmission Electron Microscopy)** calc
 
 ## Panoramica
 
-Un'immagine HRTEM si forma quando l'onda elettronica trasmessa attraverso il campione viene riprodotta sotto l'influenza delle aberrazioni della lente obiettivo. ReciPro calcola la propagazione dell'onda elettronica all'interno del campione con il metodo delle onde di Bloch (calcolo dinamico) e genera l'immagine HRTEM tramite la funzione di trasferimento del contrasto di fase (PCTF).
+Un'immagine HRTEM si forma quando l'onda elettronica trasmessa attraverso il campione viene riprodotta sotto l'influenza delle aberrazioni della lente obiettivo. ReciPro calcola la propagazione dell'onda elettronica all'interno del campione con il metodo delle onde di Bloch (calcolo dinamico) e genera l'immagine HRTEM con l'approssimazione quasi coerente, usando una funzione di trasferimento complessa della lente, oppure con il metodo del coefficiente di trasmissione incrociata (TCC).
 
 ### Flusso di calcolo
 
@@ -27,7 +27,7 @@ Per la teoria, vedere [Appendice A3.2 — Formazione dell'immagine HRTEM](../app
 
 ![Campione](../../assets/cap-it-auto/FormImageSimulator.splitContainer1.flowLayoutPanelModeSelection.groupBoxSampleProperty.png)
 
-- **Spessore** : spessore del campione (nm). Le immagini HRTEM dipendono fortemente dallo spessore. In modalità **Immagine seriale** questo valore viene ignorato e si usa invece l'elenco degli spessori descritto più avanti.
+- **Spessore** : spessore del campione (nm). Le immagini HRTEM dipendono fortemente dallo spessore. In modalità **Immagine seriale** l'elenco degli spessori descritto più avanti sostituisce questo valore solo se è selezionato **Spessore (nm)**. Se varia solo il defocus, si usa questo valore.
 
 ---
 
@@ -60,7 +60,7 @@ Il valore di defocus in prossimità del quale il contrasto di fase è ottimale, 
 
 $$\Delta f_{\text{Scherzer}} = -\sqrt{\tfrac{4}{3}\,C_s \lambda}\quad\left(\approx -1.155\,\sqrt{C_s \lambda}\right)$$
 
-In questa condizione la PCTF è negativa su un ampio intervallo di frequenze spaziali, per cui le posizioni atomiche appaiono con contrasto scuro. ReciPro adotta questo valore di Scherzer originale (ricavato ponendo il minimo della fase di aberrazione $\chi$ a $-2\pi/3$), e il valore mostrato nella GUI segue questa formula. Si noti che alcuni riferimenti utilizzano invece il valore di *Scherzer esteso* $-1.2\sqrt{C_s\lambda}$, che allarga ulteriormente la banda di trasferimento.
+Per un'aberrazione sferica positiva e un oggetto di fase debole, a questo defocus la PCTF è negativa su un ampio intervallo di frequenze spaziali, e le posizioni atomiche appaiono in genere scure. ReciPro adotta questo valore di Scherzer originale (ricavato ponendo il minimo della fase di aberrazione $\chi$ a $-2\pi/3$), e il valore mostrato nella GUI segue questa formula. Si noti che alcuni riferimenti utilizzano invece il valore di *Scherzer esteso* $-1.2\sqrt{C_s\lambda}$, che allarga ulteriormente la banda di trasferimento.
 
 ---
 
@@ -86,7 +86,7 @@ $$E_\text{s}(u)=\exp\!\left[-\pi^2\beta^2u^2\left(\Delta f+C_s\lambda^2u^2\right
 
 ![Apertura obiettivo (opzione HRTEM)](../../assets/cap-it-auto/FormImageSimulator.splitContainer1.groupBoxOpticalProperty.groupBoxHREMoption1.png)
 
-Limita le onde diffratte che attraversano l'apertura obiettivo. Il calcolo delle onde di Bloch utilizza sempre il numero di onde impostato in **Onde**; l'apertura seleziona poi quali di questi fasci contribuiscono all'immagine (un fascio passa quando $|\mathbf{g}-\mathbf{c}| < 2\sin(\alpha_\text{obj}/2)/\lambda$, dove $\mathbf{c}$ è il centro dell'apertura). Se passano meno di due fasci, il calcolo si interrompe con un messaggio che chiede di allargare l'apertura.
+Limita le onde diffratte che attraversano l'apertura obiettivo. Il calcolo delle onde di Bloch usa i fasci selezionati prendendo come obiettivo il numero indicato in **Onde**. L'apertura seleziona poi quali di questi fasci contribuiscono all'immagine (un fascio passa quando $|\mathbf{g}-\mathbf{c}| < 2\sin(\alpha_\text{obj}/2)/\lambda$, dove $\mathbf{c}$ è il centro dell'apertura). Se passano meno di due fasci, il calcolo si interrompe con un messaggio che chiede di allargare l'apertura.
 
 - **Dimensione** : semiangolo dell'apertura obiettivo (mrad, predefinito 12). Più è piccola, più onde diffratte ad alto angolo vengono tagliate e più i dettagli ad alta risoluzione risultano smussati. Viene mostrato il raggio equivalente nello spazio reciproco $\sin\theta/\lambda$ (nm⁻¹).
 - **Scost. X** / **Y** : spostamento del centro dell'apertura obiettivo (mrad). Usato per l'imaging in campo scuro con apertura decentrata; l'illuminazione in sé non viene inclinata.
@@ -126,7 +126,7 @@ Per un'immagine seriale, impostare quanto segue.
 | **Inizio / Passo / Num** | Valore iniziale, ampiezza del passo e numero di immagini. Vengono espansi nella casella di elenco sottostante, che può anche essere modificata direttamente |
 | **Direzione orizzontale:** | Quando si fanno variare sia lo spessore sia il defocus, la grandezza disposta lungo la direzione orizzontale della griglia (**Defocus** o **Spessore**) |
 
-Facendo variare sia lo spessore sia il defocus si ottiene una matrice di immagini righe × colonne. **Num** è limitato a 20 per ciascuna grandezza. Quando si fa variare una sola grandezza e le immagini sono più di due, la riga viene disposta su una griglia quasi quadrata.
+Facendo variare sia lo spessore sia il defocus si ottiene una matrice di immagini righe × colonne. Il campo **Num** accetta fino a 21 per ciascuna grandezza. Quando si fa variare una sola grandezza e le immagini sono più di due, la riga viene disposta su una griglia quasi quadrata.
 
 ---
 

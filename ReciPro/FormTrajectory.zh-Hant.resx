@@ -91,7 +91,7 @@
     <value>背向散射電子係數, η</value>
   </data>
   <data name="label6.Text" xml:space="preserve">
-    <value>散射截面 (σ_E)</value>
+    <value>彈性散射截面 (σ_E)</value>
   </data>
   <data name="buttonSimulate.Text" xml:space="preserve">
     <value>模擬軌跡</value>
@@ -154,9 +154,9 @@
 即沿入射束方向往下看。</value>
   </data>
   <data name="checkBoxDrawAbsorved.ToolTip" xml:space="preserve">
-    <value>在 3D 視圖中，除了後向散射的電子外，
-也繪製被試樣吸收（未後向散射）之
-電子的軌跡。</value>
+    <value>在 3D 視圖中，同時繪製離開試樣之前
+能量已降至 2 keV 或以下的電子的軌跡。
+關閉時只繪製後向散射電子。</value>
   </data>
   <data name="checkBoxDrawAxes.ToolTip" xml:space="preserve">
     <value>在 3D 軌跡視圖中顯示 X（紅）、Y（綠）與

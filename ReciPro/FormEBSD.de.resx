@@ -570,11 +570,11 @@ Lambert-Master-Pattern-Gitters
   </data>
   <data name="comboBoxScale.ToolTip" xml:space="preserve">
     <value>Wählt die Farbskala, die die Intensität auf Farbe abbildet
-(Gray, Cold-Warm, Spectrum oder Fire).</value>
+(Gray, Cold-warm, Spectrum oder Fire).</value>
   </data>
   <data name="indexControl.ToolTip" xml:space="preserve">
     <value>Geben Sie die Zonenachsenindizes [u v w] ein, die von der
-Schaltfläche 'View along' zur Ausrichtung des 3D-Master-Patterns verwendet werden.</value>
+Schaltfläche 'Blick entlang' zur Ausrichtung des 3D-Master-Patterns verwendet werden.</value>
   </data>
   <data name="numericBoxDepth.ToolTip" xml:space="preserve">
     <value>Zeigt die Tiefe (nm) der aktuell dargestellten
@@ -693,12 +693,12 @@ der Probenoberflächennormalen.</value>
 invertierte (negative) Graustufen-Polarität.</value>
   </data>
   <data name="labelColor.ToolTip" xml:space="preserve">
-    <value>Wählt die Farbskala (Gray, Cold-Warm, Spectrum,
+    <value>Wählt die Farbskala (Gray, Cold-warm, Spectrum,
 Fire), mit der die Intensität auf Farbe abgebildet wird.</value>
   </data>
   <data name="labelMasterPatternGrid.ToolTip" xml:space="preserve">
     <value>Auflösung (Pixel pro Seite) des quadratischen
-Lambert-Master-Pattern-Gitters (64–2048).</value>
+Lambert-Master-Pattern-Gitters (64–8192).</value>
   </data>
   <data name="colorControlExcessLine.FooterText" xml:space="preserve">
     <value>Farbe</value>
@@ -759,11 +759,12 @@ bleibt fest; das Ergebnis wird in die Felder
 X/Y/Z des Detektorzentrums zurückgeschrieben.</value>
   </data>
   <data name="buttonFindOrientation.ToolTip" xml:space="preserve">
-    <value>Sucht die Orientierungen, die das geladene
-experimentelle Muster am besten erklären, mit der
-oben gewählten Methode. Bis zu 10 Kandidaten
-erscheinen in der Tabelle unten; der beste wird bei
-vorhandenem Master-Pattern auf ±0,25° verfeinert.</value>
+    <value>Sucht mit dem oben gewählten Verfahren die
+Orientierungen, die am besten zum geladenen
+Messbild passen. Die Tabelle zeigt bis zu 10
+Kandidaten. Liegt ein Master-Pattern vor, wird
+die beste Orientierung durch Bildkorrelation
+verfeinert.</value>
   </data>
   <data name="checkBoxFlipDetectorLeftRight.ToolTip" xml:space="preserve">
     <value>Spiegelt das Muster und alle Überlagerungen
@@ -774,12 +775,12 @@ Sie dies nur, wenn Ihr experimentelles Bild die
 umgekehrte Händigkeit hat.</value>
   </data>
   <data name="checkBoxMatchDetectorResolution.ToolTip" xml:space="preserve">
-    <value>Kopiert in der Pixelgröße des Detektors, also
-ein Bildpixel = ein Detektorpixel. Zusammen mit
-dem Bereich "Detektor" entspricht die Ausgabe
-genau der Detektor-Pixelzahl; die längere Seite
-wird auf 4096 px begrenzt. Nicht aktiviert wird
-die Bildschirmauflösung verwendet.</value>
+    <value>Kopiert das Bild in Detektorauflösung
+(ein Bildpixel je Detektorpixel), bei
+deaktivierter Option in Bildschirmauflösung.
+In beiden Fällen bleibt das Seitenverhältnis
+erhalten. Die längere Seite ist auf 4096 px
+begrenzt.</value>
   </data>
   <data name="checkBoxShowExperimentalImage.ToolTip" xml:space="preserve">
     <value>Überlagert das experimentelle EBSD-Bild (per
@@ -820,12 +821,12 @@ Der gelbe Detektorumriss wird ausgelassen,
 sodass das Bild genau an der Detektorkante endet.</value>
   </data>
   <data name="radioButtonIndexingDictionary.ToolTip" xml:space="preserve">
-    <value>Sucht Orientierungen, indem aus dem
-dynamischen Master-Pattern Wörterbuch-Muster
-für alle Orientierungen erzeugt und alle per
-robustem ZNCC verglichen werden. Benötigt das
-Master-Pattern und dauert einige Sekunden,
-ist aber zuverlässiger als die Radon-Suche.</value>
+    <value>Erzeugt aus dem dynamischen Master-Pattern
+für alle Orientierungen Vergleichsmuster und
+vergleicht sie mittels robuster ZNCC mit dem
+Messbild. Ein Master-Pattern ist erforderlich.
+Suchdauer und Ergebnis hängen von den
+Einstellungen und vom Messbild ab.</value>
   </data>
   <data name="radioButtonIndexingRadon.ToolTip" xml:space="preserve">
     <value>Sucht Orientierungen, indem kinematische
@@ -954,11 +955,12 @@ Lichtausbeute ∝ E − E_dead, darunter null. Typisch 0–3 keV für
 einen Al-beschichteten P43-Schirm; Standard 2 keV.</value>
   </data>
   <data name="numericBoxEnergyFilter.ToolTip" xml:space="preserve">
-    <value>Energiefilter: Elektronen mit einer Austrittsenergie bis
-einschließlich dieses Werts (keV) tragen nicht zum Muster bei
-(idealer Hochpass-Energiefilter vor dem Detektor). 0 = aus
-(Standard). Wirkt durch Neu-Binning der gespeicherten
-Monte-Carlo-Elektronen; Monte-Carlo-Lauf und Master-Pattern
+    <value>Elektronen mit einer Austrittsenergie bis einschließlich
+dieses Werts (keV) tragen nicht zum Muster bei (idealer
+Hochpass vor dem Detektor). Bei 0 (Standard) und bei Werten
+ab der Einfallsenergie ist der Filter ausgeschaltet.
+Die gespeicherten Monte-Carlo-Elektronen werden neu in
+Klassen eingeteilt. Monte-Carlo-Simulation und Master-Pattern
 werden nicht neu berechnet.</value>
   </data>
   <data name="checkBoxEnergyHistogram.Text" xml:space="preserve">
@@ -1084,20 +1086,27 @@ Bereich 5-2000 px.</value>
     <value>An Bild anpassen</value>
   </data>
   <data name="buttonMatchSimulation.ToolTip" xml:space="preserve">
-    <value>Setzt Min, Max und Kontrast des simulierten Musters so,
-dass seine 2-%- und 98-%-Niveaus im selben Grau erscheinen
-wie die dieses Bildes. Polarität, Farbe und beide Glättungs-
-einstellungen bleiben unberührt: beide oder keine glätten.</value>
+    <value>Passt Min, Max und Kontrast des simulierten Musters so an,
+dass das 2. und 98. Perzentil der Intensität jeweils im
+gleichen Grauton erscheinen wie die entsprechenden
+Perzentile dieses Bildes. Polarität, Farbe und beide
+Einstellungen für „Untergrund glätten“ bleiben unverändert.
+Glätten Sie den Untergrund in beiden Bildern oder in keinem.</value>
   </data>
   <data name="checkBoxCoherenceLoss.Text" xml:space="preserve">
     <value>Kontrast fällt mit Energieverlust</value>
   </data>
   <data name="checkBoxCoherenceLoss.ToolTip" xml:space="preserve">
-    <value>Skaliert den Kikuchi-Kontrast jeder Energiescheibe mit
-A(E) = exp(-(E0 - E) / E_c); der verlorene Anteil wird zu einem
-flachen Sockel, die Gesamtintensität bleibt erhalten.
-Ohne dies tragen alle Scheiben vollen Kontrast und die Bänder
-werden zu breit (Si 20 kV: 5 %, mit E_c = 1 keV nur 1,7 %).</value>
+    <value>Multipliziert den Kikuchi-Kontrast jedes Energieintervalls
+mit A(E) = exp(-(E0 - E) / E_c). Der entfallende Anteil
+geht in einen gleichmäßigen Untergrund ein, sodass die
+Gesamtintensität erhalten bleibt.
+Bei deaktivierter Option bleibt der volle Kontrast in jedem
+Intervall erhalten. In Tests mit Si bei 20 kV waren die
+Bänder dann je nach Syntheseeinstellungen etwa 12–13 %
+breiter als bei monochromatischer Berechnung. Mit dem
+Standardwert für E_c stimmen die Bandbreiten fast mit
+den gemessenen überein.</value>
   </data>
   <!-- (260928Ch) Align E_c guidance with the manual. Previous value:
 Charakteristischer Energieverlust E_c des Kontrastabfalls
@@ -1117,15 +1126,19 @@ Die Werte hängen von Material und Reflexen ab; Botallackit: etwa 0,43–0,71 ke
     <value>Energie- und Tiefenbereich automatisch aus MC</value>
   </data>
   <data name="checkBoxRangesFromMonteCarlo.ToolTip" xml:space="preserve">
-    <value>Ein (Standard): Bei jedem Simulieren und Master-Pattern erstellen
-werden die Energie- und Tiefenbereiche unten aus dem Monte-Carlo-
-Ergebnis gesetzt (Energie: von E0 bis etwa 95 % des Energieverlusts;
-Tiefe: bis zum 99,9-%-Punkt der Austrittsweglänge, 40 ungleiche
-Schritte). Die Bereichsfelder sind dann schreibgeschützt.
-Aus: Die Felder behalten Ihre Eingaben, und das Master-Pattern wird
-damit erstellt. Ein Bereich mit unterer Grenze nicht unter der oberen,
-einer Energie über E0 oder ohne Überlappung mit der Monte-Carlo-
-Verteilung wird mit einer Meldung abgelehnt.</value>
+    <value>Bei aktivierter Option (Standard) bestimmen „Simulieren“ und
+„Master-Pattern erstellen“ die Bereiche bei jedem Aufruf aus
+dem Monte-Carlo-Ergebnis. Der Energiebereich reicht von E0
+bis etwa E0 abzüglich des 95. Perzentils des Energieverlusts.
+Der Tiefenbereich reicht bis zum 99,9. Perzentil der Weglänge
+bis zum Austritt (40 unterschiedlich große Schritte).
+Die Felder sind dann schreibgeschützt.
+Bei deaktivierter Option bleiben Ihre Eingaben erhalten und
+gelten für „Master-Pattern erstellen“. Sie erhalten eine
+Fehlermeldung, wenn die Untergrenze nicht kleiner als die
+Obergrenze ist, eine Energie über E0 liegt oder sich ein
+Bereich nicht mit dem automatisch aus der Monte-Carlo-
+Simulation bestimmten Bereich überschneidet.</value>
   </data>
   <data name="shortcutHintsToolStripMenuItem.Text" xml:space="preserve">
     <value>Tastenkürzel-Hinweise</value>

@@ -17,16 +17,18 @@ Das Stereonetz selbst ist eine 2-D-Projektion; eine optionale 3-D-Kugel kann mit
 | Linksziehen im äußeren Bereich | Den Kristall um die Blickachse drehen |
 | Linksdoppelklick | Zwischen der Projektion **Ebenen** und **Achsen** umschalten |
 | Mausrad auf / ab | Hineinzoomen (×2) / Herauszoomen (×1/2) am Cursor |
-| Rechtsklick | Herauszoomen (×1/1.2) |
+| Rechtsklick | Herauszoomen (×1/1,2) |
 | Rechtsziehen eines Rahmens | In den ausgewählten Bereich hineinzoomen |
 | Mittelziehen | Verschieben |
 | Maus bewegen (ohne Taste) | Die (hkl)/[uvw] unter dem Cursor ablesen — nützlich zum Indizieren eines gemessenen Reflexes (auch auf der unteren Halbkugel) <!-- 261105Cl 監査: 下半球の読み取り (268779a1) --> |
+
+Diese Kombinationen finden Sie auch im Menü **Tastenkürzel-Hinweise**.
 
 Das Ziehen auf dem Netz dreht den **Kristall**; der Rotationszustand wird über alle Fenster hinweg geteilt.
 
 Das 3-D-Rendering verwendet ReciPros Standard-[OpenGL-Ansichtsnavigation](21-shortcuts.md) (Linksziehen drehen, Rechtsziehen / Mausrad zoomen, <kbd>CTRL</kbd> + Rechtsdoppelklick schaltet die Projektion um) und dreht nur die 3-D-Ansicht, nicht den Kristall selbst.
 
-Die anwendungsweiten <kbd>CTRL</kbd>+<kbd>SHIFT</kbd>-Kurzbefehle aus dem [Hauptfenster](0-main-window.md#keyboard-mouse-shortcuts) funktionieren ebenfalls, während dieses Fenster den Fokus hat.
+Die Tastenkürzel mit <kbd>CTRL</kbd>+<kbd>SHIFT</kbd> zum Drehen des Kristalls aus dem [Hauptfenster](0-main-window.md#keyboard-mouse-shortcuts) funktionieren ebenfalls, während dieses Fenster den Fokus hat.
 
 → Siehe **[21. Tastatur- & Maus-Kurzbefehle](21-shortcuts.md)** für jedes Fenster auf einen Blick.
 
@@ -67,7 +69,7 @@ Wählen Sie aus, was auf das Netz projiziert werden soll.
 
 | Methode | Beschreibung |
 |--------|-------------|
-| **Winkeltreu** (Wulff / stereografisch) | Erhält die Winkelbeziehung zwischen den projizierten Merkmalen, aber nicht den Raumwinkel. Wird von klassischen Kristallographen beim Ablesen von Winkeln zwischen Achsen oder Ebenen verwendet. |
+| **Winkeltreu** (Wulff / stereografisch) | Erhält die lokalen Winkel an den Schnittpunkten projizierter Kurven. Raumwinkel bleiben nicht erhalten. In der klassischen Kristallographie dient das Netz zum Ablesen von Winkeln zwischen Achsen oder Ebenen. |
 | **Flächentreu** (Schmidt / flächentreu / Lambert) | Erhält den Raumwinkel (die Fläche) jeder Region, verzerrt aber die Winkel. Bevorzugt für statistische Polfiguren, bei denen die relative Dichte von Bedeutung ist. |
 
 ### Hemisphäre
@@ -81,7 +83,7 @@ Obere = die $+Z$-Seite (zum Betrachter hin, siehe [Anhang A1.1](appendix/a1-coor
 - **Strukturfaktoren auf Intensität anwenden**: Wenn **Ebenen** oder **Kikuchi-Linienpaare** ausgewählt ist, wird jedes Element mit seinem Strukturfaktor gewichtet (Wellenquelle und Wellenlänge im [Wave-Tab](#wave) festlegen). Das Gewicht ist $I_{\mathrm{rel}} = |F_{hkl}|^2 / \max|F|^2$ über die angezeigte Menge: Im Modus **Ebenen** wird der Punktradius mit $\sqrt{I_{\mathrm{rel}}}$ multipliziert (d. h. $\propto |F_{hkl}|$); im Modus **Kikuchi-Linienpaare** ist die Deckkraft der Linien $I_{\mathrm{rel}}$.
 - **Anomale Dispersion**: bezieht die Terme $f'$, $f''$ der anomalen Röntgendispersion in die Strukturfaktoren ein. Nur für Röntgenstrahlen und im Modus **Ebenen** / **Kikuchi-Linienpaare** verfügbar.
 
-> Für trigonale/hexagonale Kristalle kann die Miller-Bravais-Notation (4-Index) über **Optionen ▸ Miller-Bravais-Index (hkil) verwenden** im Hauptfenster aktiviert werden.
+> Für hexagonale Kristalle und trigonale Kristalle in hexagonaler Aufstellung kann die Miller-Bravais-Notation (4-Index) über **Optionen ▸ Miller-Bravais-Index (hkil) verwenden** im Hauptfenster aktiviert werden.
 
 ---
 
@@ -93,13 +95,13 @@ Legt fest, welche Kristallebenen / Achsen gezeichnet werden.
 
 ### Bereichsmodus
 
-Geben Sie einen Bereich von \([uvw]\)- oder \((hkl)\)-Indizes an. ReciPro zählt jeden Index innerhalb der Grenzen auf und projiziert jeden einzelnen.
+Geben Sie einen Bereich von \([uvw]\)- oder \((hkl)\)-Indizes an. ReciPro wählt innerhalb der Grenzen die irreduziblen Indizes aus und projiziert jeweils den gesamten Satz kristallographisch äquivalenter Indizes.
 
-Im Bereichsmodus sind die Grenzen $\pm$ die eingegebenen Werte; berücksichtigt werden nur teilerfremde Indizes, gruppiert in Sätze kristallographisch äquivalenter Indizes (jeder Satz erhält eine Farbe).
+Im Bereichsmodus sind die Grenzen $\pm$ die eingegebenen Werte; berücksichtigt werden nur teilerfremde Indizes, gruppiert in Sätze kristallographisch äquivalenter Indizes. Die Farbzuordnung hängt von der Einstellung **Farbe rotieren** ab.
 
 ### Strukturfaktor-Modus
 
-Nur für **Ebenen** und **Kikuchi-Linienpaare** verfügbar. Projiziert die Ebenen mit dem größten $|F_{hkl}|^2$ für die aktuelle Wellenquelle. **Max.** legt die Anzahl der zu zeichnenden Ebenen fest (äquivalente Ebenen werden einzeln gezählt; im Modus **Ebenen** wird ein Reflex übersprungen, der zu einem stärkeren parallel ist — eine höhere oder niedrigere Ordnung davon, z. B. 222, wenn 111 stärker ist).
+Nur für **Ebenen** und **Kikuchi-Linienpaare** verfügbar. Projiziert die Ebenen mit dem größten $|F_{hkl}|^2$ für die aktuelle Wellenquelle. **Max.** gibt die angestrebte Anzahl an. Äquivalente Ebenen zählen einzeln, werden aber stets als vollständige Gruppe hinzugefügt. Dadurch kann die tatsächliche Anzahl höher ausfallen. Im Modus **Ebenen** wird ein Reflex übersprungen, der zu einem stärkeren parallel ist — eine höhere oder niedrigere Ordnung davon, z. B. 222, wenn 111 stärker ist.
 
 ### Spezifizierter Modus
 
@@ -135,7 +137,7 @@ Wird angezeigt, wenn **3D-Ansicht** aktiviert ist; die 3-D-Kugel erscheint in ei
 
 #### Outline
 
-Wie der Umriss des Stereonetzes gezeichnet wird — der Begrenzungskreis und das optionale Großkreis-Längen-/Breitengrad-Gitter. Wählen Sie **Äquator** oder **Pol**, schalten Sie **1°-Linien** und die **Hintergrund**-Füllung um, legen Sie die Gitterfarben **90° / 10° / 1°** fest und passen Sie die **Linienbreite** mit dem Schieberegler an.
+Der Umriss besteht aus dem Begrenzungskreis und einem optionalen Gitter aus Längen- und Breitenkreisen. Wählen Sie **Äquator** oder **Pol**. Sie können die **1°-Linien** ein- oder ausblenden, die Farbe für **Hintergrund** und die Gitterfarben **90° / 10° / 1°** wählen und mit dem Schieberegler die **Linienbreite** einstellen.
 
 #### Index labels
 
@@ -152,7 +154,7 @@ Wie der Umriss des Stereonetzes gezeichnet wird — der Begrenzungskreis und das
 
 ![Registerkarte Großkreis](../assets/cap-de-auto/FormStereonet.tabControl.tabPage2.png)
 
-Zeichnen Sie Großkreise (Kleinkreise werden nicht unterstützt). Geben Sie diese entweder über den **Zonenachsenindex** \([uvw]\) an (der Großkreis, der von der Zone dieser Achse gebildet wird) oder über **Zone aus zwei Ebenen** (die Zonenachse ist ihr Kreuzprodukt). Verwenden Sie **Hinzufügen** / **Entfernen**, um die Liste zu bearbeiten; das Abwählen eines Eintrags blendet diesen Kreis aus. Farbe und Linienstärke der Kreise sind ebenfalls konfigurierbar. Die Kreise folgen der unter [Mode](#mode) gewählten Projektionsmethode und Halbkugel (Wulff oder Schmidt, obere oder untere). <!-- 261105Cl 監査: Schmidt・下半球の大円 (268779a1) -->
+Zeichnen Sie Großkreise (Kleinkreise werden nicht unterstützt). Geben Sie diese entweder über den **Zonenachsenindex** \([uvw]\) an (der Großkreis, der von der Zone dieser Achse gebildet wird) oder über **Zone aus zwei Ebenen** (das Kreuzprodukt der beiden Tripel von Miller-Indizes ergibt die Indizes der Zonenachse). Verwenden Sie **Hinzufügen** / **Entfernen**, um die Liste zu bearbeiten; das Abwählen eines Eintrags blendet diesen Kreis aus. Farbe und Linienstärke der Kreise sind ebenfalls konfigurierbar. Die Kreise folgen der unter [Mode](#mode) gewählten Projektionsmethode und Halbkugel (Wulff oder Schmidt, obere oder untere). <!-- 261105Cl 監査: Schmidt・下半球の大円 (268779a1) -->
 
 ### Wave {#wave}
 

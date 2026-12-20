@@ -86,11 +86,11 @@ $$1 + e^{-\pi i (h+k+l)} = 0 \quad\Longleftrightarrow\quad h+k+l \ \text{odd}.$$
 
 $$F_{-\mathbf g} = \sum_j f_j\, e^{+2\pi i\,\mathbf g\cdot\mathbf r_j} = \left(\sum_j f_j\, e^{-2\pi i\,\mathbf g\cdot\mathbf r_j}\right)^{*} = F_{\mathbf g}^{*}, \qquad\text{hence}\qquad \lvert F_{hkl}\rvert = \lvert F_{\bar h\bar k\bar l}\rvert \quad\text{(Friedel's law).}$$
 
-於是繞射即使在晶體並非中心對稱時仍呈現中心對稱。**異常色散可以打破這一點。** 將結構因子寫成一個正常部分（可乾淨地取共軛）加上一個異常部分，在 ReciPro 的 $f = f_0 + f' - i f''$ 慣例下為 $F_{\mathbf g} = A_{\mathbf g} - i B_{\mathbf g}$ 與 $F_{-\mathbf g} = A_{\mathbf g}^{*} - i B_{\mathbf g}^{*}$，則 **Bijvoet 差**為
+因此，即使晶體沒有反演中心，繞射圖樣仍呈中心對稱。**異常色散可能破壞這種對稱性。** 分別以 $A_{\mathbf g}$ 和 $B_{\mathbf g}$ 表示 $f_0+f'$ 和 $f''$ 的貢獻。依 ReciPro 採用的 $f = f_0 + f' - i f''$ 慣例，$F_{\mathbf g} = A_{\mathbf g} - i B_{\mathbf g}$，而 $F_{-\mathbf g} = A_{\mathbf g}^{*} - i B_{\mathbf g}^{*}$。因此 **Bijvoet 差**為
 
 $$\lvert F_{\mathbf g}\rvert^2 - \lvert F_{-\mathbf g}\rvert^2 = -4\,\operatorname{Im}\!\left(A_{\mathbf g}\, B_{\mathbf g}^{*}\right),$$
 
-只有當正常部分與異常部分具有不同相位時才不為零 — 也就是當化學上不同的異常散射體佔據非中心對稱位置時。（對於中心對稱結構、單一元素，或每個原子皆帶有相同複數因子的任何情形，此差值皆消失。）這正是得以判定非中心對稱晶體之絕對結構（手性）的依據，也是一旦選擇接近某吸收邊的 X 射線能量後，ReciPro 對弗里德爾對報告出非零 `F_inv` 與相異 $\lvert F\rvert$ 的物理原因。
+此差值不為零的充要條件是 $A_{\mathbf g}$ 和 $B_{\mathbf g}$ 都不為零，且兩者的相位差不是 $\pi$ 的整數倍。若結構具中心對稱性，或所有原子散射因子都是同一複數的實數倍，差值就為零。Bijvoet 差可用來判定非中心對稱晶體的絕對結構，即使晶體不具手性也適用。在吸收邊附近，ReciPro 算出的弗里德爾對可能有不同的 $\lvert F\rvert$ 值。單憑 `F_inv` 不為零，無法斷定有 Bijvoet 差。
 
 ---
 

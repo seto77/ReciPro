@@ -774,7 +774,7 @@
             toolTip.SetToolTip(checkBoxAutoRowSize, resources.GetString("checkBoxAutoRowSize.ToolTip")); // 260531Cl
             checkBoxAutoRowSize.Size = new System.Drawing.Size(161, 23);
             checkBoxAutoRowSize.TabIndex = 12;
-            checkBoxAutoRowSize.Text = "Auto resize row width";
+            checkBoxAutoRowSize.Text = "Auto-fit column widths";
             checkBoxAutoRowSize.UseVisualStyleBackColor = true;
             checkBoxAutoRowSize.CheckedChanged += CheckBoxAutoRowSize_CheckedChanged;
             // 

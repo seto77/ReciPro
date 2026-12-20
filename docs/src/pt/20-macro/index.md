@@ -17,12 +17,12 @@ Na captura de tela acima, **Mostrar exemplos** está ativado, exibindo as macros
 | Atalho | Ação |
 |----------|--------|
 | <kbd>F1</kbd> | Abrir esta página do manual on-line |
-| <kbd>CTRL</kbd>+<kbd>S</kbd> | Salvar o texto do editor de volta na entrada selecionada da lista de macros |
+| <kbd>CTRL</kbd>+<kbd>S</kbd> | Salva o texto do editor na entrada selecionada da lista de macros se o campo de nome contiver o nome dessa macro. |
 | <kbd>F10</kbd> | Avançar um passo (durante a execução passo a passo) |
 | Clique duplo em uma linha da lista de ajuda de funções | Inserir a assinatura dessa função na posição do cursor |
 | Arrastar um arquivo `.mcr` para a janela | Carregá-lo no editor e adicioná-lo à lista de macros (o nome do arquivo se torna o nome da macro) |
 
-**Run**, **Step** e **Stop** são botões (sem atalho de teclado).
+Os botões **Run macro**, **Step by step** e **Stop** não têm atalhos de teclado. Depois de clicar em **Step by step**, avance com o botão **Next step (<kbd>F10</kbd>)**.
 
 → Veja **[21. Atalhos de teclado e mouse](../21-shortcuts.md)** para todas as janelas em um relance.
 
@@ -44,13 +44,13 @@ O editor de macros é composto pelas seguintes áreas:
 
 | Área | Finalidade |
 |------|---------|
-| **Lista de macros** (esquerda) | Macros armazenadas. `Add` acrescenta uma nova macro, `Replace` sobrescreve a selecionada, `Delete` a remove. Up/Down reordenam. |
+| **Lista de macros** (esquerda) | Macros armazenadas. `Add` acrescenta uma nova macro, `Replace` sobrescreve a selecionada, `Delete` a remove. Os botões ↑ e ↓ mudam a ordem da lista. |
 | **Campo de nome** (topo) | Identificador da macro em edição. |
 | **Menu File** | **Load file** lê um arquivo `.mcr` (UTF-8) e o adiciona à lista; **Save file** grava o texto do editor num arquivo `.mcr`. |
 | **Área de código** (direita) | Editor de código Python com calha de números de linha, recuo automático e popup de ajuda de sintaxe. |
 | **Tabela de funções integradas** (parte inferior) | Lista das funções/propriedades integradas fornecidas pelo ReciPro, cada uma com uma descrição de Ajuda. Uma referência durante a escrita do código. |
 | **Barra de status** (na base) | Mostra a posição atual do cursor como `Line N, Col M`. |
-| **Painel de depuração** (visível durante a execução em Step) | Lista as variáveis locais na linha atual. |
+| **Painel de depuração** (visível durante a execução passo a passo) | Lista as variáveis locais na linha atual. |
 
 A barra de título mostra **`Macro*`** (com asterisco) enquanto houver edições não salvas, e volta a **`Macro`** após Add / Replace / <kbd>CTRL</kbd>+<kbd>S</kbd>.
 
@@ -74,12 +74,12 @@ Ativar **Mostrar exemplos** (canto superior esquerdo) substitui temporariamente 
 
 | Atalho | Ação |
 |----------|--------|
-| <kbd>CTRL</kbd>+<kbd>S</kbd> | Salvar o código atual na entrada de macro selecionada (no local) |
-| <kbd>F10</kbd> | Avançar para a próxima linha (durante a execução em Step) |
+| <kbd>CTRL</kbd>+<kbd>S</kbd> | Sobrescreve a macro selecionada se o nome no campo for igual ao da macro. |
+| <kbd>F10</kbd> | Avançar para a próxima linha (durante a execução passo a passo) |
 | <kbd>ENTER</kbd> | Inserir nova linha com recuo automático |
 | <kbd>TAB</kbd> / <kbd>SHIFT</kbd>+<kbd>TAB</kbd> | Recuar / reduzir recuo |
 | <kbd>BACKSPACE</kbd> | Excluir um nível de recuo se estiver dentro dos espaços iniciais |
-| <kbd>CTRL</kbd>+<kbd>↑</kbd> / <kbd>CTRL</kbd>+<kbd>↓</kbd> | N/A — use os botões Up/Down para reordenar as macros |
+| <kbd>CTRL</kbd>+<kbd>↑</kbd> / <kbd>CTRL</kbd>+<kbd>↓</kbd> | N/A — use os botões ↑ e ↓ para reordenar as macros |
 
 ---
 
@@ -90,7 +90,7 @@ Dois modos de execução:
 - **Run macro**: Executa o código até o fim. Os erros abrem uma caixa de diálogo mostrando o traceback do Python e destacam a linha problemática no editor.
 - **Step by step**: Pausa antes de cada linha. O painel de depuração mostra as variáveis locais. Use <kbd>F10</kbd> (ou o botão **Next step (F10)**) para avançar, ou **Stop** para abortar.
 
-**Stop** funciona apenas no modo Step (a execução padrão de Run macro não pode ser interrompida porque o IronPython não respeita `CancellationToken` e tudo é executado na thread da interface).
+**Stop** só funciona no modo **Step by step**. Não é possível interromper a execução iniciada com **Run macro** porque o IronPython ignora `CancellationToken` e o código é executado na thread da interface.
 
 ---
 
@@ -107,15 +107,18 @@ Este ambiente de macros é o **IronPython 3.4**. Nem todos os recursos do Python
 - Controle de fluxo: `if`/`elif`/`else`, `for`, `while`, `def`, `class`, `return`, `try`/`except`/`finally`, `pass`, `break`, `continue`, `lambda`
 - Literais: `True`, `False`, `None`
 - Funções integradas: `len`, `range`, `abs`, `min`, `max`, `sum`, `sorted`, `enumerate`, `zip`, `int`, `float`, `str`, `list`, `dict`, `tuple`, `type`, `isinstance`
-- Módulos da biblioteca padrão que são Python puro: `random`, `datetime`, `time`, `re`, `json`, `itertools`, `functools`, `collections`
+- O módulo `math` já está importado. A disponibilidade dos demais módulos da biblioteca padrão depende do ambiente de execução.
 
 Esses fundamentos estão pré-registrados no popup de autocompletar, de modo que você pode descobri-los digitando as primeiras letras.
 
-### NÃO utilizável
+### Saída e arquivos
 
-- **`print()`** : não há janela de console; a saída não vai a lugar nenhum. Use **Step by step** e observe o painel de depuração para inspecionar valores. (Exceção: quando a macro é executada de fora — pela linha de comando `/o` ou pelo [named pipe](3-external-control.md) — a saída de `print()` *é* capturada e devolvida.)
-- **`input()`** : sem stdin.
-- **E/S de arquivo** (`open`, `with open`) : não destinada a macros. Use os auxiliares `ReciPro.File.*` em vez disso.
+- **`print()`** não exibe a saída no editor de macros. Para inspecionar valores, use **Step by step** e o painel de depuração. Na execução externa, a saída pode ser capturada com a opção `/o` da linha de comando, pelo [pipe nomeado](3-external-control.md) ou por um [assistente de IA](4-ai-mcp.md#own-macros).
+- **Para ler e gravar arquivos** de cristais e de texto, use `ReciPro.File.*`. Se usar `open()` do Python, use um bloco `with open(...)` para garantir o fechamento do arquivo.
+
+### Recursos indisponíveis
+
+- **`input()`** não funciona porque não há entrada padrão.
 - **Pacotes com extensões em C**: `numpy`, `scipy`, `pandas`, `matplotlib` — não compatíveis com o IronPython.
 
 ---
@@ -164,4 +167,4 @@ O editor seleciona automaticamente a linha relatada no traceback (o quadro mais 
 - [20.1. Funções integradas](1-built-in-functions.md)
 - [20.2. Exemplos](2-examples.md)
 - [20.3. Controle externo (linha de comando e named pipe)](3-external-control.md)
-- [20.4. Cálculos a partir de assistentes de IA (MCP)](4-ai-mcp.md)
+- [20.4. Como usar o ReciPro com assistentes de IA (MCP)](4-ai-mcp.md)

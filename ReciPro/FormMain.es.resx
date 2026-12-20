@@ -368,7 +368,7 @@ rotación que define la orientación del cristal.</value>
   </data>
   <data name="indexControlPlane.ToolTip" xml:space="preserve">
     <value>Índices del plano cristalino (h k l) hacia el que mirar. Haga clic
-en 'Plane' para rotar el cristal de modo que la normal de este
+en 'Plano' para rotar el cristal de modo que la normal de este
 plano apunte hacia usted (fuera de la pantalla).</value>
   </data>
   <data name="numericBoxStep.ToolTip" xml:space="preserve">
@@ -394,7 +394,7 @@ edite para fijar la orientación directamente.</value>
   </data>
   <data name="indexControlAxis.ToolTip" xml:space="preserve">
     <value>Índices del eje de zona [u v w] hacia el que mirar. Haga clic
-en 'Axis' para rotar el cristal de modo que esta dirección
+en 'Eje' para rotar el cristal de modo que esta dirección
 apunte hacia usted (fuera de la pantalla).</value>
   </data>
   <data name="labelCurrentIndex.ToolTip" xml:space="preserve">
@@ -448,10 +448,10 @@ dinámicos en lugar de átomos neutros. Off = IAM de átomos neutros con factore
   </data>
   <data name="listBox.ToolTip" xml:space="preserve">
     <value>Aquí se muestra la lista de cristales.
-Para añadir un cristal nuevo, fije sus datos en el panel 'Crystal Information' de abajo y haga clic en 'Añadir'.
-Para modificar un cristal, selecciónelo, actualice sus datos en el panel 'Crystal Information' y haga clic en 'Reemplazar'.
+Para añadir un cristal nuevo, fije sus datos en el panel 'Información del cristal' de abajo y haga clic en 'Añadir'.
+Para modificar un cristal, selecciónelo, actualice sus datos en el panel 'Información del cristal' y haga clic en 'Reemplazar'.
 Para quitar un cristal de la lista, selecciónelo y haga clic en 'Eliminar'.
-Para quitar todos los cristales de la lista, haga clic en 'Clear All'.</value>
+Para quitar todos los cristales de la lista, haga clic en 'Borrar todos los cristales'.</value>
   </data>
   <data name="groupBoxCurrentDirection.ToolTip" xml:space="preserve">
     <value>Orientación actual del cristal seleccionado.</value>

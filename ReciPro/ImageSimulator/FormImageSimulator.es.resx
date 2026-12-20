@@ -683,11 +683,11 @@ los efectos de transferencia de imagen TEM/STEM.</value>
   </data>
   <data name="numericBoxThickness.ToolTip" xml:space="preserve">
     <value>Espesor de la muestra.
-Este valor se ignora cuando se selecciona el modo "Serial image".</value>
+Este valor se ignora cuando se selecciona el modo "Imagen en serie".</value>
   </data>
   <data name="numericBoxThickness.ToolTip1" xml:space="preserve">
     <value>Espesor de la muestra.
-Este valor se ignora cuando se selecciona el modo "Serial image".</value>
+Este valor se ignora cuando se selecciona el modo "Imagen en serie".</value>
   </data>
   <data name="checkBoxRealTimeSimulation.ToolTip" xml:space="preserve">
     <value>Cuando está marcado, la imagen se calcula
@@ -968,7 +968,7 @@ a lo largo del eje horizontal de la cuadrícula de imágenes en serie.</value>
     <value>Arrastrar un rectángulo con el botón derecho : Acercar a la región seleccionada</value>
   </data>
   <data name="shortcutHint05ToolStripMenuItem.Text" xml:space="preserve">
-    <value>Clic derecho / doble clic derecho : Alejar (×1/1.2)</value>
+    <value>Clic derecho / doble clic derecho : Alejar (×1/1.2; un doble clic cuenta dos veces)</value>
   </data>
   <data name="shortcutHint06ToolStripMenuItem.Text" xml:space="preserve">
     <value>Ctrl + arrastrar un rectángulo con el botón derecho : Seleccionar un área rectangular</value>

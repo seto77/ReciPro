@@ -63,7 +63,7 @@ $U_g$ e $U'_g$ possono essere mostrati contemporaneamente (per ciascuno selezion
 
 ![Onde](../../assets/cap-it-auto/FormImageSimulator.splitContainer1.groupBoxSimulation.panelModeOptions.panelImageProperties.groupBoxDiffractedWaves.png)
 
-- Numero massimo di onde di Bloch (coefficienti di Fourier) incluse nella sintesi di Fourier del potenziale (predefinito 80). Valori più grandi includono frequenze spaziali più elevate e riproducono dettagli più fini del potenziale.
+- Numero richiesto di fasci diffratti i cui coefficienti di Fourier del potenziale entrano nella sintesi di Fourier (predefinito 80). Valori più grandi includono frequenze spaziali più elevate e riproducono dettagli più fini del potenziale.
 
 ---
 

@@ -20,7 +20,7 @@ Simula o padrão de difração produzido quando um feixe de elétrons paralelo a
 
 ![Fonte de ondas](../../assets/cap-pt-auto/FormDiffractionSimulator.groupBoxSpotProperty.panelSimulationOptions.flowLayoutPanelWaveLength.png)
 
-Defina a fonte de radiação como **Elétrons**. Insira a energia (keV) ou o comprimento de onda (Å ou nm, alternável; padrão Å) e o comprimento de onda corrigido relativisticamente é calculado. O valor inicial é 200 keV; o menu **Predefinições** define 300 / 200 / 120 kV com um clique. Para fontes de raios X e nêutrons, consulte [Simulação de difração de raios X](5-x-ray-neutron-diffraction.md).
+Defina a fonte de radiação como **Elétrons**. Informe a energia (keV) ou o comprimento de onda (Å ou nm, padrão Å). O ReciPro calcula a outra grandeza pela relação relativística entre energia e comprimento de onda. O valor inicial é 200 keV; o menu **Predefinições** define 300 / 200 / 120 kV com um clique. Para fontes de raios X e nêutrons, consulte [Simulação de difração de raios X](5-x-ray-neutron-diffraction.md).
 
 ---
 
@@ -42,25 +42,25 @@ Seleciona como as intensidades dos spots são calculadas.
 
 ### Somente erro de excitação
 
-A intensidade é determinada exclusivamente pela distância geométrica entre a esfera de Ewald e o ponto da rede recíproca (o erro de excitação $S_g$). Ela é máxima em $S_g = 0$ — exatamente sobre a esfera — e decai à medida que $\lvert S_g\rvert$ aumenta, chegando a zero assim que $\lvert S_g\rvert$ excede o **Raio do ponto** indicado para o ponto da rede recíproca. Como o fator de estrutura do cristal é ignorado, este é o modo mais rápido e adequado para verificar as posições dos spots de difração.
+Em geral, o tamanho ou o brilho do ponto diminui à medida que aumenta a distância radial do ponto da rede recíproca à esfera de Ewald. Em **Esfera sólida**, o ponto deixa de ser desenhado quando essa distância é maior ou igual ao **Raio do ponto**. Em **Gaussiana**, o limite é três vezes o **Raio do ponto**, também excluído. Como ignora o fator de estrutura do cristal, este é o modo mais rápido e serve para conferir as posições dos pontos de difração.
 
 Somente neste modo aparecem as seguintes opções:
 
 | Opção | Descrição |
 |--------|-------------|
-| **Excluir todas as reflexões proibidas** | Oculta todos os reflexos proibidos pelo grupo espacial (centragem de rede, eixos helicoidais e planos de deslizamento). Marcá-la também marca e bloqueia a opção seguinte. |
-| **Excluir reflexões proibidas por centragem de rede** | Oculta apenas os reflexos proibidos pela centragem de rede (ativada por padrão). |
-| **Desenhar todos os pontos com o mesmo raio** | Desenha todos os spots excitados com o raio completo *R*, independentemente de $S_g$. |
+| **Excluir todas as reflexões proibidas** | Oculta todas as reflexões proibidas pelo grupo espacial (centragem de rede, eixos helicoidais e planos de deslizamento). Marcá-la também marca e bloqueia a opção seguinte. |
+| **Excluir reflexões proibidas por centragem de rede** | Oculta apenas as reflexões proibidas pela centragem de rede (ativada por padrão). |
+| **Desenhar todos os pontos com o mesmo raio** | Desenha cada ponto incluído com o tamanho e o brilho que teria sobre a esfera de Ewald. O limite de corte permanece o mesmo. |
 
 Os reflexos proibidos que permanecem visíveis são desenhados nas cores de **Pontos extintos** (consulte [Spot appearance](#spot-appearance)).
 
 ### Cinemática
 
-Além do erro de excitação, o fator de estrutura cinemático $\lvert F_{hkl} \rvert^2$ é incorporado à intensidade. As regras de extinção são corretamente refletidas, tornando este modo adequado para amostras finas ou difração fraca.
+Além do erro de excitação, o quadrado do módulo do fator de estrutura $\lvert F_{hkl} \rvert^2$ é incorporado à intensidade. As regras de extinção são corretamente refletidas, tornando este modo adequado para amostras finas ou difração fraca.
 
 ### Dinâmica (método de ondas de Bloch, somente elétron)
 
-Um cálculo dinâmico rigoroso pelo método de ondas de Bloch (método de Bethe). Ele reproduz o espalhamento múltiplo e a variação da intensidade dependente da espessura, e é necessário para amostras espessas ou difração forte. Disponível apenas quando **Elétrons** está selecionado. Para a teoria, consulte [Apêndice A3. Método de ondas de Bloch](../appendix/a3-bloch-wave/calculation.md).
+O método das ondas de Bloch (método de Bethe) leva em conta o espalhamento múltiplo e a variação da intensidade com a espessura. É útil para amostras espessas ou reflexões fortemente excitadas. Disponível apenas com **Elétrons**. Para a teoria, consulte o [Apêndice A3. Método das ondas de Bloch](../appendix/a3-bloch-wave/calculation.md).
 
 > **Nota**: Quando **Teoria dinâmica** está selecionada, um painel **Configurações de ondas de Bloch** aparece abaixo.
 
@@ -74,7 +74,7 @@ Ativo apenas quando **Cálculo de intensidade = Teoria dinâmica**.
 
 | Parâmetro | Descrição |
 |-----------|-------------|
-| **Número de ondas difratadas** | Número de ondas de Bloch incluídas no problema de autovalores (8–1000, padrão 240). Valores maiores fornecem intensidades mais precisas, mas aumentam o tempo de cálculo com $O(N^3)$ |
+| **Ondas difratadas** | Número solicitado de feixes difratados (8–1000, padrão 240). Empates no limite de seleção podem aumentar o número efetivo. Verifique a convergência aumentando o número de feixes. O custo do cálculo dos autovalores cresce como $O(N^3)$. |
 | **Espessura** | Espessura da amostra (nm) usada no cálculo dinâmico (0.01–10000 nm, padrão 50 nm) |
 
 ---
@@ -86,8 +86,8 @@ Ativo apenas quando **Cálculo de intensidade = Teoria dinâmica**.
 Controla como cada spot de difração é renderizado.
 
 
-- **Esfera sólida / Gaussiana** : o modelo geométrico do ponto da rede recíproca (padrão **Esfera sólida**). **Esfera sólida** desenha a seção transversal (um círculo) entre uma esfera e a esfera de Ewald: o raio da esfera é $R\,I^{1/3}$ para **Cinemático & erro exc.** (volume da esfera ∝ intensidade) e $R$ para **Apenas erro de exc.**; para **Teoria dinâmica**, desenha-se um disco de raio $R\,I_\text{dyn}^{1/2}$ (área ∝ intensidade) sem o corte pela esfera de Ewald. **Gaussiana** desenha a seção transversal (uma gaussiana 2-D) de uma gaussiana 3-D com $\sigma = R$, cuja integral corresponde à intensidade de difração.
-- **Opacidade** : transparência do spot (0 = transparente, 1 = opaco).
+- **Esfera sólida / Gaussiana** : o modelo geométrico do ponto da rede recíproca (padrão **Esfera sólida**). **Esfera sólida** desenha a seção transversal (um círculo) entre uma esfera e a esfera de Ewald: o raio da esfera é $R\,I^{1/3}$ para **Cinemático & erro exc.** (volume da esfera ∝ intensidade) e $R$ para **Apenas erro de exc.**; para **Teoria dinâmica**, desenha-se um disco de raio $R\,I_\text{dyn}^{1/2}$ (área ∝ intensidade) sem o corte pela esfera de Ewald. **Gaussiana** desenha uma gaussiana bidimensional com $\sigma = R$. Nos modos de erro de excitação e cinemático, ela representa uma seção de uma gaussiana tridimensional. No modo dinâmico, em escala linear, a integral é proporcional à intensidade difratada.
+- **Opacidade** varia de 0 a 100 %. Para **Esfera sólida**, 0 % corresponde a um ponto transparente e 100 % a um ponto opaco. Para **Gaussiana**, o ajuste só modifica a opacidade dependente da intensidade na escala de cores **Gray**.
 - **Raio do ponto (R)** : raio virtual do ponto da rede recíproca (nm⁻¹; 0.01–1, padrão 0.2). O tamanho do spot é fixado pela combinação do modo de **Aparência** e do **Cálculo de intensidade** (veja acima).
 - **Brilho**, **Escala de cores**, **Escala log** : exibidos apenas no modo **Gaussiana**. **Brilho** ajusta a intensidade integrada da gaussiana renderizada; a **Escala de cores** é **Gray** (spots nas cores de ponto abaixo), **Cold-warm**, **Spectrum** ou **Fire**; **Escala log** exibe as intensidades em escala logarítmica (útil para padrões com grande contraste de intensidade).
 - **Cor do ponto** : exibida enquanto a **Escala de cores** for **Gray** (a configuração inicial). **Pontos gerais**, **Pontos extintos (paraf./desl.)** e **Pontos extintos (centragem)** definem as cores dos reflexos permitidos e proibidos.
@@ -107,7 +107,7 @@ Os rótulos sobrepostos aos spots são selecionados na [barra de ferramentas](in
 | **Distância** | distância no detector entre o spot e o spot transmitido (direto) (mm), medida entre as posições desenhadas; por isso vale também para um detector inclinado, para a câmera de precessão de raios X e para o Retro-Laue (medida a partir do orifício do feixe); não é exibida quando o feixe transmitido não atinge o detector <!-- 261105Cl 監査: DrawDiffractionSpotsLabel (C15)。L2 tan2θ は傾けない平板の検出器だけ --> |
 | **2θ** | ângulo de espalhamento $2\theta$ (mesma definição dos círculos concêntricos da escala 2θ) |
 | **χ** | ângulo azimutal $\chi$, medido a partir da direção para cima (12 horas), positivo no sentido horário (mesma definição das linhas radiais da escala azimutal) |
-| **Erro excit.** | erro de excitação $S_g$, em nm⁻¹ ou Å⁻¹ conforme a unidade de comprimento da janela principal |
+| **Erro excit.** | Erro de excitação $S_g$ no modo dinâmico ou desvio radial com sinal em relação à esfera de Ewald nos demais modos, em nm⁻¹ ou Å⁻¹ conforme a unidade de comprimento da janela principal. |
 | **Intensidade** | intensidade relativa (%) no modo **Cinemático & erro exc.**; no modo **Teoria dinâmica**, a intensidade relativa (% do feixe difratado mais intenso, excluindo 000) e a amplitude complexa na superfície de saída. Nada é exibido no modo **Apenas erro de exc.** |
 
 ---

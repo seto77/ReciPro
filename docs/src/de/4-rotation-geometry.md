@@ -4,7 +4,7 @@ Dieses Fenster stellt den Rotationszustand eines Kristalls als 3×3-Matrix dar u
 
 ![Rotationsgeometrie](../assets/cap-de-auto/FormRotationMatrix.png)
 
-ReciPro verwendet drei Eulerwinkel — **Ψ**, **Θ** und **Φ** — die in der Reihenfolge **Z–X–Z** angewendet werden. Diese Konvention stimmt jedoch nicht zwangsläufig mit den Goniometerachsen Ihres tatsächlichen Geräts überein. Das Fenster **Rotationsgeometrie** ermöglicht es Ihnen, die Eulerwinkel von ReciPro in ein beliebig definiertes Koordinatensystem umzurechnen, und unterstützt so die Goniometereinstellung im Labor. <!-- 261105Cl 監査: 画面の欄の見出し・ツールチップ (Φ, Θ, Ψ) に合わせ θ → Θ に統一 -->
+ReciPro verwendet drei Eulerwinkel — **Ψ**, **Θ** und **Φ** — die in der Reihenfolge **Z–X–Z** angewendet werden. Diese Konvention stimmt jedoch nicht zwangsläufig mit den Goniometerachsen Ihres tatsächlichen Geräts überein. Das Fenster **Rotationsgeometrie** ermöglicht es Ihnen, die Eulerwinkel von ReciPro in Goniometerwinkel für die unterstützten Kombinationen der positiven X-, Y- und Z-Achsen des Laborsystems umzurechnen. <!-- 261105Cl 監査: 画面の欄の見出し・ツールチップ (Φ, Θ, Ψ) に合わせ θ → Θ に統一 -->
 
 ---
 
@@ -26,7 +26,7 @@ In den kleinen Ansichten *Axes* und *Objects* sind Zoomen und Verschieben deakti
 
 ## ReciPro-Koordinatensystem (ZXZ)
 
-Die obere Hälfte des Fensters zeigt den Rotationszustand im "ReciPro-Koordinatensystem".
+Die linke Hälfte des Fensters zeigt den Rotationszustand im "ReciPro-Koordinatensystem".
 
 - **Φ, Θ, Ψ** sind schreibgeschützte Felder, die die aktuelle Orientierung anzeigen (die Euler-Winkel des Hauptfensters). Rotationen, die bei geschlossenem Fenster vorgenommen werden, werden beim erneuten Öffnen angezeigt. <!-- 261105Cl 監査: 読み取り専用の表示・開き直したときの反映 (FormRotation.cs) -->
 - **Rotationsmatrix** zeigt die 3×3-Matrix an, die dem aktuellen Rotationszustand entspricht.
@@ -41,7 +41,7 @@ Die Kristallorientierung wird durch drei Rotationen parametrisiert. Im **körper
 
 Dieselbe Rotation, im **raumfesten Labor**-Bezugssystem betrachtet, ist die umgekehrte Abfolge (Ψ um $Z$, dann Θ um $X$, dann Φ um $Z$); diese Beschreibung wird in [Anhang A1.1](appendix/a1-coordinate-system/1-orientation.md) verwendet. Beide ergeben die identische Matrix $R$ unten; Φ ist einfach die äußerste (goniometerartige) Achse und Ψ die innerste.
 
-Die Felder Φ, Θ, Ψ und die neun Matrixfelder sind **schreibgeschützte** Anzeigen. Um die Orientierung zu ändern, drehen Sie den Kristall im Hauptfenster, verwenden Sie **Aus Excel einfügen** oder bearbeiten Sie (bei aktiviertem **Verknüpfen**) die Winkel der experimentellen Achsen weiter unten; jede Änderung wird an das Hauptfenster und alle verknüpften Simulatoren weitergegeben.
+Die Felder Φ, Θ, Ψ und die neun Matrixfelder sind **schreibgeschützte** Anzeigen. Um die Orientierung zu ändern, drehen Sie den Kristall im Hauptfenster, verwenden Sie **Aus Excel einfügen** oder bearbeiten Sie (bei aktiviertem **Verknüpfen**) die Winkel der experimentellen Achsen auf der rechten Seite. Jede Änderung wird an das Hauptfenster und alle verknüpften Simulatoren weitergegeben.
 
 ### Rotationsmatrix
 
@@ -105,7 +105,7 @@ Die graue Kugel im Zentrum stellt die Probe dar. Die kleinen roten / grünen / b
 
 ## Experimentelles Koordinatensystem
 
-Die untere Hälfte definiert Eulerwinkel auf einem beliebigen Satz von Rotationsachsen und liest bzw. setzt den Goniometerzustand. Dies wird als **Experimentelles Koordinatensystem** bezeichnet.
+Die rechte Fensterhälfte (**Experimentelles Koordinatensystem**) dient zum Ablesen und Einstellen der Goniometerwinkel. Wählen Sie für die Drehachsen der Eulerwinkel eine unterstützte Kombination der positiven X-, Y- und Z-Achsen des Laborsystems.
 
 ### 1., 2., 3. Achse
 
@@ -146,7 +146,7 @@ Wird der Kristall gedreht, während dieses Fenster bei aktiviertem **Verknüpfen
 1. Stellen Sie im Labor ein Goniometer so ein, dass die *a*-Achse eines Kristalls mit der Einfallsrichtung der Röntgenstrahlung ausgerichtet ist und die *b*-Achse horizontal liegt.
 2. Geben Sie die Eulerwinkel des Labor-Goniometers im experimentellen Koordinatensystem ein.
 3. Drehen Sie den Kristall im Hauptfenster so, dass die *a*-Achse zur Bildschirmnormalen und die *b*-Achse horizontal weist.
-4. Aktivieren Sie **Verknüpfen** — jetzt werden, sobald Sie den Kristall im Hauptfenster auf eine andere Orientierung ausrichten, automatisch die erforderlichen Goniometerwinkel angezeigt.
+4. Aktivieren Sie **Verknüpfen**. Wenn Sie den Kristall im Hauptfenster durch Ziehen oder mit den Drehschaltflächen drehen, erscheinen automatisch die erforderlichen Goniometerwinkel.
 
 ---
 

@@ -696,7 +696,7 @@ Dieser Wert wird ignoriert, wenn der Modus "Serienbild" ausgewählt ist.</value>
   </data>
   <data name="numericBoxThickness.ToolTip1" xml:space="preserve">
     <value>Probendicke.
-Dieser Wert wird ignoriert, wenn der Modus "Serial image" ausgewählt ist.</value>
+Dieser Wert wird ignoriert, wenn der Modus "Serienbild" ausgewählt ist.</value>
   </data>
   <data name="checkBoxRealTimeSimulation.ToolTip" xml:space="preserve">
     <value>Wenn aktiviert, wird das Bild sofort
@@ -746,7 +746,7 @@ das aus TDS (Thermal Diffuse Scattering) entsteht.</value>
   </data>
   <data name="comboBoxScaleColorScale.ToolTip" xml:space="preserve">
     <value>Wählt die Farbskala zur Anzeige des Bildes:
-Graustufen oder eine Cold-Warm-Farbkarte (Blau-Rot).</value>
+Graustufen oder eine Cold-warm-Farbkarte (Blau-Rot).</value>
   </data>
   <data name="numericBoxDefocusNum.ToolTip" xml:space="preserve">
     <value>Anzahl der zu erzeugenden Defokus-Werte
@@ -928,7 +928,7 @@ Start/Step/Num gefüllt, aber direkt editierbar.</value>
 das TEM-Abbildungsbedingungen speichert und abruft.</value>
   </data>
   <data name="label25.ToolTip" xml:space="preserve">
-    <value>Farbskala zur Abbildung der Bildintensität (Grau oder Cold-Warm).</value>
+    <value>Farbskala zur Abbildung der Bildintensität (Grau oder Cold-warm).</value>
   </data>
   <data name="label6.ToolTip" xml:space="preserve">
     <value>Wählt, welche Größe (Defokus oder Dicke) entlang
@@ -977,7 +977,7 @@ der horizontalen Achse des Bildserien-Gitters variiert.</value>
     <value>Mit rechter Maustaste ein Rechteck ziehen : In den ausgewählten Bereich hineinzoomen</value>
   </data>
   <data name="shortcutHint05ToolStripMenuItem.Text" xml:space="preserve">
-    <value>Rechtsklick / Rechter Doppelklick : Herauszoomen (×1/1.2)</value>
+    <value>Rechtsklick / Rechter Doppelklick : Herauszoomen (×1/1.2; ein Doppelklick zählt zweimal)</value>
   </data>
   <data name="shortcutHint06ToolStripMenuItem.Text" xml:space="preserve">
     <value>Ctrl + mit rechter Maustaste ein Rechteck ziehen : Einen rechteckigen Bereich auswählen</value>

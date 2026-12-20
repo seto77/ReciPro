@@ -87,10 +87,13 @@ sont en nanomètres (nm), non en Ångströms ;
 les nombres d'onde sont en 1/nm, non en 2π/nm.</value>
   </data>
   <data name="label9.ToolTip" xml:space="preserve">
-    <value>Légende des colonnes du tableau : Vg/Ug = potentiel cristallin
-pour la diffusion élastique ; V'g/U'g = potentiel imaginaire
-(d'absorption) pour la diffusion diffuse thermique ;
-Φ = amplitude de l'onde diffractée à la surface de sortie.</value>
+    <value>Légende des colonnes du tableau
+Vg/Ug = potentiel cristallin de diffusion élastique
+V'g/U'g = potentiel imaginaire d'absorption dû à la
+diffusion thermique diffuse
+Φ = amplitude complexe à la surface de sortie en SAED ou
+racine carrée de l'intensité moyennée sur les orientations
+en PED.</value>
   </data>
   <data name="numericBoxEffectiveDigit.ToolTip" xml:space="preserve">
     <value>Nombre de chiffres significatifs (1-16) utilisés pour
@@ -183,19 +186,19 @@ dynamique, en nanomètres (nm). L'amplitude diffractée
 Φ dépend de cette épaisseur. En lecture seule.</value>
   </data>
   <data name="textBoxWaveLength.ToolTip" xml:space="preserve">
-    <value>Longueur d'onde relativiste des électrons (=
-1/k_vac), en nanomètres (nm), calculée
-à partir de la tension d'accélération. En lecture seule.</value>
+    <value>Longueur d'onde du faisceau incident en nanomètres (nm),
+avec correction relativiste pour les électrons. Lecture
+seule.</value>
   </data>
   <data name="label1.ToolTip" xml:space="preserve">
-    <value>Longueur d'onde relativiste des électrons (=
-1/k_vac), en nanomètres (nm), calculée
-à partir de la tension d'accélération. En lecture seule.</value>
+    <value>Longueur d'onde du faisceau incident en nanomètres (nm),
+avec correction relativiste pour les électrons. Lecture
+seule.</value>
   </data>
   <data name="label3.ToolTip" xml:space="preserve">
-    <value>Longueur d'onde relativiste des électrons (=
-1/k_vac), en nanomètres (nm), calculée
-à partir de la tension d'accélération. En lecture seule.</value>
+    <value>Longueur d'onde du faisceau incident en nanomètres (nm),
+avec correction relativiste pour les électrons. Lecture
+seule.</value>
   </data>
   <data name="label15.ToolTip" xml:space="preserve">
     <value>Choisit l'unité utilisée pour afficher les colonnes

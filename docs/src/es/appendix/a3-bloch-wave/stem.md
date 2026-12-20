@@ -54,11 +54,11 @@ Escribiendo un píxel sumado como $a+ib$, la forma correcta de reducirlo a una i
 
 $$I_{\mathrm{sym}}(\mathbf q)=\tfrac12\left[I(\mathbf q)+I(-\mathbf q)^{*}\right]$$
 
-y sumar después. Tomar el módulo $\sqrt{a^{2}+b^{2}}\simeq a+b^{2}/2a$ **no** es equivalente, y falla de cuatro maneras distintas:
+y sumar después. Tomar el módulo $\sqrt{a^{2}+b^{2}}$ tiene cuatro inconvenientes. Para $a>0$ y $|b|\ll a$, el módulo es aproximadamente $a+b^{2}/(2a)$.
 
-- el término adicional $b^{2}/2a$ es estrictamente positivo, por lo que nunca se cancela: es un sesgo, no ruido;
-- es mayor respecto a la señal allí donde $a$ es pequeño, es decir en los píxeles **oscuros**, de modo que ataca el contraste de la imagen en lugar del nivel global;
-- rompe la linealidad, de modo que la imagen combinada ya no es igual a elástica + TDS, porque $\lvert z_1+z_2\rvert\neq\lvert z_1\rvert+\lvert z_2\rvert$;
+- La diferencia $\sqrt{a^2+b^2}-a$ nunca es negativa, por lo que no hay errores de signo opuesto que se compensen. Esto introduce un sesgo.
+- Para un valor dado de $|b|$, el error relativo aumenta a medida que disminuye $a$ positiva. Los píxeles **oscuros** son especialmente sensibles, lo que afecta sobre todo al contraste de la imagen.
+- Se pierde la linealidad. La imagen combinada puede diferir de la suma de las imágenes elástica y TDS porque, en general, $\lvert z_1+z_2\rvert\neq\lvert z_1\rvert+\lvert z_2\rvert$.
 - oculta los píxeles negativos, que pueden surgir del truncamiento numérico o de la aproximación local del núcleo del detector para el TDS y que deben seguir visibles como advertencia.
 
 Por ello ReciPro reconstruye las imágenes elástica, TDS y STEM-EDX a partir de la parte real, y recorta a cero solo después del desenfoque por tamaño de fuente, de forma que un píxel genuinamente negativo sigue siendo detectable hasta ese punto.
@@ -107,7 +107,7 @@ $$N=\left\lceil\frac{2\alpha\times1.05}{\Delta\alpha}\right\rceil$$
 
 de modo que el número de direcciones, y por tanto de problemas de autovalores a resolver, crece como $N^{2}$. Esta rejilla no tiene relación con el número de puntos de barrido: discretiza las *direcciones dentro de la sonda*, no las *posiciones de la sonda*.
 
-La interpolación en esta cuadrícula es la fuente principal del residuo hermítico descrito arriba, por lo que ese residuo es un cómodo indicador del muestreo angular. Los valores siguientes se midieron para SrTiO₃ [001] a 200 kV con $\alpha=25$ mrad, 128 haces y 32×32 puntos de barrido (medidos con una base de haces anterior). El «residuo» es $\max_{\mathbf q}\lvert I(\mathbf q)-I(-\mathbf q)^{*}\rvert$ relativo a $I(\mathbf 0)$, y las dos últimas columnas dan el aclarado que la suma en módulo habría añadido al píxel más brillante.
+La interpolación en esta cuadrícula es la fuente principal del residuo hermítico descrito arriba, por lo que ese residuo es un cómodo indicador del muestreo angular. Los valores siguientes se obtuvieron mediante simulaciones numéricas de SrTiO₃ [001] a 200 kV con $\alpha=25$ mrad, 128 haces y 32×32 puntos de barrido (con un método anterior de selección de haces). El «residuo» es $\max_{\mathbf q}\lvert I(\mathbf q)-I(-\mathbf q)^{*}\rvert$ relativo a $I(\mathbf 0)$, y las dos últimas columnas estiman el sesgo relativo que introduce el uso del módulo. Muestran $\sqrt{1+r^2}-1$, donde $r=\max|b|/\max|a|$. Los dos máximos se toman por separado.
 
 | $N$ | Puntos de la cuadrícula | Residuo elástico | Residuo TDS | Sesgo de módulo, elástico | Sesgo de módulo, TDS |
 |----:|-----------:|-----------------:|-------------:|------------------------:|--------------------:|
@@ -169,9 +169,9 @@ En ReciPro, la forma más sencilla de entender el STEM es la siguiente: se parte
 ## Parámetros prácticos
 
 - **Ángulo del detector**: BF / ABF / ADF / HAADF son definiciones de $D(\mathbf Q)$ y $f'_{\kappa}(\mathbf g;\theta_1,\theta_2)$.
-- **Número de haces**: Las componentes de imagen de alta frecuencia y el channeling son sensibles al número de haces incluidos (**Ondas** para Por dirección, **Límite de dispersión elástica** y **Capas HOLZ** para Matriz común).
-- **Paso de espesor**: Si se utiliza integración numérica por capas, comprueba el cambio al reducir a la mitad el grosor de la capa.
-- **Resolución angular**: Fija la rejilla de direcciones $N$ de la sonda (véase [Muestreo angular de la sonda](#angular-sampling)). El coste crece como $N^{2}$, por lo que es la principal palanca sobre el tiempo de cálculo.
+- El **número de haces** afecta a las componentes de alta frecuencia de la imagen y a la canalización de los electrones. En **Por dirección** se ajusta con **Ondas** y en **Matriz común**, con **Límite de dispersión elástica** y **Capas HOLZ**.
+- Para comprobar el efecto del **paso de espesor** en la integración numérica por capas, compare los resultados antes y después de reducir a la mitad el espesor de capa.
+- **Resolución angular**: en el modo **Por dirección**, fija el tamaño $N$ de la malla cuadrada de direcciones de la sonda (véase [Muestreo angular de la sonda](#angular-sampling)). El coste crece como $N^{2}$, por lo que es el ajuste que más influye en el tiempo de cálculo.
 - **Modelo de TDS**: Para el contraste $Z$ en HAADF, el término de TDS es tan importante como el término elástico.
 
 ## Véase también

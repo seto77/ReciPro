@@ -23,7 +23,9 @@ Das Fenster besitzt eine große 3-D-Ansicht sowie zwei kleine Gizmos — die **K
 | Linksziehen am **Kristallachsen**-Gizmo | Das Modell drehen (keine Drehung in der Ebene) |
 | Linksziehen am **Licht**-Gizmo | Die Beleuchtungsrichtung ändern |
 
-Die anwendungsweiten <kbd>CTRL</kbd>+<kbd>SHIFT</kbd>-Kurzbefehle aus dem [Hauptfenster](0-main-window.md#keyboard-mouse-shortcuts) funktionieren ebenfalls, solange dieses Fenster den Fokus hat.
+Diese Kombinationen finden Sie auch im Menü **Tastenkürzel-Hinweise**.
+
+Wenn dieses Fenster aktiv ist, können Sie den Kristall auch mit den Tastenkürzeln aus dem [Hauptfenster](0-main-window.md#keyboard-mouse-shortcuts) drehen (<kbd>CTRL</kbd>+<kbd>SHIFT</kbd> und die jeweilige Taste).
 
 → Siehe **[21. Tastatur- & Maus-Kurzbefehle](21-shortcuts.md)** für eine Übersicht über alle Fenster.
 
@@ -49,7 +51,7 @@ Die 3D-Kristallstruktur, dargestellt zusammen mit dem Lichtrichtungs-Gizmo, dem 
 | Bild speichern ▸ Hauptbild / Legende / Kristallachsen / Lichtrichtung | Die Hauptansicht, die Atomlegende oder eines der Gizmos als PNG speichern |
 | Bild in Zwischenablage kopieren ▸ Hauptbild / Legende / Kristallachsen / Lichtrichtung <!-- 261105Cl 監査: copyToClipboardToolStripMenuItem.Text --> | Das Bild kopieren (Ctrl+Shift+C kopiert die Hauptansicht) |
 | Video speichern ▸ Hauptbild / Kristallachsen | Ein Rotations-/Translationsvideo der Hauptansicht oder des Kristallachsen-Gizmos als MP4 speichern (Geschwindigkeit, Dauer, fps, Qualität usw.) |
-| Export 3D model (3MF/STL) | Die dargestellte Struktur als Volumenmodell für den 3D-Druck ausgeben |
+| Export 3D model (3MF/STL/GLB)... | Die dargestellte Struktur für den 3D-Druck oder die Bildschirmdarstellung exportieren |
 
 Menü **Werkzeuge**: **Ich mag VESTA** (wie die Symbolleisten-Schaltfläche *Wie Vesta*) und **Enable DDP** (blendet den Eintrag *Dual Depth Peeling* im [Transparenzmodus](#transparenzmodus) ein bzw. aus).
 
@@ -64,9 +66,9 @@ Legen Sie die Filmlänge (**Dauer**), die Bildrate (**FPS**, 1–120) und die En
 
 ![Dialog zur Filmeinstellung](../assets/cap-de-auto/FormMovie.png)
 
-#### Export 3D model (3MF/STL)
+#### Export 3D model (3MF/STL/GLB)...
 
-**Export 3D model (3MF/STL)** gibt das aktuell dargestellte Strukturmodell als Volumenmodell für den 3D-Druck aus. Exportiert werden können nur geschlossene Körper — Atome (Kugeln und Ellipsoide), Bindungen (Zylinder) und Koordinationspolyeder. Atombeschriftungen, Begrenzungsflächen, Gitterebenen und die Symbole der Symmetrieelemente werden nicht exportiert. <!-- 261105Cl 監査: 配位多面体を出力し、対称要素は出さない (6c31fc0d) --> Der Rahmen der Elementarzelle besteht aus Liniensegmenten und wird nur dann durch Zylinder (mit Kugeln an den Ecken) ersetzt, wenn Sie die entsprechende Option aktivieren. **Objekte an Begrenzungsebenen abschneiden** wird auf die Ausgabe nicht angewandt: Objekte, die die Begrenzungsebenen schneiden, werden vollständig exportiert (der Dialog weist darauf hin). <!-- 261106Cl 作者の決定 H10 -->
+**Export 3D model (3MF/STL/GLB)...** exportiert die dargestellte Struktur für den 3D-Druck (3MF oder STL) oder die Bildschirmdarstellung (GLB). Exportiert werden können nur geschlossene Körper — Atome (Kugeln und Ellipsoide), Bindungen (Zylinder) und Koordinationspolyeder. Atombeschriftungen, Begrenzungsflächen, Gitterebenen und die Symbole der Symmetrieelemente werden nicht exportiert. <!-- 261105Cl 監査: 配位多面体を出力し、対称要素は出さない (6c31fc0d) --> Der Rahmen der Elementarzelle besteht aus Liniensegmenten und wird nur dann durch Zylinder (mit Kugeln an den Ecken) ersetzt, wenn Sie die entsprechende Option aktivieren. **Objekte an Begrenzungsebenen abschneiden** wird auf die Ausgabe nicht angewandt: Objekte, die die Begrenzungsebenen schneiden, werden vollständig exportiert (der Dialog weist darauf hin). <!-- 261106Cl 作者の決定 H10 -->
 
 ![Dialog „3D-Modell exportieren“](../assets/cap-de-auto/FormExport3DModel.png)
 
@@ -76,11 +78,11 @@ Oben im Dialog stehen die Anzahl der beteiligten Objekte und Dreiecke sowie die 
 
 - **Größte Abmessung** : skaliert das Modell automatisch so, dass seine längste Kante die angegebene Länge erreicht (5–500 mm, standardmäßig 80 mm). Die Dicke der Zylinder, die den Rahmen der Elementarzelle und die Kantengerüste der Polyeder ersetzen, wird mit einbezogen. <!-- 261105Cl 監査: 円柱の太さを含めて合わせる (82e50b62) -->
 - **Fester Maßstab** : den Maßstab (mm/nm) direkt angeben. Damit lassen sich mehrere Kristalle im selben Maßstab bauen und nebeneinanderstellen. Beim Umschalten wird der zuvor wirksame Maßstab als Startwert übernommen.
-- Die Zeile darunter zeigt den resultierenden Maßstab und die gedruckten Abmessungen (**Ausgabegröße**, mm), ebenfalls einschließlich dieser Zylinderdicke.
+- Die Zeile darunter zeigt den resultierenden Maßstab und die Abmessungen der Ausgabe (**Ausgabegröße**, mm), ebenfalls einschließlich dieser Zylinderdicke.
 
-**Einschließen** : welche Elemente in den Druck eingehen
+**Einschließen** legt fest, welche Elemente in das exportierte Modell eingehen.
 
-- **Atome** / **Bindungen** / **Polyeder** : auswählbar sind nur die gerade dargestellten Arten; wird ein Haken entfernt, bleibt das Objekt auf dem Bildschirm, fällt aber aus dem Druck heraus.
+- **Atome** / **Bindungen** / **Polyeder** : auswählbar sind nur die gerade dargestellten Arten; wird ein Haken entfernt, bleibt das Objekt auf dem Bildschirm, wird aber nicht exportiert.
 - **Polyeder: Flächen** / **Kanten, Ø** : Koordinationspolyeder werden entweder als massive Körper mit Flächen oder als Kantengerüst (Zylinder plus Kugeln an den Ecken, standardmäßig 2.0 mm) ausgegeben. Beim Gerüst bleiben die Atome im Inneren sichtbar.
 - **Gitternetz: Steg-Ø / Teilung** : das Kantengerüst plus ein Gitter aus dünnen Stegen auf jeder Fläche (Stegdurchmesser 0.8–5.0 mm, standardmäßig 1.2 mm; Teilung 1.5–20 mm, standardmäßig 5.0 mm). Aus der Ferne wirken die Flächen geschlossen, das Innere bleibt aber sichtbar.
 - **Zellkanten als Zylinder, Ø** : bindet den Rahmen der Elementarzelle ein, ersetzt durch Zylinder des angegebenen Durchmessers (standardmäßig 2.4 mm). Dieses Kästchen ist standardmäßig aktiviert, sobald der Zellrahmen angezeigt wird.
@@ -93,8 +95,9 @@ Oben im Dialog stehen die Anzahl der beteiligten Objekte und Dreiecke sowie die 
 
 - **STL (einfarbig)** : eine einfarbige binäre STL-Datei.
 - **3MF (nach Element gefärbt)** : 3MF mit nach Element eingefärbten Teilen; die Farbnamen tragen die Elementnamen.
+- **GLB (glTF: Farben, Transparenz; PowerPoint, Web, AR)** exportiert das Modell mit Farben und Transparenz in der aktuellen Orientierung. Die Einstellungen unter **Druckbarkeit** sind deaktiviert.
 
-**Speichern...** fragt nach dem Dateinamen. Nach Abschluss des Exports werden Dreieckszahl, gedruckte Abmessungen und Maßstab im Informationsfeld unten links protokolliert.
+**Speichern...** fragt nach dem Dateinamen. Nach Abschluss des Exports werden Dreieckszahl, Ausgabeabmessungen und Maßstab im Informationsfeld unten links protokolliert.
 
 ---
 
@@ -109,7 +112,7 @@ Legt den Zeichenbereich des Kristalls fest. Es gibt zwei Modi, die mit den Optio
 In diesem Modus sind die Achsen *a*, *b*, *c* der Elementarzelle die Einheit des Zeichenbereichs.
 
 - **Zentrum**: Versatz des Zentrums des Zeichenbereichs gegenüber dem [Projektionszentrum](#projektionszentrum), in fraktionellen Koordinaten (positive Werte verschieben ihn in Richtung +*a*, +*b*, +*c*). Der gezeichnete Bereich ist (Projektionszentrum + Zentrum) ± Bereich. <!-- 261106Cl 作者の決定 H3/H18, C4 -->
-- **Bereich**: obere/untere Grenze für jede der Achsen *a*, *b*, *c*.
+- **Bereich** gibt die halbe Breite des Zeichenbereichs entlang der Achsen *a*, *b* und *c* an, jeweils vom Zentrum aus in beide Richtungen gemessen.
 - **Voreinstellungs-Schaltflächen** rechts liefern häufig verwendete Werte (z. B. 1×1×1-Zelle, 2×2×2-Zelle).
 
 ### Durch Kristallebenen definierte Grenzen
@@ -182,7 +185,7 @@ Radius, Farbe und Material pro Atom.
 - **Radius**: gezeichneter Atomradius.
 - **Farbe**: Oberflächenfarbe.
 - **Material**: Textur- / Materialeigenschaften, die vom OpenGL-Shader verwendet werden.
-- **Auf gleiches Element anwenden**: wendet den aktuellen Radius und die aktuelle Farbe auf jedes Atom derselben Elementart an.
+- **Auf gleiches Element anwenden** überträgt Radius, Farbe, Material und Sichtbarkeit der Beschriftung auf alle Atome desselben Elements.
 
 ### Bindungen & Polyeder
 
@@ -221,19 +224,19 @@ Legt die Position der gezeichneten Elementarzelle fest und ob ihre Flächen und 
 
 #### Translation
 
-Jede Raumgruppe hat einen Standardursprung. Um das Zentrum der gezeichneten Elementarzelle von diesem Ursprung wegzubewegen, stellen Sie die Translation entlang *a*, *b*, *c* ein.
+Mit der Translation entlang *a*, *b* und *c* verschieben Sie den Ursprung der gezeichneten Elementarzelle relativ zum Kristallursprung.
 
 Die Translation ist an das [Projektionszentrum](#projektionszentrum) gekoppelt: Wird das Projektionszentrum auf $(x, y, z)$ gesetzt, wird die Translation auf $(x-0.5,\ y-0.5,\ z-0.5)$ gesetzt. Eine positive Translation verschiebt die gezeichnete Zelle in Richtung +*a*, +*b*, +*c*. <!-- 261106Cl 作者の決定 H3/H18 -->
 
 #### Zellebene anzeigen
 
-Ob die sechs Flächen gezeichnet werden, die die Elementarzelle begrenzen. Wenn aktiviert, können Sie die Flächenfarbe und Transparenz einstellen.
+Blendet die sechs Begrenzungsflächen der Elementarzelle ein. Sie können Farbe und Deckkraft der Flächen einstellen.
 
 #### Zellkante anzeigen
 
 Ob die Kanten der Elementarzelle gezeichnet werden. Die Kantenfarbe ist konfigurierbar.
 
-Das Hauptkontrollkästchen **Elementarzelle anzeigen** (= die Symbolleisten-Schaltfläche *Elementarzelle*) schaltet die gesamte Zelle ein/aus. Flächen- und Kantenfarben lassen sich für **Alle Ebenen** / **Alle Kanten** auf einmal oder für **Jede Ebene** / **Jede Kante** (*a*, *b*, *c* getrennt) festlegen; **Kantenbreite** legt die Linienbreite und **Deckkraft** die Transparenz der Flächen fest.
+Das Hauptkontrollkästchen **Elementarzelle anzeigen** (= die Symbolleisten-Schaltfläche *Elementarzelle*) schaltet die gesamte Zelle ein/aus. Flächen- und Kantenfarben lassen sich für **Alle Ebenen** / **Alle Kanten** auf einmal oder für **Jede Ebene** / **Jede Kante** (*a*, *b*, *c* getrennt) festlegen. Mit **Kantenbreite** stellen Sie die Linienbreite ein, mit **Deckkraft** bestimmen Sie, wie durchsichtig die Flächen sind.
 
 #### Subzelle anzeigen
 
@@ -251,7 +254,7 @@ Legt die Netzebene über ihren Miller-Index fest. Das Kontrollkästchen schließ
 
 #### Verschiebung
 
-Verschiebt die gezeichneten Netzebenen entlang ihrer Normalen um einen Bruchteil des *d*-Werts (**× d**, −0,5 bis 0,5); positive Werte verschieben sie in Richtung +**g** (die Ebenen liegen bei **g**·**r** = (*m* + T)*d*). Von früheren Versionen in Kristalllisten gespeicherte Werte werden daher auf der Gegenseite gezeichnet (0 und ±0,5 sehen gleich aus). <!-- 261106Cl 作者の決定 C5 --> Jede Ebene der Schar, die den Zeichenbereich schneidet, wird gezeichnet, eine pro *d*. Die Ebenen sind fest mit dem Kristallgitter verbunden: Bei 0 gehen sie durch die Gitterpunkte, und sie bewegen sich mit der Struktur, wenn sich das [Projektionszentrum](#projektionszentrum) ändert. <!-- 261105Cl 監査: LatticePlaneControl numericBoxDistance (−0.5〜0.5, × d)、FormStructureViewer.cs:SetLatticePlanes (4fd9e8c3)。「d の整数倍」は誤り -->
+Verschiebt die gezeichneten Netzebenen entlang ihrer Normalen um einen Bruchteil des *d*-Werts (**× d**, −0,5 bis 0,5); positive Werte verschieben sie entlang der Einheitsnormalen +**g** (die Ebenen liegen bei **g**·**r** = (*m* + T)*d*). Von früheren Versionen in Kristalllisten gespeicherte Werte werden daher auf der Gegenseite gezeichnet (0 und ±0,5 sehen gleich aus). <!-- 261106Cl 作者の決定 C5 --> Jede Ebene der Schar, die den Zeichenbereich schneidet, wird gezeichnet, eine pro *d*. Die Ebenen sind fest mit dem Kristallgitter verbunden: Bei 0 gehen sie durch die Gitterpunkte, und sie bewegen sich mit der Struktur, wenn sich das [Projektionszentrum](#projektionszentrum) ändert. <!-- 261105Cl 監査: LatticePlaneControl numericBoxDistance (−0.5〜0.5, × d)、FormStructureViewer.cs:SetLatticePlanes (4fd9e8c3)。「d の整数倍」は誤り -->
 
 ### Koordination
 
@@ -335,7 +338,7 @@ Der Hauptschalter ist **Symmetrieelemente anzeigen**. Für jede Gruppe können S
 | Legende | Atomlegende |
 | Atome | Die Atome ein-/ausblenden; Bindungen, Polyeder und Beschriftungen bauen auf den Atomen auf und werden daher ebenfalls ausgeblendet <!-- 261105Cl 監査: toolStripButtonAtomObjects.ToolTipText (2028c4a1) --> |
 | Beschriftungen | Atombeschriftungen umschalten |
-| Elementarzelle | Kanten der Elementarzelle umschalten |
+| Elementarzelle | Die gesamte Elementarzelle einschließlich Flächen, Kanten und Subzellen ein- oder ausblenden |
 | Sym.-Elem. | Überlagerung der Symmetrieelemente umschalten (siehe oben) |
 | Rotation zurücksetzen | Zur Ausgangsorientierung zurückkehren |
 | Wie Vesta | Zu einem Erscheinungsbild im VESTA-Stil wechseln: Atomfarben und -radien werden zurückgesetzt, und die Bindungsliste wird durch die Standardbindungen **ersetzt** |

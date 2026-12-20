@@ -17,12 +17,12 @@ ReciPro 內建以 **IronPython** 為基礎的巨集系統，可透過指令稿�
 | 快捷鍵 | 動作 |
 |----------|--------|
 | <kbd>F1</kbd> | 開啟線上手冊的本頁 |
-| <kbd>CTRL</kbd>+<kbd>S</kbd> | 將編輯器文字儲存回所選的巨集清單項目 |
+| <kbd>CTRL</kbd>+<kbd>S</kbd> | 名稱欄與所選巨集的名稱相符時，將編輯器中的文字存回該項目 |
 | <kbd>F10</kbd> | 前進一步（逐步執行期間） |
 | 雙擊函式說明清單中的某一列 | 在插入點插入該函式的簽章 |
 | 將 `.mcr` 檔拖放到視窗上 | 載入到編輯器中，並加入巨集清單（檔名即成為巨集名稱） |
 
-**Run**、**Step** 與 **Stop** 為按鈕（無鍵盤快捷鍵）。
+**Run macro**、**Step by step** 和 **Stop** 都是按鈕，沒有對應的快速鍵。按 **Step by step** 開始逐步執行後，可按 **Next step (F10)** 或 <kbd>F10</kbd> 前進一步。
 
 → 一覽所有視窗請參閱 **[21. 鍵盤與滑鼠快捷鍵](../21-shortcuts.md)**。
 
@@ -44,7 +44,7 @@ ReciPro 內建以 **IronPython** 為基礎的巨集系統，可透過指令稿�
 
 | 區域 | 用途 |
 |------|---------|
-| **巨集清單**（左側） | 已儲存的巨集。`Add` 會附加一個新巨集，`Replace` 會覆寫所選的巨集，`Delete` 會移除它。Up/Down 可重新排序。 |
+| **巨集清單**（左側） | 已儲存的巨集。`Add` 會附加一個新巨集，`Replace` 會覆寫所選的巨集，`Delete` 會移除它。按 ↑ 和 ↓ 可調整清單順序。 |
 | **名稱欄位**（上方） | 目前正在編輯的巨集識別碼。 |
 | **File 選單** | **Load file** 讀取 `.mcr` 檔（UTF-8）並將其加入清單；**Save file** 將編輯器文字寫入 `.mcr` 檔。 |
 | **程式碼區**（右側） | Python 程式碼編輯器，附行號邊欄、自動縮排與語法說明彈出視窗。 |
@@ -74,12 +74,12 @@ ReciPro 內建以 **IronPython** 為基礎的巨集系統，可透過指令稿�
 
 | 快捷鍵 | 動作 |
 |----------|--------|
-| <kbd>CTRL</kbd>+<kbd>S</kbd> | 將目前的程式碼儲存到所選的巨集項目（原地） |
-| <kbd>F10</kbd> | 跳至下一行（於 Step 執行期間） |
+| <kbd>CTRL</kbd>+<kbd>S</kbd> | 名稱欄與所選巨集的名稱相符時，覆寫該巨集 |
+| <kbd>F10</kbd> | 執行下一行（使用 Step by step 時） |
 | <kbd>ENTER</kbd> | 插入換行並自動縮排 |
 | <kbd>TAB</kbd> / <kbd>SHIFT</kbd>+<kbd>TAB</kbd> | 縮排／取消縮排 |
 | <kbd>BACKSPACE</kbd> | 若位於前導空白內，刪除一個縮排層級 |
-| <kbd>CTRL</kbd>+<kbd>↑</kbd> / <kbd>CTRL</kbd>+<kbd>↓</kbd> | 不適用 — 請使用 Up/Down 按鈕重新排序巨集 |
+| <kbd>CTRL</kbd>+<kbd>↑</kbd> / <kbd>CTRL</kbd>+<kbd>↓</kbd> | 不適用 — 請使用 ↑ 和 ↓ 按鈕重新排序巨集 |
 
 ---
 
@@ -88,9 +88,9 @@ ReciPro 內建以 **IronPython** 為基礎的巨集系統，可透過指令稿�
 兩種執行模式：
 
 - **Run macro**：執行程式碼直到結束。發生錯誤時會彈出對話方塊顯示 Python traceback，並在編輯器中標示出問題行。
-- **Step by step**：在每一行之前暫停。偵錯面板會顯示區域變數。使用 <kbd>F10</kbd>（或 **Next step (F10)** 按鈕）前進，或以 **Stop** 中止。
+- **Step by step**：在每一行之前暫停。除錯面板會顯示區域變數。使用 <kbd>F10</kbd>（或 **Next step (F10)** 按鈕）前進，或以 **Stop** 中止。
 
-**Stop** 僅在 Step 模式下有效（標準的 Run macro 執行無法中斷，因為 IronPython 不遵循 `CancellationToken`，且所有作業皆在 UI 執行緒上執行）。
+**Stop** 僅在 **Step by step** 模式下有效（標準的 Run macro 執行無法中斷，因為 IronPython 不遵循 `CancellationToken`，且所有作業皆在 UI 執行緒上執行）。
 
 ---
 
@@ -107,15 +107,18 @@ ReciPro 內建以 **IronPython** 為基礎的巨集系統，可透過指令稿�
 - 控制流程：`if`/`elif`/`else`、`for`、`while`、`def`、`class`、`return`、`try`/`except`/`finally`、`pass`、`break`、`continue`、`lambda`
 - 字面值：`True`、`False`、`None`
 - 內建函式：`len`、`range`、`abs`、`min`、`max`、`sum`、`sorted`、`enumerate`、`zip`、`int`、`float`、`str`、`list`、`dict`、`tuple`、`type`、`isinstance`
-- 純 Python 的標準函式庫模組：`random`、`datetime`、`time`、`re`、`json`、`itertools`、`functools`、`collections`
+- 已匯入 `math`。能否使用其他標準函式庫模組，取決於執行環境。
 
 這些基礎項目已預先註冊於自動完成彈出視窗，因此您可以輸入前幾個字母來探索它們。
 
-### 不可使用
+### 輸出與檔案
 
-- **`print()`**：沒有主控台視窗；輸出無處可去。請使用 **Step by step** 並查看偵錯面板來檢視值。（例外：從外部執行巨集時——命令列 `/o` 或[具名管道](3-external-control.md)——`print()` 的輸出*會*被擷取並傳回。）
-- **`input()`**：沒有 stdin。
-- **檔案 I/O**（`open`、`with open`）：不適用於巨集。請改用 `ReciPro.File.*` 輔助函式。
+- **`print()`**：巨集編輯器不會顯示輸出。若要查看數值，請使用 **Step by step** 和除錯面板。從外部執行巨集時，可透過命令列選項 `/o`、[具名管道](3-external-control.md)或 [AI 助理](4-ai-mcp.md#own-macros)擷取輸出。
+- **檔案**：用 `ReciPro.File.*` 讀寫晶體和文字。若使用 Python 的 `open()`，請用 `with open(...)` 區塊確保檔案會關閉。
+
+### 無法使用的功能
+
+- **`input()`**：沒有標準輸入。
 - **C 擴充套件**：`numpy`、`scipy`、`pandas`、`matplotlib` — 與 IronPython 不相容。
 
 ---
@@ -164,4 +167,4 @@ NameError: name 'abc' is not defined
 - [20.1. 內建函式](1-built-in-functions.md)
 - [20.2. 範例](2-examples.md)
 - [20.3. 外部控制（命令列・具名管道）](3-external-control.md)
-- [20.4. 從 AI 助理進行計算（MCP）](4-ai-mcp.md)
+- [20.4. 搭配 AI 助理使用 ReciPro（MCP）](4-ai-mcp.md)

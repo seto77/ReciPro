@@ -63,7 +63,7 @@ $U_g$와 $U'_g$는 동시에 표시할 수 있습니다(체크된 각 항목마�
 
 ![회절파](../../assets/cap-ko-auto/FormImageSimulator.splitContainer1.groupBoxSimulation.panelModeOptions.panelImageProperties.groupBoxDiffractedWaves.png)
 
-- 퍼텐셜의 푸리에 합성에 포함되는 블로흐파(푸리에 계수)의 최대 개수(기본값 80). 값이 클수록 더 높은 공간 주파수가 포함되어 퍼텐셜의 미세한 세부를 재현합니다.
+- 퍼텐셜의 푸리에 합성에 사용할 푸리에 계수에 대응하는 회절 빔 수를 지정합니다(기본값 80). 수를 늘리면 더 높은 공간 주파수가 포함되어 퍼텐셜의 미세한 구조를 재현할 수 있습니다.
 
 ---
 

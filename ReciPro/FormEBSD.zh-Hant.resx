@@ -529,7 +529,7 @@ Negative（反轉）灰階。</value>
   </data>
   <data name="comboBoxScale.ToolTip" xml:space="preserve">
     <value>選擇將強度對應至顏色的色彩刻度
-（Gray、Cold-Warm、Spectrum 或 Fire）。</value>
+（Gray、Cold-warm、Spectrum 或 Fire）。</value>
   </data>
   <data name="indexControl.ToolTip" xml:space="preserve">
     <value>輸入「沿軸觀看」按鈕用以定向 3D 主圖樣的
@@ -642,11 +642,11 @@ Depth 欄。</value>
   </data>
   <data name="labelColor.ToolTip" xml:space="preserve">
     <value>選擇將強度對應至顏色所用的色彩刻度
-（Gray、Cold-Warm、Spectrum、Fire）。</value>
+（Gray、Cold-warm、Spectrum、Fire）。</value>
   </data>
   <data name="labelMasterPatternGrid.ToolTip" xml:space="preserve">
     <value>正方 Lambert 主圖樣網格的解析度
-（每邊像素數，64–2048）。</value>
+（每邊像素數，64–8192）。</value>
   </data>
   <data name="colorControlExcessLine.FooterText" xml:space="preserve">
     <value>顏色</value>
@@ -705,9 +705,10 @@ Depth 欄。</value>
 偵測器傾角保持固定，結果會寫回偵測器中心的 X/Y/Z 欄。</value>
   </data>
   <data name="buttonFindOrientation.ToolTip" xml:space="preserve">
-    <value>以上方選擇的引擎搜尋最能解釋已載入實驗圖
-樣的取向。下表最多列出 10 個候選；若已有
-主圖樣，最佳候選會精修至 ±0.25°。</value>
+    <value>用上方選取的引擎搜尋最符合載入之實驗圖樣
+的取向。下表最多列出 10 個候選取向。
+若已有主圖樣，程式會利用影像相關性
+精修排名第一的取向。</value>
   </data>
   <data name="checkBoxFlipDetectorLeftRight.ToolTip" xml:space="preserve">
     <value>將圖樣及其全部疊加層左右鏡像。未勾選（預設）為
@@ -715,9 +716,9 @@ Depth 欄。</value>
 影像；僅當實驗影像左右相反時才勾選。</value>
   </data>
   <data name="checkBoxMatchDetectorResolution.ToolTip" xml:space="preserve">
-    <value>依偵測器本身的像素尺寸複製（影像 1 px = 偵測器 1
-px）。與範圍「偵測器」搭配使用時，輸出與偵測器像素數嚴
-格一致；長邊限制為 4096 px。未勾選時使用螢幕解析度。</value>
+    <value>勾選時，依偵測器的像素大小複製，每個影像像素對應
+一個偵測器像素。未勾選時，採用螢幕解析度。
+兩種設定都會維持長寬比，長邊最多 4096 px。</value>
   </data>
   <data name="checkBoxShowExperimentalImage.ToolTip" xml:space="preserve">
     <value>將拖放到本視窗的實驗 EBSD 影像疊加到偵測器區
@@ -747,9 +748,10 @@ Radon 帶證據的 z 值，ZNCC = 與模擬圖樣的相關
 不含黃色偵測器輪廓，因此影像正好在偵測器邊緣處結束。</value>
   </data>
   <data name="radioButtonIndexingDictionary.ToolTip" xml:space="preserve">
-    <value>從動力學主圖樣產生涵蓋全部取向的字典圖樣，以
-robust ZNCC 逐一比較來搜尋取向。
-需要主圖樣且耗時數秒，但比 Radon 搜尋更可靠。</value>
+    <value>由動力學主圖樣產生涵蓋所有取向的字典圖樣，
+以穩健的 ZNCC 逐一比對，找出取向。
+必須先有主圖樣。搜尋所需時間與結果
+視設定及實驗影像而定。</value>
   </data>
   <data name="radioButtonIndexingRadon.ToolTip" xml:space="preserve">
     <value>將運動學菊池帶模板與實驗影像的 Radon 變換（直線檢測）
@@ -858,10 +860,11 @@ robust ZNCC 逐一比較來搜尋取向。
 帶鋁鍍層的 P43 螢光屏典型值 0–3 keV；預設 2 keV。</value>
   </data>
   <data name="numericBoxEnergyFilter.ToolTip" xml:space="preserve">
-    <value>能量過濾：出射能量不高於此值 (keV) 的電子不參與成像
-(相當於在偵測器前放置理想的高通能量過濾器)。0 = 關閉
-(預設)。透過對已儲存的蒙地卡羅電子重新分箱實現，
-不會重新計算蒙地卡羅與主圖樣。</value>
+    <value>出射能量小於或等於此值 (keV) 的電子不參與成像，
+相當於在偵測器前加裝理想的高通能量濾波器。
+設為 0（預設）或大於或等於入射能量時，關閉過濾功能。
+程式只會將已儲存的蒙地卡羅電子資料重新分箱，
+不會重跑蒙地卡羅模擬或重算主圖樣。</value>
   </data>
   <data name="checkBoxEnergyHistogram.Text" xml:space="preserve">
     <value>用 MC 直方圖產生能量分布</value>
@@ -969,19 +972,20 @@ robust ZNCC 逐一比較來搜尋取向。
     <value>匹配到影像</value>
   </data>
   <data name="buttonMatchSimulation.ToolTip" xml:space="preserve">
-    <value>設定模擬圖樣的最小、最大和對比度，使其 2 % 與 98 % 的強度
-顯示為與本影像相同的灰階。不改變極性、顏色以及兩側的平坦化
-設定，因此請兩側同時開啟或同時關閉平坦化。</value>
+    <value>調整模擬圖樣的「最小」、「最大」與「對比度」，讓強度分布的
+第 2 與第 98 百分位數分別對應到與實驗影像相同百分位數的灰階值。
+「極性」、「顏色」及兩邊的「平坦化背景」設定都不變。
+請在兩邊同時開啟或同時關閉「平坦化背景」。</value>
   </data>
   <data name="checkBoxCoherenceLoss.Text" xml:space="preserve">
     <value>對比隨能量損失衰減</value>
   </data>
   <data name="checkBoxCoherenceLoss.ToolTip" xml:space="preserve">
-    <value>將每個能量切片的菊池對比乘以
-A(E) = exp(-(E0 - E) / E_c)，損失的部分轉為平坦基座，
-總強度不變。
-關閉時所有切片都帶滿額對比，帶寬會偏大
-(Si 20 kV：比單色寬 5 %；E_c = 1 keV 時為 1.7 %)。</value>
+    <value>將各能量切片的菊池帶對比乘以 A(E) = exp(-(E0 - E) / E_c)，
+減少的部分轉為均勻背景，總強度不變。
+關閉時，各切片都保留完整對比。在 Si、20 kV 的測試中，
+此時的帶寬比單色計算結果大約多 12–13%，實際差異視合成設定
+而定。使用預設的 E_c 時，帶寬與實測圖樣大致相符。</value>
   </data>
   <!-- (260928Ch) Align E_c guidance with the manual. Previous value:
 對比衰減 A(E) = exp(-(E0 - E) / E_c) 的特徵損失 E_c (keV)。
@@ -999,11 +1003,13 @@ A(E) = exp(-(E0 - E) / E_c)，損失的部分轉為平坦基座，
     <value>由 MC 自動設定能量與深度範圍</value>
   </data>
   <data name="checkBoxRangesFromMonteCarlo.ToolTip" xml:space="preserve">
-    <value>開啟（預設）：每次「模擬」與「建立主圖樣」時，由 MC 結果設定下方的
-能量與深度範圍（能量：從 E0 到能量損失約 95 % 處；深度：到出射路徑
-長度的 99.9 % 處，40 個不等間距點）。此時範圍欄為唯讀。
-關閉：範圍欄保留您輸入的值，並依此範圍建立主圖樣。若下限不小於上限、
-能量高於 E0 或範圍與 MC 分佈不重疊，則不建立並以訊息提示。</value>
+    <value>勾選時（預設），每次按「模擬」或「建立主圖樣」，都會依 MC 結果
+自動設定下方的能量與深度範圍。能量從 E0 往下降，降幅約為能量
+損失的第 95 百分位數。深度上限為出射路徑長度的第 99.9 百分位數，
+共 40 個不等距步階。此時範圍欄位為唯讀。
+取消勾選後，欄位會保留輸入值，「建立主圖樣」會採用這些值。
+若下限大於或等於上限、能量高於 E0，或指定範圍與 MC 自動設定的
+範圍沒有交集，程式會顯示訊息，停止建立主圖樣。</value>
   </data>
   <data name="shortcutHintsToolStripMenuItem.Text" xml:space="preserve">
     <value>快速鍵提示</value>

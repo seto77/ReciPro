@@ -5,7 +5,7 @@
 La funzione **Simulatore di diffrazione** simula il pattern di diffrazione registrato su un rivelatore. Il rivelatore è un piano finito di pixel posto a una distanza fissa dal campione e può essere inclinato rispetto al fascio incidente. Per riprodurre tutto ciò con precisione sono necessari la relazione geometrica tra il rivelatore e il campione, insieme alla dimensione dei pixel e al numero di pixel del rivelatore. Per il sistema di coordinate di base (di orientazione), vedere [A1.1. Sistema di coordinate di base e orientazione del cristallo](1-orientation.md).
 
 !!! note "Z e Y differiscono dal sistema di orientazione"
-    Nel sistema di coordinate del rivelatore, <span class="rp-steel">$Z$</span> è parallelo al fascio e <span class="rp-steel">$Y$</span> punta verso il basso. Questo differisce dal sistema di coordinate di orientazione, in cui il fascio è lungo <span class="rp-blue">$-Z$</span> e <span class="rp-green">$Y$</span> punta verso l'alto. Il sistema del rivelatore segue la consueta convenzione di immagine/rivelatore (origine in alto a sinistra, <span class="rp-steel">$Y$</span> crescente verso il basso).
+    Nel sistema di coordinate reali con origine nel campione, <span class="rp-steel">$Z$</span> è parallelo al fascio e <span class="rp-steel">$Y$</span> punta verso il basso. Questo differisce dal sistema di coordinate di orientazione, in cui il fascio è lungo <span class="rp-blue">$-Z$</span> e <span class="rp-green">$Y$</span> punta verso l'alto. Le coordinate dei pixel hanno origine nell'angolo superiore sinistro, con <span class="rp-cyan">$Y''$</span> crescente verso il basso. L'origine delle coordinate del rivelatore è il piede della perpendicolare condotta dal campione al piano del rivelatore.
 
 ## Prima della rotazione (rivelatore perpendicolare al fascio)
 
@@ -36,7 +36,7 @@ Una volta che il rivelatore è inclinato:
 - <span class="rp-red">**Camera length 1** ($C_1$)</span> = distanza dal <span class="rp-steel">campione</span> al <span class="rp-red">direct spot</span>.
 - <span class="rp-brown">**Camera length 2** ($C_2$)</span> = distanza dal <span class="rp-steel">campione</span> al <span class="rp-brown">foot</span>.
 - L'origine delle <span class="rp-brown">**Coordinate del rivelatore**</span> rimane al <span class="rp-brown">**foot**</span>; l'origine delle <span class="rp-cyan">**Coordinate in pixel**</span> rimane all'<span class="rp-cyan">**angolo superiore sinistro**</span>.
-- Le direzioni <span class="rp-steel">$X$ / $Y$</span> non coincidono più con <span class="rp-brown">$X'$ / $Y'$</span>.
+- Le direzioni <span class="rp-steel">$X$ / $Y$</span> in genere non coincidono più con <span class="rp-brown">$X'$ / $Y'$</span>.
 
 ## Glossario dei parametri
 

@@ -220,19 +220,19 @@
 決めます: (投影中心 + 中心) ± 範囲。</value>
   </data>
   <data name="label2.Text" xml:space="preserve">
-    <value>範囲</value>
+    <value>範囲 (±)</value>
   </data>
   <data name="label2.ToolTip" xml:space="preserve">
     <value>各単位胞軸方向の表示領域の半幅(分率座標)。</value>
   </data>
   <data name="label4.Text" xml:space="preserve">
-    <value>範囲を以下の値にセット</value>
+    <value>範囲を選択</value>
   </data>
   <data name="label4.ToolTip" xml:space="preserve">
     <value>表示範囲を各単位胞軸のプリセット割合に設定します。</value>
   </data>
   <data name="label3.Text" xml:space="preserve">
-    <value>中心を以下の値にセット</value>
+    <value>中心位置を選択</value>
   </data>
   <data name="label3.ToolTip" xml:space="preserve">
     <value>「中心」(投影中心からのずれ) をプリセットの分率座標の値に設定します。</value>
@@ -332,13 +332,13 @@
     <value>セル面の色を個別に設定</value>
   </data>
   <data name="colorControlCellPlaneA.ToolTip" xml:space="preserve">
-    <value>a 軸に垂直な単位胞面の色（「Each plane」選択時に使用）。</value>
+    <value>a 軸に垂直な単位胞面の色（「各面の色」選択時に使用）。</value>
   </data>
   <data name="colorControlCellPlaneB.ToolTip" xml:space="preserve">
-    <value>b 軸に垂直な単位胞面の色（「Each plane」選択時に使用）。</value>
+    <value>b 軸に垂直な単位胞面の色（「各面の色」選択時に使用）。</value>
   </data>
   <data name="colorControlCellPlaneC.ToolTip" xml:space="preserve">
-    <value>c 軸に垂直な単位胞面の色（「Each plane」選択時に使用）。</value>
+    <value>c 軸に垂直な単位胞面の色（「各面の色」選択時に使用）。</value>
   </data>
   <data name="numericBoxCellPlaneAlpha.HeaderText" xml:space="preserve">
     <value>不透明度</value>
@@ -365,13 +365,13 @@
     <value>セル辺の色を個別に設定</value>
   </data>
   <data name="colorControlCellEdgeA.ToolTip" xml:space="preserve">
-    <value>単位胞の a 軸方向の辺の色（「Each edge」選択時に使用）。</value>
+    <value>単位胞の a 軸方向の辺の色（「各辺の色」選択時に使用）。</value>
   </data>
   <data name="colorControlCellEdgeB.ToolTip" xml:space="preserve">
-    <value>単位胞の b 軸方向の辺の色（「Each edge」選択時に使用）。</value>
+    <value>単位胞の b 軸方向の辺の色（「各辺の色」選択時に使用）。</value>
   </data>
   <data name="colorControlCellEdgeC.ToolTip" xml:space="preserve">
-    <value>単位胞の c 軸方向の辺の色（「Each edge」選択時に使用）。</value>
+    <value>単位胞の c 軸方向の辺の色（「各辺の色」選択時に使用）。</value>
   </data>
   <data name="label8.Text" xml:space="preserve">
     <value>辺の太さ</value>
@@ -405,7 +405,7 @@
   </data>
   <data name="numericBoxSubCellB.ToolTip" xml:space="preserve">
     <value>サブセル格子を描く際の b 軸方向の分割数(整数、
-1〜10)。'Show subcell' 有効時に表示されます。</value>
+1〜10)。「サブセルを表示」 有効時に表示されます。</value>
   </data>
   <data name="label10.Text" xml:space="preserve">
     <value>平行移動</value>
@@ -421,11 +421,11 @@
   </data>
   <data name="numericBoxSubCellC.ToolTip" xml:space="preserve">
     <value>サブセル格子を描く際の c 軸方向の分割数(整数、
-1〜10)。'Show subcell' 有効時に表示されます。</value>
+1〜10)。「サブセルを表示」 有効時に表示されます。</value>
   </data>
   <data name="numericBoxSubCellA.ToolTip" xml:space="preserve">
     <value>サブセル格子を描く際の a 軸方向の分割数(整数、
-1〜10)。'Show subcell' 有効時に表示されます。</value>
+1〜10)。「サブセルを表示」 有効時に表示されます。</value>
   </data>
   <data name="tabPageLatticePlane.Text" xml:space="preserve">
     <value>格子面</value>
@@ -918,7 +918,7 @@ List、新しい OpenGL が必要）かを選びます。</value>
 軸など)の表示/非表示を切り替えます。</value>
   </data>
   <data name="toolStripButtonUnitCell.ToolTipText" xml:space="preserve">
-    <value>単位胞(枠・面)の表示/非表示を切り替えます。</value>
+    <value>単位胞 (辺・面・サブセル) の表示/非表示を切り替えます。</value>
   </data>
   <data name="numericBoxCRange.ToolTip1" xml:space="preserve">
     <value>表示領域の c 軸方向の半幅（分率座標）。
@@ -954,13 +954,13 @@ List、新しい OpenGL が必要）かを選びます。</value>
     <value>すべてのセル面の色を設定</value>
   </data>
   <data name="colorControlCellPlaneA.ToolTip1" xml:space="preserve">
-    <value>a 軸に垂直な単位胞面の色（「Each plane」選択時に使用）。</value>
+    <value>a 軸に垂直な単位胞面の色（「各面の色」選択時に使用）。</value>
   </data>
   <data name="colorControlCellPlaneB.ToolTip1" xml:space="preserve">
-    <value>b 軸に垂直な単位胞面の色（「Each plane」選択時に使用）。</value>
+    <value>b 軸に垂直な単位胞面の色（「各面の色」選択時に使用）。</value>
   </data>
   <data name="colorControlCellPlaneC.ToolTip1" xml:space="preserve">
-    <value>c 軸に垂直な単位胞面の色（「Each plane」選択時に使用）。</value>
+    <value>c 軸に垂直な単位胞面の色（「各面の色」選択時に使用）。</value>
   </data>
   <data name="numericBoxCellPlaneAlpha.ToolTip1" xml:space="preserve">
     <value>単位胞の面の不透明度 (1: 不透明, 0: 透明)</value>
@@ -969,13 +969,13 @@ List、新しい OpenGL が必要）かを選びます。</value>
     <value>すべてのセル辺の色を設定</value>
   </data>
   <data name="colorControlCellEdgeA.ToolTip1" xml:space="preserve">
-    <value>単位胞の a 軸方向の辺の色（「Each edge」選択時に使用）。</value>
+    <value>単位胞の a 軸方向の辺の色（「各辺の色」選択時に使用）。</value>
   </data>
   <data name="colorControlCellEdgeB.ToolTip1" xml:space="preserve">
-    <value>単位胞の b 軸方向の辺の色（「Each edge」選択時に使用）。</value>
+    <value>単位胞の b 軸方向の辺の色（「各辺の色」選択時に使用）。</value>
   </data>
   <data name="colorControlCellEdgeC.ToolTip1" xml:space="preserve">
-    <value>単位胞の c 軸方向の辺の色（「Each edge」選択時に使用）。</value>
+    <value>単位胞の c 軸方向の辺の色（「各辺の色」選択時に使用）。</value>
   </data>
   <data name="numericBoxCellTranslationC.ToolTip1" xml:space="preserve">
     <value>単位胞を並進 (分率座標)</value>

@@ -10,7 +10,7 @@ Ejemplos prácticos para las macros de ReciPro. Los primeros son introducciones 
 
 ### A. Bucle básico
 
-La forma más sencilla de aprender el editor. Ejecute esto con **Step by step** y observe cómo cambian `i` y `sq` en el panel de depuración; esta es la manera de "imprimir" valores en ReciPro (`print()` no funciona).
+Para familiarizarse con el editor, ejecute este ejemplo en modo **Step by step** y observe cómo cambian `i` y `sq` en el panel de depuración. Así se consultan los valores en ReciPro, ya que el editor de macros no muestra la salida de `print()`.
 
 ```python
 # Loop 10 times and compute the squares.
@@ -45,6 +45,8 @@ ReciPro.Dir.ProjectAlongAxis(0, 0, 1)
 
 ### E. Iterar sobre los primeros cristales
 
+Para este ejemplo, la **Lista de cristales** debe contener al menos cinco entradas.
+
 ```python
 # Collect the names of the first 5 crystals in the list.
 names = []
@@ -71,6 +73,8 @@ ReciPro.Dir.ProjectAlongAxis(0, 0, 1)
 ## Ejemplos por lotes
 
 ### 1. Guardar los patrones de difracción de todos los cristales
+
+Este ejemplo usa la difracción cinemática. `SkipRendering` solo suprime el dibujo de los puntos en el modo de difracción dinámica.
 
 ```python
 folder = ReciPro.File.GetDirectoryPath()
@@ -146,7 +150,7 @@ ReciPro.File.SaveText(info, "spot_info.csv")
 
 ## Consejos
 
-- **Inspeccionar valores**: `print()` no funciona en este entorno (no hay consola). Use la ejecución **Step by step** y observe el panel de depuración, que enumera las variables locales en cada línea.
+- **Cómo consultar los valores**. El editor de macros no muestra la salida de `print()`, que sí se puede capturar al ejecutar la macro desde fuera. Use **Step by step** y observe el panel de depuración, que muestra las variables locales en cada línea.
 - **`math` está preimportado**: `math.sqrt(x)`, `math.sin(x)`, `math.pi`, `math.radians(deg)` están disponibles sin `import math`.
 - **Aceleración por lotes**: `ReciPro.DifSim.SkipRendering = True` omite el dibujo de las reflexiones solo en el modo **dinámico** (el cálculo en sí se sigue ejecutando, por lo que conviene para lotes de `SpotInfo()`; las imágenes guardadas no tendrán reflexiones). Restablézcalo a `False` después. No tiene efecto en el modo cinemático/de error de excitación.
 - **Esperar al renderizado**: llame a `ReciPro.Sleep(ms)` para pausar la ejecución cuando necesite que la GUI se ponga al día.

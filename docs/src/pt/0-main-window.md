@@ -16,7 +16,7 @@ Quando o ReciPro é iniciado, a janela principal aparece. A partir dessa janela 
 
 ## Atalhos de teclado e mouse {#keyboard-mouse-shortcuts}
 
-A janela principal instala vários atalhos **válidos para todo o aplicativo**. Eles continuam funcionando enquanto as janelas Visualizador de estrutura, Estereonete, Simulador de difração e Spot ID v1 estão em foco.
+Os atalhos de rotação do cristal funcionam na janela principal, no Visualizador de Estrutura, no Estereonete, no Simulador de Difração e no Spot ID v1. O atalho de captura da interface funciona em qualquer janela.
 
 | Atalho | Ação |
 |----------|--------|
@@ -41,7 +41,7 @@ A janela principal instala vários atalhos **válidos para todo o aplicativo**. 
 Se você é novo no ReciPro, siga estes passos:
 
 1. Selecione o cristal desejado na **Lista de cristais**. Para usar um arquivo CIF/AMC, arraste-o e solte-o na **Informação do cristal**.
-2. Se você editar parâmetros de rede ou posições de átomos, pressione **Adicionar** ou **Substituir** para que as alterações sejam gravadas de volta na lista de cristais.
+2. Se alterar os parâmetros de rede ou as posições atômicas, clique em **↑ Adicionar ↑** ou **↑ Substituir ↑** para salvar as alterações na lista de cristais.
 3. Defina a orientação do cristal no **Controle de rotação** usando um eixo de zona, um plano cristalino, ângulos de Euler ou arrastando com o mouse.
 4. Abra a ferramenta desejada em **Funções**. As janelas de cálculo de difração, HRTEM/STEM, EBSD e outras usam o cristal e a orientação atualmente selecionados.
 
@@ -69,11 +69,12 @@ Se você é novo no ReciPro, siga estes passos:
 | Item de menu | Descrição |
 |-----------|-------------|
 | Mostrar dicas | Mostrar ou ocultar as dicas de ferramenta em todas as janelas — as dos controles, dos itens da barra de ferramentas e dos menus, das células das tabelas e das abas; a configuração é mantida para a próxima inicialização <!-- 261106Cl 作者の決定 C9 --> <!-- 261106Cl 作者の決定 A20 --> |
-| Modo escuro | Alternar entre os temas de cores claro e escuro |
-| Usar índice de Miller-Bravais (hkil) | Usar a notação de 4 índices para os sistemas trigonal/hexagonal em todo o aplicativo |
+| Modo escuro | Alterna entre os temas claro e escuro. Salve seu trabalho antes de confirmar a reinicialização necessária. |
+| Usar índice de Miller-Bravais (hkil) | Usa a notação de 4 índices em todo o aplicativo para cristais hexagonais e cristais trigonais descritos em eixos hexagonais. |
 | Usar fatores de dispersão iônicos | Usar os fatores de espalhamento de elétrons iônicos (Peng) para os íons atribuídos aos átomos nos cálculos dinâmicos de elétrons (ondas de Bloch), incluindo os perfis de Kikuchi; o termo de monopolo $g \neq 0$ é somado apenas aos coeficientes elásticos $U_g$ (a absorção TDS e a fonte TDS de Kikuchi usam a parte iônica finita). Quando desmarcado, são usados os fatores de átomos neutros. Se a célula unitária não for eletricamente neutra ($\Sigma q \neq 0$), o termo de monopolo é descartado e apenas a parte finita (íon blindado) é usada; um aviso é exibido quando a opção é ativada |
 | Usar o tensor de deslocamento completo na absorção (SAED, HRTEM, PED, CBED, STEM) | Para átomos com parâmetros de deslocamento anisotrópicos, a absorção por espalhamento difuso térmico nas simulações de feixe paralelo (SAED), HRTEM, precessão (PED), CBED (incluindo LACBED e o refinamento dinâmico do Spot ID) e STEM (propagação da sonda) é calculada com o tensor de deslocamento completo (ativado por padrão). Quando desmarcado, usa-se o método de absorção da v.4.954 e anteriores (CBED e STEM: v.4.955 e anteriores) (o valor B na direção de cada reflexão); a matriz de absorção pode então ter autovalores negativos não físicos. No STEM muda apenas a propagação da sonda: o núcleo do detector do sinal TDS anular e o núcleo de ionização de EDX permanecem como antes, mas ambas as imagens refletem a propagação alterada. As simulações EBSD e cristais com parâmetros apenas isotrópicos não mudam. Recalcule as imagens HRTEM, CBED, STEM e de potencial após a troca. Ver [Cálculo dinâmico](appendix/a3-bloch-wave/calculation.md) |
 | Aceitar comandos de macro externos (pipe nomeado) | Escutar no pipe nomeado `ReciPro.Macro.v1` e executar macros enviadas por programas externos — ver [Controle externo](20-macro/3-external-control.md) |
+| Integração com IA (MCP)… | Configura a [integração com assistentes de IA](20-macro/4-ai-mcp.md). |
 | Redefinir configurações do registro ao sair (efetivo após reiniciar) | Redefinir as configurações na próxima reinicialização (as macros registradas são mantidas) |
 | Desativar biblioteca Crystallography.Native (requer reinício) | Voltar ao código gerenciado caso a biblioteca nativa (C++) não consiga ser carregada |
 | Desativar toda a renderização OpenGL (requer reinício) | Para GPUs mais antigas / área de trabalho remota |
@@ -117,7 +118,7 @@ O estado de rotação do cristal é compartilhado pelo simulador de difração, 
 Mostra a orientação do cristal. Arraste para girar. Eixos: vermelho = *a*, verde = *b*, azul = *c*.
 
 ### Redefinir rotação
-Redefine para o estado inicial: eixo *c* perpendicular à tela, eixo *b* para cima.
+Restaura a orientação inicial, com o eixo *c* perpendicular à tela e a projeção do eixo *b* na tela apontando para cima.
 
 ### Eixo de zona
 Mostra o eixo de zona [*uvw*] mais próximo da normal da tela. Os candidatos são os índices irredutíveis (mdc = 1) com $|u|+|v|+|w| \le$ o limite da caixa max-UVW (1–100, padrão 30); clique duas vezes no rótulo do índice para mostrar ou ocultar essa caixa.
@@ -174,7 +175,7 @@ Consulte [Geometria de rotação](4-rotation-geometry.md) e [Apêndice A1. Siste
 | Subir / Descer | Reordenar |
 | Duplicar | Copiar o cristal selecionado |
 | Excluir / Limpar todos os cristais | Remover o cristal selecionado / todos os cristais |
-| Adicionar / Substituir | Adicionar à lista ou substituir a entrada selecionada |
+| ↑ Adicionar ↑ / ↑ Substituir ↑ | Adicionar o cristal à lista ou substituir a entrada selecionada |
 
 ---
 
@@ -182,7 +183,7 @@ Consulte [Geometria de rotação](4-rotation-geometry.md) e [Apêndice A1. Siste
 
 Edite os parâmetros de rede, a simetria e os átomos; arraste e solte arquivos CIF/AMC para carregar uma estrutura. Este controle é compartilhado pelo ReciPro, PDIndexer e CSManager, mas as abas e os recursos exibidos diferem conforme o aplicativo. O ReciPro exibe as abas **Info. básica**, **Info. de átomos** e **Ref.** (as abas EOS, Elasticidade e outras são destinadas aos outros aplicativos e não são exibidas no ReciPro).
 
-> **Importante**: Pressione **Adicionar** ou **Substituir** para salvar as alterações.
+> **Importante** — Clique em **↑ Adicionar ↑** ou **↑ Substituir ↑** para salvar as alterações.
 
 ![Crystal Control](../assets/cap-pt-auto/FormMain.toolStripContainer1.splitContainer.groupBoxCrystalInformation.crystalControl.png)
 
@@ -200,7 +201,7 @@ Parâmetros de rede, simetria e grandezas derivadas deles.
 | Simetria | Escolha o **Sistema cristalino**, o **Grupo pontual** e o **Grupo espacial**. Digite na caixa **Pesquisar** para listar os candidatos correspondentes (diferencia maiúsculas de minúsculas). |
 | Volume da célula / Massa da célula | Volume e massa da célula unitária. O volume é exibido em Å³ / nm³ conforme a seleção de **Unidade**; a massa, em 10⁻²⁴ g. |
 | Volume molar / Massa molar / Densidade | Volume molar (cm³/mol, por unidade de fórmula), massa molar (g/mol) e densidade (g/cm³). Exibidos **somente quando os átomos foram inseridos**. |
-| Z médio (número) / Z médio (massa) / A médio | Número atômico médio ponderado por número e por massa, e peso atômico médio por átomo (g/mol). As ocupações são levadas em conta. |
+| Z médio (número) / Z médio (massa) / A médio | Número atômico médio ponderado pelo número de átomos e pela massa, respectivamente, e massa molar média por mol de átomos (g/mol). O cálculo leva em conta as ocupações. |
 | Mostrar erros | Mostrar os campos de erro (±) dos parâmetros da célula. |
 | Change axes/origin setting | O mesmo que o item do menu de contexto **Alterar configuração de eixos/origem**: converte para outra configuração de eixos/origem do mesmo grupo espacial. |
 | Densidade atômica / Densidade eletrônica | Número de átomos e de elétrons por volume da célula, exibidos em Å⁻³ / nm⁻³ conforme a seleção de **Unidade**. |
@@ -220,7 +221,7 @@ Defina a espécie, a posição, o fator de temperatura e o fator de espalhamento
 
 Clique com o botão direito em uma linha de átomo e escolha **Mostrar posições equivalentes do átomo** para abrir uma pequena janela que lista todas as posições geradas pelas operações de simetria do grupo espacial; seu botão **Copy** copia a lista como texto separado por tabulações (por exemplo, para colar em uma planilha).
 
-**Deslocamento da origem**: desloca a origem de todas as coordenadas atômicas. Escolha o sinal com **+** / **−** e pressione um dos vetores predefinidos — (⅛ ⅛ ⅛), (¼ ¼ ¼), (0 ¼ ⅛), (¼ 0 ¼), (0 ¼ ¼), (¼ ¼ 0), (¼ −¼ 0), (¼ −¼ ¼), (0 ¼ −⅛) — ou use **Apply custom shift** para um valor arbitrário.
+**Deslocamento da origem** soma o deslocamento especificado às coordenadas fracionárias de cada átomo. Escolha o sinal com **+** / **−** e pressione um dos vetores predefinidos — (⅛ ⅛ ⅛), (¼ ¼ ¼), (0 ¼ ⅛), (¼ 0 ¼), (0 ¼ ¼), (¼ ¼ 0), (¼ −¼ 0), (¼ −¼ ¼), (0 ¼ −⅛) — ou use **Aplicar deslocamento personalizado** para um valor arbitrário.
 
 **Deslocamento (B)** (fator de Debye–Waller / de temperatura):
 
@@ -280,7 +281,7 @@ A faixa vertical de botões à direita inicia as janelas de análise e simulaç�
 
 | Botão | Descrição | Detalhes |
 |--------|-------------|---------|
-| Banco de Cristais | Pesquisar e importar cristais dos bancos de dados incluídos / on-line | [1. Banco de dados de cristais](1-crystal-database.md) |
+| Banco de Cristais | Pesquisa e importa cristais da AMCSD incluída no programa e da cópia local da COD baixada para o computador. | [1. Banco de dados de cristais](1-crystal-database.md) |
 | Informação de Simetria | Informações de grupo espacial e diagramas de simetria das *International Tables* Vol. A | [2. Informação de simetria](2-symmetry-information.md) |
 | Interação do Feixe | Interação feixe–cristal: reflexões, atenuação, fatores de espalhamento, fluorescência | [3. Interação do feixe](3-beam-interaction.md) |
 | Geometria de Rotação | Matriz de rotação 3D / ângulos do goniômetro | [4. Geometria de rotação](4-rotation-geometry.md) |

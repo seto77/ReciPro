@@ -253,11 +253,11 @@
     <value>検出するスポット数を指定</value>
   </data>
   <data name="numericBoxNearestNeighbor.HeaderText" xml:space="preserve">
-    <value>スポット間最低距離</value>
+    <value>スポット間の最小距離</value>
   </data>
   <data name="numericBoxNearestNeighbor.ToolTip" xml:space="preserve">
-    <value>別々のスポットとして検出するための最小間隔 (px) です。これより近
-い候補を除外して、二重検出を防ぎます。</value>
+    <value>別々のスポットとして検出するための最小間隔 (px) です。間隔がこの値以
+下の候補を除外して、二重検出を防ぎます。</value>
   </data>
   <data name="numericBoxFittingRange.HeaderText" xml:space="preserve">
     <value>フィッティング半径</value>

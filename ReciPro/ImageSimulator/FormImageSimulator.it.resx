@@ -678,7 +678,7 @@ Questo valore viene ignorato quando è selezionata la modalità "Immagine serial
   </data>
   <data name="numericBoxThickness.ToolTip1" xml:space="preserve">
     <value>Spessore del campione.
-Questo valore viene ignorato quando è selezionata la modalità "Serial image".</value>
+Questo valore viene ignorato quando è selezionata la modalità "Immagine seriale".</value>
   </data>
   <data name="checkBoxRealTimeSimulation.ToolTip" xml:space="preserve">
     <value>Se selezionato, l'immagine viene calcolata
@@ -959,7 +959,7 @@ lungo l'asse orizzontale della griglia di immagini seriali.</value>
     <value>Trascinamento di un rettangolo con il tasto destro : Zoom avanti nella regione selezionata</value>
   </data>
   <data name="shortcutHint05ToolStripMenuItem.Text" xml:space="preserve">
-    <value>Clic destro / doppio clic destro : Zoom indietro (×1/1.2)</value>
+    <value>Clic destro / doppio clic destro : Zoom indietro (×1/1.2; un doppio clic conta due volte)</value>
   </data>
   <data name="shortcutHint06ToolStripMenuItem.Text" xml:space="preserve">
     <value>Ctrl + trascinamento di un rettangolo con il tasto destro : Seleziona un'area rettangolare</value>

@@ -22,11 +22,13 @@ Lo stereogramma in sé è una proiezione 2-D; una sfera 3-D opzionale può esser
 | Trascinamento centrale | Sposta la vista |
 | Muovi il mouse (senza pulsante) | Leggi i valori (hkl)/[uvw] sotto il cursore — utile per indicizzare un riflesso misurato (anche nell'emisfero inferiore) <!-- 261105Cl 監査: 下半球の読み取り (268779a1) --> |
 
+Il menu **Suggerimenti scorciatoie** della finestra elenca anche queste combinazioni.
+
 Il trascinamento sulla rete ruota il **cristallo**; lo stato di rotazione è condiviso tra tutte le finestre.
 
 Il rendering 3-D utilizza la [navigazione della vista OpenGL](21-shortcuts.md) standard di ReciPro (trascinamento sinistro per ruotare, trascinamento destro / rotella per lo zoom, <kbd>CTRL</kbd> + doppio clic destro per commutare la proiezione) e ruota solo la vista 3-D, non il cristallo stesso.
 
-Le scorciatoie <kbd>CTRL</kbd>+<kbd>SHIFT</kbd> valide per l'intera applicazione, descritte nella [finestra principale](0-main-window.md#keyboard-mouse-shortcuts), funzionano anch'esse mentre questa finestra è attiva.
+Le scorciatoie <kbd>CTRL</kbd>+<kbd>SHIFT</kbd> per ruotare il cristallo, descritte nella [finestra principale](0-main-window.md#keyboard-mouse-shortcuts), funzionano anch'esse mentre questa finestra è attiva.
 
 → Vedi **[21. Scorciatoie da tastiera e mouse](21-shortcuts.md)** per una panoramica di tutte le finestre.
 
@@ -67,7 +69,7 @@ Seleziona ciò che deve essere proiettato sulla rete.
 
 | Metodo | Descrizione |
 |--------|-------------|
-| **Equiangolare** (Wulff / stereografico) | Preserva la relazione angolare tra gli elementi proiettati, ma non l'angolo solido. Utilizzato dai cristallografi classici per leggere gli angoli tra assi o tra piani. |
+| **Equiangolare** (Wulff / stereografico) | Preserva gli angoli locali nei punti di intersezione delle curve proiettate, ma non l'angolo solido. Utilizzato dai cristallografi classici per leggere gli angoli tra assi o tra piani. |
 | **Equiareale** (Schmidt / equiareale / Lambert) | Preserva l'angolo solido (l'area) di ciascuna regione, ma distorce gli angoli. Preferito per le figure polari statistiche, in cui conta la densità relativa. |
 
 ### Emisfero
@@ -81,7 +83,7 @@ Superiore = il lato $+Z$ (verso l'osservatore, si veda l'[Appendice A1.1](append
 - **Fattori di struttura sull’intensità**: quando è selezionato **Piani** o **Coppie di Kikuchi**, pesa ciascun elemento in base al suo fattore di struttura (imposta la sorgente d'onda e la lunghezza d'onda nella [scheda Onda](#wave)). Il peso è $I_{\mathrm{rel}} = |F_{hkl}|^2 / \max|F|^2$ sull'insieme visualizzato: in modalità **Piani** il raggio del punto viene moltiplicato per $\sqrt{I_{\mathrm{rel}}}$ (cioè $\propto |F_{hkl}|$); in modalità **Coppie di Kikuchi** l'opacità della linea è $I_{\mathrm{rel}}$.
 - **Dispersione anomala**: include nei fattori di struttura i termini di dispersione anomala dei raggi X $f'$, $f''$. Abilitata solo per i raggi X e in modalità **Piani** / **Coppie di Kikuchi**.
 
-> Per i cristalli trigonali/esagonali, la notazione di Miller–Bravais (4 indici) può essere abilitata da **Opzioni ▸ Usa indici di Miller-Bravais (hkil)** nella finestra principale.
+> Per i cristalli esagonali e per quelli trigonali descritti in assi esagonali, la notazione di Miller–Bravais (4 indici) può essere abilitata da **Opzioni ▸ Usa indici di Miller-Bravais (hkil)** nella finestra principale.
 
 ---
 
@@ -93,13 +95,13 @@ Imposta quali piani / assi cristallini vengono disegnati.
 
 ### Modalità intervallo
 
-Specifica un intervallo di indici \([uvw]\) o \((hkl)\). ReciPro enumera ogni indice entro i limiti e proietta ciascuno di essi.
+Specifica un intervallo di indici \([uvw]\) o \((hkl)\). ReciPro seleziona gli indici irriducibili entro questi limiti e proietta i rispettivi insiemi di indici cristallograficamente equivalenti.
 
-In modalità **Intervallo** i limiti sono $\pm$ i valori inseriti; vengono presi solo gli indici irriducibili, raggruppati in insiemi di indici cristallograficamente equivalenti (a ciascun insieme è assegnato un colore).
+In modalità **Intervallo** i limiti sono $\pm$ i valori inseriti; vengono presi solo gli indici irriducibili, raggruppati in insiemi di indici cristallograficamente equivalenti (l'assegnazione dei colori dipende da **Ruota colore**).
 
 ### Modalità fattore di struttura
 
-Disponibile solo per **Piani** e **Coppie di Kikuchi**. Proietta i piani con il valore più grande di $|F_{hkl}|^2$ per la sorgente d'onda corrente. **Max** imposta il numero di piani da disegnare (i piani equivalenti sono contati singolarmente; in modalità **Piani** un riflesso parallelo a uno più intenso — un suo ordine superiore o inferiore, ad es. 222 quando 111 è più intenso — viene saltato).
+Disponibile solo per **Piani** e **Coppie di Kikuchi**. Proietta i piani con il valore più grande di $|F_{hkl}|^2$ per la sorgente d'onda corrente. **Max** imposta il numero desiderato di piani. I piani equivalenti si contano singolarmente ma si aggiungono per gruppi interi, quindi il totale può superare il valore indicato. In modalità **Piani** un riflesso parallelo a uno più intenso — un suo ordine superiore o inferiore, ad es. 222 quando 111 è più intenso — viene saltato.
 
 ### Modalità specificata
 
@@ -135,7 +137,7 @@ Visibili quando **Vista 3D** è selezionata; la sfera 3-D compare in un riquadro
 
 #### Contorno {#outline}
 
-Come viene disegnato il contorno dello stereogramma — il cerchio di delimitazione e l'eventuale griglia di latitudine/longitudine a cerchi massimi. Scegli **Equatore** o **Polo**, attiva/disattiva **Linee 1°** e il riempimento **Sfondo**, imposta i colori della griglia **90° / 10° / 1°** e regola lo **Spessore linea** con il cursore.
+Il contorno dello stereogramma comprende il cerchio esterno e, se richiesta, la griglia di latitudine e longitudine. Scegli **Equatore** o **Polo**, attiva o disattiva **Linee 1°**, scegli il colore di **Sfondo** e i colori della griglia **90° / 10° / 1°** e regola lo **Spessore linea** con il cursore.
 
 #### Etichette indici {#index-labels}
 
@@ -152,7 +154,7 @@ Come viene disegnato il contorno dello stereogramma — il cerchio di delimitazi
 
 ![Cerchio massimo](../assets/cap-it-auto/FormStereonet.tabControl.tabPage2.png)
 
-Disegna cerchi massimi (i cerchi minori non sono supportati). Specificali tramite l'**Indice asse di zona** \([uvw]\) (il cerchio massimo formato dalla zona di quell'asse) oppure tramite **Zona definita da due piani** (l'asse di zona è il loro prodotto vettoriale). Usa **Aggiungi** / **Rimuovi** per modificare l'elenco; togliendo la spunta a una voce, il relativo cerchio viene nascosto. Anche il colore e lo spessore delle linee dei cerchi sono configurabili. I cerchi seguono il metodo di proiezione e l'emisfero scelti in [Modalità](#mode) (Wulff o Schmidt, superiore o inferiore). <!-- 261105Cl 監査: Schmidt・下半球の大円 (268779a1) -->
+Disegna cerchi massimi (i cerchi minori non sono supportati). Specificali tramite l'**Indice asse di zona** \([uvw]\) (il cerchio massimo formato dalla zona di quell'asse) oppure tramite **Zona definita da due piani** (il prodotto vettoriale delle due terne di indici di Miller dà gli indici dell'asse di zona). Usa **Aggiungi** / **Rimuovi** per modificare l'elenco; togliendo la spunta a una voce, il relativo cerchio viene nascosto. Anche il colore e lo spessore delle linee dei cerchi sono configurabili. I cerchi seguono il metodo di proiezione e l'emisfero scelti in [Modalità](#mode) (Wulff o Schmidt, superiore o inferiore). <!-- 261105Cl 監査: Schmidt・下半球の大円 (268779a1) -->
 
 ### Onda {#wave}
 

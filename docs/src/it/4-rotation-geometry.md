@@ -4,7 +4,7 @@ Questa finestra rappresenta lo stato di rotazione di un cristallo come matrice 3
 
 ![Geometria di rotazione](../assets/cap-it-auto/FormRotationMatrix.png)
 
-ReciPro utilizza tre angoli di Eulero — **Ψ**, **Θ** e **Φ** — applicati nell'ordine **Z–X–Z**. Tuttavia, questa convenzione non corrisponde necessariamente agli assi del goniometro del vostro strumento reale. La finestra **Geometria di rotazione** consente di convertire gli angoli di Eulero di ReciPro in un sistema di coordinate definito arbitrariamente, supportando la regolazione del goniometro in laboratorio. <!-- 261105Cl 監査: 画面の欄の見出し・ツールチップ (Φ, Θ, Ψ) に合わせ θ → Θ に統一 -->
+ReciPro utilizza tre angoli di Eulero — **Ψ**, **Θ** e **Φ** — applicati nell'ordine **Z–X–Z**. Tuttavia, questa convenzione non corrisponde necessariamente agli assi del goniometro del vostro strumento reale. La finestra **Geometria di rotazione** consente di convertire gli angoli di Eulero di ReciPro negli angoli del goniometro per le combinazioni supportate degli assi positivi X, Y e Z del laboratorio. <!-- 261105Cl 監査: 画面の欄の見出し・ツールチップ (Φ, Θ, Ψ) に合わせ θ → Θ に統一 -->
 
 ---
 
@@ -26,7 +26,7 @@ Nelle piccole viste *Axes* e *Objects* lo zoom e lo spostamento sono disabilitat
 
 ## Sistema di coordinate ReciPro (ZXZ)
 
-La metà superiore della finestra mostra lo stato di rotazione nel "sistema di coordinate ReciPro".
+La metà sinistra della finestra mostra lo stato di rotazione nel "sistema di coordinate ReciPro".
 
 - **Φ, Θ, Ψ** sono caselle di sola lettura che mostrano l'orientazione corrente (gli angoli di Eulero della Finestra principale). Le rotazioni effettuate mentre questa finestra è chiusa vengono mostrate quando la si riapre. <!-- 261105Cl 監査: 読み取り専用の表示・開き直したときの反映 (FormRotation.cs) -->
 - **Rotation matrix** mostra la matrice 3×3 corrispondente allo stato di rotazione corrente.
@@ -41,7 +41,7 @@ L'orientazione del cristallo è parametrizzata da tre rotazioni. Descritte nel s
 
 La stessa rotazione vista nel sistema di riferimento **fisso di laboratorio** corrisponde alla sequenza inversa — Ψ attorno a $Z$, poi Θ attorno a $X$, poi Φ attorno a $Z$ — ed è la descrizione adottata nell'[Appendice A1.1](appendix/a1-coordinate-system/1-orientation.md). Entrambe danno la stessa identica matrice $R$ riportata sotto; Φ è semplicemente l'asse più esterno (come in un goniometro) e Ψ quello più interno.
 
-Le caselle Φ, Θ, Ψ e le nove caselle della matrice sono visualizzazioni **di sola lettura**. Per modificare l'orientazione, ruotate il cristallo nella Finestra principale, usate **Incolla da Excel** oppure (con **Collega** attivo) modificate più sotto gli angoli degli assi sperimentali; ogni modifica viene propagata alla Finestra principale e a tutti i simulatori collegati.
+Le caselle Φ, Θ, Ψ e le nove caselle della matrice sono visualizzazioni **di sola lettura**. Per modificare l'orientazione, ruotate il cristallo nella Finestra principale, usate **Incolla da Excel** oppure (con **Collega** attivo) modificate a destra gli angoli degli assi sperimentali; ogni modifica viene propagata alla Finestra principale e a tutti i simulatori collegati.
 
 ### Rotation matrix
 
@@ -105,7 +105,7 @@ La sfera grigia al centro rappresenta il campione. Le piccole sfere rosse / verd
 
 ## Sistema di coordinate sperimentale
 
-La metà inferiore definisce gli angoli di Eulero su un insieme arbitrario di assi di rotazione e legge/imposta lo stato del goniometro. Questo viene chiamato **Sistema di coordinate sperimentale**.
+La metà destra, **Sistema di coordinate sperimentale**, consente di definire gli angoli di Eulero rispetto ad assi di rotazione scelti fra gli assi positivi X, Y e Z del laboratorio e di leggere o impostare la posizione del goniometro.
 
 ### 1°, 2°, 3° asse
 
@@ -146,7 +146,7 @@ Se il cristallo viene ruotato mentre questa finestra è chiusa con **Collega** a
 1. In laboratorio, impostate un goniometro in modo che l'asse *a* di un cristallo sia allineato con la direzione di incidenza dei raggi X e l'asse *b* sia orizzontale.
 2. Inserite gli angoli di Eulero del goniometro di laboratorio nel sistema di coordinate sperimentale.
 3. Nella Finestra principale, ruotate il cristallo in modo che l'asse *a* sia rivolto verso la normale dello schermo e l'asse *b* sia orizzontale.
-4. Attivate **Collega** — ora, ogni volta che orientate il cristallo verso una diversa orientazione nella Finestra principale, gli angoli del goniometro richiesti vengono visualizzati automaticamente.
+4. Attivate **Collega**. Quando ruotate il cristallo nella finestra principale trascinandolo o usando i pulsanti di rotazione, compaiono automaticamente gli angoli richiesti per il goniometro.
 
 ---
 

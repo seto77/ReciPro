@@ -54,12 +54,12 @@ Schreibt man ein summiertes Pixel als $a+ib$, so besteht der korrekte Weg zum re
 
 $$I_{\mathrm{sym}}(\mathbf q)=\tfrac12\left[I(\mathbf q)+I(-\mathbf q)^{*}\right]$$
 
-und erst danach zu summieren. Den Betrag $\sqrt{a^{2}+b^{2}}\simeq a+b^{2}/2a$ zu nehmen, ist **nicht** äquivalent und in vier getrennten Punkten falsch:
+und erst danach zu summieren. Die Verwendung des Betrags $\sqrt{a^{2}+b^{2}}$ hat vier Nachteile. Für $a>0$ und $|b|\ll a$ beträgt er näherungsweise $a+b^{2}/(2a)$.
 
-- der Zusatzterm $b^{2}/2a$ ist strikt positiv und hebt sich daher nie auf — er ist ein systematischer Fehler, kein Rauschen;
-- er ist relativ zum Signal dort am größten, wo $a$ klein ist, also in den **dunklen** Pixeln, und greift damit den Bildkontrast an statt das Gesamtniveau;
-- er zerstört die Linearität, sodass das kombinierte Bild nicht mehr gleich elastisch + TDS ist, denn $\lvert z_1+z_2\rvert\neq\lvert z_1\rvert+\lvert z_2\rvert$;
-- er verbirgt negative Pixel, die durch numerischen Abbruch oder durch die lokale Näherung des TDS-Detektorkerns entstehen können und als Warnung sichtbar bleiben sollten.
+- Die Differenz $\sqrt{a^2+b^2}-a$ ist immer größer oder gleich null. Die Fehler können sich daher nicht durch entgegengesetzte Vorzeichen aufheben. Es entsteht eine systematische Abweichung.
+- Bei festem $|b|$ wächst der relative Fehler mit abnehmendem positivem $a$. Besonders empfindlich sind **dunkle** Pixel. Der Fehler wirkt sich daher vor allem auf den Bildkontrast und weniger auf das Gesamtniveau aus.
+- Die Betragsbildung hebt die Linearität auf. Das Gesamtbild kann von der Summe des elastischen Bildes und des TDS-Bildes abweichen, da im Allgemeinen $\lvert z_1+z_2\rvert\neq\lvert z_1\rvert+\lvert z_2\rvert$ gilt.
+- Die Betragsbildung verdeckt negative Pixelwerte, die durch numerische Abschneidefehler oder durch die lokale Näherung des TDS-Detektorkerns entstehen können und als Warnung sichtbar bleiben sollten.
 
 ReciPro rekonstruiert daher die elastischen, TDS- und STEM-EDX-Bilder aus dem Realteil und begrenzt erst nach der Unschärfe durch die Quellgröße auf null, sodass ein tatsächlich negatives Pixel bis dahin nachweisbar bleibt.
 
@@ -70,7 +70,7 @@ ReciPro rekonstruiert daher die elastischen, TDS- und STEM-EDX-Bilder aus dem Re
 
 ## Eine Matrix für viele Einfallsrichtungen {#shared-matrix}
 
-**Gemeinsame Matrix** in den STEM-Optionen löst viele Einfallsrichtungen mit einer Matrix. Betrachte zunächst das projizierte Potential. Es seien $\mathbf g$ die reziproken Gittervektoren senkrecht zum Strahl und $\boldsymbol\kappa$ ein Punkt in der ersten Brillouin-Zone. Die Wellen mit den transversalen Wellenvektoren $\boldsymbol\kappa+\mathbf g$ koppeln nur untereinander. Mit der Strukturmatrix $\mathsf A$ dieses Satzes und ihren Eigenwerten $\gamma_j$ lautet die Streumatrix für die Dicke $t$
+Mit der STEM-Methode **Gemeinsame Matrix** berechnet ReciPro viele Einfallsrichtungen mit derselben Matrix. Wir betrachten zunächst das projizierte Potential. Es seien $\mathbf g$ die reziproken Gittervektoren senkrecht zum Strahl und $\boldsymbol\kappa$ ein Punkt in der ersten Brillouin-Zone. Die Wellen mit den transversalen Wellenvektoren $\boldsymbol\kappa+\mathbf g$ koppeln nur untereinander. Mit der Strukturmatrix $\mathsf A$ dieses Satzes und ihren Eigenwerten $\gamma_j$ lautet die Streumatrix für die Dicke $t$
 
 $$\mathsf S(t)=\exp(2\pi i\,\mathsf A\,t)=\mathsf C\,\mathrm{diag}\!\left(e^{2\pi i\gamma_j t}\right)\mathsf C^{-1}$$
 
@@ -99,7 +99,7 @@ Schon frühere Arbeiten haben die Translationssymmetrie perfekter Kristalle in d
 
 ## Winkelabtastung der Sonde {#angular-sampling}
 
-Dieser Abschnitt beschreibt das quadratische Gitter von **Je Richtung**. **Gemeinsame Matrix** verwendet ein am reziproken Gitter ausgerichtetes Gitter und interpoliert nicht (siehe [oben](#shared-matrix)); auch dort bestimmt die Schrittweite, wie fein die Sonde abgetastet wird.
+Dieser Abschnitt beschreibt das quadratische Raster der Methode **Je Richtung**. Bei **Gemeinsame Matrix** ist das Raster am reziproken Gitter ausgerichtet. Eine Interpolation entfällt (siehe [oben](#shared-matrix)). Auch hier bestimmt die Schrittweite, wie fein die Sonde abgetastet wird.
 
 Der einfallende Kegel wird auf einem quadratischen Richtungsgitter mit Schrittweite $\Delta\alpha$ (**Winkelauflösung** in den STEM-Optionen) abgetastet und überdeckt den Konvergenz-Halbwinkel $\alpha$ mit einem kleinen Rand. Die Zahl der Unterteilungen entlang einer Achse ist
 
@@ -107,7 +107,7 @@ $$N=\left\lceil\frac{2\alpha\times1.05}{\Delta\alpha}\right\rceil$$
 
 sodass die Zahl der Richtungen — und damit der zu lösenden Eigenwertprobleme — wie $N^{2}$ wächst. Dieses Gitter hat nichts mit der Zahl der Rasterpunkte zu tun: es diskretisiert die *Richtungen innerhalb der Sonde*, nicht die *Positionen der Sonde*.
 
-Die Interpolation auf diesem Gitter ist die Hauptquelle des oben beschriebenen hermiteschen Residuums; es ist daher ein praktischer Indikator für die Winkelabtastung. Die folgenden Werte wurden für SrTiO₃ [001] bei 200 kV mit $\alpha=25$ mrad, 128 Strahlen und 32×32 Rasterpunkten gemessen (mit einer früheren Strahlbasis). „Residuum“ ist $\max_{\mathbf q}\lvert I(\mathbf q)-I(-\mathbf q)^{*}\rvert$ bezogen auf $I(\mathbf 0)$; die letzten beiden Spalten geben die Aufhellung an, die die Betragssumme am hellsten Pixel hinzugefügt hätte.
+Die Interpolation auf diesem Gitter ist die Hauptquelle des oben beschriebenen hermiteschen Residuums. Das Residuum eignet sich daher als Indikator für die Winkelabtastung. Die folgenden Werte stammen aus numerischen Simulationen für SrTiO₃ [001] bei 200 kV mit $\alpha=25$ mrad, 128 Strahlen und 32×32 Rasterpunkten nach einem früheren Verfahren zur Strahlauswahl. „Residuum“ bezeichnet $\max_{\mathbf q}\lvert I(\mathbf q)-I(-\mathbf q)^{*}\rvert$ bezogen auf $I(\mathbf 0)$. Die letzten beiden Spalten schätzen die relative systematische Abweichung durch die Betragsbildung ab. Angegeben ist $\sqrt{1+r^2}-1$ mit $r=\max|b|/\max|a|$. Die beiden Maxima werden unabhängig voneinander bestimmt.
 
 | $N$ | Gitterpunkte | Elastisches Residuum | TDS-Residuum | Betragsfehler, elastisch | Betragsfehler, TDS |
 |----:|-----------:|-----------------:|-------------:|------------------------:|--------------------:|
@@ -171,7 +171,7 @@ In ReciPro versteht man STEM am einfachsten wie folgt: man beginnt mit derselben
 - **Detektorwinkel**: BF / ABF / ADF / HAADF sind Definitionen von $D(\mathbf Q)$ und $f'_{\kappa}(\mathbf g;\theta_1,\theta_2)$.
 - **Strahlzahl**: Hochfrequente Bildanteile und Channeling reagieren empfindlich auf die Zahl der einbezogenen Strahlen (**Wellen** bei Je Richtung, **Grenze elast. Streuung** und **HOLZ-Schichten** bei Gemeinsame Matrix).
 - **Dickenschritt**: Wird eine numerische Schichtintegration verwendet, prüfen Sie die Änderung, wenn die Schichtdicke halbiert wird.
-- **Winkelauflösung**: Legt das Richtungsgitter $N$ der Sonde fest (siehe [Winkelabtastung der Sonde](#angular-sampling)). Der Aufwand wächst wie $N^{2}$ und ist damit der wichtigste Hebel für die Rechenzeit.
+- **Winkelauflösung**: Legt bei **Je Richtung** die Größe $N$ des quadratischen Gitters der Einfallsrichtungen der Sonde fest (siehe [Winkelabtastung der Sonde](#angular-sampling)). Da der Aufwand mit $N^{2}$ wächst, hat diese Einstellung den größten Einfluss auf die Rechenzeit.
 - **TDS-Modell**: Für HAADF-$Z$-Kontrast ist der TDS-Term ebenso wichtig wie der elastische Term.
 
 ## Siehe auch

@@ -17,7 +17,7 @@ ed è quindi caratteristica dell'elemento:
 - **Linee K** — lacuna nella shell $K$ riempita da $L$ ($K\alpha$) o $M$ ($K\beta$).
 - **Linee L** — lacuna nella shell $L$ riempita da $M$/$N$ ($L\alpha$, $L\beta$, …).
 
-Lo spettro è costituito da poche linee discrete (K$\alpha_1$, K$\alpha_2$, K$\beta_1$, L$\alpha_1$, …) anziché da un continuo perché le energie stesse dei gusci sono quantizzate; le regole di selezione di dipolo elettrico decidono poi quali di queste transizioni sono intense (esistono comunque linee proibite, multipolari e satelliti più deboli). Le loro energie seguono la **legge di Moseley**; nell'approssimazione idrogenoide schermata,
+Lo spettro è costituito da poche linee discrete (K$\alpha_1$, K$\alpha_2$, K$\beta_1$, L$\alpha_1$, …) anziché da un continuo perché le energie stesse dei gusci sono quantizzate; le regole di selezione stabiliscono quali transizioni sono consentite per dipolo elettrico (esistono comunque linee proibite, multipolari e satelliti più deboli). Le loro energie seguono la **legge di Moseley**; nell'approssimazione idrogenoide schermata,
 
 $$E_{n_2\to n_1} \approx R_\infty hc\,(Z-\sigma)^2\left(\frac{1}{n_1^2} - \frac{1}{n_2^2}\right), \qquad \text{so}\qquad \sqrt{E} \propto (Z-\sigma),$$
 
@@ -67,7 +67,7 @@ L'anteprima serve quindi per l'identificazione delle linee e per il ragionamento
 
 ## Dall'anteprima alla quantificazione
 
-Un'analisi EDX/XRF reale converte le intensità delle linee in concentrazioni mediante una **correzione di matrice (ZAF)** — per il numero atomico ($Z$), l'assorbimento ($A$) dei fotoni emessi lungo il loro percorso di uscita dal campione e la **fluorescenza** secondaria ($F$) eccitata da altre linee — combinata con la sezione d'urto di eccitazione e la risposta del rivelatore menzionate sopra. Nella forma completa, l'intensità misurata della linea $\ell$ dell'elemento $i$ è
+Le analisi quantitative EDX e XRF richiedono le sezioni d'urto di eccitazione, la risposta del rivelatore e le correzioni di matrice. Nell'EDX con eccitazione elettronica, la **correzione ZAF** tiene conto degli effetti del numero atomico ($Z$), dell'assorbimento ($A$) e della **fluorescenza** secondaria ($F$). Nella XRF le correzioni di matrice tengono conto dell'assorbimento dei raggi X incidenti ed emessi e dell'aumento di intensità dovuto alla fluorescenza secondaria. I fattori principali che determinano l'intensità misurata della riga $\ell$ dell'elemento $i$ sono
 
 $$I_\ell \;\propto\; C_i\,\Phi_0\,\sigma_{\text{ion},X,i}(E_0)\,\omega_{X,i}\,p_{\ell\mid X}\,\epsilon(E_\ell)\,A_\text{matrix}(E_0,E_\ell),$$
 

@@ -17,7 +17,7 @@ $$E_\gamma = E_B(\text{inner shell}) - E_B(\text{outer shell}),$$
 - **K 线** — $K$ 壳层的空位由 $L$（$K\alpha$）或 $M$（$K\beta$）填充。
 - **L 线** — $L$ 壳层的空位由 $M$/$N$（$L\alpha$, $L\beta$, …）填充。
 
-谱之所以是几条离散的线（K$\alpha_1$, K$\alpha_2$, K$\beta_1$, L$\alpha_1$, …）而不是连续谱，是因为壳层能量本身是量子化的；电偶极选择定则则决定其中哪些跃迁较强（较弱的禁戒线、多极线和伴线确实存在）。它们的能量遵循 **莫塞莱定律**；在屏蔽类氢近似下，
+谱之所以是几条离散的线（K$\alpha_1$, K$\alpha_2$, K$\beta_1$, L$\alpha_1$, …）而不是连续谱，是因为壳层能量本身是量子化的；选择定则决定哪些跃迁是允许的电偶极跃迁（较弱的禁戒线、多极线和伴线确实存在）。它们的能量遵循 **莫塞莱定律**；在屏蔽类氢近似下，
 
 $$E_{n_2\to n_1} \approx R_\infty hc\,(Z-\sigma)^2\left(\frac{1}{n_1^2} - \frac{1}{n_2^2}\right), \qquad \text{so}\qquad \sqrt{E} \propto (Z-\sigma),$$
 
@@ -67,7 +67,7 @@ $$\text{(atomic fraction)} \times \text{(radiative rate)} \times \omega.$$
 
 ## 从预览到定量
 
-真实的 EDX/XRF 分析通过 **基体（ZAF）校正** 将线强度换算为浓度 —— 针对原子序数（$Z$）、所发射光子在离开样品途中的 **吸收**（$A$）以及由其他线激发的二次 **荧光**（$F$）—— 并结合上文提到的激发截面与探测器响应。其完整形式下，来自元素 $i$ 的线 $\ell$ 的测量强度为
+EDX 和 XRF 定量分析需要激发截面、探测器响应和基体校正。对于电子激发的 EDX，**ZAF 校正**考虑原子序数效应（$Z$）、吸收（$A$）和二次**荧光**（$F$）。XRF 的基体校正考虑入射和出射 X 射线的吸收，以及二次荧光引起的增强。元素 $i$ 的谱线 $\ell$ 的实测强度主要取决于以下各项：
 
 $$I_\ell \;\propto\; C_i\,\Phi_0\,\sigma_{\text{ion},X,i}(E_0)\,\omega_{X,i}\,p_{\ell\mid X}\,\epsilon(E_\ell)\,A_\text{matrix}(E_0,E_\ell),$$
 

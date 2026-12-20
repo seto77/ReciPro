@@ -12,7 +12,7 @@ Condizioni della GUI: Sorgente d'onda = Raggi X / Neutroni · Ottica = Fascio pa
 
 ## Panoramica
 
-I raggi X hanno una lunghezza d'onda maggiore degli elettroni (Cu Kα: 0.15406 nm = 1.5406 Å), per cui la sfera di Ewald è più fortemente curvata. Di conseguenza, un numero minore di punti del reticolo reciproco soddisfa simultaneamente la condizione di diffrazione rispetto agli elettroni. Poiché il potere di diffusione atomico è piccolo e la diffusione multipla è debole, la teoria cinematica della diffrazione fornisce un'accuratezza sufficiente per le intensità (il calcolo dinamico è supportato solo per gli elettroni).
+I raggi X comunemente usati in diffrattometria (Cu Kα₁, 0,15406 nm = 1,5406 Å) hanno lunghezze d'onda maggiori di quelle degli elettroni in un tipico microscopio elettronico in trasmissione. La sfera di Ewald ha quindi una curvatura maggiore e, in genere, meno punti del reticolo reciproco soddisfano simultaneamente la condizione di diffrazione. Se la diffusione multipla è debole, la teoria cinematica può fornire una stima delle intensità. ReciPro supporta il calcolo dinamico solo per gli elettroni.
 
 ---
 
@@ -71,22 +71,22 @@ Simula un pattern di Laue in retroriflessione con raggi X bianchi (policromatici
 
 ![Intensity](../../assets/cap-it-auto/FormDiffractionSimulator.groupBoxSpotProperty.panelSimulationOptions.flowLayoutPanelIntensity.png)
 
-Seleziona il metodo utilizzato per calcolare le intensità degli spot. Per i raggi X sono disponibili due modalità.
+Seleziona il metodo di calcolo delle intensità degli spot. Le descrizioni seguenti valgono per la diffrazione di raggi X a fascio parallelo e in precessione. In modalità Back Laue entrambe le opzioni usano il quadrato del modulo del fattore di struttura e sommano le intensità delle armoniche sovrapposte.
 
 ### Solo errore di ecc.
 
-L'intensità è determinata esclusivamente dalla distanza geometrica tra la sfera di Ewald e il punto del reticolo reciproco (l'errore di eccitazione $S_g$). È massima per $S_g = 0$ — esattamente sulla sfera — e decresce al crescere di $\lvert S_g\rvert$, annullandosi non appena $\lvert S_g\rvert$ supera il **Raggio riflesso** indicato per il punto del reticolo reciproco. Il fattore di struttura viene ignorato.
+Le dimensioni o la luminosità dello spot dipendono dalla distanza radiale dalla sfera di Ewald per il fascio parallelo e dalla distanza dal piano della zona di Laue di ordine zero per la precessione. Con **Sfera piena** si omettono gli spot a distanza maggiore o uguale a **Raggio riflesso**. Con **Gaussiana** la soglia di esclusione è tre volte **Raggio riflesso**. Il fattore di struttura viene ignorato.
 
 Solo in questa modalità compaiono le opzioni seguenti:
 
 - **Escludi tutte le riflessioni proibite** / **Escludi le riflessioni proibite dalla centratura reticolare** (predefinito: solo centratura reticolare) : nascondono le riflessioni proibite dal gruppo spaziale. Le riflessioni non nascoste vengono disegnate con i colori distinti impostati in **Colore riflesso** (proibite da assi elicoidali/piani di slittamento e proibite dal reticolo).
-- **Disegna tutti i riflessi con lo stesso raggio** : disegna ogni spot con la dimensione corrispondente a $S_g = 0$, indipendentemente dal suo errore di eccitazione.
+- **Disegna tutti i riflessi con lo stesso raggio** assegna a ciascuno spot incluso le dimensioni e la luminosità che avrebbe in condizione di diffrazione. La soglia di esclusione resta invariata.
 
 ### Cinematica & err. ecc.
 
-Oltre all'errore di eccitazione, il fattore di struttura cinematico $\lvert F_{hkl} \rvert^2$ viene incorporato nell'intensità. Le regole di estinzione sono rigorosamente rispettate. I fattori di Lorentz e di polarizzazione non sono inclusi (si tratta di una simulazione del pattern geometrico).
+Oltre all'errore di eccitazione, il quadrato del modulo del fattore di struttura $\lvert F_{hkl} \rvert^2$ viene incorporato nell'intensità. Il calcolo cinematico rispetta le assenze sistematiche. I fattori di Lorentz e di polarizzazione non sono inclusi (si tratta di una simulazione del pattern geometrico).
 
-- **Dispersione anomala (f', f'')** (solo raggi X, attiva per impostazione predefinita) : aggiunge al fattore di struttura (e anche agli anelli di Debye) i termini di dispersione anomala f′, f″ all'energia corrente dei raggi X. In una struttura non centrosimmetrica che contiene diffusori anomali chimicamente distinti, la legge di Friedel cessa allora di valere e le intensità di $hkl$ / $\bar h\bar k\bar l$ differiscono (coppie di Bijvoet); l'effetto è massimo in prossimità di uno spigolo di assorbimento. Disabilitata per Back Laue. Vedere [Fattore di struttura](../appendix/a2-beam-interaction/structure-factor.md).
+- **Dispersione anomala (f', f'')** (solo raggi X, attiva per impostazione predefinita) aggiunge le correzioni f′ e f″ all'energia corrente dei raggi X ai fattori di diffusione atomici, compresi quelli usati per gli anelli di Debye. In un cristallo non centrosimmetrico la dispersione anomala può violare la legge di Friedel e dare intensità diverse per $hkl$ e $\bar h\bar k\bar l$ (coppia di Bijvoet). La differenza dipende dalla struttura, dalla riflessione e dall'energia dei raggi X. L'opzione è disabilitata in modalità Back Laue. Vedere [Fattore di struttura](../appendix/a2-beam-interaction/structure-factor.md).
 
 > **Nota**: La **Teoria dinamica** è disabilitata per i raggi X (disponibile solo quando è selezionata la radiazione elettronica).
 
@@ -98,8 +98,8 @@ Oltre all'errore di eccitazione, il fattore di struttura cinematico $\lvert F_{h
 
 Controlla come viene reso ciascuno spot di diffrazione.
 
-- **Sfera piena / Gaussiana** : modello geometrico del punto del reticolo reciproco. **Sfera piena** disegna la sezione trasversale tra una sfera e la sfera di Ewald; con **Cinematica & err. ecc.** il raggio della sfera è $R \times I_\text{rel}^{1/3}$ (cosicché il *volume* della sfera è proporzionale all'intensità relativa), con **Solo errore di ecc.** è *R* stesso. **Gaussiana** utilizza la sezione trasversale tra una gaussiana 3-D con σ = *R* e la sfera di Ewald (l'integrale della gaussiana 2-D corrisponde all'intensità di diffrazione); gli spot con $\lvert S_g\rvert \ge 3R$ non vengono disegnati.
-- **Opacità** : trasparenza dello spot (0 = trasparente, 1 = opaco).
+- **Sfera piena / Gaussiana** : modello geometrico del punto del reticolo reciproco. La descrizione seguente vale per il fascio parallelo. **Sfera piena** disegna la sezione trasversale tra una sfera e la sfera di Ewald; con **Cinematica & err. ecc.** il raggio della sfera è $R \times I_\text{rel}^{1/3}$ (cosicché il *volume* della sfera è proporzionale all'intensità relativa), con **Solo errore di ecc.** è *R* stesso. **Gaussiana** utilizza la sezione trasversale tra una gaussiana 3-D con σ = *R* e la sfera di Ewald e omette gli spot i cui punti del reticolo reciproco distano radialmente dalla sfera di Ewald di almeno $3R$.
+- **Opacità** regola l'opacità degli spot da 0 a 100 %. Con **Sfera piena**, 0 % indica uno spot trasparente e 100 % uno opaco. Con **Gaussiana**, il cursore modifica l'opacità, che dipende dall'intensità, solo se la scala dei colori è **Gray**.
 - **Raggio riflesso (R)** : raggio del punto del reticolo reciproco. La dimensione dello spot reso è determinata dalla combinazione di **Aspetto** e **Calcolo intensità**.
 - **Luminosità** : attivo solo nella modalità **Gaussiana**. Imposta l'intensità integrata della gaussiana resa.
 - **Scala colori** (solo Gaussiana) : **Gray**, **Cold-warm**, **Spectrum** o **Fire**.
@@ -122,7 +122,9 @@ Le impostazioni dettagliate si trovano nella scheda Anelli di Debye del [menu a 
 
 ## Diffrazione di neutroni
 
-La selezione di **Neutroni** in **Sorgente d'onda** calcola un pattern di diffrazione di neutroni. Inserire l'energia (meV) o la lunghezza d'onda (Å o nm, commutabile; predefinito Å). L'**Ottica** può essere solo **Fascio parallelo**. Il calcolo dell'intensità può essere **Solo errore di ecc.** o **Cinematica & err. ecc.** (la **Teoria dinamica** non è disponibile). L'intensità cinematica utilizza la lunghezza di diffusione del neutrone al posto del fattore di diffusione atomico.
+La selezione di **Neutroni** in **Sorgente d'onda** calcola un pattern di diffrazione di neutroni.
+
+Inserire l'energia (meV) o la lunghezza d'onda (Å o nm, commutabile; predefinito Å). L'**Ottica** può essere solo **Fascio parallelo**. Il calcolo dell'intensità può essere **Solo errore di ecc.** o **Cinematica & err. ecc.** (la **Teoria dinamica** non è disponibile). L'intensità cinematica utilizza la lunghezza di diffusione del neutrone al posto del fattore di diffusione atomico.
 
 ---
 
@@ -135,7 +137,7 @@ La selezione di **Neutroni** in **Sorgente d'onda** calcola un pattern di diffra
 | Riflessioni simultanee | Poche | Molte |
 | Fattore di diffusione | Fattore di diffusione atomico $f(s)$ | Fattore di diffusione elettronico $f_e(s)$ |
 | Effetti dinamici | Solitamente piccoli | Grandi |
-| Regole di estinzione | Rigorosamente rispettate | Possono essere violate dalla diffusione multipla |
+| Regole di estinzione | Rispettate nei calcoli cinematici. Negli esperimenti la diffrazione multipla può produrre riflessioni proibite | Possono essere violate dalla diffusione multipla |
 
 ---
 

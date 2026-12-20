@@ -36,7 +36,7 @@ Il pannello in alto a sinistra elenca, per il gruppo spaziale corrente:
 
 Inserisci due piani cristallini \((h_1, k_1, l_1)\), \((h_2, k_2, l_2)\) oppure due indici di direzione \([u_1, v_1, w_1]\), \([u_2, v_2, w_2]\) per ottenere:
 
-- la distanza interplanare di ciascun piano / la lunghezza di ciascun asse,
+- la distanza interplanare per ciascun piano e la lunghezza del vettore reticolare specificato da ciascuna terna di indici di direzione,
 - l'angolo tra i due piani (o i due assi),
 - l'angolo tra la normale del piano 1 e l'asse 1, e tra la normale del piano 2 e l'asse 2 (90° quando l'asse giace nel piano),
 - **L'asse parallelo a entrambi i piani** (l'asse di zona [*uvw*] dei due piani) e **Il piano contenente entrambi gli assi** (il piano (*hkl*) che contiene i due assi). I segni seguono [*uvw*] = (*h*₁*k*₁*l*₁) × (*h*₂*k*₂*l*₂) e (*hkl*) = [*u*₁*v*₁*w*₁] × [*u*₂*v*₂*w*₂]. <!-- 261106Cl 作者の決定 B16 --> <!-- 261105Cl 監査: 画面のラベル (FormSymmetryInformation.cs label40/label42) と面・軸の角度のツールチップ (numericBoxAnglePlaneAxis1/2.ToolTip) に合わせた。以前の「normal to」は逆 -->

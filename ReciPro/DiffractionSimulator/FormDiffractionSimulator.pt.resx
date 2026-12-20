@@ -489,19 +489,21 @@ horário, no intervalo de -180° a +180° (mesma
 definição das linhas radiais da escala azimutal)</value>
   </data>
   <data name="toolStripButtonExcitationError.ToolTipText" xml:space="preserve">
-    <value>Quando marcado, o erro de excitação s_g é exibido
-para cada ponto, mostrando o quão distante o ponto da
-rede recíproca está da condição exata de Bragg/esfera de Ewald.</value>
+    <value>Mostra, para cada ponto de difração, o desvio do ponto da rede
+recíproca em relação à esfera de Ewald. No modo dinâmico, exibe
+o erro de excitação s_g. Nos demais modos de feixe paralelo,
+exibe o desvio radial com sinal.</value>
   </data>
   <data name="toolStripButtonFg.Text" xml:space="preserve">
     <value>Intensidade</value>
   </data>
   <data name="toolStripButtonFg.ToolTipText" xml:space="preserve">
-    <value>Quando marcado, a intensidade de cada ponto é exibida
-em % da reflexão mais intensa: |Fg|² (cinemático, sem o
-erro de excitação) ou |Φg|² seguido da amplitude complexa
-Φg = Re + Im i (teoria dinâmica). Nada é exibido com
-"Apenas erro de exc.".</value>
+    <value>Exibe a intensidade de cada ponto em % da reflexão mais
+intensa. Na teoria cinemática, mostra |Fg|² sem o erro de
+excitação. Na dinâmica, mostra |Φg|² e as partes real e
+imaginária de Φg. Em PED, Φg é a raiz quadrada da
+intensidade média e não contém informação de fase. Com
+"Apenas erro de exc.", nada é exibido.</value>
   </data>
   <data name="trackBarStrSize.ToolTip" xml:space="preserve">
     <value>Define o tamanho dos textos</value>
@@ -552,8 +554,9 @@ perpendicular a partir da amostra.</value>
 fator de estrutura (reflexões mais fortes primeiro).</value>
   </data>
   <data name="radioButtonKikuchiThresholdOfLength.ToolTip" xml:space="preserve">
-    <value>Selecione as reflexões para as linhas de
-Kikuchi por um limiar de 1/d (distância interplanar).</value>
+    <value>Seleciona as reflexões para as linhas de Kikuchi pelo
+valor de corte de 1/d, o inverso da distância
+interplanar.</value>
   </data>
   <data name="numericBoxKikuchiThresholdOfStructureFactor.ToolTip" xml:space="preserve">
     <value>Define o número de reflexões mais fortes (por
@@ -978,7 +981,9 @@ A intensidade de cada reflexão pode subir ou descer conforme o número.</value>
     <value>Define a opacidade dos pontos de difração</value>
   </data>
   <data name="trackBarSpotOpacity.ToolTip" xml:space="preserve">
-    <value>Define a opacidade dos pontos de difração</value>
+    <value>Define a opacidade dos pontos de difração. Para
+pontos gaussianos, só se aplica à escala de
+cores Gray.</value>
   </data>
   <data name="flowLayoutPanelSpotOpacity.ToolTip" xml:space="preserve">
     <value>Define a opacidade dos pontos de difração</value>

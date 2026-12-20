@@ -36,7 +36,7 @@ O painel superior esquerdo lista, para o grupo espacial atual:
 
 Insira dois planos cristalinos \((h_1, k_1, l_1)\), \((h_2, k_2, l_2)\) ou dois índices de direção \([u_1, v_1, w_1]\), \([u_2, v_2, w_2]\) para obter:
 
-- a distância interplanar de cada plano / o comprimento de cada eixo,
+- a distância interplanar de cada plano e o comprimento do vetor da rede especificado por cada conjunto de índices de direção,
 - o ângulo entre os dois planos (ou os dois eixos),
 - o ângulo entre a normal do plano 1 e o eixo 1, e entre a normal do plano 2 e o eixo 2 (90° quando o eixo está contido no plano), <!-- 261105Cl コードから起こした修正。別担当がコードと再照合済み (誤りは訂正) (根拠: FormSymmetryInformation.cs:numericBox_ValueChanged) -->
 - **O eixo paralelo a ambos os planos** (o eixo de zona [*uvw*] dos dois planos) e **O plano que contém ambos os eixos** (o plano (*hkl*) que contém os dois eixos). Os sinais seguem [*uvw*] = (*h*₁*k*₁*l*₁) × (*h*₂*k*₂*l*₂) e (*hkl*) = [*u*₁*v*₁*w*₁] × [*u*₂*v*₂*w*₂]. <!-- 261106Cl 作者の決定 B16 --> <!-- 261105Cl 監査: 画面のラベル (FormSymmetryInformation.cs label40/label42) と面・軸の角度のツールチップ (numericBoxAnglePlaneAxis1/2.ToolTip) に合わせた。以前の「normal to」は逆 -->

@@ -88,10 +88,13 @@ sono in nanometri (nm), non in Ångström;
 i numeri d'onda sono 1/nm, non 2π/nm.</value>
   </data>
   <data name="label9.ToolTip" xml:space="preserve">
-    <value>Legenda delle colonne della tabella: Vg/Ug = potenziale cristallino
-per la diffusione elastica; V'g/U'g = potenziale immaginario
-(di assorbimento) per la diffusione termica diffusa;
-Φ = ampiezza dell'onda diffratta alla superficie di uscita.</value>
+    <value>Legenda delle colonne della tabella
+Vg/Ug = potenziale cristallino per la diffusione elastica.
+V'g/U'g = potenziale immaginario (di assorbimento) per la
+diffusione termica diffusa.
+Φ = ampiezza complessa alla superficie di uscita in SAED
+o radice quadrata dell'intensità mediata sulle orientazioni
+in PED.</value>
   </data>
   <data name="numericBoxEffectiveDigit.ToolTip" xml:space="preserve">
     <value>Numero di cifre significative (1-16) usate per
@@ -184,19 +187,19 @@ dinamico, in nanometri (nm). L'ampiezza
 diffratta Φ dipende da questo spessore. Sola lettura.</value>
   </data>
   <data name="textBoxWaveLength.ToolTip" xml:space="preserve">
-    <value>Lunghezza d'onda elettronica relativistica (=
-1/k_vac), in nanometri (nm), calcolata
-dalla tensione di accelerazione. Sola lettura.</value>
+    <value>Lunghezza d'onda incidente in nanometri (nm),
+con correzione relativistica per gli elettroni.
+Sola lettura.</value>
   </data>
   <data name="label1.ToolTip" xml:space="preserve">
-    <value>Lunghezza d'onda elettronica relativistica (=
-1/k_vac), in nanometri (nm), calcolata
-dalla tensione di accelerazione. Sola lettura.</value>
+    <value>Lunghezza d'onda incidente in nanometri (nm),
+con correzione relativistica per gli elettroni.
+Sola lettura.</value>
   </data>
   <data name="label3.ToolTip" xml:space="preserve">
-    <value>Lunghezza d'onda elettronica relativistica (=
-1/k_vac), in nanometri (nm), calcolata
-dalla tensione di accelerazione. Sola lettura.</value>
+    <value>Lunghezza d'onda incidente in nanometri (nm),
+con correzione relativistica per gli elettroni.
+Sola lettura.</value>
   </data>
   <data name="label15.ToolTip" xml:space="preserve">
     <value>Scegli l'unità usata per mostrare le colonne

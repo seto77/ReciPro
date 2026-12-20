@@ -12,7 +12,7 @@ GUI-Bedingungen: Wellenquelle = Röntgen / Neutron · Optik = Paralleler Strahl 
 
 ## Übersicht
 
-Röntgenstrahlen haben eine größere Wellenlänge als Elektronen (Cu Kα: 0.15406 nm = 1.5406 Å), sodass die Ewald-Kugel stärker gekrümmt ist. Dadurch erfüllen weniger Punkte des reziproken Gitters gleichzeitig die Beugungsbedingung als bei Elektronen. Da die atomare Streukraft klein und die Mehrfachstreuung schwach ist, liefert die kinematische Beugungstheorie eine ausreichende Genauigkeit für die Intensitäten (die dynamische Berechnung wird nur für Elektronen unterstützt).
+Die in der Beugung üblichen Röntgenwellenlängen (Cu Kα₁, 0,15406 nm = 1,5406 Å) sind größer als die Elektronenwellenlängen in einem typischen Transmissionselektronenmikroskop. Die Ewald-Kugel ist daher stärker gekrümmt. Im Allgemeinen erfüllen weniger reziproke Gitterpunkte gleichzeitig die Beugungsbedingung. Bei schwacher Mehrfachstreuung lassen sich die Intensitäten mit der kinematischen Theorie annähern. ReciPro unterstützt dynamische Beugungsrechnungen nur für Elektronen.
 
 ---
 
@@ -35,7 +35,7 @@ Die Wahl eines **Elements** und eines **Übergangs** legt die charakteristische 
 
 ### Synchrotronstrahlung
 
-Setzen Sie **Element** auf **0: Custom** und geben Sie die Energie (keV) oder Wellenlänge (Å) direkt ein. Es kann jede beliebige Wellenlänge verwendet werden.
+Setzen Sie **Element** auf **0:  Custom** und geben Sie die Energie (keV) oder Wellenlänge (Å) direkt ein. Es kann jede beliebige Wellenlänge verwendet werden.
 
 ---
 
@@ -71,22 +71,22 @@ Simuliert ein Rückstrahl-Laue-Muster mit weißer (polychromatischer) Röntgenst
 
 ![Intensity](../../assets/cap-de-auto/FormDiffractionSimulator.groupBoxSpotProperty.panelSimulationOptions.flowLayoutPanelIntensity.png)
 
-Wählt die Methode zur Berechnung der Spot-Intensitäten. Für Röntgenstrahlen sind zwei Modi verfügbar.
+Hier wählen Sie das Verfahren zur Berechnung der Reflexintensitäten. Die folgenden Beschreibungen gelten für Röntgenbeugung mit parallelem Strahl und für Präzessionsaufnahmen. Bei **Rück-Laue (Röntgen)** verwenden beide Einstellungen das Betragsquadrat des Strukturfaktors und summieren die Intensitäten überlagerter Beugungsordnungen.
 
 ### Nur Anregungsfehler
 
-Die Intensität wird ausschließlich durch den geometrischen Abstand zwischen der Ewald-Kugel und dem Punkt des reziproken Gitters bestimmt (dem Anregungsfehler $S_g$). Sie ist bei $S_g = 0$ — genau auf der Kugel — am größten und nimmt mit wachsendem $\lvert S_g\rvert$ ab; sie fällt auf null, sobald $\lvert S_g\rvert$ den für den reziproken Gitterpunkt angegebenen **Reflexradius** überschreitet. Der Strukturfaktor wird ignoriert.
+Bei parallelem Strahl hängen Größe oder Helligkeit des Reflexes vom radialen Abstand des reziproken Gitterpunkts von der Ewald-Kugel ab, bei Präzession vom Abstand zur Ebene der Laue-Zone nullter Ordnung. Bei **Vollkugel** entfällt der Reflex ab einem Abstand von einem **Reflexradius**, bei **Gauß** ab dem Dreifachen des **Reflexradius**. Der Strukturfaktor bleibt unberücksichtigt.
 
 Nur in diesem Modus erscheinen die folgenden Optionen:
 
 - **Alle verbotenen Reflexe ausschließen** / **Durch Gitterzentrierung verbotene Reflexe ausschließen** (Standard: nur Gitterzentrierung) : blendet durch die Raumgruppe verbotene Reflexe aus. Nicht ausgeblendete Reflexe werden in den getrennten Farben gezeichnet, die unter **Reflexfarbe** festgelegt sind (durch Schrauben-/Gleitspiegelsymmetrie verboten bzw. durch die Gitterzentrierung verboten).
-- **Alle Reflexe mit gleichem Radius zeichnen** : zeichnet jeden Spot unabhängig von seinem Anregungsfehler in der Größe für $S_g = 0$.
+- **Alle Reflexe mit gleichem Radius zeichnen** zeichnet jeden berücksichtigten Reflex in der Größe und Helligkeit, die er bei erfüllter Beugungsbedingung hätte. Der Grenzabstand bleibt unverändert.
 
 ### Kinematisch & Anr.-Fehler
 
-Zusätzlich zum Anregungsfehler wird der kinematische Strukturfaktor $\lvert F_{hkl} \rvert^2$ in die Intensität einbezogen. Auslöschungsregeln werden streng befolgt. Der Lorentz- und der Polarisationsfaktor werden nicht berücksichtigt (dies ist eine Simulation des geometrischen Musters).
+Zusätzlich zum Anregungsfehler wird das Betragsquadrat des Strukturfaktors $\lvert F_{hkl} \rvert^2$ in die Intensität einbezogen. Diese kinematische Berechnung berücksichtigt systematische Auslöschungen. Der Lorentz- und der Polarisationsfaktor werden nicht berücksichtigt (dies ist eine Simulation des geometrischen Musters).
 
-- **Anomale Dispersion (f', f'')** (nur Röntgen, standardmäßig an) : addiert die Terme der anomalen Dispersion f′, f″ bei der aktuellen Röntgenenergie zum Strukturfaktor (auch für die Debye-Ringe). In einer nicht zentrosymmetrischen Struktur mit chemisch verschiedenen anomalen Streuern gilt das Friedelsche Gesetz dann nicht mehr, und die Intensitäten von $hkl$ / $\bar h\bar k\bar l$ unterscheiden sich (Bijvoet-Paare); der Effekt ist nahe einer Absorptionskante am stärksten. Bei Back-Laue deaktiviert. Siehe [Strukturfaktor](../appendix/a2-beam-interaction/structure-factor.md).
+- **Anomale Dispersion (f', f'')** (nur für Röntgenstrahlung, standardmäßig aktiviert) addiert bei der aktuellen Röntgenenergie die Korrekturen f′ und f″ zu den atomaren Streufaktoren, auch für die Debye-Ringe. In einem nichtzentrosymmetrischen Kristall kann anomale Streuung das Friedelsche Gesetz verletzen. Die Reflexe $hkl$ und $\bar h\bar k\bar l$ (Bijvoet-Paar) können dann unterschiedliche Intensitäten haben. Der Unterschied hängt von Struktur, Reflex und Röntgenenergie ab. Bei **Rück-Laue (Röntgen)** ist die Option deaktiviert. Siehe [Strukturfaktor](../appendix/a2-beam-interaction/structure-factor.md).
 
 > **Hinweis**: Die **dynamische Theorie** ist für Röntgenstrahlen deaktiviert (nur verfügbar, wenn Elektronenstrahlung gewählt ist).
 
@@ -98,8 +98,8 @@ Zusätzlich zum Anregungsfehler wird der kinematische Strukturfaktor $\lvert F_{
 
 Steuert, wie jeder Beugungsspot gerendert wird.
 
-- **Vollkugel / Gauß** : geometrisches Modell des Punktes im reziproken Gitter. **Vollkugel** zeichnet den Querschnitt zwischen einer Kugel und der Ewald-Kugel; bei **Kinematisch & Anr.-Fehler** ist der Kugelradius $R \times I_\text{rel}^{1/3}$ (sodass das *Volumen* der Kugel proportional zur relativen Intensität ist), bei **Nur Anregungsfehler** ist er *R* selbst. **Gauß** verwendet den Querschnitt zwischen einer 3D-Gauß-Funktion mit σ = *R* und der Ewald-Kugel (das Integral der 2D-Gauß-Funktion entspricht der Beugungsintensität); Spots mit $\lvert S_g\rvert \ge 3R$ werden nicht gezeichnet.
-- **Deckkraft** : Transparenz des Spots (0 = transparent, 1 = undurchsichtig).
+- **Vollkugel / Gauß** : Die folgende Beschreibung des geometrischen Modells der reziproken Gitterpunkte gilt für parallele Strahlen. **Vollkugel** zeichnet den Querschnitt zwischen einer Kugel und der Ewald-Kugel; bei **Kinematisch & Anr.-Fehler** ist der Kugelradius $R \times I_\text{rel}^{1/3}$ (sodass das *Volumen* der Kugel proportional zur relativen Intensität ist), bei **Nur Anregungsfehler** ist er *R* selbst. **Gauß** verwendet den Querschnitt zwischen einer 3D-Gauß-Funktion mit σ = *R* und der Ewald-Kugel. Reflexe, deren reziproke Gitterpunkte einen radialen Abstand von mindestens $3R$ von der Ewald-Kugel haben, entfallen.
+- **Deckkraft** (0–100 %) – Bei **Vollkugel** bedeutet 0 % vollständig transparent und 100 % vollständig deckend. Bei **Gauß** skaliert der Regler die intensitätsabhängige Deckkraft nur für die Farbskala **Gray**.
 - **Reflexradius (R)** : Radius des Punktes im reziproken Gitter. Die gerenderte Spot-Größe wird durch die Kombination aus **Darstellung** und **Intensitätsberechnung** bestimmt.
 - **Helligkeit** : nur im Modus **Gauß** aktiv. Legt die integrierte Intensität der gerenderten Gauß-Funktion fest.
 - **Farbskala** (nur Gauß) : **Gray**, **Cold-warm**, **Spectrum** oder **Fire**.
@@ -116,13 +116,14 @@ Debye-Ringe einer polykristallinen Probe können angezeigt werden. Aktivieren Si
 - **Beugungsintensität ignorieren** : zeichnet alle Ringe in derselben Farbe und Intensität (verwendet für einen rein geometrischen Vergleich, der den Strukturfaktor ignoriert).
 - **Index-Beschriftungen anzeigen** : zeigt die Indizes {*hkl*} neben jedem Ring an (vier Indizes {*hkil*}, wenn **Optionen ▸ Miller-Bravais-Index (hkil) verwenden** aktiv ist, bei hexagonalen Achsen). <!-- 261105Cl 監査: DrawDebyeRing (C23) -->
 
-Detaillierte Einstellungen befinden sich auf der Registerkarte Debye rings des [Registerkartenmenüs](index.md#drawing-overlay-tabs).
+Die einzelnen Einstellungen finden Sie auf der Registerkarte **Debye** im [Registerkartenmenü](index.md#drawing-overlay-tabs).
 
 ---
 
 ## Neutronenbeugung
 
-Die Wahl von **Neutron** unter **Wellenquelle** berechnet ein Neutronenbeugungsmuster. Geben Sie die Energie (meV) oder Wellenlänge (Å oder nm, umschaltbar; Standard Å) ein. **Optik** kann nur **Paralleler Strahl** sein. Die Intensitätsberechnung kann **Nur Anregungsfehler** oder **Kinematisch & Anr.-Fehler** sein (**Dynamische Theorie** ist nicht verfügbar). Die kinematische Intensität verwendet die Neutronenstreulänge anstelle des atomaren Streufaktors.
+Wählen Sie unter **Wellenquelle** die Option **Neutron**, um ein Neutronenbeugungsmuster zu berechnen.
+Geben Sie die Energie (meV) oder die Wellenlänge (Å oder nm, standardmäßig Å) ein. Unter **Optik** steht nur **Paralleler Strahl** zur Verfügung. Für die Intensitätsberechnung können Sie zwischen **Nur Anregungsfehler** und **Kinematisch & Anr.-Fehler** wählen. **Dynamische Theorie** ist nicht verfügbar. In die kinematische Intensität geht anstelle des atomaren Streufaktors die Neutronenstreulänge ein.
 
 ---
 
@@ -135,7 +136,7 @@ Die Wahl von **Neutron** unter **Wellenquelle** berechnet ein Neutronenbeugungsm
 | Gleichzeitige Reflexe | Wenige | Viele |
 | Streufaktor | Atomformfaktor $f(s)$ | Elektronenstreufaktor $f_e(s)$ |
 | Dynamische Effekte | Meist klein | Groß |
-| Auslöschungsregeln | Streng befolgt | Können durch Mehrfachstreuung verletzt werden |
+| Auslöschungsregeln | Gelten in der kinematischen Berechnung. Im Experiment können durch Mehrfachbeugung verbotene Reflexe auftreten. | Können durch Mehrfachstreuung verletzt werden |
 
 ---
 

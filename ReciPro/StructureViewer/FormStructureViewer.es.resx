@@ -66,7 +66,7 @@
     <value>Información de átomos (todas las coordenadas en Å)</value>
   </data>
   <data name="label2.Text" xml:space="preserve">
-    <value>Rango</value>
+    <value>Rango (±)</value>
   </data>
   <data name="label4.Text" xml:space="preserve">
     <value>Fijar rango en</value>
@@ -490,7 +490,7 @@ definen en función de la celda unidad de la siguiente manera</value>
 en función de los planos cristalinos de la siguiente manera</value>
   </data>
   <data name="checkBoxUnitCell.ToolTip" xml:space="preserve">
-    <value>Muestra las aristas de la celda unidad superpuestas sobre la estructura 3D.</value>
+    <value>Muestra u oculta la celda unidad: aristas, caras y subceldas.</value>
   </data>
   <data name="radioButtonCellPlaneColorAll.ToolTip" xml:space="preserve">
     <value>Definir el color de todos los planos de la celda</value>
@@ -510,7 +510,7 @@ eje a (usado cuando se selecciona 'Cada plano').</value>
   </data>
   <data name="colorControlCellPlaneA.ToolTip1" xml:space="preserve">
     <value>Color de la cara de la celda unidad normal al
-eje a (usado cuando se selecciona 'Each plane').</value>
+eje a (usado cuando se selecciona 'Cada plano').</value>
   </data>
   <data name="colorControlCellPlaneB.ToolTip" xml:space="preserve">
     <value>Color de la cara de la celda unidad normal al
@@ -518,7 +518,7 @@ eje b (usado cuando se selecciona 'Cada plano').</value>
   </data>
   <data name="colorControlCellPlaneB.ToolTip1" xml:space="preserve">
     <value>Color de la cara de la celda unidad normal al
-eje b (usado cuando se selecciona 'Each plane').</value>
+eje b (usado cuando se selecciona 'Cada plano').</value>
   </data>
   <data name="colorControlCellPlaneC.ToolTip" xml:space="preserve">
     <value>Color de la cara de la celda unidad normal al
@@ -526,7 +526,7 @@ eje c (usado cuando se selecciona 'Cada plano').</value>
   </data>
   <data name="colorControlCellPlaneC.ToolTip1" xml:space="preserve">
     <value>Color de la cara de la celda unidad normal al
-eje c (usado cuando se selecciona 'Each plane').</value>
+eje c (usado cuando se selecciona 'Cada plano').</value>
   </data>
   <data name="numericBoxCellPlaneAlpha.ToolTip" xml:space="preserve">
     <value>Opacidad de los planos de la celda (1: opaco, 0: transparente)</value>
@@ -552,7 +552,7 @@ eje a (usado cuando se selecciona 'Cada arista').</value>
   </data>
   <data name="colorControlCellEdgeA.ToolTip1" xml:space="preserve">
     <value>Color de las aristas de la celda unidad a lo largo del
-eje a (usado cuando se selecciona 'Each edge').</value>
+eje a (usado cuando se selecciona 'Cada arista').</value>
   </data>
   <data name="colorControlCellEdgeB.ToolTip" xml:space="preserve">
     <value>Color de las aristas de la celda unidad a lo largo del
@@ -560,7 +560,7 @@ eje b (usado cuando se selecciona 'Cada arista').</value>
   </data>
   <data name="colorControlCellEdgeB.ToolTip1" xml:space="preserve">
     <value>Color de las aristas de la celda unidad a lo largo del
-eje b (usado cuando se selecciona 'Each edge').</value>
+eje b (usado cuando se selecciona 'Cada arista').</value>
   </data>
   <data name="colorControlCellEdgeC.ToolTip" xml:space="preserve">
     <value>Color de las aristas de la celda unidad a lo largo del
@@ -568,7 +568,7 @@ eje c (usado cuando se selecciona 'Cada arista').</value>
   </data>
   <data name="colorControlCellEdgeC.ToolTip1" xml:space="preserve">
     <value>Color de las aristas de la celda unidad a lo largo del
-eje c (usado cuando se selecciona 'Each edge').</value>
+eje c (usado cuando se selecciona 'Cada arista').</value>
   </data>
   <data name="trackBarCellEdgeWidth.ToolTip" xml:space="preserve">
     <value>Anchura de línea de las aristas de la celda unidad, en píxeles (1-5).</value>
@@ -783,11 +783,11 @@ con traslación) del grupo espacial</value>
   </data>
   <data name="colorControlLabelColor.ToolTip" xml:space="preserve">
     <value>Color fijo aplicado a las etiquetas de los átomos (se usa
-cuando está seleccionado 'Use fixed color')</value>
+cuando está seleccionado 'Usar color fijo')</value>
   </data>
   <data name="colorControlLabelColor.ToolTip1" xml:space="preserve">
     <value>Color fijo aplicado a las etiquetas de los átomos (se usa
-cuando está seleccionado 'Use fixed color')</value>
+cuando está seleccionado 'Usar color fijo')</value>
   </data>
   <data name="numericBoxAxisLineWidth.ToolTip" xml:space="preserve">
     <value>Anchura de línea de los símbolos de los ejes de simetría (0.5-10)</value>
@@ -810,17 +810,17 @@ de simetría, en porcentaje (20-500%)</value>
   <data name="numericBoxSubCellA.ToolTip" xml:space="preserve">
     <value>Número de subdivisiones de la celda unidad a lo largo
 del eje a (entero, 1-10) para la rejilla de subceldas
-que se muestra cuando 'Show subcell' está activado.</value>
+que se muestra cuando 'Mostrar subcelda' está activado.</value>
   </data>
   <data name="numericBoxSubCellB.ToolTip" xml:space="preserve">
     <value>Número de subdivisiones de la celda unidad a lo largo
 del eje b (entero, 1-10) para la rejilla de subceldas
-que se muestra cuando 'Show subcell' está activado.</value>
+que se muestra cuando 'Mostrar subcelda' está activado.</value>
   </data>
   <data name="numericBoxSubCellC.ToolTip" xml:space="preserve">
     <value>Número de subdivisiones de la celda unidad a lo largo
 del eje c (entero, 1-10) para la rejilla de subceldas
-que se muestra cuando 'Show subcell' está activado.</value>
+que se muestra cuando 'Mostrar subcelda' está activado.</value>
   </data>
   <data name="toolStripButtonAtomLabels.ToolTipText" xml:space="preserve">
     <value>Muestra u oculta las etiquetas de los átomos (símbolos
@@ -844,7 +844,7 @@ visualización de estructuras cristalinas ampliamente utilizado).</value>
 (ejes de rotación, planos de reflexión, ejes helicoidales, etc.).</value>
   </data>
   <data name="toolStripButtonUnitCell.ToolTipText" xml:space="preserve">
-    <value>Muestra u oculta el armazón y las caras de la celda unidad.</value>
+    <value>Muestra u oculta la celda unidad: aristas, caras y subceldas.</value>
   </data>
   <data name="checkBoxShowSymmetryElements.ToolTip" xml:space="preserve">
     <value>Superpone los elementos de simetría del cristal

@@ -66,7 +66,7 @@
     <value>Informações do átomo (todas as coordenadas em Å)</value>
   </data>
   <data name="label2.Text" xml:space="preserve">
-    <value>Intervalo</value>
+    <value>Intervalo (±)</value>
   </data>
   <data name="label4.Text" xml:space="preserve">
     <value>Definir intervalo como</value>
@@ -499,7 +499,7 @@ definidos com base na célula unitária da seguinte forma</value>
 com base nos planos cristalinos da seguinte forma</value>
   </data>
   <data name="checkBoxUnitCell.ToolTip" xml:space="preserve">
-    <value>Mostra as arestas da célula unitária sobrepostas à estrutura 3D.</value>
+    <value>Mostra ou oculta a célula unitária: arestas, faces e subcélulas.</value>
   </data>
   <data name="radioButtonCellPlaneColorAll.ToolTip" xml:space="preserve">
     <value>Define a cor para todos os planos da célula</value>
@@ -519,7 +519,7 @@ eixo a (usada quando 'Cada plano' está selecionado).</value>
   </data>
   <data name="colorControlCellPlaneA.ToolTip1" xml:space="preserve">
     <value>Cor da face da célula unitária normal ao
-eixo a (usada quando 'Each plane' está selecionado).</value>
+eixo a (usada quando 'Cada plano' está selecionado).</value>
   </data>
   <data name="colorControlCellPlaneB.ToolTip" xml:space="preserve">
     <value>Cor da face da célula unitária normal ao
@@ -527,7 +527,7 @@ eixo b (usada quando 'Cada plano' está selecionado).</value>
   </data>
   <data name="colorControlCellPlaneB.ToolTip1" xml:space="preserve">
     <value>Cor da face da célula unitária normal ao
-eixo b (usada quando 'Each plane' está selecionado).</value>
+eixo b (usada quando 'Cada plano' está selecionado).</value>
   </data>
   <data name="colorControlCellPlaneC.ToolTip" xml:space="preserve">
     <value>Cor da face da célula unitária normal ao
@@ -535,7 +535,7 @@ eixo c (usada quando 'Cada plano' está selecionado).</value>
   </data>
   <data name="colorControlCellPlaneC.ToolTip1" xml:space="preserve">
     <value>Cor da face da célula unitária normal ao
-eixo c (usada quando 'Each plane' está selecionado).</value>
+eixo c (usada quando 'Cada plano' está selecionado).</value>
   </data>
   <data name="numericBoxCellPlaneAlpha.ToolTip" xml:space="preserve">
     <value>Opacidade dos planos da célula (1: opaco, 0: transparente)</value>
@@ -561,7 +561,7 @@ eixo a (usada quando 'Cada aresta' está selecionada).</value>
   </data>
   <data name="colorControlCellEdgeA.ToolTip1" xml:space="preserve">
     <value>Cor das arestas da célula unitária ao longo do
-eixo a (usada quando 'Each edge' está selecionado).</value>
+eixo a (usada quando 'Cada aresta' está selecionado).</value>
   </data>
   <data name="colorControlCellEdgeB.ToolTip" xml:space="preserve">
     <value>Cor das arestas da célula unitária ao longo do
@@ -569,7 +569,7 @@ eixo b (usada quando 'Cada aresta' está selecionada).</value>
   </data>
   <data name="colorControlCellEdgeB.ToolTip1" xml:space="preserve">
     <value>Cor das arestas da célula unitária ao longo do
-eixo b (usada quando 'Each edge' está selecionado).</value>
+eixo b (usada quando 'Cada aresta' está selecionado).</value>
   </data>
   <data name="colorControlCellEdgeC.ToolTip" xml:space="preserve">
     <value>Cor das arestas da célula unitária ao longo do
@@ -577,7 +577,7 @@ eixo c (usada quando 'Cada aresta' está selecionada).</value>
   </data>
   <data name="colorControlCellEdgeC.ToolTip1" xml:space="preserve">
     <value>Cor das arestas da célula unitária ao longo do
-eixo c (usada quando 'Each edge' está selecionado).</value>
+eixo c (usada quando 'Cada aresta' está selecionado).</value>
   </data>
   <data name="trackBarCellEdgeWidth.ToolTip" xml:space="preserve">
     <value>Largura da linha das arestas da célula unitária, em pixels (1–5).</value>
@@ -792,11 +792,11 @@ com translação) do grupo espacial</value>
   </data>
   <data name="colorControlLabelColor.ToolTip" xml:space="preserve">
     <value>Cor fixa aplicada aos rótulos dos átomos (usada
-quando 'Use fixed color' está selecionado)</value>
+quando 'Usar cor fixa' está selecionado)</value>
   </data>
   <data name="colorControlLabelColor.ToolTip1" xml:space="preserve">
     <value>Cor fixa aplicada aos rótulos dos átomos (usada
-quando 'Use fixed color' está selecionado)</value>
+quando 'Usar cor fixa' está selecionado)</value>
   </data>
   <data name="numericBoxAxisLineWidth.ToolTip" xml:space="preserve">
     <value>Largura de linha dos símbolos de eixos de simetria (0.5-10)</value>
@@ -819,17 +819,17 @@ simetria, em porcentagem (20-500%)</value>
   <data name="numericBoxSubCellA.ToolTip" xml:space="preserve">
     <value>Número de subdivisões da célula unitária ao longo
 do eixo a (inteiro, 1-10) para a grade de subcélula
-mostrada quando 'Show subcell' está ativado.</value>
+mostrada quando 'Mostrar subcélula' está ativado.</value>
   </data>
   <data name="numericBoxSubCellB.ToolTip" xml:space="preserve">
     <value>Número de subdivisões da célula unitária ao longo
 do eixo b (inteiro, 1-10) para a grade de subcélula
-mostrada quando 'Show subcell' está ativado.</value>
+mostrada quando 'Mostrar subcélula' está ativado.</value>
   </data>
   <data name="numericBoxSubCellC.ToolTip" xml:space="preserve">
     <value>Número de subdivisões da célula unitária ao longo
 do eixo c (inteiro, 1-10) para a grade de subcélula
-mostrada quando 'Show subcell' está ativado.</value>
+mostrada quando 'Mostrar subcélula' está ativado.</value>
   </data>
   <data name="toolStripButtonAtomLabels.ToolTipText" xml:space="preserve">
     <value>Mostra/oculta os rótulos dos átomos (símbolos de
@@ -853,7 +853,7 @@ visualização de estruturas cristalinas amplamente usado).</value>
 (eixos de rotação, planos de espelho, eixos helicoidais, etc.).</value>
   </data>
   <data name="toolStripButtonUnitCell.ToolTipText" xml:space="preserve">
-    <value>Mostra/oculta o contorno e as faces da célula unitária.</value>
+    <value>Mostra ou oculta a célula unitária: arestas, faces e subcélulas.</value>
   </data>
   <data name="checkBoxShowSymmetryElements.ToolTip" xml:space="preserve">
     <value>Sobrepõe os elementos de simetria do cristal

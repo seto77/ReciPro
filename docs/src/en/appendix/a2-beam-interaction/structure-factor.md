@@ -86,7 +86,7 @@ For a structure of real (non-resonant) scattering factors, conjugating the sum a
 
 $$F_{-\mathbf g} = \sum_j f_j\, e^{+2\pi i\,\mathbf g\cdot\mathbf r_j} = \left(\sum_j f_j\, e^{-2\pi i\,\mathbf g\cdot\mathbf r_j}\right)^{*} = F_{\mathbf g}^{*}, \qquad\text{hence}\qquad \lvert F_{hkl}\rvert = \lvert F_{\bar h\bar k\bar l}\rvert \quad\text{(Friedel's law).}$$
 
-Diffraction then appears centrosymmetric even when the crystal is not. **Anomalous dispersion can break this.** Writing $A_{\mathbf g}$ and $B_{\mathbf g}$ for the contributions from $f_0+f'$ and $f''$, respectively, we have $F_{\mathbf g} = A_{\mathbf g} - i B_{\mathbf g}$ and $F_{-\mathbf g} = A_{\mathbf g}^{*} - i B_{\mathbf g}^{*}$ in ReciPro's $f = f_0 + f' - i f''$ convention, the **Bijvoet difference** is
+Diffraction then appears centrosymmetric even when the crystal is not. **Anomalous dispersion can break this.** Writing $A_{\mathbf g}$ and $B_{\mathbf g}$ for the contributions from $f_0+f'$ and $f''$, respectively, we have $F_{\mathbf g} = A_{\mathbf g} - i B_{\mathbf g}$ and $F_{-\mathbf g} = A_{\mathbf g}^{*} - i B_{\mathbf g}^{*}$ in ReciPro's $f = f_0 + f' - i f''$ convention. The **Bijvoet difference** is
 
 $$\lvert F_{\mathbf g}\rvert^2 - \lvert F_{-\mathbf g}\rvert^2 = -4\,\operatorname{Im}\!\left(A_{\mathbf g}\, B_{\mathbf g}^{*}\right),$$
 

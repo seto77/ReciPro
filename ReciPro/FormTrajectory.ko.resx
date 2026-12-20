@@ -91,7 +91,7 @@
     <value>후방산란 전자 계수, η</value>
   </data>
   <data name="label6.Text" xml:space="preserve">
-    <value>산란 단면적 (σ_E)</value>
+    <value>탄성 산란 단면적 (σ_E)</value>
   </data>
   <data name="buttonSimulate.Text" xml:space="preserve">
     <value>궤적 시뮬레이션</value>
@@ -154,9 +154,9 @@ X축 방향으로 설정합니다.</value>
 즉 입사 빔 방향으로 설정합니다.</value>
   </data>
   <data name="checkBoxDrawAbsorved.ToolTip" xml:space="preserve">
-    <value>3D 표시에서 후방산란된 전자뿐 아니라, 시료
-내에 흡수된(후방산란하지 않은) 전자의
-궤적도 함께 그립니다.</value>
+    <value>시료를 벗어나기 전에 에너지가 2 keV 이하로 떨어진
+전자의 궤적도 3D 표시에 그립니다.
+끄면 후방산란 전자만 그립니다.</value>
   </data>
   <data name="checkBoxDrawAxes.ToolTip" xml:space="preserve">
     <value>3D 궤적 표시에서 X(빨강)·Y(초록)·Z=빔 방향

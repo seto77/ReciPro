@@ -667,7 +667,7 @@ seleccionado actualmente (se usa cuando 'Rotar color' está desactivado).</value
   </data>
   <data name="colorControlIndex.ToolTip1" xml:space="preserve">
     <value>Establece el color de representación del índice que se está añadiendo o
-seleccionado actualmente (se usa cuando 'Rotate color' está desactivado).</value>
+seleccionado actualmente (se usa cuando 'Rotar color' está desactivado).</value>
   </data>
   <data name="checkBoxRotateColor.ToolTip" xml:space="preserve">
     <value>Asigna automáticamente a cada índice un color de una

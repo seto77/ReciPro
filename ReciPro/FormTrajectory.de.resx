@@ -91,7 +91,7 @@ zeichnen</value>
     <value>Rückstreukoeffizient, η</value>
   </data>
   <data name="label6.Text" xml:space="preserve">
-    <value>Streuquerschnitt (σ_E)</value>
+    <value>Elastischer Streuquerschnitt (σ_E)</value>
   </data>
   <data name="buttonSimulate.Text" xml:space="preserve">
     <value>Trajektorien simulieren</value>
@@ -154,9 +154,9 @@ geblickt wird, die die Probenrotations- (Neigungs-)Achse ist.</value>
 geblickt wird, also in Richtung des einfallenden Strahls.</value>
   </data>
   <data name="checkBoxDrawAbsorved.ToolTip" xml:space="preserve">
-    <value>Zeichnet in der 3D-Ansicht zusätzlich die Trajektorien der in der
-Probe absorbierten Elektronen (jene, die nicht rückgestreut wurden),
-nicht nur die rückgestreuten.</value>
+    <value>Zeichnet in der 3D-Ansicht auch die Trajektorien der Elektronen,
+deren Energie vor dem Verlassen der Probe auf 2 keV oder darunter gefallen ist.
+Wenn deaktiviert, werden nur die rückgestreuten Elektronen gezeichnet.</value>
   </data>
   <data name="checkBoxDrawAxes.ToolTip" xml:space="preserve">
     <value>Zeigt die Koordinatenachsen X (rot), Y (grün) und Z = Strahlrichtung

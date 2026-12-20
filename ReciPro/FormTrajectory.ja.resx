@@ -183,8 +183,7 @@
     <value>試料内で吸収された電子の飛程を描画</value>
   </data>
   <data name="checkBoxDrawAbsorved.ToolTip" xml:space="preserve">
-    <value>試料から脱出する前にエネルギーがしきい値以下になった電子の軌跡も
-表示します。
+    <value>試料から脱出する前にエネルギーが 2 keV 以下になった電子の軌跡も表示します。
 オフでは後方散乱電子のみ表示します。</value>
   </data>
   <data name="radioButtonStandardDeviation.Text" xml:space="preserve">
@@ -245,7 +244,7 @@
 (BSE) の平均エネルギー (keV)。</value>
   </data>
   <data name="label6.Text" xml:space="preserve">
-    <value>総散乱断面積 (σ_E)</value>
+    <value>弾性散乱断面積 (σ_E)</value>
   </data>
   <data name="label6.ToolTip" xml:space="preserve">
     <value>散乱断面積 σ_E: 入射エネルギーにおける弾性散乱の
@@ -296,7 +295,7 @@
     <value />
   </data>
   <data name="groupBoxPenetrationDepth.Text" xml:space="preserve">
-    <value>後方散乱電子の飛程における表面垂直な方向の最大距離 (深さ)</value>
+    <value>後方散乱電子の最大侵入深さ</value>
   </data>
   <data name="groupBoxPenetrationDepth.ToolTip" xml:space="preserve">
     <value />
@@ -315,7 +314,7 @@
 3D 描画それぞれの経過時間を表示します。</value>
   </data>
   <data name="groupBoxSurfaceDistance.Text" xml:space="preserve">
-    <value>後方散乱電子の飛程における表面平行な方向の最大距離</value>
+    <value>後方散乱電子の最大移動距離 (表面に平行)</value>
   </data>
   <data name="groupBoxSurfaceDistance.ToolTip" xml:space="preserve">
     <value />

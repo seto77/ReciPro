@@ -213,7 +213,7 @@ Positive 表示亮為強；Negative
   </data>
   <data name="comboBoxScale.ToolTip" xml:space="preserve">
     <value>選擇用於將圓盤強度對應到顯示顏色的色階
-（Gray、Cold-Warm、Spectrum 或 Fire）。</value>
+（Gray、Cold-warm、Spectrum 或 Fire）。</value>
   </data>
   <data name="trackBarGamma.ToolTip" xml:space="preserve">
     <value>設定 gamma 值。
@@ -274,7 +274,7 @@ Positive 表示亮為強；Negative
 外側的圓盤看起來越亮。</value>
   </data>
   <data name="label11.ToolTip" xml:space="preserve">
-    <value>選擇色階（Gray / Cold-Warm / Spectrum / Fire）。</value>
+    <value>選擇色階（Gray / Cold-warm / Spectrum / Fire）。</value>
   </data>
   <data name="label3.ToolTip" xml:space="preserve">
     <value>選擇漸層方向

@@ -220,15 +220,17 @@ public class MacroTests
         assert same(a0, run())
         s.Method = "per_direction"
         assert s.TdsKernel == "default" and same(b0, run()) and not shared()
-        # 自動 + EDX は入射方向別、EDX を切ると行列共有へ戻る (EDX は分割 48 未満だと確認の窓を出すので、刻みを細かくする)
+        # 入射方向別 + EDX は、分割 48 未満だと確認のウィンドウを出すので、刻みを細かくする
         s.AngularResolution = 0.5
         b2 = run()
-        s.Method = "shared_matrix"; s.TdsKernel = "momentum"; s.Method = "auto"
-        assert s.TdsKernel == "default"
         s.EdxEnabled = True
+        assert same(b2, run()) and not shared()
+        # 自動 + EDX は行列共有 (確認のウィンドウは出ない)。弾性散乱角の上限を決めてあれば、STEM 像は EDX の有無で変わらない
+        s.Method = "shared_matrix"; s.TdsKernel = "momentum"; s.Method = "auto"; s.AngularResolution = 2
+        assert s.TdsKernel == "default"
         e = run()
-        assert not shared() and same(b2, e), s.RunInfo()
-        s.EdxEnabled = False; s.AngularResolution = 2
+        assert shared() and same(a0, e) and "EDX" in s.RunInfo(), s.RunInfo()
+        s.EdxEnabled = False
         assert same(a0, run()) and shared()
         # HOLZ の層 0 → 自動 → 1 → 0
         s.HolzLayers = -1

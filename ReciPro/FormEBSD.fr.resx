@@ -569,11 +569,11 @@ carrée de Lambert du master pattern
   </data>
   <data name="comboBoxScale.ToolTip" xml:space="preserve">
     <value>Choisit l'échelle de couleurs associant l'intensité à
-une couleur (Gray, Cold-Warm, Spectrum ou Fire).</value>
+une couleur (Gray, Cold-warm, Spectrum ou Fire).</value>
   </data>
   <data name="indexControl.ToolTip" xml:space="preserve">
     <value>Saisit les indices d'axe de zone [u v w] utilisés par le
-bouton « View along » pour orienter le master pattern 3D.</value>
+bouton « Vue selon » pour orienter le master pattern 3D.</value>
   </data>
   <data name="numericBoxDepth.ToolTip" xml:space="preserve">
     <value>Affiche la profondeur (nm) de la tranche du diagramme
@@ -697,12 +697,12 @@ correspond à la normale à la surface de l'échantillon.</value>
 pour l'image affichée.</value>
   </data>
   <data name="labelColor.ToolTip" xml:space="preserve">
-    <value>Sélectionne l'échelle de couleurs (Gray, Cold-Warm,
+    <value>Sélectionne l'échelle de couleurs (Gray, Cold-warm,
 Spectrum, Fire) utilisée pour associer l'intensité à une couleur.</value>
   </data>
   <data name="labelMasterPatternGrid.ToolTip" xml:space="preserve">
     <value>Résolution (pixels par côté) de la grille carrée
-de Lambert du master pattern (64–2048).</value>
+de Lambert du master pattern (64–8192).</value>
   </data>
   <data name="colorControlExcessLine.FooterText" xml:space="preserve">
     <value>Couleur</value>
@@ -766,11 +766,11 @@ détecteur reste fixe et le résultat est réinscrit
 dans les champs X/Y/Z du centre du détecteur.</value>
   </data>
   <data name="buttonFindOrientation.ToolTip" xml:space="preserve">
-    <value>Recherche les orientations qui expliquent le mieux
-le diagramme expérimental chargé, avec le moteur
-sélectionné ci-dessus. Jusqu'à 10 candidats sont
-listés dans le tableau ci-dessous ; le meilleur est
-affiné à ±0,25° si un master pattern est disponible.</value>
+    <value>Recherche, avec le moteur choisi ci-dessus, les orientations
+qui rendent le mieux compte du diagramme expérimental
+chargé. Le tableau ci-dessous en affiche jusqu'à 10. Si un
+master pattern est disponible, la première est affinée par
+corrélation d'images.</value>
   </data>
   <data name="checkBoxFlipDetectorLeftRight.ToolTip" xml:space="preserve">
     <value>Applique une symétrie gauche-droite au diagramme
@@ -781,12 +781,11 @@ qu'une caméra EBSD l'enregistre ; ne cochez que si
 votre image expérimentale a la chiralité inverse.</value>
   </data>
   <data name="checkBoxMatchDetectorResolution.ToolTip" xml:space="preserve">
-    <value>Copie à la taille de pixel propre du détecteur,
-c'est-à-dire un pixel d'image = un pixel de
-détecteur. Combiné à la plage "Détecteur", la
-sortie correspond exactement au nombre de pixels du
-détecteur ; le côté le plus long est limité à 4096
-px. Non coché, la résolution à l'écran est utilisée.</value>
+    <value>Copie l'image à la résolution du détecteur (un pixel de
+l'image par pixel du détecteur). Si la case est décochée, la
+copie se fait à la résolution de l'écran. Dans les deux cas,
+les proportions sont conservées et le grand côté est limité
+à 4096 px.</value>
   </data>
   <data name="checkBoxShowExperimentalImage.ToolTip" xml:space="preserve">
     <value>Superpose l'image EBSD expérimentale
@@ -829,12 +828,12 @@ détecteur est omis, de sorte que l'image se
 termine exactement au bord du détecteur.</value>
   </data>
   <data name="radioButtonIndexingDictionary.ToolTip" xml:space="preserve">
-    <value>Recherche les orientations en générant des
-diagrammes de dictionnaire à partir du master
-pattern dynamique pour toutes les orientations et
-en les comparant tous par ZNCC robuste. Nécessite
-le master pattern et prend quelques secondes,
-mais est plus fiable que la recherche de Radon.</value>
+    <value>Génère un dictionnaire de diagrammes pour toutes les
+orientations à partir du master pattern dynamique et les
+compare tous au diagramme expérimental par ZNCC robuste.
+Nécessite un master pattern. La durée et les résultats de la
+recherche dépendent des réglages et de l'image
+expérimentale.</value>
   </data>
   <data name="radioButtonIndexingRadon.ToolTip" xml:space="preserve">
     <value>Recherche les orientations en comparant des gabarits
@@ -962,12 +961,13 @@ lumineux ∝ E − E_dead, nul en dessous. Typiquement 0–3 keV pour
 un écran P43 revêtu d'Al ; défaut 2 keV.</value>
   </data>
   <data name="numericBoxEnergyFilter.ToolTip" xml:space="preserve">
-    <value>Filtre en énergie : les électrons dont l'énergie de sortie est
-inférieure ou égale à cette valeur (keV) ne contribuent pas au
-diagramme (filtre passe-haut idéal devant le détecteur).
-0 = désactivé (par défaut). Appliqué en regroupant les
-électrons Monte Carlo enregistrés ; ni le calcul Monte Carlo
-ni le motif maître ne sont recalculés.</value>
+    <value>Les électrons dont l'énergie de sortie est inférieure ou
+égale à ce seuil (keV) ne contribuent pas au diagramme
+(filtre passe-haut idéal devant le détecteur). Le filtre est
+désactivé à 0 (par défaut) ou si le seuil atteint ou dépasse
+l'énergie incidente. Les électrons enregistrés sont répartis
+à nouveau par classes, sans relancer la simulation
+Monte-Carlo ni recalculer le master pattern.</value>
   </data>
   <data name="checkBoxEnergyHistogram.Text" xml:space="preserve">
     <value>Distribution d'énergie par histogramme MC</value>
@@ -1092,20 +1092,27 @@ Plage 5-2000 px.</value>
     <value>Ajuster à l'image</value>
   </data>
   <data name="buttonMatchSimulation.ToolTip" xml:space="preserve">
-    <value>Règle Min, Max et Contraste du cliché simulé pour que ses
-niveaux à 2 % et 98 % s'affichent dans le même gris que ceux
-de cette image. Polarité, Couleur et les deux aplanissements
-ne changent pas : aplanir les deux côtés ou aucun.</value>
+    <value>Règle Min, Max et Contraste du diagramme simulé pour que les
+2e et 98e centiles d'intensité aient les mêmes niveaux de
+gris que les centiles correspondants de cette image.
+Polarité, Couleur et les deux réglages « Aplanir le fond »
+restent inchangés. Activez cette option pour les deux images
+ou désactivez-la pour les deux.</value>
   </data>
   <data name="checkBoxCoherenceLoss.Text" xml:space="preserve">
     <value>Le contraste décroît avec la perte d'énergie</value>
   </data>
   <data name="checkBoxCoherenceLoss.ToolTip" xml:space="preserve">
-    <value>Multiplie le contraste de Kikuchi de chaque tranche d'énergie par
-A(E) = exp(-(E0 - E) / E_c) ; la part perdue devient un socle plat,
-l'intensité totale est conservée.
-Sans cela toutes les tranches portent le contraste complet et les
-bandes sont trop larges (Si 20 kV : 5 % ; 1,7 % avec E_c = 1 keV).</value>
+    <value>Multiplie le contraste de Kikuchi de chaque tranche
+d'énergie par A(E) = exp(-(E0 - E) / E_c) et reporte la part
+perdue sur un fond uniforme. L'intensité totale est
+conservée.
+Si la case est décochée, chaque tranche garde tout son
+contraste. Dans les essais sur Si à 20 kV, les bandes
+étaient alors environ 12 à 13 % plus larges qu'en calcul
+monochromatique, selon les réglages de synthèse. Avec la
+valeur par défaut de E_c, leur largeur est proche de celle
+mesurée.</value>
   </data>
   <!-- (260928Ch) Align E_c guidance with the manual. Previous value:
 Perte d'énergie caractéristique E_c de la décroissance du contraste
@@ -1125,15 +1132,19 @@ Les valeurs dépendent du matériau et des réflexions ; botallackite : environ 
     <value>Plages d'énergie et de profondeur automatiques (MC)</value>
   </data>
   <data name="checkBoxRangesFromMonteCarlo.ToolTip" xml:space="preserve">
-    <value>Activé (par défaut) : à chaque Simuler et Créer le master pattern,
-les plages d'énergie et de profondeur ci-dessous sont fixées par le
-résultat Monte-Carlo (énergie : de E0 jusqu'à environ 95 % de la perte
-d'énergie ; profondeur : jusqu'au point 99,9 % de la longueur du trajet
-de sortie, 40 pas inégaux). Les champs sont alors en lecture seule.
-Désactivé : les champs gardent vos valeurs et le master pattern est
-créé avec elles. Une plage dont la borne inférieure n'est pas sous la
-borne supérieure, une énergie au-dessus de E0 ou une plage hors de la
-distribution Monte-Carlo est refusée avec un message.</value>
+    <value>Si la case est cochée (par défaut), chaque clic sur «
+Simuler » ou « Créer le master pattern » actualise les
+plages à partir du calcul Monte-Carlo. Les champs sont en
+lecture seule.
+La borne haute en énergie est E0. La borne basse vaut
+environ E0 moins le 95e centile des pertes d'énergie.
+La profondeur va jusqu'au 99,9e centile des longueurs de
+trajet de sortie, en 40 pas inégaux.
+Si la case est décochée, les champs conservent vos valeurs.
+« Créer le master pattern » les utilise ou affiche un
+message de refus si la borne basse atteint ou dépasse la
+borne haute, si l'énergie dépasse E0 ou si une plage ne
+recoupe pas la plage automatique correspondante.</value>
   </data>
   <data name="shortcutHintsToolStripMenuItem.Text" xml:space="preserve">
     <value>Aide raccourcis clavier</value>

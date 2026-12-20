@@ -227,7 +227,7 @@
   </data>
   <data name="comboBoxScale.ToolTip" xml:space="preserve">
     <value>ディスク強度を表示色に対応づけるカラースケール
-（Gray / Cold-Warm / Spectrum / Fire）を選択します。</value>
+（Gray / Cold-warm / Spectrum / Fire）を選択します。</value>
   </data>
   <data name="labelGamma.Text" xml:space="preserve">
     <value>γ (外側ディスクの強調)</value>
@@ -307,7 +307,7 @@
 ど、外側のディスクが明るく見えます。</value>
   </data>
   <data name="label11.ToolTip" xml:space="preserve">
-    <value>カラースケール (Gray / Cold-Warm
+    <value>カラースケール (Gray / Cold-warm
 / Spectrum / Fire) を選択します。</value>
   </data>
   <data name="label3.ToolTip" xml:space="preserve">

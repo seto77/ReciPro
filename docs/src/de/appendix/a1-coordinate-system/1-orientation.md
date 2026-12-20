@@ -27,8 +27,8 @@ Die meisten Operationen in ReciPro betreffen nur *Richtungen* (ausgedrückt als 
 Die Anfangsorientierung (beim ersten Start oder nach **Rotation zurücksetzen**) ist wie folgt definiert:
 
 1. Die <span class="rp-blue">$c$</span>-Achse ist an der <span class="rp-blue">$Z$</span>-Achse ausgerichtet.
-2. Die <span class="rp-green">$b$</span>-Achse liegt in der <span class="rp-green">$Y$</span><span class="rp-blue">$Z$</span>-Ebene, nahe der <span class="rp-green">$Y$</span>-Achse.
-3. Die <span class="rp-red">$a$</span>-Achse wird dann durch die <span class="rp-green">$b$</span>- und <span class="rp-blue">$c$</span>-Achse festgelegt (Rechte-Hand-Regel).
+2. Die <span class="rp-green">$b$</span>-Achse liegt in der <span class="rp-green">$Y$</span><span class="rp-blue">$Z$</span>-Ebene und hat eine positive Komponente in <span class="rp-green">$Y$</span>-Richtung.
+3. Die <span class="rp-red">$a$</span>-Achse bildet mit der <span class="rp-green">$b$</span>-Achse den Winkel $\gamma$ und mit der <span class="rp-blue">$c$</span>-Achse den Winkel $\beta$. Sie vervollständigt die rechtshändige Basis.
 
 ![Anfangsorientierung: die a-/b-/c-Achsen des Kristalls relativ zu X/Y/Z, mit dem einfallenden Strahl entlang −Z](../../../assets/references/Coordinates2.png){width=300px}
 
@@ -41,9 +41,9 @@ Entsprechend gilt:
 
 ## Euler-Winkel
 
-Die Kristallorientierung wird mit drei Euler-Winkeln <span class="rp-olive">$\Phi$</span>, <span class="rp-cyan">$\theta$</span>, <span class="rp-magenta">$\Psi$</span> ausgedrückt, die in der Reihenfolge <span class="rp-blue">$Z$</span>–<span class="rp-red">$X$</span>–<span class="rp-blue">$Z$</span> angewendet werden (<span class="rp-magenta">$\Psi$</span>, dann <span class="rp-cyan">$\theta$</span>, dann <span class="rp-olive">$\Phi$</span>). Wenn alle drei Winkel null sind, lauten die zugehörigen Rotationsachsen:
+Die Kristallorientierung wird mit drei Euler-Winkeln <span class="rp-olive">$\Phi$</span>, <span class="rp-cyan">$\theta$</span>, <span class="rp-magenta">$\Psi$</span> beschrieben. Bezogen auf raumfeste Achsen erfolgen die Drehungen in der Reihenfolge <span class="rp-blue">$Z$</span>–<span class="rp-red">$X$</span>–<span class="rp-blue">$Z$</span> (<span class="rp-magenta">$\Psi$</span>, dann <span class="rp-cyan">$\theta$</span>, dann <span class="rp-olive">$\Phi$</span>). Wenn alle drei Winkel null sind, lauten die zugehörigen Rotationsachsen:
 
-| Winkel | Achse (wenn alle Winkel = 0) | Rang |
+| Winkel | Achse (wenn alle Winkel = 0) | Hierarchie der Drehachsen |
 |-------|----------------------------|------|
 | <span class="rp-olive">$\Phi$</span> | <span class="rp-blue">$Z$</span> | 1. (höchste) |
 | <span class="rp-cyan">$\theta$</span> | <span class="rp-red">$X$</span> | 2. (mittlere) |

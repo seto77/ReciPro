@@ -10,7 +10,7 @@ Exemples pratiques pour les macros ReciPro. Les premiers sont des introductions 
 
 ### A. Boucle de base
 
-La façon la plus simple d'apprendre l'éditeur. Exécutez ceci avec **Step by step** et observez `i` et `sq` changer dans le panneau de débogage — c'est la manière ReciPro d'« afficher » des valeurs (`print()` ne fonctionne pas).
+Pour vous familiariser avec l'éditeur, exécutez cet exemple avec **Step by step** et observez l'évolution de `i` et de `sq` dans le panneau de débogage. L'éditeur de macros n'affiche pas la sortie de `print()`.
 
 ```python
 # Loop 10 times and compute the squares.
@@ -45,6 +45,8 @@ ReciPro.Dir.ProjectAlongAxis(0, 0, 1)
 
 ### E. Parcourir les premiers cristaux
 
+Cet exemple exige au moins cinq entrées dans la **Liste des cristaux**.
+
 ```python
 # Collect the names of the first 5 crystals in the list.
 names = []
@@ -71,6 +73,8 @@ ReciPro.Dir.ProjectAlongAxis(0, 0, 1)
 ## Exemples par lots
 
 ### 1. Enregistrer les clichés de diffraction de tous les cristaux
+
+Cet exemple utilise la diffraction cinématique. `SkipRendering` ne désactive le tracé des taches qu'en diffraction dynamique.
 
 ```python
 folder = ReciPro.File.GetDirectoryPath()
@@ -146,7 +150,7 @@ ReciPro.File.SaveText(info, "spot_info.csv")
 
 ## Astuces
 
-- **Inspecter les valeurs** : `print()` ne fonctionne pas dans cet environnement (pas de console). Utilisez l'exécution **Step by step** et observez le panneau de débogage, qui liste les variables locales à chaque ligne.
+- **Inspection des valeurs**. L'éditeur de macros n'affiche pas la sortie de `print()`. Une exécution externe permet de la récupérer. Dans l'éditeur, utilisez **Step by step** et observez le panneau de débogage qui affiche les variables locales à chaque ligne.
 - **`math` est pré-importé** : `math.sqrt(x)`, `math.sin(x)`, `math.pi`, `math.radians(deg)` sont disponibles sans `import math`.
 - **Accélération des lots** : `ReciPro.DifSim.SkipRendering = True` ne supprime le dessin des taches qu'en mode **dynamique** (le calcul lui-même s'exécute toujours, ce qui convient aux lots de `SpotInfo()` ; les images enregistrées n'auront pas de taches). Réinitialisez-le à `False` ensuite. Sans effet en mode cinématique / erreur d'excitation.
 - **Attendre le rendu** : appelez `ReciPro.Sleep(ms)` pour suspendre l'exécution lorsque l'interface graphique doit rattraper son retard.

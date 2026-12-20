@@ -33,7 +33,7 @@ $$I(t) = I_0\, e^{-\mu t}, \qquad \mu = \rho\,(\mu/\rho).$$
 
 $$\left(\frac{\mu}{\rho}\right)_\text{total} = \left(\frac{\tau}{\rho}\right)_\text{photo} + \left(\frac{\mu}{\rho}\right)_\text{Rayleigh} + \left(\frac{\mu}{\rho}\right)_\text{Compton}.$$
 
-화합물의 경우 질량 감쇠는 원소 값들의 질량 가중 합이며, 선형 계수는 원자 단면적을 직접 더합니다:
+화합물의 질량 감쇠 계수는 각 원소의 질량 감쇠 계수에 질량 분율을 곱해 더한 값입니다. 선형 감쇠 계수는 각 원소의 원자 단면적에 해당 원소의 수밀도를 곱해 더한 값입니다.
 
 $$\left(\frac{\mu}{\rho}\right)_\text{mix} = \sum_i w_i\left(\frac{\mu}{\rho}\right)_i, \qquad \mu = \sum_i n_i\,\sigma_i,$$
 
@@ -55,11 +55,11 @@ $$\Delta\lambda = \lambda' - \lambda = \frac{h}{m_e c}\,(1-\cos\varphi),$$
 
 $$n = 1 - \delta + i\beta, \qquad \beta = \frac{\mu_\text{abs}\lambda}{4\pi} = \frac{r_e\lambda^2}{2\pi}\sum_i n_i\,f''_i, \qquad \delta \simeq \frac{r_e\lambda^2}{2\pi}\sum_i n_i\,(Z_i+f'_i),$$
 
-여기서 $n_i$ 는 원소 $i$ 의 수밀도, $r_e$ 는 고전 전자 반경입니다. 여기서 $\mu_\text{abs}$ 는 감쇠의 흡수성 부분 ($f''$ 에 연결됨)이며, 위의 총 $\mu$ 와 같을 필요는 없습니다. 후자는 Rayleigh 및 Compton 산란도 포함하기 때문입니다. $\delta>0$ 이면 굴절률이 1보다 작으므로, X선은 작은 빗각의 **임계각** $\alpha_c$ 아래에서 **전외부반사**를 겪습니다:
+여기서 $n_i$ 는 원소 $i$ 의 수밀도, $r_e$ 는 고전 전자 반경입니다. 여기서 $\mu_\text{abs}$ 는 감쇠의 흡수성 부분 ($f''$ 에 연결됨)이며, 위의 총 $\mu$ 와 같을 필요는 없습니다. 후자는 Rayleigh 및 Compton 산란도 포함하기 때문입니다. $\delta>0$이면 굴절률의 실수부는 1보다 작습니다. 흡수가 없을 때는 X선과 표면이 이루는 각이 작은 **임계각** $\alpha_c$보다 작으면 **외부 전반사**가 일어납니다.
 
 $$\alpha_c \simeq \sqrt{2\delta}.$$
 
-이는 굴절 기하학에서 따라옵니다: 빗각 $\alpha$ 에 대해 고체 내부의 수직 파수 벡터는 $k_z^2 \simeq k^2(\alpha^2 - 2\delta)$ 이며, $\alpha = \alpha_c = \sqrt{2\delta}$ 에서 0에 도달합니다. 그 아래에서는 파동이 재료 안으로 전파할 수 없어 완전히 반사됩니다. 이 식은 무손실 극한 $\beta \ll \delta$ 를 가정합니다. 유한한 $\beta$ 에서는 소멸파가 여전히 수 나노미터 침투하며, 반사율은 1보다 약간 작게 유지됩니다. 흡수단 바로 위에서는 $\delta$ 가 음수가 될 수도 있으며, 이 경우 임계각이 존재하지 않으므로 ReciPro 는 임계각을 보고하지 않습니다. **산란 길이 밀도**의 실수부 $\text{SLD} = r_e\sum_i n_i (Z_i + f'_i)$ 는 $\delta$ 를 결정하며, 반사율 측정에서 사용되는 중성자 SLD의 X선 대응물입니다. ReciPro 는 $\delta$, $\beta$, $\alpha_c$ (스칼라 표에는 **θc** 로 표시), 그리고 X선 SLD를 보고합니다.
+표면과 이루는 각 $\alpha$가 작고 흡수를 무시할 수 있으면 고체 내 파수 벡터의 표면 법선 성분 $k_z$는 $k_z^2 \simeq k^2(\alpha^2 - 2\delta)$를 만족합니다. 손실이 없을 때 임계각 아래에서 $k_z$는 순허수가 되어 깊이에 따라 감쇠하는 소멸파가 생깁니다. 흡수가 있으면 반사율이 1보다 낮아집니다. 흡수단 바로 위에서는 $\delta$가 음수가 될 수도 있습니다. 이 경우 임계각이 존재하지 않으므로 ReciPro는 임계각을 표시하지 않습니다. **산란 길이 밀도**의 실수부 $\text{SLD} = r_e\sum_i n_i (Z_i + f'_i)$는 $\delta$를 결정하며 반사율 측정에 쓰이는 중성자 SLD에 대응하는 X선 물리량입니다. ReciPro는 $\delta$, $\beta$, $\alpha_c$(표에서는 **θc (임계각)**), X선 SLD를 표시합니다.
 
 ---
 
@@ -73,7 +73,7 @@ $$\alpha_c \simeq \sqrt{2\delta}.$$
 
 $$\sigma_\text{el} = 2\pi\int_0^\pi \frac{d\sigma}{d\Omega}\,\sin\Theta\,d\Theta, \qquad \frac{d\sigma}{d\Omega} \propto \frac{Z^2}{E^2}\,\frac{1}{\big[\sin^2(\Theta/2)+\eta\big]^2},$$
 
-여기서 차폐 매개변수 $\eta$ 는 순수 Rutherford 단면적의 전방 발산을 둥글게 깎아냅니다. Mott 처리는 차폐 Rutherford가 생략하는 스핀 및 상대론적 효과를 추가로 포함합니다. 단면적으로부터,
+차폐 파라미터 $\eta$는 차폐가 없는 러더퍼드 단면적의 전방 발산을 억제합니다. 모트 이론은 전자 스핀을 포함해 산란을 상대론적으로 기술합니다. ReciPro의 차폐 러더퍼드 근사도 전자 질량과 속도에 상대론적 식을 사용합니다. 단면적에서 다음 관계를 얻습니다.
 
 $$\Sigma_\text{el} = \sum_i n_i\,\sigma_{\text{el},i}, \qquad \lambda_\text{el} = \frac{1}{\Sigma_\text{el}},$$
 
@@ -85,7 +85,7 @@ $$\Sigma_\text{el} = \sum_i n_i\,\sigma_{\text{el},i}, \qquad \lambda_\text{el} 
 
 $$S(E) = -\frac{dE}{ds} > 0,$$
 
-여기서 $s$ 는 궤적을 따른 **경로 길이** (탭의 *|dE/ds|* 곡선의 변수)이며, 이 부록의 다른 곳에서 사용되는 산란 변수 $\sin\theta/\lambda$ 가 아닙니다. 기울기 $dE/ds$ 자체는 음수이므로, 탭은 그 크기 $S$ 를 위쪽으로 그립니다. keV 에너지에서는 개념적으로 **Bethe** 형태를 따릅니다
+여기서 $s$는 궤적을 따라 잰 **경로 길이**로, 이 부록의 다른 곳에서 쓰는 산란 변수 $\sin\theta/\lambda$와 다릅니다. 기울기 $dE/ds$가 음수이므로 저지능 그래프에서는 전자 에너지 $E$에 대해 그 절댓값 $S$를 그립니다. keV 에너지 영역에서는 기본적으로 다음 **베테** 식을 따릅니다.
 
 $$S(E) \;\propto\; \frac{Z\rho}{A}\,\frac{1}{E}\,\ln\!\frac{E}{J},$$
 
@@ -97,7 +97,7 @@ $$\lambda_\text{in}(E) = \frac{E}{E_p^2\left[\beta_\text{T}\ln(\gamma_\text{T} E
 
 ### 두 종류의 비정거리
 
-- **CSDA 비정거리** — 연속 감속 근사(continuous-slowing-down approximation)는 저지능을 적분하여 전자가 멈추기 전까지 이동한 총 경로 길이를 줍니다:
+- **CSDA 비정** — 연속 감속 근사(continuous-slowing-down approximation)에서는 저지능의 역수를 에너지에 대해 적분해 전자가 감속하면서 이동하는 총 경로 길이를 추정합니다.
 
 $$R_\text{CSDA} = \int_{E_\text{cut}}^{E_0} \frac{dE}{S(E)}.$$
 
@@ -113,7 +113,7 @@ $$R_\text{KO}\,[\mu\text{m}] = 0.0276\,\frac{A\,E_0^{1.67}}{\rho\,Z^{0.89}}, \qq
 
 ## 중성자 — 거시적 단면적과 1/v 법칙
 
-중성자의 경우 에너지 의존적 감쇠 곡선이 없으며, 상호작용은 **핵 단면적**에 의해 고정됩니다. 빔은 거시적 총 단면적을 통해 감쇠되며, 이 자체는 가간섭, 비가간섭, 흡수 부분의 합입니다:
+중성자의 경우 ReciPro는 천연 동위 원소 조성을 갖는 원소의 **핵 단면적**을 표로 표시하며, 에너지에 따른 감쇠 그래프는 그리지 않습니다. 빔의 감쇠를 결정하는 거시적 전체 단면적은 가간섭성 산란, 비가간섭성 산란, 흡수 단면적의 합입니다.
 
 $$\Sigma_\text{total} = \sum_i n_i\,\sigma_{\text{total},i}, \qquad \sigma_\text{total} = \sigma_\text{coh} + \sigma_\text{inc} + \sigma_\text{abs}(\lambda), \qquad T = e^{-\Sigma_\text{total} t},$$
 
@@ -121,7 +121,7 @@ $$\Sigma_\text{total} = \sum_i n_i\,\sigma_{\text{total},i}, \qquad \sigma_\text
 
 $$\sigma_\text{abs}(\lambda) = \sigma_\text{abs}(\lambda_0)\,\frac{\lambda}{\lambda_0}, \qquad \lambda_0 = 1.798\ \text{Å}\ (\text{thermal}, 2200\ \text{m/s}).$$
 
-몇몇 강한 흡수체(Cd, Sm, Eu, Gd)는 단순한 1/v 스케일링을 위반하는 저에너지 **공명**을 가지며, ReciPro 는 이 핵종들을 표시합니다. 가간섭 **산란 길이 밀도** $\text{SLD} = \sum_i n_i\, b_{\text{coh},i}$ 는 위의 X선 SLD의 중성자 대응물입니다.
+흡수가 강한 Cd, Sm, Eu, Gd는 저에너지 **공명**으로 단순한 1/v 법칙에서 벗어납니다. 이 원소 중 하나라도 포함되면 ReciPro는 평균 흡수 단면적에 별표를 붙입니다. 가간섭 **산란 길이 밀도** $\text{SLD} = \sum_i n_i\, b_{\text{coh},i}$ 는 위의 X선 SLD의 중성자 대응물입니다.
 
 ---
 
@@ -129,10 +129,10 @@ $$\sigma_\text{abs}(\lambda) = \sigma_\text{abs}(\lambda_0)\,\frac{\lambda}{\lam
 
 세 가지 빔은 매우 다른 깊이를 탐침합니다 — 이것이 서로 다른 질문에 답하는 실질적 이유입니다:
 
-| 빔 | 전형적 시료 | 침투 (자릿수) | 결정 요인 |
+| 빔 | 대표적인 시료 | 일반적인 감쇠 길이 또는 적합한 시료 두께 | 관련 물리량 |
 |---|---|---|---|
 | X선 (≈8 keV) | 분말 / 단결정 | 10–100 µm | $\mu = \rho(\mu/\rho)$ |
-| 전자 (≈200 keV) | TEM 박막 | 10–100 nm (유용) | 탄성 MFP + 비탄성 손실 |
+| 전자 (≈200 keV) | TEM 박막 | 10–100 nm (적합한 TEM 박막 두께의 예) | 탄성 MFP + 비탄성 손실 |
 | 중성자 (열) | 벌크, cm 크기 | 1–10 cm | $\Sigma_\text{total}$ |
 
 동일한 길이 척도가 전자가 왜 극박 시료와 동역학적 이론을 요구하는지, 반면 중성자는 단일 산란 운동학 하에서 벌크 시료 전체를 보는지를 설명합니다.

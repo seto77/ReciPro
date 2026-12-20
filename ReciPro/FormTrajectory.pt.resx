@@ -91,7 +91,7 @@ eixos</value>
     <value>Coeficiente de elétrons retroespalhados, η</value>
   </data>
   <data name="label6.Text" xml:space="preserve">
-    <value>Seção de choque de dispersão (σ_E)</value>
+    <value>Seção de choque elástica (σ_E)</value>
   </data>
   <data name="buttonSimulate.Text" xml:space="preserve">
     <value>Simular trajetórias</value>
@@ -154,9 +154,9 @@ que é o eixo de rotação (inclinação) da amostra.</value>
 ou seja, na direção do feixe incidente.</value>
   </data>
   <data name="checkBoxDrawAbsorved.ToolTip" xml:space="preserve">
-    <value>Desenha também as trajetórias dos elétrons absorvidos
-na amostra (aqueles que não retroespalharam),
-não apenas os retroespalhados, na visualização 3D.</value>
+    <value>Desenha também, na visualização 3D, as trajetórias dos elétrons cuja energia
+caiu para 2 keV ou menos antes de saírem da amostra.
+Quando desativado, só são desenhados os elétrons retroespalhados.</value>
   </data>
   <data name="checkBoxDrawAxes.ToolTip" xml:space="preserve">
     <value>Mostra os eixos de coordenadas X (vermelho), Y (verde) e Z = direção do feixe

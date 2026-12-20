@@ -54,12 +54,12 @@ Escrevendo um pixel somado como $a+ib$, a maneira correta de reduzi-lo a uma ima
 
 $$I_{\mathrm{sym}}(\mathbf q)=\tfrac12\left[I(\mathbf q)+I(-\mathbf q)^{*}\right]$$
 
-e somar depois. Tomar o módulo $\sqrt{a^{2}+b^{2}}\simeq a+b^{2}/2a$ **não** é equivalente e falha de quatro maneiras distintas:
+e somar em seguida. Usar o módulo $\sqrt{a^{2}+b^{2}}$ tem quatro desvantagens. Para $a>0$ e $|b|\ll a$, o módulo é aproximadamente $a+b^{2}/(2a)$.
 
-- o termo adicional $b^{2}/2a$ é estritamente positivo, portanto nunca se cancela: é um viés, não ruído;
-- é maior em relação ao sinal onde $a$ é pequeno, isto é, nos pixels **escuros**, atacando assim o contraste da imagem em vez do nível global;
-- quebra a linearidade, de modo que a imagem combinada deixa de ser igual a elástica + TDS, pois $\lvert z_1+z_2\rvert\neq\lvert z_1\rvert+\lvert z_2\rvert$;
-- oculta pixels negativos, que podem surgir do truncamento numérico ou da aproximação local do núcleo do detector para o TDS e que devem continuar visíveis como aviso.
+- A diferença $\sqrt{a^2+b^2}-a$ é sempre não negativa. Como os erros têm o mesmo sinal, não se compensam e introduzem um viés.
+- Para um dado $|b|$, o erro relativo aumenta à medida que $a$ diminui, mantendo-se positivo. Os pixels **escuros** são particularmente sensíveis, o que afeta sobretudo o contraste da imagem.
+- A perda de linearidade faz com que a imagem combinada possa diferir da soma das imagens elástica e de TDS, pois em geral $\lvert z_1+z_2\rvert\neq\lvert z_1\rvert+\lvert z_2\rvert$.
+- O módulo oculta pixels negativos, que podem surgir do truncamento numérico ou da aproximação local do núcleo do detector para o TDS e que devem continuar visíveis como aviso.
 
 Por isso o ReciPro reconstrói as imagens elástica, TDS e STEM-EDX a partir da parte real e só limita a zero depois do borramento pelo tamanho da fonte, de modo que um pixel genuinamente negativo permanece detectável até esse ponto.
 
@@ -107,7 +107,7 @@ $$N=\left\lceil\frac{2\alpha\times1.05}{\Delta\alpha}\right\rceil$$
 
 de modo que o número de direções, e portanto de problemas de autovalores a resolver, cresce como $N^{2}$. Essa grade não tem relação com o número de pontos de varredura: ela discretiza as *direções dentro da sonda*, não as *posições da sonda*.
 
-A interpolação nessa grade é a principal fonte do resíduo hermitiano descrito acima; por isso, esse resíduo é um indicador conveniente da amostragem angular. Os valores a seguir foram medidos para SrTiO₃ [001] a 200 kV com $\alpha=25$ mrad, 128 feixes e 32×32 pontos de varredura (medidos com uma base de feixes anterior). O «resíduo» é $\max_{\mathbf q}\lvert I(\mathbf q)-I(-\mathbf q)^{*}\rvert$ relativo a $I(\mathbf 0)$, e as duas últimas colunas dão o clareamento que a soma em módulo teria acrescentado ao pixel mais brilhante.
+A interpolação nessa grade é a principal fonte do resíduo hermitiano descrito acima. Por isso, o resíduo é um indicador útil da amostragem angular. Os valores a seguir vêm de simulações numéricas de SrTiO₃ [001] a 200 kV com $\alpha=25$ mrad, 128 feixes e 32×32 pontos de varredura, com um método anterior de seleção de feixes. O resíduo é $\max_{\mathbf q}\lvert I(\mathbf q)-I(-\mathbf q)^{*}\rvert$ em relação a $I(\mathbf 0)$. As duas últimas colunas estimam o viés relativo introduzido pelo uso do módulo. Mostram $\sqrt{1+r^2}-1$, em que $r=\max|b|/\max|a|$. Os dois máximos são determinados de forma independente.
 
 | $N$ | Pontos da grade | Resíduo elástico | Resíduo TDS | Viés de módulo, elástico | Viés de módulo, TDS |
 |----:|-----------:|-----------------:|-------------:|------------------------:|--------------------:|
@@ -171,7 +171,7 @@ No ReciPro, o STEM é mais fácil de entender da seguinte forma: comece com a me
 - **Ângulo do detector**: BF / ABF / ADF / HAADF são definições de $D(\mathbf Q)$ e $f'_{\kappa}(\mathbf g;\theta_1,\theta_2)$.
 - **Número de feixes**: As componentes de imagem de alta frequência e o channeling são sensíveis ao número de feixes incluídos (**Ondas** para Por direção, **Limite de espalhamento elástico** e **Camadas HOLZ** para Matriz comum).
 - **Passo de espessura**: Se for usada uma integração numérica por fatias, verifique a alteração quando a espessura da fatia é reduzida à metade.
-- **Resolução angular**: Define a grade de direções $N$ da sonda (veja [Amostragem angular da sonda](#angular-sampling)). O custo cresce como $N^{2}$, sendo portanto a principal alavanca sobre o tempo de cálculo.
+- **Resolução angular** define, no modo **Por direção**, o tamanho $N$ da grade quadrada de direções da sonda (veja [Amostragem angular da sonda](#angular-sampling)). Como o custo cresce com $N^{2}$, esse é o principal parâmetro para controlar o tempo de cálculo.
 - **Modelo de TDS**: Para o contraste $Z$ em HAADF, o termo de TDS é tão importante quanto o termo elástico.
 
 ## Veja também

@@ -86,11 +86,11 @@ Para una estructura con factores de dispersión reales (no resonantes), conjugar
 
 $$F_{-\mathbf g} = \sum_j f_j\, e^{+2\pi i\,\mathbf g\cdot\mathbf r_j} = \left(\sum_j f_j\, e^{-2\pi i\,\mathbf g\cdot\mathbf r_j}\right)^{*} = F_{\mathbf g}^{*}, \qquad\text{hence}\qquad \lvert F_{hkl}\rvert = \lvert F_{\bar h\bar k\bar l}\rvert \quad\text{(Friedel's law).}$$
 
-La difracción aparece entonces como centrosimétrica aunque el cristal no lo sea. **La dispersión anómala puede romper esto.** Escribiendo el factor de estructura como una parte normal (que se conjuga limpiamente) más una parte anómala, $F_{\mathbf g} = A_{\mathbf g} - i B_{\mathbf g}$ y $F_{-\mathbf g} = A_{\mathbf g}^{*} - i B_{\mathbf g}^{*}$ en la convención $f = f_0 + f' - i f''$ de ReciPro, la **diferencia de Bijvoet** es
+La difracción parece entonces centrosimétrica aunque el cristal no lo sea. **La dispersión anómala puede romper esta simetría.** Si $A_{\mathbf g}$ y $B_{\mathbf g}$ representan las contribuciones de $f_0+f'$ y $f''$, respectivamente, se tiene $F_{\mathbf g} = A_{\mathbf g} - i B_{\mathbf g}$ y $F_{-\mathbf g} = A_{\mathbf g}^{*} - i B_{\mathbf g}^{*}$ según la convención $f = f_0 + f' - i f''$ de ReciPro. La **diferencia de Bijvoet** es
 
 $$\lvert F_{\mathbf g}\rvert^2 - \lvert F_{-\mathbf g}\rvert^2 = -4\,\operatorname{Im}\!\left(A_{\mathbf g}\, B_{\mathbf g}^{*}\right),$$
 
-no nula solo cuando la parte normal y la anómala tienen fases distintas — es decir, cuando dispersores anómalos químicamente diferentes ocupan sitios no centrosimétricos. (La diferencia se anula para una estructura centrosimétrica, un único elemento o cualquier caso en que todos los átomos lleven el mismo factor complejo.) Esto es lo que permite determinar la estructura absoluta (quiralidad) de un cristal no centrosimétrico, y es la razón física por la que ReciPro informa de un `F_inv` no nulo y de valores $\lvert F\rvert$ distintos para los pares de Friedel una vez que se elige una energía de rayos X cercana a un borde.
+que es distinta de cero si y solo si $A_{\mathbf g}$ y $B_{\mathbf g}$ son ambos distintos de cero y su diferencia de fase no es un múltiplo entero de $\pi$. Se anula si la estructura es centrosimétrica o si todos los factores de dispersión atómicos son múltiplos reales de un mismo número complejo. Las diferencias de Bijvoet permiten determinar la estructura absoluta de un cristal no centrosimétrico, incluso si es aquiral. Cerca de un borde de absorción, ReciPro puede dar valores de $\lvert F\rvert$ distintos para los miembros de un par de Friedel. Un valor de `F_inv` distinto de cero no implica por sí solo que exista una diferencia de Bijvoet.
 
 ---
 

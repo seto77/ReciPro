@@ -2,15 +2,15 @@
 
 EBSD（電子背向散射繞射）使用與 CBED 和 STEM 相同的 Bethe/布洛赫波核心，但問題的提法不同。CBED 和 STEM 是**入射束問題**：一束電子波從試樣外部進入，並計算其出射波。EBSD 是**出射方向問題**：在試樣內部經歷了非彈性散射的電子作為背向散射電子射出，計算所要回答的是有多少強度沿每個外部方向離開。
 
-ReciPro 透過倒易定理將該出射方向問題轉化為一個普通的入射束問題。它首先計算方向空間中的 **master pattern**，然後將該 master pattern 與蒙地卡羅的深度 / 能量 / 方向權重以及偵測器幾何相結合，形成偵測器圖樣。
+ReciPro 利用互易定理，將出射方向問題轉換為一般的入射束問題。程式先計算方向空間中的**主圖樣**（master pattern），再結合蒙地卡羅模擬所得的深度、能量與方向權重，以及偵測器幾何，形成偵測器圖樣。
 
 ---
 
-## 用倒易定理的重新表述
+## 用互易定理改寫問題
 
 如果直接計算從內部源點 $\mathbf r_n$ 到外部方向 $\widehat{\mathbf s}$ 的振幅，那麼對每一個源點都需要一個單獨的散射問題。這並不現實。
 
-倒易定理將該問題重寫如下：一個從 $\mathbf r_n$ 出發的電子出現在遠場方向 $\widehat{\mathbf s}$ 上的振幅，等於一束從外部方向 $-\widehat{\mathbf s}$ 入射的倒易波在 $\mathbf r_n$ 處的振幅。這束倒易波是一個普通的 Bethe/布洛赫波解。將其記為 $\psi_{\widehat{\mathbf s}}^{\mathrm{rec}}(\mathbf r)$，則沿方向 $\widehat{\mathbf s}$ 的 EBSD 強度可以寫為
+依互易定理，從 $\mathbf r_n$ 出發的電子在遠場方向 $\widehat{\mathbf s}$ 的振幅，等於從外部沿 $-\widehat{\mathbf s}$ 入射的互易波在 $\mathbf r_n$ 的振幅。此互易波是一般的 Bethe／布洛赫波解。將它記為 $\psi_{\widehat{\mathbf s}}^{\mathrm{rec}}(\mathbf r)$，則對於彼此不同調的局域源，沿 $\widehat{\mathbf s}$ 方向的 EBSD 強度可寫為
 
 $$I_{\mathrm{EBSD}}(\widehat{\mathbf s};E,z)\propto
 \sum_n \sigma_n(E,z)\,
@@ -22,26 +22,26 @@ $$I_{\mathrm{EBSD}}(\widehat{\mathbf s};E,z)\propto
 
 ## Master Pattern
 
-EBSD master pattern 將上式中與晶體相關的動力學繞射部分儲存在一個方向網格上。從概念上講，
+EBSD 主圖樣把上式中取決於晶體的動力學繞射部分儲存在方向網格上。對局域背向散射源，沿出射方向累計至路徑長度 $t$ 的強度為
 
-$$M(\widehat{\mathbf s};E,z)=
-\sum_n w_n(E,z)\,
-\left|\psi_{\widehat{\mathbf s}}^{\mathrm{rec}}(\mathbf r_n)\right|^2$$
+$$M(\widehat{\mathbf s};E,t)=\int_0^t
+\sum_n w_n(E)\,
+\left|\psi_{\widehat{\mathbf s}}^{\mathrm{rec}}(\mathbf r_n;E,u)\right|^2\,\mathrm du$$
 
-其中 $w_n$ 是在原子位置 $\mathbf r_n$ 處的晶體側非彈性源權重。ReciPro 使用經驗權重
+其中 $u$ 為沿出射方向量得的距表面距離。原子位置 $\mathbf r_n$ 的局域背向散射源權重為
 
-$$w_n \propto Z_n^{1.7}\,\mathrm{occ}_n$$
+$$w_n(E)=\frac{2\pi}{k_{vac}}\frac{\gamma_{\mathrm{rel}}}{\pi\Omega}\,\mathrm{occ}_n\,f'_{n,\mathrm{back}}(\mathbf 0)$$
 
-其中 $Z_n$ 為原子序數，$\mathrm{occ}_n$ 為佔有率。這與蒙地卡羅產生的傳輸深度 / 能量分布是分開的。
+其中 $k_{vac}$ 為電子在真空中的波數，$\gamma_{\mathrm{rel}}$ 為相對論修正因子，$\Omega$ 為晶胞體積，$\mathrm{occ}_n$ 為佔有率。吸收散射因子 $f'_{n,\mathrm{back}}(\mathbf 0)$ 在 $\mathbf g=\mathbf h=\mathbf 0$ 時，將熱漫散射（TDS）在後半球積分求得。權重 $w_n$ 的單位為 nm⁻¹，與蒙地卡羅模擬所得的深度和能量分布分開處理。
 
-在實作中，倒易布洛赫波在每個原子位置處被求值：
+程式會在各原子位置求出互易布洛赫波的值，
 
 $$\beta_n^{(j)}=
 \alpha^{(j)}
 \sum_{\mathbf g}C_{\mathbf g}^{(j)}
-\exp\!\left[2\pi i(\mathbf k^{(j)}+\mathbf g)\cdot\mathbf r_n\right]$$
+\exp\!\left[2\pi i\,\mathbf g\cdot\mathbf r_n\right]$$
 
-隨後程式碼構造布洛赫波對矩陣
+隨後程式建立布洛赫波對矩陣
 
 $$S_{jj'}=\sum_n w_n\,\beta_n^{(j)}\,\overline{\beta_n^{(j')}}$$
 
@@ -51,7 +51,7 @@ $$\mathcal F_{jj'}(t)=
 \frac{\exp\!\left[2\pi i(\gamma^{(j)}-\overline{\gamma^{(j')}})t\right]-1}
 {2\pi i(\gamma^{(j)}-\overline{\gamma^{(j')}})}$$
 
-從而 master pattern 被求值為
+由此算出主圖樣
 
 $$M(\widehat{\mathbf s};E,t)=
 \mathrm{Re}\left\{\sum_{j,j'}S_{jj'}(E)\,\mathcal F_{jj'}(t)\right\}$$
@@ -62,60 +62,62 @@ $$M(\widehat{\mathbf s};E,t)=
 
 ## 方向空間取樣
 
-master pattern 本身並不是偵測器影像；它是晶體固定方向空間中的強度分布。ReciPro 用等面積的 Roşca–Lambert 投影對該方向空間進行取樣，並將 $+Z$ 與 $-Z$ 兩個半球儲存為各自獨立的平面陣列。等面積取樣減小了兩極與赤道之間的密度偏差。
+主圖樣描述晶體座標系中各方向的強度分布，尚未投影至偵測器。ReciPro 用等面積的 Roşca–Lambert 投影對該方向空間進行取樣，並將 $+Z$ 與 $-Z$ 兩個半球儲存為各自獨立的平面陣列。等面積取樣減小了兩極與赤道之間的密度偏差。
 
-在此階段，master pattern 依賴於晶體結構、加速電壓、深度、能量和吸收模型。諸如圖樣中心和螢幕位置之類的偵測器幾何尚未套用。
+此階段的主圖樣取決於晶體結構、加速電壓、路徑長度、能量、背向散射源模型與吸收模型，尚未套用圖樣中心、螢幕位置等偵測器幾何條件。
 
 ---
 
 ## 蒙地卡羅權重與偵測器圖樣
 
-為了得到接近實驗可觀測量的 EBSD 偵測器圖樣，必須按照從每個深度、能量和方向射出的背向散射電子數量對 master pattern 加權。將該傳輸權重記為
+要得到接近實測結果的 EBSD 偵測器圖樣，須依各深度、能量與方向的出射背向散射電子數對主圖樣加權。將路徑長度區間 $(t_{j-1},t_j]$ 的傳輸權重記為
 
-$$W(E,z;\widehat{\mathbf s})$$
+$$W_j(E;\widehat{\mathbf s})$$
 
-並以 $\widehat{\mathbf s}(\mathbf p)$ 表示與偵測器像素 $\mathbf p$ 相對應的晶體固定方向，則最終的偵測器圖樣為
+並以 $\widehat{\mathbf s}(\mathbf p)$ 表示偵測器像素 $\mathbf p$ 對應到晶體座標系中的方向。採用預設的合成模型時，套用其他修正前的強度為
 
 $$P(\mathbf p)=
 \sum_{i,j}
-W(E_i,z_j;\widehat{\mathbf s}(\mathbf p))\,
-M(\widehat{\mathbf s}(\mathbf p);E_i,z_j)$$
+W_j(E_i;\widehat{\mathbf s}(\mathbf p))\,
+\overline R_j(\widehat{\mathbf s}(\mathbf p);E_i)$$
 
-即一個對能量和深度的離散求和。
+上式對能量和路徑長度區間做離散加總。省略方向與能量引數後，區間平均值為
 
-蒙地卡羅部分追蹤彈性散射、非彈性散射、能量損失以及通過試樣表面的逸出。對於背向散射電子，它構建深度、能量和出射方向的分布。ReciPro 區分兩類模型：一類使用最後一次非彈性散射位置以及其後緊接的能量作為有效源，另一類使用逸出深度和逸出能量。
+$$\overline R_j=\frac{\max\!\left(0,M(t_j)-M(t_{j-1})\right)}{t_j-t_{j-1}},\qquad t_0=0,\quad M(0)=0$$
+
+蒙地卡羅模擬追蹤電子的彈性散射、非彈性散射、能量損失及從試樣表面逸出的過程，並建立背向散射電子的深度、能量和出射方向分布。源深度可取最後一次非彈性散射（預設）、最後一次輸運事件或最後一次退相干事件的深度。若未發生所選事件，就採用最後一次輸運事件。三種模式均採用出射能量。
 
 ### 源深度與路徑長度
 
-根據相反定理，方向 $\widehat{\mathbf s}$ 的 master pattern 被當作沿 $-\widehat{\mathbf s}$ 入射的平面波問題求解，並且對每個方向都把晶體表面視為垂直於 $\widehat{\mathbf s}$。因此其厚度座標 $t$ 是沿出射方向量測的長度。與此不同，蒙地卡羅給出的源深度 $z$ 是沿傾斜試樣表面的法線方向量測的深度。設出射方向與表面法線的夾角為 $\chi$、$\mu=\cos\chi$，則深度為 $z$ 的源沿出射方向到表面的路徑長度為
+依互易定理，方向 $\widehat{\mathbf s}$ 的主圖樣可視為沿 $-\widehat{\mathbf s}$ 入射的平面波問題求解，並且對每個方向都把晶體表面視為垂直於 $\widehat{\mathbf s}$。因此其厚度座標 $t$ 是沿出射方向量測的長度。與此不同，蒙地卡羅給出的源深度 $z$ 是沿傾斜試樣表面的法線方向量測的深度。設出射方向與表面法線的夾角為 $\chi$、$\mu=\cos\chi$，則深度為 $z$ 的源沿出射方向到表面的路徑長度為
 
 $$t=\frac{z}{\mu}$$
 
-ReciPro 對每個出射方向的分箱與每個能量，以指數分布 $\propto e^{-z/\lambda_z(E)}$ 擬合深度分布，在偵測器的每個像素上以該像素的 $\mu$ 換算為 $\lambda_t=\lambda_z/\mu$，再將在深度陣列範圍內正規化的分布依 master pattern 的每個厚度區間積分，作為權重。因此上式求和中的深度下標遍歷厚度 $t_j$，像素的權重不僅取決於 $\widehat{\mathbf s}$，也取決於該像素的 $\mu$。出射越掠射（$\mu$ 越小），同一深度的源經過的路徑越長，權重便移向更厚的切片。
+ReciPro 以指數分布 $\propto e^{-z/\lambda_z(E)}$ 擬合各出射方向區間、各能量的深度分布，在每個偵測器像素用該像素的 $\mu$ 換算出 $\lambda_t=\lambda_z/\mu$，將所得分布在深度陣列範圍內正規化，再對主圖樣的各厚度區間積分。上式中的 $W_j$ 結合了該路徑長度區間的權重與能量、出射方向分布。各像素的權重同時取決於該像素的 $\mu$ 和 $\widehat{\mathbf s}$。出射方向越接近平行於表面（$\mu$ 越小），從相同深度到表面的路徑就越長，權重也越偏向較厚的切片。
 
 自動設定的深度陣列以到達偵測器之電子的路徑長度 $z/\mu$ 的第 99.9 百分位數（無條件進位至 2 位有效數字）為上限，由越靠近表面越密的 40 個不等間距點組成。
 
 ---
 
-## TDS 背景與吸收模型
+## 背向散射源與吸收模型
 
-EBSD 圖樣不僅包含幾何菊池帶結構，還包含來自熱漫散射（TDS）的平滑背景。當啟用 `IncludeTDSBackground` 時，ReciPro 將散射進入後半球的 TDS 分量，
+啟用 **非局域背向散射源**（`IncludeTDSBackground`）時，程式以非局域源取代上述局域源。ReciPro 會將每對繞射束的 TDS 貢獻在後半球積分，角度範圍為
 
 $$\pi/2\leq\theta\leq\pi$$
 
-作為吸收矩陣 $\mu_{\mathrm{back}}$ 求值，並使用與 master pattern 相同的布洛赫波對求和來添加背景強度。由於重複使用了同一個本徵解，TDS 背景所增加的額外開銷相對較少。
+由此得到矩陣 $U'_{\mathrm{back}}$。若 $\boldsymbol\psi$ 為互易波各束的振幅向量，則每單位路徑長度的強度為 $(2\pi/k_{vac})\,\boldsymbol\psi^\dagger U'_{\mathrm{back}}\boldsymbol\psi$。將此強度沿路徑長度積分，即得主圖樣。
 
-當啟用 `UseNonLocalAbsorption` 時，吸收位能不再僅作為 $U'_{\mathbf g-\mathbf h}$ 處理，而是作為依賴於方向和束對的非局域形式處理。這可以提高精度，但同時也需要為 master pattern 網格中的各個方向重建吸收矩陣，因此可能顯著增加計算時間。
+當啟用 `UseNonLocalAbsorption` 時，吸收位能不再僅作為 $U'_{\mathbf g-\mathbf h}$ 處理，而是作為依賴於方向和束對的非局域形式處理。這可以提高精度，但同時也需要為主圖樣網格中的各個方向重建吸收矩陣，因此可能顯著增加計算時間。
 
 ---
 
 ## 實用參數
 
 - **束數**：束數過少會丟失菊池帶細節和 HOLZ 帶結構。低指數晶帶軸可能需要數百束。
-- **深度和能量陣列**：如果它們比蒙地卡羅權重 $W(E,z;\widehat{\mathbf s})$ 的變化尺度更粗，則與能量相關的帶寬以及通道深度效應會被平均掉。
-- **偵測器幾何**：圖樣中心、螢幕距離和試樣傾斜決定了映射 $\widehat{\mathbf s}(\mathbf p)$，因此即使 master pattern 不變，偵測器圖樣也可能改變。
-- **倒易性解釋**：master pattern 不是偵測器影像。只有在經過蒙地卡羅加權和偵測器投影之後，它才成為偵測器圖樣。
-- **TDS 背景**：在進行定量帶襯度對比時啟用它。在不帶平滑背景時幾何菊池結構更易於檢視的情況下，則停用它。
+- **深度和能量陣列**：如果它們比蒙地卡羅權重 $W_j(E;\widehat{\mathbf s})$ 的變化尺度更粗，則與能量相關的帶寬以及通道深度效應會被平均掉。
+- **偵測器幾何**：圖樣中心、螢幕距離和試樣傾斜決定了映射 $\widehat{\mathbf s}(\mathbf p)$，因此即使主圖樣不變，偵測器圖樣也可能改變。
+- **從互易定理看主圖樣**：主圖樣須經蒙地卡羅加權並投影到偵測器上，才會形成偵測器圖樣。
+- **非局域背向散射源**：勾選（預設）時採用非局域模型，取消勾選時採用局域模型。兩種模型都考慮熱漫散射造成的背向散射。
 
 ## 另請參閱
 

@@ -132,7 +132,7 @@
     <value>偵測 &amp;&amp; 擬合繞射點</value>
   </data>
   <data name="toolStripMenuItem1.Text" xml:space="preserve">
-    <value>右鍵點按 / 右鍵雙擊 : 縮小（×1/1.2）</value>
+    <value>右鍵點按 / 右鍵雙擊 : 縮小（×1/1.2，雙擊以兩次計）</value>
   </data>
   <data name="numericBoxAcceptableError.HeaderText" xml:space="preserve">
     <value>可接受誤差</value>
@@ -274,12 +274,12 @@ X 射線與中子一律忽略這些反射
 （以運動學處理）。</value>
   </data>
   <data name="numericBoxSemiangle.ToolTip" xml:space="preserve">
-    <value>在厚度／方位精修期間搜尋入射束方向時所用的
-角度半範圍（半收斂角，
-以 mrad 表示）。</value>
+    <value>精修厚度與取向時，搜尋入射束方向
+所用的標稱角半徑 (mrad)。</value>
   </data>
   <data name="buttonGlobalFit.ToolTip" xml:space="preserve">
-    <value>對所有繞射點位置執行全域擬合（實驗性）</value>
+    <value>擬合整張影像的背景，重新計算各繞射點的積分強度
+（實驗性功能）。須先指定直射點。</value>
   </data>
   <data name="numericBoxNearestNeighbor.ToolTip1" xml:space="preserve">
     <value>偵測斑點之間允許的最小間隔 (px)；
@@ -287,9 +287,9 @@ X 射線與中子一律忽略這些反射
 以避免同一斑點被重複計算。</value>
   </data>
   <data name="numericBoxNearestNeighbor.ToolTip" xml:space="preserve">
-    <value>偵測繞射點之間允許的最小間隔 (px)；
-比此值更接近的峰會被合併，
-以避免同一繞射點被重複計算。</value>
+    <value>偵測到的繞射點之間的最小距離 (px)。
+距離小於或等於此值的候選點會被排除，
+以免重複偵測。</value>
   </data>
   <data name="radioButtonMultiGrain.ToolTip" xml:space="preserve">
     <value>搜尋多個晶粒方位</value>
@@ -318,10 +318,10 @@ X 射線與中子一律忽略這些反射
 峰，或選取某列以在圖樣上突顯它</value>
   </data>
   <data name="numericBoxDiffractedWaves.ToolTip" xml:space="preserve">
-    <value>在動力學厚度／方向精修中納入的
-繞射波（布洛赫波）最大數目；
-波數越多精度越高，
-但計算越慢（1-2048）。</value>
+    <value>指定動力學精修厚度與方向時
+要納入的繞射束數（1–2048）。
+束數越多，精度越高，
+但計算也越慢。</value>
   </data>
   <data name="numericBoxDiffractedWaves.ToolTip1" xml:space="preserve">
     <value>在動力學厚度／方向精修中納入的

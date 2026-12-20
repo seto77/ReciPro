@@ -70,7 +70,7 @@ Solange OpenGL deaktiviert ist, sind die Schaltflächen **Struktur-Ansicht** und
 
 Diese Anforderungen gelten für .NET-11-Builds aus diesem Quellstand. Beachten Sie bei veröffentlichten Versionen die jeweils angegebene Laufzeitanforderung.
 
-**Ursache**: Die erforderliche .NET Desktop Runtime ist nicht installiert. Aktuelle Versionen erfordern die **.NET Desktop Runtime 11.0** (ältere Builds: v4.895–v4.91x erforderten 9.0; siehe Issue [#43](https://github.com/seto77/ReciPro/issues/43)).
+**Ursache**: Die erforderliche .NET Desktop Runtime ist nicht installiert. Die aktuellen Standard-MSI-Pakete erfordern die **.NET Desktop Runtime 11.0** (ältere Builds: v4.895–v4.91x erforderten 9.0; siehe Issue [#43](https://github.com/seto77/ReciPro/issues/43)).
 
 **Lösung**: Laden Sie sie herunter und installieren Sie sie von <https://dotnet.microsoft.com/download/dotnet/11.0> (wählen Sie die **Desktop Runtime**, x64 für die meisten PCs).
 
@@ -92,7 +92,7 @@ Diese Anforderungen gelten für .NET-11-Builds aus diesem Quellstand. Beachten S
 
 ### Symptom: Schaltflächen oder Bereiche sind abgeschnitten / verdeckt, oder das Layout wirkt zerstört
 
-Zum Beispiel ist die Schaltfläche **Peak Identification** in Spot ID v2 verdeckt, oder die Über-Seite und andere Formulare sind in neueren Versionen falsch ausgerichtet. (Issues [#56](https://github.com/seto77/ReciPro/issues/56), [#59](https://github.com/seto77/ReciPro/issues/59))
+Beispielsweise ist in Spot ID v2 die Schaltfläche **Reflexe identifizieren** verdeckt oder das Infofenster und andere Dialoge sind in neueren Versionen falsch ausgerichtet. (Issues [#56](https://github.com/seto77/ReciPro/issues/56), [#59](https://github.com/seto77/ReciPro/issues/59))
 
 **Ursache**: Eine Regression bei DPI-Skalierung / UI-Schriftart, die in einigen neueren Builds eingeführt wurde.
 
@@ -112,8 +112,8 @@ Zum Beispiel ist die Schaltfläche **Peak Identification** in Spot ID v2 verdeck
 
 **Lösung**:
 
-- Verringern Sie **Gebeugte Wellen** (mit wenigen beginnen und die Anzahl verwenden, ab der sich Bild bzw. Intensitäten nicht mehr ändern; STEM kann mehr als 1000 Wellen erfordern)
-- Verringern Sie die Bildauflösung für STEM-Simulationen
+- Prüfen Sie bei STEM mit **Gemeinsame Matrix** zunächst den benötigten Winkelbereich des Detektors. Verringern Sie gegebenenfalls **Grenze elast. Streuung** oder **HOLZ-Schichten** und prüfen Sie die Auswirkungen auf das Bild. Verringern Sie bei STEM mit **Je Richtung** oder bei HRTEM die Strahlzahl unter **Wellen**. Beginnen Sie mit wenigen Strahlen und erhöhen Sie die Zahl, bis sich Bild oder Intensitäten nicht mehr ändern. Bei STEM können mehr als 1000 Strahlen erforderlich sein.
+- Verringern Sie bei STEM-Simulationen die Pixelzahlen unter **Größe (B×H)**.
 - Schließen Sie andere speicherintensive Anwendungen
 
 ### Symptom: HAADF-STEM-Bild ist schwarz
@@ -196,12 +196,12 @@ Sind die Schriftarten nicht installiert, behält ReciPro seine Standard-Schrifta
 Ja – es gibt zwei Wege:
 
 - **Natives ARM64-Paket (experimentell, empfohlen)**: Ab v4.938 wird ein experimentelles natives ARM64-Portable-Paket (`ReciPro-v.X_arm64.zip`; bis v.4.939 `ReciPro-v.X-arm64.zip` genannt) auf der [Releases-Seite](https://github.com/seto77/ReciPro/releases/latest) veröffentlicht. Es ist self-contained, sodass keine Installation der .NET-Runtime erforderlich ist – entpacken Sie das ZIP in einen für den Benutzer beschreibbaren Ordner und führen Sie `ReciPro.exe` aus. Wenn Windows das heruntergeladene ZIP blockiert (Mark of the Web), klicken Sie mit der rechten Maustaste auf das ZIP → **Eigenschaften** → setzen Sie das Häkchen bei **Zulassen** → **OK**, *bevor* Sie entpacken (oder führen Sie `Unblock-File .\ReciPro-*arm64.zip` in PowerShell aus). Details stehen in der mitgelieferten `README-PORTABLE.txt`.
-- **x64-Paket unter Emulation**: Das reguläre MSI-Installationsprogramm und das win-x64 Portable ZIP laufen mit installierter .NET Desktop Runtime (x64) über die integrierte x64-Emulation auch auf ARM64-Windows (bestätigt etwa ab v4.913 mit .NET 10). Aufwendige Berechnungen laufen langsamer als beim nativen Build. (Issue [#47](https://github.com/seto77/ReciPro/issues/47))
+- **x64-Paket unter Emulation**: Das reguläre MSI-Paket und die portable ZIP-Version für win-x64 laufen über die integrierte x64-Emulation auch unter Windows auf ARM64. Für das reguläre MSI-Paket ist die .NET Desktop Runtime für x64 erforderlich. In der portablen ZIP-Version für win-x64 ist sie enthalten (bestätigt etwa ab v4.913 mit .NET 10). Aufwendige Berechnungen laufen langsamer als beim nativen Build. (Issue [#47](https://github.com/seto77/ReciPro/issues/47))
 
 Hinweise zum nativen ARM64-Paket:
 
 - Dynamische Berechnungen verwenden die mitgelieferte NEON-optimierte native Bibliothek; in repräsentativen Validierungsfällen stimmten ihre Ergebnisse innerhalb der erwarteten Gleitkomma-Toleranz mit dem x64-Build überein.
-- 3D-Ansichten (Strukturansicht und verwandte Fenster) können laufen, aber Windows on ARM stellt OpenGL nur über eine Direct3D-12-Übersetzungsschicht (GLOn12 / Mesa) bereit, sodass das 3D-Rendering merklich langsamer ist als auf einem PC mit nativem OpenGL-Treiber – das ist eine Plattformbeschränkung, kein Fehler, und ein nativer ARM64-Build kann daran nichts ändern. Der Transparenzmodus **High quality (Per-Pixel Linked List)** in der Strukturansicht ist auf diesem Treiber-Stack besonders langsam; der Standardmodus **Approximate** wird empfohlen. Falls 3D-Ansichten nicht starten, installieren Sie das "OpenCL, OpenGL, and Vulkan Compatibility Pack" aus dem Microsoft Store.
+- 3D-Ansichten (Strukturansicht und verwandte Fenster) können laufen, aber Windows on ARM stellt OpenGL nur über eine Direct3D-12-Übersetzungsschicht (GLOn12 / Mesa) bereit, sodass das 3D-Rendering merklich langsamer ist als auf einem PC mit nativem OpenGL-Treiber – das ist eine Plattformbeschränkung, kein Fehler, und ein nativer ARM64-Build kann daran nichts ändern. In der Strukturansicht ist unter **Transparenzmodus** die Option **High quality (per-pixel linked list, OpenGL 4.3+)** mit diesen Treibern besonders langsam. Empfohlen wird die Standardeinstellung **Approximate (Z depth sorting, OpenGL 4.1+)**. Falls 3D-Ansichten nicht starten, installieren Sie das "OpenCL, OpenGL, and Vulkan Compatibility Pack" aus dem Microsoft Store.
 - Das ARM64-Paket läuft **nicht** unter macOS + Wine (siehe die vorherige Frage). Verwenden Sie auf einem Mac das win-x64 Portable ZIP.
 
 ### Wie soll ich ReciPro zitieren?

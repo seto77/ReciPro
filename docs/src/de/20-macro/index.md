@@ -17,12 +17,12 @@ Im obigen Screenshot ist **Beispiele anzeigen** aktiviert, sodass die integriert
 | Kurzbefehl | Aktion |
 |----------|--------|
 | <kbd>F1</kbd> | Diese Seite des Online-Handbuchs öffnen |
-| <kbd>CTRL</kbd>+<kbd>S</kbd> | Den Editortext zurück in den ausgewählten Eintrag der Makroliste speichern |
+| <kbd>CTRL</kbd>+<kbd>S</kbd> | Den Editortext im ausgewählten Listeneintrag speichern, sofern der Name im Namensfeld mit dem des Eintrags übereinstimmt |
 | <kbd>F10</kbd> | Einen Schritt weiter (während der schrittweisen Ausführung) |
 | Doppelklick auf eine Zeile in der Funktionshilfe-Liste | Die Signatur dieser Funktion an der Einfügemarke einfügen |
 | Eine `.mcr`-Datei auf das Fenster ziehen | In den Editor laden und zur Makroliste hinzufügen (der Dateiname wird zum Makronamen) |
 
-**Run**, **Step** und **Stop** sind Schaltflächen (kein Tastaturkürzel).
+Für die Schaltflächen **Run macro**, **Step by step** und **Stop** gibt es keine Tastenkürzel. Nach dem Start mit **Step by step** führen Sie mit **Next step (F10)** oder <kbd>F10</kbd> jeweils den nächsten Schritt aus.
 
 → Siehe **[21. Tastatur- & Maus-Kurzbefehle](../21-shortcuts.md)** für alle Fenster auf einen Blick.
 
@@ -44,13 +44,13 @@ Der Makro-Editor besteht aus den folgenden Bereichen:
 
 | Bereich | Zweck |
 |------|---------|
-| **Makroliste** (links) | Gespeicherte Makros. `Add` fügt ein neues Makro hinzu, `Replace` überschreibt das ausgewählte, `Delete` entfernt es. Up/Down ändern die Reihenfolge. |
+| **Makroliste** (links) | Gespeicherte Makros. `Add` fügt ein neues Makro hinzu, `Replace` überschreibt das ausgewählte, `Delete` entfernt es. Mit den Schaltflächen ↑ und ↓ ändern Sie die Reihenfolge. |
 | **Namensfeld** (oben) | Bezeichner des gerade bearbeiteten Makros. |
-| **Menü File** | **Load file** liest eine `.mcr`-Datei (UTF-8) und fügt sie der Liste hinzu; **Save file** schreibt den Editortext in eine `.mcr`-Datei. |
+| Menü **File** | **Load file...** liest eine `.mcr`-Datei (UTF-8) und fügt sie der Liste hinzu. **Save file...** schreibt den Text aus dem Editor in eine `.mcr`-Datei. |
 | **Codebereich** (rechts) | Python-Code-Editor mit Zeilennummern-Leiste, automatischer Einrückung und Syntax-Hilfe-Popup. |
 | **Tabelle der integrierten Funktionen** (unten) | Liste der von ReciPro bereitgestellten integrierten Funktionen/Eigenschaften, jeweils mit einer Hilfe-Beschreibung. Eine Referenz beim Schreiben von Code. |
 | **Statusleiste** (ganz unten) | Zeigt die aktuelle Position der Einfügemarke als `Line N, Col M` an. |
-| **Debug-Panel** (während der Step-Ausführung sichtbar) | Listet die lokalen Variablen in der aktuellen Zeile auf. |
+| **Debug-Panel** (während der schrittweisen Ausführung sichtbar) | Listet die lokalen Variablen in der aktuellen Zeile auf. |
 
 Die Titelleiste zeigt **`Macro*`** (mit Sternchen), solange es ungespeicherte Änderungen gibt, und kehrt nach Add / Replace / <kbd>CTRL</kbd>+<kbd>S</kbd> zu **`Macro`** zurück.
 
@@ -74,12 +74,12 @@ Wenn Sie **Beispiele anzeigen** (oben links) aktivieren, wird Ihre Makroliste vo
 
 | Kurzbefehl | Aktion |
 |----------|--------|
-| <kbd>CTRL</kbd>+<kbd>S</kbd> | Den aktuellen Code in den ausgewählten Makro-Eintrag speichern (an Ort und Stelle) |
-| <kbd>F10</kbd> | Zur nächsten Zeile springen (während der Step-Ausführung) |
+| <kbd>CTRL</kbd>+<kbd>S</kbd> | Den ausgewählten Eintrag mit dem aktuellen Code überschreiben, sofern der Name im Namensfeld mit dem des ausgewählten Makros übereinstimmt |
+| <kbd>F10</kbd> | Zur nächsten Zeile springen (während der schrittweisen Ausführung) |
 | <kbd>ENTER</kbd> | Neue Zeile mit automatischer Einrückung einfügen |
 | <kbd>TAB</kbd> / <kbd>SHIFT</kbd>+<kbd>TAB</kbd> | Einrücken / Ausrücken |
 | <kbd>BACKSPACE</kbd> | Eine Einrückungsebene löschen, wenn innerhalb der führenden Leerzeichen |
-| <kbd>CTRL</kbd>+<kbd>↑</kbd> / <kbd>CTRL</kbd>+<kbd>↓</kbd> | Entfällt — verwenden Sie die Up/Down-Schaltflächen, um Makros umzuordnen |
+| <kbd>CTRL</kbd>+<kbd>↑</kbd> / <kbd>CTRL</kbd>+<kbd>↓</kbd> | Entfällt — verwenden Sie die Schaltflächen ↑ und ↓, um Makros umzuordnen |
 
 ---
 
@@ -107,15 +107,18 @@ Diese Makro-Umgebung ist **IronPython 3.4**. Nicht alle Python-Funktionen sind h
 - Kontrollfluss: `if`/`elif`/`else`, `for`, `while`, `def`, `class`, `return`, `try`/`except`/`finally`, `pass`, `break`, `continue`, `lambda`
 - Literale: `True`, `False`, `None`
 - Integrierte Funktionen: `len`, `range`, `abs`, `min`, `max`, `sum`, `sorted`, `enumerate`, `zip`, `int`, `float`, `str`, `list`, `dict`, `tuple`, `type`, `isinstance`
-- Module der Standardbibliothek, die reines Python sind: `random`, `datetime`, `time`, `re`, `json`, `itertools`, `functools`, `collections`
+- `math` ist bereits importiert. Welche weiteren Module der Standardbibliothek verfügbar sind, hängt von der Ausführungsumgebung ab.
 
 Diese Grundlagen sind im Autovervollständigungs-Popup vorab registriert, sodass Sie sie durch Eingabe der ersten Buchstaben entdecken können.
 
-### NICHT verwendbar
+### Ausgabe und Dateien
 
-- **`print()`** : es gibt kein Konsolenfenster; die Ausgabe verschwindet. Verwenden Sie **Step by step** und sehen Sie sich das Debug-Panel an, um Werte zu prüfen. (Ausnahme: Wird das Makro von außen ausgeführt — über die Kommandozeile `/o` oder die [Named Pipe](3-external-control.md) —, wird die Ausgabe von `print()` *doch* erfasst und zurückgegeben.)
-- **`input()`** : kein stdin.
-- **Datei-E/A** (`open`, `with open`) : nicht für Makros vorgesehen. Verwenden Sie stattdessen die `ReciPro.File.*`-Hilfsfunktionen.
+- **`print()`** – Der Makro-Editor zeigt die Ausgabe nicht an. Prüfen Sie Werte mit **Step by step** im Debug-Panel. Bei externer Ausführung lässt sich die Ausgabe mit der Befehlszeilenoption `/o`, über die [Named Pipe](3-external-control.md) oder durch einen [KI-Assistenten](4-ai-mcp.md#own-macros) erfassen.
+- **Dateien** – Verwenden Sie `ReciPro.File.*` zum Lesen und Schreiben von Kristallen und Text. Wenn Sie die Python-Funktion `open()` verwenden, schließen Sie die Datei mit einem `with open(...)`-Block automatisch.
+
+### Nicht verfügbar
+
+- **`input()`** – Es gibt keine Standardeingabe.
 - **C-Erweiterungspakete**: `numpy`, `scipy`, `pandas`, `matplotlib` — nicht mit IronPython kompatibel.
 
 ---
@@ -164,4 +167,4 @@ Der Editor wählt automatisch die im Traceback gemeldete Zeile aus (den innerste
 - [20.1. Integrierte Funktionen](1-built-in-functions.md)
 - [20.2. Beispiele](2-examples.md)
 - [20.3. Externe Steuerung (Kommandozeile & Named Pipe)](3-external-control.md)
-- [20.4. Berechnungen aus KI-Assistenten (MCP)](4-ai-mcp.md)
+- [20.4. ReciPro mit KI-Assistenten nutzen (MCP)](4-ai-mcp.md)

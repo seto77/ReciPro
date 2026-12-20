@@ -49,7 +49,7 @@ $$I_{\mathrm{CBED}}(\mathbf Q)=
 \sum_{\mathbf K\in\mathrm{aperture}}
 \left|\psi_{\mathbf K}(\mathbf Q,t)\right|^2$$
 
-Per le modalità di tipo LACBED in cui la coerenza di fase su una regione più ampia è rilevante, occorre sommare prima le ampiezze e calcolare l'intensità in seguito.
+Quando le onde diffratte sovrapposte interferiscono coerentemente, occorre sommarne le ampiezze prima di calcolare il quadrato del modulo. In modalità LACBED ReciPro restituisce solo il disco trasmesso (000) ed esclude i contributi dei dischi vicini che vi si sovrappongono.
 
 ---
 
@@ -76,4 +76,4 @@ La CBED è quindi il modo più diretto per osservare il risultato delle onde di 
 
 - [Calcolo dinamico (nucleo comune)](calculation.md)
 - [Appendice A3. Diffrazione dinamica con il metodo delle onde di Bloch](index.md)
-- [7.4. Simulazione CBED](../../7-diffraction-simulator/3-cbed-simulation.md)
+- [7.3. Simulazione CBED](../../7-diffraction-simulator/3-cbed-simulation.md)

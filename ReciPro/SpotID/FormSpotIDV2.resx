@@ -1245,7 +1245,7 @@ and the fitting range in the box on the right.</value>
   </data>
   <data name="numericBoxNearestNeighbor.ToolTip" xml:space="preserve">
     <value>Minimum separation (px) between detected spots; candidates
-closer than this are rejected to avoid duplicate detections.</value>
+this close or closer are rejected to avoid duplicate detections.</value>
   </data>
   <data name="&gt;&gt;numericBoxNearestNeighbor.Name" xml:space="preserve">
     <value>numericBoxNearestNeighbor</value>

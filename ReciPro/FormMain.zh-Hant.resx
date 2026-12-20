@@ -369,7 +369,7 @@
   </data>
   <data name="indexControlPlane.ToolTip" xml:space="preserve">
     <value>要沿其方向觀看的晶面指數 (h k l)。按一下
-'Plane' 可旋轉晶體，使此晶面的法線
+「晶面」 可旋轉晶體，使此晶面的法線
 朝向您（指向螢幕外）。</value>
   </data>
   <data name="numericBoxStep.ToolTip" xml:space="preserve">
@@ -392,7 +392,7 @@
   </data>
   <data name="indexControlAxis.ToolTip" xml:space="preserve">
     <value>要沿其方向觀看的晶帶軸指數 [u v w]。按一下
-'Axis' 可旋轉晶體，使此方向
+「軸」 可旋轉晶體，使此方向
 朝向您（指向螢幕外）。</value>
   </data>
   <data name="labelCurrentIndex.ToolTip" xml:space="preserve">

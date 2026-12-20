@@ -66,7 +66,7 @@
     <value>Информация об атомах (все координаты в Å)</value>
   </data>
   <data name="label2.Text" xml:space="preserve">
-    <value>Диапазон</value>
+    <value>Диапазон (±)</value>
   </data>
   <data name="label4.Text" xml:space="preserve">
     <value>Задать диапазон</value>
@@ -499,7 +499,7 @@
 на основе плоскостей кристалла следующим образом</value>
   </data>
   <data name="checkBoxUnitCell.ToolTip" xml:space="preserve">
-    <value>Показать рёбра элементарной ячейки, наложенные на 3D-структуру.</value>
+    <value>Показать или скрыть элементарную ячейку: рёбра, грани и субъячейки.</value>
   </data>
   <data name="radioButtonCellPlaneColorAll.ToolTip" xml:space="preserve">
     <value>Задать цвет для всех плоскостей ячейки</value>
@@ -515,27 +515,27 @@
   </data>
   <data name="colorControlCellPlaneA.ToolTip" xml:space="preserve">
     <value>Цвет грани элементарной ячейки, нормальной к
-оси a (используется при выборе «Each plane»).</value>
+оси a (используется при выборе «Каждая плоскость»).</value>
   </data>
   <data name="colorControlCellPlaneA.ToolTip1" xml:space="preserve">
     <value>Цвет грани элементарной ячейки, нормальной к
-оси a (используется при выборе «Each plane»).</value>
+оси a (используется при выборе «Каждая плоскость»).</value>
   </data>
   <data name="colorControlCellPlaneB.ToolTip" xml:space="preserve">
     <value>Цвет грани элементарной ячейки, нормальной к
-оси b (используется при выборе «Each plane»).</value>
+оси b (используется при выборе «Каждая плоскость»).</value>
   </data>
   <data name="colorControlCellPlaneB.ToolTip1" xml:space="preserve">
     <value>Цвет грани элементарной ячейки, нормальной к
-оси b (используется при выборе «Each plane»).</value>
+оси b (используется при выборе «Каждая плоскость»).</value>
   </data>
   <data name="colorControlCellPlaneC.ToolTip" xml:space="preserve">
     <value>Цвет грани элементарной ячейки, нормальной к
-оси c (используется при выборе «Each plane»).</value>
+оси c (используется при выборе «Каждая плоскость»).</value>
   </data>
   <data name="colorControlCellPlaneC.ToolTip1" xml:space="preserve">
     <value>Цвет грани элементарной ячейки, нормальной к
-оси c (используется при выборе «Each plane»).</value>
+оси c (используется при выборе «Каждая плоскость»).</value>
   </data>
   <data name="numericBoxCellPlaneAlpha.ToolTip" xml:space="preserve">
     <value>Непрозрачность плоскостей ячейки (1: непрозрачно, 0: прозрачно)</value>
@@ -557,27 +557,27 @@
   </data>
   <data name="colorControlCellEdgeA.ToolTip" xml:space="preserve">
     <value>Цвет рёбер элементарной ячейки вдоль
-оси a (используется при выборе «Each edge»).</value>
+оси a (используется при выборе «Каждое ребро»).</value>
   </data>
   <data name="colorControlCellEdgeA.ToolTip1" xml:space="preserve">
     <value>Цвет рёбер элементарной ячейки вдоль
-оси a (используется при выборе «Each edge»).</value>
+оси a (используется при выборе «Каждое ребро»).</value>
   </data>
   <data name="colorControlCellEdgeB.ToolTip" xml:space="preserve">
     <value>Цвет рёбер элементарной ячейки вдоль
-оси b (используется при выборе «Each edge»).</value>
+оси b (используется при выборе «Каждое ребро»).</value>
   </data>
   <data name="colorControlCellEdgeB.ToolTip1" xml:space="preserve">
     <value>Цвет рёбер элементарной ячейки вдоль
-оси b (используется при выборе «Each edge»).</value>
+оси b (используется при выборе «Каждое ребро»).</value>
   </data>
   <data name="colorControlCellEdgeC.ToolTip" xml:space="preserve">
     <value>Цвет рёбер элементарной ячейки вдоль
-оси c (используется при выборе «Each edge»).</value>
+оси c (используется при выборе «Каждое ребро»).</value>
   </data>
   <data name="colorControlCellEdgeC.ToolTip1" xml:space="preserve">
     <value>Цвет рёбер элементарной ячейки вдоль
-оси c (используется при выборе «Each edge»).</value>
+оси c (используется при выборе «Каждое ребро»).</value>
   </data>
   <data name="trackBarCellEdgeWidth.ToolTip" xml:space="preserve">
     <value>Толщина линий рёбер элементарной ячейки, в пикселях (1–5).</value>
@@ -792,11 +792,11 @@ Per-Pixel Linked List, требующие более нового OpenGL).</valu
   </data>
   <data name="colorControlLabelColor.ToolTip" xml:space="preserve">
     <value>Фиксированный цвет, применяемый к подписям атомов (используется
-при выборе «Use fixed color»)</value>
+при выборе «Использовать фиксированный цвет»)</value>
   </data>
   <data name="colorControlLabelColor.ToolTip1" xml:space="preserve">
     <value>Фиксированный цвет, применяемый к подписям атомов (используется
-при выборе «Use fixed color»)</value>
+при выборе «Использовать фиксированный цвет»)</value>
   </data>
   <data name="numericBoxAxisLineWidth.ToolTip" xml:space="preserve">
     <value>Толщина линий символов осей симметрии (0.5–10)</value>
@@ -819,17 +819,17 @@ Per-Pixel Linked List, требующие более нового OpenGL).</valu
   <data name="numericBoxSubCellA.ToolTip" xml:space="preserve">
     <value>Число делений элементарной ячейки вдоль
 оси a (целое, 1–10) для сетки подъячеек,
-отображаемой при включённой опции «Show subcell».</value>
+отображаемой при включённой опции «Показать субъячейку».</value>
   </data>
   <data name="numericBoxSubCellB.ToolTip" xml:space="preserve">
     <value>Число делений элементарной ячейки вдоль
 оси b (целое, 1–10) для сетки подъячеек,
-отображаемой при включённой опции «Show subcell».</value>
+отображаемой при включённой опции «Показать субъячейку».</value>
   </data>
   <data name="numericBoxSubCellC.ToolTip" xml:space="preserve">
     <value>Число делений элементарной ячейки вдоль
 оси c (целое, 1–10) для сетки подъячеек,
-отображаемой при включённой опции «Show subcell».</value>
+отображаемой при включённой опции «Показать субъячейку».</value>
   </data>
   <data name="toolStripButtonAtomLabels.ToolTipText" xml:space="preserve">
     <value>Показать/скрыть подписи атомов (символы
@@ -853,7 +853,7 @@ Per-Pixel Linked List, требующие более нового OpenGL).</valu
 (оси вращения, зеркальные плоскости, винтовые оси и т. д.).</value>
   </data>
   <data name="toolStripButtonUnitCell.ToolTipText" xml:space="preserve">
-    <value>Показать/скрыть каркас и грани элементарной ячейки.</value>
+    <value>Показать или скрыть элементарную ячейку: рёбра, грани и субъячейки.</value>
   </data>
   <data name="checkBoxShowSymmetryElements.ToolTip" xml:space="preserve">
     <value>Наложить элементы симметрии кристалла

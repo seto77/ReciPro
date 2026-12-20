@@ -88,10 +88,11 @@ estão em nanômetros (nm), não em Ångströms;
 números de onda estão em 1/nm, não em 2π/nm.</value>
   </data>
   <data name="label9.ToolTip" xml:space="preserve">
-    <value>Legenda das colunas da tabela: Vg/Ug = potencial cristalino
-para espalhamento elástico; V'g/U'g = potencial imaginário
-(de absorção) para espalhamento térmico difuso;
-Φ = amplitude da onda difratada na superfície de saída.</value>
+    <value>Vg/Ug indica o potencial cristalino de espalhamento
+elástico e V'g/U'g, o potencial imaginário de absorção por
+espalhamento térmico difuso. Em SAED, Φ é a amplitude
+complexa na superfície de saída. Em PED, é a raiz quadrada
+da intensidade média sobre as orientações.</value>
   </data>
   <data name="numericBoxEffectiveDigit.ToolTip" xml:space="preserve">
     <value>Número de algarismos significativos (1-16) usados para
@@ -184,19 +185,19 @@ dinâmico, em nanômetros (nm). A amplitude
 difratada Φ depende dessa espessura. Somente leitura.</value>
   </data>
   <data name="textBoxWaveLength.ToolTip" xml:space="preserve">
-    <value>Comprimento de onda relativístico do elétron (=
-1/k_vac), em nanômetros (nm), calculado
-a partir da tensão de aceleração. Somente leitura.</value>
+    <value>Comprimento de onda do feixe incidente em
+nanômetros (nm), com correção relativística para
+elétrons. Somente leitura.</value>
   </data>
   <data name="label1.ToolTip" xml:space="preserve">
-    <value>Comprimento de onda relativístico do elétron (=
-1/k_vac), em nanômetros (nm), calculado
-a partir da tensão de aceleração. Somente leitura.</value>
+    <value>Comprimento de onda do feixe incidente em
+nanômetros (nm), com correção relativística para
+elétrons. Somente leitura.</value>
   </data>
   <data name="label3.ToolTip" xml:space="preserve">
-    <value>Comprimento de onda relativístico do elétron (=
-1/k_vac), em nanômetros (nm), calculado
-a partir da tensão de aceleração. Somente leitura.</value>
+    <value>Comprimento de onda do feixe incidente em
+nanômetros (nm), com correção relativística para
+elétrons. Somente leitura.</value>
   </data>
   <data name="label15.ToolTip" xml:space="preserve">
     <value>Escolha a unidade usada para exibir as colunas

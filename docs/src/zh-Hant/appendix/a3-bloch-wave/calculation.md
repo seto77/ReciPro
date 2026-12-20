@@ -24,11 +24,15 @@ $$\gamma = \frac{m}{m_0} = 1 + \frac{e_0 E}{m_0 c^2}, \qquad \beta = \frac{v}{c}
 
 ## 彈性散射的晶體位能
 
-對位於位置 $\mathbf r_k$ 的各原子 $k$ 求和，得到彈性散射晶體位能的傅立葉係數為
+這裡沿用附錄 A2 的相位慣例。以下各式中，第 $\mathbf g$ 列、第 $\mathbf h$ 欄使用 $\mathbf g-\mathbf h$。程式實作時傳入相反的差 $\mathbf h-\mathbf g$，並在指數中使用正號。以 $o_k$ 表示位於 $\mathbf r_k$ 的原子 $k$ 的佔有率，彈性散射晶體位能的傅立葉係數為
 
-$$U_{\mathbf g}^{C} = \gamma\,\frac{1}{\pi\Omega}\sum_k f_k(\mathbf g)\,\exp\!\left[2\pi i\,\mathbf g\cdot\mathbf r_k\right]T_k(\mathbf g, M_k)$$
+$$U_{\mathbf g}^{C} = \gamma\,\frac{1}{\pi\Omega}\sum_k o_k f_k(\mathbf g)\,\exp\!\left[-2\pi i\,\mathbf g\cdot\mathbf r_k\right]T_k(\mathbf g, M_k)$$
 
-其中**原子散射因子**採用高斯參數化 $(a_i, b_i)$，
+中性原子的**原子散射因子**預設採用 Kirkland 模型。令 $q_K=|\mathbf g|=2s$，各元素的係數為 $a_i,b_i,c_i,d_i$，則
+
+$$f_k(\mathbf g)=\sum_{i=1}^{3}\left[\frac{a_i}{q_K^2+b_i}+c_i\exp(-d_i q_K^2)\right]$$
+
+使用 Kirkland 係數時，$q_K$ 的單位為 Å⁻¹，算出的 $f_k$ 以 Å 為單位。ReciPro 會將長度換算為 nm 進行計算。Peng 的五高斯函數近似式（對離子取有限部分）為
 
 $$f_k(\mathbf g) = \sum_i a_i\exp\!\left[-b_i\,\frac{|\mathbf g|^2}{4}\right]$$
 
@@ -57,7 +61,7 @@ $$\begin{pmatrix} g_x\\ g_y\\ g_z\end{pmatrix} = \begin{pmatrix} a_x^{*} & b_x^{
 
 考慮熱漫散射（TDS）的虛部（吸收）位能為
 
-$$U'_{g,h} = \gamma\,\frac{1}{\pi\Omega}\sum_k f'_k(\mathbf g,\mathbf h)\,\exp\!\left[2\pi i(\mathbf g-\mathbf h)\cdot\mathbf r_k\right]T_k(\mathbf g-\mathbf h, M_k)$$
+$$U'_{g,h} = \gamma\,\frac{1}{\pi\Omega}\sum_k o_k f'_k(\mathbf g,\mathbf h)\,\exp\!\left[-2\pi i(\mathbf g-\mathbf h)\cdot\mathbf r_k\right]T_k(\mathbf g-\mathbf h, M_k)$$
 
 其中**吸收散射因子**是將彈性散射因子 $f_e$ 在 Ewald 球面上摺積的積分：
 
@@ -79,7 +83,7 @@ $$f'_k(\mathbf g,\mathbf h) = \frac{\gamma\,k_{vac}}{2}\oint_{|\mathbf K|=k_{vac
     超過 $s = 6$ Å⁻¹ 的部分佔 $f'(0)$ 的 1.5–4.7 %（80–300 kV、$B = 0.3\text{–}1.0$ Å²、Si/Fe/Au、$|\mathbf g|/2 \le 25$ nm⁻¹；20 kV 時為 1.3–3.7 %）。更換尾部模型只使 $f'$ 改變 $f'(0)$ 的 0.04–0.43 %。在 6 Å⁻¹ 以下以 Temari 取代在 1.5–2.5 Å⁻¹ 處平滑過渡到 Mott–Bethe 尾部的 Peng 擬合，使 $f'$ 改變 $f'(0)$ 的 0.06–0.27 %，對模擬觀測量（CBED、STEM、HRTEM）的影響最多 0.45 %（相對 L2 範數；Si、Au、石英、石墨與 Fe₃O₄；80–300 kV；$B = 0.3\text{–}1.0$ Å²；STEM 與 HRTEM 的厚度為 10 nm 與 20 nm，CBED 為 20–100 nm）。Temari 的表是計算值，未聲稱經過認證的誤差上限（`certification_status = not_certified`）。
 
 !!! note
-    當 $f_e$ 是純 Gaussian 和時，此積分存在雙重 Gaussian 和形式的閉式解，ReciPro 的早期版本曾將其用作吸收散射因子。帶有高 $s$ 尾部的 $f_e$ 不存在閉式解，因此改用數值求積，並已驗證在停用尾部時數值求積能重現閉式解。
+    若 $f_e$ 完全由高斯函數相加而成，此積分有雙重高斯和形式的閉式解。ReciPro 早期版本曾用此解求吸收散射因子。目前的 $f_e$ 含有高 $s$ 尾項，原來的高斯公式不再適用。因此 ReciPro 改用數值積分，並已在純高斯和的情況下以解析解核對結果。
 
 係數 $U^{C}$ 與 $U'$ 是[附錄 A3](index.md)中結構矩陣 $\mathbf A$ 的元素。
 
@@ -117,7 +121,7 @@ $$I_{\mathbf g} = \left|T_{\mathbf g}\right|^2$$
 
 1. 利用晶體取向、加速電壓、波長、相機長度和偵測器幾何來定義入射真空波向量 $\mathbf k_{vac}$ 和偵測器平面。
 2. 套用來自平均內位能 $U_0$ 的折射修正，得到晶體參考波向量 $\mathbf k_0$。
-3. 列舉候選倒易點陣向量 $\mathbf g$，並透過 $Q_g=|\mathbf k_0|^2-|\mathbf k_0+\mathbf g|^2$ 和偏離向量 $S_g$ 等量來評估其與厄瓦爾德球的距離。
+3. 列舉候選倒易點陣向量 $\mathbf g$，並透過 $Q_g=|\mathbf k_0|^2-|\mathbf k_0+\mathbf g|^2$ 和激發誤差 $S_g$ 等量來評估其與厄瓦爾德球的距離。
 4. 使用所選的強度模式計算每個反射的強度。
 5. 將 $\mathbf k_0+\mathbf g$ 的方向投影到偵測器平面上，並將其繪製為繞射斑點。
 
@@ -125,8 +129,8 @@ ReciPro 的 SAED 模式主要提供以下強度模型。
 
 | 模式 | 計算 | 典型用途 |
 |------|-------------|-------------|
-| 僅偏離向量 | 僅根據反射與厄瓦爾德球的接近程度來估計強度。不使用結構因子。 | 快速檢查斑點位置和晶帶軸幾何。 |
-| 運動學 + 偏離向量 | 將 $\lvert F_{\mathbf g}\rvert^2$ 與偏離向量阻尼結合使用。不包含多重散射。 | 薄試樣、弱繞射以及消光規則檢查。 |
+| 僅激發誤差 | 僅根據反射與厄瓦爾德球的接近程度來估計強度。不使用結構因子。 | 快速檢查斑點位置和晶帶軸幾何。 |
+| 運動學 & 激發誤差 | 依激發誤差計算 $\lvert F_{\mathbf g}\rvert^2$ 的衰減。不包含多重散射。 | 薄試樣、弱繞射以及消光規則檢查。 |
 | 動力學理論 | 使用本頁的布洛赫波內核得到 $T_{\mathbf g}(t)$，並令 $I_{\mathbf g}=\lvert T_{\mathbf g}\rvert^2$。 | 厚度依賴性、多重散射以及強電子繞射反射。 |
 
 倒易點陣點的顯示模式，例如實心球截面和高斯斑點，主要控制繪製輪廓。在動力學理論模式中，物理反射強度由布洛赫波值 $|T_{\mathbf g}|^2$ 決定，隨後該強度被賦予所選的顯示輪廓。
@@ -145,7 +149,7 @@ $$|\mathbf k_0|^2 = k_{vac}^2 + U_0, \qquad \mathbf k_0 = \mathbf k_{vac} + x\,\
 
 $$x^2 + 2(\hat{\mathbf n}\cdot\mathbf k_{vac})x - U_0 = 0$$
 
-這個經過折射的 $\mathbf k_0$ 在[概覽頁面](index.md)中評估 $P_g$、$Q_g$、偏離向量以及結構矩陣 $\mathbf A$ 時使用。吸收位能還具有一個 $\mathbf g=\mathbf 0$ 分量 $U'_0$，它對在晶體中傳播的波起到共通的平均衰減作用。
+這個經過折射的 $\mathbf k_0$ 在[概覽頁面](index.md)中評估 $P_g$、$Q_g$、激發誤差以及結構矩陣 $\mathbf A$ 時使用。吸收位能還具有一個 $\mathbf g=\mathbf 0$ 分量 $U'_0$，它對在晶體中傳播的波起到共通的平均衰減作用。
 
 ---
 
@@ -157,7 +161,7 @@ $$R_{\mathbf g}=|\mathbf g|\,Q_{\mathbf g}^{\,2}$$
 
 $R_{\mathbf g}$ 較小的束會被優先納入。這傾向於選取倒易點陣向量較短且同時靠近厄瓦爾德球的束。
 
-排序只作用於有限的候選：即通過厄瓦爾德球接近條件、從原點向外收集的反射，最多約 $8N$ 個。$N$ 個束包含入射束，且列表末尾的等價束會一併選取，因此數目可能超過 $N$。增大 $N$ 會提高候選數目的上限，但不會放寬接近條件，因此比較不同的 $N$ 看不出該條件的影響。用不同的晶胞描述同一晶體（例如將 F 晶胞寫成 P1）會同時改變該條件與搜尋過程，從而可能改變基組。STEM 使用不同的規則，參見 [9.2. STEM 模擬](../../9-hrtem-stem-simulator/2-stem-simulation.md)。
+排序只作用於有限的候選：即通過厄瓦爾德球接近條件、從原點向外收集的反射，最多約 $8N$ 個。$N$ 個束包含入射束，預設會將篩選分界處評分差異在容許範圍內的束一併選入，因此數目可能超過 $N$。增大 $N$ 會提高候選數目的上限，但不會放寬接近條件，因此比較不同的 $N$ 看不出該條件的影響。用不同的晶胞描述同一晶體（例如將 F 晶胞寫成 P1）會同時改變該條件與搜尋過程，從而可能改變基組。STEM 使用不同的規則，參見 [9.2. STEM 模擬](../../9-hrtem-stem-simulator/2-stem-simulation.md)。
 
 在實際計算中，重要的是檢查當布洛赫波的指定數目增加時強度或影像變化了多少。強晶帶軸條件以及具有 HOLZ 線細節的 CBED 花樣可能需要數百條束，而偏離晶帶軸的條件可能用較少的束即可收斂。
 
@@ -182,13 +186,13 @@ $R_{\mathbf g}$ 較小的束會被優先納入。這傾向於選取倒易點陣�
 
 $$\Delta I_N=\frac{|I_N-I_{N-\Delta N}|}{I_N}$$
 
-對於 STEM，請連同偵測器角度設定一起檢查。對於 CBED，請檢視繞射盤內部和 HOLZ 線。對於 EBSD，還應比較 master pattern 中的菊池帶寬度和背景。這將數值收斂與模擬結果中可見的物理特徵聯繫起來。
+對於 STEM，請連同偵測器角度設定一起檢查。對於 CBED，請檢視繞射盤內部和 HOLZ 線。對於 EBSD，還應比較主圖樣中的菊池帶寬度和背景。這將數值收斂與模擬結果中可見的物理特徵聯繫起來。
 
 ---
 
 ## 參見
 
 - [附錄 A3. 布洛赫波法動力學繞射](index.md)
-- [7.2. SAED 模擬](../../7-diffraction-simulator/1-saed-simulation.md)
-- [7.4. CBED 模擬](../../7-diffraction-simulator/3-cbed-simulation.md)
+- [7.1. SAED 模擬](../../7-diffraction-simulator/1-saed-simulation.md)
+- [7.3. CBED 模擬](../../7-diffraction-simulator/3-cbed-simulation.md)
 - [7. 繞射模擬器](../../7-diffraction-simulator/index.md)

@@ -86,11 +86,11 @@ $$1 + e^{-\pi i (h+k+l)} = 0 \quad\Longleftrightarrow\quad h+k+l \ \text{odd}.$$
 
 $$F_{-\mathbf g} = \sum_j f_j\, e^{+2\pi i\,\mathbf g\cdot\mathbf r_j} = \left(\sum_j f_j\, e^{-2\pi i\,\mathbf g\cdot\mathbf r_j}\right)^{*} = F_{\mathbf g}^{*}, \qquad\text{hence}\qquad \lvert F_{hkl}\rvert = \lvert F_{\bar h\bar k\bar l}\rvert \quad\text{(Friedel's law).}$$
 
-그러면 결정이 그렇지 않더라도 회절은 중심대칭으로 보인다. **이상 분산이 이를 깨뜨릴 수 있다.** 구조 인자를 (깔끔하게 켤레화되는) 정상부와 이상부의 합으로 쓰면, ReciPro의 $f = f_0 + f' - i f''$ 규약에서 $F_{\mathbf g} = A_{\mathbf g} - i B_{\mathbf g}$ 그리고 $F_{-\mathbf g} = A_{\mathbf g}^{*} - i B_{\mathbf g}^{*}$ 이고, **바이푸트 차이(Bijvoet difference)** 는
+이때 결정에 반전 중심이 없어도 회절 패턴은 중심대칭을 보인다. **이상 분산은 이 대칭을 깨뜨릴 수 있다.** $f_0+f'$과 $f''$의 기여를 각각 $A_{\mathbf g}$와 $B_{\mathbf g}$로 쓰면 ReciPro의 $f = f_0 + f' - i f''$ 규약에서 $F_{\mathbf g} = A_{\mathbf g} - i B_{\mathbf g}$이고 $F_{-\mathbf g} = A_{\mathbf g}^{*} - i B_{\mathbf g}^{*}$이다. **바이푸트 차이(Bijvoet difference)**는 다음과 같다.
 
 $$\lvert F_{\mathbf g}\rvert^2 - \lvert F_{-\mathbf g}\rvert^2 = -4\,\operatorname{Im}\!\left(A_{\mathbf g}\, B_{\mathbf g}^{*}\right),$$
 
-정상부와 이상부의 위상이 다를 때에만 0이 아니다 — 즉, 화학적으로 구별되는 이상 산란체가 비중심대칭 자리를 차지할 때이다. (이 차이는 중심대칭 구조, 단일 원소, 또는 모든 원자가 동일한 복소 인자를 갖는 어떤 경우에 대해서도 사라진다.) 이것이 비중심대칭 결정의 절대 구조(카이랄성)를 결정할 수 있게 해주며, 흡수단 근처의 X선 에너지를 선택하면 ReciPro가 프리델 쌍에 대해 0이 아닌 `F_inv` 와 서로 다른 $\lvert F\rvert$ 를 보고하는 물리적 이유이다.
+이 차이가 0이 아닐 필요충분조건은 $A_{\mathbf g}$와 $B_{\mathbf g}$가 모두 0이 아니고 두 값의 위상차가 $\pi$의 정수배가 아닌 것이다. 중심대칭 구조이거나 모든 원자 산란 인자가 하나의 공통 복소수의 실수배이면 이 차이는 사라진다. 바이푸트 차이를 이용하면 카이랄하지 않은 결정을 포함해 비중심대칭 결정의 절대 구조를 결정할 수 있다. 흡수단 근처에서 ReciPro가 계산한 프리델 쌍의 $\lvert F\rvert$ 값은 서로 다를 수 있다. `F_inv`가 0이 아니라는 사실만으로는 바이푸트 차이가 있다고 할 수 없다.
 
 ---
 

@@ -26,7 +26,7 @@ Arrastrar sobre la red rota el **cristal**; el estado de rotación se comparte e
 
 El renderizado 3-D utiliza la [navegación de vista OpenGL](21-shortcuts.md) estándar de ReciPro (arrastrar con el botón izquierdo para rotar, arrastrar con el botón derecho / rueda para hacer zoom, <kbd>CTRL</kbd> + doble clic derecho alterna la proyección) y rota únicamente la vista 3-D, no el cristal en sí.
 
-Los atajos <kbd>CTRL</kbd>+<kbd>SHIFT</kbd> de toda la aplicación procedentes de la [ventana principal](0-main-window.md#keyboard-mouse-shortcuts) también funcionan mientras esta ventana tiene el foco.
+Los atajos <kbd>CTRL</kbd>+<kbd>SHIFT</kbd> de la [ventana principal](0-main-window.md#keyboard-mouse-shortcuts) para girar el cristal también funcionan mientras esta ventana tiene el foco.
 
 → Consulte **[21. Atajos de teclado y ratón](21-shortcuts.md)** para ver todas las ventanas de un vistazo.
 
@@ -67,7 +67,7 @@ Seleccione qué se proyecta sobre la red.
 
 | Método | Descripción |
 |--------|-------------|
-| **Equiangular** (Wulff / estereográfica) | Conserva la relación angular entre los elementos proyectados, pero no el ángulo sólido. La emplean los cristalógrafos clásicos al leer ángulos entre ejes o entre planos. |
+| **Equiangular** (Wulff / estereográfica) | Conserva los ángulos locales en las intersecciones de las curvas proyectadas, pero no el ángulo sólido. La emplean los cristalógrafos clásicos al leer ángulos entre ejes o entre planos. |
 | **Equiárea** (Schmidt / de igual área / Lambert) | Conserva el ángulo sólido (el área) de cada región, pero distorsiona los ángulos. Preferida para figuras de polos estadísticas en las que importa la densidad relativa. |
 
 ### Hemisferio
@@ -81,7 +81,7 @@ Superior = el lado $+Z$ (hacia el observador, véase el [Apéndice A1.1](appendi
 - **Factores de estructura en la intensidad**: cuando se selecciona **Planos** o **Pares de Kikuchi**, pondera cada elemento con su factor de estructura (establezca la fuente de onda y la longitud de onda en la [pestaña Onda](#wave)). El peso es $I_{\mathrm{rel}} = |F_{hkl}|^2 / \max|F|^2$ sobre el conjunto mostrado: en el modo **Planos**, el radio del punto se multiplica por $\sqrt{I_{\mathrm{rel}}}$ (es decir, $\propto |F_{hkl}|$); en el modo **Pares de Kikuchi**, la opacidad de la línea es $I_{\mathrm{rel}}$.
 - **Dispersión anómala**: incluye en los factores de estructura los términos de dispersión anómala de rayos X $f'$, $f''$. Solo está habilitada para rayos X y en los modos **Planos** / **Pares de Kikuchi**.
 
-> Para cristales trigonales/hexagonales, la notación de Miller–Bravais (4 índices) puede activarse desde **Opciones ▸ Usar índices de Miller-Bravais (hkil)** en la ventana principal.
+> Para los cristales hexagonales y los trigonales descritos en ejes hexagonales, la notación de Miller–Bravais (4 índices) puede activarse desde **Opciones ▸ Usar índices de Miller-Bravais (hkil)** en la ventana principal.
 
 ---
 
@@ -93,13 +93,13 @@ Establece qué planos cristalinos / ejes se dibujan.
 
 ### Modo Intervalo
 
-Especifique un intervalo de índices \([uvw]\) o \((hkl)\). ReciPro enumera cada índice dentro de los límites y proyecta cada uno de ellos.
+Especifique un intervalo de índices \([uvw]\) o \((hkl)\). ReciPro selecciona los índices irreducibles dentro del intervalo y proyecta los conjuntos de índices cristalográficamente equivalentes.
 
-En el modo **Intervalo**, los límites son $\pm$ los valores introducidos; solo se toman índices irreducibles, agrupados en conjuntos de índices cristalográficamente equivalentes (cada conjunto recibe un color).
+En el modo **Intervalo**, los límites son $\pm$ los valores introducidos. Solo se toman índices irreducibles, agrupados en conjuntos de índices cristalográficamente equivalentes (la asignación de colores depende del ajuste **Rotar color**).
 
 ### Modo Factor de estructura
 
-Solo disponible para **Planos** y **Pares de Kikuchi**. Proyecta los planos con mayor $|F_{hkl}|^2$ para la fuente de onda actual. **Máx.** fija el número de planos que se dibujan (los planos equivalentes se cuentan individualmente; en el modo **Planos** se omite una reflexión paralela a otra más intensa —un orden superior o inferior de ella, p. ej. 222 cuando 111 es más intensa—).
+Solo disponible para **Planos** y **Pares de Kikuchi**. Proyecta los planos con mayor $|F_{hkl}|^2$ para la fuente de onda actual. **Máx.** fija el número deseado de planos. Los planos equivalentes se cuentan por separado, pero se añaden en grupos completos, por lo que el total puede superar ese número. En el modo **Planos** se omite una reflexión paralela a otra más intensa —un orden superior o inferior de ella, p. ej. 222 cuando 111 es más intensa—.
 
 ### Modo Especificado
 
@@ -135,7 +135,7 @@ Se muestran cuando **Vista 3D** está marcado; la esfera 3-D aparece en un panel
 
 #### Contorno
 
-Cómo se dibuja el contorno del estereograma — el círculo delimitador y la malla opcional de círculos máximos de latitud/longitud. Elija **Ecuador** o **Polo**, active **Líneas de 1°** y el relleno **Fondo**, establezca los colores de malla **90° / 10° / 1°** y ajuste la **Anchura de línea** con la barra deslizante.
+El contorno del estereograma comprende el círculo exterior y, si se desea, la malla de latitudes y longitudes. Elija **Ecuador** o **Polo**, active o desactive **Líneas de 1°**, elija el color de **Fondo** y los colores de la malla de **90° / 10° / 1°** y ajuste la **Anchura de línea** con el control deslizante.
 
 #### Etiquetas de índices
 
@@ -152,7 +152,7 @@ Cómo se dibuja el contorno del estereograma — el círculo delimitador y la ma
 
 ![Pestaña Círculo máximo](../assets/cap-es-auto/FormStereonet.tabControl.tabPage2.png)
 
-Dibuje círculos máximos (los círculos menores no están disponibles). Especifíquelos mediante el **Índice del eje de zona** \([uvw]\) (el círculo máximo formado por la zona de ese eje) o mediante **Zona definida por dos planos** (el eje de zona es su producto vectorial). Use **Añadir** / **Quitar** para editar la lista; al desmarcar una entrada se oculta ese círculo. El color y el grosor de línea de los círculos también se pueden configurar. Los círculos siguen el tipo de proyección y el hemisferio elegidos en [Modo](#mode) (Wulff o Schmidt, superior o inferior). <!-- 261105Cl 監査: Schmidt・下半球の大円 (268779a1) -->
+Dibuje círculos máximos (los círculos menores no están disponibles). Especifíquelos mediante el **Índice del eje de zona** \([uvw]\) (el círculo máximo formado por la zona de ese eje) o mediante **Zona definida por dos planos** (el producto vectorial de las dos ternas de índices de Miller da los índices del eje de zona). Use **Añadir** / **Quitar** para editar la lista. Al desmarcar una entrada se oculta ese círculo. El color y el grosor de línea de los círculos también se pueden configurar. Los círculos siguen el tipo de proyección y el hemisferio elegidos en [Modo](#mode) (Wulff o Schmidt, superior o inferior). <!-- 261105Cl 監査: Schmidt・下半球の大円 (268779a1) -->
 
 ### Onda {#wave}
 

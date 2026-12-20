@@ -107,7 +107,7 @@ The grey plate is the sample, the green rectangular slab is the detector, and th
 
 The **BSE distribution** tab shows the Monte-Carlo backscattered-electron distributions. Use **Simulate** to recompute them. Only one Monte Carlo runs at a time: while one is running (started by **Simulate** or by the first step of **Build master pattern**), **Simulate** does not start another, and the status bar asks you to wait or press **Stop**. <!-- 261105Cl 監査: FormEBSD.cs buttonBSE_Click (monteCarloCts) -->
 
-- **Stereonet** : angular distribution (histogram of exit directions) of the backscattered electrons. The centre is the surface-normal direction, and the yellow outline marks the rectangular region subtended by the detector. **Draw axes** overlays the crystal axes, and the colour scale (**Min** / **Max**, **Resolution**, **Color**) is adjustable.
+- **Stereonet** : angular distribution (histogram of exit directions) of the backscattered electrons. The centre is the surface-normal direction, and the yellow outline marks the rectangular region subtended by the detector. **Draw axes** overlays the crystal axes. The colour scale (**Min** / **Max**, **Color**) and the angular width of the histogram bins (**Resolution**) are adjustable.
 - **ΔE (keV)** : energy-loss distribution of the backscattered electrons.
 - **Depth (nm)** : distribution of the source depth of the detected backscattered electrons, as defined by **Source depth (MC)** (default: the last inelastic scattering event) — the same depth definition that weights the master pattern. <!-- 261105Cl コードから起こした修正。別担当がコードと再照合済み (誤りは訂正) (根拠: FormEBSD.cs: BSE 深さ分布で GetMonteCarloSourceDepth を使用) -->
 

@@ -6,9 +6,9 @@ ReciPro associe de nombreuses fonctions à des **combinaisons de touches** et à
 
 ---
 
-## Raccourcis applicables à toute l'application
+## Raccourcis de démarrage, de rotation du cristal et de capture de l'interface
 
-Ils sont installés par la [fenêtre principale](0-main-window.md) mais restent actifs lorsque les fenêtres Visualiseur de structure, Stéréonet, Simulateur de diffraction et Spot ID v1 ont le focus.
+Les raccourcis de rotation du cristal définis par la [fenêtre principale](0-main-window.md) restent actifs lorsque le Visualiseur de structure, le Stéréonet, le Simulateur de diffraction ou Spot ID v1 a le focus.
 
 | Raccourci | Action |
 |----------|--------|
@@ -48,7 +48,7 @@ Certaines fenêtres peuvent désactiver le déplacement ou le zoom (par exemple,
 
 ### Vues de figure de diffraction { #pattern }
 
-Utilisées par la figure du [Simulateur de diffraction](7-diffraction-simulator/index.md), la figure de Kikuchi de l'[EBSD](12-ebsd-simulation.md) et le [Stéréonet](6-stereonet.md) 2-D. La différence essentielle par rapport aux vues 3-D : **le glissement fait tourner le cristal lui-même**, et non seulement la caméra, de sorte que chaque fenêtre liée se met à jour en même temps.
+Utilisées par la figure du [Simulateur de diffraction](7-diffraction-simulator/index.md), la figure de Kikuchi de l'[EBSD](12-ebsd-simulation.md) et le [Stéréonet](6-stereonet.md) 2-D. **Le glissement fait tourner le cristal lui-même** et toutes les fenêtres liées se mettent à jour simultanément. Dans la vue 3D principale du Visualiseur de structure, le glissement avec le bouton gauche modifie aussi l'orientation du cristal.
 
 | Action | Résultat |
 |--------|--------|
@@ -59,7 +59,7 @@ Utilisées par la figure du [Simulateur de diffraction](7-diffraction-simulator/
 | Glisser un cadre avec le bouton droit | Zoomer sur la région sélectionnée |
 | Glisser avec le bouton du milieu | Déplacement |
 
-<!-- 261124Cl 作者の決定: ステレオネットと EBSD の菊池パターンにもホイールズームを付け、右クリックの縮小率を全表示で 1/1.2 に揃えた -->La figure du Simulateur de diffraction, le Stéréonet et la figure de Kikuchi de l'EBSD zooment tous avec la molette de la souris (×2 / ×1/2, recentrée sur le curseur). Il n'y a pas de zoom par les touches <kbd>+</kbd> / <kbd>-</kbd>.
+<!-- 261124Cl 作者の決定: ステレオネットと EBSD の菊池パターンにもホイールズームを付け、右クリックの縮小率を全表示で 1/1.2 に揃えた -->Sur la figure du Simulateur de diffraction, le Stéréonet et la figure de Kikuchi de l'EBSD, la molette permet de zoomer ou de dézoomer en recentrant normalement la vue sur le curseur. Dans le Simulateur de diffraction, le centre reste fixe si **Fixer** est coché. Les touches <kbd>+</kbd> et <kbd>-</kbd> ne permettent pas de zoomer.
 
 ### Vues d'image { #image }
 
@@ -70,14 +70,14 @@ Utilisées par les panneaux de résultat du [HRTEM/STEM](9-hrtem-stem-simulator/
 | Glisser avec le bouton gauche / du milieu | Déplacement |
 | Molette de la souris vers le haut / bas | Zoomer (×2) / dézoomer (×1/2) au niveau du curseur |
 | Glisser un cadre avec le bouton droit | Zoomer sur la région sélectionnée |
-| Clic droit / double-clic droit | Dézoomer (×1/1.2) |
+| Clic droit / double-clic droit | Dézoomer (×1/1.2, le double-clic compte deux fois) |
 
 ---
 
 ## Référence par fenêtre
 
 ### 0. Fenêtre principale
-[Ouvrir la page →](0-main-window.md) · plus les raccourcis applicables à toute l'application ci-dessus.
+[Ouvrir la page →](0-main-window.md) · plus les raccourcis de démarrage, de rotation du cristal et de capture de l'interface indiqués ci-dessus.
 
 | Raccourci | Action |
 |----------|--------|
@@ -110,7 +110,7 @@ Les Informations de symétrie n'ont pas de combinaisons clavier/souris particuli
 | Raccourci | Action |
 |----------|--------|
 | <kbd>CTRL</kbd>+<kbd>SHIFT</kbd>+<kbd>C</kbd> | Copier l'image rendue dans le presse-papiers |
-| Double-clic gauche sur un atome | Afficher les coordonnées, les distances aux plus proches voisins et les angles de liaison |
+| Double-clic gauche sur un atome | Afficher les coordonnées, les distances aux atomes voisins et les angles de liaison |
 | Glisser avec le bouton gauche le gizmo des axes cristallins | Faire tourner le modèle (pas de rotation dans le plan) |
 | Glisser avec le bouton gauche le gizmo de lumière | Modifier la direction de l'éclairage |
 
@@ -165,7 +165,7 @@ Les Informations de symétrie n'ont pas de combinaisons clavier/souris particuli
 | Clic gauche sur une tache | Sélectionner la tache la plus proche |
 | <kbd>CTRL</kbd> + clic droit sur une tache | Supprimer la tache la plus proche |
 | <kbd>CTRL</kbd> + touches fléchées | Déplacer la tache sélectionnée d'un pixel à l'écran |
-| Maintenir <kbd>SHIFT</kbd> et cliquer (gauche) sur trois taches successivement | Mesurer l'angle sur l'image (extrémité → sommet → extrémité) ; <kbd>ESC</kbd> l'efface |
+| <kbd>SHIFT</kbd> + clic gauche sur trois taches successives | Mesurer un angle sur l'image (extrémité → sommet → extrémité). Pour effacer la mesure, faites <kbd>SHIFT</kbd> + clic en dehors des taches ou appuyez sur <kbd>ESC</kbd>. |
 | Double-clic sur l'en-tête de ligne d'une tache | Zoomer sur cette tache (×2) |
 
 ### 12. Simulation EBSD
@@ -181,7 +181,7 @@ Les Informations de symétrie n'ont pas de combinaisons clavier/souris particuli
 
 | Raccourci | Action |
 |----------|--------|
-| <kbd>CTRL</kbd>+<kbd>S</kbd> | Enregistrer le texte de l'éditeur dans l'entrée de la liste des macros sélectionnée |
+| <kbd>CTRL</kbd>+<kbd>S</kbd> | Si le nom saisi correspond à celui de la macro sélectionnée, enregistrer le texte de l'éditeur dans cette entrée de la liste |
 | <kbd>F10</kbd> | Avancer d'un pas (pendant l'exécution pas à pas) |
 | Double-clic sur une ligne de la liste d'aide des fonctions | Insérer la signature de cette fonction au niveau du curseur |
 | Déposer un fichier `.mcr` sur la fenêtre | Le charger dans l'éditeur et l'ajouter à la liste des macros (le nom du fichier devient le nom de la macro) |

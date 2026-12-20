@@ -22,11 +22,13 @@ Le stéréonet lui-même est une projection 2-D ; une sphère 3-D facultative pe
 | Glisser-milieu | Déplacer |
 | Déplacer la souris (sans bouton) | Lire les (hkl)/[uvw] sous le curseur — utile pour indexer une tache mesurée (aussi dans l'hémisphère inférieur) <!-- 261105Cl 監査: 下半球の読み取り (268779a1) --> |
 
-Le glissement sur le net fait tourner le **cristal** ; l'état de rotation est partagé entre toutes les fenêtres.
+Le menu **Aide raccourcis clavier** de la fenêtre répertorie aussi ces combinaisons.
+
+Un glissement sur le stéréonet fait tourner le **cristal**. La nouvelle orientation s'applique à toutes les fenêtres.
 
 Le rendu 3-D utilise la [navigation de vue OpenGL](21-shortcuts.md) standard de ReciPro (glisser-gauche pour tourner, glisser-droit / molette pour zoomer, <kbd>CTRL</kbd> + double-clic droit bascule la projection) et ne fait tourner que la vue 3-D, pas le cristal lui-même.
 
-Les raccourcis <kbd>CTRL</kbd>+<kbd>SHIFT</kbd> valables dans toute l'application, issus de la [fenêtre principale](0-main-window.md#keyboard-mouse-shortcuts), fonctionnent également lorsque cette fenêtre a le focus.
+Les raccourcis <kbd>CTRL</kbd>+<kbd>SHIFT</kbd> de rotation du cristal, issus de la [fenêtre principale](0-main-window.md#keyboard-mouse-shortcuts), fonctionnent également lorsque cette fenêtre a le focus.
 
 → Voir **[21. Raccourcis clavier et souris](21-shortcuts.md)** pour un aperçu de chaque fenêtre.
 
@@ -67,7 +69,7 @@ Sélectionnez ce qui doit être projeté sur le net.
 
 | Méthode | Description |
 |--------|-------------|
-| **Équiangle** (Wulff / stéréographique) | Conserve la relation angulaire entre les éléments projetés, mais pas l'angle solide. Utilisée par les cristallographes classiques pour lire les angles entre axes ou entre plans. |
+| **Équiangle** (Wulff / stéréographique) | Conserve les angles locaux aux intersections des courbes projetées, mais pas l'angle solide. Utilisée par les cristallographes classiques pour lire les angles entre axes ou entre plans. |
 | **Équiaire** (Schmidt / à aires égales / Lambert) | Conserve l'angle solide (l'aire) de chaque région, mais déforme les angles. Préférée pour les figures de pôles statistiques où la densité relative importe. |
 
 ### Hémisphère
@@ -81,7 +83,7 @@ Supérieure = le côté $+Z$ (vers l'observateur, voir l'[Annexe A1.1](appendix/
 - **Facteurs de structure sur l’intensité** : lorsque **Plans** ou **Paires de Kikuchi** est sélectionné, pondérer chaque élément par son facteur de structure (définir la source d'onde et la longueur d'onde dans l'[onglet Onde](#wave)). Le poids est $I_{\mathrm{rel}} = |F_{hkl}|^2 / \max|F|^2$ sur l'ensemble affiché : en mode **Plans**, le rayon des points est multiplié par $\sqrt{I_{\mathrm{rel}}}$ (c.-à-d. $\propto |F_{hkl}|$) ; en mode **Paires de Kikuchi**, l'opacité des lignes vaut $I_{\mathrm{rel}}$.
 - **Dispersion anomale** : inclure les termes de dispersion anomale des rayons X $f'$, $f''$ dans les facteurs de structure. Disponible uniquement pour les rayons X et en mode **Plans** / **Paires de Kikuchi**.
 
-> Pour les cristaux trigonaux/hexagonaux, la notation Miller–Bravais (4 indices) peut être activée via **Options ▸ Utiliser l'indice de Miller-Bravais (hkil)** dans la fenêtre principale.
+> Pour les cristaux hexagonaux et les cristaux trigonaux décrits en axes hexagonaux, la notation Miller–Bravais (4 indices) peut être activée via **Options ▸ Utiliser l'indice de Miller-Bravais (hkil)** dans la fenêtre principale.
 
 ---
 
@@ -93,13 +95,13 @@ Définit quels plans cristallins / axes sont tracés.
 
 ### Mode plage
 
-Spécifiez une plage d'indices \([uvw]\) ou \((hkl)\). ReciPro énumère chaque indice à l'intérieur des limites et projette chacun d'eux.
+Spécifiez une plage d'indices \([uvw]\) ou \((hkl)\). ReciPro sélectionne les indices irréductibles dans ces limites et projette tous leurs équivalents cristallographiques.
 
-En mode **Plage**, les limites sont $\pm$ les valeurs saisies ; seuls les indices irréductibles sont retenus, regroupés en ensembles d'indices cristallographiquement équivalents (chaque ensemble reçoit une couleur).
+En mode **Plage**, les limites sont $\pm$ les valeurs saisies ; seuls les indices irréductibles sont retenus, regroupés en ensembles d'indices cristallographiquement équivalents (l'attribution des couleurs dépend du réglage **Rotation des couleurs**).
 
 ### Mode facteur de structure
 
-Disponible uniquement pour **Plans** et **Paires de Kikuchi**. Projette les plans ayant les plus grands $|F_{hkl}|^2$ pour la source d'onde actuelle. **Max.** fixe le nombre de plans à tracer (les plans équivalents sont comptés individuellement ; en mode **Plans**, une réflexion parallèle à une réflexion plus forte — un ordre supérieur ou inférieur de celle-ci, p. ex. 222 lorsque 111 est plus forte — est ignorée).
+Disponible uniquement pour **Plans** et **Paires de Kikuchi**. Projette les plans ayant les plus grands $|F_{hkl}|^2$ pour la source d'onde actuelle. **Max.** fixe le nombre de plans visé. Les plans équivalents sont comptés individuellement mais ajoutés par groupes entiers. Le total peut donc dépasser le nombre demandé. En mode **Plans**, une réflexion parallèle à une réflexion plus forte — un ordre supérieur ou inférieur de celle-ci, p. ex. 222 lorsque 111 est plus forte — est ignorée.
 
 ### Mode spécifié
 
@@ -135,7 +137,7 @@ Affichées lorsque **Vue 3D** est coché ; la sphère 3-D apparaît dans un pann
 
 #### Contour
 
-Manière dont le contour du stéréonet est tracé — le cercle de délimitation et la grille facultative latitude/longitude en grands cercles. Choisissez **Équateur** ou **Pôle**, activez **Lignes à 1°** et le remplissage **Fond**, définissez les couleurs de grille **90° / 10° / 1°** et ajustez la **Largeur de ligne** avec le curseur.
+Le contour du stéréonet comprend un cercle extérieur et, si vous le souhaitez, une grille de latitude et de longitude. Choisissez **Équateur** ou **Pôle**, activez ou désactivez **Lignes à 1°**, choisissez la couleur du **Fond** et celles de la grille **90° / 10° / 1°**, puis réglez la **Largeur de ligne** avec le curseur.
 
 #### Étiquettes d'indices
 
@@ -152,7 +154,7 @@ Manière dont le contour du stéréonet est tracé — le cercle de délimitatio
 
 ![Onglet Grand cercle](../assets/cap-fr-auto/FormStereonet.tabControl.tabPage2.png)
 
-Tracez des grands cercles (les petits cercles ne sont pas pris en charge). Spécifiez-les soit par **Indice d'axe de zone** \([uvw]\) (le grand cercle formé par la zone de cet axe), soit par **Zone définie par deux plans** (l'axe de zone est leur produit vectoriel). Utilisez **Ajouter** / **Supprimer** pour modifier la liste ; décocher une entrée masque ce cercle. La couleur et l'épaisseur des traits des cercles sont également configurables. Les cercles suivent la méthode de projection et l'hémisphère choisis dans [Mode](#mode) (Wulff ou Schmidt, supérieur ou inférieur). <!-- 261105Cl 監査: Schmidt・下半球の大円 (268779a1) -->
+Tracez des grands cercles (les petits cercles ne sont pas pris en charge). Spécifiez-les soit par **Indice d'axe de zone** \([uvw]\) (le grand cercle formé par la zone de cet axe), soit par **Zone définie par deux plans** (le produit vectoriel des deux triplets d'indices de Miller donne les indices de l'axe de zone). Utilisez **Ajouter** / **Supprimer** pour modifier la liste ; décocher une entrée masque ce cercle. La couleur et l'épaisseur des traits des cercles sont également configurables. Les cercles suivent la méthode de projection et l'hémisphère choisis dans [Mode](#mode) (Wulff ou Schmidt, supérieur ou inférieur). <!-- 261105Cl 監査: Schmidt・下半球の大円 (268779a1) -->
 
 ### Onde {#wave}
 

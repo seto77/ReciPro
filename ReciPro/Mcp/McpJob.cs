@@ -234,6 +234,7 @@ internal sealed partial class McpJob
             return job;
         }
         catch (McpToolException) { throw; }
+        catch (Exception e) when (e is IOException and not (FileNotFoundException or DirectoryNotFoundException) or UnauthorizedAccessException) { throw JobWorker.Busy(); } // 261220Cl 追加 (codex2 a48 #7-A): ほかのソフト (ウイルス対策など) がファイルを開いている。壊れた記録とは分け、動いているジョブの数にも入れる
         catch (Exception) { throw Broken(); }
     }
 

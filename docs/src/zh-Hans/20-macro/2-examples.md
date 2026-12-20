@@ -10,7 +10,7 @@ ReciPro 宏的实用示例。开头几个是面向初学者的入门介绍；后
 
 ### A. 基本循环
 
-熟悉编辑器最简单的方式。用 **Step by step** 运行下面的代码，并在调试面板中观察 `i` 和 `sq` 的变化 —— 这就是 ReciPro 中“输出”值的方式（`print()` 不起作用）。
+熟悉编辑器最简单的方式。用 **Step by step** 运行下面的代码，并在调试面板中观察 `i` 和 `sq` 的变化 —— 这就是 ReciPro 中“输出”值的方式（宏编辑器不显示 `print()` 的输出）。
 
 ```python
 # Loop 10 times and compute the squares.
@@ -45,6 +45,8 @@ ReciPro.Dir.ProjectAlongAxis(0, 0, 1)
 
 ### E. 遍历前几个晶体
 
+此示例要求晶体列表中至少有五个条目。
+
 ```python
 # Collect the names of the first 5 crystals in the list.
 names = []
@@ -71,6 +73,8 @@ ReciPro.Dir.ProjectAlongAxis(0, 0, 1)
 ## 批处理示例
 
 ### 1. 为所有晶体保存衍射图样
+
+本例采用运动学衍射。`SkipRendering` 仅在动力学衍射模式下才会跳过斑点绘制。
 
 ```python
 folder = ReciPro.File.GetDirectoryPath()
@@ -146,7 +150,7 @@ ReciPro.File.SaveText(info, "spot_info.csv")
 
 ## 提示
 
-- **查看变量值**：`print()` 在此环境中不起作用（没有控制台）。请使用 **Step by step** 执行方式，并观察调试面板，它会在每一行列出局部变量。
+- **查看变量值**：宏编辑器不显示 `print()` 的输出。从外部运行宏时可捕获该输出。在编辑器中，请用 **Step by step** 逐行执行，在调试面板中查看每一行的局部变量。
 - **`math` 已预先导入**：`math.sqrt(x)`、`math.sin(x)`、`math.pi`、`math.radians(deg)` 无需 `import math` 即可使用。
 - **批处理加速**：`ReciPro.DifSim.SkipRendering = True` 仅在**动力学**模式下跳过衍射斑点的绘制（计算本身照常进行，因此适合批量调用 `SpotInfo()`；保存的图像中将没有斑点）。之后请将其重置为 `False`。在运动学/仅激发误差模式下无效。
 - **等待渲染**：当需要让 GUI 跟上时，调用 `ReciPro.Sleep(ms)` 来暂停执行。

@@ -40,7 +40,7 @@ Esta ventana no tiene combinaciones con teclas modificadoras; se maneja mediante
 
 ![Tabla de la base de datos de cristales](../assets/cap-es-auto/FormCrystalDatabase.crystalDatabaseControl.png)
 
-Muestra los cristales que coinciden con los criterios de búsqueda. Seleccione un cristal para transferirlo a la Información del cristal de la ventana principal. Pulse **Añadir** o **Reemplazar** para añadirlo a la Lista de cristales.
+Muestra los cristales que cumplen los criterios de búsqueda. Seleccione uno para ver sus datos en **Información del cristal** de la ventana principal. Pulse **↑ Añadir ↑** para agregarlo al final de la **Lista de cristales** o **↑ Reemplazar ↑** para sobrescribir la entrada seleccionada.
 
 ---
 

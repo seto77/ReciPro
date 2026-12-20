@@ -121,7 +121,7 @@ The last lines of the read-only diagnostics box under the curve (scroll for the 
 The first lines of the diagnostics box report the state of the basis.
 
 ```text
-basis 347 (184 + 163)   s ≤ 6.20 Å⁻¹   expanded-basis 6.7e-3
+basis 347 (184 + 163)   s ≤ 6.20 Å⁻¹   expanded-basis 6.7e-003
 ⚠ fit eligibility NOT evaluated (v1 does not certify quantitative occupancy fits)
 ⚠ Experimental: cross-checked against a multislice code only (beta-AlCo [001], 250 keV)
 ```

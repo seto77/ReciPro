@@ -63,7 +63,7 @@ $U_g$ et $U'_g$ peuvent être affichés en même temps (un volet est ajouté pou
 
 ![Ondes](../../assets/cap-fr-auto/FormImageSimulator.splitContainer1.groupBoxSimulation.panelModeOptions.panelImageProperties.groupBoxDiffractedWaves.png)
 
-- Nombre maximal d'ondes de Bloch (coefficients de Fourier) inclus dans la synthèse de Fourier du potentiel (80 par défaut). Des valeurs plus grandes incluent des fréquences spatiales plus élevées et reproduisent des détails plus fins du potentiel.
+- Nombre demandé de faisceaux diffractés dont les coefficients de Fourier du potentiel entrent dans la synthèse (80 par défaut). Des valeurs plus grandes incluent des fréquences spatiales plus élevées et reproduisent des détails plus fins du potentiel.
 
 ---
 

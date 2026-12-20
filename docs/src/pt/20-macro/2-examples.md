@@ -10,7 +10,7 @@ Exemplos práticos para macros do ReciPro. Os primeiros são introduções acess
 
 ### A. Laço básico
 
-A maneira mais fácil de conhecer o editor. Execute isto com **Step by step** e observe `i` e `sq` mudarem no painel de depuração — esta é a forma do ReciPro de "imprimir" valores (`print()` não funciona).
+Para conhecer o editor, execute o exemplo com **Step by step** e acompanhe os valores de `i` e `sq` no painel de depuração. O editor de macros não exibe a saída de `print()`.
 
 ```python
 # Loop 10 times and compute the squares.
@@ -45,6 +45,8 @@ ReciPro.Dir.ProjectAlongAxis(0, 0, 1)
 
 ### E. Iterar pelos primeiros cristais
 
+Este exemplo requer pelo menos cinco entradas na lista de cristais.
+
 ```python
 # Collect the names of the first 5 crystals in the list.
 names = []
@@ -71,6 +73,8 @@ ReciPro.Dir.ProjectAlongAxis(0, 0, 1)
 ## Exemplos em lote
 
 ### 1. Salvar padrões de difração de todos os cristais
+
+Este exemplo usa difração cinemática. `SkipRendering` só suprime o desenho dos pontos no modo de difração dinâmica.
 
 ```python
 folder = ReciPro.File.GetDirectoryPath()
@@ -146,7 +150,7 @@ ReciPro.File.SaveText(info, "spot_info.csv")
 
 ## Dicas
 
-- **Inspecionar valores**: `print()` não funciona neste ambiente (sem console). Use a execução **Step by step** e observe o painel de depuração, que lista as variáveis locais em cada linha.
+- **Para inspecionar valores**, use **Step by step** e acompanhe o painel de depuração, que lista as variáveis locais a cada linha. O editor de macros não exibe a saída de `print()`, mas é possível capturá-la na execução externa.
 - **`math` é pré-importado**: `math.sqrt(x)`, `math.sin(x)`, `math.pi`, `math.radians(deg)` estão disponíveis sem `import math`.
 - **Aceleração em lote**: `ReciPro.DifSim.SkipRendering = True` omite o desenho dos spots apenas no modo **dinâmico** (o cálculo em si continua sendo executado, o que o torna adequado para lotes de `SpotInfo()`; as imagens salvas não terão spots). Redefina-o para `False` em seguida. Não tem efeito no modo cinemático/de erro de excitação.
 - **Aguardar a renderização**: chame `ReciPro.Sleep(ms)` para pausar a execução quando for necessário que a GUI acompanhe.

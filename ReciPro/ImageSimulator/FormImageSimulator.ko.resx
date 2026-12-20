@@ -970,7 +970,7 @@ Step 및 Num과 조합하여 아래의
     <value>마우스 오른쪽 버튼으로 사각형 드래그 : 선택한 영역으로 확대</value>
   </data>
   <data name="shortcutHint05ToolStripMenuItem.Text" xml:space="preserve">
-    <value>마우스 오른쪽 클릭 / 오른쪽 더블 클릭 : 축소 (×1/1.2)</value>
+    <value>마우스 오른쪽 클릭 / 오른쪽 더블 클릭 : 축소 (×1/1.2, 더블 클릭은 2회분)</value>
   </data>
   <data name="shortcutHint06ToolStripMenuItem.Text" xml:space="preserve">
     <value>Ctrl + 마우스 오른쪽 버튼으로 사각형 드래그 : 직사각형 영역 선택</value>

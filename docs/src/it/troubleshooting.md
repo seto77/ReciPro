@@ -70,7 +70,7 @@ Finché OpenGL è disattivato, i pulsanti **Visualizzatore struttura** e **Geome
 
 Questi requisiti si applicano alle build .NET 11 di questo codice sorgente. Per le versioni pubblicate, seguire i requisiti del runtime indicati per quella versione.
 
-**Causa**: il .NET Desktop Runtime richiesto non è installato. Le versioni attuali richiedono il **.NET Desktop Runtime 11.0** (build più vecchie: v4.895–v4.91x richiedevano la 9.0; vedere la issue [#43](https://github.com/seto77/ReciPro/issues/43)).
+**Causa**: il .NET Desktop Runtime richiesto non è installato. Le attuali distribuzioni MSI standard richiedono il **.NET Desktop Runtime 11.0** (build più vecchie: v4.895–v4.91x richiedevano la 9.0; vedere la issue [#43](https://github.com/seto77/ReciPro/issues/43)).
 
 **Soluzione**: scaricarlo e installarlo da <https://dotnet.microsoft.com/download/dotnet/11.0> (scegliere il **Desktop Runtime**, x64 per la maggior parte dei PC).
 
@@ -92,7 +92,7 @@ Questi requisiti si applicano alle build .NET 11 di questo codice sorgente. Per 
 
 ### Sintomo: pulsanti o pannelli sono tagliati / nascosti, oppure il layout appare rovinato
 
-Ad esempio, il pulsante **Peak Identification** in Spot ID v2 è nascosto, oppure la pagina Informazioni e altri form sono disallineati nelle versioni recenti. (Issue [#56](https://github.com/seto77/ReciPro/issues/56), [#59](https://github.com/seto77/ReciPro/issues/59))
+Ad esempio, il pulsante **Identifica spot** in Spot ID v2 è nascosto, oppure la pagina Informazioni e altre finestre sono disallineati nelle versioni recenti. (Issue [#56](https://github.com/seto77/ReciPro/issues/56), [#59](https://github.com/seto77/ReciPro/issues/59))
 
 **Causa**: una regressione di scalatura DPI / font dell'interfaccia introdotta in alcune build recenti.
 
@@ -112,8 +112,8 @@ Ad esempio, il pulsante **Peak Identification** in Spot ID v2 è nascosto, oppur
 
 **Soluzione**:
 
-- Ridurre **Onde diffratte** (iniziare con poche e usare il numero oltre il quale l'immagine o le intensità non cambiano più; la STEM può richiedere più di 1000 onde)
-- Ridurre la risoluzione dell'immagine per le simulazioni STEM
+- Per lo STEM con **Matrice comune**, controllare l'intervallo angolare necessario per il rivelatore, valutare se ridurre **Limite diffusione elastica** o **Strati HOLZ** e verificare l'effetto sull'immagine. Per lo STEM con **Per direzione** o per l'HRTEM ridurre **Onde**. Iniziare con pochi fasci e usare il numero oltre il quale l'immagine o le intensità non cambiano più. Per lo STEM possono servire più di 1000 fasci.
+- Per le simulazioni STEM ridurre il numero di pixel in **Dimensione (L×A)**.
 - Chiudere altre applicazioni che consumano molta memoria
 
 ### Sintomo: l'immagine HAADF-STEM è nera
@@ -196,12 +196,12 @@ Se i font non sono installati, ReciPro mantiene i nomi dei suoi font predefiniti
 Sì — ci sono due percorsi:
 
 - **Pacchetto ARM64 nativo (sperimentale, consigliato)**: dalla v4.938, un pacchetto portable ARM64 nativo sperimentale (`ReciPro-v.X_arm64.zip`; denominato `ReciPro-v.X-arm64.zip` fino alla v.4.939) è pubblicato nella [pagina dei rilasci](https://github.com/seto77/ReciPro/releases/latest). È self-contained, quindi non è necessaria alcuna installazione del .NET Runtime — estrarre lo ZIP in una cartella scrivibile dall'utente ed eseguire `ReciPro.exe`. Se Windows blocca lo ZIP scaricato (Mark of the Web), fare clic destro sullo ZIP → **Proprietà** → selezionare **Sblocca** → **OK** *prima* di estrarre (oppure eseguire `Unblock-File .\ReciPro-*arm64.zip` in PowerShell). I dettagli sono nel file `README-PORTABLE.txt` incluso.
-- **Pacchetto x64 in emulazione**: anche il normale programma di installazione MSI e lo ZIP portable win-x64 girano su Windows ARM64 tramite l'emulazione x64 integrata, con il .NET Desktop Runtime (x64) installato (confermato circa dalla v4.913 con .NET 10). I calcoli pesanti girano più lentamente rispetto alla build nativa. (Issue [#47](https://github.com/seto77/ReciPro/issues/47))
+- **Pacchetto x64 in emulazione**: anche il normale programma di installazione MSI e lo ZIP portatile win-x64 girano su Windows ARM64 tramite l'emulazione x64 integrata. La versione MSI standard richiede .NET Desktop Runtime x64. Lo ZIP portatile win-x64 lo include (confermato circa dalla v4.913 con .NET 10). I calcoli pesanti girano più lentamente rispetto alla build nativa. (Issue [#47](https://github.com/seto77/ReciPro/issues/47))
 
 Note sul pacchetto ARM64 nativo:
 
 - I calcoli dinamici utilizzano la libreria nativa ottimizzata per NEON inclusa; in casi di validazione rappresentativi i suoi risultati hanno coinciso con la build x64 entro la tolleranza in virgola mobile attesa.
-- Le viste 3D (Visualizzatore struttura e finestre correlate) possono funzionare, ma Windows on ARM fornisce OpenGL solo tramite un livello di traduzione Direct3D 12 (GLOn12 / Mesa), quindi il rendering 3D è notevolmente più lento rispetto a un PC con un driver OpenGL nativo — si tratta di una limitazione della piattaforma, non di un bug, e una build ARM64 nativa non può cambiarlo. La modalità di trasparenza **High quality (Per-Pixel Linked List)** nel Visualizzatore struttura è particolarmente lenta su questo stack di driver; si raccomanda la modalità predefinita **Approximate**. Se le viste 3D non si avviano, installare "OpenCL, OpenGL, and Vulkan Compatibility Pack" dal Microsoft Store.
+- Le viste 3D (Visualizzatore struttura e finestre correlate) possono funzionare, ma Windows on ARM fornisce OpenGL solo tramite un livello di traduzione Direct3D 12 (GLOn12 / Mesa), quindi il rendering 3D è notevolmente più lento rispetto a un PC con un driver OpenGL nativo — si tratta di una limitazione della piattaforma, non di un bug, e una build ARM64 nativa non può cambiarlo. Nel Visualizzatore struttura, in **Modalità trasparenza**, l'opzione **High quality (per-pixel linked list, OpenGL 4.3+)** è particolarmente lenta con questi driver. Si consiglia di mantenere l'opzione predefinita **Approximate (Z depth sorting, OpenGL 4.1+)**. Se le viste 3D non si avviano, installare "OpenCL, OpenGL, and Vulkan Compatibility Pack" dal Microsoft Store.
 - Il pacchetto ARM64 **non** gira su macOS + Wine (vedere la domanda precedente). Su un Mac, usare lo ZIP portable win-x64.
 
 ### Come devo citare ReciPro?

@@ -476,19 +476,22 @@ plage de -180° à +180° (même définition que les
 lignes radiales de l'échelle azimutale)</value>
   </data>
   <data name="toolStripButtonExcitationError.ToolTipText" xml:space="preserve">
-    <value>Lorsque cette case est cochée, l'erreur d'excitation s_g est affichée
-pour chaque tache, indiquant l'écart entre le nœud du
-réseau réciproque et la condition exacte de Bragg/sphère d'Ewald.</value>
+    <value>Affiche pour chaque tache l'écart du nœud du réseau
+réciproque à la sphère d'Ewald. Il s'agit de l'erreur
+d'excitation s_g en théorie dynamique et de l'écart radial
+signé dans les autres modes en faisceau parallèle.</value>
   </data>
   <data name="toolStripButtonFg.Text" xml:space="preserve">
     <value>Intensité</value>
   </data>
   <data name="toolStripButtonFg.ToolTipText" xml:space="preserve">
-    <value>Lorsque cette case est cochée, l'intensité de chaque tache
-est affichée en % de la réflexion la plus intense : |Fg|²
-(cinématique, sans l'erreur d'excitation) ou |Φg|² suivi de
-l'amplitude complexe Φg = Re + Im i (théorie dynamique).
-Rien n'est affiché avec « Erreur d'excitation ».</value>
+    <value>Affiche l'intensité de chaque tache en % de celle de la
+réflexion la plus intense. En théorie cinématique, il s'agit
+de |Fg|², sans l'erreur d'excitation. En théorie dynamique,
+|Φg|² est suivi des parties réelle et imaginaire de Φg. En
+PED, Φg est la racine carrée de l'intensité moyenne et ne
+donne aucune information de phase.
+Aucun affichage avec « Erreur d'excitation ».</value>
   </data>
   <data name="trackBarStrSize.ToolTip" xml:space="preserve">
     <value>Définir une taille de caractères</value>
@@ -539,8 +542,9 @@ perpendiculaire abaissée depuis l'échantillon.</value>
 facteur de structure (les réflexions les plus intenses d'abord).</value>
   </data>
   <data name="radioButtonKikuchiThresholdOfLength.ToolTip" xml:space="preserve">
-    <value>Sélectionner les réflexions pour les lignes de
-Kikuchi par un seuil de 1/d (distance interréticulaire).</value>
+    <value>Sélectionne les réflexions servant à tracer les lignes de
+Kikuchi selon un seuil sur 1/d, l'inverse de la distance
+interréticulaire.</value>
   </data>
   <data name="numericBoxKikuchiThresholdOfStructureFactor.ToolTip" xml:space="preserve">
     <value>Définir le nombre de réflexions les plus intenses (par
@@ -966,7 +970,8 @@ L'intensité d'une réflexion donnée peut augmenter ou diminuer selon ce nombre
     <value>Définir l'opacité des taches de diffraction</value>
   </data>
   <data name="trackBarSpotOpacity.ToolTip" xml:space="preserve">
-    <value>Définir l'opacité des taches de diffraction</value>
+    <value>Règle l'opacité des taches. Pour les taches gaussiennes, ce
+réglage n'agit qu'avec l'échelle de couleurs « Gray ».</value>
   </data>
   <data name="flowLayoutPanelSpotOpacity.ToolTip" xml:space="preserve">
     <value>Définir une opacité des taches de diffraction</value>

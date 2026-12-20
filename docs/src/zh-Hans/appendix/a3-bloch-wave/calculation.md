@@ -24,11 +24,15 @@ $$\gamma = \frac{m}{m_0} = 1 + \frac{e_0 E}{m_0 c^2}, \qquad \beta = \frac{v}{c}
 
 ## 弹性散射的晶体势
 
-对位于位置 $\mathbf r_k$ 的各原子 $k$ 求和，得到弹性散射晶体势的傅里叶系数为
+这里沿用附录 A2 的相位约定。对于第 $\mathbf g$ 行、第 $\mathbf h$ 列，以下公式使用 $\mathbf g-\mathbf h$。程序实现中传入的是相反的差 $\mathbf h-\mathbf g$，指数中相应取正号。设位于 $\mathbf r_k$ 的原子 $k$ 的占有率为 $o_k$，则晶体弹性散射势的傅里叶系数为
 
-$$U_{\mathbf g}^{C} = \gamma\,\frac{1}{\pi\Omega}\sum_k f_k(\mathbf g)\,\exp\!\left[2\pi i\,\mathbf g\cdot\mathbf r_k\right]T_k(\mathbf g, M_k)$$
+$$U_{\mathbf g}^{C} = \gamma\,\frac{1}{\pi\Omega}\sum_k o_k f_k(\mathbf g)\,\exp\!\left[-2\pi i\,\mathbf g\cdot\mathbf r_k\right]T_k(\mathbf g, M_k)$$
 
-其中**原子散射因子**采用高斯参数化 $(a_i, b_i)$，
+中性原子的**原子散射因子**默认采用 Kirkland 模型。令 $q_K=|\mathbf g|=2s$，各元素的系数为 $a_i,b_i,c_i,d_i$，则
+
+$$f_k(\mathbf g)=\sum_{i=1}^{3}\left[\frac{a_i}{q_K^2+b_i}+c_i\exp(-d_i q_K^2)\right]$$
+
+Kirkland 系数要求 $q_K$ 以 Å⁻¹ 为单位，所得 $f_k$ 的单位为 Å。ReciPro 将长度换算为 nm 后计算。Peng 的五高斯近似式如下（对离子仅表示有限部分）
 
 $$f_k(\mathbf g) = \sum_i a_i\exp\!\left[-b_i\,\frac{|\mathbf g|^2}{4}\right]$$
 
@@ -57,7 +61,7 @@ $$\begin{pmatrix} g_x\\ g_y\\ g_z\end{pmatrix} = \begin{pmatrix} a_x^{*} & b_x^{
 
 考虑热漫散射（TDS）的虚部（吸收）势为
 
-$$U'_{g,h} = \gamma\,\frac{1}{\pi\Omega}\sum_k f'_k(\mathbf g,\mathbf h)\,\exp\!\left[2\pi i(\mathbf g-\mathbf h)\cdot\mathbf r_k\right]T_k(\mathbf g-\mathbf h, M_k)$$
+$$U'_{g,h} = \gamma\,\frac{1}{\pi\Omega}\sum_k o_k f'_k(\mathbf g,\mathbf h)\,\exp\!\left[-2\pi i(\mathbf g-\mathbf h)\cdot\mathbf r_k\right]T_k(\mathbf g-\mathbf h, M_k)$$
 
 其中**吸收散射因子**是将弹性散射因子 $f_e$ 在 Ewald 球面上卷积的积分：
 
@@ -71,15 +75,15 @@ $$f'_k(\mathbf g,\mathbf h) = \frac{\gamma\,k_{vac}}{2}\oint_{|\mathbf K|=k_{vac
 
     $$f'_k\,T_k = \frac{\gamma\,k_{vac}}{2}\oint_{|\mathbf K|=k_{vac}} f_{e,k}\!\left(\tfrac{|\mathbf q_-|}{2}\right) f_{e,k}\!\left(\tfrac{|\mathbf q_+|}{2}\right)\left[e^{-W_k(\mathbf G)}-e^{-W_k(\mathbf q_-)-W_k(\mathbf q_+)}\right]\mathrm d\Omega,\qquad \mathbf q_\mp=\mathbf K-\mathbf k_{vac}\mp\frac{\mathbf G}{2},\qquad W_k(\mathbf q)=2\pi^2\,\mathbf q^{t}\mathbf U_k\,\mathbf q$$
 
-    该值不仅取决于 $\mathbf G$，还取决于入射方向。在 PED 中对每个入射方向分别计算；为平均后的反射显示的 $U'_g$ 是进动轴上的值。在 CBED 中，入射方向在衍射盘内变化：在盘中心的内部入射方向周围以 8 mrad 间隔设置节点求值，再对每个方向做双线性插值（在 20 keV 与 200 keV、半角至 30 mrad 的测试中，反射强度相对于逐方向计算的相对 RMS 差小于 0.001 %）。距盘中心超过 60° 的方向，以及节点表将超过 1 GiB 时的所有方向，直接按该方向计算。CBED 的 **斑点详情** 中的 $U'_g$ 为盘中心的值。CBED 的 dressed tail 束选择仍使用以前的吸收。在 STEM 中，用探针中心的内部入射方向周围的同一组节点，求出会聚束各方向传播所用的吸收（在石英 [123]、20 keV、半角 15 mrad 的测试中，像与逐方向计算的差小于 0.0001 %）；环形 TDS 信号的探测器核与 EDX 电离核保持以前的形式，但传播的变化会反映在两种像中。关闭 **选项 ▸ 吸收中直接使用原子位移张量** 时，与 v.4.954 及以前（CBED 和 STEM 为 v.4.955 及以前）的吸收一样，在整个积分中使用沿 $\mathbf G$ 方向的标量 $M_k$。该形式不是热位移势的方差，因此对各向异性很强的原子，吸收矩阵可能出现非物理的负本征值。该选项不作用于其他计算（EBSD、ALCHEMI、菊池线，以及 STEM 的探测器核与电离核）以及运动学 **斑点详情** 中的 $U'_g$。Spot ID 的动力学精修使用 CBED 计算，因此遵循该选项。所有位点的位移参数均为各向同性的晶体，在两种情况下结果相同。
+    该值不仅取决于 $\mathbf G$，还取决于入射方向。在 PED 中对每个入射方向分别计算；为平均后的反射显示的 $U'_g$ 是进动轴上的值。在 CBED 中，入射方向在衍射盘内变化：在盘中心的内部入射方向周围以 8 mrad 间隔设置节点求值，再对每个方向做双线性插值（在 20 keV 和 200 keV、半角不超过 30 mrad 的测试中，与逐个方向直接计算相比，反射强度的相对均方根差小于 0.001 %）。距盘中心超过 60° 的方向，以及节点表将超过 1 GiB 时的所有方向，直接按该方向计算。CBED 的 **斑点详情** 中的 $U'_g$ 为盘中心的值。CBED 的 dressed tail 束选择仍使用以前的吸收。在 STEM 中，用探针中心的内部入射方向周围的同一组节点，求出会聚束各方向传播所用的吸收（在石英 [123]、20 keV、半角 15 mrad 的测试中，与逐个方向直接计算相比，图像的差异小于 0.0001 %）；环形 TDS 信号的探测器核与 EDX 电离核保持以前的形式，但传播的变化会反映在两种像中。关闭 **选项(O) ▸ 吸收中直接使用原子位移张量（SAED、HRTEM、PED、CBED、STEM）** 时，与 v.4.954 及以前（CBED 和 STEM 为 v.4.955 及以前）的吸收一样，在整个积分中使用沿 $\mathbf G$ 方向的标量 $M_k$。该形式不是热位移势的方差，因此对各向异性很强的原子，吸收矩阵可能出现非物理的负本征值。该选项不作用于其他计算（EBSD、ALCHEMI、菊池线，以及 STEM 的探测器核与电离核）以及运动学 **斑点详情** 中的 $U'_g$。Spot ID 的动力学精修使用 CBED 计算，因此遵循该选项。所有位点的位移参数均为各向同性的晶体，在两种情况下结果相同。
 
-被积函数中的弹性因子 $f_{e,k}$ 由两个来源组成。对 **$Z = 1\text{–}86$ 的中性原子**，在 $0 \le s \le 6$ Å⁻¹ 范围内使用 **Temari** dataset-factors v2.0.0（[DOI 10.5281/zenodo.22820415](https://doi.org/10.5281/zenodo.22820415)；参见[散射因子页面](../a2-beam-interaction/scattering-factor.md)）的第一性原理 $f_e$，在 $s > 6$ Å⁻¹ 处使用以 Waasmaier–Kirfel X 射线因子 $f_0(s)$ 直接计算的 **Mott–Bethe 关系式**；**6 Å⁻¹ 以外的部分不是 Temari 的计算值**。两者在 $s = 6$ Å⁻¹ 处不作数值匹配而直接衔接（该处的跳变对 Si、Fe、Au 为 0.005–0.041 %）。对于 dataset-factors v2.0.0 未收录的**离子条目**和 $Z = 87\text{–}98$，低 $s$ 部分使用 **Peng 5-Gaussian 拟合**，并在 $1.5\text{–}2.5$ Å⁻¹ 之间平滑过渡到同一条 Mott–Bethe 尾部。在动力学计算中，只有在主窗口中启用 **选项 ▸ 使用离子散射因子** 时才会使用离子条目；默认情况下，指定为离子的原子在动力学计算中也按中性原子处理，因此对 $Z = 1\text{–}86$ 同样使用上述 Temari 的 $f_e$。之所以需要尾部，是因为 Gaussian 和在 $s \gtrsim 2$ Å⁻¹ 之外衰减过快（Gaussian 尾部呈指数消失，而真实的 $f_e$ 具有 $1/s^2$ 尾部），在 $s$ 达到 $k_{vac}$ 量级（200 kV 时约 40 Å⁻¹）的背散射中会低估许多个数量级。两个实现细节：$f_0(s)$ 被钳制在 $[0, Z]$ 内（某些拟合形式在拟合范围外发散），且离子条目也使用中性原子的 $f_0$（高 $s$ 处只能看到核电荷，而非电子云）。
+被积函数中的弹性因子 $f_{e,k}$ 由两个来源组成。对 **$Z = 1\text{–}86$ 的中性原子**，在 $0 \le s \le 6$ Å⁻¹ 范围内使用 **Temari** dataset-factors v2.0.0（[DOI 10.5281/zenodo.22820415](https://doi.org/10.5281/zenodo.22820415)；参见[散射因子页面](../a2-beam-interaction/scattering-factor.md)）的第一性原理 $f_e$，在 $s > 6$ Å⁻¹ 处使用以 Waasmaier–Kirfel X 射线因子 $f_0(s)$ 直接计算的 **Mott–Bethe 关系式**；**6 Å⁻¹ 以外的部分不是 Temari 的计算值**。两者在 $s = 6$ Å⁻¹ 处不作数值匹配而直接衔接（该处的跳变对 Si、Fe、Au 为 0.005–0.041 %）。对于 dataset-factors v2.0.0 未收录的**离子条目**和 $Z = 87\text{–}98$，低 $s$ 部分使用 **Peng 5-Gaussian 拟合**，并在 $1.5\text{–}2.5$ Å⁻¹ 之间平滑过渡到同一条 Mott–Bethe 尾部。在动力学计算中，只有在主窗口中启用 **选项(O) ▸ 使用离子散射因子** 时才会使用离子条目；默认情况下，指定为离子的原子在动力学计算中也按中性原子处理，因此对 $Z = 1\text{–}86$ 同样使用上述 Temari 的 $f_e$。之所以需要尾部，是因为 Gaussian 和在 $s \gtrsim 2$ Å⁻¹ 之外衰减过快（Gaussian 尾部呈指数消失，而真实的 $f_e$ 具有 $1/s^2$ 尾部），在 $s$ 达到 $k_{vac}$ 量级（200 kV 时约 40 Å⁻¹）的背散射中会低估许多个数量级。两个实现细节：$f_0(s)$ 被钳制在 $[0, Z]$ 内（某些拟合形式在拟合范围外发散），且离子条目也使用中性原子的 $f_0$（高 $s$ 处只能看到核电荷，而非电子云）。
 
 !!! note "Mott–Bethe 尾部的贡献有多大"
     $s > 6$ Å⁻¹ 的部分占 $f'(0)$ 的 1.5–4.7 %（80–300 kV、$B = 0.3\text{–}1.0$ Å²、Si/Fe/Au、$|\mathbf g|/2 \le 25$ nm⁻¹；20 kV 时为 1.3–3.7 %）。更换尾部模型只使 $f'$ 改变 $f'(0)$ 的 0.04–0.43 %。在 6 Å⁻¹ 以下用 Temari 代替在 1.5–2.5 Å⁻¹ 处平滑过渡到 Mott–Bethe 尾部的 Peng 拟合，使 $f'$ 改变 $f'(0)$ 的 0.06–0.27 %，对模拟观测量（CBED、STEM、HRTEM）的影响最多 0.45 %（相对 L2 范数；Si、Au、石英、石墨和 Fe₃O₄；80–300 kV；$B = 0.3\text{–}1.0$ Å²；STEM 和 HRTEM 的厚度为 10 nm 和 20 nm，CBED 为 20–100 nm）。Temari 的表是计算值，未声称经过认证的误差上限（`certification_status = not_certified`）。
 
 !!! note
-    当 $f_e$ 是纯 Gaussian 和时，此积分存在双重 Gaussian 和形式的闭式解，ReciPro 的早期版本曾将其用作吸收散射因子。带有高 $s$ 尾部的 $f_e$ 不存在闭式解，因此改用数值求积，并已验证在禁用尾部时数值求积能重现闭式解。
+    当 $f_e$ 是纯高斯函数之和时，此积分有双重高斯求和形式的解析解。早期版本的 ReciPro 用它计算吸收散射因子。原有的高斯公式不适用于当前带有高 $s$ 尾部的 $f_e$，因此 ReciPro 采用数值求积，并已用纯高斯函数之和的解析结果验证这一方法。
 
 系数 $U^{C}$ 与 $U'$ 是[附录 A3](index.md)中结构矩阵 $\mathbf A$ 的元素。
 
@@ -117,7 +121,7 @@ $$I_{\mathbf g} = \left|T_{\mathbf g}\right|^2$$
 
 1. 利用晶体取向、加速电压、波长、相机长度和探测器几何来定义入射真空波矢 $\mathbf k_{vac}$ 和探测器平面。
 2. 应用来自平均内势 $U_0$ 的折射修正，得到晶体参考波矢 $\mathbf k_0$。
-3. 枚举候选倒易点阵矢量 $\mathbf g$，并通过 $Q_g=|\mathbf k_0|^2-|\mathbf k_0+\mathbf g|^2$ 和偏离矢量 $S_g$ 等量来评估其与埃瓦尔德球的距离。
+3. 枚举候选倒易点阵矢量 $\mathbf g$，并通过 $Q_g=|\mathbf k_0|^2-|\mathbf k_0+\mathbf g|^2$ 和激发误差 $S_g$ 等量来评估其与埃瓦尔德球的距离。
 4. 使用所选的强度模式计算每个反射的强度。
 5. 将 $\mathbf k_0+\mathbf g$ 的方向投影到探测器平面上，并将其绘制为衍射斑点。
 
@@ -125,8 +129,8 @@ ReciPro 的 SAED 模式主要提供以下强度模型。
 
 | 模式 | 计算 | 典型用途 |
 |------|-------------|-------------|
-| 仅偏离矢量 | 仅根据反射与埃瓦尔德球的接近程度来估计强度。不使用结构因子。 | 快速检查斑点位置和晶带轴几何。 |
-| 运动学 + 偏离矢量 | 将 $\lvert F_{\mathbf g}\rvert^2$ 与偏离矢量阻尼结合使用。不包含多次散射。 | 薄样品、弱衍射以及消光规则检查。 |
+| 仅激发误差 | 仅根据反射与埃瓦尔德球的接近程度来估计强度。不使用结构因子。 | 快速检查斑点位置和晶带轴几何。 |
+| 运动学 & 激发误差 | 将 $\lvert F_{\mathbf g}\rvert^2$ 与激发误差阻尼结合使用。不包含多次散射。 | 薄样品、弱衍射以及消光规则检查。 |
 | 动力学理论 | 使用本页的布洛赫波内核得到 $T_{\mathbf g}(t)$，并令 $I_{\mathbf g}=\lvert T_{\mathbf g}\rvert^2$。 | 厚度依赖性、多次散射以及强电子衍射反射。 |
 
 倒易点阵点的显示模式，例如实心球截面和高斯斑点，主要控制绘制轮廓。在动力学理论模式中，物理反射强度由布洛赫波值 $|T_{\mathbf g}|^2$ 决定，随后该强度被赋予所选的显示轮廓。
@@ -145,7 +149,7 @@ $$|\mathbf k_0|^2 = k_{vac}^2 + U_0, \qquad \mathbf k_0 = \mathbf k_{vac} + x\,\
 
 $$x^2 + 2(\hat{\mathbf n}\cdot\mathbf k_{vac})x - U_0 = 0$$
 
-这个经过折射的 $\mathbf k_0$ 在[概览页面](index.md)中评估 $P_g$、$Q_g$、偏离矢量以及结构矩阵 $\mathbf A$ 时使用。吸收势还具有一个 $\mathbf g=\mathbf 0$ 分量 $U'_0$，它对在晶体中传播的波起到公共的平均衰减作用。
+这个经过折射的 $\mathbf k_0$ 在[概览页面](index.md)中评估 $P_g$、$Q_g$、激发误差以及结构矩阵 $\mathbf A$ 时使用。吸收势还具有一个 $\mathbf g=\mathbf 0$ 分量 $U'_0$，它对在晶体中传播的波起到公共的平均衰减作用。
 
 ---
 
@@ -157,7 +161,7 @@ $$R_{\mathbf g}=|\mathbf g|\,Q_{\mathbf g}^{\,2}$$
 
 $R_{\mathbf g}$ 较小的束会被优先纳入。这倾向于选取倒易点阵矢量较短且同时靠近埃瓦尔德球的束。
 
-排序只作用于有限的候选：即通过埃瓦尔德球接近条件、从原点向外收集的反射，最多约 $8N$ 个。$N$ 个束包含入射束，且列表末尾的等价束会一并选取，因此数目可能超过 $N$。增大 $N$ 会提高候选数目的上限，但不会放宽接近条件，因此比较不同的 $N$ 看不出该条件的影响。用不同的晶胞描述同一晶体（例如将 F 晶胞写成 P1）会同时改变该条件和搜索过程，从而可能改变基组。STEM 使用不同的规则，参见 [9.2. STEM 模拟](../../9-hrtem-stem-simulator/2-stem-simulation.md)。
+排序只作用于有限的候选：即通过埃瓦尔德球接近条件、从原点向外收集的反射，最多约 $8N$ 个。$N$ 个束包含入射束，默认情况下，在选束边界处评分之差不超过容差的束会一并选取，因此数目可能超过 $N$。增大 $N$ 会提高候选数目的上限，但不会放宽接近条件，因此比较不同的 $N$ 看不出该条件的影响。用不同的晶胞描述同一晶体（例如将 F 晶胞写成 P1）会同时改变该条件和搜索过程，从而可能改变基组。STEM 使用不同的规则，参见 [9.2. STEM 模拟](../../9-hrtem-stem-simulator/2-stem-simulation.md)。
 
 在实际计算中，重要的是检查当布洛赫波的指定数目增加时强度或图像变化了多少。强晶带轴条件以及具有 HOLZ 线细节的 CBED 花样可能需要数百条束，而偏离晶带轴的条件可能用较少的束即可收敛。
 
@@ -182,13 +186,13 @@ $R_{\mathbf g}$ 较小的束会被优先纳入。这倾向于选取倒易点阵�
 
 $$\Delta I_N=\frac{|I_N-I_{N-\Delta N}|}{I_N}$$
 
-对于 STEM，请连同探测器角度设置一起检查。对于 CBED，请检视衍射盘内部和 HOLZ 线。对于 EBSD，还应比较 master pattern 中的菊池带宽度和背景。这将数值收敛与模拟结果中可见的物理特征联系起来。
+对于 STEM，请连同探测器角度设置一起检查。对于 CBED，请检视衍射盘内部和 HOLZ 线。对于 EBSD，还应比较主花样中的菊池带宽度和背景。这将数值收敛与模拟结果中可见的物理特征联系起来。
 
 ---
 
 ## 参见
 
 - [附录 A3. 布洛赫波法动力学衍射](index.md)
-- [7.2. SAED 模拟](../../7-diffraction-simulator/1-saed-simulation.md)
-- [7.4. CBED 模拟](../../7-diffraction-simulator/3-cbed-simulation.md)
+- [7.1. SAED 模拟](../../7-diffraction-simulator/1-saed-simulation.md)
+- [7.3. CBED 模拟](../../7-diffraction-simulator/3-cbed-simulation.md)
 - [7. 衍射模拟器](../../7-diffraction-simulator/index.md)

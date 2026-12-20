@@ -4,7 +4,7 @@ Esta ventana representa el estado de rotación de un cristal como una matriz 3×
 
 ![Geometría de rotación](../assets/cap-es-auto/FormRotationMatrix.png)
 
-ReciPro utiliza tres ángulos de Euler — **Ψ**, **Θ** y **Φ** — aplicados en el orden **Z–X–Z**. Sin embargo, esta convención no coincide necesariamente con los ejes del goniómetro de su instrumento real. La ventana **Geometría de rotación** le permite convertir los ángulos de Euler de ReciPro a un sistema de coordenadas definido arbitrariamente, lo que facilita el ajuste del goniómetro en el laboratorio. <!-- 261105Cl 監査: 画面の欄の見出し・ツールチップ (Φ, Θ, Ψ) に合わせ θ → Θ に統一 -->
+ReciPro utiliza tres ángulos de Euler — **Ψ**, **Θ** y **Φ** — aplicados en el orden **Z–X–Z**. Sin embargo, esta convención no coincide necesariamente con los ejes del goniómetro del instrumento. La ventana **Geometría de rotación** le permite convertir los ángulos de Euler de ReciPro en ángulos del goniómetro para las combinaciones admitidas de los ejes positivos X, Y y Z del laboratorio. Así podrá ajustar el goniómetro del instrumento. <!-- 261105Cl 監査: 画面の欄の見出し・ツールチップ (Φ, Θ, Ψ) に合わせ θ → Θ に統一 -->
 
 ---
 
@@ -26,7 +26,7 @@ Las vistas pequeñas *Axes* y *Objects* tienen el zoom y el desplazamiento desac
 
 ## Sistema de coordenadas de ReciPro (ZXZ)
 
-La mitad superior de la ventana muestra el estado de rotación en el "sistema de coordenadas de ReciPro".
+La mitad izquierda de la ventana muestra el estado de rotación en el **Sistema de coordenadas ReciPro (ZXZ)**.
 
 - **Φ, Θ, Ψ** son casillas de solo lectura que muestran la orientación actual (los ángulos de Euler de la Ventana principal). Las rotaciones hechas mientras esta ventana está cerrada se muestran al volver a abrirla. <!-- 261105Cl 監査: 読み取り専用の表示・開き直したときの反映 (FormRotation.cs) -->
 - **Matriz de rotación** muestra la matriz 3×3 que corresponde al estado de rotación actual.
@@ -41,7 +41,7 @@ La orientación del cristal se parametriza mediante tres rotaciones. Descritas e
 
 La misma rotación vista en el sistema de referencia **fijo del laboratorio** corresponde a la secuencia inversa —Ψ alrededor de $Z$, luego Θ alrededor de $X$ y después Φ alrededor de $Z$—, que es la descripción utilizada en el [Apéndice A1.1](appendix/a1-coordinate-system/1-orientation.md). Ambas dan exactamente la misma matriz $R$ que se muestra más abajo; Φ es simplemente el eje más externo (como en un goniómetro) y Ψ el más interno.
 
-Las casillas Φ, Θ, Ψ y las nueve casillas de la matriz son indicadores de **solo lectura**. Para cambiar la orientación, rote el cristal en la Ventana principal, use **Pegar desde Excel** o (con **Enlazar** activado) edite más abajo los ángulos de los ejes experimentales; cada cambio se propaga a la Ventana principal y a todos los simuladores vinculados.
+Las casillas Φ, Θ, Ψ y las nueve casillas de la matriz son indicadores de **solo lectura**. Para cambiar la orientación, rote el cristal en la ventana principal, use **Pegar desde Excel** o (con **Enlazar** activado) edite a la derecha los ángulos de los ejes experimentales. Cada cambio se propaga a la ventana principal y a todos los simuladores vinculados.
 
 ### Rotation matrix
 
@@ -105,7 +105,7 @@ La esfera gris del centro representa la muestra. Las pequeñas esferas roja / ve
 
 ## Sistema de coordenadas experimental
 
-La mitad inferior define los ángulos de Euler sobre un conjunto arbitrario de ejes de rotación y lee/establece el estado del goniómetro. Esto se denomina **sistema de coordenadas experimental**.
+En la mitad derecha (**Sistema de coordenadas experimental**) se definen los ángulos de Euler eligiendo como ejes de rotación los ejes positivos X, Y y Z del laboratorio. Aquí puede consultar y ajustar la posición del goniómetro.
 
 ### Ejes 1.º, 2.º, 3.º
 
@@ -146,7 +146,7 @@ Si el cristal se rota mientras esta ventana está cerrada con **Enlazar** activa
 1. En el laboratorio, ajuste un goniómetro de modo que el eje *a* de un cristal quede alineado con la dirección de incidencia de los rayos X y el eje *b* quede horizontal.
 2. Introduzca los ángulos de Euler del goniómetro del laboratorio en el sistema de coordenadas experimental.
 3. En la Ventana principal, rote el cristal de modo que el eje *a* apunte hacia la normal de la pantalla y el eje *b* quede horizontal.
-4. Active **Enlazar** — ahora, cada vez que oriente el cristal hacia una orientación distinta en la Ventana principal, se mostrarán automáticamente los ángulos del goniómetro necesarios.
+4. Active **Enlazar**. Cuando gire el cristal en la ventana principal arrastrándolo o usando los botones de rotación, se mostrarán automáticamente los ángulos necesarios del goniómetro.
 
 ---
 

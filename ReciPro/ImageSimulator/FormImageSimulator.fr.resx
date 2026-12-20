@@ -689,11 +689,11 @@ les effets de transfert d'image MET/STEM.</value>
   </data>
   <data name="numericBoxThickness.ToolTip" xml:space="preserve">
     <value>Épaisseur de l'échantillon.
-Cette valeur est ignorée lorsque le mode « Serial image » est sélectionné.</value>
+Cette valeur est ignorée lorsque le mode « Image en série » est sélectionné.</value>
   </data>
   <data name="numericBoxThickness.ToolTip1" xml:space="preserve">
     <value>Épaisseur de l'échantillon.
-Cette valeur est ignorée lorsque le mode « Serial image » est sélectionné.</value>
+Cette valeur est ignorée lorsque le mode « Image en série » est sélectionné.</value>
   </data>
   <data name="checkBoxRealTimeSimulation.ToolTip" xml:space="preserve">
     <value>Lorsque coché, l'image est calculée
@@ -974,7 +974,7 @@ le long de l'axe horizontal de la grille d'images en série.</value>
     <value>Glisser un rectangle avec le bouton droit : Zoomer sur la région sélectionnée</value>
   </data>
   <data name="shortcutHint05ToolStripMenuItem.Text" xml:space="preserve">
-    <value>Clic droit / Double-clic droit : Zoom arrière (×1/1.2)</value>
+    <value>Clic droit / Double-clic droit : Zoom arrière (×1/1.2 ; un double-clic compte deux fois)</value>
   </data>
   <data name="shortcutHint06ToolStripMenuItem.Text" xml:space="preserve">
     <value>Ctrl + glisser un rectangle avec le bouton droit : Sélectionner une zone rectangulaire</value>

@@ -10,13 +10,13 @@ Le faisceau incident est sélectionné dans le bandeau en haut de la fenêtre ; 
     La diffusion et la physique du solide sous-jacentes à ces quatre onglets — facteurs de diffusion atomiques, facteur de structure, atténuation et transport du faisceau, et fluorescence — sont expliquées dans **[Annexe A2. Interaction du faisceau (contexte de physique du solide)](appendix/a2-beam-interaction/index.md)**.
 
 !!! note "Données de rayons X et bibliothèque xraylib intégrée"
-    De nombreuses grandeurs de rayons X (dispersion anomale $f'/f''$, la séparation de diffusion $F(q)+S(q)$, la décomposition photo / Rayleigh / Compton de l'atténuation massique, les sauts aux seuils d'absorption et les rendements de fluorescence) sont évaluées avec la bibliothèque **[xraylib](https://github.com/tschoonj/xraylib)** intégrée. Si xraylib n'est pas disponible, ReciPro se rabat sur ses tables internes (atténuation par photoabsorption uniquement, énergies des raies caractéristiques uniquement) et les cellules concernées affichent **N/A**. La ligne **source** de chaque tableau indique quel jeu de données a été utilisé.
+    De nombreuses grandeurs relatives aux rayons X (dispersion anomale $f'/f''$, la décomposition de la diffusion en $F(q)+S(q)$, la décomposition photo / Rayleigh / Compton de l'atténuation massique, les sauts aux seuils d'absorption et les rendements de fluorescence) sont évaluées avec la bibliothèque **[xraylib](https://github.com/tschoonj/xraylib)** intégrée. Si xraylib n'est pas disponible, ReciPro se rabat sur ses tables internes (atténuation par photoabsorption uniquement, énergies des raies caractéristiques uniquement) et les cellules concernées affichent **N/A** ou restent vides. La ligne **source** de chaque tableau indique quel jeu de données a été utilisé.
 
 ---
 
 ## Raccourcis clavier et souris
 
-Cette fenêtre n'a pas de combinaisons de touches spéciales. <kbd>F1</kbd> ouvre cette page du manuel. Dans l'onglet **Facteurs de diffusion**, la ligne de curseur verticale peut être **glissée** pour lire le facteur de diffusion de chaque élément à cette position, et chaque onglet possède un bouton **Copier** qui exporte son tableau sous forme de texte collable dans un tableur.
+Cette fenêtre n'a pas de combinaison de touches particulière. <kbd>F1</kbd> ouvre cette page du manuel. Dans **Facteurs de diffusion**, **faites glisser** le curseur vertical pour lire les facteurs de diffusion de chaque élément à la position choisie. Pour copier un tableau, cliquez sur **Copier** dans l'onglet **Réflexions**. Dans les autres onglets, faites un clic droit sur le tableau et choisissez **Copier le tableau**.
 
 → Voir **[21. Raccourcis clavier et souris](21-shortcuts.md)** pour toutes les fenêtres en un coup d'œil.
 
@@ -30,9 +30,9 @@ Le bandeau supérieur est un **Wave Length Control** partagé avec les autres si
 
 - **Rayons X / Électrons / Neutrons** : les facteurs de diffusion atomiques et la physique de l'interaction diffèrent selon le type de faisceau incident, ils sont donc commutés ici.
 - Pour les **Rayons X**, le choix de l'**Element** (matériau de l'anode) et de la raie caractéristique (Kα, etc.) fixe automatiquement la longueur d'onde de ce rayonnement X caractéristique.
-- **Énergie (keV)** et **Long. d'onde (Å)** sont liés ; le réglage de l'un met à jour l'autre, et tous deux déterminent le 2θ utilisé dans le tableau **Réflexions**.
+- Les champs **Énergie** (keV pour les rayons X et les électrons, meV pour les neutrons) et **Long. d'onde** (Å ou nm) sont liés. Modifier l'un actualise l'autre. Le choix d'une raie X caractéristique fixe les deux valeurs. Le tableau **Réflexions** utilise la longueur d'onde pour calculer 2θ.
 - **Unit (Å / nm)** change l'unité de longueur utilisée pour les distances d et les grandeurs similaires.
-- Changer de source restaure l'énergie utilisée en dernier avec cette source (pour les rayons X, aussi l'élément et la raie). Une source pas encore utilisée part de Cu Kα pour les rayons X, de 200 kV pour les électrons et de 25,3 meV (neutrons thermiques). Ces valeurs ne sont pas conservées après la fermeture de ReciPro. <!-- 261106Cl 作者の決定 J18 -->
+- Changer de source restaure l'énergie utilisée en dernier avec cette source (pour les rayons X, aussi l'élément et la raie). Une source pas encore utilisée part de Cu Kα pour les rayons X, de 200 keV pour les électrons et de 25,3 meV (neutrons thermiques). Ces valeurs ne sont pas conservées après la fermeture de ReciPro. <!-- 261106Cl 作者の決定 J18 -->
 
 Le faisceau choisi détermine aussi quels onglets et quelles courbes ont un sens :
 
@@ -42,13 +42,13 @@ Le faisceau choisi détermine aussi quels onglets et quelles courbes ont un sens
 | **Electron** | facteurs de structure électroniques | σ, MFP, \|dE/ds\|, IMFP, parcours (vs énergie) | Peng / Kirkland / 8-Gaussians / Temari | — (masqué) |
 | **Neutron** | facteurs de structure nucléaires | longueurs de diffusion & sections efficaces (pas de courbe d'énergie) | longueurs de diffusion (pas de dépendance en *s*) | — (masqué) |
 
-L'onglet **Fluorescence** est réservé aux rayons X et disparaît pour les faisceaux d'électrons et de neutrons. Pour les neutrons, les graphiques dépendant de l'énergie dans **Atténuations & transport** et **Facteurs de diffusion** sont remplacés par des tableaux d'éléments, car la longueur de diffusion nucléaire ne dépend ni de l'angle de diffusion ni de l'énergie.
+L'onglet **Fluorescence** est réservé aux rayons X et disparaît pour les faisceaux d'électrons et de neutrons. Pour les neutrons, les graphiques dépendant de l'énergie dans **Atténuations & transport** et **Facteurs de diffusion** sont remplacés par des tableaux par élément. La section efficace d'absorption est estimée à la longueur d'onde choisie.
 
 ---
 
 ## Onglet Réflexions {#reflections-tab}
 
-Liste les plans cristallins autorisés (réflexions) du cristal ainsi que le **facteur de structure** et l'intensité de diffraction de chacun. Pour les rayons X, le facteur de structure inclut désormais les termes de **dispersion anomale** $f'/f''$ à l'énergie actuelle, de sorte que `F_inv` (la partie imaginaire) est généralement non nul près d'un seuil d'absorption. La disposition est la même pour chaque faisceau ; seules les valeurs du facteur de structure et le 2θ de chaque réflexion changent.
+Le tableau donne les réflexions permises du cristal, avec leur **facteur de structure** et leur intensité diffractée. Pour les rayons X, le facteur de structure inclut les termes de **dispersion anomale** $f'/f''$ à l'énergie choisie. Même sans dispersion anomale, les déphasages dus aux positions atomiques peuvent donner une partie imaginaire (`F_inv`) non nulle. Changer de faisceau peut modifier les facteurs de structure, les intensités, les intensités relatives et les valeurs de 2θ.
 
 === "X-ray"
     ![Réflexions — X-ray](../assets/cap-fr-auto/FormBeamInteraction-xray-reflections.png)
@@ -76,16 +76,16 @@ Chaque ligne correspond à une réflexion (ou à un groupe de plans équivalents
 | **q (2π/d)** | norme du vecteur de diffusion |
 | **2θ (°)** | angle de diffraction pour la longueur d'onde sélectionnée |
 | **F_real** | partie réelle du facteur de structure |
-| **F_inv** | partie imaginaire du facteur de structure (non nulle avec la dispersion anomale des rayons X) |
+| **F_inv** | partie imaginaire du facteur de structure |
 | **\|F\|** | amplitude du facteur de structure ($= \sqrt{F_\text{real}^2 + F_\text{inv}^2}$) |
 | **F^2** | intensité du facteur de structure ($\lvert F\rvert^2$) |
 | **Rel. Int. (%)** | intensité relative, la réflexion la plus forte étant fixée à 100 |
-| **Condition** | condition(s) d'extinction violée(s) par le plan (affichée seulement lorsque *Masquer les plans interdits* est désactivé) |
+| **Condition** | conditions de réflexion non satisfaites (colonne visible uniquement si *Masquer les plans interdits* est décoché) |
 | **i** | l'indice de Miller–Bravais redondant $i=-(h+k)$ (affiché seulement lorsque **Options ▸ Utiliser l'indice de Miller-Bravais (hkil)** est activé dans la fenêtre principale et que le cristal utilise des axes hexagonaux — hexagonal, ou trigonal hors réglage à axes rhomboédriques) ; **Copier** l'écrit tel qu'affiché <!-- 261105Cl 監査: J9 i 列は表示している値をコピー --> |
 
 **Diagramme des pics de diffraction.** Sous le tableau, les mêmes réflexions sont tracées sous forme de motif de bâtons, les pics les plus forts étant étiquetés par leur *hkl*.
 
-- Le sélecteur d'axe horizontal permet de choisir entre **2θ** (angle de diffusion en degrés), **d** (distance entre plans réticulaires) et **Q** ($= 4\pi\sin\theta/\lambda$, le vecteur de diffusion / transfert de quantité de mouvement). Les trois options décrivent les mêmes réflexions ; seule l'échelle horizontale change.
+- Le sélecteur d'axe horizontal permet de choisir entre **2θ** (angle de diffusion en degrés), **d** (distance entre plans réticulaires) et **Q** ($= 4\pi\sin\theta/\lambda$, norme du vecteur de diffusion, correspondant à un transfert de quantité de mouvement de norme ℏQ). Les trois options décrivent les mêmes réflexions ; seule l'échelle horizontale change.
 - **Log I** bascule l'axe d'intensité entre linéaire et logarithmique. Les intensités de diffraction s'étendent sur plusieurs ordres de grandeur, aussi une échelle logarithmique étire le bas pour révéler les pics faibles qu'une échelle linéaire aplatit contre la ligne de base.
 - Les champs **Range** définissent les plages horizontale et d'intensité tracées.
 
@@ -108,11 +108,11 @@ Chaque ligne correspond à une réflexion (ou à un groupe de plans équivalents
 
 Les boutons radio choisissent le coefficient tracé en fonction de l'énergie des photons (calculé sur 1–60 keV avec un axe d'énergie linéaire ; l'axe vertical est logarithmique pour µ/ρ et µ, et linéaire pour T % ; si l'énergie actuelle est hors de cette plage, le titre du graphique l'indique, p. ex. *(0,5 keV actuels hors plage)*) : <!-- 261106Cl 作者の決定 J5 -->
 
-- **µ/ρ** — le coefficient d'atténuation **massique** (cm²/g) : avec quelle force le matériau retire les rayons X par gramme, indépendamment de la densité de son empilement (c'est la valeur que l'on trouve dans les tables de référence). Le graphique montre la valeur **total** avec ses composantes **photo**, **Rayleigh** et **Compton**.
-- **µ** — le coefficient d'atténuation **linéaire** $\mu = (\mu/\rho)\cdot\rho$ (cm⁻¹) : l'atténuation par centimètre du matériau réel à sa densité réelle. L'intensité transmise suit $I = I_0\,e^{-\mu t}$, et $1/\mu$ est la distance sur laquelle l'intensité tombe à environ 37 % (1/e).
+- **µ/ρ** — le coefficient d'atténuation **massique** (cm²/g) : quotient du coefficient d'atténuation linéaire par la masse volumique (c'est la valeur que l'on trouve dans les tables de référence). Le graphique montre la valeur totale avec ses composantes **photo**, **Rayleigh** et **Compton**.
+- **µ** — le coefficient d'atténuation **linéaire** $\mu = (\mu/\rho)\cdot\rho$ (cm⁻¹) : il régit la décroissance exponentielle de l'intensité avec la distance parcourue dans le matériau. L'intensité transmise suit $I = I_0\,e^{-\mu t}$, et $1/\mu$ est la distance sur laquelle l'intensité tombe à environ 37 % (1/e).
 - **T %** — la **transmission** $T = e^{-\mu t}$ en pourcentage pour l'épaisseur d'échantillon **t** réglée dans le champ **Épaisseur t** (µm, 100 µm par défaut). 100 % = transparent, 0 % = totalement bloqué ; utilisez cela pour juger d'une épaisseur d'échantillon raisonnable à l'énergie actuelle.
 
-La ligne verticale marque l'énergie actuelle. Le tableau scalaire à gauche liste, à l'énergie actuelle : **µ/ρ (total)**, **µ (linear)**, **Attenuation length** ($1/\mu$), **HVL** (couche de demi-atténuation, $\ln 2/\mu$), **Transmission** à l'épaisseur *t*, **µ_en/ρ** (coefficient d'absorption d'énergie massique), les décréments de l'indice de réfraction des rayons X **δ** et **β** ($n = 1-\delta+i\beta$), l'angle **θc (critical)** de réflexion totale externe et la **X-ray SLD** réelle (densité de longueur de diffusion). Le tableau inférieur liste les énergies de **seuil** d'absorption **K** et **L3** ainsi que leurs rapports de **Saut** pour chaque élément.
+La ligne verticale marque l'énergie actuelle. Le tableau scalaire à gauche liste, à l'énergie actuelle : **µ/ρ (total)**, **µ (linéaire)**, **Longueur d'atténuation** ($1/\mu$), **HVL** (couche de demi-atténuation, $\ln 2/\mu$), **Transmission** à l'épaisseur *t*, **µ_en/ρ** (coefficient d'absorption d'énergie massique), le décrément **δ** de la partie réelle de l'indice de réfraction des rayons X par rapport à l'unité et sa partie imaginaire **β** ($n = 1-\delta+i\beta$), l'angle **θc (critique)** de réflexion totale externe et la partie réelle de la densité de longueur de diffusion (**SLD rayons X (Re)**). Le tableau inférieur liste les énergies de **seuil** d'absorption **K** et **L3** ainsi que leurs rapports de **Saut** pour chaque élément.
 
 ### Electron
 
@@ -123,13 +123,13 @@ Le sélecteur de grandeur choisit ce qui est tracé en fonction de l'énergie du
 - **MFP élastique (nm)** — libre parcours moyen : la distance moyenne que l'électron parcourt entre deux événements de diffusion élastique.
 - **|dE/ds| (keV/nm)** — norme du pouvoir d'arrêt : l'énergie que l'électron perd par nanomètre parcouru.
 - **IMFP (nm)** — libre parcours moyen inélastique : la distance moyenne entre les collisions avec perte d'énergie.
-- **Portée CSDA (µm)** — la longueur totale du trajet que l'électron parcourt avant de s'arrêter.
+- **Portée CSDA (µm)** — longueur du trajet estimée dans l'approximation du ralentissement continu. Dans ReciPro, l'intégration s'arrête à 0,2 keV.
 
 Le tableau scalaire liste la **wavelength** de l'électron, **σ elastic**, **Elastic MFP**, **|dE/ds|**, **IMFP**, la **Plasma E** et l'énergie d'excitation moyenne **J**, deux **ranges** électroniques (l'estimation de profondeur de pénétration de Kanaya–Okayama et la longueur de trajet intégrée CSDA) et les **Z, A** moyens. Le tableau par élément donne, pour chaque élément, la fraction atomique et la section efficace élastique σ. Les sections efficaces élastiques utilisent les données **NIST Mott** (50 eV–36 keV) et se rabattent sur le **screened Rutherford** au-dessus de 36 keV.
 
 ### Neutron
 
-L'interaction des neutrons est déterminée par les sections efficaces nucléaires plutôt que par une courbe dépendant de l'énergie, aussi cet onglet ne montre que des tableaux. Le tableau scalaire liste la longueur de diffusion cohérente moyenne **b̄**, la **Coherent SLD**, les sections efficaces moyennées cohérente / incohérente / d'absorption / totale (**σ̄_coh**, **σ̄_incoh**, **σ̄_abs**, **σ̄_total**), la section efficace totale macroscopique **Σ_total** et l'**attenuation length** correspondante. La section efficace d'absorption est évaluée avec la loi en 1/v à la longueur d'onde actuelle ; les nucléides pour lesquels cela n'est pas valide (Cd, Sm, Eu, Gd, absorbeurs résonnants) sont signalés. Le tableau par élément liste **b_coh**, **σ_coh** et la fraction atomique.
+Pour les neutrons, cet onglet ne présente que des tableaux. Le tableau des grandeurs scalaires donne la longueur de diffusion cohérente moyenne **b̄ (cohérent)**, la **SLD cohérente**, les sections efficaces moyennes de diffusion cohérente, de diffusion incohérente et d'absorption et la section efficace totale moyenne (**σ̄_coh**, **σ̄_incoh**, **σ̄_abs**, **σ̄_total**), la section efficace macroscopique totale **Σ_total (macro)** et la longueur d'atténuation correspondante (**Long. d'atténuation (1/Σ)**). La section efficace d'absorption est estimée par la loi en 1/v à la longueur d'onde choisie. Un astérisque accompagne sa valeur moyenne si l'échantillon contient du Cd, du Sm, de l'Eu ou du Gd, car l'absorption résonante peut rendre cette approximation peu fiable. Le tableau par élément donne **b_coh**, **σ_coh** et la fraction atomique.
 
 ---
 
@@ -160,13 +160,13 @@ Pour un faisceau de rayons X, l'émission de **fluorescence** caractéristique d
 
 ![Fluorescence (X-ray)](../assets/cap-fr-auto/FormBeamInteraction-xray-fluorescence.png)
 
-Le diagramme **Raies d'émission EDX (liste de référence ; excitation non prise en compte)** trace les raies caractéristiques (Kα1, Kα2, Kβ1, Lα1, Lα2, Lβ1) de chaque élément sous forme de bâtons à leurs énergies de photons, avec une hauteur proportionnelle à fraction atomique × taux radiatif × rendement de fluorescence (un aperçu qualitatif de style EDX et une liste de référence : la section efficace d'excitation et l'efficacité du détecteur ne sont pas modélisées, de sorte que la « raie la plus intense » n'est pas forcément la plus forte d'un spectre mesuré). <!-- 261106Cl 作者の決定 J6 --> Le tableau inférieur liste, par raie, l'élément, le nom de la raie, l'énergie **E keV**, l'intensité relative **Rel.I** (la part de cette raie parmi les transitions radiatives qui comblent une lacune de sa couche, en %) et le rendement de fluorescence **ω**. Le tableau scalaire indique le rendement de la couche K **ω_K** de chaque élément, la **raie la plus intense (excit. ignorée)** du spectre et la **source** des valeurs : *xraylib (E, I, ω)* lorsque xraylib est disponible (énergies des raies, intensités relatives et rendements proviennent tous de xraylib), sinon *internal (E only)*. <!-- 261105Cl 監査: FormBeamInteraction.cs (Rel.I = LineRadRate × 100、出典の行, Controls c6d62ed) -->
+Le diagramme **Raies d'émission EDX (liste de référence ; excitation non prise en compte)** trace les raies caractéristiques (Kα1, Kα2, Kβ1, Lα1, Lα2, Lβ1) de chaque élément sous forme de bâtons à leurs énergies de photons, avec une hauteur proportionnelle au produit fraction atomique × rapport de branchement radiatif × rendement de fluorescence (un aperçu qualitatif de style EDX et une liste de référence : la section efficace d'excitation et l'efficacité du détecteur ne sont pas modélisées, de sorte que la « raie la plus intense » n'est pas forcément la plus forte d'un spectre mesuré). <!-- 261106Cl 作者の決定 J6 --> Le tableau inférieur liste, par raie, l'élément, le nom de la raie, l'énergie **E keV**, l'intensité relative **Rel.I** (la part de cette raie parmi les transitions radiatives qui comblent une lacune de sa couche, en %) et le rendement de fluorescence **ω**. Le tableau scalaire indique le rendement de la couche K **ω_K** de chaque élément, la **raie la plus intense (excit. ignorée)** du spectre et la **source** des valeurs : *xraylib (E, I, ω)* lorsque xraylib est disponible (énergies des raies, intensités relatives et rendements proviennent tous de xraylib), sinon *internal (E only)*. <!-- 261105Cl 監査: FormBeamInteraction.cs (Rel.I = LineRadRate × 100、出典の行, Controls c6d62ed) -->
 
 ---
 
 ## Copier dans le presse-papiers
 
-Chaque onglet possède un bouton **Copier** qui copie son tableau dans le presse-papiers sous forme de texte pouvant être collé dans un tableur tel qu'Excel.
+Dans l'onglet **Réflexions**, cliquez sur **Copier**. Dans les autres onglets, faites un clic droit sur le tableau et choisissez **Copier le tableau**. Les deux commandes placent le tableau dans le presse-papiers sous forme de texte que vous pouvez coller dans un tableur comme Excel.
 
 ---
 

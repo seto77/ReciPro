@@ -10,7 +10,7 @@ La simulation **HRTEM (High-Resolution Transmission Electron Microscopy)** calcu
 
 ## Présentation
 
-Une image HRTEM se forme lorsque l'onde électronique transmise à travers l'échantillon est imagée sous l'influence des aberrations de la lentille objectif. ReciPro calcule la propagation de l'onde électronique dans l'échantillon avec la méthode des ondes de Bloch (calcul dynamique) et génère l'image HRTEM au moyen de la fonction de transfert de contraste de phase (PCTF).
+En HRTEM, l'objectif forme l'image à partir de l'onde électronique transmise par l'échantillon. Ses aberrations influent sur l'image. ReciPro calcule la propagation de l'onde dans l'échantillon par la méthode des ondes de Bloch (calcul dynamique), puis forme l'image soit dans l'approximation quasi cohérente avec une fonction de transfert complexe de l'objectif, soit par la méthode des coefficients de transmission croisée (TCC).
 
 ### Déroulement du calcul
 
@@ -27,7 +27,7 @@ Pour la théorie, voir l'[Annexe A3.2 — Formation de l'image HRTEM](../appendi
 
 ![Échantillon](../../assets/cap-fr-auto/FormImageSimulator.splitContainer1.flowLayoutPanelModeSelection.groupBoxSampleProperty.png)
 
-- **Épaisseur** : épaisseur de l'échantillon (nm). Les images HRTEM dépendent fortement de l'épaisseur. En mode **Image en série**, cette valeur est ignorée et c'est la liste d'épaisseurs décrite plus bas qui est utilisée.
+- **Épaisseur** : épaisseur de l'échantillon (nm). Les images HRTEM dépendent fortement de l'épaisseur. En mode **Image en série**, la liste des épaisseurs ne remplace cette valeur que si **Épaisseur (nm)** est coché. Une série où seule la défocalisation varie utilise cette valeur.
 
 ---
 
@@ -60,7 +60,7 @@ La valeur de défocalisation au voisinage de laquelle le contraste de phase est 
 
 $$\Delta f_{\text{Scherzer}} = -\sqrt{\tfrac{4}{3}\,C_s \lambda}\quad\left(\approx -1.155\,\sqrt{C_s \lambda}\right)$$
 
-Dans cette condition, la PCTF est négative sur une large plage de fréquences spatiales, de sorte que les positions atomiques apparaissent en contraste sombre. ReciPro adopte cette valeur de Scherzer originale (obtenue en fixant le minimum de la phase d'aberration $\chi$ à $-2\pi/3$), et la valeur affichée dans l'interface suit cette formule. Notez que certaines références utilisent plutôt la valeur de *Scherzer étendue* $-1.2\sqrt{C_s\lambda}$, qui élargit davantage la bande de transfert.
+Pour une aberration sphérique positive et un objet de phase faible, la fonction de transfert du contraste de phase (PCTF) est négative sur une large plage de fréquences spatiales à cette défocalisation. Les positions atomiques apparaissent généralement sombres. ReciPro adopte cette valeur de Scherzer originale (obtenue en fixant le minimum de la phase d'aberration $\chi$ à $-2\pi/3$), et la valeur affichée dans l'interface suit cette formule. Notez que certaines références utilisent plutôt la valeur de *Scherzer étendue* $-1.2\sqrt{C_s\lambda}$, qui élargit davantage la bande de transfert.
 
 ---
 
@@ -86,7 +86,7 @@ $$E_\text{s}(u)=\exp\!\left[-\pi^2\beta^2u^2\left(\Delta f+C_s\lambda^2u^2\right
 
 ![Diaphragme objectif (option HRTEM)](../../assets/cap-fr-auto/FormImageSimulator.splitContainer1.groupBoxOpticalProperty.groupBoxHREMoption1.png)
 
-Limite les ondes diffractées qui traversent le diaphragme objectif. Le calcul des ondes de Bloch lui-même utilise toujours le nombre d'ondes défini dans **Ondes** ; le diaphragme sélectionne ensuite lesquels de ces faisceaux contribuent à l'image (un faisceau passe lorsque $|\mathbf{g}-\mathbf{c}| < 2\sin(\alpha_\text{obj}/2)/\lambda$, où $\mathbf{c}$ est le centre du diaphragme). Si moins de deux faisceaux passent, le calcul s'arrête avec un message vous invitant à agrandir le diaphragme.
+Limite les ondes diffractées qui traversent le diaphragme objectif. Le calcul par ondes de Bloch sélectionne les faisceaux en visant le nombre indiqué dans **Ondes**. Le diaphragme détermine ensuite ceux qui contribuent à l'image (un faisceau passe lorsque $|\mathbf{g}-\mathbf{c}| < 2\sin(\alpha_\text{obj}/2)/\lambda$, où $\mathbf{c}$ est le centre du diaphragme). Si moins de deux faisceaux passent, le calcul s'arrête avec un message vous invitant à agrandir le diaphragme.
 
 - **Taille** : demi-angle du diaphragme objectif (mrad, 12 par défaut). Plus il est petit, plus les ondes diffractées aux grands angles sont coupées, et plus les détails haute résolution sont lissés. Le rayon équivalent dans l'espace réciproque $\sin\theta/\lambda$ (nm⁻¹) est affiché.
 - **Décal. X** / **Y** : décalage du centre du diaphragme objectif (mrad). Utilisé pour l'imagerie en champ sombre à diaphragme décentré ; l'illumination elle-même n'est pas inclinée.
@@ -126,7 +126,7 @@ Pour une image en série, définissez les éléments suivants.
 | **Début / Pas / N** | Valeur de départ, largeur du pas et nombre d'images. Ils sont développés dans la zone de liste ci-dessous, qui peut aussi être modifiée directement |
 | **Direction horizontale:** | Lorsque l'épaisseur et la défocalisation varient toutes deux, la grandeur disposée selon la direction horizontale de la grille (**Défocalisation** ou **Épaisseur**) |
 
-Faire varier à la fois l'épaisseur et la défocalisation produit une matrice d'images lignes × colonnes. **N** est limité à 20 pour chaque grandeur. Lorsqu'une seule grandeur varie et qu'il y a plus de deux images, la rangée est repliée en une grille presque carrée.
+Faire varier à la fois l'épaisseur et la défocalisation produit une matrice d'images lignes × colonnes. Le champ **N** accepte jusqu'à 21 pour chaque grandeur. Lorsqu'une seule grandeur varie et qu'il y a plus de deux images, la rangée est repliée en une grille presque carrée.
 
 ---
 

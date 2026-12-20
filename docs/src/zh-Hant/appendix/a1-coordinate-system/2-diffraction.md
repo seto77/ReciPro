@@ -5,7 +5,7 @@
 **繞射模擬器** 功能用於模擬記錄在偵測器上的繞射圖樣。偵測器是由像素構成的有限平面，放置在與試樣保持固定距離處，並且可以相對於入射束發生傾斜。要準確再現這一點，需要偵測器與試樣之間的幾何關係，以及偵測器的像素尺寸和像素數。關於基本（取向）座標系，請參閱 [A1.1. 基本座標系與晶體取向](1-orientation.md)。
 
 !!! note "Z 和 Y 與取向座標系不同"
-    在偵測器座標系中，<span class="rp-steel">$Z$</span> 平行於束流，<span class="rp-steel">$Y$</span> 指向下方。這與取向座標系不同，在取向座標系中束流沿 <span class="rp-blue">$-Z$</span> 方向，且 <span class="rp-green">$Y$</span> 指向上方。偵測器座標系遵循常見的影像／偵測器約定（原點位於左上角，<span class="rp-steel">$Y$</span> 向下遞增）。
+    在以試樣為原點的實座標系中，<span class="rp-steel">$Z$</span> 平行於射束，<span class="rp-steel">$Y$</span> 朝下。在取向座標系中，射束沿 <span class="rp-blue">$-Z$</span> 方向，<span class="rp-green">$Y$</span> 朝上。像素座標的原點在左上角，<span class="rp-cyan">$Y''$</span> 向下遞增。偵測器座標的原點則是從試樣向偵測器平面作垂線所得的垂足。
 
 ## 旋轉前（偵測器垂直於束流）
 
@@ -14,7 +14,7 @@
 定義了三個座標系：
 
 - <span class="rp-steel">**實座標** ($X$, $Y$, $Z$)</span> ：以 mm 為單位的三維笛卡兒座標，以<span class="rp-steel">**試樣**</span>為原點。<span class="rp-steel">$Z$</span> 平行於束流；沿 <span class="rp-steel">$Z$</span> 方向觀察時，<span class="rp-steel">$X$</span> 指向右，<span class="rp-steel">$Y$</span> 指向下。當偵測器垂直於束流時，<span class="rp-steel">$X$ / $Y$</span> 平行於 <span class="rp-brown">$X'$ / $Y'$</span>。
-- <span class="rp-brown">**偵測器座標** ($X'$, $Y'$)</span> ：偵測器平面上以 mm 為單位的二維座標，以 <span class="rp-brown">**foot**</span> 為原點。<span class="rp-brown">$X'$ / $Y'$</span> 在偵測器上分別指向右 / 下，並平行於 <span class="rp-cyan">$X''$ / $Y''$</span>。
+- <span class="rp-brown">**偵測器座標** ($X'$, $Y'$)</span> ：偵測器平面上以 mm 為單位的二維座標，以 <span class="rp-brown">**垂足**（foot）</span> 為原點。<span class="rp-brown">$X'$ / $Y'$</span> 在偵測器上分別指向右 / 下，並平行於 <span class="rp-cyan">$X''$ / $Y''$</span>。
 - <span class="rp-cyan">**像素座標** ($X''$, $Y''$)</span> ：以像素為單位的二維座標，以偵測器的<span class="rp-cyan">**左上角**</span>為原點，沿偵測器的像素行列排布。
 
 當偵測器垂直於束流時，<span class="rp-brown">**foot**</span> 與<span class="rp-red">**direct spot**</span>重合，且 <span class="rp-red">**Camera length 1**</span> 等於 <span class="rp-brown">**Camera length 2**</span>。
@@ -36,7 +36,7 @@
 - <span class="rp-red">**Camera length 1** ($C_1$)</span> = 從<span class="rp-steel">試樣</span>到 <span class="rp-red">direct spot</span> 的距離。
 - <span class="rp-brown">**Camera length 2** ($C_2$)</span> = 從<span class="rp-steel">試樣</span>到 <span class="rp-brown">foot</span> 的距離。
 - <span class="rp-brown">**偵測器座標**</span>的原點始終位於 <span class="rp-brown">**foot**</span>；<span class="rp-cyan">**像素座標**</span>的原點始終位於<span class="rp-cyan">**左上角**</span>。
-- <span class="rp-steel">$X$ / $Y$</span> 方向不再與 <span class="rp-brown">$X'$ / $Y'$</span> 重合。
+- <span class="rp-steel">$X$ / $Y$</span> 方向通常不再與 <span class="rp-brown">$X'$ / $Y'$</span> 重合。
 
 ## 參數表
 

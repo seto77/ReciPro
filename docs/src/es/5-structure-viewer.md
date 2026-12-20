@@ -23,7 +23,7 @@ La ventana tiene una vista 3D principal más dos pequeños gizmos — la caja de
 | Arrastrar con el botón izquierdo el gizmo de **ejes cristalinos** | Rotar el modelo (sin giro en el plano) |
 | Arrastrar con el botón izquierdo el gizmo de **luz** | Cambiar la dirección de iluminación |
 
-Los atajos <kbd>CTRL</kbd>+<kbd>SHIFT</kbd> de toda la aplicación de la [ventana principal](0-main-window.md#keyboard-mouse-shortcuts) también funcionan mientras esta ventana tiene el foco.
+Los atajos <kbd>CTRL</kbd>+<kbd>SHIFT</kbd> de la [ventana principal](0-main-window.md#keyboard-mouse-shortcuts) para girar el cristal también funcionan mientras esta ventana tiene el foco.
 
 → Consulte **[21. Atajos de teclado y ratón](21-shortcuts.md)** para ver todas las ventanas de un vistazo.
 
@@ -49,7 +49,7 @@ La estructura cristalina en 3D, dibujada junto con el indicador de dirección de
 | Guardar imagen ▸ Imagen principal / Leyenda / Ejes cristalinos / Dirección de la luz | Guardar como PNG la vista principal, la leyenda de átomos o uno de los indicadores |
 | Copiar imagen al portapapeles ▸ Imagen principal / Leyenda / Ejes cristalinos / Dirección de la luz <!-- 261105Cl 監査: copyToClipboardToolStripMenuItem.Text --> | Copiar la imagen (Ctrl+Shift+C copia la vista principal) |
 | Guardar vídeo ▸ Imagen principal / Ejes cristalinos | Guardar como MP4 un vídeo de rotación/traslación de la vista principal o del indicador de ejes cristalinos (velocidad, duración, fps, calidad, etc.) |
-| Export 3D model (3MF/STL) | Exportar la estructura mostrada como modelo sólido para impresión 3D |
+| Export 3D model (3MF/STL/GLB)... | Exportar la estructura mostrada para imprimirla en 3D o verla en pantalla |
 
 Menú **Herramientas**: **Me gusta VESTA** (igual que el botón *Como Vesta* de la barra de herramientas) y **Enable DDP** (muestra/oculta la entrada *Dual Depth Peeling* del [Modo de transparencia](#modo-de-transparencia)).
 
@@ -64,9 +64,9 @@ Establezca la duración de la película (**Duración**), la frecuencia de fotogr
 
 ![Cuadro de diálogo de configuración de película](../assets/cap-es-auto/FormMovie.png)
 
-#### Export 3D model (3MF/STL)
+#### Export 3D model (3MF/STL/GLB)
 
-**Export 3D model (3MF/STL)** exporta el modelo de estructura dibujado en pantalla como un modelo sólido para impresión 3D. Solo pueden exportarse sólidos cerrados: átomos (esferas y elipsoides), enlaces (cilindros) y poliedros de coordinación. Las etiquetas de los átomos, los planos de límite, los planos reticulares y los símbolos de los elementos de simetría no se exportan. <!-- 261105Cl 監査: 配位多面体を出力し、対称要素は出さない (6c31fc0d) --> El armazón de la celda elemental está formado por segmentos, así que solo se sustituye por cilindros (con esferas en los vértices) si activas la opción correspondiente. **Recortar objetos en los planos límite** no se aplica a la salida: los objetos que cruzan los planos límite se exportan enteros (el cuadro de diálogo lo indica). <!-- 261106Cl 作者の決定 H10 -->
+**Export 3D model (3MF/STL/GLB)...** exporta la estructura mostrada para imprimirla en 3D (3MF o STL) o verla en pantalla (GLB). Solo se exportan sólidos cerrados, como átomos (esferas y elipsoides), enlaces (cilindros) y poliedros de coordinación. Las etiquetas de los átomos, los planos de límite, los planos reticulares y los símbolos de los elementos de simetría no se exportan. <!-- 261105Cl 監査: 配位多面体を出力し、対称要素は出さない (6c31fc0d) --> El armazón de la celda elemental está formado por segmentos, así que solo se sustituye por cilindros (con esferas en los vértices) si activa la opción correspondiente. **Recortar objetos en los planos límite** no se aplica al exportar. Los objetos que cruzan los planos límite se exportan enteros (el cuadro de diálogo lo indica). <!-- 261106Cl 作者の決定 H10 -->
 
 ![Cuadro de diálogo Exportar modelo 3D](../assets/cap-es-auto/FormExport3DModel.png)
 
@@ -76,25 +76,26 @@ En la parte superior del cuadro de diálogo se indican el número de objetos y t
 
 - **Dimensión máxima** : escala el modelo automáticamente para que su arista más larga alcance la longitud indicada (5–500 mm, 80 mm de forma predeterminada). Se incluye el grosor de los cilindros que sustituyen al armazón de la celda y a los armazones de aristas de los poliedros. <!-- 261105Cl 監査: 円柱の太さを含めて合わせる (82e50b62) -->
 - **Escala fija** : indica la escala (mm/nm) directamente. Sirve para construir varios cristales a la misma escala y poder colocarlos uno al lado del otro. Al cambiar a esta opción se parte de la escala que estaba en vigor justo antes.
-- La línea inferior muestra la escala resultante y las dimensiones impresas (**Tam. salida**, mm), incluido también ese grosor de los cilindros.
+- La línea inferior muestra la escala resultante y las dimensiones del modelo exportado (**Tam. salida**, mm), incluido también ese grosor de los cilindros.
 
-**Incluir** : qué elementos entran en la impresión
+**Incluir** : elementos que se incorporan al modelo exportado
 
-- **Átomos** / **Enlaces** / **Poliedros** : solo pueden seleccionarse los tipos que se muestran en ese momento; al desmarcar uno, permanece en pantalla pero queda fuera de la impresión.
-- **Poliedros: caras** / **aristas, Ø** : exporta los poliedros de coordinación como cuerpos macizos con caras o como un armazón de aristas (cilindros más esferas en los vértices, 2.0 mm de forma predeterminada). El armazón deja visibles los átomos del interior.
-- **rejilla calada: Ø barra / paso** : el armazón de aristas más una rejilla de barras finas en cada cara (diámetro de barra 0.8–5.0 mm, 1.2 mm de forma predeterminada; paso 1.5–20 mm, 5.0 mm de forma predeterminada). Vistas de lejos, las caras parecen llenas, pero el interior sigue siendo visible.
-- **Aristas de celda (cil.), Ø** : incluye el armazón de la celda elemental, sustituido por cilindros del diámetro indicado (2.4 mm de forma predeterminada). Esta casilla está marcada por defecto siempre que se muestra el armazón de la celda.
+- **Átomos** / **Enlaces** / **Poliedros** : solo pueden seleccionarse los tipos que se muestran en ese momento. Al desmarcar uno, permanece en pantalla pero queda fuera del modelo exportado.
+- **Poliedros: caras** / **aristas,  Ø:** : exporta los poliedros de coordinación como cuerpos macizos con caras o como un armazón de aristas (cilindros más esferas en los vértices, 2.0 mm de forma predeterminada). El armazón deja visibles los átomos del interior.
+- **rejilla calada:** **Ø barra:** / **paso:** : el armazón de aristas más una rejilla de barras finas en cada cara (diámetro de barra 0.8–5.0 mm, 1.2 mm de forma predeterminada; paso 1.5–20 mm, 5.0 mm de forma predeterminada). Vistas de lejos, las caras parecen llenas, pero el interior sigue siendo visible.
+- **Aristas de celda (cil.),  Ø:** : incluye el armazón de la celda elemental, sustituido por cilindros del diámetro indicado (2.4 mm de forma predeterminada). Esta casilla está marcada por defecto siempre que se muestra el armazón de la celda.
 
 **Imprimibilidad** : idoneidad para la impresión
 
-- **Engrosar enlaces bajo** : los enlaces cuyo diámetro impreso quedaría por debajo del valor indicado (1.2 mm de forma predeterminada) se reconstruyen con ese diámetro a partir de la primitiva original, de modo que los enlaces finos no se rompan. Si lo dejas desactivado y algún enlace es demasiado fino, aparece una advertencia en rojo.
+- **Engrosar enlaces bajo:** : los enlaces cuyo diámetro impreso quedaría por debajo del valor indicado (1.2 mm de forma predeterminada) se reconstruyen con ese diámetro a partir de la primitiva original, de modo que los enlaces finos no se rompan. Si lo deja desactivado y algún enlace es demasiado fino, aparece una advertencia en rojo.
 
 **Formato** : formato de archivo
 
 - **STL (un color)** : un STL binario de un solo color.
 - **3MF (coloreado por elemento)** : 3MF con las piezas coloreadas por elemento; los nombres de color llevan los nombres de los elementos.
+- **GLB (glTF: colores, transparencia; PowerPoint, web, RA)** exporta el modelo con sus colores y transparencias en la orientación actual para PowerPoint, la web o la realidad aumentada. Se desactivan los ajustes de **Imprimibilidad**.
 
-**Guardar...** pide el nombre del archivo. Cuando termina la exportación, el número de triángulos, las dimensiones impresas y la escala se registran en el cuadro de información de la parte inferior izquierda.
+**Guardar...** pide el nombre del archivo. Cuando termina la exportación, el número de triángulos, las dimensiones del modelo exportado y la escala se registran en el cuadro de información de la parte inferior izquierda.
 
 ---
 
@@ -109,7 +110,7 @@ Especifica el intervalo de dibujo del cristal. Hay dos modos, que se cambian con
 En este modo, los ejes *a*, *b*, *c* de la celda elemental son la unidad del intervalo de dibujo.
 
 - **Centro**: desplazamiento del centro del intervalo de dibujo respecto al [Centro de proyección](#centro-de-proyección), en coordenadas fraccionarias (los valores positivos lo mueven hacia +*a*, +*b*, +*c*). El intervalo dibujado es (centro de proyección + Centro) ± Rango. <!-- 261106Cl 作者の決定 H3/H18, C4 -->
-- **Rango**: límite superior/inferior para cada uno de los ejes *a*, *b*, *c*.
+- **Rango** indica la semianchura del intervalo de dibujo a lo largo de los ejes *a*, *b* y *c*, medida desde el centro en ambos sentidos.
 - Los **botones de preajuste** de la derecha proporcionan valores de uso frecuente (p. ej. celda 1×1×1, celda 2×2×2).
 
 ### Límites definidos por planos cristalinos
@@ -171,7 +172,7 @@ La lista de átomos del cristal. Use **Añadir / Reemplazar / Eliminar** para ma
 
 ![Desplazamiento de origen](../assets/cap-es-auto/FormStructureViewer.splitContainer1.tabControl.tabPageAtom.atomControl.tabControl.tabPageOriginShift.png)
 
-Desplaza cada átomo en el mismo desplazamiento fraccionario. Pulse un botón de preajuste (por ejemplo, para alternar entre la elección de origen 1 / 2 del mismo grupo espacial), o introduzca un (Δx, Δy, Δz) personalizado y pulse **Apply custom shift**.
+Suma el mismo desplazamiento a las coordenadas fraccionarias de todos los átomos. Pulse un botón de preajuste (por ejemplo, para alternar entre la elección de origen 1 / 2 del mismo grupo espacial), o introduzca un (Δx, Δy, Δz) personalizado y pulse **Aplicar desplazamiento personalizado**.
 
 #### Apariencia
 
@@ -180,9 +181,9 @@ Desplaza cada átomo en el mismo desplazamiento fraccionario. Pulse un botón de
 Radio, color y material por átomo.
 
 - **Radius**: radio atómico dibujado.
-- **Atom color**: color de la superficie.
+- **Color** determina el color de la superficie.
 - **Material**: propiedades de textura / material utilizadas por el shader de OpenGL.
-- **Aplicar al mismo elemento**: aplica el radio y el color actuales a todos los átomos de la misma especie elemental.
+- **Aplicar al mismo elemento** copia el radio, el color, el material y la visibilidad de la etiqueta a todos los átomos del mismo elemento.
 
 ### Enlaces y poliedros
 
@@ -221,19 +222,19 @@ Establece la posición de la celda unidad dibujada y si se muestran sus caras y 
 
 #### Traslación
 
-Cada grupo espacial tiene un origen predeterminado. Para alejar el centro de la celda elemental dibujada de ese origen, establezca la traslación a lo largo de *a*, *b*, *c*.
+Para desplazar el origen de la celda dibujada respecto al origen del cristal, indique la traslación a lo largo de *a*, *b* y *c*.
 
 La traslación está ligada al [Centro de proyección](#centro-de-proyección): fijar el centro de proyección en $(x, y, z)$ fija la traslación en $(x-0.5,\ y-0.5,\ z-0.5)$. Una traslación positiva mueve la celda dibujada hacia +*a*, +*b*, +*c*. <!-- 261106Cl 作者の決定 H3/H18 -->
 
 #### Mostrar plano de celda
 
-Si se dibujan o no las seis caras que delimitan la celda elemental. Cuando está habilitado, puede establecer el color de cara y la transparencia.
+Permite mostrar u ocultar las seis caras de la celda unidad. Si se muestran, puede ajustar su color y opacidad.
 
 #### Mostrar arista de celda
 
 Si se dibujan o no las aristas de la celda elemental. El color de las aristas es configurable.
 
-La casilla principal **Mostrar celda unidad** (= el botón *Celda unidad* de la barra de herramientas) activa o desactiva toda la celda. Los colores de caras y aristas pueden fijarse para **Todos los planos** / **Todas las aristas** a la vez o para **Cada plano** / **Cada arista** (*a*, *b*, *c* por separado); **Anchura de arista** fija el ancho de línea y **Opacidad**, la transparencia de las caras.
+La casilla principal **Mostrar celda unidad** (= el botón *Celda unidad* de la barra de herramientas) activa o desactiva toda la celda. Los colores de caras y aristas pueden fijarse para **Todos los planos** / **Todas las aristas** a la vez o para **Cada plano** / **Cada arista** (*a*, *b*, *c* por separado). **Anchura de arista** fija el ancho de línea y **Opacidad**, la opacidad de las caras.
 
 #### Mostrar subcelda
 
@@ -251,7 +252,7 @@ Especifica el plano reticular mediante su índice de Miller. La casilla incluye 
 
 #### Traslación
 
-Desplaza los planos reticulares dibujados a lo largo de su normal en una fracción de la distancia interplanar *d* (**× d**, de −0,5 a 0,5); los valores positivos los mueven hacia +**g** (los planos quedan en **g**·**r** = (*m* + T)*d*). Por ello, los valores guardados en listas de cristales por versiones anteriores se dibujan en el lado opuesto (0 y ±0,5 se ven igual). <!-- 261106Cl 作者の決定 C5 --> Se dibujan todos los planos de la familia que cruzan el intervalo de dibujo, uno por cada *d*. Los planos están fijados a la red cristalina: con 0 pasan por los puntos de la red, y se mueven con la estructura cuando cambia el [Centro de proyección](#centro-de-proyección). <!-- 261105Cl 監査: LatticePlaneControl numericBoxDistance (−0.5〜0.5, × d)、FormStructureViewer.cs:SetLatticePlanes (4fd9e8c3)。「d の整数倍」は誤り -->
+Desplaza los planos reticulares dibujados a lo largo de su normal en una fracción de la distancia interplanar *d* (**× d**, de −0,5 a 0,5); los valores positivos los desplazan en el sentido de la normal unitaria +**g** (los planos quedan en **g**·**r** = (*m* + T)*d*). Por ello, los valores guardados en listas de cristales por versiones anteriores se dibujan en el lado opuesto (0 y ±0,5 se ven igual). <!-- 261106Cl 作者の決定 C5 --> Se dibujan todos los planos de la familia que cruzan el intervalo de dibujo, uno por cada *d*. Los planos están fijados a la red cristalina: con 0 pasan por los puntos de la red, y se mueven con la estructura cuando cambia el [Centro de proyección](#centro-de-proyección). <!-- 261105Cl 監査: LatticePlaneControl numericBoxDistance (−0.5〜0.5, × d)、FormStructureViewer.cs:SetLatticePlanes (4fd9e8c3)。「d の整数倍」は誤り -->
 
 ### Coordinación
 
@@ -335,7 +336,7 @@ El interruptor general es **Mostrar elementos de simetría**. Para cada grupo pu
 | Leyenda | Leyenda de átomos |
 | Átomos | Mostrar/ocultar los átomos; los enlaces, los poliedros y las etiquetas se construyen sobre los átomos, así que también se ocultan <!-- 261105Cl 監査: toolStripButtonAtomObjects.ToolTipText (2028c4a1) --> |
 | Etiquetas | Alternar las etiquetas de los átomos |
-| Celda unidad | Alternar las aristas de la celda elemental |
+| Celda unidad | Mostrar u ocultar toda la celda unidad, incluidas las caras, las aristas y las subceldas |
 | Elem. sim. | Alternar la superposición de elementos de simetría (ver arriba) |
 | Restablecer rotación | Volver a la orientación inicial |
 | Como Vesta | Cambia a una apariencia al estilo de VESTA: se restablecen los colores y radios de los átomos y la lista de enlaces se **sustituye** por los enlaces predeterminados |

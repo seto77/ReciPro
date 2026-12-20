@@ -119,7 +119,7 @@ Negative は反転して高強度を暗で表示します。</value>
   </data>
   <data name="comboBoxScale2.ToolTip" xml:space="preserve">
     <value>回折パターン表示の配色です。グレースケールまたは
-Cold-Warm(寒色〜暖色)カラースケールを選びます。</value>
+Cold-warm(寒色〜暖色)カラースケールを選びます。</value>
   </data>
   <data name="numericBoxCrystalNumPerStep.ToolTip" xml:space="preserve">
     <value>集合組織(LPO: Lattice Preferred Orientation)
@@ -234,7 +234,7 @@ Cold-Warm(寒色〜暖色)カラースケールを選びます。</value>
   </data>
   <data name="label26.ToolTip" xml:space="preserve">
     <value>回折パターン表示の配色です。グレースケール
-または Cold-Warm カラースケールを選びます。</value>
+または Cold-warm カラースケールを選びます。</value>
   </data>
   <data name="label28.ToolTip" xml:space="preserve">
     <value>回折パターン表示の強度スケールです。

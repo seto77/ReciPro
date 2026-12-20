@@ -4,7 +4,7 @@ Esta janela representa o estado de rotação de um cristal como uma matriz 3×3 
 
 ![Geometria de rotação](../assets/cap-pt-auto/FormRotationMatrix.png)
 
-O ReciPro usa três ângulos de Euler — **Ψ**, **Θ** e **Φ** — aplicados na ordem **Z–X–Z**. No entanto, essa convenção não corresponde necessariamente aos eixos do goniômetro do seu instrumento real. A janela **Geometria de rotação** permite converter os ângulos de Euler do ReciPro para um sistema de coordenadas definido arbitrariamente, apoiando o ajuste do goniômetro no laboratório. <!-- 261105Cl 監査: 画面の欄の見出し・ツールチップ (Φ, Θ, Ψ) に合わせ θ → Θ に統一 -->
+O ReciPro usa três ângulos de Euler — **Ψ**, **Θ** e **Φ** — aplicados na ordem **Z–X–Z**. No entanto, essa convenção não corresponde necessariamente aos eixos do goniômetro do seu instrumento real. A janela **Geometria de rotação** permite converter os ângulos de Euler do ReciPro em ângulos do goniômetro para as combinações compatíveis dos eixos positivos X, Y e Z do laboratório. <!-- 261105Cl 監査: 画面の欄の見出し・ツールチップ (Φ, Θ, Ψ) に合わせ θ → Θ に統一 -->
 
 ---
 
@@ -26,7 +26,7 @@ As pequenas visualizações *Axes* e *Objects* têm zoom e deslocamento desativa
 
 ## Sistema de coordenadas do ReciPro (ZXZ)
 
-A metade superior da janela mostra o estado de rotação no "sistema de coordenadas do ReciPro".
+A metade esquerda da janela mostra o estado de rotação no "sistema de coordenadas do ReciPro".
 
 - **Φ, Θ, Ψ** são caixas somente leitura que mostram a orientação atual (os ângulos de Euler da Janela principal). As rotações feitas enquanto esta janela está fechada são exibidas quando ela é reaberta. <!-- 261105Cl 監査: 読み取り専用の表示・開き直したときの反映 (FormRotation.cs) -->
 - **Rotation matrix** exibe a matriz 3×3 correspondente ao estado de rotação atual.
@@ -41,7 +41,7 @@ A orientação do cristal é parametrizada por três rotações. Descritas no re
 
 A mesma rotação vista no referencial **fixo do laboratório** é a sequência inversa — Ψ em torno de $Z$, depois Θ em torno de $X$, depois Φ em torno de $Z$ — que é a descrição usada no [Apêndice A1.1](appendix/a1-coordinate-system/1-orientation.md). Ambas fornecem a mesma matriz $R$ abaixo; Φ é simplesmente o eixo mais externo (como em um goniômetro) e Ψ o mais interno.
 
-As caixas Φ, Θ, Ψ e as nove caixas da matriz são exibições **somente leitura**. Para alterar a orientação, gire o cristal na Janela principal, use **Colar do Excel** ou (com **Vincular** marcado) edite os ângulos dos eixos experimentais abaixo; cada alteração é propagada para a Janela principal e para todos os simuladores vinculados.
+As caixas Φ, Θ, Ψ e as nove caixas da matriz são exibições **somente leitura**. Para alterar a orientação, gire o cristal na Janela principal, use **Colar do Excel** ou (com **Vincular** marcado) edite os ângulos dos eixos experimentais à direita. Cada alteração é propagada para a Janela principal e para todos os simuladores vinculados.
 
 ### Rotation matrix
 
@@ -105,7 +105,7 @@ A esfera cinza no centro representa a amostra. As pequenas esferas vermelha / ve
 
 ## Sistema de coordenadas experimental
 
-A metade inferior define os ângulos de Euler em um conjunto arbitrário de eixos de rotação e lê/define o estado do goniômetro. Isso é chamado de **Sistema de coordenadas experimental**.
+Na metade direita, você pode definir os ângulos de Euler para eixos de rotação escolhidos entre os eixos positivos X, Y e Z do laboratório, além de ler e ajustar a posição do goniômetro. Essa área corresponde ao **Sistema de coordenadas experimental**.
 
 ### 1º, 2º, 3º eixos
 
@@ -146,7 +146,7 @@ Se o cristal for girado enquanto esta janela estiver fechada com **Vincular** ma
 1. No laboratório, ajuste um goniômetro de modo que o eixo *a* de um cristal fique alinhado com a direção de incidência dos raios X e o eixo *b* fique horizontal.
 2. Insira os ângulos de Euler do goniômetro de laboratório no sistema de coordenadas experimental.
 3. Na Janela principal, gire o cristal de modo que o eixo *a* aponte para a normal da tela e o eixo *b* fique horizontal.
-4. Marque **Vincular** — agora, sempre que você apontar o cristal para uma orientação diferente na Janela principal, os ângulos de goniômetro necessários são exibidos automaticamente.
+4. Marque **Vincular**. Quando você girar o cristal na janela principal arrastando o mouse ou usando os botões de rotação, os ângulos necessários do goniômetro aparecerão automaticamente.
 
 ---
 

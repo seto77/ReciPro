@@ -5,7 +5,7 @@
 **회절 시뮬레이터** 기능은 검출기에 기록된 회절 패턴을 시뮬레이션합니다. 검출기는 시료로부터 일정한 거리에 놓인 유한한 픽셀 평면이며, 입사빔에 대해 기울어질 수 있습니다. 이를 정확하게 재현하려면 검출기와 시료 사이의 기하학적 관계, 그리고 검출기의 픽셀 크기와 픽셀 수가 필요합니다. 기본(방향) 좌표계에 대해서는 [A1.1. 기본 좌표계 및 결정 방향](1-orientation.md)을 참조하십시오.
 
 !!! note "Z와 Y는 방향 좌표계와 다릅니다"
-    검출기 좌표계에서 <span class="rp-steel">$Z$</span>는 빔에 평행하고 <span class="rp-steel">$Y$</span>는 아래쪽을 가리킵니다. 이는 빔이 <span class="rp-blue">$-Z$</span> 방향을 따르고 <span class="rp-green">$Y$</span>가 위쪽을 가리키는 방향 좌표계와 다릅니다. 검출기 좌표계는 통상적인 영상/검출기 관례(원점은 좌측 상단, <span class="rp-steel">$Y$</span>는 아래쪽으로 증가)를 따릅니다.
+    시료를 중심으로 한 실공간 좌표계에서는 <span class="rp-steel">$Z$</span>축이 빔과 평행하고 <span class="rp-steel">$Y$</span>축은 아래를 향합니다. 방위 좌표계에서는 빔이 <span class="rp-blue">$-Z$</span> 방향으로 진행하고 <span class="rp-green">$Y$</span>축이 위를 향합니다. 픽셀 좌표의 원점은 왼쪽 위 모서리이며 <span class="rp-cyan">$Y''$</span>는 아래로 갈수록 커집니다. 검출기 좌표의 원점은 시료에서 검출기 평면에 내린 수선의 발입니다.
 
 ## 회전 전 (검출기가 빔에 수직)
 
@@ -36,7 +36,7 @@
 - <span class="rp-red">**Camera length 1** ($C_1$)</span> = <span class="rp-steel">시료</span>로부터 <span class="rp-red">direct spot</span>까지의 거리.
 - <span class="rp-brown">**Camera length 2** ($C_2$)</span> = <span class="rp-steel">시료</span>로부터 <span class="rp-brown">foot</span>까지의 거리.
 - <span class="rp-brown">**검출기 좌표**</span>의 원점은 <span class="rp-brown">**foot**</span>에 유지되고, <span class="rp-cyan">**픽셀 좌표**</span>의 원점은 <span class="rp-cyan">**좌측 상단 모서리**</span>에 유지됩니다.
-- <span class="rp-steel">$X$ / $Y$</span> 방향은 더 이상 <span class="rp-brown">$X'$ / $Y'$</span>와 일치하지 않습니다.
+- <span class="rp-steel">$X$ / $Y$</span> 방향은 일반적으로 <span class="rp-brown">$X'$ / $Y'$</span>와 일치하지 않습니다.
 
 ## 매개변수 용어집
 

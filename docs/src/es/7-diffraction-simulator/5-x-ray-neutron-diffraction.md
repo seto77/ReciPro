@@ -12,7 +12,7 @@ Condiciones de la GUI: Fuente de ondas = Rayos X / Neutrones · Óptica = Haz pa
 
 ## Descripción general
 
-Los rayos X tienen una longitud de onda mayor que los electrones (Cu Kα: 0.15406 nm = 1.5406 Å), por lo que la esfera de Ewald está más fuertemente curvada. Como resultado, menos puntos de la red recíproca satisfacen simultáneamente la condición de difracción que en el caso de los electrones. Dado que el poder de dispersión atómico es pequeño y la dispersión múltiple es débil, la teoría cinemática de la difracción ofrece una precisión suficiente para las intensidades (el cálculo dinámico solo se admite para electrones).
+Los rayos X de uso habitual en difracción (Cu Kα₁, 0,15406 nm = 1,5406 Å) tienen longitudes de onda mayores que las de los electrones en un microscopio electrónico de transmisión típico. Por ello, la esfera de Ewald tiene mayor curvatura y, en general, menos nodos de la red recíproca cumplen simultáneamente la condición de difracción. Si la dispersión múltiple es débil, la teoría cinemática permite aproximar las intensidades. ReciPro solo admite cálculos de difracción dinámica para electrones.
 
 ---
 
@@ -71,22 +71,22 @@ Simula un patrón de Laue de retrorreflexión con rayos X blancos (policromátic
 
 ![Intensity](../../assets/cap-es-auto/FormDiffractionSimulator.groupBoxSpotProperty.panelSimulationOptions.flowLayoutPanelIntensity.png)
 
-Selecciona el método utilizado para calcular las intensidades de los puntos. Hay dos modos disponibles para los rayos X.
+Permite elegir el método de cálculo de las intensidades de los puntos. Las descripciones siguientes se aplican a la difracción de rayos X con haz paralelo y por precesión. En **Laue posterior (rayos X)**, ambas opciones usan el cuadrado del módulo del factor de estructura y suman las intensidades de los armónicos que se solapan.
 
 ### Solo error de exc.
 
-La intensidad se determina únicamente por la distancia geométrica entre la esfera de Ewald y el punto de la red recíproca (el error de excitación $S_g$). Es máxima en $S_g = 0$ —exactamente sobre la esfera— y decae a medida que crece $\lvert S_g\rvert$, llegando a cero cuando $\lvert S_g\rvert$ supera el **Radio del punto** indicado para el punto de la red recíproca. El factor de estructura se ignora.
+El tamaño o el brillo del punto depende de la distancia radial a la esfera de Ewald en el caso del haz paralelo y de la distancia al plano de la zona de Laue de orden cero en el de la precesión. Con **Esfera sólida** se omiten los puntos cuya distancia es igual o superior al **Radio del punto**. Con **Gaussiana**, se omiten a partir de tres veces ese radio. Se ignora el factor de estructura.
 
 Solo en este modo aparecen las opciones siguientes:
 
 - **Excluir todas las reflexiones prohibidas** / **Excluir reflexiones prohibidas por centrado de red** (por defecto: solo centrado de red) : ocultan las reflexiones prohibidas por el grupo espacial. Las reflexiones que no se ocultan se dibujan con los colores independientes fijados en **Color del punto** (prohibidas por ejes helicoidales/planos de deslizamiento y prohibidas por la red).
-- **Dibujar todos los puntos con el mismo radio** : dibuja todos los puntos con el tamaño correspondiente a $S_g = 0$, independientemente de su error de excitación.
+- **Dibujar todos los puntos con el mismo radio** : muestra cada punto incluido con el tamaño y el brillo que tendría si cumpliera la condición de difracción. El umbral de exclusión no cambia.
 
 ### Cinemática & err. exc.
 
-Además del error de excitación, el factor de estructura cinemático $\lvert F_{hkl} \rvert^2$ se incorpora a la intensidad. Las reglas de extinción se obedecen estrictamente. Los factores de Lorentz y de polarización no se incluyen (se trata de una simulación del patrón geométrico).
+Además del error de excitación, el cuadrado del módulo del factor de estructura cinemático $\lvert F_{hkl} \rvert^2$ se incorpora a la intensidad. Este cálculo cinemático respeta las ausencias sistemáticas. Los factores de Lorentz y de polarización no se incluyen (se trata de una simulación del patrón geométrico).
 
-- **Dispersión anómala (f', f'')** (solo rayos X, activada por defecto) : añade al factor de estructura (también a los anillos de Debye) los términos de dispersión anómala f′, f″ a la energía de rayos X actual. En una estructura no centrosimétrica que contenga dispersores anómalos químicamente distintos, la ley de Friedel deja entonces de cumplirse y las intensidades de $hkl$ / $\bar h\bar k\bar l$ difieren (pares de Bijvoet); el efecto es máximo cerca de un borde de absorción. Desactivada en Laue posterior. Consulte [Factor de estructura](../appendix/a2-beam-interaction/structure-factor.md).
+- **Dispersión anómala (f', f'')** (solo rayos X, activada por defecto) : añade las correcciones de dispersión anómala f′ y f″ a los factores de dispersión atómicos a la energía de rayos X actual, incluidos los que se usan para los anillos de Debye. En un cristal no centrosimétrico, la dispersión anómala puede romper la ley de Friedel y dar intensidades distintas para $hkl$ y $\bar h\bar k\bar l$ (par de Bijvoet). La diferencia depende de la estructura, la reflexión y la energía de los rayos X. Esta opción está desactivada en **Laue posterior (rayos X)**. Consulte [Factor de estructura](../appendix/a2-beam-interaction/structure-factor.md).
 
 > **Nota**: La **teoría dinámica** está deshabilitada para los rayos X (disponible solo cuando se selecciona radiación de electrones).
 
@@ -98,8 +98,8 @@ Además del error de excitación, el factor de estructura cinemático $\lvert F_
 
 Controla cómo se renderiza cada punto de difracción.
 
-- **Esfera sólida / Gaussiana** : modelo geométrico del punto de la red recíproca. **Esfera sólida** dibuja la sección transversal entre una esfera y la esfera de Ewald; con **Cinemática & err. exc.** el radio de la esfera es $R \times I_\text{rel}^{1/3}$ (de modo que el *volumen* de la esfera es proporcional a la intensidad relativa), y con **Solo error de exc.** es el propio *R*. **Gaussiana** utiliza la sección transversal entre una gaussiana 3D con σ = *R* y la esfera de Ewald (la integral de la gaussiana 2D corresponde a la intensidad de difracción); los puntos con $\lvert S_g\rvert \ge 3R$ no se dibujan.
-- **Opacidad** : transparencia del punto (0 = transparente, 1 = opaco).
+- **Esfera sólida / Gaussiana** : modelo geométrico del punto de la red recíproca. La siguiente descripción se aplica a un haz paralelo. **Esfera sólida** dibuja la sección transversal entre una esfera y la esfera de Ewald; con **Cinemática & err. exc.** el radio de la esfera es $R \times I_\text{rel}^{1/3}$ (de modo que el *volumen* de la esfera es proporcional a la intensidad relativa), y con **Solo error de exc.** es el propio *R*. **Gaussiana** utiliza la sección transversal entre una gaussiana 3D con σ = *R* y la esfera de Ewald. Se omiten los puntos cuyos nodos de la red recíproca están a una distancia radial de la esfera de Ewald igual o superior a $3R$.
+- **Opacidad** : opacidad del punto, de 0 a 100 %. Con **Esfera sólida**, el 0 % corresponde a un punto transparente y el 100 % a uno opaco. Con **Gaussiana**, el ajuste solo modifica la opacidad dependiente de la intensidad cuando se usa la escala de color **Gray**.
 - **Radio del punto (R)** : radio del punto de la red recíproca. El tamaño renderizado del punto se determina por la combinación de **Apariencia** y **Cálculo de intensidad**.
 - **Brillo** : activo solo en el modo **Gaussiana**. Establece la intensidad integrada de la gaussiana renderizada.
 - **Escala de color** (solo Gaussiana) : **Gray**, **Cold-warm**, **Spectrum** o **Fire**.
@@ -135,7 +135,7 @@ Seleccionar **Neutrones** en **Fuente de ondas** calcula un patrón de difracci�
 | Reflexiones simultáneas | Pocas | Muchas |
 | Factor de dispersión | Factor de dispersión atómico $f(s)$ | Factor de dispersión de electrones $f_e(s)$ |
 | Efectos dinámicos | Generalmente pequeños | Grandes |
-| Reglas de extinción | Estrictamente obedecidas | Pueden ser violadas por la dispersión múltiple |
+| Reglas de extinción | Se cumplen en el cálculo cinemático. En los experimentos, la difracción múltiple puede dar lugar a reflexiones prohibidas | Pueden incumplirse por la dispersión múltiple |
 
 ---
 

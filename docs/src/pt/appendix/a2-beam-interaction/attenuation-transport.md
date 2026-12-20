@@ -33,7 +33,7 @@ A atenuação mássica total é a soma de três processos, representados separad
 
 $$\left(\frac{\mu}{\rho}\right)_\text{total} = \left(\frac{\tau}{\rho}\right)_\text{photo} + \left(\frac{\mu}{\rho}\right)_\text{Rayleigh} + \left(\frac{\mu}{\rho}\right)_\text{Compton}.$$
 
-Para um composto, a atenuação mássica é a soma ponderada pela massa dos valores elementares, enquanto o coeficiente linear soma diretamente as seções de choque atômicas:
+Em um composto, o coeficiente de atenuação mássico é a média dos coeficientes dos elementos ponderada pelas frações em massa. O coeficiente de atenuação linear é a soma das seções de choque atômicas ponderadas pelas respectivas densidades numéricas, como nas expressões a seguir.
 
 $$\left(\frac{\mu}{\rho}\right)_\text{mix} = \sum_i w_i\left(\frac{\mu}{\rho}\right)_i, \qquad \mu = \sum_i n_i\,\sigma_i,$$
 
@@ -55,11 +55,11 @@ O índice de refração de raios X de um sólido é **ligeiramente menor que 1**
 
 $$n = 1 - \delta + i\beta, \qquad \beta = \frac{\mu_\text{abs}\lambda}{4\pi} = \frac{r_e\lambda^2}{2\pi}\sum_i n_i\,f''_i, \qquad \delta \simeq \frac{r_e\lambda^2}{2\pi}\sum_i n_i\,(Z_i+f'_i),$$
 
-onde $n_i$ é a densidade numérica do elemento $i$ e $r_e$ o raio clássico do elétron. Aqui $\mu_\text{abs}$ é a parte absortiva da atenuação (vinculada a $f''$); ela não precisa ser igual ao $\mu$ total acima, que também contém o espalhamento Rayleigh e Compton. Quando $\delta>0$ o índice de refração é menor que 1, de modo que os raios X sofrem **reflexão externa total** abaixo de um pequeno **ângulo crítico** rasante $\alpha_c$:
+onde $n_i$ é a densidade numérica do elemento $i$ e $r_e$ o raio clássico do elétron. Aqui $\mu_\text{abs}$ é a parte absortiva da atenuação (vinculada a $f''$); ela não precisa ser igual ao $\mu$ total acima, que também contém o espalhamento Rayleigh e Compton. Quando $\delta>0$, a parte real do índice de refração é menor que 1. Na ausência de absorção, os raios X sofrem **reflexão externa total** para ângulos rasantes abaixo do pequeno **ângulo crítico** $\alpha_c$ dado por
 
 $$\alpha_c \simeq \sqrt{2\delta}.$$
 
-Isto decorre da geometria de refração: para um ângulo rasante $\alpha$, o vetor de onda vertical dentro do sólido é $k_z^2 \simeq k^2(\alpha^2 - 2\delta)$, que atinge zero em $\alpha = \alpha_c = \sqrt{2\delta}$; abaixo disso a onda não consegue se propagar para dentro do material e é totalmente refletida. A expressão pressupõe o limite sem perdas $\beta \ll \delta$: com um $\beta$ finito, uma onda evanescente ainda penetra alguns nanômetros e a refletividade fica ligeiramente abaixo de 1. Logo acima de uma borda de absorção, $\delta$ pode até se tornar negativo; nesse caso não há ângulo crítico e o ReciPro não reporta nenhum. A parte real da **densidade de comprimento de espalhamento**, $\text{SLD} = r_e\sum_i n_i (Z_i + f'_i)$, fixa $\delta$ e é o análogo de raios X da SLD de nêutrons usada em refletometria. O ReciPro reporta $\delta$, $\beta$, $\alpha_c$ (listado como **θc** na tabela escalar) e a SLD de raios X.
+Para um ângulo rasante $\alpha$ pequeno e absorção desprezível, a componente $k_z$ do vetor de onda no sólido normal à superfície satisfaz $k_z^2 \simeq k^2(\alpha^2 - 2\delta)$. Abaixo do ângulo crítico, na ausência de perdas, $k_z$ é puramente imaginário e a onda é evanescente, com amplitude que decai com a profundidade. A absorção reduz a refletividade para valores inferiores a 1. Logo acima de uma borda de absorção, $\delta$ pode até se tornar negativo; nesse caso não há ângulo crítico e o ReciPro não indica nenhum. A parte real da **densidade de comprimento de espalhamento**, $\text{SLD} = r_e\sum_i n_i (Z_i + f'_i)$, fixa $\delta$ e é o análogo de raios X da SLD de nêutrons usada em refletometria. O ReciPro informa $\delta$, $\beta$, $\alpha_c$ (listado como **θc** na tabela escalar) e a SLD de raios X.
 
 ---
 
@@ -73,7 +73,7 @@ A seção de choque elástica $\sigma_\text{el}$ mede com que facilidade um úni
 
 $$\sigma_\text{el} = 2\pi\int_0^\pi \frac{d\sigma}{d\Omega}\,\sin\Theta\,d\Theta, \qquad \frac{d\sigma}{d\Omega} \propto \frac{Z^2}{E^2}\,\frac{1}{\big[\sin^2(\Theta/2)+\eta\big]^2},$$
 
-onde o parâmetro de blindagem $\eta$ arredonda a divergência para a frente da seção de choque de Rutherford pura; o tratamento de Mott inclui adicionalmente os efeitos de spin e relativísticos que o Rutherford blindado omite. A partir da seção de choque,
+onde o parâmetro de blindagem $\eta$ regulariza a divergência da seção de choque de Rutherford no espalhamento para a frente. O modelo de Mott descreve o espalhamento de forma relativística e inclui o spin do elétron. A aproximação de Rutherford com blindagem do ReciPro também usa expressões relativísticas para a massa e a velocidade do elétron. A partir da seção de choque,
 
 $$\Sigma_\text{el} = \sum_i n_i\,\sigma_{\text{el},i}, \qquad \lambda_\text{el} = \frac{1}{\Sigma_\text{el}},$$
 
@@ -85,7 +85,7 @@ A energia é perdida principalmente em excitações eletrônicas (ionização, p
 
 $$S(E) = -\frac{dE}{ds} > 0,$$
 
-onde aqui $s$ é o **comprimento do caminho** ao longo da trajetória (a variável da curva *|dE/ds|* da aba), não a variável de espalhamento $\sin\theta/\lambda$ usada em outras partes deste apêndice. O próprio gradiente $dE/ds$ é negativo, de modo que a aba traça seu módulo $S$ para cima. Em energias de keV, ele segue, conceitualmente, a forma de **Bethe**
+onde aqui $s$ é o **comprimento percorrido** ao longo da trajetória, não a variável de espalhamento $\sin\theta/\lambda$ usada em outras partes deste apêndice. O próprio gradiente $dE/ds$ é negativo, de modo que o gráfico do poder de freamento mostra o módulo $S$ em função da energia $E$ do elétron. Em energias de keV, ele segue, conceitualmente, a forma de **Bethe**
 
 $$S(E) \;\propto\; \frac{Z\rho}{A}\,\frac{1}{E}\,\ln\!\frac{E}{J},$$
 
@@ -97,7 +97,7 @@ com $E$ em eV, $\lambda_\text{in}$ em Å, e os parâmetros $\beta_\text{T},\gamm
 
 ### Dois tipos de alcance
 
-- **Alcance CSDA** — a aproximação de desaceleração contínua (continuous-slowing-down approximation) integra o poder de freamento para fornecer o comprimento total do caminho percorrido antes de o elétron parar:
+- **Alcance CSDA** — na aproximação de desaceleração contínua, a integral do inverso do poder de freamento em relação à energia estima o comprimento do trajeto do elétron à medida que ele perde velocidade, conforme a expressão
 
 $$R_\text{CSDA} = \int_{E_\text{cut}}^{E_0} \frac{dE}{S(E)}.$$
 
@@ -113,7 +113,7 @@ Os dois respondem a perguntas diferentes — distância total percorrida vs. qu�
 
 ## Nêutrons — seção de choque macroscópica e a lei 1/v
 
-Para nêutrons não há curva de atenuação dependente da energia; a interação é fixada por **seções de choque nucleares**. O feixe é atenuado pela seção de choque total macroscópica, ela própria a soma das partes coerente, incoerente e de absorção:
+Para nêutrons, o ReciPro exibe uma tabela de **seções de choque nucleares** para elementos de composição isotópica natural e não traça a curva de atenuação em função da energia. O feixe é atenuado pela seção de choque total macroscópica, ela própria a soma das partes coerente, incoerente e de absorção:
 
 $$\Sigma_\text{total} = \sum_i n_i\,\sigma_{\text{total},i}, \qquad \sigma_\text{total} = \sigma_\text{coh} + \sigma_\text{inc} + \sigma_\text{abs}(\lambda), \qquad T = e^{-\Sigma_\text{total} t},$$
 
@@ -121,7 +121,7 @@ com comprimento de atenuação $1/\Sigma_\text{total}$. A parte de absorção de
 
 $$\sigma_\text{abs}(\lambda) = \sigma_\text{abs}(\lambda_0)\,\frac{\lambda}{\lambda_0}, \qquad \lambda_0 = 1.798\ \text{Å}\ (\text{thermal}, 2200\ \text{m/s}).$$
 
-Alguns absorvedores fortes (Cd, Sm, Eu, Gd) têm **ressonâncias** de baixa energia que violam o escalonamento 1/v simples; o ReciPro sinaliza esses nuclídeos. A **densidade de comprimento de espalhamento** coerente, $\text{SLD} = \sum_i n_i\, b_{\text{coh},i}$, é o análogo de nêutrons da SLD de raios X acima.
+Alguns absorvedores fortes (Cd, Sm, Eu, Gd) têm **ressonâncias** de baixa energia que violam o escalonamento 1/v simples. Se algum desses elementos estiver presente, o ReciPro marca a seção de choque média de absorção com um asterisco. A **densidade de comprimento de espalhamento** coerente, $\text{SLD} = \sum_i n_i\, b_{\text{coh},i}$, é o análogo de nêutrons da SLD de raios X acima.
 
 ---
 
@@ -129,10 +129,10 @@ Alguns absorvedores fortes (Cd, Sm, Eu, Gd) têm **ressonâncias** de baixa ener
 
 Os três feixes sondam profundidades muito diferentes — a razão prática pela qual respondem a perguntas diferentes:
 
-| Feixe | Amostra típica | Penetração (ordem de grandeza) | Determinada por |
+| Feixe | Amostra típica | Comprimento de atenuação típico ou espessura útil da amostra | Grandezas relevantes |
 |---|---|---|---|
 | Raios X (≈8 keV) | pó / monocristal | 10–100 µm | $\mu = \rho(\mu/\rho)$ |
-| Elétron (≈200 keV) | folha TEM | 10–100 nm (útil) | MFP elástico + perda inelástica |
+| Elétrons (≈200 keV) | Lâmina para MET | 10–100 nm (exemplo de espessura adequada para uma lâmina de MET) | Livre caminho médio elástico e perda inelástica |
 | Nêutron (térmico) | volume, tamanho de cm | 1–10 cm | $\Sigma_\text{total}$ |
 
 As mesmas escalas de comprimento explicam por que os elétrons exigem amostras ultrafinas e teoria dinâmica, enquanto os nêutrons enxergam uma amostra volumétrica inteira sob cinemática de espalhamento simples.

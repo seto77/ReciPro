@@ -5,7 +5,7 @@
 Die Funktion **Beugungssimulator** simuliert das auf einem Detektor aufgezeichnete Beugungsmuster. Der Detektor ist eine endliche Ebene aus Pixeln, die in einem festen Abstand zur Probe angeordnet ist und gegenüber dem einfallenden Strahl gekippt sein kann. Um dies genau zu reproduzieren, sind die geometrische Beziehung zwischen Detektor und Probe sowie die Pixelgröße und Pixelanzahl des Detektors erforderlich. Zum grundlegenden (Orientierungs-)Koordinatensystem siehe [A1.1. Grundlegendes Koordinatensystem und Kristallorientierung](1-orientation.md).
 
 !!! note "Z und Y unterscheiden sich vom Orientierungssystem"
-    Im Detektor-Koordinatensystem ist <span class="rp-steel">$Z$</span> parallel zum Strahl und <span class="rp-steel">$Y$</span> zeigt nach unten. Dies unterscheidet sich vom Orientierungs-Koordinatensystem, in dem der Strahl entlang <span class="rp-blue">$-Z$</span> verläuft und <span class="rp-green">$Y$</span> nach oben zeigt. Das Detektorsystem folgt der üblichen Bild-/Detektorkonvention (Ursprung oben links, <span class="rp-steel">$Y$</span> nimmt nach unten zu).
+    Im Realraumkoordinatensystem mit Ursprung in der Probe ist <span class="rp-steel">$Z$</span> parallel zum Strahl und <span class="rp-steel">$Y$</span> zeigt nach unten. Dies unterscheidet sich vom Orientierungs-Koordinatensystem, in dem der Strahl entlang <span class="rp-blue">$-Z$</span> verläuft und <span class="rp-green">$Y$</span> nach oben zeigt. Der Ursprung der Pixelkoordinaten liegt in der linken oberen Ecke. <span class="rp-cyan">$Y''$</span> nimmt nach unten zu. Der Ursprung der Detektorkoordinaten ist der Lotfußpunkt der Probe auf der Detektorebene.
 
 ## Vor der Drehung (Detektor senkrecht zum Strahl)
 
@@ -36,7 +36,7 @@ Sobald der Detektor gekippt ist:
 - <span class="rp-red">**Camera length 1** ($C_1$)</span> = Abstand von der <span class="rp-steel">Probe</span> zum <span class="rp-red">direct spot</span>.
 - <span class="rp-brown">**Camera length 2** ($C_2$)</span> = Abstand von der <span class="rp-steel">Probe</span> zum <span class="rp-brown">foot</span>.
 - Der Ursprung der <span class="rp-brown">**Detektorkoordinaten**</span> bleibt am <span class="rp-brown">**foot**</span>; der Ursprung der <span class="rp-cyan">**Pixelkoordinaten**</span> bleibt an der <span class="rp-cyan">**oberen linken Ecke**</span>.
-- Die Richtungen <span class="rp-steel">$X$ / $Y$</span> fallen nicht mehr mit <span class="rp-brown">$X'$ / $Y'$</span> zusammen.
+- Die Richtungen <span class="rp-steel">$X$ / $Y$</span> fallen im Allgemeinen nicht mehr mit <span class="rp-brown">$X'$ / $Y'$</span> zusammen.
 
 ## Parameter-Glossar
 

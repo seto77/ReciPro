@@ -10,7 +10,7 @@ Praktische Beispiele für ReciPro-Makros. Die ersten paar sind einsteigerfreundl
 
 ### A. Grundlegende Schleife
 
-Der einfachste Weg, den Editor kennenzulernen. Führen Sie dies mit **Step by step** aus und beobachten Sie, wie sich `i` und `sq` im Debug-Panel ändern — das ist die ReciPro-Art, Werte „auszugeben" (`print()` funktioniert nicht).
+Führen Sie das Beispiel mit **Step by step** aus und beobachten Sie im Debug-Panel, wie sich `i` und `sq` ändern. So können Sie im Makro-Editor Werte prüfen. Die Ausgabe von `print()` zeigt der Editor nicht an.
 
 ```python
 # Loop 10 times and compute the squares.
@@ -45,6 +45,8 @@ ReciPro.Dir.ProjectAlongAxis(0, 0, 1)
 
 ### E. Über die ersten paar Kristalle iterieren
 
+Dieses Beispiel setzt mindestens fünf Einträge in der Kristallliste voraus.
+
 ```python
 # Collect the names of the first 5 crystals in the list.
 names = []
@@ -71,6 +73,8 @@ ReciPro.Dir.ProjectAlongAxis(0, 0, 1)
 ## Stapelbeispiele
 
 ### 1. Beugungsmuster für alle Kristalle speichern
+
+Dieses Beispiel verwendet die kinematische Beugung. `SkipRendering` unterdrückt das Zeichnen der Reflexe nur bei dynamischer Beugung.
 
 ```python
 folder = ReciPro.File.GetDirectoryPath()
@@ -146,7 +150,7 @@ ReciPro.File.SaveText(info, "spot_info.csv")
 
 ## Tipps
 
-- **Werte inspizieren**: `print()` funktioniert in dieser Umgebung nicht (keine Konsole). Verwenden Sie die Ausführung **Step by step** und beobachten Sie das Debug-Panel, das die lokalen Variablen in jeder Zeile auflistet.
+- **Werte prüfen** – Der Makro-Editor zeigt die Ausgabe von `print()` nicht an. Bei externer Ausführung lässt sie sich erfassen. Mit **Step by step** sehen Sie die lokalen Variablen für jede Zeile im Debug-Panel.
 - **`math` ist vorab importiert**: `math.sqrt(x)`, `math.sin(x)`, `math.pi`, `math.radians(deg)` sind ohne `import math` verfügbar.
 - **Stapel-Beschleunigung**: `ReciPro.DifSim.SkipRendering = True` überspringt das Zeichnen der Reflexe nur im **dynamischen** Modus (die Rechnung selbst läuft weiter, daher eignet es sich für `SpotInfo()`-Stapel; gespeicherte Bilder enthalten keine Reflexe). Setzen Sie es danach auf `False` zurück. Im kinematischen/Anregungsmodus hat es keine Wirkung.
 - **Auf das Rendering warten**: Rufen Sie `ReciPro.Sleep(ms)` auf, um die Ausführung anzuhalten, wenn die GUI nachkommen muss.

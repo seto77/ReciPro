@@ -49,7 +49,7 @@ $$I_{\mathrm{CBED}}(\mathbf Q)=
 \sum_{\mathbf K\in\mathrm{aperture}}
 \left|\psi_{\mathbf K}(\mathbf Q,t)\right|^2$$
 
-더 넓은 영역에 걸친 위상 가간섭성이 중요한 LACBED와 같은 모드의 경우, 먼저 진폭을 합한 다음 세기를 취해야 합니다.
+겹치는 회절파가 결맞게 간섭할 때는 먼저 진폭을 합한 뒤 그 절댓값을 제곱해야 합니다. ReciPro의 LACBED 모드는 투과 디스크(000)만 출력하며 겹치는 이웃 디스크의 기여는 제외합니다.
 
 ---
 
@@ -76,4 +76,4 @@ CBED는 블로흐파 해의 두께 의존성을 회절 디스크 내부의 세�
 
 - [동역학적 계산 (공통 코어)](calculation.md)
 - [부록 A3. 블로흐파 방법에 의한 동역학적 회절](index.md)
-- [7.4. CBED 시뮬레이션](../../7-diffraction-simulator/3-cbed-simulation.md)
+- [7.3. CBED 시뮬레이션](../../7-diffraction-simulator/3-cbed-simulation.md)

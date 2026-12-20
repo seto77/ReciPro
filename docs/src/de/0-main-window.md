@@ -16,7 +16,7 @@ Beim Start von ReciPro erscheint das Hauptfenster. Von diesem Fenster aus wähle
 
 ## Tastatur- & Maus-Kurzbefehle {#keyboard-mouse-shortcuts}
 
-Das Hauptfenster installiert mehrere **anwendungsweite** Kurzbefehle. Sie bleiben aktiv, während die Fenster Strukturansicht, Stereonetz, Beugungssimulator und Spot ID v1 den Fokus haben.
+Die Tastenkürzel zum Drehen des Kristalls funktionieren im Hauptfenster, in der Strukturansicht, im Stereonetz, im Beugungssimulator und in Spot ID v1. Das Tastenkürzel für einen Screenshot der Benutzeroberfläche funktioniert in allen Fenstern.
 
 | Kurzbefehl | Aktion |
 |----------|--------|
@@ -69,11 +69,12 @@ Wenn Sie ReciPro zum ersten Mal verwenden, folgen Sie diesen Schritten:
 | Menüpunkt | Beschreibung |
 |-----------|-------------|
 | Tooltips anzeigen | Die Tooltips in allen Fenstern ein- oder ausblenden — die der Steuerelemente, der Symbolleisten- und Menüeinträge, der Tabellenzellen und der Registerkarten; die Einstellung bleibt für den nächsten Start erhalten <!-- 261106Cl 作者の決定 C9 --> <!-- 261106Cl 作者の決定 A20 --> |
-| Dunkler Modus | Zwischen hellem und dunklem Farbdesign umschalten |
-| Miller-Bravais-Index (hkil) verwenden | In der gesamten Anwendung die 4-Index-Notation für trigonale/hexagonale Systeme verwenden |
+| Dunkler Modus | Zwischen hellem und dunklem Farbdesign umschalten. Speichern Sie Ihre Arbeit, bevor Sie den erforderlichen Neustart bestätigen. |
+| Miller-Bravais-Index (hkil) verwenden | In der gesamten Anwendung die Vierindexschreibweise für hexagonale Kristalle und für trigonale Kristalle in hexagonaler Aufstellung verwenden |
 | Ionische Streufaktoren verwenden | In den dynamischen Elektronenrechnungen (Bloch-Wellen-Methode), einschließlich der Kikuchi-Profile, ionische Elektronen-Streufaktoren (Peng) für die den Atomen zugeordneten Ionen verwenden; der Monopolterm für $g \neq 0$ wird nur zu den elastischen Koeffizienten $U_g$ addiert (die TDS-Absorption und die Kikuchi-TDS-Quelle verwenden den endlichen ionischen Anteil). Ohne Häkchen werden Streufaktoren neutraler Atome verwendet. Ist die Elementarzelle nicht ladungsneutral ($\Sigma q \neq 0$), entfällt der Monopolterm und nur der endliche Anteil (abgeschirmtes Ion) wird verwendet; beim Einschalten der Option erscheint ein Hinweis |
 | Vollen Auslenkungstensor für die Absorption verwenden (SAED, HRTEM, PED, CBED, STEM) | Für Atome mit anisotropen Auslenkungsparametern wird die Absorption durch thermisch diffuse Streuung in den Simulationen mit parallelem Strahl (SAED), HRTEM, Präzession (PED), CBED (einschließlich LACBED und der dynamischen Verfeinerung von Spot ID) und STEM (Ausbreitung der Sonde) aus dem vollen Auslenkungstensor berechnet (standardmäßig an). Ohne Häkchen gilt die Absorptionsmethode bis v.4.954 (CBED und STEM: bis v.4.955) (B-Wert in Richtung jedes Reflexes); die Absorptionsmatrix kann dann unphysikalische negative Eigenwerte haben. Bei STEM ändert sich nur die Ausbreitung der Sonde: Der Detektorkern des ringförmigen TDS-Signals und der EDX-Ionisationskern bleiben wie bisher, beide Bilder spiegeln aber die geänderte Ausbreitung wider. EBSD-Simulationen sowie Kristalle mit ausschließlich isotropen Auslenkungsparametern ändern sich nicht. HRTEM-, CBED-, STEM- und Potentialbilder nach dem Umschalten neu berechnen. Siehe [Dynamische Berechnung](appendix/a3-bloch-wave/calculation.md) |
 | Externe Makrobefehle annehmen (Named Pipe) | Auf der Named Pipe `ReciPro.Macro.v1` lauschen und von externen Programmen gesendete Makros ausführen — siehe [Externe Steuerung](20-macro/3-external-control.md) |
+| KI-Anbindung (MCP)… | [KI-Assistenten einrichten](20-macro/4-ai-mcp.md) |
 | Registrierungseinstellungen beim Beenden zurücksetzen (wirksam nach Neustart) | Einstellungen beim nächsten Neustart zurücksetzen (registrierte Makros bleiben erhalten) |
 | Crystallography.Native-Bibliothek deaktivieren (Neustart erforderlich) | Auf verwalteten Code zurückfallen, falls die native (C++) Bibliothek nicht geladen werden kann |
 | Gesamtes OpenGL-Rendering deaktivieren (Neustart erforderlich) | Für ältere GPUs / Remotedesktop |
@@ -117,7 +118,7 @@ Der Rotationszustand des Kristalls wird vom Beugungssimulator, der Strukturansic
 Zeigt die Kristallorientierung. Zum Drehen ziehen. Achsen: rot = *a*, grün = *b*, blau = *c*.
 
 ### Rotation rücksetzen
-Setzt auf den Anfangszustand zurück: *c*-Achse senkrecht zum Bildschirm, *b*-Achse nach oben.
+Stellt die Ausgangsorientierung wieder her. Die *c*-Achse steht senkrecht zum Bildschirm, die Projektion der *b*-Achse auf den Bildschirm zeigt nach oben.
 
 ### Zonenachse
 Zeigt die zur Bildschirmnormalen nächstgelegene Zonenachse [*uvw*] an. Kandidaten sind die teilerfremden Indizes (ggT = 1) mit $|u|+|v|+|w| \le$ der Grenze im max-UVW-Feld (1–100, Standard 30); ein Doppelklick auf die Indexbeschriftung blendet dieses Feld ein bzw. aus.
@@ -200,7 +201,7 @@ Gitterparameter, Symmetrie und daraus abgeleitete Größen.
 | Symmetrie | Wählen Sie **Kristallsystem**, **Punktgruppe** und **Raumgruppe**. Geben Sie in das Feld **Suchen** ein, um passende Kandidaten aufzulisten (Groß-/Kleinschreibung beachten). |
 | Zellvolumen / Zellmasse | Volumen und Masse der Elementarzelle. Das Volumen wird entsprechend der **Einheit**-Auswahl in Å³ / nm³ angezeigt; die Masse in 10⁻²⁴ g. |
 | Molvolumen / Molmasse / Dichte | Molvolumen (cm³/mol, pro Formeleinheit), molare Masse (g/mol) und Dichte (g/cm³). Wird **nur angezeigt, wenn Atome eingegeben wurden**. |
-| Mittleres Z (Anzahl) / Mittleres Z (Masse) / Mittleres A | Anzahl- bzw. massengewichtete mittlere Ordnungszahl und mittleres Atomgewicht pro Atom (g/mol). Besetzungen werden berücksichtigt. |
+| Mittleres Z (Anzahl) / Mittleres Z (Masse) / Mittleres A | Nach Atomzahl bzw. Masse gemittelte Ordnungszahl und mittlere molare Masse bezogen auf ein Mol Atome (g/mol). Die Besetzungsgrade gehen in die Mittelwerte ein. |
 | Fehler anzeigen | Die Fehlerfelder (±) der Gitterkonstanten anzeigen. |
 | Change axes/origin setting | Wie der Kontextmenüpunkt **Achsen-/Ursprungseinstellung ändern**: in eine andere Achsen-/Ursprungsaufstellung derselben Raumgruppe umwandeln. |
 | Atomdichte / Elektronendichte | Anzahl der Atome bzw. Elektronen pro Zellvolumen, angezeigt in Å⁻³ / nm⁻³ entsprechend der **Einheit**-Auswahl. |
@@ -220,7 +221,7 @@ Legen Sie Spezies, Position, Temperaturfaktor und Streufaktor jedes Atoms fest. 
 
 Klicken Sie mit der rechten Maustaste auf eine Atomzeile und wählen Sie **Äquivalente Atompositionen anzeigen**, um ein kleines Fenster zu öffnen, das alle durch die Symmetrieoperationen der Raumgruppe erzeugten Positionen auflistet; die Schaltfläche **Copy** kopiert die Liste als tabulatorgetrennten Text (z. B. zum Einfügen in eine Tabellenkalkulation).
 
-**Ursprungsverschiebung**: verschiebt den Ursprung aller Atomkoordinaten. Wählen Sie das Vorzeichen mit **+** / **−** und drücken Sie dann einen der voreingestellten Vektoren — (⅛ ⅛ ⅛), (¼ ¼ ¼), (0 ¼ ⅛), (¼ 0 ¼), (0 ¼ ¼), (¼ ¼ 0), (¼ −¼ 0), (¼ −¼ ¼), (0 ¼ −⅛) — oder verwenden Sie **Apply custom shift** für einen beliebigen Betrag.
+**Ursprungsverschiebung** addiert den angegebenen Verschiebungsvektor zu den fraktionellen Koordinaten aller Atome. Wählen Sie das Vorzeichen mit **+** / **−** und drücken Sie dann einen der voreingestellten Vektoren — (⅛ ⅛ ⅛), (¼ ¼ ¼), (0 ¼ ⅛), (¼ 0 ¼), (0 ¼ ¼), (¼ ¼ 0), (¼ −¼ 0), (¼ −¼ ¼), (0 ¼ −⅛) — oder verwenden Sie **Benutzerdefinierte Verschiebung anwenden** für einen beliebigen Vektor.
 
 **Auslenkung (B)** (Debye–Waller- / Temperaturfaktor):
 
@@ -280,7 +281,7 @@ Die senkrechte Schaltflächenleiste rechts startet die unten aufgeführten Analy
 
 | Schaltfläche | Beschreibung | Details |
 |--------|-------------|---------|
-| Kristall-Datenbank | Kristalle aus den mitgelieferten / Online-Datenbanken suchen und importieren | [1. Kristalldatenbank](1-crystal-database.md) |
+| Kristalldatenbank | Kristalle in der mitgelieferten AMCSD und der lokal gespeicherten, zuvor heruntergeladenen COD suchen und importieren | [1. Kristalldatenbank](1-crystal-database.md) |
 | Symmetrie-Information | Raumgruppeninformationen und Symmetriediagramme aus *International Tables* Vol. A | [2. Symmetrieinformationen](2-symmetry-information.md) |
 | Strahl-Wechselwirkung | Strahl-Kristall-Wechselwirkung: Reflexe, Abschwächung, Streufaktoren, Fluoreszenz | [3. Strahl-Wechselwirkung](3-beam-interaction.md) |
 | Rotations-Geometrie | 3D-Rotationsmatrix / Goniometerwinkel | [4. Rotationsgeometrie](4-rotation-geometry.md) |

@@ -117,11 +117,10 @@
   </data>
   <data name="listBox.ToolTip" xml:space="preserve">
     <value>結晶リストを表示します。
-新規追加するには、下の「結晶情報」で結晶データを入力し、「リスト
-へ追加」を押します。変更するには対象結晶を選択し、″Crystal
-Information″パネルで変更後、″選択結晶と入れ替え″します。削除
-するには対象結晶を選択し、″削除″します。リストに載っているすべ
-ての結晶を削除するには″すべての結晶を削除″します。</value>
+新規追加するには、下の「結晶情報」で結晶データを入力し、「リストへ追加」を押します。
+変更するには、対象の結晶を選択し、「結晶情報」で変更した後、「選択中の結晶を置換」を押します。
+削除するには、対象の結晶を選択し、「削除」を押します。
+リストのすべての結晶を削除するには、「すべての結晶を削除」を押します。</value>
   </data>
   <data name="buttonClearAllCrystals.Text" xml:space="preserve">
     <value>すべての結晶を削除</value>
@@ -160,7 +159,7 @@ Information″パネルで変更後、″選択結晶と入れ替え″します
     <value>結晶を新規にリストに加えます。</value>
   </data>
   <data name="buttonReplace.Text" xml:space="preserve">
-    <value>↑ 選択結晶と入れ替え ↑</value>
+    <value>↑ 選択中の結晶を置換 ↑</value>
   </data>
   <data name="buttonReplace.ToolTip" xml:space="preserve">
     <value>リスト中の選択されている結晶を置き換えます。</value>
@@ -301,7 +300,7 @@ Information″パネルで変更後、″選択結晶と入れ替え″します
     <value>おおよその晶帯軸指数</value>
   </data>
   <data name="label8.Text" xml:space="preserve">
-    <value>回転状態表示/制御</value>
+    <value>結晶方位の表示・設定</value>
   </data>
   <data name="toolStripLabel1.Text" xml:space="preserve">
     <value>機能</value>
@@ -498,7 +497,7 @@ SAED・HRTEM・歳差 (PED)・CBED・STEM (プローブの伝播) の計算で�
     <value>Github ページ(&amp;G)</value>
   </data>
   <data name="reportBugsRequestsOrCommentsToolStripMenuItem1.Text" xml:space="preserve">
-    <value>バグ、要望報告(&amp;R)</value>
+    <value>バグ報告・機能の要望(&amp;R)</value>
   </data>
   <data name="helpwebToolStripMenuItem.Text" xml:space="preserve">
     <value>使い方 (WEB)(&amp;W)</value>
@@ -718,7 +717,7 @@ SAED・HRTEM・歳差 (PED)・CBED・STEM (プローブの伝播) の計算で�
     <value>ミラー・ブラベー指数 (hkil) を使う</value>
   </data>
   <data name="captureGUIToolStripMenuItem.Text" xml:space="preserve">
-    <value>(実験的) GUI 部品をキャプチャ</value>
+    <value>(実験的) 画面の各部分をキャプチャ</value>
   </data>
   <data name="powderDiffractionFunctionToolStripMenuItem.Text" xml:space="preserve">
     <value>(実験的) 粉末回折機能</value>

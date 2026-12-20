@@ -214,7 +214,7 @@ Positive 表示越亮越强；Negative
   </data>
   <data name="comboBoxScale.ToolTip" xml:space="preserve">
     <value>选择用于将盘强度映射为显示颜色的色阶
-（Gray、Cold-Warm、Spectrum 或 Fire）。</value>
+（Gray、Cold-warm、Spectrum 或 Fire）。</value>
   </data>
   <data name="trackBarGamma.ToolTip" xml:space="preserve">
     <value>设置 gamma 值。
@@ -275,7 +275,7 @@ Positive 表示越亮越强；Negative
 外侧的盘看起来越亮。</value>
   </data>
   <data name="label11.ToolTip" xml:space="preserve">
-    <value>选择色阶（Gray / Cold-Warm / Spectrum / Fire）。</value>
+    <value>选择色阶（Gray / Cold-warm / Spectrum / Fire）。</value>
   </data>
   <data name="label3.ToolTip" xml:space="preserve">
     <value>选择梯度方向

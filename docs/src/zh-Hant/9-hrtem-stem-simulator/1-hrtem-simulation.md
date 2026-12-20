@@ -10,7 +10,7 @@
 
 ## 概觀
 
-穿透試樣的電子波在物鏡像差的影響下成像，即形成 HRTEM 影像。ReciPro 以布洛赫波法（動力學計算）計算電子波在試樣內部的傳播，並透過相位對比轉移函式 (PCTF) 產生 HRTEM 影像。
+電子波穿透試樣後，經物鏡成像，形成受物鏡像差影響的 HRTEM 影像。ReciPro 以布洛赫波法（動力學計算）求出電子波在試樣內的傳播，再用複數透鏡函數的準同調近似法，或傳輸交叉係數 (TCC) 法計算 HRTEM 影像。
 
 ### 計算流程
 
@@ -27,7 +27,7 @@
 
 ![試樣](../../assets/cap-zh-Hant-auto/FormImageSimulator.splitContainer1.flowLayoutPanelModeSelection.groupBoxSampleProperty.png)
 
-- **厚度** ：試樣厚度 (nm)。HRTEM 影像強烈依賴於厚度。在 **序列影像** 模式下此值會被忽略，改用下述的厚度清單。
+- **厚度**：試樣厚度 (nm)。厚度對 HRTEM 影像影響很大。在 **序列影像** 模式下，只有勾選 **厚度 (nm)** 時才會改用厚度清單。若只改變散焦量，仍會使用此值。
 
 ---
 
@@ -60,7 +60,7 @@ $$\chi(u) = \pi\lambda\,\Delta f\,u^2 + \tfrac{\pi}{2}\,C_s\lambda^3 u^4 ,$$
 
 $$\Delta f_{\text{Scherzer}} = -\sqrt{\tfrac{4}{3}\,C_s \lambda}\quad\left(\approx -1.155\,\sqrt{C_s \lambda}\right)$$
 
-在此條件下，PCTF 在寬廣的空間頻率範圍內為負值，因此原子位置呈現暗對比。ReciPro 採用此原始 Scherzer 值（透過將像差相位 $\chi$ 的最小值設為 $-2\pi/3$ 推導而得），GUI 中顯示的值即遵循此公式。請注意，部分文獻改用 *延伸 Scherzer* 值 $-1.2\sqrt{C_s\lambda}$，可使傳遞頻帶更寬。
+當球面像差為正且試樣為弱相位物體時，在此散焦量下，PCTF 在很廣的空間頻率範圍內為負值，原子位置通常呈暗對比。ReciPro 採用此原始 Scherzer 值（透過將像差相位 $\chi$ 的最小值設為 $-2\pi/3$ 推導而得），GUI 中顯示的值即遵循此公式。請注意，部分文獻改用 *延伸 Scherzer* 值 $-1.2\sqrt{C_s\lambda}$，可使傳遞頻帶更寬。
 
 ---
 
@@ -86,7 +86,7 @@ $$E_\text{s}(u)=\exp\!\left[-\pi^2\beta^2u^2\left(\Delta f+C_s\lambda^2u^2\right
 
 ![物鏡光圈 (HRTEM 選項)](../../assets/cap-zh-Hant-auto/FormImageSimulator.splitContainer1.groupBoxOpticalProperty.groupBoxHREMoption1.png)
 
-限制通過物鏡光圈的繞射波。布洛赫波計算本身一律使用 **繞射波** 中設定的波數；光圈再從這些繞射束中選出對影像有貢獻者（當 $|\mathbf{g}-\mathbf{c}| < 2\sin(\alpha_\text{obj}/2)/\lambda$ 時繞射束通過，$\mathbf{c}$ 為光圈中心）。若通過的繞射束少於兩條，計算會停止，並顯示請您放大光圈的訊息。
+限制通過物鏡光圈的繞射波。布洛赫波計算以 **繞射波** 的設定值為目標束數來選取繞射束；光圈再從這些繞射束中選出對影像有貢獻者（當 $|\mathbf{g}-\mathbf{c}| < 2\sin(\alpha_\text{obj}/2)/\lambda$ 時繞射束通過，$\mathbf{c}$ 為光圈中心）。若通過的繞射束少於兩條，計算會停止，並顯示請您放大光圈的訊息。
 
 - **大小** ：物鏡光圈的半角 (mrad，預設 12)。值越小，被截去的高角度繞射波越多，高解析細節也越平滑。同時顯示對應的倒易空間半徑 $\sin\theta/\lambda$ (nm⁻¹)。
 - **位移 X** / **Y** ：物鏡光圈中心的位移 (mrad)。用於移位光圈的暗場成像；照明本身並不傾斜。
@@ -126,7 +126,7 @@ $$E_\text{s}(u)=\exp\!\left[-\pi^2\beta^2u^2\left(\Delta f+C_s\lambda^2u^2\right
 | **Start / 步進 / 數量** | 起始值、步進寬度與影像張數。這些值會展開至下方的清單框，清單框也可直接編輯 |
 | **水平方向：** | 同時掃描厚度與散焦時，沿格狀排列水平方向配置的量（**散焦** 或 **厚度**） |
 
-同時掃描厚度與散焦時，會產生列 × 行的影像矩陣。每個量的 **數量** 上限為 20。只掃描一個量且影像多於兩張時，該列會折返排成近似正方形的格狀。
+同時掃描厚度與散焦時，會產生列 × 欄的影像矩陣。每個量的 **數量** 欄最多可輸入 21。只掃描一個量且影像多於兩張時，該列會折返排成近似正方形的格狀。
 
 ---
 

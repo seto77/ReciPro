@@ -40,7 +40,7 @@ Cette fenêtre n'a pas de combinaisons avec des touches de modification ; elle s
 
 ![Tableau de la base de données de cristaux](../assets/cap-fr-auto/FormCrystalDatabase.crystalDatabaseControl.png)
 
-Affiche les cristaux correspondant aux critères de recherche. Sélectionnez un cristal pour le transférer vers les Informations sur le cristal de la fenêtre principale. Appuyez sur **Ajouter** ou **Remplacer** pour l'ajouter à la Liste des cristaux.
+Le tableau affiche les cristaux qui répondent aux critères de recherche. Sélectionnez un cristal pour afficher ses données dans **Informations sur le cristal** de la fenêtre principale. Cliquez sur **↑ Ajouter ↑** pour l'ajouter à la fin de la **Liste des cristaux** ou sur **↑ Remplacer ↑** pour remplacer l'entrée sélectionnée.
 
 ---
 

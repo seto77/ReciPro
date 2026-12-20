@@ -17,12 +17,12 @@ Nello screenshot qui sopra è attivata l'opzione **Mostra esempi**, che mostra l
 | Scorciatoia | Azione |
 |----------|--------|
 | <kbd>F1</kbd> | Apre questa pagina del manuale online |
-| <kbd>CTRL</kbd>+<kbd>S</kbd> | Salva il testo dell'editor di nuovo nella voce selezionata dell'elenco delle macro |
+| <kbd>CTRL</kbd>+<kbd>S</kbd> | Salva il testo dell'editor nella voce selezionata solo se il campo del nome coincide con il nome della macro selezionata |
 | <kbd>F10</kbd> | Avanza di un passo (durante l'esecuzione passo-passo) |
 | Doppio clic su una riga nell'elenco di aiuto delle funzioni | Inserisce la firma di quella funzione in corrispondenza del cursore |
 | Trascina un file `.mcr` sulla finestra | Lo carica nell'editor e lo aggiunge all'elenco delle macro (il nome del file diventa il nome della macro) |
 
-**Run**, **Step** e **Stop** sono pulsanti (nessun acceleratore da tastiera).
+**Run macro**, **Step by step** e **Stop** sono pulsanti senza scorciatoie da tastiera. Dopo aver avviato **Step by step**, per avanzare premi **Next step (F10)** o il tasto <kbd>F10</kbd>.
 
 → Vedi **[21. Scorciatoie da tastiera e mouse](../21-shortcuts.md)** per uno sguardo d'insieme su ogni finestra.
 
@@ -44,7 +44,7 @@ L'editor delle macro è composto dalle seguenti aree:
 
 | Area | Scopo |
 |------|---------|
-| **Elenco delle macro** (a sinistra) | Macro memorizzate. `Add` aggiunge una nuova macro, `Replace` sovrascrive quella selezionata, `Delete` la rimuove. Up/Down ne cambiano l'ordine. |
+| **Elenco delle macro** (a sinistra) | Macro memorizzate. `Add` aggiunge una nuova macro, `Replace` sovrascrive quella selezionata, `Delete` la rimuove. I pulsanti ↑ e ↓ cambiano l'ordine delle macro. |
 | **Campo nome** (in alto) | Identificatore della macro in fase di modifica. |
 | **Menu File** | **Load file** legge un file `.mcr` (UTF-8) e lo aggiunge all'elenco; **Save file** scrive il testo dell'editor in un file `.mcr`. |
 | **Area del codice** (a destra) | Editor di codice Python con barra dei numeri di riga, indentazione automatica e popup di aiuto sulla sintassi. |
@@ -74,12 +74,12 @@ Attivando **Mostra esempi** (in alto a sinistra) il proprio elenco di macro vien
 
 | Scorciatoia | Azione |
 |----------|--------|
-| <kbd>CTRL</kbd>+<kbd>S</kbd> | Salva il codice corrente nella voce macro selezionata (sul posto) |
+| <kbd>CTRL</kbd>+<kbd>S</kbd> | Sovrascrive la voce selezionata se il nome nel campo corrisponde a quello della macro selezionata |
 | <kbd>F10</kbd> | Passa alla riga successiva (durante l'esecuzione Step) |
 | <kbd>ENTER</kbd> | Inserisce una nuova riga con indentazione automatica |
 | <kbd>TAB</kbd> / <kbd>SHIFT</kbd>+<kbd>TAB</kbd> | Indenta / riduce l'indentazione |
 | <kbd>BACKSPACE</kbd> | Elimina un livello di indentazione se all'interno degli spazi iniziali |
-| <kbd>CTRL</kbd>+<kbd>↑</kbd> / <kbd>CTRL</kbd>+<kbd>↓</kbd> | Non disponibile — usa i pulsanti Up/Down per riordinare le macro |
+| <kbd>CTRL</kbd>+<kbd>↑</kbd> / <kbd>CTRL</kbd>+<kbd>↓</kbd> | Non disponibile — usa i pulsanti ↑ e ↓ per riordinare le macro |
 
 ---
 
@@ -90,7 +90,7 @@ Due modalità di esecuzione:
 - **Run macro**: esegue il codice fino alla fine. In caso di errori compare una finestra di dialogo che mostra il traceback di Python ed evidenzia nell'editor la riga incriminata.
 - **Step by step**: mette in pausa prima di ogni riga. Il pannello di debug mostra le variabili locali. Usa <kbd>F10</kbd> (o il pulsante **Next step (F10)**) per avanzare, oppure **Stop** per interrompere.
 
-**Stop** funziona solo in modalità Step (la normale esecuzione di Run macro non può essere interrotta perché IronPython non rispetta `CancellationToken` e tutto viene eseguito sul thread dell'interfaccia).
+**Stop** funziona solo in modalità **Step by step**. L'esecuzione normale con **Run macro** non può essere interrotta perché IronPython ignora `CancellationToken` e il codice viene eseguito interamente sul thread dell'interfaccia.
 
 ---
 
@@ -107,15 +107,18 @@ Questo ambiente per macro è **IronPython 3.4**. Non tutte le funzionalità di P
 - Controllo di flusso: `if`/`elif`/`else`, `for`, `while`, `def`, `class`, `return`, `try`/`except`/`finally`, `pass`, `break`, `continue`, `lambda`
 - Letterali: `True`, `False`, `None`
 - Funzioni integrate: `len`, `range`, `abs`, `min`, `max`, `sum`, `sorted`, `enumerate`, `zip`, `int`, `float`, `str`, `list`, `dict`, `tuple`, `type`, `isinstance`
-- Moduli della libreria standard che sono Python puro: `random`, `datetime`, `time`, `re`, `json`, `itertools`, `functools`, `collections`
+- `math` è già importato. La disponibilità degli altri moduli della libreria standard dipende dall'ambiente di esecuzione.
 
 Questi elementi di base sono preregistrati nel popup di completamento automatico, quindi puoi scoprirli digitando le prime lettere.
 
-### NON utilizzabili
+### Output e file
 
-- **`print()`** : non esiste una finestra di console; l'output non va da nessuna parte. Usa **Step by step** e guarda il pannello di debug per ispezionare i valori. (Eccezione: quando la macro viene eseguita dall'esterno — riga di comando `/o` o [named pipe](3-external-control.md) — l'output di `print()` *viene* catturato e restituito.)
-- **`input()`** : nessuno stdin.
-- **I/O su file** (`open`, `with open`) : non previsto per le macro. Usa invece le funzioni di supporto `ReciPro.File.*`.
+- **`print()`** produce un output che l'editor delle macro non visualizza. Per esaminare i valori, usa **Step by step** e il pannello di debug. Se esegui la macro dall'esterno, puoi acquisire l'output con l'opzione `/o` della riga di comando, tramite la [named pipe](3-external-control.md) o con un [assistente IA](4-ai-mcp.md#own-macros).
+- **File**. Per leggere e scrivere cristalli e testi usa `ReciPro.File.*`. Se usi `open()` di Python, racchiudi le operazioni in un blocco `with open(...)` per assicurare la chiusura del file.
+
+### Funzioni e pacchetti non disponibili
+
+- **`input()`** non è utilizzabile perché manca lo standard input.
 - **Pacchetti con estensioni C**: `numpy`, `scipy`, `pandas`, `matplotlib` — non compatibili con IronPython.
 
 ---
@@ -164,4 +167,4 @@ L'editor seleziona automaticamente la riga segnalata nel traceback (il frame pi�
 - [20.1. Funzioni integrate](1-built-in-functions.md)
 - [20.2. Esempi](2-examples.md)
 - [20.3. Controllo esterno (riga di comando e named pipe)](3-external-control.md)
-- [20.4. Calcoli da assistenti IA (MCP)](4-ai-mcp.md)
+- [20.4. Usare ReciPro con gli assistenti IA (MCP)](4-ai-mcp.md)

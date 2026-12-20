@@ -49,7 +49,7 @@ $$I_{\mathrm{CBED}}(\mathbf Q)=
 \sum_{\mathbf K\in\mathrm{aperture}}
 \left|\psi_{\mathbf K}(\mathbf Q,t)\right|^2$$
 
-對於像 LACBED 那樣、需要在更大範圍內保持相位同調的模式，則必須先把振幅相加，然後再取強度。
+重疊的繞射波若發生同調干涉，必須先將振幅相加，再取絕對值平方。ReciPro 的 LACBED 模式只輸出透射盤 (000)，不計入相鄰繞射盤在重疊區的貢獻。
 
 ---
 
@@ -76,4 +76,4 @@ CBED 把布洛赫波解的厚度依賴性，以繞射盤內部強度結構的形
 
 - [動力學計算（共用核心）](calculation.md)
 - [附錄 A3. 用布洛赫波法處理的動力學繞射](index.md)
-- [7.4. CBED 模擬](../../7-diffraction-simulator/3-cbed-simulation.md)
+- [7.3. CBED 模擬](../../7-diffraction-simulator/3-cbed-simulation.md)

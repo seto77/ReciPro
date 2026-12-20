@@ -78,11 +78,11 @@ Bildes zwischen logarithmischer und linearer Skala um.</value>
 Bildes zwischen logarithmischer und linearer Skala um.</value>
   </data>
   <data name="comboBoxScale2.ToolTip" xml:space="preserve">
-    <value>Wählt die Farbskala (Gray, Cold-Warm, Spectrum
+    <value>Wählt die Farbskala (Gray, Cold-warm, Spectrum
 oder Fire) aus, mit der das überlagerte Bild dargestellt wird.</value>
   </data>
   <data name="label22.ToolTip" xml:space="preserve">
-    <value>Wählt die Farbskala (Gray, Cold-Warm, Spectrum
+    <value>Wählt die Farbskala (Gray, Cold-warm, Spectrum
 oder Fire) aus, mit der das überlagerte Bild dargestellt wird.</value>
   </data>
   <data name="trackBarPictureOpacity1.ToolTip" xml:space="preserve">

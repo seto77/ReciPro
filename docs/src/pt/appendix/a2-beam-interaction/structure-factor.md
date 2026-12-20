@@ -86,11 +86,11 @@ Para uma estrutura de fatores de espalhamento reais (não ressonantes), conjugar
 
 $$F_{-\mathbf g} = \sum_j f_j\, e^{+2\pi i\,\mathbf g\cdot\mathbf r_j} = \left(\sum_j f_j\, e^{-2\pi i\,\mathbf g\cdot\mathbf r_j}\right)^{*} = F_{\mathbf g}^{*}, \qquad\text{hence}\qquad \lvert F_{hkl}\rvert = \lvert F_{\bar h\bar k\bar l}\rvert \quad\text{(Friedel's law).}$$
 
-A difração então parece centrossimétrica mesmo quando o cristal não é. **A dispersão anômala pode quebrar isso.** Escrevendo o fator de estrutura como uma parte normal (que conjuga de forma limpa) mais uma parte anômala, $F_{\mathbf g} = A_{\mathbf g} - i B_{\mathbf g}$ e $F_{-\mathbf g} = A_{\mathbf g}^{*} - i B_{\mathbf g}^{*}$ na convenção $f = f_0 + f' - i f''$ do ReciPro, a **diferença de Bijvoet** é
+Nesse caso, a difração parece centrossimétrica mesmo que o cristal não seja. **A dispersão anômala pode quebrar essa simetria.** Sejam $A_{\mathbf g}$ e $B_{\mathbf g}$ as contribuições de $f_0+f'$ e $f''$, respectivamente. Na convenção $f = f_0 + f' - i f''$ do ReciPro, temos $F_{\mathbf g} = A_{\mathbf g} - i B_{\mathbf g}$ e $F_{-\mathbf g} = A_{\mathbf g}^{*} - i B_{\mathbf g}^{*}$. A **diferença de Bijvoet** é dada por
 
 $$\lvert F_{\mathbf g}\rvert^2 - \lvert F_{-\mathbf g}\rvert^2 = -4\,\operatorname{Im}\!\left(A_{\mathbf g}\, B_{\mathbf g}^{*}\right),$$
 
-não nula apenas quando as partes normal e anômala têm fases diferentes — isto é, quando espalhadores anômalos quimicamente distintos ocupam sítios não centrossimétricos. (A diferença se anula para uma estrutura centrossimétrica, um único elemento ou qualquer caso em que todo átomo carregue o mesmo fator complexo.) É isso que permite determinar a estrutura absoluta (quiralidade) de um cristal não centrossimétrico, e é a razão física pela qual o ReciPro reporta um `F_inv` não nulo e $\lvert F\rvert$ distintos para os pares de Friedel uma vez que uma energia de raios X próxima de uma borda seja escolhida.
+e é diferente de zero se e somente se $A_{\mathbf g}$ e $B_{\mathbf g}$ forem ambos não nulos e a diferença de fase entre eles não for um múltiplo inteiro de $\pi$. A diferença se anula em uma estrutura centrossimétrica ou quando todos os fatores de espalhamento atômico são múltiplos reais de um mesmo número complexo. As diferenças de Bijvoet permitem determinar a estrutura absoluta de um cristal não centrossimétrico, mesmo que seja aquiral. Perto de uma borda de absorção, o ReciPro pode fornecer valores distintos de $\lvert F\rvert$ para um par de Friedel. Um valor de `F_inv` diferente de zero, por si só, não implica uma diferença de Bijvoet.
 
 ---
 

@@ -16,7 +16,7 @@ Au démarrage de ReciPro, la fenêtre principale apparaît. Depuis cette fenêtr
 
 ## Raccourcis clavier et souris {#keyboard-mouse-shortcuts}
 
-La fenêtre principale installe plusieurs raccourcis **applicables à toute l'application**. Ils restent actifs lorsque les fenêtres Visualiseur de structure, Stéréonet, Simulateur de diffraction et Spot ID v1 ont le focus.
+Les raccourcis de rotation du cristal fonctionnent dans la fenêtre principale, le Visualiseur de structure, le Stéréonet, le Simulateur de diffraction et Spot ID v1. Le raccourci de capture de l'interface fonctionne dans toutes les fenêtres.
 
 | Raccourci | Action |
 |----------|--------|
@@ -69,11 +69,12 @@ Si vous débutez avec ReciPro, suivez les étapes ci-dessous :
 | Élément de menu | Description |
 |-----------|-------------|
 | Afficher les info-bulles | Afficher ou masquer les info-bulles dans toutes les fenêtres — celles des contrôles, des éléments de barre d'outils et de menu, des cellules de tableau et des onglets ; le réglage est conservé pour le prochain démarrage <!-- 261106Cl 作者の決定 C9 --> <!-- 261106Cl 作者の決定 A20 --> |
-| Mode sombre | Basculer entre les thèmes de couleur clair et sombre |
-| Utiliser l'indice de Miller-Bravais (hkil) | Utiliser la notation à 4 indices pour les systèmes trigonaux/hexagonaux dans toute l'application |
+| Mode sombre | Passer du thème clair au thème sombre ou inversement. Enregistrez votre travail avant de confirmer le redémarrage nécessaire. |
+| Utiliser l'indice de Miller-Bravais (hkil) | Utiliser dans toute l'application la notation à 4 indices pour les cristaux hexagonaux et les cristaux trigonaux décrits en axes hexagonaux |
 | Utiliser les facteurs de diffusion ioniques | Utiliser les facteurs de diffusion électronique ioniques (Peng) des ions attribués aux atomes dans les calculs électroniques dynamiques (ondes de Bloch), y compris les profils de Kikuchi ; le terme monopolaire à $g \neq 0$ n'est ajouté qu'aux coefficients élastiques $U_g$ (l'absorption TDS et la source TDS de Kikuchi utilisent la partie ionique finie). Option décochée, les facteurs des atomes neutres sont utilisés. Si la maille n'est pas électriquement neutre ($\Sigma q \neq 0$), le terme monopolaire est abandonné et seule la partie finie (ion écranté) est utilisée ; un avertissement s'affiche à l'activation de l'option |
-| Utiliser le tenseur de déplacement complet pour l'absorption (SAED, HRTEM, PED, CBED, STEM) | Pour les atomes à paramètres de déplacement anisotropes, l'absorption par diffusion diffuse thermique dans les simulations en faisceau parallèle (SAED), HRTEM, en précession (PED), CBED (y compris LACBED et l'affinement dynamique de Spot ID) et STEM (propagation de la sonde) est calculée avec le tenseur de déplacement complet (activé par défaut). Option décochée, la méthode d'absorption des versions v.4.954 et antérieures (CBED et STEM : v.4.955 et antérieures) est utilisée (valeur B dans la direction de chaque réflexion) ; la matrice d'absorption peut alors avoir des valeurs propres négatives non physiques. En STEM, seule la propagation de la sonde change : le noyau du détecteur du signal TDS annulaire et le noyau d'ionisation EDX restent inchangés, mais les deux images reflètent la propagation modifiée. Les simulations EBSD et les cristaux à paramètres tous isotropes ne changent pas. Recalculez les images HRTEM, CBED, STEM et de potentiel après le changement. Voir [Calcul dynamique](appendix/a3-bloch-wave/calculation.md) |
-| Accepter les commandes de macro externes (canal nommé) | Écouter sur le tube nommé `ReciPro.Macro.v1` et exécuter les macros envoyées par des programmes externes — voir [Contrôle externe](20-macro/3-external-control.md) |
+| Utiliser le tenseur de déplacement complet pour l'absorption (SAED, HRTEM, PED, CBED, STEM) | Pour les atomes à paramètres de déplacement anisotropes, l'absorption par diffusion thermique diffuse dans les simulations en faisceau parallèle (SAED), HRTEM, en précession (PED), CBED (y compris LACBED et l'affinement dynamique de Spot ID) et STEM (propagation de la sonde) est calculée avec le tenseur de déplacement complet (activé par défaut). Option décochée, la méthode d'absorption des versions v.4.954 et antérieures (CBED et STEM : v.4.955 et antérieures) est utilisée (valeur B dans la direction de chaque réflexion) ; la matrice d'absorption peut alors avoir des valeurs propres négatives non physiques. En STEM, seule la propagation de la sonde change : le noyau du détecteur du signal TDS annulaire et le noyau d'ionisation EDX restent inchangés, mais les deux images reflètent la propagation modifiée. Les simulations EBSD et les cristaux à paramètres tous isotropes ne changent pas. Recalculez les images HRTEM, CBED, STEM et de potentiel après le changement. Voir [Calcul dynamique](appendix/a3-bloch-wave/calculation.md) |
+| Accepter les commandes de macro externes (canal nommé) | Écouter sur le canal nommé `ReciPro.Macro.v1` et exécuter les macros envoyées par des programmes externes — voir [Contrôle externe](20-macro/3-external-control.md) |
+| Intégration de l’IA (MCP)… | Configurer l'[intégration d'un assistant IA](20-macro/4-ai-mcp.md) |
 | Réinitialiser les réglages du registre à la fermeture (effectif après redémarrage) | Réinitialiser les paramètres au prochain redémarrage (les macros enregistrées sont conservées) |
 | Désactiver la bibliothèque Crystallography.Native (redémarrage requis) | Revenir au code managé si la bibliothèque native (C++) ne peut pas être chargée |
 | Désactiver tout le rendu OpenGL (redémarrage requis) | Pour les GPU plus anciens / le bureau à distance |
@@ -117,7 +118,7 @@ L'état de rotation du cristal est partagé par le simulateur de diffraction, le
 Affiche l'orientation du cristal. Faites glisser pour pivoter. Axes : rouge = *a*, vert = *b*, bleu = *c*.
 
 ### Réinit. la rotation
-Réinitialise à l'état initial : axe *c* perpendiculaire à l'écran, axe *b* vers le haut.
+Rétablit l'orientation initiale. L'axe *c* est perpendiculaire à l'écran et la projection de l'axe *b* sur l'écran pointe vers le haut.
 
 ### Axe de zone
 Affiche l'axe de zone [*uvw*] le plus proche de la normale à l'écran. Les candidats sont les indices irréductibles (pgcd = 1) vérifiant $|u|+|v|+|w| \le$ la limite de la case max-UVW (1–100, 30 par défaut) ; double-cliquez sur l'étiquette d'indice pour afficher ou masquer cette case.
@@ -200,7 +201,7 @@ Paramètres de maille, symétrie et grandeurs qui en découlent.
 | Symétrie | Choisissez le **Système cristallin**, le **Groupe ponctuel** et le **Groupe d'espace**. Saisissez du texte dans le champ **Rechercher** pour lister les candidats correspondants (sensible à la casse). |
 | Volume de maille / Masse de maille | Volume et masse de la maille. Le volume est affiché en Å³ / nm³ selon la sélection **Unité** ; la masse est en 10⁻²⁴ g. |
 | Volume molaire / Masse molaire / Densité | Volume molaire (cm³/mol, par unité formulaire), masse molaire (g/mol) et densité (g/cm³). Affichés **uniquement lorsque des atomes ont été saisis**. |
-| Z moyen (nombre) / Z moyen (masse) / A moyen | Numéro atomique moyen pondéré par le nombre ou par la masse, et masse atomique moyenne par atome (g/mol). Les taux d'occupation sont pris en compte. |
+| Z moyen (nombre) / Z moyen (masse) / A moyen | Numéro atomique moyen pondéré par le nombre ou par la masse, et masse molaire moyenne par mole d'atomes (g/mol). Les taux d'occupation sont pris en compte. |
 | Afficher les erreurs | Afficher les champs d'erreur (±) des constantes de maille. |
 | Change axes/origin setting | Identique à l'élément **Modifier le réglage des axes/de l'origine** du menu contextuel : convertit vers un autre réglage d'axes/d'origine du même groupe d'espace. |
 | Densité atomique / Densité électronique | Nombre d'atomes et d'électrons par volume de maille, affichés en Å⁻³ / nm⁻³ selon la sélection **Unité**. |
@@ -220,7 +221,7 @@ Définissez l'espèce, la position, le facteur de température et le facteur de 
 
 Faites un clic droit sur une ligne d'atome et choisissez **Afficher les positions atomiques équivalentes** pour ouvrir une petite fenêtre listant toutes les positions générées par les opérations de symétrie du groupe d'espace ; son bouton **Copier** copie la liste sous forme de texte séparé par des tabulations (p. ex. pour un collage dans un tableur).
 
-**Décalage d'origine** : décale l'origine de toutes les coordonnées atomiques. Choisissez le signe avec **+** / **−**, puis appuyez sur l'un des vecteurs prédéfinis — (⅛ ⅛ ⅛), (¼ ¼ ¼), (0 ¼ ⅛), (¼ 0 ¼), (0 ¼ ¼), (¼ ¼ 0), (¼ −¼ 0), (¼ −¼ ¼), (0 ¼ −⅛) — ou utilisez **Apply custom shift** pour une valeur arbitraire.
+**Décalage d'origine** ajoute le vecteur indiqué aux coordonnées fractionnaires de chaque atome. Choisissez le signe avec **+** / **−**, puis appuyez sur l'un des vecteurs prédéfinis — (⅛ ⅛ ⅛), (¼ ¼ ¼), (0 ¼ ⅛), (¼ 0 ¼), (0 ¼ ¼), (¼ ¼ 0), (¼ −¼ 0), (¼ −¼ ¼), (0 ¼ −⅛) — ou utilisez **Appliquer un décalage personnalisé** pour une valeur arbitraire.
 
 **Déplacement (B)** (facteur de Debye–Waller / de température) :
 
@@ -280,7 +281,7 @@ La barre verticale de boutons à droite lance les fenêtres d'analyse et de simu
 
 | Bouton | Description | Détails |
 |--------|-------------|---------|
-| Base de données | Rechercher et importer des cristaux depuis les bases de données fournies / en ligne | [1. Base de données de cristaux](1-crystal-database.md) |
+| Base de données | Rechercher et importer des cristaux depuis la base AMCSD fournie et la base COD téléchargée sur l'ordinateur | [1. Base de données de cristaux](1-crystal-database.md) |
 | Informations de symétrie | Informations sur le groupe d'espace et diagrammes de symétrie des *International Tables* Vol. A | [2. Informations de symétrie](2-symmetry-information.md) |
 | Interaction du faisceau | Interaction faisceau–cristal : réflexions, atténuation, facteurs de diffusion, fluorescence | [3. Interaction du faisceau](3-beam-interaction.md) |
 | Géométrie de rotation | Matrice de rotation 3D / angles du goniomètre | [4. Géométrie de rotation](4-rotation-geometry.md) |

@@ -24,10 +24,10 @@ ReciPro.exe /m <macro.mcr> [/o <result.txt>] [/x]
 | Schalter | Bedeutung |
 |--------|---------|
 | `/m` | Führt nach dem Start die erste unter den Argumenten gefundene vorhandene `*.mcr`-Datei aus. |
-| `/o <Datei>` | *Quiet*-Modus: Es werden keine Dialoge angezeigt; die `print()`-Ausgabe des Makros und ein etwaiger Fehler-Traceback werden in `<Datei>` geschrieben (UTF-8). Im Fehlerfall wird der Exit-Code des Prozesses auf **1** gesetzt. |
+| `/o <Datei>` | *Quiet*-Modus: Fehlerdialoge des Makros werden unterdrückt. Die `print()`-Ausgabe des Makros und ein etwaiger Fehler-Traceback werden in `<Datei>` geschrieben (UTF-8). Im Fehlerfall wird der Exit-Code des Prozesses auf **1** gesetzt. |
 | `/x` | Schließt ReciPro nach dem Ende des Makros (für den Stapelbetrieb empfohlen — der Exit-Code wird dem Aufrufer erst zurückgegeben, wenn der Prozess endet). |
 
-Ohne `/o` erscheinen Fehler als gewöhnliche Dialogfenster (nützlich beim Entwickeln des Makros). Mit `/o` läuft alles vollständig unbeaufsichtigt: Syntaxfehler, Laufzeitfehler, eine fehlende Makrodatei und sogar ein Fehlschlag beim Schreiben der Ergebnisdatei enden mit Exit-Code 1.
+Ohne `/o` erscheinen Fehler als gewöhnliche Dialogfenster (nützlich beim Entwickeln des Makros). Vermeiden Sie beim unbeaufsichtigten Betrieb mit `/o` Makroaufrufe, die einen Dialog zur Datei- oder Ordnerauswahl öffnen. Syntaxfehler, Laufzeitfehler, eine fehlende Makrodatei und sogar ein Fehlschlag beim Schreiben der Ergebnisdatei enden mit Exit-Code 1.
 
 ### Beispiel: Batchdatei
 
@@ -222,15 +222,15 @@ Protokollverstöße werden auf dieselbe Weise gemeldet (`error` beginnt mit `Pro
 
 ### Hinweise & Einschränkungen
 
-- Die 30-Sekunden-Frist gilt **nur für die Übertragung der Anfrage** — die *Ausführung* des Makros darf beliebig lange dauern; die Antwort kommt, wenn sie beendet ist.
+- Für das Lesen der Anfrage und das Schreiben der Antwort gilt jeweils eine eigene Frist von 30 Sekunden. Die Frist gilt nicht für die Ausführung des Makros. Die Antwort wird nach Abschluss der Ausführung gesendet.
 - Nicht-ASCII-Zeichen in der JSON-Antwort werden als `\uXXXX` maskiert (JSON-Standard); jeder JSON-Parser stellt sie wieder her.
 - Läuft ReciPro nicht (oder ist der Listener deaktiviert), schlägt der Verbindungsaufbau des Clients fehl oder läuft in einen Timeout — starten Sie zuerst ReciPro.
-- Da alles im GUI-Thread abläuft, werden Befehle strikt nacheinander abgearbeitet; senden Sie möglichst keinen neuen Befehl, während aus einem anderen Skript noch ein sehr langer unterwegs ist.
+- Der Server nimmt jeweils nur eine Verbindung an. Führt ein anderes Skript gerade einen langwierigen Befehl aus, kann der Verbindungsaufbau fehlschlagen oder die Wartezeit ablaufen. Warten Sie das Ende der Ausführung ab oder versuchen Sie erneut, die Verbindung herzustellen.
 
 ---
 
 ## Siehe auch
 
 - [20. Makro](index.md)
-- [Integrierte Funktionen](1-built-in-functions.md)
-- [Makro-Beispiele](2-examples.md)
+- [20.1. Integrierte Funktionen](1-built-in-functions.md)
+- [20.2. Makro-Beispiele](2-examples.md)

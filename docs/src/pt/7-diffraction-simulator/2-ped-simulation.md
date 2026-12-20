@@ -12,10 +12,10 @@ Condições da GUI: **Fonte de ondas = Elétrons, Óptica = Precessão (elétron
 
 ## Visão geral
 
-Na PED, o feixe de elétrons é colocado em precessão em um cone ao redor do eixo óptico, e os padrões de difração obtidos para cada direção do feixe sobre o cone de precessão são integrados. Em comparação com a SAED convencional, isso oferece as seguintes vantagens:
+Na PED, o feixe de elétrons descreve um cone de precessão em torno do eixo óptico. Calcula-se a média das intensidades difratadas para as direções do feixe ao longo do cone. Em relação à SAED convencional, isso pode trazer as vantagens a seguir.
 
-- Os efeitos dinâmicos são reduzidos pela média sobre as direções do feixe, mas não eliminados: as intensidades ainda dependem da espessura e não são intensidades cinemáticas
-- As reflexões de zonas de Laue de ordem superior (HOLZ) são observadas com mais clareza
+- Os efeitos dinâmicos podem ser reduzidos pela média sobre as direções do feixe, mas não eliminados: as intensidades ainda dependem da espessura e não são intensidades cinemáticas
+- As reflexões de zonas de Laue de ordem superior (HOLZ) podem ser observadas com mais clareza
 - As intensidades costumam ser mais adequadas para análise de estrutura do que as de SAED
 
 ---
@@ -24,7 +24,7 @@ Na PED, o feixe de elétrons é colocado em precessão em um cone ao redor do ei
 
 ![Fonte de ondas](../../assets/cap-pt-auto/FormDiffractionSimulator.groupBoxSpotProperty.panelSimulationOptions.flowLayoutPanelWaveLength.png)
 
-Como a PED é difração de elétrons, selecione **Elétrons** como **Fonte de ondas**. Inserir a energia do elétron (keV) ou o comprimento de onda (Å ou nm, alternável; padrão Å) calcula o comprimento de onda corrigido relativisticamente.
+Para a PED, selecione **Elétrons** como fonte. Informe a energia do elétron (keV) ou o comprimento de onda (Å ou nm, padrão Å). O programa calcula a outra grandeza pela relação relativística entre energia e comprimento de onda.
 
 ---
 
@@ -53,13 +53,13 @@ Defina a forma e a amostragem do cone de precessão.
 
 ## Cálculo de intensidade e configurações de ondas de Bloch
 
-No momento em que **Precessão (elétrons)** é selecionada, o **Cálculo de intensidade** fica fixado em **Teoria dinâmica** (automático). Para o feixe paralelo em cada direção de precessão, a intensidade de difração é calculada pelo método de ondas de Bloch (cálculo dinâmico), e a integração sobre todas as direções produz o padrão PED.
+Ao selecionar **Precessão (elétrons)**, o **Cálculo de intensidade** fica automaticamente fixado em **Teoria dinâmica**. Para o feixe paralelo em cada direção de precessão, a intensidade difratada é calculada pelo método das ondas de Bloch. A média das intensidades de cada reflexão em todos os passos de precessão dá o padrão de PED.
 
 ![Parâmetros de ondas de Bloch](../../assets/cap-pt-auto/FormDiffractionSimulator.groupBoxSpotProperty.panelSimulationOptions.flowLayoutPanelBethe.png)
 
 | Parâmetro | Descrição | Recomendado |
 |-----------|-------------|-------------|
-| **Número de ondas difratadas** | Número de ondas de Bloch incluídas no problema de autovalores (8–1000, padrão 240). Valores maiores produzem intensidades mais precisas, mas o tempo de cálculo cresce como $O(N^3)$ | Começar pelo padrão e verificar aumentando-o |
+| **Ondas difratadas** | Número solicitado de feixes difratados por direção de incidência (8–1000, padrão 240). Empates no limite de seleção podem aumentar o número efetivo. O custo do cálculo dos autovalores cresce como $O(N^3)$. | Comece pelo padrão e aumente o valor para verificar a convergência. |
 | **Espessura** | Espessura da amostra usada no cálculo dinâmico (nm; 0.01–10000, padrão 50) | — |
 
 O custo computacional é aproximadamente "número de passos × cálculo de ondas de Bloch por direção". Para detalhes do cálculo dinâmico, consulte [Cálculo dinâmico (método de ondas de Bloch)](../appendix/a3-bloch-wave/calculation.md).
@@ -72,9 +72,9 @@ O custo computacional é aproximadamente "número de passos × cálculo de ondas
 
 Controla como cada ponto de difração é desenhado.
 
-- **Esfera sólida / Gaussiana** : Modelo geométrico dos pontos da rede recíproca. **Esfera sólida** desenha a seção transversal de uma esfera de raio $R$ com a esfera de Ewald, e **Gaussiana** desenha a seção transversal (uma gaussiana 2D) de uma gaussiana 3D com $\sigma = R$ com a esfera de Ewald.
-- **Opacidade** : Transparência do ponto (0 = transparente, 1 = opaco).
-- **Raio do ponto (R)** : Raio dos pontos da rede recíproca. Para intensidades dinâmicas, a integral gaussiana $=$ Brilho $\times I_\text{dyn}$, e a Esfera sólida usa o raio $R \times I_\text{dyn}^{1/2}$ (de modo que a área é proporcional à intensidade dinâmica).
+- **Esfera sólida / Gaussiana** — em PED, **Esfera sólida** desenha um disco de área proporcional à média da intensidade difratada sobre as orientações. **Gaussiana** desenha uma gaussiana bidimensional com $\sigma = R$.
+- **Opacidade** varia de 0 a 100 %. Para **Esfera sólida**, 0 % corresponde a um ponto transparente e 100 % a um ponto opaco. Para **Gaussiana**, o ajuste só modifica a opacidade dependente da intensidade na escala de cores **Gray**.
+- **Raio do ponto** (*R*) : Raio dos pontos da rede recíproca. Em uma escala linear de intensidade, a integral gaussiana $=$ Brilho $\times I_\text{dyn}$, e a Esfera sólida usa o raio $R \times I_\text{dyn}^{1/2}$ (de modo que a área é proporcional à intensidade dinâmica).
 - **Brilho**, **Escala de cores**, **Escala log** : exibidos apenas no modo **Gaussiana**. **Brilho** ajusta a intensidade integrada da gaussiana desenhada; a **Escala de cores** é **Gray** (pontos nas cores de ponto abaixo), **Cold-warm**, **Spectrum** ou **Fire**; **Escala log** exibe a intensidade em escala logarítmica.
 - **Cor do ponto** : exibida enquanto a **Escala de cores** for **Gray** (a configuração inicial): **Pontos gerais** / **Pontos extintos (paraf./desl.)** / **Pontos extintos (centragem)**.
 - **Cor por cristal** : Desenha os pontos na cor atribuída a cada cristal.
@@ -86,8 +86,8 @@ Controla como cada ponto de difração é desenhado.
 | Característica | SAED | PED |
 |---------|------|-----|
 | Feixe | Paralelo, fixo | Em precessão (varredura cônica) |
-| Efeitos dinâmicos | Grandes | Reduzidos pela média, mas não eliminados |
-| Reflexões HOLZ | Fracas | Aparecem fortemente |
+| Efeitos dinâmicos | Podem ser grandes | A média sobre as orientações pode reduzi-los, mas não os elimina. |
+| Reflexões HOLZ | Podem ser difíceis de observar | Podem ficar mais visíveis |
 | Confiabilidade da intensidade | Pode ser insuficiente para análise de estrutura | Muitas vezes mais adequada para análise de estrutura do que a de SAED |
 | Tempo de cálculo | Curto | Longo |
 

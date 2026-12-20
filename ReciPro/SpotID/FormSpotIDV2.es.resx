@@ -132,7 +132,7 @@
     <value>Detectar &amp;&amp; ajustar puntos</value>
   </data>
   <data name="toolStripMenuItem1.Text" xml:space="preserve">
-    <value>Clic derecho / doble clic derecho : Alejar el zoom (×1/1.2)</value>
+    <value>Clic derecho / doble clic derecho : Alejar el zoom (×1/1.2; un doble clic cuenta dos veces)</value>
   </data>
   <data name="numericBoxAcceptableError.HeaderText" xml:space="preserve">
     <value>Error admisible</value>
@@ -271,12 +271,14 @@ Con rayos X y neutrones se ignoran siempre
 (tratamiento cinemático).</value>
   </data>
   <data name="numericBoxSemiangle.ToolTip" xml:space="preserve">
-    <value>Semirango angular (el semiángulo de convergencia,
-en mrad) sobre el que se buscan las direcciones del haz
-incidente durante el refinamiento de espesor/orientación.</value>
+    <value>Radio angular nominal (mrad) de la zona en la que
+se buscan las direcciones del haz incidente al
+refinar el espesor y la orientación.</value>
   </data>
   <data name="buttonGlobalFit.ToolTip" xml:space="preserve">
-    <value>Realizar el ajuste global de todas las posiciones de los puntos (experimental)</value>
+    <value>Ajusta el fondo de toda la imagen y recalcula las intensidades
+integradas de los puntos (experimental). Antes hay que indicar
+qué punto corresponde al haz directo.</value>
   </data>
   <data name="numericBoxNearestNeighbor.ToolTip1" xml:space="preserve">
     <value>Separación mínima (px) permitida entre los
@@ -284,9 +286,9 @@ puntos detectados; los picos más próximos entre sí que esta
 separación se fusionan para no contar dos veces un mismo punto.</value>
   </data>
   <data name="numericBoxNearestNeighbor.ToolTip" xml:space="preserve">
-    <value>Separación mínima (px) permitida entre los
-puntos detectados; los picos más próximos entre sí que esta
-separación se fusionan para no contar dos veces un mismo punto.</value>
+    <value>Separación mínima (px) entre los puntos detectados.
+Se descartan los candidatos más próximos para evitar
+detecciones duplicadas.</value>
   </data>
   <data name="radioButtonMultiGrain.ToolTip" xml:space="preserve">
     <value>Buscar las orientaciones de varios granos cristalinos</value>
@@ -315,10 +317,10 @@ punto del haz directo, haga clic en 'Fit' de una fila para ajustar
 su pico, o seleccione una fila para resaltarla en el patrón</value>
   </data>
   <data name="numericBoxDiffractedWaves.ToolTip" xml:space="preserve">
-    <value>Número máximo de haces difractados (ondas de
-Bloch) incluidos en el refinamiento dinámico de
-espesor/dirección; más ondas dan mayor precisión
-pero un cálculo más lento (1-2048).</value>
+    <value>Número de haces difractados solicitado para el
+refinamiento dinámico del espesor y la dirección
+(1–2048). Con más haces aumenta la precisión,
+pero el cálculo tarda más.</value>
   </data>
   <data name="numericBoxDiffractedWaves.ToolTip1" xml:space="preserve">
     <value>Número máximo de haces difractados (ondas de

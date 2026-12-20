@@ -564,9 +564,9 @@ surface normal (accounting for the current tilt).</value>
     <value>Draw trajectories absorbed in the sample</value>
   </data>
   <data name="checkBoxDrawAbsorved.ToolTip" xml:space="preserve">
-    <value>Also draw the trajectories of electrons absorbed
-in the sample (those that did not backscatter),
-not just the backscattered ones, in the 3-D view.</value>
+    <value>Also draw, in the 3-D view, the trajectories of electrons whose energy
+fell to 2 keV or below before they left the sample.
+When off, only the backscattered electrons are drawn.</value>
   </data>
   <data name="&gt;&gt;checkBoxDrawAbsorved.Name" xml:space="preserve">
     <value>checkBoxDrawAbsorved</value>
@@ -956,7 +956,7 @@ electrons (BSE), from the Monte-Carlo simulation.</value>
     <value>0</value>
   </data>
   <data name="label6.Text" xml:space="preserve">
-    <value>Scattering cross-section (σ_E)</value>
+    <value>Elastic cross-section (σ_E)</value>
   </data>
   <data name="label6.ToolTip" xml:space="preserve">
     <value>Scattering cross-section σ_E: effective target area

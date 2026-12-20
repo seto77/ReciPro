@@ -1,8 +1,8 @@
 # Simulazione ALCHEMI
 
-**ALCHEMI (Atom Location by CHannelling-Enhanced MIcroanalysis)** determina **quale sito occupa un drogante** misurando le rese di raggi X caratteristici mentre il cristallo viene inclinato lungo una fila sistematica, e leggendo la dipendenza dall'orientazione. Il simulatore ALCHEMI di ReciPro calcola in avanti la **curva di rocking (resa di ionizzazione in funzione dell'orientazione)** a partire da una struttura cristallina e da un insieme di ipotesi di sito.
+**ALCHEMI (Atom Location by CHannelling-Enhanced MIcroanalysis)** determina **quale sito occupa un drogante** misurando le rese di raggi X caratteristici mentre il cristallo viene inclinato lungo una fila sistematica, e leggendo la dipendenza dall'orientazione. Il simulatore ALCHEMI di ReciPro calcola la **curva di rocking (resa di ionizzazione in funzione dell'orientazione)** a partire da una struttura cristallina e da un insieme di ipotesi di sito.
 
-> **È una funzione Preview.** La v1 esegue **solo il calcolo diretto unidimensionale**; l'adattamento ai dati sperimentali e la mappa 2D (2D-HARECXS) non sono implementati (quelle schede sono nascoste). **Per quanto ne sanno gli autori, non esiste alcun altro simulatore diretto ALCHEMI disponibile pubblicamente.** Poiché non c'è un'implementazione con cui fare un riscontro, leggere [Ambito di validità e limiti noti](#ambito-di-validità-e-limiti-noti) prima di usare i risultati in modo quantitativo.
+> **Questa funzione è in anteprima.** La v1 esegue **solo il calcolo diretto unidimensionale**; l'adattamento ai dati sperimentali e la mappa 2D (2D-HARECXS) non sono implementati (quelle schede sono nascoste). **Per quanto ne sanno gli autori, non esiste alcun altro simulatore diretto ALCHEMI disponibile pubblicamente.** Leggere [Ambito di validità e limiti noti](#ambito-di-validità-e-limiti-noti) prima di usare i risultati in modo quantitativo.
 
 Si apre dal menu **Opzioni** del [Simulatore di diffrazione](index.md) → **Simulatore ALCHEMI...**
 
@@ -25,7 +25,7 @@ Le formule e le definizioni dei simboli sono riportate in [A3.6. Calcolo ALCHEMI
 
 ### Componente decanalizzata
 
-Deselezionare **Includi la componente decanalizzata** nel riquadro **Calcolo** elimina questo termine. Agli spessori tipici vale decine di punti percentuali della resa totale, quindi ometterlo fa apparire il contrasto di sito più forte di quanto sia.
+Deselezionando **Includi la componente decanalizzata** nel riquadro **Calcolo** si esclude questo termine. A seconda dello spessore, il suo contributo alla resa totale può raggiungere diverse decine di punti percentuali. Ometterlo può far sovrastimare il contrasto fra siti dopo la normalizzazione.
 
 ### Grandezza in uscita {#output-quantity}
 
@@ -39,7 +39,7 @@ Per un canale di guscio la grandezza primaria è il **numero di lacune di guscio
 
 In particolare lo stadio 2 non si recupera a posteriori moltiplicando la curva finita per un unico fattore di assorbimento: occorrerebbe prima risolvere la resa in profondità. Confrontare queste curve con intensità misurate, fattori k o composizioni richiede quindi di eseguire fuori da ReciPro gli stadi che ReciPro non esegue: tutti e tre per un canale di guscio e, per una serie di righe, gli stadi 2 e 3 e la cascata Auger dello stadio 1.
 
-Si noti quali di essi sopravvivono a una normalizzazione. Gli stadi 1 e 3, e qualunque assorbimento trattato come costante, sono **moltiplicativi e indipendenti dall'orientazione**, quindi cadono nella normalizzazione ICP (media della scansione), anche per due righe di energia molto diversa. **L'autoassorbimento in generale no**: la canalizzazione cambia la distribuzione in profondità in cui le lacune vengono create, così la frazione assorbita varia lungo la scansione e sopravvive alla normalizzazione. È contro questo residuo che aiuta scegliere righe di energia simile.
+La normalizzazione ICP divide ogni curva per la sua media sulla scansione. Gli effetti degli stadi 1 e 3 e dell'assorbimento si eliminano quando agiscono come **fattori moltiplicativi indipendenti dall'orientazione**, anche per righe di energia molto diversa. Un fondo additivo o picchi sovrapposti possono invece influire sulla curva normalizzata. **L'autoassorbimento in genere non si elimina**. La canalizzazione modifica la distribuzione in profondità delle lacune prodotte, quindi la frazione assorbita varia lungo la scansione anche dopo la normalizzazione. Scegliere righe di energia simile aiuta a ridurre questo effetto residuo.
 
 ---
 
@@ -50,14 +50,14 @@ Si noti quali di essi sopravvivono a una normalizzazione. Gli stadi 1 e 3, e qua
 | Voce | Descrizione | Predefinito |
 |------|-------------|-------------|
 | **Fila g = ( h k l )** | Fila sistematica da percorrere, indicata con gli indici di riflesso $(h\,k\,l)$ del suo vettore del reticolo reciproco $\mathbf{g} = h\mathbf{a}^* + k\mathbf{b}^* + l\mathbf{c}^*$ — non una direzione $[u\,v\,w]$. L'asse di inclinazione è preso perpendicolare sia al fascio sia a questo $\mathbf{g}$, così la scansione attraversa le condizioni di Bragg di questa fila | (1 0 0) |
-| **Intervallo ±** | Semiampiezza della scansione di inclinazione (mrad). Oltre circa 10 mrad una base unione fissa non è più garantita, e oltre 30 mrad si esce dalla garanzia della v1 | 8 mrad |
+| **Intervallo  ±** | Semiampiezza della scansione in inclinazione (mrad). Gli avvisi si riferiscono all'ampiezza totale. Oltre 10 mrad verificare la convergenza con la base ampliata. Oltre 30 mrad si esce dall'intervallo garantito dalla v1 per la base fissa. Il valore predefinito di ±8 mrad supera già la prima soglia | 8 mrad |
 | **Punti** | Numero di punti della scansione (3–1001) | 101 |
 
-La riga sottostante mostra l'angolo di Bragg $\theta_B$ della fila scelta, a quanti $\theta_B$ corrisponde l'ampiezza della scansione e il passo di inclinazione, così si vede quanto arriva davvero la scansione prima di eseguirla.
+La riga sottostante indica l'angolo di Bragg $\theta_B$ della fila selezionata, la semiampiezza della scansione in unità di $\theta_B$ e il passo di inclinazione. Permette quindi di valutare l'estensione della scansione prima di avviarla.
 
 ⚠ **Il valore predefinito di ±8 mrad è un comodo punto di partenza, non un ottimo di letteratura.** La rassegna di Jones (2002) non prescrive alcuna ampiezza numerica di scansione in mrad, e i limiti superiori citati nella tabella qui sopra sono limiti della numerica della v1, non raccomandazioni. Valutate l'ampiezza in unità di $\theta_B$ (è quanto riporta la riga sotto la tabella) e sceglietela in modo che le caratteristiche dinamiche che intendete confrontare cadano dentro la scansione.
 
-⚠ L'affermazione che l'illuminazione possa essere aperta fino a **circa l'angolo di Bragg** — data da Jones per la condizione ottimizzata a fila sistematica — riguarda il **semiangolo di convergenza del cono incidente**, cioè **Allargamento angolare** nel riquadro **Calcolo** più sotto. **Non** è una semiampiezza di scansione raccomandata. Sono due grandezze diverse e non vanno confuse.
+⚠ Per la condizione ottimale di fila sistematica, Jones indica che il **semiangolo di convergenza del cono incidente** può arrivare a **circa l'angolo di Bragg**. Il campo **Allargamento angolare** nel riquadro **Calcolo** richiede la larghezza a metà altezza di una gaussiana. L'indicazione di Jones **non** prescrive una semiampiezza per la scansione di rocking. Si tratta di grandezze distinte.
 
 ### Spessore
 
@@ -69,18 +69,18 @@ Il contrasto di sito cambia molto — e può perfino invertire segno — tra cam
 
 | Voce | Descrizione | Predefinito |
 |------|-------------|-------------|
-| **Onde diffr. max.** | Limite superiore del numero di onde di Bloch per orientazione (1–1600). L'unione su tutta la scansione è maggiore | 120 |
+| **Onde diffr. max.** | Numero richiesto di fasci diffratti per orientazione (1–1600). In caso di parità alla soglia di selezione, il numero effettivo può essere maggiore. Il calcolo usa l'unione delle riflessioni selezionate lungo l'intera scansione | 120 |
 | **Risolutore** | Motore di calcolo del problema agli autovalori: **Nativo** (Eigen C++) o **Gestito** (.NET). Dove il risolutore nativo non è disponibile, la scelta è fissata su Gestito | Nativo |
 | **Includi la componente decanalizzata** | Se aggiungere la componente decanalizzata ($Y_\text{dech}$ in [A3.6](../appendix/a3-bloch-wave/alchemi.md)) | attivo |
 | **Allargamento angolare** | Convolve la curva con l'allargamento angolare del fascio incidente: **Nessuno** o **Gaussian** con una larghezza a metà altezza in mrad. È una post-elaborazione sull'asse delle orientazioni, applicata **prima** della normalizzazione di visualizzazione | Nessuno |
 
-**Il tetto di 1600 fasci è la controparte dell'intervallo tabulato $s \le 16\ \text{Å}^{-1}$ del fattore di forma di ionizzazione.** In pratica anche 1600 fasci richiedono solo circa 10,5 Å⁻¹, quindi l'intervallo tabulato non viene mai esaurito finché il tetto è rispettato. Il valore effettivamente raggiunto è riportato nella prima riga della casella di [diagnostica della base](#diagnostica-della-base) sotto il grafico.
+Il limite di 1600 fasci in ingresso è stato scelto tenendo conto dell'intervallo tabulato $s \le 16\ \text{Å}^{-1}$. In una prova su β-AlCo, richiedendo 1600 fasci si è ottenuto un limite superiore di circa 10,5 Å⁻¹. In altre condizioni si può superare l'intervallo tabulato. La prima riga del riquadro di [diagnostica della base](#diagnostica-della-base) sotto il grafico riporta il limite superiore stimato per la base selezionata.
 
 ### Canali di ionizzazione
 
-Elenco di elemento e guscio da ionizzare. Ogni riga si legge `elemento (Z) guscio   energia di soglia   U = sovratensione`, con un'etichetta tra parentesi dove serve cautela.
+L'elenco mostra i gusci e le serie di righe X caratteristiche disponibili per gli elementi del cristallo corrente. Ogni riga si legge `elemento (Z) guscio   energia di soglia   U = sovratensione`, con una nota tra parentesi nei casi che richiedono cautela.
 
-- I canali che **non possono essere eccitati** (l'energia incidente è sotto la soglia di assorbimento) o che cadono **fuori dall'intervallo tabulato** sono elencati con la motivazione e non possono essere selezionati
+- I canali che **non possono essere eccitati** (l'energia incidente è sotto la soglia di assorbimento) o che cadono **fuori dall'intervallo tabulato di energia incidente** sono elencati con la motivazione e non possono essere selezionati
 - I canali la cui sovratensione $U = E_0/E_\text{soglia}$ è inferiore a 1,2 portano un avviso, perché lì la sezione d'urto è meno affidabile
 
 ### Ipotesi di sito
@@ -111,31 +111,31 @@ Al termine del calcolo viene tracciata una curva per ogni coppia sito × canale.
 
 ### Contrasto e correlazione
 
-Le ultime righe della casella di diagnostica in sola lettura sotto la curva (scorrere per il resto; il testo si può selezionare e copiare) riportano, per ogni serie, il **contrasto** $(\max-\min)/\text{media}$ e il **coefficiente di correlazione** $r$ rispetto alla prima serie. È una sintesi per capire a colpo d'occhio quale sito sta agendo: due serie con $r$ vicino a $+1$ hanno la stessa dipendenza dall'orientazione, cioè quei dati non possono separare quei siti.
+Le ultime righe della casella di diagnostica in sola lettura sotto la curva (scorrere per leggere il resto del testo, che si può selezionare e copiare) riportano, per ogni serie, il **contrasto** $(\max-\min)/\text{media}$ e il **coefficiente di correlazione** $r$ rispetto alla prima serie. Se due serie hanno $r$ vicino a $+1$, la dipendenza dall'orientazione è simile. Può quindi essere difficile distinguere i contributi dei due siti sulla sola base di questi dati.
 
 ### Diagnostica della base
 
-Le prime righe della casella di diagnostica riportano lo stato della base, una voce per riga.
+Le prime righe della casella di diagnostica riportano lo stato della base.
 
 ```text
-basis 347 (184 + 163)   F(s) ≤ 6.20 Å⁻¹   expanded-basis 6.7e-3
+basis 347 (184 + 163)   s ≤ 6.20 Å⁻¹   expanded-basis 6.7e-3
 ⚠ idoneità al fit NON valutata (la v1 non certifica fit quantitativi di occupazione)
 ⚠ Experimental: confrontato solo con un codice multislice (beta-AlCo [001], 250 keV)
 ```
 
 - **basis N (solo centro + aggiunti dall'unione)** : dimensione dell'unione vera dei riflessi su tutte le orientazioni della scansione
-- **F(s) ≤ … Å⁻¹** : il maggiore argomento del fattore di forma effettivamente richiesto dalla base
-- **expanded-basis** : massima differenza relativa quando il centro e i due estremi della scansione vengono risolti di nuovo con una base 1,25×. È un **indicatore indiretto dell'errore di convergenza**
-- **idoneità al fit** : la v1 riporta sempre **NON valutata**. La diagnostica ha tre difetti noti — il denominatore è il massimo su
-  tutto il tensore, il numeratore è la resa assoluta, e passa banalmente quando la base 1,25× non cresce davvero — perciò
-  certificare un risultato come «idoneo» sbaglierebbe nella direzione pericolosa
+- **s ≤ … Å⁻¹** indica un limite superiore per l'argomento $s$ del fattore di forma, stimato dalla lunghezza del vettore più lungo del reticolo reciproco incluso nella base.
+- **expanded-basis** è un **indicatore indiretto dell'errore di convergenza**. Il numero richiesto di fasci per orientazione viene moltiplicato per 1,25 e si ricostruisce l'unione delle basi. Si ricalcolano le rese al punto centrale e ai due estremi della scansione. L'indicatore è il rapporto fra la massima differenza in valore assoluto e il massimo valore assoluto delle rese ricalcolate, considerando tutti i confronti.
+- **idoneità al fit** risulta sempre **NON valutata** nella v1. L'indicatore presenta tre limiti. Il denominatore è il massimo
+  valore assoluto della resa ricalcolata fra tutti i confronti, le rese non sono normalizzate e la differenza può risultare nulla se la base selezionata
+  non si amplia effettivamente. Dichiarare il risultato idoneo al fit rischierebbe quindi di dare una falsa sicurezza.
 - **Experimental** : ogni esecuzione porta questa etichetta insieme all'ambito verificato, perché solo β-AlCo è stato controllato quantitativamente
 
-⚠ **La v1 non certifica adattamenti quantitativi dell'occupazione.** Il valore grezzo della diagnostica resta visibile e più è piccolo meglio è, ma va trattato come un'indicazione, non come un esito di prova. Si noti inoltre che è definita sulla **resa assoluta**, quindi risulta conservativa se si guarda solo l'ICP (che divide per la media della scansione).
+⚠ **La v1 non certifica l'idoneità al fit quantitativo delle occupazioni.** Valori più piccoli dell'indicatore sono preferibili, ma il valore mostrato non è un criterio di accettazione. L'indicatore usa le **rese non normalizzate**. Dopo la divisione per la media sulla scansione, le variazioni dell'ICP possono essere maggiori o minori.
 
 Nelle situazioni seguenti vengono aggiunti ulteriori avvisi come righe separate (ciascuna preceduta da ⚠) nella casella di diagnostica.
 
-- **Tensione di accelerazione sotto 80 kV** : a questa tensione la tabella dei fattori di forma non garantisce $s$ fino a $16\ \text{Å}^{-1}$. Il calcolo in sé resta corretto finché il $s$ richiesto dalla base rimane nell'intervallo certificato, quindi è un **avviso, non un rifiuto**
+- **Tensione di accelerazione da 30 kV a meno di 80 kV**. In questo intervallo la tabella dei fattori di forma non garantisce $s$ fino a $16\ \text{Å}^{-1}$. Questa limitazione non ha effetto finché il valore di $s$ richiesto dalla base rimane nell'intervallo certificato, quindi è un **avviso, non un rifiuto**
 - **Troncamento del fattore di forma** : dove $F(s)$ oltre l'intervallo certificato è stato troncato a zero, **il limite di errore risultante $|F| \le \varepsilon$ è mostrato numericamente**. Nulla viene estrapolato in silenzio
 
 ---
@@ -191,20 +191,20 @@ Nel giudicare un risultato, tenete distinte tre cose diverse.
 
 ### Ambito verificato quantitativamente
 
-**β-AlCo [001] a 250 keV, canali Al-K / Co-K / Co-L**, e nient'altro. Confronto con un calcolo multislice + fononi congelati (py_multislice), la cui formulazione dinamica è completamente indipendente:
+Solo **β-AlCo [001] a 250 keV, canali Al-K / Co-K / Co-L**. Il confronto iniziale ha usato la versione v3 dei dati dei fattori di forma e un calcolo multislice indipendente con fononi congelati (py_multislice). I valori seguenti si riferiscono, nell'ordine, a spessori di 2, 4, 10, 20 e 30 nm. Ciascun valore è il residuo RMS diviso per l'escursione picco-picco dell'ICP di py_multislice.
 
-- **Sito Al (colonna leggera)** : residuo RMS rispetto alla modulazione ICP ≤3,2 % a tutti gli spessori, ≤0,6 % per $t \ge 10$ nm
-- **Sito Co (colonna pesante)** : ≤3 % per $t \le 4$ nm, ma **6–17 % per $t \gtrsim 10$ nm**
+- **Sito Al (colonna leggera)** — Al-K, 3,24, 1,60, 0,40, 0,37 e 0,55 %.
+- **Sito Co (colonna pesante)** — Co-K, 3,30, 1,09, 6,18, 9,08 e 8,43 %. Co-L, 4,07, 2,14, 16,52, 11,16 e 4,70 %.
 
-Qualsiasi altro sistema, elemento, guscio o tensione è «calcolabile» ma non «verificato quantitativamente».
+Gli altri sistemi, elementi, gusci e valori di tensione supportati non sono stati sottoposti alle stesse verifiche quantitative.
 
 **Non è stato effettuato alcun confronto con dati sperimentali.** Il confronto sopra riportato è tra codici, nell'intervallo $t$ = 2–30 nm. Il valore di 10–19 punti citato nella sezione successiva è una grandezza *diagnostica* per isolare la causa della discrepanza: non è una correzione applicata dal simulatore, e l'accordo ottenuto dopo averla applicata non viene rivendicato come verifica.
 
 ### Errore sistematico noto: il termine decanalizzato non ha correlazione di sito
 
-Il termine decanalizzato della v1 è una costante indipendente dall'orientazione, quindi il suo unico effetto sull'ICP è di avvicinarlo a 1. In realtà parte degli elettroni diffusi termicamente si ricanalizza nelle colonne e, essendo forti diffusori, ritorna **preferenzialmente alle colonne pesanti**. Nel confronto precedente l'entità effettiva di questo contributo era **sottostimata di 10–19 punti sulle colonne pesanti**.
+Nella v1 la resa della componente decanalizzata dipende dal flusso coerente perso a ogni orientazione, ma è priva di correlazione con il sito. Può ridurre la modulazione dell'ICP. Una possibile spiegazione della discrepanza è che alcuni elettroni diffusi termicamente si reincanalino di preferenza nelle colonne pesanti. Per Co-K a 10, 20 e 30 nm la frazione efficace di fondo dedotta da un fit con fondo costante superava di **circa 10–19 punti percentuali** la frazione decanalizzata calcolata.
 
-→ **Per siti leggeri o debolmente diffondenti, o per $t \lesssim 5$ nm, l'accordo con un'implementazione indipendente è dell'1–3 %. Per colonne pesanti con $t \gtrsim 10$ nm resta un errore sistematico del 6–17 % della modulazione ICP.** Un modello di reiniezione con correlazione di sito è rimandato alla v1.1 o oltre.
+→ **In questo confronto i residui relativi di Co-K e Co-L erano maggiori a 10, 20 e 30 nm che a 2 e 4 nm. Per Al-K il residuo relativo era inferiore allo 0,6 % a 10, 20 e 30 nm.** Un modello di reiniezione con correlazione di sito è rimandato alla v1.1 o a una versione successiva.
 
 ### Non incluso nel modello diretto
 
@@ -223,7 +223,7 @@ La matrice di ionizzazione della v1 è funzione del solo vettore $G = \mathbf{g}
 
 ⚠ **Quel valore è una guida empirica e dipendente dal modello, non una soglia netta — e ReciPro non lo usa per rifiutare nulla.** Le righe al di sotto vengono calcolate normalmente, e spesso sono proprio quelle di interesse: Al-K è a 1,49 keV e Co-L a 0,79 keV, ed entrambe appartengono all'insieme β-AlCo usato per il confronto tra codici più sopra.
 
-Ciò che quel valore segnala è il punto in cui la riduzione a un **unico** vettore $G$ comincia a diventare insufficiente. L'evento di ionizzazione non avviene sul nucleo: la sua probabilità è massima a distanza finita dal nucleo, e tale distanza cresce al diminuire dell'energia richiesta. Si noti che cosa l'approssimazione mantiene e che cosa scarta: $F_c(|G|/2)$ dipende dall'impulso, quindi un raggio d'interazione finito **è** mantenuto; ciò che viene scartato è la dipendenza separata dai due trasferimenti di impulso, cioè la struttura non locale della MDFF completa. Al crescere della delocalizzazione, è proprio quella struttura scartata a iniziare a contare.
+Il valore indica quando la riduzione a un **unico** vettore $G$ rischia di diventare insufficiente. In generale, al diminuire della perdita di energia, la ionizzazione dei gusci interni da parte del fascio elettronico diventa più delocalizzata nello spazio. Poiché $F_c(|G|/2)$ dipende dalla quantità di moto, l'approssimazione **conserva** un raggio d'interazione finito. Trascura però la dipendenza distinta dai due trasferimenti di quantità di moto, cioè la struttura non locale della MDFF completa, che diventa importante al crescere della delocalizzazione.
 
 L'energia della riga da sola non può certificare un risultato: entrano l'estensione spaziale del guscio, l'orientazione, lo spessore e i vettori reciproci effettivamente richiesti dalla base. Trattate 3–4 keV come un invito a guardare più da vicino, non come un esito di prova. Dove potete scegliere, confrontare righe di **energia simile** tende a rendere più confrontabile la distorsione da delocalizzazione delle due; Jones (2002) raccomanda esattamente questo come primo passo pratico e, come secondo, di preferire una fila sistematica a un asse di zona — la geometria che la v1 calcola (un asse di zona canalizza più fortemente, ma richiede una correzione di delocalizzazione maggiore).
 
@@ -234,7 +234,7 @@ L'energia della riga da sola non può certificare un risultato: entrano l'estens
 - **Solo approssimazione a tracciante** : la sovrapposizione lineare delle risposte di sito vale solo nel limite diluito in cui il drogante non perturba il campo d'onda elastico. La VCA a concentrazione finita è fuori dall'ambito della v1
 - **Approssimazione del fattore di forma locale** : la matrice di ionizzazione $\mu$ ([A3.6](../appendix/a3-bloch-wave/alchemi.md)) è funzione del solo $G = \mathbf{g}_h - \mathbf{g}_g$, non della MDFF a due impulsi (Modello A di OAR 1999). L'approssimazione è più debole per i gusci K degli elementi leggeri e per le soglie di bassa energia — vedere [sopra](#local-approximation)
 - **Lacune per i canali di guscio, fotoni X generati per le serie di righe** : la resa di fluorescenza e la ramificazione delle righe sono applicate solo alle serie di righe, senza la cascata Auger
-- **Il limite inferiore della tensione di accelerazione è 80 kV** : è la tensione più bassa alla quale si può garantire $s = 16\ \text{Å}^{-1}$, non una soglia di rifiuto
+- **Le tensioni di accelerazione ammesse vanno da 30 a 400 kV.** L'intero intervallo fino a $s = 16\ \text{Å}^{-1}$ è garantito da 80 a 400 kV. Per le tensioni ammesse inferiori a 80 kV l'intervallo certificato di $s$ può essere più ristretto.
 
 ---
 

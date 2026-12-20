@@ -324,7 +324,7 @@ U' (熱散漫散乱、TDS) の側で、両者は独立です。</value>
   </data>
   <data name="numericBoxThicknessStart.ToolTip" xml:space="preserve">
     <value>マスターパターンの深さスライスの最初 (最も浅い) の値 (nm) です。
-深さは出射方向に測った経路長 (源の深さ ÷ cos χ) です。
+深さは出射方向に測った経路長 (散乱源の深さ ÷ cos χ) です。
 Start、End、Step で深さのスライスを決めます。
 「エネルギー・深さの範囲を MC から自動で決める」がオンの間は
 自動で設定されます。</value>
@@ -379,7 +379,7 @@ EBSDパターンの深さスライス(nm)を選択し
   </data>
   <data name="labelColor.ToolTip" xml:space="preserve">
     <value>強度を色に変換するカラースケール(Gray /
-Cold-Warm / Spectrum / Fire)を選択します。</value>
+Cold-warm / Spectrum / Fire)を選択します。</value>
   </data>
   <data name="checkBoxWithBSEDistribution.Text" xml:space="preserve">
     <value>後方散乱電子のエネルギー・方位分布を考慮</value>
@@ -396,7 +396,7 @@ Negative(白黒反転)から選択します。</value>
   </data>
   <data name="comboBoxScale.ToolTip" xml:space="preserve">
     <value>強度を色に対応させるカラースケール(Gray /
-Cold-Warm / Spectrum / Fire)を選択します。</value>
+Cold-warm / Spectrum / Fire)を選択します。</value>
   </data>
   <data name="checkBoxShowOverlays.Text" xml:space="preserve">
     <value>補助図形</value>
@@ -509,7 +509,7 @@ Cold-Warm / Spectrum / Fire)を選択します。</value>
   </data>
   <data name="labelMasterPatternGrid.ToolTip" xml:space="preserve">
     <value>正方Lambertマスターパターングリッドの
-分解能(1辺あたりのピクセル数、64～2048)。</value>
+分解能(1辺あたりのピクセル数、64～8192)。</value>
   </data>
   <data name="comboBoxMasterPatternGrid.ToolTip" xml:space="preserve">
     <value>正方Lambertマスターパターングリッドの分解能(1辺あたりの
@@ -645,7 +645,7 @@ a/b/c の軸ラベル文字を表示します。</value>
 向くよう3Dマスターパターンを回転します。</value>
   </data>
   <data name="indexControl.ToolTip" xml:space="preserve">
-    <value>'View along' ボタンで3Dマスターパターンを
+    <value>「指定軸から投影」 ボタンで3Dマスターパターンを
 向ける晶帯軸指数 [u v w] を入力します。</value>
   </data>
   <data name="checkBoxShowMesh.Text" xml:space="preserve">
@@ -720,7 +720,7 @@ Radon バンド証拠の z 値、ZNCC =
 すると、その方位がアプリ全体に適用されます。</value>
   </data>
   <data name="buttonCalibrateGeometry.Text" xml:space="preserve">
-    <value>幾何を較正</value>
+    <value>検出器位置を校正</value>
   </data>
   <data name="buttonCalibrateGeometry.ToolTip" xml:space="preserve">
     <value>検出器幾何 (パターンセンター PC と検出器距離 DD)
@@ -1087,7 +1087,7 @@ px を超えると、縦横比を保って縮小します。</value>
     <value>菊池線の描画色を設定します。</value>
   </data>
   <data name="labelMonteCarloDepthMode.Text" xml:space="preserve">
-    <value>源の深さ (MC)</value>
+    <value>散乱源の深さ (MC)</value>
   </data>
   <data name="labelMonteCarloDepthMode.ToolTip" xml:space="preserve">
     <value>(エネルギー × 深さ) 重み付けに使う干渉性後方散乱源の深さを、
@@ -1122,7 +1122,7 @@ px を超えると、縦横比を保って縮小します。</value>
 モンテカルロは再実行しません。</value>
   </data>
   <data name="checkBoxPhosphorWeight.Text" xml:space="preserve">
-    <value>蛍光体応答で電子を重み付け</value>
+    <value>蛍光体の応答で重み付け</value>
   </data>
   <data name="checkBoxPhosphorWeight.ToolTip" xml:space="preserve">
     <value>各電子の寄与を一定とせず、蛍光板の発光量
@@ -1147,7 +1147,7 @@ px を超えると、縦横比を保って縮小します。</value>
 カルロ計算とマスターパターンは作り直しません。</value>
   </data>
   <data name="checkBoxEnergyHistogram.Text" xml:space="preserve">
-    <value>エネルギー分布を MC のヒストグラムで</value>
+    <value>MC のエネルギーヒストグラムを使用</value>
   </data>
   <data name="checkBoxEnergyHistogram.ToolTip" xml:space="preserve">
     <value>方向のビンごとの射出エネルギー分布を、非対称ガウス関数のフィッテ
@@ -1158,10 +1158,10 @@ px を超えると、縦横比を保って縮小します。</value>
 ることがあります。
 オンにすると、損失に依存するコントラスト A(E) も、スライスのエネ
 ルギーではなく、電子ごとの射出エネルギーで計算してから配分します。
-既定はオフです。既定の E_c (0.8 keV) はガウス関数で合わせた値な
-ので、オンにするときは E_c の再校正が必要です。Si004, 20 kV の固
-定 18 本のバンド幅の中央値では約 0.9 keV が暫定の目安ですが、評
-価の指標によって異なります。
+既定はオフです。E_c を自分で変えていなければ、オンにすると
+0.9 keV、オフにすると 0.8 keV に切り替わります。0.9 keV は、Si004・
+20 kV の 18 本のバンド幅の中央値から決めた暫定の値で、評価の指標
+によって変わります。
 保存済みのモンテカルロ計算の結果を再集計して反映します。</value>
   </data>
   <data name="checkBoxFlattenBackground.Text" xml:space="preserve">
@@ -1309,7 +1309,7 @@ E_c を編集した後は、分布を切り替えても入力値を保持しま�
 探索の拘束条件になり、低対称の結晶や高指数の軸で効きます。</value>
   </data>
   <data name="checkBoxZoneAxisRefineGeometry.Text" xml:space="preserve">
-    <value>+ 幾何</value>
+    <value>検出器位置も最適化</value>
   </data>
   <data name="checkBoxZoneAxisRefineGeometry.ToolTip" xml:space="preserve">
     <value>方位と一緒に検出器中心 (X, Y, Z、mm) も最適化します。晶帯軸の予

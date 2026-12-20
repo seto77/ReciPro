@@ -2,7 +2,7 @@
 
 Il **Database dei cristalli** offre funzioni per cercare e importare strutture cristalline da due sorgenti, selezionabili tramite le caselle di controllo **AMCSD** e **COD**:
 
-- **AMCSD** : il [American Mineralogist Crystal Structure Database](https://www.rruff.net/) incluso (più di 20.000 strutture).
+- **AMCSD** : l'[American Mineralogist Crystal Structure Database](https://www.rruff.net/) incluso (più di 20.000 strutture).
 - **COD** : il [Crystallography Open Database](https://www.crystallography.net/cod/). Poiché il file è di grandi dimensioni, non viene incluso nel programma di installazione; il file del database viene scaricato automaticamente al primo utilizzo. Se il file sul server è più recente, viene scaricato di nuovo senza chiedere conferma.
 
 Si prega di citare i seguenti riferimenti quando si utilizzano questi database.
@@ -40,7 +40,7 @@ Questa finestra non ha combinazioni con tasti modificatori; è gestita tramite c
 
 ![Tabella del Database dei cristalli](../assets/cap-it-auto/FormCrystalDatabase.crystalDatabaseControl.png)
 
-Mostra i cristalli che corrispondono ai criteri di ricerca. Seleziona un cristallo per trasferirlo nelle Informazioni sul cristallo della Finestra principale. Premi **Aggiungi** o **Sostituisci** per aggiungerlo all'Elenco cristalli.
+Mostra i cristalli che corrispondono ai criteri di ricerca. Seleziona un cristallo per trasferirlo nelle Informazioni sul cristallo della Finestra principale. Premi **↑ Aggiungi ↑** per inserire il cristallo in fondo all'elenco o **↑ Sostituisci ↑** per sovrascrivere la voce selezionata.
 
 ---
 

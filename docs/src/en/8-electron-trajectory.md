@@ -61,7 +61,7 @@ Trajectories of backscattered electrons are drawn in **red**, those of electrons
 <!-- 261105Cl コードから起こした修正。別担当がコードと再照合済み (誤りは訂正) (根拠: FormTrajectory.cs:CalcMonteCarlo (labelCrossSection / labelStoppingPower)) -->
 The cross section, elastic mean free path and stopping power refer to the incident energy of the last calculation. The backscattering coefficient and mean exit energy are calculated from the trajectories. The cross section and the stopping power carry the name of the model that produced them in brackets.
 
-- **Scattering cross-section (σ_E)** (nm²) — total elastic cross section per atom.
+- **Elastic cross-section (σ_E)** (nm²) — total elastic cross section per atom.
 - **Elastic mean free path (λ)** (nm) — average distance between elastic scattering events.
 - **Stopping power (dE/ds)** (eV/nm, negative) — signed change in electron energy per unit path length.
 - **Backscattered electron coefficient, η** (%) — the fraction of incident electrons that escape through the entrance surface with an energy above 2 keV. This is the quantity that BSE imaging contrast is built on.
@@ -77,7 +77,7 @@ Angular distribution of the backscattered electrons, drawn on a stereonet whose 
 
 - **Frequency** / **Average energy** / **Energy standard deviation** : the quantity mapped to colour — the number of electrons in each bin divided by its projected area, their mean energy, or the spread of that energy.
 - **Draw axes** : overlay the +X / ±Y / ±Z directions.
-- **Min** / **Max**, **Resolution**, **Color** : the colour-scale limits, the number of radial subdivisions of the projection, and the colour map.
+- **Min** / **Max**, **Resolution**, **Color** : the colour-scale limits, the angular resolution of the projection (degrees), and the colour map.
 
 ---
 

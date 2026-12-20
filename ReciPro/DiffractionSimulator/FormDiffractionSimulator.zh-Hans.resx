@@ -494,17 +494,19 @@
 范围为 -180°～+180°（与方位角刻度的放射线定义相同）</value>
   </data>
   <data name="toolStripButtonExcitationError.ToolTipText" xml:space="preserve">
-    <value>勾选后，显示各斑点的激发误差 s_g，
-表示倒易点阵点偏离精确布拉格条件/
-Ewald 球的程度。</value>
+    <value>勾选后，各斑点旁会显示相应倒易点
+偏离埃瓦尔德球的程度。动力学模式下
+显示激发误差 s_g，其他平行束模式下
+显示带符号的径向偏差。</value>
   </data>
   <data name="toolStripButtonFg.Text" xml:space="preserve">
     <value>强度</value>
   </data>
   <data name="toolStripButtonFg.ToolTipText" xml:space="preserve">
-    <value>勾选后，以最强反射为 100% 显示各斑点的强度：
-运动学为 |Fg|²（不含激发误差），动力学理论为
-|Φg|² 及衍射波的复振幅 Φg = Re + Im i。
+    <value>勾选后，以最强反射为 100% 显示各斑点的强度。
+运动学模式显示 |Fg|²（不计激发误差），动力学
+模式显示 |Φg|²，后面列出 Φg 的实部和虚部。
+在 PED 中，Φg 是平均强度的平方根，不含相位信息。
 选择“仅激发误差”时不显示。</value>
   </data>
   <data name="trackBarStrSize.ToolTip" xml:space="preserve">
@@ -556,8 +558,9 @@ Ewald 球的程度。</value>
 用于菊池线的衍射。</value>
   </data>
   <data name="radioButtonKikuchiThresholdOfLength.ToolTip" xml:space="preserve">
-    <value>按 1/d（晶面间距）阈值选择
-用于菊池线的衍射。</value>
+    <value>按 1/d（晶面间距的倒数）
+的阈值选择用于绘制菊池线
+的反射。</value>
   </data>
   <data name="numericBoxKikuchiThresholdOfStructureFactor.ToolTip" xml:space="preserve">
     <value>设置用于绘制菊池线的最强衍射
@@ -976,7 +979,9 @@ mm（原点：图样垂足）。</value>
     <value>设置衍射斑点的不透明度</value>
   </data>
   <data name="trackBarSpotOpacity.ToolTip" xml:space="preserve">
-    <value>设置衍射斑点的不透明度</value>
+    <value>设置斑点的不透明度。
+高斯斑点仅在色阶为
+Gray 时受此设置影响。</value>
   </data>
   <data name="flowLayoutPanelSpotOpacity.ToolTip" xml:space="preserve">
     <value>设置衍射斑点的不透明度</value>

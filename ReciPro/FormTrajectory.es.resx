@@ -91,7 +91,7 @@ ejes</value>
     <value>Coeficiente de retrodispersión electrónica, η</value>
   </data>
   <data name="label6.Text" xml:space="preserve">
-    <value>Sección eficaz de dispersión (σ_E)</value>
+    <value>Sección eficaz elástica (σ_E)</value>
   </data>
   <data name="buttonSimulate.Text" xml:space="preserve">
     <value>Simular trayectorias</value>
@@ -154,9 +154,9 @@ que es el eje de rotación (inclinación) de la muestra.</value>
 es decir, en la dirección del haz incidente.</value>
   </data>
   <data name="checkBoxDrawAbsorved.ToolTip" xml:space="preserve">
-    <value>Dibuja también en la vista 3D las trayectorias de los electrones absorbidos
-en la muestra (los que no retrodispersaron),
-no solo las de los retrodispersados.</value>
+    <value>Dibuja también, en la vista 3D, las trayectorias de los electrones cuya energía
+bajó a 2 keV o menos antes de salir de la muestra.
+Si está desactivado, solo se dibujan los electrones retrodispersados.</value>
   </data>
   <data name="checkBoxDrawAxes.ToolTip" xml:space="preserve">
     <value>Muestra los ejes de coordenadas X (rojo), Y (verde) y Z = dirección del haz

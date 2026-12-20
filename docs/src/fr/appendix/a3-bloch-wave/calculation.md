@@ -24,15 +24,19 @@ $$\gamma = \frac{m}{m_0} = 1 + \frac{e_0 E}{m_0 c^2}, \qquad \beta = \frac{v}{c}
 
 ## Potentiel cristallin pour la diffusion élastique
 
-Le coefficient de Fourier du potentiel cristallin pour la diffusion élastique, sommé sur les atomes $k$ aux positions $\mathbf r_k$, s'écrit
+Nous adoptons la convention de phase de l'annexe A2. Pour la ligne $\mathbf g$ et la colonne $\mathbf h$, les expressions ci-dessous utilisent $\mathbf g-\mathbf h$. Le code passe la différence opposée $\mathbf h-\mathbf g$ et utilise un signe positif dans l'exposant. Si $o_k$ est le taux d'occupation de l'atome $k$ situé en $\mathbf r_k$, le coefficient de Fourier du potentiel cristallin de diffusion élastique s'écrit
 
-$$U_{\mathbf g}^{C} = \gamma\,\frac{1}{\pi\Omega}\sum_k f_k(\mathbf g)\,\exp\!\left[2\pi i\,\mathbf g\cdot\mathbf r_k\right]T_k(\mathbf g, M_k)$$
+$$U_{\mathbf g}^{C} = \gamma\,\frac{1}{\pi\Omega}\sum_k o_k f_k(\mathbf g)\,\exp\!\left[-2\pi i\,\mathbf g\cdot\mathbf r_k\right]T_k(\mathbf g, M_k)$$
 
-où le **facteur de diffusion atomique** utilise une paramétrisation gaussienne $(a_i, b_i)$,
+où le **facteur de diffusion atomique** des atomes neutres est donné par défaut par le modèle de Kirkland. Avec $q_K=|\mathbf g|=2s$ et les coefficients $a_i,b_i,c_i,d_i$ propres à chaque élément, il s'écrit
+
+$$f_k(\mathbf g)=\sum_{i=1}^{3}\left[\frac{a_i}{q_K^2+b_i}+c_i\exp(-d_i q_K^2)\right]$$
+
+Les coefficients de Kirkland supposent $q_K$ en Å⁻¹ et donnent $f_k$ en Å. ReciPro convertit les longueurs en nm pour le calcul. L'approximation de Peng à cinq gaussiennes (partie finie pour les ions) s'écrit
 
 $$f_k(\mathbf g) = \sum_i a_i\exp\!\left[-b_i\,\frac{|\mathbf g|^2}{4}\right]$$
 
-et $T_k$ est le **facteur de Debye–Waller (de température)**. Pour un facteur de température isotrope $M_k$,
+Dans ces expressions, $T_k$ est le **facteur de Debye–Waller (de température)**. Pour un facteur de température isotrope $M_k$,
 
 $$T_k(\mathbf g, M_k) = \exp\!\left[-M_k\,\frac{|\mathbf g|^2}{4}\right]$$
 
@@ -57,7 +61,7 @@ $$\begin{pmatrix} g_x\\ g_y\\ g_z\end{pmatrix} = \begin{pmatrix} a_x^{*} & b_x^{
 
 Le potentiel imaginaire (d'absorption) qui rend compte de la diffusion thermique diffuse (TDS) s'écrit
 
-$$U'_{g,h} = \gamma\,\frac{1}{\pi\Omega}\sum_k f'_k(\mathbf g,\mathbf h)\,\exp\!\left[2\pi i(\mathbf g-\mathbf h)\cdot\mathbf r_k\right]T_k(\mathbf g-\mathbf h, M_k)$$
+$$U'_{g,h} = \gamma\,\frac{1}{\pi\Omega}\sum_k o_k f'_k(\mathbf g,\mathbf h)\,\exp\!\left[-2\pi i(\mathbf g-\mathbf h)\cdot\mathbf r_k\right]T_k(\mathbf g-\mathbf h, M_k)$$
 
 avec le **facteur de diffusion d'absorption** — une intégrale qui convole le facteur de diffusion élastique $f_e$ sur la sphère d'Ewald :
 
@@ -79,7 +83,7 @@ Le facteur élastique $f_{e,k}$ de l'intégrande provient de deux sources. Pour 
     La partie au-delà de $s = 6$ Å⁻¹ représente 1,5–4,7 % de $f'(0)$ (80–300 kV, $B = 0{,}3\text{–}1{,}0$ Å², Si/Fe/Au, $|\mathbf g|/2 \le 25$ nm⁻¹ ; 1,3–3,7 % à 20 kV). Changer de modèle de queue ne modifie $f'$ que de 0,04–0,43 % de $f'(0)$. Utiliser Temari en dessous de 6 Å⁻¹ plutôt que l'ajustement de Peng raccordé de façon lisse à la queue de Mott–Bethe entre 1,5 et 2,5 Å⁻¹ modifie $f'$ de 0,06–0,27 % de $f'(0)$, et les observables simulées (CBED, STEM, HRTEM) d'au plus 0,45 % (norme L2 relative ; Si, Au, quartz, graphite et Fe₃O₄ ; 80–300 kV ; $B = 0{,}3\text{–}1{,}0$ Å² ; STEM et HRTEM à 10 et 20 nm, CBED à 20–100 nm). Les tables de Temari sont des valeurs calculées publiées sans borne d'erreur certifiée (`certification_status = not_certified`).
 
 !!! note
-    Lorsque $f_e$ est une somme gaussienne pure, cette intégrale admet une solution fermée sous forme de double somme gaussienne, que les versions antérieures de ReciPro utilisaient comme facteur de diffusion d'absorption. Aucune forme fermée n'existe pour un $f_e$ doté de la queue à haut $s$ ; elle a donc été remplacée par la quadrature numérique, dont on a vérifié qu'elle reproduit la forme fermée lorsque la queue est désactivée.
+    Lorsque $f_e$ est une somme de gaussiennes pures, l'intégrale s'exprime analytiquement par une double somme de gaussiennes. Les anciennes versions de ReciPro l'utilisaient comme facteur de diffusion d'absorption. Cette formule ne s'applique plus au facteur $f_e$ actuel en raison de son comportement aux grandes valeurs de $s$. ReciPro utilise donc une quadrature numérique, vérifiée par comparaison au résultat analytique pour une somme de gaussiennes pures.
 
 Les coefficients $U^{C}$ et $U'$ sont les entrées de la matrice de structure $\mathbf A$ dans l'[Annexe A3](index.md).
 
@@ -157,7 +161,7 @@ $$R_{\mathbf g}=|\mathbf g|\,Q_{\mathbf g}^{\,2}$$
 
 et les faisceaux dont le $R_{\mathbf g}$ est plus petit sont inclus en premier. Cela privilégie les faisceaux dont les vecteurs du réseau réciproque sont courts et qui sont en même temps proches de la sphère d'Ewald.
 
-Le classement s'applique à un ensemble limité de candidats : au plus environ $8N$ réflexions qui satisfont un critère de proximité à la sphère d'Ewald, recueillies à partir de l'origine vers l'extérieur. Les $N$ faisceaux comprennent le faisceau incident, et les faisceaux équivalents en fin de liste sont pris ensemble ; leur nombre peut donc dépasser $N$. Augmenter $N$ relève la limite du nombre de candidats mais n'assouplit pas le critère de proximité ; comparer différents $N$ ne montre donc pas l'effet de ce critère. Décrire le même cristal avec une autre maille (par exemple une maille F en P1) change à la fois le critère et la recherche, et peut changer la base. STEM utilise une autre règle ; voir [9.2. Simulation STEM](../../9-hrtem-stem-simulator/2-stem-simulation.md).
+Le classement s'applique à un ensemble limité de candidats : au plus environ $8N$ réflexions qui satisfont un critère de proximité à la sphère d'Ewald, recueillies à partir de l'origine vers l'extérieur. Les $N$ faisceaux comprennent le faisceau incident, et, par défaut, les faisceaux dont les scores sont égaux à la tolérance près au seuil de sélection sont retenus ensemble. Le nombre réel peut donc dépasser $N$. Augmenter $N$ relève la limite du nombre de candidats mais n'assouplit pas le critère de proximité ; comparer différents $N$ ne montre donc pas l'effet de ce critère. Décrire le même cristal avec une autre maille (par exemple une maille F en P1) change à la fois le critère et la recherche, et peut changer la base. STEM utilise une autre règle ; voir [9.2. Simulation STEM](../../9-hrtem-stem-simulator/2-stem-simulation.md).
 
 Dans les calculs pratiques, il est important de vérifier dans quelle mesure l'intensité ou l'image change lorsque le nombre demandé d'ondes de Bloch est augmenté. Les conditions d'axe de zone fortes et les clichés CBED présentant des détails de lignes HOLZ peuvent nécessiter plusieurs centaines de faisceaux, tandis que les conditions hors axe de zone peuvent converger avec moins de faisceaux.
 
@@ -189,6 +193,6 @@ Pour le STEM, vérifiez cela conjointement avec le réglage de l'angle du détec
 ## Voir aussi
 
 - [Annexe A3. Diffraction dynamique par la méthode des ondes de Bloch](index.md)
-- [7.2. SAED simulation](../../7-diffraction-simulator/1-saed-simulation.md)
-- [7.4. CBED simulation](../../7-diffraction-simulator/3-cbed-simulation.md)
+- [7.1. Simulation SAED](../../7-diffraction-simulator/1-saed-simulation.md)
+- [7.3. Simulation CBED](../../7-diffraction-simulator/3-cbed-simulation.md)
 - [7. Simulateur de diffraction](../../7-diffraction-simulator/index.md)

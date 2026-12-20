@@ -383,7 +383,7 @@
     <value>NoControl</value>
   </data>
   <data name="buttonSetRange2.Location" type="System.Drawing.Point, System.Drawing">
-    <value>339, 60</value>
+    <value>339, 66</value>
   </data>
   <data name="buttonSetRange2.Size" type="System.Drawing.Size, System.Drawing">
     <value>128, 24</value>
@@ -422,7 +422,7 @@
     <value>NoControl</value>
   </data>
   <data name="buttonSetRange4.Location" type="System.Drawing.Point, System.Drawing">
-    <value>339, 108</value>
+    <value>339, 114</value>
   </data>
   <data name="buttonSetRange4.Size" type="System.Drawing.Size, System.Drawing">
     <value>128, 24</value>
@@ -458,7 +458,7 @@
     <value>NoControl</value>
   </data>
   <data name="buttonSetRange3.Location" type="System.Drawing.Point, System.Drawing">
-    <value>339, 84</value>
+    <value>339, 90</value>
   </data>
   <data name="buttonSetRange3.Size" type="System.Drawing.Size, System.Drawing">
     <value>128, 24</value>
@@ -605,7 +605,7 @@ from the projection center by 1/2 toward +a, +b, +c.</value>
     <value>NoControl</value>
   </data>
   <data name="buttonSetRange0.Location" type="System.Drawing.Point, System.Drawing">
-    <value>339, 12</value>
+    <value>339, 18</value>
   </data>
   <data name="buttonSetRange0.Size" type="System.Drawing.Size, System.Drawing">
     <value>128, 24</value>
@@ -641,7 +641,7 @@ from the projection center by 1/2 toward +a, +b, +c.</value>
     <value>NoControl</value>
   </data>
   <data name="buttonSetRange1.Location" type="System.Drawing.Point, System.Drawing">
-    <value>339, 36</value>
+    <value>339, 42</value>
   </data>
   <data name="buttonSetRange1.Size" type="System.Drawing.Size, System.Drawing">
     <value>128, 24</value>
@@ -971,7 +971,7 @@ toward +a). With Range it sets the min/max bounding planes:
     <value>3</value>
   </data>
   <data name="label2.Text" xml:space="preserve">
-    <value>Range</value>
+    <value>Range (±)</value>
   </data>
   <data name="label2.ToolTip" xml:space="preserve">
     <value>Half-width of the displayed region (fractional
@@ -1600,7 +1600,7 @@ based on crystal planes as follows</value>
     <value>Show unit cell</value>
   </data>
   <data name="checkBoxUnitCell.ToolTip" xml:space="preserve">
-    <value>Show the unit-cell edges overlaid on the 3-D structure.</value>
+    <value>Show or hide the unit cell: its edges, faces and subcells.</value>
   </data>
   <data name="&gt;&gt;checkBoxUnitCell.Name" xml:space="preserve">
     <value>checkBoxUnitCell</value>
@@ -5685,7 +5685,7 @@ symbols) overlaid on each atom.</value>
     <value>Unit cell</value>
   </data>
   <data name="toolStripButtonUnitCell.ToolTipText" xml:space="preserve">
-    <value>Show/hide the unit-cell frame and faces.</value>
+    <value>Show/hide the unit cell (edges, faces and subcells).</value>
   </data>
   <data name="toolStripButtonSymmetryElements.Image" type="System.Drawing.Bitmap, System.Drawing" mimetype="application/x-microsoft.net.object.bytearray.base64">
     <value>

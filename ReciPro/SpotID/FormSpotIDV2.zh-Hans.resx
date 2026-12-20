@@ -132,7 +132,7 @@
     <value>检测 &amp;&amp; 拟合衍射点</value>
   </data>
   <data name="toolStripMenuItem1.Text" xml:space="preserve">
-    <value>右键单击 / 右键双击 : 缩小（×1/1.2）</value>
+    <value>右键单击 / 右键双击 : 缩小（×1/1.2，双击按两次计）</value>
   </data>
   <data name="numericBoxAcceptableError.HeaderText" xml:space="preserve">
     <value>可接受误差</value>
@@ -274,12 +274,13 @@ X 射线和中子始终忽略这些反射
 （按运动学处理）。</value>
   </data>
   <data name="numericBoxSemiangle.ToolTip" xml:space="preserve">
-    <value>在厚度/方位精修过程中搜索入射束方向
-所覆盖的角度半范围（半会聚角，
-单位 mrad）。</value>
+    <value>精修厚度和取向时，搜索入射束方向
+所用的标称角半径 (mrad)。</value>
   </data>
   <data name="buttonGlobalFit.ToolTip" xml:space="preserve">
-    <value>对所有斑点位置执行全局拟合（实验性）</value>
+    <value>拟合整幅图像的背景，再计算各衍射点
+的积分强度（实验性功能）。
+须先指定直射斑点。</value>
   </data>
   <data name="numericBoxNearestNeighbor.ToolTip1" xml:space="preserve">
     <value>允许的已检测斑点之间的最小间隔 (px)；
@@ -287,9 +288,9 @@ X 射线和中子始终忽略这些反射
 同一斑点重复计数。</value>
   </data>
   <data name="numericBoxNearestNeighbor.ToolTip" xml:space="preserve">
-    <value>允许的已检测斑点之间的最小间隔 (px)；
-比此距离更近的峰会被合并，以免将
-同一斑点重复计数。</value>
+    <value>检测时，剔除与已有衍射点的间距
+小于或等于此值 (px) 的候选点，
+避免重复检测。</value>
   </data>
   <data name="radioButtonMultiGrain.ToolTip" xml:space="preserve">
     <value>搜索多个晶粒的方位</value>
@@ -318,10 +319,9 @@ X 射线和中子始终忽略这些反射
 或选择某行以在图样上高亮该衍射点</value>
   </data>
   <data name="numericBoxDiffractedWaves.ToolTip" xml:space="preserve">
-    <value>动力学厚度/方向精修中纳入的衍射波
-（布洛赫波）的最大数量；波数越多
-精度越高，但计算越慢
-（1-2048）。</value>
+    <value>指定用动力学理论精修厚度和方向时
+要计入的衍射束数（1–2048）。
+束数越多，精度越高，计算也越慢。</value>
   </data>
   <data name="numericBoxDiffractedWaves.ToolTip1" xml:space="preserve">
     <value>动力学厚度/方向精修中纳入的衍射波

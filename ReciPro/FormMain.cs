@@ -597,9 +597,29 @@ public partial class FormMain : FormBase
 
         //ユーザーパスにdefault.xmlが存在しない場合、あるいは壊れている場合は、実行フォルダのinitial.xmlをdefault.xmlとしてユーザーパスにコピー
         // if (!File.Exists(UserAppDataPath + "default.xml") || new FileInfo(UserAppDataPath + "default.xml").Length < 200) // 261220Cl 変更前
+        string brokenList = null; // 261220Cl 追加: 途中で切れていた default.xml を残したときの名前
+        // 結晶が 1 つも無いことを正しく書いてあるリストか (全部を消して終わったとき)
+        static bool isEmptyList(string path)
+        {
+            // try { return System.Xml.Linq.XDocument.Load(path).Root is { } root && root.Name.LocalName.StartsWith("ArrayOfCrystal", StringComparison.Ordinal) && !root.HasElements; } // 261220Cl 変更前
+            // 261220Cl 変更 (codex2 a46 #2): 名前の前方一致と、要素の有無だけでは、壊れたものも空とみなしていた。空のリストは 200 バイトほどなので、大きいファイルは読まない
+            try { return new FileInfo(path).Length < 1000 && System.Xml.Linq.XDocument.Load(path).Root is { } root && root.Name.LocalName is "ArrayOfCrystal" or "ArrayOfCrystal2" && !root.HasElements && string.IsNullOrWhiteSpace(root.Value); }
+            catch (Exception ex) when (ex is System.Xml.XmlException or IOException or UnauthorizedAccessException) { return false; }
+        }
         if (!Program.NoSave && (!File.Exists(UserAppDataPath + "default.xml") || new FileInfo(UserAppDataPath + "default.xml").Length < 200)) // 261220Cl 変更: 保存しない起動では作らない (下で初期リストを読む)
             // File.Copy(appPath + "initial.xml", UserAppDataPath + "default.xml", true); // 261202Cl 変更前
-            try { File.Copy(appPath + "initial.xml", UserAppDataPath + "default.xml", true); } // 261202Cl 変更 (作者の決定): 同時の起動で写せなくても続ける
+            // try { File.Copy(appPath + "initial.xml", UserAppDataPath + "default.xml", true); } // 261202Cl 変更 (作者の決定): 同時の起動で写せなくても続ける // 261220Cl 変更前
+            // 261220Cl 変更 (codex2 a48 #2): 書きかけで切れたファイルを、断りなく初期リストで置き換えない。別の名前で残してから写す (残せなければ写さず、下の「読めなかった」扱いになる)
+            try
+            {
+                if (File.Exists(UserAppDataPath + "default.xml") && !isEmptyList(UserAppDataPath + "default.xml"))
+                {
+                    var name = $"default_broken_{DateTime.Now:yyyyMMdd_HHmmss}.xml";
+                    File.Move(UserAppDataPath + "default.xml", UserAppDataPath + name);
+                    brokenList = name;
+                }
+                File.Copy(appPath + "initial.xml", UserAppDataPath + "default.xml", true);
+            }
             catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { }
 
         //初期結晶リストを読み込み
@@ -617,16 +637,10 @@ public partial class FormMain : FormBase
             defaultCrystalListUnreadable = true;
             UserCrystalListUnreadable = File.Exists(UserAppDataPath + "default.xml") && !isEmptyList(UserAppDataPath + "default.xml"); // 261220Cl 追加 (codex2 a43 #2: 200 バイト未満でも、途中で切れたファイルは壊れている)
             ReadCrystalList(UserAppDataPath + "initial.xml", false, true);
-            // 結晶が 1 つも無いことを正しく書いてあるリストか (全部を消して終わったとき)
-            static bool isEmptyList(string path)
-            {
-                // try { return System.Xml.Linq.XDocument.Load(path).Root is { } root && root.Name.LocalName.StartsWith("ArrayOfCrystal", StringComparison.Ordinal) && !root.HasElements; } // 261220Cl 変更前
-                // 261220Cl 変更 (codex2 a46 #2): 名前の前方一致と、要素の有無だけでは、壊れたものも空とみなしていた。空のリストは 200 バイトほどなので、大きいファイルは読まない
-                try { return new FileInfo(path).Length < 1000 && System.Xml.Linq.XDocument.Load(path).Root is { } root && root.Name.LocalName is "ArrayOfCrystal" or "ArrayOfCrystal2" && !root.HasElements && string.IsNullOrWhiteSpace(root.Value); }
-                catch (Exception ex) when (ex is System.Xml.XmlException or IOException or UnauthorizedAccessException) { return false; }
-            }
             toolStripStatusLabel.Text = $"Could not read the crystal list {UserAppDataPath}default.xml (too large, timed out or broken). Showing the initial list; the original file is kept and this session's list will be saved under another name.";
         }
+        else if (brokenList != null) // 261220Cl 追加
+            toolStripStatusLabel.Text = $"The crystal list default.xml was incomplete. It is kept as {UserAppDataPath}{brokenList}, and the initial list is shown.";
 
         //ReciProSetup.msiは削除 アンインストール出来なくなるかもしれないので、削除はやめた方がいいかも 20240208
         //if (File.Exists(UserAppDataPath + "ReciProSetup.msi"))
@@ -718,7 +732,12 @@ public partial class FormMain : FormBase
                 var filename = args.Where((a, i) => outFile == null || i != oIndex + 1).FirstOrDefault(a => a.EndsWith(".mcr") && File.Exists(a));
                 if (filename != null)
                 {
-                    if (args.Contains(Program.McpShowArg)) Text += "  (opened by an AI client; settings and the crystal list are not saved)"; // 261220Cl 追加
+                    if (args.Contains(Program.McpShowArg)) // 261220Cl 追加
+                        Text += "  " + Crystallography.Localization.Loc(en: "(opened by an AI client; settings and the crystal list are not saved)", ja: "(AI アシスタントから開いたウィンドウ。設定と結晶リストは保存されません)",
+                            de: "(von einem KI-Client geöffnet; Einstellungen und Kristallliste werden nicht gespeichert)", fr: "(ouvert par un client IA ; les réglages et la liste des cristaux ne sont pas enregistrés)",
+                            es: "(abierto por un cliente de IA; la configuración y la lista de cristales no se guardan)", pt: "(aberto por um cliente de IA; as configurações e a lista de cristais não são salvas)",
+                            it: "(aperto da un client IA; le impostazioni e l’elenco dei cristalli non vengono salvati)", ru: "(открыто ИИ-клиентом; настройки и список кристаллов не сохраняются)",
+                            zhHans: "（由 AI 客户端打开；设置和晶体列表不会保存）", zhHant: "（由 AI 用戶端開啟；設定和晶體清單不會儲存）", ko: "(AI 클라이언트에서 연 창입니다. 설정과 결정 목록은 저장되지 않습니다)");
                     Visible = true;
                     // 260428Cl Thread.Sleep + Application.DoEvents の二重待機を Refresh + 短時間 Sleep に整理
                     Refresh();
@@ -801,7 +820,8 @@ public partial class FormMain : FormBase
                 using var key = Microsoft.Win32.Registry.CurrentUser.CreateSubKey(@"Software\Crystallography\ReciPro");
                 // key.SetValue("Macro", FormMacro.ZippedMacros); // 261220Cl 変更前
                 saveMacros(); // 261220Cl 変更: ほかの ReciPro が保存したマクロを消さない
-                foreach (var name in key.GetValueNames().Where(n => !string.Equals(n, "Macro", StringComparison.OrdinalIgnoreCase))) // 値の名前は大小文字を区別しない (codex2 査読 r1)
+                // foreach (var name in key.GetValueNames().Where(n => !string.Equals(n, "Macro", StringComparison.OrdinalIgnoreCase))) // 値の名前は大小文字を区別しない (codex2 査読 r1) // 261220Cl 変更前
+                foreach (var name in key.GetValueNames().Where(n => !n.Equals("Macro", StringComparison.OrdinalIgnoreCase) && !n.Equals(UnreadableMacro, StringComparison.OrdinalIgnoreCase))) // 261220Cl 変更 (codex2 a48 #1-A): 読めなかった記録も残す
                     key.DeleteValue(name, false);
                 foreach (var sub in key.GetSubKeyNames())
                     key.DeleteSubKeyTree(sub, false);
@@ -1031,7 +1051,7 @@ public partial class FormMain : FormBase
             if (mode == Reg.Mode.Read)
             {
                 // FormMacro.ZippedMacros = (byte[])key.GetValue("Macro", Array.Empty<byte>()); // 261220Cl 変更前
-                try { FormMacro.ZippedMacros = (byte[])key.GetValue("Macro", Array.Empty<byte>()); }
+                try { if (key.GetValue("Macro") is byte[] zipped) FormMacro.ZippedMacros = zipped; }
                 catch (Exception ex) when (ex is InvalidOperationException or InvalidDataException) { Debug.WriteLine($"Macro list: {ex.Message}"); } // 261220Cl 追加: 読めない記録があっても起動する (記録は saveMacros が残す)
                 savedMacros = FormMacro.UnzipMacros(FormMacro.ZippedMacros); // 261220Cl 追加
             }
@@ -2042,49 +2062,65 @@ public partial class FormMain : FormBase
     private void saveMacros()
     {
         if (Program.NoSave && !Program.McpShow) return;
-        var mine = FormMacro.UnzipMacros(FormMacro.ZippedMacros);
-        if (mine.SequenceEqual(savedMacros)) return;
-        using var gate = new Mutex(false, "ReciPro.SavedMacros", new NamedWaitHandleOptions { CurrentUserOnly = true, CurrentSessionOnly = false });
-        var entered = false;
-        // 鍵を取れないまま保存すると、ほかのウィンドウが同時に保存したマクロを消しうる (codex2 a43 #1)。ふつうは一瞬で空くので、空かないときだけ利用者に聞く
-        while (!entered)
-        {
-            try { entered = gate.WaitOne(5000); } catch (AbandonedMutexException) { entered = true; }
-            if (!entered && windowsShutDown) return; // Windows の終了を、答えを待って止めない (codex2 a46 #1)
-            if (!entered && MessageBox.Show(this, Crystallography.Localization.Loc(
-                en: "Another ReciPro window is saving its macros, so the macros added or changed in this window could not be saved. Try again?\r\nIf you choose Cancel, these changes are lost when ReciPro closes.",
-                ja: "別の ReciPro がマクロを保存しているため、このウィンドウで追加・変更したマクロを保存できませんでした。もう一度試しますか？\r\n「キャンセル」を選ぶと、ReciPro を終了したときに変更が失われます。",
-                de: "Ein anderes ReciPro-Fenster speichert gerade seine Makros, daher konnten die in diesem Fenster hinzugefügten oder geänderten Makros nicht gespeichert werden. Erneut versuchen?\r\nBei „Abbrechen“ gehen diese Änderungen beim Beenden von ReciPro verloren.",
-                fr: "Une autre fenêtre de ReciPro est en train d'enregistrer ses macros ; les macros ajoutées ou modifiées dans cette fenêtre n'ont pas pu être enregistrées. Réessayer ?\r\nSi vous choisissez Annuler, ces modifications seront perdues à la fermeture de ReciPro.",
-                es: "Otra ventana de ReciPro está guardando sus macros, por lo que no se pudieron guardar las macros añadidas o modificadas en esta ventana. ¿Reintentar?\r\nSi elige Cancelar, estos cambios se perderán al cerrar ReciPro.",
-                pt: "Outra janela do ReciPro está a guardar as suas macros, por isso não foi possível guardar as macros adicionadas ou alteradas nesta janela. Tentar novamente?\r\nSe escolher Cancelar, estas alterações perdem-se ao fechar o ReciPro.",
-                it: "Un'altra finestra di ReciPro sta salvando le proprie macro, quindi le macro aggiunte o modificate in questa finestra non sono state salvate. Riprovare?\r\nSe si sceglie Annulla, queste modifiche andranno perse alla chiusura di ReciPro.",
-                ru: "Другое окно ReciPro сохраняет свои макросы, поэтому макросы, добавленные или изменённые в этом окне, не удалось сохранить. Повторить попытку?\r\nЕсли выбрать «Отмена», эти изменения будут потеряны при закрытии ReciPro.",
-                zhHans: "另一个 ReciPro 窗口正在保存宏，因此未能保存在此窗口中添加或修改的宏。是否重试？\r\n如果选择“取消”，关闭 ReciPro 时这些更改将丢失。",
-                zhHant: "另一個 ReciPro 視窗正在儲存巨集，因此未能儲存在此視窗中新增或修改的巨集。是否重試？\r\n如果選擇「取消」，關閉 ReciPro 時這些變更將會遺失。",
-                ko: "다른 ReciPro 창이 매크로를 저장하고 있어 이 창에서 추가하거나 변경한 매크로를 저장하지 못했습니다. 다시 시도하시겠습니까?\r\n'취소'를 선택하면 ReciPro를 종료할 때 변경 내용이 사라집니다."),
-                "ReciPro", MessageBoxButtons.RetryCancel, MessageBoxIcon.Warning) != DialogResult.Retry) return;
-        }
+        // 261220Cl 変更 (codex2 a48 #1-B): 失敗の知らせは、鍵を放してから出す (答えを待つ間、ほかの ReciPro の終了を止めない)
+        if (saveMacrosCore() is { } failed && !windowsShutDown)
+            MessageBox.Show(this, Crystallography.Localization.Loc(
+                en: "The macros could not be saved.", ja: "マクロを保存できませんでした。", de: "Die Makros konnten nicht gespeichert werden.", fr: "Impossible d'enregistrer les macros.", es: "No se pudieron guardar las macros.",
+                pt: "Não foi possível salvar as macros.", it: "Impossibile salvare le macro.", ru: "Не удалось сохранить макросы.", zhHans: "无法保存宏。", zhHant: "無法儲存巨集。", ko: "매크로를 저장하지 못했습니다.") + "\r\n" + failed.Message,
+                "ReciPro", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+    }
+
+    /// <summary>261220Cl 追加: saveMacros の本体。保存に失敗しても、終了の残りの処理 (結晶リストの保存など) は続けるので、例外は投げずに返す</summary>
+    private Exception saveMacrosCore()
+    {
         try
         {
-            using var key = Microsoft.Win32.Registry.CurrentUser.CreateSubKey(@"Software\Crystallography\ReciPro");
-            var stored = savedMacros;
-            if (key.GetValue("Macro") is byte[] { Length: > 0 } zipped)
-                try { stored = FormMacro.UnzipMacros(zipped); }
-                catch (Exception ex) when (ex is InvalidOperationException or InvalidDataException) { key.SetValue("Macro_unreadable", zipped); } // 読めない記録は別の名前で残し、このウィンドウの一覧で置き換える
-            else stored = [];
-            key.SetValue("Macro", FormMacro.ZipMacros(MacroList.Merge(savedMacros, mine, stored)));
-            savedMacros = mine; // 次に比べる相手は、このウィンドウの一覧 (画面の一覧には、ほかで保存したものを加えない)
+            var mine = FormMacro.UnzipMacros(FormMacro.ZippedMacros);
+            if (mine.SequenceEqual(savedMacros)) return null;
+            using var gate = new Mutex(false, "ReciPro.SavedMacros", new NamedWaitHandleOptions { CurrentUserOnly = true, CurrentSessionOnly = false });
+            var entered = false;
+            // 鍵を取れないまま保存すると、ほかのウィンドウが同時に保存したマクロを消しうる (codex2 a43 #1)。ふつうは一瞬で空くので、空かないときだけ利用者に聞く
+            while (!entered)
+            {
+                // Windows の終了は、答えを待って止めない (codex2 a46 #1)。複数の ReciPro が同時に閉じるので少しは待つが、Windows が「応答なし」とみなす 5 秒より短くする
+                try { entered = gate.WaitOne(windowsShutDown ? 2000 : 5000); } catch (AbandonedMutexException) { entered = true; }
+                if (!entered && windowsShutDown) return null;
+                if (!entered && MessageBox.Show(this, Crystallography.Localization.Loc(
+                    en: "Another ReciPro window is saving its macros, so the macros added or changed in this window could not be saved. Try again?\r\nIf you choose Cancel, these changes are lost when ReciPro closes.",
+                    ja: "別の ReciPro がマクロを保存しているため、このウィンドウで追加・変更したマクロを保存できませんでした。もう一度試しますか？\r\n「キャンセル」を選ぶと、ReciPro を終了したときに変更が失われます。",
+                    de: "Ein anderes ReciPro-Fenster speichert gerade seine Makros, daher konnten die in diesem Fenster hinzugefügten oder geänderten Makros nicht gespeichert werden. Erneut versuchen?\r\nBei „Abbrechen“ gehen diese Änderungen beim Beenden von ReciPro verloren.",
+                    fr: "Une autre fenêtre de ReciPro est en train d'enregistrer ses macros ; les macros ajoutées ou modifiées dans cette fenêtre n'ont pas pu être enregistrées. Réessayer ?\r\nSi vous choisissez Annuler, ces modifications seront perdues à la fermeture de ReciPro.",
+                    es: "Otra ventana de ReciPro está guardando sus macros, por lo que no se pudieron guardar las macros añadidas o modificadas en esta ventana. ¿Reintentar?\r\nSi elige Cancelar, estos cambios se perderán al cerrar ReciPro.",
+                    pt: "Outra janela do ReciPro está a guardar as suas macros, por isso não foi possível guardar as macros adicionadas ou alteradas nesta janela. Tentar novamente?\r\nSe escolher Cancelar, estas alterações perdem-se ao fechar o ReciPro.",
+                    it: "Un'altra finestra di ReciPro sta salvando le proprie macro, quindi le macro aggiunte o modificate in questa finestra non sono state salvate. Riprovare?\r\nSe si sceglie Annulla, queste modifiche andranno perse alla chiusura di ReciPro.",
+                    ru: "Другое окно ReciPro сохраняет свои макросы, поэтому макросы, добавленные или изменённые в этом окне, не удалось сохранить. Повторить попытку?\r\nЕсли выбрать «Отмена», эти изменения будут потеряны при закрытии ReciPro.",
+                    zhHans: "另一个 ReciPro 窗口正在保存宏，因此未能保存在此窗口中添加或修改的宏。是否重试？\r\n如果选择“取消”，关闭 ReciPro 时这些更改将丢失。",
+                    zhHant: "另一個 ReciPro 視窗正在儲存巨集，因此未能儲存在此視窗中新增或修改的巨集。是否重試？\r\n如果選擇「取消」，關閉 ReciPro 時這些變更將會遺失。",
+                    ko: "다른 ReciPro 창이 매크로를 저장하고 있어 이 창에서 추가하거나 변경한 매크로를 저장하지 못했습니다. 다시 시도하시겠습니까?\r\n'취소'를 선택하면 ReciPro를 종료할 때 변경 내용이 사라집니다."),
+                    "ReciPro", MessageBoxButtons.RetryCancel, MessageBoxIcon.Warning) != DialogResult.Retry) return null;
+            }
+            try
+            {
+                using var key = Microsoft.Win32.Registry.CurrentUser.CreateSubKey(@"Software\Crystallography\ReciPro");
+                var stored = savedMacros;
+                switch (key.GetValue("Macro"))
+                {
+                    case null or byte[] { Length: 0 }: stored = []; break;
+                    case byte[] zipped:
+                        try { stored = FormMacro.UnzipMacros(zipped); }
+                        catch (Exception ex) when (ex is InvalidOperationException or InvalidDataException) { key.SetValue(UnreadableMacro, zipped); } // 読めない記録は別の名前で残し、このウィンドウの一覧で置き換える
+                        break;
+                    case var other: key.SetValue(UnreadableMacro, other); break; // 型が違う (codex2 a48 #1-A)
+                }
+                key.SetValue("Macro", FormMacro.ZipMacros(MacroList.Merge(savedMacros, mine, stored)));
+                savedMacros = mine; // 次に比べる相手は、このウィンドウの一覧 (画面の一覧には、ほかで保存したものを加えない)
+                return null;
+            }
+            finally { gate.ReleaseMutex(); }
         }
-        catch (Exception ex) when (ex is UnauthorizedAccessException or System.Security.SecurityException or IOException) // 保存に失敗しても、終了の残りの処理 (結晶リストの保存など) は続ける
-        {
-            if (!windowsShutDown) MessageBox.Show(this, Crystallography.Localization.Loc(
-                en: "The macros could not be saved.", ja: "マクロを保存できませんでした。", de: "Die Makros konnten nicht gespeichert werden.", fr: "Impossible d'enregistrer les macros.", es: "No se pudieron guardar las macros.",
-                pt: "Não foi possível salvar as macros.", it: "Impossibile salvare le macro.", ru: "Не удалось сохранить макросы.", zhHans: "无法保存宏。", zhHant: "無法儲存巨集。", ko: "매크로를 저장하지 못했습니다.") + "\r\n" + ex.Message,
-                "ReciPro", MessageBoxButtons.OK, MessageBoxIcon.Warning);
-        }
-        finally { gate.ReleaseMutex(); }
+        catch (Exception ex) when (ex is UnauthorizedAccessException or System.Security.SecurityException or IOException or InvalidOperationException or InvalidDataException or WaitHandleCannotBeOpenedException) { return ex; }
     }
+    private const string UnreadableMacro = "Macro_unreadable"; // 261220Cl 追加: 読めなかった登録マクロの記録を残すレジストリの値
     private List<KeyValuePair<string, string>> savedMacros = []; // 261220Cl 追加
     private bool windowsShutDown; // 261220Cl 追加
 

@@ -33,7 +33,7 @@ L'atténuation massique totale est la somme de trois processus, tracés séparé
 
 $$\left(\frac{\mu}{\rho}\right)_\text{total} = \left(\frac{\tau}{\rho}\right)_\text{photo} + \left(\frac{\mu}{\rho}\right)_\text{Rayleigh} + \left(\frac{\mu}{\rho}\right)_\text{Compton}.$$
 
-Pour un composé, l'atténuation massique est la somme pondérée par la masse des valeurs élémentaires, tandis que le coefficient linéaire additionne directement les sections efficaces atomiques :
+Pour un composé, le coefficient d'atténuation massique est la somme des coefficients massiques des éléments pondérés par leurs fractions massiques. Le coefficient d'atténuation linéaire est la somme des sections efficaces atomiques pondérées par les densités numériques correspondantes.
 
 $$\left(\frac{\mu}{\rho}\right)_\text{mix} = \sum_i w_i\left(\frac{\mu}{\rho}\right)_i, \qquad \mu = \sum_i n_i\,\sigma_i,$$
 
@@ -55,11 +55,11 @@ L'indice de réfraction des rayons X d'un solide est **légèrement inférieur �
 
 $$n = 1 - \delta + i\beta, \qquad \beta = \frac{\mu_\text{abs}\lambda}{4\pi} = \frac{r_e\lambda^2}{2\pi}\sum_i n_i\,f''_i, \qquad \delta \simeq \frac{r_e\lambda^2}{2\pi}\sum_i n_i\,(Z_i+f'_i),$$
 
-où $n_i$ est la densité numérique de l'élément $i$ et $r_e$ le rayon classique de l'électron. Ici $\mu_\text{abs}$ est la partie absorptive de l'atténuation (liée à $f''$) ; elle n'est pas nécessairement égale au $\mu$ total ci-dessus, qui contient aussi la diffusion Rayleigh et Compton. Lorsque $\delta>0$, l'indice de réfraction est inférieur à 1, de sorte que les rayons X subissent une **réflexion externe totale** en dessous d'un petit **angle critique** rasant $\alpha_c$ :
+où $n_i$ est la densité numérique de l'élément $i$ et $r_e$ le rayon classique de l'électron. Ici $\mu_\text{abs}$ est la partie absorptive de l'atténuation (liée à $f''$) ; elle n'est pas nécessairement égale au $\mu$ total ci-dessus, qui contient aussi la diffusion Rayleigh et Compton. Lorsque $\delta>0$, la partie réelle de l'indice de réfraction est inférieure à 1. En l'absence d'absorption, les rayons X subissent une **réflexion externe totale** en dessous d'un petit **angle critique** rasant $\alpha_c$ :
 
 $$\alpha_c \simeq \sqrt{2\delta}.$$
 
-Cela découle de la géométrie de réfraction : pour un angle rasant $\alpha$, le vecteur d'onde vertical à l'intérieur du solide est $k_z^2 \simeq k^2(\alpha^2 - 2\delta)$, qui atteint zéro à $\alpha = \alpha_c = \sqrt{2\delta}$ ; en dessous, l'onde ne peut pas se propager dans le matériau et est totalement réfléchie. Cette expression suppose la limite sans pertes $\beta \ll \delta$ : avec un $\beta$ fini, une onde évanescente pénètre encore de quelques nanomètres et la réflectivité reste légèrement inférieure à 1. Juste au-dessus d'un seuil d'absorption, $\delta$ peut même devenir négatif ; il n'y a alors pas d'angle critique et ReciPro n'en indique aucun. La partie réelle de la **densité de longueur de diffusion**, $\text{SLD} = r_e\sum_i n_i (Z_i + f'_i)$, fixe $\delta$ et constitue l'analogue pour les rayons X de la SLD neutronique utilisée en réflectométrie. ReciPro indique $\delta$, $\beta$, $\alpha_c$ (noté **θc** dans le tableau scalaire) et la SLD des rayons X.
+Pour un petit angle rasant $\alpha$ et une absorption négligeable, la composante $k_z$ du vecteur d'onde dans le solide, normale à la surface, vérifie $k_z^2 \simeq k^2(\alpha^2 - 2\delta)$. En dessous de l'angle critique et en l'absence de pertes, $k_z$ est purement imaginaire. L'onde est alors évanescente et son amplitude décroît avec la profondeur. En présence d'absorption, la réflectivité devient inférieure à 1. Juste au-dessus d'un seuil d'absorption, $\delta$ peut même devenir négatif. Il n'y a alors pas d'angle critique et ReciPro n'en indique aucun. La partie réelle de la **densité de longueur de diffusion**, $\text{SLD} = r_e\sum_i n_i (Z_i + f'_i)$, détermine $\delta$. Elle est l'analogue pour les rayons X de la SLD neutronique utilisée en réflectométrie. ReciPro indique $\delta$, $\beta$, $\alpha_c$ (noté **θc (critique)** dans le tableau des grandeurs scalaires) et la SLD des rayons X.
 
 ---
 
@@ -73,7 +73,7 @@ La section efficace élastique $\sigma_\text{el}$ mesure avec quelle facilité u
 
 $$\sigma_\text{el} = 2\pi\int_0^\pi \frac{d\sigma}{d\Omega}\,\sin\Theta\,d\Theta, \qquad \frac{d\sigma}{d\Omega} \propto \frac{Z^2}{E^2}\,\frac{1}{\big[\sin^2(\Theta/2)+\eta\big]^2},$$
 
-où le paramètre d'écrantage $\eta$ arrondit la divergence vers l'avant de la section efficace de Rutherford nue ; le traitement de Mott inclut en outre les effets de spin et relativistes que le modèle de Rutherford écranté omet. À partir de la section efficace,
+où le paramètre d'écrantage $\eta$ régularise la divergence vers l'avant de la section efficace de Rutherford sans écrantage. La théorie de Mott décrit la diffusion dans un cadre relativiste en tenant compte du spin de l'électron. L'approximation de Rutherford avec écrantage utilisée par ReciPro emploie elle aussi les expressions relativistes de la masse et de la vitesse de l'électron. À partir de la section efficace,
 
 $$\Sigma_\text{el} = \sum_i n_i\,\sigma_{\text{el},i}, \qquad \lambda_\text{el} = \frac{1}{\Sigma_\text{el}},$$
 
@@ -85,7 +85,7 @@ L'énergie est perdue principalement au profit des excitations électroniques (i
 
 $$S(E) = -\frac{dE}{ds} > 0,$$
 
-où ici $s$ est la **longueur de parcours** le long de la trajectoire (la variable de la courbe *|dE/ds|* de l'onglet), et non la variable de diffusion $\sin\theta/\lambda$ utilisée ailleurs dans cette annexe. Le gradient $dE/ds$ lui-même est négatif, de sorte que l'onglet trace son module $S$ vers le haut. Aux énergies de l'ordre du keV, il suit, sur le plan conceptuel, la forme de **Bethe**
+où ici $s$ est la **longueur de parcours** le long de la trajectoire, et non la variable de diffusion $\sin\theta/\lambda$ utilisée ailleurs dans cette annexe. Le gradient $dE/ds$ lui-même est négatif, de sorte que le graphique du pouvoir d'arrêt représente son module $S$ en fonction de l'énergie $E$ de l'électron. Aux énergies de l'ordre du keV, il suit, sur le plan conceptuel, la forme de **Bethe**
 
 $$S(E) \;\propto\; \frac{Z\rho}{A}\,\frac{1}{E}\,\ln\!\frac{E}{J},$$
 
@@ -97,7 +97,7 @@ avec $E$ en eV, $\lambda_\text{in}$ en Å, et les paramètres $\beta_\text{T},\g
 
 ### Deux types de portée
 
-- **Portée CSDA** — l'approximation du ralentissement continu (continuous-slowing-down approximation) intègre le pouvoir d'arrêt pour donner la longueur de parcours totale parcourue avant que l'électron ne s'arrête :
+- **Portée CSDA** — dans l'approximation du ralentissement continu, on estime la longueur totale du trajet de l'électron au cours de son ralentissement en intégrant l'inverse du pouvoir d'arrêt par rapport à l'énergie.
 
 $$R_\text{CSDA} = \int_{E_\text{cut}}^{E_0} \frac{dE}{S(E)}.$$
 
@@ -113,7 +113,7 @@ Les deux répondent à des questions différentes — distance totale parcourue 
 
 ## Neutrons — section efficace macroscopique et loi en 1/v
 
-Pour les neutrons, il n'y a pas de courbe d'atténuation dépendant de l'énergie ; l'interaction est fixée par les **sections efficaces nucléaires**. Le faisceau est atténué par la section efficace totale macroscopique, elle-même la somme des parties cohérente, incohérente et d'absorption :
+Pour les neutrons, ReciPro affiche un tableau des **sections efficaces nucléaires** des éléments de composition isotopique naturelle et ne trace pas l'atténuation en fonction de l'énergie. Le faisceau est atténué par la section efficace totale macroscopique, elle-même la somme des parties cohérente, incohérente et d'absorption :
 
 $$\Sigma_\text{total} = \sum_i n_i\,\sigma_{\text{total},i}, \qquad \sigma_\text{total} = \sigma_\text{coh} + \sigma_\text{inc} + \sigma_\text{abs}(\lambda), \qquad T = e^{-\Sigma_\text{total} t},$$
 
@@ -121,7 +121,7 @@ avec une longueur d'atténuation $1/\Sigma_\text{total}$. La partie d'absorption
 
 $$\sigma_\text{abs}(\lambda) = \sigma_\text{abs}(\lambda_0)\,\frac{\lambda}{\lambda_0}, \qquad \lambda_0 = 1.798\ \text{Å}\ (\text{thermal}, 2200\ \text{m/s}).$$
 
-Quelques absorbeurs puissants (Cd, Sm, Eu, Gd) présentent des **résonances** de basse énergie qui violent la simple mise à l'échelle en 1/v ; ReciPro signale ces nucléides. La **densité de longueur de diffusion** cohérente, $\text{SLD} = \sum_i n_i\, b_{\text{coh},i}$, est l'analogue neutronique de la SLD des rayons X ci-dessus.
+Quelques absorbeurs puissants (Cd, Sm, Eu, Gd) présentent des **résonances** de basse énergie qui violent la simple mise à l'échelle en 1/v ; si l'un de ces éléments est présent, ReciPro signale la section efficace d'absorption moyenne par un astérisque. La **densité de longueur de diffusion** cohérente, $\text{SLD} = \sum_i n_i\, b_{\text{coh},i}$, est l'analogue neutronique de la SLD des rayons X ci-dessus.
 
 ---
 
@@ -129,10 +129,10 @@ Quelques absorbeurs puissants (Cd, Sm, Eu, Gd) présentent des **résonances** d
 
 Les trois faisceaux sondent des profondeurs très différentes — la raison pratique pour laquelle ils répondent à des questions différentes :
 
-| Faisceau | Échantillon typique | Pénétration (ordre de grandeur) | Déterminée par |
+| Faisceau | Échantillon typique | Longueur d'atténuation typique ou épaisseur utile de l'échantillon | Grandeurs pertinentes |
 |---|---|---|---|
 | Rayons X (≈8 keV) | poudre / monocristal | 10–100 µm | $\mu = \rho(\mu/\rho)$ |
-| Électron (≈200 keV) | lame MET | 10–100 nm (utile) | MFP élastique + perte inélastique |
+| Électrons (≈200 keV) | Lame mince pour le MET | 10–100 nm (exemple d'épaisseur adaptée au MET) | Libre parcours moyen élastique et pertes inélastiques |
 | Neutron (thermique) | massif, de taille cm | 1–10 cm | $\Sigma_\text{total}$ |
 
 Les mêmes échelles de longueur expliquent pourquoi les électrons exigent des échantillons ultraminces et une théorie dynamique, tandis que les neutrons voient un échantillon massif entier sous une cinématique de diffusion simple.

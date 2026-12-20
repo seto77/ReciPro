@@ -129,7 +129,7 @@
     <value>Détecter &amp;&amp; ajuster les taches</value>
   </data>
   <data name="toolStripMenuItem1.Text" xml:space="preserve">
-    <value>Clic droit / double-clic droit : Dézoomer (×1/1.2)</value>
+    <value>Clic droit / double-clic droit : Dézoomer (×1/1.2 ; un double-clic compte deux fois)</value>
   </data>
   <data name="numericBoxAcceptableError.HeaderText" xml:space="preserve">
     <value>Erreur acceptable</value>
@@ -271,12 +271,14 @@ Avec les rayons X et les neutrons, elles sont toujours
 ignorées (traitement cinématique).</value>
   </data>
   <data name="numericBoxSemiangle.ToolTip" xml:space="preserve">
-    <value>Demi-amplitude angulaire (le demi-angle de convergence,
-en mrad) sur laquelle les directions du faisceau incident sont
-recherchées lors de l'affinement de l'épaisseur/orientation.</value>
+    <value>Rayon angulaire nominal (mrad) de la recherche des
+directions du faisceau incident lors de l'affinement de
+l'épaisseur et de l'orientation.</value>
   </data>
   <data name="buttonGlobalFit.ToolTip" xml:space="preserve">
-    <value>Effectuer un ajustement global de toutes les positions de taches (expérimental)</value>
+    <value>Ajuste le fond sur toute l'image et recalcule les intensités
+intégrées des taches (expérimental). Il faut d'abord
+désigner la tache du faisceau direct.</value>
   </data>
   <data name="numericBoxNearestNeighbor.ToolTip1" xml:space="preserve">
     <value>Séparation minimale (px) autorisée entre les
@@ -284,9 +286,9 @@ taches détectées ; les pics plus proches que cela sont
 fusionnés pour qu'une même tache ne soit pas comptée deux fois.</value>
   </data>
   <data name="numericBoxNearestNeighbor.ToolTip" xml:space="preserve">
-    <value>Séparation minimale (px) autorisée entre les
-taches détectées ; les pics plus proches que cela sont
-fusionnés pour qu'une même tache ne soit pas comptée deux fois.</value>
+    <value>Distance seuil entre les taches (px). Pour éviter les
+doublons, la détection écarte un candidat si sa distance à
+une tache déjà retenue est inférieure ou égale à ce seuil.</value>
   </data>
   <data name="radioButtonMultiGrain.ToolTip" xml:space="preserve">
     <value>Rechercher les orientations de plusieurs grains cristallins</value>
@@ -315,10 +317,10 @@ tache du faisceau direct, cliquez sur « Ajust. » d'une ligne pour ajuster son
 pic, ou sélectionnez une ligne pour la surligner sur le cliché</value>
   </data>
   <data name="numericBoxDiffractedWaves.ToolTip" xml:space="preserve">
-    <value>Nombre maximal de faisceaux diffractés (ondes de
-Bloch) inclus dans l'affinement dynamique de
-l'épaisseur/direction ; plus d'ondes donne une
-précision supérieure mais un calcul plus lent (1-2048).</value>
+    <value>Nombre demandé de faisceaux diffractés pour l'affinement de
+l'épaisseur et de la direction en théorie dynamique (1 à
+2048). Augmenter ce nombre améliore la précision mais
+allonge le calcul.</value>
   </data>
   <data name="numericBoxDiffractedWaves.ToolTip1" xml:space="preserve">
     <value>Nombre maximal de faisceaux diffractés (ondes de

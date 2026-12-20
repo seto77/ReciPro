@@ -12,10 +12,10 @@ Conditions GUI : **Source d'onde = Électrons, Optique = Précession (électrons
 
 ## Présentation
 
-En PED, le faisceau électronique est mis en précession sur un cône autour de l'axe optique, et les clichés de diffraction obtenus pour chaque direction de faisceau sur le cône de précession sont intégrés. Par rapport à la SAED conventionnelle, cela offre les avantages suivants :
+En PED, le faisceau électronique est mis en précession sur un cône autour de l'axe optique, et les intensités diffractées sont moyennées sur les directions du faisceau le long du cône de précession. Par rapport à la SAED conventionnelle, cela offre les avantages suivants :
 
-- Les effets dynamiques sont réduits par la moyenne sur les directions du faisceau, mais pas supprimés : les intensités dépendent toujours de l'épaisseur et ne sont pas des intensités cinématiques
-- Les réflexions des zones de Laue d'ordre supérieur (HOLZ) sont observées plus clairement
+- Les effets dynamiques peuvent être réduits par la moyenne sur les directions du faisceau, mais pas supprimés : les intensités dépendent toujours de l'épaisseur et ne sont pas des intensités cinématiques
+- Les réflexions des zones de Laue d'ordre supérieur (HOLZ) peuvent être plus visibles
 - Les intensités conviennent souvent mieux à l'analyse structurale que celles de SAED
 
 ---
@@ -24,7 +24,7 @@ En PED, le faisceau électronique est mis en précession sur un cône autour de 
 
 ![Source d'onde](../../assets/cap-fr-auto/FormDiffractionSimulator.groupBoxSpotProperty.panelSimulationOptions.flowLayoutPanelWaveLength.png)
 
-Puisque la PED est une diffraction électronique, sélectionnez **Électrons** comme **Source d'onde**. La saisie de l'énergie des électrons (keV) ou de la longueur d'onde (Å ou nm, au choix ; Å par défaut) calcule la longueur d'onde corrigée relativistement.
+Pour la PED, choisissez **Électrons** dans **Source d'onde**. Saisissez l'énergie des électrons (keV) ou la longueur d'onde (Å ou nm, Å par défaut). ReciPro calcule l'autre grandeur à l'aide de la relation relativiste entre énergie et longueur d'onde.
 
 ---
 
@@ -53,13 +53,13 @@ Définissez la forme et l'échantillonnage du cône de précession.
 
 ## Calcul d'intensité et réglages des ondes de Bloch
 
-Dès que **Précession (électrons)** est sélectionné, **Calcul d'intensité** est fixé sur **Théorie dynamique** (automatique). Pour le faisceau parallèle dans chaque direction de précession, l'intensité de diffraction est calculée par la méthode des ondes de Bloch (calcul dynamique), et l'intégration sur toutes les directions donne le cliché PED.
+Dès que **Précession (électrons)** est sélectionné, **Calcul d'intensité** est fixé sur **Théorie dynamique** (automatique). Pour le faisceau parallèle dans chaque direction de précession, l'intensité de diffraction est calculée par la méthode des ondes de Bloch (calcul dynamique), puis l'intensité de chaque réflexion est moyennée sur tous les pas de précession pour former le cliché PED.
 
 ![Paramètres des ondes de Bloch](../../assets/cap-fr-auto/FormDiffractionSimulator.groupBoxSpotProperty.panelSimulationOptions.flowLayoutPanelBethe.png)
 
 | Paramètre | Description | Recommandé |
 |-----------|-------------|-------------|
-| **Nombre d'ondes diffractées** | Nombre d'ondes de Bloch incluses dans le problème aux valeurs propres (8–1000, 240 par défaut). Des valeurs plus grandes donnent des intensités plus précises, mais le temps de calcul croît en $O(N^3)$ | Partir de la valeur par défaut et vérifier en l'augmentant |
+| **Ondes diffractées** | Nombre demandé de faisceaux diffractés pour chaque direction d'incidence (8–1000, 240 par défaut). Les ex æquo au seuil de sélection peuvent augmenter le nombre réel. Le coût du calcul des valeurs propres croît en $O(N^3)$ | Partir de la valeur par défaut et vérifier la convergence en l'augmentant |
 | **Épaisseur** | Épaisseur de l'échantillon utilisée dans le calcul dynamique (nm ; 0.01–10000, 50 par défaut) | — |
 
 Le coût de calcul correspond à peu près à « nombre d'étapes × calcul des ondes de Bloch par direction ». Pour les détails du calcul dynamique, consultez [Calcul dynamique (méthode des ondes de Bloch)](../appendix/a3-bloch-wave/calculation.md).
@@ -72,9 +72,9 @@ Le coût de calcul correspond à peu près à « nombre d'étapes × calcul des 
 
 Contrôle la manière dont chaque tache de diffraction est dessinée.
 
-- **Sphère pleine / Gaussienne** : Modèle géométrique des nœuds du réseau réciproque. **Sphère pleine** dessine la section d'une sphère de rayon $R$ avec la sphère d'Ewald, et **Gaussienne** dessine la section (une gaussienne 2D) d'une gaussienne 3D avec $\sigma = R$ et la sphère d'Ewald.
-- **Opacité** : Transparence de la tache (0 = transparent, 1 = opaque).
-- **Rayon de tache (R)** : Rayon des nœuds du réseau réciproque. Pour les intensités dynamiques, l'intégrale gaussienne $=$ Luminosité $\times I_\text{dyn}$, et Sphère pleine utilise le rayon $R \times I_\text{dyn}^{1/2}$ (de sorte que l'aire est proportionnelle à l'intensité dynamique).
+- **Sphère pleine / Gaussienne**. En PED, **Sphère pleine** trace un disque dont l'aire est proportionnelle à l'intensité diffractée moyennée sur les orientations. **Gaussienne** trace une gaussienne 2D avec $\sigma = R$.
+- **Opacité** règle l'opacité des taches de 0 à 100 %. Pour **Sphère pleine**, 0 % correspond à une tache transparente et 100 % à une tache opaque. Pour **Gaussienne**, ce réglage multiplie l'opacité liée à l'intensité uniquement avec l'échelle de couleurs **Gray**.
+- **Rayon de tache** (*R*) — rayon des nœuds du réseau réciproque. Sur une échelle d'intensité linéaire, l'intégrale gaussienne $=$ Luminosité $\times I_\text{dyn}$, et Sphère pleine utilise le rayon $R \times I_\text{dyn}^{1/2}$ (de sorte que l'aire est proportionnelle à l'intensité dynamique).
 - **Luminosité**, **Échelle de couleurs**, **Échelle log** : affichés uniquement en mode **Gaussienne**. **Luminosité** met à l'échelle l'intensité intégrée de la gaussienne dessinée ; **Échelle de couleurs** vaut **Gray** (taches dans les couleurs de taches ci-dessous), **Cold-warm**, **Spectrum** ou **Fire** ; **Échelle log** affiche l'intensité sur une échelle logarithmique.
 - **Couleur de tache** : affiché tant que l'**Échelle de couleurs** est **Gray** (réglage initial) : **Taches générales** / **Taches éteintes (hélic./gliss.)** / **Taches éteintes (centrage)**.
 - **Couleur par cristal** : Dessine les taches dans la couleur attribuée à chaque cristal.
@@ -86,8 +86,8 @@ Contrôle la manière dont chaque tache de diffraction est dessinée.
 | Caractéristique | SAED | PED |
 |---------|------|-----|
 | Faisceau | Parallèle, fixe | En précession (balayage conique) |
-| Effets dynamiques | Importants | Moyennés, plus faibles |
-| Réflexions HOLZ | Faibles | Apparaissent fortement |
+| Effets dynamiques | Parfois importants | Peuvent être réduits par la moyenne sur les orientations |
+| Réflexions HOLZ | Parfois difficiles à observer | Peuvent être plus visibles |
 | Fiabilité de l'intensité | Peut être insuffisante pour l'analyse structurale | Convient souvent mieux à l'analyse structurale que SAED |
 | Temps de calcul | Court | Long |
 

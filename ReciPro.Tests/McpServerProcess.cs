@@ -122,7 +122,12 @@ public sealed class McpServerProcess : IDisposable
         var sw = Stopwatch.StartNew();
         while (true)
         {
-            var s = CallOk("job_status", new JsonObject { ["job_id"] = jobId });
+            // var s = CallOk("job_status", new JsonObject { ["job_id"] = jobId }); // 261220Cl 変更前
+            // 261220Cl 変更: 混んだ機械では「ほかのプロセスが記録を使っている」が返ることがある。案内のとおり、少し待ってもう一度聞く
+            var r = Call("job_status", new JsonObject { ["job_id"] = jobId });
+            if ((string)r["structuredContent"]?["error"]?["code"] == "JOB_BUSY" && sw.Elapsed.TotalSeconds <= timeoutSeconds) { Thread.Sleep(2000); continue; }
+            if (r["isError"]?.GetValue<bool>() == true) throw new InvalidOperationException($"job_status failed: {r.ToJsonString()}");
+            var s = r["structuredContent"]!.AsObject();
             if ((string)s["state"] is "succeeded" or "failed" or "cancelled") return s;
             if (sw.Elapsed.TotalSeconds > timeoutSeconds) throw new TimeoutException($"job {jobId}: {s.ToJsonString()}");
             Thread.Sleep(100);

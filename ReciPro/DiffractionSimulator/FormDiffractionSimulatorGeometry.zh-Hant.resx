@@ -77,11 +77,11 @@
   </data>
   <data name="comboBoxScale2.ToolTip" xml:space="preserve">
     <value>選擇用於繪製疊合影像的色階
-（Gray、Cold-Warm、Spectrum 或 Fire）。</value>
+（Gray、Cold-warm、Spectrum 或 Fire）。</value>
   </data>
   <data name="label22.ToolTip" xml:space="preserve">
     <value>選擇用於繪製疊合影像的色階
-（Gray、Cold-Warm、Spectrum 或 Fire）。</value>
+（Gray、Cold-warm、Spectrum 或 Fire）。</value>
   </data>
   <data name="trackBarPictureOpacity1.ToolTip" xml:space="preserve">
     <value>調整疊合於繞射圖樣上之影像的

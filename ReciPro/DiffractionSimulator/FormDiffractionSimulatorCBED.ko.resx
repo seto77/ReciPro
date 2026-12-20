@@ -217,7 +217,7 @@ Positive는 밝을수록 강하고, Negative는
   </data>
   <data name="comboBoxScale.ToolTip" xml:space="preserve">
     <value>디스크 강도를 표시 색으로 대응시키는 색 척도
-(Gray, Cold-Warm, Spectrum, Fire)를 선택합니다.</value>
+(Gray, Cold-warm, Spectrum, Fire)를 선택합니다.</value>
   </data>
   <data name="trackBarGamma.ToolTip" xml:space="preserve">
     <value>감마 값을 설정합니다.
@@ -278,7 +278,7 @@ Positive는 밝을수록 강하고, Negative는
 바깥쪽 디스크가 더 밝게 보입니다.</value>
   </data>
   <data name="label11.ToolTip" xml:space="preserve">
-    <value>색 척도(Gray / Cold-Warm / Spectrum / Fire)를 선택합니다.</value>
+    <value>색 척도(Gray / Cold-warm / Spectrum / Fire)를 선택합니다.</value>
   </data>
   <data name="label3.ToolTip" xml:space="preserve">
     <value>계조 방향(Positive 또는 Negative / 반전)을

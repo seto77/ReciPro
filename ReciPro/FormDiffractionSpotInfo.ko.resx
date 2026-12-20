@@ -87,9 +87,11 @@ Vg [eV] × 10¹⁸. 위의 라디오 버튼으로
 1/nm로 표시합니다.</value>
   </data>
   <data name="label9.ToolTip" xml:space="preserve">
-    <value>표 열 기호의 범례: Vg/Ug = 탄성 산란의 결정
-퍼텐셜; V'g/U'g = 열 확산 산란의 허수(흡수)
-퍼텐셜; Φ = 출사면에서의 회절파 진폭.</value>
+    <value>표에서 Vg/Ug는 탄성 산란에 대한 결정 퍼텐셜,
+V'g/U'g는 열 확산 산란에 대한 허수(흡수)
+퍼텐셜입니다. Φ는 SAED에서는 출사면에서의
+복소 진폭, PED에서는 방위에 대해 평균한
+강도의 제곱근입니다.</value>
   </data>
   <data name="numericBoxEffectiveDigit.ToolTip" xml:space="preserve">
     <value>표 셀 표시에 사용하는 유효 숫자 자릿수(1-16)입니다.
@@ -182,19 +184,16 @@ Ug/U'g로 전환됩니다.</value>
 읽기 전용입니다.</value>
   </data>
   <data name="textBoxWaveLength.ToolTip" xml:space="preserve">
-    <value>가속 전압으로부터 계산한 전자의 상대론적 파장(=
-1/k_vac, 단위 nm)입니다.
-읽기 전용입니다.</value>
+    <value>입사파의 파장(nm)입니다. 전자의 경우
+상대론적 보정을 적용합니다. 읽기 전용입니다.</value>
   </data>
   <data name="label1.ToolTip" xml:space="preserve">
-    <value>가속 전압으로부터 계산한 전자의 상대론적 파장(=
-1/k_vac, 단위 nm)입니다.
-읽기 전용입니다.</value>
+    <value>입사파의 파장(nm)입니다. 전자의 경우
+상대론적 보정을 적용합니다. 읽기 전용입니다.</value>
   </data>
   <data name="label3.ToolTip" xml:space="preserve">
-    <value>가속 전압으로부터 계산한 전자의 상대론적 파장(=
-1/k_vac, 단위 nm)입니다.
-읽기 전용입니다.</value>
+    <value>입사파의 파장(nm)입니다. 전자의 경우
+상대론적 보정을 적용합니다. 읽기 전용입니다.</value>
   </data>
   <data name="label15.ToolTip" xml:space="preserve">
     <value>결정 퍼텐셜 열의 표시 단위를 선택합니다.

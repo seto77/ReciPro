@@ -54,12 +54,12 @@ En écrivant un pixel sommé sous la forme $a+ib$, la manière correcte de le ra
 
 $$I_{\mathrm{sym}}(\mathbf q)=\tfrac12\left[I(\mathbf q)+I(-\mathbf q)^{*}\right]$$
 
-suivie de la sommation. Prendre le module $\sqrt{a^{2}+b^{2}}\simeq a+b^{2}/2a$ n'est **pas** équivalent et se révèle faux de quatre façons distinctes :
+suivie de la sommation. Prendre le module $\sqrt{a^{2}+b^{2}}$ présente quatre inconvénients. Pour $a>0$ et $|b|\ll a$, ce module vaut approximativement $a+b^{2}/(2a)$.
 
-- le terme supplémentaire $b^{2}/2a$ est strictement positif et ne se compense donc jamais : c'est un biais, pas du bruit ;
-- il est le plus grand par rapport au signal là où $a$ est petit, c'est-à-dire dans les pixels **sombres**, et il attaque donc le contraste de l'image plutôt que son niveau global ;
-- il rompt la linéarité : l'image combinée n'est plus égale à élastique + TDS, puisque $\lvert z_1+z_2\rvert\neq\lvert z_1\rvert+\lvert z_2\rvert$ ;
-- il masque les pixels négatifs, qui peuvent provenir de la troncature numérique ou de l'approximation locale du noyau du détecteur pour le TDS et qui doivent rester visibles comme avertissement.
+- La différence $\sqrt{a^2+b^2}-a$ est toujours positive ou nulle. Les erreurs ne peuvent donc pas se compenser, ce qui introduit un biais.
+- À $|b|$ fixé, l'erreur relative augmente lorsque $a$ décroît en restant positif. Les pixels **sombres** y sont particulièrement sensibles, ce qui affecte surtout le contraste de l'image.
+- La linéarité est perdue. L'image combinée peut différer de la somme des images élastique et TDS, car en général $\lvert z_1+z_2\rvert\neq\lvert z_1\rvert+\lvert z_2\rvert$.
+- Le module masque les pixels négatifs, qui peuvent provenir de la troncature numérique ou de l'approximation locale du noyau du détecteur pour la TDS et qui doivent rester visibles comme avertissement.
 
 ReciPro reconstruit donc les images élastique, TDS et STEM-EDX à partir de la partie réelle, et n'écrête à zéro qu'après le flou dû à la taille de source, de sorte qu'un pixel réellement négatif reste détectable jusqu'à ce point.
 
@@ -107,7 +107,7 @@ $$N=\left\lceil\frac{2\alpha\times1.05}{\Delta\alpha}\right\rceil$$
 
 de sorte que le nombre de directions, et donc de problèmes aux valeurs propres à résoudre, croît comme $N^{2}$. Cette grille est sans rapport avec le nombre de points de balayage : elle discrétise les *directions à l'intérieur de la sonde*, et non les *positions de la sonde*.
 
-L'interpolation sur cette grille est la principale source du résidu hermitien décrit plus haut ; ce résidu est donc un indicateur commode de l'échantillonnage angulaire. Les valeurs suivantes ont été mesurées pour SrTiO₃ [001] à 200 kV avec $\alpha=25$ mrad, 128 faisceaux et 32×32 points de balayage (mesures faites avec une base de faisceaux antérieure). Le « résidu » est $\max_{\mathbf q}\lvert I(\mathbf q)-I(-\mathbf q)^{*}\rvert$ rapporté à $I(\mathbf 0)$, et les deux dernières colonnes donnent l'éclaircissement que la somme en module aurait ajouté au pixel le plus brillant.
+L'interpolation sur cette grille est la principale source du résidu hermitien décrit plus haut ; ce résidu est donc un indicateur commode de l'échantillonnage angulaire. Les valeurs suivantes proviennent de simulations numériques de SrTiO₃ [001] à 200 kV avec $\alpha=25$ mrad, 128 faisceaux et 32×32 points de balayage (avec une ancienne méthode de sélection des faisceaux). Le « résidu » est $\max_{\mathbf q}\lvert I(\mathbf q)-I(-\mathbf q)^{*}\rvert$ rapporté à $I(\mathbf 0)$, et les deux dernières colonnes estiment le biais relatif lié au calcul du module. Elles donnent $\sqrt{1+r^2}-1$, où $r=\max|b|/\max|a|$. Les deux maxima sont déterminés indépendamment.
 
 | $N$ | Points de grille | Résidu élastique | Résidu TDS | Biais de module, élastique | Biais de module, TDS |
 |----:|-----------:|-----------------:|-------------:|------------------------:|--------------------:|
@@ -171,7 +171,7 @@ Dans ReciPro, le STEM se comprend le plus simplement ainsi : on part de la même
 - **Angle du détecteur** : BF / ABF / ADF / HAADF sont des définitions de $D(\mathbf Q)$ et $f'_{\kappa}(\mathbf g;\theta_1,\theta_2)$.
 - **Nombre de faisceaux** : Les composantes haute fréquence de l'image et la canalisation (channeling) sont sensibles au nombre de faisceaux inclus (**Ondes** pour Par direction, **Limite de diffusion élastique** et **Couches HOLZ** pour Matrice commune).
 - **Pas d'épaisseur** : Si une intégration numérique par tranches est utilisée, vérifiez la variation lorsque l'épaisseur de tranche est divisée par deux.
-- **Résolution angulaire** : Fixe la grille de directions $N$ de la sonde (voir [Échantillonnage angulaire de la sonde](#angular-sampling)). Le coût croît comme $N^{2}$, ce qui en fait le principal levier sur le temps de calcul.
+- **Résolution angulaire** : en mode **Par direction**, fixe la taille $N$ de la grille carrée des directions de la sonde (voir [Échantillonnage angulaire de la sonde](#angular-sampling)). Le coût croît comme $N^{2}$, ce qui en fait le principal levier sur le temps de calcul.
 - **Modèle TDS** : Pour le contraste en $Z$ HAADF, le terme TDS est aussi important que le terme élastique.
 
 ## Voir aussi

@@ -49,7 +49,7 @@ $$I_{\mathrm{CBED}}(\mathbf Q)=
 \sum_{\mathbf K\in\mathrm{aperture}}
 \left|\psi_{\mathbf K}(\mathbf Q,t)\right|^2$$
 
-Für LACBED-artige Modi, bei denen die Phasenkohärenz über einen größeren Bereich von Bedeutung ist, müssen zuerst die Amplituden summiert und danach die Intensität gebildet werden.
+Interferieren überlappende gebeugte Wellen kohärent, müssen ihre Amplituden vor der Bildung des Betragsquadrats summiert werden. Im LACBED-Modus gibt ReciPro nur die Scheibe des durchgehenden Strahls (000) aus und lässt Beiträge überlappender Nachbarscheiben weg.
 
 ---
 
@@ -76,4 +76,4 @@ CBED ist daher der direkteste Weg, das Bloch-Wellen-Ergebnis als Scheibenmuster 
 
 - [Dynamische Berechnung (gemeinsamer Kern)](calculation.md)
 - [Anhang A3. Dynamische Beugung mit der Bloch-Wellen-Methode](index.md)
-- [7.4. CBED-Simulation](../../7-diffraction-simulator/3-cbed-simulation.md)
+- [7.3. CBED-Simulation](../../7-diffraction-simulator/3-cbed-simulation.md)

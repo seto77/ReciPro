@@ -27,8 +27,8 @@ ReciPro 中的大多數操作只涉及*方向*（以 3×3 旋轉矩陣表示）�
 初始取向（首次啟動時，或在**重設旋轉**之後）定義如下：
 
 1. <span class="rp-blue">$c$</span> 軸與 <span class="rp-blue">$Z$</span> 軸對齊。
-2. <span class="rp-green">$b$</span> 軸位於 <span class="rp-green">$Y$</span><span class="rp-blue">$Z$</span> 平面內，靠近 <span class="rp-green">$Y$</span> 軸。
-3. <span class="rp-red">$a$</span> 軸隨後由 <span class="rp-green">$b$</span> 軸與 <span class="rp-blue">$c$</span> 軸確定（右手定則）。
+2. <span class="rp-green">$b$</span> 軸位於 <span class="rp-green">$Y$</span><span class="rp-blue">$Z$</span> 平面內，沿 <span class="rp-green">$Y$</span> 軸的分量為正。
+3. <span class="rp-red">$a$</span> 軸與 <span class="rp-green">$b$</span> 軸、<span class="rp-blue">$c$</span> 軸的夾角分別為 $\gamma$ 和 $\beta$，三軸構成右手基底。
 
 ![初始取向：晶體 a / b / c 軸相對於 X / Y / Z 的關係，入射束沿 −Z 方向](../../../assets/references/Coordinates2.png){width=300px}
 
@@ -41,9 +41,9 @@ ReciPro 中的大多數操作只涉及*方向*（以 3×3 旋轉矩陣表示）�
 
 ## 歐拉角
 
-晶體取向用三個歐拉角 <span class="rp-olive">$\Phi$</span>、<span class="rp-cyan">$\theta$</span>、<span class="rp-magenta">$\Psi$</span> 表示，按 <span class="rp-blue">$Z$</span>–<span class="rp-red">$X$</span>–<span class="rp-blue">$Z$</span> 順序施加（先 <span class="rp-magenta">$\Psi$</span>，再 <span class="rp-cyan">$\theta$</span>，最後 <span class="rp-olive">$\Phi$</span>）。當三個角度全為零時，對應的旋轉軸為：
+晶體取向用三個歐拉角 <span class="rp-olive">$\Phi$</span>、<span class="rp-cyan">$\theta$</span>、<span class="rp-magenta">$\Psi$</span> 表示。若以固定軸描述旋轉，則依 <span class="rp-blue">$Z$</span>–<span class="rp-red">$X$</span>–<span class="rp-blue">$Z$</span> 順序施加（先 <span class="rp-magenta">$\Psi$</span>，再 <span class="rp-cyan">$\theta$</span>，最後 <span class="rp-olive">$\Phi$</span>）。當三個角度全為零時，對應的旋轉軸為：
 
-| 角度 | 軸（當所有角度 = 0 時） | 等級 |
+| 角度 | 旋轉軸（所有角度均為 0 時） | 旋轉軸的層級 |
 |-------|----------------------------|------|
 | <span class="rp-olive">$\Phi$</span> | <span class="rp-blue">$Z$</span> | 第 1（最高） |
 | <span class="rp-cyan">$\theta$</span> | <span class="rp-red">$X$</span> | 第 2（中間） |

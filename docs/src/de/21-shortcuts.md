@@ -6,9 +6,9 @@ ReciPro verknüpft viele Funktionen mit **Tastenkombinationen** und mit **Mausta
 
 ---
 
-## Anwendungsweite Kurzbefehle
+## Programmstart, Kristalldrehung und Screenshots der Benutzeroberfläche
 
-Diese werden vom [Hauptfenster](0-main-window.md) eingerichtet, bleiben aber aktiv, während die Fenster Strukturansicht, Stereonetz, Beugungssimulator und Spot ID v1 den Fokus haben.
+Das [Hauptfenster](0-main-window.md) registriert die Tastenkürzel zum Drehen des Kristalls. Sie gelten auch, wenn die Strukturansicht, das Stereonetz, der Beugungssimulator oder Spot ID v1 den Fokus hat.
 
 | Kurzbefehl | Aktion |
 |----------|--------|
@@ -48,18 +48,18 @@ Einzelne Fenster können Verschieben oder Zoomen abschalten (zum Beispiel ist be
 
 ### Beugungsmuster-Ansichten { #pattern }
 
-Verwendet vom Muster des [Beugungssimulators](7-diffraction-simulator/index.md), dem Kikuchi-Muster von [EBSD](12-ebsd-simulation.md) und dem 2-D-[Stereonetz](6-stereonet.md). Der entscheidende Unterschied zu den 3-D-Ansichten: **Ziehen dreht den Kristall selbst**, nicht nur die Kamera, sodass jedes verknüpfte Fenster zugleich aktualisiert wird.
+Verwendet vom Muster des [Beugungssimulators](7-diffraction-simulator/index.md), dem Kikuchi-Muster von [EBSD](12-ebsd-simulation.md) und dem 2-D-[Stereonetz](6-stereonet.md). **Beim Ziehen drehen Sie den Kristall**. Alle verknüpften Fenster werden gleichzeitig aktualisiert. Auch in der 3D-Hauptansicht der Strukturansicht ändert das Ziehen mit der linken Maustaste die Kristallorientierung.
 
 | Aktion | Ergebnis |
 |--------|--------|
 | Linksziehen nahe der Mitte | Den Kristall kippen |
 | Linksziehen im äußeren Bereich | Den Kristall um die Blick-/Strahlachse drehen |
 | Mausrad auf / ab | Hineinzoomen (×2) / Herauszoomen (×1/2) am Cursor |
-| Rechtsklick | Herauszoomen (×1/1.2) |
+| Rechtsklick | Herauszoomen (×1/1,2) |
 | Rechtsziehen eines Rahmens | In den gewählten Bereich hineinzoomen |
 | Mittelziehen | Verschieben |
 
-<!-- 261124Cl 作者の決定: ステレオネットと EBSD の菊池パターンにもホイールズームを付け、右クリックの縮小率を全表示で 1/1.2 に揃えた -->Das Muster des Beugungssimulators, das Stereonetz und das EBSD-Kikuchi-Muster zoomen alle auch mit dem Mausrad (×2 / ×1/2, zentriert auf den Cursor). Ein Zoomen mit den Tasten <kbd>+</kbd> / <kbd>-</kbd> gibt es nicht.
+<!-- 261124Cl 作者の決定: ステレオネットと EBSD の菊池パターンにもホイールズームを付け、右クリックの縮小率を全表示で 1/1.2 に揃えた -->Im Beugungssimulator, im Stereonetz und im EBSD-Kikuchi-Muster können Sie auch mit dem Mausrad zoomen. Dabei rückt der Punkt unter dem Mauszeiger normalerweise in die Bildmitte. Ist im Beugungssimulator **Fest** aktiviert, bleibt das Zentrum unverändert. Mit den Tasten <kbd>+</kbd> und <kbd>-</kbd> lässt sich die Ansicht nicht zoomen.
 
 ### Bildansichten { #image }
 
@@ -70,14 +70,14 @@ Verwendet von den Ergebnisbereichen von [HRTEM/STEM](9-hrtem-stem-simulator/inde
 | Linksziehen / Mittelziehen | Verschieben |
 | Mausrad auf / ab | Hineinzoomen (×2) / Herauszoomen (×1/2) am Cursor |
 | Rechtsziehen eines Rahmens | In den gewählten Bereich hineinzoomen |
-| Rechtsklick / Rechts-Doppelklick | Herauszoomen (×1/1.2) |
+| Rechtsklick / Doppelklick mit der rechten Maustaste | Herauszoomen (×1/1,2 pro Klick). Ein Doppelklick zählt zweimal |
 
 ---
 
 ## Referenz je Fenster
 
 ### 0. Hauptfenster
-[Seite öffnen →](0-main-window.md) · zuzüglich der anwendungsweiten Kurzbefehle oben.
+[Seite öffnen →](0-main-window.md) · Siehe auch die obigen Tastenkürzel für Programmstart, Kristalldrehung und Screenshots der Benutzeroberfläche.
 
 | Kurzbefehl | Aktion |
 |----------|--------|
@@ -110,7 +110,7 @@ Symmetrieinformationen haben keine besonderen Tasten-/Mauskombinationen. In der 
 | Kurzbefehl | Aktion |
 |----------|--------|
 | <kbd>CTRL</kbd>+<kbd>SHIFT</kbd>+<kbd>C</kbd> | Das gerenderte Bild in die Zwischenablage kopieren |
-| Links-Doppelklick auf ein Atom | Koordinaten, Abstände zu nächsten Nachbarn und Bindungswinkel anzeigen |
+| Links-Doppelklick auf ein Atom | Koordinaten, Abstände zu benachbarten Atomen und Bindungswinkel anzeigen |
 | Linksziehen des Kristallachsen-Gizmos | Das Modell drehen (kein in-plane-Drehen) |
 | Linksziehen des Licht-Gizmos | Die Beleuchtungsrichtung ändern |
 
@@ -165,7 +165,7 @@ Symmetrieinformationen haben keine besonderen Tasten-/Mauskombinationen. In der 
 | Linksklick auf einen Reflex | Den nächstgelegenen Reflex auswählen |
 | <kbd>CTRL</kbd> + Rechtsklick auf einen Reflex | Den nächstgelegenen Reflex löschen |
 | <kbd>CTRL</kbd> + Pfeiltasten | Den gewählten Reflex um ein Bildschirmpixel verschieben |
-| <kbd>SHIFT</kbd> gedrückt halten und nacheinander drei Reflexe links anklicken | Den Winkel im Bild messen (Ende → Scheitel → Ende); <kbd>ESC</kbd> löscht ihn |
+| <kbd>SHIFT</kbd> gedrückt halten und nacheinander drei Reflexe links anklicken | Den Winkel im Bild messen (Ende → Scheitel → Ende). Mit <kbd>SHIFT</kbd> + Klick abseits der Reflexe oder mit <kbd>ESC</kbd> löschen Sie die Messung |
 | Doppelklick auf den Zeilenkopf eines Reflexes | Zu diesem Reflex zoomen (×2) |
 
 ### 12. EBSD-Simulation
@@ -181,7 +181,7 @@ Symmetrieinformationen haben keine besonderen Tasten-/Mauskombinationen. In der 
 
 | Kurzbefehl | Aktion |
 |----------|--------|
-| <kbd>CTRL</kbd>+<kbd>S</kbd> | Den Editortext zurück in den gewählten Makrolisten-Eintrag speichern |
+| <kbd>CTRL</kbd>+<kbd>S</kbd> | Den Editortext im ausgewählten Makro speichern, sofern der Name im Namensfeld mit dem Namen des Makros übereinstimmt |
 | <kbd>F10</kbd> | Einen Schritt weiter (während der schrittweisen Ausführung) |
 | Doppelklick auf eine Zeile in der Funktionshilfe-Liste | Die Signatur dieser Funktion an der Einfügemarke einfügen |
-| Eine `.mcr`-Datei auf das Fenster ablegen | Sie in den Editor laden und zur Makroliste hinzufügen (der Dateiname wird zum Makronamen) |
+| Eine `.mcr`-Datei auf das Fenster ziehen | Sie in den Editor laden und zur Makroliste hinzufügen (der Dateiname wird zum Makronamen) |

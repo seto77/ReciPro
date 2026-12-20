@@ -667,7 +667,7 @@ attualmente selezionato (usato quando 'Ruota colore' è disattivato).</value>
   </data>
   <data name="colorControlIndex.ToolTip1" xml:space="preserve">
     <value>Imposta il colore di tracciamento per l'indice in fase di aggiunta o
-attualmente selezionato (usato quando 'Rotate color' è disattivato).</value>
+attualmente selezionato (usato quando 'Ruota colore' è disattivato).</value>
   </data>
   <data name="checkBoxRotateColor.ToolTip" xml:space="preserve">
     <value>Assegna automaticamente a ciascun indice un colore da una

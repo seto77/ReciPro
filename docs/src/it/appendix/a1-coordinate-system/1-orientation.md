@@ -27,8 +27,8 @@ La maggior parte delle operazioni in ReciPro coinvolge solo *direzioni* (espress
 L'orientazione iniziale (al primo avvio o dopo **Reimposta rotazione**) è definita come segue:
 
 1. L'asse <span class="rp-blue">$c$</span> è allineato con l'asse <span class="rp-blue">$Z$</span>.
-2. L'asse <span class="rp-green">$b$</span> giace nel piano <span class="rp-green">$Y$</span><span class="rp-blue">$Z$</span>, vicino all'asse <span class="rp-green">$Y$</span>.
-3. L'asse <span class="rp-red">$a$</span> è quindi determinato dagli assi <span class="rp-green">$b$</span> e <span class="rp-blue">$c$</span> (regola della mano destra).
+2. L'asse <span class="rp-green">$b$</span> giace nel piano <span class="rp-green">$Y$</span><span class="rp-blue">$Z$</span>, con componente positiva lungo l'asse <span class="rp-green">$Y$</span>.
+3. L'asse <span class="rp-red">$a$</span> forma gli angoli $\gamma$ e $\beta$ rispettivamente con gli assi <span class="rp-green">$b$</span> e <span class="rp-blue">$c$</span> e completa una base destrorsa.
 
 ![Orientazione iniziale: gli assi a / b / c del cristallo rispetto a X / Y / Z, con il fascio incidente lungo −Z](../../../assets/references/Coordinates2.png){width=300px}
 
@@ -41,9 +41,9 @@ In modo equivalente:
 
 ## Angoli di Eulero
 
-L'orientazione del cristallo è espressa con tre angoli di Eulero <span class="rp-olive">$\Phi$</span>, <span class="rp-cyan">$\theta$</span>, <span class="rp-magenta">$\Psi$</span>, applicati nell'ordine <span class="rp-blue">$Z$</span>–<span class="rp-red">$X$</span>–<span class="rp-blue">$Z$</span> (<span class="rp-magenta">$\Psi$</span>, poi <span class="rp-cyan">$\theta$</span>, poi <span class="rp-olive">$\Phi$</span>). Quando tutti e tre gli angoli sono nulli, i corrispondenti assi di rotazione sono:
+L'orientazione del cristallo è espressa con tre angoli di Eulero <span class="rp-olive">$\Phi$</span>, <span class="rp-cyan">$\theta$</span>, <span class="rp-magenta">$\Psi$</span>. Rispetto agli assi fissi le rotazioni si applicano nell'ordine <span class="rp-blue">$Z$</span>–<span class="rp-red">$X$</span>–<span class="rp-blue">$Z$</span> (<span class="rp-magenta">$\Psi$</span>, poi <span class="rp-cyan">$\theta$</span>, poi <span class="rp-olive">$\Phi$</span>). Quando tutti e tre gli angoli sono nulli, i corrispondenti assi di rotazione sono:
 
-| Angolo | Asse (quando tutti gli angoli = 0) | Rango |
+| Angolo | Asse (quando tutti gli angoli = 0) | Gerarchia degli assi di rotazione |
 |-------|----------------------------|------|
 | <span class="rp-olive">$\Phi$</span> | <span class="rp-blue">$Z$</span> | 1° (il più alto) |
 | <span class="rp-cyan">$\theta$</span> | <span class="rp-red">$X$</span> | 2° (intermedio) |

@@ -8,7 +8,7 @@ title: Diffraction Simulator
 
 ![Simulador de difracción](../../assets/cap-es-auto/FormDiffractionSimulator.png)
 
-La ventana tiene un área de dibujo del patrón de difracción a la **izquierda** y, a la **derecha**, el panel **Ajustes de simulación** (fuente de ondas, óptica, cálculo de intensidad, apariencia, etc.). La combinación de fuente de ondas y óptica determina el modo de adquisición (difracción de rayos X, SAED, PED, CBED), y los paneles de la derecha se reconfiguran en consecuencia.
+La ventana tiene un área de dibujo del patrón de difracción a la **izquierda** y, a la **derecha**, el panel **Ajustes de simulación** (fuente de ondas, óptica, cálculo de intensidad, apariencia, etc.). La combinación de fuente de ondas y óptica determina el modo de adquisición (difracción de rayos X, difracción de neutrones, SAED, PED, CBED), y los paneles de la derecha se reconfiguran en consecuencia.
 
 ---
 
@@ -19,7 +19,7 @@ La ventana tiene un área de dibujo del patrón de difracción a la **izquierda*
 
 | Modo | Contenido | Página |
 |------|----------|------|
-| **Difracción de rayos X (y de neutrones)** | Patrón de difracción de rayos X / neutrones de monocristal (paralelo, rayos X de precesión, Back Laue) | [Simulación de difracción de rayos X](5-x-ray-neutron-diffraction.md) |
+| **Difracción de rayos X (y de neutrones)** | Difracción de monocristal con rayos X (haz paralelo, precesión o Laue posterior) y con neutrones (solo haz paralelo) | [Simulación de difracción de rayos X](5-x-ray-neutron-diffraction.md) |
 | **SAED** | Difracción de electrones con haz paralelo (selected-area electron diffraction) | [Simulación SAED](1-saed-simulation.md) |
 | **PED** | Difracción de electrones por precesión | [Simulación PED](2-ped-simulation.md) |
 | **CBED** | Difracción de electrones por haz convergente | [Simulación CBED](3-cbed-simulation.md) |
@@ -131,7 +131,7 @@ La línea **Posición del ratón:** situada sobre el patrón muestra, para la po
 
 ![Menú Preajustes](../../assets/cap-es-auto/FormDiffractionSimulator.toolStripContainer1.menuStrip1.presetToolStripMenuItem.png)
 
-Preajustes fijos de fuente de ondas que solo establecen la radiación y su energía: **Electrones 300 kV**, **Electrones 200 kV**, **Electrones 120 kV**, **Rayos X 30 keV**, **Rayos X 20 keV**, **Rayos X 17.48 keV (MoKα₁)** y **Rayos X 8.041 keV (CuKα₁)** (los dos últimos seleccionan la línea característica Kα₁ de Mo / Cu). Los demás ajustes (geometría del detector, pestañas, propiedades de los reflejos) no se guardan ni se modifican.
+Los preajustes fijan el tipo de radiación y su energía. **Electrones 300 kV**, **Electrones 200 kV**, **Electrones 120 kV**, **Rayos X 30 keV**, **Rayos X 20 keV**, **Rayos X 17.48 keV (MoKα₁)** y **Rayos X 8.048 keV (CuKα₁)** (los dos últimos seleccionan la línea característica Kα₁ de Mo y de Cu, respectivamente). Los preajustes no guardan la geometría del detector, los ajustes de las pestañas ni las propiedades de los puntos. Al cambiar de fuente, **Óptica** vuelve a **Haz paralelo**.
 
 ### Menús Opciones y Ayuda
 
@@ -211,11 +211,11 @@ Establece el **Tamaño texto** de las etiquetas y los colores del **Texto** de l
 
 Activa cuando las líneas de Kikuchi están habilitadas en la barra de herramientas.
 
-- **Reflection selection** : Elige qué reflejos generan las líneas de Kikuchi. Bien por **Factor de estructura** (los *N* reflejos principales según $\lvert F_{hkl}\rvert$, fijados con **Máx.**; 1–1000, 100 por defecto) o por **Corte 1/d** (todos los reflejos cuyo 1/d está por debajo del umbral; 0–100 nm⁻¹, 10 por defecto).
+- **Selección de reflexiones** : elija qué reflexiones generan las líneas de Kikuchi. Con **Factor de estructura** se seleccionan las *N* reflexiones con mayor $\lvert F_{hkl}\rvert$, incluidas las reflexiones consecutivas equivalentes por simetría a la última seleccionada. **Máx.** fija *N* (1–1000, por defecto 100). Con **Corte 1/d** se incluyen todas las reflexiones con 1/d inferior al umbral (0–100 nm⁻¹, por defecto 10).
 - **Modo** : Cómo se dibujan las líneas de Kikuchi (por defecto **Cinemático**). Los ajustes bajo el cuadro combinado cambian con el modo.
-    - **Geométrico** : todas las líneas seleccionadas en un color fijo.
-    - **Cinemático** : la oscuridad de la línea sigue la intensidad relativa cinemática de cada reflexión.
-    - **Dinámico** : perfiles de banda exceso/deficiente dinámicos de dos haces alimentados por dispersión térmica difusa, calculados en segundo plano. Las bandas de exceso aparecen en el lado de ángulos altos y los rasgos deficientes hacia el haz directo; el espesor de la muestra se comparte con los ajustes de intensidad. Mientras dura el cálculo se dibujan las líneas geométricas. Las bandas dinámicas solo se calculan para un haz de **Electrones**; para rayos X y neutrones las líneas se dibujan como líneas geométricas y el aviso indica *Solo electrones: como líneas*. Solo son significativas las formas relativas de los perfiles; tome la asimetría exceso/deficiente de las bandas débiles solo como orientación. <!-- 261105Cl 監査: DrawKikuchiLine / UpdateKikuchiNotice -->
+    - **Geométrico** traza todas las líneas seleccionadas en un mismo color.
+    - **Cinemático** ajusta el tono de cada línea según la intensidad cinemática relativa de la reflexión.
+    - **Dinámico** calcula en segundo plano los perfiles de intensidad de las bandas con la aproximación dinámica de dos haces y la dispersión térmica difusa como fuente. Las líneas de exceso aparecen del lado de los ángulos altos y las de defecto hacia el haz directo. Se usa el espesor de muestra indicado en los ajustes de intensidad. Mientras se calculan los perfiles se trazan las líneas geométricas. El cálculo dinámico de las bandas solo está disponible para **Electrones**. Para rayos X y neutrones se trazan las líneas geométricas y aparece el aviso *Solo electrones: como líneas*. Compare solo la forma relativa de los perfiles. En las bandas débiles, la asimetría entre exceso y defecto es meramente orientativa. <!-- 261105Cl 監査: DrawKikuchiLine / UpdateKikuchiNotice -->
 - **Ajustes Geométrico / Cinemático** : **Color de las líneas de Kikuchi** y **Anchura de línea**.
 - **Ajustes Dinámico** :
     - **Exceso** / **Deficiente** : colores del lado claro (contraste positivo) y oscuro (contraste negativo) de las bandas.
@@ -253,7 +253,7 @@ Activa cuando las líneas de escala están habilitadas en la barra de herramient
 
 ## Información de los reflejos de difracción {#diffraction-spot-information}
 
-Lista los detalles por reflejo calculados con el método de ondas de Bloch (cálculo dinámico). Ábrala con el botón **Detalles del punto** del panel de cálculo de intensidad. En el modo **Solo error de exc.** / cinemático, el botón lista los reflejos dibujados en ese momento con sus potenciales electrónicos y $P_g$, $Q_g$ (sin amplitudes dinámicas); en modo CBED, la tabla sigue el espesor seleccionado en la ventana CBED. Para rayos X y neutrones, $S_g$, $P_g$ y $Q_g$ se calculan con la longitud de onda real (sin corrección por refracción), se ocultan las columnas de potencial y el selector de unidad de potencial, y el voltaje de aceleración, $m/m_0$ y $v/c$ se muestran como "-". <!-- 261105Cl 監査: FormDiffractionSpotInfo.cs SetTable (C 組) -->
+La tabla muestra las magnitudes calculadas para cada reflexión. Ábrala con **Detalles del punto** en **Cálculo de intensidad**. Para los electrones incluye los potenciales del cristal y los valores de $P_g$ y $Q_g$. Las columnas de Φ, intensidad e intensidad acumulada tienen significado en SAED dinámica y en PED. En CBED, el espesor seleccionado aparece sobre la tabla. No se indican las amplitudes ni las intensidades dentro de los discos. Para rayos X y neutrones, $S_g$, $P_g$ y $Q_g$ se calculan con la longitud de onda real (sin corrección por refracción), se ocultan las columnas de potencial y el selector de unidad de potencial, y el voltaje de aceleración, $m/m_0$ y $v/c$ se muestran como "-". <!-- 261105Cl 監査: FormDiffractionSpotInfo.cs SetTable (C 組) -->
 
 ![Información de los reflejos de difracción](../../assets/cap-es-auto/FormDiffractionSpotInfo.png)
 
@@ -264,7 +264,7 @@ El esquema (arriba a la izquierda) muestra los vectores sobre la esfera de Ewald
 - $P_g = 2\,\hat{\mathbf{n}} \cdot (\mathbf{k} + \mathbf{g})$
 - $Q_g = |\mathbf{k}|^2 - |\mathbf{k} + \mathbf{g}|^2 = -\mathbf{g} \cdot (2\mathbf{k} + \mathbf{g})$
 - **Error de excitación:** $S_g = \dfrac{\sqrt{P_g^2 + 4 Q_g} - P_g}{2}$
-- **Función de evaluación:** $R = |\mathbf{g}|\, Q_g^2$ — ordena los reflejos según la intensidad con que están excitados (menor = más cerca de la esfera de Ewald = más fuertemente excitado; el haz transmitido $g=0$ tiene $R=0$ y aparece primero). La tabla está ordenada por $R$ ascendente.
+- **Función de evaluación:** $R = |\mathbf{g}|\, Q_g^2$ determina la prioridad de selección de los haces en el cálculo dinámico. Cuanto menor es el valor, mayor es la prioridad. Para el haz transmitido $g=0$, se cumple $R=0$. En SAED dinámica y en PED, las reflexiones suelen aparecer en orden creciente de $R$.
 
 ### Columnas de la tabla
 
@@ -280,13 +280,13 @@ El esquema (arriba a la izquierda) muestra los vectores sobre la esfera de Ewald
 | **Sg** | error de excitación $S_g$ (arriba; 1/nm) |
 | **Pg** | magnitud auxiliar $P_g = 2\,\hat{\mathbf{n}}\cdot(\mathbf{k}+\mathbf{g})$ (arriba) |
 | **Qg** | magnitud auxiliar $Q_g = -\mathbf{g}\cdot(2\mathbf{k}+\mathbf{g})$ (arriba) |
-| **Φ re / Φ im** | amplitud compleja $\Phi$ de la onda difractada dinámica en la superficie de salida (real / imaginaria) |
+| **Φ re / Φ im** | Partes real e imaginaria de la amplitud compleja $\Phi$ en la superficie de salida en SAED dinámica. En PED, la parte real es la raíz cuadrada de la intensidad promediada sobre las orientaciones y la parte imaginaria es cero. No se conserva la información de fase |
 | **\|Φ\|^2** | intensidad difractada $\lvert\Phi\rvert^2$ de ese reflejo |
-| **Σ\|Φ\|^2** | suma acumulada de $\lvert\Phi\rvert^2$ (total sobre los reflejos; útil como comprobación de la conservación de la intensidad) |
+| **Σ\|Φ\|^2** | Suma de $\lvert\Phi\rvert^2$ hasta la fila actual inclusive. Si la absorción es despreciable y los haces son casi paralelos, la suma final permite comprobar de forma aproximada la conservación de la intensidad |
 
 ### Unidades de potencial y otros controles
 
-- **Unidad de potencial** : Cambia el potencial mostrado entre **Vg [eV]** (potencial electrostático, eV) y **Ug [nm⁻²]** (la magnitud escalada $U_g = (2 m_0/h^2)\, V_g$ que entra en las ecuaciones de ondas de Bloch). Los encabezados de columna cambian en consecuencia entre *Vg / V'g* y *Ug / U'g*. Solo se muestra para electrones. <!-- 261106Cl 作者の決定 C5 -->
+- **Unidad de potencial:** Cambia el potencial mostrado entre **Vg [eV]** (energía potencial del electrón, eV) y **Ug [nm⁻²]** (la magnitud escalada $U_g = (2 m_0/h^2)\, V_g$ que entra en las ecuaciones de ondas de Bloch). Los encabezados de columna cambian en consecuencia entre *Vg / V'g* y *Ug / U'g*. Solo se muestra para electrones. <!-- 261106Cl 作者の決定 C5 -->
 - Sobre la tabla se muestran el voltaje de aceleración, la longitud de onda ($\lambda = 1/k_\text{vac}$), la relación de masa relativista $m/m_0$, la relación de velocidad $v/c$, el volumen de la red, el espesor de la muestra y (en modo CBED) el semiángulo de convergencia α. El espesor solo aparece en un cálculo con **Teoría dinámica** (en modo CBED, el espesor de la ventana CBED) y el semiángulo solo en modo CBED; en los demás casos se muestran como "-".
 - **Nota 1:** la unidad de longitud es **nm**, no Å. **Nota 2:** la unidad de número de onda es **1/nm**, no 2π/nm.
 - **Dígito efectivo** : número de cifras significativas mostradas en la tabla (1–16, por defecto 4). **Ajustar ancho de fila automáticamente** : ajustar automáticamente el ancho de las columnas. **Copiar al portapapeles** : exporta la tabla como texto que puede pegarse en una hoja de cálculo. **Guardar como CSV** : escribe la misma tabla (las columnas visibles) en un archivo CSV; el separador decimal es siempre el punto, por lo que el archivo sigue siendo válido en configuraciones regionales con coma decimal. **Copiar al portapapeles** y **Guardar como CSV** funcionan aunque la tabla tenga una sola fila. Ambos empiezan con líneas `# key: value` que indican las condiciones (fuente, voltaje de aceleración o energía, longitud de onda, espesor, semiángulo de convergencia en CBED, cristal, ángulos de Euler, modo de cálculo), y los encabezados de columna llevan unidades, p. ej. `d (nm)`, `Sg (nm⁻¹)`, `Qg (nm⁻²)`. <!-- 261106Cl 作者の決定 C22 -->
@@ -319,7 +319,7 @@ Consulte también el [sistema de coordenadas del detector](../appendix/a1-coordi
 
 ![Compresión dinámica](../../assets/cap-es-auto/FormDiffractionSimulatorDynamicCompression.png)
 
-Una ventana para simular la difracción de una muestra comprimida por choque (compresión dinámica). Suelte un archivo `.txt` separado por tabulaciones con tres columnas (profundidad en µm, tiempo en ns, presión en MBar) para cargar los perfiles de presión de cada tiempo; el eje horizontal del gráfico es la profundidad (µm); el deslizador **Tiempo** (ns) selecciona el perfil que se muestra en el gráfico. Las dos líneas verticales del gráfico (**Frente** / **Atrás**) pueden arrastrarse para fijar el frente y la parte posterior de la compresión. La ventana contiene además el modelo de compresión (**2018 / 2019 model**), las velocidades de choque (**Us**, **Ur**, km/s), la **EOS** (K0, K'0), el **Plano de choque** / **Plano deslizam.**, las distribuciones de rotación de las áreas comprimida y liberada, el coeficiente de absorción másico, el incremento de Ω y **Guardar patrones** (`#.tif`), y se ejecuta con **Simular**. Una anchura de rotación σ de 0 (o un número de divisiones 0 del ángulo de rotación) se trata como una única orientación. Tanto si la ejecución termina bien como si falla, el cristal y su orientación se restauran después. <!-- 261105Cl 監査: FormDiffractionSimulatorDynamicCompression.cs execute / buttonSimulate_Click (fb26838, 4a21154, 8461e90) -->
+Una ventana para simular la difracción de una muestra comprimida por choque (compresión dinámica). Suelte un archivo `.txt` separado por tabulaciones con tres columnas (profundidad en µm, tiempo en ns, presión en MBar) para cargar los perfiles de presión de cada tiempo; el eje horizontal del gráfico es la profundidad (µm); el deslizador **Tiempo** (ns) selecciona el perfil que se muestra en el gráfico. Las dos líneas verticales del gráfico (**Frente** / **Atrás**) pueden arrastrarse para fijar el frente y la parte posterior de la compresión. La ventana contiene además el modelo de compresión (**2018 / 2019 model**), la velocidad de la onda de choque **Us** y la de la onda de descarga **Ur** (km/s), la **EOS** (K0, K'0), el **Plano de choque** / **Plano deslizam.**, las distribuciones de rotación de las áreas comprimida y liberada, el coeficiente de absorción másico, el incremento de Ω y **Guardar patrones** (`#.tif`), y se ejecuta con **Simular**. Una anchura de rotación σ de 0 (o un número de divisiones 0 del ángulo de rotación) se trata como una única orientación. Tanto si la ejecución termina bien como si falla, el cristal y su orientación se restauran después. <!-- 261105Cl 監査: FormDiffractionSimulatorDynamicCompression.cs execute / buttonSimulate_Click (fb26838, 4a21154, 8461e90) -->
 
 ---
 

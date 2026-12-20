@@ -79,11 +79,11 @@
   </data>
   <data name="comboBoxScale2.ToolTip" xml:space="preserve">
     <value>겹쳐진 이미지를 렌더링하는 데 사용하는 색 척도
-(Gray, Cold-Warm, Spectrum, Fire)를 선택합니다.</value>
+(Gray, Cold-warm, Spectrum, Fire)를 선택합니다.</value>
   </data>
   <data name="label22.ToolTip" xml:space="preserve">
     <value>겹쳐진 이미지를 렌더링하는 데 사용하는 색 척도
-(Gray, Cold-Warm, Spectrum, Fire)를 선택합니다.</value>
+(Gray, Cold-warm, Spectrum, Fire)를 선택합니다.</value>
   </data>
   <data name="trackBarPictureOpacity1.ToolTip" xml:space="preserve">
     <value>회절 패턴 위에 겹쳐진 이미지의

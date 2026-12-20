@@ -12,10 +12,10 @@ GUI-Bedingungen: **Wellenquelle = Elektron, Optik = Präzession (Elektron), Inte
 
 ## Übersicht
 
-Bei der PED wird der Elektronenstrahl auf einem Kegel um die optische Achse in Präzession versetzt, und die für jede Strahlrichtung auf dem Präzessionskegel erhaltenen Beugungsbilder werden integriert. Im Vergleich zur konventionellen SAED bietet dies die folgenden Vorteile:
+Bei der PED wird der Elektronenstrahl auf einem Kegel um die optische Achse in Präzession versetzt, und die Beugungsintensitäten werden über die Strahlrichtungen auf diesem Kegel gemittelt. Im Vergleich zur konventionellen SAED bietet dies die folgenden Vorteile:
 
-- Dynamische Effekte werden durch die Mittelung über die Strahlrichtungen verringert, aber nicht beseitigt: Die Intensitäten hängen weiterhin von der Dicke ab und sind keine kinematischen Intensitäten
-- Reflexe höherer Laue-Zonen (HOLZ) werden deutlicher beobachtet
+- Die Mittelung über die Strahlrichtungen kann dynamische Effekte verringern. Die Intensitäten hängen weiterhin von der Dicke ab und sind keine kinematischen Intensitäten
+- Reflexe höherer Laue-Zonen (HOLZ) können deutlicher sichtbar werden
 - Die Intensitäten eignen sich oft besser für die Strukturanalyse als SAED-Intensitäten
 
 ---
@@ -24,7 +24,7 @@ Bei der PED wird der Elektronenstrahl auf einem Kegel um die optische Achse in P
 
 ![Wellenquelle](../../assets/cap-de-auto/FormDiffractionSimulator.groupBoxSpotProperty.panelSimulationOptions.flowLayoutPanelWaveLength.png)
 
-Da es sich bei PED um Elektronenbeugung handelt, wählen Sie **Elektron** als **Wellenquelle**. Durch Eingabe der Elektronenenergie (keV) oder der Wellenlänge (Å oder nm, umschaltbar; Standard Å) wird die relativistisch korrigierte Wellenlänge berechnet.
+Da es sich bei PED um Elektronenbeugung handelt, wählen Sie **Elektron** als **Wellenquelle**. Geben Sie die Elektronenenergie (keV) oder die Wellenlänge (Å oder nm, Standard Å) ein. ReciPro berechnet die jeweils andere Größe aus der relativistischen Energie-Wellenlängen-Beziehung.
 
 ---
 
@@ -53,13 +53,13 @@ Legen Sie die Form und die Abtastung des Präzessionskegels fest.
 
 ## Intensitätsberechnung und Bloch-Wellen-Einstellungen
 
-Sobald **Präzession (Elektron)** ausgewählt ist, wird **Intensitätsberechnung** fest auf **Dynamische Theorie** (automatisch) eingestellt. Für den Parallelstrahl in jeder Präzessionsrichtung wird die Beugungsintensität mit der Bloch-Wellen-Methode (dynamische Berechnung) berechnet, und die Integration über alle Richtungen ergibt das PED-Bild.
+Sobald **Präzession (Elektron)** ausgewählt ist, wird **Intensitätsberechnung** fest auf **Dynamische Theorie** (automatisch) eingestellt. Für den Parallelstrahl in jeder Präzessionsrichtung wird die Beugungsintensität mit der Bloch-Wellen-Methode (dynamische Berechnung) berechnet. Für das PED-Bild wird die Intensität jedes Reflexes über alle Präzessionsschritte gemittelt.
 
 ![Bloch-Wellen-Parameter](../../assets/cap-de-auto/FormDiffractionSimulator.groupBoxSpotProperty.panelSimulationOptions.flowLayoutPanelBethe.png)
 
 | Parameter | Beschreibung | Empfohlen |
 |-----------|-------------|-------------|
-| **Anzahl gebeugter Wellen** | Anzahl der im Eigenwertproblem berücksichtigten Bloch-Wellen (8–1000, Standard 240). Größere Werte ergeben genauere Intensitäten, aber die Rechenzeit wächst wie $O(N^3)$ | Mit dem Standardwert beginnen und durch Erhöhen prüfen |
+| **Gebeugte Wellen** | Gewünschte Zahl gebeugter Strahlen je Einfallsrichtung (8–1000, Standard 240). Bei Gleichstand an der Auswahlgrenze können mehr Strahlen einbezogen werden. Der Aufwand der Eigenwertberechnung wächst mit $O(N^3)$ | Mit dem Standardwert beginnen und durch Erhöhen prüfen |
 | **Dicke** | In der dynamischen Berechnung verwendete Probendicke (nm; 0,01–10000, Standard 50) | — |
 
 Der Rechenaufwand entspricht ungefähr „Anzahl der Schritte × Bloch-Wellen-Berechnung pro Richtung“. Einzelheiten zur dynamischen Berechnung finden Sie unter [Dynamische Berechnung (Bloch-Wellen-Methode)](../appendix/a3-bloch-wave/calculation.md).
@@ -72,9 +72,9 @@ Der Rechenaufwand entspricht ungefähr „Anzahl der Schritte × Bloch-Wellen-Be
 
 Steuert, wie jeder Beugungsreflex gezeichnet wird.
 
-- **Vollkugel / Gauß** : Geometrisches Modell der reziproken Gitterpunkte. **Vollkugel** zeichnet den Querschnitt einer Kugel mit Radius $R$ mit der Ewald-Kugel, und **Gauß** zeichnet den Querschnitt (eine 2D-Gauß-Funktion) einer 3D-Gauß-Funktion mit $\sigma = R$ mit der Ewald-Kugel.
-- **Deckkraft** : Transparenz des Reflexes (0 = transparent, 1 = undurchsichtig).
-- **Reflexradius (R)** : Radius der reziproken Gitterpunkte. Für dynamische Intensitäten gilt: Gauß-Integral $=$ Helligkeit $\times I_\text{dyn}$, und Vollkugel verwendet den Radius $R \times I_\text{dyn}^{1/2}$ (sodass die Fläche proportional zur dynamischen Intensität ist).
+- **Vollkugel / Gauß** – Bei PED zeichnet **Vollkugel** eine Scheibe, deren Fläche proportional zur über die Orientierungen gemittelten Beugungsintensität ist. **Gauß** zeichnet eine zweidimensionale Gaußfunktion mit $\sigma = R$.
+- **Deckkraft** (0–100 %) – Bei **Vollkugel** bedeutet 0 % vollständig transparent und 100 % vollständig deckend. Bei **Gauß** skaliert der Regler die intensitätsabhängige Deckkraft nur für die Farbskala **Gray**.
+- **Reflexradius (R)** : Radius der reziproken Gitterpunkte. Bei linearer Intensitätsskala gilt für das Gauß-Integral $=$ Helligkeit $\times I_\text{dyn}$, und Vollkugel verwendet den Radius $R \times I_\text{dyn}^{1/2}$ (sodass die Fläche proportional zur dynamischen Intensität ist).
 - **Helligkeit**, **Farbskala**, **Log-Skala** : nur im Modus **Gauß** angezeigt. **Helligkeit** skaliert die integrierte Intensität der gezeichneten Gauß-Funktion; **Farbskala** ist **Gray** (Reflexe in den unten festgelegten Reflexfarben), **Cold-warm**, **Spectrum** oder **Fire**; **Log-Skala** zeigt die Intensität auf einer logarithmischen Skala an.
 - **Reflexfarbe** : angezeigt, solange die **Farbskala** **Gray** ist (die Anfangseinstellung): **Allgemeine Reflexe** / **Ausgelöscht (Schraube/Gleit.)** / **Ausgelöscht (Zentrierung)**.
 - **Farbe je Kristall** : Zeichnet die Reflexe in der jedem Kristall zugewiesenen Farbe.
@@ -86,8 +86,8 @@ Steuert, wie jeder Beugungsreflex gezeichnet wird.
 | Merkmal | SAED | PED |
 |---------|------|-----|
 | Strahl | Parallel, fest | Präzedierend (Kegelabtastung) |
-| Dynamische Effekte | Groß | Gemittelt, kleiner |
-| HOLZ-Reflexe | Schwach | Treten stark auf |
+| Dynamische Effekte | Können stark sein | Können durch Mittelung über die Orientierungen abnehmen |
+| HOLZ-Reflexe | Mitunter schwer zu erkennen | Können deutlicher sichtbar sein |
 | Zuverlässigkeit der Intensität | Für die Strukturanalyse möglicherweise unzureichend | Oft besser für die Strukturanalyse geeignet als SAED |
 | Rechenzeit | Kurz | Lang |
 

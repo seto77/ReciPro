@@ -27,8 +27,8 @@ La mayoría de las operaciones en ReciPro implican únicamente *direcciones* (ex
 La orientación inicial (en el primer inicio, o tras **Restablecer rotación**) se define como sigue:
 
 1. El eje <span class="rp-blue">$c$</span> está alineado con el eje <span class="rp-blue">$Z$</span>.
-2. El eje <span class="rp-green">$b$</span> se sitúa en el plano <span class="rp-green">$Y$</span><span class="rp-blue">$Z$</span>, próximo al eje <span class="rp-green">$Y$</span>.
-3. El eje <span class="rp-red">$a$</span> queda entonces fijado por los ejes <span class="rp-green">$b$</span> y <span class="rp-blue">$c$</span> (regla de la mano derecha).
+2. El eje <span class="rp-green">$b$</span> se sitúa en el plano <span class="rp-green">$Y$</span><span class="rp-blue">$Z$</span>, con una componente positiva en la dirección del eje <span class="rp-green">$Y$</span>.
+3. El eje <span class="rp-red">$a$</span> forma ángulos $\gamma$ y $\beta$ con los ejes <span class="rp-green">$b$</span> y <span class="rp-blue">$c$</span>, respectivamente, y completa una base dextrógira.
 
 ![Orientación inicial: los ejes a / b / c del cristal respecto a X / Y / Z, con el haz incidente a lo largo de −Z](../../../assets/references/Coordinates2.png){width=300px}
 
@@ -41,9 +41,9 @@ De forma equivalente:
 
 ## Ángulos de Euler
 
-La orientación del cristal se expresa con tres ángulos de Euler <span class="rp-olive">$\Phi$</span>, <span class="rp-cyan">$\theta$</span>, <span class="rp-magenta">$\Psi$</span>, aplicados en el orden <span class="rp-blue">$Z$</span>–<span class="rp-red">$X$</span>–<span class="rp-blue">$Z$</span> (<span class="rp-magenta">$\Psi$</span>, luego <span class="rp-cyan">$\theta$</span>, luego <span class="rp-olive">$\Phi$</span>). Cuando los tres ángulos son cero, los ejes de rotación correspondientes son:
+La orientación del cristal se expresa con tres ángulos de Euler <span class="rp-olive">$\Phi$</span>, <span class="rp-cyan">$\theta$</span>, <span class="rp-magenta">$\Psi$</span>. Respecto a los ejes fijos, las rotaciones se aplican en el orden <span class="rp-blue">$Z$</span>–<span class="rp-red">$X$</span>–<span class="rp-blue">$Z$</span> (<span class="rp-magenta">$\Psi$</span>, luego <span class="rp-cyan">$\theta$</span>, luego <span class="rp-olive">$\Phi$</span>). Cuando los tres ángulos son cero, los ejes de rotación correspondientes son:
 
-| Ángulo | Eje (cuando todos los ángulos = 0) | Rango |
+| Ángulo | Eje (cuando todos los ángulos = 0) | Jerarquía de los ejes de rotación |
 |-------|----------------------------|------|
 | <span class="rp-olive">$\Phi$</span> | <span class="rp-blue">$Z$</span> | 1.º (el más alto) |
 | <span class="rp-cyan">$\theta$</span> | <span class="rp-red">$X$</span> | 2.º (intermedio) |

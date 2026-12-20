@@ -20,7 +20,7 @@ Simuliert das Beugungsmuster, das entsteht, wenn ein paralleler Elektronenstrahl
 
 ![Wellenquelle](../../assets/cap-de-auto/FormDiffractionSimulator.groupBoxSpotProperty.panelSimulationOptions.flowLayoutPanelWaveLength.png)
 
-Stellen Sie die Strahlungsquelle auf **Elektron**. Geben Sie die Energie (keV) oder die Wellenlänge (Å oder nm, umschaltbar; Standard Å) ein, und die relativistisch korrigierte Wellenlänge wird berechnet. Der Anfangswert ist 200 keV; das Menü **Voreinstellungen** setzt 300 / 200 / 120 kV mit einem Klick. Für Röntgen- und Neutronenquellen siehe [Röntgenbeugungssimulation](5-x-ray-neutron-diffraction.md).
+Stellen Sie die Strahlungsquelle auf **Elektron**. Geben Sie die Energie (keV) oder die Wellenlänge (Å oder nm, umschaltbar; Standard Å) ein. ReciPro berechnet die jeweils andere Größe aus der relativistischen Energie-Wellenlängen-Beziehung. Der Anfangswert ist 200 keV; das Menü **Voreinstellungen** setzt 300 / 200 / 120 kV mit einem Klick. Für Röntgen- und Neutronenquellen siehe [Röntgenbeugungssimulation](5-x-ray-neutron-diffraction.md).
 
 ---
 
@@ -42,7 +42,7 @@ Legt fest, wie die Spotintensitäten berechnet werden.
 
 ### Nur Anregungsfehler
 
-Die Intensität wird ausschließlich aus dem geometrischen Abstand zwischen der Ewald-Kugel und dem reziproken Gitterpunkt (dem Anregungsfehler $S_g$) bestimmt. Sie ist bei $S_g = 0$ — genau auf der Kugel — am größten und nimmt mit wachsendem $\lvert S_g\rvert$ ab; sie fällt auf null, sobald $\lvert S_g\rvert$ den für den reziproken Gitterpunkt angegebenen **Reflexradius** überschreitet. Da der Strukturfaktor des Kristalls ignoriert wird, ist dies der schnellste Modus und eignet sich zum Überprüfen der Beugungsspotpositionen.
+Mit zunehmendem radialem Abstand des reziproken Gitterpunkts von der Ewald-Kugel nehmen Größe oder Helligkeit des Reflexes in der Regel ab. Bei **Vollkugel** entfällt der Reflex ab einem Abstand von einem **Reflexradius**, bei **Gauß** ab dem Dreifachen des **Reflexradius**. Da der Strukturfaktor unberücksichtigt bleibt, ist dies der schnellste Modus. Er eignet sich besonders zur Kontrolle der Reflexpositionen.
 
 Nur in diesem Modus erscheinen die folgenden Optionen:
 
@@ -50,17 +50,17 @@ Nur in diesem Modus erscheinen die folgenden Optionen:
 |--------|-------------|
 | **Alle verbotenen Reflexe ausschließen** | Blendet jeden durch die Raumgruppe verbotenen Reflex aus (Gitterzentrierung, Schraubenachsen und Gleitspiegelebenen). Das Anhaken aktiviert und sperrt zugleich die nächste Option. |
 | **Durch Gitterzentrierung verbotene Reflexe ausschließen** | Blendet nur Reflexe aus, die durch die Gitterzentrierung verboten sind (standardmäßig an). |
-| **Alle Reflexe mit gleichem Radius zeichnen** | Zeichnet jeden angeregten Spot unabhängig von $S_g$ mit dem vollen Radius *R*. |
+| **Alle Reflexe mit gleichem Radius zeichnen** | Zeichnet jeden berücksichtigten Reflex in der Größe und Helligkeit, die er auf der Ewald-Kugel hätte. Der Grenzabstand bleibt unverändert. |
 
 Verbotene Reflexe, die sichtbar bleiben, werden in den Farben **Ausgelöscht** gezeichnet (siehe [Darstellung der Spots](#darstellung-der-spots)).
 
 ### Kinematisch
 
-Zusätzlich zum Anregungsfehler wird der kinematische Strukturfaktor $\lvert F_{hkl} \rvert^2$ in die Intensität einbezogen. Auslöschungsregeln werden korrekt wiedergegeben, wodurch sich dieser Modus für dünne Proben oder schwache Beugung eignet.
+Zusätzlich zum Anregungsfehler wird das Betragsquadrat des Strukturfaktors $\lvert F_{hkl} \rvert^2$ in die Intensität einbezogen. Auslöschungsregeln werden korrekt wiedergegeben, wodurch sich dieser Modus für dünne Proben oder schwache Beugung eignet.
 
 ### Dynamisch (Bloch-Wellen-Methode, nur Elektron)
 
-Eine strenge dynamische Berechnung mit der Bloch-Wellen-Methode (Bethe-Methode). Sie reproduziert die Mehrfachstreuung und die dickenabhängige Variation der Intensität und ist für dicke Proben oder starke Beugung erforderlich. Nur verfügbar, wenn **Elektron** gewählt ist. Zur Theorie siehe [Anhang A3. Bloch-Wellen-Methode](../appendix/a3-bloch-wave/calculation.md).
+Die Bloch-Wellen-Methode (Bethe-Methode) berücksichtigt Mehrfachstreuung und die Abhängigkeit der Intensität von der Probendicke. Sie eignet sich besonders für dicke Proben oder stark angeregte Reflexe. Nur verfügbar, wenn **Elektron** gewählt ist. Zur Theorie siehe [Anhang A3. Bloch-Wellen-Methode](../appendix/a3-bloch-wave/calculation.md).
 
 > **Hinweis**: Wenn **Dynamische Theorie** gewählt ist, erscheint unten ein Bereich **Bloch-Wellen-Einstellungen**.
 
@@ -74,7 +74,7 @@ Nur aktiv, wenn **Intensitätsberechnung** = **Dynamische Theorie**.
 
 | Parameter | Beschreibung |
 |-----------|-------------|
-| **Anzahl gebeugter Wellen** | Anzahl der Bloch-Wellen, die im Eigenwertproblem berücksichtigt werden (8–1000, Standard 240). Größere Werte ergeben genauere Intensitäten, erhöhen aber die Rechenzeit mit $O(N^3)$ |
+| **Gebeugte Wellen** | Gewünschte Zahl gebeugter Strahlen (8–1000, Standard 240). Bei Gleichstand an der Auswahlgrenze können mehr Strahlen einbezogen werden. Erhöhen Sie die Zahl, um die Konvergenz zu prüfen. Der Aufwand der Eigenwertberechnung wächst mit $O(N^3)$. |
 | **Dicke** | Probendicke (nm), die in der dynamischen Berechnung verwendet wird (0,01–10000 nm, Standard 50 nm) |
 
 ---
@@ -85,8 +85,8 @@ Nur aktiv, wenn **Intensitätsberechnung** = **Dynamische Theorie**.
 
 Steuert, wie jeder Beugungsspot dargestellt wird.
 
-- **Vollkugel / Gauß** : das geometrische Modell des reziproken Gitterpunkts (Standard **Vollkugel**). **Vollkugel** zeichnet den Querschnitt (einen Kreis) zwischen einer Kugel und der Ewald-Kugel: Der Kugelradius ist $R\,I^{1/3}$ bei **Kinematisch & Anr.-Fehler** (Kugelvolumen ∝ Intensität) und $R$ bei **Nur Anregungsfehler**; bei **Dynamische Theorie** wird eine Scheibe mit Radius $R\,I_\text{dyn}^{1/2}$ (Fläche ∝ Intensität) ohne den Schnitt mit der Ewald-Kugel gezeichnet. **Gauß** zeichnet den Querschnitt (eine 2-D-Gaußfunktion) einer 3-D-Gaußfunktion mit $\sigma = R$, deren Integral der Beugungsintensität entspricht.
-- **Deckkraft** : Transparenz des Spots (0 = transparent, 1 = undurchsichtig).
+- **Vollkugel / Gauß** : das geometrische Modell des reziproken Gitterpunkts (Standard **Vollkugel**). **Vollkugel** zeichnet den Querschnitt (einen Kreis) zwischen einer Kugel und der Ewald-Kugel: Der Kugelradius ist $R\,I^{1/3}$ bei **Kinematisch & Anr.-Fehler** (Kugelvolumen ∝ Intensität) und $R$ bei **Nur Anregungsfehler**; bei **Dynamische Theorie** wird eine Scheibe mit Radius $R\,I_\text{dyn}^{1/2}$ (Fläche ∝ Intensität) ohne den Schnitt mit der Ewald-Kugel gezeichnet. **Gauß** zeichnet eine zweidimensionale Gaußfunktion mit $\sigma = R$. Bei **Nur Anregungsfehler** und **Kinematisch & Anr.-Fehler** entspricht sie einem Schnitt durch eine dreidimensionale Gaußfunktion. Bei **Dynamische Theorie** ist ihr Integral bei linearer Skalierung proportional zur Beugungsintensität.
+- **Deckkraft** (0–100 %) – Bei **Vollkugel** bedeutet 0 % vollständig transparent und 100 % vollständig deckend. Bei **Gauß** skaliert der Regler die intensitätsabhängige Deckkraft nur für die Farbskala **Gray**.
 - **Reflexradius (R)** : virtueller Radius des reziproken Gitterpunkts (nm⁻¹; 0,01–1, Standard 0,2). Die Spotgröße wird durch die Kombination aus dem Modus **Darstellung** und der **Intensitätsberechnung** festgelegt (siehe oben).
 - **Helligkeit**, **Farbskala**, **Log-Skala** : nur im Modus **Gauß** angezeigt. **Helligkeit** skaliert die integrierte Intensität der gezeichneten Gaußfunktion; **Farbskala** ist **Gray** (Spots in den unten festgelegten Reflexfarben), **Cold-warm**, **Spectrum** oder **Fire**; **Log-Skala** zeigt die Intensitäten in logarithmischer Skala an (nützlich für Muster mit großem Intensitätskontrast).
 - **Reflexfarbe** : angezeigt, solange die **Farbskala** **Gray** ist (die Anfangseinstellung). **Allgemeine Reflexe**, **Ausgelöscht (Schraube/Gleit.)** und **Ausgelöscht (Zentrierung)** legen die Farben der erlaubten und der verbotenen Reflexe fest.
@@ -106,7 +106,7 @@ Die über den Spots eingeblendeten Beschriftungen werden in der [Symbolleiste](i
 | **Abstand** | Abstand auf dem Detektor vom Spot zum durchgehenden (Primärstrahl-)Reflex (mm), gemessen zwischen den gezeichneten Positionen; er gilt daher auch für einen gekippten Detektor, die Röntgen-Präzessionskamera und Rück-Laue (gemessen vom Strahlloch); nicht angezeigt, wenn der durchgehende Strahl den Detektor verfehlt <!-- 261105Cl 監査: DrawDiffractionSpotsLabel (C15)。L2 tan2θ は傾けない平板の検出器だけ --> |
 | **2θ** | Streuwinkel $2\theta$ (gleiche Definition wie die konzentrischen 2θ-Skalenkreise) |
 | **χ** | Azimutwinkel $\chi$, von der 12-Uhr-Richtung aus gemessen, positiv im Uhrzeigersinn (gleiche Definition wie die radialen Azimut-Skalenlinien) |
-| **Anr.-Fehler** | Anregungsfehler $S_g$, in nm⁻¹ oder Å⁻¹ entsprechend der Längeneinheit des Hauptfensters |
+| **Anr.-Fehler** | Bei dynamischer Berechnung der Anregungsfehler $S_g$, in den anderen Modi die radiale Abweichung von der Ewald-Kugel mit Vorzeichen, jeweils in nm⁻¹ oder Å⁻¹ entsprechend der Längeneinheit des Hauptfensters |
 | **Intensität** | relative Intensität (%) im Modus **Kinematisch & Anr.-Fehler**; im Modus **Dynamische Theorie** die relative Intensität (% des stärksten gebeugten Strahls, ohne 000) und die komplexe Amplitude an der Austrittsfläche. Bei **Nur Anregungsfehler** wird nichts angezeigt |
 
 ---

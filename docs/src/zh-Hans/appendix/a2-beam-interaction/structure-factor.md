@@ -54,7 +54,7 @@ $$\langle u^2\rangle = \frac{3\hbar^2}{M k_B \Theta_D}\left[\frac14 + \left(\fra
 
 反射可能因两种不同的原因而**缺失**:
 
-- **系统性(空间群)消光。** 点阵心化以及带有平移分量的对称元素(螺旋轴、滑移面)会使整类反射*精确地*消失,对该空间群中的每个晶体都成立,与原子组成无关。这正是 **Hide prohibited planes** 背后的规则。
+- **系统消光（空间群消光）。** 点阵带心以及螺旋轴、滑移面等含平移分量的对称元素会使整类反射的结构因子*严格为零*。这对属于该空间群的所有晶体都成立，与原子组成无关。**隐藏禁戒晶面** 就是依据这一规则筛选反射。
 - **偶然性近消光。** 当原子贡献对某个特定结构恰好相互抵消时,强度很小但并非对称性禁止,若组成或位置发生变化它便会重新出现。这些*不会*被消光规则移除。
 
 系统性消光是晶胞的对称相关副本之间的相位抵消。对于心化平移 $\mathbf t_\alpha$,结构因子带有一个公共因子
@@ -86,11 +86,11 @@ $$1 + e^{-\pi i (h+k+l)} = 0 \quad\Longleftrightarrow\quad h+k+l \ \text{odd}.$$
 
 $$F_{-\mathbf g} = \sum_j f_j\, e^{+2\pi i\,\mathbf g\cdot\mathbf r_j} = \left(\sum_j f_j\, e^{-2\pi i\,\mathbf g\cdot\mathbf r_j}\right)^{*} = F_{\mathbf g}^{*}, \qquad\text{hence}\qquad \lvert F_{hkl}\rvert = \lvert F_{\bar h\bar k\bar l}\rvert \quad\text{(Friedel's law).}$$
 
-于是即使晶体并非中心对称,衍射看起来也是中心对称的。**反常色散可以打破这一点。** 把结构因子写成一个正常部分(可以干净地取共轭)加上一个反常部分,在 ReciPro 的 $f = f_0 + f' - i f''$ 约定下有 $F_{\mathbf g} = A_{\mathbf g} - i B_{\mathbf g}$ 和 $F_{-\mathbf g} = A_{\mathbf g}^{*} - i B_{\mathbf g}^{*}$,则 **Bijvoet 差** 为
+因此，即使晶体没有反演中心，衍射图样也呈中心对称。**反常色散可破坏这种对称性。** 用 $A_{\mathbf g}$ 和 $B_{\mathbf g}$ 分别表示 $f_0+f'$ 和 $f''$ 的贡献。按 ReciPro 的 $f = f_0 + f' - i f''$ 约定，$F_{\mathbf g} = A_{\mathbf g} - i B_{\mathbf g}$，$F_{-\mathbf g} = A_{\mathbf g}^{*} - i B_{\mathbf g}^{*}$。于是 **Bijvoet 差**为
 
 $$\lvert F_{\mathbf g}\rvert^2 - \lvert F_{-\mathbf g}\rvert^2 = -4\,\operatorname{Im}\!\left(A_{\mathbf g}\, B_{\mathbf g}^{*}\right),$$
 
-只有当正常部分与反常部分具有不同相位时它才不为零 — 也就是说,当化学上不同的反常散射体占据非中心对称的位点时。(对于中心对称结构、单一元素,或每个原子都带有相同复数因子的任何情形,该差值都为零。)这正是能够确定非中心对称晶体绝对结构(手性)的依据,也是当选取靠近吸收边的 X 射线能量时,ReciPro 会对弗里德尔对报告非零 `F_inv` 和不同 $\lvert F\rvert$ 的物理原因。
+当且仅当 $A_{\mathbf g}$ 和 $B_{\mathbf g}$ 均非零且相位差不是 $\pi$ 的整数倍时，该差值才非零。若结构具有反演中心，或所有原子散射因子都是同一个复数的实数倍，差值为零。Bijvoet 差可用于确定非中心对称晶体的绝对结构，即使晶体没有手性也可使用。在吸收边附近，ReciPro 算出的 Friedel 对的两个 $\lvert F\rvert$ 值可能不同。仅凭 `F_inv` 不为零，不能断定存在非零的 Bijvoet 差。
 
 ---
 

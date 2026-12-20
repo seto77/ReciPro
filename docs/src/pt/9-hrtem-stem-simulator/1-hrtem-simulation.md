@@ -10,7 +10,7 @@ A simulação **HRTEM (High-Resolution Transmission Electron Microscopy)** calcu
 
 ## Visão geral
 
-Uma imagem HRTEM se forma quando a onda eletrônica transmitida pela amostra é projetada sob a influência das aberrações da lente objetiva. O ReciPro calcula a propagação da onda eletrônica dentro da amostra pelo método de ondas de Bloch (cálculo dinâmico) e gera a imagem HRTEM por meio da função de transferência de contraste de fase (PCTF).
+Uma imagem HRTEM se forma quando a onda eletrônica transmitida pela amostra é projetada sob a influência das aberrações da lente objetiva. O ReciPro calcula a propagação da onda eletrônica dentro da amostra pelo método de ondas de Bloch (cálculo dinâmico) e gera a imagem HRTEM pela aproximação quase coerente com uma função complexa da lente ou pelo método dos coeficientes cruzados de transmissão (TCC).
 
 ### Fluxo de cálculo
 
@@ -27,7 +27,7 @@ Para a teoria, consulte o [Apêndice A3.2 — Formação da imagem HRTEM](../app
 
 ![Amostra](../../assets/cap-pt-auto/FormImageSimulator.splitContainer1.flowLayoutPanelModeSelection.groupBoxSampleProperty.png)
 
-- **Espessura** : espessura da amostra (nm). As imagens HRTEM dependem fortemente da espessura. No modo **Imagem em série** este valor é ignorado e, em seu lugar, é usada a lista de espessuras descrita abaixo.
+- **Espessura** : espessura da amostra (nm). As imagens HRTEM dependem fortemente da espessura. No modo **Imagem em série**, a lista de espessuras só substitui esse valor quando **Espessura (nm)** está marcada. Se apenas o desfoco variar, o cálculo usa a espessura indicada aqui.
 
 ---
 
@@ -60,7 +60,7 @@ O valor de desfoco próximo do qual o contraste de fase é ótimo, calculado a p
 
 $$\Delta f_{\text{Scherzer}} = -\sqrt{\tfrac{4}{3}\,C_s \lambda}\quad\left(\approx -1.155\,\sqrt{C_s \lambda}\right)$$
 
-Nessa condição a PCTF é negativa em uma ampla faixa de frequências espaciais, de modo que as posições atômicas aparecem com contraste escuro. O ReciPro adota este valor original de Scherzer (derivado ao fixar o mínimo da fase de aberração $\chi$ em $-2\pi/3$), e o valor exibido na GUI segue esta fórmula. Observe que algumas referências usam, em vez disso, o valor de *Scherzer estendido* $-1.2\sqrt{C_s\lambda}$, que alarga ainda mais a banda de transferência.
+Com aberração esférica positiva e um objeto de fase fraca, a PCTF nesse foco é negativa em uma ampla faixa de frequências espaciais e as posições atômicas geralmente aparecem escuras. O ReciPro adota este valor original de Scherzer (derivado ao fixar o mínimo da fase de aberração $\chi$ em $-2\pi/3$), e o valor exibido na GUI segue esta fórmula. Observe que algumas referências usam, em vez disso, o valor de *Scherzer estendido* $-1.2\sqrt{C_s\lambda}$, que alarga ainda mais a banda de transferência.
 
 ---
 
@@ -86,7 +86,7 @@ $$E_\text{s}(u)=\exp\!\left[-\pi^2\beta^2u^2\left(\Delta f+C_s\lambda^2u^2\right
 
 ![Abertura da objetiva (opção HRTEM)](../../assets/cap-pt-auto/FormImageSimulator.splitContainer1.groupBoxOpticalProperty.groupBoxHREMoption1.png)
 
-Restringe as ondas difratadas que passam pela abertura da objetiva. O próprio cálculo de ondas de Bloch sempre usa o número de ondas definido em **Ondas**; a abertura seleciona então quais desses feixes contribuem para a imagem (um feixe passa quando $|\mathbf{g}-\mathbf{c}| < 2\sin(\alpha_\text{obj}/2)/\lambda$, sendo $\mathbf{c}$ o centro da abertura). Se menos de dois feixes passarem, o cálculo é interrompido com uma mensagem pedindo que você aumente a abertura.
+Restringe as ondas difratadas que passam pela abertura da objetiva. O próprio cálculo de ondas de Bloch usa os feixes selecionados tendo como meta o número definido em **Ondas**. A abertura seleciona então quais desses feixes contribuem para a imagem (um feixe passa quando $|\mathbf{g}-\mathbf{c}| < 2\sin(\alpha_\text{obj}/2)/\lambda$, sendo $\mathbf{c}$ o centro da abertura). Se menos de dois feixes passarem, o cálculo é interrompido com uma mensagem pedindo que você aumente a abertura.
 
 - **Tamanho** : semiângulo da abertura da objetiva (mrad, padrão 12). Quanto menor, mais ondas difratadas de alto ângulo são cortadas e mais suaves ficam os detalhes de alta resolução. O raio equivalente no espaço recíproco $\sin\theta/\lambda$ (nm⁻¹) é exibido.
 - **Deslocamento X** / **Y** : deslocamento do centro da abertura da objetiva (mrad). Usado para imagens de campo escuro com abertura deslocada; a iluminação em si não é inclinada.
@@ -126,7 +126,7 @@ Para uma imagem em série, defina o seguinte.
 | **Início / Passo / Núm** | Valor inicial, largura do passo e número de imagens. São expandidos na caixa de lista abaixo, que também pode ser editada diretamente |
 | **Direção horizontal:** | Quando espessura e desfoco são varridos, a grandeza disposta na direção horizontal da grade (**Desfoco** ou **Espessura**) |
 
-Varrer espessura e desfoco produz uma matriz de imagens linhas × colunas. **Núm** é limitado a 20 para cada grandeza. Quando apenas uma grandeza é varrida e há mais de duas imagens, a linha é quebrada numa grade aproximadamente quadrada.
+Varrer espessura e desfoco produz uma matriz de imagens linhas × colunas. O campo **Núm** aceita até 21 para cada grandeza. Quando apenas uma grandeza é varrida e há mais de duas imagens, a linha é quebrada numa grade aproximadamente quadrada.
 
 ---
 

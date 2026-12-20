@@ -12,7 +12,7 @@ Conditions GUI : Source d'onde = Rayons X / Neutrons · Optique = Faisceau paral
 
 ## Présentation
 
-Les rayons X ont une longueur d'onde plus grande que les électrons (Cu Kα : 0.15406 nm = 1.5406 Å), de sorte que la sphère d'Ewald est plus fortement courbée. Par conséquent, moins de points du réseau réciproque satisfont simultanément la condition de diffraction que pour les électrons. Comme le pouvoir de diffusion atomique est faible et que la diffusion multiple est faible, la théorie cinématique de la diffraction fournit une précision suffisante pour les intensités (le calcul dynamique n'est pris en charge que pour les électrons).
+Les rayons X couramment utilisés en diffraction (Cu Kα₁, 0,15406 nm = 1,5406 Å) ont une longueur d'onde plus grande que celle des électrons d'un microscope électronique en transmission classique. La courbure de la sphère d'Ewald est donc plus prononcée et moins de nœuds du réseau réciproque satisfont en général simultanément la condition de diffraction. Lorsque la diffusion multiple est faible, la théorie cinématique peut fournir une approximation des intensités. ReciPro ne propose le calcul dynamique que pour les électrons.
 
 ---
 
@@ -71,22 +71,22 @@ Simule une figure de Laue en réflexion avec des rayons X blancs (polychromatiqu
 
 ![Intensity](../../assets/cap-fr-auto/FormDiffractionSimulator.groupBoxSpotProperty.panelSimulationOptions.flowLayoutPanelIntensity.png)
 
-Sélectionne la méthode utilisée pour calculer les intensités des taches. Deux modes sont disponibles pour les rayons X.
+Ce réglage détermine le calcul des intensités des taches. Les descriptions qui suivent s'appliquent à la diffraction des rayons X en faisceau parallèle et en précession. En mode **Laue en retour (rayons X)**, les deux réglages utilisent le carré du module du facteur de structure et additionnent les intensités des harmoniques qui se superposent.
 
 ### Only excitation error
 
-L'intensité est déterminée uniquement par la distance géométrique entre la sphère d'Ewald et le point du réseau réciproque (l'erreur d'excitation $S_g$). Elle est maximale à $S_g = 0$ — exactement sur la sphère — et décroît lorsque $\lvert S_g\rvert$ augmente, jusqu'à s'annuler dès que $\lvert S_g\rvert$ dépasse le **Rayon de tache** indiqué pour le point du réseau réciproque. Le facteur de structure est ignoré.
+La taille ou la luminosité des taches dépend de la distance radiale à la sphère d'Ewald en faisceau parallèle, ou de la distance au plan de la zone de Laue d'ordre zéro en précession. La tache disparaît dès que cette distance atteint ou dépasse le **Rayon de tache** en mode **Sphère pleine**, ou trois fois ce rayon en mode **Gaussienne**. Le facteur de structure est ignoré.
 
 Dans ce mode uniquement, les options suivantes apparaissent :
 
 - **Exclure toutes les réflexions interdites** / **Exclure les réflexions interdites par le centrage du réseau** (par défaut : centrage du réseau uniquement) : masquer les réflexions interdites par le groupe d'espace. Les réflexions qui ne sont pas masquées sont dessinées dans les couleurs distinctes définies sous **Couleur de tache** (interdites par hélice/glissement et interdites par le réseau).
-- **Dessiner toutes les taches avec le même rayon** : dessiner chaque tache à la taille correspondant à $S_g = 0$, quelle que soit son erreur d'excitation.
+- **Dessiner toutes les taches avec le même rayon** donne à chaque tache retenue la taille et la luminosité qu'elle aurait si la condition de diffraction était satisfaite. Le seuil d'exclusion reste inchangé.
 
 ### Kinematical & excitation error
 
-En plus de l'erreur d'excitation, le facteur de structure cinématique $\lvert F_{hkl} \rvert^2$ est intégré à l'intensité. Les règles d'extinction sont strictement respectées. Les facteurs de Lorentz et de polarisation ne sont pas inclus (il s'agit d'une simulation de la figure géométrique).
+En plus de l'erreur d'excitation, le carré du module du facteur de structure $\lvert F_{hkl} \rvert^2$ est intégré à l'intensité. Ce calcul cinématique respecte les extinctions systématiques. Les facteurs de Lorentz et de polarisation ne sont pas inclus (il s'agit d'une simulation de la figure géométrique).
 
-- **Dispersion anomale (f', f'')** (rayons X uniquement, activée par défaut) : ajoute au facteur de structure les termes de dispersion anomale f′, f″ à l'énergie X actuelle (aussi pour les anneaux de Debye). Dans une structure non centrosymétrique contenant des diffuseurs anomaux chimiquement distincts, la loi de Friedel est alors rompue et les intensités $hkl$ / $\bar h\bar k\bar l$ diffèrent (paires de Bijvoet) ; l'effet est le plus fort près d'un seuil d'absorption. Désactivée en Back-Laue. Voir [Facteur de structure](../appendix/a2-beam-interaction/structure-factor.md).
+- **Dispersion anomale (f', f'')** (rayons X uniquement, activée par défaut) ajoute aux facteurs de diffusion atomiques, y compris ceux utilisés pour les anneaux de Debye, les corrections de dispersion anomale f′ et f″ à l'énergie choisie. Dans un cristal non centrosymétrique, la diffusion anomale peut rompre la loi de Friedel et donner des intensités différentes pour $hkl$ et $\bar h\bar k\bar l$ (paire de Bijvoet). L'écart dépend de la structure, de la réflexion et de l'énergie des rayons X. Cette option est désactivée en mode **Laue en retour (rayons X)**. Voir [Facteur de structure](../appendix/a2-beam-interaction/structure-factor.md).
 
 > **Note** : La **théorie dynamique** est désactivée pour les rayons X (disponible uniquement lorsque le rayonnement électronique est sélectionné).
 
@@ -98,9 +98,9 @@ En plus de l'erreur d'excitation, le facteur de structure cinématique $\lvert F
 
 Contrôle la manière dont chaque tache de diffraction est rendue.
 
-- **Sphère pleine / Gaussienne** : modèle géométrique du point du réseau réciproque. **Sphère pleine** dessine la section transversale entre une sphère et la sphère d'Ewald ; avec **Cinématique & err. exc.**, le rayon de la sphère vaut $R \times I_\text{rel}^{1/3}$ (de sorte que le *volume* de la sphère est proportionnel à l'intensité relative), avec **Erreur d'excitation**, il vaut *R* lui-même. **Gaussienne** utilise la section transversale entre une gaussienne 3D avec σ = *R* et la sphère d'Ewald (l'intégrale de la gaussienne 2D correspond à l'intensité de diffraction) ; les taches avec $\lvert S_g\rvert \ge 3R$ ne sont pas dessinées.
-- **Opacité** : transparence de la tache (0 = transparent, 1 = opaque).
-- **Rayon de tache (R)** : rayon du point du réseau réciproque. La taille de la tache rendue est déterminée par la combinaison de **Apparence** et de **Calcul d'intensité**.
+- **Sphère pleine / Gaussienne** : modèle géométrique du nœud du réseau réciproque. La description qui suit vaut pour un faisceau parallèle. **Sphère pleine** dessine la section transversale entre une sphère et la sphère d'Ewald ; avec **Cinématique & err. exc.**, le rayon de la sphère vaut $R \times I_\text{rel}^{1/3}$ (de sorte que le *volume* de la sphère est proportionnel à l'intensité relative), avec **Erreur d'excitation**, il vaut *R* lui-même. **Gaussienne** utilise la section transversale entre une gaussienne 3D avec σ = *R* et la sphère d'Ewald et omet les taches dont le nœud du réseau réciproque se trouve à une distance radiale de la sphère d'Ewald supérieure ou égale à $3R$.
+- **Opacité** règle l'opacité des taches de 0 à 100 %. Pour **Sphère pleine**, 0 % correspond à une tache transparente et 100 % à une tache opaque. Pour **Gaussienne**, ce réglage multiplie l'opacité liée à l'intensité uniquement avec l'échelle de couleurs **Gray**.
+- **Rayon de tache** (*R*) : rayon du point du réseau réciproque. La taille de la tache rendue est déterminée par la combinaison de **Apparence** et de **Calcul d'intensité**.
 - **Luminosité** : actif uniquement en mode **Gaussienne**. Définit l'intensité intégrée de la gaussienne rendue.
 - **Échelle de couleurs** (Gaussienne uniquement) : **Gray**, **Cold-warm**, **Spectrum** ou **Fire**.
 - **Échelle log** (Gaussienne uniquement) : afficher les intensités sur une échelle logarithmique.
@@ -122,7 +122,8 @@ Les réglages détaillés se trouvent dans l'onglet Anneaux de Debye du [menu à
 
 ## Diffraction des neutrons
 
-Sélectionner **Neutrons** dans **Source d'onde** calcule une figure de diffraction des neutrons. Entrez l'énergie (meV) ou la longueur d'onde (Å ou nm, au choix ; Å par défaut). **Optique** ne peut être que **Faisceau parallèle**. Le calcul de l'intensité peut être **Erreur d'excitation** ou **Cinématique & err. exc.** (**Théorie dynamique** n'est pas disponible). L'intensité cinématique utilise la longueur de diffusion des neutrons au lieu du facteur de diffusion atomique.
+Pour simuler la diffraction des neutrons, sélectionnez **Neutrons** dans **Source d'onde**.
+Entrez l'énergie (meV) ou la longueur d'onde (Å ou nm, au choix ; Å par défaut). **Optique** ne peut être que **Faisceau parallèle**. Le calcul de l'intensité peut être **Erreur d'excitation** ou **Cinématique & err. exc.** (**Théorie dynamique** n'est pas disponible). L'intensité cinématique utilise la longueur de diffusion des neutrons au lieu du facteur de diffusion atomique.
 
 ---
 
@@ -135,7 +136,7 @@ Sélectionner **Neutrons** dans **Source d'onde** calcule une figure de diffract
 | Réflexions simultanées | Peu nombreuses | Nombreuses |
 | Facteur de diffusion | Facteur de diffusion atomique $f(s)$ | Facteur de diffusion électronique $f_e(s)$ |
 | Effets dynamiques | Généralement faibles | Importants |
-| Règles d'extinction | Strictement respectées | Peuvent être violées par la diffusion multiple |
+| Règles d'extinction | Respectées en théorie cinématique. En pratique, la diffraction multiple peut faire apparaître des réflexions interdites | Peuvent être violées par la diffusion multiple |
 
 ---
 

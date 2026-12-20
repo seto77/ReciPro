@@ -144,7 +144,7 @@ axis</value>
   <data name="buttonSearchPhoto1.ToolTip" xml:space="preserve">
     <value>Search the loaded crystal(s) for zone axes whose
 calculated diffraction pattern matches Pattern 1
-(the entered L1/L2/L3 and θ) within the
+(the entered l1/l2/l3 and θ) within the
 tolerances; matches are listed in a results window.</value>
   </data>
   <data name="&gt;&gt;buttonSearchPhoto1.Name" xml:space="preserve">
@@ -189,9 +189,9 @@ tolerances; matches are listed in a results window.</value>
   </data>
   <data name="numericBoxP1Theta.ToolTip" xml:space="preserve">
     <value>Angle θ (degrees) between the two reciprocal
-vectors L1 and L2 of Pattern 1. Editable in 'Two
-Sides and an Angle' mode; in 'Three sides' mode
-it is computed from L1/L2/L3 and shown read-only.</value>
+vectors l1 and l2 of Pattern 1. Editable in 'Two
+sides and an angle' mode; in 'Three sides' mode
+it is computed from l1/l2/l3 and shown read-only.</value>
   </data>
   <data name="&gt;&gt;numericBoxP1Theta.Name" xml:space="preserve">
     <value>numericBoxP1Theta</value>
@@ -224,8 +224,8 @@ it is computed from L1/L2/L3 and shown read-only.</value>
     <value>Two sides and an angle</value>
   </data>
   <data name="radioButtonPhoto1Mode2.ToolTip" xml:space="preserve">
-    <value>Define Pattern 1 by two side lengths L1, L2
-and the angle θ between them; L3 is then
+    <value>Define Pattern 1 by two side lengths l1, l2
+and the angle θ between them; l3 is then
 computed. (The other radio button instead
 defines the pattern by three sides.)</value>
   </data>
@@ -260,8 +260,8 @@ defines the pattern by three sides.)</value>
     <value>Three sides</value>
   </data>
   <data name="radioButtonPhoto1Mode1.ToolTip" xml:space="preserve">
-    <value>Define Pattern 1 by the three side lengths L1,
-L2 and L3; the angle θ is then computed from
+    <value>Define Pattern 1 by the three side lengths l1,
+l2 and l3; the angle θ is then computed from
 them. (The other radio button instead defines
 the pattern by two sides and the angle.)</value>
   </data>
@@ -302,9 +302,9 @@ the pattern by two sides and the angle.)</value>
     <value>7</value>
   </data>
   <data name="numericBoxPhoto1L1Err.ToolTip" xml:space="preserve">
-    <value>Search tolerance for L1 of Pattern 1, as a
+    <value>Search tolerance for l1 of Pattern 1, as a
 percentage of its length (0-50%, default 5). Zone
-axes whose L1 differs from the entered value by
+axes whose l1 differs from the entered value by
 up to this fraction are still accepted as matches.</value>
   </data>
   <data name="&gt;&gt;numericBoxPhoto1L1Err.Name" xml:space="preserve">
@@ -344,9 +344,9 @@ up to this fraction are still accepted as matches.</value>
     <value>8</value>
   </data>
   <data name="numericBoxPhoto1L2Err.ToolTip" xml:space="preserve">
-    <value>Search tolerance for L2 of Pattern 1, as a
+    <value>Search tolerance for l2 of Pattern 1, as a
 percentage of its length (0-50%, default 5). Zone
-axes whose L2 differs from the entered value by
+axes whose l2 differs from the entered value by
 up to this fraction are still accepted as matches.</value>
   </data>
   <data name="&gt;&gt;numericBoxPhoto1L2Err.Name" xml:space="preserve">
@@ -390,8 +390,8 @@ up to this fraction are still accepted as matches.</value>
   </data>
   <data name="numericBoxPhoto1ThetaErr.ToolTip" xml:space="preserve">
     <value>Search tolerance for the angle θ of Pattern 1, in
-degrees (0-30, default 3). Used only in 'Two Sides
-and an Angle' mode; zone axes whose angle differs by
+degrees (0-30, default 3). Used only in 'Two sides
+and an angle' mode; zone axes whose angle differs by
 up to this many degrees are still accepted as matches.</value>
   </data>
   <data name="&gt;&gt;numericBoxPhoto1ThetaErr.Name" xml:space="preserve">
@@ -422,7 +422,7 @@ up to this many degrees are still accepted as matches.</value>
     <value>%</value>
   </data>
   <data name="label4.ToolTip" xml:space="preserve">
-    <value>Search tolerance for L2 of Pattern 1, as a
+    <value>Search tolerance for l2 of Pattern 1, as a
 percentage of its length (0-50%, default 5).</value>
   </data>
   <data name="&gt;&gt;label4.Name" xml:space="preserve">
@@ -484,7 +484,7 @@ for θ of Pattern 1 (0-30, default 3).</value>
     <value>%</value>
   </data>
   <data name="label131.ToolTip" xml:space="preserve">
-    <value>Search tolerance for L1 of Pattern 1, as a
+    <value>Search tolerance for l1 of Pattern 1, as a
 percentage of its length (0-50%, default 5).</value>
   </data>
   <data name="&gt;&gt;label131.Name" xml:space="preserve">
@@ -524,10 +524,10 @@ percentage of its length (0-50%, default 5).</value>
     <value>10</value>
   </data>
   <data name="numericBoxPhoto1L3Err.ToolTip" xml:space="preserve">
-    <value>Search tolerance for L3 of Pattern 1, as a
+    <value>Search tolerance for l3 of Pattern 1, as a
 percentage of its length (0-50%, default 5).
 Used only in 'Three sides' mode; matches within
-this fraction of the entered L3 are accepted.</value>
+this fraction of the entered l3 are accepted.</value>
   </data>
   <data name="&gt;&gt;numericBoxPhoto1L3Err.Name" xml:space="preserve">
     <value>numericBoxPhoto1L3Err</value>
@@ -557,7 +557,7 @@ this fraction of the entered L3 are accepted.</value>
     <value>%</value>
   </data>
   <data name="labelPhoto1Mode2_6.ToolTip" xml:space="preserve">
-    <value>Search tolerance for L3 of Pattern 1,
+    <value>Search tolerance for l3 of Pattern 1,
 as a percentage of its length (0-50%,
 default 5; used in 'Three sides' mode).</value>
   </data>
@@ -592,7 +592,7 @@ default 5; used in 'Three sides' mode).</value>
     <value>l1</value>
   </data>
   <data name="label20.ToolTip" xml:space="preserve">
-    <value>L1: length (mm on the photo) of the first
+    <value>l1: length (mm on the photo) of the first
 reciprocal-lattice vector of Pattern 1.</value>
   </data>
   <data name="&gt;&gt;label20.Name" xml:space="preserve">
@@ -627,7 +627,7 @@ reciprocal-lattice vector of Pattern 1.</value>
   </data>
   <data name="labelPhoto1Mode1_1.ToolTip" xml:space="preserve">
     <value>Angle θ (degrees) between reciprocal
-vectors L1 and L2 of Pattern 1.</value>
+vectors l1 and l2 of Pattern 1.</value>
   </data>
   <data name="&gt;&gt;labelPhoto1Mode1_1.Name" xml:space="preserve">
     <value>labelPhoto1Mode1_1</value>
@@ -660,7 +660,7 @@ vectors L1 and L2 of Pattern 1.</value>
     <value>l2</value>
   </data>
   <data name="label12.ToolTip" xml:space="preserve">
-    <value>L2: length (mm on the photo) of the second
+    <value>l2: length (mm on the photo) of the second
 reciprocal-lattice vector of Pattern 1.</value>
   </data>
   <data name="&gt;&gt;label12.Name" xml:space="preserve">
@@ -729,7 +729,7 @@ used in 'Two sides and an angle' mode).</value>
     <value>±</value>
   </data>
   <data name="label71.ToolTip" xml:space="preserve">
-    <value>Plus/minus search tolerance applied to L3 of Pattern 1
+    <value>Plus/minus search tolerance applied to l3 of Pattern 1
 (percentage of its length; used in 'Three sides' mode).</value>
   </data>
   <data name="&gt;&gt;label71.Name" xml:space="preserve">
@@ -763,7 +763,7 @@ used in 'Two sides and an angle' mode).</value>
     <value>l3</value>
   </data>
   <data name="label11.ToolTip" xml:space="preserve">
-    <value>L3: length (mm on the photo) of the third
+    <value>l3: length (mm on the photo) of the third
 reciprocal-lattice vector of Pattern 1, used to
 define the spot triangle in 'Three sides' mode.</value>
   </data>
@@ -798,7 +798,7 @@ define the spot triangle in 'Three sides' mode.</value>
     <value>±</value>
   </data>
   <data name="label70.ToolTip" xml:space="preserve">
-    <value>Plus/minus search tolerance applied to L2
+    <value>Plus/minus search tolerance applied to l2
 of Pattern 1 (percentage of its length).</value>
   </data>
   <data name="&gt;&gt;label70.Name" xml:space="preserve">
@@ -832,7 +832,7 @@ of Pattern 1 (percentage of its length).</value>
     <value>±</value>
   </data>
   <data name="label69.ToolTip" xml:space="preserve">
-    <value>Plus/minus search tolerance applied to L1
+    <value>Plus/minus search tolerance applied to l1
 of Pattern 1 (percentage of its length).</value>
   </data>
   <data name="&gt;&gt;label69.Name" xml:space="preserve">
@@ -866,7 +866,7 @@ of Pattern 1 (percentage of its length).</value>
     <value>°</value>
   </data>
   <data name="labelPhoto1Mode1_3.ToolTip" xml:space="preserve">
-    <value>Degrees: unit of the angle θ between L1 and L2 of Pattern 1.</value>
+    <value>Degrees: unit of the angle θ between l1 and l2 of Pattern 1.</value>
   </data>
   <data name="&gt;&gt;labelPhoto1Mode1_3.Name" xml:space="preserve">
     <value>labelPhoto1Mode1_3</value>
@@ -1387,7 +1387,7 @@ axis</value>
   <data name="buttonSearchPhoto2.ToolTip" xml:space="preserve">
     <value>Search the loaded crystal(s) for zone axes whose
 calculated diffraction pattern matches Pattern 2
-(the entered L1/L2/L3 and θ) within the
+(the entered l1/l2/l3 and θ) within the
 tolerances; matches are listed in a results window.</value>
   </data>
   <data name="&gt;&gt;buttonSearchPhoto2.Name" xml:space="preserve">
@@ -1431,8 +1431,8 @@ tolerances; matches are listed in a results window.</value>
   </data>
   <data name="numericBoxP2Theta.ToolTip" xml:space="preserve">
     <value>Angle θ (degrees) between the two reciprocal
-vectors L1 and L2 of Pattern 2. Editable in 'Two
-Sides and an Angle' mode; computed from L1/L2/L3
+vectors l1 and l2 of Pattern 2. Editable in 'Two
+sides and an angle' mode; computed from l1/l2/l3
 and shown read-only in 'Three sides' mode.</value>
   </data>
   <data name="&gt;&gt;numericBoxP2Theta.Name" xml:space="preserve">
@@ -1466,8 +1466,8 @@ and shown read-only in 'Three sides' mode.</value>
     <value>Two sides and an angle</value>
   </data>
   <data name="radioButtonPhoto2Mode2.ToolTip" xml:space="preserve">
-    <value>Define Pattern 2 by two side lengths L1, L2 and
-the angle θ between them; L3 is then computed.
+    <value>Define Pattern 2 by two side lengths l1, l2 and
+the angle θ between them; l3 is then computed.
 (The other radio button instead uses three sides.)</value>
   </data>
   <data name="&gt;&gt;radioButtonPhoto2Mode2.Name" xml:space="preserve">
@@ -1501,8 +1501,8 @@ the angle θ between them; L3 is then computed.
     <value>Three sides</value>
   </data>
   <data name="radioButtonPhoto2Mode1.ToolTip" xml:space="preserve">
-    <value>Define Pattern 2 by the three side lengths L1, L2 and
-L3; the angle θ is then computed from them. (The other
+    <value>Define Pattern 2 by the three side lengths l1, l2 and
+l3; the angle θ is then computed from them. (The other
 radio button instead uses two sides and the angle.)</value>
   </data>
   <data name="&gt;&gt;radioButtonPhoto2Mode1.Name" xml:space="preserve">
@@ -1542,9 +1542,9 @@ radio button instead uses two sides and the angle.)</value>
     <value>7</value>
   </data>
   <data name="numericBoxPhoto2L1Err.ToolTip" xml:space="preserve">
-    <value>Search tolerance for L1 of Pattern 2, as a
+    <value>Search tolerance for l1 of Pattern 2, as a
 percentage of its length (0-50%, default
-5). Zone axes whose L1 differs by up to
+5). Zone axes whose l1 differs by up to
 this fraction are still accepted as matches.</value>
   </data>
   <data name="&gt;&gt;numericBoxPhoto2L1Err.Name" xml:space="preserve">
@@ -1584,9 +1584,9 @@ this fraction are still accepted as matches.</value>
     <value>8</value>
   </data>
   <data name="numericBoxPhoto2L2Err.ToolTip" xml:space="preserve">
-    <value>Search tolerance for L2 of Pattern 2, as a
+    <value>Search tolerance for l2 of Pattern 2, as a
 percentage of its length (0-50%, default
-5). Zone axes whose L2 differs by up to
+5). Zone axes whose l2 differs by up to
 this fraction are still accepted as matches.</value>
   </data>
   <data name="&gt;&gt;numericBoxPhoto2L2Err.Name" xml:space="preserve">
@@ -1662,7 +1662,7 @@ this many degrees are accepted as matches.</value>
     <value>%</value>
   </data>
   <data name="label22.ToolTip" xml:space="preserve">
-    <value>Percent: unit of the L1 search tolerance
+    <value>Percent: unit of the l1 search tolerance
 of Pattern 2 (0-50%, default 5).</value>
   </data>
   <data name="&gt;&gt;label22.Name" xml:space="preserve">
@@ -1724,7 +1724,7 @@ for θ of Pattern 2 (0-30, default 3).</value>
     <value>%</value>
   </data>
   <data name="label24.ToolTip" xml:space="preserve">
-    <value>Percent: unit of the L2 search tolerance
+    <value>Percent: unit of the l2 search tolerance
 of Pattern 2 (0-50%, default 5).</value>
   </data>
   <data name="&gt;&gt;label24.Name" xml:space="preserve">
@@ -1764,10 +1764,10 @@ of Pattern 2 (0-50%, default 5).</value>
     <value>10</value>
   </data>
   <data name="numericBoxPhoto2L3Err.ToolTip" xml:space="preserve">
-    <value>Search tolerance for L3 of Pattern 2, as a
+    <value>Search tolerance for l3 of Pattern 2, as a
 percentage of its length (0-50%, default 5).
 Used only in 'Three sides' mode; matches
-within this fraction of L3 are accepted.</value>
+within this fraction of l3 are accepted.</value>
   </data>
   <data name="&gt;&gt;numericBoxPhoto2L3Err.Name" xml:space="preserve">
     <value>numericBoxPhoto2L3Err</value>
@@ -1797,7 +1797,7 @@ within this fraction of L3 are accepted.</value>
     <value>%</value>
   </data>
   <data name="label26.ToolTip" xml:space="preserve">
-    <value>Percent: unit of the L3 search tolerance of Pattern
+    <value>Percent: unit of the l3 search tolerance of Pattern
 2 (0-50%, default 5; used in 'Three sides' mode).</value>
   </data>
   <data name="&gt;&gt;label26.Name" xml:space="preserve">
@@ -1831,7 +1831,7 @@ within this fraction of L3 are accepted.</value>
     <value>l1</value>
   </data>
   <data name="label27.ToolTip" xml:space="preserve">
-    <value>L1: length (mm on the photo) of the first
+    <value>l1: length (mm on the photo) of the first
 reciprocal-lattice vector of Pattern 2.</value>
   </data>
   <data name="&gt;&gt;label27.Name" xml:space="preserve">
@@ -1865,7 +1865,7 @@ reciprocal-lattice vector of Pattern 2.</value>
     <value>l2</value>
   </data>
   <data name="label28.ToolTip" xml:space="preserve">
-    <value>L2: length (mm on the photo) of the second
+    <value>l2: length (mm on the photo) of the second
 reciprocal-lattice vector of Pattern 2.</value>
   </data>
   <data name="&gt;&gt;label28.Name" xml:space="preserve">
@@ -1900,7 +1900,7 @@ reciprocal-lattice vector of Pattern 2.</value>
   </data>
   <data name="label29.ToolTip" xml:space="preserve">
     <value>Angle θ (degrees) between reciprocal
-vectors L1 and L2 of Pattern 2.</value>
+vectors l1 and l2 of Pattern 2.</value>
   </data>
   <data name="&gt;&gt;label29.Name" xml:space="preserve">
     <value>label29</value>
@@ -1933,7 +1933,7 @@ vectors L1 and L2 of Pattern 2.</value>
     <value>l3</value>
   </data>
   <data name="label30.ToolTip" xml:space="preserve">
-    <value>L3: length (mm on the photo) of the
+    <value>l3: length (mm on the photo) of the
 third reciprocal-lattice vector of
 Pattern 2, used in 'Three sides' mode.</value>
   </data>
@@ -1968,7 +1968,7 @@ Pattern 2, used in 'Three sides' mode.</value>
     <value>°</value>
   </data>
   <data name="label31.ToolTip" xml:space="preserve">
-    <value>Degrees: unit of the angle θ between L1 and L2 of Pattern 2.</value>
+    <value>Degrees: unit of the angle θ between l1 and l2 of Pattern 2.</value>
   </data>
   <data name="&gt;&gt;label31.Name" xml:space="preserve">
     <value>label31</value>
@@ -2036,7 +2036,7 @@ used in 'Two sides and an angle' mode).</value>
     <value>±</value>
   </data>
   <data name="label76.ToolTip" xml:space="preserve">
-    <value>Plus/minus search tolerance applied to L1
+    <value>Plus/minus search tolerance applied to l1
 of Pattern 2 (percentage of its length).</value>
   </data>
   <data name="&gt;&gt;label76.Name" xml:space="preserve">
@@ -2070,7 +2070,7 @@ of Pattern 2 (percentage of its length).</value>
     <value>±</value>
   </data>
   <data name="label77.ToolTip" xml:space="preserve">
-    <value>Plus/minus search tolerance applied to L2
+    <value>Plus/minus search tolerance applied to l2
 of Pattern 2 (percentage of its length).</value>
   </data>
   <data name="&gt;&gt;label77.Name" xml:space="preserve">
@@ -2104,7 +2104,7 @@ of Pattern 2 (percentage of its length).</value>
     <value>±</value>
   </data>
   <data name="label78.ToolTip" xml:space="preserve">
-    <value>Plus/minus search tolerance applied to L3 of Pattern 2
+    <value>Plus/minus search tolerance applied to l3 of Pattern 2
 (percentage of its length; used in 'Three sides' mode).</value>
   </data>
   <data name="&gt;&gt;label78.Name" xml:space="preserve">
@@ -2381,7 +2381,7 @@ may differ when matching candidates.</value>
   </data>
   <data name="numericBoxP3Theta.ToolTip" xml:space="preserve">
     <value>Angle theta (degrees) between the two diffraction
-vectors L1 and L2 of Photo 3. Read-only and
+vectors l1 and l2 of Photo 3. Read-only and
 computed from the three sides in 'Three sides'
 mode; editable in 'Two sides and an angle' mode.</value>
   </data>
@@ -2415,7 +2415,7 @@ axis</value>
   </data>
   <data name="buttonSearchPhoto3.ToolTip" xml:space="preserve">
     <value>Search for crystal zone axes that match Photo 3's
-diffraction pattern alone (vectors L1, L2 and the
+diffraction pattern alone (vectors l1, l2 and the
 angle/third side), using all loaded crystals.</value>
   </data>
   <data name="&gt;&gt;buttonSearchPhoto3.Name" xml:space="preserve">
@@ -2450,8 +2450,8 @@ angle/third side), using all loaded crystals.</value>
   </data>
   <data name="radioButtonPhoto3Mode2.ToolTip" xml:space="preserve">
     <value>Define Photo 3's pattern by two side lengths
-L1, L2 and the angle theta between them; the
-third side L3 is then computed automatically.</value>
+l1, l2 and the angle theta between them; the
+third side l3 is then computed automatically.</value>
   </data>
   <data name="&gt;&gt;radioButtonPhoto3Mode2.Name" xml:space="preserve">
     <value>radioButtonPhoto3Mode2</value>
@@ -2485,7 +2485,7 @@ third side L3 is then computed automatically.</value>
   </data>
   <data name="radioButtonPhoto3Mode1.ToolTip" xml:space="preserve">
     <value>Define Photo 3's pattern triangle by its
-three side lengths L1, L2, L3; the angle
+three side lengths l1, l2, l3; the angle
 theta is then computed automatically.</value>
   </data>
   <data name="&gt;&gt;radioButtonPhoto3Mode1.Name" xml:space="preserve">
@@ -2525,8 +2525,8 @@ theta is then computed automatically.</value>
     <value>7</value>
   </data>
   <data name="numericBoxPhoto3L1Err.ToolTip" xml:space="preserve">
-    <value>Search tolerance for Photo 3's vector L1 length, in
-percent (0-50). Candidates whose computed L1 differs
+    <value>Search tolerance for Photo 3's vector l1 length, in
+percent (0-50). Candidates whose computed l1 differs
 by up to this amount are accepted as matches.</value>
   </data>
   <data name="&gt;&gt;numericBoxPhoto3L1Err.Name" xml:space="preserve">
@@ -2566,8 +2566,8 @@ by up to this amount are accepted as matches.</value>
     <value>8</value>
   </data>
   <data name="numericBoxPhoto3L2Err.ToolTip" xml:space="preserve">
-    <value>Search tolerance for Photo 3's vector L2 length, in
-percent (0-50). Candidates whose computed L2 differs
+    <value>Search tolerance for Photo 3's vector l2 length, in
+percent (0-50). Candidates whose computed l2 differs
 by up to this amount are accepted as matches.</value>
   </data>
   <data name="&gt;&gt;numericBoxPhoto3L2Err.Name" xml:space="preserve">
@@ -2652,7 +2652,7 @@ only in 'Two sides and an angle' mode.</value>
     <value>10</value>
   </data>
   <data name="numericBoxPhoto3L3Err.ToolTip" xml:space="preserve">
-    <value>Search tolerance for Photo 3's third side L3 length,
+    <value>Search tolerance for Photo 3's third side l3 length,
 in percent (0-50). Used only in 'Three sides' mode.</value>
   </data>
   <data name="&gt;&gt;numericBoxPhoto3L3Err.Name" xml:space="preserve">
@@ -2686,7 +2686,7 @@ in percent (0-50). Used only in 'Three sides' mode.</value>
     <value>l1</value>
   </data>
   <data name="label47.ToolTip" xml:space="preserve">
-    <value>Measured length L1 of Photo 3's first diffraction
+    <value>Measured length l1 of Photo 3's first diffraction
 vector, in mm on the recording medium.</value>
   </data>
   <data name="&gt;&gt;label47.Name" xml:space="preserve">
@@ -2720,7 +2720,7 @@ vector, in mm on the recording medium.</value>
     <value>l2</value>
   </data>
   <data name="label52.ToolTip" xml:space="preserve">
-    <value>Measured length L2 of Photo 3's second
+    <value>Measured length l2 of Photo 3's second
 diffraction vector, in mm on the recording medium.</value>
   </data>
   <data name="&gt;&gt;label52.Name" xml:space="preserve">
@@ -2754,7 +2754,7 @@ diffraction vector, in mm on the recording medium.</value>
     <value>θ</value>
   </data>
   <data name="label55.ToolTip" xml:space="preserve">
-    <value>Angle theta (degrees) between Photo 3's vectors L1 and L2.</value>
+    <value>Angle theta (degrees) between Photo 3's vectors l1 and l2.</value>
   </data>
   <data name="&gt;&gt;label55.Name" xml:space="preserve">
     <value>label55</value>
@@ -2787,7 +2787,7 @@ diffraction vector, in mm on the recording medium.</value>
     <value>l3</value>
   </data>
   <data name="label56.ToolTip" xml:space="preserve">
-    <value>Length L3 of Photo 3's third triangle
+    <value>Length l3 of Photo 3's third triangle
 side, in mm (used in 'Three sides' mode).</value>
   </data>
   <data name="&gt;&gt;label56.Name" xml:space="preserve">
@@ -3135,7 +3135,7 @@ relative holder tilts (requires Photo 2).</value>
     <value>MiddleCenter</value>
   </data>
   <data name="checkBoxEquivalentPhoto1L1Photo2L1.ToolTip" xml:space="preserve">
-    <value>Lock the L1 length of Photo 2 to that of Photo 1. Identical
+    <value>Lock the l1 length of Photo 2 to that of Photo 1. Identical
 reflection indices are not required by the search.</value>
   </data>
   <data name="&gt;&gt;checkBoxEquivalentPhoto1L1Photo2L1.Name" xml:space="preserve">
@@ -3169,7 +3169,7 @@ reflection indices are not required by the search.</value>
     <value>66</value>
   </data>
   <data name="checkBoxEquivalentPhoto2L1Photo3L1.ToolTip" xml:space="preserve">
-    <value>Lock the L1 length of Photo 3 to that of Photo 2. Identical
+    <value>Lock the l1 length of Photo 3 to that of Photo 2. Identical
 reflection indices are not required by the search.</value>
   </data>
   <data name="&gt;&gt;checkBoxEquivalentPhoto2L1Photo3L1.Name" xml:space="preserve">
@@ -3203,7 +3203,7 @@ reflection indices are not required by the search.</value>
     <value>66</value>
   </data>
   <data name="checkBoxEquivalentPhoto2L2Photo3L2.ToolTip" xml:space="preserve">
-    <value>Lock the L2 length of Photo 3 to that of Photo 2. Identical
+    <value>Lock the l2 length of Photo 3 to that of Photo 2. Identical
 reflection indices are not required by the search.</value>
   </data>
   <data name="&gt;&gt;checkBoxEquivalentPhoto2L2Photo3L2.Name" xml:space="preserve">
@@ -3276,7 +3276,7 @@ between them; opens the candidate results window.</value>
     <value>66</value>
   </data>
   <data name="checkBoxEquivalentPhoto1L2Photo2L2.ToolTip" xml:space="preserve">
-    <value>Lock the L2 length of Photo 2 to that of Photo 1. Identical
+    <value>Lock the l2 length of Photo 2 to that of Photo 1. Identical
 reflection indices are not required by the search.</value>
   </data>
   <data name="&gt;&gt;checkBoxEquivalentPhoto1L2Photo2L2.Name" xml:space="preserve">

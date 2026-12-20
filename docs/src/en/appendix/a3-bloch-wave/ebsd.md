@@ -93,7 +93,7 @@ By reciprocity, the master pattern for a direction $\widehat{\mathbf s}$ is solv
 
 $$t=\frac{z}{\mu}$$
 
-from the surface along the exit direction. ReciPro fits the depth distribution of each exit-direction bin and energy with an exponential $\propto e^{-z/\lambda_z(E)}$, converts it at each detector pixel with that pixel's $\mu$ to $\lambda_t=\lambda_z/\mu$, and integrates the resulting distribution, normalized within the depth array, over each thickness interval of the master pattern. In the sum above, $W_j$ combines the weight of this path-length interval with the energy and exit-direction distribution. The weight at each pixel depends on its $\mu$ as well as on $\widehat{\mathbf s}$. For grazing exit (small $\mu$), a source at the same depth travels a longer path, so the weight shifts toward thicker slices.
+from the surface along the exit direction. ReciPro fits the depth distribution of each exit-direction bin and energy with an exponential $\propto e^{-z/\lambda_z(E)}$, converts it at each detector pixel with that pixel's $\mu$ to $\lambda_t=\lambda_z/\mu$, and integrates the resulting distribution, normalized within the depth array, over each thickness interval of the master pattern. In the sum above, $W_j$ combines the weight of this path-length interval with the energy and exit-direction distribution. The weight at each pixel depends on its $\mu$ as well as on $\widehat{\mathbf s}$. For grazing exit (small $\mu$), an electron emitted at the same depth travels a longer path, so the weight shifts toward thicker slices.
 
 The automatic depth array ends at the 99.9th percentile of the path length $z/\mu$ of the electrons that reach the detector, rounded up to two significant digits, and has 40 points spaced more finely near the surface.
 

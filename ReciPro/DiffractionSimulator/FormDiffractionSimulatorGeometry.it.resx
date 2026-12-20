@@ -78,11 +78,11 @@ tra scala logaritmica e lineare.</value>
 tra scala logaritmica e lineare.</value>
   </data>
   <data name="comboBoxScale2.ToolTip" xml:space="preserve">
-    <value>Seleziona la scala di colori (Gray, Cold-Warm, Spectrum
+    <value>Seleziona la scala di colori (Gray, Cold-warm, Spectrum
 o Fire) usata per rendere l'immagine sovrapposta.</value>
   </data>
   <data name="label22.ToolTip" xml:space="preserve">
-    <value>Seleziona la scala di colori (Gray, Cold-Warm, Spectrum
+    <value>Seleziona la scala di colori (Gray, Cold-warm, Spectrum
 o Fire) usata per rendere l'immagine sovrapposta.</value>
   </data>
   <data name="trackBarPictureOpacity1.ToolTip" xml:space="preserve">

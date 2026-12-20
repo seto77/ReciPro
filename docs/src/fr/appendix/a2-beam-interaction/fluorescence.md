@@ -17,7 +17,7 @@ et elle est donc caractéristique de l'élément :
 - **Raies K** — lacune dans la couche $K$ comblée depuis $L$ ($K\alpha$) ou $M$ ($K\beta$).
 - **Raies L** — lacune dans la couche $L$ comblée depuis $M$/$N$ ($L\alpha$, $L\beta$, …).
 
-Le spectre est constitué de quelques raies discrètes (K$\alpha_1$, K$\alpha_2$, K$\beta_1$, L$\alpha_1$, …) plutôt que d'un continuum, parce que les énergies des couches sont elles-mêmes quantifiées ; les règles de sélection dipolaires électriques décident ensuite lesquelles de ces transitions sont intenses (des raies interdites, multipolaires et satellites plus faibles existent néanmoins). Leurs énergies suivent la **loi de Moseley** ; dans l'approximation hydrogénoïde écrantée,
+Le spectre est constitué de quelques raies discrètes (K$\alpha_1$, K$\alpha_2$, K$\beta_1$, L$\alpha_1$, …) plutôt que d'un continuum, parce que les énergies des couches sont elles-mêmes quantifiées ; les règles de sélection déterminent quelles transitions sont permises dans l'approximation dipolaire électrique (des raies interdites, multipolaires et satellites plus faibles existent néanmoins). Leurs énergies suivent la **loi de Moseley** ; dans l'approximation hydrogénoïde écrantée,
 
 $$E_{n_2\to n_1} \approx R_\infty hc\,(Z-\sigma)^2\left(\frac{1}{n_1^2} - \frac{1}{n_2^2}\right), \qquad \text{so}\qquad \sqrt{E} \propto (Z-\sigma),$$
 
@@ -67,7 +67,7 @@ L'aperçu sert donc à l'identification des raies et au raisonnement sur les pos
 
 ## De l'aperçu à la quantification
 
-Une analyse EDX/XRF réelle convertit les intensités des raies en concentrations au moyen d'une **correction de matrice (ZAF)** — pour le numéro atomique ($Z$), l'absorption ($A$) des photons émis sur leur chemin de sortie de l'échantillon, et la **fluorescence** secondaire ($F$) excitée par d'autres raies — combinée à la section efficace d'excitation et à la réponse du détecteur évoquées ci-dessus. Sous sa forme complète, l'intensité mesurée de la raie $\ell$ de l'élément $i$ est
+L'analyse quantitative en EDX et en fluorescence X (XRF) requiert les sections efficaces d'excitation, la réponse du détecteur et des corrections de matrice. En EDX sous excitation électronique, la **correction ZAF** tient compte des effets du numéro atomique ($Z$), de l'absorption ($A$) et de la **fluorescence** secondaire ($F$). En XRF, les corrections de matrice tiennent compte de l'absorption des rayons X incidents et émis et du renforcement dû à la fluorescence secondaire. Les principaux facteurs qui déterminent l'intensité mesurée de la raie $\ell$ de l'élément $i$ interviennent comme suit.
 
 $$I_\ell \;\propto\; C_i\,\Phi_0\,\sigma_{\text{ion},X,i}(E_0)\,\omega_{X,i}\,p_{\ell\mid X}\,\epsilon(E_\ell)\,A_\text{matrix}(E_0,E_\ell),$$
 

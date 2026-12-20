@@ -17,12 +17,12 @@ ReciPro에는 스크립트를 통해 결정 연산, 회절 시뮬레이션, 이�
 | 단축키 | 동작 |
 |----------|--------|
 | <kbd>F1</kbd> | 온라인 매뉴얼의 이 페이지를 엽니다 |
-| <kbd>CTRL</kbd>+<kbd>S</kbd> | 편집기 텍스트를 선택된 매크로 목록 항목에 다시 저장합니다 |
+| <kbd>CTRL</kbd>+<kbd>S</kbd> | 이름 입력란의 내용이 선택한 매크로 이름과 일치하면 편집기 내용을 해당 항목에 저장합니다 |
 | <kbd>F10</kbd> | 한 단계 진행합니다 (단계별 실행 중) |
 | 함수 도움말 목록의 한 행을 더블 클릭 | 해당 함수의 시그니처를 캐럿 위치에 삽입합니다 |
 | `.mcr` 파일을 창에 끌어다 놓기 | 편집기로 불러오고 매크로 목록에 추가합니다 (파일 이름이 매크로 이름이 됩니다) |
 
-**Run**, **Step**, **Stop**은 버튼입니다 (단축키 없음).
+**Run macro**, **Step by step**, **Stop**은 단축키가 없는 버튼입니다. **Step by step**으로 실행을 시작한 뒤 **Next step (F10)** 버튼이나 <kbd>F10</kbd> 키로 한 단계씩 진행합니다.
 
 → 모든 창을 한눈에 보려면 **[21. 키보드 및 마우스 단축키](../21-shortcuts.md)**를 참조하세요.
 
@@ -44,7 +44,7 @@ ReciPro에는 스크립트를 통해 결정 연산, 회절 시뮬레이션, 이�
 
 | 영역 | 용도 |
 |------|---------|
-| **매크로 목록** (왼쪽) | 저장된 매크로. `Add`는 새 매크로를 추가하고, `Replace`는 선택된 매크로를 덮어쓰며, `Delete`는 제거합니다. Up/Down으로 순서를 변경합니다. |
+| **매크로 목록** (왼쪽) | 저장된 매크로. `Add`는 새 매크로를 추가하고, `Replace`는 선택된 매크로를 덮어쓰며, `Delete`는 제거합니다. ↑, ↓ 버튼으로 순서를 변경합니다. |
 | **이름 필드** (위쪽) | 편집 중인 매크로의 식별자. |
 | **File 메뉴** | **Load file**은 `.mcr` 파일(UTF-8)을 읽어 목록에 추가하고, **Save file**은 편집기 텍스트를 `.mcr` 파일로 저장합니다. |
 | **코드 영역** (오른쪽) | 줄 번호 여백, 자동 들여쓰기, 구문 도움말 팝업을 갖춘 Python 코드 편집기. |
@@ -74,12 +74,12 @@ ReciPro에는 스크립트를 통해 결정 연산, 회절 시뮬레이션, 이�
 
 | 단축키 | 동작 |
 |----------|--------|
-| <kbd>CTRL</kbd>+<kbd>S</kbd> | 현재 코드를 선택된 매크로 항목에 저장합니다 (제자리) |
+| <kbd>CTRL</kbd>+<kbd>S</kbd> | 이름 입력란의 내용이 선택한 매크로 이름과 일치하면 현재 코드로 해당 항목을 덮어씁니다 |
 | <kbd>F10</kbd> | 다음 줄로 단계 진행합니다 (Step 실행 중) |
 | <kbd>ENTER</kbd> | 자동 들여쓰기와 함께 새 줄을 삽입합니다 |
 | <kbd>TAB</kbd> / <kbd>SHIFT</kbd>+<kbd>TAB</kbd> | 들여쓰기 / 내어쓰기 |
 | <kbd>BACKSPACE</kbd> | 선행 공백 내부에 있으면 한 들여쓰기 수준을 삭제합니다 |
-| <kbd>CTRL</kbd>+<kbd>↑</kbd> / <kbd>CTRL</kbd>+<kbd>↓</kbd> | 해당 없음 — 매크로 순서를 변경하려면 Up/Down 버튼을 사용하세요 |
+| <kbd>CTRL</kbd>+<kbd>↑</kbd> / <kbd>CTRL</kbd>+<kbd>↓</kbd> | 해당 없음 — 매크로 순서를 변경하려면 ↑, ↓ 버튼을 사용하세요 |
 
 ---
 
@@ -107,15 +107,18 @@ ReciPro에는 스크립트를 통해 결정 연산, 회절 시뮬레이션, 이�
 - 제어 흐름: `if`/`elif`/`else`, `for`, `while`, `def`, `class`, `return`, `try`/`except`/`finally`, `pass`, `break`, `continue`, `lambda`
 - 리터럴: `True`, `False`, `None`
 - 내장 함수: `len`, `range`, `abs`, `min`, `max`, `sum`, `sorted`, `enumerate`, `zip`, `int`, `float`, `str`, `list`, `dict`, `tuple`, `type`, `isinstance`
-- 순수 Python인 표준 라이브러리 모듈: `random`, `datetime`, `time`, `re`, `json`, `itertools`, `functools`, `collections`
+- `math`는 이미 불러온 상태입니다. 다른 표준 라이브러리 모듈의 사용 가능 여부는 실행 환경에 따라 다릅니다.
 
 이러한 기본 요소들은 자동 완성 팝업에 미리 등록되어 있으므로 처음 몇 글자를 입력하여 찾을 수 있습니다.
 
+### 출력과 파일
+
+- **`print()`** — 매크로 편집기에는 출력이 표시되지 않습니다. 값은 **Step by step**으로 실행하면서 디버그 패널에서 확인하세요. 외부에서 실행하면 명령줄 옵션 `/o`, [명명된 파이프](3-external-control.md) 또는 [AI 어시스턴트](4-ai-mcp.md#own-macros)를 통해 출력을 받을 수 있습니다.
+- **파일** — 결정과 텍스트를 읽고 쓸 때는 `ReciPro.File.*`를 사용하세요. Python의 `open()`을 사용한다면 파일이 닫히도록 `with open(...)` 블록을 쓰세요.
+
 ### 사용 불가
 
-- **`print()`** : 콘솔 창이 없어 출력이 아무 데도 가지 않습니다. 값을 확인하려면 **Step by step**을 사용하고 디버그 패널을 보세요. (예외: 매크로를 외부에서 — 명령줄 `/o` 또는 [명명된 파이프](3-external-control.md)로 — 실행한 경우에는 `print()` 출력이 캡처되어 반환*됩니다*.)
-- **`input()`** : stdin이 없습니다.
-- **파일 I/O** (`open`, `with open`) : 매크로용으로 의도되지 않았습니다. 대신 `ReciPro.File.*` 헬퍼를 사용하세요.
+- **`input()`** — 표준 입력이 없습니다.
 - **C 확장 패키지**: `numpy`, `scipy`, `pandas`, `matplotlib` — IronPython과 호환되지 않습니다.
 
 ---
@@ -164,4 +167,4 @@ NameError: name 'abc' is not defined
 - [20.1. 내장 함수](1-built-in-functions.md)
 - [20.2. 예제](2-examples.md)
 - [20.3. 외부 제어 (명령줄 및 명명된 파이프)](3-external-control.md)
-- [20.4. AI 어시스턴트에서 계산 (MCP)](4-ai-mcp.md)
+- [20.4. AI 어시스턴트로 ReciPro 사용하기 (MCP)](4-ai-mcp.md)

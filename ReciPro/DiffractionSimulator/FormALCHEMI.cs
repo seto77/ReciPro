@@ -96,7 +96,7 @@ public partial class FormALCHEMI : FormBase
                 ru: "Среднее по скану (ICP)", zhHans: "扫描平均 (ICP)", zhHant: "掃描平均 (ICP)", ko: "스캔 평균 (ICP)"),
             Localization.Loc(en: "Maximum = 1", ja: "最大値 = 1", de: "Maximum = 1", fr: "Maximum = 1", es: "Máximo = 1",
                 pt: "Máximo = 1", it: "Massimo = 1", ru: "Максимум = 1", zhHans: "最大值 = 1", zhHant: "最大值 = 1", ko: "최댓값 = 1"),
-            Localization.Loc(en: "Raw (per electron)", ja: "生値 (電子 1 個あたり)", de: "Roh (pro Elektron)",
+            Localization.Loc(en: "Raw (per electron)", ja: "規格化なし (1 電子あたり)", de: "Roh (pro Elektron)",
                 fr: "Brut (par électron)", es: "Bruto (por electrón)", pt: "Bruto (por elétron)", it: "Grezzo (per elettrone)",
                 ru: "Сырое (на электрон)", zhHans: "原始值 (每电子)", zhHant: "原始值 (每電子)", ko: "원시값 (전자당)")]);
         comboBoxNormalization.SelectedIndex = 0;
@@ -194,7 +194,7 @@ public partial class FormALCHEMI : FormBase
         groupBoxChannels.Text = Localization.Loc(en: "Ionization channels", ja: "イオン化チャネル", de: "Ionisationskanäle",
             fr: "Canaux d'ionisation", es: "Canales de ionización", pt: "Canais de ionização", it: "Canali di ionizzazione",
             ru: "Каналы ионизации", zhHans: "电离通道", zhHant: "游離通道", ko: "이온화 채널");
-        groupBoxSites.Text = Localization.Loc(en: "Site hypotheses", ja: "サイト仮説", de: "Platzhypothesen", fr: "Hypothèses de site",
+        groupBoxSites.Text = Localization.Loc(en: "Site hypotheses", ja: "占有サイトの候補", de: "Platzhypothesen", fr: "Hypothèses de site",
             es: "Hipótesis de sitio", pt: "Hipóteses de sítio", it: "Ipotesi di sito", ru: "Гипотезы о позициях",
             zhHans: "位点假设", zhHant: "位點假設", ko: "자리 가설");
         buttonSimulate.Text = Localization.Loc(en: "Simulate", ja: "計算", de: "Simulieren", fr: "Simuler", es: "Simular",

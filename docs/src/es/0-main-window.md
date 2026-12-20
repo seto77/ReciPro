@@ -16,7 +16,7 @@ Al iniciar ReciPro, aparece la ventana principal. Desde esta ventana selecciona 
 
 ## Atajos de teclado y ratón {#keyboard-mouse-shortcuts}
 
-La ventana principal instala varios atajos **de ámbito global de la aplicación**. Siguen funcionando mientras las ventanas Visor de estructura, Estereograma, Simulador de difracción y Spot ID v1 tienen el foco.
+Los atajos para girar el cristal funcionan en la ventana principal, el Visor de estructura, el Estereograma, el Simulador de difracción y Spot ID v1. El atajo para capturar la interfaz funciona en cualquier ventana.
 
 | Atajo | Acción |
 |----------|--------|
@@ -69,11 +69,12 @@ Si utiliza ReciPro por primera vez, siga estos pasos:
 | Elemento del menú | Descripción |
 |-----------|-------------|
 | Mostrar descripciones emergentes | Mostrar u ocultar las descripciones emergentes en todas las ventanas — las de los controles, de los elementos de la barra de herramientas y de los menús, de las celdas de las tablas y de las pestañas; el ajuste se conserva para el próximo inicio <!-- 261106Cl 作者の決定 C9 --> <!-- 261106Cl 作者の決定 A20 --> |
-| Modo oscuro | Alternar entre el tema de color claro y oscuro |
-| Usar índices de Miller-Bravais (hkil) | Usar la notación de 4 índices para los sistemas trigonal/hexagonal en toda la aplicación |
+| Modo oscuro | Alternar entre el tema claro y el oscuro. Guarde su trabajo antes de confirmar el reinicio necesario para aplicar el cambio |
+| Usar índices de Miller-Bravais (hkil) | Usar en toda la aplicación la notación de 4 índices para los cristales hexagonales y los trigonales descritos en ejes hexagonales |
 | Usar factores de dispersión iónicos | Usar factores de dispersión de electrones iónicos (Peng) para los iones asignados a los átomos en los cálculos dinámicos de electrones (ondas de Bloch), incluidos los perfiles de Kikuchi; el término monopolar de $g \neq 0$ se añade solo a los coeficientes elásticos $U_g$ (la absorción TDS y la fuente TDS de Kikuchi usan la parte iónica finita). Si no está marcada, se usan factores de átomos neutros. Si la celda elemental no es eléctricamente neutra ($\Sigma q \neq 0$), se omite el término monopolar y solo se usa la parte finita (ion apantallado); al activar la opción se muestra un aviso |
-| Usar el tensor de desplazamiento completo en la absorción (SAED, HRTEM, PED, CBED, STEM) | Para los átomos con parámetros de desplazamiento anisótropos, la absorción por dispersión difusa térmica en las simulaciones de haz paralelo (SAED), HRTEM, precesión (PED), CBED (incluidos LACBED y el refinamiento dinámico de Spot ID) y STEM (propagación de la sonda) se calcula con el tensor de desplazamiento completo (activado por defecto). Si no está marcada, se usa el método de absorción de v.4.954 y anteriores (CBED y STEM: v.4.955 y anteriores) (el valor B en la dirección de cada reflexión); la matriz de absorción puede tener entonces valores propios negativos no físicos. En STEM solo cambia la propagación de la sonda: el núcleo del detector de la señal TDS anular y el núcleo de ionización de EDX no cambian, pero ambas imágenes reflejan la propagación modificada. Las simulaciones EBSD y los cristales con parámetros solo isótropos no cambian. Vuelva a calcular las imágenes HRTEM, CBED, STEM y de potencial después de cambiar. Véase [Cálculo dinámico](appendix/a3-bloch-wave/calculation.md) |
+| Usar el tensor de desplazamiento completo en la absorción (SAED, HRTEM, PED, CBED, STEM) | Para los átomos con parámetros de desplazamiento anisótropos, la absorción por dispersión térmica difusa en las simulaciones de haz paralelo (SAED), HRTEM, precesión (PED), CBED (incluidos LACBED y el refinamiento dinámico de Spot ID) y STEM (propagación de la sonda) se calcula con el tensor de desplazamiento completo (activado por defecto). Si no está marcada, se usa el método de absorción de v.4.954 y anteriores (CBED y STEM: v.4.955 y anteriores) (el valor B en la dirección de cada reflexión); la matriz de absorción puede tener entonces valores propios negativos no físicos. En STEM solo cambia la propagación de la sonda: el núcleo del detector de la señal TDS anular y el núcleo de ionización de EDX no cambian, pero ambas imágenes reflejan la propagación modificada. Las simulaciones EBSD y los cristales con parámetros solo isótropos no cambian. Vuelva a calcular las imágenes HRTEM, CBED, STEM y de potencial después de cambiar. Véase [Cálculo dinámico](appendix/a3-bloch-wave/calculation.md) |
 | Aceptar comandos de macro externos (canalización con nombre) | Escuchar en la canalización con nombre `ReciPro.Macro.v1` y ejecutar macros enviadas por programas externos — véase [Control externo](20-macro/3-external-control.md) |
+| Integración con IA (MCP)… | Configurar la [integración con asistentes de IA](20-macro/4-ai-mcp.md) |
 | Restablecer configuración del registro al salir (efectivo tras reiniciar) | Restablecer los ajustes en el próximo reinicio (las macros registradas se conservan) |
 | Desactivar biblioteca Crystallography.Native (requiere reinicio) | Recurrir al código administrado si la biblioteca nativa (C++) no se puede cargar |
 | Desactivar todo el renderizado OpenGL (requiere reinicio) | Para GPU antiguas / escritorio remoto |
@@ -117,7 +118,7 @@ El estado de rotación del cristal es compartido por el simulador de difracción
 Muestra la orientación del cristal. Arrastre para rotar. Ejes: rojo = *a*, verde = *b*, azul = *c*.
 
 ### Restablecer rotación
-Restablece al estado inicial: eje *c* perpendicular a la pantalla, eje *b* hacia arriba.
+Restablece la orientación inicial. El eje *c* queda perpendicular a la pantalla y la proyección del eje *b* sobre la pantalla apunta hacia arriba.
 
 ### Eje de zona
 Muestra el eje de zona [*uvw*] más cercano a la normal de la pantalla. Los candidatos son los índices irreducibles (mcd = 1) con $|u|+|v|+|w| \le$ el límite del cuadro max-UVW (1–100, por defecto 30); haga doble clic en la etiqueta del índice para mostrar u ocultar ese cuadro.
@@ -200,7 +201,7 @@ Parámetros de red, simetría y magnitudes derivadas de ellos.
 | Simetría | Elija el **Sistema cristalino**, el **Grupo puntual** y el **Grupo espacial**. Escriba en el cuadro **Buscar** para listar los candidatos coincidentes (distingue mayúsculas y minúsculas). |
 | Volumen de celda / Masa de celda | Volumen y masa de la celda elemental. El volumen se muestra en Å³ / nm³ según la selección de **Unidad**; la masa, en 10⁻²⁴ g. |
 | Volumen molar / Masa molar / Densidad | Volumen molar (cm³/mol, por unidad fórmula), masa molar (g/mol) y densidad (g/cm³). Se muestran **solo cuando se han introducido átomos**. |
-| Z medio (número) / Z medio (masa) / A medio | Número atómico medio ponderado por número y por masa, y peso atómico medio por átomo (g/mol). Se tienen en cuenta las ocupaciones. |
+| Z medio (número) / Z medio (masa) / A medio | Número atómico medio ponderado por número de átomos y por masa, y masa molar media por mol de átomos (g/mol). Se tienen en cuenta las ocupaciones. |
 | Mostrar errores | Muestra los campos de error (±) de las constantes de celda. |
 | Change axes/origin setting | Igual que el elemento **Cambiar la configuración de ejes/origen** del menú contextual: convierte a otra configuración de ejes/origen del mismo grupo espacial. |
 | Densidad atómica / Densidad electrónica | Número de átomos y de electrones por volumen de celda, mostrados en Å⁻³ / nm⁻³ según la selección de **Unidad**. |
@@ -220,7 +221,7 @@ Establezca la especie, posición, factor de temperatura y factor de dispersión 
 
 Haga clic con el botón derecho en una fila de átomo y elija **Mostrar posiciones atómicas equivalentes** para abrir una pequeña ventana que enumera todas las posiciones generadas por las operaciones de simetría del grupo espacial; su botón **Copiar** copia la lista como texto separado por tabulaciones (p. ej. para pegarla en una hoja de cálculo).
 
-**Desplazamiento de origen**: desplaza el origen de todas las coordenadas atómicas. Elija el signo con **+** / **−** y pulse uno de los vectores predefinidos — (⅛ ⅛ ⅛), (¼ ¼ ¼), (0 ¼ ⅛), (¼ 0 ¼), (0 ¼ ¼), (¼ ¼ 0), (¼ −¼ 0), (¼ −¼ ¼), (0 ¼ −⅛) — o use **Apply custom shift** para una cantidad arbitraria.
+**Desplazamiento de origen** suma el desplazamiento indicado a las coordenadas fraccionarias de todos los átomos. Elija el signo con **+** / **−** y pulse uno de los vectores predefinidos — (⅛ ⅛ ⅛), (¼ ¼ ¼), (0 ¼ ⅛), (¼ 0 ¼), (0 ¼ ¼), (¼ ¼ 0), (¼ −¼ 0), (¼ −¼ ¼), (0 ¼ −⅛) — o use **Aplicar desplazamiento personalizado** para especificar otro desplazamiento.
 
 **Desplazamiento (B)** (factor de Debye–Waller / de temperatura):
 
@@ -280,7 +281,7 @@ La tira vertical de botones de la derecha inicia las ventanas de análisis y sim
 
 | Botón | Descripción | Detalles |
 |--------|-------------|---------|
-| Base de datos de cristales | Buscar e importar cristales desde las bases de datos integradas / en línea | [1. Base de datos de cristales](1-crystal-database.md) |
+| Base de datos de cristales | Buscar e importar cristales de la base de datos AMCSD incluida en ReciPro y de la copia de la COD descargada en el equipo | [1. Base de datos de cristales](1-crystal-database.md) |
 | Información de simetría | Información del grupo espacial y diagramas de simetría de las *International Tables* Vol. A | [2. Información de simetría](2-symmetry-information.md) |
 | Interacción del haz | Interacción haz-cristal: reflexiones, atenuación, factores de dispersión, fluorescencia | [3. Interacción del haz](3-beam-interaction.md) |
 | Geometría de rotación | Matriz de rotación 3D / ángulos del goniómetro | [4. Geometría de rotación](4-rotation-geometry.md) |

@@ -91,7 +91,7 @@ axes</value>
     <value>Coefficient de rétrodiffusion électronique, η</value>
   </data>
   <data name="label6.Text" xml:space="preserve">
-    <value>Section efficace de diffusion (σ_E)</value>
+    <value>Section efficace élastique (σ_E)</value>
   </data>
   <data name="buttonSimulate.Text" xml:space="preserve">
     <value>Simuler les trajectoires</value>
@@ -154,9 +154,9 @@ qui est l'axe de rotation (inclinaison) de l'échantillon.</value>
 c'est-à-dire dans la direction du faisceau incident.</value>
   </data>
   <data name="checkBoxDrawAbsorved.ToolTip" xml:space="preserve">
-    <value>Dessine aussi les trajectoires des électrons absorbés
-dans l'échantillon (ceux qui n'ont pas été rétrodiffusés),
-pas seulement les rétrodiffusés, dans la vue 3D.</value>
+    <value>Trace aussi, dans la vue 3D, les trajectoires des électrons dont l'énergie
+est tombée à 2 keV ou moins avant de quitter l'échantillon.
+Si la case est décochée, seuls les électrons rétrodiffusés sont tracés.</value>
   </data>
   <data name="checkBoxDrawAxes.ToolTip" xml:space="preserve">
     <value>Affiche les axes de coordonnées X (rouge), Y (vert) et Z = direction du

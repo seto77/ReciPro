@@ -566,11 +566,11 @@ cuadrícula cuadrada de Lambert del patrón maestro
   </data>
   <data name="comboBoxScale.ToolTip" xml:space="preserve">
     <value>Elija la escala de color que asigna la intensidad al
-color (Gray, Cold-Warm, Spectrum o Fire).</value>
+color (Gray, Cold-warm, Spectrum o Fire).</value>
   </data>
   <data name="indexControl.ToolTip" xml:space="preserve">
     <value>Introduzca los índices del eje de zona [u v w] usados por el
-botón 'View along' para orientar el patrón maestro 3D.</value>
+botón 'Ver según' para orientar el patrón maestro 3D.</value>
   </data>
   <data name="numericBoxDepth.ToolTip" xml:space="preserve">
     <value>Muestra la profundidad (nm) de la sección del
@@ -690,12 +690,12 @@ corresponde a la normal a la superficie de la muestra.</value>
 (negativa) para la imagen mostrada.</value>
   </data>
   <data name="labelColor.ToolTip" xml:space="preserve">
-    <value>Selecciona la escala de color (Gray, Cold-Warm,
+    <value>Selecciona la escala de color (Gray, Cold-warm,
 Spectrum, Fire) usada para asignar la intensidad al color.</value>
   </data>
   <data name="labelMasterPatternGrid.ToolTip" xml:space="preserve">
     <value>Resolución (píxeles por lado) de la cuadrícula
-cuadrada de Lambert del patrón maestro (64–2048).</value>
+cuadrada de Lambert del patrón maestro (64–8192).</value>
   </data>
   <data name="colorControlExcessLine.FooterText" xml:space="preserve">
     <value>Color</value>
@@ -756,11 +756,11 @@ mantiene fija y el resultado se escribe en los
 campos X/Y/Z del centro del detector.</value>
   </data>
   <data name="buttonFindOrientation.ToolTip" xml:space="preserve">
-    <value>Busca las orientaciones que mejor explican
-el patrón experimental cargado, con el motor
-seleccionado arriba. Se listan hasta 10
-candidatos en la tabla inferior; el mejor se
-refina a ±0,25° si hay patrón maestro.</value>
+    <value>Busca las orientaciones que mejor explican el
+patrón experimental cargado con el método elegido
+arriba. La tabla inferior muestra hasta 10
+candidatas. Si hay un patrón maestro, se refina
+la mejor por correlación de imágenes.</value>
   </data>
   <data name="checkBoxFlipDetectorLeftRight.ToolTip" xml:space="preserve">
     <value>Refleja el patrón y todas sus superposiciones de
@@ -771,12 +771,11 @@ cámara EBSD; márquelo solo si su imagen
 experimental tiene la quiralidad opuesta.</value>
   </data>
   <data name="checkBoxMatchDetectorResolution.ToolTip" xml:space="preserve">
-    <value>Copia con el tamaño de píxel propio del detector,
-es decir, un píxel de imagen = un píxel del
-detector. Junto con el rango "Detector", la salida
-coincide exactamente con el número de píxeles del
-detector; el lado mayor se limita a 4096 px. Sin
-marcar se usa la resolución en pantalla.</value>
+    <value>Copia a razón de un píxel de imagen por píxel
+del detector. Si se desmarca la casilla, se usa
+la resolución de la pantalla. En ambos casos se
+conserva la relación de aspecto y se limita el
+lado mayor a 4096 px.</value>
   </data>
   <data name="checkBoxShowExperimentalImage.ToolTip" xml:space="preserve">
     <value>Superpone la imagen EBSD experimental (arrastrada
@@ -819,11 +818,12 @@ del detector se omite, por lo que la imagen
 termina exactamente en el borde del detector.</value>
   </data>
   <data name="radioButtonIndexingDictionary.ToolTip" xml:space="preserve">
-    <value>Busca orientaciones generando patrones de diccionario
-a partir del patrón maestro dinámico para todas las
-orientaciones y comparándolos todos mediante ZNCC
-robusta. Requiere el patrón maestro y tarda unos
-segundos, pero es más fiable que la búsqueda de Radon.</value>
+    <value>Genera patrones de diccionario para todas las
+orientaciones a partir del patrón maestro dinámico
+y los compara mediante ZNCC robusta. Se requiere
+un patrón maestro. El tiempo de búsqueda y los
+resultados dependen de los ajustes y de la imagen
+experimental.</value>
   </data>
   <data name="radioButtonIndexingRadon.ToolTip" xml:space="preserve">
     <value>Busca orientaciones comparando plantillas
@@ -952,12 +952,13 @@ luminoso ∝ E − E_dead, nulo por debajo. Típicamente 0–3 keV para
 una pantalla P43 con recubrimiento de Al; por defecto 2 keV.</value>
   </data>
   <data name="numericBoxEnergyFilter.ToolTip" xml:space="preserve">
-    <value>Filtro de energía: los electrones cuya energía de salida es
-igual o inferior a este valor (keV) no contribuyen al patrón
-(filtro de energía paso alto ideal delante del detector).
-0 = desactivado (predeterminado). Se aplica reagrupando los
-electrones Monte Carlo guardados; no se recalculan la
-simulación Monte Carlo ni el patrón maestro.</value>
+    <value>El filtro de energía excluye del patrón a los electrones
+cuya energía de salida es igual o inferior a este umbral
+(keV). Equivale a un filtro ideal de paso alto delante del
+detector. Se desactiva con 0 (valor predeterminado) o con
+un umbral igual o superior a la energía incidente.
+Se reagrupan los electrones guardados sin repetir la
+simulación de Monte Carlo ni recalcular el patrón maestro.</value>
   </data>
   <data name="checkBoxEnergyHistogram.Text" xml:space="preserve">
     <value>Distribución de energía desde histograma MC</value>
@@ -1082,20 +1083,24 @@ Rango 5-2000 px.</value>
     <value>Ajustar a la imagen</value>
   </data>
   <data name="buttonMatchSimulation.ToolTip" xml:space="preserve">
-    <value>Fija Mín, Máx y Contraste del patrón simulado para que sus
-niveles del 2 % y 98 % se muestren con el mismo gris que los
-de esta imagen. No toca Polaridad, Color ni los aplanados:
-aplane ambos lados o ninguno.</value>
+    <value>Ajusta Mín, Máx y Contraste del patrón simulado para que
+los percentiles 2 y 98 de intensidad se vean con los mismos
+tonos de gris que los de esta imagen. No modifica Polaridad,
+Color ni las dos opciones «Aplanar el fondo». Active ambas
+o desactive ambas.</value>
   </data>
   <data name="checkBoxCoherenceLoss.Text" xml:space="preserve">
     <value>El contraste cae con la pérdida de energía</value>
   </data>
   <data name="checkBoxCoherenceLoss.ToolTip" xml:space="preserve">
-    <value>Escala el contraste de Kikuchi de cada rebanada de energía por
-A(E) = exp(-(E0 - E) / E_c); la parte perdida pasa a un pedestal
-plano, conservando la intensidad total.
-Sin esto todas las rebanadas llevan contraste completo y las bandas
-salen demasiado anchas (Si 20 kV: 5 %; 1,7 % con E_c = 1 keV).</value>
+    <value>Multiplica el contraste de Kikuchi de cada intervalo de energía
+por A(E) = exp(-(E0 - E) / E_c) y transfiere la parte perdida a
+un fondo uniforme para conservar la intensidad total.
+Si se desactiva, cada intervalo conserva todo el contraste.
+En pruebas con Si a 20 kV, las bandas resultaron entre un 12 y
+un 13 % más anchas que en el cálculo monocromático, según los
+ajustes de síntesis. Con el valor predeterminado de E_c, las
+anchuras casi coinciden con las del patrón medido.</value>
   </data>
   <!-- (260928Ch) Align E_c guidance with the manual. Previous value:
 Pérdida de energía característica E_c de la caída del contraste
@@ -1115,16 +1120,19 @@ Los valores dependen del material y las reflexiones; botallackita: aproximadamen
     <value>Rangos de energía y profundidad automáticos (MC)</value>
   </data>
   <data name="checkBoxRangesFromMonteCarlo.ToolTip" xml:space="preserve">
-    <value>Activado (predeterminado): cada Simular y Crear patrón maestro fija
-los rangos de energía y profundidad de abajo a partir del resultado de
-Monte Carlo (energía: desde E0 hasta cerca del 95 % de la pérdida de
-energía; profundidad: hasta el punto del 99,9 % de la longitud de la
-trayectoria de salida, 40 pasos desiguales). Los campos quedan de solo
-lectura.
-Desactivado: los campos conservan sus valores y el patrón maestro se
-crea con ellos. Un rango cuyo límite inferior no está por debajo del
-superior, una energía mayor que E0 o un rango fuera de la distribución
-de Monte Carlo se rechaza con un mensaje.</value>
+    <value>Si se activa (opción predeterminada), cada vez que se pulsa
+«Simular» o «Crear patrón maestro» se fijan los rangos de energía
+y profundidad a partir de la simulación de Monte Carlo. La energía
+va de E0 a E0 menos el percentil 95 aproximado de la pérdida de
+energía. La profundidad abarca hasta el percentil 99,9 de la
+longitud de la trayectoria de salida, en 40 pasos desiguales.
+Los campos quedan en modo de solo lectura.
+Si se desactiva, los campos conservan los valores introducidos
+y «Crear patrón maestro» los utiliza. Al crear el patrón, se
+muestra un aviso y se rechazan los rangos cuyo límite inferior
+es mayor o igual que el superior, las energías superiores a E0
+y los rangos que no se solapan con los rangos automáticos
+de Monte Carlo.</value>
   </data>
   <data name="shortcutHintsToolStripMenuItem.Text" xml:space="preserve">
     <value>Atajos de teclado</value>

@@ -31,7 +31,7 @@ Les commandes situées en haut de la fenêtre définissent le calcul :
 - **Simuler les trajectoires** : lance le calcul de Monte-Carlo. La barre d'état en bas de la fenêtre indique séparément le temps écoulé pour le calcul des trajectoires, le tracé des graphiques et le rendu 3-D.
 - **Number of trajectories** (100–1 000 000, 100 000 par défaut) : nombre d'électrons incidents à suivre. Davantage d'électrons réduisent le bruit statistique de toutes les distributions ci-dessous, au prix d'un temps d'exécution qui croît linéairement.
 - **Inclinaison de l'échantillon** (°, −90 à 0, 0 par défaut) : inclinaison de la surface de l'échantillon autour de l'axe *X*. Laissez 0 pour une incidence normale ; utilisez **−70°** pour reproduire la géométrie du [simulateur EBSD](12-ebsd-simulation.md), où la forte inclinaison augmente le rendement de rétrodiffusion.
-- **Énergie** (keV) / **Long. d'onde** / **Unit** : la tension d'accélération du faisceau incident, et la longueur d'onde électronique corrigée relativistement qui lui est liée. L'énergie fixe l'énergie cinétique utilisée à la fois par le modèle élastique (Mott NIST) et par le modèle inélastique (pouvoir d'arrêt / IMFP).
+- **Énergie** (keV) / **Long. d'onde** / **Unit** indiquent l'énergie cinétique des électrons incidents et la longueur d'onde relativiste correspondante. Au cours du suivi, les paramètres de diffusion élastique et inélastique sont évalués à l'énergie instantanée de l'électron.
 
 Modifier **Inclinaison de l'échantillon** ou **Énergie** après un calcul ne change pas le résultat affiché : tant que **Simuler les trajectoires** n'est pas pressé de nouveau, chaque nouveau tracé (vue 3-D, stéréonet, histogrammes) utilise l'inclinaison et l'énergie avec lesquelles les trajectoires ont été calculées. <!-- 261105Cl 監査: FormTrajectory.cs calcTilt/calcEnergy (9890ced0) -->
 
@@ -41,12 +41,12 @@ Les modèles de diffusion eux-mêmes ne sont pas sélectionnables par l'utilisat
 
 ### Vue 3-D des trajectoires
 
-Les trajectoires des électrons rétrodiffusés sont tracées en **rouge**, celles des électrons absorbés dans l'échantillon en **bleu** ; le long de chaque trajet, la couleur s'estompe vers le blanc/transparent en 16 paliers à mesure que l'électron perd de l'énergie. Le trajet après l'échappement (voir ci-dessous) est tracé sous forme d'un court segment **orange** dont la longueur est proportionnelle à l'énergie d'échappement. Les cercles de repère concentriques sont gradués en nm (ou µm), et **+X**, **+Y**, **+Z (=beam)** indiquent les axes.
+Les trajectoires des électrons rétrodiffusés sont tracées en **rouge**, celles des électrons dont le suivi s'arrête dans l'échantillon à 2 keV ou moins en **bleu** ; le long de chaque trajet, la couleur s'estompe vers le blanc/transparent en 16 paliers à mesure que l'électron perd de l'énergie. Le trajet après l'échappement (voir ci-dessous) est tracé sous forme d'un court segment **orange** dont la longueur est proportionnelle à l'énergie d'échappement. Les cercles de repère concentriques sont gradués en nm (ou µm), et **+X**, **+Y**, **+Z (=beam)** indiquent les axes.
 
 - **Depuis l'axe Z (= direction du faisceau)** / **Depuis l'axe X (axe de rotation)** / **Normale de surface** : orientent la vue selon les directions standard.
-- **Nombre de trajectoires à tracer** (1–100 000, 500 par défaut) : nombre de trajectoires calculées à afficher (tracer chacune des 100 000 trajectoires serait illisible et lent). Les premières dans l'ordre de calcul sont prises, en sautant les électrons absorbés lorsque ceux-ci ne sont pas tracés.
+- **Nombre de trajectoires à tracer** (1–100 000, 500 par défaut) : nombre de trajectoires calculées à afficher (tracer chacune des 100 000 trajectoires serait illisible et lent). Les trajectoires sont retenues dans l'ordre du calcul. Si celles qui s'arrêtent dans l'échantillon sont masquées, seuls les électrons rétrodiffusés sont comptés.
 - **Tracer les axes** / **Cercles de repère** : les flèches des axes et l'échelle des distances.
-- **Tracer les trajectoires absorbées dans l'échantillon** : inclut les électrons qui ne s'échappent jamais.
+- **Tracer les trajectoires absorbées dans l'échantillon** : inclut les trajectoires dont le suivi s'arrête lorsque l'énergie de l'électron tombe à 2 keV ou moins dans l'échantillon.
 - **Tracer le trajet après l'échappement** : continue à tracer le trajet d'un électron rétrodiffusé après qu'il a quitté la surface.
 
 ---
@@ -55,12 +55,12 @@ Les trajectoires des électrons rétrodiffusés sont tracées en **rouge**, cell
 
 ![Statistiques](../assets/cap-fr-auto/FormTrajectory.panel2.groupBoxStatistics.png)
 
-Valeurs pour l'énergie de faisceau actuelle. La section efficace et le pouvoir d'arrêt portent entre crochets le nom du modèle qui les a produits.
+La section efficace, le libre parcours moyen élastique et le pouvoir d'arrêt se rapportent à l'énergie incidente du dernier calcul. Le coefficient de rétrodiffusion et l'énergie moyenne de sortie sont calculés à partir des trajectoires. La section efficace et le pouvoir d'arrêt portent entre crochets le nom du modèle qui les a produits.
 
-- **Section efficace de diffusion (σ_E)** (nm²) — section efficace élastique totale par atome.
+- **Section efficace élastique (σ_E)** (nm²) — section efficace élastique totale par atome.
 - **Libre parcours moyen élastique (λ)** (nm) — distance moyenne entre deux événements de diffusion élastique.
-- **Pouvoir d'arrêt (dE/ds)** (eV/nm, négatif) — énergie perdue par unité de longueur de trajet.
-- **Coefficient de rétrodiffusion électronique, η** (%) — fraction des électrons incidents qui ressortent par la surface d'entrée. C'est la grandeur sur laquelle repose le contraste de l'imagerie BSE.
+- **Pouvoir d'arrêt (dE/ds)** (eV/nm, négatif) — variation algébrique de l'énergie de l'électron par unité de longueur de trajet.
+- **Coefficient de rétrodiffusion électronique, η** (%) — fraction des électrons incidents qui ressortent par la surface d'entrée avec une énergie strictement supérieure à 2 keV. C'est la grandeur sur laquelle repose le contraste de l'imagerie BSE.
 - **Énergie BSE moyenne** (keV) — énergie moyenne des électrons rétrodiffusés au moment de leur échappement. Affichée « - » lorsqu'aucun électron n'est rétrodiffusé (les histogrammes sont alors vides). <!-- 261105Cl 監査: FormTrajectory.cs DrawStatistics (count == 0) -->
 
 ---
@@ -71,9 +71,9 @@ Valeurs pour l'énergie de faisceau actuelle. La section efficace et le pouvoir 
 
 Distribution angulaire des électrons rétrodiffusés, tracée sur un stéréonet dont le centre correspond à la direction de la normale à la surface.
 
-- **Fréquence** / **Énergie moyenne** / **Écart-type de l'énergie** : la grandeur représentée en couleur — le nombre d'électrons sortant dans chaque direction, leur énergie moyenne, ou la dispersion de cette énergie.
+- **Fréquence** / **Énergie moyenne** / **Écart-type de l'énergie** : la grandeur représentée en couleur — le nombre d'électrons de chaque classe de directions divisé par l'aire projetée de cette classe, leur énergie moyenne, ou la dispersion de cette énergie.
 - **Tracer les axes** : superpose les directions +X / ±Y / ±Z.
-- **Min** / **Max**, **Resolution**, **Couleur** : les bornes de l'échelle de couleurs, la largeur des classes angulaires de l'histogramme, et la carte de couleurs.
+- **Min** et **Max** fixent les limites de l’échelle de couleurs. **Résolution** règle la résolution angulaire de la projection, en degrés. **Couleur** permet de choisir la palette.
 
 ---
 
@@ -89,7 +89,7 @@ Histogramme de l'**énergie que les électrons rétrodiffusés possèdent encore
 
 ### Distance maximale des BSE parallèle à la surface
 
-Histogramme de la distance parcourue **latéralement** (parallèlement à la surface, nm) par chaque électron rétrodiffusé avant son échappement. Elle donne la taille latérale du volume d'interaction, et donc la limite intrinsèque de résolution spatiale d'une mesure BSE ou EBSD.
+Histogramme de la distance **latérale** maximale (nm) de chaque électron rétrodiffusé à son point d'entrée, mesurée sur la projection de sa trajectoire à la surface de l'échantillon. Cette distribution aide à évaluer l'étalement latéral des électrons et son effet sur la résolution spatiale en imagerie BSE et en EBSD.
 
 ### Profondeur de pénétration maximale des BSE
 

@@ -70,7 +70,7 @@ OpenGL이 꺼져 있는 동안에는 메인 창의 **구조 뷰어**와 **회전
 
 아래 요구 사항은 이 소스 코드에서 빌드한 .NET 11 버전에 적용됩니다. 이미 배포된 릴리스는 해당 릴리스에 명시된 런타임 요구 사항을 따르세요.
 
-**원인**: 필요한 .NET Desktop Runtime이 설치되어 있지 않습니다. 현재 버전은 **.NET Desktop Runtime 11.0**이 필요합니다(오래된 빌드: v4.895–v4.91x는 9.0이 필요했습니다. 이슈 [#43](https://github.com/seto77/ReciPro/issues/43) 참조).
+**원인**: 필요한 .NET Desktop Runtime이 설치되어 있지 않습니다. 현재 표준 MSI 설치 버전에는 **.NET Desktop Runtime 11.0**이 필요합니다(오래된 빌드: v4.895–v4.91x는 9.0이 필요했습니다. 이슈 [#43](https://github.com/seto77/ReciPro/issues/43) 참조).
 
 **해결 방법**: <https://dotnet.microsoft.com/download/dotnet/11.0>에서 다운로드하여 설치하세요(**Desktop Runtime**을 선택, 대부분의 PC는 x64).
 
@@ -92,7 +92,7 @@ OpenGL이 꺼져 있는 동안에는 메인 창의 **구조 뷰어**와 **회전
 
 ### 증상: 버튼이나 패널이 잘리거나 가려짐, 또는 레이아웃이 깨져 보임
 
-예를 들어 최근 버전에서 Spot ID v2의 **Peak Identification** 버튼이 가려지거나, 정보 페이지 및 기타 폼이 잘못 정렬됩니다. (Issues [#56](https://github.com/seto77/ReciPro/issues/56), [#59](https://github.com/seto77/ReciPro/issues/59))
+예를 들어 최근 버전에서 Spot ID v2의 **스폿 식별** 버튼이 가려지거나, 정보 페이지 및 기타 폼이 잘못 정렬됩니다. (Issues [#56](https://github.com/seto77/ReciPro/issues/56), [#59](https://github.com/seto77/ReciPro/issues/59))
 
 **원인**: 일부 최근 빌드에서 도입된 DPI 배율 / UI 글꼴 회귀.
 
@@ -112,8 +112,8 @@ OpenGL이 꺼져 있는 동안에는 메인 창의 **구조 뷰어**와 **회전
 
 **해결 방법**:
 
-- **회절파 개수**를 줄입니다 (적은 수부터 시작해, 늘려도 이미지나 강도가 더 이상 변하지 않는 수를 사용합니다. STEM에서는 1000개 이상이 필요할 수 있습니다)
-- STEM 시뮬레이션의 경우 이미지 해상도를 낮추세요
+- STEM의 **행렬 공유**에서는 필요한 검출기 범위를 먼저 확인한 뒤 **탄성 산란각 상한**이나 **HOLZ 층 수**를 줄여 보고 영상에 미치는 영향을 확인하세요. STEM의 **입사 방향별** 또는 HRTEM에서는 **회절파** 수를 줄이세요. 적은 수부터 늘려 가며 영상이나 강도가 더 이상 변하지 않는 값을 찾으세요. STEM에서는 1000개 넘게 필요할 수 있습니다.
+- STEM 시뮬레이션에서는 **크기 (W×H)**에서 영상의 픽셀 수를 줄이세요.
 - 메모리를 많이 사용하는 다른 애플리케이션을 닫으세요
 
 ### 증상: HAADF-STEM 이미지가 검게 나옴
@@ -196,12 +196,12 @@ OpenGL이 꺼져 있는 동안에는 메인 창의 **구조 뷰어**와 **회전
 예 — 두 가지 경로가 있습니다:
 
 - **네이티브 ARM64 패키지(실험적, 권장)**: v4.938부터 실험적인 네이티브 ARM64 portable 패키지(`ReciPro-v.X_arm64.zip`; v.4.939까지는 `ReciPro-v.X-arm64.zip`로 명명됨)가 [릴리스 페이지](https://github.com/seto77/ReciPro/releases/latest)에 게시됩니다. self-contained이므로 .NET Runtime 설치가 필요하지 않습니다 — 사용자가 쓸 수 있는 폴더에 ZIP을 압축 해제하고 `ReciPro.exe`를 실행하세요. Windows가 다운로드한 ZIP을 차단하면(Mark of the Web), 압축을 풀기 *전에* ZIP을 마우스 오른쪽 버튼으로 클릭 → **속성** → **차단 해제** 체크 → **확인**을 하세요(또는 PowerShell에서 `Unblock-File .\ReciPro-*arm64.zip`를 실행하세요). 자세한 내용은 동봉된 `README-PORTABLE.txt`에 있습니다.
-- **에뮬레이션 아래의 x64 패키지**: 일반 MSI 설치 프로그램과 win-x64 portable ZIP도 .NET Desktop Runtime(x64)이 설치된 상태에서 내장 x64 에뮬레이션을 통해 ARM64 Windows에서 실행됩니다(.NET 10이 적용된 v4.913 무렵부터 확인됨). 무거운 계산은 네이티브 빌드보다 느리게 실행됩니다. (Issue [#47](https://github.com/seto77/ReciPro/issues/47))
+- **에뮬레이션으로 x64 패키지 실행** — ARM64 Windows에서는 내장 x64 에뮬레이션으로 일반 MSI 설치 버전과 win-x64 포터블 ZIP도 실행할 수 있습니다. 일반 MSI에는 x64 .NET Desktop Runtime이 필요합니다. win-x64 포터블 ZIP에는 런타임이 포함되어 있습니다(.NET 10을 적용한 v4.913 무렵부터 확인). 계산량이 많으면 네이티브 빌드보다 느립니다. (이슈 [#47](https://github.com/seto77/ReciPro/issues/47))
 
 네이티브 ARM64 패키지에 대한 참고 사항:
 
 - 동역학적 계산은 동봉된 NEON 최적화 네이티브 라이브러리를 사용합니다. 대표적인 검증 사례에서 그 결과는 예상되는 부동 소수점 허용 오차 범위 내에서 x64 빌드와 일치했습니다.
-- 3D 보기(구조 뷰어 및 관련 창)는 실행될 수 있지만, Windows on ARM은 Direct3D 12 변환 계층(GLOn12 / Mesa)을 통해서만 OpenGL을 제공하므로, 3D 렌더링이 네이티브 OpenGL 드라이버가 있는 PC에 비해 눈에 띄게 느립니다 — 이는 플랫폼 제한이며 버그가 아니고, 네이티브 ARM64 빌드로도 바꿀 수 없습니다. 구조 뷰어의 **High quality (Per-Pixel Linked List)** 투명도 모드는 이 드라이버 스택에서 특히 느립니다. 기본 **Approximate** 모드를 권장합니다. 3D 보기가 시작되지 않으면 Microsoft Store에서 "OpenCL, OpenGL, and Vulkan Compatibility Pack"을 설치하세요.
+- 3D 보기(구조 뷰어 및 관련 창)는 실행될 수 있지만, Windows on ARM은 Direct3D 12 변환 계층(GLOn12 / Mesa)을 통해서만 OpenGL을 제공하므로, 3D 렌더링이 네이티브 OpenGL 드라이버가 있는 PC에 비해 눈에 띄게 느립니다 — 이는 플랫폼 제한이며 버그가 아니고, 네이티브 ARM64 빌드로도 바꿀 수 없습니다. 이 환경에서는 구조 뷰어의 **투명도 모드** 중 **High quality (per-pixel linked list, OpenGL 4.3+)**가 특히 느립니다. 기본값인 **Approximate (Z depth sorting, OpenGL 4.1+)**를 권장합니다. 3D 보기가 시작되지 않으면 Microsoft Store에서 "OpenCL, OpenGL, and Vulkan Compatibility Pack"을 설치하세요.
 - ARM64 패키지는 macOS + Wine에서 실행되지 **않습니다**(이전 질문 참조). Mac에서는 win-x64 portable ZIP을 사용하세요.
 
 ### ReciPro를 어떻게 인용해야 하나요?

@@ -679,7 +679,7 @@ microscopy，高分辨率透射电子显微术）：针对所选
   </data>
   <data name="numericBoxThickness.ToolTip1" xml:space="preserve">
     <value>样品厚度。
-当选择“Serial image”模式时，此值将被忽略。</value>
+当选择“序列图像”模式时，此值将被忽略。</value>
   </data>
   <data name="checkBoxRealTimeSimulation.ToolTip" xml:space="preserve">
     <value>勾选后，将随晶体的旋转
@@ -955,7 +955,7 @@ code（高速 C++/Eigen 原生代码）或 Managed code
     <value>右键拖出一个矩形框 : 放大到所选区域</value>
   </data>
   <data name="shortcutHint05ToolStripMenuItem.Text" xml:space="preserve">
-    <value>右键单击 / 右键双击 : 缩小 (×1/1.2)</value>
+    <value>右键单击 / 右键双击 : 缩小 （×1/1.2，双击按两次计）</value>
   </data>
   <data name="shortcutHint06ToolStripMenuItem.Text" xml:space="preserve">
     <value>Ctrl + 右键拖出一个矩形框 : 选择一个矩形区域</value>

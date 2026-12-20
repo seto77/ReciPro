@@ -66,7 +66,7 @@
     <value>原子信息（所有坐标单位为 Å）</value>
   </data>
   <data name="label2.Text" xml:space="preserve">
-    <value>范围</value>
+    <value>范围 (±)</value>
   </data>
   <data name="label4.Text" xml:space="preserve">
     <value>设置范围为</value>
@@ -492,7 +492,7 @@
 基于晶面定义绘制范围</value>
   </data>
   <data name="checkBoxUnitCell.ToolTip" xml:space="preserve">
-    <value>在三维结构上叠加显示晶胞的棱边。</value>
+    <value>显示或隐藏晶胞（棱边、晶胞面和子胞）。</value>
   </data>
   <data name="radioButtonCellPlaneColorAll.ToolTip" xml:space="preserve">
     <value>设置所有晶胞面的颜色</value>
@@ -512,7 +512,7 @@
   </data>
   <data name="colorControlCellPlaneA.ToolTip1" xml:space="preserve">
     <value>垂直于 a 轴的晶胞面的颜色
-（选择 "Each plane" 时使用）。</value>
+（选择 "各平面" 时使用）。</value>
   </data>
   <data name="colorControlCellPlaneB.ToolTip" xml:space="preserve">
     <value>垂直于 b 轴的晶胞面的颜色
@@ -520,7 +520,7 @@
   </data>
   <data name="colorControlCellPlaneB.ToolTip1" xml:space="preserve">
     <value>垂直于 b 轴的晶胞面的颜色
-（选择 "Each plane" 时使用）。</value>
+（选择 "各平面" 时使用）。</value>
   </data>
   <data name="colorControlCellPlaneC.ToolTip" xml:space="preserve">
     <value>垂直于 c 轴的晶胞面的颜色
@@ -528,7 +528,7 @@
   </data>
   <data name="colorControlCellPlaneC.ToolTip1" xml:space="preserve">
     <value>垂直于 c 轴的晶胞面的颜色
-（选择 "Each plane" 时使用）。</value>
+（选择 "各平面" 时使用）。</value>
   </data>
   <data name="numericBoxCellPlaneAlpha.ToolTip" xml:space="preserve">
     <value>晶胞面的不透明度（1：不透明，0：透明）</value>
@@ -554,7 +554,7 @@
   </data>
   <data name="colorControlCellEdgeA.ToolTip1" xml:space="preserve">
     <value>沿 a 轴的晶胞棱边的颜色
-（选择 "Each edge" 时使用）。</value>
+（选择 "各棱边" 时使用）。</value>
   </data>
   <data name="colorControlCellEdgeB.ToolTip" xml:space="preserve">
     <value>沿 b 轴的晶胞棱边的颜色
@@ -562,7 +562,7 @@
   </data>
   <data name="colorControlCellEdgeB.ToolTip1" xml:space="preserve">
     <value>沿 b 轴的晶胞棱边的颜色
-（选择 "Each edge" 时使用）。</value>
+（选择 "各棱边" 时使用）。</value>
   </data>
   <data name="colorControlCellEdgeC.ToolTip" xml:space="preserve">
     <value>沿 c 轴的晶胞棱边的颜色
@@ -570,7 +570,7 @@
   </data>
   <data name="colorControlCellEdgeC.ToolTip1" xml:space="preserve">
     <value>沿 c 轴的晶胞棱边的颜色
-（选择 "Each edge" 时使用）。</value>
+（选择 "各棱边" 时使用）。</value>
   </data>
   <data name="trackBarCellEdgeWidth.ToolTip" xml:space="preserve">
     <value>晶胞棱边的线宽，单位像素（1–5）。</value>
@@ -838,7 +838,7 @@ VESTA 风格的默认值（VESTA 是一款广泛使用的
 螺旋轴等）的显示/隐藏。</value>
   </data>
   <data name="toolStripButtonUnitCell.ToolTipText" xml:space="preserve">
-    <value>切换晶胞框架与晶胞面的显示/隐藏。</value>
+    <value>显示或隐藏晶胞（棱边、晶胞面和子胞）。</value>
   </data>
   <data name="checkBoxShowSymmetryElements.ToolTip" xml:space="preserve">
     <value>在三维视图中叠加显示晶体的对称要素

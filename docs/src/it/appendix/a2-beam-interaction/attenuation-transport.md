@@ -33,7 +33,7 @@ L'attenuazione di massa totale è la somma di tre processi, rappresentati separa
 
 $$\left(\frac{\mu}{\rho}\right)_\text{total} = \left(\frac{\tau}{\rho}\right)_\text{photo} + \left(\frac{\mu}{\rho}\right)_\text{Rayleigh} + \left(\frac{\mu}{\rho}\right)_\text{Compton}.$$
 
-Per un composto l'attenuazione di massa è la somma pesata in massa dei valori elementari, mentre il coefficiente lineare somma direttamente le sezioni d'urto atomiche:
+Per un composto il coefficiente di attenuazione massico è la somma dei valori dei singoli elementi ponderati per le rispettive frazioni in massa. Il coefficiente di attenuazione lineare è la somma delle sezioni d'urto atomiche ponderate per le corrispondenti densità numeriche.
 
 $$\left(\frac{\mu}{\rho}\right)_\text{mix} = \sum_i w_i\left(\frac{\mu}{\rho}\right)_i, \qquad \mu = \sum_i n_i\,\sigma_i,$$
 
@@ -55,11 +55,11 @@ L'indice di rifrazione dei raggi X di un solido è **leggermente minore di 1**, 
 
 $$n = 1 - \delta + i\beta, \qquad \beta = \frac{\mu_\text{abs}\lambda}{4\pi} = \frac{r_e\lambda^2}{2\pi}\sum_i n_i\,f''_i, \qquad \delta \simeq \frac{r_e\lambda^2}{2\pi}\sum_i n_i\,(Z_i+f'_i),$$
 
-dove $n_i$ è la densità numerica dell'elemento $i$ e $r_e$ il raggio classico dell'elettrone. Qui $\mu_\text{abs}$ è la parte assorbitiva dell'attenuazione (legata a $f''$); non deve necessariamente essere uguale al $\mu$ totale visto sopra, che contiene anche la diffusione Rayleigh e Compton. Quando $\delta>0$ l'indice di rifrazione è minore di 1, per cui i raggi X subiscono una **riflessione esterna totale** al di sotto di un piccolo **angolo critico** radente $\alpha_c$:
+dove $n_i$ è la densità numerica dell'elemento $i$ e $r_e$ il raggio classico dell'elettrone. Qui $\mu_\text{abs}$ è la parte assorbitiva dell'attenuazione (legata a $f''$); non deve necessariamente essere uguale al $\mu$ totale visto sopra, che contiene anche la diffusione Rayleigh e Compton. Per $\delta>0$ la parte reale dell'indice di rifrazione è minore di 1. In assenza di assorbimento i raggi X subiscono una **riflessione esterna totale** al di sotto di un piccolo **angolo critico** radente $\alpha_c$:
 
 $$\alpha_c \simeq \sqrt{2\delta}.$$
 
-Ciò deriva dalla geometria della rifrazione: per un angolo radente $\alpha$ il vettore d'onda verticale all'interno del solido è $k_z^2 \simeq k^2(\alpha^2 - 2\delta)$, che raggiunge lo zero per $\alpha = \alpha_c = \sqrt{2\delta}$; al di sotto di tale valore l'onda non può propagarsi nel materiale e viene totalmente riflessa. L'espressione presuppone il limite senza perdite $\beta \ll \delta$: con un $\beta$ finito un'onda evanescente penetra comunque per alcuni nanometri e la riflettività resta leggermente inferiore a 1. Appena sopra uno spigolo di assorbimento $\delta$ può persino diventare negativo; in tal caso non esiste un angolo critico e ReciPro non ne riporta alcuno. La parte reale della **densità di lunghezza di diffusione**, $\text{SLD} = r_e\sum_i n_i (Z_i + f'_i)$, determina $\delta$ ed è l'analogo per i raggi X della SLD neutronica usata in riflettometria. ReciPro riporta $\delta$, $\beta$, $\alpha_c$ (indicato come **θc** nella tabella scalare) e la SLD dei raggi X.
+Per un piccolo angolo di incidenza radente $\alpha$ e assorbimento trascurabile, la componente $k_z$ del vettore d'onda nel solido normale alla superficie soddisfa la relazione $k_z^2 \simeq k^2(\alpha^2 - 2\delta)$. Al di sotto dell'angolo critico, in assenza di perdite, $k_z$ è puramente immaginario e si ha un'onda evanescente che si attenua con la profondità. L'assorbimento riduce la riflettività al di sotto di 1. Appena sopra una soglia di assorbimento $\delta$ può persino diventare negativo; in tal caso non esiste un angolo critico e ReciPro non ne riporta alcuno. La parte reale della **densità di lunghezza di diffusione**, $\text{SLD} = r_e\sum_i n_i (Z_i + f'_i)$, determina $\delta$ ed è l'analogo per i raggi X della SLD neutronica usata in riflettometria. ReciPro riporta $\delta$, $\beta$, $\alpha_c$ (indicato come **θc (critico)** nella tabella scalare) e la SLD dei raggi X.
 
 ---
 
@@ -73,7 +73,7 @@ La sezione d'urto elastica $\sigma_\text{el}$ misura quanto facilmente un singol
 
 $$\sigma_\text{el} = 2\pi\int_0^\pi \frac{d\sigma}{d\Omega}\,\sin\Theta\,d\Theta, \qquad \frac{d\sigma}{d\Omega} \propto \frac{Z^2}{E^2}\,\frac{1}{\big[\sin^2(\Theta/2)+\eta\big]^2},$$
 
-dove il parametro di schermatura $\eta$ arrotonda la divergenza in avanti della sezione d'urto di Rutherford nuda; il trattamento di Mott include inoltre gli effetti di spin e relativistici che il modello di Rutherford schermato omette. A partire dalla sezione d'urto,
+dove il parametro di schermatura $\eta$ attenua la divergenza in avanti della sezione d'urto di Rutherford non schermata. Il modello di Mott descrive la diffusione in termini relativistici e include lo spin dell'elettrone. Anche nell'approssimazione di Rutherford schermata ReciPro usa espressioni relativistiche per la massa e la velocità dell'elettrone. Dalla sezione d'urto si ricava
 
 $$\Sigma_\text{el} = \sum_i n_i\,\sigma_{\text{el},i}, \qquad \lambda_\text{el} = \frac{1}{\Sigma_\text{el}},$$
 
@@ -85,7 +85,7 @@ L'energia viene persa principalmente per eccitazioni elettroniche (ionizzazione,
 
 $$S(E) = -\frac{dE}{ds} > 0,$$
 
-dove qui $s$ è la **lunghezza del cammino** lungo la traiettoria (la variabile della curva *|dE/ds|* della scheda), non la variabile di diffusione $\sin\theta/\lambda$ usata altrove in questa appendice. Il gradiente $dE/ds$ è di per sé negativo, quindi la scheda ne rappresenta il modulo $S$ verso l'alto. Alle energie del keV segue, concettualmente, la forma di **Bethe**
+dove qui $s$ è la **lunghezza del cammino** lungo la traiettoria, non la variabile di diffusione $\sin\theta/\lambda$ usata altrove in questa appendice. Il gradiente $dE/ds$ è di per sé negativo, quindi il grafico del potere frenante ne riporta il modulo $S$ in funzione dell'energia $E$ dell'elettrone. Per energie dell'ordine dei keV l'andamento è descritto in prima approssimazione dalla formula di **Bethe**
 
 $$S(E) \;\propto\; \frac{Z\rho}{A}\,\frac{1}{E}\,\ln\!\frac{E}{J},$$
 
@@ -97,11 +97,11 @@ con $E$ in eV, $\lambda_\text{in}$ in Å e i parametri $\beta_\text{T},\gamma_\t
 
 ### Due tipi di portata
 
-- **Portata CSDA** — l'approssimazione di rallentamento continuo (continuous-slowing-down approximation) integra il potere frenante per fornire la lunghezza totale del cammino percorso prima che l'elettrone si fermi:
+- **Percorso CSDA** — nell'approssimazione del rallentamento continuo si integra il reciproco del potere frenante rispetto all'energia per stimare la lunghezza totale del cammino dell'elettrone durante il rallentamento.
 
 $$R_\text{CSDA} = \int_{E_\text{cut}}^{E_0} \frac{dE}{S(E)}.$$
 
-(In pratica l'integrale scende fino a un valore di taglio a bassa energia $E_\text{cut}$, al di sotto del quale lo schizzo di Bethe di cui sopra non vale più.)
+(In pratica l'integrale scende fino a un valore di taglio a bassa energia $E_\text{cut}$, al di sotto del quale l'espressione di Bethe di cui sopra non vale più.)
 
 - **Portata di Kanaya–Okayama** — una stima empirica ampiamente usata della **profondità di penetrazione** (non della lunghezza del cammino), che tiene conto della traiettoria tortuosa e diffusa:
 
@@ -113,7 +113,7 @@ Le due rispondono a domande diverse — distanza totale percorsa vs. quanto in p
 
 ## Neutroni — sezione d'urto macroscopica e la legge 1/v
 
-Per i neutroni non esiste una curva di attenuazione dipendente dall'energia; l'interazione è fissata dalle **sezioni d'urto nucleari**. Il fascio viene attenuato attraverso la sezione d'urto totale macroscopica, a sua volta somma delle parti coerente, incoerente e di assorbimento:
+Per i neutroni ReciPro mostra una tabella delle **sezioni d'urto nucleari** degli elementi con composizione isotopica naturale e non traccia una curva di attenuazione in funzione dell'energia. L'attenuazione del fascio dipende dalla sezione d'urto macroscopica totale, somma dei contributi coerente, incoerente e di assorbimento.
 
 $$\Sigma_\text{total} = \sum_i n_i\,\sigma_{\text{total},i}, \qquad \sigma_\text{total} = \sigma_\text{coh} + \sigma_\text{inc} + \sigma_\text{abs}(\lambda), \qquad T = e^{-\Sigma_\text{total} t},$$
 
@@ -121,7 +121,7 @@ con lunghezza di attenuazione $1/\Sigma_\text{total}$. La parte di assorbimento 
 
 $$\sigma_\text{abs}(\lambda) = \sigma_\text{abs}(\lambda_0)\,\frac{\lambda}{\lambda_0}, \qquad \lambda_0 = 1.798\ \text{Å}\ (\text{thermal}, 2200\ \text{m/s}).$$
 
-Alcuni forti assorbitori (Cd, Sm, Eu, Gd) presentano **risonanze** a bassa energia che violano il semplice scaling 1/v; ReciPro segnala questi nuclidi. La **densità di lunghezza di diffusione** coerente, $\text{SLD} = \sum_i n_i\, b_{\text{coh},i}$, è l'analogo neutronico della SLD dei raggi X vista sopra.
+Alcuni forti assorbitori (Cd, Sm, Eu, Gd) presentano **risonanze** a bassa energia che non seguono la semplice legge 1/v. Se è presente almeno uno di questi elementi, ReciPro contrassegna con un asterisco la sezione d'urto media di assorbimento. La **densità di lunghezza di diffusione** coerente, $\text{SLD} = \sum_i n_i\, b_{\text{coh},i}$, è l'analogo neutronico della SLD dei raggi X vista sopra.
 
 ---
 
@@ -129,10 +129,10 @@ Alcuni forti assorbitori (Cd, Sm, Eu, Gd) presentano **risonanze** a bassa energ
 
 I tre fasci sondano profondità enormemente diverse — la ragione pratica per cui rispondono a domande diverse:
 
-| Fascio | Campione tipico | Penetrazione (ordine di grandezza) | Determinata da |
+| Fascio | Campione tipico | Lunghezza di attenuazione tipica o spessore utile del campione | Grandezze rilevanti |
 |---|---|---|---|
 | Raggi X (≈8 keV) | polvere / monocristallo | 10–100 µm | $\mu = \rho(\mu/\rho)$ |
-| Elettrone (≈200 keV) | lamina TEM | 10–100 nm (utile) | MFP elastico + perdita anelastica |
+| Elettrone (≈200 keV) | lamina TEM | 10–100 nm (esempio di spessore adatto per una lamina TEM) | MFP elastico + perdita anelastica |
 | Neutrone (termico) | volume, dimensione cm | 1–10 cm | $\Sigma_\text{total}$ |
 
 Le stesse scale di lunghezza spiegano perché gli elettroni richiedono campioni ultrasottili e teoria dinamica, mentre i neutroni vedono un intero campione massivo in regime di diffusione singola cinematica.

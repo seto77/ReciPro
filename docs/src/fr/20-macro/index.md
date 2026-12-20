@@ -17,12 +17,12 @@ Dans la capture d'écran ci-dessus, l'option **Afficher les exemples** est activ
 | Raccourci | Action |
 |----------|--------|
 | <kbd>F1</kbd> | Ouvrir cette page du manuel en ligne |
-| <kbd>CTRL</kbd>+<kbd>S</kbd> | Enregistrer le texte de l'éditeur dans l'entrée sélectionnée de la liste des macros |
+| <kbd>CTRL</kbd>+<kbd>S</kbd> | Enregistrer le texte de l'éditeur dans l'entrée sélectionnée de la liste des macros si le nom saisi correspond à celui de cette entrée |
 | <kbd>F10</kbd> | Avancer d'un pas (pendant l'exécution pas à pas) |
 | Double-cliquer sur une ligne de la liste d'aide des fonctions | Insérer la signature de cette fonction à l'emplacement du curseur |
 | Déposer un fichier `.mcr` sur la fenêtre | Le charger dans l'éditeur et l'ajouter à la liste des macros (le nom du fichier devient le nom de la macro) |
 
-**Run**, **Step** et **Stop** sont des boutons (sans raccourci clavier).
+Les boutons **Run macro**, **Step by step** et **Stop** n'ont pas de raccourci clavier. Après avoir cliqué sur **Step by step**, cliquez sur **Next step (F10)** ou appuyez sur <kbd>F10</kbd> pour passer à l'étape suivante.
 
 → Voir **[21. Raccourcis clavier et souris](../21-shortcuts.md)** pour avoir une vue d'ensemble de chaque fenêtre.
 
@@ -44,13 +44,13 @@ L'éditeur de macros se compose des zones suivantes :
 
 | Zone | Rôle |
 |------|---------|
-| **Liste des macros** (à gauche) | Macros enregistrées. `Add` ajoute une nouvelle macro, `Replace` écrase celle sélectionnée, `Delete` la supprime. Up/Down réordonnent. |
+| **Liste des macros** (à gauche) | Macros enregistrées. `Add` ajoute une nouvelle macro, `Replace` écrase celle sélectionnée, `Delete` la supprime. Les boutons ↑ et ↓ modifient l'ordre de la liste. |
 | **Champ de nom** (en haut) | Identifiant de la macro en cours d'édition. |
-| **Menu File** | **Load file** lit un fichier `.mcr` (UTF-8) et l'ajoute à la liste ; **Save file** écrit le texte de l'éditeur dans un fichier `.mcr`. |
+| **Menu File** | **Load file...** lit un fichier `.mcr` (UTF-8) et l'ajoute à la liste ; **Save file...** écrit le texte de l'éditeur dans un fichier `.mcr`. |
 | **Zone de code** (à droite) | Éditeur de code Python avec gouttière de numéros de ligne, indentation automatique et fenêtre d'aide de syntaxe. |
 | **Table des fonctions intégrées** (en bas) | Liste des fonctions/propriétés intégrées fournies par ReciPro, chacune accompagnée d'une description d'aide. Une référence pendant l'écriture du code. |
 | **Barre d'état** (tout en bas) | Affiche la position actuelle du curseur sous la forme `Line N, Col M`. |
-| **Panneau de débogage** (visible pendant l'exécution Step) | Liste les variables locales à la ligne courante. |
+| **Panneau de débogage** (visible en mode pas à pas) | Liste les variables locales à la ligne courante. |
 
 La barre de titre affiche **`Macro*`** (avec un astérisque) tant qu'il existe des modifications non enregistrées, et revient à **`Macro`** après Add / Replace / <kbd>CTRL</kbd>+<kbd>S</kbd>.
 
@@ -74,12 +74,12 @@ L'activation de **Afficher les exemples** (en haut à gauche) remplace temporair
 
 | Raccourci | Action |
 |----------|--------|
-| <kbd>CTRL</kbd>+<kbd>S</kbd> | Enregistrer le code actuel dans l'entrée de macro sélectionnée (sur place) |
-| <kbd>F10</kbd> | Passer à la ligne suivante (pendant l'exécution Step) |
+| <kbd>CTRL</kbd>+<kbd>S</kbd> | Remplacer le contenu de la macro sélectionnée par le code actuel si le nom saisi correspond à celui de cette macro |
+| <kbd>F10</kbd> | Passer à la ligne suivante (en mode pas à pas) |
 | <kbd>ENTER</kbd> | Insérer un saut de ligne avec indentation automatique |
 | <kbd>TAB</kbd> / <kbd>SHIFT</kbd>+<kbd>TAB</kbd> | Indenter / désindenter |
 | <kbd>BACKSPACE</kbd> | Supprimer un niveau d'indentation si l'on se trouve dans les espaces de début |
-| <kbd>CTRL</kbd>+<kbd>↑</kbd> / <kbd>CTRL</kbd>+<kbd>↓</kbd> | Sans effet — utilisez les boutons Up/Down pour réordonner les macros |
+| <kbd>CTRL</kbd>+<kbd>↑</kbd> / <kbd>CTRL</kbd>+<kbd>↓</kbd> | Sans effet — utilisez les boutons ↑ et ↓ pour réordonner les macros |
 
 ---
 
@@ -90,7 +90,7 @@ Deux modes d'exécution :
 - **Run macro** : exécute le code jusqu'à la fin. En cas d'erreur, une boîte de dialogue apparaît affichant le traceback Python et la ligne fautive est mise en surbrillance dans l'éditeur.
 - **Step by step** : met en pause avant chaque ligne. Le panneau de débogage affiche les variables locales. Utilisez <kbd>F10</kbd> (ou le bouton **Next step (F10)**) pour avancer, ou **Stop** pour interrompre.
 
-**Stop** ne fonctionne qu'en mode Step (l'exécution normale de Run macro ne peut pas être interrompue car IronPython ne respecte pas `CancellationToken` et tout s'exécute sur le thread d'interface).
+**Stop** ne fonctionne qu’en mode **Step by step**. Une macro lancée avec **Run macro** s’exécute sur le thread de l’interface et ne peut pas être interrompue, car IronPython ne tient pas compte de `CancellationToken`.
 
 ---
 
@@ -107,15 +107,18 @@ Cet environnement de macros est **IronPython 3.4**. Toutes les fonctionnalités 
 - Flux de contrôle : `if`/`elif`/`else`, `for`, `while`, `def`, `class`, `return`, `try`/`except`/`finally`, `pass`, `break`, `continue`, `lambda`
 - Littéraux : `True`, `False`, `None`
 - Fonctions intégrées : `len`, `range`, `abs`, `min`, `max`, `sum`, `sorted`, `enumerate`, `zip`, `int`, `float`, `str`, `list`, `dict`, `tuple`, `type`, `isinstance`
-- Modules de la bibliothèque standard écrits en Python pur : `random`, `datetime`, `time`, `re`, `json`, `itertools`, `functools`, `collections`
+- `math` est déjà importé. La disponibilité des autres modules de la bibliothèque standard dépend de l'environnement d'exécution.
 
 Ces éléments de base sont préenregistrés dans la fenêtre d'autocomplétion, vous pouvez donc les découvrir en tapant les premières lettres.
 
-### NON utilisable
+### Sortie et fichiers
 
-- **`print()`** : il n'y a pas de fenêtre de console ; la sortie n'aboutit nulle part. Utilisez **Step by step** et consultez le panneau de débogage pour inspecter les valeurs. (Exception : lorsque la macro est exécutée depuis l'extérieur — option de ligne de commande `/o` ou [tube nommé](3-external-control.md) — la sortie de `print()` *est* capturée et renvoyée.)
-- **`input()`** : pas d'entrée standard (stdin).
-- **Entrées/sorties fichier** (`open`, `with open`) : non prévues pour les macros. Utilisez plutôt les fonctions d'aide `ReciPro.File.*`.
+- **`print()`**. L'éditeur de macros n'affiche pas la sortie. Pour examiner les valeurs, utilisez **Step by step** et le panneau de débogage. Lors d'une exécution externe, la sortie peut être récupérée avec l'option de ligne de commande `/o`, par le [canal nommé](3-external-control.md) ou par un [assistant IA](4-ai-mcp.md#own-macros).
+- **Fichiers**. Utilisez `ReciPro.File.*` pour lire et écrire des données cristallographiques et du texte. Si vous utilisez la fonction Python `open()`, placez-la dans un bloc `with open(...)` pour assurer la fermeture du fichier.
+
+### Fonctionnalités indisponibles
+
+- **`input()`**. Il n'y a pas d'entrée standard.
 - **Paquets à extension C** : `numpy`, `scipy`, `pandas`, `matplotlib` — non compatibles avec IronPython.
 
 ---
@@ -164,4 +167,4 @@ L'éditeur sélectionne automatiquement la ligne signalée dans le traceback (le
 - [20.1. Fonctions intégrées](1-built-in-functions.md)
 - [20.2. Exemples](2-examples.md)
 - [20.3. Contrôle externe (ligne de commande et tube nommé)](3-external-control.md)
-- [20.4. Calculs depuis un assistant IA (MCP)](4-ai-mcp.md)
+- [20.4. Utiliser ReciPro avec un assistant IA (MCP)](4-ai-mcp.md)

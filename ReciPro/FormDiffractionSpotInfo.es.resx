@@ -88,10 +88,12 @@ están en nanómetros (nm), no en Ångströms;
 los números de onda son 1/nm, no 2π/nm.</value>
   </data>
   <data name="label9.ToolTip" xml:space="preserve">
-    <value>Leyenda de las columnas de la tabla: Vg/Ug = potencial del
-cristal para la dispersión elástica; V'g/U'g = potencial imaginario
-(de absorción) para la dispersión difusa térmica;
-Φ = amplitud de la onda difractada en la superficie de salida.</value>
+    <value>Leyenda de las columnas de la tabla. Vg/Ug es el potencial del
+cristal para la dispersión elástica y V'g/U'g es el potencial
+imaginario (de absorción) para la dispersión térmica difusa.
+En SAED, Φ es la amplitud compleja en la superficie de salida.
+En PED, es la raíz cuadrada de la intensidad promediada
+sobre las orientaciones.</value>
   </data>
   <data name="numericBoxEffectiveDigit.ToolTip" xml:space="preserve">
     <value>Número de cifras significativas (1-16) usadas para
@@ -184,19 +186,19 @@ dinámico, en nanómetros (nm). La amplitud
 difractada Φ depende de este espesor. Solo lectura.</value>
   </data>
   <data name="textBoxWaveLength.ToolTip" xml:space="preserve">
-    <value>Longitud de onda relativista del electrón (=
-1/k_vac), en nanómetros (nm), calculada
-a partir del voltaje de aceleración. Solo lectura.</value>
+    <value>Longitud de onda incidente en nanómetros (nm).
+En el caso de los electrones se aplica la
+corrección relativista. Solo lectura.</value>
   </data>
   <data name="label1.ToolTip" xml:space="preserve">
-    <value>Longitud de onda relativista del electrón (=
-1/k_vac), en nanómetros (nm), calculada
-a partir del voltaje de aceleración. Solo lectura.</value>
+    <value>Longitud de onda incidente en nanómetros (nm).
+En el caso de los electrones se aplica la
+corrección relativista. Solo lectura.</value>
   </data>
   <data name="label3.ToolTip" xml:space="preserve">
-    <value>Longitud de onda relativista del electrón (=
-1/k_vac), en nanómetros (nm), calculada
-a partir del voltaje de aceleración. Solo lectura.</value>
+    <value>Longitud de onda incidente en nanómetros (nm).
+En el caso de los electrones se aplica la
+corrección relativista. Solo lectura.</value>
   </data>
   <data name="label15.ToolTip" xml:space="preserve">
     <value>Elija la unidad usada para mostrar las columnas

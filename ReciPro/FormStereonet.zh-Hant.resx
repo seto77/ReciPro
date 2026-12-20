@@ -390,7 +390,7 @@
   </data>
   <data name="colorControl1DegLine.ToolTip1" xml:space="preserve">
     <value>設定 1° 格線（細線，僅在啟用
-「1° lines」時顯示）的顏色。</value>
+「1° 線」時顯示）的顏色。</value>
   </data>
   <data name="radioButtonOutlineEquator.ToolTip" xml:space="preserve">
     <value>從赤道方向投影
@@ -670,7 +670,7 @@ Ewald 球繞射列表的輻射源（電子/X射線等）
   </data>
   <data name="colorControlIndex.ToolTip1" xml:space="preserve">
     <value>設定正在新增或目前選取之指數的繪製顏色
-（於「Rotate color」關閉時使用）。</value>
+（於「循環顏色」關閉時使用）。</value>
   </data>
   <data name="checkBoxRotateColor.ToolTip" xml:space="preserve">
     <value>自動為每個指數依序指派一個輪替調色盤

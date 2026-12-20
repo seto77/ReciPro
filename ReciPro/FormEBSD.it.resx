@@ -566,7 +566,7 @@ griglia quadrata di Lambert del master pattern
   </data>
   <data name="comboBoxScale.ToolTip" xml:space="preserve">
     <value>Scegli la scala di colori che mappa l'intensità sul
-colore (Gray, Cold-Warm, Spectrum o Fire).</value>
+colore (Gray, Cold-warm, Spectrum o Fire).</value>
   </data>
   <data name="indexControl.ToolTip" xml:space="preserve">
     <value>Inserisci gli indici dell'asse di zona [u v w] usati dal
@@ -692,12 +692,12 @@ corrisponde alla normale alla superficie del campione.</value>
 (negativa) per l'immagine visualizzata.</value>
   </data>
   <data name="labelColor.ToolTip" xml:space="preserve">
-    <value>Seleziona la scala di colori (Gray, Cold-Warm,
+    <value>Seleziona la scala di colori (Gray, Cold-warm,
 Spectrum, Fire) usata per mappare l'intensità sul colore.</value>
   </data>
   <data name="labelMasterPatternGrid.ToolTip" xml:space="preserve">
     <value>Risoluzione (pixel per lato) della griglia
-quadrata di Lambert del master pattern (64–2048).</value>
+quadrata di Lambert del master pattern (64–8192).</value>
   </data>
   <data name="colorControlExcessLine.FooterText" xml:space="preserve">
     <value>Colore</value>
@@ -761,11 +761,11 @@ resta fissa e il risultato viene riscritto nei
 campi X/Y/Z del centro del rivelatore.</value>
   </data>
   <data name="buttonFindOrientation.ToolTip" xml:space="preserve">
-    <value>Cerca le orientazioni che spiegano meglio il pattern
-sperimentale caricato, con il motore selezionato
-sopra. Nella tabella sottostante sono elencati fino
-a 10 candidati; il migliore viene raffinato a ±0,25°
-se è disponibile il master pattern.</value>
+    <value>Cerca con il metodo selezionato le orientazioni
+che meglio riproducono il pattern sperimentale.
+La tabella riporta fino a 10 candidati. Se è
+disponibile un master pattern, affina il migliore
+mediante correlazione tra immagini.</value>
   </data>
   <data name="checkBoxFlipDetectorLeftRight.ToolTip" xml:space="preserve">
     <value>Specchia il pattern e tutte le sovrapposizioni
@@ -776,12 +776,11 @@ una telecamera EBSD; selezionare solo se
 l'immagine sperimentale ha la chiralità opposta.</value>
   </data>
   <data name="checkBoxMatchDetectorResolution.ToolTip" xml:space="preserve">
-    <value>Copia alla dimensione di pixel propria del
-rivelatore, cioè un pixel immagine = un pixel del
-rivelatore. Insieme all'intervallo "Rivelatore"
-l'uscita corrisponde esattamente al numero di pixel
-del rivelatore; il lato maggiore è limitato a 4096
-px. Non selezionato, si usa la risoluzione a schermo.</value>
+    <value>Copia alla risoluzione del rivelatore (un pixel
+dell'immagine per pixel del rivelatore). Se l'opzione
+è disattivata, usa la risoluzione dello schermo.
+In entrambi i casi mantiene le proporzioni e limita
+il lato maggiore a 4096 px.</value>
   </data>
   <data name="checkBoxShowExperimentalImage.ToolTip" xml:space="preserve">
     <value>Sovrappone l'immagine EBSD sperimentale
@@ -824,11 +823,11 @@ rivelatore viene omesso, quindi l'immagine
 termina esattamente al bordo del rivelatore.</value>
   </data>
   <data name="radioButtonIndexingDictionary.ToolTip" xml:space="preserve">
-    <value>Cerca le orientazioni generando pattern di
-dizionario dal master pattern dinamico per tutte le
-orientazioni e confrontandoli tutti tramite ZNCC
-robusta. Richiede il master pattern e impiega alcuni
-secondi, ma è più affidabile della ricerca di Radon.</value>
+    <value>Dal master pattern dinamico genera i pattern per
+tutte le orientazioni della griglia e li confronta
+con il pattern sperimentale mediante ZNCC robusta.
+Richiede un master pattern. Tempi e risultati dipendono
+dalle impostazioni e dall'immagine sperimentale.</value>
   </data>
   <data name="radioButtonIndexingRadon.ToolTip" xml:space="preserve">
     <value>Cerca le orientazioni confrontando modelli
@@ -957,12 +956,13 @@ luminosa ∝ E − E_dead, nulla al di sotto. Tipicamente 0–3 keV per
 uno schermo P43 rivestito di Al; predefinito 2 keV.</value>
   </data>
   <data name="numericBoxEnergyFilter.ToolTip" xml:space="preserve">
-    <value>Filtro in energia: gli elettroni con energia di uscita pari o
-inferiore a questo valore (keV) non contribuiscono al pattern
-(filtro passa-alto ideale davanti al rivelatore). 0 = disattivato
-(predefinito). Si applica ricampionando gli elettroni Monte Carlo
-salvati; la simulazione Monte Carlo e il master pattern non
-vengono ricalcolati.</value>
+    <value>Il filtro di energia esclude dal pattern gli elettroni con
+energia di uscita pari o inferiore alla soglia (keV). Equivale
+a un filtro passa-alto ideale davanti al rivelatore. È inattivo
+a 0 (valore predefinito) e per soglie pari o superiori all'energia
+incidente. Raggruppa di nuovo in classi gli elettroni salvati,
+senza ripetere la simulazione Monte Carlo né ricalcolare il
+master pattern.</value>
   </data>
   <data name="checkBoxEnergyHistogram.Text" xml:space="preserve">
     <value>Distribuzione di energia da istogramma MC</value>
@@ -1087,20 +1087,25 @@ Intervallo 5-2000 px.</value>
     <value>Adatta all'immagine</value>
   </data>
   <data name="buttonMatchSimulation.ToolTip" xml:space="preserve">
-    <value>Imposta Min, Max e Contrasto del pattern simulato perché i
-suoi livelli al 2 % e 98 % appaiano nello stesso grigio di
-quelli di questa immagine. Polarità, Colore e i due
-appiattimenti restano invariati: appiattire entrambi o nessuno.</value>
+    <value>Regola Min, Max e Contrasto del pattern simulato in modo
+che al 2° e al 98° percentile dell'intensità corrispondano
+gli stessi livelli di grigio dei rispettivi percentili di
+questa immagine. Lascia invariati Polarità, Colore ed
+entrambe le opzioni «Appiattire il fondo». Appiattire il
+fondo di entrambe le immagini o di nessuna delle due.</value>
   </data>
   <data name="checkBoxCoherenceLoss.Text" xml:space="preserve">
     <value>Il contrasto cala con la perdita di energia</value>
   </data>
   <data name="checkBoxCoherenceLoss.ToolTip" xml:space="preserve">
-    <value>Scala il contrasto di Kikuchi di ogni fetta di energia per
-A(E) = exp(-(E0 - E) / E_c); la parte persa diventa un piedistallo
-piatto, conservando l'intensità totale.
-Senza, tutte le fette portano contrasto pieno e le bande risultano
-troppo larghe (Si 20 kV: 5 %; 1,7 % con E_c = 1 keV).</value>
+    <value>Moltiplica il contrasto di Kikuchi di ogni intervallo di energia
+per A(E) = exp(-(E0 - E) / E_c) e trasferisce la parte persa
+a un fondo uniforme, conservando l'intensità totale.
+Se l'opzione è disattivata, ogni intervallo conserva il pieno
+contrasto. Nelle prove su Si a 20 kV le bande erano in tal caso
+più larghe del 12–13 % circa rispetto al calcolo monocromatico,
+a seconda delle impostazioni di sintesi. Con il valore predefinito
+di E_c le larghezze sono molto vicine a quelle misurate.</value>
   </data>
   <!-- (260928Ch) Align E_c guidance with the manual. Previous value:
 Perdita di energia caratteristica E_c del decadimento del contrasto
@@ -1120,15 +1125,17 @@ I valori dipendono da materiale e riflessi; botallackite: circa 0,43–0,71 keV.
     <value>Intervalli di energia e profondità automatici (MC)</value>
   </data>
   <data name="checkBoxRangesFromMonteCarlo.ToolTip" xml:space="preserve">
-    <value>Attivo (predefinito): ogni Simula e Crea master pattern imposta gli
-intervalli di energia e profondità qui sotto dal risultato Monte Carlo
-(energia: da E0 fino a circa il 95 % della perdita di energia;
-profondità: fino al punto del 99,9 % della lunghezza del percorso di
-uscita, 40 passi non uniformi). I campi sono allora di sola lettura.
-Disattivo: i campi mantengono i valori inseriti e il master pattern
-viene creato con essi. Un intervallo con limite inferiore non sotto
-quello superiore, un'energia sopra E0 o un intervallo fuori dalla
-distribuzione Monte Carlo viene rifiutato con un messaggio.</value>
+    <value>Se l'opzione è attiva (impostazione predefinita), «Simula» e «Crea
+master pattern» impostano ogni volta gli intervalli in base ai
+risultati Monte Carlo. L'energia va da E0 a un valore pari circa
+a E0 meno il 95° percentile della perdita di energia. La profondità
+arriva al 99,9° percentile del cammino di uscita, in 40 passi non
+uniformi. I campi sono di sola lettura.
+Se l'opzione è disattivata, «Crea master pattern» usa i valori
+inseriti. Un messaggio segnala gli intervalli rifiutati perché
+il limite inferiore è maggiore o uguale a quello superiore,
+l'energia supera E0 o manca una sovrapposizione con i rispettivi
+intervalli automatici Monte Carlo.</value>
   </data>
   <data name="shortcutHintsToolStripMenuItem.Text" xml:space="preserve">
     <value>Suggerimenti scorciatoie</value>

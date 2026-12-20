@@ -114,7 +114,7 @@ Specify the drawing range of the crystal. There are two modes, switched with the
 In this mode the *a*, *b*, *c* axes of the unit cell are the unit of the drawing range.
 
 - **Center**: offset of the centre of the drawing range from the [Projection center](#projection-center), in fractional coordinates (positive values move it toward +*a*, +*b*, +*c*). The drawn range is (projection center + Center) ± Range. <!-- 261106Cl 作者の決定 H3/H18, C4 -->
-- **Range**: half-width of the drawing range along each of the *a*, *b* and *c* axes, measured from the centre in both directions.
+- **Range (±)**: half-width of the drawing range along each of the *a*, *b* and *c* axes, measured from the centre in both directions.
 - **Preset buttons** on the right give frequently used values (e.g. 1×1×1 cell, 2×2×2 cell).
 
 ### Bounds defined by crystal planes

@@ -2,7 +2,7 @@
 
 **ALCHEMI (Atom Location by CHannelling-Enhanced MIcroanalysis)** determina **qué sitio ocupa un dopante** midiendo los rendimientos de rayos X característicos mientras el cristal se inclina a lo largo de una fila sistemática, y leyendo la dependencia con la orientación. El simulador ALCHEMI de ReciPro calcula hacia adelante la **curva de inclinación (rendimiento de ionización frente a orientación)** a partir de una estructura cristalina y un conjunto de hipótesis de sitio.
 
-> **Es una función Preview.** La v1 solo realiza **cálculo directo unidimensional**; el ajuste a datos experimentales y el mapa 2D (2D-HARECXS) no están implementados (esas pestañas están ocultas). **Hasta donde saben los autores, no existe ningún otro simulador directo de ALCHEMI disponible públicamente.** Como no hay implementación con la que contrastar, lea [Alcance y limitaciones conocidas](#alcance-y-limitaciones-conocidas) antes de usar los resultados cuantitativamente.
+> **Función en versión preliminar.** La v1 solo realiza **cálculo directo unidimensional**. El ajuste a datos experimentales y el mapa 2D (2D-HARECXS) no están implementados (esas pestañas están ocultas). **Hasta donde saben los autores, no existe ningún otro simulador directo de ALCHEMI disponible públicamente.** Lea [Alcance y limitaciones conocidas](#alcance-y-limitaciones-conocidas) antes de usar los resultados cuantitativamente.
 
 Se abre desde el menú **Opciones** del [Simulador de difracción](index.md) → **Simulador ALCHEMI...**
 
@@ -25,7 +25,7 @@ Las fórmulas y las definiciones de los símbolos se encuentran en [A3.6. Cálcu
 
 ### Componente descanalizada
 
-Desmarcar **Incluir la componente descanalizada** en el cuadro **Cálculo** elimina este término. Supone decenas de por ciento del rendimiento total a espesores típicos, así que omitirlo hace que el contraste de sitio parezca más fuerte de lo que es.
+Al desmarcar **Incluir la componente descanalizada** en **Cálculo** se elimina este término. Según el espesor, su contribución al rendimiento total, expresada en porcentaje, puede alcanzar varias decenas. Omitirlo puede exagerar el contraste entre sitios tras la normalización.
 
 ### Magnitud de salida {#output-quantity}
 
@@ -39,7 +39,7 @@ Para un canal de capa, la magnitud primaria es el **número de vacantes de capa 
 
 La etapa 2 en particular no se recupera después multiplicando la curva terminada por un único factor de absorción: habría que resolver antes el rendimiento en profundidad. Comparar estas curvas con intensidades medidas, factores k o composiciones exige por tanto realizar fuera de ReciPro las etapas que ReciPro no realiza: las tres para un canal de capa y, para una serie de líneas, las etapas 2 y 3 y la cascada Auger de la etapa 1.
 
-Fíjese en cuáles sobreviven a una normalización. Las etapas 1 y 3, y cualquier absorción tratada como constante, son **multiplicativas e independientes de la orientación**, así que desaparecen en la normalización ICP (media del barrido), incluso para dos líneas de energías muy distintas. **La autoabsorción, en general, no**: la canalización cambia la distribución en profundidad en que se crean las vacantes, de modo que la fracción absorbida varía a lo largo del barrido y sobrevive a la normalización. Es contra ese residuo que ayuda elegir líneas de energía parecida.
+La normalización ICP divide cada curva por su media a lo largo del barrido. Los efectos de las etapas 1 y 3 y de la absorción se cancelan si actúan como **factores multiplicativos independientes de la orientación**, incluso para líneas de energías muy distintas. Los fondos aditivos y los picos solapados pueden persistir. **En general, la autoabsorción tampoco se cancela**. La canalización modifica la distribución en profundidad de las vacantes, por lo que la fracción absorbida varía durante el barrido. Elegir líneas de energía similar ayuda a reducir este efecto residual.
 
 ---
 
@@ -50,14 +50,14 @@ Fíjese en cuáles sobreviven a una normalización. Las etapas 1 y 3, y cualquie
 | Elemento | Descripción | Predeterminado |
 |----------|-------------|----------------|
 | **Fila g = ( h k l )** | Fila sistemática a barrer, dada como los índices de reflexión $(h\,k\,l)$ de su vector de la red recíproca $\mathbf{g} = h\mathbf{a}^* + k\mathbf{b}^* + l\mathbf{c}^*$, no como una dirección $[u\,v\,w]$. El eje de inclinación se toma perpendicular tanto al haz como a este $\mathbf{g}$, de modo que el barrido recorre esta fila a través de sus condiciones de Bragg | (1 0 0) |
-| **Rango ±** | Semianchura del barrido de inclinación (mrad). Más allá de unos 10 mrad ya no se garantiza una base unión fija, y más allá de 30 mrad queda fuera de la garantía de la v1 | 8 mrad |
+| **Rango  ±** | Semianchura del barrido de inclinación (mrad). Los avisos se refieren a la anchura total. Si supera los 10 mrad, compruebe la convergencia con la base ampliada. Por encima de 30 mrad, la v1 ya no garantiza una base fija durante el barrido. El valor predeterminado de ±8 mrad ya supera el primer umbral | 8 mrad |
 | **Puntos** | Número de puntos del barrido (3–1001) | 101 |
 
-La línea inferior muestra el ángulo de Bragg $\theta_B$ de la fila elegida, a cuántos $\theta_B$ corresponde la anchura del barrido, y el paso de inclinación, de modo que se ve hasta dónde llega realmente el barrido antes de ejecutarlo.
+La línea inferior muestra el ángulo de Bragg $\theta_B$ de la fila seleccionada, la semianchura del barrido en unidades de $\theta_B$ y el paso de inclinación. Así puede comprobar el alcance del barrido antes de iniciarlo.
 
 ⚠ **El valor por defecto de ±8 mrad es un punto de partida cómodo, no un óptimo de la literatura.** La revisión de Jones (2002) no prescribe ninguna anchura numérica de barrido en mrad, y los límites superiores citados en la tabla anterior son límites del cálculo numérico de la v1, no recomendaciones. Juzgue la amplitud en unidades de $\theta_B$ (es lo que indica la línea bajo la tabla) y elíjala de modo que los rasgos dinámicos que quiere comparar queden dentro del barrido.
 
-⚠ La afirmación de que la iluminación puede abrirse hasta **aproximadamente el ángulo de Bragg** — dada por Jones para la condición optimizada de fila sistemática — se refiere al **semiángulo de convergencia del cono incidente**, es decir, a **Dispersión angular** en el cuadro **Cálculo** de más abajo. **No** es una semianchura de barrido recomendada. Son magnitudes distintas y no deben confundirse.
+⚠ Cuando Jones indica que, en la condición óptima de fila sistemática, la iluminación se puede abrir hasta **aproximadamente el ángulo de Bragg**, se refiere al **semiángulo de convergencia del cono incidente**. El campo **Dispersión angular** de **Cálculo** pide la anchura total a media altura de una gaussiana. **No** es una recomendación sobre la semianchura del barrido de inclinación. Son magnitudes distintas.
 
 ### Espesor
 
@@ -69,18 +69,18 @@ El contraste de sitio cambia mucho —e incluso puede invertir su signo— entre
 
 | Elemento | Descripción | Predeterminado |
 |----------|-------------|----------------|
-| **Ondas difr. máx.** | Cota superior del número de ondas de Bloch por orientación (1–1600). La unión sobre todo el barrido es mayor | 120 |
+| **Ondas difr. máx.** | Número solicitado de haces difractados por orientación (1–1600). Los empates en el umbral pueden aumentar el número real. El cálculo usa la unión de las reflexiones seleccionadas a lo largo del barrido | 120 |
 | **Solucionador** | Motor de cálculo del problema de autovalores: **Nativo** (Eigen C++) o **Gestionado** (.NET). Donde el solucionador nativo no está disponible, la elección queda fijada en Gestionado | Nativo |
 | **Incluir la componente descanalizada** | Si se suma la componente descanalizada ($Y_\text{dech}$ en [A3.6](../appendix/a3-bloch-wave/alchemi.md)) | activado |
 | **Dispersión angular** | Convoluciona la curva con la dispersión angular del haz incidente: **Ninguno** o **Gaussian** con una anchura a media altura en mrad. Es un posprocesado sobre el eje de orientaciones, aplicado **antes** de la normalización de visualización | Ninguno |
 
-**El tope de 1600 haces es la contrapartida del rango tabulado $s \le 16\ \text{Å}^{-1}$ del factor de forma de ionización.** En la práctica, incluso 1600 haces solo requieren unos 10,5 Å⁻¹, así que el rango tabulado nunca se agota mientras se respete el tope. El valor realmente alcanzado se indica en la primera línea del cuadro de [diagnóstico de la base](#diagnóstico-de-la-base) bajo el gráfico.
+El límite de entrada de 1600 haces se eligió teniendo en cuenta el intervalo tabulado del factor de forma de ionización, $s \le 16\ \text{Å}^{-1}$. En una prueba con β-AlCo, al solicitar 1600 haces se obtuvo una cota superior de unos 10,5 Å⁻¹. En otras condiciones se puede superar el intervalo tabulado. La primera línea del [diagnóstico de la base](#diagnóstico-de-la-base), bajo la gráfica, indica la cota superior estimada para la base seleccionada.
 
 ### Canales de ionización
 
-Lista de elemento y capa a ionizar. Cada fila se lee `elemento (Z) capa   energía del borde   U = sobretensión`, con una etiqueta entre paréntesis donde hace falta precaución.
+La lista muestra las capas y las series de rayos X característicos disponibles para los elementos del cristal actual. Cada fila se lee `elemento (Z) capa   energía del borde   U = sobretensión`, con una etiqueta entre paréntesis donde hace falta precaución.
 
-- Los canales que **no pueden excitarse** (la energía incidente está por debajo del borde de absorción) o que quedan **fuera del rango tabulado** se listan con el motivo y no pueden marcarse
+- Los canales que **no pueden excitarse** (la energía incidente está por debajo del borde de absorción) o que quedan **fuera del intervalo tabulado de energías incidentes** se listan con el motivo y no pueden marcarse
 - Los canales cuya sobretensión $U = E_0/E_\text{edge}$ es inferior a 1,2 llevan una advertencia, porque allí la sección eficaz es menos fiable
 
 ### Hipótesis de sitio
@@ -111,31 +111,31 @@ Al terminar el cálculo se dibuja una curva por cada par sitio × canal. La leye
 
 ### Contraste y correlación
 
-Las últimas líneas del cuadro de diagnóstico de solo lectura bajo la curva (desplácese para ver el resto; el texto se puede seleccionar y copiar) indican, por serie, el **contraste** $(\max-\min)/\text{mean}$ y el **coeficiente de correlación** $r$ frente a la primera serie. Es un resumen para juzgar de un vistazo qué sitio está actuando: dos series con $r$ próximo a $+1$ tienen la misma dependencia con la orientación, es decir, esos datos no pueden separar esos sitios.
+Las últimas líneas del cuadro de diagnóstico de solo lectura bajo la curva (desplácese para ver el resto; el texto se puede seleccionar y copiar) indican, por serie, el **contraste** $(\max-\min)/\text{mean}$ y el **coeficiente de correlación** $r$ frente a la primera serie. El resumen ayuda a identificar los sitios que contribuyen a la señal. Dos series con $r$ próximo a $+1$ dependen de la orientación de forma similar, por lo que puede ser difícil distinguir las contribuciones de ambos sitios solo con esos datos.
 
 ### Diagnóstico de la base
 
-Las primeras líneas del cuadro de diagnóstico informan del estado de la base, un elemento por línea.
+Las primeras líneas del cuadro de diagnóstico indican el estado de la base.
 
 ```text
-basis 347 (184 + 163)   F(s) ≤ 6.20 Å⁻¹   expanded-basis 6.7e-3
+basis 347 (184 + 163)   s ≤ 6.20 Å⁻¹   expanded-basis 6.7e-3
 ⚠ aptitud para ajuste NO evaluada (v1 no certifica ajustes cuantitativos de ocupación)
 ⚠ Experimental: contrastado solo frente a un código multislice (beta-AlCo [001], 250 keV)
 ```
 
 - **basis N (solo centro + añadidos por la unión)** : tamaño de la unión verdadera de reflexiones sobre todas las orientaciones del barrido
-- **F(s) ≤ … Å⁻¹** : el mayor argumento del factor de forma que la base realmente requirió
-- **expanded-basis** : máxima diferencia relativa al resolver de nuevo el centro y ambos extremos del barrido con una base 1,25×. Es un **sustituto del error de convergencia**
-- **aptitud para ajuste** : la v1 informa siempre **NO evaluada**. El diagnóstico tiene tres defectos conocidos —su denominador es el
-  máximo sobre todo el tensor, su numerador es el rendimiento absoluto, y pasa trivialmente cuando la base 1,25× no crece de
-  verdad—, así que certificar un resultado como «apto» erraría en la dirección peligrosa
+- **s ≤ … Å⁻¹** : cota superior del argumento $s$ del factor de forma, estimada a partir de la longitud del vector más largo de la red recíproca incluido en la base
+- **expanded-basis** : se multiplica por 1,25 el número solicitado de haces por orientación y se vuelve a formar la unión de las reflexiones. Se recalculan los rendimientos en el punto medio y en los dos extremos del barrido. Se divide la mayor diferencia absoluta por el mayor valor absoluto del rendimiento recalculado entre todas las comparaciones. Este cociente sirve como **estimación del error de convergencia**
+- **aptitud para ajuste** : la v1 siempre indica **NO evaluada**. El diagnóstico tiene tres limitaciones. El denominador es el mayor valor absoluto
+  del rendimiento recalculado entre todas las comparaciones, se usan rendimientos sin normalizar y la diferencia puede ser nula si la base
+  seleccionada no llega a ampliarse. Por ello, certificar la aptitud de un resultado podría dar una falsa sensación de seguridad
 - **Experimental** : cada ejecución lleva esta etiqueta junto con el rango verificado, porque solo β-AlCo se ha comprobado cuantitativamente
 
-⚠ **La v1 no certifica ajustes cuantitativos de ocupación.** El valor bruto del diagnóstico se sigue mostrando y cuanto menor mejor, pero trátelo como una indicación, no como una marca de aprobado. Tenga en cuenta además que se define sobre el **rendimiento absoluto**, por lo que resulta conservador si solo mira el ICP (que divide por la media del barrido).
+⚠ **La v1 no certifica ajustes cuantitativos de ocupación.** Se muestra el valor bruto del diagnóstico. Cuanto menor sea, mejor, pero solo debe tomarse como orientación. El diagnóstico usa **rendimientos sin normalizar**. Tras dividir por la media del barrido, los cambios en el ICP pueden ser mayores o menores.
 
 En las siguientes situaciones se añaden más advertencias como líneas independientes (cada una precedida de ⚠) en el cuadro de diagnóstico.
 
-- **Tensión de aceleración por debajo de 80 kV** : a esta tensión la tabla de factores de forma no garantiza $s$ hasta $16\ \text{Å}^{-1}$. El cálculo en sí sigue siendo correcto mientras el $s$ requerido por la base permanezca dentro del rango certificado, así que se trata de un **aviso, no de un rechazo**
+- **Tensión de aceleración desde 30 kV hasta menos de 80 kV** : en este intervalo, la tabla de factores de forma no garantiza valores de $s$ hasta $16\ \text{Å}^{-1}$. Esta limitación no afecta al cálculo si el $s$ que requiere la base se mantiene dentro del intervalo certificado. Se muestra un **aviso** y el cálculo continúa
 - **Truncamiento del factor de forma** : allí donde $F(s)$ más allá del rango certificado se truncó a cero, **se muestra numéricamente la cota de error resultante $|F| \le \varepsilon$**. Nada se extrapola en silencio
 
 ---
@@ -191,20 +191,20 @@ Al juzgar un resultado, mantenga separadas tres cosas distintas.
 
 ### Rango verificado cuantitativamente
 
-**β-AlCo [001] a 250 keV, canales Al-K / Co-K / Co-L**, y nada más. Comparado con un cálculo multicapa con fonones congelados (py_multislice) cuya formulación dinámica es completamente independiente:
+Solo se ha verificado **β-AlCo [001] a 250 keV, canales Al-K / Co-K / Co-L**. En la comparación inicial se usaron los datos de factores de forma v3 y un cálculo *multislice* independiente con fonones congelados (py_multislice). Los valores siguientes corresponden, por orden, a 2, 4, 10, 20 y 30 nm. Cada valor es el residuo cuadrático medio (RMS) dividido por la variación de pico a pico del ICP de py_multislice.
 
-- **Sitio Al (columna ligera)** : residuo RMS respecto a la modulación ICP ≤3,2 % a todos los espesores, ≤0,6 % para $t \ge 10$ nm
-- **Sitio Co (columna pesada)** : ≤3 % para $t \le 4$ nm, pero **6–17 % para $t \gtrsim 10$ nm**
+- **Sitio de Al (columna ligera)** : Al-K, 3,24, 1,60, 0,40, 0,37 y 0,55 %
+- **Sitio de Co (columna pesada)** : Co-K, 3,30, 1,09, 6,18, 9,08 y 8,43 %. Co-L, 4,07, 2,14, 16,52, 11,16 y 4,70 %
 
-Cualquier otro sistema, elemento, capa o tensión es «calculable» pero no «verificado cuantitativamente».
+Los demás sistemas, elementos, capas y tensiones admitidos no se han sometido a las mismas comprobaciones cuantitativas.
 
 **No se ha realizado ninguna comparación con datos experimentales.** La comparación anterior es entre códigos, en el intervalo $t$ = 2–30 nm. El valor de 10–19 puntos citado en la sección siguiente es un *diagnóstico* para aislar la causa de la discrepancia: no es una corrección que aplique el simulador, y la concordancia obtenida tras aplicarla no se reivindica como verificación.
 
 ### Error sistemático conocido: el término descanalizado no tiene correlación de sitio
 
-El término descanalizado de la v1 es una constante independiente de la orientación, por lo que su único efecto sobre el ICP es acercarlo a 1. En realidad, parte de los electrones dispersados térmicamente vuelve a canalizarse en las columnas y, al ser dispersores fuertes, regresa **preferentemente a las columnas pesadas**. En la comparación anterior, la magnitud efectiva de esta contribución estaba **subestimada en 10–19 puntos en las columnas pesadas**.
+En la v1, el rendimiento de la componente descanalizada depende del flujo coherente perdido en cada orientación, pero no presenta correlación con el sitio. Puede reducir la modulación del ICP. Una posible explicación de la discrepancia es que parte de los electrones dispersados térmicamente vuelva a canalizarse de forma preferente en las columnas pesadas. Para Co-K a 10, 20 y 30 nm, la fracción efectiva de fondo deducida de un ajuste con fondo constante superó en **unos 10–19 puntos porcentuales** la fracción descanalizada calculada.
 
-→ **Para sitios ligeros o poco dispersantes, o para $t \lesssim 5$ nm, el acuerdo con una implementación independiente es del 1–3 %. Para columnas pesadas con $t \gtrsim 10$ nm hay un error sistemático del 6–17 % de la modulación ICP.** Un modelo de reinyección con correlación de sitio queda aplazado a la v1.1 o posterior.
+→ **En esta comparación, tanto en Co-K como en Co-L, los residuos relativos a 10, 20 y 30 nm fueron mayores que a 2 y 4 nm. En Al-K, el residuo relativo fue inferior al 0,6 % a 10, 20 y 30 nm.** El modelo de reinyección con correlación de sitio se aplaza a la v1.1 o posterior.
 
 ### No incluido en el modelo directo
 
@@ -223,7 +223,7 @@ La matriz de ionización de la v1 es función de un único vector $G = \mathbf{g
 
 ⚠ **Esa cifra es una guía empírica y dependiente del modelo, no un corte estricto, y ReciPro no la usa para rechazar nada.** Las líneas por debajo se calculan con normalidad, y a menudo son las de interés: Al-K está en 1,49 keV y Co-L en 0,79 keV, y ambas pertenecen al conjunto β-AlCo empleado en la comparación entre códigos de más arriba.
 
-Lo que marca esa cifra es dónde la reducción a un **único** vector $G$ empieza a resultar insuficiente. El suceso de ionización no ocurre sobre el núcleo: su probabilidad es máxima a una distancia finita del núcleo, y esa distancia crece a medida que baja la energía necesaria. Repare en lo que la aproximación conserva y lo que no: $F_c(|G|/2)$ depende del momento, así que **sí** se conserva un alcance de interacción finito; lo que se pierde es la dependencia separada de las dos transferencias de momento, es decir, la estructura no local de la MDFF completa. Al crecer la deslocalización, es esa estructura omitida la que empieza a importar.
+Lo que marca esa cifra es dónde la reducción a un **único** vector $G$ empieza a resultar insuficiente. En general, cuanto menor es la pérdida de energía, mayor es la deslocalización espacial de la ionización de capas internas por el haz de electrones. $F_c(|G|/2)$ depende del momento, así que **sí** se conserva un alcance de interacción finito. Lo que se pierde es la dependencia separada de las dos transferencias de momento, es decir, la estructura no local de la MDFF completa. Al crecer la deslocalización, es esa estructura omitida la que empieza a importar.
 
 La energía de la línea por sí sola no puede certificar un resultado: influyen la extensión espacial de la capa, la orientación, el espesor y los vectores recíprocos que la base realmente requiere. Trate 3–4 keV como una señal para mirar con más cuidado, no como una marca de aprobado. Cuando pueda elegir, comparar líneas de **energía parecida** tiende a hacer más comparable el sesgo de deslocalización de ambas; Jones (2002) recomienda exactamente eso como primer paso práctico, y como segundo, preferir una fila sistemática a un eje de zona, que es la geometría que calcula la v1 (un eje de zona canaliza con más fuerza, pero necesita una corrección de deslocalización mayor).
 
@@ -234,7 +234,7 @@ La energía de la línea por sí sola no puede certificar un resultado: influyen
 - **Solo aproximación de trazador** : la superposición lineal de respuestas de sitio solo vale en el límite diluido en que el dopante no perturba el campo de ondas elástico. La VCA a concentración finita queda fuera del alcance de la v1
 - **Aproximación de factor de forma local** : la matriz de ionización $\mu$ ([A3.6](../appendix/a3-bloch-wave/alchemi.md)) es función únicamente de $G = \mathbf{g}_h - \mathbf{g}_g$, no la MDFF de dos momentos (Modelo A de OAR 1999). La aproximación es más débil para capas K de elementos ligeros y bordes de baja energía — véase [arriba](#local-approximation)
 - **Vacantes para los canales de capa, fotones de rayos X generados para las series de líneas** : el rendimiento de fluorescencia y la ramificación de líneas se aplican solo a las series de líneas, sin la cascada Auger
-- **La cota inferior de la tensión de aceleración es 80 kV** : es la tensión más baja a la que puede garantizarse $s = 16\ \text{Å}^{-1}$, no un umbral de rechazo
+- **El intervalo admitido de tensiones de aceleración es de 30–400 kV.** Entre 80 y 400 kV se garantiza todo el intervalo hasta $s = 16\ \text{Å}^{-1}$. Para las tensiones admitidas por debajo de 80 kV, el intervalo certificado de $s$ puede ser menor
 
 ---
 

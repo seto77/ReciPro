@@ -66,7 +66,7 @@
     <value>Informazioni sugli atomi (tutte le coordinate sono in Å)</value>
   </data>
   <data name="label2.Text" xml:space="preserve">
-    <value>Intervallo</value>
+    <value>Intervallo (±)</value>
   </data>
   <data name="label4.Text" xml:space="preserve">
     <value>Imposta intervallo a</value>
@@ -496,7 +496,7 @@ definiti in base alla cella elementare come segue</value>
 in base ai piani cristallini come segue</value>
   </data>
   <data name="checkBoxUnitCell.ToolTip" xml:space="preserve">
-    <value>Mostra gli spigoli della cella elementare sovrapposti alla struttura 3-D.</value>
+    <value>Mostra o nasconde la cella elementare: spigoli, facce e sottocelle.</value>
   </data>
   <data name="radioButtonCellPlaneColorAll.ToolTip" xml:space="preserve">
     <value>Imposta il colore per tutti i piani della cella</value>
@@ -516,7 +516,7 @@ all'asse a (usato quando è selezionato 'Ogni piano').</value>
   </data>
   <data name="colorControlCellPlaneA.ToolTip1" xml:space="preserve">
     <value>Colore della faccia della cella elementare normale
-all'asse a (usato quando è selezionato 'Each plane').</value>
+all'asse a (usato quando è selezionato 'Ogni piano').</value>
   </data>
   <data name="colorControlCellPlaneB.ToolTip" xml:space="preserve">
     <value>Colore della faccia della cella elementare normale
@@ -524,7 +524,7 @@ all'asse b (usato quando è selezionato 'Ogni piano').</value>
   </data>
   <data name="colorControlCellPlaneB.ToolTip1" xml:space="preserve">
     <value>Colore della faccia della cella elementare normale
-all'asse b (usato quando è selezionato 'Each plane').</value>
+all'asse b (usato quando è selezionato 'Ogni piano').</value>
   </data>
   <data name="colorControlCellPlaneC.ToolTip" xml:space="preserve">
     <value>Colore della faccia della cella elementare normale
@@ -532,7 +532,7 @@ all'asse c (usato quando è selezionato 'Ogni piano').</value>
   </data>
   <data name="colorControlCellPlaneC.ToolTip1" xml:space="preserve">
     <value>Colore della faccia della cella elementare normale
-all'asse c (usato quando è selezionato 'Each plane').</value>
+all'asse c (usato quando è selezionato 'Ogni piano').</value>
   </data>
   <data name="numericBoxCellPlaneAlpha.ToolTip" xml:space="preserve">
     <value>Opacità dei piani della cella (1: opaco, 0: trasparente)</value>
@@ -558,7 +558,7 @@ l'asse a (usato quando è selezionato 'Ogni spigolo').</value>
   </data>
   <data name="colorControlCellEdgeA.ToolTip1" xml:space="preserve">
     <value>Colore degli spigoli della cella elementare lungo
-l'asse a (usato quando è selezionato 'Each edge').</value>
+l'asse a (usato quando è selezionato 'Ogni spigolo').</value>
   </data>
   <data name="colorControlCellEdgeB.ToolTip" xml:space="preserve">
     <value>Colore degli spigoli della cella elementare lungo
@@ -566,7 +566,7 @@ l'asse b (usato quando è selezionato 'Ogni spigolo').</value>
   </data>
   <data name="colorControlCellEdgeB.ToolTip1" xml:space="preserve">
     <value>Colore degli spigoli della cella elementare lungo
-l'asse b (usato quando è selezionato 'Each edge').</value>
+l'asse b (usato quando è selezionato 'Ogni spigolo').</value>
   </data>
   <data name="colorControlCellEdgeC.ToolTip" xml:space="preserve">
     <value>Colore degli spigoli della cella elementare lungo
@@ -574,7 +574,7 @@ l'asse c (usato quando è selezionato 'Ogni spigolo').</value>
   </data>
   <data name="colorControlCellEdgeC.ToolTip1" xml:space="preserve">
     <value>Colore degli spigoli della cella elementare lungo
-l'asse c (usato quando è selezionato 'Each edge').</value>
+l'asse c (usato quando è selezionato 'Ogni spigolo').</value>
   </data>
   <data name="trackBarCellEdgeWidth.ToolTip" xml:space="preserve">
     <value>Larghezza della linea degli spigoli della cella elementare, in pixel (1-5).</value>
@@ -789,11 +789,11 @@ con traslazione) del gruppo spaziale</value>
   </data>
   <data name="colorControlLabelColor.ToolTip" xml:space="preserve">
     <value>Colore fisso applicato alle etichette degli atomi (usato
-quando è selezionato 'Use fixed color')</value>
+quando è selezionato 'Usa colore fisso')</value>
   </data>
   <data name="colorControlLabelColor.ToolTip1" xml:space="preserve">
     <value>Colore fisso applicato alle etichette degli atomi (usato
-quando è selezionato 'Use fixed color')</value>
+quando è selezionato 'Usa colore fisso')</value>
   </data>
   <data name="numericBoxAxisLineWidth.ToolTip" xml:space="preserve">
     <value>Spessore della linea dei simboli degli assi di simmetria (0.5-10)</value>
@@ -816,17 +816,17 @@ di simmetria, in percentuale (20-500%)</value>
   <data name="numericBoxSubCellA.ToolTip" xml:space="preserve">
     <value>Numero di suddivisioni della cella elementare lungo
 l'asse a (intero, 1-10) per la griglia di sotto-cella
-mostrata quando 'Show subcell' è attivato.</value>
+mostrata quando 'Mostra sottocella' è attivato.</value>
   </data>
   <data name="numericBoxSubCellB.ToolTip" xml:space="preserve">
     <value>Numero di suddivisioni della cella elementare lungo
 l'asse b (intero, 1-10) per la griglia di sotto-cella
-mostrata quando 'Show subcell' è attivato.</value>
+mostrata quando 'Mostra sottocella' è attivato.</value>
   </data>
   <data name="numericBoxSubCellC.ToolTip" xml:space="preserve">
     <value>Numero di suddivisioni della cella elementare lungo
 l'asse c (intero, 1-10) per la griglia di sotto-cella
-mostrata quando 'Show subcell' è attivato.</value>
+mostrata quando 'Mostra sottocella' è attivato.</value>
   </data>
   <data name="toolStripButtonAtomLabels.ToolTipText" xml:space="preserve">
     <value>Mostra/nasconde le etichette degli atomi (simboli
@@ -850,7 +850,7 @@ diffuso per la visualizzazione di strutture cristalline).</value>
 (assi di rotazione, piani di riflessione, assi elicoidali, ecc.).</value>
   </data>
   <data name="toolStripButtonUnitCell.ToolTipText" xml:space="preserve">
-    <value>Mostra/nasconde il telaio e le facce della cella elementare.</value>
+    <value>Mostra o nasconde la cella elementare: spigoli, facce e sottocelle.</value>
   </data>
   <data name="checkBoxShowSymmetryElements.ToolTip" xml:space="preserve">
     <value>Sovrappone gli elementi di simmetria del cristallo

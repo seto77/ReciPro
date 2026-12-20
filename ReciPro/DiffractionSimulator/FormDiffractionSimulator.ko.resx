@@ -487,18 +487,21 @@ g 벡터의 길이)가 표시됩니다</value>
 (방위각 눈금의 방사선과 같은 정의입니다)</value>
   </data>
   <data name="toolStripButtonExcitationError.ToolTipText" xml:space="preserve">
-    <value>체크하면 각 점에 대해 여기 오차 s_g가 표시되며,
-역격자점이 정확한 브래그 조건/에발트 구 조건에서
-얼마나 벗어나 있는지를 나타냅니다.</value>
+    <value>각 스폿의 역격자점이 에발트 구에서 얼마나
+벗어났는지 표시합니다. 동역학 모드에서는 여기 오차
+s_g를, 그 밖의 평행 빔 모드에서는 반지름 방향의
+편차를 부호와 함께 표시합니다.</value>
   </data>
   <data name="toolStripButtonFg.Text" xml:space="preserve">
     <value>강도</value>
   </data>
   <data name="toolStripButtonFg.ToolTipText" xml:space="preserve">
-    <value>체크하면 각 점의 강도를 가장 강한 반사를 100%로 한
-비율로 표시합니다. 운동학에서는 |Fg|²(여기 오차 미포함),
-동역학 이론에서는 |Φg|²와 회절파의 복소 진폭
-Φg = Re + Im i입니다. '여기 오차만'에서는 표시하지 않습니다.</value>
+    <value>가장 강한 반사를 100%로 두고 각 스폿의 강도를
+표시합니다. 운동학 모드에서는 여기 오차를 제외한
+|Fg|²를, 동역학 모드에서는 |Φg|²에 이어 Φg의 실수부와
+허수부를 표시합니다. PED에서 Φg는 평균 강도의
+제곱근이며 위상 정보가 없습니다.
+'여기 오차만'을 선택하면 아무것도 표시하지 않습니다.</value>
   </data>
   <data name="trackBarStrSize.ToolTip" xml:space="preserve">
     <value>문자 크기를 설정합니다</value>
@@ -545,46 +548,46 @@ g 벡터의 길이)가 표시됩니다</value>
     <value>배경색을 설정합니다</value>
   </data>
   <data name="radioButtonKikuchiThresholdOfStructureFactor.ToolTip" xml:space="preserve">
-    <value>키쿠치 선에 사용할 반사를 구조 인자(가장 강한
+    <value>기쿠치 선에 사용할 반사를 구조 인자(가장 강한
 반사 순)로 선택합니다.</value>
   </data>
   <data name="radioButtonKikuchiThresholdOfLength.ToolTip" xml:space="preserve">
-    <value>키쿠치 선에 사용할 반사를
-1/d(면간 거리) 임계값으로 선택합니다.</value>
+    <value>1/d(면간 거리의 역수)의 임계값으로
+기쿠치 선을 그릴 반사를 선택합니다.</value>
   </data>
   <data name="numericBoxKikuchiThresholdOfStructureFactor.ToolTip" xml:space="preserve">
-    <value>키쿠치 선을 그리는 데 사용하는, 구조 인자가
+    <value>기쿠치 선을 그리는 데 사용하는, 구조 인자가
 큰 순서의 반사 개수를 설정합니다.</value>
   </data>
   <data name="numericBoxKikuchiThresholdOfLength.ToolTip" xml:space="preserve">
     <value>1/d(역격자 길이)가 이 값(nm⁻¹)보다 작은 반사에
-대해서만 키쿠치 선을 그립니다. 즉, 면간 거리가
+대해서만 기쿠치 선을 그립니다. 즉, 면간 거리가
 1/값보다 큰 반사만 표시됩니다.</value>
   </data>
   <data name="numericBoxKikuchiThresholdOfLength.ToolTip1" xml:space="preserve">
     <value>1/d(역격자 길이)가 이 값(nm⁻¹)보다 작은 반사에
-대해서만 키쿠치 선을 그립니다. 즉, 면간 거리가
+대해서만 기쿠치 선을 그립니다. 즉, 면간 거리가
 1/값보다 큰 반사만 표시됩니다.</value>
   </data>
   <data name="colorControlExcessLine.ToolTip" xml:space="preserve">
-    <value>동역학적 키쿠치 밴드의 과잉(밝은) 쪽 색입니다. 밴드
+    <value>동역학적 기쿠치 밴드의 과잉(밝은) 쪽 색입니다. 밴드
 대비가 양수인, 즉 강도가 확산 배경보다 높은
 픽셀입니다.</value>
   </data>
   <data name="trackBarLineWidth.ToolTip" xml:space="preserve">
-    <value>기하학적·운동학적 키쿠치 선의 선 굵기(펜 두께)입니다
+    <value>기하학적·운동학적 기쿠치 선의 선 굵기(펜 두께)입니다
 (1〜10000, 기본 4000). 실제 굵기는 표시 해상도에도
 비례합니다. 동역학적 밴드의 폭은 계산된 프로파일로
 정해지므로 영향받지 않습니다.</value>
   </data>
   <data name="labelKikuchiLineWidth.ToolTip" xml:space="preserve">
-    <value>기하학적·운동학적 키쿠치 선의 선 굵기(펜 두께)입니다
+    <value>기하학적·운동학적 기쿠치 선의 선 굵기(펜 두께)입니다
 (1〜10000, 기본 4000). 실제 굵기는 표시 해상도에도
 비례합니다. 동역학적 밴드의 폭은 계산된 프로파일로
 정해지므로 영향받지 않습니다.</value>
   </data>
   <data name="tabPageKikuchi.ToolTipText" xml:space="preserve">
-    <value>키쿠치</value>
+    <value>기쿠치</value>
   </data>
   <data name="colorControlDebyeRing.ToolTip" xml:space="preserve">
     <value>디바이 링의 색을 설정합니다</value>
@@ -969,7 +972,8 @@ mm 단위로 표시합니다(원점: 패턴의 발 위치).</value>
     <value>회절 점의 불투명도를 설정합니다</value>
   </data>
   <data name="trackBarSpotOpacity.ToolTip" xml:space="preserve">
-    <value>회절 점의 불투명도를 설정합니다</value>
+    <value>회절 스폿의 불투명도를 설정합니다. 가우스형 스폿에는
+색상 척도가 Gray일 때만 적용됩니다.</value>
   </data>
   <data name="flowLayoutPanelSpotOpacity.ToolTip" xml:space="preserve">
     <value>회절 점의 불투명도를 설정합니다</value>
@@ -1135,7 +1139,7 @@ mm 단위로 표시합니다(원점: 패턴의 발 위치).</value>
     <value>스케일</value>
   </data>
   <data name="labelKikuchiMode.ToolTip" xml:space="preserve">
-    <value>키쿠치 선의 표시 모드입니다. 오른쪽 설정 그룹이 모드에 따라
+    <value>기쿠치 선의 표시 모드입니다. 오른쪽 설정 그룹이 모드에 따라
 바뀝니다.
 기하학적: 선택된 모든 선을 하나의 고정 색으로 그립니다.
 운동학적: 선의 불투명도가 각 반사의 운동학적 상대
@@ -1145,7 +1149,7 @@ mm 단위로 표시합니다(원점: 패턴의 발 위치).</value>
 대신 그려집니다.</value>
   </data>
   <data name="comboBoxKikuchiMode.ToolTip" xml:space="preserve">
-    <value>키쿠치 선의 표시 모드입니다. 오른쪽 설정 그룹이 모드에 따라
+    <value>기쿠치 선의 표시 모드입니다. 오른쪽 설정 그룹이 모드에 따라
 바뀝니다.
 기하학적: 선택된 모든 선을 하나의 고정 색으로 그립니다.
 운동학적: 선의 불투명도가 각 반사의 운동학적 상대
@@ -1162,7 +1166,7 @@ mm 단위로 표시합니다(원점: 패턴의 발 위치).</value>
 고정하세요.</value>
   </data>
   <data name="numericBoxKikuchiBandNumber.ToolTip" xml:space="preserve">
-    <value>동역학적 프로파일로 그리는 키쿠치 밴드의 수입니다
+    <value>동역학적 프로파일로 그리는 기쿠치 밴드의 수입니다
 (1〜50, 기본 30). 반사를 먼저 구조 인자로 정렬한 뒤
 동역학적 대비가 큰 상위 N개를 유지합니다. 값이 크면
 밴드가 많이 표시되지만 계산이 오래 걸립니다. 왼쪽의 반사 선택
@@ -1189,7 +1193,7 @@ x2.0). 오른쪽으로 움직이면 약한 밴드가 살아나고,
 바꾸며 계산된 강도는 바꾸지 않습니다.</value>
   </data>
   <data name="colorControlDeficientLine.ToolTip" xml:space="preserve">
-    <value>동역학적 키쿠치 밴드의 결손(어두운) 쪽 색입니다. 밴드
+    <value>동역학적 기쿠치 밴드의 결손(어두운) 쪽 색입니다. 밴드
 대비가 음수인, 즉 강도가 확산 배경보다 낮은
 픽셀입니다.</value>
   </data>
@@ -1228,10 +1232,10 @@ I_ref)/I_ref 를 픽셀마다 합산한 뒤, 선택한 스케일 곡선
 결정의 값은 바꾸지 않습니다.</value>
   </data>
   <data name="colorControlKikuchiLine.FooterText" xml:space="preserve">
-    <value>키쿠치 선 색</value>
+    <value>기쿠치 선 색</value>
   </data>
   <data name="colorControlKikuchiLine.ToolTip" xml:space="preserve">
-    <value>기하학적·운동학적 키쿠치 선의 색입니다. 기하학적 모드에서는
+    <value>기하학적·운동학적 기쿠치 선의 색입니다. 기하학적 모드에서는
 선택된 모든 선을 이 한 가지 색으로 그리고, 운동학적
 모드에서는 각 선이 해당 반사의 상대 강도에 따라 배경색 쪽으로
 혼합됩니다. 동역학적 모드는 과잉 / 결손 색을 사용합니다.</value>

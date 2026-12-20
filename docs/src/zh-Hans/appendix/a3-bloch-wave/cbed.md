@@ -49,7 +49,7 @@ $$I_{\mathrm{CBED}}(\mathbf Q)=
 \sum_{\mathbf K\in\mathrm{aperture}}
 \left|\psi_{\mathbf K}(\mathbf Q,t)\right|^2$$
 
-对于像 LACBED 那样、需要在更大范围内保持相位相干的模式，则必须先把振幅相加，然后再取强度。
+当相互重叠的衍射波发生相干干涉时，须先将复振幅相加，再取模的平方。ReciPro 的 LACBED 模式只输出透射盘 (000)，不计入与之重叠的相邻衍射盘的贡献。
 
 ---
 
@@ -76,4 +76,4 @@ CBED 把布洛赫波解的厚度依赖性，以衍射盘内部强度结构的形
 
 - [动力学计算（共用核心）](calculation.md)
 - [附录 A3. 用布洛赫波法处理的动力学衍射](index.md)
-- [7.4. CBED 模拟](../../7-diffraction-simulator/3-cbed-simulation.md)
+- [7.3. CBED 模拟](../../7-diffraction-simulator/3-cbed-simulation.md)

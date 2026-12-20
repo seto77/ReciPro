@@ -17,7 +17,7 @@ und somit charakteristisch für das Element:
 - **K-Linien** — Leerstelle in der $K$-Schale, aufgefüllt aus $L$ ($K\alpha$) oder $M$ ($K\beta$).
 - **L-Linien** — Leerstelle in der $L$-Schale, aufgefüllt aus $M$/$N$ ($L\alpha$, $L\beta$, …).
 
-Das Spektrum besteht aus einigen wenigen diskreten Linien (K$\alpha_1$, K$\alpha_2$, K$\beta_1$, L$\alpha_1$, …) statt aus einem Kontinuum, weil die Schalenenergien selbst quantisiert sind; die elektrischen Dipol-Auswahlregeln entscheiden dann, welche dieser Übergänge stark sind (schwächere verbotene, Multipol- und Satellitenlinien gibt es durchaus). Ihre Energien folgen dem **Moseley-Gesetz**; in der abgeschirmt-wasserstoffartigen Näherung,
+Das Spektrum besteht aus einigen wenigen diskreten Linien (K$\alpha_1$, K$\alpha_2$, K$\beta_1$, L$\alpha_1$, …) statt aus einem Kontinuum, weil die Schalenenergien selbst quantisiert sind. Die Auswahlregeln bestimmen, welche Übergänge als elektrische Dipolübergänge erlaubt sind. Daneben gibt es schwächere verbotene Linien, Multipol- und Satellitenlinien. Ihre Energien folgen dem **Moseley-Gesetz**; in der abgeschirmt-wasserstoffartigen Näherung,
 
 $$E_{n_2\to n_1} \approx R_\infty hc\,(Z-\sigma)^2\left(\frac{1}{n_1^2} - \frac{1}{n_2^2}\right), \qquad \text{so}\qquad \sqrt{E} \propto (Z-\sigma),$$
 
@@ -67,7 +67,7 @@ Die Vorschau dient also der Linienidentifikation und der Argumentation über rel
 
 ## Von der Vorschau zur Quantifizierung
 
-Eine reale EDX/XRF-Analyse wandelt Linienintensitäten über eine **Matrix- (ZAF-) Korrektur** in Konzentrationen um — für die Ordnungszahl ($Z$), die Absorption ($A$) der emittierten Photonen auf ihrem Weg aus der Probe und die sekundäre **Fluoreszenz** ($F$), die durch andere Linien angeregt wird — kombiniert mit dem oben erwähnten Anregungswirkungsquerschnitt und der Detektorantwort. In voller Form ist die gemessene Intensität der Linie $\ell$ von Element $i$
+Für die quantitative EDX- und Röntgenfluoreszenzanalyse (XRF) benötigt man Anregungsquerschnitte, Detektorantwort und Matrixkorrekturen. Bei elektronenangeregter EDX berücksichtigt die **ZAF-Korrektur** Ordnungszahleffekte ($Z$), Absorption ($A$) und sekundäre **Fluoreszenz** ($F$). Bei der XRF erfassen die Matrixkorrekturen die Absorption der einfallenden und emittierten Röntgenstrahlung sowie die Verstärkung durch sekundäre Fluoreszenz. Die wichtigsten Einflussgrößen auf die gemessene Intensität der Linie $\ell$ des Elements $i$ sind
 
 $$I_\ell \;\propto\; C_i\,\Phi_0\,\sigma_{\text{ion},X,i}(E_0)\,\omega_{X,i}\,p_{\ell\mid X}\,\epsilon(E_\ell)\,A_\text{matrix}(E_0,E_\ell),$$
 

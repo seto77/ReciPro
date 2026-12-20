@@ -199,8 +199,8 @@
   <data name="checkBoxCalculateEdx.ToolTip" xml:space="preserve">
     <value>Also compute STEM-EDX maps for every characteristic X-ray channel (element × shell)
 that can be calculated for this crystal at this accelerating voltage (listed below).
-The STEM reference image (ADF / elastic / TDS) is always computed;
-each EDX channel adds one extra ionization pass after it.</value>
+The STEM image (ADF / elastic / TDS) is always calculated in the same run; each channel adds to the calculation time.
+EDX intensities are sensitive to waves scattered to high angles. With Shared matrix and the elastic scattering limit on Auto, a smaller minimum B among the occupied atomic sites generally leads to a higher limit. Check for missing B values: with B = 0, EDX intensities converge slowly even with a high limit.</value>
   </data>
   <data name="label31.Anchor" type="System.Windows.Forms.AnchorStyles, System.Windows.Forms">
     <value>Top, Right</value>
@@ -1500,15 +1500,15 @@ For STEM images, only Per direction uses this number; Shared matrix sets its bea
   </data>
   <data name="labelStemHolzLayers.ToolTip" xml:space="preserve">
     <value>Higher-order Laue zones (HOLZ) included on each side of the zero-order zone. Shared matrix only.
-Auto: up to the first-order Laue zone when the estimated thermal damping of its ring is weak, otherwise none. If that zone cannot be included, the projected potential is used.
-0: projected potential, the fastest. In tests with B = 0.5 Å² it differed from 1 by about 1 % or less in bright-field to low-angle images; high-angle images (80–250 mrad) came out 0–5 % higher.
-1: up to the first-order Laue zone; takes several times longer. 2 or more: for checking.</value>
+Auto: estimates the scattering strength and the thermal damping of each zone, and includes the zones up to the one expected to matter. 0 if none does, or if the calculation would be too large.
+0: projected potential, the fastest. In tests with B = 0.5 Å² it differed from 1 by about 1 % or less in bright-field to low-angle images; images at 80–250 mrad (TDS only in these tests) came out 0–5 % higher.
+1: up to the first-order Laue zone; takes several times longer. 2 or more: mainly for checking.</value>
   </data>
   <data name="comboBoxStemHolzLayers.ToolTip" xml:space="preserve">
     <value>Higher-order Laue zones (HOLZ) included on each side of the zero-order zone. Shared matrix only.
-Auto: up to the first-order Laue zone when the estimated thermal damping of its ring is weak, otherwise none. If that zone cannot be included, the projected potential is used.
-0: projected potential, the fastest. In tests with B = 0.5 Å² it differed from 1 by about 1 % or less in bright-field to low-angle images; high-angle images (80–250 mrad) came out 0–5 % higher.
-1: up to the first-order Laue zone; takes several times longer. 2 or more: for checking.</value>
+Auto: estimates the scattering strength and the thermal damping of each zone, and includes the zones up to the one expected to matter. 0 if none does, or if the calculation would be too large.
+0: projected potential, the fastest. In tests with B = 0.5 Å² it differed from 1 by about 1 % or less in bright-field to low-angle images; images at 80–250 mrad (TDS only in these tests) came out 0–5 % higher.
+1: up to the first-order Laue zone; takes several times longer. 2 or more: mainly for checking.</value>
   </data>
   <data name="labelStemForecast.AutoSize" type="System.Boolean, mscorlib">
     <value>True</value>
@@ -1553,16 +1553,16 @@ Auto: up to the first-order Laue zone when the estimated thermal damping of its 
     <value>Per direction</value>
   </data>
   <data name="labelStemMethod.ToolTip" xml:space="preserve">
-    <value>How the STEM image is calculated.
-Auto: Shared matrix when it can be used (beam along a low-index zone axis, isotropic displacement parameters), otherwise Per direction. The line below shows which one applies to the current conditions.
-Shared matrix: incident waves whose transverse wavevectors differ by a reciprocal-lattice vector are solved together with one matrix, so nothing is interpolated between incident directions. The elastic scattering limit sets which beams are included.
-Per direction: solves a matrix for each incident direction with the number of diffracted waves set above, and interpolates the amplitudes needed to form the image. Use it for tilted incidence, anisotropic displacement parameters and STEM-EDX, or to compare with earlier versions.</value>
+    <value>How the STEM image and the EDX maps are calculated.
+Auto: Shared matrix when it can be used (beam along a low-index zone axis, isotropic displacement parameters, enough memory), otherwise Per direction. The line below shows which one applies to the current conditions.
+Shared matrix: incident waves whose transverse wavevectors differ by a reciprocal-lattice vector are solved together with one matrix, so nothing is interpolated between incident directions. HOLZ layers and Elastic scattering limit set which diffracted waves are included.
+Per direction: calculates dynamical diffraction for each incident direction with the number of diffracted waves set above, and interpolates the amplitudes needed to form the image. Use it for tilted incidence and anisotropic displacement parameters, or to compare with earlier versions.</value>
   </data>
   <data name="comboBoxStemMethod.ToolTip" xml:space="preserve">
-    <value>How the STEM image is calculated.
-Auto: Shared matrix when it can be used (beam along a low-index zone axis, isotropic displacement parameters), otherwise Per direction. The line below shows which one applies to the current conditions.
-Shared matrix: incident waves whose transverse wavevectors differ by a reciprocal-lattice vector are solved together with one matrix, so nothing is interpolated between incident directions. The elastic scattering limit sets which beams are included.
-Per direction: solves a matrix for each incident direction with the number of diffracted waves set above, and interpolates the amplitudes needed to form the image. Use it for tilted incidence, anisotropic displacement parameters and STEM-EDX, or to compare with earlier versions.</value>
+    <value>How the STEM image and the EDX maps are calculated.
+Auto: Shared matrix when it can be used (beam along a low-index zone axis, isotropic displacement parameters, enough memory), otherwise Per direction. The line below shows which one applies to the current conditions.
+Shared matrix: incident waves whose transverse wavevectors differ by a reciprocal-lattice vector are solved together with one matrix, so nothing is interpolated between incident directions. HOLZ layers and Elastic scattering limit set which diffracted waves are included.
+Per direction: calculates dynamical diffraction for each incident direction with the number of diffracted waves set above, and interpolates the amplitudes needed to form the image. Use it for tilted incidence and anisotropic displacement parameters, or to compare with earlier versions.</value>
   </data>
   <data name="labelStemStaticLattice.AutoSize" type="System.Boolean, mscorlib">
     <value>True</value>
@@ -1598,15 +1598,15 @@ Per direction: solves a matrix for each incident direction with the number of di
     <value>No effective atomic displacement parameters: calculated without thermal vibration (TDS = 0). Dark-field images can be much weaker than in an experiment.</value>
   </data>
   <data name="labelStemStaticLattice.ToolTip" xml:space="preserve">
-    <value>Every atom of this crystal has a displacement parameter of 0, so the atoms are treated as fixed and there is no thermal diffuse scattering (TDS).
+    <value>No atom in this crystal has a displacement parameter greater than 0, so the atoms are treated as fixed and there is no thermal diffuse scattering (TDS).
 Dark-field images (LAADF, HAADF) consist mainly of TDS.
 To include it, enter the parameters in the main window: "Atom info." tab, "Atomic displacement (B)" tab. If no values are known, B of about 0.5 Å² can be used as a trial value.</value>
   </data>
   <data name="labelStemForecast.ToolTip" xml:space="preserve">
-    <value>How the STEM image is calculated.
-Auto: Shared matrix when it can be used (beam along a low-index zone axis, isotropic displacement parameters), otherwise Per direction. The line below shows which one applies to the current conditions.
-Shared matrix: incident waves whose transverse wavevectors differ by a reciprocal-lattice vector are solved together with one matrix, so nothing is interpolated between incident directions. The elastic scattering limit sets which beams are included.
-Per direction: solves a matrix for each incident direction with the number of diffracted waves set above, and interpolates the amplitudes needed to form the image. Use it for tilted incidence, anisotropic displacement parameters and STEM-EDX, or to compare with earlier versions.</value>
+    <value>How the STEM image and the EDX maps are calculated.
+Auto: Shared matrix when it can be used (beam along a low-index zone axis, isotropic displacement parameters, enough memory), otherwise Per direction. The line below shows which one applies to the current conditions.
+Shared matrix: incident waves whose transverse wavevectors differ by a reciprocal-lattice vector are solved together with one matrix, so nothing is interpolated between incident directions. HOLZ layers and Elastic scattering limit set which diffracted waves are included.
+Per direction: calculates dynamical diffraction for each incident direction with the number of diffracted waves set above, and interpolates the amplitudes needed to form the image. Use it for tilted incidence and anisotropic displacement parameters, or to compare with earlier versions.</value>
   </data>
   <data name="labelStemBasis.AutoSize" type="System.Boolean, mscorlib">
     <value>True</value>
@@ -2961,7 +2961,7 @@ along the horizontal axis of the serial-image grid.</value>
   </data>
   <data name="numericBoxSTEM_DetectorOuterAngle.ToolTip" xml:space="preserve">
     <value>Outer collection semi-angle of the annular STEM
-detector (mrad); signals above this angle are excluded.
+detector (mrad); signals at or above this angle are excluded.
 Applies to the STEM reference image (ADF / elastic / TDS) only - not used for STEM-EDX maps.</value>
   </data>
   <data name="numericBoxSTEM_DetectorOuterAngle.HeaderText" xml:space="preserve">
@@ -8864,7 +8864,12 @@ transfer function) and image contrast.</value>
     <value>Line series (Kα, Lα…)</value>
   </data>
   <data name="checkBoxEdxLineSeries.ToolTip" xml:space="preserve">
-    <value>Also compute maps of the characteristic X-ray line series Kα, Kβ, Lα, Lβ and Mα&#xD;&#xA;(X-ray photons generated per incident electron, before detection).&#xD;&#xA;Each series combines the subshell ionization maps with fluorescence yields,&#xD;&#xA;Coster–Kronig and radiative cascades and line branching (xraylib 4.2.1).&#xD;&#xA;The Auger cascade is not included (Mα about 5 % low).&#xD;&#xA;Each series adds one ionization pass.</value>
+    <value>Also compute maps of the characteristic X-ray line series Kα, Kβ, Lα, Lβ and Mα
+(X-ray photons generated per incident electron, before detection).
+Each series combines the subshell ionization maps with fluorescence yields,
+Coster–Kronig and radiative cascades and line branching (xraylib 4.2.1).
+The Auger cascade is not included (Mα about 5 % low).
+Each series adds to the calculation time.</value>
   </data>
   <data name="shortcutHintsToolStripMenuItem.Text" xml:space="preserve">
     <value>Shortcut hints</value>
@@ -9114,14 +9119,14 @@ transfer function) and image contrast.</value>
   </data>
   <data name="numericBoxStemElasticLimit.ToolTip" xml:space="preserve">
     <value>Largest elastic scattering angle included in the calculation. Shared matrix only. It is separate from the outer angle of the detector.
-It plays the part that the number of diffracted waves has in Per direction: a larger angle puts more beams into each matrix. The dimension of the matrices grows as the square of the angle, and the calculation needs more time and memory.
-Auto: about 75 mrad at 200 kV with a 25 mrad probe (at least 30 nm⁻¹, and at least 20 nm⁻¹ beyond the edge of the probe); wider when a HOLZ ring needs it.
+A larger limit includes more diffracted waves, and the calculation needs more time and memory. It plays the part that the number of diffracted waves has in Per direction.
+Auto, at 200 kV with a 25 mrad probe: typically about 75 mrad, or about 100–150 mrad when EDX maps are calculated (the smaller the B values of the atoms, the larger). The actual limit also depends on HOLZ rings and the available memory.
 Elastic scattering beyond this angle is not in the image. Thermal diffuse scattering is calculated over the whole detector.</value>
   </data>
   <data name="checkBoxStemElasticLimitAuto.ToolTip" xml:space="preserve">
     <value>Largest elastic scattering angle included in the calculation. Shared matrix only. It is separate from the outer angle of the detector.
-It plays the part that the number of diffracted waves has in Per direction: a larger angle puts more beams into each matrix. The dimension of the matrices grows as the square of the angle, and the calculation needs more time and memory.
-Auto: about 75 mrad at 200 kV with a 25 mrad probe (at least 30 nm⁻¹, and at least 20 nm⁻¹ beyond the edge of the probe); wider when a HOLZ ring needs it.
+A larger limit includes more diffracted waves, and the calculation needs more time and memory. It plays the part that the number of diffracted waves has in Per direction.
+Auto, at 200 kV with a 25 mrad probe: typically about 75 mrad, or about 100–150 mrad when EDX maps are calculated (the smaller the B values of the atoms, the larger). The actual limit also depends on HOLZ rings and the available memory.
 Elastic scattering beyond this angle is not in the image. Thermal diffuse scattering is calculated over the whole detector.</value>
   </data>
 </root>

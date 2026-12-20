@@ -49,7 +49,7 @@ $$I_{\mathrm{CBED}}(\mathbf Q)=
 \sum_{\mathbf K\in\mathrm{aperture}}
 \left|\psi_{\mathbf K}(\mathbf Q,t)\right|^2$$
 
-Pour les modes de type LACBED, où la cohérence de phase sur une région plus étendue importe, il faut d'abord sommer les amplitudes puis prendre ensuite l'intensité.
+Lorsque des ondes diffractées qui se recouvrent interfèrent de façon cohérente, il faut sommer leurs amplitudes avant de prendre le carré du module. En mode LACBED, ReciPro ne fournit que le disque transmis (000) et exclut les contributions des disques voisins qui le recouvrent.
 
 ---
 
@@ -76,4 +76,4 @@ Le CBED est donc le moyen le plus direct de visualiser le résultat des ondes de
 
 - [Calcul dynamique (cœur commun)](calculation.md)
 - [Annexe A3. Diffraction dynamique par la méthode des ondes de Bloch](index.md)
-- [7.4. Simulation CBED](../../7-diffraction-simulator/3-cbed-simulation.md)
+- [7.3. Simulation CBED](../../7-diffraction-simulator/3-cbed-simulation.md)

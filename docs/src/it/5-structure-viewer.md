@@ -23,7 +23,9 @@ La finestra dispone di una vista 3D principale più due piccoli gizmo — il riq
 | Trascinamento con il tasto sinistro sul gizmo degli **assi cristallografici** | Ruota il modello (senza rotazione nel piano) |
 | Trascinamento con il tasto sinistro sul gizmo della **luce** | Cambia la direzione dell'illuminazione |
 
-Anche le scorciatoie <kbd>CTRL</kbd>+<kbd>SHIFT</kbd> valide per tutta l'applicazione provenienti dalla [finestra principale](0-main-window.md#keyboard-mouse-shortcuts) funzionano mentre questa finestra ha il fuoco.
+Il menu **Suggerimenti scorciatoie** della finestra elenca anche queste combinazioni.
+
+Le scorciatoie <kbd>CTRL</kbd>+<kbd>SHIFT</kbd> della [finestra principale](0-main-window.md#keyboard-mouse-shortcuts) per ruotare il cristallo funzionano anche quando questa finestra è attiva.
 
 → Vedi **[21. Scorciatoie da tastiera e mouse](21-shortcuts.md)** per una panoramica di tutte le finestre.
 
@@ -48,7 +50,7 @@ La struttura cristallina 3-D, disegnata insieme al gizmo della direzione della l
 | Salva immagine ▸ Immagine principale / Legenda / Assi cristallini / Direzione luce | Salvare in PNG la vista principale, la legenda degli atomi o uno dei gizmo |
 | Copia immagine negli appunti ▸ Immagine principale / Legenda / Assi cristallini / Direzione luce <!-- 261105Cl 監査: copyToClipboardToolStripMenuItem.Text --> | Copiare l'immagine (Ctrl+Shift+C copia la vista principale) |
 | Salva video ▸ Immagine principale / Assi cristallini | Salvare in MP4 un filmato di rotazione/traslazione della vista principale o del gizmo degli assi cristallini (velocità, durata, fps, qualità e così via) |
-| Export 3D model (3MF/STL) | Esportare la struttura visualizzata come modello solido per la stampa 3D |
+| Export 3D model (3MF/STL/GLB)... | Esporta la struttura visualizzata per la stampa 3D o per la visualizzazione a schermo |
 
 Menu **Strumenti**: **Mi piace VESTA** (equivale al pulsante *Come Vesta* della barra degli strumenti) ed **Enable DDP** (mostra/nasconde la voce *Dual Depth Peeling* in [Modalità di trasparenza](#modalità-di-trasparenza)).
 
@@ -63,9 +65,9 @@ Imposta la lunghezza del filmato (**Durata**), la frequenza dei fotogrammi (**FP
 
 ![Finestra di dialogo delle impostazioni del filmato](../assets/cap-it-auto/FormMovie.png)
 
-#### Export 3D model (3MF/STL)
+#### Export 3D model (3MF/STL/GLB)
 
-**Export 3D model (3MF/STL)** esporta il modello di struttura attualmente disegnato sullo schermo come modello solido per la stampa 3D. Si possono esportare solo solidi chiusi: atomi (sfere ed ellissoidi), legami (cilindri) e poliedri di coordinazione. Le etichette degli atomi, i piani di delimitazione, i piani reticolari e i simboli degli elementi di simmetria non vengono esportati. <!-- 261105Cl 監査: 配位多面体を出力し、対称要素は出さない (6c31fc0d) --> Il telaio della cella elementare è fatto di segmenti, quindi viene sostituito da cilindri (con sfere ai vertici) solo se selezioni l'opzione corrispondente. **Ritaglia oggetti ai piani di delimitazione** non si applica all'output: gli oggetti che attraversano i piani di delimitazione vengono esportati per intero (la finestra di dialogo lo segnala). <!-- 261106Cl 作者の決定 H10 -->
+**Export 3D model (3MF/STL/GLB)...** esporta la struttura visualizzata per la stampa 3D (3MF o STL) o per la visualizzazione a schermo (GLB). Si possono esportare solo solidi chiusi: atomi (sfere ed ellissoidi), legami (cilindri) e poliedri di coordinazione. Le etichette degli atomi, i piani di delimitazione, i piani reticolari e i simboli degli elementi di simmetria non vengono esportati. <!-- 261105Cl 監査: 配位多面体を出力し、対称要素は出さない (6c31fc0d) --> Il telaio della cella elementare è fatto di segmenti, quindi viene sostituito da cilindri (con sfere ai vertici) solo se selezioni l'opzione corrispondente. **Ritaglia oggetti ai piani di delimitazione** non si applica all'output: gli oggetti che attraversano i piani di delimitazione vengono esportati per intero (la finestra di dialogo lo segnala). <!-- 261106Cl 作者の決定 H10 -->
 
 ![Finestra di dialogo Esporta modello 3D](../assets/cap-it-auto/FormExport3DModel.png)
 
@@ -77,7 +79,7 @@ In alto nella finestra di dialogo sono riportati il numero di oggetti e di trian
 - **Scala fissa** : indica direttamente la scala (mm/nm). Serve per costruire più cristalli alla stessa scala e affiancarli. Passando a questa opzione si parte dalla scala in vigore un attimo prima.
 - La riga sottostante mostra la scala risultante e le dimensioni stampate (**Dim. output**, mm), anch'esse comprensive di tale spessore dei cilindri.
 
-**Includi** : quali elementi entrano nella stampa
+**Includi** permette di scegliere gli elementi da includere nel modello esportato.
 
 - **Atomi** / **Legami** / **Poliedri** : si possono selezionare solo i tipi attualmente visualizzati; togliendo la spunta a uno di essi resta a schermo ma esce dalla stampa.
 - **Poliedri: facce** / **spigoli, Ø** : esporta i poliedri di coordinazione come corpi pieni con facce oppure come telaio di spigoli (cilindri più sfere ai vertici, 2.0 mm per impostazione predefinita). Il telaio lascia visibili gli atomi all'interno.
@@ -92,8 +94,9 @@ In alto nella finestra di dialogo sono riportati il numero di oggetti e di trian
 
 - **STL (colore unico)** : un STL binario a colore singolo.
 - **3MF (colorato per elemento)** : 3MF con le parti colorate per elemento; i nomi dei colori riportano i nomi degli elementi.
+- **GLB** — modello glTF con colori e trasparenza, esportato nell'orientazione corrente per PowerPoint, il web o la realtà aumentata (AR). Le opzioni di **Stampabilità** sono disabilitate.
 
-**Salva...** chiede il nome del file. A esportazione conclusa, il numero di triangoli, le dimensioni stampate e la scala vengono registrati nel riquadro delle informazioni in basso a sinistra.
+**Salva...** chiede il nome del file. A esportazione conclusa, il numero di triangoli, le dimensioni del modello esportato e la scala vengono registrati nel riquadro delle informazioni in basso a sinistra.
 
 ---
 
@@ -108,7 +111,7 @@ Specifica l'intervallo di disegno del cristallo. Sono disponibili due modalità,
 In questa modalità gli assi *a*, *b*, *c* della cella elementare sono l'unità dell'intervallo di disegno.
 
 - **Centro**: scostamento del centro dell'intervallo di disegno dal [Centro di proiezione](#centro-di-proiezione), in coordinate frazionarie (i valori positivi lo spostano verso +*a*, +*b*, +*c*). L'intervallo disegnato è (centro di proiezione + Centro) ± Intervallo. <!-- 261106Cl 作者の決定 H3/H18, C4 -->
-- **Intervallo**: limite superiore/inferiore per ciascuno degli assi *a*, *b*, *c*.
+- **Intervallo** imposta la semiampiezza della regione da disegnare lungo ciascuno degli assi *a*, *b* e *c*, misurata dal centro in entrambi i versi.
 - **Pulsanti preimpostati** a destra forniscono valori usati di frequente (ad esempio, cella 1×1×1, cella 2×2×2).
 
 ### Limiti definiti dai piani cristallini
@@ -183,7 +186,7 @@ Raggio, colore e materiale per ciascun atomo.
 - **Radius**: raggio atomico disegnato.
 - **Colore**: colore della superficie.
 - **Material**: proprietà di texture / materiale usate dallo shader OpenGL.
-- **Applica allo stesso elemento**: applica il raggio e il colore correnti a ogni atomo della stessa specie elementare.
+- **Applica allo stesso elemento** copia il raggio, il colore, il materiale e lo stato di visibilità dell'etichetta su tutti gli atomi dello stesso elemento.
 
 ### Legami e poliedri
 
@@ -222,19 +225,19 @@ Imposta la posizione della cella elementare disegnata e se mostrarne le facce e 
 
 #### Traslazione
 
-Ogni gruppo spaziale ha un'origine predefinita. Per allontanare il centro della cella elementare disegnata da tale origine, imposta la traslazione lungo *a*, *b*, *c*.
+Per spostare l'origine della cella elementare disegnata rispetto all'origine del cristallo, imposta la traslazione lungo *a*, *b* e *c*.
 
 La traslazione è legata al [Centro di proiezione](#centro-di-proiezione): impostare il centro di proiezione a $(x, y, z)$ imposta la traslazione a $(x-0.5,\ y-0.5,\ z-0.5)$. Una traslazione positiva sposta la cella disegnata verso +*a*, +*b*, +*c*. <!-- 261106Cl 作者の決定 H3/H18 -->
 
 #### Mostra piano della cella
 
-Se disegnare le sei facce che delimitano la cella elementare. Quando è abilitato, puoi impostare il colore della faccia e la trasparenza.
+Scegli se disegnare le sei facce che delimitano la cella elementare. Se le visualizzi, puoi impostarne il colore e l'opacità.
 
 #### Mostra spigoli
 
 Se disegnare gli spigoli della cella elementare. Il colore degli spigoli è configurabile.
 
-La casella principale **Mostra cella elementare** (= il pulsante *Cella elementare* della barra degli strumenti) attiva/disattiva l'intera cella. I colori delle facce e degli spigoli si possono impostare per **Tutti i piani** / **Tutti gli spigoli** in una volta sola oppure per **Ogni piano** / **Ogni spigolo** (*a*, *b*, *c* separatamente); **Larghezza spigolo** imposta lo spessore della linea e **Opacità** la trasparenza delle facce.
+La casella principale **Mostra cella elementare** (= il pulsante *Cella elementare* della barra degli strumenti) attiva/disattiva l'intera cella. I colori delle facce e degli spigoli si possono impostare per **Tutti i piani** / **Tutti gli spigoli** in una volta sola oppure per **Ogni piano** / **Ogni spigolo** (*a*, *b*, *c* separatamente); **Larghezza spigolo** imposta lo spessore della linea e **Opacità** l'opacità delle facce.
 
 #### Mostra sottocella
 
@@ -252,7 +255,7 @@ Specifica il piano reticolare tramite il suo indice di Miller. La casella di con
 
 #### Traslazione
 
-Sposta i piani reticolari disegnati lungo la loro normale di una frazione della distanza interplanare *d* (**× d**, da −0.5 a 0.5); i valori positivi li spostano verso +**g** (i piani si trovano a **g**·**r** = (*m* + T)*d*). I valori salvati negli elenchi dei cristalli da versioni precedenti vengono quindi disegnati dal lato opposto (0 e ±0.5 appaiono uguali). <!-- 261106Cl 作者の決定 C5 --> Viene disegnato ogni piano della famiglia che attraversa l'intervallo di disegno, uno per ogni *d*. I piani sono fissati al reticolo cristallino: a 0 passano per i punti reticolari e si spostano con la struttura quando cambia il [Centro di proiezione](#centro-di-proiezione). <!-- 261105Cl 監査: LatticePlaneControl numericBoxDistance (−0.5〜0.5, × d)、FormStructureViewer.cs:SetLatticePlanes (4fd9e8c3)。「d の整数倍」は誤り -->
+Sposta i piani reticolari disegnati lungo la loro normale di una frazione della distanza interplanare *d* (**× d**, da −0.5 a 0.5); i valori positivi li spostano lungo la normale unitaria +**g** (i piani si trovano a **g**·**r** = (*m* + T)*d*). I valori salvati negli elenchi dei cristalli da versioni precedenti vengono quindi disegnati dal lato opposto (0 e ±0.5 appaiono uguali). <!-- 261106Cl 作者の決定 C5 --> Viene disegnato ogni piano della famiglia che attraversa l'intervallo di disegno, uno per ogni *d*. I piani sono fissati al reticolo cristallino: a 0 passano per i punti reticolari e si spostano con la struttura quando cambia il [Centro di proiezione](#centro-di-proiezione). <!-- 261105Cl 監査: LatticePlaneControl numericBoxDistance (−0.5〜0.5, × d)、FormStructureViewer.cs:SetLatticePlanes (4fd9e8c3)。「d の整数倍」は誤り -->
 
 ### Coordinazione
 
@@ -336,7 +339,7 @@ L'interruttore principale è **Mostra elementi di simmetria**. Per ciascun grupp
 | Legenda | Legenda degli atomi |
 | Atomi | Mostra/nasconde gli atomi; legami, poliedri ed etichette sono costruiti sugli atomi, quindi vengono nascosti anch'essi <!-- 261105Cl 監査: toolStripButtonAtomObjects.ToolTipText (2028c4a1) --> |
 | Etichette | Commuta le etichette degli atomi |
-| Cella elementare | Commuta gli spigoli della cella elementare |
+| Cella elementare | Mostra o nasconde l'intera cella elementare, comprese facce, spigoli e sottocelle |
 | Elem. sim. | Commuta la sovrapposizione degli elementi di simmetria (vedi sopra) |
 | Reimposta rotazione | Torna all'orientamento iniziale |
 | Come Vesta | Passa a un aspetto in stile VESTA: i colori e i raggi degli atomi vengono reimpostati e l'elenco dei legami viene **sostituito** dai legami predefiniti |

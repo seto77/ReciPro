@@ -88,10 +88,13 @@ sind in Nanometern (nm), nicht in Ångström;
 Wellenzahlen sind 1/nm, nicht 2π/nm.</value>
   </data>
   <data name="label9.ToolTip" xml:space="preserve">
-    <value>Legende für die Tabellenspalten: Vg/Ug = Kristall-
-potential für elastische Streuung; V'g/U'g = imaginäres
-(Absorptions-) Potential für thermische diffuse Streuung;
-Φ = Amplitude der gebeugten Welle an der Austrittsfläche.</value>
+    <value>Bedeutung der Tabellenspalten
+Vg/Ug = Kristallpotential für elastische Streuung
+V'g/U'g = imaginäres Potential (Absorption) für
+thermisch diffuse Streuung
+Φ = bei SAED die komplexe Amplitude an der
+Austrittsfläche, bei PED die Wurzel aus der über
+die Orientierungen gemittelten Intensität.</value>
   </data>
   <data name="numericBoxEffectiveDigit.ToolTip" xml:space="preserve">
     <value>Anzahl der signifikanten Stellen (1-16) zur
@@ -184,19 +187,19 @@ verwendet wird, in Nanometern (nm). Die gebeugte
 Amplitude Φ hängt von dieser Dicke ab. Nur Anzeige.</value>
   </data>
   <data name="textBoxWaveLength.ToolTip" xml:space="preserve">
-    <value>Relativistische Elektronenwellenlänge (=
-1/k_vac), in Nanometern (nm), berechnet aus
-der Beschleunigungsspannung. Nur Anzeige.</value>
+    <value>Wellenlänge der einfallenden Strahlung in
+Nanometern (nm), bei Elektronen relativistisch
+korrigiert. Nur Anzeige.</value>
   </data>
   <data name="label1.ToolTip" xml:space="preserve">
-    <value>Relativistische Elektronenwellenlänge (=
-1/k_vac), in Nanometern (nm), berechnet aus
-der Beschleunigungsspannung. Nur Anzeige.</value>
+    <value>Wellenlänge der einfallenden Strahlung in
+Nanometern (nm), bei Elektronen relativistisch
+korrigiert. Nur Anzeige.</value>
   </data>
   <data name="label3.ToolTip" xml:space="preserve">
-    <value>Relativistische Elektronenwellenlänge (=
-1/k_vac), in Nanometern (nm), berechnet aus
-der Beschleunigungsspannung. Nur Anzeige.</value>
+    <value>Wellenlänge der einfallenden Strahlung in
+Nanometern (nm), bei Elektronen relativistisch
+korrigiert. Nur Anzeige.</value>
   </data>
   <data name="label15.ToolTip" xml:space="preserve">
     <value>Wählt die Einheit zur Anzeige der

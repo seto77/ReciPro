@@ -407,7 +407,7 @@ internal static class StemCalculation
         if (forecast.Method == StemMethod.Conventional && !args.Has("beams")) addDefault($"{DefaultBeams} beams (Bloch waves)", $"回折波の数 {DefaultBeams}");
         if (args.Has("beams"))
             cosetNotes.Add(new McpNote("BEAMS_NOT_USED", "beams applies to the per-direction method only; the shared-matrix method chose its own basis (elastic_limit_mrad and holz_layers). Give method per_direction to use beams.",
-                "beams は入射方向別の計算で使う設定です。今回は行列共有で計算したため、計算に含める回折波は弾性散乱角の上限 (elastic_limit_mrad) と HOLZ の層 (holz_layers) から決まっています。beams を使う場合は、method に per_direction を指定してください。", "/beams"));
+                "beams は入射方向別の計算で使う設定です。今回は行列共有で計算したため、計算に含める回折波は弾性散乱角の上限 (elastic_limit_mrad) と HOLZ の最高次数 (holz_layers) から決まっています。beams を使う場合は、method に per_direction を指定してください。", "/beams"));
         // if (method != StemMethod.Conventional && (args.Has("holz_layers") || args.Has("elastic_limit_mrad"))) // 261220Cl 変更前 (per_direction を指定したときは黙って無視していた)
         if (args.Has("holz_layers") || args.Has("elastic_limit_mrad")) // 261220Cl 変更 (codex2 a43)
             conventionalNotes.Add(new McpNote("SHARED_MATRIX_OPTIONS_NOT_USED", "holz_layers and elastic_limit_mrad apply to the shared-matrix method only and were not used.", "holz_layers と elastic_limit_mrad は行列共有で使う設定です。今回は入射方向別で計算したため、反映されていません。", "/method"));
@@ -521,15 +521,15 @@ internal static class StemCalculation
             // bool projected = coset.HolzLayers == 0, automatic = q.Options.HolzLayers == null; // 261220Cl 変更前
             bool projected = coset.HolzLayers < coset.FirstLaueZone, automatic = q.Options.HolzLayers == null; // 261220Cl 変更 (codex2 a31 §1-2): 帯の手前の層までしか入っていない (ふつうは 0)
             int zone = coset.FirstLaueZone; // くり返しの単位胞では、散乱のある最初の帯は 2 番目以降
-            string zoneEn = zone == 1 ? "first-order Laue zone ring" : $"ring of Laue zone {zone}, the lowest one with noticeable scattering", zoneJa = zone == 1 ? "第 1 ラウエ帯の環" : $"第 {zone} ラウエ帯 (散乱が無視できない最も低次のラウエ帯) の環";
-            string hintEn = zone <= StemCalculationOptions.MaxHolzLayers ? $" Omit holz_layers, or give {zone}, to include it." : " Omit holz_layers to include it.", hintJa = zone <= StemCalculationOptions.MaxHolzLayers ? $"含めるには、holz_layers の指定を省くか、{zone} を指定してください。" : "含めるには、holz_layers の指定を省いてください。"; // 指定できるのは MaxHolzLayers まで
+            string zoneEn = zone == 1 ? "first-order Laue zone ring" : $"ring of Laue zone {zone}, the lowest one with noticeable scattering", zoneJa = zone == 1 ? "第 1 ラウエ帯のリング" : $"第 {zone} ラウエ帯 (散乱が無視できない最も低次のラウエ帯) のリング";
+            string hintEn = zone <= StemCalculationOptions.MaxHolzLayers ? $" Omit holz_layers, or give {zone}, to include it." : $" ReciPro includes at most {StemCalculationOptions.MaxHolzLayers} layers, so this ring cannot be included.", hintJa = zone <= StemCalculationOptions.MaxHolzLayers ? $"含めるには、holz_layers の指定を省くか、{zone} を指定してください。" : $"ReciPro で扱える層は {StemCalculationOptions.MaxHolzLayers} までなので、このリングは含められません。"; // 261220Cl 変更 (codex2 a48): 自動でも MaxHolzLayers まで
             // 261219Cl 変更 (codex2 a18 §C-2): 自動で入れられなかったときは、その理由を書く
             bool partly = coset.FolzPartlyIncluded; // 261219Cl 追加 (codex2 a20 §2-3): 環の一部は入っているとき
             string whyEn = !projected ? partly ? " (its outer part is beyond elastic_limit_mrad)" : " (it is outside elastic_limit_mrad)" : automatic ? coset.HolzReason == "" ? "" : $" ({coset.HolzReason})" : $" (holz_layers is {coset.HolzLayers})";
-            string whyJa = !projected ? partly ? " (環の外側の部分が elastic_limit_mrad を超えるため)" : " (elastic_limit_mrad を超えるため)" : automatic ? coset.HolzObstacle == StemCosetObstacle.None ? "" : $" (理由: {ObstacleJa(coset.HolzObstacle)})" : $" (holz_layers が {coset.HolzLayers} のため)";
+            string whyJa = !projected ? partly ? " (リングの外側の部分が elastic_limit_mrad を超えるため)" : " (elastic_limit_mrad を超えるため)" : automatic ? coset.HolzObstacle == StemCosetObstacle.None ? "" : $" (理由: {ObstacleJa(coset.HolzObstacle)})" : $" (holz_layers が {coset.HolzLayers} のため)";
             notes.Add(new McpNote("FOLZ_NOT_INCLUDED",
                 $"The estimated thermal damping of the {zoneEn} ({(partly ? "up to " : "")}{ring} mrad) is weak, but the ring is {(partly ? "only partly" : "not")} included{whyEn}. {(partly ? "Part of the" : "The")} scattering of electrons into it is missing, so bright-field intensities of thick specimens can be several percent too high.{(projected ? automatic ? "" : hintEn : " Raise elastic_limit_mrad beyond the ring if the time allows.")}",
-                $"{zoneJa} ({ring} mrad{(partly ? " まで" : "")}) では、熱振動による散乱の減衰が小さいと見積もられますが、この環への散乱は{(partly ? "一部しか" : "")}計算に含まれていません{whyJa}。そのため、厚い試料では明視野像の強度を数 % 過大評価することがあります。{(projected ? automatic ? "" : hintJa : "計算時間に余裕がある場合は、elastic_limit_mrad をこの環の角度より大きくしてください。")}",
+                $"{zoneJa} ({ring} mrad{(partly ? " まで" : "")}) では、熱振動による散乱の減衰が小さいと見積もられますが、このリングへの散乱は{(partly ? "一部しか" : "")}計算に含まれていません{whyJa}。そのため、厚い試料では明視野像の強度を数 % 過大評価することがあります。{(projected ? automatic ? "" : hintJa : "計算時間に余裕がある場合は、elastic_limit_mrad をこのリングの角度より大きくしてください。")}",
                 projected ? "/holz_layers" : "/elastic_limit_mrad"));
         }
         else if (coset is { HolzLayers: 0 }) // 261219Cl 変更 (codex2 a18 §C-6 ④): 0 を指定したときも同じ注意。比べの数値は説明書に置く
@@ -630,7 +630,7 @@ internal static class StemCalculation
                     // $"{partJa}の部分の定量値" + (tds ? "と、全体に対する TDS の寄与" : "") + "には注意が必要です。" +
                     // (tds ? "低角での検出の核の近似、" : "") + "ビームの数、角度の刻みなどが原因となることがあります。")); // 261218Cl 変更前
                     // (tds ? "低角では検出の過程の近似によってこの現象が生じることがあり、ビームの数を増やしたり角度の刻みを細かくしたりしても解消しない場合があります。TDS の強度と全体に占める割合の定量評価には注意してください。" // 261219Cl 変更前
-                    (coset != null ? "holz_layers と elastic_limit_mrad を大きくした結果や、angular_step_mrad を小さくした結果と比較して、計算の収束を確かめてください。" // 261220Cl 追加
+                    (coset != null ? (coset.HolzLayers < StemCalculationOptions.MaxHolzLayers ? "holz_layers と " : "") + "elastic_limit_mrad を大きくした結果や、angular_step_mrad を小さくした結果と比較して、計算の収束を確かめてください。" // 261220Cl 追加
                          : tds ? "低角では、TDS の検出モデルに含まれる近似が原因になることがあり、回折波の数や角度分解能を変えても解消しない場合があります。TDS の強度と全体に占める割合の定量評価には注意してください。0 に補正したピクセルでも、実際の TDS 強度が 0 とは限りません。"
                          : "回折波の数や角度分解能 (angular_step_mrad) を変えて、計算の収束を確かめてください。")));
         }

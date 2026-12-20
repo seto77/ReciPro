@@ -483,19 +483,21 @@ orario, nell'intervallo da -180° a +180° (stessa
 definizione delle linee radiali della scala azimutale)</value>
   </data>
   <data name="toolStripButtonExcitationError.ToolTipText" xml:space="preserve">
-    <value>Se selezionato, per ogni spot viene visualizzato l'errore di eccitazione s_g,
-che indica quanto il punto del reticolo reciproco
-si discosta dall'esatta condizione di Bragg/sfera di Ewald.</value>
+    <value>Mostra per ogni spot lo scostamento del punto del reticolo
+reciproco dalla sfera di Ewald. In modalità dinamica indica
+l'errore di eccitazione s_g, nelle altre modalità a fascio
+parallelo lo scostamento radiale con segno.</value>
   </data>
   <data name="toolStripButtonFg.Text" xml:space="preserve">
     <value>Intensità</value>
   </data>
   <data name="toolStripButtonFg.ToolTipText" xml:space="preserve">
-    <value>Se selezionato, per ogni spot viene visualizzata l'intensità
-in % della riflessione più intensa: |Fg|² (cinematica, senza
-l'errore di eccitazione) oppure |Φg|² seguito dall'ampiezza
-complessa Φg = Re + Im i (teoria dinamica). Con «Solo errore
-di ecc.» non viene visualizzato nulla.</value>
+    <value>Mostra l'intensità di ogni spot in % della riflessione più
+intensa. In teoria cinematica si usa |Fg|², senza l'errore di
+eccitazione. In teoria dinamica, dopo |Φg|² compaiono le
+parti reale e immaginaria di Φg. In PED, Φg è la radice
+quadrata dell'intensità media e non dà indicazioni sulla fase.
+Con «Solo errore di ecc.» non viene visualizzato nulla.</value>
   </data>
   <data name="trackBarStrSize.ToolTip" xml:space="preserve">
     <value>Imposta la dimensione delle stringhe</value>
@@ -547,7 +549,8 @@ fattore di struttura (prima le riflessioni più intense).</value>
   </data>
   <data name="radioButtonKikuchiThresholdOfLength.ToolTip" xml:space="preserve">
     <value>Seleziona le riflessioni per le linee di Kikuchi
-in base a una soglia di 1/d (distanza interplanare).</value>
+in base a una soglia su 1/d (reciproco della
+distanza interplanare).</value>
   </data>
   <data name="numericBoxKikuchiThresholdOfStructureFactor.ToolTip" xml:space="preserve">
     <value>Imposta il numero delle riflessioni più intense (per
@@ -972,7 +975,8 @@ L'intensità dei singoli riflessi può salire o scendere con il numero.</value>
     <value>Imposta l'opacità degli spot di diffrazione</value>
   </data>
   <data name="trackBarSpotOpacity.ToolTip" xml:space="preserve">
-    <value>Imposta l'opacità degli spot di diffrazione</value>
+    <value>Imposta l'opacità degli spot di diffrazione.
+Per gli spot gaussiani vale solo con la scala Gray.</value>
   </data>
   <data name="flowLayoutPanelSpotOpacity.ToolTip" xml:space="preserve">
     <value>Imposta un'opacità degli spot di diffrazione</value>

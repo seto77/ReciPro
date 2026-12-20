@@ -10,7 +10,7 @@ ReciPro convertit ce problème de direction de sortie en un problème ordinaire 
 
 Si l'on calculait directement l'amplitude depuis un point source interne $\mathbf r_n$ vers une direction externe $\widehat{\mathbf s}$, un problème de diffusion distinct serait nécessaire pour chaque point source. Cela n'est pas réalisable.
 
-Le théorème de réciprocité réécrit le problème comme suit : l'amplitude pour qu'un électron partant de $\mathbf r_n$ apparaisse dans la direction de champ lointain $\widehat{\mathbf s}$ est égale à l'amplitude, en $\mathbf r_n$, d'une onde réciproque incidente depuis la direction externe $-\widehat{\mathbf s}$. Cette onde réciproque est une solution Bethe / ondes de Bloch ordinaire. En la notant $\psi_{\widehat{\mathbf s}}^{\mathrm{rec}}(\mathbf r)$, l'intensité EBSD dans la direction $\widehat{\mathbf s}$ peut s'écrire
+Le théorème de réciprocité réécrit le problème comme suit : l'amplitude pour qu'un électron partant de $\mathbf r_n$ apparaisse dans la direction de champ lointain $\widehat{\mathbf s}$ est égale à l'amplitude, en $\mathbf r_n$, d'une onde réciproque incidente depuis la direction externe $-\widehat{\mathbf s}$. Cette onde réciproque est une solution usuelle du problème de Bethe par ondes de Bloch. En la notant $\psi_{\widehat{\mathbf s}}^{\mathrm{rec}}(\mathbf r)$, l'intensité EBSD de sources locales mutuellement incohérentes dans la direction $\widehat{\mathbf s}$ peut s'écrire
 
 $$I_{\mathrm{EBSD}}(\widehat{\mathbf s};E,z)\propto
 \sum_n \sigma_n(E,z)\,
@@ -22,24 +22,24 @@ où $\sigma_n(E,z)$ est le poids de la diffusion inélastique au voisinage de la
 
 ## Master pattern
 
-Le master pattern EBSD stocke la part de diffraction dynamique propre au cristal de l'expression ci-dessus sur une grille de directions. Conceptuellement,
+Sur une grille de directions, le master pattern EBSD enregistre la contribution de la diffraction dynamique propre au cristal dans l'expression ci-dessus. Pour des sources locales de rétrodiffusion, l'intensité cumulée jusqu'à une longueur de trajet $t$ dans la direction de sortie s'écrit
 
-$$M(\widehat{\mathbf s};E,z)=
-\sum_n w_n(E,z)\,
-\left|\psi_{\widehat{\mathbf s}}^{\mathrm{rec}}(\mathbf r_n)\right|^2$$
+$$M(\widehat{\mathbf s};E,t)=\int_0^t
+\sum_n w_n(E)\,
+\left|\psi_{\widehat{\mathbf s}}^{\mathrm{rec}}(\mathbf r_n;E,u)\right|^2\,\mathrm du$$
 
-où $w_n$ est le poids de source inélastique du côté cristal à la position atomique $\mathbf r_n$. ReciPro utilise le poids empirique
+où $u$ est la distance à la surface mesurée dans la direction de sortie. La source locale de rétrodiffusion à la position atomique $\mathbf r_n$ a pour poids
 
-$$w_n \propto Z_n^{1.7}\,\mathrm{occ}_n$$
+$$w_n(E)=\frac{2\pi}{k_{vac}}\frac{\gamma_{\mathrm{rel}}}{\pi\Omega}\,\mathrm{occ}_n\,f'_{n,\mathrm{back}}(\mathbf 0)$$
 
-avec le numéro atomique $Z_n$ et l'occupation $\mathrm{occ}_n$. Cela est distinct de la distribution de profondeur / énergie de transport produite par Monte Carlo.
+où $k_{vac}$ est le nombre d'onde de l'électron dans le vide, $\gamma_{\mathrm{rel}}$ le facteur de correction relativiste, $\Omega$ le volume de la maille et $\mathrm{occ}_n$ le taux d'occupation. Le facteur de diffusion d'absorption $f'_{n,\mathrm{back}}(\mathbf 0)$ est évalué en $\mathbf g=\mathbf h=\mathbf 0$ par intégration de la diffusion thermique diffuse (TDS) sur l'hémisphère arrière. Le poids $w_n$, en nm⁻¹, est distinct de la distribution en profondeur et en énergie obtenue par simulation Monte-Carlo.
 
 Dans l'implémentation, l'onde de Bloch réciproque est évaluée à chaque position atomique :
 
 $$\beta_n^{(j)}=
 \alpha^{(j)}
 \sum_{\mathbf g}C_{\mathbf g}^{(j)}
-\exp\!\left[2\pi i(\mathbf k^{(j)}+\mathbf g)\cdot\mathbf r_n\right]$$
+\exp\!\left[2\pi i\,\mathbf g\cdot\mathbf r_n\right]$$
 
 Le code forme ensuite la matrice de paires d'ondes de Bloch
 
@@ -64,46 +64,48 @@ Dans le cas limite dégénéré où le dénominateur est proche de zéro, $\math
 
 Le master pattern n'est pas l'image du détecteur elle-même ; c'est une distribution d'intensité dans l'espace des directions lié au cristal. ReciPro échantillonne cet espace des directions avec une projection équivalente Roşca–Lambert et stocke les hémisphères $+Z$ et $-Z$ comme des tableaux plans distincts. L'échantillonnage à aire égale réduit le biais de densité entre les pôles et l'équateur.
 
-À ce stade, le master pattern dépend de la structure cristalline, de la tension d'accélération, de la profondeur, de l'énergie et du modèle d'absorption. La géométrie du détecteur, telle que le centre du pattern et la position de l'écran, n'a pas encore été appliquée.
+À ce stade, le master pattern dépend de la structure cristalline, de la tension d'accélération, de la longueur du trajet, de l'énergie, du modèle de source de rétrodiffusion et du modèle d'absorption. La géométrie du détecteur, telle que le centre de la figure et la position de l'écran, n'a pas encore été appliquée.
 
 ---
 
 ## Poids Monte-Carlo et pattern du détecteur
 
-Pour obtenir un pattern de détecteur EBSD proche de l'observable expérimentale, le master pattern doit être pondéré par le nombre d'électrons rétrodiffusés émergeant de chaque profondeur, énergie et direction. En écrivant ce poids de transport sous la forme
+Pour obtenir sur le détecteur une figure EBSD comparable à celle de l'expérience, on pondère le master pattern par le nombre d'électrons rétrodiffusés pour chaque profondeur, énergie et direction de sortie. Notons le poids de transport pour l'intervalle de longueurs de trajet $(t_{j-1},t_j]$
 
-$$W(E,z;\widehat{\mathbf s})$$
+$$W_j(E;\widehat{\mathbf s})$$
 
-et en utilisant $\widehat{\mathbf s}(\mathbf p)$ pour la direction liée au cristal correspondant au pixel détecteur $\mathbf p$, le pattern final du détecteur est
+et $\widehat{\mathbf s}(\mathbf p)$ la direction, dans le repère du cristal, correspondant au pixel $\mathbf p$ du détecteur. Avant les corrections supplémentaires, le modèle de combinaison par défaut donne l'intensité suivante
 
 $$P(\mathbf p)=
 \sum_{i,j}
-W(E_i,z_j;\widehat{\mathbf s}(\mathbf p))\,
-M(\widehat{\mathbf s}(\mathbf p);E_i,z_j)$$
+W_j(E_i;\widehat{\mathbf s}(\mathbf p))\,
+\overline R_j(\widehat{\mathbf s}(\mathbf p);E_i)$$
 
-sous forme de somme discrète sur l'énergie et la profondeur.
+sous forme de somme discrète sur les énergies et les intervalles de longueurs de trajet. En omettant les arguments de direction et d'énergie, la moyenne sur l'intervalle s'écrit
 
-La partie Monte-Carlo suit la diffusion élastique, la diffusion inélastique, la perte d'énergie et l'échappement à travers la surface de l'échantillon. Pour les électrons rétrodiffusés, elle construit des distributions de profondeur, d'énergie et de direction de sortie. ReciPro distingue les modèles qui utilisent la dernière position de diffusion inélastique et l'énergie immédiatement après celle-ci comme source effective, des modèles qui utilisent la profondeur d'échappement et l'énergie d'échappement.
+$$\overline R_j=\frac{\max\!\left(0,M(t_j)-M(t_{j-1})\right)}{t_j-t_{j-1}},\qquad t_0=0,\quad M(0)=0$$
+
+La simulation Monte-Carlo suit la diffusion élastique, la diffusion inélastique, les pertes d'énergie et la sortie des électrons par la surface de l'échantillon. Pour les électrons rétrodiffusés, elle établit les distributions de profondeur, d'énergie et de direction de sortie. La profondeur de la source peut être celle du dernier événement inélastique (par défaut), du dernier événement de transport ou du dernier événement de décohérence. En l'absence de l'événement choisi, le dernier événement de transport est retenu. Les trois modes utilisent l'énergie de sortie.
 
 ### Profondeur de la source et longueur de trajet
 
-Par réciprocité, le master pattern pour une direction $\widehat{\mathbf s}$ est résolu comme une onde plane entrant selon $-\widehat{\mathbf s}$, la surface du cristal étant prise perpendiculaire à $\widehat{\mathbf s}$ pour chaque direction ; sa coordonnée d'épaisseur $t$ est donc mesurée le long de la direction de sortie. La profondeur de la source $z$ fournie par le Monte-Carlo est, elle, mesurée le long de la normale à la surface inclinée de l'échantillon. Avec $\mu=\cos\chi$, où $\chi$ est l'angle entre la direction de sortie et la normale à la surface, une source à la profondeur $z$ se trouve, le long de la direction de sortie, à la longueur de trajet
+Par réciprocité, pour calculer le master pattern dans une direction $\widehat{\mathbf s}$, on considère une onde plane incidente se propageant suivant $-\widehat{\mathbf s}$. Pour chaque direction, on suppose la surface du cristal perpendiculaire à $\widehat{\mathbf s}$. L'épaisseur $t$ se mesure donc suivant la direction de sortie. La simulation Monte-Carlo donne la profondeur de la source $z$ suivant la normale à la surface inclinée de l'échantillon. Posons $\mu=\cos\chi$, où $\chi$ est l'angle entre la direction de sortie et la normale à la surface. Pour un électron issu d'une source à la profondeur $z$, la longueur du trajet jusqu'à la surface dans la direction de sortie vaut
 
 $$t=\frac{z}{\mu}$$
 
-de la surface. ReciPro ajuste la distribution en profondeur de chaque bin de direction de sortie et de chaque énergie par une exponentielle $\propto e^{-z/\lambda_z(E)}$, la convertit en chaque pixel du détecteur, avec le $\mu$ de ce pixel, en $\lambda_t=\lambda_z/\mu$, et intègre la distribution obtenue, normalisée dans le tableau de profondeurs, sur chaque intervalle d'épaisseur du master pattern. Dans la somme ci-dessus, l'indice de profondeur parcourt donc l'épaisseur $t_j$, et le poids d'un pixel dépend de son $\mu$ en plus de $\widehat{\mathbf s}$. En sortie rasante ($\mu$ petit), une source à la même profondeur parcourt un trajet plus long, de sorte que le poids se déplace vers des tranches plus épaisses.
+dans cette géométrie. Pour chaque classe de directions de sortie et chaque énergie, ReciPro ajuste la distribution des profondeurs par une exponentielle $\propto e^{-z/\lambda_z(E)}$. Pour chaque pixel du détecteur, il utilise le $\mu$ du pixel pour en déduire la longueur caractéristique $\lambda_t=\lambda_z/\mu$ de la distribution des longueurs de trajet. Il normalise cette distribution sur la plage de profondeurs du tableau et l'intègre sur chaque intervalle d'épaisseur du master pattern. Dans la somme ci-dessus, $W_j$ combine le poids de cet intervalle de longueurs de trajet avec la distribution en énergie et en direction de sortie. Le poids de chaque pixel dépend à la fois de son $\mu$ et de $\widehat{\mathbf s}$. En sortie rasante ($\mu$ petit), un électron issu d'une source à la même profondeur parcourt une plus grande distance. Les tranches de plus grande épaisseur ont donc un poids relatif plus élevé.
 
 Le tableau de profondeurs automatique s'arrête au 99,9e centile de la longueur de trajet $z/\mu$ des électrons qui atteignent le détecteur, arrondi par excès à deux chiffres significatifs, et compte 40 points plus rapprochés près de la surface.
 
 ---
 
-## Fond TDS et modèle d'absorption
+## Modèles de source de rétrodiffusion et d'absorption
 
-Les patterns EBSD contiennent non seulement la structure géométrique des bandes de Kikuchi, mais aussi un fond lisse provenant de la diffusion thermique diffuse (TDS). Lorsque `IncludeTDSBackground` est activé, ReciPro évalue la composante TDS diffusée dans l'hémisphère arrière,
+L'option **Source non locale** (`IncludeTDSBackground`) remplace la source locale décrite ci-dessus par une source non locale. Pour chaque paire de faisceaux, ReciPro intègre la contribution de la TDS sur l'hémisphère arrière,
 
 $$\pi/2\leq\theta\leq\pi$$
 
-comme une matrice d'absorption $\mu_{\mathrm{back}}$ et ajoute l'intensité de fond en utilisant la même sommation de paires d'ondes de Bloch que pour le master pattern. Comme la même solution propre est réutilisée, le fond TDS ajoute relativement peu de coût supplémentaire.
+pour former la matrice $U'_{\mathrm{back}}$. Si $\boldsymbol\psi$ est le vecteur des amplitudes des faisceaux de l'onde réciproque, l'intensité par unité de longueur de trajet vaut $(2\pi/k_{vac})\,\boldsymbol\psi^\dagger U'_{\mathrm{back}}\boldsymbol\psi$. L'intégration de cette intensité le long du trajet donne le master pattern.
 
 Lorsque `UseNonLocalAbsorption` est activé, le potentiel absorbant n'est pas traité simplement comme $U'_{\mathbf g-\mathbf h}$, mais sous une forme non locale qui dépend de la direction et des paires de faisceaux. Cela peut améliorer la précision, mais nécessite aussi de reconstruire la matrice d'absorption pour les directions de la grille du master pattern, ce qui peut augmenter considérablement le temps de calcul.
 
@@ -112,10 +114,10 @@ Lorsque `UseNonLocalAbsorption` est activé, le potentiel absorbant n'est pas tr
 ## Paramètres pratiques
 
 - **Nombre de faisceaux** : Un nombre de faisceaux trop faible fait perdre le détail des bandes de Kikuchi et la structure des bandes HOLZ. Les axes de zone de bas indices peuvent nécessiter plusieurs centaines de faisceaux.
-- **Tableaux de profondeur et d'énergie** : S'ils sont plus grossiers que l'échelle de variation du poids Monte-Carlo $W(E,z;\widehat{\mathbf s})$, les largeurs de bande dépendant de l'énergie et les effets de profondeur de canalisation sont moyennés.
+- **Tableaux de profondeur et d'énergie** : S'ils sont plus grossiers que l'échelle de variation du poids Monte-Carlo $W_j(E;\widehat{\mathbf s})$, les largeurs de bande dépendant de l'énergie et la dépendance de la canalisation en profondeur sont moyennés.
 - **Géométrie du détecteur** : Le centre du pattern, la distance à l'écran et l'inclinaison de l'échantillon déterminent l'application $\widehat{\mathbf s}(\mathbf p)$, de sorte que le pattern du détecteur peut changer même lorsque le master pattern reste inchangé.
 - **Interprétation par réciprocité** : Le master pattern n'est pas l'image du détecteur. Il ne devient un pattern de détecteur qu'après la pondération Monte-Carlo et la projection sur le détecteur.
-- **Fond TDS** : Activez-le pour des comparaisons quantitatives de contraste de bande. Désactivez-le lorsque la structure géométrique de Kikuchi est plus facile à inspecter sans le fond lisse.
+- **Source non locale** sélectionne le modèle non local si la case est cochée (par défaut) et le modèle local si elle est décochée. Les deux modèles tiennent compte de la rétrodiffusion par diffusion thermique diffuse.
 
 ## Voir aussi
 

@@ -37,7 +37,7 @@ Ces trois conventions décrivent la même géométrie ; seule l'échelle diffèr
 
 ### Bragg, Laue et la sphère d'Ewald
 
-La condition de Bragg est une facette d'une seule exigence géométrique. L'interférence constructive (la **condition de Laue**) exige que le vecteur de diffusion soit égal à un vecteur du réseau réciproque,
+La condition de Bragg exprime sous forme géométrique la condition d'interférence constructive. L'interférence constructive (la **condition de Laue**) exige que la différence des vecteurs d'onde $\mathbf k_s-\mathbf k_i$ soit égale à un vecteur du réseau réciproque,
 
 $$\mathbf k_s = \mathbf k_i + \mathbf g, \qquad |\mathbf k_i + \mathbf g|^2 = |\mathbf k_i|^2 ,$$
 
@@ -61,15 +61,15 @@ c'est-à-dire un signe **moins** dans l'exposant. Ce choix fixe le signe de la p
 
 ## Diffusion cinématique vs dynamique
 
-Cette annexe traite la **diffusion simple (cinématique)** : le faisceau incident est diffusé une seule fois, et l'amplitude diffractée est le facteur de structure de la page suivante. C'est la bonne image lorsque l'interaction est faible — les rayons X et les neutrons dans les poudres, les cristaux imparfaits et les échantillons minces, et les électrons dans des spécimens *très minces*. (Même les rayons X deviennent dynamiques dans un grand cristal presque parfait, où l'extinction primaire affaiblit les réflexions les plus intenses.)
+Cette annexe traite la **diffusion simple (cinématique)** : le faisceau incident est diffusé une seule fois, et l'amplitude diffractée est proportionnelle au facteur de structure décrit à la page suivante. Cette approximation convient lorsque l'interaction est faible — les rayons X et les neutrons dans les poudres, les cristaux imparfaits et les échantillons minces, et les électrons dans des spécimens *très minces*. (Même les rayons X deviennent dynamiques dans un grand cristal presque parfait, où l'extinction primaire affaiblit les réflexions les plus intenses.)
 
-Lorsque l'interaction est forte — les électrons dans tous les cristaux sauf les plus minces — le faisceau est diffusé de multiples fois avant de sortir, l'intensité est redistribuée entre les réflexions, et $\lvert F\rvert^2$ ne donne plus l'intensité mesurée. Ce régime requiert la théorie **dynamique** de l'[Appendix A3](../a3-bloch-wave/index.md). Les facteurs de diffusion et les facteurs de structure établis ici sont l'*entrée* des deux images.
+Lorsque l'interaction est forte — les électrons dans tous les cristaux sauf les plus minces — le faisceau est diffusé de multiples fois avant de sortir, l'intensité est redistribuée entre les réflexions, et $\lvert F\rvert^2$ ne donne plus l'intensité mesurée. Ce régime requiert la théorie **dynamique** de l'[annexe A3](../a3-bloch-wave/index.md). Les facteurs de diffusion et les facteurs de structure établis ici servent de données d'entrée aux deux modèles.
 
 Même dans la limite cinématique, l'amplitude diffractée n'est pas seulement le facteur de structure : sommer l'onde diffusée à travers une lame d'épaisseur $t$ donne
 
 $$A_{\mathbf g}(t) \;\propto\; F_{\mathbf g}\int_0^t e^{\,2\pi i S_{\mathbf g} z}\,dz = F_{\mathbf g}\, t\, e^{\,\pi i S_{\mathbf g} t}\,\operatorname{sinc}(\pi S_{\mathbf g} t),$$
 
-où $S_{\mathbf g}$ est l'**erreur d'excitation** — la distance entre le point du réseau réciproque et la sphère d'Ewald. L'intensité atteint un maximum prononcé en $S_{\mathbf g}=0$ et oscille avec l'épaisseur (l'origine des franges d'épaisseur) ; la théorie dynamique de l'[Appendix A3](../a3-bloch-wave/index.md) remplace ce résultat à faisceau unique par un comportement à faisceaux couplés.
+où $S_{\mathbf g}$ est l'**erreur d'excitation**, l'écart entre le nœud du réseau réciproque et la sphère d'Ewald. À épaisseur fixée, l'intensité est maximale pour $S_{\mathbf g}=0$. Dans cette condition, elle est proportionnelle à $t^2$. Pour une erreur d'excitation non nulle, elle oscille avec l'épaisseur, ce qui donne lieu à des franges d'épaisseur. La théorie dynamique de l'[annexe A3](../a3-bloch-wave/index.md) tient compte du couplage entre les faisceaux, absent de ce calcul à un seul faisceau.
 
 ---
 

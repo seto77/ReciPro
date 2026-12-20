@@ -10,13 +10,13 @@ El haz incidente se selecciona en la banda situada en la parte superior de la ve
     La dispersión y la física del estado sólido detrás de estas cuatro pestañas — los factores de dispersión atómica, el factor de estructura, la atenuación y el transporte del haz, y la fluorescencia — se explican en **[Apéndice A2. Interacción del haz (fundamentos de estado sólido)](appendix/a2-beam-interaction/index.md)**.
 
 !!! note "Datos de rayos X y la biblioteca xraylib incluida"
-    Muchas de las magnitudes de rayos X (dispersión anómala $f'/f''$, la separación de dispersión $F(q)+S(q)$, el desglose foto / Rayleigh / Compton de la atenuación másica, los saltos en los bordes de absorción y los rendimientos de fluorescencia) se evalúan con la biblioteca **[xraylib](https://github.com/tschoonj/xraylib)** incluida. Si xraylib no está disponible, ReciPro recurre a sus tablas internas (atenuación solo por fotoabsorción, solo energías de líneas características) y las celdas afectadas muestran **N/A**. La fila **source** de cada tabla indica qué conjunto de datos se utilizó.
+    Muchas de las magnitudes de rayos X (dispersión anómala $f'/f''$, la descomposición de la dispersión en $F(q)+S(q)$, las contribuciones de la fotoabsorción y de las dispersiones de Rayleigh y Compton a la atenuación másica, los saltos en los bordes de absorción y los rendimientos de fluorescencia) se evalúan con la biblioteca **[xraylib](https://github.com/tschoonj/xraylib)** incluida. Si xraylib no está disponible, ReciPro recurre a sus tablas internas (atenuación solo por fotoabsorción, solo energías de líneas características) y las celdas afectadas muestran **N/A** o quedan en blanco. La fila **fuente** de cada tabla indica qué conjunto de datos se utilizó.
 
 ---
 
 ## Atajos de teclado y ratón
 
-Esta ventana no tiene combinaciones de teclas especiales. <kbd>F1</kbd> abre esta página del manual. En la pestaña **Factores de dispersión** se puede **arrastrar** la línea vertical del cursor para leer el factor de dispersión de cada elemento en esa posición, y cada pestaña tiene un botón **Copiar** que exporta su tabla como texto pegable en una hoja de cálculo.
+Esta ventana no tiene combinaciones de teclas especiales. <kbd>F1</kbd> abre esta página del manual. En la pestaña **Factores de dispersión** se puede **arrastrar** la línea vertical del cursor para leer el factor de dispersión de cada elemento en esa posición. En la pestaña **Reflexiones**, pulse **Copiar**. En las demás pestañas, haga clic con el botón derecho en la tabla y elija **Copiar tabla**.
 
 → Consulte **[21. Atajos de teclado y ratón](21-shortcuts.md)** para ver todas las ventanas de un vistazo.
 
@@ -30,9 +30,9 @@ La banda superior es un **Wave Length Control** compartido con los demás simula
 
 - **Rayos X / Electrones / Neutrones** : los factores de dispersión atómica y la física de la interacción difieren según el tipo de haz incidente, por lo que se conmutan aquí.
 - Para **Rayos X**, elegir el **Element** (material del ánodo) y la línea característica (Kα, etc.) fija automáticamente la longitud de onda de ese rayo X característico.
-- **Energía (keV)** y **Long. de onda (Å)** están enlazados; al fijar uno se actualiza el otro, y ambos determinan el 2θ usado en la tabla **Reflexiones**.
+- **Energía** (keV para rayos X y electrones, meV para neutrones) y **Long. de onda** (Å o nm) están vinculadas. Al modificar una se actualiza la otra. Si selecciona una línea característica de rayos X, se fijan ambos valores. En la tabla **Reflexiones**, 2θ se calcula a partir de la longitud de onda.
 - **Unit (Å / nm)** cambia la unidad de longitud usada para los espaciados d y magnitudes similares.
-- Al cambiar de fuente se restablece la energía usada por última vez con esa fuente (para rayos X, también el elemento y la línea). Una fuente que aún no se ha usado empieza en Cu Kα para rayos X, 200 kV para electrones y 25,3 meV (neutrones térmicos). Estos valores no se conservan al cerrar ReciPro. <!-- 261106Cl 作者の決定 J18 -->
+- Al cambiar de fuente se restablece la energía usada por última vez con esa fuente (para rayos X, también el elemento y la línea). Una fuente que aún no se ha usado empieza en Cu Kα para rayos X, 200 keV para electrones y 25,3 meV (neutrones térmicos). Estos valores no se conservan al cerrar ReciPro. <!-- 261106Cl 作者の決定 J18 -->
 
 El haz elegido también decide qué pestañas y curvas tienen sentido:
 
@@ -42,13 +42,13 @@ El haz elegido también decide qué pestañas y curvas tienen sentido:
 | **Electrones** | factores de estructura electrónicos | σ, MFP, \|dE/ds\|, IMFP, alcance (frente a energía) | Peng / Kirkland / 8-Gaussians / Temari | — (oculta) |
 | **Neutrones** | factores de estructura nucleares | longitudes de dispersión y secciones eficaces (sin curva de energía) | longitudes de dispersión (sin dependencia de *s*) | — (oculta) |
 
-La pestaña **Fluorescencia** es exclusiva de rayos X y desaparece para los haces de electrones y neutrones. Para neutrones, las gráficas dependientes de la energía en **Atenuación & Transporte** y **Factores de dispersión** se sustituyen por tablas de elementos, porque la longitud de dispersión nuclear no depende del ángulo de dispersión ni de la energía.
+La pestaña **Fluorescencia** es exclusiva de rayos X y desaparece para los haces de electrones y neutrones. Para neutrones, las gráficas dependientes de la energía en **Atenuación & Transporte** y **Factores de dispersión** se sustituyen por tablas de elementos. La sección eficaz de absorción se estima para la longitud de onda seleccionada.
 
 ---
 
 ## Pestaña Reflexiones {#reflections-tab}
 
-Enumera los planos cristalinos permitidos (reflexiones) del cristal y el **factor de estructura** y la intensidad de difracción de cada uno. Para rayos X, el factor de estructura ahora incluye los términos de **dispersión anómala** $f'/f''$ a la energía actual, de modo que `F_inv` (la parte imaginaria) es en general distinta de cero cerca de un borde de absorción. La disposición es la misma para todos los haces; solo cambian los valores del factor de estructura y el 2θ de cada reflexión.
+Enumera las reflexiones permitidas del cristal e indica el **factor de estructura** y la intensidad de difracción de cada una. Para los rayos X, el factor de estructura incluye los términos de **dispersión anómala** $f'/f''$ a la energía actual. Incluso sin dispersión anómala, las diferencias de fase debidas a las posiciones atómicas pueden dar lugar a una parte imaginaria (`F_inv`) distinta de cero. Al cambiar de haz pueden variar los factores de estructura, las intensidades, las intensidades relativas y los valores de 2θ.
 
 === "X-ray"
     ![Reflexiones — X-ray](../assets/cap-es-auto/FormBeamInteraction-xray-reflections.png)
@@ -76,16 +76,16 @@ Cada fila es una reflexión (o un grupo de planos equivalentes por simetría):
 | **q (2π/d)** | módulo del vector de dispersión |
 | **2θ (°)** | ángulo de difracción para la longitud de onda seleccionada |
 | **F_real** | parte real del factor de estructura |
-| **F_inv** | parte imaginaria del factor de estructura (distinta de cero con dispersión anómala de rayos X) |
+| **F_inv** | parte imaginaria del factor de estructura |
 | **\|F\|** | amplitud del factor de estructura ($= \sqrt{F_\text{real}^2 + F_\text{inv}^2}$) |
 | **F^2** | intensidad del factor de estructura ($\lvert F\rvert^2$) |
 | **Rel. Int. (%)** | intensidad relativa, con la reflexión más intensa fijada en 100 |
-| **Condición** | condición(es) de extinción que incumple el plano (solo se muestra cuando *Ocultar planos prohibidos* está desactivado) |
+| **Condición** | condiciones de reflexión que no cumple la reflexión indicada (solo se muestra cuando *Ocultar planos prohibidos* está desactivado) |
 | **i** | el índice de Miller–Bravais redundante $i=-(h+k)$ (solo se muestra cuando **Opciones ▸ Usar índices de Miller-Bravais (hkil)** de la ventana principal está activado y el cristal usa ejes hexagonales: hexagonal, o trigonal que no esté en una configuración de ejes romboédricos); **Copiar** lo escribe tal como se muestra <!-- 261105Cl 監査: J9 i 列は表示している値をコピー --> |
 
 **Gráfica de picos de difracción.** Bajo la tabla, las mismas reflexiones se dibujan como un patrón de barras, con los picos más intensos etiquetados por su *hkl*.
 
-- El selector del eje horizontal elige entre **2θ** (ángulo de dispersión en grados), **d** (espaciado de planos reticulares) y **Q** ($= 4\pi\sin\theta/\lambda$, el vector de dispersión / transferencia de momento). Las tres opciones describen las mismas reflexiones; solo cambia la escala horizontal.
+- El selector del eje horizontal elige entre **2θ** (ángulo de dispersión en grados), **d** (distancia interplanar) y **Q** ($= 4\pi\sin\theta/\lambda$, módulo del vector de dispersión, que corresponde a una transferencia de momento de módulo ℏQ). Las tres opciones describen las mismas reflexiones. Solo cambia la escala horizontal.
 - **Log I** conmuta el eje de intensidad entre lineal y logarítmico. Las intensidades de difracción abarcan muchos órdenes de magnitud, por lo que una escala logarítmica estira la parte inferior para revelar los picos débiles que una escala lineal aplana contra la línea de base.
 - Los campos **Range** establecen el intervalo horizontal y de intensidad representado.
 
@@ -108,11 +108,11 @@ Hasta qué profundidad penetra el haz en el material y cómo pierde energía. El
 
 Los botones de opción eligen el coeficiente representado frente a la energía del fotón (calculado en 1–60 keV sobre un eje de energía lineal; el eje vertical es logarítmico para µ/ρ y µ y lineal para T %; si la energía actual está fuera de este intervalo, el título del gráfico lo indica, p. ej. *(0,5 keV actuales fuera de rango)*): <!-- 261106Cl 作者の決定 J5 -->
 
-- **µ/ρ** — el coeficiente de atenuación **másico** (cm²/g): con qué intensidad el material elimina rayos X por gramo, independientemente de lo densamente que esté empaquetado (este es el valor que se encuentra en las tablas de referencia). La gráfica muestra el **total** junto con sus componentes **photo**, **Rayleigh** y **Compton**.
-- **µ** — el coeficiente de atenuación **lineal** $\mu = (\mu/\rho)\cdot\rho$ (cm⁻¹): la atenuación por centímetro del material real a su densidad real. La intensidad transmitida sigue $I = I_0\,e^{-\mu t}$, y $1/\mu$ es la distancia en la que la intensidad cae a aproximadamente el 37 % (1/e).
+- **µ/ρ** es el coeficiente de atenuación **másico** (cm²/g). Se obtiene dividiendo el coeficiente de atenuación lineal por la densidad y es el valor que figura en las tablas de referencia. La gráfica muestra el **total** y sus componentes **photo**, **Rayleigh** y **Compton**.
+- **µ** es el coeficiente de atenuación **lineal** $\mu = (\mu/\rho)\cdot\rho$ (cm⁻¹). Determina cómo se atenúa exponencialmente la intensidad con la distancia recorrida en el material. La intensidad transmitida sigue $I = I_0\,e^{-\mu t}$, y $1/\mu$ es la distancia en la que la intensidad cae a aproximadamente el 37 % (1/e).
 - **T %** — la **transmisión** $T = e^{-\mu t}$ en porcentaje para el espesor de muestra **t** fijado en el campo **Espesor t** (µm, por defecto 100 µm). 100 % = transparente, 0 % = totalmente bloqueado; úselo para juzgar un espesor de muestra razonable a la energía actual.
 
-La línea vertical marca la energía actual. La tabla escalar de la izquierda enumera, a la energía actual: **µ/ρ (total)**, **µ (lineal)**, **Longitud de atenuación** ($1/\mu$), **HVL** (capa hemirreductora, $\ln 2/\mu$), **Transmisión** al espesor *t*, **µ_en/ρ** (coeficiente de absorción de energía másico), los decrementos del índice de refracción de rayos X **δ** y **β** ($n = 1-\delta+i\beta$), el ángulo **θc (crítico)** de reflexión externa total y la **SLD de rayos X** real (densidad de longitud de dispersión). La tabla inferior enumera, para cada elemento, las energías de los bordes de absorción **K** y **L3** (columna **Borde**) y sus relaciones de salto (columna **Salto**).
+La línea vertical marca la energía actual. La tabla escalar de la izquierda enumera, a la energía actual: **µ/ρ (total)**, **µ (lineal)**, **Longitud de atenuación** ($1/\mu$), **HVL** (capa hemirreductora, $\ln 2/\mu$), **Transmisión** al espesor *t*, **µ_en/ρ** (coeficiente de absorción de energía másico), la diferencia **δ** entre la unidad y la parte real del índice de refracción de rayos X y su parte imaginaria **β** ($n = 1-\delta+i\beta$), el ángulo **θc (crítico)** de reflexión externa total y la **SLD de rayos X (Re)** (densidad de longitud de dispersión). La tabla inferior enumera, para cada elemento, las energías de los bordes de absorción **K** y **L3** (columna **Borde**) y sus relaciones de salto (columna **Salto**).
 
 ### Electron
 
@@ -123,13 +123,13 @@ El selector de magnitud elige qué se representa frente a la energía del haz (c
 - **MFP elástico (nm)** — recorrido libre medio: la distancia media que recorre el electrón entre sucesos de dispersión elástica.
 - **|dE/ds| (keV/nm)** — magnitud del poder de frenado: la energía que el electrón pierde por nanómetro de recorrido.
 - **IMFP (nm)** — recorrido libre medio inelástico: la distancia media entre colisiones con pérdida de energía.
-- **Alcance CSDA (µm)** — la longitud total del camino que recorre el electrón antes de detenerse.
+- **Alcance CSDA (µm)** es la longitud de la trayectoria estimada mediante la aproximación de frenado continuo. ReciPro integra hasta una energía de 0,2 keV.
 
 La tabla escalar enumera la **wavelength** del electrón, **σ elástica**, **MFP elástico**, **|dE/ds|**, **IMFP**, la **E de plasma** y la energía media de excitación **J**, dos **ranges** del electrón (la estimación de penetración de Kanaya–Okayama y la longitud de camino integrada CSDA), y los valores medios **Z, A**. La tabla por elemento da la fracción atómica de cada elemento y la sección eficaz elástica σ. Las secciones eficaces elásticas usan los datos **NIST Mott** (50 eV–36 keV) y recurren a **screened Rutherford** por encima de 36 keV.
 
 ### Neutron
 
-La interacción del neutrón se fija mediante secciones eficaces nucleares en lugar de una curva dependiente de la energía, por lo que esta pestaña muestra solo tablas. La tabla escalar enumera la longitud de dispersión coherente media **b̄**, la **SLD coherente**, las secciones eficaces promediadas coherente / incoherente / de absorción / total (**σ̄_coh**, **σ̄_incoh**, **σ̄_abs**, **σ̄_total**), la sección eficaz total macroscópica **Σ_total** y la **attenuation length** correspondiente. La sección eficaz de absorción se evalúa con la ley 1/v a la longitud de onda actual; los núclidos en los que esto no es válido (Cd, Sm, Eu, Gd, absorbentes resonantes) se señalan. La tabla por elemento enumera **b_coh**, **σ_coh** y la fracción atómica.
+Para los neutrones, esta pestaña solo muestra tablas. La tabla de magnitudes escalares indica la longitud media de dispersión coherente **b̄ (coherente)**, la **SLD coherente**, las secciones eficaces medias de dispersión coherente e incoherente, de absorción y total (**σ̄_coh**, **σ̄_incoh**, **σ̄_abs**, **σ̄_total**), la sección eficaz macroscópica total **Σ_total** y la longitud de atenuación correspondiente (**Long. de atenuación (1/Σ)**). La sección eficaz de absorción se estima mediante la ley 1/v para la longitud de onda actual. Si la muestra contiene Cd, Sm, Eu o Gd, se añade un asterisco a la sección eficaz media de absorción, ya que la absorción resonante puede restar fiabilidad a esta aproximación. La tabla por elementos muestra **b_coh**, **σ_coh** y la fracción atómica.
 
 ---
 
@@ -160,13 +160,13 @@ Para un haz de rayos X, la emisión de **fluorescencia** característica de la m
 
 ![Fluorescencia (X-ray)](../assets/cap-es-auto/FormBeamInteraction-xray-fluorescence.png)
 
-La gráfica **Líneas de emisión EDX (lista de referencia; sin considerar la excitación)** dibuja las líneas características (Kα1, Kα2, Kβ1, Lα1, Lα2, Lβ1) de cada elemento como barras a sus energías de fotón, con la altura proporcional a fracción atómica × tasa radiativa × rendimiento de fluorescencia (una vista previa cualitativa de estilo EDX y una lista de referencia: no se modelan la sección eficaz de excitación ni la eficiencia del detector, así que la «línea más intensa» no tiene por qué ser la más intensa en un espectro medido). <!-- 261106Cl 作者の決定 J6 --> La tabla inferior enumera, por línea, el elemento, el nombre de la línea, la energía **E keV**, la intensidad relativa **Rel.I** (la proporción de esta línea entre las transiciones radiativas que llenan una vacante de su capa, en %) y el rendimiento de fluorescencia **ω**. La tabla escalar indica el rendimiento de la capa K **ω_K** de cada elemento, la **línea más intensa (excit. ignorada)** del espectro y la **fuente** de los valores: *xraylib (E, I, ω)* cuando xraylib está disponible (las energías de las líneas, las intensidades relativas y los rendimientos proceden todos de xraylib) y, en caso contrario, *internal (E only)*. <!-- 261105Cl 監査: FormBeamInteraction.cs (Rel.I = LineRadRate × 100、出典の行, Controls c6d62ed) -->
+La gráfica **Líneas de emisión EDX (lista de referencia; sin considerar la excitación)** dibuja las líneas características (Kα1, Kα2, Kβ1, Lα1, Lα2, Lβ1) de cada elemento como barras a sus energías de fotón, con una altura proporcional al producto de la fracción atómica, la relación de ramificación de la transición radiativa y el rendimiento de fluorescencia. La gráfica sirve de referencia cualitativa. No se modelan la sección eficaz de excitación ni la eficiencia del detector, así que la «línea más intensa» no tiene por qué ser la más intensa en un espectro medido. <!-- 261106Cl 作者の決定 J6 --> La tabla inferior enumera, por línea, el elemento, el nombre de la línea, la energía **E keV**, la intensidad relativa **Rel.I** (la proporción de esta línea entre las transiciones radiativas que llenan una vacante de su capa, en %) y el rendimiento de fluorescencia **ω**. La tabla escalar indica el rendimiento de la capa K **ω_K** de cada elemento, la línea más intensa sin tener en cuenta la excitación (**strongest line (all lines)**) y la **fuente** de los valores: *xraylib (E, I, ω)* cuando xraylib está disponible (las energías de las líneas, las intensidades relativas y los rendimientos proceden todos de xraylib) y, en caso contrario, *internal (E only)*. <!-- 261105Cl 監査: FormBeamInteraction.cs (Rel.I = LineRadRate × 100、出典の行, Controls c6d62ed) -->
 
 ---
 
 ## Copiar al portapapeles
 
-Cada pestaña tiene un botón **Copiar** que copia su tabla al portapapeles como texto que puede pegarse en una hoja de cálculo como Excel.
+En la pestaña **Reflexiones**, pulse **Copiar**. En las demás pestañas, haga clic con el botón derecho en la tabla y elija **Copiar tabla**. En ambos casos se copia la tabla al portapapeles como texto que se puede pegar en una hoja de cálculo como Excel.
 
 ---
 

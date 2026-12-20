@@ -219,7 +219,7 @@ Positive означает, что яркое — сильное; Negative
   </data>
   <data name="comboBoxScale.ToolTip" xml:space="preserve">
     <value>Выберите цветовую шкалу, используемую для сопоставления интенсивности диска с
-цветом отображения (Gray, Cold-Warm, Spectrum или Fire).</value>
+цветом отображения (Gray, Cold-warm, Spectrum или Fire).</value>
   </data>
   <data name="trackBarGamma.ToolTip" xml:space="preserve">
     <value>Задайте значение гаммы.
@@ -281,7 +281,7 @@ Positive означает, что яркое — сильное; Negative
 тем ярче выглядит внешний диск.</value>
   </data>
   <data name="label11.ToolTip" xml:space="preserve">
-    <value>Выберите цветовую шкалу (Gray / Cold-Warm / Spectrum / Fire).</value>
+    <value>Выберите цветовую шкалу (Gray / Cold-warm / Spectrum / Fire).</value>
   </data>
   <data name="label3.ToolTip" xml:space="preserve">
     <value>Выберите направление градиента
