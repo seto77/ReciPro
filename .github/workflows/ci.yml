@@ -64,7 +64,7 @@ jobs:
       - name: Test (ReciPro.Atomistics, managed)
         # timeout-minutes: 3 // 261216Cl 変更前
         timeout-minutes: 5 # 261216Cl 変更 (M1d): 試験は 1 秒足らずだが、この段は restore と試験のビルドも含むので余裕を持たせる
-        run: dotnet test ReciPro.Atomistics.Tests\ReciPro.Atomistics.Tests.csproj -c Release --filter "Category!=LongRunning" --logger "trx;LogFileName=atomistics-tests.trx" --results-directory TestResults
+        run: dotnet test ReciPro.Atomistics\tests\ReciPro.Atomistics.Tests\ReciPro.Atomistics.Tests.csproj -c Release --filter "Category!=LongRunning" --logger "trx;LogFileName=atomistics-tests.trx" --results-directory TestResults
 
       # 261118Cl 追加 (作者決定 2026-11-18「動力学計算の最小の独立検査を公開の tests にも置く」): Crystallography の xUnit を走らせる
       #   (約 30 秒、6,700 本余り。流束の保存と RK4 参照の独立検査を含む)。native (C++) はここでは組まないので、テストは managed で動く。
@@ -86,7 +86,7 @@ jobs:
       - name: Test (ReciPro.Tests, MCP server over stdio)
         env:
           RECIPRO_EXE: ReciPro\bin\Release\ReciPro.exe
-        run: dotnet test ReciPro.Tests\ReciPro.Tests.csproj -c Release --logger "trx;LogFileName=recipro-tests.trx" --results-directory TestResults
+        run: dotnet test ReciPro\tests\ReciPro.Tests\ReciPro.Tests.csproj -c Release --logger "trx;LogFileName=recipro-tests.trx" --results-directory TestResults
 
       # 261217Cl 追加 (MD Sandbox の試作 V1a、I54-D D312・I54-P P273): 旗あり (MdSandbox=true) でも組めること。出力は bin\MdSandbox\・obj\MdSandbox\ に分かれ、
       #   restore の結果 (obj\project.assets.json) は書き換わるので、旗なしの出力を使う段の後 (最後) に置く

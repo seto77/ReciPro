@@ -2,7 +2,7 @@
 
   <!-- 261211Cl 新規: ReciPro.exe の受入試験 (xUnit)。完成した exe を子プロセスで起動して確かめる (MCP サーバー: ReciPro.exe 引数 mcp)。
        exe はプロジェクト参照せず、環境変数 RECIPRO_EXE (無ければ ReciPro\bin\Release\ReciPro.exe) を起動する。
-       実行: dotnet build ReciPro\ReciPro.csproj -c Release -p:Platform=x64 の後に dotnet test ReciPro.Tests -c Release
+       実行: dotnet build ReciPro\ReciPro.csproj -c Release -p:Platform=x64 の後に dotnet test ReciPro\tests\ReciPro.Tests -c Release (261220Cl: リポの根から ReciPro\tests へ移した。Crystallography.Tests と同じ形)
        ReciPro.sln には入れない (Crystallography.Tests と同じ扱い)。 -->
   <PropertyGroup>
     <TargetFramework>net11.0-windows</TargetFramework>
@@ -21,7 +21,7 @@
     <!-- <PackageReference Include="Tomlyn" Version="2.11.2" /> --><!-- 261213Ch 追加: MCP setup -->
     <!-- <Compile Include="..\ReciPro\Mcp\Setup\*.cs" Link="Setup\%(Filename)%(Extension)" /> -->
     <!-- 261218Cl 変更: 登録の処理は Crystallography.Mcp へ移した。ソースのリンクをやめ、プロジェクトを参照する (内部は InternalsVisibleTo で見せている) -->
-    <ProjectReference Include="..\Crystallography.Mcp\Crystallography.Mcp.csproj" />
+    <ProjectReference Include="..\..\..\Crystallography.Mcp\Crystallography.Mcp.csproj" />
     <!-- 261218Cl: <PackageReference Include="xunit" Version="2.9.2" /> -->
     <PackageReference Include="xunit" Version="2.9.3" /><!-- 261218Cl: pre-release NuGet update -->
     <!-- 261218Cl: <PackageReference Include="xunit.runner.visualstudio" Version="2.8.2" /> -->

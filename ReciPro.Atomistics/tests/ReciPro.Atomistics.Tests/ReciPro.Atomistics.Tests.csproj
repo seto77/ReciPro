@@ -1,7 +1,7 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
   <!-- 261216Cl 新規: ReciPro.Atomistics (MD Sandbox の計算の核) の試験 (xUnit)。純 .NET (net11.0) で Windows に依らない。
-       実行: dotnet test ReciPro.Atomistics.Tests -c Release (CI では filter "Category!=LongRunning" を付ける)
+       実行: dotnet test ReciPro.Atomistics\tests\ReciPro.Atomistics.Tests -c Release (CI では filter "Category!=LongRunning" を付ける)
        長い試験 (複数 seed の分布・長時間の NVE など) には [Trait("Category", "LongRunning")] を付け、毎回の CI から外す。
        期待値は核と独立に求めたもの (高精度の解析式・別実装の数値計算) を使い、核の出力をそのまま凍結しない。
        ReciPro.sln には入れない (Crystallography.Tests・ReciPro.Tests と同じ扱い)。 -->
@@ -21,7 +21,7 @@
   </ItemGroup>
 
   <ItemGroup>
-    <ProjectReference Include="..\ReciPro.Atomistics\ReciPro.Atomistics.csproj" />
+    <ProjectReference Include="..\..\ReciPro.Atomistics.csproj" /><!-- 261220Cl: リポの根から ReciPro.Atomistics\tests へ移した -->
   </ItemGroup>
 
   <ItemGroup>

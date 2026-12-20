@@ -18,6 +18,13 @@
     <RootNamespace>ReciPro.Atomistics</RootNamespace>
   </PropertyGroup>
 
+  <!-- 261220Cl 追加: tests\ (試験。独立したプロジェクト) を本体のビルドに取り込まない (Crystallography.csproj と同じ) -->
+  <ItemGroup>
+    <Compile Remove="tests\**" />
+    <EmbeddedResource Remove="tests\**" />
+    <None Remove="tests\**" />
+  </ItemGroup>
+
   <ItemGroup>
     <InternalsVisibleTo Include="ReciPro.Atomistics.Tests" />
     <InternalsVisibleTo Include="ReciPro" /><!-- 261217Cl 追加 (V1a、I54): MD Sandbox の試作の窓 (ReciPro 本体の MDSimulation\、旗 MdSandbox=true のときだけ参照する) -->
