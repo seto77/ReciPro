@@ -76,7 +76,7 @@ COLUMNS = {
     ("Popular Paths", "Weekly"): ["Period", "Path", "Title", "Total Count", "Unique"],
     ("Popular Paths", "Monthly"): ["Period", "Path", "Title", "Total Count", "Unique"],
     ("Popular Paths", "Yearly"): ["Period", "Path", "Title", "Total Count", "Unique"],
-    ("Downloads", "All"): ["Release Tag", "Release Date", "Asset Name", "Download Count"],
+    ("Downloads", "All"): ["Release Tag", "Release Date", "Asset Name", "Download Count", "Asset ID", "Status"],
     ("Stats", "Daily"): ["Date", "Stars", "Forks", "Open Issues", "Watchers"],
     ("Stats", "Weekly"): ["Period", "Stars", "Forks", "Open Issues", "Watchers"],
     ("Stats", "Monthly"): ["Period", "Stars", "Forks", "Open Issues", "Watchers"],
@@ -261,13 +261,21 @@ def build_md(repo, data):
         if sec == "Downloads":
             cols = COLUMNS[("Downloads", "All")]
             rows = data.get(sec, {}).get("All", [])
+            collected = data.get("_meta", {}).get("downloads_collected_date", "")
+            if collected:
+                out.extend([f"Release asset counts collected: {collected} (UTC)", ""])
             out.extend(render_table(cols, rows))
             total = 0
+            packages = 0
             for r in rows:
                 if len(r) >= 4 and r[3].lstrip("-").isdigit():
                     total += int(r[3])
+                    if is_package(r[2]):
+                        packages += int(r[3])
             out.append("")
             out.append(f"**TOTAL: {total}**")
+            out.append(f"**ReciPro packages (MSI/ZIP/EXE): {packages}**")
+            out.append("Archived rows retain the last observed count for assets no longer returned by GitHub.")
             out.append("")
             continue
         for sub in subs_for(sec):
@@ -468,14 +476,77 @@ def update_stats(section_data, repo_info, today):
             rows.append(agg)
 
 
+def collect_releases(owner, repo):
+    """Fetch every page; never replace a complete snapshot with a partial one."""
+    releases = []
+    seen = set()
+    page = 1
+    while True:
+        status, batch = api_call("GET", f"/repos/{owner}/{repo}/releases?per_page=100&page={page}")
+        if status != 200 or not isinstance(batch, list):
+            raise RuntimeError(f"release page {page}: HTTP {status}")
+        for rel in batch:
+            rid = rel["id"]
+            if rid in seen:
+                raise RuntimeError(f"duplicate release ID {rid}; retry collection")
+            seen.add(rid)
+            releases.append(rel)
+        if len(batch) < 100:
+            return 200, releases
+        page += 1
+
+
+def is_package(name):
+    return name.lower().endswith((".msi", ".zip", ".exe"))
+
+
 def update_downloads(section_data, releases):
-    rows = []
-    for rel in releases or []:
-        tag = rel.get("tag_name", "")
+    """Keep current counts by stable asset ID and archive disappeared assets.
+
+    Legacy rows without IDs can only be matched by tag/name. If their
+    historical count exceeds the live count, preserve the larger observed
+    value as a conservative lower bound, without adding both.
+    """
+    current = {}
+    current_names = {}
+    for rel in releases:
+        tag = rel["tag_name"]
         pub = (rel.get("published_at") or "")[:10]
         for asset in rel.get("assets", []) or []:
-            rows.append([tag, pub, asset.get("name", ""), str(asset.get("download_count", 0))])
-    rows.sort(key=lambda r: r[1], reverse=True)
+            aid = str(asset["id"])
+            count = int(asset["download_count"])
+            name = asset["name"]
+            if aid in current or count < 0:
+                raise RuntimeError(f"invalid or duplicate release asset {aid}")
+            current[aid] = [tag, pub, name, str(count), aid, "current"]
+            current_names[(tag, name)] = aid
+
+    archive = {}
+    for row in section_data.get("All", []):
+        if len(row) < 4 or not row[3].isdigit() or row[2] == "(no assets)":
+            continue
+        tag, pub, name, count = row[:4]
+        aid = row[4] if len(row) > 4 else ""
+        if aid and aid in current:
+            if int(count) > int(current[aid][3]):
+                print(f"  warning: asset {aid} count decreased from {count} to {current[aid][3]}")
+            continue
+        if not aid and len(row) > 5 and row[5] == "legacy lower-bound adjustment":
+            archive[("legacy", tag, name)] = row[:6]
+            continue
+        match = current_names.get((tag, name)) if not aid else None
+        if match:
+            if int(count) > int(current[match][3]):
+                # Same filename is not proof of the same asset; don't double count.
+                key = ("legacy", tag, name)
+                archive[key] = [tag, pub, name, str(int(count) - int(current[match][3])), "", "legacy lower-bound adjustment"]
+            continue
+        key = ("id", aid) if aid else ("legacy", tag, name)
+        if key not in archive or int(count) > int(archive[key][3]):
+            archive[key] = [tag, pub, name, count, aid, "archived" if aid else "archived (legacy)"]
+
+    rows = list(current.values()) + list(archive.values())
+    rows.sort(key=lambda r: (r[1], r[0]), reverse=True)
     section_data["All"] = rows
 
 
@@ -495,7 +566,7 @@ def process_repo(owner, repo):
         st_c, clones = api_call("GET", f"/repos/{owner}/{repo}/traffic/clones")
         st_r, referrers = api_call("GET", f"/repos/{owner}/{repo}/traffic/popular/referrers")
         st_p, paths = api_call("GET", f"/repos/{owner}/{repo}/traffic/popular/paths")
-        st_rel, releases = api_call("GET", f"/repos/{owner}/{repo}/releases")
+        st_rel, releases = collect_releases(owner, repo)
         st_info, repo_info = api_call("GET", f"/repos/{owner}/{repo}")
     except Exception as e:
         print(f"  error fetching traffic APIs: {e}")
@@ -526,7 +597,8 @@ def process_repo(owner, repo):
     added_p = update_paths(data["Popular Paths"], paths if isinstance(paths, list) else [], TODAY, last_paths)
     meta["last_collected_referrers"] = TODAY_STR
     meta["last_collected_paths"] = TODAY_STR
-    update_downloads(data["Downloads"], releases if isinstance(releases, list) else [])
+    update_downloads(data["Downloads"], releases)
+    meta["downloads_collected_date"] = TODAY_STR
     update_stats(data["Stats"], repo_info if isinstance(repo_info, dict) else {}, TODAY)
 
     for sec in SECTION_ORDER:

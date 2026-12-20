@@ -428,120 +428,263 @@ Last updated: 2026-12-19
 
 ## Downloads
 
-| Release Tag | Release Date | Asset Name | Download Count |
-| ---- | ---- | ---- | ---- |
-| v.4.956 | 2026-12-09 | ReciPro-setup.msi | 353 |
-| v.4.956 | 2026-12-09 | ReciPro-setup_arm64.msi | 3 |
-| v.4.956 | 2026-12-09 | ReciPro-v.4.956.zip | 65 |
-| v.4.956 | 2026-12-09 | ReciPro-v.4.956_arm64.zip | 9 |
-| v.4.956 | 2026-12-09 | ReciProSetup.msi | 22 |
-| v.4.955 | 2026-12-02 | ReciPro-setup.msi | 237 |
-| v.4.955 | 2026-12-02 | ReciPro-setup_arm64.msi | 9 |
-| v.4.955 | 2026-12-02 | ReciPro-v.4.955.zip | 51 |
-| v.4.955 | 2026-12-02 | ReciPro-v.4.955_arm64.zip | 13 |
-| v.4.955 | 2026-12-02 | ReciProSetup.msi | 6 |
-| v.4.954 | 2026-11-24 | ReciPro-setup.msi | 203 |
-| v.4.954 | 2026-11-24 | ReciPro-setup_arm64.msi | 12 |
-| v.4.954 | 2026-11-24 | ReciPro-v.4.954.zip | 51 |
-| v.4.954 | 2026-11-24 | ReciPro-v.4.954_arm64.zip | 8 |
-| v.4.954 | 2026-11-24 | ReciProSetup.msi | 8 |
-| v.4.953 | 2026-11-21 | ReciPro-setup.msi | 77 |
-| v.4.953 | 2026-11-21 | ReciPro-setup_arm64.msi | 9 |
-| v.4.953 | 2026-11-21 | ReciPro-v.4.953.zip | 28 |
-| v.4.953 | 2026-11-21 | ReciPro-v.4.953_arm64.zip | 6 |
-| v.4.953 | 2026-11-21 | ReciProSetup.msi | 9 |
-| v.4.952 | 2026-11-17 | ReciPro-setup.msi | 124 |
-| v.4.952 | 2026-11-17 | ReciPro-setup_arm64.msi | 8 |
-| v.4.952 | 2026-11-17 | ReciPro-v.4.952.zip | 32 |
-| v.4.952 | 2026-11-17 | ReciPro-v.4.952_arm64.zip | 4 |
-| v.4.952 | 2026-11-17 | ReciProSetup.msi | 7 |
-| v.4.951 | 2026-11-05 | ReciPro-setup.msi | 326 |
-| v.4.951 | 2026-11-05 | ReciPro-setup_arm64.msi | 19 |
-| v.4.951 | 2026-11-05 | ReciPro-v.4.951.zip | 141 |
-| v.4.951 | 2026-11-05 | ReciPro-v.4.951_arm64.zip | 12 |
-| v.4.951 | 2026-11-05 | ReciProSetup.msi | 13 |
-| v.4.950 | 2026-11-04 | ReciPro-setup.msi | 9 |
-| v.4.950 | 2026-11-04 | ReciPro-setup_arm64.msi | 2 |
-| v.4.950 | 2026-11-04 | ReciPro-v.4.950.zip | 2 |
-| v.4.950 | 2026-11-04 | ReciPro-v.4.950_arm64.zip | 2 |
-| v.4.950 | 2026-11-04 | ReciProSetup.msi | 1 |
-| v.4.949 | 2026-10-04 | ReciPro-setup.msi | 763 |
-| v.4.949 | 2026-10-04 | ReciPro-setup_arm64.msi | 34 |
-| v.4.949 | 2026-10-04 | ReciPro-v.4.949.zip | 137 |
-| v.4.949 | 2026-10-04 | ReciPro-v.4.949_arm64.zip | 25 |
-| v.4.949 | 2026-10-04 | ReciProSetup.msi | 33 |
-| v.4.948 | 2026-08-29 | ReciPro-setup.msi | 821 |
-| v.4.948 | 2026-08-29 | ReciPro-setup_arm64.msi | 50 |
-| v.4.948 | 2026-08-29 | ReciPro-v.4.948.zip | 147 |
-| v.4.948 | 2026-08-29 | ReciPro-v.4.948_arm64.zip | 38 |
-| v.4.948 | 2026-08-29 | ReciProSetup.msi | 43 |
-| v.4.947 | 2026-08-20 | ReciPro-setup.msi | 261 |
-| v.4.947 | 2026-08-20 | ReciPro-setup_arm64.msi | 15 |
-| v.4.947 | 2026-08-20 | ReciPro-v.4.947.zip | 42 |
-| v.4.947 | 2026-08-20 | ReciPro-v.4.947_arm64.zip | 15 |
-| v.4.947 | 2026-08-20 | ReciProSetup.msi | 13 |
-| v.4.946 | 2026-08-05 | ReciPro-setup.msi | 361 |
-| v.4.946 | 2026-08-05 | ReciPro-setup_arm64.msi | 15 |
-| v.4.946 | 2026-08-05 | ReciPro-v.4.946.zip | 99 |
-| v.4.946 | 2026-08-05 | ReciPro-v.4.946_arm64.zip | 24 |
-| v.4.946 | 2026-08-05 | ReciProSetup.msi | 19 |
-| v.4.945 | 2026-08-03 | ReciPro-setup.msi | 89 |
-| v.4.945 | 2026-08-03 | ReciPro-setup_arm64.msi | 5 |
-| v.4.945 | 2026-08-03 | ReciPro-v.4.945.zip | 18 |
-| v.4.945 | 2026-08-03 | ReciPro-v.4.945_arm64.zip | 6 |
-| v.4.945 | 2026-08-03 | ReciProSetup.msi | 5 |
-| v.4.944 | 2026-07-25 | ReciPro-setup.msi | 216 |
-| v.4.944 | 2026-07-25 | ReciPro-setup_arm64.msi | 10 |
-| v.4.944 | 2026-07-25 | ReciPro-v.4.944.zip | 62 |
-| v.4.944 | 2026-07-25 | ReciPro-v.4.944_arm64.zip | 16 |
-| v.4.944 | 2026-07-25 | ReciProSetup.msi | 11 |
-| v.4.943 | 2026-07-15 | ReciPro-setup.msi | 243 |
-| v.4.943 | 2026-07-15 | ReciPro-setup_arm64.msi | 26 |
-| v.4.943 | 2026-07-15 | ReciPro-v.4.943.zip | 57 |
-| v.4.943 | 2026-07-15 | ReciPro-v.4.943_arm64.zip | 14 |
-| v.4.943 | 2026-07-15 | ReciProSetup.msi | 22 |
-| v.4.942 | 2026-07-01 | ReciPro-setup.msi | 363 |
-| v.4.942 | 2026-07-01 | ReciPro-setup_arm64.msi | 24 |
-| v.4.942 | 2026-07-01 | ReciPro-v.4.942.zip | 93 |
-| v.4.942 | 2026-07-01 | ReciPro-v.4.942_arm64.zip | 16 |
-| v.4.942 | 2026-07-01 | ReciProSetup.msi | 44 |
-| v.4.941 | 2026-06-23 | ReciPro-setup.msi | 213 |
-| v.4.941 | 2026-06-23 | ReciPro-setup_arm64.msi | 14 |
-| v.4.941 | 2026-06-23 | ReciPro-v.4.941.zip | 28 |
-| v.4.941 | 2026-06-23 | ReciPro-v.4.941_arm64.zip | 6 |
-| v.4.941 | 2026-06-23 | ReciProSetup.msi | 27 |
-| v.4.940 | 2026-06-14 | ReciPro-setup.msi | 257 |
-| v.4.940 | 2026-06-14 | ReciPro-setup_arm64.msi | 32 |
-| v.4.940 | 2026-06-14 | ReciPro-v.4.940.zip | 86 |
-| v.4.940 | 2026-06-14 | ReciPro-v.4.940_arm64.zip | 20 |
-| v.4.940 | 2026-06-14 | ReciProSetup.msi | 51 |
-| v.4.939 | 2026-06-12 | ReciPro-v.4.939-arm64.zip | 12 |
-| v.4.939 | 2026-06-12 | ReciPro-v.4.939-x64.zip | 12 |
-| v.4.939 | 2026-06-12 | ReciProSetup.msi | 49 |
-| v.4.938 | 2026-06-10 | ReciPro-v.4.938-win-arm64-experimental-portable.zip | 4 |
-| v.4.938 | 2026-06-10 | ReciPro-v.4.938-win-x64-portable.zip | 23 |
-| v.4.938 | 2026-06-10 | ReciProSetup.msi | 32 |
-| v.4.938 | 2026-06-10 | SHA256SUMS-win-arm64-experimental.txt | 3 |
-| v.4.938 | 2026-06-10 | SHA256SUMS.txt | 3 |
-| v.4.937 | 2026-06-07 | ReciPro-v.4.937-win-x64-portable.zip | 26 |
-| v.4.937 | 2026-06-07 | ReciProSetup.msi | 57 |
-| v.4.937 | 2026-06-07 | SHA256SUMS.txt | 7 |
-| v.4.936 | 2026-06-04 | ReciPro-v.4.936-win-x64-portable.zip | 18 |
-| v.4.936 | 2026-06-04 | ReciProSetup.msi | 39 |
-| v.4.936 | 2026-06-04 | SHA256SUMS.txt | 4 |
-| v.4.935 | 2026-06-02 | ReciPro-v.4.935-win-x64-portable.zip | 26 |
-| v.4.935 | 2026-06-02 | ReciProSetup.msi | 55 |
-| v.4.935 | 2026-06-02 | SHA256SUMS.txt | 8 |
-| v.4.934 | 2026-05-30 | ReciProSetup.msi | 80 |
-| v.4.933 | 2026-05-29 | ReciProSetup.msi | 26 |
-| v.4.932 | 2026-05-28 | ReciProSetup.msi | 17 |
-| v.4.931 | 2026-05-19 | ReciProSetup.msi | 157 |
-| v.4.930 | 2026-05-17 | ReciProSetup.msi | 71 |
-| v.4.929 | 2026-05-13 | ReciProSetup.msi | 58 |
-| v.4.928 | 2026-05-09 | ReciProSetup.msi | 127 |
-| v.4.927 | 2026-05-03 | ReciProSetup.msi | 112 |
+Release asset counts collected: 2026-12-20 (UTC)
 
-**TOTAL: 7936**
+| Release Tag | Release Date | Asset Name | Download Count | Asset ID | Status |
+| ---- | ---- | ---- | ---- | ---- | ---- |
+| v.4.956 | 2026-12-09 | ReciPro-setup.msi | 354 | 854819779 | current |
+| v.4.956 | 2026-12-09 | ReciPro-setup_arm64.msi | 3 | 854819778 | current |
+| v.4.956 | 2026-12-09 | ReciPro-v.4.956.zip | 67 | 854819784 | current |
+| v.4.956 | 2026-12-09 | ReciPro-v.4.956_arm64.zip | 9 | 854819781 | current |
+| v.4.956 | 2026-12-09 | ReciProSetup.msi | 22 | 854819777 | current |
+| v.4.955 | 2026-12-02 | ReciPro-setup.msi | 237 | 820286957 | current |
+| v.4.955 | 2026-12-02 | ReciPro-setup_arm64.msi | 9 | 820286959 | current |
+| v.4.955 | 2026-12-02 | ReciPro-v.4.955.zip | 51 | 820286958 | current |
+| v.4.955 | 2026-12-02 | ReciPro-v.4.955_arm64.zip | 13 | 820286962 | current |
+| v.4.955 | 2026-12-02 | ReciProSetup.msi | 6 | 820286961 | current |
+| v.4.954 | 2026-11-24 | ReciPro-setup.msi | 203 | 786720086 | current |
+| v.4.954 | 2026-11-24 | ReciPro-setup_arm64.msi | 12 | 786720082 | current |
+| v.4.954 | 2026-11-24 | ReciPro-v.4.954.zip | 51 | 786720088 | current |
+| v.4.954 | 2026-11-24 | ReciPro-v.4.954_arm64.zip | 8 | 786720085 | current |
+| v.4.954 | 2026-11-24 | ReciProSetup.msi | 8 | 786720079 | current |
+| v.4.953 | 2026-11-21 | ReciPro-setup.msi | 77 | 774339774 | current |
+| v.4.953 | 2026-11-21 | ReciPro-setup_arm64.msi | 9 | 774339779 | current |
+| v.4.953 | 2026-11-21 | ReciPro-v.4.953.zip | 28 | 774339772 | current |
+| v.4.953 | 2026-11-21 | ReciPro-v.4.953_arm64.zip | 6 | 774339773 | current |
+| v.4.953 | 2026-11-21 | ReciProSetup.msi | 9 | 774339771 | current |
+| v.4.952 | 2026-11-17 | ReciPro-setup.msi | 124 | 758287137 | current |
+| v.4.952 | 2026-11-17 | ReciPro-setup_arm64.msi | 8 | 758287141 | current |
+| v.4.952 | 2026-11-17 | ReciPro-v.4.952.zip | 32 | 758287136 | current |
+| v.4.952 | 2026-11-17 | ReciPro-v.4.952_arm64.zip | 4 | 758287139 | current |
+| v.4.952 | 2026-11-17 | ReciProSetup.msi | 7 | 758287138 | current |
+| v.4.951 | 2026-11-05 | ReciPro-setup.msi | 326 | 711434386 | current |
+| v.4.951 | 2026-11-05 | ReciPro-setup_arm64.msi | 19 | 711434388 | current |
+| v.4.951 | 2026-11-05 | ReciPro-v.4.951.zip | 141 | 711434384 | current |
+| v.4.951 | 2026-11-05 | ReciPro-v.4.951_arm64.zip | 12 | 711434387 | current |
+| v.4.951 | 2026-11-05 | ReciProSetup.msi | 13 | 711434385 | current |
+| v.4.950 | 2026-11-04 | ReciPro-setup.msi | 9 | 709559215 | current |
+| v.4.950 | 2026-11-04 | ReciPro-setup_arm64.msi | 2 | 709559219 | current |
+| v.4.950 | 2026-11-04 | ReciPro-v.4.950.zip | 2 | 709559222 | current |
+| v.4.950 | 2026-11-04 | ReciPro-v.4.950_arm64.zip | 2 | 709559214 | current |
+| v.4.950 | 2026-11-04 | ReciProSetup.msi | 1 | 709559213 | current |
+| v.4.949 | 2026-10-04 | ReciPro-setup.msi | 763 | 610904630 | current |
+| v.4.949 | 2026-10-04 | ReciPro-setup_arm64.msi | 34 | 610904633 | current |
+| v.4.949 | 2026-10-04 | ReciPro-v.4.949.zip | 137 | 610904631 | current |
+| v.4.949 | 2026-10-04 | ReciPro-v.4.949_arm64.zip | 25 | 610904634 | current |
+| v.4.949 | 2026-10-04 | ReciProSetup.msi | 33 | 610904632 | current |
+| v.4.948 | 2026-08-29 | ReciPro-setup.msi | 821 | 535822227 | current |
+| v.4.948 | 2026-08-29 | ReciPro-setup_arm64.msi | 50 | 535822229 | current |
+| v.4.948 | 2026-08-29 | ReciPro-v.4.948.zip | 147 | 535822230 | current |
+| v.4.948 | 2026-08-29 | ReciPro-v.4.948_arm64.zip | 38 | 535822228 | current |
+| v.4.948 | 2026-08-29 | ReciProSetup.msi | 43 | 535822226 | current |
+| v.4.947 | 2026-08-20 | ReciPro-setup.msi | 261 | 522193120 | current |
+| v.4.947 | 2026-08-20 | ReciPro-setup_arm64.msi | 15 | 522193124 | current |
+| v.4.947 | 2026-08-20 | ReciPro-v.4.947.zip | 42 | 522193123 | current |
+| v.4.947 | 2026-08-20 | ReciPro-v.4.947_arm64.zip | 15 | 522193122 | current |
+| v.4.947 | 2026-08-20 | ReciProSetup.msi | 13 | 522193121 | current |
+| v.4.946 | 2026-08-05 | ReciPro-setup.msi | 361 | 502553987 | current |
+| v.4.946 | 2026-08-05 | ReciPro-setup_arm64.msi | 15 | 502553988 | current |
+| v.4.946 | 2026-08-05 | ReciPro-v.4.946.zip | 99 | 502553991 | current |
+| v.4.946 | 2026-08-05 | ReciPro-v.4.946_arm64.zip | 24 | 502553989 | current |
+| v.4.946 | 2026-08-05 | ReciProSetup.msi | 19 | 502553990 | current |
+| v.4.945 | 2026-08-03 | ReciPro-setup.msi | 89 | 499561493 | current |
+| v.4.945 | 2026-08-03 | ReciPro-setup_arm64.msi | 5 | 499561494 | current |
+| v.4.945 | 2026-08-03 | ReciPro-v.4.945.zip | 18 | 499561492 | current |
+| v.4.945 | 2026-08-03 | ReciPro-v.4.945_arm64.zip | 6 | 499561495 | current |
+| v.4.945 | 2026-08-03 | ReciProSetup.msi | 5 | 499561496 | current |
+| v.4.944 | 2026-07-25 | ReciPro-setup.msi | 216 | 489140549 | current |
+| v.4.944 | 2026-07-25 | ReciPro-setup_arm64.msi | 10 | 489140551 | current |
+| v.4.944 | 2026-07-25 | ReciPro-v.4.944.zip | 62 | 489140550 | current |
+| v.4.944 | 2026-07-25 | ReciPro-v.4.944_arm64.zip | 16 | 489140552 | current |
+| v.4.944 | 2026-07-25 | ReciProSetup.msi | 11 | 489140554 | current |
+| v.4.943 | 2026-07-15 | ReciPro-setup.msi | 243 | 478031420 | current |
+| v.4.943 | 2026-07-15 | ReciPro-setup_arm64.msi | 26 | 478031419 | current |
+| v.4.943 | 2026-07-15 | ReciPro-v.4.943.zip | 57 | 478031416 | current |
+| v.4.943 | 2026-07-15 | ReciPro-v.4.943_arm64.zip | 14 | 478031415 | current |
+| v.4.943 | 2026-07-15 | ReciProSetup.msi | 22 | 478031417 | current |
+| v.4.942 | 2026-07-01 | ReciPro-setup.msi | 363 | 463296201 | current |
+| v.4.942 | 2026-07-01 | ReciPro-setup_arm64.msi | 24 | 463296206 | current |
+| v.4.942 | 2026-07-01 | ReciPro-v.4.942.zip | 93 | 463296205 | current |
+| v.4.942 | 2026-07-01 | ReciPro-v.4.942_arm64.zip | 16 | 463296207 | current |
+| v.4.942 | 2026-07-01 | ReciProSetup.msi | 44 | 463296208 | current |
+| v.4.941 | 2026-06-23 | ReciPro-setup.msi | 213 | 455399238 | current |
+| v.4.941 | 2026-06-23 | ReciPro-setup_arm64.msi | 14 | 455405126 | current |
+| v.4.941 | 2026-06-23 | ReciPro-v.4.941.zip | 28 | 455399239 | current |
+| v.4.941 | 2026-06-23 | ReciPro-v.4.941_arm64.zip | 6 | 455405125 | current |
+| v.4.941 | 2026-06-23 | ReciProSetup.msi | 27 | 455399240 | current |
+| v.4.940 | 2026-06-14 | ReciPro-setup.msi | 257 | 447539383 | current |
+| v.4.940 | 2026-06-14 | ReciPro-setup_arm64.msi | 32 | 447565604 | current |
+| v.4.940 | 2026-06-14 | ReciPro-v.4.940.zip | 86 | 447539385 | current |
+| v.4.940 | 2026-06-14 | ReciPro-v.4.940_arm64.zip | 20 | 447565603 | current |
+| v.4.940 | 2026-06-14 | ReciProSetup.msi | 51 | 447539384 | current |
+| v.4.939 | 2026-06-12 | ReciPro-v.4.939-arm64.zip | 12 | 445820428 | current |
+| v.4.939 | 2026-06-12 | ReciPro-v.4.939-x64.zip | 12 | 445814690 | current |
+| v.4.939 | 2026-06-12 | ReciProSetup.msi | 49 | 445814689 | current |
+| v.4.938 | 2026-06-10 | ReciPro-v.4.938-win-arm64-experimental-portable.zip | 4 | 445183086 | current |
+| v.4.938 | 2026-06-10 | ReciPro-v.4.938-win-x64-portable.zip | 23 | 444111618 | current |
+| v.4.938 | 2026-06-10 | ReciProSetup.msi | 32 | 444111619 | current |
+| v.4.938 | 2026-06-10 | SHA256SUMS-win-arm64-experimental.txt | 3 | 445183085 | current |
+| v.4.938 | 2026-06-10 | SHA256SUMS.txt | 3 | 444111620 | current |
+| v.4.937 | 2026-06-07 | ReciPro-v.4.937-win-x64-portable.zip | 26 | 441249275 | current |
+| v.4.937 | 2026-06-07 | ReciProSetup.msi | 57 | 441249274 | current |
+| v.4.937 | 2026-06-07 | SHA256SUMS.txt | 7 | 441249276 | current |
+| v.4.936 | 2026-06-04 | ReciPro-v.4.936-win-x64-portable.zip | 18 | 438214924 | current |
+| v.4.936 | 2026-06-04 | ReciProSetup.msi | 39 | 438214925 | current |
+| v.4.936 | 2026-06-04 | SHA256SUMS.txt | 4 | 438214926 | current |
+| v.4.935 | 2026-06-02 | ReciPro-v.4.935-win-x64-portable.zip | 26 | 436232177 | current |
+| v.4.935 | 2026-06-02 | ReciProSetup.msi | 55 | 436232178 | current |
+| v.4.935 | 2026-06-02 | SHA256SUMS.txt | 8 | 436232176 | current |
+| v.4.934 | 2026-05-30 | ReciProSetup.msi | 80 | 433613477 | current |
+| v.4.933 | 2026-05-29 | ReciProSetup.msi | 26 | 432655121 | current |
+| v.4.932 | 2026-05-28 | ReciProSetup.msi | 17 | 432128489 | current |
+| v.4.931 | 2026-05-19 | ReciProSetup.msi | 157 | 424198631 | current |
+| v.4.930 | 2026-05-17 | ReciProSetup.msi | 71 | 422257051 | current |
+| v.4.929 | 2026-05-13 | ReciProSetup.msi | 58 | 419272952 | current |
+| v.4.928 | 2026-05-09 | ReciProSetup.msi | 127 | 415923651 | current |
+| v.4.927 | 2026-05-03 | ReciProSetup.msi | 112 | 411198321 | current |
+| v.4.926 | 2026-04-25 | ReciProSetup.msi | 142 | 405102613 | current |
+| v.4.925 | 2026-04-20 | ReciProSetup.msi | 155 | 400674963 | current |
+| v.4.924 | 2026-04-14 | ReciProSetup.msi | 187 | 396298994 | current |
+| v.4.923 | 2026-04-05 | ReciProSetup.msi | 243 | 389342267 | current |
+| v.4.922 | 2026-04-05 | ReciProSetup.msi | 10 | 389264080 | current |
+| v.4.921 | 2026-04-01 | ReciProSetup.msi | 90 | 386225160 | current |
+| v.4.919 | 2026-03-20 | ReciProSetup.msi | 134 | 377612147 | current |
+| v.4.918 | 2026-03-13 | ReciProSetup.msi | 24 | 373031222 | current |
+| v.4.917 | 2026-03-05 | ReciProSetup.msi | 65 | 367347190 | current |
+| v.4.916 | 2026-01-14 | ReciProSetup.msi | 760 | 340370025 | current |
+| v.4.915 | 2025-12-25 | ReciProSetup.msi | 268 | 332784695 | current |
+| v.4.914 | 2025-12-21 | ReciProSetup.msi | 119 | 331261338 | current |
+| v.4.913 | 2025-12-12 | ReciProSetup.msi | 261 | 327665820 | current |
+| v.4.912 | 2025-12-10 | ReciProSetup.msi | 42 | 326801658 | current |
+| v.4.910 | 2025-11-26 | ReciProSetup.msi | 294 | 321058103 | current |
+| v.4.909 | 2025-10-29 | ReciProSetup.msi | 655 | 309941239 | current |
+| v.4.907 | 2025-10-28 | ReciProSetup.msi | 14 | 309605166 | current |
+| v.4.906 | 2025-09-26 | ReciProSetup.msi | 574 | 297497793 | current |
+| v.4.905 | 2025-09-14 | ReciProSetup.msi | 242 | 293025674 | current |
+| v.4.904 | 2025-08-04 | ReciProSetup.msi | 532 | 279108039 | current |
+| v.4.903 | 2025-05-29 | ReciProSetup.msi | 872 | 259045095 | current |
+| v.4.902 | 2025-05-13 | ReciProSetup.msi | 339 | 254173592 | current |
+| v.4.901 | 2025-04-10 | ReciProSetup.msi | 514 | 245155427 | current |
+| v.4.900 | 2025-04-08 | ReciProSetup.msi | 97 | 244434860 | current |
+| v.4.899 | 2025-04-01 | ReciProSetup.msi | 134 | 242527094 | current |
+| v.4.898 | 2025-03-04 | ReciProSetup.msi | 408 | 234436041 | current |
+| v.4.897 | 2025-01-30 | ReciProSetup.msi | 505 | 224843919 | current |
+| v.4.896 | 2025-01-17 | ReciProSetup.msi | 179 | 221134673 | current |
+| v.4.895 | 2024-11-14 | ReciProSetup.msi | 1022 | 206332403 | current |
+| v.4.894 | 2024-11-01 | ReciProSetup.msi | 241 | 203352253 | current |
+| v.4.892 | 2024-10-04 | ReciProSetup.msi | 421 | 196839789 | current |
+| v.4.891 | 2024-09-06 | ReciProSetup.msi | 426 | 190840984 | current |
+| v.4.890 | 2024-08-10 | ReciProSetup.msi | 304 | 185068009 | current |
+| v.4.889 | 2024-08-09 | ReciProSetup.msi | 29 | 184895139 | current |
+| v.4.888 | 2024-08-07 | ReciProSetup.msi | 41 | 184437395 | current |
+| v.4.887 | 2024-07-30 | ReciProSetup.msi | 113 | 182677516 | current |
+| v.4.886 | 2024-07-25 | ReciProSetup.msi | 106 | 181724066 | current |
+| v.4.885 | 2024-06-20 | ReciProSetup.msi | 590 | 174870215 | current |
+| v.4.884 | 2024-05-24 | ReciProSetup.msi | 365 | 169840579 | current |
+| v.4.883 | 2024-04-06 | ReciProSetup.msi | 873 | 160589433 | current |
+| v.4.882 | 2024-03-15 | ReciProSetup.msi | 303 | 156933438 | current |
+| v.4.881 | 2024-03-11 | ReciProSetup.msi | 106 | 156010034 | current |
+| v.4.878 | 2024-02-13 | ReciProSetup.msi | 222 | 151289516 | current |
+| v.4.877 | 2024-02-11 | ReciProSetup.msi | 40 | 150949013 | current |
+| v.4.876 | 2023-12-20 | ReciProSetup.msi | 600 | 141727873 | current |
+| v.4.874 | 2023-12-08 | ReciProSetup.msi | 183 | 139649261 | current |
+| v.4.873 | 2023-12-05 | ReciProSetup.msi | 67 | 139180678 | current |
+| v.4.871 | 2023-11-29 | ReciProSetup.msi | 115 | 138006810 | current |
+| v.4.870 | 2023-11-21 | ReciProSetup.msi | 110 | 136647850 | current |
+| v.4.869 | 2023-10-26 | ReciProSetup.msi | 258 | 132399337 | current |
+| v.4.868 | 2023-10-23 | ReciProSetup.msi | 79 | 131892439 | current |
+| v.4.867 | 2023-08-04 | ReciProSetup.msi | 754 | 120054053 | current |
+| v.4.866 | 2023-08-01 | ReciProSetup.msi | 66 | 119576258 | current |
+| v.4.865 | 2023-06-23 | ReciProSetup.msi | 454 | 113963595 | current |
+| v.4.864 | 2023-06-19 | ReciProSetup.msi | 68 | 113395871 | current |
+| v.4.862 | 2023-05-16 | ReciProSetup.msi | 407 | 108348539 | current |
+| v.4.861 | 2023-04-12 | ReciProSetup.msi | 443 | 103339665 | current |
+| v.4.860 | 2023-04-06 | ReciProSetup.msi | 138 | 102527222 | current |
+| v.4.859 | 2023-03-31 | ReciProSetup.msi | 75 | 101739403 | current |
+| v.4.858 | 2023-03-30 | ReciProSetup.msi | 26 | 101620094 | current |
+| v.4.856 | 2023-03-23 | ReciProSetup.msi | 102 | 100607666 | current |
+| v.4.855 | 2023-03-23 | ReciProSetup.msi | 41 | 100555305 | current |
+| v.4.854 | 2023-03-11 | ReciProSetup.msi | 135 | 98920219 | current |
+| v.4.853 | 2023-03-09 | ReciProSetup.msi | 35 | 98653000 | current |
+| v.4.852 | 2023-03-02 | ReciProSetup.msi | 82 | 98027240 | current |
+| v.4.850 | 2023-03-01 | ReciProSetup.msi | 27 | 97599722 | current |
+| v.4.849 | 2023-02-11 | ReciProSetup.msi | 225 | 95181587 | current |
+| v.4.848 | 2022-12-28 | ReciProSetup.msi | 574 | 89709970 | current |
+| v.4.847 | 2022-12-20 | ReciProSetup.msi | 69 | 89269599 | current |
+| v.4.843 | 2022-11-29 | ReciProSetup.msi | 310 | 86307370 | current |
+| v.4.841 | 2022-11-16 | ReciProSetup.msi | 237 | 84779870 | current |
+| v.4.840 | 2022-11-10 | ReciProSetup.msi | 120 | 84123785 | current |
+| v.4.839 | 2022-11-07 | ReciProSetup.msi | 104 | 83702808 | current |
+| v.4.838 | 2022-10-21 | ReciProSetup.msi | 246 | 81745695 | current |
+| v.4.837 | 2022-10-20 | ReciProSetup.msi | 27 | 81652341 | current |
+| v.4.836 | 2022-08-31 | ReciProSetup.msi | 534 | 76412897 | current |
+| v.4.835 | 2022-08-09 | ReciProSetup.msi | 425 | 74159292 | current |
+| v.4.834 | 2022-07-08 | ReciProSetup.msi | 564 | 70924776 | current |
+| v.4.833 | 2022-06-24 | ReciProSetup.msi | 151 | 69524796 | current |
+| v.4.832 | 2022-06-23 | ReciProSetup.msi | 32 | 69330675 | current |
+| v.4.831 | 2022-05-19 | ReciProSetup.msi | 388 | 65978579 | current |
+| v.4.829 | 2022-01-04 | ReciProSetup.msi | 921 | 53149099 | current |
+| v.4.828 | 2021-12-15 | ReciProSetup.msi | 302 | 51815691 | current |
+| v.4.827 | 2021-12-01 | ReciProSetup.msi | 181 | 50696130 | current |
+| v.4.826 | 2021-11-18 | ReciProSetup.msi | 123 | 49750825 | current |
+| v.4.820 | 2021-11-12 | ReciProSetup.msi | 71 | 49221093 | current |
+| v.4.819 | 2021-10-27 | ReciProSetup.msi | 242 | 47954043 | current |
+| v.4.817 | 2021-09-17 | ReciProSetup.msi | 315 | 45014913 | current |
+| v.4.815 | 2021-09-02 | ReciProSetup.msi | 151 | 43845382 | current |
+| v.4.814 | 2021-08-29 | ReciProSetup.msi | 65 | 43556454 | current |
+| v.4.813 | 2021-08-28 | ReciProSetup.msi | 22 | 43497982 | current |
+| v.4.812 | 2021-08-16 | ReciProSetup.msi | 146 | 42571325 | current |
+| v.4.811 | 2021-08-10 | ReciProSetup.msi | 55 | 42125222 | current |
+| v.4.810 | 2021-08-07 | ReciProSetup.msi | 38 | 41939198 | current |
+| v.4.809 | 2021-07-16 | ReciProSetup.msi | 219 | 40404612 | current |
+| v.4.808 | 2021-07-08 | ReciProSetup.msi | 124 | 39915956 | current |
+| v.4.806 | 2021-05-25 | ReciProSetup.msi | 513 | 37483006 | current |
+| v.4.802 | 2021-05-24 | ReciProSetup.msi | 41 | 37437949 | current |
+| v.4.800 | 2021-05-20 | ReciProSetup.msi | 54 | 37238978 | current |
+| v.4.799 | 2021-05-10 | ReciProSetup.msi | 142 | 36711078 | current |
+| v.4.798 | 2021-05-02 | ReciProSetup.msi | 49 | 36222136 | current |
+| v.4.797 | 2021-03-24 | ReciProSetup.msi | 275 | 33900191 | current |
+| v.4.795 | 2021-03-09 | ReciProSetup.msi | 124 | 33164163 | current |
+| v.4.794 | 2021-03-08 | ReciProSetup.msi | 27 | 33096638 | current |
+| v.4.793 | 2021-02-26 | ReciProSetup.msi | 78 | 32662309 | current |
+| v.4.792 | 2020-12-28 | ReciProSetup.msi | 413 | 30065481 | current |
+| v.4.791 | 2020-11-06 | ReciProSetup.msi | 556 | 28030221 | current |
+| v.4.790 | 2020-11-02 | ReciProSetup.msi | 56 | 27825818 | current |
+| v.4.789 | 2020-10-26 | ReciProSetup.msi | 90 | 27535695 | current |
+| v.4.788 | 2020-10-20 | ReciProSetup.msi | 80 | 27227141 | current |
+| v.4.787 | 2020-10-19 | ReciProSetup.msi | 27 | 27171935 | current |
+| v.4.786 | 2020-10-10 | ReciProSetup.msi | 123 | 26780819 | current |
+| v.4.785 | 2020-10-06 | ReciProSetup.msi | 61 | 26586557 | current |
+| v.4.784 | 2020-10-01 | ReciProSetup.msi | 63 | 26403524 | current |
+| v.4.783 | 2020-09-08 | ReciProSetup.msi | 155 | 25163418 | current |
+| v.4.782 | 2020-08-19 | ReciProSetup.msi | 55 | 24106955 | current |
+| v.4.781 | 2020-08-19 | ReciProSetup.msi | 154 | 24080863 | current |
+| v.4.779 | 2020-07-08 | ReciProSetup.msi | 334 | 22673041 | current |
+| v.4.778 | 2020-06-08 | ReciProSetup.msi | 220 | 21520725 | current |
+| v.4.777 | 2020-06-06 | ReciProSetup.msi | 40 | 21475829 | current |
+| v.4.776 | 2020-05-30 | ReciProSetup.msi | 73 | 21205780 | current |
+| v.4.775 | 2020-05-19 | ReciProSetup.msi | 109 | 20865561 | current |
+| v.4.774 | 2020-05-15 | ReciProSetup.msi | 37 | 20758570 | current |
+| v.4.773 | 2020-05-12 | ReciProSetup.msi | 41 | 20652255 | current |
+| v.4.772 | 2020-05-11 | ReciProSetup.msi | 31 | 20624269 | current |
+| v.4.771 | 2020-05-10 | ReciProSetup.msi | 29 | 20593549 | current |
+| v.4.770 | 2020-05-09 | ReciProSetup.msi | 22 | 20575032 | current |
+| v.4.769 | 2020-05-06 | ReciProSetup.msi | 36 | 20467819 | current |
+| v.4.768 | 2020-05-05 | ReciProSetup.msi | 25 | 20440542 | current |
+| v.4.767 | 2020-05-05 | ReciProSetup.msi | 24 | 20424039 | current |
+| v.4.766 | 2020-05-02 | ReciProSetup.msi | 27 | 20367269 | current |
+| v.4.765 | 2020-04-26 | ReciProSetup.msi | 48 | 20157694 | current |
+| v.4.764 | 2020-04-12 | ReciProSetup.msi | 113 | 19687601 | current |
+| v.4.763 | 2020-03-31 | ReciProSetup.msi | 98 | 19178047 | current |
+| v.4.763 | 2020-03-31 | ReciProSetup_x86.msi | 42 | 19177779 | current |
+| v.4.762 | 2020-03-19 | ReciProSetup.msi | 19 | 19173834 | current |
+| v.4.761 | 2020-03-14 | ReciProSetup.msi | 57 | 18706028 | current |
+| v.4.760 | 2020-03-03 | ReciProSetup.msi | 74 | 18427189 | current |
+| v.4.754 | 2020-03-01 | ReciProSetup.msi | 47 | 18388683 | current |
+
+**TOTAL: 36928**
+**ReciPro packages (MSI/ZIP/EXE): 36903**
+Archived rows retain the last observed count for assets no longer returned by GitHub.
 
 ## Stats
 
@@ -598,4 +741,4 @@ Last updated: 2026-12-19
 | ---- | ---- | ---- | ---- | ---- |
 | 2026 | 201 | 14 | 43 | 7 |
 
-<!-- meta: last_collected_paths=2026-12-19 last_collected_referrers=2026-12-19 -->
+<!-- meta: last_collected_paths=2026-12-19 last_collected_referrers=2026-12-19 downloads_collected_date=2026-12-20 -->
