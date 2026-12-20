@@ -40,7 +40,7 @@ This window has no modifier-key combinations; it is driven by ordinary clicks. T
 
 ![Crystal Database Table](../assets/cap-en-auto/FormCrystalDatabase.crystalDatabaseControl.png)
 
-Displays crystals matching search criteria. Select a crystal to transfer to Main window's Crystal Information. Press **Add** or **Replace** to add to Crystal List.
+Displays crystals matching search criteria. Select a crystal to transfer to Main window's Crystal Information. Press **Add** to append the crystal to the Crystal List or **Replace** to overwrite the selected entry.
 
 ---
 

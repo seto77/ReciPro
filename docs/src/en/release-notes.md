@@ -14,19 +14,19 @@ Fixed the diffraction simulator closing on some AMD GPUs (OpenGL transparency is
 - **Diffraction simulator on AMD GPUs (fix)**: on some AMD GPUs, ReciPro closed as soon as the diffraction simulator was opened ([#75](https://github.com/seto77/ReciPro/issues/75)). The simulator now prepares the high-quality transparency (per-pixel linked list) only when its 3D view first needs it, with a buffer of the requested size (169 MiB instead of 844 MiB). The structure viewer prepares the high-quality modes only when one is selected, and **Options ▸ Disable all OpenGL rendering (requires restart)** now applies to every window.
 - **Crash guard for OpenGL**: if ReciPro ends while preparing a high-quality transparency mode (per-pixel linked list or dual depth peeling), the next start says so and uses the approximate mode (Z depth sorting) on that PC. The mode is tried again after the graphics driver is updated.
 - **Absorption (CBED, STEM)**: CBED and the STEM probe propagation now also follow **Options ▸ Use the full displacement tensor for absorption (SAED, HRTEM, PED, CBED, STEM)**, so CBED patterns and STEM images of crystals with anisotropic displacement parameters change. The status bar shows the absorption used.
-- **Solvers (MKL removed)**: the Intel MKL download and the MKL choices of the CBED solver are removed (the solver offers Auto, Eigenproblem and Matrix exponential). Large complex eigenproblems use a bundled ZGEEV (OpenBLAS) and smaller ones Eigen; sizes that are multiples of 256, which took 3.2–3.4 times longer than their neighbours, no longer do. SAED and PED solve only the boundary coefficients, and PED uses all processors for its beam directions.
+- **Solvers (MKL removed)**: the Intel MKL download and the MKL choices of the CBED solver are removed (with the native library, the solver offers Auto, Eigenproblem and Matrix exponential. Without it, only Auto is available). Large complex eigenproblems use a bundled ZGEEV (OpenBLAS) and smaller ones Eigen; sizes that are multiples of 256, which took 3.2–3.4 times longer than their neighbours, no longer do. SAED and PED solve only the boundary coefficients, and PED uses all processors for its beam directions.
 - **Other changes**: the EBSD and Spot ID v2 images no longer flash white while they redraw. A Spot ID v2 refinement is not applied when the absorption option was switched during the calculation.
 
 ## v.4.955 (2026-12-02)
 
-Electron scattering factors of neutral atoms default to Kirkland; SAED/HRTEM/PED absorption uses the full displacement tensor; crystal databases use the new cdb4 format (COD is downloaded again); fixed negative and hexagonal ADPs.
+Electron scattering factors of neutral atoms default to Kirkland; SAED/HRTEM/PED absorption uses the full displacement tensor; crystal databases use the new cdb4 format (COD is downloaded again); corrected the handling of negative displacement parameters and the calculation of anisotropic displacement factors in hexagonal axes.
 
 Several calculations changed or were corrected; recalculate results made under the conditions below. Update ReciPro, PDIndexer, CSManager and IPAnalyzer together.
 
 - **Electron scattering**: the elastic scattering factors of neutral atoms now default to Kirkland (2010) instead of the s ≤ 2 Å⁻¹ fit of Peng et al. (ions stay Peng). Kinematical and dynamical electron results change (e.g. 0.2–0.5 % in 20 keV EBSD yields). Dynamical beams are counted completely in order of |g|, so symmetry-equivalent directions use the same set of beams.
 - **Absorption (SAED, HRTEM, PED)**: for crystals with anisotropic displacement parameters, the thermal-diffuse absorption is computed from the full displacement tensor by default; diffraction intensities, HRTEM images and the shown U′ change (in two test crystals, 5–22 % at 20 keV and 0.7–3 % at 200 keV for 100 nm SAED). To use the former method, turn off **Options ▸ Use the full displacement tensor for absorption (SAED, HRTEM, PED)**.
-- **Crystal data (fix)**: a negative B (negative U_iso, or a negative value of an anisotropic tensor along a reflection) is treated as 0 in kinematical and dynamical calculations; before, high-angle intensities grew or calculations failed. Anisotropic displacements were swapped between the operations along the hexagonal [210] and [120] directions. Coordinates near multiples of 1/12 lost their sign or integer part when trigonal and hexagonal crystals were read (reload such crystals). Some reflections of strongly oblique cells, and indices above 255, were wrong.
-- **Crystal database**: new cdb4 format with powder diffraction lines (.cdb3 files are no longer read); the bundled AMCSD was rebuilt. COD is downloaded without asking when the local copy is missing or not the latest (about 970 MB the first time; an interrupted download resumes). The d-spacing search uses the 16 strongest Cu Kα lines. Crystals passed between applications need the new versions of all of them.
+- **Crystal data (fix)**: a negative B (negative U_iso, or a negative value of an anisotropic tensor along a reflection) is treated as 0 in kinematical and dynamical calculations; before, high-angle intensities grew or calculations failed. In hexagonal axes, the transformed Miller indices for the twofold rotations about [210] and [120] were interchanged, affecting anisotropic Debye–Waller factors. The corresponding mirror and glide operations were also affected. Coordinates near multiples of 1/12 lost their sign or integer part when trigonal and hexagonal crystals were read (reload such crystals). Some reflections of strongly oblique cells, and Miller indices with any component exceeding 255 in absolute value, were wrong.
+- **Crystal database**: new cdb4 format with powder diffraction lines (.cdb3 files are no longer read); the bundled AMCSD was rebuilt. COD is downloaded without asking when the local copy is missing or not the latest (about 970 MB the first time; an interrupted download resumes). By default, the d-spacing search uses up to 16 of the strongest Cu Kα powder diffraction lines. Crystals passed between applications need the new versions of all of them.
 - **Spot ID v2 and EBSD**: identification uses the crystal as currently edited in the main window, and orientations are written back only to the same crystal. The 2D pseudo-Voigt function is normalized (A is the integrated intensity, η the Lorentzian area fraction); older CSV files are read without conversion. EBSD master pattern files from older versions are read with a note of what changed; the crystal stored in a v.4.954 file cannot be restored, so select it first.
 - **Other fixes and changes**: File.ReadCrystal stops a macro when the file cannot be read; STEM refuses a second run in the same window; Reset registry settings on exit keeps the macros; the crystal list is saved safely, an unreadable list is kept, and an emptied list no longer reports a false error; two instances started together no longer stop; truncated TIFF files are reported; dynamical results are not reused after structure edits.
 
@@ -45,7 +45,7 @@ Fixed a start-up crash of v.4.952 at 150 % display scaling. Dynamical calculatio
 
 - **Start-up (fix)**: with the Windows display scale at 150 %, v.4.952 stopped at start-up with 'Parameter is not valid'. The diffraction simulator, drawn while still hidden, lost its drawing buffer when its pending layout ran; it now prepares the reflections before taking the buffer.
 - **Dynamical calculations**: numeric failures in SAED/PED, CBED, STEM, HRTEM, the Kikuchi bands and the EBSD master pattern (non-finite values, failed eigen-decompositions) are detected and reported, and the layer or image is no longer shown as a current result. The reflection table and the macros (SpotInfo, SaveAsPng, Simulate and the image-saving functions) use only results computed for the current conditions and raise an error otherwise.
-- **EBSD**: on trigonal and hexagonal grids above 512, block centres outside the hexagon gave pixels solved for another direction (up to 70 % off in a test on Mg); fixed. With TDS on, the back-scattered source is aligned with each direction's incident beam (the Si calibration moves within its repeat spread; intensities change by 0.02–0.2 %). Grids above 1024 share the beam set over 3 × 3 instead of 5 × 5 blocks (more accurate; at grid 2048 about 7 % more CPU time and 2 GiB more memory).
+- **EBSD**: on trigonal and hexagonal grids above 512, blocks with centres outside the hexagon used beam sets selected for a different direction when calculating their pixels (up to 70 % off in a test on Mg); fixed. With TDS on, the back-scattered source is aligned with each direction's incident beam (the Si calibration moves within its repeat spread; intensities change by 0.02–0.2 %). Grids above 1024 share the beam set over 3 × 3 instead of 5 × 5 blocks (more accurate; at grid 2048 about 7 % more CPU time and 2 GiB more memory).
 - **Other fixes**: ALCHEMI could use the mean inner potential U₀ of a previously calculated voltage (yields off by up to 4.6 ppm). CBED and ALCHEMI runs keep the settings they started with. The formula images of the CTF window were drawn at about 0.29 times their size; numeric boxes no longer show '-0.000', and a few cut-off labels were fixed.
 
 ## v.4.952 (2026-11-17)
@@ -55,7 +55,7 @@ Moved to .NET 11 (the MSI build needs .NET Desktop Runtime 11.0). Fixed many cal
 Many of these errors were found in an audit of all windows, and some are old; recalculate results made under the conditions below.
 
 - **Runtime**: ReciPro now runs on .NET 11. The MSI installer needs the .NET Desktop Runtime 11.0; the portable ZIP includes the runtime. The x64 native library no longer needs the Visual C++ redistributable.
-- **STEM (fix)**: TDS (ADF/HAADF) images and EDX maps lacked the phase along the depth. For crystals tilted 5 mrad off a zone axis the images changed by 23–45 % of their maximum, and by about 1 % on a zone axis; EDX maps change on a zone axis too. Beams are now chosen in order of |g|, and the source-size blur (twice the entered FWHM) and the chromatic envelope were corrected. Diffraction patterns and HRTEM images calculated right after a STEM run were also wrong.
+- **STEM (fix)**: TDS (ADF/HAADF) images and EDX maps lacked the phase along the depth. For crystals tilted 5 mrad off a zone axis the images changed by 23–45 % of their maximum, and by up to about 1 % in zone-axis tests without HOLZ reflections; EDX maps change on a zone axis too. Beams are now chosen in order of |g|, and the source-size blur (twice the entered FWHM) and the chromatic envelope were corrected. Diffraction patterns and HRTEM images calculated right after a STEM run were also wrong.
 - **Crystal data (fix)**: Anisotropic U values lost their off-diagonal terms in orthogonal cells (U12 was halved in hexagonal cells), the equivalent isotropic B was off in non-orthogonal cells, and AMC files swapped U13 and U23; the bundled AMCSD was rebuilt. A CIF without a Hall symbol could open in another setting, and coordinates with standard uncertainties were lost when the origin was shifted. With a comma as the decimal separator, SMAP, AMC and .prm files were misread. Import affected crystals again.
 - **EBSD and Monte Carlo**: The Monte Carlo now uses the relativistic Bethe stopping power with the Joy–Luo correction, which also changes the electron range in Beam Interaction and the Trajectory Simulator (CSDA ranges mostly within 4 % of NIST ESTAR). With the EBSD defaults, a Si pattern loses 3.7 % of its total intensity and Au is unchanged. EBSD no longer reuses a master pattern or Monte Carlo result after the crystal, the voltage or the sample tilt changes (build again), and the calibration of a detector on the +Y side is fixed. While the crystal is rotated by dragging, the EBSD pattern is drawn at a reduced resolution and redrawn at full resolution when the mouse button is released (#73).
 - **Changed behaviour**: Near a zone axis, a whole set of equivalent beams is taken, so slightly more beams than requested can be used. In the structure viewer, a positive Translation of lattice planes or of the unit-cell range now moves toward +g or +a, +b, +c (the opposite before; reverse the sign in saved pictures). The zone axis of two planes is h₁ × h₂, and new crystals have a Hill coefficient of 0.5.
@@ -71,7 +71,7 @@ Added 'Details of the chemical composition' to the crystal right-click menu (wt%
 
 ## v.4.950 (2026-11-04)
 
-EBSD now asks before building a master pattern when atoms have B = 0, which gave a blank pattern. Fixed beam selection that varied between runs for body-centred crystals and U0 carried over between energies in EBSD; atomic weights follow CIAAW 2024.
+EBSD now prompts before building a master pattern if any site has B = 0. With the non-local backscatter source, the entire pattern was blank when all sites had B = 0. Fixed beam selection that varied between runs for body-centred crystals and U0 carried over between energies in EBSD; atomic weights follow CIAAW 2024.
 
 - **EBSD ([issue #68](https://github.com/seto77/ReciPro/issues/68))**: with the non-local backscatter source, a crystal whose atoms have no displacement parameter (B = 0) gave an all-black master pattern. Before the build, a dialog now offers to set an isotropic B = 0.5 Å² on those sites (anisotropic Bij are kept) or to cancel. In a narrow window the status bar used to hide a long message altogether; it now cuts it off at the right edge, puts the B = 0 warning first and shows the whole text on hover.
 - **Body-centred crystals (fix)**: for I lattices the beam selection followed a hash order that changed from process to process, so CBED and other dynamical results could differ between runs (relative CBED differences up to 0.76 for α-Fe and 0.98 for pyrope). The order is now fixed; other lattice types are unchanged.
@@ -90,11 +90,11 @@ Reworked the EBSD simulation (non-local backscatter source on by default, Monte 
 
 ## v.4.948 (2026-08-30)
 
-Fixed a long-standing error in the Bloch-wave dynamical calculation that scaled each diffracted amplitude by P\_g/P\_0. Zone-axis SAED, HRTEM and STEM are unaffected; EBSD, Kikuchi bands and HOLZ reflections were affected most.
+Fixed a long-standing error in the Bloch-wave dynamical calculation that scaled each diffracted amplitude by P\_g/P\_0. Zone-axis SAED, HRTEM and STEM are unaffected when the surface normal is parallel to the incident beam and only ZOLZ reflections are included; EBSD, Kikuchi bands and HOLZ reflections were affected most.
 
 - The eigenproblem now divides row g by P\_g instead of the column; the dead CBED obliquity variable was removed.
 - The whole manual was proofread in all 11 languages, and screenshots that showed a stray window, a red-X image or an unprepared state were recaptured.
-- The Spot ID information table fills its cumulative column, and index boxes and numeric spin buttons show the tooltip of their host control.
+- The diffraction spot information table now fills its cumulative intensity column, and index boxes and numeric spin buttons show the tooltip of their host control.
 - Updated PureHDF (2.2.0) and DynamicExpresso.
 
 ## v.4.947 (2026-08-20)
@@ -105,11 +105,11 @@ Added an ALCHEMI simulator (preview): site-resolved ionization rocking curves al
 - **Dynamical Kikuchi bands** in the diffraction simulator: systematic-row many-beam profiles with an Einstein-model TDS source, Linear/Log/Tanh intensity scales and excess/deficient colors; band rendering became 2.1–6.3 times faster with identical output, and a left-right mirroring of the bands was fixed.
 - **Beam Interaction**: Temari is offered as a scattering-factor source, the table names the source of the X-ray f(s), and the absorptive factor is evaluated as an integral.
 - **STEM-EDX**: the ionization tables cover the M shell and reach s = 16 Å⁻¹ with data instead of extrapolating beyond 8 Å⁻¹, and the GUI shows where a form factor was cut off.
-- EBSD patterns can be saved, not only copied; macros can set the Spot ID spot radius; the portable ZIP shows Check Updates, which opens the latest release page; the Bote–Salvat reference was corrected.
+- EBSD patterns can be saved, not only copied; macros can set the spot radius in the Diffraction Simulator; the portable ZIP shows Check for Updates, which opens the latest release page; the Bote–Salvat reference was corrected.
 
 ## v.4.946 (2026-08-05)
 
-Added STEM-EDX simulation: characteristic X-ray (inner-shell ionization) maps computed alongside STEM images by the Bloch-wave method, using original fully relativistic ionization form-factor tables (K: C-Sn, L: Ca-Rn), documented in 11 languages. Also let macros create and edit crystals and drive the Structure Viewer, and added a see-through mesh style for coordination polyhedra.
+Added STEM-EDX simulation: maps of the number of inner-shell vacancies created per incident electron computed alongside STEM images by the Bloch-wave method, using original fully relativistic ionization form-factor tables (K: C-Sn, L: Ca-Rn), documented in 11 languages. Also let macros create and edit crystals and drive the Structure Viewer, and added a see-through mesh style for coordination polyhedra in models exported for 3D printing.
 
 - **STEM-EDX**: ionization tables with relativistic j-resolved L subshells up to Z = 86, then the v3 table (246 channels, s grid extended to 8 Å⁻¹); the run stops with a localized message when the native helpers are missing.
 - **Macros** can create and edit crystals (a draft/Commit API), read the crystal orientation, and drive Structure Viewer, including images and 3D-print models; the macro reference shows the real signatures.
@@ -169,8 +169,8 @@ Improved the accuracy of ionic elastic scattering factor calculations, and reorg
 
 Enhanced support for Arm64 environments and fixed bugs in Beam Interactions.
 
-- **Windows on Arm**: native Arm64 portable ZIP and MSI, with native libraries built from source (xraylib 4.2.1, GLFW 3.4); the MKL options are hidden on Arm64.
-- The installer moved to WiX v7, and the portable builds are published as a single file (292 files reduced to about 10); checksum files are no longer published.
+- **Windows on Arm**: native Arm64 portable ZIP, with native libraries built from source (xraylib 4.2.1, GLFW 3.4); the MKL options are hidden on Arm64.
+- The installer moved to WiX v7, and the portable builds use .NET single-file publishing to bundle the runtime and several libraries into the executable (292 files reduced to about 10); checksum files are no longer published.
 - **Beam Interaction**: the electron stopping power is documented as |dE/ds|, graphs have colored legend labels, and compositions are weighted by multiplicity × occupancy.
 - Fixed blank tab captions on high-DPI displays in the Diffraction Simulator.
 
@@ -187,7 +187,7 @@ Slightly accelerated STEM simulation and other calculations, and added experimen
 
 Substantially overhauled 'Scattering Factor' and released it as 'Beam Interaction', now including information on absorption coefficients and fluorescence.
 
-- Tabs per beam type: scattering factors (with xraylib), attenuation and fluorescence, plus the electron elastic cross section and CSDA range and the neutron incoherent and absorption cross sections.
+- Tabs for reflections, attenuation and transport, scattering factors, and fluorescence: scattering factors (with xraylib), attenuation and fluorescence, plus the electron elastic cross section and CSDA range and the neutron incoherent and absorption cross sections.
 - X-ray anomalous dispersion can be switched on in the diffraction simulators.
 - Faster structure-factor calculation and allocation-free extinction rules; fixed bugs in crystal comparison and atom deletion.
 - Title bars show “(F1: Help)”, and the bundled PDF help was replaced by links to the online appendices.
@@ -262,7 +262,7 @@ Substantially expanded 'Symmetry Information' to render ITC Vol.A style schemati
 
 ## v.4.926 (2026-04-25)
 
-Added support for Miller-Bravais index notation (hkil 4-index representation of lattice planes for trigonal/hexagonal crystal systems). (see https://github.com/seto77/ReciPro/issues/54)
+Added support for Miller-Bravais index notation (hkil 4-index representation of lattice planes for hexagonal crystals and trigonal crystals in hexagonal axes). (see https://github.com/seto77/ReciPro/issues/54)
 
 - The four-index notation is used in the main window, Stereonet, Image Simulator and Spot ID.
 - The main window is moved back on screen when its saved position is off-screen.

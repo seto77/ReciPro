@@ -28,7 +28,7 @@ Dragging on the net rotates the **crystal**; the rotation state is shared across
 
 The 3-D rendering uses ReciPro's standard [OpenGL view navigation](21-shortcuts.md) (left-drag rotate, right-drag / wheel zoom, <kbd>CTRL</kbd> + right double-click toggles projection) and rotates only the 3-D view, not the crystal itself.
 
-The application-wide <kbd>CTRL</kbd>+<kbd>SHIFT</kbd> shortcuts from the [main window](0-main-window.md#keyboard-mouse-shortcuts) also work while this window is focused.
+The crystal rotation <kbd>CTRL</kbd>+<kbd>SHIFT</kbd> shortcuts from the [main window](0-main-window.md#keyboard-mouse-shortcuts) also work while this window is focused.
 
 → See **[21. Keyboard & mouse shortcuts](21-shortcuts.md)** for every window at a glance.
 
@@ -70,7 +70,7 @@ Select what to project onto the net.
 
 | Method | Description |
 |--------|-------------|
-| **Equal-angle** (Wulff / stereographic) | Preserves the angle relation between projected features but not solid angle. Used by classical crystallographers when reading inter-axis or inter-plane angles. |
+| **Equal-angle** (Wulff / stereographic) | Preserves local angles at the intersections of projected curves but not solid angle. Used by classical crystallographers when reading inter-axis or inter-plane angles. |
 | **Equiarea** (Schmidt / equal-area / Lambert) | Preserves the solid-angle (area) of each region but distorts angles. Preferred for statistical pole figures where relative density matters. |
 
 ### Hemisphere
@@ -85,7 +85,7 @@ Upper = the $+Z$ side (toward the viewer, see [Appendix A1.1](appendix/a1-coordi
 - **Apply structure factors to intensity**: when **Planes** or **Kikuchi line pairs** is selected, weight each item by its structure factor (set the wave source and wavelength in the [Wave tab](#wave)). The weight is $I_{\mathrm{rel}} = |F_{hkl}|^2 / \max|F|^2$ over the displayed set: in **Planes** mode the point radius is multiplied by $\sqrt{I_{\mathrm{rel}}}$ (i.e. $\propto |F_{hkl}|$); in **Kikuchi line pairs** mode the line opacity is $I_{\mathrm{rel}}$. <!-- 261105Cl コードから起こした修正。別担当がコードと再照合済み (誤りは訂正) (根拠: FormStereonet.cs:setVector, DrawStereoNet) -->
 - **Anomalous dispersion**: include the X-ray anomalous-dispersion terms $f'$, $f''$ in the structure factors. Enabled only for X-rays and in **Planes** / **Kikuchi line pairs** mode.
 
-> For trigonal/hexagonal crystals, Miller–Bravais (4-index) notation can be enabled from **Options ▸ Use Miller-Bravais (hkil) index** in the main window.
+> For hexagonal crystals and trigonal crystals in hexagonal axes, Miller–Bravais (4-index) notation can be enabled from **Options ▸ Use Miller-Bravais (hkil) index** in the main window.
 
 ---
 
@@ -97,14 +97,14 @@ Sets which crystal planes / axes are drawn.
 
 ### Range mode
 
-Specify a range of \([uvw]\) or \((hkl)\) indices. ReciPro enumerates every index within the limits and projects each one.
+Specify a range of \([uvw]\) or \((hkl)\) indices. ReciPro selects irreducible indices within the limits and projects their crystallographically equivalent sets.
 
 <!-- 261105Cl コードから起こした修正。別担当がコードと再照合済み (誤りは訂正) (根拠: FormStereonet.cs:setVector, radioButtonRange_CheckedChanged) -->
-In Range mode the limits are $\pm$ the entered values; only irreducible indices are taken, grouped into sets of crystallographically equivalent indices (each set gets one colour).
+In Range mode the limits are $\pm$ the entered values; only irreducible indices are taken, grouped into sets of crystallographically equivalent indices (colour assignment depends on the **Rotate color** setting).
 
 ### Structure factor mode
 
-Available only for **Planes** and **Kikuchi line pairs**. Projects the planes with the largest $|F_{hkl}|^2$ for the current wave source. **Top** sets the number of planes to draw (equivalent planes are counted individually; in **Planes** mode a reflection parallel to a stronger one — a higher or lower order of it, e.g. 222 when 111 is stronger — is skipped).
+Available only for **Planes** and **Kikuchi line pairs**. Projects the planes with the largest $|F_{hkl}|^2$ for the current wave source. **Top** sets a target number of planes (equivalent planes are counted individually but added as complete groups, so the total can exceed the target; in **Planes** mode a reflection parallel to a stronger one — a higher or lower order of it, e.g. 222 when 111 is stronger — is skipped).
 
 ### Specified mode
 
@@ -142,7 +142,7 @@ Shown when **3D view** is ticked; the 3-D sphere appears in a pane to the right 
 
 #### Outline
 
-How the stereonet outline is drawn — the bounding circle and the optional great-circle latitude/longitude grid. Pick **Equator** or **Pole**, toggle **1° lines** and the **Background** fill, set the **90° / 10° / 1°** grid colours, and adjust the **Line width** with the track bar.
+How the stereonet outline is drawn — the bounding circle and the optional latitude/longitude grid. Pick **Equator** or **Pole**, toggle **1° lines**, choose the **Background** colour and the **90° / 10° / 1°** grid colours, and adjust the **Line width** with the track bar.
 
 #### Index labels
 
@@ -160,7 +160,7 @@ How the stereonet outline is drawn — the bounding circle and the optional grea
 ![Great circle tab](../assets/cap-en-auto/FormStereonet.tabControl.tabPage2.png)
 
 <!-- 261105Cl コードから起こした修正。別担当がコードと再照合済み (誤りは訂正) (根拠: FormStereonet.cs:buttonAddCircle_Click, DrawCircles) -->
-Draw great circles (small circles are not supported). Specify either by **Zone axis index** \([uvw]\) (the great circle formed by the zone of that axis) or by **Zone defined by two planes** (the zone axis is their cross product). Use **Add** / **Remove** to edit the list; unticking an entry hides that circle. The colour and line width of the circles are also configurable. The circles follow the projection method and hemisphere chosen in [Mode](#mode) (Wulff or Schmidt, upper or lower). <!-- 261105Cl 監査: Schmidt・下半球の大円 (268779a1) -->
+Draw great circles (small circles are not supported). Specify either by **Zone axis index** \([uvw]\) (the great circle formed by the zone of that axis) or by **Zone defined by two planes** (the cross product of the two Miller-index triples gives the zone-axis indices). Use **Add** / **Remove** to edit the list; unticking an entry hides that circle. The colour and line width of the circles are also configurable. The circles follow the projection method and hemisphere chosen in [Mode](#mode) (Wulff or Schmidt, upper or lower). <!-- 261105Cl 監査: Schmidt・下半球の大円 (268779a1) -->
 
 ### Wave {#wave}
 

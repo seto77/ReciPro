@@ -86,11 +86,11 @@ For a structure of real (non-resonant) scattering factors, conjugating the sum a
 
 $$F_{-\mathbf g} = \sum_j f_j\, e^{+2\pi i\,\mathbf g\cdot\mathbf r_j} = \left(\sum_j f_j\, e^{-2\pi i\,\mathbf g\cdot\mathbf r_j}\right)^{*} = F_{\mathbf g}^{*}, \qquad\text{hence}\qquad \lvert F_{hkl}\rvert = \lvert F_{\bar h\bar k\bar l}\rvert \quad\text{(Friedel's law).}$$
 
-Diffraction then appears centrosymmetric even when the crystal is not. **Anomalous dispersion can break this.** Writing the structure factor as a normal part (which conjugates cleanly) plus an anomalous part, $F_{\mathbf g} = A_{\mathbf g} - i B_{\mathbf g}$ and $F_{-\mathbf g} = A_{\mathbf g}^{*} - i B_{\mathbf g}^{*}$ in ReciPro's $f = f_0 + f' - i f''$ convention, the **Bijvoet difference** is
+Diffraction then appears centrosymmetric even when the crystal is not. **Anomalous dispersion can break this.** Writing $A_{\mathbf g}$ and $B_{\mathbf g}$ for the contributions from $f_0+f'$ and $f''$, respectively, we have $F_{\mathbf g} = A_{\mathbf g} - i B_{\mathbf g}$ and $F_{-\mathbf g} = A_{\mathbf g}^{*} - i B_{\mathbf g}^{*}$ in ReciPro's $f = f_0 + f' - i f''$ convention, the **Bijvoet difference** is
 
 $$\lvert F_{\mathbf g}\rvert^2 - \lvert F_{-\mathbf g}\rvert^2 = -4\,\operatorname{Im}\!\left(A_{\mathbf g}\, B_{\mathbf g}^{*}\right),$$
 
-non-zero only when the normal and anomalous parts have different phases — that is, when chemically distinct anomalous scatterers occupy non-centrosymmetric sites. (The difference vanishes for a centrosymmetric structure, a single element, or any case where every atom carries the same complex factor.) This is what allows the absolute structure (handedness) of a non-centrosymmetric crystal to be determined, and it is the physical reason ReciPro reports a non-zero `F_inv` and distinct $\lvert F\rvert$ for Friedel pairs once an X-ray energy near an edge is chosen.
+which is non-zero precisely when $A_{\mathbf g}$ and $B_{\mathbf g}$ are both non-zero and their phase difference is not an integer multiple of $\pi$. The difference vanishes for a centrosymmetric structure or when all atomic scattering factors are real multiples of a common complex number. Bijvoet differences can be used to determine the absolute structure of a non-centrosymmetric crystal, including an achiral one. Near an absorption edge, ReciPro may give different $\lvert F\rvert$ values for a Friedel pair. A non-zero `F_inv` alone does not imply a Bijvoet difference.
 
 ---
 

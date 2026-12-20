@@ -10,7 +10,7 @@
 
 ## Overview
 
-An HRTEM image is formed when the electron wave transmitted through the specimen is imaged under the influence of the objective-lens aberrations. ReciPro computes the propagation of the electron wave inside the specimen with the Bloch-wave method (dynamical calculation) and generates the HRTEM image through the phase-contrast transfer function (PCTF).
+An HRTEM image is formed when the electron wave transmitted through the specimen is imaged under the influence of the objective-lens aberrations. ReciPro computes the propagation of the electron wave inside the specimen with the Bloch-wave method (dynamical calculation) and generates the HRTEM image using either the quasi-coherent approximation with a complex lens function or the transmission cross coefficient (TCC) method.
 
 ### Calculation flow
 
@@ -27,7 +27,7 @@ For the theory, see [Appendix A3.2 — HRTEM image formation](../appendix/a3-blo
 
 ![Sample](../../assets/cap-en-auto/FormImageSimulator.splitContainer1.flowLayoutPanelModeSelection.groupBoxSampleProperty.png)
 
-- **Thickness** : specimen thickness (nm). HRTEM images depend strongly on thickness. In **Serial image** mode this value is ignored and the thickness list described below is used instead.
+- **Thickness** : specimen thickness (nm). HRTEM images depend strongly on thickness. In **Serial image** mode, the thickness list replaces this value only when **Thickness (nm)** is checked. A defocus-only series uses this value.
 
 ---
 
@@ -62,7 +62,7 @@ The defocus value near which the phase contrast is optimal, calculated from the 
 
 $$\Delta f_{\text{Scherzer}} = -\sqrt{\tfrac{4}{3}\,C_s \lambda}\quad\left(\approx -1.155\,\sqrt{C_s \lambda}\right)$$
 
-Under this condition the PCTF is negative over a wide range of spatial frequencies, so atomic positions appear as dark contrast. ReciPro adopts this original Scherzer value (derived by setting the minimum of the aberration phase $\chi$ to $-2\pi/3$), and the value shown in the GUI follows this formula. Note that some references instead use the *extended Scherzer* value $-1.2\sqrt{C_s\lambda}$, which broadens the transfer band further.
+For positive spherical aberration and a weak phase object, the PCTF is negative over a wide range of spatial frequencies at this focus, and atomic positions generally appear dark. ReciPro adopts this original Scherzer value (derived by setting the minimum of the aberration phase $\chi$ to $-2\pi/3$), and the value shown in the GUI follows this formula. Note that some references instead use the *extended Scherzer* value $-1.2\sqrt{C_s\lambda}$, which broadens the transfer band further.
 
 ---
 
@@ -90,7 +90,7 @@ $$E_\text{s}(u)=\exp\!\left[-\pi^2\beta^2u^2\left(\Delta f+C_s\lambda^2u^2\right
 ![Objective aperture (HRTEM option)](../../assets/cap-en-auto/FormImageSimulator.splitContainer1.groupBoxOpticalProperty.groupBoxHREMoption1.png)
 
 <!-- 261105Cl コードから起こした修正。別担当がコードと再照合済み (誤りは訂正) (根拠: FormImageSimulator.cs:SimulateHRTEM, BetheMethod.cs:GetHRTEMImage / ExtractInsideBeams) -->
-Restricts the diffracted waves that pass through the objective aperture. The Bloch-wave calculation itself always uses the number of waves set in **Diffracted waves**; the aperture then selects which of those beams contribute to the image (a beam passes when $|\mathbf{g}-\mathbf{c}| < 2\sin(\alpha_\text{obj}/2)/\lambda$, with $\mathbf{c}$ the aperture centre). If fewer than two beams pass, the calculation stops with a message asking you to enlarge the aperture.
+Restricts the diffracted waves that pass through the objective aperture. The Bloch-wave calculation itself uses beams selected with **Diffracted waves** as the target count; the aperture then selects which of those beams contribute to the image (a beam passes when $|\mathbf{g}-\mathbf{c}| < 2\sin(\alpha_\text{obj}/2)/\lambda$, with $\mathbf{c}$ the aperture centre). If fewer than two beams pass, the calculation stops with a message asking you to enlarge the aperture.
 
 - **Size** : semi-angle of the objective aperture (mrad, default 12). The smaller it is, the more high-angle diffracted waves are cut, and the smoother the high-resolution detail becomes. The equivalent reciprocal-space radius $\sin\theta/\lambda$ (nm⁻¹) is displayed.
 - **Shift X** / **Y** : shift of the objective-aperture center (mrad). Used for displaced-aperture dark-field imaging; the illumination itself is not tilted. <!-- 261105Cl コードから起こした修正。別担当がコードと再照合済み (誤りは訂正) (根拠: FormImageSimulator.cs:SimulateHRTEM, BetheMethod.cs:GetHRTEMImage (入射ベクトル k=(0,0) 固定)) -->
@@ -132,7 +132,7 @@ For a serial image, set the following.
 | **Start / Step / Num** | Start value, step width, and number of images. They are expanded into the list box below, which can also be edited directly |
 | **Horizontal direction:** | When both thickness and defocus are swept, the quantity laid out along the horizontal direction of the grid (**Defocus** or **Thickness**) |
 
-Sweeping both thickness and defocus produces a row × column matrix of images. <!-- 261105Cl コードから起こした修正。別担当がコードと再照合済み (誤りは訂正) (根拠: FormImageSimulator.Designer.cs:numericBoxThicknessNum / BuildPseudoGrid) -->**Num** is limited to 20 for each quantity. When only one quantity is swept and there are more than two images, the row is wrapped into a near-square grid.
+Sweeping both thickness and defocus produces a row × column matrix of images. <!-- 261105Cl コードから起こした修正。別担当がコードと再照合済み (誤りは訂正) (根拠: FormImageSimulator.Designer.cs:numericBoxThicknessNum / BuildPseudoGrid) -->The **Num** input box accepts up to 21 for each quantity. When only one quantity is swept and there are more than two images, the row is wrapped into a near-square grid.
 
 ---
 

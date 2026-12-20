@@ -24,10 +24,10 @@ ReciPro.exe /m <macro.mcr> [/o <result.txt>] [/x]
 | Switch | Meaning |
 |--------|---------|
 | `/m` | Execute the first existing `*.mcr` file found among the arguments after start-up. |
-| `/o <file>` | *Quiet* mode: no dialogs are shown; the macro's `print()` output and any error traceback are written to `<file>` (UTF-8). On failure the process exit code is set to **1**. |
+| `/o <file>` | *Quiet* mode: macro error dialogs are suppressed and the macro's `print()` output and any error traceback are written to `<file>` (UTF-8). On failure the process exit code is set to **1**. |
 | `/x` | Close ReciPro after the macro finishes (recommended for batch use — the exit code is only returned to the caller when the process ends). |
 
-Without `/o`, errors appear as ordinary dialog boxes (useful while developing the macro). With `/o`, the run is fully unattended: syntax errors, runtime errors, a missing macro file, and even a failure to write the result file all end with exit code 1.
+Without `/o`, errors appear as ordinary dialog boxes (useful while developing the macro). For unattended use with `/o`, avoid macro calls that open file or folder selection dialogs. Syntax errors, runtime errors, a missing macro file, and even a failure to write the result file all end with exit code 1.
 
 ### Example: batch file
 
@@ -223,10 +223,10 @@ Protocol violations are reported the same way (`error` starts with `Protocol err
 
 ### Notes & limitations
 
-- The 30-second deadline applies to **transferring the request only** — macro *execution* may take arbitrarily long; the response arrives when it finishes.
+- Reading the request and writing the response each have a separate 30-second deadline. The deadline does not apply to macro execution. The response is sent when execution finishes.
 - Non-ASCII characters in the JSON response are escaped as `\uXXXX` (standard JSON); any JSON parser restores them.
 - If ReciPro is not running (or the listener is disabled), the client's connect/open call fails or times out — start ReciPro first.
-- Because everything runs on the GUI thread, avoid sending a new command while a very long one is in flight from another script; commands are queued and executed strictly one at a time.
+- The server accepts one connection at a time. While another script is running a long command, a new connection may fail or time out. Wait for completion or retry the connection.
 
 ---
 

@@ -10,13 +10,13 @@ The incident beam is selected in the band at the top of the window; the four tab
     The scattering and solid-state physics behind these four tabs — atomic scattering factors, the structure factor, beam attenuation and transport, and fluorescence — are explained in **[Appendix A2. Beam interaction (solid-state background)](appendix/a2-beam-interaction/index.md)**.
 
 !!! note "X-ray data and the bundled xraylib library"
-    Many of the X-ray quantities (anomalous dispersion $f'/f''$, the $F(q)+S(q)$ scattering split, the photo / Rayleigh / Compton breakdown of the mass attenuation, absorption-edge jumps, and fluorescence yields) are evaluated with the bundled **[xraylib](https://github.com/tschoonj/xraylib)** library. If xraylib is unavailable, ReciPro falls back to its internal tables (photoabsorption-only attenuation, characteristic-line energies only) and the affected cells show **N/A**. The **source** row of each table states which data set was used.
+    Many of the X-ray quantities (anomalous dispersion $f'/f''$, the $F(q)+S(q)$ scattering split, the photo / Rayleigh / Compton breakdown of the mass attenuation, absorption-edge jumps, and fluorescence yields) are evaluated with the bundled **[xraylib](https://github.com/tschoonj/xraylib)** library. If xraylib is unavailable, ReciPro falls back to its internal tables (photoabsorption-only attenuation, characteristic-line energies only) and the affected cells show **N/A** or are left blank. The **source** row of each table states which data set was used.
 
 ---
 
 ## Keyboard & mouse shortcuts
 
-This window has no special key combinations. <kbd>F1</kbd> opens this manual page. On the **Scattering factors** tab the vertical cursor line can be **dragged** to read off the scattering factor of each element at that position, and every tab has a **Copy** button that exports its table as spreadsheet-pasteable text.
+This window has no special key combinations. <kbd>F1</kbd> opens this manual page. On the **Scattering factors** tab the vertical cursor line can be **dragged** to read off the scattering factor of each element at that position. To copy a table, use **Copy** on the **Reflections** tab or right-click a table on another tab and choose **Copy table**.
 
 → See **[21. Keyboard & mouse shortcuts](21-shortcuts.md)** for every window at a glance.
 
@@ -30,9 +30,9 @@ The top band is a **Wave Length Control** shared with the other simulators.
 
 - **X-ray / Electron / Neutron** : the atomic scattering factors and the interaction physics differ by the type of incident beam, so they are switched here.
 - For **X-ray**, choosing the **Element** (anode material) and characteristic line (Kα, etc.) sets the wavelength of that characteristic X-ray automatically.
-- **Energy (keV)** and **Wavelength (Å)** are linked; setting either updates the other, and both drive the 2θ used in the **Reflections** table.
+- **Energy** (keV for X-rays and electrons, meV for neutrons) and **Wavelength** (Å or nm) are linked. Editing either updates the other. Selecting a characteristic X-ray line determines both values. The **Reflections** table uses the wavelength to calculate 2θ.
 - **Unit (Å / nm)** switches the length unit used for d-spacing and similar quantities.
-- Switching the source restores the energy last used with that source (for X-rays also the element and line). A source not used yet starts from Cu Kα for X-rays, 200 kV for electrons and 25.3 meV (thermal neutrons). These values are not kept after ReciPro is closed. <!-- 261106Cl 作者の決定 J18 -->
+- Switching the source restores the energy last used with that source (for X-rays also the element and line). A source not used yet starts from Cu Kα for X-rays, 200 keV for electrons and 25.3 meV (thermal neutrons). These values are not kept after ReciPro is closed. <!-- 261106Cl 作者の決定 J18 -->
 
 The chosen beam also decides which tabs and curves are meaningful:
 
@@ -42,13 +42,13 @@ The chosen beam also decides which tabs and curves are meaningful:
 | **Electron** | electron structure factors | σ, MFP, \|dE/ds\|, IMFP, range (vs energy) | Peng / Kirkland / 8-Gaussians / Temari | — (hidden) |
 | **Neutron** | nuclear structure factors | scattering lengths & cross sections (no energy curve) | scattering lengths (no *s* dependence) | — (hidden) |
 
-The **Fluorescence** tab is X-ray-only and disappears for electron and neutron beams. For neutrons the energy-dependent graphs in **Attenuations & transport** and **Scattering factors** are replaced by element tables, because the nuclear scattering length does not depend on scattering angle or energy.
+The **Fluorescence** tab is X-ray-only and disappears for electron and neutron beams. For neutrons the energy-dependent graphs in **Attenuations & transport** and **Scattering factors** are replaced by element tables. The absorption cross section is estimated at the selected wavelength.
 
 ---
 
 ## Reflections tab {#reflections-tab}
 
-Lists the allowed crystal planes (reflections) of the crystal and the **structure factor** and diffraction intensity of each. For X-rays the structure factor now includes the **anomalous dispersion** terms $f'/f''$ at the current energy, so `F_inv` (the imaginary part) is generally non-zero near an absorption edge. The layout is the same for every beam; only the structure-factor values and the 2θ of each reflection change.
+Lists the allowed crystal planes (reflections) of the crystal and the **structure factor** and diffraction intensity of each. For X-rays the structure factor now includes the **anomalous dispersion** terms $f'/f''$ at the current energy. Even without anomalous dispersion, phase differences due to atomic positions can give a non-zero imaginary part (`F_inv`). Changing the beam can change the structure factors, intensities, relative intensities and 2θ values.
 
 === "X-ray"
     ![Reflections — X-ray](../assets/cap-en-auto/FormBeamInteraction-xray-reflections.png)
@@ -77,16 +77,16 @@ Each row is one reflection (or a group of symmetry-equivalent planes):
 | **q (2π/d)** | magnitude of the scattering vector |
 | **2θ (°)** | diffraction angle for the selected wavelength |
 | **F_real** | real part of the structure factor |
-| **F_inv** | imaginary part of the structure factor (non-zero with X-ray anomalous dispersion) |
+| **F_inv** | imaginary part of the structure factor |
 | **\|F\|** | structure-factor amplitude ($= \sqrt{F_\text{real}^2 + F_\text{inv}^2}$) |
 | **F^2** | structure-factor intensity ($\lvert F\rvert^2$) |
 | **Rel. Int. (%)** | relative intensity, with the strongest reflection set to 100 |
-| **Condition** | extinction condition(s) violated by the plane (shown only when *Hide prohibited planes* is off) |
+| **Condition** | reflection condition(s) that the reflection fails to satisfy (shown only when *Hide prohibited planes* is off) |
 | **i** | the redundant Miller–Bravais index $i=-(h+k)$ (shown only when the main window's **Options ▸ Use Miller-Bravais (hkil) index** is on and the crystal uses hexagonal axes — hexagonal, or trigonal not in a rhombohedral-axes setting); **Copy** writes it as displayed <!-- 261105Cl 監査: J9 i 列は表示している値をコピー --> |
 
 **Diffraction-peak plot.** Below the table the same reflections are drawn as a stick pattern, with the strongest peaks labelled by their *hkl*.
 
-- The horizontal-axis selector chooses among **2θ** (scattering angle in degrees), **d** (lattice-plane spacing), and **Q** ($= 4\pi\sin\theta/\lambda$, the scattering vector / momentum transfer). The three options describe the same reflections; only the horizontal scale changes.
+- The horizontal-axis selector chooses among **2θ** (scattering angle in degrees), **d** (lattice-plane spacing), and **Q** ($= 4\pi\sin\theta/\lambda$, the magnitude of the scattering vector, corresponding to a momentum transfer of magnitude ℏQ). The three options describe the same reflections; only the horizontal scale changes.
 - **Log I** switches the intensity axis between linear and logarithmic. Diffraction intensities span many orders of magnitude, so a logarithmic scale stretches the bottom to reveal the weak peaks that a linear scale flattens against the baseline.
 - The **Range** boxes set the plotted horizontal and intensity range.
 
@@ -110,11 +110,11 @@ How far the beam penetrates the material and how it loses energy. The content de
 <!-- 261105Cl コードから起こした修正。別担当がコードと再照合済み (誤りは訂正) (根拠: FormBeamInteraction.cs:DrawXrayAttenuationGraph (eMin=1, eMax=60, YLog), Designer: numericBoxAttenThickness.Value=100) -->
 The radio buttons choose the plotted coefficient against photon energy (computed over 1–60 keV on a linear energy axis; the vertical axis is logarithmic for µ/ρ and µ and linear for T %; if the current energy is outside this range, the graph title says so, e.g. *(current 0.5 keV is out of range)*): <!-- 261106Cl 作者の決定 J5 -->
 
-- **µ/ρ** — the **mass** attenuation coefficient (cm²/g): how strongly the material removes X-rays per gram, independent of how densely it is packed (this is the value found in reference tables). The graph shows the **total** together with its **photo**, **Rayleigh**, and **Compton** components.
-- **µ** — the **linear** attenuation coefficient $\mu = (\mu/\rho)\cdot\rho$ (cm⁻¹): the attenuation per centimetre of the actual material at its real density. The transmitted intensity follows $I = I_0\,e^{-\mu t}$, and $1/\mu$ is the distance over which the intensity falls to about 37 % (1/e).
+- **µ/ρ** — the **mass** attenuation coefficient (cm²/g): the linear attenuation coefficient divided by the density (this is the value found in reference tables). The graph shows the **total** together with its **photo**, **Rayleigh**, and **Compton** components.
+- **µ** — the **linear** attenuation coefficient $\mu = (\mu/\rho)\cdot\rho$ (cm⁻¹): the coefficient governing exponential attenuation with distance in the material. The transmitted intensity follows $I = I_0\,e^{-\mu t}$, and $1/\mu$ is the distance over which the intensity falls to about 37 % (1/e).
 - **T %** — the **transmission** $T = e^{-\mu t}$ in percent for the sample thickness **t** set in the **Thickness t** box (µm, default 100 µm). 100 % = transparent, 0 % = fully blocked; use this to judge a sensible sample thickness at the current energy.
 
-The vertical line marks the current energy. The scalar table on the left lists, at the current energy: **µ/ρ (total)**, **µ (linear)**, **Attenuation length** ($1/\mu$), **HVL** (half-value layer, $\ln 2/\mu$), **Transmission** at thickness *t*, **µ_en/ρ** (mass energy-absorption coefficient), the X-ray refractive-index decrements **δ** and **β** ($n = 1-\delta+i\beta$), the **θc (critical)** angle for total external reflection, and the real **X-ray SLD** (scattering-length density). The lower table lists the **K** and **L3** absorption **edge** energies and their **Jump** ratios for each element.
+The vertical line marks the current energy. The scalar table on the left lists, at the current energy: **µ/ρ (total)**, **µ (linear)**, **Attenuation length** ($1/\mu$), **HVL** (half-value layer, $\ln 2/\mu$), **Transmission** at thickness *t*, **µ_en/ρ** (mass energy-absorption coefficient), the decrement **δ** of the real part of the X-ray refractive index from unity and its imaginary part **β** ($n = 1-\delta+i\beta$), the **θc (critical)** angle for total external reflection, and the real **X-ray SLD** (scattering-length density). The lower table lists the **K** and **L3** absorption **edge** energies and their **Jump** ratios for each element.
 
 ### Electron
 
@@ -126,13 +126,13 @@ The quantity selector chooses what is plotted against beam energy (computed over
 - **Elastic MFP (nm)** — mean free path: the average distance the electron travels between elastic scattering events.
 - **|dE/ds| (keV/nm)** — stopping power magnitude: the energy the electron loses per nanometre of travel.
 - **IMFP (nm)** — inelastic mean free path: the average distance between energy-losing collisions.
-- **Range CSDA (µm)** — the total path length the electron travels before it stops.
+- **Range CSDA (µm)** — the path length estimated in the continuous slowing-down approximation, integrated down to 0.2 keV in ReciPro.
 
 The scalar table lists the electron **wavelength**, **σ elastic**, **Elastic MFP**, **|dE/ds|**, **IMFP**, the **Plasma E** and mean excitation energy **J**, two electron **ranges** (the Kanaya–Okayama penetration estimate and the CSDA integrated path length), and the mean **Z, A**. The per-element table gives each element's atomic fraction and elastic cross section σ. The elastic cross sections use the **NIST Mott** data (50 eV–36 keV) and fall back to **screened Rutherford** above 36 keV.
 
 ### Neutron
 
-Neutron interaction is set by nuclear cross sections rather than an energy-dependent curve, so this tab shows tables only. The scalar table lists the mean coherent scattering length **b̄**, the **Coherent SLD**, the averaged coherent / incoherent / absorption / total cross sections (**σ̄_coh**, **σ̄_incoh**, **σ̄_abs**, **σ̄_total**), the macroscopic total cross section **Σ_total** and the corresponding **attenuation length**. The absorption cross section is evaluated with the 1/v law at the current wavelength; nuclides where this is invalid (Cd, Sm, Eu, Gd resonant absorbers) are flagged. The per-element table lists **b_coh**, **σ_coh**, and the atomic fraction.
+For neutrons, this tab shows tables only. The scalar table lists the mean coherent scattering length **b̄**, the **Coherent SLD**, the averaged coherent / incoherent / absorption / total cross sections (**σ̄_coh**, **σ̄_incoh**, **σ̄_abs**, **σ̄_total**), the macroscopic total cross section **Σ_total** and the corresponding **attenuation length**. The absorption cross section is evaluated with the 1/v law at the current wavelength; an asterisk marks the mean absorption cross section if the sample contains Cd, Sm, Eu or Gd, for which resonance absorption can make this approximation unreliable. The per-element table lists **b_coh**, **σ_coh**, and the atomic fraction.
 
 ---
 
@@ -163,13 +163,13 @@ For an X-ray beam, the characteristic **fluorescence** emission of the sample. (
 
 ![Fluorescence (X-ray)](../assets/cap-en-auto/FormBeamInteraction-xray-fluorescence.png)
 
-The **EDX emission lines (reference list; excitation not considered)** plot draws the characteristic lines (Kα1, Kα2, Kβ1, Lα1, Lα2, Lβ1) of every element as sticks at their photon energies, with the height proportional to the atomic fraction × radiative rate × fluorescence yield (a qualitative EDX-style preview and a reference list: excitation cross section and detector efficiency are not modelled, so the "strongest line" need not be the strongest in a measured spectrum). <!-- 261106Cl 作者の決定 J6 --> The lower table lists, per line, the element, line name, energy **E keV**, relative intensity **Rel.I** (the share of this line among the radiative transitions that fill a vacancy in its shell, %), and the fluorescence yield **ω**. The scalar table reports the K-shell yield **ω_K** of each element, the **strongest line (excitation ignored)** in the spectrum, and the **source** of the values: *xraylib (E, I, ω)* when xraylib is available (line energies, relative intensities and yields all come from xraylib), otherwise *internal (E only)*. <!-- 261105Cl 監査: FormBeamInteraction.cs (Rel.I = LineRadRate × 100、出典の行, Controls c6d62ed) -->
+The **EDX emission lines (reference list; excitation not considered)** plot draws the characteristic lines (Kα1, Kα2, Kβ1, Lα1, Lα2, Lβ1) of every element as sticks at their photon energies, with the height proportional to the atomic fraction × radiative branching ratio × fluorescence yield (a qualitative EDX-style preview and a reference list: excitation cross section and detector efficiency are not modelled, so the "strongest line" need not be the strongest in a measured spectrum). <!-- 261106Cl 作者の決定 J6 --> The lower table lists, per line, the element, line name, energy **E keV**, relative intensity **Rel.I** (the share of this line among the radiative transitions that fill a vacancy in its shell, %), and the fluorescence yield **ω**. The scalar table reports the K-shell yield **ω_K** of each element, the **strongest line (excitation ignored)** in the spectrum, and the **source** of the values: *xraylib (E, I, ω)* when xraylib is available (line energies, relative intensities and yields all come from xraylib), otherwise *internal (E only)*. <!-- 261105Cl 監査: FormBeamInteraction.cs (Rel.I = LineRadRate × 100、出典の行, Controls c6d62ed) -->
 
 ---
 
 ## Copy to Clipboard
 
-Each tab has a **Copy** button that copies its table to the clipboard as text that can be pasted into a spreadsheet such as Excel.
+Use **Copy** on the **Reflections** tab. On other tabs, right-click the table and choose **Copy table**. Both operations copy the table to the clipboard as text that can be pasted into a spreadsheet such as Excel.
 
 ---
 

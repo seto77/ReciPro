@@ -10,7 +10,7 @@ Practical examples for ReciPro macros. The first few are beginner-friendly intro
 
 ### A. Basic loop
 
-The easiest way to learn the editor. Run this with **Step by step** and watch `i` and `sq` change in the debug panel — this is the ReciPro way of "printing" values (`print()` does not work).
+The easiest way to learn the editor. Run this with **Step by step** and watch `i` and `sq` change in the debug panel — this is the ReciPro way of "printing" values (the macro editor does not display `print()` output).
 
 ```python
 # Loop 10 times and compute the squares.
@@ -46,6 +46,8 @@ ReciPro.Dir.ProjectAlongAxis(0, 0, 1)
 
 ### E. Loop through the first few crystals
 
+This example requires at least five entries in the Crystal List.
+
 ```python
 # Collect the names of the first 5 crystals in the list.
 names = []
@@ -72,6 +74,8 @@ ReciPro.Dir.ProjectAlongAxis(0, 0, 1)
 ## Batch examples
 
 ### 1. Save diffraction patterns for all crystals
+
+This example uses kinematical diffraction. `SkipRendering` suppresses spot drawing only in dynamical diffraction mode.
 
 ```python
 folder = ReciPro.File.GetDirectoryPath()
@@ -147,7 +151,7 @@ ReciPro.File.SaveText(info, "spot_info.csv")
 
 ## Tips
 
-- **Inspecting values**: `print()` does not work in this environment (no console). Use **Step by step** execution and watch the debug panel, which lists the local variables at each line.
+- **Inspecting values**: the macro editor does not display `print()` output. External execution can capture it. Use **Step by step** execution and watch the debug panel, which lists the local variables at each line.
 - **`math` is pre-imported**: `math.sqrt(x)`, `math.sin(x)`, `math.pi`, `math.radians(deg)` are available without `import math`.
 - **Batch speedup**: `ReciPro.DifSim.SkipRendering = True` skips drawing the spots in **dynamical** mode only (the calculation itself still runs, so it suits `SpotInfo()` batches; saved images will have no spots). Reset it to `False` afterwards. It has no effect in kinematical/excitation mode. <!-- 261105Cl コードから起こした修正。別担当がコードと再照合済み (誤りは訂正) (根拠: FormDiffractionSimulator.cs:Draw (SkipRendering && bethe)) -->
 - **Waiting for rendering**: call `ReciPro.Sleep(ms)` to pause execution when you need the GUI to catch up.

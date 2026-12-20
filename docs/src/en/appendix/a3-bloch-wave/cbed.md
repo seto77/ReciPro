@@ -49,7 +49,7 @@ $$I_{\mathrm{CBED}}(\mathbf Q)=
 \sum_{\mathbf K\in\mathrm{aperture}}
 \left|\psi_{\mathbf K}(\mathbf Q,t)\right|^2$$
 
-For LACBED-like modes where phase coherence across a wider region matters, the amplitudes must be summed first and the intensity taken afterwards.
+When overlapping diffracted waves interfere coherently, their amplitudes must be summed before taking the squared magnitude. ReciPro's LACBED mode outputs only the transmitted (000) disk and excludes contributions from overlapping neighbouring disks.
 
 ---
 

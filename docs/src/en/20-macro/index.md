@@ -17,7 +17,7 @@ The screenshot above has **Show samples** turned on, displaying the built-in sam
 | Shortcut | Action |
 |----------|--------|
 | <kbd>F1</kbd> | Open this page of the online manual |
-| <kbd>CTRL</kbd>+<kbd>S</kbd> | Save the editor text back into the selected macro-list entry |
+| <kbd>CTRL</kbd>+<kbd>S</kbd> | Save the editor text to the selected entry if the name field matches that entry's name |
 | <kbd>F10</kbd> | Advance one step (during step-by-step execution) |
 | Double-click a row in the function-help list | Insert that function's signature at the caret |
 | Drop a `.mcr` file on the window | <!-- 261105Cl コードから起こした修正。別担当がコードと再照合済み (誤りは訂正) (根拠: FormMacro.cs:ReadMacroFile) --> Load it into the editor and add it to the macro list (the file name becomes the macro name) |
@@ -44,7 +44,7 @@ The macro editor is made up of the following areas:
 
 | Area | Purpose |
 |------|---------|
-| **Macro list** (left) | Stored macros. `Add` appends a new macro, `Replace` overwrites the selected one, `Delete` removes it. Up/Down reorder. |
+| **Macro list** (left) | Stored macros. `Add` appends a new macro, `Replace` overwrites the selected one, `Delete` removes it. The ↑ and ↓ buttons reorder the list. |
 | **Name field** (top) | Identifier of the macro being edited. |
 | **File menu** | <!-- 261105Cl コードから起こした修正。別担当がコードと再照合済み (誤りは訂正) (根拠: FormMacro.cs:loadToolStripMenuItem_Click/saveToolStripMenuItem_Click) --> **Load file** reads a `.mcr` file (UTF-8) and adds it to the list; **Save file** writes the editor text to a `.mcr` file. |
 | **Code area** (right) | Python code editor with line-number gutter, auto-indent, syntax help popup. |
@@ -74,12 +74,12 @@ Turning on **Show samples** (top-left) temporarily replaces your macro list with
 
 | Shortcut | Action |
 |----------|--------|
-| <kbd>CTRL</kbd>+<kbd>S</kbd> | Save the current code into the selected macro entry (in-place) |
+| <kbd>CTRL</kbd>+<kbd>S</kbd> | Overwrite the selected macro if the name field matches the selected macro's name |
 | <kbd>F10</kbd> | Step to the next line (during Step execution) |
 | <kbd>ENTER</kbd> | Insert newline with auto-indent |
 | <kbd>TAB</kbd> / <kbd>SHIFT</kbd>+<kbd>TAB</kbd> | Indent / outdent |
 | <kbd>BACKSPACE</kbd> | Delete one indent level if inside leading whitespace |
-| <kbd>CTRL</kbd>+<kbd>↑</kbd> / <kbd>CTRL</kbd>+<kbd>↓</kbd> | N/A — use the Up/Down buttons to reorder macros |
+| <kbd>CTRL</kbd>+<kbd>↑</kbd> / <kbd>CTRL</kbd>+<kbd>↓</kbd> | N/A — use the ↑ and ↓ buttons to reorder macros |
 
 ---
 
@@ -107,15 +107,18 @@ This macro environment is **IronPython 3.4**. Not all Python features are meanin
 - Control flow: `if`/`elif`/`else`, `for`, `while`, `def`, `class`, `return`, `try`/`except`/`finally`, `pass`, `break`, `continue`, `lambda`
 - Literals: `True`, `False`, `None`
 - Built-in functions: `len`, `range`, `abs`, `min`, `max`, `sum`, `sorted`, `enumerate`, `zip`, `int`, `float`, `str`, `list`, `dict`, `tuple`, `type`, `isinstance`
-- Standard library modules that are pure Python: `random`, `datetime`, `time`, `re`, `json`, `itertools`, `functools`, `collections`
+- `math` is already imported. The availability of other standard library modules depends on the execution environment.
 
 These basics are pre-registered in the autocomplete popup, so you can discover them by typing the first few letters.
 
+### Output and files
+
+- **`print()`** : the macro editor does not display the output. To inspect values, use **Step by step** and the debug panel. The output can be captured when the macro is run from outside: with the command-line option `/o`, through the [named pipe](3-external-control.md) or by an [AI assistant](4-ai-mcp.md#own-macros).
+- **Files** : use `ReciPro.File.*` to read and write crystals and text. If you use Python's `open()`, use a `with open(...)` block so that the file is closed.
+
 ### NOT usable
 
-- **`print()`** : there is no console window; output goes nowhere. Use **Step by step** and look at the debug panel to inspect values. (Exception: when the macro is run from outside — command-line `/o` or the [named pipe](3-external-control.md) — `print()` output *is* captured and returned.)
-- **`input()`** : no stdin.
-- **File I/O** (`open`, `with open`) : not intended for macros. Use `ReciPro.File.*` helpers instead.
+- **`input()`** : there is no standard input.
 - **C-extension packages**: `numpy`, `scipy`, `pandas`, `matplotlib` — not compatible with IronPython.
 
 ---
@@ -164,4 +167,4 @@ The editor automatically selects the line reported in the traceback (the innermo
 - [20.1. Built-in functions](1-built-in-functions.md)
 - [20.2. Examples](2-examples.md)
 - [20.3. External control (command line & named pipe)](3-external-control.md)
-- [20.4. Calculations from AI assistants (MCP)](4-ai-mcp.md)
+- [20.4. Using ReciPro with AI assistants (MCP)](4-ai-mcp.md)

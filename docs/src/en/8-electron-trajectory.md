@@ -32,7 +32,7 @@ The controls along the top of the window set the run:
 - **Simulate trajectories** : starts the Monte-Carlo run. The status bar at the bottom reports the elapsed time of the trajectory calculation, the graph drawing and the 3-D rendering separately.
 - **Number of trajectories** (100–1,000,000, default 100,000) : how many incident electrons to track. More electrons reduce the statistical noise of every distribution below, at a run time that grows linearly. <!-- 261105Cl コードから起こした修正。別担当がコードと再照合済み (誤りは訂正) (根拠: FormTrajectory.Designer.cs:numericBoxCalcNum/numericBoxSampleTilt, FormTrajectory.cs:EnergyThreshold, CalcMonteCarlo) -->
 - **Sample tilt** (°, −90 to 0, default 0) : tilt of the sample surface about the *X* axis. Leave it at 0 for normal incidence; use **−70°** to reproduce the geometry of the [EBSD simulator](12-ebsd-simulation.md), where the large tilt raises the backscatter yield.
-- **Energy** (keV) / **Wavelength** / **Unit** : the accelerating voltage of the incident beam, and the relativistically corrected electron wavelength linked to it. The energy sets the kinetic energy used by both the elastic (NIST Mott) and the inelastic (stopping power / IMFP) models.
+- **Energy** (keV) / **Wavelength** / **Unit** : the incident electron kinetic energy and the corresponding relativistic wavelength. During tracking, the elastic and inelastic scattering parameters are evaluated at the electron's current energy.
 
 Changing **Sample tilt** or **Energy** after a run does not change the result shown: until **Simulate trajectories** is pressed again, every redraw (3-D view, stereonet, histograms) uses the tilt and energy the trajectories were computed with. <!-- 261105Cl 監査: FormTrajectory.cs calcTilt/calcEnergy (9890ced0) -->
 
@@ -44,12 +44,12 @@ The scattering models themselves are not user-selectable: the elastic cross sect
 ### 3-D trajectory view
 
 <!-- 261105Cl コードから起こした修正。別担当がコードと再照合済み (誤りは訂正) (根拠: FormTrajectory.cs:Draw3D (Material の Color4)) -->
-Trajectories of backscattered electrons are drawn in **red**, those of electrons absorbed in the sample in **blue**; along each path the colour fades toward white/transparent in 16 steps as the electron loses energy. The path after escaping (below) is drawn as a short **orange** segment whose length is proportional to the escape energy. The concentric guide circles are labelled in nm (or µm), and **+X**, **+Y**, **+Z (=beam)** mark the axes.
+Trajectories of backscattered electrons are drawn in **red**, those of electrons whose tracking ends inside the sample at 2 keV or below in **blue**; along each path the colour fades toward white/transparent in 16 steps as the electron loses energy. The path after escaping (below) is drawn as a short **orange** segment whose length is proportional to the escape energy. The concentric guide circles are labelled in nm (or µm), and **+X**, **+Y**, **+Z (=beam)** mark the axes.
 
 - **From Z-axis (=beam direction)** / **From X-axis (rotation axis)** / **From the surface normal** : snap the view to the standard directions.
-- **Number of trajectories to draw** (1–100,000, default 500) : how many of the calculated trajectories to render (drawing every one of 100,000 would be unreadable and slow). The first ones in calculation order are taken, skipping absorbed electrons when they are not drawn.
+- **Number of trajectories to draw** (1–100,000, default 500) : how many of the calculated trajectories to render (drawing every one of 100,000 would be unreadable and slow). The first ones in calculation order are taken, counting only backscattered electrons when trajectories ending inside the sample are hidden.
 - **Draw axes** / **Draw guide circles** : the axis arrows and the distance scale.
-- **Draw trajectories absorbed in the sample** : include the electrons that never escape.
+- **Draw trajectories absorbed in the sample** : include trajectories terminated when the electron energy falls to 2 keV or below inside the sample.
 - **Draw the path after escaping** : continue drawing a backscattered electron's path after it has left the surface.
 
 ---
@@ -59,12 +59,12 @@ Trajectories of backscattered electrons are drawn in **red**, those of electrons
 ![Statistics](../assets/cap-en-auto/FormTrajectory.panel2.groupBoxStatistics.png)
 
 <!-- 261105Cl コードから起こした修正。別担当がコードと再照合済み (誤りは訂正) (根拠: FormTrajectory.cs:CalcMonteCarlo (labelCrossSection / labelStoppingPower)) -->
-Values for the current beam energy. The cross section and the stopping power carry the name of the model that produced them in brackets.
+The cross section, elastic mean free path and stopping power refer to the incident energy of the last calculation. The backscattering coefficient and mean exit energy are calculated from the trajectories. The cross section and the stopping power carry the name of the model that produced them in brackets.
 
 - **Scattering cross-section (σ_E)** (nm²) — total elastic cross section per atom.
 - **Elastic mean free path (λ)** (nm) — average distance between elastic scattering events.
-- **Stopping power (dE/ds)** (eV/nm, negative) — energy lost per unit path length.
-- **Backscattered electron coefficient, η** (%) — the fraction of incident electrons that leave again through the entrance surface. This is the quantity that BSE imaging contrast is built on.
+- **Stopping power (dE/ds)** (eV/nm, negative) — signed change in electron energy per unit path length.
+- **Backscattered electron coefficient, η** (%) — the fraction of incident electrons that escape through the entrance surface with an energy above 2 keV. This is the quantity that BSE imaging contrast is built on.
 - **Average BSE energy** (keV) — mean energy of the backscattered electrons at the moment they escape. Shown as “-” when no electron is backscattered (the histograms are then empty). <!-- 261105Cl 監査: FormTrajectory.cs DrawStatistics (count == 0) -->
 
 ---
@@ -75,9 +75,9 @@ Values for the current beam energy. The cross section and the stopping power car
 
 Angular distribution of the backscattered electrons, drawn on a stereonet whose centre is the surface-normal direction.
 
-- **Frequency** / **Average energy** / **Energy standard deviation** : the quantity mapped to colour — how many electrons leave in each direction, their mean energy, or the spread of that energy.
+- **Frequency** / **Average energy** / **Energy standard deviation** : the quantity mapped to colour — the number of electrons in each bin divided by its projected area, their mean energy, or the spread of that energy.
 - **Draw axes** : overlay the +X / ±Y / ±Z directions.
-- **Min** / **Max**, **Resolution**, **Color** : the colour-scale limits, the angular bin size of the histogram, and the colour map.
+- **Min** / **Max**, **Resolution**, **Color** : the colour-scale limits, the number of radial subdivisions of the projection, and the colour map.
 
 ---
 
@@ -94,7 +94,7 @@ Histogram of the **energy the backscattered electrons still carry when they leav
 
 ### Maximum BSE surface-parallel distance
 
-Histogram of how far each backscattered electron travelled **laterally** (parallel to the surface, nm) before escaping. It is the lateral size of the interaction volume, and therefore the intrinsic spatial resolution limit of a BSE or EBSD measurement.
+Histogram of the maximum **lateral** distance (nm) of each backscattered electron from its entry point, measured by projecting the trajectory onto the sample surface. This distribution helps assess the lateral spread of electrons and its effect on the spatial resolution of BSE imaging and EBSD.
 
 ### Maximum BSE penetration depth
 

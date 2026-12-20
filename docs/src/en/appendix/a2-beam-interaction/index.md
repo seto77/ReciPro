@@ -37,7 +37,7 @@ These three conventions describe the same geometry; only the scale differs. The 
 
 ### Bragg, Laue, and the Ewald sphere
 
-The Bragg condition is one face of a single geometric requirement. Constructive interference (the **Laue condition**) demands that the scattering vector equal a reciprocal-lattice vector,
+The Bragg condition is one face of a single geometric requirement. Constructive interference (the **Laue condition**) demands that the wave-vector difference $\mathbf k_s-\mathbf k_i$ equal a reciprocal-lattice vector,
 
 $$\mathbf k_s = \mathbf k_i + \mathbf g, \qquad |\mathbf k_i + \mathbf g|^2 = |\mathbf k_i|^2 ,$$
 
@@ -61,7 +61,7 @@ i.e. a **minus** sign in the exponent. This choice fixes the sign of the imagina
 
 ## Kinematical vs dynamical scattering
 
-This appendix treats **single (kinematical) scattering**: the incident beam scatters once, and the diffracted amplitude is the structure factor of the next page. That is the right picture when the interaction is weak — X-rays and neutrons in powders, imperfect crystals and thin samples, and electrons in *very thin* specimens. (Even X-rays become dynamical in a large, nearly perfect crystal, where primary extinction weakens the strongest reflections.)
+This appendix treats **single (kinematical) scattering**: the incident beam scatters once, and the diffracted amplitude is proportional to the structure factor described on the next page. That is the right picture when the interaction is weak — X-rays and neutrons in powders, imperfect crystals and thin samples, and electrons in *very thin* specimens. (Even X-rays become dynamical in a large, nearly perfect crystal, where primary extinction weakens the strongest reflections.)
 
 When the interaction is strong — electrons in any but the thinnest crystals — the beam scatters many times before it leaves, intensity is redistributed among the reflections, and $\lvert F\rvert^2$ no longer gives the measured intensity. That regime needs the **dynamical** theory of [Appendix A3](../a3-bloch-wave/index.md). The scattering factors and structure factors derived here are the *input* to both pictures.
 
@@ -69,7 +69,7 @@ Even in the kinematical limit the diffracted amplitude is not the structure fact
 
 $$A_{\mathbf g}(t) \;\propto\; F_{\mathbf g}\int_0^t e^{\,2\pi i S_{\mathbf g} z}\,dz = F_{\mathbf g}\, t\, e^{\,\pi i S_{\mathbf g} t}\,\operatorname{sinc}(\pi S_{\mathbf g} t),$$
 
-where $S_{\mathbf g}$ is the **excitation error** — the distance of the reciprocal-lattice point from the Ewald sphere. The intensity peaks sharply at $S_{\mathbf g}=0$ and oscillates with thickness (the origin of thickness fringes); the dynamical theory of [Appendix A3](../a3-bloch-wave/index.md) replaces this single-beam result with coupled-beam behaviour.
+where $S_{\mathbf g}$ is the **excitation error** — the distance of the reciprocal-lattice point from the Ewald sphere. At fixed thickness, the intensity peaks at $S_{\mathbf g}=0$. At this condition it is proportional to $t^2$. For nonzero excitation error it oscillates with thickness, giving rise to thickness fringes; the dynamical theory of [Appendix A3](../a3-bloch-wave/index.md) replaces this single-beam result with coupled-beam behaviour.
 
 ---
 

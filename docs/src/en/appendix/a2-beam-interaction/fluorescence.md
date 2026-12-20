@@ -17,7 +17,7 @@ and is therefore characteristic of the element:
 - **K lines** — vacancy in the $K$ shell filled from $L$ ($K\alpha$) or $M$ ($K\beta$).
 - **L lines** — vacancy in the $L$ shell filled from $M$/$N$ ($L\alpha$, $L\beta$, …).
 
-The spectrum is a few discrete lines (K$\alpha_1$, K$\alpha_2$, K$\beta_1$, L$\alpha_1$, …) rather than a continuum because the shell energies themselves are quantised; the electric-dipole selection rules then decide which of those transitions are strong (weaker forbidden, multipole and satellite lines do exist). Their energies follow **Moseley's law**; in the screened-hydrogenic approximation,
+The spectrum is a few discrete lines (K$\alpha_1$, K$\alpha_2$, K$\beta_1$, L$\alpha_1$, …) rather than a continuum because the shell energies themselves are quantised; the selection rules determine which transitions are allowed as electric-dipole transitions (weaker forbidden, multipole and satellite lines do exist). Their energies follow **Moseley's law**; in the screened-hydrogenic approximation,
 
 $$E_{n_2\to n_1} \approx R_\infty hc\,(Z-\sigma)^2\left(\frac{1}{n_1^2} - \frac{1}{n_2^2}\right), \qquad \text{so}\qquad \sqrt{E} \propto (Z-\sigma),$$
 
@@ -67,7 +67,7 @@ So the preview is for line identification and relative-position reasoning, not f
 
 ## From preview to quantification
 
-A real EDX/XRF analysis converts line intensities into concentrations through a **matrix (ZAF) correction** — for atomic number ($Z$), absorption ($A$) of the emitted photons on their way out of the sample, and secondary **fluorescence** ($F$) excited by other lines — combined with the excitation cross section and detector response noted above. In full form the measured intensity of line $\ell$ from element $i$ is
+Quantitative EDX and XRF require excitation cross sections, detector response and matrix corrections. In electron-excited EDX, the **ZAF correction** accounts for atomic-number effects ($Z$), absorption ($A$) and secondary **fluorescence** ($F$). XRF matrix corrections account for absorption of the incident and emitted X-rays and enhancement by secondary fluorescence. The main factors in the measured intensity of line $\ell$ from element $i$ are
 
 $$I_\ell \;\propto\; C_i\,\Phi_0\,\sigma_{\text{ion},X,i}(E_0)\,\omega_{X,i}\,p_{\ell\mid X}\,\epsilon(E_\ell)\,A_\text{matrix}(E_0,E_\ell),$$
 

@@ -2,7 +2,7 @@
 
 **ALCHEMI (Atom Location by CHannelling-Enhanced MIcroanalysis)** determines **which site a dopant occupies** by measuring characteristic X-ray yields while the crystal is tilted along a systematic row, and reading the orientation dependence. The ALCHEMI simulator of ReciPro computes the **rocking curve (ionization yield versus orientation) in the forward direction** from a crystal structure and a set of site hypotheses.
 
-> **This is a Preview feature.** v1 performs **one-dimensional forward calculation only**; fitting to experimental data and the 2D map (2D-HARECXS) are not implemented (those tabs are hidden). **To the best of the authors' knowledge, no other publicly available ALCHEMI forward simulator exists.** Because there is no implementation to cross-check against, read [Scope and known limitations](#scope-and-known-limitations) before using the results quantitatively.
+> **This is a Preview feature.** v1 performs **one-dimensional forward calculation only**; fitting to experimental data and the 2D map (2D-HARECXS) are not implemented (those tabs are hidden). **To the best of the authors' knowledge, no other publicly available ALCHEMI forward simulator exists.** Read [Scope and known limitations](#scope-and-known-limitations) before using the results quantitatively.
 
 Open it from the **Options** menu of the [Diffraction Simulator](index.md) → **ALCHEMI simulator...**
 
@@ -28,7 +28,7 @@ The formulas and definitions are given in [A3.6. ALCHEMI calculation](../appendi
 
 ### Dechannelled component
 
-Clearing **Include the dechannelled component** in the **Calculation** box drops this term. It accounts for tens of percent of the total yield at typical thicknesses, so omitting it makes the site contrast look stronger than it is.
+Clearing **Include the dechannelled component** in the **Calculation** box drops this term. Depending on thickness, it can account for tens of percent of the total yield. Omitting it can exaggerate the site contrast after normalization.
 
 ### Output quantity {#output-quantity}
 
@@ -42,7 +42,7 @@ For a shell channel the primary quantity is the **number of core-shell vacancies
 
 Stage 2 in particular cannot be recovered afterwards by multiplying the finished curve by one absorption factor — the yield would have to be resolved by depth first. Comparing these curves with measured intensities, k-factors or compositions therefore requires the stages that ReciPro does not perform to be carried out outside ReciPro: all three for a shell channel, and for a line series stages 2 and 3 and the Auger cascade of stage 1.
 
-Note which of them survive a normalization. Stages 1 and 3, and any absorption treated as a constant, are **multiplicative and independent of the orientation**, so they drop out of the ICP (scan-mean) normalization — even for two lines of very different energy. **Self-absorption in general does not**: channelling changes the depth distribution at which the vacancies are created, so the absorbed fraction itself varies over the scan and survives the normalization. That residue is what choosing lines of similar energy helps with.
+ICP normalization divides each curve by its scan mean. Effects from stages 1 and 3 and from absorption cancel when they act as **orientation-independent multiplicative factors**, even for lines of very different energies. Additive backgrounds and overlapping peaks need not cancel. **Self-absorption in general does not**: channelling changes the depth distribution at which the vacancies are created, so the absorbed fraction itself varies over the scan and survives the normalization. That residue is what choosing lines of similar energy helps with.
 
 ---
 
@@ -53,14 +53,14 @@ Note which of them survive a normalization. Stages 1 and 3, and any absorption t
 | Item | Description | Default |
 |------|-------------|---------|
 | **Row g = ( h k l )** | The systematic row to sweep, given as the reflection indices $(h\,k\,l)$ of its reciprocal-lattice vector $\mathbf{g} = h\mathbf{a}^* + k\mathbf{b}^* + l\mathbf{c}^*$ — not a direction $[u\,v\,w]$. The tilt axis is taken perpendicular to both the beam and this $\mathbf{g}$, so the scan sweeps this row through its Bragg conditions | (1 0 0) |
-| **Range ±** | Half width of the tilt scan (mrad). Beyond about 10 mrad a fixed union basis is no longer guaranteed, and beyond 30 mrad it is outside the v1 guarantee | 8 mrad |
+| **Range ±** | Half width of the tilt scan (mrad). The warnings refer to the full scan width. Above 10 mrad, check convergence with the expanded basis. Above 30 mrad, the scan is outside the range covered by the v1 fixed-basis guarantee. The default ±8 mrad already exceeds the first threshold | 8 mrad |
 | **Points** | Number of scan points (3–1001) | 101 |
 
-The line below shows the Bragg angle $\theta_B$ of the selected row, how many $\theta_B$ the scan width corresponds to, and the tilt step — so you can see how far the scan actually reaches before running it.
+The line below shows the Bragg angle $\theta_B$ of the selected row, the scan half-width in units of $\theta_B$, and the tilt step — so you can see how far the scan actually reaches before running it.
 
 ⚠ **The default of ±8 mrad is a convenient starting value, not a literature optimum.** The review of Jones (2002) prescribes no numerical rocking-scan width in mrad, and the upper figures quoted in the table above are limits of the v1 numerics, not recommendations. Judge the span in units of $\theta_B$ instead (that is what the line under the table reports), and choose it so that the dynamical features you intend to compare fall inside the scan.
 
-⚠ The statement that the illumination may be opened up to **about the Bragg angle** — given by Jones for the optimized systematic-row condition — concerns the **convergence semi-angle of the incident cone**, that is, **Angular spread** in the **Calculation** box below. It is **not** a recommended rocking-scan half width. The two are different quantities and must not be conflated.
+⚠ The statement that the illumination may be opened up to **about the Bragg angle** — given by Jones for the optimized systematic-row condition — concerns the **convergence semi-angle of the incident cone**. The **Angular spread** setting in the **Calculation** box takes the full width at half maximum of a Gaussian. It is **not** a recommended rocking-scan half width. The two are different quantities and must not be conflated.
 
 ### Thickness
 
@@ -72,18 +72,18 @@ The site contrast changes strongly — and can even reverse sign — between thi
 
 | Item | Description | Default |
 |------|-------------|---------|
-| **Max. diffr. waves** | Upper bound on the number of Bloch waves per orientation (1–1600). The union over the whole scan is larger | 120 |
+| **Max. diffr. waves** | Requested number of diffracted beams per orientation (1–1600). Ties at the cutoff can increase the count. The calculation uses the union of the reflections selected across the scan | 120 |
 | **Solver** | Calculation engine for the eigenvalue problem: **Native** (Eigen C++) or **Managed** (.NET). Where the native solver is unavailable the choice is fixed to Managed | Native |
 | **Include the dechannelled component** | Whether to add the dechannelled component ($Y_\text{dech}$ in [A3.6](../appendix/a3-bloch-wave/alchemi.md)) | on |
 | **Angular spread** | Convolves the curve with the angular spread of the incident beam: **None** or **Gaussian** with a FWHM in mrad. It is a post-process on the orientation axis, applied **before** the display normalization | None |
 
-**The cap of 1600 beams is the counterpart of the tabulated range $s \le 16\ \text{Å}^{-1}$ of the ionization form factor.** In practice even 1600 beams only require about 10.5 Å⁻¹, so the tabulated range is never exhausted while the cap is respected. The value actually reached is reported on the first line of the [basis diagnostic](#basis-diagnostic) box below the graph.
+The input limit of 1600 beams was chosen with the tabulated range $s \le 16\ \text{Å}^{-1}$ in mind. In a β-AlCo test, requesting 1600 beams gave an upper bound of about 10.5 Å⁻¹. Other conditions can exceed the tabulated range. The estimated upper bound for the selected basis is reported on the first line of the [basis diagnostic](#basis-diagnostic) box below the graph.
 
 ### Ionization channels
 
-The list of element and shell to ionize. Each row reads `element (Z) shell   edge energy   U = overvoltage`, with a parenthesized tag appended where care is needed.
+The list shows the supported shells and characteristic X-ray series for the elements in the current crystal. Each row reads `element (Z) shell   edge energy   U = overvoltage`, with a parenthesized tag appended where care is needed.
 
-- Channels that **cannot be excited** (the incident energy is below the absorption edge) or that fall **outside the tabulated range** are listed with the reason and cannot be checked
+- Channels that **cannot be excited** (the incident energy is below the absorption edge) or that fall **outside the tabulated incident-energy range** are listed with the reason and cannot be checked
 - Channels whose overvoltage $U = E_0/E_\text{edge}$ is below 1.2 carry a caution tag, because the cross section is less reliable there
 
 ### Site hypotheses
@@ -114,31 +114,31 @@ When the calculation finishes, one curve is drawn per site × channel pair. The 
 
 ### Contrast and correlation
 
-The last lines of the read-only diagnostics box under the curve (scroll for the rest; the text can be selected and copied) report, per series, the **contrast** $(\max-\min)/\text{mean}$ and the **correlation coefficient** $r$ against the first series. It is a summary for judging at a glance which site is doing the work: two series with $r$ close to $+1$ have the same orientation dependence, which means that data cannot separate those sites.
+The last lines of the read-only diagnostics box under the curve (scroll for the rest; the text can be selected and copied) report, per series, the **contrast** $(\max-\min)/\text{mean}$ and the **correlation coefficient** $r$ against the first series. It is a summary for judging at a glance which site is doing the work: two series with $r$ close to $+1$ have similar orientation dependence, which can make their site contributions difficult to distinguish from these data alone.
 
 ### Basis diagnostic
 
-The first lines of the diagnostics box report the state of the basis, one item per line.
+The first lines of the diagnostics box report the state of the basis.
 
 ```text
-basis 347 (184 + 163)   F(s) ≤ 6.20 Å⁻¹   expanded-basis 6.7e-3
+basis 347 (184 + 163)   s ≤ 6.20 Å⁻¹   expanded-basis 6.7e-3
 ⚠ fit eligibility NOT evaluated (v1 does not certify quantitative occupancy fits)
 ⚠ Experimental: cross-checked against a multislice code only (beta-AlCo [001], 250 keV)
 ```
 
 - **basis N (centre only + added by union)** : the size of the true union of reflections taken over all orientations of the scan
-- **F(s) ≤ … Å⁻¹** : the largest form-factor argument the basis actually required
-- **expanded-basis** : the maximum relative difference when the centre and both ends of the scan are re-solved with a 1.25× basis. It is a **proxy for the convergence error**
+- **s ≤ … Å⁻¹** : an upper bound on the form-factor argument $s$, estimated from the largest reciprocal-vector length in the basis
+- **expanded-basis** : the requested beam count per orientation is multiplied by 1.25 and the union basis is rebuilt. Yields are recalculated at the middle scan point and both ends. The diagnostic is the largest absolute difference divided by the largest absolute recalculated yield across all comparisons. It is a **proxy for the convergence error**
 - **fit eligibility** : v1 always reports **NOT evaluated**. The diagnostic has three known defects — its denominator is the
-  maximum over the whole tensor, its numerator is the absolute yield, and it can pass trivially when the 1.25× basis does not
+  largest absolute recalculated yield across all comparisons, it uses unnormalized yields, and it can give a zero difference when the selected basis does not
   actually grow — so certifying a result as "eligible" would err in the dangerous direction
 - **Experimental** : every run carries this tag together with the verified set, because only β-AlCo has been checked quantitatively
 
-⚠ **v1 does not certify quantitative occupancy fits.** The raw diagnostic value is still shown and smaller is better, but treat it as an indication, not as a pass mark. Note also that it is defined on the **absolute yield**, so it errs on the conservative side when you only look at the ICP (which divides by the scan mean).
+⚠ **v1 does not certify quantitative occupancy fits.** The raw diagnostic value is still shown and smaller is better, but treat it as an indication, not as a pass mark. The diagnostic uses **unnormalized yields**. Changes in the ICP after division by the scan mean can be larger or smaller.
 
 Further warnings are added as separate lines of the diagnostics box, each prefixed with ⚠, in the following situations.
 
-- **Accelerating voltage below 80 kV** : at this voltage the form-factor table cannot guarantee $s$ up to $16\ \text{Å}^{-1}$. The calculation itself is still correct as long as the $s$ required by the basis stays inside the certified range, so this is a **notice, not a rejection**
+- **Accelerating voltage from 30 kV to below 80 kV** : at this voltage the form-factor table cannot guarantee $s$ up to $16\ \text{Å}^{-1}$. This limitation has no effect as long as the $s$ required by the basis stays inside the certified range, so this is a **notice, not a rejection**
 - **Form-factor truncation** : where $F(s)$ beyond the certified range was truncated to zero, **the resulting error bound $|F| \le \varepsilon$ is shown numerically**. Nothing is silently extrapolated
 
 ---
@@ -194,20 +194,20 @@ When you judge a result, keep three different things apart.
 
 ### Quantitatively verified range
 
-**β-AlCo [001] at 250 keV, channels Al-K / Co-K / Co-L** — and nothing else. Compared against a multislice + frozen-phonon calculation (py_multislice) whose dynamical formulation is completely independent:
+**β-AlCo [001] at 250 keV, channels Al-K / Co-K / Co-L** — and nothing else. The initial comparison used form-factor data v3 and an independent multislice calculation with frozen phonons (py_multislice). Values below are for 2, 4, 10, 20 and 30 nm, respectively. Each is the RMS residual divided by the peak-to-peak variation of the py_multislice ICP.
 
-- **Al site (light column)** : RMS residual against the ICP modulation ≤3.2 % at all thicknesses, ≤0.6 % for $t \ge 10$ nm
-- **Co site (heavy column)** : ≤3 % for $t \le 4$ nm, but **6–17 % for $t \gtrsim 10$ nm**
+- **Al site (light column)** : Al-K, 3.24, 1.60, 0.40, 0.37 and 0.55 %
+- **Co site (heavy column)** : Co-K, 3.30, 1.09, 6.18, 9.08 and 8.43 %. Co-L, 4.07, 2.14, 16.52, 11.16 and 4.70 %
 
-Any other system, element, shell or voltage is "computable" but not "quantitatively verified".
+Other supported systems, elements, shells and voltages have not undergone the same quantitative checks.
 
 **No comparison with experimental data has been made.** The comparison above is code against code, over $t$ = 2–30 nm. The 10–19 point figure quoted in the next section is a *diagnostic* used to isolate the cause of the discrepancy — it is not a correction the simulator applies, and the agreement obtained after applying it is not claimed as verification.
 
 ### Known systematic error — the dechannelled term has no site correlation
 
-The dechannelled term of v1 is a constant independent of orientation, so its only effect on the ICP is to pull it toward 1. In reality some of the thermally scattered electrons re-channel into the columns and, being strong scatterers, return **preferentially to the heavy columns**. In the comparison above, the effective amount of this contribution was **underestimated by 10–19 points on the heavy columns**.
+In v1 the dechannelled yield depends on the coherent flux lost at each orientation, but has no site correlation. It can reduce the ICP modulation. One possible explanation for the discrepancy is that some thermally scattered electrons re-channel preferentially into heavy columns. For Co-K at 10, 20 and 30 nm, the effective background fraction inferred from a constant-background fit exceeded the calculated dechannelled fraction by **about 10–19 percentage points**.
 
-→ **For light or weakly scattering sites, or for $t \lesssim 5$ nm, the agreement with an independent implementation is 1–3 %. For heavy columns with $t \gtrsim 10$ nm there is a systematic error of 6–17 % of the ICP modulation.** A re-injection model carrying site correlation is deferred to v1.1 or later.
+→ **In this comparison, both Co-K and Co-L had larger relative residuals at 10, 20 and 30 nm than at 2 and 4 nm. For Al-K the relative residual was below 0.6 % at 10, 20 and 30 nm.** A re-injection model carrying site correlation is deferred to v1.1 or later.
 
 ### Not included in the forward model
 
@@ -226,7 +226,7 @@ The ionization matrix of v1 is a function of the single vector $G = \mathbf{g}_h
 
 ⚠ **That figure is an empirical, model-dependent guide, not a hard cutoff — and ReciPro does not use it to reject anything.** Lines below it are computed as usual, and they are often the ones of interest: Al-K is 1.49 keV and Co-L is 0.79 keV, and both are inside the β-AlCo set used for the code comparison above.
 
-What the figure marks is where the reduction to a **single** vector $G$ is expected to become insufficient. The ionization event does not happen on the nucleus: its probability peaks at a finite distance from the nucleus, and that distance grows as the required energy falls. Note what the approximation does and does not keep — $F_c(|G|/2)$ is momentum-dependent, so a finite interaction range **is** retained; what is dropped is the separate dependence on the two momentum transfers, i.e. the nonlocal structure of the full MDFF. As the delocalization grows, that dropped structure is what starts to matter.
+What the figure marks is where the reduction to a **single** vector $G$ is expected to become insufficient. In general, inner-shell ionization by the electron beam becomes more spatially delocalized as the energy loss decreases. Note what the approximation does and does not keep — $F_c(|G|/2)$ is momentum-dependent, so a finite interaction range **is** retained; what is dropped is the separate dependence on the two momentum transfers, i.e. the nonlocal structure of the full MDFF. As the delocalization grows, that dropped structure is what starts to matter.
 
 The energy of the line by itself cannot certify a result: the spatial extent of the shell, the orientation, the thickness, and the reciprocal vectors the basis actually requires all enter. Treat 3–4 keV as a flag for closer scrutiny rather than a pass mark. Where you have the choice, comparing lines of **similar energy** tends to make the delocalization bias of the two more comparable, and Jones (2002) recommends exactly that as the first practical step; the second step recommended there is to prefer a systematic row over a zone axis, which is the geometry v1 computes (a zone axis channels more strongly, but needs a larger delocalization correction).
 
@@ -237,7 +237,7 @@ The energy of the line by itself cannot certify a result: the spatial extent of 
 - **Tracer approximation only** : the linear superposition of site responses holds only in the dilute limit where the dopant does not perturb the elastic wave field. Finite-concentration VCA is out of scope for v1
 - **Local form-factor approximation** : the ionization matrix $\mu$ ([A3.6](../appendix/a3-bloch-wave/alchemi.md)) is a function of $G = \mathbf{g}_h - \mathbf{g}_g$ alone, not the two-momentum MDFF (Model A of OAR 1999). The approximation is weakest for light-element K shells and low-energy edges — see [above](#local-approximation)
 - **Vacancies for shell channels, generated X-ray photons for line series** : the fluorescence yield and line branching are applied to the line series only, without the Auger cascade
-- **The lower bound of the accelerating voltage is 80 kV** : this is the lowest voltage at which $s = 16\ \text{Å}^{-1}$ can be guaranteed, not a rejection threshold
+- **The supported accelerating-voltage range is 30–400 kV.** The full range up to $s = 16\ \text{Å}^{-1}$ is guaranteed from 80 to 400 kV. At lower supported voltages the certified range of $s$ can be smaller
 
 ---
 

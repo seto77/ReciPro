@@ -12,7 +12,7 @@ GUI conditions: Wave source = X-ray / Neutron · Optics = Parallel beam / Preces
 
 ## Overview
 
-X-rays have a longer wavelength than electrons (Cu Kα: 0.15406 nm = 1.5406 Å), so the Ewald sphere is more strongly curved. As a result, fewer reciprocal-lattice points satisfy the diffraction condition simultaneously than for electrons. Because the atomic scattering power is small and multiple scattering is weak, the Kinematical theory of diffraction gives sufficient accuracy for the intensities (the Dynamical calculation is supported for electrons only).
+X-rays commonly used for diffraction (Cu Kα₁, 0.15406 nm = 1.5406 Å) have longer wavelengths than electrons in a typical transmission electron microscope. The Ewald sphere is therefore more strongly curved, and fewer reciprocal-lattice points generally satisfy the diffraction condition simultaneously. Kinematical theory can approximate the intensities when multiple scattering is weak. ReciPro supports dynamical diffraction calculations for electrons only.
 
 ---
 
@@ -73,24 +73,24 @@ Simulates a back-reflection Laue pattern with white (polychromatic) X-rays. In t
 
 ![Intensity](../../assets/cap-en-auto/FormDiffractionSimulator.groupBoxSpotProperty.panelSimulationOptions.flowLayoutPanelIntensity.png)
 
-Selects the method used to compute spot intensities. Two modes are available for X-rays.
+Selects the method used to compute spot intensities. The following descriptions apply to parallel-beam and precession X-ray diffraction. In Back Laue mode both settings use the squared modulus of the structure factor and sum the intensities of overlapping harmonics.
 
 ### Only excitation error
 
-Intensity is determined solely by the geometric distance between the Ewald sphere and the reciprocal-lattice point (the excitation error $S_g$). It is largest at $S_g = 0$ — exactly on the sphere — and falls off as $\lvert S_g\rvert$ grows, reaching zero once $\lvert S_g\rvert$ exceeds the **Spot radius** given for the reciprocal-lattice point. The structure factor is ignored.
+Spot size or brightness depends on the radial distance from the Ewald sphere for a parallel beam, or the distance from the zero-order Laue-zone plane for precession. Spots are omitted at distances of **Spot radius** or more for **Solid sphere**, and three times **Spot radius** or more for **Gaussian**. The structure factor is ignored.
 
 <!-- 261105Cl コードから起こした修正。別担当がコードと再照合済み (誤りは訂正) (根拠: FormDiffractionSimulator.cs:radioButtonIntensityCalculationMethod_CheckedChanged / SetVector) -->
 Only in this mode, the following options appear:
 
 - **Exclude all prohibited reflections** / **Exclude reflections prohibited by lattice centring** (default: lattice-centring only) : hide reflections forbidden by the space group. Reflections that are not hidden are drawn in the separate colours set under **Spot color** (screw/glide-forbidden and lattice-forbidden).
-- **Draw all spots with the same radius** : draw every spot at $S_g = 0$ size regardless of its excitation error.
+- **Draw all spots with the same radius** : draw each included spot at the size and brightness it would have at the diffraction condition. The cutoff is unchanged.
 
 ### Kinematical & exc. error
 
-In addition to the excitation error, the Kinematical structure factor $\lvert F_{hkl} \rvert^2$ is folded into the intensity. Extinction rules are strictly obeyed. The Lorentz and polarization factors are not included (this is a simulation of the geometric pattern).
+In addition to the excitation error, the squared modulus of the structure factor $\lvert F_{hkl} \rvert^2$ is folded into the intensity. Systematic absences are respected in this kinematical calculation. The Lorentz and polarization factors are not included (this is a simulation of the geometric pattern).
 
 <!-- 261105Cl コードから起こした修正。別担当がコードと再照合済み (誤りは訂正) (根拠: FormDiffractionSimulator.cs:WaveLengthControl_WaveSourceChanged / SetVector, Crystal.cs:SetVectorOfG) -->
-- **Anomalous dispersion (f', f'')** (X-ray only, default on) : adds the anomalous-dispersion terms f′, f″ at the current X-ray energy to the structure factor (also to the Debye rings). In a non-centrosymmetric structure containing chemically distinct anomalous scatterers, Friedel's law then breaks and $hkl$ / $\bar h\bar k\bar l$ intensities differ (Bijvoet pairs); the effect is strongest near an absorption edge. Disabled for Back-Laue. See [Structure factor](../appendix/a2-beam-interaction/structure-factor.md).
+- **Anomalous dispersion (f', f'')** (X-ray only, default on) : adds the anomalous-dispersion corrections f′ and f″ at the current X-ray energy to the atomic scattering factors, including those used for Debye rings. In a non-centrosymmetric crystal, anomalous scattering can break Friedel's law and give different intensities for $hkl$ and $\bar h\bar k\bar l$ (a Bijvoet pair). The difference depends on the structure, reflection and X-ray energy. Disabled for Back-Laue. See [Structure factor](../appendix/a2-beam-interaction/structure-factor.md).
 
 > **Note**: **Dynamical theory** is disabled for X-rays (available only when electron radiation is selected).
 
@@ -103,8 +103,8 @@ In addition to the excitation error, the Kinematical structure factor $\lvert F_
 Controls how each diffraction spot is rendered.
 
 <!-- 261105Cl コードから起こした修正。別担当がコードと再照合済み (誤りは訂正) (根拠: FormDiffractionSimulator.cs:Draw (円で塗りつぶすとき / 点広がり関数で描画するとき)) -->
-- **Solid sphere / Gaussian** : geometric model of the reciprocal-lattice point. **Solid sphere** draws the cross-section between a sphere and the Ewald sphere; with **Kinematical & exc. error** the sphere radius is $R \times I_\text{rel}^{1/3}$ (so the sphere *volume* is proportional to the relative intensity), with **Only excitation error** it is *R* itself. **Gaussian** uses the cross-section between a 3-D Gaussian with σ = *R* and the Ewald sphere (the integral of the 2-D Gaussian corresponds to the diffraction intensity); spots with $\lvert S_g\rvert \ge 3R$ are not drawn.
-- **Opacity** : opacity of the spot, from 0 (fully transparent) to 1 (fully opaque).
+- **Solid sphere / Gaussian** : geometric model of the reciprocal-lattice point. The following description applies to a parallel beam. **Solid sphere** draws the cross-section between a sphere and the Ewald sphere; with **Kinematical & exc. error** the sphere radius is $R \times I_\text{rel}^{1/3}$ (so the sphere *volume* is proportional to the relative intensity), with **Only excitation error** it is *R* itself. **Gaussian** uses the cross-section between a 3-D Gaussian with σ = *R* and the Ewald sphere and omits spots whose reciprocal-lattice points are at a radial distance of $3R$ or more from the Ewald sphere.
+- **Opacity** : spot opacity, from 0 to 100 %. For **Solid sphere**, 0 % is transparent and 100 % is opaque. For **Gaussian**, this setting scales the intensity-dependent opacity only with the **Gray** colour scale.
 - **Spot radius (R)** : radius of the reciprocal-lattice point. The rendered spot size is determined by the combination of **Appearance** and **Intensity calculation**.
 - **Brightness** : active only in **Gaussian** mode. Sets the integrated intensity of the rendered Gaussian. <!-- 261105Cl コードから起こした修正。別担当がコードと再照合済み (誤りは訂正) (根拠: FormDiffractionSimulator.Designer.cs:comboBoxScaleColorScale / FormDiffractionSimulator.cs:comboBoxScaleColorScale_SelectedIndexChanged, radioButtonPointSpread_CheckedChanged) -->
 - **Color scale** (Gaussian only) : **Gray**, **Cold-warm**, **Spectrum** or **Fire**.
@@ -141,7 +141,7 @@ Enter the energy (meV) or wavelength (Å or nm, switchable; default Å). **Optic
 | Simultaneous reflections | Few | Many |
 | Scattering factor | Atomic scattering factor $f(s)$ | Electron scattering factor $f_e(s)$ |
 | Dynamical effects | Usually small | Large |
-| Extinction rules | Strictly obeyed | May be violated by multiple scattering |
+| Extinction rules | Obeyed in kinematical calculations. Multiple diffraction can produce forbidden reflections in experiments | May be violated by multiple scattering |
 
 ---
 

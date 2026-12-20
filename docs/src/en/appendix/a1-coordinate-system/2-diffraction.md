@@ -5,7 +5,7 @@
 The **Crystal Diffraction** function simulates the diffraction pattern recorded on a detector. The detector is a finite plane of pixels placed at a fixed distance from the sample, and it may be tilted with respect to the incident beam. Reproducing this accurately requires the geometric relationship between the detector and the sample, together with the detector's pixel size and pixel count. For the basic (orientation) coordinate system, see [A1.1. Basic coordinate system and crystal orientation](1-orientation.md).
 
 !!! note "Z and Y differ from the orientation system"
-    Within the detector coordinate system, <span class="rp-steel">$Z$</span> is parallel to the beam and <span class="rp-steel">$Y$</span> points downward. This differs from the orientation coordinate system, where the beam is along <span class="rp-blue">$-Z$</span> and <span class="rp-green">$Y$</span> points up. The detector system follows the usual image/detector convention (origin at the top-left, <span class="rp-steel">$Y$</span> increasing downward).
+    In the real coordinate system centred on the sample, <span class="rp-steel">$Z$</span> is parallel to the beam and <span class="rp-steel">$Y$</span> points downward. This differs from the orientation coordinate system, where the beam is along <span class="rp-blue">$-Z$</span> and <span class="rp-green">$Y$</span> points up. Pixel coordinates have their origin at the upper-left corner, with <span class="rp-cyan">$Y''$</span> increasing downward. The origin of the detector coordinates is the foot of the perpendicular from the sample to the detector plane.
 
 ## Before rotation (detector normal to the beam)
 
@@ -36,7 +36,7 @@ Once the detector is tilted:
 - <span class="rp-red">**Camera length 1** ($C_1$)</span> = distance from the <span class="rp-steel">sample</span> to the <span class="rp-red">direct spot</span>.
 - <span class="rp-brown">**Camera length 2** ($C_2$)</span> = distance from the <span class="rp-steel">sample</span> to the <span class="rp-brown">foot</span>.
 - The origin of <span class="rp-brown">**Detector coordinates**</span> stays at the <span class="rp-brown">**foot**</span>; the origin of <span class="rp-cyan">**Pixel coordinates**</span> stays at the <span class="rp-cyan">**upper-left corner**</span>.
-- The <span class="rp-steel">$X$ / $Y$</span> directions no longer coincide with <span class="rp-brown">$X'$ / $Y'$</span>.
+- The <span class="rp-steel">$X$ / $Y$</span> directions generally no longer coincide with <span class="rp-brown">$X'$ / $Y'$</span>.
 
 ## Parameter glossary
 

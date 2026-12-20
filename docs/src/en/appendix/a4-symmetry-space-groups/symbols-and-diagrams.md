@@ -37,9 +37,9 @@ A single position is filled according to these rules:
 
 - A bare number $n$ ($n=1,2,3,4,6$) : an $n$-fold **rotation** axis along that direction.
 - A screw axis $n_p$ (e.g. $2_1$, $4_2$, $6_3$) : a rotation of $360°/n$ *combined with* a translation of $p/n$ of the lattice repeat along the axis. For example $2_1$ (a "twofold screw") means rotate $180°$ **and** shift by half the cell edge along the axis; $6_3$ means rotate $60°$ and shift by half the cell edge along $c$.
-- A bare letter ($m,a,b,c,n,d$) with no preceding rotation number : a **mirror or glide plane** perpendicular to that direction (the letter's meaning is the same as for the diagrams, below).
+- A bare letter ($m,a,b,c,n,d,e$) with no preceding rotation number : a **mirror or glide plane** perpendicular to that direction (the letter's meaning is the same as for the diagrams, below).
 - $n/m$ or $n_p/m$ : a rotation/screw axis **with** a mirror perpendicular to it (the two elements share the same direction, one along the axis and one across it).
-- $-n$ (e.g. $-1,-3,-4,-6$) : a **rotoinversion** axis (rotate by $360°/n$, then invert through a point on the axis). $-1$ by itself denotes a pure inversion centre; there is no such thing as a "$-2$" axis because a twofold rotoinversion is identical to a mirror, so it is always written $m$.
+- $-n$ (e.g. $-1,-3,-4,-6$) : a **rotoinversion** axis (rotate by $360°/n$, then invert through a point on the axis). $-1$ by itself denotes a pure inversion centre; a twofold rotoinversion ($-2$) is equivalent to a reflection and is written $m$ in Hermann–Mauguin notation.
 
 ### Short vs. full symbol
 
@@ -69,11 +69,11 @@ The **Copy (CIF)** button places the full operation list on the clipboard as a C
 
 ## Group-theoretical classification (Properties tab)
 
-The **Properties** tab reports a set of standard classifications of the current space group. Some of them — centrosymmetric, Sohncke, and polar (and, from those, the physical-property allowances below) — follow directly from each operation's **matrix part** $R$ (the linear, rotational-or-reflectional part), together with the translation part for centrosymmetric. The others — symmorphic, enantiomorphic partner, crystal family/lattice system/Bravais type, arithmetic crystal class, and Patterson symmetry — are properties of the space-group *type* as a whole (its IT number, lattice type, and Laue class) rather than of any single operation. None of this requires a metric (unit-cell shape) — it depends only on the abstract symmetry content and classification of the space-group type.
+The **Properties** tab reports a set of standard classifications of the current space group. Some of them — centrosymmetric, Sohncke, and polar (and, from those, the physical-property allowances below) — follow directly from each operation's **matrix part** $R$ (the linear, rotational-or-reflectional part). Centrosymmetry requires an operation with $R=-I$. Its translation part determines the position of the inversion centre. The others — symmorphic, enantiomorphic partner, crystal family/lattice system/Bravais type, arithmetic crystal class, and Patterson symmetry — are properties of the space-group *type* as a whole (its IT number, lattice type, and Laue class) rather than of any single operation. None of this requires a metric (unit-cell shape) — it depends only on the abstract symmetry content and classification of the space-group type.
 
 **Centrosymmetric** — the operation set contains some operation of the form $\{-I \mid t\}$ (an inversion through the point $t/2$, which need not be the origin). The Sohncke and polar properties (below) are mutually exclusive with this one: an inversion centre reverses every direction, so a centrosymmetric group can never be polar, and $-I$ has determinant $-1$, so a centrosymmetric group can never be Sohncke.
 
-**Sohncke (orientation-preserving) group** — *every* operation's matrix part has $\det R=+1$: the group contains only proper rotations and screw rotations, never a mirror, glide, inversion, or rotoinversion. 65 of the 230 space-group types are Sohncke groups. Being a Sohncke group is the symmetry condition for a structure to be compatible with objects of definite handedness (chiral molecules, proteins, quartz, …) without also containing their mirror images. This is broader than being one member of a genuinely distinct mirror-image *pair* of space-group types — see **Enantiomorphic partner**, next.
+**Sohncke (orientation-preserving) group** — *every* operation's matrix part has $\det R=+1$: the group contains only the identity, translations, proper rotations and screw rotations, never a mirror, glide, inversion, or rotoinversion. 65 of the 230 space-group types are Sohncke groups. Being a Sohncke group is the symmetry condition for a structure to be compatible with objects of definite handedness (chiral molecules, proteins, quartz, …) without also containing their mirror images. This is broader than being one member of a genuinely distinct mirror-image *pair* of space-group types — see **Enantiomorphic partner**, next.
 
 **Enantiomorphic partner** — among the 65 Sohncke types, 11 pairs (22 types) are related to each other *only* by an orientation-reversing transformation and by no proper (orientation-preserving) one: applying a mirror to a crystal in one of these space groups turns it into the other member of the pair, never back into itself under any relabelling of axes. The 11 pairs are the ones built on opposite-handed screw axes:
 
@@ -82,11 +82,11 @@ $$P6_1/P6_5,\ \ P6_2/P6_4,\ \ P6_122/P6_522,\ \ P6_222/P6_422,\ \ P4_332/P4_132.
 
 The remaining $65-22=43$ Sohncke types are their own mirror image (achiral *as space-group types*, even though every individual structure in them is still handed).
 
-**Symmorphic** — one of the 73 space-group types for which an origin can be chosen such that *every* coset representative (modulo the lattice translations) has zero intrinsic (screw/glide) translation component — equivalently, some point in the cell has a site-symmetry group isomorphic to the full point group. (Centring translations, of course, remain; "symmorphic" is a statement about the non-primitive parts of the *point-group* operations, not about the lattice.) A symmorphic space group can always be generated from its point group and its lattice alone, with no screw axes or glide planes needed, when described at that particular origin — which is exactly the origin ITA itself tabulates for a symmorphic type, so its standard short/full symbol is already free of screw/glide letters. (Describing the same group's operations at a shifted or centring-translated origin can make an individual operation look like it carries a screw/glide translation, without changing the type's symmorphic classification — the classification only asks whether a translation-free origin exists at all, and for these 73 types it does.)
+**Symmorphic** — one of the 73 space-group types for which one can choose a common origin and one representative of each coset modulo lattice translations so that every chosen representative has zero translation part — equivalently, some point in the cell has a site-symmetry group isomorphic to the full point group. (Centring translations, of course, remain; "symmorphic" is a statement about the non-primitive parts of the *point-group* operations, not about the lattice.) A symmorphic space group can always be generated from its point group and its lattice alone, with no screw axes or glide planes needed, when described at that particular origin — which is exactly the origin ITA itself tabulates for a symmorphic type, so its standard short/full symbol is already free of screw/glide letters. An origin shift can change the translation part of an operation in coordinates, but its intrinsic screw or glide component is invariant. Combining operations with lattice translations can produce screw or glide operations even in a symmorphic group.
 
 **Polar** — whether some direction is left invariant, $Rv=v$, by the matrix part of *every* operation (not $\pm v$: a true polar direction must be preserved exactly, not merely reversed or left as a two-fold axis). The relevant conditions are: **none** (no such direction) &nbsp;/&nbsp; a single axis $[uvw]$ &nbsp;/&nbsp; a whole plane (any direction in it) &nbsp;/&nbsp; **any** direction at all (only for point group $1$). A polar axis is the direction along which a spontaneous electrical polarisation is symmetry-allowed (see the physical-property table below).
 
-**Crystal family, lattice system, Bravais type** — the standard IUCr classification hierarchy above the crystal system: 6 **crystal families**, 7 **crystal systems**, 7 **lattice systems**, and 14 **Bravais lattice types** in total. The subtlety is the **hexagonal crystal family**: as **crystal systems** it splits into *trigonal* and *hexagonal*, but as **lattice systems** it splits differently, into *hexagonal* and *rhombohedral* — a trigonal space group falls in the hexagonal lattice system if its lattice is $P$-type, or in the rhombohedral lattice system if it is $R$-centred, regardless of which of the two crystal systems it belongs to. When the lattice symbol of the setting differs from the standard Bravais type, both are shown, e.g. `oS (oA)`, `mS (mI)`, `aP (aC)`. <!-- 261106Cl 作者の決定 B8 -->
+**Crystal family, lattice system, Bravais type** — the IUCr classifications of crystal symmetry and lattices: 6 **crystal families**, 7 **crystal systems**, 7 **lattice systems**, and 14 **Bravais lattice types** in total. The subtlety is the **hexagonal crystal family**: as **crystal systems** it splits into *trigonal* and *hexagonal*, but as **lattice systems** it splits differently, into *hexagonal* and *rhombohedral* — a trigonal space group falls in the hexagonal lattice system if its lattice is $P$-type, or in the rhombohedral lattice system if it is $R$-centred. All space groups of the hexagonal crystal system belong to the hexagonal lattice system. When the lattice symbol of the setting differs from the standard Bravais type, both are shown, e.g. `oS (oA)`, `mS (mI)`, `aP (aC)`. <!-- 261106Cl 作者の決定 B8 -->
 
 **Arithmetic crystal class** — the pairing of a (possibly direction-resolved) point-group symbol with a Bravais lattice letter, e.g. `4mmP`; there are 73 arithmetic crystal classes in total. Because a few point-group symbols (`3m1` vs. `31m`, for the two inequivalent ways a $3m$ point group can sit relative to a hexagonal lattice) already encode their orientation relative to the lattice, quoting the oriented point-group symbol together with the lattice letter is enough to name the class unambiguously.
 
@@ -101,9 +101,9 @@ The last rows of the Properties tab report whether a given macroscopic physical 
 | Pyroelectric / ferroelectric | Polar (a rank-1 polar vector — spontaneous polarisation — is allowed) | the 10 polar point groups |
 | Piezoelectric | Non-centrosymmetric **and** point group $\ne 432$ | 20 of the 21 non-centrosymmetric point groups |
 | Second-harmonic generation (bulk electric-dipole $\chi^{(2)}$) | Same condition as piezoelectricity (a rank-3 polar tensor) | the same 20 point groups |
-| Optical activity (natural gyrotropy) | The 11 point groups containing only proper rotations, plus 4 more that are gyrotropic without being purely Sohncke | $1,2,3,4,6,222,32,422,622,23,432$ and $m,mm2,\bar4,\bar42m$ — 15 point groups in total |
+| Optical activity (natural gyrotropy) | The 11 point groups containing only proper rotations, plus four more that allow optical activity despite containing reflections or rotoinversions | $1,2,3,4,6,222,32,422,622,23,432$ and $m,mm2,\bar4,\bar42m$ — 15 point groups in total |
 
-$432$ is the one acentric point group with *no* piezoelectric/SHG response: it has too much rotational symmetry (all proper rotations, cubic) for any rank-3 polar tensor component to survive, even though it is not centrosymmetric.
+$432$ is the only non-centrosymmetric point group that forbids both piezoelectricity and bulk electric-dipole SHG. Its rotational symmetry forces the corresponding third-rank polar tensors, which are symmetric in their last two indices, to vanish.
 
 !!! note "Symmetry-allowed, not necessarily observed"
     These rows state what the point group *permits*. Whether a real crystal actually switches its polarisation (true ferroelectricity), or shows a practically useful piezoelectric or SHG response, depends on chemistry and structure details beyond symmetry alone.
@@ -120,7 +120,7 @@ Lists every tabulated origin/axis-setting choice that shares the current space g
 
 The left-hand diagram reproduces the ITA Vol. A schematic symmetry diagram for the current setting, projected along the axis chosen with the **Direction** (`a`/`b`/`c`) control.
 
-**Axes perpendicular to the page** are drawn as filled point symbols whose shape encodes the rotation order, with small tails ("fins") added for a screw axis (their number and arrangement encode both the screw pitch $p$ and its handedness, so e.g. $3_1$ and $3_2$ — opposite-handed screws of the same order — are drawn as mirror-image tail patterns, not merely a different tail count):
+**Axes perpendicular to the page** are drawn as filled point symbols whose shape encodes the rotation order, with small tails ("fins") added for a screw axis (their number and arrangement encode both the axial translation ($p/n$ of the lattice period for $n_p$) and its handedness, so e.g. $3_1$ and $3_2$ — opposite-handed screws of the same order — are drawn as mirror-image tail patterns, not merely a different tail count):
 
 | Symbol | Element |
 |---|---|
@@ -135,18 +135,18 @@ The left-hand diagram reproduces the ITA Vol. A schematic symmetry diagram for t
 | Small open circle | Inversion centre ($-1$) |
 | Open/filled combined symbol | Rotoinversion axis ($-3,-4,-6$) |
 
-Axes that run obliquely or within the page (this occurs only for special directions such as the cubic $\langle 111\rangle$ body diagonals or $\langle 110\rangle$ face diagonals) are drawn as an arrow with the point symbol at its foot, following the same ITA convention.
+Arrows and associated symbols indicate the direction and type of axes inclined to or lying in the plane of the page. Cubic examples include axes along $\langle 111\rangle$ body diagonals and $\langle 110\rangle$ face diagonals.
 
-**Planes** are drawn as lines whose style names the glide type — the letter names which lattice direction the glide vector runs along (or that it is diagonal/quarter-cell), while whether that translation happens to lie *in* the page or run *out of* it depends on the chosen projection axis:
+**Planes perpendicular to the page** use the line styles in the table below. Planes parallel to the page are marked with corner symbols. For glide planes — the letter names which lattice direction the glide vector runs along (or that it is diagonal/quarter-cell), while whether that translation happens to lie *in* the page or run *out of* it depends on the chosen projection axis:
 
 | Line style | Plane |
 |---|---|
 | Solid line | Mirror plane $m$ |
-| Long dashes | Axial glide $a$ or $b$ |
-| Dotted line | Axial glide $c$ (in the common case where its translation runs out of the page) |
+| Long dashes | Axial glide with translation in the plane of the page ($a$ or $b$ for projection along $c$) |
+| Dotted line | Axial glide with translation along the projection axis ($c$ for projection along $c$) |
 | Dash-dot line | Diagonal glide $n$ |
 | Dash-dot line with an arrow | Diamond glide $d$ (a quarter-cell translation; occurs only in centred cells) |
-| Doubled line | "Double glide" $e$ — two independent glide vectors coincide on the same plane (occurs only in centred cells, where both a glide and its centring-translated partner pass through the same plane) |
+| Dash-dot-dot line | Double glide $e$ — two mutually perpendicular axial glide vectors lie in the same plane (occurs only in centred cells, where both a glide and its centring-translated partner pass through the same plane) |
 
 A fractional height label (e.g. `1/4`) next to a symbol gives its coordinate along the projection axis whenever the element does not lie in the plane at height 0.
 
@@ -159,12 +159,12 @@ A fractional height label (e.g. `1/4`) next to a symbol gives its coordinate alo
 
 The right-hand diagram plots the general equivalent positions — the orbit of one generic point $(x,y,z)$ under every operation of the space group — again in ITA style:
 
-- Each **circle** is the projection of one symmetry-equivalent copy of the point.
+- Each **circle** marks the projected location of one or more symmetry-equivalent points.
 - A **comma** inside a circle marks a copy generated by an operation *of the second kind* (a mirror, glide, inversion, or rotoinversion) — it has the opposite handedness of a chiral test object placed at the original point, exactly like the mirrored-and-plain-hand pairs used in ITA itself.
 - A **split circle** (half plain, half comma) marks a position where a proper-operation copy and an improper-operation copy project onto the same point.
-- A height label next to a circle (`+`, `−`, `½+`, …) gives that copy's coordinate along the projection axis *relative to* the reference point — `+` means "at $z$", `−` means "at $-z$", `½+` means "at $z+\tfrac12$", and so on; it is not an absolute height.
+- A height label next to a circle (`+`, `−`, `½+`, …) expresses the fractional coordinate along the projection axis in terms of the original point's coordinates. For example, in projection along $c$, `+` denotes $z$, `−` denotes $-z$ and `½+` denotes $z+\tfrac12$.
 - (Cubic space groups only) thin auxiliary lines connect three circles that are related by a body-diagonal $\langle111\rangle$ 3-fold axis.
-- In general, one circle (or one half of a split circle) corresponds to one equivalent position, so the number of circles matches the general-position **multiplicity** shown on the [Wyckoff positions](../../2-symmetry-information.md) tab — a quick sanity check when reading either diagram. If the chosen projection axis happens to make several same-handedness copies coincide exactly, they are superimposed at one spot (distinguished only by separate height labels) rather than drawn as separate side-by-side circles, so the visible circle count can then be lower than the multiplicity.
+- When several equivalent points of the same handedness coincide in projection, one circle or one half of a split circle can carry several height labels. For face-centred cubic lattices, only the upper-left quarter of the projected cell is shown. The circle count alone does not give the general-position **multiplicity**. Check it on the [Wyckoff positions](../../2-symmetry-information.md) tab.
 
 <!-- 261105Cl コードから起こした修正。別担当がコードと再照合済み (誤りは訂正) (根拠: FormSymmetryInformation.Designer.cs:flowLayoutPanel3 (labelLaTex1-3 / numericBoxPositionA-C)) -->
 The three boxes labelled **a** / **b** / **c** next to the general-position **Copy** button (fractional $x$, $y$, $z$; range −1 to 1) let you move the test point $(x,y,z)$ away from the space group's default position for that point group, which is occasionally useful to un-clutter a diagram where several circles would otherwise coincide.

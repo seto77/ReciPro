@@ -25,7 +25,7 @@ The window has a main 3-D view plus two small gizmos — the **crystal-axes** bo
 
 These combinations are also listed in the window's **Shortcut hints** menu.
 
-The application-wide <kbd>CTRL</kbd>+<kbd>SHIFT</kbd> shortcuts from the [main window](0-main-window.md#keyboard-mouse-shortcuts) also work while this window is focused.
+The crystal rotation <kbd>CTRL</kbd>+<kbd>SHIFT</kbd> shortcuts from the [main window](0-main-window.md#keyboard-mouse-shortcuts) also work while this window is focused.
 
 → See **[21. Keyboard & mouse shortcuts](21-shortcuts.md)** for every window at a glance.
 
@@ -53,7 +53,7 @@ The 3-D crystal structure, drawn together with the light-direction gizmo, the cr
 | Save image ▸ Main image / Legend / Crystal axes / Light direction | Save the main view, the atom legend or one of the gizmos as PNG |
 | Copy image to clipboard ▸ Main image / Legend / Crystal axes / Light direction <!-- 261105Cl 監査: copyToClipboardToolStripMenuItem.Text --> | Copy the image (Ctrl+Shift+C copies the main view) |
 | Save movie ▸ Main image / Crystal axes | Save a rotation/translation movie of the main view or of the crystal-axes gizmo as MP4 (speed, duration, fps, quality and so on) |
-| Export 3D model (3MF/STL)... | Write the displayed structure out as a solid model for 3D printing |
+| Export 3D model (3MF/STL/GLB)... | Export the displayed structure for 3D printing or on-screen viewing |
 
 **Tools** menu: **I like VESTA** (same as the *Like Vesta* toolbar button) and **Enable DDP** (shows/hides the *Dual Depth Peeling* entry in [Transparency mode](#transparency-mode)).
 
@@ -68,9 +68,9 @@ Set the movie length (**Duration**), the frame rate (**FPS**, 1–120), and the 
 
 ![Movie setting dialog](../assets/cap-en-auto/FormMovie.png)
 
-#### Export 3D model (3MF/STL)
+#### Export 3D model (3MF/STL/GLB)
 
-**Export 3D model (3MF/STL)...** writes the structure currently drawn on screen out as a solid model for 3D printing. Only closed solids can be exported — atoms (spheres and ellipsoids), bonds (cylinders) and coordination polyhedra. Atom labels, bound planes, lattice planes and symmetry-element symbols are not exported. <!-- 261105Cl 監査: 配位多面体を出力し、対称要素は出さない (6c31fc0d) --> The unit cell frame is made of line segments, so it is replaced by cylinders (with spheres at the corners) only when you tick the corresponding option. **Clip objects by bound planes** is not applied to the output: objects crossing the bound planes are exported whole (the dialog notes this). <!-- 261106Cl 作者の決定 H10 -->
+**Export 3D model (3MF/STL/GLB)...** exports the displayed structure for 3D printing (3MF or STL) or on-screen viewing (GLB). Only closed solids can be exported — atoms (spheres and ellipsoids), bonds (cylinders) and coordination polyhedra. Atom labels, bound planes, lattice planes and symmetry-element symbols are not exported. <!-- 261105Cl 監査: 配位多面体を出力し、対称要素は出さない (6c31fc0d) --> The unit cell frame is made of line segments, so it is replaced by cylinders (with spheres at the corners) only when you tick the corresponding option. **Clip objects by bound planes** is not applied to the output: objects crossing the bound planes are exported whole (the dialog notes this). <!-- 261106Cl 作者の決定 H10 -->
 
 ![Export 3D model dialog](../assets/cap-en-auto/FormExport3DModel.png)
 
@@ -82,7 +82,7 @@ The top of the dialog reports the number of objects and triangles involved, and 
 - **Fixed scale** : give the scale (mm/nm) directly. Use this to build several crystals at the same scale so they can be placed side by side. Switching to it starts from the scale that was in effect a moment before.
 - The line below shows the resulting scale and the printed dimensions (**Output size**, mm), also including that cylinder thickness.
 
-**Include** : which elements go into the print
+**Include** : which elements to include in the exported model
 
 - **Atoms** / **Bonds** / **Polyhedra** : only the kinds currently displayed can be selected; unticking one keeps it on screen but leaves it out of the print.
 - **Polyhedra: solid faces** / **edges, dia.** : export coordination polyhedra either as solid bodies with faces, or as an edge frame (cylinders plus spheres at the vertices, 2.0 mm by default). The frame leaves the atoms inside visible.
@@ -97,8 +97,9 @@ The top of the dialog reports the number of objects and triangles involved, and 
 
 - **STL (single color)** : a single-colour binary STL.
 - **3MF (parts colored by element)** : 3MF with the parts coloured by element; the colour names carry the element names.
+- **GLB** — a glTF model with colours and transparency, exported in the current orientation for PowerPoint, the web or AR. **Printability** settings are disabled.
 
-**Save...** asks for the file name. Once the export finishes, the triangle count, printed dimensions and scale are logged in the information box at the bottom left.
+**Save...** asks for the file name. Once the export finishes, the triangle count, output dimensions and scale are logged in the information box at the bottom left.
 
 ---
 
@@ -113,7 +114,7 @@ Specify the drawing range of the crystal. There are two modes, switched with the
 In this mode the *a*, *b*, *c* axes of the unit cell are the unit of the drawing range.
 
 - **Center**: offset of the centre of the drawing range from the [Projection center](#projection-center), in fractional coordinates (positive values move it toward +*a*, +*b*, +*c*). The drawn range is (projection center + Center) ± Range. <!-- 261106Cl 作者の決定 H3/H18, C4 -->
-- **Range**: upper/lower limit for each of the *a*, *b*, *c* axes.
+- **Range**: half-width of the drawing range along each of the *a*, *b* and *c* axes, measured from the centre in both directions.
 - **Preset buttons** on the right give frequently used values (e.g. 1×1×1 cell, 2×2×2 cell).
 
 ### Bounds defined by crystal planes
@@ -187,9 +188,9 @@ Shifts every atom by the same fractional offset. Press a preset button (for exam
 Per-atom radius, colour, and material.
 
 - **Radius**: drawn atomic radius.
-- **Atom color**: surface colour.
+- **Color**: surface colour.
 - **Material**: texture / material properties used by the OpenGL shader.
-- **Apply to same elements**: applies the current radius and colour to every atom of the same element species.
+- **Apply to same element** — copies the current radius, colour, material and label visibility to all atoms of the same element.
 
 ### Bonds & Polyhedra
 
@@ -228,21 +229,21 @@ Sets the position of the drawn unit cell and whether its faces and edges are sho
 
 #### Translation
 
-Every space group has a default origin. To move the centre of the drawn unit cell away from that origin, set the translation along *a*, *b*, *c*.
+To shift the origin of the drawn unit cell relative to the crystal origin, set the translation along *a*, *b*, *c*.
 
 <!-- 261105Cl コードから起こした修正。別担当がコードと再照合済み (誤りは訂正) (根拠: FormStructureViewer.cs:numericBoxProjectionCenterX_ValueChanged) -->
 The translation is tied to the [Projection center](#projection-center): setting the projection center to $(x, y, z)$ sets the translation to $(x-0.5,\ y-0.5,\ z-0.5)$. A positive translation moves the drawn cell toward +*a*, +*b*, +*c*. <!-- 261106Cl 作者の決定 H3/H18 -->
 
 #### Show cell plane
 
-Whether to draw the six faces that bound the unit cell. When enabled, you can set the face colour and transparency.
+Whether to draw the six faces that bound the unit cell. When enabled, you can set the face colour and opacity.
 
 #### Show cell edge
 
 Whether to draw the unit-cell edges. The edge colour is configurable.
 
 <!-- 261105Cl コードから起こした修正。別担当がコードと再照合済み (誤りは訂正) (根拠: FormStructureViewer.cs:setUnitCellPlanes; FormStructureViewer.resx) -->
-The master check box **Show unit cell** (= the *Unit cell* toolbar button) switches the whole cell on/off. Face and edge colours can be set for **All planes** / **All edges** at once or for **Each plane** / **Each edge** (*a*, *b*, *c* separately); **Edge width** sets the line width and **Opacity** the face transparency.
+The master check box **Show unit cell** (= the *Unit cell* toolbar button) switches the whole cell on/off. Face and edge colours can be set for **All planes** / **All edges** at once or for **Each plane** / **Each edge** (*a*, *b*, *c* separately); **Edge width** sets the line width and **Opacity** the face opacity.
 
 #### Show subcell
 
@@ -260,7 +261,7 @@ Specify the lattice plane by its Miller index. The checkbox optionally includes 
 
 #### Translation
 
-Shift the drawn lattice planes along their normal by a fraction of the *d*-spacing (**× d**, −0.5 to 0.5); positive values move them toward +**g** (the planes lie at **g**·**r** = (*m* + T)*d*). Values saved in crystal lists by earlier versions are therefore drawn on the opposite side (0 and ±0.5 look the same). <!-- 261106Cl 作者の決定 C5 --> Every plane of the family that crosses the drawing range is drawn, one per *d*. The planes are fixed to the crystal lattice: at 0 they pass through the lattice points, and they move with the structure when the [Projection center](#projection-center) changes. <!-- 261105Cl 監査: LatticePlaneControl numericBoxDistance (−0.5〜0.5, × d)、FormStructureViewer.cs:SetLatticePlanes (4fd9e8c3)。「d の整数倍」は誤り -->
+Shift the drawn lattice planes along their normal by a fraction of the *d*-spacing (**× d**, −0.5 to 0.5); positive values move them along the unit normal +**g** (the planes lie at **g**·**r** = (*m* + T)*d*). Values saved in crystal lists by earlier versions are therefore drawn on the opposite side (0 and ±0.5 look the same). <!-- 261106Cl 作者の決定 C5 --> Every plane of the family that crosses the drawing range is drawn, one per *d*. The planes are fixed to the crystal lattice: at 0 they pass through the lattice points, and they move with the structure when the [Projection center](#projection-center) changes. <!-- 261105Cl 監査: LatticePlaneControl numericBoxDistance (−0.5〜0.5, × d)、FormStructureViewer.cs:SetLatticePlanes (4fd9e8c3)。「d の整数倍」は誤り -->
 
 ### Coordination
 
@@ -348,7 +349,7 @@ The master switch is **Show symmetry elements**. For each group you can adjust t
 | Legend | Atom legend |
 | Atoms | Show/hide the atoms; bonds, polyhedra and labels are built on the atoms, so they are hidden as well <!-- 261105Cl 監査: toolStripButtonAtomObjects.ToolTipText (2028c4a1) --> |
 | Labels | Toggle atom labels |
-| Unit cell | Toggle unit-cell edges |
+| Unit cell | Toggle the whole unit cell, including faces, edges and subcells |
 | Sym. elems. | Toggle the symmetry-element overlay (see above) |
 | Reset rotation | Return to the initial orientation |
 | Like Vesta | Switch to a VESTA-style appearance: atom colours and radii are reset, and the bond list is **replaced** by the default bonds |

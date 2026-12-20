@@ -54,11 +54,11 @@ Writing a summed pixel as $a+ib$, the correct way to collapse it to a real image
 
 $$I_{\mathrm{sym}}(\mathbf q)=\tfrac12\left[I(\mathbf q)+I(-\mathbf q)^{*}\right]$$
 
-and summing afterwards. Taking the magnitude $\sqrt{a^{2}+b^{2}}\simeq a+b^{2}/2a$ is **not** equivalent, and it fails in four separate ways:
+and summing afterwards. Taking the magnitude $\sqrt{a^{2}+b^{2}}$ has four drawbacks. For $a>0$ and $|b|\ll a$, the magnitude is approximately $a+b^{2}/(2a)$.
 
-- the extra term $b^{2}/2a$ is strictly positive, so it never cancels — it is a bias, not noise;
-- it is largest relative to the signal where $a$ is small, that is in the **dark** pixels, so it attacks image contrast rather than the overall level;
-- it breaks linearity, so the combined image no longer equals elastic + TDS, because $\lvert z_1+z_2\rvert\neq\lvert z_1\rvert+\lvert z_2\rvert$;
+- the difference $\sqrt{a^2+b^2}-a$ is always non-negative, so errors of opposite sign cannot cancel. This introduces a bias.
+- for a given $|b|$, the relative error increases as positive $a$ decreases, making **dark** pixels particularly sensitive, so it attacks image contrast rather than the overall level;
+- it breaks linearity, so the combined image need not equal the sum of the elastic and TDS images, because in general $\lvert z_1+z_2\rvert\neq\lvert z_1\rvert+\lvert z_2\rvert$;
 - it hides negative pixels, which can arise from numerical truncation or from the local approximation of the TDS detector kernel and should remain visible as a warning.
 
 ReciPro therefore reconstructs the elastic, TDS and STEM-EDX images from the real part, and clamps to zero only after the source-size blur, so that a genuinely negative pixel remains detectable up to that point.
@@ -107,7 +107,7 @@ $$N=\left\lceil\frac{2\alpha\times1.05}{\Delta\alpha}\right\rceil$$
 
 so the number of directions, and hence the eigenvalue problems to be solved, grows as $N^{2}$. This grid is unrelated to the number of scan points: it discretises the *directions inside the probe*, not the *positions of the probe*.
 
-Interpolation on this grid is the main source of the Hermitian residual described above, so the residual is a convenient indicator of the angular sampling. The following values were measured for SrTiO₃ [001] at 200 kV with $\alpha=25$ mrad, 128 beams and 32×32 scan points (measured with an earlier beam basis). "Residual" is $\max_{\mathbf q}\lvert I(\mathbf q)-I(-\mathbf q)^{*}\rvert$ relative to $I(\mathbf 0)$, and the last two columns give the brightening that the magnitude sum would have added at the brightest pixel.
+Interpolation on this grid is the main source of the Hermitian residual described above, so the residual is a convenient indicator of the angular sampling. The following values were obtained from numerical simulations of SrTiO₃ [001] at 200 kV with $\alpha=25$ mrad, 128 beams and 32×32 scan points (using an earlier beam-selection method). "Residual" is $\max_{\mathbf q}\lvert I(\mathbf q)-I(-\mathbf q)^{*}\rvert$ relative to $I(\mathbf 0)$, and the last two columns estimate the relative bias from using the magnitude. They give $\sqrt{1+r^2}-1$, where $r=\max|b|/\max|a|$. The two maxima are taken independently.
 
 | $N$ | Grid points | Elastic residual | TDS residual | Magnitude bias, elastic | Magnitude bias, TDS |
 |----:|-----------:|-----------------:|-------------:|------------------------:|--------------------:|
@@ -171,7 +171,7 @@ In ReciPro, STEM is easiest to understand as follows: start with the same conver
 - **Detector angle**: BF / ABF / ADF / HAADF are definitions of $D(\mathbf Q)$ and $f'_{\kappa}(\mathbf g;\theta_1,\theta_2)$.
 - **Beam count**: High-frequency image components and channeling are sensitive to the number of beams included (**Diffracted waves** for Per direction, **Elastic scattering limit** and **HOLZ layers** for Shared matrix).
 - **Thickness step**: If numerical slice integration is used, check the change when the slice thickness is halved.
-- **Angular resolution**: Sets the probe direction grid $N$ (see [Angular sampling of the probe](#angular-sampling)). Cost grows as $N^{2}$, so it is the main lever on calculation time.
+- **Angular resolution**: In **Per direction** mode, sets the size $N$ of the square probe-direction grid (see [Angular sampling of the probe](#angular-sampling)). Cost grows as $N^{2}$, so it is the main lever on calculation time.
 - **TDS model**: For HAADF $Z$-contrast, the TDS term is as important as the elastic term.
 
 ## See also

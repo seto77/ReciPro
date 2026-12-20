@@ -27,8 +27,8 @@ Most operations in ReciPro involve only *directions* (expressed as 3×3 rotation
 The initial orientation (at first launch, or after **Reset rotation**) is defined as:
 
 1. The <span class="rp-blue">$c$</span>-axis is aligned with the <span class="rp-blue">$Z$</span>-axis.
-2. The <span class="rp-green">$b$</span>-axis lies in the <span class="rp-green">$Y$</span><span class="rp-blue">$Z$</span> plane, close to the <span class="rp-green">$Y$</span>-axis.
-3. The <span class="rp-red">$a$</span>-axis is then fixed by the <span class="rp-green">$b$</span>- and <span class="rp-blue">$c$</span>-axes (right-hand rule).
+2. The <span class="rp-green">$b$</span>-axis lies in the <span class="rp-green">$Y$</span><span class="rp-blue">$Z$</span> plane, with a positive component along the <span class="rp-green">$Y$</span>-axis.
+3. The <span class="rp-red">$a$</span>-axis makes angles $\gamma$ and $\beta$ with the <span class="rp-green">$b$</span>- and <span class="rp-blue">$c$</span>-axes, respectively, and completes a right-handed basis.
 
 ![Initial orientation: the crystal a / b / c axes relative to X / Y / Z, with the incident beam along −Z](../../../assets/references/Coordinates2.png){width=300px}
 
@@ -41,9 +41,9 @@ Equivalently:
 
 ## Euler angles
 
-Crystal orientation is expressed with three Euler angles <span class="rp-olive">$\Phi$</span>, <span class="rp-cyan">$\theta$</span>, <span class="rp-magenta">$\Psi$</span>, applied in <span class="rp-blue">$Z$</span>–<span class="rp-red">$X$</span>–<span class="rp-blue">$Z$</span> order (<span class="rp-magenta">$\Psi$</span>, then <span class="rp-cyan">$\theta$</span>, then <span class="rp-olive">$\Phi$</span>). When all three angles are zero, the corresponding rotation axes are:
+Crystal orientation is expressed with three Euler angles <span class="rp-olive">$\Phi$</span>, <span class="rp-cyan">$\theta$</span>, <span class="rp-magenta">$\Psi$</span>. About fixed axes, the rotations act in <span class="rp-blue">$Z$</span>–<span class="rp-red">$X$</span>–<span class="rp-blue">$Z$</span> order (<span class="rp-magenta">$\Psi$</span>, then <span class="rp-cyan">$\theta$</span>, then <span class="rp-olive">$\Phi$</span>). When all three angles are zero, the corresponding rotation axes are:
 
-| Angle | Axis (when all angles = 0) | Rank |
+| Angle | Axis (when all angles = 0) | Rotation-axis hierarchy |
 |-------|----------------------------|------|
 | <span class="rp-olive">$\Phi$</span> | <span class="rp-blue">$Z$</span> | 1st (highest) |
 | <span class="rp-cyan">$\theta$</span> | <span class="rp-red">$X$</span> | 2nd (middle) |

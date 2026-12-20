@@ -8,7 +8,7 @@ title: Diffraction Simulator
 
 ![Diffraction Simulator](../../assets/cap-en-auto/FormDiffractionSimulator.png)
 
-The window has a diffraction-pattern drawing area on the **left** and, on the **right**, the **Simulation settings** panel (wave source, optics, intensity calculation, appearance, and so on). The combination of wave source and optics determines the acquisition mode (X-ray diffraction, SAED, PED, CBED), and the right-hand panels reconfigure accordingly.
+The window has a diffraction-pattern drawing area on the **left** and, on the **right**, the **Simulation settings** panel (wave source, optics, intensity calculation, appearance, and so on). The combination of wave source and optics determines the acquisition mode (X-ray diffraction, neutron diffraction, SAED, PED, CBED), and the right-hand panels reconfigure accordingly.
 
 ---
 
@@ -19,7 +19,7 @@ The window has a diffraction-pattern drawing area on the **left** and, on the **
 
 | Mode | Contents | Page |
 |------|----------|------|
-| **X-ray (and neutron) diffraction** | Single-crystal X-ray / neutron diffraction pattern (parallel, precession X-ray, Back Laue) | [X-ray Diffraction Simulation](5-x-ray-neutron-diffraction.md) |
+| **X-ray (and neutron) diffraction** | Single-crystal X-ray diffraction (parallel beam, precession or Back Laue) and neutron diffraction (parallel beam only) | [X-ray Diffraction Simulation](5-x-ray-neutron-diffraction.md) |
 | **SAED** | Parallel-beam electron diffraction (selected-area electron diffraction) | [SAED Simulation](1-saed-simulation.md) |
 | **PED** | Precession electron diffraction | [PED Simulation](2-ped-simulation.md) |
 | **CBED** | Convergent-beam electron diffraction | [CBED Simulation](3-cbed-simulation.md) |
@@ -138,7 +138,7 @@ The **Mouse position:** line above the pattern shows, for the cursor position, *
 ![Preset menu](../../assets/cap-en-auto/FormDiffractionSimulator.toolStripContainer1.menuStrip1.presetToolStripMenuItem.png)
 
 <!-- 261105Cl コードから起こした修正。別担当がコードと再照合済み (誤りは訂正) (根拠: FormDiffractionSimulator.cs:presetToolStripMenuItem_Click; FormDiffractionSimulator.Designer.cs:presetToolStripMenuItem) -->
-Fixed wave-source presets that only set the radiation and its energy: **Electron 300 kV**, **Electron 200 kV**, **Electron 120 kV**, **X-ray 30 keV**, **X-ray 20 keV**, **X-ray 17.48 keV (MoKα₁)** and **X-ray 8.041 keV (CuKα₁)** (the last two select the Mo / Cu Kα₁ characteristic line). Other settings (detector geometry, tabs, spot properties) are not stored or changed.
+Fixed wave-source presets that only set the radiation and its energy: **Electron 300 kV**, **Electron 200 kV**, **Electron 120 kV**, **X-ray 30 keV**, **X-ray 20 keV**, **X-ray 17.48 keV (MoKα₁)** and **X-ray 8.048 keV (CuKα₁)** (the last two select the Mo and Cu Kα₁ lines, respectively). The presets do not store detector geometry, tab settings or spot properties. Changing the wave source resets **Optics** to **Parallel beam**.
 
 ### Options and Help menus
 
@@ -221,7 +221,7 @@ Sets the label **Text size**, and the colours of the label **Text**, the **Foot 
 
 Active when Kikuchi lines are enabled on the toolbar.
 
-- **Reflection selection** : Choose which reflections generate the Kikuchi lines. Either **Structure factor** (the **Top** *N* reflections by $\lvert F_{hkl}\rvert$; 1–1000, default 100) or **1/d cutoff** (all reflections whose 1/d is below the threshold; 0–100 nm⁻¹, default 10). <!-- 261105Cl コードから起こした修正。別担当がコードと再照合済み (誤りは訂正) (根拠: FormDiffractionSimulator.Designer.cs:numericBoxKikuchiThresholdOfStructureFactor/OfLength; FormDiffractionSimulator.cs:コンストラクタ (comboBoxKikuchiMode/Quality/Scale.SelectedIndex)) -->
+- **Reflection selection** : Choose which reflections generate the Kikuchi lines. Either **Structure factor** (the **Top** *N* reflections by $\lvert F_{hkl}\rvert$, including any consecutive symmetry-equivalent reflections at the cutoff; 1–1000, default 100) or **1/d cutoff** (all reflections whose 1/d is below the threshold; 0–100 nm⁻¹, default 10). <!-- 261105Cl コードから起こした修正。別担当がコードと再照合済み (誤りは訂正) (根拠: FormDiffractionSimulator.Designer.cs:numericBoxKikuchiThresholdOfStructureFactor/OfLength; FormDiffractionSimulator.cs:コンストラクタ (comboBoxKikuchiMode/Quality/Scale.SelectedIndex)) -->
 - **Mode** : How the Kikuchi lines are drawn (default **Kinematical**). The settings below the combo box change with the mode.
     - **Geometric** : all selected lines in a single fixed colour.
     - **Kinematical** : line darkness follows the kinematical relative intensity of each reflection.
@@ -265,7 +265,7 @@ Active when the scale lines are enabled on the toolbar.
 ## Diffraction spot information {#diffraction-spot-information}
 
 <!-- 261105Cl コードから起こした修正。別担当がコードと再照合済み (誤りは訂正) (根拠: FormDiffractionSimulator.cs:ButtonDetailsOfSpots_Click; FormDiffractionSpotInfo.cs:SetTable(double, Crystal)) -->
-Lists the per-reflection details computed by the Bloch-wave method (Dynamical calculation). Open it with the **Spot details** button in the intensity-calculation panel. In **Only excitation error** / **Kinematical** mode the button lists the currently drawn reflections with their electron potentials and $P_g$, $Q_g$ (no dynamical amplitudes); in CBED mode the table follows the thickness selected in the CBED window. For X-rays and neutrons, $S_g$, $P_g$ and $Q_g$ are computed with the actual wavelength (no refraction correction), the potential columns and the potential-unit selector are hidden, and the accelerating voltage, $m/m_0$ and $v/c$ are shown as "-". <!-- 261105Cl 監査: FormDiffractionSpotInfo.cs SetTable (C 組) -->
+Lists the calculated quantities for each reflection. Open it with the **Spot details** button in the intensity-calculation panel. For electrons, the table includes the crystal potentials and $P_g$, $Q_g$. The Φ, intensity and cumulative intensity columns are meaningful in dynamical SAED and PED. In CBED, the selected thickness appears above the table. The amplitudes and intensities within the disks are not listed. For X-rays and neutrons, $S_g$, $P_g$ and $Q_g$ are computed with the actual wavelength (no refraction correction), the potential columns and the potential-unit selector are hidden, and the accelerating voltage, $m/m_0$ and $v/c$ are shown as "-". <!-- 261105Cl 監査: FormDiffractionSpotInfo.cs SetTable (C 組) -->
 
 ![Diffraction spot information](../../assets/cap-en-auto/FormDiffractionSpotInfo.png)
 
@@ -276,7 +276,7 @@ The schematic (top left) shows the vectors on the Ewald sphere and defines the q
 - $P_g = 2\,\hat{\mathbf{n}} \cdot (\mathbf{k} + \mathbf{g})$
 - $Q_g = |\mathbf{k}|^2 - |\mathbf{k} + \mathbf{g}|^2 = -\mathbf{g} \cdot (2\mathbf{k} + \mathbf{g})$
 - **Excitation error:** $S_g = \dfrac{\sqrt{P_g^2 + 4 Q_g} - P_g}{2}$
-- **Evaluation function:** $R = |\mathbf{g}|\, Q_g^2$ — ranks reflections by how strongly they are excited (smaller = closer to the Ewald sphere = more strongly excited; the transmitted beam $g=0$ has $R=0$ and comes first). The table is sorted by ascending $R$.
+- **Evaluation function:** $R = |\mathbf{g}|\, Q_g^2$ — sets the priority for selecting beams in the dynamical calculation. Smaller values have higher priority. The transmitted beam $g=0$ has $R=0$. In dynamical SAED and PED, reflections are normally listed in ascending order of $R$.
 
 ### Table columns
 
@@ -292,13 +292,13 @@ The schematic (top left) shows the vectors on the Ewald sphere and defines the q
 | **Sg** | excitation error $S_g$ (above; 1/nm) |
 | **Pg** | auxiliary quantity $P_g = 2\,\hat{\mathbf{n}}\cdot(\mathbf{k}+\mathbf{g})$ (above) |
 | **Qg** | auxiliary quantity $Q_g = -\mathbf{g}\cdot(2\mathbf{k}+\mathbf{g})$ (above) |
-| **Φ re / Φ im** | complex amplitude $\Phi$ of the dynamical diffracted wave on the exit surface (real / imaginary) |
+| **Φ re / Φ im** | complex exit-surface amplitude $\Phi$ in dynamical SAED (real / imaginary). In PED, the real part is the square root of the orientation-averaged intensity and the imaginary part is zero. No phase information is retained |
 | **\|Φ\|^2** | diffracted intensity $\lvert\Phi\rvert^2$ of that reflection |
-| **Σ\|Φ\|^2** | cumulative sum of $\lvert\Phi\rvert^2$ (total over reflections; useful as an intensity-conservation check) |
+| **Σ\|Φ\|^2** | sum of $\lvert\Phi\rvert^2$ through the current row. The final sum provides an approximate check of intensity conservation when absorption is negligible and the beams are nearly parallel |
 
 ### Potential units and other controls
 
-- **Unit of potential** : Switches the displayed potential between **Vg [eV]** (electrostatic potential, eV) and **Ug [nm⁻²]** (the scaled quantity $U_g = (2 m_0/h^2)\, V_g$ that enters the Bloch-wave equations). The column headers change accordingly between *Vg / V'g* and *Ug / U'g*. Shown for electrons only. <!-- 261106Cl 作者の決定 C5 -->
+- **Unit of potential** : Switches the displayed potential between **Vg [eV]** (electron potential energy, eV) and **Ug [nm⁻²]** (the scaled quantity $U_g = (2 m_0/h^2)\, V_g$ that enters the Bloch-wave equations). The column headers change accordingly between *Vg / V'g* and *Ug / U'g*. Shown for electrons only. <!-- 261106Cl 作者の決定 C5 -->
 - Above the table, the accelerating voltage, wavelength ($\lambda = 1/k_\text{vac}$), relativistic mass ratio $m/m_0$, speed ratio $v/c$, lattice volume, sample thickness, and (in CBED mode) the convergence semi-angle α are shown. The thickness appears only for a **Dynamical** calculation (in CBED mode, the thickness of the CBED window) and the semi-angle only in CBED mode; otherwise they read "-".
 - **Note 1:** the unit of length is **nm**, not Å. **Note 2:** the unit of wavenumber is **1/nm**, not 2π/nm.
 - **Effective digit** : number of significant digits shown in the table (1–16, default 4). **Auto resize row width** : auto-fit column widths. **Copy to clipboard** : exports the table as text that can be pasted into a spreadsheet. **Save as CSV** : writes the same table (the visible columns) to a CSV file; the decimal separator is always a period, so the file stays valid in comma-decimal locales. **Copy to clipboard** and **Save as CSV** work even when the table has a single row. Both start with `# key: value` lines giving the conditions (source, accelerating voltage or energy, wavelength, thickness, convergence semi-angle in CBED, crystal, Euler angles, calculation mode), and the column headers carry units, e.g. `d (nm)`, `Sg (nm⁻¹)`, `Qg (nm⁻²)`. <!-- 261106Cl 作者の決定 C22 -->
@@ -333,7 +333,7 @@ See also [Detector coordinate system](../appendix/a1-coordinate-system/2-diffrac
 ![Dynamic compression](../../assets/cap-en-auto/FormDiffractionSimulatorDynamicCompression.png)
 
 <!-- 261105Cl コードから起こした修正。別担当がコードと再照合済み (誤りは訂正) (根拠: FormDiffractionSimulatorDynamicCompression.cs:FormDiffractionSimulatorDynamicCompression_DragDrop, buttonPaste_Click, graphControl1_LinePositionChanged) -->
-A window for simulating diffraction from a shock-compressed (dynamic-compression) sample. Drop a tab-separated `.txt` file with three columns (depth in µm, time in ns, pressure in MBar) to load pressure profiles for each time; the horizontal axis of the graph is the depth (µm); the **Time** slider (ns) selects the profile shown in the graph. The two vertical lines in the graph (**Front** / **Back**) can be dragged to set the compression front and back. The window also holds the compression model (**2018 / 2019 model**), shock velocities (**Us**, **Ur**, km/s), **EOS** (K0, K'0), **Shocked plane** / **Slip plane**, rotation distributions of the compressed and released areas, the mass absorption coefficient, the Ω stepping and **Save patterns** (`#.tif`), and runs with **Simulate**. A rotation width σ of 0 (or a division number of 0 for the rotation angle) is treated as a single orientation. Whether the run succeeds or fails, the crystal and its orientation are restored afterwards. <!-- 261105Cl 監査: FormDiffractionSimulatorDynamicCompression.cs execute / buttonSimulate_Click (fb26838, 4a21154, 8461e90) -->
+A window for simulating diffraction from a shock-compressed (dynamic-compression) sample. Drop a tab-separated `.txt` file with three columns (depth in µm, time in ns, pressure in MBar) to load pressure profiles for each time; the horizontal axis of the graph is the depth (µm); the **Time** slider (ns) selects the profile shown in the graph. The two vertical lines in the graph (**Front** / **Back**) can be dragged to set the compression front and back. The window also holds the compression model (**2018 / 2019 model**), shock-wave speed **Us** and release-wave speed **Ur** (km/s), **EOS** (K0, K'0), **Shocked plane** / **Slip plane**, rotation distributions of the compressed and released areas, the mass absorption coefficient, the Ω stepping and **Save patterns** (`#.tif`), and runs with **Simulate**. A rotation width σ of 0 (or a division number of 0 for the rotation angle) is treated as a single orientation. Whether the run succeeds or fails, the crystal and its orientation are restored afterwards. <!-- 261105Cl 監査: FormDiffractionSimulatorDynamicCompression.cs execute / buttonSimulate_Click (fb26838, 4a21154, 8461e90) -->
 
 ---
 

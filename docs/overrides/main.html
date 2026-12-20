@@ -6,6 +6,48 @@
 {% extends "base.html" %}
 
 {% block content %}
+  {# 261220Cl 追加: まだ公開していない機能を説明しているページの案内。出すページは mkdocs.yml の extra.unreleased.pages に並べる (公開したら空の一覧 [] に戻す)。 #}
+  {% set unreleased = namespace(show=false) %}
+  {% for p in (config.extra.unreleased.pages if config.extra.unreleased else []) %}{% if page and page.file.src_uri.endswith(p) %}{% set unreleased.show = true %}{% endif %}{% endfor %}
+  {% if unreleased.show %}
+    {% set v = config.extra.unreleased.current %}
+    <div class="admonition info" markdown="0">
+      {% if i18n_page_locale == "ja" %}
+      <p class="admonition-title">次のバージョンの機能を含みます</p>
+      <p>このページには、近日公開する次のバージョンの機能の説明が含まれます。現在公開中の v.{{ v }} では、まだ使えないものがあります。</p>
+      {% elif i18n_page_locale == "de" %}
+      <p class="admonition-title">Enthält Funktionen der nächsten Version</p>
+      <p>Diese Seite beschreibt auch Funktionen der nächsten Version, die in Kürze erscheint. Einige davon sind in der aktuellen Version v.{{ v }} noch nicht verfügbar.</p>
+      {% elif i18n_page_locale == "fr" %}
+      <p class="admonition-title">Contient des fonctions de la prochaine version</p>
+      <p>Cette page décrit aussi des fonctions de la prochaine version, qui paraîtra prochainement. Certaines ne sont pas encore disponibles dans la version actuelle v.{{ v }}.</p>
+      {% elif i18n_page_locale == "es" %}
+      <p class="admonition-title">Incluye funciones de la próxima versión</p>
+      <p>Esta página describe también funciones de la próxima versión, que se publicará en breve. Algunas aún no están disponibles en la versión actual v.{{ v }}.</p>
+      {% elif i18n_page_locale == "pt" %}
+      <p class="admonition-title">Inclui recursos da próxima versão</p>
+      <p>Esta página também descreve recursos da próxima versão, que será lançada em breve. Alguns ainda não estão disponíveis na versão atual v.{{ v }}.</p>
+      {% elif i18n_page_locale == "it" %}
+      <p class="admonition-title">Contiene funzioni della prossima versione</p>
+      <p>Questa pagina descrive anche funzioni della prossima versione, che uscirà a breve. Alcune non sono ancora disponibili nella versione attuale v.{{ v }}.</p>
+      {% elif i18n_page_locale == "ru" %}
+      <p class="admonition-title">Описаны функции следующей версии</p>
+      <p>На этой странице описаны и функции следующей версии, которая скоро выйдет. Некоторые из них ещё недоступны в текущей версии v.{{ v }}.</p>
+      {% elif i18n_page_locale == "zh-Hans" %}
+      <p class="admonition-title">包含下一版本的功能</p>
+      <p>本页也介绍了即将发布的下一版本的功能。其中一些在当前公开的 v.{{ v }} 中尚不可用。</p>
+      {% elif i18n_page_locale == "zh-Hant" %}
+      <p class="admonition-title">包含下一版本的功能</p>
+      <p>本頁也介紹了即將發布的下一版本的功能。其中一些在目前公開的 v.{{ v }} 中尚無法使用。</p>
+      {% elif i18n_page_locale == "ko" %}
+      <p class="admonition-title">다음 버전의 기능을 포함합니다</p>
+      <p>이 페이지에는 곧 공개될 다음 버전의 기능에 대한 설명이 포함되어 있습니다. 현재 공개된 v.{{ v }}에서는 아직 사용할 수 없는 기능이 있습니다.</p>
+      {% else %}
+      <p class="admonition-title">Includes features of the next version</p>
+      <p>This page also describes features of the next version, which will be released soon. Some of them are not available in the current release, v.{{ v }}.</p>
+      {% endif %}
+    </div>
+  {% endif %}
   {% if i18n_page_locale and i18n_file_locale and i18n_page_locale != i18n_file_locale %}
     <div class="admonition warning" markdown="0">
       {% if i18n_page_locale == "ja" %}

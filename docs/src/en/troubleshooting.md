@@ -70,7 +70,7 @@ While OpenGL is disabled, the **Structure Viewer** and **Rotation Geometry** but
 
 These requirements apply to .NET 11 builds from this source tree. For published releases, follow the runtime requirement stated for that release.
 
-**Cause**: The required .NET Desktop Runtime is not installed. Current versions require **.NET Desktop Runtime 11.0** (older builds: v4.895–v4.91x required 9.0; see issue [#43](https://github.com/seto77/ReciPro/issues/43)).
+**Cause**: The required .NET Desktop Runtime is not installed. The current standard MSI builds require **.NET Desktop Runtime 11.0** (older builds: v4.895–v4.91x required 9.0; see issue [#43](https://github.com/seto77/ReciPro/issues/43)).
 
 **Solution**: Download and install from <https://dotnet.microsoft.com/download/dotnet/11.0> (choose the **Desktop Runtime**, x64 for most PCs).
 
@@ -92,7 +92,7 @@ These requirements apply to .NET 11 builds from this source tree. For published 
 
 ### Symptom: Buttons or panels are cut off / hidden, or the layout looks broken
 
-For example, the **Peak Identification** button in Spot ID v2 is hidden, or the About page and other forms are misaligned, on recent versions. (Issues [#56](https://github.com/seto77/ReciPro/issues/56), [#59](https://github.com/seto77/ReciPro/issues/59))
+For example, the **Identify spots** button in Spot ID v2 is hidden, or the About page and other forms are misaligned, on recent versions. (Issues [#56](https://github.com/seto77/ReciPro/issues/56), [#59](https://github.com/seto77/ReciPro/issues/59))
 
 **Cause**: A DPI-scaling / UI-font regression introduced in some recent builds.
 
@@ -112,8 +112,8 @@ For example, the **Peak Identification** button in Spot ID v2 is hidden, or the 
 
 **Solution**:
 
-- Reduce **Diffracted waves** (start small and use the number beyond which the image or intensities no longer change; STEM may need more than 1000 waves)
-- Reduce image resolution for STEM simulations
+- For **Shared matrix** STEM, consider lowering the **Elastic scattering limit** or **HOLZ layers** after checking the required detector range, and verify the effect on the image. For **Per direction** STEM or HRTEM, reduce **Diffracted waves** (start small and use the number beyond which the image or intensities no longer change; STEM may need more than 1000 waves)
+- Reduce the image pixel counts under **Size (W×H)** for STEM simulations
 - Close other memory-intensive applications
 
 ### Symptom: HAADF-STEM image is black
@@ -196,7 +196,7 @@ If the fonts are not installed, ReciPro keeps its default font names, so nothing
 Yes — there are two routes:
 
 - **Native ARM64 package (experimental, recommended)**: from v4.938, an experimental native ARM64 portable package (`ReciPro-v.X_arm64.zip`; named `ReciPro-v.X-arm64.zip` up to v.4.939) is published on the [releases page](https://github.com/seto77/ReciPro/releases/latest). It is self-contained, so no .NET Runtime installation is required — extract the ZIP to a user-writable folder and run `ReciPro.exe`. If Windows blocks the downloaded ZIP (Mark of the Web), right-click the ZIP → **Properties** → check **Unblock** → **OK** *before* extracting (or run `Unblock-File .\ReciPro-*arm64.zip` in PowerShell). Details are in the bundled `README-PORTABLE.txt`.
-- **x64 package under emulation**: the regular MSI installer and the win-x64 portable ZIP also run on ARM64 Windows through the built-in x64 emulation, with the .NET Desktop Runtime (x64) installed (confirmed from around v4.913 with .NET 10). Heavy computations run slower than the native build. (Issue [#47](https://github.com/seto77/ReciPro/issues/47))
+- **x64 package under emulation**: the regular MSI installer and the win-x64 portable ZIP also run on ARM64 Windows through the built-in x64 emulation. The regular MSI requires the x64 .NET Desktop Runtime. The win-x64 portable ZIP includes it (confirmed from around v4.913 with .NET 10). Heavy computations run slower than the native build. (Issue [#47](https://github.com/seto77/ReciPro/issues/47))
 
 Notes on the native ARM64 package:
 

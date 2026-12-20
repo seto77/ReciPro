@@ -25,11 +25,11 @@
 | Understand space-group symbols and group–subgroup relations | [2. Symmetry information](2-symmetry-information.md) | [Appendix A4. Symmetry and Space Groups](appendix/a4-symmetry-space-groups/index.md), [Space-group symbols and diagrams](appendix/a4-symmetry-space-groups/symbols-and-diagrams.md), [Group–subgroup relations](appendix/a4-symmetry-space-groups/group-subgroup-relations.md) |
 
 ## Features
-* **Full GUI** : All operations are performed through a graphical interface. Most file I/O supports drag & drop.
+* **Full GUI** : Use the menus and controls to operate ReciPro. You can also load crystal files by drag and drop, run macros and control ReciPro from external programs.
 * **Crystal list** : Handle multiple crystals at once; no need to open separate windows for each crystal.
 * **Space group database** : Built-in database covering 230 space groups from International Tables Volume A, plus 530 Hall symbols, with symmetry elements, Wyckoff positions, and extinction rules. Symmetry elements and general positions can be drawn as *International Tables* Vol. A-style schematic diagrams (see [2. Symmetry information](2-symmetry-information.md)).
 * **Atomic information** : Scattering factors (X-ray, electron, neutron), characteristic X-ray energies, isotope ratios, etc. for elements H (1) - Cf (98).
-* **Flexible crystal rotation** : Set orientation by zone-axis/crystal-plane indices or by mouse drag. Miller–Bravais (4-index *hkil*) notation is supported for trigonal/hexagonal systems. Rotation state is synchronised across all simulation windows.
+* **Flexible crystal rotation** : Set orientation by zone-axis/crystal-plane indices or by mouse drag. Miller–Bravais (4-index *hkil*) notation is supported for hexagonal crystals and trigonal crystals in hexagonal axes. Rotation state is synchronised across all simulation windows.
 * **Diffraction simulation** : Kinematical and dynamical (Bloch wave) electron diffraction, X-ray diffraction (including precession and back-Laue cameras), precession electron diffraction (PED), and convergent-beam electron diffraction (CBED). A TEM-holder simulation links the diffraction pattern to holder tilt angles.
 * **HRTEM / STEM simulation** : High-resolution TEM image simulation with partial-coherence models; STEM with thermal diffuse scattering.
 * **EBSD simulation** : Dynamical (Bloch wave) EBSD patterns projected from a full-sphere master pattern, weighted by Monte-Carlo distributions of the backscattered electrons; master patterns can be saved and reloaded. Experimental patterns can be indexed by Radon or dictionary search, with automatic calibration of the detector geometry (see [12. EBSD simulation](12-ebsd-simulation.md)).

@@ -6,7 +6,7 @@
 
 ## 結晶中の波動方程式
 
-結晶の周期的な静電ポテンシャル中を進む高速電子は、（高エネルギー・定常の）シュレーディンガー方程式に従い、次のように書けます。
+結晶の周期的な静電ポテンシャル中を進む高速電子の波動関数は、次の定常シュレーディンガー方程式を満たします。
 
 $$\nabla^2 \Psi(\mathbf{r}) + 4\pi^2\left\{\, k_{vac}^2 + \sum_{\mathbf g} U_{\mathbf g}\, e^{2\pi i\,\mathbf g\cdot\mathbf r} \right\}\Psi(\mathbf{r}) = 0$$
 
@@ -29,7 +29,7 @@ $$\Psi(\mathbf{r}) = b\!\left(\mathbf{k}^{(j)}, \mathbf{r}\right) = u(\mathbf{r}
 
 ## Bethe の動力学方程式
 
-Bloch 波展開を波動方程式に代入すると、各反射 $\mathbf g$ について 1 本ずつの連立方程式、すなわち **Bethe の動力学方程式** が得られます。
+Bloch 波展開を波動方程式に代入すると、各反射 $\mathbf g$ について1本の方程式が得られます。これらを連立したものが **Bethe の動力学方程式** です。
 
 $$\left[\,k^2 - \left(\mathbf{k}^{(j)} + \mathbf{g}\right)^2 + i\,U'_{g,g}\right]C_{\mathbf g}^{(j)} + \sum_{h \neq g}\left(U^C_{g-h} + i\,U'_{g,h}\right)C_{\mathbf h}^{(j)} = 0$$
 
@@ -40,21 +40,21 @@ $$\left[\,k^2 - \left(\mathbf{k}^{(j)} + \mathbf{g}\right)^2 + i\,U'_{g,g}\right
 
 ## 幾何学的な定義（エワルド球）
 
-上式に現れるベクトル・スカラーは、エワルド球上で次のように定義されます。
+上式に現れるベクトルとスカラーの幾何学的な関係を、エワルド球を使って説明します。
 
 ![Bloch波法の計算で用いるベクトルとスカラーの定義](../../../assets/references/Bloch.png){width=500px}
 
 - $\hat{\mathbf n}$ : 結晶表面の法線方向の単位ベクトル。
 - $\mathbf k$ : 入射波数ベクトル（先端はエワルド球上）。$\mathbf k_{vac}$ は真空中の波数ベクトル。
 - $\mathbf g$ : 逆格子ベクトル。$\mathbf k + \mathbf g$ は逆格子点を指す。
-- $\mathbf k^{(j)}$ : $j$ 番目の Bloch 波数ベクトル。すべての Bloch 波数ベクトルは接線成分が共通（表面での連続性）で、法線 $\hat{\mathbf n}$ 方向にのみ異なります：$\mathbf k^{(j)} = \mathbf k + \gamma^{(j)}\hat{\mathbf n}$。
-- $\gamma^{(j)}$ : $j$ 番目の固有値（$\mathbf k^{(j)}$ の $\hat{\mathbf n}$ 成分を $\mathbf k$ から測ったもの）。
+- $\mathbf k^{(j)}$ : $j$ 番目の Bloch 波数ベクトル。結晶表面での境界条件により、すべての Bloch 波数ベクトルは表面に平行な成分が共通で、法線 $\hat{\mathbf n}$ 方向にのみ異なります：$\mathbf k^{(j)} = \mathbf k + \gamma^{(j)}\hat{\mathbf n}$。
+- $\gamma^{(j)}$ : $j$ 番目の固有値（$\mathbf k^{(j)}$ と $\mathbf k$ の差のうち、表面法線 $\hat{\mathbf n}$ に平行な成分）。
 
 幾何学的関係から、
 
 $$P_g = 2\,\hat{\mathbf n}\cdot(\mathbf k + \mathbf g), \qquad Q_g = |\mathbf k|^2 - |\mathbf k + \mathbf g|^2 = -\,\mathbf g\cdot(2\mathbf k + \mathbf g)$$
 
-であり、**励起誤差** $S_g$（逆格子点とエワルド球面との幾何学的距離）と、反射を順位付けする **評価関数** $R$($R$ が小さい = $\mathbf g$ が短くエワルド球にも近い反射から順に採用)は
+であり、**励起誤差** $S_g$（逆格子点からエワルド球面まで、結晶表面の法線方向に測った符号付き距離）と、反射を順位付けする **評価関数** $R$($R$ が小さい = $\mathbf g$ が短くエワルド球にも近い反射から順に採用)は
 
 $$S_g = \frac{\sqrt{P_g^{\,2} + 4Q_g}\; -\; P_g}{2}, \qquad R = |\mathbf g|\,Q_g^{\,2}$$
 
@@ -105,7 +105,7 @@ C^{(1)}_h & C^{(2)}_h & C^{(3)}_h & \cdots \\
 \end{aligned}
 $$
 
-$\mathbf{A}$ を対角化すれば、**すべての** Bloch 波数ベクトルと振幅が一度に求まります。回折波の振幅、ひいては強度は、入射面・出射面での境界条件と試料厚さから定まります。これらの手順、光学（複素）ポテンシャル、Debye–Waller 因子、透過係数 $T_{\mathbf g}$ については [動力学計算（共通コア）](calculation.md) を参照してください。
+$\mathbf{A}$ を対角化すれば、計算に含めた **すべての** Bloch 波の波数ベクトルと各反射の振幅係数が一度に求まります。回折波の振幅、ひいては強度は、入射面・出射面での境界条件と試料厚さから定まります。これらの手順、光学（複素）ポテンシャル、Debye–Waller 因子、透過係数 $T_{\mathbf g}$ については [動力学計算（共通コア）](calculation.md) を参照してください。
 
 > **注:** 回折シミュレータの **スポットの詳細情報** の表に表示される $V_{\mathbf g}$ は、相対論補正項を掛ける前の数値です。
 

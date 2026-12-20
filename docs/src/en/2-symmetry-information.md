@@ -36,7 +36,7 @@ The top-left panel lists, for the current space group:
 
 Enter two crystal planes \((h_1, k_1, l_1)\), \((h_2, k_2, l_2)\) or two direction indices \([u_1, v_1, w_1]\), \([u_2, v_2, w_2]\) to obtain:
 
-- the d-spacing of each plane / the length of each axis,
+- the d-spacing of each plane / the length of the lattice vector specified by each set of direction indices,
 - the angle between the two planes (or two axes),
 - the angle between the normal of plane 1 and axis 1, and between the normal of plane 2 and axis 2 (90° when the axis lies in the plane), <!-- 261105Cl コードから起こした修正。別担当がコードと再照合済み (誤りは訂正) (根拠: FormSymmetryInformation.cs:numericBox_ValueChanged) -->
 - **The axis parallel to both planes** (the zone axis [*uvw*] of the two planes) and **The plane containing both axes** (the plane (*hkl*) that contains the two axes). The signs follow [*uvw*] = (*h*₁*k*₁*l*₁) × (*h*₂*k*₂*l*₂) and (*hkl*) = [*u*₁*v*₁*w*₁] × [*u*₂*v*₂*w*₂]. <!-- 261106Cl 作者の決定 B16 --> <!-- 261105Cl 監査: 画面のラベル (FormSymmetryInformation.cs label40/label42) と面・軸の角度のツールチップ (numericBoxAnglePlaneAxis1/2.ToolTip) に合わせた。以前の「normal to」は逆 -->

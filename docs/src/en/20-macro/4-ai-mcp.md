@@ -1,178 +1,395 @@
 ---
-title: Calculations from AI assistants (MCP)
+title: Using ReciPro with AI assistants (MCP)
 ---
 
-<!-- 261211Cl 追加: MCP サーバー (ReciPro.exe --mcp) の説明 (設計 ReciPro_AI連携_MCP設計_261211 §9)。実装した道具だけを載せる -->
+<!-- 261211Cl 追加: MCP サーバー (ReciPro.exe --mcp) の説明 (設計 ReciPro_AI連携_MCP設計_261211 §9)。実装したツールだけを載せる -->
+<!-- 261220Cl 全面改稿: 日本語版 (作者の指示と codex2 の査読 a35) と同じ構成に。アプリからの登録を主にし、手動の登録とツールの一覧は後ろへ -->
 
-# Calculations from AI assistants (MCP) — Preview
+# Using ReciPro with AI assistants (MCP) — Preview
 
-`ReciPro.exe --mcp` starts ReciPro as an **MCP server** (Model Context Protocol, the open standard by which AI assistants call outside tools). Once it is registered, an assistant such as **Claude Code**, **Claude Desktop** or **Codex** can run ReciPro's calculations for you and show the results in the chat.
+Register ReciPro with an **AI assistant** such as Claude or ChatGPT, and you can search for crystals and compute diffraction patterns and electron microscope images simply by asking in the chat. There are no commands or macros to learn. For example, you can ask:
 
-- The ReciPro window does not need to be open. The assistant starts its own ReciPro process (no window) and ends it when the session ends.
-- This is a **preview**. It covers crystal structures and their geometry, indexing of spot patterns, double-tilt holder angles, powder diffraction, and **SAED, CBED, STEM (BF, ABF, ADF) and HRTEM** calculations (Bloch-wave method), for the crystals of the bundled **AMCSD database** (about 22,000 records) and for **your own CIF files**. The tools are listed in the table below.
+> Use ReciPro to compute the dynamical SAED pattern of quartz along [0001] at 200 kV for thicknesses from 10 to 200 nm in steps of 10 nm. Show me the pattern at 200 nm and how the intensities change with thickness.
 
----
+![SAED pattern of quartz along [0001], thickness 200 nm](../../assets/mcp/quartz-0001-pattern.png){ width="420" }
+![Diffracted intensities of quartz against thickness](../../assets/mcp/quartz-0001-thickness-curves.png){ width="420" }
 
-## Example
+First, [register](#register) ReciPro with the AI assistant that you want to use. After that, the AI assistant starts ReciPro in the background, so you do not need to keep ReciPro open. The crystal and the orientation in a ReciPro window that is already open are not carried over: name the crystal and the conditions in the chat.
 
-Ask the assistant in plain words, for example:
+!!! warning "If you work with unpublished data"
+    The calculations run on your PC, but what you write in the chat and what ReciPro returns to the AI assistant are usually sent to the cloud. By default, ReciPro does not return atom coordinates, figures or intensities from your own CIF files to the AI assistant. The assistant can still receive them if it reads your files directly, or through the output of a macro that you have allowed. See [Using your own crystals](#own-crystals).
 
-> Show the dynamical SAED pattern of quartz along [0001] at 200 kV, and how the intensities change with thickness from 10 to 200 nm.
-
-The assistant finds the crystal, starts the calculation, waits for it and shows two figures and a summary. The whole calculation takes about one second.
-
-![SAED pattern of quartz along [0001]](../../assets/mcp/quartz-0001-pattern.png){ width="420" }
-![Intensities against thickness](../../assets/mcp/quartz-0001-thickness-curves.png){ width="420" }
-
-- Reflections whose intensities agree at every thickness (equivalent by symmetry) are drawn as one curve; the label shows how many share it (e.g. ×6).
-- The intensity is |ψg|² at the exit surface for an incident wave of unit amplitude. It is not normalized per thickness.
-- The assistant also passes on **notes**: which record and conditions were used and which defaults were filled in. For quartz, for example, the right-handed form is used unless you ask for left-handed quartz.
+!!! note "What is MCP?"
+    The Model Context Protocol (MCP) is an open standard that lets AI assistants use the functions of other software. MCP support in ReciPro is a preview; functions and operation may change.
 
 ---
 
-## Registering ReciPro with an assistant
+## Supported AI assistants
 
-### Register from the window
+You can use the following apps when they are installed on the same Windows PC as ReciPro.
 
-Close the assistant. In ReciPro, open **Options → AI integration (MCP)…** (or run `ReciPro.exe --mcp-setup`). Select **Register**, check the paths, then select **Apply**. Restart the assistant. Use **Update** if you move ReciPro, or **Remove** to unregister it if it has no additional settings.
+| Name in ReciPro | Apps |
+|------|----------|
+| **Claude Desktop/Code** | Claude Desktop and Claude Code (terminal and VS Code extension). If both are found, they are registered together. |
+| **ChatGPT/Codex** | The ChatGPT desktop app and Codex (terminal and IDE extension). In the ChatGPT desktop app, select **Codex** and choose **This computer** under **Work in**. An ordinary chat may not be able to call ReciPro. |
+| **Google Antigravity** | The Antigravity app, IDE and terminal version. |
 
-### Manual setup
+AI assistants in a web browser or on a smartphone cannot use ReciPro in this way. Other AI assistants that can start an MCP server on your PC can be [registered by hand](#manual).
 
-You register the path of `ReciPro.exe` with the argument `--mcp` once. With the installer (MSI) the path is
+---
+
+## Registering from ReciPro {#register}
+
+1. In ReciPro, open **Options → AI integration (MCP)…**.
+2. Press **Register** for the AI assistant that you want to use. The settings file to be changed and the changes are shown.
+3. Quit the AI assistant, then press **Apply**. ReciPro backs up existing settings files in the same folder. To register more than one row, repeat **Register** and **Apply** for each row.
+4. Start the AI assistant again.
+
+![The AI integration window](../../assets/mcp/setup-en.png){ width="530" }
+
+### Checking the registration
+
+Ask the AI assistant the following. If it asks whether it may use a tool, check that the tool belongs to ReciPro and allow it.
+
+> Using ReciPro, tell me the d-spacing of (101) of quartz, and the AMCSD number of the crystal you used.
+
+For the standard quartz crystal, the expected d-spacing is about 3.34 Å and the AMCSD number is 0006362. If your chat shows tool calls, check that ReciPro’s `resolve_crystal` and `crystal_geometry` ran successfully. The AI assistant may know both values without calling ReciPro.
+
+??? info "Updating, removing, and what the window shows"
+
+    - **After updating ReciPro**: if `ReciPro.exe` is still in the same place, there is no need to register again. If you moved the folder of the portable version (ZIP) or extracted a new version into another folder, open this window from the ReciPro that you want to use and press **Update**. Quit the AI assistant, press **Apply**, and restart the assistant.
+    - **To remove the registration**: press **Remove**, quit the AI assistant, then press **Apply**. Your results, imported crystals and macro permissions are kept.
+    - **Settings not found**: start the AI assistant once, then open this window again.
+    - **Partly registered**: ReciPro is registered with only one of Claude Desktop and Claude Code. The **Changes** box shows the state of each.
+    - **Name already in use**: the settings of the AI assistant contain a different registration named `recipro`. Check the existing entry. ReciPro leaves it unchanged.
+    - **Multiple settings files**: ReciPro found several Claude Desktop settings files. Open the one Claude Desktop actually uses and [register ReciPro manually](#manual).
+    - **Cannot edit safely**: check the location, format and permissions of the settings file. ReciPro leaves the settings unchanged in this state.
+
+---
+
+## What you can do and how to ask
+
+| What you want | Example |
+|------|----------|
+| Find a crystal | Find a forsterite structure measured at room temperature and pressure. Does it have displacement parameters? |
+| | How many AMCSD records contain CO₃ groups? |
+| d-spacings, angles, structure factors | What are the d-spacings of (111) and (220) of silicon, and the angle between the plane normals? |
+| | Compare the electron structure factors of the 111, 220 and 222 reflections of silicon. |
+| Index a measured diffraction pattern | An electron diffraction pattern of silicon has spots with d-spacings of 3.14 Å and 1.92 Å, 90° apart as seen from the direct beam. What are the possible zone axes and indices? |
+| Tilt the specimen holder | Take the silicon [001] SAED pattern from before as the current orientation. Tilt X and Tilt Y are both 0° now. What settings of the double-tilt holder would bring [103] onto the beam axis? |
+| Powder diffraction peaks | List the X-ray powder diffraction peaks of quartz (Cu Kα1) for 2θ from 20 to 60°. |
+| Draw a stereonet | Draw a stereonet centered on [001] of silicon with the {111} and {110} poles. |
+| Draw a Kikuchi map | Draw a Kikuchi map around [110] of silicon at 200 kV, and mark the nearby zone axes. |
+| Electron diffraction patterns (SAED, CBED) | Compute the CBED pattern of silicon [110] at 200 kV, with a convergence semi-angle of 3 mrad and a thickness of 100 nm. |
+| STEM images | Compute HAADF and BF images of silicon [110] at 200 kV, with a convergence semi-angle of 25 mrad, for thicknesses from 10 to 40 nm in steps of 10 nm. |
+| HRTEM images | Show HRTEM images of silicon [110], 20 nm thick, at 200 kV for defocus values from −80 to −40 nm in steps of 10 nm. |
+| EBSD patterns | Compute the EBSD pattern of silicon at 20 kV and a specimen tilt of 70° toward the detector, with (001) as the surface and [100] pointing down the slope. |
+| Penetration of electrons in an SEM | How deep do electrons go when a 15 kV beam hits the surface of quartz at normal incidence? |
+| Continue in the ReciPro windows | Open ReciPro’s STEM simulator with the settings used for that STEM image. |
+
+You can also use [your own CIF files](#own-crystals) and [your own macros](#own-macros).
+
+### Calculation settings
+
+- It is safest to state the important conditions (accelerating voltage, thickness, convergence semi-angle and so on) from the start. For conditions that you do not state, ReciPro uses its default values or the AI assistant chooses them.
+- ReciPro returns a summary of the calculation settings and **notes** about defaults and limitations. You can also check the crystal record when the assistant looks up the crystal. If these details are missing from the chat, ask “Show me the settings, crystal record and notes for this calculation.”
+- You can use the standard crystals (quartz and silicon), about 22,000 records of the bundled crystal structure database **AMCSD**, and your own CIF files. If you need a particular structure, give its AMCSD number, space group, temperature or pressure.
+
+??? info "How a record is chosen, and displacement parameters"
+
+    - For records of the same phase, ReciPro considers whether the structure was measured or modeled, how closely the temperature and pressure match the requested values, and whether displacement parameters are available. It uses ambient conditions by default and treats missing values as 298 K and 0 GPa for ranking. It returns up to five candidates by default. A standard crystal requested by name takes precedence.
+    - “Quartz” is right-handed quartz (AMCSD 0006362). For the left-handed form, ask for “left-handed quartz”. The standard “silicon” crystal combines the structure from AMCSD 0012843 with the isotropic displacement parameter B = 0.4691 Å² at 293 K from Flensburg and Stewart (1999). Requesting AMCSD 0012843 directly does not add this B value.
+    - Displacement parameters are used for the damping of the diffracted intensities by thermal vibration and for thermal diffuse scattering. ReciPro uses B = 0 for sites with missing values (0.5 Å² for EBSD) and reports this in a note. If no occupied site has a positive displacement parameter, STEM images cannot be calculated for detectors whose inner semi-angle is at or above the convergence semi-angle, such as HAADF. For smaller inner angles, ReciPro computes a static-lattice image without thermal diffuse scattering.
+
+### Long calculations
+
+STEM, CBED and EBSD can take several minutes or more, depending on the conditions. The `job_id` you receive initially identifies the submitted calculation. If the result does not appear, ask “Wait for this calculation to finish and show me the results and notes.” You can use the ID to retrieve the results later. The calculation continues even if you close the chat, so you can later ask “List the calculations that ReciPro ran today” or “Cancel that calculation”. Restarting the PC interrupts unfinished calculations.
+
+### Quantitative use {#quantitative}
+
+- The gray levels and spot sizes of the figures are adjusted to make them easy to see. To compare intensities, use the numbers (CSV files and NumPy arrays) saved in the [results folder](#files).
+- Vary one setting at a time and check that changes in the intensities of interest are small enough for your purpose. For STEM, keep the method fixed and reduce the angular step. Then vary the elastic scattering limit and the number of HOLZ layers for Shared matrix, or the number of diffracted waves for Per direction ([accuracy and limits of STEM](../9-hrtem-stem-simulator/2-stem-simulation.md#method-accuracy)).
+- Check that the crystal structure and the displacement parameters suit your specimen.
+
+??? info "Definition of the intensities"
+
+    | Calculation | Intensity |
+    |------|------|
+    | SAED (dynamical) | Intensity \|ψ~g~\|² of each diffracted wave at the exit surface, for an incident wave of amplitude 1. It is not normalized for each thickness. |
+    | SAED (kinematical) | Square of the absolute value of the electron structure factor, \|F~g~\|², and the intensity relative to the strongest reflection in the full calculation range, even if you request a subset of reflections. The table lists the excitation error. Neither excitation error nor thickness is used to weight the intensities. |
+    | CBED | Diffracted intensity for each incident direction, for an incident wave of amplitude 1. Where disks overlap, the figure shows the sum of the intensities (interference is not calculated). |
+    | STEM | Estimated fraction of incident electrons reaching the detector, including elastic and thermal diffuse scattering. If the Shared matrix elastic scattering limit is below the detector’s inner angle, the image contains only modeled thermal diffuse scattering. The actual detector signal may also contain elastic scattering. |
+    | HRTEM | Intensity relative to the incident intensity without a specimen and objective aperture. |
+    | EBSD | Arbitrary units. |
+
+---
+
+## Using your own crystals (CIF) {#own-crystals}
+
+Give the full path of a CIF file on your PC (in File Explorer, right-click the file and choose **Copy as path**). For unpublished data, avoid attaching the CIF file to the chat. Ask the assistant to use ReciPro’s `import_input` tool and leave the file contents unread by the assistant itself.
+
+> Use ReciPro to read C:\Users\me\Desktop\sample.cif and compute the SAED pattern along [110] at 200 kV for a thickness of 50 nm.
+
+With the default setting, the AI assistant receives the chemical formula, space group, cell parameters and the like, but **not the atom coordinates, figures or intensities**. To see the saved figures, ask “Where is the results folder?” and open the folder yourself. For SAED, CBED, STEM and HRTEM, you can also ask “Open it in ReciPro” to transfer some or all of the settings to the simulator and repeat the calculation.
+
+ReciPro keeps a copy of the structure on your PC, so you can use it in your next chat as well. You can ask “List the imported crystals” or “Delete the copy of this crystal”. Deleting the copy leaves the original CIF file and the results folders in place. These folders may contain the original file path and a `show_*.cif` file created to open the calculation in ReciPro. The crystal ID becomes invalid. To use `show_result` for an earlier calculation with that crystal, import the same data block from the same CIF file again.
+
+??? info "CIF files that can be read"
+
+    - Files on a network and files larger than 8 MiB cannot be read.
+    - If several data blocks contain both cell parameters and atom sites, specify the data block number (`block_index`, 1–1000). Count from the first data block in the file, including blocks without a structure.
+    - The file must contain a recognized space-group symbol or a complete list of symmetry operations. A space-group number alone is insufficient.
+    - ReciPro reports any adjustments to the cell parameters required by the space group and any averaging of anisotropic displacement parameters required by site symmetry.
+    - Ions such as Fe³⁺ are not used: all atoms are calculated with the scattering factors of neutral atoms.
+
+### Changing what the AI assistant receives
+
+If you want the figures to appear in the chat, or want to return less, create a settings file. Normally there is no need to do so.
+
+| Setting | What the AI assistant receives about your own crystals |
+|------|--------------|
+| `by_origin` (default) | Chemical formula, space group, cell parameters, number of atom sites, displacement parameter types and counts of sites with missing values, selected calculation settings, and geometric quantities such as d-spacings, angles and powder peak positions. Electron trajectory calculations also return material properties such as density and mean atomic number, and simulation statistics. Not the atom coordinates, structure factors, figures or intensities. |
+| `strict` | Crystal ID, import times, number of atom sites, presence of displacement parameters, job ID, calculation type, submission time, status, elapsed time, error codes, and notes (for a note that would hint at the structure, only its existence). Tools such as d-spacings, indexing, powder diffraction, stereonet and electron trajectories cannot be used for your own crystals. |
+| `all` | Each tool can return its full response, including atomic coordinates, structure factors, figures, intensities and the original CIF file path where applicable. For NumPy arrays and `manifest.json`, `job_result` provides file paths only. |
+
+!!! warning "`all` also applies to earlier results"
+    The setting applies to all AI assistants and chats that share the same Windows user’s ReciPro MCP settings, including previously imported crystals and earlier results. Results for standard crystals and the bundled AMCSD records remain available even under `strict`. Changing it back does not take back what has already been sent.
+
+??? info "How to create the settings file"
+
+    Create the following file with a text editor such as Notepad. If it already exists, keep the other lines and change only the value of `return_policy`. The example below minimizes disclosure. To allow figures in the chat, replace `"strict"` with `"all"`. To restore the default, use `"by_origin"`. Make sure the filename does not end in `.txt`. The setting takes effect on the next ReciPro tool call.
+
+    ```
+    %LOCALAPPDATA%\ReciPro\Mcp\settings.json
+    ```
+
+    ```json
+    { "return_policy": "strict" }
+    ```
+
+    ReciPro uses `by_origin` if the file is absent or contains only `{}`. If the file cannot be read, if `return_policy` is misspelled, or if its value is not valid, ReciPro uses `strict` to be on the safe side.
+
+The setting decides only what ReciPro returns. An AI assistant that can open files on your PC can also read the CIF file and the results directly. A file path that you write in the chat reaches the AI assistant as it is: check that it does not contain a user name or specimen name that you want to keep private.
+
+---
+
+## Result files {#files}
+
+The results of SAED, CBED, STEM, HRTEM, EBSD and macros are saved on your PC, in a separate subfolder named after each calculation’s `job_id`, under the following location (paste it into the address bar of File Explorer). You can also ask “Where is the results folder?”
 
 ```
-%LOCALAPPDATA%\Crystallography Software\ReciPro\ReciPro.exe
+%LOCALAPPDATA%\ReciPro\Mcp\jobs\
 ```
 
-With the portable ZIP, use the folder where you extracted it. If that folder is in OneDrive (for example on the Desktop), right-click it and choose **Always keep on this device**. Otherwise, the bundled crystal database may be available only online. Your first crystal search may be delayed while the database downloads, or it may fail if you are offline.
+ReciPro does not save stereonets, Kikuchi maps or electron trajectory plots to files. For your own CIF files under `by_origin`, these figures also stay out of the chat. To view them locally, use the corresponding simulator in ReciPro.
 
-### Claude Code
+??? info "Files in the folder"
 
-In PowerShell:
+    | File | Content |
+    |----------|------|
+    | `pattern.png` | SAED, CBED: the diffraction pattern; for several thicknesses, the one at the last thickness |
+    | `thickness_curves.png` | SAED (dynamical): Intensity versus thickness, when there is more than one thickness and at least one diffracted beam other than the transmitted beam. Up to five groups of curves, ranked by their maximum intensity over the series. Reflections that change in nearly the same way share one curve, and the legend shows how many (for example ×6) |
+    | `reflections.csv` | SAED: indices, d-spacing (nm), position in reciprocal space (nm⁻¹) and intensity (dynamical: at each thickness) of the reflections |
+    | `bright_field.png` | CBED: the transmitted disk (000, bright field) at each thickness |
+    | `disks.csv`, `disks.npy` | CBED: table of the mean and maximum intensity of each disk, and the intensities of all pixels of the disks (NumPy array [thickness, disk, row, column]. Use the zero-based `disk_index` in the CSV to select a disk. Pixels outside the disk are `NaN`. Overlapping disks are stored separately.) |
+    | `haadf.png` (`bf.png`, `abf.png`, `laadf.png`; `stem.png` for custom detector angles or when the convergence semi-angle changes the preset’s bright-field or dark-field classification) | STEM: the images at each thickness and defocus (with a common gray scale within this figure) |
+    | `components.png` | STEM: the total, elastic and thermal diffuse (TDS) images at the last thickness and the defocus closest to 0 (the gray scale differs from image to image) |
+    | `haadf.npy` (named after the detector), `series.csv` | STEM: the images as numbers (NumPy array [thickness, defocus, component, row, column]; the components are total, elastic and TDS), and image statistics including the mean, minimum and maximum. `rms_contrast` is the standard deviation of total intensity divided by its mean. `tds_fraction` is the mean TDS intensity divided by the mean total intensity. Both fields are blank when the mean total intensity is zero |
+    | `hrtem.png`, `hrtem.npy`, `images.csv` | HRTEM: Images with an independent gray scale for each panel. When both thickness and defocus vary, rows correspond to thickness and columns to defocus. Otherwise, read from left to right and top to bottom. The NumPy array has dimensions [thickness, defocus, row, column]. The CSV gives the mean, minimum, maximum and contrast, defined as (max − min)/(max + min), or zero if the denominator is nonpositive |
+    | `pattern.png`, `pattern_flattened.png` (for several orientations `pattern_1.png`, `pattern_1_flattened.png`, etc., plus `overview.png` and `overview_flattened.png`. By default, only the overviews are returned for multiple orientations. Ask for individual patterns by orientation number) | EBSD: the calculated pattern, and the pattern with the background corrected |
+    | `patterns.npy`, `zone_axes.csv` | EBSD: the intensities before the background correction (NumPy array [orientation, row, column]), and the positions of the zone axes in each pattern |
+    | `macro.mcr`, `macro_request.json`, `output.txt`, `stderr.txt`, `macro_error.txt`, `work\` | Macro: the macro that was run, its arguments, the output of `print()`, the error messages, and the files that the macro saved |
+    | `show_*.cif`, `show_*.mcr` | The crystal and the macro used to open the result in ReciPro |
+    | `manifest.json` | Record of the calculation: the version of ReciPro, the conditions requested and used, the definitions of quantities such as the intensity, and the hashes of the files |
+    | `error.json` | The error, if the calculation failed |
 
-```powershell
-claude mcp add --transport stdio --scope user recipro -- "$env:LOCALAPPDATA\Crystallography Software\ReciPro\ReciPro.exe" --mcp
-```
+---
 
-### Codex
+## Troubleshooting
 
-In PowerShell:
+| Symptom | What to check |
+|------|----------|
+| The AI assistant does not use ReciPro | Write “Use ReciPro” in your request. If that does not help, check in the [AI integration window](#register) that the state is **Registered**, then quit the AI assistant and start it again. |
+| ReciPro is registered but nothing can be calculated | Check whether `ReciPro.exe` has been moved. If so, press **Update**, then **Apply**. |
+| No ReciPro window appears | This is normal: calculations run in the background. For SAED, CBED, STEM and HRTEM, ask “Open it in ReciPro” to reuse the simulation settings. To see the saved figures, open the [results folder](#files). |
+| Figures of my own crystal do not appear in the chat | With the default setting, figures are not returned to the AI assistant. See [Using your own crystals](#own-crystals). |
+| HAADF-STEM images cannot be calculated | Check whether any occupied site has a positive effective displacement parameter. If none does, look for a suitable record or add documented values appropriate to your specimen and temperature, then import the CIF file again. |
+| A calculation does not start | Check the job status. A `queued` job may be waiting for another calculation in the same group to finish (see [List of tools](#tools)). You can ask “List the waiting calculations” and “Cancel that calculation”. |
+| The first search is slow or fails | If the portable version is inside OneDrive (for example on the Desktop), right-click its folder and choose **Always keep on this device**. |
+| **Register** cannot be pressed (portable version) | Extract the whole ZIP to a folder that is not temporary and start ReciPro from there. |
+| ReciPro cannot be updated (file in use) | Wait until the calculations end, quit the AI assistant, then update. |
+| The cause is unclear | `error.json` in the results folder, if it exists, describes the error. The MCP log of the AI assistant also contains the messages of ReciPro. |
 
-```powershell
-codex mcp add recipro -- "$env:LOCALAPPDATA\Crystallography Software\ReciPro\ReciPro.exe" --mcp
-```
+---
 
-### Claude Desktop
+## Letting the AI assistant run your own macros {#own-macros}
 
-Open **Settings → Developer → Edit Config** and add ReciPro to `mcpServers` in `claude_desktop_config.json` (replace `<you>` with your user name; backslashes are doubled in JSON). Restart Claude Desktop.
+The AI assistant can also run macros that you saved in the [macro editor](index.md). This is useful for work with your own crystal list and for operations that you repeat. No macro can be run until you allow it.
 
-```json
-{
-  "mcpServers": {
-    "recipro": {
-      "command": "C:\\Users\\<you>\\AppData\\Local\\Crystallography Software\\ReciPro\\ReciPro.exe",
-      "args": ["--mcp"]
+!!! warning "Before you allow a macro"
+    - A macro runs with your permissions and can read, change and delete files. Allow only macros that you understand and that are safe whatever arguments the AI assistant gives.
+    - Even under `strict`, the AI assistant can retrieve the names and descriptions of allowed macros and the names, types, defaults and descriptions of their arguments. A macro with `# mcp-return: output` can also return its `print()` output under `by_origin` or `all`, including information from your own crystals. Keep confidential information out of these fields and outputs.
+
+1. Open the macro editor with **Macro → Editor** in ReciPro. As in the example below, write a description, and arguments if needed, at the top of the macro. Enter a unique name of up to 200 characters and press **Add** (or **Replace** to change a macro that is already in the list).
+2. Open **Options → AI integration (MCP)…** and press **Macros…**.
+3. Select a macro in the list, read its contents and tick it. Then turn on **Let AI run the macros ticked below**. The choice is saved at once, and the AI assistant does not need to be restarted.
+
+A permission applies to all AI assistants that you have registered. If you change the name or the contents of a macro, allow it again. To revoke permission, clear the checkbox. A macro that is already running continues to run. Ask the assistant to cancel it separately if needed.
+
+??? example "Example: find crystals with a given d-spacing in the crystal list"
+
+    For each crystal, the macro looks for the plane whose d-spacing is closest to the given value, among the planes whose indices are between −3 and 3. Reflections forbidden by the space group are skipped, and intensities are not calculated. **Under `by_origin` or `all`, the AI assistant receives the crystal names, plane indices and differences from the requested d-spacing.**
+
+    ```python
+    # mcp: Finds the crystals in my crystal list that have a plane (indices between -3 and 3) with a given d-spacing
+    # mcp-arg: d number 3.34 d-spacing in angstroms
+    # mcp-arg: tolerance number 0.02 largest allowed difference in angstroms
+    # mcp-return: output
+
+    d = mcp_args["d"]
+    tolerance = mcp_args["tolerance"]
+    order = [0, 1, -1, 2, -2, 3, -3]
+    for i in range(ReciPro.CrystalList.Count):
+        ReciPro.CrystalList.SelectedIndex = i
+        best = None
+        for h in range(4):
+            for k in order:
+                for l in order:
+                    if h == k == l == 0 or ReciPro.Crystal.GetExtinctionRule(h, k, l) != "":
+                        continue
+                    difference = abs(ReciPro.Crystal.GetDSpacingInAng(h, k, l) - d)
+                    if best is None or difference < best[0] - 1e-9:
+                        best = (difference, h, k, l)
+        if best is not None and best[0] <= tolerance:
+            print("%s: (%d %d %d) differs by %.3f" % ((ReciPro.Crystal.Name,) + best[1:] + best[:1]))
+    ```
+
+    Once the macro is allowed, you can ask:
+
+    > With my ReciPro macro, which crystals in my list have a plane with a d-spacing of 2.355 ± 0.005 Å?
+
+??? info "Lines at the top of a macro"
+
+    The lines that begin with `# mcp` must come at the top of the macro, before any other statement.
+
+    | Line | Meaning |
+    |----|------|
+    | `# mcp: description` | What the macro does. This line is required. Further `# mcp:` lines continue the description. |
+    | `# mcp-arg: name type default description` | One line per argument. In the macro, read the value with `mcp_args["name"]`. Argument names can contain up to 40 ASCII letters, digits or underscores and must begin with an ASCII letter or an underscore. Up to 32 arguments are allowed. The description can be omitted. |
+    | `# mcp-return: output` | Allows the AI assistant to receive the output of `print()`. Without this line, or under `strict`, the output stays on your PC. The assistant can still check the job status and whether the macro succeeded. |
+
+    Types of arguments and how to write their default values:
+
+    | Type | Content | Example of a default value |
+    |----|------|------|
+    | `number` | Number | `3.34` |
+    | `integer` | Integer | `5` |
+    | `boolean` | True or false | `true` |
+    | `string` | Text | `"Quartz"` |
+
+??? info "How a macro is run, and what is passed on"
+
+    - **Crystal list and settings**: the macro runs in a newly started ReciPro, with the crystal list and settings as they were when ReciPro was last closed. Changes that the macro makes to them are not saved.
+    - **Trying the macro**: you can run it in the macro editor first. The arguments then have their default values, and the output of `print()` is not shown.
+    - **Amount of output**: ReciPro saves up to the first 1,000,000 characters of `print()` output locally. It returns up to the first 20,000 characters if the macro succeeded, declared `# mcp-return: output`, and is still allowed under the same name with the same contents when the result is retrieved. `strict` withholds the output. The settings at retrieval time also apply to earlier runs.
+    - **Errors**: if the macro stops with an error, the message is saved on your PC and is not passed to the AI assistant.
+    - **Saving files**: files saved without a full path go to `work` in the results folder. Always give a file name, as in `ReciPro.File.SaveText(text, "result.txt")`. If a dialog for choosing a file opens, the macro waits for an answer that never comes.
+    - **Time limit**: The default timeout is 10 minutes from the start of the ReciPro process that runs the macro. When submitting the job, the assistant can set `timeout_minutes` to a value from 0.1 to 60. The timeout cannot be extended during execution. A macro that is stopped halfway may already have changed files.
+    - **After you withdraw a permission**: the names of macros that were run remain in the records of the calculations.
+
+---
+
+## Registering by hand {#manual}
+
+Normally, [register from ReciPro](#register). To use another AI assistant, or to manage the settings yourself, register the following values.
+
+| Item | Value |
+|------|----------|
+| Transport | stdio |
+| Command | Full path of `ReciPro.exe`. With the installer, `%LOCALAPPDATA%\Crystallography Software\ReciPro\ReciPro.exe`; with the portable version, `ReciPro.exe` in the folder where you extracted it |
+| Argument | `--mcp` |
+
+??? info "Examples for each AI assistant"
+
+    **Claude Code** (needs the terminal version; in PowerShell)
+
+    ```powershell
+    claude mcp add --transport stdio --scope user recipro -- "$env:LOCALAPPDATA\Crystallography Software\ReciPro\ReciPro.exe" --mcp
+    ```
+
+    **Codex and the ChatGPT desktop app** (needs the terminal version of Codex; in PowerShell)
+
+    ```powershell
+    codex mcp add recipro -- "$env:LOCALAPPDATA\Crystallography Software\ReciPro\ReciPro.exe" --mcp
+    ```
+
+    **Claude Desktop and Google Antigravity** (edit the settings file)
+
+    For Claude Desktop, edit `claude_desktop_config.json`, which opens with **Settings → Developer → Edit Config**; for Antigravity, edit `%USERPROFILE%\.gemini\config\mcp_config.json`. The example below is for a new file. If the file already has `mcpServers`, keep the other registrations and add the `recipro` entry inside it. Replace `<you>` with your user name. In JSON, write `\` twice.
+
+    ```json
+    {
+      "mcpServers": {
+        "recipro": {
+          "command": "C:\\Users\\<you>\\AppData\\Local\\Crystallography Software\\ReciPro\\ReciPro.exe",
+          "args": ["--mcp"]
+        }
+      }
     }
-  }
-}
-```
+    ```
 
-Other MCP clients work the same way: the command is `ReciPro.exe` and the only argument is `--mcp` (stdio transport).
+    Save the file and start the AI assistant again.
 
 ---
 
-## What the assistant can call
+## List of tools {#tools}
 
-| Tool | What it does |
-|------|--------------|
-| `resolve_crystal` | Finds a crystal and returns a `crystal_id`: the standard crystals by name (English or Japanese, e.g. "quartz", "石英"), and the whole bundled AMCSD database (about 22,000 records) by English mineral name ("corundum"), chemical formula ("Mg2SiO4") or record number ("amcsd:0000501"). |
-| `search_crystals` | Counts and lists the records of the bundled AMCSD database that meet the given conditions: elements in the chemical formula (all, at least one, none, only these), part of the mineral name, space group or crystal system, temperature and pressure of the study, and a group judged from the atomic coordinates (CO₃, NO₃, BO₃, BO₄, SiO₄, GeO₄, PO₄, AsO₄, VO₄, SO₄, SeO₄, CrO₄, MoO₄, WO₄, or a center atom with a given number of neighbours within a distance). For a named group it can also ask whether the group is isolated or shares oxygen with others (e.g. PO₄ versus P₂O₇), and for SiO₄ the silicate class (nesosilicate, sorosilicate, cyclosilicate, inosilicate, phyllosilicate, tectosilicate) from the topology of the network of Si and tetrahedral Al (or of Si alone); this geometric class can differ from conventional classifications such as Strunz's. It can also filter by words in the reference (authors, journal, title), the publication year, the number of elements, the cell parameters (within a tolerance, optionally in any axis order) and the density, and by d-spacings matched against the stored strong lines (best matches first); `one_per_name` keeps one record per name. Returns the number of records and of distinct names (not the number of mineral species), e.g. for "how many carbonates are in the database?"; `limit` = 0 gives the counts only. Pass a record to `resolve_crystal` for calculations. Answers in the same call; the first search with a group takes a few seconds. |
-| `import_input` | Reads a crystal structure from a CIF file on your computer (give the full path) and returns a `crystal_id` for the other tools. What it returns about the crystal depends on the privacy setting below. |
-| `list_imported_crystals` | Lists the crystals read from your own files, in this and earlier sessions, with their `crystal_id`s (what it shows follows the privacy setting below). |
-| `forget_imported_crystal` | Deletes the copy of such a crystal that ReciPro keeps for later sessions. Results already computed are kept. |
-| `crystal_structure` | Returns the unit cell, space group and atom sites (coordinates, occupancy, Wyckoff letter, site symmetry, displacement parameters), and saves the structure as a CIF file. |
-| `crystal_geometry` | For planes (hkl) and directions [uvw]: d-spacings, Bragg angles, forbidden reflections, equivalent planes and directions, structure factors (electron and X-ray), the angles between them and zone axes. Crystals on hexagonal axes (a = b, γ = 120°) also accept four indices. Answers at once. |
-| `index_spot_pattern` | Indexes a measured spot pattern and ranks candidate phases: from the d-spacings of two spots and the angle between them, returns candidate zone axes and spot indices with a score for each crystal, and ranks the crystals by geometric fit. Answers at once. |
-| `holder_tilt` | Double-tilt holder guide: from two spots of the current pattern with known indices and their directions on the screen (or the rotation matrix from `simulate_saed`) and the current tilts, returns the Tilt X and Tilt Y that bring a target zone axis (and its equivalent axes) along the beam, each with up to two check reflections and where they should appear, to confirm the arrival; without targets, the reachable low-index zone axes, nearest first. The holder settings follow the TEM holder simulation window. Answers at once. |
-| `powder_pattern` | Powder (polycrystal) diffraction peaks for X-rays (a characteristic line such as CuKa1, an energy or a wavelength), neutrons or electrons: d-spacing, 2θ, relative intensity, multiplicity and the reflections of each peak, in a 2θ or d range. Kinematical intensities with the Lorentz-polarization factor and the anomalous dispersion for X-rays. For crystals from user files, only positions, indices and multiplicities unless everything is allowed. Answers at once. |
-| `stereonet` | Stereographic projection (stereonet). Projects the poles of planes (hkl) and the directions [uvw] on a Wulff net (equal-angle, default) or a Schmidt net (equal-area), and returns the picture and the coordinates. You choose the center (a direction or a plane normal; default [001]) and which way is up (default: the c axis projected on the picture, or the b axis when the center is along c). It can add the equivalent planes and directions, draw every plane (or direction) up to an index limit as a standard projection, draw zone circles (the planes of the zone lie on them) and plane traces, and show the poles of the far hemisphere (open symbols). Also returns the angles between the poles you asked for. Hexagonal crystals take and show four-index notation. Answers at once. |
-| `kikuchi_map` | Kikuchi map around a zone axis. Draws the Kikuchi bands (the line pairs ±g, 2θ_B wide) and the nearby zone axes in a gnomonic view (plane traces are straight; band edges are curved) reaching up to 40° from the center to the middle of each side, and returns the picture, the geometry of the bands and zone axes, and the rotation matrix that `holder_tilt` takes. For each zone axis it gives the angle and direction from the center and, when it shares a plane with the center, the band to tilt along. Bands are chosen by the kinematical structure factor (or by the lattice and space group only); the bright and dark contrast of real bands (dynamical) is not computed. Hexagonal crystals use four-index notation. Answers at once. |
-| `electron_trajectory` | Electron trajectories in an SEM (Monte Carlo, the same model as the electron trajectory window). Sends electrons (default 5,000) into a flat, thick sample of the crystal's composition and density at 5 to 30 kV (default 20) and a tilt of 0 to 80° (default 0), and returns the penetration depth (deepest point of each electron), the depth and lateral spread of the energy loss (the interaction volume) and the backscattered electrons (coefficient with a 95% interval, energies, how deep they reached), each at the 50, 90 and 95% points, with a picture of the trajectories and the Kanaya–Okayama range for comparison. Random sampling: the values change slightly from run to run. Answers at once (about a second). |
-| `simulate_saed` | Starts a dynamical SAED calculation: zone axis (three or four indices, e.g. [0001]), accelerating voltage (default 200 kV), number of beams (default 240), and one thickness or a series (start, stop, step; up to 1001 points). With `model` = `kinematical`, it gives the squared structure factors of the zero-order Laue zone reflections instead (no thickness dependence). |
-| `simulate_cbed` | Starts a dynamical CBED calculation (Bloch-wave method, one solution per incident direction): zone axis, accelerating voltage, convergence semi-angle (default 6 mrad), angular step of the disk pixels (default 0.1 mrad), number of beams (default 64), and one thickness or a series (up to 41 points). Returns the pattern, the 000 disk at each thickness, and every disk as numbers. |
-| `simulate_stem` | Starts a STEM image calculation (Bloch-wave method, elastic plus thermal diffuse scattering) with a BF, ABF, LAADF or HAADF detector (`detector`: 0–5, 12–24, 26–60, 80–250 mrad) or any angles (`detector_mrad`). Thickness and defocus can each be a series, so a thickness–defocus map is one calculation; Cs, Cc with the energy spread, and the source size can be given. The defaults are one named preset (stem-261219): HAADF, convergence 25 mrad, an ideal corrected probe, 20 nm, and a 2 nm field at 0.01 nm per pixel. Intensity is the fraction of incident electrons that reach the detector; for BF and ABF the level without a specimen (vacuum) is also given. Records without displacement parameters are refused when the whole detector lies outside the probe cone (LAADF and HAADF with the default convergence); otherwise they are computed as a static lattice, with a note. `method` selects the [calculation method](../9-hrtem-stem-simulator/2-stem-simulation.md#calculation-methods): `auto` (default), `shared_matrix` (with `elastic_limit_mrad`, up to 250, and `holz_layers`) or `per_direction` (with `beams`, default 80). |
-| `simulate_hrtem` | Starts an HRTEM image calculation (Bloch-wave exit wave, then the objective lens: spherical aberration, defocus, objective aperture and partial coherence; the same calculation as the HRTEM window). The defaults are one named preset (hrtem-261211, based on the window's optical defaults): Cs 1 mm, Cc 1.4 mm, energy spread 0.8 eV, objective aperture 12 mrad, Scherzer defocus, 80 beams, 20 nm, and a 2 nm field at 0.01 nm per pixel. Thickness and defocus are each one value or a series, so a thickness-defocus map (up to 64 images) is one call. Also returns the Scherzer defocus, point resolution and information limit. Intensity is relative to the incident beam (1). |
-| `job_status` | Reports the progress of a calculation. |
-| `job_list` | Lists the calculations kept on this computer, newest first, including those of earlier sessions, or only the ones queued or running. For the next page, set `offset` to the number of jobs already shown. |
-| `job_cancel` | Cancels a calculation. |
-| `job_result` | Returns the figures, the summary and the table of a finished calculation. |
-| `show_result` | Opens a finished calculation (SAED, CBED, STEM, HRTEM) in ReciPro's own window with its crystal, orientation and conditions, so that you can look at it and go on there. HRTEM is computed at once; STEM waits for you to press Simulate; for CBED only the crystal and orientation are carried over. Settings that the calculation does not fix keep your last values; if the window cannot take a value exactly, it says so. |
+These are the ReciPro tools that the AI assistant uses. You do not normally need to know their names; see this list to check default values and ranges.
 
-Keep the `job_id`. Queued and running calculations continue in a separate process after a normal disconnect. Reconnect to the same results folder and use that ID with `job_status`, `job_cancel` or `job_result`. The current `return_policy` applies each time. If the client also terminates the worker process or the computer restarts, submit the calculation again. If you no longer have the ID, ask the assistant to list the calculations (`job_list`). SAED and HRTEM run in one queue and CBED and STEM in another, one calculation at a time in each, so a long STEM calculation does not hold up an SAED pattern. A queued calculation shows which one it is waiting for, and you can cancel that one.
+??? info "Crystal search, analysis and drawing"
 
-**Crystals**: the standard crystals quartz (right-handed by default; left-handed on request) and silicon, and every record of the bundled AMCSD database. When a phase has many records, ReciPro recommends one (a measured structure near room conditions, or near a temperature or pressure you give, with displacement parameters) and lists the others; a formula with several phases, such as SiO2, gives one candidate per phase to choose from. Each answer carries the record (AMCSD number), the literature reference and the conditions. If a record has no displacement parameters (Debye–Waller factors), you are told that B = 0 is used. Your own crystals are read from CIF files with `import_input` (see below).
+    | Tool | Function |
+    |------|----------|
+    | `resolve_crystal` | Finds a crystal by name, chemical formula or AMCSD number (for example "amcsd:0000501") and returns the `crystal_id` that the other tools take. Japanese names work for some crystals such as quartz and silicon. For a formula with several phases (such as SiO₂), returns candidates for each phase. |
+    | `search_crystals` | Narrows down the AMCSD records by mineral name, elements, space group, cell parameters, density, temperature and pressure, reference, d-spacings and so on, and returns the total number of matches and a list of records. The default page size is 50, with a maximum of 500. Set `limit` to 0 for counts only. Also selects by the presence of groups such as CO₃ or SiO₄ tetrahedra, and by the silicate class, both judged from the atom coordinates. |
+    | `import_input` | Reads a CIF file on your PC and returns a `crystal_id`. |
+    | `list_imported_crystals` | Returns the list of imported crystals. |
+    | `forget_imported_crystal` | Deletes the imported copy and the files written by `crystal_structure`, except files that have been edited or are in use. Files in job folders, including `show_*.cif`, remain on your PC. |
+    | `crystal_structure` | Examines the unit cell, space group and atom sites (coordinates, occupancy, Wyckoff letter, site symmetry and displacement parameters). Saves `structure.cif` and `atoms.csv` in a crystal-specific folder under `%LOCALAPPDATA%\ReciPro\Mcp\structures\`. For your own crystals, the assistant receives the atom table only under `all`. |
+    | `crystal_geometry` | Returns the d-spacing, Bragg angle, extinction rule, equivalent planes and structure factors (electrons and X-rays) of planes (hkl), the period and equivalent directions of directions [uvw], the angles between planes and directions, and zone axes. |
+    | `index_spot_pattern` | Returns candidate zone axes and indices for up to eight candidate crystals. Supply the d-spacings (Å) of two spots in the same zero-order Laue zone and the angle (degrees) between them, measured at the direct beam. If you give several crystals, they are ranked by how well they fit the measurement. |
+    | `holder_tilt` | Returns the Tilt X and Tilt Y that bring a target zone axis along the beam with a double-tilt holder. Give the current orientation as that of a calculated pattern, or by the directions of two spots with known indices (0° to the right of the screen, counterclockwise) and the current tilts. The calculation is the same as in the [TEM holder simulation](../7-diffraction-simulator/index.md). By default, the candidates include Laue-equivalent axes, including the opposite direction. Set `include_equivalent` to `false` to target only the specified direction. The angle `tilt_x_direction_deg` describes the direction in which the beam moves over the crystal for a positive change in Tilt X. It is 90° from the rotation axis. Before you use the result, check the range and the tilt directions of your holder, and any rotation or inversion of the pattern. |
+    | `powder_pattern` | Returns the positions, d-spacings, relative intensities and multiplicities of powder diffraction peaks (X-rays, neutrons, electrons). The intensities are kinematical. For X-rays, ReciPro includes the Lorentz–polarization factor and, by default, anomalous dispersion. If the required library is unavailable, it omits anomalous dispersion and reports this in a note. For your own crystals, `by_origin` leaves out the intensities. |
+    | `stereonet` | Stereonet of plane poles and directions (Wulff net, equal angle; Schmidt net, equal area). You can also give the center and the upward direction, and add equivalent planes and zone circles. |
+    | `kikuchi_map` | Shows the Kikuchi bands around a zone axis and the positions of nearby zone axes. The darkness of the lines follows the structure factors; the contrast of real bands is not calculated. Once matched to a measured pattern, the orientation can be passed to `holder_tilt`. |
+    | `electron_trajectory` | Electron trajectories in an SEM specimen (Monte Carlo method, 5–30 kV). Returns the distributions (50th, 90th and 95th percentiles) of the maximum penetration depth, of the depth and lateral spread of the energy loss, and of the depth reached by backscattered electrons, with the backscattering coefficient and a picture of the trajectories. Assumes a flat, homogeneous, thick specimen without channeling. Tracking stops at 2 keV. The remaining energy is excluded from the energy-loss distributions. The maximum depth reached by backscattered electrons differs from the EBSD information depth. Random numbers are used, so the values change slightly from run to run. |
 
-Wrong input is not guessed at: an invalid zone axis, an "up" plane not in the zone, or a thickness series whose step does not divide the range comes back as an error with the field and a suggestion, and the assistant can correct it.
+??? info "Calculations that run in the background"
 
----
+    Specify thickness and defocus in nm, as a single value or a series with a start, stop and positive step. Both endpoints are included, and the difference between stop and start must be an integer multiple of the step. Negative defocus means underfocus. STEM and HRTEM images are square, with 8–512 pixels per side and at most 4,194,304 pixels across the entire series. Memory and other resource limits may require smaller calculations.
 
-## Your own crystals (CIF) and privacy
+    | Tool | Calculates | Main defaults and ranges |
+    |------|----------|----------|
+    | `simulate_saed` | SAED pattern and intensities against thickness (Bloch-wave method). With `kinematical`, a kinematical pattern from the structure factors of the zero-order Laue zone | 200 kV. Dynamical calculation: 240 beams (`beams` 8–1000), thickness 50 nm, up to 1001 thicknesses. The kinematical model ignores beam count and thickness and uses a maximum reciprocal-vector length of 10 nm⁻¹ by default (`g_max_nm_inv` 1–50). Use `reflections` to select up to 64 reflections for the table and curves without changing the full pattern |
+    | `simulate_cbed` | CBED pattern and the intensity of each disk (Bloch-wave method) | 200 kV, convergence semi-angle 6 mrad, disk resolution 0.1 mrad/px, 64 beams (8–1000), thickness 50 nm. Up to 41 thicknesses, 2–600 pixels across a disk and an estimated amplitude array size of at most 2 GiB. Check `direction_spacing_mrad` for the actual spacing between incident directions |
+    | `simulate_stem` | STEM images (elastic + thermal diffuse scattering), one detector at a time | 200 kV, HAADF, convergence semi-angle 25 mrad, angular resolution 0.4 mrad, no aberrations, thickness 20 nm, field 2 nm, pixel size 0.01 nm. Detectors: BF (0–5 mrad), ABF (12–24 mrad), LAADF (26–60 mrad), HAADF (80–250 mrad) or custom angles via `detector_mrad` (0 ≤ inner < outer ≤ 1000 mrad). Specify either `detector` or `detector_mrad`. The [calculation method](../9-hrtem-stem-simulator/2-stem-simulation.md#calculation-methods) is set by `method` (default `auto`). For `shared_matrix`, use `holz_layers` (0–8) and `elastic_limit_mrad` (from the convergence semi-angle to 250 mrad). Omit either for automatic selection. For `per_direction`, use `beams` (default 80, range 8–1000). Up to 21 thicknesses and 21 defocus values, 64 images in total |
+    | `simulate_hrtem` | HRTEM images. Also returns the point resolution and the information limit | 200 kV, Cs 1 mm, Cc 1.4 mm, energy spread 0.8 eV, objective aperture 12 mrad, Scherzer defocus, 80 beams (8–1000), thickness 20 nm, field of view 2 nm, pixel size 0.01 nm. The default is the linear image model (`coherence_model` can be `linear` or `tcc`). Up to 21 thicknesses and 21 defocus values, 64 images in total |
+    | `simulate_ebsd` | EBSD patterns (same method as the [EBSD simulator](../12-ebsd-simulation.md)). Give each orientation as the plane parallel to the specimen surface and the direction that points down the slope | 20 kV, specimen tilt −70° (same sign as in the EBSD simulator; it corresponds to +70° in `electron_trajectory`), 32 beams per direction in the master pattern (16–128), detector of 400 × 400 pixels, 2 million incident electrons. Up to 12 orientations at a time |
+    | `run_saved_macro` | Runs a [macro that you have allowed](#own-macros) (listed by `list_saved_macros`) | Default timeout 10 minutes, configurable from 0.1 to 60 minutes when submitting the job |
 
-Give the assistant the full path of a CIF file, for example:
+    The calculations are divided into three groups: (1) SAED and HRTEM, (2) CBED, STEM and EBSD, and (3) macros. Calculations of the same group run one at a time; those of different groups run in parallel. Up to 32 calculations can be waiting or running. Simulations run at low priority. The ReciPro process that runs a macro uses normal priority.
 
-> Read C:\Users\me\Desktop\sample.cif and show its SAED pattern along [110].
+??? info "Managing calculations"
 
-`import_input` reads the file and returns a `crystal_id` that every calculation accepts. Network paths are not read. If the file has several data blocks, the one with the cell and atom sites is used, or you say which one. Charges in the atom types (such as Fe3+) are not used: every atom is computed as neutral.
+    | Tool | Function |
+    |------|----------|
+    | `job_status` | Returns the progress of a calculation. By default, it waits up to 10 seconds for the calculation to finish. Set `wait_s` to a value from 0 to 50 seconds, or to 0 for an immediate response. |
+    | `job_result` | Returns the summary, figures and table of a finished calculation where available. Tables are returned in pages of 200 rows by default, with a maximum of 1000 rows per call. Use `offset` for subsequent pages and `artifact_id` to request a particular figure. What it returns depends on the `return_policy` at that time. |
+    | `job_list` | Lists calculations stored on this PC, newest first (20 by default, up to 100 per call). Set `state` to `active` to list only queued, running and cancelling jobs. |
+    | `job_cancel` | Requests cancellation. The `cancelling` state means the request was accepted. The `cancelled` state confirms that the job has stopped. |
+    | `show_result` | Opens a simulator of ReciPro with the crystal and the conditions of a finished calculation (SAED, CBED, STEM, HRTEM). The simulator repeats the calculation, so its results may differ from the saved figures. Dynamical SAED uses the last thickness in the series. HRTEM runs automatically if the settings can be transferred accurately. For STEM, press **Simulate**. For CBED, only the crystal, orientation and accelerating voltage are transferred. The simulator opens in parallel-beam mode. Switch to convergent illumination and enter the CBED settings again. This ReciPro does not save its settings and crystal list when you close it (macros that you edit are saved). |
 
-ReciPro keeps a copy of the data block it read in `%LOCALAPPDATA%\ReciPro\Mcp\crystals\`, so the `crystal_id` also works in later sessions, even after the file has been moved. Ask the assistant to list them (`list_imported_crystals`) or to forget one (`forget_imported_crystal`); deleting the folder forgets them all.
-
-Results computed from your own files are **private**: ReciPro saves them on your computer and returns to the assistant only what the setting allows. The setting is `return_policy` in `%LOCALAPPDATA%\ReciPro\Mcp\settings.json` (create the file if it does not exist). The assistant cannot change it.
-
-| `return_policy` | What the assistant receives about your own crystals |
-|------|--------------|
-| `by_origin` (default) | Formula, space group and cell, and the conditions and sizes of the calculations. Not the atom coordinates, figures, tables or intensities. Geometry fixed by the cell and space group (`crystal_geometry` without structure factors, `index_spot_pattern`, `holder_tilt`, `stereonet`, `kikuchi_map` without the picture and intensities, `powder_pattern` without intensities) is also returned. The numbers of `electron_trajectory`, fixed by the composition and density alone, are returned too. |
-| `strict` | Only the `crystal_id`, the number of atom sites, whether displacement parameters are present, and the codes of the notes. |
-| `all` | Everything, as for the public crystals. |
-
-```json
-{ "return_policy": "strict" }
-```
-
-Whatever the setting, the files of every calculation are saved in the results folder below, so you can open them yourself.
-
-If a calculation from your own file fails, the assistant receives only the error code (unless the setting is `all`); the full message is in `error.json` in the job's folder. If `settings.json` cannot be read or has an unknown value, `strict` is used.
-
----
-
-## Where the results are saved
-
-Every calculation is saved on your computer in
-
-```
-%LOCALAPPDATA%\ReciPro\Mcp\jobs\<job_id>\
-```
-
-| File | Content |
-|------|---------|
-| `pattern.png` | Diffraction pattern at the last thickness of the series |
-| `thickness_curves.png` | Intensities against thickness |
-| `reflections.csv` | Every reflection at every thickness: h, k, l, d, g<sub>x</sub>, g<sub>y</sub>, thickness, intensity |
-| `bright_field.png` | CBED: the 000 (bright-field) disk at each thickness |
-| `disks.csv`, `disks.npy` | CBED: the disk-averaged intensity of every disk at every thickness; every disk pixel as a NumPy array |
-| `haadf.png` (`bf.png`, `abf.png`, `laadf.png`; `stem.png` for other angles), `components.png` | STEM: the image at each thickness and defocus, on one intensity scale; the total, elastic and TDS parts |
-| `haadf.npy` (named likewise), `series.csv` | STEM: the images as a NumPy array; mean, minimum, maximum, contrast and the TDS share at each thickness and defocus |
-| `hrtem.png`, `hrtem.npy`, `images.csv` | HRTEM: the images (when both thickness and defocus vary, rows are thicknesses and columns defocuses); the images as a NumPy array [thickness, defocus, row, column]; mean, minimum, maximum and contrast of each image |
-| `show_*.cif`, `show_*.mcr` | Written by `show_result`: the crystal, and the macro that sets up ReciPro's window |
-| `manifest.json` | Record of the calculation: ReciPro version, native library, the conditions requested and used, the definitions of the quantities, and the hashes of the files |
-
----
-
-## Notes
-
-- **What is sent to the AI**: the figures, summaries and tables that ReciPro returns are passed to the assistant's model, which usually runs in the cloud. For results computed from your own files, what is returned depends on the privacy setting (see above).
-- **Updates**: the assistant always starts the `ReciPro.exe` at the registered path, so after updating ReciPro the next session uses the new version. Close the assistant's session before updating, since the file may be in use. If you move the portable folder, register the new path.
-- Calculations run one at a time at below-normal process priority, so the computer stays responsive.
-- To check the registration, ask the assistant to list the tools of `recipro`. If it cannot start ReciPro, first check the path; messages from ReciPro appear in the client's MCP log (stderr).
+For SAED, CBED, STEM and HRTEM, `zone` defaults to [001]. The specified zone axis points toward the viewer (+Z), and electrons travel along −Z. For crystals described on hexagonal axes (a = b, α = β = 90°, γ = 120°), you can also specify a zone axis with four indices [UVTW], where U + V + T = 0, for example [0001]. Use three indices for `up_hkl` and for SAED `reflections`.
 
 ---
 
@@ -182,5 +399,7 @@ Every calculation is saved on your computer in
 - [20.3. External control (command line & named pipe)](3-external-control.md)
 - [7.1. SAED simulation](../7-diffraction-simulator/1-saed-simulation.md)
 - [7.3. CBED simulation](../7-diffraction-simulator/3-cbed-simulation.md)
+- [9.1. HRTEM simulation](../9-hrtem-stem-simulator/1-hrtem-simulation.md)
 - [9.2. STEM simulation](../9-hrtem-stem-simulator/2-stem-simulation.md)
+- [12. EBSD simulation](../12-ebsd-simulation.md)
 - [Appendix A3.1. Dynamical calculation](../appendix/a3-bloch-wave/calculation.md)

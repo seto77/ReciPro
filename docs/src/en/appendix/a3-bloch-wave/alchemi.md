@@ -14,7 +14,7 @@ $$
 \psi_{\mathbf g}(z) = \sum_j \alpha_j\, C_{\mathbf g}^{(j)}\, e^{2\pi i \gamma_j z},
 $$
 
-where $\gamma_j$ are the Bloch-wave eigenvalues, $C_{\mathbf g}^{(j)}$ the eigenvectors and $\alpha_j$ the excitation amplitudes fixed by the boundary condition at the surface. Below, $D = C\,\mathrm{diag}(\alpha)$, that is $D_{\mathbf g j} = C_{\mathbf g}^{(j)}\alpha_j$.
+where $\gamma_j$ are the Bloch-wave eigenvalues, $C_{\mathbf g}^{(j)}$ the component of eigenvector $j$ corresponding to reflection $\mathbf g$ and $\alpha_j$ the excitation amplitudes fixed by the boundary condition at the surface. Below, $D = C\,\mathrm{diag}(\alpha)$, that is $D_{\mathbf g j} = C_{\mathbf g}^{(j)}\alpha_j$.
 
 ## Ionization matrix
 
@@ -56,7 +56,7 @@ Y_\text{dech}(t) = \frac{\mu_{00}}{V_c}\,\bigl(t - L_\text{coh}(t)\bigr),
 L_\text{coh}(t) = \int_0^t \sum_{\mathbf g} \frac{P_{\mathbf g}}{P_0}\,\bigl\lvert\psi_{\mathbf g}(z)\bigr\rvert^2\,dz.
 $$
 
-$\mu_{00} = \sum_a \mathrm{Occ}_a\,\sigma_c$ is the diagonal of $\mu$. $P_{\mathbf g}$ is the component of the wave vector of wave $\mathbf g$ along the surface normal ($P_0$ for the incident wave), so $\sum_{\mathbf g}(P_{\mathbf g}/P_0)\lvert\psi_{\mathbf g}\rvert^2$ is the coherent current flowing along the surface normal. Without absorption this quantity is exactly 1, $L_\text{coh}(t) = t$ and the dechannelled component vanishes ($\sum_{\mathbf g}\lvert\psi_{\mathbf g}\rvert^2$ equals 1 only when $P_{\mathbf g} \approx P_0$). $L_\text{coh}$ is computed with the same contraction, using $\mu = \mathrm{diag}(P_{\mathbf g}/P_0)$.
+$\mu_{00} = \sum_a \mathrm{Occ}_a\,\sigma_c$ is the diagonal of $\mu$. $P_{\mathbf g}$ is twice the component of the wave vector of wave $\mathbf g$ along the surface normal ($P_0$ for the incident wave), so $\sum_{\mathbf g}(P_{\mathbf g}/P_0)\lvert\psi_{\mathbf g}\rvert^2$ is the coherent current along the surface normal, normalised to the incident current. Without absorption this quantity is exactly 1, $L_\text{coh}(t) = t$ and the dechannelled component vanishes ($\sum_{\mathbf g}\lvert\psi_{\mathbf g}\rvert^2$ equals 1 only when $P_{\mathbf g} \approx P_0$). $L_\text{coh}$ is computed with the same contraction, using $\mu = \mathrm{diag}(P_{\mathbf g}/P_0)$.
 
 The total yield is $Y = Y_\text{dyn} + Y_\text{dech}$. Because $t - L_\text{coh}(t)$ collects all current lost to absorption, only thermal-diffuse absorption may be re-injected (when other absorption is mixed in, ReciPro stops the calculation and reports it).
 

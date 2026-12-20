@@ -24,11 +24,15 @@ $$\gamma = \frac{m}{m_0} = 1 + \frac{e_0 E}{m_0 c^2}, \qquad \beta = \frac{v}{c}
 
 ## Crystal potential for elastic scattering
 
-The Fourier coefficient of the crystal potential for elastic scattering, summed over the atoms $k$ at positions $\mathbf r_k$, is
+We use the phase convention of Appendix A2. For row $\mathbf g$ and column $\mathbf h$, the expressions below use $\mathbf g-\mathbf h$. The implementation passes the opposite difference $\mathbf h-\mathbf g$ and uses a positive sign in the exponent. With $o_k$ the occupancy of atom $k$ at $\mathbf r_k$, the Fourier coefficient of the elastic crystal potential is
 
-$$U_{\mathbf g}^{C} = \gamma\,\frac{1}{\pi\Omega}\sum_k f_k(\mathbf g)\,\exp\!\left[2\pi i\,\mathbf g\cdot\mathbf r_k\right]T_k(\mathbf g, M_k)$$
+$$U_{\mathbf g}^{C} = \gamma\,\frac{1}{\pi\Omega}\sum_k o_k f_k(\mathbf g)\,\exp\!\left[-2\pi i\,\mathbf g\cdot\mathbf r_k\right]T_k(\mathbf g, M_k)$$
 
-where the **atomic scattering factor** uses a Gaussian parameterisation $(a_i, b_i)$,
+where the default **atomic scattering factor** for neutral atoms is the Kirkland model. With $q_K=|\mathbf g|=2s$ and element-specific coefficients $a_i,b_i,c_i,d_i$, it is
+
+$$f_k(\mathbf g)=\sum_{i=1}^{3}\left[\frac{a_i}{q_K^2+b_i}+c_i\exp(-d_i q_K^2)\right]$$
+
+The Kirkland coefficients use $q_K$ in Å⁻¹ and give $f_k$ in Å. ReciPro converts lengths to nm for the calculation. The five-Gaussian Peng approximation (the finite part for ions) is
 
 $$f_k(\mathbf g) = \sum_i a_i\exp\!\left[-b_i\,\frac{|\mathbf g|^2}{4}\right]$$
 
@@ -57,7 +61,7 @@ $$\begin{pmatrix} g_x\\ g_y\\ g_z\end{pmatrix} = \begin{pmatrix} a_x^{*} & b_x^{
 
 The imaginary (absorption) potential that accounts for thermal diffuse scattering (TDS) is
 
-$$U'_{g,h} = \gamma\,\frac{1}{\pi\Omega}\sum_k f'_k(\mathbf g,\mathbf h)\,\exp\!\left[2\pi i(\mathbf g-\mathbf h)\cdot\mathbf r_k\right]T_k(\mathbf g-\mathbf h, M_k)$$
+$$U'_{g,h} = \gamma\,\frac{1}{\pi\Omega}\sum_k o_k f'_k(\mathbf g,\mathbf h)\,\exp\!\left[-2\pi i(\mathbf g-\mathbf h)\cdot\mathbf r_k\right]T_k(\mathbf g-\mathbf h, M_k)$$
 
 with the **absorptive scattering factor**, an integral that convolves the elastic scattering factor $f_e$ over the Ewald sphere:
 
@@ -79,7 +83,7 @@ The elastic factor $f_{e,k}$ in the integrand is built from two sources. For **n
     The part beyond $s = 6$ Å⁻¹ contributes 1.5–4.7 % of $f'(0)$ (80–300 kV, $B = 0.3\text{–}1.0$ Å², Si/Fe/Au, $|\mathbf g|/2 \le 25$ nm⁻¹; 1.3–3.7 % at 20 kV). Replacing the tail model changes $f'$ by only 0.04–0.43 % of $f'(0)$. Using Temari below 6 Å⁻¹ instead of the Peng fit blended into the Mott–Bethe tail at 1.5–2.5 Å⁻¹ changes $f'$ by 0.06–0.27 % of $f'(0)$, and the simulated observables (CBED, STEM, HRTEM) by at most 0.45 % (relative L2 norm; Si, Au, quartz, graphite and Fe₃O₄; 80–300 kV; $B = 0.3\text{–}1.0$ Å²; STEM and HRTEM at 10 and 20 nm, CBED at 20–100 nm). The Temari tables are computed values published without a certified error bound (`certification_status = not_certified`).
 
 !!! note
-    When $f_e$ is a pure Gaussian sum, this integral has a closed-form solution as a double Gaussian sum, which earlier versions of ReciPro used as the absorptive scattering factor. No closed form exists for an $f_e$ with the high-$s$ tail, so it was replaced by the numerical quadrature, which has been verified to reproduce the closed form when the tail is disabled.
+    When $f_e$ is a pure Gaussian sum, this integral has a closed-form solution as a double Gaussian sum, which earlier versions of ReciPro used as the absorptive scattering factor. The earlier Gaussian formula does not apply to the current $f_e$ with its high-$s$ tail. ReciPro therefore uses numerical quadrature, which has been verified against the analytical result for a pure Gaussian sum.
 
 The $U^{C}$ and $U'$ coefficients are the entries of the structure matrix $\mathbf A$ in [Appendix A3](index.md).
 
@@ -157,7 +161,7 @@ $$R_{\mathbf g}=|\mathbf g|\,Q_{\mathbf g}^{\,2}$$
 
 and beams with smaller $R_{\mathbf g}$ are included first. This favours beams with short reciprocal-lattice vectors that are also close to the Ewald sphere.
 
-The ranking is applied to a limited set of candidates: at most about $8N$ reflections that pass a closeness test to the Ewald sphere, collected outward from the origin. The $N$ beams include the incident beam, and equivalent beams at the end of the list are taken together, so the number can exceed $N$. Raising $N$ raises the limit on the number of candidates but does not relax the closeness test, so comparing different $N$ does not show the effect of that test. Describing the same crystal with a different cell (for example an F cell as P1) changes both the test and the search, and can change the basis. STEM uses a different rule; see [9.2. STEM simulation](../../9-hrtem-stem-simulator/2-stem-simulation.md).
+The ranking is applied to a limited set of candidates: at most about $8N$ reflections that pass a closeness test to the Ewald sphere, collected outward from the origin. The $N$ beams include the incident beam, and by default, beams whose scores are tied within a tolerance at the selection boundary are included together, so the number can exceed $N$. Raising $N$ raises the limit on the number of candidates but does not relax the closeness test, so comparing different $N$ does not show the effect of that test. Describing the same crystal with a different cell (for example an F cell as P1) changes both the test and the search, and can change the basis. STEM uses a different rule; see [9.2. STEM simulation](../../9-hrtem-stem-simulator/2-stem-simulation.md).
 
 In practical calculations, it is important to check how much the intensity or image changes as the requested number of Bloch waves is increased. Strong zone-axis conditions and CBED patterns with HOLZ-line detail can require several hundred beams, while off-zone conditions may converge with fewer beams.
 

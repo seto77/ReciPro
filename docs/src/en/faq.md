@@ -130,7 +130,7 @@ Spots in FFT images are sharp, so making the **Fitting range (radius)** smaller 
 
 ### Q. The direct beam is hidden behind a beam stopper. Can I set the direct spot by hand?
 
-**A.** **Ctrl + left double-click** on the image adds a spot near that position and sets it as the direct (000) beam. To make an existing spot the direct beam, use the check box in the leftmost column of the spot list. The spot position is determined by peak fitting (a peak must be found within 10 px of the click), so if the beam is completely hidden, keep the rows of the observed diffraction spots, add a separate row for the center at a nearby peak, make it the direct beam, select that row and move it to the estimated center with **Ctrl + arrow keys** (one screen pixel per press). Moving the row of an observed spot itself would lose its observed position. See [11. Spot ID v2](11-spot-id-v2.md) for the list of operations.
+**A.** **Ctrl + left double-click** on the image adds a spot near that position and sets it as the direct (000) beam. To make an existing spot the direct beam, use the check box in the leftmost column of the spot list. The spot position is determined by peak fitting (the fitted peak centre must be less than 10 image pixels from the click), so if the beam is completely hidden, keep the rows of the observed diffraction spots, add a separate row for the center at a nearby peak, make it the direct beam, select that row and move it to the estimated center with **Ctrl + arrow keys** (one screen pixel per press). Moving the row of an observed spot itself would lose its observed position. See [11. Spot ID v2](11-spot-id-v2.md) for the list of operations.
 
 ### Q. Can I measure the angle between three spots?
 
@@ -150,7 +150,7 @@ Spots in FFT images are sharp, so making the **Fitting range (radius)** smaller 
 
 ### Q. The STEM image becomes completely dark when I increase the inner detector angle
 
-**A.** If an **elastic STEM image** is dark, the diffracted waves included in the calculation may be limited to low angles and may not reach the detector angles. Increase **Diffracted waves** and check that the image no longer changes. This happens especially in crystals of low symmetry. If a HAADF image including thermal diffuse scattering (TDS) is dark, check the selected signal and that the atomic displacement parameter B of each site is not zero. (Issue [#24](https://github.com/seto77/ReciPro/issues/24))
+**A.** If an **elastic STEM image** is dark, the diffracted waves included in the calculation may be limited to low angles and may not reach the detector angles. For **Per direction**, increase **Diffracted waves**. For **Shared matrix**, check that the **Elastic scattering limit** covers the detector range and increase it if necessary. Check that further increases have little effect on the image. This happens especially in crystals of low symmetry. If a HAADF image including thermal diffuse scattering (TDS) is dark, check the selected signal and that the atomic displacement parameter B of each site is not zero. (Issue [#24](https://github.com/seto77/ReciPro/issues/24))
 
 ### Q. What inner and outer angles should I use for the annular detector?
 

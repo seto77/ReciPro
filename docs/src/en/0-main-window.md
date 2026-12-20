@@ -17,7 +17,7 @@ When ReciPro launches, the main window appears. From this window you select the 
 ## Keyboard & mouse shortcuts {#keyboard-mouse-shortcuts}
 
 <!-- 261105Cl コードから起こした修正。別担当がコードと再照合済み (誤りは訂正) (根拠: FormMain.cs:FormMain_Load (KeyDown += FormMain_KeyDown は StructureViewer/Stereonet/DiffractionSimulator/SpotIDv1 のみ), FormMain_DragDrop, labelCurrentIndex_DoubleClick, contextMenuStripListBox, toolStripButtons_MouseDown; Crystallography.Controls/FormCaptureGUI.cs:InstallShortcutFilter) -->
-The main window installs several **application-wide** shortcuts. They keep working while the Structure Viewer, Stereonet, Diffraction Simulator, and Spot ID v1 windows are focused.
+The crystal rotation shortcuts work in the main window, Structure Viewer, Stereonet, Diffraction Simulator and Spot ID v1. The GUI capture shortcut works in any window.
 
 | Shortcut | Action |
 |----------|--------|
@@ -70,11 +70,12 @@ If you are new to ReciPro, refer to the following steps:
 | Menu item | Description |
 |-----------|-------------|
 | Show tooltips | Show or hide the tooltips in every window — those of controls, toolbar and menu items, table cells and tabs; the setting is kept for the next start <!-- 261106Cl 作者の決定 C9 --> <!-- 261106Cl 作者の決定 A20 --> |
-| Dark mode | Switch between light and dark colour themes |
-| Use Miller-Bravais (hkil) index | Use 4-index notation for trigonal/hexagonal systems throughout the app |
+| Dark mode | Switch between light and dark colour themes. Save your work before confirming the required restart |
+| Use Miller-Bravais (hkil) index | Use 4-index notation for hexagonal crystals and trigonal crystals in hexagonal axes throughout the app |
 | Use ionic scattering factors | Use ionic electron scattering factors (Peng) for the atoms' assigned ions in the dynamical (Bloch-wave) electron calculations, including Kikuchi profiles; the $g \neq 0$ monopole term is added only to the elastic coefficients $U_g$ (TDS absorption and the Kikuchi TDS source use the finite ionic part). When unchecked, neutral-atom factors are used. If the unit cell is not charge-neutral ($\Sigma q \neq 0$), the monopole term is dropped and only the finite (screened-ion) part is used; a notice is shown when the option is switched on <!-- 261105Cl コードから起こした修正。別担当がコードと再照合済み (誤りは訂正) (根拠: FormMain.cs:toolStripMenuItemIonicScattering_CheckedChanged, BetheMethod.cs:ElasticIonModel) --> |
 | Use the full displacement tensor for absorption (SAED, HRTEM, PED, CBED, STEM) | For atoms with anisotropic displacement parameters, the absorption by thermal diffuse scattering in the parallel-beam (SAED), HRTEM, precession (PED), CBED (including LACBED and the dynamical refinement of Spot ID) and STEM (probe propagation) simulations is calculated from the full displacement tensor (on by default). When unchecked, the earlier absorption method is used (the B value along each reflection, as in v.4.954 and earlier for SAED, HRTEM and PED, and in v.4.955 and earlier for CBED and STEM); the absorption matrix can then have unphysical negative eigenvalues. In STEM only the probe propagation changes: the detector kernel of the annular TDS signal and the EDX ionization kernel stay as before, but both images reflect the changed propagation. The EBSD simulation and crystals with only isotropic displacement parameters do not change. Calculate HRTEM, CBED, STEM and potential images again after switching. See [Dynamical calculation](appendix/a3-bloch-wave/calculation.md) |
 | Accept external macro commands (named pipe) | Listen on the named pipe `ReciPro.Macro.v1` and run macros sent by external programs — see [External control](20-macro/3-external-control.md) |
+| AI integration (MCP)… | Set up [AI assistant integration](20-macro/4-ai-mcp.md) |
 | Reset registry settings on exit (effective after restart) | Reset settings on next restart (registered macros are kept) |
 | Disable Crystallography.Native library (requires restart) | Fall back to managed code if the native (C++) library fails to load |
 | Disable all OpenGL rendering (requires restart) | For older GPUs / remote desktop |
@@ -119,7 +120,7 @@ The crystal's rotation state is shared by the diffraction simulator, Structure V
 Shows crystal orientation. Drag to rotate. Axes: red = *a*, green = *b*, blue = *c*.
 
 ### Reset rotation
-Resets to initial: *c*-axis perpendicular to screen, *b*-axis upward.
+Resets to initial: *c*-axis perpendicular to screen, projection of the *b*-axis on the screen pointing upward.
 
 ### Zone axis
 <!-- 261105Cl コードから起こした修正。別担当がコードと再照合済み (誤りは訂正) (根拠: FormMain.cs:numericBoxMaxUVW_ValueChanged, labelCurrentIndex_DoubleClick; FormMain.Designer.cs numericBoxMaxUVW (1–100, 既定 30)) -->
@@ -207,7 +208,7 @@ Lattice parameters, symmetry, and quantities derived from them.
 | Symmetry | Choose the **Crystal system**, **Point group**, and **Space group**. Type in the **Search** box to list matching candidates (case-sensitive). |
 | Cell volume / Cell mass | Volume and mass of the unit cell. The volume is shown in Å³ / nm³ following the **Unit** selection; the mass is in 10⁻²⁴ g. <!-- 261105Cl コードから起こした修正。別担当がコードと再照合済み (誤りは訂正) (根拠: CrystalControl.resx numericBox*.FooterText/HeaderText, SymmetryControl.resx checkBoxShowError, CrystalControl.cs:buttonChangeAxesOriginSetting_Click) --> |
 | Molar volume / Molar mass / Density | Molar volume (cm³/mol, per formula unit), molar mass (g/mol), and density (g/cm³). Shown **only when atoms have been entered**. |
-| Mean Z (number) / Mean Z (mass) / Mean A | Number- and mass-averaged atomic number, and the mean atomic weight per atom (g/mol). Occupancies are included. |
+| Mean Z (number) / Mean Z (mass) / Mean A | Number- and mass-averaged atomic number, and the mean molar mass per mole of atoms (g/mol). Occupancies are included. |
 | Show errors | Show the error (±) fields of the cell constants. |
 | Change axes/origin setting | Same as the context-menu item **Change the axes/origin setting**: convert to another axis/origin setting of the same space group. |
 | Atom density / Electron density | Numbers of atoms and electrons per unit-cell volume, shown in Å⁻³ / nm⁻³ following the **Unit** selection. |
@@ -229,7 +230,7 @@ Set the species, position, temperature factor, and scattering factor of each ato
 Right-click an atom row and choose **Show equivalent atom positions** to open a small window listing all positions generated by the space-group symmetry operations; its **Copy** button copies the list as tab-separated text (e.g. for pasting into a spreadsheet).
 
 <!-- 261105Cl コードから起こした修正。別担当がコードと再照合済み (誤りは訂正) (根拠: AtomControl.resx: radioButtonOriginShiftPlus/Minus, buttonOriginShift1–9, buttonOriginShiftCustom) -->
-**Origin shift**: shifts the origin of all atomic coordinates. Choose the sign with **+** / **−**, then press one of the preset vectors — (⅛ ⅛ ⅛), (¼ ¼ ¼), (0 ¼ ⅛), (¼ 0 ¼), (0 ¼ ¼), (¼ ¼ 0), (¼ −¼ 0), (¼ −¼ ¼), (0 ¼ −⅛) — or use **Apply custom shift** for an arbitrary amount.
+**Origin shift**: adds the specified shift to the fractional coordinates of every atom. Choose the sign with **+** / **−**, then press one of the preset vectors — (⅛ ⅛ ⅛), (¼ ¼ ¼), (0 ¼ ⅛), (¼ 0 ¼), (0 ¼ ¼), (¼ ¼ 0), (¼ −¼ 0), (¼ −¼ ¼), (0 ¼ −⅛) — or use **Apply custom shift** for an arbitrary amount.
 
 **Atomic displacement (B)** (Debye–Waller / temperature factor):
 
@@ -289,7 +290,7 @@ The vertical button strip on the right launches the analysis and simulation wind
 
 | Button | Description | Details |
 |--------|-------------|---------|
-| Crystal Database | Search and import crystals from the bundled / online databases | [1. Crystal database](1-crystal-database.md) |
+| Crystal Database | Search and import crystals from the bundled AMCSD and the locally downloaded COD database | [1. Crystal database](1-crystal-database.md) |
 | Symmetry Information | Space-group info and *International Tables* Vol. A symmetry diagrams | [2. Symmetry information](2-symmetry-information.md) |
 | Beam Interaction | Beam–crystal interaction: reflections, attenuation, scattering factors, fluorescence | [3. Beam interaction](3-beam-interaction.md) |
 | Rotation Geometry | 3D rotation matrix / goniometer angles | [4. Rotation Geometry](4-rotation-geometry.md) |

@@ -4,7 +4,7 @@ This window represents the rotational state of a crystal as a 3×3 matrix and co
 
 ![Rotation Geometry](../assets/cap-en-auto/FormRotationMatrix.png)
 
-ReciPro uses three Euler angles — **Ψ**, **Θ**, and **Φ** — applied in **Z–X–Z** order. However, this convention does not necessarily match the goniometer axes of your actual instrument. The **Rotation Geometry** window lets you convert ReciPro's Euler angles to an arbitrarily defined coordinate system, supporting goniometer adjustment in the laboratory. <!-- 261105Cl 監査: 画面の欄の見出し・ツールチップ (Φ, Θ, Ψ) に合わせ θ → Θ に統一 -->
+ReciPro uses three Euler angles — **Ψ**, **Θ**, and **Φ** — applied in **Z–X–Z** order. However, this convention does not necessarily match the goniometer axes of your actual instrument. The **Rotation Geometry** window lets you convert ReciPro's Euler angles to goniometer angles for supported combinations of the positive laboratory X, Y and Z axes, supporting goniometer adjustment in the laboratory. <!-- 261105Cl 監査: 画面の欄の見出し・ツールチップ (Φ, Θ, Ψ) に合わせ θ → Θ に統一 -->
 
 ---
 
@@ -26,7 +26,7 @@ The small *Axes* and *Objects* views have zoom and pan disabled. There are no ke
 
 ## ReciPro coordinate system (ZXZ)
 
-The upper half of the window shows the rotation state in the "ReciPro coordinate system".
+The left half of the window shows the rotation state in the "ReciPro coordinate system".
 
 - **Φ, Θ, Ψ** are read-only boxes that show the current orientation (the Euler angles of the Main window). Rotations made while this window is closed are shown when it is reopened. <!-- 261105Cl 監査: 読み取り専用の表示・開き直したときの反映 (FormRotation.cs) -->
 - **Rotation matrix** displays the 3×3 matrix corresponding to the current rotation state.
@@ -42,7 +42,7 @@ The crystal orientation is parametrised by three rotations. Described in the **b
 The same rotation seen in the **fixed laboratory** frame is the reverse sequence — Ψ about $Z$, then Θ about $X$, then Φ about $Z$ — which is the description used in [Appendix A1.1](appendix/a1-coordinate-system/1-orientation.md). Both give the identical matrix $R$ below; Φ is simply the outermost (goniometer-like) axis and Ψ the innermost.
 
 <!-- 261105Cl コードから起こした修正。別担当がコードと再照合済み (誤りは訂正) (根拠: FormRotation.Designer.cs:numericBoxPhi/Theta/Psi, numericBox11–33 ReadOnly=true) -->
-The Φ, Θ, Ψ boxes and the nine matrix boxes are **read-only** displays. To change the orientation, rotate the crystal in the Main window, use **Paste from Excel**, or (with **Link** on) edit the experimental-axis angles below; every change is propagated to the Main window and all linked simulators.
+The Φ, Θ, Ψ boxes and the nine matrix boxes are **read-only** displays. To change the orientation, rotate the crystal in the Main window, use **Paste from Excel**, or (with **Link** on) edit the experimental-axis angles on the right; every change is propagated to the Main window and all linked simulators.
 
 ### Rotation matrix
 
@@ -107,7 +107,7 @@ The grey sphere at the centre represents the sample. The small red / green / blu
 
 ## Experimental coordinate system
 
-The lower half defines Euler angles on an arbitrary set of rotation axes and gets/sets the goniometer state. This is called the **Experimental coordinate system**.
+The right half defines Euler angles for rotation axes chosen from the positive laboratory X, Y and Z axes and gets/sets the goniometer state. This is called the **Experimental coordinate system**.
 
 ### 1st, 2nd, 3rd axes
 
@@ -150,7 +150,7 @@ If the crystal is rotated while this window is closed with **Link** on, reopenin
 1. In the laboratory, set a goniometer so that the *a*-axis of a crystal is aligned with the X-ray incidence direction and the *b*-axis is horizontal.
 2. Enter the laboratory goniometer's Euler angles in the Experimental coordinate system.
 3. In the Main window, rotate the crystal so that the *a*-axis faces the screen normal and the *b*-axis faces horizontal.
-4. Check **Link** — now, whenever you point the crystal to a different orientation in the Main window, the required goniometer angles are automatically displayed.
+4. Check **Link** — when you rotate the crystal by dragging or using the rotation buttons in the Main window, the required goniometer angles are automatically displayed.
 
 ---
 

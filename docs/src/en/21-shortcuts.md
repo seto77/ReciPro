@@ -6,10 +6,10 @@ ReciPro wires many functions to **key combinations** and to **mouse buttons comb
 
 ---
 
-## Application-wide shortcuts
+## Startup, crystal rotation and GUI capture shortcuts
 
 <!-- 261105Cl コードから起こした修正。別担当がコードと再照合済み (誤りは訂正) (根拠: FormMain.cs:FormMain_Load (KeyDown += FormMain_KeyDown), FormCaptureGUI.cs:InstallShortcutFilter, NumericBox.cs:ProcessCmdKey/tryStepByArrowKey/textBox_KeyDown) -->
-These are installed by the [main window](0-main-window.md) but stay active while the Structure Viewer, Stereonet, Diffraction Simulator, and Spot ID v1 windows are focused.
+The crystal rotation shortcuts are registered by the [main window](0-main-window.md) but stay active while the Structure Viewer, Stereonet, Diffraction Simulator, and Spot ID v1 windows are focused.
 
 | Shortcut | Action |
 |----------|--------|
@@ -49,7 +49,7 @@ Individual windows may switch pan or zoom off (for example, Electron Trajectory 
 
 ### Diffraction-pattern views { #pattern }
 
-Used by the [Diffraction Simulator](7-diffraction-simulator/index.md) pattern, the [EBSD](12-ebsd-simulation.md) Kikuchi pattern, and the 2-D [Stereonet](6-stereonet.md). The key difference from the 3-D views: **dragging rotates the crystal itself**, not just the camera, so every linked window updates together.
+Used by the [Diffraction Simulator](7-diffraction-simulator/index.md) pattern, the [EBSD](12-ebsd-simulation.md) Kikuchi pattern, and the 2-D [Stereonet](6-stereonet.md). **Dragging rotates the crystal itself**, so linked windows update together. Left-dragging in the Structure Viewer's main 3-D view also changes the crystal orientation.
 
 | Action | Result |
 |--------|--------|
@@ -61,7 +61,7 @@ Used by the [Diffraction Simulator](7-diffraction-simulator/index.md) pattern, t
 | Middle-drag | Pan |
 
 <!-- 261105Cl コードから起こした修正。別担当がコードと再照合済み (誤りは訂正) (根拠: FormDiffractionSimulator.cs:graphicsBox_MouseWheel (MouseWheelZoom=true は回折シミュレータのみ), GraphicsBox.cs:OnMouseWheel) -->
-<!-- 261124Cl 作者の決定: ステレオネットと EBSD の菊池パターンにもホイールズームを付け、右クリックの縮小率を全表示で 1/1.2 に揃えた -->The Diffraction Simulator pattern, the Stereonet and the EBSD Kikuchi pattern all zoom with the mouse wheel, re-centred on the cursor. There is no <kbd>+</kbd> / <kbd>-</kbd> key zoom.
+<!-- 261124Cl 作者の決定: ステレオネットと EBSD の菊池パターンにもホイールズームを付け、右クリックの縮小率を全表示で 1/1.2 に揃えた -->The Diffraction Simulator pattern, the Stereonet and the EBSD Kikuchi pattern all zoom with the mouse wheel, normally re-centring on the cursor. In the Diffraction Simulator, the centre stays fixed when **Fix** is checked. There is no <kbd>+</kbd> / <kbd>-</kbd> key zoom.
 
 ### Image views { #image }
 
@@ -79,7 +79,7 @@ Used by the [HRTEM/STEM](9-hrtem-stem-simulator/index.md) result panes, the [Spo
 ## Per-window reference
 
 ### 0. Main window
-[Open page →](0-main-window.md) · plus the application-wide shortcuts above.
+[Open page →](0-main-window.md) · plus the startup, crystal rotation and GUI capture shortcuts above.
 
 | Shortcut | Action |
 |----------|--------|
@@ -112,7 +112,7 @@ Symmetry information has no special key/mouse combinations. In Beam Interaction,
 | Shortcut | Action |
 |----------|--------|
 | <kbd>CTRL</kbd>+<kbd>SHIFT</kbd>+<kbd>C</kbd> | Copy the rendered image to the clipboard |
-| Left double-click an atom | Show coordinates, nearest-neighbour distances, and bond angles |
+| Left double-click an atom | Show coordinates, distances to nearby atoms, and bond angles |
 | Left-drag the crystal-axes gizmo | Rotate the model (no in-plane spin) |
 | Left-drag the light gizmo | Change the lighting direction |
 
@@ -183,7 +183,7 @@ Symmetry information has no special key/mouse combinations. In Beam Interaction,
 
 | Shortcut | Action |
 |----------|--------|
-| <kbd>CTRL</kbd>+<kbd>S</kbd> | Save the editor text back into the selected macro-list entry |
+| <kbd>CTRL</kbd>+<kbd>S</kbd> | If the name field matches the selected macro's name, save the editor text back into the selected macro-list entry |
 | <kbd>F10</kbd> | Advance one step (during step-by-step execution) |
 | Double-click a row in the function-help list | Insert that function's signature at the caret |
 | Drop a `.mcr` file on the window | Load it into the editor and add it to the macro list (the file name becomes the macro name) |
