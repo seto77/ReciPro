@@ -1417,7 +1417,7 @@ namespace ReciPro
             resources.ApplyResources(comboBoxStemHolzLayers, "comboBoxStemHolzLayers");
             comboBoxStemHolzLayers.DropDownStyle = System.Windows.Forms.ComboBoxStyle.DropDownList;
             comboBoxStemHolzLayers.FormattingEnabled = true;
-            comboBoxStemHolzLayers.Items.AddRange(new object[] { resources.GetString("comboBoxStemHolzLayers.Items"), resources.GetString("comboBoxStemHolzLayers.Items1"), resources.GetString("comboBoxStemHolzLayers.Items2"), resources.GetString("comboBoxStemHolzLayers.Items3"), resources.GetString("comboBoxStemHolzLayers.Items4") });
+            comboBoxStemHolzLayers.Items.AddRange(new object[] { resources.GetString("comboBoxStemHolzLayers.Items"), resources.GetString("comboBoxStemHolzLayers.Items1"), resources.GetString("comboBoxStemHolzLayers.Items2"), resources.GetString("comboBoxStemHolzLayers.Items3"), resources.GetString("comboBoxStemHolzLayers.Items4"), resources.GetString("comboBoxStemHolzLayers.Items5"), resources.GetString("comboBoxStemHolzLayers.Items6"), resources.GetString("comboBoxStemHolzLayers.Items7"), resources.GetString("comboBoxStemHolzLayers.Items8"), resources.GetString("comboBoxStemHolzLayers.Items9") });
             comboBoxStemHolzLayers.Name = "comboBoxStemHolzLayers";
             toolTip.SetToolTip(comboBoxStemHolzLayers, resources.GetString("comboBoxStemHolzLayers.ToolTip"));
             comboBoxStemHolzLayers.SelectedIndexChanged += StemMethod_Changed;

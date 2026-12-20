@@ -992,13 +992,13 @@ a lo largo del eje horizontal de la cuadrícula de imágenes en serie.</value>
     <value>Zonas de Laue de orden superior (HOLZ) incluidas a cada lado de la zona de orden cero. Solo para «Matriz común».
 Auto: hasta la primera zona de Laue cuando la atenuación térmica estimada de su anillo es débil; si no, ninguna. Si esa zona no se puede incluir, se usa el potencial proyectado.
 0: potencial proyectado, el más rápido. En pruebas con B = 0,5 Å² difirió de 1 en torno a un 1 % como máximo en las imágenes de campo claro y de bajo ángulo; las de alto ángulo (80–250 mrad) salieron entre un 0 y un 5 % más altas.
-1: hasta la primera zona de Laue; tarda varias veces más. 2 o 3: para comprobar.</value>
+1: hasta la primera zona de Laue; tarda varias veces más. 2 o más: para comprobar.</value>
   </data>
   <data name="comboBoxStemHolzLayers.ToolTip" xml:space="preserve">
     <value>Zonas de Laue de orden superior (HOLZ) incluidas a cada lado de la zona de orden cero. Solo para «Matriz común».
 Auto: hasta la primera zona de Laue cuando la atenuación térmica estimada de su anillo es débil; si no, ninguna. Si esa zona no se puede incluir, se usa el potencial proyectado.
 0: potencial proyectado, el más rápido. En pruebas con B = 0,5 Å² difirió de 1 en torno a un 1 % como máximo en las imágenes de campo claro y de bajo ángulo; las de alto ángulo (80–250 mrad) salieron entre un 0 y un 5 % más altas.
-1: hasta la primera zona de Laue; tarda varias veces más. 2 o 3: para comprobar.</value>
+1: hasta la primera zona de Laue; tarda varias veces más. 2 o más: para comprobar.</value>
   </data>
   <data name="comboBoxStemMethod.Items" xml:space="preserve">
     <value>Auto</value>

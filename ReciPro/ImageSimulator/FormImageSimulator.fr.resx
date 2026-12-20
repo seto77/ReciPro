@@ -998,13 +998,13 @@ le long de l'axe horizontal de la grille d'images en série.</value>
     <value>Zones de Laue d'ordre supérieur (HOLZ) prises en compte de chaque côté de la zone d'ordre zéro. « Matrice commune » seulement.
 Auto : jusqu'à la première zone de Laue quand l'amortissement thermique estimé de son anneau est faible, sinon aucune. Si cette zone ne peut pas être incluse, le potentiel projeté est utilisé.
 0 : potentiel projeté, le plus rapide. Dans des essais avec B = 0,5 Å², l'écart avec 1 était d'environ 1 % au plus pour les images en champ clair et à bas angle ; les images à grand angle (80–250 mrad) étaient plus intenses de 0 à 5 %.
-1 : jusqu'à la première zone de Laue ; plusieurs fois plus long. 2 ou 3 : pour vérification.</value>
+1 : jusqu'à la première zone de Laue ; plusieurs fois plus long. 2 ou plus : pour vérification.</value>
   </data>
   <data name="comboBoxStemHolzLayers.ToolTip" xml:space="preserve">
     <value>Zones de Laue d'ordre supérieur (HOLZ) prises en compte de chaque côté de la zone d'ordre zéro. « Matrice commune » seulement.
 Auto : jusqu'à la première zone de Laue quand l'amortissement thermique estimé de son anneau est faible, sinon aucune. Si cette zone ne peut pas être incluse, le potentiel projeté est utilisé.
 0 : potentiel projeté, le plus rapide. Dans des essais avec B = 0,5 Å², l'écart avec 1 était d'environ 1 % au plus pour les images en champ clair et à bas angle ; les images à grand angle (80–250 mrad) étaient plus intenses de 0 à 5 %.
-1 : jusqu'à la première zone de Laue ; plusieurs fois plus long. 2 ou 3 : pour vérification.</value>
+1 : jusqu'à la première zone de Laue ; plusieurs fois plus long. 2 ou plus : pour vérification.</value>
   </data>
   <data name="comboBoxStemMethod.Items" xml:space="preserve">
     <value>Auto</value>

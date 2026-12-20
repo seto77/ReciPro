@@ -1001,13 +1001,13 @@ ao longo do eixo horizontal da grade de imagens em série.</value>
     <value>Zonas de Laue de ordem superior (HOLZ) incluídas de cada lado da zona de ordem zero. Só para “Matriz comum”.
 Auto: até a primeira zona de Laue quando o amortecimento térmico estimado do seu anel é fraco; caso contrário, nenhuma. Se essa zona não puder ser incluída, usa-se o potencial projetado.
 0: potencial projetado, o mais rápido. Em testes com B = 0,5 Å² diferiu de 1 em cerca de 1 % no máximo nas imagens de campo claro e de baixo ângulo; as de alto ângulo (80–250 mrad) ficaram de 0 a 5 % mais altas.
-1: até a primeira zona de Laue; leva várias vezes mais tempo. 2 ou 3: para verificação.</value>
+1: até a primeira zona de Laue; leva várias vezes mais tempo. 2 ou mais: para verificação.</value>
   </data>
   <data name="comboBoxStemHolzLayers.ToolTip" xml:space="preserve">
     <value>Zonas de Laue de ordem superior (HOLZ) incluídas de cada lado da zona de ordem zero. Só para “Matriz comum”.
 Auto: até a primeira zona de Laue quando o amortecimento térmico estimado do seu anel é fraco; caso contrário, nenhuma. Se essa zona não puder ser incluída, usa-se o potencial projetado.
 0: potencial projetado, o mais rápido. Em testes com B = 0,5 Å² diferiu de 1 em cerca de 1 % no máximo nas imagens de campo claro e de baixo ângulo; as de alto ângulo (80–250 mrad) ficaram de 0 a 5 % mais altas.
-1: até a primeira zona de Laue; leva várias vezes mais tempo. 2 ou 3: para verificação.</value>
+1: até a primeira zona de Laue; leva várias vezes mais tempo. 2 ou mais: para verificação.</value>
   </data>
   <data name="comboBoxStemMethod.Items" xml:space="preserve">
     <value>Auto</value>

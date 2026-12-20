@@ -1001,13 +1001,13 @@ der horizontalen Achse des Bildserien-Gitters variiert.</value>
     <value>Höhere Laue-Zonen (HOLZ), die auf jeder Seite der nullten Zone einbezogen werden. Nur für „Gemeinsame Matrix“.
 Auto: bis zur ersten Laue-Zone, wenn die geschätzte thermische Dämpfung ihres Rings schwach ist, sonst keine. Lässt sich diese Zone nicht einbeziehen, wird das projizierte Potential verwendet.
 0: projiziertes Potential, am schnellsten. In Tests mit B = 0,5 Å² wichen Hellfeld- bis Kleinwinkelbilder um höchstens etwa 1 % von 1 ab; Großwinkelbilder (80–250 mrad) fielen 0–5 % höher aus.
-1: bis zur ersten Laue-Zone; dauert mehrmals so lange. 2 oder 3: zur Kontrolle.</value>
+1: bis zur ersten Laue-Zone; dauert mehrmals so lange. 2 oder mehr: zur Kontrolle.</value>
   </data>
   <data name="comboBoxStemHolzLayers.ToolTip" xml:space="preserve">
     <value>Höhere Laue-Zonen (HOLZ), die auf jeder Seite der nullten Zone einbezogen werden. Nur für „Gemeinsame Matrix“.
 Auto: bis zur ersten Laue-Zone, wenn die geschätzte thermische Dämpfung ihres Rings schwach ist, sonst keine. Lässt sich diese Zone nicht einbeziehen, wird das projizierte Potential verwendet.
 0: projiziertes Potential, am schnellsten. In Tests mit B = 0,5 Å² wichen Hellfeld- bis Kleinwinkelbilder um höchstens etwa 1 % von 1 ab; Großwinkelbilder (80–250 mrad) fielen 0–5 % höher aus.
-1: bis zur ersten Laue-Zone; dauert mehrmals so lange. 2 oder 3: zur Kontrolle.</value>
+1: bis zur ersten Laue-Zone; dauert mehrmals so lange. 2 oder mehr: zur Kontrolle.</value>
   </data>
   <data name="comboBoxStemMethod.Items" xml:space="preserve">
     <value>Auto</value>

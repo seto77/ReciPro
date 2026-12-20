@@ -983,13 +983,13 @@ lungo l'asse orizzontale della griglia di immagini seriali.</value>
     <value>Zone di Laue di ordine superiore (HOLZ) incluse da ciascun lato della zona di ordine zero. Solo per «Matrice comune».
 Auto: fino alla prima zona di Laue quando lo smorzamento termico stimato del suo anello è debole, altrimenti nessuna. Se quella zona non può essere inclusa, si usa il potenziale proiettato.
 0: potenziale proiettato, il più veloce. In prove con B = 0,5 Å² differiva da 1 di circa l'1 % al massimo nelle immagini in campo chiaro e a basso angolo; quelle ad alto angolo (80–250 mrad) risultavano più alte dello 0–5 %.
-1: fino alla prima zona di Laue; richiede parecchie volte più tempo. 2 o 3: per verifica.</value>
+1: fino alla prima zona di Laue; richiede parecchie volte più tempo. 2 o più: per verifica.</value>
   </data>
   <data name="comboBoxStemHolzLayers.ToolTip" xml:space="preserve">
     <value>Zone di Laue di ordine superiore (HOLZ) incluse da ciascun lato della zona di ordine zero. Solo per «Matrice comune».
 Auto: fino alla prima zona di Laue quando lo smorzamento termico stimato del suo anello è debole, altrimenti nessuna. Se quella zona non può essere inclusa, si usa il potenziale proiettato.
 0: potenziale proiettato, il più veloce. In prove con B = 0,5 Å² differiva da 1 di circa l'1 % al massimo nelle immagini in campo chiaro e a basso angolo; quelle ad alto angolo (80–250 mrad) risultavano più alte dello 0–5 %.
-1: fino alla prima zona di Laue; richiede parecchie volte più tempo. 2 o 3: per verifica.</value>
+1: fino alla prima zona di Laue; richiede parecchie volte più tempo. 2 o più: per verifica.</value>
   </data>
   <data name="comboBoxStemMethod.Items" xml:space="preserve">
     <value>Auto</value>

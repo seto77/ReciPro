@@ -1471,6 +1471,21 @@ For STEM images, only Per direction uses this number; Shared matrix sets its bea
   <data name="comboBoxStemHolzLayers.Items4" xml:space="preserve">
     <value>3</value>
   </data>
+  <data name="comboBoxStemHolzLayers.Items5" xml:space="preserve">
+    <value>4</value>
+  </data>
+  <data name="comboBoxStemHolzLayers.Items6" xml:space="preserve">
+    <value>5</value>
+  </data>
+  <data name="comboBoxStemHolzLayers.Items7" xml:space="preserve">
+    <value>6</value>
+  </data>
+  <data name="comboBoxStemHolzLayers.Items8" xml:space="preserve">
+    <value>7</value>
+  </data>
+  <data name="comboBoxStemHolzLayers.Items9" xml:space="preserve">
+    <value>8</value>
+  </data>
   <data name="labelStemHolzLayers.Font" type="System.Drawing.Font, System.Drawing">
     <value>Segoe UI, 9pt</value>
   </data>
@@ -1487,13 +1502,13 @@ For STEM images, only Per direction uses this number; Shared matrix sets its bea
     <value>Higher-order Laue zones (HOLZ) included on each side of the zero-order zone. Shared matrix only.
 Auto: up to the first-order Laue zone when the estimated thermal damping of its ring is weak, otherwise none. If that zone cannot be included, the projected potential is used.
 0: projected potential, the fastest. In tests with B = 0.5 Å² it differed from 1 by about 1 % or less in bright-field to low-angle images; high-angle images (80–250 mrad) came out 0–5 % higher.
-1: up to the first-order Laue zone; takes several times longer. 2 or 3: for checking.</value>
+1: up to the first-order Laue zone; takes several times longer. 2 or more: for checking.</value>
   </data>
   <data name="comboBoxStemHolzLayers.ToolTip" xml:space="preserve">
     <value>Higher-order Laue zones (HOLZ) included on each side of the zero-order zone. Shared matrix only.
 Auto: up to the first-order Laue zone when the estimated thermal damping of its ring is weak, otherwise none. If that zone cannot be included, the projected potential is used.
 0: projected potential, the fastest. In tests with B = 0.5 Å² it differed from 1 by about 1 % or less in bright-field to low-angle images; high-angle images (80–250 mrad) came out 0–5 % higher.
-1: up to the first-order Laue zone; takes several times longer. 2 or 3: for checking.</value>
+1: up to the first-order Laue zone; takes several times longer. 2 or more: for checking.</value>
   </data>
   <data name="labelStemForecast.AutoSize" type="System.Boolean, mscorlib">
     <value>True</value>
