@@ -47,7 +47,9 @@
             buttonSimulateDebyeRing = new System.Windows.Forms.Button();
             tabControlCrystals = new System.Windows.Forms.TabControl();
             tabPage2 = new System.Windows.Forms.TabPage();
-            crystalControl1 = new Crystallography.Controls.CrystalControl();
+            // crystalControl1 = new Crystallography.Controls.CrystalControl(); // 261220Ch 変更前
+            // 261220Ch 初回の VisibleChanged でタブごと選択中の結晶に差し替える。仮のタブには入力欄を作らない。
+            crystalControl1 = new System.Windows.Forms.UserControl();
             groupBoxOrientationFitting = new System.Windows.Forms.GroupBox();
             buttonLoadSetting = new System.Windows.Forms.Button();
             buttonSaveCurrentSetting = new System.Windows.Forms.Button();
@@ -258,13 +260,13 @@
             crystalControl1.Margin = new System.Windows.Forms.Padding(0);
             crystalControl1.Name = "crystalControl1";
             crystalControl1.Size = new System.Drawing.Size(508, 517);
-            crystalControl1.SkipEvent = false;
+            // crystalControl1.SkipEvent = false; // 261220Ch 変更前
             crystalControl1.TabIndex = 1002;
-            crystalControl1.VisibleBondsPolyhedraTab = false;
-            crystalControl1.VisibleEOSTab = false;
-            crystalControl1.VisiblePolycrystallineTab = true;
-            crystalControl1.VisibleReferenceTab = false;
-            crystalControl1.VisibleStressStrainTab = true;
+            // crystalControl1.VisibleBondsPolyhedraTab = false; // 261220Ch 変更前
+            // crystalControl1.VisibleEOSTab = false; // 261220Ch 変更前
+            // crystalControl1.VisiblePolycrystallineTab = true; // 261220Ch 変更前
+            // crystalControl1.VisibleReferenceTab = false; // 261220Ch 変更前
+            // crystalControl1.VisibleStressStrainTab = true; // 261220Ch 変更前
             crystalControl1.VisibleChanged += new System.EventHandler(crystalControl1_VisibleChanged);
             // 
             // groupBoxOrientationFitting
@@ -1560,7 +1562,8 @@
         private System.Windows.Forms.TabPage tabPage8;
         private System.Windows.Forms.Button buttonSearchUnrelatedOrientations;
         private System.Windows.Forms.GroupBox groupBoxGonioScan;
-        private Crystallography.Controls.CrystalControl crystalControl1;
+        // private Crystallography.Controls.CrystalControl crystalControl1; // 261220Ch 変更前
+        private System.Windows.Forms.UserControl crystalControl1; // 261220Ch
         private System.Windows.Forms.Button buttonSimulateDebyeRing;
         private System.Windows.Forms.GroupBox groupBoxCrystalProperty;
         private System.Windows.Forms.StatusStrip statusStrip1;
