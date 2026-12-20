@@ -238,7 +238,8 @@ public class MacroTests
         reject(lambda: c.ElectronTrajectoryStatistics(20, 0, 50))
         """);
     // 261219Cl 追加 (codex2 a18 §D-1): 同じ窓で STEM の計算の方法・核・HOLZ の層・弾性の上限・結晶を替えても、前の隠れた設定が次の計算に残らない
-    [Fact]
+    // [Fact] // 261220Cl 変更前: native の無い CI で落ちた
+    [NativeExeFact] // 261220Cl
     public void StemMethodSwitching() => Run("""
         c = ReciPro.Crystal
         def crystal(name, sg, sub, a, atoms):
@@ -324,7 +325,8 @@ public class MacroTests
         assert abs(s.ElasticLimit - 45) < 1e-9
         """);
 
-    [Theory] // 261220Ch 追加
+    // [Theory] // 261220Ch 追加 // 261220Cl 変更前: native の無い CI で落ちた
+    [NativeExeTheory] // 261220Cl
     [InlineData(true)]
     [InlineData(false)]
     public void SharedMatrixAndLegacyImageNames(bool save) => Run("""

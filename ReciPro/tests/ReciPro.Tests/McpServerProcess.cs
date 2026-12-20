@@ -28,6 +28,11 @@ public sealed class McpServerProcess : IDisposable
         }
     }
 
+    /// <summary>261220Cl 追加: 試す exe が native ライブラリ (Crystallography.Native) を使えるか。CI は native を組まずに試験するので、行列共有の STEM は使えない。
+    /// 単一ファイルの ZIP 版は DLL を exe の中に持つので、exe の大きさで見分ける</summary>
+    public static bool HasNative => Environment.GetEnvironmentVariable("CRYSTALLOGRAPHY_NATIVE_FLAVOR") != "none"
+        && (File.Exists(Path.Combine(Path.GetDirectoryName(ExePath), "Crystallography.Native.dll")) || new FileInfo(ExePath).Length > 50_000_000);
+
     readonly Process p;
     readonly ConcurrentDictionary<long, TaskCompletionSource<JsonObject>> pending = new();
     readonly Task reader;
@@ -192,4 +197,16 @@ public sealed class McpServerProcess : IDisposable
         p.Dispose();
         try { Directory.Delete(Home, true); } catch { }
     }
+}
+
+/// <summary>261220Cl 追加: native ライブラリの無い exe (CI) では走らせない試験 (行列共有の STEM など)</summary>
+public sealed class NativeExeFactAttribute : Xunit.FactAttribute
+{
+    public NativeExeFactAttribute() { if (!McpServerProcess.HasNative) Skip = "Crystallography.Native is required (shared-matrix STEM)"; }
+}
+
+/// <summary>261220Cl 追加: <see cref="NativeExeFactAttribute"/> の Theory 版</summary>
+public sealed class NativeExeTheoryAttribute : Xunit.TheoryAttribute
+{
+    public NativeExeTheoryAttribute() { if (!McpServerProcess.HasNative) Skip = "Crystallography.Native is required (shared-matrix STEM)"; }
 }
