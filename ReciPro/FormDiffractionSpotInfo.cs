@@ -248,11 +248,14 @@ public partial class FormDiffractionSpotInfo : FormBase
             Clipboard.SetDataObject(text); // 261105Cl 旧: sb.ToString()
         else
         {
-            var dlg = new SaveFileDialog { Filter = "*.csv|*.csv" };
-            if (dlg.ShowDialog() == DialogResult.OK)
-                using (var sw = new StreamWriter(dlg.FileName, false, Encoding.UTF8))
-                    //sw.Write(text.Replace('\t', ',')); // 261105Cl 旧: sb.ToString().Replace('\t', ',') // 261219Cl 変更前
-                    sw.Write(text); // 261219Cl 変更: BuildTableText(false) がカンマ区切りの CSV を返す
+            using var dlg = new SaveFileDialog { Filter = "*.csv|*.csv" };
+            // using (var sw = new StreamWriter(dlg.FileName, false, Encoding.UTF8)) sw.Write(text);
+            if (dlg.ShowDialog() == DialogResult.OK && !XYFile.SaveReplacing(dlg.FileName, fs => // 261220Ch
+            {
+                using var sw = new StreamWriter(fs, Encoding.UTF8);
+                sw.Write(text);
+            }))
+                MessageBox.Show(this, "Could not save the diffraction spot table. Check the destination and available disk space.", Text, MessageBoxButtons.OK, MessageBoxIcon.Error);
         }
     }
 

@@ -85,6 +85,20 @@ public sealed class McpServerProcess : IDisposable
         return r["result"]!.AsObject();
     }
 
+    // 261220Ch 追加: 呼び出し側がファイルの mutex を所有している間に要求を取り消す。取り消した要求には応答がなくてもよい。
+    public void CancelPending(string tool, JsonObject args, string jobs)
+    {
+        var id = Interlocked.Increment(ref nextId);
+        p.StandardInput.WriteLine(JsonSerializer.Serialize(new { jsonrpc = "2.0", id, method = "tools/call", @params = new { name = tool, arguments = args } }));
+        p.StandardInput.Flush();
+        if (jobs != null && !SpinWait.SpinUntil(() => Directory.Exists(jobs) && Directory.EnumerateFiles(jobs, "*.claim").Any(), 5000))
+            throw new TimeoutException("The server did not reach the job queue.");
+        if (jobs == null) Thread.Sleep(800);
+        p.StandardInput.WriteLine(JsonSerializer.Serialize(new { jsonrpc = "2.0", method = "notifications/cancelled", @params = new { requestId = id, reason = "test" } }));
+        p.StandardInput.Flush();
+        Thread.Sleep(800);
+    }
+
     public void Notify(string method)
     {
         p.StandardInput.WriteLine(new JsonObject { ["jsonrpc"] = "2.0", ["method"] = method }.ToJsonString());

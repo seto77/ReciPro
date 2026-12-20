@@ -749,16 +749,19 @@ public static class ModelExporter
         }
         while (json.Length % 4 != 0) json.WriteByte(0x20);//JSON の部は空白で 4 バイト境界に揃える
 
-        using var fs = File.Create(path);
-        var fw = new BinaryWriter(fs);
-        fw.Write(0x46546C67u);//"glTF"
-        fw.Write(2u);
-        fw.Write((uint)(12 + 8 + json.Length + 8 + bin.Length));
-        fw.Write((uint)json.Length); fw.Write(0x4E4F534Au);//"JSON"
-        json.WriteTo(fs);
-        fw.Write((uint)bin.Length); fw.Write(0x004E4942u);//"BIN\0"
-        bin.WriteTo(fs);
-        fw.Flush();
+        // using var fs = File.Create(path);
+        if (!Crystallography.XYFile.SaveReplacing(path, fs => // 261220Ch: 書き切ってから入れ替える
+        {
+            var fw = new BinaryWriter(fs);
+            fw.Write(0x46546C67u);//"glTF"
+            fw.Write(2u);
+            fw.Write((uint)(12 + 8 + json.Length + 8 + bin.Length));
+            fw.Write((uint)json.Length); fw.Write(0x4E4F534Au);//"JSON"
+            json.WriteTo(fs);
+            fw.Write((uint)bin.Length); fw.Write(0x004E4942u);//"BIN\0"
+            bin.WriteTo(fs);
+            fw.Flush();
+        })) throw new IOException($"Could not save {path}.");
     }
 
     #endregion

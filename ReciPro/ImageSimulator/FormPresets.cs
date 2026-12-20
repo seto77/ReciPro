@@ -399,7 +399,11 @@ public partial struct ImageSimulatorSetting
             merged.Root.Add(new XElement(element));
         }
         using var reader = merged.Root.CreateReader();
-        return (ImageSimulatorSetting)serializer.Deserialize(reader);
+        // return (ImageSimulatorSetting)serializer.Deserialize(reader);
+        var setting = (ImageSimulatorSetting)serializer.Deserialize(reader);
+        // 261220Ch: 旧版で保存していない方法は Apply で現在の選択を残す。起動値で補わない。
+        if (file.Element(nameof(StemHolzLayers)) == null) setting.StemHolzLayers = null;
+        return setting;
     }
     #endregion
 }

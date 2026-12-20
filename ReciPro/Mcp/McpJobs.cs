@@ -66,8 +66,10 @@ internal static class McpJobs
     // 261212Ch 変更。上のプロセス内キューを独立ワーカーに移した。
     // public static McpJob Start(string tool, ResolvedCrystal crystal, Func<McpJob, CancellationToken, Output> work, JsonNode arguments = null) // 261220Cl 変更前 (2 行)
     //     => JobWorker.Start(tool, crystal, work, arguments);
-    public static McpJob Start(string tool, ResolvedCrystal crystal, Func<McpJob, CancellationToken, Output> work, JsonNode arguments = null, string macroSha = null) // 261220Cl 変更
-        => JobWorker.Start(tool, crystal, work, arguments, macroSha);
+    // public static McpJob Start(string tool, ResolvedCrystal crystal, Func<McpJob, CancellationToken, Output> work, JsonNode arguments = null, string macroSha = null) // 261220Cl 変更 変更前
+    public static McpJob Start(string tool, ResolvedCrystal crystal, Func<McpJob, CancellationToken, Output> work, JsonNode arguments = null, string macroSha = null, CancellationToken requestToken = default) // 261220Ch
+        // => JobWorker.Start(tool, crystal, work, arguments, macroSha); 変更前
+        => JobWorker.Start(tool, crystal, work, arguments, macroSha, requestToken); // 261220Ch
 
     /// <summary>261211Cl 追加: 失敗を記録する。全文 (field・expected・suggestion も) を仕事のフォルダーの error.json に書く (私有の結果では外へ返さない文面を、利用者がローカルで読めるように)</summary>
     // static void Failed(McpJob job, McpError e) // 261212Ch 変更前
@@ -286,6 +288,7 @@ internal static class McpJobs
                 // if (latest.State is "running" or "queued") // 261220Cl 変更前
                 if (latest.State is "running" or "queued" && !(latest.Origin == "macro" && SavedMacroTools.Finished(latest))) // 261220Cl 変更: し終えたマクロは取り消せない (結果の記録だけが残っている)
                 {
+                    ct.ThrowIfCancellationRequested(); // 261220Ch: ロック待ちの間に取り消された要求は反映しない。
                     File.WriteAllBytes(latest.CancelFile, []);
                     latest.RequestCancel();
                 }
@@ -419,6 +422,9 @@ internal static class McpJobs
               (j.Tool is "simulate_saed" or "simulate_stem" or "simulate_hrtem" or "simulate_cbed" ? " show_result opens it in ReciPro for the user." : "") + Disclosure.SettingHint; // 261220Cl 追加: 見る手段と、設定を変えられるのは利用者だけであること
         // return McpTools.Ok(o, text, Disclosure.PrivateNotes(j.Notes, j.Origin), images); // 261211Cl 変更前
         // return McpTools.Ok(o, text, Disclosure.PrivateNotes(j.Notes, j.Origin, policy), images); // 261220Cl 変更前
-        return McpTools.Ok(o, text, Disclosure.PrivateNotes(j.Notes, j.Origin, policy), images, message: !summary.ContainsKey("text")); // 261220Cl 変更: 全部返すときの文は summary.text にある
+        // 261220Ch: 明示されたページだけ、テキストのみのクライアントにも返す。非公開の表には触れない。
+        if (full && artifactId != null && o["table"] is JsonObject page)
+            text += "\ntable: " + page.ToJsonString() + (o["next_offset"] is { } next ? $"\nnext_offset: {next}" : "");
+        return McpTools.Ok(o, text, Disclosure.PrivateNotes(j.Notes, j.Origin, policy), images, message: !summary.ContainsKey("text") && o["table"] == null); // 261220Cl 変更: 全部返すときの文は summary.text にある
     }
 }

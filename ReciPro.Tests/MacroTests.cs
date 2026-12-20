@@ -43,6 +43,61 @@ public class MacroTests
 
     // 261212Ch 追加。恒等方位から X 方向への 30° 傾斜、2 厚さの計算、保存時の古い結果の拒否。
     [Fact]
+    // 261220Ch 追加
+    public void DetectorKikuchi() => Run("""
+        assert ReciPro.ApiVersion >= 2
+        c = ReciPro.Crystal
+        c.BeginCreate("test")
+        c.SetSpaceGroupByNumber(225)
+        c.SetCellInAng(5.43)
+        c.AddAtom("Si1", "Si", 0, 0, 0, 1, 0.4)
+        c.Commit()
+        d = ReciPro.DifSim
+        d.Source_Electron()
+        d.Energy = 200
+        d.Open()
+        import clr
+        clr.AddReference("System.Windows.Forms")
+        from System.Windows.Forms import Application
+        from System import Object
+        from System.Reflection import BindingFlags
+        win = next(f for f in Application.OpenForms if f.GetType().Name == "FormDiffractionSimulator")
+        flags = BindingFlags.Instance | BindingFlags.NonPublic
+        t = win.GetType()
+        t.GetMethod("PrepareCaptureKikuchiDynamical", flags).Invoke(win, None)
+        win.SetVector()
+        lines = t.GetField("kikuchiLines", flags)
+        original = lines.GetValue(win)
+        assert original.Count > 0
+        win.SetVector()
+        assert Object.ReferenceEquals(original, lines.GetValue(win)), "same reflections invalidated the Kikuchi calculation"
+        from System import Array, Func
+        from System.Threading import Thread
+        def saveDetector():
+            g = win.FormDiffractionSimulatorGeometry
+            g.ShowDetectorArea = True
+            g.DetectorWidth, g.DetectorHeight = 256, 192
+            g.FootX, g.FootY = 128, 96
+            g.DetectorPixelSize = 0.1
+            args = Array[Object]([True, True, False, False, r"@DIR@\detector.png"])
+            return t.GetMethod("SaveOrCopyDetector", flags).Invoke(win, args)
+        before = win.Resolution
+        task = win.Invoke(Func[Object](saveDetector))
+        while not task.IsCompleted:
+            Application.DoEvents()
+            Thread.CurrentThread.Join(5)
+        task.GetAwaiter().GetResult()
+        assert win.Resolution == before
+        d.Close()
+        """, dir =>
+    {
+        var png = File.ReadAllBytes(Path.Combine(dir, "detector.png"));
+        Assert.Equal(new byte[] { 137, 80, 78, 71 }, png[..4]);
+        Assert.Equal(256, System.Buffers.Binary.BinaryPrimitives.ReadInt32BigEndian(png.AsSpan(16)));
+        Assert.Equal(192, System.Buffers.Binary.BinaryPrimitives.ReadInt32BigEndian(png.AsSpan(20)));
+    });
+
+    [Fact] // 261220Ch
     public void Diffraction() => Run("""
         assert ReciPro.ApiVersion >= 2
         c = ReciPro.Crystal
@@ -71,8 +126,8 @@ public class MacroTests
         def reject(action):
             try:
                 action()
-            except Exception:
-                return
+            except Exception as ex:
+                return str(ex)
             raise Exception("Expected rejection")
         reject(lambda: d.SelectCBEDThickness(2))
         reject(lambda: d.SetCBED(1, 5, 10))
@@ -80,8 +135,18 @@ public class MacroTests
         d.SetCBED(2, 0.5, 30, 20)
         reject(lambda: d.SaveAsTif(r"@DIR@\stale.tif"))
         reject(lambda: d.SaveAsEmf(r"@DIR@\stale.emf"))
+        # 261220Ch: GUI の保存 (failOnDynamicalFailure が既定の false) でも古い円盤を残さない
+        import clr
+        clr.AddReference("System.Windows.Forms")
+        from System.Windows.Forms import Application
+        win = next(f for f in Application.OpenForms if f.GetType().Name == "FormDiffractionSimulator")
+        for ext in [".svg", ".pdf"]:
+            assert "other conditions" in reject(lambda: win.SaveOrCopy(True, False, True, r"@DIR@\stale" + ext))
+        # 261220Ch: 円盤別の書き出しも、表と同じ計算結果を検査する
+        assert "other conditions" in win.FormDiffractionSimulatorCBED.CurrentTableBeams.Item2
         assert d.SimulateCBED() == 1
         assert d.SelectCBEDThickness(0) == 30
+        assert win.FormDiffractionSimulatorCBED.CurrentTableBeams.Item2 is None
         # 261212Ch 追加。浮動小数の繰り返し加算で最後の 4.3 nm を落とさない。
         reject(lambda: d.SetCBED(2, 0.5, 1, 20, 4.2, 1.1))
         d.SetCBED(2, 0.5, 1, 20, 4.3, 1.1)
@@ -258,4 +323,46 @@ public class MacroTests
         else: raise AssertionError("accepted")
         assert abs(s.ElasticLimit - 45) < 1e-9
         """);
+
+    [Theory] // 261220Ch 追加
+    [InlineData(true)]
+    [InlineData(false)]
+    public void SharedMatrixAndLegacyImageNames(bool save) => Run("""
+        c = ReciPro.Crystal
+        def crystal(name, sg, sub, a, atoms):
+            c.BeginCreate(name)
+            if sub: c.SetSpaceGroupByNumber(sg, sub)
+            else: c.SetSpaceGroupByNumber(sg)
+            c.SetCellInAng(a)
+            for x in atoms: c.AddAtom(*x)
+            c.Commit()
+            ReciPro.Dir.SetRotationMatrix(1,0,0,0,1,0,0,0,1)
+        crystal("Si", 227, "1", 5.431, [("Si1", "Si", 0, 0, 0, 1, 0.5)])
+        s = ReciPro.STEM
+        s.AccVol = 200; s.ConvergenceAngle = 12; s.DetectorInnerAngle = 14; s.DetectorOuterAngle = 40
+        s.AngularResolution = 2; s.Thickness = 10; s.Defocus = 0; s.Cs = 0; s.DeltaV = 0; s.EffectiveSourceSize = 0
+        s.SingleImageMode(); s.ImageSize(6, 6); s.ImageResolution = 50; s.Threads = 4
+        s.EdxEnabled = False; s.DisplayBoth()
+        s.Open()
+        s.Method = "auto"; s.HolzLayers = 0; s.ElasticLimit = 45; s.TdsKernel = "default"
+        s.Simulate()
+        assert "shared-matrix" in s.RunInfo()
+        """ + "\n" + (save ? """
+        from System.IO import File
+        for ext in [".pdf", ".svg"]:
+            path = r"@DIR@\untouched" + ext
+            File.WriteAllText(path, "keep")
+            s.SaveImageAsEmf(path)
+            assert File.ReadAllText(path) == "keep", ext
+            assert File.Exists(path + ".emf")
+        """ : """
+        import clr
+        clr.AddReference("System.Windows.Forms")
+        from System.Windows.Forms import Application
+        win = next(f for f in Application.OpenForms if f.GetType().Name == "FormImageSimulator")
+        waves = win.Controls.Find("groupBoxDiffractedWaves", True)[0]
+        assert not waves.Visible
+        ReciPro.HRTEM.Open()
+        assert waves.Visible, "HRTEM wave count still hidden"
+        """));
 }

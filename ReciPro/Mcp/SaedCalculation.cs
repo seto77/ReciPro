@@ -61,12 +61,14 @@ internal static class SaedCalculation
               "additionalProperties": false
             }
             """, readOnly: false, idempotent: false),
-        (args, ct) => ValueTask.FromResult(Start(args)),
+        // (args, ct) => ValueTask.FromResult(Start(args)), 変更前
+        (args, ct) => ValueTask.FromResult(Start(args, ct)), // 261220Ch
         // ["crystal_id", "zone", "up_hkl", "voltage_kv", "model", "beams", "thickness_nm", "reflections"]); // 261211Cl 変更前
         ["crystal_id", "zone", "up_hkl", "voltage_kv", "model", "g_max_nm_inv", "beams", "thickness_nm", "reflections"]); // 261211Cl
 
     /// <summary>入力を確かめ、既定を補って、仕事を始める</summary>
-    static ModelContextProtocol.Protocol.CallToolResult Start(McpArgs args)
+    // static ModelContextProtocol.Protocol.CallToolResult Start(McpArgs args) 変更前
+    static ModelContextProtocol.Protocol.CallToolResult Start(McpArgs args, CancellationToken requestToken = default) // 261220Ch
     {
         var crystal = CrystalCatalog.Get(args.String("crystal_id", 1, 160, required: true));
         // var notes = new List<McpNote>(crystal.Material?.Notes ?? []); // 261211Cl 変更前
@@ -143,7 +145,8 @@ internal static class SaedCalculation
         var request = new Request(crystal, zoneIn, axis, upIn == null ? default : (upIn[0], upIn[1], upIn[2]), voltage, beams, thicknesses, thicknessRequest, reflections,
             args.ToJson(), model, gMax); // 261211Cl
         // var job = McpJobs.Start("simulate_saed", crystal.Origin, (job, ct) => kinematical ? RunKinematical(request, notes, job, ct) : Run(request, notes, job, ct)); // 261211Cl // 261212Ch 変更前
-        var job = McpJobs.Start("simulate_saed", crystal, (job, ct) => kinematical ? RunKinematical(request, notes, job, ct) : Run(request, notes, job, ct), request.RawArguments); // 261211Cl // 261212Ch
+        // var job = McpJobs.Start("simulate_saed", crystal, (job, ct) => kinematical ? RunKinematical(request, notes, job, ct) : Run(request, notes, job, ct), request.RawArguments); // 261211Cl // 261212Ch 変更前
+        var job = McpJobs.Start("simulate_saed", crystal, (job, ct) => kinematical ? RunKinematical(request, notes, job, ct) : Run(request, notes, job, ct), request.RawArguments, requestToken: requestToken); // 261220Ch
         var o = new JsonObject { ["job_id"] = job.Id, ["state"] = job.State, ["model"] = model };
         if (!kinematical) o["thickness_points"] = thicknesses.Length;
         // return McpTools.Ok(o, kinematical ? $"Started job {job.Id} (kinematical SAED). Poll job_status, then call job_result." // 261211Cl 変更前 (2 行)

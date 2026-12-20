@@ -1129,7 +1129,14 @@ public partial class FormStereonet : FormBase
         //if (!filename.EndsWith(".emf", StringComparison.OrdinalIgnoreCase)) filename += ".emf"; // 261219Cl 変更前
         //if (!filename.EndsWith(".emf", StringComparison.OrdinalIgnoreCase) && !filename.EndsWith(".svg", StringComparison.OrdinalIgnoreCase)) filename += ".emf"; // 261219Cl 変更: .svg はそのまま // 261219Cl 変更前 (PDF を足す前)
         if (!ClipboardMetafileHelper.HasVectorExtension(filename)) filename += ".emf"; // 261219Cl 変更: .svg・.pdf はそのまま
-        ClipboardMetafileHelper.SaveOrCopyDrawingAsEnhMetafile(this.Handle, g => Draw(g), filename);
+        try // 261220Ch
+        {
+            ClipboardMetafileHelper.SaveOrCopyDrawingAsEnhMetafile(this.Handle, g => Draw(g), filename);
+        }
+        catch (Exception ex) when (ex is System.IO.IOException or UnauthorizedAccessException)
+        {
+            MessageBox.Show(this, ex.Message, Text, MessageBoxButtons.OK, MessageBoxIcon.Error);
+        }
     }
 
     private void pageSetupToolStripMenuItem_Click(object sender, EventArgs e)

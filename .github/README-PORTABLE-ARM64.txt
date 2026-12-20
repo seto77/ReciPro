@@ -69,10 +69,12 @@ Notes
   HKCU (HKEY_CURRENT_USER\Software\Crystallography\ReciPro). These
   registry settings are shared with x64 builds of ReciPro running on
   the same PC (under emulation).
-- The in-app "Check Updates" menu is hidden in the portable package.
-  To update, download the latest ARM64 package from the official
-  ReciPro GitHub Releases page:
-  https://github.com/seto77/ReciPro/releases/latest
+- Help > Check for updates checks for a newer version. If one is available,
+  choose Yes to open the latest release page. Download and extract the
+  portable ZIP for your processor. Keep README-PORTABLE.txt beside ReciPro.exe.
+- If you move ReciPro.exe after registering it with an AI assistant, open
+  Options > AI integration (MCP)… and choose Update, then Apply. Check the
+  working directory and whether the server is enabled in the client.
 - Windows Defender SmartScreen or institutional security software may
   warn about newly downloaded unsigned research software. Download
   ReciPro only from the official GitHub Releases page:

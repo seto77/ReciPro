@@ -10,7 +10,7 @@ ReciPro itself is distributed under the MIT License. See `LICENSE.md`.
 
 ## Status of this document
 
-Last reviewed: 2026-09-18 (260918Cl: Temari dataset-factors updated to **v2.0.0** (DOI 10.5281/zenodo.22820415, every table computed / not_certified). 260818Cl: dataset-factors v1.0.0 (f_x / f_e) added as a second CC BY 4.0 embedded resource — see "Atomic scattering factor tables" below).
+Last reviewed on 2026-12-20 for the MCP additions, native data sources and packaging. Previous review: 2026-09-18 (260918Cl: Temari dataset-factors updated to **v2.0.0** (DOI 10.5281/zenodo.22820415, every table computed / not_certified). 260818Cl: dataset-factors v1.0.0 (f_x / f_e) added as a second CC BY 4.0 embedded resource — see "Atomic scattering factor tables" below).
 Prior reviews: 2026-08-12 (260812Cl: ionization-table licence rewrite of 2026-08-11 reflected; Kirkland Appendix C parameters listed; WK X-ray factors now also feed the electron absorptive tail).
 Prior reviews: 2026-07-15 (260715Ch: WiX and active SignPath scope reconciled); 2026-06-12 (win-arm64 additions).
 
@@ -20,7 +20,7 @@ Video export was migrated from a bundled GPL ffmpeg to the OS-provided **Windows
 
 **Update 2026-06-06:** xraylib 4.2.1 (BSD-3-Clause) was bundled as the native DLL `libxrl-11.dll` to provide X-ray physics reference data (anomalous-dispersion factors, photon attenuation / interaction cross sections, and fluorescence parameters) for the "Beam Interaction" window. It is a permissively-licensed third-party binary; see the [xraylib](#xraylib-bundled-third-party-native-data-library) entry under Native libraries and the not-re-signed note in [Code-signing note](#code-signing-note).
 
-**Update 2026-06-12 (win-arm64):** an experimental native ARM64 portable package (`ReciPro-v.X-arm64.zip`) is now published on the GitHub Releases page alongside the unchanged x64 artifacts. Because no upstream win-arm64 binaries exist for GLFW (the `OpenTK.redist.glfw` NuGet package has no win-arm64 asset; GLFW publishes no official arm64 Windows binaries) or for xraylib (conda-forge / vcpkg / MSYS2 all lack win-arm64), the win-arm64 `glfw3.dll` and `libxrl-11.dll` are **built from unmodified upstream release sources by this repository's CI** (`.github/workflows/build-native-deps-arm64.yml`, windows-11-arm runner, static CRT `/MT`) and committed under `ReciPro\native\win-arm64\` together with provenance files (`glfw3.arm64.PROVENANCE.txt`, `libxrl-11.arm64.PROVENANCE.txt`: source tarball URL + SHA256, build commands, output SHA256, Actions run URL). They remain third-party components under their upstream licenses. Both portable ZIPs (win-x64 and win-arm64) are single-file publishes: the managed third-party assemblies and the bundled `libxrl-11.dll` / `glfw3.dll` are embedded inside `ReciPro.exe` (extracted to a per-user cache at first run) rather than shipped as loose files. Both MSI variants are framework-dependent WiX packages. <!-- 260715Ch -->
+**Windows packages.** The x64 and experimental ARM64 portable ZIPs contain a self-contained single-file application. The MSI packages use the installed .NET Desktop Runtime. CI builds GLFW for ARM64 and xraylib for both architectures. Build records are under `ReciPro\native\win-x64` and `ReciPro\native\win-arm64`.
 
 ## NuGet / managed libraries
 
@@ -30,20 +30,22 @@ These ship as managed assemblies inside the MSI (packaged through the ReciPro pu
 |------|---------|---------|-----------------------|--------------|---------|--------------------|-------|
 | BitMiracle.LibTiff.NET | 2.4.660 | Managed TIFF read/write | Bundled (DLL) | https://github.com/BitMiracle/libtiff.net | BSD-3-Clause (New BSD) — `TODO: confirm` exact text | No (third-party) | Used by ReciPro only. Not MIT. |
 | Tomlyn | 2.11.2 | Edit Codex MCP configuration | Bundled (DLL) | https://github.com/xoofx/Tomlyn | BSD-2-Clause | No (third-party) | See Tomlyn.LICENSE.txt. <!-- 261213Ch --> |
+| ModelContextProtocol.Core | 2.5.0 | MCP server and protocol | Bundled | https://github.com/modelcontextprotocol/csharp-sdk | Apache-2.0 (NuGet metadata) | No (third-party) | See the licensing transition statement and notices below. |
+| Microsoft.Extensions.AI.Abstractions | 11.1.0 | MCP dependency | Bundled | https://github.com/dotnet/extensions | MIT | No (third-party) | License and notices below. |
 | IronPython | 3.4.2 | Python implementation for .NET (macro engine) | Bundled (DLL) | https://github.com/IronLanguages/ironpython3 | Apache-2.0 | No (third-party) | Used by ReciPro and Crystallography.Controls. 3.x is Apache-2.0 (older 2.x was MS-PL); include the `NOTICE` + Apache-2.0 text. |
 | MathNet.Numerics | 6.0.0-beta2 | Numerical / scientific computing | Bundled (DLL) | https://numerics.mathdotnet.com/ | MIT | No (third-party) | Pre-release (beta) version. Used across all four shipping projects. |
 | OpenTK | 4.9.4 | OpenGL/OpenAL/OpenCL bindings | Bundled (DLL) | https://github.com/opentk/opentk | MIT | No (third-party) | Used across all four shipping projects. Ships `glfw3.dll` (zlib/libpng license) as a runtime native asset **for win-x64 only** (via `OpenTK.redist.glfw`, restored version 3.4.0.44); the win-arm64 build instead bundles a self-built `glfw3.dll` — see [GLFW](#glfw-bundled-native-windowing-library) under Native libraries. |
 | MemoryPack | 1.22.0 | Zero-encoding binary serializer (Cysharp) | Bundled (DLL) | https://github.com/Cysharp/MemoryPack | MIT | No (third-party) | Used by Crystallography (`.cdb4` crystal-database serialization). |
 | PureHDF | 2.2.0 | Pure C# HDF5 reader/writer | Bundled (DLL) | https://github.com/Apollo3zehn/PureHDF | MIT | No (third-party) | Used by Crystallography. |
 | WpfMath | 2.1.0 | WPF LaTeX math rendering (LabelTex/LabelLaTeX) | Bundled (DLL) | https://github.com/ForNeVeR/wpf-math | MIT | No (third-party) | Used by Crystallography.Controls. |
-| System.Management | 11.0.0 | WMI access (Microsoft official package) | Bundled (DLL) | https://github.com/dotnet/runtime | MIT | No (third-party) | Used by Crystallography.OpenGL. |
-| System.Numerics.Tensors | 11.0.0 | SIMD-accelerated span math (`TensorPrimitives`; used for large `double` sums) | Bundled (DLL) | https://github.com/dotnet/runtime | MIT | No (third-party) | Microsoft official package. Used by Crystallography (shared by all four shipping projects) and ReciPro. Added 261111Cl when SimdLinq / ZLinq were removed. |
+| System.Management | 11.0.1 | WMI access (Microsoft official package) | Bundled (DLL) | https://github.com/dotnet/runtime | MIT | No (third-party) | Used by Crystallography.OpenGL. |
+| System.Numerics.Tensors | 11.0.1 | SIMD-accelerated span math (`TensorPrimitives`; used for large `double` sums) | Bundled (DLL) | https://github.com/dotnet/runtime | MIT | No (third-party) | Microsoft official package. Used by Crystallography (shared by all four shipping projects) and ReciPro. Added 261111Cl when SimdLinq / ZLinq were removed. |
 
-Target framework: `net11.0-windows` for all four shipping projects (ReciPro, Crystallography, Crystallography.Controls, Crystallography.OpenGL).
+Target framework: `net11.0-windows` for all five shipping projects (ReciPro, Crystallography, Crystallography.Controls, Crystallography.OpenGL, Crystallography.Mcp).
 
 Notes on inventory completeness:
 
-- The vendored `OpenTK.GLControl` subproject (under `Crystallography.OpenGL\OpenTK.GLControl\`) is OpenTK's `GLControl` WinForms control source (https://github.com/opentk/GLControl, MIT, © Team OpenTK), copied into the repo. It references `OpenTK.Graphics 4.8.2` and `OpenTK.Windowing.Desktop 4.8.2`, but the subproject is **not** referenced by any shipping project and is not in the shipping build graph. It is covered by the OpenTK (MIT) attribution above.
+- The vendored `OpenTK.GLControl` subproject (under `Crystallography.OpenGL\OpenTK.GLControl\`) is OpenTK's `GLControl` WinForms control source (https://github.com/opentk/GLControl, MIT, © Team OpenTK), copied into the repo. It references `OpenTK.Graphics 4.9.4` and `OpenTK.Windowing.Desktop 4.9.4`, but the subproject is **not** referenced by any shipping project and is not in the shipping build graph. It is covered by the OpenTK (MIT) attribution above.
 - Removed / commented-out packages that are **not** active dependencies and must not be listed: `MathNet.Numerics.MKL.Win-x64` (removed 260405Cl), `MathNet.Numerics.Providers.MKL` 6.0.0-beta2 (removed 261203Cl together with the runtime MKL download; Math.NET runs with its managed provider), `NativeMemoryArray` 1.2.2 (removed 260407Cl), `SixLabors.ImageSharp` 4.0.0 (removed 260513Cl), `System.Linq.Dynamic.Core` (replaced 260427Cl), `DynamicExpresso.Core` (removed 261111Cl; symmetry operations are parsed in-house), `SimdLinq` 1.3.2 and `ZLinq` (removed 261111Cl; replaced by standard LINQ and `System.Numerics.Tensors`), and a legacy `ImagingSolution.Control.GraphicsBox` direct DLL reference (commented out).
 - No SQLite dependency: there is no `Community.CsharpSqlite` or other SQLite reference in any `.csproj`/`.cs` (the crystal database uses the Brotli + MemoryPack `.cdb4` format).
 
@@ -72,11 +74,11 @@ In both cases GLFW (https://www.glfw.org/, zlib/libpng license) remains a third-
 
 ### xraylib (bundled, third-party native data library)
 
-A standalone, permissively-licensed third-party native DLL that embeds X-ray physics reference-data tables. The win-x64 binary is **not** built from this repository (it comes from conda-forge); the win-arm64 binary is built from unmodified upstream source by this repository's CI. In both cases it remains a third-party component and is **not** re-signed by ReciPro.
+This repository’s CI builds xraylib 4.2.1 for both x64 and ARM64. Before compilation the build replaces three unused data tables (`kissel_pe.dat`, `comptonprofiles.dat` and `auger_rates.dat`) with empty files. The provenance files record the source and binary hashes and the build commands.
 
 | Name | Version | Purpose | Bundled or downloaded | Upstream URL | License | Signed by ReciPro? | Notes |
 |------|---------|---------|-----------------------|--------------|---------|--------------------|-------|
-| xraylib | 4.2.1 (soname `libxrl-11`) | X-ray physics reference data for the "Beam Interaction" window: anomalous-dispersion factors (f′, f″), photon mass attenuation / interaction cross sections (total / photoelectric / Rayleigh / Compton / energy-absorption), atomic form and incoherent-scattering functions, fluorescence yields, characteristic-line energies and radiative rates, and absorption-edge energies and jump ratios. | **Bundled** — `libxrl-11.dll` (~14.8 MB; physical data tables embedded in the DLL). Shipped via RID-conditional `ReciPro.csproj` `<Content>` items with `CopyToOutputDirectory` + `CopyToPublishDirectory=PreserveNewest` (self-contained publish does not otherwise pick up native DLLs): `native\win-x64\libxrl-11.dll` for win-x64, `native\win-arm64\libxrl-11.dll` for win-arm64 (both flattened to the output root via `TargetPath`). In the single-file portable ZIPs it is embedded inside `ReciPro.exe`. | https://github.com/tschoonj/xraylib | BSD-3-Clause | No (third-party) | Added 260606. **win-x64**: obtained from the conda-forge win-64 package (`xraylib-4.2.1`) and renamed from `xrl-11.dll` to `libxrl-11.dll` to match the upstream soname convention (the DLL does not reference its own name); runtime dependencies are `VCRUNTIME140.dll` + UCRT + `KERNEL32` only (no conda-specific dependencies). **win-arm64**: no prebuilt binary exists (conda-forge / vcpkg / MSYS2 all lack win-arm64), so the DLL is built from the unmodified upstream 4.2.1 release tarball by this repository's CI (`build-native-deps-arm64.yml`, meson, static CRT `/MT`, `meson test` passing) with the same rename; committed at `ReciPro\native\win-arm64\libxrl-11.dll`, full provenance in `ReciPro\native\win-arm64\libxrl-11.arm64.PROVENANCE.txt`. The BSD-3-Clause license text (`ReciPro\native\libxrl-11.LICENSE.txt`) ships alongside as `libxrl-11.LICENSE.txt`. Called from `Crystallography/Xraylib.cs` (P/Invoke, `ExactSpelling`). Recommended citation: T. Schoonjans et al. (2011) *Spectrochim. Acta Part B* **66**, 776-784, https://doi.org/10.1016/j.sab.2011.09.011. |
+| xraylib | 4.2.1 (`libxrl-11`) | X-ray scattering, attenuation, characteristic lines and fluorescence data | Bundled (DLL) | https://github.com/tschoonj/xraylib | BSD-3-Clause | No (third-party) | The BSD-3-Clause license text (`ReciPro\native\libxrl-11.LICENSE.txt`) ships alongside as `libxrl-11.LICENSE.txt`. Called from `Crystallography/Xraylib.cs` (P/Invoke, `ExactSpelling`). Recommended citation: T. Schoonjans et al. (2011) *Spectrochim. Acta Part B* **66**, 776-784, https://doi.org/10.1016/j.sab.2011.09.011. |
 
 ## Video encoding via Media Foundation
 
@@ -197,20 +199,370 @@ is relative 1e-12. See `.project-guidance/ReciPro/ReciPro_Temari散乱因子統�
 | Images | UI / equation / diagram PNGs in `ReciPro\image\` appear to be **ReciPro's own**, generated from `image\Equations.pptx` / `アイコン.cvx`. | None found. `TODO: confirm` none of the equation/diagram PNGs were copied from a third-party publication. |
 | Sample data | `initial.xml` (~66 default crystals seeded on first run) — ReciPro's own format/content, author-created. Shipped via `ReciPro.csproj`. | None required. |
 | Demo media | `img\recipro_demo.mp4` (~10 MB) — ReciPro's own. `TODO: confirm` whether it ships (not referenced in csproj `Content`; appears not to be packaged). | None required. |
-| Manuals / PDFs | `doc\ReciProManual(en).pdf`, `doc\ReciProManual(ja).pdf`, `doc\Bethe.pdf`, `doc\Hrtem.pdf` — ReciPro's own content, shipped. | None required. |
+| Manuals / PDFs | The current manual is on [GitHub Pages](https://seto77.github.io/ReciPro/). Earlier PDFs are archived separately. | None required. |
 
 ## Code-signing note
-
-The intended code-signing scope is limited to ReciPro release artifacts and binaries **built from this repository**. ReciPro signs:
-
-- `ReciPro.exe` and `apphost.exe`;
-- the in-house managed assemblies `Crystallography.dll`, `Crystallography.Controls.dll`, `Crystallography.OpenGL.dll` (and their satellite resource DLLs);
-- the in-house native DLLs `Crystallography.Native.dll`, `Crystallography.Native.avx2.dll`, `Crystallography.Native.avx512.dll` (these compile in MPL-2.0 Eigen, which remains compatible).
 
 Third-party binaries must **not** be re-signed as if they were maintained by ReciPro. In particular:
 
 - The redistributed **NuGet runtime DLLs** (OpenTK and its win-x64 `glfw3.dll`, MathNet.Numerics, IronPython, BitMiracle.LibTiff.NET, MemoryPack, PureHDF, WpfMath, System.Management, System.Numerics.Tensors, etc.) keep their own upstream provenance and licenses as listed above and must not be re-signed or relicensed as ReciPro's MIT code.
-- The bundled **xraylib** native DLL (`libxrl-11.dll`, BSD-3-Clause) is a third-party component and must not be re-signed or relicensed as ReciPro's MIT code. This applies to both the win-x64 binary (obtained from conda-forge) and the win-arm64 binary (compiled from unmodified upstream source by this repository's CI — compiling third-party source in CI does not make it ReciPro-maintained code; see the PROVENANCE file).
+- Both x64 and ARM64 builds of `libxrl-11.dll` are third-party components distributed under the xraylib BSD-3-Clause license.
 - The win-arm64 **GLFW** DLL (`glfw3.dll`, zlib/libpng), likewise compiled from unmodified upstream source by this repository's CI, is a third-party component under the same rule.
 
 Since v.4.942, SignPath signs the x64 WiX MSI container and the x64 portable single-file `ReciPro.exe` before release. The framework-dependent executable and DLLs inside the MSI are not individually signed; their integrity is covered by the signed MSI container. The loose `Crystallography.Native*.dll` files in the x64 portable ZIP are also not individually signed. The experimental Arm64 MSI, portable executable, and native DLLs currently remain unsigned. In both portable packages, third-party libraries embedded inside the single-file bundle retain their own provenance and are not individually re-signed. See `CODE_SIGNING.md` for the release-artifact signing policy. This notice is not a substitute for the upstream license texts — refer to each upstream project or data provider for authoritative terms. <!-- 260715Ch: verified against release.yml and v.4.943 artifacts -->
+
+## MCP dependency licenses and notices
+
+### ModelContextProtocol.Core 2.5.0
+
+© Model Context Protocol a Series of LF Projects, LLC.
+
+[LICENSE](https://github.com/modelcontextprotocol/csharp-sdk/blob/4e4544d127659e0966aeaa404c12932cc0e1572f/LICENSE)
+
+````text
+The MCP project is undergoing a licensing transition from the MIT License to the Apache License, Version 2.0 ("Apache-2.0"). All new code and specification contributions to the project are licensed under Apache-2.0. Documentation contributions (excluding specifications) are licensed under CC-BY-4.0.
+
+Contributions for which relicensing consent has been obtained are licensed under Apache-2.0. Contributions made by authors who originally licensed their work under the MIT License and who have not yet granted explicit permission to relicense remain licensed under the MIT License.
+
+No rights beyond those granted by the applicable original license are conveyed for such contributions.
+
+---
+
+                                 Apache License
+                           Version 2.0, January 2004
+                        http://www.apache.org/licenses/
+
+   TERMS AND CONDITIONS FOR USE, REPRODUCTION, AND DISTRIBUTION
+
+   1. Definitions.
+
+      "License" shall mean the terms and conditions for use, reproduction,
+      and distribution as defined by Sections 1 through 9 of this document.
+
+      "Licensor" shall mean the copyright owner or entity authorized by
+      the copyright owner that is granting the License.
+
+      "Legal Entity" shall mean the union of the acting entity and all
+      other entities that control, are controlled by, or are under common
+      control with that entity. For the purposes of this definition,
+      "control" means (i) the power, direct or indirect, to cause the
+      direction or management of such entity, whether by contract or
+      otherwise, or (ii) ownership of fifty percent (50%) or more of the
+      outstanding shares, or (iii) beneficial ownership of such entity.
+
+      "You" (or "Your") shall mean an individual or Legal Entity
+      exercising permissions granted by this License.
+
+      "Source" form shall mean the preferred form for making modifications,
+      including but not limited to software source code, documentation
+      source, and configuration files.
+
+      "Object" form shall mean any form resulting from mechanical
+      transformation or translation of a Source form, including but
+      not limited to compiled object code, generated documentation,
+      and conversions to other media types.
+
+      "Work" shall mean the work of authorship, whether in Source or
+      Object form, made available under the License, as indicated by a
+      copyright notice that is included in or attached to the work
+      (an example is provided in the Appendix below).
+
+      "Derivative Works" shall mean any work, whether in Source or Object
+      form, that is based on (or derived from) the Work and for which the
+      editorial revisions, annotations, elaborations, or other modifications
+      represent, as a whole, an original work of authorship. For the purposes
+      of this License, Derivative Works shall not include works that remain
+      separable from, or merely link (or bind by name) to the interfaces of,
+      the Work and Derivative Works thereof.
+
+      "Contribution" shall mean any work of authorship, including
+      the original version of the Work and any modifications or additions
+      to that Work or Derivative Works thereof, that is intentionally
+      submitted to the Licensor for inclusion in the Work by the copyright
+      owner or by an individual or Legal Entity authorized to submit on behalf
+      of the copyright owner. For the purposes of this definition, "submitted"
+      means any form of electronic, verbal, or written communication sent
+      to the Licensor or its representatives, including but not limited to
+      communication on electronic mailing lists, source code control systems,
+      and issue tracking systems that are managed by, or on behalf of, the
+      Licensor for the purpose of discussing and improving the Work, but
+      excluding communication that is conspicuously marked or otherwise
+      designated in writing by the copyright owner as "Not a Contribution."
+
+      "Contributor" shall mean Licensor and any individual or Legal Entity
+      on behalf of whom a Contribution has been received by Licensor and
+      subsequently incorporated within the Work.
+
+   2. Grant of Copyright License. Subject to the terms and conditions of
+      this License, each Contributor hereby grants to You a perpetual,
+      worldwide, non-exclusive, no-charge, royalty-free, irrevocable
+      copyright license to reproduce, prepare Derivative Works of,
+      publicly display, publicly perform, sublicense, and distribute the
+      Work and such Derivative Works in Source or Object form.
+
+   3. Grant of Patent License. Subject to the terms and conditions of
+      this License, each Contributor hereby grants to You a perpetual,
+      worldwide, non-exclusive, no-charge, royalty-free, irrevocable
+      (except as stated in this section) patent license to make, have made,
+      use, offer to sell, sell, import, and otherwise transfer the Work,
+      where such license applies only to those patent claims licensable
+      by such Contributor that are necessarily infringed by their
+      Contribution(s) alone or by combination of their Contribution(s)
+      with the Work to which such Contribution(s) was submitted. If You
+      institute patent litigation against any entity (including a
+      cross-claim or counterclaim in a lawsuit) alleging that the Work
+      or a Contribution incorporated within the Work constitutes direct
+      or contributory patent infringement, then any patent licenses
+      granted to You under this License for that Work shall terminate
+      as of the date such litigation is filed.
+
+   4. Redistribution. You may reproduce and distribute copies of the
+      Work or Derivative Works thereof in any medium, with or without
+      modifications, and in Source or Object form, provided that You
+      meet the following conditions:
+
+      (a) You must give any other recipients of the Work or
+          Derivative Works a copy of this License; and
+
+      (b) You must cause any modified files to carry prominent notices
+          stating that You changed the files; and
+
+      (c) You must retain, in the Source form of any Derivative Works
+          that You distribute, all copyright, patent, trademark, and
+          attribution notices from the Source form of the Work,
+          excluding those notices that do not pertain to any part of
+          the Derivative Works; and
+
+      (d) If the Work includes a "NOTICE" text file as part of its
+          distribution, then any Derivative Works that You distribute must
+          include a readable copy of the attribution notices contained
+          within such NOTICE file, excluding those notices that do not
+          pertain to any part of the Derivative Works, in at least one
+          of the following places: within a NOTICE text file distributed
+          as part of the Derivative Works; within the Source form or
+          documentation, if provided along with the Derivative Works; or,
+          within a display generated by the Derivative Works, if and
+          wherever such third-party notices normally appear. The contents
+          of the NOTICE file are for informational purposes only and
+          do not modify the License. You may add Your own attribution
+          notices within Derivative Works that You distribute, alongside
+          or as an addendum to the NOTICE text from the Work, provided
+          that such additional attribution notices cannot be construed
+          as modifying the License.
+
+      You may add Your own copyright statement to Your modifications and
+      may provide additional or different license terms and conditions
+      for use, reproduction, or distribution of Your modifications, or
+      for any such Derivative Works as a whole, provided Your use,
+      reproduction, and distribution of the Work otherwise complies with
+      the conditions stated in this License.
+
+   5. Submission of Contributions. Unless You explicitly state otherwise,
+      any Contribution intentionally submitted for inclusion in the Work
+      by You to the Licensor shall be under the terms and conditions of
+      this License, without any additional terms or conditions.
+      Notwithstanding the above, nothing herein shall supersede or modify
+      the terms of any separate license agreement you may have executed
+      with Licensor regarding such Contributions.
+
+   6. Trademarks. This License does not grant permission to use the trade
+      names, trademarks, service marks, or product names of the Licensor,
+      except as required for reasonable and customary use in describing the
+      origin of the Work and reproducing the content of the NOTICE file.
+
+   7. Disclaimer of Warranty. Unless required by applicable law or
+      agreed to in writing, Licensor provides the Work (and each
+      Contributor provides its Contributions) on an "AS IS" BASIS,
+      WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or
+      implied, including, without limitation, any warranties or conditions
+      of TITLE, NON-INFRINGEMENT, MERCHANTABILITY, or FITNESS FOR A
+      PARTICULAR PURPOSE. You are solely responsible for determining the
+      appropriateness of using or redistributing the Work and assume any
+      risks associated with Your exercise of permissions under this License.
+
+   8. Limitation of Liability. In no event and under no legal theory,
+      whether in tort (including negligence), contract, or otherwise,
+      unless required by applicable law (such as deliberate and grossly
+      negligent acts) or agreed to in writing, shall any Contributor be
+      liable to You for damages, including any direct, indirect, special,
+      incidental, or consequential damages of any character arising as a
+      result of this License or out of the use or inability to use the
+      Work (including but not limited to damages for loss of goodwill,
+      work stoppage, computer failure or malfunction, or any and all
+      other commercial damages or losses), even if such Contributor
+      has been advised of the possibility of such damages.
+
+   9. Accepting Warranty or Additional Liability. While redistributing
+      the Work or Derivative Works thereof, You may choose to offer,
+      and charge a fee for, acceptance of support, warranty, indemnity,
+      or other liability obligations and/or rights consistent with this
+      License. However, in accepting such obligations, You may act only
+      on Your own behalf and on Your sole responsibility, not on behalf
+      of any other Contributor, and only if You agree to indemnify,
+      defend, and hold each Contributor harmless for any liability
+      incurred by, or claims asserted against, such Contributor by reason
+      of your accepting any such warranty or additional liability.
+
+   END OF TERMS AND CONDITIONS
+
+---
+
+MIT License
+
+Copyright (c) 2024-2026 Model Context Protocol a Series of LF Projects, LLC.
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+---
+
+Creative Commons Attribution 4.0 International (CC-BY-4.0)
+
+Documentation in this project (excluding specifications) is licensed under
+CC-BY-4.0. See https://creativecommons.org/licenses/by/4.0/legalcode for
+the full license text.
+````
+
+[THIRD-PARTY-NOTICES.txt](https://github.com/modelcontextprotocol/csharp-sdk/blob/4e4544d127659e0966aeaa404c12932cc0e1572f/THIRD-PARTY-NOTICES.txt)
+
+````text
+The MCP C# SDK uses third-party libraries or other resources that may be
+distributed under licenses different than the MCP C# SDK software.
+
+In the event that we accidentally failed to list a required notice, please
+bring it to our attention. Post an issue or email us:
+
+           dotnet@microsoft.com
+
+The attached notices are provided for information only.
+
+License notice for mcpdotnet
+----------------------------
+
+MIT License
+
+Copyright (c) 2024 Peder Holdgaard Pedersen
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+License notice for Polyfills
+----------------------------------
+
+The MIT License (MIT)
+
+Copyright (c) .NET Foundation and Contributors
+
+All rights reserved.
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+License notice for URI Template Tests
+-------------------------------------
+
+Copyright 2011- The Authors
+
+Licensed under the Apache License, Version 2.0 (the "License");
+you may not use this file except in compliance with the License.
+You may obtain a copy of the License at
+
+    http://www.apache.org/licenses/LICENSE-2.0
+
+Unless required by applicable law or agreed to in writing, software
+distributed under the License is distributed on an "AS IS" BASIS,
+WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+See the License for the specific language governing permissions and
+limitations under the License.
+````
+
+### Microsoft.Extensions.AI.Abstractions 11.1.0
+
+© Microsoft Corporation. All rights reserved.
+
+[LICENSE](https://github.com/dotnet/extensions/blob/ec513f282588f3913b27da41b51bca01c333b3a7/LICENSE)
+
+````text
+The MIT License (MIT)
+
+Copyright (c) .NET Foundation. All rights reserved.
+
+All rights reserved.
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+````
+
+[THIRD-PARTY-NOTICES.TXT](https://github.com/dotnet/extensions/blob/ec513f282588f3913b27da41b51bca01c333b3a7/THIRD-PARTY-NOTICES.TXT)
+
+````text
+.NET Core uses third-party libraries or other resources that may be
+distributed under licenses different than the .NET Core software.
+
+In the event that we accidentally failed to list a required notice, please
+bring it to our attention. Post an issue or email us:
+
+           dotnet@microsoft.com
+
+The attached notices are provided for information only.
+````

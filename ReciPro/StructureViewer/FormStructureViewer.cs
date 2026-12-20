@@ -1705,11 +1705,18 @@ public partial class FormStructureViewer : FormBase
             return;
 
         //260805Cl 変更: 組み立て〜出力〜ログを ExportModel へ集約 (マクロ StructureViewer.Export3DModel と共用)。旧実装は本メソッド内に展開されていた (commit 71af90ee 参照)
-        ExportModel(sfd.FileName, dlg.Use3mf, dlg.MmPerNm,
-            dlg.IncludeAtoms, dlg.IncludeBonds, dlg.IncludePolyhedra, dlg.PolyhedraAsEdges, dlg.PolyEdgeRadiusNm,
-            dlg.IncludeCellEdges, dlg.EdgeRadiusNm, dlg.ThickenBonds, dlg.MinBondRadiusNm, snaps, lineSnaps,
-            dlg.PolyhedraAsMesh, dlg.PolyPitchNm, dlg.PolyBarRadiusNm,//260805Cl 追加: 透かし格子 (バー径は稜線とは別指定)
-            dlg.UseGlb);//261219Cl 追加: glTF (GLB)
+        try // 261220Ch
+        {
+            ExportModel(sfd.FileName, dlg.Use3mf, dlg.MmPerNm,
+                dlg.IncludeAtoms, dlg.IncludeBonds, dlg.IncludePolyhedra, dlg.PolyhedraAsEdges, dlg.PolyEdgeRadiusNm,
+                dlg.IncludeCellEdges, dlg.EdgeRadiusNm, dlg.ThickenBonds, dlg.MinBondRadiusNm, snaps, lineSnaps,
+                dlg.PolyhedraAsMesh, dlg.PolyPitchNm, dlg.PolyBarRadiusNm,//260805Cl 追加: 透かし格子 (バー径は稜線とは別指定)
+                dlg.UseGlb);//261219Cl 追加: glTF (GLB)
+        }
+        catch (Exception ex) when (ex is System.IO.IOException or UnauthorizedAccessException)
+        {
+            MessageBox.Show(this, ex.Message, Text, MessageBoxButtons.OK, MessageBoxIcon.Error);
+        }
     }
 
     /// <summary>

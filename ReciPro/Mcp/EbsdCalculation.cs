@@ -83,7 +83,8 @@ internal static class EbsdCalculation
               "additionalProperties": false
             }
             """, readOnly: false, idempotent: false),
-        (args, ct) => ValueTask.FromResult(Start(args)),
+        // (args, ct) => ValueTask.FromResult(Start(args)), 変更前
+        (args, ct) => ValueTask.FromResult(Start(args, ct)), // 261220Ch
         ["crystal_id", "orientations", "voltage_kv", "sample_tilt_deg", "detector", "beams", "master_grid", "incident_electrons", "labels"]);
 
     /// <summary>方位 1 つ。面と方向で渡されたときは Surface・DownTilt (3 指数)、行列で渡されたときは null</summary>
@@ -94,7 +95,8 @@ internal static class EbsdCalculation
     static McpToolException Bad(string field, string message, string suggestion = null) => new(new McpError("INVALID_ARGUMENT", message, field, Suggestion: suggestion));
 
     /// <summary>入力を確かめ、既定を補って、仕事を始める</summary>
-    static ModelContextProtocol.Protocol.CallToolResult Start(McpArgs args)
+    // static ModelContextProtocol.Protocol.CallToolResult Start(McpArgs args) 変更前
+    static ModelContextProtocol.Protocol.CallToolResult Start(McpArgs args, CancellationToken requestToken = default) // 261220Ch
     {
         var resolved = CrystalCatalog.Get(args.String("crystal_id", 1, 160, required: true));
         var crystal = resolved.CreateCrystal();
@@ -164,7 +166,8 @@ internal static class EbsdCalculation
 
         var conditions = new EbsdSimulationConditions { Detector = detector, VoltageKeV = voltage, Beams = beams, GridSize = grid, IncidentElectrons = electrons };
         var request = new Request(resolved, orientations, conditions, sampleTilt, detectorTilt, (double)shadowed / pixels, hex, labels, args.ToJson());
-        var job = McpJobs.Start("simulate_ebsd", resolved, (job, ct) => Run(request, notes, job, ct), request.RawArguments);
+        // var job = McpJobs.Start("simulate_ebsd", resolved, (job, ct) => Run(request, notes, job, ct), request.RawArguments); 変更前
+        var job = McpJobs.Start("simulate_ebsd", resolved, (job, ct) => Run(request, notes, job, ct), request.RawArguments, requestToken: requestToken); // 261220Ch
         return McpJobs.Started(job, new JsonObject { ["job_id"] = job.Id, ["state"] = job.State, ["orientation_count"] = orientations.Length },
             $"Started job {job.Id} (EBSD, {orientations.Length} orientation(s)). Call job_status, which waits for the end, then job_result.");
     }

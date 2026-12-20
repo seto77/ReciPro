@@ -40,13 +40,15 @@ internal static class ShowResult
               "additionalProperties": false
             }
             """, readOnly: false, idempotent: false),
-        (args, ct) => ValueTask.FromResult(Show(args.String("job_id", 16, 16, required: true))),
+        // (args, ct) => ValueTask.FromResult(Show(args.String("job_id", 16, 16, required: true))), 変更前
+        (args, ct) => ValueTask.FromResult(Show(args.String("job_id", 16, 16, required: true), ct)), // 261220Ch
         ["job_id"]);
 
     static McpToolException Fail(string code, string message, string suggestion = null) =>
         new(new McpError(code, message, "/job_id", Suggestion: suggestion, Retryable: false));
 
-    static ModelContextProtocol.Protocol.CallToolResult Show(string jobId)
+    // static ModelContextProtocol.Protocol.CallToolResult Show(string jobId) 変更前
+    static ModelContextProtocol.Protocol.CallToolResult Show(string jobId, System.Threading.CancellationToken ct = default) // 261220Ch
     {
         if (!rxJob.IsMatch(jobId)) throw Fail("INVALID_ARGUMENT", "job_id is job_ followed by 12 hexadecimal digits.");
         var dir = ResultStore.JobDirectory(jobId);
@@ -188,6 +190,7 @@ internal static class ShowResult
         var macroPath = Path.Combine(dir, stem + ".mcr");
         try
         {
+            ct.ThrowIfCancellationRequested(); // 261220Ch
             File.WriteAllText(cifPath, ConvertCrystalData.ConvertToCIF(r.CreateCrystal()), new UTF8Encoding(false));
             File.WriteAllText(macroPath, sb.ToString(), new UTF8Encoding(false));
         }
@@ -214,7 +217,13 @@ internal static class ShowResult
                 psi.ArgumentList.Add("/m");
                 psi.ArgumentList.Add(macroPath);
                 psi.ArgumentList.Add(Program.McpShowArg); // 261220Cl 追加 (codex2 a32 §1-4): 閉じるときに、利用者の結晶リストと設定を上書きしない
+                ct.ThrowIfCancellationRequested(); // 261220Ch
                 using var p = Process.Start(psi) ?? throw new InvalidOperationException("no process");
+            }
+            catch (OperationCanceledException) when (ct.IsCancellationRequested) // 261220Ch
+            {
+                foreach (var x in new[] { cifPath, macroPath }) try { File.Delete(x); } catch (Exception) { }
+                throw;
             }
             catch (Exception e)
             {

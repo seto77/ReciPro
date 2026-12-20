@@ -734,9 +734,10 @@ public partial class FormMain : FormBase
                 {
                     if (args.Contains(Program.McpShowArg)) // 261220Cl 追加
                         Text += "  " + Crystallography.Localization.Loc(en: "(opened by an AI client; settings and the crystal list are not saved)", ja: "(AI アシスタントから開いたウィンドウ。設定と結晶リストは保存されません)",
-                            de: "(von einem KI-Client geöffnet; Einstellungen und Kristallliste werden nicht gespeichert)", fr: "(ouvert par un client IA ; les réglages et la liste des cristaux ne sont pas enregistrés)",
+                            // 261220Ch: 訳文を更新。
+                            de: "(von einem KI-Client geöffnet; Einstellungen und Kristallliste werden nicht gespeichert)", fr: "(Fenêtre ouverte par un client IA. Réglages et liste des cristaux non enregistrés)",
                             es: "(abierto por un cliente de IA; la configuración y la lista de cristales no se guardan)", pt: "(aberto por um cliente de IA; as configurações e a lista de cristais não são salvas)",
-                            it: "(aperto da un client IA; le impostazioni e l’elenco dei cristalli non vengono salvati)", ru: "(открыто ИИ-клиентом; настройки и список кристаллов не сохраняются)",
+                            it: "(aperto da un client IA; le impostazioni e l’elenco dei cristalli non vengono salvati)", ru: "(открыто клиентом ИИ без сохранения настроек и списка кристаллов)",
                             zhHans: "（由 AI 客户端打开；设置和晶体列表不会保存）", zhHant: "（由 AI 用戶端開啟；設定和晶體清單不會儲存）", ko: "(AI 클라이언트에서 연 창입니다. 설정과 결정 목록은 저장되지 않습니다)");
                     Visible = true;
                     // 260428Cl Thread.Sleep + Application.DoEvents の二重待機を Refresh + 短時間 Sleep に整理
@@ -766,7 +767,8 @@ public partial class FormMain : FormBase
         // 260723Cl 追加: 外部マクロ命令の Named Pipe リスナー (既定 OFF)。ここで初めて開始を許可する
         // (Registry(Read) の Checked 復元時は FormMacro 未生成のため CheckedChanged では開始しない)。
         // --capture/--diagnose の特殊起動では開始しない (GuiCapture が FormMain を生成するため)。/x のワンショット実行も不要。
-        macroPipeListenerStartAllowed = !args.Contains("--capture") && !args.Contains("--diagnose");
+        // macroPipeListenerStartAllowed = !args.Contains("--capture") && !args.Contains("--diagnose"); 変更前
+        macroPipeListenerStartAllowed = !Program.NoSave && !args.Contains("--capture") && !args.Contains("--diagnose"); // 261220Ch
         if (macroPipeListenerStartAllowed && !args.Contains("/x") && MacroPipeListenerEnabled)
             (macroPipeListener = new MacroPipeListener(this)).Start();
 
@@ -2088,14 +2090,15 @@ public partial class FormMain : FormBase
                 if (!entered && MessageBox.Show(this, Crystallography.Localization.Loc(
                     en: "Another ReciPro window is saving its macros, so the macros added or changed in this window could not be saved. Try again?\r\nIf you choose Cancel, these changes are lost when ReciPro closes.",
                     ja: "別の ReciPro がマクロを保存しているため、このウィンドウで追加・変更したマクロを保存できませんでした。もう一度試しますか？\r\n「キャンセル」を選ぶと、ReciPro を終了したときに変更が失われます。",
-                    de: "Ein anderes ReciPro-Fenster speichert gerade seine Makros, daher konnten die in diesem Fenster hinzugefügten oder geänderten Makros nicht gespeichert werden. Erneut versuchen?\r\nBei „Abbrechen“ gehen diese Änderungen beim Beenden von ReciPro verloren.",
+                    // 261220Ch: 訳文を更新。
+                    de: "Ein anderes ReciPro-Fenster speichert gerade Makros. Die hier hinzugefügten oder geänderten Makros konnten daher nicht gespeichert werden. Erneut versuchen?\r\nBei „Abbrechen“ gehen diese Änderungen beim Beenden von ReciPro verloren.",
                     fr: "Une autre fenêtre de ReciPro est en train d'enregistrer ses macros ; les macros ajoutées ou modifiées dans cette fenêtre n'ont pas pu être enregistrées. Réessayer ?\r\nSi vous choisissez Annuler, ces modifications seront perdues à la fermeture de ReciPro.",
                     es: "Otra ventana de ReciPro está guardando sus macros, por lo que no se pudieron guardar las macros añadidas o modificadas en esta ventana. ¿Reintentar?\r\nSi elige Cancelar, estos cambios se perderán al cerrar ReciPro.",
-                    pt: "Outra janela do ReciPro está a guardar as suas macros, por isso não foi possível guardar as macros adicionadas ou alteradas nesta janela. Tentar novamente?\r\nSe escolher Cancelar, estas alterações perdem-se ao fechar o ReciPro.",
+                    pt: "Outra janela do ReciPro está salvando macros. Não foi possível salvar as macros adicionadas ou alteradas nesta janela. Tentar novamente?\r\nSe clicar em Cancelar, perderá as alterações ao fechar o ReciPro.",
                     it: "Un'altra finestra di ReciPro sta salvando le proprie macro, quindi le macro aggiunte o modificate in questa finestra non sono state salvate. Riprovare?\r\nSe si sceglie Annulla, queste modifiche andranno perse alla chiusura di ReciPro.",
-                    ru: "Другое окно ReciPro сохраняет свои макросы, поэтому макросы, добавленные или изменённые в этом окне, не удалось сохранить. Повторить попытку?\r\nЕсли выбрать «Отмена», эти изменения будут потеряны при закрытии ReciPro.",
-                    zhHans: "另一个 ReciPro 窗口正在保存宏，因此未能保存在此窗口中添加或修改的宏。是否重试？\r\n如果选择“取消”，关闭 ReciPro 时这些更改将丢失。",
-                    zhHant: "另一個 ReciPro 視窗正在儲存巨集，因此未能儲存在此視窗中新增或修改的巨集。是否重試？\r\n如果選擇「取消」，關閉 ReciPro 時這些變更將會遺失。",
+                    ru: "В другом окне ReciPro идёт сохранение макросов. Не удалось сохранить макросы, добавленные или изменённые в этом окне. Повторить попытку?\r\nЕсли нажать «Отмена», при закрытии ReciPro эти изменения будут потеряны.",
+                    zhHans: "另一个 ReciPro 窗口正在保存宏。本窗口中新增或修改的宏未能保存。是否重试？\r\n若选择“取消”，关闭 ReciPro 时将丢失这些更改。",
+                    zhHant: "另一個 ReciPro 視窗正在儲存巨集，因此本視窗中新增或修改的巨集尚未儲存。要重試嗎？\r\n若選擇「取消」，關閉 ReciPro 時這些變更將會遺失。",
                     ko: "다른 ReciPro 창이 매크로를 저장하고 있어 이 창에서 추가하거나 변경한 매크로를 저장하지 못했습니다. 다시 시도하시겠습니까?\r\n'취소'를 선택하면 ReciPro를 종료할 때 변경 내용이 사라집니다."),
                     "ReciPro", MessageBoxButtons.RetryCancel, MessageBoxIcon.Warning) != DialogResult.Retry) return null;
             }

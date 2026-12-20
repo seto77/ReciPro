@@ -254,11 +254,14 @@ internal sealed partial class McpJob
             foreach (var a in m["artifacts"].AsArray())
             {
                 var name = (string)a["relative_path"];
-                if (!Regex.IsMatch(name, @"\A[a-z0-9_]+\.(png|csv|npy)\z") || (File.GetAttributes(Path.Combine(Directory, name)) & FileAttributes.ReparsePoint) != 0)
-                    throw Broken();
+                // 261220Ch: 全件のパスを検証し、明示した成果物の読み出しを別の配列の移動で妨げない。
+                if (!Regex.IsMatch(name, @"\A[a-z0-9_]+\.(png|csv|npy)\z")) throw Broken();
                 var art = new McpArtifact((string)a["id"], (string)a["role"], (string)a["mime"], name, (long)a["bytes"], (string)a["sha256"], a.AsObject());
                 artifacts.Add(art);
-                if (art.Role != "table" || artifactId != null && art.Id != artifactId) continue;
+                // 261220Ch: 一覧は全件を保ち、内容を取得するファイルだけ実体を検査する。
+                if (artifactId != null && art.Id != artifactId) continue;
+                if ((File.GetAttributes(Path.Combine(Directory, name)) & FileAttributes.ReparsePoint) != 0) throw Broken();
+                if (art.Role != "table") continue; // 261220Ch
                 var columns = a["columns"].AsArray().Select(c => (Name: (string)c["name"], Type: (string)c["type"], Unit: (string)c["unit"])).ToArray();
                 TotalRows = (int)a["rows"];
                 Table = new McpTable(columns, []);

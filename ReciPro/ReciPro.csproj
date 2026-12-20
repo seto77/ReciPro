@@ -210,6 +210,8 @@
     <PackageReference Include="MathNet.Numerics" Version="6.0.0-beta2" />
     <!-- <PackageReference Include="Tomlyn" Version="2.11.2" /> --><!-- 261213Ch 追加: MCP setup --><!-- 261218Cl 削除: 登録の窓ごと Crystallography.Mcp へ移した (そちらが参照する) -->
     <Content Include="Tomlyn.LICENSE.txt" CopyToOutputDirectory="PreserveNewest" ExcludeFromSingleFile="true" />
+    <!-- 261220Ch: MSI と単一ファイル ZIP の両方に依存ライブラリのライセンスを添付 -->
+    <Content Include="..\THIRD-PARTY-NOTICES.md" Link="THIRD-PARTY-NOTICES.md" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" ExcludeFromSingleFile="true" />
     <!-- 261218Cl: <PackageReference Include="ModelContextProtocol.Core" Version="2.4.1" /> -->
     <PackageReference Include="ModelContextProtocol.Core" Version="2.5.0" /><!-- 261218Cl: MCP C# SDK 2.5.0 (adds net11.0; ToContentBlock change does not apply, we build CallToolResult ourselves) --><!-- 261211Cl 追加 (作者の決定 12-11): ReciPro.exe の MCP サーバー (AI 連携、引数 mcp)。Core だけ (属性走査・Generic Host は使わない)。設計は .project-guidance/ReciPro/ReciPro_AI連携_MCP設計_261211.md -->
     <!--260405Cl MathNet.Numerics.MKL.Win-x64 を削除 (オプション化。ネイティブDLLは実行時にダウンロード)-->
@@ -348,6 +350,19 @@
         <ExcludeFromSingleFile>true</ExcludeFromSingleFile>
       </ResolvedFileToPublish>
     </ItemGroup>
+  </Target>
+
+  <!-- 261220Ch: deps.json にだけ名前が残っていても検出できるよう、実際の収録対象を照合する。 -->
+  <Target Name="CheckMcpBundle" BeforeTargets="GenerateSingleFileBundle" DependsOnTargets="PrepareForBundle"
+          Condition="'$(PublishSingleFile)' == 'true'">
+    <ItemGroup>
+      <_McpCulture Include="ja;de;fr;es;pt;it;ru;zh-Hans;zh-Hant;ko" />
+      <_RequiredBundleFile Include="libxrl-11.dll;glfw3.dll;ja/ReciPro.resources.dll;Crystallography.Mcp.dll;ModelContextProtocol.Core.dll;Microsoft.Extensions.AI.Abstractions.dll;Tomlyn.dll" />
+      <_RequiredBundleFile Include="@(_McpCulture->'%(Identity)/Crystallography.Mcp.resources.dll')" />
+      <_BundlePath Include="@(FilesToBundle->'%(RelativePath)')" />
+      <_RequiredBundleFile Remove="@(_BundlePath->Replace('\', '/'))" />
+    </ItemGroup>
+    <Error Condition="'@(_RequiredBundleFile)' != ''" Text="Missing from single-file bundle: @(_RequiredBundleFile, ', ')" />
   </Target>
 
 </Project>

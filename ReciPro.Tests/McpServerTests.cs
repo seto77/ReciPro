@@ -1180,6 +1180,32 @@ public class McpServerTests
         // 261211Cl 追加 (codex 査読): npy の形 [厚さ, デフォーカス, 行, 列] と、4 面とも単発と同じ (面の順の取り違えを見る)
         var header = System.Text.Encoding.ASCII.GetString(File.ReadAllBytes(Path.Combine((string)grid["result_directory"]!, "hrtem.npy")), 10, 100);
         Assert.Contains("'shape': (2, 2, 40, 40)", header);
+        // 261220Ch: 大きな配列を別の場所に移しても、明示した画像・表は読める。欠けた配列自体、壊れた画像は返さない。
+        var npyPath = Path.Combine((string)grid["result_directory"], "hrtem.npy");
+        var pngPath = Path.Combine((string)grid["result_directory"], "hrtem.png");
+        var pngBytes = File.ReadAllBytes(pngPath);
+        var gridId = (string)grid["job_id"]; // 261220Ch
+        var imagePage = s.CallOk("job_result", new() { ["job_id"] = gridId, ["artifact_id"] = "image" });
+        var ids = imagePage["artifacts"].AsArray().Select(a => (string)a["id"]).ToArray();
+        Assert.Equal(new[] { "image", "images", "manifest", "table" }, ids.Order().ToArray());
+        var unknown = s.Call("job_result", new() { ["job_id"] = gridId, ["artifact_id"] = "imagee" })["structuredContent"]["error"];
+        Assert.Equal("UNKNOWN_ARTIFACT_ID", (string)unknown["code"]);
+        Assert.Equal(string.Join(", ", ids), (string)unknown["expected"]);
+        File.Move(npyPath, npyPath + ".moved");
+        try
+        {
+            Assert.Contains(s.Call("job_result", new() { ["job_id"] = gridId, ["artifact_id"] = "image" })["content"].AsArray(), x => (string)x["type"] == "image");
+            Assert.NotNull(s.CallOk("job_result", new() { ["job_id"] = gridId, ["artifact_id"] = "table" })["table"]);
+            Assert.Equal("RESULT_INVALID", (string)s.Call("job_result", new() { ["job_id"] = gridId, ["artifact_id"] = "images" })["structuredContent"]["error"]["code"]);
+            File.Move(npyPath + ".moved", npyPath); // 261220Ch: 壊れた画像だけで失敗すること
+            File.WriteAllBytes(pngPath, [1, 2]);
+            Assert.Equal("RESULT_INVALID", (string)s.Call("job_result", new() { ["job_id"] = gridId, ["artifact_id"] = "image" })["structuredContent"]["error"]["code"]);
+        }
+        finally
+        {
+            File.WriteAllBytes(pngPath, pngBytes);
+            if (File.Exists(npyPath + ".moved")) File.Move(npyPath + ".moved", npyPath); // 261220Ch
+        }
         foreach (var (t, d, k) in new[] { (5.0, -60.0, 0), (5.0, -40.0, 1), (10.0, -60.0, 2) })
             Assert.Equal(Npy(Run(new JsonObject { ["crystal_id"] = si, ["zone"] = A(1, 1, 0), ["thickness_nm"] = t, ["defocus_nm"] = d, ["field_nm"] = 0.8, ["pixel_nm"] = 0.02, ["coherence_model"] = "tcc" })),
                 g[(k * px)..((k + 1) * px)], new Tol(1e-9));
@@ -1593,6 +1619,10 @@ public class McpServerTests
         using var third = new McpServerProcess(new Dictionary<string, string> { ["RECIPRO_MCP_HOME"] = first.Home });
         third.Initialize();
         var args = new JsonObject { ["job_id"] = id, ["artifact_id"] = "table", ["offset"] = 1, ["limit"] = 1 };
+        var shown = third.Call("job_result", args.DeepClone().AsObject()); // 261220Ch
+        Assert.Contains(shown["structuredContent"]["table"]["rows"].ToJsonString(), (string)shown["content"][0]["text"]);
+        Assert.Equal(2, (int)shown["structuredContent"]["next_offset"]); // 261220Ch
+        Assert.Contains("next_offset: 2", (string)shown["content"][0]["text"]);
         Assert.Equal(0, (double)third.CallOk("job_result", args)["table"]["rows"][0][7], 8);
         var dir = Path.Combine(first.Home, "jobs", id);
         // job.json や新しい要約が無い既存の manifest からもページを復元する。
@@ -1725,12 +1755,23 @@ public class McpServerTests
             var path = Path.Combine(dir, "job.json");
             using (new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.ReadWrite))
             {
+                // 261220Ch: 失敗ごとに一時ファイルを消すので、作成通知で別名の再試行まで確認する。
+                // Assert.True(SpinWait.SpinUntil(() => File.Exists(path + ".partial"), 15000));
+                var attempts = new System.Collections.Concurrent.ConcurrentDictionary<Guid, byte>();
+                using var watcher = new FileSystemWatcher(dir, "job.json.*.partial");
+                watcher.Created += (_, e) =>
+                {
+                    if (Guid.TryParseExact(e.Name["job.json.".Length..^".partial".Length], "N", out var id))
+                        attempts.TryAdd(id, 0);
+                };
+                watcher.EnableRaisingEvents = true;
                 s.CallOk("job_cancel", new() { ["job_id"] = job });
-                Assert.True(SpinWait.SpinUntil(() => File.Exists(path + ".partial"), 15000));
+                Assert.True(SpinWait.SpinUntil(() => attempts.Count >= 2, 15000));
                 Thread.Sleep(250); // 最初の置換を確実に妨げる
             }
             Assert.Equal("cancelled", (string)s.Wait(job, 15)["state"]);
             Assert.Equal("cancelled", (string)JsonNode.Parse(File.ReadAllText(path))["State"]);
+            Assert.Empty(Directory.EnumerateFiles(dir, "job.json*.partial")); // 261220Ch
             Assert.False(File.Exists(Path.Combine(dir, "error.json")));
         }
         finally { serial.ReleaseMutex(); }
@@ -1783,7 +1824,9 @@ public class McpServerTests
             try
             {
                 cbed = (string)s.CallOk("simulate_cbed", new() { ["crystal_id"] = id, ["zone"] = A(1, 1, 1), ["beams"] = 100, ["convergence_mrad"] = 4, ["angular_step_mrad"] = 0.1 })["job_id"];
-                saed = (string)s.CallOk("simulate_saed", args)["job_id"];
+                // saed = (string)s.CallOk("simulate_saed", args)["job_id"];
+                // 261220Ch: Call が要求の子にするので、重ならなかった場合の再試行にも独立した引数を渡す。
+                saed = (string)s.CallOk("simulate_saed", args.DeepClone().AsObject())["job_id"];
             }
             finally { slow.ReleaseMutex(); quick.ReleaseMutex(); }
             Assert.Equal("succeeded", (string)s.Wait(saed, 240)["state"]);

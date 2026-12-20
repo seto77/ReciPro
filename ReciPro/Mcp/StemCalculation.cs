@@ -125,7 +125,8 @@ internal static class StemCalculation
               "additionalProperties": false
             }
             """, readOnly: false, idempotent: false),
-        (args, ct) => ValueTask.FromResult(Start(args)),
+        // (args, ct) => ValueTask.FromResult(Start(args)), 変更前
+        (args, ct) => ValueTask.FromResult(Start(args, ct)), // 261220Ch
         // ["crystal_id", "zone", "up_hkl", "voltage_kv", "convergence_mrad", "detector_mrad", "angular_step_mrad", "beams", "thickness_nm", "field_nm", "pixel_nm", "defocus_nm", "cs_mm", "source_fwhm_nm"]); // 261218Cl 変更前
         ["crystal_id", "zone", "up_hkl", "voltage_kv", "convergence_mrad", "detector", "detector_mrad", "angular_step_mrad", "method", "holz_layers", "elastic_limit_mrad", "beams", "thickness_nm", "defocus_nm", "field_nm", "pixel_nm",
          "cs_mm", "cc_mm", "energy_spread_ev", "source_fwhm_nm"]);
@@ -139,7 +140,8 @@ internal static class StemCalculation
         bool StaticLattice, JsonNode RawArguments, StemCalculationOptions Options, List<McpNote> CosetNotes, List<McpNote> ConventionalNotes); // 261219Cl 追加: 計算の方法の指定と、使った方法が決まってから足す注記
 
     /// <summary>入力を確かめ、既定を補って、仕事を始める</summary>
-    static ModelContextProtocol.Protocol.CallToolResult Start(McpArgs args)
+    // static ModelContextProtocol.Protocol.CallToolResult Start(McpArgs args) 変更前
+    static ModelContextProtocol.Protocol.CallToolResult Start(McpArgs args, CancellationToken requestToken = default) // 261220Ch
     {
         var inv = CultureInfo.InvariantCulture;
         var crystal = CrystalCatalog.Get(args.String("crystal_id", 1, 160, required: true));
@@ -433,7 +435,8 @@ internal static class StemCalculation
         var request = new Request(crystal, zoneIn, axis, upIn == null ? default : (upIn[0], upIn[1], upIn[2]), voltage, conv, detector, label, relation, inner, outer, step, division, beams,
             thicknesses, defocuses, pixels, pixel, cs, cc, spread, delta, source, staticLattice, args.ToJson(), options, cosetNotes, conventionalNotes); // 261219Cl 変更
         // var job = McpJobs.Start("simulate_haadf", crystal, (job, ct) => Run(request, notes, job, ct), request.RawArguments); // 261218Cl 変更前
-        var job = McpJobs.Start("simulate_stem", crystal, (job, ct) => Run(request, notes, job, ct), request.RawArguments);
+        // var job = McpJobs.Start("simulate_stem", crystal, (job, ct) => Run(request, notes, job, ct), request.RawArguments); 変更前
+        var job = McpJobs.Start("simulate_stem", crystal, (job, ct) => Run(request, notes, job, ct), request.RawArguments, requestToken: requestToken); // 261220Ch
         var o = new JsonObject { ["job_id"] = job.Id, ["state"] = job.State, ["detector"] = detector ?? "custom", ["detector_label"] = label, ["image_pixels"] = new JsonArray(pixels, pixels), // 261219Cl 変更 (codex2 a26 §A-3 ②): probe_grid_across (入射方向別の正方格子の分割) は下へ
             ["thickness_points"] = thicknesses.Length, ["defocus_points"] = defocuses.Length, ["method_forecast"] = forecast.Method == StemMethod.Coset ? "shared_matrix" : "per_direction" }; // 261219Cl 追加。codex2 a27 §7-2: 計算を始めるときの空きメモリで替わりうるので見込み (確定は要約の method)
         if (forecast.Method == StemMethod.Conventional) o["probe_grid_across"] = division; // 261219Cl 変更: 行列共有の格子は逆格子に合わせるので、この分割は使わない

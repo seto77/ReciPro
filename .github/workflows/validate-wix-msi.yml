@@ -32,9 +32,8 @@ jobs:
         id: version
         shell: pwsh
         run: |
-          $content = Get-Content "ReciPro\Version.cs" -Raw
-          if ($content -notmatch 'ver(\d+\.\d+) ?\(') { throw "Could not parse version from Version.cs History." } # 260805Cl 版番と '(' の間のスペースを許容 (旧: 'ver(\d+\.\d+)\(')
-          $ver = $Matches[1]
+          $history = & .github/scripts/read_history.ps1
+          $ver = $history.Version
           # アップグレード連鎖テスト用に build 番号を +1 した版数も用意 (旧 release MSI より必ず新しくする)
           $parts = $ver.Split('.')
           $bumped = "$($parts[0]).$([int]$parts[1] + 1)"
@@ -120,7 +119,7 @@ jobs:
           if ($missingSat) { throw "satellite assemblies missing for culture(s): $($missingSat -join ', ')" }
           # 261218Cl 追加: 共有の MCP の DLL (submodule Crystallography.Mcp) と各言語の DLL を名指しで確かめる (上の言語の検査は、そのフォルダに何かの .resources.dll があれば通る)
           $mcpCultures = @('ja','de','fr','es','pt','it','ru','zh-Hans','zh-Hant','ko')
-          $missingMcp = @(@('Crystallography.Mcp.dll','ModelContextProtocol.Core.dll','Microsoft.Extensions.AI.Abstractions.dll','Tomlyn.dll') + ($mcpCultures | ForEach-Object { "$_\Crystallography.Mcp.resources.dll" })) | Where-Object { -not (Test-Path "$s\$_") }
+          $missingMcp = @(@('Crystallography.Mcp.dll','ModelContextProtocol.Core.dll','Microsoft.Extensions.AI.Abstractions.dll','Tomlyn.dll','THIRD-PARTY-NOTICES.md','Tomlyn.LICENSE.txt','libxrl-11.LICENSE.txt') + ($mcpCultures | ForEach-Object { "$_\Crystallography.Mcp.resources.dll" })) | Where-Object { -not (Test-Path "$s\$_") }
           if ($missingMcp) { throw "MCP files missing from staging: $($missingMcp -join ', ')" }
           Write-Host "x64 staging OK: $((Get-ChildItem $s -Recurse -File).Count) files"
 
@@ -157,7 +156,7 @@ jobs:
           if ($missingSat) { throw "satellite assemblies missing for culture(s): $($missingSat -join ', ')" }
           # 261218Cl 追加: 共有の MCP の DLL (submodule Crystallography.Mcp) と各言語の DLL を名指しで確かめる (上の言語の検査は、そのフォルダに何かの .resources.dll があれば通る)
           $mcpCultures = @('ja','de','fr','es','pt','it','ru','zh-Hans','zh-Hant','ko')
-          $missingMcp = @(@('Crystallography.Mcp.dll','ModelContextProtocol.Core.dll','Microsoft.Extensions.AI.Abstractions.dll','Tomlyn.dll') + ($mcpCultures | ForEach-Object { "$_\Crystallography.Mcp.resources.dll" })) | Where-Object { -not (Test-Path "$s\$_") }
+          $missingMcp = @(@('Crystallography.Mcp.dll','ModelContextProtocol.Core.dll','Microsoft.Extensions.AI.Abstractions.dll','Tomlyn.dll','THIRD-PARTY-NOTICES.md','Tomlyn.LICENSE.txt','libxrl-11.LICENSE.txt') + ($mcpCultures | ForEach-Object { "$_\Crystallography.Mcp.resources.dll" })) | Where-Object { -not (Test-Path "$s\$_") }
           if ($missingMcp) { throw "MCP files missing from staging: $($missingMcp -join ', ')" }
           Write-Host "arm64 staging OK: $((Get-ChildItem $s -Recurse -File).Count) files"
 
@@ -237,11 +236,18 @@ jobs:
             ForEach-Object { $_.FullName.Substring((Resolve-Path artifacts\staging-msi-x64).Path.Length + 1) } | Sort-Object
           $diff = Compare-Object $old $new
           $report = Join-Path $env:RUNNER_TEMP "msi-content-diff.txt"
-          @("old(vdproj release) count: $($old.Count) / new(WiX staging) count: $($new.Count)", "") +
+          @("old(released MSI) count: $($old.Count) / new(WiX staging) count: $($new.Count)", "") +
             ($diff | ForEach-Object { "{0} {1}" -f $_.SideIndicator, $_.InputObject }) | Set-Content $report
           Get-Content $report
           Copy-Item $report artifacts\
-          if ($diff) { throw "MSI content differs from released vdproj MSI. Review msi-content-diff.txt (every diff must be explained and accepted)." }
+          # 261220Ch: v4.956 から増える MCP 関連だけを許容する。削除はすべて要確認。
+          $expected = @('Crystallography.Mcp.dll','ModelContextProtocol.Core.dll','Microsoft.Extensions.AI.Abstractions.dll',
+                        'Tomlyn.dll','Tomlyn.LICENSE.txt','THIRD-PARTY-NOTICES.md')
+          $expected += @('ja','de','fr','es','pt','it','ru','zh-Hans','zh-Hant','ko') |
+            ForEach-Object { "$_\Crystallography.Mcp.resources.dll" }
+          if ($diff | Where-Object { $_.SideIndicator -ne '=>' -or $_.InputObject -notin $expected }) {
+            throw "Unexpected MSI content change. Review msi-content-diff.txt."
+          }
 
       - name: Upgrade chain test (vdproj old -> WiX new -> uninstall)
         shell: pwsh
@@ -277,7 +283,7 @@ jobs:
           Write-Host "upgraded: v$($prods[0].Version) $($prods[0].Code)"
           # 261218Cl 変更: 共有の MCP の基盤 (Crystallography.Mcp) とその依存・日本語のサテライトも、インストール先まで届いたか
           # foreach ($f in 'ReciPro.exe','Crystallography.Native.dll','Crystallography.Native.avx2.dll','Crystallography.Native.avx512.dll','initial.xml','AMCSD.cdb4','LICENSE.rtf','REQUIREMENT.rtf') { # 261218Cl 変更前
-          foreach ($f in 'ReciPro.exe','Crystallography.Native.dll','Crystallography.Native.avx2.dll','Crystallography.Native.avx512.dll','initial.xml','AMCSD.cdb4','LICENSE.rtf','REQUIREMENT.rtf','Crystallography.Mcp.dll','ja\Crystallography.Mcp.resources.dll','ModelContextProtocol.Core.dll','Microsoft.Extensions.AI.Abstractions.dll','Tomlyn.dll') {
+          foreach ($f in 'ReciPro.exe','Crystallography.Native.dll','Crystallography.Native.avx2.dll','Crystallography.Native.avx512.dll','initial.xml','AMCSD.cdb4','LICENSE.rtf','REQUIREMENT.rtf','Crystallography.Mcp.dll','ja\Crystallography.Mcp.resources.dll','ModelContextProtocol.Core.dll','Microsoft.Extensions.AI.Abstractions.dll','Tomlyn.dll','THIRD-PARTY-NOTICES.md','Tomlyn.LICENSE.txt','libxrl-11.LICENSE.txt') {
             if (-not (Test-Path "$appDir\$f")) { throw "upgrade: $f missing in install dir" }
           }
           if (-not (Test-Path $desktopLnk)) { throw "upgrade: desktop shortcut missing" }

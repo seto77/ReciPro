@@ -54,10 +54,13 @@ Notes for managed PCs
   user's application data folder.
 - ReciPro may also store per-user options under HKCU
   (HKEY_CURRENT_USER\Software\Crystallography\ReciPro).
-- The in-app "Check Updates" menu is hidden in the portable package, because
-  MSI-based updating does not apply here. To update, download the latest
-  portable ZIP from the official GitHub Releases page.
+- Help > Check for updates checks for a newer version. If one is available,
+  choose Yes to open the latest release page. Download and extract the
+  portable ZIP for your processor. Keep README-PORTABLE.txt beside ReciPro.exe.
+- If you move ReciPro.exe after registering it with an AI assistant, open
+  Options > AI integration (MCP)… and choose Update, then Apply. Check the
+  working directory and whether the server is enabled in the client.
 - Windows Defender SmartScreen or institutional security software may still
-  warn about newly downloaded unsigned research software. Download ReciPro
+  warn about newly downloaded software. Download ReciPro
   only from the official GitHub Releases page:
   https://github.com/seto77/ReciPro/releases/latest

@@ -60,7 +60,8 @@ internal static class CbedCalculation
               "additionalProperties": false
             }
             """, readOnly: false, idempotent: false),
-        (args, ct) => ValueTask.FromResult(Start(args)),
+        // (args, ct) => ValueTask.FromResult(Start(args)), 変更前
+        (args, ct) => ValueTask.FromResult(Start(args, ct)), // 261220Ch
         ["crystal_id", "zone", "up_hkl", "voltage_kv", "convergence_mrad", "angular_step_mrad", "beams", "thickness_nm"]);
 
     sealed record Request(ResolvedCrystal Crystal, int[] ZoneInput, (int U, int V, int W) Axis, (int H, int K, int L) Up, double VoltageKv,
@@ -74,7 +75,8 @@ internal static class CbedCalculation
     }
 
     /// <summary>入力を確かめ、既定を補って、仕事を始める</summary>
-    static ModelContextProtocol.Protocol.CallToolResult Start(McpArgs args)
+    // static ModelContextProtocol.Protocol.CallToolResult Start(McpArgs args) 変更前
+    static ModelContextProtocol.Protocol.CallToolResult Start(McpArgs args, CancellationToken requestToken = default) // 261220Ch
     {
         var crystal = CrystalCatalog.Get(args.String("crystal_id", 1, 160, required: true));
         var notes = new List<McpNote>(crystal.Notes);
@@ -123,7 +125,8 @@ internal static class CbedCalculation
 
         var request = new Request(crystal, zoneIn, axis, upIn == null ? default : (upIn[0], upIn[1], upIn[2]), voltage, conv, step, division, beams, thicknesses, args.ToJson());
         // var job = McpJobs.Start("simulate_cbed", crystal.Origin, (job, ct) => Run(request, notes, job, ct)); // 261212Ch 変更前
-        var job = McpJobs.Start("simulate_cbed", crystal, (job, ct) => Run(request, notes, job, ct), request.RawArguments); // 261212Ch
+        // var job = McpJobs.Start("simulate_cbed", crystal, (job, ct) => Run(request, notes, job, ct), request.RawArguments); // 261212Ch 変更前
+        var job = McpJobs.Start("simulate_cbed", crystal, (job, ct) => Run(request, notes, job, ct), request.RawArguments, requestToken: requestToken); // 261220Ch
         var o = new JsonObject { ["job_id"] = job.Id, ["state"] = job.State, ["directions"] = directions, ["disk_pixels_across"] = division, ["thickness_points"] = thicknesses.Length };
         // return McpTools.Ok(o, $"Started job {job.Id} (CBED, ...)"); // 261211Cl 変更前
         return McpJobs.Started(job, o, $"Started job {job.Id} (CBED, {directions:#,0} incident directions, {thicknesses.Length} thickness point(s)). Call job_status, which waits for the end, then job_result.");

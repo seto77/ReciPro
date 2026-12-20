@@ -27,8 +27,10 @@ internal static class JobWorker
 
     // 261212Ch 追加
     // internal static McpJob Start(string tool, ResolvedCrystal crystal, Func<McpJob, CancellationToken, McpJobs.Output> work, JsonNode arguments) // 261220Cl 変更前
-    internal static McpJob Start(string tool, ResolvedCrystal crystal, Func<McpJob, CancellationToken, McpJobs.Output> work, JsonNode arguments, string macroSha = null) // 261220Cl 変更
+    // internal static McpJob Start(string tool, ResolvedCrystal crystal, Func<McpJob, CancellationToken, McpJobs.Output> work, JsonNode arguments, string macroSha = null) // 261220Cl 変更 変更前
+    internal static McpJob Start(string tool, ResolvedCrystal crystal, Func<McpJob, CancellationToken, McpJobs.Output> work, JsonNode arguments, string macroSha = null, CancellationToken requestToken = default) // 261220Ch
     {
+        requestToken.ThrowIfCancellationRequested(); // 261220Ch
         var origin = crystal?.Origin ?? "macro"; // 261220Cl 追加: 結晶を持たない仕事は、利用者のマクロの実行 (run_saved_macro) だけ
         if (current != null)
         {
@@ -43,6 +45,7 @@ internal static class JobWorker
             Id = "job_" + Convert.ToHexStringLower(RandomNumberGenerator.GetBytes(6)), Tool = tool, Origin = origin, // 261220Cl 変更: 旧 crystal.Origin
             Arguments = arguments as JsonObject, CrystalName = origin == "public" ? crystal.Record.name : null // 261212Cl 追加 (job_list)
         };
+        Process child = null; // 261220Ch: 引き渡す前に失敗した場合だけ、ここで起動したワーカーを終了させる。
         var created = false; // 261212Cl 追加
         try
         {
@@ -70,35 +73,53 @@ internal static class JobWorker
             // job.SaveStatus(child);
             // 261220Cl 変更 (codex2 a32 §1-6・a34 §B-7): 待っている仕事も 1 つずつプロセスを持つので、際限なく積ませない。
             //  数えてから記録を残すまでを 1 つずつ行い、複数の接続から同時に頼まれても上限を超えないようにする
-            using var child = ResultStore.Locked(Path.GetDirectoryName(job.Directory), () =>
+            // using var child = ResultStore.Locked(Path.GetDirectoryName(job.Directory), () =>
+            ResultStore.Locked(Path.GetDirectoryName(job.Directory), () =>
             {
                 var busy = new List<string>(); // 261220Cl 追加 (codex2 a46 #7): 記録が使用中で読めないジョブも、動いているものとして数える (以前は数えず、上限を超えて受け付けうる)
                 if (McpJobs.Find(true, MaxActiveJobs, out _, busy: busy).Count + busy.Count >= MaxActiveJobs)
                     throw new McpToolException(new McpError("TOO_MANY_JOBS", $"{MaxActiveJobs} calculations are already queued or running on this computer.",
                         Suggestion: "Wait for them (job_list with state active) or cancel those that are no longer needed. A thickness, defocus or orientation series is one calculation."));
+                requestToken.ThrowIfCancellationRequested(); // 261220Ch
                 Directory.CreateDirectory(job.Directory);
                 created = true;
-                var p = Process.Start(start);
+                requestToken.ThrowIfCancellationRequested(); // 261220Ch
+                // var p = Process.Start(start);
+                var p = child = Process.Start(start); // 261220Ch
                 // 261220Cl 追加: 子はサーバーの優先度 (通常以下) を継ぐので、混んだ機械では起動が 30 秒の期限に間に合わなかった。要求を受け取ると、自分で Idle に下げる (Run)
                 try { p.PriorityClass = ProcessPriorityClass.Normal; } catch (Exception e) when (e is InvalidOperationException or System.ComponentModel.Win32Exception) { }
                 job.SaveStatus(p);
                 return p;
             });
-            using var deadline = new CancellationTokenSource(TimeSpan.FromSeconds(30));
+            // using var deadline = new CancellationTokenSource(TimeSpan.FromSeconds(30));
+            using var deadline = CancellationTokenSource.CreateLinkedTokenSource(requestToken); // 261220Ch
+            deadline.CancelAfter(TimeSpan.FromSeconds(30));
             pipe.WaitForConnectionAsync(deadline.Token).GetAwaiter().GetResult();
+            requestToken.ThrowIfCancellationRequested(); // 261220Ch
             JsonSerializer.SerializeAsync(pipe, new Request(arguments.Deserialize<Dictionary<string, JsonElement>>(),
                 // crystal.InputBlock, crystal.BlockNumber, crystal.Source, crystal.SourceSha256, crystal.Origin == "user" ? crystal.Notes : null), cancellationToken: deadline.Token).GetAwaiter().GetResult(); // 261220Cl 変更前
                 crystal?.InputBlock, crystal?.BlockNumber ?? 0, crystal?.Source, crystal?.SourceSha256 ?? macroSha, origin == "user" ? crystal.Notes : null), cancellationToken: deadline.Token).GetAwaiter().GetResult(); // 261220Cl 変更
             return job;
         }
-        catch (McpToolException) { throw; } // 261220Cl 追加: 上限の断り (まだ何も作っていない)
+        catch (McpToolException) when (!created) { throw; } // 261220Ch 追加: 上限の断り (まだ何も作っていない)
         catch (Exception e)
         {
             Console.Error.WriteLine($"[recipro-mcp] worker launch: {e.GetType().Name}");
-            // 261212Cl 追加: 始まらなかった仕事を job_list に残さない (要求を受け取れなかった子は、パイプか記録が無いので自分で終わる)
+            // 261220Ch: 接続前に親がパイプを閉じるだけでは、子が 30 秒間接続を待つ。
+            try
+            {
+                if (child is { HasExited: false })
+                {
+                    child.Kill();
+                    child.WaitForExit(5000);
+                }
+            }
+            catch (Exception x) when (x is InvalidOperationException or System.ComponentModel.Win32Exception) { }
             try { if (created) Directory.Delete(job.Directory, true); } catch (Exception x) when (x is IOException or UnauthorizedAccessException) { }
+            requestToken.ThrowIfCancellationRequested(); // 261220Ch
             throw new McpToolException(new McpError("LAUNCH_FAILED", "Could not start the calculation or write its job record.", Retryable: true));
         }
+        finally { child?.Dispose(); } // 261220Ch
     }
 
     /// <summary>261212Cl 追加: 計算の列。SAED と HRTEM (作業量の上限で長くても 1〜2 分) を、何時間もかかりうる CBED・HAADF の後ろで待たせない</summary>

@@ -502,15 +502,16 @@ public partial class FormImageSimulator : FormBase
             ? Loc(en: "No characteristic X-ray available for this crystal", ja: "この結晶で計算できる特性 X 線がありません",
                   de: "Keine charakteristische Röntgenlinie für diesen Kristall verfügbar",
                   fr: "Aucune raie X caractéristique disponible pour ce cristal",
-                  es: "Ninguna línea de rayos X característica disponible para este cristal",
-                  pt: "Nenhuma linha de raios X característica disponível para este cristal",
+                  // 261220Ch: 訳文を更新。
+                  es: "No hay líneas características de rayos X para este cristal",
+                  pt: "Nenhuma linha característica de raios X disponível para este cristal",
                   it: "Nessuna riga X caratteristica disponibile per questo cristallo",
                   ru: "Для этого кристалла нет доступных характеристических линий",
                   zhHans: "该晶体没有可计算的特征 X 射线", zhHant: "該晶體沒有可計算的特徵 X 射線",
-                  ko: "이 결정에서 계산할 수 있는 특성 X 선이 없습니다")
+                  ko: "이 결정에서 계산할 수 있는 특성 X선이 없습니다")
             : Loc(en: "{0} map(s): {1}", ja: "{0} 個のマップ: {1}", de: "{0} Karte(n): {1}", fr: "{0} carte(s) : {1}",
-                  es: "{0} mapa(s): {1}", pt: "{0} mapa(s): {1}", it: "{0} mappa/e: {1}", ru: "Число карт: {0} ({1})",
-                  zhHans: "{0} 张图: {1}", zhHant: "{0} 張圖: {1}", ko: "{0} 개 맵: {1}")
+                  es: "{0} mapa(s): {1}", pt: "{0} mapa(s): {1}", it: "Mappe ({0}): {1}", ru: "Число карт: {0} ({1})",
+                  zhHans: "{0} 张图: {1}", zhHant: "{0} 張圖: {1}", ko: "맵 {0}개: {1}")
               .Replace("{0}", names.Length.ToString()).Replace("{1}", string.Join(", ", names));
 
         RenewProbeGridLabel();
@@ -535,7 +536,8 @@ public partial class FormImageSimulator : FormBase
             ? Loc(en: "Grid: {0}² (recommended: ≥{1}²)", ja: "グリッド: {0}² (推奨: {1}² 以上)",
                   de: "Gitter: {0}² (empfohlen: ≥{1}²)", fr: "Grille : {0}² (recommandé : ≥{1}²)",
                   es: "Rejilla: {0}² (recomendado: ≥{1}²)", pt: "Grade: {0}² (recomendado: ≥{1}²)",
-                  it: "Griglia: {0}² (consigliato: ≥{1}²)", ru: "Сетка: {0}² (рекомендуется: ≥{1}²)",
+                  // 261220Ch: 訳文を更新。
+                  it: "Griglia: {0}² (consigliata: ≥{1}²)", ru: "Сетка: {0}² (рекомендуется: ≥{1}²)",
                   zhHans: "网格: {0}²（建议: ≥{1}²）", zhHant: "格點: {0}²（建議: ≥{1}²）",
                   ko: "그리드: {0}² (권장: {1}² 이상)")
             : Loc(en: "Grid: {0}²", ja: "グリッド: {0}²", de: "Gitter: {0}²", fr: "Grille : {0}²",
@@ -567,7 +569,13 @@ public partial class FormImageSimulator : FormBase
         error = ""; var crystal = FormMain.Crystal;
         try
         {
-            return crystal.Bethe.ForecastStemMethod(StemOptions(), AccVol, crystal.RotationMatrix, STEM_ConvergenceAngle, ThicknessArray.Length * DefocusArray.Length, ImageSize.Width * ImageSize.Height,
+            // 261220Ch: 入力途中には計算開始時の警告を出さず、数値がそろうまで予測を保留する。
+            var culture = System.Globalization.CultureInfo.CurrentCulture;
+            var nt = radioButtonSingleMode.Checked || !checkBoxSerialThickness.Checked ? 1 : parseLineList(textBoxThicknessList.Text, culture)?.Length ?? 0;
+            var nf = radioButtonSingleMode.Checked || !checkBoxSerialDefocus.Checked ? 1 : parseLineList(textBoxDefocusList.Text, culture)?.Length ?? 0;
+            if (nt == 0 || nf == 0) { error = "—"; return null; }
+            // return crystal.Bethe.ForecastStemMethod(StemOptions(), AccVol, crystal.RotationMatrix, STEM_ConvergenceAngle, ThicknessArray.Length * DefocusArray.Length, ImageSize.Width * ImageSize.Height,
+            return crystal.Bethe.ForecastStemMethod(StemOptions(), AccVol, crystal.RotationMatrix, STEM_ConvergenceAngle, nt * nf, ImageSize.Width * ImageSize.Height,
                 thread: STEM_Thread, edxChannels: EdxEnabled ? AvailableEdxChannels.Length : 0, tdsKernel: STEM_TdsKernel, conventionalBasis: STEM_HolzBothSides != null); // 261220Cl 変更: 旧 edx: EdxEnabled
         }
         catch (Exception ex) { error = ex.Message.Split('\r', '\n')[0]; return null; }
@@ -606,18 +614,19 @@ public partial class FormImageSimulator : FormBase
         labelStemForecast.ForeColor = unavailable ? Color.DarkOrange : SystemColors.ControlText;
         if (forecast.Method == StemMethod.Coset)
             labelStemForecast.Text = Loc(en: "→ Shared matrix: up to {0} matrices, dimension about {1} (HOLZ layers: {2})", ja: "→ 行列共有: 行列 最大 {0} 個、次元 約 {1} (HOLZ の最高次数 {2})",
-                    de: "→ Gemeinsame Matrix: bis zu {0} Matrizen, Dimension etwa {1} (HOLZ-Schichten: {2})", fr: "→ Matrice commune : jusqu'à {0} matrices, dimension environ {1} (couches HOLZ : {2})",
-                    es: "→ Matriz común: hasta {0} matrices, dimensión aproximada {1} (capas HOLZ: {2})", pt: "→ Matriz comum: até {0} matrizes, dimensão cerca de {1} (camadas HOLZ: {2})",
-                    it: "→ Matrice comune: fino a {0} matrici, dimensione circa {1} (strati HOLZ: {2})", ru: "→ Общая матрица: матриц до {0}, размерность около {1} (слоёв HOLZ: {2})",
+                    // 261220Ch: 訳文を更新。
+                    de: "→ Gemeinsame Matrix: bis zu {0} Matrizen, Dimension etwa {1} (HOLZ-Schichten: {2})", fr: "→ Matrice commune : jusqu’à {0} matrices (dim. ≈ {1}, couches HOLZ : {2})",
+                    es: "→ Matriz común: hasta {0} matrices, dimensión aproximada {1} (capas HOLZ: {2})", pt: "→ Matriz comum: até {0} matrizes, dimensão ≈ {1} (camadas HOLZ: {2})",
+                    it: "→ Matrice comune: fino a {0} matrici, dimensione circa {1} (strati HOLZ: {2})", ru: "→ Общая матрица: до {0} матриц, размерность ≈ {1} (слоёв HOLZ: {2})",
                     zhHans: "→ 共享矩阵: 矩阵最多 {0} 个，维数约 {1}（HOLZ 层数 {2}）", zhHant: "→ 共用矩陣: 矩陣最多 {0} 個，維數約 {1}（HOLZ 層數 {2}）", ko: "→ 행렬 공유: 행렬 최대 {0}개, 차원 약 {1} (HOLZ 층 수 {2})")
                 .Replace("{0}", forecast.Matrices.ToString()).Replace("{1}", forecast.Dimension.ToString()).Replace("{2}", forecast.HolzLayers.ToString())
                 + (STEM_DetectorOuterAngle <= forecast.ElasticMaxAngle ? "" : Environment.NewLine + (STEM_DetectorInnerAngle > forecast.ElasticMaxAngle // 検出器が弾性の上限の外まで広がるとき
-                    ? Loc(en: "Detector beyond the elastic limit: thermal diffuse scattering only", ja: "検出範囲が弾性散乱角の上限より外にあるため、熱散漫散乱だけの像です", de: "Detektor jenseits der elastischen Grenze: nur thermisch diffuse Streuung",
-                        fr: "Détecteur au-delà de la limite élastique : diffusion thermique diffuse seule", es: "Detector más allá del límite elástico: solo dispersión difusa térmica", pt: "Detector além do limite elástico: apenas espalhamento difuso térmico",
-                        it: "Rivelatore oltre il limite elastico: solo diffusione termica diffusa", ru: "Детектор за пределом упругого рассеяния: только тепловое диффузное", zhHans: "探测器在弹性上限之外：像只含热漫散射", zhHant: "偵測器在彈性上限之外：像只含熱漫散射", ko: "검출기가 탄성 상한 바깥에 있어 열 확산 산란만의 상입니다")
-                    : Loc(en: "Elastic scattering beyond {0} mrad is left out on this detector", ja: "{0} mrad より高角の弾性散乱は、この検出器の信号に含まれません", de: "Elastische Streuung jenseits von {0} mrad fehlt auf diesem Detektor",
-                        fr: "La diffusion élastique au-delà de {0} mrad manque sur ce détecteur", es: "En este detector falta la dispersión elástica más allá de {0} mrad", pt: "Neste detector falta o espalhamento elástico além de {0} mrad",
-                        it: "Su questo rivelatore manca la diffusione elastica oltre {0} mrad", ru: "Упругое рассеяние за {0} мрад на этом детекторе не учтено", zhHans: "探测器上 {0} mrad 以外的弹性散射未计入", zhHant: "偵測器上 {0} mrad 以外的彈性散射未計入", ko: "검출기의 {0} mrad 바깥 탄성 산란은 들어가지 않음")
+                    ? Loc(en: "Detector beyond the elastic limit: thermal diffuse scattering only", ja: "検出範囲が弾性散乱角の上限より外にあるため、熱散漫散乱だけの像です", de: "Detektorbereich oberhalb der Grenze für elastische Streuung – nur TDS",
+                        fr: "Détecteur hors plage de diffusion élastique (TDS seule)", es: "Detector fuera del límite de dispersión elástica (solo TDS)", pt: "Detector além do limite de espalhamento elástico (apenas TDS)",
+                        it: "Rivelatore oltre il limite di diffusione elastica (solo TDS)", ru: "Предел упругого рассеяния ниже внутреннего угла. Только TDS", zhHans: "探测器内角超过弹性上限，仅含热漫散射", zhHant: "偵測器內角超過彈性上限，僅含熱漫散射", ko: "최소 검출각이 탄성 산란각 상한을 넘어 TDS만 포함")
+                    : Loc(en: "Elastic scattering beyond {0} mrad is left out on this detector", ja: "{0} mrad より高角の弾性散乱は、この検出器の信号に含まれません", de: "Im Detektorsignal fehlt elastische Streuung oberhalb von {0} mrad",
+                        fr: "Sur ce détecteur, diffusion élastique limitée à {0} mrad", es: "En este detector se omite la señal elástica a más de {0} mrad", pt: "Sinal do detector sem componente elástica acima de {0} mrad",
+                        it: "Il segnale non include la diffusione elastica oltre {0} mrad", ru: "Упругое рассеяние на углы свыше {0} мрад не учтено", zhHans: "探测信号不含超过 {0} mrad 的弹性散射", zhHant: "此偵測器未計入超過 {0} mrad 的彈性散射", ko: "{0} mrad를 넘는 탄성 산란은 검출 신호에서 제외")
                         .Replace("{0}", $"{forecast.ElasticMaxAngle * 1000:f0}")));
         else if (forecast.Obstacle == StemCosetObstacle.None)
             labelStemForecast.Text = Loc(en: "→ Per direction", ja: "→ 入射方向別", de: "→ Je Richtung", fr: "→ Par direction", es: "→ Por dirección", pt: "→ Por direção",
@@ -625,7 +634,8 @@ public partial class FormImageSimulator : FormBase
         else
             labelStemForecast.Text = (unavailable
                     ? Loc(en: "Shared matrix cannot be used: {0}", ja: "行列共有は使えません: {0}", de: "Gemeinsame Matrix nicht möglich: {0}", fr: "Matrice commune impossible : {0}",
-                        es: "No se puede usar la matriz común: {0}", pt: "Não é possível usar a matriz comum: {0}", it: "Matrice comune non utilizzabile: {0}",
+                        // 261220Ch: 訳文を更新。
+                        es: "«Matriz común» no disponible: {0}", pt: "“Matriz comum” indisponível: {0}", it: "Matrice comune non utilizzabile: {0}",
                         ru: "Общая матрица недоступна: {0}", zhHans: "无法使用共享矩阵: {0}", zhHant: "無法使用共用矩陣: {0}", ko: "행렬 공유를 사용할 수 없음: {0}")
                     // 261220Cl 変更 (作者の指摘): 方法と理由の区別が付くように (旧: "→ 入射方向別: {0}" など)
                     : Loc(en: "→ Per direction (reason: {0})", ja: "→ 入射方向別 (理由: {0})", de: "→ Je Richtung (Grund: {0})", fr: "→ Par direction (raison : {0})", es: "→ Por dirección (motivo: {0})", pt: "→ Por direção (motivo: {0})",
@@ -637,16 +647,17 @@ public partial class FormImageSimulator : FormBase
                         pt: "o feixe não é paralelo a um eixo de zona de índices baixos", it: "il fascio non è parallelo a un asse di zona a indici bassi", ru: "пучок не направлен вдоль оси зоны с малыми индексами",
                         zhHans: "入射束不平行于低指数晶带轴", zhHant: "入射束不平行於低指數晶帶軸", ko: "입사 빔이 저지수 정대축에 평행하지 않음"),
                     StemCosetObstacle.HolzOffGrid => Loc(en: "HOLZ does not fit the direction grid (0 HOLZ layers can be used)", ja: "この晶帯軸では HOLZ を含めた計算に使えない (HOLZ の最高次数 0 なら使える)",
-                        de: "HOLZ passt nicht auf das Richtungsgitter (mit 0 HOLZ-Schichten möglich)", fr: "les HOLZ ne tombent pas sur la grille de directions (possible avec 0 couche HOLZ)",
-                        es: "las HOLZ no coinciden con la malla de direcciones (posible con 0 capas HOLZ)", pt: "as HOLZ não coincidem com a malha de direções (possível com 0 camadas HOLZ)",
-                        it: "le HOLZ non cadono sulla griglia delle direzioni (possibile con 0 strati HOLZ)", ru: "HOLZ не попадают на сетку направлений (возможно при 0 слоёв HOLZ)",
-                        zhHans: "HOLZ 不落在方向网格上（HOLZ 层数为 0 时可用）", zhHant: "HOLZ 不落在方向格點上（HOLZ 層數為 0 時可用）", ko: "HOLZ가 방향 격자에 놓이지 않음 (HOLZ 층 수 0이면 사용 가능)"),
+                        // 261220Ch: 訳文を更新。
+                        de: "Richtungsgitter nur für 0 HOLZ-Schichten geeignet", fr: "grille de directions incompatible avec les HOLZ (réglez « Couches HOLZ » sur 0)",
+                        es: "la rejilla de direcciones solo admite 0 capas HOLZ", pt: "a grade de direções só é compatível com 0 em “Camadas HOLZ”",
+                        it: "griglia delle direzioni incompatibile con le HOLZ (usare 0 strati HOLZ)", ru: "сетка направлений несовместима с HOLZ (можно задать 0 слоёв)",
+                        zhHans: "HOLZ 与入射方向网格不匹配（可选 0 层）", zhHant: "HOLZ 與入射方向網格不相容（可設為 0 層）", ko: "HOLZ와 입사 방향 격자 불일치 (0층은 가능)"),
                     StemCosetObstacle.AnisotropicDisplacement => Loc(en: "anisotropic displacement parameters", ja: "異方性の原子変位パラメータ", de: "anisotrope Auslenkungsparameter",
                         fr: "paramètres de déplacement anisotropes", es: "parámetros de desplazamiento anisotrópicos", pt: "parâmetros de deslocamento anisotrópicos", it: "parametri di spostamento anisotropi",
-                        ru: "анизотропные параметры смещения", zhHans: "各向异性原子位移参数", zhHant: "各向異性原子位移參數", ko: "비등방성 원자 변위 파라미터"),
+                        ru: "анизотропные параметры смещения", zhHans: "各向异性原子位移参数", zhHant: "異向性原子位移參數", ko: "비등방성 원자 변위 파라미터"),
                     StemCosetObstacle.TooManyBeams => Loc(en: "the matrices would be too large (large cell)", ja: "行列の次元が大きすぎる (単位胞が大きい)", de: "Matrizen zu groß (große Zelle)", fr: "matrices trop grandes (grande maille)",
-                        es: "matrices demasiado grandes (celda grande)", pt: "matrizes grandes demais (célula grande)", it: "matrici troppo grandi (cella grande)", ru: "слишком большие матрицы (большая ячейка)",
-                        zhHans: "矩阵维数过大（晶胞较大）", zhHant: "矩陣維數過大（晶胞較大）", ko: "행렬 차원이 너무 큼 (큰 단위포)"),
+                        es: "matrices demasiado grandes (celda grande)", pt: "matrizes grandes demais (célula grande)", it: "matrici troppo grandi (cella grande)", ru: "матрицы слишком велики (крупная ячейка)",
+                        zhHans: "矩阵维数过大（晶胞较大）", zhHant: "矩陣維數過大（晶胞較大）", ko: "행렬 차원 초과 (큰 단위 격자)"),
                     StemCosetObstacle.Memory => Loc(en: "not enough memory", ja: "メモリが足りない", de: "nicht genug Speicher", fr: "mémoire insuffisante", es: "memoria insuficiente", pt: "memória insuficiente",
                         it: "memoria insufficiente", ru: "недостаточно памяти", zhHans: "内存不足", zhHant: "記憶體不足", ko: "메모리 부족"),
                     _ => forecast.Reason, // まれな理由は英語のまま
@@ -655,7 +666,8 @@ public partial class FormImageSimulator : FormBase
         if (EdxEnabled && forecast.Method != StemMethod.Coset && !unavailable)
             labelStemForecast.Text += Environment.NewLine + Loc(en: "EDX: check the convergence with more diffracted waves", ja: "EDX は、回折波の数を増やして収束を確かめてください", de: "EDX: Konvergenz mit mehr gebeugten Wellen prüfen",
                 fr: "EDX : vérifiez la convergence avec plus d'ondes diffractées", es: "EDX: compruebe la convergencia con más ondas difractadas", pt: "EDX: verifique a convergência com mais ondas difratadas",
-                it: "EDX: verificare la convergenza con più onde diffratte", ru: "EDX: проверьте сходимость, увеличив число дифрагированных волн", zhHans: "EDX：请增加衍射波数并确认收敛", zhHant: "EDX：請增加繞射波數並確認收斂", ko: "EDX: 회절파 수를 늘려 수렴을 확인하세요");
+                // 261220Ch: 訳文を更新。
+                it: "EDX: verificare la convergenza con più onde diffratte", ru: "EDX: проверьте сходимость, увеличив число дифрагированных волн", zhHans: "EDX：增加衍射束数，检查收敛性", zhHant: "EDX：請增加繞射束數，檢查收斂", ko: "EDX: 회절파 수를 늘려 수렴을 확인하세요");
     }
 
     /// <summary>261219Cl 追加: 画面の条件から作る STEM の計算の方法の指定 (計算と予測で共通)</summary>
@@ -676,16 +688,18 @@ public partial class FormImageSimulator : FormBase
         if (displayedStemResult?.Coset is { } coset) // 261219Cl 追加: 行列共有の方法の像
         {
             labelStemBasis.Text = Loc(en: "Used: {0} matrices, dimension up to {1} (HOLZ layers: {2}, elastic to {3} mrad)", ja: "計算した行列 {0} 個、次元 最大 {1} (HOLZ の最高次数 {2}、弾性 {3} mrad まで)",
-                    de: "Verwendet: {0} Matrizen, Dimension bis {1} (HOLZ-Schichten: {2}, elastisch bis {3} mrad)", fr: "Utilisé : {0} matrices, dimension jusqu'à {1} (couches HOLZ : {2}, élastique jusqu'à {3} mrad)",
-                    es: "Usado: {0} matrices, dimensión hasta {1} (capas HOLZ: {2}, elástica hasta {3} mrad)", pt: "Usado: {0} matrizes, dimensão até {1} (camadas HOLZ: {2}, elástico até {3} mrad)",
-                    it: "Usato: {0} matrici, dimensione fino a {1} (strati HOLZ: {2}, elastica fino a {3} mrad)", ru: "Использовано: матриц {0}, размерность до {1} (слоёв HOLZ: {2}, упругое до {3} мрад)",
-                    zhHans: "已计算: 矩阵 {0} 个，维数最大 {1}（HOLZ 层数 {2}，弹性到 {3} mrad）", zhHant: "已計算: 矩陣 {0} 個，維數最大 {1}（HOLZ 層數 {2}，彈性到 {3} mrad）", ko: "계산한 행렬 {0}개, 차원 최대 {1} (HOLZ 층 수 {2}, 탄성 {3} mrad까지)")
+                    // 261220Ch: 訳文を更新。
+                    de: "Verwendet: {0} Matrizen, Dimension bis {1} (HOLZ-Schichten: {2}, elastisch bis {3} mrad)", fr: "Matrices utilisées : {0} (dim. max. {1}), couches HOLZ : {2}, diffusion élastique ≤ {3} mrad",
+                    es: "Matrices usadas: {0} (dim. máx. {1}), HOLZ: {2}, dispersión elástica ≤ {3} mrad", pt: "Usado: {0} matrizes, dim. máxima {1} (camadas HOLZ: {2}, elástico até {3} mrad)",
+                    it: "Matrici usate: {0}, dim. max {1} (strati HOLZ: {2}, diffusione elastica ≤ {3} mrad)", ru: "Использовано матриц: {0}, размерность до {1}, слоёв HOLZ: {2}, предел {3} мрад",
+                    zhHans: "已计算 {0} 个矩阵，最大维数 {1}（HOLZ {2} 层，弹性散射至 {3} mrad）", zhHant: "已計算 {0} 個矩陣，最大維數 {1}（HOLZ {2} 層，彈性上限 {3} mrad）", ko: "계산한 행렬 {0}개, 최대 차원 {1}, HOLZ {2}층, 탄성 산란각≤{3} mrad")
                 .Replace("{0}", coset.EigenCount.ToString()).Replace("{1}", coset.MatrixMax.ToString()).Replace("{2}", coset.HolzLayers.ToString()).Replace("{3}", $"{coset.ElasticMaxAngle * 1e3:f0}");
             labelStemRingBeams.Visible = !double.IsNaN(coset.MissingFolzAngle);
             labelStemRingBeams.Text = (coset.FolzPartlyIncluded // 環の一部は入っているとき (codex2 a20 §2-3)
                 ? Loc(en: "The HOLZ ring (up to {0} mrad) is not fully included", ja: "HOLZ リング ({0} mrad まで) の一部が計算に含まれていません", de: "Der HOLZ-Ring (bis {0} mrad) ist nicht vollständig enthalten", fr: "L'anneau HOLZ (jusqu'à {0} mrad) n'est pas entièrement inclus",
                     es: "El anillo HOLZ (hasta {0} mrad) no está incluido por completo", pt: "O anel HOLZ (até {0} mrad) não está totalmente incluído", it: "L'anello HOLZ (fino a {0} mrad) non è incluso per intero", ru: "Кольцо HOLZ (до {0} мрад) учтено не полностью",
-                    zhHans: "HOLZ 环（到 {0} mrad）未完全计入", zhHant: "HOLZ 環（到 {0} mrad）未完全計入", ko: "HOLZ 고리({0} mrad까지)가 완전히 포함되지는 않음")
+                    // 261220Ch: 訳文を更新。
+                    zhHans: "HOLZ 环（至 {0} mrad）仅部分计入", zhHant: "HOLZ 環（至 {0} mrad）僅納入部分", ko: "HOLZ 고리({0} mrad까지)가 완전히 포함되지는 않음")
                 : Loc(en: "The HOLZ ring at {0} mrad is not included", ja: "{0} mrad の HOLZ リングは計算に含まれていません", de: "Der HOLZ-Ring bei {0} mrad ist nicht enthalten",
                     fr: "L'anneau HOLZ à {0} mrad n'est pas inclus", es: "El anillo HOLZ a {0} mrad no está incluido", pt: "O anel HOLZ a {0} mrad não está incluído", it: "L'anello HOLZ a {0} mrad non è incluso",
                     ru: "Кольцо HOLZ при {0} мрад не учтено", zhHans: "未计入 {0} mrad 处的 HOLZ 环", zhHant: "未計入 {0} mrad 處的 HOLZ 環", ko: "{0} mrad의 HOLZ 고리는 포함되지 않음"))
@@ -694,15 +708,16 @@ public partial class FormImageSimulator : FormBase
             var cosetTip = Loc(
                 en: "The basis used for the displayed STEM image (Shared matrix): the number of matrices solved, and their largest dimension, which is the number of beams in one matrix. Elastic scattering beyond the angle given here is not in the image; thermal diffuse scattering is included over the whole detector. An orange line means that a HOLZ ring that may be strong, because thermal vibrations are weak, is not, or only partly, in the basis; low-angle intensities of thick specimens may then be several percent too high. For details, point to the status bar or use the macro STEM.BasisSummary().",
                 ja: "表示中の STEM 像の計算条件です (行列共有)。計算した行列の個数と、その次元 (1 つの行列に含まれる回折波の数) の最大値を示します。「弾性」の角度より高角の弾性散乱は像に含まれません。熱散漫散乱は検出器の全範囲で計算しています。オレンジ色の行は、熱振動が弱いために強く現れる可能性のある HOLZ リングの全体または一部が、計算に含まれていないことを示します。この場合、厚い試料では低角の強度が数 % 大きめに計算されることがあります。詳しい内訳は、ステータスバーにマウスポインターを合わせるか、マクロの STEM.BasisSummary() で確認できます。",
-                de: "Die Basis des angezeigten STEM-Bildes (Gemeinsame Matrix): die Anzahl der gelösten Matrizen und ihre größte Dimension, also die Anzahl der Strahlen in einer Matrix. Elastische Streuung jenseits des angegebenen Winkels fehlt im Bild; thermisch diffuse Streuung ist über den ganzen Detektor enthalten. Eine orange Zeile bedeutet, dass ein HOLZ-Ring, der bei schwacher Wärmebewegung stark sein kann, ganz oder teilweise außerhalb der Basis liegt; die Intensitäten dicker Proben bei kleinen Winkeln können dann um einige Prozent zu hoch sein. Einzelheiten zeigt die Statusleiste beim Daraufzeigen oder das Makro STEM.BasisSummary().",
-                fr: "Base utilisée pour l'image STEM affichée (Matrice commune) : le nombre de matrices résolues et leur plus grande dimension, c'est-à-dire le nombre de faisceaux dans une matrice. La diffusion élastique au-delà de l'angle indiqué n'est pas dans l'image ; la diffusion thermique diffuse est incluse sur tout le détecteur. Une ligne orange signale qu'un anneau HOLZ, qui peut être intense quand l'agitation thermique est faible, se trouve en tout ou en partie hors de la base ; les intensités à bas angle des échantillons épais peuvent alors être surestimées de quelques pour cent. Pour le détail, survolez la barre d'état ou utilisez la macro STEM.BasisSummary().",
+                // 261220Ch: 訳文を更新。
+                de: "Für das angezeigte STEM-Bild („Gemeinsame Matrix“) sehen Sie die Zahl der verwendeten Matrizen und die größte Matrixdimension (Strahlzahl je Matrix). Elastische Streuung oberhalb des angegebenen Winkels fehlt im Bild. Die thermisch diffuse Streuung wird für den gesamten Detektor berechnet. Eine orangefarbene Zeile weist auf einen ganz oder teilweise fehlenden HOLZ-Ring hin, der bei schwachen thermischen Schwingungen stark sein kann. Bei dicken Proben können die Intensitäten bei kleinen Winkeln dann um einige Prozent zu hoch sein. Zeigen Sie für Details auf die Statusleiste oder rufen Sie STEM.BasisSummary() auf.",
+                fr: "Avec « Matrice commune », la première ligne indique le nombre de matrices résolues pour l’image affichée et leur dimension maximale, soit le plus grand nombre de faisceaux par matrice. La diffusion élastique au-delà de l’angle indiqué ne contribue pas à l’image. La diffusion thermique diffuse est calculée sur tout le détecteur. Une ligne orange signale que la base omet tout ou partie d’un anneau HOLZ qui peut être intense si les vibrations thermiques sont faibles. Les intensités à faible angle des échantillons épais risquent alors d’être surestimées de quelques pour cent. Pour le détail, survolez la barre d’état ou utilisez la macro STEM.BasisSummary().",
                 es: "Base usada para la imagen STEM mostrada (Matriz común): el número de matrices resueltas y su mayor dimensión, es decir, el número de haces en una matriz. La dispersión elástica más allá del ángulo indicado no está en la imagen; la dispersión difusa térmica se incluye en todo el detector. Una línea naranja indica que un anillo HOLZ, que puede ser intenso cuando la vibración térmica es débil, queda total o parcialmente fuera de la base; en muestras gruesas, las intensidades a ángulos bajos pueden sobrestimarse entonces en un pequeño porcentaje. Para más detalles, sitúe el puntero sobre la barra de estado o use la macro STEM.BasisSummary().",
-                pt: "Base usada na imagem STEM exibida (Matriz comum): o número de matrizes resolvidas e a sua maior dimensão, isto é, o número de feixes numa matriz. O espalhamento elástico além do ângulo indicado não está na imagem; o espalhamento difuso térmico é incluído em todo o detector. Uma linha laranja indica que um anel HOLZ, que pode ser intenso quando a vibração térmica é fraca, está total ou parcialmente fora da base; as intensidades em baixo ângulo de amostras espessas podem então ficar alguns por cento altas. Para detalhes, aponte para a barra de status ou use a macro STEM.BasisSummary().",
-                it: "Base usata per l'immagine STEM visualizzata (Matrice comune): il numero di matrici risolte e la loro dimensione massima, cioè il numero di fasci in una matrice. La diffusione elastica oltre l'angolo indicato non è nell'immagine; la diffusione termica diffusa è inclusa su tutto il rivelatore. Una riga arancione segnala che un anello HOLZ, che può essere intenso quando la vibrazione termica è debole, è in tutto o in parte fuori dalla base; le intensità a basso angolo di campioni spessi possono allora risultare di qualche percento troppo alte. Per i dettagli puntare sulla barra di stato o usare la macro STEM.BasisSummary().",
-                ru: "Базис показанного STEM-изображения (Общая матрица): число решённых матриц и их наибольшая размерность, то есть число пучков в одной матрице. Упругое рассеяние за указанным углом в изображение не входит; тепловое диффузное рассеяние учтено по всему детектору. Оранжевая строка означает, что вне базиса полностью или частично лежит кольцо HOLZ, которое может быть сильным при слабых тепловых колебаниях; тогда малоугловые интенсивности толстых образцов могут быть завышены на несколько процентов. Подробности — при наведении на строку состояния или в макросе STEM.BasisSummary().",
-                zhHans: "计算当前显示的 STEM 像所用的基组（共享矩阵）：求解的矩阵个数及其最大维数（一个矩阵所含的束数）。超出所示角度的弹性散射不在像中；热漫散射在整个探测器范围内都已计入。橙色的行表示有一个 HOLZ 环全部或部分在基组之外，热振动较弱时该环可能很强，此时厚试样的低角强度可能偏高百分之几。详细内容可将鼠标移到状态栏查看，或用宏 STEM.BasisSummary() 读取。",
-                zhHant: "計算目前顯示的 STEM 像所用的基組（共用矩陣）：求解的矩陣個數及其最大維數（一個矩陣所含的束數）。超出所示角度的彈性散射不在像中；熱漫散射在整個偵測器範圍內都已計入。橙色的行表示有一個 HOLZ 環全部或部分在基組之外，熱振動較弱時該環可能很強，此時厚試樣的低角強度可能偏高百分之幾。詳細內容可將滑鼠移到狀態列查看，或用巨集 STEM.BasisSummary() 讀取。",
-                ko: "표시 중인 STEM 상의 계산에 사용한 기저입니다(행렬 공유). 푼 행렬의 개수와 그 최대 차원(한 행렬에 들어가는 빔의 수)을 나타냅니다. 표시된 각도보다 바깥의 탄성 산란은 상에 들어 있지 않으며, 열 확산 산란은 검출기 전체에 포함됩니다. 주황색 줄은 열진동이 약해 강하게 나타날 수 있는 HOLZ 고리의 전부 또는 일부가 기저 밖에 있음을 뜻하며, 이때 두꺼운 시료의 저각 강도가 몇 % 크게 나올 수 있습니다. 자세한 내역은 아래 상태 표시줄에 마우스를 올리거나 매크로 STEM.BasisSummary()로 볼 수 있습니다.");
+                pt: "Em “Matriz comum”, a linha mostra quantas matrizes foram resolvidas para a imagem STEM exibida e a maior dimensão entre elas (feixes por matriz). O cálculo exclui o espalhamento elástico acima do ângulo indicado e inclui o TDS em toda a faixa do detector. A linha laranja indica que um anel HOLZ que pode ser intenso devido às fracas vibrações térmicas ficou total ou parcialmente fora da base. Em amostras espessas, isso pode superestimar em alguns por cento as intensidades em baixos ângulos. Para detalhes, aponte para a barra de status ou use a macro STEM.BasisSummary().",
+                it: "Per l'immagine STEM visualizzata («Matrice comune») si indicano il numero di matrici risolte e la dimensione massima (fasci per matrice). La diffusione elastica oltre l'angolo indicato è esclusa. La diffusione termica diffusa è inclusa su tutto il rivelatore. La riga arancione segnala che la base esclude in tutto o in parte un anello HOLZ che può essere intenso se le vibrazioni termiche sono deboli. Nei campioni spessi le intensità a basso angolo possono quindi risultare sovrastimate di alcuni punti percentuali. Per i dettagli, portare il puntatore sulla barra di stato o usare la macro STEM.BasisSummary().",
+                ru: "Базис для показанного изображения STEM (метод «Общая матрица»). Указаны число матриц в расчёте и их максимальная размерность (число пучков в одной матрице). Упругое рассеяние учтено до указанного угла, тепловое диффузное — по всему детектору. Оранжевый цвет означает, что в базисе полностью или частично отсутствует кольцо HOLZ, которое при слабых тепловых колебаниях может быть интенсивным. Для толстых образцов интенсивность на малых углах тогда может быть завышена на несколько процентов. Подробности — в подсказке к строке состояния и в выводе макроса STEM.BasisSummary().",
+                zhHans: "“共享矩阵”模式下，这里显示计算当前 STEM 像所用的矩阵数和最大维数。维数即矩阵中的衍射束数。超过所示角度的弹性散射不计入图像。热漫散射则在整个探测范围内计入。橙色行表示某个 HOLZ 环未计入基组或仅部分计入。热振动较弱时，该环可能很强，厚样品的低角散射强度可能因此偏高百分之几。将鼠标指向状态栏可查看详情，也可用宏 STEM.BasisSummary() 读取。",
+                zhHant: "目前 STEM 影像所用的基組（共用矩陣）。這裡列出實際求解的矩陣個數及最大維數（單一矩陣的束數）。影像不含超過所示角度的彈性散射。熱漫散射的計算涵蓋整個偵測器。橘色文字表示某個 HOLZ 環未納入基組或僅納入一部分。熱振動較弱時，該環可能很強，厚試樣的低角度強度可能因此偏高百分之幾。將滑鼠移到狀態列，或用巨集 STEM.BasisSummary() 查看明細。",
+                ko: "행렬 공유로 현재 STEM 영상을 계산할 때 사용한 빔 기저입니다. 계산한 행렬의 수와 최대 차원(행렬당 최대 빔 수)을 표시합니다. 상한을 넘는 탄성 산란은 영상에서 제외하고 열 확산 산란은 검출기 전 범위에서 계산합니다. 주황색 줄은 열진동이 작아 강하게 나타날 수 있는 HOLZ 고리의 일부 또는 전부가 기저에서 빠졌다는 뜻입니다. 이때 두꺼운 시료의 저각 강도가 몇 % 높게 나올 수 있습니다. 자세한 내용은 상태 표시줄에 마우스를 올리거나 매크로 STEM.BasisSummary()로 확인하세요.");
             toolTip.SetToolTip(labelStemBasis, cosetTip);
             toolTip.SetToolTip(labelStemRingBeams, cosetTip);
             return;
@@ -753,10 +768,11 @@ public partial class FormImageSimulator : FormBase
             // 261211Cl 追加 (作者の判断 12-11「開示を先に」): 検出器に届く最も低い HOLZ の環 (出口の角の範囲) と、その帯が基底に入っている数。帯の半分に満たないときは橙で示す (2・3 行目は同じラベル)
             if (basis.HolzRing is { } holzRing)
                 labelStemRingBeams.Text += Environment.NewLine + Loc(en: "HOLZ ring {0} mrad (l={1}): {2} of {3} band beams", ja: "HOLZ リング {0} mrad (l={1}): 対象 {3} 本中 {2} 本を計算",
-                        de: "HOLZ-Ring {0} mrad (l={1}): {2} von {3} Bandstrahlen", fr: "Anneau HOLZ {0} mrad (l={1}) : {2} des {3} faisceaux de la bande",
+                        // 261220Ch: 訳文を更新。
+                        de: "HOLZ-Ring {0} mrad (l={1}): {2} von {3} Strahlen", fr: "Anneau HOLZ {0} mrad (l={1}) : {2} des {3} faisceaux de la bande",
                         es: "Anillo HOLZ {0} mrad (l={1}): {2} de {3} haces de la banda", pt: "Anel HOLZ {0} mrad (l={1}): {2} de {3} feixes da faixa",
-                        it: "Anello HOLZ {0} mrad (l={1}): {2} di {3} fasci della banda", ru: "Кольцо HOLZ {0} мрад (l={1}): {2} из {3} пучков полосы",
-                        zhHans: "HOLZ 环 {0} mrad（l={1}）: 环带 {3} 个束中的 {2} 个", zhHant: "HOLZ 環 {0} mrad（l={1}）: 環帶 {3} 個束中的 {2} 個",
+                        it: "Anello HOLZ a {0} mrad (l={1}): {2}/{3} fasci della banda", ru: "Кольцо HOLZ {0} мрад (l={1}): {2} из {3} пучков полосы",
+                        zhHans: "HOLZ 环 {0} mrad（l={1}）: 候选 {3} 束，计入 {2} 束", zhHant: "HOLZ 環 {0} mrad（l={1}）：環帶 {3} 束，納入 {2} 束",
                         ko: "HOLZ 고리 {0} mrad (l={1}): 띠의 빔 {3}개 중 {2}개")
                     .Replace("{0}", $"{holzRing.Angle * 1e3:f0}–{holzRing.AngleMax * 1e3:f0}").Replace("{1}", holzRing.L.ToString())
                     .Replace("{2}", holzRing.InBasis.ToString()).Replace("{3}", (holzRing.Estimated ? "~" : "") + holzRing.BandBeams.ToString());
@@ -765,12 +781,13 @@ public partial class FormImageSimulator : FormBase
         var tip = Loc(
             en: "The beam basis used for the displayed STEM image. l is the Laue-zone layer of each beam with respect to the zone axis (positive on the Ewald-sphere side, where the HOLZ ring appears), followed by the number of beams in each layer. The second line counts the elastic beams whose centers fall inside the detector ring. After the calculation, point to the status bar for the full breakdown, or use the macro STEM.BasisSummary().",
             ja: "表示中の STEM 像の計算に使った回折波の内訳です。l は各回折波が属するラウエ帯の番号 (HOLZ リングが現れる、エワルド球側が正) で、続く数はそのラウエ帯の回折波の本数です。2 行目は、ディスクの中心が検出範囲に入る回折波の本数です。詳しい内訳は、計算後にステータスバーにマウスポインターを合わせると表示されます (マクロの STEM.BasisSummary() でも確認できます)。",
-            de: "Die Strahlbasis, mit der das angezeigte STEM-Bild berechnet wurde. l ist die Laue-Zonen-Schicht jedes Strahls bezüglich der Zonenachse (positiv auf der Seite der Ewald-Kugel, wo der HOLZ-Ring erscheint), gefolgt von der Anzahl der Strahlen je Schicht. Die zweite Zeile zählt die elastischen Strahlen, deren Mitte im Detektorring liegt. Nach der Berechnung erscheint die vollständige Aufschlüsselung beim Zeigen auf die Statusleiste; das Makro STEM.BasisSummary() liefert sie ebenfalls.",
-            fr: "Base de faisceaux utilisée pour l'image STEM affichée. l est la couche de zone de Laue de chaque faisceau par rapport à l'axe de zone (positive du côté de la sphère d'Ewald, où apparaît l'anneau HOLZ), suivie du nombre de faisceaux par couche. La deuxième ligne compte les faisceaux élastiques dont le centre tombe dans l'anneau du détecteur. Après le calcul, survolez la barre d'état pour le détail complet, ou utilisez la macro STEM.BasisSummary().",
-            es: "Base de haces usada para la imagen STEM mostrada. l es la capa de zona de Laue de cada haz respecto al eje de zona (positiva en el lado de la esfera de Ewald, donde aparece el anillo HOLZ), seguida del número de haces por capa. La segunda línea cuenta los haces elásticos cuyo centro cae dentro del anillo del detector. Tras el cálculo, sitúe el puntero sobre la barra de estado para ver el desglose completo, o use la macro STEM.BasisSummary().",
-            pt: "Base de feixes usada na imagem STEM exibida. l é a camada da zona de Laue de cada feixe em relação ao eixo de zona (positiva do lado da esfera de Ewald, onde aparece o anel HOLZ), seguida do número de feixes por camada. A segunda linha conta os feixes elásticos cujo centro cai dentro do anel do detector. Após o cálculo, aponte para a barra de status para ver o detalhamento completo, ou use a macro STEM.BasisSummary().",
-            it: "Base di fasci usata per l'immagine STEM visualizzata. l è lo strato della zona di Laue di ciascun fascio rispetto all'asse di zona (positivo dal lato della sfera di Ewald, dove compare l'anello HOLZ), seguito dal numero di fasci per strato. La seconda riga conta i fasci elastici il cui centro cade nell'anello del rivelatore. Dopo il calcolo, puntare sulla barra di stato per il dettaglio completo, oppure usare la macro STEM.BasisSummary().",
-            ru: "Базис пучков, использованный для показанного STEM-изображения. l — слой зоны Лауэ каждого пучка относительно оси зоны (положительный со стороны сферы Эвальда, где появляется кольцо HOLZ), за ним — число пучков в каждом слое. Вторая строка — число упругих пучков, центр которых попадает в кольцо детектора. Подробная разбивка появляется после расчёта при наведении на строку состояния; её также возвращает макрос STEM.BasisSummary().",
+            // 261220Ch: 訳文を更新。
+            de: "Strahlbasis des angezeigten STEM-Bildes. Der Index l gibt für jeden Strahl die Nummer der Laue-Zone bezogen auf die Zonenachse an. Auf der Seite der Ewald-Kugel, auf der der HOLZ-Ring erscheint, ist l positiv. Es folgt die Strahlzahl je Zone. Die zweite Zeile gibt an, bei wie vielen elastisch gebeugten Strahlen der Mittelpunkt der Beugungsscheibe im Detektorring liegt. Zeigen Sie nach der Berechnung für Einzelheiten auf die Statusleiste oder rufen Sie STEM.BasisSummary() auf.",
+            fr: "Faisceaux utilisés pour l’image STEM affichée. Sur un axe de zone, la première ligne donne l’ordre l de chaque zone de Laue, puis le nombre de faisceaux correspondant. L’indice l est positif du côté de la sphère d’Ewald, où apparaît l’anneau HOLZ. La deuxième ligne compte les faisceaux élastiques centrés dans l’anneau du détecteur. Après le calcul, survolez la barre d’état ou utilisez la macro STEM.BasisSummary() pour en savoir plus.",
+            es: "Base de haces de la imagen STEM. El índice l identifica la zona de Laue de cada haz respecto al eje de zona. Es positivo en el lado de la esfera de Ewald, donde aparece el anillo HOLZ. Tras l figura el número de haces de esa zona. La segunda línea cuenta los haces elásticos cuyo centro cae dentro del anillo del detector. Para ver el desglose tras el cálculo, sitúe el puntero sobre la barra de estado o use la macro STEM.BasisSummary().",
+            pt: "Base de feixes da imagem STEM exibida. A primeira linha mostra o índice l de cada zona de Laue em relação ao eixo de zona e o número de feixes por zona. O índice é positivo do lado da esfera de Ewald, onde aparece o anel HOLZ. A segunda linha indica quantos feixes elásticos têm o centro do disco no anel do detector. Após o cálculo, aponte para a barra de status para ver os detalhes ou use a macro STEM.BasisSummary().",
+            it: "Base di fasci usata per l'immagine STEM visualizzata. Per ogni strato di Laue sono indicati l'indice l rispetto all'asse di zona e il numero di fasci. L'indice è positivo dal lato della sfera di Ewald, dove compare l'anello HOLZ. La seconda riga conta i fasci elastici il cui centro cade nell'anello del rivelatore. Dopo il calcolo, portare il puntatore sulla barra di stato o usare la macro STEM.BasisSummary() per i dettagli.",
+            ru: "Базис пучков для показанного изображения STEM. При падении вдоль оси зоны указаны номера слоёв обратной решётки l и число пучков в каждом слое. Положительным l соответствует сторона сферы Эвальда, где появляется кольцо HOLZ. Во второй строке — число упруго рассеянных пучков, центры которых попадают в кольцо детектора. Подробности после расчёта — в подсказке к строке состояния и в выводе макроса STEM.BasisSummary().",
             zhHans: "计算当前显示的 STEM 像时所用的衍射束基组。l 是各束相对于晶带轴的劳厄带层号（出现 HOLZ 环的埃瓦尔德球一侧为正），其后是各层的束数。第二行是中心落在探测器环内的弹性束数。计算后将鼠标移到状态栏可查看完整明细，也可用宏 STEM.BasisSummary() 读取。",
             zhHant: "計算目前顯示的 STEM 像時所用的繞射束基組。l 是各束相對於晶帶軸的勞厄帶層號（出現 HOLZ 環的厄瓦爾德球一側為正），其後是各層的束數。第二行是中心落在偵測器環內的彈性束數。計算後將滑鼠移到狀態列可查看完整明細，也可用巨集 STEM.BasisSummary() 讀取。",
             ko: "표시 중인 STEM 상을 계산할 때 사용한 빔 기저입니다. l은 정대축에 대한 각 빔의 라우에 영역 층 번호(HOLZ 고리가 나타나는 에발트 구 쪽이 양수)이고, 이어지는 수는 층별 빔 수입니다. 둘째 줄은 중심이 검출기 고리 안에 들어가는 탄성 빔의 수입니다. 계산 후 상태 표시줄에 마우스를 올리면 전체 내역이 나타나며, 매크로 STEM.BasisSummary()로도 읽을 수 있습니다.")
@@ -780,15 +797,16 @@ public partial class FormImageSimulator : FormBase
             + Loc(
             en: " The third line (on a zone axis) gives the lowest HOLZ ring whose beams can reach the detector, with its exit angles from the center to the edge of the probe cone, and how many beams of its band are in the basis; the band is the beams of that layer whose elastic structure factor is not negligible and that some incident direction in the cone excites exactly. The second and third lines turn orange while less than half of the band is in: few beams of this ring are then in the basis, so check the result by raising the number of beams (Si [001], 200 kV, 25 mrad, 80–200 mrad: the image mean was 1.5 % off with 68 of 352 band beams and 1.0 % off with 128).",
             ja: "3 行目は、晶帯軸入射のときに、検出器に届く最も低角の HOLZ リング (角度の範囲は、収束ビームの中心から端までに対応) と、そのリングに寄与する回折波のうち計算に含まれている本数です。リングに寄与する回折波とは、そのラウエ帯の回折波のうち、弾性散乱の構造因子が無視できず、収束ビーム内のいずれかの入射方向でブラッグ条件を厳密に満たすものです。計算に含まれる本数が半分に満たないときは、2・3 行目をオレンジ色で示します。この場合は、回折波の数を増やして結果が変わらないか確かめてください (例: Si [001]、200 kV、25 mrad、80–200 mrad では、352 本のうち 68 本で像の平均の誤差 1.5 %、128 本で 1.0 %)。",
-            de: " Die dritte Zeile (auf einer Zonenachse) nennt den niedrigsten HOLZ-Ring, dessen Strahlen den Detektor erreichen können, mit seinen Austrittswinkeln von der Mitte bis zum Rand des Sondenkegels, und wie viele Strahlen seines Bandes in der Basis sind; das Band sind die Strahlen dieser Schicht mit nicht vernachlässigbarem elastischem Strukturfaktor, die eine Einfallsrichtung im Kegel exakt anregt. Solange weniger als die Hälfte des Bandes enthalten ist, sind die zweite und dritte Zeile orange: Dann sind nur wenige Strahlen dieses Rings in der Basis, also das Ergebnis mit mehr Strahlen prüfen (Si [001], 200 kV, 25 mrad, 80–200 mrad: der Bildmittelwert wich mit 68 von 352 Bandstrahlen um 1,5 % ab, mit 128 um 1,0 %).",
-            fr: " La troisième ligne (sur un axe de zone) indique le plus bas anneau HOLZ dont les faisceaux peuvent atteindre le détecteur, avec ses angles de sortie du centre au bord du cône de la sonde, et combien de faisceaux de sa bande sont dans la base ; la bande regroupe les faisceaux de cette couche dont le facteur de structure élastique n'est pas négligeable et qu'une direction d'incidence du cône excite exactement. Les deuxième et troisième lignes sont orange tant que moins de la moitié de la bande est incluse : peu de faisceaux de cet anneau sont alors dans la base, vérifiez donc le résultat en augmentant le nombre de faisceaux (Si [001], 200 kV, 25 mrad, 80–200 mrad : la moyenne de l'image s'écartait de 1,5 % avec 68 des 352 faisceaux de la bande et de 1,0 % avec 128).",
-            es: " La tercera línea (en un eje de zona) indica el anillo HOLZ más bajo cuyos haces pueden llegar al detector, con sus ángulos de salida desde el centro hasta el borde del cono de la sonda, y cuántos haces de su banda están en la base; la banda son los haces de esa capa cuyo factor de estructura elástico no es despreciable y que alguna dirección de incidencia del cono excita exactamente. La segunda y la tercera línea se muestran en naranja mientras haya menos de la mitad de la banda: entonces hay pocos haces de este anillo en la base, así que compruebe el resultado aumentando el número de haces (Si [001], 200 kV, 25 mrad, 80–200 mrad: la media de la imagen se desvió un 1,5 % con 68 de los 352 haces de la banda y un 1,0 % con 128).",
-            pt: " A terceira linha (num eixo de zona) indica o anel HOLZ mais baixo cujos feixes podem chegar ao detector, com os seus ângulos de saída do centro à borda do cone da sonda, e quantos feixes da sua faixa estão na base; a faixa são os feixes dessa camada cujo fator de estrutura elástico não é desprezível e que alguma direção de incidência do cone excita exatamente. A segunda e a terceira linhas ficam laranja enquanto menos da metade da faixa estiver incluída: há então poucos feixes deste anel na base, por isso verifique o resultado aumentando o número de feixes (Si [001], 200 kV, 25 mrad, 80–200 mrad: a média da imagem desviou 1,5 % com 68 dos 352 feixes da faixa e 1,0 % com 128).",
-            it: " La terza riga (su un asse di zona) indica l'anello HOLZ più basso i cui fasci possono raggiungere il rivelatore, con i suoi angoli di uscita dal centro al bordo del cono della sonda, e quanti fasci della sua banda sono nella base; la banda è l'insieme dei fasci di quello strato il cui fattore di struttura elastico non è trascurabile e che una direzione di incidenza del cono eccita esattamente. La seconda e la terza riga sono arancioni finché meno di metà della banda è inclusa: allora pochi fasci di questo anello sono nella base, quindi verificare il risultato aumentando il numero di fasci (Si [001], 200 kV, 25 mrad, 80–200 mrad: la media dell'immagine si scostava dell'1,5 % con 68 dei 352 fasci della banda e dell'1,0 % con 128).",
-            ru: " Третья строка (на оси зоны) показывает самое низкое кольцо HOLZ, пучки которого могут попасть в детектор, с его углами выхода от центра до края конуса зонда, и сколько пучков его полосы входит в базис; полоса — это пучки этого слоя с непренебрежимо малым упругим структурным фактором, которые точно возбуждает какое-либо направление падения в конусе. Пока в базис входит меньше половины полосы, вторая и третья строки оранжевые: тогда в базисе мало пучков этого кольца, и результат следует проверить, увеличив число пучков (Si [001], 200 kV, 25 mrad, 80–200 mrad: среднее по изображению отличалось на 1,5 % при 68 из 352 пучков полосы и на 1,0 % при 128).",
-            zhHans: "第三行（晶带轴入射时）给出其束能到达探测器的最低 HOLZ 环（出射角为探针会聚锥从中心到边缘的范围），以及该环带中有多少个束在基组内；环带是该层中弹性结构因子不可忽略、且被会聚锥内某个入射方向精确激发的束。基组所含的环带不足一半时，第二、三行显示为橙色：此时该环的束在基组中很少，请增加束数确认结果（Si [001]、200 kV、25 mrad、80–200 mrad：含环带 352 个束中的 68 个时像平均值的误差为 1.5 %，含 128 个时为 1.0 %）。",
-            zhHant: "第三行（晶帶軸入射時）給出其束能到達偵測器的最低 HOLZ 環（出射角為探針會聚錐從中心到邊緣的範圍），以及該環帶中有多少個束在基組內；環帶是該層中彈性結構因子不可忽略、且被會聚錐內某個入射方向精確激發的束。基組所含的環帶不足一半時，第二、三行顯示為橙色：此時該環的束在基組中很少，請增加束數確認結果（Si [001]、200 kV、25 mrad、80–200 mrad：含環帶 352 個束中的 68 個時像平均值的誤差為 1.5 %，含 128 個時為 1.0 %）。",
-            ko: " 셋째 줄(정대축 입사일 때)은 빔이 검출기에 닿을 수 있는 가장 낮은 HOLZ 고리(출구 각도는 프로브 수렴 원뿔의 중심부터 가장자리까지의 범위)와, 그 띠의 빔 중 기저에 들어 있는 수입니다. 띠는 그 층에서 탄성 구조 인자가 무시할 수 없는 크기이고 원뿔 안의 어떤 입사 방향이 정확히 여기하는 빔입니다. 띠의 절반도 들어 있지 않으면 둘째·셋째 줄이 주황색으로 표시됩니다. 이때는 이 고리의 빔이 기저에 거의 없으므로 빔 수를 늘려 결과를 확인하십시오(Si [001], 200 kV, 25 mrad, 80–200 mrad: 띠의 빔 352개 중 68개에서 상 평균의 오차 1.5 %, 128개에서 1.0 %).");
+            // 261220Ch: 訳文を更新。
+            de: " Bei Einfall entlang einer Zonenachse nennt die dritte Zeile den innersten HOLZ-Ring, dessen Strahlen den Detektor erreichen können. Sie zeigt, wie sich der Austrittswinkel von der Mitte bis zum Rand des Sondenkegels ändert und wie viele Strahlen des Rings in der Basis enthalten sind. Gezählt werden Strahlen dieser Laue-Zone mit nicht vernachlässigbarem elastischem Strukturfaktor, die für mindestens eine Einfallsrichtung im Kegel die Bragg-Bedingung exakt erfüllen. Enthält die Basis weniger als die Hälfte davon, erscheinen Zeile 2 und 3 orange. Prüfen Sie das Ergebnis mit mehr Strahlen. Für Si [001] (200 kV, 25 mrad, 80–200 mrad) wich der Bildmittelwert bei 68 von 352 Strahlen um 1,5 % ab, bei 128 um 1,0 %.",
+            fr: " Sur un axe de zone, la troisième ligne indique l’anneau HOLZ de plus faible angle dont les faisceaux peuvent atteindre le détecteur. Elle donne les angles de sortie du centre au bord du cône de la sonde et le nombre de faisceaux de la bande inclus dans la base. Cette bande regroupe les faisceaux de la zone dont le facteur de structure élastique est non négligeable et qui satisfont exactement à la condition de Bragg pour au moins une direction du cône. Si moins de la moitié sont inclus, les deuxième et troisième lignes passent à l’orange. Vérifiez alors le résultat avec plus de faisceaux. Pour Si [001] (200 kV, 25 mrad, 80–200 mrad), l’erreur sur l’intensité moyenne était de 1,5 % avec 68 faisceaux sur 352 et de 1,0 % avec 128.",
+            es: " Si el haz incide a lo largo de un eje de zona, la tercera línea indica el anillo HOLZ de menor ángulo que llega al detector, los ángulos de salida del centro al borde del cono de convergencia y cuántos haces de la banda incluye la base. La banda comprende los haces de esa zona cuyo factor de estructura elástico no es despreciable y que satisfacen exactamente la condición de Bragg para alguna dirección de incidencia del cono. Si la base incluye menos de la mitad de esos haces, la segunda y la tercera línea aparecen en naranja. Compruebe el resultado con más haces. Para Si [001] (200 kV, 25 mrad, 80–200 mrad), la intensidad media se desvió un 1,5 % con 68 de los 352 haces de la banda y un 1,0 % con 128.",
+            pt: " Para incidência ao longo de um eixo de zona, a terceira linha indica o anel HOLZ de menor ângulo cujos feixes podem atingir o detector. Mostra os ângulos de saída do centro à borda do cone da sonda e quantos feixes da faixa estão na base. A faixa reúne os feixes dessa zona com fator de estrutura elástico não desprezível que satisfazem exatamente a condição de Bragg para alguma direção do cone. Se menos da metade entrar na base, a segunda e a terceira linhas ficam laranja. Confira o resultado com mais feixes. Para Si [001] a 200 kV, 25 mrad e 80–200 mrad, o erro na intensidade média da imagem foi de 1,5 % com 68 dos 352 feixes da faixa e de 1,0 % com 128.",
+            it: " Per incidenza lungo un asse di zona, la terza riga indica l'anello HOLZ di ordine più basso i cui fasci possono raggiungere il rivelatore. Riporta gli angoli di uscita dal centro al bordo del cono della sonda e il numero di fasci della banda inclusi nella base. La banda comprende i fasci di quello strato con fattore di struttura elastico non trascurabile che soddisfano la condizione di Bragg per almeno una direzione nel cono. Se la base ne include meno della metà, la seconda e la terza riga diventano arancioni. Verificare il risultato aumentando il numero di fasci. Per Si [001] a 200 kV, 25 mrad e 80–200 mrad, lo scarto della media dell'immagine era dell'1,5 % con 68 fasci su 352 e dell'1,0 % con 128.",
+            ru: " При падении вдоль оси зоны в третьей строке указано кольцо HOLZ наименьшего порядка, пучки которого могут попасть на детектор. Даны углы выхода от центра до края конуса зонда и число пучков полосы в базисе. В полосу входят пучки этого слоя с заметным структурным фактором упругого рассеяния, для которых хотя бы при одном направлении в конусе точно выполняется условие Брэгга. Если в базис вошло меньше половины пучков полосы, вторая и третья строки выделены оранжевым. Проверьте результат, увеличив число пучков. Для Si [001] (200 кВ, 25 мрад, 80–200 мрад) отклонение средней интенсивности составило 1,5 % при 68 пучках из 352 и 1,0 % при 128.",
+            zhHans: "沿晶带轴入射时，第三行显示与探测角范围重叠的最低阶 HOLZ 环、候选束总数和计入基组的束数。出射角范围对应会聚锥内从中心到边缘的入射方向。候选束是该层中弹性结构因子不可忽略、且对锥内至少一个入射方向严格满足布拉格条件的衍射束。计入的候选束不足一半时，第二、三行变为橙色，请增加束数检查结果。以 Si [001]（200 kV、25 mrad、80–200 mrad）为例，352 个候选束中，计入 68 束时图像平均强度误差为 1.5%，计入 128 束时为 1.0%。",
+            zhHant: "沿晶帶軸入射時，第三行顯示繞射束可達偵測器的最低階 HOLZ 環、從會聚錐中心到邊緣所對應的出射角範圍，以及納入基組的環帶束數。環帶包含該層中彈性結構因子不可忽略，且能在錐內某個入射方向滿足布拉格條件的繞射束。若納入的束數不到環帶總束數的一半，第二、三行會轉為橘色，請增加束數確認結果。以 Si [001]（200 kV、25 mrad、80–200 mrad）為例，環帶共 352 束，納入 68 束時影像平均強度的誤差為 1.5%，納入 128 束時為 1.0%。",
+            ko: " 정대축 입사 시 셋째 줄은 검출 가능한 가장 낮은 차수의 HOLZ 고리와 그 띠의 빔 중 기저에 포함된 수를 나타냅니다. 출사각 범위는 프로브 수렴 원뿔의 중심부터 가장자리까지에 해당합니다. 띠는 해당 층에서 탄성 구조 인자를 무시할 수 없고 원뿔 안의 어느 한 입사 방향에서 브래그 조건을 정확히 만족하는 빔의 집합입니다. 절반 미만이 포함되면 둘째·셋째 줄이 주황색으로 표시됩니다. 빔 수를 늘려 결과를 확인하세요. Si [001] (200 kV, 25 mrad, 80–200 mrad)에서 빔 352개 중 68개를 포함했을 때 영상 평균 강도의 오차는 1.5 %, 128개일 때는 1.0 %였습니다.");
         toolTip.SetToolTip(labelStemBasis, tip);
         toolTip.SetToolTip(labelStemRingBeams, tip);
     }
@@ -826,14 +844,15 @@ public partial class FormImageSimulator : FormBase
                 Loc(en: "STEM-EDX is enabled, but none of this crystal's elements has a characteristic X-ray line that can be calculated at this accelerating voltage. Clear the checkbox to run without EDX.",
                     ja: "STEM-EDX が有効ですが、この結晶の構成元素にはこの加速電圧で計算できる特性 X 線がありません。EDX なしで実行するにはチェックを外してください。",
                     de: "STEM-EDX ist aktiviert, aber keines der Elemente dieses Kristalls besitzt bei dieser Beschleunigungsspannung eine berechenbare charakteristische Röntgenlinie. Deaktivieren Sie das Kontrollkästchen, um ohne EDX zu rechnen.",
-                    fr: "STEM-EDX est activé, mais aucun élément de ce cristal n'a de raie X caractéristique calculable à cette tension d'accélération. Décochez la case pour calculer sans EDX.",
-                    es: "STEM-EDX está activado, pero ningún elemento de este cristal tiene una línea de rayos X característica calculable a esta tensión de aceleración. Desmarque la casilla para calcular sin EDX.",
-                    pt: "O STEM-EDX está ativado, mas nenhum elemento deste cristal tem uma linha de raios X característica calculável a esta tensão de aceleração. Desmarque a caixa para calcular sem EDX.",
+                    // 261220Ch: 訳文を更新。
+                    fr: "STEM-EDX est activé. À cette tension d’accélération, aucune raie X caractéristique du cristal ne peut être calculée. Pour continuer sans EDX, décochez « Calculer les cartes EDX ».",
+                    es: "STEM-EDX está activado, pero a esta tensión de aceleración no se puede calcular ninguna línea característica de rayos X del cristal. Desmarque «Calcular mapas EDX» para continuar sin EDX.",
+                    pt: "STEM-EDX ativo. Nesta tensão de aceleração, não é possível calcular linhas características de raios X para este cristal. Para prosseguir sem EDX, desmarque “Calcular mapas EDX”.",
                     it: "STEM-EDX è attivo, ma nessun elemento di questo cristallo ha una riga X caratteristica calcolabile a questa tensione di accelerazione. Deselezionare la casella per calcolare senza EDX.",
-                    ru: "STEM-EDX включён, но ни у одного элемента этого кристалла нет характеристической линии, которую можно рассчитать при этом ускоряющем напряжении. Снимите флажок, чтобы считать без EDX.",
-                    zhHans: "已启用 STEM-EDX，但该晶体的元素在此加速电压下没有可计算的特征 X 射线。取消勾选可在不计算 EDX 的情况下运行。",
+                    ru: "Для STEM-EDX при данном напряжении нет доступных характеристических линий ни у одного элемента кристалла. Для расчёта без EDX снимите флажок «Рассчитать карты EDX».",
+                    zhHans: "已启用 STEM-EDX，但该晶体在此加速电压下无可计算的特征 X 射线。可取消勾选“计算 EDX 分布图”继续运行。",
                     zhHant: "已啟用 STEM-EDX，但該晶體的元素在此加速電壓下沒有可計算的特徵 X 射線。取消勾選可在不計算 EDX 的情況下執行。",
-                    ko: "STEM-EDX 가 활성화되어 있지만, 이 결정의 원소 중 이 가속 전압에서 계산할 수 있는 특성 X 선이 없습니다. EDX 없이 실행하려면 체크를 해제하세요."),
+                    ko: "STEM-EDX를 선택했지만 현재 결정과 가속 전압에서 계산할 수 있는 특성 X선이 없습니다. EDX 없이 계산하려면 'EDX 맵 계산'을 해제하세요."),
                 "STEM-EDX");
             return false;
         }
@@ -846,17 +865,20 @@ public partial class FormImageSimulator : FormBase
         if (NativeWrapper.Enabled && !BetheMethod.EigenEnabled)
         {
             notifyRun( // 261220Cl 変更: 旧 MessageBox.Show
-                Loc(en: "STEM-EDX requires the native library (Crystallography.Native), which is turned off in Options > \"Disable Crystallography.Native library (requires restart)\". STEM itself runs without it, but EDX maps cannot be computed.\r\nClear that option and restart ReciPro, or clear the checkbox to run without EDX.",
-                    ja: "STEM-EDX にはネイティブライブラリ (Crystallography.Native) が必要ですが、オプション >「Crystallography.Native.dll を無効化 (要再起動)」で止められています。STEM 自体は動作しますが、EDX マップは計算できません。\r\nその項目のチェックを外して ReciPro を再起動するか、EDX なしで実行するにはチェックを外してください。",
-                    de: "STEM-EDX benötigt die native Bibliothek (Crystallography.Native), die unter Optionen > „Crystallography.Native-Bibliothek deaktivieren“ ausgeschaltet ist. STEM selbst funktioniert auch ohne sie, aber EDX-Karten können nicht berechnet werden.\r\nDeaktivieren Sie diese Option und starten Sie ReciPro neu, oder deaktivieren Sie das Kontrollkästchen, um ohne EDX zu rechnen.",
-                    fr: "STEM-EDX nécessite la bibliothèque native (Crystallography.Native), qui est désactivée dans Options > « Désactiver la bibliothèque Crystallography.Native ». STEM fonctionne sans elle, mais les cartes EDX ne peuvent pas être calculées.\r\nDécochez cette option et redémarrez ReciPro, ou décochez la case pour calculer sans EDX.",
-                    es: "STEM-EDX requiere la biblioteca nativa (Crystallography.Native), que está desactivada en Opciones > «Desactivar biblioteca Crystallography.Native». STEM funciona sin ella, pero los mapas EDX no se pueden calcular.\r\nDesmarque esa opción y reinicie ReciPro, o desmarque la casilla para calcular sin EDX.",
-                    pt: "O STEM-EDX requer a biblioteca nativa (Crystallography.Native), que está desativada em Opções > \"Desativar biblioteca Crystallography.Native\". O STEM funciona sem ela, mas os mapas EDX não podem ser calculados.\r\nDesmarque essa opção e reinicie o ReciPro, ou desmarque a caixa para calcular sem EDX.",
-                    it: "STEM-EDX richiede la libreria nativa (Crystallography.Native), che è disattivata in Opzioni > \"Disabilita la libreria Crystallography.Native\". STEM funziona anche senza, ma le mappe EDX non possono essere calcolate.\r\nDeselezionare tale opzione e riavviare ReciPro, oppure deselezionare la casella per calcolare senza EDX.",
-                    ru: "Для STEM-EDX требуется нативная библиотека (Crystallography.Native), но она отключена в меню Параметры > «Отключить библиотеку Crystallography.Native». STEM работает и без неё, но карты EDX рассчитать нельзя.\r\nСнимите этот флажок в меню и перезапустите ReciPro или снимите флажок, чтобы считать без EDX.",
-                    zhHans: "STEM-EDX 需要原生库 (Crystallography.Native)，但已在 选项 >「禁用 Crystallography.Native 库」中关闭。STEM 本身可以运行，但无法计算 EDX 分布图。\r\n请取消该选项并重新启动 ReciPro，或取消勾选以在不计算 EDX 的情况下运行。",
-                    zhHant: "STEM-EDX 需要原生程式庫 (Crystallography.Native)，但已在 選項 >「停用 Crystallography.Native 程式庫」中關閉。STEM 本身可以執行，但無法計算 EDX 分布圖。\r\n請取消該選項並重新啟動 ReciPro，或取消勾選以在不計算 EDX 的情況下執行。",
-                    ko: "STEM-EDX 에는 네이티브 라이브러리 (Crystallography.Native) 가 필요하지만 옵션 >「Crystallography.Native 라이브러리 사용 안 함」에서 꺼져 있습니다. STEM 자체는 동작하지만 EDX 맵은 계산할 수 없습니다.\r\n그 옵션을 해제하고 ReciPro 를 다시 시작하거나, EDX 없이 실행하려면 체크를 해제하세요."),
+                // Loc(en: "STEM-EDX requires the native library (Crystallography.Native), which is turned off in Options > \"Disable Crystallography.Native library (requires restart)\". STEM itself runs without it, but EDX maps cannot be computed.\r\nClear that option and restart ReciPro, or clear the checkbox to run without EDX.", // 261220Ch 変更前
+                Loc(en: "STEM-EDX requires the native library (Crystallography.Native), which is turned off in Options > \"Disable Crystallography.Native library (requires restart)\". STEM itself runs without it, but EDX maps cannot be computed.\r\nClear that option and restart ReciPro. To run STEM without EDX, clear \"Calculate EDX maps\".",
+                    // ja: "STEM-EDX にはネイティブライブラリ (Crystallography.Native) が必要ですが、オプション >「Crystallography.Native.dll を無効化 (要再起動)」で止められています。STEM 自体は動作しますが、EDX マップは計算できません。\r\nその項目のチェックを外して ReciPro を再起動するか、EDX なしで実行するにはチェックを外してください。", // 261220Ch 変更前
+                    ja: "STEM-EDX にはネイティブライブラリ (Crystallography.Native) が必要ですが、オプション >「Crystallography.Native.dll を無効化 (要再起動)」で止められています。STEM 自体は動作しますが、EDX マップは計算できません。\r\nその項目のチェックを外して ReciPro を再起動してください。EDX なしで STEM を実行する場合は「EDX マップを計算」のチェックを外してください。",
+                    // 261220Ch: 訳文を更新。
+                    de: "Die für STEM-EDX benötigte Bibliothek Crystallography.Native ist deaktiviert. Entfernen Sie unter „Optionen“ das Häkchen bei „Crystallography.Native-Bibliothek deaktivieren (Neustart erforderlich)“ und starten Sie ReciPro neu.\r\nFür ein STEM-Bild ohne EDX deaktivieren Sie „EDX-Karten berechnen“.",
+                    fr: "La bibliothèque Crystallography.Native est désactivée. Les cartes EDX en dépendent, mais vous pouvez calculer l’image STEM sans elle.\r\nDans Options, décochez « Désactiver la bibliothèque Crystallography.Native (redémarrage requis) » et redémarrez ReciPro. Pour continuer sans EDX, décochez « Calculer les cartes EDX ».",
+                    es: "STEM-EDX requiere la biblioteca nativa, desactivada en Opciones > «Desactivar biblioteca Crystallography.Native (requiere reinicio)». Sin ella se pueden calcular imágenes STEM, pero no mapas EDX.\r\nDesmarque esa opción y reinicie ReciPro o desmarque «Calcular mapas EDX» para continuar sin EDX.",
+                    pt: "A biblioteca nativa está desativada em Opções > \"Desativar biblioteca Crystallography.Native (requer reinício)\". Sem ela, o STEM funciona, mas os mapas EDX não podem ser calculados.\r\nDesmarque essa opção e reinicie o ReciPro ou desmarque “Calcular mapas EDX”.",
+                    it: "STEM-EDX richiede la libreria nativa Crystallography.Native. È selezionata la voce Opzioni > \"Disabilita la libreria Crystallography.Native (richiede il riavvio)\".\r\nDeselezionare questa voce e riavviare ReciPro. Per calcolare solo l'immagine STEM, deselezionare «Calcola le mappe EDX».",
+                    ru: "В меню «Параметры» установлен флажок «Отключить библиотеку Crystallography.Native (требуется перезапуск)». Без этой библиотеки доступны изображения STEM, но не карты EDX.\r\nСнимите флажок в меню и перезапустите ReciPro. Для расчёта без EDX снимите флажок «Рассчитать карты EDX».",
+                    zhHans: "STEM-EDX 需要原生库。已勾选“选项(O)”中的“禁用 Crystallography.Native 库（需要重启）”，无法计算 EDX 分布图。\r\n请取消勾选该选项并重启 ReciPro。若只计算 STEM 像，请取消勾选“计算 EDX 分布图”。",
+                    zhHant: "STEM-EDX 所需的原生程式庫已停用。仍可計算 STEM 影像，但無法計算 EDX 分布圖。\r\n請在選項功能表中取消勾選「停用 Crystallography.Native 程式庫（需重新啟動）」並重新啟動 ReciPro，或取消勾選「計算 EDX 分布圖」。",
+                    ko: "STEM-EDX에 필요한 네이티브 라이브러리가 꺼져 있습니다. STEM 영상은 계산할 수 있지만 EDX 맵은 계산할 수 없습니다.\r\n옵션에서 'Crystallography.Native 라이브러리 사용 안 함 (재시작 필요)'을 해제하고 ReciPro를 다시 시작하세요. EDX 없이 계산하려면 'EDX 맵 계산'을 해제하세요."),
                 "STEM-EDX");
             return false;
         }
@@ -866,15 +888,16 @@ public partial class FormImageSimulator : FormBase
             notifyRun( // 261220Cl 変更: 旧 MessageBox.Show
                 Loc(en: "STEM-EDX requires the native library (Crystallography.Native), which could not be loaded on this PC. STEM itself runs without it, but EDX maps cannot be computed.\r\nIf you are using the portable version, make sure the Crystallography.Native*.dll files are next to ReciPro.exe. Clear the checkbox to run without EDX.",
                     ja: "STEM-EDX にはネイティブライブラリ (Crystallography.Native) が必要ですが、この PC では読み込めませんでした。STEM 自体は動作しますが、EDX マップは計算できません。\r\nポータブル版をお使いの場合は、Crystallography.Native*.dll が ReciPro.exe と同じフォルダにあるか確認してください。EDX なしで実行するにはチェックを外してください。",
-                    de: "STEM-EDX benötigt die native Bibliothek (Crystallography.Native), die auf diesem PC nicht geladen werden konnte. STEM selbst funktioniert auch ohne sie, aber EDX-Karten können nicht berechnet werden.\r\nWenn Sie die portable Version verwenden, stellen Sie sicher, dass die Crystallography.Native*.dll-Dateien neben ReciPro.exe liegen. Deaktivieren Sie das Kontrollkästchen, um ohne EDX zu rechnen.",
-                    fr: "STEM-EDX nécessite la bibliothèque native (Crystallography.Native), qui n'a pas pu être chargée sur ce PC. STEM fonctionne sans elle, mais les cartes EDX ne peuvent pas être calculées.\r\nSi vous utilisez la version portable, vérifiez que les fichiers Crystallography.Native*.dll se trouvent à côté de ReciPro.exe. Décochez la case pour calculer sans EDX.",
+                    // 261220Ch: 訳文を更新。
+                    de: "Die für STEM-EDX benötigte Bibliothek Crystallography.Native konnte auf diesem PC nicht geladen werden. Prüfen Sie bei der portablen Version, ob die Dateien Crystallography.Native*.dll im selben Ordner wie ReciPro.exe liegen.\r\nFür ein STEM-Bild ohne EDX deaktivieren Sie „EDX-Karten berechnen“.",
+                    fr: "Impossible de charger Crystallography.Native sur ce PC. Cette bibliothèque est nécessaire pour les cartes EDX. L’image STEM peut être calculée sans elle.\r\nAvec la version portable, vérifiez que les fichiers Crystallography.Native*.dll sont dans le même dossier que ReciPro.exe. Pour continuer sans EDX, décochez « Calculer les cartes EDX ».",
                     es: "STEM-EDX requiere la biblioteca nativa (Crystallography.Native), que no se pudo cargar en este PC. STEM funciona sin ella, pero los mapas EDX no se pueden calcular.\r\nSi usa la versión portátil, compruebe que los archivos Crystallography.Native*.dll estén junto a ReciPro.exe. Desmarque la casilla para calcular sin EDX.",
-                    pt: "O STEM-EDX requer a biblioteca nativa (Crystallography.Native), que não pôde ser carregada neste PC. O STEM funciona sem ela, mas os mapas EDX não podem ser calculados.\r\nSe estiver a usar a versão portátil, verifique se os ficheiros Crystallography.Native*.dll estão junto ao ReciPro.exe. Desmarque a caixa para calcular sem EDX.",
+                    pt: "Não foi possível carregar a biblioteca nativa Crystallography.Native neste computador. Sem ela, o STEM funciona, mas os mapas EDX não podem ser calculados.\r\nNa versão portátil, confira se os arquivos Crystallography.Native*.dll estão na pasta do ReciPro.exe. Para continuar sem EDX, desmarque “Calcular mapas EDX”.",
                     it: "STEM-EDX richiede la libreria nativa (Crystallography.Native), che non è stato possibile caricare su questo PC. STEM funziona anche senza, ma le mappe EDX non possono essere calcolate.\r\nSe si usa la versione portatile, verificare che i file Crystallography.Native*.dll siano accanto a ReciPro.exe. Deselezionare la casella per calcolare senza EDX.",
-                    ru: "Для STEM-EDX требуется нативная библиотека (Crystallography.Native), которую не удалось загрузить на этом ПК. STEM работает и без неё, но карты EDX рассчитать нельзя.\r\nЕсли вы используете портативную версию, убедитесь, что файлы Crystallography.Native*.dll лежат рядом с ReciPro.exe. Снимите флажок, чтобы считать без EDX.",
-                    zhHans: "STEM-EDX 需要原生库 (Crystallography.Native)，但在此电脑上无法加载。STEM 本身可以运行，但无法计算 EDX 分布图。\r\n如果使用便携版，请确认 Crystallography.Native*.dll 与 ReciPro.exe 位于同一文件夹。取消勾选可在不计算 EDX 的情况下运行。",
+                    ru: "Не удалось загрузить библиотеку Crystallography.Native, необходимую для STEM-EDX. Без неё доступны изображения STEM, но не карты EDX.\r\nЕсли у вас портативная версия, убедитесь, что файлы Crystallography.Native*.dll находятся рядом с ReciPro.exe. Для расчёта без EDX снимите флажок «Рассчитать карты EDX».",
+                    zhHans: "无法加载 STEM-EDX 所需的原生库 Crystallography.Native。可计算 STEM 像，但无法计算 EDX 分布图。\r\n使用便携版时，请确认 Crystallography.Native*.dll 与 ReciPro.exe 位于同一文件夹。若只计算 STEM 像，请取消勾选“计算 EDX 分布图”。",
                     zhHant: "STEM-EDX 需要原生程式庫 (Crystallography.Native)，但在此電腦上無法載入。STEM 本身可以執行，但無法計算 EDX 分布圖。\r\n如果使用可攜版，請確認 Crystallography.Native*.dll 與 ReciPro.exe 位於同一資料夾。取消勾選可在不計算 EDX 的情況下執行。",
-                    ko: "STEM-EDX 에는 네이티브 라이브러리 (Crystallography.Native) 가 필요하지만 이 PC 에서 로드할 수 없었습니다. STEM 자체는 동작하지만 EDX 맵은 계산할 수 없습니다.\r\n포터블 버전을 사용 중이라면 Crystallography.Native*.dll 파일이 ReciPro.exe 와 같은 폴더에 있는지 확인하세요. EDX 없이 실행하려면 체크를 해제하세요."),
+                    ko: "이 PC에서 STEM-EDX에 필요한 네이티브 라이브러리(Crystallography.Native)를 불러오지 못했습니다. STEM 영상은 계산할 수 있지만 EDX 맵은 계산할 수 없습니다.\r\n포터블 버전이라면 Crystallography.Native*.dll 파일이 ReciPro.exe와 같은 폴더에 있는지 확인하세요. EDX 없이 계산하려면 'EDX 맵 계산'을 해제하세요."),
                 "STEM-EDX");
             return false;
         }
@@ -887,17 +910,20 @@ public partial class FormImageSimulator : FormBase
             //±q Hermitian 残差は div に対し O(h²) なので、粗いグリッドでは backend が §3.4 で hard fail する。
             //ユーザーの角度分解能を黙って書き換えず、続行するかだけ尋ねる (§5.9.1-3)
             var msg = Loc(
-                en: "The probe grid is {0} x {0}, below the {1} recommended for STEM-EDX.\r\nThe +/-q Hermitian residual may exceed the tolerance and abort the run.\r\nContinue anyway?",
-                ja: "プローブ分割数が {0} × {0} で、STEM-EDX の推奨値 {1} を下回っています。\r\n±q の Hermitian 残差が許容値を超え、計算が中断される可能性があります。\r\nこのまま続行しますか?",
-                de: "Das Sondenraster ist {0} x {0} und liegt unter den für STEM-EDX empfohlenen {1}.\r\nDas ±q-Hermitesche Residuum kann die Toleranz überschreiten und den Lauf abbrechen.\r\nTrotzdem fortfahren?",
-                fr: "La grille de sonde est {0} x {0}, en dessous de {1} recommandé pour STEM-EDX.\r\nLe résidu hermitien ±q peut dépasser la tolérance et interrompre le calcul.\r\nContinuer quand même ?",
-                es: "La rejilla de sonda es {0} x {0}, por debajo de {1} recomendado para STEM-EDX.\r\nEl residuo hermítico ±q puede superar la tolerancia y abortar el cálculo.\r\n¿Continuar de todos modos?",
-                pt: "A grelha de sonda é {0} x {0}, abaixo dos {1} recomendados para STEM-EDX.\r\nO resíduo hermitiano ±q pode exceder a tolerância e abortar o cálculo.\r\nContinuar mesmo assim?",
-                it: "La griglia della sonda è {0} x {0}, sotto i {1} consigliati per STEM-EDX.\r\nIl residuo hermitiano ±q può superare la tolleranza e interrompere il calcolo.\r\nContinuare comunque?",
-                ru: "Сетка зонда {0} x {0}, меньше рекомендованных для STEM-EDX {1}.\r\nЭрмитов остаток ±q может превысить допуск и прервать расчёт.\r\nВсё равно продолжить?",
-                zhHans: "探针网格为 {0} × {0}，低于 STEM-EDX 建议的 {1}。\r\n±q 厄米残差可能超出容差并中断计算。\r\n仍要继续吗？",
-                zhHant: "探針網格為 {0} × {0}，低於 STEM-EDX 建議的 {1}。\r\n±q 厄米殘差可能超出容差並中斷計算。\r\n仍要繼續嗎？",
-                ko: "프로브 격자가 {0} × {0} 로 STEM-EDX 권장값 {1} 보다 작습니다.\r\n±q 에르미트 잔차가 허용값을 초과하여 계산이 중단될 수 있습니다.\r\n계속하시겠습니까?")
+                // en: "The probe grid is {0} x {0}, below the {1} recommended for STEM-EDX.\r\nThe +/-q Hermitian residual may exceed the tolerance and abort the run.\r\nContinue anyway?", // 261220Ch 変更前
+                en: "The probe grid is {0} x {0}. For STEM-EDX, we recommend at least {1} points per side.\r\nThe +/-q Hermitian residual may exceed the tolerance and abort the run.\r\nContinue anyway?",
+                // ja: "プローブ分割数が {0} × {0} で、STEM-EDX の推奨値 {1} を下回っています。\r\n±q の Hermitian 残差が許容値を超え、計算が中断される可能性があります。\r\nこのまま続行しますか?", // 261220Ch 変更前
+                ja: "プローブの分割数は {0} × {0} です。STEM-EDX では 1 辺あたり {1} 以上を推奨します。\r\n±q の Hermitian 残差が許容値を超え、計算が中断される可能性があります。\r\nこのまま続行しますか?",
+                // 261220Ch: 訳文を更新。
+                de: "Richtungsgitter {0} × {0}. Für STEM-EDX werden {1} Punkte je Achse empfohlen.\r\nBei zu großer Abweichung von der hermiteschen Symmetrie für ±q bricht die Rechnung ab.\r\nTrotzdem fortfahren?",
+                fr: "La grille de la sonde compte {0} × {0} points. En STEM-EDX, on recommande {1} points par côté.\r\nLe résidu de symétrie hermitienne en ±q peut dépasser la tolérance et interrompre le calcul.\r\nContinuer malgré tout ?",
+                es: "Rejilla de {0} × {0}. Mínimo recomendado para STEM-EDX: {1} por lado.\r\nSi la desviación de la simetría hermítica en ±q supera la tolerancia, se detendrá el cálculo.\r\n¿Continuar?",
+                pt: "Grade da sonda: {0} × {0}, abaixo dos {1} pontos por lado recomendados para STEM-EDX.\r\nSe o resíduo hermitiano em ±q exceder a tolerância, o cálculo para.\r\nContinuar mesmo assim?",
+                it: "Griglia della sonda: {0} × {0}. Per STEM-EDX si consigliano almeno {1} punti per lato.\r\nSe lo scarto dalla simmetria hermitiana a ±q supera la tolleranza, il calcolo si interrompe.\r\nContinuare comunque?",
+                ru: "Сетка зонда {0}×{0}. Для STEM-EDX желательно ≥{1} делений.\r\nЕсли невязка эрмитовой симметрии при ±q превысит допуск, расчёт прервётся.\r\nПродолжить?",
+                zhHans: "探针网格 {0} × {0}，STEM-EDX 建议每边至少 {1} 格。\r\n±q 厄米残差超限可能导致计算中止。\r\n仍要继续吗？",
+                zhHant: "探針網格 {0} × {0}，STEM-EDX 建議每邊至少 {1} 點。\r\n±q 的厄米性殘差可能超限，使計算中止。\r\n仍要繼續嗎？",
+                ko: "프로브 격자({0} × {0})의 축별 분할 수가 STEM-EDX 권장값 {1} 미만입니다.\r\n±q 에르미트 잔차가 허용치를 넘어 중단될 수 있습니다.\r\n계속하시겠습니까?")
                 .Replace("{0}", division.ToString()).Replace("{1}", StemIonizationRequest.RecommendedProbeDivision.ToString());
             // if (MessageBox.Show(msg, "STEM-EDX", MessageBoxButtons.OKCancel, MessageBoxIcon.Warning) != DialogResult.OK) // 261220Cl 変更前
             if (!notifyRun(msg, "STEM-EDX", ask: true)) // 261220Cl 変更
@@ -1026,22 +1052,23 @@ public partial class FormImageSimulator : FormBase
         var hit = signals.Where(s => s.TruncatedBeyondSMax).ToArray();
         if (hit.Length == 0)
             return Loc(en: "Characteristic X-ray map to display.", ja: "表示する特性 X 線マップです。",
-                de: "Anzuzeigende charakteristische Röntgenkarte.", fr: "Carte de rayons X caractéristiques à afficher.",
-                es: "Mapa de rayos X característicos a mostrar.", pt: "Mapa de raios X característicos a exibir.",
-                it: "Mappa di raggi X caratteristici da visualizzare.", ru: "Отображаемая карта характеристического рентгена.",
-                zhHans: "要显示的特征 X 射线图。", zhHant: "要顯示的特徵 X 射線圖。", ko: "표시할 특성 X 선 맵입니다.");
+                // 261220Ch: 訳文を更新。
+                de: "EDX-Karte für die gewählte Röntgenlinie", fr: "Carte de rayons X caractéristiques à afficher.",
+                es: "Elija el mapa de rayos X característicos.", pt: "Mapa de raios X característicos a exibir.",
+                it: "Mappa di raggi X caratteristici da visualizzare.", ru: "Выберите карту характеристического излучения.",
+                zhHans: "选择特征 X 射线分布图。", zhHant: "要顯示的特徵 X 射線圖。", ko: "표시할 특성 X선 맵입니다.");
         return Loc(
             en: "⚠ marks channels whose form factor was truncated to zero beyond the certified s range (not extrapolated). The bound on the discarded part is: {0}",
             ja: "⚠ の付いたチャネルは、保証された s の範囲より外の形状因子を 0 で打ち切っています (外挿はしません)。捨てた分の上界は: {0}",
-            de: "⚠ kennzeichnet Kanäle, deren Formfaktor jenseits des zertifizierten s-Bereichs auf null gesetzt wurde (nicht extrapoliert). Schranke des verworfenen Anteils: {0}",
-            fr: "⚠ marque les canaux dont le facteur de forme a été tronqué à zéro au-delà de la plage s certifiée (sans extrapolation). Borne de la part écartée : {0}",
-            es: "⚠ marca los canales cuyo factor de forma se truncó a cero más allá del rango s certificado (sin extrapolar). Cota de la parte descartada: {0}",
-            pt: "⚠ marca os canais cujo fator de forma foi truncado a zero além da faixa s certificada (sem extrapolação). Limite da parte descartada: {0}",
-            it: "⚠ contrassegna i canali il cui fattore di forma è stato troncato a zero oltre l'intervallo s certificato (senza estrapolazione). Limite della parte scartata: {0}",
-            ru: "⚠ отмечает каналы, у которых форм-фактор обнулён за пределами гарантированного диапазона s (без экстраполяции). Граница отброшенной части: {0}",
-            zhHans: "⚠ 标记的通道，其形状因子在保证的 s 范围之外被截断为零（不外推）。被舍弃部分的上界: {0}",
-            zhHant: "⚠ 標記的通道，其形狀因子在保證的 s 範圍之外被截斷為零（不外推）。被捨棄部分的上界: {0}",
-            ko: "⚠ 가 붙은 채널은 보증된 s 범위 밖의 형상 인자를 0 으로 절단했습니다 (외삽하지 않음). 버린 부분의 상계: {0}")
+            de: "Bei den mit ⚠ markierten Kanälen wird der Formfaktor außerhalb des gültigen s-Bereichs ohne Extrapolation auf null gesetzt. Für den verworfenen Anteil gilt {0}.",
+            fr: "⚠ indique les canaux dont le facteur de forme est mis à zéro hors de la plage de validité en s, sans extrapolation. Majorant de la partie omise : {0}",
+            es: "En los canales con ⚠ se fija en 0 el factor de forma fuera del intervalo validado de s, sin extrapolar. Cota superior de lo omitido: {0}",
+            pt: "⚠ indica os canais com fator de forma zerado além do limite validado de s, sem extrapolação. Limite superior da parte descartada: {0}",
+            it: "⚠ indica i canali con fattore di forma azzerato oltre l'intervallo certificato di s, senza estrapolazione. Limite superiore della parte scartata: {0}",
+            ru: "⚠ — каналы, где за пределами проверенного диапазона s форм-фактор заменён нулём без экстраполяции. Верхняя оценка отброшенной части — {0}",
+            zhHans: "标有 ⚠ 的通道在已验证的 s 范围外将形状因子设为 0，不作外推。舍去部分的上界为 {0}",
+            zhHant: "對標有 ⚠ 的通道，s 超出有效範圍時，形狀因子取 0，不做外插。捨棄部分的上界為 {0}。",
+            ko: "⚠가 붙은 채널은 s의 유효 범위 밖에서 형상 인자를 외삽하지 않고 0으로 둡니다. 생략한 부분의 상한은 {0}입니다.")
             .Replace("{0}", string.Join(", ", hit.Select(s => $"{s.Channel.ShortLabel} |F| ≤ {s.TruncationBound:e1}")));
     }
 
@@ -1643,15 +1670,16 @@ public partial class FormImageSimulator : FormBase
                 var msg = e.Error is NotSupportedException
                     ? Loc(en: "STEM-EDX could not run: it requires the native library (Crystallography.Native), which is not available in this session (it could not be loaded, or it is turned off in Options).\r\nClear the checkbox to run without EDX.",
                           ja: "STEM-EDX を実行できませんでした。ネイティブライブラリ (Crystallography.Native) が必要ですが、このセッションでは使えません (読み込めなかったか、オプションで無効にされています)。\r\nEDX なしで実行するにはチェックを外してください。",
-                          de: "STEM-EDX konnte nicht laufen: es benötigt die native Bibliothek (Crystallography.Native), die in dieser Sitzung nicht verfügbar ist (sie konnte nicht geladen werden oder ist in den Optionen ausgeschaltet).\r\nDeaktivieren Sie das Kontrollkästchen, um ohne EDX zu rechnen.",
-                          fr: "STEM-EDX n'a pas pu s'exécuter : il nécessite la bibliothèque native (Crystallography.Native), qui n'est pas disponible dans cette session (elle n'a pas pu être chargée ou elle est désactivée dans les Options).\r\nDécochez la case pour calculer sans EDX.",
+                          // 261220Ch: 訳文を更新。
+                          de: "STEM-EDX konnte nicht ausgeführt werden. Die erforderliche Bibliothek Crystallography.Native ist in den Optionen deaktiviert oder konnte nicht geladen werden.\r\nFür ein STEM-Bild ohne EDX deaktivieren Sie „EDX-Karten berechnen“.",
+                          fr: "Impossible de lancer le calcul STEM-EDX. La bibliothèque requise, Crystallography.Native, n’a pas pu être chargée ou a été désactivée dans Options.\r\nPour continuer sans EDX, décochez « Calculer les cartes EDX ».",
                           es: "STEM-EDX no pudo ejecutarse: requiere la biblioteca nativa (Crystallography.Native), que no está disponible en esta sesión (no se pudo cargar o está desactivada en Opciones).\r\nDesmarque la casilla para calcular sin EDX.",
                           pt: "O STEM-EDX não pôde ser executado: requer a biblioteca nativa (Crystallography.Native), que não está disponível nesta sessão (não pôde ser carregada ou está desativada em Opções).\r\nDesmarque a caixa para calcular sem EDX.",
-                          it: "STEM-EDX non ha potuto essere eseguito: richiede la libreria nativa (Crystallography.Native), che non è disponibile in questa sessione (non è stato possibile caricarla oppure è disattivata in Opzioni).\r\nDeselezionare la casella per calcolare senza EDX.",
-                          ru: "Не удалось выполнить STEM-EDX: требуется нативная библиотека (Crystallography.Native), которая недоступна в этом сеансе (её не удалось загрузить или она отключена в меню Параметры).\r\nСнимите флажок, чтобы считать без EDX.",
-                          zhHans: "无法运行 STEM-EDX：需要原生库 (Crystallography.Native)，但本次会话中不可用（无法加载，或已在选项中关闭）。\r\n取消勾选可在不计算 EDX 的情况下运行。",
+                          it: "Impossibile eseguire il calcolo STEM-EDX. La libreria nativa richiesta (Crystallography.Native) non è stata caricata o è disattivata in Opzioni.\r\nPer eseguire il calcolo senza EDX, deselezionare «Calcola le mappe EDX».",
+                          ru: "Не удалось выполнить расчёт STEM-EDX. Библиотека Crystallography.Native отключена в меню «Параметры» или не загрузилась.\r\nЧтобы продолжить без EDX, снимите флажок «Рассчитать карты EDX».",
+                          zhHans: "无法运行 STEM-EDX。本次会话中，原生库 Crystallography.Native 加载失败或已在选项中禁用。\r\n若只计算 STEM 像，请取消勾选“计算 EDX 分布图”。",
                           zhHant: "無法執行 STEM-EDX：需要原生程式庫 (Crystallography.Native)，但本次工作階段中無法使用（無法載入，或已在選項中關閉）。\r\n取消勾選可在不計算 EDX 的情況下執行。",
-                          ko: "STEM-EDX 를 실행할 수 없습니다. 네이티브 라이브러리 (Crystallography.Native) 가 필요하지만 이 세션에서는 사용할 수 없습니다 (로드할 수 없었거나 옵션에서 꺼져 있습니다).\r\nEDX 없이 실행하려면 체크를 해제하세요.")
+                          ko: "STEM-EDX를 실행할 수 없습니다. 네이티브 라이브러리(Crystallography.Native)를 불러오지 못했거나 옵션에서 비활성화했습니다.\r\nEDX 없이 계산하려면 'EDX 맵 계산'을 해제하세요.")
                     : e.Error.Message;
                 // MessageBox.Show(msg, "STEM", MessageBoxButtons.OK, MessageBoxIcon.Warning); // 261220Cl 変更前
                 notifyRun(msg, "STEM"); // 261220Cl 変更
@@ -2620,6 +2648,7 @@ public partial class FormImageSimulator : FormBase
                 RenewProbeGridLabel();//260802Cl 追加: EDX off で STEM に入ったときも読み出しを出す
                 RenewStemBasisLabels();//261210Cl 追加 (作者の判断 (1)): 計算の前は「—」、計算の後は使った基底
             }
+            else groupBoxDiffractedWaves.Visible = true; // 261220Ch: 行列共有から HRTEM に戻ったとき
             if (isStem && checkBoxCalculateEdx.Checked)
                 RenewEdxChannelList();
 
@@ -2800,7 +2829,9 @@ public partial class FormImageSimulator : FormBase
             //else if (format == FormatEnum.Meta && !filename.EndsWith(".emf", StringComparison.OrdinalIgnoreCase)) // (260715Ch) // 261219Cl 変更前
             //else if (format == FormatEnum.Meta && !filename.EndsWith(".emf", StringComparison.OrdinalIgnoreCase) // 261219Cl 変更: .svg はそのまま (SVG で書く) // 261219Cl 変更前 (2 行、PDF を足す前)
             //    && !filename.EndsWith(".svg", StringComparison.OrdinalIgnoreCase))
-            else if (format == FormatEnum.Meta && !ClipboardMetafileHelper.HasVectorExtension(filename)) // 261219Cl 変更: .svg・.pdf はそのまま (その形式で書く)
+            // else if (format == FormatEnum.Meta && !ClipboardMetafileHelper.HasVectorExtension(filename)) // 261219Cl 変更: .svg・.pdf はそのまま (その形式で書く) 変更前
+            else if (format == FormatEnum.Meta && (_filename == null ? !ClipboardMetafileHelper.HasVectorExtension(filename)
+                : !filename.EndsWith(".emf", StringComparison.OrdinalIgnoreCase))) // 261220Ch
                 filename += ".emf";
         }
 
@@ -2876,7 +2907,12 @@ public partial class FormImageSimulator : FormBase
     }
     private void ToolStripMenuItemSavePNG_Click(object sender, EventArgs e) => Save(FormatEnum.PNG, ActionEnum.Save);
     private void ToolStripMenuItemSaveTIFF_Click(object sender, EventArgs e) => Save(FormatEnum.TIFF, ActionEnum.Save);
-    private void ToolStripMenuItemSaveMetafile_Click(object sender, EventArgs e) => Save(FormatEnum.Meta, ActionEnum.Save);
+    // private void ToolStripMenuItemSaveMetafile_Click(object sender, EventArgs e) => Save(FormatEnum.Meta, ActionEnum.Save); 変更前
+    private void ToolStripMenuItemSaveMetafile_Click(object sender, EventArgs e)
+    {
+        try { Save(FormatEnum.Meta, ActionEnum.Save); }
+        catch (IOException ex) { MessageBox.Show(this, ex.Message, Text, MessageBoxButtons.OK, MessageBoxIcon.Error); }
+    } // 261220Ch
     private void ToolStripMenuItemCopyImage_Click(object sender, EventArgs e) => Save(FormatEnum.PNG, ActionEnum.Copy);
     private void ToolStripMenuItemCopyMetafile_Click(object sender, EventArgs e) => Save(FormatEnum.Meta, ActionEnum.Copy);
     #endregion 画像のコピー/保存
@@ -2901,15 +2937,16 @@ public partial class FormImageSimulator : FormBase
             MessageBox.Show(
                 Loc(en: "This file could not be read as TEM parameters. Choose a file saved with \"Save TEM parameters...\" ({0}).",
                     ja: "このファイルは TEM パラメータとして読み込めませんでした。「TEMパラメータを保存...」で保存したファイル ({0}) を選んでください。",
-                    de: "Diese Datei konnte nicht als TEM-Parameter gelesen werden. Wählen Sie eine mit „TEM-Parameter speichern“ gespeicherte Datei ({0}).",
-                    fr: "Impossible de lire ce fichier comme paramètres TEM. Choisissez un fichier enregistré avec « Enregistrer les paramètres TEM » ({0}).",
-                    es: "No se pudo leer este archivo como parámetros TEM. Elija un archivo guardado con «Guardar parámetros TEM» ({0}).",
-                    pt: "Não foi possível ler este arquivo como parâmetros TEM. Escolha um arquivo salvo com \"Salvar parâmetros TEM\" ({0}).",
-                    it: "Impossibile leggere questo file come parametri TEM. Scegliere un file salvato con \"Salva parametri TEM\" ({0}).",
-                    ru: "Не удалось прочитать этот файл как параметры ПЭМ. Выберите файл, сохранённый командой «Сохранить параметры ПЭМ» ({0}).",
-                    zhHans: "无法将此文件读取为 TEM 参数。请选择用「保存 TEM 参数」保存的文件 ({0})。",
-                    zhHant: "無法將此檔案讀取為 TEM 參數。請選擇以「儲存 TEM 參數」儲存的檔案 ({0})。",
-                    ko: "이 파일을 TEM 파라미터로 읽을 수 없습니다. 'TEM 파라미터 저장'으로 저장한 파일 ({0}) 을 선택하세요.")
+                    // 261220Ch: 訳文を更新。
+                    de: "Die TEM-Parameter ließen sich nicht lesen. Wählen Sie eine Datei ({0}), die Sie über „TEM-Parameter speichern...“ erstellt haben.",
+                    fr: "Impossible de lire les paramètres TEM dans ce fichier. Choisissez un fichier créé avec « Enregistrer les paramètres TEM... » ({0}).",
+                    es: "No se pudieron leer los parámetros TEM. Elija un archivo guardado con «Guardar parámetros TEM...» ({0}).",
+                    pt: "Não foi possível ler os parâmetros TEM deste arquivo. Use um arquivo salvo com \"Salvar parâmetros TEM...\" ({0}).",
+                    it: "Impossibile leggere i parametri TEM. Scegliere un file salvato con \"Salva parametri TEM...\" ({0}).",
+                    ru: "Не удалось прочитать параметры ПЭМ. Выберите файл ({0}), сохранённый командой «Сохранить параметры ПЭМ...».",
+                    zhHans: "无法读取 TEM 参数。请选择用“保存 TEM 参数...”生成的文件 ({0})。",
+                    zhHant: "無法讀取 TEM 參數。請選擇以「儲存 TEM 參數...」建立的檔案 ({0})。",
+                    ko: "TEM 파라미터를 읽지 못했습니다. 'TEM 파라미터 저장...'으로 저장한 파일({0})을 선택하세요.")
                 .Replace("{0}", ext) + $"\r\n\r\n{dlg.FileName}\r\n{ex.Message}",
                 loadTEMParameterToolStripMenuItem.Text, MessageBoxButtons.OK, MessageBoxIcon.Warning);
             return;

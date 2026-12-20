@@ -62,11 +62,8 @@ jobs:
         shell: pwsh
         run: |
           # release.yml と同じ規則で Version.cs の History 先頭からバージョンを得る (release の存在確認はしない: artifact のみのため)
-          $content = Get-Content "ReciPro\Version.cs" -Raw
-          if ($content -notmatch 'ver(\d+\.\d+) ?\(') { # 260805Cl 版番と '(' の間のスペースを許容 (旧: 'ver(\d+\.\d+)\(')
-            throw "Could not parse version from Version.cs History."
-          }
-          $ver = $Matches[1]
+          $history = & .github/scripts/read_history.ps1
+          $ver = $history.Version
 
           # AssemblyVersion / FileVersion 用のタイムスタンプ (release.yml と同形式)
           # 260613Cl Phase C: x64⇔arm64 の same-version cross-grade には両 MSI の FileVersion 完全一致が必要
@@ -184,19 +181,12 @@ jobs:
             if (-not (Test-Path (Join-Path $publishDir $f))) { throw "Required file missing from publish output: $f" }
           }
 
-          # single-file バンドルの健全性: exe サイズ (self-contained ランタイム埋め込みなら >150MB) と、
-          # バンドルマニフェスト内のファイル名 (ASCII) で libxrl/glfw の同梱を確認 (無警告欠落の防止)
+          # single-file バンドルの exe サイズ (self-contained ランタイム埋め込みなら >150MB) を確認。
           $exePath = Join-Path $publishDir "ReciPro.exe"
           $exeSize = (Get-Item $exePath).Length
           "ReciPro.exe size: {0:f1} MB" -f ($exeSize / 1MB)
           if ($exeSize -lt 150MB) { throw "ReciPro.exe is too small ($([math]::Round($exeSize/1MB)) MB) - single-file self-contained bundling did not happen?" }
-          $exeText = [Text.Encoding]::ASCII.GetString([IO.File]::ReadAllBytes($exePath))
-          # foreach ($n in @("libxrl-11.dll", "glfw3.dll", "ReciPro.resources.dll")) { # 261218Cl 変更前
-          # 261218Cl 変更: 共有の MCP の基盤 (Crystallography.Mcp submodule) とその依存・日本語のサテライトも同梱されているか
-          foreach ($n in @("libxrl-11.dll", "glfw3.dll", "ReciPro.resources.dll", "Crystallography.Mcp.dll", "ja/Crystallography.Mcp.resources.dll", "ModelContextProtocol.Core.dll", "Microsoft.Extensions.AI.Abstractions.dll", "Tomlyn.dll")) {
-            if (-not $exeText.Contains($n)) { throw "Bundled file '$n' not found inside the single-file exe." }
-            Write-Host "bundled: $n"
-          }
+          # 261220Ch: ReciPro.csproj の CheckMcpBundle で DLL と全 10 言語の収録対象を検査済み。
 
           # x64 専用 flavor (avx2/avx512) が紛れていないこと (arm64 は generic/NEON 1 本のみ)
           $avx = Get-ChildItem $publishDir -Filter "Crystallography.Native.avx*.dll" -ErrorAction SilentlyContinue
@@ -253,6 +243,9 @@ jobs:
           # 260703Cl リポジトリトップページの整理のため README-PORTABLE*.txt を .github/ へ移動 (配布 ZIP 内の名前は不変)
           # 旧: Copy-Item "README-PORTABLE-ARM64.txt" (Join-Path $publishDir "README-PORTABLE.txt") -Force
           Copy-Item ".github/README-PORTABLE-ARM64.txt" (Join-Path $publishDir "README-PORTABLE.txt") -Force
+          foreach ($file in 'THIRD-PARTY-NOTICES.md','Tomlyn.LICENSE.txt','libxrl-11.LICENSE.txt') {
+            if (!(Test-Path -LiteralPath (Join-Path $publishDir $file) -PathType Leaf)) { throw "Missing distribution notice: $file" }
+          }
 
           # 260611Cl 自前の ZIP 化はしない: Actions artifact はダウンロード時に GitHub が必ず ZIP で包むため、
           # ここで ZIP を作ると二重 ZIP (2 回解凍) になる (Surface 検証で指摘)。フォルダのまま artifact に渡し、
@@ -286,7 +279,7 @@ jobs:
           if (-not (Test-Path "$s\libxrl-11.dll") -or -not (Test-Path "$s\glfw3.dll")) { throw "arm64 native deps (libxrl/glfw) missing" }
           # 261218Cl 追加: 共有の MCP の DLL (submodule Crystallography.Mcp) と各言語の DLL を名指しで確かめる (MSI は staging を丸ごと取り込むので、ここで欠ければ MSI からも欠ける)
           $mcpCultures = @('ja','de','fr','es','pt','it','ru','zh-Hans','zh-Hant','ko')
-          $missingMcp = @(@('Crystallography.Mcp.dll','ModelContextProtocol.Core.dll','Microsoft.Extensions.AI.Abstractions.dll','Tomlyn.dll') + ($mcpCultures | ForEach-Object { "$_\Crystallography.Mcp.resources.dll" })) | Where-Object { -not (Test-Path "$s\$_") }
+          $missingMcp = @(@('Crystallography.Mcp.dll','ModelContextProtocol.Core.dll','Microsoft.Extensions.AI.Abstractions.dll','Tomlyn.dll','THIRD-PARTY-NOTICES.md','Tomlyn.LICENSE.txt','libxrl-11.LICENSE.txt') + ($mcpCultures | ForEach-Object { "$_\Crystallography.Mcp.resources.dll" })) | Where-Object { -not (Test-Path "$s\$_") }
           if ($missingMcp) { throw "MCP files missing from staging: $($missingMcp -join ', ')" }
           function Get-PEMachine([string]$path) {
             $b = [IO.File]::ReadAllBytes($path)

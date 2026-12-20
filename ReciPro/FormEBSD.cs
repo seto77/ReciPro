@@ -1333,13 +1333,13 @@ public partial class FormEBSD : FormBase
     //     => mode == MonteCarloDistributionDepthMode.LastDecoherenceEventDepth && Crystal != null && energies != null && energies.Length > 0
     //         ? new BetheMethod(Crystal).MeanAbsorptionLengthNm(energies) : null;
     // 261212Cl 変更 (Q3、codex2 査読): B 未設定の席を、MC・マスターパターンと同じ 0.5 Å² で補った写しで求める (元の結晶のままだと全席 B = 0 で吸収長が ∞ になり、補正が効かない)。
-    //   crystal = MC に使った写し (ワーカーから呼ぶとき。画面の結晶を読まない)。null なら今の結晶
-    private double[] McAbsorptionLengthNm(double[] energies, MonteCarloDistributionDepthMode mode, Crystal crystal = null)
+    // 261220Ch: 表示の更新だけがここを呼ぶ。MC のワーカー用には開始時に吸収長計算の条件を固定する。
+    // private double[] McAbsorptionLengthNm(double[] energies, MonteCarloDistributionDepthMode mode, Crystal crystal = null) // 261220Ch 変更前
+    private double[] McAbsorptionLengthNm(double[] energies, MonteCarloDistributionDepthMode mode)
     {
-        if (mode != MonteCarloDistributionDepthMode.LastDecoherenceEventDepth || energies == null || energies.Length == 0 || (crystal ?? Crystal) == null) return null;
-        var copy = new Crystal(crystal ?? Crystal);
-        copy.FillMissingB();
-        return new BetheMethod(copy).MeanAbsorptionLengthNm(energies);
+        if (mode != MonteCarloDistributionDepthMode.LastDecoherenceEventDepth || energies == null || energies.Length == 0 || Crystal == null) return null;
+        // return new BetheMethod(copy).MeanAbsorptionLengthNm(energies);
+        return BetheMethod.ForMonteCarloAbsorption(Crystal).MeanAbsorptionLengthNm(energies); // 261220Ch
     }
 
     /// <summary>BSE 重みを使う前に、mcDistribution の (energy × depth) 格子を現在の MasterPattern へ揃える。260727Cl 追加。
@@ -3171,26 +3171,30 @@ public partial class FormEBSD : FormBase
         //  (独・仏・露・西・伊・葡 = 本アプリが対応している言語) で "0,0123" と書かれ、**区切りの `,` と衝突して
         //  csv が壊れる**。同ファイルの BSE ベンチ出力 (403 行付近) も同じ理由で Invariant を明示している。
         var inv = CultureInfo.InvariantCulture;
-        using var sw = new StreamWriter(filename);
-        //after を同じ条件で撮れなければ比較にならないので、条件そのものを先頭に書き込む
-        sw.WriteLine(FormattableString.Invariant($"# ReciPro EBSD pattern values, {DateTime.Now:yyyy-MM-dd HH:mm:ss}"));
-        sw.WriteLine($"# crystal = {FormMain?.Crystal?.Name}");
-        sw.WriteLine(FormattableString.Invariant($"# raster = {width} x {height} (detector pixel grid), detector pixel size = {DetPixelSize} mm"));
-        // sw.WriteLine(FormattableString.Invariant($"# voltage = {Voltage} kV, detector tilt = {DetTilt} deg, sample tilt = {SmpTilt} deg")); // 261105Cl 変更前
-        sw.WriteLine(FormattableString.Invariant($"# voltage = {Voltage} kV, detector tilt = {DetectorTiltDegree} deg, sample tilt = {SampleTiltDegree} deg")); // 261105Cl 変更 (監査 F10): DetTilt・SmpTilt はラジアン (RadianValue) なのに "deg" と書いていた。欄の値 (度) を書く
-        sw.WriteLine(FormattableString.Invariant($"# detector X/Y/Z = {DetX} / {DetY} / {DetZ} mm"));
-        sw.WriteLine(FormattableString.Invariant($"# model = {masterPatternCombinationModel}, with BSE distribution = {checkBoxWithBSEDistribution.Checked}"));
-        sw.WriteLine(FormattableString.Invariant($"# energy index = {trackBarOutputEnergy.Value}, depth index = {trackBarOutputThickness.Value}"));
-        // var (min, max) = values.MinMax(); // 261111Cl 変更前
-        var (min, max) = values.MinMaxIgnoreNaN(); // 261111Cl 変更: NaN を除いた最小・最大 (作者判断。SimdLinq を外したため)
-        sw.WriteLine(FormattableString.Invariant($"# min = {min:r}, max = {max:r}"));
-        var row = new string[width]; //260812Cl: 行ごとに確保していたのをループ外へ (検出器が大きいと画素数ぶんの割り当てになる)
-        for (int y = 0; y < height; y++)
+        // using var sw = new StreamWriter(filename);
+        if (!XYFile.SaveReplacing(filename, fs => // 261220Ch
         {
-            for (int x = 0; x < width; x++)
-                row[x] = values[y * width + x].ToString("r", inv); //"r": 往復可能 = 前後差分が丸めで潰れない
-            sw.WriteLine(string.Join(",", row));
-        }
+            using var sw = new StreamWriter(fs);
+            //after を同じ条件で撮れなければ比較にならないので、条件そのものを先頭に書き込む
+            sw.WriteLine(FormattableString.Invariant($"# ReciPro EBSD pattern values, {DateTime.Now:yyyy-MM-dd HH:mm:ss}"));
+            sw.WriteLine($"# crystal = {FormMain?.Crystal?.Name}");
+            sw.WriteLine(FormattableString.Invariant($"# raster = {width} x {height} (detector pixel grid), detector pixel size = {DetPixelSize} mm"));
+            // sw.WriteLine(FormattableString.Invariant($"# voltage = {Voltage} kV, detector tilt = {DetTilt} deg, sample tilt = {SmpTilt} deg")); // 261105Cl 変更前
+            sw.WriteLine(FormattableString.Invariant($"# voltage = {Voltage} kV, detector tilt = {DetectorTiltDegree} deg, sample tilt = {SampleTiltDegree} deg")); // 261105Cl 変更 (監査 F10): DetTilt・SmpTilt はラジアン (RadianValue) なのに "deg" と書いていた。欄の値 (度) を書く
+            sw.WriteLine(FormattableString.Invariant($"# detector X/Y/Z = {DetX} / {DetY} / {DetZ} mm"));
+            sw.WriteLine(FormattableString.Invariant($"# model = {masterPatternCombinationModel}, with BSE distribution = {checkBoxWithBSEDistribution.Checked}"));
+            sw.WriteLine(FormattableString.Invariant($"# energy index = {trackBarOutputEnergy.Value}, depth index = {trackBarOutputThickness.Value}"));
+            // var (min, max) = values.MinMax(); // 261111Cl 変更前
+            var (min, max) = values.MinMaxIgnoreNaN(); // 261111Cl 変更: NaN を除いた最小・最大 (作者判断。SimdLinq を外したため)
+            sw.WriteLine(FormattableString.Invariant($"# min = {min:r}, max = {max:r}"));
+            var row = new string[width]; //260812Cl: 行ごとに確保していたのをループ外へ (検出器が大きいと画素数ぶんの割り当てになる)
+            for (int y = 0; y < height; y++)
+            {
+                for (int x = 0; x < width; x++)
+                    row[x] = values[y * width + x].ToString("r", inv); //"r": 往復可能 = 前後差分が丸めで潰れない
+                sw.WriteLine(string.Join(",", row));
+            }
+        })) throw new IOException($"Could not save {filename}.");
         toolStripStatusLabelSummary.Text = "Pattern values saved";
         toolStripStatusLabelDetail.Text = $"{filename} ({width} x {height})";
     }
@@ -3369,6 +3373,9 @@ public partial class FormEBSD : FormBase
             double energyFilterMinKeV = McEnergyFilterMinKeV; // 260922Cl 追加: 同上 (エネルギーフィルター。無しなら NaN)
             bool energyHistogram = EnergyHistogram; // 260925Cl 追加: 同上 (ビンごとのエネルギー分布を MC のヒストグラムで)
             var depthMode = monteCarloDistributionDepthMode; // (/simplify2) 同上: MC 実行中にコンボを触っても同一バッチ内でモードが混ざらない
+            // 261220Ch: ワーカーがエネルギー格子を決める前に、ここで散乱模型も固定する。
+            var absorption = depthMode == MonteCarloDistributionDepthMode.LastDecoherenceEventDepth
+                ? BetheMethod.ForMonteCarloAbsorption(mcCrystal) : null;
             var physicalDetector = BuildDetectorGeometry(DetPixelWidth, DetPixelHeight); // 260921Cl 追加 (深さ写像 A2): 深さ格子の上限 T を「検出器に当たる電子の経路長」で決めるため (UI スレッドで読む)
             var result = await Task.Run(() =>
             {
@@ -3413,7 +3420,8 @@ public partial class FormEBSD : FormBase
                     //grid.energies, grid.depths, amorphousLayerNm: amorphousLayerNm, energyWeightDeadKeV: energyWeightDeadKeV,
                     //energyFilterMinKeV: energyFilterMinKeV, absorptionLengthNm: McAbsorptionLengthNm(grid.energies, depthMode)); // 260919Cl 表面非晶質層 + エネルギー重み (試行)。260922Cl エネルギーフィルター追加。260923Cl dec モードの二重計上の除去 //260925Cl 変更前
                     grid.energies, grid.depths, amorphousLayerNm: amorphousLayerNm, energyWeightDeadKeV: energyWeightDeadKeV,
-                    energyFilterMinKeV: energyFilterMinKeV, absorptionLengthNm: McAbsorptionLengthNm(grid.energies, depthMode, mcCrystal), // 261212Cl: mcCrystal 追加
+                    // energyFilterMinKeV: energyFilterMinKeV, absorptionLengthNm: McAbsorptionLengthNm(grid.energies, depthMode, mcCrystal),
+                    energyFilterMinKeV: energyFilterMinKeV, absorptionLengthNm: absorption?.MeanAbsorptionLengthNm(grid.energies), // 261220Ch
                     energyHistogram: energyHistogram); // 260919Cl 表面非晶質層 + エネルギー重み (試行)。260922Cl エネルギーフィルター追加。260923Cl dec モードの二重計上の除去。260925Cl エネルギー分布のヒストグラム
                 return (Bses: bses, Distribution: distribution, Energies: grid.energies, Depths: grid.depths, grid.energyStart, grid.energyEnd, grid.energyStep, grid.depthStart, grid.depthEnd, grid.depthStep);
             }, cancellationToken); // 260406Cl cancellationToken を Task.Run にも渡す
@@ -3681,6 +3689,28 @@ public partial class FormEBSD : FormBase
 
         try
         {
+            // 261220Ch: MC の待ち時間に回折波数・方式・格子・モデルなどが変わっても混ぜない。
+            request = new EBSD.MasterPatternBuildRequest(
+                // Crystal, // 261105Cl 変更前
+                new Crystal(crystal), // 261220Ch: 構築開始時に複製。261105Cl 変更 (監査 N5): MC と同じ、構築の開始時の結晶 (MC の後で結晶が替わっていれば上の MC が false を返してここへ来ない)
+                MaxNumOfBloch,
+                // EnergyArray, // 261105Cl 変更前 (2 行)
+                // ThicknessArray,
+                manualEnergies ?? [],
+                manualDepths ?? [],
+                GetSelectedMasterPatternGridSize(),
+                BetheMethod.Solver.Eigen_Eigen,
+                32,
+                checkBoxNonLocalAbsorption.Checked,
+                checkBoxTDSBackground.Checked, // (260321Ch) UI 値をその場で request に束ねる
+                //260920Cl 変更 (作者指示): 吸収フラックス再注入を GUI から廃止したので常に false。
+                //  計算コード (BetheMethod.ComputeAbsorbedFluxBackground) は調査用に残してあるので、ここを true にすれば効く。
+                //  既定 ON が物理として正しくない理由はフィールド宣言側 (FormEBSD.Designer.cs の checkBoxAbsorbedFluxBackground 跡) に書いた。
+                //旧: checkBoxAbsorbedFluxBackground.Checked);
+                // false); // 260919Cl 追加 / 260920Cl GUI 廃止に伴い固定 // 261110Cl 変更前
+                false, // 260919Cl 追加 / 260920Cl GUI 廃止に伴い固定
+                checkBoxDressedTail.Checked ? BetheMethod.EbsdBeamSelectionMethod.DressedTail : BetheMethod.EbsdBeamSelectionMethod.Legacy, // 261110Cl 追加: ビーム選択の方式
+                checkBoxDressedTail.Checked && checkBoxDressedTailLight.Checked ? BetheMethod.DressedTailLight : null); // 261110Cl 追加 (作者の判断「3 択」): 軽量なら軽量の設定、詳細なら null (本数の欄の N)
             // 260325Cl: まず MC を実行してレンジとフィッティングを決定
             if (!await RunMonteCarloAndSetRangesAsync(cancellationToken: monteCarloCts.Token)) // 260406Cl cancellationToken 追加
             {
@@ -3752,27 +3782,8 @@ public partial class FormEBSD : FormBase
             }
 
             // var request = CreateMasterPatternBuildRequest(); // (260321Ch) 旧実装: request 生成を別 helper に切り出していた
-            request = new EBSD.MasterPatternBuildRequest(
-                // Crystal, // 261105Cl 変更前
-                crystal, // 261105Cl 変更 (監査 N5): MC と同じ、構築の開始時の結晶 (MC の後で結晶が替わっていれば上の MC が false を返してここへ来ない)
-                MaxNumOfBloch,
-                // EnergyArray, // 261105Cl 変更前 (2 行)
-                // ThicknessArray,
-                manualEnergies ?? EnergyArray, // 261105Cl 変更 (監査 F5): 「範囲を MC から自動」が OFF なら開始時に検査して控えた手入力の格子、ON なら MC が今書いた欄の格子 (従来どおり)
-                manualDepths ?? ThicknessArray,
-                GetSelectedMasterPatternGridSize(),
-                BetheMethod.Solver.Eigen_Eigen,
-                32,
-                checkBoxNonLocalAbsorption.Checked,
-                checkBoxTDSBackground.Checked, // (260321Ch) UI 値をその場で request に束ねる
-                //260920Cl 変更 (作者指示): 吸収フラックス再注入を GUI から廃止したので常に false。
-                //  計算コード (BetheMethod.ComputeAbsorbedFluxBackground) は調査用に残してあるので、ここを true にすれば効く。
-                //  既定 ON が物理として正しくない理由はフィールド宣言側 (FormEBSD.Designer.cs の checkBoxAbsorbedFluxBackground 跡) に書いた。
-                //旧: checkBoxAbsorbedFluxBackground.Checked);
-                // false); // 260919Cl 追加 / 260920Cl GUI 廃止に伴い固定 // 261110Cl 変更前
-                false, // 260919Cl 追加 / 260920Cl GUI 廃止に伴い固定
-                checkBoxDressedTail.Checked ? BetheMethod.EbsdBeamSelectionMethod.DressedTail : BetheMethod.EbsdBeamSelectionMethod.Legacy, // 261110Cl 追加: ビーム選択の方式
-                checkBoxDressedTail.Checked && checkBoxDressedTailLight.Checked ? BetheMethod.DressedTailLight : null); // 261110Cl 追加 (作者の判断「3 択」): 軽量なら軽量の設定、詳細なら null (本数の欄の N)
+            // 261220Ch: 自動モードの格子だけ、MC 完了直後に反映する。
+            if (manualEnergies == null) request = request.Clone(EnergyArray, ThicknessArray);
             masterPatternEbsd.MasterPatternProgressChanged -= MasterPattern_EBSD_ProgressChanged; // (260327Ch) 1 回しか使わない helper はインライン化
             masterPatternEbsd.MasterPatternCompleted -= MasterPattern_EBSD_Completed; // (260327Ch)
             masterPatternEbsd.MasterPatternProgressChanged += MasterPattern_EBSD_ProgressChanged; // (260327Ch)
@@ -4202,8 +4213,11 @@ public partial class FormEBSD : FormBase
             //   旧: info.PhysicsVersion is "261118" or "261124" && MasterPatternFile.PhysicsVersion == "261127"、文 = "(now 261127). The default beam-candidate enumeration changed in 261127. …"
             + (info.PhysicsVersion == MasterPatternFile.PhysicsVersion ? ""
                 // 261201Cl 変更 (作者の決定 12-01、負の B を 0 とみなす = 版 261201): 261128 も NOTE に入れ、その変更が効く結晶を書く (旧の 2 行の条件は is "261118" or "261124" or "261127" && == "261128"、文は (now 261128))
-                : info.PhysicsVersion is "261118" or "261124" or "261127" or "261128" && MasterPatternFile.PhysicsVersion == "261201"
-                    ? $" | NOTE: made with physics version {info.PhysicsVersion} (now 261201)."
+                // 261220Ch: 物理版 261220 の等価位置の変更と旧版固有の注意を併記する。
+                : info.PhysicsVersion == "261201"
+                    ? " | NOTE: equivalent positions and site symmetry changed in 261220. Rebuild for comparisons near special positions."
+                : info.PhysicsVersion is "261118" or "261124" or "261127" or "261128"
+                    ? $" | NOTE: made with physics version {info.PhysicsVersion} (now {MasterPatternFile.PhysicsVersion}). Equivalent positions and site symmetry changed in 261220."
                       + " Since 261201, a negative B (an anisotropic displacement tensor that is negative along a reflection) is treated as 0 in the dynamical calculation; for this change, build again only if the crystal has one."
                       + (info.PhysicsVersion is "261127" or "261128" ? "" : " The default beam-candidate enumeration changed in 261127. At a fixed beam count, the selected reflections and intensities can change.")
                       + (info.PhysicsVersion == "261128" ? "" : " The elastic scattering factors of neutral atoms changed from Peng (1996) to Kirkland (2010) in 261128 (closer to relativistic Dirac-Hartree-Fock, especially at high angles)."
@@ -4302,8 +4316,9 @@ public partial class FormEBSD : FormBase
         if (problem != null)
         {
             //bool crystalDiffers = head.CrystalFingerprint != MasterPatternFile.CrystalFingerprint(Crystal); // 261125Cl 変更前
-            var withIon = MasterPatternFile.FingerprintIncludesIonModel(head); // 261125Cl 追加: 旧いファイル (版 261118 以前) は旧い形の指紋で照合する
-            bool crystalDiffers = head.CrystalFingerprint != MasterPatternFile.CrystalFingerprint(Crystal, withIon); // 261125Cl 変更
+            // var withIon = MasterPatternFile.FingerprintIncludesIonModel(head); // 261125Cl 追加: 旧いファイル (版 261118 以前) は旧い形の指紋で照合する 変更前
+            // bool crystalDiffers = head.CrystalFingerprint != MasterPatternFile.CrystalFingerprint(Crystal, withIon); // 261125Cl 変更
+            bool crystalDiffers = !MasterPatternFile.MatchesCrystal(head, Crystal); // 261220Ch
             bool voltageDiffers = Math.Abs(head.BeamEnergyKeV - Voltage) > 1E-6;
             var fileCrystal = crystalDiffers ? head.GetCrystal() : null;
             // 同梱の結晶が見出しの指紋と同じに戻るときだけ使う (戻らなければ足しても読めない)
@@ -4311,12 +4326,15 @@ public partial class FormEBSD : FormBase
             //     && (crystalDiffers || voltageDiffers) && head.BeamEnergyKeV > 0; // 261124Cl 変更前 (同日)
             //bool canFix = (!crystalDiffers || fileCrystal != null && MasterPatternFile.CrystalFingerprint(fileCrystal) == head.CrystalFingerprint)
             //    && (crystalDiffers || voltageDiffers) && double.IsFinite(head.BeamEnergyKeV) && head.BeamEnergyKeV > 0; // 261124Cl 変更 // 261125Cl 変更前
-            bool canFix = (!crystalDiffers || fileCrystal != null && MasterPatternFile.CrystalFingerprint(fileCrystal, withIon) == head.CrystalFingerprint)
+            // bool canFix = (!crystalDiffers || fileCrystal != null && MasterPatternFile.CrystalFingerprint(fileCrystal, withIon) == head.CrystalFingerprint)
+            bool canFix = (!crystalDiffers || fileCrystal != null && MasterPatternFile.MatchesCrystal(head, fileCrystal)) // 261220Ch
                 && (crystalDiffers || voltageDiffers) && double.IsFinite(head.BeamEnergyKeV) && head.BeamEnergyKeV > 0; // 261125Cl 変更 (withIon) (codex2 査読 2 往復目 中 2): 不正な電圧には切り替えを持ちかけない
             // 261124Cl 追加 (codex2 査読 2 往復目 低): 同梱の結晶があるのに戻した指紋が合わないとき (座標の丸めなど) は、そのことを案内に足す
             //if (crystalDiffers && fileCrystal != null && !canFix && MasterPatternFile.CrystalFingerprint(fileCrystal) != head.CrystalFingerprint) // 261125Cl 変更前
-            if (crystalDiffers && fileCrystal != null && !canFix && MasterPatternFile.CrystalFingerprint(fileCrystal, withIon) != head.CrystalFingerprint) // 261125Cl 変更
-                problem += " The crystal stored in the file could not be restored exactly (its fingerprint differs), so it is not added; select the original crystal instead.";
+            // if (crystalDiffers && fileCrystal != null && !canFix && MasterPatternFile.CrystalFingerprint(fileCrystal, withIon) != head.CrystalFingerprint) // 261125Cl 変更
+            if (crystalDiffers && fileCrystal != null && !canFix && !MasterPatternFile.MatchesCrystal(head, fileCrystal)) // 261220Ch
+                // problem += " The crystal stored in the file could not be restored exactly (its fingerprint differs), so it is not added; select the original crystal instead."; 変更前
+                problem += " The stored crystal could not be restored exactly (its fingerprint differs). Select the original crystal if available. If its displacement parameters or equivalent positions changed, rebuild the master pattern."; // 261220Ch
             var askedBasis = (MasterPatternFile.CrystalFingerprint(Crystal), Voltage); // 問うた時点の結晶・電圧 (本体を読む間に替わっていないかを後で照らす)
             if (canFix)
             {

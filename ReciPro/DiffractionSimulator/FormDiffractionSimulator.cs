@@ -1765,7 +1765,7 @@ public partial class FormDiffractionSimulator : FormBase
 
     private KikuchiRequestKey KikuchiCurrentKey(Crystal crystal) => new(
         //crystal.RotationMatrix.Tuple, Thickness, numericBoxKikuchiBandNumber.ValueInteger, KikuchiSampleCount, Energy, crystal.VectorOfG_KikuchiLine); // 261105Cl 変更前 (監査 C8)
-        crystal.RotationMatrix.Tuple, Thickness, numericBoxKikuchiBandNumber.ValueInteger, KikuchiSampleCount, Energy, kikuchiLines); // 261105Cl SetVector は毎回新しい List を作る
+        crystal.RotationMatrix.Tuple, Thickness, numericBoxKikuchiBandNumber.ValueInteger, KikuchiSampleCount, Energy, kikuchiLines); // 261220Ch SetVector は候補が変わったときだけ参照を更新する
 
     /// <summary>
     /// 動力学バンドを描画できたら true。プロファイル未完成のときは false (呼び出し側が幾何線 fallback)。
@@ -1857,17 +1857,19 @@ public partial class FormDiffractionSimulator : FormBase
         timerKikuchiDebounce.Start();
     }
 
-    private void TimerKikuchiDebounce_Tick(object sender, EventArgs e)
+    // private void TimerKikuchiDebounce_Tick(object sender, EventArgs e)
+    private async void TimerKikuchiDebounce_Tick(object sender, EventArgs e) // 261220Ch
     {
         timerKikuchiDebounce.Stop();
-        StartKikuchiCompute();
+        await StartKikuchiCompute();
     }
 
     /// <summary>immutable なスナップショットを worker へ渡し、generation ID が一致したときだけ atomic に交換する (設計 §5)</summary>
     //private void StartKikuchiCompute() // 261111Cl 変更前のシグネチャ
     // 261111Cl 変更: async にし、計算は await Task.Run、結果の交換は await の後 (UI スレッド) で行う。
     //  呼び出しは WinForms の Timer の Tick (UI スレッド) だけなので、await の後は UI スレッドに戻る
-    private async void StartKikuchiCompute()
+    // private async void StartKikuchiCompute()
+    private async Task StartKikuchiCompute() // 261220Ch: 検出器の範囲に合わせた再計算を保存側でも待つ
     {
         var crystal = formMain?.Crystal;
         //if (IsDisposed || crystal?.VectorOfG_KikuchiLine == null || KikuchiModeSelected != KikuchiMode.DynamicalBand) //260806Cl /simplify2 (H1): 破棄後の timer 発火を無害化。enum 化 // 261105Cl 変更前 (監査 C8)
@@ -2479,10 +2481,11 @@ public partial class FormDiffractionSimulator : FormBase
                 lineCrystal.SetVectorOfG(minD, maxD, Source);
             }
             // 261105Cl 変更 (監査 C8): formMain.Crystal.VectorOfG_KikuchiLine (EBSD と共有) でなく、この画面の kikuchiLines に入れる
+            List<Vector3D> lines; // 261220Ch
             if (radioButtonKikuchiThresholdOfLength.Checked)
             {
                 //formMain.Crystal.VectorOfG_KikuchiLine = // 261105Cl 変更前
-                kikuchiLines = // 261105Cl
+                lines = // 261105Cl
                 [.. lineCrystal.VectorOfG.Where(g => g.Length < numericBoxKikuchiThresholdOfLength.Value).OrderByDescending(g => g.Length)]; // 261212Cl (Q3): formMain.Crystal → lineCrystal
             }
             else
@@ -2498,9 +2501,14 @@ public partial class FormDiffractionSimulator : FormBase
                 }
                 //formMain.Crystal.VectorOfG_KikuchiLine = list[0..max]; // 261105Cl 変更前
                 //formMain.Crystal.VectorOfG_KikuchiLine.Reverse();
-                kikuchiLines = list[0..max]; // 261105Cl
-                kikuchiLines.Reverse(); // 261105Cl
+                lines = list[0..max]; // 261105Cl
+                lines.Reverse(); // 261105Cl
             }
+            // 261220Ch: 検出器の倍率だけが変わっても同じ候補なら計算結果を使える。Pair が読む値と順序を比較する。
+            if (lines.Count != kikuchiLines.Count || !lines.Zip(kikuchiLines).All(pair =>
+                pair.First.Index == pair.Second.Index && pair.First.X == pair.Second.X && pair.First.Y == pair.Second.Y
+                && pair.First.Z == pair.Second.Z && pair.First.RelativeIntensity == pair.Second.RelativeIntensity))
+                kikuchiLines = lines;
         }
         toolStripStatusLabelTimeForSearchingG.Text = $"Time for searching g-vectors: {StatusBarHelper.FormatElapsed(sw.Elapsed)}.  ";// 260520Cl 時間表記を統一
     }
@@ -3611,17 +3619,34 @@ public partial class FormDiffractionSimulator : FormBase
 
     private void SaveAsMetafileToolStripMenuItem_Click(object sender, EventArgs e) => SaveOrCopy(true, false, true);
 
-    private void SaveDetectorAsImageToolStripMenuItem_Click(object sender, EventArgs e) => SaveOrCopyDetector(true, true);
+    // private void SaveDetectorAsImageToolStripMenuItem_Click(object sender, EventArgs e) => SaveOrCopyDetector(true, true);
+    private async void SaveDetectorAsImageToolStripMenuItem_Click(object sender, EventArgs e) => await SaveOrCopyDetector(true, true); // 261220Ch
 
-    private void SaveDetectorAsMetafileToolStripMenuItem_Click(object sender, EventArgs e) => SaveOrCopyDetector(true, false);
+    // private void SaveDetectorAsMetafileToolStripMenuItem_Click(object sender, EventArgs e) => SaveOrCopyDetector(true, false);
+    private async void SaveDetectorAsMetafileToolStripMenuItem_Click(object sender, EventArgs e) => await SaveOrCopyDetector(true, false); // 261220Ch
 
     private void CopyAsImageToolStripMenuItem1_Click(object sender, EventArgs e) => SaveOrCopy(false, true, true);
 
     private void CopyAsMetafileToolStripMenuItem1_Click(object sender, EventArgs e) => SaveOrCopy(false, false, true);
 
-    private void CopyDetectorAsImageWithOverlappeImageToolStripMenuItem_Click(object sender, EventArgs e) => SaveOrCopyDetector(false, true);
+    // private void CopyDetectorAsImageWithOverlappeImageToolStripMenuItem_Click(object sender, EventArgs e) => SaveOrCopyDetector(false, true);
+    private async void CopyDetectorAsImageWithOverlappeImageToolStripMenuItem_Click(object sender, EventArgs e) => await SaveOrCopyDetector(false, true); // 261220Ch
 
-    private void CopyDetectorAsMetafileWithOverlappedImageToolStripMenuItem_Click(object sender, EventArgs e) => SaveOrCopyDetector(false, false);
+    // private void CopyDetectorAsMetafileWithOverlappedImageToolStripMenuItem_Click(object sender, EventArgs e) => SaveOrCopyDetector(false, false);
+    private async void CopyDetectorAsMetafileWithOverlappedImageToolStripMenuItem_Click(object sender, EventArgs e) => await SaveOrCopyDetector(false, false); // 261220Ch
+
+    // 261220Ch 追加: 円盤を直接読む経路では通常の描画時の保存検査を通らない。
+    private bool CanSaveCbedDisks()
+    {
+        var cbed = FormDiffractionSimulatorCBED;
+        if (!cbed.Visible) return false;
+        if (cbed.CurrentTableBeams.Reason is { } reason)
+        {
+            MessageBox.Show(this, reason, Text, MessageBoxButtons.OK, MessageBoxIcon.Warning);
+            return false;
+        }
+        return cbed.Disks is { Length: > 0 };
+    }
 
     private void SaveCBEDasPngToolStripMenuItem_Click(object sender, EventArgs e) => SaveCBEDasTiffToolStripMenuItem_Click(sender, e);
 
@@ -3630,9 +3655,10 @@ public partial class FormDiffractionSimulator : FormBase
         //var png = ((ToolStripItem)sender).Text.Contains("PNG"); // 261105Cl 変更前
         var png = sender == saveCBEDasPngToolStripMenuItem; // 261105Cl 変更 (作者決定 K5: 表示文字列で形式を判定しない (呼ばれるのは PNG と TIFF の 2 項目だけ))
 
-        SaveFileDialog dlg = new() { Filter = png ? "*.png|*.png" : "*.tif|*.tif" };
+        if (!CanSaveCbedDisks()) return; // 261220Ch
+        using SaveFileDialog dlg = new() { Filter = png ? "*.png|*.png" : "*.tif|*.tif" };
 
-        if (FormDiffractionSimulatorCBED.Disks != null && FormDiffractionSimulatorCBED.Disks.Length != 0 && dlg.ShowDialog() == DialogResult.OK)
+        if (dlg.ShowDialog() == DialogResult.OK && CanSaveCbedDisks()) // 261220Ch
         {
             var name = dlg.FileName[0..^4];//拡張子を除去
             for (int t = FormDiffractionSimulatorCBED.trackBarOutputThickness.Minimum; t <= FormDiffractionSimulatorCBED.trackBarOutputThickness.Maximum; t++)
@@ -3680,11 +3706,10 @@ public partial class FormDiffractionSimulator : FormBase
     /// <param name="e"></param>
     private void AsCollectiveImageTiffFormatToolStripMenuItem_Click(object sender, EventArgs e)
     {
-        if (!FormDiffractionSimulatorCBED.Visible || FormDiffractionSimulatorCBED.Disks == null)
-            return;
-
-        SaveFileDialog dlg = new() { Filter = "*.tif|*.tif" };
-        if (dlg.ShowDialog() != DialogResult.OK) return;
+        // if (!FormDiffractionSimulatorCBED.Visible || FormDiffractionSimulatorCBED.Disks == null) return;
+        if (!CanSaveCbedDisks()) return; // 261220Ch
+        using SaveFileDialog dlg = new() { Filter = "*.tif|*.tif" };
+        if (dlg.ShowDialog() != DialogResult.OK || !CanSaveCbedDisks()) return;
 
         var name = dlg.FileName[0..^4];//拡張子を除去
 
@@ -3753,12 +3778,15 @@ public partial class FormDiffractionSimulator : FormBase
 
     //private void SaveCBEDasMetafileToolStripMenuItem_Click(object sender, EventArgs e) => SaveOrCopyDetector(true, false); // 261105Cl 変更前 (3 行): CBED のメニューも検出器範囲の分岐に入り得た
     //private void CopyCBEDasImageToolStripMenuItem_Click(object sender, EventArgs e) => SaveOrCopyDetector(false, true);
-    private void SaveCBEDasMetafileToolStripMenuItem_Click(object sender, EventArgs e) => SaveOrCopyDetector(true, false, cbed: true); // 261105Cl
-    private void CopyCBEDasImageToolStripMenuItem_Click(object sender, EventArgs e) => SaveOrCopyDetector(false, true, cbed: true); // 261105Cl
+    // private void SaveCBEDasMetafileToolStripMenuItem_Click(object sender, EventArgs e) => SaveOrCopyDetector(true, false, cbed: true); // 261105Cl
+    private async void SaveCBEDasMetafileToolStripMenuItem_Click(object sender, EventArgs e) => await SaveOrCopyDetector(true, false, cbed: true); // 261105Cl // 261220Ch
+    // private void CopyCBEDasImageToolStripMenuItem_Click(object sender, EventArgs e) => SaveOrCopyDetector(false, true, cbed: true); // 261105Cl
+    private async void CopyCBEDasImageToolStripMenuItem_Click(object sender, EventArgs e) => await SaveOrCopyDetector(false, true, cbed: true); // 261105Cl // 261220Ch
 
     //private void copyCBEDasMetafileToolStripMenuItem_Click(object sender, EventArgs e) => SaveOrCopyDetector(false, false);
     //private void SaveCBEDasCollectiveImageToolStripMenuItem_Click(object sender, EventArgs e) => SaveOrCopyDetector(true, true); // 261105Cl 変更前
-    private void SaveCBEDasCollectiveImageToolStripMenuItem_Click(object sender, EventArgs e) => SaveOrCopyDetector(true, true, cbed: true); // 261105Cl
+    // private void SaveCBEDasCollectiveImageToolStripMenuItem_Click(object sender, EventArgs e) => SaveOrCopyDetector(true, true, cbed: true); // 261105Cl
+    private async void SaveCBEDasCollectiveImageToolStripMenuItem_Click(object sender, EventArgs e) => await SaveOrCopyDetector(true, true, cbed: true); // 261105Cl // 261220Ch
 
     // public void SaveOrCopy(bool save, bool isImage, bool drawOverlappedImage, string filename = "") // 261118Cl 変更前
     /// <param name="failOnDynamicalFailure">261118Cl 追加 (codex2 第 10 回): true なら描いた結果に動力学の計算の失敗 (<see cref="LastDynamicalFailure"/>) があるとき、
@@ -3770,86 +3798,105 @@ public partial class FormDiffractionSimulator : FormBase
         void Render(Graphics g)
         {
             Draw(g, true, drawOverlappedImage);
-            if (failOnDynamicalFailure && LastDrawStatus is { } status && (!status.Completed || status.LayerFailure != null))
+            // if (failOnDynamicalFailure && LastDrawStatus is { } status && (!status.Completed || status.LayerFailure != null))
+            if ((save || failOnDynamicalFailure) && LastDrawStatus is { } status && (!status.Completed || status.LayerFailure != null)) // 261220Ch
                 throw new InvalidOperationException($"The image was not saved: {(status.Completed ? status.LayerFailure : status.Reason)}");
         }
-        if (isImage)
+        // 261220Ch: マクロには例外を返し、メニューからの保存なら画面で失敗を知らせる。
+        var interactive = !failOnDynamicalFailure && string.IsNullOrEmpty(filename);
+        try
         {
-            //var bmp = new Bitmap(graphicsBox.ClientSize.Width, graphicsBox.ClientSize.Height); // 旧: 保存・永続コピー後も Bitmap が未解放
-            using var bmp = new Bitmap(graphicsBox.ClientSize.Width, graphicsBox.ClientSize.Height); // (260715Ch)
-            //var g = Graphics.FromImage(bmp); // (260611Ch) 旧: Graphics が未解放
-            using (var g = Graphics.FromImage(bmp)) // (260611Ch) Bitmap は Clipboard に渡す場合があるため Graphics だけ先に解放
-                Render(g); // 261212Ch 旧 Draw(g, true, drawOverlappedImage);
-            // if (failOnDynamicalFailure && LastDynamicalFailure is { } failure) // 261118Cl 追加 (codex2 第 10 回) // 261118Cl 変更前 (第 11 回: 保存する描画と失敗の印を付けた描画が同じとは限らなかった)
-            //     throw new InvalidOperationException($"The image was not saved: {failure.Trim()}");
-            // 261118Cl 変更 (codex2 第 11 回): この Bitmap を描いた Draw の結果で決める (描かなかった・今回の条件の結果を出せなかった層がある)
-            // 261212Ch 上の Render に移した。
-            if (save)
+            if (save && FormDiffractionSimulatorCBED.IsRunningForCapture)
+                throw new InvalidOperationException("Wait for the CBED calculation to finish before saving.");
+            if (isImage)
             {
-                if (filename == "")
+                //var bmp = new Bitmap(graphicsBox.ClientSize.Width, graphicsBox.ClientSize.Height); // 旧: 保存・永続コピー後も Bitmap が未解放
+                using var bmp = new Bitmap(graphicsBox.ClientSize.Width, graphicsBox.ClientSize.Height); // (260715Ch)
+                //var g = Graphics.FromImage(bmp); // (260611Ch) 旧: Graphics が未解放
+                using (var g = Graphics.FromImage(bmp)) // (260611Ch) Bitmap は Clipboard に渡す場合があるため Graphics だけ先に解放
+                    Render(g); // 261212Ch 旧 Draw(g, true, drawOverlappedImage);
+                // if (failOnDynamicalFailure && LastDynamicalFailure is { } failure) // 261118Cl 追加 (codex2 第 10 回) // 261118Cl 変更前 (第 11 回: 保存する描画と失敗の印を付けた描画が同じとは限らなかった)
+                //     throw new InvalidOperationException($"The image was not saved: {failure.Trim()}");
+                // 261118Cl 変更 (codex2 第 11 回): この Bitmap を描いた Draw の結果で決める (描かなかった・今回の条件の結果を出せなかった層がある)
+                // 261212Ch 上の Render に移した。
+                if (save)
                 {
-                    //SaveFileDialog dlg = new() { Filter = "*.png|*.png" }; // 旧: ダイアログが未解放
-                    using SaveFileDialog dlg = new() { Filter = tiff ? "*.tif|*.tif;*.tiff" : "*.png|*.png" }; // (260715Ch)
-                    if (dlg.ShowDialog() != DialogResult.OK)
-                        return; // (260715Ch) キャンセル後に空ファイル名を処理しない
-                    filename = dlg.FileName;
-                }
+                    if (filename == "")
+                    {
+                        //SaveFileDialog dlg = new() { Filter = "*.png|*.png" }; // 旧: ダイアログが未解放
+                        using SaveFileDialog dlg = new() { Filter = tiff ? "*.tif|*.tif;*.tiff" : "*.png|*.png" }; // (260715Ch)
+                        if (dlg.ShowDialog() != DialogResult.OK)
+                            return; // (260715Ch) キャンセル後に空ファイル名を処理しない
+                        filename = dlg.FileName;
+                    }
 
-                //if (!filename.EndsWith(".png")) // 旧: 大文字拡張子を重複付加
-                // if (!filename.EndsWith(".png", StringComparison.OrdinalIgnoreCase)) // 261212Ch 変更前
-                if (tiff)
+                    //if (!filename.EndsWith(".png")) // 旧: 大文字拡張子を重複付加
+                    // if (!filename.EndsWith(".png", StringComparison.OrdinalIgnoreCase)) // 261212Ch 変更前
+                    if (tiff)
+                    {
+                        if (!filename.EndsWith(".tif", StringComparison.OrdinalIgnoreCase) && !filename.EndsWith(".tiff", StringComparison.OrdinalIgnoreCase))
+                            filename += ".tif";
+                        bmp.Save(filename, ImageFormat.Tiff);
+                        return;
+                    }
+                    if (!filename.EndsWith(".png", StringComparison.OrdinalIgnoreCase))
+                        filename += ".png";
+
+                    //if (Path.Exists(Path.GetDirectoryName(filename))) // 旧: 相対ファイル名は DirectoryName が空になり保存されない
+                    if (Directory.Exists(Path.GetDirectoryName(Path.GetFullPath(filename)))) // (260715Ch)
+                        bmp.Save(filename, ImageFormat.Png);
+                }
+                else
                 {
-                    if (!filename.EndsWith(".tif", StringComparison.OrdinalIgnoreCase) && !filename.EndsWith(".tiff", StringComparison.OrdinalIgnoreCase))
-                        filename += ".tif";
-                    bmp.Save(filename, ImageFormat.Tiff);
-                    return;
+                    //Clipboard.SetDataObject(bmp); // 旧: Bitmap の寿命を Clipboard 任せにして未解放
+                    Clipboard.SetDataObject(bmp, true); // (260715Ch) 永続コピー完了後に using で安全に解放
                 }
-                if (!filename.EndsWith(".png", StringComparison.OrdinalIgnoreCase))
-                    filename += ".png";
-
-                //if (Path.Exists(Path.GetDirectoryName(filename))) // 旧: 相対ファイル名は DirectoryName が空になり保存されない
-                if (Directory.Exists(Path.GetDirectoryName(Path.GetFullPath(filename)))) // (260715Ch)
-                    bmp.Save(filename, ImageFormat.Png);
             }
             else
             {
-                //Clipboard.SetDataObject(bmp); // 旧: Bitmap の寿命を Clipboard 任せにして未解放
-                Clipboard.SetDataObject(bmp, true); // (260715Ch) 永続コピー完了後に using で安全に解放
+                // 260716Cl 旧: using Graphics grfx = CreateGraphics(); using MemoryStream ms = new(); ipHdc = grfx.GetHdc();
+                //   try { mf = new Metafile(ms, ipHdc, EmfType.EmfPlusDual); } finally { grfx.ReleaseHdc(ipHdc); } using (mf) { Draw → 保存 or PutEnhMetafileOnClipboard }
+                //   と HDC→Metafile 定型を自前実装していた (260715Ch)。同型が 3 箇所に複製されていたため
+                //   ClipboardMetafileHelper.SaveOrCopyDrawingAsEnhMetafile へ集約し、ファイル名確定 (ダイアログ) を録画より先に行う (キャンセル時に無駄な録画をしない)。
+                if (save)
+                {
+                    if (filename == "")
+                    {
+                        //SaveFileDialog dlg = new() { Filter = "*.emf|*.emf" }; // 旧: ダイアログが未解放、キャンセル後も空名で続行
+                        //using SaveFileDialog dlg = new() { Filter = "*.emf|*.emf" }; // (260715Ch) // 261219Cl 変更前
+                        //using SaveFileDialog dlg = new() { Filter = "EMF (*.emf)|*.emf|SVG (*.svg)|*.svg" }; // 261219Cl 変更: SVG も選べる (記録した EMF+ を変換する) // 261219Cl 変更前 (PDF を足す前)
+                        using SaveFileDialog dlg = new() { Filter = ClipboardMetafileHelper.VectorFileFilter }; // 261219Cl 変更: SVG・PDF も選べる (記録した EMF+ を変換する)
+                        if (dlg.ShowDialog() != DialogResult.OK)
+                            return; // (260715Ch)
+                        filename = dlg.FileName;
+                    }
+                    //if (filename.EndsWith(".emf")) filename += ".emf"; // 旧: 正しい拡張子に .emf を重複付加
+                    //if (!filename.EndsWith(".emf", StringComparison.OrdinalIgnoreCase)) // (260715Ch) // 261219Cl 変更前
+                    //if (!filename.EndsWith(".emf", StringComparison.OrdinalIgnoreCase) && !filename.EndsWith(".svg", StringComparison.OrdinalIgnoreCase)) // 261219Cl 変更: .svg はそのまま (SVG で書く) // 261219Cl 変更前 (PDF を足す前)
+                    if (!ClipboardMetafileHelper.HasVectorExtension(filename)) // 261219Cl 変更: .svg・.pdf はそのまま (その形式で書く)
+                        filename += ".emf";
+                }
+                // ClipboardMetafileHelper.SaveOrCopyDrawingAsEnhMetafile(this.Handle, g => Draw(g, true, drawOverlappedImage), save ? filename : ""); // 261212Ch 変更前
+                ClipboardMetafileHelper.SaveOrCopyDrawingAsEnhMetafile(Handle, Render, save ? filename : "");
             }
         }
-        else
+        catch (Exception ex) when (interactive && ex is InvalidOperationException or IOException or UnauthorizedAccessException or System.Runtime.InteropServices.ExternalException)
         {
-            // 260716Cl 旧: using Graphics grfx = CreateGraphics(); using MemoryStream ms = new(); ipHdc = grfx.GetHdc();
-            //   try { mf = new Metafile(ms, ipHdc, EmfType.EmfPlusDual); } finally { grfx.ReleaseHdc(ipHdc); } using (mf) { Draw → 保存 or PutEnhMetafileOnClipboard }
-            //   と HDC→Metafile 定型を自前実装していた (260715Ch)。同型が 3 箇所に複製されていたため
-            //   ClipboardMetafileHelper.SaveOrCopyDrawingAsEnhMetafile へ集約し、ファイル名確定 (ダイアログ) を録画より先に行う (キャンセル時に無駄な録画をしない)。
-            if (save)
-            {
-                if (filename == "")
-                {
-                    //SaveFileDialog dlg = new() { Filter = "*.emf|*.emf" }; // 旧: ダイアログが未解放、キャンセル後も空名で続行
-                    //using SaveFileDialog dlg = new() { Filter = "*.emf|*.emf" }; // (260715Ch) // 261219Cl 変更前
-                    //using SaveFileDialog dlg = new() { Filter = "EMF (*.emf)|*.emf|SVG (*.svg)|*.svg" }; // 261219Cl 変更: SVG も選べる (記録した EMF+ を変換する) // 261219Cl 変更前 (PDF を足す前)
-                    using SaveFileDialog dlg = new() { Filter = ClipboardMetafileHelper.VectorFileFilter }; // 261219Cl 変更: SVG・PDF も選べる (記録した EMF+ を変換する)
-                    if (dlg.ShowDialog() != DialogResult.OK)
-                        return; // (260715Ch)
-                    filename = dlg.FileName;
-                }
-                //if (filename.EndsWith(".emf")) filename += ".emf"; // 旧: 正しい拡張子に .emf を重複付加
-                //if (!filename.EndsWith(".emf", StringComparison.OrdinalIgnoreCase)) // (260715Ch) // 261219Cl 変更前
-                //if (!filename.EndsWith(".emf", StringComparison.OrdinalIgnoreCase) && !filename.EndsWith(".svg", StringComparison.OrdinalIgnoreCase)) // 261219Cl 変更: .svg はそのまま (SVG で書く) // 261219Cl 変更前 (PDF を足す前)
-                if (!ClipboardMetafileHelper.HasVectorExtension(filename)) // 261219Cl 変更: .svg・.pdf はそのまま (その形式で書く)
-                    filename += ".emf";
-            }
-            // ClipboardMetafileHelper.SaveOrCopyDrawingAsEnhMetafile(this.Handle, g => Draw(g, true, drawOverlappedImage), save ? filename : ""); // 261212Ch 変更前
-            ClipboardMetafileHelper.SaveOrCopyDrawingAsEnhMetafile(Handle, Render, save ? filename : "");
+            MessageBox.Show(this, ex.Message, Text, MessageBoxButtons.OK, MessageBoxIcon.Error);
         }
     }
 
     //private void SaveOrCopyDetector(bool save, bool asImage, bool asTiff = false) // 261105Cl 変更前のシグネチャ
     /// <param name="cbed">261105Cl 追加: CBED のメニューから呼ぶときは true (検出器範囲の分岐に入れない)</param>
-    private void SaveOrCopyDetector(bool save, bool asImage, bool asTiff = false, bool cbed = false)
+    // private void SaveOrCopyDetector(bool save, bool asImage, bool asTiff = false, bool cbed = false)
+    private async Task SaveOrCopyDetector(bool save, bool asImage, bool asTiff = false, bool cbed = false, string filename = "") // 261220Ch
     {
+        // 261220Ch: ダイアログの間に CBED が完了しても、描画停止中の値を復元しない。
+        if (FormDiffractionSimulatorCBED.IsRunningForCapture)
+        {
+            MessageBox.Show(this, "Wait for the CBED calculation to finish.", Text, MessageBoxButtons.OK, MessageBoxIcon.Information);
+            return;
+        }
         bool drawOverlappedImage;
         // 261105Cl 変更 (監査 C10): 重ね画像が無いと検出器範囲の Save/Copy は何もしなかった (メニューは検出器範囲の表示中なら出ている)。
         //  重ね画像が無ければ尋ねずに、シミュレーションだけを検出器の範囲・画素で出す
@@ -3887,21 +3934,36 @@ public partial class FormDiffractionSimulator : FormBase
                     trackBarStrSize.Value = strSize;
 
                 SetVector();
-
-                SaveOrCopy(save, asImage, drawOverlappedImage);
+                // 261220Ch: 一時的な検出器の範囲で必要な反射が変わった場合は、保存する前にその範囲で計算する。
+                if (toolStripButtonKikuchiLines.Checked && KikuchiDynamicalLayerFailure() != null)
+                {
+                    var wasEnabled = Enabled;
+                    try
+                    {
+                        Enabled = false;
+                        timerKikuchiDebounce.Stop();
+                        await StartKikuchiCompute();
+                    }
+                    finally { if (!IsDisposed) Enabled = wasEnabled; }
+                    if (IsDisposed) return;
+                }
+                SaveOrCopy(save, asImage, drawOverlappedImage, filename, tiff: asTiff);
             }
             finally
             {
-                graphicsBox.Visible = true; // 261118Cl 変更 (codex2 第 14 回): 先に再表示する (下の setter が描いて例外を出しても隠れたまま残らない)
-                graphicsBox.Size = originalSize;
-                Resolution = originalResolution;
-                trackBarStrSize.Value = originalStringSize;
-                Foot = originalFoot;
-                skipDrawing = originalSkip; // 261118Cl 追加 (codex2 第 14 回)
-                // graphicsBox.Visible = true; // 261118Cl 変更前 (上へ)
-                SetVector();
-                Draw();
-                graphicsBox.Refresh();
+                if (!IsDisposed) // 261220Ch
+                {
+                    graphicsBox.Visible = true; // 261118Cl 変更 (codex2 第 14 回): 先に再表示する (下の setter が描いて例外を出しても隠れたまま残らない)
+                    graphicsBox.Size = originalSize;
+                    Resolution = originalResolution;
+                    trackBarStrSize.Value = originalStringSize;
+                    Foot = originalFoot;
+                    skipDrawing = originalSkip; // 261118Cl 追加 (codex2 第 14 回)
+                    // graphicsBox.Visible = true; // 261118Cl 変更前 (上へ)
+                    SetVector();
+                    Draw();
+                    graphicsBox.Refresh();
+                }
             }
         }
         //else if (FormDiffractionSimulatorCBED.Visible && FormDiffractionSimulatorCBED.Disks != null) // 261105Cl 変更前
@@ -3924,7 +3986,7 @@ public partial class FormDiffractionSimulator : FormBase
                 graphicsBox.ClientSize = new Size((int)(originalSize.Width * coeff), (int)(originalSize.Height * coeff));
                 Foot = new PointD(0, 0);
 
-                SaveOrCopy(save, asImage, drawOverlappedImage);
+                SaveOrCopy(save, asImage, drawOverlappedImage, filename, tiff: asTiff); // 261220Ch
             }
             finally
             {
