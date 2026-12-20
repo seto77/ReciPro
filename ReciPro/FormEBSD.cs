@@ -3698,12 +3698,12 @@ public partial class FormEBSD : FormBase
                 var (autoLow, T) = lastMcAutoRanges;
                 var cb = checkBoxRangesFromMonteCarlo.Text;
                 var message = Localization.Loc(
-                    en: "The hand-entered Energy and Depth ranges lie outside the Monte Carlo distribution, so the master pattern was not built.\n"
-                        + $"Monte Carlo: energy {autoLow:g4} – {Voltage:g6} keV (95 % of the energy loss), depth up to {T:g4} nm (99.9 % of the exit path length)\n"
+                    en: "The hand-entered Energy and Depth ranges do not overlap the ranges selected from the Monte Carlo result, so the master pattern was not built.\n"
+                        + $"Monte Carlo: energy {autoLow:g4} – {Voltage:g6} keV (95th percentile of the energy loss), depth up to {T:g4} nm (99.9th percentile of the exit path length)\n"
                         + $"Entered: energy {eLow:g6} – {eHigh:g6} keV, depth {dLow:g6} – {dHigh:g6} nm\n"
                         + $"Set ranges that overlap the Monte Carlo ones, or check \"{cb}\".",
-                    ja: "手入力のエネルギー・深さの範囲が MC の分布の外にあるため、マスターパターンを構築しませんでした。\n"
-                        + $"MC: エネルギー {autoLow:g4} ～ {Voltage:g6} keV (損失の 95 %)、深さ {T:g4} nm まで (出射方向の経路長の 99.9 %)\n"
+                    ja: "手入力のエネルギー・深さの範囲が、MC の結果から決めた範囲と重ならないため、マスターパターンを構築しませんでした。\n"
+                        + $"MC: エネルギー {autoLow:g4} ～ {Voltage:g6} keV (エネルギー損失の 95 パーセンタイルまで)、深さ {T:g4} nm まで (出射方向の経路長の 99.9 パーセンタイル)\n"
                         + $"入力: エネルギー {eLow:g6} ～ {eHigh:g6} keV、深さ {dLow:g6} ～ {dHigh:g6} nm\n"
                         + $"MC の範囲と重なるように直すか、「{cb}」をオンにしてください。",
                     de: "Die von Hand eingegebenen Energie- und Tiefenbereiche liegen außerhalb der Monte-Carlo-Verteilung; das Master-Pattern wurde nicht erstellt.\n"

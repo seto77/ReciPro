@@ -308,10 +308,10 @@
     <value>単位胞を表示</value>
   </data>
   <data name="checkBoxUnitCell.ToolTip" xml:space="preserve">
-    <value>単位胞の枠線を3D構造に重ねて表示します。</value>
+    <value>単位胞の辺や面、サブセルの表示を一括で切り替えます。</value>
   </data>
   <data name="groupBoxShowUnitCell.ToolTip" xml:space="preserve">
-    <value>単位胞の表示設定を構成</value>
+    <value>単位胞の辺や面の表示方法を設定します。</value>
   </data>
   <data name="flowLayoutPanelCellPlaneColors.ToolTip" xml:space="preserve">
     <value />
@@ -401,7 +401,7 @@
     <value>辺を表示</value>
   </data>
   <data name="checkBoxCellShowEdge.ToolTip" xml:space="preserve">
-    <value>セル辺を表示</value>
+    <value>単位胞の辺を表示します。</value>
   </data>
   <data name="numericBoxSubCellB.ToolTip" xml:space="preserve">
     <value>サブセル格子を描く際の b 軸方向の分割数(整数、
@@ -417,7 +417,7 @@
     <value>面を表示</value>
   </data>
   <data name="checkBoxCellShowPlane.ToolTip" xml:space="preserve">
-    <value>セル面を表示</value>
+    <value>単位胞の面を表示します。</value>
   </data>
   <data name="numericBoxSubCellC.ToolTip" xml:space="preserve">
     <value>サブセル格子を描く際の c 軸方向の分割数(整数、
@@ -880,7 +880,7 @@ List、新しい OpenGL が必要）かを選びます。</value>
     <value>反転中心シンボルの表示色を設定します。</value>
   </data>
   <data name="colorControlLabelColor.ToolTip" xml:space="preserve">
-    <value>原子ラベルに適用する固定色 (「Use fixed color」選択時に使用)</value>
+    <value>原子ラベルに適用する固定色 (「固定色を使う」選択時に使用)</value>
   </data>
   <data name="numericBoxAxisLineWidth.ToolTip" xml:space="preserve">
     <value>対称軸シンボルの線幅 (0.5〜10)</value>
@@ -1027,7 +1027,7 @@ List、新しい OpenGL が必要）かを選びます。</value>
     <value />
   </data>
   <data name="colorControlLabelColor.ToolTip1" xml:space="preserve">
-    <value>原子ラベルに適用する固定色 (「Use fixed color」選択時に使用)</value>
+    <value>原子ラベルに適用する固定色 (「固定色を使う」選択時に使用)</value>
   </data>
   <data name="numericBoxLabelSize.ToolTip1" xml:space="preserve">
     <value>原子ラベルの文字サイズ（0〜200）。</value>

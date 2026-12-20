@@ -137,9 +137,9 @@ Ug/Vg、励起誤差 Sg(逆格子点が Ewald 球からどれだけ外れ
 nm、波数は 2π/nm ではなく 1/nm で表します。</value>
   </data>
   <data name="label9.ToolTip" xml:space="preserve">
-    <value>表の列記号の凡例です。Vg/Ug=弾性散乱の
-結晶ポテンシャル、V'g/U'g=熱散漫散乱の
-虚(吸収)ポテンシャル、Φ=出射面での回折波振幅。</value>
+    <value>表の列記号の凡例です。Vg/Ug = 弾性散乱の結晶ポテンシャル、V'g/U'
+g = 熱散漫散乱の虚 (吸収) ポテンシャル、Φ = SAED では出射面での
+複素振幅、PED では方位平均した強度の平方根。</value>
   </data>
   <data name="numericBoxEffectiveDigit.ToolTip" xml:space="preserve">
     <value>表セルの表示に使う有効数字の桁数(1〜16)を設定します。
@@ -178,12 +178,12 @@ Vg/V'g から Ug/U'g に切り替わります。</value>
 回折波振幅 Φ はこの厚さに依存します。読み取り専用です。</value>
   </data>
   <data name="textBoxWaveLength.ToolTip" xml:space="preserve">
-    <value>加速電圧から求めた電子線の相対論的波長(=
-1/k_vac、単位 nm)を表示します。読み取り専用です。</value>
+    <value>入射波の波長 (nm) を表示します。電子線では相対論的補正を考慮しま
+す。読み取り専用です。</value>
   </data>
   <data name="label1.ToolTip" xml:space="preserve">
-    <value>加速電圧から求めた電子線の相対論的波長(=
-1/k_vac、単位 nm)を表示します。読み取り専用です。</value>
+    <value>入射波の波長 (nm) を表示します。電子線では相対論的補正を考慮しま
+す。読み取り専用です。</value>
   </data>
   <data name="label10.ToolTip" xml:space="preserve">
     <value>CBED(収束電子線回折)モードでの電子線の
@@ -211,8 +211,8 @@ Vg/V'g から Ug/U'g に切り替わります。</value>
 表示します。加速電圧から算出され、読み取り専用です。</value>
   </data>
   <data name="label3.ToolTip" xml:space="preserve">
-    <value>加速電圧から求めた電子線の相対論的波長(=
-1/k_vac、単位 nm)を表示します。読み取り専用です。</value>
+    <value>入射波の波長 (nm) を表示します。電子線では相対論的補正を考慮しま
+す。読み取り専用です。</value>
   </data>
   <data name="label4.ToolTip" xml:space="preserve">
     <value>電子の相対論的速度比 β = v/c(無次元)を表示しま

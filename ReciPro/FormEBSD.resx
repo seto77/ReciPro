@@ -1439,15 +1439,17 @@ of explicit beams in the number of diffracted waves.</value>
     <value>Energy and depth ranges from MC (automatic)</value>
   </data>
   <data name="checkBoxRangesFromMonteCarlo.ToolTip" xml:space="preserve">
-    <value>On (default): each Simulate and 'Build master pattern' sets the
-Energy and Depth ranges below from the Monte Carlo result
-(energy: from E0 down to about 95 % of the energy loss; depth: up
-to the 99.9 % point of the exit path length, 40 unequal steps).
-The range boxes are then read-only.
-Off: the boxes keep the values you enter, and 'Build master pattern'
-uses them. Build refuses (with a message) a range whose lower end
-is not below its upper end, an energy above E0, or a range that
-does not overlap the Monte Carlo distribution.</value>
+    <value>On (default): each Simulate and 'Build master pattern' sets
+the Energy and Depth ranges below from the Monte Carlo result
+(energy: from E0 down to E0 minus about the 95th percentile of
+the energy loss; depth: up to the 99.9th percentile of the
+exit path length, 40 unequal steps). The range boxes are then
+read-only.
+Off: the boxes keep the values you enter, and 'Build master
+pattern' uses them. Build refuses (with a message) a range
+whose lower end is not below its upper end, an energy above
+E0, or a range that does not overlap the automatic Monte Carlo
+ranges.</value>
   </data>
   <data name="&gt;&gt;checkBoxRangesFromMonteCarlo.Name" xml:space="preserve">
     <value>checkBoxRangesFromMonteCarlo</value>
@@ -3795,11 +3797,11 @@ ZNCC (zero-mean normalized cross-correlation).</value>
     <value>Dictionary search</value>
   </data>
   <data name="radioButtonIndexingDictionary.ToolTip" xml:space="preserve">
-    <value>Search orientations by generating dictionary
-patterns from the dynamical master pattern over
-all orientations and comparing them all by robust
-ZNCC. Requires the master pattern and takes a few
-seconds, but is more reliable than Radon search.</value>
+    <value>Search orientations by generating dictionary patterns from the
+dynamical master pattern over all orientations and comparing
+them all by robust ZNCC. Requires a master pattern. Search
+time and results depend on the settings and the experimental
+image.</value>
   </data>
   <data name="&gt;&gt;radioButtonIndexingDictionary.Name" xml:space="preserve">
     <value>radioButtonIndexingDictionary</value>
@@ -3838,11 +3840,11 @@ seconds, but is more reliable than Radon search.</value>
     <value>Find orientation candidates</value>
   </data>
   <data name="buttonFindOrientation.ToolTip" xml:space="preserve">
-    <value>Search the orientations that best explain the
-loaded experimental pattern, using the engine
-selected above. Up to 10 candidates are listed
-in the table below; the top one is refined to
-+-0.25 deg when a master pattern is available.</value>
+    <value>Search the orientations that best explain the loaded
+experimental pattern, using the engine selected above. Up to
+10 candidates are listed in the table below; when a master
+pattern is available, the top one is refined by image
+correlation.</value>
   </data>
   <data name="&gt;&gt;buttonFindOrientation.Name" xml:space="preserve">
     <value>buttonFindOrientation</value>
@@ -3954,11 +3956,10 @@ to the detector centre X/Y/Z boxes.</value>
     <value>Match detector resolution</value>
   </data>
   <data name="checkBoxMatchDetectorResolution.ToolTip" xml:space="preserve">
-    <value>Copy at the detector's own pixel size, i.e. one
-image pixel = one detector pixel. Combined with the
-'Detector' range the output matches the detector
-pixel count exactly; the longer side is clamped to
-4096 px. Unchecked, the on-screen resolution is used.</value>
+    <value>Copy at the detector's own pixel size, i.e. one image pixel =
+one detector pixel. When unchecked, the on-screen resolution
+is used. Both settings keep the aspect ratio and limit the
+longer side to 4096 px.</value>
   </data>
   <data name="&gt;&gt;checkBoxMatchDetectorResolution.Name" xml:space="preserve">
     <value>checkBoxMatchDetectorResolution</value>
@@ -4765,10 +4766,11 @@ About 100 px for a 1344 × 1024 image. Range 5–2000 px.</value>
     <value>Match to image</value>
   </data>
   <data name="buttonMatchSimulation.ToolTip" xml:space="preserve">
-    <value>Set Min, Max and Contrast of the simulated pattern so that
-its 2 % and 98 % intensity levels are shown at the same grey
-as those of this image. Polarity, Color and both Flatten
-settings are left alone, so flatten both sides or neither.</value>
+    <value>Set Min, Max and Contrast of the simulated pattern so that its
+2nd and 98th intensity percentiles are shown at the same grey
+levels as the corresponding percentiles of this image.
+Polarity, Color and both Flatten settings are left alone, so
+flatten both sides or neither.</value>
   </data>
   <data name="&gt;&gt;buttonMatchSimulation.Name" xml:space="preserve">
     <value>buttonMatchSimulation</value>
@@ -5041,8 +5043,9 @@ Al-coated P43 screen; default 2 keV. Input range 0–10 keV.</value>
   </data>
   <data name="numericBoxEnergyFilter.ToolTip" xml:space="preserve">
     <value>Energy filter: electrons whose exit energy is at or below this
-value (keV) do not contribute to the pattern (an ideal high-pass
-energy filter in front of the detector). 0 = off (default).
+value (keV) do not contribute to the pattern (an ideal
+high-pass energy filter in front of the detector). Off at 0
+(default) or at a value not below the incident energy.
 Applied by re-binning the stored Monte Carlo electrons, so the
 Monte Carlo run and the master pattern are not recomputed.</value>
   </data>
@@ -5127,12 +5130,14 @@ electrons.</value>
     <value>Contrast falls with energy loss</value>
   </data>
   <data name="checkBoxCoherenceLoss.ToolTip" xml:space="preserve">
-    <value>Scale each energy slice's Kikuchi contrast by
-A(E) = exp(-(E0 - E) / E_c) and move the lost part into a
-flat pedestal, so the total intensity is unchanged.
-Without it every slice carries full contrast and the bands
-come out 13 % wider than monochromatic (Si 20 kV); at the
-default E_c they match the measured pattern.</value>
+    <value>Scale each energy slice's Kikuchi contrast by A(E) = exp(-(E0
+- E) / E_c) and move the lost part into a uniform background,
+so the total intensity is unchanged.
+When this is off, every slice carries full contrast; in Si
+tests at 20 kV the bands were then about 12-13 % wider than in
+the monochromatic calculation (the value depends on the
+synthesis settings). At the default E_c they nearly match the
+measured pattern.</value>
   </data>
   <data name="&gt;&gt;checkBoxCoherenceLoss.Name" xml:space="preserve">
     <value>checkBoxCoherenceLoss</value>

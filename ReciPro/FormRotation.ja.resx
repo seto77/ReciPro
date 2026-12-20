@@ -92,7 +92,7 @@
     <value>視線方向を等角投影に設定</value>
   </data>
   <data name="checkBoxLink.ToolTip" xml:space="preserve">
-    <value>チェックすると、ReciProの座標と実験座標がリンクされます</value>
+    <value>ReciPro 座標系と実験室座標系の方位を連動させます。</value>
   </data>
   <data name="buttonCopy.ToolTip" xml:space="preserve">
     <value>回転行列の値をExcel形式でクリップボードにコピー</value>
@@ -116,29 +116,29 @@
 （読み取り専用）。</value>
   </data>
   <data name="numericBoxExp1.ToolTip" xml:space="preserve">
-    <value>実験座標系の第1ゴニオメータ軸まわりの回転角（度、
-−180〜180）。選択した X/Y/Z 軸まわりに結晶を傾けます。</value>
+    <value>実験室座標系でのゴニオメーターの第1軸の回転角（度、−180〜180）。
+選択した X/Y/Z 軸まわりに結晶を傾けます。</value>
   </data>
   <data name="numericBoxExp2.ToolTip" xml:space="preserve">
-    <value>実験座標系の第2ゴニオメータ軸まわりの回転角（度、
-−180〜180）。選択した X/Y/Z 軸まわりに結晶を傾けます。</value>
+    <value>実験室座標系でのゴニオメーターの第2軸の回転角（度、−180〜180）。
+選択した X/Y/Z 軸まわりに結晶を傾けます。</value>
   </data>
   <data name="numericBoxExp3.ToolTip" xml:space="preserve">
-    <value>実験座標系の第3ゴニオメータ軸まわりの回転角（度、
--180〜180）。選択したX/Y/Z軸まわりに結晶を傾けます。</value>
+    <value>実験室座標系でのゴニオメーターの第3軸の回転角（度、-180〜180）。
+選択したX/Y/Z軸まわりに結晶を傾けます。</value>
   </data>
   <data name="checkBoxEnable2nd.ToolTip" xml:space="preserve">
     <value>実験座標系（ゴニオメータ）の第2回転軸を有効にしま
 す（選択した X/Y/Z 軸まわりの2段目の傾斜を追加）。</value>
   </data>
   <data name="checkBoxFix1st.ToolTip" xml:space="preserve">
-    <value>第1角を現在の値で固定</value>
+    <value>第1軸の回転角を現在の値に固定します。</value>
   </data>
   <data name="checkBoxFix2nd.ToolTip" xml:space="preserve">
-    <value>第2角を現在の値で固定</value>
+    <value>第2軸の回転角を現在の値に固定します。</value>
   </data>
   <data name="checkBoxFix3rd.ToolTip" xml:space="preserve">
-    <value>第3角を現在の値で固定</value>
+    <value>第3軸の回転角を現在の値に固定します。</value>
   </data>
   <data name="checkBoxEnable3rd.ToolTip" xml:space="preserve">
     <value>実験座標系（ゴニオメータ）の第3回転軸を有効にしま

@@ -297,25 +297,26 @@ U' (熱散漫散乱、TDS) の側で、両者は独立です。</value>
     <value>軽量 (N32・半径 40)</value>
   </data>
   <data name="checkBoxDressedTailLight.ToolTip" xml:space="preserve">
-    <value>着衣つきの裾の軽い設定です。明示の基準の本数 32、候補は 40 nm⁻¹ 以内
-(芯 31 nm⁻¹)。手早く確かめる用途向けで、時間は従来の N32 の約
-20〜25 倍、Si では約 10 倍正確です (誤差 約 3 %、従来 約 27 %)。
-散乱の強い結晶 (MnAl など) では最大 約 13 % が残るので、定量の
-当てはめには使わないでください。外すと、明示の本数を回折波の数の
-欄で指定できます。</value>
+    <value>弱い回折波の補正を短時間で試すための設定です。直接計算するビーム
+数の基準値は 32 本で、候補は 40 nm⁻¹ 以内です(芯 31 nm⁻¹)。手
+早く確かめる用途向けで、時間は従来の N32 の約20〜25 倍、Si では
+約 10 倍正確です (誤差 約 3 %、従来 約 27 %)。散乱の強い結晶
+(MnAl など) では最大 約 13 % が残るので、定量の当てはめには使わ
+ないでください。オフにすると、直接計算するビーム数の基準値を「回
+折波の数」欄で指定できます。</value>
   </data>
   <data name="checkBoxDressedTail.Text" xml:space="preserve">
-    <value>着衣つきの裾 (新方式)</value>
+    <value>弱い回折波の補正 (新方式)</value>
   </data>
   <data name="checkBoxDressedTail.ToolTip" xml:space="preserve">
-    <value>マスターパターンのビーム選択の新方式 (着衣つきの裾) です。
-強いビーム約 300 本と Ewald 球に近い反射を明示に解き、残りの
-弱いビーム約 2 万本を捨てずに静的な応答として着せます。Si では
-従来の選択より約 30 倍正確 (誤差 約 0.3 %、従来 約 10 %) で、
-時間は約 3〜4 倍です。非局所後方散乱源が必要です。このとき
-回折波の数は明示に解くビームの基準の本数です (既定 300。MnAl
-など散乱の強い結晶では増やすと正確になり、時間はほぼ本数に比例)。
-メモリに収まらない大きな単位胞は
+    <value>マスターパターンの計算で弱い回折波の影響を補正するビーム選択方式
+(Dressed tail)です。強いビーム約 300 本と Ewald 球に近い反射を直
+接計算し、残りの弱いビーム約 2 万本を捨てずに静的な応答として補
+正に取り入れます。Si では従来の選択より約 30 倍正確 (誤差 約 0.3
+%、従来 約 10 %) で、時間は約 3〜4 倍です。非局所後方散乱源が必
+要です。このとき「回折波の数」は、直接計算するビーム数の基準値で
+す (既定 300。MnAlなど散乱の強い結晶では増やすと正確になり、時間
+はほぼ本数に比例)。メモリに収まらない大きな単位胞は
 従来の方式に戻ります (理由はステータスバーに出ます)。</value>
   </data>
   <data name="numericBoxThicknessStart.HeaderText" xml:space="preserve">
@@ -555,18 +556,18 @@ Cold-Warm / Spectrum / Fire)を選択します。</value>
     <value>保存</value>
   </data>
   <data name="buttonSaveMasterPattern.ToolTip" xml:space="preserve">
-    <value>今のマスターパターン (と、あれば Monte-Carlo の電子) を
-ファイル (*.rpmp) に保存します。後で構築し直さずに
-読み込めます。</value>
+    <value>現在のマスターパターンと、モンテカルロ法で計算した後方散乱電子の
+データがあればそのデータもファイル (*.rpmp) に保存します。後で構
+築し直さずに読み込めます。</value>
   </data>
   <data name="buttonLoadMasterPattern.Text" xml:space="preserve">
     <value>読み込み</value>
   </data>
   <data name="buttonLoadMasterPattern.ToolTip" xml:space="preserve">
-    <value>同じ結晶・加速電圧で保存したマスターパターンのファイル
-(*.rpmp) を読み込みます。ファイルに Monte-Carlo の電子が
-あり、試料傾斜と打ち切りエネルギーが今と同じなら、
-Monte-Carlo を走らせません。</value>
+    <value>同じ結晶・加速電圧で保存したマスターパターンのファイル(*.rpmp)
+を読み込みます。ファイルに後方散乱電子の計算データが含まれ、試料
+傾斜と打ち切りエネルギーが現在の設定と一致する場合は、モンテカル
+ロシミュレーションを再実行しません。</value>
   </data>
   <data name="buttonFillMissingB.Text" xml:space="preserve">
     <value>B を補う</value>
@@ -699,19 +700,17 @@ EBSD カメラが記録する自然な画像です。実測画像の
     <value>辞書探索</value>
   </data>
   <data name="radioButtonIndexingDictionary.ToolTip" xml:space="preserve">
-    <value>動力学マスターパターンから全方位の辞書パターン
-を生成し、robust ZNCC で総当たり比較して方位を
-探索します。マスターパターンが必須で数秒かかり
-ますが、Radon 探索より確実です。</value>
+    <value>動力学マスターパターンから全方位の辞書パターンを生成し、robust
+ZNCC で総当たり比較して方位を探索します。マスターパターンが必要
+です。探索の時間と結果は、計算条件や実測画像によって異なります。</value>
   </data>
   <data name="buttonFindOrientation.Text" xml:space="preserve">
     <value>方位候補を探索</value>
   </data>
   <data name="buttonFindOrientation.ToolTip" xml:space="preserve">
-    <value>読み込んだ実測パターンを最もよく説明する方位を、
-上で選んだエンジンで探索します。候補は最大 10
-件が下の表に並び、マスターパターンが有る場合は
-トップ候補が ±0.25° まで精密化されます。</value>
+    <value>読み込んだ実測パターンを最もよく説明する方位を、上で選んだエンジ
+ンで探索します。最大 10 件の候補が下の表に並びます。マスターパタ
+ーンがある場合は、最上位の候補の方位を画像の相関で精密化します。</value>
   </data>
   <data name="dataGridViewEbsdCandidates.ToolTip" xml:space="preserve">
     <value>直前の探索で得られた方位候補 (良い順)。Score =
@@ -734,10 +733,9 @@ Radon バンド証拠の z 値、ZNCC =
     <value>検出器の解像度に合わせる</value>
   </data>
   <data name="checkBoxMatchDetectorResolution.ToolTip" xml:space="preserve">
-    <value>検出器のピクセルサイズでコピーします (画像 1 px =
-検出器 1 px)。範囲「検出器」と併用すると出力は
-検出器のピクセル数と厳密に一致します。長辺は 4096 px
-でクランプされます。未チェック時は画面の解像度です。</value>
+    <value>検出器のピクセルサイズでコピーします (画像 1 px = 検出器 1 px)。
+オフのときは画面の解像度を使います。どちらの場合も、長辺が 4096
+px を超えると、縦横比を保って縮小します。</value>
   </data>
   <data name="radioButtonCopyCurrent.Text" xml:space="preserve">
     <value>現在の表示</value>
@@ -1127,10 +1125,10 @@ Radon バンド証拠の z 値、ZNCC =
     <value>蛍光体応答で電子を重み付け</value>
   </data>
   <data name="checkBoxPhosphorWeight.ToolTip" xml:space="preserve">
-    <value>各電子を 1 本 1 票ではなく、蛍光板の発光量
-φ(E) = max(0, E − E_dead) で重み付けします。
-パターンの上下方向の勾配が緩みます (Si, 20 kV: 約 2.5 → 1.7)。
-電子を直接計数する検出器では OFF に。</value>
+    <value>各電子の寄与を一定とせず、蛍光板の発光量
+φ(E) = max(0, E − E_dead) で重み付けします。パターンの上下方向
+の勾配が緩みます (Si, 20 kV: 約 2.5 → 1.7)。電子を直接計数する
+検出器では OFF に。</value>
   </data>
   <data name="numericBoxPhosphorDeadEnergy.ToolTip" xml:space="preserve">
     <value>蛍光体の不感層 (しきい) エネルギー (keV)。発光量 ∝ E − E_dead、
@@ -1142,25 +1140,29 @@ Radon バンド証拠の z 値、ZNCC =
   </data>
   <data name="numericBoxEnergyFilter.ToolTip" xml:space="preserve">
     <value>エネルギーフィルター: 射出エネルギーがこの値 (keV) 以下の電子は
-パターンに寄与させない (検出器の前に理想的な高域通過の
-エネルギーフィルターを置いたのと同じ)。0 = 無し (既定)。
-保存済みのモンテカルロ電子の再ビニングで効くので、
-モンテカルロ計算とマスターパターンは作り直さない。</value>
+パターンに寄与させません (検出器の前に理想的な高域通過のエネルギ
+ーフィルターを置いたのと同じ)。0 (既定) または入射エネルギー以上
+の値では無効です。
+保存済みのモンテカルロ計算の結果を再集計して反映するため、モンテ
+カルロ計算とマスターパターンは作り直しません。</value>
   </data>
   <data name="checkBoxEnergyHistogram.Text" xml:space="preserve">
     <value>エネルギー分布を MC のヒストグラムで</value>
   </data>
   <data name="checkBoxEnergyHistogram.ToolTip" xml:space="preserve">
-    <value>方向のビンごとの射出エネルギー分布を、非対称ガウスの当てはめ
-ではなくモンテカルロ電子の生のヒストグラム (φ 重み、隣り合う
-2 枚のエネルギーのスライスへ線形に配分) で作ります。ガウスは
-E₀ 付近の山を 2〜3 分の 1 に過小評価し、帯を広く見せます。
-ON では損失依存のコントラスト A(E) も、スライスのエネルギーでは
-なく電子ごとにその射出エネルギーで掛けてから配分します。
-既定は OFF: 既定の E_c (0.8 keV) はガウスで合わせた値なので、
-ON では E_c の再較正が必要です。Si004, 20 kV の固定 18 本の
-帯の幅の中央値では約 0.9 keV が暫定の目安ですが、評価の指標に
-よって異なります。保存済みのモンテカルロ電子の再ビニングで効きます。</value>
+    <value>方向のビンごとの射出エネルギー分布を、非対称ガウス関数のフィッテ
+ィングではなく、モンテカルロ計算で得られた電子のエネルギーヒスト
+グラム (φ で重み付けし、隣り合う 2 枚のエネルギースライスへ線形
+に配分) から作ります。ガウス関数では、入射エネルギー E₀ 付近のピ
+ークの高さを 1/2〜1/3 に過小評価し、菊池バンドが実際より広く見え
+ることがあります。
+オンにすると、損失に依存するコントラスト A(E) も、スライスのエネ
+ルギーではなく、電子ごとの射出エネルギーで計算してから配分します。
+既定はオフです。既定の E_c (0.8 keV) はガウス関数で合わせた値な
+ので、オンにするときは E_c の再校正が必要です。Si004, 20 kV の固
+定 18 本のバンド幅の中央値では約 0.9 keV が暫定の目安ですが、評
+価の指標によって異なります。
+保存済みのモンテカルロ計算の結果を再集計して反映します。</value>
   </data>
   <data name="checkBoxFlattenBackground.Text" xml:space="preserve">
     <value>背景を平坦化</value>
@@ -1263,20 +1265,21 @@ CSV 出力は生値のままです。</value>
     <value>画像に合わせる</value>
   </data>
   <data name="buttonMatchSimulation.ToolTip" xml:space="preserve">
-    <value>シミュレーションパターンの最小・最大・コントラストを、
-その 2 % と 98 % の強度がこの画像の同じ位置と同じ濃淡で
-表示されるように設定します。ネガ/ポジ・色・両側の平坦化
-設定は変えないので、平坦化は両方 ON か両方 OFF にします。</value>
+    <value>シミュレーションパターンの最小・最大・コントラストを、両画像の強
+度分布の 2 パーセンタイルと 98 パーセンタイルがそれぞれ同じ濃淡
+で表示されるように設定します。ネガ/ポジ・色・両側の平坦化設定は
+変えないので、平坦化は両方 ON か両方 OFF にします。</value>
   </data>
   <data name="checkBoxCoherenceLoss.Text" xml:space="preserve">
     <value>エネルギー損失でコントラストを減衰</value>
   </data>
   <data name="checkBoxCoherenceLoss.ToolTip" xml:space="preserve">
-    <value>各エネルギースライスの菊池コントラストを
-A(E) = exp(-(E0 - E) / E_c) 倍し、失った分を平坦な台座へ回します
-(総量は保存)。切ると全スライスが満額のコントラストを持ち、
-バンドが単色より 13 % 広くなります (Si 20 kV)。
-既定の E_c では実測とほぼ一致します。</value>
+    <value>各エネルギースライスの菊池コントラストを A(E) = exp(-(E0 - E) /
+E_c) 倍し、減衰した分を一様な背景強度に加えます (総量は保存)。
+オフにすると、すべてのエネルギーでコントラストが減衰しなくなりま
+す。Si、20 kV の検証例では、バンドが単色の場合より約 12〜13 % 広
+くなりました (値は合成の条件によって変わります)。既定の E_c では
+実測とほぼ一致します。</value>
   </data>
   <!-- (260928Ch) E_c の説明をマニュアルと統一。旧値:
 コントラスト減衰 A(E) = exp(-(E0 - E) / E_c) の特性損失 (keV)。
@@ -1309,10 +1312,10 @@ E_c を編集した後は、分布を切り替えても入力値を保持しま�
     <value>+ 幾何</value>
   </data>
   <data name="checkBoxZoneAxisRefineGeometry.ToolTip" xml:space="preserve">
-    <value>方位と一緒に検出器中心 (X, Y, Z、mm) も最適化します。
-晶帯軸の予測位置と拾った位置のピクセル残差を最小にします。
-割り当てが 4 点以上必要です。候補を選ぶと、方位だけでなく
-最適化後の幾何も適用されます。</value>
+    <value>方位と一緒に検出器中心 (X, Y, Z、mm) も最適化します。晶帯軸の予
+測位置と、実測画像上で指定した位置のピクセル残差を最小にします。
+割り当てが 4 点以上必要です。候補を選ぶと、方位だけでなく最適化
+した検出器中心の座標も適用されます。</value>
   </data>
   <data name="buttonFindZoneAxis.Text" xml:space="preserve">
     <value>検索</value>
@@ -1336,12 +1339,13 @@ E_c を編集した後は、分布を切り替えても入力値を保持しま�
   </data>
   <data name="checkBoxRangesFromMonteCarlo.ToolTip" xml:space="preserve">
     <value>オン (既定): 「分布を計算」と「マスターパターンを構築」のたびに、
-下のエネルギー・深さの範囲を MC の結果から決めます
-(エネルギー: E0 から損失の約 95 % 点まで。深さ: 出射方向の経路長の
-99.9 % 点まで、浅い側が細かい 40 点)。範囲の欄は読み取り専用です。
-オフ: 欄は入力した値のまま残り、構築はその範囲で行います。
-下限が上限以上、エネルギーが E0 を超える、MC の分布と重ならない
-範囲のときは、構築せずにメッセージで知らせます。</value>
+下のエネルギー・深さの範囲を MC の結果から決めます (エネルギー:
+E0 から、エネルギー損失の約 95 パーセンタイルを引いた値まで。深
+さ: 出射方向の経路長の 99.9 パーセンタイルまで、浅い側が細かい
+40 点)。範囲の欄は読み取り専用です。
+オフ: 欄は入力した値のまま残り、構築はその範囲で行います。下限が
+上限以上、エネルギーが E0 を超える、MC から自動設定した範囲と重
+ならない場合は、構築せずにメッセージで知らせます。</value>
   </data>
   <data name="waveLengthControl.Font" type="System.Drawing.Font, System.Drawing">
     <value>Yu Gothic UI, 9.75pt</value>

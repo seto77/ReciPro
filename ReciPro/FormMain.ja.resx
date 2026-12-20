@@ -117,10 +117,11 @@
   </data>
   <data name="listBox.ToolTip" xml:space="preserve">
     <value>結晶リストを表示します。
-新規追加するには、下の″Crystal Information″パネルで結晶を新規設定し″リストへ追加″します。
-変更するには対象結晶を選択し、″Crystal Information″パネルで変更後、″選択結晶と入れ替え″します。
-削除するには対象結晶を選択し、″削除″します。
-リストに載っているすべての結晶を削除するには″すべての結晶を削除″します。</value>
+新規追加するには、下の「結晶情報」で結晶データを入力し、「リスト
+へ追加」を押します。変更するには対象結晶を選択し、″Crystal
+Information″パネルで変更後、″選択結晶と入れ替え″します。削除
+するには対象結晶を選択し、″削除″します。リストに載っているすべ
+ての結晶を削除するには″すべての結晶を削除″します。</value>
   </data>
   <data name="buttonClearAllCrystals.Text" xml:space="preserve">
     <value>すべての結晶を削除</value>
@@ -168,16 +169,17 @@
     <value>軸/面投影</value>
   </data>
   <data name="indexControlPlane.ToolTip" xml:space="preserve">
-    <value>視線方向に向ける結晶面の指数 (h k l) を入力しま
-す。［Plane］を押すと、この面の法線が
-画面手前（視線方向）を向くよう結晶が回転します。</value>
+    <value>視線方向に向ける結晶面の指数 (h k l) を入力します。［面指数］を
+押すと、この面の法線が画面手前（視線方向）を向くよう結晶が回転し
+ます。</value>
   </data>
   <data name="buttonSetPlane.Text" xml:space="preserve">
     <value>面指数</value>
   </data>
   <data name="buttonSetPlane.ToolTip" xml:space="preserve">
-    <value>指定した面指数 (hkl) の面を画面手前方向にセットします。
-方向指数も指定されているときは、その方向が画面上向きに表示されます。</value>
+    <value>指定した結晶面 (hkl)の法線が画面の手前を向くように結晶を回転しま
+す。指定した晶帯軸が指定した面内にある場合は、その晶帯軸が画面の
+上を向きます。</value>
   </data>
   <data name="checkBoxFixePlane.Text" xml:space="preserve">
     <value>固定</value>
@@ -186,16 +188,17 @@
     <value>チェックすると、指定した面が空間内で固定されます。</value>
   </data>
   <data name="indexControlAxis.ToolTip" xml:space="preserve">
-    <value>視線方向に向ける晶帯軸の指数 [u v w] を入力しま
-す。［Axis］を押すと、この方向が画面手前（視線
-方向）を向くよう結晶が回転します。</value>
+    <value>視線方向に向ける晶帯軸の指数 [u v w] を入力します。［方向指数］
+を押すと、この方向が画面手前（視線方向）を向くよう結晶が回転しま
+す。</value>
   </data>
   <data name="buttonSetAxis.Text" xml:space="preserve">
     <value>方向指数</value>
   </data>
   <data name="buttonSetAxis.ToolTip" xml:space="preserve">
-    <value>指定した方向指数 [uvw] の軸を画面手前方向にセットします。
-面指数も指定されているときは、その面の法線が画面上向きに表示されます。</value>
+    <value>指定した方向指数 [uvw] の軸を画面手前方向にセットします。指定し
+た晶帯軸が指定した面内にある場合は、その面の法線が画面の上を向き
+ます。</value>
   </data>
   <data name="checkBoxFixAxis.Text" xml:space="preserve">
     <value>固定</value>
@@ -459,14 +462,19 @@ v2</value>
     <value>イオン散乱因子を使用</value>
   </data>
   <data name="toolStripMenuItemTensorAbsorption.ToolTipText" xml:space="preserve">
-    <value>異方性の原子変位パラメータを持つ原子の、熱散漫散乱による吸収を、SAED・HRTEM・歳差 (PED)・CBED・STEM (プローブの伝播) の計算で、
-変位テンソルをそのまま使って求める (既定)。OFF = 従来の吸収の方法 (反射ごとに、その方向の B を使う。
-吸収の行列に、物理的でない負の固有値が現れることがある)。EBSD の計算と、変位パラメータが
-すべて等方性の結晶は変わらない。切り替えた後、HRTEM・CBED・STEM とポテンシャルの像は計算し直す。</value>
+    <value>異方性の原子変位パラメータを持つ原子の、熱散漫散乱による吸収を、
+SAED・HRTEM・歳差 (PED)・CBED・STEM (プローブの伝播) の計算で、
+変位テンソルをそのまま使って求めます (既定)。オフにすると、各反
+射の散乱ベクトルの方向に対応する B を使う従来の方法で計算します。
+この方法では、吸収行列に物理的に不適切な負の固有値が現れることが
+あります。EBSD の計算と、変位パラメータがすべて等方性の結晶には
+影響しません。切り替えた後、HRTEM・CBED・STEM とポテンシャルの像
+は計算し直してください。</value>
   </data>
   <data name="toolStripMenuItemIonicScattering.ToolTipText" xml:space="preserve">
-    <value>動力学計算で中性原子の代わりにイオン (完全 Peng) の
-電子散乱因子を使う。OFF = 中性原子 IAM、Kirkland の因子 (既定)。</value>
+    <value>動力学計算で中性原子の代わりにイオンの電子散乱因子 (Peng)を使い
+ます。オフの場合は、中性原子の独立原子モデル (Kirkland、既定)を
+使います。</value>
   </data>
   <data name="toolStripMenuItemDarkMode.Text" xml:space="preserve">
     <value>ダークモード</value>

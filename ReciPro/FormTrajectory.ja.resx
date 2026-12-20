@@ -113,7 +113,7 @@
     <value>Yu Gothic UI, 9pt</value>
   </data>
   <data name="waveLengthControl.ToolTip" xml:space="preserve">
-    <value>入射電子のエネルギー（加速電圧, keV）。
+    <value>入射電子の運動エネルギー（keV）を設定します。
 飛程・散乱断面積・平均自由行程・阻止能の
 計算に用いる入射エネルギーです。高いほど
 試料への侵入が深くなります。</value>
@@ -122,8 +122,8 @@
     <value>電子の軌跡を計算</value>
   </data>
   <data name="buttonSimulate.ToolTip" xml:space="preserve">
-    <value>モンテカルロ計算を実行します。指定本数の
-入射電子を試料中で追跡し、統計値・
+    <value>モンテカルロ計算を実行します。指定した数の入射電子を試料中で追跡
+し、統計値・
 分布グラフ・3D 軌跡表示を更新します。</value>
   </data>
   <data name="numericBoxSampleTilt.HeaderText" xml:space="preserve">
@@ -147,7 +147,7 @@
     <value>3D 表示の視点を Z 軸方向（=入射ビーム方向）に設定します。</value>
   </data>
   <data name="numericBoxCalcNum.ToolTip" xml:space="preserve">
-    <value>計算する電子飛程の総本数 (100〜1,000,000)。多い
+    <value>モンテカルロ計算で追跡する入射電子の総数 (100〜1,000,000)。多い
 ほど統計は滑らかになりますが計算時間が増えます。</value>
   </data>
   <assembly alias="System.Windows.Forms" name="System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089" />
@@ -155,9 +155,8 @@
     <value>描画する飛程の数</value>
   </data>
   <data name="numericBoxDrawNum.ToolTip" xml:space="preserve">
-    <value>3D 表示に描画する飛程の本数の上限 (1〜100,
-000)。計算本数ではなく表示のみに影響し、
-少なくすると 3D 表示が軽くなります。</value>
+    <value>3D ビューに表示する電子の軌跡の本数の上限 (1〜100,000)。計算本数
+ではなく表示のみに影響し、少なくすると 3D 表示が軽くなります。</value>
   </data>
   <data name="checkBoxDrawAxes.Text" xml:space="preserve">
     <value>軸を描画</value>
@@ -184,8 +183,8 @@
     <value>試料内で吸収された電子の飛程を描画</value>
   </data>
   <data name="checkBoxDrawAbsorved.ToolTip" xml:space="preserve">
-    <value>3D 表示で、後方散乱しなかった（試料内に
-吸収された）電子の飛程も描画します。
+    <value>試料から脱出する前にエネルギーがしきい値以下になった電子の軌跡も
+表示します。
 オフでは後方散乱電子のみ表示します。</value>
   </data>
   <data name="radioButtonStandardDeviation.Text" xml:space="preserve">
@@ -206,24 +205,24 @@
     <value>頻度</value>
   </data>
   <data name="radioButtonFrequency.ToolTip" xml:space="preserve">
-    <value>ステレオ投影図を頻度（各方向へ脱出し
-た後方散乱電子の数）で着色します。</value>
+    <value>ステレオ投影図を頻度（各方向へ脱出した後方散乱電子の数を、投影図
+上の各区画の面積で規格化した値）で着色します。</value>
   </data>
   <data name="checkBoxDrawAxesInStereonet.Text" xml:space="preserve">
     <value>軸方向を
 描画</value>
   </data>
   <data name="checkBoxDrawAxesInStereonet.ToolTip" xml:space="preserve">
-    <value>後方散乱電子の脱出方向のステレオ投影図（極点図）上
-に、±X/±Y/±Z 軸の位置マーカーを重ねて表示します。</value>
+    <value>後方散乱電子の脱出方向のステレオ投影図（極点図）上に、+X、±Y、
+±Z 方向の位置マーカーを重ねて表示します。</value>
   </data>
   <data name="labelBSEenergy.ToolTip" xml:space="preserve">
     <value>試料表面から脱出する後方散乱電子
 (BSE) の平均エネルギー (keV)。</value>
   </data>
   <data name="labelStoppingPower.ToolTip" xml:space="preserve">
-    <value>阻止能 dE/ds: 入射エネルギーにおいて電子が
-非弾性衝突で単位距離あたりに失うエネルギー (eV/nm)。</value>
+    <value>阻止能 dE/ds: 入射エネルギーでの単位経路長あたりの運動エネルギー
+の変化率です。エネルギーの減少を負の値で示します (eV/nm)。</value>
   </data>
   <data name="labelCrossSection.ToolTip" xml:space="preserve">
     <value>散乱断面積 σ_E: 入射エネルギーにおける弾性散乱の
@@ -256,8 +255,8 @@
     <value>阻止能 (dE/ds)</value>
   </data>
   <data name="label5.ToolTip" xml:space="preserve">
-    <value>阻止能 dE/ds: 入射エネルギーにおいて電子が
-非弾性衝突で単位距離あたりに失うエネルギー (eV/nm)。</value>
+    <value>阻止能 dE/ds: 入射エネルギーでの単位経路長あたりの運動エネルギー
+の変化率です。エネルギーの減少を負の値で示します (eV/nm)。</value>
   </data>
   <data name="label4.Text" xml:space="preserve">
     <value>弾性平均自由行程 (λ)</value>
@@ -312,8 +311,8 @@
     <value />
   </data>
   <data name="toolStripStatusLabel1.ToolTipText" xml:space="preserve">
-    <value>ステータスバー: 直前の計算で要した飛程計算・グラフ
-描画・3D 描画それぞれの経過時間を表示します。</value>
+    <value>ステータスバー: 直前の計算で要した電子の軌跡の計算・グラフ描画・
+3D 描画それぞれの経過時間を表示します。</value>
   </data>
   <data name="groupBoxSurfaceDistance.Text" xml:space="preserve">
     <value>後方散乱電子の飛程における表面平行な方向の最大距離</value>

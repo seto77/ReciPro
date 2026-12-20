@@ -698,7 +698,9 @@ list (use the Clear button to remove all spots).</value>
     <value>Global fit</value>
   </data>
   <data name="buttonGlobalFit.ToolTip" xml:space="preserve">
-    <value>Perform global fitting of all spot positions (experimental)</value>
+    <value>Fit the background of the whole image and recalculate the
+integrated spot intensities (experimental). A direct spot must
+be assigned.</value>
   </data>
   <data name="&gt;&gt;buttonGlobalFit.Name" xml:space="preserve">
     <value>buttonGlobalFit</value>
@@ -1242,9 +1244,8 @@ and the fitting range in the box on the right.</value>
     <value>6</value>
   </data>
   <data name="numericBoxNearestNeighbor.ToolTip" xml:space="preserve">
-    <value>Minimum separation (px) allowed between
-detected spots; peaks closer than this are
-merged so a single spot is not counted twice.</value>
+    <value>Minimum separation (px) between detected spots; candidates
+closer than this are rejected to avoid duplicate detections.</value>
   </data>
   <data name="&gt;&gt;numericBoxNearestNeighbor.Name" xml:space="preserve">
     <value>numericBoxNearestNeighbor</value>
@@ -2096,10 +2097,9 @@ selected grain (electron diffraction only).</value>
     <value>11</value>
   </data>
   <data name="numericBoxDiffractedWaves.ToolTip" xml:space="preserve">
-    <value>Maximum number of diffracted beams (Bloch
-waves) included in the dynamical
-thickness/direction refinement; more waves give
-higher accuracy but slower computation (1-2048).</value>
+    <value>Requested number of diffracted beams included in the dynamical
+thickness/direction refinement; more beams give higher
+accuracy but slower computation (1-2048).</value>
   </data>
   <data name="&gt;&gt;numericBoxDiffractedWaves.Name" xml:space="preserve">
     <value>numericBoxDiffractedWaves</value>
@@ -2147,9 +2147,9 @@ higher accuracy but slower computation (1-2048).</value>
     <value>12</value>
   </data>
   <data name="numericBoxSemiangle.ToolTip" xml:space="preserve">
-    <value>Angular half-range (the semi-convergence angle,
-in mrad) over which incident-beam directions are
-searched during thickness/orientation refinement.</value>
+    <value>Nominal angular radius (mrad) over which incident-beam
+directions are searched during thickness/orientation
+refinement.</value>
   </data>
   <data name="&gt;&gt;numericBoxSemiangle.Name" xml:space="preserve">
     <value>numericBoxSemiangle</value>

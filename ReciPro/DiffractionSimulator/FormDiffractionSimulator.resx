@@ -450,9 +450,10 @@ definition as the radial azimuth scale lines)</value>
     <value>Excit. err.</value>
   </data>
   <data name="toolStripButtonExcitationError.ToolTipText" xml:space="preserve">
-    <value>When checked, the excitation error s_g is displayed
-for each spot, showing how far the reciprocal-lattice
-point is from the exact Bragg/Ewald-sphere condition.</value>
+    <value>When checked, each spot shows how far its reciprocal-lattice
+point is from the Ewald sphere: the excitation error s_g in
+dynamical mode, or the signed radial deviation in the other
+parallel-beam modes.</value>
   </data>
   <data name="toolStripButtonFg.Image" type="System.Drawing.Bitmap, System.Drawing" mimetype="application/x-microsoft.net.object.bytearray.base64">
     <value>
@@ -479,11 +480,12 @@ point is from the exact Bragg/Ewald-sphere condition.</value>
     <value>Intens.</value>
   </data>
   <data name="toolStripButtonFg.ToolTipText" xml:space="preserve">
-    <value>When checked, the intensity of each spot is displayed
-as % of the strongest reflection: |Fg|² (kinematical;
-the excitation error is not included), or |Φg|² followed
-by the complex amplitude Φg = Re + Im i (dynamical theory).
-Nothing is shown with 'Only excitation error'.</value>
+    <value>When checked, the intensity of each spot is displayed as % of
+the strongest reflection: |Fg|² (kinematical; the excitation
+error is not included), or |Φg|² followed by the real and
+imaginary parts of Φg (dynamical theory). In PED, Φg is the
+square root of the averaged intensity and carries no phase
+information. Nothing is shown with 'Only excitation error'.</value>
   </data>
   <data name="toolStrip1.Location" type="System.Drawing.Point, System.Drawing">
     <value>287, 0</value>
@@ -2011,8 +2013,8 @@ structure factor) used to draw Kikuchi lines.</value>
     <value>1/d cutoff</value>
   </data>
   <data name="radioButtonKikuchiThresholdOfLength.ToolTip" xml:space="preserve">
-    <value>Select reflections for Kikuchi
-lines by a 1/d (d-spacing) cutoff.</value>
+    <value>Select reflections for Kikuchi lines by a cutoff on 1/d
+(reciprocal of the d-spacing).</value>
   </data>
   <data name="&gt;&gt;radioButtonKikuchiThresholdOfLength.Name" xml:space="preserve">
     <value>radioButtonKikuchiThresholdOfLength</value>
@@ -6388,7 +6390,7 @@ from the sample to the detector (monitor).</value>
     <value>220, 22</value>
   </data>
   <data name="xrayCuKαToolStripMenuItem.Text" xml:space="preserve">
-    <value>X-ray 8.041 keV (CuKα₁)</value>
+    <value>X-ray 8.048 keV (CuKα₁)</value>
   </data>
   <data name="presetToolStripMenuItem.Size" type="System.Drawing.Size, System.Drawing">
     <value>62, 21</value>
@@ -7277,7 +7279,8 @@ Individual reflection intensities can rise or fall with the number.</value>
     <value>0</value>
   </data>
   <data name="trackBarSpotOpacity.ToolTip" xml:space="preserve">
-    <value>Set opacity of the diffraction spots</value>
+    <value>Set spot opacity. For Gaussian spots this applies only to the
+Gray color scale.</value>
   </data>
   <data name="&gt;&gt;trackBarSpotOpacity.Name" xml:space="preserve">
     <value>trackBarSpotOpacity</value>

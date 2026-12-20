@@ -128,9 +128,9 @@
     <value>Yu Gothic UI, 7pt</value>
   </data>
   <data name="dataGridViewSpots.ToolTip" xml:space="preserve">
-    <value>観測スポットの一覧表です。'Direct'で直接スポット
-を指定、行の'Fit'でピークをフィット、行選択で
-パターン上の該当スポットを強調します</value>
+    <value>観測スポットの一覧表です。'Direct' でダイレクトビームの位置に対
+応するスポットを指定、行の'Fit'でピークをフィット、行選択でパタ
+ーン上の該当スポットを強調します</value>
   </data>
   <data name="checkBoxDetailsOfSpot.Font" type="System.Drawing.Font, System.Drawing">
     <value>Yu Gothic UI, 9.75pt</value>
@@ -154,7 +154,8 @@
     <value>Yu Gothic UI, 7pt</value>
   </data>
   <data name="buttonGlobalFit.ToolTip" xml:space="preserve">
-    <value>全スポット位置のグローバルフィッティング（実験的）</value>
+    <value>画像全体のバックグラウンドをフィッティングし、各スポットの積分強
+度を再計算します (実験的)。ダイレクトスポットの指定が必要です。</value>
   </data>
   <data name="buttonDonut.Font" type="System.Drawing.Font, System.Drawing">
     <value>Yu Gothic UI, 7pt</value>
@@ -255,8 +256,8 @@
     <value>スポット間最低距離</value>
   </data>
   <data name="numericBoxNearestNeighbor.ToolTip" xml:space="preserve">
-    <value>検出スポット間に許す最小間隔 (px)。これより近接した
-ピークは統合され、同一スポットの二重検出を防ぎます。</value>
+    <value>別々のスポットとして検出するための最小間隔 (px) です。これより近
+い候補を除外して、二重検出を防ぎます。</value>
   </data>
   <data name="numericBoxFittingRange.HeaderText" xml:space="preserve">
     <value>フィッティング半径</value>
@@ -350,16 +351,15 @@ nm⁻¹）は右のラジオボタンに従います。d 値計算と
     <value>回折波の数</value>
   </data>
   <data name="numericBoxDiffractedWaves.ToolTip" xml:space="preserve">
-    <value>動力学的な厚さ・方向精密化に含める
-回折波（ブロッホ波）の最大本数。多いほど
-高精度ですが計算は遅くなります（1〜2048）。</value>
+    <value>厚さ・方位の精密化で、動力学計算に含める回折波の本数の目安です。
+多いほど高精度ですが、計算は遅くなります (1〜2048)。</value>
   </data>
   <data name="numericBoxSemiangle.HeaderText" xml:space="preserve">
     <value>角度の検索範囲</value>
   </data>
   <data name="numericBoxSemiangle.ToolTip" xml:space="preserve">
-    <value>厚さ・方位の精密化で入射ビーム方向を
-探索する角度半径（収束半角、mrad）。</value>
+    <value>厚さ・方位の精密化で、入射ビームの方向を探索する角度半径の目安
+(mrad) です。</value>
   </data>
   <data name="buttonStop.ToolTip" xml:space="preserve">
     <value>現在の計算を中止</value>

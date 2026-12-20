@@ -187,24 +187,20 @@
 読み込み済みの全結晶について探索します。</value>
   </data>
   <data name="checkBoxEquivalentPhoto1L1Photo2L1.ToolTip" xml:space="preserve">
-    <value>Photo 1 と Photo 2 の L1 反射を同一スポット
-(傾斜軸を共有する共通反射)とみなし、Photo
-2 の L1 長を Photo 1 の値に固定します。</value>
+    <value>写真2 の L1 の長さを写真1 の値に固定します。反射指数が同じである
+ことは探索の条件に含めません。</value>
   </data>
   <data name="checkBoxEquivalentPhoto1L2Photo2L2.ToolTip" xml:space="preserve">
-    <value>Photo 1 と Photo 2 の L2 反射を同一スポット
-(傾斜軸を共有する共通反射)とみなし、Photo
-2 の L2 長を Photo 1 の値に固定します。</value>
+    <value>写真2 の L2 の長さを写真1 の値に固定します。反射指数が同じである
+ことは探索の条件に含めません。</value>
   </data>
   <data name="checkBoxEquivalentPhoto2L1Photo3L1.ToolTip" xml:space="preserve">
-    <value>Photo 2 と Photo 3 の L1 反射を同一スポット
-(傾斜軸を共有する共通反射)とみなし、Photo
-3 の L1 長を Photo 2 の値に固定します。</value>
+    <value>写真3 の L1 の長さを写真2 の値に固定します。反射指数が同じである
+ことは探索の条件に含めません。</value>
   </data>
   <data name="checkBoxEquivalentPhoto2L2Photo3L2.ToolTip" xml:space="preserve">
-    <value>Photo 2 と Photo 3 の L2 反射を同一スポット
-(傾斜軸を共有する共通反射)とみなし、Photo
-3 の L2 長を Photo 2 の値に固定します。</value>
+    <value>写真3 の L2 の長さを写真2 の値に固定します。反射指数が同じである
+ことは探索の条件に含めません。</value>
   </data>
   <data name="checkBoxPhoto2.ToolTip" xml:space="preserve">
     <value>2枚目の回折パターン(Photo 2)を有効化しま

@@ -195,35 +195,35 @@
     <value>距離</value>
   </data>
   <data name="toolStripButtonDistance.ToolTipText" xml:space="preserve">
-    <value>チェックすると、各スポットから
-直接スポットまでの距離(mm)が表示されます</value>
+    <value>チェックすると、各スポットからダイレクトビームの位置までの距離
+(mm)が表示されます</value>
   </data>
   <data name="toolStripButton2Theta.ToolTipText" xml:space="preserve">
     <value>チェックすると、各スポットの散乱角2θ(°)が表示されます
 (2θスケールの同心円と同じ定義です)</value>
   </data>
   <data name="toolStripButtonAzimuth.ToolTipText" xml:space="preserve">
-    <value>チェックすると、各スポットの方位角χ(°)が表示されます。
-χは画面の上方向(12時方向)を0°として時計回りが正、範囲は
--180°〜+180°です (方位角スケールの放射線と同じ定義です)</value>
+    <value>チェックすると、各スポットの方位角χ(°)が表示されます。χは画面
+の上方向(12時方向)を0°として時計回りが正、範囲は-180°〜+180°
+です (方位角の放射状の目盛り線と同じ定義です)</value>
   </data>
   <data name="toolStripButtonExcitationError.Text" xml:space="preserve">
     <value>励起誤差</value>
   </data>
   <data name="toolStripButtonExcitationError.ToolTipText" xml:space="preserve">
-    <value>チェックすると、各スポットの励起誤差 s_g を
-表示します。逆格子点が厳密な Bragg 条件/Ewald
-球からどれだけ外れているかを表します。</value>
+    <value>チェックすると、各スポットの逆格子点がエワルド球からどれだけ外れ
+ているかを表示します。動力学計算では励起誤差 s_g、平行ビームのほ
+かの計算では球の半径方向の符号付きのずれです。</value>
   </data>
   <data name="toolStripButtonFg.Text" xml:space="preserve">
     <value>強度</value>
   </data>
   <data name="toolStripButtonFg.ToolTipText" xml:space="preserve">
-    <value>チェックすると、各スポットの強度を、最も強い反射を
-100 % とした割合で表示します。運動学では |Fg|² (励起
-誤差は含みません)、動力学では |Φg|² と回折波の複素振幅
-Φg (実部 + 虚部 i) です。「励起誤差のみ考慮」では
-表示しません。</value>
+    <value>チェックすると、各スポットの強度を、最も強い反射を 100 % とした
+割合で表示します。運動学では |Fg|² (励起誤差は含みません)、動力
+学では |Φg|² と、Φg の実部・虚部です。PED の Φg は方位平均し
+た強度の平方根で、位相の情報はありません。「励起誤差のみ考慮」で
+は表示しません。</value>
   </data>
   <assembly alias="mscorlib" name="mscorlib, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089" />
   <data name="tabControl.ToolTip" xml:space="preserve">
@@ -267,7 +267,7 @@
     <value>直接スポット位置</value>
   </data>
   <data name="colorControlOrigin.ToolTip" xml:space="preserve">
-    <value>直接スポットの色を設定</value>
+    <value>ダイレクトビームの位置を示すマーカーの色を設定します</value>
   </data>
   <data name="colorControlFoot.ToolTip" xml:space="preserve">
     <value>試料からの垂線の足の色を設定します。</value>
@@ -304,24 +304,22 @@
     <value>モード</value>
   </data>
   <data name="labelKikuchiMode.ToolTip" xml:space="preserve">
-    <value>菊池線の表示モードを選びます。右側の設定群がモードに
-応じて切り替わります。
-幾何学的: 選択された線をすべて同じ色で描画。
-運動学的: 各反射の運動学的相対強度に応じて
-線の濃さを変化させます。
-動力学的: 二波近似の動力学計算による
-excess/deficient バンド形状を背景スレッドで
-計算して描画します。計算中は幾何線で代替表示します。</value>
+    <value>菊池線の表示モードを選びます。右側の設定項目は、モードに応じて切
+り替わります。
+幾何学的: 選択された線をすべて同じ色で描画します。
+運動学的: 各反射の運動学的相対強度に応じて線の濃さを変えます。
+動力学的: 二波近似の動力学計算による excess/deficient バンド形状
+を、バックグラウンドで計算して描画します。計算中は幾何学的な菊池
+線を表示します。</value>
   </data>
   <data name="comboBoxKikuchiMode.ToolTip" xml:space="preserve">
-    <value>菊池線の表示モードを選びます。右側の設定群がモードに
-応じて切り替わります。
-幾何学的: 選択された線をすべて同じ色で描画。
-運動学的: 各反射の運動学的相対強度に応じて
-線の濃さを変化させます。
-動力学的: 二波近似の動力学計算による
-excess/deficient バンド形状を背景スレッドで
-計算して描画します。計算中は幾何線で代替表示します。</value>
+    <value>菊池線の表示モードを選びます。右側の設定項目は、モードに応じて切
+り替わります。
+幾何学的: 選択された線をすべて同じ色で描画します。
+運動学的: 各反射の運動学的相対強度に応じて線の濃さを変えます。
+動力学的: 二波近似の動力学計算による excess/deficient バンド形状
+を、バックグラウンドで計算して描画します。計算中は幾何学的な菊池
+線を表示します。</value>
   </data>
   <data name="checkBoxKikuchiFixedScale.Text" xml:space="preserve">
     <value>明るさを固定</value>
@@ -419,7 +417,7 @@ Tanh = tanh(x)。滑らかなソフトリミッタ (既定)。
     <value>1/d の閾値</value>
   </data>
   <data name="radioButtonKikuchiThresholdOfLength.ToolTip" xml:space="preserve">
-    <value>菊池線に用いる反射を 1/d（d値）の閾値で選択します。</value>
+    <value>菊池線に用いる反射を、面間隔の逆数 1/d のしきい値で選択します。</value>
   </data>
   <data name="numericBoxKikuchiThresholdOfStructureFactor.HeaderText" xml:space="preserve">
     <value>トップ</value>
@@ -770,8 +768,8 @@ Beam/Top/Right の方向ガイド矢印を表示します。</value>
     <value />
   </data>
   <data name="labelMousePositionDetector.ToolTip" xml:space="preserve">
-    <value>マウス位置の検出器座標(mm 単位、
-原点は直接ビーム位置)を表示します。</value>
+    <value>カーソル位置の検出器座標 (mm) を表示します。原点は、試料から検出
+器面へ下ろした垂線の足です。</value>
   </data>
   <data name="labelMousePositionReal.ToolTip" xml:space="preserve">
     <value>マウス位置の実空間座標(mm 単位、原点は結晶)を表示します。</value>
@@ -795,8 +793,8 @@ Beam/Top/Right の方向ガイド矢印を表示します。</value>
     <value>検出器上の座標 (mm単位, 原点は垂線の足):</value>
   </data>
   <data name="label9.ToolTip" xml:space="preserve">
-    <value>マウス位置の検出器座標(mm 単位、
-原点は直接ビーム位置)を表示します。</value>
+    <value>カーソル位置の検出器座標 (mm) を表示します。原点は、試料から検出
+器面へ下ろした垂線の足です。</value>
   </data>
   <data name="checkBoxMousePositionDetailes.Text" xml:space="preserve">
     <value>詳細</value>
@@ -853,8 +851,8 @@ Beam/Top/Right の方向ガイド矢印を表示します。</value>
     <value>検出器の中心</value>
   </data>
   <data name="comboBoxCenter.ToolTip" xml:space="preserve">
-    <value>モニター中心の基準点(直接スポット
-／垂線の足／検出器中心)を選択します。</value>
+    <value>モニター中心の基準点 (ダイレクトビームの位置／垂線の足／検出器中
+心)を選択します。</value>
   </data>
   <data name="checkBoxFixCenter.Text" xml:space="preserve">
     <value>中心を固定</value>
@@ -1086,7 +1084,8 @@ Beam/Top/Right の方向ガイド矢印を表示します。</value>
     <value>回折スポットの不透明度を設定</value>
   </data>
   <data name="trackBarSpotOpacity.ToolTip" xml:space="preserve">
-    <value>回折スポットの不透明度を設定</value>
+    <value>回折スポットの不透明度を設定します。ガウス関数では、カラーが
+Gray のときだけ有効です。</value>
   </data>
   <data name="numericBoxSpotRadius.HeaderText" xml:space="preserve">
     <value>半径</value>
@@ -1262,7 +1261,7 @@ Beam/Top/Right の方向ガイド矢印を表示します。</value>
     <value>文字列の色を設定</value>
   </data>
   <data name="colorControlOrigin.ToolTip1" xml:space="preserve">
-    <value>直接スポットの色を設定</value>
+    <value>ダイレクトビームの位置を示すマーカーの色を設定します</value>
   </data>
   <data name="colorControlFoot.ToolTip1" xml:space="preserve">
     <value />
@@ -1845,7 +1844,7 @@ excess/deficient の微細構造が滑らかになりますが
     <value>X線 17.48 keV (MoKα₁)</value>
   </data>
   <data name="xrayCuKαToolStripMenuItem.Text" xml:space="preserve">
-    <value>X線 8.041 keV (CuKα₁)</value>
+    <value>X線 8.048 keV (CuKα₁)</value>
   </data>
   <data name="basicConceptOfBethesMethodToolStripMenuItem.Text" xml:space="preserve">
     <value>Bethe法の基本概念</value>
@@ -1881,6 +1880,6 @@ excess/deficient の微細構造が滑らかになりますが
     <value>ステータスバーを右ダブルクリック : 現在の設定のテキスト要約をコピー</value>
   </data>
   <data name="shortcutHint10ToolStripMenuItem.Text" xml:space="preserve">
-    <value>点灯中のレイヤーボタンを右ダブルクリック : そのレイヤーを点滅</value>
+    <value>オンのレイヤーボタンを右ダブルクリック : そのレイヤーを点滅</value>
   </data>
 </root>

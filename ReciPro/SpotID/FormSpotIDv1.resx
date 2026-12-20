@@ -3135,9 +3135,8 @@ relative holder tilts (requires Photo 2).</value>
     <value>MiddleCenter</value>
   </data>
   <data name="checkBoxEquivalentPhoto1L1Photo2L1.ToolTip" xml:space="preserve">
-    <value>Treat the L1 reflection of Photo 1 and Photo 2 as the
-same spot (the common reflection shared along the tilt
-axis); locks Photo 2's L1 length to Photo 1's value.</value>
+    <value>Lock the L1 length of Photo 2 to that of Photo 1. Identical
+reflection indices are not required by the search.</value>
   </data>
   <data name="&gt;&gt;checkBoxEquivalentPhoto1L1Photo2L1.Name" xml:space="preserve">
     <value>checkBoxEquivalentPhoto1L1Photo2L1</value>
@@ -3170,9 +3169,8 @@ axis); locks Photo 2's L1 length to Photo 1's value.</value>
     <value>66</value>
   </data>
   <data name="checkBoxEquivalentPhoto2L1Photo3L1.ToolTip" xml:space="preserve">
-    <value>Treat the L1 reflection of Photo 2 and Photo 3 as the
-same spot (the common reflection shared along the tilt
-axis); locks Photo 3's L1 length to Photo 2's value.</value>
+    <value>Lock the L1 length of Photo 3 to that of Photo 2. Identical
+reflection indices are not required by the search.</value>
   </data>
   <data name="&gt;&gt;checkBoxEquivalentPhoto2L1Photo3L1.Name" xml:space="preserve">
     <value>checkBoxEquivalentPhoto2L1Photo3L1</value>
@@ -3205,9 +3203,8 @@ axis); locks Photo 3's L1 length to Photo 2's value.</value>
     <value>66</value>
   </data>
   <data name="checkBoxEquivalentPhoto2L2Photo3L2.ToolTip" xml:space="preserve">
-    <value>Treat the L2 reflection of Photo 2 and Photo 3 as the
-same spot (the common reflection shared along the tilt
-axis); locks Photo 3's L2 length to Photo 2's value.</value>
+    <value>Lock the L2 length of Photo 3 to that of Photo 2. Identical
+reflection indices are not required by the search.</value>
   </data>
   <data name="&gt;&gt;checkBoxEquivalentPhoto2L2Photo3L2.Name" xml:space="preserve">
     <value>checkBoxEquivalentPhoto2L2Photo3L2</value>
@@ -3279,9 +3276,8 @@ between them; opens the candidate results window.</value>
     <value>66</value>
   </data>
   <data name="checkBoxEquivalentPhoto1L2Photo2L2.ToolTip" xml:space="preserve">
-    <value>Treat the L2 reflection of Photo 1 and Photo 2 as the
-same spot (the common reflection shared along the tilt
-axis); locks Photo 2's L2 length to Photo 1's value.</value>
+    <value>Lock the L2 length of Photo 2 to that of Photo 1. Identical
+reflection indices are not required by the search.</value>
   </data>
   <data name="&gt;&gt;checkBoxEquivalentPhoto1L2Photo2L2.Name" xml:space="preserve">
     <value>checkBoxEquivalentPhoto1L2Photo2L2</value>

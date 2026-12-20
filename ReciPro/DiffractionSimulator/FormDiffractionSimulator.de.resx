@@ -332,7 +332,7 @@ simulation</value>
     <value>Röntgen 17.48 keV (MoKα₁)</value>
   </data>
   <data name="xrayCuKαToolStripMenuItem.Text" xml:space="preserve">
-    <value>Röntgen 8.041 keV (CuKα₁)</value>
+    <value>Röntgen 8.048 keV (CuKα₁)</value>
   </data>
   <data name="presetToolStripMenuItem.Text" xml:space="preserve">
     <value>Voreinstellungen</value>
