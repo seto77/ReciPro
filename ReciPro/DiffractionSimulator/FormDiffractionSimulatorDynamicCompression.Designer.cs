@@ -507,7 +507,8 @@ namespace ReciPro
             checkBoxSkipDrawing.AutoSize = true;
             checkBoxSkipDrawing.Checked = true;
             checkBoxSkipDrawing.CheckState = System.Windows.Forms.CheckState.Checked;
-            checkBoxSkipDrawing.Location = new System.Drawing.Point(269, 742);
+            //checkBoxSkipDrawing.Location = new System.Drawing.Point(269, 742); // 261221Ch 変更前
+            checkBoxSkipDrawing.Location = new System.Drawing.Point(237, 742); // 261221Ch 英語のチェック欄と実行ボタンの間を 10 px 空ける。
             checkBoxSkipDrawing.Name = "checkBoxSkipDrawing";
             checkBoxSkipDrawing.Size = new System.Drawing.Size(203, 21);
             checkBoxSkipDrawing.TabIndex = 10;
@@ -634,7 +635,8 @@ namespace ReciPro
             groupBoxSampleParameters.Controls.Add(label4);
             groupBoxSampleParameters.Location = new System.Drawing.Point(2, 1);
             groupBoxSampleParameters.Name = "groupBoxSampleParameters";
-            groupBoxSampleParameters.Size = new System.Drawing.Size(176, 227);
+            //groupBoxSampleParameters.Size = new System.Drawing.Size(176, 227); // 261221Ch 変更前
+            groupBoxSampleParameters.Size = new System.Drawing.Size(176, 246); // 261221Ch 質量吸収係数の入力欄を見出しの下に収める。
             groupBoxSampleParameters.TabIndex = 13;
             groupBoxSampleParameters.TabStop = false;
             groupBoxSampleParameters.Text = "Sample parameters";
@@ -643,7 +645,8 @@ namespace ReciPro
             // 
                        numericBoxMassAbsorption.BackColor = System.Drawing.SystemColors.Control;
                         numericBoxMassAbsorption.FooterText = "cm²/g"; // 261105Cl 変更 (監査 K21): 旧 "cm^2/g"
-            numericBoxMassAbsorption.Location = new System.Drawing.Point(76, 187);
+            //numericBoxMassAbsorption.Location = new System.Drawing.Point(76, 187); // 261221Ch 変更前
+            numericBoxMassAbsorption.Location = new System.Drawing.Point(49, 211); // 261221Ch 2 行の見出しの下で、入力欄の左端を K0 に揃える。
             numericBoxMassAbsorption.Margin = new System.Windows.Forms.Padding(0);
             numericBoxMassAbsorption.Maximum = 10000D;
             numericBoxMassAbsorption.MaximumSize = new System.Drawing.Size(1000, 25);
