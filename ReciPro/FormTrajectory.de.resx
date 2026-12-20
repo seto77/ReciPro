@@ -106,7 +106,7 @@ zeichnen</value>
     <value>Maximale oberflächenparallele BSE-Distanz</value>
   </data>
   <data name="checkBoxDrawAbsorved.Text" xml:space="preserve">
-    <value>In der Probe endende Trajektorien zeichnen</value>
+    <value>Bahnen zeigen, die in der Probe enden</value>
   </data>
   <data name="checkBoxDrawPathAfterEscape.Text" xml:space="preserve">
     <value>Pfad nach dem Austritt zeichnen</value>

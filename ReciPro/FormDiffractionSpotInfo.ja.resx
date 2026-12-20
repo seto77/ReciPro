@@ -126,7 +126,8 @@ CSV ファイルとして保存します。</value>
     <value>動力学的回折(Bethe法)計算による各反射の結果一覧です。
 指数 hkl、面間隔 d、逆格子ベクトル g、結晶ポテンシャル
 Ug/Vg、励起誤差 Sg(逆格子点が Ewald 球からどれだけ外れ
-ているか)、回折波振幅 Φ などを表示します。</value>
+ているか)、Φ などを表示します。
+Φ は SAED では出射面での回折波の振幅、PED では平均強度の平方根です。</value>
   </data>
   <data name="label14.ToolTip" xml:space="preserve">
     <value>2つのポテンシャル単位の換算式です。Ug [nm⁻²] = 2·m₀/h²
@@ -174,8 +175,8 @@ Vg/V'g から Ug/U'g に切り替わります。</value>
 最大収束半角(mrad)を表示します。読み取り専用です。</value>
   </data>
   <data name="textBoxThickness.ToolTip" xml:space="preserve">
-    <value>動力学計算に用いる試料厚さ (nm)を表示します。
-回折波振幅 Φ はこの厚さに依存します。読み取り専用です。</value>
+    <value>動力学計算で使う試料の厚さ (nm) です。
+Φ の値はこの厚さに依存します。読み取り専用です。</value>
   </data>
   <data name="textBoxWaveLength.ToolTip" xml:space="preserve">
     <value>入射波の波長 (nm) を表示します。電子線では相対論的補正を考慮しま
@@ -194,12 +195,12 @@ Vg/V'g から Ug/U'g に切り替わります。</value>
 最大収束半角(mrad)を表示します。読み取り専用です。</value>
   </data>
   <data name="label12.ToolTip" xml:space="preserve">
-    <value>動力学計算に用いる試料厚さ (nm)を表示します。
-回折波振幅 Φ はこの厚さに依存します。読み取り専用です。</value>
+    <value>動力学計算で使う試料の厚さ (nm) です。
+Φ の値はこの厚さに依存します。読み取り専用です。</value>
   </data>
   <data name="label13.ToolTip" xml:space="preserve">
-    <value>動力学計算に用いる試料厚さ (nm)を表示します。
-回折波振幅 Φ はこの厚さに依存します。読み取り専用です。</value>
+    <value>動力学計算で使う試料の厚さ (nm) です。
+Φ の値はこの厚さに依存します。読み取り専用です。</value>
   </data>
   <data name="label15.ToolTip" xml:space="preserve">
     <value>結晶ポテンシャル列の表示単位を選択しま

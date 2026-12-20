@@ -75,7 +75,9 @@ Beugungsberechnung pro Reflex:
 Indizes hkl, d-Wert, reziproker Vektor g,
 Kristallpotential Ug/Vg, Anregungsfehler Sg
 (Abstand des reziproken Punktes von der
-Ewald-Kugel) und Amplitude der gebeugten Welle Φ.</value>
+Ewald-Kugel) und Φ.
+Φ ist bei SAED die Amplitude an der Austrittsfläche,
+bei PED die Quadratwurzel der mittleren Intensität.</value>
   </data>
   <data name="label14.ToolTip" xml:space="preserve">
     <value>Umrechnung zwischen den beiden Potential-
@@ -172,19 +174,16 @@ im CBED-Modus (Convergent-Beam Electron Diffraction,
 konvergente Elektronenstrahlbeugung), in Milliradiant (mrad). Nur Anzeige.</value>
   </data>
   <data name="textBoxThickness.ToolTip" xml:space="preserve">
-    <value>Probendicke, die in der dynamischen Rechnung
-verwendet wird, in Nanometern (nm). Die gebeugte
-Amplitude Φ hängt von dieser Dicke ab. Nur Anzeige.</value>
+    <value>Probendicke für die dynamische Berechnung (nm).
+Der Wert von Φ hängt von dieser Dicke ab. Nur Anzeige.</value>
   </data>
   <data name="label12.ToolTip" xml:space="preserve">
-    <value>Probendicke, die in der dynamischen Rechnung
-verwendet wird, in Nanometern (nm). Die gebeugte
-Amplitude Φ hängt von dieser Dicke ab. Nur Anzeige.</value>
+    <value>Probendicke für die dynamische Berechnung (nm).
+Der Wert von Φ hängt von dieser Dicke ab. Nur Anzeige.</value>
   </data>
   <data name="label13.ToolTip" xml:space="preserve">
-    <value>Probendicke, die in der dynamischen Rechnung
-verwendet wird, in Nanometern (nm). Die gebeugte
-Amplitude Φ hängt von dieser Dicke ab. Nur Anzeige.</value>
+    <value>Probendicke für die dynamische Berechnung (nm).
+Der Wert von Φ hängt von dieser Dicke ab. Nur Anzeige.</value>
   </data>
   <data name="textBoxWaveLength.ToolTip" xml:space="preserve">
     <value>Wellenlänge der einfallenden Strahlung in

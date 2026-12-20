@@ -46,7 +46,7 @@ Las trayectorias de los electrones retrodispersados se dibujan en **rojo**, y la
 - **Desde el eje Z (=dirección del haz)** / **Desde el eje X (eje de rotación)** / **Normal a la superficie** : ajustan la vista a las direcciones estándar.
 - **Número de trayectorias a dibujar** (1–100 000, por defecto 500) : cuántas de las trayectorias calculadas se representan (dibujar las 100 000 sería ilegible y lento). Se toman las primeras en el orden de cálculo, contando solo los electrones retrodispersados si se ocultan las trayectorias que terminan dentro de la muestra.
 - **Dibujar ejes** / **Dibujar círculos guía** : las flechas de los ejes y la escala de distancias.
-- **Dibujar trayectorias absorbidas en la muestra** : incluye las trayectorias cuyo seguimiento finaliza cuando la energía del electrón desciende a 2 keV o menos dentro de la muestra.
+- **Dibujar trayectorias que terminan en la muestra** : incluye las trayectorias cuyo seguimiento finaliza cuando la energía del electrón desciende a 2 keV o menos dentro de la muestra.
 - **Dibujar la trayectoria tras el escape** : sigue dibujando la trayectoria de un electrón retrodispersado después de que haya abandonado la superficie.
 
 ---

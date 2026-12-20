@@ -188,14 +188,14 @@ ReciProは起動している（タスクマネージャーに表示される）�
 
 **この方法の制約と今後の見通し:**
 
-- 実験的に公開している **win-arm64版ZIP** は、Apple SiliconのMacでも**動作しません**。現行のmacOS用Wine（Sikarugirを含む）はx86_64版Windowsバイナリを Rosetta 2 経由で実行する構成で、ARM64版Windowsバイナリを実行する仕組みがないためです。Macでは常に **win-x64版** ポータブルZIPを使ってください。
+- 試験的に公開している **win-arm64版ZIP** は、Apple SiliconのMacでも**動作しません**。現行のmacOS用Wine（Sikarugirを含む）はx86_64版Windowsバイナリを Rosetta 2 経由で実行する構成で、ARM64版Windowsバイナリを実行する仕組みがないためです。Macでは常に **win-x64版** ポータブルZIPを使ってください。
 - Appleは Rosetta 2 の段階的廃止を発表しています。完全な Rosetta 2 を備える最後のバージョンは macOS 27（2026年秋）とされており、macOS 28（2027年秋）以降は現行の「x64版 + Rosetta 2」方式は動作しなくなる見込みです。Wine プロジェクトで macOS 上でネイティブに動作する ARM64 版 Wine の開発が進められているのため、実現すればwin-arm64版ZIPがMacでの後継になる可能性がありますが、現時点では保証できません。
 
 ### Windows on ARM（ARM64）で動きますか？ {#windows-on-arm}
 
 はい。2通りの方法があります。
 
-- **ネイティブARM64版（実験的・推奨）**: v4.938 から、ネイティブARM64ビルドのポータブル版（`ReciPro-v.X_arm64.zip`。v.4.939 までは `ReciPro-v.X-arm64.zip`）を[リリースページ](https://github.com/seto77/ReciPro/releases/latest)で公開しています。必要な .NET ランタイムが ZIP に含まれているため、別途インストールする必要はありません。ZIPを書き込み可能なフォルダに展開し、`ReciPro.exe` を実行してください。ダウンロードしたZIPがWindowsにブロックされる場合（Mark of the Web）は、**展開前に**ZIPを右クリック → **プロパティ** → **許可する（Unblock）** にチェック → **OK** としてください（PowerShellでは `Unblock-File .\ReciPro-*arm64.zip`）。詳細は同梱の `README-PORTABLE.txt` を参照してください。
+- **ネイティブARM64版（試験的・推奨）**: v4.938 から、ネイティブARM64ビルドのポータブル版（`ReciPro-v.X_arm64.zip`。v.4.939 までは `ReciPro-v.X-arm64.zip`）を[リリースページ](https://github.com/seto77/ReciPro/releases/latest)で公開しています。必要な .NET ランタイムが ZIP に含まれているため、別途インストールする必要はありません。ZIPを書き込み可能なフォルダに展開し、`ReciPro.exe` を実行してください。ダウンロードしたZIPがWindowsにブロックされる場合（Mark of the Web）は、**展開前に**ZIPを右クリック → **プロパティ** → **許可する（Unblock）** にチェック → **OK** としてください（PowerShellでは `Unblock-File .\ReciPro-*arm64.zip`）。詳細は同梱の `README-PORTABLE.txt` を参照してください。
 - **x64版をエミュレーションで実行**: 通常のMSIインストーラやwin-x64ポータブルZIPも、ARM64版Windows内蔵のx64エミュレーションで動作します（通常の MSI では .NET Desktop Runtime の x64 版が必要です。win-x64 ポータブル ZIP には同梱されています。v4.913 付近・.NET 10 で動作確認済み）。重い計算はネイティブ版より遅くなります。(Issue [#47](https://github.com/seto77/ReciPro/issues/47))
 
 ネイティブARM64版の注意点:

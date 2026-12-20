@@ -112,8 +112,8 @@
 TIFF 文件保存到所选文件夹。</value>
   </data>
   <data name="numericBoxDivisionOfRotationAngle.ToolTip" xml:space="preserve">
-    <value>对旋转速率（速度）分布进行积分时
-所用的采样分割数。</value>
+    <value>对旋转角分布积分时划分的区间数。
+设为 0 时，每根旋转轴只用一个角度。</value>
   </data>
   <data name="numericBoxDivisionOfRotationAxis.ToolTip" xml:space="preserve">
     <value>旋转轴的方位角

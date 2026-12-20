@@ -106,7 +106,7 @@ assi</value>
     <value>Massima distanza BSE parallela alla superficie</value>
   </data>
   <data name="checkBoxDrawAbsorved.Text" xml:space="preserve">
-    <value>Mostra le traiettorie che terminano nel campione</value>
+    <value>Disegna le traiettorie che terminano nel campione</value>
   </data>
   <data name="checkBoxDrawPathAfterEscape.Text" xml:space="preserve">
     <value>Disegna il percorso dopo l'uscita</value>

@@ -106,7 +106,7 @@
     <value>Максимальное расстояние ОРЭ вдоль поверхности</value>
   </data>
   <data name="checkBoxDrawAbsorved.Text" xml:space="preserve">
-    <value>Показывать траектории, заканчивающиеся в образце</value>
+    <value>Показать траектории, закончившиеся в образце</value>
   </data>
   <data name="checkBoxDrawPathAfterEscape.Text" xml:space="preserve">
     <value>Рисовать путь после выхода</value>

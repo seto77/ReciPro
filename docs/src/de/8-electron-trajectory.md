@@ -46,7 +46,7 @@ Trajektorien rückgestreuter Elektronen werden **rot** gezeichnet, **blau** die 
 - **Von der Z-Achse (=Strahlrichtung)** / **Von der X-Achse (Rotationsachse)** / **Flächennormale** : richten die Ansicht auf die Standardrichtungen aus.
 - **Anzahl der zu zeichnenden Trajektorien** (1–100.000, Standard 500) : wie viele der berechneten Trajektorien dargestellt werden (alle 100.000 zu zeichnen wäre unübersichtlich und langsam). Die Auswahl folgt der Berechnungsreihenfolge. Sind die in der Probe endenden Bahnen ausgeblendet, werden nur rückgestreute Elektronen gezählt.
 - **Achsen zeichnen** / **Hilfskreise zeichnen** : die Achsenpfeile und der Entfernungsmaßstab.
-- **In der Probe endende Trajektorien zeichnen** : auch Bahnen anzeigen, deren Verfolgung endet, sobald die Elektronenenergie in der Probe auf 2 keV oder darunter sinkt.
+- **Bahnen zeigen, die in der Probe enden** : auch Bahnen anzeigen, deren Verfolgung endet, sobald die Elektronenenergie in der Probe auf 2 keV oder darunter sinkt.
 - **Pfad nach dem Austritt zeichnen** : den Weg eines rückgestreuten Elektrons auch nach dem Verlassen der Oberfläche weiterzeichnen.
 
 ---

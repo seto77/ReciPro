@@ -180,7 +180,7 @@
 の傾斜角を反映）に設定します。</value>
   </data>
   <data name="checkBoxDrawAbsorved.Text" xml:space="preserve">
-    <value>試料内で吸収された電子の飛程を描画</value>
+    <value>試料内で止まった電子の飛程を描画</value>
   </data>
   <data name="checkBoxDrawAbsorved.ToolTip" xml:space="preserve">
     <value>試料から脱出する前にエネルギーが 2 keV 以下になった電子の軌跡も表示します。

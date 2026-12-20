@@ -112,8 +112,8 @@ incrementa o ângulo Ω global por um passo fixo.</value>
 como um arquivo TIFF na pasta escolhida.</value>
   </data>
   <data name="numericBoxDivisionOfRotationAngle.ToolTip" xml:space="preserve">
-    <value>Número de divisões de amostragem para integração
-sobre a distribuição da taxa de rotação (velocidade).</value>
+    <value>Número de intervalos para integrar a distribuição dos ângulos de rotação.
+Com 0, usa-se um único ângulo por eixo de rotação.</value>
   </data>
   <data name="numericBoxDivisionOfRotationAxis.ToolTip" xml:space="preserve">
     <value>Número de divisões de amostragem azimutal

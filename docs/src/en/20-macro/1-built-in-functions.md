@@ -193,7 +193,7 @@ CBED · `0 < convergenceMrad ≤ 100` · `0.001 ≤ angularStepMrad ≤ 100` · 
 | `SaveAsTif(filename)` | Save the displayed colors and overlays as a TIFF image. Omit filename for a dialog. |
 | `SaveAsEmf(filename)` | Save the rendered pattern and overlays as an enhanced metafile; a filename ending in `.svg` or `.pdf` saves SVG or PDF instead. Omit filename for a dialog. <!-- 261219Cl SVG・PDF の保存 (4aef2b1a・88bb3ba1) --> |
 | `SaveAsPng(filename)` | Save current pattern as PNG; omit `filename` to open a dialog |
-| `SpotInfo()` | Get spot data as CSV string |
+| `SpotInfo()` | Get the spot data as a CSV string. In dynamical SAED, φ is the complex exit-surface amplitude. In PED, `φ_re` is the square root of the orientation-averaged intensity and `φ_im` is zero. |
 
 This example saves three rendered TIFF images at 10, 20 and 30 nm for the current crystal.
 

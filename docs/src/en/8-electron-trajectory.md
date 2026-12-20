@@ -49,7 +49,7 @@ Trajectories of backscattered electrons are drawn in **red**, those of electrons
 - **From Z-axis (=beam direction)** / **From X-axis (rotation axis)** / **From the surface normal** : snap the view to the standard directions.
 - **Number of trajectories to draw** (1–100,000, default 500) : how many of the calculated trajectories to render (drawing every one of 100,000 would be unreadable and slow). The first ones in calculation order are taken, counting only backscattered electrons when trajectories ending inside the sample are hidden.
 - **Draw axes** / **Draw guide circles** : the axis arrows and the distance scale.
-- **Draw trajectories absorbed in the sample** : include trajectories terminated when the electron energy falls to 2 keV or below inside the sample.
+- **Draw trajectories that end in the sample** : include trajectories terminated when the electron energy falls to 2 keV or below inside the sample.
 - **Draw the path after escaping** : continue drawing a backscattered electron's path after it has left the surface.
 
 ---

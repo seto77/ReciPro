@@ -829,7 +829,8 @@ namespace ReciPro
             // 
                        numericBoxDivisionOfRotationAngle.BackColor = System.Drawing.SystemColors.Control;
             numericBoxDivisionOfRotationAngle.DecimalPlaces = 0; // 260726Cl: 整数 (ミラー指数/分割数)。旧 -2 は既定 -1 と同義で general 書式だった
-                                                numericBoxDivisionOfRotationAngle.HeaderText = "rotation speed";
+                                                // numericBoxDivisionOfRotationAngle.HeaderText = "rotation speed"; // 261221Ch 変更前
+                                                numericBoxDivisionOfRotationAngle.HeaderText = "Rotation angle divisions"; // 261221Ch
             numericBoxDivisionOfRotationAngle.Location = new System.Drawing.Point(203, 21);
             numericBoxDivisionOfRotationAngle.Margin = new System.Windows.Forms.Padding(0);
             numericBoxDivisionOfRotationAngle.Maximum = 10000D;

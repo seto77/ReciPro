@@ -170,8 +170,8 @@ incrementing the overall Ω angle by a fixed step.</value>
 as a TIFF file to the chosen folder.</value>
   </data>
   <data name="numericBoxDivisionOfRotationAngle.ToolTip" xml:space="preserve">
-    <value>Number of sampling divisions for integrating
-over the rotation-rate (speed) distribution.</value>
+    <value>Number of intervals used to integrate over the rotation angle distribution.
+Set to 0 to use one angle per rotation axis.</value>
   </data>
   <data name="numericBoxDivisionOfRotationAxis.ToolTip" xml:space="preserve">
     <value>Number of azimuthal sampling

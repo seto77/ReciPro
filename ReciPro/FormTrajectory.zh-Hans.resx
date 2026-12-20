@@ -106,7 +106,7 @@
     <value>BSE 最大横向位移</value>
   </data>
   <data name="checkBoxDrawAbsorved.Text" xml:space="preserve">
-    <value>绘制样品内被吸收的轨迹</value>
+    <value>绘制在样品内终止的电子轨迹</value>
   </data>
   <data name="checkBoxDrawPathAfterEscape.Text" xml:space="preserve">
     <value>绘制逸出后的路径</value>

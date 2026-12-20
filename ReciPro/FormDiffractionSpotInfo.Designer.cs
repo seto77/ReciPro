@@ -303,7 +303,8 @@
             toolTip.SetToolTip(label9, resources.GetString("label9.ToolTip")); // 260531Cl
             label9.Size = new System.Drawing.Size(430, 48);
             label9.TabIndex = 2;
-            label9.Text = "Vg or Ug : Crystal potential for elastic scattering.\r\nVg' or Ug': Imaginary  (absorption) potential for thermal diffuse scattering.\r\nΦ: Amplitude of the diffracted wave on the exit surface.";
+            // label9.Text = "Vg or Ug : Crystal potential for elastic scattering.\r\nVg' or Ug': Imaginary  (absorption) potential for thermal diffuse scattering.\r\nΦ: Amplitude of the diffracted wave on the exit surface."; // 261221Ch 変更前
+            label9.Text = "Vg or Ug : Crystal potential for elastic scattering.\r\nVg' or Ug': Imaginary  (absorption) potential for thermal diffuse scattering.\r\nΦ: Diffracted-wave amplitude at the exit surface (square root of the mean intensity in PED)."; // 261221Ch
             // 
             // label12
             // 

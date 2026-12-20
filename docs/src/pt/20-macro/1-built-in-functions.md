@@ -193,7 +193,7 @@ CBED · `0 < convergenceMrad ≤ 100` · `0.001 ≤ angularStepMrad ≤ 100` · 
 | `SaveAsTif(filename)` | TIFF. Salva o padrão com as sobreposições e cores exibidas. Sem nome de arquivo, abre uma caixa de diálogo. |
 | `SaveAsEmf(filename)` | EMF. Salva o padrão com as sobreposições e cores exibidas. Se o nome do arquivo terminar em `.svg` ou `.pdf`, salva em SVG ou PDF. Sem nome de arquivo, abre uma caixa de diálogo. <!-- 261219Cl SVG・PDF の保存 (4aef2b1a・88bb3ba1) --> |
 | `SaveAsPng(filename)` | Salvar o padrão atual como PNG; omita `filename` para abrir um diálogo |
-| `SpotInfo()` | Obter os dados dos pontos como string CSV |
+| `SpotInfo()` | Obter os dados dos pontos como string CSV. Em SAED dinâmica, φ é a amplitude complexa na superfície de saída. Em PED, `φ_re` é a raiz quadrada da intensidade média sobre as orientações e `φ_im` é zero. |
 
 Este exemplo salva uma imagem TIFF do cristal atual para cada espessura de 10, 20 e 30 nm.
 

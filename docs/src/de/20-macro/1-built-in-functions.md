@@ -193,7 +193,7 @@ CBED · `0 < convergenceMrad ≤ 100` · `0.001 ≤ angularStepMrad ≤ 100` · 
 | `SaveAsTif(filename)` | TIFF. Speichert das angezeigte Muster mit Überlagerungen in Anzeigefarben. Ohne Dateinamen öffnet sich ein Dialog. |
 | `SaveAsEmf(filename)` | EMF. Speichert das angezeigte Muster mit Überlagerungen in Anzeigefarben. Endet der Dateiname auf `.svg` oder `.pdf`, wird SVG bzw. PDF gespeichert. Ohne Dateinamen öffnet sich ein Dialog. <!-- 261219Cl SVG・PDF の保存 (4aef2b1a・88bb3ba1) --> |
 | `SaveAsPng(filename)` | Aktuelles Muster als PNG speichern; ohne `filename` öffnet sich ein Dialog |
-| `SpotInfo()` | Reflexdaten als CSV-String abrufen |
+| `SpotInfo()` | Reflexdaten als CSV-String abrufen. Bei dynamischer SAED ist φ die komplexe Amplitude an der Austrittsfläche. Bei PED ist `φ_re` die Quadratwurzel der über die Orientierungen gemittelten Intensität und `φ_im` ist null. |
 
 Dieses Beispiel speichert für den aktuellen Kristall je ein TIFF-Bild bei 10, 20 und 30 nm Dicke.
 

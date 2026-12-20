@@ -193,7 +193,7 @@ CBED · `0 < convergenceMrad ≤ 100` · `0.001 ≤ angularStepMrad ≤ 100` · 
 | `SaveAsTif(filename)` | TIFF. Salva il diffrattogramma con le sovrapposizioni e i colori visualizzati. Senza nome file si apre una finestra di dialogo. |
 | `SaveAsEmf(filename)` | EMF. Salva il diffrattogramma con le sovrapposizioni e i colori visualizzati. Se il nome file termina con `.svg` o `.pdf`, salva in SVG o PDF. Senza nome file si apre una finestra di dialogo. <!-- 261219Cl SVG・PDF の保存 (4aef2b1a・88bb3ba1) --> |
 | `SaveAsPng(filename)` | Salva il pattern corrente come PNG; omettendo `filename` si apre una finestra di dialogo |
-| `SpotInfo()` | Ottieni i dati degli spot come stringa CSV |
+| `SpotInfo()` | Ottieni i dati degli spot come stringa CSV. Nella SAED dinamica, φ è l’ampiezza complessa alla superficie di uscita. Nella PED, `φ_re` è la radice quadrata dell’intensità mediata sulle orientazioni e `φ_im` è zero. |
 
 Questo esempio salva un’immagine TIFF del cristallo corrente per ciascuno spessore di 10, 20 e 30 nm.
 

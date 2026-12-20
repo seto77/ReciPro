@@ -106,7 +106,7 @@ ejes</value>
     <value>Distancia máxima de BSE paralela a la superficie</value>
   </data>
   <data name="checkBoxDrawAbsorved.Text" xml:space="preserve">
-    <value>Dibujar trayectorias absorbidas en la muestra</value>
+    <value>Dibujar trayectorias que terminan en la muestra</value>
   </data>
   <data name="checkBoxDrawPathAfterEscape.Text" xml:space="preserve">
     <value>Dibujar la trayectoria tras el escape</value>

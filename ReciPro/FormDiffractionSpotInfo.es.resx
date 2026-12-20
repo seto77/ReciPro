@@ -75,7 +75,9 @@ de difracción (método de Bethe):
 índices hkl, distancia interplanar, vector recíproco g,
 potencial del cristal Ug/Vg, error de excitación Sg
 (distancia del punto recíproco respecto a la
-esfera de Ewald) y amplitud de la onda difractada Φ.</value>
+esfera de Ewald) y Φ.
+En SAED, Φ es la amplitud en la superficie de salida.
+En PED, es la raíz cuadrada de la intensidad media.</value>
   </data>
   <data name="label14.ToolTip" xml:space="preserve">
     <value>Conversión entre las dos unidades de
@@ -171,19 +173,16 @@ en modo CBED (difracción de electrones por haz convergente),
 en miliradianes (mrad). Solo lectura.</value>
   </data>
   <data name="textBoxThickness.ToolTip" xml:space="preserve">
-    <value>Espesor de la muestra usado en el cálculo
-dinámico, en nanómetros (nm). La amplitud
-difractada Φ depende de este espesor. Solo lectura.</value>
+    <value>Espesor de la muestra usado en el cálculo dinámico (nm).
+El valor de Φ depende de este espesor. Solo lectura.</value>
   </data>
   <data name="label12.ToolTip" xml:space="preserve">
-    <value>Espesor de la muestra usado en el cálculo
-dinámico, en nanómetros (nm). La amplitud
-difractada Φ depende de este espesor. Solo lectura.</value>
+    <value>Espesor de la muestra usado en el cálculo dinámico (nm).
+El valor de Φ depende de este espesor. Solo lectura.</value>
   </data>
   <data name="label13.ToolTip" xml:space="preserve">
-    <value>Espesor de la muestra usado en el cálculo
-dinámico, en nanómetros (nm). La amplitud
-difractada Φ depende de este espesor. Solo lectura.</value>
+    <value>Espesor de la muestra usado en el cálculo dinámico (nm).
+El valor de Φ depende de este espesor. Solo lectura.</value>
   </data>
   <data name="textBoxWaveLength.ToolTip" xml:space="preserve">
     <value>Longitud de onda incidente en nanómetros (nm).

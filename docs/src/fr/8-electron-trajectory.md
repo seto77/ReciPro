@@ -46,7 +46,7 @@ Les trajectoires des électrons rétrodiffusés sont tracées en **rouge**, cell
 - **Depuis l'axe Z (= direction du faisceau)** / **Depuis l'axe X (axe de rotation)** / **Normale de surface** : orientent la vue selon les directions standard.
 - **Nombre de trajectoires à tracer** (1–100 000, 500 par défaut) : nombre de trajectoires calculées à afficher (tracer chacune des 100 000 trajectoires serait illisible et lent). Les trajectoires sont retenues dans l'ordre du calcul. Si celles qui s'arrêtent dans l'échantillon sont masquées, seuls les électrons rétrodiffusés sont comptés.
 - **Tracer les axes** / **Cercles de repère** : les flèches des axes et l'échelle des distances.
-- **Tracer les trajectoires interrompues dans l’échantillon** affiche aussi les trajectoires dont le suivi s’arrête dans l’échantillon lorsque l’énergie de l’électron tombe à 2 keV ou moins.
+- **Tracer les trajectoires qui finissent dans l’échantillon** affiche aussi les trajectoires dont le suivi s’arrête dans l’échantillon lorsque l’énergie de l’électron tombe à 2 keV ou moins.
 - **Tracer le trajet après l'échappement** : continue à tracer le trajet d'un électron rétrodiffusé après qu'il a quitté la surface.
 
 ---

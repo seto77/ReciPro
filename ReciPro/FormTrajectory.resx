@@ -561,7 +561,7 @@ surface normal (accounting for the current tilt).</value>
     <value>105</value>
   </data>
   <data name="checkBoxDrawAbsorved.Text" xml:space="preserve">
-    <value>Draw trajectories absorbed in the sample</value>
+    <value>Draw trajectories that end in the sample</value>
   </data>
   <data name="checkBoxDrawAbsorved.ToolTip" xml:space="preserve">
     <value>Also draw, in the 3-D view, the trajectories of electrons whose energy

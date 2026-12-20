@@ -73,8 +73,9 @@
     <value>동역학적(Bethe 법) 회절 계산에 의한 각 반사의
 결과입니다. 지수 hkl, 면간 거리, 역격자 벡터 g,
 결정 퍼텐셜 Ug/Vg, 여기 오차 Sg(역격자점이
-에발트 구에서 벗어난 거리), 회절파 진폭 Φ를
-표시합니다.</value>
+에발트 구에서 벗어난 거리), Φ를 표시합니다.
+Φ는 SAED에서 출사면의 회절파 진폭이고,
+PED에서는 평균 강도의 제곱근입니다.</value>
   </data>
   <data name="label14.ToolTip" xml:space="preserve">
     <value>두 퍼텐셜 단위 간의 환산: Ug [nm⁻²] = 2·m₀/h² ·
@@ -169,19 +170,16 @@ Ug/U'g로 전환됩니다.</value>
 읽기 전용입니다.</value>
   </data>
   <data name="textBoxThickness.ToolTip" xml:space="preserve">
-    <value>동력학 계산에 사용하는 시료의 두께(nm)입니다.
-회절파 진폭 Φ는 이 두께에 의존합니다.
-읽기 전용입니다.</value>
+    <value>동역학 계산에 사용하는 시료 두께(nm)입니다.
+Φ 값은 이 두께에 따라 달라집니다. 읽기 전용입니다.</value>
   </data>
   <data name="label12.ToolTip" xml:space="preserve">
-    <value>동력학 계산에 사용하는 시료의 두께(nm)입니다.
-회절파 진폭 Φ는 이 두께에 의존합니다.
-읽기 전용입니다.</value>
+    <value>동역학 계산에 사용하는 시료 두께(nm)입니다.
+Φ 값은 이 두께에 따라 달라집니다. 읽기 전용입니다.</value>
   </data>
   <data name="label13.ToolTip" xml:space="preserve">
-    <value>동력학 계산에 사용하는 시료의 두께(nm)입니다.
-회절파 진폭 Φ는 이 두께에 의존합니다.
-읽기 전용입니다.</value>
+    <value>동역학 계산에 사용하는 시료 두께(nm)입니다.
+Φ 값은 이 두께에 따라 달라집니다. 읽기 전용입니다.</value>
   </data>
   <data name="textBoxWaveLength.ToolTip" xml:space="preserve">
     <value>입사파의 파장(nm)입니다. 전자의 경우

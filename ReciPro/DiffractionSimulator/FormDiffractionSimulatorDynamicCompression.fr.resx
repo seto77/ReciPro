@@ -112,8 +112,8 @@ incrémentant l'angle global Ω d'un pas fixe.</value>
 sous forme de fichier TIFF dans le dossier choisi.</value>
   </data>
   <data name="numericBoxDivisionOfRotationAngle.ToolTip" xml:space="preserve">
-    <value>Nombre de divisions d'échantillonnage pour l'intégration
-sur la distribution des vitesses de rotation.</value>
+    <value>Nombre d’intervalles pour l’intégration sur la distribution des angles de rotation.
+À 0, un seul angle est utilisé par axe de rotation.</value>
   </data>
   <data name="numericBoxDivisionOfRotationAxis.ToolTip" xml:space="preserve">
     <value>Nombre de divisions d'échantillonnage

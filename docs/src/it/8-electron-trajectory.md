@@ -46,7 +46,7 @@ Le traiettorie degli elettroni retrodiffusi sono disegnate in **rosso**, quelle 
 - **Dall'asse Z (=direzione del fascio)** / **Dall'asse X (asse di rotazione)** / **Normale alla superficie** : allineano la vista alle direzioni standard.
 - **Numero di traiettorie da disegnare** (1–100.000, predefinito 500) : quante delle traiettorie calcolate visualizzare (disegnarle tutte e 100.000 sarebbe illeggibile e lento). Vengono prese le prime in ordine di calcolo, contando solo gli elettroni retrodiffusi quando le traiettorie che terminano nel campione sono nascoste.
 - **Disegna assi** / **Disegna cerchi guida** : le frecce degli assi e la scala delle distanze.
-- Seleziona **Mostra le traiettorie che terminano nel campione** per vedere anche i percorsi degli elettroni la cui energia scende a 2 keV o meno prima dell'uscita dal campione.
+- Seleziona **Disegna le traiettorie che terminano nel campione** per vedere anche i percorsi degli elettroni la cui energia scende a 2 keV o meno prima dell'uscita dal campione.
 - **Disegna il percorso dopo l'uscita** : continua a disegnare il percorso di un elettrone retrodiffuso dopo che ha lasciato la superficie.
 
 ---

@@ -112,8 +112,8 @@
 선택한 폴더에 TIFF 파일로 저장합니다.</value>
   </data>
   <data name="numericBoxDivisionOfRotationAngle.ToolTip" xml:space="preserve">
-    <value>회전 속도(speed) 분포에 대해 적분하기 위한
-샘플링 분할 수입니다.</value>
+    <value>회전각 분포를 적분할 때 나누는 구간 수입니다.
+0으로 설정하면 회전축마다 각도를 하나만 사용합니다.</value>
   </data>
   <data name="numericBoxDivisionOfRotationAxis.ToolTip" xml:space="preserve">
     <value>회전축에 대한 방위각

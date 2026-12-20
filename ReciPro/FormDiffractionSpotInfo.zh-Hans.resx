@@ -74,8 +74,9 @@
 各衍射结果：指数 hkl、晶面间距、
 倒易矢量 g、晶体势 Ug/Vg、
 激发误差 Sg（倒易点偏离 Ewald 球
-的距离），以及衍射波
-振幅 Φ。</value>
+的距离），以及Φ。
+在 SAED 中，Φ 是出射面上的衍射波振幅，
+在 PED 中则是平均强度的平方根。</value>
   </data>
   <data name="label14.ToolTip" xml:space="preserve">
     <value>两种势单位之间的换算：
@@ -165,19 +166,16 @@ e₀E/m₀c²（无量纲），由加速电压
 最大会聚半角，单位为毫弧度 (mrad)。只读。</value>
   </data>
   <data name="textBoxThickness.ToolTip" xml:space="preserve">
-    <value>动力学计算中使用的试样厚度，单位为
-纳米 (nm)。衍射波振幅 Φ 取决于
-该厚度。只读。</value>
+    <value>动力学计算中使用的样品厚度 (nm)。
+Φ 的值取决于此厚度。只读。</value>
   </data>
   <data name="label12.ToolTip" xml:space="preserve">
-    <value>动力学计算中使用的试样厚度，单位为
-纳米 (nm)。衍射波振幅 Φ 取决于
-该厚度。只读。</value>
+    <value>动力学计算中使用的样品厚度 (nm)。
+Φ 的值取决于此厚度。只读。</value>
   </data>
   <data name="label13.ToolTip" xml:space="preserve">
-    <value>动力学计算中使用的试样厚度，单位为
-纳米 (nm)。衍射波振幅 Φ 取决于
-该厚度。只读。</value>
+    <value>动力学计算中使用的样品厚度 (nm)。
+Φ 的值取决于此厚度。只读。</value>
   </data>
   <data name="textBoxWaveLength.ToolTip" xml:space="preserve">
     <value>入射波长，单位为纳米 (nm)。

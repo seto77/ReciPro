@@ -106,7 +106,7 @@
     <value>최대 BSE 표면 평행 거리</value>
   </data>
   <data name="checkBoxDrawAbsorved.Text" xml:space="preserve">
-    <value>시료에 흡수된 궤적 그리기</value>
+    <value>시료 안에서 끝나는 전자 궤적 그리기</value>
   </data>
   <data name="checkBoxDrawPathAfterEscape.Text" xml:space="preserve">
     <value>탈출 후 경로 그리기</value>

@@ -75,7 +75,9 @@ dinamica (metodo di Bethe): indici hkl, distanza
 interplanare, vettore reciproco g, potenziale
 cristallino Ug/Vg, errore di eccitazione Sg
 (distanza del punto reciproco dalla sfera di
-Ewald) e ampiezza dell'onda diffratta Φ.</value>
+Ewald) e Φ.
+In SAED, Φ è l’ampiezza alla superficie di uscita.
+In PED è la radice quadrata dell’intensità media.</value>
   </data>
   <data name="label14.ToolTip" xml:space="preserve">
     <value>Conversione tra le due unità di potenziale:
@@ -172,19 +174,16 @@ modalità CBED (Convergent-Beam Electron Diffraction, diffrazione
 elettronica a fascio convergente), in milliradianti (mrad). Sola lettura.</value>
   </data>
   <data name="textBoxThickness.ToolTip" xml:space="preserve">
-    <value>Spessore del campione usato nel calcolo
-dinamico, in nanometri (nm). L'ampiezza
-diffratta Φ dipende da questo spessore. Sola lettura.</value>
+    <value>Spessore del campione usato nel calcolo dinamico (nm).
+Il valore di Φ dipende da questo spessore. Sola lettura.</value>
   </data>
   <data name="label12.ToolTip" xml:space="preserve">
-    <value>Spessore del campione usato nel calcolo
-dinamico, in nanometri (nm). L'ampiezza
-diffratta Φ dipende da questo spessore. Sola lettura.</value>
+    <value>Spessore del campione usato nel calcolo dinamico (nm).
+Il valore di Φ dipende da questo spessore. Sola lettura.</value>
   </data>
   <data name="label13.ToolTip" xml:space="preserve">
-    <value>Spessore del campione usato nel calcolo
-dinamico, in nanometri (nm). L'ampiezza
-diffratta Φ dipende da questo spessore. Sola lettura.</value>
+    <value>Spessore del campione usato nel calcolo dinamico (nm).
+Il valore di Φ dipende da questo spessore. Sola lettura.</value>
   </data>
   <data name="textBoxWaveLength.ToolTip" xml:space="preserve">
     <value>Lunghezza d'onda incidente in nanometri (nm),

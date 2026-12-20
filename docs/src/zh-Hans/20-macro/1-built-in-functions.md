@@ -193,7 +193,7 @@ CBED · `0 < convergenceMrad ≤ 100` · `0.001 ≤ angularStepMrad ≤ 100` · 
 | `SaveAsTif(filename)` | TIFF. 保存包含叠加内容的显示图样，像素值为显示颜色。省略文件名时打开对话框。 |
 | `SaveAsEmf(filename)` | EMF. 保存包含叠加内容的显示图样，像素值为显示颜色。文件名以 `.svg` 或 `.pdf` 结尾时保存为 SVG 或 PDF。省略文件名时打开对话框。 <!-- 261219Cl SVG・PDF の保存 (4aef2b1a・88bb3ba1) --> |
 | `SaveAsPng(filename)` | 将当前图样保存为 PNG；省略 `filename` 则打开对话框 |
-| `SpotInfo()` | 以 CSV 字符串获取衍射点数据 |
+| `SpotInfo()` | 以 CSV 字符串获取衍射点数据。在动力学 SAED 计算中，φ 为出射面上的复振幅。在 PED 中，`φ_re` 为各取向平均强度的平方根，`φ_im` 为 0。 |
 
 本例将当前晶体在厚度为 10、20、30 nm 时的显示图像分别保存为 TIFF 文件。
 

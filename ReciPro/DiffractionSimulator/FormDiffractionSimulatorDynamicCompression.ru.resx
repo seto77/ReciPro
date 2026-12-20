@@ -112,8 +112,8 @@
 как TIFF-файл в выбранную папку.</value>
   </data>
   <data name="numericBoxDivisionOfRotationAngle.ToolTip" xml:space="preserve">
-    <value>Число делений дискретизации для интегрирования
-по распределению скорости вращения.</value>
+    <value>Число интервалов для интегрирования по распределению углов поворота.
+При 0 для каждой оси вращения используется один угол.</value>
   </data>
   <data name="numericBoxDivisionOfRotationAxis.ToolTip" xml:space="preserve">
     <value>Число делений азимутальной

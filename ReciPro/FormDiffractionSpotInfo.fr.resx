@@ -74,7 +74,9 @@ défilement plus rapide sur les grands tableaux.</value>
 diffraction (méthode de Bethe) : indices hkl, distance
 interréticulaire, vecteur réciproque g, potentiel cristallin
 Ug/Vg, erreur d'excitation Sg (distance du point réciproque
-par rapport à la sphère d'Ewald), et amplitude de l'onde diffractée Φ.</value>
+par rapport à la sphère d'Ewald), et Φ.
+En SAED, Φ est l’amplitude à la sortie. En PED,
+c’est la racine carrée de l’intensité moyenne.</value>
   </data>
   <data name="label14.ToolTip" xml:space="preserve">
     <value>Conversion entre les deux unités de potentiel :
@@ -171,19 +173,16 @@ en mode CBED (diffraction électronique en faisceau convergent),
 en milliradians (mrad). En lecture seule.</value>
   </data>
   <data name="textBoxThickness.ToolTip" xml:space="preserve">
-    <value>Épaisseur de l'échantillon utilisée dans le calcul
-dynamique, en nanomètres (nm). L'amplitude diffractée
-Φ dépend de cette épaisseur. En lecture seule.</value>
+    <value>Épaisseur de l’échantillon utilisée pour le calcul dynamique (nm).
+La valeur de Φ dépend de cette épaisseur. En lecture seule.</value>
   </data>
   <data name="label12.ToolTip" xml:space="preserve">
-    <value>Épaisseur de l'échantillon utilisée dans le calcul
-dynamique, en nanomètres (nm). L'amplitude diffractée
-Φ dépend de cette épaisseur. En lecture seule.</value>
+    <value>Épaisseur de l’échantillon utilisée pour le calcul dynamique (nm).
+La valeur de Φ dépend de cette épaisseur. En lecture seule.</value>
   </data>
   <data name="label13.ToolTip" xml:space="preserve">
-    <value>Épaisseur de l'échantillon utilisée dans le calcul
-dynamique, en nanomètres (nm). L'amplitude diffractée
-Φ dépend de cette épaisseur. En lecture seule.</value>
+    <value>Épaisseur de l’échantillon utilisée pour le calcul dynamique (nm).
+La valeur de Φ dépend de cette épaisseur. En lecture seule.</value>
   </data>
   <data name="textBoxWaveLength.ToolTip" xml:space="preserve">
     <value>Longueur d'onde du faisceau incident en nanomètres (nm),

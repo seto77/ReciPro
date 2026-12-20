@@ -112,8 +112,8 @@ l'angolo Ω complessivo di un passo fisso.</value>
 come file TIFF nella cartella scelta.</value>
   </data>
   <data name="numericBoxDivisionOfRotationAngle.ToolTip" xml:space="preserve">
-    <value>Numero di divisioni di campionamento per integrare
-sulla distribuzione della velocità di rotazione.</value>
+    <value>Numero di intervalli per integrare la distribuzione degli angoli di rotazione.
+Con 0 si usa un solo angolo per asse di rotazione.</value>
   </data>
   <data name="numericBoxDivisionOfRotationAxis.ToolTip" xml:space="preserve">
     <value>Numero di divisioni di campionamento

@@ -106,7 +106,7 @@ eixos</value>
     <value>Distância máxima de BSE paralela à superfície</value>
   </data>
   <data name="checkBoxDrawAbsorved.Text" xml:space="preserve">
-    <value>Desenhar trajetórias encerradas na amostra</value>
+    <value>Traçar trajetórias que terminam na amostra</value>
   </data>
   <data name="checkBoxDrawPathAfterEscape.Text" xml:space="preserve">
     <value>Desenhar o caminho após o escape</value>

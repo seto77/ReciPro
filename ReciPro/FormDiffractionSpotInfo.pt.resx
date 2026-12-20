@@ -75,7 +75,9 @@ difração (método de Bethe):
 índices hkl, distância interplanar, vetor recíproco g,
 potencial cristalino Ug/Vg, erro de excitação Sg
 (distância do ponto recíproco em relação à
-esfera de Ewald) e amplitude da onda difratada Φ.</value>
+esfera de Ewald) e Φ.
+Em SAED, Φ é a amplitude na superfície de saída.
+Em PED, é a raiz quadrada da intensidade média.</value>
   </data>
   <data name="label14.ToolTip" xml:space="preserve">
     <value>Conversão entre as duas unidades de
@@ -170,19 +172,16 @@ no modo CBED (Difração de Elétrons por Feixe Convergente),
 em miliradianos (mrad). Somente leitura.</value>
   </data>
   <data name="textBoxThickness.ToolTip" xml:space="preserve">
-    <value>Espessura da amostra usada no cálculo
-dinâmico, em nanômetros (nm). A amplitude
-difratada Φ depende dessa espessura. Somente leitura.</value>
+    <value>Espessura da amostra usada no cálculo dinâmico (nm).
+O valor de Φ depende dessa espessura. Somente leitura.</value>
   </data>
   <data name="label12.ToolTip" xml:space="preserve">
-    <value>Espessura da amostra usada no cálculo
-dinâmico, em nanômetros (nm). A amplitude
-difratada Φ depende dessa espessura. Somente leitura.</value>
+    <value>Espessura da amostra usada no cálculo dinâmico (nm).
+O valor de Φ depende dessa espessura. Somente leitura.</value>
   </data>
   <data name="label13.ToolTip" xml:space="preserve">
-    <value>Espessura da amostra usada no cálculo
-dinâmico, em nanômetros (nm). A amplitude
-difratada Φ depende dessa espessura. Somente leitura.</value>
+    <value>Espessura da amostra usada no cálculo dinâmico (nm).
+O valor de Φ depende dessa espessura. Somente leitura.</value>
   </data>
   <data name="textBoxWaveLength.ToolTip" xml:space="preserve">
     <value>Comprimento de onda do feixe incidente em

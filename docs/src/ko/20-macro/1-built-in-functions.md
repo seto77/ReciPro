@@ -193,7 +193,7 @@ CBED · `0 < convergenceMrad ≤ 100` · `0.001 ≤ angularStepMrad ≤ 100` · 
 | `SaveAsTif(filename)` | TIFF. 겹쳐 그린 요소와 화면 색상을 포함한 패턴을 저장합니다. 파일 이름을 생략하면 대화 상자가 열립니다. |
 | `SaveAsEmf(filename)` | EMF. 겹쳐 그린 요소와 화면 색상을 포함한 패턴을 저장합니다. 파일 이름이 `.svg` 또는 `.pdf`로 끝나면 SVG 또는 PDF로 저장합니다. 파일 이름을 생략하면 대화 상자가 열립니다. <!-- 261219Cl SVG・PDF の保存 (4aef2b1a・88bb3ba1) --> |
 | `SaveAsPng(filename)` | 현재 패턴을 PNG로 저장. `filename` 을 생략하면 대화 상자를 연다 |
-| `SpotInfo()` | 스폿 데이터를 CSV 문자열로 가져오기 |
+| `SpotInfo()` | 스폿 데이터를 CSV 문자열로 가져오기. 동역학적 SAED 계산에서 φ는 출사면의 복소 진폭입니다. PED에서 `φ_re`는 방위 평균 강도의 제곱근이고 `φ_im`은 0입니다. |
 
 이 예에서는 현재 결정의 두께가 10, 20, 30 nm일 때 표시되는 이미지를 각각 TIFF로 저장합니다.
 

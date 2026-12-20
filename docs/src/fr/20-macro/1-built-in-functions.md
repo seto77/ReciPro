@@ -193,7 +193,7 @@ CBED · `0 < convergenceMrad ≤ 100` · `0.001 ≤ angularStepMrad ≤ 100` · 
 | `SaveAsTif(filename)` | TIFF. Enregistre le cliché avec les superpositions et les couleurs affichées. Sans nom de fichier, ouvre une boîte de dialogue. |
 | `SaveAsEmf(filename)` | EMF. Enregistre le cliché avec les superpositions et les couleurs affichées. Si le nom de fichier se termine par `.svg` ou `.pdf`, enregistre en SVG ou en PDF. Sans nom de fichier, ouvre une boîte de dialogue. <!-- 261219Cl SVG・PDF の保存 (4aef2b1a・88bb3ba1) --> |
 | `SaveAsPng(filename)` | Enregistrer le diagramme actuel au format PNG ; sans `filename`, une boîte de dialogue s'ouvre |
-| `SpotInfo()` | Obtenir les données des taches sous forme de chaîne CSV |
+| `SpotInfo()` | Obtenir les données des taches sous forme de chaîne CSV. En SAED dynamique, φ est l’amplitude complexe à la sortie. En PED, `φ_re` est la racine carrée de l’intensité moyennée sur les orientations et `φ_im` est nul. |
 
 Cet exemple enregistre une image TIFF du cristal actif pour chacune des épaisseurs de 10, 20 et 30 nm.
 

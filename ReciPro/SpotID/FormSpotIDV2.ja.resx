@@ -155,13 +155,13 @@
   </data>
   <data name="buttonGlobalFit.ToolTip" xml:space="preserve">
     <value>画像全体のバックグラウンドをフィッティングし、各スポットの積分強
-度を再計算します (実験的)。ダイレクトスポットの指定が必要です。</value>
+度を再計算します (試験的機能)。ダイレクトスポットの指定が必要です。</value>
   </data>
   <data name="buttonDonut.Font" type="System.Drawing.Font, System.Drawing">
     <value>Yu Gothic UI, 7pt</value>
   </data>
   <data name="buttonDonut.ToolTip" xml:space="preserve">
-    <value>ドーナツ型バックグラウンド除去（実験的）</value>
+    <value>ドーナツ型バックグラウンド除去（試験的機能）</value>
   </data>
   <data name="numericBoxDonut.ToolTip" xml:space="preserve">
     <value>ドーナツ型バックグラウンド除去で、各スポットの

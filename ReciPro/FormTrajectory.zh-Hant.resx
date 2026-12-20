@@ -106,7 +106,7 @@
     <value>最大BSE平行表面距離</value>
   </data>
   <data name="checkBoxDrawAbsorved.Text" xml:space="preserve">
-    <value>繪製被試樣吸收的軌跡</value>
+    <value>繪製在試樣內終止的電子軌跡</value>
   </data>
   <data name="checkBoxDrawPathAfterEscape.Text" xml:space="preserve">
     <value>繪製逃逸後的路徑</value>

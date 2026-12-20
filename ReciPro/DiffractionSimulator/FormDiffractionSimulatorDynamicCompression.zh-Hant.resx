@@ -112,8 +112,8 @@
 以 TIFF 檔儲存至所選資料夾。</value>
   </data>
   <data name="numericBoxDivisionOfRotationAngle.ToolTip" xml:space="preserve">
-    <value>對旋轉速率（速度）分布進行積分時
-所用的取樣分割數。</value>
+    <value>對旋轉角分布積分時劃分的區間數。
+設為 0 時，每個旋轉軸只用一個角度。</value>
   </data>
   <data name="numericBoxDivisionOfRotationAxis.ToolTip" xml:space="preserve">
     <value>旋轉軸的方位角

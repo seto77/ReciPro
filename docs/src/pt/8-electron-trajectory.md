@@ -46,7 +46,7 @@ As trajetórias dos elétrons retroespalhados são desenhadas em **vermelho**, e
 - **Do eixo Z (=direção do feixe)** / **Do eixo X (eixo de rotação)** / **Da normal à superfície** : alinham a vista com as direções padrão.
 - **Número de trajetórias a desenhar** (1–100 000, padrão 500) : quantas das trajetórias calculadas renderizar (desenhar todas as 100 000 seria ilegível e lento). São tomadas as primeiras na ordem de cálculo, contando apenas os elétrons retroespalhados quando as trajetórias que terminam dentro da amostra estão ocultas.
 - **Desenhar eixos** / **Desenhar círculos-guia** : as setas dos eixos e a escala de distância.
-- **Desenhar trajetórias encerradas na amostra** inclui as trajetórias dos elétrons cujo rastreamento termina dentro da amostra quando a energia cai para 2 keV ou menos.
+- **Traçar trajetórias que terminam na amostra** inclui as trajetórias dos elétrons cujo rastreamento termina dentro da amostra quando a energia cai para 2 keV ou menos.
 - **Desenhar o caminho após o escape** : continua desenhando o caminho de um elétron retroespalhado depois que ele deixou a superfície.
 
 ---

@@ -106,7 +106,7 @@ axes</value>
     <value>Distance maximale des BSE parallèle à la surface</value>
   </data>
   <data name="checkBoxDrawAbsorved.Text" xml:space="preserve">
-    <value>Tracer les trajectoires interrompues dans l’échantillon</value>
+    <value>Tracer les trajectoires qui finissent dans l’échantillon</value>
   </data>
   <data name="checkBoxDrawPathAfterEscape.Text" xml:space="preserve">
     <value>Tracer le trajet après l'échappement</value>

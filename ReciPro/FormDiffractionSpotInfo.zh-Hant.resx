@@ -74,7 +74,9 @@
 各繞射結果：指數 hkl、晶面間距、
 倒晶格向量 g、晶體位能 Ug/Vg、
 激發誤差 Sg（倒晶格點與 Ewald 球
-的距離），以及繞射波振幅 Φ。</value>
+的距離），以及Φ。
+在 SAED 中，Φ 是出射面上的繞射波振幅，
+在 PED 中則是平均強度的平方根。</value>
   </data>
   <data name="label14.ToolTip" xml:space="preserve">
     <value>兩種位能單位之間的換算：
@@ -162,16 +164,16 @@ e₀E/m₀c²（無因次），由加速電壓
 最大收斂半角，單位為毫弧度 (mrad)。唯讀。</value>
   </data>
   <data name="textBoxThickness.ToolTip" xml:space="preserve">
-    <value>動力學計算中所用的試片厚度，單位為奈米
-(nm)。繞射波振幅 Φ 與此厚度有關。唯讀。</value>
+    <value>動力學計算中使用的試樣厚度 (nm)。
+Φ 的值取決於此厚度。唯讀。</value>
   </data>
   <data name="label12.ToolTip" xml:space="preserve">
-    <value>動力學計算中所用的試片厚度，單位為奈米
-(nm)。繞射波振幅 Φ 與此厚度有關。唯讀。</value>
+    <value>動力學計算中使用的試樣厚度 (nm)。
+Φ 的值取決於此厚度。唯讀。</value>
   </data>
   <data name="label13.ToolTip" xml:space="preserve">
-    <value>動力學計算中所用的試片厚度，單位為奈米
-(nm)。繞射波振幅 Φ 與此厚度有關。唯讀。</value>
+    <value>動力學計算中使用的試樣厚度 (nm)。
+Φ 的值取決於此厚度。唯讀。</value>
   </data>
   <data name="textBoxWaveLength.ToolTip" xml:space="preserve">
     <value>入射波長（nm），唯讀。

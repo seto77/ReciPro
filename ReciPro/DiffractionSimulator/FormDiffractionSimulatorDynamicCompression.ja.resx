@@ -58,7 +58,7 @@
 選択フォルダへ TIFF ファイルとして保存します。</value>
   </data>
   <data name="numericBoxDivisionOfRotationAngle.ToolTip" xml:space="preserve">
-    <value>回転速度分布を積分するためのサンプリング分割数です。</value>
+    <value>回転角の分布を積分するときの分割数です。0 にすると、回転軸ごとに 1 つの角度だけを使います。</value>
   </data>
   <data name="numericBoxDivisionOfRotationAxis.ToolTip" xml:space="preserve">
     <value>回転軸の方位角サンプリング分割数です。</value>

@@ -112,8 +112,8 @@ der Gesamtwinkel Ω um einen festen Schritt erhöht wird.</value>
 als TIFF-Datei im gewählten Ordner gespeichert.</value>
   </data>
   <data name="numericBoxDivisionOfRotationAngle.ToolTip" xml:space="preserve">
-    <value>Anzahl der Abtastunterteilungen zur Integration
-über die Verteilung der Rotationsrate (Geschwindigkeit).</value>
+    <value>Anzahl der Intervalle zur Integration über die Verteilung der Drehwinkel.
+Bei 0 wird pro Drehachse nur ein Winkel verwendet.</value>
   </data>
   <data name="numericBoxDivisionOfRotationAxis.ToolTip" xml:space="preserve">
     <value>Anzahl der azimutalen Abtast-

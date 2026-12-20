@@ -717,10 +717,10 @@ SAED・HRTEM・歳差 (PED)・CBED・STEM (プローブの伝播) の計算で�
     <value>ミラー・ブラベー指数 (hkil) を使う</value>
   </data>
   <data name="captureGUIToolStripMenuItem.Text" xml:space="preserve">
-    <value>(実験的) 画面の各部分をキャプチャ</value>
+    <value>(試験的機能) 画面の各部分をキャプチャ</value>
   </data>
   <data name="powderDiffractionFunctionToolStripMenuItem.Text" xml:space="preserve">
-    <value>(実験的) 粉末回折機能</value>
+    <value>(試験的機能) 粉末回折</value>
   </data>
   <data name="languageToolStripMenuItem.Text" xml:space="preserve">
     <value>言語(&amp;L)</value>
