@@ -177,6 +177,8 @@ public class McpServerTests
         // e = Err("simulate_haadf", new() { ["crystal_id"] = id, ["thickness_nm"] = Range(1500, 1500, 1) }); // 261218Cl 変更前 (改名)
         e = Err("simulate_stem", new() { ["crystal_id"] = id, ["thickness_nm"] = Range(1500, 1500, 1) });
         Assert.Equal("/thickness_nm/start", (string)e["field"]);
+        e = Err("simulate_saed", new() { ["crystal_id"] = id, ["thickness_nm"] = A(10, 20) }); // 261220Cl 追加: 配列は使えない。使える形を知らせる
+        Assert.Equal(("INVALID_ARGUMENT", "/thickness_nm"), ((string)e["code"], (string)e["field"])); Assert.Contains("start", e.ToJsonString());
         e = Err("simulate_saed", new() { ["crystal_id"] = id, ["thickness_nm"] = Range(1, 2, 1e-30) });
         Assert.Equal("/thickness_nm/step", (string)e["field"]);
         e = Err("simulate_cbed", new() { ["crystal_id"] = id, ["thickness_nm"] = 0 });
@@ -359,7 +361,7 @@ public class McpServerTests
         Assert.Equal("per_direction", (string)r["summary"]!["method"]); // 261219Cl 追加
         Assert.True((int)r["summary"]!["beams_used"]! > 0); // 261219Cl 追加
         Assert.Null(r["summary"]!["matrix_dimension_max"]);
-        Assert.DoesNotContain(r["notes"]!.AsArray(), n => (string)n!["code"] == "PER_DIRECTION_METHOD_USED"); // 自分で選んだときは知らせない
+        Assert.DoesNotContain(r["notes"]!.AsArray(), n => (string)n!["code"] is "PER_DIRECTION_METHOD_USED" or "PIXEL_SIZE_COARSE"); // 自分で選んだときは知らせない。261220Cl 追加: 20 pm の画素は足りている
         Assert.Equal("HAADF-STEM", (string)r["summary"]!["detector_label"]);
         Assert.Equal("outside", (string)r["summary"]!["detector_relation_to_probe"]);
         Assert.Equal(0, (double)r["summary"]!["vacuum_fraction"]!);
@@ -394,6 +396,7 @@ public class McpServerTests
             Assert.Equal((double)x![2]! / vac, (double)x[10]!, 1e-9);
         Assert.Equal([-4.0, 0.0, 4.0, -4.0, 0.0, 4.0], bfRows.Select(x => (double)x![1]!).ToArray());
         Assert.Contains(r["notes"]!.AsArray(), n => (string)n!["code"] == "LOW_ANGLE_TDS");
+        Assert.Contains(r["notes"]!.AsArray(), n => (string)n!["code"] == "PIXEL_SIZE_COARSE"); // 261220Cl 追加: λ/(4 sin α) = 25 pm (200 kV・25 mrad) より大きい 40 pm
         var bfNpy = File.ReadAllBytes(Path.Combine((string)r["result_directory"], "bf.npy"));
         Assert.Contains("'shape': (2, 3, 3, 20, 20)", System.Text.Encoding.ASCII.GetString(bfNpy, 10, BitConverter.ToUInt16(bfNpy, 8)));
         Assert.Equal(1, (int)bfSum["representative"]!["defocus_index"]!);
@@ -408,7 +411,8 @@ public class McpServerTests
 
         // 261218Cl 追加 (codex2 a3 §B-2): 収束 20 mrad の ABF (12〜24 mrad) は円錐の縁をまたぐ → 見出しは角度、注記
         var straddle = s.CallOk("simulate_stem", new JsonObject { ["crystal_id"] = si, ["method"] = "per_direction", ["detector"] = "abf", ["convergence_mrad"] = 20, ["angular_step_mrad"] = 2, ["beams"] = 20, ["field_nm"] = 0.4, ["pixel_nm"] = 0.04 });
-        Assert.Equal("STEM (12–24 mrad)", (string)straddle["detector"]);
+        // Assert.Equal("STEM (12–24 mrad)", (string)straddle["detector"]); // 261220Cl 変更前: detector は引数と同じ名前、表示名は detector_label
+        Assert.Equal(("abf", "STEM (12–24 mrad)"), ((string)straddle["detector"], (string)straddle["detector_label"]));
         Assert.Equal(21, (int)straddle["probe_grid_across"]!); // 261219Cl 追加
         Assert.Equal("succeeded", (string)s.Wait((string)straddle["job_id"], 600)["state"]);
         r = s.CallOk("job_result", new JsonObject { ["job_id"] = (string)straddle["job_id"] });
@@ -470,6 +474,13 @@ public class McpServerTests
         File.WriteAllText(oldManifest, edited.ToJsonString());
         s.CallOk("show_result", new JsonObject { ["job_id"] = jobId });
         Assert.Contains(Directory.GetFiles((string)r["result_directory"], "show_*.mcr"), f => File.ReadAllText(f).Contains("s.Method = 'shared_matrix'"));
+        // 261220Cl 追加 (codex2 a34 A-3、上限は 3 → 8): 自動で選ばれる層の数も、画面で選べる範囲 (8 まで) なので、そのまま書く
+        edited = JsonNode.Parse(saved)!.AsObject(); edited["effective"]!["holz_layers"] = 4;
+        File.WriteAllText(oldManifest, edited.ToJsonString());
+        s.CallOk("show_result", new JsonObject { ["job_id"] = jobId });
+        Assert.Contains(Directory.GetFiles((string)r["result_directory"], "show_*.mcr"), f => File.ReadAllText(f).Contains("_set(s, 'HolzLayers', 4)"));
+        var tooMany = s.Call("simulate_stem", new JsonObject { ["crystal_id"] = si, ["method"] = "shared_matrix", ["holz_layers"] = 9 })["structuredContent"]!["error"]!;
+        Assert.Equal(("INVALID_ARGUMENT", "/holz_layers"), ((string)tooMany["code"], (string)tooMany["field"]));
         File.WriteAllText(oldManifest, saved);
         // 値の誤りと、使えない方法の指定は、仕事を始める前に断る
         Assert.Equal("INVALID_ARGUMENT", (string)s.Call("simulate_stem", new JsonObject { ["crystal_id"] = si, ["elastic_limit_mrad"] = 20 })["structuredContent"]!["error"]!["code"]);
@@ -639,14 +650,15 @@ public class McpServerTests
             var job = (string)s.CallOk("simulate_cbed", new JsonObject { ["crystal_id"] = id, ["zone"] = A(0, 0, 1), ["convergence_mrad"] = 12, ["thickness_nm"] = 50, ["beams"] = 30 })["job_id"];
             Assert.Equal("succeeded", (string)s.Wait(job)["state"]);
             var res = s.Call("job_result", new JsonObject { ["job_id"] = job });
-            var overlap = res["structuredContent"]!["notes"]!.AsArray().Single(n => (string)n!["code"] == "DISKS_OVERLAP")!;
-            Assert.Equal(policy == "all", ((string)overlap["message"]!).Contains("mrad apart"));
+            // 261220Cl 変更 (codex2 a43 #6): strict では、円盤が重なることを示すコードも返さない (格子の大きさの手がかりになる)。ほかに注記があることだけを知らせる
             Assert.Equal(policy == "all", res.ToJsonString().Contains("mrad apart")); // 本文にも出ない
+            Assert.Equal(policy != "strict", res.ToJsonString().Contains("DISKS_OVERLAP"));
             if (policy == "strict")
             {
-                Assert.Equal("DISKS_OVERLAP", (string)overlap["message"]);
+                Assert.Equal("NOTES_WITHHELD", (string)Assert.Single(res["structuredContent"]!["notes"]!.AsArray())!["code"]);
                 Assert.Equal(new[] { "crystal_id", "elapsed_s" }, res["structuredContent"]!["summary"]!.AsObject().Select(kv => kv.Key).Order());
             }
+            else Assert.Equal(policy == "all", ((string)res["structuredContent"]!["notes"]!.AsArray().Single(n => (string)n!["code"] == "DISKS_OVERLAP")!["message"]!).Contains("mrad apart"));
         }
 
         // 261218Cl 追加 (codex2 a6 §2-2 A): 刻みの注記は電圧・厚さ・収束角・刻みだけから → by_origin でも原文を返す
@@ -683,7 +695,55 @@ public class McpServerTests
         Assert.NotEqual(Path.GetDirectoryName(pub), Path.GetDirectoryName(priv));
         Assert.DoesNotContain("Secret", File.ReadAllText(pub));
         Assert.Contains("SecretNa", File.ReadAllText(priv));
-        Policy(null);
+
+        // 261220Cl 追加 (codex2 a32 §1-2): 既定 (by_origin) になるのは、設定のファイルが無いときと、中身が空のオブジェクトのときだけ。null・型違い・知らない値・壊れた中身と、項目名の誤り (codex2 a44) は strict
+        var settings = Path.Combine(s.Home, "settings.json");
+        JsonObject Structure() => s.CallOk("crystal_structure", new JsonObject { ["crystal_id"] = id });
+        foreach (var (text, strict) in new[] { ("{}", false), ("{\"return_polcy\":\"strict\"}", true), ("null", true), ("[]", true), ("{\"return_policy\":null}", true), ("{\"return_policy\":5}", true),
+            ("{\"return_policy\":\"All\"}", true), ("{\"return_policy\":", true), ("", true), ("{\"return_policy\":\"by_origin\"}", false) })
+        {
+            File.WriteAllText(settings, text);
+            Assert.True(strict == (Structure()["formula"] == null), text);
+        }
+        File.Delete(settings);
+        Assert.NotNull(Structure()["formula"]);
+
+        // 261220Cl 追加 (codex2 a32 §1-1): その場で答える道具も、by_origin では私有の名前・ラベル・ファイル名を、本文と構造化データのどちらにも書かない
+        JsonArray Ref(int[] hkl, double deg) => [new JsonObject { ["hkl"] = A(hkl), ["angle_deg"] = deg }];
+        var spots = Ref([2, 0, 0], 0); spots.Add(Ref([0, 2, 0], 90)[0]!.DeepClone());
+        foreach (var (tool, args) in new (string, JsonObject)[]
+        {
+            ("crystal_structure", new() { ["crystal_id"] = id }),
+            ("crystal_geometry", new() { ["crystal_id"] = id, ["planes"] = new JsonArray(A(1, 1, 1)) }),
+            ("powder_pattern", new() { ["crystal_id"] = id }),
+            ("stereonet", new() { ["crystal_id"] = id, ["planes"] = new JsonArray(A(1, 1, 1)) }),
+            ("electron_trajectory", new() { ["crystal_id"] = id, ["electrons"] = 500 }),
+            ("index_spot_pattern", new() { ["crystal_ids"] = new JsonArray(id), ["d1_angstrom"] = 2.82, ["d2_angstrom"] = 2.82, ["angle_deg"] = 90 }),
+            ("holder_tilt", new() { ["crystal_id"] = id, ["reference_spots"] = spots, ["tilt_x_direction_deg"] = 0, ["tilt_y_polarity"] = "+", ["tilt_x_limit_deg"] = 45, ["tilt_y_limit_deg"] = 45, ["targets"] = new JsonArray(A(1, 0, 1)) }),
+            ("list_imported_crystals", []),
+            ("import_input", new() { ["file_ref"] = mine }),
+        })
+        {
+            var all = s.Call(tool, args);
+            Assert.False(all["isError"]?.GetValue<bool>() == true, tool + ": " + all.ToJsonString());
+            foreach (var secret in new[] { "Secret", "nacl.cif" })
+                Assert.False(all.ToJsonString().Contains(secret), tool + " " + secret);
+        }
+
+        // 261220Cl 追加 (codex2 a32 §2-4): 忘れると、crystal_structure が書いた構造の写しも消える
+        // 261220Cl 変更 (codex2 a34 §B-6): 利用者が編集したファイルは残して、そう答える。元に戻せば、次に消える
+        Assert.True(File.Exists(priv));
+        var written = File.ReadAllBytes(priv);
+        File.AppendAllText(priv, "# edited by the user\n");
+        var forget = s.CallOk("forget_imported_crystal", new JsonObject { ["crystal_id"] = id });
+        Assert.Equal((true, "[\"structure.cif\"]"), ((bool)forget["forgotten"]!, forget["files_left"]!.ToJsonString()));
+        Assert.EndsWith("# edited by the user\n", File.ReadAllText(priv));
+        Assert.False(File.Exists(Path.Combine(Path.GetDirectoryName(priv)!, "atoms.csv")));
+        File.WriteAllBytes(priv, written);
+        Assert.True((bool)s.CallOk("forget_imported_crystal", new JsonObject { ["crystal_id"] = id })["forgotten"]!);
+        Assert.False(Directory.Exists(Path.GetDirectoryName(priv)));
+        Assert.False((bool)s.CallOk("forget_imported_crystal", new JsonObject { ["crystal_id"] = id })["forgotten"]!);
+        Assert.True(File.Exists(pub));
 
         // stderr にも私有の中身を書かない
         Assert.DoesNotContain(s.StderrLines, l => l.Contains("Secret"));
@@ -1335,6 +1395,124 @@ public class McpServerTests
         public int GetHashCode(double x) => 0;
     }
 
+    /// <summary>261220Cl 追加: AI に届く案内。Claude Code は案内文とツールの説明を 2048 字で切り、構造化の応答があると text を AI に渡さない (どちらも試用で分かった)</summary>
+    [Fact]
+    public void GuidanceReachesTheAssistant()
+    {
+        using var s = new McpServerProcess();
+        var instructions = (string)s.Initialize()["instructions"];
+        Assert.InRange(instructions.Length, 500, 2048);
+        var tools = s.Request("tools/list")["tools"]!.AsArray();
+        Assert.All(tools, t => Assert.InRange(((string)t!["description"]).Length, 50, 2048));
+        Assert.All(tools, t => Assert.Contains((string)t!["name"], instructions + " job_cancel")); // どのツールも案内文に名前がある
+        // 説明文は構造化の応答の message にも入る。注記は notes にあるので message には書かない
+        var r = s.Call("resolve_crystal", new() { ["query"] = "quartz" });
+        Assert.StartsWith((string)r["structuredContent"]!["message"], (string)r["content"]![0]!["text"]);
+        Assert.Contains("\nNotes for the user:\n", (string)r["content"]![0]!["text"]);
+        Assert.DoesNotContain("Notes for the user", (string)r["structuredContent"]!["message"]);
+        Assert.Contains("Macros...", (string)s.CallOk("list_saved_macros", [])["message"]); // 許可のしかた
+        // 利用者の結晶: 全部を返さないことと、設定を変えられるのは利用者だけであることを伝える
+        var cif = (string)s.CallOk("crystal_structure", new() { ["crystal_id"] = (string)r["structuredContent"]!["candidates"]![0]!["crystal_id"] })["files"]!["cif"];
+        var copy = Path.Combine(s.Home, "mine.cif");
+        File.Copy(cif, copy);
+        var mine = s.CallOk("import_input", new() { ["file_ref"] = copy });
+        Assert.Contains("only the user can change it", (string)mine["message"]);
+        var id = (string)s.CallOk("simulate_saed", new() { ["crystal_id"] = (string)mine["crystal_id"], ["beams"] = 30 })["job_id"];
+        Assert.Contains("job_result", (string)s.Wait(id)["message"]);
+        var result = s.CallOk("job_result", new() { ["job_id"] = id });
+        Assert.Contains("only the user can change it", (string)result["message"]);
+        Assert.Contains("show_result", (string)result["message"]);
+    }
+
+    /// <summary>261220Cl 追加: job_status は仕事の終わりを待って答える。待っている間も他の呼び出しは動き、接続が切れれば待つのをやめる</summary>
+    [Fact]
+    public void JobStatusWaitsForTheEnd()
+    {
+        using var s = new McpServerProcess();
+        s.Initialize();
+        const string id = "job_0123456789ab";
+        var dir = Directory.CreateDirectory(Path.Combine(s.Home, "jobs", id)).FullName;
+        using (var me = System.Diagnostics.Process.GetCurrentProcess()) // 走っている仕事の記録 (この試験のプロセスを計算の担い手に見せる)
+            File.WriteAllText(Path.Combine(dir, "job.json"), new JsonObject
+            {
+                ["Id"] = id, ["Tool"] = "simulate_saed", ["Origin"] = "public", ["State"] = "running", ["Stage"] = "x",
+                ["Pid"] = me.Id, ["Start"] = me.StartTime.ToUniversalTime().Ticks, ["Seconds"] = 1,
+            }.ToJsonString());
+        var clock = System.Diagnostics.Stopwatch.StartNew();
+        Assert.Equal("running", (string)s.CallOk("job_status", new() { ["job_id"] = id, ["wait_s"] = 0 })["state"]);
+        Assert.InRange(clock.Elapsed.TotalSeconds, 0, 5);
+        clock.Restart();
+        Assert.Equal("running", (string)s.CallOk("job_status", new() { ["job_id"] = id, ["wait_s"] = 2 })["state"]);
+        Assert.InRange(clock.Elapsed.TotalSeconds, 1.9, 8);
+        foreach (var bad in new JsonNode[] { -1, 51, "10" })
+            Assert.Equal("INVALID_ARGUMENT", (string)s.Call("job_status", new() { ["job_id"] = id, ["wait_s"] = bad })["structuredContent"]!["error"]!["code"]);
+
+        var waiting = System.Threading.Tasks.Task.Run(() => s.CallOk("job_status", new() { ["job_id"] = id, ["wait_s"] = 50 }));
+        Thread.Sleep(500);
+        clock.Restart();
+        Assert.Single(s.CallOk("job_list", [])["jobs"]!.AsArray()); // 待っている間の別の呼び出し
+        Assert.InRange(clock.Elapsed.TotalSeconds, 0, 5);
+        Assert.False(waiting.IsCompleted);
+        File.WriteAllText(Path.Combine(dir, "error.json"), """{ "code": "NUMERIC_FAILURE", "message": "x" }"""); // 仕事が (失敗で) 終わった
+        Assert.True(waiting.Wait(5000));
+        Assert.Equal("failed", (string)waiting.Result["state"]);
+
+        File.Delete(Path.Combine(dir, "error.json"));
+        _ = System.Threading.Tasks.Task.Run(() => { try { s.Call("job_status", new() { ["job_id"] = id, ["wait_s"] = 50 }); } catch (Exception) { } });
+        Thread.Sleep(500);
+        Assert.Equal(0, s.CloseAndWait(10));
+    }
+
+    /// <summary>261220Cl 追加 (codex2 a43 #7・a46 #7): 記録が別のプロセスで使用中のジョブは JOB_BUSY (もう一度呼べる) になり、同時に動かせる数の上限にも数える</summary>
+    [Fact]
+    public void BusyRecordsAndTheLimitOfJobs()
+    {
+        using var s = new McpServerProcess();
+        s.Initialize();
+        var si = s.ResolveId("Si");
+        var ids = Enumerable.Range(0, 32).Select(i => $"job_0123456789{i:x2}").ToArray();
+        using (var me = System.Diagnostics.Process.GetCurrentProcess()) // 走っている計算の記録 32 件 (この試験のプロセスを計算の担い手に見せる)
+            foreach (var id in ids)
+                File.WriteAllText(Path.Combine(Directory.CreateDirectory(Path.Combine(s.Home, "jobs", id)).FullName, "job.json"), new JsonObject
+                {
+                    ["Id"] = id, ["Tool"] = "simulate_saed", ["Origin"] = "public", ["State"] = "running", ["Stage"] = "x",
+                    ["Pid"] = me.Id, ["Start"] = me.StartTime.ToUniversalTime().Ticks, ["Seconds"] = 1,
+                }.ToJsonString());
+        JsonNode start() => s.Call("simulate_saed", new() { ["crystal_id"] = si, ["beams"] = 20 })["structuredContent"]!;
+        Assert.Equal("TOO_MANY_JOBS", (string)start()["error"]!["code"]);
+        using (var record = new Mutex(false, "ReciPro.Mcp." + ids[0], new NamedWaitHandleOptions { CurrentUserOnly = true, CurrentSessionOnly = false }))
+        {
+            record.WaitOne();
+            try
+            {
+                var clock = System.Diagnostics.Stopwatch.StartNew();
+                var e = s.Call("job_status", new() { ["job_id"] = ids[0], ["wait_s"] = 0 })["structuredContent"]!["error"]!;
+                Assert.Equal(("JOB_BUSY", true), ((string)e["code"], (bool)e["retryable"]!));
+                Assert.InRange(clock.Elapsed.TotalSeconds, 0, 5);
+                Assert.Equal("TOO_MANY_JOBS", (string)start()["error"]!["code"]); // 31 件 + 使用中の 1 件
+            }
+            finally { record.ReleaseMutex(); }
+        }
+        Assert.Equal("running", (string)s.CallOk("job_status", new() { ["job_id"] = ids[0], ["wait_s"] = 0 })["state"]);
+        Directory.Delete(Path.Combine(s.Home, "jobs", ids[0]), true);
+        Assert.Equal("succeeded", (string)s.Wait((string)start()["job_id"]!, 120)["state"]); // 1 件空けば受け付ける
+    }
+
+    /// <summary>261220Cl 追加 (codex2 a43 #5): メモリの少ない PC を、.NET のヒープの上限で再現する</summary>
+    [Fact]
+    public void EbsdRefusesWhenMemoryIsShort()
+    {
+        using var s = new McpServerProcess(new Dictionary<string, string> { ["DOTNET_GCHeapHardLimit"] = "0x40000000" }); // 1 GiB
+        s.Initialize();
+        var si = s.ResolveId("silicon");
+        JsonNode err(int grid, int electrons) => s.Call("simulate_ebsd", new() { ["crystal_id"] = si, ["beams"] = 16, ["master_grid"] = grid, ["incident_electrons"] = electrons })["structuredContent"]!["error"]!;
+        var e = err(512, 100_000);
+        Assert.Equal(("TOO_LARGE", "/master_grid"), ((string)e["code"], (string)e["field"]));
+        e = err(128, 20_000_000);
+        Assert.Equal(("TOO_LARGE", "/incident_electrons"), ((string)e["code"], (string)e["field"]));
+        Assert.Empty(s.CallOk("job_list", new())["jobs"]!.AsArray());
+    }
+
     // 261212Ch 追加。実プロセスは止めず、PID が再利用された記録と壊れた記録を再現する。
     [Fact]
     public void InterruptedJobDoesNotStayRunning()
@@ -1389,7 +1567,7 @@ public class McpServerTests
             File.Delete(input);
             first.CallOk("forget_imported_crystal", new() { ["crystal_id"] = mine });
             Assert.Equal(0, first.CloseAndWait(10));
-            Assert.Equal("queued", (string)second.CallOk("job_status", new() { ["job_id"] = id })["state"]);
+            Assert.Equal("queued", (string)second.CallOk("job_status", new() { ["job_id"] = id, ["wait_s"] = 0 })["state"]); // 261220Cl 変更: wait_s (既定は 10 秒まで待つ)
             second.CallOk("job_cancel", new() { ["job_id"] = cancel });
             Assert.Equal("cancelled", (string)second.Wait(cancel, 15)["state"]);
             Assert.Equal("cancelled", (string)second.CallOk("job_cancel", new() { ["job_id"] = cancel })["state"]);
@@ -1461,7 +1639,7 @@ public class McpServerTests
             saed = (string)first.CallOk("simulate_saed", new() { ["crystal_id"] = cid, ["zone"] = A(1, 1, 0), ["beams"] = 30 })["job_id"];
             Assert.Equal("succeeded", (string)second.Wait(saed, 60)["state"]);
 
-            var status = second.CallOk("job_status", new() { ["job_id"] = cbed });
+            var status = second.CallOk("job_status", new() { ["job_id"] = cbed, ["wait_s"] = 0 }); // 261220Cl 変更: wait_s
             Assert.Equal("queued", (string)status["state"]);
             var before = Assert.Single(status["waiting_for"].AsArray());
             Assert.Equal(running, (string)before["job_id"]);
@@ -1499,7 +1677,7 @@ public class McpServerTests
             record["Stage"] = "queued";
             File.WriteAllText(Path.Combine(dir, "job.json"), record.ToJsonString());
             second.CallOk("job_cancel", new() { ["job_id"] = running });
-            Assert.Empty(second.CallOk("job_status", new() { ["job_id"] = cbed })["waiting_for"].AsArray());
+            Assert.Empty(second.CallOk("job_status", new() { ["job_id"] = cbed, ["wait_s"] = 0 })["waiting_for"].AsArray()); // 261220Cl 変更: wait_s
             File.WriteAllText(Path.Combine(dir, "job.json"), "{");
             Assert.Equal(1, (int)second.CallOk("job_list", [])["unreadable"]);
             Assert.Equal("INVALID_ARGUMENT", (string)second.Call("job_list", new() { ["state"] = "done" })["structuredContent"]["error"]["code"]);
@@ -1592,20 +1770,25 @@ public class McpServerTests
         using var quick = LaneMutex(s.Home, "quick");
         using var slow = LaneMutex(s.Home, "long");
         string saed, cbed;
-        quick.WaitOne();
-        slow.WaitOne();
-        try
+        bool overlap = false; // 261220Cl 変更: 混んだ PC では片方の子の起動が遅れ、重ならずに終わることがあった → CBED を重く (40 本・0.2 mrad → 100 本・0.1 mrad) し、3 回まで試す
+        for (int attempt = 0; ; attempt++)
         {
-            cbed = (string)s.CallOk("simulate_cbed", new() { ["crystal_id"] = id, ["zone"] = A(1, 1, 1), ["beams"] = 40, ["convergence_mrad"] = 4, ["angular_step_mrad"] = 0.2 })["job_id"];
-            saed = (string)s.CallOk("simulate_saed", args)["job_id"];
+            quick.WaitOne();
+            slow.WaitOne();
+            try
+            {
+                cbed = (string)s.CallOk("simulate_cbed", new() { ["crystal_id"] = id, ["zone"] = A(1, 1, 1), ["beams"] = 100, ["convergence_mrad"] = 4, ["angular_step_mrad"] = 0.1 })["job_id"];
+                saed = (string)s.CallOk("simulate_saed", args)["job_id"];
+            }
+            finally { slow.ReleaseMutex(); quick.ReleaseMutex(); }
+            Assert.Equal("succeeded", (string)s.Wait(saed, 240)["state"]);
+            Assert.Equal("succeeded", (string)s.Wait(cbed, 240)["state"]);
+            var a = JsonNode.Parse(File.ReadAllText(Path.Combine(s.Home, "jobs", saed, "manifest.json")));
+            var b = JsonNode.Parse(File.ReadAllText(Path.Combine(s.Home, "jobs", cbed, "manifest.json")));
+            overlap = a["started_utc"].GetValue<DateTime>() < b["finished_utc"].GetValue<DateTime>() && b["started_utc"].GetValue<DateTime>() < a["finished_utc"].GetValue<DateTime>();
+            if (overlap || attempt == 2) break;
         }
-        finally { slow.ReleaseMutex(); quick.ReleaseMutex(); }
-        Assert.Equal("succeeded", (string)s.Wait(saed, 120)["state"]);
-        Assert.Equal("succeeded", (string)s.Wait(cbed, 120)["state"]);
-        var a = JsonNode.Parse(File.ReadAllText(Path.Combine(s.Home, "jobs", saed, "manifest.json")));
-        var b = JsonNode.Parse(File.ReadAllText(Path.Combine(s.Home, "jobs", cbed, "manifest.json")));
-        Assert.True(a["started_utc"].GetValue<DateTime>() < b["finished_utc"].GetValue<DateTime>() &&
-                    b["started_utc"].GetValue<DateTime>() < a["finished_utc"].GetValue<DateTime>(), "SAED and CBED did not overlap.");
+        Assert.True(overlap, "SAED and CBED did not overlap.");
         var rows = s.CallOk("job_result", new() { ["job_id"] = saed, ["limit"] = 1000 })["table"]["rows"].AsArray();
         var tolerance = 1e-9 * solo.Values.Max();
         foreach (var row in rows)
@@ -2032,7 +2215,7 @@ public class McpServerTests
             full = s.Call("job_result", new JsonObject { ["job_id"] = job });
             Assert.Equal(policy == "all" ? 2 : 0, full["content"]!.AsArray().Count(c => (string)c!["type"] == "image"));
             var text = full.ToJsonString();
-            foreach (var secret in new[] { "SecretName123", "rotation_row_major", "strongest_zone_axes", "backscattered_fraction", "intensity_max" })
+            foreach (var secret in new[] { "SecretName123", "rotation_row_major", "prominent_zone_axes", "backscattered_fraction", "intensity_max" })
                 Assert.Equal(policy == "all", text.Contains(secret));
             var summary = full["structuredContent"]!["summary"]!.AsObject();
             if (policy == "strict") Assert.Equal(new[] { "crystal_id", "elapsed_s" }, summary.Select(kv => kv.Key).Order());
@@ -2040,7 +2223,10 @@ public class McpServerTests
             {
                 Assert.Equal(-70, (double)summary["sample_tilt_deg"]!);
                 Assert.Equal(35, (double)summary["pattern_center"]!["distance_mm"]!);
-                Assert.Contains(full["structuredContent"]!["notes"]!.AsArray(), n => (string)n!["code"] == "EBSD_ADP_ASSUMED" && ((string)n["message"]).Contains("0.5 Å²"));
+                // 仮定した B は知らせる。席の数は by_origin では返さない
+                var adp = (string)full["structuredContent"]!["notes"]!.AsArray().Single(n => (string)n!["code"] == "EBSD_ADP_ASSUMED")!["message"];
+                Assert.Contains("0.5 Å²", adp);
+                Assert.Equal(policy == "all", adp.Contains("2 atom sites"));
             }
         }
     }

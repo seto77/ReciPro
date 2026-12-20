@@ -30,7 +30,7 @@ internal static class HrtemCalculation
             "so a thickness-defocus map is one call. Defocus < 0 is underfocus (Scherzer = -sqrt(4/3 Cs lambda) for Cs > 0, +sqrt(4/3 |Cs| lambda) for Cs < 0). " +
             "The image is periodic; its center is the center of the unit cell projected along the zone axis; +Y is the normal of up_hkl. Intensity is relative to the incident beam (1); " +
             "the beams stopped by the aperture and the absorbed electrons are not put back. The summary gives the Scherzer defocus, point resolution 0.66 |Cs|^(1/4) lambda^(3/4) and " +
-            "information limit (where the temporal envelope falls to e^-2; not a frequency limit of the TCC image as a whole). Returns a job_id at once: poll job_status, then call job_result. Pass notes[] on to the user.",
+            "information limit (where the temporal envelope falls to e^-2; not a frequency limit of the TCC image as a whole). Returns a job_id at once: call job_status, which waits for the end, then job_result. Pass notes[] on to the user.",
             """
             {
               "type": "object",
@@ -115,11 +115,11 @@ internal static class HrtemCalculation
         }
         var voltage = number("voltage_kv", 1, 1000, DefaultVoltageKv, $"accelerating voltage {DefaultVoltageKv} kV", $"加速電圧 {DefaultVoltageKv} kV");
         var beams = args.Int("beams", 8, 1000, DefaultBeams);
-        if (!args.Has("beams")) addDefault($"{DefaultBeams} beams (Bloch waves)", $"ビーム (Bloch 波) {DefaultBeams} 本");
+        if (!args.Has("beams")) addDefault($"{DefaultBeams} beams (Bloch waves)", $"回折波の数 {DefaultBeams}");
         var cs = number("cs_mm", -10, 10, DefaultCsMm, $"Cs {DefaultCsMm} mm", $"Cs {DefaultCsMm} mm");
         var cc = number("cc_mm", 0, 10, DefaultCcMm, $"Cc {DefaultCcMm} mm", $"Cc {DefaultCcMm} mm");
-        var spread = number("energy_spread_ev", 0, 10, DefaultEnergySpreadEv, $"energy spread {DefaultEnergySpreadEv} eV (FWHM)", $"エネルギーの広がり {DefaultEnergySpreadEv} eV (FWHM)");
-        var beta = number("beta_mrad", 0, 10, DefaultBetaMrad, $"illumination semi-angle {DefaultBetaMrad} mrad", $"照射の半角 {DefaultBetaMrad} mrad");
+        var spread = number("energy_spread_ev", 0, 10, DefaultEnergySpreadEv, $"energy spread {DefaultEnergySpreadEv} eV (FWHM)", $"電子線のエネルギー幅 {DefaultEnergySpreadEv} eV (半値全幅)");
+        var beta = number("beta_mrad", 0, 10, DefaultBetaMrad, $"illumination semi-angle {DefaultBetaMrad} mrad", $"照射半角 {DefaultBetaMrad} mrad");
         double aperture;
         if (!args.Has("aperture_mrad")) { aperture = DefaultApertureMrad; addDefault($"objective aperture {DefaultApertureMrad} mrad", $"対物絞り {DefaultApertureMrad} mrad"); }
         else if (args.Raw("aperture_mrad") is { ValueKind: JsonValueKind.String } a)
@@ -127,20 +127,20 @@ internal static class HrtemCalculation
         else aperture = args.Number("aperture_mrad", 0.5, 500, 0);
         var model = args.String("coherence_model", 1, 10, "linear");
         if (model is not ("linear" or "tcc")) throw new McpToolException(new McpError("INVALID_ARGUMENT", "coherence_model is \"linear\" or \"tcc\".", "/coherence_model"));
-        if (!args.Has("coherence_model")) addDefault("linear-image (quasi-coherent) model", "線形像 (準コヒーレント) のモデル");
+        if (!args.Has("coherence_model")) addDefault("linear-image (quasi-coherent) model", "線形像モデル (準コヒーレント近似)");
 
         double[] thicknesses;
-        if (!args.Has("thickness_nm")) { thicknesses = [DefaultThicknessNm]; addDefault($"thickness {DefaultThicknessNm} nm", $"厚さ {DefaultThicknessNm} nm"); }
+        if (!args.Has("thickness_nm")) { thicknesses = [DefaultThicknessNm]; addDefault($"thickness {DefaultThicknessNm} nm", $"試料厚さ {DefaultThicknessNm} nm"); }
         else
         {
             var t = args.Raw("thickness_nm");
-            thicknesses = t.ValueKind == JsonValueKind.Object ? SaedCalculation.ThicknessSeries(t, MaxSeriesPoints, 1000, positive: true) : [McpArgs.NumberOf(t, "thickness_nm", 0, 1000, minExclusive: true)];
+            thicknesses = t.ValueKind == JsonValueKind.Object ? SaedCalculation.ThicknessSeries(t, MaxSeriesPoints, 1000, positive: true) : [McpArgs.NumberOf(t, "thickness_nm", 0, 1000, minExclusive: true, expected: SaedCalculation.NumberOrSeries)];
         }
         var lambda = UniversalConstants.Convert.EnergyToElectronWaveLength(voltage);
         var scherzer = cs == 0 ? 0 : HrtemImaging.ScherzerNm(cs * 1e6, lambda); // Cs 0 では Scherzer の条件が無い → 0 (−0 を出さない)
         double[] defocuses;
         var isScherzer = false;
-        if (!args.Has("defocus_nm")) { defocuses = [scherzer]; isScherzer = true; if (cs == 0) addDefault("defocus 0 nm (Cs 0: no Scherzer defocus)", "デフォーカス 0 nm (Cs 0 では Scherzer の条件が無い)"); else addDefault($"Scherzer defocus {scherzer:0.##} nm", $"Scherzer デフォーカス {scherzer:0.##} nm"); }
+        if (!args.Has("defocus_nm")) { defocuses = [scherzer]; isScherzer = true; if (cs == 0) addDefault("defocus 0 nm (Cs 0: no Scherzer defocus)", "デフォーカス 0 nm (Cs = 0 のため)"); else addDefault($"Scherzer defocus {scherzer:0.##} nm", $"シェルツァーデフォーカス {scherzer:0.##} nm"); }
         else
         {
             var d = args.Raw("defocus_nm");
@@ -150,16 +150,16 @@ internal static class HrtemCalculation
                 defocuses = [scherzer];
                 isScherzer = true;
                 if (cs == 0) // 261211Cl 追加 (codex 査読): 要約を返さない設定でも伝わるよう注記に
-                    notes.Add(new McpNote("NO_SCHERZER_DEFOCUS", "Cs is 0, so there is no Scherzer defocus; defocus 0 nm was used.", "Cs が 0 なので Scherzer の条件が無く、デフォーカス 0 nm で計算しました。", "/defocus_nm"));
+                    notes.Add(new McpNote("NO_SCHERZER_DEFOCUS", "Cs is 0, so there is no Scherzer defocus; defocus 0 nm was used.", "Cs = 0 ではシェルツァーデフォーカスを定義できないため、デフォーカス 0 nm で計算しました。", "/defocus_nm"));
             }
-            else defocuses = d.ValueKind == JsonValueKind.Object ? DefocusSeries(d) : [McpArgs.NumberOf(d, "defocus_nm", -10000, 10000)];
+            else defocuses = d.ValueKind == JsonValueKind.Object ? DefocusSeries(d) : [McpArgs.NumberOf(d, "defocus_nm", -10000, 10000, expected: SaedCalculation.NumberOrSeries)];
         }
         if (thicknesses.Length * defocuses.Length > MaxPanels)
             throw new McpToolException(new McpError("TOO_MANY_POINTS", $"{thicknesses.Length} thicknesses x {defocuses.Length} defocuses = {thicknesses.Length * defocuses.Length} images; at most {MaxPanels}.", "/defocus_nm",
                 Suggestion: "Use larger steps for thickness_nm or defocus_nm."));
 
         var field = number("field_nm", 0, 20, DefaultFieldNm, $"field {DefaultFieldNm} nm", $"視野 {DefaultFieldNm} nm", minExclusive: true);
-        var pixel = number("pixel_nm", 0.001, 0.1, DefaultPixelNm, $"pixel {DefaultPixelNm} nm", $"画素 {DefaultPixelNm} nm");
+        var pixel = number("pixel_nm", 0.001, 0.1, DefaultPixelNm, $"pixel {DefaultPixelNm} nm", $"ピクセルサイズ {DefaultPixelNm} nm");
         var pixels = (int)Math.Round(field / pixel);
         if (pixels < 8 || pixels > MaxImagePixels)
             throw new McpToolException(new McpError("INVALID_ARGUMENT", $"field_nm / pixel_nm = {pixels} pixels; 8 to {MaxImagePixels}.", "/field_nm",
@@ -171,14 +171,14 @@ internal static class HrtemCalculation
 
         if (defaults.Count > 0)
             notes.Add(new McpNote("DEFAULT_APPLIED", $"Defaults used (preset {Preset}): " + string.Join(", ", defaults.Select(d => d.En)) + ".",
-                $"既定で補いました (プリセット {Preset}): " + string.Join("、", defaults.Select(d => d.Ja)) + "。"));
+                $"次の項目には既定値 (プリセット {Preset}) を使用しました: " + string.Join("、", defaults.Select(d => d.Ja)) + "。"));
 
         var settings = new HrtemImaging.Settings(beams, voltage, cs * 1e6, cc * 1e6, spread / 1000, beta / 1000, aperture / 1000, thicknesses, defocuses, pixels, pixel, model == "linear");
         var request = new Request(crystal, zoneIn, axis, upIn == null ? default : (upIn[0], upIn[1], upIn[2]), settings, cs, cc, spread, beta, aperture, isScherzer, args.ToJson());
         // var job = McpJobs.Start("simulate_hrtem", crystal.Origin, (job, ct) => Run(request, notes, job, ct)); // 261212Ch 変更前
         var job = McpJobs.Start("simulate_hrtem", crystal, (job, ct) => Run(request, notes, job, ct), request.RawArguments); // 261212Ch
         var o = new JsonObject { ["job_id"] = job.Id, ["state"] = job.State, ["image_pixels"] = new JsonArray(pixels, pixels), ["thickness_points"] = thicknesses.Length, ["defocus_points"] = defocuses.Length };
-        return McpJobs.Started(job, o, $"Started job {job.Id} (HRTEM, {pixels} x {pixels} pixels, {thicknesses.Length} thickness x {defocuses.Length} defocus image(s)). Poll job_status, then call job_result.");
+        return McpJobs.Started(job, o, $"Started job {job.Id} (HRTEM, {pixels} x {pixels} pixels, {thicknesses.Length} thickness x {defocuses.Length} defocus image(s)). Call job_status, which waits for the end, then job_result.");
     }
 
     /// <summary>計算の本体 (仕事の糸で動く)</summary>
@@ -233,7 +233,7 @@ internal static class HrtemCalculation
         if (fMax > 1 / (2 * s.PixelNm) * (1 + 1e-9))
             notes.Add(new McpNote("IMAGE_UNDERSAMPLED",
                 $"Beams passing the aperture can make fringes (up to {fMax:0.##} /nm) finer than twice the pixel size (Nyquist {1 / (2 * s.PixelNm):0.##} /nm); such fringes may appear with a wrong period (aliasing). Use pixel_nm of at most {Math.Floor(1 / (2 * fMax) * 1e4) / 1e4} nm.",
-                $"絞りを通るビームが作りうる格子縞 ({fMax:0.##} /nm まで) が画素の 2 倍より細かく (ナイキスト {1 / (2 * s.PixelNm):0.##} /nm)、違う周期で写ることがあります (折り返し)。pixel_nm を {Math.Floor(1 / (2 * fMax) * 1e4) / 1e4} nm 以下にしてください。", "/pixel_nm"));
+                $"対物絞りを通過する回折波がつくる格子縞の最大空間周波数は {fMax:0.##} nm⁻¹ で、現在のピクセルサイズのナイキスト周波数 ({1 / (2 * s.PixelNm):0.##} nm⁻¹) を超えています。実際とは異なる周期の縞が現れることがあります (エイリアシング)。pixel_nm を {Math.Floor(1 / (2 * fMax) * 1e4) / 1e4} nm 以下にしてください。", "/pixel_nm"));
 
         // 成果物
         var dir = job.Directory;

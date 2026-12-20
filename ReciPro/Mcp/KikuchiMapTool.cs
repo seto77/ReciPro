@@ -75,7 +75,7 @@ internal static class KikuchiMapTool
         if (double.IsNaN(field)) { field = DefaultFieldDeg; defaults.Add(($"field ±{DefaultFieldDeg}°", $"視野 ±{DefaultFieldDeg}°")); }
         var gMax = args.Number("g_max_nm_inv", 2, 20, DefaultGMax);
         var maxFamilies = args.Int("max_families", 0, 60, -1);
-        if (maxFamilies < 0) { maxFamilies = DefaultFamilies; defaults.Add(($"{DefaultFamilies} band families", $"帯の族 {DefaultFamilies} 個")); }
+        if (maxFamilies < 0) { maxFamilies = DefaultFamilies; defaults.Add(($"{DefaultFamilies} band families", $"菊池バンドを表示する面族の数 {DefaultFamilies}")); }
         var weightingIn = args.String("weighting", 1, 16, "auto");
         if (weightingIn is not ("auto" or "kinematical" or "geometry"))
             throw new McpToolException(new McpError("INVALID_ARGUMENT", "weighting is \"auto\", \"kinematical\" or \"geometry\".", "/weighting"));
@@ -209,32 +209,32 @@ internal static class KikuchiMapTool
         }
         else
             notes.Add(new McpNote("IMAGE_WITHHELD", "The map is not returned for a crystal from a user file under the user's setting (return_policy by_origin); the band and zone-axis geometry is returned. ReciPro's diffraction simulator draws Kikuchi lines on this computer.",
-                "利用者のファイルの結晶なので、設定 (return_policy by_origin) により図は返していません (帯と晶帯軸の幾何は返しています)。菊池線は ReciPro の回折シミュレーターで描けます。"));
+                "自分の CIF ファイルから読み込んだ結晶なので、return_policy (by_origin) の設定により、図は AI アシスタントに渡していません (菊池バンドと晶帯軸の位置は渡しています)。菊池線は ReciPro の回折シミュレータで表示できます。"));
         notes.Add(kinematical
             ? new McpNote("KINEMATICAL_ONLY", "Bands were chosen from the largest kinematical |F|², and the lines are darker for larger |F| (weak bands are kept visible); the intensity and bright/dark contrast of real Kikuchi bands (dynamical, thickness, absorption) are not computed. Some bands absent kinematically can appear weakly by multiple scattering.",
-                "帯は運動学の |F|² の大きい族から選び、線は |F| が大きいほど濃く描きました (弱い帯も見えるようにしています)。実際の菊池帯の強度や明暗 (動力学・厚さ・吸収) は計算していません。運動学で消える帯が、多重散乱で弱く見えることがあります。")
+                "運動学的な |F|² が大きい面族から菊池バンドを選び、|F| が大きいほど線を濃く表示しています (弱いバンドも見えるように調整しています)。動力学的回折、試料厚さ、吸収による実際のバンドの強度や明暗は計算していません。運動学的に禁制となる反射のバンドが、多重散乱によって弱く見えることがあります。")
             : new McpNote("GEOMETRY_ONLY", "Bands were chosen from the lattice and the space-group extinctions only (smallest |g| first); bands whose structure factor vanishes for the actual atom positions can be included.",
-                "帯は格子と空間群の消滅則だけで選びました (|g| の小さい順)。実際の原子の位置で構造因子が 0 になる帯も含まれることがあります。"));
+                "格子定数と空間群の消滅則だけに基づき、|g| の小さい順に菊池バンドを選びました。原子配列によって構造因子が 0 になる反射のバンドも含まれることがあります。"));
         foreach (var z in res.Zones.Where(z => z.Requested != null))
         {
             if (double.IsNaN(z.X))
                 notes.Add(new McpNote("REQUESTED_ZONE_PARALLEL", $"The requested zone axis {D(z.Requested!.Value)} is perpendicular to the beam (parallel to the screen), 90° from the center; it is listed without map coordinates.",
-                    $"指定の晶帯軸 {D(z.Requested!.Value)} はビームに垂直 (画面と平行) で、中心から 90° です。図の座標なしで挙げています。"));
+                    $"指定した晶帯軸 {D(z.Requested!.Value)} は入射ビームに垂直で、図の中心から 90° の方向にあります。図の平面に投影できないため、座標を付けずに一覧に載せています。"));
             else if (z.AntipodeUsed)
                 notes.Add(new McpNote("REQUESTED_ZONE_REVERSED", $"The requested zone axis {D(z.Requested!.Value)} points away from the viewer; the map coordinates and the angles use the opposite direction {D(z.Index)} (the same zone; the sign matters for polar crystals and for holder_tilt).",
-                    $"指定の晶帯軸 {D(z.Requested!.Value)} は見る人と反対を向くので、図の座標と角度は反対の向き {D(z.Index)} のものです (同じ晶帯です。極性のある結晶や holder_tilt では向きが意味を持ちます)。"));
+                    $"指定した晶帯軸 {D(z.Requested!.Value)} は観察者と反対側を向いているため、座標と角度は逆方向の {D(z.Index)} について示しています (晶帯としては同じです)。極性をもつ結晶を扱う場合や holder_tilt を使う場合は、方向の符号に注意してください。"));
         }
         // 261218Cl 追加 (codex2 a6 §1-2 A): 同じ軸を二度 (同じ向き・反対の向き・倍の指数で) 指定したとき。図では一つにまとめ、最初の指定を採る
         for (int j = 1; j < requested.Count; j++)
             if (requested.Take(j).Where(q => q != (0, 0, 0) && requested[j] != (0, 0, 0)).FirstOrDefault(q => CrystalGeometry.Cross(q, requested[j]) == (0, 0, 0)) is var first && first != default)
                 notes.Add(new McpNote("DUPLICATE_ZONE_AXIS", $"The zone axes {D(first)} and {D(requested[j])} are the same axis; it is listed once, with the first one as requested_uvw.",
-                    $"晶帯軸 {D(first)} と {D(requested[j])} は同じ軸です。一つにまとめ、最初の指定を requested_uvw にしました。"));
+                    $"{D(first)} と {D(requested[j])} は同じ晶帯軸を表すため、1 件にまとめました。requested_uvw には、最初に指定された指数を記録しています。"));
         if (res.BandsTruncated)
-            notes.Add(new McpNote("BANDS_TRUNCATED", "Some families were left out to keep the number of bands within the limit; lower max_families or field_deg.", "帯の数の上限のため、族の一部を省きました。max_families か field_deg を小さくしてください。"));
+            notes.Add(new McpNote("BANDS_TRUNCATED", "Some families were left out to keep the number of bands within the limit; lower max_families or field_deg.", "菊池バンドの表示数が上限に達したため、一部の面族を省略しました。max_families または field_deg を小さくしてください。"));
         if (res.ZonesTruncated)
-            notes.Add(new McpNote("ZONES_TRUNCATED", "More zone axes meet in the map than are listed; the ones with more traces and nearer the center are listed.", "図の中で交わる晶帯軸は、挙げたものより多くあります。跡の多いもの・中心に近いものを挙げました。"));
+            notes.Add(new McpNote("ZONES_TRUNCATED", "More zone axes meet in the map than are listed; the ones with more traces and nearer the center are listed.", "図の範囲には、一覧に載せたもの以外にも晶帯軸があります。交差する菊池バンドが多く、図の中心に近いものを優先して載せました。"));
         if (defaults.Count > 0)
-            notes.Add(new McpNote("DEFAULT_APPLIED", "Defaults used: " + string.Join(", ", defaults.Select(d => d.En)) + ".", "既定で補いました: " + string.Join("、", defaults.Select(d => d.Ja)) + "。"));
+            notes.Add(new McpNote("DEFAULT_APPLIED", "Defaults used: " + string.Join(", ", defaults.Select(d => d.En)) + ".", "次の項目には既定値を使用しました: " + string.Join("、", defaults.Select(d => d.Ja)) + "。"));
         // 変位パラメータの注記は運動学の |F|² のときだけ関わる。幾何だけのときは渡さない
         notes.AddRange(Disclosure.PrivateNotes(r.Notes.Where(x => kinematical || !x.Code.StartsWith("ADP_")), r.Origin, policy));
         return McpTools.Ok(result, text.ToString().TrimEnd(), [.. notes.Distinct()], extra);

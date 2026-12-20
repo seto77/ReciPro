@@ -57,6 +57,7 @@ internal sealed partial class McpJob
             if (State != "running" || Cts.IsCancellationRequested) return false;
             commit?.Invoke();
             (Summary, Artifacts, Table, Notes, State, Stage) = (summary, artifacts, table, notes, "succeeded", "done");
+            if (Total is int total) Completed = total; // 261220Cl 追加: 最後の段階を 0/1 と知らせて終わる計算 (EBSD) でも、済んだ仕事は満了にする
         }
         Watch.Stop();
         return true;
@@ -107,6 +108,8 @@ internal sealed partial class McpJob
     internal int TotalRows;
     double? Elapsed;
     JsonObject manifest;
+    /// <summary>261220Cl 追加: 保存した記録 (成功した仕事だけ。Read の検査を通ったもの)</summary>
+    internal JsonObject Manifest => manifest;
 
     /// <summary>261212Cl 追加 (job_list): AI が渡した引数 (crystal_id を含む)</summary>
     internal JsonObject Arguments { get; init; }
@@ -139,14 +142,19 @@ internal sealed partial class McpJob
     });
 
     // 261212Ch 追加
-    static McpToolException Broken() => new(new McpError("RESULT_INVALID", "The saved job is incomplete or inconsistent. Run the calculation again.", "/job_id"));
+    // static McpToolException Broken() => new(new McpError("RESULT_INVALID", "The saved job is incomplete or inconsistent. Run the calculation again.", "/job_id")); // 261220Cl 変更前
+    static McpToolException Broken() => new(new McpError("RESULT_INVALID", "The saved job is incomplete or inconsistent.", "/job_id", // 261220Cl 変更: マクロをもう一度走らせる案内にしない
+        Suggestion: "Run a calculation again. If the job was a macro, it may already have changed files: ask the user before running it again."));
 
     // 261212Ch 追加。worker は起動した当人だけ。PID 再利用は開始時刻で区別する。
-    internal static McpJob Read(string id, Process worker = null)
+    // internal static McpJob Read(string id, Process worker = null) // 261220Cl 変更前
+    /// <param name="wait">261220Cl 追加: ほかのプロセスが記録を使っているときに待つ上限 (ミリ秒)</param>
+    internal static McpJob Read(string id, Process worker = null, int wait = 5000)
     {
         if (!Regex.IsMatch(id, @"\Ajob_[a-f0-9]{12}\z", RegexOptions.CultureInvariant))
             throw new McpToolException(new McpError("INVALID_ARGUMENT", "Expected job_ followed by 12 lowercase hexadecimal digits.", "/job_id"));
-        return JobWorker.Locked(id, () => ReadLocked(id, worker));
+        // return JobWorker.Locked(id, () => ReadLocked(id, worker)); // 261220Cl 変更前
+        return JobWorker.Locked(id, () => ReadLocked(id, worker), worker == null ? wait : Timeout.Infinite); // 261220Cl 変更
     }
 
     // 261212Ch 追加。同じ区間で状態と manifest を読み、成功確定中に両者が食い違わないようにする。
@@ -169,8 +177,9 @@ internal sealed partial class McpJob
                 m = JsonNode.Parse(File.ReadAllText(result)).AsObject();
                 var origin = (string)m["provenance"]?["origin"];
                 var cid = (string)m["inputs"]?["crystal_id"];
-                if ((string)m["job_id"] != id || (string)m["state"] != "succeeded" || cid == null ||
-                    (origin == "public" ? !(cid.StartsWith("builtin:", StringComparison.Ordinal) || cid.StartsWith("amcsd:", StringComparison.Ordinal))
+                // if ((string)m["job_id"] != id || (string)m["state"] != "succeeded" || cid == null || // 261220Cl 変更前
+                if ((string)m["job_id"] != id || (string)m["state"] != "succeeded" || (cid == null) != (origin == "macro") || // 261220Cl 変更: マクロの仕事は結晶を持たない
+                    origin != "macro" && (origin == "public" ? !(cid.StartsWith("builtin:", StringComparison.Ordinal) || cid.StartsWith("amcsd:", StringComparison.Ordinal))
                                         : origin != "user" || !cid.StartsWith("user:", StringComparison.Ordinal))) throw Broken();
                 s ??= new Snapshot(id, (string)m["tool"], origin, 0, 0, "succeeded", "done", 0, null, 0, null);
                 // if (s.Tool != (string)m["tool"] || s.Origin != origin || s.State is not ("running" or "succeeded") || s.Error != null) throw Broken(); // 261212Ch 変更前
@@ -179,10 +188,11 @@ internal sealed partial class McpJob
             }
             if (s == null)
                 throw new McpToolException(new McpError("UNKNOWN_JOB_ID", "No such job is kept on this computer.", "/job_id", Suggestion: "job_list shows the jobs kept here.")); // 261212Cl Suggestion を追加
-            if (s.Id != id || s.Origin is not ("user" or "public") ||
+            // if (s.Id != id || s.Origin is not ("user" or "public") || // 261220Cl 変更前
+            if (s.Id != id || s.Origin is not ("user" or "public" or "macro") || (s.Origin == "macro") != (s.Tool == SavedMacroTools.RunName) || // 261220Cl 変更
                 // s.Tool is not ("simulate_saed" or "simulate_cbed" or "simulate_hrtem" or "simulate_haadf") || // 261218Cl 変更前
                 // s.Tool is not ("simulate_saed" or "simulate_cbed" or "simulate_hrtem" or "simulate_stem" or "simulate_haadf") || // 261218Cl 変更: simulate_stem (旧名 simulate_haadf の仕事も読む) // 261220Cl 変更前
-                s.Tool is not ("simulate_saed" or "simulate_cbed" or "simulate_hrtem" or "simulate_stem" or "simulate_haadf" or "simulate_ebsd") || // 261220Cl 変更: simulate_ebsd
+                s.Tool is not ("simulate_saed" or "simulate_cbed" or "simulate_hrtem" or "simulate_stem" or "simulate_haadf" or "simulate_ebsd" or SavedMacroTools.RunName) || // 261220Cl 変更: simulate_ebsd・run_saved_macro
                 s.State is not ("queued" or "running" or "cancelling" or "cancelled" or "failed" or "succeeded") ||
                 s.State == "succeeded" && m == null || (s.State == "failed") != (s.Error != null)) throw Broken();
             var job = new McpJob { Id = id, Origin = s.Origin, Tool = s.Tool, State = s.State, Stage = s.Stage,
@@ -201,7 +211,7 @@ internal sealed partial class McpJob
                 if (File.Exists(error))
                 {
                     var e = JsonNode.Parse(File.ReadAllText(error)).AsObject();
-                    job.Fail(new McpError((string)e["code"], (string)e["message"], (string)e["field"], (string)e["expected"], (string)e["suggestion"]));
+                    job.Fail(new McpError((string)e["code"], (string)e["message"], (string)e["field"], (string)e["expected"], (string)e["suggestion"], (bool?)e["retryable"] ?? false)); // 261220Cl 変更: retryable も
                     return job;
                 }
                 var alive = false;
@@ -215,6 +225,8 @@ internal sealed partial class McpJob
                 {
                     // job.Fail(new McpError("WORKER_EXITED", "The calculation process stopped unexpectedly. Run it again.", Retryable: true)); // 261212Cl 変更前
                     if (File.Exists(job.CancelFile)) job.MarkCancelled(); // 261212Ch: 失敗の確定を先に確認済み
+                    else if (job.Origin == "macro") // 261220Cl 追加: マクロはもう仕事をしたかもしれない (ファイルの追記や削除を 2 度させない)
+                        job.Fail(new McpError("WORKER_EXITED", "The process that ran the macro stopped before it recorded the result. The macro may already have done some or all of its work, including changes to files. Do not run it again without asking the user."));
                     else job.Fail(new McpError("WORKER_EXITED", "The calculation process stopped before it finished (the computer restarted, or the MCP client also ended its child processes). Run it again.", Retryable: true));
                 }
                 else if (File.Exists(job.CancelFile)) job.State = "cancelling";
@@ -234,6 +246,7 @@ internal sealed partial class McpJob
             var cid = (string)m["inputs"]["crystal_id"];
             Summary = m["summary"]?.AsObject() ?? new JsonObject { ["crystal_id"] = cid };
             if ((string)Summary["crystal_id"] != cid) throw Broken();
+            if (Origin == "macro" && ((string)Summary["macro"] != (string)m["inputs"]["macro"] || (string)Summary["macro_sha256"] is not { } sha || sha != (string)m["inputs"]["macro_sha256"])) throw Broken(); // 261220Cl 追加
             Notes = [.. m["notes"].AsArray().Select(n => new McpNote((string)n["code"], (string)n["message"], (string)n["message_ja"], (string)n["field"]))];
             if (!full) return;
             var artifacts = new List<McpArtifact>();

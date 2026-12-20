@@ -224,6 +224,10 @@ public partial class FormMain : FormBase
     /// <summary>261125Cl 追加: 起動時に default.xml を読めず初期リストを表示しているか (このときは終了時に原本を上書きしない)</summary>
     private bool defaultCrystalListUnreadable = false;
 
+    /// <summary>261220Cl 追加: 利用者が保存した結晶リスト (default.xml) があるのに読めず、初期リストを出している。AI から頼まれたマクロ (Mcp/SavedMacroTools.cs) は、このとき実行しない
+    /// (まだ保存したリストがない最初の起動では false)</summary>
+    internal bool UserCrystalListUnreadable { get; private set; }
+
     public static string UserAppDataPath => new DirectoryInfo(Application.UserAppDataPath).Parent.FullName + @"\";
 
     //260717Cl 修正: setter が value ではなく Crystal (getter) を自己代入していた
@@ -428,10 +432,16 @@ public partial class FormMain : FormBase
 
         // 261209Cl 追加 (issue #75、作者の決定「段階の記録＋自動の切り替え」): 高品質の透明描画 (PPLL・DDP) の準備中にプロセスが消えたら、次の起動でその方式を止める。
         //  印のファイルは UserAppDataPath に置く (GLCrashGuard.*.txt)。止めた記録はドライバの版ごとで、ドライバが変われば試し直す
-        GLControlAlpha.CrashGuardDirectory = UserAppDataPath;
+        // GLControlAlpha.CrashGuardDirectory = UserAppDataPath; // 261220Cl 変更前
+        // 261220Cl 変更: MCP のマクロの起動では、止めた方式の記録だけを写して読み、印は仕事のフォルダーに置く (時間切れ・取消で止めたときに、利用者の次の起動で「途中で終了しました」と出さない)
+        if (Program.McpMacroDirectory != null)
+            try { File.Copy(UserAppDataPath + "GLCrashGuard.blocked.txt", Path.Combine(Program.McpMacroDirectory, "GLCrashGuard.blocked.txt"), true); }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { } // 無いのが普通
+        GLControlAlpha.CrashGuardDirectory = Program.McpMacroDirectory ?? UserAppDataPath;
         //  マクロ (/m・/x) や撮影 (--capture など) の無人の起動では、知らせの窓で止めない (止める記録はそのまま残る)
         if (GLControlAlpha.CrashGuardTrippedStage != null
-            && !Environment.GetCommandLineArgs().Any(a => a is "/m" or "/x" || a.StartsWith("--capture") || a == "--diagnose"))
+            // && !Environment.GetCommandLineArgs().Any(a => a is "/m" or "/x" || a.StartsWith("--capture") || a == "--diagnose")) // 261220Cl 変更前
+            && !Environment.GetCommandLineArgs().Any(a => a is "/m" or "/x" or Program.McpMacroArg || a.StartsWith("--capture") || a == "--diagnose")) // 261220Cl 変更
             MessageBox.Show(Crystallography.Localization.Loc(
                 en: "The previous ReciPro session ended while preparing high-quality transparency rendering with OpenGL. On this PC, that rendering mode is no longer used and the approximate mode (Z sorting) is used instead. It will be tried again after the graphics driver is updated.",
                 ja: "前回の ReciPro は、OpenGL による高品質な透明描画を準備している途中で終了しました。この PC では、その描画方式を使わず、近似の方式 (Z ソート) で描きます。グラフィックスのドライバーを更新すると、もう一度試します。",
@@ -567,7 +577,8 @@ public partial class FormMain : FormBase
         //FormCalculator.FormClosing += formCalculator_FormClosing;
 
         commonDialog.Progress = ("Now Loading...Initializing clipboard viewer.", 0.75);
-        NextHandle = SetClipboardViewer(this.Handle);
+        if (!Program.NoSave) // 261220Cl 追加: 保存しない起動は終了時に ChangeClipboardChain を通らず、マクロの途中でほかのアプリから結晶が届いても困るので、監視に加わらない
+            NextHandle = SetClipboardViewer(this.Handle);
 
         commonDialog.Progress = ("Now Loading...Initialize Crystal class.", 0.80);
         Crystal = new Crystal();
@@ -580,17 +591,20 @@ public partial class FormMain : FormBase
         var appPath = AppContext.BaseDirectory;
         //default.xmlをinitial.xmlとしてコピー
         // File.Copy(appPath + "initial.xml", UserAppDataPath + "initial.xml", true); // 261202Cl 変更前
-        try { File.Copy(appPath + "initial.xml", UserAppDataPath + "initial.xml", true); } // 261202Cl 変更 (作者の決定): 別の ReciPro が同時に写している・読んでいるときも起動を続ける (手元の写しを使う)
-        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { }
+        if (!Program.NoSave || !File.Exists(UserAppDataPath + "initial.xml")) // 261220Cl 追加: 保存しない起動では、無いときだけ写す
+            try { File.Copy(appPath + "initial.xml", UserAppDataPath + "initial.xml", true); } // 261202Cl 変更 (作者の決定): 別の ReciPro が同時に写している・読んでいるときも起動を続ける (手元の写しを使う)
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { }
 
         //ユーザーパスにdefault.xmlが存在しない場合、あるいは壊れている場合は、実行フォルダのinitial.xmlをdefault.xmlとしてユーザーパスにコピー
-        if (!File.Exists(UserAppDataPath + "default.xml") || new FileInfo(UserAppDataPath + "default.xml").Length < 200)
+        // if (!File.Exists(UserAppDataPath + "default.xml") || new FileInfo(UserAppDataPath + "default.xml").Length < 200) // 261220Cl 変更前
+        if (!Program.NoSave && (!File.Exists(UserAppDataPath + "default.xml") || new FileInfo(UserAppDataPath + "default.xml").Length < 200)) // 261220Cl 変更: 保存しない起動では作らない (下で初期リストを読む)
             // File.Copy(appPath + "initial.xml", UserAppDataPath + "default.xml", true); // 261202Cl 変更前
             try { File.Copy(appPath + "initial.xml", UserAppDataPath + "default.xml", true); } // 261202Cl 変更 (作者の決定): 同時の起動で写せなくても続ける
             catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { }
 
         //初期結晶リストを読み込み
-        ReadCrystalList(UserAppDataPath + "default.xml", false, true);
+        if (!Program.NoSave || File.Exists(UserAppDataPath + "default.xml")) // 261220Cl 追加
+            ReadCrystalList(UserAppDataPath + "default.xml", false, true);
 
         //何らかの理由(前回が不正終了だったなど)でdefalut.xmlが壊れている場合はinitial.xmlを読み込む
         //if (listBox.Items.Count == 0) // 261125Cl 変更前
@@ -601,7 +615,16 @@ public partial class FormMain : FormBase
         if (listBox.Items.Count == 0)
         {
             defaultCrystalListUnreadable = true;
+            UserCrystalListUnreadable = File.Exists(UserAppDataPath + "default.xml") && !isEmptyList(UserAppDataPath + "default.xml"); // 261220Cl 追加 (codex2 a43 #2: 200 バイト未満でも、途中で切れたファイルは壊れている)
             ReadCrystalList(UserAppDataPath + "initial.xml", false, true);
+            // 結晶が 1 つも無いことを正しく書いてあるリストか (全部を消して終わったとき)
+            static bool isEmptyList(string path)
+            {
+                // try { return System.Xml.Linq.XDocument.Load(path).Root is { } root && root.Name.LocalName.StartsWith("ArrayOfCrystal", StringComparison.Ordinal) && !root.HasElements; } // 261220Cl 変更前
+                // 261220Cl 変更 (codex2 a46 #2): 名前の前方一致と、要素の有無だけでは、壊れたものも空とみなしていた。空のリストは 200 バイトほどなので、大きいファイルは読まない
+                try { return new FileInfo(path).Length < 1000 && System.Xml.Linq.XDocument.Load(path).Root is { } root && root.Name.LocalName is "ArrayOfCrystal" or "ArrayOfCrystal2" && !root.HasElements && string.IsNullOrWhiteSpace(root.Value); }
+                catch (Exception ex) when (ex is System.Xml.XmlException or IOException or UnauthorizedAccessException) { return false; }
+            }
             toolStripStatusLabel.Text = $"Could not read the crystal list {UserAppDataPath}default.xml (too large, timed out or broken). Showing the initial list; the original file is kept and this session's list will be saved under another name.";
         }
 
@@ -613,14 +636,15 @@ public partial class FormMain : FormBase
         //AMCSDをコピー
         // File.Copy(appPath + "AMCSD.cdb3", UserAppDataPath + "AMCSD.cdb3", true); // 261201Cl 変更前
         // File.Copy(appPath + "AMCSD.cdb4", UserAppDataPath + "AMCSD.cdb4", true); // 261201Cl 変更 (cdb4) // 261202Cl 変更前
-        try { File.Copy(appPath + "AMCSD.cdb4", UserAppDataPath + "AMCSD.cdb4", true); } // 261202Cl 変更 (作者の決定): 別の ReciPro がデータベースを読んでいる間 (や同時の起動) は写せない。起動は続け、手元の写しを使う
-        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { }
+        if (!Program.NoSave || !File.Exists(UserAppDataPath + "AMCSD.cdb4")) // 261220Cl 追加: 保存しない起動では、無いときだけ写す
+            try { File.Copy(appPath + "AMCSD.cdb4", UserAppDataPath + "AMCSD.cdb4", true); } // 261202Cl 変更 (作者の決定): 別の ReciPro がデータベースを読んでいる間 (や同時の起動) は写せない。起動は続け、手元の写しを使う
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { }
 
         //UserAppDataPathに空フォルダがあったら削除
         // foreach (var dir in Directory.GetDirectories(UserAppDataPath)) // 261202Cl 変更前 (3 行): 2 つ同時に起動すると、もう一方が消したフォルダーを調べて例外になり、起動が途中で止まった
         //     if (!Directory.EnumerateFileSystemEntries(dir).Any())
         //         Directory.Delete(dir);
-        foreach (var dir in Directory.GetDirectories(UserAppDataPath))
+        foreach (var dir in Program.NoSave ? [] : Directory.GetDirectories(UserAppDataPath)) // 261220Cl 変更: 保存しない起動では消さない
             try
             {
                 if (!Directory.EnumerateFileSystemEntries(dir).Any())
@@ -666,6 +690,14 @@ public partial class FormMain : FormBase
         powderDiffractionFunctionsToolStripMenuItem_CheckedChanged(sender, e);
 
 
+        // 261220Cl 追加: MCP の run_saved_macro。マクロを走らせ、結果を仕事のフォルダーに書いて閉じる
+        if (Program.McpMacroDirectory != null)
+        {
+            Mcp.SavedMacroTools.RunInWindow(this, Program.McpMacroDirectory);
+            Close();
+            return;
+        }
+
         //コマンドライン引数の解釈
         var args = Environment.GetCommandLineArgs();
         if (args.Contains("/m"))//mをつけるとマクロ
@@ -686,6 +718,7 @@ public partial class FormMain : FormBase
                 var filename = args.Where((a, i) => outFile == null || i != oIndex + 1).FirstOrDefault(a => a.EndsWith(".mcr") && File.Exists(a));
                 if (filename != null)
                 {
+                    if (args.Contains(Program.McpShowArg)) Text += "  (opened by an AI client; settings and the crystal list are not saved)"; // 261220Cl 追加
                     Visible = true;
                     // 260428Cl Thread.Sleep + Application.DoEvents の二重待機を Refresh + 短時間 Sleep に整理
                     Refresh();
@@ -738,13 +771,18 @@ public partial class FormMain : FormBase
     private void FormMain_FormClosing(object sender, FormClosingEventArgs e)
     {
         e.Cancel = false;
+        windowsShutDown = e.CloseReason == CloseReason.WindowsShutDown; // 261220Cl 追加
         Application.Idle -= lockCrystalEditingDuringEbsdBuild; // 261124Cl 追加
         // 260723Cl 追加: Named Pipe リスナー停止 (Join しないのでデッドロックしない)。
         // 設定保存より前に止め、終了処理中に新しいリクエストを受け付けない (codex 指摘)
         macroPipeListener?.Stop();
         // (261212Ch) CLI 受入試験の結晶リストや設定で利用者の保存内容を上書きしない。
-        if (Environment.GetEnvironmentVariable("RECIPRO_MACRO_TEST_NO_SAVE") == "1" && Environment.GetCommandLineArgs().Contains("/x"))
+        // if (Environment.GetEnvironmentVariable("RECIPRO_MACRO_TEST_NO_SAVE") == "1" && Environment.GetCommandLineArgs().Contains("/x")) // 261220Cl 変更前
+        if (Program.NoSave) // 261220Cl 変更: MCP のマクロの起動も
+        {
+            if (Program.McpShow) saveMacros(); // 261220Cl 追加 (codex2 a43 #4): 結果を見せるウィンドウで登録したマクロは残す
             return;
+        }
         // 260420Cl 追加: 最小化状態で閉じると Bounds = {-32000, -32000, ...} が保存されて次回起動時に画面外になる (#55 関連)。
         // 最小化/最大化時は WindowState を一旦 Normal に戻し、RestoreBounds 相当を保存する。
         if (WindowState != FormWindowState.Normal)
@@ -761,7 +799,8 @@ public partial class FormMain : FormBase
             try
             {
                 using var key = Microsoft.Win32.Registry.CurrentUser.CreateSubKey(@"Software\Crystallography\ReciPro");
-                key.SetValue("Macro", FormMacro.ZippedMacros);
+                // key.SetValue("Macro", FormMacro.ZippedMacros); // 261220Cl 変更前
+                saveMacros(); // 261220Cl 変更: ほかの ReciPro が保存したマクロを消さない
                 foreach (var name in key.GetValueNames().Where(n => !string.Equals(n, "Macro", StringComparison.OrdinalIgnoreCase))) // 値の名前は大小文字を区別しない (codex2 査読 r1)
                     key.DeleteValue(name, false);
                 foreach (var sub in key.GetSubKeyNames())
@@ -807,7 +846,10 @@ public partial class FormMain : FormBase
     #region レジストリ操作
     private void Registry(Reg.Mode mode)
     {
-        using var key = Microsoft.Win32.Registry.CurrentUser.CreateSubKey("Software\\Crystallography\\ReciPro");
+        // using var key = Microsoft.Win32.Registry.CurrentUser.CreateSubKey("Software\\Crystallography\\ReciPro"); // 261220Cl 変更前
+        if (mode == Reg.Mode.Write && Program.NoSave) return; // 261220Cl 追加
+        using var key = Program.NoSave ? Microsoft.Win32.Registry.CurrentUser.OpenSubKey("Software\\Crystallography\\ReciPro") // 261220Cl 変更: 保存しない起動では読み取り専用で開く
+            : Microsoft.Win32.Registry.CurrentUser.CreateSubKey("Software\\Crystallography\\ReciPro");
         try
         {
             if (key == null) return;
@@ -987,13 +1029,19 @@ public partial class FormMain : FormBase
             #endregion
 
             if (mode == Reg.Mode.Read)
-                FormMacro.ZippedMacros = (byte[])key.GetValue("Macro", Array.Empty<byte>());
+            {
+                // FormMacro.ZippedMacros = (byte[])key.GetValue("Macro", Array.Empty<byte>()); // 261220Cl 変更前
+                try { FormMacro.ZippedMacros = (byte[])key.GetValue("Macro", Array.Empty<byte>()); }
+                catch (Exception ex) when (ex is InvalidOperationException or InvalidDataException) { Debug.WriteLine($"Macro list: {ex.Message}"); } // 261220Cl 追加: 読めない記録があっても起動する (記録は saveMacros が残す)
+                savedMacros = FormMacro.UnzipMacros(FormMacro.ZippedMacros); // 261220Cl 追加
+            }
             else
-                key.SetValue("Macro", FormMacro.ZippedMacros);
+                // key.SetValue("Macro", FormMacro.ZippedMacros); // 261220Cl 変更前
+                saveMacros(); // 261220Cl 変更: ほかの ReciPro が保存したマクロを消さない
         }
         finally
         {
-            key.Close();//260717Cl: Dispose は using var に委譲 (旧: finally 内で Close+Dispose の二重呼び出し)
+            key?.Close();//260717Cl: Dispose は using var に委譲 (旧: finally 内で Close+Dispose の二重呼び出し)
         }
     }
     #endregion レジストリ操作
@@ -1989,13 +2037,65 @@ public partial class FormMain : FormBase
         return help == "en" ? "https://seto77.github.io/ReciPro/" : $"https://seto77.github.io/ReciPro/{help}/";
     }
 
+    /// <summary>261220Cl 追加: 登録マクロをレジストリに保存する (終了時・設定のリセット・AI 連携の設定を開くとき。MCP サーバーは別のプロセスで、保存したものだけを読む)。
+    /// このウィンドウで変えていなければ書かない。別の ReciPro が後から保存していたら、このウィンドウでの変更だけをその一覧に加える (MacroList.Merge)</summary>
+    private void saveMacros()
+    {
+        if (Program.NoSave && !Program.McpShow) return;
+        var mine = FormMacro.UnzipMacros(FormMacro.ZippedMacros);
+        if (mine.SequenceEqual(savedMacros)) return;
+        using var gate = new Mutex(false, "ReciPro.SavedMacros", new NamedWaitHandleOptions { CurrentUserOnly = true, CurrentSessionOnly = false });
+        var entered = false;
+        // 鍵を取れないまま保存すると、ほかのウィンドウが同時に保存したマクロを消しうる (codex2 a43 #1)。ふつうは一瞬で空くので、空かないときだけ利用者に聞く
+        while (!entered)
+        {
+            try { entered = gate.WaitOne(5000); } catch (AbandonedMutexException) { entered = true; }
+            if (!entered && windowsShutDown) return; // Windows の終了を、答えを待って止めない (codex2 a46 #1)
+            if (!entered && MessageBox.Show(this, Crystallography.Localization.Loc(
+                en: "Another ReciPro window is saving its macros, so the macros added or changed in this window could not be saved. Try again?\r\nIf you choose Cancel, these changes are lost when ReciPro closes.",
+                ja: "別の ReciPro がマクロを保存しているため、このウィンドウで追加・変更したマクロを保存できませんでした。もう一度試しますか？\r\n「キャンセル」を選ぶと、ReciPro を終了したときに変更が失われます。",
+                de: "Ein anderes ReciPro-Fenster speichert gerade seine Makros, daher konnten die in diesem Fenster hinzugefügten oder geänderten Makros nicht gespeichert werden. Erneut versuchen?\r\nBei „Abbrechen“ gehen diese Änderungen beim Beenden von ReciPro verloren.",
+                fr: "Une autre fenêtre de ReciPro est en train d'enregistrer ses macros ; les macros ajoutées ou modifiées dans cette fenêtre n'ont pas pu être enregistrées. Réessayer ?\r\nSi vous choisissez Annuler, ces modifications seront perdues à la fermeture de ReciPro.",
+                es: "Otra ventana de ReciPro está guardando sus macros, por lo que no se pudieron guardar las macros añadidas o modificadas en esta ventana. ¿Reintentar?\r\nSi elige Cancelar, estos cambios se perderán al cerrar ReciPro.",
+                pt: "Outra janela do ReciPro está a guardar as suas macros, por isso não foi possível guardar as macros adicionadas ou alteradas nesta janela. Tentar novamente?\r\nSe escolher Cancelar, estas alterações perdem-se ao fechar o ReciPro.",
+                it: "Un'altra finestra di ReciPro sta salvando le proprie macro, quindi le macro aggiunte o modificate in questa finestra non sono state salvate. Riprovare?\r\nSe si sceglie Annulla, queste modifiche andranno perse alla chiusura di ReciPro.",
+                ru: "Другое окно ReciPro сохраняет свои макросы, поэтому макросы, добавленные или изменённые в этом окне, не удалось сохранить. Повторить попытку?\r\nЕсли выбрать «Отмена», эти изменения будут потеряны при закрытии ReciPro.",
+                zhHans: "另一个 ReciPro 窗口正在保存宏，因此未能保存在此窗口中添加或修改的宏。是否重试？\r\n如果选择“取消”，关闭 ReciPro 时这些更改将丢失。",
+                zhHant: "另一個 ReciPro 視窗正在儲存巨集，因此未能儲存在此視窗中新增或修改的巨集。是否重試？\r\n如果選擇「取消」，關閉 ReciPro 時這些變更將會遺失。",
+                ko: "다른 ReciPro 창이 매크로를 저장하고 있어 이 창에서 추가하거나 변경한 매크로를 저장하지 못했습니다. 다시 시도하시겠습니까?\r\n'취소'를 선택하면 ReciPro를 종료할 때 변경 내용이 사라집니다."),
+                "ReciPro", MessageBoxButtons.RetryCancel, MessageBoxIcon.Warning) != DialogResult.Retry) return;
+        }
+        try
+        {
+            using var key = Microsoft.Win32.Registry.CurrentUser.CreateSubKey(@"Software\Crystallography\ReciPro");
+            var stored = savedMacros;
+            if (key.GetValue("Macro") is byte[] { Length: > 0 } zipped)
+                try { stored = FormMacro.UnzipMacros(zipped); }
+                catch (Exception ex) when (ex is InvalidOperationException or InvalidDataException) { key.SetValue("Macro_unreadable", zipped); } // 読めない記録は別の名前で残し、このウィンドウの一覧で置き換える
+            else stored = [];
+            key.SetValue("Macro", FormMacro.ZipMacros(MacroList.Merge(savedMacros, mine, stored)));
+            savedMacros = mine; // 次に比べる相手は、このウィンドウの一覧 (画面の一覧には、ほかで保存したものを加えない)
+        }
+        catch (Exception ex) when (ex is UnauthorizedAccessException or System.Security.SecurityException or IOException) // 保存に失敗しても、終了の残りの処理 (結晶リストの保存など) は続ける
+        {
+            if (!windowsShutDown) MessageBox.Show(this, Crystallography.Localization.Loc(
+                en: "The macros could not be saved.", ja: "マクロを保存できませんでした。", de: "Die Makros konnten nicht gespeichert werden.", fr: "Impossible d'enregistrer les macros.", es: "No se pudieron guardar las macros.",
+                pt: "Não foi possível salvar as macros.", it: "Impossibile salvare le macro.", ru: "Не удалось сохранить макросы.", zhHans: "无法保存宏。", zhHant: "無法儲存巨集。", ko: "매크로를 저장하지 못했습니다.") + "\r\n" + ex.Message,
+                "ReciPro", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+        }
+        finally { gate.ReleaseMutex(); }
+    }
+    private List<KeyValuePair<string, string>> savedMacros = []; // 261220Cl 追加
+    private bool windowsShutDown; // 261220Cl 追加
+
     // 261213Ch 追加。手動で開いたときだけクライアントを探索する。
     private void toolStripMenuItemMcpSetup_Click(object sender, EventArgs e)
     {
         // using var setup = new FormMcpSetup(); // 261218Cl 変更前 (2 行)
         // setup.RefreshClients();
         using var setup = new global::Crystallography.Mcp.Setup.FormMcpSetup(); // 261218Cl 変更: 登録の窓は Crystallography.Mcp へ移した
-        setup.RefreshClients(Mcp.ReciProMcp.Registration());
+        // setup.RefreshClients(Mcp.ReciProMcp.Registration()); // 261220Cl 変更前
+        setup.RefreshClients(Mcp.ReciProMcp.Registration(saveMacros)); // 261220Cl 変更: マクロの許可の窓は、この ReciPro で登録・編集したマクロも見せる
         setup.ShowDialog(this);
     }
 

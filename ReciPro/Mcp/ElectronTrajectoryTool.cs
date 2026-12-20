@@ -35,7 +35,7 @@ internal static class ElectronTrajectoryTool
               "properties": {
                 "crystal_id": { "type": "string", "minLength": 1, "maxLength": 160 },
                 "voltage_kv": { "type": "number", "minimum": 5, "maximum": 30, "default": 20, "description": "Accelerating voltage (kV)." },
-                "tilt_deg": { "type": "number", "minimum": 0, "maximum": 80, "default": 0, "description": "Sample tilt: the angle between the beam and the surface normal (degrees). 0 = normal incidence." },
+                "tilt_deg": { "type": "number", "minimum": 0, "maximum": 80, "default": 0, "description": "Sample tilt: the angle between the beam and the surface normal (degrees, always positive here; simulate_ebsd gives the same usual tilt as -70). 0 = normal incidence." },
                 "electrons": { "type": "integer", "minimum": 100, "maximum": 20000, "default": 5000, "description": "Number of electrons to follow. More electrons give smaller statistical errors." }
               },
               "required": ["crystal_id"],
@@ -59,7 +59,7 @@ internal static class ElectronTrajectoryTool
         var tilt = args.Number("tilt_deg", 0, Stats.MaxTiltDeg, 0);
         if (!args.Has("tilt_deg")) defaults.Add(("normal incidence (tilt 0°)", "垂直入射 (傾斜 0°)"));
         var n = args.Int("electrons", Stats.MinElectrons, Stats.MaxElectrons, DefaultElectrons);
-        if (!args.Has("electrons")) defaults.Add(($"{DefaultElectrons} electrons", $"電子 {DefaultElectrons} 本"));
+        if (!args.Has("electrons")) defaults.Add(($"{DefaultElectrons} electrons", $"入射電子数 {DefaultElectrons}"));
 
         var c = r.CreateCrystal();
         Stats.Result s;
@@ -126,13 +126,14 @@ internal static class ElectronTrajectoryTool
                 "Kanaya-Okayama: R = 0.0276 A E^1.67 / (Z^0.89 ρ) µm (normal incidence). csda_path_length is the path length (not a depth) for slowing down from E0 to 0.2 keV.",
         };
 
-        var name = c.Name?.Trim();
+        // var name = c.Name?.Trim(); // 261220Cl 変更前: 利用者のファイルの結晶の名前が、図を返さない設定でも文に出ていた
+        var name = withImage ? c.Name?.Trim() : "the crystal"; // 261220Cl 変更 (codex2 a32 §1-1)
         var formula = (string)result["material"]!["formula"];
         var text = new StringBuilder();
         text.Append($"Electron trajectories in {name}{(formula != null && formula != name ? $" ({formula})" : "")}, density {F(s.DensityGPerCm3, "0.###")} g/cm³, {F(kv, "0.##")} kV, " +
             (tilt > 0 ? $"tilted {F(tilt, "0.#")}°" : "normal incidence") + $", {n} electrons (Monte Carlo: values vary slightly from run to run).\n");
         text.Append($"Penetration depth (deepest point of each electron): 90% of the electrons stay within {L(s.PenetrationDepthNm.P90)} (median {L(s.PenetrationDepthNm.P50)}, 95%: {L(s.PenetrationDepthNm.P95)}).\n");
-        text.Append($"Interaction volume (where the energy is lost): 90% of the deposited energy lies within {L(s.EnergyLossDepthNm.P90)} of the surface and within {L(s.EnergyLossRadiusNm.P90)} of the beam entry point " +
+        text.Append($"Interaction volume (where the energy is lost): 90% of the deposited energy lies within a depth of {L(s.EnergyLossDepthNm.P90)}; counted separately, 90% lies within {L(s.EnergyLossRadiusNm.P90)} of the beam entry point along the surface " +
             $"(median depth {L(s.EnergyLossDepthNm.P50)}, median radius {L(s.EnergyLossRadiusNm.P50)})" + (tilt > 0 ? $"; its center is shifted {L(Math.Abs(s.LossWeightedMeanShiftNm))} {(s.LossWeightedMeanShiftNm >= 0 ? "forward (downhill)" : "backward")} along the surface" : "") + ".\n");
         text.Append($"Backscattered electrons: coefficient η = {F(s.BackscatterCoefficient, "0.000")} (95% interval {F(s.BackscatterLow95, "0.000")}–{F(s.BackscatterHigh95, "0.000")})" +
             (s.BseMeanEnergyKev is { } me ? $", mean energy {F(me, "0.0")} keV" : "") + (s.BseMaxDepthNm is { } bd ? $"; 90% of them reached no deeper than {L(bd.P90)}" : "") + ".\n");
@@ -141,22 +142,22 @@ internal static class ElectronTrajectoryTool
 
         if (s.CutoffResidualFraction > 0.15)
             notes.Add(new McpNote("CUTOFF_RESIDUAL_LARGE", $"At this voltage {F(100 * s.CutoffResidualFraction, "0")}% of the incident energy is still held by the electrons stopped at 2 keV; it is not in the energy-loss distributions, which are therefore somewhat too shallow and small.",
-                $"この電圧では、入射エネルギーの {F(100 * s.CutoffResidualFraction, "0")}% を 2 keV で追跡を止めた電子がまだ持っています。この分はエネルギー損失の分布に入らないため、分布はいくらか浅く小さめです。"));
+                $"電子の追跡は 2 keV で終了します。この加速電圧では、その時点で入射エネルギーの {F(100 * s.CutoffResidualFraction, "0")}% が電子に残っています。この分はエネルギー損失の分布に含まれないため、損失の深さと広がりをいくらか過小評価します。"));
         if (s.LossModelMeanRatio < 0.97)
             notes.Add(new McpNote("LOSS_MODEL_SATURATED", $"For this heavy material the energy-loss model reaches only {F(100 * s.LossModelMeanRatio, "0")}% of the target mean loss per event at {F(kv, "0.##")} keV (a known limit of the model); depths may be somewhat overestimated. More electrons do not fix this.",
-                $"重い物質のため、{F(kv, "0.##")} keV では損失のモデルが 1 回の事象の目標の平均損失の {F(100 * s.LossModelMeanRatio, "0")}% にしか届きません (モデルの既知の限界)。深さはいくらか大きめに出ている可能性があります。電子の本数を増やしても直りません。"));
+                $"原子番号の大きい元素を多く含む試料のため、{F(kv, "0.##")} keV では、エネルギー損失モデルの 1 回の非弾性散乱当たりの平均損失が、目標値の {F(100 * s.LossModelMeanRatio, "0")}% にとどまります (モデルの既知の限界)。電子の侵入深さをいくらか過大評価している可能性があります。入射電子数を増やしても、この誤差は小さくなりません。"));
         if (s.Backscattered is > 0 and < 50)
             notes.Add(new McpNote("FEW_BACKSCATTERED", $"Only {s.Backscattered} electrons were backscattered; their energies and depths are rough. Use more electrons for them.",
-                $"後方散乱した電子は {s.Backscattered} 本だけで、そのエネルギーと深さは粗い値です。詳しく知るには電子の本数を増やしてください。"));
+                $"後方散乱電子が {s.Backscattered} 個しか得られなかったため、そのエネルギーと到達深さの統計精度は十分ではありません。入射電子数を増やして再計算してください。"));
 
         IEnumerable<ContentBlock> extra = null;
         if (withImage)
             extra = [ImageContentBlock.FromBytes(Draw(s, $"{name}  {F(kv, "0.##")} kV" + (tilt > 0 ? $"  tilt {F(tilt, "0.#")}°" : "") + $"  ({s.Paths.Length} of {n} trajectories)"), "image/png")];
         else
             notes.Add(new McpNote("IMAGE_WITHHELD", "The picture is not returned for a crystal from a user file under the user's setting (return_policy by_origin); the numbers are returned. ReciPro's electron trajectory window draws it on this computer.",
-                "利用者のファイルの結晶なので、設定 (return_policy by_origin) により図は返していません (数値は返しています)。図は ReciPro の電子の軌跡の窓で描けます。"));
+                "自分の CIF ファイルから読み込んだ結晶なので、return_policy (by_origin) の設定により、図は AI アシスタントに渡していません (数値は渡しています)。図は ReciPro の電子飛程シミュレータで表示できます。"));
         if (defaults.Count > 0)
-            notes.Add(new McpNote("DEFAULT_APPLIED", "Defaults used: " + string.Join(", ", defaults.Select(d => d.En)) + ".", "既定で補いました: " + string.Join("、", defaults.Select(d => d.Ja)) + "。"));
+            notes.Add(new McpNote("DEFAULT_APPLIED", "Defaults used: " + string.Join(", ", defaults.Select(d => d.En)) + ".", "次の項目には既定値を使用しました: " + string.Join("、", defaults.Select(d => d.Ja)) + "。"));
         notes.AddRange(Disclosure.PrivateNotes(r.Notes.Where(x => !x.Code.StartsWith("ADP_")), r.Origin, policy)); // 変位パラメータ (温度因子) の注記は、この結果に関わらないので渡さない
         return McpTools.Ok(result, text.ToString(), [.. notes.Distinct()], extra);
     }

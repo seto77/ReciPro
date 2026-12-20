@@ -26,8 +26,8 @@ internal static class ShowResult
             "Open a finished job (simulate_saed, simulate_hrtem, simulate_stem, simulate_cbed) in ReciPro's own windows on this computer, so the user can look at it, " + // 261218Cl 変更 (simulate_haadf を改名)
             "change the conditions and go on there. ReciPro starts as a separate window with the job's crystal, orientation and conditions: " +
             // "simulate_saed in the diffraction simulator (at the last thickness); simulate_hrtem in the image simulator, computed at once; simulate_haadf in the image simulator, " + // 261218Cl 変更前
-            "simulate_saed in the diffraction simulator (at the last thickness); simulate_hrtem in the image simulator, computed at once; simulate_stem in the image simulator, " +
-            "waiting for the user to press Simulate (it takes long); simulate_cbed shows the crystal and orientation in the diffraction simulator (its CBED settings are not carried over). " +
+            "simulate_saed in the diffraction simulator (a dynamical pattern at the last thickness); simulate_hrtem in the image simulator, computed at once; simulate_stem in the image simulator, " +
+            "waiting for the user to press Simulate (it takes long); simulate_cbed shows the crystal and orientation in the diffraction simulator, in parallel-beam mode (the user has to switch to the convergent beam and enter the CBED settings again). " +
             "Settings of the windows that the job does not fix keep the user's last values, so the window's numbers can differ slightly from the job's; if a box of the window cannot take a value exactly (limited digits or range), the window says so. " +
             "Works for jobs of earlier sessions too, as long as their crystal is still known (built-in, or kept by import_input).",
             """
@@ -50,13 +50,18 @@ internal static class ShowResult
     {
         if (!rxJob.IsMatch(jobId)) throw Fail("INVALID_ARGUMENT", "job_id is job_ followed by 12 hexadecimal digits.");
         var dir = ResultStore.JobDirectory(jobId);
-        JsonNode m;
-        try { m = JsonNode.Parse(File.ReadAllText(Path.Combine(dir, "manifest.json"))); }
-        catch (Exception e) when (e is IOException or UnauthorizedAccessException or System.Text.Json.JsonException)
-        {
-            throw Fail("UNKNOWN_JOB_ID", $"No finished job '{jobId}' is kept on this computer.", "Only jobs that ended successfully can be shown; check job_status.");
-        }
+        // 261220Cl 変更前 (6 行): manifest.json をじかに読み、job_result がする記録の検査を通していなかった
+        // JsonNode m;
+        // try { m = JsonNode.Parse(File.ReadAllText(Path.Combine(dir, "manifest.json"))); }
+        // catch (Exception e) when (e is IOException or UnauthorizedAccessException or System.Text.Json.JsonException)
+        // {
+        //     throw Fail("UNKNOWN_JOB_ID", $"No finished job '{jobId}' is kept on this computer.", "Only jobs that ended successfully can be shown; check job_status.");
+        // }
+        var m = McpJob.Read(jobId).Manifest // 261220Cl 変更
+            ?? throw Fail("UNKNOWN_JOB_ID", $"No finished job '{jobId}' is kept on this computer.", "Only jobs that ended successfully can be shown; check job_status.");
         var tool = (string)m?["tool"];
+        if (tool is SavedMacroTools.RunName) // 261220Cl 追加: 結晶も向きも無い
+            throw Fail("UNSUPPORTED_JOB", "A macro's job cannot be shown in ReciPro's windows.", "show_result takes simulate_saed, simulate_hrtem, simulate_stem and simulate_cbed jobs.");
         if ((string)m?["state"] != "succeeded" || m["effective"] is not JsonObject eff || m["inputs"]?["crystal_id"] is not { } cid)
             throw Fail("UNKNOWN_JOB_ID", $"The job '{jobId}' has no usable record.");
         // if (tool is not ("simulate_saed" or "simulate_hrtem" or "simulate_haadf" or "simulate_cbed")) // 261218Cl 変更前
@@ -74,7 +79,7 @@ internal static class ShowResult
         var notes = new List<McpNote>();
         if (m["inputs"]?["content_sha256"] is JsonValue cv && cv.TryGetValue<string>(out var csha) && csha != r.ContentSha256)
             notes.Add(new McpNote("CRYSTAL_REREAD", "This version of ReciPro reads the crystal slightly differently from the one that ran the job; the window uses the current reading.",
-                "この版の ReciPro は、仕事を計算した版とわずかに違うように結晶を読みます。窓は今の読み方の結晶を使います。"));
+                "計算時の ReciPro と現在の ReciPro では、バージョンの違いにより、読み込んだ結晶構造がわずかに異なります。シミュレータでは、現在のバージョンで読み込んだ結晶構造を使用します。"));
 
         // 画面の数値の枠は桁と範囲が限られる。設定した値を読み返し、受け付けられなかった値は窓の上で知らせる (codex 査読 r_usability)
         var sb = new StringBuilder();
@@ -119,8 +124,8 @@ internal static class ShowResult
                     sb.Append($"_set(d, 'NumberOfDiffractedWaves', {(int)eff["beams_requested"]})\n");
                     sb.Append($"_set(d, 'Thickness', {f(arr("thickness_nm")[^1])})\n"); // pattern.png と同じ、系列の最後の厚さ
                 }
-                (last, window) = ("d.Open()\n", tool == "simulate_saed" ? "the diffraction simulator (at the last thickness of the series, as in pattern.png)"
-                    : "the diffraction simulator (crystal, orientation and voltage only; the CBED settings are not carried over)");
+                (last, window) = ("d.Open()\n", tool == "simulate_saed" ? (string)eff["model"] == "kinematical" ? "the diffraction simulator" : "the diffraction simulator (at the last thickness of the series, as in pattern.png)"
+                    : "the diffraction simulator (crystal, orientation and voltage only, in parallel-beam mode; switch to the convergent beam and enter the CBED settings again)");
                 break;
             case "simulate_hrtem":
             {
@@ -156,7 +161,10 @@ internal static class ShowResult
                 // 261219Cl 追加: 計算の方法。無い仕事 (261219 より前) は入射方向別の方法。先に auto・自動に戻す (前の窓で使った方法の設定を引き継がない。codex2 a18 §C-1) ので、既定と違う値だけを書けばよい
                 sb.Append("s.Method = 'auto'\ns.HolzLayers = -1\ns.ElasticLimit = 0\ns.TdsKernel = 'default'\n");
                 var isCoset = (string)(eff["method"] ?? eff["stem_method"]) == "shared_matrix"; // 261219Cl 変更: 鍵の名前 (stem_method は 261219 の途中までの仕事)
-                if (isCoset) sb.Append($"s.Method = 'shared_matrix'\n_set(s, 'HolzLayers', {(int)eff["holz_layers"]})\n_set(s, 'ElasticLimit', {f((double)eff["elastic_limit_mrad"])})\n");
+                // if (isCoset) sb.Append($"s.Method = 'shared_matrix'\n_set(s, 'HolzLayers', {(int)eff["holz_layers"]})\n_set(s, 'ElasticLimit', {f((double)eff["elastic_limit_mrad"])})\n"); // 261220Cl 変更前
+                // 261220Cl 変更 (codex2 a34 A-3): 画面で選べる層の数は 3 まで。自動は、くり返しの長い単位胞でそれより多く入れることがあるので、そのときは自動のままにして知らせる (同じ条件なら同じ数が選ばれる)
+                if (isCoset) sb.Append("s.Method = 'shared_matrix'\n").Append((int)eff["holz_layers"] is var layers && layers <= StemCalculationOptions.MaxHolzLayers ? $"_set(s, 'HolzLayers', {layers})\n" : $"_bad.append('HolzLayers: {layers} -> automatic')\n")
+                    .Append($"_set(s, 'ElasticLimit', {f((double)eff["elastic_limit_mrad"])})\n");
                 else sb.Append($"s.Method = 'per_direction'\n_set(s, 'NumberOfDiffractedWaves', {(int)eff["beams_requested"]})\n_set(s, 'SliceThickness', {f((double)eff["tds_slice_nm"])})\n");
                 if (!isCoset && eff["calculation"]?["holz_both_sides"] is JsonValue hv && hv.TryGetValue<bool>(out var holz)) sb.Append($"s.HolzBothSides = {(holz ? "True" : "False")}\n");
                 if (eff["calculation"]?["tds_kernel"] is JsonValue kv && kv.TryGetValue<string>(out var kernel) && kernel != (isCoset ? "momentum" : "local") && kernel is "local" or "midpoint") sb.Append($"s.TdsKernel = '{kernel}'\n");
@@ -205,6 +213,7 @@ internal static class ShowResult
                 var psi = new ProcessStartInfo(exe) { UseShellExecute = true, WorkingDirectory = dir };
                 psi.ArgumentList.Add("/m");
                 psi.ArgumentList.Add(macroPath);
+                psi.ArgumentList.Add(Program.McpShowArg); // 261220Cl 追加 (codex2 a32 §1-4): 閉じるときに、利用者の結晶リストと設定を上書きしない
                 using var p = Process.Start(psi) ?? throw new InvalidOperationException("no process");
             }
             catch (Exception e)
@@ -214,7 +223,8 @@ internal static class ShowResult
             }
         }
         return McpTools.Ok(new JsonObject { ["job_id"] = jobId, ["tool"] = tool, ["launched"] = launch, ["window"] = window },
-            launch ? $"Started ReciPro with the job {jobId} in {window}. If the window cannot take a condition exactly, it says so there. The window works on its own; closing it does not affect this session."
-                : $"Prepared the job {jobId} for {window}, but did not start ReciPro ({NoLaunchEnv} is set).", notes);
+            launch ? $"Started ReciPro with the job {jobId} in {window}. If the window cannot take a condition exactly, it says so there. The window works on its own; closing it does not affect this session. It does not save ReciPro's settings and crystal list when it closes; macros that the user adds or edits there are saved."
+                : $"Prepared the job {jobId} for {window}, but did not start ReciPro ({NoLaunchEnv} is set).",
+            Disclosure.PrivateNotes(notes, r.Origin, ResultStore.ReturnPolicy)); // 261220Cl 変更: 旧 notes。ほかのツールと同じ開示の規則を通す
     }
 }

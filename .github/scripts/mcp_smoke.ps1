@@ -62,7 +62,7 @@ try {
     $p.StandardInput.WriteLine('{"jsonrpc":"2.0","method":"notifications/initialized"}'); $p.StandardInput.Flush()
 
     $tools = (Send-Request 'tools/list' $null).tools.name
-    foreach ($t in 'resolve_crystal', 'simulate_saed', 'simulate_stem', 'simulate_ebsd', 'job_status', 'job_cancel', 'job_result') {
+    foreach ($t in 'resolve_crystal', 'simulate_saed', 'simulate_stem', 'simulate_ebsd', 'list_saved_macros', 'run_saved_macro', 'job_status', 'job_cancel', 'job_result') {
         if ($tools -notcontains $t) { throw "tools/list lacks $t (has: $($tools -join ', '))." }
     }
 

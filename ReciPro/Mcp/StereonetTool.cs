@@ -121,7 +121,7 @@ internal static class StereonetTool
 
         // 中心・上
         (Kind Kind, (int, int, int) Index) center = args.Has("center") ? Ref(args.Raw("center"), "/center", hex) : (Kind.Direction, (0, 0, 1));
-        if (!args.Has("center")) defaults.Add(("center [0 0 1]", "中心 [0 0 1]"));
+        if (!args.Has("center")) defaults.Add(("center [0 0 1]", "投影の中心 [0 0 1]"));
         (Kind Kind, (int, int, int) Index)? upRef = args.Has("up") ? Ref(args.Raw("up"), "/up", hex) : null;
         StereonetProjection.Frame frame;
         (int U, int V, int W)? upAuto;
@@ -180,9 +180,9 @@ internal static class StereonetTool
             throw new McpToolException(new McpError("INVALID_ARGUMENT", "fill selects what max_index plots; give max_index too.", "/fill"));
         int maxIndex;
         if (args.Has("max_index")) maxIndex = args.Int("max_index", 0, 4, 0);
-        else if (requested.Count == 0 && circles.Count == 0) { maxIndex = 2; defaults.Add(("all planes up to index 2", "指数 2 までのすべての面")); }
+        else if (requested.Count == 0 && circles.Count == 0) { maxIndex = 2; defaults.Add(("all planes up to index 2", "各指数の絶対値が 2 以下のすべての面")); }
         else maxIndex = 0;
-        if (!args.Has("projection")) defaults.Add(("Wulff net (equal-angle)", "Wulff 網 (等角)"));
+        if (!args.Has("projection")) defaults.Add(("Wulff net (equal-angle)", "等角投影 (ウルフネット)"));
         if (!args.Has("hemisphere")) defaults.Add(("upper hemisphere", "上半球"));
 
         var poles = StereonetProjection.Collect(c, requested, equivalent, maxIndex, fill);
@@ -193,7 +193,7 @@ internal static class StereonetTool
         var shown = both ? projected : [.. projected.Where(x => x.Pt.Upper)];
         if (!both && omitted.Count > 0)
             notes.Add(new McpNote("POLES_ON_FAR_SIDE", $"{omitted.Count} requested pole(s) lie on the far hemisphere and are not drawn: {string.Join(", ", omitted.Take(8).Select(x => label(x.Pole.Kind, x.Pole.Index)))}{(omitted.Count > 8 ? ", …" : "")}. Use hemisphere \"both\" to show them as open symbols.",
-                $"指定した極のうち {omitted.Count} 個は向こう側の半球にあり、描いていません: {string.Join("、", omitted.Take(8).Select(x => label(x.Pole.Kind, x.Pole.Index)))}{(omitted.Count > 8 ? "、…" : "")}。hemisphere を \"both\" にすると白抜きで描きます。"));
+                $"指定した極のうち {omitted.Count} 個は表示対象と反対側の半球にあるため、省略しました: {string.Join("、", omitted.Take(8).Select(x => label(x.Pole.Kind, x.Pole.Index)))}{(omitted.Count > 8 ? "、…" : "")}。hemisphere に \"both\" を指定すると、反対側の半球の極も白抜きで表示します。"));
         var circleVecs = circles.Select(x => StereonetProjection.Vector(c, x.Kind, x.Index)).ToList();
         // 大円の法線: 方向 [uvw] の晶帯の大円は [uvw] に垂直、面 (hkl) の跡は g に垂直
         JsonArray onCircles(Vector3DBase v) => [.. circleVecs.Select((n, i) => (n, i)).Where(x => StereonetProjection.OnGreatCircle(v, x.n)).Select(x => (JsonNode)x.i)];
@@ -253,7 +253,8 @@ internal static class StereonetTool
             "A pole lies on a great circle when perpendicular to the circle's axis: for a zone circle [u v w], planes with h u + k v + l w = 0.";
 
         // 本文
-        var name = c.Name?.Trim();
+        // var name = c.Name?.Trim(); // 261220Cl 変更前: 利用者のファイルの結晶の名前が、図を返さない設定でも文に出ていた
+        var name = withImage ? c.Name?.Trim() : "the crystal"; // 261220Cl 変更 (codex2 a32 §1-1)
         var text = new StringBuilder();
         text.Append($"Stereographic projection ({(schmidt ? "Schmidt net, equal-area" : "Wulff net, equal-angle")}) of {name}, {(both ? "both hemispheres" : "upper hemisphere")}: center {label(center.Kind, center.Index)}, up toward {upText}.\n");
         text.Append($"{shown.Count} pole(s) drawn" + (maxIndex > 0 ? $", including all {(fill == Kind.Plane ? "planes" : "directions")} with indices up to {maxIndex}" : "") + ".\n");
@@ -276,9 +277,9 @@ internal static class StereonetTool
         }
         else
             notes.Add(new McpNote("IMAGE_WITHHELD", "The picture is not returned for a crystal from a user file under the user's setting (return_policy by_origin); the coordinates are returned. ReciPro's stereonet window draws it on this computer.",
-                "利用者のファイルの結晶なので、設定 (return_policy by_origin) により図は返していません (座標は返しています)。図は ReciPro のステレオネットの窓で描けます。"));
+                "自分の CIF ファイルから読み込んだ結晶なので、return_policy (by_origin) の設定により、図は AI アシスタントに渡していません (極の投影座標は渡しています)。図は ReciPro のステレオネットで表示できます。"));
         if (defaults.Count > 0)
-            notes.Add(new McpNote("DEFAULT_APPLIED", "Defaults used: " + string.Join(", ", defaults.Select(d => d.En)) + ".", "既定で補いました: " + string.Join("、", defaults.Select(d => d.Ja)) + "。"));
+            notes.Add(new McpNote("DEFAULT_APPLIED", "Defaults used: " + string.Join(", ", defaults.Select(d => d.En)) + ".", "次の項目には既定値を使用しました: " + string.Join("、", defaults.Select(d => d.Ja)) + "。"));
         notes.AddRange(Disclosure.PrivateNotes(r.Notes.Where(x => !x.Code.StartsWith("ADP_")), r.Origin, policy)); // 変位パラメータ (温度因子) の注記は、この結果に関わらないので渡さない
         return McpTools.Ok(result, text.ToString().TrimEnd(), [.. notes.Distinct()], extra);
     }

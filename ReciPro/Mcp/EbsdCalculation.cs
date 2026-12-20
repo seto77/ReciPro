@@ -23,13 +23,13 @@ internal static class EbsdCalculation
     public static readonly McpToolEntry SimulateEbsdTool = new(
         McpTools.MakeTool("simulate_ebsd", "Simulate EBSD",
             "Start a dynamical EBSD pattern calculation (backscattered Kikuchi pattern in an SEM) for a crystal_id from resolve_crystal: a Monte Carlo calculation of the backscattered electrons, " +
-            "a Bloch-wave master pattern for their energies and depths, and its projection onto the detector - the same steps and defaults as ReciPro's EBSD window. " +
+            "a Bloch-wave master pattern for their energies and depths, and its projection onto the detector - the same calculation steps as ReciPro's EBSD window. " +
             "The master pattern does not depend on the orientation, so give all orientations of interest (up to 12) in one job; each extra one costs little. " +
             "Each orientation is a surface plane and the direction in it that points down the tilted slope, or a rotation matrix. " +
-            "Returns a job_id at once: poll job_status, then call job_result (typically a minute or a few; longer for large cells). " +
+            "Returns a job_id at once: call job_status, which waits for the end, then job_result (typically a minute or a few; longer for large cells). " +
             "Results: each pattern as it is and with the smooth background subtracted (which shows the bands more clearly, like a processed camera image; one figure for all orientations when there are several, the single figures by artifact_id), " +
             "the zone axes in the pattern with their pixel positions, the pattern center, and every pattern without background subtraction as a NumPy array (patterns.npy). " +
-            "Intensities are in arbitrary units, without noise or phosphor blur. Defaults the server fills in are reported in notes[]; pass them on to the user.",
+            "Intensities are in arbitrary units, without simulated camera noise or phosphor blur. Defaults the server fills in are reported in notes[]; pass them on to the user.",
             """
             {
               "type": "object",
@@ -43,9 +43,9 @@ internal static class EbsdCalculation
                       { "type": "object",
                         "properties": {
                           "surface_hkl": { "type": "array", "items": { "type": "integer", "minimum": -99, "maximum": 99 }, "minItems": 3, "maxItems": 4,
-                                           "description": "Plane (hkl), or (hkil) for hexagonal axes, parallel to the specimen surface; its normal points out of the specimen." },
+                                           "description": "Plane (hkl), or (hkil) with i = -(h+k) for hexagonal axes, parallel to the specimen surface; its normal points out of the specimen." },
                           "down_tilt_uvw": { "type": "array", "items": { "type": "integer", "minimum": -99, "maximum": 99 }, "minItems": 3, "maxItems": 4,
-                                             "description": "Direction [uvw], or [UVTW] for hexagonal axes, in the surface (hu+kv+lw=0) that points down the slope of the tilted specimen, towards the bottom of the pattern. Omitted: the shortest lattice direction in the surface." }
+                                             "description": "Direction [uvw], or [UVTW] with U+V+T = 0 for hexagonal axes, in the surface (hu+kv+lw=0): the Y axis of the specimen frame, which points down the slope of the tilted specimen. Omitted: the shortest [uvw] in the surface (among equally short ones, the simplest indices); give it whenever the rotation about the surface normal matters." }
                         },
                         "required": ["surface_hkl"], "additionalProperties": false },
                       { "type": "object",
@@ -58,7 +58,7 @@ internal static class EbsdCalculation
                   }
                 },
                 "voltage_kv": { "type": "number", "minimum": 5, "maximum": 30, "default": 20 },
-                "sample_tilt_deg": { "type": "number", "minimum": -80, "maximum": 0, "default": -70, "description": "Specimen tilt with the sign of ReciPro's EBSD window: a usual 70 degree tilt towards the detector is -70." },
+                "sample_tilt_deg": { "type": "number", "minimum": -80, "maximum": 0, "default": -70, "description": "Specimen tilt with the sign of ReciPro's EBSD window: a usual 70 degree tilt towards the detector is -70 (tilt_deg 70 in electron_trajectory)." },
                 "detector": {
                   "type": "object",
                   "description": "Detector geometry as in ReciPro's EBSD window. The origin is the beam spot on the specimen; z runs along the electron beam (positive = beyond the specimen) and the tilted surface faces negative y.",
@@ -70,13 +70,13 @@ internal static class EbsdCalculation
                     "pixel_mm": { "type": "number", "exclusiveMinimum": 0, "maximum": 10, "default": 0.1 },
                     "width_px": { "type": "integer", "minimum": 32, "maximum": 1024, "default": 400 },
                     "height_px": { "type": "integer", "minimum": 32, "maximum": 1024, "default": 400 },
-                    "flip_left_right": { "type": "boolean", "default": false, "description": "false: seen from the detector towards the specimen, as an EBSD camera records it." }
+                    "flip_left_right": { "type": "boolean", "default": false, "description": "false: seen from the detector towards the specimen. true: mirrored horizontally. Positions of the pattern center and of zone axes follow the image." }
                   },
                   "additionalProperties": false
                 },
                 "beams": { "type": "integer", "minimum": 16, "maximum": 128, "default": 32, "description": "Number of Bloch waves (beams) for each direction of the master pattern." },
                 "master_grid": { "type": "integer", "enum": [128, 256, 512], "default": 256, "description": "Points along one side of the master pattern. 128 is quick and slightly blurred; 512 needs much more memory and time." },
-                "incident_electrons": { "type": "integer", "minimum": 100000, "maximum": 20000000, "default": 2000000, "description": "Electrons of the Monte Carlo calculation; they set the smooth weights of energy and depth, not the counts in the pattern. With the default, the smooth brightness is uncertain by 1-2 % at most; the bands hardly change. ReciPro's window uses 10000000." },
+                "incident_electrons": { "type": "integer", "minimum": 100000, "maximum": 20000000, "default": 2000000, "description": "Electrons of the Monte Carlo calculation; they set the smooth weights of energy, depth and direction, not the counts in the pattern. In our tests the default differed from 10000000 (the default of ReciPro's window) by about 0.5 % rms, mostly in the smooth brightness; increase it to check." },
                 "labels": { "type": "boolean", "default": true, "description": "Mark zone axes and the pattern center in the figures." }
               },
               "required": ["crystal_id"],
@@ -102,14 +102,11 @@ internal static class EbsdCalculation
 
         // 原子変位の無い席は、計算の中で B = 0.5 Å² にする (EBSD の画面と同じ)。「B = 0 で計算する」という結晶の注記は EBSD では正しくないので差し替える
         var notes = new List<McpNote>(resolved.Notes.Where(n => n.Code is not ("ADP_MISSING" or "ADP_PARTIAL")));
-        var (missing, sites, _) = CrystalCatalog.AdpStats(crystal);
+        var (missing, sites) = (crystal.Atoms.Count(a => DiffuseScatteringFactor.IsMissing(a.Dsf)), crystal.Atoms.Length); // 計算の中の補い方 (Crystal.FillMissingB) と同じ判定
         if (missing > 0)
             notes.Add(new McpNote("EBSD_ADP_ASSUMED",
                 $"{(missing == sites ? "None" : $"{missing}")} of the {sites} atom sites {(missing == sites ? "has" : "have no")} atomic displacement parameters (Debye–Waller factors); an isotropic B = 0.5 Å² is assumed {(missing == sites ? "for all of them" : "for these")}, as in ReciPro's EBSD window. It affects the contrast of the bands.",
-                $"{sites} 席のうち {missing} 席に原子変位パラメータ (Debye–Waller 因子) がありません。EBSD の画面と同じく、等方の B = 0.5 Å² を仮定して計算します。バンドのコントラストに影響します。"));
-        else if (crystal.IsStaticLattice)
-            notes.Add(new McpNote("STATIC_LATTICE", "All displacement parameters are 0 (static lattice): no thermal diffuse scattering, so the band contrast is not realistic.",
-                "原子変位パラメータがすべて 0 (静止した格子) なので、熱散漫散乱がなく、バンドのコントラストは現実的ではありません。"));
+                $"原子サイト {sites} 個のうち {missing} 個には有効な原子変位パラメータがありません。EBSD シミュレータと同様に、該当するサイトには等方性の B = 0.5 Å² を仮定します。菊池バンドのコントラストに影響することがあります。"));
 
         var defaults = new List<(string En, string Ja)>();
         void addDefault(string en, string ja) { if (!defaults.Contains((en, ja))) defaults.Add((en, ja)); } // 方位ごとに同じ既定が続くので 1 回だけ
@@ -119,18 +116,19 @@ internal static class EbsdCalculation
             addDefault(en, ja);
             return def;
         }
-        var orientations = ReadOrientations(args, crystal, hex, addDefault);
+        var orientations = ReadOrientations(args, crystal, hex, hex && resolved.Origin == "public", addDefault); // 私有の結晶では、六方の軸であることを既定の注記に出さない
         var voltage = number("voltage_kv", 5, 30, DefaultVoltageKv, $"accelerating voltage {DefaultVoltageKv} kV", $"加速電圧 {DefaultVoltageKv} kV");
         if (args.Has("sample_tilt_deg") && args.Raw("sample_tilt_deg") is { ValueKind: JsonValueKind.Number } st && st.GetDouble() > 0)
             throw Bad("/sample_tilt_deg", "sample_tilt_deg is negative or 0: it has the sign of ReciPro's EBSD window.", "For the usual 70 degree tilt towards the detector, use -70.");
-        var sampleTilt = number("sample_tilt_deg", -80, 0, DefaultSampleTiltDeg, $"sample tilt {DefaultSampleTiltDeg}°", $"試料の傾斜 {DefaultSampleTiltDeg}°");
+        var sampleTilt = number("sample_tilt_deg", -80, 0, DefaultSampleTiltDeg, $"sample tilt {DefaultSampleTiltDeg}°", $"試料傾斜角 {DefaultSampleTiltDeg}°");
         var (detector, detectorTilt) = ReadDetector(args, sampleTilt, addDefault);
         var beams = args.Int("beams", 16, 128, -1);
-        if (beams < 0) { beams = DefaultBeams; addDefault($"{DefaultBeams} beams (Bloch waves)", $"ビーム (Bloch 波) {DefaultBeams} 本"); }
-        var grid = args.Int("master_grid", 128, 512, DefaultGrid);
+        if (beams < 0) { beams = DefaultBeams; addDefault($"{DefaultBeams} beams (Bloch waves)", $"回折波の数 {DefaultBeams}"); }
+        var grid = args.Int("master_grid", 128, 512, -1);
+        if (grid < 0) { grid = DefaultGrid; addDefault($"master pattern of {DefaultGrid} x {DefaultGrid} points", $"マスターパターン {DefaultGrid} × {DefaultGrid} 点"); }
         if (grid is not (128 or 256 or 512)) throw new McpToolException(new McpError("INVALID_ARGUMENT", "Argument 'master_grid' is invalid.", "/master_grid", Expected: "128, 256 or 512"));
         var electrons = args.Int("incident_electrons", 100_000, 20_000_000, -1);
-        if (electrons < 0) { electrons = DefaultElectrons; addDefault($"{DefaultElectrons / 1_000_000} million incident electrons (Monte Carlo)", $"モンテカルロの入射電子 {DefaultElectrons / 10_000} 万個"); }
+        if (electrons < 0) { electrons = DefaultElectrons; addDefault($"{DefaultElectrons / 1_000_000} million incident electrons (Monte Carlo)", $"モンテカルロ計算の入射電子数 {DefaultElectrons / 10_000} 万個"); }
         if (args.Has("labels") && args.Raw("labels").ValueKind is not (JsonValueKind.True or JsonValueKind.False)) throw Bad("/labels", "labels is true or false.");
         var labels = !args.Has("labels") || args.Raw("labels").ValueKind == JsonValueKind.True;
 
@@ -143,48 +141,51 @@ internal static class EbsdCalculation
             throw Bad("/detector", "The whole detector lies below the plane of the specimen surface, so no backscattered electron can reach it.", "Use a steeper sample tilt (such as -70) or move the detector; ReciPro's defaults are y -35 and z 30 mm.");
         if (shadowed > 0)
             notes.Add(new McpNote("SPECIMEN_SHADOW", $"{100.0 * shadowed / pixels:0.#} % of the detector pixels lie below the plane of the specimen surface and receive no electrons (black in the figure).",
-                $"検出器の画素の {100.0 * shadowed / pixels:0.#} % は試料の表面を延ばした面より下にあり、電子が届きません (図では黒)。"));
+                $"検出器のピクセルの {100.0 * shadowed / pixels:0.#} % は試料表面の延長面より下にあるため、電子が到達しません (図では黒で表示します)。"));
 
         // メモリの見積もり: マスターパターンは 格子² × 2 半球 × エネルギー 16 × 深さ 40、1 点あたり計算の途中の 16 バイト + 結果の 4 バイト
         var bytes = (long)grid * grid * 2 * 16 * 40 * 20;
         var available = GC.GetGCMemoryInfo().TotalAvailableMemoryBytes;
+        // 261220Cl 追加 (codex2 a43 #5): モンテカルロ計算の後方散乱電子の記録。後方散乱の割合は重い元素・大きな傾斜でも 0.7 を超えない。
+        // 集めている間は、伸ばしながら使うリスト (最大で中身の 2 倍) と最後の 1 本の配列で 3 倍、マスターパターンの計算中は配列と、分布の計算に使う写し (64 バイト)
+        var records = (long)(0.7 * electrons);
+        int record = System.Runtime.CompilerServices.Unsafe.SizeOf<EbsdBackscatteredElectron>();
+        var monteCarlo = 3 * records * record;
+        if (monteCarlo > 0.7 * available || records * (record + 64L) + bytes > 0.7 * available && bytes <= 0.7 * available)
+            throw new McpToolException(new McpError("TOO_LARGE", $"About {Math.Max(monteCarlo, records * (record + 64L) + bytes) / (1 << 20):#,0} MiB of memory is needed for {electrons:#,0} incident electrons and a {grid} x {grid} master pattern; this computer has {available / (1 << 20):#,0} MiB.",
+                "/incident_electrons", Suggestion: $"Use fewer incident_electrons (default {DefaultElectrons:#,0})."));
         if (bytes > 0.7 * available)
             throw new McpToolException(new McpError("TOO_LARGE", $"About {bytes / (1 << 20):#,0} MiB of memory is needed for a {grid} x {grid} master pattern; this computer has {available / (1 << 20):#,0} MiB.",
                 "/master_grid", Suggestion: "Use master_grid 128 or 256."));
 
         if (defaults.Count > 0)
             notes.Add(new McpNote("DEFAULT_APPLIED", "Defaults used: " + string.Join(", ", defaults.Select(d => d.En)) + ".",
-                "既定で補いました: " + string.Join("、", defaults.Select(d => d.Ja)) + "。"));
+                "次の項目には既定値を使用しました: " + string.Join("、", defaults.Select(d => d.Ja)) + "。"));
 
         var conditions = new EbsdSimulationConditions { Detector = detector, VoltageKeV = voltage, Beams = beams, GridSize = grid, IncidentElectrons = electrons };
         var request = new Request(resolved, orientations, conditions, sampleTilt, detectorTilt, (double)shadowed / pixels, hex, labels, args.ToJson());
         var job = McpJobs.Start("simulate_ebsd", resolved, (job, ct) => Run(request, notes, job, ct), request.RawArguments);
         return McpJobs.Started(job, new JsonObject { ["job_id"] = job.Id, ["state"] = job.State, ["orientation_count"] = orientations.Length },
-            $"Started job {job.Id} (EBSD, {orientations.Length} orientation(s)). Poll job_status, then call job_result.");
+            $"Started job {job.Id} (EBSD, {orientations.Length} orientation(s)). Call job_status, which waits for the end, then job_result.");
     }
 
-    static Orientation[] ReadOrientations(McpArgs args, Crystal crystal, bool hex, Action<string, string> addDefault)
+    static Orientation[] ReadOrientations(McpArgs args, Crystal crystal, bool hex, bool fourIndexNote, Action<string, string> addDefault)
     {
         Orientation fromSurface((int H, int K, int L) surface, (int U, int V, int W)? down, string field)
         {
             if (down == null) // 面の中の最も短い格子の方向
             {
-                var (h, k, l) = surface;
-                double length((int U, int V, int W) d) => (d.U * crystal.A_Axis + d.V * crystal.B_Axis + d.W * crystal.C_Axis).Length;
-                var candidates = from u in Enumerable.Range(-3, 7) from v in Enumerable.Range(-3, 7) from w in Enumerable.Range(-3, 7) where h * u + k * v + l * w == 0 && (u, v, w) != (0, 0, 0) select (U: u, V: v, W: w);
-                (int U, int V, int W)[] crossed = [(k, -h, 0), (l, 0, -h), (0, l, -k)]; // 指数の大きい面で候補が無いときのため
-                // 長さが同じ (丸めの範囲) なら、指数の簡単なもの、並びの大きいもの ([100] を [110] や [010]・[-100] より先に)
-                down = candidates.Concat(crossed.Where(d => d != (0, 0, 0))).Select(Reduce).OrderBy(d => Math.Round(length(d), 8)).ThenBy(d => Math.Abs(d.U) + Math.Abs(d.V) + Math.Abs(d.W)).ThenByDescending(d => d).First();
-                addDefault("the shortest lattice direction in the surface points down the slope", "斜面の下向きは表面の中の最も短い格子の方向");
+                down = CrystalOrientation.ShortestInPlane(crystal, surface);
+                addDefault("the shortest [uvw] in the surface points down the slope", "傾斜した試料表面を下る方向は、表面内で最も短い格子ベクトル [uvw] の方向");
             }
             else if ((long)surface.H * down.Value.U + (long)surface.K * down.Value.V + (long)surface.L * down.Value.W != 0)
-                throw Bad(field + "/down_tilt_uvw", "down_tilt_uvw does not lie in the surface plane (hu + kv + lw must be 0).", "Omit it to use the shortest lattice direction in the surface.");
+                throw Bad(field + "/down_tilt_uvw", "down_tilt_uvw does not lie in the surface plane (hu + kv + lw must be 0).", "Omit it to use the shortest [uvw] in the surface.");
             return new(CrystalOrientation.FromSurface(crystal, surface, down.Value), surface, down);
         }
 
         if (!args.Has("orientations"))
         {
-            addDefault(hex ? "the plane (0001) parallel to the surface" : "the plane (001) parallel to the surface", hex ? "表面に平行な面 (0001)" : "表面に平行な面 (001)");
+            addDefault(fourIndexNote ? "the plane (0001) parallel to the surface" : "the plane (001) parallel to the surface", fourIndexNote ? "試料表面に平行な結晶面 (0001)" : "試料表面に平行な結晶面 (001)");
             return [fromSurface((0, 0, 1), null, "/orientations/0")];
         }
         var raw = args.Raw("orientations");
@@ -204,13 +205,6 @@ internal static class EbsdCalculation
                 : new(ReadRotation(m, field + "/rotation_row_major"), null, null));
         }
         return [.. list];
-    }
-
-    static (int U, int V, int W) Reduce((int U, int V, int W) d)
-    {
-        static int gcd(int a, int b) => b == 0 ? Math.Abs(a) : gcd(b, a % b);
-        var g = gcd(gcd(d.U, d.V), d.W);
-        return (d.U / g, d.V / g, d.W / g);
     }
 
     /// <summary>回転行列 (行優先 9 個) を読む。丸めた値も受けるので、直交のずれ 1e-3 まで許し、直交に直したものを使う</summary>
@@ -312,7 +306,7 @@ internal static class EbsdCalculation
         var dir = job.Directory;
         var artifacts = new List<McpArtifact>();
         const string figureText = "linear gray scale from the 0.5th to the 99.5th percentile of the pixels that receive electrons";
-        foreach (var (data, suffix, what) in new[] { (cube, "", "EBSD pattern as calculated"), (flat, "_flattened", string.Create(inv, $"EBSD pattern after subtracting the smooth background (blur FWHM {flattenFwhm:0.#} px, as Flatten background in ReciPro's window)")) })
+        foreach (var (data, suffix, what) in new[] { (Array.ConvertAll(cube, x => x == 0 ? float.NaN : x), "", "EBSD pattern as calculated"), (flat, "_flattened", string.Create(inv, $"EBSD pattern after subtracting the smooth background (blur FWHM {flattenFwhm:0.#} px, as Flatten background in ReciPro's window)")) })
         {
             if (n > 1)
                 artifacts.Add(ResultStore.Write(dir, "overview" + suffix, "figure", "image/png", $"overview{suffix}.png", DrawOverview(data, n, w, h, title + (suffix == "" ? "" : "  background subtracted"), tile),
@@ -350,7 +344,7 @@ internal static class EbsdCalculation
             ["pattern_center"] = new JsonObject
             {
                 ["col_px"] = pcCol, ["row_px"] = pcRow, ["x_fraction"] = (pcCol + 0.5) / w, ["y_fraction"] = (pcRow + 0.5) / h, ["distance_mm"] = dd,
-                ["definition"] = "Foot of the perpendicular from the beam spot to the detector. Pixel centers are integers, (0, 0) is the top-left pixel; fractions run from the top-left corner.",
+                ["definition"] = "Foot of the perpendicular from the beam spot to the detector. Pixel centers are integers, (0, 0) is the top-left pixel; x_fraction (of the width) and y_fraction (of the height, downwards) run from the top-left corner. It is often outside the image. distance_mm is perpendicular to the detector.",
             },
             ["shadowed_fraction"] = q.ShadowedFraction,
             ["beams_requested"] = q.Conditions.Beams,
@@ -365,11 +359,11 @@ internal static class EbsdCalculation
                 ["surface_hkl"] = o.Surface is { } s ? new JsonArray(s.H, s.K, s.L) : null,
                 ["down_tilt_uvw"] = o.DownTilt is { } t ? new JsonArray(t.U, t.V, t.W) : null,
                 ["rotation_row_major"] = rotation(o.Rotation),
-                ["strongest_zone_axes"] = new JsonArray([.. axes[i].Take(5).Select(a => (JsonNode)new JsonObject { ["uvw"] = new JsonArray(a.Index.U, a.Index.V, a.Index.W), ["label"] = axis(a.Index), ["col_px"] = Math.Round(a.Col, 2), ["row_px"] = Math.Round(a.Row, 2) })]),
+                ["prominent_zone_axes"] = new JsonArray([.. axes[i].Take(5).Select(a => (JsonNode)new JsonObject { ["uvw"] = new JsonArray(a.Index.U, a.Index.V, a.Index.W), ["label"] = axis(a.Index), ["col_px"] = Math.Round(a.Col, 2), ["row_px"] = Math.Round(a.Row, 2) })]),
                 ["intensity_min"] = ranges[i].Min, ["intensity_max"] = ranges[i].Max,
             })]),
-            ["axes"] = "rotation_row_major maps the crystal's Cartesian frame (c along Z, b in the YZ plane) to the specimen frame: Z = outward surface normal, Y = down the slope of the tilted specimen (towards the bottom of the pattern), X = Y x Z = tilt axis. Zone axes are given with the sign that points from the specimen to the detector.",
-            ["intensity_definition"] = "Sum over energy and depth of the master pattern weighted by the Monte Carlo electrons leaving in each direction and by the phosphor response (energy above 2 keV); arbitrary units, no noise, no detector blur; background not subtracted in patterns.npy.",
+            ["axes"] = "rotation_row_major maps the crystal's Cartesian frame (c along Z, b in the YZ plane) to the specimen frame: Z = outward surface normal, Y = down the slope of the tilted specimen, X = Y x Z = tilt axis. Zone axes are given with the sign that points from the specimen to the detector, ordered by the summed strengths of the reflections of each zone (not measured in the image).",
+            ["intensity_definition"] = "Sum over energy and depth of the master pattern weighted by the Monte Carlo electrons leaving in each direction and by the phosphor response (energy above 2 keV); arbitrary units, no camera noise, no detector blur; background not subtracted in patterns.npy.",
             ["elapsed_s"] = Math.Round(sw.Elapsed.TotalSeconds, 2),
         };
         summary["text"] = $"EBSD of {name} ({q.Crystal.RecordKey}), {sim.Conditions.VoltageKeV.ToString(inv)} kV, sample tilt {q.SampleTiltDeg.ToString(inv)}°, {w} x {h} pixels of {d.PixelSize.ToString(inv)} mm; pattern center at column {pcCol.ToString("0.##", inv)}, row {pcRow.ToString("0.##", inv)}, detector distance {dd.ToString("0.###", inv)} mm. "
@@ -425,15 +419,15 @@ internal static class EbsdCalculation
     }
 
     #region 図
-    /// <summary>検出器の画素の値を灰色の画像に。電子の届く画素 (0 でも NaN でもない) の 0.5 % 点から 99.5 % 点までを線形に</summary>
+    /// <summary>検出器の画素の値を灰色の画像に。電子の届く画素 (NaN でない) の 0.5 % 点から 99.5 % 点までを線形に</summary>
     static Bitmap Gray(ReadOnlySpan<float> v, int w, int h)
     {
-        var sorted = v.ToArray().Where(x => x != 0 && !float.IsNaN(x)).Order().ToArray();
+        var sorted = v.ToArray().Where(x => !float.IsNaN(x)).Order().ToArray();
         float lo = sorted.Length > 0 ? sorted[(int)(0.005 * (sorted.Length - 1))] : 0, hi = sorted.Length > 0 ? sorted[(int)(0.995 * (sorted.Length - 1))] : 1;
         var px = new int[w * h];
         for (int i = 0; i < px.Length; i++)
         {
-            var c = hi > lo && v[i] != 0 && !float.IsNaN(v[i]) ? (int)Math.Round(255 * Math.Clamp((v[i] - lo) / (hi - lo), 0, 1)) : 0;
+            var c = hi > lo && !float.IsNaN(v[i]) ? (int)Math.Round(255 * Math.Clamp((v[i] - lo) / (hi - lo), 0, 1)) : 0;
             px[i] = unchecked((int)0xFF000000) | (c << 16) | (c << 8) | c;
         }
         var bmp = new Bitmap(w, h, PixelFormat.Format32bppArgb);
@@ -512,7 +506,7 @@ internal static class EbsdCalculation
     {
         int cols = Math.Min(n <= 4 ? 2 : n <= 9 ? 3 : 4, n), rows = (n + cols - 1) / cols;
         const float W = 400, top = 24, pad = 6, line = 10;
-        float tw = (W - pad * (cols + 1)) / cols, th = tw * h / w;
+        float tw = (W - pad * (cols + 1)) / cols, k = tw / Math.Max(w, h), pw = w * k, th = h * k; // 縦長の検出器でも、図が縦に伸びすぎないように長い辺で合わせる
         var S = SaedCalculation.Scale;
         using var bmp = new Bitmap((int)(W * S), (int)((top + rows * (th + line + pad) + 14) * S), PixelFormat.Format32bppArgb);
         using var g = SaedCalculation.Begin(bmp);
@@ -524,7 +518,7 @@ internal static class EbsdCalculation
         for (int i = 0; i < n; i++)
         {
             float x = pad + i % cols * (tw + pad), y = top + i / cols * (th + line + pad);
-            using (var image = Gray(cube.AsSpan(i * w * h, w * h), w, h)) DrawInto(g, image, new RectangleF(x, y, tw, th));
+            using (var image = Gray(cube.AsSpan(i * w * h, w * h), w, h)) DrawInto(g, image, new RectangleF(x + (tw - pw) / 2, y, pw, th));
             g.DrawString($"{i + 1}: {caption(i)}", small, ink2, new RectangleF(x - 2, y + th, tw + 6, line));
         }
         g.DrawString("linear gray (0.5–99.5 %) for each pattern", small, ink2, 8, bmp.Height / S - 13);

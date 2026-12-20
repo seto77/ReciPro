@@ -29,7 +29,7 @@ internal static class SaedCalculation
             "model 'kinematical' gives |F_g|^2 of the zero-order Laue zone reflections up to g_max_nm_inv with their excitation errors (no thickness dependence, no double diffraction: forbidden reflections stay absent). " +
             "zone is a zone axis [u,v,w] or, for hexagonal axes, [U,V,T,W] with U+V+T=0 (e.g. [0,0,0,1]). " +
             "thickness_nm is one value or a series {start, stop, step} (end points included, up to 1001 points); a series is computed from one eigen solution. " +
-            "intensity is |psi_g|^2 for a unit incident amplitude (not normalized per thickness). Returns a job_id at once: poll job_status, then call job_result. " +
+            "intensity is |psi_g|^2 for a unit incident amplitude (not normalized per thickness). Returns a job_id at once: call job_status, which waits for the end, then job_result. " +
             "Defaults the server fills in are reported in notes[]; pass them on to the user.",
             """
             {
@@ -42,7 +42,7 @@ internal static class SaedCalculation
                             "description": "Plane (hkl) whose normal points up (+Y) in the pattern; must satisfy hu+kv+lw=0. Omitted: the same rule as the ReciPro window ([001] -> (100))." },
                 "voltage_kv": { "type": "number", "minimum": 1, "maximum": 1000, "default": 200 },
                 "model": { "type": "string", "enum": ["dynamical", "kinematical"], "default": "dynamical" },
-                "g_max_nm_inv": { "type": "number", "minimum": 1, "maximum": 50, "default": 10, "description": "Kinematical only: largest |g| (1/nm) of the reflections listed." },
+                "g_max_nm_inv": { "type": "number", "minimum": 1, "maximum": 50, "description": "Kinematical only: largest |g| (1/nm) of the reflections listed (default 10). Not with model dynamical." },
                 "beams": { "type": "integer", "minimum": 8, "maximum": 1000, "default": 240, "description": "Number of Bloch waves (beams) in the basis." },
                 "thickness_nm": {
                   "oneOf": [
@@ -93,7 +93,7 @@ internal static class SaedCalculation
         if (kinematical && double.IsNaN(gMax)) { gMax = DefaultGMax; defaults.Add($"g_max {DefaultGMax} nm⁻¹"); }
         if (kinematical && (args.Has("thickness_nm") || args.Has("beams")))
             notes.Add(new McpNote("ARGUMENT_IGNORED", "The kinematical model does not use thickness_nm or beams; they were ignored.",
-                "運動学のモデルは厚さ (thickness_nm) とビームの数 (beams) を使わないので、無視しました。"));
+                "運動学計算では試料厚さ (thickness_nm) と回折波の数 (beams) を使用しないため、これらの指定は計算に反映されていません。"));
         var beams = args.Int("beams", 8, 1000, -1);
         // if (beams < 0) { beams = DefaultBeams; defaults.Add($"{DefaultBeams} beams (Bloch waves)"); } // 261211Cl 変更前
         if (beams < 0) { beams = DefaultBeams; if (!kinematical) defaults.Add($"{DefaultBeams} beams (Bloch waves)"); } // 261211Cl
@@ -106,7 +106,7 @@ internal static class SaedCalculation
         {
             // 261212Cl 追加: 使わない値も形は検査する (引数は manifest と job_list に残るので、数でないものを受け取らない)
             if (args.Has("thickness_nm") && args.Raw("thickness_nm") is var unused)
-                _ = unused.ValueKind == JsonValueKind.Object ? ThicknessSeries(unused) : [McpArgs.NumberOf(unused, "thickness_nm", 0, 10000)];
+                _ = unused.ValueKind == JsonValueKind.Object ? ThicknessSeries(unused) : [McpArgs.NumberOf(unused, "thickness_nm", 0, 10000, expected: SaedCalculation.NumberOrSeries)];
             thicknesses = [DefaultThicknessNm]; thicknessRequest = null;
         }
         else if (!args.Has("thickness_nm")) { thicknesses = [DefaultThicknessNm]; thicknessRequest = null; defaults.Add($"thickness {DefaultThicknessNm} nm"); }
@@ -114,7 +114,7 @@ internal static class SaedCalculation
         {
             var t = args.Raw("thickness_nm");
             thicknessRequest = JsonNode.Parse(t.GetRawText());
-            thicknesses = t.ValueKind == JsonValueKind.Object ? ThicknessSeries(t) : [McpArgs.NumberOf(t, "thickness_nm", 0, 10000)];
+            thicknesses = t.ValueKind == JsonValueKind.Object ? ThicknessSeries(t) : [McpArgs.NumberOf(t, "thickness_nm", 0, 10000, expected: SaedCalculation.NumberOrSeries)];
         }
 
         int[][] reflections = null;
@@ -122,18 +122,18 @@ internal static class SaedCalculation
         {
             var r = args.Raw("reflections");
             if (r.ValueKind != JsonValueKind.Array) throw new McpToolException(new McpError("INVALID_ARGUMENT", "reflections must be an array of [h,k,l].", "/reflections"));
+            if (r.GetArrayLength() is < 1 or > 64) throw new McpToolException(new McpError("INVALID_ARGUMENT", "1 to 64 reflections.", "/reflections")); // 261220Cl 移動: 中身を読む前に数を見る
             reflections = [.. r.EnumerateArray().Select((x, i) =>
                 x.ValueKind == JsonValueKind.Array && x.GetArrayLength() == 3 && x.EnumerateArray().All(v => v.ValueKind == JsonValueKind.Number && v.TryGetInt32(out _))
                     ? x.EnumerateArray().Select(v => v.GetInt32()).ToArray()
                     : throw new McpToolException(new McpError("INVALID_ARGUMENT", "Each reflection is [h,k,l] (three integers).", $"/reflections/{i}")))];
-            if (reflections.Length is < 1 or > 64) throw new McpToolException(new McpError("INVALID_ARGUMENT", "1 to 64 reflections.", "/reflections"));
             if (reflections.Select(x => (x[0], x[1], x[2])).Distinct().Count() != reflections.Length)
                 throw new McpToolException(new McpError("INVALID_ARGUMENT", "reflections has duplicates.", "/reflections"));
         }
 
         if (defaults.Count > 0)
             notes.Add(new McpNote("DEFAULT_APPLIED", "Defaults used: " + string.Join(", ", defaults) + ".",
-                "既定で補いました: " + string.Join("、", defaults.Select(JapaneseDefault)) + "。"));
+                "次の項目には既定値を使用しました: " + string.Join("、", defaults.Select(JapaneseDefault)) + "。"));
 
         // var request = new Request(crystal, zoneIn, axis, upIn == null ? default : (upIn[0], upIn[1], upIn[2]), voltage, beams, thicknesses, thicknessRequest, reflections, // 261211Cl 変更前 (5 行)
         //     args.ToJson());
@@ -148,8 +148,8 @@ internal static class SaedCalculation
         if (!kinematical) o["thickness_points"] = thicknesses.Length;
         // return McpTools.Ok(o, kinematical ? $"Started job {job.Id} (kinematical SAED). Poll job_status, then call job_result." // 261211Cl 変更前 (2 行)
         //     : $"Started job {job.Id} (SAED, {thicknesses.Length} thickness point(s)). Poll job_status, then call job_result.");
-        return McpJobs.Started(job, o, kinematical ? $"Started job {job.Id} (kinematical SAED). Poll job_status, then call job_result." // 261211Cl 変更: strict の私有は ID だけ
-            : $"Started job {job.Id} (SAED, {thicknesses.Length} thickness point(s)). Poll job_status, then call job_result.");
+        return McpJobs.Started(job, o, kinematical ? $"Started job {job.Id} (kinematical SAED). Call job_status, which waits for the end, then job_result." // 261211Cl 変更: strict の私有は ID だけ
+            : $"Started job {job.Id} (SAED, {thicknesses.Length} thickness point(s)). Call job_status, which waits for the end, then job_result.");
     }
 
     /// <summary>261211Cl 追加 (Start から移した): zone と up_hkl を読み、4 指数の晶帯軸を 3 指数に直す (ZONE_CONVERTED の注記を足す)。SAED・CBED・HAADF で共有。
@@ -180,7 +180,7 @@ internal static class SaedCalculation
                 axis = CrystalOrientation.FromFourIndex(zoneIn[0], zoneIn[1], zoneIn[2], zoneIn[3]);
                 notes.Add(new McpNote("ZONE_CONVERTED",
                     $"The four-index zone axis [{string.Join(" ", zoneIn)}] was converted to the three-index direction [{axis.U} {axis.V} {axis.W}].",
-                    $"4 指数の晶帯軸 [{string.Join(" ", zoneIn)}] を 3 指数の [{axis.U} {axis.V} {axis.W}] に直して計算しました。", "/zone"));
+                    $"4 指数で指定された晶帯軸 [{string.Join(" ", zoneIn)}] を 3 指数の [{axis.U} {axis.V} {axis.W}] に変換して計算しました。", "/zone"));
             }
             else
                 axis = CrystalOrientation.Reduce(zoneIn[0], zoneIn[1], zoneIn[2]);
@@ -192,7 +192,7 @@ internal static class SaedCalculation
             if (upIn == null) // 261211Cl 追加 (codex2 査読): 自動で選んだ面を注記に指数で
             {
                 var (_, upAuto) = CrystalOrientation.FromZoneAxis(crystal.CreateCrystal(), axis, default);
-                addDefault($"up plane ({upAuto.H} {upAuto.K} {upAuto.L}) by the rule of the ReciPro window", $"上向きの面 ({upAuto.H} {upAuto.K} {upAuto.L}) (画面と同じ則)");
+                addDefault($"up plane ({upAuto.H} {upAuto.K} {upAuto.L}) by the rule of the ReciPro window", $"図の上方向は ({upAuto.H} {upAuto.K} {upAuto.L}) 面の法線 (回折シミュレータと同じ規則)");
             }
         return (zoneIn, axis, upIn);
     }
@@ -201,12 +201,15 @@ internal static class SaedCalculation
     {
         "zone axis [001]" => "晶帯軸 [001]",
         _ when en.StartsWith("accelerating voltage") => $"加速電圧 {DefaultVoltageKv} kV",
-        _ when en.EndsWith("beams (Bloch waves)") => $"ビーム (Bloch 波) {DefaultBeams} 本",
-        _ when en.StartsWith("thickness") => $"厚さ {DefaultThicknessNm} nm",
+        _ when en.EndsWith("beams (Bloch waves)") => $"回折波の数 {DefaultBeams}",
+        _ when en.StartsWith("thickness") => $"試料厚さ {DefaultThicknessNm} nm",
         _ when en.StartsWith("g_max") => $"|g| の上限 {DefaultGMax} nm⁻¹", // 261211Cl
-        _ when en.StartsWith("up plane") => "上向きの面 " + en[9..(en.IndexOf(')') + 1)] + " (画面と同じ則)", // 261211Cl 追加
+        _ when en.StartsWith("up plane") => "図の上方向は " + en[9..(en.IndexOf(')') + 1)] + " 面の法線 (回折シミュレータと同じ規則)", // 261211Cl 追加
         _ => en,
     };
+
+    /// <summary>261220Cl 追加: 厚さ・デフォーカスの引数の形の案内 (配列などを渡されたとき)</summary>
+    internal const string NumberOrSeries = "a finite number, or an object {start, stop, step} for equally spaced values";
 
     /// <summary>{start, stop, step} の各点 (端を含む)。点の数は 10 進の値で決める (2 進の丸めで 1 点ずれない)</summary>
     // static double[] ThicknessSeries(JsonElement t) // 261211Cl 変更前
@@ -216,7 +219,7 @@ internal static class SaedCalculation
     {
         foreach (var p in t.EnumerateObject())
             if (p.Name is not ("start" or "stop" or "step"))
-                throw new McpToolException(new McpError("UNKNOWN_ARGUMENT", $"Unknown field '{p.Name}' in thickness_nm.", "/thickness_nm/" + p.Name, Expected: "start, stop, step"));
+                throw new McpToolException(new McpError("UNKNOWN_ARGUMENT", $"Unknown field '{McpTools.Short(p.Name)}' in thickness_nm.", "/thickness_nm/" + McpTools.Short(p.Name), Expected: "start, stop, step"));
         // double get(string n) => t.TryGetProperty(n, out var v) ? McpArgs.NumberOf(v, "thickness_nm/" + n, 0, 10000, minExclusive: n == "step") // 261211Cl 変更前
         double get(string n) => t.TryGetProperty(n, out var v) ? (n == "step" ? McpArgs.NumberOf(v, "thickness_nm/step", 1e-6, maxNm) : McpArgs.NumberOf(v, "thickness_nm/" + n, 0, maxNm, minExclusive: positive))
             : throw new McpToolException(new McpError("MISSING_ARGUMENT", $"thickness_nm.{n} is required.", "/thickness_nm/" + n));
@@ -333,7 +336,7 @@ internal static class SaedCalculation
         if (nT > 1 && top5.Length > 0)
             artifacts.Add(ResultStore.Write(dir, "curves", "figure", "image/png", "thickness_curves.png",
                 DrawCurves(q.Thicknesses, [.. groups.Select(g => (label(hkl[g[0]]) + (g.Count > 1 ? $") ×{g.Count}" : ")"), intensity[g[0]]))], $"{name}  {zoneText}  {q.VoltageKv:0.###} kV"),
-                new JsonObject { ["description"] = "Intensity versus thickness of the five strongest non-transmitted reflections; reflections with the same curve (symmetry equivalents) share one line, marked ×n." }));
+                new JsonObject { ["description"] = "Intensity versus thickness of the five strongest non-transmitted reflections; reflections with the same curve (such as symmetry equivalents) share one line, marked ×n." }));
         artifacts.Add(ResultStore.WriteCsv(dir, "table", table, "reflections.csv"));
 
         // 要約
@@ -343,6 +346,7 @@ internal static class SaedCalculation
         {
             ["crystal_id"] = q.Crystal.CrystalId,
             ["crystal_name"] = name,
+            ["model"] = "dynamical", // 261220Cl 追加
             ["zone_input"] = new JsonArray([.. q.ZoneInput.Select(x => (JsonNode)x)]),
             ["zone_used"] = new JsonArray(q.Axis.U, q.Axis.V, q.Axis.W),
             ["up_hkl_used"] = new JsonArray(up.H, up.K, up.L),
@@ -369,7 +373,7 @@ internal static class SaedCalculation
             + $", {q.VoltageKv.ToString(inv)} kV, {hkl.Length} beams, "
             + (nT == 1 ? $"thickness {q.Thicknesses[0].ToString(inv)} nm." : $"{nT} thicknesses {q.Thicknesses[0].ToString(inv)}–{q.Thicknesses[^1].ToString(inv)} nm.")
             // + " Strongest diffracted beams: " + string.Join(", ", groups.Select(g => $"({label(hkl[g[0]])})" + (g.Count > 1 ? $" and {g.Count - 1} equivalent" : "") + $" max {maxOf[g[0]].ToString("0.####", inv)} at {q.Thicknesses[Array.IndexOf(intensity[g[0]], maxOf[g[0]])].ToString(inv)} nm")) + "."; // 261212Cl 変更前 (小さい値が 0 と出た)
-            + " Strongest diffracted beams: " + string.Join(", ", groups.Select(g => $"({label(hkl[g[0]])})" + (g.Count > 1 ? $" and {g.Count - 1} equivalent" : "") + $" max {maxOf[g[0]].ToString("G4", inv)} at {q.Thicknesses[Array.IndexOf(intensity[g[0]], maxOf[g[0]])].ToString(inv)} nm")) + "."; // 261212Cl 変更
+            + " Strongest diffracted beams: " + string.Join(", ", groups.Select(g => $"({label(hkl[g[0]])})" + (g.Count > 1 ? $" and {g.Count - 1} with the same curve" : "") + $" max {maxOf[g[0]].ToString("G4", inv)} at {q.Thicknesses[Array.IndexOf(intensity[g[0]], maxOf[g[0]])].ToString(inv)} nm")) + "."; // 261212Cl 変更
 
         // manifest (最後に確定)
         var bethSettings = new JsonObject
@@ -437,12 +441,18 @@ internal static class SaedCalculation
         var k0 = 1 / UniversalConstants.Convert.EnergyToElectronWaveLength(q.VoltageKv); // 波数 (1/nm、2π なし)
         var rows = new List<((int H, int K, int L) Hkl, double D, double Gx, double Gy, double S, double F2)>();
         int forbidden = 0;
+        // 261220Cl 追加 (codex2 a32 §1-6): 大きな単位胞と大きな g_max で、速い仕事の列を長くふさがない
+        McpToolException tooLarge() => new(new McpError("TOO_LARGE", "Too many reflections for this crystal and g_max_nm_inv.", "/g_max_nm_inv", Suggestion: "Lower g_max_nm_inv."));
+        if ((2.0 * hMax + 1) * (2.0 * kMax + 1) * (2.0 * lMax + 1) > 5e8) throw tooLarge();
         for (int h = -hMax; h <= hMax; h++)
         {
-            ct.ThrowIfCancellationRequested();
+            // ct.ThrowIfCancellationRequested(); // 261220Cl 変更前
             for (int k = -kMax; k <= kMax; k++)
+            {
+                ct.ThrowIfCancellationRequested(); // 261220Cl 移動
                 for (int l = -lMax; l <= lMax; l++)
                 {
+                    if ((l & 0xFFFF) == 0) ct.ThrowIfCancellationRequested(); // 261220Cl 追加
                     if (h * q.Axis.U + k * q.Axis.V + l * q.Axis.W != 0 || (h == 0 && k == 0 && l == 0)) continue;
                     var g = h * aStar + k * bStar + l * cStar;
                     var len = g.Length;
@@ -452,8 +462,10 @@ internal static class SaedCalculation
                     var v = rotation * g; // 画面の座標 (+Z が観察者へ、電子は −Z へ進む)
                     // 励起誤差 s = (k² − |k0 + g|²) / 2k、k0 = (0, 0, −k)
                     var s = (k0 * k0 - (v.X * v.X + v.Y * v.Y + (v.Z - k0) * (v.Z - k0))) / (2 * k0);
+                    if (rows.Count >= 100_000) throw tooLarge(); // 261220Cl 追加
                     rows.Add(((h, k, l), 1 / len, v.X, v.Y, s, f.Real * f.Real + f.Imaginary * f.Imaginary));
                 }
+            }
         }
         if (rows.Count == 0)
             throw new McpToolException(new McpError("NO_REFLECTIONS", $"No allowed reflections of the zone within |g| ≤ {q.GMax} nm⁻¹.", "/g_max_nm_inv", Suggestion: "Raise g_max_nm_inv."));
@@ -501,12 +513,16 @@ internal static class SaedCalculation
             ResultStore.WriteCsv(dir, "table", table, "reflections.csv"),
         };
 
-        // 要約: 強い順、同じ |F|² (対称で等価) はまとめる
+        // 要約: 強い順、|F|² と面間隔の同じもの (対称で等価なものなど) はまとめる
         var groups = new List<List<int>>();
-        for (int i = 0; i < all.Count && groups.Count < 8; i++)
+        // for (int i = 0; i < all.Count && groups.Count < 8; i++) // 261220Cl 変更前: 8 組目の残りを数えていなかった
+        for (int i = 0; i < all.Count; i++) // 261220Cl 変更
         {
             var g = groups.FirstOrDefault(g => Math.Abs(all[g[0]].F2 - all[i].F2) <= 1e-6 * max && Math.Abs(all[g[0]].D - all[i].D) <= 1e-9 * all[i].D);
-            if (g != null) g.Add(i); else groups.Add([i]);
+            // if (g != null) g.Add(i); else groups.Add([i]); // 261220Cl 変更前
+            if (g != null) g.Add(i);
+            else if (groups.Count < 8) groups.Add([i]);
+            else if (all[i].F2 < all[groups[^1][0]].F2 - 1e-6 * max) break; // 261220Cl 変更
         }
         var inv = CultureInfo.InvariantCulture;
         var rot = new[] { rotation.E11, rotation.E12, rotation.E13, rotation.E21, rotation.E22, rotation.E23, rotation.E31, rotation.E32, rotation.E33 };
@@ -525,6 +541,7 @@ internal static class SaedCalculation
             ["forbidden_reflections_omitted"] = forbidden,
             ["intensity_definition"] = "|F_g|^2 of the electron structure factor with Debye-Waller factors, relative to the strongest reflection; no excitation-error or thickness weighting.",
             ["index_note"] = hexLabels ? "Table indices are (h k l); the four-index form is (h k i l) with i = -(h+k)." : null,
+            ["grouping"] = "equivalents counts the reflections of the zone with the same |F|^2 and d-spacing (usually symmetry equivalents).", // 261220Cl 追加
             ["strongest_reflections"] = new JsonArray([.. groups.Select(g => (JsonNode)new JsonObject
             {
                 ["hkl"] = new JsonArray(all[g[0]].Hkl.H, all[g[0]].Hkl.K, all[g[0]].Hkl.L), ["label"] = label(all[g[0]].Hkl), ["d_nm"] = all[g[0]].D,

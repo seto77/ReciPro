@@ -29,7 +29,7 @@ internal static class CbedCalculation
             "Start a dynamical convergent-beam electron diffraction calculation (Bloch-wave method; the same incident-direction grid and beam selection as the ReciPro CBED window) for a crystal_id from resolve_crystal. " +
             "The probe is a cone of half-angle convergence_mrad sampled every angular_step_mrad; each disk pixel is one incident direction. " +
             "zone is a zone axis [u,v,w] or, for hexagonal axes, [U,V,T,W] with U+V+T=0. thickness_nm is one value or a series {start, stop, step} (end points included, up to 41 points). " +
-            "Intensity is |psi_g|^2 for a unit incident amplitude in each incident direction. Returns a job_id at once: poll job_status, then call job_result. " +
+            "Intensity is |psi_g|^2 for a unit incident amplitude in each incident direction. Returns a job_id at once: call job_status, which waits for the end, then job_result. " +
             "Results: the pattern at the last thickness, the 000 (bright-field) disk at every thickness, a table of disk-averaged intensities, and every disk as a NumPy array (disks.npy). " +
             "Defaults the server fills in are reported in notes[]; pass them on to the user.",
             """
@@ -87,7 +87,7 @@ internal static class CbedCalculation
         var conv = args.Number("convergence_mrad", 0, 100, double.NaN, minExclusive: true);
         if (double.IsNaN(conv)) { conv = DefaultConvergenceMrad; addDefault($"convergence semi-angle {DefaultConvergenceMrad} mrad", $"収束半角 {DefaultConvergenceMrad} mrad"); }
         var step = args.Number("angular_step_mrad", 0, 10, double.NaN, minExclusive: true);
-        if (double.IsNaN(step)) { step = DefaultStepMrad; addDefault($"angular step {DefaultStepMrad} mrad", $"角度の刻み {DefaultStepMrad} mrad"); }
+        if (double.IsNaN(step)) { step = DefaultStepMrad; addDefault($"angular step {DefaultStepMrad} mrad", $"ディスクの解像度 {DefaultStepMrad} mrad/px"); }
         var division = (int)Math.Ceiling(conv * 2 / step); // 画面 (FormDiffractionSimulatorCBED.Division) と同じ式
         if (division < 2)
             throw new McpToolException(new McpError("INVALID_ARGUMENT", $"angular_step_mrad {step} is too coarse for convergence {conv} mrad (fewer than 2 pixels across a disk).", "/angular_step_mrad",
@@ -96,16 +96,16 @@ internal static class CbedCalculation
             throw new McpToolException(new McpError("TOO_MANY_POINTS", $"{division} pixels across a disk; at most {MaxDivision}.", "/angular_step_mrad",
                 Suggestion: $"Use angular_step_mrad of at least {Math.Ceiling(conv * 2 / MaxDivision * 1000) / 1000:0.###} mrad, or a smaller convergence."));
         var beams = args.Int("beams", 8, 1000, -1);
-        if (beams < 0) { beams = DefaultBeams; addDefault($"{DefaultBeams} beams (Bloch waves)", $"ビーム (Bloch 波) {DefaultBeams} 本"); }
+        if (beams < 0) { beams = DefaultBeams; addDefault($"{DefaultBeams} beams (Bloch waves)", $"回折波の数 {DefaultBeams}"); }
 
         double[] thicknesses;
-        if (!args.Has("thickness_nm")) { thicknesses = [DefaultThicknessNm]; addDefault($"thickness {DefaultThicknessNm} nm", $"厚さ {DefaultThicknessNm} nm"); }
+        if (!args.Has("thickness_nm")) { thicknesses = [DefaultThicknessNm]; addDefault($"thickness {DefaultThicknessNm} nm", $"試料厚さ {DefaultThicknessNm} nm"); }
         else
         {
             var t = args.Raw("thickness_nm");
             // thicknesses = t.ValueKind == JsonValueKind.Object ? SaedCalculation.ThicknessSeries(t, MaxThicknessPoints) : [McpArgs.NumberOf(t, "thickness_nm", 0, 10000)]; // 261211Cl 変更前 (codex2 査読 #3)
             // 261211Cl 変更: 厚さは正 (核は先頭の厚さの振幅が 0 の画素を円盤の外と見て重なりを足さない。厚さ 0 では回折の円盤が全部 0)
-            thicknesses = t.ValueKind == JsonValueKind.Object ? SaedCalculation.ThicknessSeries(t, MaxThicknessPoints, 10000, positive: true) : [McpArgs.NumberOf(t, "thickness_nm", 0, 10000, minExclusive: true)];
+            thicknesses = t.ValueKind == JsonValueKind.Object ? SaedCalculation.ThicknessSeries(t, MaxThicknessPoints, 10000, positive: true) : [McpArgs.NumberOf(t, "thickness_nm", 0, 10000, minExclusive: true, expected: SaedCalculation.NumberOrSeries)];
         }
 
         var directions = Enumerable.Range(0, division * division).Count(i => Inside(i, division));
@@ -119,14 +119,14 @@ internal static class CbedCalculation
 
         if (defaults.Count > 0)
             notes.Add(new McpNote("DEFAULT_APPLIED", "Defaults used: " + string.Join(", ", defaults.Select(d => d.En)) + ".",
-                "既定で補いました: " + string.Join("、", defaults.Select(d => d.Ja)) + "。"));
+                "次の項目には既定値を使用しました: " + string.Join("、", defaults.Select(d => d.Ja)) + "。"));
 
         var request = new Request(crystal, zoneIn, axis, upIn == null ? default : (upIn[0], upIn[1], upIn[2]), voltage, conv, step, division, beams, thicknesses, args.ToJson());
         // var job = McpJobs.Start("simulate_cbed", crystal.Origin, (job, ct) => Run(request, notes, job, ct)); // 261212Ch 変更前
         var job = McpJobs.Start("simulate_cbed", crystal, (job, ct) => Run(request, notes, job, ct), request.RawArguments); // 261212Ch
         var o = new JsonObject { ["job_id"] = job.Id, ["state"] = job.State, ["directions"] = directions, ["disk_pixels_across"] = division, ["thickness_points"] = thicknesses.Length };
         // return McpTools.Ok(o, $"Started job {job.Id} (CBED, ...)"); // 261211Cl 変更前
-        return McpJobs.Started(job, o, $"Started job {job.Id} (CBED, {directions:#,0} incident directions, {thicknesses.Length} thickness point(s)). Poll job_status, then call job_result.");
+        return McpJobs.Started(job, o, $"Started job {job.Id} (CBED, {directions:#,0} incident directions, {thicknesses.Length} thickness point(s)). Call job_status, which waits for the end, then job_result.");
     }
 
     /// <summary>計算の本体 (仕事の糸で動く)</summary>
@@ -252,7 +252,7 @@ internal static class CbedCalculation
             var sepMrad = Math.Atan(closest.D / kvac) * 1000;
             notes.Add(new McpNote("DISKS_OVERLAP",
                 $"The disks overlap: ({label(hkl[closest.A])}) and ({label(hkl[closest.B])}) are {sepMrad:0.###} mrad apart, less than twice the convergence semi-angle {q.ConvergenceMrad:0.###} mrad. Where disks overlap, pattern.png shows the sum of their intensities (as the ReciPro window does); disks.csv and disks.npy keep each disk's own intensity.",
-                $"円盤が重なっています: ({label(hkl[closest.A])}) と ({label(hkl[closest.B])}) の中心は {sepMrad:0.###} mrad 離れ、収束半角 {q.ConvergenceMrad:0.###} mrad の 2 倍より近い。重なる所の pattern.png は各円盤の強度の和です (ReciPro の画面と同じ)。disks.csv と disks.npy は円盤ごとの強度です。"));
+                $"({label(hkl[closest.A])}) と ({label(hkl[closest.B])}) のディスクの中心間隔は {sepMrad:0.###} mrad で、収束半角 {q.ConvergenceMrad:0.###} mrad の 2 倍より小さいため、ディスクが重なっています。pattern.png では、重なった部分に各ディスクの強度の和を表示します (ReciPro の CBED シミュレーションと同じ)。disks.csv と disks.npy には、ディスクごとの強度を保存しています。"));
         }
 
         // 成果物
@@ -295,6 +295,7 @@ internal static class CbedCalculation
             ["voltage_kv"] = q.VoltageKv,
             ["convergence_mrad"] = q.ConvergenceMrad,
             ["angular_step_mrad"] = q.StepMrad,
+            ["direction_spacing_mrad"] = 2000 * Math.Sin(q.ConvergenceMrad / 1000) / (div - 1), // 261220Cl 追加 (codex2 a32 §3-5): 実際の格子の間隔 (CbedGrid.Directions)
             ["disk_pixels_across"] = div,
             ["incident_directions"] = nIn,
             ["disk_radius_nm_inv"] = diskRadius,

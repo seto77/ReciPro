@@ -33,6 +33,18 @@ internal static class Program
     // 261211Cl 追加: MCP サーバー (AI 連携) の引数。ReciPro.exe --mcp で、画面を出さずに stdio の MCP サーバーとして動く (Mcp/McpHost.cs)
     private const string McpArg = "--mcp";
 
+    /// <summary>261220Cl 追加: run_saved_macro (Mcp/SavedMacroTools.cs) が起こす ReciPro の引数。次の引数が仕事のフォルダー (マクロ・引数・出力の受け渡し)</summary>
+    internal const string McpMacroArg = "--mcp-macro";
+    /// <summary>261220Cl 追加: show_result (Mcp/ShowResult.cs) が /m と共に渡す印。利用者が見て触るウィンドウだが、終了時に設定と結晶リストを保存しない</summary>
+    internal const string McpShowArg = "--mcp-show";
+    /// <summary>261220Cl 追加: --mcp-macro の仕事のフォルダー。ほかの起動では null</summary>
+    internal static string McpMacroDirectory { get; private set; }
+    /// <summary>261220Cl 追加: ReciPro 自身の設定 (レジストリ・Settings)・結晶リスト・登録マクロ・AppData の初期ファイルを保存しない起動 (読むだけ)。
+    /// --mcp-macro と、受入試験 (環境変数 RECIPRO_MACRO_TEST_NO_SAVE=1 と /x)。マクロそのものが行うファイルの読み書きは制限しない</summary>
+    internal static bool NoSave { get; private set; }
+    /// <summary>261220Cl 追加: show_result が開いたウィンドウか。設定と結晶リストは保存しないが、利用者がこのウィンドウで登録したマクロは保存する (ほかのウィンドウの変更とは MacroList.Merge で合わせる)</summary>
+    internal static bool McpShow { get; private set; }
+
     /// <summary>アプリケーションのメイン エントリ ポイントです。</summary>
     // private static void Main() // 260521Cl 旧シグネチャ (--capture 引数対応のため string[] args を追加)
     [STAThread]
@@ -46,6 +58,15 @@ internal static class Program
         if (args.Length >= 1 && args[0] == McpArg)
             // Environment.Exit(Mcp.McpHost.Run(args)); // 261218Cl 変更前
             Environment.Exit(global::Crystallography.Mcp.McpHost.Run(Mcp.ReciProMcp.Create)); // 261218Cl 変更: 共有の McpHost に ReciPro の設定を作る関数を渡す (stdout を守った後に呼ばれる)
+
+        // 261220Cl 追加: 保存しない起動かどうかは、何かを書く前に決める
+        if (args is [McpMacroArg, var macroDirectory])
+        {
+            McpMacroDirectory = macroDirectory;
+            Application.SetUnhandledExceptionMode(UnhandledExceptionMode.ThrowException); // 例外の窓を出して答えを待たない (終わって、仕事は失敗になる)
+        }
+        McpShow = McpMacroDirectory == null && args.Contains(McpShowArg); // 261220Cl 追加
+        NoSave = McpMacroDirectory != null || args.Contains(McpShowArg) || Environment.GetEnvironmentVariable("RECIPRO_MACRO_TEST_NO_SAVE") == "1" && args.Contains("/x");
 
         // 261213Ch 追加。通常の起動処理や設定の保存をせずに、登録画面だけを開く。
         if (args is ["--mcp-setup"])
@@ -160,7 +181,8 @@ internal static class Program
         // ・LastApplied 未記録 (旧バージョンからの更新直後) は切替扱いにしない。
         ColorModeChangedAtStartup = Registry.GetValue(DarkModeRegPath, DarkModeLastAppliedRegName, null) is int last && (last is 1) != darkMode;
         // Registry.SetValue(DarkModeRegPath, DarkModeLastAppliedRegName, darkMode ? 1 : 0, RegistryValueKind.DWord); // 261212Ch 変更前
-        if (Environment.GetEnvironmentVariable("RECIPRO_MACRO_TEST_NO_SAVE") != "1" || !args.Contains("/x")) // 261212Ch
+        // if (Environment.GetEnvironmentVariable("RECIPRO_MACRO_TEST_NO_SAVE") != "1" || !args.Contains("/x")) // 261212Ch // 261220Cl 変更前
+        if (!NoSave) // 261220Cl 変更
             Registry.SetValue(DarkModeRegPath, DarkModeLastAppliedRegName, darkMode ? 1 : 0, RegistryValueKind.DWord);
         // 260428Cl 追加: 言語別 UI フォント (Designer 未指定コントロール用のデフォルト)。
         // Designer/resx で明示指定されたコントロールには適用されない (それらは文字列置換で対応済み)。
@@ -267,5 +289,9 @@ internal static class Program
 
     // 260428Cl 追加
     public static void WriteDarkMode(bool dark)
-        => Registry.SetValue(DarkModeRegPath, DarkModeRegName, dark ? 1 : 0, RegistryValueKind.DWord);
+    {
+        // => Registry.SetValue(DarkModeRegPath, DarkModeRegName, dark ? 1 : 0, RegistryValueKind.DWord); // 261220Cl 変更前
+        if (!NoSave) // 261220Cl 変更
+            Registry.SetValue(DarkModeRegPath, DarkModeRegName, dark ? 1 : 0, RegistryValueKind.DWord);
+    }
 }

@@ -37,6 +37,8 @@ public sealed class McpSetupTests : IDisposable
     [InlineData(2, "AppData/Roaming/Claude/claude_desktop_config.json", "{}")]
     [InlineData(2, "AppData/Local/Packages/Claude_test/LocalCache/Roaming/Claude/claude_desktop_config.json", "{}")]
     [InlineData(2, "AppData/Local/Claude-Data/claude_test/claude_desktop_config.json", "{}")]
+    [InlineData(3, ".gemini/config/mcp_config.json", "{\n  \"mcpServers\": {}\n}\n")] // 261220Cl 追加: Google Antigravity
+    [InlineData(3, ".gemini/config/mcp_config.json", "")] // 261220Cl 追加: 空のファイル
     public void Lifecycle(int id, string relative, string value)
     {
         var client = (Client)id;
@@ -389,6 +391,71 @@ public sealed class McpSetupTests : IDisposable
         }
         finally { Directory.Delete(dir, true); }
     }
+
+    // 261220Cl 追加: 設定ファイルがまだ無くても、アプリのフォルダーがあれば作って登録する。控えは作らず、解除すると空の表が残る
+    [Theory]
+    [InlineData(1, ".codex", ".codex/config.toml")]
+    [InlineData(2, "AppData/Roaming/Claude", "AppData/Roaming/Claude/claude_desktop_config.json")]
+    [InlineData(2, "AppData/Local/Packages/Claude_test/LocalCache/Roaming/Claude", "AppData/Local/Packages/Claude_test/LocalCache/Roaming/Claude/claude_desktop_config.json")]
+    [InlineData(3, ".gemini/config", ".gemini/config/mcp_config.json")]
+    [InlineData(3, ".gemini/antigravity-cli", ".gemini/config/mcp_config.json")]
+    public void CreatesMissingFile(int id, string folder, string expected)
+    {
+        var client = (Client)id;
+        var home = root.FullName;
+        string path = Path.GetFullPath(expected, home);
+        Assert.Equal(SetupState.Missing, McpSetup.Plan(App, client, exe, home: home).State); // アプリが入っていない
+        Directory.CreateDirectory(Path.GetFullPath(folder, home));
+        var add = McpSetup.Plan(App, client, exe, home: home);
+        Assert.Equal((SetupState.Add, true, path), (add.State, add.Create, add.FileName));
+        Assert.False(add.CanRemove);
+        Assert.False(File.Exists(path)); // 適用するまで何も作らない
+        Assert.True(McpSetup.Apply(add, out var backup, home));
+        Assert.Null(backup);
+        Assert.Equal([path], Directory.GetFiles(Path.GetDirectoryName(path)));
+        Assert.Contains("--mcp", File.ReadAllText(path));
+        var same = McpSetup.Plan(App, client, exe, home: home);
+        Assert.Equal((SetupState.Registered, false), (same.State, same.Create));
+        Assert.True(McpSetup.Apply(McpSetup.Plan(App, client, exe, true, home), out _, home));
+        Assert.Equal(SetupState.Add, McpSetup.Plan(App, client, exe, home: home).State);
+        Assert.DoesNotContain("recipro", File.ReadAllText(path));
+    }
+
+    // 261220Cl 追加: 確認している間に別のプログラムが設定ファイルを作ったら、上書きしない
+    [Fact]
+    public void DoesNotOverwriteFileCreatedMeanwhile()
+    {
+        Directory.CreateDirectory(Path.Combine(root.FullName, ".codex"));
+        var add = McpSetup.Plan(App, Client.Codex, exe, home: root.FullName);
+        var file = Fixture(".codex/config.toml", "model = 'x'\n");
+        Assert.False(McpSetup.Apply(add, out var backup, root.FullName));
+        Assert.Null(backup);
+        Assert.Equal("model = 'x'\n", File.ReadAllText(file));
+        Assert.Single(Directory.GetFiles(Path.GetDirectoryName(file)));
+    }
+
+    // 261220Cl 追加: Gemini CLI だけの PC (.gemini はあるが Antigravity のフォルダーが無い) には作らない。.claude.json はこちらからは作らない
+    [Fact]
+    public void DoesNotCreateForAbsentClients()
+    {
+        Fixture(".gemini/settings.json", "{}");
+        Directory.CreateDirectory(Path.Combine(root.FullName, ".claude"));
+        Assert.Equal(SetupState.Missing, McpSetup.Plan(App, Client.Antigravity, exe, home: root.FullName).State);
+        Assert.Equal(SetupState.Missing, McpSetup.Plan(App, Client.ClaudeCode, exe, home: root.FullName).State);
+    }
+
+    // 261220Cl 追加: 1 行にまとめた Claude Desktop と Claude Code の状態。入っていない方は数えない。問題があればそれを先に示す
+    [Theory]
+    [InlineData("Missing,Missing", "Missing")]
+    [InlineData("Missing,Add", "Add")]
+    [InlineData("Registered,Missing", "Registered")]
+    [InlineData("Registered,Registered", "Registered")]
+    [InlineData("Registered,Add", "Partial")]
+    [InlineData("Update,Registered", "Update")]
+    [InlineData("Add,Invalid", "Invalid")]
+    [InlineData("Conflict,Registered", "Conflict")]
+    public void CombinesClaudeStates(string states, string expected) => Assert.Equal(Enum.Parse<SetupState>(expected),
+        McpSetup.Combine(states.Split(',').Select(s => new SetupPlan(Client.Desktop, Enum.Parse<SetupState>(s)))));
 
     // 261213Ch 追加
     [Fact]

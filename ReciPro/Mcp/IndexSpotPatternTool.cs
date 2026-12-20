@@ -148,7 +148,8 @@ internal static class IndexSpotPatternTool
             ["conventions"] = "zone_axis = g1 x g2 (indices reduced); its sign follows the order of g1 and g2, and two spots with an unsigned angle fix only the axis line (ReciPro sets a zone axis along +Z of its view, with electrons travelling along -Z). " +
                 "Every candidate has |d error| <= d tolerance (relative), |angle error| <= angle tolerance, and d3 within the d tolerance if given; score = sqrt(mean of the squared errors over tolerances) of d1, d2 and the angle (d3 is a closure check only). " +
                 "Ordered spot pairs related by the Laue class (point group plus inversion) are listed once; one representative is shown. " +
-                "Space-group absences are excluded unless include_forbidden; lattice-centring absences are always excluded.",
+                "Space-group absences are excluded unless include_forbidden; lattice-centring absences are always excluded. " +
+                "angle_deg is the angle between g1 and g2, not a direction on the screen: for holder_tilt, measure the screen direction of each spot.", // 261220Cl 追加
         };
         return McpTools.Ok(result, text.ToString().TrimEnd(), [.. notes.Distinct()]);
     }

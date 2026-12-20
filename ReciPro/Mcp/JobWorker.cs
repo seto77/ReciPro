@@ -2,6 +2,7 @@ using ModelContextProtocol.Protocol;
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.IO;
+using System.Linq;
 using System.IO.Pipes;
 using System.Security.Cryptography;
 using System.Text.Json;
@@ -17,22 +18,30 @@ internal static class JobWorker
     // 261212Ch 追加
     sealed record Request(Dictionary<string, JsonElement> Args, string Block, int BlockNumber, string Source, string Sha, McpNote[] Notes);
     static McpJob current;
+    /// <summary>261220Cl 追加: ワーカーの側で、run_saved_macro を受け付けたときのマクロの本文の SHA-256 (ほかの仕事とサーバーの側では null)</summary>
+    internal static string MacroSha { get; private set; }
     static Func<McpJob, CancellationToken, McpJobs.Output> calculate;
 
+    /// <summary>261220Cl 追加: 待機中と実行中の仕事の数の上限 (保存先ごと)</summary>
+    const int MaxActiveJobs = 32;
+
     // 261212Ch 追加
-    internal static McpJob Start(string tool, ResolvedCrystal crystal, Func<McpJob, CancellationToken, McpJobs.Output> work, JsonNode arguments)
+    // internal static McpJob Start(string tool, ResolvedCrystal crystal, Func<McpJob, CancellationToken, McpJobs.Output> work, JsonNode arguments) // 261220Cl 変更前
+    internal static McpJob Start(string tool, ResolvedCrystal crystal, Func<McpJob, CancellationToken, McpJobs.Output> work, JsonNode arguments, string macroSha = null) // 261220Cl 変更
     {
+        var origin = crystal?.Origin ?? "macro"; // 261220Cl 追加: 結晶を持たない仕事は、利用者のマクロの実行 (run_saved_macro) だけ
         if (current != null)
         {
-            if (current.Tool != tool || current.Origin != crystal.Origin) throw new InvalidDataException();
+            // if (current.Tool != tool || current.Origin != crystal.Origin) throw new InvalidDataException(); // 261220Cl 変更前
+            if (current.Tool != tool || current.Origin != origin) throw new InvalidDataException(); // 261220Cl 変更
             calculate = work;
             return current;
         }
 
         var job = new McpJob
         {
-            Id = "job_" + Convert.ToHexStringLower(RandomNumberGenerator.GetBytes(6)), Tool = tool, Origin = crystal.Origin,
-            Arguments = arguments as JsonObject, CrystalName = crystal.Origin == "public" ? crystal.Record.name : null // 261212Cl 追加 (job_list)
+            Id = "job_" + Convert.ToHexStringLower(RandomNumberGenerator.GetBytes(6)), Tool = tool, Origin = origin, // 261220Cl 変更: 旧 crystal.Origin
+            Arguments = arguments as JsonObject, CrystalName = origin == "public" ? crystal.Record.name : null // 261212Cl 追加 (job_list)
         };
         var created = false; // 261212Cl 追加
         try
@@ -55,16 +64,32 @@ internal static class JobWorker
             Directory.CreateDirectory(Path.GetDirectoryName(job.Directory));
             using var claim = new FileStream(job.Directory + ".claim", FileMode.CreateNew, FileAccess.Write, FileShare.None, 1, FileOptions.DeleteOnClose);
             if (Directory.Exists(job.Directory)) throw new IOException();
-            Directory.CreateDirectory(job.Directory);
-            created = true;
-            using var child = Process.Start(start);
-            job.SaveStatus(child);
+            // Directory.CreateDirectory(job.Directory); // 261220Cl 変更前 (4 行)
+            // created = true;
+            // using var child = Process.Start(start);
+            // job.SaveStatus(child);
+            // 261220Cl 変更 (codex2 a32 §1-6・a34 §B-7): 待っている仕事も 1 つずつプロセスを持つので、際限なく積ませない。
+            //  数えてから記録を残すまでを 1 つずつ行い、複数の接続から同時に頼まれても上限を超えないようにする
+            using var child = ResultStore.Locked(Path.GetDirectoryName(job.Directory), () =>
+            {
+                var busy = new List<string>(); // 261220Cl 追加 (codex2 a46 #7): 記録が使用中で読めないジョブも、動いているものとして数える (以前は数えず、上限を超えて受け付けうる)
+                if (McpJobs.Find(true, MaxActiveJobs, out _, busy: busy).Count + busy.Count >= MaxActiveJobs)
+                    throw new McpToolException(new McpError("TOO_MANY_JOBS", $"{MaxActiveJobs} calculations are already queued or running on this computer.",
+                        Suggestion: "Wait for them (job_list with state active) or cancel those that are no longer needed. A thickness, defocus or orientation series is one calculation."));
+                Directory.CreateDirectory(job.Directory);
+                created = true;
+                var p = Process.Start(start);
+                job.SaveStatus(p);
+                return p;
+            });
             using var deadline = new CancellationTokenSource(TimeSpan.FromSeconds(30));
             pipe.WaitForConnectionAsync(deadline.Token).GetAwaiter().GetResult();
             JsonSerializer.SerializeAsync(pipe, new Request(arguments.Deserialize<Dictionary<string, JsonElement>>(),
-                crystal.InputBlock, crystal.BlockNumber, crystal.Source, crystal.SourceSha256, crystal.Origin == "user" ? crystal.Notes : null), cancellationToken: deadline.Token).GetAwaiter().GetResult();
+                // crystal.InputBlock, crystal.BlockNumber, crystal.Source, crystal.SourceSha256, crystal.Origin == "user" ? crystal.Notes : null), cancellationToken: deadline.Token).GetAwaiter().GetResult(); // 261220Cl 変更前
+                crystal?.InputBlock, crystal?.BlockNumber ?? 0, crystal?.Source, crystal?.SourceSha256 ?? macroSha, origin == "user" ? crystal.Notes : null), cancellationToken: deadline.Token).GetAwaiter().GetResult(); // 261220Cl 変更
             return job;
         }
+        catch (McpToolException) { throw; } // 261220Cl 追加: 上限の断り (まだ何も作っていない)
         catch (Exception e)
         {
             Console.Error.WriteLine($"[recipro-mcp] worker launch: {e.GetType().Name}");
@@ -75,7 +100,8 @@ internal static class JobWorker
     }
 
     /// <summary>261212Cl 追加: 計算の列。SAED と HRTEM (作業量の上限で長くても 1〜2 分) を、何時間もかかりうる CBED・HAADF の後ろで待たせない</summary>
-    internal static string Lane(string tool) => tool is "simulate_saed" or "simulate_hrtem" ? "quick" : "long";
+    // internal static string Lane(string tool) => tool is "simulate_saed" or "simulate_hrtem" ? "quick" : "long"; // 261220Cl 変更前
+    internal static string Lane(string tool) => tool is "simulate_saed" or "simulate_hrtem" ? "quick" : tool == SavedMacroTools.RunName ? "macro" : "long"; // 261220Cl 変更: マクロは自分の列 (同時に 1 つ)
 
     /// <summary>261212Cl 追加: 列ごとの mutex の名前。1 つの列は 1 件ずつ。保存先 (RECIPRO_MCP_HOME) ごとに分けるので、試験の計算が利用者の計算を待つことも、その逆もない</summary>
     static string LaneName(string tool)
@@ -88,11 +114,19 @@ internal static class JobWorker
     static Mutex Shared(string name) => new(false, name, new NamedWaitHandleOptions { CurrentUserOnly = true, CurrentSessionOnly = false });
 
     // 261212Ch 追加。終了・取消の競合時に、先に確定した方を全接続に返す。
-    internal static T Locked<T>(string id, Func<T> action)
+    // internal static T Locked<T>(string id, Func<T> action) // 261220Cl 変更前
+    /// <param name="wait">261220Cl 追加 (codex2 a43 #7): 待つ上限 (ミリ秒)。問い合わせに答える側が使い、過ぎれば JOB_BUSY。計算する側は期限なし</param>
+    internal static T Locked<T>(string id, Func<T> action, int wait = Timeout.Infinite)
     {
         // using var mutex = new Mutex(false, @"Local\ReciPro.Mcp." + id); // 261212Cl 変更前
         using var mutex = Shared("ReciPro.Mcp." + id); // 261212Cl
-        try { mutex.WaitOne(); } catch (AbandonedMutexException) { }
+        // try { mutex.WaitOne(); } catch (AbandonedMutexException) { } // 261220Cl 変更前
+        try
+        {
+            if (!mutex.WaitOne(wait))
+                throw new McpToolException(new McpError("JOB_BUSY", "The record of this job is in use by another process at the moment.", "/job_id", Suggestion: "Call the tool again in a few seconds.", Retryable: true));
+        }
+        catch (AbandonedMutexException) { }
         try { return action(); }
         finally { mutex.ReleaseMutex(); }
     }
@@ -101,7 +135,8 @@ internal static class JobWorker
     internal static int Run(string id, string pipeName)
     {
         Console.SetOut(TextWriter.Null);
-        Console.SetError(TextWriter.Null);
+        // Console.SetError(TextWriter.Null); // 261220Cl 変更前
+        Console.SetError(log); // 261220Cl 変更 (codex2 a46 #11): 引数の再検査の中の予想外の例外は、ここにだけ書かれる
         ReciProMcp.Initialize(); // 261218Cl 追加: ワーカーは McpHost を通らないので、ここで同じ設定 (保存先・道具の表) を作る (codex2 a4 §2.3)
         try
         {
@@ -144,9 +179,7 @@ internal static class JobWorker
                 if (!File.Exists(job.CancelFile)) output = Compute(job, request, self);
             }
             catch (OperationCanceledException) { }
-            catch (McpToolException e) { failure = e.Error; }
-            catch (NumericFailureException e) { failure = new McpError("NUMERIC_FAILURE", e.Message); }
-            catch (Exception) { failure = new McpError("INTERNAL_ERROR", "The calculation could not be completed."); }
+            catch (Exception e) { failure = Classify(e, job.Directory); } // 261220Cl 変更: 分類は Classify へ
             finally { serial.ReleaseMutex(); }
 
             Locked(id, () =>
@@ -170,7 +203,35 @@ internal static class JobWorker
             });
             return 0;
         }
-        catch (Exception) { return 1; } // 死んだワーカーは次の照会時に WORKER_EXITED になる。
+        // catch (Exception) { return 1; } // 261220Cl 変更前
+        catch (Exception e) // 死んだワーカーは次の照会時に WORKER_EXITED になる。261220Cl 変更: 理由を残す
+        {
+            if (current != null) Classify(e, current.Directory);
+            return 1;
+        }
+    }
+
+    /// <summary>261220Cl 追加: ワーカーの標準エラーの行き先。予想外の例外のときだけ exception.txt に写す</summary>
+    static readonly StringWriter log = new();
+
+    /// <summary>261220Cl 追加 (codex2 a43 #8・a46 #8・#11): 計算の例外を、返す誤りに写す。予想外のものは型だけを返し、詳しい内容 (利用者のデータを含みうる) はこの PC のジョブのフォルダーだけに残す</summary>
+    internal static McpError Classify(Exception e, string directory)
+    {
+        if (e is AggregateException a) // 並列のループの中の例外。原因の分かるものを選ぶ
+        {
+            var inner = a.Flatten().InnerExceptions;
+            e = inner.FirstOrDefault(x => x is OutOfMemoryException) ?? inner.FirstOrDefault(x => x is McpToolException or NumericFailureException or NotFiniteNumberException) ?? inner.FirstOrDefault() ?? e;
+        }
+        switch (e)
+        {
+            case McpToolException x: return x.Error;
+            case NumericFailureException or NotFiniteNumberException: return new McpError("NUMERIC_FAILURE", e.Message);
+            case OutOfMemoryException: // 核が計算の前に断ったとき (InsufficientMemoryException、必要な量が文にある) と、確保に失敗したとき
+                return new McpError("TOO_LARGE", e is InsufficientMemoryException ? e.Message : "The calculation ran out of memory.", Suggestion: "Close other programs, or make the calculation smaller.");
+        }
+        var kept = " Details are in exception.txt in the folder of the job on this computer.";
+        try { File.WriteAllText(Path.Combine(directory, "exception.txt"), $"{Version.VersionAndDate}\r\n{e}\r\n{log}"); } catch (Exception io) when (io is IOException or UnauthorizedAccessException) { kept = ""; }
+        return new McpError("INTERNAL_ERROR", $"The calculation could not be completed ({e.GetType().Name}).{kept}");
     }
 
     // 261212Ch 追加。親と同じ入力検査から計算を組み立てる。取消監視は結果の確定前に必ず止める。
@@ -196,6 +257,7 @@ internal static class JobWorker
         try
         {
             MathNetProviderManager.Initialize();
+            if (job.Origin == "macro") MacroSha = request.Sha; // 261220Cl 追加
             if (job.Origin == "user")
             {
                 var (record, crystal) = InputImport.ParseBlock(request.Block, []);
@@ -203,6 +265,13 @@ internal static class JobWorker
                 if (resolved.CrystalId != request.Args["crystal_id"].GetString()) throw new InvalidDataException();
             }
             var result = McpTools.CallAsync(new CallToolRequestParams { Name = job.Tool, Arguments = request.Args }, job.Cts.Token).AsTask().GetAwaiter().GetResult();
+            // 261220Cl 追加: 断った理由をそのままジョブの失敗にする。マクロは、待っている間に許可が取り消された・本文が変わったことがある。計算も、待っている間に空きメモリが変わる (codex2 a43 #8)
+            if (result.IsError == true && result.StructuredContent?.GetProperty("error") is JsonElement e)
+            {
+                string field(string name) => e.TryGetProperty(name, out var v) ? v.GetString() : null;
+                if (field("code") == "INTERNAL_ERROR") throw new InvalidOperationException(field("message")); // 予想外の例外。exception.txt に記録する
+                throw new McpToolException(new McpError(field("code"), field("message"), field("field"), field("expected"), field("suggestion"), e.TryGetProperty("retryable", out var r) && r.GetBoolean())); // 261220Cl 変更 (codex2 a46 #8): 直し方も渡す
+            }
             if (result.IsError == true || calculate == null) throw new InvalidDataException();
             job.Cts.Token.ThrowIfCancellationRequested();
             return calculate(job, job.Cts.Token);

@@ -20,8 +20,8 @@ internal static class HolderTiltTool
 
     public static readonly McpToolEntry Tool = new(
         McpTools.MakeTool("holder_tilt", "Tilt to a zone axis",
-            "Double-tilt holder guide: the Tilt X and Tilt Y that bring a target zone axis along the beam, from the current orientation. Give the current orientation by two indexed spots of the current pattern " +
-            "with their directions on the screen (e.g. from index_spot_pattern), or by rotation_row_major from simulate_saed, together with the current tilts. " +
+            "Double-tilt holder guide: the Tilt X and Tilt Y that bring a target zone axis along the beam, from the current orientation. Give the current orientation by two spots of the current pattern: their indices (e.g. from index_spot_pattern) and their directions measured on the screen " +
+            "(index_spot_pattern returns only the angle between the two spots, not these directions), or by rotation_row_major from the job_result of simulate_saed, together with the current tilts. " +
             "The current pattern should be at (or near) a zone axis, with its spot directions measured on an unmirrored screen frame as in ReciPro (a mirrored camera image reverses the sign of the zone axis, which no residual can detect). " +
             "With targets, each target (as 'requested') and, by default, its equivalent axes under the Laue class (inversion included, so [uvw] and [-u -v -w] both) are listed, reachable ones first, nearest first; " +
             "without targets, the reachable zone axes up to search_max_index (three-index), nearest first. " +
@@ -127,7 +127,7 @@ internal static class HolderTiltTool
             {
                 text.Append("The misfit is large: check the indices of the reference spots (or whether they belong to the same zone pattern) before tilting.\n");
                 notes.Add(new McpNote("REFERENCE_MISFIT", $"The measured angle between the reference spots differs from the calculated one by {F(fit.MisfitDeg, "0.##")}° (more than {MaxMisfitDeg}°): the indices or the screen directions may be wrong.",
-                    $"参照の 2 つの斑点の測った角度が計算と {F(fit.MisfitDeg, "0.##")}° 違います ({MaxMisfitDeg}° を超える)。指数か画面の向きが違うかもしれません。", "/reference_spots"));
+                    $"基準にした 2 つの回折スポットのなす角は、測定値と計算値の差が {F(fit.MisfitDeg, "0.##")}° で、許容値の {MaxMisfitDeg}° を超えています。スポットの指数と画面上の方向を確認してください。", "/reference_spots"));
             }
         }
         else
@@ -151,19 +151,19 @@ internal static class HolderTiltTool
             if (!args.Has(name)) defaults.Add((en, ja));
             return args.Number(name, min, max, def);
         }
-        var tx0 = number("current_tilt_x_deg", -90, 90, 0, "current Tilt X 0°", "今の Tilt X 0°");
-        var ty0 = number("current_tilt_y_deg", -90, 90, 0, "current Tilt Y 0°", "今の Tilt Y 0°");
+        var tx0 = number("current_tilt_x_deg", -90, 90, 0, "current Tilt X 0°", "現在の Tilt X 0°");
+        var ty0 = number("current_tilt_y_deg", -90, 90, 0, "current Tilt Y 0°", "現在の Tilt Y 0°");
         var dir = number("tilt_x_direction_deg", -360, 360, HolderTilt.DefaultTiltXDirectionDeg,
-            $"Tilt X direction {HolderTilt.DefaultTiltXDirectionDeg}° (the TEM holder window's default)", $"Tilt X の向き {HolderTilt.DefaultTiltXDirectionDeg}° (TEM holder 窓の既定)");
+            $"Tilt X direction {HolderTilt.DefaultTiltXDirectionDeg}° (the TEM holder window's default)", $"Tilt X の方向 {HolderTilt.DefaultTiltXDirectionDeg}° (TEM ホルダーシミュレーションの既定値)");
         var polarity = args.String("tilt_y_polarity", 1, 1, "+");
         if (polarity is not ("+" or "-")) throw new McpToolException(new McpError("INVALID_ARGUMENT", "tilt_y_polarity is \"+\" or \"-\".", "/tilt_y_polarity", Expected: "\"+\" or \"-\""));
         if (!args.Has("tilt_y_polarity")) defaults.Add(("Tilt Y polarity +", "Tilt Y の極性 +"));
-        var limX = number("tilt_x_limit_deg", 0, 90, HolderTilt.DefaultLimitDeg, $"Tilt X limit ±{HolderTilt.DefaultLimitDeg}°", $"Tilt X の限界 ±{HolderTilt.DefaultLimitDeg}°");
-        var limY = number("tilt_y_limit_deg", 0, 90, HolderTilt.DefaultLimitDeg, $"Tilt Y limit ±{HolderTilt.DefaultLimitDeg}°", $"Tilt Y の限界 ±{HolderTilt.DefaultLimitDeg}°");
+        var limX = number("tilt_x_limit_deg", 0, 90, HolderTilt.DefaultLimitDeg, $"Tilt X limit ±{HolderTilt.DefaultLimitDeg}°", $"Tilt X の可動範囲 ±{HolderTilt.DefaultLimitDeg}°");
+        var limY = number("tilt_y_limit_deg", 0, 90, HolderTilt.DefaultLimitDeg, $"Tilt Y limit ±{HolderTilt.DefaultLimitDeg}°", $"Tilt Y の可動範囲 ±{HolderTilt.DefaultLimitDeg}°");
         var settings = new HolderTilt.Settings(dir, polarity == "+", limX, limY);
         if (Math.Abs(tx0) > limX || Math.Abs(ty0) > limY)
             notes.Add(new McpNote("CURRENT_TILT_BEYOND_LIMITS", $"The current tilts ({F(tx0)}°, {F(ty0)}°) are beyond the limits (±{F(limX)}°, ±{F(limY)}°); check the limits.",
-                $"今の傾き ({F(tx0)}°・{F(ty0)}°) が限界 (±{F(limX)}°・±{F(limY)}°) の外です。限界を確かめてください。", "/current_tilt_x_deg"));
+                $"現在の傾斜角 (Tilt X = {F(tx0)}°、Tilt Y = {F(ty0)}°) が可動範囲 (±{F(limX)}°、±{F(limY)}°) を超えています。ホルダーの可動範囲を確認してください。", "/current_tilt_x_deg"));
         currentJson["tilt_deg"] = new JsonArray(tx0, ty0);
         currentJson["rotation_row_major"] = new JsonArray([.. current.ToArrayRowMajorOrder().Select(x => (JsonNode)x)]);
 
@@ -222,7 +222,7 @@ internal static class HolderTiltTool
         else
         {
             var n = args.Int("search_max_index", 1, 6, 3);
-            if (!args.Has("search_max_index")) defaults.Add(("search_max_index 3", "探す指数の上限 3"));
+            if (!args.Has("search_max_index")) defaults.Add(("search_max_index 3", "検索する晶帯軸の指数の上限 3"));
             var all = HolderTilt.Solve(c, current, tx0, ty0, settings, HolderTilt.LowIndexAxes(n));
             var sols = order(all.Where(s => s.Reachable)).ToList();
             text.Append($"Reachable zone axes with indices up to {n}: {sols.Count} of {all.Count}, nearest first:\n");
@@ -243,7 +243,7 @@ internal static class HolderTiltTool
             "check_spots are the shortest reflections of the zone not forbidden by the space group (indices up to 6), not judged for intensity. Spot angles from a mirrored image give the opposite zone-axis sign; rotating the spot angles and tilt_x_direction_deg alike leaves the answer unchanged.";
 
         if (defaults.Count > 0)
-            notes.Add(new McpNote("DEFAULT_APPLIED", "Defaults used: " + string.Join(", ", defaults.Select(d => d.En)) + ".", "既定で補いました: " + string.Join("、", defaults.Select(d => d.Ja)) + "。"));
+            notes.Add(new McpNote("DEFAULT_APPLIED", "Defaults used: " + string.Join(", ", defaults.Select(d => d.En)) + ".", "次の項目には既定値を使用しました: " + string.Join("、", defaults.Select(d => d.Ja)) + "。"));
         notes.AddRange(Disclosure.PrivateNotes(r.Notes, r.Origin, policy));
         return McpTools.Ok(result, text.ToString().TrimEnd(), [.. notes.Distinct()]);
     }

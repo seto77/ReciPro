@@ -64,8 +64,10 @@ internal static class McpJobs
     //     return job;
     // }
     // 261212Ch 変更。上のプロセス内キューを独立ワーカーに移した。
-    public static McpJob Start(string tool, ResolvedCrystal crystal, Func<McpJob, CancellationToken, Output> work, JsonNode arguments = null)
-        => JobWorker.Start(tool, crystal, work, arguments);
+    // public static McpJob Start(string tool, ResolvedCrystal crystal, Func<McpJob, CancellationToken, Output> work, JsonNode arguments = null) // 261220Cl 変更前 (2 行)
+    //     => JobWorker.Start(tool, crystal, work, arguments);
+    public static McpJob Start(string tool, ResolvedCrystal crystal, Func<McpJob, CancellationToken, Output> work, JsonNode arguments = null, string macroSha = null) // 261220Cl 変更
+        => JobWorker.Start(tool, crystal, work, arguments, macroSha);
 
     /// <summary>261211Cl 追加: 失敗を記録する。全文 (field・expected・suggestion も) を仕事のフォルダーの error.json に書く (私有の結果では外へ返さない文面を、利用者がローカルで読めるように)</summary>
     // static void Failed(McpJob job, McpError e) // 261212Ch 変更前
@@ -77,7 +79,7 @@ internal static class McpJobs
             // File.WriteAllText(Path.Combine(job.Directory, "error.json"), new JsonObject // 261212Ch 変更前
             ResultStore.Replace(Path.Combine(job.Directory, "error.json"), System.Text.Json.JsonSerializer.SerializeToUtf8Bytes(new JsonObject // 261212Ch: 失敗の確定も原子的に
             {
-                ["job_id"] = job.Id, ["tool"] = job.Tool, ["code"] = e.Code, ["message"] = e.Message, ["field"] = e.Field, ["expected"] = e.Expected, ["suggestion"] = e.Suggestion,
+                ["job_id"] = job.Id, ["tool"] = job.Tool, ["code"] = e.Code, ["message"] = e.Message, ["field"] = e.Field, ["expected"] = e.Expected, ["suggestion"] = e.Suggestion, ["retryable"] = e.Retryable, // 261220Cl 変更: retryable も
             // }.ToJsonString(new System.Text.Json.JsonSerializerOptions { WriteIndented = true, Encoder = System.Text.Encodings.Web.JavaScriptEncoder.UnsafeRelaxedJsonEscaping })); // 261212Ch 変更前
             }, new System.Text.Json.JsonSerializerOptions { WriteIndented = true, Encoder = System.Text.Encodings.Web.JavaScriptEncoder.UnsafeRelaxedJsonEscaping }));
         }
@@ -88,7 +90,7 @@ internal static class McpJobs
     /// <summary>261211Cl 追加: 計算を始めたときの応答。由来が user で strict なら、仕事の ID と状態だけ (計算の条件・寸法の数も返さない)</summary>
     internal static CallToolResult Started(McpJob job, JsonObject o, string text) =>
         job.Origin == "user" && ResultStore.ReturnPolicy == "strict"
-            ? McpTools.Ok(new JsonObject { ["job_id"] = job.Id, ["state"] = job.State }, $"Started job {job.Id}. Poll job_status, then call job_result.")
+            ? McpTools.Ok(new JsonObject { ["job_id"] = job.Id, ["state"] = job.State }, $"Started job {job.Id}. Call job_status, which waits for the end, then job_result.")
             : McpTools.Ok(o, text);
 
     // 261212Ch 変更前: public static void CancelAll() { foreach (var j in jobs.Values) j.RequestCancel(); }
@@ -120,11 +122,11 @@ internal static class McpJobs
         if (result.Cancelled || ct.IsCancellationRequested) throw new OperationCanceledException(ct);
     }
 
-    static McpJob Get(McpArgs args)
+    static McpJob Get(McpArgs args, int wait = 5000) // 261220Cl 変更: wait = 記録が使用中のときに待つ上限 (ミリ秒)
     {
         var id = args.String("job_id", 1, 64, required: true);
         // return jobs.TryGetValue(id, out var j) ? j : throw ...; // 261212Ch 変更前
-        return McpJob.Read(id);
+        return McpJob.Read(id, wait: wait);
     }
 
     const string JobIdSchema = """
@@ -139,12 +141,32 @@ internal static class McpJobs
     public static readonly McpToolEntry JobStatusTool = new(
         McpTools.MakeTool("job_status", "Job status",
             // "Progress of a calculation started by a simulate_* tool: state (queued, running, cancelling, succeeded, failed, cancelled), stage, completed/total (total is null when unknown), elapsed_s, and error when it failed.", // 261212Cl 変更前
-            "Progress of a calculation started by a simulate_* tool: state (queued, running, cancelling, succeeded, failed, cancelled), stage, completed/total (total is null when unknown), elapsed_s, and error when it failed. " +
+            // "Progress of a calculation started by a simulate_* tool: state (queued, running, cancelling, succeeded, failed, cancelled), stage, completed/total (total is null when unknown), elapsed_s, and error when it failed. " + // 261220Cl 変更前
+            "Progress of a job started by a simulate_* tool or run_saved_macro: state (queued, running, cancelling, succeeded, failed, cancelled), stage, completed/total (total is null when unknown), elapsed_s, and error when it failed. " + // 261220Cl 変更
+            "Waits until the job ends, but no longer than wait_s (10 s by default), so there is no need to sleep between calls; wait_s = 0 answers at once. " + // 261220Cl 追加
             "For a queued job, waiting_for lists jobs in the same queue that appear to be running or finishing, including those stopping after cancellation. It may be empty.", // 261212Ch
-            JobIdSchema, readOnly: true, idempotent: true),
-        (args, ct) =>
+            // JobIdSchema, readOnly: true, idempotent: true), // 261220Cl 変更前
+            """
+            {
+              "type": "object",
+              "properties": {
+                "job_id": { "type": "string", "minLength": 1, "maxLength": 64 },
+                "wait_s": { "type": "number", "minimum": 0, "maximum": 50, "default": 10, "description": "Longest time to wait for the end of the job, in seconds. Use a larger value for long calculations. Many clients end a tool call after 60 s, so the limit is 50." }
+              },
+              "required": ["job_id"],
+              "additionalProperties": false
+            }
+            """, readOnly: true, idempotent: true), // 261220Cl 変更
+        // (args, ct) => // 261220Cl 変更前
+        async (args, ct) => // 261220Cl 変更
         {
-            var j = Get(args);
+            // 261220Cl 追加: 待つ手段が無いと、AI は自分で sleep して何度も問い合わせる (試用で確かめた)。待っても他の呼び出しは止まらない
+            var wait = args.Number("wait_s", 0, 50, 10);
+            var clock = Stopwatch.StartNew(); // 記録が使用中で待つ時間も wait_s に含める (codex2 a46 #7)
+            int patience() => (int)Math.Clamp(wait * 1000 - clock.ElapsedMilliseconds, 500, 5000);
+            var j = Get(args, patience());
+            for (; j.State is "queued" or "running" or "cancelling" && clock.Elapsed.TotalSeconds < wait && !McpHost.InputEnded; j = Get(args, patience()))
+                await Task.Delay(Math.Clamp((int)(wait * 1000 - clock.ElapsedMilliseconds), 1, 300), ct).ConfigureAwait(false);
             // var s = j.StatusJson(); // 261211Cl 変更前 (3 行。本文は j.Error.Message をそのまま足していた → strict の私有でも核の文面 (結晶の名前など) が出た)
             // return ValueTask.FromResult(McpTools.Ok(s, $"Job {j.Id} ({j.Tool}): {s["state"]}, {s["stage"]} {s["completed"]}/{s["total"]?.ToString() ?? "?"}, {s["elapsed_s"]} s."
             //     + (j.Error != null ? $" Error {j.Error.Code}: {j.Error.Message}" : "")));
@@ -154,18 +176,23 @@ internal static class McpJobs
             var waiting = "";
             if (j.State == "queued")
             {
-                var before = Find(true, int.MaxValue, out _).Where(x => x.Id != j.Id && x.State != "queued" && x.Stage != "queued" && JobWorker.Lane(x.Tool) == JobWorker.Lane(j.Tool)).ToList(); // 261212Ch: 待機中の取消は stage が queued
+                var before = Find(true, int.MaxValue, out _, wait: 50).Where(x => x.Id != j.Id && x.State != "queued" && x.Stage != "queued" && JobWorker.Lane(x.Tool) == JobWorker.Lane(j.Tool)).ToList(); // 261212Ch: 待機中の取消は stage が queued
                 s["waiting_for"] = new JsonArray([.. before.Select(x => (JsonNode)new JsonObject { ["job_id"] = x.Id, ["tool"] = x.Tool, ["state"] = x.State, ["elapsed_s"] = x.ElapsedSeconds })]);
                 if (before.Count > 0) waiting = " Waiting for " + string.Join(", ", before.Select(x => $"{x.Id} ({x.Tool}, {x.State} for {x.ElapsedSeconds} s)")) + ".";
             }
-            return ValueTask.FromResult(McpTools.Ok(s, $"Job {j.Id} ({j.Tool}): {s["state"]}, {s["stage"]}{progress}, {s["elapsed_s"]} s." + waiting
-                + (s["error"] is JsonObject e ? $" Error {e["code"]}: {e["message"]}" : "")));
+            // return ValueTask.FromResult(McpTools.Ok(s, $"Job {j.Id} ({j.Tool}): {s["state"]}, {s["stage"]}{progress}, {s["elapsed_s"]} s." + waiting // 261220Cl 変更前 (2 行)
+            //     + (s["error"] is JsonObject e ? $" Error {e["code"]}: {e["message"]}" : "")));
+            return McpTools.Ok(s, $"Job {j.Id} ({j.Tool}): {s["state"]}, {s["stage"]}{progress}, {s["elapsed_s"]} s." + waiting
+                + (s["error"] is JsonObject e ? $" Error {e["code"]}: {e["message"]}" : "")
+                + (j.State == "succeeded" ? " Call job_result." : "")); // 261220Cl 変更
         },
-        ["job_id"]);
+        // ["job_id"]); // 261220Cl 変更前
+        ["job_id", "wait_s"]); // 261220Cl 変更
 
     /// <summary>261212Cl 追加: 保存先の仕事を新しい順に max 件まで読む。activeOnly なら待ち・実行中・取消中だけ。読めない記録は数だけ返す</summary>
     // static List<McpJob> Find(bool activeOnly, int max, out int unreadable) // 261212Ch 変更前
-    static List<McpJob> Find(bool activeOnly, int max, out int unreadable, int offset = 0) // 261212Ch
+    /// <param name="wait">261220Cl 追加: 1 件が使用中のときに待つ上限 (ミリ秒)</param><param name="busy">261220Cl 追加: 使用中で読めなかったジョブの ID を足す先</param>
+    internal static List<McpJob> Find(bool activeOnly, int max, out int unreadable, int offset = 0, int wait = 500, List<string> busy = null) // 261212Ch // 261220Cl 変更: 旧 private
     {
         var found = new List<McpJob>();
         unreadable = 0;
@@ -178,12 +205,14 @@ internal static class McpJobs
             if (activeOnly && (File.Exists(Path.Combine(d.FullName, "manifest.json")) || File.Exists(Path.Combine(d.FullName, "error.json")))) continue;
             try
             {
-                var j = McpJob.Read(d.Name);
+                // var j = McpJob.Read(d.Name); // 261220Cl 変更前
+                var j = McpJob.Read(d.Name, wait: wait); // 261220Cl 変更: 1 件が使用中でも、一覧の全体を待たせない (読めない記録として数える)
                 if (activeOnly && j.State is not ("queued" or "running" or "cancelling")) continue;
                 if (offset > 0) { offset--; continue; } // 261212Ch: 条件に合う仕事だけ数える
                 found.Add(j);
             }
             catch (McpToolException e) when (e.Error.Code is "UNKNOWN_JOB_ID" or "INVALID_ARGUMENT") { } // 始まる途中の仕事・記録を残す前の版の失敗のフォルダー・仕事でないフォルダーは数えない
+            catch (McpToolException e) when (e.Error.Code == "JOB_BUSY") { unreadable++; busy?.Add(d.Name); } // 261220Cl 追加
             catch (Exception) { unreadable++; } // 1 件が開けなくても、残りは返す
         }
         return found;
@@ -219,8 +248,16 @@ internal static class McpJobs
                 var o = new JsonObject
                 {
                     ["job_id"] = j.Id, ["tool"] = j.Tool, ["state"] = j.State, ["submitted"] = j.Submitted.ToLocalTime().ToString("yyyy-MM-ddTHH:mm:sszzz", System.Globalization.CultureInfo.InvariantCulture),
-                    ["elapsed_s"] = j.ElapsedSeconds, ["crystal_id"] = j.Arguments?["crystal_id"]?.DeepClone(), ["origin"] = j.Origin,
+                    // ["elapsed_s"] = j.ElapsedSeconds, ["crystal_id"] = j.Arguments?["crystal_id"]?.DeepClone(), ["origin"] = j.Origin, // 261220Cl 変更前
+                    ["elapsed_s"] = j.ElapsedSeconds, ["origin"] = j.Origin,
                 };
+                if (j.Origin == "macro") // 261220Cl 追加: マクロの仕事は名前だけ (引数の値は返さない)
+                {
+                    if (policy != "strict") o["macro"] = j.Arguments?["name"]?.DeepClone();
+                    if (j.Error != null) o["error_code"] = j.Error.Code;
+                    return o;
+                }
+                o["crystal_id"] = j.Arguments?["crystal_id"]?.DeepClone(); // 261220Cl 移動
                 if (j.Origin == "public" && j.CrystalName != null) o["crystal"] = j.CrystalName; // 261212Ch
                 if (j.Origin == "public" || policy != "strict")
                     o["arguments"] = j.Arguments == null ? null : new JsonObject([.. j.Arguments.Where(kv => kv.Key != "crystal_id").Select(kv => KeyValuePair.Create(kv.Key, kv.Value?.DeepClone()))]);
@@ -230,14 +267,14 @@ internal static class McpJobs
             var r = new JsonObject { ["jobs"] = new JsonArray([.. list]), ["more"] = found.Count > limit };
             if (unreadable > 0) r["unreadable"] = unreadable;
             return ValueTask.FromResult(McpTools.Ok(r, (list.Count == 0 ? (offset > 0 ? "No more matching jobs." : state == "active" ? "No calculation is queued or running." : "No jobs are kept.")
-                : string.Join("\n", list.Select(o => $"{o["job_id"]}: {o["tool"]}, {o["state"]}, {o["submitted"]}, {o["elapsed_s"]} s, {o["crystal"] ?? o["crystal_id"]}{(o["arguments"] is JsonObject a && a.Count > 0 ? " " + a.ToJsonString() : "")}")))
+                : string.Join("\n", list.Select(o => $"{o["job_id"]}: {o["tool"]}, {o["state"]}, {o["submitted"]}, {o["elapsed_s"]} s, {o["crystal"] ?? o["crystal_id"] ?? o["macro"]}{(o["arguments"] is JsonObject a && a.Count > 0 ? " " + a.ToJsonString() : "")}")))
                 + (found.Count > limit ? $"\nOlder jobs are not shown. Use offset = {offset + limit} with the same state to see the next page." : "") + (unreadable > 0 ? $"\n{unreadable} job record(s) could not be read." : "")));
         },
         ["state", "offset", "limit"]); // 261212Ch
 
     public static readonly McpToolEntry JobCancelTool = new(
         McpTools.MakeTool("job_cancel", "Cancel a job",
-            "Cancel a calculation. Repeatable. state cancelling means the request was accepted; cancelled means it has stopped. A cancelled job never returns results.",
+            "Cancel a calculation. Repeatable. state cancelling means the request was accepted; cancelled means it has stopped. A cancelled job never returns results. A cancelled macro is stopped where it is: files that it has already changed stay changed.",
             JobIdSchema, readOnly: false, idempotent: true),
         (args, ct) =>
         {
@@ -246,14 +283,17 @@ internal static class McpJobs
             j = JobWorker.Locked(j.Id, () =>
             {
                 var latest = Get(args);
-                if (latest.State is "running" or "queued")
+                // if (latest.State is "running" or "queued") // 261220Cl 変更前
+                if (latest.State is "running" or "queued" && !(latest.Origin == "macro" && SavedMacroTools.Finished(latest))) // 261220Cl 変更: し終えたマクロは取り消せない (結果の記録だけが残っている)
                 {
                     File.WriteAllBytes(latest.CancelFile, []);
                     latest.RequestCancel();
                 }
                 return latest;
-            });
-            return ValueTask.FromResult(McpTools.Ok(new JsonObject { ["job_id"] = j.Id, ["state"] = j.State }, $"Job {j.Id}: {j.State}."));
+            }, 5000); // 261220Cl 変更: 待つ上限
+            // return ValueTask.FromResult(McpTools.Ok(new JsonObject { ["job_id"] = j.Id, ["state"] = j.State }, $"Job {j.Id}: {j.State}.")); // 261220Cl 変更前
+            return ValueTask.FromResult(McpTools.Ok(new JsonObject { ["job_id"] = j.Id, ["state"] = j.State }, $"Job {j.Id}: {j.State}." +
+                (j.State is "running" or "queued" ? " The macro had already finished, so it was not cancelled; its result follows shortly." : ""))); // 261220Cl 変更
         },
         ["job_id"]);
 
@@ -266,7 +306,7 @@ internal static class McpJobs
               "type": "object",
               "properties": {
                 "job_id": { "type": "string", "minLength": 1, "maxLength": 64 },
-                "artifact_id": { "type": "string", "minLength": 1, "maxLength": 64, "description": "Return only this artifact (a figure as an image, or the table)." },
+                "artifact_id": { "type": "string", "minLength": 1, "maxLength": 64, "description": "Return the content of only this artifact: a figure as an image, or the table. Other files (NumPy arrays, manifest.json) are listed with their paths, not returned." },
                 "offset": { "type": "integer", "minimum": 0, "default": 0, "description": "First table row." },
                 "limit": { "type": "integer", "minimum": 1, "maximum": 1000, "default": 200, "description": "Number of table rows." }
               },
@@ -285,8 +325,8 @@ internal static class McpJobs
     /// (核の文面には結晶の名前・反射の指数・基底の本数が入り、field・expected・suggestion も結晶から決まることがある)。全文は仕事のフォルダーの error.json</summary>
     internal static McpError PublicError(McpJob j, McpError e, string policy) =>
         e == null || j.Origin != "user" || policy == "all" ? e
-        : new McpError(e.Code, $"The calculation failed ({e.Code}). It was computed from a user file, so by the user's setting the details stay on this computer " +
-            $"(%LOCALAPPDATA%\\ReciPro\\Mcp\\jobs\\{j.Id}\\error.json).", Retryable: e.Retryable);
+        : new McpError(e.Code, $"The calculation failed ({e.Code}). It was computed from a user file, so by the user's setting the details stay on this computer" +
+            (File.Exists(Path.Combine(j.Directory, "error.json")) ? $" ({ResultStore.HomeLabel}\\jobs\\{j.Id}\\error.json)." : "."), Retryable: e.Retryable); // 261220Cl 変更: 無いファイルを案内しない
 
     /// <summary>261211Cl 追加 (利用者の CIF): 由来が user で全部を返さないときに返す要約の欄 (計算の条件・寸法・点数。AI が渡した値か、結晶の中身を含まない量)</summary>
     // 261211Cl 追記 (codex2 査読 r_import): strict は下の strictSummaryKeys だけ
@@ -301,6 +341,8 @@ internal static class McpJobs
         // "method", "holz_layers", // 261219Cl 変更前
         // 261220Cl 追加: simulate_ebsd の条件 (どれも入力か、入力だけから決まる幾何)。方位の行列・晶帯軸・後方散乱の割合・エネルギーと深さの格子は返さない
         "sample_tilt_deg", "detector_geometry", "pattern_center", "shadowed_fraction", "master_grid", "incident_electrons", "orientation_count",
+        // 261220Cl 追加 (codex2 a32 §3-6): 入力か、入力だけから決まる条件 (HRTEM の光学・運動学の SAED の範囲・CBED の実際の刻み)
+        "g_max_nm_inv", "direction_spacing_mrad", "energy_spread_ev", "beta_mrad", "aperture_mrad", "coherence_model", "thickness_nm", "optics", "wavelength_pm",
         "method", "method_requested", // 261219Cl 追加: STEM の計算の方法。angular_step_mrad_used は逆格子の間隔の整数分の 1、elastic_limit_mrad と holz_layers の自動は環の角と減衰によるので返さない (codex2 a27 §2)
     ];
 
@@ -327,6 +369,7 @@ internal static class McpJobs
         // var full = j.Origin == "public" || ResultStore.ReturnPolicy == "all"; // 261211Cl 変更前
         var full = j.Origin == "public" || policy == "all";
         j.LoadResult(full, artifactId, offset, limit); // 261212Ch 追加
+        if (j.Origin == "macro") return SavedMacroTools.Result(j, policy); // 261220Cl 追加: 返してよいものの決まりが違う (出力だけ、マクロの宣言と今の許可による)
         // var o = new JsonObject // 261211Cl 変更前 (私有の結果も要約を全部返していた)
         // {
         //     ["job_id"] = j.Id, ["state"] = j.State, ["disclosure"] = full ? "full" : "summary",
@@ -372,8 +415,10 @@ internal static class McpJobs
         // 261211Cl 変更: 私有の結果は要約の文 (強度・指数を含む) を返さず、置き場所を案内する
         var text = full ? (string)j.Summary["text"] ?? $"Job {j.Id} succeeded."
             : $"Job {j.Id} ({j.Tool}) succeeded. It was computed from a user file, so by the user's setting the images, tables and intensities stay on this computer, " +
-              $"in the ReciPro MCP results folder (%LOCALAPPDATA%\\ReciPro\\Mcp\\jobs\\{j.Id}).";
+              $"in the ReciPro MCP results folder ({ResultStore.HomeLabel}\\jobs\\{j.Id})." +
+              (j.Tool is "simulate_saed" or "simulate_stem" or "simulate_hrtem" or "simulate_cbed" ? " show_result opens it in ReciPro for the user." : "") + Disclosure.SettingHint; // 261220Cl 追加: 見る手段と、設定を変えられるのは利用者だけであること
         // return McpTools.Ok(o, text, Disclosure.PrivateNotes(j.Notes, j.Origin), images); // 261211Cl 変更前
-        return McpTools.Ok(o, text, Disclosure.PrivateNotes(j.Notes, j.Origin, policy), images);
+        // return McpTools.Ok(o, text, Disclosure.PrivateNotes(j.Notes, j.Origin, policy), images); // 261220Cl 変更前
+        return McpTools.Ok(o, text, Disclosure.PrivateNotes(j.Notes, j.Origin, policy), images, message: !summary.ContainsKey("text")); // 261220Cl 変更: 全部返すときの文は summary.text にある
     }
 }
