@@ -238,6 +238,37 @@ public class MacroTests
         reject(lambda: c.ElectronTrajectoryStatistics(20, 0, 50))
         """);
     // 261219Cl 追加 (codex2 a18 §D-1): 同じ窓で STEM の計算の方法・核・HOLZ の層・弾性の上限・結晶を替えても、前の隠れた設定が次の計算に残らない
+    // 261221Ch 追加: 表示中の像があっても、EDX の検査で止まった後は今回の結果として読めず保存もできない。
+    [NativeExeFact]
+    public void StemEdxResidualReportsFailureAndRejectsPreviousImage() => Run("""
+        c = ReciPro.Crystal
+        c.BeginCreate("Au")
+        c.SetSpaceGroupByNumber(225)
+        c.SetCellInAng(4.07825)
+        c.AddAtom("Au1", "Au", 0, 0, 0, 1, 0)
+        c.Commit()
+        ReciPro.Dir.SetRotationMatrix(1,0,0,0,1,0,0,0,1)
+        s = ReciPro.STEM
+        s.SingleImageMode()
+        s.Method = "per_direction"
+        s.AccVol = 200; s.ConvergenceAngle = 25; s.DetectorInnerAngle = 0; s.DetectorOuterAngle = 20
+        s.AngularResolution = 1; s.Thickness = 20; s.Defocus = -57.8; s.Cs = 1; s.Cc = 1.4; s.DeltaV = 0.8
+        s.NumberOfDiffractedWaves = 24; s.SliceThickness = 1; s.EffectiveSourceSize = 20
+        s.ImageSize(6, 6); s.ImageResolution = 2; s.Threads = 2
+        s.EdxEnabled = False; s.DisplayBoth()
+        s.Simulate()
+        assert len(list(s.GetImageValues())) > 0
+        s.EdxEnabled = True
+        for action in (s.Simulate, s.GetImageValues, lambda: s.SaveImageAsPng(r"@DIR@\stale.png")):
+            try:
+                action()
+            except Exception as e:
+                msg = str(e)
+                assert "Au-L" in msg and "1.0095 mrad" in msg and "0.01" in msg, msg
+            else:
+                raise AssertionError("The failed STEM-EDX run was treated as a success")
+        """, dir => Assert.False(File.Exists(Path.Combine(dir, "stale.png"))));
+
     // [Fact] // 261220Cl 変更前: native の無い CI で落ちた
     [NativeExeFact] // 261220Cl
     public void StemMethodSwitching() => Run("""

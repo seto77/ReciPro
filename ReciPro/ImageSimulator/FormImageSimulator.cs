@@ -1707,6 +1707,14 @@ public partial class FormImageSimulator : FormBase
             //worker が例外で落ちても「完了」として旧結果を再描画していた。codex 20巡)
             if (e.Error is not null)
             {
+                // 261221Ch 追加: 前の像は保持する。今回の結果でないことをダイアログを閉じた後も残し、同期マクロにも同じ失敗理由を渡す。
+                if (e.Error is StemEdxResidualException residual)
+                {
+                    toolStripStatusLabel1.Text = residual.Summary;
+                    toolStripStatusLabel1.ToolTipText = stemStatusTip = LastSimulationFailure = residual.Message;
+                    notifyRun(residual.Message, "STEM-EDX");
+                    return;
+                }
                 toolStripStatusLabel1.Text = $"Failed: {e.Error.Message}";
                 LastSimulationFailure = $"STEM failed (the previous image is kept): {e.Error.Message}"; // 261118Cl 追加 (codex2 第 10 回)
                 //260802Cl 追加: STEM-EDX は native 全スライス streaming 経路限定で、条件を外れると NotSupportedException になる。

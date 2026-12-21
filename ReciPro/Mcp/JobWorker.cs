@@ -261,11 +261,14 @@ internal static class JobWorker
         if (e is AggregateException a) // 並列のループの中の例外。原因の分かるものを選ぶ
         {
             var inner = a.Flatten().InnerExceptions;
-            e = inner.FirstOrDefault(x => x is OutOfMemoryException) ?? inner.FirstOrDefault(x => x is McpToolException or NumericFailureException or NotFiniteNumberException) ?? inner.FirstOrDefault() ?? e;
+            // e = inner.FirstOrDefault(x => x is OutOfMemoryException) ?? inner.FirstOrDefault(x => x is McpToolException or NumericFailureException or NotFiniteNumberException) ?? inner.FirstOrDefault() ?? e; // 261221Ch 変更前
+            e = inner.FirstOrDefault(x => x is OutOfMemoryException) ?? inner.FirstOrDefault(x => x is McpToolException or NumericFailureException or NotFiniteNumberException or StemEdxResidualException) ?? inner.FirstOrDefault() ?? e;
         }
         switch (e)
         {
             case McpToolException x: return x.Error;
+            // 261221Ch 追加: 殻別の検査の情報を INTERNAL_ERROR に丸めない。simulate_stem 自体は現在 EDX を要求しない。
+            case StemEdxResidualException:
             case NumericFailureException or NotFiniteNumberException: return new McpError("NUMERIC_FAILURE", e.Message);
             case OutOfMemoryException: // 核が計算の前に断ったとき (InsufficientMemoryException、必要な量が文にある) と、確保に失敗したとき
                 return new McpError("TOO_LARGE", e is InsufficientMemoryException ? e.Message : "The calculation ran out of memory.", Suggestion: "Close other programs, or make the calculation smaller.");
