@@ -9,9 +9,9 @@ using System.Threading;
 using System.Threading.Tasks;
 using System.Windows.Forms;
 using Crystallography; // 261219Cl 追加 (U1): Localization.Loc
-using ReciPro.Atomistics.Model;
-using ReciPro.Atomistics.Presentation; // 261219Cl 追加 (I85-D D611)
-using ReciPro.Atomistics.Runs;
+using Crystallography.MD.Model;
+using ReciPro.MDSimulation.Presentation; // 261219Cl 追加 (I85-D D611)
+using Crystallography.MD.Runs;
 
 namespace ReciPro.MDSimulation;
 

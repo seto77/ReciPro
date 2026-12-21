@@ -6,11 +6,11 @@ using System.Drawing;
 using System.Linq;
 using System.Threading.Tasks; // 261218Cl 追加 (V3a): 背景の保存
 using System.Windows.Forms; // 261218Cl 追加 (V3a): 主画面を閉じるのを保留する
-using ReciPro.Atomistics.Execution;
-using ReciPro.Atomistics.Export; // 261218Cl 追加 (V3a)
-using ReciPro.Atomistics.Model;
-using ReciPro.Atomistics.Presentation; // 261218Cl 追加 (D364)
-using ReciPro.Atomistics.Runs;
+using Crystallography.MD.Execution;
+using Crystallography.MD.Export; // 261218Cl 追加 (V3a)
+using Crystallography.MD.Model;
+using ReciPro.MDSimulation.Presentation; // 261218Cl 追加 (D364)
+using Crystallography.MD.Runs;
 
 namespace ReciPro.MDSimulation;
 

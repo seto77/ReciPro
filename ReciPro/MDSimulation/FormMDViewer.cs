@@ -7,9 +7,9 @@ using Crystallography;
 using Crystallography.Controls;
 using Crystallography.OpenGL;
 using OpenTK.Mathematics;
-using ReciPro.Atomistics.Execution;
-using MdMatrix = ReciPro.Atomistics.Model.Matrix3d;
-using MdVec = ReciPro.Atomistics.Model.Vec3d;
+using Crystallography.MD.Execution;
+using MdMatrix = Crystallography.MD.Model.Matrix3d;
+using MdVec = Crystallography.MD.Model.Vec3d;
 
 namespace ReciPro.MDSimulation;
 
@@ -65,7 +65,7 @@ internal partial class FormMDViewer : FormBase
         //var plain = new Material(Color.FromArgb(150, 175, 210).ToArgb()); // 261217Cl 変更前 (V1b: フィールドへ)
         //var marked = new Material(Color.FromArgb(230, 120, 40).ToArgb());
         //spheres = new Sphere[atomCount]; // 261218Cl 変更前 (E5)
-        spheres = new Sphere[Math.Max(atomCount, ReciPro.Atomistics.Presentation.SavedRun.MaxDisplayedAtoms)]; // 261218Cl 変更 (多元素化 E5): 開くファイルの原子数が計画と違っても足りるよう上限まで
+        spheres = new Sphere[Math.Max(atomCount, ReciPro.MDSimulation.Presentation.SavedRun.MaxDisplayedAtoms)]; // 261218Cl 変更 (多元素化 E5): 開くファイルの原子数が計画と違っても足りるよう上限まで
         activeAtoms = atomCount; // 261218Cl 追加 (V3b)
         var probe = new Vector3d(1, 2, 3);
         //for (var i = 0; i < atomCount; i++) // 261218Cl 変更前 (E5)
