@@ -183,20 +183,77 @@ public partial class FormEBSD : FormBase
 
     //260726Cl 型変更: 10 要素タプル → EbsdBackscatteredElectron (Crystallography 側の record struct。メンバー名は同一なので参照側は不変)。
     //旧: (double Depth, V3 Vec, PointD Position, double Energy, double TotalEnergyLoss, bool HasLastInelasticEvent, double LastInelasticDepth, double LastInelasticEnergyBeforeLoss, double LastInelasticEnergyAfterLoss, V3 LastInelasticDirection)[] BSEs = [];
-    EbsdBackscatteredElectron[] BSEs = []; // (260331Ch) 最後の非弾性散乱情報も保持する
+    // EbsdBackscatteredElectron[] BSEs = []; // (260331Ch) 最後の非弾性散乱情報も保持する // 261221Ch 変更前
+    private EbsdElectronSample lastSample; // 261221Ch 追加: 完了した直近 1 件。電子列を複製しない。
+    private EbsdBackscatteredElectron[] BSEs => lastSample?.Electrons ?? []; // 261221Ch 追加
     /// <summary>260921Cl 追加 (/simplify): <see cref="BSEs"/> を作ったときの試料傾斜 [rad]。BSE の射出方向 (lab 系) はこの傾斜で作られているので、
     /// 射出半球へビニングし直すときは UI の現在値ではなくこちらで試料系へ戻す (傾斜だけ変えて MC を回し直していないとき、両者は食い違う)。</summary>
-    double bsesSampleTilt = double.NaN;
+    // double bsesSampleTilt = double.NaN; // 261221Ch 変更前
+    private double bsesSampleTilt => lastSample?.Key.TiltRad ?? double.NaN; // 261221Ch 追加
     /// <summary>261105Cl 追加 (監査 F 追加 c): <see cref="BSEs"/> (と mcDistribution・極点図・ΔE/深さのグラフ) を作った結晶の指紋
     /// (<see cref="MasterPatternFile.CrystalFingerprint"/>) と加速電圧 (kV)。窓を閉じている間の結晶の変更や電圧の変更のあとで、
     /// 旧い MC の結果を表示し続けないように照合する (MasterPattern の <see cref="masterPatternBasis"/> と同じ考え方)</summary>
     (string CrystalFingerprint, double VoltageKeV) bsesBasis = ("", double.NaN);
-    /// <summary>261124Cl 追加 (codex2 査読 中 4): <see cref="BSEs"/> を作った MC の入射数と打ち切りエネルギー [keV] (MC の完了時、またはファイルから使い回したときに控える)。
-    /// 保存するファイルの来歴に書く (以前は保存の時点の定数と欄の値を書いており、ファイルから使い回した電子の来歴を書き換えていた)</summary>
+    // 261124Cl (旧来歴) MC の入射数と打ち切りエネルギーは、実際に作った条件で保存する。
+    // 261221Ch 変更: 現在は下記の別フィールドを廃止し、電子列と一緒に保持する。
     // (int IncidentCount, double EnergyThresholdKeV) bsesMcConditions = (0, double.NaN); // 261124Cl 変更前 (同日)
     // 261124Cl 変更 (codex2 査読 3 往復目 中 1): 電子を作った結晶の指紋と電圧も控える (保存の判定用)。画面の変更を見る bsesBasis (今の Voltage) とは分ける:
     //   ファイルの電圧が 20.0000005 keV で画面が 20 のように互換の許容の中で違うとき、bsesBasis では保存の見出しと一致せず、電子が落ちていた
-    (int IncidentCount, double EnergyThresholdKeV, string CrystalFingerprint, double VoltageKeV) bsesMcConditions = (0, double.NaN, "", double.NaN);
+    // (int IncidentCount, double EnergyThresholdKeV, string CrystalFingerprint, double VoltageKeV) bsesMcConditions = (0, double.NaN, "", double.NaN); // 261221Ch 変更前
+    // 261221Ch 変更: 保存用の来歴は lastSample.Key と Completed から取得する。
+    private bool reusedMonteCarlo;
+    private EbsdInputs runningInputs;
+
+    // 261221Ch 追加: こちらは実行中の変更の検出用。輸送の再利用には Transport と試行数だけを照合する。
+    private sealed record EbsdInputs(EbsdTransportKey Transport, string CrystalBasis,
+        (double, double, double, double, double, int, int, double) Detector,
+        (MonteCarloDistributionDepthMode, double, double, double, bool) Distribution,
+        (bool, double, double, double, double, double, double) Ranges,
+        (int, int, bool, bool, bool, bool) Master);
+
+    // 261221Ch 追加: UI スレッドで写しを取る。記録済みの全履歴を別の源深さで使えるよう、常に補完後の B を含める。
+    private EbsdInputs CaptureEbsdInputs(Crystal prepared = null)
+    {
+        if (prepared == null)
+        {
+            prepared = new Crystal(Crystal);
+            prepared.FillMissingB();
+        }
+        return new(EbsdTransportKey.Capture(prepared, Voltage, SmpTilt, EnergyThreshold), MasterPatternFile.CrystalFingerprint(Crystal, fullPrecision: true),
+            (DetTilt, DetX, DetY, DetZ, DetPixelSize, DetPixelWidth, DetPixelHeight, DetectorXMirror),
+            (monteCarloDistributionDepthMode, AmorphousLayerThicknessNm, McEnergyWeightDeadKeV, McEnergyFilterMinKeV, EnergyHistogram),
+            (RangesFromMonteCarlo, EnergyRangeStartKeV, EnergyRangeEndKeV, EnergyRangeStepKeV, DepthRangeStartNm, DepthRangeEndNm, DepthRangeStepNm),
+            (MaxNumOfBloch, GetSelectedMasterPatternGridSize(), checkBoxNonLocalAbsorption.Checked, checkBoxTDSBackground.Checked,
+                checkBoxDressedTail.Checked, checkBoxDressedTailLight.Checked));
+    }
+
+    // 261221Ch 追加: 状態欄の先頭にも残し、経過時間の表示で流れないようにする。
+    private static string ReusedMcText => Localization.Loc(
+        en: "Reused the previous Monte Carlo results.",
+        ja: "前回のモンテカルロの結果を使いました。",
+        de: "Die vorherigen Monte-Carlo-Ergebnisse wurden wiederverwendet.",
+        fr: "Les résultats Monte-Carlo précédents ont été réutilisés.",
+        es: "Se reutilizaron los resultados anteriores de Monte Carlo.",
+        pt: "Foram reutilizados os resultados anteriores de Monte Carlo.",
+        it: "Sono stati riutilizzati i risultati Monte Carlo precedenti.",
+        ru: "Использованы результаты предыдущего расчёта по методу Монте-Карло.",
+        zhHans: "已使用上一次蒙特卡罗模拟的结果。",
+        zhHant: "已使用上一次蒙地卡羅模擬的結果。",
+        ko: "이전 몬테카를로 계산 결과를 사용했습니다.");
+
+    // 261221Ch 追加
+    private static string InputsChangedText => Localization.Loc(
+        en: "The inputs changed. The results were discarded.",
+        ja: "計算条件が変わったため、結果を破棄しました。",
+        de: "Die Eingaben wurden geändert. Die Ergebnisse wurden verworfen.",
+        fr: "Les paramètres ont changé. Les résultats ont été écartés.",
+        es: "Los parámetros cambiaron. Se descartaron los resultados.",
+        pt: "Os parâmetros mudaram. Os resultados foram descartados.",
+        it: "I parametri sono cambiati. I risultati sono stati scartati.",
+        ru: "Параметры изменились. Результаты отброшены.",
+        zhHans: "计算条件已更改，结果已丢弃。",
+        zhHant: "計算條件已變更，已捨棄結果。",
+        ko: "계산 조건이 변경되어 결과를 버렸습니다.");
     /// <summary>261105Cl 追加 (監査 F5): 直近の MC が自動で決めた範囲のうち、エネルギーの下限 (keV、損失の 95 % 点) と深さ (出射方向の経路長) の上限 (nm、99.9 % 点)。
     /// 「範囲を MC から自動」が OFF のとき、手入力の範囲が MC の分布の外 (重なりが無い) かを構築の前に判定するのに使う (欄は書き換えないのでここに控える)</summary>
     (double EnergyLowerKeV, double DepthUpperNm) lastMcAutoRanges = (double.NaN, double.NaN);
@@ -398,6 +455,31 @@ public partial class FormEBSD : FormBase
     public FormEBSD()
     {
         InitializeComponent();
+        // 261221Ch 追加: 既存のボタン名を案内に使う。読込は傾斜と打ち切りだけで再利用できた旧条件を置き換える。
+        toolTip.SetToolTip(buttonCreateMasterPattern, toolTip.GetToolTip(buttonCreateMasterPattern) + "\n" + string.Format(Localization.Loc(
+            en: "With the same transport settings, the last electron sample is reused.\nTo draw a new sample, click “{0}”.",
+            ja: "輸送条件が同じなら前回の電子を使います。\n新しく抽選するには「{0}」を押してください。",
+            de: "Bei gleichen Transportbedingungen wird die letzte Elektronenstichprobe\nwiederverwendet. Für eine neue Stichprobe klicken Sie auf „{0}“.",
+            fr: "À conditions de transport identiques, les électrons précédents sont\nréutilisés. Pour un nouveau tirage, cliquez sur « {0} ».",
+            es: "Si las condiciones de transporte coinciden, se reutilizan los electrones\nanteriores. Para otra muestra, pulse «{0}».",
+            pt: "Com as mesmas condições de transporte, os eletrões anteriores são\nreutilizados. Para uma nova amostra, clique em «{0}».",
+            it: "A parità di condizioni di trasporto si riutilizzano gli elettroni precedenti.\nPer un nuovo campione, fare clic su «{0}».",
+            ru: "При тех же условиях переноса используется предыдущая выборка\nэлектронов. Для новой выборки нажмите «{0}».",
+            zhHans: "输运条件相同时，使用上一次的电子样本。\n如需重新抽样，请点击“{0}”。",
+            zhHant: "傳輸條件相同時，使用上一次的電子樣本。\n如需重新抽樣，請按「{0}」。",
+            ko: "수송 조건이 같으면 이전 전자 표본을 사용합니다.\n새로 추출하려면 ‘{0}’을 누르세요."), buttonSimulateBSE.Text));
+        toolTip.SetToolTip(buttonLoadMasterPattern, Localization.Loc(
+            en: "Load the master pattern (.rpmp). Saved electrons are reused only\nif their transport settings and incident count match. Otherwise,\nMonte Carlo runs again.",
+            ja: "マスターパターン（.rpmp）を読み込みます。\n保存した電子の輸送条件と入射数が一致すると確認できる場合だけ、\nその電子を使います。それ以外はモンテカルロ計算をやり直します。",
+            de: "Lädt das Master-Pattern (.rpmp). Gespeicherte Elektronen werden nur\nbei nachweislich gleichen Transportbedingungen und gleicher Zahl\neinfallender Elektronen verwendet. Sonst wird Monte Carlo neu berechnet.",
+            fr: "Charge le master pattern (.rpmp). Les électrons enregistrés ne sont\nréutilisés que si les conditions de transport et le nombre d’électrons\nincidents concordent. Sinon, le calcul Monte-Carlo est relancé.",
+            es: "Carga el patrón maestro (.rpmp). Los electrones guardados se reutilizan\nsolo si se confirma que coinciden las condiciones de transporte y el número\nde electrones incidentes. En otro caso se repite la simulación de Monte Carlo.",
+            pt: "Carrega o master pattern (.rpmp). Os eletrões guardados só são reutilizados\nse as condições de transporte e o número de eletrões incidentes coincidirem.\nCaso contrário, a simulação de Monte Carlo é repetida.",
+            it: "Carica il master pattern (.rpmp). Gli elettroni salvati si riutilizzano solo\nse le condizioni di trasporto e il numero di elettroni incidenti coincidono.\nAltrimenti si ripete il calcolo Monte Carlo.",
+            ru: "Загрузка мастер-картины (.rpmp). Сохранённые электроны используются\nтолько при подтверждённом совпадении условий переноса и числа\nпадающих электронов. Иначе расчёт Монте-Карло повторяется.",
+            zhHans: "读取主花样（.rpmp）。仅在确认输运条件和入射电子数均相同时，\n才使用保存的电子。否则重新进行蒙特卡罗模拟。",
+            zhHant: "載入主圖樣（.rpmp）。只有確認傳輸條件和入射電子數都相同時，\n才會使用儲存的電子。否則會重新進行蒙地卡羅模擬。",
+            ko: "마스터 패턴(.rpmp)을 불러옵니다. 수송 조건과 입사 전자 수가 일치한다고\n확인된 경우에만 저장된 전자를 사용합니다. 그 외에는 몬테카를로 계산을\n다시 실행합니다."));
         // 261104Cl 追加 (issue #68): ステータスバー詳細欄 (AutoSize=False + Spring) の幅を小さく戻す。この幅が「本来ほしい幅」になり、
         //   入らないと欄が丸ごと隠れる。VS デザイナで保存し直すと resx の Size にレイアウト後の幅 (約 1260 px) が書かれるので、ここで毎回戻す。
         toolStripStatusLabelDetail.Size = new Size(1, toolStripStatusLabelDetail.Height);
@@ -1085,12 +1167,20 @@ public partial class FormEBSD : FormBase
         masterPatternEbsd.ClearMasterPattern();
         // 261105Cl 追加 (監査 F 追加 c): MC の結果 (Calc BSE・構築の前段) も旧結晶・旧電圧の組成・密度・E0 で計算したものなので捨てる。
         //   以前は MasterPattern だけを破棄し、「BSE 分布」タブの極点図・ΔE・深さのグラフ (と保存用の電子) が旧結晶のまま残っていた
-        if (BSEs is { Length: > 0 })
+        // if (BSEs is { Length: > 0 }) // 261221Ch 変更前
+        // { // 261221Ch 変更前
+            // BSEs = []; // 261221Ch 変更前
+            // bsesSampleTilt = double.NaN; // 261221Ch 変更前
+            // bsesBasis = ("", double.NaN); // 261221Ch 変更前
+            // mcDistribution = null; // 261221Ch 変更前
+        // 261221Ch 変更: 結晶の差し替えでも同じ輸送なら電子を残す。分布とマスターは作り直す。
+        mcDistribution = null;
+        if (lastSample != null && FormMain?.Crystal != null && lastSample.Key == CaptureEbsdInputs().Transport)
+            bsesBasis = (MasterPatternFile.CrystalFingerprint(Crystal), Voltage);
+        else if (lastSample != null)
         {
-            BSEs = [];
-            bsesSampleTilt = double.NaN;
+            lastSample = null;
             bsesBasis = ("", double.NaN);
-            mcDistribution = null;
             poleFigureControl.Vectors = [];
             graphControlEnergyProfile.ClearProfile();
             graphControlDepthProfile.ClearProfile();
@@ -1146,10 +1236,13 @@ public partial class FormEBSD : FormBase
         //   MC 由来なのは格子の取り方 (エネルギーの下限、深さの上限 T) だけで、T を超える経路は同じエネルギーの中で配り直されるので、傾斜を変えても使える
         if (monteCarloCts != null && !monteCarloCts.IsCancellationRequested)
             monteCarloCts.Cancel();
-        if (BSEs is { Length: > 0 } && !(Math.Abs(bsesSampleTilt - SmpTilt) < 1E-9)) // 読み込み時に電子を使い回す判定 (LoadMasterPatternFromAsync) と同じ許容差。NaN なら捨てる
+        // if (BSEs is { Length: > 0 } && !(Math.Abs(bsesSampleTilt - SmpTilt) < 1E-9)) // 読み込み時に電子を使い回す判定 (LoadMasterPatternFromAsync) と同じ許容差。NaN なら捨てる // 261221Ch 変更前
+        // { // 261221Ch 変更前
+            // BSEs = []; // ここから 7 行は SetCrystal の破棄と同じ // 261221Ch 変更前
+            // bsesSampleTilt = double.NaN; // 261221Ch 変更前
+        if (lastSample != null && bsesSampleTilt != SmpTilt) // 261221Ch 変更: 輸送の照合と同じ厳密な比較
         {
-            BSEs = []; // ここから 7 行は SetCrystal の破棄と同じ
-            bsesSampleTilt = double.NaN;
+            lastSample = null;
             bsesBasis = ("", double.NaN);
             mcDistribution = null;
             poleFigureControl.Vectors = [];
@@ -3319,21 +3412,28 @@ public partial class FormEBSD : FormBase
     }
 
     /// <summary>
-    /// Calc BSE / MasterPattern 前段で共有する MC を実行し、エネルギー・深さ範囲を決定して
-    /// numericBox を更新し、ビンごとのフィッティング結果を mcDistribution に保持する。260325Cl 追加
+    /// 261221Ch 変更: Calc BSE は再抽選、構築は輸送条件が合えば直近の電子を再利用する。
+    /// 今回の検出器で範囲を再評価し、自動指定時だけ欄を更新する。分布は今回使う格子で当てはめる。
     /// (260921Cl: ビンは検出器 8×8 から射出半球の Lambert 等積ディスク 18×18 へ)
     /// </summary>
     // private async Task<bool> RunMonteCarloAndSetRangesAsync(...) // 260406Cl 旧シグネチャ: CancellationToken なし
+    // private async Task<bool> RunMonteCarloAndSetRangesAsync( // 261221Ch 変更前
+        // string statusPrefix = "MasterPattern", // 261221Ch 変更前
+        // string progressInfoText = "Preparing MasterPattern by Monte Carlo...", // 261221Ch 変更前
+        // string completedInfoText = "Monte Carlo finished. Starting MasterPattern build...", // 261221Ch 変更前
+        // string noResultInfoText = "MasterPattern build was aborted because Monte Carlo returned no usable BSEs.", // 261221Ch 変更前
+        // System.Threading.CancellationToken cancellationToken = default) // 260406Cl CancellationToken 追加 // 261221Ch 変更前
+    // 261221Ch 変更: マスター構築だけ直近の標本を照合。MC 単独は必ず再抽選、読込時はファイルの証明がなければ再計算。
     private async Task<bool> RunMonteCarloAndSetRangesAsync(
         string statusPrefix = "MasterPattern",
         string progressInfoText = "Preparing MasterPattern by Monte Carlo...",
         string completedInfoText = "Monte Carlo finished. Starting MasterPattern build...",
         string noResultInfoText = "MasterPattern build was aborted because Monte Carlo returned no usable BSEs.",
-        System.Threading.CancellationToken cancellationToken = default) // 260406Cl CancellationToken 追加
+        System.Threading.CancellationToken cancellationToken = default, bool reusePrevious = false)
     {
         var cry = FormMain.Crystal;
         // cry.GetFormulaAndDensity(); // 261212Cl 変更前: 元の結晶の組成・密度を計算し直していた (写しを作るときに計算される)
-        var fingerprint = MasterPatternFile.CrystalFingerprint(cry); // 261212Cl 追加 (codex2 査読): 開始時の結晶の中身 (完了時に、同じ結晶が書き換えられていないかを見る)
+        // var fingerprint = MasterPatternFile.CrystalFingerprint(cry); // 261212Cl 追加 (codex2 査読): 開始時の結晶の中身 (完了時に、同じ結晶が書き換えられていないかを見る) // 261221Ch 変更前
         var mcCrystal = new Crystal(cry); // 261212Cl 追加 (作者の決定 12-09 Q3): MC に渡す原子は写し。B 未設定の席はマスターパターンの構築と同じ 0.5 Å² にする (MC はコヒーレンスを失う深さに B を使う)
         var assumedB = mcCrystal.FillMissingB();
         // 260612Cl z(平均原子番号)/a(平均原子量)/valenceElectronCount は MonteCarlo.GetMeanAtomicParameters (Multiplicity×Occ 加重) に集約。
@@ -3344,16 +3444,22 @@ public partial class FormEBSD : FormBase
         //double z = sum1 / sum2, a = sum2 / sum3;
         //var valenceElectronCount = MonteCarlo.EstimateAverageValenceElectronCount(
         //    cry.Atoms.Select(atom => (atom.AtomicNumber, AtomStatic.AtomicWeight(atom.AtomicNumber) * atom.Multiplicity))); // (260331Ch)
-        var (z, a, valenceElectronCount, meanJEv) = MonteCarlo.GetMeanAtomicParameters(mcCrystal.Atoms);//260612Cl // 261212Cl: cry → mcCrystal (次の rho も)
+        // var (z, a, valenceElectronCount, meanJEv) = MonteCarlo.GetMeanAtomicParameters(mcCrystal.Atoms);//260612Cl // 261212Cl: cry → mcCrystal (次の rho も) // 261221Ch 変更前
+        var inputs = CaptureEbsdInputs(mcCrystal); // 261221Ch 追加
+        var previous = reusePrevious ? lastSample : null;
+        reusedMonteCarlo = false;
         //260921Cl 変更: 重み付けの不整合を修正し J (Bragg 則) を受け取るようにした。旧シグネチャは 3 要素で J 無し
         // var (z, a, valenceElectronCount) = MonteCarlo.GetMeanAtomicParameters(cry.Atoms);
-        double rho = mcCrystal.Density;
+        // double rho = mcCrystal.Density; // 261221Ch 変更前
         // double energy = Voltage, ..., detectorR = DetR, ...; // 260723Cl 変更前: 円形検出器 (半径)
         // double energy = Voltage, sampleTilt = SmpTilt, detectorTilt = DetTilt, detectorX = DetX, detectorY = DetY, detectorZ = DetZ, detectorHalfW = DetHalfWidth, detectorHalfH = DetHalfHeight, energyThreshold = EnergyThreshold; // 260723Cl 変更: 矩形検出器 (半幅・半高) + 中心 X //260921Cl 変更前
         double energy = Voltage, sampleTilt = SmpTilt, energyThreshold = EnergyThreshold; //260921Cl (/simplify): MC 分布が検出器に依存しなくなり、検出器ローカルは未使用になった
         bool setRanges = RangesFromMonteCarlo; // 261105Cl 追加 (監査 F5): 範囲欄を MC の結果で書き換えるか (開始時の設定で決める。OFF なら手入力の範囲を残す)
         var loop = BackscatterMonteCarloLoopCount;
-        var sampleRotation = M3.CreateRotationX(sampleTilt);
+        // var sampleRotation = M3.CreateRotationX(sampleTilt); // 261221Ch 変更前
+        // 261221Ch 追加: 手動の構築と既存マスターへの再抽選では、分布を使う軸で直接当てはめる。
+        var fitEnergies = reusePrevious ? (setRanges ? null : EnergyArray) : MasterPattern?.Energies;
+        var fitDepths = reusePrevious ? (setRanges ? null : ThicknessArray) : MasterPattern?.Depths;
         var monteCarloStopwatch = Stopwatch.StartNew();
         IProgress<(int Progress, string Message)> progress = new Progress<(int Progress, string Message)>(state =>
         {
@@ -3379,17 +3485,22 @@ public partial class FormEBSD : FormBase
             var physicalDetector = BuildDetectorGeometry(DetPixelWidth, DetPixelHeight); // 260921Cl 追加 (深さ写像 A2): 深さ格子の上限 T を「検出器に当たる電子の経路長」で決めるため (UI スレッドで読む)
             var result = await Task.Run(() =>
             {
-                var monte = new MonteCarlo(z, a, rho, energy, sampleTilt, energyThreshold,
-                    elasticScatteringModel: MonteCarlo.ElasticScatteringModels.MottNistSampler2023,
-                    inelasticScatteringModel: MonteCarlo.InelasticScatteringModels.DiscreteBulkDiimfpApproximation,
-                    valenceElectronCount: valenceElectronCount,
+                // var monte = new MonteCarlo(z, a, rho, energy, sampleTilt, energyThreshold, // 261221Ch 変更前
+                    // elasticScatteringModel: MonteCarlo.ElasticScatteringModels.MottNistSampler2023, // 261221Ch 変更前
+                    // inelasticScatteringModel: MonteCarlo.InelasticScatteringModels.DiscreteBulkDiimfpApproximation, // 261221Ch 変更前
+                    // valenceElectronCount: valenceElectronCount, // 261221Ch 変更前
                     // atoms: cry.Atoms, // 261212Cl 変更前
-                    atoms: mcCrystal.Atoms, // 261212Cl 変更
-                    meanIonizationPotentialEv: meanJEv); // (260331Ch) // 260921Cl J を明示
-                var bses = EbsdBackscatterSimulator.Run(monte, loop, energyThreshold, sampleRotation, (completed, total) => //260726Cl: 本体は Crystallography/EBSD へ移設
-                    progress.Report(((int)Math.Round(90.0 * completed / total), "MonteCarlo")), cancellationToken); // (260327Ch) fitting 分を残して 90% まで使う // 260406Cl cancellationToken 追加
+                    // atoms: mcCrystal.Atoms, // 261212Cl 変更 // 261221Ch 変更前
+                    // meanIonizationPotentialEv: meanJEv); // (260331Ch) // 260921Cl J を明示 // 261221Ch 変更前
+                // var bses = EbsdBackscatterSimulator.Run(monte, loop, energyThreshold, sampleRotation, (completed, total) => //260726Cl: 本体は Crystallography/EBSD へ移設 // 261221Ch 変更前
+                    // progress.Report(((int)Math.Round(90.0 * completed / total), "MonteCarlo")), cancellationToken); // (260327Ch) fitting 分を残して 90% まで使う // 260406Cl cancellationToken 追加 // 261221Ch 変更前
+                // 261221Ch 変更: ヒット時も以下の範囲・分布は今回の検出器と軸で再計算する。
+                var sample = EbsdElectronSample.Obtain(mcCrystal, energy, sampleTilt, energyThreshold, loop, previous,
+                    (completed, total) => progress.Report(((int)Math.Round(90.0 * completed / total), "MonteCarlo")), cancellationToken);
+                var bses = sample.Electrons;
                 if (bses.Length == 0)
-                    return (Bses: bses, Distribution: (EbsdMonteCarloDistribution)null, Energies: [], Depths: [],
+                    // return (Bses: bses, Distribution: (EbsdMonteCarloDistribution)null, Energies: [], Depths: [], // 261221Ch 変更前
+                    return (Sample: sample, Distribution: (EbsdMonteCarloDistribution)null, Energies: [], Depths: [], // 261221Ch 変更
                         energyStart: 0.0, energyEnd: 0.0, energyStep: 0.0, depthStart: 0.0, depthEnd: 0.0, depthStep: 0.0);
 
                 progress.Report((92, "Analyzing Monte Carlo ranges"));
@@ -3419,11 +3530,14 @@ public partial class FormEBSD : FormBase
                     //energyFilterMinKeV: energyFilterMinKeV); // 260919Cl 表面非晶質層 + エネルギー重み (試行)。260922Cl エネルギーフィルター追加 //260923Cl 変更前
                     //grid.energies, grid.depths, amorphousLayerNm: amorphousLayerNm, energyWeightDeadKeV: energyWeightDeadKeV,
                     //energyFilterMinKeV: energyFilterMinKeV, absorptionLengthNm: McAbsorptionLengthNm(grid.energies, depthMode)); // 260919Cl 表面非晶質層 + エネルギー重み (試行)。260922Cl エネルギーフィルター追加。260923Cl dec モードの二重計上の除去 //260925Cl 変更前
-                    grid.energies, grid.depths, amorphousLayerNm: amorphousLayerNm, energyWeightDeadKeV: energyWeightDeadKeV,
+                    // grid.energies, grid.depths, amorphousLayerNm: amorphousLayerNm, energyWeightDeadKeV: energyWeightDeadKeV, // 261221Ch 変更前
                     // energyFilterMinKeV: energyFilterMinKeV, absorptionLengthNm: McAbsorptionLengthNm(grid.energies, depthMode, mcCrystal),
-                    energyFilterMinKeV: energyFilterMinKeV, absorptionLengthNm: absorption?.MeanAbsorptionLengthNm(grid.energies), // 261220Ch
+                    // energyFilterMinKeV: energyFilterMinKeV, absorptionLengthNm: absorption?.MeanAbsorptionLengthNm(grid.energies), // 261220Ch // 261221Ch 変更前
+                    fitEnergies ?? grid.energies, fitDepths ?? grid.depths, amorphousLayerNm: amorphousLayerNm, energyWeightDeadKeV: energyWeightDeadKeV, // 261221Ch 変更
+                    energyFilterMinKeV: energyFilterMinKeV, absorptionLengthNm: absorption?.MeanAbsorptionLengthNm(fitEnergies ?? grid.energies),
                     energyHistogram: energyHistogram); // 260919Cl 表面非晶質層 + エネルギー重み (試行)。260922Cl エネルギーフィルター追加。260923Cl dec モードの二重計上の除去。260925Cl エネルギー分布のヒストグラム
-                return (Bses: bses, Distribution: distribution, Energies: grid.energies, Depths: grid.depths, grid.energyStart, grid.energyEnd, grid.energyStep, grid.depthStart, grid.depthEnd, grid.depthStep);
+                // return (Bses: bses, Distribution: distribution, Energies: grid.energies, Depths: grid.depths, grid.energyStart, grid.energyEnd, grid.energyStep, grid.depthStart, grid.depthEnd, grid.depthStep); // 261221Ch 変更前
+                return (Sample: sample, Distribution: distribution, Energies: grid.energies, Depths: grid.depths, grid.energyStart, grid.energyEnd, grid.energyStep, grid.depthStart, grid.depthEnd, grid.depthStep); // 261221Ch 変更
             }, cancellationToken); // 260406Cl cancellationToken を Task.Run にも渡す
 
             // 261105Cl 追加 (監査 N5): MC の間に結晶・加速電圧が替わっていたら結果を使わない (旧結晶の MC と新結晶の MasterPattern を混ぜない)。
@@ -3433,22 +3547,26 @@ public partial class FormEBSD : FormBase
             // if (!ReferenceEquals(cry, FormMain.Crystal) || energy != Voltage || sampleTilt != SmpTilt) // 261212Cl 変更前
             // 261212Cl 変更 (codex2 査読): 電子の追跡が終わった後 (分布の当てはめの間) に止めても、ここまで来て結果を登録していた。同じ結晶を書き換えたとき (B の編集など) も使わない
             cancellationToken.ThrowIfCancellationRequested();
-            if (!ReferenceEquals(cry, FormMain.Crystal) || fingerprint != MasterPatternFile.CrystalFingerprint(cry) || energy != Voltage || sampleTilt != SmpTilt)
+            // if (!ReferenceEquals(cry, FormMain.Crystal) || fingerprint != MasterPatternFile.CrystalFingerprint(cry) || energy != Voltage || sampleTilt != SmpTilt) // 261221Ch 変更前
+            if (!ReferenceEquals(cry, FormMain.Crystal) || inputs != CaptureEbsdInputs()) // 261221Ch 変更: 検出器や格子も含め、変更後の画面に登録しない
             {
                 masterPatternMonteCarloElapsedMilliseconds = monteCarloStopwatch.ElapsedMilliseconds;
                 toolStripProgressBar.Value = 0;
                 toolStripStatusLabelSummary.Text = $"{statusPrefix}: MonteCarlo discarded";
                 toolStripStatusLabelProgress.Text = $"Stopped after {StatusBarHelper.FormatElapsed(monteCarloStopwatch.Elapsed)}";
                 // toolStripStatusLabelDetail.Text = "The crystal or the accelerating voltage was changed during the Monte Carlo. Run it again."; // 261105Cl 変更前
-                toolStripStatusLabelDetail.Text = "The crystal, the accelerating voltage or the sample tilt was changed during the Monte Carlo. Run it again."; // 261105Cl 変更 (監査 F17)
+                // toolStripStatusLabelDetail.Text = "The crystal, the accelerating voltage or the sample tilt was changed during the Monte Carlo. Run it again."; // 261105Cl 変更 (監査 F17) // 261221Ch 変更前
+                toolStripStatusLabelDetail.Text = InputsChangedText; // 261221Ch 変更
                 return false;
             }
 
-            if (result.Bses == null || result.Bses.Length == 0)
+            // if (result.Bses == null || result.Bses.Length == 0) // 261221Ch 変更前
+            if (result.Sample.Electrons.Length == 0) // 261221Ch 変更
             {
                 masterPatternMonteCarloElapsedMilliseconds = monteCarloStopwatch.ElapsedMilliseconds; // (260327Ch)
-                BSEs = [];
-                bsesSampleTilt = double.NaN; //260921Cl 追加
+                // BSEs = []; // 261221Ch 変更前
+                // bsesSampleTilt = double.NaN; //260921Cl 追加 // 261221Ch 変更前
+                lastSample = null; // 261221Ch 変更
                 mcDistribution = null;
                 composedPatternCache = default; // 260725Cl 追加 (/simplify): MC 合成キャッシュも失効させる
                 InvalidateIndexingResults(); //260725Ch: 旧 MC 合成で採点した候補を残さない
@@ -3460,14 +3578,18 @@ public partial class FormEBSD : FormBase
                 return false;
             }
 
-            BSEs = result.Bses;
-            bsesSampleTilt = sampleTilt; //260921Cl 追加 (/simplify): このワーカーが MC に使った傾斜
-            bsesBasis = (MasterPatternFile.CrystalFingerprint(cry), energy); // 261105Cl 追加 (監査 F 追加 c): この MC の結晶・電圧
-            bsesMcConditions = (loop, energyThreshold, bsesBasis.CrystalFingerprint, energy); // 261124Cl 追加 (codex2 査読 中 4、3 往復目 中 1): この MC の入射数・打ち切りエネルギー・結晶・電圧
+            // BSEs = result.Bses; // 261221Ch 変更前
+            // bsesSampleTilt = sampleTilt; //260921Cl 追加 (/simplify): このワーカーが MC に使った傾斜 // 261221Ch 変更前
+            // bsesBasis = (MasterPatternFile.CrystalFingerprint(cry), energy); // 261105Cl 追加 (監査 F 追加 c): この MC の結晶・電圧 // 261221Ch 変更前
+            // bsesMcConditions = (loop, energyThreshold, bsesBasis.CrystalFingerprint, energy); // 261124Cl 追加 (codex2 査読 中 4、3 往復目 中 1): この MC の入射数・打ち切りエネルギー・結晶・電圧 // 261221Ch 変更前
+            // 261221Ch 変更: 取消・照合・空の検査を通ってから、実際に使った標本だけを登録する。
+            reusedMonteCarlo = ReferenceEquals(result.Sample, previous);
+            lastSample = result.Sample;
+            bsesBasis = (MasterPatternFile.CrystalFingerprint(cry), energy);
             lastMcAutoRanges = (result.energyEnd, result.depthEnd); // 261105Cl 追加 (監査 F5): 手入力の範囲が MC の分布の外かの判定用 (欄を書き換えないときも控える)
             // 261105Cl 変更 (監査 F5・作者決定): 「範囲を MC から自動」が OFF なら欄 (と深さの不等間隔格子) を書き換えない。
-            //   以前は常に書き換え、手で入れた範囲は次の Simulate・構築で必ず上書きされていた。重みの分布 (下の mcDistribution) は MC の格子で作り、
-            //   手入力の格子の MasterPattern とは描画時に EnsureMcDistributionMatchesMasterPattern が揃える (構築後の Simulate と同じ経路)
+            //   以前は常に書き換え、手で入れた範囲は次の Simulate・構築で必ず上書きされていた。
+            // 261221Ch 変更: 手動の構築では指定された軸で分布を作り、構築後にも EnsureMcDistributionMatchesMasterPattern で照合する。
             if (setRanges)
             {
                 numericBoxEnergyStart.Value = result.energyStart;
@@ -3493,7 +3615,9 @@ public partial class FormEBSD : FormBase
 
             poleFigureControl.DrawingMode = PoleFigureControl2.DrawingModeEnum.Histogram;
             var poleFigureRotation = M3.CreateRotationX(sampleTilt);
-            poleFigureControl.Vectors = [.. BSEs.Select(e => new V4(poleFigureRotation * e.Vec, e.Energy))];
+            // poleFigureControl.Vectors = [.. BSEs.Select(e => new V4(poleFigureRotation * e.Vec, e.Energy))]; // 261221Ch 変更前
+            if (!reusedMonteCarlo) // 261221Ch 変更: 同じ電子列の極点図用ベクトルを再確保しない
+                poleFigureControl.Vectors = [.. BSEs.Select(e => new V4(poleFigureRotation * e.Vec, e.Energy))];
             CalcStatistics();
 
             masterPatternMonteCarloElapsedMilliseconds = monteCarloStopwatch.ElapsedMilliseconds; // (260327Ch) MC 本体と fitting、統計更新まで含めた時間
@@ -3502,7 +3626,8 @@ public partial class FormEBSD : FormBase
             StatusBarHelper.SetProgress(toolStripProgressBar, toolStripStatusLabelProgress, 1.0, "", TimeSpan.FromMilliseconds(masterPatternMonteCarloElapsedMilliseconds));// 260520Cl SetProgress化 (完了)
             // labelMasterPatternInfo.Text = completedInfoText; // (260401Ch) // 260406Cl 廃止
             // toolStripStatusLabelDetail.Text = completedInfoText; // 260406Cl labelMasterPatternInfo廃止: 完了メッセージをLabel3へ移動 // 261212Cl 変更前
-            toolStripStatusLabelDetail.Text = BNotice(assumedB) + completedInfoText; // 261212Cl 変更 (Q3): MC だけを走らせたときも、補った B を知らせる
+            // toolStripStatusLabelDetail.Text = BNotice(assumedB) + completedInfoText; // 261212Cl 変更 (Q3): MC だけを走らせたときも、補った B を知らせる // 261221Ch 変更前
+            toolStripStatusLabelDetail.Text = BNotice(assumedB) + (reusedMonteCarlo ? ReusedMcText : completedInfoText); // 261221Ch 変更
             return true;
         }
         catch (OperationCanceledException) // 260406Cl 追加: Stop ボタンで MC がキャンセルされた場合
@@ -3711,8 +3836,9 @@ public partial class FormEBSD : FormBase
                 false, // 260919Cl 追加 / 260920Cl GUI 廃止に伴い固定
                 checkBoxDressedTail.Checked ? BetheMethod.EbsdBeamSelectionMethod.DressedTail : BetheMethod.EbsdBeamSelectionMethod.Legacy, // 261110Cl 追加: ビーム選択の方式
                 checkBoxDressedTail.Checked && checkBoxDressedTailLight.Checked ? BetheMethod.DressedTailLight : null); // 261110Cl 追加 (作者の判断「3 択」): 軽量なら軽量の設定、詳細なら null (本数の欄の N)
-            // 260325Cl: まず MC を実行してレンジとフィッティングを決定
-            if (!await RunMonteCarloAndSetRangesAsync(cancellationToken: monteCarloCts.Token)) // 260406Cl cancellationToken 追加
+            // 261221Ch 変更: 射出電子を取得し、範囲とフィッティングを決定
+            // if (!await RunMonteCarloAndSetRangesAsync(cancellationToken: monteCarloCts.Token)) // 260406Cl cancellationToken 追加 // 261221Ch 変更前
+            if (!await RunMonteCarloAndSetRangesAsync(cancellationToken: monteCarloCts.Token, reusePrevious: true)) // 261221Ch 変更
             {
                 DisposeMonteCarloCts(); // 260406Cl
                 buttonStop.Visible = false; // 260406Cl MC 失敗/キャンセル時は Stop を隠す
@@ -3784,6 +3910,7 @@ public partial class FormEBSD : FormBase
             // var request = CreateMasterPatternBuildRequest(); // (260321Ch) 旧実装: request 生成を別 helper に切り出していた
             // 261220Ch: 自動モードの格子だけ、MC 完了直後に反映する。
             if (manualEnergies == null) request = request.Clone(EnergyArray, ThicknessArray);
+            runningInputs = CaptureEbsdInputs(); // 261221Ch 追加: MC が更新した範囲を含む、Bethe 開始時の条件
             masterPatternEbsd.MasterPatternProgressChanged -= MasterPattern_EBSD_ProgressChanged; // (260327Ch) 1 回しか使わない helper はインライン化
             masterPatternEbsd.MasterPatternCompleted -= MasterPattern_EBSD_Completed; // (260327Ch)
             masterPatternEbsd.MasterPatternProgressChanged += MasterPattern_EBSD_ProgressChanged; // (260327Ch)
@@ -3809,7 +3936,8 @@ public partial class FormEBSD : FormBase
         trackBarMasterPatternEnergy.Enabled = trackBarMasterPatternDepth.Enabled = false;
         // buttonStop.Visible = true; // 260406Cl 旧: MC 開始時から表示済みなのでここでは不要 (Bethe 開始時点で既に表示中)
         toolStripProgressBar.Value = 0;
-        toolStripStatusLabelSummary.Text = "MasterPattern: Starting Bethe calculation";
+        // toolStripStatusLabelSummary.Text = "MasterPattern: Starting Bethe calculation"; // 261221Ch 変更前
+        toolStripStatusLabelSummary.Text = reusedMonteCarlo ? ReusedMcText : "MasterPattern: Starting Bethe calculation"; // 261221Ch 変更
         // labelMasterPatternInfo.Text = $"Building {GetHemisphereText(request.Hemisphere)} master grid ({request.GridSize} x {request.GridSize})..."; // (260321Ch) 旧案: 単一半球計算を前提にしていた
         // labelMasterPatternInfo.Text = $"Building full sphere master grid ({request.GridSize} x {request.GridSize})..."; // 260406Cl 廃止: Label3へ移動
         toolStripStatusLabelDetail.Text = $"Full sphere, grid {request.GridSize} x {request.GridSize}"; // 260406Cl labelMasterPatternInfo廃止: グリッド情報をLabel3へ
@@ -3826,17 +3954,28 @@ public partial class FormEBSD : FormBase
         int missing = crystal.Atoms.Count(a => DiffuseScatteringFactor.IsMissing(a.Dsf)), all = crystal.Atoms.Length;
         if (missing == 0) { buttonFillMissingB.Visible = false; return; }
         var message = Localization.Loc(
-            en: $"{missing} of {all} atom sites in \"{crystal.Name}\" have no atomic displacement parameter (B).\n\nOK writes B = 0.5 Å² (isotropic) to these sites of the crystal itself, so every calculation uses it. The master pattern and the Monte Carlo result are cleared; build the master pattern again.\n\nThe master pattern does not need this: the build already uses B = 0.5 Å² for these sites without changing the crystal.",
-            ja: $"「{crystal.Name}」の {all} サイトのうち {missing} サイトに、原子変位パラメータ (B) がありません。\n\nOK を押すと、この結晶そのものの該当するサイトに B = 0.5 Å² (等方) を書き込み、すべての計算で使います。マスターパターンと Monte Carlo の結果は消えるので、構築し直してください。\n\nマスターパターンのためだけなら不要です。構築では、結晶を変えずに、これらのサイトに B = 0.5 Å² を使っています。",
-            de: $"{missing} von {all} Atomplätzen in „{crystal.Name}“ haben keinen Auslenkungsparameter (B).\n\nOK schreibt B = 0,5 Å² (isotrop) für diese Plätze in den Kristall selbst, sodass jede Berechnung diesen Wert verwendet. Das Master-Pattern und das Monte-Carlo-Ergebnis werden gelöscht; erstellen Sie das Master-Pattern neu.\n\nFür das Master-Pattern ist dies nicht nötig: Die Berechnung verwendet für diese Plätze bereits B = 0,5 Å², ohne den Kristall zu ändern.",
-            fr: $"{missing} des {all} sites atomiques de « {crystal.Name} » n'ont pas de paramètre de déplacement atomique (B).\n\nOK écrit B = 0,5 Å² (isotrope) pour ces sites dans le cristal lui-même, de sorte que tous les calculs l'utilisent. Le master pattern et le résultat Monte-Carlo sont effacés ; recréez le master pattern.\n\nLe master pattern n'en a pas besoin : sa création utilise déjà B = 0,5 Å² pour ces sites sans modifier le cristal.",
-            es: $"{missing} de {all} sitios atómicos de «{crystal.Name}» no tienen parámetro de desplazamiento atómico (B).\n\nAceptar escribe B = 0,5 Å² (isótropo) en esos sitios del propio cristal, de modo que todos los cálculos lo usen. Se borran el patrón maestro y el resultado de Monte Carlo; vuelva a crear el patrón maestro.\n\nEl patrón maestro no lo necesita: su cálculo ya usa B = 0,5 Å² en esos sitios sin modificar el cristal.",
-            pt: $"{missing} de {all} sítios atômicos de \"{crystal.Name}\" não têm parâmetro de deslocamento atômico (B).\n\nOK grava B = 0,5 Å² (isotrópico) nesses sítios do próprio cristal, para que todos os cálculos o usem. O master pattern e o resultado de Monte Carlo são apagados; crie o master pattern novamente.\n\nO master pattern não precisa disso: o cálculo já usa B = 0,5 Å² nesses sítios sem alterar o cristal.",
-            it: $"{missing} dei {all} siti atomici di \"{crystal.Name}\" non hanno un parametro di spostamento atomico (B).\n\nOK scrive B = 0,5 Å² (isotropo) per questi siti nel cristallo stesso, così che ogni calcolo lo usi. Il master pattern e il risultato Monte Carlo vengono cancellati; creare di nuovo il master pattern.\n\nPer il master pattern non è necessario: il calcolo usa già B = 0,5 Å² per questi siti senza modificare il cristallo.",
-            ru: $"У {missing} из {all} атомных позиций кристалла «{crystal.Name}» не задан параметр атомных смещений (B).\n\nКнопка OK записывает B = 0,5 Å² (изотропный) для этих позиций в сам кристалл, и его будут использовать все расчёты. Мастер-картина и результат Монте-Карло удаляются; создайте мастер-картину заново.\n\nДля мастер-картины это не нужно: расчёт уже использует B = 0,5 Å² для этих позиций, не изменяя кристалл.",
-            zhHans: $"“{crystal.Name}”的 {all} 个原子位点中有 {missing} 个没有原子位移参数 (B)。\n\n点击“确定”会将 B = 0.5 Å²（各向同性）写入晶体本身的这些位点，所有计算都将使用该值。主花样和 Monte Carlo 结果将被清除，请重新构建主花样。\n\n仅为主花样则不需要：构建时已对这些位点使用 B = 0.5 Å²，而不改变晶体。",
-            zhHant: $"「{crystal.Name}」的 {all} 個原子位點中有 {missing} 個沒有原子位移參數 (B)。\n\n按「確定」會將 B = 0.5 Å²（等向性）寫入晶體本身的這些位點，所有計算都會使用該值。主圖樣與 Monte Carlo 結果將被清除，請重新建立主圖樣。\n\n僅為主圖樣則不需要：建立時已對這些位點使用 B = 0.5 Å²，而不改變晶體。",
-            ko: $"\"{crystal.Name}\"의 원자 위치 {all}개 중 {missing}개에 원자 변위 매개변수(B)가 없습니다.\n\n확인을 누르면 결정 자체의 해당 위치에 B = 0.5 Å²(등방성)를 기록하여 모든 계산에서 사용합니다. 마스터 패턴과 Monte Carlo 결과는 지워지므로 마스터 패턴을 다시 생성하십시오.\n\n마스터 패턴만을 위해서라면 필요하지 않습니다. 생성할 때 결정을 바꾸지 않고 이 위치들에 이미 B = 0.5 Å²를 사용합니다.");
+            // en: $"{missing} of {all} atom sites in \"{crystal.Name}\" have no atomic displacement parameter (B).\n\nOK writes B = 0.5 Å² (isotropic) to these sites of the crystal itself, so every calculation uses it. The master pattern and the Monte Carlo result are cleared; build the master pattern again.\n\nThe master pattern does not need this: the build already uses B = 0.5 Å² for these sites without changing the crystal.", // 261221Ch 変更前
+            // ja: $"「{crystal.Name}」の {all} サイトのうち {missing} サイトに、原子変位パラメータ (B) がありません。\n\nOK を押すと、この結晶そのものの該当するサイトに B = 0.5 Å² (等方) を書き込み、すべての計算で使います。マスターパターンと Monte Carlo の結果は消えるので、構築し直してください。\n\nマスターパターンのためだけなら不要です。構築では、結晶を変えずに、これらのサイトに B = 0.5 Å² を使っています。", // 261221Ch 変更前
+            // de: $"{missing} von {all} Atomplätzen in „{crystal.Name}“ haben keinen Auslenkungsparameter (B).\n\nOK schreibt B = 0,5 Å² (isotrop) für diese Plätze in den Kristall selbst, sodass jede Berechnung diesen Wert verwendet. Das Master-Pattern und das Monte-Carlo-Ergebnis werden gelöscht; erstellen Sie das Master-Pattern neu.\n\nFür das Master-Pattern ist dies nicht nötig: Die Berechnung verwendet für diese Plätze bereits B = 0,5 Å², ohne den Kristall zu ändern.", // 261221Ch 変更前
+            // fr: $"{missing} des {all} sites atomiques de « {crystal.Name} » n'ont pas de paramètre de déplacement atomique (B).\n\nOK écrit B = 0,5 Å² (isotrope) pour ces sites dans le cristal lui-même, de sorte que tous les calculs l'utilisent. Le master pattern et le résultat Monte-Carlo sont effacés ; recréez le master pattern.\n\nLe master pattern n'en a pas besoin : sa création utilise déjà B = 0,5 Å² pour ces sites sans modifier le cristal.", // 261221Ch 変更前
+            // es: $"{missing} de {all} sitios atómicos de «{crystal.Name}» no tienen parámetro de desplazamiento atómico (B).\n\nAceptar escribe B = 0,5 Å² (isótropo) en esos sitios del propio cristal, de modo que todos los cálculos lo usen. Se borran el patrón maestro y el resultado de Monte Carlo; vuelva a crear el patrón maestro.\n\nEl patrón maestro no lo necesita: su cálculo ya usa B = 0,5 Å² en esos sitios sin modificar el cristal.", // 261221Ch 変更前
+            // pt: $"{missing} de {all} sítios atômicos de \"{crystal.Name}\" não têm parâmetro de deslocamento atômico (B).\n\nOK grava B = 0,5 Å² (isotrópico) nesses sítios do próprio cristal, para que todos os cálculos o usem. O master pattern e o resultado de Monte Carlo são apagados; crie o master pattern novamente.\n\nO master pattern não precisa disso: o cálculo já usa B = 0,5 Å² nesses sítios sem alterar o cristal.", // 261221Ch 変更前
+            // it: $"{missing} dei {all} siti atomici di \"{crystal.Name}\" non hanno un parametro di spostamento atomico (B).\n\nOK scrive B = 0,5 Å² (isotropo) per questi siti nel cristallo stesso, così che ogni calcolo lo usi. Il master pattern e il risultato Monte Carlo vengono cancellati; creare di nuovo il master pattern.\n\nPer il master pattern non è necessario: il calcolo usa già B = 0,5 Å² per questi siti senza modificare il cristallo.", // 261221Ch 変更前
+            // ru: $"У {missing} из {all} атомных позиций кристалла «{crystal.Name}» не задан параметр атомных смещений (B).\n\nКнопка OK записывает B = 0,5 Å² (изотропный) для этих позиций в сам кристалл, и его будут использовать все расчёты. Мастер-картина и результат Монте-Карло удаляются; создайте мастер-картину заново.\n\nДля мастер-картины это не нужно: расчёт уже использует B = 0,5 Å² для этих позиций, не изменяя кристалл.", // 261221Ch 変更前
+            // zhHans: $"“{crystal.Name}”的 {all} 个原子位点中有 {missing} 个没有原子位移参数 (B)。\n\n点击“确定”会将 B = 0.5 Å²（各向同性）写入晶体本身的这些位点，所有计算都将使用该值。主花样和 Monte Carlo 结果将被清除，请重新构建主花样。\n\n仅为主花样则不需要：构建时已对这些位点使用 B = 0.5 Å²，而不改变晶体。", // 261221Ch 変更前
+            // zhHant: $"「{crystal.Name}」的 {all} 個原子位點中有 {missing} 個沒有原子位移參數 (B)。\n\n按「確定」會將 B = 0.5 Å²（等向性）寫入晶體本身的這些位點，所有計算都會使用該值。主圖樣與 Monte Carlo 結果將被清除，請重新建立主圖樣。\n\n僅為主圖樣則不需要：建立時已對這些位點使用 B = 0.5 Å²，而不改變晶體。", // 261221Ch 変更前
+            // ko: $"\"{crystal.Name}\"의 원자 위치 {all}개 중 {missing}개에 원자 변위 매개변수(B)가 없습니다.\n\n확인을 누르면 결정 자체의 해당 위치에 B = 0.5 Å²(등방성)를 기록하여 모든 계산에서 사용합니다. 마스터 패턴과 Monte Carlo 결과는 지워지므로 마스터 패턴을 다시 생성하십시오.\n\n마스터 패턴만을 위해서라면 필요하지 않습니다. 생성할 때 결정을 바꾸지 않고 이 위치들에 이미 B = 0.5 Å²를 사용합니다."); // 261221Ch 変更前
+            en: $"{missing} of {all} atom sites in \"{crystal.Name}\" have no atomic displacement parameter (B).\n\nOK writes B = 0.5 Å² (isotropic) to these sites of the crystal itself, so every calculation uses it. The master pattern will be cleared. Build it again.\n\nThe master pattern does not need this: the build already uses B = 0.5 Å² for these sites without changing the crystal.",
+            ja: $"「{crystal.Name}」の {all} サイトのうち {missing} サイトに、原子変位パラメータ (B) がありません。\n\nOK を押すと、この結晶そのものの該当するサイトに B = 0.5 Å² (等方) を書き込み、すべての計算で使います。マスターパターンが消えるので、構築し直してください。\n\nマスターパターンのためだけなら不要です。構築では、結晶を変えずに、これらのサイトに B = 0.5 Å² を使っています。",
+            de: $"{missing} von {all} Atomplätzen in „{crystal.Name}“ haben keinen Auslenkungsparameter (B).\n\nOK schreibt B = 0,5 Å² (isotrop) für diese Plätze in den Kristall selbst, sodass jede Berechnung diesen Wert verwendet. Das Master-Pattern wird gelöscht. Erstellen Sie es neu.\n\nFür das Master-Pattern ist dies nicht nötig: Die Berechnung verwendet für diese Plätze bereits B = 0,5 Å², ohne den Kristall zu ändern.",
+            fr: $"{missing} des {all} sites atomiques de « {crystal.Name} » n'ont pas de paramètre de déplacement atomique (B).\n\nOK écrit B = 0,5 Å² (isotrope) pour ces sites dans le cristal lui-même, de sorte que tous les calculs l'utilisent. Le master pattern sera effacé. Recréez-le.\n\nLe master pattern n'en a pas besoin : sa création utilise déjà B = 0,5 Å² pour ces sites sans modifier le cristal.",
+            es: $"{missing} de {all} sitios atómicos de «{crystal.Name}» no tienen parámetro de desplazamiento atómico (B).\n\nAceptar escribe B = 0,5 Å² (isótropo) en esos sitios del propio cristal, de modo que todos los cálculos lo usen. Se borrará el patrón maestro. Vuelva a crearlo.\n\nEl patrón maestro no lo necesita: su cálculo ya usa B = 0,5 Å² en esos sitios sin modificar el cristal.",
+            pt: $"{missing} de {all} sítios atômicos de \"{crystal.Name}\" não têm parâmetro de deslocamento atômico (B).\n\nOK grava B = 0,5 Å² (isotrópico) nesses sítios do próprio cristal, para que todos os cálculos o usem. O master pattern será apagado. Crie-o novamente.\n\nO master pattern não precisa disso: o cálculo já usa B = 0,5 Å² nesses sítios sem alterar o cristal.",
+            it: $"{missing} dei {all} siti atomici di \"{crystal.Name}\" non hanno un parametro di spostamento atomico (B).\n\nOK scrive B = 0,5 Å² (isotropo) per questi siti nel cristallo stesso, così che ogni calcolo lo usi. Il master pattern sarà cancellato. Crearlo nuovamente.\n\nPer il master pattern non è necessario: il calcolo usa già B = 0,5 Å² per questi siti senza modificare il cristallo.",
+            ru: $"У {missing} из {all} атомных позиций кристалла «{crystal.Name}» не задан параметр атомных смещений (B).\n\nКнопка OK записывает B = 0,5 Å² (изотропный) для этих позиций в сам кристалл, и его будут использовать все расчёты. Мастер-картина будет удалена. Создайте её заново.\n\nДля мастер-картины это не нужно: расчёт уже использует B = 0,5 Å² для этих позиций, не изменяя кристалл.",
+            zhHans: $"“{crystal.Name}”的 {all} 个原子位点中有 {missing} 个没有原子位移参数 (B)。\n\n点击“确定”会将 B = 0.5 Å²（各向同性）写入晶体本身的这些位点，所有计算都将使用该值。主花样将被清除，请重新构建。\n\n仅为主花样则不需要：构建时已对这些位点使用 B = 0.5 Å²，而不改变晶体。",
+            zhHant: $"「{crystal.Name}」的 {all} 個原子位點中有 {missing} 個沒有原子位移參數 (B)。\n\n按「確定」會將 B = 0.5 Å²（等向性）寫入晶體本身的這些位點，所有計算都會使用該值。主圖樣將被清除，請重新建立。\n\n僅為主圖樣則不需要：建立時已對這些位點使用 B = 0.5 Å²，而不改變晶體。",
+            ko: $"\"{crystal.Name}\"의 원자 위치 {all}개 중 {missing}개에 원자 변위 매개변수(B)가 없습니다.\n\n확인을 누르면 결정 자체의 해당 위치에 B = 0.5 Å²(등방성)를 기록하여 모든 계산에서 사용합니다. 마스터 패턴이 삭제됩니다. 다시 생성하세요.\n\n마스터 패턴만을 위해서라면 필요하지 않습니다. 생성할 때 결정을 바꾸지 않고 이 위치들에 이미 B = 0.5 Å²를 사용합니다."); // 261221Ch 変更: 補完後の輸送が同じなら電子は残る
         // 確認の間も主画面は操作できるので、結晶が替わっていたら書き込まない
         if (MessageBox.Show(this, message, buttonFillMissingB.Text, MessageBoxButtons.OKCancel, MessageBoxIcon.Question) != DialogResult.OK || !ReferenceEquals(crystal, Crystal) || masterPatternFileBusy) return;
         crystal.FillMissingB();
@@ -3905,19 +4044,23 @@ public partial class FormEBSD : FormBase
 
         // 261105Cl 追加 (監査 #15): 構築中に結晶 (または電圧) が替わっていたら使わずに破棄する。窓を閉じている間は SetCrystal が呼ばれず構築が最後まで走る。
         //   開いていても、停止の要求が plane 変換の終わり際に間に合わないと旧結晶の MasterPattern がここへ届く
-        if (!MasterPatternBasisIsCurrent)
+        // if (!MasterPatternBasisIsCurrent) // 261221Ch 変更前
+        if (!MasterPatternBasisIsCurrent || runningInputs != CaptureEbsdInputs() || lastSample == null) // 261221Ch 変更
         {
             masterPatternEbsd.ClearMasterPattern();
             UpdateMasterPatternSelectors();
             DrawMasterPattern2D();
             toolStripStatusLabelSummary.Text = "MasterPattern discarded";
             toolStripStatusLabelProgress.Text = $"Stopped after {StatusBarHelper.FormatElapsed(sw2.Elapsed)}";
-            toolStripStatusLabelDetail.Text = "The crystal or the accelerating voltage was changed during the build. Build the master pattern again.";
+            // toolStripStatusLabelDetail.Text = "The crystal or the accelerating voltage was changed during the build. Build the master pattern again."; // 261221Ch 変更前
+            toolStripStatusLabelDetail.Text = InputsChangedText; // 261221Ch 変更
             return;
         }
 
         // masterPatternInfo = MasterPatternFileInfo.FromBuildRequest(e.Request, Voltage, $"ReciPro {Application.ProductVersion}"); //260921Cl 追加: 保存用に作成条件を控える // 261110Cl 変更前
-        masterPatternInfo = MasterPatternFileInfo.FromBuildRequest(e.Request, Voltage, $"ReciPro {Application.ProductVersion}", e.MasterPattern); //260921Cl 追加: 保存用に作成条件を控える。261110Cl: 実際のビーム選択の方式も
+        // 261221Ch 追加: 手動の軸でも表示モードにかかわらず、マスターと分布を同じ格子にそろえる。
+        EnsureMcDistributionMatchesMasterPattern();
+        masterPatternInfo = MasterPatternFileInfo.FromBuildRequest(e.Request, Voltage, $"ReciPro {Application.ProductVersion}", e.MasterPattern);
         // 261110Cl 追加: ビーム選択の方式 (新方式を要求して従来へ戻ったら理由も) を状態の行に出す
         string beamSelectionNote = e.MasterPattern.BeamSelectionUsed == nameof(BetheMethod.EbsdBeamSelectionMethod.DressedTail)
             ? $", beam selection: dressed tail ({e.MasterPattern.BeamSelectionSettingsVersion})"
@@ -3926,9 +4069,11 @@ public partial class FormEBSD : FormBase
         var totalSec = sw2.ElapsedMilliseconds / 1000.0;
         var monteCarloSec = masterPatternMonteCarloElapsedMilliseconds / 1000.0;
         //260921Cl 変更: 「画面を使える状態にする」部分を ActivateMasterPattern へ切り出し、ファイルからの読み込みと共有する (処理と順序は同一)
-        ActivateMasterPattern("MasterPattern completed",
+        // ActivateMasterPattern("MasterPattern completed", // 261221Ch 変更前
+        ActivateMasterPattern(reusedMonteCarlo ? ReusedMcText : "MasterPattern completed", // 261221Ch 変更
             // $"Total {totalSec:f2} s (MC {monteCarloSec:f2} s, Bethe {sec:f2} s), {e.Request.GridSize} x {e.Request.GridSize}, full sphere, {MasterPattern?.Energies.Length ?? 0} energies, {MasterPattern?.Depths.Length ?? 0} depths", // 261110Cl 変更前
-            $"Total {totalSec:f2} s (MC {monteCarloSec:f2} s, Bethe {sec:f2} s), {e.Request.GridSize} x {e.Request.GridSize}, full sphere, {MasterPattern?.Energies.Length ?? 0} energies, {MasterPattern?.Depths.Length ?? 0} depths{beamSelectionNote}", // 261110Cl: ビーム選択の方式
+            // $"Total {totalSec:f2} s (MC {monteCarloSec:f2} s, Bethe {sec:f2} s), {e.Request.GridSize} x {e.Request.GridSize}, full sphere, {MasterPattern?.Energies.Length ?? 0} energies, {MasterPattern?.Depths.Length ?? 0} depths{beamSelectionNote}", // 261110Cl: ビーム選択の方式 // 261221Ch 変更前
+            $"Total {totalSec:f2} s ({(reusedMonteCarlo ? "" : $"MC {monteCarloSec:f2} s, ")}Bethe {sec:f2} s), {e.Request.GridSize} x {e.Request.GridSize}, full sphere, {MasterPattern?.Energies.Length ?? 0} energies, {MasterPattern?.Depths.Length ?? 0} depths{beamSelectionNote}", // 261221Ch 変更: 再集計の時間を輸送と表示しない
             TimeSpan.FromSeconds(totalSec));
     }
 
@@ -4026,7 +4171,10 @@ public partial class FormEBSD : FormBase
     /// <summary>260921Cl 追加: 今の MasterPattern をファイルへ保存する (<see cref="MasterPatternFile"/>)。</summary>
     internal bool SaveMasterPatternTo(string path)
     {
-        if (MasterPattern == null) { toolStripStatusLabelSummary.Text = "No MasterPattern to save"; return false; }
+        // if (MasterPattern == null) { toolStripStatusLabelSummary.Text = "No MasterPattern to save"; return false; } // 261221Ch 変更前
+        // 261221Ch 追加: 読込・構築の途中や無効化されたマスターを新しい条件で保存しない。
+        if (monteCarloCts != null || masterPatternEbsd.IsBuilding || !MasterPatternBasisIsCurrent || MasterPattern == null)
+        { toolStripStatusLabelSummary.Text = "No MasterPattern to save"; return false; }
         // var info = masterPatternInfo ?? new MasterPatternFileInfo // 261124Cl 変更前: 画面の記録 (masterPatternInfo) そのものを保存が書き換えていた (失敗しても)
         var info = masterPatternInfo?.Clone() ?? new MasterPatternFileInfo // 261124Cl 変更 (codex2 査読 中 4): 写しに書いて保存する
         {
@@ -4046,9 +4194,14 @@ public partial class FormEBSD : FormBase
             // 261124Cl 変更 (codex2 査読 中 4): 電子はこのパターンと同じ結晶・電圧で作ったものだけを入れ、来歴は電子を作ったときの条件 (bsesMcConditions) を書く
             // bool withElectrons = BSEs is { Length: > 0 } && double.IsFinite(bsesSampleTilt) && bsesBasis == masterPatternBasis; // 261124Cl 変更前 (同日)
             // bool withElectrons = BSEs is { Length: > 0 } && double.IsFinite(bsesSampleTilt) && bsesBasis == (info.CrystalFingerprint, info.BeamEnergyKeV); // 261124Cl 変更前 (同日、2 往復目)
-            bool withElectrons = BSEs is { Length: > 0 } && double.IsFinite(bsesSampleTilt)
-                && (bsesMcConditions.CrystalFingerprint, bsesMcConditions.VoltageKeV) == (info.CrystalFingerprint, info.BeamEnergyKeV); // 261124Cl 変更 (3 往復目 中 1): 見出しの結晶・電圧で作った電子だけ (電子の来歴で照らす)
-            if (withElectrons) { info.McSampleTiltRad = bsesSampleTilt; info.McEnergyThresholdKeV = bsesMcConditions.EnergyThresholdKeV; info.McIncidentCount = bsesMcConditions.IncidentCount; }
+            // bool withElectrons = BSEs is { Length: > 0 } && double.IsFinite(bsesSampleTilt) // 261221Ch 変更前
+                // && (bsesMcConditions.CrystalFingerprint, bsesMcConditions.VoltageKeV) == (info.CrystalFingerprint, info.BeamEnergyKeV); // 261124Cl 変更 (3 往復目 中 1): 見出しの結晶・電圧で作った電子だけ (電子の来歴で照らす) // 261221Ch 変更前
+            // if (withElectrons) { info.McSampleTiltRad = bsesSampleTilt; info.McEnergyThresholdKeV = bsesMcConditions.EnergyThresholdKeV; info.McIncidentCount = bsesMcConditions.IncidentCount; } // 261221Ch 変更前
+            // 261221Ch 変更: 保存時の画面の値を電子の来歴に転記しない。電子と条件を必ず同じ組で保存。
+            bool withElectrons = lastSample != null && lastSample.Key == CaptureEbsdInputs().Transport
+                && bsesBasis == (info.CrystalFingerprint, info.BeamEnergyKeV);
+            info.McTransport = withElectrons ? lastSample.Key : null;
+            if (withElectrons) { info.McSampleTiltRad = bsesSampleTilt; info.McEnergyThresholdKeV = lastSample.Key.CutoffKeV; info.McIncidentCount = lastSample.Completed; }
             else { info.McSampleTiltRad = double.NaN; info.McEnergyThresholdKeV = double.NaN; info.McIncidentCount = 0; } // 電子を入れないときは来歴も空に (読み込んだファイルの来歴を残さない)
             MasterPatternFile.Save(MasterPattern, path, info, withElectrons ? BSEs : null);
             toolStripStatusLabelSummary.Text = "MasterPattern saved";
@@ -4064,14 +4217,16 @@ public partial class FormEBSD : FormBase
     }
 
     /// <summary>260921Cl 追加: ファイルから MasterPattern を読み込み、画面を構築完了時と同じ状態にする。
-    /// ファイルに MC の電子が入っていて、試料傾斜・打ち切りエネルギーが今と同じならそれを読み込んだパターンの格子へ再ビニングする (MC なし)。
-    /// 入っていなければ MC だけを走らせる (手元の電子は別の結晶・電圧のものかもしれないので使い回さない)。</summary>
+    /// 261221Ch 変更: 電子列の輸送条件と完了数が確認できる場合だけ、読み込んだ格子に再ビニングする。
+    /// それ以外は MC からやり直す。</summary>
     /// <param name="allowMismatch">false (既定) なら、今の結晶・電圧と作成条件が違うファイルは読み込まない</param>
     /// <param name="preloaded">261124Cl 追加 (codex2 査読 高 4): 呼び手が既に読み終えた中身 (null ならここで読む)。結晶・電圧を切り替える前に本体を読み切って確かめるため</param>
     // internal async Task<bool> LoadMasterPatternFromAsync(string path, bool allowMismatch = false) // 261124Cl 旧シグネチャ
     internal async Task<bool> LoadMasterPatternFromAsync(string path, bool allowMismatch = false, MasterPatternFileContent preloaded = null)
     {
-        if (masterPatternEbsd.IsBuilding || FormMain?.Crystal == null) return false;
+        // if (masterPatternEbsd.IsBuilding || FormMain?.Crystal == null) return false; // 261221Ch 変更前
+        if (masterPatternEbsd.IsBuilding || monteCarloCts != null || FormMain?.Crystal == null) return false; // 261221Ch 変更
+        var loadInputs = CaptureEbsdInputs(); // 261221Ch 追加
         var sw = Stopwatch.StartNew();
         toolStripStatusLabelSummary.Text = "Loading MasterPattern...";
         // toolStripStatusLabelDetail.Text = path; // 261124Cl 変更前
@@ -4100,6 +4255,12 @@ public partial class FormEBSD : FormBase
             return false;
         }
         // 261105Cl 追加 (監査 F 追加 b): ファイルを読んでいる間に構築・Calc BSE が始まっていたら差し込まない (構築中は SetMasterPattern も拒む。MC の最中だと MC の結果と取り合う)
+        if (Crystal == null || loadInputs != CaptureEbsdInputs()) // 261221Ch 追加
+        {
+            toolStripStatusLabelSummary.Text = "MasterPattern not loaded";
+            toolStripStatusLabelDetail.Text = InputsChangedText;
+            return false;
+        }
         if (masterPatternEbsd.IsBuilding || monteCarloCts != null)
         {
             toolStripStatusLabelSummary.Text = "MasterPattern not loaded";
@@ -4117,7 +4278,10 @@ public partial class FormEBSD : FormBase
         masterPatternInfo = info;
         masterPatternBasis = (MasterPatternFile.CrystalFingerprint(Crystal), Voltage); // 261105Cl 追加 (監査 #15): 読み込んだ時点の結晶・電圧に対するもの (allowMismatch で読み込んだときも、以後の結晶・電圧の変更で破棄できるように)
 
-        bool reuseElectrons = electrons is { Length: > 0 } && Math.Abs(info.McSampleTiltRad - SmpTilt) < 1E-9 && Math.Abs(info.McEnergyThresholdKeV - EnergyThreshold) < 1E-9;
+        // bool reuseElectrons = electrons is { Length: > 0 } && Math.Abs(info.McSampleTiltRad - SmpTilt) < 1E-9 && Math.Abs(info.McEnergyThresholdKeV - EnergyThreshold) < 1E-9; // 261221Ch 変更前
+        // 261221Ch 変更: 傾斜と打ち切りだけでは不十分。記録のない旧ファイルは MC からやり直す。
+        var restored = EbsdElectronSample.FromFile(info, electrons, loadInputs.Transport, BackscatterMonteCarloLoopCount);
+        bool reuseElectrons = restored != null;
         bool mcCompleted = false; // 261124Cl 追加 (codex2 査読 中 3): 読み込みの後の MC が最後まで済んだか (止めた・失敗したら BSE の重みなし)
         string mcFailure = null; // 261124Cl 追加 (codex2 査読 2 往復目 中 3): MC が例外で止まった理由
         // 261124Cl 追加 (codex2 査読 4 往復目 中 3): メモリ不足は後始末して続けず投げ直す。並列の中のものは AggregateException に包まれて来る
@@ -4126,17 +4290,20 @@ public partial class FormEBSD : FormBase
         void DropMc(string why)
         {
             mcFailure = why;
-            BSEs = []; bsesSampleTilt = double.NaN; bsesBasis = ("", double.NaN); mcDistribution = null;
+            // BSEs = []; bsesSampleTilt = double.NaN; bsesBasis = ("", double.NaN); mcDistribution = null; // 261221Ch 変更前
+            lastSample = null; bsesBasis = ("", double.NaN); mcDistribution = null; // 261221Ch 変更
             poleFigureControl.Vectors = [];
             graphControlEnergyProfile.ClearProfile();
             graphControlDepthProfile.ClearProfile();
         }
         if (reuseElectrons)
         {
-            BSEs = electrons;
-            bsesSampleTilt = info.McSampleTiltRad;
-            bsesBasis = masterPatternBasis; // 261105Cl 追加 (監査 F 追加 c): 読み込んだパターンと同じ結晶・電圧 (互換を確かめて読み込んだもの)
-            bsesMcConditions = (info.McIncidentCount, info.McEnergyThresholdKeV, info.CrystalFingerprint, info.BeamEnergyKeV); // 261124Cl 追加 (codex2 査読 中 4、3 往復目 中 1): 使い回した電子の来歴はファイルのもの
+            // BSEs = electrons; // 261221Ch 変更前
+            // bsesSampleTilt = info.McSampleTiltRad; // 261221Ch 変更前
+            // bsesBasis = masterPatternBasis; // 261105Cl 追加 (監査 F 追加 c): 読み込んだパターンと同じ結晶・電圧 (互換を確かめて読み込んだもの) // 261221Ch 変更前
+            // bsesMcConditions = (info.McIncidentCount, info.McEnergyThresholdKeV, info.CrystalFingerprint, info.BeamEnergyKeV); // 261124Cl 追加 (codex2 査読 中 4、3 往復目 中 1): 使い回した電子の来歴はファイルのもの // 261221Ch 変更前
+            lastSample = restored; // 261221Ch 変更
+            bsesBasis = masterPatternBasis;
             try // 261124Cl 追加 (3 往復目 中 4): 後処理の失敗でも読み込みの完了へ進む
             {
             RebinMcDistribution(allowCreate: true); //読み込んだパターンの格子・今の源深さモード・非晶質層・蛍光体重みで分布を作る
@@ -4153,8 +4320,10 @@ public partial class FormEBSD : FormBase
             // finally { buttonCreateMasterPattern.Enabled = true; }
             // 261105Cl 変更 (監査 F 追加 b): 構築の MC と同じく取り消し可能にする。SetCrystal・電圧の変更・Stop が止められ、Calc BSE とも重ならない (monteCarloCts を見る)
             // 261124Cl 追加 (codex2 査読 中 3): 手元の電子は使わないので先に捨てる。MC を止めたとき・失敗したときに、前の電子で新しいパターンを重み付けし、その電子を保存してしまわないため
-            BSEs = [];
-            bsesSampleTilt = double.NaN;
+            // BSEs = []; // 261221Ch 変更前
+            // bsesSampleTilt = double.NaN; // 261221Ch 変更前
+            lastSample = null; // 261221Ch 変更
+            electrons = []; preloaded = null; // 261221Ch 追加: 不採用の電子列は保持しない
             bsesBasis = ("", double.NaN);
             mcDistribution = null;
             poleFigureControl.Vectors = []; // SetCrystal の破棄と同じく BSE 分布の表示も消す (MC が済めば作り直される)
@@ -4173,11 +4342,13 @@ public partial class FormEBSD : FormBase
             // 261105Cl 追加 (監査 F 追加 b): MC の間に結晶・電圧が替わると、SetCrystal が読み込んだ MasterPattern を破棄している (MasterPattern = null)。
             //   以前はそのまま ActivateMasterPattern へ進んで MasterPattern.Depths で NullReferenceException だった。窓を閉じていて SetCrystal が呼ばれなかったときは
             //   MasterPattern は残るが今の結晶・電圧のものではないので、どちらも SetCrystal と同じ状態にして読み込みをやめる
-            if (!ReferenceEquals(MasterPattern, mp) || !MasterPatternBasisIsCurrent)
+            // if (!ReferenceEquals(MasterPattern, mp) || !MasterPatternBasisIsCurrent) // 261221Ch 変更前
+            if (!ReferenceEquals(MasterPattern, mp) || !MasterPatternBasisIsCurrent || (!mcCompleted && loadInputs != CaptureEbsdInputs())) // 261221Ch 変更
             {
                 SetCrystal();
                 toolStripStatusLabelSummary.Text = "MasterPattern discarded";
-                toolStripStatusLabelDetail.Text = "The crystal or the accelerating voltage was changed while the master pattern was being loaded. Load it again.";
+                // toolStripStatusLabelDetail.Text = "The crystal or the accelerating voltage was changed while the master pattern was being loaded. Load it again."; // 261221Ch 変更前
+                toolStripStatusLabelDetail.Text = InputsChangedText; // 261221Ch 変更
                 return false;
             }
         }
@@ -4189,7 +4360,8 @@ public partial class FormEBSD : FormBase
             { mcCompleted = false; reuseElectrons = false; DropMc("the BSE distribution could not be matched to the master pattern grid"); }
         }
         catch (Exception ex) when (!IsOutOfMemory(ex)) { mcCompleted = false; reuseElectrons = false; DropMc(ex.Message); }
-        ActivateMasterPattern("MasterPattern loaded",
+        // ActivateMasterPattern("MasterPattern loaded", // 261221Ch 変更前
+        ActivateMasterPattern(reuseElectrons ? ReusedMcText : "MasterPattern loaded", // 261221Ch 変更
             $"{System.IO.Path.GetFileName(path)}: {mp.GridSize} x {mp.GridSize}, {mp.Energies.Length} energies, {mp.Depths.Length} depths, {info.CrystalName}, {info.BeamEnergyKeV:g6} keV, "
             // + (reuseElectrons ? $"{electrons.Length:N0} saved MC electrons" : "new Monte Carlo") // 261124Cl 変更前
             + (reuseElectrons ? $"{electrons.Length:N0} saved MC electrons" : mcCompleted ? "new Monte Carlo"
@@ -4335,7 +4507,8 @@ public partial class FormEBSD : FormBase
             if (crystalDiffers && fileCrystal != null && !canFix && !MasterPatternFile.MatchesCrystal(head, fileCrystal)) // 261220Ch
                 // problem += " The crystal stored in the file could not be restored exactly (its fingerprint differs), so it is not added; select the original crystal instead."; 変更前
                 problem += " The stored crystal could not be restored exactly (its fingerprint differs). Select the original crystal if available. If its displacement parameters or equivalent positions changed, rebuild the master pattern."; // 261220Ch
-            var askedBasis = (MasterPatternFile.CrystalFingerprint(Crystal), Voltage); // 問うた時点の結晶・電圧 (本体を読む間に替わっていないかを後で照らす)
+            // var askedBasis = (MasterPatternFile.CrystalFingerprint(Crystal), Voltage); // 問うた時点の結晶・電圧 (本体を読む間に替わっていないかを後で照らす) // 261221Ch 変更前
+            var askedInputs = CaptureEbsdInputs(); // 261221Ch 変更
             if (canFix)
             {
                 var steps = new List<string>();
@@ -4363,7 +4536,8 @@ public partial class FormEBSD : FormBase
                     toolStripStatusLabelDetail.Text = $"The grid of the file ({preloaded.MasterPattern.GridSize}) is too small to display.";
                     return;
                 }
-                if (masterPatternEbsd.IsBuilding || monteCarloCts != null || (MasterPatternFile.CrystalFingerprint(Crystal), Voltage) != askedBasis
+                // if (masterPatternEbsd.IsBuilding || monteCarloCts != null || (MasterPatternFile.CrystalFingerprint(Crystal), Voltage) != askedBasis // 261221Ch 変更前
+                if (masterPatternEbsd.IsBuilding || monteCarloCts != null || Crystal == null || CaptureEbsdInputs() != askedInputs // 261221Ch 変更
                     || preloaded.Info.CrystalFingerprint != head.CrystalFingerprint || !(preloaded.Info.BeamEnergyKeV == head.BeamEnergyKeV)) // 261124Cl (3 往復目 高): 同じファイルを 2 度読んだ値なので完全一致 (NaN は不一致)
                 {
                     toolStripStatusLabelSummary.Text = "MasterPattern not loaded";
