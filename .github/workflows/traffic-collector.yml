@@ -2,7 +2,7 @@ name: GitHub Traffic Collector
 
 on:
   schedule:
-    - cron: '17 16 * * 0'  # 毎週月曜 JST 1:17 (日曜 UTC 16:17)
+    - cron: '17 16 * * *'  # 毎日 JST 1:17 (UTC 16:17)
   workflow_dispatch: {}
 
 permissions:
