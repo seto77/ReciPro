@@ -59,6 +59,7 @@ namespace ReciPro
             checkedListBoxSites = new CheckedListBox();
             buttonSimulate = new Button();
             buttonStop = new Button();
+            tableLayoutPanelLists = new TableLayoutPanel(); // 261221Cl 追加
             tabControl = new TabControl();
             tabPageCurve = new TabPage();
             graphControl = new GraphControl();
@@ -97,6 +98,7 @@ namespace ReciPro
             groupBoxCalculation.SuspendLayout();
             groupBoxChannels.SuspendLayout();
             groupBoxSites.SuspendLayout();
+            tableLayoutPanelLists.SuspendLayout(); // 261221Cl 追加
             tabControl.SuspendLayout();
             tabPageCurve.SuspendLayout();
             panelCurveFooter.SuspendLayout();
@@ -356,10 +358,14 @@ namespace ReciPro
             //(旧: Location(6, 248) / Size(346, 156))。フォーム高さと Simulate ボタンの位置は不変
             //260820Cl 変更: groupBoxScan が 16px 伸びたぶんをチャネル一覧で吸収 (旧: Location(6, 274) / Size(346, 143))。
             //groupBoxSites 以下と Simulate ボタンの位置は不変
-            groupBoxChannels.Location = new System.Drawing.Point(6, 290);
+            //groupBoxChannels.Location = new System.Drawing.Point(6, 290); // 261221Cl 変更前
+            //groupBoxChannels.Size = new System.Drawing.Size(346, 127); // 261221Cl 変更前
+            // 261221Cl 変更 (作者指示): 下の tableLayoutPanelLists の 1 行目を埋める。縦に広げた高さをサイトの一覧と分け合う
+            groupBoxChannels.Dock = DockStyle.Fill;
+            groupBoxChannels.Margin = new Padding(0, 0, 0, 2);
             groupBoxChannels.Name = "groupBoxChannels";
-            groupBoxChannels.Size = new System.Drawing.Size(346, 127);
-            groupBoxChannels.TabIndex = 3;
+            //groupBoxChannels.TabIndex = 3; // 261221Cl 変更前 (panelLeft の中の順)
+            groupBoxChannels.TabIndex = 0; // 261221Cl 変更: tableLayoutPanelLists の中の順
             groupBoxChannels.TabStop = false;
             groupBoxChannels.Text = "Ionization channels";
 
@@ -371,10 +377,14 @@ namespace ReciPro
             checkedListBoxChannels.TabIndex = 0;
 
             groupBoxSites.Controls.Add(checkedListBoxSites);
-            groupBoxSites.Location = new System.Drawing.Point(6, 421);//260809Cl 変更 (旧: 408)
+            //groupBoxSites.Location = new System.Drawing.Point(6, 421);//260809Cl 変更 (旧: 408) // 261221Cl 変更前
+            //groupBoxSites.Size = new System.Drawing.Size(346, 137);//260809Cl 変更 (旧: 150) // 261221Cl 変更前
+            //groupBoxSites.TabIndex = 4; // 261221Cl 変更前
+            // 261221Cl 変更 (作者指示): tableLayoutPanelLists の 2 行目を埋める
+            groupBoxSites.Dock = DockStyle.Fill;
+            groupBoxSites.Margin = new Padding(0, 2, 0, 0);
             groupBoxSites.Name = "groupBoxSites";
-            groupBoxSites.Size = new System.Drawing.Size(346, 137);//260809Cl 変更 (旧: 150)
-            groupBoxSites.TabIndex = 4;
+            groupBoxSites.TabIndex = 1;
             groupBoxSites.TabStop = false;
             groupBoxSites.Text = "Site hypotheses";
 
@@ -384,12 +394,29 @@ namespace ReciPro
             checkedListBoxSites.IntegralHeight = false;
             checkedListBoxSites.Name = "checkedListBoxSites";
             checkedListBoxSites.TabIndex = 0;
+
+            // 261221Cl 追加 (作者指示): イオン化チャネルと占有サイトの候補を 1 列 2 行に並べ、上・下・左に固定する。
+            //  ウィンドウを縦に広げた (縮めた) 高さを 2 つの一覧で分け合う。既定の大きさでは従来の位置 (6, 290)・高さ 127 / 137 と同じ
+            tableLayoutPanelLists.Anchor = AnchorStyles.Top | AnchorStyles.Bottom | AnchorStyles.Left;
+            tableLayoutPanelLists.ColumnCount = 1;
+            tableLayoutPanelLists.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100F));
+            tableLayoutPanelLists.Controls.Add(groupBoxChannels, 0, 0);
+            tableLayoutPanelLists.Controls.Add(groupBoxSites, 0, 1);
+            tableLayoutPanelLists.Location = new System.Drawing.Point(6, 290);
+            tableLayoutPanelLists.Margin = new Padding(0);
+            tableLayoutPanelLists.Name = "tableLayoutPanelLists";
+            tableLayoutPanelLists.RowCount = 2;
+            tableLayoutPanelLists.RowStyles.Add(new RowStyle(SizeType.Percent, 48.13F));
+            tableLayoutPanelLists.RowStyles.Add(new RowStyle(SizeType.Percent, 51.87F));
+            tableLayoutPanelLists.Size = new System.Drawing.Size(346, 268);
+            tableLayoutPanelLists.TabIndex = 3;
             #endregion
 
             #region 左ペイン: 実行
             //260820Cl 追加 (作者指示): 他フォーム (CBED / EBSD / ImageSimulator / Trajectory / DynamicCompression) と同じ主要アクション色
             buttonSimulate.BackColor = System.Drawing.Color.SteelBlue;
             buttonSimulate.ForeColor = System.Drawing.Color.White;
+            buttonSimulate.Anchor = AnchorStyles.Bottom | AnchorStyles.Left; // 261221Cl 追加: 一覧が伸びても左下に付いていく
             buttonSimulate.Location = new System.Drawing.Point(6, 566);
             buttonSimulate.Name = "buttonSimulate";
             buttonSimulate.Size = new System.Drawing.Size(240, 30);
@@ -402,6 +429,7 @@ namespace ReciPro
             //260820Cl 追加 (作者指示): 他フォームと同じ停止ボタン色
             buttonStop.BackColor = System.Drawing.Color.IndianRed;
             buttonStop.ForeColor = System.Drawing.Color.White;
+            buttonStop.Anchor = AnchorStyles.Bottom | AnchorStyles.Left; // 261221Cl 追加
             buttonStop.Location = new System.Drawing.Point(252, 566);
             buttonStop.Name = "buttonStop";
             buttonStop.Size = new System.Drawing.Size(100, 30);
@@ -415,8 +443,9 @@ namespace ReciPro
             panelLeft.Controls.Add(groupBoxScan);
             panelLeft.Controls.Add(groupBoxThickness);
             panelLeft.Controls.Add(groupBoxCalculation);
-            panelLeft.Controls.Add(groupBoxChannels);
-            panelLeft.Controls.Add(groupBoxSites);
+            //panelLeft.Controls.Add(groupBoxChannels); // 261221Cl 変更前
+            //panelLeft.Controls.Add(groupBoxSites); // 261221Cl 変更前
+            panelLeft.Controls.Add(tableLayoutPanelLists); // 261221Cl 変更: 2 つの枠は表の中
             panelLeft.Controls.Add(buttonSimulate);
             panelLeft.Controls.Add(buttonStop);
             panelLeft.Dock = DockStyle.Left;
@@ -626,6 +655,7 @@ namespace ReciPro
             groupBoxCalculation.PerformLayout();
             groupBoxChannels.ResumeLayout(false);
             groupBoxSites.ResumeLayout(false);
+            tableLayoutPanelLists.ResumeLayout(false); // 261221Cl 追加
             tabControl.ResumeLayout(false);
             tabPageCurve.ResumeLayout(false);
             panelCurveFooter.ResumeLayout(false);
@@ -662,6 +692,7 @@ namespace ReciPro
         private GroupBox groupBoxSites;
         private CheckedListBox checkedListBoxSites;
         private Button buttonSimulate, buttonStop;
+        private TableLayoutPanel tableLayoutPanelLists; // 261221Cl 追加
         private TabControl tabControl;
         private TabPage tabPageCurve, tabPage2DMap, tabPageFit;
         private GraphControl graphControl;
