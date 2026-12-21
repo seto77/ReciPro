@@ -80,7 +80,6 @@ Se è la prima volta che usi ReciPro, segui questi passaggi:
 | Disabilita tutto il rendering OpenGL (richiede il riavvio) | Per GPU più datate / desktop remoto |
 | Disabilita il rendering del testo OpenGL (richiede il riavvio) | Soluzione alternativa per problemi di resa del testo su alcune GPU |
 | (sperimentale) Cattura componenti GUI... | Strumento per sviluppatori per salvare screenshot della GUI |
-| Funzione di diffrazione da polveri (in sviluppo) | Abilita la finestra di diffrazione policristallina (polveri) |
 
 ### Guida
 
@@ -293,7 +292,6 @@ La barra verticale di pulsanti a destra avvia le finestre di analisi e simulazio
 | Spot ID v1 | Indicizzazione di pattern SAED (precedentemente "TEM ID") | [10. Spot ID v1](10-spot-id.md) |
 | Spot ID v2 | Rilevamento e indicizzazione degli spot | [11. Spot ID v2](11-spot-id-v2.md) |
 | Simulatore EBSD | Simulazione di pattern EBSD | [12. Simulazione EBSD](12-ebsd-simulation.md) |
-| Diffrazione da polveri | Diffrazione policristallina (polveri) — abilitala tramite **Opzioni ▸ Funzione di diffrazione da polveri (in sviluppo)** | - |
 
 ---
 

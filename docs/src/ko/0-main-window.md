@@ -80,7 +80,6 @@ ReciPro를 처음 사용하는 경우 다음 단계를 참조하십시오:
 | 모든 OpenGL 렌더링 사용 안 함 (재시작 필요) | 구형 GPU / 원격 데스크톱용 |
 | OpenGL 텍스트 렌더링 사용 안 함 (재시작 필요) | 일부 GPU의 텍스트 렌더링 문제에 대한 임시 해결책 |
 | (실험적) GUI 구성 요소 캡처... | GUI 스크린샷 저장용 개발자 도구 |
-| 분말 회절 기능 (개발 중) | 다결정(분말) 회절 창 활성화 |
 
 ### Help
 
@@ -293,7 +292,6 @@ UI 언어를 전환합니다. English, 日本語, Deutsch, Français, Español, 
 | Spot ID v1 | SAED 패턴 지수화 (이전 명칭 "TEM ID") | [10. Spot ID v1](10-spot-id.md) |
 | Spot ID v2 | 스폿 검출 & 지수화 | [11. Spot ID v2](11-spot-id-v2.md) |
 | EBSD 시뮬레이터 | EBSD 패턴 시뮬레이션 | [12. EBSD 시뮬레이션](12-ebsd-simulation.md) |
-| 분말 회절 | 다결정(분말) 회절 — **옵션 ▸ 분말 회절 기능 (개발 중)**으로 활성화 | - |
 
 ---
 

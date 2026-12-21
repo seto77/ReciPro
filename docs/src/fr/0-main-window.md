@@ -80,7 +80,6 @@ Si vous débutez avec ReciPro, suivez les étapes ci-dessous :
 | Désactiver tout le rendu OpenGL (redémarrage requis) | Pour les GPU plus anciens / le bureau à distance |
 | Désactiver le rendu de texte OpenGL (redémarrage requis) | Solution de contournement pour les problèmes de rendu de texte sur certains GPU |
 | (expérimental) Capturer les composants de l'interface... | Outil de développeur pour enregistrer des captures d'écran de l'interface |
-| Fonction de diffraction sur poudre (en développement) | Activer la fenêtre de diffraction polycristalline (sur poudre) |
 
 ### Aide {#help}
 
@@ -293,7 +292,6 @@ La barre verticale de boutons à droite lance les fenêtres d'analyse et de simu
 | Spot ID v1 | Indexation de clichés SAED (anciennement « TEM ID ») | [10. Spot ID v1](10-spot-id.md) |
 | Spot ID v2 | Détection et indexation des taches | [11. Spot ID v2](11-spot-id-v2.md) |
 | Simulateur EBSD | Simulation de clichés EBSD | [12. Simulation EBSD](12-ebsd-simulation.md) |
-| Diffraction sur poudre | Diffraction polycristalline (sur poudre) — activer via **Options ▸ Fonction de diffraction sur poudre (en développement)** | - |
 
 ---
 

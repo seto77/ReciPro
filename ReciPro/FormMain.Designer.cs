@@ -1149,6 +1149,7 @@
             powderDiffractionFunctionToolStripMenuItem.Name = "powderDiffractionFunctionToolStripMenuItem";
             resources.ApplyResources(powderDiffractionFunctionToolStripMenuItem, "powderDiffractionFunctionToolStripMenuItem");
             powderDiffractionFunctionToolStripMenuItem.CheckedChanged += powderDiffractionFunctionsToolStripMenuItem_CheckedChanged;
+            powderDiffractionFunctionToolStripMenuItem.Visible = false; // 261221Cl 追加: 粉末回折は ReciPro から外し、PDIndexer の機能にする (作者 12-21)。今回はメニューを隠すだけ
             // 
             // helpToolStripMenuItem
             // 

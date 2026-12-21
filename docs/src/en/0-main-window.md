@@ -81,7 +81,6 @@ If you are new to ReciPro, refer to the following steps:
 | Disable all OpenGL rendering (requires restart) | For older GPUs / remote desktop |
 | Disable OpenGL text rendering (requires restart) | Workaround for text-rendering issues on some GPUs |
 | (experimental) Capture GUI components | Developer tool for saving GUI screenshots |
-| (experimental) Powder diffraction function | Enable the polycrystalline (powder) diffraction window |
 
 ### Help
 
@@ -302,7 +301,6 @@ The vertical button strip on the right launches the analysis and simulation wind
 | Spot ID v1 | SAED pattern indexing (formerly "TEM ID") | [10. Spot ID v1](10-spot-id.md) |
 | Spot ID v2 | Spot detection & indexing | [11. Spot ID v2](11-spot-id-v2.md) |
 | EBSD Simulator | EBSD pattern simulation | [12. EBSD simulation](12-ebsd-simulation.md) |
-| Powder Diffraction | Polycrystalline (powder) diffraction — enable via **Options ▸ (experimental) Powder diffraction function** | - |
 
 ---
 

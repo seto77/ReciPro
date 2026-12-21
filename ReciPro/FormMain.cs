@@ -1444,8 +1444,9 @@ public partial class FormMain : FormBase
     #region 他のFunctionを起動、連携
     private void powderDiffractionFunctionsToolStripMenuItem_CheckedChanged(object sender, EventArgs e)
     {
-        toolStripButtonDiffractionPoly.Visible = powderDiffractionFunctionToolStripMenuItem.Checked;
-        toolStripSeparator19.Visible = powderDiffractionFunctionToolStripMenuItem.Checked;
+        // toolStripButtonDiffractionPoly.Visible = powderDiffractionFunctionToolStripMenuItem.Checked; // 261221Cl 変更前
+        // toolStripSeparator19.Visible = powderDiffractionFunctionToolStripMenuItem.Checked; // 261221Cl 変更前
+        toolStripButtonDiffractionPoly.Visible = toolStripSeparator19.Visible = false; // 261221Cl 変更: 粉末回折は ReciPro から外す (作者 12-21)。以前の版でチェックした設定が残っていても出さない
     }
 
     // 260323Cl 追加

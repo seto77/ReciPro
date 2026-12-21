@@ -80,7 +80,6 @@ Si utiliza ReciPro por primera vez, siga estos pasos:
 | Desactivar todo el renderizado OpenGL (requiere reinicio) | Para GPU antiguas / escritorio remoto |
 | Desactivar renderizado de texto OpenGL (requiere reinicio) | Solución alternativa para problemas de representación de texto en algunas GPU |
 | (experimental) Capturar componentes de la GUI... | Herramienta de desarrollador para guardar capturas de pantalla de la GUI |
-| Función de difracción de polvo (en desarrollo) | Habilitar la ventana de difracción policristalina (de polvo) |
 
 ### Ayuda
 
@@ -293,7 +292,6 @@ La tira vertical de botones de la derecha inicia las ventanas de análisis y sim
 | Spot ID v1 | Indexación de patrones SAED (antes "TEM ID") | [10. Spot ID v1](10-spot-id.md) |
 | Spot ID v2 | Detección e indexación de reflexiones | [11. Spot ID v2](11-spot-id-v2.md) |
 | Simulador EBSD | Simulación de patrones EBSD | [12. Simulación EBSD](12-ebsd-simulation.md) |
-| Difracción de polvo | Difracción policristalina (de polvo) — habilítela mediante **Opciones ▸ Función de difracción de polvo (en desarrollo)** | - |
 
 ---
 
