@@ -40,8 +40,8 @@ Im Webbrowser oder auf dem Smartphone können KI-Assistenten ReciPro auf diesem 
 ## Registrierung in ReciPro {#register}
 
 1. Öffnen Sie in ReciPro **Optionen → KI-Anbindung (MCP)…**.
-2. Klicken Sie in der Zeile des gewünschten KI-Assistenten auf **Registrieren**. ReciPro zeigt die betroffene Konfigurationsdatei und die vorgesehenen Änderungen an.
-3. Beenden Sie den KI-Assistenten und klicken Sie auf **Anwenden**. ReciPro legt von jeder vorhandenen Konfigurationsdatei eine Sicherungskopie im selben Ordner an. Wiederholen Sie **Registrieren** und **Anwenden** für jede weitere gewünschte Zeile.
+2. Beenden Sie den KI-Assistenten, den Sie verwenden möchten.
+3. Klicken Sie in der Zeile dieses KI-Assistenten auf **Registrieren**. ReciPro aktualisiert die Konfigurationsdatei sofort. Im Feld **Änderungen** sehen Sie, welche Dateien und Zeilen geändert wurden. ReciPro legt von jeder vorhandenen Konfigurationsdatei eine Sicherungskopie im selben Ordner an.
 4. Starten Sie den KI-Assistenten neu.
 
 ![Fenster „KI-Anbindung (MCP)“](../../assets/mcp/setup-de.png){ width="530" }
@@ -56,8 +56,8 @@ Für den Standardkristall Quarz beträgt der Netzebenenabstand etwa 3,34 Å. Die
 
 ??? info "Registrierung aktualisieren oder entfernen und Statusanzeigen verstehen"
 
-    - **Nach einem Update von ReciPro** ist keine erneute Registrierung nötig, solange `ReciPro.exe` am selben Ort liegt. Haben Sie den Ordner der portablen Version (ZIP) verschoben oder eine neue Version in einen anderen Ordner entpackt, öffnen Sie dieses Fenster in der gewünschten Version von ReciPro und klicken Sie auf **Aktualisieren**. Beenden Sie den KI-Assistenten, klicken Sie auf **Anwenden** und starten Sie den Assistenten neu.
-    - **Zum Aufheben der Registrierung** klicken Sie auf **Entfernen**, beenden den KI-Assistenten und klicken auf **Anwenden**. Ergebnisse, importierte Kristalle und Makrofreigaben bleiben erhalten.
+    - **Nach einem Update von ReciPro** ist keine erneute Registrierung nötig, solange `ReciPro.exe` am selben Ort liegt. Haben Sie den Ordner der portablen Version (ZIP) verschoben oder eine neue Version in einen anderen Ordner entpackt, öffnen Sie dieses Fenster in der gewünschten Version von ReciPro. Beenden Sie den KI-Assistenten und klicken Sie auf **Aktualisieren**. Starten Sie den Assistenten anschließend neu.
+    - **Zum Aufheben der Registrierung** beenden Sie den KI-Assistenten und klicken Sie auf **Entfernen**. Ergebnisse, importierte Kristalle und Makrofreigaben bleiben erhalten.
     - **Keine Einstellungen** – Starten Sie den KI-Assistenten einmal und öffnen Sie dieses Fenster erneut.
     - **Teilweise registriert** – ReciPro ist nur bei einer der beiden Anwendungen Claude Desktop und Claude Code registriert. Im Feld **Änderungen** sehen Sie den Status für beide Anwendungen.
     - **Name bereits vergeben** – In der Konfiguration des KI-Assistenten gibt es bereits einen anderen Eintrag namens `recipro`. Prüfen Sie diesen Eintrag. ReciPro lässt ihn unverändert.
@@ -209,7 +209,7 @@ Stereonetze, Kikuchi-Karten und Diagramme der Elektronenbahnen speichert ReciPro
 | Problem | Abhilfe |
 |------|----------|
 | Der KI-Assistent verwendet ReciPro nicht | Ergänzen Sie Ihre Anfrage um „Verwende ReciPro“. Hilft das nicht, prüfen Sie im Fenster [KI-Anbindung (MCP)](#register), ob der Status **Registriert** lautet. Beenden Sie dann den KI-Assistenten und starten Sie ihn neu. |
-| ReciPro ist registriert, führt aber keine Berechnungen aus | Prüfen Sie, ob `ReciPro.exe` verschoben wurde. Klicken Sie in diesem Fall auf **Aktualisieren** und dann auf **Anwenden**. |
+| ReciPro ist registriert, führt aber keine Berechnungen aus | Prüfen Sie, ob `ReciPro.exe` verschoben wurde. Beenden Sie in diesem Fall den KI-Assistenten und klicken Sie auf **Aktualisieren**. |
 | Es öffnet sich kein ReciPro-Fenster | Die Berechnungen laufen im Hintergrund. Bei SAED, CBED, STEM und HRTEM können Sie mit „Öffne das Ergebnis in ReciPro“ die Simulationseinstellungen übernehmen. Die gespeicherten Abbildungen finden Sie im [Ergebnisordner](#files). |
 | Abbildungen meines Kristalls fehlen im Chat | Standardmäßig erhält der KI-Assistent bei eigenen Kristallen keine Abbildungen. Siehe [Eigene Kristalle verwenden](#own-crystals). |
 | HAADF-STEM-Bilder lassen sich nicht berechnen | Prüfen Sie, ob mindestens eine besetzte Atomlage einen positiven effektiven Auslenkungsparameter hat. Falls nicht, suchen Sie einen geeigneten Datensatz oder ergänzen Sie belegte Werte für Ihre Probe und Temperatur und importieren Sie die CIF-Datei erneut. |

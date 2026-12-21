@@ -41,8 +41,8 @@ Les assistants IA dans un navigateur web ou sur un smartphone ne peuvent pas uti
 ## Enregistrement depuis ReciPro {#register}
 
 1. Dans ReciPro, ouvrez **Options → Intégration de l’IA (MCP)…**.
-2. Cliquez sur **Enregistrer** en face de l’assistant IA de votre choix. ReciPro affiche le fichier de configuration concerné et les modifications prévues.
-3. Quittez l’assistant IA, puis cliquez sur **Appliquer**. ReciPro crée une copie de sauvegarde de chaque fichier de configuration existant dans son dossier d’origine. Pour utiliser plusieurs assistants, répétez les opérations **Enregistrer** et **Appliquer** sur chaque ligne concernée.
+2. Quittez l’assistant IA que vous souhaitez utiliser.
+3. Cliquez sur **Enregistrer** en face du nom de cet assistant. ReciPro met immédiatement à jour le fichier de configuration. Le champ **Modifications** indique quels fichiers et quelles lignes ont été modifiés. ReciPro crée une copie de sauvegarde de chaque fichier de configuration existant dans son dossier d’origine.
 4. Relancez l’assistant IA.
 
 ![Fenêtre Intégration de l’IA](../../assets/mcp/setup-fr.png){ width="530" }
@@ -57,8 +57,8 @@ Pour le quartz de référence, vous devriez obtenir une distance d’environ 3,3
 
 ??? info "Mise à jour, suppression et états affichés dans la fenêtre"
 
-    - **Après une mise à jour de ReciPro**, vous n’avez rien à faire si `ReciPro.exe` se trouve toujours au même endroit. Si vous avez déplacé le dossier de la version portable (ZIP) ou extrait une nouvelle version dans un autre dossier, ouvrez cette fenêtre depuis la version de ReciPro à utiliser et cliquez sur **Mettre à jour**. Quittez l’assistant, cliquez sur **Appliquer**, puis relancez l’assistant.
-    - **Pour supprimer l’enregistrement**, cliquez sur **Supprimer**, quittez l’assistant IA, puis cliquez sur **Appliquer**. Vos résultats, les cristaux importés et les autorisations accordées aux macros sont conservés.
+    - **Après une mise à jour de ReciPro**, vous n’avez rien à faire si `ReciPro.exe` se trouve toujours au même endroit. Si vous avez déplacé le dossier de la version portable (ZIP) ou extrait une nouvelle version dans un autre dossier, ouvrez cette fenêtre depuis la version de ReciPro à utiliser. Quittez l’assistant IA, puis cliquez sur **Mettre à jour**. Relancez ensuite l’assistant.
+    - **Pour supprimer l’enregistrement**, quittez l’assistant IA, puis cliquez sur **Supprimer**. Vos résultats, les cristaux importés et les autorisations accordées aux macros sont conservés.
     - **Paramètres introuvables**. Lancez une première fois l’assistant IA, puis rouvrez cette fenêtre.
     - **Partiellement enregistré**. Une seule des deux applications (Claude Desktop et Claude Code) est configurée pour utiliser ReciPro. Le champ **Modifications** indique l’état de chacune.
     - **Nom déjà utilisé**. Les paramètres de l’assistant IA contiennent déjà une autre entrée nommée `recipro`. Vérifiez cette entrée. ReciPro la laisse intacte.
@@ -210,7 +210,7 @@ ReciPro n’enregistre pas les stéréonets, les cartes de Kikuchi ni les tracé
 | Problème | Points à vérifier |
 |------|----------|
 | L’assistant IA n’utilise pas ReciPro | Écrivez « Utilise ReciPro » dans votre demande. Si cela ne suffit pas, vérifiez que la [fenêtre d’intégration de l’IA](#register) indique **Enregistré**, puis quittez et relancez l’assistant. |
-| ReciPro est enregistré mais aucun calcul ne fonctionne | Vérifiez si `ReciPro.exe` a été déplacé. Si c’est le cas, cliquez sur **Mettre à jour**, puis sur **Appliquer**. |
+| ReciPro est enregistré mais aucun calcul ne fonctionne | Vérifiez si `ReciPro.exe` a été déplacé. Si c’est le cas, quittez l’assistant IA, puis cliquez sur **Mettre à jour**. |
 | Aucune fenêtre de ReciPro ne s’ouvre | Les calculs se déroulent normalement en arrière-plan. En SAED, CBED, STEM et HRTEM, demandez « Ouvre le résultat dans ReciPro » pour réutiliser les réglages. Pour voir les figures enregistrées, ouvrez le [dossier de résultats](#files). |
 | Les figures de mon propre cristal n’apparaissent pas dans la conversation | Par défaut, ReciPro ne transmet pas ces figures à l’assistant IA. Voir [Utiliser vos propres cristaux](#own-crystals). |
 | Le calcul des images HAADF-STEM est impossible | Vérifiez qu’au moins un site occupé possède un paramètre de déplacement effectif positif. Sinon, recherchez une fiche appropriée ou ajoutez des valeurs documentées adaptées à votre échantillon et à sa température, puis réimportez le fichier CIF. |

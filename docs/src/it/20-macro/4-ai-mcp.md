@@ -41,8 +41,8 @@ Gli assistenti IA in un browser o su smartphone non possono usare ReciPro in que
 ## Registrazione da ReciPro {#register}
 
 1. In ReciPro apri **Opzioni → Integrazione IA (MCP)…**.
-2. Premi **Registra** accanto all’assistente IA che vuoi usare. La finestra mostra il file di configurazione interessato e le modifiche previste.
-3. Chiudi l’assistente IA e premi **Applica**. ReciPro salva una copia di sicurezza dei file di configurazione esistenti nella stessa cartella. Per registrare più assistenti, ripeti **Registra** e **Applica** per ogni riga.
+2. Chiudi l’assistente IA che vuoi usare.
+3. Premi **Registra** accanto al nome dell’assistente. ReciPro aggiorna subito il file di configurazione. Nel riquadro **Modifiche** puoi vedere quali file e quali righe sono stati modificati. ReciPro salva una copia di sicurezza dei file di configurazione esistenti nella stessa cartella.
 4. Riavvia l’assistente IA.
 
 ![Finestra Integrazione IA](../../assets/mcp/setup-it.png){ width="530" }
@@ -57,8 +57,8 @@ Per il quarzo standard la distanza attesa è di circa 3,34 Å e il numero AMCSD 
 
 ??? info "Aggiornamento, rimozione e messaggi della finestra"
 
-    - **Dopo un aggiornamento di ReciPro**, se `ReciPro.exe` è rimasto nella stessa posizione, la registrazione resta valida. Se hai spostato la cartella della versione portatile (ZIP) o estratto una nuova versione in un’altra cartella, apri questa finestra dalla copia di ReciPro che vuoi usare e premi **Aggiorna**. Chiudi l’assistente IA, premi **Applica** e riavvia l’assistente.
-    - **Per rimuovere la registrazione**, premi **Rimuovi**, chiudi l’assistente IA e premi **Applica**. I risultati, i cristalli importati e le autorizzazioni delle macro vengono conservati.
+    - **Dopo un aggiornamento di ReciPro**, se `ReciPro.exe` è rimasto nella stessa posizione, la registrazione resta valida. Se hai spostato la cartella della versione portatile (ZIP) o estratto una nuova versione in un’altra cartella, apri questa finestra dalla copia di ReciPro che vuoi usare. Chiudi l’assistente IA, premi **Aggiorna** e riavvia l’assistente.
+    - **Per rimuovere la registrazione**, chiudi l’assistente IA e premi **Rimuovi**. I risultati, i cristalli importati e le autorizzazioni delle macro vengono conservati.
     - **Impostazioni non trovate** indica che occorre avviare almeno una volta l’assistente IA e poi riaprire questa finestra.
     - **Registrato in parte** indica che ReciPro è registrato solo in una delle due applicazioni Claude Desktop e Claude Code. Il riquadro **Modifiche** mostra lo stato di ciascuna.
     - **Nome già in uso** indica che nelle impostazioni dell’assistente IA esiste un’altra registrazione di nome `recipro`. Controlla la voce esistente. ReciPro la lascia invariata.
@@ -210,7 +210,7 @@ ReciPro non salva su file gli stereogrammi, le mappe di Kikuchi o i grafici dell
 | Problema | Verifiche |
 |------|----------|
 | L’assistente IA non usa ReciPro | Scrivi «Usa ReciPro» nella richiesta. Se non basta, verifica che nella [finestra di integrazione IA](#register) compaia **Registrato**, poi chiudi e riavvia l’assistente. |
-| ReciPro è registrato ma non esegue i calcoli | Verifica se `ReciPro.exe` è stato spostato. In tal caso premi **Aggiorna** e poi **Applica**. |
+| ReciPro è registrato ma non esegue i calcoli | Verifica se `ReciPro.exe` è stato spostato. In tal caso chiudi l’assistente IA e premi **Aggiorna**. |
 | Non compare nessuna finestra di ReciPro | È normale, i calcoli si svolgono in background. Per SAED, CBED, STEM e HRTEM puoi chiedere «Apri il risultato in ReciPro» per riutilizzare le impostazioni. Per vedere le figure salvate apri la [cartella dei risultati](#files). |
 | Le figure del mio cristallo non compaiono nella chat | Per impostazione predefinita ReciPro non le invia all’assistente IA. Vedi [Usare i propri cristalli](#own-crystals). |
 | Non riesco a calcolare immagini HAADF-STEM | Verifica che almeno un sito occupato abbia un parametro di spostamento efficace positivo. In caso contrario cerca una scheda adatta oppure aggiungi valori documentati, adeguati al campione e alla temperatura, e importa di nuovo il file CIF. |

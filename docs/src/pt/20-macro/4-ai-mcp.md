@@ -40,8 +40,8 @@ Assistentes de IA no navegador ou no celular não podem usar o ReciPro dessa for
 ## Registro pelo ReciPro {#register}
 
 1. No ReciPro, abra **Opções → Integração com IA (MCP)…**.
-2. Clique em **Registrar** ao lado do assistente que pretende usar. A janela mostra qual arquivo de configuração será alterado e o que vai mudar.
-3. Feche o assistente de IA e clique em **Aplicar**. O ReciPro faz uma cópia de segurança de cada arquivo de configuração existente na mesma pasta do original. Para registrar o ReciPro em mais de uma linha, repita **Registrar** e **Aplicar** em cada uma delas.
+2. Feche o assistente de IA que pretende usar.
+3. Clique em **Registrar** ao lado do nome desse assistente. O ReciPro atualiza o arquivo de configuração imediatamente. A caixa **Alterações** mostra quais arquivos e linhas foram alterados. O ReciPro faz uma cópia de segurança de cada arquivo de configuração existente na mesma pasta do original.
 4. Abra o assistente de IA novamente.
 
 ![Janela de integração com IA](../../assets/mcp/setup-pt.png){ width="530" }
@@ -56,8 +56,8 @@ Para o quartzo padrão, a distância interplanar esperada é de cerca de 3,34 Å
 
 ??? info "Como atualizar ou remover o registro e interpretar as mensagens da janela"
 
-    - **Após atualizar o ReciPro**, se o `ReciPro.exe` continuar no mesmo local, o registro continua válido. Se você moveu a pasta da versão portátil (ZIP) ou extraiu uma nova versão em outra pasta, abra esta janela na versão do ReciPro que pretende usar e clique em **Atualizar**. Feche o assistente, clique em **Aplicar** e abra o assistente novamente.
-    - **Para remover o registro**, clique em **Remover**, feche o assistente e clique em **Aplicar**. Seus resultados, os cristais importados e as permissões das macros são mantidos.
+    - **Após atualizar o ReciPro**, se o `ReciPro.exe` continuar no mesmo local, o registro continua válido. Se você moveu a pasta da versão portátil (ZIP) ou extraiu uma nova versão em outra pasta, abra esta janela na versão do ReciPro que pretende usar. Feche o assistente de IA, clique em **Atualizar** e abra o assistente novamente.
+    - **Para remover o registro**, feche o assistente de IA e clique em **Remover**. Seus resultados, os cristais importados e as permissões das macros são mantidos.
     - Se aparecer **Configuração não encontrada**, inicie o assistente uma vez e reabra esta janela.
     - **Parcialmente registrado** indica que o ReciPro está registrado apenas no Claude Desktop ou apenas no Claude Code. A caixa **Alterações** mostra o estado de cada um.
     - **Nome em uso** indica que já existe outro registro com o nome `recipro` nas configurações do assistente. Confira a entrada existente. O ReciPro a mantém como está.
@@ -209,7 +209,7 @@ O ReciPro não salva em arquivo as projeções estereográficas, os mapas de Kik
 | Sintoma | O que verificar |
 |------|----------|
 | O assistente não usa o ReciPro | Inclua “Use o ReciPro” no pedido. Se não funcionar, verifique na [janela de integração com IA](#register) se o estado é **Registrado**. Feche o assistente e abra-o novamente. |
-| O ReciPro está registrado, mas nenhum cálculo funciona | Confira se o `ReciPro.exe` mudou de local. Nesse caso, clique em **Atualizar** e depois em **Aplicar**. |
+| O ReciPro está registrado, mas nenhum cálculo funciona | Confira se o `ReciPro.exe` mudou de local. Nesse caso, feche o assistente de IA e clique em **Atualizar**. |
 | Nenhuma janela do ReciPro aparece | É normal que os cálculos sejam executados em segundo plano. Para SAED, CBED, STEM e HRTEM, peça “Abra no ReciPro” para reutilizar as configurações da simulação. Para ver as figuras salvas, abra a [pasta de resultados](#files). |
 | As figuras do meu cristal não aparecem no chat | Por padrão, o assistente não recebe essas figuras. Veja [Como usar seus próprios cristais](#own-crystals). |
 | Não consigo calcular imagens HAADF-STEM | Verifique se algum sítio ocupado tem parâmetro de deslocamento efetivo positivo. Se nenhum tiver, procure um registro adequado ou acrescente valores documentados apropriados à amostra e à temperatura e importe o CIF novamente. |

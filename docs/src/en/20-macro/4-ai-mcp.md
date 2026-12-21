@@ -41,8 +41,8 @@ AI assistants in a web browser or on a smartphone cannot use ReciPro in this way
 ## Registering from ReciPro {#register}
 
 1. In ReciPro, open **Options → AI integration (MCP)…**.
-2. Press **Register** for the AI assistant that you want to use. The settings file to be changed and the changes are shown.
-3. Quit the AI assistant, then press **Apply**. ReciPro backs up existing settings files in the same folder. To register more than one row, repeat **Register** and **Apply** for each row.
+2. Quit the AI assistant that you want to use.
+3. Press **Register** for that AI assistant. The settings file is changed at once, and the changed files and lines are shown under **Changes**. ReciPro backs up existing settings files in the same folder.
 4. Start the AI assistant again.
 
 ![The AI integration window](../../assets/mcp/setup-en.png){ width="530" }
@@ -57,8 +57,8 @@ For the standard quartz crystal, the expected d-spacing is about 3.34 Å and the
 
 ??? info "Updating, removing, and what the window shows"
 
-    - **After updating ReciPro**: if `ReciPro.exe` is still in the same place, there is no need to register again. If you moved the folder of the portable version (ZIP) or extracted a new version into another folder, open this window from the ReciPro that you want to use and press **Update**. Quit the AI assistant, press **Apply**, and restart the assistant.
-    - **To remove the registration**: press **Remove**, quit the AI assistant, then press **Apply**. Your results, imported crystals and macro permissions are kept.
+    - **After updating ReciPro**: if `ReciPro.exe` is still in the same place, there is no need to register again. If you moved the folder of the portable version (ZIP) or extracted a new version into another folder, open this window from the ReciPro that you want to use, quit the AI assistant, and press **Update**. Then restart the assistant.
+    - **To remove the registration**: quit the AI assistant, then press **Remove**. Your results, imported crystals and macro permissions are kept.
     - **Settings not found**: start the AI assistant once, then open this window again.
     - **Partly registered**: ReciPro is registered with only one of Claude Desktop and Claude Code. The **Changes** box shows the state of each.
     - **Name already in use**: the settings of the AI assistant contain a different registration named `recipro`. Check the existing entry. ReciPro leaves it unchanged.
@@ -210,7 +210,7 @@ ReciPro does not save stereonets, Kikuchi maps or electron trajectory plots to f
 | Symptom | What to check |
 |------|----------|
 | The AI assistant does not use ReciPro | Write “Use ReciPro” in your request. If that does not help, check in the [AI integration window](#register) that the state is **Registered**, then quit the AI assistant and start it again. |
-| ReciPro is registered but nothing can be calculated | Check whether `ReciPro.exe` has been moved. If so, press **Update**, then **Apply**. |
+| ReciPro is registered but nothing can be calculated | Check whether `ReciPro.exe` has been moved. If so, quit the AI assistant and press **Update**. |
 | No ReciPro window appears | This is normal: calculations run in the background. For SAED, CBED, STEM and HRTEM, ask “Open it in ReciPro” to reuse the simulation settings. To see the saved figures, open the [results folder](#files). |
 | Figures of my own crystal do not appear in the chat | With the default setting, figures are not returned to the AI assistant. See [Using your own crystals](#own-crystals). |
 | HAADF-STEM images cannot be calculated | Check whether any occupied site has a positive effective displacement parameter. If none does, look for a suitable record or add documented values appropriate to your specimen and temperature, then import the CIF file again. |
