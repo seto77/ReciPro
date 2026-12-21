@@ -2242,6 +2242,7 @@ public partial class FormSpotIDV2 : FormBase
         refineStructureVersion = refineCrystal.StructureVersion; // 261130Cl 追加 (コード 8)
         refineAbsorption = BetheMethod.AnisotropicAbsorption; // 261202Cl 追加 (B1 の続き): RunCBED が受理のときに読む値と同じ
         clearStatusLabel();
+        toolStripProgressBar.Value = toolStripProgressBar.Minimum; // 261221Ch 追加: 方向の採点を 1 段で表示
         sw.Restart(); // 261105Cl 追加: 進捗表示の経過時間をこの計算の開始から数える (旧はスポット検出・同定のときの時刻からの経過を表示していた)
 
         splitContainer1.Enabled = false;
@@ -2289,8 +2290,15 @@ public partial class FormSpotIDV2 : FormBase
         refineGrain = selectedGrain;
         try
         {
+            // 261221Ch 変更前
+            // refineRun = refineCrystal.Bethe.RunCBED(numericBoxDiffractedWaves.ValueInteger, accVoltage, g.Rotation, thicknessArray, rotArray, false, BetheMethod.Solver.Auto,
+                // beamSelection: BetheMethod.CbedBeamSelectionMethod.Legacy, releasePreviousResult: true);
+            // 261221Ch 変更: 観測も計算開始時に固定する。最大値はこの粒に採用しなかった点も含む。
+            var spots = dataSet.DataTableSpot.Spots;
+            var maxA = spots.Count > 0 ? spots.Max(s => s.A) : 1.0;
+            var observed = g.Indices.Select(i => (i.H, i.K, i.L, (double)(spots[i.No].A / maxA))).ToArray();
             refineRun = refineCrystal.Bethe.RunCBED(numericBoxDiffractedWaves.ValueInteger, accVoltage, g.Rotation, thicknessArray, rotArray, false, BetheMethod.Solver.Auto,
-                beamSelection: BetheMethod.CbedBeamSelectionMethod.Legacy, releasePreviousResult: true);
+                beamSelection: BetheMethod.CbedBeamSelectionMethod.Legacy, releasePreviousResult: true, spots: observed);
         }
         // catch (Exception ex) when (ex is ArgumentException or InvalidOperationException) // 261118Cl 変更前 (1 時間より前の版)
         catch (Exception ex) // 261118Cl 変更 (レビュー): どの例外でも UI を戻す
@@ -2322,63 +2330,68 @@ public partial class FormSpotIDV2 : FormBase
             return;
         }
 
+        // 261221Ch 変更前
         //検出しているスポットの強度を取得
-        var spots = dataSet.DataTableSpot.Spots;
+        // var spots = dataSet.DataTableSpot.Spots;
 
         //現在選択しているグレインと対応させる
         // var grain = (Grain)((DataRowView)bindingSourceGrains.Current).Row["Grain"]; // 261118Cl 変更前: 完了の時点で選ばれている粒を読んでいた
         var grain = refineGrain ?? (Grain)((DataRowView)bindingSourceGrains.Current).Row["Grain"]; // 261118Cl 変更 (単位 5): 開始時の粒
-        var result = (BetheMethod.CbedSimulationResult)e.Result; // 261118Cl 追加 (単位 5): この run の結果 (失敗・取消は上で戻っている)
+        // 261221Ch 変更前
+        // var result = (BetheMethod.CbedSimulationResult)e.Result; // 261118Cl 追加 (単位 5): この run の結果 (失敗・取消は上で戻っている)
 
         //Bethe.Disk中のインデックスと、g.Indicesの対応付け
         //260718Cl 変更: index ごとの disk 全走査 + spots.Max の反復を、(H,K,L)→index 辞書 (重複キーは旧挙動どおり不採用) と maxA の一次計算に
         //var disks = FormMain.Crystal.Bethe.Disks; // 261105Cl 変更前
         // var disks = bethe.Disks; // 261105Cl // 261118Cl 変更前
-        var disks = result.Disks; // 261118Cl 変更 (単位 5)
-        var maxA = spots.Count > 0 ? spots.Max(s => s.A) : 1.0;//260718Cl (codex 指摘): 旧は foreach 内で呼ぶため空 spots で Max が走らなかった。ループ前 hoist に伴い空ガード
-        var diskIndex = new Dictionary<(int H, int K, int L), int>();
-        for (int i = 0; i < disks[0].Length; i++)
-            if (!diskIndex.TryAdd((disks[0][i].H, disks[0][i].K, disks[0][i].L), i))
-                diskIndex[(disks[0][i].H, disks[0][i].K, disks[0][i].L)] = -1;//重複 HKL は対応付け対象外
-        var corrTable = new List<(int index, double intensity)>();
-        foreach (var (No, H, K, L) in grain.Indices)
-            if (diskIndex.TryGetValue((H, K, L), out var di) && di >= 0)
-                corrTable.Add((di, spots[No].A / maxA));
+        // var disks = result.Disks; // 261118Cl 変更 (単位 5)
+        // var maxA = spots.Count > 0 ? spots.Max(s => s.A) : 1.0;//260718Cl (codex 指摘): 旧は foreach 内で呼ぶため空 spots で Max が走らなかった。ループ前 hoist に伴い空ガード
+        // var diskIndex = new Dictionary<(int H, int K, int L), int>();
+        // for (int i = 0; i < disks[0].Length; i++)
+            // if (!diskIndex.TryAdd((disks[0][i].H, disks[0][i].K, disks[0][i].L), i))
+                // diskIndex[(disks[0][i].H, disks[0][i].K, disks[0][i].L)] = -1;//重複 HKL は対応付け対象外
+        // var corrTable = new List<(int index, double intensity)>();
+        // foreach (var (No, H, K, L) in grain.Indices)
+            // if (diskIndex.TryGetValue((H, K, L), out var di) && di >= 0)
+                // corrTable.Add((di, spots[No].A / maxA));
 
-        var bestResidual = double.PositiveInfinity;
-        var bestThickness = 0.0;
-        var bestDirection = new Vector3DBase();
+        // var bestResidual = double.PositiveInfinity;
+        // var bestThickness = 0.0;
+        // var bestDirection = new Vector3DBase();
 
         // R = (oI_1 - a * cI_1)^2 + (oI_2 - a * cI_2)^2 + .... + (oI_n - a * cI_n)^2 の最小化問題
         //この時 a = (oI_1 * cI_1 + oI_2 * cI_2 + ... oI_n * cI_n) / (cI_1^2 + cI_2^2 + ... cI_n^2)
         //for (int t = 0; t < FormMain.Crystal.Bethe.Thicknesses.Length; t++) // 261105Cl 変更前
-        for (int t = 0; t < result.Thicknesses.Length; t++) // 261105Cl // 261118Cl 変更 (単位 5): bethe.Thicknesses → result.Thicknesses (以下 3 か所も同じ)
-        {
+        // for (int t = 0; t < result.Thicknesses.Length; t++) // 261105Cl // 261118Cl 変更 (単位 5): bethe.Thicknesses → result.Thicknesses (以下 3 か所も同じ)
+        // {
             //for (int r = 0; r < FormMain.Crystal.Bethe.BeamDirections.Length; r++) // 261105Cl 変更前
-            for (int r = 0; r < result.BeamDirections.Length; r++) // 261105Cl
-            {
+            // for (int r = 0; r < result.BeamDirections.Length; r++) // 261105Cl
+            // {
                 //var numer = corrTable.Sum(c => c.intensity * disks[t][c.index].Amplitudes[r].MagnitudeSquared()); // 261105Cl 変更前
                 //var denom = corrTable.Sum(c => Math.Pow(disks[t][c.index].Amplitudes[r].MagnitudeSquared(), 2)); // 261105Cl 変更前
                 // 261105Cl 変更: Amplitudes (CBED の表示用に、検出器上で重なった他のディスクの強度を足し込んだもの) ではなく、入射方向 r ごとの振幅 RawAmplitudes を使う。
                 //  SAED は平行照射なので r ごとに独立した 1 枚の回折図形であり、重なりを足すと別の入射方向の強度が混ざる (ディスクが重ならなければ両者は一致する)
-                var numer = corrTable.Sum(c => c.intensity * disks[t][c.index].RawAmplitudes[r].MagnitudeSquared()); // 261105Cl
-                var denom = corrTable.Sum(c => Math.Pow(disks[t][c.index].RawAmplitudes[r].MagnitudeSquared(), 2)); // 261105Cl
-                if (denom != 0)
-                {
-                    var a = numer / denom;
+                // var numer = corrTable.Sum(c => c.intensity * disks[t][c.index].RawAmplitudes[r].MagnitudeSquared()); // 261105Cl
+                // var denom = corrTable.Sum(c => Math.Pow(disks[t][c.index].RawAmplitudes[r].MagnitudeSquared(), 2)); // 261105Cl
+                // if (denom != 0)
+                // {
+                    // var a = numer / denom;
                     //var residual = corrTable.Sum(c => Math.Pow(c.intensity - a * disks[t][c.index].Amplitudes[r].MagnitudeSquared(), 2)); // 261105Cl 変更前
-                    var residual = corrTable.Sum(c => Math.Pow(c.intensity - a * disks[t][c.index].RawAmplitudes[r].MagnitudeSquared(), 2)); // 261105Cl
-                    if (bestResidual > residual)
-                    {
-                        bestResidual = residual;
+                    // var residual = corrTable.Sum(c => Math.Pow(c.intensity - a * disks[t][c.index].RawAmplitudes[r].MagnitudeSquared(), 2)); // 261105Cl
+                    // if (bestResidual > residual)
+                    // {
+                        // bestResidual = residual;
                         //bestThickness = FormMain.Crystal.Bethe.Thicknesses[t]; // 261105Cl 変更前
                         //bestDirection = FormMain.Crystal.Bethe.BeamDirections[r]; // 261105Cl 変更前
-                        bestThickness = result.Thicknesses[t]; // 261105Cl
-                        bestDirection = result.BeamDirections[r]; // 261105Cl
-                    }
-                }
-            }
-        }
+                        // bestThickness = result.Thicknesses[t]; // 261105Cl
+                        // bestDirection = result.BeamDirections[r]; // 261105Cl
+                    // }
+                // }
+            // }
+        // }
+        // 261221Ch 変更: 全ディスクを保持せず、方向ごとに求めた最良値だけを受け取る。
+        var result = (BetheMethod.CbedSpotFit)e.Result;
+        var (bestResidual, bestThickness, bestDirection) = (result.Residual, result.Thickness, result.Direction);
 
         splitContainer1.Enabled = true;
         //2022/08/04 書き直す必要あり
@@ -2435,6 +2448,7 @@ public partial class FormSpotIDV2 : FormBase
 
         // FormMain.FormDiffractionSimulator.Thickness = bestThickness; // 261118Cl 変更前: 主窓の結晶が替わっていても厚さを書いていた
         if (applied) FormMain.FormDiffractionSimulator.Thickness = bestThickness; // 261118Cl 変更 (codex2 第 6 回): 方位と同じ所属の判定
+        toolStripProgressBar.Value = toolStripProgressBar.Maximum; // 261221Ch 追加: 途中の通知は数方向おき
 
         // 261105Cl 追加: 結果をステータスバーへ。最良の方向が探索範囲の外周 (傾きが Search angle range 以上。外周の点はすべてこれに入る) にあるときは、
         //  真の最適が範囲の外にあり得ることを知らせる。粒の方位は更新済みなので、もう一度押せば新しい方位のまわりを探す
@@ -2453,18 +2467,21 @@ public partial class FormSpotIDV2 : FormBase
         if (skipProgressChangedEvent) return;
         skipProgressChangedEvent = true;
         var current = e.ProgressPercentage;
-        var solver = (string)e.UserState; var sec = sw.ElapsedMilliseconds / 1000.0;
+        // 261221Ch 変更前
+        // var solver = (string)e.UserState; var sec = sw.ElapsedMilliseconds / 1000.0;
+        var sec = sw.ElapsedMilliseconds / 1000.0; // 261221Ch 変更: 精密化はディスクを組み立てない。
         //var divisionNumber = FormMain.Crystal.Bethe.RotationArrayValidLength; // 261105Cl 変更前
         // var divisionNumber = refineCrystal.Bethe.RotationArrayValidLength; // 261105Cl (監査 I11: 計算している結晶の Bethe) // 261118Cl 変更前
         var divisionNumber = refineRun?.ValidDirectionCount ?? refineCrystal.Bethe.RotationArrayValidLength; // 261118Cl 変更 (単位 5): この run の分母
         // if (solver != null && solver.StartsWith("Compiling disks", StringComparison.Ordinal)) divisionNumber = 1000; // 261118Cl 追加 (1 時間より前の版)
         // 261118Cl 変更 (レビュー): 円盤の組み立ては千分率で届く。経過時間は精密化の開始からなので、この段は進み具合だけを出す (time/pixel・残り時間は誤るので出さない)
-        if (solver != null && solver.StartsWith("Compiling disks", StringComparison.Ordinal))
-        {
-            if (current > 0 && current <= 1000) toolStripProgressBar.Value = toolStripProgressBar.Maximum * current / 1000;
-            toolStripStatusLabelRefine.Text = $"Compiling disks: {current / 10.0:f1} % completed";
-            skipProgressChangedEvent = false; return;
-        }
+        // 261221Ch 変更前
+        // if (solver != null && solver.StartsWith("Compiling disks", StringComparison.Ordinal))
+        // {
+            // if (current > 0 && current <= 1000) toolStripProgressBar.Value = toolStripProgressBar.Maximum * current / 1000;
+            // toolStripStatusLabelRefine.Text = $"Compiling disks: {current / 10.0:f1} % completed";
+            // skipProgressChangedEvent = false; return;
+        // }
         if (divisionNumber <= 0 || current <= 0) { skipProgressChangedEvent = false; return; } // 261118Cl 追加
         var progress = (int)(100.0 * current / divisionNumber);
         if (progress <= 100)

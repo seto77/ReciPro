@@ -139,7 +139,9 @@ internal static class CbedCalculation
         var crystal = q.Crystal.CreateCrystal();
         var (rotation, up) = CrystalOrientation.FromZoneAxis(crystal, q.Axis, q.Up);
         crystal.RotationMatrix = new Matrix3D(rotation); // 画面と同じく、結晶の向き = 計算の基準の向き
-        var bethe = new BetheMethod(crystal) { CbedLegacyUseSymmetry = true };
+        // 261221Ch 変更前
+        // var bethe = new BetheMethod(crystal) { CbedLegacyUseSymmetry = true };
+        var bethe = new BetheMethod(crystal); // 261221Ch 変更: GUI と同じく RunCBED の既定で検査する。
 
         // 入射の方向 (画面の buttonSimulate_Click と同じ格子)
         int div = q.Division;

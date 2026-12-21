@@ -266,6 +266,7 @@ public partial class FormDiffractionSimulatorCBED : FormBase
         //if (Crystal.Bethe.IsCBED_Busy) return; // 261105Cl 変更前
         //if (runningBethe != null || Crystal.Bethe.IsCBED_Busy) return; // 261105Cl 変更: 別の結晶の Bethe で計算中のときも二重に始めない // 261118Cl 変更前
         // 261118Cl 変更 (単位 5): 計算中・止めている途中は、黙って捨てずに理由を出す
+        toolStripStatusLabel1.ToolTipText = ""; // 261221Ch 追加: 実行中や失敗時に前回の対称・吸収を表示しない。
         if (runningBethe != null || Crystal.Bethe.IsCBED_Busy)
         {
             toolStripStatusLabel2.Text = runningBethe != null && !buttonStop.Visible ? "Stopping...  " : "Busy:  ";
@@ -486,7 +487,63 @@ public partial class FormDiffractionSimulatorCBED : FormBase
             else if (result.Requested == BetheMethod.CbedBeamSelectionMethod.DressedTail)
                 toolStripStatusLabel1.Text += $".   Beam selection: conventional (the dressed-tail method was not used: {result.FallbackReason})";
             toolStripStatusLabel1.ToolTipText = result.Used == BetheMethod.CbedBeamSelectionMethod.DressedTail ? result.Detail : "";
-            if (!string.IsNullOrEmpty(result.SymmetryDetail)) toolStripStatusLabel1.Text += $".   Zone-axis {result.SymmetryDetail}"; // 261111Cl 追加: 晶帯軸の対称で代表の方向だけを解いたとき
+            // 261221Ch 変更前
+            // if (!string.IsNullOrEmpty(result.SymmetryDetail)) toolStripStatusLabel1.Text += $".   Zone-axis {result.SymmetryDetail}"; // 261111Cl 追加: 晶帯軸の対称で代表の方向だけを解いたとき
+            // 261221Ch 変更: 検査・展開は RunCBED に任せる。長い条件表示で末尾が隠れてもツールチップで読めるようにする。
+            var symmetry = result.SymmetrySkipReason switch
+            {
+                BetheMethod.CbedSymmetrySkipReason.NoVerifiedMapping => Localization.Loc(
+                    en: "All directions (no verified symmetry)",
+                    ja: "全方向を計算（対称を確認できませんでした）",
+                    de: "Alle Richtungen (keine Symmetrie bestätigt)",
+                    fr: "Toutes les directions (aucune symétrie confirmée)",
+                    es: "Todas las direcciones (sin simetría confirmada)",
+                    pt: "Todas as direções (sem simetria confirmada)",
+                    it: "Tutte le direzioni (nessuna simmetria confermata)",
+                    ru: "Все направления (симметрия не подтверждена)",
+                    zhHans: "计算所有方向（未能确认对称性）",
+                    zhHant: "計算所有方向（未能確認對稱性）",
+                    ko: "모든 방향 계산(대칭을 확인할 수 없음)"),
+                BetheMethod.CbedSymmetrySkipReason.TensorAbsorption => Localization.Loc(
+                    en: "All directions (tensor absorption)",
+                    ja: "全方向を計算（テンソル吸収）",
+                    de: "Alle Richtungen (Tensorabsorption)",
+                    fr: "Toutes les directions (absorption tensorielle)",
+                    es: "Todas las direcciones (absorción tensorial)",
+                    pt: "Todas as direções (absorção tensorial)",
+                    it: "Tutte le direzioni (assorbimento tensoriale)",
+                    ru: "Все направления (тензорное поглощение)",
+                    zhHans: "计算所有方向（张量吸收）",
+                    zhHant: "計算所有方向（張量吸收）",
+                    ko: "모든 방향 계산(텐서 흡수)"),
+                BetheMethod.CbedSymmetrySkipReason.NonLocalAbsorption => Localization.Loc(
+                    en: "All directions (non-local absorption)",
+                    ja: "全方向を計算（非局所吸収）",
+                    de: "Alle Richtungen (nichtlokale Absorption)",
+                    fr: "Toutes les directions (absorption non locale)",
+                    es: "Todas las direcciones (absorción no local)",
+                    pt: "Todas as direções (absorção não local)",
+                    it: "Tutte le direzioni (assorbimento non locale)",
+                    ru: "Все направления (нелокальное поглощение)",
+                    zhHans: "计算所有方向（非局域吸收）",
+                    zhHant: "計算所有方向（非局域吸收）",
+                    ko: "모든 방향 계산(비국소 흡수)"),
+                BetheMethod.CbedSymmetrySkipReason.Disabled => Localization.Loc(
+                    en: "All directions (symmetry off)",
+                    ja: "全方向を計算（対称を使わない指定）",
+                    de: "Alle Richtungen (Symmetrie deaktiviert)",
+                    fr: "Toutes les directions (symétrie désactivée)",
+                    es: "Todas las direcciones (simetría desactivada)",
+                    pt: "Todas as direções (simetria desativada)",
+                    it: "Tutte le direzioni (simmetria disattivata)",
+                    ru: "Все направления (симметрия отключена)",
+                    zhHans: "计算所有方向（已停用对称性）",
+                    zhHant: "計算所有方向（已停用對稱性）",
+                    ko: "모든 방향 계산(대칭 사용 안 함)"),
+                _ => $"Zone-axis {result.SymmetryDetail}"
+            };
+            toolStripStatusLabel1.Text += ".   " + symmetry;
+            toolStripStatusLabel1.ToolTipText = string.Join("\n", new[] { toolStripStatusLabel1.ToolTipText, symmetry }.Where(x => !string.IsNullOrEmpty(x)));
             // 261202Cl 追加 (B1 の続き、codex2 第 44 回): 異方性の原子の吸収に実際に使った形 (Tensor・着衣の裾で従来のまま・方向ごとに直接求めた数)。欄は短く、詳細はツールチップ
             if (!string.IsNullOrEmpty(result.AbsorptionDetail))
             {
