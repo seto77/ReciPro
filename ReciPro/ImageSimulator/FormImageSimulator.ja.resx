@@ -115,41 +115,23 @@
     <value />
   </data>
   <assembly alias="System.Drawing" name="System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a" />
-  <data name="labelMousePositionValue.Font" type="System.Drawing.Font, System.Drawing">
-    <value>Yu Gothic UI, 9pt</value>
-  </data>
   <data name="labelMousePositionValue.Text" xml:space="preserve">
     <value>値: </value>
   </data>
   <data name="labelMousePositionValue.ToolTip" xml:space="preserve">
     <value />
   </data>
-  <data name="label33.Font" type="System.Drawing.Font, System.Drawing">
-    <value>Yu Gothic UI, 8.25pt</value>
-  </data>
   <data name="label33.ToolTip" xml:space="preserve">
     <value />
-  </data>
-  <data name="labelMousePositionY.Font" type="System.Drawing.Font, System.Drawing">
-    <value>Yu Gothic UI, 9pt</value>
   </data>
   <data name="labelMousePositionY.ToolTip" xml:space="preserve">
     <value />
   </data>
-  <data name="labelMousePositionX.Font" type="System.Drawing.Font, System.Drawing">
-    <value>Yu Gothic UI, 9pt</value>
-  </data>
   <data name="labelMousePositionX.ToolTip" xml:space="preserve">
     <value />
   </data>
-  <data name="label31.Font" type="System.Drawing.Font, System.Drawing">
-    <value>Yu Gothic UI, 8.25pt</value>
-  </data>
   <data name="label31.ToolTip" xml:space="preserve">
     <value />
-  </data>
-  <data name="label27.Font" type="System.Drawing.Font, System.Drawing">
-    <value>Yu Gothic UI, 8.25pt</value>
   </data>
   <data name="label27.Text" xml:space="preserve">
     <value>高</value>
@@ -157,29 +139,17 @@
   <data name="label27.ToolTip" xml:space="preserve">
     <value />
   </data>
-  <data name="label30.Font" type="System.Drawing.Font, System.Drawing">
-    <value>Yu Gothic UI, 8.25pt</value>
-  </data>
   <data name="label30.Text" xml:space="preserve">
     <value>低</value>
   </data>
   <data name="label30.ToolTip" xml:space="preserve">
     <value />
   </data>
-  <data name="label29.Font" type="System.Drawing.Font, System.Drawing">
-    <value>Yu Gothic UI, 8.25pt</value>
-  </data>
   <data name="label29.ToolTip" xml:space="preserve">
     <value />
   </data>
-  <data name="label26.Font" type="System.Drawing.Font, System.Drawing">
-    <value>Yu Gothic UI, 8.25pt</value>
-  </data>
   <data name="label26.ToolTip" xml:space="preserve">
     <value />
-  </data>
-  <data name="label28.Font" type="System.Drawing.Font, System.Drawing">
-    <value>Yu Gothic UI, 8.25pt</value>
   </data>
   <data name="label28.ToolTip" xml:space="preserve">
     <value />
@@ -187,24 +157,15 @@
   <data name="panelImageStatus.ToolTip" xml:space="preserve">
     <value />
   </data>
-  <data name="label25.Font" type="System.Drawing.Font, System.Drawing">
-    <value>Yu Gothic UI, 9pt</value>
-  </data>
   <data name="label25.Text" xml:space="preserve">
     <value>カラー</value>
   </data>
   <data name="label25.ToolTip" xml:space="preserve">
     <value>画像強度を色へ対応付けるカラースケール(グレー/寒暖)。</value>
   </data>
-  <data name="comboBoxScaleColorScale.Font" type="System.Drawing.Font, System.Drawing">
-    <value>Yu Gothic UI, 9pt</value>
-  </data>
   <data name="comboBoxScaleColorScale.ToolTip" xml:space="preserve">
     <value>画像表示に用いるカラースケールを選択します
 (グレースケール / Cold-warm の青赤カラーマップ)。</value>
-  </data>
-  <data name="checkBoxGaussianBlur.Font" type="System.Drawing.Font, System.Drawing">
-    <value>Yu Gothic UI, 9pt</value>
   </data>
   <data name="checkBoxGaussianBlur.Text" xml:space="preserve">
     <value>ガウシアンぼかし(FWHM)</value>
@@ -220,22 +181,13 @@
   <data name="flowLayoutPanel2.ToolTip" xml:space="preserve">
     <value />
   </data>
-  <data name="trackBarAdvancedMax.Font" type="System.Drawing.Font, System.Drawing">
-    <value>Yu Gothic UI, 9pt</value>
-  </data>
   <data name="trackBarAdvancedMax.ToolTip" xml:space="preserve">
     <value>表示画像の明るさのレンジ上限(白に対応)。
 コントラストの上限を調整します。</value>
   </data>
-  <data name="trackBarAdvancedMin.Font" type="System.Drawing.Font, System.Drawing">
-    <value>Yu Gothic UI, 9pt</value>
-  </data>
   <data name="trackBarAdvancedMin.ToolTip" xml:space="preserve">
     <value>表示画像の明るさのレンジ下限(黒に対応)。
 コントラストの下限を調整します。</value>
-  </data>
-  <data name="groupBoxAdjust.Font" type="System.Drawing.Font, System.Drawing">
-    <value>Yu Gothic UI, 9.75pt</value>
   </data>
   <data name="groupBoxAdjust.Text" xml:space="preserve">
     <value>画像調整</value>
@@ -246,9 +198,6 @@
   <data name="panel1.ToolTip" xml:space="preserve">
     <value />
   </data>
-  <data name="checkBoxEdxCommonScale.Font" type="System.Drawing.Font, System.Drawing">
-    <value>Yu Gothic UI, 8.25pt</value>
-  </data>
   <data name="checkBoxEdxCommonScale.Text" xml:space="preserve">
     <value>EDX 共通</value>
   </data>
@@ -257,17 +206,11 @@
 どうしで、明るさの基準を共通にします。表示する値はモデルによる計
 算値で、検出器で実測する X 線カウントとは異なります。</value>
   </data>
-  <data name="checkBoxNormarizeIndividually.Font" type="System.Drawing.Font, System.Drawing">
-    <value>Yu Gothic UI, 8.25pt</value>
-  </data>
   <data name="checkBoxNormarizeIndividually.Text" xml:space="preserve">
     <value>画像ごとに規格化</value>
   </data>
   <data name="checkBoxNormarizeIndividually.ToolTip" xml:space="preserve">
     <value>チェックすると、個々の画像で強度を規格化します</value>
-  </data>
-  <data name="checkBoxIntensityMin.Font" type="System.Drawing.Font, System.Drawing">
-    <value>Yu Gothic UI, 9pt</value>
   </data>
   <data name="checkBoxIntensityMin.Text" xml:space="preserve">
     <value>最小</value>
@@ -278,9 +221,6 @@
   <data name="numericBoxIntensityMin.ToolTip" xml:space="preserve">
     <value>規格化の強度下限値。左のMinに
 チェックしたときに有効になります。</value>
-  </data>
-  <data name="checkBoxIntensityMax.Font" type="System.Drawing.Font, System.Drawing">
-    <value>Yu Gothic UI, 9pt</value>
   </data>
   <data name="checkBoxIntensityMax.Text" xml:space="preserve">
     <value>最大</value>
@@ -294,9 +234,6 @@
   <data name="flowLayoutPanelIntensityRange.ToolTip" xml:space="preserve">
     <value />
   </data>
-  <data name="groupBoxNormalization.Font" type="System.Drawing.Font, System.Drawing">
-    <value>Yu Gothic UI, 9.75pt</value>
-  </data>
   <data name="groupBoxNormalization.Text" xml:space="preserve">
     <value>強度の規格化</value>
   </data>
@@ -306,14 +243,8 @@
   <data name="panel9.ToolTip" xml:space="preserve">
     <value />
   </data>
-  <data name="comboBoxEdxDisplay.Font" type="System.Drawing.Font, System.Drawing">
-    <value>Yu Gothic UI, 9pt</value>
-  </data>
   <data name="comboBoxEdxDisplay.ToolTip" xml:space="preserve">
     <value />
-  </data>
-  <data name="radioButtonSTEM_target_both.Font" type="System.Drawing.Font, System.Drawing">
-    <value>Yu Gothic UI, 9pt</value>
   </data>
   <data name="radioButtonSTEM_target_both.Text" xml:space="preserve">
     <value>弾性
@@ -323,17 +254,11 @@
     <value>STEM 像で弾性散乱電子と TDS（熱散漫散乱
 による非弾性）電子の両方を表示します。</value>
   </data>
-  <data name="radioButtonSTEM_target_elas.Font" type="System.Drawing.Font, System.Drawing">
-    <value>Yu Gothic UI, 9pt</value>
-  </data>
   <data name="radioButtonSTEM_target_elas.Text" xml:space="preserve">
     <value>弾性</value>
   </data>
   <data name="radioButtonSTEM_target_elas.ToolTip" xml:space="preserve">
     <value>STEM 像で弾性散乱電子のみを表示します。</value>
-  </data>
-  <data name="radioButtonSTEM_target_EDX.Font" type="System.Drawing.Font, System.Drawing">
-    <value>Yu Gothic UI, 9pt</value>
   </data>
   <data name="radioButtonSTEM_target_EDX.ToolTip" xml:space="preserve">
     <value>ADF 系の像の代わりに STEM-EDX の元素マップを表示します。特性 X
@@ -344,9 +269,6 @@
 ード、特性 X 線の分岐比を考慮しています (Auger 遷移によるカスケ
 ードは含みません)。自己吸収・検出器立体角・検出効率はどちらにも
 未適用なので、実測の X 線カウントではありません。</value>
-  </data>
-  <data name="radioButtonSTEM_target_TDS.Font" type="System.Drawing.Font, System.Drawing">
-    <value>Yu Gothic UI, 9pt</value>
   </data>
   <data name="radioButtonSTEM_target_TDS.ToolTip" xml:space="preserve">
     <value>STEM 像で TDS（thermal diffuse scattering,
@@ -361,9 +283,6 @@
   <data name="groupBoxSTEMoption3.ToolTip" xml:space="preserve">
     <value />
   </data>
-  <data name="colorControlScale.Font" type="System.Drawing.Font, System.Drawing">
-    <value>Yu Gothic UI, 9.75pt</value>
-  </data>
   <data name="colorControlScale.HeaderText" xml:space="preserve">
     <value>カラー</value>
   </data>
@@ -376,18 +295,12 @@
   <data name="numericBoxScaleLength.ToolTip" xml:space="preserve">
     <value>スケールバーの長さ (nm)</value>
   </data>
-  <data name="checkBoxShowScale.Font" type="System.Drawing.Font, System.Drawing">
-    <value>Yu Gothic UI, 9pt</value>
-  </data>
   <data name="checkBoxShowScale.Text" xml:space="preserve">
     <value>スケール</value>
   </data>
   <data name="checkBoxShowScale.ToolTip" xml:space="preserve">
     <value>シミュレーション画像上のスケールバーを表示/非表示に
 します。長さと色は隣のスケール設定で指定します。</value>
-  </data>
-  <data name="colorControlLabel.Font" type="System.Drawing.Font, System.Drawing">
-    <value>Yu Gothic UI, 9.75pt</value>
   </data>
   <data name="colorControlLabel.HeaderText" xml:space="preserve">
     <value>カラー</value>
@@ -402,9 +315,6 @@
   <data name="numericBoxLabelFontSize.ToolTip" xml:space="preserve">
     <value>ラベルのフォントサイズをポイントで設定</value>
   </data>
-  <data name="checkBoxShowLabel.Font" type="System.Drawing.Font, System.Drawing">
-    <value>Yu Gothic UI, 9pt</value>
-  </data>
   <data name="checkBoxShowLabel.Text" xml:space="preserve">
     <value>ラベル</value>
   </data>
@@ -413,9 +323,6 @@
 画像上に表示/非表示にします。色と文字サイズ
 は近くの設定で指定します。</value>
   </data>
-  <data name="checkBoxShowUnitcell.Font" type="System.Drawing.Font, System.Drawing">
-    <value>Yu Gothic UI, 9pt</value>
-  </data>
   <data name="checkBoxShowUnitcell.Text" xml:space="preserve">
     <value>単位胞</value>
   </data>
@@ -423,9 +330,6 @@
     <value>投影された単位胞の輪郭をシミュレーション
 画像上に表示/非表示にし、像コントラスト
 と結晶格子の対応を確認します。</value>
-  </data>
-  <data name="groupBoxDisplay.Font" type="System.Drawing.Font, System.Drawing">
-    <value>Yu Gothic UI, 9.75pt</value>
   </data>
   <data name="groupBoxDisplay.Text" xml:space="preserve">
     <value>表示オプション</value>
@@ -449,9 +353,6 @@
     <value>シリーズ画像モードのデフォーカス開始値
 (nm, 負値=アンダーフォーカス)。</value>
   </data>
-  <data name="textBoxDefocusList.Font" type="System.Drawing.Font, System.Drawing">
-    <value>Yu Gothic UI, 9pt</value>
-  </data>
   <data name="textBoxDefocusList.ToolTip" xml:space="preserve">
     <value>シミュレーションするデフォーカス値 (nm) のリスト。
 「開始」「刻み」「個数」から自動生成され、手動編集も可能です。</value>
@@ -470,9 +371,6 @@
     <value>シリーズ画像モードで生成する厚さリストの開始値 (nm)。
 「刻み」「個数」と組み合わせて下の厚さリストを生成します。</value>
   </data>
-  <data name="textBoxThicknessList.Font" type="System.Drawing.Font, System.Drawing">
-    <value>Yu Gothic UI, 9pt</value>
-  </data>
   <data name="textBoxThicknessList.ToolTip" xml:space="preserve">
     <value>シミュレートする厚さ (nm) の一覧。
 1行1値。「開始」「刻み」「個数」から自動
@@ -481,17 +379,11 @@
   <data name="panelSerialThickness.ToolTip" xml:space="preserve">
     <value />
   </data>
-  <data name="checkBoxSerialThickness.Font" type="System.Drawing.Font, System.Drawing">
-    <value>Yu Gothic UI, 9pt</value>
-  </data>
   <data name="checkBoxSerialThickness.Text" xml:space="preserve">
     <value>試料厚さ (nm)</value>
   </data>
   <data name="checkBoxSerialThickness.ToolTip" xml:space="preserve">
     <value>異なる膜厚のシリーズ画像を作成</value>
-  </data>
-  <data name="checkBoxSerialDefocus.Font" type="System.Drawing.Font, System.Drawing">
-    <value>Yu Gothic UI, 9pt</value>
   </data>
   <data name="checkBoxSerialDefocus.Text" xml:space="preserve">
     <value>デフォーカス (nm)</value>
@@ -502,9 +394,6 @@
   <data name="panelSerialSettings.ToolTip" xml:space="preserve">
     <value />
   </data>
-  <data name="label6.Font" type="System.Drawing.Font, System.Drawing">
-    <value>Yu Gothic UI, 9pt</value>
-  </data>
   <data name="label6.Text" xml:space="preserve">
     <value>横軸の方向:</value>
   </data>
@@ -512,18 +401,12 @@
     <value>シリーズ画像のグリッドの横方向に並べる
 量(デフォーカス/厚さ)を選びます。</value>
   </data>
-  <data name="radioButtonHorizontalDefocus.Font" type="System.Drawing.Font, System.Drawing">
-    <value>Yu Gothic UI, 9pt</value>
-  </data>
   <data name="radioButtonHorizontalDefocus.Text" xml:space="preserve">
     <value>デフォーカス</value>
   </data>
   <data name="radioButtonHorizontalDefocus.ToolTip" xml:space="preserve">
     <value>シリーズ画像のグリッドの横方向にデフォーカス
 を並べます(縦方向は厚さ)。</value>
-  </data>
-  <data name="radioButtonHorizontalThickness.Font" type="System.Drawing.Font, System.Drawing">
-    <value>Yu Gothic UI, 9pt</value>
   </data>
   <data name="radioButtonHorizontalThickness.Text" xml:space="preserve">
     <value>試料厚さ</value>
@@ -538,18 +421,12 @@
   <data name="panelSerial.ToolTip" xml:space="preserve">
     <value />
   </data>
-  <data name="radioButtonSingleMode.Font" type="System.Drawing.Font, System.Drawing">
-    <value>Yu Gothic UI, 9pt</value>
-  </data>
   <data name="radioButtonSingleMode.Text" xml:space="preserve">
     <value>単一画像</value>
   </data>
   <data name="radioButtonSingleMode.ToolTip" xml:space="preserve">
     <value>単一画像モード。現在のデフォーカス・
 厚さの設定で1枚の画像を生成します。</value>
-  </data>
-  <data name="radioButtonSerialMode.Font" type="System.Drawing.Font, System.Drawing">
-    <value>Yu Gothic UI, 9pt</value>
   </data>
   <data name="radioButtonSerialMode.Text" xml:space="preserve">
     <value>シリーズ画像</value>
@@ -562,17 +439,11 @@ through-thickness シリーズ) を生成します。</value>
   <data name="flowLayoutPanelSimulationMode.ToolTip" xml:space="preserve">
     <value />
   </data>
-  <data name="groupBoxSerialImage.Font" type="System.Drawing.Font, System.Drawing">
-    <value>Yu Gothic UI, 9.75pt</value>
-  </data>
   <data name="groupBoxSerialImage.Text" xml:space="preserve">
     <value>単一/シリーズ画像</value>
   </data>
   <data name="groupBoxSerialImage.ToolTip" xml:space="preserve">
     <value />
-  </data>
-  <data name="radioButtonPotentialModeMagAndPhase.Font" type="System.Drawing.Font, System.Drawing">
-    <value>Yu Gothic UI, 9pt</value>
   </data>
   <data name="radioButtonPotentialModeMagAndPhase.Text" xml:space="preserve">
     <value>振幅と位相</value>
@@ -581,17 +452,11 @@ through-thickness シリーズ) を生成します。</value>
     <value>結晶ポテンシャル (Ug / U'g) を
 振幅と位相の像として表示します。</value>
   </data>
-  <data name="radioButtonPotentialShowMagAndPhase.Font" type="System.Drawing.Font, System.Drawing">
-    <value>Yu Gothic UI, 9pt</value>
-  </data>
   <data name="radioButtonPotentialShowMagAndPhase.Text" xml:space="preserve">
     <value>両方</value>
   </data>
   <data name="radioButtonPotentialShowMagAndPhase.ToolTip" xml:space="preserve">
     <value>結晶ポテンシャル(Ug)の振幅と位相の両方を表示します。</value>
-  </data>
-  <data name="radioButtonPotentialShowMag.Font" type="System.Drawing.Font, System.Drawing">
-    <value>Yu Gothic UI, 9pt</value>
   </data>
   <data name="radioButtonPotentialShowMag.Text" xml:space="preserve">
     <value>振幅のみ</value>
@@ -599,9 +464,6 @@ through-thickness シリーズ) を生成します。</value>
   <data name="radioButtonPotentialShowMag.ToolTip" xml:space="preserve">
     <value>結晶ポテンシャル(フーリエ係数 Ug)の
 振幅(絶対値)のみを表示します。</value>
-  </data>
-  <data name="radioButtonPotentialShowPhase.Font" type="System.Drawing.Font, System.Drawing">
-    <value>Yu Gothic UI, 9pt</value>
   </data>
   <data name="radioButtonPotentialShowPhase.Text" xml:space="preserve">
     <value>位相のみ</value>
@@ -612,44 +474,23 @@ through-thickness シリーズ) を生成します。</value>
   <data name="flowLayoutPanelMagAndPhase.ToolTip" xml:space="preserve">
     <value />
   </data>
-  <data name="label24.Font" type="System.Drawing.Font, System.Drawing">
-    <value>Yu Gothic UI, 8.25pt</value>
-  </data>
   <data name="label24.ToolTip" xml:space="preserve">
     <value />
-  </data>
-  <data name="label23.Font" type="System.Drawing.Font, System.Drawing">
-    <value>Yu Gothic UI, 8.25pt</value>
   </data>
   <data name="label23.ToolTip" xml:space="preserve">
     <value />
   </data>
-  <data name="label22.Font" type="System.Drawing.Font, System.Drawing">
-    <value>Yu Gothic UI, 8.25pt</value>
-  </data>
   <data name="label22.ToolTip" xml:space="preserve">
     <value />
-  </data>
-  <data name="label21.Font" type="System.Drawing.Font, System.Drawing">
-    <value>Yu Gothic UI, 8.25pt</value>
   </data>
   <data name="label21.ToolTip" xml:space="preserve">
     <value />
   </data>
-  <data name="label20.Font" type="System.Drawing.Font, System.Drawing">
-    <value>Yu Gothic UI, 8.25pt</value>
-  </data>
   <data name="label20.ToolTip" xml:space="preserve">
     <value />
   </data>
-  <data name="label19.Font" type="System.Drawing.Font, System.Drawing">
-    <value>Yu Gothic UI, 8.25pt</value>
-  </data>
   <data name="label19.ToolTip" xml:space="preserve">
     <value />
-  </data>
-  <data name="label18.Font" type="System.Drawing.Font, System.Drawing">
-    <value>Yu Gothic UI, 8.25pt</value>
   </data>
   <data name="label18.ToolTip" xml:space="preserve">
     <value />
@@ -657,50 +498,26 @@ through-thickness シリーズ) を生成します。</value>
   <data name="pictureBoxPhaseScale.ToolTip" xml:space="preserve">
     <value />
   </data>
-  <data name="label17.Font" type="System.Drawing.Font, System.Drawing">
-    <value>Yu Gothic UI, 8.25pt</value>
-  </data>
   <data name="label17.ToolTip" xml:space="preserve">
     <value />
-  </data>
-  <data name="label16.Font" type="System.Drawing.Font, System.Drawing">
-    <value>Yu Gothic UI, 8.25pt</value>
   </data>
   <data name="label16.ToolTip" xml:space="preserve">
     <value />
   </data>
-  <data name="label15.Font" type="System.Drawing.Font, System.Drawing">
-    <value>Yu Gothic UI, 8.25pt</value>
-  </data>
   <data name="label15.ToolTip" xml:space="preserve">
     <value />
-  </data>
-  <data name="label14.Font" type="System.Drawing.Font, System.Drawing">
-    <value>Yu Gothic UI, 8.25pt</value>
   </data>
   <data name="label14.ToolTip" xml:space="preserve">
     <value />
   </data>
-  <data name="label11.Font" type="System.Drawing.Font, System.Drawing">
-    <value>Yu Gothic UI, 8.25pt</value>
-  </data>
   <data name="label11.ToolTip" xml:space="preserve">
     <value />
-  </data>
-  <data name="label12.Font" type="System.Drawing.Font, System.Drawing">
-    <value>Yu Gothic UI, 8.25pt</value>
   </data>
   <data name="label12.ToolTip" xml:space="preserve">
     <value />
   </data>
-  <data name="label13.Font" type="System.Drawing.Font, System.Drawing">
-    <value>Yu Gothic UI, 8.25pt</value>
-  </data>
   <data name="label13.ToolTip" xml:space="preserve">
     <value />
-  </data>
-  <data name="label10.Font" type="System.Drawing.Font, System.Drawing">
-    <value>Yu Gothic UI, 8.25pt</value>
   </data>
   <data name="label10.Text" xml:space="preserve">
     <value>位相のスケール</value>
@@ -711,9 +528,6 @@ through-thickness シリーズ) を生成します。</value>
   <data name="panelPhaseScale.ToolTip" xml:space="preserve">
     <value />
   </data>
-  <data name="radioButtonPotentialModeRealAndImag.Font" type="System.Drawing.Font, System.Drawing">
-    <value>Yu Gothic UI, 9pt</value>
-  </data>
   <data name="radioButtonPotentialModeRealAndImag.Text" xml:space="preserve">
     <value>実部と虚部</value>
   </data>
@@ -721,26 +535,17 @@ through-thickness シリーズ) を生成します。</value>
     <value>結晶ポテンシャル (Ug / U'g) を
 実部と虚部の像として表示します。</value>
   </data>
-  <data name="radioButtonPotentialShowRealAndImag.Font" type="System.Drawing.Font, System.Drawing">
-    <value>Yu Gothic UI, 9pt</value>
-  </data>
   <data name="radioButtonPotentialShowRealAndImag.Text" xml:space="preserve">
     <value>両方</value>
   </data>
   <data name="radioButtonPotentialShowRealAndImag.ToolTip" xml:space="preserve">
     <value>結晶ポテンシャル(Ug)の実部と虚部の両方を表示します。</value>
   </data>
-  <data name="radioButtonPotentialShowReal.Font" type="System.Drawing.Font, System.Drawing">
-    <value>Yu Gothic UI, 9pt</value>
-  </data>
   <data name="radioButtonPotentialShowReal.Text" xml:space="preserve">
     <value>実部のみ</value>
   </data>
   <data name="radioButtonPotentialShowReal.ToolTip" xml:space="preserve">
     <value>結晶ポテンシャル(Ug)の実部のみを表示します。</value>
-  </data>
-  <data name="radioButtonPotentialShowImag.Font" type="System.Drawing.Font, System.Drawing">
-    <value>Yu Gothic UI, 9pt</value>
   </data>
   <data name="radioButtonPotentialShowImag.Text" xml:space="preserve">
     <value>虚部のみ</value>
@@ -754,9 +559,6 @@ through-thickness シリーズ) を生成します。</value>
   <data name="flowLayoutPanelPotentialMode.ToolTip" xml:space="preserve">
     <value />
   </data>
-  <data name="checkBoxPotentialUgPrime.Font" type="System.Drawing.Font, System.Drawing">
-    <value>Yu Gothic UI, 9pt</value>
-  </data>
   <data name="checkBoxPotentialUgPrime.Text" xml:space="preserve">
     <value>U'g: 吸収ポテンシャル</value>
   </data>
@@ -764,17 +566,11 @@ through-thickness シリーズ) を生成します。</value>
     <value>TDS (熱散漫散乱) に由来する虚 (吸収)
 ポテンシャル U'g の像を表示します。</value>
   </data>
-  <data name="checkBoxPotentialUg.Font" type="System.Drawing.Font, System.Drawing">
-    <value>Yu Gothic UI, 9pt</value>
-  </data>
   <data name="checkBoxPotentialUg.Text" xml:space="preserve">
     <value>Ug: 弾性散乱ポテンシャル</value>
   </data>
   <data name="checkBoxPotentialUg.ToolTip" xml:space="preserve">
     <value>弾性散乱を担う結晶ポテンシャル Ug の像を表示します。</value>
-  </data>
-  <data name="groupBoxPotentialOption.Font" type="System.Drawing.Font, System.Drawing">
-    <value>Yu Gothic UI, 9.75pt</value>
   </data>
   <data name="groupBoxPotentialOption.Text" xml:space="preserve">
     <value>ポテンシャルオプション</value>
@@ -790,26 +586,8 @@ through-thickness シリーズ) を生成します。</value>
 (mrad) を設定します。小さいほど STEM プローブを
 細かくサンプリングしますが計算は遅くなります。</value>
   </data>
-  <data name="labelEdxProbeGrid.Font" type="System.Drawing.Font, System.Drawing">
-    <value>Yu Gothic UI, 9pt</value>
-  </data>
-  <data name="labelStemMethod.Font" type="System.Drawing.Font, System.Drawing">
-    <value>Yu Gothic UI, 9pt</value>
-  </data>
-  <data name="comboBoxStemMethod.Font" type="System.Drawing.Font, System.Drawing">
-    <value>Yu Gothic UI, 9pt</value>
-  </data>
-  <data name="labelStemForecast.Font" type="System.Drawing.Font, System.Drawing">
-    <value>Yu Gothic UI, 9pt</value>
-  </data>
   <data name="labelStemMethod.Text" xml:space="preserve">
     <value>計算方法</value>
-  </data>
-  <data name="labelStemHolzLayers.Font" type="System.Drawing.Font, System.Drawing">
-    <value>Yu Gothic UI, 9pt</value>
-  </data>
-  <data name="comboBoxStemHolzLayers.Font" type="System.Drawing.Font, System.Drawing">
-    <value>Yu Gothic UI, 9pt</value>
   </data>
   <data name="labelStemHolzLayers.Text" xml:space="preserve">
     <value>HOLZ の最高次数</value>
@@ -850,9 +628,6 @@ through-thickness シリーズ) を生成します。</value>
 行列共有: 波数ベクトルの横成分の差が逆格子ベクトルとなる複数の入射波について、1 つの構造行列を共用して計算します。入射方向の間の補間が要らないので、補間による誤差がありません。計算に含める回折波は「HOLZ の最高次数」と「弾性散乱角の上限」で決まります。
 入射方向別: 入射方向ごとに、上の「回折波の数」で指定した本数の回折波を使って動力学的回折を計算し、像の合成に必要な中間の方向の振幅を補間します。傾いた入射や異方性の原子変位の計算と、以前のバージョンとの比較に使います。</value>
   </data>
-  <data name="labelStemStaticLattice.Font" type="System.Drawing.Font, System.Drawing">
-    <value>Yu Gothic UI, 9pt</value>
-  </data>
   <data name="labelStemStaticLattice.Text" xml:space="preserve">
     <value>有効な原子変位パラメータがないため、熱振動なしで計算します (TDS = 0)。暗視野像は実際より著しく弱くなることがあります。</value>
   </data>
@@ -866,12 +641,6 @@ TDS を入れるには、メイン画面の「原子情報」タブの「原子�
 自動: 入射方向が低指数の晶帯軸に平行で、原子変位が等方性であり、メモリなどの条件も満たすときは「行列共有」、そうでなければ「入射方向別」を使います。今の条件でどちらになるかは、下の行に表示されます。
 行列共有: 波数ベクトルの横成分の差が逆格子ベクトルとなる複数の入射波について、1 つの構造行列を共用して計算します。入射方向の間の補間が要らないので、補間による誤差がありません。計算に含める回折波は「HOLZ の最高次数」と「弾性散乱角の上限」で決まります。
 入射方向別: 入射方向ごとに、上の「回折波の数」で指定した本数の回折波を使って動力学的回折を計算し、像の合成に必要な中間の方向の振幅を補間します。傾いた入射や異方性の原子変位の計算と、以前のバージョンとの比較に使います。</value>
-  </data>
-  <data name="labelStemBasis.Font" type="System.Drawing.Font, System.Drawing">
-    <value>Yu Gothic UI, 9pt</value>
-  </data>
-  <data name="labelStemRingBeams.Font" type="System.Drawing.Font, System.Drawing">
-    <value>Yu Gothic UI, 9pt</value>
   </data>
   <data name="labelEdxProbeGrid.ToolTip" xml:space="preserve">
     <value />
@@ -889,17 +658,11 @@ TDS を入れるには、メイン画面の「原子情報」タブの「原子�
   <data name="flowLayoutPanel11.ToolTip" xml:space="preserve">
     <value />
   </data>
-  <data name="groupBoxSTEMoption2.Font" type="System.Drawing.Font, System.Drawing">
-    <value>Yu Gothic UI, 9.75pt</value>
-  </data>
   <data name="groupBoxSTEMoption2.Text" xml:space="preserve">
     <value>STEM オプション</value>
   </data>
   <data name="groupBoxSTEMoption2.ToolTip" xml:space="preserve">
     <value />
-  </data>
-  <data name="radioButtonModeQuasiCoherent.Font" type="System.Drawing.Font, System.Drawing">
-    <value>Yu Gothic UI, 9pt</value>
   </data>
   <data name="radioButtonModeQuasiCoherent.Text" xml:space="preserve">
     <value>線形像</value>
@@ -907,9 +670,6 @@ TDS を入れるには、メイン画面の「原子情報」タブの「原子�
   <data name="radioButtonModeQuasiCoherent.ToolTip" xml:space="preserve">
     <value>線形像モデル。計算コストが低い。
 弱位相物体近似が成り立つ薄い試料に適しています。</value>
-  </data>
-  <data name="radioButtonModeTransmissionCrossCoefficient.Font" type="System.Drawing.Font, System.Drawing">
-    <value>Yu Gothic UI, 9pt</value>
   </data>
   <data name="radioButtonModeTransmissionCrossCoefficient.Text" xml:space="preserve">
     <value>透過交差係数</value>
@@ -920,9 +680,6 @@ TDS を入れるには、メイン画面の「原子情報」タブの「原子�
   </data>
   <data name="flowLayoutPanel10.ToolTip" xml:space="preserve">
     <value />
-  </data>
-  <data name="groupBoxHREMoption2.Font" type="System.Drawing.Font, System.Drawing">
-    <value>Yu Gothic UI, 9.75pt</value>
   </data>
   <data name="groupBoxHREMoption2.Text" xml:space="preserve">
     <value>HRTEM オプション</value>
@@ -936,14 +693,8 @@ TDS を入れるには、メイン画面の「原子情報」タブの「原子�
   <data name="numericBoxResolution.ToolTip" xml:space="preserve">
     <value>シミュレーション画像の分解能 (pm/pixel)</value>
   </data>
-  <data name="sizeControl1.Font" type="System.Drawing.Font, System.Drawing">
-    <value>Yu Gothic UI, 9pt</value>
-  </data>
   <data name="sizeControl1.ToolTip" xml:space="preserve">
     <value>シミュレーション画像のサイズ（ピクセル）</value>
-  </data>
-  <data name="groupBoxImageProperty.Font" type="System.Drawing.Font, System.Drawing">
-    <value>Yu Gothic UI, 9.75pt</value>
   </data>
   <data name="groupBoxImageProperty.Text" xml:space="preserve">
     <value>生成画像</value>
@@ -960,9 +711,6 @@ TDS を入れるには、メイン画面の「原子情報」タブの「原子�
 既定の値は手早く様子を見るためのものです。HAADF 像の目安 (200 kV・収束半角 25 mrad・80〜200 mrad・晶帯軸) では、像の平均の誤差は、80 本で Si [001] 4 %・SrTiO₃ [001] 22 %、300 本で 2 %・4 %、600 本でどちらも 1 % です。単位胞の大きい結晶では 1000 以上が要ることがあります。
 STEM 像では、この本数を使うのは「入射方向別」だけです。「行列共有」では「弾性散乱角の上限」と「HOLZ の最高次数」に応じて回折波を選びます。</value>
   </data>
-  <data name="groupBoxDiffractedWaves.Font" type="System.Drawing.Font, System.Drawing">
-    <value>Yu Gothic UI, 9.75pt</value>
-  </data>
   <data name="groupBoxDiffractedWaves.Text" xml:space="preserve">
     <value>回折波の数</value>
   </data>
@@ -974,9 +722,6 @@ STEM 像では、この本数を使うのは「入射方向別」だけです。
   </data>
   <data name="panelModeOptions.ToolTip" xml:space="preserve">
     <value />
-  </data>
-  <data name="groupBoxSimulation.Font" type="System.Drawing.Font, System.Drawing">
-    <value>Yu Gothic UI, 9.75pt, style=Bold</value>
   </data>
   <data name="groupBoxSimulation.Text" xml:space="preserve">
     <value>シミュレーション条件</value>
@@ -995,17 +740,11 @@ STEM 像では、この本数を使うのは「入射方向別」だけです。
 予約項目で、放出 X 線が脱出する経路に沿った自己吸収は
 まだ適用されていません。</value>
   </data>
-  <data name="labelEdxDetectorWindow.Font" type="System.Drawing.Font, System.Drawing">
-    <value>Yu Gothic UI, 9pt</value>
-  </data>
   <data name="labelEdxDetectorWindow.Text" xml:space="preserve">
     <value>検出器</value>
   </data>
   <data name="labelEdxDetectorWindow.ToolTip" xml:space="preserve">
     <value />
-  </data>
-  <data name="comboBoxEdxDetectorWindow.Font" type="System.Drawing.Font, System.Drawing">
-    <value>Yu Gothic UI, 9pt</value>
   </data>
   <data name="comboBoxEdxDetectorWindow.Items" xml:space="preserve">
     <value>窓なし</value>
@@ -1028,14 +767,8 @@ STEM 像では、この本数を使うのは「入射方向別」だけです。
   <data name="flowLayoutPanelEdxDetector.ToolTip" xml:space="preserve">
     <value />
   </data>
-  <data name="labelEdxSummary.Font" type="System.Drawing.Font, System.Drawing">
-    <value>Yu Gothic UI, 9pt</value>
-  </data>
   <data name="labelEdxSummary.ToolTip" xml:space="preserve">
     <value />
-  </data>
-  <data name="checkBoxCalculateEdx.Font" type="System.Drawing.Font, System.Drawing">
-    <value>Yu Gothic UI, 9pt</value>
   </data>
   <data name="checkBoxCalculateEdx.Text" xml:space="preserve">
     <value>EDX マップを計算</value>
@@ -1047,9 +780,6 @@ EDX の強度は、高角に散乱された波にも影響されます。「行�
 B = 0 では収束が遅くなります。Au [001] (20 nm) の例では、自動での Au-L の平均強度が、
 HOLZ の最高次数と上限をともに上げた計算より 24.5 % 高くなりました。</value>
   </data>
-  <data name="checkBoxEdxSelfAbsorption.Font" type="System.Drawing.Font, System.Drawing">
-    <value>Yu Gothic UI, 9pt</value>
-  </data>
   <data name="checkBoxEdxSelfAbsorption.Text" xml:space="preserve">
     <value>自己吸収</value>
   </data>
@@ -1060,9 +790,6 @@ exp(−µT/sin α)（α = 取り出し角）を適用します。
   </data>
   <data name="flowLayoutPanel13.ToolTip" xml:space="preserve">
     <value />
-  </data>
-  <data name="groupBoxSTEMoption4.Font" type="System.Drawing.Font, System.Drawing">
-    <value>Yu Gothic UI, 9.75pt</value>
   </data>
   <data name="groupBoxSTEMoption4.Text" xml:space="preserve">
     <value>STEM-EDX 元素マップ</value>
@@ -1078,9 +805,6 @@ exp(−µT/sin α)（α = 取り出し角）を適用します。
 ます。この角度以上の信号は除外されます。
 STEM 参照像 (ADF / 弾性 / TDS) にのみ適用されます。STEM-EDX マップには使われません。</value>
   </data>
-  <data name="textBoxOuterRadius.Font" type="System.Drawing.Font, System.Drawing">
-    <value>Yu Gothic UI, 9pt</value>
-  </data>
   <data name="textBoxOuterRadius.ToolTip" xml:space="preserve">
     <value>STEM (走査透過電子顕微鏡) 検出器の外側収集角を
 逆格子半径 (nm⁻¹) に換算した値。読み取り専用です。</value>
@@ -1088,9 +812,6 @@ STEM 参照像 (ADF / 弾性 / TDS) にのみ適用されます。STEM-EDX マ�
   <data name="label38.ToolTip" xml:space="preserve">
     <value>STEM (走査透過電子顕微鏡) 検出器の外側収集角を
 逆格子半径 (nm⁻¹) に換算した値。読み取り専用です。</value>
-  </data>
-  <data name="flowLayoutPanelOuterRadius.Font" type="System.Drawing.Font, System.Drawing">
-    <value>Yu Gothic UI, 9pt</value>
   </data>
   <data name="flowLayoutPanelOuterRadius.ToolTip" xml:space="preserve">
     <value />
@@ -1103,16 +824,10 @@ STEM 参照像 (ADF / 弾性 / TDS) にのみ適用されます。STEM-EDX マ�
 ます。この角度より内側の信号は除外されます。
 STEM 参照像 (ADF / 弾性 / TDS) にのみ適用されます。STEM-EDX マップには使われません。</value>
   </data>
-  <data name="textBoxInnerRadius.Font" type="System.Drawing.Font, System.Drawing">
-    <value>Yu Gothic UI, 9pt</value>
-  </data>
   <data name="textBoxInnerRadius.ToolTip" xml:space="preserve">
     <value>STEM検出器の内側角を逆空間半径 sin(θ)/λ
 に換算した値 (nm⁻¹)。検出器内側角から
 自動更新される読み取り専用表示です。</value>
-  </data>
-  <data name="label37.Font" type="System.Drawing.Font, System.Drawing">
-    <value>Yu Gothic UI, 9pt</value>
   </data>
   <data name="label37.ToolTip" xml:space="preserve">
     <value>STEM検出器の内側角を逆空間半径 sin(θ)/λ
@@ -1140,15 +855,9 @@ STEM 参照像 (ADF / 弾性 / TDS) にのみ適用されます。STEM-EDX マ�
     <value>STEM 入射プローブの収束半角 (mrad) を設定します。大きい
 ほどプローブは細くなり、回折コントラストも変わります。</value>
   </data>
-  <data name="textBoxConvRadius.Font" type="System.Drawing.Font, System.Drawing">
-    <value>Yu Gothic UI, 9pt</value>
-  </data>
   <data name="textBoxConvRadius.ToolTip" xml:space="preserve">
     <value>STEM収束半角を逆空間半径 sin(θ)/λ に換算した値 (nm⁻¹)。
 収束半角の変更で自動更新される読み取り専用表示です。</value>
-  </data>
-  <data name="label36.Font" type="System.Drawing.Font, System.Drawing">
-    <value>Yu Gothic UI, 9pt</value>
   </data>
   <data name="label36.ToolTip" xml:space="preserve">
     <value>STEM収束半角を逆空間半径 sin(θ)/λ に換算した値 (nm⁻¹)。
@@ -1157,17 +866,11 @@ STEM 参照像 (ADF / 弾性 / TDS) にのみ適用されます。STEM-EDX マ�
   <data name="flowLayoutPanelConvergenceRadius.ToolTip" xml:space="preserve">
     <value />
   </data>
-  <data name="groupBoxSTEMoption1.Font" type="System.Drawing.Font, System.Drawing">
-    <value>Yu Gothic UI, 9.75pt</value>
-  </data>
   <data name="groupBoxSTEMoption1.Text" xml:space="preserve">
     <value>STEMオプション</value>
   </data>
   <data name="groupBoxSTEMoption1.ToolTip" xml:space="preserve">
     <value />
-  </data>
-  <data name="buttonDetailsOfSpots.Font" type="System.Drawing.Font, System.Drawing">
-    <value>Yu Gothic UI, 8.25pt</value>
   </data>
   <data name="buttonDetailsOfSpots.Text" xml:space="preserve">
     <value>スポット情報</value>
@@ -1175,9 +878,6 @@ STEM 参照像 (ADF / 弾性 / TDS) にのみ適用されます。STEM-EDX マ�
   <data name="buttonDetailsOfSpots.ToolTip" xml:space="preserve">
     <value>対物絞り内に入る回折ビーム
 (スポット)の一覧テーブルを開きます。</value>
-  </data>
-  <data name="label8.Font" type="System.Drawing.Font, System.Drawing">
-    <value>Yu Gothic UI, 8.25pt</value>
   </data>
   <data name="label8.Text" xml:space="preserve">
     <value>対物絞りの大きさは
@@ -1198,14 +898,8 @@ STEM 参照像 (ADF / 弾性 / TDS) にのみ適用されます。STEM-EDX マ�
     <value>対物絞り中心のY方向シフト量 (mrad)。
 暗視野/傾斜結像に使用します。</value>
   </data>
-  <data name="textBoxNumOfSpots.Font" type="System.Drawing.Font, System.Drawing">
-    <value>Yu Gothic UI, 9pt</value>
-  </data>
   <data name="textBoxNumOfSpots.ToolTip" xml:space="preserve">
     <value>対物絞り内に入る回折ビーム(スポット)の本数(読み取り専用)。</value>
-  </data>
-  <data name="label9.Font" type="System.Drawing.Font, System.Drawing">
-    <value>Yu Gothic UI, 9pt</value>
   </data>
   <data name="label9.Text" xml:space="preserve">
     <value>スポット数</value>
@@ -1223,9 +917,6 @@ STEM 参照像 (ADF / 弾性 / TDS) にのみ適用されます。STEM-EDX マ�
     <value>対物絞りの半角 (mrad) を設定します。小さいほど高角度の
 回折波を切り、高分解能の細部がなだらかになります。</value>
   </data>
-  <data name="checkBoxOpenAperture.Font" type="System.Drawing.Font, System.Drawing">
-    <value>Yu Gothic UI, 9pt</value>
-  </data>
   <data name="checkBoxOpenAperture.Text" xml:space="preserve">
     <value>絞り開放</value>
   </data>
@@ -1233,16 +924,10 @@ STEM 参照像 (ADF / 弾性 / TDS) にのみ適用されます。STEM-EDX マ�
     <value>対物絞りを開放(無限大)にし、すべ
 ての回折波を結像に使用します。</value>
   </data>
-  <data name="textBoxObjAperRadius.Font" type="System.Drawing.Font, System.Drawing">
-    <value>Yu Gothic UI, 9pt</value>
-  </data>
   <data name="textBoxObjAperRadius.ToolTip" xml:space="preserve">
     <value>HRTEM対物絞り半径を逆空間半径 sin(θ)/λ
 に換算した値 (nm⁻¹)。対物絞りを通過する
 ビームを決める読み取り専用表示です。</value>
-  </data>
-  <data name="label7.Font" type="System.Drawing.Font, System.Drawing">
-    <value>Yu Gothic UI, 9pt</value>
   </data>
   <data name="label7.ToolTip" xml:space="preserve">
     <value>HRTEM対物絞り半径を逆空間半径 sin(θ)/λ
@@ -1254,9 +939,6 @@ STEM 参照像 (ADF / 弾性 / TDS) にのみ適用されます。STEM-EDX マ�
   </data>
   <data name="flowLayoutPanel6.ToolTip" xml:space="preserve">
     <value />
-  </data>
-  <data name="groupBoxHREMoption1.Font" type="System.Drawing.Font, System.Drawing">
-    <value>Yu Gothic UI, 9.75pt</value>
   </data>
   <data name="groupBoxHREMoption1.Text" xml:space="preserve">
     <value>対物絞り  (HRTEM オプション)</value>
@@ -1275,9 +957,6 @@ STEM 参照像 (ADF / 弾性 / TDS) にのみ適用されます。STEM-EDX マ�
   </data>
   <data name="contextMenuStripTEMcondition.ToolTip" xml:space="preserve">
     <value />
-  </data>
-  <data name="checkBoxCTF.Font" type="System.Drawing.Font, System.Drawing">
-    <value>Yu Gothic UI, 9.75pt</value>
   </data>
   <data name="checkBoxCTF.Text" xml:space="preserve">
     <value>コントラスト伝達関数 (CTF)</value>
@@ -1331,9 +1010,6 @@ CTF（contrast transfer function, コントラスト
 球面収差 Cs から計算される、位相コントラスト
 が最適となる付近のデフォーカス値です。</value>
   </data>
-  <data name="flowLayoutPanelScherzer.Font" type="System.Drawing.Font, System.Drawing">
-    <value>Yu Gothic UI, 9pt</value>
-  </data>
   <data name="flowLayoutPanelScherzer.ToolTip" xml:space="preserve">
     <value />
   </data>
@@ -1356,17 +1032,11 @@ CTF（contrast transfer function, コントラスト
   <data name="flowLayoutPanel3.ToolTip" xml:space="preserve">
     <value />
   </data>
-  <data name="groupBoxTEMConditions.Font" type="System.Drawing.Font, System.Drawing">
-    <value>Yu Gothic UI, 9.75pt</value>
-  </data>
   <data name="groupBoxTEMConditions.Text" xml:space="preserve">
     <value>TEMの条件</value>
   </data>
   <data name="groupBoxTEMConditions.ToolTip" xml:space="preserve">
     <value />
-  </data>
-  <data name="groupBoxOpticalProperty.Font" type="System.Drawing.Font, System.Drawing">
-    <value>Yu Gothic UI, 9.75pt, style=Bold</value>
   </data>
   <data name="groupBoxOpticalProperty.Text" xml:space="preserve">
     <value>光学条件</value>
@@ -1374,24 +1044,15 @@ CTF（contrast transfer function, コントラスト
   <data name="groupBoxOpticalProperty.ToolTip" xml:space="preserve">
     <value />
   </data>
-  <data name="radioButtonHRTEM.Font" type="System.Drawing.Font, System.Drawing">
-    <value>Yu Gothic UI, 9.75pt</value>
-  </data>
   <data name="radioButtonHRTEM.ToolTip" xml:space="preserve">
     <value>HRTEM（high-resolution transmission electron
 microscopy, 高分解能透過電子顕微鏡）像を、選択した
 結晶・厚さ・デフォーカス条件でシミュレートします。</value>
   </data>
-  <data name="radioButtonSTEM.Font" type="System.Drawing.Font, System.Drawing">
-    <value>Yu Gothic UI, 9.75pt</value>
-  </data>
   <data name="radioButtonSTEM.ToolTip" xml:space="preserve">
     <value>STEM（scanning transmission electron
 microscopy, 走査透過電子顕微鏡）像を、収束半角と
 環状検出器の設定でシミュレートします。</value>
-  </data>
-  <data name="radioButtonProjectedPotential.Font" type="System.Drawing.Font, System.Drawing">
-    <value>Yu Gothic UI, 9.75pt</value>
   </data>
   <data name="radioButtonProjectedPotential.Text" xml:space="preserve">
     <value>ポテンシャル</value>
@@ -1402,9 +1063,6 @@ microscopy, 走査透過電子顕微鏡）像を、収束半角と
   </data>
   <data name="flowLayoutPanelImageType.ToolTip" xml:space="preserve">
     <value />
-  </data>
-  <data name="groupBoxImageMode.Font" type="System.Drawing.Font, System.Drawing">
-    <value>Yu Gothic UI, 9.75pt, style=Bold</value>
   </data>
   <data name="groupBoxImageMode.Text" xml:space="preserve">
     <value>イメージモード</value>
@@ -1419,9 +1077,6 @@ microscopy, 走査透過電子顕微鏡）像を、収束半角と
     <value>試料の厚さです。「シリーズ画像」で「試料厚さ (nm)」に
 チェックを入れたときだけ、この値は使われません。</value>
   </data>
-  <data name="groupBoxSampleProperty.Font" type="System.Drawing.Font, System.Drawing">
-    <value>Yu Gothic UI, 9.75pt, style=Bold</value>
-  </data>
   <data name="groupBoxSampleProperty.Text" xml:space="preserve">
     <value>試料情報</value>
   </data>
@@ -1431,9 +1086,6 @@ microscopy, 走査透過電子顕微鏡）像を、収束半角と
   <data name="flowLayoutPanelModeSelection.ToolTip" xml:space="preserve">
     <value />
   </data>
-  <data name="checkBoxPreset.Font" type="System.Drawing.Font, System.Drawing">
-    <value>Yu Gothic UI, 9pt</value>
-  </data>
   <data name="checkBoxPreset.Text" xml:space="preserve">
     <value>条件プリセット</value>
   </data>
@@ -1441,17 +1093,11 @@ microscopy, 走査透過電子顕微鏡）像を、収束半角と
     <value>プリセット設定ウィンドウ(TEM撮影条件を保存・
 呼び出し)の表示/非表示を切り替えます。</value>
   </data>
-  <data name="checkBoxRealTimeSimulation.Font" type="System.Drawing.Font, System.Drawing">
-    <value>Yu Gothic UI, 9pt</value>
-  </data>
   <data name="checkBoxRealTimeSimulation.Text" xml:space="preserve">
     <value>リアルタイム計算</value>
   </data>
   <data name="checkBoxRealTimeSimulation.ToolTip" xml:space="preserve">
     <value>チェックすると、結晶の回転に合わせて即座に画像が計算されます</value>
-  </data>
-  <data name="buttonSimulate.Font" type="System.Drawing.Font, System.Drawing">
-    <value>Yu Gothic UI, 9.75pt</value>
   </data>
   <data name="buttonSimulate.Text" xml:space="preserve">
     <value>シミュレート</value>
@@ -1468,9 +1114,6 @@ microscopy, 走査透過電子顕微鏡）像を、収束半角と
   </data>
   <data name="splitContainer1.ToolTip" xml:space="preserve">
     <value />
-  </data>
-  <data name="menuStrip1.Font" type="System.Drawing.Font, System.Drawing">
-    <value>Yu Gothic UI, 9pt</value>
   </data>
   <data name="toolStripMenuItemSavePNG.Text" xml:space="preserve">
     <value>画像として (PNG 形式)...</value>
@@ -1521,9 +1164,6 @@ microscopy, 走査透過電子顕微鏡）像を、収束半角と
     <value>今の計算条件 (条件プリセットと同じ項目) を XML ファイル (*.rpis) に
 保存します。別の PC で読み込んだり、共同研究者と共有したりできます。</value>
   </data>
-  <data name="fileToolStripMenuItem.Font" type="System.Drawing.Font, System.Drawing">
-    <value>Yu Gothic UI, 9.75pt</value>
-  </data>
   <data name="fileToolStripMenuItem.Text" xml:space="preserve">
     <value>ファイル</value>
   </data>
@@ -1547,17 +1187,11 @@ Managed code(.NET)。通常は Native が高速です。</value>
 code(高速な C++/Eigen ネイティブ)または
 Managed code(.NET)。通常は Native が高速です。</value>
   </data>
-  <data name="helpToolStripMenuItem.Font" type="System.Drawing.Font, System.Drawing">
-    <value>Yu Gothic UI, 9.75pt</value>
-  </data>
   <data name="helpToolStripMenuItem.Text" xml:space="preserve">
     <value>ヘルプ</value>
   </data>
   <data name="menuStrip1.ToolTip" xml:space="preserve">
     <value />
-  </data>
-  <data name="buttonStop.Font" type="System.Drawing.Font, System.Drawing">
-    <value>Yu Gothic UI, 9.75pt</value>
   </data>
   <data name="buttonStop.Text" xml:space="preserve">
     <value>停止</value>
@@ -1568,17 +1202,11 @@ Managed code(.NET)。通常は Native が高速です。</value>
   <data name="statusStrip1.ToolTip" xml:space="preserve">
     <value />
   </data>
-  <data name="$this.Font" type="System.Drawing.Font, System.Drawing">
-    <value>Yu Gothic UI, 9.75pt</value>
-  </data>
   <data name="$this.Text" xml:space="preserve">
     <value>HRTEM/STEM シミュレータ</value>
   </data>
   <data name="$this.ToolTip" xml:space="preserve">
     <value />
-  </data>
-  <data name="checkBoxEdxLineSeries.Font" type="System.Drawing.Font, System.Drawing">
-    <value>Yu Gothic UI, 9pt</value>
   </data>
   <data name="checkBoxEdxLineSeries.Text" xml:space="preserve">
     <value>特性 X 線 (Kα, Lα…)</value>
@@ -1643,9 +1271,6 @@ Auger 遷移によるカスケードは考慮していません (Mα は約 5 % 
   <data name="shortcutHint08ToolStripMenuItem.Text" xml:space="preserve">
     <value>マウス移動（ボタンなし） : カーソル位置の座標（pm）とピクセル値を表示</value>
   </data>
-  <data name="checkBoxStemElasticLimitAuto.Font" type="System.Drawing.Font, System.Drawing">
-    <value>Yu Gothic UI, 9pt</value>
-  </data>
   <data name="numericBoxStemElasticLimit.HeaderText" xml:space="preserve">
     <value>弾性散乱角の上限</value>
   </data>
@@ -1663,5 +1288,380 @@ Auger 遷移によるカスケードは考慮していません (Mα は約 5 % 
 大きくすると、計算に含める回折波が増え、計算時間とメモリ使用量も増えます。「入射方向別」の「回折波の数」にあたる設定です。
 自動: 200 kV・収束半角 25 mrad では約 75 mrad、EDX マップも計算する場合は約 100〜150 mrad が目安です (占有率が 0 でない原子サイトの B の最小値が小さいほど、通常は大きくなります)。実際の上限は、HOLZ リングやメモリなどの条件によっても変わります。
 上限を超える角度の弾性散乱は像に含まれません。熱散漫散乱は検出器の全範囲で計算します。</value>
+  </data>
+  <data name="label23.Font" type="System.Drawing.Font, System.Drawing">
+    <value>Yu Gothic UI, 8.25pt</value>
+  </data>
+  <data name="label19.Font" type="System.Drawing.Font, System.Drawing">
+    <value>Yu Gothic UI, 8.25pt</value>
+  </data>
+  <data name="radioButtonSTEM_target_TDS.Font" type="System.Drawing.Font, System.Drawing">
+    <value>Yu Gothic UI, 9pt</value>
+  </data>
+  <data name="radioButtonSTEM.Font" type="System.Drawing.Font, System.Drawing">
+    <value>Yu Gothic UI, 9.75pt</value>
+  </data>
+  <data name="groupBoxTEMConditions.Font" type="System.Drawing.Font, System.Drawing">
+    <value>Yu Gothic UI, 9.75pt</value>
+  </data>
+  <data name="checkBoxNormarizeIndividually.Font" type="System.Drawing.Font, System.Drawing">
+    <value>Yu Gothic UI, 8.25pt</value>
+  </data>
+  <data name="groupBoxHREMoption2.Font" type="System.Drawing.Font, System.Drawing">
+    <value>Yu Gothic UI, 9.75pt</value>
+  </data>
+  <data name="groupBoxHREMoption1.Font" type="System.Drawing.Font, System.Drawing">
+    <value>Yu Gothic UI, 9.75pt</value>
+  </data>
+  <data name="groupBoxSampleProperty.Font" type="System.Drawing.Font, System.Drawing">
+    <value>Yu Gothic UI, 9.75pt, style=Bold</value>
+  </data>
+  <data name="helpToolStripMenuItem.Font" type="System.Drawing.Font, System.Drawing">
+    <value>Yu Gothic UI, 9.75pt</value>
+  </data>
+  <data name="label8.Font" type="System.Drawing.Font, System.Drawing">
+    <value>Yu Gothic UI, 8.25pt</value>
+  </data>
+  <data name="radioButtonPotentialShowRealAndImag.Font" type="System.Drawing.Font, System.Drawing">
+    <value>Yu Gothic UI, 9pt</value>
+  </data>
+  <data name="radioButtonPotentialShowReal.Font" type="System.Drawing.Font, System.Drawing">
+    <value>Yu Gothic UI, 9pt</value>
+  </data>
+  <data name="checkBoxPotentialUg.Font" type="System.Drawing.Font, System.Drawing">
+    <value>Yu Gothic UI, 9pt</value>
+  </data>
+  <data name="labelEdxDetectorWindow.Font" type="System.Drawing.Font, System.Drawing">
+    <value>Yu Gothic UI, 9pt</value>
+  </data>
+  <data name="label13.Font" type="System.Drawing.Font, System.Drawing">
+    <value>Yu Gothic UI, 8.25pt</value>
+  </data>
+  <data name="checkBoxPreset.Font" type="System.Drawing.Font, System.Drawing">
+    <value>Yu Gothic UI, 9pt</value>
+  </data>
+  <data name="labelEdxProbeGrid.Font" type="System.Drawing.Font, System.Drawing">
+    <value>Yu Gothic UI, 9pt</value>
+  </data>
+  <data name="labelStemMethod.Font" type="System.Drawing.Font, System.Drawing">
+    <value>Yu Gothic UI, 9pt</value>
+  </data>
+  <data name="comboBoxStemMethod.Font" type="System.Drawing.Font, System.Drawing">
+    <value>Yu Gothic UI, 9pt</value>
+  </data>
+  <data name="labelStemHolzLayers.Font" type="System.Drawing.Font, System.Drawing">
+    <value>Yu Gothic UI, 9pt</value>
+  </data>
+  <data name="comboBoxStemHolzLayers.Font" type="System.Drawing.Font, System.Drawing">
+    <value>Yu Gothic UI, 9pt</value>
+  </data>
+  <data name="labelStemForecast.Font" type="System.Drawing.Font, System.Drawing">
+    <value>Yu Gothic UI, 8.25pt</value>
+  </data>
+  <data name="labelStemStaticLattice.Font" type="System.Drawing.Font, System.Drawing">
+    <value>Yu Gothic UI, 9pt</value>
+  </data>
+  <data name="labelStemBasis.Font" type="System.Drawing.Font, System.Drawing">
+    <value>Yu Gothic UI, 8.25pt</value>
+  </data>
+  <data name="labelStemRingBeams.Font" type="System.Drawing.Font, System.Drawing">
+    <value>Yu Gothic UI, 8.25pt</value>
+  </data>
+  <data name="checkBoxShowLabel.Font" type="System.Drawing.Font, System.Drawing">
+    <value>Yu Gothic UI, 9pt</value>
+  </data>
+  <data name="groupBoxNormalization.Font" type="System.Drawing.Font, System.Drawing">
+    <value>Yu Gothic UI, 9.75pt</value>
+  </data>
+  <data name="fileToolStripMenuItem.Font" type="System.Drawing.Font, System.Drawing">
+    <value>Yu Gothic UI, 9.75pt</value>
+  </data>
+  <data name="labelMousePositionValue.Font" type="System.Drawing.Font, System.Drawing">
+    <value>Yu Gothic UI, 9pt</value>
+  </data>
+  <data name="checkBoxGaussianBlur.Font" type="System.Drawing.Font, System.Drawing">
+    <value>Yu Gothic UI, 9pt</value>
+  </data>
+  <data name="radioButtonSTEM_target_elas.Font" type="System.Drawing.Font, System.Drawing">
+    <value>Yu Gothic UI, 9pt</value>
+  </data>
+  <data name="radioButtonPotentialModeRealAndImag.Font" type="System.Drawing.Font, System.Drawing">
+    <value>Yu Gothic UI, 9pt</value>
+  </data>
+  <data name="radioButtonSTEM_target_EDX.Font" type="System.Drawing.Font, System.Drawing">
+    <value>Yu Gothic UI, 9pt</value>
+  </data>
+  <data name="label29.Font" type="System.Drawing.Font, System.Drawing">
+    <value>Yu Gothic UI, 8.25pt</value>
+  </data>
+  <data name="checkBoxPotentialUgPrime.Font" type="System.Drawing.Font, System.Drawing">
+    <value>Yu Gothic UI, 9pt</value>
+  </data>
+  <data name="radioButtonModeTransmissionCrossCoefficient.Font" type="System.Drawing.Font, System.Drawing">
+    <value>Yu Gothic UI, 9pt</value>
+  </data>
+  <data name="$this.Font" type="System.Drawing.Font, System.Drawing">
+    <value>Yu Gothic UI, 9.75pt</value>
+  </data>
+  <data name="flowLayoutPanelOuterRadius.Font" type="System.Drawing.Font, System.Drawing">
+    <value>Yu Gothic UI, 9pt</value>
+  </data>
+  <data name="menuStrip1.Font" type="System.Drawing.Font, System.Drawing">
+    <value>Yu Gothic UI, 9pt</value>
+  </data>
+  <data name="comboBoxEdxDisplay.Font" type="System.Drawing.Font, System.Drawing">
+    <value>Yu Gothic UI, 9pt</value>
+  </data>
+  <data name="label16.Font" type="System.Drawing.Font, System.Drawing">
+    <value>Yu Gothic UI, 8.25pt</value>
+  </data>
+  <data name="label11.Font" type="System.Drawing.Font, System.Drawing">
+    <value>Yu Gothic UI, 8.25pt</value>
+  </data>
+  <data name="radioButtonProjectedPotential.Font" type="System.Drawing.Font, System.Drawing">
+    <value>Yu Gothic UI, 9.75pt</value>
+  </data>
+  <data name="label27.Font" type="System.Drawing.Font, System.Drawing">
+    <value>Yu Gothic UI, 8.25pt</value>
+  </data>
+  <data name="checkBoxEdxCommonScale.Font" type="System.Drawing.Font, System.Drawing">
+    <value>Yu Gothic UI, 8.25pt</value>
+  </data>
+  <data name="labelMousePositionY.Font" type="System.Drawing.Font, System.Drawing">
+    <value>Yu Gothic UI, 9pt</value>
+  </data>
+  <data name="checkBoxIntensityMin.Font" type="System.Drawing.Font, System.Drawing">
+    <value>Yu Gothic UI, 9pt</value>
+  </data>
+  <data name="groupBoxSTEMoption1.Font" type="System.Drawing.Font, System.Drawing">
+    <value>Yu Gothic UI, 9.75pt</value>
+  </data>
+  <data name="labelMousePositionX.Font" type="System.Drawing.Font, System.Drawing">
+    <value>Yu Gothic UI, 9pt</value>
+  </data>
+  <data name="checkBoxRealTimeSimulation.Font" type="System.Drawing.Font, System.Drawing">
+    <value>Yu Gothic UI, 9pt</value>
+  </data>
+  <data name="label9.Font" type="System.Drawing.Font, System.Drawing">
+    <value>Yu Gothic UI, 9pt</value>
+  </data>
+  <data name="textBoxOuterRadius.Font" type="System.Drawing.Font, System.Drawing">
+    <value>Yu Gothic UI, 9pt</value>
+  </data>
+  <data name="radioButtonPotentialShowMag.Font" type="System.Drawing.Font, System.Drawing">
+    <value>Yu Gothic UI, 9pt</value>
+  </data>
+  <data name="radioButtonSTEM_target_both.Font" type="System.Drawing.Font, System.Drawing">
+    <value>Yu Gothic UI, 9pt</value>
+  </data>
+  <data name="label22.Font" type="System.Drawing.Font, System.Drawing">
+    <value>Yu Gothic UI, 8.25pt</value>
+  </data>
+  <data name="radioButtonPotentialShowMagAndPhase.Font" type="System.Drawing.Font, System.Drawing">
+    <value>Yu Gothic UI, 9pt</value>
+  </data>
+  <data name="label36.Font" type="System.Drawing.Font, System.Drawing">
+    <value>Yu Gothic UI, 9pt</value>
+  </data>
+  <data name="comboBoxScaleColorScale.Font" type="System.Drawing.Font, System.Drawing">
+    <value>Yu Gothic UI, 9pt</value>
+  </data>
+  <data name="groupBoxPotentialOption.Font" type="System.Drawing.Font, System.Drawing">
+    <value>Yu Gothic UI, 9.75pt</value>
+  </data>
+  <data name="label6.Font" type="System.Drawing.Font, System.Drawing">
+    <value>Yu Gothic UI, 9pt</value>
+  </data>
+  <data name="label15.Font" type="System.Drawing.Font, System.Drawing">
+    <value>Yu Gothic UI, 8.25pt</value>
+  </data>
+  <data name="textBoxInnerRadius.Font" type="System.Drawing.Font, System.Drawing">
+    <value>Yu Gothic UI, 9pt</value>
+  </data>
+  <data name="colorControlLabel.Font" type="System.Drawing.Font, System.Drawing">
+    <value>Yu Gothic UI, 9.75pt</value>
+  </data>
+  <data name="sizeControl1.Font" type="System.Drawing.Font, System.Drawing">
+    <value>Yu Gothic UI, 9pt</value>
+  </data>
+  <data name="label18.Font" type="System.Drawing.Font, System.Drawing">
+    <value>Yu Gothic UI, 8.25pt</value>
+  </data>
+  <data name="colorControlScale.Font" type="System.Drawing.Font, System.Drawing">
+    <value>Yu Gothic UI, 9.75pt</value>
+  </data>
+  <data name="flowLayoutPanelScherzer.Font" type="System.Drawing.Font, System.Drawing">
+    <value>Yu Gothic UI, 9pt</value>
+  </data>
+  <data name="groupBoxSTEMoption2.Font" type="System.Drawing.Font, System.Drawing">
+    <value>Yu Gothic UI, 9.75pt</value>
+  </data>
+  <data name="label30.Font" type="System.Drawing.Font, System.Drawing">
+    <value>Yu Gothic UI, 8.25pt</value>
+  </data>
+  <data name="label37.Font" type="System.Drawing.Font, System.Drawing">
+    <value>Yu Gothic UI, 9pt</value>
+  </data>
+  <data name="textBoxNumOfSpots.Font" type="System.Drawing.Font, System.Drawing">
+    <value>Yu Gothic UI, 9pt</value>
+  </data>
+  <data name="comboBoxEdxDetectorWindow.Font" type="System.Drawing.Font, System.Drawing">
+    <value>Yu Gothic UI, 9pt</value>
+  </data>
+  <data name="label21.Font" type="System.Drawing.Font, System.Drawing">
+    <value>Yu Gothic UI, 8.25pt</value>
+  </data>
+  <data name="radioButtonHorizontalThickness.Font" type="System.Drawing.Font, System.Drawing">
+    <value>Yu Gothic UI, 9pt</value>
+  </data>
+  <data name="textBoxDefocusList.Font" type="System.Drawing.Font, System.Drawing">
+    <value>Yu Gothic UI, 9pt</value>
+  </data>
+  <data name="radioButtonHorizontalDefocus.Font" type="System.Drawing.Font, System.Drawing">
+    <value>Yu Gothic UI, 9pt</value>
+  </data>
+  <data name="checkBoxSerialDefocus.Font" type="System.Drawing.Font, System.Drawing">
+    <value>Yu Gothic UI, 9pt</value>
+  </data>
+  <data name="groupBoxOpticalProperty.Font" type="System.Drawing.Font, System.Drawing">
+    <value>Yu Gothic UI, 9.75pt, style=Bold</value>
+  </data>
+  <data name="textBoxConvRadius.Font" type="System.Drawing.Font, System.Drawing">
+    <value>Yu Gothic UI, 9pt</value>
+  </data>
+  <data name="label10.Font" type="System.Drawing.Font, System.Drawing">
+    <value>Yu Gothic UI, 8.25pt</value>
+  </data>
+  <data name="radioButtonPotentialModeMagAndPhase.Font" type="System.Drawing.Font, System.Drawing">
+    <value>Yu Gothic UI, 9pt</value>
+  </data>
+  <data name="radioButtonHRTEM.Font" type="System.Drawing.Font, System.Drawing">
+    <value>Yu Gothic UI, 9.75pt</value>
+  </data>
+  <data name="groupBoxImageProperty.Font" type="System.Drawing.Font, System.Drawing">
+    <value>Yu Gothic UI, 9.75pt</value>
+  </data>
+  <data name="label33.Font" type="System.Drawing.Font, System.Drawing">
+    <value>Yu Gothic UI, 8.25pt</value>
+  </data>
+  <data name="radioButtonModeQuasiCoherent.Font" type="System.Drawing.Font, System.Drawing">
+    <value>Yu Gothic UI, 9pt</value>
+  </data>
+  <data name="label31.Font" type="System.Drawing.Font, System.Drawing">
+    <value>Yu Gothic UI, 8.25pt</value>
+  </data>
+  <data name="groupBoxAdjust.Font" type="System.Drawing.Font, System.Drawing">
+    <value>Yu Gothic UI, 9.75pt</value>
+  </data>
+  <data name="label17.Font" type="System.Drawing.Font, System.Drawing">
+    <value>Yu Gothic UI, 8.25pt</value>
+  </data>
+  <data name="checkBoxIntensityMax.Font" type="System.Drawing.Font, System.Drawing">
+    <value>Yu Gothic UI, 9pt</value>
+  </data>
+  <data name="textBoxObjAperRadius.Font" type="System.Drawing.Font, System.Drawing">
+    <value>Yu Gothic UI, 9pt</value>
+  </data>
+  <data name="groupBoxSTEMoption4.Font" type="System.Drawing.Font, System.Drawing">
+    <value>Yu Gothic UI, 9.75pt</value>
+  </data>
+  <data name="buttonStop.Font" type="System.Drawing.Font, System.Drawing">
+    <value>Yu Gothic UI, 9.75pt</value>
+  </data>
+  <data name="checkBoxCalculateEdx.Font" type="System.Drawing.Font, System.Drawing">
+    <value>Yu Gothic UI, 9pt</value>
+  </data>
+  <data name="groupBoxDisplay.Font" type="System.Drawing.Font, System.Drawing">
+    <value>Yu Gothic UI, 9.75pt</value>
+  </data>
+  <data name="groupBoxSimulation.Font" type="System.Drawing.Font, System.Drawing">
+    <value>Yu Gothic UI, 9.75pt, style=Bold</value>
+  </data>
+  <data name="buttonDetailsOfSpots.Font" type="System.Drawing.Font, System.Drawing">
+    <value>Yu Gothic UI, 8.25pt</value>
+  </data>
+  <data name="label12.Font" type="System.Drawing.Font, System.Drawing">
+    <value>Yu Gothic UI, 8.25pt</value>
+  </data>
+  <data name="groupBoxDiffractedWaves.Font" type="System.Drawing.Font, System.Drawing">
+    <value>Yu Gothic UI, 9.75pt</value>
+  </data>
+  <data name="label24.Font" type="System.Drawing.Font, System.Drawing">
+    <value>Yu Gothic UI, 8.25pt</value>
+  </data>
+  <data name="trackBarAdvancedMax.Font" type="System.Drawing.Font, System.Drawing">
+    <value>Yu Gothic UI, 9pt</value>
+  </data>
+  <data name="labelEdxSummary.Font" type="System.Drawing.Font, System.Drawing">
+    <value>Yu Gothic UI, 9pt</value>
+  </data>
+  <data name="radioButtonPotentialShowImag.Font" type="System.Drawing.Font, System.Drawing">
+    <value>Yu Gothic UI, 9pt</value>
+  </data>
+  <data name="radioButtonSingleMode.Font" type="System.Drawing.Font, System.Drawing">
+    <value>Yu Gothic UI, 9pt</value>
+  </data>
+  <data name="label14.Font" type="System.Drawing.Font, System.Drawing">
+    <value>Yu Gothic UI, 8.25pt</value>
+  </data>
+  <data name="checkBoxShowScale.Font" type="System.Drawing.Font, System.Drawing">
+    <value>Yu Gothic UI, 9pt</value>
+  </data>
+  <data name="checkBoxOpenAperture.Font" type="System.Drawing.Font, System.Drawing">
+    <value>Yu Gothic UI, 9pt</value>
+  </data>
+  <data name="label20.Font" type="System.Drawing.Font, System.Drawing">
+    <value>Yu Gothic UI, 8.25pt</value>
+  </data>
+  <data name="checkBoxCTF.Font" type="System.Drawing.Font, System.Drawing">
+    <value>Yu Gothic UI, 9.75pt</value>
+  </data>
+  <data name="checkBoxSerialThickness.Font" type="System.Drawing.Font, System.Drawing">
+    <value>Yu Gothic UI, 9pt</value>
+  </data>
+  <data name="label26.Font" type="System.Drawing.Font, System.Drawing">
+    <value>Yu Gothic UI, 8.25pt</value>
+  </data>
+  <data name="trackBarAdvancedMin.Font" type="System.Drawing.Font, System.Drawing">
+    <value>Yu Gothic UI, 9pt</value>
+  </data>
+  <data name="radioButtonSerialMode.Font" type="System.Drawing.Font, System.Drawing">
+    <value>Yu Gothic UI, 9pt</value>
+  </data>
+  <data name="groupBoxSerialImage.Font" type="System.Drawing.Font, System.Drawing">
+    <value>Yu Gothic UI, 9.75pt</value>
+  </data>
+  <data name="textBoxThicknessList.Font" type="System.Drawing.Font, System.Drawing">
+    <value>Yu Gothic UI, 9pt</value>
+  </data>
+  <data name="label25.Font" type="System.Drawing.Font, System.Drawing">
+    <value>Yu Gothic UI, 9pt</value>
+  </data>
+  <data name="radioButtonPotentialShowPhase.Font" type="System.Drawing.Font, System.Drawing">
+    <value>Yu Gothic UI, 9pt</value>
+  </data>
+  <data name="groupBoxImageMode.Font" type="System.Drawing.Font, System.Drawing">
+    <value>Yu Gothic UI, 9.75pt, style=Bold</value>
+  </data>
+  <data name="label7.Font" type="System.Drawing.Font, System.Drawing">
+    <value>Yu Gothic UI, 9pt</value>
+  </data>
+  <data name="checkBoxShowUnitcell.Font" type="System.Drawing.Font, System.Drawing">
+    <value>Yu Gothic UI, 9pt</value>
+  </data>
+  <data name="label28.Font" type="System.Drawing.Font, System.Drawing">
+    <value>Yu Gothic UI, 8.25pt</value>
+  </data>
+  <data name="checkBoxEdxSelfAbsorption.Font" type="System.Drawing.Font, System.Drawing">
+    <value>Yu Gothic UI, 9pt</value>
+  </data>
+  <data name="buttonSimulate.Font" type="System.Drawing.Font, System.Drawing">
+    <value>Yu Gothic UI, 9.75pt</value>
+  </data>
+  <data name="checkBoxEdxLineSeries.Font" type="System.Drawing.Font, System.Drawing">
+    <value>Yu Gothic UI, 9pt</value>
+  </data>
+  <data name="checkBoxStemElasticLimitAuto.Font" type="System.Drawing.Font, System.Drawing">
+    <value>Yu Gothic UI, 9pt</value>
   </data>
 </root>

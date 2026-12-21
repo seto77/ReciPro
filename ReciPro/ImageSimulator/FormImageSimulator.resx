@@ -1517,7 +1517,7 @@ Auto: estimates the scattering strength and the thermal damping of each zone, an
     <value>True</value>
   </data>
   <data name="labelStemForecast.Font" type="System.Drawing.Font, System.Drawing">
-    <value>Segoe UI, 9pt</value>
+    <value>Segoe UI, 8.25pt</value>
   </data>
   <data name="labelStemForecast.Location" type="System.Drawing.Point, System.Drawing">
     <value>8, 24</value>
@@ -1615,7 +1615,7 @@ Per direction: calculates dynamical diffraction for each incident direction with
     <value>True</value>
   </data>
   <data name="labelStemBasis.Font" type="System.Drawing.Font, System.Drawing">
-    <value>Segoe UI, 9pt</value>
+    <value>Segoe UI, 8.25pt</value>
   </data>
   <data name="labelStemBasis.Margin" type="System.Windows.Forms.Padding, System.Windows.Forms">
     <value>8, 0, 0, 1</value>
@@ -1642,7 +1642,7 @@ Per direction: calculates dynamical diffraction for each incident direction with
     <value>True</value>
   </data>
   <data name="labelStemRingBeams.Font" type="System.Drawing.Font, System.Drawing">
-    <value>Segoe UI, 9pt</value>
+    <value>Segoe UI, 8.25pt</value>
   </data>
   <data name="labelStemRingBeams.Margin" type="System.Windows.Forms.Padding, System.Windows.Forms">
     <value>8, 0, 0, 3</value>
