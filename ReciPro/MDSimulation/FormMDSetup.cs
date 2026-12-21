@@ -5,9 +5,9 @@ using System.Globalization;
 using System.Linq;
 using System.Windows.Forms;
 using Crystallography; // 261219Cl 追加 (U1): Localization.Loc
-using ReciPro.Atomistics.Model;
-using ReciPro.Atomistics.Presentation;
-using ReciPro.Atomistics.Runs;
+using Crystallography.MD.Model;
+using ReciPro.MDSimulation.Presentation;
+using Crystallography.MD.Runs;
 
 namespace ReciPro.MDSimulation;
 
@@ -301,7 +301,7 @@ internal partial class FormMDSetup : Form
             DialogResult = DialogResult.OK;
             Close();
         }
-        catch (Exception ex) when (ex is ArgumentException or InvalidOperationException or Atomistics.Forces.ForceEvaluationException)
+        catch (Exception ex) when (ex is ArgumentException or InvalidOperationException or Crystallography.MD.Forces.ForceEvaluationException)
         {
             labelResult.Text = $"This setup cannot run: {ex.Message}";
         }

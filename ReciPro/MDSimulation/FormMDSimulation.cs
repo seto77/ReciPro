@@ -7,10 +7,10 @@ using System.Numerics;
 using System.Windows.Forms;
 using Crystallography;
 using Crystallography.Controls;
-using ReciPro.Atomistics.Execution;
-using ReciPro.Atomistics.Model;
-using ReciPro.Atomistics.Presentation; // 261218Cl 追加 (D364)
-using ReciPro.Atomistics.Runs;
+using Crystallography.MD.Execution;
+using Crystallography.MD.Model;
+using ReciPro.MDSimulation.Presentation; // 261218Cl 追加 (D364)
+using Crystallography.MD.Runs;
 
 namespace ReciPro.MDSimulation;
 

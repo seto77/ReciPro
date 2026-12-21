@@ -18,3 +18,7 @@
 	path = Crystallography.Mcp
 	url = https://github.com/seto77/Crystallography.Mcp.git
 	branch = main
+[submodule "Crystallography.MD"]
+	path = Crystallography.MD
+	url = https://github.com/seto77/Crystallography.MD.git
+	branch = main

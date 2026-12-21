@@ -216,6 +216,8 @@ jobs:
           dotnet publish ReciPro\ReciPro.csproj -c Release -p:Platform=x64 --self-contained false -o $s --no-restore `
             -p:AssemblyVersion=${{ needs.prepare.outputs.assembly_version }} -p:FileVersion=${{ needs.prepare.outputs.assembly_version }}
           if ($LASTEXITCODE -ne 0) { throw "x64 publish failed." }
+          # 261221Ch 追加 (I99): 旗なしの MSI 用の出力に MD の核と窓がないこと。
+          .\.github\scripts\check_md_sandbox.ps1 -Directory $s
           # Crystallography.Native 3 flavor は publish グラフ外 (vcxproj が bin\Release へ後置き) → 明示コピー
           $native = Get-ChildItem "ReciPro\bin\Release" -Filter "Crystallography.Native*.dll" -File
           if ($native.Count -ne 3) { throw "native DLL count != 3: $($native.Count)" }
@@ -330,6 +332,9 @@ jobs:
             -p:PublishTrimmed=false `
             -p:SatelliteResourceLanguages=en%3Bja%3Bde%3Bfr%3Bes%3Bpt%3Bit%3Bru%3Bzh-Hans%3Bzh-Hant%3Bko `
             -o $publishDir
+          # 261221Ch 追加 (I99): 格納対象は RejectMdSandboxBundle、外に残る DLL はここで検査する。
+          if ($LASTEXITCODE -ne 0) { throw "Single-file publish failed." }
+          .\.github\scripts\check_md_sandbox.ps1 -Directory $publishDir -Mode SingleFile
 
           # 260602Cl ★ReciPro 固有: Crystallography.Native*.dll は ProjectReference でも Content でも PackageReference でもなく、
           #          vcxproj の OutDir 経由で ReciPro\bin\Release に置かれるだけなので publish 出力には含まれない。

@@ -2,8 +2,8 @@
 using System;
 using System.Collections.Generic; // 261218Cl 追加 (E5)
 using System.Windows.Forms;
-using ReciPro.Atomistics.Model; // 261218Cl 追加 (E5)
-using ReciPro.Atomistics.Presentation; // 261218Cl 追加 (E5)
+using Crystallography.MD.Model; // 261218Cl 追加 (E5)
+using ReciPro.MDSimulation.Presentation; // 261218Cl 追加 (E5)
 
 namespace ReciPro.MDSimulation;
 

@@ -3,9 +3,9 @@ using System;
 using System.Globalization; // 261219Cl 追加 (U1)
 using System.Windows.Forms;
 using Crystallography; // 261219Cl 追加 (U1): Localization.Loc
-using ReciPro.Atomistics.Model;
-using ReciPro.Atomistics.Presentation;
-using ReciPro.Atomistics.Runs;
+using Crystallography.MD.Model;
+using ReciPro.MDSimulation.Presentation;
+using Crystallography.MD.Runs;
 
 namespace ReciPro.MDSimulation;
 

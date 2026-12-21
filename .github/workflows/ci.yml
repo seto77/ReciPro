@@ -31,7 +31,7 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v5
         with:
-          submodules: recursive # 共有 lib は git submodule (Crystallography / .Controls / .OpenGL / .Native)
+          submodules: recursive # 共有 lib と Crystallography.MD は git submodule
 
       # 261111Cl: .NET 11 GA. Follow the 11.0 SDK line as global.json does (261106Ch pinned RC 3: "11.0.100-rc.3.26522.148").
       # - name: Setup .NET 10
@@ -49,22 +49,24 @@ jobs:
       - name: Build
         run: dotnet build ReciPro\ReciPro.csproj -c Release -p:Platform=x64 --no-restore
 
-      # 261217Cl 追加 (MD Sandbox の試作 V1a、codex2 I54-D D311・I54-P P273): 旗なし (公開と同じ組み方) の出力に MD の核と窓が入っていないこと
+      # 261221Ch 変更 (I99): 通常ビルドの旧検査を新旧両名に広げ、配布と共用する。
       - name: Check (no MD Sandbox in the normal build)
         shell: pwsh
-        run: |
-          if (Test-Path ReciPro\bin\Release\ReciPro.Atomistics.dll) { Write-Error "ReciPro.Atomistics.dll is in the normal build output"; exit 1 }
-          foreach ($name in 'ReciPro.Atomistics', 'FormMDSimulation') {
-            if (Select-String -Path ReciPro\bin\Release\ReciPro.dll -Pattern $name -SimpleMatch -Quiet) { Write-Error "ReciPro.dll refers to $name"; exit 1 }
-          }
+        # if (Test-Path ReciPro\bin\Release\ReciPro.Atomistics.dll) { Write-Error "ReciPro.Atomistics.dll is in the normal build output"; exit 1 }
+        # foreach ($name in 'ReciPro.Atomistics', 'FormMDSimulation') {
+        # if (Select-String -Path ReciPro\bin\Release\ReciPro.dll -Pattern $name -SimpleMatch -Quiet) { Write-Error "ReciPro.dll refers to $name"; exit 1 }
+        # }
+        run: .\.github\scripts\check_md_sandbox.ps1 -Directory ReciPro\bin\Release
 
-      # 261216Cl 追加: MD Sandbox の計算の核 ReciPro.Atomistics (純 .NET、本体からはまだ参照しない) の試験。
-      #   単位・力・積分などの短い独立検査だけを毎回走らせ、長い試験 (Category=LongRunning) は外す。
-      #   本体の restore にこの試験は入らないので、--no-restore / --no-build は付けない
-      - name: Test (ReciPro.Atomistics, managed)
-        # timeout-minutes: 3 // 261216Cl 変更前
-        timeout-minutes: 5 # 261216Cl 変更 (M1d): 試験は 1 秒足らずだが、この段は restore と試験のビルドも含むので余裕を持たせる
-        run: dotnet test ReciPro.Atomistics\tests\ReciPro.Atomistics.Tests\ReciPro.Atomistics.Tests.csproj -c Release --filter "Category!=LongRunning" --logger "trx;LogFileName=atomistics-tests.trx" --results-directory TestResults
+      # 261221Ch 変更 (I99): 固定した子の核と親の画面判定を別々に検査。長時間の核の試験は子で手動実行する。
+      # 旧: run: dotnet test ReciPro.Atomistics\tests\ReciPro.Atomistics.Tests\ReciPro.Atomistics.Tests.csproj -c Release --filter "Category!=LongRunning" --logger "trx;LogFileName=atomistics-tests.trx" --results-directory TestResults
+      - name: Test (Crystallography.MD, managed)
+        timeout-minutes: 5
+        run: dotnet test Crystallography.MD\tests\Crystallography.MD.Tests\Crystallography.MD.Tests.csproj -c Release --filter "Category!=LongRunning" --logger "trx;LogFileName=md-core.trx" --results-directory TestResults
+
+      - name: Test (ReciPro.MD.Tests, presentation)
+        timeout-minutes: 5
+        run: dotnet test ReciPro\tests\ReciPro.MD.Tests\ReciPro.MD.Tests.csproj -c Release --logger "trx;LogFileName=md-presentation.trx" --results-directory TestResults
 
       # 261118Cl 追加 (作者決定 2026-11-18「動力学計算の最小の独立検査を公開の tests にも置く」): Crystallography の xUnit を走らせる
       #   (約 30 秒、6,700 本余り。流束の保存と RK4 参照の独立検査を含む)。native (C++) はここでは組まないので、テストは managed で動く。
@@ -96,9 +98,10 @@ jobs:
       # 261217Cl 追加 (I55-D D333): 旗ありの出力には MD の核と窓が入っていること (旗の名前の誤りで通常版を 2 度組んでも気づけるように)
       - name: Check (MD Sandbox in the trial build)
         shell: pwsh
-        run: |
-          if (-not (Test-Path ReciPro\bin\MdSandbox\x64\Release\ReciPro.Atomistics.dll)) { Write-Error "ReciPro.Atomistics.dll is missing from the MD Sandbox build"; exit 1 }
-          if (-not (Select-String -Path ReciPro\bin\MdSandbox\x64\Release\ReciPro.dll -Pattern 'FormMDSimulation' -SimpleMatch -Quiet)) { Write-Error "ReciPro.dll of the MD Sandbox build has no FormMDSimulation"; exit 1 }
+        # 261221Ch 変更前
+        # if (-not (Test-Path ReciPro\bin\MdSandbox\x64\Release\ReciPro.Atomistics.dll)) { Write-Error "ReciPro.Atomistics.dll is missing from the MD Sandbox build"; exit 1 }
+        # if (-not (Select-String -Path ReciPro\bin\MdSandbox\x64\Release\ReciPro.dll -Pattern 'FormMDSimulation' -SimpleMatch -Quiet)) { Write-Error "ReciPro.dll of the MD Sandbox build has no FormMDSimulation"; exit 1 }
+        run: .\.github\scripts\check_md_sandbox.ps1 -Directory ReciPro\bin\MdSandbox\x64\Release -Mode Trial
 
       - name: Upload test results (TRX)
         if: always()

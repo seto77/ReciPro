@@ -1,0 +1,29 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- 261221Ch 追加 (I99): ReciPro.Atomistics.Tests から、ReciPro に残る画面判定の試験を移した。
+       アプリと同じソースをリンクする。WinForms の起動や MdSandbox フラグに依存しない。 -->
+  <PropertyGroup>
+    <TargetFramework>net11.0</TargetFramework>
+    <LangVersion>15.0</LangVersion>
+    <IsPackable>false</IsPackable>
+    <IsTestProject>true</IsTestProject>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.12.0" />
+    <PackageReference Include="xunit" Version="2.9.2" />
+    <PackageReference Include="xunit.runner.visualstudio" Version="2.8.2" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\..\Crystallography.MD\src\Crystallography.MD.csproj" />
+    <Compile Include="..\..\MDSimulation\Presentation\*.cs" Link="Presentation\%(Filename)%(Extension)" />
+    <!-- 数値入力の生成だけを核の試験と共有し、試験メソッドは取り込まない。 -->
+    <Compile Include="..\..\..\Crystallography.MD\tests\Crystallography.MD.Tests\Fixtures\TrajectoryFixture.cs" Link="Fixtures\TrajectoryFixture.cs" />
+    <Compile Include="..\..\..\Crystallography.MD\tests\Crystallography.MD.Tests\Fixtures\TemperatureCrystalFixture.cs" Link="Fixtures\TemperatureCrystalFixture.cs" />
+    <Using Include="Xunit" />
+  </ItemGroup>
+
+</Project>
