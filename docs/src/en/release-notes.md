@@ -7,6 +7,20 @@
 
 This page describes what changed in each version of ReciPro. The [release page on GitHub](https://github.com/seto77/ReciPro/releases) gives only a one-line summary and the download links for each version; the details are written here. Versions from v.4.919 on have a section of their own; older versions are listed with their one-line summary.
 
+## v.4.957 (2026-12-21)
+
+The new Shared matrix method for STEM and corrections to atomic displacement parameters can change images, EDX maps and diffraction intensities. ReciPro starts faster and supports AI assistants through MCP (preview).
+
+**Back up your crystal lists before updating** to preserve the original values. After updating, recalculate STEM images and affected diffraction intensities.
+
+- **Crystal data**: when you open a list, ReciPro averages anisotropic displacement parameters over the site symmetry. Corrected components lose their standard uncertainties. Near special positions, the revised test for equivalent positions can change multiplicity, composition, density and intensities even for isotropic atoms. Reselect corrected AMCSD entries and rebuild affected EBSD master patterns (`.rpmp`). Regenerate custom `.cdb4` databases to update powder intensities.
+- **[STEM and STEM-EDX](9-hrtem-stem-simulator/2-stem-simulation.md#calculation-methods)**: **Auto** now selects **Shared matrix** when possible, including for EDX maps. Intensity ratios between elements can change. Adding EDX may raise the automatic **Elastic scattering limit** for the STEM image too. Raw ADF intensities are now fractions of incident electrons.
+- **Missing or zero B**: STEM flags crystals without effective displacement parameters (TDS = 0) and warns of slow EDX convergence at B = 0 ([Au [001] example](9-hrtem-stem-simulator/2-stem-simulation.md#edx-accuracy)). Dynamical Kikuchi bands and EBSD (including Monte Carlo alone) assume 0.5 Å² for missing or zero isotropic B without changing the crystal.
+- **STEM settings**: presets and `.rpis` files from v.4.956 or earlier leave **Method** and **HOLZ layers** unchanged. **Per direction** now considers both positive and negative HOLZ orders by default. Set **Angular resolution** below **Conv. semi-angle α**.
+- **Files and saving**: diffraction spot CSVs now separate h, k, l (or h, k, i, l) into columns, shifting later fields. HRTEM/STEM TIFFs include the crystal name, formula and calculation settings. Export figures as SVG or PDF and 3D models as GLB; failed writes preserve existing files. ReciPro preserves truncated crystal lists (`default.xml`) and merges macro edits across windows, though reordering may be lost.
+- **[AI assistants](20-macro/4-ai-mcp.md) (MCP, preview)**: use **Options ▸ AI integration (MCP)…** to register ReciPro with Claude Desktop/Code, ChatGPT/Codex or Google Antigravity. AI assistants can search for crystals, simulate EBSD patterns and run individually approved macros.
+- **Other changes**: startup and EBSD master pattern calculations are faster. Labels are clearer, including **Angle divisions** in **Dynamic compression**. The experimental powder diffraction simulator is no longer offered; it will become part of PDIndexer.
+
 ## v.4.956 (2026-12-09)
 
 Fixed the diffraction simulator closing on some AMD GPUs (OpenGL transparency is prepared only when needed); CBED and STEM follow the displacement-tensor absorption option; the MKL download is removed and large eigenproblems use a bundled ZGEEV.

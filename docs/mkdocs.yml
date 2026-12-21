@@ -721,21 +721,8 @@ extra_javascript:
 #   ReciPro の次のバージョンを公開したら pages を [] に戻す。
 extra:
   unreleased:
-    current: "4.956"
-    pages:
-      - 0-main-window.md
-      - 5-structure-viewer.md
-      - 6-stereonet.md
-      - 7-diffraction-simulator/index.md
-      - 9-hrtem-stem-simulator/index.md
-      - 9-hrtem-stem-simulator/2-stem-simulation.md
-      - 12-ebsd-simulation.md
-      - 20-macro/index.md
-      - 20-macro/1-built-in-functions.md
-      - 20-macro/4-ai-mcp.md
-      - appendix/a3-bloch-wave/stem.md
-      - faq.md
-      - troubleshooting.md
+    current: "4.957"
+    pages: []
 
 nav:
   - Home: index.md
