@@ -1804,7 +1804,8 @@ namespace ReciPro
             numericBoxSTEM_DetectorOuterAngle.SmartIncrement = true;
             toolTip.SetToolTip(numericBoxSTEM_DetectorOuterAngle, resources.GetString("numericBoxSTEM_DetectorOuterAngle.ToolTip"));
             numericBoxSTEM_DetectorOuterAngle.UpDown_Increment = 0.5D;
-            numericBoxSTEM_DetectorOuterAngle.Value = 20D;
+            // numericBoxSTEM_DetectorOuterAngle.Value = 20D; // 261222Cl 変更前
+            numericBoxSTEM_DetectorOuterAngle.Value = 250D; // 261222Cl 変更 (作者の判断 12-22): 既定の検出器を HAADF 80–250 mrad に (収束角 10 mrad では 0–20 mrad が明視野の円盤を丸ごと含む)
             numericBoxSTEM_DetectorOuterAngle.ValueBoxWidth = 36;
             numericBoxSTEM_DetectorOuterAngle.ValueFontSize = 9F;
             numericBoxSTEM_DetectorOuterAngle.ValueChanged += numericBoxSTEM_ConvergenceAngle_ValueChanged;
@@ -1846,6 +1847,7 @@ namespace ReciPro
             numericBoxSTEM_DetectorInnerAngle.SmartIncrement = true;
             toolTip.SetToolTip(numericBoxSTEM_DetectorInnerAngle, resources.GetString("numericBoxSTEM_DetectorInnerAngle.ToolTip"));
             numericBoxSTEM_DetectorInnerAngle.UpDown_Increment = 0.5D;
+            numericBoxSTEM_DetectorInnerAngle.Value = 80D; // 261222Cl 追加 (作者の判断 12-22): 既定の検出器を HAADF 80–250 mrad に (旧は 0)
             numericBoxSTEM_DetectorInnerAngle.ValueBoxWidth = 36;
             numericBoxSTEM_DetectorInnerAngle.ValueFontSize = 9F;
             numericBoxSTEM_DetectorInnerAngle.ValueChanged += numericBoxSTEM_ConvergenceAngle_ValueChanged;
@@ -1905,7 +1907,8 @@ namespace ReciPro
             numericBoxSTEM_ConvergenceAngle.SmartIncrement = true;
             toolTip.SetToolTip(numericBoxSTEM_ConvergenceAngle, resources.GetString("numericBoxSTEM_ConvergenceAngle.ToolTip"));
             numericBoxSTEM_ConvergenceAngle.UpDown_Increment = 0.5D;
-            numericBoxSTEM_ConvergenceAngle.Value = 25D;
+            // numericBoxSTEM_ConvergenceAngle.Value = 25D; // 261222Cl 変更前
+            numericBoxSTEM_ConvergenceAngle.Value = 10D; // 261222Cl 変更 (作者の判断 12-22): 既定の Cs 1 mm・Scherzer で 25 mrad だと、プローブが半径約 14 nm に広がり、刻み 0.4 mrad の周期 6 nm で折り返す
             numericBoxSTEM_ConvergenceAngle.ValueBoxWidth = 36;
             numericBoxSTEM_ConvergenceAngle.ValueFontSize = 9F;
             numericBoxSTEM_ConvergenceAngle.ValueChanged += numericBoxSTEM_ConvergenceAngle_ValueChanged;

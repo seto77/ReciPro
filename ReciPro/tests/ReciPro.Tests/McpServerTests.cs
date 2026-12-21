@@ -426,6 +426,17 @@ public class McpServerTests
         Assert.Contains(r["notes"]!.AsArray(), n => (string)n!["code"] == "DETECTOR_GEOMETRY" && ((string)n["message"]).Contains("straddles"));
         // 261218Cl 追加 (codex2 a5 §2-2): 刻み 2 mrad (21 分割、周期の箱 1.19 nm) に対し 20 nm での探針の広がり 0.8 nm → R 1.49 < 1.5 で「粗すぎる可能性が高い」
         Assert.Contains(r["notes"]!.AsArray(), n => (string)n!["code"] == "ANGULAR_SAMPLING_FOR_THICKNESS" && ((string)n["message"]).Contains("likely too coarse"));
+        Assert.DoesNotContain(r["notes"]!.AsArray(), n => (string)n!["code"] == "PROBE_ALIASING"); // 261222Cl 追加: Cs 0・焦点 0 では R = t α = 0.4 nm、周期 λ/Δθ = 1.25 nm で重ならない
+        // 261222Cl 追加 (作者の判断 12-22「警告を出す」): 同じ条件に Cs 1 mm・Scherzer に近い焦点を足すと、R = max |Cs α³ + (f + z) α| ≈ |8 − 0.76| = 7.2 nm (z = 20 nm) が周期 1.25 nm の半分を超える → PROBE_ALIASING
+        var aliased = s.CallOk("simulate_stem", new JsonObject { ["crystal_id"] = si, ["method"] = "per_direction", ["detector"] = "abf", ["convergence_mrad"] = 20, ["angular_step_mrad"] = 2, ["beams"] = 20, ["field_nm"] = 0.4, ["pixel_nm"] = 0.04, ["cs_mm"] = 1, ["defocus_nm"] = -57.8 });
+        Assert.Equal("succeeded", (string)s.Wait((string)aliased["job_id"], 600)["state"]);
+        var aliasNote = s.CallOk("job_result", new JsonObject { ["job_id"] = (string)aliased["job_id"] })["notes"]!.AsArray().Single(n => (string)n!["code"] == "PROBE_ALIASING")!;
+        Assert.Contains("radius of about 7.2 nm", (string)aliasNote["message"]!);
+        // Assert.Contains("convergence_mrad of", (string)aliasNote["message"]!); // 261222Cl 変更前
+        // 261222Cl 変更 (作者の指摘 12-22): 直し方は計算の刻み (R = 8 − 0.756 = 7.244 nm なので必要 λ/(2R) = 0.173 mrad ≥ 最小 0.105) と、実験で変えられる収束半角 (200 kV・Cs 1 mm で最も細いのは約 10 mrad < 20 mrad)。Cs を下げる案は出さない
+        Assert.Contains("angular_step_mrad is only a calculation setting: 0.173 or smaller", (string)aliasNote["message"]!);
+        Assert.Contains("finest at about 10 mrad", (string)aliasNote["message"]!);
+        Assert.DoesNotContain("smaller |cs_mm|", (string)aliasNote["message"]!);
 
         // 261219Cl 追加: 計算の方法の既定 (auto) は、晶帯軸に平行な入射では行列共有の方法。基底は弾性の角で決まり、beams は使わない (注記)。要約・manifest・show_result のマクロに方法が残る
         var sharedStart = s.CallOk("simulate_stem", new JsonObject

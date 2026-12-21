@@ -38,8 +38,10 @@ Siehe [Anhang A3.4 — STEM-Berechnung](../appendix/a3-bloch-wave/stem.md) für 
 | **LAADF** (ringförmiges Dunkelfeld bei kleinem Winkel) | Knapp außerhalb des Konvergenzwinkels | Elastisch + TDS | Empfindlich für Verzerrungen |
 | **HAADF** (ringförmiges Dunkelfeld bei großem Winkel) | Deutlich außerhalb des Konvergenzwinkels | TDS (inelastisch) | Z-Kontrast ($\propto Z^2$) |
 
-> **Typische Detektoreinstellungen** (jeweils mit einem Klick aus dem Rechtsklick-Menü der STEM-Optionen verfügbar, alle mit Konvergenzwinkel α = 25 mrad):
+> **Typische Detektoreinstellungen** (jeweils mit einem Klick aus dem Rechtsklick-Menü der STEM-Optionen verfügbar; die Werte gelten für einen Konvergenzhalbwinkel α von etwa 25 mrad):
 > BF (0–5 mrad) / ABF (12–24 mrad) / LAADF (26–60 mrad) / HAADF (80–250 mrad)
+>
+> Diese Voreinstellungen setzen nur die Detektorwinkel; α bleibt unverändert. ABF (12–24 mrad) liegt nur dann innerhalb der Hellfeldscheibe, wenn α 24 mrad oder mehr beträgt, wie bei einer aberrationskorrigierten Sonde (Cs ≈ 0). Wird α beim Standardwert Cs = 1 mm vergrößert, kann die Statusleiste warnen, dass die **Winkelauflösung** zu grob ist; siehe [Genauigkeit und Grenzen](#method-accuracy).
 
 ---
 
@@ -75,12 +77,32 @@ Legen Sie die Geometrie der konvergenten Sonde und des Ringdetektors fest. Jeder
 
 | Parameter | Beschreibung | Standard / typisch |
 |-----------|-------------|-------------------|
-| **Konv.-Halbwinkel α** | Halbwinkel der konvergenten Sonde (mrad). Bei kleinen Aberrationen ergibt ein größerer Winkel eine feinere Sonde. Eine Winkeländerung verändert auch den Beugungskontrast | 25 mrad (Standard); 15–25 mrad |
-| **Ringdetektor — Innen** | Innerer Erfassungs-Halbwinkel des Ringdetektors (mrad). Signal innerhalb dieses Winkels wird ausgeschlossen | 0 (Standard); BF: 0, HAADF: 80 |
-| **Ringdetektor — Außen** | Äußerer Erfassungshalbwinkel des Ringdetektors (mrad). Signale bei diesem und bei größeren Winkeln bleiben unberücksichtigt | 20 (Standard); BF: 5, HAADF: 250 |
+| **Konv.-Halbwinkel α** | Halbwinkel der konvergenten Sonde (mrad). Bei kleinen Aberrationen ergibt ein größerer Winkel eine feinere Sonde. Eine Winkeländerung verändert auch den Beugungskontrast. Siehe [Empfohlener Konvergenzhalbwinkel](#recommended-alpha) | 10 mrad (Standard); etwa 10 mrad ohne Aberrationskorrektor (Cs ≈ 1 mm), 20–30 mrad mit Korrektor |
+| **Ringdetektor — Innen** | Innerer Erfassungs-Halbwinkel des Ringdetektors (mrad). Signal innerhalb dieses Winkels wird ausgeschlossen | 80 (Standard, HAADF); BF: 0 |
+| **Ringdetektor — Außen** | Äußerer Erfassungshalbwinkel des Ringdetektors (mrad). Signale bei diesem und bei größeren Winkeln bleiben unberücksichtigt | 250 (Standard, HAADF); BF: 5 |
 | **Effektive Quellgröße (FWHM)** <!-- 261105Cl 監査: 見出しを numericBoxSTEM_EffectiveSourceSize.HeaderText に合わせた --> | Effektive Größe der Elektronenquelle (pm). Jedes Bild der elastischen Streuung, der TDS und der EDX-Verteilung wird mit einer Gaußfunktion dieser Halbwertsbreite gefaltet, auch wenn sie kleiner als ein Pixel ist. Größere Werte machen das Bild unschärfer und verringern den Kontrast feiner Details | 20 pm (Standard) |
 
-Die Detektorwinkel gelten nur für das STEM-Referenzbild (Elast. / TDS / Elast. &TDS); STEM-EDX-Karten verwenden sie nicht. Die Standardwerte gelten nur beim ersten Start; danach werden die zuletzt verwendeten Werte wiederhergestellt.
+Die Detektorwinkel gelten nur für das STEM-Referenzbild (Elast. / TDS / Elast. &TDS); STEM-EDX-Karten verwenden sie nicht. Die Standardwerte gelten nur beim ersten Start; danach werden die zuletzt verwendeten Werte wiederhergestellt. Am Mikroskop lassen sich Innen- und Außenwinkel eines Ringdetektors nicht unabhängig ändern: Beide ändern sich mit der Kameralänge, und ihr Verhältnis ist durch den Detektor festgelegt. Geben Sie das Winkelpaar für die im Experiment verwendete Kameralänge ein.
+
+### Empfohlener Konvergenzhalbwinkel {#recommended-alpha}
+
+Cs ist eine Eigenschaft der Objektivlinse und lässt sich im Experiment nicht ändern; den Konvergenzhalbwinkel α wählt dagegen der Experimentator (mit der Kondensorblende und den Linseneinstellungen). Ein größeres α ergibt nicht immer eine feinere Sonde: Ab einem bestimmten Winkel weitet die sphärische Aberration die Sonde auf. Üblich ist die STEM-Scherzer-Bedingung (Kirkland), die für gegebenes Cs und gegebene Wellenlänge λ die feinste Sonde ergibt:
+
+$$\alpha_\mathrm{opt} = \left(\frac{4\lambda}{C_s}\right)^{1/4},\qquad \Delta f_\mathrm{opt} = -\sqrt{1.5\,C_s\lambda}$$
+
+| Cs (mm) | 80 kV | 120 kV | 200 kV | 300 kV |
+|---|---|---|---|---|
+| 0,5 | 13,5 / −56 | 12,8 / −50 | 11,9 / −43 | 11,2 / −38 |
+| 1,0 | 11,4 / −79 | 10,8 / −71 | 10,0 / −61 | 9,4 / −54 |
+| 1,2 | 10,9 / −87 | 10,3 / −78 | 9,6 / −67 | 9,0 / −60 |
+| 2,0 | 9,6 / −112 | 9,0 / −100 | 8,4 / −87 | 7,9 / −77 |
+
+Jede Zelle nennt α_opt (mrad) / Δf_opt (nm; negativ: Unterfokus).
+
+- Mit diesen Einstellungen verhindert die Standard-**Winkelauflösung** von 0,4 mrad bis zu einer Dicke von etwa 200 nm oder mehr, dass sich die wiederholten Sonden überlappen (siehe [Genauigkeit und Grenzen](#method-accuracy)). Der Standarddefokus −57,8 nm ist der HRTEM-Scherzer-Defokus für 200 kV und Cs = 1 mm und liegt nahe an Δf_opt.
+- Bei größerem α ist die Sonde auch im Experiment breiter, und die Rechnung braucht eine feinere Winkelauflösung.
+- Mit Aberrationskorrektor (Cs von wenigen µm oder weniger) ergibt die Formel 50 mrad oder mehr; in der Praxis begrenzen jedoch höhere Aberrationen (etwa C5), die ReciPro nicht berücksichtigt, α auf etwa 20–30 mrad. Bei Cs ≈ 0 weitet sich die Sonde vor allem über die Dicke auf ($R \approx t\alpha$); bei 200 kV und α = 25 mrad genügen 0,4 mrad bis etwa 120 nm.
+- Das beste α im Experiment hängt auch von der Quellengröße, der chromatischen Aberration und dem Zweck ab; für ABF muss α zum Beispiel mindestens so groß wie der äußere Detektorwinkel sein.
 
 ---
 
@@ -102,8 +124,8 @@ Die Detektorwinkel gelten nur für das STEM-Referenzbild (Elast. / TDS / Elast. 
 | | Gemeinsame Matrix | Je Richtung |
 |---|---|---|
 | Zu lösende Matrizen | Viele Einfallsrichtungen teilen sich eine Matrix | Eine Matrix für jede Einfallsrichtung |
-| Gitter der Einfallsrichtungen | Am reziproken Gitter ausgerichtet | Quadratisch |
-| Zwischen den Richtungen | Keine Interpolation | Amplituden werden interpoliert |
+| Gitter der Einfallsrichtungen | Am reziproken Gitter ausgerichtet | Am reziproken Gitter ausgerichtet bei Einfall entlang einer Zonenachse senkrecht zur Oberfläche, sonst quadratisch |
+| Zwischen den Richtungen | Keine Interpolation | Keine Interpolation auf dem ausgerichteten Gitter; auf dem quadratischen Gitter werden die Amplituden interpoliert |
 | Strahlen in einer Matrix | Alle Strahlen innerhalb von **Grenze elast. Streuung** in den durch **HOLZ-Schichten** gewählten Laue-Zonen | Etwa die unter **Wellen** angeforderte Anzahl |
 | TDS (Standard) | Verwendet die einzelnen Impulse der beiden interferierenden Wellen; numerische Integration über die Tiefe (Gauß-Legendre) | Lokale Näherung des Detektorkerns; Integration über Schichten |
 | Anwendbar auf | Strahl entlang einer niedrig indizierten Zonenachse und senkrecht zur Probenoberfläche; isotrope Auslenkungsparameter oder statisches Gitter. Erfordert die native Rechenbibliothek von ReciPro. | Beliebige Orientierung, auch bei anisotropen Auslenkungsparametern |
@@ -121,8 +143,13 @@ Im Spinellbeispiel ergibt die automatische Grenze der elastischen Streuung mehr 
 !!! warning "Vor dem quantitativen Vergleich von Intensitäten"
     **Auto** wählt die Einstellungen anhand von Schätzwerten für Matrixgröße, Speicherbedarf und thermische Dämpfung der Streuung in Laue-Zonen niedriger Ordnung. Ob das Bild bei der angegebenen Dicke konvergiert ist, wird dabei nicht geprüft. Kontrollieren Sie sowohl den Bildmittelwert als auch die lokalen Intensitäten, besonders bei dicken Proben, großen Konvergenzhalbwinkeln, kleinen atomaren Auslenkungen und langen Gitterperioden in Strahlrichtung.
 
-- „Je Richtung“ interpoliert die Amplituden zwischen den Einfallsrichtungen. Das kann lokale Intensitäten und den Kontrast verändern, vor allem bei dicken Proben. Bei „Gemeinsame Matrix“ entfällt dieser Fehler.
+- Auf dem quadratischen Gitter („Je Richtung“ abseits der Zonenachse) werden die Amplituden zwischen den Einfallsrichtungen interpoliert. Das kann lokale Intensitäten und den Kontrast verändern, vor allem bei dicken Proben. Auf dem am reziproken Gitter ausgerichteten Gitter entfällt die Interpolation. „Je Richtung“ gewichtet dort zusätzlich jedes Paar von Einfallsrichtungen mit dem Anteil seiner Gitterzelle, in dem beide Richtungen innerhalb der Blende liegen; so wird der Blendenrand genauer wiedergegeben. Für Au [001] (200 kV, α = 20 mrad, 10 nm, Detektor 30–100 mrad, Cs = 0) war der Kontrastfehler bei gleicher **Winkelauflösung** etwa ein Drittel dessen auf dem quadratischen Gitter.
 - Bei beiden Methoden gibt eine grobe **Winkelauflösung** die Ränder der Blende und des Detektors schlecht wieder. Das wirkt sich am stärksten bei engen Hellfelddetektoren und großen Aberrationen aus.
+- Werden die Einfallsrichtungen mit der Schrittweite Δθ abgetastet, wiederholt sich die berechnete Sonde mit der Periode λ/Δθ (6,3 nm bei 0,4 mrad und 200 kV), so wie sich die Sonde in einer Multislice-Rechnung mit der Größe der periodischen Zelle (Superzelle) wiederholt. Weiten sphärische Aberration, Defokus und Probendicke die Sonde auf einen Radius $R$ auf, der größer ist als die halbe Periode, überlappen und interferieren die wiederholten Sonden. Bei beiden Methoden kann der Kontrast dann um einige zehn Prozent falsch sein. ReciPro schätzt $R = \max |C_s\theta^3 + (\Delta f + z)\theta|$ für Winkel θ bis α und Tiefen z bis zur Probendicke (Δf < 0: Unterfokus). Ist die Schrittweite zu grob, zeigt die Statusleiste eine Warnung; der Tooltip nennt $R$ und die nötige Schrittweite $\lambda/(2R)$. Das Bild selbst wird nicht verändert. Beispiel: Bei 200 kV mit Cs = 1 mm, Scherzer-Defokus und α = 25 mrad ist $R$ etwa 14 nm, und die Schrittweite muss feiner als etwa 0,09 mrad sein. Bei α = 10 mrad (Standard) ist $R$ etwa 1 nm, und 0,4 mrad genügen. Was zu ändern ist, hängt davon ab, was sich ändern lässt:
+
+    - Die **Winkelauflösung** ist nur eine Rechengröße. Ein Wert von $\lambda/(2R)$ oder kleiner beseitigt die Überlappung, ohne die Bedingungen zu ändern; nur die Rechnung dauert länger.
+    - Der Konvergenzhalbwinkel α lässt sich im Experiment ändern. Ist α größer als der Winkel, der bei diesem Cs die feinste Sonde ergibt (siehe [Empfohlener Konvergenzhalbwinkel](#recommended-alpha)), ist die Sonde auch im Experiment breit, und der Tooltip weist darauf hin. Prüfen Sie, ob α dem Experiment entspricht.
+    - Cs und das Verhältnis von Innen- zu Außenwinkel des Detektors sind durch das Gerät festgelegt. Geben Sie die Werte des Geräts ein, statt sie zu ändern, um die Warnung zu vermeiden.
 - Behalten Sie die Berechnungsmethode bei, verkleinern Sie den Wert für **Winkelauflösung** und vergleichen Sie mittlere und lokale Intensitäten sowie den Kontrast. Variieren Sie bei „Gemeinsame Matrix“ **Grenze elast. Streuung** und **HOLZ-Schichten** einzeln. Halten Sie die Grenze der elastischen Streuung beim Vergleich verschiedener Schichtzahlen fest. Erhöhen Sie bei „Je Richtung“ den Wert für **Wellen** schrittweise. Vergleichen Sie jeweils den Bildmittelwert und die Intensitäten an den interessierenden Positionen. Bei einer Überzelle kann die erste merklich streuende Laue-Zone die zweite oder eine höhere sein. Prüfen Sie deshalb auch 2 und 3 HOLZ-Schichten.
 - Achten Sie bei „Gemeinsame Matrix“ und Großwinkeldetektoren auf **Grenze elast. Streuung**. Elastische Streuung oberhalb dieser Grenze fehlt im Bild. Liegt die Grenze unter dem Innenwinkel des Detektors, enthält das berechnete Bild nur TDS. Ein TDS-Anteil von 100 % belegt in diesem Fall nicht, dass die elastische Streuung in der tatsächlichen Probe vernachlässigbar ist.
 - Wählen Sie als Richtwert eine Pixelgröße (**Auflösung**) unter $\lambda/(4\sin\alpha)$. Die Grenze liegt bei 200 kV und α = 25 mrad bei 25 pm, bei α = 100 mrad bei 6,3 pm. Größere Pixel geben die feinsten mit der Sonde auflösbaren Details nicht wieder. Auch der Bildmittelwert kann dann fehlerhaft sein.
@@ -291,7 +318,7 @@ ReciPro berechnet die EDX-Karten im selben Durchlauf und mit derselben [Methode]
 - Ist die unter **Wellen** eingestellte Zahl zu klein, kann die Rechnung die Ionisation innerer Schalen in Kernnähe unterschätzen. EDX-Karten erfordern mehr gebeugte Wellen als das STEM-Bild. Für SrTiO₃ [001] mit $B$ = 0,5 Å² (200 kV, α = 25 mrad, 5 nm) lag die mittlere Ti-K-Intensität bei 80 Strahlen um etwa 20 % und bei 160 Strahlen um etwa 10 % unter dem Wert für „Gemeinsame Matrix“. Für O-K lag sie um etwa 6 % bzw. 2 % darunter. Die Abweichung hängt vom Element, von der Schale und der Probendicke ab. Verwenden Sie diese Werte daher nicht als Korrekturfaktoren. Erhöhen Sie die Zahl der gebeugten Wellen, bis sich die Intensitäten nicht mehr ändern.
 - **Schichtdicke (TDS)** gibt die Schrittweite für die Integration über die Tiefe vor. Der Integrationsfehler wächst ungefähr proportional zur **Schichtdicke (TDS)**. Bei 1 nm betrug er etwa 2–3 %, bei 2 nm 4–8 % und bei 4 nm 12–23 % (bezogen auf das Intensitätsmaximum, SrTiO₃ bei 39 nm Probendicke). Bei halber Schichtdicke ist der Fehler etwa halb so groß und der Rechenaufwand für die Tiefenintegration etwa doppelt so hoch. Bei „Gemeinsame Matrix“ wählt ReciPro die Schrittweite selbst.
 
-Bei „Je Richtung“ kann die Aberrationsphase über das Richtungsgitter der Sonde rasch oszillieren, etwa bei Cs = 1 mm mit Scherzer-Defokus und α = 25 mrad. Selbst bei einem feinen Gitter kann ReciPro die STEM-EDX-Berechnung dann mit der Fehlermeldung *non-Hermitian residual* abbrechen. Das verhindert Abtastartefakte von einigen Prozent in der Karte. Verkleinern Sie den Wert für **Winkelauflösung** deutlich und nehmen Sie die längere Rechenzeit in Kauf. Wenn es die zu simulierenden Bedingungen zulassen, können Sie auch Cs und den Betrag des Defokus verringern. Der Mittelwert einer EDX-Karte über eine vollständige Gitterperiode ist theoretisch unabhängig von den Aberrationen. Die Intensitäten einzelner Atomsäulen und der Mittelwert über ein begrenztes Bildfeld hängen dagegen von den Aberrationen ab. Bei „Gemeinsame Matrix“ entfällt die Interpolation, daher tritt dieser Fehler normalerweise nicht auf. Ist die Schrittweite zu groß, um die Änderungen der Aberrationsphase zu erfassen, bleibt das Bild dennoch ungenau. Prüfen Sie deshalb, ob ein kleinerer Wert für **Winkelauflösung** dasselbe Ergebnis liefert.
+Bei „Je Richtung“ auf dem quadratischen Gitter (abseits der Zonenachse) kann die Aberrationsphase über das Richtungsgitter der Sonde rasch oszillieren, etwa bei Cs = 1 mm mit Scherzer-Defokus und α = 25 mrad. Selbst bei einem feinen Gitter kann ReciPro die STEM-EDX-Berechnung dann mit der Fehlermeldung *non-Hermitian residual* abbrechen. Das verhindert Abtastartefakte von einigen Prozent in der Karte. Verkleinern Sie den Wert für **Winkelauflösung** deutlich und nehmen Sie die längere Rechenzeit in Kauf. Wenn es die zu simulierenden Bedingungen zulassen, können Sie auch Cs und den Betrag des Defokus verringern. Der Mittelwert einer EDX-Karte über eine vollständige Gitterperiode ist theoretisch unabhängig von den Aberrationen. Die Intensitäten einzelner Atomsäulen und der Mittelwert über ein begrenztes Bildfeld hängen dagegen von den Aberrationen ab. Bei Einfall entlang einer Zonenachse senkrecht zur Probenoberfläche verwenden beide Methoden das am reziproken Gitter ausgerichtete Gitter ohne Interpolation, daher tritt dieser Fehler normalerweise nicht auf. Ist die Schrittweite für die Sonde zu grob, ist die Karte dennoch falsch (siehe die wiederholte Sonde unter [Genauigkeit und Grenzen](#method-accuracy)). Prüfen Sie deshalb, ob ein kleinerer Wert für **Winkelauflösung** dasselbe Ergebnis liefert.
 
 Bei beiden Methoden setzt ReciPro negative Pixelwerte der EDX-Karte auf 0. In der Statusleiste erscheint eine Warnung, wenn der Betrag des kleinsten negativen Pixelwerts 5 % der maximalen Intensität übersteigt oder wenn die Korrektur die mittlere Intensität um mehr als 1 % des korrigierten Mittelwerts erhöht. Der Tooltip zeigt die Einzelheiten für jeden betroffenen Kanal.
 

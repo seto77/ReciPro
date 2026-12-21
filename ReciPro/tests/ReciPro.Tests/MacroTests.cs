@@ -247,7 +247,8 @@ public class MacroTests
         c.SetCellInAng(4.07825)
         c.AddAtom("Au1", "Au", 0, 0, 0, 1, 0)
         c.Commit()
-        ReciPro.Dir.SetRotationMatrix(1,0,0,0,1,0,0,0,1)
+        # ReciPro.Dir.SetRotationMatrix(1,0,0,0,1,0,0,0,1) # 261222Cl 変更前
+        ReciPro.Dir.SetRotationMatrix(1,0,0,0,0.9999875000260416,-0.004999979166692708,0,0.004999979166692708,0.9999875000260416) # 261222Cl 変更: 晶帯軸ちょうどでは入射方向別もそろえた格子 (③) になり、±q が丸めの範囲でそろって検査に通る。正方格子の補間で止まる場合を確かめるため x のまわりに 5 mrad 傾ける
         s = ReciPro.STEM
         s.SingleImageMode()
         s.Method = "per_direction"

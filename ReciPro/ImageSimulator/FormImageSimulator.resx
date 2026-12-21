@@ -5792,7 +5792,7 @@ inelastic) electrons in the STEM image.</value>
     <value>1</value>
   </data>
   <data name="typicalLAADF2560MradToolStripMenuItem.Text" xml:space="preserve">
-    <value>α=25mrad, LAADF (26-60 mrad)</value>
+    <value>LAADF (26-60 mrad)</value>
   </data>
   <data name="radioButtonPotentialShowImag.Location" type="System.Drawing.Point, System.Drawing">
     <value>128, 1</value>
@@ -5958,7 +5958,7 @@ value at right, instead of using the image minimum.</value>
     <value>True</value>
   </data>
   <data name="typicalHAADF80250MradToolStripMenuItem.Text" xml:space="preserve">
-    <value>α=25mrad, HAADF (80-250 mrad)</value>
+    <value>HAADF (80-250 mrad)</value>
   </data>
   <data name="&gt;&gt;labelMousePositionY.Name" xml:space="preserve">
     <value>labelMousePositionY</value>
@@ -6415,7 +6415,7 @@ Start/Step/Num but can be edited directly.</value>
     <value>264, 0</value>
   </data>
   <data name="typicalBF02MradToolStripMenuItem.Text" xml:space="preserve">
-    <value>α=25mrad, BF (0-5 mrad)</value>
+    <value>BF (0-5 mrad)</value>
   </data>
   <data name="&gt;&gt;radioButtonProjectedPotential.Type" xml:space="preserve">
     <value>System.Windows.Forms.RadioButton, System.Windows.Forms, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
@@ -8073,7 +8073,7 @@ potential (Ug), i.e. the absorptive component.</value>
     <value>92, 0</value>
   </data>
   <data name="typicalABF1224MradToolStripMenuItem.Text" xml:space="preserve">
-    <value>α=25mrad, ABF (12-24 mrad)</value>
+    <value>ABF (12-24 mrad, for α ≥ 24 mrad)</value>
   </data>
   <data name="&gt;&gt;radioButtonPotentialShowMagAndPhase.Type" xml:space="preserve">
     <value>System.Windows.Forms.RadioButton, System.Windows.Forms, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>

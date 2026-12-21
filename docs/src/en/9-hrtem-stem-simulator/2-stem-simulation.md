@@ -38,8 +38,10 @@ See [Appendix A3.4 — STEM calculation](../appendix/a3-bloch-wave/stem.md) for 
 | **LAADF** (low-angle annular dark field) | Just outside the convergence angle | Elastic + TDS | Strain sensitive |
 | **HAADF** (high-angle annular dark field) | Well outside the convergence angle | TDS (inelastic) | Z-contrast ($\propto Z^2$) |
 
-> **Typical detector settings** (each available with one click from the right-click menu of the STEM options, all with convergence angle α = 25 mrad):
+> **Typical detector settings** (each available with one click from the right-click menu of the STEM options; the values are for a convergence semi-angle α of about 25 mrad):
 > BF (0–5 mrad) / ABF (12–24 mrad) / LAADF (26–60 mrad) / HAADF (80–250 mrad)
+>
+> These presets set only the detector angles; α is not changed. ABF (12–24 mrad) lies inside the bright-field disc only when α is 24 mrad or more, as with an aberration-corrected probe (Cs ≈ 0). If you raise α with the default Cs of 1 mm, the status bar may warn that the **Angular resolution** is too coarse; see [Accuracy and limits](#method-accuracy).
 
 ---
 
@@ -75,12 +77,32 @@ Set the geometry of the convergent probe and the annular detector. Each angle is
 
 | Parameter | Description | Default / typical |
 |-----------|-------------|-------------------|
-| **Conv. semi-angle α** | Semi-angle of the convergent probe (mrad). Larger values give a finer probe when aberrations are small. Changing the angle also changes the diffraction contrast | 25 mrad (default); 15–25 mrad <!-- 261105Cl コードから起こした修正。別担当がコードと再照合済み (誤りは訂正) (根拠: FormImageSimulator.resx:numericBoxSTEM_*.HeaderText/FooterText/ToolTip, BetheMethod.cs:RunSTEM) --> |
-| **Annular detector — Inner radius** | Inner collection semi-angle of the annular detector (mrad). Signal inside this angle is excluded | 0 (default); BF: 0, HAADF: 80 |
-| **Annular detector — Outer radius** | Outer collection semi-angle of the annular detector (mrad). Signal at or beyond this angle is excluded | 20 (default); BF: 5, HAADF: 250 |
+| **Conv. semi-angle α** | Semi-angle of the convergent probe (mrad). Larger values give a finer probe when aberrations are small. Changing the angle also changes the diffraction contrast. See [Recommended convergence semi-angle](#recommended-alpha) | 10 mrad (default); about 10 mrad without an aberration corrector (Cs ≈ 1 mm), 20–30 mrad with one <!-- 261105Cl コードから起こした修正。別担当がコードと再照合済み (誤りは訂正) (根拠: FormImageSimulator.resx:numericBoxSTEM_*.HeaderText/FooterText/ToolTip, BetheMethod.cs:RunSTEM) --> |
+| **Annular detector — Inner radius** | Inner collection semi-angle of the annular detector (mrad). Signal inside this angle is excluded | 80 (default, HAADF); BF: 0 |
+| **Annular detector — Outer radius** | Outer collection semi-angle of the annular detector (mrad). Signal at or beyond this angle is excluded | 250 (default, HAADF); BF: 5 |
 | **Effective source size (FWHM)** <!-- 261105Cl 監査: 見出しを numericBoxSTEM_EffectiveSourceSize.HeaderText に合わせた --> | Effective electron source size (pm). Every Elastic / TDS / EDX image is convolved with a Gaussian of this width, even when it is smaller than a pixel. Larger values blur the image and reduce fine-detail contrast | 20 pm (default) |
 
-The detector angles apply only to the STEM reference image (Elastic / TDS / Elastic &TDS); STEM-EDX maps do not use them. The defaults apply on first start only; afterwards the last-used values are restored.
+The detector angles apply only to the STEM reference image (Elastic / TDS / Elastic &TDS); STEM-EDX maps do not use them. The defaults apply on first start only; afterwards the last-used values are restored. In a microscope, the inner and outer angles of an annular detector cannot be changed independently: both change with the camera length, and their ratio is fixed by the detector. Enter the pair of angles for the camera length used in the experiment.
+
+### Recommended convergence semi-angle {#recommended-alpha}
+
+Cs is a property of the objective lens and cannot be changed in an experiment, whereas the convergence semi-angle α is chosen by the experimenter (with the condenser aperture and the lens settings). A larger α does not always give a finer probe: beyond a certain angle, spherical aberration spreads the probe. A common choice is the STEM Scherzer condition (Kirkland), which gives the finest probe for a given Cs and wavelength λ:
+
+$$\alpha_\mathrm{opt} = \left(\frac{4\lambda}{C_s}\right)^{1/4},\qquad \Delta f_\mathrm{opt} = -\sqrt{1.5\,C_s\lambda}$$
+
+| Cs (mm) | 80 kV | 120 kV | 200 kV | 300 kV |
+|---|---|---|---|---|
+| 0.5 | 13.5 / −56 | 12.8 / −50 | 11.9 / −43 | 11.2 / −38 |
+| 1.0 | 11.4 / −79 | 10.8 / −71 | 10.0 / −61 | 9.4 / −54 |
+| 1.2 | 10.9 / −87 | 10.3 / −78 | 9.6 / −67 | 9.0 / −60 |
+| 2.0 | 9.6 / −112 | 9.0 / −100 | 8.4 / −87 | 7.9 / −77 |
+
+Each cell gives α_opt (mrad) / Δf_opt (nm; negative: underfocus).
+
+- With these settings, the default **Angular resolution** of 0.4 mrad keeps the repeated probes from overlapping (see [Accuracy and limits](#method-accuracy)) up to a thickness of about 200 nm or more. The default defocus, −57.8 nm, is the HRTEM Scherzer defocus for 200 kV and Cs = 1 mm and is close to Δf_opt.
+- At a larger α, the probe is broader in the experiment as well, and the calculation needs a finer angular resolution.
+- With an aberration corrector (Cs of a few µm or less), the formula gives 50 mrad or more, but higher-order aberrations (such as C5), which ReciPro does not include, limit α to about 20–30 mrad in practice. With Cs ≈ 0, the probe spreads mainly through the thickness ($R \approx t\alpha$); at 200 kV and α = 25 mrad, 0.4 mrad is enough up to about 120 nm.
+- The best α in an experiment also depends on the source size, the chromatic aberration and the purpose; for ABF, for example, α must be at least the outer detector angle.
 
 ---
 
@@ -103,8 +125,8 @@ The detector angles apply only to the STEM reference image (Elastic / TDS / Elas
 | | Shared matrix | Per direction |
 |---|---|---|
 | Matrices to solve | One matrix shared by many incident directions | One matrix for each incident direction |
-| Grid of incident directions | Aligned with the reciprocal lattice | Square |
-| Between the directions | No interpolation | Amplitudes are interpolated |
+| Grid of incident directions | Aligned with the reciprocal lattice | Aligned with the reciprocal lattice along a zone axis normal to the surface; otherwise square |
+| Between the directions | No interpolation | No interpolation on the aligned grid; amplitudes are interpolated on the square grid |
 | Beams in a matrix | All beams inside the **Elastic scattering limit**, in the Laue zones given by **HOLZ layers** | About the number requested in **Diffracted waves** |
 | TDS (default) | Uses the individual momenta of the two interfering waves; numerical integration over depth (Gauss–Legendre) | Local approximation of the detector kernel; integration over slices |
 | Applies to | Beam along a low-index zone axis and normal to the specimen surface; isotropic displacement parameters or a static lattice. Requires ReciPro’s native computation library | Any orientation; also anisotropic displacement parameters |
@@ -122,8 +144,13 @@ In this spinel example, the automatic elastic scattering limit gives more than t
 !!! warning "Before comparing intensities quantitatively"
     **Auto** selects the calculation settings using estimates of the matrix size, the memory requirements and the thermal damping of scattering into low-order Laue zones. It does not test whether the image has converged at the specified thickness. Check both the mean and the local intensities, particularly for thick specimens, large convergence semi-angles, small atomic displacements and long repeat distances along the beam.
 
-- Per direction interpolates the amplitudes between the incident directions. This can change local intensities and contrast, most of all in thick specimens. Shared matrix does not have this error.
+- On the square grid (Per direction off the zone axis), the amplitudes are interpolated between the incident directions. This can change local intensities and contrast, most of all in thick specimens. On the grid aligned with the reciprocal lattice, there is no interpolation. On that grid, Per direction also weights each pair of incident directions by the part of its grid cell where both directions lie inside the aperture, which represents the aperture edge more accurately. For Au [001] (200 kV, α = 20 mrad, 10 nm, detector 30–100 mrad, Cs = 0), the contrast error at the same **Angular resolution** was about one third of that on the square grid.
 - In both methods, a coarse **Angular resolution** represents the edges of the aperture and the detector poorly. This matters most for narrow bright-field detectors and large aberrations.
+- Sampling the incident directions at a step Δθ makes the calculated probe repeat with a period λ/Δθ (6.3 nm for 0.4 mrad at 200 kV), in the same way as the probe repeats with the size of the periodic cell (supercell) in a multislice calculation. If spherical aberration, defocus and the specimen thickness spread the probe to a radius $R$ larger than half of this period, the repeated probes overlap and interfere. In both methods the contrast can then be wrong by tens of percent. ReciPro estimates $R = \max |C_s\theta^3 + (\Delta f + z)\theta|$ for angles θ up to α and depths z up to the thickness (Δf < 0: underfocus). If the step is too coarse, the status bar shows a warning, and the tooltip gives $R$ and the step needed, $\lambda/(2R)$. The image itself is not changed. For example, at 200 kV with Cs = 1 mm, Scherzer defocus and α = 25 mrad, $R$ is about 14 nm and the step must be finer than about 0.09 mrad. At α = 10 mrad (the default), $R$ is about 1 nm and 0.4 mrad is enough. What to change depends on what can be changed:
+
+    - **Angular resolution** is only a calculation setting. A value of $\lambda/(2R)$ or less removes the overlap without changing the conditions; only the calculation takes longer.
+    - The convergence semi-angle α can be changed in the experiment. If α is larger than the angle that gives the finest probe for the Cs (see [Recommended convergence semi-angle](#recommended-alpha)), the probe is broad in the experiment as well, and the tooltip says so. Check that α matches the experiment.
+    - Cs and the ratio of the inner to the outer detector angle are fixed by the instrument. Enter the values of the instrument instead of changing them to avoid the warning.
 - To check a result, keep the calculation method fixed, reduce the **Angular resolution** value, and compare the mean intensity, the local intensities and the contrast. For Shared matrix, vary **Elastic scattering limit** and **HOLZ layers** one at a time. Fix the elastic scattering limit when comparing different numbers of layers. For Per direction, increase **Diffracted waves** in steps. Compare both the image mean and the intensities at the positions of interest. In a supercell, the lowest Laue zone with appreciable scattering may be the second or a higher zone; also try 2 and 3 HOLZ layers.
 - For Shared matrix and high-angle detectors, note the **Elastic scattering limit**: elastic scattering beyond this limit is omitted. If the limit is below the detector’s inner angle, the calculated image contains only TDS. A TDS fraction of 100% in that case gives no evidence that elastic scattering is negligible in the actual specimen.
 - As a guide, choose a pixel size (**Resolution**) smaller than $\lambda/(4\sin\alpha)$: 25 pm at 200 kV and α = 25 mrad, 6.3 pm at α = 100 mrad. Larger pixels cannot show the finest details that the probe can produce, and the mean of the image can be off.
@@ -296,7 +323,7 @@ EDX maps are calculated in the same run and with the same [method](#calculation-
 - With too few **Diffracted waves**, the ionization of inner shells, which occurs close to the nuclei, can be underestimated. EDX maps need more diffracted waves than the STEM image. For SrTiO₃ [001] with $B$ = 0.5 Å² (200 kV, α = 25 mrad, 5 nm), the mean intensities were lower than those of Shared matrix by about 20 % (80 beams) and 10 % (160 beams) for Ti-K, and by about 6 % and 2 % for O-K. The difference depends on the element, the shell and the thickness, so do not use these values as correction factors; increase the number of diffracted waves until the intensities no longer change.
 - The depth integral uses steps of **Slice thickness (TDS)**. For reference, the depth-integration error grows roughly in proportion to **Slice thickness (TDS)** — about 2–3 % at 1 nm, 4–8 % at 2 nm and 12–23 % at 4 nm (peak-relative, SrTiO₃ at 39 nm). Halving the slice thickness roughly halves the error and roughly doubles the depth-integration work. Shared matrix chooses its depth steps itself.
 
-With Per direction and aberrations set (for example Cs = 1 mm with Scherzer defocus at α = 25 mrad), the aberration phase oscillates quickly across the probe direction grid, and STEM-EDX may refuse to run with a *non-Hermitian residual* error even at a fine grid — the refusal protects the map from grid artefacts of a few per cent. Make **Angular resolution** substantially finer and accept the longer run, or reduce Cs and defocus if the conditions you want to simulate allow it. In theory, the mean of an EDX map over the full repeat period of the crystal does not depend on the aberrations; the intensities of individual atomic columns and the mean over a limited field of view do. Shared matrix does not interpolate, so this error does not normally occur. The image is still inaccurate if the step is too coarse for the aberration phase, so check that a finer **Angular resolution** gives the same result.
+With Per direction on the square grid (off the zone axis) and aberrations set (for example Cs = 1 mm with Scherzer defocus at α = 25 mrad), the aberration phase oscillates quickly across the probe direction grid, and STEM-EDX may refuse to run with a *non-Hermitian residual* error even at a fine grid — the refusal protects the map from grid artefacts of a few per cent. Make **Angular resolution** substantially finer and accept the longer run, or reduce Cs and defocus if the conditions you want to simulate allow it. In theory, the mean of an EDX map over the full repeat period of the crystal does not depend on the aberrations; the intensities of individual atomic columns and the mean over a limited field of view do. Along a zone axis normal to the specimen surface, both methods use the grid aligned with the reciprocal lattice and do not interpolate, so this error does not normally occur. The map is still wrong if the step is too coarse for the probe (see the repeated probe in [Accuracy and limits](#method-accuracy)), so check that a finer **Angular resolution** gives the same result.
 
 With either method, negative pixels of an EDX map are set to 0. The status bar shows a warning if the magnitude of the most negative pixel exceeds 5 % of the maximum intensity, or if the correction raises the mean intensity by more than 1 % of the corrected mean. The tooltip gives the details for each affected channel.
 

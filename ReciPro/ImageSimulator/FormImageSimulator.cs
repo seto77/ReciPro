@@ -447,16 +447,19 @@ public partial class FormImageSimulator : FormBase
     /// 方位は呼び出し元 (GuiCapture) が FormMain で決める。戻り値 = 元へ戻す処理</summary>
     internal Action PrepareCaptureStemEdxShowcase()
     {
-        var (resolution, thickness, size, cs, defocus) = (ImageResolution, Thickness, ImageSize, Cs, Defocus);
+        // var (resolution, thickness, size, cs, defocus) = (ImageResolution, Thickness, ImageSize, Cs, Defocus); // 261222Cl 変更前
+        var (resolution, thickness, size, cs, defocus, convergence) = (ImageResolution, Thickness, ImageSize, Cs, Defocus, STEM_ConvergenceAngle); // 261222Cl 変更: 収束角も
         ImageSize = new Size(512, 512);
         Cs = 0; // 収差補正 STEM の条件。既定 (Cs 1 mm・Scherzer デフォーカス) のまま 25 mrad で収束させるとプローブが広がって像がぼける
         Defocus = 0;
+        STEM_ConvergenceAngle = 0.025; // 261222Cl 追加: 既定は 10 mrad になったが、見本は収差補正 STEM の 25 mrad で撮る (Cs 0 なら刻み 0.4 mrad でも折り返さない)
         ImageResolution = 0.005; // 5 pm/px → 2.56 nm (スピネル [110] で 3 × 4 胞ほど)
         Thickness = 30;
         CaptureEdxChannel = "Al";
         return () =>
         {
-            (ImageResolution, Thickness, ImageSize, Cs, Defocus) = (resolution, thickness, size, cs, defocus);
+            // (ImageResolution, Thickness, ImageSize, Cs, Defocus) = (resolution, thickness, size, cs, defocus); // 261222Cl 変更前
+            (ImageResolution, Thickness, ImageSize, Cs, Defocus, STEM_ConvergenceAngle) = (resolution, thickness, size, cs, defocus, convergence); // 261222Cl 変更
             CaptureEdxChannel = null;
         };
     }
@@ -877,8 +880,10 @@ public partial class FormImageSimulator : FormBase
         // 261221Ch 変更前
         // => string.Join("\r\n", [((displayedStemResult ?? throw new InvalidOperationException("No STEM image has been calculated.")) is { Coset: { } coset } ? coset.DetailText : displayedStemResult.Basis?.DetailText ?? "").TrimEnd(),
             // .. displayedStemResult.NegativeNotes]); // 261220Cl 変更: 負の値を 0 にした注意も
+        // => string.Join("\r\n", [(displayedStemResult ?? throw new InvalidOperationException("No STEM image has been calculated.")).BasisDetail.TrimEnd(),
+        //     displayedStemResult.Approximation, .. displayedStemResult.NegativeNotes]); // 261221Ch // 261222Cl 変更前
         => string.Join("\r\n", [(displayedStemResult ?? throw new InvalidOperationException("No STEM image has been calculated.")).BasisDetail.TrimEnd(),
-            displayedStemResult.Approximation, .. displayedStemResult.NegativeNotes]); // 261221Ch
+            displayedStemResult.Approximation, .. new[] { displayedStemResult.ProbeAliasingNote() }.Where(s => s != ""), .. displayedStemResult.NegativeNotes]); // 261222Cl 変更: プローブの折り返しの注意 (英語) も
 
     /// <summary>計算対象チャネルを backend 要求へ変換する。EDX OFF なら null (= EDX なし run)。
     /// 260802Cl 変更 (作者指示): 選択ではなく「この結晶・この電圧で利用可能なもの全部」。
@@ -1794,6 +1799,13 @@ public partial class FormImageSimulator : FormBase
                     fr: "Division des lignes par P", es: "División de filas por P", pt: "Divisão das linhas por P",
                     it: "Divisione delle righe per P", ru: "Деление строк на P", zhHans: "各行除以 P",
                     zhHant: "各列除以 P", ko: "각 행을 P로 나눔"));
+                // 261222Cl 追加 (作者の判断 12-22「警告を出す」): 方向の刻みが作るプローブの繰り返しの周期が、収差と厚さで広がったプローブより短い。像は変えず知らせるだけ。詳細はツールチップ
+                if (displayedStemResult?.ProbeAliasing == true)
+                    toolStripStatusLabel1.Text += "  " + Loc(en: "Angular resolution too coarse for this probe (see the tooltip)", ja: "角度分解能がプローブに対して粗すぎます (ツールチップ参照)",
+                        de: "Winkelauflösung für diese Sonde zu grob (siehe Tooltip)", fr: "Résolution angulaire trop grossière pour cette sonde (voir l’infobulle)",
+                        es: "Resolución angular demasiado gruesa para esta sonda (ver la información emergente)", pt: "Resolução angular grosseira demais para esta sonda (ver a dica)",
+                        it: "Risoluzione angolare troppo grossolana per questa sonda (vedi il tooltip)", ru: "Угловое разрешение слишком грубое для этого зонда (см. подсказку)",
+                        zhHans: "角分辨率对此探针过粗（见工具提示）", zhHant: "角解析度對此探針過粗（見工具提示）", ko: "각분해능이 이 프로브에 비해 너무 거칩니다 (도구 설명 참조)");
                 if (displayedStemResult?.NegativeNotes is { Length: > 0 }) // 261220Cl 追加 (codex2 a31 §1-1): 欄は右端で切れるので前のほうに。詳細はツールチップ
                     toolStripStatusLabel1.Text += "  Negative intensities were set to 0 (see the tooltip)";
                 if (displayedStemResult?.Coset is { EdxBasisReduced: true }) toolStripStatusLabel1.Text += "  EDX basis reduced (see the tooltip)"; // 261220Cl 追加 (codex2 a50 ②): メモリなどの都合で、EDX の基底を既定より狭めたとき
@@ -1841,6 +1853,7 @@ public partial class FormImageSimulator : FormBase
                 if (!string.IsNullOrEmpty(displayedStemResult?.SymmetryDetail))
                     tips.Add("Probe propagation: " + displayedStemResult.SymmetryDetail);
                 tips.AddRange(displayedStemResult?.NegativeNotes ?? []); // 261220Cl 追加
+                if (displayedStemResult?.ProbeAliasingNote(true) is { Length: > 0 } aliasing) tips.Insert(0, aliasing); // 261222Cl 追加: プローブの折り返しの注意 (欄の全文のすぐ後)
                 tips.Insert(0, toolStripStatusLabel1.Text.Trim()); // 261210Cl 追加 (査読 12-10): 欄の全文 (Spring の欄は右端で切れるので)
                 // toolStripStatusLabel1.ToolTipText = string.Join(Environment.NewLine + Environment.NewLine, tips); // 261212Cl 変更前
                 toolStripStatusLabel1.ToolTipText = stemStatusTip = string.Join(Environment.NewLine + Environment.NewLine, tips); // 261212Cl 変更
@@ -3286,28 +3299,28 @@ public partial class FormImageSimulator : FormBase
 
     private void typicalBF02MradToolStripMenuItem_Click(object sender, EventArgs e)
     {
-        STEM_ConvergenceAngle = 25.0 / 1000;
+        // STEM_ConvergenceAngle = 25.0 / 1000; // 261222Cl 変更前 (作者の判断 12-22「検出器の角だけ設定」: 既定の Cs 1 mm で 25 mrad にすると、刻み 0.4 mrad ではプローブが折り返す)
         STEM_DetectorInnerAngle = 0;
         STEM_DetectorOuterAngle = 5.0 / 1000;
     }
 
     private void typicalABF1224MradToolStripMenuItem_Click(object sender, EventArgs e)
     {
-        STEM_ConvergenceAngle = 25.0 / 1000;
+        // STEM_ConvergenceAngle = 25.0 / 1000; // 261222Cl 変更前 (作者の判断 12-22「検出器の角だけ設定」: 既定の Cs 1 mm で 25 mrad にすると、刻み 0.4 mrad ではプローブが折り返す)
         STEM_DetectorInnerAngle = 12.0 / 1000;
         STEM_DetectorOuterAngle = 24.0 / 1000;
     }
 
     private void typicalLAADF2560MradToolStripMenuItem_Click(object sender, EventArgs e)
     {
-        STEM_ConvergenceAngle = 25.0 / 1000;
+        // STEM_ConvergenceAngle = 25.0 / 1000; // 261222Cl 変更前 (作者の判断 12-22「検出器の角だけ設定」: 既定の Cs 1 mm で 25 mrad にすると、刻み 0.4 mrad ではプローブが折り返す)
         STEM_DetectorInnerAngle = 26.0 / 1000;
         STEM_DetectorOuterAngle = 60.0 / 1000;
     }
 
     private void typicalHAADF80250MradToolStripMenuItem_Click(object sender, EventArgs e)
     {
-        STEM_ConvergenceAngle = 25.0 / 1000;
+        // STEM_ConvergenceAngle = 25.0 / 1000; // 261222Cl 変更前 (作者の判断 12-22「検出器の角だけ設定」: 既定の Cs 1 mm で 25 mrad にすると、刻み 0.4 mrad ではプローブが折り返す)
         STEM_DetectorInnerAngle = 80.0 / 1000;
         STEM_DetectorOuterAngle = 250.0 / 1000;
 

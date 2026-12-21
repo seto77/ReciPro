@@ -360,10 +360,53 @@ internal static class StemCalculation
             //  静止格子の全角度の弾性像の画素ごとのずれ (流束は 1 のはず) の最大が 4.3→2.1→1.6 %、熱振動ありの列上の ABF の弾性が凍結フォノン比 +8.6→+3.2→+1.8 %。
             //  平均はほとんど変わらないまま局所の強度が動く。主因は K+q の振幅の双線形補間 (逆格子に合わせた格子で最大のずれ 3.9→0.6 %)
             // 261219Cl 追加: 行列共有の方法は補間が無いので、知らせるのは探針の繰り返しが広がりより狭いときだけ (Si [001] の 120 nm・比 0.73 でも ABF の平均はよく合ったが、像の形は保証できない)
-            if (ratio < 1)
-                cosetNotes.Add(new McpNote("ANGULAR_SAMPLING_FOR_THICKNESS",
-                    $"The requested angular step may be too coarse for this specimen. Because the incident directions are sampled, the probe repeats at a finite distance, which may be less than its spread of about {probeSpread.ToString("0.#", inv)} nm at {tMax.ToString("0.#", inv)} nm thickness. Repeat the calculation with a smaller angular_step_mrad and compare the mean and the contrast of the image.",
-                    $"指定した角度分解能は、この試料には粗すぎる可能性があります。入射方向を有限の間隔で分けて計算すると、プローブが計算上、一定の周期で繰り返されます。この周期が、厚さ {tMax.ToString("0.#", inv)} nm でのプローブの広がり (約 {probeSpread.ToString("0.#", inv)} nm) より短い可能性があります。angular_step_mrad を小さくして再計算し、平均強度とコントラストを比較してください。"));
+            // if (ratio < 1) // 261222Cl 変更前 (4 行): 下の PROBE_ALIASING へ置き換えた
+            // cosetNotes.Add(new McpNote("ANGULAR_SAMPLING_FOR_THICKNESS",
+            // $"The requested angular step may be too coarse for this specimen. Because the incident directions are sampled, the probe repeats at a finite distance, which may be less than its spread of about {probeSpread.ToString("0.#", inv)} nm at {tMax.ToString("0.#", inv)} nm thickness. Repeat the calculation with a smaller angular_step_mrad and compare the mean and the contrast of the image.",
+            // $"指定した角度分解能は、この試料には粗すぎる可能性があります。入射方向を有限の間隔で分けて計算すると、プローブが計算上、一定の周期で繰り返されます。この周期が、厚さ {tMax.ToString("0.#", inv)} nm でのプローブの広がり (約 {probeSpread.ToString("0.#", inv)} nm) より短い可能性があります。angular_step_mrad を小さくして再計算し、平均強度とコントラストを比較してください。"));
+            // 261222Cl 変更 (作者の判断 12-22「警告を出す」): 行列共有の方法だけの上の注意 (探針の広がり 2 t tan α だけを見る) を、球面収差・デフォーカスも入れた
+            //  プローブの半径 R で両方の方法に出す PROBE_ALIASING に置き換えた。式は画面・マクロと同じ StemSimulationResult.EstimateProbeRadius。刻みは受け付けた値を使う
+            //  (実際の刻みは格子で少し変わるが、注意を渡された条件だけで決める)。Cs 0・デフォーカス 0 なら R = t α で、上の ratio < 1 とほぼ同じ
+            {
+                double radius = StemSimulationResult.EstimateProbeRadius(cs * 1e6, alpha, defocuses, tMax), period = lambdaNm / (step / 1000);
+                if (period < 2 * radius)
+                {
+                    string S(double v) => v.ToString("0.###", inv);
+                    double needed = Math.Floor(lambdaNm / (2 * radius) * 1e6) / 1e3, minStep = Math.Ceiling(conv * 2 * 1.05 / MaxDivision * 1000) / 1000;
+                    // double aFix = Math.Floor(StemSimulationResult.EstimateAliasFreeConvergence(cs * 1e6, alpha, defocuses, tMax, period) * 1e4) / 10;  // 261222Cl 変更前
+                    // // Cs を 0 にすれば重ならないときだけ、Cs を下げる直し方も挙げる (厚さだけで広がるなら Cs では直らない)
+                    // bool csHelps = cs != 0 && 2 * StemSimulationResult.EstimateProbeRadius(0, alpha, defocuses, tMax) <= period;
+                    // bool stepAllowed = needed >= minStep;
+                    // var remedyEn = (stepAllowed ? $"angular_step_mrad of {S(needed)} or smaller, " : "") + $"convergence_mrad of {aFix.ToString("0.#", inv)} or smaller" + (csHelps ? ", or a smaller |cs_mm|" : "") +
+                    // (stepAllowed ? "" : $" (the angular step needed, {S(needed)} mrad, is finer than the smallest allowed, {S(minStep)} mrad)");
+                    // var remedyJa = (stepAllowed ? $"angular_step_mrad を {S(needed)} 以下にする、" : "") + $"convergence_mrad を {aFix.ToString("0.#", inv)} 以下にする" + (csHelps ? "、cs_mm の絶対値を小さくする" : "") +
+                    // "のいずれかで解消します" + (stepAllowed ? "" : $" (必要な角度分解能 {S(needed)} mrad は、指定できる最小値 {S(minStep)} mrad より細かいため、刻みでは解消できません)");
+                    // 261222Cl 変更 (作者の指摘 12-22「Cs は実験者が変えられない。実験者の工夫でどうにかなる部分と、そうでない部分を切り分ける」): 直し方を、計算の設定
+                    //  (angular_step_mrad。条件を変えずに直る) と、実験で変えられる収束半角 (この Cs で最も細いプローブの角より大きいときだけ) に分けた。Cs を下げる案と、
+                    //  今の刻みのまま重ならない収束半角 (二分法) は外した。画面の注意 (StemSimulationResult.ProbeAliasingNote) と同じ考え方
+                    bool stepAllowed = needed >= minStep;
+                    double aOpt = StemSimulationResult.OptimumProbeConvergence(cs * 1e6, lambdaNm) * 1000;
+                    bool wide = conv > 1.05 * aOpt;
+                    string best = aOpt.ToString("0.#", inv), focus = StemSimulationResult.OptimumProbeDefocus(cs * 1e6, lambdaNm).ToString("0", inv), csText = cs.ToString("0.###", inv);
+                    var remedyEn = (stepAllowed ? $" angular_step_mrad is only a calculation setting: {S(needed)} or smaller removes the overlap without changing the conditions."
+                            : $" The angular step needed, {S(needed)} mrad, is finer than the smallest allowed at this convergence_mrad, {S(minStep)} mrad, so the step alone cannot remove the overlap.") +
+                        (wide ? $" convergence_mrad can be changed in the experiment: with cs_mm = {csText} at this voltage the probe is finest at about {best} mrad (defocus about {focus} nm), and at {S(conv)} mrad it is spread in the experiment as well. Check that convergence_mrad matches the experiment." : "");
+                    var remedyJa = (stepAllowed ? $"angular_step_mrad は計算だけの設定なので、{S(needed)} 以下にすれば条件を変えずに重なりを解消できます。"
+                            : $"必要な角度分解能 {S(needed)} mrad は、この convergence_mrad で指定できる最小値 {S(minStep)} mrad より細かいため、刻みだけでは解消できません。") +
+                        (wide ? $"収束半角は実験で変えられます。この加速電圧で cs_mm = {csText} なら、プローブが最も細くなるのは約 {best} mrad (デフォーカス約 {focus} nm) で、{S(conv)} mrad では実験でもプローブが広がります。convergence_mrad が実験と合っているか確かめてください。" : "");
+                    var note = new McpNote("PROBE_ALIASING",
+                        $"The angular step ({S(step)} mrad) is too coarse for this probe. Because the incident directions are sampled at this step, the calculated probe repeats every {period.ToString("0.#", inv)} nm, " +
+                        $"but spherical aberration, defocus and the specimen thickness (up to {tMax.ToString("0.#", inv)} nm) spread it to a radius of about {radius.ToString("0.#", inv)} nm. " +
+                        // $"The repeated probes overlap and interfere, so the image contrast can be wrong by up to tens of percent. Remedies: {remedyEn}.", // 261222Cl 変更前
+                        $"The repeated probes overlap and interfere, so the image contrast can be wrong by up to tens of percent.{remedyEn}",
+                        $"角度分解能 ({S(step)} mrad) が、このプローブには粗すぎます。入射方向をこの間隔で分けて計算するため、プローブは計算上 {period.ToString("0.#", inv)} nm ごとに繰り返されます。" +
+                        $"一方、球面収差・デフォーカス・試料の厚さ (最大 {tMax.ToString("0.#", inv)} nm) により、プローブは半径約 {radius.ToString("0.#", inv)} nm まで広がっています。" +
+                        // $"繰り返されたプローブどうしが重なって干渉するため、像のコントラストが最大で数十 % 狂うことがあります。{remedyJa}。", // 261222Cl 変更前
+                        $"繰り返されたプローブどうしが重なって干渉するため、像のコントラストが最大で数十 % 狂うことがあります。{remedyJa}",
+                        "/angular_step_mrad");
+                    cosetNotes.Add(note); conventionalNotes.Add(note);
+                }
+            }
             if (ratio < 5)
             {
                 // var divNeeded = (int)Math.Ceiling(3 * probeSpread * 2 * sinEdge / lambdaNm) + 1; // 261219Cl 変更前

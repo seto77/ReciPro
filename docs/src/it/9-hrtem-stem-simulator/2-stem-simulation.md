@@ -38,8 +38,10 @@ Vedere [Appendice A3.4 — Calcolo STEM](../appendix/a3-bloch-wave/stem.md) per 
 | **LAADF** (campo scuro anulare a basso angolo) | Appena oltre l'angolo di convergenza | Elastico + TDS | Sensibile alla deformazione |
 | **HAADF** (campo scuro anulare ad alto angolo) | Ben oltre l'angolo di convergenza | TDS (anelastico) | Contrasto-Z ($\propto Z^2$) |
 
-> **Impostazioni tipiche del rivelatore** (ciascuna disponibile con un clic dal menu contestuale delle opzioni STEM, tutte con angolo di convergenza α = 25 mrad):
+> **Impostazioni tipiche del rivelatore** (ciascuna disponibile con un clic dal menu contestuale delle opzioni STEM; i valori sono per un semiangolo di convergenza α di circa 25 mrad):
 > BF (0–5 mrad) / ABF (12–24 mrad) / LAADF (26–60 mrad) / HAADF (80–250 mrad)
+>
+> Queste impostazioni cambiano solo gli angoli del rivelatore; α non viene modificato. L’ABF (12–24 mrad) cade dentro il disco di campo chiaro solo se α è di 24 mrad o più, come per una sonda con correzione delle aberrazioni (Cs ≈ 0). Se si aumenta α con il valore predefinito Cs = 1 mm, la barra di stato può avvertire che la **Risoluzione angolare** è troppo grossolana; vedere [Accuratezza e limiti](#method-accuracy).
 
 ---
 
@@ -75,12 +77,32 @@ Imposta la geometria della sonda convergente e del rivelatore anulare. Ogni ango
 
 | Parametro | Descrizione | Predefinito / tipico |
 |-----------|-------------|-------------------|
-| **Semiang. conv. α** | Semiangolo della sonda convergente (mrad). Se le aberrazioni sono piccole, un semiangolo maggiore rende la sonda più fine. Variare l'angolo modifica anche il contrasto di diffrazione | 25 mrad (predefinito); 15–25 mrad |
-| **Rivelatore anulare — Interno** | Semiangolo di raccolta interno del rivelatore anulare (mrad). Il segnale all'interno di questo angolo è escluso | 0 (predefinito); BF: 0, HAADF: 80 |
-| **Rivelatore anulare — Esterno** | Semiangolo di raccolta esterno del rivelatore anulare (mrad). Sono esclusi i segnali ad angoli pari o superiori a questo valore | 20 (predefinito); BF: 5, HAADF: 250 |
+| **Semiang. conv. α** | Semiangolo della sonda convergente (mrad). Se le aberrazioni sono piccole, un semiangolo maggiore rende la sonda più fine. Variare l'angolo modifica anche il contrasto di diffrazione. Vedere [Semiangolo di convergenza consigliato](#recommended-alpha) | 10 mrad (predefinito); circa 10 mrad senza correttore di aberrazioni (Cs ≈ 1 mm), 20–30 mrad con correttore |
+| **Rivelatore anulare — Interno** | Semiangolo di raccolta interno del rivelatore anulare (mrad). Il segnale all'interno di questo angolo è escluso | 80 (predefinito, HAADF); BF: 0 |
+| **Rivelatore anulare — Esterno** | Semiangolo di raccolta esterno del rivelatore anulare (mrad). Sono esclusi i segnali ad angoli pari o superiori a questo valore | 250 (predefinito, HAADF); BF: 5 |
 | **Dim. efficace della sorgente (FWHM)** <!-- 261105Cl 監査: 見出しを numericBoxSTEM_EffectiveSourceSize.HeaderText に合わせた --> | Dimensione effettiva della sorgente di elettroni (pm). Ogni immagine elastica, TDS o EDX viene convoluta con una gaussiana di questa larghezza, anche se inferiore a un pixel. Valori maggiori sfocano l'immagine e riducono il contrasto dei dettagli fini | 20 pm (predefinito) |
 
-Gli angoli del rivelatore si applicano solo all'immagine STEM di riferimento (Elastico / TDS / Elastico &TDS); le mappe STEM-EDX non li utilizzano. I valori predefiniti valgono solo al primo avvio; successivamente vengono ripristinati gli ultimi valori utilizzati.
+Gli angoli del rivelatore si applicano solo all'immagine STEM di riferimento (Elastico / TDS / Elastico &TDS); le mappe STEM-EDX non li utilizzano. I valori predefiniti valgono solo al primo avvio; successivamente vengono ripristinati gli ultimi valori utilizzati. In un microscopio, gli angoli interno ed esterno di un rivelatore anulare non si possono cambiare in modo indipendente: entrambi variano con la lunghezza di camera, e il loro rapporto è fissato dal rivelatore. Inserire la coppia di angoli corrispondente alla lunghezza di camera usata nell'esperimento.
+
+### Semiangolo di convergenza consigliato {#recommended-alpha}
+
+Cs è una proprietà della lente obiettivo e non si può cambiare in un esperimento, mentre il semiangolo di convergenza α è scelto dallo sperimentatore (con il diaframma del condensatore e le impostazioni delle lenti). Un α maggiore non dà sempre una sonda più fine: oltre un certo angolo, l'aberrazione sferica allarga la sonda. Una scelta comune è la condizione di Scherzer per lo STEM (Kirkland), che dà la sonda più fine per un dato Cs e una data lunghezza d'onda λ:
+
+$$\alpha_\mathrm{opt} = \left(\frac{4\lambda}{C_s}\right)^{1/4},\qquad \Delta f_\mathrm{opt} = -\sqrt{1.5\,C_s\lambda}$$
+
+| Cs (mm) | 80 kV | 120 kV | 200 kV | 300 kV |
+|---|---|---|---|---|
+| 0,5 | 13,5 / −56 | 12,8 / −50 | 11,9 / −43 | 11,2 / −38 |
+| 1,0 | 11,4 / −79 | 10,8 / −71 | 10,0 / −61 | 9,4 / −54 |
+| 1,2 | 10,9 / −87 | 10,3 / −78 | 9,6 / −67 | 9,0 / −60 |
+| 2,0 | 9,6 / −112 | 9,0 / −100 | 8,4 / −87 | 7,9 / −77 |
+
+Ogni cella riporta α_opt (mrad) / Δf_opt (nm; negativo: sottofuoco).
+
+- Con queste impostazioni, la **Risoluzione angolare** predefinita di 0,4 mrad impedisce alle sonde ripetute di sovrapporsi (vedere [Accuratezza e limiti](#method-accuracy)) fino a uno spessore di circa 200 nm o più. Il defocus predefinito, −57,8 nm, è il defocus di Scherzer in HRTEM per 200 kV e Cs = 1 mm ed è vicino a Δf_opt.
+- Con un α maggiore, la sonda è più larga anche nell'esperimento, e il calcolo richiede una risoluzione angolare più fine.
+- Con un correttore di aberrazioni (Cs di pochi µm o meno), la formula dà 50 mrad o più, ma in pratica le aberrazioni di ordine superiore (come C5), che ReciPro non include, limitano α a circa 20–30 mrad. Con Cs ≈ 0, la sonda si allarga soprattutto nello spessore ($R \approx t\alpha$); a 200 kV e α = 25 mrad, 0,4 mrad bastano fino a circa 120 nm.
+- Il miglior α in un esperimento dipende anche dalla dimensione della sorgente, dall'aberrazione cromatica e dallo scopo; in ABF, ad esempio, α deve essere almeno pari all'angolo esterno del rivelatore.
 
 ---
 
@@ -102,8 +124,8 @@ Gli angoli del rivelatore si applicano solo all'immagine STEM di riferimento (El
 | | Matrice comune | Per direzione |
 |---|---|---|
 | Matrici da risolvere | Una matrice condivisa da molte direzioni di incidenza | Una matrice per ogni direzione di incidenza |
-| Griglia delle direzioni di incidenza | Allineata con il reticolo reciproco | Quadrata |
-| Tra le direzioni | Nessuna interpolazione | Le ampiezze sono interpolate |
+| Griglia delle direzioni di incidenza | Allineata con il reticolo reciproco | Allineata con il reticolo reciproco con incidenza lungo un asse di zona normale alla superficie; altrimenti quadrata |
+| Tra le direzioni | Nessuna interpolazione | Nessuna interpolazione sulla griglia allineata; sulla griglia quadrata le ampiezze sono interpolate |
 | Fasci in una matrice | Tutti i fasci entro **Limite diffusione elastica**, nelle zone di Laue date da **Strati HOLZ** | Circa il numero richiesto in **Onde** |
 | TDS (predefinito) | Usa gli impulsi individuali delle due onde che interferiscono; integrazione numerica sulla profondità (Gauss–Legendre) | Approssimazione locale del nucleo del rivelatore; integrazione per fette |
 | Si applica a | Fascio lungo un asse di zona a indici bassi e perpendicolare alla superficie del campione; parametri di spostamento isotropi o reticolo statico. Richiede la libreria di calcolo nativa di ReciPro | Qualsiasi orientazione, anche con parametri di spostamento anisotropi |
@@ -121,8 +143,13 @@ In questo esempio dello spinello, il limite automatico di diffusione elastica in
 !!! warning "Prima di confrontare quantitativamente le intensità"
     **Auto** sceglie i parametri di calcolo in base alle stime delle dimensioni delle matrici, della memoria necessaria e dello smorzamento termico della diffusione nelle zone di Laue di ordine basso. Non verifica la convergenza dell'immagine allo spessore specificato. Controllare sia l'intensità media sia le intensità locali, soprattutto per campioni spessi, semiangoli di convergenza grandi, spostamenti atomici piccoli e periodi di ripetizione lunghi nella direzione del fascio.
 
-- **Per direzione** interpola le ampiezze fra le direzioni di incidenza. L'interpolazione può alterare le intensità locali e il contrasto, soprattutto nei campioni spessi. **Matrice comune** evita questo errore.
+- Sulla griglia quadrata (**Per direzione** fuori dall'asse di zona) le ampiezze sono interpolate fra le direzioni di incidenza. L'interpolazione può alterare le intensità locali e il contrasto, soprattutto nei campioni spessi. Sulla griglia allineata con il reticolo reciproco non c'è interpolazione. Su questa griglia, **Per direzione** pesa inoltre ogni coppia di direzioni di incidenza con la frazione della sua cella in cui entrambe le direzioni cadono dentro il diaframma, rappresentandone meglio il bordo. Per Au [001] (200 kV, α = 20 mrad, 10 nm, rivelatore 30–100 mrad, Cs = 0), l'errore di contrasto a parità di **Risoluzione angolare** era circa un terzo di quello sulla griglia quadrata.
 - In entrambi i metodi, una **Risoluzione angolare** grossolana rappresenta male i bordi del diaframma e del rivelatore. Questo conta soprattutto per i rivelatori in campo chiaro stretti e le grandi aberrazioni.
+- Campionare le direzioni di incidenza con un passo Δθ fa ripetere la sonda calcolata con un periodo λ/Δθ (6,3 nm per 0,4 mrad a 200 kV), così come un calcolo multislice ripete la sonda con la dimensione della sua cella periodica (supercella). Se l'aberrazione sferica, il defocus e lo spessore del campione allargano la sonda fino a un raggio $R$ maggiore di metà di questo periodo, le sonde ripetute si sovrappongono e interferiscono. In entrambi i metodi il contrasto può allora essere errato di decine di punti percentuali. ReciPro stima $R = \max |C_s\theta^3 + (\Delta f + z)\theta|$ per angoli θ fino ad α e profondità z fino allo spessore (Δf < 0: sottofuoco). Se il passo è troppo grossolano, la barra di stato mostra un avviso; il tooltip riporta $R$ e il passo necessario $\lambda/(2R)$. L'immagine in sé non viene modificata. Ad esempio, a 200 kV con Cs = 1 mm, defocus di Scherzer e α = 25 mrad, $R$ è di circa 14 nm e il passo deve essere inferiore a circa 0,09 mrad. Con α = 10 mrad (predefinito), $R$ è di circa 1 nm e 0,4 mrad bastano. Che cosa cambiare dipende da che cosa si può cambiare:
+
+    - La **Risoluzione angolare** è solo un'impostazione di calcolo. Un valore di $\lambda/(2R)$ o inferiore elimina la sovrapposizione senza cambiare le condizioni; solo il calcolo richiede più tempo.
+    - Il semiangolo di convergenza α si può cambiare nell'esperimento. Se α supera l'angolo che dà la sonda più fine per quel Cs (vedere [Semiangolo di convergenza consigliato](#recommended-alpha)), la sonda è larga anche nell'esperimento, e il tooltip lo segnala. Verificare che α corrisponda all'esperimento.
+    - Cs e il rapporto tra gli angoli interno ed esterno del rivelatore sono fissati dallo strumento. Inserire i valori dello strumento invece di modificarli per evitare l'avviso.
 - Per verificare un risultato, mantenere fisso il metodo, ridurre il valore di **Risoluzione angolare** e confrontare intensità media, intensità locali e contrasto. Con **Matrice comune** variare un parametro alla volta fra **Limite diffusione elastica** e **Strati HOLZ**. Tenere fisso il limite di diffusione elastica quando si confrontano numeri di strati diversi. Con **Per direzione** aumentare gradualmente **Onde**. Confrontare sia la media dell'immagine sia le intensità nei punti di interesse. In una supercella, la prima zona di Laue con un contributo apprezzabile può essere quella di ordine 2 o superiore. Provare anche con 2 e 3 strati HOLZ.
 - Con **Matrice comune** e rivelatori ad alto angolo, prestare attenzione a **Limite diffusione elastica**. La diffusione elastica oltre questo limite è esclusa. Se il limite è inferiore all'angolo interno del rivelatore, l'immagine calcolata contiene solo TDS. In questo caso una frazione TDS del 100 % non dimostra che nel campione reale la diffusione elastica sia trascurabile.
 - Come criterio orientativo, scegliere una dimensione del pixel (**Risoluzione**) inferiore a $\lambda/(4\sin\alpha)$. Il limite è di 25 pm a 200 kV con α = 25 mrad e di 6,3 pm con α = 100 mrad. Pixel più grandi non risolvono i dettagli più fini prodotti dalla sonda e possono alterare la media dell'immagine.
@@ -291,7 +318,7 @@ ReciPro calcola le mappe EDX insieme all'immagine STEM, con lo stesso [metodo](#
 - Se il numero di onde diffratte impostato in **Onde** è troppo basso, si rischia di sottostimare la ionizzazione dei gusci interni, che avviene vicino ai nuclei. Le mappe EDX richiedono più onde diffratte dell'immagine STEM. Per SrTiO₃ [001] con $B$ = 0,5 Å² (200 kV, α = 25 mrad, spessore di 5 nm), le intensità medie di Ti-K erano inferiori a quelle ottenute con **Matrice comune** di circa il 20 % con 80 fasci e il 10 % con 160 fasci. Per O-K gli scarti erano rispettivamente di circa il 6 % e il 2 %, sempre per difetto. Poiché gli scarti dipendono dall'elemento, dal guscio e dallo spessore, non usare questi valori come fattori di correzione. Aumentare il numero di onde diffratte finché le intensità si stabilizzano.
 - Il valore di **Spessore della fetta (TDS)** determina il passo di integrazione in profondità. L'errore di integrazione cresce all'incirca in proporzione al passo. A titolo indicativo, per SrTiO₃ di spessore pari a 39 nm l'errore rispetto al picco è di circa il 2–3 % a 1 nm, il 4–8 % a 2 nm e il 12–23 % a 4 nm. Dimezzando lo spessore della fetta si dimezza all'incirca l'errore e si raddoppia circa il costo dell'integrazione in profondità. Con **Matrice comune** i passi di integrazione sono scelti automaticamente.
 
-Con **Per direzione**, in presenza di aberrazioni (ad esempio Cs = 1 mm con defocus di Scherzer e α = 25 mrad), la fase di aberrazione oscilla rapidamente sulla griglia delle direzioni della sonda. Anche con una griglia fine, il calcolo STEM-EDX può interrompersi con l'errore *non-Hermitian residual* per evitare artefatti di campionamento di alcuni punti percentuali nella mappa. Ridurre sensibilmente il valore di **Risoluzione angolare**, accettando tempi di calcolo più lunghi, oppure, se le condizioni da simulare lo consentono, ridurre Cs e il valore assoluto del defocus. In teoria, l'intensità media di una mappa EDX su un intero periodo del cristallo è indipendente dalle aberrazioni. Ne dipendono invece le intensità delle singole colonne atomiche e la media su un campo di vista limitato. **Matrice comune** non interpola le ampiezze, quindi di norma questo errore non si presenta. Se il passo è troppo grande per seguire le variazioni della fase di aberrazione, l'immagine resta comunque imprecisa. Verificare che riducendo il valore di **Risoluzione angolare** il risultato non cambi.
+Con **Per direzione** sulla griglia quadrata (fuori dall'asse di zona), in presenza di aberrazioni (ad esempio Cs = 1 mm con defocus di Scherzer e α = 25 mrad), la fase di aberrazione oscilla rapidamente sulla griglia delle direzioni della sonda. Anche con una griglia fine, il calcolo STEM-EDX può interrompersi con l'errore *non-Hermitian residual* per evitare artefatti di campionamento di alcuni punti percentuali nella mappa. Ridurre sensibilmente il valore di **Risoluzione angolare**, accettando tempi di calcolo più lunghi, oppure, se le condizioni da simulare lo consentono, ridurre Cs e il valore assoluto del defocus. In teoria, l'intensità media di una mappa EDX su un intero periodo del cristallo è indipendente dalle aberrazioni. Ne dipendono invece le intensità delle singole colonne atomiche e la media su un campo di vista limitato. Con incidenza lungo un asse di zona normale alla superficie del campione, entrambi i metodi usano la griglia allineata con il reticolo reciproco e non interpolano, quindi di norma questo errore non si presenta. Se il passo è troppo grossolano per la sonda, la mappa resta comunque errata (vedere la sonda ripetuta in [Accuratezza e limiti](#method-accuracy)). Verificare che riducendo il valore di **Risoluzione angolare** il risultato non cambi.
 
 Con entrambi i metodi, i valori negativi dei pixel delle mappe EDX vengono portati a 0. La barra di stato mostra un avviso se il valore minimo prima della correzione è negativo e il suo valore assoluto supera il 5 % dell'intensità massima o se l'aumento dell'intensità media dovuto alla correzione supera l'1 % della media corretta. Il suggerimento riporta i dettagli per ciascun canale interessato.
 
