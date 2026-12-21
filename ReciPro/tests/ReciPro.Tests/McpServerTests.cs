@@ -359,6 +359,12 @@ public class McpServerTests
         Assert.Equal(row[5] / row[2], row[9], 1e-12);
         Assert.Equal("stem-261219", (string)r["summary"]!["preset"]);
         Assert.Equal("per_direction", (string)r["summary"]!["method"]); // 261219Cl 追加
+        // 261221Ch 追加
+        Assert.Equal("P row scaling", (string)r["summary"]!["approximation"]);
+        Assert.True((double)r["summary"]!["angular_step_mrad_used"]! > 0);
+        var perDirection = JsonNode.Parse(File.ReadAllText(Path.Combine((string)r["result_directory"], "manifest.json")))!["effective"]!;
+        Assert.Equal("P row scaling", (string)perDirection["approximation"]);
+        Assert.Equal((string)r["summary"]!["tds_kernel"], (string)perDirection["calculation"]!["tds_kernel"]);
         Assert.True((int)r["summary"]!["beams_used"]! > 0); // 261219Cl 追加
         Assert.Null(r["summary"]!["matrix_dimension_max"]);
         Assert.DoesNotContain(r["notes"]!.AsArray(), n => (string)n!["code"] is "PER_DIRECTION_METHOD_USED" or "PIXEL_SIZE_COARSE"); // 自分で選んだときは知らせない。261220Cl 追加: 20 pm の画素は足りている
@@ -452,6 +458,10 @@ public class McpServerTests
             Assert.Equal(3, (double)cosetSum["angular_step_mrad"]!);
             Assert.True((int)cosetSum["matrix_dimension_max"]! >= (int)cosetSum["matrix_dimension_min"]!);
             var stemEff = JsonNode.Parse(File.ReadAllText(Path.Combine((string)r["result_directory"], "manifest.json")))!["effective"]!;
+        // 261221Ch 追加
+        Assert.Equal("square-root diagonal, common 2k", (string)cosetSum["approximation"]);
+        Assert.Equal((string)cosetSum["approximation"], (string)stemEff["approximation"]);
+        Assert.Equal((string)cosetSum["tds_kernel"], (string)stemEff["calculation"]!["tds_kernel"]);
             foreach (var key in new[] { "method", "method_requested", "matrices_solved", "matrix_dimension_min", "matrix_dimension_max", "angular_step_mrad", "preset" })
                 Assert.True(JsonNode.DeepEquals(cosetSum[key], stemEff[key]) && stemEff[key] != null, $"{key}: summary {cosetSum[key]}, manifest {stemEff[key]}");
             Assert.Null(stemEff["beams_used"]);

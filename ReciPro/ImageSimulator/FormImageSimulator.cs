@@ -874,8 +874,11 @@ public partial class FormImageSimulator : FormBase
     /// <summary>261210Cl 追加 (作者の判断 (1)): 表示中の STEM の結果で使った基底の詳しい要約 (英語、複数行。マクロ STEM.BasisSummary)</summary>
     public string GetStemBasisSummary()
         // => (displayedStemResult ?? throw new InvalidOperationException("No STEM image has been calculated.")) is { Coset: { } coset } ? coset.DetailText : displayedStemResult.Basis?.DetailText ?? ""; // 261219Cl 変更: 行列共有の方法の要約 // 261220Cl 変更前
-        => string.Join("\r\n", [((displayedStemResult ?? throw new InvalidOperationException("No STEM image has been calculated.")) is { Coset: { } coset } ? coset.DetailText : displayedStemResult.Basis?.DetailText ?? "").TrimEnd(),
-            .. displayedStemResult.NegativeNotes]); // 261220Cl 変更: 負の値を 0 にした注意も
+        // 261221Ch 変更前
+        // => string.Join("\r\n", [((displayedStemResult ?? throw new InvalidOperationException("No STEM image has been calculated.")) is { Coset: { } coset } ? coset.DetailText : displayedStemResult.Basis?.DetailText ?? "").TrimEnd(),
+            // .. displayedStemResult.NegativeNotes]); // 261220Cl 変更: 負の値を 0 にした注意も
+        => string.Join("\r\n", [(displayedStemResult ?? throw new InvalidOperationException("No STEM image has been calculated.")).BasisDetail.TrimEnd(),
+            displayedStemResult.Approximation, .. displayedStemResult.NegativeNotes]); // 261221Ch
 
     /// <summary>計算対象チャネルを backend 要求へ変換する。EDX OFF なら null (= EDX なし run)。
     /// 260802Cl 変更 (作者指示): 選択ではなく「この結晶・この電圧で利用可能なもの全部」。
@@ -1781,6 +1784,16 @@ public partial class FormImageSimulator : FormBase
                 LastSimulationCompleted = true; // 261118Cl 追加 (codex2 第 11 回)
                 LastCompletedImageMode = ImageModes.STEM; // 261118Cl 追加 (codex2 第 13 回)
                 toolStripStatusLabel1.Text = $"Completed! Total elapsed time: {(s1 + s2 + s3 + s4 + s5) / 1000.0:f1} s"; // 260520Cl: typo fix (ellapsed → elapsed)
+                // 261221Ch 追加: 予測ではなく確定した方式の近似を、欄の前方にも表示する。
+                toolStripStatusLabel1.Text += "  " + (displayedStemResult.Method == StemMethod.Coset
+                    ? Loc(en: "Square-root diagonal, common 2k", ja: "平方根の対角・共通の 2k", de: "Wurzeldiagonale, gemeinsames 2k",
+                    fr: "Diagonale en racine carrée, 2k commun", es: "Diagonal con raíz cuadrada, 2k común", pt: "Diagonal com raiz quadrada, 2k comum",
+                    it: "Diagonale con radice quadrata, 2k comune", ru: "Квадратный корень на диагонали, общее 2k", zhHans: "对角项取平方根，共用 2k",
+                    zhHant: "對角項取平方根，共用 2k", ko: "대각항의 제곱근, 공통 2k")
+                    : Loc(en: "P row scaling", ja: "P による行割り", de: "Zeilenskalierung mit P",
+                    fr: "Division des lignes par P", es: "División de filas por P", pt: "Divisão das linhas por P",
+                    it: "Divisione delle righe per P", ru: "Деление строк на P", zhHans: "各行除以 P",
+                    zhHant: "各列除以 P", ko: "각 행을 P로 나눔"));
                 if (displayedStemResult?.NegativeNotes is { Length: > 0 }) // 261220Cl 追加 (codex2 a31 §1-1): 欄は右端で切れるので前のほうに。詳細はツールチップ
                     toolStripStatusLabel1.Text += "  Negative intensities were set to 0 (see the tooltip)";
                 if (displayedStemResult?.Coset is { EdxBasisReduced: true }) toolStripStatusLabel1.Text += "  EDX basis reduced (see the tooltip)"; // 261220Cl 追加 (codex2 a50 ②): メモリなどの都合で、EDX の基底を既定より狭めたとき
@@ -1808,17 +1821,22 @@ public partial class FormImageSimulator : FormBase
                     if (run.ShortText != "") toolStripStatusLabel1.Text += "  " + run.ShortText;
                     tips.Add(run.DetailText);
                 }
-                if (displayedStemResult?.Basis is { } basis)
-                {
-                    if (displayedStemResult.MethodReason != "") toolStripStatusLabel1.Text += $"  Per direction ({displayedStemResult.MethodReason})"; // 261219Cl 追加
-                    toolStripStatusLabel1.Text += "  " + basis.ShortText;
-                    tips.Add(basis.DetailText);
-                }
-                if (displayedStemResult?.Coset is { } coset) // 261219Cl 追加
-                {
-                    toolStripStatusLabel1.Text += "  " + coset.ShortText;
-                    tips.Add(coset.DetailText);
-                }
+                // 261221Ch 変更前
+                // if (displayedStemResult?.Basis is { } basis)
+                // {
+                    // if (displayedStemResult.MethodReason != "") toolStripStatusLabel1.Text += $"  Per direction ({displayedStemResult.MethodReason})"; // 261219Cl 追加
+                    // toolStripStatusLabel1.Text += "  " + basis.ShortText;
+                    // tips.Add(basis.DetailText);
+                // }
+                // if (displayedStemResult?.Coset is { } coset) // 261219Cl 追加
+                // {
+                    // toolStripStatusLabel1.Text += "  " + coset.ShortText;
+                    // tips.Add(coset.DetailText);
+                // }
+                // 261221Ch 変更: 実際の基底・選択理由は両方式とも結果の記録から読む。
+                if (displayedStemResult.MethodReason != "") toolStripStatusLabel1.Text += $"  Per direction ({displayedStemResult.MethodReason})";
+                toolStripStatusLabel1.Text += "  " + displayedStemResult.BasisText;
+                tips.Add(displayedStemResult.BasisDetail);
                 // 261210Cl 追加 (codex2 第 11 回 §2): プローブの伝播で晶帯軸の対称を使ったとき、解いた代表の方向の数
                 if (!string.IsNullOrEmpty(displayedStemResult?.SymmetryDetail))
                     tips.Add("Probe propagation: " + displayedStemResult.SymmetryDetail);

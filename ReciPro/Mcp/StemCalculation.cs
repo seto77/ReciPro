@@ -481,9 +481,11 @@ internal static class StemCalculation
         }
         bethe.StemProgressChanged += progress;
         var sw = System.Diagnostics.Stopwatch.StartNew();
+        // 261221Ch 変更前
         // 261211Cl 追加 (codex 査読 r_usability): HOLZ の基底と TDS の核は、核と同じ規則 (研究用の環境変数、無ければ既定) でここで決めて渡し、manifest に残す (show_result が画面に同じ値を渡す)
-        var holzBothSides = Environment.GetEnvironmentVariable("RECIPRO_STEM_HOLZ_BOTHSIDES") != "0";
-        var tdsKernel = Environment.GetEnvironmentVariable("RECIPRO_STEM_TDS_NONLOCAL") == "1" ? StemTdsKernel.Midpoint : StemTdsKernel.Local;
+        // var holzBothSides = Environment.GetEnvironmentVariable("RECIPRO_STEM_HOLZ_BOTHSIDES") != "0";
+        // var tdsKernel = Environment.GetEnvironmentVariable("RECIPRO_STEM_TDS_NONLOCAL") == "1" ? StemTdsKernel.Midpoint : StemTdsKernel.Local;
+        // 261221Ch 変更: この 2 値は RunSTEM へ渡していなかった。実効値は結果から読み、下の環境変数の記録はそのままにする。
         try
         {
             McpJobs.RunWorker(h => bethe.StemCompleted += h, h => bethe.StemCompleted -= h,
@@ -709,7 +711,13 @@ internal static class StemCalculation
                 : "Interpolation residuals of the incident-direction grid (relative), and the most negative pixels before negatives were set to 0. Large residuals suggest a too coarse angular_step_mrad. Negative elastic pixels call for checking convergence (beams, angular_step_mrad); negative TDS pixels at low angles can come from the approximation of the detection process and may not go away with more beams or a finer step (see negative_pixels).", // 261218Cl 変更 (codex2 a5 §6-2)
         };
         JsonArray nums(double[] xs) => new([.. xs.Select(x => (JsonNode)(x + 0.0))]);
-        var methodRequested = q.Options.Method switch { StemMethod.Coset => "shared_matrix", StemMethod.Conventional => "per_direction", _ => "auto" }; // 261219Cl 追加
+        // 261221Ch 変更前
+        // var methodRequested = q.Options.Method switch { StemMethod.Coset => "shared_matrix", StemMethod.Conventional => "per_direction", _ => "auto" }; // 261219Cl 追加
+        // 261221Ch 変更: 予測時の情報と混ぜず、summary と manifest で受理後の記録を共有する。
+        var methodRequested = r.MethodRequested switch { StemMethod.Coset => "shared_matrix", StemMethod.Conventional => "per_direction", _ => "auto" };
+        var method = r.Method == StemMethod.Coset ? "shared_matrix" : "per_direction";
+        var reason = r.MethodReason == "" ? null : r.MethodReason;
+        var kernel = r.TdsKernel?.ToString().ToLowerInvariant();
         var summary = new JsonObject
         {
             ["crystal_id"] = q.Crystal.CrystalId,
@@ -749,11 +757,18 @@ internal static class StemCalculation
             // ["beams_requested"] = q.Beams, ["beams_used"] = b?.BeamCount, // 261219Cl 変更前 (2 行)
             // ["basis"] = b?.ShortText,
             // 261219Cl 変更 (codex2 a26 §A-3 ②): 公開の前に意味を 1 つに。method = 使った方法、method_requested = 指定、beams_* は入射方向別だけ、matri* は行列共有だけ (もう一方は null)。manifest の effective も同じ鍵
-            ["method"] = coset != null ? "shared_matrix" : "per_direction", ["method_requested"] = methodRequested, ["method_reason"] = r.MethodReason == "" ? null : r.MethodReason,
-            ["beams_requested"] = coset != null ? null : q.Beams, ["beams_used"] = b?.BeamCount,
+            // 261221Ch 変更前
+            // ["method"] = coset != null ? "shared_matrix" : "per_direction", ["method_requested"] = methodRequested, ["method_reason"] = r.MethodReason == "" ? null : r.MethodReason,
+            // ["beams_requested"] = coset != null ? null : q.Beams, ["beams_used"] = b?.BeamCount,
+            ["method"] = method, ["method_requested"] = methodRequested, ["method_reason"] = reason, // 261221Ch
+            ["approximation"] = r.Approximation, ["tds_kernel"] = kernel,
+            ["beams_requested"] = b?.RequestedBeams, ["beams_used"] = b?.BeamCount,
             ["matrices_solved"] = coset?.EigenCount, ["matrix_dimension_min"] = coset?.MatrixMin, ["matrix_dimension_max"] = coset?.MatrixMax, // 261219Cl 追加 (codex2 a20 §4-2): 行列の個数と次元 (次元 = 1 つの行列に入るビームの数)
-            ["basis"] = coset?.ShortText ?? b?.ShortText,
-            ["holz_layers"] = coset?.HolzLayers, ["elastic_limit_mrad"] = coset != null ? Math.Round(coset.ElasticMaxAngle * 1e3, 2) : null, ["angular_step_mrad"] = q.StepMrad, ["angular_step_mrad_used"] = coset != null ? Math.Round(coset.AngularStep * 1e3, 4) : null,
+            // 261221Ch 変更前
+            // ["basis"] = coset?.ShortText ?? b?.ShortText,
+            // ["holz_layers"] = coset?.HolzLayers, ["elastic_limit_mrad"] = coset != null ? Math.Round(coset.ElasticMaxAngle * 1e3, 2) : null, ["angular_step_mrad"] = q.StepMrad, ["angular_step_mrad_used"] = coset != null ? Math.Round(coset.AngularStep * 1e3, 4) : null,
+            ["basis"] = r.BasisText, ["angular_step_mrad"] = q.StepMrad, ["angular_step_mrad_used"] = Math.Round(r.AngularStep * 1e3, 4), // 261221Ch
+            ["holz_layers"] = coset?.HolzLayers, ["elastic_limit_mrad"] = coset != null ? Math.Round(coset.ElasticMaxAngle * 1e3, 2) : null,
             ["incident_directions_used"] = r.IncidentDirectionCount,
             ["symmetry_used"] = string.IsNullOrEmpty(r.SymmetryDetail) ? null : r.SymmetryDetail,
             ["elapsed_s"] = Math.Round(seconds, 2),
@@ -806,8 +821,11 @@ internal static class StemCalculation
                 ["incident_direction_grid"] = coset != null ? $"lattice-aligned grid inside the probe cone, step {(coset.AngularStep * 1e3).ToString("0.####", inv)} mrad, {coset.IncidentCount} directions"
                     : $"{div} x {div} square grid of tilts out to 1.05 x the convergence semi-angle (the ReciPro STEM window's grid)",
                 // ["stem_method"] = ..., // 261219Cl 変更前: 鍵の名前を要約・引数と同じ method に
-                ["method"] = coset != null ? "shared_matrix" : "per_direction", ["method_requested"] = methodRequested, ["method_reason"] = r.MethodReason == "" ? null : r.MethodReason, // 261219Cl 追加
-                ["angular_step_mrad_used"] = coset != null ? coset.AngularStep * 1e3 : null, // 261219Cl 追加
+                // 261221Ch 変更前
+                // ["method"] = coset != null ? "shared_matrix" : "per_direction", ["method_requested"] = methodRequested, ["method_reason"] = r.MethodReason == "" ? null : r.MethodReason, // 261219Cl 追加
+                // ["angular_step_mrad_used"] = coset != null ? coset.AngularStep * 1e3 : null, // 261219Cl 追加
+                ["method"] = method, ["method_requested"] = methodRequested, ["method_reason"] = reason, // 261221Ch
+                ["approximation"] = r.Approximation, ["angular_step_mrad_used"] = r.AngularStep * 1e3,
                 ["matrices_solved"] = coset?.EigenCount, ["matrix_dimension_min"] = coset?.MatrixMin, ["matrix_dimension_max"] = coset?.MatrixMax, // 261219Cl 追加
                 ["holz_layers"] = coset?.HolzLayers, ["elastic_limit_mrad"] = coset != null ? coset.ElasticMaxAngle * 1e3 : null, // 261219Cl 追加
                 // ["defocus_nm"] = q.DefocusNm, ["cs_mm"] = q.CsMm, ["chromatic_delta_nm"] = 0, ["source_fwhm_nm"] = q.SourceFwhmNm, // 261218Cl 変更前
@@ -818,7 +836,9 @@ internal static class StemCalculation
                 // ["tds_slice_nm"] = SliceNm, // 261219Cl 変更前
                 // ["beams_requested"] = q.Beams, ["beams_used"] = b?.BeamCount,
                 ["tds_slice_nm"] = coset != null ? null : SliceNm, // 261219Cl 変更 (codex2 a18 §C-5): 入射方向別の方法だけの条件
-                ["beams_requested"] = coset != null ? null : q.Beams, ["beams_used"] = b?.BeamCount,
+                // 261221Ch 変更前
+                // ["beams_requested"] = coset != null ? null : q.Beams, ["beams_used"] = b?.BeamCount,
+                ["beams_requested"] = b?.RequestedBeams, ["beams_used"] = b?.BeamCount, // 261221Ch
                 ["thickness_nm"] = new JsonArray([.. q.Thicknesses.Select(x => (JsonNode)x)]),
                 ["vacuum_fraction"] = vacuum, // 261218Cl 追加
                 ["calculation"] = new JsonObject
@@ -828,7 +848,9 @@ internal static class StemCalculation
                         : "Bloch wave (BetheMethod.RunSTEM): elastic image plus thermal diffuse scattering (TDS) from the absorptive potential, integrated over the detector",
                     ["threads"] = threads,
                     // ["holz_both_sides"] = holzBothSides, ["tds_kernel"] = tdsKernel == StemTdsKernel.Midpoint ? "midpoint" : "local", // 261211Cl 追加 (codex 査読 r_usability) // 261219Cl 変更前
-                    ["holz_both_sides"] = coset != null ? null : holzBothSides, ["tds_kernel"] = coset != null ? (coset.HasTds ? coset.TdsKernel.ToString().ToLowerInvariant() : null) : tdsKernel == StemTdsKernel.Midpoint ? "midpoint" : "local",
+                    // 261221Ch 変更前
+                    // ["holz_both_sides"] = coset != null ? null : holzBothSides, ["tds_kernel"] = coset != null ? (coset.HasTds ? coset.TdsKernel.ToString().ToLowerInvariant() : null) : tdsKernel == StemTdsKernel.Midpoint ? "midpoint" : "local",
+                    ["holz_both_sides"] = b?.HolzBothSides, ["tds_kernel"] = kernel, // 261221Ch
                     ["shared_matrix_detail"] = coset?.Detail, // 261219Cl 追加: 基底・格子・対称・収支の詳しい 1 行
                     // 261211Cl 追加 (codex2 査読): 核の TDS の積分を変える研究用の環境変数 (空 = 既定。深さの位相あり・方位角 48 点の周期則)
                     ["environment"] = new JsonObject
@@ -840,7 +862,9 @@ internal static class StemCalculation
                         ["RECIPRO_STEM_TDS_NONLOCAL"] = Environment.GetEnvironmentVariable("RECIPRO_STEM_TDS_NONLOCAL"), // 261211Cl 追加
                         ["RECIPRO_STEM_HOLZ_TOTAL"] = Environment.GetEnvironmentVariable("RECIPRO_STEM_HOLZ_TOTAL"), // 261211Cl 追加 (研究用の両側の本数の規則。show_result は引き継がない)
                     },
-                    ["basis"] = coset?.DetailText ?? b?.DetailText, // 261219Cl 変更
+                    // 261221Ch 変更前
+                    // ["basis"] = coset?.DetailText ?? b?.DetailText, // 261219Cl 変更
+                ["basis"] = r.BasisDetail, // 261221Ch
                     ["incident_directions_used"] = r.IncidentDirectionCount,
                     ["holz_layers_automatic"] = coset?.AutoHolzLayers, ["holz_layers_reason"] = string.IsNullOrEmpty(coset?.HolzReason) ? null : coset.HolzReason, // 261219Cl 追加 (codex2 a18 §C-2)
                     ["first_laue_zone"] = coset?.FirstLaueZone, // 261220Cl 追加 (codex2 a34 A-4): 下の 2 つの値は、この番号の帯の輪 (ふつうは 1)

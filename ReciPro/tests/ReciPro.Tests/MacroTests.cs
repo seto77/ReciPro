@@ -296,10 +296,14 @@ public class MacroTests
         s.Method = "auto"; s.HolzLayers = 0; s.ElasticLimit = 45; s.TdsKernel = "default"
         a0 = run()
         assert shared() and s.HolzBothSides and s.TdsKernel == "default", s.RunInfo()
+        # 261221Ch 追加
+        assert "square-root diagonal, common 2k" in s.RunInfo() and "square-root diagonal, common 2k" in s.BasisSummary()
         # 入射方向別: 片側の HOLZ と局所の核
         s.Method = "per_direction"; s.NumberOfDiffractedWaves = 40; s.SliceThickness = 2
         b0 = run()
         assert not shared() and not same(a0, b0), s.RunInfo()
+        # 261221Ch 追加
+        assert "P row scaling" in s.RunInfo() and "P row scaling" in s.BasisSummary()
         s.HolzBothSides = False; s.TdsKernel = "midpoint"
         b1 = run()
         assert not same(b0, b1)
