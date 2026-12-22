@@ -157,13 +157,16 @@ internal static class EbsdCalculation
         var records = (long)electrons; // 261223Cl 変更: 上限として、入射電子の数をそのまま使う
         int record = System.Runtime.CompilerServices.Unsafe.SizeOf<EbsdBackscatteredElectron>();
         var monteCarlo = 3 * records * record;
-        if (monteCarlo > 0.7 * available || records * (record + 64L) + bytes > 0.7 * available && bytes <= 0.7 * available)
-            throw new McpToolException(new McpError("TOO_LARGE", $"About {Math.Max(monteCarlo, records * (record + 64L) + bytes) / (1 << 20):#,0} MiB of memory is needed for {electrons:#,0} incident electrons and a {grid} x {grid} master pattern; this computer has {available / (1 << 20):#,0} MiB.",
+        // if (monteCarlo > 0.7 * available || records * (record + 64L) + bytes > 0.7 * available && bytes <= 0.7 * available) // 261223Cl 変更前
+        var total = Math.Max(monteCarlo, records * (record + 64L) + bytes); // 261223Cl 変更: 案内する引数は、多くを占める方にする
+        if (total > 0.7 * available && (monteCarlo > 0.7 * available || records * (record + 64L) > bytes))
+            throw new McpToolException(new McpError("TOO_LARGE", $"Up to about {total / (1 << 20):#,0} MiB of memory is needed for {electrons:#,0} incident electrons and a {grid} x {grid} master pattern; this computer has {available / (1 << 20):#,0} MiB.",
                 "/incident_electrons", Suggestion: $"Use fewer incident_electrons (default {DefaultElectrons:#,0})."));
-        if (bytes > 0.7 * available)
-            throw new McpToolException(new McpError("TOO_LARGE", $"About {bytes / (1 << 20):#,0} MiB of memory is needed for a {grid} x {grid} master pattern; this computer has {available / (1 << 20):#,0} MiB.",
+        // if (bytes > 0.7 * available) // 261223Cl 変更前
+        if (total > 0.7 * available) // 261223Cl 変更
+            throw new McpToolException(new McpError("TOO_LARGE", $"Up to about {total / (1 << 20):#,0} MiB of memory is needed for a {grid} x {grid} master pattern; this computer has {available / (1 << 20):#,0} MiB.",
                 // "/master_grid", Suggestion: "Use master_grid 128 or 256.")); // 261223Cl 変更前
-                "/master_grid", Suggestion: grid > 128 ? "Use a smaller master_grid." : "Close other programs, or use fewer beams.")); // 261223Cl 変更
+                "/master_grid", Suggestion: grid > 128 ? "Use a smaller master_grid." : "Use fewer beams.")); // 261223Cl 変更
 
         if (defaults.Count > 0)
             notes.Add(new McpNote("DEFAULT_APPLIED", "Defaults used: " + string.Join(", ", defaults.Select(d => d.En)) + ".",

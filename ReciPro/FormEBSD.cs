@@ -487,7 +487,7 @@ public partial class FormEBSD : FormBase
             it: "A parità di condizioni di trasporto si riutilizzano gli elettroni precedenti.\nPer un nuovo campione, fare clic su «{0}».",
             ru: "При тех же условиях переноса используется предыдущая выборка\nэлектронов. Для новой выборки нажмите «{0}».",
             zhHans: "输运条件相同时，使用上一次的电子样本。\n如需重新抽样，请点击“{0}”。",
-            zhHant: "傳輸條件相同時，使用上一次的電子樣本。\n如需重新抽樣，請按「{0}」。",
+            zhHant: "輸運條件相同時，使用上一次的電子樣本。\n如需重新抽樣，請按「{0}」。",
             ko: "수송 조건이 같으면 이전 전자 표본을 사용합니다.\n새로 추출하려면 ‘{0}’을 누르세요."), buttonSimulateBSE.Text));
         toolTip.SetToolTip(buttonLoadMasterPattern, Localization.Loc(
             en: "Load the master pattern (.rpmp). Saved electrons are reused only\nif their transport settings and incident count match. Otherwise,\nMonte Carlo runs again.",
@@ -499,7 +499,7 @@ public partial class FormEBSD : FormBase
             it: "Carica il master pattern (.rpmp). Gli elettroni salvati si riutilizzano solo\nse le condizioni di trasporto e il numero di elettroni incidenti coincidono.\nAltrimenti si ripete il calcolo Monte Carlo.",
             ru: "Загрузка мастер-картины (.rpmp). Сохранённые электроны используются\nтолько при подтверждённом совпадении условий переноса и числа\nпадающих электронов. Иначе расчёт Монте-Карло повторяется.",
             zhHans: "读取主花样（.rpmp）。仅在确认输运条件和入射电子数均相同时，\n才使用保存的电子。否则重新进行蒙特卡罗模拟。",
-            zhHant: "載入主圖樣（.rpmp）。只有確認傳輸條件和入射電子數都相同時，\n才會使用儲存的電子。否則會重新進行蒙地卡羅模擬。",
+            zhHant: "載入主圖樣（.rpmp）。只有確認輸運條件和入射電子數都相同時，\n才會使用儲存的電子。否則會重新進行蒙地卡羅模擬。",
             ko: "마스터 패턴(.rpmp)을 불러옵니다. 수송 조건과 입사 전자 수가 일치한다고\n확인된 경우에만 저장된 전자를 사용합니다. 그 외에는 몬테카를로 계산을\n다시 실행합니다."));
         // 261104Cl 追加 (issue #68): ステータスバー詳細欄 (AutoSize=False + Spring) の幅を小さく戻す。この幅が「本来ほしい幅」になり、
         //   入らないと欄が丸ごと隠れる。VS デザイナで保存し直すと resx の Size にレイアウト後の幅 (約 1260 px) が書かれるので、ここで毎回戻す。
@@ -3836,6 +3836,7 @@ public partial class FormEBSD : FormBase
         masterPatternMonteCarloElapsedMilliseconds = 0;
         EBSD.MasterPatternBuildRequest request = null;
 
+        bool betheStage = false; // 261223Cl 追加: 前段の MC が済んだか (失敗の案内を分ける)
         try
         {
             // 261220Ch: MC の待ち時間に回折波数・方式・格子・モデルなどが変わっても混ぜない。
@@ -3941,6 +3942,7 @@ public partial class FormEBSD : FormBase
             masterPatternEbsd.MasterPatternCompleted += MasterPattern_EBSD_Completed; // (260327Ch)
             composedPatternCache = default; // 261223Cl 追加: 同上 (下の行と同じ理由。照合用の合成も前の平面を参照する)
             patternComposer.ReleaseMasterPattern(); // 261223Cl 追加: 前のマスターパターンの平面 (分割数 384 で約 0.7 GiB) を、構築の間も持ち続けない
+            betheStage = true; // 261223Cl 追加
             if (!masterPatternEbsd.RunMasterPatternBuild(request))
             {
                 DetachMasterPatternBuildEvents();
@@ -3958,7 +3960,8 @@ public partial class FormEBSD : FormBase
             comboBoxMonteCarloDepthMode.Enabled = numericBoxAmorphousLayer.Enabled = flowLayoutPanelPhosphorWeight.Enabled = true; // 260919Cl 追加
             buttonStop.Visible = false; // (260327Ch)
             // 261223Cl 追加: 計算を始める前 (方向の配列の確保など) のメモリ不足も、計算中のものと同じ案内にする
-            if (IsOutOfMemory(ex)) { ShowMasterPatternFailure(ex, GetSelectedMasterPatternGridSize()); return; }
+            //   (前段の MC のメモリ不足は分割数に依らないので、この案内は出さず、従来どおり投げ直す)
+            if (betheStage && IsOutOfMemory(ex)) { ShowMasterPatternFailure(ex, GetSelectedMasterPatternGridSize()); return; }
             throw;
         }
 
@@ -4043,6 +4046,7 @@ public partial class FormEBSD : FormBase
         UpdateMasterPatternSelectors();
         DrawMasterPattern2D();
         toolStripStatusLabelSummary.Text = "MasterPattern failed";
+        toolStripProgressBar.Value = 0; // 261223Cl 追加: 開始時の失敗では、前段の MC の 100 % が残っていた
         toolStripStatusLabelProgress.Text = $"Failed after {StatusBarHelper.FormatElapsed(sw2.Elapsed)}";
         // toolStripStatusLabelDetail.Text = ""; // 261118Cl 変更前
         // 261118Cl 変更 (codex2 第 7 回・作者の判断「数値の失敗は明示」): 動力学計算の数値の失敗なら、どの電圧・方向・段で止まったかを出す
@@ -4072,6 +4076,7 @@ public partial class FormEBSD : FormBase
             UpdateMasterPatternSelectors(); // 261223Cl 変更: 失敗のときと同じ理由で、描き直しを先にする
             DrawMasterPattern2D();
             toolStripStatusLabelSummary.Text = "MasterPattern cancelled";
+            toolStripProgressBar.Value = 0; // 261223Cl 追加
             toolStripStatusLabelProgress.Text = $"Stopped after {StatusBarHelper.FormatElapsed(sw2.Elapsed)}";
             // toolStripStatusLabelDetail.Text = ""; // 261105Cl 変更前
             // 261105Cl 変更 (監査 N5): 結晶・電圧の変更で止めた (SetCrystal・電圧の変更) ときは理由を出す
@@ -4721,7 +4726,7 @@ public partial class FormEBSD : FormBase
         if (MasterPattern == null)
         {
             // int selectedGridSize = GetSelectedMasterPatternGridSize(); // (260322Ch) 未作成時も selector に合わせた正方格子サイズを使う // 261223Cl 変更前
-            const int selectedGridSize = 64; // 261223Cl 変更: 真っ黒な絵なので小さくてよい。選択中の大きさで作ると、メモリ不足で失敗した直後に大きな配列をまた確保していた (4096 で 128 MiB + 画像)
+            int selectedGridSize = Math.Min(512, GetSelectedMasterPatternGridSize()); // 261223Cl 変更: 真っ黒な絵なので上限を置く。大きな格子では、メモリ不足で失敗した直後に大きな配列をまた確保していた (4096 で 128 MiB + 画像)。512 以下は、作り直したときに表示の倍率が残るように同じ大きさにする
             // labelMasterPatternInfo.Text = "MasterPattern preview is empty."; // 260406Cl 廃止: Label2へ移動
             toolStripStatusLabelSummary.Text = "MasterPattern preview is empty.";
             ResetMasterPattern3DCache(); // (260321Ch) build 前は 3D 再描画用のキャッシュも空にしておく
