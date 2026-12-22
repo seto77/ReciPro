@@ -48,7 +48,7 @@ $$I(-\mathbf q)=I(\mathbf q)^{*}$$
 
 et l'ensemble des $\mathbf q$ engendrés par toutes les paires de faisceaux est stable par $\mathbf q\rightarrow-\mathbf q$. La somme est donc réelle par construction, et **toute partie imaginaire subsistante est une erreur numérique, non de la physique**.
 
-En pratique, une petite partie imaginaire subsiste, car l'amplitude en $\mathbf k+\mathbf q$ est obtenue par interpolation bilinéaire sur la grille finie des directions d'incidence (voir [Échantillonnage angulaire de la sonde](#angular-sampling)). $I(-\mathbf q)$ et $I(\mathbf q)^{*}$ diffèrent alors d'une quantité d'ordre $h^{2}$, où $h$ est le pas angulaire. **Matrice commune** n'interpole pas et n'a pas cette source d'erreur.
+En pratique, une petite partie imaginaire subsiste, car l'amplitude en $\mathbf k+\mathbf q$ est obtenue par interpolation bilinéaire sur la grille carrée finie des directions d'incidence (voir [Échantillonnage angulaire de la sonde](#angular-sampling)). $I(-\mathbf q)$ et $I(\mathbf q)^{*}$ diffèrent alors d'une quantité d'ordre $h^{2}$, où $h$ est le pas angulaire. La grille alignée sur le réseau réciproque (**Matrice commune**, et **Par direction** le long d'un axe de zone) ne demande pas d'interpolation et n'a pas cette source d'erreur.
 
 En écrivant un pixel sommé sous la forme $a+ib$, la manière correcte de le ramener à une image réelle est de prendre la **partie réelle** $a$. C'est la projection orthogonale sur l'axe réel, et elle est identique à une symétrisation préalable des coefficients,
 
@@ -76,11 +76,11 @@ $$\mathsf S(t)=\exp(2\pi i\,\mathsf A\,t)=\mathsf C\,\mathrm{diag}\!\left(e^{2\p
 
 La solution pour l'onde incidente $\boldsymbol\kappa+\mathbf g_0$ est la colonne $\mathbf g_0$ de $\mathsf S$. Une seule matrice de diffusion donne donc les solutions pour toutes les directions d'incidence qui diffèrent d'un vecteur du réseau réciproque. Pour la sonde entière, la matrice de structure et la matrice de diffusion sont diagonales par blocs, avec un bloc pour chaque $\boldsymbol\kappa$. Les rotations et les miroirs de l'axe de zone relient certains de ces blocs entre eux et réduisent encore le nombre de blocs à résoudre.
 
-Soit $T_{\mathbf p,\mathbf K}(t)$ l'amplitude de vecteur d'onde transverse $\mathbf p$ à la face de sortie pour l'onde incidente $\mathbf K$. Avec $N_0$ directions d'incidence à l'intérieur du diaphragme, les coefficients de Fourier de l'image élastique, sans étalement du foyer, sont
+Soit $T_{\mathbf p,\mathbf K}(t)$ l'amplitude de vecteur d'onde transverse $\mathbf p$ à la face de sortie pour l'onde incidente $\mathbf K$. Les coefficients de Fourier de l'image élastique, sans étalement du foyer, sont
 
-$$I_{\mathrm{ela}}(\mathbf q,t)=\frac{1}{N_0}\sum_{\substack{\mathbf K\in P\\ \mathbf K+\mathbf q\in P}}L(\mathbf K)\,L^{*}(\mathbf K+\mathbf q)\sum_{\mathbf p}D(\mathbf p)\,T_{\mathbf p,\mathbf K}(t)\,T^{*}_{\mathbf p,\mathbf K+\mathbf q}(t)$$
+$$I_{\mathrm{ela}}(\mathbf q,t)=\frac{1}{W}\sum_{\mathbf K}L(\mathbf K)\,L^{*}(\mathbf K+\mathbf q)\sum_{\mathbf p}w_{\mathbf K,\mathbf q}(\mathbf p)\,T_{\mathbf p,\mathbf K}(t)\,T^{*}_{\mathbf p,\mathbf K+\mathbf q}(t),\qquad W=\sum_{\mathbf K}w_{\mathbf K}$$
 
-où $P$ est l'ensemble des directions d'incidence à l'intérieur du diaphragme, $L$ le facteur de phase de la lentille et $D$ la fonction du détecteur. Si les directions d'incidence se trouvent sur une grille dont les pas divisent les vecteurs du réseau réciproque, $\mathbf K$ et $\mathbf K+\mathbf q$ sont tous deux sur la grille et rien n'est à interpoler. Toutes les matrices contiennent les ondes situées dans un même cercle autour de l'axe de zone (**Limite de diffusion élastique**).
+où $L$ est le facteur de phase de la lentille. Chaque direction d'incidence $\mathbf K$ de la grille représente la région la plus proche d'elle (sa cellule). Le poids $w_{\mathbf K,\mathbf q}(\mathbf p)$ est la fraction de cette cellule où $\mathbf K$ et $\mathbf K+\mathbf q$ sont dans le diaphragme et $\mathbf p$ dans le détecteur, lorsque les trois sont déplacés ensemble. $w_{\mathbf K}$ est la fraction de la cellule située dans le diaphragme. Loin des bords, les poids valent 0 ou 1. Pour la TDS et l'EDX, seul le diaphragme entre dans le poids. Si les directions d'incidence se trouvent sur une grille dont les pas divisent les vecteurs du réseau réciproque, $\mathbf K$ et $\mathbf K+\mathbf q$ sont tous deux sur la grille et rien n'est à interpoler. Toutes les matrices contiennent les ondes situées dans un même cercle autour de l'axe de zone (**Limite de diffusion élastique**).
 
 Avec les zones de Laue d'ordre supérieur, chaque onde incidente est placée dans la zone d'ordre zéro de sa matrice, et les amplitudes qui atteignent le même $\mathbf p$ sont additionnées avec leurs phases suivant le faisceau. Des ondes calculées avec des matrices différentes peuvent alors aussi interférer, et l'expression ci-dessus inclut cette interférence. La grille doit en outre contenir les composantes transverses des réflexions de ces zones ; ReciPro l'affine donc si nécessaire. Pour les axes de zone où cela demanderait trop de directions, seul le potentiel projeté (0 couche HOLZ) est disponible.
 
@@ -99,7 +99,7 @@ Des travaux antérieurs ont utilisé dans le même esprit la symétrie de transl
 
 ## Échantillonnage angulaire de la sonde {#angular-sampling}
 
-Cette section décrit la grille carrée de **Par direction**. **Matrice commune** utilise une grille alignée sur le réseau réciproque et n'interpole pas (voir [plus haut](#shared-matrix)) ; là aussi, le pas détermine la finesse de l'échantillonnage de la sonde.
+Cette section décrit la grille carrée que **Par direction** utilise lorsque le faisceau n'est pas parallèle à un axe de zone perpendiculaire à la surface de l'échantillon, ou lorsque certaines des réflexions HOLZ utilisées ne tombent pas sur la grille alignée. **Matrice commune**, ainsi que **Par direction** dans les autres cas, utilisent une grille alignée sur le réseau réciproque. Elles n'interpolent pas et prennent en compte les bords du diaphragme et du détecteur par leur aire (voir [plus haut](#shared-matrix)) ; là aussi, le pas détermine la finesse de l'échantillonnage de la sonde. Le tableau ci-dessous a été calculé sur la grille carrée avec une version antérieure.
 
 Le cône incident est échantillonné sur une grille carrée de directions de pas $\Delta\alpha$ (**Résolution angulaire** dans les options STEM), couvrant le demi-angle de convergence $\alpha$ avec une petite marge. Le nombre de divisions le long d'un axe vaut
 
@@ -171,7 +171,7 @@ Dans ReciPro, le STEM se comprend le plus simplement ainsi : on part de la même
 - **Angle du détecteur** : BF / ABF / ADF / HAADF sont des définitions de $D(\mathbf Q)$ et $f'_{\kappa}(\mathbf g;\theta_1,\theta_2)$.
 - **Nombre de faisceaux** : Les composantes haute fréquence de l'image et la canalisation (channeling) sont sensibles au nombre de faisceaux inclus (**Ondes** pour Par direction, **Limite de diffusion élastique** et **Couches HOLZ** pour Matrice commune).
 - **Pas d'épaisseur** — Pour le calcul par direction, divisez par deux l’épaisseur des tranches et comparez les résultats. La méthode à matrice partagée choisit automatiquement les points d’intégration en profondeur.
-- **Résolution angulaire** : en mode **Par direction**, fixe la taille $N$ de la grille carrée des directions de la sonde (voir [Échantillonnage angulaire de la sonde](#angular-sampling)). Le coût croît comme $N^{2}$, ce qui en fait le principal levier sur le temps de calcul.
+- **Résolution angulaire** : fixe, pour les deux méthodes, le pas entre les directions d'incidence (voir [Échantillonnage angulaire de la sonde](#angular-sampling)). Le nombre de directions croît comme l'inverse du carré du pas, ce qui en fait, en mode **Par direction**, le principal levier sur le temps de calcul.
 - **Modèle TDS** : Pour le contraste en $Z$ HAADF, le terme TDS est aussi important que le terme élastique.
 
 ## Voir aussi

@@ -1016,13 +1016,13 @@ Con 1 strato si include la zona di Laue del primo ordine e il tempo di calcolo a
     <value>Metodo di calcolo dell'immagine STEM e delle mappe EDX.
 «Auto» sceglie «Matrice comune» se possibile (fascio lungo un asse di zona a indici bassi, parametri di spostamento isotropi, memoria sufficiente), altrimenti «Per direzione». La riga sottostante indica il metodo previsto nelle condizioni attuali.
 «Matrice comune» usa un'unica matrice per le onde incidenti i cui vettori d'onda trasversali differiscono di un vettore del reticolo reciproco. Non occorre interpolare fra le direzioni di incidenza. «Strati HOLZ» e «Limite diffusione elastica» determinano quali onde diffratte includere.
-«Per direzione» calcola la diffrazione dinamica per ogni direzione di incidenza con il numero di onde diffratte impostato sopra e interpola le ampiezze necessarie a formare l'immagine. Usare questo metodo per l'incidenza obliqua, per parametri di spostamento anisotropi o per confronti con versioni precedenti.</value>
+«Per direzione» calcola la diffrazione dinamica per ogni direzione di incidenza con il numero di onde diffratte impostato sopra. Le ampiezze vengono interpolate fra le direzioni solo quando la griglia delle direzioni di incidenza non può essere allineata al reticolo reciproco, per esempio con incidenza obliqua. Usare questo metodo per l'incidenza obliqua, per parametri di spostamento anisotropi o per confronti con versioni precedenti.</value>
   </data>
   <data name="comboBoxStemMethod.ToolTip" xml:space="preserve">
     <value>Metodo di calcolo dell'immagine STEM e delle mappe EDX.
 «Auto» sceglie «Matrice comune» se possibile (fascio lungo un asse di zona a indici bassi, parametri di spostamento isotropi, memoria sufficiente), altrimenti «Per direzione». La riga sottostante indica il metodo previsto nelle condizioni attuali.
 «Matrice comune» usa un'unica matrice per le onde incidenti i cui vettori d'onda trasversali differiscono di un vettore del reticolo reciproco. Non occorre interpolare fra le direzioni di incidenza. «Strati HOLZ» e «Limite diffusione elastica» determinano quali onde diffratte includere.
-«Per direzione» calcola la diffrazione dinamica per ogni direzione di incidenza con il numero di onde diffratte impostato sopra e interpola le ampiezze necessarie a formare l'immagine. Usare questo metodo per l'incidenza obliqua, per parametri di spostamento anisotropi o per confronti con versioni precedenti.</value>
+«Per direzione» calcola la diffrazione dinamica per ogni direzione di incidenza con il numero di onde diffratte impostato sopra. Le ampiezze vengono interpolate fra le direzioni solo quando la griglia delle direzioni di incidenza non può essere allineata al reticolo reciproco, per esempio con incidenza obliqua. Usare questo metodo per l'incidenza obliqua, per parametri di spostamento anisotropi o per confronti con versioni precedenti.</value>
   </data>
   <data name="labelStemStaticLattice.Text" xml:space="preserve">
     <value>Nessun parametro di spostamento atomico efficace: calcolo senza vibrazione termica (TDS = 0). Le immagini in campo scuro possono essere molto più deboli che in un esperimento.</value>
@@ -1036,7 +1036,7 @@ Per includerla, inserire i parametri nella finestra principale, in «Info atomi�
     <value>Metodo di calcolo dell'immagine STEM e delle mappe EDX.
 «Auto» sceglie «Matrice comune» se possibile (fascio lungo un asse di zona a indici bassi, parametri di spostamento isotropi, memoria sufficiente), altrimenti «Per direzione». La riga sottostante indica il metodo previsto nelle condizioni attuali.
 «Matrice comune» usa un'unica matrice per le onde incidenti i cui vettori d'onda trasversali differiscono di un vettore del reticolo reciproco. Non occorre interpolare fra le direzioni di incidenza. «Strati HOLZ» e «Limite diffusione elastica» determinano quali onde diffratte includere.
-«Per direzione» calcola la diffrazione dinamica per ogni direzione di incidenza con il numero di onde diffratte impostato sopra e interpola le ampiezze necessarie a formare l'immagine. Usare questo metodo per l'incidenza obliqua, per parametri di spostamento anisotropi o per confronti con versioni precedenti.</value>
+«Per direzione» calcola la diffrazione dinamica per ogni direzione di incidenza con il numero di onde diffratte impostato sopra. Le ampiezze vengono interpolate fra le direzioni solo quando la griglia delle direzioni di incidenza non può essere allineata al reticolo reciproco, per esempio con incidenza obliqua. Usare questo metodo per l'incidenza obliqua, per parametri di spostamento anisotropi o per confronti con versioni precedenti.</value>
   </data>
   <data name="numericBoxStemElasticLimit.HeaderText" xml:space="preserve">
     <value>Limite diffusione elastica</value>

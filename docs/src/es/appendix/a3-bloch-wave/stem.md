@@ -48,7 +48,7 @@ $$I(-\mathbf q)=I(\mathbf q)^{*}$$
 
 y el conjunto de $\mathbf q$ generado por todos los pares de haces es cerrado bajo $\mathbf q\rightarrow-\mathbf q$. La suma es por tanto real por construcción, y **cualquier parte imaginaria que sobreviva es error numérico, no física**.
 
-En la práctica sí sobrevive una pequeña parte imaginaria, porque la amplitud en $\mathbf k+\mathbf q$ se obtiene por interpolación bilineal sobre la rejilla finita de direcciones de incidencia (véase [Muestreo angular de la sonda](#angular-sampling)). Esto hace que $I(-\mathbf q)$ y $I(\mathbf q)^{*}$ difieran en una cantidad de orden $h^{2}$, donde $h$ es el paso angular. **Matriz común** no interpola y no tiene esta fuente de error.
+En la práctica sí sobrevive una pequeña parte imaginaria, porque la amplitud en $\mathbf k+\mathbf q$ se obtiene por interpolación bilineal sobre la rejilla cuadrada finita de direcciones de incidencia (véase [Muestreo angular de la sonda](#angular-sampling)). Esto hace que $I(-\mathbf q)$ y $I(\mathbf q)^{*}$ difieran en una cantidad de orden $h^{2}$, donde $h$ es el paso angular. La cuadrícula alineada con la red recíproca (**Matriz común**, y **Por dirección** a lo largo de un eje de zona) no necesita interpolación y no tiene esta fuente de error.
 
 Escribiendo un píxel sumado como $a+ib$, la forma correcta de reducirlo a una imagen real es tomar la **parte real** $a$. Esa es la proyección ortogonal sobre el eje real, y es idéntica a simetrizar primero los coeficientes,
 
@@ -76,11 +76,11 @@ $$\mathsf S(t)=\exp(2\pi i\,\mathsf A\,t)=\mathsf C\,\mathrm{diag}\!\left(e^{2\p
 
 La solución para la onda incidente $\boldsymbol\kappa+\mathbf g_0$ es la columna $\mathbf g_0$ de $\mathsf S$. Por tanto, una sola matriz de dispersión da las soluciones para todas las direcciones de incidencia que difieren en un vector de la red recíproca. Para toda la sonda, la matriz de estructura y la matriz de dispersión son diagonales por bloques, con un bloque para cada $\boldsymbol\kappa$. Las rotaciones y los espejos del eje de zona relacionan algunos de los bloques entre sí y reducen aún más el número que hay que resolver.
 
-Sea $T_{\mathbf p,\mathbf K}(t)$ la amplitud con vector de onda transversal $\mathbf p$ en la superficie de salida para la onda incidente $\mathbf K$. Con $N_0$ direcciones de incidencia dentro del diafragma, los coeficientes de Fourier de la imagen elástica, sin dispersión del foco, son
+Sea $T_{\mathbf p,\mathbf K}(t)$ la amplitud con vector de onda transversal $\mathbf p$ en la superficie de salida para la onda incidente $\mathbf K$. Los coeficientes de Fourier de la imagen elástica, sin dispersión del foco, son
 
-$$I_{\mathrm{ela}}(\mathbf q,t)=\frac{1}{N_0}\sum_{\substack{\mathbf K\in P\\ \mathbf K+\mathbf q\in P}}L(\mathbf K)\,L^{*}(\mathbf K+\mathbf q)\sum_{\mathbf p}D(\mathbf p)\,T_{\mathbf p,\mathbf K}(t)\,T^{*}_{\mathbf p,\mathbf K+\mathbf q}(t)$$
+$$I_{\mathrm{ela}}(\mathbf q,t)=\frac{1}{W}\sum_{\mathbf K}L(\mathbf K)\,L^{*}(\mathbf K+\mathbf q)\sum_{\mathbf p}w_{\mathbf K,\mathbf q}(\mathbf p)\,T_{\mathbf p,\mathbf K}(t)\,T^{*}_{\mathbf p,\mathbf K+\mathbf q}(t),\qquad W=\sum_{\mathbf K}w_{\mathbf K}$$
 
-donde $P$ es el conjunto de direcciones de incidencia dentro del diafragma, $L$ el factor de fase de la lente y $D$ la función del detector. Si las direcciones de incidencia están en una cuadrícula cuyos pasos dividen los vectores de la red recíproca, tanto $\mathbf K$ como $\mathbf K+\mathbf q$ están en la cuadrícula y no hay que interpolar nada. Todas las matrices contienen las ondas situadas dentro de un mismo círculo alrededor del eje de zona (**Límite de dispersión elástica**).
+donde $L$ es el factor de fase de la lente. Cada dirección de incidencia $\mathbf K$ de la cuadrícula representa la región más próxima a ella (su celda). El peso $w_{\mathbf K,\mathbf q}(\mathbf p)$ es la fracción de esa celda en la que $\mathbf K$ y $\mathbf K+\mathbf q$ quedan dentro del diafragma y $\mathbf p$ dentro del detector, cuando los tres se desplazan juntos. $w_{\mathbf K}$ es la fracción de la celda que queda dentro del diafragma. Lejos de los bordes, los pesos valen 0 o 1. Para TDS y EDX, en el peso solo entra el diafragma. Si las direcciones de incidencia están en una cuadrícula cuyos pasos dividen los vectores de la red recíproca, tanto $\mathbf K$ como $\mathbf K+\mathbf q$ están en la cuadrícula y no hay que interpolar nada. Todas las matrices contienen las ondas situadas dentro de un mismo círculo alrededor del eje de zona (**Límite de dispersión elástica**).
 
 Con zonas de Laue de orden superior, cada onda incidente se coloca en la zona de orden cero de su matriz, y las amplitudes que llegan al mismo $\mathbf p$ se suman con sus fases a lo largo del haz. Entonces también pueden interferir ondas calculadas con matrices distintas, y la expresión anterior incluye esta interferencia. La cuadrícula debe contener además las componentes transversales de las reflexiones de estas zonas, por lo que ReciPro la refina cuando es necesario. Para los ejes de zona en los que esto exigiría demasiadas direcciones, solo está disponible el potencial proyectado (0 capas HOLZ).
 
@@ -99,7 +99,7 @@ Trabajos anteriores han usado la simetría de traslación de los cristales perfe
 
 ## Muestreo angular de la sonda {#angular-sampling}
 
-Esta sección describe la cuadrícula cuadrada de **Por dirección**. **Matriz común** usa una cuadrícula alineada con la red recíproca y no interpola (véase [más arriba](#shared-matrix)); también allí el paso determina la finura con que se muestrea la sonda.
+Esta sección describe la cuadrícula cuadrada, que **Por dirección** usa cuando el haz no sigue un eje de zona normal a la superficie de la muestra, o cuando algunas de las reflexiones HOLZ utilizadas no caen sobre la cuadrícula alineada. **Matriz común**, y también **Por dirección** en los demás casos, usan una cuadrícula alineada con la red recíproca. No interpolan e incluyen los bordes del diafragma y del detector por su área (véase [más arriba](#shared-matrix)); también allí el paso determina la finura con que se muestrea la sonda. La tabla siguiente se calculó en la cuadrícula cuadrada con una versión anterior.
 
 El cono incidente se muestrea sobre una rejilla cuadrada de direcciones con paso $\Delta\alpha$ (**Resolución angular** en las opciones STEM), cubriendo el semiángulo de convergencia $\alpha$ con un pequeño margen. El número de divisiones a lo largo de un eje es
 
@@ -171,7 +171,7 @@ En ReciPro, la forma más sencilla de entender el STEM es la siguiente: se parte
 - **Ángulo del detector**: BF / ABF / ADF / HAADF son definiciones de $D(\mathbf Q)$ y $f'_{\kappa}(\mathbf g;\theta_1,\theta_2)$.
 - El **número de haces** afecta a las componentes de alta frecuencia de la imagen y a la canalización de los electrones. En **Por dirección** se ajusta con **Ondas** y en **Matriz común**, con **Límite de dispersión elástica** y **Capas HOLZ**.
 - **paso de espesor** — En el método por dirección, reduzca a la mitad el espesor de corte y compare los resultados. El método de matriz compartida selecciona automáticamente los puntos de integración en profundidad.
-- **Resolución angular**: en el modo **Por dirección**, fija el tamaño $N$ de la malla cuadrada de direcciones de la sonda (véase [Muestreo angular de la sonda](#angular-sampling)). El coste crece como $N^{2}$, por lo que es el ajuste que más influye en el tiempo de cálculo.
+- **Resolución angular**: fija, en los dos métodos, el paso entre las direcciones de incidencia (véase [Muestreo angular de la sonda](#angular-sampling)). El número de direcciones crece con el inverso del cuadrado del paso, por lo que en el modo **Por dirección** es el ajuste que más influye en el tiempo de cálculo.
 - **Modelo de TDS**: Para el contraste $Z$ en HAADF, el término de TDS es tan importante como el término elástico.
 
 ## Véase también

@@ -403,4 +403,38 @@ public class MacroTests
         ReciPro.HRTEM.Open()
         assert waves.Visible, "HRTEM wave count still hidden"
         """));
+
+    /// <summary>261222Cl 追加: 入射方向別でも、晶帯軸では逆格子にそろえた格子を使う。角度分解能の下の行は、実際に使う入射方向の数を出し (正方の格子の分割数は出さない)、
+    /// EDX の推奨の分割数 (48) を下回っても、橙色の警告と確認を出さずに計算できる。傾けると正方の格子の分割数と橙色に戻る</summary>
+    [NativeExeFact]
+    public void PerDirectionLabel_ShowsTheGridThatIsUsed() => Run("""
+        import clr
+        clr.AddReference("System.Windows.Forms"); clr.AddReference("System.Drawing")
+        from System.Windows.Forms import Application
+        from System.Drawing import Color
+        c = ReciPro.Crystal
+        c.BeginCreate("Si"); c.SetSpaceGroupByNumber(227, "1"); c.SetCellInAng(5.431); c.AddAtom("Si1", "Si", 0, 0, 0, 1, 0.5); c.Commit()
+        ReciPro.Dir.SetRotationMatrix(1,0,0,0,1,0,0,0,1)
+        s = ReciPro.STEM
+        s.AccVol = 200; s.ConvergenceAngle = 12; s.DetectorInnerAngle = 14; s.DetectorOuterAngle = 40
+        s.AngularResolution = 2; s.Thickness = 5; s.Defocus = 0; s.Cs = 0; s.DeltaV = 0; s.EffectiveSourceSize = 0
+        s.SingleImageMode(); s.ImageSize(6, 6); s.ImageResolution = 50; s.Threads = 4; s.NumberOfDiffractedWaves = 24
+        s.Open()
+        s.Method = "per_direction"; s.TdsKernel = "default"; s.EdxEnabled = True
+        win = next(f for f in Application.OpenForms if f.GetType().Name == "FormImageSimulator")
+        label = win.Controls.Find("labelEdxProbeGrid", True)[0]
+        aligned = label.Text
+        assert u"\u00b2" not in aligned, aligned.encode("unicode_escape")
+        assert label.ForeColor != Color.DarkOrange
+        s.Simulate()
+        info = s.RunInfo()
+        assert "directions on the projected reciprocal lattice" in info, info
+        count = info.split(" directions on the projected reciprocal lattice")[0].split(" ")[-1]
+        assert count in aligned, count + " / " + str(aligned.encode("unicode_escape"))
+        ReciPro.Dir.RotateInDeg(1, 0, 0, 1)
+        assert u"\u00b2" in label.Text, label.Text.encode("unicode_escape")
+        assert label.ForeColor == Color.DarkOrange
+        s.EdxEnabled = False
+        assert label.ForeColor != Color.DarkOrange
+        """);
 }

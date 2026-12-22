@@ -1040,7 +1040,8 @@ Auto — usa “Matriz comum” quando as condições permitem (feixe paralelo a
 Nos demais casos, usa “Por direção”. A linha abaixo indica o método para as condições atuais.
 Matriz comum — usa uma só matriz para ondas incidentes cujos vetores de onda transversais diferem entre si por um vetor da rede recíproca.
 Não há interpolação entre direções de incidência. “Camadas HOLZ” e “Limite de espalhamento elástico” definem quais ondas difratadas entram no cálculo.
-Por direção — calcula a difração dinâmica para cada direção de incidência com o número de ondas difratadas definido acima e interpola as amplitudes necessárias para formar a imagem.
+Por direção — calcula a difração dinâmica para cada direção de incidência com o número de ondas difratadas definido acima.
+As amplitudes só são interpoladas entre as direções quando a grade de direções de incidência não pode ser alinhada à rede recíproca, como na incidência inclinada.
 Use esse método para incidência inclinada, parâmetros de deslocamento anisotrópicos ou comparações com versões anteriores.</value>
   </data>
   <data name="comboBoxStemMethod.ToolTip" xml:space="preserve">
@@ -1049,7 +1050,8 @@ Auto — usa “Matriz comum” quando as condições permitem (feixe paralelo a
 Nos demais casos, usa “Por direção”. A linha abaixo indica o método para as condições atuais.
 Matriz comum — usa uma só matriz para ondas incidentes cujos vetores de onda transversais diferem entre si por um vetor da rede recíproca.
 Não há interpolação entre direções de incidência. “Camadas HOLZ” e “Limite de espalhamento elástico” definem quais ondas difratadas entram no cálculo.
-Por direção — calcula a difração dinâmica para cada direção de incidência com o número de ondas difratadas definido acima e interpola as amplitudes necessárias para formar a imagem.
+Por direção — calcula a difração dinâmica para cada direção de incidência com o número de ondas difratadas definido acima.
+As amplitudes só são interpoladas entre as direções quando a grade de direções de incidência não pode ser alinhada à rede recíproca, como na incidência inclinada.
 Use esse método para incidência inclinada, parâmetros de deslocamento anisotrópicos ou comparações com versões anteriores.</value>
   </data>
   <data name="labelStemStaticLattice.Text" xml:space="preserve">
@@ -1068,7 +1070,8 @@ Auto — usa “Matriz comum” quando as condições permitem (feixe paralelo a
 Nos demais casos, usa “Por direção”. A linha abaixo indica o método para as condições atuais.
 Matriz comum — usa uma só matriz para ondas incidentes cujos vetores de onda transversais diferem entre si por um vetor da rede recíproca.
 Não há interpolação entre direções de incidência. “Camadas HOLZ” e “Limite de espalhamento elástico” definem quais ondas difratadas entram no cálculo.
-Por direção — calcula a difração dinâmica para cada direção de incidência com o número de ondas difratadas definido acima e interpola as amplitudes necessárias para formar a imagem.
+Por direção — calcula a difração dinâmica para cada direção de incidência com o número de ondas difratadas definido acima.
+As amplitudes só são interpoladas entre as direções quando a grade de direções de incidência não pode ser alinhada à rede recíproca, como na incidência inclinada.
 Use esse método para incidência inclinada, parâmetros de deslocamento anisotrópicos ou comparações com versões anteriores.</value>
   </data>
   <data name="numericBoxStemElasticLimit.HeaderText" xml:space="preserve">

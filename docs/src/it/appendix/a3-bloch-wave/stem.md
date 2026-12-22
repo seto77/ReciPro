@@ -48,7 +48,7 @@ $$I(-\mathbf q)=I(\mathbf q)^{*}$$
 
 e l'insieme dei $\mathbf q$ generati da tutte le coppie di fasci è chiuso rispetto a $\mathbf q\rightarrow-\mathbf q$. La somma è quindi reale per costruzione, e **qualsiasi parte immaginaria residua è errore numerico, non fisica**.
 
-In pratica una piccola parte immaginaria sopravvive, perché l'ampiezza in $\mathbf k+\mathbf q$ è ottenuta per interpolazione bilineare sulla griglia finita delle direzioni di incidenza (vedi [Campionamento angolare della sonda](#angular-sampling)). Ciò fa sì che $I(-\mathbf q)$ e $I(\mathbf q)^{*}$ differiscano di una quantità dell'ordine di $h^{2}$, dove $h$ è il passo angolare. **Matrice comune** non interpola e non ha questa fonte di errore.
+In pratica una piccola parte immaginaria sopravvive, perché l'ampiezza in $\mathbf k+\mathbf q$ è ottenuta per interpolazione bilineare sulla griglia quadrata finita delle direzioni di incidenza (vedi [Campionamento angolare della sonda](#angular-sampling)). Ciò fa sì che $I(-\mathbf q)$ e $I(\mathbf q)^{*}$ differiscano di una quantità dell'ordine di $h^{2}$, dove $h$ è il passo angolare. La griglia allineata con il reticolo reciproco (**Matrice comune**, e **Per direzione** lungo un asse di zona) non richiede interpolazione e non ha questa fonte di errore.
 
 Scrivendo un pixel sommato come $a+ib$, il modo corretto di ridurlo a un'immagine reale è prendere la **parte reale** $a$. Questa è la proiezione ortogonale sull'asse reale ed è identica al simmetrizzare prima i coefficienti,
 
@@ -76,11 +76,11 @@ $$\mathsf S(t)=\exp(2\pi i\,\mathsf A\,t)=\mathsf C\,\mathrm{diag}\!\left(e^{2\p
 
 La soluzione per l'onda incidente $\boldsymbol\kappa+\mathbf g_0$ è la colonna $\mathbf g_0$ di $\mathsf S$. Una sola matrice di diffusione dà quindi le soluzioni per tutte le direzioni di incidenza che differiscono di un vettore del reticolo reciproco. Per l'intera sonda, la matrice di struttura e la matrice di diffusione sono diagonali a blocchi, con un blocco per ogni $\boldsymbol\kappa$. Le rotazioni e gli specchi dell'asse di zona mettono in relazione alcuni dei blocchi e riducono ulteriormente il numero da risolvere.
 
-Sia $T_{\mathbf p,\mathbf K}(t)$ l'ampiezza con vettore d'onda trasversale $\mathbf p$ alla superficie di uscita per l'onda incidente $\mathbf K$. Con $N_0$ direzioni di incidenza dentro il diaframma, i coefficienti di Fourier dell'immagine elastica, senza dispersione del fuoco, sono
+Sia $T_{\mathbf p,\mathbf K}(t)$ l'ampiezza con vettore d'onda trasversale $\mathbf p$ alla superficie di uscita per l'onda incidente $\mathbf K$. I coefficienti di Fourier dell'immagine elastica, senza dispersione del fuoco, sono
 
-$$I_{\mathrm{ela}}(\mathbf q,t)=\frac{1}{N_0}\sum_{\substack{\mathbf K\in P\\ \mathbf K+\mathbf q\in P}}L(\mathbf K)\,L^{*}(\mathbf K+\mathbf q)\sum_{\mathbf p}D(\mathbf p)\,T_{\mathbf p,\mathbf K}(t)\,T^{*}_{\mathbf p,\mathbf K+\mathbf q}(t)$$
+$$I_{\mathrm{ela}}(\mathbf q,t)=\frac{1}{W}\sum_{\mathbf K}L(\mathbf K)\,L^{*}(\mathbf K+\mathbf q)\sum_{\mathbf p}w_{\mathbf K,\mathbf q}(\mathbf p)\,T_{\mathbf p,\mathbf K}(t)\,T^{*}_{\mathbf p,\mathbf K+\mathbf q}(t),\qquad W=\sum_{\mathbf K}w_{\mathbf K}$$
 
-dove $P$ è l'insieme delle direzioni di incidenza dentro il diaframma, $L$ il fattore di fase della lente e $D$ la funzione del rivelatore. Se le direzioni di incidenza stanno su una griglia i cui passi dividono i vettori del reticolo reciproco, sia $\mathbf K$ sia $\mathbf K+\mathbf q$ sono sulla griglia e non c'è nulla da interpolare. Tutte le matrici contengono le onde dentro uno stesso cerchio attorno all'asse di zona (**Limite diffusione elastica**).
+dove $L$ è il fattore di fase della lente. Ogni direzione di incidenza $\mathbf K$ della griglia rappresenta la regione a essa più vicina (la sua cella). Il peso $w_{\mathbf K,\mathbf q}(\mathbf p)$ è la frazione di questa cella in cui $\mathbf K$ e $\mathbf K+\mathbf q$ cadono dentro il diaframma e $\mathbf p$ dentro il rivelatore, quando i tre sono spostati insieme. $w_{\mathbf K}$ è la frazione della cella dentro il diaframma. Lontano dai bordi i pesi valgono 0 o 1. Per TDS ed EDX, nel peso entra solo il diaframma. Se le direzioni di incidenza stanno su una griglia i cui passi dividono i vettori del reticolo reciproco, sia $\mathbf K$ sia $\mathbf K+\mathbf q$ sono sulla griglia e non c'è nulla da interpolare. Tutte le matrici contengono le onde dentro uno stesso cerchio attorno all'asse di zona (**Limite diffusione elastica**).
 
 Con le zone di Laue di ordine superiore, ogni onda incidente è posta nella zona di ordine zero della sua matrice, e le ampiezze che raggiungono lo stesso $\mathbf p$ sono sommate con le loro fasi lungo il fascio. Possono allora interferire anche onde calcolate con matrici diverse, e l'espressione qui sopra include questa interferenza. La griglia deve inoltre contenere le componenti trasversali delle riflessioni di queste zone, perciò ReciPro la infittisce quando è necessario. Per gli assi di zona in cui ciò richiederebbe troppe direzioni è disponibile solo il potenziale proiettato (0 strati HOLZ).
 
@@ -99,7 +99,7 @@ Lavori precedenti hanno usato la simmetria di traslazione dei cristalli perfetti
 
 ## Campionamento angolare della sonda {#angular-sampling}
 
-Questa sezione descrive la griglia quadrata di **Per direzione**. **Matrice comune** usa una griglia allineata con il reticolo reciproco e non interpola (vedere [sopra](#shared-matrix)); anche lì il passo determina quanto finemente è campionata la sonda.
+Questa sezione descrive la griglia quadrata, che **Per direzione** usa quando il fascio non è lungo un asse di zona normale alla superficie del campione, o quando alcune delle riflessioni HOLZ usate non cadono sulla griglia allineata. **Matrice comune**, e anche **Per direzione** negli altri casi, usano una griglia allineata con il reticolo reciproco. Non interpolano e includono i bordi del diaframma e del rivelatore in base all'area (vedere [sopra](#shared-matrix)); anche lì il passo determina quanto finemente è campionata la sonda. La tabella seguente è stata calcolata sulla griglia quadrata con una versione precedente.
 
 Il cono incidente è campionato su una griglia quadrata di direzioni con passo $\Delta\alpha$ (**Risoluzione angolare** nelle opzioni STEM), che copre il semiangolo di convergenza $\alpha$ con un piccolo margine. Il numero di suddivisioni lungo un asse è
 
@@ -171,7 +171,7 @@ In ReciPro, il modo più semplice per comprendere lo STEM è il seguente: si par
 - **Angolo del rivelatore**: BF / ABF / ADF / HAADF sono definizioni di $D(\mathbf Q)$ e $f'_{\kappa}(\mathbf g;\theta_1,\theta_2)$.
 - **Numero di fasci**. Le componenti dell'immagine ad alta frequenza e il channeling sono sensibili al numero di fasci inclusi. Con **Per direzione** si regola **Onde**, con **Matrice comune** si regolano **Limite diffusione elastica** e **Strati HOLZ**.
 - **Passo di spessore** — Nel metodo per direzione dimezza lo spessore delle sezioni e confronta i risultati. Il metodo a matrice condivisa sceglie automaticamente i punti di integrazione in profondità.
-- **Risoluzione angolare**, in modalità **Per direzione**, imposta la dimensione $N$ della griglia quadrata delle direzioni della sonda (vedi [Campionamento angolare della sonda](#angular-sampling)). Il costo cresce come $N^{2}$, per cui è la leva principale sul tempo di calcolo.
+- **Risoluzione angolare**: imposta, in entrambi i metodi, il passo fra le direzioni di incidenza (vedi [Campionamento angolare della sonda](#angular-sampling)). Il numero di direzioni cresce con l'inverso del quadrato del passo, per cui in modalità **Per direzione** è la leva principale sul tempo di calcolo.
 - **Modello TDS**: Per il contrasto $Z$ in HAADF, il termine TDS è importante quanto il termine elastico.
 
 ## Vedi anche

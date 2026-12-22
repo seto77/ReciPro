@@ -602,7 +602,8 @@ public partial class FormImageSimulator : FormBase
             || STEM_Method == StemMethod.Auto && (forecast is null || forecast.Method == StemMethod.Coset || forecast.Obstacle is StemCosetObstacle.HolzOffGrid or StemCosetObstacle.TooManyBeams or StemCosetObstacle.Memory);
         if (displayedStemResult is null) RenewStemBasisLabels(); // 261220Cl 追加: 計算の前の「環へ届く弾性」の行は、方法の見通しが変わるたびに出し入れする
         if (forecast is null) return;
-        if (forecast.Method == StemMethod.Coset) // 261219Cl 追加: 正方の格子の分割数の代わりに、逆格子にそろえた格子の入射方向の数と刻みを出す
+        // if (forecast.Method == StemMethod.Coset) // 261219Cl 追加: 正方の格子の分割数の代わりに、逆格子にそろえた格子の入射方向の数と刻みを出す // 261222Cl 変更前
+        if (forecast.LatticeAligned) // 261222Cl 変更: 入射方向別の方法も、晶帯軸ではそろえた格子を使う (分割数と、EDX の推奨の分割数は、正方の格子だけのもの)
         {
             labelEdxProbeGrid.ForeColor = SystemColors.ControlText;
             labelEdxProbeGrid.Text = Loc(en: "{0} incident directions, step {1} mrad", ja: "入射方向 {0} 個 (刻み {1} mrad)", de: "{0} Einfallsrichtungen, Schritt {1} mrad", fr: "{0} directions incidentes, pas {1} mrad",
@@ -973,7 +974,9 @@ public partial class FormImageSimulator : FormBase
         // if (division < StemIonizationRequest.RecommendedProbeDivision) // 261220Cl 変更前
         // 261220Cl 変更: 推奨の分割数は、入射方向の間を補間する入射方向別の方法だけのもの (行列共有の方法には補間による ±q の残差が無い)
         // 261220Cl 変更 (codex2 a50 ⑧): 行列共有を指定して使えないときは、計算せずに理由を示すので、入射方向別の確認は出さない
-        if (division < StemIonizationRequest.RecommendedProbeDivision && STEM_Method != StemMethod.Coset && ForecastStem(out _)?.Method == StemMethod.Conventional)
+        // if (division < StemIonizationRequest.RecommendedProbeDivision && STEM_Method != StemMethod.Coset && ForecastStem(out _)?.Method == StemMethod.Conventional) // 261222Cl 変更前
+        // 261222Cl 変更: 入射方向別でも、逆格子にそろえた格子なら補間が無く、±q の残差は丸めの範囲なので確認は要らない (LatticeAligned は行列共有でも true)
+        if (division < StemIonizationRequest.RecommendedProbeDivision && STEM_Method != StemMethod.Coset && ForecastStem(out _) is { LatticeAligned: false })
         {
             //±q Hermitian 残差は div に対し O(h²) なので、粗いグリッドでは backend が §3.4 で hard fail する。
             //ユーザーの角度分解能を黙って書き換えず、続行するかだけ尋ねる (§5.9.1-3)

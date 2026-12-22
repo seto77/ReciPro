@@ -1559,13 +1559,13 @@ Auto: estimates the scattering strength and the thermal damping of each zone, an
     <value>How the STEM image and the EDX maps are calculated.
 Auto: Shared matrix when it can be used (beam along a low-index zone axis, isotropic displacement parameters, enough memory), otherwise Per direction. The line below shows which one applies to the current conditions.
 Shared matrix: incident waves whose transverse wavevectors differ by a reciprocal-lattice vector are solved together with one matrix, so nothing is interpolated between incident directions. HOLZ layers and Elastic scattering limit set which diffracted waves are included.
-Per direction: calculates dynamical diffraction for each incident direction with the number of diffracted waves set above, and interpolates the amplitudes needed to form the image. Use it for tilted incidence and anisotropic displacement parameters, or to compare with earlier versions.</value>
+Per direction: calculates dynamical diffraction for each incident direction with the number of diffracted waves set above. The amplitudes are interpolated between directions only when the grid of incident directions cannot be aligned with the reciprocal lattice, as in tilted incidence. Use it for tilted incidence and anisotropic displacement parameters, or to compare with earlier versions.</value>
   </data>
   <data name="comboBoxStemMethod.ToolTip" xml:space="preserve">
     <value>How the STEM image and the EDX maps are calculated.
 Auto: Shared matrix when it can be used (beam along a low-index zone axis, isotropic displacement parameters, enough memory), otherwise Per direction. The line below shows which one applies to the current conditions.
 Shared matrix: incident waves whose transverse wavevectors differ by a reciprocal-lattice vector are solved together with one matrix, so nothing is interpolated between incident directions. HOLZ layers and Elastic scattering limit set which diffracted waves are included.
-Per direction: calculates dynamical diffraction for each incident direction with the number of diffracted waves set above, and interpolates the amplitudes needed to form the image. Use it for tilted incidence and anisotropic displacement parameters, or to compare with earlier versions.</value>
+Per direction: calculates dynamical diffraction for each incident direction with the number of diffracted waves set above. The amplitudes are interpolated between directions only when the grid of incident directions cannot be aligned with the reciprocal lattice, as in tilted incidence. Use it for tilted incidence and anisotropic displacement parameters, or to compare with earlier versions.</value>
   </data>
   <data name="labelStemStaticLattice.AutoSize" type="System.Boolean, mscorlib">
     <value>True</value>
@@ -1609,7 +1609,7 @@ To include it, enter the parameters in the main window: "Atom info." tab, "Atomi
     <value>How the STEM image and the EDX maps are calculated.
 Auto: Shared matrix when it can be used (beam along a low-index zone axis, isotropic displacement parameters, enough memory), otherwise Per direction. The line below shows which one applies to the current conditions.
 Shared matrix: incident waves whose transverse wavevectors differ by a reciprocal-lattice vector are solved together with one matrix, so nothing is interpolated between incident directions. HOLZ layers and Elastic scattering limit set which diffracted waves are included.
-Per direction: calculates dynamical diffraction for each incident direction with the number of diffracted waves set above, and interpolates the amplitudes needed to form the image. Use it for tilted incidence and anisotropic displacement parameters, or to compare with earlier versions.</value>
+Per direction: calculates dynamical diffraction for each incident direction with the number of diffracted waves set above. The amplitudes are interpolated between directions only when the grid of incident directions cannot be aligned with the reciprocal lattice, as in tilted incidence. Use it for tilted incidence and anisotropic displacement parameters, or to compare with earlier versions.</value>
   </data>
   <data name="labelStemBasis.AutoSize" type="System.Boolean, mscorlib">
     <value>True</value>

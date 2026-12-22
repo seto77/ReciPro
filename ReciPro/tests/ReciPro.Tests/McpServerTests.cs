@@ -365,6 +365,7 @@ public class McpServerTests
         var perDirection = JsonNode.Parse(File.ReadAllText(Path.Combine((string)r["result_directory"], "manifest.json")))!["effective"]!;
         Assert.Equal("P row scaling", (string)perDirection["approximation"]);
         Assert.Equal((string)r["summary"]!["tds_kernel"], (string)perDirection["calculation"]!["tds_kernel"]);
+        Assert.Contains("directions on the projected reciprocal lattice", (string)perDirection["incident_direction_grid"]); // 261222Cl 追加: 晶帯軸の入射方向別は、逆格子にそろえた格子 (正方格子と答えない)
         Assert.True((int)r["summary"]!["beams_used"]! > 0); // 261219Cl 追加
         Assert.Null(r["summary"]!["matrix_dimension_max"]);
         Assert.DoesNotContain(r["notes"]!.AsArray(), n => (string)n!["code"] is "PER_DIRECTION_METHOD_USED" or "PIXEL_SIZE_COARSE"); // 自分で選んだときは知らせない。261220Cl 追加: 20 pm の画素は足りている
@@ -425,7 +426,9 @@ public class McpServerTests
         Assert.Equal("straddling", (string)r["summary"]!["detector_relation_to_probe"]);
         Assert.Contains(r["notes"]!.AsArray(), n => (string)n!["code"] == "DETECTOR_GEOMETRY" && ((string)n["message"]).Contains("straddles"));
         // 261218Cl 追加 (codex2 a5 §2-2): 刻み 2 mrad (21 分割、周期の箱 1.19 nm) に対し 20 nm での探針の広がり 0.8 nm → R 1.49 < 1.5 で「粗すぎる可能性が高い」
-        Assert.Contains(r["notes"]!.AsArray(), n => (string)n!["code"] == "ANGULAR_SAMPLING_FOR_THICKNESS" && ((string)n["message"]).Contains("likely too coarse"));
+        // Assert.Contains(r["notes"]!.AsArray(), n => (string)n!["code"] == "ANGULAR_SAMPLING_FOR_THICKNESS" && ((string)n["message"]).Contains("likely too coarse")); // 261222Cl 変更前
+        // 261222Cl 変更: 晶帯軸の入射方向別は逆格子にそろえた格子で計算し、補間が無いので、補間の誤差の注記は出さない (正方の格子で出ることは ImportUserCifPrivacy の [1 0 25])
+        Assert.DoesNotContain(r["notes"]!.AsArray(), n => (string)n!["code"] == "ANGULAR_SAMPLING_FOR_THICKNESS");
         Assert.DoesNotContain(r["notes"]!.AsArray(), n => (string)n!["code"] == "PROBE_ALIASING"); // 261222Cl 追加: Cs 0・焦点 0 では R = t α = 0.4 nm、周期 λ/Δθ = 1.25 nm で重ならない
         // 261222Cl 追加 (作者の判断 12-22「警告を出す」): 同じ条件に Cs 1 mm・Scherzer に近い焦点を足すと、R = max |Cs α³ + (f + z) α| ≈ |8 − 0.76| = 7.2 nm (z = 20 nm) が周期 1.25 nm の半分を超える → PROBE_ALIASING
         var aliased = s.CallOk("simulate_stem", new JsonObject { ["crystal_id"] = si, ["method"] = "per_direction", ["detector"] = "abf", ["convergence_mrad"] = 20, ["angular_step_mrad"] = 2, ["beams"] = 20, ["field_nm"] = 0.4, ["pixel_nm"] = 0.04, ["cs_mm"] = 1, ["defocus_nm"] = -57.8 });
@@ -480,6 +483,7 @@ public class McpServerTests
             foreach (var key in new[] { "method_reason", "beams_requested", "beams_used" }) Assert.True(cosetSum.AsObject().ContainsKey(key) && stemEff.AsObject().ContainsKey(key), key);
             Assert.Equal((double)stemEff["angular_step_mrad_used"]!, (double)cosetSum["angular_step_mrad_used"]!, 1e-4);
             Assert.Equal((int)stemEff["calculation"]!["incident_directions_used"]!, (int)cosetSum["incident_directions_used"]!);
+            Assert.StartsWith($"{(int)cosetSum["incident_directions_used"]!} directions on the projected reciprocal lattice", (string)stemEff["incident_direction_grid"]); // 261222Cl 追加
             Assert.Null(stemEff["tds_slice_nm"]);
             Assert.InRange((double)cosetSum["elastic_limit_mrad"]!, 75, 76); // asin(30 nm⁻¹ · 2.508 pm)
             Assert.InRange((double)cosetSum["angular_step_mrad_used"]!, 1, 3);
@@ -696,7 +700,8 @@ public class McpServerTests
 
         // 261218Cl 追加 (codex2 a6 §2-2 A): 刻みの注記は電圧・厚さ・収束角・刻みだけから → by_origin でも原文を返す
         Policy(null);
-        var stemJob = (string)s.CallOk("simulate_stem", new JsonObject { ["crystal_id"] = id, ["method"] = "per_direction", ["detector"] = "abf", ["convergence_mrad"] = 20, ["angular_step_mrad"] = 2, ["beams"] = 20, ["field_nm"] = 0.4, ["pixel_nm"] = 0.04 })["job_id"];
+        var stemJob = (string)s.CallOk("simulate_stem", new JsonObject { ["crystal_id"] = id, ["method"] = "per_direction", ["detector"] = "abf", ["convergence_mrad"] = 20, ["angular_step_mrad"] = 2, ["beams"] = 20, ["field_nm"] = 0.4, ["pixel_nm"] = 0.04,
+            ["zone"] = A(1, 0, 25) })["job_id"]; // 261222Cl 変更: 成分の比が 24 を超える軸は、逆格子にそろえた格子の対象外 (StemDirectionGrid.FindZone) → 正方の格子で補間し、刻みの注記が出る
         Assert.Equal("succeeded", (string)s.Wait(stemJob, 600)["state"]);
         var stemRes = s.Call("job_result", new JsonObject { ["job_id"] = stemJob })["structuredContent"]!;
         Assert.Contains(stemRes["notes"]!.AsArray(), n => (string)n!["code"] == "ANGULAR_SAMPLING_FOR_THICKNESS" && ((string)n["message"]).Contains("likely too coarse"));

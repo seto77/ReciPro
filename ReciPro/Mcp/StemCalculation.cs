@@ -90,9 +90,9 @@ internal static class StemCalculation
                 "detector_mrad": { "type": "array", "items": { "type": "number", "minimum": 0, "maximum": 1000 }, "minItems": 2, "maxItems": 2,
                                    "description": "Inner and outer semi-angles of the detector (mrad), instead of detector; inner 0 is a disc (bright field)." },
                 "angular_step_mrad": { "type": "number", "exclusiveMinimum": 0, "maximum": 10, "default": 0.4,
-                                       "description": "Requested sampling step between incident directions in the probe cone (mrad); at most 400 steps across the cone (2 x 1.05 x convergence / step). The shared-matrix method uses a grid aligned with the reciprocal lattice, so its step can be smaller than this (angular_step_mrad_used in the result). The intensity of a narrow detector can depend on how many directions fall near its edge." },
+                                       "description": "Requested sampling step between incident directions in the probe cone (mrad); at most 400 steps across the cone (2 x 1.05 x convergence / step). Along a low-index zone axis the directions normally lie on a grid aligned with the reciprocal lattice, so the step used can be smaller than this (angular_step_mrad_used in the result). Otherwise a square grid is used, and the intensity of a narrow detector can depend on how many directions fall near its edge." },
                 "method": { "type": "string", "enum": ["auto", "shared_matrix", "per_direction"], "default": "auto",
-                            "description": "Calculation method. shared_matrix: incident waves whose transverse wavevectors differ by a reciprocal-lattice vector share one scattering matrix, so nothing is interpolated between directions; refused when it does not apply (for example anisotropic displacement parameters). per_direction: one matrix for each incident direction with the given number of beams, and the amplitudes are interpolated between directions. auto: shared_matrix when it applies, else per_direction (notes[] gives the reason)." },
+                            "description": "Calculation method. shared_matrix: incident waves whose transverse wavevectors differ by a reciprocal-lattice vector share one scattering matrix, so nothing is interpolated between directions; refused when it does not apply (for example anisotropic displacement parameters). per_direction: one matrix for each incident direction with the given number of beams; the amplitudes are interpolated between directions only when a grid aligned with the reciprocal lattice cannot be used (incident_direction_grid in the result). auto: shared_matrix when it applies, else per_direction (notes[] gives the reason)." },
                 "holz_layers": { "type": "integer", "minimum": 0, "maximum": 8, "description": "Shared-matrix method: highest order of Laue zones included. Omit for automatic selection: normally 0 (projected potential); higher orders, for most crystals 1, are attempted when the ring of a Laue zone is estimated to matter (strong scattering into the zone and weak thermal damping). Higher orders take much longer. The result reports the order used." },
                 "elastic_limit_mrad": { "type": "number", "exclusiveMinimum": 0, "maximum": 250,
                                         "description": "Shared-matrix method: largest elastic scattering angle included (mrad), at least convergence_mrad; it is independent of the outer angle of the detector. Omitted: chosen automatically (about 75 mrad at 200 kV and 25 mrad convergence; wider when the ring of a higher-order Laue zone has to be included). A larger limit includes more beams, so it takes more time and memory; raise it to include elastic scattering in a HAADF ring. TDS, when included, always covers the whole detector." },
@@ -547,7 +547,9 @@ internal static class StemCalculation
         job.Progress("writing results", 1, 1);
         // 261219Cl 追加: 使った方法の注記
         var coset = r.Coset;
-        notes.AddRange(coset != null ? q.CosetNotes : q.ConventionalNotes);
+        // notes.AddRange(coset != null ? q.CosetNotes : q.ConventionalNotes); // 261222Cl 変更前
+        // 261222Cl 変更: 補間の誤差についての注記は、正方の格子で計算したときだけ (逆格子にそろえた格子には補間が無い。刻みが粗すぎてプローブが重なるときは PROBE_ALIASING が別に出る)
+        notes.AddRange(coset != null ? q.CosetNotes : q.ConventionalNotes.Where(n => !r.LatticeAligned || n.Code != "ANGULAR_SAMPLING_FOR_THICKNESS"));
         if (r.MethodObstacle != StemCosetObstacle.None)
             notes.Add(new McpNote("PER_DIRECTION_METHOD_USED", $"The per-direction method was used because {r.MethodReason}. Its result depends on the number of beams and on the angular step; check the convergence for quantitative work.",
                 $"行列共有を使用できないため、入射方向別で計算しました (理由: {ObstacleJa(r.MethodObstacle)})。定量的に使う場合は、回折波の数と角度分解能を変えて、結果が収束していることを確かめてください。", "/method"));
@@ -751,7 +753,9 @@ internal static class StemCalculation
             ["tds_min_pixel_before_clamp"] = rq.TdsMinPixelBeforeClamp,
             // ["meaning"] = "Interpolation residuals of the incident-direction grid (relative), and the most negative pixels before the source blur and before negatives were set to 0. Large residuals suggest a too coarse angular_step_mrad; negative pixels can also come from too few beams or, for TDS, the approximation of the detector kernel (see negative_pixels).", // 261218Cl 変更前
             ["meaning"] = coset != null ? "Largest imaginary part of the synthesized images relative to the real part (elastic and TDS together), and the lowest pixel before negatives were set to 0. The shared-matrix method does not interpolate between directions; null = not measured." // 261219Cl 追加
-                : "Interpolation residuals of the incident-direction grid (relative), and the most negative pixels before negatives were set to 0. Large residuals suggest a too coarse angular_step_mrad. Negative elastic pixels call for checking convergence (beams, angular_step_mrad); negative TDS pixels at low angles can come from the approximation of the detection process and may not go away with more beams or a finer step (see negative_pixels).", // 261218Cl 変更 (codex2 a5 §6-2)
+                : (r.LatticeAligned ? "Deviations from I(-q) = I(q)* (relative; at the rounding level, because the incident directions lie on a grid aligned with the reciprocal lattice and nothing is interpolated), and the most negative pixels before negatives were set to 0. " // 261222Cl 追加
+                    : "Interpolation residuals of the incident-direction grid (relative), and the most negative pixels before negatives were set to 0. Large residuals suggest a too coarse angular_step_mrad. ")
+                    + "Negative elastic pixels call for checking convergence (beams, angular_step_mrad); negative TDS pixels at low angles can come from the approximation of the detection process and may not go away with more beams or a finer step (see negative_pixels).", // 261218Cl 変更 (codex2 a5 §6-2)
         };
         JsonArray nums(double[] xs) => new([.. xs.Select(x => (JsonNode)(x + 0.0))]);
         // 261221Ch 変更前
@@ -861,8 +865,9 @@ internal static class StemCalculation
                 ["detector"] = q.Detector ?? "custom", ["detector_label"] = q.Label, ["detector_relation_to_probe"] = q.Relation, // 261218Cl 追加
                 ["angular_step_mrad"] = q.StepMrad,
                 // ["incident_direction_grid"] = $"{div} x {div} square grid of tilts out to 1.05 x the convergence semi-angle (the ReciPro STEM window's grid)", // 261219Cl 変更前
-                ["incident_direction_grid"] = coset != null ? $"lattice-aligned grid inside the probe cone, step {(coset.AngularStep * 1e3).ToString("0.####", inv)} mrad, {coset.IncidentCount} directions"
-                    : $"{div} x {div} square grid of tilts out to 1.05 x the convergence semi-angle (the ReciPro STEM window's grid)",
+                // ["incident_direction_grid"] = coset != null ? $"lattice-aligned grid inside the probe cone, step {(coset.AngularStep * 1e3).ToString("0.####", inv)} mrad, {coset.IncidentCount} directions"
+                //     : $"{div} x {div} square grid of tilts out to 1.05 x the convergence semi-angle (the ReciPro STEM window's grid)", // 261222Cl 変更前: 入射方向別でも、晶帯軸では逆格子にそろえた格子を使う
+                ["incident_direction_grid"] = $"{r.DirectionGrid}, step {(r.AngularStep * 1e3).ToString("0.####", inv)} mrad", // 261222Cl 変更: 計算の記録から
                 // ["stem_method"] = ..., // 261219Cl 変更前: 鍵の名前を要約・引数と同じ method に
                 // 261221Ch 変更前
                 // ["method"] = coset != null ? "shared_matrix" : "per_direction", ["method_requested"] = methodRequested, ["method_reason"] = r.MethodReason == "" ? null : r.MethodReason, // 261219Cl 追加

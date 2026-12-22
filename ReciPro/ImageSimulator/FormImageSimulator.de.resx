@@ -1023,13 +1023,13 @@ Mit 1 wird die Laue-Zone erster Ordnung einbezogen. Die Rechenzeit steigt dabei 
     <value>Berechnungsverfahren für das STEM-Bild und die EDX-Karten.
 „Auto“ wählt nach Möglichkeit „Gemeinsame Matrix“ (Einstrahlung entlang einer niedrig indizierten Zonenachse, isotrope Auslenkungsparameter, genügend Arbeitsspeicher), sonst „Je Richtung“. Die Zeile darunter zeigt die aktuelle Auswahl.
 Bei „Gemeinsame Matrix“ teilen sich einfallende Wellen eine Matrix, wenn sich ihre transversalen Wellenvektoren um einen reziproken Gittervektor unterscheiden. Eine Interpolation zwischen den Einfallsrichtungen entfällt. „HOLZ-Schichten“ und „Grenze elast. Streuung“ bestimmen, welche gebeugten Wellen eingehen.
-„Je Richtung“ berechnet die dynamische Beugung für jede Einfallsrichtung mit der unter „Wellen“ eingestellten Strahlzahl und interpoliert die Amplituden für die Bildsynthese. Wählen Sie diese Methode bei schrägem Einfall, bei anisotropen Auslenkungsparametern oder zum Vergleich mit früheren Versionen.</value>
+„Je Richtung“ berechnet die dynamische Beugung für jede Einfallsrichtung mit der unter „Wellen“ eingestellten Strahlzahl. Die Amplituden werden nur dann zwischen den Richtungen interpoliert, wenn sich das Gitter der Einfallsrichtungen nicht am reziproken Gitter ausrichten lässt, etwa bei schrägem Einfall. Wählen Sie diese Methode bei schrägem Einfall, bei anisotropen Auslenkungsparametern oder zum Vergleich mit früheren Versionen.</value>
   </data>
   <data name="comboBoxStemMethod.ToolTip" xml:space="preserve">
     <value>Berechnungsverfahren für das STEM-Bild und die EDX-Karten.
 „Auto“ wählt nach Möglichkeit „Gemeinsame Matrix“ (Einstrahlung entlang einer niedrig indizierten Zonenachse, isotrope Auslenkungsparameter, genügend Arbeitsspeicher), sonst „Je Richtung“. Die Zeile darunter zeigt die aktuelle Auswahl.
 Bei „Gemeinsame Matrix“ teilen sich einfallende Wellen eine Matrix, wenn sich ihre transversalen Wellenvektoren um einen reziproken Gittervektor unterscheiden. Eine Interpolation zwischen den Einfallsrichtungen entfällt. „HOLZ-Schichten“ und „Grenze elast. Streuung“ bestimmen, welche gebeugten Wellen eingehen.
-„Je Richtung“ berechnet die dynamische Beugung für jede Einfallsrichtung mit der unter „Wellen“ eingestellten Strahlzahl und interpoliert die Amplituden für die Bildsynthese. Wählen Sie diese Methode bei schrägem Einfall, bei anisotropen Auslenkungsparametern oder zum Vergleich mit früheren Versionen.</value>
+„Je Richtung“ berechnet die dynamische Beugung für jede Einfallsrichtung mit der unter „Wellen“ eingestellten Strahlzahl. Die Amplituden werden nur dann zwischen den Richtungen interpoliert, wenn sich das Gitter der Einfallsrichtungen nicht am reziproken Gitter ausrichten lässt, etwa bei schrägem Einfall. Wählen Sie diese Methode bei schrägem Einfall, bei anisotropen Auslenkungsparametern oder zum Vergleich mit früheren Versionen.</value>
   </data>
   <data name="labelStemStaticLattice.Text" xml:space="preserve">
     <value>Keine wirksamen atomaren Auslenkungsparameter: Rechnung ohne thermische Schwingung (TDS = 0). Dunkelfeldbilder können viel schwächer sein als im Experiment.</value>
@@ -1043,7 +1043,7 @@ Geben Sie die Parameter im Hauptfenster unter „Atominfo“ auf der Registerkar
     <value>Berechnungsverfahren für das STEM-Bild und die EDX-Karten.
 „Auto“ wählt nach Möglichkeit „Gemeinsame Matrix“ (Einstrahlung entlang einer niedrig indizierten Zonenachse, isotrope Auslenkungsparameter, genügend Arbeitsspeicher), sonst „Je Richtung“. Die Zeile darunter zeigt die aktuelle Auswahl.
 Bei „Gemeinsame Matrix“ teilen sich einfallende Wellen eine Matrix, wenn sich ihre transversalen Wellenvektoren um einen reziproken Gittervektor unterscheiden. Eine Interpolation zwischen den Einfallsrichtungen entfällt. „HOLZ-Schichten“ und „Grenze elast. Streuung“ bestimmen, welche gebeugten Wellen eingehen.
-„Je Richtung“ berechnet die dynamische Beugung für jede Einfallsrichtung mit der unter „Wellen“ eingestellten Strahlzahl und interpoliert die Amplituden für die Bildsynthese. Wählen Sie diese Methode bei schrägem Einfall, bei anisotropen Auslenkungsparametern oder zum Vergleich mit früheren Versionen.</value>
+„Je Richtung“ berechnet die dynamische Beugung für jede Einfallsrichtung mit der unter „Wellen“ eingestellten Strahlzahl. Die Amplituden werden nur dann zwischen den Richtungen interpoliert, wenn sich das Gitter der Einfallsrichtungen nicht am reziproken Gitter ausrichten lässt, etwa bei schrägem Einfall. Wählen Sie diese Methode bei schrägem Einfall, bei anisotropen Auslenkungsparametern oder zum Vergleich mit früheren Versionen.</value>
   </data>
   <data name="numericBoxStemElasticLimit.HeaderText" xml:space="preserve">
     <value>Grenze elast. Streuung</value>

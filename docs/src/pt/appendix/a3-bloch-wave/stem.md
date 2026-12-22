@@ -48,7 +48,7 @@ $$I(-\mathbf q)=I(\mathbf q)^{*}$$
 
 e o conjunto de $\mathbf q$ gerado por todos os pares de feixes é fechado sob $\mathbf q\rightarrow-\mathbf q$. A soma é portanto real por construção, e **qualquer parte imaginária que sobreviva é erro numérico, não física**.
 
-Na prática uma pequena parte imaginária sobrevive, porque a amplitude em $\mathbf k+\mathbf q$ é obtida por interpolação bilinear na grade finita de direções de incidência (veja [Amostragem angular da sonda](#angular-sampling)). Isso faz com que $I(-\mathbf q)$ e $I(\mathbf q)^{*}$ difiram de uma quantidade da ordem de $h^{2}$, onde $h$ é o passo angular. **Matriz comum** não interpola e não tem essa fonte de erro.
+Na prática uma pequena parte imaginária sobrevive, porque a amplitude em $\mathbf k+\mathbf q$ é obtida por interpolação bilinear na grade quadrada finita de direções de incidência (veja [Amostragem angular da sonda](#angular-sampling)). Isso faz com que $I(-\mathbf q)$ e $I(\mathbf q)^{*}$ difiram de uma quantidade da ordem de $h^{2}$, onde $h$ é o passo angular. A grade alinhada com a rede recíproca (**Matriz comum**, e **Por direção** ao longo de um eixo de zona) não precisa de interpolação e não tem essa fonte de erro.
 
 Escrevendo um pixel somado como $a+ib$, a maneira correta de reduzi-lo a uma imagem real é tomar a **parte real** $a$. Essa é a projeção ortogonal sobre o eixo real e é idêntica a simetrizar primeiro os coeficientes,
 
@@ -76,11 +76,11 @@ $$\mathsf S(t)=\exp(2\pi i\,\mathsf A\,t)=\mathsf C\,\mathrm{diag}\!\left(e^{2\p
 
 A solução para a onda incidente $\boldsymbol\kappa+\mathbf g_0$ é a coluna $\mathbf g_0$ de $\mathsf S$. Portanto, uma única matriz de espalhamento dá as soluções para todas as direções de incidência que diferem por um vetor da rede recíproca. Para toda a sonda, a matriz de estrutura e a matriz de espalhamento são diagonais em blocos, com um bloco para cada $\boldsymbol\kappa$. As rotações e os espelhos do eixo de zona relacionam alguns dos blocos entre si e reduzem ainda mais o número a resolver.
 
-Seja $T_{\mathbf p,\mathbf K}(t)$ a amplitude com vetor de onda transversal $\mathbf p$ na superfície de saída para a onda incidente $\mathbf K$. Com $N_0$ direções de incidência dentro da abertura, os coeficientes de Fourier da imagem elástica, sem dispersão de foco, são
+Seja $T_{\mathbf p,\mathbf K}(t)$ a amplitude com vetor de onda transversal $\mathbf p$ na superfície de saída para a onda incidente $\mathbf K$. Os coeficientes de Fourier da imagem elástica, sem dispersão de foco, são
 
-$$I_{\mathrm{ela}}(\mathbf q,t)=\frac{1}{N_0}\sum_{\substack{\mathbf K\in P\\ \mathbf K+\mathbf q\in P}}L(\mathbf K)\,L^{*}(\mathbf K+\mathbf q)\sum_{\mathbf p}D(\mathbf p)\,T_{\mathbf p,\mathbf K}(t)\,T^{*}_{\mathbf p,\mathbf K+\mathbf q}(t)$$
+$$I_{\mathrm{ela}}(\mathbf q,t)=\frac{1}{W}\sum_{\mathbf K}L(\mathbf K)\,L^{*}(\mathbf K+\mathbf q)\sum_{\mathbf p}w_{\mathbf K,\mathbf q}(\mathbf p)\,T_{\mathbf p,\mathbf K}(t)\,T^{*}_{\mathbf p,\mathbf K+\mathbf q}(t),\qquad W=\sum_{\mathbf K}w_{\mathbf K}$$
 
-em que $P$ é o conjunto das direções de incidência dentro da abertura, $L$ o fator de fase da lente e $D$ a função do detector. Se as direções de incidência estiverem em uma grade cujos passos dividem os vetores da rede recíproca, tanto $\mathbf K$ quanto $\mathbf K+\mathbf q$ estão na grade, e nada precisa ser interpolado. Todas as matrizes contêm as ondas dentro de um mesmo círculo em torno do eixo de zona (**Limite de espalhamento elástico**).
+em que $L$ é o fator de fase da lente. Cada direção de incidência $\mathbf K$ da grade representa a região mais próxima dela (a sua célula). O peso $w_{\mathbf K,\mathbf q}(\mathbf p)$ é a fração dessa célula em que $\mathbf K$ e $\mathbf K+\mathbf q$ ficam dentro da abertura e $\mathbf p$ dentro do detector, quando os três são deslocados juntos. $w_{\mathbf K}$ é a fração da célula dentro da abertura. Longe das bordas, os pesos valem 0 ou 1. Para TDS e EDX, só a abertura entra no peso. Se as direções de incidência estiverem em uma grade cujos passos dividem os vetores da rede recíproca, tanto $\mathbf K$ quanto $\mathbf K+\mathbf q$ estão na grade, e nada precisa ser interpolado. Todas as matrizes contêm as ondas dentro de um mesmo círculo em torno do eixo de zona (**Limite de espalhamento elástico**).
 
 Com zonas de Laue de ordem superior, cada onda incidente é colocada na zona de ordem zero da sua matriz, e as amplitudes que chegam ao mesmo $\mathbf p$ são somadas com as suas fases ao longo do feixe. Então também podem interferir ondas calculadas com matrizes diferentes, e a expressão acima inclui essa interferência. A grade também precisa conter as componentes transversais das reflexões dessas zonas, por isso o ReciPro a refina quando necessário. Para os eixos de zona em que isso exigiria direções demais, só está disponível o potencial projetado (0 camadas HOLZ).
 
@@ -99,7 +99,7 @@ Trabalhos anteriores usaram a simetria de translação dos cristais perfeitos co
 
 ## Amostragem angular da sonda {#angular-sampling}
 
-Esta seção descreve a grade quadrada de **Por direção**. **Matriz comum** usa uma grade alinhada com a rede recíproca e não interpola (veja [acima](#shared-matrix)); também ali o passo determina com que detalhe a sonda é amostrada.
+Esta seção descreve a grade quadrada, que **Por direção** usa quando o feixe não está ao longo de um eixo de zona normal à superfície da amostra, ou quando algumas das reflexões HOLZ utilizadas não caem sobre a grade alinhada. **Matriz comum**, e também **Por direção** nos demais casos, usam uma grade alinhada com a rede recíproca. Elas não interpolam e incluem as bordas da abertura e do detector pela área (veja [acima](#shared-matrix)); também ali o passo determina com que detalhe a sonda é amostrada. A tabela abaixo foi calculada na grade quadrada com uma versão anterior.
 
 O cone incidente é amostrado em uma grade quadrada de direções com passo $\Delta\alpha$ (**Resolução angular** nas opções de STEM), cobrindo o semiângulo de convergência $\alpha$ com uma pequena margem. O número de divisões ao longo de um eixo é
 
@@ -171,7 +171,7 @@ No ReciPro, o STEM é mais fácil de entender da seguinte forma: comece com a me
 - **Ângulo do detector**: BF / ABF / ADF / HAADF são definições de $D(\mathbf Q)$ e $f'_{\kappa}(\mathbf g;\theta_1,\theta_2)$.
 - **Número de feixes**: As componentes de imagem de alta frequência e o channeling são sensíveis ao número de feixes incluídos (**Ondas** para Por direção, **Limite de espalhamento elástico** e **Camadas HOLZ** para Matriz comum).
 - **Passo de espessura** — No método por direção, reduza à metade a espessura das fatias e compare os resultados. O método de matriz compartilhada escolhe automaticamente os pontos de integração em profundidade.
-- **Resolução angular** define, no modo **Por direção**, o tamanho $N$ da grade quadrada de direções da sonda (veja [Amostragem angular da sonda](#angular-sampling)). Como o custo cresce com $N^{2}$, esse é o principal parâmetro para controlar o tempo de cálculo.
+- **Resolução angular**: define, nos dois métodos, o passo entre as direções de incidência (veja [Amostragem angular da sonda](#angular-sampling)). O número de direções cresce com o inverso do quadrado do passo; por isso, no modo **Por direção**, esse é o principal parâmetro para controlar o tempo de cálculo.
 - **Modelo de TDS**: Para o contraste $Z$ em HAADF, o termo de TDS é tão importante quanto o termo elástico.
 
 ## Veja também

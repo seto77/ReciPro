@@ -48,7 +48,7 @@ $$I(-\mathbf q)=I(\mathbf q)^{*}$$
 
 und die Menge der von allen Strahlpaaren erzeugten $\mathbf q$ ist unter $\mathbf q\rightarrow-\mathbf q$ abgeschlossen. Die Summe ist daher konstruktionsbedingt reell, und **jeder verbleibende Imaginärteil ist numerischer Fehler, keine Physik**.
 
-In der Praxis bleibt ein kleiner Imaginärteil übrig, weil die Amplitude bei $\mathbf k+\mathbf q$ durch bilineare Interpolation auf dem endlichen Gitter der Einfallsrichtungen gewonnen wird (siehe [Winkelabtastung der Sonde](#angular-sampling)). Dadurch unterscheiden sich $I(-\mathbf q)$ und $I(\mathbf q)^{*}$ um einen Betrag der Ordnung $h^{2}$, wobei $h$ der Winkelschritt ist. **Gemeinsame Matrix** interpoliert nicht und hat diese Fehlerquelle nicht.
+In der Praxis bleibt ein kleiner Imaginärteil übrig, weil die Amplitude bei $\mathbf k+\mathbf q$ durch bilineare Interpolation auf dem endlichen quadratischen Gitter der Einfallsrichtungen gewonnen wird (siehe [Winkelabtastung der Sonde](#angular-sampling)). Dadurch unterscheiden sich $I(-\mathbf q)$ und $I(\mathbf q)^{*}$ um einen Betrag der Ordnung $h^{2}$, wobei $h$ der Winkelschritt ist. Das am reziproken Gitter ausgerichtete Gitter (**Gemeinsame Matrix** sowie **Je Richtung** entlang einer Zonenachse) kommt ohne Interpolation aus und hat diese Fehlerquelle nicht.
 
 Schreibt man ein summiertes Pixel als $a+ib$, so besteht der korrekte Weg zum reellen Bild darin, den **Realteil** $a$ zu nehmen. Das ist die orthogonale Projektion auf die reelle Achse und identisch damit, zuerst die Koeffizienten zu symmetrisieren,
 
@@ -76,11 +76,11 @@ $$\mathsf S(t)=\exp(2\pi i\,\mathsf A\,t)=\mathsf C\,\mathrm{diag}\!\left(e^{2\p
 
 Die Lösung für die einfallende Welle $\boldsymbol\kappa+\mathbf g_0$ ist die Spalte $\mathbf g_0$ von $\mathsf S$. Eine einzige Streumatrix liefert also die Lösungen für alle Einfallsrichtungen, die sich um einen reziproken Gittervektor unterscheiden. Für die gesamte Sonde sind Strukturmatrix und Streumatrix blockdiagonal, mit einem Block für jedes $\boldsymbol\kappa$. Die Drehungen und Spiegelungen der Zonenachse verknüpfen einige der Blöcke miteinander und verringern die Anzahl der zu lösenden Blöcke weiter.
 
-Es sei $T_{\mathbf p,\mathbf K}(t)$ die Amplitude mit dem transversalen Wellenvektor $\mathbf p$ an der Austrittsfläche für die einfallende Welle $\mathbf K$. Mit $N_0$ Einfallsrichtungen innerhalb der Blende lauten die Fourier-Koeffizienten des elastischen Bildes ohne Fokusstreuung
+Es sei $T_{\mathbf p,\mathbf K}(t)$ die Amplitude mit dem transversalen Wellenvektor $\mathbf p$ an der Austrittsfläche für die einfallende Welle $\mathbf K$. Die Fourier-Koeffizienten des elastischen Bildes ohne Fokusstreuung lauten
 
-$$I_{\mathrm{ela}}(\mathbf q,t)=\frac{1}{N_0}\sum_{\substack{\mathbf K\in P\\ \mathbf K+\mathbf q\in P}}L(\mathbf K)\,L^{*}(\mathbf K+\mathbf q)\sum_{\mathbf p}D(\mathbf p)\,T_{\mathbf p,\mathbf K}(t)\,T^{*}_{\mathbf p,\mathbf K+\mathbf q}(t)$$
+$$I_{\mathrm{ela}}(\mathbf q,t)=\frac{1}{W}\sum_{\mathbf K}L(\mathbf K)\,L^{*}(\mathbf K+\mathbf q)\sum_{\mathbf p}w_{\mathbf K,\mathbf q}(\mathbf p)\,T_{\mathbf p,\mathbf K}(t)\,T^{*}_{\mathbf p,\mathbf K+\mathbf q}(t),\qquad W=\sum_{\mathbf K}w_{\mathbf K}$$
 
-Dabei ist $P$ die Menge der Einfallsrichtungen innerhalb der Blende, $L$ der Phasenfaktor der Linse und $D$ die Detektorfunktion. Liegen die Einfallsrichtungen auf einem Gitter, dessen Schritte die reziproken Gittervektoren teilen, so liegen sowohl $\mathbf K$ als auch $\mathbf K+\mathbf q$ auf dem Gitter, und nichts muss interpoliert werden. Alle Matrizen enthalten die Wellen innerhalb eines gemeinsamen Kreises um die Zonenachse (**Grenze elast. Streuung**).
+Dabei ist $L$ der Phasenfaktor der Linse. Jede Einfallsrichtung $\mathbf K$ des Gitters steht für den Bereich, der ihr am nächsten liegt (ihre Zelle). Das Gewicht $w_{\mathbf K,\mathbf q}(\mathbf p)$ ist der Anteil dieser Zelle, in dem $\mathbf K$ und $\mathbf K+\mathbf q$ innerhalb der Blende und $\mathbf p$ innerhalb des Detektors liegen, wenn alle drei gemeinsam verschoben werden. $w_{\mathbf K}$ ist der Anteil der Zelle innerhalb der Blende. Abseits der Ränder sind die Gewichte 0 oder 1. Bei TDS und EDX geht nur die Blende in das Gewicht ein. Liegen die Einfallsrichtungen auf einem Gitter, dessen Schritte die reziproken Gittervektoren teilen, so liegen sowohl $\mathbf K$ als auch $\mathbf K+\mathbf q$ auf dem Gitter, und nichts muss interpoliert werden. Alle Matrizen enthalten die Wellen innerhalb eines gemeinsamen Kreises um die Zonenachse (**Grenze elast. Streuung**).
 
 Mit Laue-Zonen höherer Ordnung wird jede einfallende Welle in die nullte Zone ihrer Matrix gelegt, und die Amplituden, die dasselbe $\mathbf p$ erreichen, werden mit ihren Phasen entlang des Strahls addiert. Dann können auch Wellen interferieren, die mit verschiedenen Matrizen berechnet wurden; der obige Ausdruck enthält diese Interferenz. Das Gitter muss außerdem die transversalen Komponenten der Reflexe dieser Zonen enthalten, deshalb verfeinert ReciPro es bei Bedarf. Für Zonenachsen, bei denen dies zu viele Richtungen erfordern würde, steht nur das projizierte Potential (0 HOLZ-Schichten) zur Verfügung.
 
@@ -99,7 +99,7 @@ Schon frühere Arbeiten haben die Translationssymmetrie perfekter Kristalle in d
 
 ## Winkelabtastung der Sonde {#angular-sampling}
 
-Dieser Abschnitt beschreibt das quadratische Raster der Methode **Je Richtung**. Bei **Gemeinsame Matrix** ist das Raster am reziproken Gitter ausgerichtet. Eine Interpolation entfällt (siehe [oben](#shared-matrix)). Auch hier bestimmt die Schrittweite, wie fein die Sonde abgetastet wird.
+Dieser Abschnitt beschreibt das quadratische Raster, das **Je Richtung** verwendet, wenn der Strahl nicht entlang einer Zonenachse senkrecht zur Probenoberfläche einfällt oder wenn einige der verwendeten HOLZ-Reflexe nicht auf dem ausgerichteten Raster liegen. **Gemeinsame Matrix** und in allen anderen Fällen auch **Je Richtung** verwenden ein am reziproken Gitter ausgerichtetes Raster. Dort entfällt die Interpolation, und die Ränder der Blende und des Detektors gehen nach ihrer Fläche ein (siehe [oben](#shared-matrix)). Auch hier bestimmt die Schrittweite, wie fein die Sonde abgetastet wird. Die Tabelle unten wurde mit einer früheren Version auf dem quadratischen Raster berechnet.
 
 Der einfallende Kegel wird auf einem quadratischen Richtungsgitter mit Schrittweite $\Delta\alpha$ (**Winkelauflösung** in den STEM-Optionen) abgetastet und überdeckt den Konvergenz-Halbwinkel $\alpha$ mit einem kleinen Rand. Die Zahl der Unterteilungen entlang einer Achse ist
 
@@ -171,7 +171,7 @@ In ReciPro versteht man STEM am einfachsten wie folgt: man beginnt mit derselben
 - **Detektorwinkel**: BF / ABF / ADF / HAADF sind Definitionen von $D(\mathbf Q)$ und $f'_{\kappa}(\mathbf g;\theta_1,\theta_2)$.
 - **Strahlzahl**: Hochfrequente Bildanteile und Channeling reagieren empfindlich auf die Zahl der einbezogenen Strahlen (**Wellen** bei Je Richtung, **Grenze elast. Streuung** und **HOLZ-Schichten** bei Gemeinsame Matrix).
 - **Dickenschritt** — Bei der Berechnung je Einstrahlrichtung die Schichtdicke halbieren und die Ergebnisse vergleichen. Bei gemeinsamer Matrix werden die Integrationspunkte in der Tiefe automatisch gewählt.
-- **Winkelauflösung**: Legt bei **Je Richtung** die Größe $N$ des quadratischen Gitters der Einfallsrichtungen der Sonde fest (siehe [Winkelabtastung der Sonde](#angular-sampling)). Da der Aufwand mit $N^{2}$ wächst, hat diese Einstellung den größten Einfluss auf die Rechenzeit.
+- **Winkelauflösung**: Legt bei beiden Methoden die Schrittweite zwischen den Einfallsrichtungen fest (siehe [Winkelabtastung der Sonde](#angular-sampling)). Die Anzahl der Richtungen wächst umgekehrt proportional zum Quadrat der Schrittweite; bei **Je Richtung** hat diese Einstellung daher den größten Einfluss auf die Rechenzeit.
 - **TDS-Modell**: Für HAADF-$Z$-Kontrast ist der TDS-Term ebenso wichtig wie der elastische Term.
 
 ## Siehe auch
