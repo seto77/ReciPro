@@ -82,6 +82,8 @@ internal static class ReciProMcp
             "検出器の一部または全部が、弾性散乱角の上限を超えた範囲にあります。この範囲の弾性散乱は計算に含まれないため、tds_fraction は実際の信号に占める TDS の割合を正しく表していないことがあります。弾性散乱も含めるには、elastic_limit_mrad を大きくしてください。"),
         ["FOLZ_NOT_INCLUDED"] = ("The ring of a low-order Laue zone is not, or only partly, included although its estimated thermal damping is weak, so bright-field intensities of thick specimens can be several percent too high.", // 261219Cl 追加。261220Cl 変更: 帯の番号を言わない
             "熱振動による散乱の減衰が小さいと見積もられる低次ラウエ帯のリングが、計算に十分に含まれていません。厚い試料では、明視野像の強度を数 % 過大評価することがあります。"),
+        ["FAINT_FOLZ_NOT_INCLUDED"] = ("The ring of a Laue zone lies within the detector but was treated as weak and is not included, so the intensity can be several percent too low. Compare with a larger holz_layers and a higher elastic_limit_mrad for quantitative work.", // 261222Cl 追加
+            "検出器の範囲内にあるラウエ帯のリングを、弱いとみなして計算に含めていません。そのため、強度を数 % 以上過小評価することがあります。定量的に使うときは、holz_layers と elastic_limit_mrad を大きくした結果と比較してください。"),
         ["FEW_HOLZ_LAYERS"] = ("The total elastic intensity is not fully conserved with this number of HOLZ layers, which shows a limitation of the finite set of layers. Compare with a larger holz_layers (if below 8) before using the intensities quantitatively.", // 261220Cl 追加
             "現在の HOLZ の層の数では、弾性散乱の全強度が十分に保存されていません (計算に含めた層の数が有限であるため)。定量的に使う前に、(8 未満なら) holz_layers を増やした結果と比較してください。"),
         ["PER_DIRECTION_METHOD_USED"] = ("The per-direction method was used because the shared-matrix method was not available. The result depends on the number of beams and on the angular step; check the convergence for quantitative work.", // 261219Cl 追加

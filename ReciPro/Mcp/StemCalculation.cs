@@ -584,6 +584,13 @@ internal static class StemCalculation
                 $"{zoneJa} ({ring} mrad{(partly ? " まで" : "")}) では、熱振動による散乱の減衰が小さいと見積もられますが、このリングへの散乱は{(partly ? "一部しか" : "")}計算に含まれていません{whyJa}。そのため、厚い試料では明視野像の強度を数 % 過大評価することがあります。{(projected ? automatic ? "" : hintJa : "計算時間に余裕がある場合は、elastic_limit_mrad をこのリングの角度より大きくしてください。")}",
                 projected ? "/holz_layers" : "/elastic_limit_mrad"));
         }
+        else if (coset is { FaintFolzNotable: true }) // 261222Cl 追加: 弱いとみなした輪が検出器の中にある
+        {
+            string ring = (coset.FolzAngle * 1e3).ToString("0", CultureInfo.InvariantCulture), damping = coset.FolzDamping.ToString("0.00", CultureInfo.InvariantCulture), limit = Math.Ceiling(coset.FaintFolzLimit * 1e3).ToString("0", CultureInfo.InvariantCulture); int zone = coset.FirstLaueZone;
+            notes.Add(new McpNote("FAINT_FOLZ_NOT_INCLUDED",
+                $"The ring of Laue zone {zone} ({ring} mrad, estimated thermal damping {damping}) lies within this detector, but it was treated as weak and is not included. The intensity can therefore be too low: in a test at 200 kV (30 nm), the mean was 4 % too low at a damping of 0.1 and 10 % too low at 0.19. To include the ring, set holz_layers to {zone} and elastic_limit_mrad to {limit}; the calculation takes much longer.",
+                $"第 {zone} ラウエ帯のリング ({ring} mrad、熱振動による減衰の見積もり {damping}) はこの検出器の範囲内にありますが、弱いとみなして計算に含めていません。そのため、強度を過小評価することがあります (200 kV・厚さ 30 nm の試験では、平均強度が、減衰 0.1 で 4 %、0.19 で 10 % 低くなりました)。リングを含めるには、holz_layers に {zone}、elastic_limit_mrad に {limit} を指定してください。計算時間は大幅に長くなります。", "/holz_layers"));
+        }
         else if (coset is { HolzLayers: 0 }) // 261219Cl 変更 (codex2 a18 §C-6 ④): 0 を指定したときも同じ注意。比べの数値は説明書に置く
             notes.Add(new McpNote("PROJECTED_POTENTIAL",
                 "The projected potential was used (holz_layers 0), without higher-order Laue zones. This can change the contrast, and the mean intensity by several percent (often higher in high-angle dark field). For quantitative work, compare with enough holz_layers to include the lowest Laue zone with noticeable scattering (1 for most crystals), and raise elastic_limit_mrad to contain its ring.",
