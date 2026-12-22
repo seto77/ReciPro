@@ -68,28 +68,6 @@ jobs:
         timeout-minutes: 5
         run: dotnet test ReciPro\tests\ReciPro.MD.Tests\ReciPro.MD.Tests.csproj -c Release --logger "trx;LogFileName=md-presentation.trx" --results-directory TestResults
 
-      # 261118Cl 追加 (作者決定 2026-11-18「動力学計算の最小の独立検査を公開の tests にも置く」): Crystallography の xUnit を走らせる
-      #   (約 30 秒、6,700 本余り。流束の保存と RK4 参照の独立検査を含む)。native (C++) はここでは組まないので、テストは managed で動く。
-      # 261118Cl 変更 (codex2 第 10 回): 揺れて一度だけ落ちた試験の名前が残らなかったので、TRX (失敗名・スタック・出力) を書き、失敗したときも保存する
-      # - name: Test (Crystallography.Tests, managed)
-      #   run: dotnet test Crystallography\tests\Crystallography.Tests\Crystallography.Tests.csproj -c Release
-      - name: Test (Crystallography.Tests, managed)
-        run: dotnet test Crystallography\tests\Crystallography.Tests\Crystallography.Tests.csproj -c Release --logger "trx;LogFileName=crystallography-tests.trx" --results-directory TestResults
-
-      # 261127Cl 追加 (codex2 の査読 e6): ビーム候補の列挙の既定は 11-27 から C。旧い結果を再現する B (環境変数で選ぶ、プロセスの開始時に 1 回だけ読む) も、
-      #   列挙・打ち切り・EBSD の記録・鍵の試験だけ別のプロセスで通す (数秒)
-      - name: Test (beam enumeration B, managed)
-        env:
-          RECIPRO_BEAM_ENUMERATION: B
-        run: dotnet test Crystallography\tests\Crystallography.Tests\Crystallography.Tests.csproj -c Release --no-build --filter "FullyQualifiedName~BeamCandidateShellCut|FullyQualifiedName~EbsdBackSourceBlockAxis|FullyQualifiedName~QuadraticBeamEnumeration|FullyQualifiedName~HklKey" --logger "trx;LogFileName=crystallography-tests-enum-b.trx" --results-directory TestResults
-
-      # 261211Cl 追加: MCP サーバー (ReciPro.exe の引数 mcp、AI 連携) の受入試験。上の Build の完成 exe を子プロセスで起動し、stdio でつなぐ
-      #   (tools/list → resolve_crystal → simulate_saed → job_result、stdout が全行 MCP、[0001]=[001]、厚さの系列=単独の厚さ、取消)。native はここでは組まないので managed で動く
-      - name: Test (ReciPro.Tests, MCP server over stdio)
-        env:
-          RECIPRO_EXE: ReciPro\bin\Release\ReciPro.exe
-        run: dotnet test ReciPro\tests\ReciPro.Tests\ReciPro.Tests.csproj -c Release --logger "trx;LogFileName=recipro-tests.trx" --results-directory TestResults
-
       # 261217Cl 追加 (MD Sandbox の試作 V1a、I54-D D312・I54-P P273): 旗あり (MdSandbox=true) でも組めること。出力は bin\MdSandbox\・obj\MdSandbox\ に分かれ、
       #   restore の結果 (obj\project.assets.json) は書き換わるので、旗なしの出力を使う段の後 (最後) に置く
       - name: Build (MD Sandbox trial, MdSandbox=true)
@@ -107,7 +85,91 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v6 # release.yml と同じ版
         with:
+          name: build-tests-trx
+          path: TestResults/*.trx
+          if-no-files-found: warn # 261118Cl (codex2 第 11 回): 試験の前に落ちて TRX が無いことも分かるように
+          retention-days: 14
+
+  # 261222Cl 追加: 以前は build-x64 の中で順に走らせていた 2 つの試験を、並行するジョブに分けた (手順は同じ)。試験が増えて 20 分の上限を超え、
+  #   12-21 の 2 回は ReciPro.Tests の途中で時間切れ (cancelled) になっていた。Crystallography.Tests は ReciPro.exe を使わない
+  test-crystallography:
+    name: Test (Crystallography.Tests)
+    runs-on: windows-2025-vs2026
+    timeout-minutes: 20
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v5
+        with:
+          submodules: recursive # 共有 lib と Crystallography.MD は git submodule
+
+      # 261111Cl: .NET 11 GA. Follow the 11.0 SDK line as global.json does (261106Ch pinned RC 3: "11.0.100-rc.3.26522.148").
+      # - name: Setup .NET 10
+      - name: Setup .NET 11
+        uses: actions/setup-dotnet@v5
+        with:
+          # dotnet-version: "10.0.x"
+          dotnet-version: "11.0.x"
+
+      # 261118Cl 追加 (作者決定 2026-11-18「動力学計算の最小の独立検査を公開の tests にも置く」): Crystallography の xUnit を走らせる
+      #   (約 30 秒、6,700 本余り。流束の保存と RK4 参照の独立検査を含む)。native (C++) はここでは組まないので、テストは managed で動く。
+      # 261118Cl 変更 (codex2 第 10 回): 揺れて一度だけ落ちた試験の名前が残らなかったので、TRX (失敗名・スタック・出力) を書き、失敗したときも保存する
+      # - name: Test (Crystallography.Tests, managed)
+      #   run: dotnet test Crystallography\tests\Crystallography.Tests\Crystallography.Tests.csproj -c Release
+      - name: Test (Crystallography.Tests, managed)
+        run: dotnet test Crystallography\tests\Crystallography.Tests\Crystallography.Tests.csproj -c Release --logger "trx;LogFileName=crystallography-tests.trx" --results-directory TestResults
+
+      # 261127Cl 追加 (codex2 の査読 e6): ビーム候補の列挙の既定は 11-27 から C。旧い結果を再現する B (環境変数で選ぶ、プロセスの開始時に 1 回だけ読む) も、
+      #   列挙・打ち切り・EBSD の記録・鍵の試験だけ別のプロセスで通す (数秒)
+      - name: Test (beam enumeration B, managed)
+        env:
+          RECIPRO_BEAM_ENUMERATION: B
+        run: dotnet test Crystallography\tests\Crystallography.Tests\Crystallography.Tests.csproj -c Release --no-build --filter "FullyQualifiedName~BeamCandidateShellCut|FullyQualifiedName~EbsdBackSourceBlockAxis|FullyQualifiedName~QuadraticBeamEnumeration|FullyQualifiedName~HklKey" --logger "trx;LogFileName=crystallography-tests-enum-b.trx" --results-directory TestResults
+
+      - name: Upload test results (TRX)
+        if: always()
+        uses: actions/upload-artifact@v6 # release.yml と同じ版
+        with:
           name: crystallography-tests-trx
+          path: TestResults/*.trx
+          if-no-files-found: warn # 261118Cl (codex2 第 11 回): 試験の前に落ちて TRX が無いことも分かるように
+          retention-days: 14
+
+  test-recipro:
+    name: Test (ReciPro.Tests)
+    runs-on: windows-2025-vs2026
+    timeout-minutes: 20
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v5
+        with:
+          submodules: recursive # 共有 lib と Crystallography.MD は git submodule
+
+      # 261111Cl: .NET 11 GA. Follow the 11.0 SDK line as global.json does (261106Ch pinned RC 3: "11.0.100-rc.3.26522.148").
+      # - name: Setup .NET 10
+      - name: Setup .NET 11
+        uses: actions/setup-dotnet@v5
+        with:
+          # dotnet-version: "10.0.x"
+          dotnet-version: "11.0.x"
+
+      - name: Restore
+        run: dotnet restore ReciPro\ReciPro.csproj -p:Platform=x64
+
+      - name: Build
+        run: dotnet build ReciPro\ReciPro.csproj -c Release -p:Platform=x64 --no-restore
+
+      # 261211Cl 追加: MCP サーバー (ReciPro.exe の引数 mcp、AI 連携) の受入試験。上の Build の完成 exe を子プロセスで起動し、stdio でつなぐ
+      #   (tools/list → resolve_crystal → simulate_saed → job_result、stdout が全行 MCP、[0001]=[001]、厚さの系列=単独の厚さ、取消)。native はここでは組まないので managed で動く
+      - name: Test (ReciPro.Tests, MCP server over stdio)
+        env:
+          RECIPRO_EXE: ReciPro\bin\Release\ReciPro.exe
+        run: dotnet test ReciPro\tests\ReciPro.Tests\ReciPro.Tests.csproj -c Release --logger "trx;LogFileName=recipro-tests.trx" --results-directory TestResults
+
+      - name: Upload test results (TRX)
+        if: always()
+        uses: actions/upload-artifact@v6 # release.yml と同じ版
+        with:
+          name: recipro-tests-trx
           path: TestResults/*.trx
           if-no-files-found: warn # 261118Cl (codex2 第 11 回): 試験の前に落ちて TRX が無いことも分かるように
           retention-days: 14
