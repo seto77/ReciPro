@@ -14,7 +14,7 @@ using System.Threading.Tasks;
 namespace ReciPro.Mcp;
 
 /// <summary>261220Cl 追加: simulate_ebsd (動力学的 EBSD パターン)。計算は <see cref="EbsdSimulation"/> (モンテカルロ → マスターパターン → 検出器への投影)、
-/// 既定は EBSD の画面の起動時の値と同じ。マスターパターンは方位に依存しないので、1 つの仕事で方位を 12 個まで描ける</summary>
+/// 既定は EBSD の画面の起動時の値と同じ (261223Cl: 電子の数と分割数だけは、速さのために画面より小さい)。マスターパターンは方位に依存しないので、1 つの仕事で方位を 12 個まで描ける</summary>
 internal static class EbsdCalculation
 {
     const double DefaultVoltageKv = 20, DefaultSampleTiltDeg = -70;
@@ -75,8 +75,8 @@ internal static class EbsdCalculation
                   "additionalProperties": false
                 },
                 "beams": { "type": "integer", "minimum": 16, "maximum": 128, "default": 32, "description": "Number of Bloch waves (beams) for each direction of the master pattern." },
-                "master_grid": { "type": "integer", "enum": [128, 256, 512], "default": 256, "description": "Points along one side of the master pattern. 128 is quick and slightly blurred; 512 needs much more memory and time." },
-                "incident_electrons": { "type": "integer", "minimum": 100000, "maximum": 20000000, "default": 2000000, "description": "Electrons of the Monte Carlo calculation; they set the smooth weights of energy, depth and direction, not the counts in the pattern. In our tests the default differed from 10000000 (the default of ReciPro's window) by about 0.5 % rms, mostly in the smooth brightness; increase it to check." },
+                "master_grid": { "type": "integer", "enum": [128, 256, 384, 512], "default": 256, "description": "Points along one side of the master pattern. 128 is quick and blurred; 384 (the default of ReciPro's window) shows finer lines and takes about twice the time of 256; 512 needs much more memory and time." },
+                "incident_electrons": { "type": "integer", "minimum": 100000, "maximum": 20000000, "default": 2000000, "description": "Electrons of the Monte Carlo calculation; they set the smooth weights of energy, depth and direction, not the counts in the pattern. In our tests the default differed from 10000000 by about 0.5 % rms, mostly in the smooth brightness; increase it to check (ReciPro's window uses 5000000)." },
                 "labels": { "type": "boolean", "default": true, "description": "Mark zone axes and the pattern center in the figures." }
               },
               "required": ["crystal_id"],
@@ -128,7 +128,8 @@ internal static class EbsdCalculation
         if (beams < 0) { beams = DefaultBeams; addDefault($"{DefaultBeams} beams (Bloch waves)", $"回折波の数 {DefaultBeams}"); }
         var grid = args.Int("master_grid", 128, 512, -1);
         if (grid < 0) { grid = DefaultGrid; addDefault($"master pattern of {DefaultGrid} x {DefaultGrid} points", $"マスターパターン {DefaultGrid} × {DefaultGrid} 点"); }
-        if (grid is not (128 or 256 or 512)) throw new McpToolException(new McpError("INVALID_ARGUMENT", "Argument 'master_grid' is invalid.", "/master_grid", Expected: "128, 256 or 512"));
+        // if (grid is not (128 or 256 or 512)) throw new McpToolException(new McpError("INVALID_ARGUMENT", "Argument 'master_grid' is invalid.", "/master_grid", Expected: "128, 256 or 512")); // 261223Cl 変更前
+        if (grid is not (128 or 256 or 384 or 512)) throw new McpToolException(new McpError("INVALID_ARGUMENT", "Argument 'master_grid' is invalid.", "/master_grid", Expected: "128, 256, 384 or 512")); // 261223Cl 変更: 画面の既定の 384 も選べる
         var electrons = args.Int("incident_electrons", 100_000, 20_000_000, -1);
         if (electrons < 0) { electrons = DefaultElectrons; addDefault($"{DefaultElectrons / 1_000_000} million incident electrons (Monte Carlo)", $"モンテカルロ計算の入射電子数 {DefaultElectrons / 10_000} 万個"); }
         if (args.Has("labels") && args.Raw("labels").ValueKind is not (JsonValueKind.True or JsonValueKind.False)) throw Bad("/labels", "labels is true or false.");

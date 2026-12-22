@@ -1583,6 +1583,8 @@ public class McpServerTests
         JsonNode err(int grid, int electrons) => s.Call("simulate_ebsd", new() { ["crystal_id"] = si, ["beams"] = 16, ["master_grid"] = grid, ["incident_electrons"] = electrons })["structuredContent"]!["error"]!;
         var e = err(512, 100_000);
         Assert.Equal(("TOO_LARGE", "/master_grid"), ((string)e["code"], (string)e["field"]));
+        e = err(384, 100_000); // 261223Cl 追加: 画面の既定の 384 も受け付ける (受け付けないと INVALID_ARGUMENT になる)
+        Assert.Equal(("TOO_LARGE", "/master_grid"), ((string)e["code"], (string)e["field"]));
         e = err(128, 20_000_000);
         Assert.Equal(("TOO_LARGE", "/incident_electrons"), ((string)e["code"], (string)e["field"]));
         Assert.Empty(s.CallOk("job_list", new())["jobs"]!.AsArray());

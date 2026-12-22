@@ -64,7 +64,10 @@ public partial class FormEBSD : FormBase
     //260921Cl 変更 (作者指示): 250万 → 1000万。ビニングを検出器 8×8 から射出半球 16×16 (= 256 ビン) へ広げたぶん、
     //  1 ビンあたりの電子数を確保する。半球 16×16 で 1000 万発なら 1 ビンあたり ≈ 1.8 万個で、旧 (検出器 8×8・250 万発) の ≈ 8100 個より多い。
     //  260921Cl: 射出半球の格子は Lambert 等積ディスク 18×18 へ変えたが、ビン 1 個の立体角は旧 16×16 とほぼ同じ (0.0247 sr) なので 1 ビンあたりの電子数も同じ。
-    private const int BackscatterMonteCarloLoopCount = 10_000_000;
+    // private const int BackscatterMonteCarloLoopCount = 10_000_000; // 261223Cl 変更前
+    //261223Cl 変更 (作者の決定): 1000万 → 500万。方位の誤差は 100 万電子でも 0.0002° 以下、背景を引いた像の揺らぎは 500 万で 0.3〜0.6 % (20 kV、Si・Au・MnAl)。
+    //  浮いた時間は、像の細かさを決めるマスターパターンの分割数 (既定 256 → 384) に回す。測定 = .project-guidance/reports/codex2_261221_speedup_methods/stage4_261223
+    private const int BackscatterMonteCarloLoopCount = 5_000_000;
     private readonly Timer timer = new();
     private bool coherenceLossDecayManuallyEdited = false; // (260928Ch) 分布切替による既定値追従は E_c を手で編集するまで
     private bool applyingDistributionCoherenceLossDefault = false; // (260928Ch) 自動切替の ValueChanged を手入力と誤認しない
@@ -863,8 +866,10 @@ public partial class FormEBSD : FormBase
         panelGeometry.Controls.Add(glControlGeo);
         if (comboBoxMasterPatternGrid != null && comboBoxMasterPatternGrid.SelectedIndex < 0)
         {
-            int defaultIndex = comboBoxMasterPatternGrid.FindStringExact("256");
-            comboBoxMasterPatternGrid.SelectedIndex = defaultIndex >= 0 ? defaultIndex : 0; // (260322Ch) MasterPattern 分解能の既定値は 256 にする
+            // int defaultIndex = comboBoxMasterPatternGrid.FindStringExact("256"); // 261223Cl 変更前
+            // comboBoxMasterPatternGrid.SelectedIndex = defaultIndex >= 0 ? defaultIndex : 0; // (260322Ch) MasterPattern 分解能の既定値は 256 にする
+            int defaultIndex = comboBoxMasterPatternGrid.FindStringExact("384"); // 261223Cl 変更 (作者の決定): 256 では点の間隔 (約 0.6°) が粗く、細い線と帯の縁がぼける
+            comboBoxMasterPatternGrid.SelectedIndex = defaultIndex >= 0 ? defaultIndex : 0;
         }
         if (comboBoxMonteCarloDepthMode != null && comboBoxMonteCarloDepthMode.SelectedIndex < 0 && comboBoxMonteCarloDepthMode.Items.Count > 0)
             comboBoxMonteCarloDepthMode.SelectedIndex = (int)monteCarloDistributionDepthMode; // 260919Cl 追加: 既定 = 最後の非弾性散乱 (従来動作)
@@ -3915,6 +3920,8 @@ public partial class FormEBSD : FormBase
             masterPatternEbsd.MasterPatternCompleted -= MasterPattern_EBSD_Completed; // (260327Ch)
             masterPatternEbsd.MasterPatternProgressChanged += MasterPattern_EBSD_ProgressChanged; // (260327Ch)
             masterPatternEbsd.MasterPatternCompleted += MasterPattern_EBSD_Completed; // (260327Ch)
+            composedPatternCache = default; // 261223Cl 追加: 同上 (下の行と同じ理由。照合用の合成も前の平面を参照する)
+            patternComposer.ReleaseMasterPattern(); // 261223Cl 追加: 前のマスターパターンの平面 (分割数 384 で約 0.7 GiB) を、構築の間も持ち続けない
             if (!masterPatternEbsd.RunMasterPatternBuild(request))
             {
                 DetachMasterPatternBuildEvents();
@@ -4635,7 +4642,8 @@ public partial class FormEBSD : FormBase
             && gridSize > 0)
             return gridSize;
 
-        return 256; // (260321Ch)
+        // return 256; // (260321Ch) // 261223Cl 変更前
+        return 384; // 261223Cl 変更: 既定の分割数に合わせる
     }
 
     /// <summary>UI の hemisphere selector から、対応する enum 値を取得する。</summary>
