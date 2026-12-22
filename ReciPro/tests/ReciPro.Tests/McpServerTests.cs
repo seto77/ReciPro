@@ -1588,6 +1588,9 @@ public class McpServerTests
         e = err(128, 20_000_000);
         Assert.Equal(("TOO_LARGE", "/incident_electrons"), ((string)e["code"], (string)e["field"]));
         Assert.Empty(s.CallOk("job_list", new())["jobs"]!.AsArray());
+        // 261223Cl 追加: 小さな計算は断らず、同じ 1 GiB の上限の中で終わる
+        var job = s.CallOk("simulate_ebsd", new() { ["crystal_id"] = si, ["beams"] = 16, ["master_grid"] = 128, ["incident_electrons"] = 100_000 });
+        Assert.Equal("succeeded", (string)s.Wait((string)job["job_id"]!, 300)["state"]);
     }
 
     // 261212Ch 追加。実プロセスは止めず、PID が再利用された記録と壊れた記録を再現する。

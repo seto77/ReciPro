@@ -65,7 +65,8 @@ public partial class FormEBSD : FormBase
     //  1 ビンあたりの電子数を確保する。半球 16×16 で 1000 万発なら 1 ビンあたり ≈ 1.8 万個で、旧 (検出器 8×8・250 万発) の ≈ 8100 個より多い。
     //  260921Cl: 射出半球の格子は Lambert 等積ディスク 18×18 へ変えたが、ビン 1 個の立体角は旧 16×16 とほぼ同じ (0.0247 sr) なので 1 ビンあたりの電子数も同じ。
     // private const int BackscatterMonteCarloLoopCount = 10_000_000; // 261223Cl 変更前
-    //261223Cl 変更 (作者の決定): 1000万 → 500万。方位の誤差は 100 万電子でも 0.0002° 以下、背景を引いた像の揺らぎは 500 万で 0.3〜0.6 % (20 kV、Si・Au・MnAl)。
+    //261223Cl 変更 (作者の決定): 1000万 → 500万。電子の数による方位の揺らぎは 100 万電子でも 0.0002° 以下 (検出器の位置を固定、3 方位の RMS)、
+    //  背景を引いた像の揺らぎは 500 万で 0.3〜0.6 % (どちらも 20 kV、Si・Au・MnAl)。
     //  浮いた時間は、像の細かさを決めるマスターパターンの分割数 (既定 256 → 384) に回す。測定 = .project-guidance/reports/codex2_261221_speedup_methods/stage4_261223
     private const int BackscatterMonteCarloLoopCount = 5_000_000;
     private readonly Timer timer = new();
@@ -243,6 +244,23 @@ public partial class FormEBSD : FormBase
         zhHans: "已使用上一次蒙特卡罗模拟的结果。",
         zhHant: "已使用上一次蒙地卡羅模擬的結果。",
         ko: "이전 몬테카를로 계산 결과를 사용했습니다.");
+
+    /// <summary>261223Cl 追加: メモリ不足の判定。並列の計算の中のものは AggregateException に包まれて来る</summary>
+    private static bool IsOutOfMemory(Exception ex) => ex is OutOfMemoryException || ex is AggregateException ae && ae.Flatten().InnerExceptions.Any(e => e is OutOfMemoryException);
+
+    /// <summary>261223Cl 追加: マスターパターンの構築がメモリ不足で止まったときの案内 ({0} = 分割数)</summary>
+    private static string MasterPatternMemoryText => Localization.Loc(
+        en: "Not enough memory for grid {0}. Choose a smaller Grid and build again.",
+        ja: "グリッド {0} の計算に必要なメモリが足りません。グリッドを小さくして、もう一度作成してください。",
+        de: "Nicht genug Speicher für Raster {0}. Wählen Sie ein kleineres Raster und starten Sie die Berechnung erneut.",
+        fr: "Mémoire insuffisante pour la grille {0}. Choisissez une grille plus petite et relancez le calcul.",
+        es: "No hay memoria suficiente para la rejilla {0}. Elija una rejilla menor y repita el cálculo.",
+        pt: "Memória insuficiente para a grade {0}. Escolha uma grade menor e repita o cálculo.",
+        it: "Memoria insufficiente per la griglia {0}. Scegliere una griglia più piccola e ripetere il calcolo.",
+        ru: "Недостаточно памяти для сетки {0}. Выберите сетку меньшего размера и повторите расчёт.",
+        zhHans: "内存不足，无法计算网格 {0}。请选择较小的网格后重新计算。",
+        zhHant: "記憶體不足，無法計算網格 {0}。請選擇較小的網格後重新計算。",
+        ko: "격자 {0} 계산에 필요한 메모리가 부족합니다. 더 작은 격자를 선택한 후 다시 계산하십시오.");
 
     // 261221Ch 追加
     private static string InputsChangedText => Localization.Loc(
@@ -1163,6 +1181,7 @@ public partial class FormEBSD : FormBase
     {
         InvalidateIndexingResults(); //260725Ch: 旧結晶または実行中探索の方位候補を新結晶へ適用させない
         composedPatternCache = default; //260725Ch: 旧結晶の MasterPattern をキャッシュ経由で保持し続けない
+        patternComposer.ReleaseMasterPattern(); // 261223Cl 追加: 合成器のキャッシュも同じ
         // 260724Cl 追加: 結晶が変わると旧結晶の MasterPattern は無効なので、build 中なら停止したうえで破棄し、依存 UI も無効化する
         if (masterPatternEbsd.IsBuilding)
             masterPatternEbsd.CancelMasterPatternBuild();
@@ -3930,13 +3949,16 @@ public partial class FormEBSD : FormBase
                 return;
             }
         }
-        catch
+        // catch // 261223Cl 変更前
+        catch (Exception ex) // 261223Cl 変更
         {
             DisposeMonteCarloCts(); // 260406Cl
             DetachMasterPatternBuildEvents();
             buttonCreateMasterPattern.Enabled = true; // (260327Ch)
             comboBoxMonteCarloDepthMode.Enabled = numericBoxAmorphousLayer.Enabled = flowLayoutPanelPhosphorWeight.Enabled = true; // 260919Cl 追加
             buttonStop.Visible = false; // (260327Ch)
+            // 261223Cl 追加: 計算を始める前 (方向の配列の確保など) のメモリ不足も、計算中のものと同じ案内にする
+            if (IsOutOfMemory(ex)) { ShowMasterPatternFailure(ex, GetSelectedMasterPatternGridSize()); return; }
             throw;
         }
 
@@ -4014,6 +4036,22 @@ public partial class FormEBSD : FormBase
         }
     }
 
+    /// <summary>261223Cl 追加 (MasterPattern_EBSD_Completed から移した): マスターパターンの構築の失敗を画面に出す</summary>
+    private void ShowMasterPatternFailure(Exception error, int gridSize)
+    {
+        // 261223Cl 変更: 描き直しを先にする。DrawMasterPattern2D は空のとき "MasterPattern preview is empty." と書くので、後に呼ぶと失敗の見出しが消えていた
+        UpdateMasterPatternSelectors();
+        DrawMasterPattern2D();
+        toolStripStatusLabelSummary.Text = "MasterPattern failed";
+        toolStripStatusLabelProgress.Text = $"Failed after {StatusBarHelper.FormatElapsed(sw2.Elapsed)}";
+        // toolStripStatusLabelDetail.Text = ""; // 261118Cl 変更前
+        // 261118Cl 変更 (codex2 第 7 回・作者の判断「数値の失敗は明示」): 動力学計算の数値の失敗なら、どの電圧・方向・段で止まったかを出す
+        // toolStripStatusLabelDetail.Text = e.Error is NumericFailureException numericFailure ? numericFailure.Message : ""; // 261223Cl 変更前
+        // 261223Cl 変更: ほかの失敗でも理由を出す。メモリ不足なら、次にすることも書く
+        toolStripStatusLabelDetail.Text = IsOutOfMemory(error) ? string.Format(MasterPatternMemoryText, gridSize) : error.Message;
+        // labelMasterPatternInfo.Text = "MasterPattern build failed."; // 260406Cl 廃止: Label2 "MasterPattern failed" で代替
+    }
+
     /// <summary>Crystallography.EBSD 側の build 完了通知を受け、selector と preview を更新する。</summary>
     private void MasterPattern_EBSD_Completed(object sender, EBSD.MasterPatternCompletedEventArgs e)
     {
@@ -4025,27 +4063,20 @@ public partial class FormEBSD : FormBase
 
         if (e.Error != null)
         {
-            toolStripStatusLabelSummary.Text = "MasterPattern failed";
-            toolStripStatusLabelProgress.Text = $"Failed after {StatusBarHelper.FormatElapsed(sw2.Elapsed)}";
-            // toolStripStatusLabelDetail.Text = ""; // 261118Cl 変更前
-            // 261118Cl 変更 (codex2 第 7 回・作者の判断「数値の失敗は明示」): 動力学計算の数値の失敗なら、どの電圧・方向・段で止まったかを出す
-            toolStripStatusLabelDetail.Text = e.Error is NumericFailureException numericFailure ? numericFailure.Message : "";
-            // labelMasterPatternInfo.Text = "MasterPattern build failed."; // 260406Cl 廃止: Label2 "MasterPattern failed" で代替
-            UpdateMasterPatternSelectors();
-            DrawMasterPattern2D();
+            ShowMasterPatternFailure(e.Error, e.Request?.GridSize ?? GetSelectedMasterPatternGridSize()); // 261223Cl 変更: 構築の開始時の失敗と共用するため、メソッドへ移した
             return;
         }
 
         if (e.Cancelled || e.MasterPattern == null)
         {
+            UpdateMasterPatternSelectors(); // 261223Cl 変更: 失敗のときと同じ理由で、描き直しを先にする
+            DrawMasterPattern2D();
             toolStripStatusLabelSummary.Text = "MasterPattern cancelled";
             toolStripStatusLabelProgress.Text = $"Stopped after {StatusBarHelper.FormatElapsed(sw2.Elapsed)}";
             // toolStripStatusLabelDetail.Text = ""; // 261105Cl 変更前
             // 261105Cl 変更 (監査 N5): 結晶・電圧の変更で止めた (SetCrystal・電圧の変更) ときは理由を出す
             toolStripStatusLabelDetail.Text = MasterPatternBasisIsCurrent ? "" : "Stopped because the crystal or the accelerating voltage was changed. Build the master pattern again.";
             // labelMasterPatternInfo.Text = "MasterPattern build was cancelled."; // 260406Cl 廃止: Label2 "MasterPattern cancelled" で代替
-            UpdateMasterPatternSelectors();
-            DrawMasterPattern2D();
             return;
         }
 
@@ -4282,6 +4313,7 @@ public partial class FormEBSD : FormBase
             return false;
         }
         if (!masterPatternEbsd.SetMasterPattern(mp)) return false;
+        composedPatternCache = default; patternComposer.ReleaseMasterPattern(); // 261223Cl 追加: 差し替える前の平面を手放す
         masterPatternInfo = info;
         masterPatternBasis = (MasterPatternFile.CrystalFingerprint(Crystal), Voltage); // 261105Cl 追加 (監査 #15): 読み込んだ時点の結晶・電圧に対するもの (allowMismatch で読み込んだときも、以後の結晶・電圧の変更で破棄できるように)
 
@@ -4291,8 +4323,7 @@ public partial class FormEBSD : FormBase
         bool reuseElectrons = restored != null;
         bool mcCompleted = false; // 261124Cl 追加 (codex2 査読 中 3): 読み込みの後の MC が最後まで済んだか (止めた・失敗したら BSE の重みなし)
         string mcFailure = null; // 261124Cl 追加 (codex2 査読 2 往復目 中 3): MC が例外で止まった理由
-        // 261124Cl 追加 (codex2 査読 4 往復目 中 3): メモリ不足は後始末して続けず投げ直す。並列の中のものは AggregateException に包まれて来る
-        static bool IsOutOfMemory(Exception ex) => ex is OutOfMemoryException || ex is AggregateException ae && ae.Flatten().InnerExceptions.Any(e => e is OutOfMemoryException);
+        // 261124Cl 追加 (codex2 査読 4 往復目 中 3): メモリ不足は後始末して続けず投げ直す (判定は IsOutOfMemory。261223Cl: 構築の失敗の表示と共用するため、クラスのメソッドへ移した)
         // 261124Cl 追加 (codex2 査読 3 往復目 中 4): MC・電子の後処理が失敗したときの後始末 (2 つの道で共用)。電子・分布・極点図・両グラフを捨て、BSE の重みなしの表示へ進む
         void DropMc(string why)
         {
@@ -4689,7 +4720,8 @@ public partial class FormEBSD : FormBase
 
         if (MasterPattern == null)
         {
-            int selectedGridSize = GetSelectedMasterPatternGridSize(); // (260322Ch) 未作成時も selector に合わせた正方格子サイズを使う
+            // int selectedGridSize = GetSelectedMasterPatternGridSize(); // (260322Ch) 未作成時も selector に合わせた正方格子サイズを使う // 261223Cl 変更前
+            const int selectedGridSize = 64; // 261223Cl 変更: 真っ黒な絵なので小さくてよい。選択中の大きさで作ると、メモリ不足で失敗した直後に大きな配列をまた確保していた (4096 で 128 MiB + 画像)
             // labelMasterPatternInfo.Text = "MasterPattern preview is empty."; // 260406Cl 廃止: Label2へ移動
             toolStripStatusLabelSummary.Text = "MasterPattern preview is empty.";
             ResetMasterPattern3DCache(); // (260321Ch) build 前は 3D 再描画用のキャッシュも空にしておく

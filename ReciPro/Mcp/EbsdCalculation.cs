@@ -75,8 +75,8 @@ internal static class EbsdCalculation
                   "additionalProperties": false
                 },
                 "beams": { "type": "integer", "minimum": 16, "maximum": 128, "default": 32, "description": "Number of Bloch waves (beams) for each direction of the master pattern." },
-                "master_grid": { "type": "integer", "enum": [128, 256, 384, 512], "default": 256, "description": "Points along one side of the master pattern. 128 is quick and blurred; 384 (the default of ReciPro's window) shows finer lines and takes about twice the time of 256; 512 needs much more memory and time." },
-                "incident_electrons": { "type": "integer", "minimum": 100000, "maximum": 20000000, "default": 2000000, "description": "Electrons of the Monte Carlo calculation; they set the smooth weights of energy, depth and direction, not the counts in the pattern. In our tests the default differed from 10000000 by about 0.5 % rms, mostly in the smooth brightness; increase it to check (ReciPro's window uses 5000000)." },
+                "master_grid": { "type": "integer", "enum": [128, 256, 384, 512], "default": 256, "description": "Points along one side of the master pattern. 128 is quick and blurred; 384 (the default of ReciPro's window) shows finer lines; its master pattern takes about twice the time of 256, and that of 512 three to four times." },
+                "incident_electrons": { "type": "integer", "minimum": 100000, "maximum": 20000000, "default": 2000000, "description": "Electrons of the Monte Carlo calculation; they set the smooth weights of energy, depth and direction, not the counts in the pattern. In our tests at 20 kV the default differed from 10000000 by about 0.5 % rms in the pattern without background subtraction, mostly in the smooth brightness; increase it to check (ReciPro's window uses 5000000)." },
                 "labels": { "type": "boolean", "default": true, "description": "Mark zone axes and the pattern center in the figures." }
               },
               "required": ["crystal_id"],
@@ -146,12 +146,15 @@ internal static class EbsdCalculation
             notes.Add(new McpNote("SPECIMEN_SHADOW", $"{100.0 * shadowed / pixels:0.#} % of the detector pixels lie below the plane of the specimen surface and receive no electrons (black in the figure).",
                 $"検出器のピクセルの {100.0 * shadowed / pixels:0.#} % は試料表面の延長面より下にあるため、電子が到達しません (図では黒で表示します)。"));
 
-        // メモリの見積もり: マスターパターンは 格子² × 2 半球 × エネルギー 16 × 深さ 40、1 点あたり計算の途中の 16 バイト + 結果の 4 バイト
-        var bytes = (long)grid * grid * 2 * 16 * 40 * 20;
+        // メモリの見積もり: マスターパターンは 格子² × 2 半球 × エネルギー 16 × 深さ 40、1 点あたり計算の途中の 16 バイト + 結果の 4 バイト // 261223Cl 変更前 (2 行)
+        // var bytes = (long)grid * grid * 2 * 16 * 40 * 20;
+        // 261223Cl 変更: 強度を float の平面へ直接書くようになったので、結果の平面・1 エネルギー分の作業領域・前計算の塊で見積もる (エネルギー 16 × 深さ 40)
+        var bytes = EBSD.EstimateBuildMemory(crystal, beams, grid, 16, 40, new EbsdSimulationConditions().IncludeTDSBackground);
         var available = GC.GetGCMemoryInfo().TotalAvailableMemoryBytes;
-        // 261220Cl 追加 (codex2 a43 #5): モンテカルロ計算の後方散乱電子の記録。後方散乱の割合は重い元素・大きな傾斜でも 0.7 を超えない。
+        // 261220Cl 追加 (codex2 a43 #5): モンテカルロ計算の後方散乱電子の記録。
         // 集めている間は、伸ばしながら使うリスト (最大で中身の 2 倍) と最後の 1 本の配列で 3 倍、マスターパターンの計算中は配列と、分布の計算に使う写し (64 バイト)
-        var records = (long)(0.7 * electrons);
+        // var records = (long)(0.7 * electrons); // 261223Cl 変更前: 「後方散乱の割合は重い元素・大きな傾斜でも 0.7 を超えない」としていたが、Au・30 kV・−70° で 71.5 % あった
+        var records = (long)electrons; // 261223Cl 変更: 上限として、入射電子の数をそのまま使う
         int record = System.Runtime.CompilerServices.Unsafe.SizeOf<EbsdBackscatteredElectron>();
         var monteCarlo = 3 * records * record;
         if (monteCarlo > 0.7 * available || records * (record + 64L) + bytes > 0.7 * available && bytes <= 0.7 * available)
@@ -159,7 +162,8 @@ internal static class EbsdCalculation
                 "/incident_electrons", Suggestion: $"Use fewer incident_electrons (default {DefaultElectrons:#,0})."));
         if (bytes > 0.7 * available)
             throw new McpToolException(new McpError("TOO_LARGE", $"About {bytes / (1 << 20):#,0} MiB of memory is needed for a {grid} x {grid} master pattern; this computer has {available / (1 << 20):#,0} MiB.",
-                "/master_grid", Suggestion: "Use master_grid 128 or 256."));
+                // "/master_grid", Suggestion: "Use master_grid 128 or 256.")); // 261223Cl 変更前
+                "/master_grid", Suggestion: grid > 128 ? "Use a smaller master_grid." : "Close other programs, or use fewer beams.")); // 261223Cl 変更
 
         if (defaults.Count > 0)
             notes.Add(new McpNote("DEFAULT_APPLIED", "Defaults used: " + string.Join(", ", defaults.Select(d => d.En)) + ".",
