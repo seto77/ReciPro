@@ -162,6 +162,15 @@ Neste exemplo do espinélio, o limite automático de espalhamento elástico incl
     |---|---|---|---|---|---|
     | TDS ÷ intensidade difusa com fônons congelados | 0.39 | 0.92 | 1.07 | 1.08 | 1.00 |
 
+- Com «Por direção», as intensidades das imagens de campo escuro podem diferir em dezenas de por cento das obtidas com «Matriz comum». As causas são a aproximação local do núcleo do detector e o número limitado de ondas difratadas; aumentar esse número reduz apenas parte da diferença. A tabela mostra o intervalo da diferença relativa da média da imagem em relação a «Matriz comum» (ao longo de [001], 200 kV, α = 10 mrad, $B$ = 0,4–0,7 Å², 10–40 nm, 80–400 ondas difratadas). Não compare intensidades absolutas entre imagens calculadas com métodos diferentes.
+
+    <!-- 261222Cl 追加: 4 結晶・厚さ 10〜40 nm・回折波 80〜400 で測った、入射方向別 ÷ 行列共有 − 1 の範囲 -->
+
+    | Detector (mrad) | Si | SrTiO₃ | TiO₂ (rutilo) | Au |
+    |---|---|---|---|---|
+    | HAADF (80–250) | −5 – −3 % | −32 – −15 % | −32 – −11 % | −28 – −22 % |
+    | LAADF (26–60) | +3 – +4 % | −13 – +12 % | −29 – +9 % | +20 – +40 % |
+
 ### Camadas HOLZ {#holz-layers}
 
 Com 0 camadas, o potencial do cristal é projetado ao longo do feixe e o cálculo inclui apenas a zona de Laue de ordem zero. Com 1 camada, inclui também a zona de primeira ordem de cada lado. Matriz comum conta as camadas pelo menor espaçamento permitido pela centragem da rede. Por exemplo, no Si de faces centradas ao longo de [110], uma camada de cada lado corresponde a `l=±2` na indicação de Por direção. Para o mesmo limite de espalhamento elástico, a dimensão das matrizes praticamente triplica. Nos testes, o tempo de cálculo foi de 2 a 11 vezes o original. A tabela mostra a razão entre as médias das imagens com 0 e com 1 camada para oito cristais ao longo de [001] (Si, SrTiO₃, Al₂O₃, Fe₂O₃, FeS, Au, quartzo e espinélio, a 200 kV, α = 25 mrad, $B$ = 0,5 Å², 10–40 nm e feixes até 30 nm⁻¹ nos dois casos). Essas razões medem a sensibilidade ao número de camadas e não permitem avaliar a concordância com o experimento. Como o limite de espalhamento elástico era de cerca de 75 mrad, a coluna de 80–250 mrad compara apenas TDS, tanto com 0 quanto com 1 camada. Ela não permite determinar o efeito de acrescentar camadas em imagens HAADF que incluam espalhamento elástico de alto ângulo.
@@ -294,7 +303,7 @@ A última linha é o motivo pelo qual o ReciPro não expõe corrente do feixe ne
 
 ### Precisão e custo computacional {#edx-accuracy}
 
-O ReciPro calcula os mapas EDX junto com a imagem STEM, pelo mesmo [método](#calculation-methods). Em ambos os métodos, o programa integra ao longo da espessura da amostra a ionização das camadas internas causada, a cada profundidade, pelas ondas espalhadas elasticamente. O cálculo exclui a ionização por elétrons que já sofreram espalhamento difuso térmico (veja [Comparação com o py_multislice](#py-multislice)).
+O ReciPro calcula os mapas EDX junto com a imagem STEM, pelo mesmo [método](#calculation-methods). Em ambos os métodos, o programa integra ao longo da espessura da amostra a ionização das camadas internas causada, a cada profundidade, pelas ondas espalhadas elasticamente. A ionização por elétrons que sofreram espalhamento difuso térmico é somada como $\mu_{00}\left[t-\int_0^t C(\mathbf R,z)\,dz\right]$. Aqui, $C(\mathbf R,z)$ é a fração dos elétrons que, com a sonda em $\mathbf R$, não sofreram espalhamento difuso térmico até a profundidade $z$, e $\mu_{00}$ é a ionização por unidade de profundidade, em média na célula unitária. Supõe-se que os elétrons espalhados se distribuam uniformemente na célula unitária. Na realidade, parte deles permanece perto das colunas atômicas; por isso, as intensidades continuam baixas demais em amostras espessas com elementos pesados (veja [Comparação com o py_multislice](#py-multislice)). <!-- 261222Cl 変更: 熱散漫散乱を受けた電子による一様な寄与を足した -->
 
 **Matriz comum**
 
@@ -368,7 +377,7 @@ Os mapas STEM-EDX do ReciPro também foram comparados com os do [py_multislice](
 
 ![Comparação de simulações STEM-EDX: py_multislice vs ReciPro](../../assets/references/STEM_EDX_pyms_comparison.png)
 
-Para amostras muito finas, as distribuições de intensidade nos mapas normalizados de Ti-K e Sr-L diferem em 1–2 %. Os **totais** diferem em ±10–17 % porque os dois códigos obtêm as seções de choque de ionização de fontes diferentes (Bote–Salvat no ReciPro, tabelas do grupo Allen no py_multislice). A razão ReciPro / py_multislice também cai com a espessura, porque o modelo absortivo do ReciPro remove os elétrons que sofreram espalhamento difuso térmico, enquanto no método dos fônons congelados esses elétrons continuam a ionizar os átomos. A queda dessa razão permite avaliar o erro da aproximação absortiva no cálculo de EDX.
+Para amostras muito finas, as distribuições de intensidade nos mapas normalizados de Ti-K e Sr-L diferem em 1–2 %. Os **totais** diferem em ±10–17 % porque os dois códigos obtêm as seções de choque de ionização de fontes diferentes (Bote–Salvat no ReciPro, tabelas do grupo Allen no py_multislice). Nestas figuras (v4.945), a razão ReciPro / py_multislice também cai com a espessura, porque essa versão não contava a ionização pelos elétrons que sofreram espalhamento difuso térmico. As versões posteriores à v4.957 somam essa parte como contribuição uniforme. Sem aberrações e com «Matriz comum», a razão dos totais entre 3,91 e 62,48 nm passa de 1,09–0,90 para 1,10–1,06 em O-K, de 0,94–0,71 para 0,95–0,80 em Ti-K e de 0,93–0,69 para 0,94–0,82 em Sr-L. A razão Ti-K / O-K não melhora, porque os elétrons que permanecem perto das colunas de Ti não são descritos. Para Au [001] com 20 nm (200 kV, 15 mrad, $B$ = 0,6 Å²), Au-L é 0,71 vez o valor de um cálculo com fônons congelados (0,51 sem essa contribuição). <!-- 261222Cl 変更: 熱散漫散乱を受けた電子による一様な寄与を足した -->
 
 O relatório completo, com as curvas quantitativas e a análise em frequência espacial, está disponível em PDF: [Comparação de simulações STEM-EDX por py_multislice e ReciPro (v4.945, conjunto de dados de ionização v3.0.0)](../../assets/references/STEM_EDX_pyms_comparison.pdf).
 

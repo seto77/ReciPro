@@ -162,6 +162,15 @@ Dans cet exemple du spinelle, la limite automatique de diffusion élastique cond
     |---|---|---|---|---|---|
     | TDS ÷ intensité diffuse avec phonons gelés | 0.39 | 0.92 | 1.07 | 1.08 | 1.00 |
 
+- Avec « Par direction », les intensités des images en champ sombre peuvent différer de plusieurs dizaines de pour cent de celles de « Matrice commune ». Les causes sont l’approximation locale du noyau du détecteur et le nombre limité d’ondes diffractées ; augmenter ce nombre ne réduit qu’une partie de l’écart. Le tableau donne l’intervalle de l’écart relatif de la moyenne de l’image par rapport à « Matrice commune » (selon [001], 200 kV, α = 10 mrad, $B$ = 0,4–0,7 Å², 10–40 nm, 80–400 ondes diffractées). Ne comparez pas les intensités absolues d’images calculées avec des méthodes différentes.
+
+    <!-- 261222Cl 追加: 4 結晶・厚さ 10〜40 nm・回折波 80〜400 で測った、入射方向別 ÷ 行列共有 − 1 の範囲 -->
+
+    | Détecteur (mrad) | Si | SrTiO₃ | TiO₂ (rutile) | Au |
+    |---|---|---|---|---|
+    | HAADF (80–250) | −5 – −3 % | −32 – −15 % | −32 – −11 % | −28 – −22 % |
+    | LAADF (26–60) | +3 – +4 % | −13 – +12 % | −29 – +9 % | +20 – +40 % |
+
 ### Couches HOLZ {#holz-layers}
 
 Avec 0, le potentiel du cristal est projeté suivant le faisceau et seule la zone de Laue d'ordre zéro est calculée. Avec 1, la première zone de Laue est incluse de chaque côté. **Matrice commune** compte les couches selon le plus petit espacement permis par le centrage du réseau. Ainsi, pour le silicium à faces centrées suivant [110], une couche de chaque côté correspond à `l=±2` dans l'affichage de **Par direction**. À limite de diffusion élastique égale, la dimension des matrices est environ triplée et, dans nos essais, le calcul durait 2 à 11 fois plus longtemps. Le tableau donne le rapport entre la moyenne de l'image avec 0 et celle avec 1 pour huit cristaux suivant [001] (Si, SrTiO₃, Al₂O₃, Fe₂O₃, FeS, Au, quartz et spinelle ; 200 kV, α = 25 mrad, $B$ = 0,5 Å², 10–40 nm, faisceaux jusqu'à 30 nm⁻¹ dans les deux cas). Ces rapports mesurent la sensibilité au nombre de couches. Ils ne renseignent pas sur l'accord avec l'expérience. La limite de diffusion élastique étant ici d'environ 75 mrad, la colonne 80–250 mrad compare la TDS seule pour 0 et 1 couche. Elle ne permet pas de déterminer l'effet de couches supplémentaires sur les images HAADF qui incluent la diffusion élastique aux grands angles.
@@ -294,7 +303,7 @@ La dernière ligne explique pourquoi ReciPro n'expose ni le courant de faisceau 
 
 ### Précision et coût {#edx-accuracy}
 
-ReciPro calcule les cartes EDX en même temps que l’image STEM et avec la même [méthode](#calculation-methods). Les deux méthodes intègrent sur l’épaisseur de l’échantillon l’ionisation des couches internes due, à chaque profondeur, aux ondes diffusées élastiquement. Elles ne tiennent pas compte de l’ionisation par les électrons qui ont déjà subi une diffusion thermique diffuse (voir [Comparaison avec py_multislice](#py-multislice)).
+ReciPro calcule les cartes EDX en même temps que l’image STEM et avec la même [méthode](#calculation-methods). Les deux méthodes intègrent sur l’épaisseur de l’échantillon l’ionisation des couches internes due, à chaque profondeur, aux ondes diffusées élastiquement. L’ionisation par les électrons qui ont subi une diffusion thermique diffuse est ajoutée sous la forme $\mu_{00}\left[t-\int_0^t C(\mathbf R,z)\,dz\right]$. Ici, $C(\mathbf R,z)$ est la fraction des électrons qui, pour la position $\mathbf R$ de la sonde, n’ont pas subi de diffusion thermique diffuse jusqu’à la profondeur $z$, et $\mu_{00}$ est l’ionisation par unité de profondeur moyennée sur la maille. On suppose que les électrons diffusés se répartissent uniformément dans la maille. En réalité, une partie d’entre eux reste près des colonnes atomiques ; les intensités restent donc trop faibles pour les échantillons épais contenant des éléments lourds (voir [Comparaison avec py_multislice](#py-multislice)). <!-- 261222Cl 変更: 熱散漫散乱を受けた電子による一様な寄与を足した -->
 
 **Matrice commune**
 
@@ -368,7 +377,7 @@ Les cartes STEM-EDX de ReciPro ont aussi été comparées à celles de [py_multi
 
 ![Comparaison de simulations STEM-EDX : py_multislice vs ReciPro](../../assets/references/STEM_EDX_pyms_comparison.png)
 
-Les formes normalisées des cartes concordent à 1–2 % pour Ti-K et Sr-L dans la limite mince. Les **totaux** diffèrent de ±10–17 % car les deux codes tirent leurs sections efficaces d'ionisation de sources différentes (Bote–Salvat dans ReciPro, tables du groupe Allen dans py_multislice). Le rapport ReciPro / py_multislice décroît aussi avec l'épaisseur, parce que le modèle absorptif de ReciPro retire les électrons diffusés thermiquement alors que le phonon gelé les laisse ioniser — ce qui quantifie l'erreur pratique de l'approximation absorptive pour l'EDX.
+Les formes normalisées des cartes concordent à 1–2 % pour Ti-K et Sr-L dans la limite mince. Les **totaux** diffèrent de ±10–17 % car les deux codes tirent leurs sections efficaces d'ionisation de sources différentes (Bote–Salvat dans ReciPro, tables du groupe Allen dans py_multislice). Dans ces figures (v4.945), le rapport ReciPro / py_multislice décroît aussi avec l'épaisseur, car cette version ne comptait pas l'ionisation par les électrons diffusés thermiquement. Les versions postérieures à v4.957 l'ajoutent sous forme de contribution uniforme. Sans aberrations et avec « Matrice commune », le rapport des totaux entre 3,91 et 62,48 nm passe de 1,09–0,90 à 1,10–1,06 pour O-K, de 0,94–0,71 à 0,95–0,80 pour Ti-K et de 0,93–0,69 à 0,94–0,82 pour Sr-L. Le rapport Ti-K / O-K ne s'améliore pas, car les électrons qui restent près des colonnes de Ti ne sont pas décrits. Pour Au [001] à 20 nm (200 kV, 15 mrad, $B$ = 0,6 Å²), Au-L atteint 0,71 fois la valeur d'un calcul à phonons gelés (0,51 sans cette contribution). <!-- 261222Cl 変更: 熱散漫散乱を受けた電子による一様な寄与を足した -->
 
 Le rapport complet, avec les courbes quantitatives et l'analyse en fréquence spatiale, est disponible en PDF : [Comparaison de simulations STEM-EDX par py_multislice et ReciPro (v4.945, jeu de données d'ionisation v3.0.0)](../../assets/references/STEM_EDX_pyms_comparison.pdf).
 

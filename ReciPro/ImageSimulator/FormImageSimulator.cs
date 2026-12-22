@@ -720,6 +720,11 @@ public partial class FormImageSimulator : FormBase
                         zhHans: "弹性散射角上限过大", zhHant: "彈性散射角上限過大", ko: "탄성 산란각 상한이 너무 큼"),
                     _ => forecast.Reason, // 新しい理由が増えたときは英語のまま
                 });
+        // 261222Cl 追加: 入射方向別の暗視野像は、検出器の核の局所近似と回折波の数の不足で、強度が行列共有と数割違う (HAADF は低め、LAADF は両向き。数値はマニュアルの「精度と限界」)
+        if (forecast.Method != StemMethod.Coset && !unavailable && STEM_DetectorInnerAngle >= STEM_ConvergenceAngle && FormMain.Crystal.Atoms.Any(a => a.Occ != 0 && !a.Dsf.IsZero))
+            labelStemForecast.Text += Environment.NewLine + Loc(en: "Dark field: intensity may be off by tens of %", ja: "暗視野像: 強度が数割ずれることがあります", de: "Dunkelfeld: Intensität bis zu einige 10 % falsch",
+                fr: "Champ sombre : écart possible de dizaines de %", es: "Campo oscuro: posible error de decenas de %", pt: "Campo escuro: possível erro de dezenas de %",
+                it: "Campo scuro: possibile errore di decine di %", ru: "Тёмное поле: ошибка до десятков %", zhHans: "暗场像：强度可能偏差百分之几十", zhHant: "暗場像：強度可能偏差百分之幾十", ko: "암시야상: 강도가 수십 % 어긋날 수 있음");
         // 261220Cl 追加 (codex2 a50 D-2): 入射方向別の EDX は、回折波の数の不足が STEM 像より大きく出る (48 分割の表示は角度の細かさで、これとは別)
         if (EdxEnabled && forecast.Method != StemMethod.Coset && !unavailable)
             // labelStemForecast.Text += Environment.NewLine + Loc(en: "EDX: check the convergence with more diffracted waves", ja: "EDX は、回折波の数を増やして収束を確かめてください", de: "EDX: Konvergenz mit mehr gebeugten Wellen prüfen", // 261221Cl 変更前 (4 行)

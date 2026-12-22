@@ -332,6 +332,12 @@ internal static class StemCalculation
                 "弾性散乱成分は、回折波の干渉を含めて計算しています。低角の熱散漫散乱 (TDS) については、散乱時の角度分布を近似し、その後の回折による強度の再分配を省略しています。特に検出角の狭い明視野像では、TDS 成分を大幅に過小評価することがあります。TDS の強度と割合 (tds_fraction) は参考値として扱ってください。この近似による誤差は、回折波の数を増やすだけでは解消しません。"));
         }
 
+        // 261222Cl 追加: 入射方向別の暗視野像の強度 (行列共有との差。数値はマニュアルの「精度と限界」)
+        if (relation == "outside" && !staticLattice)
+            conventionalNotes.Add(new McpNote("DARK_FIELD_INTENSITY",
+                "Dark-field intensities of the per-direction method can be off by tens of percent, because the detector response to thermal diffuse scattering is approximated locally and the number of beams is limited. HAADF is usually too low; LAADF can be too low or too high. More beams reduce only part of the error. Do not compare absolute intensities with images from the shared-matrix method.",
+                "入射方向別の暗視野像では、強度が数割ずれることがあります。熱散漫散乱に対する検出器の応答を局所近似で扱うことと、回折波の数が限られることが原因です。HAADF はたいてい低めに、LAADF は低めにも高めにもなります。回折波の数を増やしても、誤差の一部しか減りません。行列共有で計算した像と、強度の絶対値を比べないでください。", "/method"));
+
         // 261219Cl 追加 (codex2 a7 §6-2、abTEM との比べ (Si [001] 静止格子 BF 0–5、bfabf_261218)): 厚さ 40 nm の BF/真空 が abTEM 0.920 に対し
         //  ReciPro 既定の基底 N200 0.987・N400 0.983・N800 0.949・N1200 0.946。検出器の外 (HOLZ) へ散乱するビームが足りないと明視野の平均が高く出る。
         //  方向の刻みでは直らない。境目の厚さ・本数は決められないので、円錐に届く検出器には常に出す (HOLZ_RING_UNDERCOVERED は検出器に入る環だけを見るので拾えない)

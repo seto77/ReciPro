@@ -162,6 +162,15 @@ In questo esempio dello spinello, il limite automatico di diffusione elastica in
     |---|---|---|---|---|---|
     | TDS ÷ intensità diffusa con fononi congelati | 0.39 | 0.92 | 1.07 | 1.08 | 1.00 |
 
+- Con «Per direzione», le intensità delle immagini in campo scuro possono differire di decine di punti percentuali da quelle di «Matrice comune». Le cause sono l’approssimazione locale del nucleo del rivelatore e il numero limitato di onde diffratte; aumentare le onde riduce solo una parte della differenza. La tabella riporta l’intervallo della differenza relativa della media dell’immagine rispetto a «Matrice comune» (lungo [001], 200 kV, α = 10 mrad, $B$ = 0,4–0,7 Å², 10–40 nm, 80–400 onde diffratte). Non confrontare le intensità assolute di immagini calcolate con metodi diversi.
+
+    <!-- 261222Cl 追加: 4 結晶・厚さ 10〜40 nm・回折波 80〜400 で測った、入射方向別 ÷ 行列共有 − 1 の範囲 -->
+
+    | Rivelatore (mrad) | Si | SrTiO₃ | TiO₂ (rutilo) | Au |
+    |---|---|---|---|---|
+    | HAADF (80–250) | −5 – −3 % | −32 – −15 % | −32 – −11 % | −28 – −22 % |
+    | LAADF (26–60) | +3 – +4 % | −13 – +12 % | −29 – +9 % | +20 – +40 % |
+
 ### Strati HOLZ {#holz-layers}
 
 Con 0, il potenziale del cristallo è proiettato lungo il fascio e si calcola solo la zona di Laue di ordine zero. Con 1, la prima zona di Laue è inclusa su entrambi i lati. **Matrice comune** conta gli strati usando la minima spaziatura consentita dalla centratura del reticolo. Per esempio, nel Si a facce centrate lungo [110], uno strato per lato corrisponde a `l=±2` nella visualizzazione di **Per direzione**. A parità di limite di diffusione elastica, la dimensione delle matrici diventa circa tripla e, nelle nostre prove, il calcolo ha richiesto da 2 a 11 volte più tempo. La tabella dà il rapporto tra la media dell'immagine con 0 e quella con 1 per otto cristalli lungo [001] (Si, SrTiO₃, Al₂O₃, Fe₂O₃, FeS, Au, quarzo e spinello; 200 kV, α = 25 mrad, $B$ = 0,5 Å², 10–40 nm, fasci fino a 30 nm⁻¹ in entrambi). Questi rapporti misurano la sensibilità al numero di strati e non quantificano l'accordo con l'esperimento. In questo confronto il limite di diffusione elastica era di circa 75 mrad. La colonna 80–250 mrad confronta quindi la sola TDS sia con 0 sia con 1 strato. Da questi dati non si può dedurre l'effetto dell'aggiunta di strati sulle immagini HAADF che includono anche la diffusione elastica ad alto angolo.
@@ -296,7 +305,7 @@ L'ultima riga spiega perché ReciPro non espone affatto la corrente del fascio n
 
 ### Accuratezza e costo {#edx-accuracy}
 
-ReciPro calcola le mappe EDX insieme all'immagine STEM, con lo stesso [metodo](#calculation-methods). Entrambi i metodi integrano sull'intero spessore del campione la ionizzazione dei gusci interni prodotta a ciascuna profondità dalle onde diffuse elasticamente. Non tengono conto della ionizzazione dovuta agli elettroni che hanno già subito diffusione termica diffusa (vedere [Confronto con py_multislice](#py-multislice)).
+ReciPro calcola le mappe EDX insieme all'immagine STEM, con lo stesso [metodo](#calculation-methods). Entrambi i metodi integrano sull'intero spessore del campione la ionizzazione dei gusci interni prodotta a ciascuna profondità dalle onde diffuse elasticamente. La ionizzazione dovuta agli elettroni che hanno subito diffusione termica diffusa viene aggiunta come $\mu_{00}\left[t-\int_0^t C(\mathbf R,z)\,dz\right]$. Qui $C(\mathbf R,z)$ è la frazione di elettroni che, con la sonda in $\mathbf R$, non hanno subito diffusione termica diffusa fino alla profondità $z$, e $\mu_{00}$ è la ionizzazione per unità di profondità mediata sulla cella unitaria. Si assume che gli elettroni diffusi si distribuiscano uniformemente nella cella unitaria. In realtà una parte di essi resta vicino alle colonne atomiche, quindi le intensità restano troppo basse per campioni spessi con elementi pesanti (vedere [Confronto con py_multislice](#py-multislice)). <!-- 261222Cl 変更: 熱散漫散乱を受けた電子による一様な寄与を足した -->
 
 **Matrice comune**
 
@@ -370,7 +379,7 @@ Le mappe STEM-EDX di ReciPro sono state verificate anche con [py_multislice](htt
 
 ![Confronto di simulazioni STEM-EDX: py_multislice vs ReciPro](../../assets/references/STEM_EDX_pyms_comparison.png)
 
-Le forme normalizzate delle mappe concordano entro 1–2 % per Ti-K e Sr-L nel limite sottile. I **totali** differiscono del ±10–17 % perché i due codici prendono le sezioni d'urto di ionizzazione da fonti diverse (Bote–Salvat in ReciPro, tabelle del gruppo Allen in py_multislice). Il rapporto ReciPro / py_multislice cala inoltre con lo spessore, perché il modello assorbitivo di ReciPro rimuove gli elettroni diffusi termicamente mentre il fonone congelato continua a farli ionizzare — il che quantifica l'errore pratico dell'approssimazione assorbitiva per l'EDX.
+Le forme normalizzate delle mappe concordano entro 1–2 % per Ti-K e Sr-L nel limite sottile. I **totali** differiscono del ±10–17 % perché i due codici prendono le sezioni d'urto di ionizzazione da fonti diverse (Bote–Salvat in ReciPro, tabelle del gruppo Allen in py_multislice). In queste figure (v4.945) il rapporto ReciPro / py_multislice cala inoltre con lo spessore, perché quella versione non contava la ionizzazione dovuta agli elettroni diffusi termicamente. Le versioni successive alla v4.957 la aggiungono come contributo uniforme. Senza aberrazioni e con «Matrice comune», il rapporto dei totali tra 3,91 e 62,48 nm passa da 1,09–0,90 a 1,10–1,06 per O-K, da 0,94–0,71 a 0,95–0,80 per Ti-K e da 0,93–0,69 a 0,94–0,82 per Sr-L. Il rapporto Ti-K / O-K non migliora, perché gli elettroni che restano vicino alle colonne di Ti non sono descritti. Per Au [001] a 20 nm (200 kV, 15 mrad, $B$ = 0,6 Å²), Au-L è 0,71 volte il valore di un calcolo a fononi congelati (0,51 senza questo contributo). <!-- 261222Cl 変更: 熱散漫散乱を受けた電子による一様な寄与を足した -->
 
 Il rapporto completo, con le curve quantitative e l'analisi in frequenza spaziale, è disponibile in PDF: [Confronto di simulazioni STEM-EDX con py_multislice e ReciPro (v4.945, set di dati di ionizzazione v3.0.0)](../../assets/references/STEM_EDX_pyms_comparison.pdf).
 

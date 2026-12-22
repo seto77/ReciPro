@@ -162,6 +162,15 @@ Im Spinellbeispiel ergibt die automatische Grenze der elastischen Streuung mehr 
     |---|---|---|---|---|---|
     | TDS ÷ diffuse Intensität mit Frozen Phonons | 0,39 | 0,92 | 1,07 | 1,08 | 1,00 |
 
+- Mit „Je Richtung“ können die Intensitäten von Dunkelfeldbildern um einige zehn Prozent von denen der Methode „Gemeinsame Matrix“ abweichen. Ursachen sind die lokale Näherung des Detektorkerns und die begrenzte Zahl gebeugter Wellen; mehr Wellen verringern nur einen Teil der Abweichung. Die Tabelle zeigt den Bereich der relativen Abweichung des Bildmittelwerts von „Gemeinsame Matrix“ (entlang [001], 200 kV, α = 10 mrad, $B$ = 0,4–0,7 Å², 10–40 nm, 80–400 gebeugte Wellen). Vergleichen Sie keine absoluten Intensitäten zwischen Bildern, die mit verschiedenen Methoden berechnet wurden.
+
+    <!-- 261222Cl 追加: 4 結晶・厚さ 10〜40 nm・回折波 80〜400 で測った、入射方向別 ÷ 行列共有 − 1 の範囲 -->
+
+    | Detektor (mrad) | Si | SrTiO₃ | TiO₂ (Rutil) | Au |
+    |---|---|---|---|---|
+    | HAADF (80–250) | −5 – −3 % | −32 – −15 % | −32 – −11 % | −28 – −22 % |
+    | LAADF (26–60) | +3 – +4 % | −13 – +12 % | −29 – +9 % | +20 – +40 % |
+
 ### HOLZ-Schichten {#holz-layers}
 
 Mit 0 wird das Kristallpotential entlang des Strahls projiziert und nur die Laue-Zone nullter Ordnung berechnet. Mit 1 wird die Laue-Zone erster Ordnung auf beiden Seiten einbezogen. „Gemeinsame Matrix“ zählt die Schichten nach dem kleinsten durch die Gitterzentrierung erlaubten Abstand. So entspricht bei flächenzentriertem Si entlang [110] je eine Schicht auf beiden Seiten der Anzeige `l=±2` bei „Je Richtung“. Bei gleicher Grenze der elastischen Streuung wird die Dimension der Matrizen etwa dreimal so groß, und in unseren Tests dauerte die Rechnung 2–11-mal so lange. Die Tabelle gibt das Verhältnis des Bildmittelwerts mit 0 zu dem mit 1 für acht Kristalle entlang [001] an (Si, SrTiO₃, Al₂O₃, Fe₂O₃, FeS, Au, Quarz und Spinell; 200 kV, α = 25 mrad, $B$ = 0,5 Å², 10–40 nm, beide mit Strahlen bis 30 nm⁻¹). Die Verhältnisse zeigen, wie empfindlich die Bildmittelwerte auf die Schichtzahl reagieren. Sie geben keine Auskunft über die Übereinstimmung mit dem Experiment. Die Grenze der elastischen Streuung lag hier bei etwa 75 mrad. Die Spalte 80–250 mrad vergleicht daher für 0 und 1 Schicht ausschließlich die TDS. Daraus lässt sich nicht ableiten, wie sich zusätzliche Schichten auf HAADF-Bilder mit elastischer Großwinkelstreuung auswirken.
@@ -296,7 +305,7 @@ Die letzte Zeile ist der Grund, warum ReciPro Strahlstrom und Verweilzeit gar ni
 
 ### Genauigkeit und Aufwand {#edx-accuracy}
 
-ReciPro berechnet die EDX-Karten im selben Durchlauf und mit derselben [Methode](#calculation-methods) wie das STEM-Bild. Beide Methoden bestimmen für jede Tiefe, wie stark die elastisch gestreuten Wellen die inneren Schalen ionisieren, und integrieren diesen Beitrag über die Probendicke. Die Ionisation durch Elektronen, die bereits thermisch diffus gestreut wurden, bleibt unberücksichtigt (siehe [Vergleich mit py_multislice](#py-multislice)).
+ReciPro berechnet die EDX-Karten im selben Durchlauf und mit derselben [Methode](#calculation-methods) wie das STEM-Bild. Beide Methoden bestimmen für jede Tiefe, wie stark die elastisch gestreuten Wellen die inneren Schalen ionisieren, und integrieren diesen Beitrag über die Probendicke. Die Ionisation durch thermisch diffus gestreute Elektronen wird als $\mu_{00}\left[t-\int_0^t C(\mathbf R,z)\,dz\right]$ addiert. Dabei ist $C(\mathbf R,z)$ der Anteil der Elektronen, die bei der Sondenposition $\mathbf R$ bis zur Tiefe $z$ nicht thermisch diffus gestreut wurden, und $\mu_{00}$ die über die Elementarzelle gemittelte Ionisation pro Tiefeneinheit. Dabei wird angenommen, dass sich die gestreuten Elektronen gleichmäßig über die Elementarzelle verteilen. Tatsächlich bleibt ein Teil von ihnen in der Nähe der Atomsäulen, sodass die Intensitäten bei dicken Proben mit schweren Elementen weiterhin zu niedrig sind (siehe [Vergleich mit py_multislice](#py-multislice)). <!-- 261222Cl 変更: 熱散漫散乱を受けた電子による一様な寄与を足した -->
 
 **Gemeinsame Matrix**
 
@@ -370,7 +379,7 @@ Die STEM-EDX-Karten von ReciPro wurden außerdem gegen [py_multislice](https://g
 
 ![STEM-EDX-Simulationsvergleich: py_multislice vs. ReciPro](../../assets/references/STEM_EDX_pyms_comparison.png)
 
-Die normierten Kartenformen stimmen im dünnen Grenzfall für Ti-K und Sr-L auf 1–2 % überein. Die **Summen** unterscheiden sich um ±10–17 %, weil beide Codes ihre Ionisationsquerschnitte aus verschiedenen Quellen beziehen (Bote–Salvat in ReciPro, Allen-Gruppen-Tabellen in py_multislice). Das Verhältnis ReciPro / py_multislice fällt zudem mit der Dicke, da ReciPros absorptives Modell thermisch gestreute Elektronen entfernt, während sie im Frozen-Phonon-Modell weiter ionisieren — das quantifiziert den praktischen Fehler der absorptiven Näherung für EDX.
+Die normierten Kartenformen stimmen im dünnen Grenzfall für Ti-K und Sr-L auf 1–2 % überein. Die **Summen** unterscheiden sich um ±10–17 %, weil beide Codes ihre Ionisationsquerschnitte aus verschiedenen Quellen beziehen (Bote–Salvat in ReciPro, Allen-Gruppen-Tabellen in py_multislice). In diesen Abbildungen (v4.945) fällt das Verhältnis ReciPro / py_multislice zudem mit der Dicke, weil diese Version die Ionisation durch thermisch gestreute Elektronen nicht berücksichtigte. Versionen nach v4.957 addieren sie als gleichmäßigen Beitrag. Ohne Aberrationen und mit „Gemeinsame Matrix“ ändert sich das Verhältnis der Summen zwischen 3,91 und 62,48 nm dadurch von 1,09–0,90 auf 1,10–1,06 für O-K, von 0,94–0,71 auf 0,95–0,80 für Ti-K und von 0,93–0,69 auf 0,94–0,82 für Sr-L. Das Verhältnis Ti-K / O-K verbessert sich nicht, weil die Elektronen, die in der Nähe der Ti-Säulen bleiben, nicht beschrieben werden. Für Au [001] bei 20 nm (200 kV, 15 mrad, $B$ = 0,6 Å²) erreicht Au-L das 0,71-Fache einer Frozen-Phonon-Rechnung (0,51 ohne diesen Beitrag). <!-- 261222Cl 変更: 熱散漫散乱を受けた電子による一様な寄与を足した -->
 
 Der vollständige Bericht mit den quantitativen Kurven und der Ortsfrequenzanalyse steht als PDF bereit: [Vergleich von STEM-EDX-Simulationen mit py_multislice und ReciPro (v4.945, Ionisationsdatensatz v3.0.0)](../../assets/references/STEM_EDX_pyms_comparison.pdf).
 

@@ -162,6 +162,15 @@ En este ejemplo de la espinela, el límite automático de dispersión elástica 
     |---|---|---|---|---|---|
     | TDS ÷ intensidad difusa con fonones congelados | 0.39 | 0.92 | 1.07 | 1.08 | 1.00 |
 
+- Con «Por dirección», las intensidades de las imágenes de campo oscuro pueden diferir en decenas de por ciento de las de «Matriz común». Las causas son la aproximación local del núcleo del detector y el número limitado de ondas difractadas; al aumentar las ondas solo se reduce una parte de la diferencia. La tabla muestra el intervalo de la diferencia relativa de la media de la imagen respecto a «Matriz común» (a lo largo de [001], 200 kV, α = 10 mrad, $B$ = 0,4–0,7 Å², 10–40 nm, 80–400 ondas difractadas). No compare intensidades absolutas entre imágenes calculadas con métodos distintos.
+
+    <!-- 261222Cl 追加: 4 結晶・厚さ 10〜40 nm・回折波 80〜400 で測った、入射方向別 ÷ 行列共有 − 1 の範囲 -->
+
+    | Detector (mrad) | Si | SrTiO₃ | TiO₂ (rutilo) | Au |
+    |---|---|---|---|---|
+    | HAADF (80–250) | −5 – −3 % | −32 – −15 % | −32 – −11 % | −28 – −22 % |
+    | LAADF (26–60) | +3 – +4 % | −13 – +12 % | −29 – +9 % | +20 – +40 % |
+
 ### Capas HOLZ {#holz-layers}
 
 Con 0, el potencial del cristal se proyecta a lo largo del haz y solo se calcula la zona de Laue de orden cero. Con 1, se incluye la primera zona de Laue a cada lado. **Matriz común** cuenta las capas a partir de la separación mínima que permite el centrado de la red. Por ejemplo, en el Si con red centrada en las caras y el haz en [110], una capa a cada lado corresponde a `l=±2` en la indicación de **Por dirección**. Con el mismo límite de dispersión elástica, la dimensión de las matrices se triplica aproximadamente y, en nuestras pruebas, el cálculo tardó de 2 a 11 veces más. La tabla da la relación entre la media de la imagen con 0 y con 1 para ocho cristales a lo largo de [001] (Si, SrTiO₃, Al₂O₃, Fe₂O₃, FeS, Au, cuarzo y espinela; 200 kV, α = 25 mrad, $B$ = 0,5 Å², 10–40 nm, haces hasta 30 nm⁻¹ en ambos). Estos cocientes miden la sensibilidad al número de capas. No miden la concordancia con el experimento. El límite de dispersión elástica en esta comparación era de unos 75 mrad, por lo que la columna de 80–250 mrad solo compara la TDS, tanto con 0 como con 1 capa. La tabla no permite determinar el efecto de añadir capas en imágenes HAADF que incluyan dispersión elástica de ángulo alto.
@@ -294,7 +303,7 @@ La última fila explica por qué ReciPro no expone en absoluto la corriente del 
 
 ### Precisión y coste {#edx-accuracy}
 
-ReciPro calcula los mapas EDX y la imagen STEM en la misma ejecución y con el mismo [método](#calculation-methods). En ambos métodos se calcula a cada profundidad la ionización de las capas internas causada por las ondas dispersadas elásticamente y se integra esta contribución a lo largo del espesor de la muestra. Se excluye la ionización que producen los electrones después de sufrir dispersión térmica difusa (véase [Comparación con py_multislice](#py-multislice)).
+ReciPro calcula los mapas EDX y la imagen STEM en la misma ejecución y con el mismo [método](#calculation-methods). En ambos métodos se calcula a cada profundidad la ionización de las capas internas causada por las ondas dispersadas elásticamente y se integra esta contribución a lo largo del espesor de la muestra. La ionización producida por los electrones que han sufrido dispersión térmica difusa se añade como $\mu_{00}\left[t-\int_0^t C(\mathbf R,z)\,dz\right]$. Aquí $C(\mathbf R,z)$ es la fracción de electrones que, con la sonda en $\mathbf R$, no han sufrido dispersión térmica difusa hasta la profundidad $z$, y $\mu_{00}$ es la ionización por unidad de profundidad promediada en la celda unidad. Se supone que los electrones dispersados se reparten de manera uniforme en la celda unidad. En realidad, una parte permanece cerca de las columnas atómicas, por lo que las intensidades siguen siendo demasiado bajas en muestras gruesas con elementos pesados (véase [Comparación con py_multislice](#py-multislice)). <!-- 261222Cl 変更: 熱散漫散乱を受けた電子による一様な寄与を足した -->
 
 **Matriz común**
 
@@ -368,7 +377,7 @@ Los mapas STEM-EDX de ReciPro también se han contrastado con [py_multislice](ht
 
 ![Comparación de simulaciones STEM-EDX: py_multislice frente a ReciPro](../../assets/references/STEM_EDX_pyms_comparison.png)
 
-Las formas normalizadas de los mapas coinciden en 1–2 % para Ti-K y Sr-L en el límite delgado. Los **totales** difieren en ±10–17 % porque ambos códigos toman las secciones eficaces de ionización de fuentes distintas (Bote–Salvat en ReciPro, tablas del grupo Allen en py_multislice). La razón ReciPro / py_multislice también cae con el espesor, porque el modelo absortivo de ReciPro elimina los electrones dispersados térmicamente mientras que el fonón congelado los mantiene ionizando — lo que cuantifica el error práctico de la aproximación absortiva para EDX.
+Las formas normalizadas de los mapas coinciden en 1–2 % para Ti-K y Sr-L en el límite delgado. Los **totales** difieren en ±10–17 % porque ambos códigos toman las secciones eficaces de ionización de fuentes distintas (Bote–Salvat en ReciPro, tablas del grupo Allen en py_multislice). En estas figuras (v4.945), la razón ReciPro / py_multislice también cae con el espesor, porque esa versión no contaba la ionización producida por los electrones dispersados térmicamente. Las versiones posteriores a v4.957 la añaden como contribución uniforme. Sin aberraciones y con «Matriz común», la razón de los totales entre 3,91 y 62,48 nm pasa de 1,09–0,90 a 1,10–1,06 para O-K, de 0,94–0,71 a 0,95–0,80 para Ti-K y de 0,93–0,69 a 0,94–0,82 para Sr-L. La razón Ti-K / O-K no mejora, porque no se describen los electrones que permanecen cerca de las columnas de Ti. Para Au [001] a 20 nm (200 kV, 15 mrad, $B$ = 0,6 Å²), Au-L alcanza 0,71 veces el valor de un cálculo con fonones congelados (0,51 sin esta contribución). <!-- 261222Cl 変更: 熱散漫散乱を受けた電子による一様な寄与を足した -->
 
 El informe completo, con las curvas cuantitativas y el análisis en frecuencia espacial, está disponible en PDF: [Comparación de simulaciones STEM-EDX por py_multislice y ReciPro (v4.945, conjunto de datos de ionización v3.0.0)](../../assets/references/STEM_EDX_pyms_comparison.pdf).
 

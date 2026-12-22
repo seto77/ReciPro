@@ -163,6 +163,15 @@ In this spinel example, the automatic elastic scattering limit gives more than t
     |---|---|---|---|---|---|
     | TDS ÷ diffuse intensity with frozen phonons | 0.39 | 0.92 | 1.07 | 1.08 | 1.00 |
 
+- With Per direction, the intensities of dark-field images can differ from those of Shared matrix by tens of percent. The causes are the local approximation of the detector kernel and the limited number of diffracted waves; more waves reduce only part of the difference. The table gives the range of the relative difference of the image mean from Shared matrix (along [001], 200 kV, α = 10 mrad, $B$ = 0.4–0.7 Å², 10–40 nm, 80–400 diffracted waves). Do not compare absolute intensities between images calculated with different methods.
+
+    <!-- 261222Cl 追加: 4 結晶・厚さ 10〜40 nm・回折波 80〜400 で測った、入射方向別 ÷ 行列共有 − 1 の範囲 -->
+
+    | Detector (mrad) | Si | SrTiO₃ | TiO₂ (rutile) | Au |
+    |---|---|---|---|---|
+    | HAADF (80–250) | −5 – −3 % | −32 – −15 % | −32 – −11 % | −28 – −22 % |
+    | LAADF (26–60) | +3 – +4 % | −13 – +12 % | −29 – +9 % | +20 – +40 % |
+
 ### HOLZ layers {#holz-layers}
 
 With 0, the crystal potential is projected along the beam and only the zero-order Laue zone is calculated. With 1, the first-order Laue zone is included on each side. Shared matrix counts layers using the smallest spacing allowed by lattice centering. For example, in face-centered Si along [110], one layer on each side corresponds to `l=±2` in the Per direction display. For the same elastic scattering limit, the dimension of the matrices becomes about three times larger, and in our tests the calculation took 2–11 times as long. The table gives the ratio of the image mean with 0 to that with 1 for eight crystals along [001] (Si, SrTiO₃, Al₂O₃, Fe₂O₃, FeS, Au, quartz and spinel; 200 kV, α = 25 mrad, $B$ = 0.5 Å², 10–40 nm, beams up to 30 nm⁻¹ in both). These ratios measure sensitivity to the number of layers. They do not measure agreement with experiment. The elastic scattering limit in this comparison was about 75 mrad, so the 80–250 mrad column compares TDS alone for both 0 and 1 layers. It cannot establish the effect of adding layers on HAADF images that include high-angle elastic scattering.
@@ -301,7 +310,7 @@ The last row is why ReciPro does not expose beam current or dwell time at all: t
 
 ### Accuracy and cost {#edx-accuracy}
 
-EDX maps are calculated in the same run and with the same [method](#calculation-methods) as the STEM image. Both methods integrate, over the specimen thickness, the inner-shell ionization caused by the elastically scattered waves at each depth. Ionization by electrons that have already undergone thermal diffuse scattering is not included (see [Comparison with py_multislice](#py-multislice)).
+EDX maps are calculated in the same run and with the same [method](#calculation-methods) as the STEM image. Both methods integrate, over the specimen thickness, the inner-shell ionization caused by the elastically scattered waves at each depth. The ionization by electrons that have undergone thermal diffuse scattering is added as $\mu_{00}\left[t-\int_0^t C(\mathbf R,z)\,dz\right]$. Here $C(\mathbf R,z)$ is the fraction of the electrons that have not been thermally scattered down to depth $z$ for the probe position $\mathbf R$, and $\mu_{00}$ is the ionization per unit depth averaged over the unit cell. This assumes that the scattered electrons spread evenly over the unit cell. In reality, some of them stay near the atomic columns, so intensities are still too low for thick specimens of heavy elements (see [Comparison with py_multislice](#py-multislice)). <!-- 261222Cl 変更: 熱散漫散乱を受けた電子による一様な寄与を足した -->
 
 **Shared matrix**
 
@@ -375,7 +384,7 @@ ReciPro's STEM-EDX maps have also been checked against [py_multislice](https://g
 
 ![STEM-EDX simulation comparison: py_multislice vs ReciPro](../../assets/references/STEM_EDX_pyms_comparison.png)
 
-The normalised map shapes agree to 1–2 % for Ti-K and Sr-L in the thin limit. The **totals** differ by ±10–17 % because the two codes take their ionisation cross-sections from different sources (Bote–Salvat in ReciPro, the Allen-group tables in py_multislice). The ReciPro / py_multislice ratio also falls with thickness, because ReciPro's absorptive model removes thermally scattered electrons while frozen phonon keeps them ionising — which quantifies the practical error of the absorptive approximation for EDX.
+The normalised map shapes agree to 1–2 % for Ti-K and Sr-L in the thin limit. The **totals** differ by ±10–17 % because the two codes take their ionisation cross-sections from different sources (Bote–Salvat in ReciPro, the Allen-group tables in py_multislice). The ReciPro / py_multislice ratio also falls with thickness in these figures (v4.945), because that version did not count the ionization by thermally scattered electrons. Versions after v4.957 add it as a uniform contribution. For the aberration-free case with Shared matrix, the ratio of the totals between 3.91 and 62.48 nm then changes from 1.09–0.90 to 1.10–1.06 for O-K, from 0.94–0.71 to 0.95–0.80 for Ti-K, and from 0.93–0.69 to 0.94–0.82 for Sr-L. The Ti-K / O-K ratio does not improve, because the electrons that stay near the Ti columns are not described. For Au [001] at 20 nm (200 kV, 15 mrad, $B$ = 0.6 Å²), Au-L is 0.71 of a frozen-phonon calculation (0.51 without this contribution). <!-- 261222Cl 変更: 熱散漫散乱を受けた電子による一様な寄与を足した -->
 
 The full report, including the quantitative curves and the spatial-frequency analysis, is available as a PDF: [Comparison of STEM-EDX simulations by py_multislice and ReciPro (v4.945, ionisation dataset v3.0.0)](../../assets/references/STEM_EDX_pyms_comparison.pdf).
 
