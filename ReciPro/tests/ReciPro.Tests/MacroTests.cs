@@ -429,6 +429,7 @@ public class MacroTests
         s.Simulate()
         info = s.RunInfo()
         assert "directions on the projected reciprocal lattice" in info, info
+        assert "requested direction grid" in info, info
         count = info.split(" directions on the projected reciprocal lattice")[0].split(" ")[-1]
         assert count in aligned, count + " / " + str(aligned.encode("unicode_escape"))
         ReciPro.Dir.RotateInDeg(1, 0, 0, 1)

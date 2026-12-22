@@ -1671,7 +1671,8 @@ public partial class FormImageSimulator : FormBase
             case StemStage.EigenSolve:
                 sec = totalsec = s1 / 1000.0;
                 bar = current * 0.18;
-                stage = $"Stage 1: Calculating Tg for {stemDirectionTotal} directions ({info.SolverLabel}).";
+                // stage = $"Stage 1: Calculating Tg for {stemDirectionTotal} directions ({info.SolverLabel})."; // 261222Cl 変更前
+                stage = $"Stage 1: Calculating Tg for each incident direction ({info.SolverLabel})."; // 261222Cl 変更: stemDirectionTotal は正方の格子の数で、逆格子にそろえた格子の数と違う
                 break;
             case StemStage.CosetMatrix: // 261219Cl 追加: 行列共有の方法は段が 1 つ (弾性と TDS を 1 つの行列ごとに一度に求める)
                 sec = totalsec = s1 / 1000.0;

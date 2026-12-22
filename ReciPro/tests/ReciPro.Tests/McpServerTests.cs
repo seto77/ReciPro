@@ -366,6 +366,7 @@ public class McpServerTests
         Assert.Equal("P row scaling", (string)perDirection["approximation"]);
         Assert.Equal((string)r["summary"]!["tds_kernel"], (string)perDirection["calculation"]!["tds_kernel"]);
         Assert.Contains("directions on the projected reciprocal lattice", (string)perDirection["incident_direction_grid"]); // 261222Cl 追加: 晶帯軸の入射方向別は、逆格子にそろえた格子 (正方格子と答えない)
+        Assert.Equal((string)perDirection["incident_direction_grid"], (string)r["summary"]!["incident_direction_grid"]); // 261222Cl 追加: 要約にも同じ文
         Assert.True((int)r["summary"]!["beams_used"]! > 0); // 261219Cl 追加
         Assert.Null(r["summary"]!["matrix_dimension_max"]);
         Assert.DoesNotContain(r["notes"]!.AsArray(), n => (string)n!["code"] is "PER_DIRECTION_METHOD_USED" or "PIXEL_SIZE_COARSE"); // 自分で選んだときは知らせない。261220Cl 追加: 20 pm の画素は足りている
@@ -420,7 +421,8 @@ public class McpServerTests
         var straddle = s.CallOk("simulate_stem", new JsonObject { ["crystal_id"] = si, ["method"] = "per_direction", ["detector"] = "abf", ["convergence_mrad"] = 20, ["angular_step_mrad"] = 2, ["beams"] = 20, ["field_nm"] = 0.4, ["pixel_nm"] = 0.04 });
         // Assert.Equal("STEM (12–24 mrad)", (string)straddle["detector"]); // 261220Cl 変更前: detector は引数と同じ名前、表示名は detector_label
         Assert.Equal(("abf", "STEM (12–24 mrad)"), ((string)straddle["detector"], (string)straddle["detector_label"]));
-        Assert.Equal(21, (int)straddle["probe_grid_across"]!); // 261219Cl 追加
+        // Assert.Equal(21, (int)straddle["probe_grid_across"]!); // 261219Cl 追加。261222Cl 変更前
+        Assert.Null(straddle["probe_grid_across"]); // 261222Cl 変更: 晶帯軸の入射方向別は、逆格子にそろえた格子なので正方の格子の分割は出さない (正方の格子で出ることは ImportUserCifPrivacy の [1 0 25])
         Assert.Equal("succeeded", (string)s.Wait((string)straddle["job_id"], 600)["state"]);
         r = s.CallOk("job_result", new JsonObject { ["job_id"] = (string)straddle["job_id"] });
         Assert.Equal("straddling", (string)r["summary"]!["detector_relation_to_probe"]);
@@ -700,8 +702,11 @@ public class McpServerTests
 
         // 261218Cl 追加 (codex2 a6 §2-2 A): 刻みの注記は電圧・厚さ・収束角・刻みだけから → by_origin でも原文を返す
         Policy(null);
-        var stemJob = (string)s.CallOk("simulate_stem", new JsonObject { ["crystal_id"] = id, ["method"] = "per_direction", ["detector"] = "abf", ["convergence_mrad"] = 20, ["angular_step_mrad"] = 2, ["beams"] = 20, ["field_nm"] = 0.4, ["pixel_nm"] = 0.04,
-            ["zone"] = A(1, 0, 25) })["job_id"]; // 261222Cl 変更: 成分の比が 24 を超える軸は、逆格子にそろえた格子の対象外 (StemDirectionGrid.FindZone) → 正方の格子で補間し、刻みの注記が出る
+        // var stemJob = (string)s.CallOk(...)["job_id"]; // 261222Cl 変更前
+        var stemStart = s.CallOk("simulate_stem", new JsonObject { ["crystal_id"] = id, ["method"] = "per_direction", ["detector"] = "abf", ["convergence_mrad"] = 20, ["angular_step_mrad"] = 2, ["beams"] = 20, ["field_nm"] = 0.4, ["pixel_nm"] = 0.04,
+            ["zone"] = A(1, 0, 25) }); // 261222Cl 変更: 成分の比が 24 を超える軸は、逆格子にそろえた格子の対象外 (StemDirectionGrid.FindZone) → 正方の格子で補間し、刻みの注記が出る
+        Assert.Equal(21, (int)stemStart["probe_grid_across"]!); // 261222Cl 追加: 正方の格子の分割
+        var stemJob = (string)stemStart["job_id"];
         Assert.Equal("succeeded", (string)s.Wait(stemJob, 600)["state"]);
         var stemRes = s.Call("job_result", new JsonObject { ["job_id"] = stemJob })["structuredContent"]!;
         Assert.Contains(stemRes["notes"]!.AsArray(), n => (string)n!["code"] == "ANGULAR_SAMPLING_FOR_THICKNESS" && ((string)n["message"]).Contains("likely too coarse"));
@@ -710,7 +715,7 @@ public class McpServerTests
         // 261219Cl 追加 (codex2 a27): 私有の結晶では、実際の本数・自動で決まる層の数・行列の次元 (格子の大きさを推せる) を返さない
         var stemSum = stemRes["summary"]!.AsObject();
         Assert.Equal(20, (int)stemSum["beams_requested"]!);
-        foreach (var key in new[] { "beams_used", "holz_layers", "matrix_dimension_max", "angular_step_mrad_used", "text" }) Assert.False(stemSum.ContainsKey(key), key);
+        foreach (var key in new[] { "beams_used", "holz_layers", "matrix_dimension_max", "angular_step_mrad_used", "incident_direction_grid", "incident_directions_used", "text" }) Assert.False(stemSum.ContainsKey(key), key); // 261222Cl 変更: 格子の文と方向の数も
         var largeCell = (string)s.CallOk("import_input", new JsonObject { ["file_ref"] = W("large.cif", nacl.Replace("5.64", "12.0")) })["crystal_id"];
         JsonNode tooLarge() => s.Call("simulate_stem", new JsonObject { ["crystal_id"] = largeCell, ["method"] = "shared_matrix", ["voltage_kv"] = 1000, ["elastic_limit_mrad"] = 250, ["holz_layers"] = 0 });
         var refusal = tooLarge();

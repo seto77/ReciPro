@@ -465,8 +465,9 @@ internal static class StemCalculation
         // var lowerBound = 16.0 * Math.Min(slices * dirsInCone * beams, dirsInCone / 48.0 * beams * beams); // 261218Cl 変更前
         var lowerBound = 16.0 * Math.Min(slices * dirsInCone * beams, dirsInCone / 48.0 * beams * beams) + 16.0 * 3 * images * pixels * pixels; // 261218Cl 変更: 像 (核の 3 成分と写し)
         var physical = (double)GC.GetGCMemoryInfo().TotalAvailableMemoryBytes;
+        // 261222Cl 追記: dirsInCone は正方の格子で数えた方向の数。逆格子にそろえた格子でも刻みは指定以下なので桁は同じ。文では「about」とし、そろえた格子の実際の数は出さない (私有の結晶の格子の大きさを推せる)
         if (forecast.Method == StemMethod.Conventional && lowerBound > physical / 2) // 261219Cl 変更: 行列共有の方法は RunSTEM が空きメモリから並列を決める
-            throw new McpToolException(new McpError("TOO_LARGE", $"The calculation needs at least about {lowerBound / (1 << 30):0.#} GiB of working memory ({dirsInCone:#,0} incident directions, {beams} beams, {slices:#,0} slices); this computer has {physical / (1 << 30):0.#} GiB.",
+            throw new McpToolException(new McpError("TOO_LARGE", $"The calculation needs at least about {lowerBound / (1 << 30):0.#} GiB of working memory (about {dirsInCone:#,0} incident directions, {beams} beams, {slices:#,0} slices); this computer has {physical / (1 << 30):0.#} GiB.",
                 "/angular_step_mrad", Suggestion: "Use a larger angular_step_mrad, fewer beams, or fewer or thinner thicknesses."));
 
         if (defaults.Count > 0)
@@ -482,7 +483,8 @@ internal static class StemCalculation
         var job = McpJobs.Start("simulate_stem", crystal, (job, ct) => Run(request, notes, job, ct), request.RawArguments, requestToken: requestToken); // 261220Ch
         var o = new JsonObject { ["job_id"] = job.Id, ["state"] = job.State, ["detector"] = detector ?? "custom", ["detector_label"] = label, ["image_pixels"] = new JsonArray(pixels, pixels), // 261219Cl 変更 (codex2 a26 §A-3 ②): probe_grid_across (入射方向別の正方格子の分割) は下へ
             ["thickness_points"] = thicknesses.Length, ["defocus_points"] = defocuses.Length, ["method_forecast"] = forecast.Method == StemMethod.Coset ? "shared_matrix" : "per_direction" }; // 261219Cl 追加。codex2 a27 §7-2: 計算を始めるときの空きメモリで替わりうるので見込み (確定は要約の method)
-        if (forecast.Method == StemMethod.Conventional) o["probe_grid_across"] = division; // 261219Cl 変更: 行列共有の格子は逆格子に合わせるので、この分割は使わない
+        // if (forecast.Method == StemMethod.Conventional) o["probe_grid_across"] = division; // 261219Cl 変更: 行列共有の格子は逆格子に合わせるので、この分割は使わない。261222Cl 変更前
+        if (forecast is { Method: StemMethod.Conventional, LatticeAligned: false }) o["probe_grid_across"] = division; // 261222Cl 変更: 入射方向別でも、逆格子にそろえた格子を使う見込みなら出さない
         // return McpJobs.Started(job, o, $"Started job {job.Id} (HAADF-STEM, {pixels} x {pixels} pixels, {thicknesses.Length} thickness point(s)). This may take minutes. Poll job_status, then call job_result."); // 261218Cl 変更前
         return McpJobs.Started(job, o, $"Started job {job.Id} ({label}, {pixels} x {pixels} pixels, {thicknesses.Length} thickness and {defocuses.Length} defocus point(s)). This may take minutes. Call job_status, which waits for the end, then job_result.");
     }
@@ -817,6 +819,7 @@ internal static class StemCalculation
             ["basis"] = r.BasisText, ["angular_step_mrad"] = q.StepMrad, ["angular_step_mrad_used"] = Math.Round(r.AngularStep * 1e3, 4), // 261221Ch
             ["holz_layers"] = coset?.HolzLayers, ["elastic_limit_mrad"] = coset != null ? Math.Round(coset.ElasticMaxAngle * 1e3, 2) : null,
             ["incident_directions_used"] = r.IncidentDirectionCount,
+            ["incident_direction_grid"] = $"{r.DirectionGrid}, step {(r.AngularStep * 1e3).ToString("0.####", inv)} mrad", // 261222Cl 追加: 使った格子 (manifest の effective と同じ鍵・同じ文)。引数 method の説明が「結果にある」と述べている
             ["symmetry_used"] = string.IsNullOrEmpty(r.SymmetryDetail) ? null : r.SymmetryDetail,
             ["elapsed_s"] = Math.Round(seconds, 2),
         };
@@ -867,7 +870,7 @@ internal static class StemCalculation
                 // ["incident_direction_grid"] = $"{div} x {div} square grid of tilts out to 1.05 x the convergence semi-angle (the ReciPro STEM window's grid)", // 261219Cl 変更前
                 // ["incident_direction_grid"] = coset != null ? $"lattice-aligned grid inside the probe cone, step {(coset.AngularStep * 1e3).ToString("0.####", inv)} mrad, {coset.IncidentCount} directions"
                 //     : $"{div} x {div} square grid of tilts out to 1.05 x the convergence semi-angle (the ReciPro STEM window's grid)", // 261222Cl 変更前: 入射方向別でも、晶帯軸では逆格子にそろえた格子を使う
-                ["incident_direction_grid"] = $"{r.DirectionGrid}, step {(r.AngularStep * 1e3).ToString("0.####", inv)} mrad", // 261222Cl 変更: 計算の記録から
+                ["incident_direction_grid"] = summary["incident_direction_grid"]!.DeepClone(), // 261222Cl 変更: 計算の記録から
                 // ["stem_method"] = ..., // 261219Cl 変更前: 鍵の名前を要約・引数と同じ method に
                 // 261221Ch 変更前
                 // ["method"] = coset != null ? "shared_matrix" : "per_direction", ["method_requested"] = methodRequested, ["method_reason"] = r.MethodReason == "" ? null : r.MethodReason, // 261219Cl 追加

@@ -48,7 +48,7 @@ $$I(-\mathbf q)=I(\mathbf q)^{*}$$
 
 而由所有束對產生的 $\mathbf q$ 集合在 $\mathbf q\rightarrow-\mathbf q$ 下是封閉的。因此該求和在構造上即為實數，**任何殘留的虛部都是數值誤差而非物理**。
 
-實際上確實會殘留很小的虛部，因為 $\mathbf k+\mathbf q$ 處的振幅是在有限的正方入射方向格點上以雙線性內插取得的（參見[探針的角度取樣](#angular-sampling)）。這使得 $I(-\mathbf q)$ 與 $I(\mathbf q)^{*}$ 相差 $h^{2}$ 量級，其中 $h$ 為角度步長。與倒易晶格對齊的格點（**共用矩陣**，以及沿晶帶軸入射的 **逐入射方向**）不需要內插，因此沒有這種誤差來源。
+實際上確實會殘留很小的虛部，因為 $\mathbf k+\mathbf q$ 處的振幅是在有限的正方入射方向格點上以雙線性內插取得的（參見[探針的角度取樣](#angular-sampling)）。這使得 $I(-\mathbf q)$ 與 $I(\mathbf q)^{*}$ 相差 $h^{2}$ 量級，其中 $h$ 為角度步長。與倒易晶格對齊的格點（**共用矩陣**，以及所用的反射都落在格點上時的 **逐入射方向**）不需要內插，因此沒有這種誤差來源。
 
 將求和後的像素寫作 $a+ib$，把它歸約為實數影像的正確作法是取**實部** $a$。這是往實軸的正交投影，與先將係數對稱化
 
@@ -80,7 +80,7 @@ $$\mathsf S(t)=\exp(2\pi i\,\mathsf A\,t)=\mathsf C\,\mathrm{diag}\!\left(e^{2\p
 
 $$I_{\mathrm{ela}}(\mathbf q,t)=\frac{1}{W}\sum_{\mathbf K}L(\mathbf K)\,L^{*}(\mathbf K+\mathbf q)\sum_{\mathbf p}w_{\mathbf K,\mathbf q}(\mathbf p)\,T_{\mathbf p,\mathbf K}(t)\,T^{*}_{\mathbf p,\mathbf K+\mathbf q}(t),\qquad W=\sum_{\mathbf K}w_{\mathbf K}$$
 
-其中 $L$ 為透鏡的相位因子。格點上的每個入射方向 $\mathbf K$ 代表離它最近的區域（它的單元）。權重 $w_{\mathbf K,\mathbf q}(\mathbf p)$ 是把 $\mathbf K$、$\mathbf K+\mathbf q$ 與 $\mathbf p$ 一起平移時，$\mathbf K$ 與 $\mathbf K+\mathbf q$ 都落在光圈內、且 $\mathbf p$ 落在偵測器內的部分在該單元中所占的比例。$w_{\mathbf K}$ 是該單元落在光圈內的比例。遠離邊緣處，權重為 0 或 1。對 TDS 與 EDX，權重只包含光圈。如果入射方向位於把倒晶格向量等分的格點上，則 $\mathbf K$ 與 $\mathbf K+\mathbf q$ 都是格點，無需任何內插。所有矩陣都包含以晶帶軸為中心的同一個圓（**彈性散射角上限** ）內的波。
+其中 $L$ 為透鏡的相位因子。格點上的每個入射方向 $\mathbf K$ 代表離它最近的區域（它的 Wigner–Seitz 單胞，以下稱單元）。權重 $w_{\mathbf K,\mathbf q}(\mathbf p)$ 是把 $\mathbf K$、$\mathbf K+\mathbf q$ 與 $\mathbf p$ 一起平移時，$\mathbf K$ 與 $\mathbf K+\mathbf q$ 都落在光圈內、且 $\mathbf p$ 落在偵測器內的部分在該單元中所占的比例。$w_{\mathbf K}$ 是該單元落在光圈內的比例。遠離邊緣處，權重為 0 或 1。對 TDS 與 EDX，權重只包含光圈。如果入射方向位於把倒晶格向量等分的格點上，則 $\mathbf K$ 與 $\mathbf K+\mathbf q$ 都是格點，無需任何內插。所有矩陣都包含以晶帶軸為中心的同一個圓（**彈性散射角上限** ）內的波。
 
 包含高階勞厄帶時，每個入射波都放在其矩陣的零階勞厄帶中，到達同一 $\mathbf p$ 的各振幅帶上沿入射方向的相位後相加。此時，用不同矩陣求得的波之間也會干涉，上式已包含這種干涉。格點還必須包含這些勞厄帶中反射的橫向分量，因此 ReciPro 會在需要時加密格點。對於會因此需要過多方向的晶帶軸，只能使用投影位能（HOLZ 層數 0）。
 

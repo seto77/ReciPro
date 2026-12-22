@@ -48,7 +48,7 @@ $$I(-\mathbf q)=I(\mathbf q)^{*}$$
 
 而由所有束对生成的 $\mathbf q$ 集合在 $\mathbf q\rightarrow-\mathbf q$ 下是封闭的。因此该求和在构造上即为实数，**任何残留的虚部都是数值误差而非物理**。
 
-实际上确实会残留很小的虚部，因为 $\mathbf k+\mathbf q$ 处的振幅是在有限的正方形入射方向网格上通过双线性插值得到的（参见[探针的角度采样](#angular-sampling)）。这使得 $I(-\mathbf q)$ 与 $I(\mathbf q)^{*}$ 相差 $h^{2}$ 量级，其中 $h$ 为角度步长。与倒易点阵对齐的网格（**共享矩阵**，以及沿晶带轴入射的 **逐入射方向**）不需要插值，因此没有这种误差来源。
+实际上确实会残留很小的虚部，因为 $\mathbf k+\mathbf q$ 处的振幅是在有限的正方形入射方向网格上通过双线性插值得到的（参见[探针的角度采样](#angular-sampling)）。这使得 $I(-\mathbf q)$ 与 $I(\mathbf q)^{*}$ 相差 $h^{2}$ 量级，其中 $h$ 为角度步长。与倒易点阵对齐的网格（**共享矩阵**，以及所用的反射都落在网格上时的 **逐入射方向**）不需要插值，因此没有这种误差来源。
 
 将求和后的像素写作 $a+ib$，把它归约为实数图像的正确做法是取**实部** $a$。这是向实轴的正交投影，与先将系数对称化
 
@@ -80,7 +80,7 @@ $$\mathsf S(t)=\exp(2\pi i\,\mathsf A\,t)=\mathsf C\,\mathrm{diag}\!\left(e^{2\p
 
 $$I_{\mathrm{ela}}(\mathbf q,t)=\frac{1}{W}\sum_{\mathbf K}L(\mathbf K)\,L^{*}(\mathbf K+\mathbf q)\sum_{\mathbf p}w_{\mathbf K,\mathbf q}(\mathbf p)\,T_{\mathbf p,\mathbf K}(t)\,T^{*}_{\mathbf p,\mathbf K+\mathbf q}(t),\qquad W=\sum_{\mathbf K}w_{\mathbf K}$$
 
-其中 $L$ 为透镜的相位因子。网格上的每个入射方向 $\mathbf K$ 代表离它最近的区域（它的单元）。权重 $w_{\mathbf K,\mathbf q}(\mathbf p)$ 是把 $\mathbf K$、$\mathbf K+\mathbf q$ 和 $\mathbf p$ 一起平移时，$\mathbf K$ 与 $\mathbf K+\mathbf q$ 都落在光阑内、且 $\mathbf p$ 落在探测器内的部分在该单元中所占的比例。$w_{\mathbf K}$ 是该单元落在光阑内的比例。远离边缘处，权重为 0 或 1。对 TDS 和 EDX，权重只包含光阑。如果入射方向位于把倒格矢等分的网格上，则 $\mathbf K$ 和 $\mathbf K+\mathbf q$ 都是网格点，无需任何插值。所有矩阵都包含以晶带轴为中心的同一个圆（**弹性散射角上限** ）内的波。
+其中 $L$ 为透镜的相位因子。网格上的每个入射方向 $\mathbf K$ 代表离它最近的区域（它的 Wigner–Seitz 原胞，以下称单元）。权重 $w_{\mathbf K,\mathbf q}(\mathbf p)$ 是把 $\mathbf K$、$\mathbf K+\mathbf q$ 和 $\mathbf p$ 一起平移时，$\mathbf K$ 与 $\mathbf K+\mathbf q$ 都落在光阑内、且 $\mathbf p$ 落在探测器内的部分在该单元中所占的比例。$w_{\mathbf K}$ 是该单元落在光阑内的比例。远离边缘处，权重为 0 或 1。对 TDS 和 EDX，权重只包含光阑。如果入射方向位于把倒格矢等分的网格上，则 $\mathbf K$ 和 $\mathbf K+\mathbf q$ 都是网格点，无需任何插值。所有矩阵都包含以晶带轴为中心的同一个圆（**弹性散射角上限** ）内的波。
 
 包含高阶劳厄带时，每个入射波都放在其矩阵的零阶劳厄带中，到达同一 $\mathbf p$ 的各振幅带上沿入射方向的相位后相加。此时，用不同矩阵求得的波之间也会干涉，上式已包含这种干涉。网格还必须包含这些劳厄带中反射的横向分量，因此 ReciPro 会在需要时加密网格。对于会因此需要过多方向的晶带轴，只能使用投影势（HOLZ 层数 0）。
 
