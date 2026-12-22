@@ -1014,15 +1014,15 @@ Con 1 se incluye hasta la zona de Laue de primer orden y el cálculo tarda varia
   </data>
   <data name="labelStemMethod.ToolTip" xml:space="preserve">
     <value>Método de cálculo de la imagen STEM y los mapas EDX.
-«Auto» elige «Matriz común» si es posible (haz paralelo a un eje de zona de índices bajos, parámetros de desplazamiento isótropos y memoria suficiente). En caso contrario, elige «Por dirección». La línea inferior indica qué método se usará.
+«Auto» elige «Matriz común» si es posible (haz paralelo a un eje de zona de índices bajos y memoria suficiente). En caso contrario, elige «Por dirección». La línea inferior indica qué método se usará.
 «Matriz común» resuelve con una sola matriz las ondas incidentes cuyos vectores de onda transversales difieren en un vector de la red recíproca. No interpola entre direcciones de incidencia. «Capas HOLZ» y «Límite de dispersión elástica» determinan qué ondas difractadas se incluyen.
-«Por dirección» calcula la difracción dinámica en cada dirección de incidencia con el número de ondas difractadas indicado arriba. Solo interpola las amplitudes entre direcciones cuando la cuadrícula de direcciones de incidencia no puede alinearse con la red recíproca, por ejemplo con incidencia oblicua. Úselo con incidencia oblicua o parámetros de desplazamiento anisótropos, o para comparar con versiones anteriores.</value>
+«Por dirección» calcula la difracción dinámica en cada dirección de incidencia con el número de ondas difractadas indicado arriba. Solo interpola las amplitudes entre direcciones cuando la cuadrícula de direcciones de incidencia no puede alinearse con la red recíproca, por ejemplo con incidencia oblicua. Úselo con incidencia oblicua o para comparar con versiones anteriores.</value>
   </data>
   <data name="comboBoxStemMethod.ToolTip" xml:space="preserve">
     <value>Método de cálculo de la imagen STEM y los mapas EDX.
-«Auto» elige «Matriz común» si es posible (haz paralelo a un eje de zona de índices bajos, parámetros de desplazamiento isótropos y memoria suficiente). En caso contrario, elige «Por dirección». La línea inferior indica qué método se usará.
+«Auto» elige «Matriz común» si es posible (haz paralelo a un eje de zona de índices bajos y memoria suficiente). En caso contrario, elige «Por dirección». La línea inferior indica qué método se usará.
 «Matriz común» resuelve con una sola matriz las ondas incidentes cuyos vectores de onda transversales difieren en un vector de la red recíproca. No interpola entre direcciones de incidencia. «Capas HOLZ» y «Límite de dispersión elástica» determinan qué ondas difractadas se incluyen.
-«Por dirección» calcula la difracción dinámica en cada dirección de incidencia con el número de ondas difractadas indicado arriba. Solo interpola las amplitudes entre direcciones cuando la cuadrícula de direcciones de incidencia no puede alinearse con la red recíproca, por ejemplo con incidencia oblicua. Úselo con incidencia oblicua o parámetros de desplazamiento anisótropos, o para comparar con versiones anteriores.</value>
+«Por dirección» calcula la difracción dinámica en cada dirección de incidencia con el número de ondas difractadas indicado arriba. Solo interpola las amplitudes entre direcciones cuando la cuadrícula de direcciones de incidencia no puede alinearse con la red recíproca, por ejemplo con incidencia oblicua. Úselo con incidencia oblicua o para comparar con versiones anteriores.</value>
   </data>
   <data name="labelStemStaticLattice.Text" xml:space="preserve">
     <value>Sin parámetros de desplazamiento atómico efectivos: cálculo sin vibración térmica (TDS = 0). Las imágenes de campo oscuro pueden ser mucho más débiles que en un experimento.</value>
@@ -1034,9 +1034,9 @@ Para incluirla, abra la pestaña «Info. átomos» de la ventana principal e int
   </data>
   <data name="labelStemForecast.ToolTip" xml:space="preserve">
     <value>Método de cálculo de la imagen STEM y los mapas EDX.
-«Auto» elige «Matriz común» si es posible (haz paralelo a un eje de zona de índices bajos, parámetros de desplazamiento isótropos y memoria suficiente). En caso contrario, elige «Por dirección». La línea inferior indica qué método se usará.
+«Auto» elige «Matriz común» si es posible (haz paralelo a un eje de zona de índices bajos y memoria suficiente). En caso contrario, elige «Por dirección». La línea inferior indica qué método se usará.
 «Matriz común» resuelve con una sola matriz las ondas incidentes cuyos vectores de onda transversales difieren en un vector de la red recíproca. No interpola entre direcciones de incidencia. «Capas HOLZ» y «Límite de dispersión elástica» determinan qué ondas difractadas se incluyen.
-«Por dirección» calcula la difracción dinámica en cada dirección de incidencia con el número de ondas difractadas indicado arriba. Solo interpola las amplitudes entre direcciones cuando la cuadrícula de direcciones de incidencia no puede alinearse con la red recíproca, por ejemplo con incidencia oblicua. Úselo con incidencia oblicua o parámetros de desplazamiento anisótropos, o para comparar con versiones anteriores.</value>
+«Por dirección» calcula la difracción dinámica en cada dirección de incidencia con el número de ondas difractadas indicado arriba. Solo interpola las amplitudes entre direcciones cuando la cuadrícula de direcciones de incidencia no puede alinearse con la red recíproca, por ejemplo con incidencia oblicua. Úselo con incidencia oblicua o para comparar con versiones anteriores.</value>
   </data>
   <data name="numericBoxStemElasticLimit.HeaderText" xml:space="preserve">
     <value>Límite de dispersión elástica</value>

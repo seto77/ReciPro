@@ -1025,15 +1025,15 @@ Le réglage 1 inclut la première zone de Laue et prend plusieurs fois plus de t
   </data>
   <data name="labelStemMethod.ToolTip" xml:space="preserve">
     <value>Méthode de calcul de l’image STEM et des cartes EDX.
-« Auto » choisit « Matrice commune » si possible (faisceau parallèle à un axe de zone de bas indices, paramètres de déplacement isotropes, mémoire suffisante), sinon « Par direction ». La ligne ci-dessous indique la méthode retenue.
+« Auto » choisit « Matrice commune » si possible (faisceau parallèle à un axe de zone de bas indices, mémoire suffisante), sinon « Par direction ». La ligne ci-dessous indique la méthode retenue.
 « Matrice commune » traite avec une seule matrice les ondes incidentes dont les vecteurs d’onde transverses diffèrent d’un vecteur du réseau réciproque, sans interpolation entre directions. « Couches HOLZ » et « Limite de diffusion élastique » déterminent les ondes diffractées retenues.
-« Par direction » calcule la diffraction dynamique pour chaque direction incidente avec le nombre d’ondes diffractées fixé ci-dessus. Les amplitudes ne sont interpolées entre directions que si la grille des directions incidentes ne peut pas être alignée sur le réseau réciproque, par exemple en incidence oblique. Utilisez cette méthode en incidence oblique, avec des paramètres de déplacement anisotropes ou pour comparer avec les versions antérieures.</value>
+« Par direction » calcule la diffraction dynamique pour chaque direction incidente avec le nombre d’ondes diffractées fixé ci-dessus. Les amplitudes ne sont interpolées entre directions que si la grille des directions incidentes ne peut pas être alignée sur le réseau réciproque, par exemple en incidence oblique. Utilisez cette méthode en incidence oblique ou pour comparer avec les versions antérieures.</value>
   </data>
   <data name="comboBoxStemMethod.ToolTip" xml:space="preserve">
     <value>Méthode de calcul de l’image STEM et des cartes EDX.
-« Auto » choisit « Matrice commune » si possible (faisceau parallèle à un axe de zone de bas indices, paramètres de déplacement isotropes, mémoire suffisante), sinon « Par direction ». La ligne ci-dessous indique la méthode retenue.
+« Auto » choisit « Matrice commune » si possible (faisceau parallèle à un axe de zone de bas indices, mémoire suffisante), sinon « Par direction ». La ligne ci-dessous indique la méthode retenue.
 « Matrice commune » traite avec une seule matrice les ondes incidentes dont les vecteurs d’onde transverses diffèrent d’un vecteur du réseau réciproque, sans interpolation entre directions. « Couches HOLZ » et « Limite de diffusion élastique » déterminent les ondes diffractées retenues.
-« Par direction » calcule la diffraction dynamique pour chaque direction incidente avec le nombre d’ondes diffractées fixé ci-dessus. Les amplitudes ne sont interpolées entre directions que si la grille des directions incidentes ne peut pas être alignée sur le réseau réciproque, par exemple en incidence oblique. Utilisez cette méthode en incidence oblique, avec des paramètres de déplacement anisotropes ou pour comparer avec les versions antérieures.</value>
+« Par direction » calcule la diffraction dynamique pour chaque direction incidente avec le nombre d’ondes diffractées fixé ci-dessus. Les amplitudes ne sont interpolées entre directions que si la grille des directions incidentes ne peut pas être alignée sur le réseau réciproque, par exemple en incidence oblique. Utilisez cette méthode en incidence oblique ou pour comparer avec les versions antérieures.</value>
   </data>
   <data name="labelStemStaticLattice.Text" xml:space="preserve">
     <value>Aucun paramètre de déplacement atomique effectif : calcul sans vibration thermique (TDS = 0). Les images en champ sombre peuvent être bien plus faibles qu'en expérience.</value>
@@ -1045,9 +1045,9 @@ Pour en tenir compte, saisissez les paramètres dans la fenêtre principale, sou
   </data>
   <data name="labelStemForecast.ToolTip" xml:space="preserve">
     <value>Méthode de calcul de l’image STEM et des cartes EDX.
-« Auto » choisit « Matrice commune » si possible (faisceau parallèle à un axe de zone de bas indices, paramètres de déplacement isotropes, mémoire suffisante), sinon « Par direction ». La ligne ci-dessous indique la méthode retenue.
+« Auto » choisit « Matrice commune » si possible (faisceau parallèle à un axe de zone de bas indices, mémoire suffisante), sinon « Par direction ». La ligne ci-dessous indique la méthode retenue.
 « Matrice commune » traite avec une seule matrice les ondes incidentes dont les vecteurs d’onde transverses diffèrent d’un vecteur du réseau réciproque, sans interpolation entre directions. « Couches HOLZ » et « Limite de diffusion élastique » déterminent les ondes diffractées retenues.
-« Par direction » calcule la diffraction dynamique pour chaque direction incidente avec le nombre d’ondes diffractées fixé ci-dessus. Les amplitudes ne sont interpolées entre directions que si la grille des directions incidentes ne peut pas être alignée sur le réseau réciproque, par exemple en incidence oblique. Utilisez cette méthode en incidence oblique, avec des paramètres de déplacement anisotropes ou pour comparer avec les versions antérieures.</value>
+« Par direction » calcule la diffraction dynamique pour chaque direction incidente avec le nombre d’ondes diffractées fixé ci-dessus. Les amplitudes ne sont interpolées entre directions que si la grille des directions incidentes ne peut pas être alignée sur le réseau réciproque, par exemple en incidence oblique. Utilisez cette méthode en incidence oblique ou pour comparer avec les versions antérieures.</value>
   </data>
   <data name="numericBoxStemElasticLimit.HeaderText" xml:space="preserve">
     <value>Limite de diffusion élastique</value>

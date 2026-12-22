@@ -1036,23 +1036,23 @@ Na faixa de 80–250 mrad (apenas TDS nesses testes), as intensidades ficaram de
   </data>
   <data name="labelStemMethod.ToolTip" xml:space="preserve">
     <value>Método de cálculo da imagem STEM e dos mapas EDX.
-Auto — usa “Matriz comum” quando as condições permitem (feixe paralelo a um eixo de zona de índices baixos, parâmetros de deslocamento isotrópicos e memória suficiente).
+Auto — usa “Matriz comum” quando as condições permitem (feixe paralelo a um eixo de zona de índices baixos e memória suficiente).
 Nos demais casos, usa “Por direção”. A linha abaixo indica o método para as condições atuais.
 Matriz comum — usa uma só matriz para ondas incidentes cujos vetores de onda transversais diferem entre si por um vetor da rede recíproca.
 Não há interpolação entre direções de incidência. “Camadas HOLZ” e “Limite de espalhamento elástico” definem quais ondas difratadas entram no cálculo.
 Por direção — calcula a difração dinâmica para cada direção de incidência com o número de ondas difratadas definido acima.
 As amplitudes só são interpoladas entre as direções quando a grade de direções de incidência não pode ser alinhada à rede recíproca, como na incidência inclinada.
-Use esse método para incidência inclinada, parâmetros de deslocamento anisotrópicos ou comparações com versões anteriores.</value>
+Use esse método para incidência inclinada ou comparações com versões anteriores.</value>
   </data>
   <data name="comboBoxStemMethod.ToolTip" xml:space="preserve">
     <value>Método de cálculo da imagem STEM e dos mapas EDX.
-Auto — usa “Matriz comum” quando as condições permitem (feixe paralelo a um eixo de zona de índices baixos, parâmetros de deslocamento isotrópicos e memória suficiente).
+Auto — usa “Matriz comum” quando as condições permitem (feixe paralelo a um eixo de zona de índices baixos e memória suficiente).
 Nos demais casos, usa “Por direção”. A linha abaixo indica o método para as condições atuais.
 Matriz comum — usa uma só matriz para ondas incidentes cujos vetores de onda transversais diferem entre si por um vetor da rede recíproca.
 Não há interpolação entre direções de incidência. “Camadas HOLZ” e “Limite de espalhamento elástico” definem quais ondas difratadas entram no cálculo.
 Por direção — calcula a difração dinâmica para cada direção de incidência com o número de ondas difratadas definido acima.
 As amplitudes só são interpoladas entre as direções quando a grade de direções de incidência não pode ser alinhada à rede recíproca, como na incidência inclinada.
-Use esse método para incidência inclinada, parâmetros de deslocamento anisotrópicos ou comparações com versões anteriores.</value>
+Use esse método para incidência inclinada ou comparações com versões anteriores.</value>
   </data>
   <data name="labelStemStaticLattice.Text" xml:space="preserve">
     <value>Sem parâmetros de deslocamento atômico efetivos: cálculo sem vibração térmica (TDS = 0). As imagens de campo escuro podem ser muito mais fracas do que num experimento.</value>
@@ -1066,13 +1066,13 @@ Se não souber os valores, experimente B ≈ 0,5 Å².</value>
   </data>
   <data name="labelStemForecast.ToolTip" xml:space="preserve">
     <value>Método de cálculo da imagem STEM e dos mapas EDX.
-Auto — usa “Matriz comum” quando as condições permitem (feixe paralelo a um eixo de zona de índices baixos, parâmetros de deslocamento isotrópicos e memória suficiente).
+Auto — usa “Matriz comum” quando as condições permitem (feixe paralelo a um eixo de zona de índices baixos e memória suficiente).
 Nos demais casos, usa “Por direção”. A linha abaixo indica o método para as condições atuais.
 Matriz comum — usa uma só matriz para ondas incidentes cujos vetores de onda transversais diferem entre si por um vetor da rede recíproca.
 Não há interpolação entre direções de incidência. “Camadas HOLZ” e “Limite de espalhamento elástico” definem quais ondas difratadas entram no cálculo.
 Por direção — calcula a difração dinâmica para cada direção de incidência com o número de ondas difratadas definido acima.
 As amplitudes só são interpoladas entre as direções quando a grade de direções de incidência não pode ser alinhada à rede recíproca, como na incidência inclinada.
-Use esse método para incidência inclinada, parâmetros de deslocamento anisotrópicos ou comparações com versões anteriores.</value>
+Use esse método para incidência inclinada ou comparações com versões anteriores.</value>
   </data>
   <data name="numericBoxStemElasticLimit.HeaderText" xml:space="preserve">
     <value>Limite de espalhamento elástico</value>

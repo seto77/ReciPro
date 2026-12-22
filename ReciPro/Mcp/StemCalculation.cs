@@ -946,7 +946,7 @@ internal static class StemCalculation
         StemCosetObstacle.NonLocalAbsorption => "非局所吸収が設定されている",
         StemCosetObstacle.TiltedSurface => "試料表面が入射ビームに垂直でない",
         // StemCosetObstacle.AnisotropicDisplacement => "異方性原子変位パラメータに対応していない", // 261222Cl 変更前
-        StemCosetObstacle.AnisotropicDisplacement => "異方性原子変位パラメータの成分が欠けているか、主値が正でない",
+        StemCosetObstacle.AnisotropicDisplacement => "異方性原子変位パラメータの成分が欠けているか、負の主値がある",
         StemCosetObstacle.NotZoneAxis => "入射方向が低指数の晶帯軸に平行でない",
         StemCosetObstacle.HolzOffGrid => "この晶帯軸では、高次ラウエ帯の反射に共通する入射方向の格子を設定できない",
         StemCosetObstacle.LowVoltage => "加速電圧が低すぎる",

@@ -322,7 +322,7 @@ ReciPro.StructureViewer.Export3DModel('D:/print/NaCl_edges.stl', maxSizeInMM=60,
 | `STEM.HolzLayers` | 共享矩阵：在零阶劳厄带两侧各纳入的高阶劳厄带的层数，0–8；−1（默认）为自动选择 |
 | `STEM.ElasticLimit` | 共享矩阵：最大弹性散射角（mrad），从会聚半角到 523；0（默认）为自动选择（计算 EDX 元素分布图时选用更大的角度） |
 | `STEM.HolzBothSides` | 仅逐入射方向使用。在衍射束基组中加入零层两侧的高阶劳厄带 (HOLZ)（true/false，默认 true）。候选束在 g → −g 下闭合并对每一对（g，−g）按两束估计重要度之和排序，由此决定各劳厄层的束数，总数约为指定的数目。束数相同时，计算时间可能比单侧基组更长。false 为单侧基组（主要是埃瓦尔德球一侧），在测试中，即使束数很多，TDS 强度也偏低百分之几。不保存 |
-| `STEM.TdsKernel` | TDS 计算的探测器核：`"default"`（共享矩阵时为 `"momentum"`，逐入射方向时为 `"local"`）、`"momentum"`（仅共享矩阵；分别处理两个相干波的动量）、`"local"`（局域近似；在窄明场探测器中可能给出负的漫散射强度）或 `"midpoint"`（仅逐入射方向，实验性；将探测器环按每对束的平均动量平移）。不保存 |
+| `STEM.TdsKernel` | TDS 计算的探测器核：`"default"`（共享矩阵时为 `"momentum"`，逐入射方向时为 `"local"`）、`"momentum"`（仅共享矩阵；分别处理两个相干波的动量）、`"local"`（局域近似；在窄明场探测器中可能给出负的漫散射强度）或 `"midpoint"`（仅逐入射方向，实验性；将探测器环按每对束的平均动量平移）。原子位移为各向异性时，`"momentum"` 始终使用位移张量，`"local"` 遵循选项 **吸收中直接使用原子位移张量**，`"midpoint"` 对每个反射使用其方向上的 B 值。不保存 |
 | `STEM.Threads` | STEM 计算使用的线程数上限（0 = 以可用逻辑处理器数为上限，默认 0）。同时运行其他计算量大的程序时，可设为正值来限制并行度。计算耗时会增加，但图像在舍入误差范围内不变。此设置不保存 |
 | `HRTEM.Mode_LinearImage()` | 使用线性成像（准相干）模型 |
 | `HRTEM.Mode_TCC()` | 使用 TCC（透射交叉系数）模型 |
