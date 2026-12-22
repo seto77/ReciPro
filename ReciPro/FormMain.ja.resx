@@ -462,7 +462,7 @@ v2</value>
   </data>
   <data name="toolStripMenuItemTensorAbsorption.ToolTipText" xml:space="preserve">
     <value>異方性の原子変位パラメータを持つ原子の、熱散漫散乱による吸収を、
-SAED・HRTEM・歳差 (PED)・CBED・STEM (プローブの伝播) の計算で、
+SAED・HRTEM・歳差 (PED)・CBED・STEM の計算で、
 変位テンソルをそのまま使って求めます (既定)。オフにすると、各反
 射の散乱ベクトルの方向に対応する B を使う従来の方法で計算します。
 この方法では、吸収行列に物理的に不適切な負の固有値が現れることが

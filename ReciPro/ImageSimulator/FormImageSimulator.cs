@@ -694,8 +694,11 @@ public partial class FormImageSimulator : FormBase
                         ru: "вне низкоиндексной оси зоны", zhHans: "非低指数晶带轴入射", zhHant: "非低指數晶帶軸入射", ko: "저지수 정대축 입사가 아님"),
                     StemCosetObstacle.HolzOffGrid => Loc(en: "only 0 HOLZ layers possible", ja: "HOLZ次数 0 のみ可", de: "nur 0 HOLZ-Schichten möglich", fr: "0 couche HOLZ seulement",
                         es: "solo 0 capas HOLZ", pt: "apenas 0 camadas HOLZ", it: "solo 0 strati HOLZ", ru: "только 0 слоёв HOLZ", zhHans: "仅可用 HOLZ 0 层", zhHant: "僅可用 HOLZ 0 層", ko: "HOLZ 0층만 가능"),
-                    StemCosetObstacle.AnisotropicDisplacement => Loc(en: "anisotropic displacement", ja: "異方性の原子変位", de: "anisotrope Auslenkung", fr: "déplacements anisotropes",
-                        es: "desplazamiento anisotrópico", pt: "deslocamento anisotrópico", it: "spostamenti anisotropi", ru: "анизотропные смещения", zhHans: "各向异性原子位移", zhHant: "異向性原子位移", ko: "비등방성 원자 변위"),
+                    // StemCosetObstacle.AnisotropicDisplacement => Loc(en: "anisotropic displacement", ja: "異方性の原子変位", de: "anisotrope Auslenkung", fr: "déplacements anisotropes", // 261222Cl 変更前
+                    //     es: "desplazamiento anisotrópico", pt: "deslocamento anisotrópico", it: "spostamenti anisotropi", ru: "анизотропные смещения", zhHans: "各向异性原子位移", zhHant: "異向性原子位移", ko: "비등방성 원자 변위"),
+                    // 261222Cl 変更: 異方性でも使えるようになった。残るのは、成分が欠けているか主値が負のテンソル
+                    StemCosetObstacle.AnisotropicDisplacement => Loc(en: "invalid anisotropic displacement", ja: "異方性の原子変位の値が不正", de: "ungültige anisotrope Auslenkung", fr: "déplacements anisotropes non valides",
+                        es: "desplazamiento anisotrópico no válido", pt: "deslocamento anisotrópico inválido", it: "spostamenti anisotropi non validi", ru: "недопустимые анизотропные смещения", zhHans: "各向异性原子位移无效", zhHant: "異向性原子位移無效", ko: "비등방성 원자 변위 값 오류"),
                     StemCosetObstacle.TooManyBeams => Loc(en: "matrices too large", ja: "行列が大きすぎる", de: "Matrizen zu groß", fr: "matrices trop grandes", es: "matrices demasiado grandes",
                         pt: "matrizes grandes demais", it: "matrici troppo grandi", ru: "матрицы слишком велики", zhHans: "矩阵过大", zhHant: "矩陣過大", ko: "행렬이 너무 큼"),
                     StemCosetObstacle.Memory => Loc(en: "not enough memory", ja: "メモリ不足", de: "nicht genug Speicher", fr: "mémoire insuffisante", es: "memoria insuficiente", pt: "memória insuficiente",

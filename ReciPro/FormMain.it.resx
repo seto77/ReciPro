@@ -428,7 +428,7 @@ Se è specificato anche un indice di piano, quella direzione di piano è mostrat
   </data>
   <data name="toolStripMenuItemTensorAbsorption.ToolTipText" xml:space="preserve">
     <value>Per gli atomi con parametri di spostamento anisotropi, calcola l'assorbimento da diffusione diffusa termica
-con il tensore di spostamento completo nelle simulazioni SAED, HRTEM, di precessione (PED), CBED e STEM (propagazione della sonda) (predefinito).
+con il tensore di spostamento completo nelle simulazioni SAED, HRTEM, di precessione (PED), CBED e STEM (predefinito).
 Disattivato = metodo di assorbimento precedente, che usa il valore B lungo ogni riflessione; la matrice di assorbimento
 può allora avere autovalori negativi non fisici. Le simulazioni EBSD e i cristalli con parametri solo
 isotropi non cambiano. Ricalcolare le immagini HRTEM, CBED, STEM e di potenziale dopo il cambio.</value>

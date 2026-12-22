@@ -129,7 +129,8 @@ Each cell gives α_opt (mrad) / Δf_opt (nm; negative: underfocus).
 | Between the directions | No interpolation | No interpolation on the aligned grid; amplitudes are interpolated on the square grid |
 | Beams in a matrix | All beams inside the **Elastic scattering limit**, in the Laue zones given by **HOLZ layers** | About the number requested in **Diffracted waves** |
 | TDS (default) | Uses the individual momenta of the two interfering waves; numerical integration over depth (Gauss–Legendre) | Local approximation of the detector kernel; integration over slices |
-| Applies to | Beam along a low-index zone axis and normal to the specimen surface; isotropic displacement parameters or a static lattice. Requires ReciPro’s native computation library | Any orientation; also anisotropic displacement parameters |
+| Applies to | Beam along a low-index zone axis and normal to the specimen surface. Requires ReciPro’s native computation library | Any orientation |
+| Atomic displacements | Isotropic, anisotropic (tensors that are complete and have positive principal values) or none (static lattice) | Isotropic, anisotropic or none (static lattice) |
 
 **Auto** selects Shared matrix when the requirements below are met. Otherwise, it selects Per direction. Besides the conditions in the table, Auto requires enough memory and an estimated matrix dimension of 20,000 or less (with TDS or EDX, also an estimated 5,000 or fewer transverse wavevectors at the exit surface). If **HOLZ layers** is also Auto, higher-order Laue zones are included only when their ring is expected to be visible. If this makes the matrices too large, ReciPro first tries the usual elastic scattering limit if the limit was extended automatically to cover the ring. If necessary, it then tries 0 layers. A manually specified elastic scattering limit is preserved. If you select Shared matrix yourself and it cannot be used, ReciPro shows the reason and does not calculate. The macro `STEM.RunInfo()` tells which method was used for the displayed image.
 
@@ -304,7 +305,7 @@ EDX maps are calculated in the same run and with the same [method](#calculation-
 
 **Shared matrix**
 
-- Inner-shell ionization is concentrated near the nuclei, so the EDX intensity is sensitive to waves scattered to high angles, the more so the weaker the thermal vibrations are. When **Elastic scattering limit** is on Auto, its usual value is therefore raised according to the smallest $B$ among the occupied atomic sites. The last column gives examples of the difference in mean intensity from a calculation with a still higher limit ([001], 200 kV, α = 25 mrad, 5–30 nm, **HOLZ layers** fixed at 0). The difference depends on the element, the shell, the thickness and the illumination. Individual pixels may differ more than the mean.
+- Inner-shell ionization is concentrated near the nuclei, so the EDX intensity is sensitive to waves scattered to high angles, the more so the weaker the thermal vibrations are. When **Elastic scattering limit** is on Auto, its usual value is therefore raised according to the smallest $B$ among the occupied atomic sites (for anisotropic displacements, the smallest principal value in the plane perpendicular to the beam). The last column gives examples of the difference in mean intensity from a calculation with a still higher limit ([001], 200 kV, α = 25 mrad, 5–30 nm, **HOLZ layers** fixed at 0). The difference depends on the element, the shell, the thickness and the illumination. Individual pixels may differ more than the mean.
 
     | Smallest $B$ | Raised for EDX by | Typical limit at 200 kV and α = 25 mrad | Mean intensity difference (signal, reference radius) |
     |---|---|---|---|

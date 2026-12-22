@@ -3505,7 +3505,7 @@ calculations instead of neutral atoms. Off = neutral-atom IAM with Kirkland fact
   </data>
   <data name="toolStripMenuItemTensorAbsorption.ToolTipText" xml:space="preserve">
     <value>For atoms with anisotropic displacement parameters, calculate the absorption by thermal diffuse scattering
-from the full displacement tensor in SAED, HRTEM, precession (PED), CBED and STEM (probe propagation) simulations (default).
+from the full displacement tensor in SAED, HRTEM, precession (PED), CBED and STEM simulations (default).
 Off = the earlier absorption method, which uses the B value along each reflection; the absorption matrix can then
 have unphysical negative eigenvalues. The EBSD simulation and crystals with only isotropic displacement
 parameters do not change. Calculate HRTEM, CBED, STEM and potential images again after switching.</value>

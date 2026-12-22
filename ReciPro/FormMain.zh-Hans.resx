@@ -434,7 +434,7 @@ STEM 为扫描透射电子显微镜。</value>
     <value>打开射束相互作用</value>
   </data>
   <data name="toolStripMenuItemTensorAbsorption.ToolTipText" xml:space="preserve">
-    <value>对具有各向异性原子位移参数的原子，在 SAED、HRTEM、进动（PED）、CBED 和 STEM（探针传播）模拟中，
+    <value>对具有各向异性原子位移参数的原子，在 SAED、HRTEM、进动（PED）、CBED 和 STEM 模拟中，
 直接用完整的位移张量计算热漫散射引起的吸收（默认）。
 关闭 = 以前的吸收方法：每个反射使用其方向上的 B 值，吸收矩阵可能出现非物理的负本征值。
 EBSD 模拟以及位移参数全部为各向同性的晶体不受影响。切换后请重新计算 HRTEM 像、CBED 图样、STEM 像和势像。</value>
