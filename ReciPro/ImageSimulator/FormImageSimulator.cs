@@ -721,7 +721,7 @@ public partial class FormImageSimulator : FormBase
                     _ => forecast.Reason, // 新しい理由が増えたときは英語のまま
                 });
         // 261222Cl 追加: 入射方向別の暗視野像は、検出器の核の局所近似と回折波の数の不足で、強度が行列共有と数割違う (HAADF は低め、LAADF は両向き。数値はマニュアルの「精度と限界」)
-        if (forecast.Method != StemMethod.Coset && !unavailable && STEM_DetectorInnerAngle >= STEM_ConvergenceAngle && FormMain.Crystal.Atoms.Any(a => a.Occ != 0 && !a.Dsf.IsZero))
+        if (forecast.Method != StemMethod.Coset && !unavailable && STEM_DetectorInnerAngle >= STEM_ConvergenceAngle && !FormMain.Crystal.IsStaticLattice)
             labelStemForecast.Text += Environment.NewLine + Loc(en: "Dark field: intensity may be off by tens of %", ja: "暗視野像: 強度が数割ずれることがあります", de: "Dunkelfeld: Intensität bis zu einige 10 % falsch",
                 fr: "Champ sombre : écart possible de dizaines de %", es: "Campo oscuro: posible error de decenas de %", pt: "Campo escuro: possível erro de dezenas de %",
                 it: "Campo scuro: possibile errore di decine di %", ru: "Тёмное поле: ошибка до десятков %", zhHans: "暗场像：强度可能偏差百分之几十", zhHant: "暗場像：強度可能偏差百分之幾十", ko: "암시야상: 강도가 수십 % 어긋날 수 있음");
@@ -1647,7 +1647,9 @@ public partial class FormImageSimulator : FormBase
                 etaFrac = edxCh > 0 ? (info.ChannelIndex + current) / edxCh : current;//sw5 は全チャネル通算なので分母も全チャネル
                 bar = Math.Min(0.20 + stage4Span + (info.ChannelIndex + current) * edxSpan, 1.0);
                 //260802Cl: 型付きになったのでチャネル名も出せる (旧: 番号だけ)
-                stage = $"Stage 5: Calculating I_EDX(Q) {info.Channel?.ShortLabel} {(edxCh > 1 ? $"({info.ChannelIndex + 1}/{edxCh}) " : "")}. ";
+                // stage = $"Stage 5: Calculating I_EDX(Q) {info.Channel?.ShortLabel} {(edxCh > 1 ? $"({info.ChannelIndex + 1}/{edxCh}) " : "")}. "; // 261222Cl 変更前
+                int asked = info.UniformPart ? edxCh - 1 : edxCh; // 261222Cl 変更: 一様な寄与を求める仮のチャネルは、番号と総数に入れない
+                stage = $"Stage 5: Calculating I_EDX(Q) {(info.UniformPart && info.ChannelIndex == asked ? "uniform part " : $"{info.Channel?.ShortLabel} {(asked > 1 ? $"({info.ChannelIndex + 1}/{asked}) " : "")}")}. ";
                 break;
             case StemStage.InelasticQ:
                 if (sw1.IsRunning) sw1.Stop();
