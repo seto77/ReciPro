@@ -9,7 +9,7 @@
 
 ## Kurze Einführung
 * ReciPro ist eine MIT-lizenzierte, kostenlose Software, die vielfältige kristallographische Berechnungen und elektronenmikroskopische Simulationen bereitstellt.
-* ReciPro wurde seit seiner Veröffentlichung auf GitHub (März 2020) insgesamt mehr als 27.000-mal heruntergeladen und wird von vielen Kristallographen und Elektronenmikroskopikern verwendet.
+* ReciPro wurde seit seiner Veröffentlichung auf GitHub (März 2020) insgesamt mehr als 37.000-mal heruntergeladen und wird von vielen Kristallographen und Elektronenmikroskopikern verwendet.
 
 ## Nach Ziel finden
 

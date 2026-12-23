@@ -456,8 +456,12 @@ public partial class FormImageSimulator : FormBase
         ImageResolution = 0.005; // 5 pm/px → 2.56 nm (スピネル [110] で 3 × 4 胞ほど)
         Thickness = 30;
         CaptureEdxChannel = "Al";
+        // 261223Cl 追加: 入射方向別で撮る。自動だと EDX が行列共有になり、この条件では 15 分以上かかって撮影の待ち (300 秒) に収まらず、計算途中の画面を撮っていた (v.4.957 の en・ja の図)
+        var method = STEM_Method;
+        STEM_Method = StemMethod.Conventional;
         return () =>
         {
+            STEM_Method = method; // 261223Cl 追加
             // (ImageResolution, Thickness, ImageSize, Cs, Defocus) = (resolution, thickness, size, cs, defocus); // 261222Cl 変更前
             (ImageResolution, Thickness, ImageSize, Cs, Defocus, STEM_ConvergenceAngle) = (resolution, thickness, size, cs, defocus, convergence); // 261222Cl 変更
             CaptureEdxChannel = null;
@@ -1452,6 +1456,7 @@ public partial class FormImageSimulator : FormBase
         Simulate(); // Simulate ボタン相当を起動 (STEM は非同期、HRTEM/POTENTIAL は同期)。完了判定は GuiCapture の画面安定待ちに委ねる。
         // 261219Cl 追加: STEM は終わりまで待つ (上限 300 秒)。行列共有の方法は始まってしばらく画面が動かないので、画面の安定だけで見ると計算の途中で撮っていた
         for (var deadline = Environment.TickCount64 + 300_000; stemBethe is not null && Environment.TickCount64 < deadline;) { Application.DoEvents(); Thread.Sleep(50); }
+        if (stemBethe is not null) throw new TimeoutException("STEM did not finish within 300 s; the shot is skipped"); // 261223Cl 追加: 計算途中の画面を保存しない (CaptureVariant が WARN を残して次へ進む)
     }
 
     #endregion

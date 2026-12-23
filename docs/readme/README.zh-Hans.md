@@ -1,264 +1,87 @@
 # ReciPro
 
-[![Documentation](https://img.shields.io/badge/%F0%9F%93%96_Documentation-blue)](https://seto77.github.io/ReciPro/zh-Hans/)
 [![Latest Release](https://img.shields.io/github/v/release/seto77/ReciPro?logo=github)](https://github.com/seto77/ReciPro/releases/latest)
-[![Total downloads](https://img.shields.io/github/downloads/seto77/ReciPro/total?logo=github&label=GitHub%20downloads)](https://github.com/seto77/ReciPro/releases)
-[![GitHub Stars](https://img.shields.io/github/stars/seto77/ReciPro?style=social)](https://github.com/seto77/ReciPro/stargazers)
-[![GitHub Forks](https://img.shields.io/github/forks/seto77/ReciPro?style=social)](https://github.com/seto77/ReciPro/forks)
+[![Documentation](https://img.shields.io/badge/%F0%9F%93%96_Manual-11_languages-blue)](https://seto77.github.io/ReciPro/zh-Hans/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-green)](https://github.com/seto77/ReciPro/blob/master/LICENSE.md)
+[![GitHub Stars](https://img.shields.io/github/stars/seto77/ReciPro?style=social)](https://github.com/seto77/ReciPro/stargazers)
 
-<!-- 260804Cl: ../../README.md（英文版）的译文。英文版更新时请同步更新本文件。 -->
+<!-- 260804Cl: ../../README.md (英語) の翻訳版。英語版を更新したら本ファイルも追随させること。 -->
 [English](../../README.md) | [日本語](README.ja.md) | [Deutsch](README.de.md) | [Français](README.fr.md) | [Español](README.es.md) | [Italiano](README.it.md) | [Русский](README.ru.md) | **简体中文** | [繁體中文](README.zh-Hant.md) | [한국어](README.ko.md) | [Português](README.pt.md)
 
-*ReciPro* 是一款免费开源、基于图形界面的多用途晶体学软件，可无缝调用晶体数据库检索、晶体结构与测角台设置的可视化、衍射图样与高分辨显微图像的模拟以及衍射数据分析等功能。这些功能通过友好的图形界面相互关联，计算结果几乎可以实时同步显示。*ReciPro* 可为使用 X 射线、电子和中子衍射晶体学以及透射电子显微镜的广大晶体学工作者（包括初学者）提供帮助。
+**面向晶体学与电子显微学的免费开源 Windows 软件。**
 
-*ReciPro* 自 2002 年起持续开发，并于 2020 年 3 月起在 GitHub 上公开。它在 GitHub 上的下载量已超过 27,000 次，被高校和企业十余个实验室的数百位用户使用。
+选择一种晶体并用鼠标旋转，三维结构、极射赤平投影和衍射图样会实时联动。对于同一晶体，ReciPro 可按动力学理论（布洛赫波法）模拟 SAED、CBED、HRTEM、STEM、STEM-EDX 和 EBSD，也可以标定您拍摄的 SAED 和 EBSD 图样。
 
-***[请查阅手册了解使用方法！](https://seto77.github.io/ReciPro/zh-Hans/)***
+### [⬇ 下载](https://github.com/seto77/ReciPro/releases/latest) &nbsp;·&nbsp; [📖 手册](https://seto77.github.io/ReciPro/zh-Hans/) &nbsp;·&nbsp; [🆕 版本说明](https://seto77.github.io/ReciPro/zh-Hans/release-notes/) &nbsp;·&nbsp; [📝 引用](#引用)
 
-[实时执行的各种模拟（示例：MgAl2O4）](https://github.com/user-attachments/assets/6b0234dd-f2d6-49db-b146-bb74cf6021b6)
+https://github.com/user-attachments/assets/6b0234dd-f2d6-49db-b146-bb74cf6021b6
 
-## 作者
+| [<img src="../src/assets/readme/structure.png" width="270" alt="三维结构">](https://seto77.github.io/ReciPro/zh-Hans/5-structure-viewer/) | [<img src="../src/assets/readme/saed-kikuchi.png" width="270" alt="SAED + 菊池带">](https://seto77.github.io/ReciPro/zh-Hans/7-diffraction-simulator/) | [<img src="../src/assets/readme/cbed.png" width="270" alt="CBED">](https://seto77.github.io/ReciPro/zh-Hans/7-diffraction-simulator/3-cbed-simulation/) |
+|:---:|:---:|:---:|
+| **三维结构**<br>尖晶石 | **SAED + 菊池带**<br>尖晶石 [111] | **CBED**<br>硅 [111] |
+| [<img src="../src/assets/readme/stem-edx.png" width="270" alt="STEM-EDX 元素分布图">](https://seto77.github.io/ReciPro/zh-Hans/9-hrtem-stem-simulator/2-stem-simulation/) | [<img src="../src/assets/readme/ebsd.png" width="270" alt="EBSD">](https://seto77.github.io/ReciPro/zh-Hans/12-ebsd-simulation/) | [<img src="../src/assets/readme/symmetry.png" width="270" alt="空间群图">](https://seto77.github.io/ReciPro/zh-Hans/2-symmetry-information/) |
+| **STEM-EDX 元素分布图**<br>Al-K，尖晶石 [110] | **EBSD**<br>尖晶石，20 kV | **空间群图**<br>*P*4₂/*mnm* |
 
-*ReciPro* 由 [Seto Y.](https://yseto.net/en/home-e) 与 [Ohtsuka M.](https://researchmap.jp/7000002999?lang=en) 开发。相关功能与算法在[论文](https://github.com/seto77/ReciPro/blob/master/docs/ReciProSetoOhtsuka2022.pdf)中作了介绍。
+## 2026 年新功能
 
-## 引用
+* **通过 AI 助手使用 ReciPro**（预览版）。将 ReciPro 注册到 Claude、ChatGPT (Codex) 或 Google Antigravity，然后用日常语言提出要求：*“计算石英沿 [0001] 方向、200 kV、厚度 10 至 200 nm 的动力学 SAED 图样。”* 计算在您的电脑上进行。[设置方法](https://seto77.github.io/ReciPro/zh-Hans/20-macro/4-ai-mcp/)
+* **标定您自己的 EBSD 图样。** 读入实验图样，搜索取向，自动校准探测器几何，并与动力学模拟结果比较。[EBSD](https://seto77.github.io/ReciPro/zh-Hans/12-ebsd-simulation/)
+* **STEM-EDX 元素分布图**，支持 K、L、M 壳层，与 STEM 像同时计算。沿低指数晶带轴，新的 STEM 计算方法（*共享矩阵*）无需在入射方向之间插值。[STEM](https://seto77.github.io/ReciPro/zh-Hans/9-hrtem-stem-simulator/2-stem-simulation/)
+* **ALCHEMI**（预览版）。计算各原子位置的 X 射线产额随晶体倾转的变化，从而判断掺杂原子占据哪个位置。[ALCHEMI](https://seto77.github.io/ReciPro/zh-Hans/7-diffraction-simulator/4-alchemi-simulation/)
+* **空间群图与群–子群关系。** 按 *International Tables* Vol. A 的样式绘制对称元素，或直接绘制在三维结构上；还可以用 Bärnighausen 树追溯子群和超群。[对称性](https://seto77.github.io/ReciPro/zh-Hans/2-symmetry-information/)
+* **更易使用，更便于发表。** 支持 11 种语言、深色模式和 Windows on Arm 原生安装包；图形可输出为 SVG 和 PDF，三维模型可输出为 3MF、STL 和 GLB。
 
-若在学术工作中使用 *ReciPro*，请使用 GitHub 仓库页面上显示的 **Cite this repository** 链接。引用元数据由 `CITATION.cff` 提供，推荐引用下列文章：
+全部更新内容请参阅[版本说明](https://seto77.github.io/ReciPro/zh-Hans/release-notes/)。
 
-  * [Seto, Y. & Ohtsuka, M. (2022). *J. Appl. Cryst.* **55**, 397-410, doi: 10.1107/S1600576722000139.](https://doi.org/10.1107/S1600576722000139)
+## ReciPro 能做什么
 
-在适当情况下，也可以引用软件仓库本身：
+| 目的 | ReciPro 提供的功能 |
+|---|---|
+| **查找晶体** | 内置 21,000 多个结构 (AMCSD)，可离线检索；另有约 535,000 个结构 (COD) 可选择下载；支持导入 CIF 和 AMC。[晶体数据库](https://seto77.github.io/ReciPro/zh-Hans/1-crystal-database/) |
+| **查看结构** | 以三维方式显示原子、化学键、多面体、晶面、晶体外形和对称元素；可录制旋转视频。[结构查看器](https://seto77.github.io/ReciPro/zh-Hans/5-structure-viewer/) |
+| **研究对称性** | 全部 230 个空间群的 530 种设置：Wyckoff 位置、消光规律、设置之间的转换、子群与超群。[对称性](https://seto77.github.io/ReciPro/zh-Hans/2-symmetry-information/) |
+| **绘制方向和晶面** | 带大圆的吴氏网和施密特网，可输出为矢量图。[极射赤平投影](https://seto77.github.io/ReciPro/zh-Hans/6-stereonet/) |
+| **模拟衍射** | 电子：SAED、旋进电子衍射 (PED)、CBED、LACBED、菊池带。X 射线和中子：单晶图样和德拜环；X 射线旋进照相和背反射劳厄法。[衍射模拟器](https://seto77.github.io/ReciPro/zh-Hans/7-diffraction-simulator/) |
+| **模拟 TEM 和 STEM 像** | 线性或非线性 (TCC) 成像的 HRTEM；BF、ABF、LAADF、HAADF 等 STEM；STEM-EDX；厚度系列和欠焦系列。[HRTEM](https://seto77.github.io/ReciPro/zh-Hans/9-hrtem-stem-simulator/1-hrtem-simulation/)、[STEM](https://seto77.github.io/ReciPro/zh-Hans/9-hrtem-stem-simulator/2-stem-simulation/) |
+| **模拟 SEM 信号** | 以蒙特卡罗法得到的背散射电子分布加权的 EBSD 图样；电子轨迹。[EBSD](https://seto77.github.io/ReciPro/zh-Hans/12-ebsd-simulation/)、[电子轨迹](https://seto77.github.io/ReciPro/zh-Hans/8-electron-trajectory/) |
+| **标定实验图样** | 自动检测并拟合 SAED 图像（TIFF、DM3/DM4 等）中的衍射斑点；以 Radon 法或字典法标定 EBSD 图样。[Spot ID](https://seto77.github.io/ReciPro/zh-Hans/11-spot-id-v2/)、[EBSD](https://seto77.github.io/ReciPro/zh-Hans/12-ebsd-simulation/) |
+| **规划倾转** | 计算使晶带轴与电子束平行所需的测角仪或双倾样品杆角度。[旋转几何](https://seto77.github.io/ReciPro/zh-Hans/4-rotation-geometry/) |
+| **查阅散射数据** | X 射线、电子和中子的散射因子、吸收、荧光和阻止本领。[射束相互作用](https://seto77.github.io/ReciPro/zh-Hans/3-beam-interaction/) |
+| **自动化** | 采用 Python 语法的宏，可从编辑器、命令行或其他程序运行。[宏](https://seto77.github.io/ReciPro/zh-Hans/20-macro/) |
 
-  * 仓库：https://github.com/seto77/ReciPro
-  * 版本发布：https://github.com/seto77/ReciPro/releases/latest
-
-***
+初次使用 ReciPro？请从[手册](https://seto77.github.io/ReciPro/zh-Hans/)开始。模拟所用的公式见[布洛赫波法附录](https://seto77.github.io/ReciPro/zh-Hans/appendix/a3-bloch-wave/)。ReciPro 采用右手[坐标系](https://seto77.github.io/ReciPro/zh-Hans/appendix/a1-coordinate-system/1-orientation/)，与 Thermo Fisher Scientific 的 EBSD 软件兼容。
 
 ## 安装
 
-* 下载 [*ReciPro-setup.msi*](https://github.com/seto77/ReciPro/releases/latest/download/ReciPro-setup.msi)（最新版本的直接链接）并运行。也可在[发布页面](https://github.com/seto77/ReciPro/releases/latest)找到。（v.4.939 之前，安装程序名为 *ReciProSetup.msi*。）
-* *ReciPro* 需要在安装了 ***.Net Desktop Runtime 11.0***（不是 ***.Net Runtime 11.0***）的 Windows 系统上运行，运行时可从[此处](https://dotnet.microsoft.com/download/dotnet/11.0)安装。
-* 如果无法运行安装程序（例如在权限受限的电脑上），发布页面还提供 **便携版 ZIP** 包（*ReciPro-v.X.XXX.zip*）：自包含，无需安装、无需 .NET 运行时，解压即可运行。
-* *ReciPro* 以 **MIT 许可证**发布（任何人都可自由使用、修改和再分发）。
-* 有关代码签名状态与安装程序验证方法，请参阅[代码签名策略](../../CODE_SIGNING.md)。
-* 有关随附或引用的第三方组件与数据，请参阅[第三方声明](../../THIRD-PARTY-NOTICES.md)。
+| 安装包 | 适用对象 | 运行要求 |
+|---|---|---|
+| [**ReciPro-setup.msi**](https://github.com/seto77/ReciPro/releases/latest/download/ReciPro-setup.msi) | 大多数用户 | Windows 和 [.NET Desktop Runtime 11.0](https://dotnet.microsoft.com/download/dotnet/11.0) |
+| [**ReciPro-v.X.XXX.zip**](https://github.com/seto77/ReciPro/releases/latest)（便携版） | 无法安装软件的电脑：解压后即可运行 | 仅需 Windows |
+| [**arm64**：MSI 和 ZIP](https://github.com/seto77/ReciPro/releases/latest)（实验性） | Windows on Arm | MSI：.NET Desktop Runtime 11.0 (Arm64)；ZIP：仅需 Windows |
 
-### macOS（非官方）
+* **Windows 显示警告？** 对于下载人数还不多的软件，SmartScreen 或 Smart App Control 可能会发出警告。请只从[官方发布页面](https://github.com/seto77/ReciPro/releases/latest)下载 ReciPro。x64 版带有数字签名，验证方法见[代码签名策略](../../CODE_SIGNING.md)。
+* **macOS** 不在正式支持范围内，但有用户报告 x64 便携版 ZIP 可通过 Wine 在 Apple Silicon 上运行。请参阅 Ryo Fukushima (JAMSTEC) 的[指南](https://github.com/Ryo-fkushima/ReciPro_macOS_memo)和[故障排除](https://seto77.github.io/ReciPro/zh-Hans/troubleshooting/)。
 
-* *ReciPro* 官方仅支持 Windows，但有报告称，将**便携版 ZIP** 包与 **Sikarugir** Wine 封装以及 **Mesa3D** OpenGL 驱动组合使用，可在 macOS（Apple Silicon）上运行，无需 Windows 许可证或虚拟机。
-* 请参阅 Ryo Fukushima（JAMSTEC）发布的分步指南：https://github.com/Ryo-fkushima/ReciPro_macOS_memo
-* 该配置未获官方支持，也未经过充分验证。已知的限制是部分符号（Å、上标、箭头）可能显示不正确。
-* 在 Wine 前缀中安装字形覆盖范围较广的字体（**DejaVu Sans/Serif**，日语界面还需 **Noto Sans CJK JP**）即可解决乱码问题——ReciPro 会检测 Wine 环境并自动切换到这些字体。详情请参阅[疑难解答](https://seto77.github.io/ReciPro/zh-Hans/troubleshooting/)。
+## 引用
 
-### 关于 Windows 安全警告
+如果您在研究中使用 ReciPro，请引用：
 
-* 请仅从官方 GitHub Releases 页面下载 *ReciPro*：https://github.com/seto77/ReciPro/releases/latest
-* 在部分 Windows 系统上，Microsoft Defender SmartScreen 或 Smart App Control 可能在运行安装程序前显示警告。对于新构建或传播范围有限的科研软件，这种情况时有发生，警告本身并不一定意味着安装程序是恶意的。
-* 如果希望自行验证下载的安装程序，可使用 VirusTotal 等多引擎扫描服务进行检测。
+> Seto, Y. & Ohtsuka, M. (2022). *J. Appl. Cryst.* **55**, 397–410. [doi:10.1107/S1600576722000139](https://doi.org/10.1107/S1600576722000139) ([PDF](https://github.com/seto77/ReciPro/blob/master/docs/ReciProSetoOhtsuka2022.pdf))
 
-## 代码签名策略
+如果您使用 STEM-EDX 或 ALCHEMI 的结果，请同时引用电离数据集 ([doi:10.5281/zenodo.22643468](https://doi.org/10.5281/zenodo.22643468))。侧边栏的 **Cite this repository** 提供该论文的 BibTeX 和 APA 格式。
 
-[<img src="https://signpath.org/assets/favicon-50x50.png" alt="SignPath" height="20">](https://about.signpath.io/) Windows 平台的免费代码签名由 [SignPath.io](https://about.signpath.io/) 提供，证书由 [SignPath Foundation](https://signpath.org/) 颁发。
-
-自 v.4.942 起，发布产物（*ReciPro-setup.msi* 安装程序与便携版 *ReciPro.exe*）会在自动化发布流程中使用 Windows Authenticode 签名，且每次签名请求都由维护者在发布前审核并手动批准。完整策略（包括签名范围、如何验证安装程序以及如何报告可疑产物）请参阅 [CODE_SIGNING.md](../../CODE_SIGNING.md)。
+ReciPro 自 2002 年开始开发，2020 年起在 GitHub 上公开。软件下载量已超过 37,000 次，论文被引用超过 200 次（Dimensions，2026 年 12 月）。
 
 ## 隐私
 
-*ReciPro* 是一款本地桌面应用程序。它**不会**收集、存储或传输任何个人信息或使用数据，也不包含遥测或分析功能。安装后可完全离线运行。
+ReciPro 在您的电脑上运行，不含遥测功能，也不会上传您的任何数据。只有在您检查更新或读入 COD 数据库时才会连接互联网；如果本地没有该数据库或数据库已有更新，则会下载。
 
-*ReciPro* 建立的唯一网络连接是用户主动发起的可选下载，其中没有任何操作会上传您的数据：
+AI 集成在您注册之前不会启用。使用时，您的聊天内容和 ReciPro 返回的结果通常会发送给 AI 助手的提供商。对于您自己的 CIF 文件，ReciPro 默认不返回原子坐标，也不返回由其计算出的图像和强度。[详细说明](https://seto77.github.io/ReciPro/zh-Hans/20-macro/4-ai-mcp/#own-crystals)
 
-* **检查更新**（菜单命令）：将已安装版本与最新的 GitHub 发布版本进行比较，若您选择更新，则从官方 [GitHub Releases](https://github.com/seto77/ReciPro/releases/latest) 页面下载新的安装程序。
-* **COD 数据库**（Crystallography Open Database）：读取时检查作者的 GitHub 镜像上的一个小型文件头，仅下载缺失或有变化的部分（全部约 970 MB）；本地数据库也可离线使用。
+## 作者、许可证与数据来源
 
-随附的 AMCSD 数据库以及所有核心功能均可完全离线工作。
-
-## 手册
-  * 在线手册（英文 / 日文）：https://seto77.github.io/ReciPro/zh-Hans/
-  * 日文版：https://yseto.net/soft/recipro
-***
-
-## 主要功能
-
-### 晶体数据库
-
-* **AMCSD**（American Mineralogist Crystal Structure Database）：内置 21,000 余种晶体结构，安装后即可使用。
-  * 数据库经过高度压缩（约 7.5 MB）并包含在安装文件中，因此在离线环境下也可使用。
-  * 可按名称、化学组成、点阵参数、密度、对称性以及所含元素检索晶体。
-  * 参考文献：[Downs & Hall-Wallace, 2003, *American Mineralogist* **88**, 247-250](https://www.geo.arizona.edu/xtal/group/pdf/am88_247.pdf)
-* **COD**（Crystallography Open Database）：另可使用约 535,000 种晶体结构，包括有机晶体。
-  * 读取时自动下载（首次约 970 MB，之后仅下载缺失或有变化的部分）；本地数据库可离线使用。
-  * 参考文献：[Gražulis et al., 2009, *J. Appl. Cryst.* **42**, 726-729](https://doi.org/10.1107/S0021889809016690)；[Gražulis et al., 2012, *Nucleic Acids Res.* **40**, D420-D427](https://doi.org/10.1093/nar/gkr900)
-* 支持 CIF 与 AMC 格式文件的导入/导出。
-
-### 晶体学计算
-
-* 支持 530 种空间群表示：230 种标准 ITA 设置 + 300 种非标准轴设置。
-  * 所有空间群的一般条件（消光规则）、Wyckoff 位置与多重性。
-  * 面与面、轴与轴之间周期性和/或夹角的几何计算。
-  * 生成等效原子位置。
-  * 可在非标准轴设置之间（例如 *Pbnm* 到 *Pnma*）以及原点平移之间轻松转换。
-* **群关系**：极大子群与极小超群（*t*、*k* 及同构）及其变换矩阵、多层 Bärnighausen 树、轨道分裂、畴与孪晶、新出现的衍射，以及 32 种点群的 Hasse 图。
-
-### 原子性质
-
-* <sup>1</sup>H 至 <sup>98</sup>Cf 特征 X 射线的波长/能量。
-* X 射线、电子与中子的原子散射因子。
-
-### 结构查看器
-
-* 基于 OpenGL（GLSL）架构的三维晶体结构可视化。
-  * 可绘制原子、化学键、配位多面体、晶胞、晶面、边界面以及图例标签。
-  * 即使是包含数万个原子的复杂晶体结构，也能实时流畅绘制。
-  * 默认的原子绘制颜色与大小与 VESTA 兼容。
-  * 绘制范围可按晶胞倍数指定，也可通过晶面指数与到中心的距离指定。
-  * 通过为边界面着色，可表现任意的晶体形态。
-  * 可显示任意晶面，有助于初学者理解衍射现象中晶面的概念。
-  * 可用鼠标自由控制旋转、平移与缩放。
-  * 点击原子可显示与相邻原子之间的距离与键角。
-  * 旋转状态会立即反映到其他功能窗口（极射赤面投影、衍射模拟器等）。
-  * 内置视频编码器（Windows Media Foundation）可生成用于演示的旋转动画视频（H.264/H.265 MP4）。
-
-### 极射赤面投影
-
-* 在极射赤面投影图上绘制晶面与晶轴。
-  * 同时支持等角投影（吴氏网）与等积投影（施密特网），并可显示经纬线。
-  * 指数可按数值范围或具体数值指定。
-  * 可通过指定晶带轴显示大圆。
-  * 绘制对象可保存或复制为矢量格式，便于日后编辑而不损失分辨率。
-  * 面向教学的极射赤面投影几何关系三维可视化。
-
-### 衍射模拟器
-
-* 模拟 X 射线、电子与中子源的单晶衍射图样。
-  * 可自由设置入射束的动能。
-  * 内置 <sup>1</sup>H 至 <sup>98</sup>Cf 的特征 X 射线能量。
-  * 绘制范围由图像分辨率（像素尺寸）与相机长度指定。
-  * 也支持探测器倾斜的几何配置。
-  * 支持叠加实验获取的图像。
-  * 可控制晶体旋转（衍射条件），并立即与其他窗口同步。
-
-* **多晶衍射**：假定多晶试样的德拜环图样模拟。
-* **进动照相机**（X 射线）：零阶劳厄带进动照相机图样模拟。
-* **背反射劳厄照相机**（X 射线）：背反射劳厄图样模拟。
-
-#### 运动学衍射理论
-* 适用于所有束源（X 射线、电子、中子）。
-* 衍射强度由晶体结构因子振幅的平方与激发误差估算。
-* 已考虑德拜–沃勒因子对衍射强度的影响。
-
-#### 动力学衍射理论（电子）
-* 基于**布洛赫波法**（Bethe, 1928），可灵活设定晶体取向，不受低指数晶带轴的限制。
-* 提供两种计算方法：
-  * **Bethe 本征值法**：通过矩阵对角化求布洛赫本征态的本征值/本征矢，适合改变试样厚度的情形。
-  * **散射矩阵法**：采用缩放平方法结合 Padé 近似直接计算矩阵指数，适合单一厚度的快速计算。
-* 自动选择最快的算法与最合适的数学库（Eigen、OpenBLAS 或 Math.NET）。
-* 计入热漫散射（TDS）吸收势；对于各向异性原子位移参数，SAED、HRTEM 和 PED 默认直接使用位移张量。
-
-* **SAED**（选区电子衍射）：包含动力学散射效应的平行束电子衍射模拟。
-* **PED**（进动电子衍射）：通过指定进动角与方位角分辨率模拟 PED 图样。可用于晶体结构分析以及准运动学 PED 条件的优化。
-* **CBED**（会聚束电子衍射）：可指定会聚半角与分割数模拟 CBED 图样。支持沿厚度方向的模拟，用于确定试样厚度。
-  * 位置平均 CBED（PACBED）图样。
-  * 大角度 CBED（LA-CBED）模拟。
-* **菊池带**：在衍射花样上叠加菊池线以及由动力学理论计算的菊池带。
-* **ALCHEMI**（预览）：沿系统列计算按位置分解的电离摇摆曲线，用于借助沟道增强微区分析确定掺杂原子的占位（一维正向计算）。
-
-### HRTEM 模拟器
-
-* 在相同的布洛赫波理论框架下进行高分辨透射电子显微图像模拟。
-* 光学参数（加速电压、球差系数、欠焦量、试样厚度等）通过图形界面设置。
-* 内置典型的 TEM 光学参数预设，可通过右键调用。
-* 针对部分相干性提供两种成像模型：
-  * **线性衬度传递理论**：计算成本较低，适用于满足弱相位物体近似的薄试样。
-  * **非线性衬度传递理论（TCC 模型）**：基于一阶透射交叉系数（Ishizuka, 1980），即使对较厚试样和较高原子序数的材料也可靠。
-* 可绘制带包络函数的衬度传递函数。
-* 可同时计算厚度–欠焦系列图像。
-* 在常规条件下通常可在 1 秒内完成计算。
-
-### STEM 模拟器
-
-* 扫描透射电子显微图像模拟。
-  * 明场（BF）、环形暗场（ADF）与高角环形暗场（HAADF）成像模式。
-  * 会聚束按多个平面波的叠加处理，并精确计算重叠部分。
-  * 非弹性散射电子采用吸收势模型计算。
-  * 可生成厚度–欠焦系列图像。
-
-### EBSD 模拟器
-
-* 以动力学理论（Bloch 波方法）模拟 SEM 中的电子背散射衍射（EBSD）花样。
-  * 通过背散射电子的蒙特卡罗模拟得到其深度、出射方向和能量分布，用于设定动力学计算的能量与深度范围并对花样加权。
-  * 全球面的动力学 master pattern 按当前晶体取向投影到探测器上，并实时跟随晶体旋转。
-  * 探测器与样品几何、背景平坦化、荧光屏响应，以及菊池线与晶带轴叠加。
-  * master pattern 可连同晶体和蒙特卡罗结果一起保存和读取。
-  * **实验花样标定**：取向搜索（基于 Radon 变换的模板匹配或字典搜索）、晶带轴拾取，以及探测器几何的自动校准。
-
-### Spot ID
-
-* 针对实测 SAED 图样的半自动衍射斑点标定。
-* **Spot ID v1**：利用衍射斑点的几何配置（距离与夹角）搜索晶带轴。支持同时分析 2–3 幅图像。
-* **Spot ID v2**：直接导入 SAED 图样图像。
-  * 支持常见图像格式：TIFF (.tif)、Digital Micrograph 3/4 (.dm3, .dm4) 等。
-  * 自动检测衍射斑点并用二维 pseudo-Voigt 函数拟合。
-  * 穷举搜索与倒易点阵矢量排列相匹配的晶体取向。
-  * 即使是高指数晶带轴也能准确确定。
-
-### 旋转几何（测角台）
-
-* 将 ReciPro 中的欧拉角与实验室的测角台关联起来。
-* 给出为获得所需晶体取向（例如低指数晶带轴）应如何旋转测角台的信息。
-* 支持任意的测角台定义。
-
-### 宏
-
-* 采用 Python 语法的宏脚本，可实现任务自动化。
-  * 示例：以 1° 为步长旋转晶体，并在每一步保存衍射图样或 STEM 图像。
-  * ReciPro 专用函数位于 “ReciPro” 命名空间中。
-  * 使用示例见[手册](https://seto77.github.io/ReciPro/zh-Hans/20-macro/2-examples/)。
-  * 宏也可以由外部程序（通过命名管道）发送，或从命令行无人值守地运行。
-
-### 其他功能
-
-* **电子射程模拟器**：材料中电子射程的蒙特卡罗模拟。
-
-## 技术细节
-
-* 使用 **C++**、**C#** 与 **OpenGL 着色语言（GLSL）** 编写。
-* 采用多线程并行化，在现代多核 CPU 上实现高性能计算。
-* 晶体取向变化时，所有功能窗口都会实时同步更新。
-* 采用右手笛卡尔坐标系（X：右，Y：上，Z：前）与 Z–X–Z 欧拉角约定。
-* 坐标定义与 Thermo Fisher Scientific 的 EBSD 软件兼容。
-
-### 学术影响
-
-* **同行评审的软件论文：** [Seto, Y. & Ohtsuka, M. (2022), *Journal of Applied Crystallography*, **55**, 397-410](https://doi.org/10.1107/S1600576722000139).
-* **引用论文：** [Google Scholar 引用文献](https://scholar.google.jp/scholar?cites=12625594477623342627).
-* **论文关注度：** [Altmetric 详情](https://www.altmetric.com/details/123778746).
-
-| 指标 | 主要数值 |
-| --- | --- |
-| GitHub 累计下载量 | 27,000 次以上 |
-| Google Scholar 被引次数 | 170 次以上 |
-| Dimensions 被引次数 | 160 次以上 |
-| Mendeley 读者数 | 90 人以上 |
-
-## 屏幕截图
-
-<img src="https://seto77.github.io/ReciPro/assets/cap-zh-Hans-auto/FormMain.png" height="320px" alt="主窗口">
-<img src="https://seto77.github.io/ReciPro/assets/cap-zh-Hans-auto/FormCrystalDatabase.png" height="320px" alt="晶体数据库">
-<img src="https://seto77.github.io/ReciPro/assets/cap-zh-Hans-auto/FormSymmetryInformation.png" height="320px" alt="对称性信息">
-<img src="https://seto77.github.io/ReciPro/assets/cap-zh-Hans-auto/FormGroupRelations.png" height="320px" alt="群关系">
-<img src="https://seto77.github.io/ReciPro/assets/cap-zh-Hans-auto/FormBeamInteraction.png" height="320px" alt="射束相互作用">
-<img src="https://seto77.github.io/ReciPro/assets/cap-zh-Hans-auto/FormStructureViewer.png" height="320px" alt="结构查看器">
-<img src="https://seto77.github.io/ReciPro/assets/cap-zh-Hans-auto/FormStereonet.png" height="320px" alt="极射赤面投影">
-<img src="https://seto77.github.io/ReciPro/assets/cap-zh-Hans-auto/FormDiffractionSimulator-showcase.png" height="320px" alt="衍射模拟器">
-<img src="https://seto77.github.io/ReciPro/assets/cap-zh-Hans-auto/FormDiffractionSimulator-cbed.png" height="320px" alt="CBED (Si [111])">
-<img src="https://seto77.github.io/ReciPro/assets/cap-zh-Hans-auto/FormALCHEMI.png" height="320px" alt="ALCHEMI 模拟器">
-<img src="https://seto77.github.io/ReciPro/assets/cap-zh-Hans-auto/FormImageSimulator.png" height="320px" alt="HRTEM/STEM 模拟器">
-<img src="https://seto77.github.io/ReciPro/assets/cap-zh-Hans-auto/FormImageSimulator-stem-edx.png" height="320px" alt="STEM-EDX">
-<img src="https://seto77.github.io/ReciPro/assets/cap-zh-Hans-auto/FormEBSD.png" height="320px" alt="EBSD模拟器">
-<img src="https://seto77.github.io/ReciPro/assets/cap-zh-Hans-auto/FormSpotIDV2.png" height="320px" alt="Spot ID v2">
-<img src="https://seto77.github.io/ReciPro/assets/cap-zh-Hans-auto/FormMacro.png" height="320px" alt="宏">
-<img src="https://seto77.github.io/ReciPro/assets/cap-zh-Hans-auto/FormTrajectory.png" height="320px" alt="电子射程模拟器">
-
-***
+* 由 [Yusuke Seto](https://yseto.net/en/home-e) 和 [Masahiro Ohtsuka](https://researchmap.jp/7000002999?lang=en) 开发。欢迎在 [Issues](https://github.com/seto77/ReciPro/issues) 中提问和报告错误。
+* ReciPro 以 [MIT 许可证](../../LICENSE.md)发布。
+* 电离数据表和其中一套原子散射因子来自 [Temari](https://github.com/seto77/Temari)，单独以 CC BY 4.0 许可发布 ([doi:10.5281/zenodo.22643468](https://doi.org/10.5281/zenodo.22643468), [doi:10.5281/zenodo.22820415](https://doi.org/10.5281/zenodo.22820415))。ReciPro 收录的是经过修改（重新打包和重新量化）的副本。请参阅[第三方声明](../../THIRD-PARTY-NOTICES.md)。
+* 晶体数据：AMCSD (Downs & Hall-Wallace, 2003, *Am. Mineral.* **88**, 247–250) 和 COD ([Gražulis et al., 2009](https://doi.org/10.1107/S0021889809016690); [2012](https://doi.org/10.1093/nar/gkr900))。
+* Windows 版的免费代码签名由 [SignPath.io](https://about.signpath.io/) 提供，证书由 [SignPath Foundation](https://signpath.org/) 提供。

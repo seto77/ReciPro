@@ -9,7 +9,7 @@
 
 ## Breve introdução
 * O ReciPro é um software livre licenciado sob a MIT que fornece uma variedade de cálculos cristalográficos e simulações de microscopia eletrônica.
-* O ReciPro foi baixado mais de 27.000 vezes no total desde seu lançamento no GitHub (março de 2020) e é usado por muitos cristalógrafos e microscopistas eletrônicos.
+* O ReciPro foi baixado mais de 37.000 vezes no total desde seu lançamento no GitHub (março de 2020) e é usado por muitos cristalógrafos e microscopistas eletrônicos.
 
 ## Encontrar por objetivo
 
