@@ -13,7 +13,8 @@ public class SearchCrystalsTests
     // const string SurveyedDatabaseSha256 = "F7904FAD50CC5BA269D311FEBFD78E81FBE05671075ABA70F55FE48FA884838F";
     // 261220Ch: 12/17 の groups・linkage で再集計。基の全一致記録と連結分類は不変 (9 行で等価 O の個数だけ増加)。
     // const string SurveyedDatabaseSha256 = "CD4D07CD1559806F22299FC8673296D65D3E83FD121AB8AF6774C1312907BD01";
-    const string SurveyedDatabaseSha256 = "90D8833BAD7E81BFAD995630EFC9A1BAD60AB8ABD594A7FABB8F754D24B71976"; // 261220Ch: 六方軸の座標復元後に構造基・連結を独立に再集計。
+    // const string SurveyedDatabaseSha256 = "90D8833BAD7E81BFAD995630EFC9A1BAD60AB8ABD594A7FABB8F754D24B71976"; // 261220Ch: 六方軸の座標復元後に構造基・連結を独立に再集計。
+    const string SurveyedDatabaseSha256 = "45AD2E3D4B237BE4B53BFD6188C5F309ADD8AC1BE1174B3218DE5E5D0ECDB295"; // 261224Cl: 変位パラメータの U/B の取り違えを直して作り直した DB。座標・元素は同じで、下の件数は変わらない。
 
     /// <summary>名前つきの基ごとの一致レコード数と登録名の異なり数 (a2.md §1)</summary>
     static readonly (string Group, int Records, int Names)[] Counts =
