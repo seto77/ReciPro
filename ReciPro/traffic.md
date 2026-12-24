@@ -1,12 +1,13 @@
 # Traffic Data: ReciPro
 
-Last updated: 2026-12-22
+Last updated: 2026-12-23
 
 ## Views
 
 ### Daily (最大14日保持)
 | Date | Total Views | Unique Visitors |
 | ---- | ---- | ---- |
+| 2026-12-22 | 71 | 42 |
 | 2026-12-21 | 79 | 49 |
 | 2026-12-20 | 26 | 16 |
 | 2026-12-19 | 23 | 19 |
@@ -19,12 +20,11 @@ Last updated: 2026-12-22
 | 2026-12-12 | 39 | 21 |
 | 2026-12-11 | 39 | 26 |
 | 2026-12-10 | 41 | 35 |
-| 2026-12-09 | 71 | 39 |
 
 ### Weekly (最大14週保持)
 | Period | Total Views | Unique Visitors |
 | ---- | ---- | ---- |
-| 2026-W52 | 79 | 49 |
+| 2026-W52 | 150 | 91 |
 | 2026-W51 | 430 | 236 |
 | 2026-W50 | 348 | 206 |
 | 2026-W49 | 327 | 213 |
@@ -42,7 +42,7 @@ Last updated: 2026-12-22
 ### Monthly (最大12か月保持)
 | Period | Total Views | Unique Visitors |
 | ---- | ---- | ---- |
-| 2026-12 | 1155 | 684 |
+| 2026-12 | 1226 | 726 |
 | 2026-11 | 1621 | 795 |
 | 2026-10 | 1305 | 759 |
 | 2026-09 | 1710 | 780 |
@@ -56,13 +56,14 @@ Last updated: 2026-12-22
 ### Yearly (無制限)
 | Period | Total Views | Unique Visitors |
 | ---- | ---- | ---- |
-| 2026 | 13497 | 6594 |
+| 2026 | 13568 | 6636 |
 
 ## Clones
 
 ### Daily (最大14日保持)
 | Date | Total Clones | Unique Cloners |
 | ---- | ---- | ---- |
+| 2026-12-22 | 96 | 34 |
 | 2026-12-21 | 100 | 25 |
 | 2026-12-20 | 100 | 40 |
 | 2026-12-19 | 104 | 38 |
@@ -75,12 +76,11 @@ Last updated: 2026-12-22
 | 2026-12-12 | 158 | 41 |
 | 2026-12-11 | 120 | 46 |
 | 2026-12-10 | 222 | 29 |
-| 2026-12-09 | 56 | 18 |
 
 ### Weekly (最大14週保持)
 | Period | Total Clones | Unique Cloners |
 | ---- | ---- | ---- |
-| 2026-W52 | 100 | 25 |
+| 2026-W52 | 196 | 59 |
 | 2026-W51 | 634 | 222 |
 | 2026-W50 | 732 | 220 |
 | 2026-W49 | 315 | 141 |
@@ -98,7 +98,7 @@ Last updated: 2026-12-22
 ### Monthly (最大12か月保持)
 | Period | Total Clones | Unique Cloners |
 | ---- | ---- | ---- |
-| 2026-12 | 1772 | 600 |
+| 2026-12 | 1868 | 634 |
 | 2026-11 | 19055 | 684 |
 | 2026-10 | 656 | 338 |
 | 2026-09 | 2087 | 280 |
@@ -112,22 +112,23 @@ Last updated: 2026-12-22
 ### Yearly (無制限)
 | Period | Total Clones | Unique Cloners |
 | ---- | ---- | ---- |
-| 2026 | 34203 | 8146 |
+| 2026 | 34299 | 8180 |
 
 ## Referrers
 
 ### Weekly (最大2週保持)
 | Period | Referrer | Total Count | Unique |
 | ---- | ---- | ---- | ---- |
-| 2026-W52 | Google | 235 | 150 |
-| 2026-W52 | yseto.net | 202 | 151 |
-| 2026-W52 | seto77.github.io | 84 | 60 |
-| 2026-W52 | github.com | 73 | 33 |
-| 2026-W52 | tooomm.github.io | 44 | 2 |
-| 2026-W52 | Bing | 27 | 27 |
-| 2026-W52 | chatgpt.com | 13 | 9 |
-| 2026-W52 | link.zhihu.com | 9 | 9 |
-| 2026-W52 | DuckDuckGo | 6 | 6 |
+| 2026-W52 | Google | 344 | 222 |
+| 2026-W52 | yseto.net | 304 | 226 |
+| 2026-W52 | seto77.github.io | 124 | 92 |
+| 2026-W52 | github.com | 109 | 48 |
+| 2026-W52 | tooomm.github.io | 69 | 3 |
+| 2026-W52 | Bing | 41 | 41 |
+| 2026-W52 | chatgpt.com | 19 | 13 |
+| 2026-W52 | link.zhihu.com | 14 | 14 |
+| 2026-W52 | DuckDuckGo | 11 | 10 |
+| 2026-W52 | yandex.ru | 2 | 2 |
 | 2026-W52 | ecosia.org | 1 | 1 |
 | 2026-W52 | Yahoo | 1 | 1 |
 | 2026-W51 | Google | 745 | 533 |
@@ -147,22 +148,23 @@ Last updated: 2026-12-22
 ### Monthly (最大3か月保持)
 | Period | Referrer | Total Count | Unique |
 | ---- | ---- | ---- | ---- |
-| 2026-12 | yseto.net | 2213 | 1625 |
-| 2026-12 | Google | 2088 | 1581 |
-| 2026-12 | seto77.github.io | 922 | 690 |
-| 2026-12 | github.com | 597 | 346 |
-| 2026-12 | tooomm.github.io | 488 | 38 |
-| 2026-12 | Bing | 261 | 261 |
-| 2026-12 | chatgpt.com | 60 | 52 |
-| 2026-12 | link.zhihu.com | 45 | 45 |
+| 2026-12 | yseto.net | 2315 | 1700 |
+| 2026-12 | Google | 2197 | 1653 |
+| 2026-12 | seto77.github.io | 962 | 722 |
+| 2026-12 | github.com | 633 | 361 |
+| 2026-12 | tooomm.github.io | 513 | 39 |
+| 2026-12 | Bing | 275 | 275 |
+| 2026-12 | chatgpt.com | 66 | 56 |
+| 2026-12 | link.zhihu.com | 50 | 50 |
 | 2026-12 | doubao.com | 39 | 26 |
 | 2026-12 | kaiyuanbang.cn | 36 | 16 |
 | 2026-12 | Baidu | 30 | 30 |
 | 2026-12 | teams.public.onecdn.static.microsoft | 24 | 24 |
-| 2026-12 | DuckDuckGo | 15 | 15 |
+| 2026-12 | DuckDuckGo | 20 | 19 |
 | 2026-12 | ecosia.org | 9 | 9 |
 | 2026-12 | signpath.org | 4 | 4 |
 | 2026-12 | perplexity.ai | 2 | 2 |
+| 2026-12 | yandex.ru | 2 | 2 |
 | 2026-12 | Yahoo | 1 | 1 |
 | 2026-11 | Google | 3023 | 2113 |
 | 2026-11 | yseto.net | 2466 | 1789 |
@@ -205,21 +207,21 @@ Last updated: 2026-12-22
 ### Yearly (無制限)
 | Period | Referrer | Total Count | Unique |
 | ---- | ---- | ---- | ---- |
-| 2026 | Google | 30614 | 16339 |
-| 2026 | yseto.net | 18874 | 12043 |
-| 2026 | github.com | 9119 | 3651 |
-| 2026 | Bing | 6086 | 3579 |
-| 2026 | seto77.github.io | 5703 | 3889 |
-| 2026 | tooomm.github.io | 3509 | 203 |
-| 2026 | chatgpt.com | 1197 | 739 |
-| 2026 | link.zhihu.com | 1126 | 957 |
+| 2026 | Google | 30723 | 16411 |
+| 2026 | yseto.net | 18976 | 12118 |
+| 2026 | github.com | 9155 | 3666 |
+| 2026 | Bing | 6100 | 3593 |
+| 2026 | seto77.github.io | 5743 | 3921 |
+| 2026 | tooomm.github.io | 3534 | 204 |
+| 2026 | chatgpt.com | 1203 | 743 |
+| 2026 | link.zhihu.com | 1131 | 962 |
 | 2026 | aocr.org | 696 | 696 |
 | 2026 | Baidu | 384 | 249 |
-| 2026 | DuckDuckGo | 300 | 165 |
+| 2026 | DuckDuckGo | 305 | 169 |
 | 2026 | search.brave.com | 182 | 62 |
 | 2026 | doubao.com | 143 | 84 |
 | 2026 | Yahoo | 106 | 88 |
-| 2026 | yandex.ru | 89 | 54 |
+| 2026 | yandex.ru | 91 | 56 |
 | 2026 | claude.ai | 77 | 29 |
 | 2026 | ekp.kims.re.kr | 66 | 24 |
 | 2026 | snot.cat.pdx.edu | 65 | 13 |
@@ -249,16 +251,16 @@ Last updated: 2026-12-22
 ### Weekly (最大2週保持)
 | Period | Path | Title | Total Count | Unique |
 | ---- | ---- | ---- | ---- | ---- |
-| 2026-W52 | /seto77/ReciPro | Overview | 400 | 258 |
-| 2026-W52 | /seto77/ReciPro/releases/tag/v.4.956 | /releases/tag/v.4.956 | 341 | 222 |
-| 2026-W52 | /seto77/ReciPro/releases | /releases | 119 | 93 |
-| 2026-W52 | /seto77/ReciPro/issues | /issues | 108 | 48 |
-| 2026-W52 | /seto77/ReciPro/releases/tag/v.4.955 | /releases/tag/v.4.955 | 86 | 67 |
-| 2026-W52 | /seto77/ReciPro/blob/master/LICENSE.md | /blob/master/LICENSE.md | 31 | 9 |
-| 2026-W52 | /seto77/ReciPro/blob/master/docs/readme/README.zh-Hans.md | /blob/master/docs/readme/README.zh-Hans.md | 31 | 26 |
-| 2026-W52 | /seto77/ReciPro/tree/master/ReciPro | /tree/master/ReciPro | 28 | 24 |
-| 2026-W52 | /seto77/ReciPro/blob/master/docs/readme/README.ja.md | /blob/master/docs/readme/README.ja.md | 23 | 17 |
-| 2026-W52 | /seto77/ReciPro/releases/tag/v.4.957 | /releases/tag/v.4.957 | 14 | 10 |
+| 2026-W52 | /seto77/ReciPro | Overview | 607 | 391 |
+| 2026-W52 | /seto77/ReciPro/releases/tag/v.4.956 | /releases/tag/v.4.956 | 516 | 334 |
+| 2026-W52 | /seto77/ReciPro/releases | /releases | 180 | 141 |
+| 2026-W52 | /seto77/ReciPro/issues | /issues | 147 | 71 |
+| 2026-W52 | /seto77/ReciPro/releases/tag/v.4.955 | /releases/tag/v.4.955 | 107 | 84 |
+| 2026-W52 | /seto77/ReciPro/releases/tag/v.4.957 | /releases/tag/v.4.957 | 54 | 38 |
+| 2026-W52 | /seto77/ReciPro/blob/master/docs/readme/README.zh-Hans.md | /blob/master/docs/readme/README.zh-Hans.md | 49 | 41 |
+| 2026-W52 | /seto77/ReciPro/blob/master/LICENSE.md | /blob/master/LICENSE.md | 46 | 13 |
+| 2026-W52 | /seto77/ReciPro/tree/master/ReciPro | /tree/master/ReciPro | 41 | 35 |
+| 2026-W52 | /seto77/ReciPro/blob/master/docs/readme/README.ja.md | /blob/master/docs/readme/README.ja.md | 37 | 27 |
 | 2026-W52 | /seto77/ReciPro/issues/75 | /issues/75 | 8 | 4 |
 | 2026-W51 | /seto77/ReciPro | Overview | 1227 | 894 |
 | 2026-W51 | /seto77/ReciPro/releases/tag/v.4.956 | /releases/tag/v.4.956 | 724 | 511 |
@@ -279,24 +281,24 @@ Last updated: 2026-12-22
 ### Monthly (最大3か月保持)
 | Period | Path | Title | Total Count | Unique |
 | ---- | ---- | ---- | ---- | ---- |
-| 2026-12 | /seto77/ReciPro | Overview | 3664 | 2661 |
-| 2026-12 | /seto77/ReciPro/releases/tag/v.4.955 | /releases/tag/v.4.955 | 1698 | 1133 |
+| 2026-12 | /seto77/ReciPro | Overview | 3871 | 2794 |
+| 2026-12 | /seto77/ReciPro/releases/tag/v.4.955 | /releases/tag/v.4.955 | 1719 | 1150 |
 | 2026-12 | /seto77/ReciPro/releases/tag/v.4.954 | /releases/tag/v.4.954 | 1404 | 916 |
-| 2026-12 | /seto77/ReciPro/releases/tag/v.4.956 | /releases/tag/v.4.956 | 1141 | 801 |
-| 2026-12 | /seto77/ReciPro/releases | /releases | 914 | 728 |
-| 2026-12 | /seto77/ReciPro/issues | /issues | 718 | 303 |
-| 2026-12 | /seto77/ReciPro/tree/master/ReciPro | /tree/master/ReciPro | 397 | 283 |
+| 2026-12 | /seto77/ReciPro/releases/tag/v.4.956 | /releases/tag/v.4.956 | 1316 | 913 |
+| 2026-12 | /seto77/ReciPro/releases | /releases | 975 | 776 |
+| 2026-12 | /seto77/ReciPro/issues | /issues | 757 | 326 |
+| 2026-12 | /seto77/ReciPro/tree/master/ReciPro | /tree/master/ReciPro | 410 | 294 |
 | 2026-12 | /seto77/ReciPro/releases/tag/v.4.953 | /releases/tag/v.4.953 | 325 | 231 |
+| 2026-12 | /seto77/ReciPro/blob/master/docs/readme/README.zh-Hans.md | /blob/master/docs/readme/README.zh-Hans.md | 223 | 172 |
 | 2026-12 | /seto77/ReciPro/releases/tag/v.4.952 | /releases/tag/v.4.952 | 209 | 152 |
-| 2026-12 | /seto77/ReciPro/blob/master/docs/readme/README.zh-Hans.md | /blob/master/docs/readme/README.zh-Hans.md | 205 | 157 |
 | 2026-12 | /seto77/ReciPro/pulls | /pulls | 183 | 168 |
-| 2026-12 | /seto77/ReciPro/blob/master/docs/readme/README.ja.md | /blob/master/docs/readme/README.ja.md | 150 | 109 |
-| 2026-12 | /seto77/ReciPro/blob/master/LICENSE.md | /blob/master/LICENSE.md | 95 | 32 |
+| 2026-12 | /seto77/ReciPro/blob/master/docs/readme/README.ja.md | /blob/master/docs/readme/README.ja.md | 164 | 119 |
+| 2026-12 | /seto77/ReciPro/blob/master/LICENSE.md | /blob/master/LICENSE.md | 110 | 36 |
 | 2026-12 | /seto77/ReciPro/blob/9c3377685bfd2b64c6b9f9b1db0ecdbfbf0fcc19/Crystallography/BetheMethod.cs | /blob/9c3377685bfd2b64c6b9f9b1db0ecdbfbf0fcc19/Crystallography/BetheMethod.cs | 72 | 48 |
+| 2026-12 | /seto77/ReciPro/releases/tag/v.4.957 | /releases/tag/v.4.957 | 54 | 38 |
 | 2026-12 | /seto77/ReciPro/releases/tag/v.4.951 | /releases/tag/v.4.951 | 34 | 22 |
 | 2026-12 | /seto77/ReciPro/tree/master | /tree/master | 26 | 17 |
 | 2026-12 | /seto77/ReciPro/issues/75 | /issues/75 | 24 | 12 |
-| 2026-12 | /seto77/ReciPro/releases/tag/v.4.957 | /releases/tag/v.4.957 | 14 | 10 |
 | 2026-12 | /seto77/ReciPro/forks | /forks | 8 | 8 |
 | 2026-11 | /seto77/ReciPro | Overview | 6123 | 4129 |
 | 2026-11 | /seto77/ReciPro/releases/tag/v.4.951 | /releases/tag/v.4.951 | 2341 | 1666 |
@@ -342,28 +344,28 @@ Last updated: 2026-12-22
 ### Yearly (無制限)
 | Period | Path | Title | Total Count | Unique |
 | ---- | ---- | ---- | ---- | ---- |
-| 2026 | /seto77/ReciPro | Overview | 46580 | 30198 |
-| 2026 | /seto77/ReciPro/releases | /releases | 10309 | 5756 |
+| 2026 | /seto77/ReciPro | Overview | 46787 | 30331 |
+| 2026 | /seto77/ReciPro/releases | /releases | 10370 | 5804 |
 | 2026 | /seto77/ReciPro/releases/tag/v.4.948 | /releases/tag/v.4.948 | 7967 | 4795 |
 | 2026 | /seto77/ReciPro/releases/tag/v.4.949 | /releases/tag/v.4.949 | 5185 | 3550 |
-| 2026 | /seto77/ReciPro/issues | /issues | 4652 | 2528 |
-| 2026 | /seto77/ReciPro/tree/master/ReciPro | /tree/master/ReciPro | 3679 | 2623 |
+| 2026 | /seto77/ReciPro/issues | /issues | 4691 | 2551 |
+| 2026 | /seto77/ReciPro/tree/master/ReciPro | /tree/master/ReciPro | 3692 | 2634 |
 | 2026 | /seto77/ReciPro/releases/tag/v.4.946 | /releases/tag/v.4.946 | 2838 | 1623 |
 | 2026 | /seto77/ReciPro/releases/tag/v.4.951 | /releases/tag/v.4.951 | 2375 | 1688 |
 | 2026 | /seto77/ReciPro/releases/tag/v.4.923 | /releases/tag/v.4.923 | 1948 | 1274 |
 | 2026 | /seto77/ReciPro/releases/tag/v.4.947 | /releases/tag/v.4.947 | 1928 | 1233 |
-| 2026 | /seto77/ReciPro/releases/tag/v.4.955 | /releases/tag/v.4.955 | 1698 | 1133 |
-| 2026 | /seto77/ReciPro/blob/master/docs/readme/README.zh-Hans.md | /blob/master/docs/readme/README.zh-Hans.md | 1644 | 1187 |
+| 2026 | /seto77/ReciPro/releases/tag/v.4.955 | /releases/tag/v.4.955 | 1719 | 1150 |
+| 2026 | /seto77/ReciPro/blob/master/docs/readme/README.zh-Hans.md | /blob/master/docs/readme/README.zh-Hans.md | 1662 | 1202 |
 | 2026 | /seto77/ReciPro/releases/tag/v.4.943 | /releases/tag/v.4.943 | 1631 | 986 |
 | 2026 | /seto77/ReciPro/releases/tag/v.4.944 | /releases/tag/v.4.944 | 1592 | 1044 |
 | 2026 | /seto77/ReciPro/releases/tag/v.4.954 | /releases/tag/v.4.954 | 1537 | 1008 |
 | 2026 | /seto77/ReciPro/wiki | /wiki | 1370 | 1156 |
 | 2026 | /seto77/ReciPro/releases/tag/v.4.924 | /releases/tag/v.4.924 | 1320 | 688 |
+| 2026 | /seto77/ReciPro/releases/tag/v.4.956 | /releases/tag/v.4.956 | 1316 | 913 |
 | 2026 | /seto77/ReciPro/releases/tag/v.4.931 | /releases/tag/v.4.931 | 1306 | 942 |
 | 2026 | /seto77/ReciPro/releases/tag/v.4.926 | /releases/tag/v.4.926 | 1274 | 969 |
 | 2026 | /seto77/ReciPro/releases/tag/v.4.942 | /releases/tag/v.4.942 | 1221 | 879 |
 | 2026 | /seto77/ReciPro/releases/tag/v.4.925 | /releases/tag/v.4.925 | 1197 | 737 |
-| 2026 | /seto77/ReciPro/releases/tag/v.4.956 | /releases/tag/v.4.956 | 1141 | 801 |
 | 2026 | /seto77/ReciPro/releases/tag/v.4.927 | /releases/tag/v.4.927 | 1071 | 786 |
 | 2026 | /seto77/ReciPro/releases/tag/v.4.904 | /releases/tag/v.4.904 | 1028 | 92 |
 | 2026 | /seto77/ReciPro/releases/tag/v.4.928 | /releases/tag/v.4.928 | 1004 | 641 |
@@ -373,7 +375,7 @@ Last updated: 2026-12-22
 | 2026 | /seto77/ReciPro/releases/tag/v.4.945 | /releases/tag/v.4.945 | 692 | 421 |
 | 2026 | /seto77/ReciPro/releases/tag/v.4.934 | /releases/tag/v.4.934 | 650 | 458 |
 | 2026 | /seto77/ReciPro/releases/tag/v.4.921 | /releases/tag/v.4.921 | 586 | 353 |
-| 2026 | /seto77/ReciPro/blob/master/docs/readme/README.ja.md | /blob/master/docs/readme/README.ja.md | 571 | 371 |
+| 2026 | /seto77/ReciPro/blob/master/docs/readme/README.ja.md | /blob/master/docs/readme/README.ja.md | 585 | 381 |
 | 2026 | /seto77/ReciPro/releases/tag/v.4.937 | /releases/tag/v.4.937 | 570 | 376 |
 | 2026 | /seto77/ReciPro/releases/tag/v.4.953 | /releases/tag/v.4.953 | 555 | 396 |
 | 2026 | /seto77/ReciPro/releases/tag/v.4.935 | /releases/tag/v.4.935 | 544 | 390 |
@@ -391,7 +393,7 @@ Last updated: 2026-12-22
 | 2026 | /seto77/ReciPro/blob/master/docs/src/ja/appendix/a3-bloch-wave/index.md | /blob/master/docs/src/ja/appendix/a3-bloch-wave/index.md | 183 | 12 |
 | 2026 | /seto77/ReciPro/blob/master/README.md | /blob/master/README.md | 179 | 145 |
 | 2026 | /seto77/ReciPro/releases/tag/v.4.939 | /releases/tag/v.4.939 | 178 | 160 |
-| 2026 | /seto77/ReciPro/blob/master/LICENSE.md | /blob/master/LICENSE.md | 142 | 63 |
+| 2026 | /seto77/ReciPro/blob/master/LICENSE.md | /blob/master/LICENSE.md | 157 | 67 |
 | 2026 | /seto77/ReciPro/issues/65 | /issues/65 | 113 | 79 |
 | 2026 | /seto77/ReciPro/issues/55 | /issues/55 | 104 | 69 |
 | 2026 | /seto77/ReciPro/issues/61 | /issues/61 | 99 | 74 |
@@ -404,6 +406,7 @@ Last updated: 2026-12-22
 | 2026 | /seto77/ReciPro/tree/master/ReciProSetup | /tree/master/ReciProSetup | 62 | 53 |
 | 2026 | /seto77/ReciPro/wiki/8.2.-STEM-simulation | /wiki/8.2.-STEM-simulation | 62 | 61 |
 | 2026 | /seto77/ReciPro/blob/master/docs/src/ja/appendix/a3-bloch-wave/calculation.md | /blob/master/docs/src/ja/appendix/a3-bloch-wave/calculation.md | 56 | 5 |
+| 2026 | /seto77/ReciPro/releases/tag/v.4.957 | /releases/tag/v.4.957 | 54 | 38 |
 | 2026 | /seto77/ReciPro/releases/tag/v.4.906 | /releases/tag/v.4.906 | 43 | 41 |
 | 2026 | /seto77/ReciPro/issues/64 | /issues/64 | 40 | 40 |
 | 2026 | /seto77/ReciPro/blob/master/docs/readme/README.ko.md | /blob/master/docs/readme/README.ko.md | 36 | 31 |
@@ -416,7 +419,6 @@ Last updated: 2026-12-22
 | 2026 | /seto77/ReciPro/issues/75 | /issues/75 | 24 | 12 |
 | 2026 | /seto77/ReciPro/releases/tag/v.4.941 | /releases/tag/v.4.941 | 15 | 10 |
 | 2026 | /seto77/ReciPro/issues/58 | /issues/58 | 14 | 8 |
-| 2026 | /seto77/ReciPro/releases/tag/v.4.957 | /releases/tag/v.4.957 | 14 | 10 |
 | 2026 | /seto77/ReciPro/wiki/7.-Diffraction-simulator | /wiki/7.-Diffraction-simulator | 12 | 7 |
 | 2026 | /seto77/ReciPro/issues/9 | /issues/9 | 10 | 10 |
 | 2026 | /seto77/ReciPro/tree/master/Crystallography | /tree/master/Crystallography | 8 | 6 |
@@ -428,15 +430,15 @@ Last updated: 2026-12-22
 
 ## Downloads
 
-Release asset counts collected: 2026-12-22 (UTC)
+Release asset counts collected: 2026-12-23 (UTC)
 
 | Release Tag | Release Date | Asset Name | Download Count | Asset ID | Status |
 | ---- | ---- | ---- | ---- | ---- | ---- |
-| v.4.957 | 2026-12-21 | ReciPro-setup.msi | 79 | 913311881 | current |
-| v.4.957 | 2026-12-21 | ReciPro-setup_arm64.msi | 5 | 913311876 | current |
-| v.4.957 | 2026-12-21 | ReciPro-v.4.957.zip | 16 | 913311877 | current |
+| v.4.957 | 2026-12-21 | ReciPro-setup.msi | 113 | 913311881 | current |
+| v.4.957 | 2026-12-21 | ReciPro-setup_arm64.msi | 9 | 913311876 | current |
+| v.4.957 | 2026-12-21 | ReciPro-v.4.957.zip | 26 | 913311877 | current |
 | v.4.957 | 2026-12-21 | ReciPro-v.4.957_arm64.zip | 4 | 913311874 | current |
-| v.4.957 | 2026-12-21 | ReciProSetup.msi | 4 | 913311878 | current |
+| v.4.957 | 2026-12-21 | ReciProSetup.msi | 6 | 913311878 | current |
 | v.4.956 | 2026-12-09 | ReciPro-setup.msi | 366 | 854819779 | current |
 | v.4.956 | 2026-12-09 | ReciPro-setup_arm64.msi | 4 | 854819778 | current |
 | v.4.956 | 2026-12-09 | ReciPro-v.4.956.zip | 73 | 854819784 | current |
@@ -687,8 +689,8 @@ Release asset counts collected: 2026-12-22 (UTC)
 | v.4.760 | 2020-03-03 | ReciProSetup.msi | 76 | 18427189 | current |
 | v.4.754 | 2020-03-01 | ReciProSetup.msi | 49 | 18388683 | current |
 
-**TOTAL: 37427**
-**ReciPro packages (MSI/ZIP/EXE): 37397**
+**TOTAL: 37477**
+**ReciPro packages (MSI/ZIP/EXE): 37447**
 Archived rows retain the last observed count for assets no longer returned by GitHub.
 
 ## Stats
@@ -696,6 +698,7 @@ Archived rows retain the last observed count for assets no longer returned by Gi
 ### Daily (最大14日保持)
 | Date | Stars | Forks | Open Issues | Watchers |
 | ---- | ---- | ---- | ---- | ---- |
+| 2026-12-23 | 202 | 14 | 43 | 7 |
 | 2026-12-22 | 202 | 14 | 43 | 7 |
 | 2026-12-21 | 202 | 14 | 43 | 7 |
 | 2026-12-20 | 202 | 14 | 43 | 7 |
@@ -709,7 +712,6 @@ Archived rows retain the last observed count for assets no longer returned by Gi
 | 2026-12-12 | 200 | 14 | 43 | 7 |
 | 2026-12-11 | 200 | 14 | 43 | 7 |
 | 2026-12-10 | 199 | 14 | 43 | 7 |
-| 2026-12-09 | 199 | 14 | 43 | 7 |
 
 ### Weekly (最大14週保持)
 | Period | Stars | Forks | Open Issues | Watchers |
@@ -747,4 +749,4 @@ Archived rows retain the last observed count for assets no longer returned by Gi
 | ---- | ---- | ---- | ---- | ---- |
 | 2026 | 202 | 14 | 43 | 7 |
 
-<!-- meta: downloads_collected_date=2026-12-22 last_collected_paths=2026-12-22 last_collected_referrers=2026-12-22 -->
+<!-- meta: downloads_collected_date=2026-12-23 last_collected_paths=2026-12-23 last_collected_referrers=2026-12-23 -->
