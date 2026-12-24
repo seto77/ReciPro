@@ -854,9 +854,9 @@
   </Crystal>
   <Crystal>
     <FlexiblePlane />
-    <A>0.54432</A>
-    <B>0.54432</B>
-    <C>0.54432</C>
+    <A>0.5430941</A>
+    <B>0.5430941</B>
+    <C>0.5430941</C>
     <Alpha>1.5707963267948966</Alpha>
     <Beta>1.5707963267948966</Beta>
     <Gamma>1.5707963267948966</Gamma>
@@ -869,13 +869,13 @@
     <SymmetrySeriesNumber>525</SymmetrySeriesNumber>
     <Name>Silicon (I)</Name>
     <Argb>-16203763</Argb>
-    <PublAuthorName>Dutta B N</PublAuthorName>
-    <PublSectionTitle>Lattice constants and thermal expansion of silicon up to 900 C by X-ray method
+    <PublAuthorName>Hom T, Kiszenick W, Post B</PublAuthorName>
+    <PublSectionTitle>Accurate lattice constants from multiple reflection mesurements II. lattice constants of germanium, silicon and diamond
 Locality: synthetic
-Sample: at T = 615 C
+Sample: at T = 25 C
 
-_database_code_amcsd 0015106</PublSectionTitle>
-    <Journal>Physica Status Solidi 2 (1962) 984-987</Journal>
+_database_code_amcsd 0012843</PublSectionTitle>
+    <Journal>Journal of Applied Crystallography 8 (1975) 457-458</Journal>
     <Atoms>
       <Atoms>
         <X>0</X>
@@ -925,9 +925,9 @@ _database_code_amcsd 0015106</PublSectionTitle>
       <Note />
     </EOSCondition>
     <CellValue>
-      <Item1>0.54432</Item1>
-      <Item2>0.54432</Item2>
-      <Item3>0.54432</Item3>
+      <Item1>0.5430941</Item1>
+      <Item2>0.5430941</Item2>
+      <Item3>0.5430941</Item3>
       <Item4>1.5707963267948966</Item4>
       <Item5>1.5707963267948966</Item5>
       <Item6>1.5707963267948966</Item6>
