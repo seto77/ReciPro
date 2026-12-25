@@ -21,8 +21,9 @@ public class SearchCrystalsTests
     static readonly (string Group, int Records, int Names)[] Counts =
     [
         // 261225Cl 変更前: SiO4 は 6111, 1602
-        ("CO3", 823, 303), ("NO3", 55, 36), ("BO3", 484, 203), ("BO4", 336, 193), ("SiO4", 6112, 1603), ("GeO4", 160, 103), ("PO4", 1555, 1107),
-        ("AsO4", 546, 422), ("VO4", 206, 148), ("SO4", 844, 500), ("SeO4", 18, 18), ("CrO4", 86, 74), ("MoO4", 62, 49), ("WO4", 21, 10),
+        // 261225Cl 変更前: CO3 823, 303・BO4 336, 193・SiO4 6112, 1603・SO4 844, 500。特殊位置からわずかに外れた座標を戻し (WyckoffPosition.SnapToSpecialPosition)、同じ原子を 2 回以上数えなくなった記録の分。独立な集計 (recount/dfix) と同じ
+        ("CO3", 824, 304), ("NO3", 55, 36), ("BO3", 484, 203), ("BO4", 337, 194), ("SiO4", 6116, 1605), ("GeO4", 160, 103), ("PO4", 1555, 1107),
+        ("AsO4", 546, 422), ("VO4", 206, 148), ("SO4", 845, 500), ("SeO4", 18, 18), ("CrO4", 86, 74), ("MoO4", 62, 49), ("WO4", 21, 10),
     ];
 
     /// <summary>境界例 (基・住所・登録名・一致すべき独立席のラベル。空なら一致しない)。groups/cases.md の 64 組</summary>
@@ -51,7 +52,8 @@ public class SearchCrystalsTests
         ("SiO4", "amcsd:0014840", "Jerrygibbsite", ["Si1", "Si2", "Si3", "Si4"]),
         ("SiO4", "amcsd:0009403", "Stishovite", []),
         ("SiO4", "amcsd:0002871", "Seifertite", []),
-        ("SiO4", "amcsd:0002005", "Offretite", ["Si2"]),
+        // ("SiO4", "amcsd:0002005", "Offretite", ["Si2"]), // 261225Cl 変更前: Si1 は、特殊位置から外れた O が二重に数えられて一致しなかった
+        ("SiO4", "amcsd:0002005", "Offretite", ["Si1", "Si2"]),
         ("GeO4", "amcsd:0000976", "MgGeO3", ["Ge1", "Ge2"]),
         ("GeO4", "amcsd:0003733", "MgGeO3", []),
         ("GeO4", "amcsd:0009164", "Argutite", []),
@@ -208,17 +210,19 @@ public class SearchCrystalsTests
     static readonly (string Network, string Class, int Records, int Names)[] ClassCounts =
     [
         // 261225Cl 変更前: Si+Al の ino 1473, 359・tecto 1157, 240
-        ("Si+Al", "neso", 1457, 325), ("Si+Al", "soro", 739, 282), ("Si+Al", "cyclo", 519, 206), ("Si+Al", "ino", 1472, 359), ("Si+Al", "phyllo", 766, 240), ("Si+Al", "tecto", 1159, 240),
+        // 261225Cl 変更前: Si+Al の soro 739, 282・cyclo 519, 206・tecto 1159, 240、Si の soro 836, 305・cyclo 601, 222・tecto 782, 174 (理由は Counts と同じ)
+        ("Si+Al", "neso", 1457, 325), ("Si+Al", "soro", 738, 281), ("Si+Al", "cyclo", 520, 206), ("Si+Al", "ino", 1472, 359), ("Si+Al", "phyllo", 766, 240), ("Si+Al", "tecto", 1163, 243),
         // 261225Cl 変更前: Si の neso 1679, 391・soro 834, 305・ino 1464, 358
-        ("Si", "neso", 1677, 390), ("Si", "soro", 836, 305), ("Si", "cyclo", 601, 222), ("Si", "ino", 1465, 359), ("Si", "phyllo", 751, 230), ("Si", "tecto", 782, 174),
+        ("Si", "neso", 1677, 390), ("Si", "soro", 835, 304), ("Si", "cyclo", 602, 222), ("Si", "ino", 1465, 359), ("Si", "phyllo", 751, 230), ("Si", "tecto", 786, 177),
     ];
 
     /// <summary>261217Cl 追加: linkage の isolated / linked のレコード数と登録名数 (a4 §5、tables.md。両方に一致する記録がある)</summary>
     static readonly (string Group, string Network, int IsolatedRecords, int IsolatedNames, int LinkedRecords, int LinkedNames)[] LinkageCounts =
     [
         // 261225Cl 変更前: SiO4 の linked は Si+Al 4654, 1297、Si 4432, 1249
-        ("SiO4", "Si+Al", 1705, 409, 4655, 1298), ("SiO4", "Si", 1977, 483, 4435, 1250), ("SO4", null, 835, 493, 11, 10), ("PO4", null, 1289, 858, 299, 274),
-        ("CO3", null, 819, 300, 7, 7), ("BO3", null, 371, 116, 122, 90), ("AsO4", null, 533, 413, 14, 11), ("BO4", null, 107, 57, 230, 140),
+        // 261225Cl 変更前: SiO4 は Si+Al 1705, 409, 4655, 1298、Si 1977, 483, 4435, 1250、SO4 835, 493, …、CO3 819, 300, …、BO4 …, 230, 140 (理由は Counts と同じ)
+        ("SiO4", "Si+Al", 1704, 408, 4659, 1300), ("SiO4", "Si", 1976, 482, 4439, 1252), ("SO4", null, 836, 493, 11, 10), ("PO4", null, 1289, 858, 299, 274),
+        ("CO3", null, 820, 301, 7, 7), ("BO3", null, 371, 116, 122, 90), ("AsO4", null, 533, 413, 14, 11), ("BO4", null, 107, 57, 231, 141),
         ("GeO4", null, 70, 54, 94, 55), ("CrO4", null, 68, 58, 19, 17), ("VO4", null, 168, 123, 39, 27), ("NO3", null, 55, 36, 0, 0),
         ("MoO4", null, 60, 47, 2, 2), ("WO4", null, 21, 10, 0, 0), ("SeO4", null, 18, 18, 0, 0),
     ];
@@ -330,7 +334,7 @@ public class SearchCrystalsTests
 
         // silicate_class・network は SiO4 を含意するので、linkage と一緒に group を省いてよい (codex2 a5 §1)
         Assert.Equal(233, (int)s.CallOk("search_crystals", new JsonObject { ["silicate_class"] = "sorosilicate", ["linkage"] = "isolated", ["limit"] = 0 })["total_records"]!);
-        Assert.Equal(4435, (int)s.CallOk("search_crystals", new JsonObject { ["network"] = "Si", ["linkage"] = "linked", ["limit"] = 0 })["total_records"]!); // 261225Cl 変更前: 4432
+        Assert.Equal(4439, (int)s.CallOk("search_crystals", new JsonObject { ["network"] = "Si", ["linkage"] = "linked", ["limit"] = 0 })["total_records"]!); // 261225Cl 変更前: 4432 → 4435 (温度因子の直し) → 4439 (特殊位置の直し)
 
         // 席の数と橋の数の集合 (Epidote 0000226: Si1 は孤立、Si2・Si3 は Si2O7)。bridge_counts は集合で、ラベルと並ばない
         var ep = s.CallOk("search_crystals", new JsonObject { ["group"] = "SiO4", ["name_contains"] = "epidote", ["limit"] = 500 })["items"]!.AsArray().First(i => (string)i!["record"] == "amcsd:0000226")!;
@@ -396,11 +400,11 @@ public class SearchCrystalsTests
         Assert.True((int)dl["total_records"]! > (int)dq["total_records"]!);
         Assert.Equal("Quartz", names(dl)[0]);
 
-        // 名前ごとに 1 件: CO3 の 303 名、数の和は 823 件
+        // 名前ごとに 1 件: CO3 の 304 名、数の和は 824 件 (261225Cl 変更前: 303 名・823 件)
         var one = search(new JsonObject { ["group"] = "CO3", ["one_per_name"] = true, ["limit"] = 500 });
-        Assert.Equal(303, (int)one["returned"]!);
-        Assert.Equal(823, one["items"]!.AsArray().Sum(i => (int)i!["records_with_this_name"]!));
-        Assert.Equal(303, names(one).Distinct(StringComparer.OrdinalIgnoreCase).Count());
+        Assert.Equal(304, (int)one["returned"]!);
+        Assert.Equal(824, one["items"]!.AsArray().Sum(i => (int)i!["records_with_this_name"]!));
+        Assert.Equal(304, names(one).Distinct(StringComparer.OrdinalIgnoreCase).Count());
 
         // 元素の数・文献・年・密度
         var oxides = search(new JsonObject { ["elements_all"] = new JsonArray("O"), ["element_count_min"] = 2, ["element_count_max"] = 2, ["limit"] = 0 });
@@ -453,7 +457,8 @@ public class SearchCrystalsTests
         var g4 = s.CallOk("search_crystals", new JsonObject { ["group"] = "BO4", ["limit"] = 0 })["group"]!;
         Assert.True((double)g3["next_min_distance_angstrom"]! >= (double)g4["max_distance_angstrom"]!);
         Assert.Equal(779, tri.Count); // a2.md §3.1: 一致した独立席の数
-        Assert.Equal(612, tet.Count);
+        // Assert.Equal(612, tet.Count); // 261225Cl 変更前: Hundholmenite-(Y) 0018904 の B の席が加わった (O を二重に数えなくなった)
+        Assert.Equal(613, tet.Count);
         Assert.Empty(tri.Set.Intersect(tet.Set));
     }
 
@@ -485,7 +490,7 @@ public class SearchCrystalsTests
 
         // 名前つきの基の表は、先に名前で絞った検索で作っても全件の表になる (未調査を不一致として覚えない)
         Assert.Equal(52, (int)s.CallOk("search_crystals", new JsonObject { ["group"] = "CO3", ["name_contains"] = "calcite", ["limit"] = 0 })["total_records"]!);
-        Assert.Equal(823, (int)s.CallOk("search_crystals", new JsonObject { ["group"] = "CO3", ["limit"] = 0 })["total_records"]!);
+        Assert.Equal(824, (int)s.CallOk("search_crystals", new JsonObject { ["group"] = "CO3", ["limit"] = 0 })["total_records"]!);
 
         // 頁送り: offset と limit で全件を重ならずにたどれる
         var p1 = s.CallOk("search_crystals", new JsonObject { ["group"] = "NO3", ["limit"] = 30 })["items"]!.AsArray().Select(i => (string)i!["record"]).ToList();
@@ -505,21 +510,21 @@ public class SearchCrystalsTests
         Assert.All(cold["items"]!.AsArray(), i => Assert.True((double)i!["temperature_k"]! <= 300));
         Assert.Contains(cold["notes"]!.AsArray(), n => (string)n!["code"] == "TEMPERATURE_UNKNOWN");
 
-        // 除いた数は、基に合った記録の中で数える (CO3 の 823 件のうち、温度の無いもの 651・圧力の無いもの 656・モデル 0)
+        // 除いた数は、基に合った記録の中で数える (CO3 の 824 件のうち、温度の無いもの 652・圧力の無いもの 657・モデル 0。261225Cl 変更前: 823・651・656。加わった Asgruvanite-(Ce) 0021809 には温度・圧力の記載が無い)
         string note(JsonObject r, string code) => (string)r["notes"]!.AsArray().FirstOrDefault(n => (string)n!["code"] == code)?["message"];
         var t = s.CallOk("search_crystals", new JsonObject { ["group"] = "CO3", ["temperature_k_max"] = 10000, ["limit"] = 0 });
         Assert.Equal(172, (int)t["total_records"]!);
-        Assert.StartsWith("651 ", note(t, "TEMPERATURE_UNKNOWN"));
+        Assert.StartsWith("652 ", note(t, "TEMPERATURE_UNKNOWN"));
         var pr = s.CallOk("search_crystals", new JsonObject { ["group"] = "CO3", ["pressure_gpa_max"] = 10000, ["limit"] = 0 });
         Assert.Equal(167, (int)pr["total_records"]!);
-        Assert.StartsWith("656 ", note(pr, "PRESSURE_UNKNOWN"));
+        Assert.StartsWith("657 ", note(pr, "PRESSURE_UNKNOWN"));
         var mo = s.CallOk("search_crystals", new JsonObject { ["group"] = "CO3", ["exclude_models"] = true, ["limit"] = 0 });
-        Assert.Equal(823, (int)mo["total_records"]!);
+        Assert.Equal(824, (int)mo["total_records"]!);
         Assert.Null(note(mo, "MODELS_EXCLUDED"));
-        // 温度と圧力を一緒に: 圧力の段の除外は温度の段を通った記録の中で数える (823 → 温度不明 651 → 圧力不明 148 → 24。261217Cl 追加)
+        // 温度と圧力を一緒に: 圧力の段の除外は温度の段を通った記録の中で数える (824 → 温度不明 652 → 圧力不明 148 → 24。261217Cl 追加)
         var tp = s.CallOk("search_crystals", new JsonObject { ["group"] = "CO3", ["temperature_k_min"] = 0, ["pressure_gpa_min"] = 0, ["limit"] = 0 });
         Assert.Equal(24, (int)tp["total_records"]!);
-        Assert.StartsWith("651 ", note(tp, "TEMPERATURE_UNKNOWN"));
+        Assert.StartsWith("652 ", note(tp, "TEMPERATURE_UNKNOWN"));
         Assert.StartsWith("148 ", note(tp, "PRESSURE_UNKNOWN"));
 
         // 圧力の換算 (17 kbar = 1.7 GPa ちょうど) と、上限だけの記載 (Calaverite "P = <0.5 GPa") は値の無い記録と同じ扱い
@@ -541,7 +546,8 @@ public class SearchCrystalsTests
 
         // 自由な指定: 角度と下限の無い C の 3 配位は、名前つきの CO3 より多い (プロパン水和物・セピオライトが入る)
         var free = s.CallOk("search_crystals", new JsonObject { ["group"] = new JsonObject { ["center"] = "C", ["count"] = 3, ["max_distance_angstrom"] = 1.45 }, ["limit"] = 0 });
-        Assert.Equal(831, (int)free["total_records"]!);
+        // Assert.Equal(831, (int)free["total_records"]!); // 261225Cl 変更前 (Asgruvanite-(Ce) が加わった)
+        Assert.Equal(832, (int)free["total_records"]!);
         Assert.Null(free["group"]!["name"]);
 
         // 誤り
