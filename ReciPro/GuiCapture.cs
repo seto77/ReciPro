@@ -1,6 +1,6 @@
 using System.Collections.Generic;
 using Crystallography.OpenGL;
-//using System.Drawing; //260820Cl 削除 (/simplify): ハーネスへの移動後は未使用
+using System.Drawing; // 260820Cl に削除、261226Cl に戻した (STEM の欄の切り出し)
 using System.Drawing.Imaging;
 using System.IO;
 using System.Linq;
@@ -275,7 +275,22 @@ internal sealed class GuiCapture : GuiCaptureHarness
                 },
                 prepare: sim.PrepareCaptureForGuiAudit, // 現在モードの Simulate を起動 (HRTEM/POTENTIAL は同期、STEM は非同期)
                 waitStable: true,
-                capture: () => CaptureScreen(GetWindowVisualBounds(sim), sim, trace, name, retryIfSolid: true),
+                // capture: () => CaptureScreen(GetWindowVisualBounds(sim), sim, trace, name, retryIfSolid: true), // 261226Cl 変更前
+                capture: () =>
+                {
+                    var window = GetWindowVisualBounds(sim);
+                    var shot = CaptureScreen(window, sim, trace, name, retryIfSolid: true);
+                    // 261226Cl 追加: STEM の計算の設定の欄は、計算を終えた画面から切り出して、既定パスの crop を上書きする
+                    // (既定の crop は HRTEM の画面で一時的に出して撮るので、言語によって下端に別の欄が重なり、計算の結果の行も空になる)
+                    if (shot != null && suffix == "stem")
+                    {
+                        var group = new Rectangle(GetScreenLocation(sim.StemOptionGroup), sim.StemOptionGroup.Size);
+                        group.Offset(-window.X, -window.Y);
+                        using var crop = shot.Clone(Rectangle.Intersect(group, new Rectangle(Point.Empty, shot.Size)), shot.PixelFormat);
+                        crop.Save(Path.Combine(outDir, BuildCapturePath(sim, sim.StemOptionGroup) + ".png"), ImageFormat.Png);
+                    }
+                    return shot;
+                },
                 // restore: () => restoreShowcase?.Invoke()); // 261128Cl 追加 // 261226Cl 変更前
                 restore: () => { restoreShowcase?.Invoke(); restoreVibration?.Invoke(); }); // 261226Cl 変更
 

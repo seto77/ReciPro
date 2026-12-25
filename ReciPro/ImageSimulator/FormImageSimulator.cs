@@ -431,6 +431,9 @@ public partial class FormImageSimulator : FormBase
     /// <summary>--capture 用: EDX 要求の GroupBox (スクロール下端に来て全体像に写らないため単体で撮る)</summary>
     internal Control EdxOptionGroup => groupBoxSTEMoption4;
 
+    /// <summary>261226Cl 追加: --capture 用。STEM の計算の設定の GroupBox (計算を終えた STEM の画面から切り出す)</summary>
+    internal Control StemOptionGroup => groupBoxSTEMoption2;
+
     /// <summary>260802Cl 追加: --capture 用。run 完了後に表示信号を EDX へ切り替える。
     /// EDX を選べるようになるのは結果が公開されてからなので、Simulate を投げる前には設定できない。</summary>
     internal bool CaptureSelectEdxAfterRun;
