@@ -107,7 +107,7 @@ title: 通过 AI 助手使用 ReciPro（MCP）
 ### 定量分析 {#quantitative}
 
 - 为便于观察，图中的灰度和斑点大小经过调整。比较强度时，请使用[结果文件夹](#files)中保存的数值（CSV 文件和 NumPy 数组）。
-- 每次只改变一个参数，检查所关注的强度变化是否足够小，能否满足分析要求。对于 STEM，先固定计算方法并减小角度步长。然后，若使用“共享矩阵”，改变弹性散射角上限和 HOLZ 层数；若使用“逐入射方向”，改变衍射波数（见 [STEM 的精度和适用范围](../9-hrtem-stem-simulator/2-stem-simulation.md#method-accuracy)）。
+- 每次只改变一个参数，检查所关注的强度变化是否足够小，能否满足分析要求。对于 STEM，请固定计算方法。若使用“共享矩阵”，将自动角分辨率的结果与较细角分辨率的结果进行比较；若使用“逐入射方向”，减小角分辨率的数值，并改变衍射波数（见 [STEM 的精度和适用范围](../9-hrtem-stem-simulator/2-stem-simulation.md#method-accuracy)）。
 - 确认晶体结构和原子位移参数适用于您的样品。
 
 ??? info "强度的定义"
@@ -117,7 +117,7 @@ title: 通过 AI 助手使用 ReciPro（MCP）
     | SAED（动力学） | 入射波振幅为 1 时，出射面上各衍射波的强度 \|ψ~g~\|²。各厚度下的强度不单独归一化。 |
     | SAED（运动学） | 电子衍射结构因子模的平方 \|F~g~\|²，以及相对于整个计算范围内最强反射的强度。即使只指定部分反射，参照的仍是整个范围内的最强反射。表中列出激发误差。强度不按激发误差或厚度加权。 |
     | CBED | 入射波振幅为 1 时各入射方向的衍射强度。衍射盘重叠时，图中显示各盘强度之和（不计算干涉）。 |
-    | STEM | 到达探测器的电子占入射电子的估计比例，包括弹性散射和热漫散射。若“共享矩阵”的弹性散射角上限低于探测器内角，像中只有模型计算的热漫散射贡献。实际探测器信号还可能含有弹性散射贡献。 |
+    | STEM | 计算得到的、到达探测器的电子占入射电子的比例（弹性散射与热漫散射之和）。弹性散射部分和热漫散射部分也会分别返回。 |
     | HRTEM | 以无样品、无物镜光阑时的入射强度为基准的相对强度。 |
     | EBSD | 任意单位。 |
 
@@ -371,7 +371,7 @@ AI 助手也能运行您在[宏编辑器](index.md)中保存的宏，适合处�
     |------|----------|----------|
     | `simulate_saed` | SAED 花样及强度随厚度的变化（布洛赫波法）。选择 `kinematical` 时，根据零阶劳厄带的结构因子计算运动学衍射花样 | 200 kV。动力学计算默认 240 束（`beams` 为 8–1000），厚度 50 nm，最多 1001 个厚度。运动学计算忽略束数和厚度，倒格矢长度上限默认为 10 nm⁻¹（`g_max_nm_inv` 为 1–50）。可用 `reflections` 选取最多 64 个反射用于表格和曲线，不影响完整花样 |
     | `simulate_cbed` | CBED 花样及各衍射盘的强度（布洛赫波法） | 200 kV，会聚半角 6 mrad，盘内分辨率 0.1 mrad/px，64 束（8–1000），厚度 50 nm。最多 41 个厚度，衍射盘直径为 2–600 像素，振幅数组的估计大小不得超过 2 GiB。实际入射方向间距见 `direction_spacing_mrad` |
-    | `simulate_stem` | STEM 像（弹性散射 + 热漫散射），每次计算一个探测器的信号 | 200 kV，HAADF，会聚半角 25 mrad，角分辨率 0.4 mrad，无像差，厚度 20 nm，视场 2 nm，像素尺寸 0.01 nm。探测器可选 BF（0–5 mrad）、ABF（12–24 mrad）、LAADF（26–60 mrad）、HAADF（80–250 mrad），或用 `detector_mrad` 自定义角度（0 ≤ 内角 < 外角 ≤ 1000 mrad）。`detector` 和 `detector_mrad` 二选一。用 `method` 指定[计算方法](../9-hrtem-stem-simulator/2-stem-simulation.md#calculation-methods)（默认 `auto`）。对于 `shared_matrix`，用 `holz_layers`（0–8）和 `elastic_limit_mrad`（从会聚半角到 250 mrad），省略的参数自动选择。对于 `per_direction`，用 `beams`（默认 80，范围 8–1000）。厚度最多取 21 个值，离焦量最多取 21 个值，总计最多 64 幅像。 请在 STEM 窗口或通过宏计算 EDX 分布图。 |
+    | `simulate_stem` | STEM 像（弹性散射 + 热漫散射），每次计算一个探测器的信号 | 200 kV，HAADF，会聚半角 25 mrad，角分辨率自动，无像差，厚度 20 nm，视场 2 nm，像素尺寸 0.01 nm。探测器可选 BF（0–5 mrad）、ABF（12–24 mrad）、LAADF（26–60 mrad）、HAADF（80–250 mrad），或用 `detector_mrad` 自定义角度（0 ≤ 内角 < 外角 ≤ 1000 mrad）。`detector` 和 `detector_mrad` 二选一。用 `method` 指定[计算方法](../9-hrtem-stem-simulator/2-stem-simulation.md#calculation-methods)（默认 `auto`）。对于 `per_direction`，还可用 `beams` 指定束数（默认 80，范围 8–1000）。厚度最多取 21 个值，离焦量最多取 21 个值，总计最多 64 幅像。 请在 STEM 窗口或通过宏计算 EDX 分布图。 |
     | `simulate_hrtem` | HRTEM 像，同时返回点分辨率和信息极限 | 200 kV，Cs 为 1 mm，Cc 为 1.4 mm，能量展宽 0.8 eV，物镜光阑半角 12 mrad，Scherzer 离焦，80 束（8–1000），厚度 20 nm，视场 2 nm，像素尺寸 0.01 nm。默认采用线性成像模型（`coherence_model` 可选 `linear` 或 `tcc`）。厚度最多取 21 个值，离焦量最多取 21 个值，总计最多 64 幅像 |
     | `simulate_ebsd` | EBSD 花样（方法与 [EBSD 模拟器](../12-ebsd-simulation.md)相同）。用平行于样品表面的晶面和指向下坡方向的晶向指定各取向 | 20 kV，样品倾角 −70°（符号与 EBSD 模拟器一致，对应 `electron_trajectory` 中的 +70°），主花样中每个方向 32 束（16–128），主花样 256 × 256 点（可选 128、256、384、512；EBSD 模拟器默认为 384），探测器 400 × 400 像素，入射电子 200 万个。每次最多 12 个取向 |
     | `run_saved_macro` | 运行[您已授权的宏](#own-macros)（可用 `list_saved_macros` 列出） | 默认超时时间 10 分钟，提交任务时可设为 0.1 到 60 分钟 |

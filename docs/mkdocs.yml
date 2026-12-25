@@ -730,6 +730,9 @@ extra:
       - appendix/a3-bloch-wave/stem.md
       - 20-macro/1-built-in-functions.md
       - 20-macro/4-ai-mcp.md
+      - 9-hrtem-stem-simulator/index.md
+      - troubleshooting.md
+      - faq.md
 
 nav:
   - Home: index.md

@@ -316,13 +316,11 @@ ReciPro.StructureViewer.Export3DModel('D:/print/NaCl_edges.stl', maxSizeInMM=60,
 | `#.ImageWidth` / `#.ImageHeight` | 影像尺寸（像素） |
 | `#.ImageSize(width, height)` | 設定影像尺寸（像素） |
 | `#.ImageResolution` | 影像解析度 (nm/pixel) |
-| `STEM.AngularResolution` | 會聚束的角解析度 (mrad)。此值必須大於 0 且小於 `STEM.ConvergenceAngle`。 |
+| `STEM.AngularResolution` | 會聚束的角解析度 (mrad)。0（預設）為自動：「共用矩陣」只計算以較粗步長排列的入射方向，並在其間內插；「逐入射方向」使用 0.4 mrad（會聚半角較小時更細）。設為正值（0.001–1，且小於 `STEM.ConvergenceAngle`）時，「共用矩陣」以該步長（或略細的步長）計算所有方向，不進行內插；「逐入射方向」也使用該步長 |
 | `STEM.SliceThickness` | TDS 計算的切片厚度 (nm)；僅逐入射方向使用 |
-| `STEM.Method` | 計算方法：`"auto"`（預設；可用時為 `"shared_matrix"`，否則為 `"per_direction"`）、`"shared_matrix"`（共用矩陣）或 `"per_direction"`（逐入射方向）。參見[計算方法](../9-hrtem-stem-simulator/2-stem-simulation.md#calculation-methods)。請最先設定：當該方法無法使用 `TdsKernel` 與 `HolzBothSides` 的目前值時，會將其恢復為預設值（`"auto"` 時總是恢復） |
-| `STEM.HolzLayers` | 共用矩陣在零階勞厄帶兩側各納入的高階勞厄帶層數，範圍為 0–8。設為 −1（預設）時自動選擇 |
-| `STEM.ElasticLimit` | 「共用矩陣」的彈性散射角上限（mrad），範圍從會聚半角到 523。設為 0（預設）時自動選擇，計算 EDX 分布圖時會提高上限 |
+| `STEM.Method` | 計算方法：`"auto"`（預設；使用 `"shared_matrix"`，若設定了只有 `"per_direction"` 才有的選項，則使用 `"per_direction"`）、`"shared_matrix"`（共用矩陣）或 `"per_direction"`（逐入射方向）。參見[計算方法](../9-hrtem-stem-simulator/2-stem-simulation.md#calculation-methods)。請最先設定：當該方法無法使用 `TdsKernel` 與 `HolzBothSides` 的目前值時，會將其恢復為預設值（`"auto"` 時總是恢復） |
 | `STEM.HolzBothSides` | 僅逐入射方向使用。在繞射束基組中加入零層兩側的高階勞厄帶 (HOLZ)（true/false，預設 true）。候選束在 g → −g 下閉合並對每一對（g，−g）按兩束估計重要度之和排序，由此決定各勞厄層的束數，總數約為指定的數目。束數相同時，計算時間可能比單側基組更長。false 為單側基組（主要是厄瓦爾德球一側），在測試中，即使束數很多，TDS 強度也偏低百分之幾。不儲存 |
-| `STEM.TdsKernel` | TDS 計算的偵測器核：`"default"`（共用矩陣時為 `"momentum"`，逐入射方向時為 `"local"`）、`"momentum"`（僅共用矩陣；分別處理兩個相干波的動量）、`"local"`（局域近似；在窄明場偵測器中可能給出負的漫散射強度）或 `"midpoint"`（僅逐入射方向，實驗性；將偵測器環按每對束的平均動量平移）。原子位移為異向性時，`"momentum"` 一律使用位移張量，`"local"` 遵循選項 **吸收中直接使用原子位移張量**，`"midpoint"` 對每個反射使用其方向上的 B 值。不儲存 |
+| `STEM.TdsKernel` | 僅逐入射方向使用。TDS 計算的偵測器核：`"default"`（與 `"local"` 相同）、`"local"`（局域近似；在窄明場偵測器中可能給出負的漫散射強度）或 `"midpoint"`（實驗性；將偵測器環按每對束的平均動量平移）。原子位移為異向性時，`"local"` 遵循選項 **吸收中直接使用原子位移張量**，`"midpoint"` 對每個反射使用其方向上的 B 值。不儲存 |
 | `STEM.Threads` | STEM 計算的執行緒數上限。設為 0（預設）時，以可用的邏輯處理器數目為上限。若同時執行其他耗用大量資源的程式，可設為正值來限制平行運算。計算時間會增加，但影像不變（容許捨入誤差）。此設定不會儲存 |
 | `HRTEM.Mode_LinearImage()` | 使用線性成像（準同調）模型 |
 | `HRTEM.Mode_TCC()` | 使用 TCC（透射交叉係數）模型 |
@@ -352,9 +350,9 @@ ReciPro.StructureViewer.Export3DModel('D:/print/NaCl_edges.stl', maxSizeInMM=60,
 | `STEM.DisplayTDS()` | 僅顯示 TDS（非彈性）分量 |
 | `STEM.EdxEnabled` | 啟用 EDX 分布圖，計算各內殼層產生的空位數。在 STEM 視窗勾選 **譜線系 (Kα, Lα…)** 也可計算特性 X 射線光子數分布圖。 |
 | `STEM.GetImageValues(thicknessIndex, defocusIndex)` | 傳回上次計算中目前顯示的 STEM 訊號（兩者、彈性、TDS 或所選的 EDX 分布圖）在顯示正規化與模糊處理前的原始值。傳回值為一維 `double[]` 陣列，逐列排列，共寬 × 高個元素，第 0 列在最上方。「兩者」、「彈性」和 TDS 的數值表示入射電子中到達偵測器的比例。`thicknessIndex` 和 `defocusIndex` 依影像序列的順序從 0 起算，單張影像可省略 |
-| `STEM.BasisSummary()` | 傳回最近一次 STEM 計算（即 `STEM.GetImageValues` 讀取的像）所用繞射束基組的摘要：束數（及要求的束數）、晶帶軸及其與入射束的偏離角、各勞厄帶層 l 的束數及其面內範圍、中心落在偵測器環內的彈性束數、偵測器內最低的 HOLZ 環及其環帶在基組內的束數，以及所用選項。共用矩陣時：入射方向數、求解的矩陣的個數與維數、彈性散射角上限、所含的勞厄帶、第一階勞厄帶的環以及 TDS 的核 |
+| `STEM.BasisSummary()` | 傳回最近一次 STEM 計算（即 `STEM.GetImageValues` 讀取的像）所用繞射束基組的摘要：束數（及要求的束數）、晶帶軸及其與入射束的偏離角、各勞厄帶層 l 的束數及其面內範圍、中心落在偵測器環內的彈性束數、偵測器內最低的 HOLZ 環及其環帶在基組內的束數，以及所用選項。共用矩陣時：原子層的層數與週期、實際計算了晶體中的波的入射方向個數與間隔，以及熱振動受到限制的原子 |
 | `HRTEM.GetImageValues(thicknessIndex, defocusIndex)` | 傳回最近一次計算的 HRTEM 影像在顯示正規化與模糊處理前的原始強度，以入射束強度為 1。傳回值為一維 `double[]` 陣列，逐列排列，共寬 × 高個元素，第 0 列在最上方。`thicknessIndex` 和 `defocusIndex` 依影像序列的順序從 0 起算，單張影像可省略。若影像模擬器最近一次計算的不是 HRTEM 影像，或計算尚未完成，呼叫就會失敗 |
-| `STEM.RunInfo()`, `HRTEM.RunInfo()` | 以英文文字傳回最後一次 STEM 或 HRTEM 計算的條件：晶體（附結構識別值）、電壓、要求的束數與實際束數（共用矩陣時為一個矩陣所含束數的最大值）、光學條件、厚度與散焦值、晶體取向、散射因子與吸收模型、求解方法，以及不同於預設值的模型設定。這些是該次計算所用的條件，而非目前的條件；如果最後一次計算是另一種類型或未完成，則呼叫會失敗。 |
+| `STEM.RunInfo()`, `HRTEM.RunInfo()` | 以英文文字傳回最後一次 STEM 或 HRTEM 計算的條件：晶體（附結構識別值）、電壓、要求的束數與實際束數（共用矩陣時不列出）、光學條件、厚度與散焦值、晶體取向、散射因子與吸收模型、求解方法，以及不同於預設值的模型設定。這些是該次計算所用的條件，而非目前的條件；如果最後一次計算是另一種類型或未完成，則呼叫會失敗。 |
 
 ### 儲存影像
 

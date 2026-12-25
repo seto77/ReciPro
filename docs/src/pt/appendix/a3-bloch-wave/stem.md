@@ -48,7 +48,7 @@ $$I(-\mathbf q)=I(\mathbf q)^{*}$$
 
 e o conjunto de $\mathbf q$ gerado por todos os pares de feixes é fechado sob $\mathbf q\rightarrow-\mathbf q$. A soma é portanto real por construção, e **qualquer parte imaginária que sobreviva é erro numérico, não física**.
 
-Na prática uma pequena parte imaginária sobrevive, porque a amplitude em $\mathbf k+\mathbf q$ é obtida por interpolação bilinear na grade quadrada finita de direções de incidência (veja [Amostragem angular da sonda](#angular-sampling)). Isso faz com que $I(-\mathbf q)$ e $I(\mathbf q)^{*}$ difiram de uma quantidade da ordem de $h^{2}$, onde $h$ é o passo angular. A grade alinhada com a rede recíproca (**Matriz comum**, e **Por direção** quando todas as reflexões utilizadas caem sobre ela) não precisa de interpolação e não tem essa fonte de erro.
+Na prática uma pequena parte imaginária sobrevive, porque a amplitude em $\mathbf k+\mathbf q$ é obtida por interpolação bilinear na grade quadrada finita de direções de incidência (veja [Amostragem angular da sonda](#angular-sampling)). Isso faz com que $I(-\mathbf q)$ e $I(\mathbf q)^{*}$ difiram de uma quantidade da ordem de $h^{2}$, onde $h$ é o passo angular. Na grade alinhada com a rede recíproca (**Matriz comum**, e **Por direção** quando todas as reflexões utilizadas caem sobre ela), tanto $\mathbf k$ quanto $\mathbf k+\mathbf q$ são pontos da grade, portanto esse erro não ocorre.
 
 Escrevendo um pixel somado como $a+ib$, a maneira correta de reduzi-lo a uma imagem real é tomar a **parte real** $a$. Essa é a projeção ortogonal sobre o eixo real e é idêntica a simetrizar primeiro os coeficientes,
 
@@ -68,38 +68,50 @@ Por isso o ReciPro reconstrói as imagens elástica, TDS e STEM-EDX a partir da 
 
 ---
 
-## Uma matriz para muitas direções de incidência {#shared-matrix}
+## Uma matriz de espalhamento para muitas direções de incidência {#shared-matrix}
 
-**Matriz comum**, nas opções de STEM, resolve muitas direções de incidência com uma só matriz. Considere primeiro o potencial projetado. Sejam $\mathbf g$ os vetores da rede recíproca perpendiculares ao feixe e $\boldsymbol\kappa$ um ponto da primeira zona de Brillouin. As ondas com vetores de onda transversais $\boldsymbol\kappa+\mathbf g$ só se acoplam entre si. Com a matriz de estrutura $\mathsf A$ desse conjunto e os seus autovalores $\gamma_j$, a matriz de espalhamento para a espessura $t$ é
+**Matriz comum**, nas opções de STEM, divide o cristal em camadas de átomos paralelas a um plano reticular. Esta seção descreve, nesta ordem, as ondas espalhadas elasticamente, o espalhamento térmico difuso (TDS) e a interpolação entre as direções de incidência.
 
-$$\mathsf S(t)=\exp(2\pi i\,\mathsf A\,t)=\mathsf C\,\mathrm{diag}\!\left(e^{2\pi i\gamma_j t}\right)\mathsf C^{-1}$$
+**Ondas espalhadas elasticamente.** Sejam $\mathbf g$ os vetores recíprocos da rede bidimensional das camadas e $\boldsymbol\kappa$ um ponto da primeira zona de Brillouin. As ondas com vetores de onda transversais $\boldsymbol\kappa+\mathbf g$ só se acoplam com ondas do mesmo $\boldsymbol\kappa$. Se $\mathsf T_n$ é o espalhamento pela camada $n$ e $\mathsf P_n$ a propagação livre até a camada seguinte, a matriz de espalhamento para a espessura $t$ é o produto deles na ordem das camadas:
 
-A solução para a onda incidente $\boldsymbol\kappa+\mathbf g_0$ é a coluna $\mathbf g_0$ de $\mathsf S$. Portanto, uma única matriz de espalhamento dá as soluções para todas as direções de incidência que diferem por um vetor da rede recíproca. Para toda a sonda, a matriz de estrutura e a matriz de espalhamento são diagonais em blocos, com um bloco para cada $\boldsymbol\kappa$. As rotações e os espelhos do eixo de zona relacionam alguns dos blocos entre si e reduzem ainda mais o número a resolver.
+$$\mathsf S(t)=\mathsf P_N\mathsf T_N\cdots\mathsf P_2\mathsf T_2\,\mathsf P_1\mathsf T_1$$
+
+$\mathsf T_n$ é a mudança de fase causada pelo potencial projetado dos átomos da camada, em média sobre a vibração térmica. As amplitudes das ondas de saída para a onda incidente $\boldsymbol\kappa+\mathbf g_0$ formam a coluna $\mathbf g_0$ de $\mathsf S$. Portanto, uma única matriz de espalhamento dá as ondas de saída para todas as direções de incidência cujos vetores de onda transversais diferem por um vetor da rede recíproca. Para toda a sonda, a matriz de espalhamento é diagonal em blocos, com um bloco para cada $\boldsymbol\kappa$. A simetria do cristal relaciona alguns dos blocos entre si e reduz ainda mais o número a calcular.
+
+A matriz $\mathsf S$ completa não é necessária. Apenas as ondas incidentes necessárias passam pelas camadas, uma após a outra, por meio de transformadas rápidas de Fourier (FFT). Os autoestados do produto sobre um período são as ondas de Bloch, que também são periódicas na profundidade. As alturas dos átomos são mantidas, de modo que o espalhamento para as zonas de Laue de ordem superior é incluído sem que seja preciso escolher o número delas.
 
 Seja $T_{\mathbf p,\mathbf K}(t)$ a amplitude com vetor de onda transversal $\mathbf p$ na superfície de saída para a onda incidente $\mathbf K$. Os coeficientes de Fourier da imagem elástica, sem dispersão de foco, são
 
 $$I_{\mathrm{ela}}(\mathbf q,t)=\frac{1}{W}\sum_{\mathbf K}L(\mathbf K)\,L^{*}(\mathbf K+\mathbf q)\sum_{\mathbf p}w_{\mathbf K,\mathbf q}(\mathbf p)\,T_{\mathbf p,\mathbf K}(t)\,T^{*}_{\mathbf p,\mathbf K+\mathbf q}(t),\qquad W=\sum_{\mathbf K}w_{\mathbf K}$$
 
-em que $L$ é o fator de fase da lente. Cada direção de incidência $\mathbf K$ da grade representa a região mais próxima dela (a sua célula de Wigner-Seitz, a seguir chamada célula). O peso $w_{\mathbf K,\mathbf q}(\mathbf p)$ é a fração dessa célula em que $\mathbf K$ e $\mathbf K+\mathbf q$ ficam dentro da abertura e $\mathbf p$ dentro do detector, quando os três são deslocados juntos. $w_{\mathbf K}$ é a fração da célula dentro da abertura. Longe das bordas, os pesos valem 0 ou 1. Para TDS e EDX, só a abertura entra no peso. Se as direções de incidência estiverem em uma grade cujos passos dividem os vetores da rede recíproca, tanto $\mathbf K$ quanto $\mathbf K+\mathbf q$ estão na grade, e nada precisa ser interpolado. Todas as matrizes contêm as ondas dentro de um mesmo círculo em torno do eixo de zona (**Limite de espalhamento elástico**).
+em que $L$ é o fator de fase da lente. Cada direção de incidência $\mathbf K$ da grade representa a região mais próxima dela (a sua célula de Wigner-Seitz, a seguir chamada célula). O peso $w_{\mathbf K,\mathbf q}(\mathbf p)$ é a fração dessa célula em que $\mathbf K$ e $\mathbf K+\mathbf q$ ficam dentro da abertura e $\mathbf p$ dentro do detector, quando os três são deslocados juntos. $w_{\mathbf K}$ é a fração da célula dentro da abertura. Longe das bordas, os pesos valem 0 ou 1. Para TDS e EDX, só a abertura entra no peso. Se as direções de incidência estiverem em uma grade cujos passos dividem os vetores da rede recíproca, tanto $\mathbf K$ quanto $\mathbf K+\mathbf q$ estão na grade.
 
-Com zonas de Laue de ordem superior, cada onda incidente é colocada na zona de ordem zero da sua matriz, e as amplitudes que chegam ao mesmo $\mathbf p$ são somadas com as suas fases ao longo do feixe. Então também podem interferir ondas calculadas com matrizes diferentes, e a expressão acima inclui essa interferência. A grade também precisa conter as componentes transversais das reflexões dessas zonas, por isso o ReciPro a refina quando necessário. Para os eixos de zona em que isso exigiria direções demais, só está disponível o potencial projetado (0 camadas HOLZ).
+**Espalhamento térmico difuso.** Supõe-se que os átomos vibrem de forma independente (modelo de Einstein). A fração dos elétrons espalhados no átomo $n$ pela vibração térmica que finalmente entra no detector é expressa por uma matriz $\mathsf W_n(\tau)$, função da espessura restante $\tau$. Sendo $\psi_n$ a onda espalhada elasticamente que incide no átomo $n$ e $z_n$ a profundidade desse átomo, a intensidade de TDS é
 
-Neste método, o ReciPro não diagonaliza $\mathsf A$. Os elementos da diagonal, que descrevem a propagação livre, multiplicam diretamente a amplitude de cada onda. O acoplamento devido ao potencial do cristal depende apenas da diferença entre dois vetores da rede recíproca; é, portanto, uma convolução, que as transformadas rápidas de Fourier (FFT) calculam rapidamente. Com zonas de Laue de ordem superior, faz-se uma convolução para cada par de zonas acopladas. A função exponencial é expandida em polinômios de Chebyshev (Tal-Ezer e Kosloff, 1984) e apenas as ondas incidentes necessárias são propagadas através da espessura; por isso, a matriz $\mathsf A$ completa nunca é montada. Nos casos testados, a maior diferença em relação à imagem obtida pela decomposição em autovalores foi inferior a $10^{-7}$ vezes a intensidade máxima dessa imagem.
+$$\begin{gathered}
+I_{\mathrm{TDS}}(t)=\sum_n\langle\psi_n|\,\mathsf W_n(t-z_n)\,|\psi_n\rangle\\
+\mathsf W_n(\tau)=\mathsf D_n(\tau)+\sum_{m}\mathsf G_{mn}^{\dagger}\,\mathsf W_m\!\left(\tau-(z_m-z_n)\right)\mathsf G_{mn}
+\end{gathered}$$
 
-A parte TDS usa as mesmas ondas propagadas. Para cada par de ondas que interferem, o núcleo do detector é avaliado com os dois vetores de onda transversais, para átomos que vibram de forma independente (modelo de Einstein), e as contribuições são integradas na profundidade pela quadratura de Gauss–Legendre. Veja [mais abaixo](#local-nonlocal) a diferença em relação à aproximação local.
+$\mathsf D_n$ é a parte que entra no detector sem voltar a sofrer espalhamento térmico. $\mathsf G_{mn}$ descreve como a onda espalhada no átomo $n$ chega ao átomo $m$, onde sofre o espalhamento térmico seguinte. A soma sobre $m$ abrange os átomos mais profundos que $n$. $\mathsf D_n$ e $\mathsf G_{mn}$ usam as mesmas matrizes de espalhamento periódicas que as ondas espalhadas elasticamente, de modo que a difração posterior ao espalhamento térmico é incluída. Ao calcular da menor para a maior espessura restante, somam-se todos os caminhos, sem limite para o número de espalhamentos térmicos. Na teoria da matriz densidade, isso é conhecido como aproximação de escada (*ladder approximation*; Dudarev et al., 1993). Para EDX, a fração que entra no detector é substituída pelo número de ionizações de camadas internas causadas pelos elétrons espalhados.
+
+**Interpolação entre as direções de incidência.** A resposta do cristal geralmente muda devagar com a direção de incidência. Quando **Resolução angular** está em **Auto**, o cristal é calculado apenas para direções de incidência com um passo grosseiro, e os resultados são interpolados entre elas. A fase da lente e a abertura são integradas separadamente com um passo fino. O passo grosseiro é escolhido com base na espessura da amostra, no semiângulo de convergência, nos ângulos do detector e nas reflexões das zonas de Laue de ordem superior. Interpolar a resposta do cristal a partir de um número pequeno de direções de incidência é semelhante ao algoritmo PRISM para cálculos multislice (Ophus, 2017).
+
+**Superfícies da amostra.** Supõe-se que as duas superfícies sejam perpendiculares ao feixe. Se o plano reticular paralelo às camadas não for perpendicular ao feixe, a profundidade do primeiro átomo abaixo da superfície será diferente nas colunas atômicas relacionadas por uma translação da rede. O ReciPro soma apenas os coeficientes de Fourier comuns a todas essas colunas. A imagem é então uma média sobre essas profundidades e quase não depende da escolha do plano reticular paralelo às camadas.
 
 Trabalhos anteriores usaram a simetria de translação dos cristais perfeitos com a mesma ideia. Findlay et al. (2003) descrevem a diagonalização em blocos da matriz de estrutura para uma sonda convergente. Watanabe et al. (2004) restringem as ondas incidentes de um cálculo STEM à primeira zona de Brillouin e usam também o grupo pontual bidimensional. Sinkler e Marks (2010) usam as colunas não centrais da matriz de espalhamento para a difração de elétrons em precessão.
 
 - S. D. Findlay, L. J. Allen, M. P. Oxley, C. J. Rossouw, *Ultramicroscopy* **96** (2003) 65–81. [doi:10.1016/S0304-3991(02)00381-9](https://doi.org/10.1016/S0304-3991(02)00381-9)
 - K. Watanabe, E. Asano, T. Yamazaki, Y. Kikuchi, I. Hashimoto, *Ultramicroscopy* **102** (2004) 13–21. [doi:10.1016/j.ultramic.2004.08.001](https://doi.org/10.1016/j.ultramic.2004.08.001)
 - W. Sinkler, L. D. Marks, *Z. Kristallogr.* **225** (2010) 47–55. [doi:10.1524/zkri.2010.1199](https://doi.org/10.1524/zkri.2010.1199)
-- H. Tal-Ezer, R. Kosloff, *J. Chem. Phys.* **81** (1984) 3967–3971. [doi:10.1063/1.448136](https://doi.org/10.1063/1.448136)
+- S. L. Dudarev, L.-M. Peng, M. J. Whelan, *Phys. Rev. B* **48** (1993) 13408–13429. [doi:10.1103/PhysRevB.48.13408](https://doi.org/10.1103/PhysRevB.48.13408)
+- C. Ophus, *Adv. Struct. Chem. Imaging* **3** (2017) 13. [doi:10.1186/s40679-017-0046-1](https://doi.org/10.1186/s40679-017-0046-1)
 
 ---
 
 ## Amostragem angular da sonda {#angular-sampling}
 
-Esta seção descreve a grade quadrada, que **Por direção** usa quando o feixe não está ao longo de um eixo de zona normal à superfície da amostra, ou quando algumas das reflexões HOLZ utilizadas não caem sobre a grade alinhada. **Matriz comum**, e também **Por direção** nos demais casos, usam uma grade alinhada com a rede recíproca. Elas não interpolam e incluem as bordas da abertura e do detector pela área (veja [acima](#shared-matrix)); também ali o passo determina com que detalhe a sonda é amostrada. A tabela abaixo foi calculada na grade quadrada com uma versão anterior.
+Esta seção descreve a grade quadrada, que **Por direção** usa quando o feixe não está ao longo de um eixo de zona normal à superfície da amostra, ou quando algumas das reflexões HOLZ utilizadas não caem sobre a grade alinhada. **Matriz comum**, e também **Por direção** nos demais casos, usam uma grade alinhada com a rede recíproca e incluem as bordas da abertura e do detector pela área (veja [acima](#shared-matrix)). Também ali, um passo fixo determina com que detalhe as direções de incidência da sonda convergente são amostradas. A tabela abaixo foi calculada na grade quadrada com uma versão anterior.
 
 O cone incidente é amostrado em uma grade quadrada de direções com passo $\Delta\alpha$ (**Resolução angular** nas opções de STEM), cobrindo o semiângulo de convergência $\alpha$ com uma pequena margem. O número de divisões ao longo de um eixo é
 
@@ -116,13 +128,13 @@ A interpolação nessa grade é a principal fonte do resíduo hermitiano descrit
 | 64  | 4096   | 5.6×10⁻⁵ | 7.2×10⁻⁴ | 5.8×10⁻⁸ | 4.3×10⁻⁷ |
 | 132 | 17424  | 3.8×10⁻⁵ | 1.1×10⁻⁴ | 4.2×10⁻⁸ | 3.6×10⁻⁸ |
 
-Neste exemplo, a resolução angular padrão de 0,4 mrad ($N=132$) dá um resíduo pequeno. O resíduo é um máximo sobre todos os $\mathbf q$, por isso não diminui de forma perfeitamente suave. Um resíduo pequeno, por si só, não mostra que a base de feixes, a amostragem das bordas do detector ou o modelo de TDS são adequados; verifique-os separadamente.
+Neste exemplo, a resolução angular automática de «Por direção», 0,4 mrad ($N=132$), dá um resíduo pequeno. O resíduo é um máximo sobre todos os $\mathbf q$, por isso não diminui de forma perfeitamente suave. Um resíduo pequeno, por si só, não mostra que a base de feixes, a amostragem das bordas do detector ou o modelo de TDS são adequados; verifique-os separadamente.
 
 ---
 
 ## TDS e absorção selecionada pelo detector
 
-No HAADF-STEM, a componente inelástica proveniente do espalhamento térmico difuso (TDS) é, muitas vezes, a principal fonte de contraste da imagem. O ReciPro trata o TDS como a quantidade de intensidade removida do canal elástico para uma faixa angular selecionada, representada por um potencial de absorção.
+No HAADF-STEM, a componente inelástica proveniente do espalhamento térmico difuso (TDS) é, muitas vezes, a principal fonte de contraste da imagem. **Por direção** trata o TDS como a quantidade de intensidade removida do canal elástico para uma faixa angular selecionada, representada por um potencial de absorção. As equações desta seção e da seguinte são as de «Por direção». Para «Matriz comum», veja [acima](#shared-matrix).
 
 Para uma faixa angular do detector $\theta_1\leq\theta\leq\theta_2$, o fator de espalhamento de absorção selecionado pelo detector pode ser escrito conceitualmente como
 
@@ -139,7 +151,7 @@ $$I_{\mathrm{STEM}}^{\mathrm{TDS}}(\mathbf R_0)=
 \int_0^t
 \langle\psi(z;\mathbf R_0)|\widehat W_{\mathrm{det}}|\psi(z;\mathbf R_0)\rangle\,dz$$
 
-onde $\widehat W_{\mathrm{det}}$ representa o TDS selecionado pelo detector. Uma vez conhecidos os autovalores e autovetores das ondas de Bloch, essa integral em $z$ pode ser tratada analiticamente. Uma integração numérica por fatias também é possível, e o ReciPro utiliza a abordagem apropriada conforme o modo de cálculo. O método de matriz compartilhada escolhe automaticamente os pontos de integração em profundidade.
+onde $\widehat W_{\mathrm{det}}$ representa o TDS selecionado pelo detector. Uma vez conhecidos os autovalores e autovetores das ondas de Bloch, essa integral em $z$ pode ser tratada analiticamente. Uma integração numérica por fatias também é possível, e o ReciPro utiliza a abordagem apropriada conforme o modo de cálculo.
 
 ---
 
@@ -154,7 +166,7 @@ O potencial de absorção pode ser tratado de duas maneiras principais.
 
 Na aproximação local, os elementos de matriz podem ser avaliados a partir de diferenças de vetores recíprocos como $U'_{\mathbf g-\mathbf h}$. Na forma não local, cada par $(\mathbf g,\mathbf h)$ requer sua própria integração angular, de modo que o custo cresce rapidamente com o número de feixes.
 
-O potencial de absorção descreve a atenuação da onda elástica, e o núcleo do detector, quanta intensidade difusa entra em um dado detector. Matriz comum usa um potencial de absorção local para a onda elástica e, por padrão, um núcleo de detector que conserva os momentos individuais das duas ondas que interferem. Por direção usa por padrão a aproximação local para ambos. Nenhum dos dois métodos calcula a difração dos elétrons depois do espalhamento difuso; veja a [comparação com fônons congelados](../../9-hrtem-stem-simulator/2-stem-simulation.md#method-accuracy).
+O potencial de absorção descreve a atenuação da onda elástica, e o núcleo do detector, quanta intensidade difusa entra em um dado detector. «Por direção» usa por padrão a aproximação local para ambos e não calcula a difração dos elétrons depois do espalhamento difuso. «Matriz comum» não usa esse potencial de absorção: a perda das ondas espalhadas elasticamente por espalhamento térmico faz parte da média térmica do espalhamento $\mathsf T_n$ em cada camada. Para as diferenças de intensidade entre os dois métodos, veja [Precisão e limites](../../9-hrtem-stem-simulator/2-stem-simulation.md#method-accuracy).
 
 ---
 
@@ -169,9 +181,9 @@ No ReciPro, o STEM é mais fácil de entender da seguinte forma: comece com a me
 ## Parâmetros práticos
 
 - **Ângulo do detector**: BF / ABF / ADF / HAADF são definições de $D(\mathbf Q)$ e $f'_{\kappa}(\mathbf g;\theta_1,\theta_2)$.
-- **Número de feixes**: As componentes de imagem de alta frequência e o channeling são sensíveis ao número de feixes incluídos (**Ondas** para Por direção, **Limite de espalhamento elástico** e **Camadas HOLZ** para Matriz comum).
-- **Passo de espessura** — No método por direção, reduza à metade a espessura das fatias e compare os resultados. O método de matriz compartilhada escolhe automaticamente os pontos de integração em profundidade.
-- **Resolução angular**: define, nos dois métodos, o passo entre as direções de incidência (veja [Amostragem angular da sonda](#angular-sampling)). O número de direções cresce com o inverso do quadrado do passo; por isso, no modo **Por direção**, esse é o principal parâmetro para controlar o tempo de cálculo.
+- **Número de feixes**: Com «Por direção», as componentes de imagem de alta frequência e o channeling são sensíveis a **Ondas**. «Matriz comum» escolhe automaticamente a faixa de ondas.
+- **Passo de espessura** — Com «Por direção», reduza à metade a espessura da fatia e compare os resultados. «Matriz comum» escolhe automaticamente os passos em profundidade.
+- **Resolução angular**: Normalmente, use **Auto**. Um valor fixo define o passo entre as direções de incidência (veja [Amostragem angular da sonda](#angular-sampling)). O número de direções cresce com o inverso do quadrado do passo; por isso, no modo **Por direção**, esse é o principal parâmetro para controlar o tempo de cálculo.
 - **Modelo de TDS**: Para o contraste $Z$ em HAADF, o termo de TDS é tão importante quanto o termo elástico.
 
 ## Veja também

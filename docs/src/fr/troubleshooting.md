@@ -112,7 +112,7 @@ Dans les versions récentes, par exemple, le bouton **Identifier les taches** pe
 
 **Solution** :
 
-- En STEM avec **Matrice commune**, vérifiez la plage angulaire nécessaire au détecteur, puis envisagez de réduire la **Limite de diffusion élastique** ou le nombre de **Couches HOLZ**. Vérifiez l'effet sur l'image. En STEM avec **Par direction** ou en HRTEM, réduisez le nombre d'**Ondes**. Commencez par une faible valeur et augmentez-la jusqu'à stabilisation de l'image ou des intensités. Le calcul STEM peut nécessiter plus de 1000 ondes.
+- En STEM avec **Matrice commune**, réglez **Résolution angulaire** sur **Auto**. Décochez **Calculer les cartes EDX** si vous n'avez pas besoin de ces cartes, et vérifiez que le demi-angle de convergence, l'angle externe du détecteur et l'épaisseur de l'échantillon ne sont pas plus grands que nécessaire. En STEM avec **Par direction** ou en HRTEM, réduisez le nombre d'**Ondes**. Commencez par une faible valeur et augmentez-la jusqu'à stabilisation de l'image ou des intensités. Le calcul STEM peut nécessiter plus de 1000 ondes.
 - En STEM, réduisez le nombre de pixels de l'image dans **Taille (L×H)**.
 - Fermez les autres applications gourmandes en mémoire
 

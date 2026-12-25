@@ -48,7 +48,7 @@ $$I(-\mathbf q)=I(\mathbf q)^{*}$$
 
 et l'ensemble des $\mathbf q$ engendrés par toutes les paires de faisceaux est stable par $\mathbf q\rightarrow-\mathbf q$. La somme est donc réelle par construction, et **toute partie imaginaire subsistante est une erreur numérique, non de la physique**.
 
-En pratique, une petite partie imaginaire subsiste, car l'amplitude en $\mathbf k+\mathbf q$ est obtenue par interpolation bilinéaire sur la grille carrée finie des directions d'incidence (voir [Échantillonnage angulaire de la sonde](#angular-sampling)). $I(-\mathbf q)$ et $I(\mathbf q)^{*}$ diffèrent alors d'une quantité d'ordre $h^{2}$, où $h$ est le pas angulaire. La grille alignée sur le réseau réciproque (**Matrice commune**, et **Par direction** si toutes les réflexions utilisées tombent sur cette grille) ne demande pas d'interpolation et n'a pas cette source d'erreur.
+En pratique, une petite partie imaginaire subsiste, car l'amplitude en $\mathbf k+\mathbf q$ est obtenue par interpolation bilinéaire sur la grille carrée finie des directions d'incidence (voir [Échantillonnage angulaire de la sonde](#angular-sampling)). $I(-\mathbf q)$ et $I(\mathbf q)^{*}$ diffèrent alors d'une quantité d'ordre $h^{2}$, où $h$ est le pas angulaire. Sur la grille alignée sur le réseau réciproque (**Matrice commune**, et **Par direction** si toutes les réflexions utilisées tombent sur cette grille), $\mathbf k$ et $\mathbf k+\mathbf q$ sont tous deux des points de la grille, et cette erreur n'apparaît pas.
 
 En écrivant un pixel sommé sous la forme $a+ib$, la manière correcte de le ramener à une image réelle est de prendre la **partie réelle** $a$. C'est la projection orthogonale sur l'axe réel, et elle est identique à une symétrisation préalable des coefficients,
 
@@ -68,38 +68,50 @@ ReciPro reconstruit donc les images élastique, TDS et STEM-EDX à partir de la 
 
 ---
 
-## Une matrice pour de nombreuses directions d'incidence {#shared-matrix}
+## Une matrice de diffusion partagée entre les directions d'incidence {#shared-matrix}
 
-**Matrice commune**, dans les options STEM, résout de nombreuses directions d'incidence avec une seule matrice. Considérons d'abord le potentiel projeté. Soient $\mathbf g$ les vecteurs du réseau réciproque perpendiculaires au faisceau et $\boldsymbol\kappa$ un point de la première zone de Brillouin. Les ondes de vecteurs d'onde transverses $\boldsymbol\kappa+\mathbf g$ ne se couplent qu'entre elles. Avec la matrice de structure $\mathsf A$ de cet ensemble et ses valeurs propres $\gamma_j$, la matrice de diffusion pour l'épaisseur $t$ est
+**Matrice commune**, dans les options STEM, divise le cristal en couches d'atomes parallèles à un plan réticulaire. Cette section décrit successivement les ondes diffusées élastiquement, la diffusion thermique diffuse (TDS) et l'interpolation entre les directions d'incidence.
 
-$$\mathsf S(t)=\exp(2\pi i\,\mathsf A\,t)=\mathsf C\,\mathrm{diag}\!\left(e^{2\pi i\gamma_j t}\right)\mathsf C^{-1}$$
+**Ondes diffusées élastiquement.** Soient $\mathbf g$ les vecteurs réciproques du réseau bidimensionnel des couches et $\boldsymbol\kappa$ un point de la première zone de Brillouin. Les ondes de vecteurs d'onde transverses $\boldsymbol\kappa+\mathbf g$ ne se couplent qu'avec des ondes de même $\boldsymbol\kappa$. Si $\mathsf T_n$ est la diffusion par la couche $n$ et $\mathsf P_n$ la propagation libre jusqu'à la couche suivante, la matrice de diffusion pour l'épaisseur $t$ est leur produit dans l'ordre des couches :
 
-La solution pour l'onde incidente $\boldsymbol\kappa+\mathbf g_0$ est la colonne $\mathbf g_0$ de $\mathsf S$. Une seule matrice de diffusion donne donc les solutions pour toutes les directions d'incidence qui diffèrent d'un vecteur du réseau réciproque. Pour la sonde entière, la matrice de structure et la matrice de diffusion sont diagonales par blocs, avec un bloc pour chaque $\boldsymbol\kappa$. Les rotations et les miroirs de l'axe de zone relient certains de ces blocs entre eux et réduisent encore le nombre de blocs à résoudre.
+$$\mathsf S(t)=\mathsf P_N\mathsf T_N\cdots\mathsf P_2\mathsf T_2\,\mathsf P_1\mathsf T_1$$
+
+$\mathsf T_n$ est la moyenne, sur les vibrations thermiques, du changement de phase dû au potentiel projeté des atomes de la couche. Les amplitudes des ondes de sortie pour l'onde incidente $\boldsymbol\kappa+\mathbf g_0$ forment la colonne $\mathbf g_0$ de $\mathsf S$. Une seule matrice de diffusion donne donc les ondes de sortie pour toutes les directions d'incidence dont les vecteurs d'onde transverses diffèrent d'un vecteur du réseau réciproque. Pour la sonde entière, la matrice de diffusion est diagonale par blocs, avec un bloc pour chaque $\boldsymbol\kappa$. La symétrie du cristal relie certains de ces blocs entre eux et réduit encore le nombre de blocs à calculer.
+
+La matrice $\mathsf S$ complète n'est pas nécessaire. Seules les ondes incidentes requises sont propagées à travers les couches successives, à l'aide de transformées de Fourier rapides (FFT). Les états propres du produit sur une période sont les ondes de Bloch, qui sont périodiques aussi dans la profondeur. Les hauteurs des atomes sont conservées ; la diffusion dans les zones de Laue d'ordre supérieur est donc prise en compte sans qu'il faille choisir le nombre de ces zones.
 
 Soit $T_{\mathbf p,\mathbf K}(t)$ l'amplitude de vecteur d'onde transverse $\mathbf p$ à la face de sortie pour l'onde incidente $\mathbf K$. Les coefficients de Fourier de l'image élastique, sans étalement du foyer, sont
 
 $$I_{\mathrm{ela}}(\mathbf q,t)=\frac{1}{W}\sum_{\mathbf K}L(\mathbf K)\,L^{*}(\mathbf K+\mathbf q)\sum_{\mathbf p}w_{\mathbf K,\mathbf q}(\mathbf p)\,T_{\mathbf p,\mathbf K}(t)\,T^{*}_{\mathbf p,\mathbf K+\mathbf q}(t),\qquad W=\sum_{\mathbf K}w_{\mathbf K}$$
 
-où $L$ est le facteur de phase de la lentille. Chaque direction d'incidence $\mathbf K$ de la grille représente la région la plus proche d'elle (sa cellule de Wigner-Seitz, appelée cellule ci-après). Le poids $w_{\mathbf K,\mathbf q}(\mathbf p)$ est la fraction de cette cellule où $\mathbf K$ et $\mathbf K+\mathbf q$ sont dans le diaphragme et $\mathbf p$ dans le détecteur, lorsque les trois sont déplacés ensemble. $w_{\mathbf K}$ est la fraction de la cellule située dans le diaphragme. Loin des bords, les poids valent 0 ou 1. Pour la TDS et l'EDX, seul le diaphragme entre dans le poids. Si les directions d'incidence se trouvent sur une grille dont les pas divisent les vecteurs du réseau réciproque, $\mathbf K$ et $\mathbf K+\mathbf q$ sont tous deux sur la grille et rien n'est à interpoler. Toutes les matrices contiennent les ondes situées dans un même cercle autour de l'axe de zone (**Limite de diffusion élastique**).
+où $L$ est le facteur de phase de la lentille. Chaque direction d'incidence $\mathbf K$ de la grille représente la région la plus proche d'elle (sa cellule de Wigner-Seitz, appelée cellule ci-après). Le poids $w_{\mathbf K,\mathbf q}(\mathbf p)$ est la fraction de cette cellule où $\mathbf K$ et $\mathbf K+\mathbf q$ sont dans le diaphragme et $\mathbf p$ dans le détecteur, lorsque les trois sont déplacés ensemble. $w_{\mathbf K}$ est la fraction de la cellule située dans le diaphragme. Loin des bords, les poids valent 0 ou 1. Pour la TDS et l'EDX, seul le diaphragme entre dans le poids. Si les directions d'incidence se trouvent sur une grille dont les pas divisent les vecteurs du réseau réciproque, $\mathbf K$ et $\mathbf K+\mathbf q$ sont tous deux sur la grille.
 
-Avec les zones de Laue d'ordre supérieur, chaque onde incidente est placée dans la zone d'ordre zéro de sa matrice, et les amplitudes qui atteignent le même $\mathbf p$ sont additionnées avec leurs phases suivant le faisceau. Des ondes calculées avec des matrices différentes peuvent alors aussi interférer, et l'expression ci-dessus inclut cette interférence. La grille doit en outre contenir les composantes transverses des réflexions de ces zones ; ReciPro l'affine donc si nécessaire. Pour les axes de zone où cela demanderait trop de directions, seul le potentiel projeté (0 couche HOLZ) est disponible.
+**Diffusion thermique diffuse.** On suppose que les atomes vibrent indépendamment les uns des autres (modèle d'Einstein). La fraction des électrons diffusés par vibration thermique sur l'atome $n$ qui entrent finalement dans le détecteur est exprimée par une matrice $\mathsf W_n(\tau)$, fonction de l'épaisseur restante $\tau$. Si $\psi_n$ est l'onde diffusée élastiquement qui arrive sur l'atome $n$ et $z_n$ la profondeur de cet atome, l'intensité TDS est
 
-Pour cette méthode, ReciPro ne diagonalise pas $\mathsf A$. Les éléments diagonaux, qui décrivent la propagation libre, multiplient directement l'amplitude de chaque onde. Le couplage dû au potentiel cristallin ne dépend que de la différence de deux vecteurs du réseau réciproque ; c'est donc une convolution, que les transformées de Fourier rapides (FFT) calculent rapidement. Avec des zones de Laue d'ordre supérieur, une convolution est effectuée pour chaque paire de zones couplées. L'exponentielle est développée en polynômes de Tchebychev (Tal-Ezer et Kosloff, 1984) et seules les ondes incidentes nécessaires sont propagées à travers l'épaisseur ; la matrice $\mathsf A$ complète n'est donc jamais construite. Dans les cas testés, le plus grand écart avec l'image obtenue par décomposition en valeurs propres était inférieur à $10^{-7}$ fois l'intensité maximale de cette image.
+$$\begin{gathered}
+I_{\mathrm{TDS}}(t)=\sum_n\langle\psi_n|\,\mathsf W_n(t-z_n)\,|\psi_n\rangle\\
+\mathsf W_n(\tau)=\mathsf D_n(\tau)+\sum_{m}\mathsf G_{mn}^{\dagger}\,\mathsf W_m\!\left(\tau-(z_m-z_n)\right)\mathsf G_{mn}
+\end{gathered}$$
 
-La partie TDS utilise les mêmes ondes propagées. Pour chaque paire d'ondes qui interfèrent, le noyau du détecteur est évalué avec les deux vecteurs d'onde transverses, pour des atomes vibrant indépendamment (modèle d'Einstein), et les contributions sont intégrées sur la profondeur par la quadrature de Gauss–Legendre. Voir [plus bas](#local-nonlocal) la différence avec l'approximation locale.
+$\mathsf D_n$ est la part qui entre dans le détecteur sans nouvelle diffusion thermique. $\mathsf G_{mn}$ décrit comment l'onde diffusée sur l'atome $n$ se propage jusqu'à l'atome $m$, où a lieu sa diffusion thermique suivante. La somme sur $m$ porte sur les atomes situés plus profondément que $n$. $\mathsf D_n$ et $\mathsf G_{mn}$ utilisent les mêmes matrices de diffusion périodiques que les ondes diffusées élastiquement ; la diffraction après la diffusion thermique est donc prise en compte. Le calcul, mené des petites aux grandes épaisseurs restantes, additionne tous les chemins, sans limite sur le nombre de diffusions thermiques. Dans la théorie de la matrice densité, c'est ce qu'on appelle l'approximation en échelle (ladder approximation ; Dudarev et al., 1993). Pour l'EDX, la fraction qui entre dans le détecteur est remplacée par le nombre d'ionisations de couches internes provoquées par les électrons diffusés.
+
+**Interpolation entre les directions d'incidence.** La réponse du cristal varie généralement lentement avec la direction d'incidence. Lorsque **Résolution angulaire** est sur **Auto**, le cristal n'est calculé que pour des directions d'incidence espacées d'un pas grossier, et les résultats sont interpolés entre elles. La phase de la lentille et le diaphragme sont intégrés séparément avec un pas fin. Le pas grossier est choisi d'après l'épaisseur de l'échantillon, le demi-angle de convergence, les angles du détecteur et les réflexions des zones de Laue d'ordre supérieur. Interpoler la réponse du cristal à partir d'un petit nombre de directions d'incidence est une démarche semblable à celle de l'algorithme PRISM pour les calculs multislice (Ophus, 2017).
+
+**Surfaces de l'échantillon.** On suppose que les deux surfaces sont perpendiculaires au faisceau. Si le plan réticulaire parallèle aux couches n'est pas perpendiculaire au faisceau, la profondeur du premier atome sous la surface diffère entre les colonnes atomiques reliées par une translation du réseau. ReciPro n'additionne que les coefficients de Fourier communs à toutes ces colonnes. L'image est alors une moyenne sur ces profondeurs et ne dépend guère du choix du plan réticulaire parallèle aux couches.
 
 Des travaux antérieurs ont utilisé dans le même esprit la symétrie de translation des cristaux parfaits. Findlay et al. (2003) décrivent la diagonalisation par blocs de la matrice de structure pour une sonde convergente. Watanabe et al. (2004) limitent les ondes incidentes d'un calcul STEM à la première zone de Brillouin et utilisent aussi le groupe ponctuel bidimensionnel. Sinkler et Marks (2010) utilisent les colonnes non centrales de la matrice de diffusion pour la diffraction électronique en précession.
 
 - S. D. Findlay, L. J. Allen, M. P. Oxley, C. J. Rossouw, *Ultramicroscopy* **96** (2003) 65–81. [doi:10.1016/S0304-3991(02)00381-9](https://doi.org/10.1016/S0304-3991(02)00381-9)
 - K. Watanabe, E. Asano, T. Yamazaki, Y. Kikuchi, I. Hashimoto, *Ultramicroscopy* **102** (2004) 13–21. [doi:10.1016/j.ultramic.2004.08.001](https://doi.org/10.1016/j.ultramic.2004.08.001)
 - W. Sinkler, L. D. Marks, *Z. Kristallogr.* **225** (2010) 47–55. [doi:10.1524/zkri.2010.1199](https://doi.org/10.1524/zkri.2010.1199)
-- H. Tal-Ezer, R. Kosloff, *J. Chem. Phys.* **81** (1984) 3967–3971. [doi:10.1063/1.448136](https://doi.org/10.1063/1.448136)
+- S. L. Dudarev, L.-M. Peng, M. J. Whelan, *Phys. Rev. B* **48** (1993) 13408–13429. [doi:10.1103/PhysRevB.48.13408](https://doi.org/10.1103/PhysRevB.48.13408)
+- C. Ophus, *Adv. Struct. Chem. Imaging* **3** (2017) 13. [doi:10.1186/s40679-017-0046-1](https://doi.org/10.1186/s40679-017-0046-1)
 
 ---
 
 ## Échantillonnage angulaire de la sonde {#angular-sampling}
 
-Cette section décrit la grille carrée que **Par direction** utilise lorsque le faisceau n'est pas parallèle à un axe de zone perpendiculaire à la surface de l'échantillon, ou lorsque certaines des réflexions HOLZ utilisées ne tombent pas sur la grille alignée. **Matrice commune**, ainsi que **Par direction** dans les autres cas, utilisent une grille alignée sur le réseau réciproque. Elles n'interpolent pas et prennent en compte les bords du diaphragme et du détecteur par leur aire (voir [plus haut](#shared-matrix)) ; là aussi, le pas détermine la finesse de l'échantillonnage de la sonde. Le tableau ci-dessous a été calculé sur la grille carrée avec une version antérieure.
+Cette section décrit la grille carrée que **Par direction** utilise lorsque le faisceau n'est pas parallèle à un axe de zone perpendiculaire à la surface de l'échantillon, ou lorsque certaines des réflexions HOLZ utilisées ne tombent pas sur la grille alignée. **Matrice commune**, ainsi que **Par direction** dans les autres cas, utilisent une grille alignée sur le réseau réciproque et prennent en compte les bords du diaphragme et du détecteur par leur aire (voir [plus haut](#shared-matrix)). Là aussi, un pas fixe détermine la finesse de l'échantillonnage des directions d'incidence de la sonde convergente. Le tableau ci-dessous a été calculé sur la grille carrée avec une version antérieure.
 
 Le cône incident est échantillonné sur une grille carrée de directions de pas $\Delta\alpha$ (**Résolution angulaire** dans les options STEM), couvrant le demi-angle de convergence $\alpha$ avec une petite marge. Le nombre de divisions le long d'un axe vaut
 
@@ -116,13 +128,13 @@ L'interpolation sur cette grille est la principale source du résidu hermitien d
 | 64  | 4096   | 5.6×10⁻⁵ | 7.2×10⁻⁴ | 5.8×10⁻⁸ | 4.3×10⁻⁷ |
 | 132 | 17424  | 3.8×10⁻⁵ | 1.1×10⁻⁴ | 4.2×10⁻⁸ | 3.6×10⁻⁸ |
 
-Dans cet exemple, la résolution angulaire par défaut de 0,4 mrad ($N=132$) donne un petit résidu. Le résidu est un maximum sur tous les $\mathbf q$ ; il ne décroît donc pas de façon parfaitement régulière. Un petit résidu ne montre pas à lui seul que la base de faisceaux, l'échantillonnage des bords du détecteur ou le modèle TDS conviennent ; vérifiez-les séparément.
+Dans cet exemple, la résolution angulaire automatique de « Par direction », 0,4 mrad ($N=132$), donne un petit résidu. Le résidu est un maximum sur tous les $\mathbf q$ ; il ne décroît donc pas de façon parfaitement régulière. Un petit résidu ne montre pas à lui seul que la base de faisceaux, l'échantillonnage des bords du détecteur ou le modèle TDS conviennent ; vérifiez-les séparément.
 
 ---
 
 ## TDS et absorption sélectionnée par le détecteur
 
-En HAADF-STEM, la composante inélastique issue de la diffusion thermique diffuse (TDS) est souvent la principale source de contraste de l'image. ReciPro traite la TDS comme la quantité d'intensité retirée du canal élastique vers une plage angulaire sélectionnée, représentée par un potentiel d'absorption.
+En HAADF-STEM, la composante inélastique issue de la diffusion thermique diffuse (TDS) est souvent la principale source de contraste de l'image. **Par direction** traite la TDS comme la quantité d'intensité retirée du canal élastique vers une plage angulaire sélectionnée, représentée par un potentiel d'absorption. Les équations de cette section et de la suivante sont celles de « Par direction ». Pour « Matrice commune », voir [plus haut](#shared-matrix).
 
 Pour une plage angulaire de détecteur $\theta_1\leq\theta\leq\theta_2$, le facteur de diffusion absorptif sélectionné par le détecteur peut s'écrire conceptuellement
 
@@ -139,7 +151,7 @@ $$I_{\mathrm{STEM}}^{\mathrm{TDS}}(\mathbf R_0)=
 \int_0^t
 \langle\psi(z;\mathbf R_0)|\widehat W_{\mathrm{det}}|\psi(z;\mathbf R_0)\rangle\,dz$$
 
-où $\widehat W_{\mathrm{det}}$ représente la TDS sélectionnée par le détecteur. Une fois connues les valeurs propres et les vecteurs propres des ondes de Bloch, cette intégrale en $z$ peut être traitée analytiquement. Une intégration numérique par tranches est également possible, et ReciPro utilise l'approche appropriée selon le mode de calcul. La méthode à matrice partagée choisit automatiquement les points d’intégration en profondeur.
+où $\widehat W_{\mathrm{det}}$ représente la TDS sélectionnée par le détecteur. Une fois connues les valeurs propres et les vecteurs propres des ondes de Bloch, cette intégrale en $z$ peut être traitée analytiquement. Une intégration numérique par tranches est également possible, et ReciPro utilise l'approche appropriée selon le mode de calcul.
 
 ---
 
@@ -154,7 +166,7 @@ Le potentiel d'absorption peut être traité de deux manières principales.
 
 Dans l'approximation locale, les éléments de matrice peuvent être évalués à partir de différences de vecteurs réciproques telles que $U'_{\mathbf g-\mathbf h}$. Dans la forme non locale, chaque paire $(\mathbf g,\mathbf h)$ requiert sa propre intégration angulaire, de sorte que le coût croît rapidement avec le nombre de faisceaux.
 
-Le potentiel d'absorption décrit l'atténuation de l'onde élastique, et le noyau du détecteur la part d'intensité diffuse qui entre dans un détecteur donné. Matrice commune utilise un potentiel d'absorption local pour l'onde élastique et, par défaut, un noyau de détecteur qui conserve les impulsions individuelles des deux ondes qui interfèrent. Par direction utilise par défaut l'approximation locale pour les deux. Aucune des deux méthodes ne calcule la diffraction des électrons après la diffusion diffuse ; voir la [comparaison avec les phonons gelés](../../9-hrtem-stem-simulator/2-stem-simulation.md#method-accuracy).
+Le potentiel d'absorption décrit l'atténuation de l'onde élastique, et le noyau du détecteur la part d'intensité diffuse qui entre dans un détecteur donné. « Par direction » utilise par défaut l'approximation locale pour les deux et ne calcule pas la diffraction des électrons après la diffusion diffuse. « Matrice commune » n'utilise pas ce potentiel d'absorption : la perte que la diffusion thermique fait subir aux ondes diffusées élastiquement est contenue dans la moyenne thermique de la diffusion $\mathsf T_n$ de chaque couche. Pour les écarts d'intensité entre les deux méthodes, voir [Précision et limites](../../9-hrtem-stem-simulator/2-stem-simulation.md#method-accuracy).
 
 ---
 
@@ -169,9 +181,9 @@ Dans ReciPro, le STEM se comprend le plus simplement ainsi : on part de la même
 ## Paramètres pratiques
 
 - **Angle du détecteur** : BF / ABF / ADF / HAADF sont des définitions de $D(\mathbf Q)$ et $f'_{\kappa}(\mathbf g;\theta_1,\theta_2)$.
-- **Nombre de faisceaux** : Les composantes haute fréquence de l'image et la canalisation (channeling) sont sensibles au nombre de faisceaux inclus (**Ondes** pour Par direction, **Limite de diffusion élastique** et **Couches HOLZ** pour Matrice commune).
-- **Pas d'épaisseur** — Pour le calcul par direction, divisez par deux l’épaisseur des tranches et comparez les résultats. La méthode à matrice partagée choisit automatiquement les points d’intégration en profondeur.
-- **Résolution angulaire** : fixe, pour les deux méthodes, le pas entre les directions d'incidence (voir [Échantillonnage angulaire de la sonde](#angular-sampling)). Le nombre de directions croît comme l'inverse du carré du pas, ce qui en fait, en mode **Par direction**, le principal levier sur le temps de calcul.
+- **Nombre de faisceaux** : Avec « Par direction », les composantes haute fréquence de l'image et la canalisation (channeling) sont sensibles à **Ondes**. « Matrice commune » choisit automatiquement la plage des ondes.
+- **Pas d'épaisseur** — Pour « Par direction », divisez par deux l’épaisseur des tranches et comparez les résultats. « Matrice commune » choisit automatiquement les pas en profondeur.
+- **Résolution angulaire** : Normalement, utilisez **Auto**. Une valeur fixe définit le pas entre les directions d'incidence (voir [Échantillonnage angulaire de la sonde](#angular-sampling)). Le nombre de directions croît comme l'inverse du carré du pas, ce qui en fait, en mode **Par direction**, le principal levier sur le temps de calcul.
 - **Modèle TDS** : Pour le contraste en $Z$ HAADF, le terme TDS est aussi important que le terme élastique.
 
 ## Voir aussi

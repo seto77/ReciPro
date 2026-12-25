@@ -112,7 +112,7 @@ Beispielsweise ist in Spot ID v2 die Schaltfläche **Reflexe identifizieren** ve
 
 **Lösung**:
 
-- Prüfen Sie bei STEM mit **Gemeinsame Matrix** zunächst den benötigten Winkelbereich des Detektors. Verringern Sie gegebenenfalls **Grenze elast. Streuung** oder **HOLZ-Schichten** und prüfen Sie die Auswirkungen auf das Bild. Verringern Sie bei STEM mit **Je Richtung** oder bei HRTEM die Strahlzahl unter **Wellen**. Beginnen Sie mit wenigen Strahlen und erhöhen Sie die Zahl, bis sich Bild oder Intensitäten nicht mehr ändern. Bei STEM können mehr als 1000 Strahlen erforderlich sein.
+- Stellen Sie bei STEM mit **Gemeinsame Matrix** die **Winkelauflösung** auf **Auto**. Deaktivieren Sie **EDX-Karten berechnen**, wenn Sie die Karten nicht benötigen, und prüfen Sie, ob Konvergenzhalbwinkel, Außenwinkel des Detektors und Probendicke nicht größer als nötig sind. Verringern Sie bei STEM mit **Je Richtung** oder bei HRTEM die Strahlzahl unter **Wellen**. Beginnen Sie mit wenigen Strahlen und erhöhen Sie die Zahl, bis sich Bild oder Intensitäten nicht mehr ändern. Bei STEM können mehr als 1000 Strahlen erforderlich sein.
 - Verringern Sie bei STEM-Simulationen die Pixelzahlen unter **Größe (B×H)**.
 - Schließen Sie andere speicherintensive Anwendungen
 

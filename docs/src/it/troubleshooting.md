@@ -112,7 +112,7 @@ Ad esempio, il pulsante **Identifica spot** in Spot ID v2 è nascosto, oppure la
 
 **Soluzione**:
 
-- Per lo STEM con **Matrice comune**, controllare l'intervallo angolare necessario per il rivelatore, valutare se ridurre **Limite diffusione elastica** o **Strati HOLZ** e verificare l'effetto sull'immagine. Per lo STEM con **Per direzione** o per l'HRTEM ridurre **Onde**. Iniziare con pochi fasci e usare il numero oltre il quale l'immagine o le intensità non cambiano più. Per lo STEM possono servire più di 1000 fasci.
+- Per lo STEM con **Matrice comune**, impostare **Risoluzione angolare** su **Auto**. Deselezionare **Calcola le mappe EDX** se le mappe non servono, e controllare che il semiangolo di convergenza, l'angolo esterno del rivelatore e lo spessore del campione non siano maggiori del necessario. Per lo STEM con **Per direzione** o per l'HRTEM ridurre **Onde**. Iniziare con pochi fasci e usare il numero oltre il quale l'immagine o le intensità non cambiano più. Per lo STEM possono servire più di 1000 fasci.
 - Per le simulazioni STEM ridurre il numero di pixel in **Dimensione (L×A)**.
 - Chiudere altre applicazioni che consumano molta memoria
 

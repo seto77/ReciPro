@@ -48,7 +48,7 @@ $$I(-\mathbf q)=I(\mathbf q)^{*}$$
 
 und die Menge der von allen Strahlpaaren erzeugten $\mathbf q$ ist unter $\mathbf q\rightarrow-\mathbf q$ abgeschlossen. Die Summe ist daher konstruktionsbedingt reell, und **jeder verbleibende Imaginärteil ist numerischer Fehler, keine Physik**.
 
-In der Praxis bleibt ein kleiner Imaginärteil übrig, weil die Amplitude bei $\mathbf k+\mathbf q$ durch bilineare Interpolation auf dem endlichen quadratischen Gitter der Einfallsrichtungen gewonnen wird (siehe [Winkelabtastung der Sonde](#angular-sampling)). Dadurch unterscheiden sich $I(-\mathbf q)$ und $I(\mathbf q)^{*}$ um einen Betrag der Ordnung $h^{2}$, wobei $h$ der Winkelschritt ist. Das am reziproken Gitter ausgerichtete Gitter (**Gemeinsame Matrix** sowie **Je Richtung**, wenn alle verwendeten Reflexe darauf liegen) kommt ohne Interpolation aus und hat diese Fehlerquelle nicht.
+In der Praxis bleibt ein kleiner Imaginärteil übrig, weil die Amplitude bei $\mathbf k+\mathbf q$ durch bilineare Interpolation auf dem endlichen quadratischen Gitter der Einfallsrichtungen gewonnen wird (siehe [Winkelabtastung der Sonde](#angular-sampling)). Dadurch unterscheiden sich $I(-\mathbf q)$ und $I(\mathbf q)^{*}$ um einen Betrag der Ordnung $h^{2}$, wobei $h$ der Winkelschritt ist. Auf dem am reziproken Gitter ausgerichteten Raster (**Gemeinsame Matrix** sowie **Je Richtung**, wenn alle verwendeten Reflexe darauf liegen) sind sowohl $\mathbf k$ als auch $\mathbf k+\mathbf q$ Rasterpunkte, sodass dieser Fehler nicht auftritt.
 
 Schreibt man ein summiertes Pixel als $a+ib$, so besteht der korrekte Weg zum reellen Bild darin, den **Realteil** $a$ zu nehmen. Das ist die orthogonale Projektion auf die reelle Achse und identisch damit, zuerst die Koeffizienten zu symmetrisieren,
 
@@ -68,38 +68,50 @@ ReciPro rekonstruiert daher die elastischen, TDS- und STEM-EDX-Bilder aus dem Re
 
 ---
 
-## Eine Matrix für viele Einfallsrichtungen {#shared-matrix}
+## Eine Streumatrix für mehrere Einfallsrichtungen {#shared-matrix}
 
-Mit der STEM-Methode **Gemeinsame Matrix** berechnet ReciPro viele Einfallsrichtungen mit derselben Matrix. Wir betrachten zunächst das projizierte Potential. Es seien $\mathbf g$ die reziproken Gittervektoren senkrecht zum Strahl und $\boldsymbol\kappa$ ein Punkt in der ersten Brillouin-Zone. Die Wellen mit den transversalen Wellenvektoren $\boldsymbol\kappa+\mathbf g$ koppeln nur untereinander. Mit der Strukturmatrix $\mathsf A$ dieses Satzes und ihren Eigenwerten $\gamma_j$ lautet die Streumatrix für die Dicke $t$
+Bei der STEM-Methode **Gemeinsame Matrix** wird der Kristall in Atomschichten parallel zu einer Netzebene zerlegt. Dieser Abschnitt beschreibt nacheinander die elastisch gestreuten Wellen, die thermisch diffuse Streuung (TDS) und die Interpolation zwischen den Einfallsrichtungen.
 
-$$\mathsf S(t)=\exp(2\pi i\,\mathsf A\,t)=\mathsf C\,\mathrm{diag}\!\left(e^{2\pi i\gamma_j t}\right)\mathsf C^{-1}$$
+**Elastisch gestreute Wellen.** Es seien $\mathbf g$ die reziproken Gittervektoren des zweidimensionalen Gitters der Schichten und $\boldsymbol\kappa$ ein Punkt in der ersten Brillouin-Zone. Die Wellen mit den transversalen Wellenvektoren $\boldsymbol\kappa+\mathbf g$ koppeln nur mit Wellen desselben $\boldsymbol\kappa$. Ist $\mathsf T_n$ die Streuung an der Schicht $n$ und $\mathsf P_n$ die freie Ausbreitung bis zur nächsten Schicht, so ist die Streumatrix für die Dicke $t$ deren Produkt in der Reihenfolge der Schichten:
 
-Die Lösung für die einfallende Welle $\boldsymbol\kappa+\mathbf g_0$ ist die Spalte $\mathbf g_0$ von $\mathsf S$. Eine einzige Streumatrix liefert also die Lösungen für alle Einfallsrichtungen, die sich um einen reziproken Gittervektor unterscheiden. Für die gesamte Sonde sind Strukturmatrix und Streumatrix blockdiagonal, mit einem Block für jedes $\boldsymbol\kappa$. Die Drehungen und Spiegelungen der Zonenachse verknüpfen einige der Blöcke miteinander und verringern die Anzahl der zu lösenden Blöcke weiter.
+$$\mathsf S(t)=\mathsf P_N\mathsf T_N\cdots\mathsf P_2\mathsf T_2\,\mathsf P_1\mathsf T_1$$
+
+$\mathsf T_n$ ist die über die thermischen Schwingungen gemittelte Phasenänderung durch das projizierte Potential der Atome in der Schicht. Die Amplituden der austretenden Wellen für die einfallende Welle $\boldsymbol\kappa+\mathbf g_0$ bilden die Spalte $\mathbf g_0$ von $\mathsf S$. Eine Streumatrix liefert daher die austretenden Wellen für alle Einfallsrichtungen, deren transversale Wellenvektoren sich um einen reziproken Gittervektor unterscheiden. Für die gesamte Sonde ist die Streumatrix blockdiagonal mit einem Block für jedes $\boldsymbol\kappa$. Die Symmetrie des Kristalls verknüpft einige der Blöcke miteinander und verringert die Zahl der zu berechnenden Blöcke weiter.
+
+Die vollständige Matrix $\mathsf S$ wird nicht benötigt. Nur die erforderlichen einfallenden Wellen werden mit schnellen Fourier-Transformationen (FFT) nacheinander durch die Schichten geführt. Die Eigenzustände des Produkts über eine Periode sind die Bloch-Wellen, die auch in der Tiefe periodisch sind. Die Höhen der Atome bleiben erhalten; die Streuung in Laue-Zonen höherer Ordnung ist daher enthalten, ohne dass deren Zahl gewählt werden muss.
 
 Es sei $T_{\mathbf p,\mathbf K}(t)$ die Amplitude mit dem transversalen Wellenvektor $\mathbf p$ an der Austrittsfläche für die einfallende Welle $\mathbf K$. Die Fourier-Koeffizienten des elastischen Bildes ohne Fokusstreuung lauten
 
 $$I_{\mathrm{ela}}(\mathbf q,t)=\frac{1}{W}\sum_{\mathbf K}L(\mathbf K)\,L^{*}(\mathbf K+\mathbf q)\sum_{\mathbf p}w_{\mathbf K,\mathbf q}(\mathbf p)\,T_{\mathbf p,\mathbf K}(t)\,T^{*}_{\mathbf p,\mathbf K+\mathbf q}(t),\qquad W=\sum_{\mathbf K}w_{\mathbf K}$$
 
-Dabei ist $L$ der Phasenfaktor der Linse. Jede Einfallsrichtung $\mathbf K$ des Gitters steht für den Bereich, der ihr am nächsten liegt (ihre Wigner-Seitz-Zelle, im Folgenden Zelle). Das Gewicht $w_{\mathbf K,\mathbf q}(\mathbf p)$ ist der Anteil dieser Zelle, in dem $\mathbf K$ und $\mathbf K+\mathbf q$ innerhalb der Blende und $\mathbf p$ innerhalb des Detektors liegen, wenn alle drei gemeinsam verschoben werden. $w_{\mathbf K}$ ist der Anteil der Zelle innerhalb der Blende. Abseits der Ränder sind die Gewichte 0 oder 1. Bei TDS und EDX geht nur die Blende in das Gewicht ein. Liegen die Einfallsrichtungen auf einem Gitter, dessen Schritte die reziproken Gittervektoren teilen, so liegen sowohl $\mathbf K$ als auch $\mathbf K+\mathbf q$ auf dem Gitter, und nichts muss interpoliert werden. Alle Matrizen enthalten die Wellen innerhalb eines gemeinsamen Kreises um die Zonenachse (**Grenze elast. Streuung**).
+Dabei ist $L$ der Phasenfaktor der Linse. Jede Einfallsrichtung $\mathbf K$ des Gitters steht für den Bereich, der ihr am nächsten liegt (ihre Wigner-Seitz-Zelle, im Folgenden Zelle). Das Gewicht $w_{\mathbf K,\mathbf q}(\mathbf p)$ ist der Anteil dieser Zelle, in dem $\mathbf K$ und $\mathbf K+\mathbf q$ innerhalb der Blende und $\mathbf p$ innerhalb des Detektors liegen, wenn alle drei gemeinsam verschoben werden. $w_{\mathbf K}$ ist der Anteil der Zelle innerhalb der Blende. Abseits der Ränder sind die Gewichte 0 oder 1. Bei TDS und EDX geht nur die Blende in das Gewicht ein. Liegen die Einfallsrichtungen auf einem Gitter, dessen Schritte die reziproken Gittervektoren teilen, so liegen sowohl $\mathbf K$ als auch $\mathbf K+\mathbf q$ auf dem Gitter.
 
-Mit Laue-Zonen höherer Ordnung wird jede einfallende Welle in die nullte Zone ihrer Matrix gelegt, und die Amplituden, die dasselbe $\mathbf p$ erreichen, werden mit ihren Phasen entlang des Strahls addiert. Dann können auch Wellen interferieren, die mit verschiedenen Matrizen berechnet wurden; der obige Ausdruck enthält diese Interferenz. Das Gitter muss außerdem die transversalen Komponenten der Reflexe dieser Zonen enthalten, deshalb verfeinert ReciPro es bei Bedarf. Für Zonenachsen, bei denen dies zu viele Richtungen erfordern würde, steht nur das projizierte Potential (0 HOLZ-Schichten) zur Verfügung.
+**Thermisch diffuse Streuung.** Es wird angenommen, dass die Atome unabhängig voneinander schwingen (Einstein-Modell). Der Anteil der am Atom $n$ thermisch gestreuten Elektronen, der schließlich in den Detektor gelangt, wird durch eine Matrix $\mathsf W_n(\tau)$ ausgedrückt, die von der Restdicke $\tau$ abhängt. Mit der auf das Atom $n$ einfallenden elastisch gestreuten Welle $\psi_n$ und der Tiefe $z_n$ des Atoms ist die TDS-Intensität
 
-Für diese Methode diagonalisiert ReciPro $\mathsf A$ nicht. Die Diagonalelemente, die die freie Propagation beschreiben, werden direkt mit der Amplitude jeder Welle multipliziert. Die Kopplung durch das Kristallpotential hängt nur von der Differenz zweier reziproker Gittervektoren ab; sie ist daher eine Faltung, die sich mit schnellen Fourier-Transformationen (FFT) rasch berechnen lässt. Mit höheren Laue-Zonen wird für jedes Paar gekoppelter Zonen eine Faltung ausgeführt. Die Exponentialfunktion wird nach Tschebyscheff-Polynomen entwickelt (Tal-Ezer und Kosloff, 1984), und nur die benötigten einfallenden Wellen werden über die Dicke propagiert; die vollständige Matrix $\mathsf A$ wird daher nie aufgestellt. In den getesteten Fällen betrug die größte Abweichung vom Bild aus der Eigenwertzerlegung weniger als das $10^{-7}$-Fache der maximalen Intensität dieses Bildes.
+$$\begin{gathered}
+I_{\mathrm{TDS}}(t)=\sum_n\langle\psi_n|\,\mathsf W_n(t-z_n)\,|\psi_n\rangle\\
+\mathsf W_n(\tau)=\mathsf D_n(\tau)+\sum_{m}\mathsf G_{mn}^{\dagger}\,\mathsf W_m\!\left(\tau-(z_m-z_n)\right)\mathsf G_{mn}
+\end{gathered}$$
 
-Der TDS-Anteil verwendet dieselben propagierten Wellen. Für jedes Paar interferierender Wellen wird der Detektorkern mit beiden transversalen Wellenvektoren ausgewertet, für unabhängig schwingende Atome (Einstein-Modell), und die Beiträge werden mit der Gauß-Legendre-Quadratur über die Tiefe integriert. Den Unterschied zur lokalen Näherung behandelt der [Abschnitt weiter unten](#local-nonlocal).
+$\mathsf D_n$ ist der Anteil, der ohne weitere thermische Streuung in den Detektor gelangt. $\mathsf G_{mn}$ beschreibt, wie sich die am Atom $n$ gestreute Welle bis zum Atom $m$ ausbreitet, an dem sie das nächste Mal thermisch gestreut wird. Die Summe über $m$ läuft über die Atome, die tiefer als $n$ liegen. $\mathsf D_n$ und $\mathsf G_{mn}$ verwenden dieselben periodischen Streumatrizen wie die elastisch gestreuten Wellen; die Beugung nach der thermischen Streuung ist daher enthalten. Rechnet man von kleiner zu großer Restdicke, werden alle Wege aufsummiert, ohne die Zahl der thermischen Streuereignisse zu begrenzen. In der Dichtematrixtheorie heißt dies Leiternäherung (ladder approximation; Dudarev et al., 1993). Bei EDX tritt an die Stelle des Anteils, der in den Detektor gelangt, die Zahl der Ionisationen innerer Schalen durch die gestreuten Elektronen.
+
+**Interpolation zwischen den Einfallsrichtungen.** Die Antwort des Kristalls ändert sich meist langsam mit der Einfallsrichtung. Steht **Winkelauflösung** auf **Auto**, wird der Kristall nur für Einfallsrichtungen mit grober Schrittweite berechnet und dazwischen interpoliert. Die Phase der Linse und die Blende werden getrennt davon mit feiner Schrittweite integriert. Die grobe Schrittweite richtet sich nach der Probendicke, dem Konvergenzhalbwinkel, den Detektorwinkeln und den Reflexen der Laue-Zonen höherer Ordnung. Darin, dass die Antwort des Kristalls aus wenigen Einfallsrichtungen interpoliert wird, ähnelt das Verfahren dem PRISM-Algorithmus für Multislice-Rechnungen (Ophus, 2017).
+
+**Probenoberflächen.** Beide Oberflächen werden als senkrecht zum Strahl angenommen. Steht die Netzebene parallel zu den Schichten nicht senkrecht zum Strahl, liegt das erste Atom in Atomsäulen, die durch eine Gittertranslation auseinander hervorgehen, verschieden tief unter der Oberfläche. ReciPro summiert nur die Fourier-Koeffizienten, die allen diesen Säulen gemeinsam sind. Das Bild ist dann ein Mittel über diese Tiefen und hängt kaum davon ab, welche Netzebene parallel zu den Schichten gewählt wird.
 
 Schon frühere Arbeiten haben die Translationssymmetrie perfekter Kristalle in diesem Sinn genutzt. Findlay et al. (2003) beschreiben die Blockdiagonalisierung der Strukturmatrix für eine konvergente Sonde. Watanabe et al. (2004) beschränken die einfallenden Wellen einer STEM-Rechnung auf die erste Brillouin-Zone und nutzen außerdem die zweidimensionale Punktgruppe. Sinkler und Marks (2010) verwenden die nicht zentralen Spalten der Streumatrix für die Präzessions-Elektronenbeugung.
 
 - S. D. Findlay, L. J. Allen, M. P. Oxley, C. J. Rossouw, *Ultramicroscopy* **96** (2003) 65–81. [doi:10.1016/S0304-3991(02)00381-9](https://doi.org/10.1016/S0304-3991(02)00381-9)
 - K. Watanabe, E. Asano, T. Yamazaki, Y. Kikuchi, I. Hashimoto, *Ultramicroscopy* **102** (2004) 13–21. [doi:10.1016/j.ultramic.2004.08.001](https://doi.org/10.1016/j.ultramic.2004.08.001)
 - W. Sinkler, L. D. Marks, *Z. Kristallogr.* **225** (2010) 47–55. [doi:10.1524/zkri.2010.1199](https://doi.org/10.1524/zkri.2010.1199)
-- H. Tal-Ezer, R. Kosloff, *J. Chem. Phys.* **81** (1984) 3967–3971. [doi:10.1063/1.448136](https://doi.org/10.1063/1.448136)
+- S. L. Dudarev, L.-M. Peng, M. J. Whelan, *Phys. Rev. B* **48** (1993) 13408–13429. [doi:10.1103/PhysRevB.48.13408](https://doi.org/10.1103/PhysRevB.48.13408)
+- C. Ophus, *Adv. Struct. Chem. Imaging* **3** (2017) 13. [doi:10.1186/s40679-017-0046-1](https://doi.org/10.1186/s40679-017-0046-1)
 
 ---
 
 ## Winkelabtastung der Sonde {#angular-sampling}
 
-Dieser Abschnitt beschreibt das quadratische Raster, das **Je Richtung** verwendet, wenn der Strahl nicht entlang einer Zonenachse senkrecht zur Probenoberfläche einfällt oder wenn einige der verwendeten HOLZ-Reflexe nicht auf dem ausgerichteten Raster liegen. **Gemeinsame Matrix** und in allen anderen Fällen auch **Je Richtung** verwenden ein am reziproken Gitter ausgerichtetes Raster. Dort entfällt die Interpolation, und die Ränder der Blende und des Detektors gehen nach ihrer Fläche ein (siehe [oben](#shared-matrix)). Auch hier bestimmt die Schrittweite, wie fein die Sonde abgetastet wird. Die Tabelle unten wurde mit einer früheren Version auf dem quadratischen Raster berechnet.
+Dieser Abschnitt beschreibt das quadratische Raster, das **Je Richtung** verwendet, wenn der Strahl nicht entlang einer Zonenachse senkrecht zur Probenoberfläche einfällt oder wenn einige der verwendeten HOLZ-Reflexe nicht auf dem ausgerichteten Raster liegen. **Gemeinsame Matrix** und in allen anderen Fällen auch **Je Richtung** verwenden ein am reziproken Gitter ausgerichtetes Raster, bei dem die Ränder der Blende und des Detektors nach ihrer Fläche eingehen (siehe [oben](#shared-matrix)). Auch dort bestimmt eine feste Schrittweite, wie fein die Einfallsrichtungen der konvergenten Sonde abgetastet werden. Die Tabelle unten wurde mit einer früheren Version auf dem quadratischen Raster berechnet.
 
 Der einfallende Kegel wird auf einem quadratischen Richtungsgitter mit Schrittweite $\Delta\alpha$ (**Winkelauflösung** in den STEM-Optionen) abgetastet und überdeckt den Konvergenz-Halbwinkel $\alpha$ mit einem kleinen Rand. Die Zahl der Unterteilungen entlang einer Achse ist
 
@@ -116,13 +128,13 @@ Die Interpolation auf diesem Gitter ist die Hauptquelle des oben beschriebenen h
 | 64  | 4096   | 5.6×10⁻⁵ | 7.2×10⁻⁴ | 5.8×10⁻⁸ | 4.3×10⁻⁷ |
 | 132 | 17424  | 3.8×10⁻⁵ | 1.1×10⁻⁴ | 4.2×10⁻⁸ | 3.6×10⁻⁸ |
 
-In diesem Beispiel ergibt die Standard-Winkelauflösung von 0,4 mrad ($N=132$) ein kleines Residuum. Das Residuum ist ein Maximum über alle $\mathbf q$ und fällt daher nicht völlig glatt ab. Ein kleines Residuum allein zeigt nicht, dass die Strahlbasis, die Abtastung der Detektorränder oder das TDS-Modell ausreicht; prüfe diese getrennt.
+In diesem Beispiel ergibt die automatische Winkelauflösung von „Je Richtung“, 0,4 mrad ($N=132$), ein kleines Residuum. Das Residuum ist ein Maximum über alle $\mathbf q$ und fällt daher nicht völlig glatt ab. Ein kleines Residuum allein zeigt nicht, dass die Strahlbasis, die Abtastung der Detektorränder oder das TDS-Modell ausreicht; prüfe diese getrennt.
 
 ---
 
 ## TDS und detektorselektierte Absorption
 
-Bei HAADF-STEM ist die inelastische Komponente aus der thermisch diffusen Streuung (TDS) oft die Hauptquelle des Bildkontrasts. ReciPro behandelt TDS als die Menge an Intensität, die aus dem elastischen Kanal in einen gewählten Winkelbereich entfernt wird, dargestellt durch ein Absorptionspotential.
+Bei HAADF-STEM ist die inelastische Komponente aus der thermisch diffusen Streuung (TDS) oft die Hauptquelle des Bildkontrasts. **Je Richtung** behandelt TDS als die Menge an Intensität, die aus dem elastischen Kanal in einen gewählten Winkelbereich entfernt wird, dargestellt durch ein Absorptionspotential. Die Gleichungen dieses und des nächsten Abschnitts gelten für „Je Richtung“. Zu „Gemeinsame Matrix“ siehe [oben](#shared-matrix).
 
 Für einen Detektor-Winkelbereich $\theta_1\leq\theta\leq\theta_2$ lässt sich der detektorselektierte Absorptions-Streufaktor konzeptionell schreiben als
 
@@ -139,7 +151,7 @@ $$I_{\mathrm{STEM}}^{\mathrm{TDS}}(\mathbf R_0)=
 \int_0^t
 \langle\psi(z;\mathbf R_0)|\widehat W_{\mathrm{det}}|\psi(z;\mathbf R_0)\rangle\,dz$$
 
-wobei $\widehat W_{\mathrm{det}}$ die detektorselektierte TDS darstellt. Sind die Bloch-Wellen-Eigenwerte und -Eigenvektoren bekannt, lässt sich dieses $z$-Integral analytisch behandeln. Auch eine numerische Schichtintegration ist möglich, und ReciPro verwendet je nach Berechnungsmodus den geeigneten Ansatz. Bei gemeinsamer Matrix werden die Integrationspunkte in der Tiefe automatisch gewählt.
+wobei $\widehat W_{\mathrm{det}}$ die detektorselektierte TDS darstellt. Sind die Bloch-Wellen-Eigenwerte und -Eigenvektoren bekannt, lässt sich dieses $z$-Integral analytisch behandeln. Auch eine numerische Schichtintegration ist möglich, und ReciPro verwendet je nach Berechnungsmodus den geeigneten Ansatz.
 
 ---
 
@@ -154,7 +166,7 @@ Das Absorptionspotential kann auf zwei Hauptarten behandelt werden.
 
 In der lokalen Näherung lassen sich die Matrixelemente aus Differenzen reziproker Vektoren wie $U'_{\mathbf g-\mathbf h}$ auswerten. In der nichtlokalen Form erfordert jedes Paar $(\mathbf g,\mathbf h)$ eine eigene Winkelintegration, sodass der Aufwand mit der Strahlzahl rasch wächst.
 
-Das Absorptionspotential beschreibt die Schwächung der elastischen Welle, der Detektorkern, wie viel diffuse Intensität in einen bestimmten Detektor gelangt. Gemeinsame Matrix verwendet für die elastische Welle ein lokales Absorptionspotential und standardmäßig einen Detektorkern, der die einzelnen Impulse der beiden interferierenden Wellen beibehält. Je Richtung verwendet standardmäßig für beides die lokale Näherung. Keine der beiden Methoden berechnet die Beugung der Elektronen nach der diffusen Streuung; siehe den [Vergleich mit Frozen Phonons](../../9-hrtem-stem-simulator/2-stem-simulation.md#method-accuracy).
+Das Absorptionspotential beschreibt die Schwächung der elastischen Welle, der Detektorkern, wie viel diffuse Intensität in einen bestimmten Detektor gelangt. „Je Richtung“ verwendet standardmäßig für beides die lokale Näherung und berechnet die Beugung der Elektronen nach der diffusen Streuung nicht. „Gemeinsame Matrix“ verwendet dieses Absorptionspotential nicht: Der Verlust der elastisch gestreuten Wellen durch thermische Streuung steckt in der thermischen Mittelung der Streuung $\mathsf T_n$ jeder Schicht. Zu den Intensitätsunterschieden zwischen den beiden Methoden siehe [Genauigkeit und Grenzen](../../9-hrtem-stem-simulator/2-stem-simulation.md#method-accuracy).
 
 ---
 
@@ -169,9 +181,9 @@ In ReciPro versteht man STEM am einfachsten wie folgt: man beginnt mit derselben
 ## Praktische Parameter
 
 - **Detektorwinkel**: BF / ABF / ADF / HAADF sind Definitionen von $D(\mathbf Q)$ und $f'_{\kappa}(\mathbf g;\theta_1,\theta_2)$.
-- **Strahlzahl**: Hochfrequente Bildanteile und Channeling reagieren empfindlich auf die Zahl der einbezogenen Strahlen (**Wellen** bei Je Richtung, **Grenze elast. Streuung** und **HOLZ-Schichten** bei Gemeinsame Matrix).
-- **Dickenschritt** — Bei der Berechnung je Einstrahlrichtung die Schichtdicke halbieren und die Ergebnisse vergleichen. Bei gemeinsamer Matrix werden die Integrationspunkte in der Tiefe automatisch gewählt.
-- **Winkelauflösung**: Legt bei beiden Methoden die Schrittweite zwischen den Einfallsrichtungen fest (siehe [Winkelabtastung der Sonde](#angular-sampling)). Die Anzahl der Richtungen wächst umgekehrt proportional zum Quadrat der Schrittweite; bei **Je Richtung** hat diese Einstellung daher den größten Einfluss auf die Rechenzeit.
+- **Strahlzahl**: Bei „Je Richtung“ reagieren hochfrequente Bildanteile und Channeling empfindlich auf **Wellen**. „Gemeinsame Matrix“ wählt den Bereich der Wellen automatisch.
+- **Dickenschritt** — Bei „Je Richtung“ die Schichtdicke halbieren und die Ergebnisse vergleichen. „Gemeinsame Matrix“ wählt die Tiefenschritte automatisch.
+- **Winkelauflösung**: Normalerweise **Auto** verwenden. Ein fester Wert legt die Schrittweite zwischen den Einfallsrichtungen fest (siehe [Winkelabtastung der Sonde](#angular-sampling)). Die Anzahl der Richtungen wächst umgekehrt proportional zum Quadrat der Schrittweite; bei **Je Richtung** hat diese Einstellung daher den größten Einfluss auf die Rechenzeit.
 - **TDS-Modell**: Für HAADF-$Z$-Kontrast ist der TDS-Term ebenso wichtig wie der elastische Term.
 
 ## Siehe auch

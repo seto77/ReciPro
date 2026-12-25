@@ -112,7 +112,7 @@ For example, the **Identify spots** button in Spot ID v2 is hidden, or the About
 
 **Solution**:
 
-- For **Shared matrix** STEM, consider lowering the **Elastic scattering limit** or **HOLZ layers** after checking the required detector range, and verify the effect on the image. For **Per direction** STEM or HRTEM, reduce **Diffracted waves** (start small and use the number beyond which the image or intensities no longer change; STEM may need more than 1000 waves)
+- For **Shared matrix** STEM, set **Angular resolution** to **Auto**. Clear **Calculate EDX maps** if you do not need the maps, and check that the convergence semi-angle, the outer detector angle and the specimen thickness are not larger than necessary. For **Per direction** STEM or HRTEM, reduce **Diffracted waves** (start small and use the number beyond which the image or intensities no longer change; STEM may need more than 1000 waves)
 - Reduce the image pixel counts under **Size (W×H)** for STEM simulations
 - Close other memory-intensive applications
 

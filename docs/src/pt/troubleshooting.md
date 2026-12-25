@@ -112,7 +112,7 @@ Por exemplo, o botão **Identificar spots** no Spot ID v2 está oculto, ou a pá
 
 **Solução**:
 
-- Para STEM com **Matriz comum**, confira a faixa angular necessária do detector antes de reduzir o **Limite de espalhamento elástico** ou o número de **Camadas HOLZ**. Verifique o efeito na imagem. Para STEM com **Por direção** ou para HRTEM, reduza **Ondas**. Comece com poucos feixes e aumente o número até que a imagem ou as intensidades se estabilizem. Em STEM, podem ser necessários mais de 1000 feixes.
+- Para STEM com **Matriz comum**, coloque **Resolução angular** em **Auto**. Desmarque **Calcular mapas EDX** se não precisar dos mapas e verifique se o semiângulo de convergência, o ângulo externo do detector e a espessura da amostra não são maiores que o necessário. Para STEM com **Por direção** ou para HRTEM, reduza **Ondas** (comece com poucos feixes e use o número a partir do qual a imagem ou as intensidades não mudam mais; em STEM, podem ser necessários mais de 1000)
 - Para simulações STEM, reduza o número de pixels em **Tamanho (L×A)**.
 - Feche outros aplicativos que consomem muita memória
 

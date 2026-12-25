@@ -112,7 +112,7 @@ Por ejemplo, el botón **Identificar reflexiones** de Spot ID v2 queda oculto, o
 
 **Solución**:
 
-- En STEM con **Matriz común**, compruebe primero el intervalo angular que debe cubrir el detector. Pruebe a reducir el **Límite de dispersión elástica** o el número de **Capas HOLZ** y compruebe el efecto en la imagen. En STEM con **Por dirección** o en HRTEM, reduzca **Ondas**. Empiece con pocos haces y aumente su número hasta que la imagen o las intensidades dejen de cambiar. En STEM pueden hacer falta más de 1000 haces.
+- En STEM con **Matriz común**, ponga **Resolución angular** en **Auto**. Desmarque **Calcular mapas EDX** si no necesita los mapas, y compruebe que el semiángulo de convergencia, el ángulo exterior del detector y el espesor de la muestra no sean mayores de lo necesario. En STEM con **Por dirección** o en HRTEM, reduzca **Ondas** (empiece con pocos haces y use el número a partir del cual la imagen o las intensidades dejan de cambiar; en STEM pueden hacer falta más de 1000)
 - En las simulaciones STEM, reduzca el número de píxeles en **Tamaño (An×Al)**.
 - Cierre otras aplicaciones que consuman mucha memoria
 
