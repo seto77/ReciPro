@@ -723,8 +723,10 @@ extra:
   unreleased:
     current: "4.957"
     pages:
+      - 0-main-window.md
       - 12-ebsd-simulation.md
       - 9-hrtem-stem-simulator/2-stem-simulation.md
+      - appendix/a3-bloch-wave/calculation.md
       - appendix/a3-bloch-wave/stem.md
       - 20-macro/1-built-in-functions.md
       - 20-macro/4-ai-mcp.md
