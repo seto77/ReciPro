@@ -57,7 +57,7 @@ internal static class ReciProMcp
     // static readonly string[] plainNoteCodes = ["NO_SCHERZER_DEFOCUS", "ZONE_CONVERTED", "ARGUMENT_IGNORED"]; // 261218Cl 変更 (codex2 査読 a5): SAED だけが出す 2 つも共通側から移した // 261218Cl 変更前
     static readonly string[] plainNoteCodes = ["NO_SCHERZER_DEFOCUS", "ZONE_CONVERTED", "ARGUMENT_IGNORED",
         "DETECTOR_GEOMETRY", "STATIC_LATTICE", "CHROMATIC_INCOMPLETE", "LOW_ANGLE_TDS", "DETECTOR_UNDERSAMPLED",
-        "BEAMS_NOT_USED", "SHARED_MATRIX_OPTIONS_NOT_USED", "PROJECTED_POTENTIAL", // 261219Cl 追加: 計算の方法の注記 (決まった文だけ。PER_DIRECTION_METHOD_USED の理由・FOLZ_NOT_INCLUDED の角・ELASTIC_ANGLE_LIMIT の自動の角は結晶の中身によるので入れない)
+        "BEAMS_NOT_USED", // 261225Cl 変更: 旧 SHARED_MATRIX_OPTIONS_NOT_USED・PROJECTED_POTENTIAL は無くなった。THERMAL_VIBRATION_LIMITED は原子の名前と B を書くので入れない // 261219Cl 追加: 計算の方法の注記 (決まった文だけ。PER_DIRECTION_METHOD_USED の理由・FOLZ_NOT_INCLUDED の角・ELASTIC_ANGLE_LIMIT の自動の角は結晶の中身によるので入れない)
         "PIXEL_SIZE_COARSE", // 261220Cl 追加: 画素・電圧・収束角だけから決まる
         "CRYSTAL_REREAD", // 261220Cl 追加: show_result (決まった文だけ)
         "SPECIMEN_SHADOW", // 261220Cl 追加: simulate_ebsd (渡された幾何だけから決まる割合)

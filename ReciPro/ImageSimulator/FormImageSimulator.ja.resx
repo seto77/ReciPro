@@ -582,30 +582,12 @@ through-thickness シリーズ) を生成します。</value>
     <value>角度分解能</value>
   </data>
   <data name="numericBoxSTEM_AngleResolution.ToolTip" xml:space="preserve">
-    <value>入射プローブ方向の角度サンプリング分解能
-(mrad) を設定します。小さいほど STEM プローブを
-細かくサンプリングしますが計算は遅くなります。</value>
+    <value>収束プローブの入射方向を分割する角度の刻み (mrad) です。小さいほど STEM プローブを細かくサンプリングしますが、計算は遅くなります。
+自動: 「行列共有」では、レンズの収差・試料の厚さ・結晶から刻みを決めます。速くなる場合は、粗い間隔の方向だけを解き、その間を補間します。「入射方向別」では 0.4 mrad で、収束角が小さいときはもっと細かくします。
+「自動」を外すと、「行列共有」はこの刻みのすべての方向を、補間せずに解きます。「自動」の結果を確かめるときに使います。</value>
   </data>
   <data name="labelStemMethod.Text" xml:space="preserve">
     <value>計算方法</value>
-  </data>
-  <data name="labelStemHolzLayers.Text" xml:space="preserve">
-    <value>HOLZ の最高次数</value>
-  </data>
-  <data name="comboBoxStemHolzLayers.Items" xml:space="preserve">
-    <value>自動</value>
-  </data>
-  <data name="labelStemHolzLayers.ToolTip" xml:space="preserve">
-    <value>計算に含める高次ラウエ帯 (HOLZ) の最高次数です。0 次ラウエ帯の両側に、この次数まで含めます。「行列共有」だけで使います。
-自動: 各ラウエ帯の散乱の強さと、熱振動による減衰を見積もり、像に影響すると見込まれる帯まで含めます。そのような帯がないときや、計算の規模が大きくなりすぎるときは 0 にします。
-0: 投影ポテンシャル (最も速い)。B = 0.5 Å² での試験では、1 にしたときとの差は、明視野から低角の像で約 1 % 以内でした。80〜250 mrad の像 (この試験では TDS だけ) は 0〜5 % 高くなりました。
-1: 第 1 ラウエ帯まで。数倍の時間がかかります。2 以上: 主に確認用。</value>
-  </data>
-  <data name="comboBoxStemHolzLayers.ToolTip" xml:space="preserve">
-    <value>計算に含める高次ラウエ帯 (HOLZ) の最高次数です。0 次ラウエ帯の両側に、この次数まで含めます。「行列共有」だけで使います。
-自動: 各ラウエ帯の散乱の強さと、熱振動による減衰を見積もり、像に影響すると見込まれる帯まで含めます。そのような帯がないときや、計算の規模が大きくなりすぎるときは 0 にします。
-0: 投影ポテンシャル (最も速い)。B = 0.5 Å² での試験では、1 にしたときとの差は、明視野から低角の像で約 1 % 以内でした。80〜250 mrad の像 (この試験では TDS だけ) は 0〜5 % 高くなりました。
-1: 第 1 ラウエ帯まで。数倍の時間がかかります。2 以上: 主に確認用。</value>
   </data>
   <data name="comboBoxStemMethod.Items" xml:space="preserve">
     <value>自動</value>
@@ -618,15 +600,15 @@ through-thickness シリーズ) を生成します。</value>
   </data>
   <data name="labelStemMethod.ToolTip" xml:space="preserve">
     <value>STEM 像と EDX マップの計算方法です。
-自動: 入射方向が低指数の晶帯軸に平行で、メモリなどの条件も満たすときは「行列共有」、そうでなければ「入射方向別」を使います。今の条件でどちらになるかは、下の行に表示されます。
-行列共有: 波数ベクトルの横成分の差が逆格子ベクトルとなる複数の入射波について、1 つの構造行列を共用して計算します。入射方向の間の補間が要らないので、補間による誤差がありません。計算に含める回折波は「HOLZ の最高次数」と「弾性散乱角の上限」で決まります。
-入射方向別: 入射方向ごとに、上の「回折波の数」で指定した本数の回折波を使って動力学的回折を計算します。傾いた入射など、入射方向の格子を逆格子に合わせられないときだけ、中間の方向の振幅を補間します。傾いた入射の計算と、以前のバージョンとの比較に使います。</value>
+自動: 「行列共有」を使います。「入射方向別」だけにある設定をマクロで指定したときは、「入射方向別」になります。今の条件でどちらになるかは、下の行に表示されます。
+行列共有: 結晶を、原子の層の積み重ねとして扱います。波数ベクトルの横成分の差が逆格子ベクトルとなる複数の入射波を、まとめて層に通します。熱振動で散乱された電子も、その後の散乱を含めて出口まで追います。入射方向に制限はありません。
+入射方向別: 入射方向ごとに、上の「回折波の数」で指定した本数の回折波を使って動力学的回折を計算します。熱振動で散乱された電子の、その後の散乱は計算しません。以前のバージョンとの比較に使います。</value>
   </data>
   <data name="comboBoxStemMethod.ToolTip" xml:space="preserve">
     <value>STEM 像と EDX マップの計算方法です。
-自動: 入射方向が低指数の晶帯軸に平行で、メモリなどの条件も満たすときは「行列共有」、そうでなければ「入射方向別」を使います。今の条件でどちらになるかは、下の行に表示されます。
-行列共有: 波数ベクトルの横成分の差が逆格子ベクトルとなる複数の入射波について、1 つの構造行列を共用して計算します。入射方向の間の補間が要らないので、補間による誤差がありません。計算に含める回折波は「HOLZ の最高次数」と「弾性散乱角の上限」で決まります。
-入射方向別: 入射方向ごとに、上の「回折波の数」で指定した本数の回折波を使って動力学的回折を計算します。傾いた入射など、入射方向の格子を逆格子に合わせられないときだけ、中間の方向の振幅を補間します。傾いた入射の計算と、以前のバージョンとの比較に使います。</value>
+自動: 「行列共有」を使います。「入射方向別」だけにある設定をマクロで指定したときは、「入射方向別」になります。今の条件でどちらになるかは、下の行に表示されます。
+行列共有: 結晶を、原子の層の積み重ねとして扱います。波数ベクトルの横成分の差が逆格子ベクトルとなる複数の入射波を、まとめて層に通します。熱振動で散乱された電子も、その後の散乱を含めて出口まで追います。入射方向に制限はありません。
+入射方向別: 入射方向ごとに、上の「回折波の数」で指定した本数の回折波を使って動力学的回折を計算します。熱振動で散乱された電子の、その後の散乱は計算しません。以前のバージョンとの比較に使います。</value>
   </data>
   <data name="labelStemStaticLattice.Text" xml:space="preserve">
     <value>有効な原子変位パラメータがないため、熱振動なしで計算します (TDS = 0)。暗視野像は実際より著しく弱くなることがあります。</value>
@@ -638,9 +620,9 @@ TDS を入れるには、メイン画面の「原子情報」タブの「原子�
   </data>
   <data name="labelStemForecast.ToolTip" xml:space="preserve">
     <value>STEM 像と EDX マップの計算方法です。
-自動: 入射方向が低指数の晶帯軸に平行で、メモリなどの条件も満たすときは「行列共有」、そうでなければ「入射方向別」を使います。今の条件でどちらになるかは、下の行に表示されます。
-行列共有: 波数ベクトルの横成分の差が逆格子ベクトルとなる複数の入射波について、1 つの構造行列を共用して計算します。入射方向の間の補間が要らないので、補間による誤差がありません。計算に含める回折波は「HOLZ の最高次数」と「弾性散乱角の上限」で決まります。
-入射方向別: 入射方向ごとに、上の「回折波の数」で指定した本数の回折波を使って動力学的回折を計算します。傾いた入射など、入射方向の格子を逆格子に合わせられないときだけ、中間の方向の振幅を補間します。傾いた入射の計算と、以前のバージョンとの比較に使います。</value>
+自動: 「行列共有」を使います。「入射方向別」だけにある設定をマクロで指定したときは、「入射方向別」になります。今の条件でどちらになるかは、下の行に表示されます。
+行列共有: 結晶を、原子の層の積み重ねとして扱います。波数ベクトルの横成分の差が逆格子ベクトルとなる複数の入射波を、まとめて層に通します。熱振動で散乱された電子も、その後の散乱を含めて出口まで追います。入射方向に制限はありません。
+入射方向別: 入射方向ごとに、上の「回折波の数」で指定した本数の回折波を使って動力学的回折を計算します。熱振動で散乱された電子の、その後の散乱は計算しません。以前のバージョンとの比較に使います。</value>
   </data>
   <data name="labelEdxProbeGrid.ToolTip" xml:space="preserve">
     <value />
@@ -709,7 +691,7 @@ TDS を入れるには、メイン画面の「原子情報」タブの「原子�
     <value>ベーテ法で使うブロッホ波の指定本数。
 値が大きいほど計算は遅くなり、一般に精度は上がります。個々の値は本数で上下することがあります。
 既定の値は手早く様子を見るためのものです。HAADF 像の目安 (200 kV・収束半角 25 mrad・80〜200 mrad・晶帯軸) では、像の平均の誤差は、80 本で Si [001] 4 %・SrTiO₃ [001] 22 %、300 本で 2 %・4 %、600 本でどちらも 1 % です。単位胞の大きい結晶では 1000 以上が要ることがあります。
-STEM 像では、この本数を使うのは「入射方向別」だけです。「行列共有」では「弾性散乱角の上限」と「HOLZ の最高次数」に応じて回折波を選びます。</value>
+STEM 像では、この本数を使うのは「入射方向別」だけです。</value>
   </data>
   <data name="groupBoxDiffractedWaves.Text" xml:space="preserve">
     <value>回折波の数</value>
@@ -1271,23 +1253,13 @@ Auger 遷移によるカスケードは考慮していません (Mα は約 5 % 
   <data name="shortcutHint08ToolStripMenuItem.Text" xml:space="preserve">
     <value>マウス移動（ボタンなし） : カーソル位置の座標（pm）とピクセル値を表示</value>
   </data>
-  <data name="numericBoxStemElasticLimit.HeaderText" xml:space="preserve">
-    <value>弾性散乱角の上限</value>
-  </data>
-  <data name="checkBoxStemElasticLimitAuto.Text" xml:space="preserve">
+  <data name="checkBoxStemAngleAuto.Text" xml:space="preserve">
     <value>自動</value>
   </data>
-  <data name="numericBoxStemElasticLimit.ToolTip" xml:space="preserve">
-    <value>計算に含める弾性散乱の角度の上限です。「行列共有」だけで使います。検出器の外角とは別に設定します。
-大きくすると、計算に含める回折波が増え、計算時間とメモリ使用量も増えます。「入射方向別」の「回折波の数」にあたる設定です。
-自動: 200 kV・収束半角 25 mrad では約 75 mrad、EDX マップも計算する場合は約 100〜150 mrad が目安です (占有率が 0 でない原子サイトの B の最小値が小さいほど、通常は大きくなります)。実際の上限は、HOLZ リングやメモリなどの条件によっても変わります。
-上限を超える角度の弾性散乱は像に含まれません。熱散漫散乱は検出器の全範囲で計算します。</value>
-  </data>
-  <data name="checkBoxStemElasticLimitAuto.ToolTip" xml:space="preserve">
-    <value>計算に含める弾性散乱の角度の上限です。「行列共有」だけで使います。検出器の外角とは別に設定します。
-大きくすると、計算に含める回折波が増え、計算時間とメモリ使用量も増えます。「入射方向別」の「回折波の数」にあたる設定です。
-自動: 200 kV・収束半角 25 mrad では約 75 mrad、EDX マップも計算する場合は約 100〜150 mrad が目安です (占有率が 0 でない原子サイトの B の最小値が小さいほど、通常は大きくなります)。実際の上限は、HOLZ リングやメモリなどの条件によっても変わります。
-上限を超える角度の弾性散乱は像に含まれません。熱散漫散乱は検出器の全範囲で計算します。</value>
+  <data name="checkBoxStemAngleAuto.ToolTip" xml:space="preserve">
+    <value>収束プローブの入射方向を分割する角度の刻み (mrad) です。小さいほど STEM プローブを細かくサンプリングしますが、計算は遅くなります。
+自動: 「行列共有」では、レンズの収差・試料の厚さ・結晶から刻みを決めます。速くなる場合は、粗い間隔の方向だけを解き、その間を補間します。「入射方向別」では 0.4 mrad で、収束角が小さいときはもっと細かくします。
+「自動」を外すと、「行列共有」はこの刻みのすべての方向を、補間せずに解きます。「自動」の結果を確かめるときに使います。</value>
   </data>
   <data name="label23.Font" type="System.Drawing.Font, System.Drawing">
     <value>Yu Gothic UI, 8.25pt</value>
@@ -1347,12 +1319,6 @@ Auger 遷移によるカスケードは考慮していません (Mα は約 5 % 
     <value>Yu Gothic UI, 9pt</value>
   </data>
   <data name="comboBoxStemMethod.Font" type="System.Drawing.Font, System.Drawing">
-    <value>Yu Gothic UI, 9pt</value>
-  </data>
-  <data name="labelStemHolzLayers.Font" type="System.Drawing.Font, System.Drawing">
-    <value>Yu Gothic UI, 9pt</value>
-  </data>
-  <data name="comboBoxStemHolzLayers.Font" type="System.Drawing.Font, System.Drawing">
     <value>Yu Gothic UI, 9pt</value>
   </data>
   <data name="labelStemForecast.Font" type="System.Drawing.Font, System.Drawing">
@@ -1661,7 +1627,7 @@ Auger 遷移によるカスケードは考慮していません (Mα は約 5 % 
   <data name="checkBoxEdxLineSeries.Font" type="System.Drawing.Font, System.Drawing">
     <value>Yu Gothic UI, 9pt</value>
   </data>
-  <data name="checkBoxStemElasticLimitAuto.Font" type="System.Drawing.Font, System.Drawing">
+  <data name="checkBoxStemAngleAuto.Font" type="System.Drawing.Font, System.Drawing">
     <value>Yu Gothic UI, 9pt</value>
   </data>
 </root>

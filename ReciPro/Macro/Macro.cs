@@ -1892,8 +1892,8 @@ public class Macro : MacroBase
         [Help("Gets or sets the effective source size as FWHM in pm.")]
         public double EffectiveSourceSize { get => sim.STEM_SourceSizeFWHM * 1000; set => sim.STEM_SourceSizeFWHM = value / 1000; }
         
-        [Help("Gets or sets the angular resolution of the convergent beam in mrad. It must be positive and smaller than ConvergenceAngle.")] // 261220Ch
-        public double AngularResolution { get => sim.STEM_AngularResolution * 1000; set => sim.STEM_AngularResolution = value / 1000; }
+        [Help("Gets or sets the angular resolution of the convergent beam in mrad. 0 (default) is automatic: \"shared_matrix\" solves the waves in the crystal for a coarse set of incident directions, interpolates between them, and includes the lens aberrations at a finer step; \"per_direction\" uses 0.4 mrad, or a finer step for a small ConvergenceAngle. With a positive value (0.001 to 1, and smaller than ConvergenceAngle), every incident direction of a grid with this step is solved.")] // 261225Cl 変更: 0 = 自動 (旧 0 は不可)
+        public double AngularResolution { get => sim.STEM_AngularResolution * 1000; set => sim.STEM_AngularResolution = value >= 0 ? value / 1000 : throw new ArgumentException("AngularResolution must be 0 (automatic) or a positive angle in mrad."); } // 261225Cl 変更
 
         [Help("Gets or sets the slice thickness for TDS calculations in nm.")] 
         public double SliceThickness { get => sim.STEM_SliceThickness; set => sim.STEM_SliceThickness = value; }
@@ -1934,7 +1934,8 @@ public class Macro : MacroBase
 
         // 261210Cl 追加 (作者の判断 (3)、12-10): TDS の検出器の核 (実験的。画面には出さない)
 // [Help("Experimental. Gets or sets the detector kernel of the TDS calculation: \"local\" (default; the kernel depends only on the momentum transfer q + g_i - g_j of each cross term, as if every beam travelled along the optical axis) or \"midpoint\" (non-local; the detector ring is shifted by the mean momentum (g_i + g_j)/2 of each beam pair). The midpoint kernel brings the generation of diffuse electrons in deep layers closer to the physics, but ReciPro does not redistribute the diffuse electrons after they are generated, so the exit image near 40-85 mrad can move away from a frozen-phonon reference. The time is about the same as with the local kernel. Not saved; resets to \"local\" when ReciPro starts (unless the environment variable RECIPRO_STEM_TDS_NONLOCAL=1 is set).", "string kernel")] // 261219Cl 変更前
-        [Help("Gets or sets the detector kernel of the TDS calculation: \"default\" (\"momentum\" with the shared-matrix method, \"local\" with the per-direction method), \"momentum\" (shared-matrix method only; uses the individual momenta of the two interfering waves, for atoms that vibrate independently; when set explicitly, the calculation stops if the shared-matrix method cannot be used), \"local\" (the kernel depends only on the momentum transfer between the two interfering waves, as if every beam travelled along the optical axis; it can give negative diffuse intensity in a narrow bright-field detector) or \"midpoint\" (per-direction method only, experimental; the detector ring is shifted by the mean momentum of each beam pair). For anisotropic displacement parameters, \"momentum\" always uses the displacement tensors, \"local\" follows the absorption option of the main window, and \"midpoint\" uses the B value along each reflection. Not saved; resets to \"default\" when ReciPro starts.", "string kernel")]
+        // 261225Cl 変更: 行列共有だけの "momentum" を外した (新しい計算では、散乱した電子の波を出口まで追うので、核の選択が無い)
+        [Help("Gets or sets the detector kernel of the TDS calculation in the per-direction method: \"default\" (the same as \"local\"), \"local\" (the kernel depends only on the momentum transfer between the two interfering waves, as if every beam travelled along the optical axis; it can give negative diffuse intensity in a narrow bright-field detector) or \"midpoint\" (experimental; the detector ring is shifted by the mean momentum of each beam pair). For anisotropic displacement parameters, \"local\" follows the absorption option of the main window, and \"midpoint\" uses the B value along each reflection. The shared-matrix method has no such choice, so set Method to \"per_direction\" first. Not saved; resets to \"default\" when ReciPro starts.", "string kernel")]
         public string TdsKernel
         {
             // get => (sim.STEM_TdsKernel ?? (Environment.GetEnvironmentVariable("RECIPRO_STEM_TDS_NONLOCAL") == "1" ? StemTdsKernel.Midpoint : StemTdsKernel.Local)) == StemTdsKernel.Midpoint ? "midpoint" : "local"; // 261219Cl 変更前
@@ -1943,15 +1944,14 @@ public class Macro : MacroBase
             {
                 "local" => StemTdsKernel.Local,
                 "midpoint" => StemTdsKernel.Midpoint,
-                "momentum" => StemTdsKernel.Momentum, // 261219Cl 追加
                 "default" or "" or null => null, // 261219Cl 追加
                 // _ => throw new ArgumentException("TdsKernel must be \"local\" or \"midpoint\".") // 261219Cl 変更前
-                _ => throw new ArgumentException("TdsKernel must be \"default\", \"local\", \"midpoint\" or \"momentum\".")
+                _ => throw new ArgumentException("TdsKernel must be \"default\", \"local\" or \"midpoint\".")
             };
         }
 
-        // 261219Cl 追加: 計算の方法と、行列共有の方法の基底
-        [Help("Gets or sets the calculation method of STEM: \"auto\" (default; \"shared_matrix\" when it applies, otherwise \"per_direction\"), \"shared_matrix\" (incident waves whose transverse wavevectors differ by a reciprocal-lattice vector are solved together with one matrix, so nothing is interpolated between incident directions; the incident beam must be parallel to a zone axis; the basis is set by ElasticLimit and HolzLayers) or \"per_direction\" (one matrix per incident direction with NumberOfDiffractedWaves beams; the amplitudes are interpolated between directions only when a direction grid aligned with the reciprocal lattice cannot be used; required for beam directions that are not along a zone axis). Both methods accept anisotropic displacement parameters. Setting it also returns TdsKernel and HolzBothSides to their defaults when the method cannot use them (always with \"auto\"), so set Method first. RunInfo tells which method the last calculation used, and why when \"auto\" could not use \"shared_matrix\".", "string method")]
+        // 261219Cl 追加: 計算の方法 // 261225Cl 変更: 行列共有の基底 (HolzLayers・ElasticLimit) は無くなった
+        [Help("Gets or sets the calculation method of STEM: \"auto\" (default; \"shared_matrix\", unless a setting that only \"per_direction\" has is given), \"shared_matrix\" (the crystal is divided into layers of atoms parallel to a lattice plane, and the waves of all incident directions pass through them with shared scattering matrices; higher-order Laue zones, elastic scattering at high angles and the diffraction of diffusely scattered electrons are included, for any beam direction) or \"per_direction\" (Bloch waves; one matrix per incident direction with NumberOfDiffractedWaves beams). Setting \"auto\" or \"shared_matrix\" also returns TdsKernel and HolzBothSides to their defaults, so set Method first. RunInfo tells which method the last calculation used.", "string method")] // 261225Cl 変更
         public string Method
         {
             get => sim.STEM_Method switch { StemMethod.Coset => "shared_matrix", StemMethod.Conventional => "per_direction", _ => "auto" };
@@ -1964,20 +1964,7 @@ public class Macro : MacroBase
             };
         }
 
-        [Help("Gets or sets the highest order of Laue zones in the shared-matrix method, 0 to 8. -1 (default) chooses automatically: the lowest Laue zone with noticeable scattering (1 for most crystals) when the estimated thermal damping of its ring is weak and the calculation does not become too large, otherwise 0. 0 uses the projected potential and is several times faster than 1.")]
-        public int HolzLayers
-        {
-            get => sim.STEM_HolzLayers;
-            set => sim.STEM_HolzLayers = value is >= -1 and <= StemCalculationOptions.MaxHolzLayers ? value : throw new ArgumentException($"HolzLayers must be -1 (automatic) or between 0 and {StemCalculationOptions.MaxHolzLayers}."); // 261220Cl 変更: 上限 3 → 8 (自動で選ばれうる値を指定できるように)
-        }
-
-        [Help("Gets or sets the largest elastic scattering angle (mrad) included in the shared-matrix method. 0 (default) chooses it automatically: typically about 75 mrad at 200 kV and 25 mrad convergence, or about 100 to 150 mrad when EDX maps are calculated as well. The automatic value also depends on the smallest B among the occupied sites, HOLZ rings and the available memory; BasisSummary tells the limit that was used. Increasing the limit includes elastic scattering at higher angles and needs more time and memory. Thermal diffuse scattering always covers the whole detector. A value other than 0 must be between the convergence semi-angle and 523 mrad, so set ConvergenceAngle first.")]
-        public double ElasticLimit
-        {
-            get => sim.STEM_ElasticLimit * 1000;
-            set => sim.STEM_ElasticLimit = value == 0 || value >= ConvergenceAngle - 1e-6 && value <= 523 ? value / 1000 // 523 = 画面の欄の上限
-                : throw new ArgumentException("ElasticLimit must be 0 (automatic) or an angle in mrad between ConvergenceAngle and 523.");
-        }
+        // 261225Cl 削除: HolzLayers・ElasticLimit (行列共有の新しい計算は、HOLZ も高角の弾性散乱もすべて含む)
 
         // 261210Cl 追加 (作者の指示 12-10「マクロの項目も足してください」): STEM の計算の並列の本数の上限 (画面には出さない。起動ごとに 0 = 全 CPU へ戻る)
         [Help("Gets or sets the maximum number of threads used by the STEM calculation. 0 (default) uses all logical processors. A positive value caps the parallel work, which helps when other heavy programs run at the same time; the calculation takes longer, but the image does not change (within round-off). Not saved; resets to 0 when ReciPro starts.")]
@@ -1989,7 +1976,7 @@ public class Macro : MacroBase
 
         // 261210Cl 追加 (作者の判断 (1)、12-10): 表示中の STEM の像で使った基底の要約
         // [Help("Returns a summary of the beam basis used for the STEM image of the last STEM calculation (the image GetImageValues reads): the number of beams (and the number requested), the zone axis and its deviation from the incident beam, the number of beams in each Laue-zone layer l with their in-plane range, the number of elastic beams centered inside the detector ring, and the options used (HolzBothSides, TdsKernel). Lines are separated by line breaks.")] // 261211Cl 変更前
-        [Help("Returns a summary of the beam basis used for the STEM image of the last STEM calculation (the image GetImageValues reads). For the shared-matrix method: the number of incident directions, the number and the dimension of the matrices solved, the elastic scattering limit, the Laue zones included, the first-order Laue zone ring and the TDS kernel. For the per-direction method: the number of beams (and the number requested), the zone axis and its deviation from the incident beam, the number of beams in each Laue-zone layer l with their in-plane range, the number of elastic beams centered inside the detector ring, the lowest HOLZ ring inside the detector with the number of beams of its band in the basis, and the options used (HolzBothSides, TdsKernel). Lines are separated by line breaks.")] // 261211Cl 変更: HOLZ の環の行
+        [Help("Returns a summary of the beam basis used for the STEM image of the last STEM calculation (the image GetImageValues reads). For the shared-matrix method: the layers of atoms, the number and the spacing of the incident directions solved, and the atoms whose thermal vibration was limited. For the per-direction method: the number of beams (and the number requested), the zone axis and its deviation from the incident beam, the number of beams in each Laue-zone layer l with their in-plane range, the number of elastic beams centered inside the detector ring, the lowest HOLZ ring inside the detector with the number of beams of its band in the basis, and the options used (HolzBothSides, TdsKernel). Lines are separated by line breaks.")] // 261211Cl 変更: HOLZ の環の行
         public string BasisSummary()
         {
             // RequireImage(); // 261210Cl 変更前

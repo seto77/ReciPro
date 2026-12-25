@@ -346,7 +346,7 @@ internal static class McpJobs
         "sample_tilt_deg", "detector_geometry", "pattern_center", "shadowed_fraction", "master_grid", "incident_electrons", "orientation_count",
         // 261220Cl 追加 (codex2 a32 §3-6): 入力か、入力だけから決まる条件 (HRTEM の光学・運動学の SAED の範囲・CBED の実際の刻み)
         "g_max_nm_inv", "direction_spacing_mrad", "energy_spread_ev", "beta_mrad", "aperture_mrad", "coherence_model", "thickness_nm", "optics", "wavelength_pm",
-        "method", "method_requested", // 261219Cl 追加: STEM の計算の方法。angular_step_mrad_used は逆格子の間隔の整数分の 1、elastic_limit_mrad と holz_layers の自動は環の角と減衰によるので返さない (codex2 a27 §2)
+        "method", "method_requested", // 261219Cl 追加: STEM の計算の方法。angular_step_mrad_used は逆格子の間隔の整数分の 1 で、格子の形で決まるので返さない (codex2 a27 §2。261225Cl 変更)
     ];
 
     /// <summary>261211Cl 追加 (codex2 査読 r_import): strict の私有の結果で返す要約の欄 (ID と経過の秒だけ)</summary>

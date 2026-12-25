@@ -486,9 +486,9 @@
     <value>创建一系列不同欠焦值的图像</value>
   </data>
   <data name="numericBoxSTEM_AngleResolution.ToolTip" xml:space="preserve">
-    <value>入射探针方向的角度采样分辨率（mrad）。
-数值越小，对 STEM 探针的采样越精细，
-但计算速度越慢。</value>
+    <value>会聚探针中各入射方向之间的角度步长（mrad）。数值越小，对 STEM 探针的采样越精细，但计算速度越慢。
+自动：“共享矩阵”根据透镜像差、样品厚度和晶体决定步长。若能节省时间，则只求解间隔较大的方向，并在其间插值。“逐入射方向”使用 0.4 mrad，会聚角较小时使用更细的步长。
+取消“自动”后，“共享矩阵”以此步长求解所有方向，不进行插值。可用来检查“自动”的结果。</value>
   </data>
   <data name="numericBoxSTEM_AngleResolution.ToolTip1" xml:space="preserve">
     <value>入射探针方向的角度采样分辨率（mrad）。
@@ -536,8 +536,7 @@
 以沿晶带轴入射的 HAADF 像为例（200 kV，会聚半角 25 mrad，探测角 80–200 mrad），
 取 80 束时，Si [001] 和 SrTiO₃ [001] 的图像平均强度误差分别为 4% 和 22%，
 取 300 束时分别为 2% 和 4%，取 600 束时均为 1%。大晶胞可能需要 1000 束或更多。
-计算 STEM 像时，只有“逐入射方向”使用此值。“共享矩阵”根据“弹性散射角上限”
-和“HOLZ 层数”选取衍射束。</value>
+计算 STEM 像时，只有“逐入射方向”使用此值。</value>
   </data>
   <data name="numericBoxNumOfBlochWave.ToolTip1" xml:space="preserve">
     <value>贝特法中指定的布洛赫波数量。束数越多，计算越慢，精度通常越高，
@@ -978,28 +977,6 @@ code（高速 C++/Eigen 原生代码）或 Managed code
   <data name="labelStemMethod.Text" xml:space="preserve">
     <value>计算方法</value>
   </data>
-  <data name="labelStemHolzLayers.Text" xml:space="preserve">
-    <value>HOLZ 层数</value>
-  </data>
-  <data name="comboBoxStemHolzLayers.Items" xml:space="preserve">
-    <value>自动</value>
-  </data>
-  <data name="labelStemHolzLayers.ToolTip" xml:space="preserve">
-    <value>零阶劳厄带两侧各计入的高阶劳厄带（HOLZ）层数。仅用于“共享矩阵”。
-自动：估算各阶劳厄带的散射强度和热衰减，计入至预计会影响图像的最高阶。
-若没有这样的劳厄带，或计算规模过大，则选 0 层。
-0：采用投影势，计算最快。在 B = 0.5 Å² 的测试中，与 1 层相比，明场到低角像的
-平均强度相差约 1% 或更少，80–250 mrad 的高角像（这些测试中仅含 TDS 信号）偏高 0–5%。
-1：计入至第一阶劳厄带，耗时为 0 层的数倍。2 层及以上主要用于检查收敛性。</value>
-  </data>
-  <data name="comboBoxStemHolzLayers.ToolTip" xml:space="preserve">
-    <value>零阶劳厄带两侧各计入的高阶劳厄带（HOLZ）层数。仅用于“共享矩阵”。
-自动：估算各阶劳厄带的散射强度和热衰减，计入至预计会影响图像的最高阶。
-若没有这样的劳厄带，或计算规模过大，则选 0 层。
-0：采用投影势，计算最快。在 B = 0.5 Å² 的测试中，与 1 层相比，明场到低角像的
-平均强度相差约 1% 或更少，80–250 mrad 的高角像（这些测试中仅含 TDS 信号）偏高 0–5%。
-1：计入至第一阶劳厄带，耗时为 0 层的数倍。2 层及以上主要用于检查收敛性。</value>
-  </data>
   <data name="comboBoxStemMethod.Items" xml:space="preserve">
     <value>自动</value>
   </data>
@@ -1011,23 +988,15 @@ code（高速 C++/Eigen 原生代码）或 Managed code
   </data>
   <data name="labelStemMethod.ToolTip" xml:space="preserve">
     <value>STEM 像和 EDX 分布图的计算方法。
-自动：满足沿低指数晶带轴入射、内存充足等条件时，
-选用“共享矩阵”，否则选用“逐入射方向”。下方一行显示当前条件下将采用的方法。
-共享矩阵：用同一矩阵求解横向波矢相差一个倒格矢的入射波，无需在入射方向之间插值。
-“HOLZ 层数”和“弹性散射角上限”共同决定计入哪些衍射束。
-逐入射方向：按上方“衍射波”中设置的束数，分别计算各入射方向的动力学衍射。
-只有在入射方向的网格无法与倒易点阵对齐时（例如倾斜入射），才在方向之间对振幅插值。
-倾斜入射时可用此法，也可用于与早期版本的结果比较。</value>
+自动：使用“共享矩阵”；若宏中指定了仅“逐入射方向”才有的设置，则使用“逐入射方向”。下方一行显示当前条件下将采用的方法。
+共享矩阵：把晶体看作原子层的堆叠。横向波矢相差一个倒格矢的入射波一起穿过各层。被热振动散射的电子也会追踪到出射面，并计入其后续散射。入射方向不受限制。
+逐入射方向：按上方“衍射波”中设置的束数，分别计算各入射方向的动力学衍射。不计算被热振动散射的电子的后续散射。用于与早期版本的结果比较。</value>
   </data>
   <data name="comboBoxStemMethod.ToolTip" xml:space="preserve">
     <value>STEM 像和 EDX 分布图的计算方法。
-自动：满足沿低指数晶带轴入射、内存充足等条件时，
-选用“共享矩阵”，否则选用“逐入射方向”。下方一行显示当前条件下将采用的方法。
-共享矩阵：用同一矩阵求解横向波矢相差一个倒格矢的入射波，无需在入射方向之间插值。
-“HOLZ 层数”和“弹性散射角上限”共同决定计入哪些衍射束。
-逐入射方向：按上方“衍射波”中设置的束数，分别计算各入射方向的动力学衍射。
-只有在入射方向的网格无法与倒易点阵对齐时（例如倾斜入射），才在方向之间对振幅插值。
-倾斜入射时可用此法，也可用于与早期版本的结果比较。</value>
+自动：使用“共享矩阵”；若宏中指定了仅“逐入射方向”才有的设置，则使用“逐入射方向”。下方一行显示当前条件下将采用的方法。
+共享矩阵：把晶体看作原子层的堆叠。横向波矢相差一个倒格矢的入射波一起穿过各层。被热振动散射的电子也会追踪到出射面，并计入其后续散射。入射方向不受限制。
+逐入射方向：按上方“衍射波”中设置的束数，分别计算各入射方向的动力学衍射。不计算被热振动散射的电子的后续散射。用于与早期版本的结果比较。</value>
   </data>
   <data name="labelStemStaticLattice.Text" xml:space="preserve">
     <value>没有有效的原子位移参数，按无热振动计算（TDS = 0）。暗场像可能比实验弱得多。</value>
@@ -1042,42 +1011,16 @@ code（高速 C++/Eigen 原生代码）或 Managed code
   </data>
   <data name="labelStemForecast.ToolTip" xml:space="preserve">
     <value>STEM 像和 EDX 分布图的计算方法。
-自动：满足沿低指数晶带轴入射、内存充足等条件时，
-选用“共享矩阵”，否则选用“逐入射方向”。下方一行显示当前条件下将采用的方法。
-共享矩阵：用同一矩阵求解横向波矢相差一个倒格矢的入射波，无需在入射方向之间插值。
-“HOLZ 层数”和“弹性散射角上限”共同决定计入哪些衍射束。
-逐入射方向：按上方“衍射波”中设置的束数，分别计算各入射方向的动力学衍射。
-只有在入射方向的网格无法与倒易点阵对齐时（例如倾斜入射），才在方向之间对振幅插值。
-倾斜入射时可用此法，也可用于与早期版本的结果比较。</value>
+自动：使用“共享矩阵”；若宏中指定了仅“逐入射方向”才有的设置，则使用“逐入射方向”。下方一行显示当前条件下将采用的方法。
+共享矩阵：把晶体看作原子层的堆叠。横向波矢相差一个倒格矢的入射波一起穿过各层。被热振动散射的电子也会追踪到出射面，并计入其后续散射。入射方向不受限制。
+逐入射方向：按上方“衍射波”中设置的束数，分别计算各入射方向的动力学衍射。不计算被热振动散射的电子的后续散射。用于与早期版本的结果比较。</value>
   </data>
-  <data name="numericBoxStemElasticLimit.HeaderText" xml:space="preserve">
-    <value>弹性散射角上限</value>
-  </data>
-  <data name="checkBoxStemElasticLimitAuto.Text" xml:space="preserve">
+  <data name="checkBoxStemAngleAuto.Text" xml:space="preserve">
     <value>自动</value>
   </data>
-  <data name="numericBoxStemElasticLimit.ToolTip" xml:space="preserve">
-    <value>计算中计入的最大弹性散射角。仅用于“共享矩阵”，与探测器外角分别设置。
-上限越高，计入的衍射束越多，计算时间越长，占用的内存也越多。
-这一设置的作用相当于“逐入射方向”中的衍射束数。
-自动：200 kV、会聚半角 25 mrad 时，上限通常约为 75 mrad，同时计算 EDX 分布图时
-约为 100–150 mrad（原子的 B 值越小，上限越高）。实际值还取决于 HOLZ 环和可用内存。
-超出上限的弹性散射不计入图像。热漫散射在整个探测器范围内计算。</value>
-  </data>
-  <data name="checkBoxStemElasticLimitAuto.ToolTip" xml:space="preserve">
-    <value>计算中计入的最大弹性散射角。仅用于“共享矩阵”，与探测器外角分别设置。
-上限越高，计入的衍射束越多，计算时间越长，占用的内存也越多。
-这一设置的作用相当于“逐入射方向”中的衍射束数。
-自动：200 kV、会聚半角 25 mrad 时，上限通常约为 75 mrad，同时计算 EDX 分布图时
-约为 100–150 mrad（原子的 B 值越小，上限越高）。实际值还取决于 HOLZ 环和可用内存。
-超出上限的弹性散射不计入图像。热漫散射在整个探测器范围内计算。</value>
-  </data>
-  <data name="numericBoxStemElasticLimit.ToolTip1" xml:space="preserve">
-    <value>计算中计入的最大弹性散射角。仅用于“共享矩阵”，与探测器外角分别设置。
-上限越高，计入的衍射束越多，计算时间越长，占用的内存也越多。
-这一设置的作用相当于“逐入射方向”中的衍射束数。
-自动：200 kV、会聚半角 25 mrad 时，上限通常约为 75 mrad，同时计算 EDX 分布图时
-约为 100–150 mrad（原子的 B 值越小，上限越高）。实际值还取决于 HOLZ 环和可用内存。
-超出上限的弹性散射不计入图像。热漫散射在整个探测器范围内计算。</value>
+  <data name="checkBoxStemAngleAuto.ToolTip" xml:space="preserve">
+    <value>会聚探针中各入射方向之间的角度步长（mrad）。数值越小，对 STEM 探针的采样越精细，但计算速度越慢。
+自动：“共享矩阵”根据透镜像差、样品厚度和晶体决定步长。若能节省时间，则只求解间隔较大的方向，并在其间插值。“逐入射方向”使用 0.4 mrad，会聚角较小时使用更细的步长。
+取消“自动”后，“共享矩阵”以此步长求解所有方向，不进行插值。可用来检查“自动”的结果。</value>
   </data>
 </root>

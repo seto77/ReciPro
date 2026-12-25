@@ -493,9 +493,9 @@ Bildkontrast mit dem Kristallgitter in Beziehung zu setzen.</value>
     <value>Erstellt eine Bildserie mit unterschiedlichen Defokus-Werten</value>
   </data>
   <data name="numericBoxSTEM_AngleResolution.ToolTip" xml:space="preserve">
-    <value>Winkelauflösung der Abtastung der einfallenden Sonden-
-richtungen (mrad). Kleinere Werte tasten die
-STEM-Sonde feiner ab, verlangsamen aber die Berechnung.</value>
+    <value>Winkelschritt zwischen den Einfallsrichtungen der konvergenten Sonde (mrad). Kleinere Werte tasten die STEM-Sonde feiner ab, verlangsamen aber die Berechnung.
+„Auto“: Bei „Gemeinsame Matrix“ ergibt sich der Schritt aus den Linsenfehlern, der Probendicke und dem Kristall. Wenn es Zeit spart, wird nur ein grobes Raster von Richtungen berechnet und dazwischen interpoliert. „Je Richtung“ verwendet 0,4 mrad, bei kleinem Konvergenzwinkel einen feineren Schritt.
+Ohne „Auto“ berechnet „Gemeinsame Matrix“ alle Richtungen mit diesem Schritt ohne Interpolation. Damit lässt sich das Ergebnis von „Auto“ prüfen.</value>
   </data>
   <data name="numericBoxSTEM_AngleResolution.ToolTip1" xml:space="preserve">
     <value>Winkelauflösung der Abtastung der einfallenden Sonden-
@@ -541,7 +541,7 @@ viele starke gebeugte Strahlen anregen.
     <value>Für die Bethe-Methode angeforderte Anzahl der Bloch-Wellen.
 Größere Werte verlangsamen die Berechnung und erhöhen meist die Genauigkeit; einzelne Werte können mit der Anzahl steigen oder fallen.
 Der Standardwert dient einem schnellen Überblick. Richtwert für HAADF-Bilder (200 kV, 25 mrad Konvergenz, 80–200 mrad, Zonenachse): Der Fehler des Bildmittelwerts beträgt mit 80 Strahlen 4 % für Si [001] und 22 % für SrTiO₃ [001], mit 300 Strahlen 2 % und 4 %, mit 600 Strahlen 1 %. Kristalle mit großen Elementarzellen können 1000 oder mehr benötigen.
-Bei STEM-Bildern verwendet nur „Je Richtung“ diese Anzahl. Bei „Gemeinsame Matrix“ bestimmen die Grenze der elastischen Streuung und die Anzahl der HOLZ-Schichten die Strahlauswahl.</value>
+Bei STEM-Bildern verwendet nur „Je Richtung“ diese Anzahl.</value>
   </data>
   <data name="numericBoxNumOfBlochWave.ToolTip1" xml:space="preserve">
     <value>Für die Bethe-Methode angeforderte Anzahl der Bloch-Wellen.
@@ -992,24 +992,6 @@ der horizontalen Achse des Bildserien-Gitters variiert.</value>
   <data name="labelStemMethod.Text" xml:space="preserve">
     <value>Methode</value>
   </data>
-  <data name="labelStemHolzLayers.Text" xml:space="preserve">
-    <value>HOLZ-Schichten</value>
-  </data>
-  <data name="comboBoxStemHolzLayers.Items" xml:space="preserve">
-    <value>Auto</value>
-  </data>
-  <data name="labelStemHolzLayers.ToolTip" xml:space="preserve">
-    <value>Höchste Ordnung der Laue-Zonen (HOLZ), die beiderseits der Zone nullter Ordnung einbezogen werden. Nur für „Gemeinsame Matrix“.
-„Auto“ schätzt die Streustärke und die thermische Dämpfung jeder Zone und berücksichtigt alle Zonen bis zur voraussichtlich maßgeblichen Ordnung. Trägt keine Zone wesentlich bei oder würden die Matrizen zu groß, wählt ReciPro 0.
-Mit 0 (projiziertes Potential) ist die Rechenzeit am kürzesten. In Tests mit B = 0,5 Å² wichen die Intensitäten im Hellfeld und bei kleinen Winkeln um höchstens etwa 1 % von denen mit 1 Schicht ab. Bei 80–250 mrad (hier nur TDS) lagen sie um 0–5 % höher.
-Mit 1 wird die Laue-Zone erster Ordnung einbezogen. Die Rechenzeit steigt dabei auf ein Mehrfaches. Werte ab 2 dienen vor allem der Kontrolle.</value>
-  </data>
-  <data name="comboBoxStemHolzLayers.ToolTip" xml:space="preserve">
-    <value>Höchste Ordnung der Laue-Zonen (HOLZ), die beiderseits der Zone nullter Ordnung einbezogen werden. Nur für „Gemeinsame Matrix“.
-„Auto“ schätzt die Streustärke und die thermische Dämpfung jeder Zone und berücksichtigt alle Zonen bis zur voraussichtlich maßgeblichen Ordnung. Trägt keine Zone wesentlich bei oder würden die Matrizen zu groß, wählt ReciPro 0.
-Mit 0 (projiziertes Potential) ist die Rechenzeit am kürzesten. In Tests mit B = 0,5 Å² wichen die Intensitäten im Hellfeld und bei kleinen Winkeln um höchstens etwa 1 % von denen mit 1 Schicht ab. Bei 80–250 mrad (hier nur TDS) lagen sie um 0–5 % höher.
-Mit 1 wird die Laue-Zone erster Ordnung einbezogen. Die Rechenzeit steigt dabei auf ein Mehrfaches. Werte ab 2 dienen vor allem der Kontrolle.</value>
-  </data>
   <data name="comboBoxStemMethod.Items" xml:space="preserve">
     <value>Auto</value>
   </data>
@@ -1021,15 +1003,15 @@ Mit 1 wird die Laue-Zone erster Ordnung einbezogen. Die Rechenzeit steigt dabei 
   </data>
   <data name="labelStemMethod.ToolTip" xml:space="preserve">
     <value>Berechnungsverfahren für das STEM-Bild und die EDX-Karten.
-„Auto“ wählt nach Möglichkeit „Gemeinsame Matrix“ (Einstrahlung entlang einer niedrig indizierten Zonenachse, genügend Arbeitsspeicher), sonst „Je Richtung“. Die Zeile darunter zeigt die aktuelle Auswahl.
-Bei „Gemeinsame Matrix“ teilen sich einfallende Wellen eine Matrix, wenn sich ihre transversalen Wellenvektoren um einen reziproken Gittervektor unterscheiden. Eine Interpolation zwischen den Einfallsrichtungen entfällt. „HOLZ-Schichten“ und „Grenze elast. Streuung“ bestimmen, welche gebeugten Wellen eingehen.
-„Je Richtung“ berechnet die dynamische Beugung für jede Einfallsrichtung mit der unter „Wellen“ eingestellten Strahlzahl. Die Amplituden werden nur dann zwischen den Richtungen interpoliert, wenn sich das Gitter der Einfallsrichtungen nicht am reziproken Gitter ausrichten lässt, etwa bei schrägem Einfall. Wählen Sie diese Methode bei schrägem Einfall oder zum Vergleich mit früheren Versionen.</value>
+„Auto“ verwendet „Gemeinsame Matrix“, außer wenn ein Makro eine Einstellung gesetzt hat, die es nur bei „Je Richtung“ gibt. Die Zeile darunter zeigt die aktuelle Auswahl.
+„Gemeinsame Matrix“ behandelt den Kristall als Stapel von Atomschichten. Einfallende Wellen, deren transversale Wellenvektoren sich um einen reziproken Gittervektor unterscheiden, durchlaufen die Schichten gemeinsam. Durch Wärmeschwingungen gestreute Elektronen werden einschließlich ihrer weiteren Streuung bis zur Austrittsfläche verfolgt. Die Einfallsrichtung ist beliebig.
+„Je Richtung“ berechnet die dynamische Beugung für jede Einfallsrichtung mit der unter „Wellen“ eingestellten Strahlzahl. Die weitere Streuung der durch Wärmeschwingungen gestreuten Elektronen wird nicht berechnet. Wählen Sie diese Methode zum Vergleich mit früheren Versionen.</value>
   </data>
   <data name="comboBoxStemMethod.ToolTip" xml:space="preserve">
     <value>Berechnungsverfahren für das STEM-Bild und die EDX-Karten.
-„Auto“ wählt nach Möglichkeit „Gemeinsame Matrix“ (Einstrahlung entlang einer niedrig indizierten Zonenachse, genügend Arbeitsspeicher), sonst „Je Richtung“. Die Zeile darunter zeigt die aktuelle Auswahl.
-Bei „Gemeinsame Matrix“ teilen sich einfallende Wellen eine Matrix, wenn sich ihre transversalen Wellenvektoren um einen reziproken Gittervektor unterscheiden. Eine Interpolation zwischen den Einfallsrichtungen entfällt. „HOLZ-Schichten“ und „Grenze elast. Streuung“ bestimmen, welche gebeugten Wellen eingehen.
-„Je Richtung“ berechnet die dynamische Beugung für jede Einfallsrichtung mit der unter „Wellen“ eingestellten Strahlzahl. Die Amplituden werden nur dann zwischen den Richtungen interpoliert, wenn sich das Gitter der Einfallsrichtungen nicht am reziproken Gitter ausrichten lässt, etwa bei schrägem Einfall. Wählen Sie diese Methode bei schrägem Einfall oder zum Vergleich mit früheren Versionen.</value>
+„Auto“ verwendet „Gemeinsame Matrix“, außer wenn ein Makro eine Einstellung gesetzt hat, die es nur bei „Je Richtung“ gibt. Die Zeile darunter zeigt die aktuelle Auswahl.
+„Gemeinsame Matrix“ behandelt den Kristall als Stapel von Atomschichten. Einfallende Wellen, deren transversale Wellenvektoren sich um einen reziproken Gittervektor unterscheiden, durchlaufen die Schichten gemeinsam. Durch Wärmeschwingungen gestreute Elektronen werden einschließlich ihrer weiteren Streuung bis zur Austrittsfläche verfolgt. Die Einfallsrichtung ist beliebig.
+„Je Richtung“ berechnet die dynamische Beugung für jede Einfallsrichtung mit der unter „Wellen“ eingestellten Strahlzahl. Die weitere Streuung der durch Wärmeschwingungen gestreuten Elektronen wird nicht berechnet. Wählen Sie diese Methode zum Vergleich mit früheren Versionen.</value>
   </data>
   <data name="labelStemStaticLattice.Text" xml:space="preserve">
     <value>Keine wirksamen atomaren Auslenkungsparameter: Rechnung ohne thermische Schwingung (TDS = 0). Dunkelfeldbilder können viel schwächer sein als im Experiment.</value>
@@ -1041,32 +1023,16 @@ Geben Sie die Parameter im Hauptfenster unter „Atominfo“ auf der Registerkar
   </data>
   <data name="labelStemForecast.ToolTip" xml:space="preserve">
     <value>Berechnungsverfahren für das STEM-Bild und die EDX-Karten.
-„Auto“ wählt nach Möglichkeit „Gemeinsame Matrix“ (Einstrahlung entlang einer niedrig indizierten Zonenachse, genügend Arbeitsspeicher), sonst „Je Richtung“. Die Zeile darunter zeigt die aktuelle Auswahl.
-Bei „Gemeinsame Matrix“ teilen sich einfallende Wellen eine Matrix, wenn sich ihre transversalen Wellenvektoren um einen reziproken Gittervektor unterscheiden. Eine Interpolation zwischen den Einfallsrichtungen entfällt. „HOLZ-Schichten“ und „Grenze elast. Streuung“ bestimmen, welche gebeugten Wellen eingehen.
-„Je Richtung“ berechnet die dynamische Beugung für jede Einfallsrichtung mit der unter „Wellen“ eingestellten Strahlzahl. Die Amplituden werden nur dann zwischen den Richtungen interpoliert, wenn sich das Gitter der Einfallsrichtungen nicht am reziproken Gitter ausrichten lässt, etwa bei schrägem Einfall. Wählen Sie diese Methode bei schrägem Einfall oder zum Vergleich mit früheren Versionen.</value>
+„Auto“ verwendet „Gemeinsame Matrix“, außer wenn ein Makro eine Einstellung gesetzt hat, die es nur bei „Je Richtung“ gibt. Die Zeile darunter zeigt die aktuelle Auswahl.
+„Gemeinsame Matrix“ behandelt den Kristall als Stapel von Atomschichten. Einfallende Wellen, deren transversale Wellenvektoren sich um einen reziproken Gittervektor unterscheiden, durchlaufen die Schichten gemeinsam. Durch Wärmeschwingungen gestreute Elektronen werden einschließlich ihrer weiteren Streuung bis zur Austrittsfläche verfolgt. Die Einfallsrichtung ist beliebig.
+„Je Richtung“ berechnet die dynamische Beugung für jede Einfallsrichtung mit der unter „Wellen“ eingestellten Strahlzahl. Die weitere Streuung der durch Wärmeschwingungen gestreuten Elektronen wird nicht berechnet. Wählen Sie diese Methode zum Vergleich mit früheren Versionen.</value>
   </data>
-  <data name="numericBoxStemElasticLimit.HeaderText" xml:space="preserve">
-    <value>Grenze elast. Streuung</value>
-  </data>
-  <data name="checkBoxStemElasticLimitAuto.Text" xml:space="preserve">
+  <data name="checkBoxStemAngleAuto.Text" xml:space="preserve">
     <value>Auto</value>
   </data>
-  <data name="numericBoxStemElasticLimit.ToolTip" xml:space="preserve">
-    <value>Größter berücksichtigter elastischer Streuwinkel. Nur für „Gemeinsame Matrix“. Die Grenze ist unabhängig vom Außenwinkel des Detektors.
-Bei einer höheren Grenze gehen mehr gebeugte Wellen in die Rechnung ein. Rechenzeit und Speicherbedarf steigen. Bei „Je Richtung“ übernimmt die Anzahl der gebeugten Wellen dieselbe Funktion.
-„Auto“ wählt bei 200 kV und 25 mrad Konvergenzhalbwinkel meist etwa 75 mrad, mit EDX-Karten etwa 100–150 mrad. Je kleiner die B-Werte der Atome, desto höher die Grenze für EDX. Auch die HOLZ-Ringe und der verfügbare Arbeitsspeicher beeinflussen die Wahl.
-Elastische Streuung oberhalb der Grenze fehlt im Bild. Die thermisch diffuse Streuung wird über den gesamten Detektor berechnet.</value>
-  </data>
-  <data name="checkBoxStemElasticLimitAuto.ToolTip" xml:space="preserve">
-    <value>Größter berücksichtigter elastischer Streuwinkel. Nur für „Gemeinsame Matrix“. Die Grenze ist unabhängig vom Außenwinkel des Detektors.
-Bei einer höheren Grenze gehen mehr gebeugte Wellen in die Rechnung ein. Rechenzeit und Speicherbedarf steigen. Bei „Je Richtung“ übernimmt die Anzahl der gebeugten Wellen dieselbe Funktion.
-„Auto“ wählt bei 200 kV und 25 mrad Konvergenzhalbwinkel meist etwa 75 mrad, mit EDX-Karten etwa 100–150 mrad. Je kleiner die B-Werte der Atome, desto höher die Grenze für EDX. Auch die HOLZ-Ringe und der verfügbare Arbeitsspeicher beeinflussen die Wahl.
-Elastische Streuung oberhalb der Grenze fehlt im Bild. Die thermisch diffuse Streuung wird über den gesamten Detektor berechnet.</value>
-  </data>
-  <data name="numericBoxStemElasticLimit.ToolTip1" xml:space="preserve">
-    <value>Größter berücksichtigter elastischer Streuwinkel. Nur für „Gemeinsame Matrix“. Die Grenze ist unabhängig vom Außenwinkel des Detektors.
-Bei einer höheren Grenze gehen mehr gebeugte Wellen in die Rechnung ein. Rechenzeit und Speicherbedarf steigen. Bei „Je Richtung“ übernimmt die Anzahl der gebeugten Wellen dieselbe Funktion.
-„Auto“ wählt bei 200 kV und 25 mrad Konvergenzhalbwinkel meist etwa 75 mrad, mit EDX-Karten etwa 100–150 mrad. Je kleiner die B-Werte der Atome, desto höher die Grenze für EDX. Auch die HOLZ-Ringe und der verfügbare Arbeitsspeicher beeinflussen die Wahl.
-Elastische Streuung oberhalb der Grenze fehlt im Bild. Die thermisch diffuse Streuung wird über den gesamten Detektor berechnet.</value>
+  <data name="checkBoxStemAngleAuto.ToolTip" xml:space="preserve">
+    <value>Winkelschritt zwischen den Einfallsrichtungen der konvergenten Sonde (mrad). Kleinere Werte tasten die STEM-Sonde feiner ab, verlangsamen aber die Berechnung.
+„Auto“: Bei „Gemeinsame Matrix“ ergibt sich der Schritt aus den Linsenfehlern, der Probendicke und dem Kristall. Wenn es Zeit spart, wird nur ein grobes Raster von Richtungen berechnet und dazwischen interpoliert. „Je Richtung“ verwendet 0,4 mrad, bei kleinem Konvergenzwinkel einen feineren Schritt.
+Ohne „Auto“ berechnet „Gemeinsame Matrix“ alle Richtungen mit diesem Schritt ohne Interpolation. Damit lässt sich das Ergebnis von „Auto“ prüfen.</value>
   </data>
 </root>

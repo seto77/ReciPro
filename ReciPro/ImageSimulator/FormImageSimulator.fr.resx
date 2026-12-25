@@ -491,9 +491,9 @@ le contraste de l'image au réseau cristallin.</value>
     <value>Crée une série d'images avec différentes valeurs de défocalisation</value>
   </data>
   <data name="numericBoxSTEM_AngleResolution.ToolTip" xml:space="preserve">
-    <value>Résolution d'échantillonnage angulaire des directions de la
-sonde incidente (mrad). Des valeurs plus petites échantillonnent la
-sonde STEM plus finement mais ralentissent le calcul.</value>
+    <value>Pas angulaire entre les directions incidentes de la sonde convergente (mrad). Des valeurs plus petites échantillonnent la sonde STEM plus finement mais ralentissent le calcul.
+« Auto » : avec « Matrice commune », le pas est choisi d’après les aberrations de la lentille, l’épaisseur de l’échantillon et le cristal. Si cela fait gagner du temps, seules des directions espacées sont calculées, avec interpolation entre elles. « Par direction » utilise 0,4 mrad, ou un pas plus fin si l’angle de convergence est petit.
+Sans « Auto », « Matrice commune » calcule toutes les directions à ce pas, sans interpolation. Utilisez ce réglage pour vérifier le résultat de « Auto ».</value>
   </data>
   <data name="numericBoxSTEM_AngleResolution.ToolTip1" xml:space="preserve">
     <value>Résolution d'échantillonnage angulaire des directions de la
@@ -539,7 +539,7 @@ excitent de nombreux faisceaux diffractés intenses.
     <value>Nombre d'ondes de Bloch demandé pour la méthode de Bethe.
 Des valeurs plus grandes ralentissent le calcul et améliorent en général la précision ; une valeur donnée peut augmenter ou diminuer selon ce nombre.
 La valeur par défaut sert à un aperçu rapide. À titre indicatif pour les images HAADF (200 kV, convergence de 25 mrad, 80–200 mrad, axe de zone), l'erreur sur la moyenne de l'image est de 4 % pour Si [001] et de 22 % pour SrTiO₃ [001] avec 80 faisceaux, de 2 % et 4 % avec 300, et de 1 % avec 600. Les cristaux à grande maille peuvent en nécessiter 1000 ou plus.
-Pour les images STEM, seule la méthode « Par direction » utilise ce nombre. Avec « Matrice commune », le choix des faisceaux dépend de la limite de diffusion élastique et du nombre de couches HOLZ.</value>
+Pour les images STEM, seule la méthode « Par direction » utilise ce nombre.</value>
   </data>
   <data name="numericBoxNumOfBlochWave.ToolTip1" xml:space="preserve">
     <value>Nombre d'ondes de Bloch demandé pour la méthode de Bethe.
@@ -996,24 +996,6 @@ Dans les deux cas, le calcul néglige l’auto-absorption, l’angle solide et l
   <data name="labelStemMethod.Text" xml:space="preserve">
     <value>Méthode</value>
   </data>
-  <data name="labelStemHolzLayers.Text" xml:space="preserve">
-    <value>Couches HOLZ</value>
-  </data>
-  <data name="comboBoxStemHolzLayers.Items" xml:space="preserve">
-    <value>Auto</value>
-  </data>
-  <data name="labelStemHolzLayers.ToolTip" xml:space="preserve">
-    <value>Nombre de zones de Laue d’ordre supérieur (HOLZ) incluses de part et d’autre de la zone d’ordre zéro, avec « Matrice commune » uniquement.
-« Auto » estime le pouvoir diffusant et l’amortissement thermique de chaque zone et retient les zones jusqu’à la dernière jugée significative. Si aucune ne l’est ou si le calcul est trop lourd, « Auto » choisit 0.
-Le réglage 0 (potentiel projeté) est le plus rapide. Avec B = 0,5 Å², l’écart par rapport au réglage 1 était d’environ 1 % au plus en champ clair et à faible angle. À 80–250 mrad (TDS seule dans ces essais), les intensités étaient de 0 à 5 % plus élevées.
-Le réglage 1 inclut la première zone de Laue et prend plusieurs fois plus de temps. Les valeurs de 2 et plus servent surtout aux vérifications.</value>
-  </data>
-  <data name="comboBoxStemHolzLayers.ToolTip" xml:space="preserve">
-    <value>Nombre de zones de Laue d’ordre supérieur (HOLZ) incluses de part et d’autre de la zone d’ordre zéro, avec « Matrice commune » uniquement.
-« Auto » estime le pouvoir diffusant et l’amortissement thermique de chaque zone et retient les zones jusqu’à la dernière jugée significative. Si aucune ne l’est ou si le calcul est trop lourd, « Auto » choisit 0.
-Le réglage 0 (potentiel projeté) est le plus rapide. Avec B = 0,5 Å², l’écart par rapport au réglage 1 était d’environ 1 % au plus en champ clair et à faible angle. À 80–250 mrad (TDS seule dans ces essais), les intensités étaient de 0 à 5 % plus élevées.
-Le réglage 1 inclut la première zone de Laue et prend plusieurs fois plus de temps. Les valeurs de 2 et plus servent surtout aux vérifications.</value>
-  </data>
   <data name="comboBoxStemMethod.Items" xml:space="preserve">
     <value>Auto</value>
   </data>
@@ -1025,15 +1007,15 @@ Le réglage 1 inclut la première zone de Laue et prend plusieurs fois plus de t
   </data>
   <data name="labelStemMethod.ToolTip" xml:space="preserve">
     <value>Méthode de calcul de l’image STEM et des cartes EDX.
-« Auto » choisit « Matrice commune » si possible (faisceau parallèle à un axe de zone de bas indices, mémoire suffisante), sinon « Par direction ». La ligne ci-dessous indique la méthode retenue.
-« Matrice commune » traite avec une seule matrice les ondes incidentes dont les vecteurs d’onde transverses diffèrent d’un vecteur du réseau réciproque, sans interpolation entre directions. « Couches HOLZ » et « Limite de diffusion élastique » déterminent les ondes diffractées retenues.
-« Par direction » calcule la diffraction dynamique pour chaque direction incidente avec le nombre d’ondes diffractées fixé ci-dessus. Les amplitudes ne sont interpolées entre directions que si la grille des directions incidentes ne peut pas être alignée sur le réseau réciproque, par exemple en incidence oblique. Utilisez cette méthode en incidence oblique ou pour comparer avec les versions antérieures.</value>
+« Auto » choisit « Matrice commune », sauf si une macro a fixé un réglage propre à « Par direction ». La ligne ci-dessous indique la méthode retenue.
+« Matrice commune » traite le cristal comme un empilement de couches d’atomes. Les ondes incidentes dont les vecteurs d’onde transverses diffèrent d’un vecteur du réseau réciproque traversent ensemble les couches. Les électrons diffusés par les vibrations thermiques sont suivis jusqu’à la surface de sortie, avec leurs diffusions ultérieures. La direction du faisceau est quelconque.
+« Par direction » calcule la diffraction dynamique pour chaque direction incidente avec le nombre d’ondes diffractées fixé ci-dessus. Les diffusions ultérieures des électrons diffusés par les vibrations thermiques ne sont pas calculées. Utilisez cette méthode pour comparer avec les versions antérieures.</value>
   </data>
   <data name="comboBoxStemMethod.ToolTip" xml:space="preserve">
     <value>Méthode de calcul de l’image STEM et des cartes EDX.
-« Auto » choisit « Matrice commune » si possible (faisceau parallèle à un axe de zone de bas indices, mémoire suffisante), sinon « Par direction ». La ligne ci-dessous indique la méthode retenue.
-« Matrice commune » traite avec une seule matrice les ondes incidentes dont les vecteurs d’onde transverses diffèrent d’un vecteur du réseau réciproque, sans interpolation entre directions. « Couches HOLZ » et « Limite de diffusion élastique » déterminent les ondes diffractées retenues.
-« Par direction » calcule la diffraction dynamique pour chaque direction incidente avec le nombre d’ondes diffractées fixé ci-dessus. Les amplitudes ne sont interpolées entre directions que si la grille des directions incidentes ne peut pas être alignée sur le réseau réciproque, par exemple en incidence oblique. Utilisez cette méthode en incidence oblique ou pour comparer avec les versions antérieures.</value>
+« Auto » choisit « Matrice commune », sauf si une macro a fixé un réglage propre à « Par direction ». La ligne ci-dessous indique la méthode retenue.
+« Matrice commune » traite le cristal comme un empilement de couches d’atomes. Les ondes incidentes dont les vecteurs d’onde transverses diffèrent d’un vecteur du réseau réciproque traversent ensemble les couches. Les électrons diffusés par les vibrations thermiques sont suivis jusqu’à la surface de sortie, avec leurs diffusions ultérieures. La direction du faisceau est quelconque.
+« Par direction » calcule la diffraction dynamique pour chaque direction incidente avec le nombre d’ondes diffractées fixé ci-dessus. Les diffusions ultérieures des électrons diffusés par les vibrations thermiques ne sont pas calculées. Utilisez cette méthode pour comparer avec les versions antérieures.</value>
   </data>
   <data name="labelStemStaticLattice.Text" xml:space="preserve">
     <value>Aucun paramètre de déplacement atomique effectif : calcul sans vibration thermique (TDS = 0). Les images en champ sombre peuvent être bien plus faibles qu'en expérience.</value>
@@ -1045,32 +1027,16 @@ Pour en tenir compte, saisissez les paramètres dans la fenêtre principale, sou
   </data>
   <data name="labelStemForecast.ToolTip" xml:space="preserve">
     <value>Méthode de calcul de l’image STEM et des cartes EDX.
-« Auto » choisit « Matrice commune » si possible (faisceau parallèle à un axe de zone de bas indices, mémoire suffisante), sinon « Par direction ». La ligne ci-dessous indique la méthode retenue.
-« Matrice commune » traite avec une seule matrice les ondes incidentes dont les vecteurs d’onde transverses diffèrent d’un vecteur du réseau réciproque, sans interpolation entre directions. « Couches HOLZ » et « Limite de diffusion élastique » déterminent les ondes diffractées retenues.
-« Par direction » calcule la diffraction dynamique pour chaque direction incidente avec le nombre d’ondes diffractées fixé ci-dessus. Les amplitudes ne sont interpolées entre directions que si la grille des directions incidentes ne peut pas être alignée sur le réseau réciproque, par exemple en incidence oblique. Utilisez cette méthode en incidence oblique ou pour comparer avec les versions antérieures.</value>
+« Auto » choisit « Matrice commune », sauf si une macro a fixé un réglage propre à « Par direction ». La ligne ci-dessous indique la méthode retenue.
+« Matrice commune » traite le cristal comme un empilement de couches d’atomes. Les ondes incidentes dont les vecteurs d’onde transverses diffèrent d’un vecteur du réseau réciproque traversent ensemble les couches. Les électrons diffusés par les vibrations thermiques sont suivis jusqu’à la surface de sortie, avec leurs diffusions ultérieures. La direction du faisceau est quelconque.
+« Par direction » calcule la diffraction dynamique pour chaque direction incidente avec le nombre d’ondes diffractées fixé ci-dessus. Les diffusions ultérieures des électrons diffusés par les vibrations thermiques ne sont pas calculées. Utilisez cette méthode pour comparer avec les versions antérieures.</value>
   </data>
-  <data name="numericBoxStemElasticLimit.HeaderText" xml:space="preserve">
-    <value>Limite de diffusion élastique</value>
-  </data>
-  <data name="checkBoxStemElasticLimitAuto.Text" xml:space="preserve">
+  <data name="checkBoxStemAngleAuto.Text" xml:space="preserve">
     <value>Auto</value>
   </data>
-  <data name="numericBoxStemElasticLimit.ToolTip" xml:space="preserve">
-    <value>Angle maximal de diffusion élastique pris en compte avec « Matrice commune » uniquement. Il est indépendant de l’angle externe du détecteur.
-Ce réglage joue le rôle du nombre d’ondes diffractées dans « Par direction ». L’augmenter ajoute des ondes diffractées et demande plus de temps et de mémoire.
-À 200 kV pour un demi-angle de convergence de 25 mrad, « Auto » donne environ 75 mrad ou, avec les cartes EDX, 100 à 150 mrad. En EDX, plus B est faible, plus la limite est élevée. Elle dépend aussi des anneaux HOLZ et de la mémoire disponible.
-La diffusion élastique au-delà de cet angle ne contribue pas à l’image. La diffusion thermique diffuse est calculée sur tout le détecteur.</value>
-  </data>
-  <data name="checkBoxStemElasticLimitAuto.ToolTip" xml:space="preserve">
-    <value>Angle maximal de diffusion élastique pris en compte avec « Matrice commune » uniquement. Il est indépendant de l’angle externe du détecteur.
-Ce réglage joue le rôle du nombre d’ondes diffractées dans « Par direction ». L’augmenter ajoute des ondes diffractées et demande plus de temps et de mémoire.
-À 200 kV pour un demi-angle de convergence de 25 mrad, « Auto » donne environ 75 mrad ou, avec les cartes EDX, 100 à 150 mrad. En EDX, plus B est faible, plus la limite est élevée. Elle dépend aussi des anneaux HOLZ et de la mémoire disponible.
-La diffusion élastique au-delà de cet angle ne contribue pas à l’image. La diffusion thermique diffuse est calculée sur tout le détecteur.</value>
-  </data>
-  <data name="numericBoxStemElasticLimit.ToolTip1" xml:space="preserve">
-    <value>Angle maximal de diffusion élastique pris en compte avec « Matrice commune » uniquement. Il est indépendant de l’angle externe du détecteur.
-Ce réglage joue le rôle du nombre d’ondes diffractées dans « Par direction ». L’augmenter ajoute des ondes diffractées et demande plus de temps et de mémoire.
-À 200 kV pour un demi-angle de convergence de 25 mrad, « Auto » donne environ 75 mrad ou, avec les cartes EDX, 100 à 150 mrad. En EDX, plus B est faible, plus la limite est élevée. Elle dépend aussi des anneaux HOLZ et de la mémoire disponible.
-La diffusion élastique au-delà de cet angle ne contribue pas à l’image. La diffusion thermique diffuse est calculée sur tout le détecteur.</value>
+  <data name="checkBoxStemAngleAuto.ToolTip" xml:space="preserve">
+    <value>Pas angulaire entre les directions incidentes de la sonde convergente (mrad). Des valeurs plus petites échantillonnent la sonde STEM plus finement mais ralentissent le calcul.
+« Auto » : avec « Matrice commune », le pas est choisi d’après les aberrations de la lentille, l’épaisseur de l’échantillon et le cristal. Si cela fait gagner du temps, seules des directions espacées sont calculées, avec interpolation entre elles. « Par direction » utilise 0,4 mrad, ou un pas plus fin si l’angle de convergence est petit.
+Sans « Auto », « Matrice commune » calcule toutes les directions à ce pas, sans interpolation. Utilisez ce réglage pour vérifier le résultat de « Auto ».</value>
   </data>
 </root>

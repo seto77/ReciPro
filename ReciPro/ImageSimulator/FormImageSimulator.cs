@@ -320,13 +320,21 @@ public partial class FormImageSimulator : FormBase
     /// <summary>STEM時の収束角(rad)</summary>
     public double STEM_ConvergenceAngle { get => numericBoxSTEM_ConvergenceAngle.Value / 1000; set => numericBoxSTEM_ConvergenceAngle.Value = value * 1000; }
 
-    /// <summary>STEMモードの時のみ有効. 収束ビームを分解する角度. Rad単位 (表示上は mrad なので1000倍に変換される)</summary>
-    public double STEM_AngularResolution { get => numericBoxSTEM_AngleResolution.Value / 1000; set => numericBoxSTEM_AngleResolution.Value = value * 1000; }
+    /// <summary>STEMモードの時のみ有効. 収束ビームを分解する角度. Rad単位 (表示上は mrad なので1000倍に変換される)。261225Cl 変更 (作者の決定 12-25): 0 = 自動 (画面の『自動』)</summary>
+    //public double STEM_AngularResolution { get => numericBoxSTEM_AngleResolution.Value / 1000; set => numericBoxSTEM_AngleResolution.Value = value * 1000; } // 261225Cl 変更前
+    public double STEM_AngularResolution
+    {
+        get => checkBoxStemAngleAuto.Checked ? 0 : numericBoxSTEM_AngleResolution.Value / 1000;
+        set { checkBoxStemAngleAuto.Checked = !(value > 0); if (value > 0) numericBoxSTEM_AngleResolution.Value = value * 1000; } // 自動の間の値の欄は表示専用なので、先に自動を外す
+    }
+
+    /// <summary>261225Cl 追加: 入射方向別の方法で使う角度の刻み (mrad)。自動なら 0.4 mrad で、収束角が小さいときは、正方の格子の分割数が STEM-EDX の推奨値になるまで細かくする</summary>
+    private double StemPerDirectionStep => checkBoxStemAngleAuto.Checked ? Min(0.4, numericBoxSTEM_ConvergenceAngle.Value * 2 * 1.05 / StemIonizationRequest.RecommendedProbeDivision) : numericBoxSTEM_AngleResolution.Value;
 
     /// <summary>260802Cl 追加: プローブ方向グリッドの一辺の分割数。simulateSTEM が実際に使う値であり、
     /// STEM-EDX の事前警告表示も同じここを参照する (収束角を 1.05 倍しておくのは既存仕様)。</summary>
     private int StemProbeDivision()
-        => (int)Ceiling(numericBoxSTEM_ConvergenceAngle.Value * 2 * 1.05 / numericBoxSTEM_AngleResolution.Value);
+        => (int)Ceiling(numericBoxSTEM_ConvergenceAngle.Value * 2 * 1.05 / StemPerDirectionStep - 1e-9); // 261225Cl 変更: 旧 / numericBoxSTEM_AngleResolution.Value
 
     /// <summary>STEMモードの時のみ有効. TDS計算の際の、サンプルのスライス厚み.　(nm単位)</summary>
     public double STEM_SliceThickness { get => numericBoxSTEM_SliceThicknessForInelastic.Value; set => numericBoxSTEM_SliceThicknessForInelastic.Value = value; }
@@ -351,25 +359,13 @@ public partial class FormImageSimulator : FormBase
     /// 前の計算 (再現マクロなど) の値が画面に見えないまま残り、次の計算を断る・違う核で計算するのを防ぐ。自動では全部を既定に戻す</summary>
     private void ClearUnusableStemSettings()
     {
-        if (STEM_Method != StemMethod.Conventional) STEM_HolzBothSides = null;
-        if (STEM_Method == StemMethod.Auto || STEM_Method == StemMethod.Coset && STEM_TdsKernel == StemTdsKernel.Midpoint || STEM_Method == StemMethod.Conventional && STEM_TdsKernel == StemTdsKernel.Momentum)
-            STEM_TdsKernel = null;
+        // if (STEM_Method != StemMethod.Conventional) STEM_HolzBothSides = null; // 261225Cl 変更前 (3 行)
+        // if (STEM_Method == StemMethod.Auto || STEM_Method == StemMethod.Coset && STEM_TdsKernel == StemTdsKernel.Midpoint || STEM_Method == StemMethod.Conventional && STEM_TdsKernel == StemTdsKernel.Momentum)
+        //     STEM_TdsKernel = null;
+        if (STEM_Method != StemMethod.Conventional) (STEM_HolzBothSides, STEM_TdsKernel) = (null, null); // 261225Cl 変更: どちらも入射方向別の方法だけの設定になった
     }
 
-    /// <summary>261219Cl 追加: 行列共有の方法で入れる HOLZ の層 (0 = 投影ポテンシャル、8 まで)。−1 = 自動 (第 1 ラウエ帯の環が見える条件のときだけ 1、ほかは 0)</summary>
-    public int STEM_HolzLayers { get => Max(0, comboBoxStemHolzLayers.SelectedIndex) - 1; set => comboBoxStemHolzLayers.SelectedIndex = value + 1; } // 選択肢の並び = 自動, 0, 1, …, 8 (261220Cl: 3 → 8)
-
-    /// <summary>261219Cl 追加: 行列共有の方法の弾性の像に入れる散乱角の上限 (rad、0 = 自動)。画面の『弾性散乱角の上限』(自動のときの数値欄は、今の条件で使う値の表示)</summary>
-    public double STEM_ElasticLimit
-    {
-        get => checkBoxStemElasticLimitAuto.Checked ? 0 : numericBoxStemElasticLimit.Value / 1000;
-        set
-        {
-            if (value > 0) numericBoxStemElasticLimit.Value = value * 1000; // 先に値を入れる (自動の間は値が変わっても予告は動かない)
-            checkBoxStemElasticLimitAuto.Checked = !(value > 0);
-            RenewStemMethodForecast();
-        }
-    }
+    // 261225Cl 削除: STEM_HolzLayers・STEM_ElasticLimit (以前の行列共有の基底の設定。新しい計算は、HOLZ も高角の弾性散乱もすべて含む)
 
     /// <summary>261210Cl 追加 (作者の指示 12-10「マクロの項目も足してください」): STEM の計算の並列の本数の上限。0 (既定) = 全 CPU。
     /// 画面には出さず、マクロ STEM.Threads から設定する。像は本数に依らない (丸め誤差の範囲)。保存しない (起動ごとに 0)</summary>
@@ -456,12 +452,9 @@ public partial class FormImageSimulator : FormBase
         ImageResolution = 0.005; // 5 pm/px → 2.56 nm (スピネル [110] で 3 × 4 胞ほど)
         Thickness = 30;
         CaptureEdxChannel = "Al";
-        // 261223Cl 追加: 入射方向別で撮る。自動だと EDX が行列共有になり、この条件では 15 分以上かかって撮影の待ち (300 秒) に収まらず、計算途中の画面を撮っていた (v.4.957 の en・ja の図)
-        var method = STEM_Method;
-        STEM_Method = StemMethod.Conventional;
+        // 261223Cl 追加: 入射方向別で撮る (以前の行列共有は 15 分以上かかった)。261225Cl 変更: 行列共有の新しい計算は 1 分ほどで終わるので、既定のまま撮る
         return () =>
         {
-            STEM_Method = method; // 261223Cl 追加
             // (ImageResolution, Thickness, ImageSize, Cs, Defocus) = (resolution, thickness, size, cs, defocus); // 261222Cl 変更前
             (ImageResolution, Thickness, ImageSize, Cs, Defocus, STEM_ConvergenceAngle) = (resolution, thickness, size, cs, defocus, convergence); // 261222Cl 変更
             CaptureEdxChannel = null;
@@ -556,18 +549,11 @@ public partial class FormImageSimulator : FormBase
             ? Color.DarkOrange : SystemColors.ControlText;
     }
 
-    /// <summary>261219Cl 追加: 計算の方法・HOLZ の層が変わったとき</summary>
+    /// <summary>261219Cl 追加: 計算の方法が変わったとき</summary>
     private void StemMethod_Changed(object sender, EventArgs e)
     {
-        if (sender == comboBoxStemMethod) ClearUnusableStemSettings();
+        ClearUnusableStemSettings();
         RenewStemMethodForecast();
-    }
-
-    /// <summary>261219Cl 追加: 『弾性散乱角の上限』の値か『自動』が変わったとき。自動の間の値の変化は、予告が書き込む表示なので何もしない</summary>
-    private void StemElasticLimit_Changed(object sender, EventArgs e)
-    {
-        numericBoxStemElasticLimit.ReadOnly = checkBoxStemElasticLimitAuto.Checked;
-        if (sender == checkBoxStemElasticLimitAuto || !checkBoxStemElasticLimitAuto.Checked) RenewStemMethodForecast();
     }
 
     /// <summary>261220Cl 追加 (RenewStemMethodForecast から分けた): 今の条件で STEM をどの方法で計算するかの予測。条件の誤り (角度の刻みが収束角より大きいなど) は、例外にせずに error で返す (表示だけの予測なので、画面の操作は止めない)</summary>
@@ -588,25 +574,24 @@ public partial class FormImageSimulator : FormBase
         catch (Exception ex) { error = ex.Message.Split('\r', '\n')[0]; return null; }
     }
 
-    /// <summary>261219Cl 追加: 今の条件で STEM をどの方法で計算するかを、計算せずに調べて 1 行で出す (行列共有の方法が使えないときは理由も)。
-    /// 使わない入力欄は隠す (作者の判断 12-19: 行列共有の方法では「回折波の数」を「弾性散乱角の上限」に入れ替える。TDS のスライス厚と HOLZ の層も同じ)</summary>
+    /// <summary>261219Cl 追加: 今の条件で STEM をどの方法で計算するかを、計算せずに調べて 1 行で出す (行列共有の方法が使えないときは理由も)。使わない入力欄 (回折波の数・TDS のスライス厚) は隠す (作者の判断 12-19)。
+    /// 261225Cl 変更: 行列共有の新しい計算では、方法の名前だけを出す (試料の表面の仮定はマニュアルに書く。作者の決定 12-25)。以前の行列共有 (行列の数と次元・HOLZ の最高次数・弾性散乱角の上限) の表示と、使えなくなる理由の訳は 78fe826c まで</summary>
     private void RenewStemMethodForecast()
     {
         if (labelStemForecast is null || numericBoxNumOfBlochWave is null || FormMain?.Crystal is not { } crystal) return;
         if (comboBoxStemMethod.SelectedIndex < 0) { comboBoxStemMethod.SelectedIndex = 0; return; } // 初期値 = Auto (選ぶとここへ戻ってくる)
-        if (comboBoxStemHolzLayers.SelectedIndex < 0) { comboBoxStemHolzLayers.SelectedIndex = 0; return; } // 同上 (自動)
         labelStemStaticLattice.Visible = crystal.Atoms.Length > 0 && crystal.IsStaticLattice; // 261220Cl 追加 (作者の決定 12-20): 有効な原子変位パラメータがない結晶では TDS が 0 になることを知らせる
-        numericBoxStemElasticLimit.Minimum = Ceiling(numericBoxSTEM_ConvergenceAngle.Value * 10) / 10; // 上限は収束の円より内側にはできない
         string error = ""; var forecast = ImageMode == ImageModes.STEM ? ForecastStem(out error) : null; // 261220Cl 変更: 予測を ForecastStem へ移した (計算開始前の EDX の確認と共有)
         if (error != "") labelStemForecast.Text = error;
-        // 使う入力欄だけを出す。自動で入射方向別の方法になるときも、行列共有の方法の設定を変えれば使えるようになる理由 (次元・メモリ・HOLZ) なら、その設定を残す
+        // 使う入力欄だけを出す
         var stem = ImageMode == ImageModes.STEM;
         groupBoxDiffractedWaves.Visible = numericBoxSTEM_SliceThicknessForInelastic.Visible = !stem || STEM_Method != StemMethod.Coset && forecast?.Method != StemMethod.Coset;
-        labelStemHolzLayers.Visible = comboBoxStemHolzLayers.Visible = flowLayoutPanelStemElasticLimit.Visible = STEM_Method == StemMethod.Coset
-            || STEM_Method == StemMethod.Auto && (forecast is null || forecast.Method == StemMethod.Coset || forecast.Obstacle is StemCosetObstacle.HolzOffGrid or StemCosetObstacle.TooManyBeams or StemCosetObstacle.Memory);
-        if (displayedStemResult is null) RenewStemBasisLabels(); // 261220Cl 追加: 計算の前の「環へ届く弾性」の行は、方法の見通しが変わるたびに出し入れする
+        stemLayers = forecast?.Layers; // 261225Cl 追加
+        if (displayedStemResult?.Basis is null) RenewStemBasisLabels(); // 261220Cl 追加: 計算の前の行は、方法の見通しが変わるたびに出し入れする。261225Cl 変更: 行列共有の像の行も (角度分解能の『自動』の切り替えで出し入れする)
         if (forecast is null) return;
-        // if (forecast.Method == StemMethod.Coset) // 261219Cl 追加: 正方の格子の分割数の代わりに、逆格子にそろえた格子の入射方向の数と刻みを出す // 261222Cl 変更前
+        var auto = checkBoxStemAngleAuto.Checked; // 261225Cl 追加: 自動の間は、使う刻みを表示する。行列共有の自動の刻みは計算の中で決まるので、値の欄は「—」にして、下の行も出さない
+        if (auto && (forecast.Method == StemMethod.Coset ? double.NaN : StemPerDirectionStep) is var step && !step.Equals(numericBoxSTEM_AngleResolution.Value)) numericBoxSTEM_AngleResolution.Value = step;
+        labelEdxProbeGrid.Visible = !auto || forecast.Method != StemMethod.Coset;
         if (forecast.LatticeAligned) // 261222Cl 変更: 入射方向別の方法も、晶帯軸ではそろえた格子を使う (分割数と、EDX の推奨の分割数は、正方の格子だけのもの)
         {
             labelEdxProbeGrid.ForeColor = SystemColors.ControlText;
@@ -616,112 +601,30 @@ public partial class FormImageSimulator : FormBase
                 .Replace("{0}", forecast.IncidentCount.ToString("#,0")).Replace("{1}", $"{forecast.AngularStep * 1000:0.###}");
         }
         else RenewSquareGridLabel();
-        if (forecast.Method == StemMethod.Coset && checkBoxStemElasticLimitAuto.Checked) numericBoxStemElasticLimit.Value = Round(forecast.ElasticMaxAngle * 1000, 1); // 自動で使う値
 
         var unavailable = STEM_Method == StemMethod.Coset && forecast.Method != StemMethod.Coset;
         labelStemForecast.ForeColor = unavailable ? Color.DarkOrange : SystemColors.ControlText;
         if (forecast.Method == StemMethod.Coset)
-            // labelStemForecast.Text = Loc(en: "→ Shared matrix: up to {0} matrices, dimension about {1} (HOLZ layers: {2})", ja: "→ 行列共有: 行列 最大 {0} 個、次元 約 {1} (HOLZ の最高次数 {2})", // 261221Cl 変更前 (6 行)
-            //         // 261220Ch: 訳文を更新。
-            //         de: "→ Gemeinsame Matrix: bis zu {0} Matrizen, Dimension etwa {1} (HOLZ-Schichten: {2})", fr: "→ Matrice commune : jusqu’à {0} matrices (dim. ≈ {1}, couches HOLZ : {2})",
-            //         es: "→ Matriz común: hasta {0} matrices, dimensión aproximada {1} (capas HOLZ: {2})", pt: "→ Matriz comum: até {0} matrizes, dimensão ≈ {1} (camadas HOLZ: {2})",
-            //         it: "→ Matrice comune: fino a {0} matrici, dimensione circa {1} (strati HOLZ: {2})", ru: "→ Общая матрица: до {0} матриц, размерность ≈ {1} (слоёв HOLZ: {2})",
-            //         zhHans: "→ 共享矩阵: 矩阵最多 {0} 个，维数约 {1}（HOLZ 层数 {2}）", zhHant: "→ 共用矩陣: 矩陣最多 {0} 個，維數約 {1}（HOLZ 層數 {2}）", ko: "→ 행렬 공유: 행렬 최대 {0}개, 차원 약 {1} (HOLZ 층 수 {2})")
-            // 261221Cl 変更 (作者の指示 12-21): 短く。矢印をやめ、行列の個数・次元・HOLZ を括弧にまとめる (他の言語も同じ形に)。
-            // 8pt で幅 285 px (枠の幅 293 − 左の余白 8) の 1 行に収まるよう、ja 以外は「HOLZ {2}」に縮める (TextRenderer で 11 言語を実測)
-            labelStemForecast.Text = Loc(en: "Shared matrix (<{0} matrices, dim. ~{1}, HOLZ {2})", ja: "行列共有 (<{0}個、~{1}次元、HOLZ次数 {2})",
-                    de: "Gemeinsame Matrix (<{0} Matr., Dim. ~{1}, HOLZ {2})", fr: "Matrice commune (<{0} matr., dim. ~{1}, HOLZ {2})",
-                    es: "Matriz común (<{0} matrices, dim. ~{1}, HOLZ {2})", pt: "Matriz comum (<{0} matrizes, dim. ~{1}, HOLZ {2})",
-                    it: "Matrice comune (<{0} matrici, dim. ~{1}, HOLZ {2})", ru: "Общая матрица (<{0} матр., разм. ~{1}, HOLZ {2})",
-                    zhHans: "共享矩阵（<{0} 个，~{1} 维，HOLZ 层数 {2}）", zhHant: "共用矩陣（<{0} 個，~{1} 維，HOLZ 層數 {2}）", ko: "행렬 공유 (<{0}개, ~{1}차원, HOLZ 층 수 {2})")
-                .Replace("{0}", forecast.Matrices.ToString()).Replace("{1}", forecast.Dimension.ToString()).Replace("{2}", forecast.HolzLayers.ToString())
-                + (STEM_DetectorOuterAngle <= forecast.ElasticMaxAngle ? "" : Environment.NewLine + (STEM_DetectorInnerAngle > forecast.ElasticMaxAngle // 検出器が弾性の上限の外まで広がるとき
-                    // ? Loc(en: "Detector beyond the elastic limit: thermal diffuse scattering only", ja: "検出範囲が弾性散乱角の上限より外にあるため、熱散漫散乱だけの像です", de: "Detektorbereich oberhalb der Grenze für elastische Streuung – nur TDS", // 261221Cl 変更前 (3 行)
-                    //     fr: "Détecteur hors plage de diffusion élastique (TDS seule)", es: "Detector fuera del límite de dispersión elástica (solo TDS)", pt: "Detector além do limite de espalhamento elástico (apenas TDS)",
-                    //     it: "Rivelatore oltre il limite di diffusione elastica (solo TDS)", ru: "Предел упругого рассеяния ниже внутреннего угла. Только TDS", zhHans: "探测器内角超过弹性上限，仅含热漫散射", zhHant: "偵測器內角超過彈性上限，僅含熱漫散射", ko: "최소 검출각이 탄성 산란각 상한을 넘어 TDS만 포함")
-                    // 261221Cl 変更 (作者の指示 12-21): ja を短く。ほかの言語も 8pt の 1 行に収まるよう短く
-                    ? Loc(en: "Detector beyond the elastic limit: TDS only", ja: "検出範囲が弾性散乱角より大きいため、熱散漫散乱のみ", de: "Detektor jenseits der elastischen Grenze: nur TDS",
-                        fr: "Détecteur au-delà de la limite élastique : TDS seule", es: "Detector fuera del límite elástico: solo TDS", pt: "Detector além do limite elástico: apenas TDS",
-                        it: "Rivelatore oltre il limite elastico: solo TDS", ru: "Вне предела упругого рассеяния: только TDS", zhHans: "探测器内角超过弹性上限，仅含热漫散射", zhHant: "偵測器內角超過彈性上限，僅含熱漫散射", ko: "최소 검출각이 탄성 산란각 상한을 넘어 TDS만 포함")
-                    // : Loc(en: "Elastic scattering beyond {0} mrad is left out on this detector", ja: "{0} mrad より高角の弾性散乱は、この検出器の信号に含まれません", de: "Im Detektorsignal fehlt elastische Streuung oberhalb von {0} mrad", // 261221Cl 変更前 (3 行)
-                    //     fr: "Sur ce détecteur, diffusion élastique limitée à {0} mrad", es: "En este detector se omite la señal elástica a más de {0} mrad", pt: "Sinal do detector sem componente elástica acima de {0} mrad",
-                    //     it: "Il segnale non include la diffusione elastica oltre {0} mrad", ru: "Упругое рассеяние на углы свыше {0} мрад не учтено", zhHans: "探测信号不含超过 {0} mrad 的弹性散射", zhHant: "此偵測器未計入超過 {0} mrad 的彈性散射", ko: "{0} mrad를 넘는 탄성 산란은 검출 신호에서 제외")
-                    // 261221Cl 変更 (作者の判断 12-21): 短く (「熱散漫散乱のみ」の行と長さをそろえる)
-                    : Loc(en: "Elastic scattering up to {0} mrad", ja: "弾性散乱は {0} mrad まで", de: "Elastische Streuung bis {0} mrad",
-                        fr: "Diffusion élastique jusqu’à {0} mrad", es: "Dispersión elástica hasta {0} mrad", pt: "Espalhamento elástico até {0} mrad",
-                        it: "Diffusione elastica fino a {0} mrad", ru: "Упругое рассеяние до {0} мрад", zhHans: "弹性散射至 {0} mrad", zhHant: "彈性散射至 {0} mrad", ko: "탄성 산란은 {0} mrad까지")
-                        .Replace("{0}", $"{forecast.ElasticMaxAngle * 1000:f0}")));
+            labelStemForecast.Text = Loc(en: "Shared matrix", ja: "行列共有", de: "Gemeinsame Matrix", fr: "Matrice commune", es: "Matriz común", pt: "Matriz comum",
+                it: "Matrice comune", ru: "Общая матрица", zhHans: "共享矩阵", zhHant: "共用矩陣", ko: "행렬 공유");
         else if (forecast.Obstacle == StemCosetObstacle.None)
-            // labelStemForecast.Text = Loc(en: "→ Per direction", ja: "→ 入射方向別", de: "→ Je Richtung", fr: "→ Par direction", es: "→ Por dirección", pt: "→ Por direção", // 261221Cl 変更前 (2 行)
-            //     it: "→ Per direzione", ru: "→ По направлениям", zhHans: "→ 逐入射方向", zhHant: "→ 逐入射方向", ko: "→ 입사 방향별");
             labelStemForecast.Text = Loc(en: "Per direction", ja: "入射方向別", de: "Je Richtung", fr: "Par direction", es: "Por dirección", pt: "Por direção", // 261221Cl 変更 (作者の判断 12-21): 矢印をやめる (行列共有の表示とそろえる)
                 it: "Per direzione", ru: "По направлениям", zhHans: "逐入射方向", zhHant: "逐入射方向", ko: "입사 방향별");
         else
             labelStemForecast.Text = (unavailable
-                    // ? Loc(en: "Shared matrix cannot be used: {0}", ja: "行列共有は使えません: {0}", de: "Gemeinsame Matrix nicht möglich: {0}", fr: "Matrice commune impossible : {0}", // 261221Cl 変更前 (4 行)
-                    //     // 261220Ch: 訳文を更新。
-                    //     es: "«Matriz común» no disponible: {0}", pt: "“Matriz comum” indisponível: {0}", it: "Matrice comune non utilizzabile: {0}",
-                    //     ru: "Общая матрица недоступна: {0}", zhHans: "无法使用共享矩阵: {0}", zhHant: "無法使用共用矩陣: {0}", ko: "행렬 공유를 사용할 수 없음: {0}")
-                    // 261221Cl 変更 (作者の指示 12-21): 理由の行も 8pt の 1 行 (幅 285 px) に収まるよう短く
                     ? Loc(en: "Unavailable: {0}", ja: "行列共有は不可: {0}", de: "Nicht möglich: {0}", fr: "Impossible : {0}", // 行列共有は真上の選択欄に出ているので、欧文は名前を省く
                         es: "No disponible: {0}", pt: "Indisponível: {0}", it: "Non disponibile: {0}",
                         ru: "Недоступно: {0}", zhHans: "无法使用共享矩阵: {0}", zhHant: "無法使用共用矩陣: {0}", ko: "행렬 공유 불가: {0}")
-                    // 261220Cl 変更 (作者の指摘): 方法と理由の区別が付くように (旧: "→ 入射方向別: {0}" など)
-                    // : Loc(en: "→ Per direction (reason: {0})", ja: "→ 入射方向別 (理由: {0})", de: "→ Je Richtung (Grund: {0})", fr: "→ Par direction (raison : {0})", es: "→ Por dirección (motivo: {0})", pt: "→ Por direção (motivo: {0})", // 261221Cl 変更前 (2 行)
-                    //     it: "→ Per direzione (motivo: {0})", ru: "→ По направлениям (причина: {0})", zhHans: "→ 逐入射方向（原因：{0}）", zhHant: "→ 逐入射方向（原因：{0}）", ko: "→ 입사 방향별 (이유: {0})"))
                     : Loc(en: "Per direction (reason: {0})", ja: "入射方向別 (理由: {0})", de: "Je Richtung (Grund: {0})", fr: "Par direction (raison : {0})", es: "Por dirección (motivo: {0})", pt: "Por direção (motivo: {0})", // 261221Cl 変更 (作者の判断 12-21): 矢印をやめる
                         it: "Per direzione (motivo: {0})", ru: "По направлениям ({0})", zhHans: "逐入射方向（原因：{0}）", zhHant: "逐入射方向（原因：{0}）", ko: "입사 방향별 (이유: {0})"))
-                .Replace("{0}", forecast.Obstacle switch
+                .Replace("{0}", forecast.Obstacle switch // 261225Cl 変更: 残る理由は 2 つ
                 {
-                    // StemCosetObstacle.NotZoneAxis => Loc(en: "the beam is not along a low-index zone axis", ja: "入射が指数の低い晶帯軸に平行でない", // 261221Cl 変更前 (理由の 5 つ、18 行)
-                    //     de: "Strahl nicht entlang einer niedrig indizierten Zonenachse", fr: "faisceau non parallèle à un axe de zone de bas indices", es: "el haz no es paralelo a un eje de zona de índices bajos",
-                    //     pt: "o feixe não é paralelo a um eixo de zona de índices baixos", it: "il fascio non è parallelo a un asse di zona a indici bassi", ru: "пучок не направлен вдоль оси зоны с малыми индексами",
-                    //     zhHans: "入射束不平行于低指数晶带轴", zhHant: "入射束不平行於低指數晶帶軸", ko: "입사 빔이 저지수 정대축에 평행하지 않음"),
-                    // StemCosetObstacle.HolzOffGrid => Loc(en: "HOLZ does not fit the direction grid (0 HOLZ layers can be used)", ja: "この晶帯軸では HOLZ を含めた計算に使えない (HOLZ の最高次数 0 なら使える)",
-                    //     // 261220Ch: 訳文を更新。
-                    //     de: "Richtungsgitter nur für 0 HOLZ-Schichten geeignet", fr: "grille de directions incompatible avec les HOLZ (réglez « Couches HOLZ » sur 0)",
-                    //     es: "la rejilla de direcciones solo admite 0 capas HOLZ", pt: "a grade de direções só é compatível com 0 em “Camadas HOLZ”",
-                    //     it: "griglia delle direzioni incompatibile con le HOLZ (usare 0 strati HOLZ)", ru: "сетка направлений несовместима с HOLZ (можно задать 0 слоёв)",
-                    //     zhHans: "HOLZ 与入射方向网格不匹配（可选 0 层）", zhHant: "HOLZ 與入射方向網格不相容（可設為 0 層）", ko: "HOLZ와 입사 방향 격자 불일치 (0층은 가능)"),
-                    // StemCosetObstacle.AnisotropicDisplacement => Loc(en: "anisotropic displacement parameters", ja: "異方性の原子変位パラメータ", de: "anisotrope Auslenkungsparameter",
-                    //     fr: "paramètres de déplacement anisotropes", es: "parámetros de desplazamiento anisotrópicos", pt: "parâmetros de deslocamento anisotrópicos", it: "parametri di spostamento anisotropi",
-                    //     ru: "анизотропные параметры смещения", zhHans: "各向异性原子位移参数", zhHant: "異向性原子位移參數", ko: "비등방성 원자 변위 파라미터"),
-                    // StemCosetObstacle.TooManyBeams => Loc(en: "the matrices would be too large (large cell)", ja: "行列の次元が大きすぎる (単位胞が大きい)", de: "Matrizen zu groß (große Zelle)", fr: "matrices trop grandes (grande maille)",
-                    //     es: "matrices demasiado grandes (celda grande)", pt: "matrizes grandes demais (célula grande)", it: "matrici troppo grandi (cella grande)", ru: "матрицы слишком велики (крупная ячейка)",
-                    //     zhHans: "矩阵维数过大（晶胞较大）", zhHant: "矩陣維數過大（晶胞較大）", ko: "행렬 차원 초과 (큰 단위 격자)"),
-                    // StemCosetObstacle.Memory => Loc(en: "not enough memory", ja: "メモリが足りない", de: "nicht genug Speicher", fr: "mémoire insuffisante", es: "memoria insuficiente", pt: "memória insuficiente",
-                    //     it: "memoria insufficiente", ru: "недостаточно памяти", zhHans: "内存不足", zhHant: "記憶體不足", ko: "메모리 부족"),
-                    // _ => forecast.Reason, // まれな理由は英語のまま
-                    // 261221Cl 変更 (作者の指示 12-21): 理由を短く。英語のままだった 6 つ (ネイティブ・入射方向別専用の設定・非局所吸収・表面の傾き・刻み・電圧) にも短い訳を付けた
-                    StemCosetObstacle.NotZoneAxis => Loc(en: "not on a low-index zone axis", ja: "低指数の晶帯軸入射でない", de: "keine Zonenachse kleiner Indizes",
-                        fr: "hors axe de zone de bas indices", es: "sin eje zonal de índices bajos", pt: "sem eixo zonal de índices baixos", it: "fuori asse di zona a bassi indici",
-                        ru: "вне низкоиндексной оси зоны", zhHans: "非低指数晶带轴入射", zhHant: "非低指數晶帶軸入射", ko: "저지수 정대축 입사가 아님"),
-                    StemCosetObstacle.HolzOffGrid => Loc(en: "only 0 HOLZ layers possible", ja: "HOLZ次数 0 のみ可", de: "nur 0 HOLZ-Schichten möglich", fr: "0 couche HOLZ seulement",
-                        es: "solo 0 capas HOLZ", pt: "apenas 0 camadas HOLZ", it: "solo 0 strati HOLZ", ru: "только 0 слоёв HOLZ", zhHans: "仅可用 HOLZ 0 层", zhHant: "僅可用 HOLZ 0 層", ko: "HOLZ 0층만 가능"),
-                    // StemCosetObstacle.AnisotropicDisplacement => Loc(en: "anisotropic displacement", ja: "異方性の原子変位", de: "anisotrope Auslenkung", fr: "déplacements anisotropes", // 261222Cl 変更前
-                    //     es: "desplazamiento anisotrópico", pt: "deslocamento anisotrópico", it: "spostamenti anisotropi", ru: "анизотропные смещения", zhHans: "各向异性原子位移", zhHant: "異向性原子位移", ko: "비등방성 원자 변위"),
-                    // 261222Cl 変更: 異方性でも使えるようになった。残るのは、成分が欠けているか主値が負のテンソル
-                    StemCosetObstacle.AnisotropicDisplacement => Loc(en: "invalid anisotropic displacement", ja: "異方性の原子変位の値が不正", de: "ungültige anisotrope Auslenkung", fr: "déplacements anisotropes non valides",
-                        es: "desplazamiento anisotrópico no válido", pt: "deslocamento anisotrópico inválido", it: "spostamenti anisotropi non validi", ru: "недопустимые анизотропные смещения", zhHans: "各向异性原子位移无效", zhHant: "異向性原子位移無效", ko: "비등방성 원자 변위 값 오류"),
-                    StemCosetObstacle.TooManyBeams => Loc(en: "matrices too large", ja: "行列が大きすぎる", de: "Matrizen zu groß", fr: "matrices trop grandes", es: "matrices demasiado grandes",
-                        pt: "matrizes grandes demais", it: "matrici troppo grandi", ru: "матрицы слишком велики", zhHans: "矩阵过大", zhHant: "矩陣過大", ko: "행렬이 너무 큼"),
-                    StemCosetObstacle.Memory => Loc(en: "not enough memory", ja: "メモリ不足", de: "nicht genug Speicher", fr: "mémoire insuffisante", es: "memoria insuficiente", pt: "memória insuficiente",
-                        it: "memoria insufficiente", ru: "недостаточно памяти", zhHans: "内存不足", zhHant: "記憶體不足", ko: "메모리 부족"),
-                    StemCosetObstacle.NoNativeLibrary => Loc(en: "no native library", ja: "ネイティブライブラリなし", de: "keine native Bibliothek", fr: "bibliothèque native absente",
-                        es: "sin biblioteca nativa", pt: "sem biblioteca nativa", it: "libreria nativa assente", ru: "нет нативной библиотеки", zhHans: "无原生库", zhHant: "無原生函式庫", ko: "네이티브 라이브러리 없음"),
                     StemCosetObstacle.ConventionalSettings => Loc(en: "macro setting for per direction", ja: "入射方向別専用の設定あり", de: "Makro-Einstellung",
                         fr: "réglage de macro", es: "ajuste de macro", pt: "ajuste de macro", it: "impostazione da macro",
                         ru: "настройка макроса", zhHans: "含逐入射方向专用设置", zhHant: "含逐入射方向專用設定", ko: "입사 방향별 전용 설정 있음"),
-                    StemCosetObstacle.NonLocalAbsorption => Loc(en: "non-local absorption", ja: "非局所吸収", de: "nichtlokale Absorption", fr: "absorption non locale", es: "absorción no local",
-                        pt: "absorção não local", it: "assorbimento non locale", ru: "нелокальное поглощение", zhHans: "非局域吸收", zhHant: "非局域吸收", ko: "비국소 흡수"),
                     StemCosetObstacle.TiltedSurface => Loc(en: "tilted specimen surface", ja: "試料表面が傾いている", de: "geneigte Oberfläche", fr: "surface inclinée",
                         es: "superficie inclinada", pt: "superfície inclinada", it: "superficie inclinata", ru: "наклонная поверхность",
                         zhHans: "样品表面倾斜", zhHant: "試樣表面傾斜", ko: "시료 표면 기울어짐"),
-                    StemCosetObstacle.UnknownAngularStep => Loc(en: "unknown angular step", ja: "角度の刻みが不明", de: "Winkelschritt unbekannt", fr: "pas angulaire inconnu", es: "paso angular desconocido",
-                        pt: "passo angular desconhecido", it: "passo angolare sconosciuto", ru: "неизвестен угловой шаг", zhHans: "角度步长未知", zhHant: "角度步長未知", ko: "각도 간격 불명"),
-                    StemCosetObstacle.LowVoltage => Loc(en: "elastic scattering limit too large", ja: "弾性散乱角の上限が大きすぎる", de: "elastische Grenze zu groß", fr: "limite élastique trop grande",
-                        es: "límite elástico excesivo", pt: "limite elástico excessivo", it: "limite elastico eccessivo", ru: "упругий предел велик",
-                        zhHans: "弹性散射角上限过大", zhHant: "彈性散射角上限過大", ko: "탄성 산란각 상한이 너무 큼"),
                     _ => forecast.Reason, // 新しい理由が増えたときは英語のまま
                 });
         // 261222Cl 追加: 入射方向別の暗視野像は、検出器の核の局所近似と回折波の数の不足で、強度が行列共有と数割違う (HAADF は低め、LAADF は両向き。数値はマニュアルの「精度と限界」)
@@ -745,9 +648,9 @@ public partial class FormImageSimulator : FormBase
     {
         Method = STEM_Method,
         AngularStep = STEM_AngularResolution,
-        HolzLayers = STEM_HolzLayers < 0 ? null : STEM_HolzLayers,
-        PMax = STEM_ElasticLimit > 0 ? Sin(STEM_ElasticLimit) / UniversalConstants.Convert.EnergyToElectronWaveLength(AccVol) : double.NaN,
     };
+
+    private StemLayerSummary stemLayers; // 261225Cl 追加: 今の見通しが行列共有のときの、原子の層の取り方 (ほかは null)
 
     /// <summary>261210Cl 追加 (作者の判断 (1)、12-10): 『STEM オプション』の末尾に、表示中の STEM の像で使ったビームの基底を 2 行で出す
     /// (本数と HOLZ の層ごとの内訳・中心が検出の環に入る弾性のビームの数)。計算の前は「—」。詳しい内訳は状態の欄のツールチップとマクロ STEM.BasisSummary()</summary>
@@ -755,49 +658,35 @@ public partial class FormImageSimulator : FormBase
     {
         if (labelStemBasis is null || labelStemRingBeams is null) return;
         var basis = displayedStemResult?.Basis;
-        if (displayedStemResult?.Coset is { } coset) // 261219Cl 追加: 行列共有の方法の像
+        // 261225Cl 変更: 行列共有の像。計算の後は解いた入射方向の数と間隔を出す。橙色の行は、熱振動を抑えて計算する原子があるときだけ (計算の前から出す)
+        if ((displayedStemResult is null ? stemLayers : displayedStemResult.Layers) is { } layered)
         {
-            // labelStemBasis.Text = Loc(en: "Used: {0} matrices, dimension up to {1} (HOLZ layers: {2}, elastic to {3} mrad)", ja: "計算した行列 {0} 個、次元 最大 {1} (HOLZ の最高次数 {2}、弾性 {3} mrad まで)", // 261221Cl 変更前 (6 行)
-            //         // 261220Ch: 訳文を更新。
-            //         de: "Verwendet: {0} Matrizen, Dimension bis {1} (HOLZ-Schichten: {2}, elastisch bis {3} mrad)", fr: "Matrices utilisées : {0} (dim. max. {1}), couches HOLZ : {2}, diffusion élastique ≤ {3} mrad",
-            //         es: "Matrices usadas: {0} (dim. máx. {1}), HOLZ: {2}, dispersión elástica ≤ {3} mrad", pt: "Usado: {0} matrizes, dim. máxima {1} (camadas HOLZ: {2}, elástico até {3} mrad)",
-            //         it: "Matrici usate: {0}, dim. max {1} (strati HOLZ: {2}, diffusione elastica ≤ {3} mrad)", ru: "Использовано матриц: {0}, размерность до {1}, слоёв HOLZ: {2}, предел {3} мрад",
-            //         zhHans: "已计算 {0} 个矩阵，最大维数 {1}（HOLZ {2} 层，弹性散射至 {3} mrad）", zhHant: "已計算 {0} 個矩陣，最大維數 {1}（HOLZ {2} 層，彈性上限 {3} mrad）", ko: "계산한 행렬 {0}개, 최대 차원 {1}, HOLZ {2}층, 탄성 산란각≤{3} mrad")
-            // 261221Cl 変更 (作者の指示 12-21): 短く (他の言語も同じ形に)。8pt で幅 285 px の 1 行に収まるよう、ja 以外は「HOLZ {2}」に縮める
-            labelStemBasis.Text = Loc(en: "Matrices {0}, dim. <{1}, HOLZ {2}, elastic <{3} mrad", ja: "計算行列{0}、次元<{1}、HOLZ次数{2}、弾性<{3}mrad",
-                    de: "Matrizen {0}, Dim. <{1}, HOLZ {2}, elast. <{3} mrad", fr: "Matrices {0}, dim. <{1}, HOLZ {2}, élast. <{3} mrad",
-                    es: "Matrices {0}, dim. <{1}, HOLZ {2}, elást. <{3} mrad", pt: "Matrizes {0}, dim. <{1}, HOLZ {2}, elást. <{3} mrad",
-                    it: "Matrici {0}, dim. <{1}, HOLZ {2}, elast. <{3} mrad", ru: "Матриц {0}, разм. <{1}, HOLZ {2}, упруг. <{3} мрад",
-                    zhHans: "矩阵 {0}，维数 <{1}，HOLZ {2}，弹性 <{3} mrad", zhHant: "矩陣 {0}，維數 <{1}，HOLZ {2}，彈性 <{3} mrad", ko: "행렬 {0}, 차원 <{1}, HOLZ {2}, 탄성 <{3} mrad")
-                .Replace("{0}", coset.EigenCount.ToString()).Replace("{1}", coset.MatrixMax.ToString()).Replace("{2}", coset.HolzLayers.ToString()).Replace("{3}", $"{coset.ElasticMaxAngle * 1e3:f0}");
-            labelStemRingBeams.Visible = !double.IsNaN(coset.MissingFolzAngle);
-            labelStemRingBeams.Text = (coset.FolzPartlyIncluded // 環の一部は入っているとき (codex2 a20 §2-3)
-                ? Loc(en: "The HOLZ ring (up to {0} mrad) is not fully included", ja: "HOLZ リング ({0} mrad まで) の一部が計算に含まれていません", de: "Der HOLZ-Ring (bis {0} mrad) ist nicht vollständig enthalten", fr: "L'anneau HOLZ (jusqu'à {0} mrad) n'est pas entièrement inclus",
-                    es: "El anillo HOLZ (hasta {0} mrad) no está incluido por completo", pt: "O anel HOLZ (até {0} mrad) não está totalmente incluído", it: "L'anello HOLZ (fino a {0} mrad) non è incluso per intero", ru: "Кольцо HOLZ (до {0} мрад) учтено не полностью",
-                    // 261220Ch: 訳文を更新。
-                    zhHans: "HOLZ 环（至 {0} mrad）仅部分计入", zhHant: "HOLZ 環（至 {0} mrad）僅納入部分", ko: "HOLZ 고리({0} mrad까지)가 완전히 포함되지는 않음")
-                : Loc(en: "The HOLZ ring at {0} mrad is not included", ja: "{0} mrad の HOLZ リングは計算に含まれていません", de: "Der HOLZ-Ring bei {0} mrad ist nicht enthalten",
-                    fr: "L'anneau HOLZ à {0} mrad n'est pas inclus", es: "El anillo HOLZ a {0} mrad no está incluido", pt: "O anel HOLZ a {0} mrad não está incluído", it: "L'anello HOLZ a {0} mrad non è incluso",
-                    ru: "Кольцо HOLZ при {0} мрад не учтено", zhHans: "未计入 {0} mrad 处的 HOLZ 环", zhHant: "未計入 {0} mrad 處的 HOLZ 環", ko: "{0} mrad의 HOLZ 고리는 포함되지 않음"))
-                .Replace("{0}", $"{coset.MissingFolzAngle * 1e3:f0}");
+            labelStemBasis.Visible = layered.SolvedDirections > 0 && checkBoxStemAngleAuto.Checked; labelStemRingBeams.Visible = layered.Limited != ""; // 手動のときは、上の行の「入射方向 N 個」をすべて解くので、同じ内容の行は出さない
+            labelStemBasis.Text = Loc(en: "Solved: {0} directions, {1} mrad apart", ja: "解いた入射方向: {0} 個 ({1} mrad 間隔)", de: "Berechnet: {0} Richtungen, Abstand {1} mrad", fr: "Calculé : {0} directions, pas {1} mrad",
+                    es: "Calculado: {0} direcciones, paso {1} mrad", pt: "Calculado: {0} direções, passo {1} mrad", it: "Calcolato: {0} direzioni, passo {1} mrad", ru: "Рассчитано направлений: {0}, шаг {1} мрад",
+                    zhHans: "求解的入射方向: {0} 个（间隔 {1} mrad）", zhHant: "求解的入射方向: {0} 個（間隔 {1} mrad）", ko: "계산한 입사 방향: {0}개 ({1} mrad 간격)")
+                .Replace("{0}", layered.SolvedDirections.ToString("#,0")).Replace("{1}", $"{layered.SolvedStep * 1000:0.##}");
+            labelStemRingBeams.Text = Loc(en: "Thermal vibration limited to B = 20 Å²: {0}", ja: "熱振動を B = 20 Å² に抑える原子: {0}", de: "Schwingung auf B = 20 Å² begrenzt: {0}", fr: "Vibration limitée à B = 20 Å² : {0}",
+                    es: "Vibración térmica limitada a B = 20 Å²: {0}", pt: "Vibração térmica limitada a B = 20 Å²: {0}", it: "Vibrazione termica limitata a B = 20 Å²: {0}", ru: "Колебания ограничены B = 20 Å²: {0}",
+                    zhHans: "热振动限制为 B = 20 Å² 的原子: {0}", zhHant: "熱振動限制為 B = 20 Å² 的原子: {0}", ko: "열진동을 B = 20 Å²로 제한한 원자: {0}").Replace("{0}", layered.Limited);
             labelStemRingBeams.ForeColor = Color.DarkOrange;
-            var cosetTip = Loc(
-                en: "The basis used for the displayed STEM image (Shared matrix): the number of matrices solved, and their largest dimension, which is the number of beams in one matrix. Elastic scattering beyond the angle given here is not in the image; thermal diffuse scattering is included over the whole detector. An orange line means that a HOLZ ring that may be strong, because thermal vibrations are weak, is not, or only partly, in the basis; low-angle intensities of thick specimens may then be several percent too high. For details, point to the status bar or use the macro STEM.BasisSummary().",
-                ja: "表示中の STEM 像の計算条件です (行列共有)。計算した行列の個数と、その次元 (1 つの行列に含まれる回折波の数) の最大値を示します。「弾性」の角度より高角の弾性散乱は像に含まれません。熱散漫散乱は検出器の全範囲で計算しています。オレンジ色の行は、熱振動が弱いために強く現れる可能性のある HOLZ リングの全体または一部が、計算に含まれていないことを示します。この場合、厚い試料では低角の強度が数 % 大きめに計算されることがあります。詳しい内訳は、ステータスバーにマウスポインターを合わせるか、マクロの STEM.BasisSummary() で確認できます。",
-                // 261220Ch: 訳文を更新。
-                de: "Für das angezeigte STEM-Bild („Gemeinsame Matrix“) sehen Sie die Zahl der verwendeten Matrizen und die größte Matrixdimension (Strahlzahl je Matrix). Elastische Streuung oberhalb des angegebenen Winkels fehlt im Bild. Die thermisch diffuse Streuung wird für den gesamten Detektor berechnet. Eine orangefarbene Zeile weist auf einen ganz oder teilweise fehlenden HOLZ-Ring hin, der bei schwachen thermischen Schwingungen stark sein kann. Bei dicken Proben können die Intensitäten bei kleinen Winkeln dann um einige Prozent zu hoch sein. Zeigen Sie für Details auf die Statusleiste oder rufen Sie STEM.BasisSummary() auf.",
-                fr: "Avec « Matrice commune », la première ligne indique le nombre de matrices résolues pour l’image affichée et leur dimension maximale, soit le plus grand nombre de faisceaux par matrice. La diffusion élastique au-delà de l’angle indiqué ne contribue pas à l’image. La diffusion thermique diffuse est calculée sur tout le détecteur. Une ligne orange signale que la base omet tout ou partie d’un anneau HOLZ qui peut être intense si les vibrations thermiques sont faibles. Les intensités à faible angle des échantillons épais risquent alors d’être surestimées de quelques pour cent. Pour le détail, survolez la barre d’état ou utilisez la macro STEM.BasisSummary().",
-                es: "Base usada para la imagen STEM mostrada (Matriz común): el número de matrices resueltas y su mayor dimensión, es decir, el número de haces en una matriz. La dispersión elástica más allá del ángulo indicado no está en la imagen; la dispersión difusa térmica se incluye en todo el detector. Una línea naranja indica que un anillo HOLZ, que puede ser intenso cuando la vibración térmica es débil, queda total o parcialmente fuera de la base; en muestras gruesas, las intensidades a ángulos bajos pueden sobrestimarse entonces en un pequeño porcentaje. Para más detalles, sitúe el puntero sobre la barra de estado o use la macro STEM.BasisSummary().",
-                pt: "Em “Matriz comum”, a linha mostra quantas matrizes foram resolvidas para a imagem STEM exibida e a maior dimensão entre elas (feixes por matriz). O cálculo exclui o espalhamento elástico acima do ângulo indicado e inclui o TDS em toda a faixa do detector. A linha laranja indica que um anel HOLZ que pode ser intenso devido às fracas vibrações térmicas ficou total ou parcialmente fora da base. Em amostras espessas, isso pode superestimar em alguns por cento as intensidades em baixos ângulos. Para detalhes, aponte para a barra de status ou use a macro STEM.BasisSummary().",
-                it: "Per l'immagine STEM visualizzata («Matrice comune») si indicano il numero di matrici risolte e la dimensione massima (fasci per matrice). La diffusione elastica oltre l'angolo indicato è esclusa. La diffusione termica diffusa è inclusa su tutto il rivelatore. La riga arancione segnala che la base esclude in tutto o in parte un anello HOLZ che può essere intenso se le vibrazioni termiche sono deboli. Nei campioni spessi le intensità a basso angolo possono quindi risultare sovrastimate di alcuni punti percentuali. Per i dettagli, portare il puntatore sulla barra di stato o usare la macro STEM.BasisSummary().",
-                ru: "Базис для показанного изображения STEM (метод «Общая матрица»). Указаны число матриц в расчёте и их максимальная размерность (число пучков в одной матрице). Упругое рассеяние учтено до указанного угла, тепловое диффузное — по всему детектору. Оранжевый цвет означает, что в базисе полностью или частично отсутствует кольцо HOLZ, которое при слабых тепловых колебаниях может быть интенсивным. Для толстых образцов интенсивность на малых углах тогда может быть завышена на несколько процентов. Подробности — в подсказке к строке состояния и в выводе макроса STEM.BasisSummary().",
-                zhHans: "“共享矩阵”模式下，这里显示计算当前 STEM 像所用的矩阵数和最大维数。维数即矩阵中的衍射束数。超过所示角度的弹性散射不计入图像。热漫散射则在整个探测范围内计入。橙色行表示某个 HOLZ 环未计入基组或仅部分计入。热振动较弱时，该环可能很强，厚样品的低角散射强度可能因此偏高百分之几。将鼠标指向状态栏可查看详情，也可用宏 STEM.BasisSummary() 读取。",
-                zhHant: "目前 STEM 影像所用的基組（共用矩陣）。這裡列出實際求解的矩陣個數及最大維數（單一矩陣的束數）。影像不含超過所示角度的彈性散射。熱漫散射的計算涵蓋整個偵測器。橘色文字表示某個 HOLZ 環未納入基組或僅納入一部分。熱振動較弱時，該環可能很強，厚試樣的低角度強度可能因此偏高百分之幾。將滑鼠移到狀態列，或用巨集 STEM.BasisSummary() 查看明細。",
-                ko: "행렬 공유로 현재 STEM 영상을 계산할 때 사용한 빔 기저입니다. 계산한 행렬의 수와 최대 차원(행렬당 최대 빔 수)을 표시합니다. 상한을 넘는 탄성 산란은 영상에서 제외하고 열 확산 산란은 검출기 전 범위에서 계산합니다. 주황색 줄은 열진동이 작아 강하게 나타날 수 있는 HOLZ 고리의 일부 또는 전부가 기저에서 빠졌다는 뜻입니다. 이때 두꺼운 시료의 저각 강도가 몇 % 높게 나올 수 있습니다. 자세한 내용은 상태 표시줄에 마우스를 올리거나 매크로 STEM.BasisSummary()로 확인하세요.");
-            toolTip.SetToolTip(labelStemBasis, cosetTip);
-            toolTip.SetToolTip(labelStemRingBeams, cosetTip);
+            var layerTip = Loc(
+                en: "The waves in the crystal are solved for these incident directions. With the automatic angular resolution, they are then interpolated, and the lens aberrations are included at a finer step. The defocus is measured from the surface where the beam enters. For details, point to the status bar or use the macro STEM.BasisSummary().",
+                ja: "結晶の中の波を、ここに示す数の入射方向について解きました。角度分解能が「自動」のときは、その間を補間し、レンズの収差はもっと細かい刻みで計算に入れます。デフォーカスは、ビームが入る側の表面から測ります。詳しい内訳は、ステータスバーにマウスポインターを合わせるか、マクロの STEM.BasisSummary() で確認できます。",
+                de: "Für diese Einfallsrichtungen werden die Wellen im Kristall berechnet. Bei automatischer Winkelauflösung wird dazwischen interpoliert, und die Linsenfehler gehen mit einem feineren Schritt ein. Der Defokus wird von der Eintrittsoberfläche aus gemessen. Zeigen Sie für Details auf die Statusleiste oder rufen Sie STEM.BasisSummary() auf.",
+                fr: "Les ondes dans le cristal sont calculées pour ces directions incidentes. Avec la résolution angulaire automatique, elles sont ensuite interpolées et les aberrations de la lentille sont prises en compte avec un pas plus fin. La défocalisation est mesurée depuis la surface d’entrée du faisceau. Pour le détail, survolez la barre d’état ou utilisez la macro STEM.BasisSummary().",
+                es: "Las ondas en el cristal se calculan para estas direcciones incidentes. Con la resolución angular automática, después se interpolan y las aberraciones de la lente se incluyen con un paso más fino. El desenfoque se mide desde la superficie por la que entra el haz. Para más detalles, sitúe el puntero sobre la barra de estado o use la macro STEM.BasisSummary().",
+                pt: "As ondas no cristal são calculadas para estas direções incidentes. Com a resolução angular automática, elas são depois interpoladas, e as aberrações da lente entram com um passo mais fino. A desfocagem é medida a partir da superfície por onde o feixe entra. Para detalhes, aponte para a barra de status ou use a macro STEM.BasisSummary().",
+                it: "Le onde nel cristallo sono calcolate per queste direzioni incidenti. Con la risoluzione angolare automatica vengono poi interpolate, e le aberrazioni della lente sono incluse con un passo più fine. Il defocus è misurato dalla superficie di ingresso del fascio. Per i dettagli, portare il puntatore sulla barra di stato o usare la macro STEM.BasisSummary().",
+                ru: "Волны в кристалле рассчитываются для этих направлений падения. При автоматическом угловом разрешении между ними выполняется интерполяция, а аберрации линзы учитываются с более мелким шагом. Дефокус отсчитывается от поверхности, через которую входит пучок. Подробности — в подсказке к строке состояния и в выводе макроса STEM.BasisSummary().",
+                zhHans: "晶体中的波按这里所示的入射方向求解。角分辨率为“自动”时，在这些方向之间进行插值，并以更细的步长计入透镜像差。离焦量从电子束入射一侧的表面算起。将鼠标指向状态栏可查看详情，也可用宏 STEM.BasisSummary() 读取。",
+                zhHant: "晶體中的波依這裡所示的入射方向求解。角解析度為「自動」時，在這些方向之間進行內插，並以更細的步長計入透鏡像差。離焦量從電子束入射側的表面算起。將滑鼠移到狀態列，或用巨集 STEM.BasisSummary() 查看明細。",
+                ko: "여기에 표시된 입사 방향에 대해 결정 속의 파동을 계산합니다. 각분해능이 '자동'이면 그 사이를 보간하고, 렌즈 수차는 더 촘촘한 간격으로 계산에 넣습니다. 디포커스는 빔이 들어오는 쪽 표면에서 잽니다. 자세한 내용은 상태 표시줄에 마우스를 올리거나 매크로 STEM.BasisSummary()로 확인하세요.");
+            toolTip.SetToolTip(labelStemBasis, layerTip);
+            toolTip.SetToolTip(labelStemRingBeams, layerTip);
             return;
         }
+        labelStemBasis.Visible = true; // 261225Cl 追加
         labelStemRingBeams.Visible = basis is not null || groupBoxDiffractedWaves.Visible; // 261219Cl 追加: 計算の前の「環へ届く弾性」は、入射方向別の方法になるときだけ
         if (basis is null)
         {
@@ -1159,8 +1048,11 @@ public partial class FormImageSimulator : FormBase
 
     #region STEM-EDX イベントハンドラ
 
-    private void NumericBoxSTEM_AngleResolution_ValueChanged(object sender, EventArgs e)
+    private void NumericBoxSTEM_AngleResolution_ValueChanged(object sender, EventArgs e) // 261225Cl 変更: 『自動』(checkBoxStemAngleAuto) の切り替えもここで受ける
     {
+        var auto = numericBoxSTEM_AngleResolution.ReadOnly = checkBoxStemAngleAuto.Checked;
+        if (auto && sender == numericBoxSTEM_AngleResolution) return; // 自動の間の値は、見通しが書き込む表示
+        if (!auto && double.IsNaN(numericBoxSTEM_AngleResolution.Value)) { numericBoxSTEM_AngleResolution.Value = 0.4; return; } // 値を入れると、ここへ戻ってくる
         //260802Cl 変更: probe grid の表示は EDX と無関係に出すので、チェックの有無に関わらず更新する
         RenewProbeGridLabel();
         if (checkBoxCalculateEdx is not null && checkBoxCalculateEdx.Checked) RenewEdxSummary();
@@ -1478,7 +1370,7 @@ public partial class FormImageSimulator : FormBase
         if (ThicknessArray is not { Length: > 0 } || DefocusArray is not { Length: > 0 }) return; // 261124Cl
 
         // 261220Cl 追加 (codex2 a31 §1-3): 角度の指定の誤り (検出器の内角 ≥ 外角、細かすぎる刻みなど) は、入射方向の配列を作る前に分かる文で断る (以前は巨大な配列で止まることがあった)
-        try { BetheMethod.CheckStemInput(STEM_ConvergenceAngle, STEM_DetectorInnerAngle, STEM_DetectorOuterAngle, STEM_AngularResolution); }
+        try { BetheMethod.CheckStemInput(STEM_ConvergenceAngle, STEM_DetectorInnerAngle, STEM_DetectorOuterAngle, StemPerDirectionStep / 1000); } // 261225Cl 変更: 旧 STEM_AngularResolution (自動では 0)
         catch (ArgumentException ex)
         {
             toolStripStatusLabel1.Text = ex.Message;
@@ -1696,6 +1588,11 @@ public partial class FormImageSimulator : FormBase
                 bar = current;
                 stage = $"Calculating scattering matrices ({info.SolverLabel}).";
                 break;
+            case StemStage.Multislice: // 261225Cl 追加: 行列共有の新しい計算も段は 1 つ
+                sec = totalsec = s1 / 1000.0;
+                bar = current;
+                stage = $"Calculating the waves through the layers of atoms ({info.SolverLabel}).";
+                break;
             //260802Cl 変更: 未知のステージを Stage1 として表示しない (旧: default が EigenSolve 扱いだったので、
             //将来ステージが増えたとき「Stage 1」と誤表示し、しかも sw1 を動かしてしまう。codex 22巡)
             default:
@@ -1811,12 +1708,8 @@ public partial class FormImageSimulator : FormBase
                 LastCompletedImageMode = ImageModes.STEM; // 261118Cl 追加 (codex2 第 13 回)
                 toolStripStatusLabel1.Text = $"Completed! Total elapsed time: {(s1 + s2 + s3 + s4 + s5) / 1000.0:f1} s"; // 260520Cl: typo fix (ellapsed → elapsed)
                 // 261221Ch 追加: 予測ではなく確定した方式の近似を、欄の前方にも表示する。
-                toolStripStatusLabel1.Text += "  " + (displayedStemResult.Method == StemMethod.Coset
-                    ? Loc(en: "Square-root diagonal, common 2k", ja: "平方根の対角・共通の 2k", de: "Wurzeldiagonale, gemeinsames 2k",
-                    fr: "Diagonale en racine carrée, 2k commun", es: "Diagonal con raíz cuadrada, 2k común", pt: "Diagonal com raiz quadrada, 2k comum",
-                    it: "Diagonale con radice quadrata, 2k comune", ru: "Квадратный корень на диагонали, общее 2k", zhHans: "对角项取平方根，共用 2k",
-                    zhHant: "對角項取平方根，共用 2k", ko: "대각항의 제곱근, 공통 2k")
-                    : Loc(en: "P row scaling", ja: "P による行割り", de: "Zeilenskalierung mit P",
+                if (displayedStemResult.Method != StemMethod.Coset) toolStripStatusLabel1.Text += "  " + ( // 261225Cl 変更: 行列共有の新しい計算では、下の BasisText だけにする
+                    Loc(en: "P row scaling", ja: "P による行割り", de: "Zeilenskalierung mit P",
                     fr: "Division des lignes par P", es: "División de filas por P", pt: "Divisão das linhas por P",
                     it: "Divisione delle righe per P", ru: "Деление строк на P", zhHans: "各行除以 P",
                     zhHant: "各列除以 P", ko: "각 행을 P로 나눔"));
@@ -1829,7 +1722,6 @@ public partial class FormImageSimulator : FormBase
                         zhHans: "角分辨率对此探针过粗（见工具提示）", zhHant: "角解析度對此探針過粗（見工具提示）", ko: "각분해능이 이 프로브에 비해 너무 거칩니다 (도구 설명 참조)");
                 if (displayedStemResult?.NegativeNotes is { Length: > 0 }) // 261220Cl 追加 (codex2 a31 §1-1): 欄は右端で切れるので前のほうに。詳細はツールチップ
                     toolStripStatusLabel1.Text += "  Negative intensities were set to 0 (see the tooltip)";
-                if (displayedStemResult?.Coset is { EdxBasisReduced: true }) toolStripStatusLabel1.Text += "  EDX basis reduced (see the tooltip)"; // 261220Cl 追加 (codex2 a50 ②): メモリなどの都合で、EDX の基底を既定より狭めたとき
                 if (displayedStemResult?.Method != StemMethod.Coset) // 261219Cl 追加: 行列共有の方法は段が 1 つ
                     toolStripStatusLabel1.Text += $"  Stage 1: {s1 / 1000.0:f1} s  Stage 2: {s2 / 1000.0:f1} s  Stage 3: {s3 / 1000.0:f1} s  Stage 4: {s4 / 1000.0:f1} s";
                 if (s5 > 0) toolStripStatusLabel1.Text += $"  Stage 5 (EDX): {s5 / 1000.0:f1} s";//260801Cl 追加

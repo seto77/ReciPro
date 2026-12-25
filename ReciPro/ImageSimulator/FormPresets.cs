@@ -240,9 +240,12 @@ public partial struct ImageSimulatorSetting
 
     /// <summary>261219Cl 追加: STEM の計算の方法と HOLZ の層。**末尾に追加** (上の MemoryPack の注意)。StemHolzLayers が null = この版より前に保存した設定 (方法には触れない)</summary>
     public StemMethod StemMethod;
-    public int? StemHolzLayers;
-    /// <summary>261219Cl 追加: 弾性散乱角の上限 (rad、0 = 自動)。StemHolzLayers が null なら触れない</summary>
+    public int? StemHolzLayers; // 261225Cl 変更: HOLZ の層は未使用になった (null でないことを、方法を保存した設定の目印にするだけ。−1 を入れる)
+    /// <summary>261219Cl 追加: 弾性散乱角の上限 (rad、0 = 自動)。261225Cl 変更: **未使用** (EdxChannels と同じ理由で枠だけ残す)</summary>
+    [XmlIgnore]
     public double StemElasticLimit;
+    /// <summary>261225Cl 追加: 角度分解能を手で指定しているか。false = 自動。**末尾に追加** (上の MemoryPack の注意)。前の版で保存した設定も false になり、行列共有の新しい計算では自動の刻みを使う (前の版の AngularResolution は、ほとんどが既定の 0.4 mrad のままなので)</summary>
+    public bool StemAngleManual;
     #endregion
 
     public override readonly string ToString() => Name;
@@ -301,7 +304,8 @@ public partial struct ImageSimulatorSetting
         EdxEnabled = f.EdxEnabled;
         EdxChannels = null;//260802Cl: 未使用 (EDX が ON なら利用可能な特性 X 線を常に全部計算する)。枠だけ残す
         EdxLineSeries = f.EdxLineSeries;//260925Cl 追加
-        (StemMethod, StemHolzLayers, StemElasticLimit) = (f.STEM_Method, f.STEM_HolzLayers, f.STEM_ElasticLimit); // 261219Cl 追加
+        // (StemMethod, StemHolzLayers, StemElasticLimit) = (f.STEM_Method, f.STEM_HolzLayers, f.STEM_ElasticLimit); // 261225Cl 変更前
+        (StemMethod, StemHolzLayers, StemAngleManual) = (f.STEM_Method, -1, AngularResolution > 0); // 261225Cl 変更
     }
 
     public readonly void Apply(FormImageSimulator f)
@@ -355,10 +359,9 @@ public partial struct ImageSimulatorSetting
 
         //STEM probe sampling と STEM-EDX (260802Cl 追加)。順序に意味がある:
         //角度分解能 → EdxEnabled (候補一覧を作る) → チャネル復元 (積集合のみ)。
-        //旧 blob では AngularResolution が 0 になるので、その場合だけ現在値を保つ (0 は probe 分割数が 0 除算になる無効値)
-        if (AngularResolution > 0)
-            f.STEM_AngularResolution = AngularResolution;
-        if (StemHolzLayers is { } layers) (f.STEM_Method, f.STEM_HolzLayers, f.STEM_ElasticLimit) = (StemMethod, layers, StemElasticLimit); // 261219Cl 追加
+        // if (AngularResolution > 0) f.STEM_AngularResolution = AngularResolution; // 261225Cl 変更前
+        f.STEM_AngularResolution = StemAngleManual ? AngularResolution : 0; // 261225Cl 変更: 0 = 自動
+        if (StemHolzLayers != null) f.STEM_Method = StemMethod; // 261219Cl 追加 // 261225Cl 変更: HOLZ の層と弾性散乱角の上限をやめた
         f.EdxLineSeries = EdxLineSeries;//260925Cl 追加: 候補一覧を作る EdxEnabled より前に (同じ条件で 1 回だけ列挙する)
         f.EdxEnabled = EdxEnabled;
         //260802Cl: EdxChannels は未使用 (常に全チャネル計算) なので適用しない
@@ -403,6 +406,7 @@ public partial struct ImageSimulatorSetting
         var setting = (ImageSimulatorSetting)serializer.Deserialize(reader);
         // 261220Ch: 旧版で保存していない方法は Apply で現在の選択を残す。起動値で補わない。
         if (file.Element(nameof(StemHolzLayers)) == null) setting.StemHolzLayers = null;
+        if (file.Element(nameof(StemAngleManual)) == null) setting.StemAngleManual = false; // 261225Cl 追加: 前の版のファイルは自動の刻みにする
         return setting;
     }
     #endregion

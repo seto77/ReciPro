@@ -477,9 +477,9 @@ il contrasto dell'immagine con il reticolo cristallino.</value>
     <value>Crea una serie di immagini con diversi valori di defocus</value>
   </data>
   <data name="numericBoxSTEM_AngleResolution.ToolTip" xml:space="preserve">
-    <value>Risoluzione di campionamento angolare delle direzioni della sonda
-incidente (mrad). Valori più piccoli campionano la sonda
-STEM più finemente ma rallentano il calcolo.</value>
+    <value>Passo angolare fra le direzioni di incidenza della sonda convergente (mrad). Valori più piccoli campionano la sonda STEM più finemente ma rallentano il calcolo.
+«Auto»: con «Matrice comune» il passo è scelto in base alle aberrazioni della lente, allo spessore del campione e al cristallo. Se fa risparmiare tempo, si calcolano solo direzioni più distanziate e si interpola fra esse. «Per direzione» usa 0,4 mrad, o un passo più fine se l'angolo di convergenza è piccolo.
+Senza «Auto», «Matrice comune» calcola tutte le direzioni con questo passo, senza interpolazione. Usare questa impostazione per verificare il risultato di «Auto».</value>
   </data>
   <data name="numericBoxSTEM_AngleResolution.ToolTip1" xml:space="preserve">
     <value>Risoluzione di campionamento angolare delle direzioni della sonda
@@ -525,7 +525,7 @@ eccitano molti fasci diffratti intensi.
     <value>Numero di onde di Bloch richiesto per il metodo di Bethe.
 Valori maggiori rallentano il calcolo e in genere migliorano l'accuratezza; i singoli valori possono salire o scendere con il numero.
 Il valore predefinito serve per uno sguardo rapido. Come riferimento per le immagini HAADF (200 kV, convergenza di 25 mrad, 80–200 mrad, asse di zona), l'errore della media dell'immagine è del 4 % per Si [001] e del 22 % per SrTiO₃ [001] con 80 fasci, del 2 % e del 4 % con 300, e dell'1 % con 600. I cristalli con cella elementare grande possono richiederne 1000 o più.
-Per le immagini STEM, solo «Per direzione» usa questo numero. Con «Matrice comune» la scelta dei fasci dipende dal limite di diffusione elastica e dal numero di strati HOLZ.</value>
+Per le immagini STEM, solo «Per direzione» usa questo numero.</value>
   </data>
   <data name="numericBoxNumOfBlochWave.ToolTip1" xml:space="preserve">
     <value>Numero di onde di Bloch richiesto per il metodo di Bethe.
@@ -983,26 +983,6 @@ Poiché il calcolo trascura l'autoassorbimento, l'angolo solido e l'efficienza d
   <data name="labelStemMethod.Text" xml:space="preserve">
     <value>Metodo</value>
   </data>
-  <data name="labelStemHolzLayers.Text" xml:space="preserve">
-    <value>Strati HOLZ</value>
-  </data>
-  <data name="comboBoxStemHolzLayers.Items" xml:space="preserve">
-    <value>Auto</value>
-  </data>
-  <data name="labelStemHolzLayers.ToolTip" xml:space="preserve">
-    <value>Numero di zone di Laue di ordine superiore (HOLZ) incluse su ciascun lato della zona di ordine zero. Solo per «Matrice comune».
-«Auto» stima il potere diffondente e lo smorzamento termico di ciascuna zona. Include le zone fino a quella di cui si prevede un contributo significativo. Se nessuna zona è significativa o il calcolo è troppo oneroso, sceglie 0.
-Con 0 strati si usa il potenziale proiettato, la soluzione più rapida.
-Nelle prove con B = 0,5 Å², lo scarto rispetto a 1 strato era al massimo di circa l'1 % in campo chiaro e a basso angolo. A 80–250 mrad il segnale, dovuto alla sola TDS in queste prove, era superiore dello 0–5 % circa.
-Con 1 strato si include la zona di Laue del primo ordine e il tempo di calcolo aumenta di varie volte. Usare 2 o più strati soprattutto per le verifiche.</value>
-  </data>
-  <data name="comboBoxStemHolzLayers.ToolTip" xml:space="preserve">
-    <value>Numero di zone di Laue di ordine superiore (HOLZ) incluse su ciascun lato della zona di ordine zero. Solo per «Matrice comune».
-«Auto» stima il potere diffondente e lo smorzamento termico di ciascuna zona. Include le zone fino a quella di cui si prevede un contributo significativo. Se nessuna zona è significativa o il calcolo è troppo oneroso, sceglie 0.
-Con 0 strati si usa il potenziale proiettato, la soluzione più rapida.
-Nelle prove con B = 0,5 Å², lo scarto rispetto a 1 strato era al massimo di circa l'1 % in campo chiaro e a basso angolo. A 80–250 mrad il segnale, dovuto alla sola TDS in queste prove, era superiore dello 0–5 % circa.
-Con 1 strato si include la zona di Laue del primo ordine e il tempo di calcolo aumenta di varie volte. Usare 2 o più strati soprattutto per le verifiche.</value>
-  </data>
   <data name="comboBoxStemMethod.Items" xml:space="preserve">
     <value>Auto</value>
   </data>
@@ -1014,15 +994,15 @@ Con 1 strato si include la zona di Laue del primo ordine e il tempo di calcolo a
   </data>
   <data name="labelStemMethod.ToolTip" xml:space="preserve">
     <value>Metodo di calcolo dell'immagine STEM e delle mappe EDX.
-«Auto» sceglie «Matrice comune» se possibile (fascio lungo un asse di zona a indici bassi, memoria sufficiente), altrimenti «Per direzione». La riga sottostante indica il metodo previsto nelle condizioni attuali.
-«Matrice comune» usa un'unica matrice per le onde incidenti i cui vettori d'onda trasversali differiscono di un vettore del reticolo reciproco. Non occorre interpolare fra le direzioni di incidenza. «Strati HOLZ» e «Limite diffusione elastica» determinano quali onde diffratte includere.
-«Per direzione» calcola la diffrazione dinamica per ogni direzione di incidenza con il numero di onde diffratte impostato sopra. Le ampiezze vengono interpolate fra le direzioni solo quando la griglia delle direzioni di incidenza non può essere allineata al reticolo reciproco, per esempio con incidenza obliqua. Usare questo metodo per l'incidenza obliqua o per confronti con versioni precedenti.</value>
+«Auto» sceglie «Matrice comune», salvo che una macro abbia impostato un'opzione propria di «Per direzione». La riga sottostante indica il metodo previsto nelle condizioni attuali.
+«Matrice comune» tratta il cristallo come una pila di strati di atomi. Le onde incidenti i cui vettori d'onda trasversali differiscono di un vettore del reticolo reciproco attraversano insieme gli strati. Gli elettroni diffusi dalle vibrazioni termiche sono seguiti fino alla superficie di uscita, comprese le diffusioni successive. Il fascio può avere qualsiasi direzione.
+«Per direzione» calcola la diffrazione dinamica per ogni direzione di incidenza con il numero di onde diffratte impostato sopra. Le diffusioni successive degli elettroni diffusi dalle vibrazioni termiche non sono calcolate. Usare questo metodo per confronti con versioni precedenti.</value>
   </data>
   <data name="comboBoxStemMethod.ToolTip" xml:space="preserve">
     <value>Metodo di calcolo dell'immagine STEM e delle mappe EDX.
-«Auto» sceglie «Matrice comune» se possibile (fascio lungo un asse di zona a indici bassi, memoria sufficiente), altrimenti «Per direzione». La riga sottostante indica il metodo previsto nelle condizioni attuali.
-«Matrice comune» usa un'unica matrice per le onde incidenti i cui vettori d'onda trasversali differiscono di un vettore del reticolo reciproco. Non occorre interpolare fra le direzioni di incidenza. «Strati HOLZ» e «Limite diffusione elastica» determinano quali onde diffratte includere.
-«Per direzione» calcola la diffrazione dinamica per ogni direzione di incidenza con il numero di onde diffratte impostato sopra. Le ampiezze vengono interpolate fra le direzioni solo quando la griglia delle direzioni di incidenza non può essere allineata al reticolo reciproco, per esempio con incidenza obliqua. Usare questo metodo per l'incidenza obliqua o per confronti con versioni precedenti.</value>
+«Auto» sceglie «Matrice comune», salvo che una macro abbia impostato un'opzione propria di «Per direzione». La riga sottostante indica il metodo previsto nelle condizioni attuali.
+«Matrice comune» tratta il cristallo come una pila di strati di atomi. Le onde incidenti i cui vettori d'onda trasversali differiscono di un vettore del reticolo reciproco attraversano insieme gli strati. Gli elettroni diffusi dalle vibrazioni termiche sono seguiti fino alla superficie di uscita, comprese le diffusioni successive. Il fascio può avere qualsiasi direzione.
+«Per direzione» calcola la diffrazione dinamica per ogni direzione di incidenza con il numero di onde diffratte impostato sopra. Le diffusioni successive degli elettroni diffusi dalle vibrazioni termiche non sono calcolate. Usare questo metodo per confronti con versioni precedenti.</value>
   </data>
   <data name="labelStemStaticLattice.Text" xml:space="preserve">
     <value>Nessun parametro di spostamento atomico efficace: calcolo senza vibrazione termica (TDS = 0). Le immagini in campo scuro possono essere molto più deboli che in un esperimento.</value>
@@ -1034,35 +1014,16 @@ Per includerla, inserire i parametri nella finestra principale, in «Info atomi�
   </data>
   <data name="labelStemForecast.ToolTip" xml:space="preserve">
     <value>Metodo di calcolo dell'immagine STEM e delle mappe EDX.
-«Auto» sceglie «Matrice comune» se possibile (fascio lungo un asse di zona a indici bassi, memoria sufficiente), altrimenti «Per direzione». La riga sottostante indica il metodo previsto nelle condizioni attuali.
-«Matrice comune» usa un'unica matrice per le onde incidenti i cui vettori d'onda trasversali differiscono di un vettore del reticolo reciproco. Non occorre interpolare fra le direzioni di incidenza. «Strati HOLZ» e «Limite diffusione elastica» determinano quali onde diffratte includere.
-«Per direzione» calcola la diffrazione dinamica per ogni direzione di incidenza con il numero di onde diffratte impostato sopra. Le ampiezze vengono interpolate fra le direzioni solo quando la griglia delle direzioni di incidenza non può essere allineata al reticolo reciproco, per esempio con incidenza obliqua. Usare questo metodo per l'incidenza obliqua o per confronti con versioni precedenti.</value>
+«Auto» sceglie «Matrice comune», salvo che una macro abbia impostato un'opzione propria di «Per direzione». La riga sottostante indica il metodo previsto nelle condizioni attuali.
+«Matrice comune» tratta il cristallo come una pila di strati di atomi. Le onde incidenti i cui vettori d'onda trasversali differiscono di un vettore del reticolo reciproco attraversano insieme gli strati. Gli elettroni diffusi dalle vibrazioni termiche sono seguiti fino alla superficie di uscita, comprese le diffusioni successive. Il fascio può avere qualsiasi direzione.
+«Per direzione» calcola la diffrazione dinamica per ogni direzione di incidenza con il numero di onde diffratte impostato sopra. Le diffusioni successive degli elettroni diffusi dalle vibrazioni termiche non sono calcolate. Usare questo metodo per confronti con versioni precedenti.</value>
   </data>
-  <data name="numericBoxStemElasticLimit.HeaderText" xml:space="preserve">
-    <value>Limite diffusione elastica</value>
-  </data>
-  <data name="checkBoxStemElasticLimitAuto.Text" xml:space="preserve">
+  <data name="checkBoxStemAngleAuto.Text" xml:space="preserve">
     <value>Auto</value>
   </data>
-  <data name="numericBoxStemElasticLimit.ToolTip" xml:space="preserve">
-    <value>Angolo massimo di diffusione elastica incluso nel calcolo. Vale solo per «Matrice comune» ed è indipendente dall'angolo esterno del rivelatore.
-Ha la stessa funzione del numero di onde diffratte in «Per direzione». Un limite più alto include più onde diffratte e richiede più tempo e memoria.
-Con «Auto», a 200 kV e con un semiangolo di convergenza di 25 mrad, il limite tipico è di circa 75 mrad. Se si calcolano anche le mappe EDX, sale a circa 100–150 mrad ed è tanto più alto quanto più piccoli sono i valori di B degli atomi.
-Il limite effettivo dipende anche dagli anelli HOLZ e dalla memoria disponibile.
-La diffusione elastica oltre questo angolo non contribuisce all'immagine. La diffusione termica diffusa si calcola su tutto il rivelatore.</value>
-  </data>
-  <data name="checkBoxStemElasticLimitAuto.ToolTip" xml:space="preserve">
-    <value>Angolo massimo di diffusione elastica incluso nel calcolo. Vale solo per «Matrice comune» ed è indipendente dall'angolo esterno del rivelatore.
-Ha la stessa funzione del numero di onde diffratte in «Per direzione». Un limite più alto include più onde diffratte e richiede più tempo e memoria.
-Con «Auto», a 200 kV e con un semiangolo di convergenza di 25 mrad, il limite tipico è di circa 75 mrad. Se si calcolano anche le mappe EDX, sale a circa 100–150 mrad ed è tanto più alto quanto più piccoli sono i valori di B degli atomi.
-Il limite effettivo dipende anche dagli anelli HOLZ e dalla memoria disponibile.
-La diffusione elastica oltre questo angolo non contribuisce all'immagine. La diffusione termica diffusa si calcola su tutto il rivelatore.</value>
-  </data>
-  <data name="numericBoxStemElasticLimit.ToolTip1" xml:space="preserve">
-    <value>Angolo massimo di diffusione elastica incluso nel calcolo. Vale solo per «Matrice comune» ed è indipendente dall'angolo esterno del rivelatore.
-Ha la stessa funzione del numero di onde diffratte in «Per direzione». Un limite più alto include più onde diffratte e richiede più tempo e memoria.
-Con «Auto», a 200 kV e con un semiangolo di convergenza di 25 mrad, il limite tipico è di circa 75 mrad. Se si calcolano anche le mappe EDX, sale a circa 100–150 mrad ed è tanto più alto quanto più piccoli sono i valori di B degli atomi.
-Il limite effettivo dipende anche dagli anelli HOLZ e dalla memoria disponibile.
-La diffusione elastica oltre questo angolo non contribuisce all'immagine. La diffusione termica diffusa si calcola su tutto il rivelatore.</value>
+  <data name="checkBoxStemAngleAuto.ToolTip" xml:space="preserve">
+    <value>Passo angolare fra le direzioni di incidenza della sonda convergente (mrad). Valori più piccoli campionano la sonda STEM più finemente ma rallentano il calcolo.
+«Auto»: con «Matrice comune» il passo è scelto in base alle aberrazioni della lente, allo spessore del campione e al cristallo. Se fa risparmiare tempo, si calcolano solo direzioni più distanziate e si interpola fra esse. «Per direzione» usa 0,4 mrad, o un passo più fine se l'angolo di convergenza è piccolo.
+Senza «Auto», «Matrice comune» calcola tutte le direzioni con questo passo, senza interpolazione. Usare questa impostazione per verificare il risultato di «Auto».</value>
   </data>
 </root>

@@ -291,14 +291,13 @@ public class MacroTests
         def run():
             s.Simulate()
             return list(s.GetImageValues())
-        def same(a, b): return len(a) == len(b) and max(abs(x - y) for x, y in zip(a, b)) < 1e-9 * max(abs(x) for x in a)
-        def shared(): return "shared-matrix" in s.RunInfo()
-        # 既定と、行列共有の基準
-        s.Method = "auto"; s.HolzLayers = 0; s.ElasticLimit = 45; s.TdsKernel = "default"
+        def same(a, b): return len(a) == len(b) and max(abs(x - y) for x, y in zip(a, b)) < 1e-6 * max(abs(x) for x in a) # 261225Cl 変更: 旧 1e-9。行列共有の新しい計算は単精度の波を使い、足し算の順番で 1e-9 ほど変わる
+        def shared(): return "Shared-matrix method" in s.BasisSummary()
+        # 既定と、行列共有の基準 (261225Cl 変更: 行列共有の新しい計算。HolzLayers・ElasticLimit は無くなった)
+        s.Method = "auto"; s.TdsKernel = "default"
         a0 = run()
-        assert shared() and s.HolzBothSides and s.TdsKernel == "default", s.RunInfo()
-        # 261221Ch 追加
-        assert "square-root diagonal, common 2k" in s.RunInfo() and "square-root diagonal, common 2k" in s.BasisSummary()
+        assert shared() and s.HolzBothSides and s.TdsKernel == "default", s.BasisSummary()
+        assert "layers of atoms" in s.BasisSummary() and "entrance surface" in s.BasisSummary(), s.BasisSummary()
         # 入射方向別: 片側の HOLZ と局所の核
         s.Method = "per_direction"; s.NumberOfDiffractedWaves = 40; s.SliceThickness = 2
         b0 = run()
@@ -312,53 +311,35 @@ public class MacroTests
         s.Method = "shared_matrix"
         assert s.HolzBothSides and s.TdsKernel == "default"
         assert same(a0, run()) and shared()
-        # 局所の核はどちらの方法でも使えるので、明示した値が残る。運動量の核は入射方向別へ替えると消える
-        s.TdsKernel = "local"
-        a1 = run()
-        assert not same(a0, a1)
+        # 核の選択は入射方向別だけ (261225Cl 変更)
         s.Method = "per_direction"
-        assert s.TdsKernel == "local" and same(b0, run())
-        s.Method = "shared_matrix"; s.TdsKernel = "momentum"
-        assert same(a0, run())
-        s.Method = "per_direction"
-        assert s.TdsKernel == "default" and same(b0, run()) and not shared()
+        assert same(b0, run()) and not shared()
         # 入射方向別 + EDX は、分割 48 未満だと確認のウィンドウを出すので、刻みを細かくする
         s.AngularResolution = 0.5
         b2 = run()
         s.EdxEnabled = True
         assert same(b2, run()) and not shared()
-        # 自動 + EDX は行列共有 (確認のウィンドウは出ない)。弾性散乱角の上限を決めてあれば、STEM 像は EDX の有無で変わらない
-        s.Method = "shared_matrix"; s.TdsKernel = "momentum"; s.Method = "auto"; s.AngularResolution = 2
-        assert s.TdsKernel == "default"
+        # 自動 + EDX は行列共有 (確認のウィンドウは出ない)。STEM 像は EDX の有無でほとんど変わらない (散漫散乱の源を表す関数の選び方だけが変わる)
+        s.Method = "auto"; s.AngularResolution = 2
         e = run()
-        assert shared() and same(a0, e) and "EDX" in s.RunInfo(), s.RunInfo()
+        assert shared() and max(abs(x - y) for x, y in zip(a0, e)) < 1e-3 * max(a0) and "EDX" in s.RunInfo(), s.RunInfo()
         s.EdxEnabled = False
         assert same(a0, run()) and shared()
-        # HOLZ の層 0 → 自動 → 1 → 0
-        s.HolzLayers = -1
-        h = run()
-        assert shared()
-        s.HolzLayers = 1
-        h1 = run()
-        assert not same(a0, h1) and (same(h, a0) or same(h, h1)), s.BasisSummary()
-        s.HolzLayers = 0
-        assert same(a0, run())
-        # 明示した弾性の上限は別の結晶でも残り、自動に戻すと結晶ごとの値になる
-        def sto(): crystal("SrTiO3", 221, "", 3.905, [("Sr1", "Sr", 0, 0, 0, 1, 0.5), ("Ti1", "Ti", 0.5, 0.5, 0.5, 1, 0.5), ("O1", "O", 0.5, 0.5, 0, 1, 0.5)])
-        sto()
-        t0 = run()
-        assert abs(s.ElasticLimit - 45) < 1e-9 and "45" in s.BasisSummary(), s.BasisSummary()
-        s.ElasticLimit = 0
-        t1 = run()
-        assert s.ElasticLimit == 0 and not same(t0, t1), s.BasisSummary()
-        s.ElasticLimit = 45
-        assert same(t0, run())
-        # 収束角より小さい上限は断り、値は変わらない
+        # 角度分解能の自動 (0) は、解く方向を減らして補間する。値を入れると元の刻みに戻る (261225Cl 追加)
+        s.AngularResolution = 0
+        a2 = run()
+        assert s.AngularResolution == 0 and shared()
+        assert max(abs(x - y) for x, y in zip(a0, a2)) < 0.05 * max(a0), (a0, a2)
+        s.AngularResolution = 2 # 欄の上限は 1 mrad
+        assert abs(s.AngularResolution - 1) < 1e-9 and same(a0, run())
         try:
-            s.ElasticLimit = 5
+            s.AngularResolution = -1
         except Exception: pass
         else: raise AssertionError("accepted")
-        assert abs(s.ElasticLimit - 45) < 1e-9
+        # 晶帯軸から外れた入射でも行列共有で計算する (261225Cl 追加)
+        ReciPro.Dir.SetRotationMatrix(1,0,0,0,0.9998,-0.02,0,0.02,0.9998)
+        tilted = run()
+        assert shared() and not same(a0, tilted), s.BasisSummary()
         """);
 
     // [Theory] // 261220Ch 追加 // 261220Cl 変更前: native の無い CI で落ちた
@@ -382,9 +363,9 @@ public class MacroTests
         s.SingleImageMode(); s.ImageSize(6, 6); s.ImageResolution = 50; s.Threads = 4
         s.EdxEnabled = False; s.DisplayBoth()
         s.Open()
-        s.Method = "auto"; s.HolzLayers = 0; s.ElasticLimit = 45; s.TdsKernel = "default"
+        s.Method = "auto"; s.TdsKernel = "default"
         s.Simulate()
-        assert "shared-matrix" in s.RunInfo()
+        assert "Shared-matrix method" in s.BasisSummary()
         """ + "\n" + (save ? """
         from System.IO import File
         for ext in [".pdf", ".svg"]:

@@ -486,9 +486,9 @@ el contraste de la imagen con la red cristalina.</value>
     <value>Crea una serie de imágenes con diferentes valores de desenfoque</value>
   </data>
   <data name="numericBoxSTEM_AngleResolution.ToolTip" xml:space="preserve">
-    <value>Resolución de muestreo angular de las direcciones de la sonda
-incidente (mrad). Valores menores muestrean la sonda
-STEM con más detalle pero ralentizan el cálculo.</value>
+    <value>Paso angular entre las direcciones de incidencia de la sonda convergente (mrad). Valores menores muestrean la sonda STEM con más detalle pero ralentizan el cálculo.
+«Auto»: con «Matriz común», el paso se elige según las aberraciones de la lente, el espesor de la muestra y el cristal. Si ahorra tiempo, solo se calculan direcciones más espaciadas y se interpola entre ellas. «Por dirección» usa 0,4 mrad, o un paso más fino si el ángulo de convergencia es pequeño.
+Sin «Auto», «Matriz común» calcula todas las direcciones con este paso, sin interpolar. Úselo para comprobar el resultado de «Auto».</value>
   </data>
   <data name="numericBoxSTEM_AngleResolution.ToolTip1" xml:space="preserve">
     <value>Resolución de muestreo angular de las direcciones de la sonda
@@ -534,7 +534,7 @@ excitan muchos haces difractados intensos.
     <value>Número de ondas de Bloch solicitado para el método de Bethe.
 Valores mayores ralentizan el cálculo y suelen mejorar la precisión; los valores individuales pueden subir o bajar según el número.
 El valor predeterminado es para una vista rápida. Como orientación para imágenes HAADF (200 kV, convergencia de 25 mrad, 80–200 mrad, eje de zona), el error de la media de la imagen es del 4 % para Si [001] y del 22 % para SrTiO₃ [001] con 80 haces, del 2 % y el 4 % con 300, y del 1 % con 600. Los cristales con celdas unidad grandes pueden necesitar 1000 o más.
-En las imágenes STEM, solo «Por dirección» usa este número. En «Matriz común», la selección de los haces depende del límite de dispersión elástica y del número de capas HOLZ.</value>
+En las imágenes STEM, solo «Por dirección» usa este número.</value>
   </data>
   <data name="numericBoxNumOfBlochWave.ToolTip1" xml:space="preserve">
     <value>Número de ondas de Bloch solicitado para el método de Bethe.
@@ -985,24 +985,6 @@ a lo largo del eje horizontal de la cuadrícula de imágenes en serie.</value>
   <data name="labelStemMethod.Text" xml:space="preserve">
     <value>Método</value>
   </data>
-  <data name="labelStemHolzLayers.Text" xml:space="preserve">
-    <value>Capas HOLZ</value>
-  </data>
-  <data name="comboBoxStemHolzLayers.Items" xml:space="preserve">
-    <value>Auto</value>
-  </data>
-  <data name="labelStemHolzLayers.ToolTip" xml:space="preserve">
-    <value>Zonas de Laue de orden superior (HOLZ) incluidas a cada lado de la zona de orden cero. Solo para «Matriz común».
-«Auto» estima la intensidad de dispersión y la atenuación térmica de cada zona e incluye todas hasta la última que pueda influir en la imagen. Elige 0 si ninguna es relevante o si el cálculo resulta demasiado grande.
-Con 0 se usa el potencial proyectado, la opción más rápida. Para B = 0,5 Å², la diferencia respecto a 1 fue de aproximadamente un 1 % o menos en campo claro y a bajo ángulo. A 80–250 mrad (solo TDS en estas pruebas), las intensidades fueron entre un 0 y un 5 % mayores.
-Con 1 se incluye hasta la zona de Laue de primer orden y el cálculo tarda varias veces más. Los valores de 2 o más sirven sobre todo para comprobar los resultados.</value>
-  </data>
-  <data name="comboBoxStemHolzLayers.ToolTip" xml:space="preserve">
-    <value>Zonas de Laue de orden superior (HOLZ) incluidas a cada lado de la zona de orden cero. Solo para «Matriz común».
-«Auto» estima la intensidad de dispersión y la atenuación térmica de cada zona e incluye todas hasta la última que pueda influir en la imagen. Elige 0 si ninguna es relevante o si el cálculo resulta demasiado grande.
-Con 0 se usa el potencial proyectado, la opción más rápida. Para B = 0,5 Å², la diferencia respecto a 1 fue de aproximadamente un 1 % o menos en campo claro y a bajo ángulo. A 80–250 mrad (solo TDS en estas pruebas), las intensidades fueron entre un 0 y un 5 % mayores.
-Con 1 se incluye hasta la zona de Laue de primer orden y el cálculo tarda varias veces más. Los valores de 2 o más sirven sobre todo para comprobar los resultados.</value>
-  </data>
   <data name="comboBoxStemMethod.Items" xml:space="preserve">
     <value>Auto</value>
   </data>
@@ -1014,15 +996,15 @@ Con 1 se incluye hasta la zona de Laue de primer orden y el cálculo tarda varia
   </data>
   <data name="labelStemMethod.ToolTip" xml:space="preserve">
     <value>Método de cálculo de la imagen STEM y los mapas EDX.
-«Auto» elige «Matriz común» si es posible (haz paralelo a un eje de zona de índices bajos y memoria suficiente). En caso contrario, elige «Por dirección». La línea inferior indica qué método se usará.
-«Matriz común» resuelve con una sola matriz las ondas incidentes cuyos vectores de onda transversales difieren en un vector de la red recíproca. No interpola entre direcciones de incidencia. «Capas HOLZ» y «Límite de dispersión elástica» determinan qué ondas difractadas se incluyen.
-«Por dirección» calcula la difracción dinámica en cada dirección de incidencia con el número de ondas difractadas indicado arriba. Solo interpola las amplitudes entre direcciones cuando la cuadrícula de direcciones de incidencia no puede alinearse con la red recíproca, por ejemplo con incidencia oblicua. Úselo con incidencia oblicua o para comparar con versiones anteriores.</value>
+«Auto» elige «Matriz común», salvo que una macro haya fijado un ajuste propio de «Por dirección». La línea inferior indica qué método se usará.
+«Matriz común» trata el cristal como una pila de capas de átomos. Las ondas incidentes cuyos vectores de onda transversales difieren en un vector de la red recíproca atraviesan juntas las capas. Los electrones dispersados por la vibración térmica se siguen hasta la superficie de salida, incluida su dispersión posterior. El haz puede tener cualquier dirección.
+«Por dirección» calcula la difracción dinámica en cada dirección de incidencia con el número de ondas difractadas indicado arriba. No calcula la dispersión posterior de los electrones dispersados por la vibración térmica. Úselo para comparar con versiones anteriores.</value>
   </data>
   <data name="comboBoxStemMethod.ToolTip" xml:space="preserve">
     <value>Método de cálculo de la imagen STEM y los mapas EDX.
-«Auto» elige «Matriz común» si es posible (haz paralelo a un eje de zona de índices bajos y memoria suficiente). En caso contrario, elige «Por dirección». La línea inferior indica qué método se usará.
-«Matriz común» resuelve con una sola matriz las ondas incidentes cuyos vectores de onda transversales difieren en un vector de la red recíproca. No interpola entre direcciones de incidencia. «Capas HOLZ» y «Límite de dispersión elástica» determinan qué ondas difractadas se incluyen.
-«Por dirección» calcula la difracción dinámica en cada dirección de incidencia con el número de ondas difractadas indicado arriba. Solo interpola las amplitudes entre direcciones cuando la cuadrícula de direcciones de incidencia no puede alinearse con la red recíproca, por ejemplo con incidencia oblicua. Úselo con incidencia oblicua o para comparar con versiones anteriores.</value>
+«Auto» elige «Matriz común», salvo que una macro haya fijado un ajuste propio de «Por dirección». La línea inferior indica qué método se usará.
+«Matriz común» trata el cristal como una pila de capas de átomos. Las ondas incidentes cuyos vectores de onda transversales difieren en un vector de la red recíproca atraviesan juntas las capas. Los electrones dispersados por la vibración térmica se siguen hasta la superficie de salida, incluida su dispersión posterior. El haz puede tener cualquier dirección.
+«Por dirección» calcula la difracción dinámica en cada dirección de incidencia con el número de ondas difractadas indicado arriba. No calcula la dispersión posterior de los electrones dispersados por la vibración térmica. Úselo para comparar con versiones anteriores.</value>
   </data>
   <data name="labelStemStaticLattice.Text" xml:space="preserve">
     <value>Sin parámetros de desplazamiento atómico efectivos: cálculo sin vibración térmica (TDS = 0). Las imágenes de campo oscuro pueden ser mucho más débiles que en un experimento.</value>
@@ -1034,32 +1016,16 @@ Para incluirla, abra la pestaña «Info. átomos» de la ventana principal e int
   </data>
   <data name="labelStemForecast.ToolTip" xml:space="preserve">
     <value>Método de cálculo de la imagen STEM y los mapas EDX.
-«Auto» elige «Matriz común» si es posible (haz paralelo a un eje de zona de índices bajos y memoria suficiente). En caso contrario, elige «Por dirección». La línea inferior indica qué método se usará.
-«Matriz común» resuelve con una sola matriz las ondas incidentes cuyos vectores de onda transversales difieren en un vector de la red recíproca. No interpola entre direcciones de incidencia. «Capas HOLZ» y «Límite de dispersión elástica» determinan qué ondas difractadas se incluyen.
-«Por dirección» calcula la difracción dinámica en cada dirección de incidencia con el número de ondas difractadas indicado arriba. Solo interpola las amplitudes entre direcciones cuando la cuadrícula de direcciones de incidencia no puede alinearse con la red recíproca, por ejemplo con incidencia oblicua. Úselo con incidencia oblicua o para comparar con versiones anteriores.</value>
+«Auto» elige «Matriz común», salvo que una macro haya fijado un ajuste propio de «Por dirección». La línea inferior indica qué método se usará.
+«Matriz común» trata el cristal como una pila de capas de átomos. Las ondas incidentes cuyos vectores de onda transversales difieren en un vector de la red recíproca atraviesan juntas las capas. Los electrones dispersados por la vibración térmica se siguen hasta la superficie de salida, incluida su dispersión posterior. El haz puede tener cualquier dirección.
+«Por dirección» calcula la difracción dinámica en cada dirección de incidencia con el número de ondas difractadas indicado arriba. No calcula la dispersión posterior de los electrones dispersados por la vibración térmica. Úselo para comparar con versiones anteriores.</value>
   </data>
-  <data name="numericBoxStemElasticLimit.HeaderText" xml:space="preserve">
-    <value>Límite de dispersión elástica</value>
-  </data>
-  <data name="checkBoxStemElasticLimitAuto.Text" xml:space="preserve">
+  <data name="checkBoxStemAngleAuto.Text" xml:space="preserve">
     <value>Auto</value>
   </data>
-  <data name="numericBoxStemElasticLimit.ToolTip" xml:space="preserve">
-    <value>Ángulo máximo de dispersión elástica incluido en el cálculo. Solo para «Matriz común». Es independiente del ángulo exterior del detector.
-Un límite mayor incluye más ondas difractadas y exige más tiempo y memoria. Este límite cumple la misma función que el número de ondas difractadas en «Por dirección».
-Con «Auto», a 200 kV y con una sonda de 25 mrad, el límite suele ser de unos 75 mrad. Con EDX sube a unos 100–150 mrad. Cuanto menores son los valores de B, mayor es el límite. También influyen los anillos HOLZ y la memoria disponible.
-La imagen excluye la dispersión elástica por encima de este ángulo. La dispersión térmica difusa se calcula en todo el detector.</value>
-  </data>
-  <data name="checkBoxStemElasticLimitAuto.ToolTip" xml:space="preserve">
-    <value>Ángulo máximo de dispersión elástica incluido en el cálculo. Solo para «Matriz común». Es independiente del ángulo exterior del detector.
-Un límite mayor incluye más ondas difractadas y exige más tiempo y memoria. Este límite cumple la misma función que el número de ondas difractadas en «Por dirección».
-Con «Auto», a 200 kV y con una sonda de 25 mrad, el límite suele ser de unos 75 mrad. Con EDX sube a unos 100–150 mrad. Cuanto menores son los valores de B, mayor es el límite. También influyen los anillos HOLZ y la memoria disponible.
-La imagen excluye la dispersión elástica por encima de este ángulo. La dispersión térmica difusa se calcula en todo el detector.</value>
-  </data>
-  <data name="numericBoxStemElasticLimit.ToolTip1" xml:space="preserve">
-    <value>Ángulo máximo de dispersión elástica incluido en el cálculo. Solo para «Matriz común». Es independiente del ángulo exterior del detector.
-Un límite mayor incluye más ondas difractadas y exige más tiempo y memoria. Este límite cumple la misma función que el número de ondas difractadas en «Por dirección».
-Con «Auto», a 200 kV y con una sonda de 25 mrad, el límite suele ser de unos 75 mrad. Con EDX sube a unos 100–150 mrad. Cuanto menores son los valores de B, mayor es el límite. También influyen los anillos HOLZ y la memoria disponible.
-La imagen excluye la dispersión elástica por encima de este ángulo. La dispersión térmica difusa se calcula en todo el detector.</value>
+  <data name="checkBoxStemAngleAuto.ToolTip" xml:space="preserve">
+    <value>Paso angular entre las direcciones de incidencia de la sonda convergente (mrad). Valores menores muestrean la sonda STEM con más detalle pero ralentizan el cálculo.
+«Auto»: con «Matriz común», el paso se elige según las aberraciones de la lente, el espesor de la muestra y el cristal. Si ahorra tiempo, solo se calculan direcciones más espaciadas y se interpola entre ellas. «Por dirección» usa 0,4 mrad, o un paso más fino si el ángulo de convergencia es pequeño.
+Sin «Auto», «Matriz común» calcula todas las direcciones con este paso, sin interpolar. Úselo para comprobar el resultado de «Auto».</value>
   </data>
 </root>

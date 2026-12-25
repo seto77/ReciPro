@@ -154,22 +154,21 @@ internal static class ShowResult
                 sb.Append($"_set(s, 'AccVol', {f((double)eff["voltage_kv"])})\n");
                 sb.Append($"_set(s, 'ConvergenceAngle', {f((double)eff["convergence_mrad"])})\n_set(s, 'DetectorInnerAngle', {f(det[0])})\n_set(s, 'DetectorOuterAngle', {f(det[1])})\n");
                 // sb.Append($"_set(s, 'AngularResolution', {f((double)eff["angular_step_mrad"])})\n_set(s, 'Defocus', {f((double)eff["defocus_nm"])})\n_set(s, 'Cs', {f((double)eff["cs_mm"])})\n_set(s, 'DeltaV', 0)\n"); // 261218Cl 変更前
-                sb.Append($"_set(s, 'AngularResolution', {f((double)eff["angular_step_mrad"])})\n_set(s, 'Cs', {f((double)eff["cs_mm"])})\n");
+                sb.Append($"_set(s, 'AngularResolution', {f(eff["angular_step_mrad"] is JsonValue av && av.TryGetValue<double>(out var given) ? given : 0)})\n_set(s, 'Cs', {f((double)eff["cs_mm"])})\n"); // 261225Cl 変更: "automatic" は 0
                 if (eff["cc_mm"] is JsonValue ccv && ccv.TryGetValue<double>(out var cc)) // 261218Cl 追加: 色収差 (Cc と幅で画面の焦点ぶれ Δ が同じになる)
                     sb.Append($"_set(s, 'Cc', {f(cc)})\n_set(s, 'DeltaV', {f((double)eff["energy_spread_ev_fwhm"])})\n");
                 else sb.Append("_set(s, 'DeltaV', 0)\n");
                 sb.Append($"_set(s, 'EffectiveSourceSize', {f((double)eff["source_fwhm_nm"] * 1000)})\n");
                 sb.Append("s.EdxEnabled = False\ns.DisplayBoth()\n"); // 261218Cl 追加 (codex2 a3 §D-5): 仕事は EDX を計算しない (前回の窓の EDX の設定を引き継がない)。表示は全体
                 // 261219Cl 追加: 計算の方法。無い仕事 (261219 より前) は入射方向別の方法。先に auto・自動に戻す (前の窓で使った方法の設定を引き継がない。codex2 a18 §C-1) ので、既定と違う値だけを書けばよい
-                sb.Append("s.Method = 'auto'\ns.HolzLayers = -1\ns.ElasticLimit = 0\ns.TdsKernel = 'default'\n");
+                sb.Append("s.Method = 'auto'\ns.TdsKernel = 'default'\n");
                 var isCoset = (string)(eff["method"] ?? eff["stem_method"]) == "shared_matrix"; // 261219Cl 変更: 鍵の名前 (stem_method は 261219 の途中までの仕事)
                 // if (isCoset) sb.Append($"s.Method = 'shared_matrix'\n_set(s, 'HolzLayers', {(int)eff["holz_layers"]})\n_set(s, 'ElasticLimit', {f((double)eff["elastic_limit_mrad"])})\n"); // 261220Cl 変更前
-                // 261220Cl 変更 (codex2 a34 A-3): 画面で選べる層の数は 3 まで。自動は、くり返しの長い単位胞でそれより多く入れることがあるので、そのときは自動のままにして知らせる (同じ条件なら同じ数が選ばれる)
-                if (isCoset) sb.Append("s.Method = 'shared_matrix'\n").Append((int)eff["holz_layers"] is var layers && layers <= StemCalculationOptions.MaxHolzLayers ? $"_set(s, 'HolzLayers', {layers})\n" : $"_bad.append('HolzLayers: {layers} -> automatic')\n")
-                    .Append($"_set(s, 'ElasticLimit', {f((double)eff["elastic_limit_mrad"])})\n");
+                // 261225Cl 変更: 行列共有の設定は方法だけ (HOLZ の層と弾性散乱角の上限は無くなった。前の版の仕事も、新しい計算で開く)
+                if (isCoset) sb.Append("s.Method = 'shared_matrix'\n");
                 else sb.Append($"s.Method = 'per_direction'\n_set(s, 'NumberOfDiffractedWaves', {(int)eff["beams_requested"]})\n_set(s, 'SliceThickness', {f((double)eff["tds_slice_nm"])})\n");
                 if (!isCoset && eff["calculation"]?["holz_both_sides"] is JsonValue hv && hv.TryGetValue<bool>(out var holz)) sb.Append($"s.HolzBothSides = {(holz ? "True" : "False")}\n");
-                if (eff["calculation"]?["tds_kernel"] is JsonValue kv && kv.TryGetValue<string>(out var kernel) && kernel != (isCoset ? "momentum" : "local") && kernel is "local" or "midpoint") sb.Append($"s.TdsKernel = '{kernel}'\n");
+                if (eff["calculation"]?["tds_kernel"] is JsonValue kv && kv.TryGetValue<string>(out var kernel) && !isCoset && kernel == "midpoint") sb.Append($"s.TdsKernel = '{kernel}'\n");
                 size("s");
                 // sb.Append(ts.Length == 1 ? "s.SingleImageMode()\n" : "s.SerialImageMode(True, False)\n"); // 261218Cl 変更前
                 sb.Append(ts.Length == 1 && ds.Length == 1 ? "s.SingleImageMode()\n" : $"s.SerialImageMode({(ts.Length > 1 ? "True" : "False")}, {(ds.Length > 1 ? "True" : "False")})\n");
