@@ -266,6 +266,10 @@ public class McpServerTests
         Assert.Equal("succeeded", (string)s.Wait(jobId)["state"]);
         var sc = s.CallOk("job_result", new JsonObject { ["job_id"] = jobId });
         Assert.Contains(sc["notes"]!.AsArray(), n => (string)n!["code"] == "ADP_MISSING");
+
+        // 261225Cl 追加: Y と V が同じ位置に占有率 1 で重なるレコード (原本の誤り) → 解決の注記に席と占有率
+        r = s.CallOk("resolve_crystal", new JsonObject { ["query"] = "amcsd:0018037" });
+        Assert.Contains("(V 1)", (string)Assert.Single(r["notes"]!.AsArray(), n => (string)n!["code"] == "SITES_OVERLAP")!["message"]);
     }
 
     /// <summary>261211Cl 追加: crystal_structure と運動学の SAED (Si [110]: 禁制の 002 は無く、最強は {111} の 4 本で同じ強度)</summary>

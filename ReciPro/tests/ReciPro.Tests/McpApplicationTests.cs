@@ -44,5 +44,10 @@ public sealed class McpApplicationTests
         Assert.Equal("NOTES_WITHHELD", shown.Code); Assert.DoesNotContain("O1", shown.Message + shown.MessageJa);
         Assert.Same(note, Assert.Single(Disclosure.PrivateNotes([note], "public", "strict")));
         Assert.Same(note, Assert.Single(Disclosure.PrivateNotes([note], origin, "all")));
+        // 261225Cl 追加: 席の名前と占有率を書く SITES_OVERLAP も、by_origin では定型の文、strict では符号も返さない
+        note = new McpNote("SITES_OVERLAP", "Zr1 (Zr 1) + Si1 (Si 1)", "Zr1 (Zr 1) + Si1 (Si 1)");
+        shown = Assert.Single(Disclosure.PrivateNotes([note], origin, "by_origin"));
+        Assert.Equal("SITES_OVERLAP", shown.Code); Assert.DoesNotContain("Zr1", shown.Message + shown.MessageJa);
+        Assert.Equal("NOTES_WITHHELD", Assert.Single(Disclosure.PrivateNotes([note], origin, "strict")).Code);
     }
 }

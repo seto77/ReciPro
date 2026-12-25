@@ -1267,7 +1267,7 @@ public partial class FormDiffractionSimulator : FormBase
                     if (ReferenceEquals(crystal, formMain.Crystal)) mainCrystalBeams = gPED; // 261118Cl 追加 (codex2 第 11 回)
 
                     if (eigenValues == null || eigenValues[0] != crystal.Bethe.EigenValuesPED[0])
-                        toolStripStatusLabelTimeForBethe.Text = $"Time for solving dynamic effects (PED): {StatusBarHelper.FormatElapsed(sw.Elapsed)}.  ";// 260520Cl 時間表記を統一
+                        toolStripStatusLabelTimeForBethe.Text = $"Time for solving dynamic effects (PED): {StatusBarHelper.FormatElapsed(sw.Elapsed)}.  {OverfilledSites.StatusText(crystal)}";// 260520Cl 時間表記を統一
                 }
                 else//パラレルかCBEDの場合
                 {
@@ -1278,7 +1278,7 @@ public partial class FormDiffractionSimulator : FormBase
                     if (ReferenceEquals(crystal, formMain.Crystal)) mainCrystalBeams = gBethe; // 261118Cl 追加 (codex2 第 11 回)
 
                     if (eigenValues != crystal.Bethe.EigenValues)
-                        toolStripStatusLabelTimeForBethe.Text = $"Time for solving dynamic effects: {StatusBarHelper.FormatElapsed(sw.Elapsed)}.  ";// 260520Cl 時間表記を統一
+                        toolStripStatusLabelTimeForBethe.Text = $"Time for solving dynamic effects: {StatusBarHelper.FormatElapsed(sw.Elapsed)}.  {OverfilledSites.StatusText(crystal)}";// 260520Cl 時間表記を統一
                 }
                 }
                 catch (NumericFailureException ex) // 261118Cl 追加

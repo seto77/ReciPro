@@ -3708,6 +3708,8 @@ public partial class FormEBSD : FormBase
         //    return;
         //}
         #endregion
+        // 261225Cl 追加: 原子が重なって占有率の和が 1 を超える結晶は、続けるかを尋ねる (自動実行では出さない)
+        if (!skipDisplacementParameterPrompt && !OverfilledSites.Confirm(Crystal, (text, caption) => MessageBox.Show(this, text, caption, MessageBoxButtons.OKCancel, MessageBoxIcon.Warning) == DialogResult.OK)) return;
         // if (masterPatternEbsd.IsBuilding) // 261105Cl 変更前
         if (masterPatternEbsd.IsBuilding || monteCarloCts != null) // 261105Cl 変更 (監査 F6): MC (Calc BSE・読み込み後の MC) の最中も始めない (ボタンは無効だが PrepareCaptureForGuiAudit はコードから呼ぶ)
             return;

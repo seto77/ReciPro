@@ -263,6 +263,8 @@ public partial class FormDiffractionSimulatorCBED : FormBase
 
     private void buttonSimulate_Click(object sender, EventArgs e)
     {
+        // 261225Cl 追加: 原子が重なって占有率の和が 1 を超える結晶は、続けるかを尋ねる (マクロでは出さない)
+        if (!macroRunning && runningBethe == null && !OverfilledSites.Confirm(Crystal, (text, caption) => MessageBox.Show(this, text, caption, MessageBoxButtons.OKCancel, MessageBoxIcon.Warning) == DialogResult.OK)) return;
         //if (Crystal.Bethe.IsCBED_Busy) return; // 261105Cl 変更前
         //if (runningBethe != null || Crystal.Bethe.IsCBED_Busy) return; // 261105Cl 変更: 別の結晶の Bethe で計算中のときも二重に始めない // 261118Cl 変更前
         // 261118Cl 変更 (単位 5): 計算中・止めている途中は、黙って捨てずに理由を出す

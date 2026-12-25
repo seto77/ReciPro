@@ -522,6 +522,8 @@ public partial class FormALCHEMI : FormBase
         //var request = BuildRequest(out var row, out var thetaB); // 261105Cl 変更前
         var request = BuildRequest(out var row, out var thetaB, out var header); // 261105Cl 変更 (監査 D10)
         if (request == null) return;
+        // 261225Cl 追加: 原子が重なって占有率の和が 1 を超える結晶は、続けるかを尋ねる
+        if (!OverfilledSites.Confirm(Crystal, (text, caption) => MessageBox.Show(this, text, caption, MessageBoxButtons.OKCancel, MessageBoxIcon.Warning) == DialogResult.OK) || cts != null) return;
 
         cts = new CancellationTokenSource();
         buttonStop.Visible = true;

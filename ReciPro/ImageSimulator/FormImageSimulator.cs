@@ -1413,6 +1413,8 @@ public partial class FormImageSimulator : FormBase
 
     public void Simulate(bool sync = false)
     {
+        // 261225Cl 追加: 原子が重なって占有率の和が 1 を超える結晶は、続けるかを尋ねる (マクロでは出さない)。この間に別の要求が入りうるので、下の計算中の判定より前に置く
+        if (!sync && !StemRunning && !OverfilledSites.Confirm(FormMain.Crystal, (text, caption) => notifyRun(text, caption, ask: true))) return;
         // 261126Cl 追加 (作者の決定 11-26: 画像窓ごとに 1 本): STEM の計算中は、どのモードの要求も断る。以前は進捗を 0 に戻してから
         //  今の結晶の Bethe だけを見ていたので、別の結晶を選んでから呼ぶと 2 本目が始まり、stemBethe が上書きされて 1 本目の完了の処理が
         //  2 本目の購読を外し・2 本目の結果を表示に使っていた。1 本目の進捗・失敗の文 (LastSimulationFailure) には触らない
