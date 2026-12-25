@@ -14,12 +14,14 @@ public class SearchCrystalsTests
     // 261220Ch: 12/17 の groups・linkage で再集計。基の全一致記録と連結分類は不変 (9 行で等価 O の個数だけ増加)。
     // const string SurveyedDatabaseSha256 = "CD4D07CD1559806F22299FC8673296D65D3E83FD121AB8AF6774C1312907BD01";
     // const string SurveyedDatabaseSha256 = "90D8833BAD7E81BFAD995630EFC9A1BAD60AB8ABD594A7FABB8F754D24B71976"; // 261220Ch: 六方軸の座標復元後に構造基・連結を独立に再集計。
-    const string SurveyedDatabaseSha256 = "45AD2E3D4B237BE4B53BFD6188C5F309ADD8AC1BE1174B3218DE5E5D0ECDB295"; // 261224Cl: 変位パラメータの U/B の取り違えを直して作り直した DB。座標・元素は同じで、下の件数は変わらない。
+    // const string SurveyedDatabaseSha256 = "45AD2E3D4B237BE4B53BFD6188C5F309ADD8AC1BE1174B3218DE5E5D0ECDB295"; // 261224Cl: 変位パラメータの U/B の取り違えを直して作り直した DB。座標・元素は同じで、下の件数は変わらない。
+    const string SurveyedDatabaseSha256 = "6A42FFC90B2429E694F78DE449EB96C349493D3AC22A56655C632291CEABDAF3"; // 261225Cl: 原本の行を数値の途中で切っていた 24 記録 (座標・占有率も含む)、Uiso の見出しの B (1 記録)、B(1,1) の見出しの B_ij (67 記録) を直して作り直した DB。12/17 の linkage の集計を前と新しい DB の両方で流し、前は下の旧い値を再現、変わったのは 3 記録 (0007365・0007366 Cordierite がイノ → テクト、0014932 Potassic-arfvedsonite の SiO4 が見つかる)
 
     /// <summary>名前つきの基ごとの一致レコード数と登録名の異なり数 (a2.md §1)</summary>
     static readonly (string Group, int Records, int Names)[] Counts =
     [
-        ("CO3", 823, 303), ("NO3", 55, 36), ("BO3", 484, 203), ("BO4", 336, 193), ("SiO4", 6111, 1602), ("GeO4", 160, 103), ("PO4", 1555, 1107),
+        // 261225Cl 変更前: SiO4 は 6111, 1602
+        ("CO3", 823, 303), ("NO3", 55, 36), ("BO3", 484, 203), ("BO4", 336, 193), ("SiO4", 6112, 1603), ("GeO4", 160, 103), ("PO4", 1555, 1107),
         ("AsO4", 546, 422), ("VO4", 206, 148), ("SO4", 844, 500), ("SeO4", 18, 18), ("CrO4", 86, 74), ("MoO4", 62, 49), ("WO4", 21, 10),
     ];
 
@@ -205,14 +207,17 @@ public class SearchCrystalsTests
     /// <summary>261217Cl 追加: ケイ酸塩の主分類ごとのレコード数 / 登録名数 (a4 §2、tables.md)</summary>
     static readonly (string Network, string Class, int Records, int Names)[] ClassCounts =
     [
-        ("Si+Al", "neso", 1457, 325), ("Si+Al", "soro", 739, 282), ("Si+Al", "cyclo", 519, 206), ("Si+Al", "ino", 1473, 359), ("Si+Al", "phyllo", 766, 240), ("Si+Al", "tecto", 1157, 240),
-        ("Si", "neso", 1679, 391), ("Si", "soro", 834, 305), ("Si", "cyclo", 601, 222), ("Si", "ino", 1464, 358), ("Si", "phyllo", 751, 230), ("Si", "tecto", 782, 174),
+        // 261225Cl 変更前: Si+Al の ino 1473, 359・tecto 1157, 240
+        ("Si+Al", "neso", 1457, 325), ("Si+Al", "soro", 739, 282), ("Si+Al", "cyclo", 519, 206), ("Si+Al", "ino", 1472, 359), ("Si+Al", "phyllo", 766, 240), ("Si+Al", "tecto", 1159, 240),
+        // 261225Cl 変更前: Si の neso 1679, 391・soro 834, 305・ino 1464, 358
+        ("Si", "neso", 1677, 390), ("Si", "soro", 836, 305), ("Si", "cyclo", 601, 222), ("Si", "ino", 1465, 359), ("Si", "phyllo", 751, 230), ("Si", "tecto", 782, 174),
     ];
 
     /// <summary>261217Cl 追加: linkage の isolated / linked のレコード数と登録名数 (a4 §5、tables.md。両方に一致する記録がある)</summary>
     static readonly (string Group, string Network, int IsolatedRecords, int IsolatedNames, int LinkedRecords, int LinkedNames)[] LinkageCounts =
     [
-        ("SiO4", "Si+Al", 1705, 409, 4654, 1297), ("SiO4", "Si", 1977, 483, 4432, 1249), ("SO4", null, 835, 493, 11, 10), ("PO4", null, 1289, 858, 299, 274),
+        // 261225Cl 変更前: SiO4 の linked は Si+Al 4654, 1297、Si 4432, 1249
+        ("SiO4", "Si+Al", 1705, 409, 4655, 1298), ("SiO4", "Si", 1977, 483, 4435, 1250), ("SO4", null, 835, 493, 11, 10), ("PO4", null, 1289, 858, 299, 274),
         ("CO3", null, 819, 300, 7, 7), ("BO3", null, 371, 116, 122, 90), ("AsO4", null, 533, 413, 14, 11), ("BO4", null, 107, 57, 230, 140),
         ("GeO4", null, 70, 54, 94, 55), ("CrO4", null, 68, 58, 19, 17), ("VO4", null, 168, 123, 39, 27), ("NO3", null, 55, 36, 0, 0),
         ("MoO4", null, 60, 47, 2, 2), ("WO4", null, 21, 10, 0, 0), ("SeO4", null, 18, 18, 0, 0),
@@ -325,7 +330,7 @@ public class SearchCrystalsTests
 
         // silicate_class・network は SiO4 を含意するので、linkage と一緒に group を省いてよい (codex2 a5 §1)
         Assert.Equal(233, (int)s.CallOk("search_crystals", new JsonObject { ["silicate_class"] = "sorosilicate", ["linkage"] = "isolated", ["limit"] = 0 })["total_records"]!);
-        Assert.Equal(4432, (int)s.CallOk("search_crystals", new JsonObject { ["network"] = "Si", ["linkage"] = "linked", ["limit"] = 0 })["total_records"]!);
+        Assert.Equal(4435, (int)s.CallOk("search_crystals", new JsonObject { ["network"] = "Si", ["linkage"] = "linked", ["limit"] = 0 })["total_records"]!); // 261225Cl 変更前: 4432
 
         // 席の数と橋の数の集合 (Epidote 0000226: Si1 は孤立、Si2・Si3 は Si2O7)。bridge_counts は集合で、ラベルと並ばない
         var ep = s.CallOk("search_crystals", new JsonObject { ["group"] = "SiO4", ["name_contains"] = "epidote", ["limit"] = 500 })["items"]!.AsArray().First(i => (string)i!["record"] == "amcsd:0000226")!;
