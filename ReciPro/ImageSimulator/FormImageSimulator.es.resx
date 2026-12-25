@@ -491,9 +491,9 @@ el contraste de la imagen con la red cristalina.</value>
 Sin «Auto», «Matriz común» calcula todas las direcciones con este paso, sin interpolar. Úselo para comprobar el resultado de «Auto».</value>
   </data>
   <data name="numericBoxSTEM_AngleResolution.ToolTip1" xml:space="preserve">
-    <value>Resolución de muestreo angular de las direcciones de la sonda
-incidente (mrad). Valores menores muestrean la sonda
-STEM con más detalle pero ralentizan el cálculo.</value>
+    <value>Paso angular entre las direcciones de incidencia de la sonda convergente (mrad). Valores menores muestrean la sonda STEM con más detalle pero ralentizan el cálculo.
+«Auto»: con «Matriz común», el paso se elige según las aberraciones de la lente, el espesor de la muestra y el cristal. Si ahorra tiempo, solo se calculan direcciones más espaciadas y se interpola entre ellas. «Por dirección» usa 0,4 mrad, o un paso más fino si el ángulo de convergencia es pequeño.
+Sin «Auto», «Matriz común» calcula todas las direcciones con este paso, sin interpolar. Úselo para comprobar el resultado de «Auto».</value>
   </data>
   <data name="numericBoxSTEM_SliceThicknessForInelastic.ToolTip" xml:space="preserve">
     <value>Espesor de capa (nm) para calcular la intensidad de la
@@ -540,7 +540,7 @@ En las imágenes STEM, solo «Por dirección» usa este número.</value>
     <value>Número de ondas de Bloch solicitado para el método de Bethe.
 Valores mayores ralentizan el cálculo y suelen mejorar la precisión; los valores individuales pueden subir o bajar según el número.
 El valor predeterminado es para una vista rápida. Como orientación para imágenes HAADF (200 kV, convergencia de 25 mrad, 80–200 mrad, eje de zona), el error de la media de la imagen es del 4 % para Si [001] y del 22 % para SrTiO₃ [001] con 80 haces, del 2 % y el 4 % con 300, y del 1 % con 600. Los cristales con celdas unidad grandes pueden necesitar 1000 o más.
-En las imágenes STEM, solo «Por dirección» usa este número. En «Matriz común», la selección de los haces depende del límite de dispersión elástica y del número de capas HOLZ.</value>
+En las imágenes STEM, solo «Por dirección» usa este número.</value>
   </data>
   <data name="numericBoxSTEM_DetectorOuterAngle.ToolTip" xml:space="preserve">
     <value>Semiángulo exterior de captación del detector anular STEM (mrad).
@@ -935,7 +935,7 @@ a lo largo del eje horizontal de la cuadrícula de imágenes en serie.</value>
     <value>Calcular mapas EDX</value>
   </data>
   <data name="checkBoxCalculateEdx.ToolTip" xml:space="preserve">
-    <value>Calcula también los mapas STEM-EDX de todos los canales de rayos X característicos&#xD;&#xA;(elemento × capa) disponibles para este cristal a esta tensión de aceleración (véase la lista inferior).&#xD;&#xA;La imagen STEM (ADF / elástica / TDS) se calcula siempre en la misma ejecución.&#xD;&#xA;Cada canal aumenta el tiempo de cálculo.&#xD;&#xA;La intensidad EDX es sensible a las ondas dispersadas a ángulos grandes.&#xD;&#xA;Con «Matriz común» y «Límite de dispersión elástica» en «Auto», cuanto menor es el valor&#xD;&#xA;mínimo de B entre los sitios atómicos con ocupación distinta de cero, mayor suele ser el límite.&#xD;&#xA;Compruebe que no falten valores de B.&#xD;&#xA;Con B = 0, la convergencia es lenta. En una prueba con Au [001] (20 nm), la intensidad media&#xD;&#xA;de Au-L en Auto fue un 24,5 % mayor que al usar más capas HOLZ y un límite más alto.</value>
+    <value>Calcula también los mapas STEM-EDX de todos los canales de rayos X característicos&#xD;&#xA;(elemento × capa) disponibles para este cristal a esta tensión de aceleración (véase la lista inferior).&#xD;&#xA;La imagen STEM (ADF / elástica / TDS) se calcula siempre en la misma ejecución.&#xD;&#xA;Cada canal aumenta el tiempo de cálculo.&#xD;&#xA;Las intensidades EDX dependen de la vibración térmica de los átomos.&#xD;&#xA;Compruebe que no falten valores de B.</value>
   </data>
   <data name="checkBoxEdxCommonScale.Text" xml:space="preserve">
     <value>EDX común</value>

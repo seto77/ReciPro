@@ -498,9 +498,9 @@ Bildkontrast mit dem Kristallgitter in Beziehung zu setzen.</value>
 Ohne „Auto“ berechnet „Gemeinsame Matrix“ alle Richtungen mit diesem Schritt ohne Interpolation. Damit lässt sich das Ergebnis von „Auto“ prüfen.</value>
   </data>
   <data name="numericBoxSTEM_AngleResolution.ToolTip1" xml:space="preserve">
-    <value>Winkelauflösung der Abtastung der einfallenden Sonden-
-richtungen (mrad). Kleinere Werte tasten die
-STEM-Sonde feiner ab, verlangsamen aber die Berechnung.</value>
+    <value>Winkelschritt zwischen den Einfallsrichtungen der konvergenten Sonde (mrad). Kleinere Werte tasten die STEM-Sonde feiner ab, verlangsamen aber die Berechnung.
+„Auto“: Bei „Gemeinsame Matrix“ ergibt sich der Schritt aus den Linsenfehlern, der Probendicke und dem Kristall. Wenn es Zeit spart, wird nur ein grobes Raster von Richtungen berechnet und dazwischen interpoliert. „Je Richtung“ verwendet 0,4 mrad, bei kleinem Konvergenzwinkel einen feineren Schritt.
+Ohne „Auto“ berechnet „Gemeinsame Matrix“ alle Richtungen mit diesem Schritt ohne Interpolation. Damit lässt sich das Ergebnis von „Auto“ prüfen.</value>
   </data>
   <data name="numericBoxSTEM_SliceThicknessForInelastic.ToolTip" xml:space="preserve">
     <value>Schichtdicke (nm), die bei der Berechnung der
@@ -547,7 +547,7 @@ Bei STEM-Bildern verwendet nur „Je Richtung“ diese Anzahl.</value>
     <value>Für die Bethe-Methode angeforderte Anzahl der Bloch-Wellen.
 Größere Werte verlangsamen die Berechnung und erhöhen meist die Genauigkeit; einzelne Werte können mit der Anzahl steigen oder fallen.
 Der Standardwert dient einem schnellen Überblick. Richtwert für HAADF-Bilder (200 kV, 25 mrad Konvergenz, 80–200 mrad, Zonenachse): Der Fehler des Bildmittelwerts beträgt mit 80 Strahlen 4 % für Si [001] und 22 % für SrTiO₃ [001], mit 300 Strahlen 2 % und 4 %, mit 600 Strahlen 1 %. Kristalle mit großen Elementarzellen können 1000 oder mehr benötigen.
-Bei STEM-Bildern verwendet nur „Je Richtung“ diese Anzahl. Bei „Gemeinsame Matrix“ bestimmen die Grenze der elastischen Streuung und die Anzahl der HOLZ-Schichten die Strahlauswahl.</value>
+Bei STEM-Bildern verwendet nur „Je Richtung“ diese Anzahl.</value>
   </data>
   <data name="numericBoxSTEM_DetectorOuterAngle.ToolTip" xml:space="preserve">
     <value>Äußerer Erfassungshalbwinkel des STEM-Ringdetektors (mrad).
@@ -942,7 +942,7 @@ der horizontalen Achse des Bildserien-Gitters variiert.</value>
     <value>EDX-Karten berechnen</value>
   </data>
   <data name="checkBoxCalculateEdx.ToolTip" xml:space="preserve">
-    <value>Berechnet zusätzlich STEM-EDX-Karten für alle Kanäle der charakteristischen Röntgenstrahlung&#xD;&#xA;(Element × Schale), die für diesen Kristall bei dieser Beschleunigungsspannung verfügbar sind&#xD;&#xA;(siehe Liste unten). Das STEM-Bild (ADF / elastisch / TDS) wird immer im selben Durchlauf&#xD;&#xA;berechnet. Jeder weitere Kanal verlängert die Rechenzeit.&#xD;&#xA;Auch unter großen Winkeln gestreute Wellen beeinflussen die EDX-Intensitäten. Bei&#xD;&#xA;„Gemeinsame Matrix“ mit „Grenze elast. Streuung“ auf „Auto“ richtet sich die Grenze nach dem&#xD;&#xA;kleinsten B-Wert der besetzten Atomlagen. Je kleiner dieser Wert, desto höher ist die Grenze&#xD;&#xA;in der Regel. Prüfen Sie, ob B-Werte fehlen.&#xD;&#xA;Bei B = 0 ist die Konvergenz langsam. In einem Test mit Au [001] (20 nm) war die mittlere&#xD;&#xA;Au-L-Intensität bei Auto um 24,5 % höher als bei einer Berechnung mit mehr&#xD;&#xA;HOLZ-Schichten und höherer Grenze.</value>
+    <value>Berechnet zusätzlich STEM-EDX-Karten für alle Kanäle der charakteristischen Röntgenstrahlung&#xD;&#xA;(Element × Schale), die für diesen Kristall bei dieser Beschleunigungsspannung verfügbar sind&#xD;&#xA;(siehe Liste unten). Das STEM-Bild (ADF / elastisch / TDS) wird immer im selben Durchlauf&#xD;&#xA;berechnet. Jeder weitere Kanal verlängert die Rechenzeit.&#xD;&#xA;Die EDX-Intensitäten hängen von den thermischen Schwingungen der Atome ab.&#xD;&#xA;Prüfen Sie, ob B-Werte fehlen.</value>
   </data>
   <data name="checkBoxEdxCommonScale.Text" xml:space="preserve">
     <value>EDX gemeinsam</value>

@@ -500,9 +500,9 @@ Auto — em “Matriz comum”, o passo é escolhido a partir das aberrações d
 Sem Auto, “Matriz comum” calcula todas as direções com este passo, sem interpolação. Use para verificar o resultado de Auto.</value>
   </data>
   <data name="numericBoxSTEM_AngleResolution.ToolTip1" xml:space="preserve">
-    <value>Resolução de amostragem angular das direções da sonda
-incidente (mrad). Valores menores amostram a sonda
-STEM mais finamente, mas tornam o cálculo mais lento.</value>
+    <value>Passo angular entre as direções de incidência da sonda convergente (mrad). Valores menores amostram a sonda STEM mais finamente, mas tornam o cálculo mais lento.
+Auto — em “Matriz comum”, o passo é escolhido a partir das aberrações da lente, da espessura da amostra e do cristal. Quando isso economiza tempo, só direções mais espaçadas são calculadas, com interpolação entre elas. “Por direção” usa 0,4 mrad, ou um passo mais fino se o ângulo de convergência for pequeno.
+Sem Auto, “Matriz comum” calcula todas as direções com este passo, sem interpolação. Use para verificar o resultado de Auto.</value>
   </data>
   <data name="numericBoxSTEM_SliceThicknessForInelastic.ToolTip" xml:space="preserve">
     <value>Espessura da fatia (nm) usada no cálculo da intensidade
@@ -549,7 +549,7 @@ Nas imagens STEM, só “Por direção” usa este número.</value>
     <value>Número de ondas de Bloch solicitado para o método de Bethe.
 Valores maiores tornam o cálculo mais lento e em geral aumentam a precisão; valores individuais podem subir ou descer conforme o número.
 O valor padrão serve para uma visão rápida. Como referência para imagens HAADF (200 kV, convergência de 25 mrad, 80–200 mrad, eixo de zona), o erro da média da imagem é de 4 % para Si [001] e 22 % para SrTiO₃ [001] com 80 feixes, de 2 % e 4 % com 300, e de 1 % com 600. Cristais com célula unitária grande podem precisar de 1000 ou mais.
-Nas imagens STEM, só “Por direção” usa este número. Em “Matriz comum”, a seleção dos feixes depende do limite de espalhamento elástico e do número de camadas HOLZ.</value>
+Nas imagens STEM, só “Por direção” usa este número.</value>
   </data>
   <data name="numericBoxSTEM_DetectorOuterAngle.ToolTip" xml:space="preserve">
     <value>Semiângulo externo de coleta do detector anular STEM
@@ -948,7 +948,7 @@ ao longo do eixo horizontal da grade de imagens em série.</value>
     <value>Calcular mapas EDX</value>
   </data>
   <data name="checkBoxCalculateEdx.ToolTip" xml:space="preserve">
-    <value>Calcula também os mapas STEM-EDX de todos os canais de raios X característicos (elemento × camada)&#xD;&#xA;disponíveis para este cristal na tensão de aceleração escolhida. A lista aparece abaixo.&#xD;&#xA;A imagem STEM (ADF / elástica / TDS) é sempre calculada na mesma simulação.&#xD;&#xA;Cada canal aumenta o tempo de cálculo.&#xD;&#xA;As intensidades de EDX são sensíveis às ondas espalhadas a grandes ângulos.&#xD;&#xA;Em “Matriz comum”, com “Limite de espalhamento elástico” em “Auto”, quanto menor o valor&#xD;&#xA;mínimo de B entre os sítios atômicos ocupados, maior tende a ser o limite.&#xD;&#xA;Verifique se faltam valores de B.&#xD;&#xA;Com B = 0, a convergência é lenta. Em um teste com Au [001] (20 nm), a intensidade média&#xD;&#xA;de Au-L em Auto foi 24,5 % maior que a calculada com mais camadas HOLZ e um limite maior.</value>
+    <value>Calcula também os mapas STEM-EDX de todos os canais de raios X característicos (elemento × camada)&#xD;&#xA;disponíveis para este cristal na tensão de aceleração escolhida. A lista aparece abaixo.&#xD;&#xA;A imagem STEM (ADF / elástica / TDS) é sempre calculada na mesma simulação.&#xD;&#xA;Cada canal aumenta o tempo de cálculo.&#xD;&#xA;As intensidades de EDX dependem da vibração térmica dos átomos.&#xD;&#xA;Verifique se faltam valores de B.</value>
   </data>
   <data name="checkBoxEdxCommonScale.Text" xml:space="preserve">
     <value>EDX comum</value>

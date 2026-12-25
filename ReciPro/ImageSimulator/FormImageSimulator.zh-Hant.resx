@@ -490,9 +490,9 @@ TDS（thermal diffuse scattering,
 取消「自動」後，「共用矩陣」以此步長求解所有方向，不進行內插。可用來檢查「自動」的結果。</value>
   </data>
   <data name="numericBoxSTEM_AngleResolution.ToolTip1" xml:space="preserve">
-    <value>入射探束方向的角度取樣解析度 (mrad)。
-數值越小可越細緻地取樣 STEM 探束，
-但會使計算變慢。</value>
+    <value>會聚探束中各入射方向之間的角度步長 (mrad)。數值越小可越細緻地取樣 STEM 探束，但會使計算變慢。
+自動：「共用矩陣」依透鏡像差、試樣厚度和晶體決定步長。若能節省時間，則只求解間隔較大的方向，並在其間內插。「逐入射方向」使用 0.4 mrad，會聚角較小時使用更細的步長。
+取消「自動」後，「共用矩陣」以此步長求解所有方向，不進行內插。可用來檢查「自動」的結果。</value>
   </data>
   <data name="numericBoxSTEM_SliceThicknessForInelastic.ToolTip" xml:space="preserve">
     <value>計算熱漫散射（TDS，屬於非彈性散射）
@@ -539,7 +539,7 @@ TDS（thermal diffuse scattering,
     <value>Bethe 法所請求的布洛赫波數目。
 數值越大計算越慢，精度一般越高；個別數值可能隨數目增減而升降。
 預設值用於快速檢視。HAADF 像的參考（200 kV、會聚半角 25 mrad、80～200 mrad、晶帶軸）：像平均值的誤差在 80 個束時為 Si [001] 4 %、SrTiO₃ [001] 22 %，300 個束時為 2 % 與 4 %，600 個束時均為 1 %。晶胞較大的晶體可能需要 1000 個以上。
-計算 STEM 像時，只有「逐入射方向」使用此數目。「共用矩陣」依彈性散射角上限和 HOLZ 層數選取繞射束。</value>
+計算 STEM 像時，只有「逐入射方向」使用此數目。</value>
   </data>
   <data name="numericBoxSTEM_DetectorOuterAngle.ToolTip" xml:space="preserve">
     <value>環形 STEM 偵測器的外側收集半角 (mrad)。
@@ -931,7 +931,7 @@ sin(theta)/lambda (nm^-1) 表示；
     <value>計算 EDX 分布圖</value>
   </data>
   <data name="checkBoxCalculateEdx.ToolTip" xml:space="preserve">
-    <value>同時計算此晶體在目前加速電壓下所有可用的特徵 X 射線通道&#xD;&#xA;（元素 × 殼層）的 STEM-EDX 分布圖。通道清單顯示在下方。&#xD;&#xA;STEM 影像（ADF / 彈性 / TDS）一律同時計算。&#xD;&#xA;每增加一個通道，計算時間就會延長。&#xD;&#xA;EDX 強度對大角度散射波很敏感。使用「共用矩陣」且&#xD;&#xA;「彈性散射角上限」設為「自動」時，程式會依有原子佔據的位點中&#xD;&#xA;最小的 B 值調整上限。此值越小，上限通常越高。&#xD;&#xA;請檢查是否有原子未設定 B 值。&#xD;&#xA;B = 0 時收斂很慢。在一次 Au [001]（20 nm）測試中，自動設定下的 Au-L 平均強度&#xD;&#xA;比同時增加 HOLZ 層數並提高上限後算出的值高 24.5%。</value>
+    <value>同時計算此晶體在目前加速電壓下所有可用的特徵 X 射線通道&#xD;&#xA;（元素 × 殼層）的 STEM-EDX 分布圖。通道清單顯示在下方。&#xD;&#xA;STEM 影像（ADF / 彈性 / TDS）一律同時計算。&#xD;&#xA;每增加一個通道，計算時間就會延長。&#xD;&#xA;EDX 強度會隨原子的熱振動而改變。&#xD;&#xA;請檢查是否有原子未設定 B 值。</value>
   </data>
   <data name="checkBoxEdxCommonScale.Text" xml:space="preserve">
     <value>EDX 共用</value>

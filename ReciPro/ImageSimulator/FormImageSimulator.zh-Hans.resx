@@ -491,9 +491,9 @@
 取消“自动”后，“共享矩阵”以此步长求解所有方向，不进行插值。可用来检查“自动”的结果。</value>
   </data>
   <data name="numericBoxSTEM_AngleResolution.ToolTip1" xml:space="preserve">
-    <value>入射探针方向的角度采样分辨率（mrad）。
-数值越小，对 STEM 探针的采样越精细，
-但计算速度越慢。</value>
+    <value>会聚探针中各入射方向之间的角度步长（mrad）。数值越小，对 STEM 探针的采样越精细，但计算速度越慢。
+自动：“共享矩阵”根据透镜像差、样品厚度和晶体决定步长。若能节省时间，则只求解间隔较大的方向，并在其间插值。“逐入射方向”使用 0.4 mrad，会聚角较小时使用更细的步长。
+取消“自动”后，“共享矩阵”以此步长求解所有方向，不进行插值。可用来检查“自动”的结果。</value>
   </data>
   <data name="numericBoxSTEM_SliceThicknessForInelastic.ToolTip" xml:space="preserve">
     <value>计算 TDS（thermal diffuse scattering，
@@ -544,8 +544,7 @@
 以沿晶带轴入射的 HAADF 像为例（200 kV，会聚半角 25 mrad，探测角 80–200 mrad），
 取 80 束时，Si [001] 和 SrTiO₃ [001] 的图像平均强度误差分别为 4% 和 22%，
 取 300 束时分别为 2% 和 4%，取 600 束时均为 1%。大晶胞可能需要 1000 束或更多。
-计算 STEM 像时，只有“逐入射方向”使用此值。“共享矩阵”根据“弹性散射角上限”
-和“HOLZ 层数”选取衍射束。</value>
+计算 STEM 像时，只有“逐入射方向”使用此值。</value>
   </data>
   <data name="numericBoxSTEM_DetectorOuterAngle.ToolTip" xml:space="preserve">
     <value>环形 STEM 探测器的外侧收集半角（mrad）。
@@ -927,7 +926,7 @@ code（高速 C++/Eigen 原生代码）或 Managed code
     <value>计算 EDX 分布图</value>
   </data>
   <data name="checkBoxCalculateEdx.ToolTip" xml:space="preserve">
-    <value>同时计算当前晶体在此加速电压下所有可用的特征 X 射线通道&#xD;&#xA;（元素 × 壳层）的 STEM-EDX 分布图。各通道列在下方。&#xD;&#xA;程序始终在同一次计算中生成 STEM 像（ADF / 弹性 / TDS）。通道越多，计算时间越长。&#xD;&#xA;EDX 强度对高角散射波很敏感。使用“共享矩阵”且“弹性散射角上限”设为“自动”时，&#xD;&#xA;占有率非零的原子位点中，B 的最小值越小，上限通常越高。&#xD;&#xA;请检查是否漏填 B 值。&#xD;&#xA;B = 0 时收敛很慢。在一次 Au [001]（20 nm）测试中，自动设置下的 Au-L 平均强度&#xD;&#xA;比同时增加 HOLZ 层数并提高上限后算出的值高 24.5%。</value>
+    <value>同时计算当前晶体在此加速电压下所有可用的特征 X 射线通道&#xD;&#xA;（元素 × 壳层）的 STEM-EDX 分布图。各通道列在下方。&#xD;&#xA;程序始终在同一次计算中生成 STEM 像（ADF / 弹性 / TDS）。通道越多，计算时间越长。&#xD;&#xA;EDX 强度随原子的热振动而变化。&#xD;&#xA;请检查是否漏填 B 值。</value>
   </data>
   <data name="checkBoxEdxCommonScale.Text" xml:space="preserve">
     <value>EDX 共用</value>

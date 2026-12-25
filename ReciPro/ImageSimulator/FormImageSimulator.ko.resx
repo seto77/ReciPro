@@ -493,9 +493,9 @@ scattering, 열 확산 산란에 의한 비탄성)
 '자동'을 해제하면 '행렬 공유'는 이 간격의 모든 방향을 보간 없이 계산합니다. '자동'의 결과를 확인할 때 사용합니다.</value>
   </data>
   <data name="numericBoxSTEM_AngleResolution.ToolTip1" xml:space="preserve">
-    <value>입사 프로브 방향의 각도 샘플링 분해능(mrad)입니다.
-값이 작을수록 STEM 프로브를 더 세밀하게
-샘플링하지만 계산이 느려집니다.</value>
+    <value>수렴 프로브의 입사 방향 사이의 각도 간격(mrad)입니다. 값이 작을수록 STEM 프로브를 더 세밀하게 샘플링하지만 계산이 느려집니다.
+자동: '행렬 공유'에서는 렌즈 수차, 시료 두께, 결정에 맞추어 간격을 정합니다. 시간이 절약되면 간격이 넓은 방향만 계산하고 그 사이를 보간합니다. '입사 방향별'에서는 0.4 mrad를 쓰고, 수렴각이 작으면 더 촘촘한 간격을 씁니다.
+'자동'을 해제하면 '행렬 공유'는 이 간격의 모든 방향을 보간 없이 계산합니다. '자동'의 결과를 확인할 때 사용합니다.</value>
   </data>
   <data name="numericBoxSTEM_SliceThicknessForInelastic.ToolTip" xml:space="preserve">
     <value>TDS(thermal diffuse scattering, 열 확산 산란에 의한
@@ -542,7 +542,7 @@ STEM 상에서는 ‘입사 방향별’에서만 이 수를 사용합니다.</v
     <value>베테 방법에 요청하는 블로흐파의 개수입니다.
 값이 클수록 계산은 느려지고 대체로 정확도는 높아집니다. 개별 값은 개수에 따라 오르내릴 수 있습니다.
 기본값은 빠르게 살펴보기 위한 값입니다. HAADF 상의 기준(200 kV, 수렴 반각 25 mrad, 80–200 mrad, 정대축)에서 상 평균의 오차는 80개에서 Si [001] 4 %, SrTiO₃ [001] 22 %, 300개에서 2 %와 4 %, 600개에서 모두 1 %입니다. 단위 격자가 큰 결정에서는 1000개 이상이 필요할 수 있습니다.
-STEM 상에서는 ‘입사 방향별’에서만 이 수를 사용합니다. ‘행렬 공유’에서는 탄성 산란각 상한과 HOLZ 층 수에 따라 빔을 선택합니다.</value>
+STEM 상에서는 ‘입사 방향별’에서만 이 수를 사용합니다.</value>
   </data>
   <data name="numericBoxSTEM_DetectorOuterAngle.ToolTip" xml:space="preserve">
     <value>환형 STEM 검출기의 외측 수집 반각(mrad)입니다.
@@ -934,7 +934,7 @@ Step 및 Num과 조합하여 아래의
     <value>EDX 맵 계산</value>
   </data>
   <data name="checkBoxCalculateEdx.ToolTip" xml:space="preserve">
-    <value>현재 결정과 가속 전압에서 계산할 수 있는 모든 특성 X선 채널(원소 × 전자 껍질)의&#xD;&#xA;STEM-EDX 맵을 계산합니다. 채널 목록은 아래에 표시됩니다.&#xD;&#xA;STEM 영상(ADF / 탄성 / TDS)은 항상 함께 계산합니다. 채널이 많을수록 계산 시간이 길어집니다.&#xD;&#xA;EDX 강도는 고각으로 산란된 파에 민감합니다. '행렬 공유'에서 '탄성 산란각 상한'이&#xD;&#xA;'자동'이면 점유율이 0이 아닌 원자 자리의 B 최솟값이 작을수록 대체로 상한이 높아집니다.&#xD;&#xA;B 값을 빠뜨린 원자가 없는지 확인하세요.&#xD;&#xA;B = 0이면 수렴이 느립니다. Au [001] (20 nm) 시험에서 자동 설정으로 얻은 Au-L 평균 강도는&#xD;&#xA;HOLZ 층 수와 상한을 모두 높여 계산한 값보다 24.5 % 높았습니다.</value>
+    <value>현재 결정과 가속 전압에서 계산할 수 있는 모든 특성 X선 채널(원소 × 전자 껍질)의&#xD;&#xA;STEM-EDX 맵을 계산합니다. 채널 목록은 아래에 표시됩니다.&#xD;&#xA;STEM 영상(ADF / 탄성 / TDS)은 항상 함께 계산합니다. 채널이 많을수록 계산 시간이 길어집니다.&#xD;&#xA;EDX 강도는 원자의 열진동에 따라 달라집니다.&#xD;&#xA;B 값을 빠뜨린 원자가 없는지 확인하세요.</value>
   </data>
   <data name="checkBoxEdxCommonScale.Text" xml:space="preserve">
     <value>EDX 공통</value>

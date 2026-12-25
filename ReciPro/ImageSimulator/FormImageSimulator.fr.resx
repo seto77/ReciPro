@@ -496,9 +496,9 @@ le contraste de l'image au réseau cristallin.</value>
 Sans « Auto », « Matrice commune » calcule toutes les directions à ce pas, sans interpolation. Utilisez ce réglage pour vérifier le résultat de « Auto ».</value>
   </data>
   <data name="numericBoxSTEM_AngleResolution.ToolTip1" xml:space="preserve">
-    <value>Résolution d'échantillonnage angulaire des directions de la
-sonde incidente (mrad). Des valeurs plus petites échantillonnent la
-sonde STEM plus finement mais ralentissent le calcul.</value>
+    <value>Pas angulaire entre les directions incidentes de la sonde convergente (mrad). Des valeurs plus petites échantillonnent la sonde STEM plus finement mais ralentissent le calcul.
+« Auto » : avec « Matrice commune », le pas est choisi d’après les aberrations de la lentille, l’épaisseur de l’échantillon et le cristal. Si cela fait gagner du temps, seules des directions espacées sont calculées, avec interpolation entre elles. « Par direction » utilise 0,4 mrad, ou un pas plus fin si l’angle de convergence est petit.
+Sans « Auto », « Matrice commune » calcule toutes les directions à ce pas, sans interpolation. Utilisez ce réglage pour vérifier le résultat de « Auto ».</value>
   </data>
   <data name="numericBoxSTEM_SliceThicknessForInelastic.ToolTip" xml:space="preserve">
     <value>Épaisseur des tranches (nm) pour le calcul de l’intensité due
@@ -545,7 +545,7 @@ Pour les images STEM, seule la méthode « Par direction » utilise ce nombre.</
     <value>Nombre d'ondes de Bloch demandé pour la méthode de Bethe.
 Des valeurs plus grandes ralentissent le calcul et améliorent en général la précision ; une valeur donnée peut augmenter ou diminuer selon ce nombre.
 La valeur par défaut sert à un aperçu rapide. À titre indicatif pour les images HAADF (200 kV, convergence de 25 mrad, 80–200 mrad, axe de zone), l'erreur sur la moyenne de l'image est de 4 % pour Si [001] et de 22 % pour SrTiO₃ [001] avec 80 faisceaux, de 2 % et 4 % avec 300, et de 1 % avec 600. Les cristaux à grande maille peuvent en nécessiter 1000 ou plus.
-Pour les images STEM, seule la méthode « Par direction » utilise ce nombre. Avec « Matrice commune », le choix des faisceaux dépend de la limite de diffusion élastique et du nombre de couches HOLZ.</value>
+Pour les images STEM, seule la méthode « Par direction » utilise ce nombre.</value>
   </data>
   <data name="numericBoxSTEM_DetectorOuterAngle.ToolTip" xml:space="preserve">
     <value>Demi-angle externe de collecte du détecteur annulaire STEM (mrad).
@@ -943,7 +943,7 @@ le long de l'axe horizontal de la grille d'images en série.</value>
     <value>Calculer les cartes EDX</value>
   </data>
   <data name="checkBoxCalculateEdx.ToolTip" xml:space="preserve">
-    <value>Calcule aussi les cartes STEM-EDX de tous les canaux de rayons X caractéristiques&#xD;&#xA;(élément × couche) accessibles pour ce cristal à cette tension d’accélération (liste ci-dessous).&#xD;&#xA;L’image STEM (ADF / élastique / TDS) est toujours calculée en même temps.&#xD;&#xA;Chaque canal allonge le calcul.&#xD;&#xA;L’intensité EDX est sensible aux ondes diffusées aux grands angles.&#xD;&#xA;Avec « Matrice commune » et « Limite de diffusion élastique » sur « Auto », plus la valeur&#xD;&#xA;minimale de B parmi les sites atomiques occupés est faible, plus la limite est généralement élevée.&#xD;&#xA;Vérifiez qu’aucune valeur de B ne manque.&#xD;&#xA;Avec B = 0, la convergence est lente. Lors d’un essai sur Au [001] (20 nm), l’intensité moyenne&#xD;&#xA;du signal Au-L en mode Auto était supérieure de 24,5 % à celle calculée avec davantage de&#xD;&#xA;couches HOLZ et une limite plus élevée.</value>
+    <value>Calcule aussi les cartes STEM-EDX de tous les canaux de rayons X caractéristiques&#xD;&#xA;(élément × couche) accessibles pour ce cristal à cette tension d’accélération (liste ci-dessous).&#xD;&#xA;L’image STEM (ADF / élastique / TDS) est toujours calculée en même temps.&#xD;&#xA;Chaque canal allonge le calcul.&#xD;&#xA;Les intensités EDX dépendent de la vibration thermique des atomes.&#xD;&#xA;Vérifiez qu’aucune valeur de B ne manque.</value>
   </data>
   <data name="checkBoxEdxCommonScale.Text" xml:space="preserve">
     <value>EDX commun</value>

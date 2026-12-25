@@ -482,9 +482,9 @@ il contrasto dell'immagine con il reticolo cristallino.</value>
 Senza «Auto», «Matrice comune» calcola tutte le direzioni con questo passo, senza interpolazione. Usare questa impostazione per verificare il risultato di «Auto».</value>
   </data>
   <data name="numericBoxSTEM_AngleResolution.ToolTip1" xml:space="preserve">
-    <value>Risoluzione di campionamento angolare delle direzioni della sonda
-incidente (mrad). Valori più piccoli campionano la sonda
-STEM più finemente ma rallentano il calcolo.</value>
+    <value>Passo angolare fra le direzioni di incidenza della sonda convergente (mrad). Valori più piccoli campionano la sonda STEM più finemente ma rallentano il calcolo.
+«Auto»: con «Matrice comune» il passo è scelto in base alle aberrazioni della lente, allo spessore del campione e al cristallo. Se fa risparmiare tempo, si calcolano solo direzioni più distanziate e si interpola fra esse. «Per direzione» usa 0,4 mrad, o un passo più fine se l'angolo di convergenza è piccolo.
+Senza «Auto», «Matrice comune» calcola tutte le direzioni con questo passo, senza interpolazione. Usare questa impostazione per verificare il risultato di «Auto».</value>
   </data>
   <data name="numericBoxSTEM_SliceThicknessForInelastic.ToolTip" xml:space="preserve">
     <value>Spessore della fetta (nm) usato per calcolare l'intensità
@@ -531,7 +531,7 @@ Per le immagini STEM, solo «Per direzione» usa questo numero.</value>
     <value>Numero di onde di Bloch richiesto per il metodo di Bethe.
 Valori maggiori rallentano il calcolo e in genere migliorano l'accuratezza; i singoli valori possono salire o scendere con il numero.
 Il valore predefinito serve per uno sguardo rapido. Come riferimento per le immagini HAADF (200 kV, convergenza di 25 mrad, 80–200 mrad, asse di zona), l'errore della media dell'immagine è del 4 % per Si [001] e del 22 % per SrTiO₃ [001] con 80 fasci, del 2 % e del 4 % con 300, e dell'1 % con 600. I cristalli con cella elementare grande possono richiederne 1000 o più.
-Per le immagini STEM, solo «Per direzione» usa questo numero. Con «Matrice comune» la scelta dei fasci dipende dal limite di diffusione elastica e dal numero di strati HOLZ.</value>
+Per le immagini STEM, solo «Per direzione» usa questo numero.</value>
   </data>
   <data name="numericBoxSTEM_DetectorOuterAngle.ToolTip" xml:space="preserve">
     <value>Semiangolo di raccolta esterno del rivelatore anulare STEM (mrad).
@@ -930,7 +930,7 @@ lungo l'asse orizzontale della griglia di immagini seriali.</value>
     <value>Calcola le mappe EDX</value>
   </data>
   <data name="checkBoxCalculateEdx.ToolTip" xml:space="preserve">
-    <value>Calcola anche le mappe STEM-EDX per tutti i canali di raggi X caratteristici (elemento × guscio)&#xD;&#xA;disponibili per questo cristallo alla tensione di accelerazione impostata (elenco qui sotto).&#xD;&#xA;L'immagine STEM (ADF / elastica / TDS) viene sempre calcolata nella stessa esecuzione.&#xD;&#xA;Ogni canale allunga il tempo di calcolo.&#xD;&#xA;Le intensità EDX sono sensibili alle onde diffuse ad alto angolo. Con «Matrice comune»&#xD;&#xA;e «Limite diffusione elastica» su «Auto», in genere il limite aumenta al diminuire&#xD;&#xA;del valore minimo di B fra i siti atomici occupati. Verificare che non manchino valori di B.&#xD;&#xA;Con B = 0 la convergenza è lenta. In una prova su Au [001] (20 nm), l'intensità media di Au-L&#xD;&#xA;in modalità Auto era superiore del 24,5 % a quella calcolata con più strati HOLZ&#xD;&#xA;e un limite più alto.</value>
+    <value>Calcola anche le mappe STEM-EDX per tutti i canali di raggi X caratteristici (elemento × guscio)&#xD;&#xA;disponibili per questo cristallo alla tensione di accelerazione impostata (elenco qui sotto).&#xD;&#xA;L'immagine STEM (ADF / elastica / TDS) viene sempre calcolata nella stessa esecuzione.&#xD;&#xA;Ogni canale allunga il tempo di calcolo.&#xD;&#xA;Le intensità EDX dipendono dalla vibrazione termica degli atomi.&#xD;&#xA;Verificare che non manchino valori di B.</value>
   </data>
   <data name="checkBoxEdxCommonScale.Text" xml:space="preserve">
     <value>EDX comune</value>
