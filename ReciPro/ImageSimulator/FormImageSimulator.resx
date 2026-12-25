@@ -1493,7 +1493,7 @@ Per direction: calculates dynamical diffraction for each incident direction with
     <value>2</value>
   </data>
   <data name="labelStemStaticLattice.Text" xml:space="preserve">
-    <value>No effective atomic displacement parameters: calculated without thermal vibration (TDS = 0). Dark-field images can be much weaker than in an experiment.</value>
+    <value>No effective atomic displacement parameters: calculated without thermal vibration (TDS = 0). Dark-field images can differ greatly from an experiment.</value>
   </data>
   <data name="labelStemStaticLattice.ToolTip" xml:space="preserve">
     <value>No occupied site in this crystal has an effective displacement parameter greater than 0, so the atoms are treated as fixed and there is no thermal diffuse scattering (TDS).

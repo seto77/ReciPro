@@ -1007,7 +1007,7 @@ a lo largo del eje horizontal de la cuadrícula de imágenes en serie.</value>
 «Por dirección» calcula la difracción dinámica en cada dirección de incidencia con el número de ondas difractadas indicado arriba. No calcula la dispersión posterior de los electrones dispersados por la vibración térmica. Úselo para comparar con versiones anteriores.</value>
   </data>
   <data name="labelStemStaticLattice.Text" xml:space="preserve">
-    <value>Sin parámetros de desplazamiento atómico efectivos: cálculo sin vibración térmica (TDS = 0). Las imágenes de campo oscuro pueden ser mucho más débiles que en un experimento.</value>
+    <value>Sin parámetros de desplazamiento atómico efectivos: cálculo sin vibración térmica (TDS = 0). Las imágenes de campo oscuro pueden diferir mucho de las experimentales.</value>
   </data>
   <data name="labelStemStaticLattice.ToolTip" xml:space="preserve">
     <value>Ningún sitio ocupado del cristal tiene un parámetro de desplazamiento efectivo mayor que 0. Los átomos se consideran fijos y no hay dispersión térmica difusa (TDS).

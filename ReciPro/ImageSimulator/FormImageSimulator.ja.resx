@@ -611,7 +611,7 @@ through-thickness シリーズ) を生成します。</value>
 入射方向別: 入射方向ごとに、上の「回折波の数」で指定した本数の回折波を使って動力学的回折を計算します。熱振動で散乱された電子の、その後の散乱は計算しません。以前のバージョンとの比較に使います。</value>
   </data>
   <data name="labelStemStaticLattice.Text" xml:space="preserve">
-    <value>有効な原子変位パラメータがないため、熱振動なしで計算します (TDS = 0)。暗視野像は実際より著しく弱くなることがあります。</value>
+    <value>有効な原子変位パラメータがないため、熱振動なしで計算します (TDS = 0)。暗視野像は実際と大きく違うことがあります。</value>
   </data>
   <data name="labelStemStaticLattice.ToolTip" xml:space="preserve">
     <value>この結晶では、占有率が 0 でない原子サイトのうち、有効な変位パラメータが 0 より大きいものがありません。原子が静止しているものとして計算するので、熱散漫散乱 (TDS) が出ません。

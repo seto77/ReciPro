@@ -1025,7 +1025,7 @@ Matriz comum — trata o cristal como uma pilha de camadas de átomos. As ondas 
 Por direção — calcula a difração dinâmica para cada direção de incidência com o número de ondas difratadas definido acima. Os espalhamentos seguintes dos elétrons espalhados pela vibração térmica não são calculados. Use esse método para comparações com versões anteriores.</value>
   </data>
   <data name="labelStemStaticLattice.Text" xml:space="preserve">
-    <value>Sem parâmetros de deslocamento atômico efetivos: cálculo sem vibração térmica (TDS = 0). As imagens de campo escuro podem ser muito mais fracas do que num experimento.</value>
+    <value>Sem parâmetros de deslocamento atômico efetivos: cálculo sem vibração térmica (TDS = 0). As imagens de campo escuro podem diferir muito das experimentais.</value>
   </data>
   <data name="labelStemStaticLattice.ToolTip" xml:space="preserve">
     <value>Nenhum sítio ocupado do cristal tem parâmetro de deslocamento efetivo maior que 0.

@@ -1018,7 +1018,7 @@ Dans les deux cas, le calcul néglige l’auto-absorption, l’angle solide et l
 « Par direction » calcule la diffraction dynamique pour chaque direction incidente avec le nombre d’ondes diffractées fixé ci-dessus. Les diffusions ultérieures des électrons diffusés par les vibrations thermiques ne sont pas calculées. Utilisez cette méthode pour comparer avec les versions antérieures.</value>
   </data>
   <data name="labelStemStaticLattice.Text" xml:space="preserve">
-    <value>Aucun paramètre de déplacement atomique effectif : calcul sans vibration thermique (TDS = 0). Les images en champ sombre peuvent être bien plus faibles qu'en expérience.</value>
+    <value>Aucun paramètre de déplacement atomique effectif : calcul sans vibration thermique (TDS = 0). Les images en champ sombre peuvent différer fortement des images expérimentales.</value>
   </data>
   <data name="labelStemStaticLattice.ToolTip" xml:space="preserve">
     <value>Aucun site occupé du cristal n’a de paramètre de déplacement effectif supérieur à 0. Le calcul suppose donc les atomes immobiles et ne produit pas de diffusion thermique diffuse (TDS).

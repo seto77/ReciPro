@@ -1014,7 +1014,7 @@ der horizontalen Achse des Bildserien-Gitters variiert.</value>
 „Je Richtung“ berechnet die dynamische Beugung für jede Einfallsrichtung mit der unter „Wellen“ eingestellten Strahlzahl. Die weitere Streuung der durch Wärmeschwingungen gestreuten Elektronen wird nicht berechnet. Wählen Sie diese Methode zum Vergleich mit früheren Versionen.</value>
   </data>
   <data name="labelStemStaticLattice.Text" xml:space="preserve">
-    <value>Keine wirksamen atomaren Auslenkungsparameter: Rechnung ohne thermische Schwingung (TDS = 0). Dunkelfeldbilder können viel schwächer sein als im Experiment.</value>
+    <value>Keine wirksamen atomaren Auslenkungsparameter: Rechnung ohne thermische Schwingung (TDS = 0). Dunkelfeldbilder können stark vom Experiment abweichen.</value>
   </data>
   <data name="labelStemStaticLattice.ToolTip" xml:space="preserve">
     <value>Kein besetzter Gitterplatz hat einen effektiven Auslenkungsparameter größer als 0. ReciPro behandelt die Atome daher als ortsfest. Die thermisch diffuse Streuung (TDS) entfällt.

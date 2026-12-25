@@ -1009,7 +1009,7 @@ sin(theta)/lambda (nm^-1) 表示；
 逐入射方向：依上方指定的繞射波數目，逐一計算各入射方向的動力學繞射。不計算被熱振動散射的電子的後續散射。用於與舊版結果比較。</value>
   </data>
   <data name="labelStemStaticLattice.Text" xml:space="preserve">
-    <value>沒有有效的原子位移參數，以無熱振動計算（TDS = 0）。暗場像可能比實驗弱得多。</value>
+    <value>沒有有效的原子位移參數，以無熱振動計算（TDS = 0）。暗場像可能與實驗相差很大。</value>
   </data>
   <data name="labelStemStaticLattice.ToolTip" xml:space="preserve">
     <value>此晶體中，佔有率非零的原子位置都沒有大於 0 的有效位移參數，因此計算時視原子為靜止，不會產生熱漫散射（TDS）。

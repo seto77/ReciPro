@@ -998,7 +998,7 @@ code（高速 C++/Eigen 原生代码）或 Managed code
 逐入射方向：按上方“衍射波”中设置的束数，分别计算各入射方向的动力学衍射。不计算被热振动散射的电子的后续散射。用于与早期版本的结果比较。</value>
   </data>
   <data name="labelStemStaticLattice.Text" xml:space="preserve">
-    <value>没有有效的原子位移参数，按无热振动计算（TDS = 0）。暗场像可能比实验弱得多。</value>
+    <value>没有有效的原子位移参数，按无热振动计算（TDS = 0）。暗场像可能与实验相差很大。</value>
   </data>
   <data name="labelStemStaticLattice.ToolTip" xml:space="preserve">
     <value>该晶体中，占位率非零的原子位点均无大于 0 的有效位移参数。

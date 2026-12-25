@@ -1005,7 +1005,7 @@ Poiché il calcolo trascura l'autoassorbimento, l'angolo solido e l'efficienza d
 «Per direzione» calcola la diffrazione dinamica per ogni direzione di incidenza con il numero di onde diffratte impostato sopra. Le diffusioni successive degli elettroni diffusi dalle vibrazioni termiche non sono calcolate. Usare questo metodo per confronti con versioni precedenti.</value>
   </data>
   <data name="labelStemStaticLattice.Text" xml:space="preserve">
-    <value>Nessun parametro di spostamento atomico efficace: calcolo senza vibrazione termica (TDS = 0). Le immagini in campo scuro possono essere molto più deboli che in un esperimento.</value>
+    <value>Nessun parametro di spostamento atomico efficace: calcolo senza vibrazione termica (TDS = 0). Le immagini in campo scuro possono differire molto da quelle sperimentali.</value>
   </data>
   <data name="labelStemStaticLattice.ToolTip" xml:space="preserve">
     <value>Nessun sito occupato del cristallo ha un parametro di spostamento effettivo maggiore di 0. Gli atomi sono quindi considerati fermi e non si ha diffusione termica diffusa (TDS).
