@@ -1348,9 +1348,10 @@ public partial class FormImageSimulator : FormBase
         if (FormMain?.Crystal == null)
             return;
         Simulate(); // Simulate ボタン相当を起動 (STEM は非同期、HRTEM/POTENTIAL は同期)。完了判定は GuiCapture の画面安定待ちに委ねる。
-        // 261219Cl 追加: STEM は終わりまで待つ (上限 300 秒)。行列共有の方法は始まってしばらく画面が動かないので、画面の安定だけで見ると計算の途中で撮っていた
-        for (var deadline = Environment.TickCount64 + 300_000; stemBethe is not null && Environment.TickCount64 < deadline;) { Application.DoEvents(); Thread.Sleep(50); }
-        if (stemBethe is not null) throw new TimeoutException("STEM did not finish within 300 s; the shot is skipped"); // 261223Cl 追加: 計算途中の画面を保存しない (CaptureVariant が WARN を残して次へ進む)
+        // 261219Cl 追加: STEM は終わりまで待つ。行列共有の方法は始まってしばらく画面が動かないので、画面の安定だけで見ると計算の途中で撮っていた
+        // 261226Cl 変更: 上限を 300 秒から 1200 秒へ (EDX の見本は CPU 約 600 秒。ほかの計算で混んでいると 300 秒では終わらず、次のモードの画面まで撮れなかった)
+        for (var deadline = Environment.TickCount64 + 1_200_000; stemBethe is not null && Environment.TickCount64 < deadline;) { Application.DoEvents(); Thread.Sleep(50); }
+        if (stemBethe is not null) throw new TimeoutException("STEM did not finish within 1200 s; the shot is skipped"); // 261223Cl 追加: 計算途中の画面を保存しない (CaptureVariant が WARN を残して次へ進む)
     }
 
     #endregion

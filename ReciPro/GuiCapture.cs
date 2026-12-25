@@ -248,9 +248,18 @@ internal sealed class GuiCapture : GuiCaptureHarness
         {
             var name = baseName + "-" + suffix; // 例: FormImageSimulator-stem
             Action restoreShowcase = null; // 261128Cl 追加
+            Action restoreVibration = null; // 261226Cl 追加
             CaptureVariant(sim, name, outDir, trace, //260807Cl /simplify2: 定型部を CaptureVariant へ集約
                 apply: () =>
                 {
+                    // 261226Cl 追加: 一覧のスピネルには原子変位パラメータがない。STEM の図は典型的な値 (B = 0.4 Å²) を補って撮る
+                    // (ないと熱振動なしの計算になり、注意の行が出る。EDX の見本は、鋭い高次ラウエ帯の線を分解するために入射方向が 10 倍以上になり、CPU で数時間かかる)
+                    if (mode == FormImageSimulator.ImageModes.STEM && sim.FormMain?.Crystal is { } crystal)
+                    {
+                        var before = crystal.Atoms.Select(a => a.Dsf).ToArray();
+                        foreach (var a in crystal.Atoms) a.Dsf = new DiffuseScatteringFactor(DiffuseScatteringFactor.Type.B, true, 0.004, 0, new double[6], new double[6], crystal.CellValue); // nm²
+                        restoreVibration = () => { for (int i = 0; i < before.Length; i++) crystal.Atoms[i].Dsf = before[i]; };
+                    }
                     sim.ImageMode = mode;               // ラジオ切替で右側パネルの可視性 (RadioButtonHRTEM_CheckedChanged) が更新される
                     sim.EdxEnabled = edx;               // 260801Cl: EDX を計算するかのチェック
                     // 260802Cl 削除: sim.SelectAvailableEdxChannels() — 元素×殻の選択 UI が無くなり、
@@ -267,7 +276,8 @@ internal sealed class GuiCapture : GuiCaptureHarness
                 prepare: sim.PrepareCaptureForGuiAudit, // 現在モードの Simulate を起動 (HRTEM/POTENTIAL は同期、STEM は非同期)
                 waitStable: true,
                 capture: () => CaptureScreen(GetWindowVisualBounds(sim), sim, trace, name, retryIfSolid: true),
-                restore: () => restoreShowcase?.Invoke()); // 261128Cl 追加
+                // restore: () => restoreShowcase?.Invoke()); // 261128Cl 追加 // 261226Cl 変更前
+                restore: () => { restoreShowcase?.Invoke(); restoreVibration?.Invoke(); }); // 261226Cl 変更
 
             //260801Cl 追加: 元素×殻セレクタは panelModeOptions のスクロール下端に来て全体像には写らないので、
             //選択済みの状態で GroupBox 単体も撮る (既定パスの crop は EDX OFF = 折りたたみ状態のもの)
