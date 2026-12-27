@@ -99,7 +99,7 @@ Consequences:
 |------|--------|
 | Name | American Mineralogist Crystal Structure Database (AMCSD) |
 | Bundled or downloaded | **Bundled** — `AMCSD.cdb4` (~7.5 MB; single-file Brotli + MemoryPack compressed; proprietary `.cdb4` format, not raw AMC/CIF). Shipped via `ReciPro.csproj` `<Content Include="AMCSD.cdb4">` and copied to the user app-data folder at startup. |
-| Content | "Over 21,000 crystal structures" (README); 21,588 structures; the database was rebuilt from the AMCSD source on 2026-12-02 (`.cdb4`, with powder diffraction lines). |
+| Content | "Over 21,000 crystal structures" (README); 21,588 structures; the database was rebuilt from the AMCSD source on 2026-12-28 (`.cdb4`, with powder diffraction lines). |
 | Upstream URL | http://rruff.geo.arizona.edu/AMS/amcsd.php |
 | Required citation | Downs, R. T. & Hall-Wallace, M. (2003). The American Mineralogist Crystal Structure Database. *American Mineralogist*, **88**, 247-250. (Already cited in README, both manuals, and this file.) |
 | Signed by ReciPro? | N/A (data file, not code) — ships inside the ReciPro-signed installer. |
