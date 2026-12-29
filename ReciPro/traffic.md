@@ -7,6 +7,7 @@ Last updated: 2026-12-29
 ### Daily (最大14日保持)
 | Date | Total Views | Unique Visitors |
 | ---- | ---- | ---- |
+| 2026-12-28 | 50 | 38 |
 | 2026-12-27 | 41 | 26 |
 | 2026-12-26 | 31 | 25 |
 | 2026-12-25 | 70 | 59 |
@@ -23,6 +24,7 @@ Last updated: 2026-12-29
 ### Weekly (最大14週保持)
 | Period | Total Views | Unique Visitors |
 | ---- | ---- | ---- |
+| 2026-W53 | 50 | 38 |
 | 2026-W52 | 467 | 312 |
 | 2026-W51 | 430 | 236 |
 | 2026-W50 | 348 | 206 |
@@ -40,7 +42,7 @@ Last updated: 2026-12-29
 ### Monthly (最大12か月保持)
 | Period | Total Views | Unique Visitors |
 | ---- | ---- | ---- |
-| 2026-12 | 1543 | 947 |
+| 2026-12 | 1593 | 985 |
 | 2026-11 | 1621 | 795 |
 | 2026-10 | 1305 | 759 |
 | 2026-09 | 1710 | 780 |
@@ -54,13 +56,14 @@ Last updated: 2026-12-29
 ### Yearly (無制限)
 | Period | Total Views | Unique Visitors |
 | ---- | ---- | ---- |
-| 2026 | 13885 | 6857 |
+| 2026 | 13935 | 6895 |
 
 ## Clones
 
 ### Daily (最大14日保持)
 | Date | Total Clones | Unique Cloners |
 | ---- | ---- | ---- |
+| 2026-12-28 | 110 | 16 |
 | 2026-12-27 | 66 | 30 |
 | 2026-12-26 | 258 | 28 |
 | 2026-12-25 | 142 | 18 |
@@ -77,6 +80,7 @@ Last updated: 2026-12-29
 ### Weekly (最大14週保持)
 | Period | Total Clones | Unique Cloners |
 | ---- | ---- | ---- |
+| 2026-W53 | 110 | 16 |
 | 2026-W52 | 1650 | 250 |
 | 2026-W51 | 634 | 222 |
 | 2026-W50 | 732 | 220 |
@@ -94,7 +98,7 @@ Last updated: 2026-12-29
 ### Monthly (最大12か月保持)
 | Period | Total Clones | Unique Cloners |
 | ---- | ---- | ---- |
-| 2026-12 | 3322 | 825 |
+| 2026-12 | 3432 | 841 |
 | 2026-11 | 19055 | 684 |
 | 2026-10 | 656 | 338 |
 | 2026-09 | 2087 | 280 |
@@ -108,7 +112,7 @@ Last updated: 2026-12-29
 ### Yearly (無制限)
 | Period | Total Clones | Unique Cloners |
 | ---- | ---- | ---- |
-| 2026 | 35753 | 8371 |
+| 2026 | 35863 | 8387 |
 
 ## Referrers
 
@@ -426,11 +430,11 @@ Release asset counts collected: 2026-12-29 (UTC)
 
 | Release Tag | Release Date | Asset Name | Download Count | Asset ID | Status |
 | ---- | ---- | ---- | ---- | ---- | ---- |
-| v.4.957 | 2026-12-21 | ReciPro-setup.msi | 198 | 913311881 | current |
-| v.4.957 | 2026-12-21 | ReciPro-setup_arm64.msi | 16 | 913311876 | current |
-| v.4.957 | 2026-12-21 | ReciPro-v.4.957.zip | 57 | 913311877 | current |
-| v.4.957 | 2026-12-21 | ReciPro-v.4.957_arm64.zip | 9 | 913311874 | current |
-| v.4.957 | 2026-12-21 | ReciProSetup.msi | 11 | 913311878 | current |
+| v.4.957 | 2026-12-21 | ReciPro-setup.msi | 208 | 913311881 | current |
+| v.4.957 | 2026-12-21 | ReciPro-setup_arm64.msi | 18 | 913311876 | current |
+| v.4.957 | 2026-12-21 | ReciPro-v.4.957.zip | 66 | 913311877 | current |
+| v.4.957 | 2026-12-21 | ReciPro-v.4.957_arm64.zip | 11 | 913311874 | current |
+| v.4.957 | 2026-12-21 | ReciProSetup.msi | 12 | 913311878 | current |
 | v.4.956 | 2026-12-09 | ReciPro-setup.msi | 370 | 854819779 | current |
 | v.4.956 | 2026-12-09 | ReciPro-setup_arm64.msi | 4 | 854819778 | current |
 | v.4.956 | 2026-12-09 | ReciPro-v.4.956.zip | 73 | 854819784 | current |
@@ -681,8 +685,8 @@ Release asset counts collected: 2026-12-29 (UTC)
 | v.4.760 | 2020-03-03 | ReciProSetup.msi | 76 | 18427189 | current |
 | v.4.754 | 2020-03-01 | ReciProSetup.msi | 49 | 18388683 | current |
 
-**TOTAL: 37620**
-**ReciPro packages (MSI/ZIP/EXE): 37590**
+**TOTAL: 37644**
+**ReciPro packages (MSI/ZIP/EXE): 37614**
 Archived rows retain the last observed count for assets no longer returned by GitHub.
 
 ## Stats
