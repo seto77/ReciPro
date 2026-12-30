@@ -188,7 +188,7 @@ datasets are CC BY 4.0, deliberately and separately. ReciPro redistributes a
 ⚠ ReciPro follows Temari's published interpolation rules (cubic in s with a clamped
 left end for f_x; cubic in t = s² for f_e) but, because it stores requantized values,
 it **cannot and does not claim to pass Temari's executable contract**, whose tolerance
-is relative 1e-12. See `.project-guidance/ReciPro/ReciPro_Temari散乱因子統合_指示書.md` §7.2.
+is relative 1e-12.
 
 ## Fonts, icons, images, and sample data
 
