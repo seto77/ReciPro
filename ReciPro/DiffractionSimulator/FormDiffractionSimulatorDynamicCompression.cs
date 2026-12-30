@@ -164,6 +164,9 @@ public partial class FormDiffractionSimulatorDynamicCompression : FormBase
         //RevertCrystal();
         //toolStripStatusLabel1.Text = "Elapsed time: " + (sw.ElapsedMilliseconds / 1000.0).ToString("f1") + " s, Completed!";
         // 261105Cl 変更 (監査 D14): 例外でも結晶・方位・描画を必ず元に戻し、理由をステータスバーに出す
+        trackBarAdvancedTime.Enabled = AllowDrop = false; // 261231Cl 追加: 計算の途中でプロファイルを替えると、Ω の段ごとに違うものを計算し、進捗も合わなくなる
+        buttonSimulate.Enabled = false; // 261231Cl 追加: 計算の途中の Application.DoEvents でもう一度始まると、圧縮した途中の結晶が元の結晶として控えられ、元に戻らなくなる
+        toolStripProgressBar.Value = 0; // 261231Cl 追加 (execute から移した): 進捗は Ω の全段の通し
         try
         {
             for (int i = 0; i < count; i++)
@@ -173,7 +176,8 @@ public partial class FormDiffractionSimulatorDynamicCompression : FormBase
                     filename = count == 1 ? path + ".tif" : path + "(omega=" + (numericBoxOmegaStep.Value * i).ToString() + ").tif";
 
                 FormDiffractionSimulator.formMain.Crystal.RotationMatrix = Matrix3D.Rot(new Vector3DBase(1, 0, 0), numericBoxOmegaStep.RadianValue * i) * initialRot;
-                execute(filename);
+                //execute(filename); // 261231Cl 変更前
+                execute(filename, count); // 261231Cl 変更
             }
             toolStripStatusLabel1.Text = "Elapsed time: " + (sw.ElapsedMilliseconds / 1000.0).ToString("f1") + " s, Completed!";
         }
@@ -186,10 +190,12 @@ public partial class FormDiffractionSimulatorDynamicCompression : FormBase
             FormDiffractionSimulator.formMain.Crystal.RotationMatrix = initialRot;
             RevertCrystal();
             FormDiffractionSimulator.SkipDrawing = FormDiffractionSimulator.formMain.SkipDrawing = false;
+            buttonSimulate.Enabled = trackBarAdvancedTime.Enabled = AllowDrop = true; // 261231Cl 追加
         }
     }
 
-    private void execute(string filename = "")
+    //private void execute(string filename = "") // 261231Cl 変更前のシグネチャ
+    private void execute(string filename = "", int count = 1) // 261231Cl 変更: count = 進捗に使う Ω の段数 (始めたときのもの。計算中に画面で変えても合うように)
     {
         var n = 0;
         var initialRot = new Matrix3D(FormDiffractionSimulator.formMain.Crystal.RotationMatrix);
@@ -214,9 +220,9 @@ public partial class FormDiffractionSimulatorDynamicCompression : FormBase
         for (int i = 0; i < pt.Count - 1; i++)
             states.Add(((pt[i].X + pt[i + 1].X) / 2, (pt[i].Y + pt[i + 1].Y) / 2, pt[i + 1].X - pt[i].X));
 
-        int count = checkBoxOmegaStep.Checked ? numericBoxOmegaTimes.ValueInteger : 1;
+        //int count = checkBoxOmegaStep.Checked ? numericBoxOmegaTimes.ValueInteger : 1; // 261231Cl 変更前
         toolStripProgressBar.Maximum = states.Count * count;
-        toolStripProgressBar.Value = 0;
+        //toolStripProgressBar.Value = 0; // 261231Cl 変更前: Ω の段ごとに 0 へ戻り、残り時間も大きすぎた
 
 
         //無回転の時の圧縮面の法線ベクトル
@@ -262,7 +268,8 @@ public partial class FormDiffractionSimulatorDynamicCompression : FormBase
         var absorption = 1.0;
         var compiledImage = new double[FormDiffractionSimulator.FormDiffractionSimulatorGeometry.DetectorWidth * FormDiffractionSimulator.FormDiffractionSimulatorGeometry.DetectorHeight];
         var spots = new List<SpotInformation>();
-        long beforeSec = 0;
+        //long beforeSec = 0; // 261231Cl 変更前
+        long beforeSec = sw.ElapsedMilliseconds; // 261231Cl 変更: sw は Ω の全段の通しなので、この段の始まりから数える
         //メインループ開始
         for (int i = 0; i < states.Count; i++)
         {
@@ -590,12 +597,15 @@ public partial class FormDiffractionSimulatorDynamicCompression : FormBase
                     profile.Pt.Add(new PointD(pos, pressure));
                 }
             }
-            if (Profiles.Count > 1)
+            //if (Profiles.Count > 1) // 261231Cl 変更前: 時刻が 1 種類だけのファイルは表示されず、前のグラフのまま計算できた
+            if (Profiles.Count > 0) // 261231Cl 変更
             {
                 trackBarAdvancedTime.Minimum = Profiles.Keys.Min();
                 trackBarAdvancedTime.Maximum = Profiles.Keys.Max();
                 trackBarAdvancedTime.Value = Profiles.Keys.First();
+                trackBarAdvancedTime_ValueChanged(this, trackBarAdvancedTime.Value); // 261231Cl 追加: コードからの代入では ValueChanged が起きず、最初の時刻のプロファイルがグラフに出なかった
             }
+            else graphControl.ClearProfile(); // 261231Cl 追加: 読めるデータの無いファイルのとき、前のグラフのまま計算しない
         }
     }
 
@@ -629,6 +639,7 @@ public partial class FormDiffractionSimulatorDynamicCompression : FormBase
         trackBarAdvancedBack.Minimum = graphControl.Profile.Pt[0].X;
         trackBarAdvancedFront.Maximum = graphControl.Profile.Pt[^1].X;
         trackBarAdvancedBack.Maximum = graphControl.Profile.Pt[^1].X;
+        trackBarAdvancedBack_ValueChanged(sender, value); // 261231Cl 追加: 縦線 2 本を今の値で引く (値が範囲の中に収まったままだと引かれず、計算が添字の例外で止まった)
 
         return false;
     }

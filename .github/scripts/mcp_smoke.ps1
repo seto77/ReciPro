@@ -110,7 +110,8 @@ try {
     if ($sc.summary.method -ne 'shared_matrix' -or $null -ne $sc.summary.beams_used) { throw "STEM method = $($sc.summary.method), beams_used = $($sc.summary.beams_used)." }
     if (-not ($sc.summary.total_mean_last -gt 0 -and $sc.summary.total_mean_last -lt 1 -and $sc.summary.tds_mean_last -gt 0)) { throw "STEM means: $($sc.summary | ConvertTo-Json -Depth 4 -Compress)" }
     foreach ($f in 'abf.png', 'abf.npy', 'series.csv', 'manifest.json') { if (-not (Test-Path (Join-Path $sc.result_directory $f))) { throw "The STEM job has no $f." } }
-    Write-Host "STEM: $($sc.summary.matrices_solved) matrices, dimension up to $($sc.summary.matrix_dimension_max), $([math]::Round($sw.Elapsed.TotalSeconds, 1)) s"
+    # 261231Cl 変更: matrices_solved と matrix_dimension_max は 261225 に結果から外した。旧: "STEM: … matrices, dimension up to …, … s"
+    Write-Host "STEM: $($sc.summary.directions_solved) directions solved, $([math]::Round($sw.Elapsed.TotalSeconds, 1)) s"
     Write-Host $sc.summary.text
     }
 

@@ -1157,8 +1157,10 @@ public partial class FormStereonet : FormBase
 
     private void pageSetupToolStripMenuItem_Click(object sender, EventArgs e)
     {
-        if (pageSetupDialog1.ShowDialog() == DialogResult.OK)
-            printDocument1.PrinterSettings = pageSetupDialog1.PrinterSettings;
+        // 261231Cl 変更前 (2 行): ダイアログが書き込んだ余白が、この代入でプリンターの既定に戻っていた
+        //if (pageSetupDialog1.ShowDialog() == DialogResult.OK)
+        //    printDocument1.PrinterSettings = pageSetupDialog1.PrinterSettings;
+        pageSetupDialog1.ShowDialog(); // 261231Cl 変更: 設定は、結び付けてある printDocument1 へダイアログが直接書き込む
     }
 
     private void printPreviewToolStripMenuItem_Click(object sender, EventArgs e) => printPreviewDialog1.ShowDialog();
@@ -1171,7 +1173,8 @@ public partial class FormStereonet : FormBase
 
     private void printDocument1_PrintPage(object sender, System.Drawing.Printing.PrintPageEventArgs e)
     {
-        System.Drawing.Printing.PageSettings ps = printDocument1.PrinterSettings.DefaultPageSettings;
+        //System.Drawing.Printing.PageSettings ps = printDocument1.PrinterSettings.DefaultPageSettings; // 261231Cl 変更前
+        var ps = e.PageSettings; // 261231Cl 変更: ページ設定で変えた余白を使う (以前はプリンターの既定の余白)
         // 261230Cl 変更前: height・width は計算するだけで、どこにも使っていない
         ////用紙サイズ取得 このサイズは1/100インチ
         //var height = (ps.PaperSize.Height - ps.Margins.Top - ps.Margins.Bottom) / 100f;

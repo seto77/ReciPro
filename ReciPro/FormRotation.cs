@@ -508,7 +508,8 @@ public partial class FormRotationMatrix : FormBase
         obj.Add(new Cone(dir[0] * 2.1, dir[0] * -0.2, r * 2, mat, DrawingMode.Surfaces));//矢
         obj.Add(new TextObject(isReciPro ? "Φ" : "1st", 12, dir[0] * 2.1 + dir[0].Normalized() * 0.01, 0.05, true, mat, gl));
 
-        if (!checkBoxEnable2nd.Checked)//2ndが存在しない時
+        //if (!checkBoxEnable2nd.Checked)//2ndが存在しない時 // 261231Cl 変更前
+        if (!isReciPro && !checkBoxEnable2nd.Checked)//2ndが存在しない時 // 261231Cl 変更: チェックは実験座標系のもの。ReciPro 座標系はいつも 3 軸
         {
             obj.Add(new Cylinder(dir[0] * -1.9, dir[0] * 3.8, r, mat, DrawingMode.Surfaces));//軸
             obj.Add(new Torus(new V3(0, 0, 0), rot[0] * V3.Cross(dir[0], new V3(dir[0].Z, dir[0].X, dir[0].Y)), 1.6, r * 1.5, mat, DrawingMode.Surfaces));//トーラス
@@ -527,7 +528,8 @@ public partial class FormRotationMatrix : FormBase
             obj.Add(new Cone(n * 2.0, -n * 0.2, r * 2, mat, DrawingMode.Surfaces));//矢
             obj.Add(new TextObject(isReciPro ? "Θ" : "2nd", 12, n * 2.0 + n.Normalized() * 0.01, 0.05, true, mat, gl));
 
-            if (!checkBoxEnable3rd.Checked)
+            //if (!checkBoxEnable3rd.Checked) // 261231Cl 変更前
+            if (!isReciPro && !checkBoxEnable3rd.Checked) // 261231Cl 変更
             {
                 obj.Add(new Cylinder(n * 1.9, -n * 3.8, r, mat, DrawingMode.Surfaces));//軸
                 obj.Add(new Torus(new V3(0, 0, 0), rot01 * V3.Cross(dir[1], new V3(dir[1].Z, dir[1].X, dir[1].Y)), 1.1, r * 1.5, mat, DrawingMode.Surfaces));//トーラス
@@ -601,7 +603,7 @@ public partial class FormRotationMatrix : FormBase
         obj.Add(new TextObject("-b", 11, -nY - nY.Normalized() * r * 1.5, r * 1.5 + 0.01, true, new Material(C4.Green), gl));
 
         obj.Add(new Sphere(nZ, r * 2, new Material(C4.Blue), DrawingMode.Surfaces));
-        obj.Add(new TextObject("+c", 11, nZ + nZ.Normalized() * r * 1.5, r * 2 + 0.01, true, new Material(C4.Blue), gl));
+        obj.Add(new TextObject("+c", 11, nZ + nZ.Normalized() * r * 2, r * 2 + 0.01, true, new Material(C4.Blue), gl)); // 261231Cl 変更: 1.5 → 2 (+a・+b と同じ)
         obj.Add(new Sphere(-nZ, r * 1.5, new Material(C4.Blue), DrawingMode.Surfaces));
         obj.Add(new TextObject("-c", 11, -nZ - nZ.Normalized() * r * 1.5, r * 1.5 + 0.01, true, new Material(C4.Blue), gl));
         return obj;

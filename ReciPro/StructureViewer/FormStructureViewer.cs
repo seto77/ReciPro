@@ -1116,7 +1116,9 @@ public partial class FormStructureViewer : FormBase
         sw.Restart();
         glControlMain.DeleteAllObjects();
         glControlMain.AddObjects(GLObjects);
-        toolStripStatusLabelInitialization.Text += $" and sent to OpenGL ({StatusBarHelper.FormatElapsed(sw.Elapsed)}.)  ";// 260520Cl 時間表記を統一
+        //toolStripStatusLabelInitialization.Text += $" and sent to OpenGL ({StatusBarHelper.FormatElapsed(sw.Elapsed)}.)  ";// 260520Cl 時間表記を統一 // 261231Cl 変更前
+        // 261231Cl 変更: 対称要素の設定だけを変えたときに、同じ文が後ろへ増え続けないよう、前の文を除いてから足す
+        toolStripStatusLabelInitialization.Text = toolStripStatusLabelInitialization.Text.Split(" and sent to OpenGL")[0] + $" and sent to OpenGL ({StatusBarHelper.FormatElapsed(sw.Elapsed)}.)  ";
         textBoxCalcInformation.AppendText($"Trasfer: {sw.ElapsedMilliseconds}ms.\r\n");
 
     }
@@ -1945,9 +1947,9 @@ public partial class FormStructureViewer : FormBase
         {
             SkipEvent = true;
             if (button.Name.Contains("Center"))
-                numericBoxACenter.Value = numericBoxBCenter.Value = numericBoxCCenter.Value = Convert.ToDouble(button.Tag as string);
+                numericBoxACenter.Value = numericBoxBCenter.Value = numericBoxCCenter.Value = Convert.ToDouble(button.Tag as string, System.Globalization.CultureInfo.InvariantCulture); // 261231Cl 変更: 小数点がコンマの地域でも "0.5" を 0.5 と読む
             else
-                numericBoxARange.Value = numericBoxBRange.Value = numericBoxCRange.Value = Convert.ToDouble(button.Tag as string);
+                numericBoxARange.Value = numericBoxBRange.Value = numericBoxCRange.Value = Convert.ToDouble(button.Tag as string, System.Globalization.CultureInfo.InvariantCulture); // 261231Cl 変更: 小数点がコンマの地域でも "0.5" を 0.5 と読む
             SkipEvent = false;
 
             SetGLObjects();

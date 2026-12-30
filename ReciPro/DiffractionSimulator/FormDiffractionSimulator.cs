@@ -2503,7 +2503,8 @@ public partial class FormDiffractionSimulator : FormBase
             {
                 var list = lineCrystal.VectorOfG.OrderByDescending(g => g.RelativeIntensity).ToList(); // 261212Cl (Q3): formMain.Crystal → lineCrystal
                 var max = Math.Min(numericBoxKikuchiThresholdOfStructureFactor.ValueInteger, lineCrystal.VectorOfG.Length); // 261212Cl (Q3)
-                while (max + 1 < lineCrystal.VectorOfG.Length) // 261212Cl (Q3)
+                //while (max + 1 < lineCrystal.VectorOfG.Length) // 261212Cl (Q3) // 261231Cl 変更前: 等価な組が並びの最後まで続くとき、最後の 1 本が落ちていた
+                while (max > 0 && max < lineCrystal.VectorOfG.Length) // 261231Cl 変更
                 {
                     if (SymmetryStatic.CheckEquivalentPlanes(list[max - 1].Index, list[max].Index, formMain.Crystal.Symmetry))
                         max++;
@@ -2781,6 +2782,7 @@ public partial class FormDiffractionSimulator : FormBase
                 var inversePos = convertScreenToReciprocal(e.X, e.Y, true);
                 //上で求めた逆空間点と、もっとも近い逆格子点を検索
                 var g = formMain.Crystal.VectorOfG.MinBy(g => (g - inversePos).Length2);
+                if (g is null) return; // 261231Cl 追加: 画面の範囲に反射が 1 つも無いとき (以前は NullReferenceException)
 
                 var vec = formMain.Crystal.RotationMatrix * g;
                 var dev = Math.Abs(EwaldRadius - Math.Sqrt(vec.Length2 - 2 * vec.Z * EwaldRadius + EwaldRadius * EwaldRadius));
@@ -2888,7 +2890,9 @@ public partial class FormDiffractionSimulator : FormBase
         labelTwoThetaDeg.Text = $"2θ: {twoThetaDeg:g4}°";
         labelTwoThetaRad.Text = $"2θ: {(twoThetaRad < 0.1 ? $"{twoThetaRad * 1000:g4} mrad" : $"{twoThetaRad:g4} rad")}";
 
-        if (splitContainer1.Panel1.Controls.GetChildIndex(graphicsBox) != 0 && e.X > tabControl.Width || e.Y > tabControl.Height - 20)
+        // 261231Cl 変更前: graphicsBox は Panel1 のただ 1 つの子なので、タブの右側へ出たときには働かず、下側ではマウスが動くたびに描き直していた
+        //if (splitContainer1.Panel1.Controls.GetChildIndex(graphicsBox) != 0 && e.X > tabControl.Width || e.Y > tabControl.Height - 20)
+        if (splitContainer1.Parent.Controls.GetChildIndex(splitContainer1) != 0 && (e.X > tabControl.Width || e.Y > tabControl.Height - 20)) // 261231Cl 変更: 設定のタブが画像の前にあるときだけ、画像を前に出す
         {
             splitContainer1.BringToFront();
             graphicsBox.Refresh();
@@ -3691,10 +3695,14 @@ public partial class FormDiffractionSimulator : FormBase
             //まず、作成する画像の縦横ピクセル数を決める
             var top_left = convertScreenToDetector(0, 0);
             var bottom_rihgt = convertScreenToDetector(graphicsBox.ClientSize.Width, graphicsBox.ClientSize.Height);
-            var width = (int)((bottom_rihgt.X - top_left.X) / resolution + 1);
-            var height = (int)((bottom_rihgt.Y - top_left.Y) / resolution + 1);
+            // 261231Cl 変更前: 水平・垂直反転のとき、差が負になって例外になっていた
+            //var width = (int)((bottom_rihgt.X - top_left.X) / resolution + 1);
+            //var height = (int)((bottom_rihgt.Y - top_left.Y) / resolution + 1);
+            var width = (int)(Math.Abs(bottom_rihgt.X - top_left.X) / resolution + 1); // 261231Cl 変更: 反転していても検出器の座標の向きで書く (円盤ごとの保存と同じ)
+            var height = (int)(Math.Abs(bottom_rihgt.Y - top_left.Y) / resolution + 1);
             //作成する画像の中心座標
-            var center = new PointD(-top_left.X, -top_left.Y) / resolution;
+            //var center = new PointD(-top_left.X, -top_left.Y) / resolution; // 261231Cl 変更前
+            var center = new PointD(-Math.Min(top_left.X, bottom_rihgt.X), -Math.Min(top_left.Y, bottom_rihgt.Y)) / resolution; // 261231Cl 変更
 
             //画像の情報を格納する行列を作成
             var imageArray = new float[width * height];

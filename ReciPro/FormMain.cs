@@ -1170,9 +1170,14 @@ public partial class FormMain : FormBase
                 return Matrix3D.Rot(axis, angle);
             var (u, v, w) = indexControlAxis.Values;
             var (h, k, l) = indexControlPlane.Values;
-            var newAxis = checkBoxFixAxis.Checked ?
-                 cry.RotationMatrix * (u * Crystal.A_Axis + v * Crystal.B_Axis + w * Crystal.C_Axis) :
-                 cry.RotationMatrix * (h * Crystal.A_Star + k * Crystal.B_Star + l * Crystal.C_Star);                // 260422Cl HKLControl revert
+            // 261231Cl 変更前: 格子の違う結晶を複数選んで回すと、2 つ目以降は指定した指数とずれた軸のまわりに回っていた
+            //var newAxis = checkBoxFixAxis.Checked ?
+            //     cry.RotationMatrix * (u * Crystal.A_Axis + v * Crystal.B_Axis + w * Crystal.C_Axis) :
+            //     cry.RotationMatrix * (h * Crystal.A_Star + k * Crystal.B_Star + l * Crystal.C_Star);                // 260422Cl HKLControl revert
+            if (cry.A_Axis == null || cry.A_Star == null) cry.SetAxis();
+            var newAxis = checkBoxFixAxis.Checked ? // 261231Cl 変更: その結晶自身の軸を使う
+                 cry.RotationMatrix * (u * cry.A_Axis + v * cry.B_Axis + w * cry.C_Axis) :
+                 cry.RotationMatrix * (h * cry.A_Star + k * cry.B_Star + l * cry.C_Star);
             return Matrix3D.Rot(newAxis, Vector3DBase.AngleBetVectors(newAxis, axis) < Math.PI / 2 ? angle : -angle);
         }
 
@@ -1876,18 +1881,30 @@ public partial class FormMain : FormBase
         //renameTextBox.Text = listBox.SelectedItem.ToString(); // 261105Cl 変更前 (2 行)
         //renameTextBox.Tag = listBox.SelectedIndex;
         renameTextBox.Text = listBox.Items[target].ToString(); // 261105Cl 変更
-        renameTextBox.Tag = target;
+        //renameTextBox.Tag = target; // 261231Cl 変更前
+        renameTextBox.Tag = listBox.Items[target]; // 261231Cl 変更: 行の番号でなく結晶そのものを控える (改名の途中で一覧が入れ替わると、無関係な結晶の名前を書き換えるか、例外になっていた)
         groupBoxCrystalList.Controls.Add(renameTextBox);
         renameTextBox.BringToFront();
         renameTextBox.Focus();
     }
     void renameTextBox_Leave(object sender, EventArgs e)
     {
-        if (groupBoxCrystalList.Controls.Contains(renameTextBox) && renameTextBox.Tag is int index)
+        // 261231Cl 変更前
+        //if (groupBoxCrystalList.Controls.Contains(renameTextBox) && renameTextBox.Tag is int index)
+        //{
+        //    var crystal = (Crystal)listBox.Items[index];
+        //    crystal.Name = renameTextBox.Text;
+        //    listBox.Items[index] = crystal;
+        //    groupBoxCrystalList.Controls.Remove(renameTextBox);
+        //}
+        if (groupBoxCrystalList.Controls.Contains(renameTextBox) && renameTextBox.Tag is Crystal crystal) // 261231Cl 変更
         {
-            var crystal = (Crystal)listBox.Items[index];
-            crystal.Name = renameTextBox.Text;
-            listBox.Items[index] = crystal;
+            var index = listBox.Items.Cast<object>().ToList().FindIndex(o => ReferenceEquals(o, crystal));
+            if (index >= 0) // 一覧に残っているときだけ名前を変える
+            {
+                crystal.Name = renameTextBox.Text;
+                listBox.Items[index] = crystal;
+            }
             groupBoxCrystalList.Controls.Remove(renameTextBox);
         }
     }
@@ -1900,8 +1917,11 @@ public partial class FormMain : FormBase
         if (e.KeyCode == Keys.Escape)
         {
             //renameTextBox.Text = listBox.SelectedItem.ToString(); // 261105Cl 変更前
-            if (renameTextBox.Tag is int index && (uint)index < (uint)listBox.Items.Count) // 261105Cl 変更: 改名している行の元の名前に戻す
-                renameTextBox.Text = listBox.Items[index].ToString();
+            // 261231Cl 変更前 (2 行)
+            //if (renameTextBox.Tag is int index && (uint)index < (uint)listBox.Items.Count) // 261105Cl 変更: 改名している行の元の名前に戻す
+            //    renameTextBox.Text = listBox.Items[index].ToString();
+            if (renameTextBox.Tag is Crystal crystal) // 261231Cl 変更
+                renameTextBox.Text = crystal.ToString();
             renameTextBox_Leave(sender, e);
         }
     }

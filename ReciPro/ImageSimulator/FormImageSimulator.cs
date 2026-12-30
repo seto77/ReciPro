@@ -184,7 +184,8 @@ public partial class FormImageSimulator : FormBase
                 values = cache.Values;
             }
             catch { values = null; }
-            if (values == null)
+            //if (values == null) // 261231Cl 変更前
+            if (values is not { Length: > 0 }) // 261231Cl 変更: 空の欄も知らせる (Simulate を押しても、黙って何も起きなかった)
             {
                 // MessageBox.Show("Values in Thickness list are invalid."); // 261220Cl 変更前
                 notifyRun("Values in Thickness list are invalid.", "");
@@ -226,7 +227,8 @@ public partial class FormImageSimulator : FormBase
                 values = cache.Values;
             }
             catch { values = null; }
-            if (values == null)
+            //if (values == null) // 261231Cl 変更前
+            if (values is not { Length: > 0 }) // 261231Cl 変更: 空の欄も知らせる (Simulate を押しても、黙って何も起きなかった)
             {
                 // MessageBox.Show("Values in Defocus list are invalid."); // 261220Cl 変更前
                 notifyRun("Values in Defocus list are invalid.", "");
@@ -1319,6 +1321,11 @@ public partial class FormImageSimulator : FormBase
     /// 理由は LastSimulationFailure に残してマクロの例外にし、続けるかの問いには「続ける」とする</summary>
     private bool notifyRun(string text, string caption, bool ask = false)
     {
+        if (realtimeRun) // 261231Cl 追加: 回すたびにダイアログが開かないよう、状態の欄に出すだけにする
+        {
+            toolStripStatusLabel1.Text = text;
+            return true;
+        }
         if (!macroRun)
             return MessageBox.Show(text, caption, ask ? MessageBoxButtons.OKCancel : MessageBoxButtons.OK, MessageBoxIcon.Warning) == DialogResult.OK;
         if (!ask) LastSimulationFailure ??= text;
@@ -1836,14 +1843,18 @@ public partial class FormImageSimulator : FormBase
     /// <summary>261212Cl 追加 (束 S1.4): 今グリッドに表示している (保存する) 像の種類。最後に計算した種類と違うことがある (モードを戻して表示だけを作り直したとき)</summary>
     public ImageModes? DisplayedImageMode { get; private set; }
 
+    private bool realtimeRun; // 261231Cl 追加: リアルタイム計算 (結晶を回すたびの HRTEM) の最中か
+
     public void SimulateHRTEM(bool realtimeMode = false)
     {
+        realtimeRun = realtimeMode; // 261231Cl 追加
         // 261118Cl 追加 (codex2 第 9 回): 動力学の計算の数値の失敗は操作全体で受け、今回の像を出さずに状態の欄へ出す (前の像は残るのでその旨も)
         LastSimulationFailure = null; // 261118Cl 追加 (codex2 第 10 回)
         LastSimulationCompleted = false; // 261118Cl 追加 (codex2 第 11 回)
         try { SimulateHRTEMCore(realtimeMode); }
         // catch (NumericFailureException ex) { toolStripStatusLabel1.Text = $"HRTEM failed (the previous image is kept): {ex.Message}"; } // 261118Cl 変更前
         catch (NumericFailureException ex) { toolStripStatusLabel1.Text = LastSimulationFailure = $"HRTEM failed (the previous image is kept): {ex.Message}"; } // 261118Cl 変更: 文を残す
+        finally { realtimeRun = false; } // 261231Cl 追加
     }
 
     /// <summary>261118Cl 追加: SimulateHRTEM の本体 (旧の SimulateHRTEM の中身。数値の失敗の受けを外側に置くため分けた)</summary>

@@ -66,7 +66,8 @@ LEGACY_EN_RENAMES = {
 }
 
 # サイトルート直下で、言語ディレクトリや生成物として扱う (= 英語ページではない) トップ階層。
-_RESERVED_TOP = {"en", "ja", "assets", "search"}
+# 261231Cl 変更: 後から増えた 9 言語を足した (英語のページとして、不要な /en/de/… → /de/… などを作っていた)
+_RESERVED_TOP = {"en", "ja", "de", "es", "fr", "it", "ko", "pt", "ru", "zh-Hans", "zh-Hant", "assets", "search"}
 
 _STUB = (
     "<!doctype html>\n"

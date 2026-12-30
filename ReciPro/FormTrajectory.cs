@@ -193,10 +193,12 @@ public partial class FormTrajectory : FormBase
             //var energies = BSEs.Select(e => energy - e[^1].e); // 261105Cl 変更前: 失ったエネルギー (E0 - E_escape) を数えていた
             var energies = BSEs.Select(e => e[^1].e); // 261105Cl 変更: 見出し・マニュアルどおり、脱出時にまだ持っているエネルギー (keV) を数える
 
-            double step = 0.1;//kev単位
+            //double step = 0.1;//kev単位 // 261231Cl 変更前
+            double step = Math.Min(0.1, energy - EnergyThreshold);//kev単位 // 261231Cl 変更: 入射エネルギーがしきい値に近いとき、ビンの上端が入射エネルギーを超えないように
             //double lower = 0, upper = energy - EnergyThreshold; // 261105Cl 変更前
             double lower = EnergyThreshold, upper = energy; // 261105Cl 変更: 脱出時のエネルギーはしきい値〜E0 (ビン数は従来と同じ)
-            int nBuckets = (int)((upper - lower) / step);
+            //int nBuckets = (int)((upper - lower) / step); // 261231Cl 変更前
+            int nBuckets = Math.Max(1, (int)((upper - lower) / step)); // 261231Cl 変更: 入射エネルギーがしきい値に近いとき、0 個になって例外になっていた
 
             var hist = new MathNet.Numerics.Statistics.Histogram(energies, nBuckets, lower, lower + nBuckets * step);
 

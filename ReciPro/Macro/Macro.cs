@@ -282,10 +282,11 @@ public class Macro : MacroBase
             ReciPro.DifSim.Open()
             ReciPro.DifSim.Source_Electron()
             ReciPro.DifSim.Energy = 200
-            for i in range(36):
-                ReciPro.Dir.RotateAroundAxisInDeg(0, 0, 1, 10)
-                fname = dir_path + "tilt_" + str(i * 10).zfill(3) + ".png"
-                ReciPro.DifSim.SaveAsPng(fname)
+            if dir_path:
+                for i in range(36):
+                    ReciPro.Dir.RotateAroundAxisInDeg(0, 0, 1, 10)
+                    fname = dir_path + "tilt_" + str(i * 10).zfill(3) + ".png"
+                    ReciPro.DifSim.SaveAsPng(fname)
             """,
             "07-01. 傾斜シリーズ (回転 + 保存)",
             """
@@ -294,10 +295,11 @@ public class Macro : MacroBase
             ReciPro.DifSim.Open()
             ReciPro.DifSim.Source_Electron()
             ReciPro.DifSim.Energy = 200
-            for i in range(36):
-                ReciPro.Dir.RotateAroundAxisInDeg(0, 0, 1, 10)
-                fname = dir_path + "tilt_" + str(i * 10).zfill(3) + ".png"
-                ReciPro.DifSim.SaveAsPng(fname)
+            if dir_path:
+                for i in range(36):
+                    ReciPro.Dir.RotateAroundAxisInDeg(0, 0, 1, 10)
+                    fname = dir_path + "tilt_" + str(i * 10).zfill(3) + ".png"
+                    ReciPro.DifSim.SaveAsPng(fname)
             """
         ),
         (
@@ -326,10 +328,11 @@ public class Macro : MacroBase
             ReciPro.DifSim.Open()
             ReciPro.DifSim.Source_Electron()
             ReciPro.Dir.ProjectAlongAxis(0, 0, 1)
-            for kev in range(100, 301, 50):
-                ReciPro.DifSim.Energy = kev
-                fname = dir_path + "energy_" + str(kev) + "keV.png"
-                ReciPro.DifSim.SaveAsPng(fname)
+            if dir_path:
+                for kev in range(100, 301, 50):
+                    ReciPro.DifSim.Energy = kev
+                    fname = dir_path + "energy_" + str(kev) + "keV.png"
+                    ReciPro.DifSim.SaveAsPng(fname)
             """,
             "07-03. 加速電圧シリーズ",
             """
@@ -338,10 +341,11 @@ public class Macro : MacroBase
             ReciPro.DifSim.Open()
             ReciPro.DifSim.Source_Electron()
             ReciPro.Dir.ProjectAlongAxis(0, 0, 1)
-            for kev in range(100, 301, 50):
-                ReciPro.DifSim.Energy = kev
-                fname = dir_path + "energy_" + str(kev) + "keV.png"
-                ReciPro.DifSim.SaveAsPng(fname)
+            if dir_path:
+                for kev in range(100, 301, 50):
+                    ReciPro.DifSim.Energy = kev
+                    fname = dir_path + "energy_" + str(kev) + "keV.png"
+                    ReciPro.DifSim.SaveAsPng(fname)
             """
         ),
         (
@@ -420,16 +424,18 @@ public class Macro : MacroBase
             # with the coordination polyhedra as edge frames (the atoms inside stay visible).
             # The file extension picks the format: .stl = single color, .3mf = colored by element.
             d = ReciPro.File.GetDirectoryPath()
-            ReciPro.StructureViewer.Export3DModel(d + 'model_60mm.stl', maxSizeInMM=60)
-            ReciPro.StructureViewer.Export3DModel(d + 'model_edges_60mm.stl', maxSizeInMM=60, polyhedraAsEdges=True)
+            if d:
+                ReciPro.StructureViewer.Export3DModel(d + 'model_60mm.stl', maxSizeInMM=60)
+                ReciPro.StructureViewer.Export3DModel(d + 'model_edges_60mm.stl', maxSizeInMM=60, polyhedraAsEdges=True)
             """,
             "10. 3Dプリント用モデルの一括出力",
             """
             # 表示中の構造を 3D プリント用に出力します: 既定のソリッド模型と、配位多面体を稜線枠に
             # した変種 (中の原子が見えます)。拡張子で形式が決まります (.stl = 単色, .3mf = 元素色分け)。
             d = ReciPro.File.GetDirectoryPath()
-            ReciPro.StructureViewer.Export3DModel(d + 'model_60mm.stl', maxSizeInMM=60)
-            ReciPro.StructureViewer.Export3DModel(d + 'model_edges_60mm.stl', maxSizeInMM=60, polyhedraAsEdges=True)
+            if d:
+                ReciPro.StructureViewer.Export3DModel(d + 'model_60mm.stl', maxSizeInMM=60)
+                ReciPro.StructureViewer.Export3DModel(d + 'model_edges_60mm.stl', maxSizeInMM=60, polyhedraAsEdges=True)
             """
         ),
     ];
@@ -447,7 +453,8 @@ public class Macro : MacroBase
         private FormMain main => _p.main;
 
         // (260414Ch) Help text revised to describe the actual return value and dialog behavior.
-        [Help("Returns a directory path ending with '\\'. If 'filename' is omitted, opens a folder selection dialog; otherwise returns the directory that contains 'filename'.", "string filename")]
+        // 261231Cl 変更: 取り消したときの戻り値を書き足した
+        [Help("Returns a directory path ending with '\\'. If 'filename' is omitted, opens a folder selection dialog (an empty string is returned if canceled); otherwise returns the directory that contains 'filename'.", "string filename")]
         public string GetDirectoryPath(string filename = "") => Execute<string>(new Func<string>(() => getDirectoryPath(filename)));
         private static string getDirectoryPath(string filename = "")
         {
@@ -459,7 +466,8 @@ public class Macro : MacroBase
             }
             else
                 path = System.IO.Path.GetDirectoryName(filename);
-            return path + "\\";
+            //return path + "\\"; // 261231Cl 変更前
+            return string.IsNullOrEmpty(path) ? "" : path + "\\"; // 261231Cl 変更: 取り消したときは空文字 (以前は "\\" = 今のドライブの根を返していた)
         }
 
         [Help("Opens a file selection dialog and returns the full path of the selected file, or an empty string if canceled.")]
@@ -876,7 +884,8 @@ public class Macro : MacroBase
             double[] cell = [c.A * 10, c.B * 10, c.C * 10, c.Alpha / Math.PI * 180, c.Beta / Math.PI * 180, c.Gamma / Math.PI * 180];
             for (int i = 0; i < 6; i++)
                 p.Cell[i] = cell[i];
-            p.Carried.AddRange(c.Atoms);
+            //p.Carried.AddRange(c.Atoms); // 261231Cl 変更前
+            p.Carried.AddRange(c.Atoms.Select(a => (Atoms)a.Clone())); // 261231Cl 変更: 複製して持つ (Commit で空間群や格子を変えると、一覧に残る元の結晶の原子まで書き換わっていた)
             return p;
         }
 

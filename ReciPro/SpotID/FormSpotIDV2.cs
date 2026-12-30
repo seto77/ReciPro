@@ -214,7 +214,10 @@ public partial class FormSpotIDV2 : FormBase
         }
         //else if (fileName.EndsWith("tif") && Ring.TIA_PixelSize != 0) // 261105Cl 変更前
         else if (fileName.EndsWith("tif", StringComparison.OrdinalIgnoreCase) && Ring.TIA_PixelSize != 0) // 261105Cl
+        {
+            radioButtonPixelSizeUnitReal.Checked = true; // 261231Cl 追加: 下の値は mm (単位が nm⁻¹ のままだと、nm⁻¹ の値として読まれていた)
             PixelSize = WaveLength * CameraLength / Ring.TIA_PixelSize * 1E-11;
+        }
 
         var p = scalablePictureBoxAdvanced.PseudoBitmap;
 
@@ -649,6 +652,7 @@ public partial class FormSpotIDV2 : FormBase
     // 260428Cl async 化: 再フィッティングループを Task.Run + IProgress<int> でバックグラウンドへ移行
     private async void buttonRefit_Click(object sender, EventArgs e)
     {
+        if (dataSet.DataTableSpot.Rows.Count == 0) return; // 261231Cl 追加: スポットが無ければ何もしない (例外になり、フォームが無効のまま戻らなかった)
         var p = scalablePictureBoxAdvanced.PseudoBitmap;
         if (p == null || p.SrcValuesGray == null) return;
 

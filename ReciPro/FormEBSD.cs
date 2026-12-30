@@ -369,7 +369,8 @@ public partial class FormEBSD : FormBase
         {
             if (mcDepthGrid is { Length: > 0 }) return [.. mcDepthGrid]; //260921Cl 追加
             var thicknessArray = new List<double>();
-            for (double thickness = numericBoxThicknessStart.Value; thickness <= numericBoxThicknessEnd.Value; thickness += numericBoxThicknessStep.Value)
+            //for (double thickness = numericBoxThicknessStart.Value; thickness <= numericBoxThicknessEnd.Value; thickness += numericBoxThicknessStep.Value) // 261231Cl 変更前
+            for (double thickness = numericBoxThicknessStart.Value; thickness <= numericBoxThicknessEnd.Value + 0.0000001; thickness += numericBoxThicknessStep.Value) // 261231Cl 変更: 足し込みの丸め誤差で、終わりの深さが落ちないように (EnergyArray と同じ余裕)
                 thicknessArray.Add(thickness);
             return [.. thicknessArray];
         }
@@ -2511,7 +2512,8 @@ public partial class FormEBSD : FormBase
 
     /// <summary>D&amp;D で受け付ける実測画像の拡張子 (要件: tiff/png/bmp/jpg)。260724Cl 追加</summary>
     private static bool IsExperimentalImageFile(string path)
-        => Path.GetExtension(path).ToLower() is ".tif" or ".tiff" or ".png" or ".bmp" or ".jpg" or ".jpeg";
+        //=> Path.GetExtension(path).ToLower() is ".tif" or ".tiff" or ".png" or ".bmp" or ".jpg" or ".jpeg"; // 261231Cl 変更前
+        => Path.GetExtension(path).ToLowerInvariant() is ".tif" or ".tiff" or ".png" or ".bmp" or ".jpg" or ".jpeg";
 
     private void FormEBSD_DragEnter(object sender, DragEventArgs e)
         => e.Effect = e.Data?.GetData(DataFormats.FileDrop) is string[] files && files.Any(IsExperimentalImageFile)
@@ -5716,7 +5718,8 @@ public partial class FormEBSD : FormBase
     private void dataGridViewEbsdCandidates_SelectionChanged(object sender, EventArgs e)
     {
         if (skipCandidateSelectionEvent || orientationCandidates == null || dataGridViewEbsdCandidates.SelectedRows.Count == 0) return;
-        int idx = dataGridViewEbsdCandidates.SelectedRows[0].Index;
+        //int idx = dataGridViewEbsdCandidates.SelectedRows[0].Index; // 261231Cl 変更前
+        int idx = (int)dataGridViewEbsdCandidates.SelectedRows[0].Cells[0].Value; // 261231Cl 変更: 見出しのクリックで並べ替えると行の位置と候補の番号がずれるので、先頭の列 (#) の番号を使う
         if ((uint)idx >= (uint)orientationCandidates.Count) return;
         //260921Cl 追加: 幾何も最適化した候補は、方位と一緒に検出器中心も適用する
         //(作者が「+ 幾何」を明示的に選んだときだけ Geometry が入るので、黙って幾何が変わることはない)

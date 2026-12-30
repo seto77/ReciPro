@@ -193,13 +193,17 @@ public partial class FormExport3DModel : FormBase
         //MmPerNm = radioButtonFit.Checked // 261105Cl 変更前: 枠・稜線の円柱の太さを数えず、出力が最大寸法を直径の分だけ超えていた
         //    ? (maxExtent > 0 ? (double)numericUpDownMaxSize.Value / maxExtent : 1)
         //    : (double)numericUpDownScale.Value;
+        // 261231Cl 追加 (下から移した): 最大寸法の指定から固定スケールへ切り替えたとき (先に radioButtonFit が外れる)、直前の実効スケールを初期値にする
+        if (sender == radioButtonFit && !radioButtonFit.Checked && MmPerNm > 0)
+            numericUpDownScale.Value = Math.Clamp((decimal)Math.Round(MmPerNm, 3), numericUpDownScale.Minimum, numericUpDownScale.Maximum);
         MmPerNm = radioButtonFit.Checked // 261105Cl 変更
             ? (maxExtent > 0 ? ModelExporter.FitScale(boxes, (double)numericUpDownMaxSize.Value) : 1)
             : (double)numericUpDownScale.Value;
         var outputMm = ModelExporter.OutputSizeMm(boxes, MmPerNm); // 261105Cl 追加: 円柱の太さを含めた出力寸法
-        //固定スケールに切り替えた瞬間は直前の実効スケールを初期値にする (寸法指定からの連続性)
-        if (sender == radioButtonScale && radioButtonScale.Checked)
-            numericUpDownScale.Value = Math.Clamp((decimal)Math.Round(MmPerNm, 3), numericUpDownScale.Minimum, numericUpDownScale.Maximum);
+        // 261231Cl 変更前: この時点の MmPerNm は、もう固定スケールの欄の値で上書きされていて、欄は変わらなかった
+        ////固定スケールに切り替えた瞬間は直前の実効スケールを初期値にする (寸法指定からの連続性)
+        //if (sender == radioButtonScale && radioButtonScale.Checked)
+        //    numericUpDownScale.Value = Math.Clamp((decimal)Math.Round(MmPerNm, 3), numericUpDownScale.Minimum, numericUpDownScale.Maximum);
 
         numericUpDownMaxSize.Enabled = radioButtonFit.Checked;
         numericUpDownScale.Enabled = radioButtonScale.Checked;

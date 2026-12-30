@@ -128,7 +128,8 @@ public partial class FormSpotIDv1 : FormBase
 
         double rot = 0;//回転を決める
         if (checkBoxEquivalentPhoto1L2Photo2L2.Checked)
-            rot = Math.Atan2(photo2.P2.Y, photo2.P2.X) - Math.Atan2(photo1.P2.Y, photo1.P2.X);
+            //rot = Math.Atan2(photo2.P2.Y, photo2.P2.X) - Math.Atan2(photo1.P2.Y, photo1.P2.X); // 261231Cl 変更前
+            rot = Math.Atan2(photo1.P2.Y, photo1.P2.X) - Math.Atan2(photo2.P2.Y, photo2.P2.X); // 261231Cl 変更: 写真 2 の L2 を写真 1 の L2 に合わせる向き (写真 3 の式と同じ)
         photo2.Rot(rot);
 
         pictureBoxPhoto2.Image = DrawPic(photo2, pictureBoxPhoto2.Size, mag);
@@ -313,6 +314,7 @@ public partial class FormSpotIDv1 : FormBase
     private void buttonSearch_Click(object sender, EventArgs e)
     {
         if (formMain.Crystal == null || formMain.Crystal.A * formMain.Crystal.B * formMain.Crystal.C == 0) return;
+        textBox_TextChanged(new object(), new EventArgs()); // 261231Cl 追加: 加速電圧・許容誤差だけを変えた後も、今の値で探す (buttonSearchAll_Click と同じ)
         var za = new List<ZoneAxis>();
 
         PhotoInformation photo;
