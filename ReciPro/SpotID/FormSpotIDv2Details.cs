@@ -81,8 +81,13 @@ public partial class FormSpotIDv2Details : FormBase
         // 261126Cl 追加 (codex2 査読 s4 中): 旧い CSV (A・η が旧い定義) を読んだ表では、旧い係数を今の式で描くので保存時の曲線と違いうる。題でそのことを知らせる
         baseTitle ??= Text;
         Text = FormSpotID.spotTableHasLegacyIntensity
-            ? baseTitle + Localization.Loc(en: "  (the table has spots with the old definition of A and η; their curves are not the saved ones — refit them)",
-                ja: "  (表に旧い定義の A・η の行があります。その曲線は保存時のものではありません。フィットし直してください)")
+            // ? baseTitle + Localization.Loc(en: "  (the table has spots with the old definition of A and η; their curves are not the saved ones — refit them)",
+            //     ja: "  (表に旧い定義の A・η の行があります。その曲線は保存時のものではありません。フィットし直してください)") // 261231Cl 変更前
+            ? baseTitle + Localization.Loc(en: "  (A and η of the old definition: fit the spots again)", ja: "  (旧い定義の A・η: 再フィットが必要)", // 261231Cl 変更: 短くし、11 言語に
+                de: "  (A und η nach alter Definition: Reflexe neu anpassen)", fr: "  (A et η selon l'ancienne définition : ajuster de nouveau les taches)",
+                es: "  (A y η con la definición antigua: volver a ajustar las manchas)", pt: "  (A e η com a definição antiga: ajustar os pontos novamente)",
+                it: "  (A e η con la vecchia definizione: ripetere il fit degli spot)", ru: "  (A и η по старому определению: повторите подгонку рефлексов)",
+                zhHans: "  (A、η 为旧定义：请重新拟合斑点)", zhHant: "  (A、η 為舊定義：請重新擬合斑點)", ko: "  (이전 정의의 A·η: 스폿을 다시 피팅하세요)")
             : baseTitle;
         var funcs = new List<Marquardt.Function>
             {

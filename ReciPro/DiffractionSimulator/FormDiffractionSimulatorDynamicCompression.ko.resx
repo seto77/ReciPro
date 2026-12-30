@@ -180,11 +180,11 @@
 격자에 일축 압축을 적용합니다.</value>
   </data>
   <data name="numericBoxOmegaStep.ToolTip" xml:space="preserve">
-    <value>'Increment Ω'가 활성화되어 있을 때 반복마다
+    <value>'증분 Ω'가 활성화되어 있을 때 반복마다
 적용되는 Ω 각도 증분(°)입니다.</value>
   </data>
   <data name="numericBoxOmegaTimes.ToolTip" xml:space="preserve">
-    <value>'Increment Ω'가 활성화되어 있을 때의 반복 횟수입니다.</value>
+    <value>'증분 Ω'가 활성화되어 있을 때의 반복 횟수입니다.</value>
   </data>
   <data name="radioButton2018Model.ToolTip" xml:space="preserve">
     <value>2018년 회전 모델을 사용합니다(회전축이

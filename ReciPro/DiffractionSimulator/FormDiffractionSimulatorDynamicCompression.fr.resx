@@ -182,10 +182,10 @@ normale au plan choqué dans la région relâchée.</value>
   </data>
   <data name="numericBoxOmegaStep.ToolTip" xml:space="preserve">
     <value>Incrément d'angle Ω (°) appliqué à chaque
-répétition lorsque « Increment Ω » est activé.</value>
+répétition lorsque « Incrément Ω » est activé.</value>
   </data>
   <data name="numericBoxOmegaTimes.ToolTip" xml:space="preserve">
-    <value>Nombre de répétitions lorsque « Increment Ω » est activé.</value>
+    <value>Nombre de répétitions lorsque « Incrément Ω » est activé.</value>
   </data>
   <data name="radioButton2018Model.ToolTip" xml:space="preserve">
     <value>Utiliser le modèle de rotation 2018 (axes de rotation

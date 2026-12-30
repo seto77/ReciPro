@@ -1980,7 +1980,10 @@ public partial class FormDiffractionSimulator : FormBase
             kikuchiProfiles ??= []; //初回失敗でも freshness が成立するように (非 null が条件)
             kikuchiProfilesKey = key;
             kikuchiFailure = ex.Message; // 261118Cl 追加 (codex2 第 11 回)
-            labelKikuchiNotice.Text = Crystallography.Localization.Loc(en: "Dynamical band error: ", ja: "動力学バンド計算エラー: ") + ex.Message; //260806Cl i18n
+            // labelKikuchiNotice.Text = Crystallography.Localization.Loc(en: "Dynamical band error: ", ja: "動力学バンド計算エラー: ") + ex.Message; //260806Cl i18n // 261231Cl 変更前
+            labelKikuchiNotice.Text = Crystallography.Localization.Loc(en: "Dynamical band error: ", ja: "動力学バンド計算エラー: ", de: "Fehler der dynamischen Bandberechnung: ", // 261231Cl 変更: 残りの 9 言語を追加
+                fr: "Erreur du calcul dynamique des bandes : ", es: "Error en el cálculo dinámico de bandas: ", pt: "Erro no cálculo dinâmico das bandas: ", it: "Errore nel calcolo dinamico delle bande: ",
+                ru: "Ошибка динамического расчёта полос: ", zhHans: "动力学菊池带计算错误: ", zhHant: "動力學菊池帶計算錯誤: ", ko: "동역학 밴드 계산 오류: ") + ex.Message;
             return;
         }
 

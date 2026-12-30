@@ -1477,6 +1477,22 @@ public class McpServerTests
         Assert.Contains("show_result", (string)result["message"]);
     }
 
+    /// <summary>261231Cl 追加: 新しい版の有無。GitHub につながらない環境では、つながらないことを答える</summary>
+    [Fact]
+    public void CheckForUpdatesAnswersOnly()
+    {
+        using var s = new McpServerProcess();
+        s.Initialize();
+        var r = s.Call("check_for_updates", [])["structuredContent"]!;
+        if (r["error"] is { } error)
+            Assert.Equal("UPDATE_CHECK_FAILED", (string)error["code"]);
+        else
+        {
+            Assert.Matches(@"^\d\.\d{3}$", (string)r["current_version"]);
+            Assert.Equal((bool)r["update_available"], r["latest_version"] != null && r["release_page"] != null);
+        }
+    }
+
     /// <summary>261220Cl 追加: job_status は仕事の終わりを待って答える。待っている間も他の呼び出しは動き、接続が切れれば待つのをやめる</summary>
     [Fact]
     public void JobStatusWaitsForTheEnd()

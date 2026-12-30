@@ -41,6 +41,16 @@ public partial class FormPresets : FormBase
     public FormPresets()
     {
         InitializeComponent();
+        // 261231Cl 追加: 題・ボタンが、どの言語でも英語のままだった (語はマニュアルの「プリセット一覧」の節と同じ)
+        Text = Crystallography.Localization.Loc(en: "Preset list", ja: "プリセット一覧", de: "Voreinstellungsliste", fr: "Liste des préréglages", es: "Lista de preajustes", pt: "Lista de predefinições", it: "Elenco dei preset", ru: "Список пресетов", zhHans: "预设列表", zhHant: "預設清單", ko: "프리셋 목록");
+        checkBoxManageList.Text = Crystallography.Localization.Loc(en: "Manage the preset list", ja: "プリセット一覧を管理", de: "Voreinstellungsliste verwalten", fr: "Gérer la liste des préréglages", es: "Gestionar la lista de preajustes", pt: "Gerenciar a lista de predefinições", it: "Gestisci l'elenco dei preset", ru: "Управление списком пресетов", zhHans: "管理预设列表", zhHant: "管理預設清單", ko: "프리셋 목록 관리");
+        label1.Text = Crystallography.Localization.Loc(en: "Name", ja: "名前", de: "Name", fr: "Nom", es: "Nombre", pt: "Nome", it: "Nome", ru: "Имя", zhHans: "名称", zhHant: "名稱", ko: "이름");
+        buttonAdd.Text = Crystallography.Localization.Loc(en: "Add", ja: "追加", de: "Hinzufügen", fr: "Ajouter", es: "Añadir", pt: "Adicionar", it: "Aggiungi", ru: "Добавить", zhHans: "添加", zhHant: "新增", ko: "추가");
+        buttonReplace.Text = Crystallography.Localization.Loc(en: "Replace", ja: "更新", de: "Ersetzen", fr: "Remplacer", es: "Reemplazar", pt: "Substituir", it: "Sostituisci", ru: "Заменить", zhHans: "替换", zhHant: "取代", ko: "교체");
+        buttonRename.Text = Crystallography.Localization.Loc(en: "Rename", ja: "名前の変更", de: "Umbenennen", fr: "Renommer", es: "Cambiar nombre", pt: "Renomear", it: "Rinomina", ru: "Переименовать", zhHans: "重命名", zhHant: "重新命名", ko: "이름 바꾸기");
+        buttonDelete.Text = Crystallography.Localization.Loc(en: "Delete", ja: "削除", de: "Löschen", fr: "Supprimer", es: "Eliminar", pt: "Excluir", it: "Elimina", ru: "Удалить", zhHans: "删除", zhHant: "刪除", ko: "삭제");
+        buttonOK.Text = Crystallography.Localization.Loc(en: "OK", ja: "OK", de: "OK", fr: "OK", es: "Aceptar", pt: "OK", it: "OK", ru: "OK", zhHans: "OK", zhHant: "OK", ko: "OK");
+        buttonCancel.Text = Crystallography.Localization.Loc(en: "Cancel", ja: "キャンセル", de: "Abbrechen", fr: "Annuler", es: "Cancelar", pt: "Cancelar", it: "Annulla", ru: "Отмена", zhHans: "取消", zhHant: "取消", ko: "취소");
         HelpPage = "9-hrtem-stem-simulator"; //260801Cl 追加: 未設定だと F1 がマニュアルのトップページを開いてしまう
     }
 

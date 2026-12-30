@@ -182,10 +182,10 @@ normal do plano de choque na região liberada.</value>
   </data>
   <data name="numericBoxOmegaStep.ToolTip" xml:space="preserve">
     <value>Incremento do ângulo Ω (°) aplicado por
-repetição quando 'Increment Ω' está ativado.</value>
+repetição quando 'Incremento Ω' está ativado.</value>
   </data>
   <data name="numericBoxOmegaTimes.ToolTip" xml:space="preserve">
-    <value>Número de repetições quando 'Increment Ω' está ativado.</value>
+    <value>Número de repetições quando 'Incremento Ω' está ativado.</value>
   </data>
   <data name="radioButton2018Model.ToolTip" xml:space="preserve">
     <value>Usa o modelo de rotação de 2018 (eixos de rotação

@@ -767,18 +767,31 @@ public partial class FormSpotIDV2 : FormBase
         var intensities = await Task.Run(() =>
         {
             //260718Cl 変更: Except による included 集合の構築をやめ、マスクを直接走査
-            var pixelsBGList = new List<(double[] x, double y, double w)>();
-            for (int index = 0; index < excludedArea.Length; index++)
-            {
-                if (excludedArea[index]) continue;
-                int x = index % width, y = index / width;
-                if (x > fittingRange && x < width - fittingRange && y > fittingRange && y < height - fittingRange)
-                    pixelsBGList.Add((new double[] { x, y }, srcValues[index], 1));
-            }
+            // 261231Cl 変更前: 間引く前に全画素の配列を作り、大きな画像では 1 GB 前後を使っていた
+            //var pixelsBGList = new List<(double[] x, double y, double w)>();
+            //for (int index = 0; index < excludedArea.Length; index++)
+            //{
+            //    if (excludedArea[index]) continue;
+            //    int x = index % width, y = index / width;
+            //    if (x > fittingRange && x < width - fittingRange && y > fittingRange && y < height - fittingRange)
+            //        pixelsBGList.Add((new double[] { x, y }, srcValues[index], 1));
+            //}
 
             //pixelsBGの数が大きすぎる場合は時間がかかるので、減らす
             //260718Cl 変更: 半減 List を繰り返し再生成せず、必要な 2 の累乗 stride で一度に間引く (残る要素は旧実装と同一)
-            if (pixelsBGList.Count > 50000)
+            // 261231Cl 変更: 先に数えて間隔を決め、使う画素の配列だけを作る (選ぶ画素は同じ)
+            bool isBackground(int index) => !excludedArea[index] && index % width is var x && index / width is var y
+                && x > fittingRange && x < width - fittingRange && y > fittingRange && y < height - fittingRange;
+            int count = 0, stride = 1, n = 0;
+            for (int index = 0; index < excludedArea.Length; index++)
+                if (isBackground(index)) count++;
+            while ((count - 1) / stride + 1 > 50000) stride *= 2; //260718Cl (codex 指摘): 間引き後の要素数 = ceil(count/stride) で見る
+            var pixelsBGList = new List<(double[] x, double y, double w)>();
+            for (int index = 0; index < excludedArea.Length; index++)
+                if (isBackground(index) && n++ % stride == 0)
+                    pixelsBGList.Add((new double[] { index % width, index / width }, srcValues[index], 1));
+            // 261231Cl 変更前
+            /*if (pixelsBGList.Count > 50000)
             {
                 //260718Cl 修正 (codex 指摘): 停止判定は「間引き後の要素数 = ceil(count/stride)」で見る。
                 //旧 `count / stride`(切り捨て=floor)だと 50001 で止まり旧実装(半減の繰り返し=2の累乗stride)と集合が食い違っていた。
@@ -788,7 +801,7 @@ public partial class FormSpotIDV2 : FormBase
                 for (int i = 0; i < pixelsBGList.Count; i += stride)
                     reduced.Add(pixelsBGList[i]);
                 pixelsBGList = reduced;
-            }
+            }*/
 
             var r = MQ.Solve([.. pixelsBGList], [.. functions], MQ.Precision.Low);
 
@@ -1391,11 +1404,31 @@ public partial class FormSpotIDV2 : FormBase
                     fr: "  Identification interrompue.", es: "  Identificación detenida.", pt: "  Identificação interrompida.", it: "  Identificazione interrotta.",
                     ru: "  Идентификация остановлена.", zhHans: "  已停止识别。", zhHant: "  已停止識別。", ko: "  식별을 중지했습니다.");
             else if (identifyRemovalVersion != spotTableRemovalVersion) // 261126Cl 追加 (codex2 査読 s4 中): 同定中にスポットの行を消した → 番号が変わったので結果を捨てる
-                toolStripStatusLabelIdentifySpot.Text = Localization.Loc(en: "  Spots were removed during identification; identify again.", ja: "  同定中にスポットを削除したので、結果を捨てました。同定し直してください。");
+                toolStripStatusLabelIdentifySpot.Text = Localization.Loc(en: "  Spots were removed during identification; identify again.", ja: "  同定中にスポットを削除したので、結果を捨てました。同定し直してください。", // 261231Cl 変更: 残りの 9 言語を追加
+                    de: "  Während der Identifizierung wurden Reflexe entfernt; bitte erneut identifizieren.", fr: "  Des taches ont été supprimées pendant l'identification ; relancez-la.",
+                    es: "  Se eliminaron manchas durante la identificación; vuelva a identificar.", pt: "  Pontos foram removidos durante a identificação; identifique novamente.",
+                    it: "  Alcuni spot sono stati rimossi durante l'identificazione; ripeterla.", ru: "  Во время идентификации были удалены рефлексы; повторите идентификацию.",
+                    zhHans: "  识别过程中删除了斑点，请重新识别。", zhHant: "  識別過程中刪除了斑點，請重新識別。", ko: "  식별 중에 스폿이 삭제되었습니다. 다시 식별하세요.");
             else if (e.Result is List<List<Grain>> candidates) // 261105Cl
             {
                 setCandidates(candidates); // 260801Cl 変更: 表への反映を setCandidates() へ (マクロの同期実行と共通化) // 261105Cl 字下げ
-                MessageBox.Show(candidates.Count.ToString() + " candidates found."); // 261105Cl 字下げ
+                // MessageBox.Show(candidates.Count.ToString() + " candidates found."); // 261105Cl 字下げ // 261231Cl 変更前: 英語だけで、0 件のときに何を直せばよいか分からなかった
+                var n = candidates.Count; // 261231Cl 変更 (以下も): 11 言語にし、0 件のときは確かめる項目を画面の名前で示す
+                MessageBox.Show(this, n > 0
+                    ? Localization.Loc(en: $"{n} candidates found.", ja: $"{n} 個の候補が見つかりました。", de: $"{n} Kandidaten gefunden.", fr: $"{n} candidats trouvés.",
+                        es: $"{n} candidatos encontrados.", pt: $"{n} candidatos encontrados.", it: $"{n} candidati trovati.", ru: $"Найдено кандидатов: {n}.",
+                        zhHans: $"找到 {n} 个候选。", zhHant: $"找到 {n} 個候選。", ko: $"후보 {n}개를 찾았습니다.")
+                    : string.Join("\r\n- ",
+                        Localization.Loc(en: "No candidates found. Check the following:", ja: "候補が見つかりませんでした。次の項目を確認してください。", de: "Keine Kandidaten gefunden. Bitte prüfen:",
+                            fr: "Aucun candidat trouvé. Vérifiez :", es: "No se encontraron candidatos. Compruebe:", pt: "Nenhum candidato encontrado. Verifique:",
+                            it: "Nessun candidato trovato. Verificare:", ru: "Кандидаты не найдены. Проверьте:", zhHans: "未找到候选。请检查以下项目：", zhHant: "未找到候選。請檢查以下項目：", ko: "후보를 찾지 못했습니다. 다음 항목을 확인하세요."),
+                        Localization.Loc(en: "Selected crystals", ja: "選択した結晶", de: "Ausgewählte Kristalle", fr: "Cristaux sélectionnés", es: "Cristales seleccionados", pt: "Cristais selecionados",
+                            it: "Cristalli selezionati", ru: "Выбранные кристаллы", zhHans: "所选晶体", zhHant: "所選晶體", ko: "선택한 결정"),
+                        Localization.Loc(en: "Direct spot", ja: "ダイレクトスポット", de: "Direktstrahl-Reflex", fr: "Tache directe", es: "Mancha directa", pt: "Ponto direto",
+                            it: "Spot diretto", ru: "Прямой рефлекс", zhHans: "直射斑点", zhHant: "直射斑點", ko: "다이렉트 스폿"),
+                        Localization.Loc(en: "Wavelength", ja: "波長", de: "Wellenlänge", fr: "Longueur d'onde", es: "Longitud de onda", pt: "Comprimento de onda",
+                            it: "Lunghezza d'onda", ru: "Длина волны", zhHans: "波长", zhHant: "波長", ko: "파장"),
+                        numericBoxCameraLength.HeaderText, numericBoxPixelSize.HeaderText, numericBoxAcceptableError.HeaderText));
             }
         }
         finally // 261105Cl

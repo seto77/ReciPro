@@ -181,11 +181,11 @@
 法線方向套用單軸壓縮。</value>
   </data>
   <data name="numericBoxOmegaStep.ToolTip" xml:space="preserve">
-    <value>啟用「Increment Ω」時，每次
+    <value>啟用「增量 Ω」時，每次
 重複所套用的 Ω 角增量（°）。</value>
   </data>
   <data name="numericBoxOmegaTimes.ToolTip" xml:space="preserve">
-    <value>啟用「Increment Ω」時的重複次數。</value>
+    <value>啟用「增量 Ω」時的重複次數。</value>
   </data>
   <data name="radioButton2018Model.ToolTip" xml:space="preserve">
     <value>使用 2018 年旋轉模型（旋轉軸

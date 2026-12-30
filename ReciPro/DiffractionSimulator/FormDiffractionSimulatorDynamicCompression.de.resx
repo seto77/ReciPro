@@ -182,10 +182,10 @@ der Normale der stoßbelasteten Ebene im entlasteten Gebiet anwenden.</value>
   </data>
   <data name="numericBoxOmegaStep.ToolTip" xml:space="preserve">
     <value>Ω-Winkelinkrement (°), das pro
-Wiederholung angewendet wird, wenn 'Increment Ω' aktiviert ist.</value>
+Wiederholung angewendet wird, wenn 'Schrittweite Ω' aktiviert ist.</value>
   </data>
   <data name="numericBoxOmegaTimes.ToolTip" xml:space="preserve">
-    <value>Anzahl der Wiederholungen, wenn 'Increment Ω' aktiviert ist.</value>
+    <value>Anzahl der Wiederholungen, wenn 'Schrittweite Ω' aktiviert ist.</value>
   </data>
   <data name="radioButton2018Model.ToolTip" xml:space="preserve">
     <value>Das Rotationsmodell 2018 verwenden (Rotationsachsen

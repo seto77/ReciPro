@@ -2296,7 +2296,10 @@ public partial class FormImageSimulator : FormBase
         var row = image.GetLength(0);
         var col = image.GetLength(1);
 
-        if (pictureBoxes.GetLength(0) == row && pictureBoxes.GetLength(1) == col)
+        // if (pictureBoxes.GetLength(0) == row && pictureBoxes.GetLength(1) == col) // 261231Cl 変更前
+        // 261231Cl 変更: 折返しで空くセルの場所が同じときだけ使い回す (部品は null を受け取っても像を消さないので、枚数を減らすと、空くはずのセルに前の像が残った)
+        if (pictureBoxes.GetLength(0) == row && pictureBoxes.GetLength(1) == col
+            && pictureBoxes.Cast<ScalablePictureBox>().Zip(image.Cast<PseudoBitmap>()).All(p => p.First.PseudoBitmap.Width == 0 == p.Second is null))
         {
             for (int r = 0; r < row; r++)
                 for (int c = 0; c < col; c++)
@@ -2368,7 +2371,8 @@ public partial class FormImageSimulator : FormBase
         labelMousePositionValue.Text = info.Role == ImageRole.EdxSignal
             // ? $"Value: {pseud.GetPixelRawValue(pt):g6} (model)" // 261230Cl 変更前 (下の行も)
             // : $"Value: {pseud.GetPixelRawValue(pt):g6}";
-            ? $"{valueLabel}{pseud.GetPixelRawValue(pt):g6} (model)" // 261230Cl 変更: マウスを動かすと、どの言語でも見出しが英語の "Value:" に変わっていた
+            // ? $"{valueLabel}{pseud.GetPixelRawValue(pt):g6} (model)" // 261231Cl 変更前: 「(model)」が、どの言語でも英語だった
+            ? $"{valueLabel}{pseud.GetPixelRawValue(pt):g6} {Crystallography.Localization.Loc(en: "(model)", ja: "(モデル)", de: "(Modell)", fr: "(modèle)", es: "(modelo)", pt: "(modelo)", it: "(modello)", ru: "(модель)", zhHans: "(模型)", zhHant: "(模型)", ko: "(모델)")}" // 261230Cl 変更: マウスを動かすと、どの言語でも見出しが英語の "Value:" に変わっていた
             : $"{valueLabel}{pseud.GetPixelRawValue(pt):g6}";
         return false;
     }
