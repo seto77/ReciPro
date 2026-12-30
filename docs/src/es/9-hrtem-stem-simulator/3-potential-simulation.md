@@ -1,18 +1,18 @@
 # Simulación de potencial
 
-La **simulación de potencial** calcula y muestra la distribución 2D del potencial del cristal. No se aplican efectos de transferencia de imagen (aberraciones de la lente, detector): visualiza el propio potencial proyectado del cristal.
+La **simulación de potencial** calcula y muestra la distribución 2D del potencial proyectado del cristal.
 
 ![Potential mode of the simulator](../../assets/cap-es-auto/FormImageSimulator-potential.png)
 
-> Esta página cubre todos los ajustes que aparecen en el lado derecho cuando **Modo de imagen = Potential**. Para la visualización de resultados, el ajuste de brillo y los demás controles del lado izquierdo, consulte la [página de resumen](index.md#display-settings).
+> Para los controles del lado izquierdo (visualización del resultado y brillo), consulte la [página de resumen](index.md#display-settings).
 
 ---
 
 ## Resumen
 
-Los electrones dentro de un cristal son dispersados por el potencial del cristal. Su distribución subyace a todos los fenómenos de difracción y formación de imágenes, y es información clave para comprender la estructura del cristal. Como este modo no incluye ni aberraciones de la lente ni efectos dinámicos dependientes del espesor, resulta muy adecuado para inspeccionar la estructura en sí.
+Como este modo no incluye ni aberraciones de la lente, ni efectos del detector, ni efectos dinámicos dependientes del espesor, resulta muy adecuado para inspeccionar la estructura cristalina en sí.
 
-> **En el modo de potencial no se muestran los paneles de espesor de la muestra, normalización de intensidad y «Modo único/en serie».** De las condiciones TEM, solo la tensión de aceleración está activa.
+> En el modo de potencial no se muestran los paneles de espesor de la muestra, normalización de intensidad y **Modo único/en serie**.
 
 ---
 
@@ -22,7 +22,7 @@ Los electrones dentro de un cristal son dispersados por el potencial del cristal
 
 - **Voltaje de acel.** — tensión de aceleración (kV). Determina la longitud de onda del electrón y se utiliza para calcular los coeficientes de Fourier $U_g$ del potencial.
 
-> **Defocus, Cs, Cc, β, ΔV y la PCTF están inactivos en el modo de potencial** (no se aplica ninguna óptica de formación de imagen) y aparecen atenuados.
+> **Defocus, Cs, Cc, β, ΔV y la CTF están inactivos en el modo de potencial** y aparecen atenuados.
 
 ---
 
@@ -36,8 +36,8 @@ Selecciona qué potencial se muestra y cómo se representa.
 
 | Tipo | Descripción |
 |------|-------------|
-| **$U_g$ — elastic scattering potential** | El potencial (electrostático) del cristal responsable de la dispersión elástica. Representa la intensidad de dispersión |
-| **$U'_g$ — absorption potential** | El potencial imaginario (de absorción) que surge de la dispersión térmica difusa (TDS). Representa la pérdida del canal elástico |
+| **$U_g$ — potencial de dispersión elástica** | El potencial (electrostático) del cristal responsable de la dispersión elástica. Representa la intensidad de dispersión |
+| **$U'_g$ — potencial de absorción** | El potencial imaginario (de absorción) que surge de la dispersión térmica difusa (TDS). Representa la pérdida del canal elástico |
 
 $U_g$ y $U'_g$ pueden mostrarse al mismo tiempo (se añade un panel por cada uno que se marque).
 
@@ -63,7 +63,7 @@ $U_g$ y $U'_g$ pueden mostrarse al mismo tiempo (se añade un panel por cada uno
 
 ![Ondas](../../assets/cap-es-auto/FormImageSimulator.splitContainer1.groupBoxSimulation.panelModeOptions.panelImageProperties.groupBoxDiffractedWaves.png)
 
-- Número solicitado de haces difractados cuyos coeficientes de Fourier del potencial se incluyen en la síntesis de Fourier (predeterminado 80). Valores mayores incluyen frecuencias espaciales más altas y reproducen detalles más finos del potencial.
+- Número de haces difractados usados en la síntesis de Fourier del potencial (predeterminado 80). Valores mayores incluyen frecuencias espaciales más altas y reproducen detalles más finos del potencial.
 
 ---
 

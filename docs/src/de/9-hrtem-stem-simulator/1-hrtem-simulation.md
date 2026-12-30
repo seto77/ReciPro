@@ -4,13 +4,13 @@ Die **HRTEM-Simulation (High-Resolution Transmission Electron Microscopy)** bere
 
 ![Simulator im HRTEM-Modus](../../assets/cap-de-auto/FormImageSimulator-hrtem.png)
 
-> Diese Seite listet alle Einstellungen auf, die rechts erscheinen, wenn **Bildmodus = HRTEM** gewählt ist. Für die Steuerelemente links — Anzeige des Ergebnisses und Anpassung seiner Helligkeit — siehe die [Übersichtsseite](index.md#display-settings).
+> Für die Steuerelemente links (Ergebnisanzeige und Helligkeit) siehe die [Übersichtsseite](index.md#display-settings).
 
 ---
 
 ## Übersicht
 
-Ein HRTEM-Bild entsteht, wenn die durch die Probe transmittierte Elektronenwelle unter dem Einfluss der Aberrationen der Objektivlinse abgebildet wird. ReciPro berechnet die Ausbreitung der Elektronenwelle in der Probe mit der Bloch-Wellen-Methode (dynamische Berechnung) und berechnet das HRTEM-Bild wahlweise in der quasikohärenten Näherung mit komplexer Übertragungsfunktion der Linse oder mit dem Verfahren der Transmissionskreuzkoeffizienten (TCC).
+Ein HRTEM-Bild entsteht, wenn die durch die Probe transmittierte Elektronenwelle unter dem Einfluss der Aberrationen der Objektivlinse abgebildet wird.
 
 ### Berechnungsablauf
 
@@ -46,13 +46,13 @@ Legt die Abbildungsbedingungen der Objektivlinse fest.
 | **β** | Beleuchtungs-Halbwinkel (mrad). Beschreibt den Effekt der endlichen Quellengröße (räumliche Kohärenz) | 0 mrad (Standard); 0.1–1.0 mrad |
 | **ΔV** | Halbwertsbreite der Energiebreite der Elektronen (eV). Bestimmt zusammen mit Cc die Fokusstreuung durch chromatische Aberration | 0.8 eV (Standard); 0.5–2.0 eV |
 
-Die obigen Standardwerte gelten nur beim ersten Start; danach werden die zuletzt verwendeten Werte wiederhergestellt. Intern wird ΔV (FWHM) in eine Standardabweichung $\sigma_V = \Delta V / (2\sqrt{2\ln 2})$ umgerechnet, und die Fokusstreuung ist $\delta = C_c\,\sigma_V / V$. Die Aberrationsfunktion lautet
+Die obigen Standardwerte gelten nur beim ersten Start; danach werden die zuletzt verwendeten Werte wiederhergestellt. ΔV (FWHM) wird in eine Standardabweichung $\sigma_V = \Delta V / (2\sqrt{2\ln 2})$ umgerechnet, und die Fokusstreuung ist $\delta = C_c\,\sigma_V / V$. Die Aberrationsfunktion lautet
 
 $$\chi(u) = \pi\lambda\,\Delta f\,u^2 + \tfrac{\pi}{2}\,C_s\lambda^3 u^4 ,$$
 
 und jede gebeugte Welle wird mit $\exp[-i\chi(u)]$ multipliziert, sodass **negatives Δf Unterfokus** bedeutet (die Konvention, in der der Scherzer-Defokus negativ ist).
 
-> **Kontextmenü (Rechtsklick)**: Im Bereich TEM-Bedingungen lassen sich **Defokus auf 0 nm setzen** / **Defokus auf Scherzer-Wert setzen** / **Ideale Bedingungen (Cs, Cc, β, ΔV, Δf = 0)** mit einem Klick anwenden (Letzteres setzt Cs, Cc, β, ΔV **und den Defokus** auf 0). Dasselbe Menü enthält vier Mikroskop-Voreinstellungen — *300kV Cold-FEG Cs-frei (Cs 0, Cc 2.8, ΔV 0.3) ARM300F*, *200kV Schottky-FEG UHR (Cs 0.5, Cc 1.1, ΔV 0.8) 2100F*, *200kV Schottky-FEG HR (Cs 1.0, Cc 1.4, ΔV 0.8) 2100F* und *200kV Lab6 HR (Cs 1.0 , Cc 1.4, ΔV 2.0) 2100* —, die Beschleunigungsspannung, Cs, Cc und ΔV wie im Eintrag angegeben setzen und anschließend den Defokus auf den Scherzer-Wert setzen (β bleibt unverändert). Das Kontrollkästchen **Voreinstellungen** unten rechts öffnet das Fenster, in dem Sie eigene Bedingungen speichern (siehe [Voreinstellungsliste](index.md#preset-list)).
+> **Kontextmenü (Rechtsklick)**: Im Bereich TEM-Bedingungen lassen sich **Defokus auf 0 nm setzen** / **Defokus auf Scherzer-Wert setzen** / **Ideale Bedingungen (Cs, Cc, β, ΔV, Δf = 0)** mit einem Klick anwenden. Dasselbe Menü enthält vier Mikroskop-Voreinstellungen — *300kV Cold-FEG Cs-frei (Cs 0, Cc 2.8, ΔV 0.3) ARM300F*, *200kV Schottky-FEG UHR (Cs 0.5, Cc 1.1, ΔV 0.8) 2100F*, *200kV Schottky-FEG HR (Cs 1.0, Cc 1.4, ΔV 0.8) 2100F* und *200kV Lab6 HR (Cs 1.0 , Cc 1.4, ΔV 2.0) 2100* —, die Beschleunigungsspannung, Cs, Cc und ΔV wie im Eintrag angegeben setzen und anschließend den Defokus auf den Scherzer-Wert setzen (β bleibt unverändert). Das Kontrollkästchen **Voreinstellungen** unten rechts öffnet das Fenster, in dem Sie eigene Bedingungen speichern (siehe [Voreinstellungsliste](index.md#preset-list)).
 
 ### Scherzer-Defokus
 
@@ -60,7 +60,7 @@ Der Defokuswert, in dessen Nähe der Phasenkontrast optimal ist, berechnet aus d
 
 $$\Delta f_{\text{Scherzer}} = -\sqrt{\tfrac{4}{3}\,C_s \lambda}\quad\left(\approx -1.155\,\sqrt{C_s \lambda}\right)$$
 
-Bei positiver sphärischer Aberration und einem schwachen Phasenobjekt ist die PCTF bei diesem Defokus über einen weiten Ortsfrequenzbereich negativ. Atompositionen erscheinen dann in der Regel dunkel. ReciPro verwendet diesen ursprünglichen Scherzer-Wert (abgeleitet, indem das Minimum der Aberrationsphase $\chi$ auf $-2\pi/3$ gesetzt wird), und der in der GUI angezeigte Wert folgt dieser Formel. Beachten Sie, dass manche Quellen stattdessen den *erweiterten Scherzer*-Wert $-1.2\sqrt{C_s\lambda}$ verwenden, der das Übertragungsband weiter verbreitert.
+Bei positiver sphärischer Aberration und einem schwachen Phasenobjekt ist die PCTF bei diesem Defokus über einen weiten Ortsfrequenzbereich negativ. Atompositionen erscheinen dann in der Regel dunkel. Die Formel ist der ursprüngliche Scherzer-Wert (das Minimum der Aberrationsphase $\chi$ ist $-2\pi/3$). Manche Quellen verwenden stattdessen den *erweiterten Scherzer*-Wert $-1.2\sqrt{C_s\lambda}$, der das Übertragungsband weiter verbreitert.
 
 ---
 
@@ -86,7 +86,7 @@ $$E_\text{s}(u)=\exp\!\left[-\pi^2\beta^2u^2\left(\Delta f+C_s\lambda^2u^2\right
 
 ![Objektivblende (HRTEM-Option)](../../assets/cap-de-auto/FormImageSimulator.splitContainer1.groupBoxOpticalProperty.groupBoxHREMoption1.png)
 
-Beschränkt die gebeugten Wellen, die die Objektivblende passieren. Bei der Strahlauswahl für die Bloch-Wellen-Berechnung dient der unter **Wellen** eingestellte Wert als Zielgröße. Die Blende bestimmt anschließend, welche dieser Strahlen zum Bild beitragen (ein Strahl passiert, wenn $|\mathbf{g}-\mathbf{c}| < 2\sin(\alpha_\text{obj}/2)/\lambda$, mit $\mathbf{c}$ als Blendenmittelpunkt). Passieren weniger als zwei Strahlen, bricht die Berechnung mit einer Meldung ab, die Blende zu vergrößern.
+Beschränkt die gebeugten Wellen, die die Objektivblende passieren. Von den Strahlen, die mit **Wellen** als Zielgröße ausgewählt wurden, tragen diejenigen mit $|\mathbf{g}-\mathbf{c}| < 2\sin(\alpha_\text{obj}/2)/\lambda$ ($\mathbf{c}$: Blendenmittelpunkt) zum Bild bei. Passieren weniger als zwei Strahlen, bricht die Berechnung mit der Aufforderung ab, die Blende zu vergrößern.
 
 - **Größe** : Halbwinkel der Objektivblende (mrad, Standard 12). Je kleiner er ist, desto mehr gebeugte Wellen großer Winkel werden abgeschnitten und desto glatter werden die hochaufgelösten Details. Der entsprechende Radius im reziproken Raum $\sin\theta/\lambda$ (nm⁻¹) wird angezeigt.
 - **Versatz X** / **Y** : Verschiebung des Mittelpunkts der Objektivblende (mrad). Wird für die Dunkelfeldabbildung mit verschobener Blende verwendet; die Beleuchtung selbst wird nicht gekippt.
@@ -104,10 +104,10 @@ Beschränkt die gebeugten Wellen, die die Objektivblende passieren. Bei der Stra
 
 Wählt, wie die Teilkohärenz (β und die Fokusstreuung δ) berücksichtigt wird. Die Austrittswelle wird für eine einzige Einfallsrichtung (die Strahlachse) berechnet; Beleuchtungs- und Energiebreite gehen nur über die unten genannten Einhüllenden ein.
 
-- **Lineares Bild** (quasikohärentes Modell) : rechnerisch günstig. Jede gebeugte Welle $\psi_g$ der dynamischen Austrittswelle wird mit $\exp[-i\chi(g)]\,E_\text{s}(g)\,E_\text{c}(g)$ multipliziert, und die Wellen werden kohärent summiert: $I(\mathbf{r}) = \left|\sum_g \psi_g\,e^{-i\chi(g)}\,E_\text{s}(g)\,E_\text{c}(g)\,e^{2\pi i\,\mathbf{g}\cdot\mathbf{r}}\right|^2$. Genau, wenn das Bild von der Interferenz mit dem durchgehenden Strahl dominiert wird (dünne Proben).
-- **Transmissions-Kreuzkoeffizient** : rechnerisch aufwendig, aber genauer. Jedes Strahlpaar $(g,h)$ wird mit der gemeinsamen Einhüllenden summiert; dies ist das Modell der Wahl für stark streuende Proben, in denen viele starke gebeugte Wellen angeregt werden. Der Aufwand wächst quadratisch mit der Anzahl der Strahlen innerhalb der Blende.
+- **Lineares Bild** (quasikohärentes Modell) : rechnerisch günstig. Jede gebeugte Welle $\psi_g$ der dynamischen Austrittswelle wird mit $\exp[-i\chi(g)]\,E_\text{s}(g)\,E_\text{c}(g)$ multipliziert, und die Wellen werden kohärent summiert. Genau, wenn das Bild von der Interferenz mit dem durchgehenden Strahl dominiert wird (dünne Proben).
+- **Transmissions-Kreuzkoeffizient** (TCC) : Jedes Strahlpaar $(g,h)$ wird mit der gemeinsamen Einhüllenden summiert. Der Aufwand wächst quadratisch mit der Anzahl der Strahlen innerhalb der Blende, die Interferenz zwischen gebeugten Wellen wird aber genauer behandelt; verwenden Sie es für stark streuende Proben, in denen viele starke gebeugte Wellen angeregt werden.
 
-Einzelheiten siehe [Anhang A3.2 — HRTEM-Bildentstehung](../appendix/a3-bloch-wave/hrtem.md).
+Die Gleichungen finden Sie in [Anhang A3.2 — HRTEM-Bildentstehung](../appendix/a3-bloch-wave/hrtem.md).
 
 ---
 
@@ -135,7 +135,7 @@ Werden Dicke und Defokus beide variiert, entsteht eine Bildmatrix aus Zeilen × 
 ![Bildeigenschaften](../../assets/cap-de-auto/FormImageSimulator.splitContainer1.groupBoxSimulation.panelModeOptions.panelImageProperties.groupBoxImageProperty.png)
 
 - **Größe (B×H)** : Anzahl der Pixel des simulierten Bildes (Standard 512×512).
-- **Auflösung** : Abtastauflösung (pm/px, Standard 2). Das Sichtfeld ist Größe × Auflösung; ein kleinerer Wert tastet die Streifen daher feiner über eine kleinere Fläche ab. Das Bild wird an jedem Pixel durch eine direkte Fourier-Summe über die Strahlen synthetisiert (keine FFT), sodass die Rechenzeit von der Pixelzahl und der Anzahl der Strahlen abhängt, nicht von diesem Wert.
+- **Auflösung** : Abtastauflösung (pm/px, Standard 2). Das Sichtfeld ist Größe × Auflösung; ein kleinerer Wert tastet die Streifen daher feiner über eine kleinere Fläche ab. Die Rechenzeit hängt von der Pixelzahl und der Anzahl der Strahlen ab, nicht von diesem Wert.
 
 ---
 

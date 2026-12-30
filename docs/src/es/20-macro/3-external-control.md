@@ -4,7 +4,7 @@ title: Control externo (línea de comandos y canalización con nombre)
 
 # Control externo (línea de comandos y canalización con nombre)
 
-Las macros de ReciPro pueden ejecutarse no sólo desde el editor integrado, sino también **desde fuera de la aplicación**. Hay dos mecanismos disponibles:
+Las macros de ReciPro también pueden ejecutarse **desde fuera de la aplicación**. Hay dos mecanismos disponibles:
 
 | Mecanismo | Estilo | Uso típico |
 |-----------|-------|-------------|
@@ -25,9 +25,9 @@ ReciPro.exe /m <macro.mcr> [/o <result.txt>] [/x]
 |--------|---------|
 | `/m` | Tras el inicio, ejecuta el primer archivo `*.mcr` existente encontrado entre los argumentos. |
 | `/o <archivo>` | Modo *silencioso*: se suprimen los cuadros de diálogo de error de la macro. La salida de `print()` de la macro y cualquier traza de error se escriben en `<archivo>` (UTF-8). Si falla, el código de salida del proceso se fija en **1**. |
-| `/x` | Cierra ReciPro cuando termina la macro (recomendado para uso por lotes: el código de salida sólo se devuelve al llamador cuando el proceso termina). |
+| `/x` | Cierra ReciPro cuando termina la macro (recomendado para uso por lotes: el código de salida solo se devuelve al llamador cuando el proceso termina). |
 
-Sin `/o`, los errores aparecen como cuadros de diálogo normales (útil mientras se desarrolla la macro). Para ejecutar una macro sin intervención del usuario con `/o`, evite las llamadas que abren cuadros de selección de archivos o carpetas. Los errores de sintaxis, los errores en tiempo de ejecución, un archivo de macro inexistente e incluso un fallo al escribir el archivo de resultados terminan con código de salida 1.
+Sin `/o`, los errores aparecen como cuadros de diálogo normales. Para ejecutar una macro sin intervención del usuario, evite las llamadas que abren cuadros de selección de archivos o carpetas. Un archivo de macro inexistente y un fallo al escribir el archivo de resultados también terminan con código de salida 1.
 
 ### Ejemplo: archivo por lotes
 
@@ -50,7 +50,7 @@ if ($p.ExitCode -ne 0) { Get-Content C:\work\result.txt }
 
 ## Escucha en canalización con nombre
 
-Mientras ReciPro está en ejecución, puede aceptar macros de otros programas a través de la canalización con nombre de Windows **`\\.\pipe\ReciPro.Macro.v1`**. Un cliente escribe una macro, ReciPro la ejecuta y el cliente lee el resultado: un sencillo ciclo petición/respuesta que funciona desde Python, PowerShell, C# o cualquier cosa capaz de abrir un archivo.
+Otros programas pueden enviar macros a un ReciPro en ejecución a través de la canalización con nombre de Windows **`\\.\pipe\ReciPro.Macro.v1`** y leer los resultados de la misma canalización. Funciona desde Python, PowerShell, C# o cualquier cosa capaz de abrir un archivo.
 
 ### Activación
 
@@ -61,26 +61,26 @@ La escucha está **desactivada de forma predeterminada**. Actívela desde la ven
 El ajuste se conserva entre sesiones.
 
 !!! warning "Nota de seguridad"
-    Mientras esté activada, *cualquier proceso que se ejecute con el mismo usuario de Windows* puede ejecutar código de macro dentro de ReciPro. Se rechazan otros usuarios (y otras máquinas). Actívela sólo cuando realmente utilice el control externo.
+    Mientras esté activada, *cualquier proceso que se ejecute con el mismo usuario de Windows* puede ejecutar código de macro dentro de ReciPro. Se rechazan otros usuarios (y otras máquinas). Actívela solo cuando realmente utilice el control externo.
 
 ### Protocolo
 
 | Elemento | Especificación |
 |------|---------------|
-| Nombre de la canalización | `\\.\pipe\ReciPro.Macro.v1` (máquina local, sólo el mismo usuario) |
+| Nombre de la canalización | `\\.\pipe\ReciPro.Macro.v1` (máquina local, solo el mismo usuario) |
 | Petición | Código fuente de la macro en **UTF-8**, terminado por un único **byte NUL (0x00)**. Máximo 1 MiB, debe llegar en menos de 30 s. |
 | Respuesta | **JSON UTF-8** `{"output":"...","error":"..."}`; después el servidor cierra la conexión (leer hasta EOF). |
 | `output` | Todo lo que la macro escribió en stdout/stderr (aquí `print()` funciona, a diferencia del editor gráfico). |
 | `error` | Cadena vacía si tuvo éxito; en caso contrario, la traza de Python, el error de sintaxis o un mensaje de error de protocolo. |
 | Conexiones | Una conexión = una macro. Las órdenes se ejecutan de una en una, en orden. |
 | Estado | El ámbito de Python se **comparte con el editor de macros y persiste entre órdenes**: las variables definidas en una orden son visibles en la siguiente. |
-| Instancias | Si hay varios procesos de ReciPro en ejecución, sólo el primero escucha. |
+| Instancias | Si hay varios procesos de ReciPro en ejecución, solo el primero escucha. |
 
-La respuesta se envía **cuando la macro termina**, de modo que una simulación larga simplemente supone una espera larga en el cliente: la detección de finalización es automática.
+La respuesta se envía **cuando la macro termina**. No hay límite de tiempo de ejecución.
 
 ### Python: ejemplo mínimo
 
-El lado cliente es CPython normal: `numpy`, `pandas`, Jupyter, lo que sea. Para la canalización en sí no se necesita ningún paquete:
+El lado cliente es CPython normal, por lo que se pueden usar `numpy`, `pandas` y Jupyter. Para la canalización en sí no se necesita ningún paquete:
 
 ```python
 with open(r'\\.\pipe\ReciPro.Macro.v1', 'r+b', buffering=0) as f:
@@ -137,16 +137,6 @@ ReciPro.DifSim.SaveAsPng(r"{png}")
     print('done:', cif)
 ```
 
-### Python: serie de inclinaciones
-
-```python
-for i in range(10):
-    recipro(f'''
-ReciPro.Dir.RotateAroundAxisInDeg(1, 0, 0, 1)
-ReciPro.DifSim.SaveAsPng(r"C:\\data\\tilt_{i:02d}.png")
-''')
-```
-
 ### Python: datos de puntos hacia pandas
 
 `ReciPro.DifSim.SpotInfo()` devuelve una cadena CSV; imprímala con `print()` y analícela en el cliente:
@@ -157,13 +147,6 @@ import io, pandas as pd
 csv_text = recipro('print(ReciPro.DifSim.SpotInfo())')
 df = pd.read_csv(io.StringIO(csv_text))
 print(df.head())
-```
-
-### Python: el estado persiste entre órdenes
-
-```python
-recipro('n = ReciPro.CrystalList.Count')   # definir una variable...
-print(recipro('print(n * 2)'))             # ...y usarla en una orden posterior
 ```
 
 ### PowerShell
@@ -222,10 +205,10 @@ Las violaciones del protocolo se informan del mismo modo (`error` empieza por `P
 
 ### Notas y limitaciones
 
-- La lectura de la solicitud y la escritura de la respuesta tienen cada una su propio plazo de 30 segundos. La ejecución de la macro no tiene ese límite. La respuesta se envía al terminar la ejecución.
-- Los caracteres no ASCII de la respuesta JSON se escapan como `\uXXXX` (JSON estándar); cualquier analizador JSON los restaura.
-- Si ReciPro no está en ejecución (o la escucha está desactivada), la conexión del cliente falla o expira: inicie primero ReciPro.
-- El servidor acepta una sola conexión a la vez. Si otro script ejecuta un comando largo, la nueva conexión puede fallar o agotar el tiempo de espera. Espere a que termine el comando o vuelva a intentar la conexión.
+- La escritura de la respuesta también tiene un plazo de 30 segundos, igual que la lectura de la solicitud.
+- Los caracteres no ASCII de la respuesta JSON se escapan como `\uXXXX`; cualquier analizador JSON los restaura.
+- Si ReciPro no está en ejecución (o la escucha está desactivada), la conexión del cliente falla o expira.
+- El servidor acepta una sola conexión a la vez. Si otro script ejecuta un comando largo, la nueva conexión puede fallar o agotar el tiempo de espera: espere a que termine el comando o vuelva a intentarlo. Mientras se ejecuta una macro en la ventana de macros, la solicitud no se ejecuta y `error` es `Another macro is running.`
 
 ---
 

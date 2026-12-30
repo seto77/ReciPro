@@ -6,22 +6,24 @@ Riferimento completo delle classi e delle funzioni disponibili nelle macro di Re
 
 ## Classe File
 
+Omettendo `filename` si apre una finestra di dialogo.
+
 | Funzione | Descrizione |
 |----------|-------------|
 | `File.GetDirectoryPath(filename)` | Mostra la finestra di selezione cartella, restituisce il percorso selezionato; passando `filename` restituisce invece la cartella che lo contiene |
 | `File.GetFileName()` | Mostra la finestra di selezione file, restituisce il percorso selezionato |
 | `File.GetFileNames()` | Mostra la finestra di selezione multipla di file, restituisce l'elenco dei percorsi |
-| `File.ReadCrystalList(filename)` | Carica un file di elenco cristalli (*.xml); omettendo `filename` si apre una finestra di dialogo |
-| `File.ReadCrystal(filename)` | Carica un file di cristallo CIF/AMC; omettendo `filename` si apre una finestra di dialogo. Se il file indicato non può essere letto, la macro si arresta con un errore e il cristallo corrente resta invariato |
-| `File.ExportAsCIF(filename)` | Esporta il cristallo corrente come CIF; omettendo `filename` si apre una finestra di dialogo |
-| `File.ReadText(filename)` | Leggere un file di testo come UTF-8 e restituirlo come stringa; omettendo `filename` si apre una finestra di dialogo. Da abbinare a `Crystal.LoadCifText()` / `SaveText()` |
-| `File.SaveText(textData, filename)` | Salva dati di testo in un file; scrive `textData` in UTF-8 e, omettendo `filename`, apre una finestra di salvataggio |
+| `File.ReadCrystalList(filename)` | Carica un file di elenco cristalli (*.xml) |
+| `File.ReadCrystal(filename)` | Carica un file di cristallo CIF/AMC. Se il file indicato non può essere letto, la macro si arresta con un errore |
+| `File.ExportAsCIF(filename)` | Esporta il cristallo corrente come CIF |
+| `File.ReadText(filename)` | Legge un file di testo (UTF-8) e lo restituisce come stringa |
+| `File.SaveText(textData, filename)` | Salva `textData` in un file (UTF-8) |
 
 ---
 
 ## Classe Crystal
 
-Legge il cristallo selezionato e, tramite una bozza pendente, crea e modifica cristalli.
+Legge il cristallo selezionato, e crea e modifica cristalli.
 
 ### Lettura
 
@@ -43,13 +45,13 @@ Legge il cristallo selezionato e, tramite una bozza pendente, crea e modifica cr
 | `Crystal.GetEquivalentPlanes(h, k, l)` / `Crystal.GetEquivalentAxes(u, v, w)` | Piani / direzioni equivalenti nella classe di Laue; il loro numero è la molteplicità |
 | `Crystal.GetExtinctionRule(h, k, l)` | La regola di estinzione che vieta (hkl), oppure `''` se è permessa |
 | `Crystal.GetStructureFactor(h, k, l, source)` | Fattore di struttura cinematico `[ampiezza, fase (gradi)]` con i parametri di spostamento; `source` = `'electron'` (Å, predefinito) o `'xray'` (elettroni) |
-| `Crystal.FindZoneAxes(d1, d2, angle, dTolPercent, angleTolDeg, maxResults, d3, includeForbidden)` | Indicizza un pattern di spot misurato: dalle distanze interplanari (Å) di due spot e dall'angolo (gradi) tra loro, con il fascio diretto come vertice, restituisce gli assi di zona candidati, il migliore per primo, come righe `[u, v, w, h1, k1, l1, h2, k2, l2, d1, d2, angle, score]` (valori calcolati). Ogni candidato ha tutti gli errori entro le tolleranze; `score` li ordina. Predefiniti: 2 %, 2°, 10 risultati; `d3` (la distanza tra gli spot come distanza interplanare) è un controllo facoltativo; gli spot proibiti sono esclusi salvo con `includeForbidden` |
-| `Crystal.GetPowderPeaks(radiation, wavelengthInAng, twoThetaMaxDeg, dMinInAng, anomalousDispersion)` | Picchi di diffrazione da polveri del cristallo attuale, una riga per riflesso: `[peak, h, k, l, multiplicity, d, twoTheta, peakIntensity, reflectionIntensity]` (d in Å, 2θ in gradi, intensità relative con il picco più forte = 100), per d decrescente; i riflessi con lo stesso d condividono il numero di picco. `radiation` è `'xray'` (predefinito), `'neutron'` o `'electron'`; `wavelengthInAng` 0 indica Cu Kα1 per i raggi X e 200 kV per gli elettroni (obbligatorio per i neutroni); l'intervallo è 2θ ≤ `twoThetaMaxDeg` (predefinito 120°) e d ≥ `dMinInAng` (0,8 Å predefinito per gli elettroni). Intensità cinematiche con il fattore di Lorentz-polarizzazione per i raggi X; i riflessi proibiti dal gruppo spaziale sono omessi |
-| `Crystal.ElectronTrajectoryStatistics(voltageKv, tiltDeg, electrons)` | Traiettorie degli elettroni con Monte Carlo (il modello della finestra delle traiettorie degli elettroni) in un campione piano e spesso con composizione e densità del cristallo corrente, a `voltageKv` (da 5 a 30 kV, predefinito 20), inclinazione `tiltDeg` (da 0 a 80°, predefinito 0) e `electrons` elettroni (da 100 a 20000, predefinito 5000). Restituisce `[profondità di penetrazione p50, p90, p95, profondità di perdita p50, p90, p95, raggio di perdita p50, p90, p95, coefficiente di retrodiffusione, suo intervallo al 95 % inferiore, superiore, energia media dei retrodiffusi (keV), portata di Kanaya–Okayama]`, lunghezze in nm. La profondità di penetrazione è il punto più profondo di ogni elettrone; il p90 della perdita è la profondità (o distanza dal punto d'ingresso) entro cui si trova il 90 % dell'energia depositata. Campionamento casuale: i valori variano leggermente. Lo stesso calcolo dello strumento MCP `electron_trajectory` |
+| `Crystal.FindZoneAxes(d1, d2, angle, dTolPercent, angleTolDeg, maxResults, d3, includeForbidden)` | Indicizza un pattern di spot misurato: dalle distanze interplanari (Å) di due spot e dall'angolo (gradi) tra loro, con il fascio diretto come vertice, restituisce gli assi di zona candidati entro le tolleranze, dal migliore `score`, come righe `[u, v, w, h1, k1, l1, h2, k2, l2, d1, d2, angle, score]` (valori calcolati). Predefiniti: 2 %, 2°, 10 risultati; `d3` (la distanza tra gli spot come distanza interplanare) è un controllo facoltativo; gli spot proibiti sono esclusi salvo con `includeForbidden` |
+| `Crystal.GetPowderPeaks(radiation, wavelengthInAng, twoThetaMaxDeg, dMinInAng, anomalousDispersion)` | Picchi di diffrazione da polveri, una riga per riflesso: `[peak, h, k, l, multiplicity, d, twoTheta, peakIntensity, reflectionIntensity]` (d in Å, 2θ in gradi, picco più forte = 100), per d decrescente; i riflessi con lo stesso d condividono il numero di picco. `radiation` è `'xray'` (predefinito), `'neutron'` o `'electron'`; `wavelengthInAng` 0 indica Cu Kα1 per i raggi X e 200 kV per gli elettroni (obbligatorio per i neutroni); l'intervallo è 2θ ≤ `twoThetaMaxDeg` (predefinito 120°) e d ≥ `dMinInAng` (0,8 Å predefinito per gli elettroni). Intensità cinematiche; per i raggi X con il fattore di Lorentz-polarizzazione e, se `anomalousDispersion` è `True` (predefinito), con f′ e f″; i riflessi proibiti dal gruppo spaziale sono omessi |
+| `Crystal.ElectronTrajectoryStatistics(voltageKv, tiltDeg, electrons)` | Traiettorie degli elettroni con Monte Carlo (il modello della finestra delle traiettorie degli elettroni) in un campione piano e spesso con composizione e densità del cristallo corrente, a `voltageKv` (da 5 a 30 kV, predefinito 20), inclinazione `tiltDeg` (da 0 a 80°, predefinito 0) e `electrons` elettroni (da 100 a 20000, predefinito 5000). Restituisce `[profondità di penetrazione p50, p90, p95, profondità di perdita p50, p90, p95, raggio di perdita p50, p90, p95, coefficiente di retrodiffusione, suo intervallo al 95 % inferiore, superiore, energia media dei retrodiffusi (keV), portata di Kanaya–Okayama]` (lunghezze in nm; p50 ecc. sono percentili). La profondità di penetrazione è il punto più profondo di ogni elettrone; il p90 della perdita è la profondità (o distanza dal punto d'ingresso) entro cui si trova il 90 % dell'energia depositata. I valori variano leggermente da un'esecuzione all'altra |
 
 ### Creazione e modifica (bozza → Commit)
 
-Un cristallo si costruisce in una **bozza pendente**: la si avvia, la si riempie con i setter, e `Commit()` valida tutto, costruisce il cristallo e lo applica come cristallo corrente in un solo passo (la GUI e tutti i simulatori aperti si aggiornano, come al caricamento di un file CIF). Un `Commit()` fallito riporta tutti gli errori di validazione insieme, non cambia nulla e conserva la bozza, che può quindi essere corretta e ricommittata.
+Si avvia una **bozza pendente**, la si riempie con i setter e si chiama `Commit()`, che valida tutto e applica la bozza come cristallo corrente (la finestra principale e tutti i simulatori aperti si aggiornano). Un `Commit()` fallito riporta tutti gli errori di validazione insieme, non cambia nulla e conserva la bozza, che può quindi essere corretta e ricommittata.
 
 | Funzione | Descrizione |
 |---|---|
@@ -57,12 +59,12 @@ Un cristallo si costruisce in una **bozza pendente**: la si avvia, la si riempie
 | `Crystal.BeginEdit()` | Avviare una bozza dal cristallo corrente (cella, gruppo spaziale, atomi e orientazione vengono ereditati) |
 | `Crystal.LoadCifText(cifText)` | Avviare una bozza da testo CIF (il contenuto di un file .cif, non un percorso) |
 | `Crystal.SetName(name)` | Rinominare la bozza |
-| `Crystal.SetCellInAng(a, b, c, alpha, beta, gamma)` | Costanti di cella in **Å e gradi**. Ogni chiamata sostituisce l'intera cella; gli argomenti omessi sono derivati dai vincoli del gruppo spaziale (per un cristallo cubico basta `a`), e i valori espliciti che li contraddicono generano un errore |
+| `Crystal.SetCellInAng(a, b, c, alpha, beta, gamma)` | Costanti di cella in **Å e gradi**. Gli argomenti omessi non mantengono i valori precedenti, ma sono derivati dai vincoli del gruppo spaziale (per un cristallo cubico basta `a`); i valori espliciti che li contraddicono generano un errore |
 | `Crystal.SetSpaceGroup(symbol)` | Gruppo spaziale per simbolo (HM breve/completo o Hall; spazi e `_` ignorati). Aggiungete l'impostazione (`'Fd-3m:2'`, `'R-3c:H'`, `'P21/c:b1'`) quando il gruppo ne ha più d'una — i simboli ambigui generano un errore che elenca i candidati |
 | `Crystal.SetSpaceGroupByNumber(itNumber, setting)` | Gruppo spaziale per numero IT (1–230); `setting` (`'1'`, `'2'`, `'H'`, `'R'`, `'b1'`, …) sceglie tra più impostazioni |
 | `Crystal.AddAtom(label, element, x, y, z, occ, bIso)` | Aggiungere un atomo dell'unità asimmetrica: simbolo dell'elemento, coordinate frazionarie, occupazione (0 < occ ≤ 1, default 1) e B isotropo in Å² (default 0). Posizioni equivalenti, lettere di Wyckoff e molteplicità sono derivate automaticamente |
 | `Crystal.ClearAtoms()` | Rimuovere tutti gli atomi dalla bozza |
-| `Crystal.Commit()` | Validare, costruire e applicare la bozza |
+| `Crystal.Commit()` | Valida la bozza e la applica come cristallo corrente |
 | `Crystal.Cancel()` | Scartare la bozza |
 
 ```python
@@ -80,7 +82,7 @@ for k in range(-2, 3):
     ReciPro.Crystal.Commit()
 ```
 
-Dopo un `Commit()` riuscito, il `BeginEdit()` successivo parte dal cristallo **aggiornato**: le modifiche si accumulano — per scansioni in valori assoluti, leggete i valori di base prima del ciclo, come sopra. Per registrare il cristallo nell'elenco dei cristalli, chiamate `CrystalList.Add()`.
+Il `BeginEdit()` successivo parte dal cristallo **aggiornato**: le modifiche si accumulano — per scansioni in valori assoluti, leggete i valori di base prima del ciclo, come sopra. Per registrare il cristallo nell'elenco dei cristalli, chiamate `CrystalList.Add()`.
 
 ---
 
@@ -89,7 +91,7 @@ Dopo un `Commit()` riuscito, il `BeginEdit()` successivo parte dal cristallo **a
 | Funzione / Proprietà | Descrizione |
 |---------------------|-------------|
 | `CrystalList.SelectedIndex` | Ottieni/imposta l'indice del cristallo selezionato |
-| `CrystalList.SelectByName(name)` | Seleziona solo la prima corrispondenza esatta, distinguendo maiuscole e minuscole, e restituisce True. Se il nome è vuoto o assente, restituisce False senza cambiare la selezione. |
+| `CrystalList.SelectByName(name)` | Seleziona la prima corrispondenza esatta (distinguendo maiuscole e minuscole) e restituisce True. Se il nome è vuoto o assente, restituisce False senza cambiare la selezione |
 | `CrystalList.Count` | Numero di cristalli presenti nell'elenco |
 | `CrystalList.Add()` | Aggiungi il cristallo corrente all'elenco |
 | `CrystalList.Replace()` | Sostituisci il cristallo selezionato |
@@ -104,26 +106,20 @@ Dopo un `Commit()` riuscito, il `BeginEdit()` successivo parte dal cristallo **a
 
 | Funzione | Descrizione |
 |----------|-------------|
-| `Dir.Euler(phi, theta, psi)` | Imposta l'orientazione tramite angoli di Eulero (radianti) |
-| `Dir.EulerInDegree(phi, theta, psi)` | Imposta l'orientazione tramite angoli di Eulero (gradi) |
-| `Dir.EulerInDeg(phi, theta, psi)` | Alias di `EulerInDegree` |
-| `Dir.Rotate(ax, ay, az, angle)` | Ruota attorno a un asse arbitrario (radianti) |
-| `Dir.RotateInDeg(ax, ay, az, angle)` | Ruota attorno a un asse arbitrario (gradi) |
-| `Dir.RotateAroundAxis(u, v, w, angle)` | Ruota attorno all'asse di zona [uvw] (radianti) |
-| `Dir.RotateAroundAxisInDeg(u, v, w, angle)` | Ruota attorno all'asse di zona [uvw] (gradi) |
-| `Dir.RotateAroundPlane(h, k, l, angle)` | Ruota attorno alla normale al piano (hkl) (radianti) |
-| `Dir.RotateAroundPlaneInDeg(h, k, l, angle)` | Ruota attorno alla normale al piano (hkl) (gradi) |
+| `Dir.Euler(phi, theta, psi)` / `Dir.EulerInDeg(phi, theta, psi)` | Imposta l'orientazione tramite angoli di Eulero (radianti / gradi). `Dir.EulerInDegree` equivale a `EulerInDeg` |
+| `Dir.Rotate(ax, ay, az, angle)` / `Dir.RotateInDeg(ax, ay, az, angle)` | Ruota attorno a un asse arbitrario (radianti / gradi) |
+| `Dir.RotateAroundAxis(u, v, w, angle)` / `Dir.RotateAroundAxisInDeg(u, v, w, angle)` | Ruota attorno all'asse di zona [uvw] (radianti / gradi) |
+| `Dir.RotateAroundPlane(h, k, l, angle)` / `Dir.RotateAroundPlaneInDeg(h, k, l, angle)` | Ruota attorno alla normale al piano (hkl) (radianti / gradi) |
 | `Dir.ProjectAlongPlane(h, k, l)` | Imposta la normale al piano perpendicolare allo schermo |
 | `Dir.ProjectAlongAxis(u, v, w)` | Imposta l'asse di zona perpendicolare allo schermo |
-| `Dir.GetEuler()` | Ottieni l'orientazione corrente come angoli di Eulero Z-X-Z `[phi, theta, psi]` (radianti) |
-| `Dir.GetEulerInDeg()` | Ottieni l'orientazione corrente come angoli di Eulero Z-X-Z `[phi, theta, psi]` (gradi) |
+| `Dir.GetEuler()` / `Dir.GetEulerInDeg()` | Ottieni l'orientazione corrente come angoli di Eulero Z-X-Z `[phi, theta, psi]` (radianti / gradi) |
 | `Dir.GetRotationMatrix()` | Ottieni la matrice di rotazione corrente come array di nove elementi `[R11, R12, R13, R21, R22, R23, R31, R32, R33]` — la stessa convenzione di `SpotID.CandidateList()` |
 | `Dir.SetRotationMatrix(r11, r12, r13, r21, r22, r23, r31, r32, r33)` | Imposta l'orientazione da nove elementi della matrice di rotazione (validati e riortonormalizzati prima dell'applicazione) |
-| `Dir.HolderTilts(u, v, w, tiltX, tiltY, tiltXDirection, tiltYPlus, limitX, limitY, includeEquivalent)` | Guida per il portacampioni a doppia inclinazione: considerando l'orientazione attuale come quella alle inclinazioni `tiltX`, `tiltY` (gradi), restituisce i Tilt X e Tilt Y che portano l'asse di zona [uvw] (e, con `includeEquivalent`, i suoi assi equivalenti, inversione inclusa) lungo il fascio, come righe `[u, v, w, tiltX, tiltY, angle, reachable]` (angoli in gradi, `reachable` 1 o 0), prima i raggiungibili e i più vicini. Le impostazioni sono quelle della finestra Simulazione del portacampioni TEM: `tiltXDirection` è la direzione dello schermo verso cui un'Inclinazione X positiva sposta il fascio sul cristallo (predefinita −29°; l'asse di rotazione è a 90° da essa), `tiltYPlus` la polarità di Tilt Y, e i limiti sono ±30° per impostazione predefinita (valore indicativo) |
+| `Dir.HolderTilts(u, v, w, tiltX, tiltY, tiltXDirection, tiltYPlus, limitX, limitY, includeEquivalent)` | Considerando l'orientazione attuale come quella alle inclinazioni `tiltX`, `tiltY` (gradi) di un portacampioni a doppia inclinazione, restituisce Inclinazione X e Inclinazione Y che portano l'asse di zona [uvw] (e, con `includeEquivalent`, i suoi assi equivalenti, inversione inclusa) lungo il fascio, come righe `[u, v, w, tiltX, tiltY, angle, reachable]` (angoli in gradi, `reachable` 1 o 0), prima i raggiungibili e i più vicini. Le impostazioni sono quelle della finestra Simulazione portacampioni TEM: `tiltXDirection` è la direzione dello schermo verso cui un'Inclinazione X positiva sposta il fascio sul cristallo (predefinita −29°; l'asse di rotazione è a 90° da essa), `tiltYPlus` la polarità di Inclinazione Y, e i limiti sono ±30° per impostazione predefinita (valore indicativo) |
 | `Dir.ReachableZoneAxes(maxIndex, tiltX, tiltY, tiltXDirection, tiltYPlus, limitX, limitY, maxResults)` | Gli assi di zona con indici fino a `maxIndex` (1–6) raggiungibili entro i limiti di inclinazione, il più vicino per primo, nelle stesse righe di `HolderTilts` (predefinito 20 risultati) |
-| `Dir.StereonetPosition(i1, i2, i3, isPlane, centerU, centerV, centerW, schmidt)` | Posizione del polo del piano (i1 i2 i3) (`isPlane` True, predefinito) o della direzione [i1 i2 i3] del cristallo corrente in una proiezione stereografica centrata sulla direzione [`centerU` `centerV` `centerW`] (predefinito [001]), come `[x, y, angolo dal centro, azimut, superiore]`. x e y sono sul cerchio unitario della proiezione (destra e alto positivi), angoli in gradi, azimut antiorario da destra (NaN al centro), superiore 1 (lato dell'osservatore) o 0 (lato opposto, nella posizione speculare). Wulff (conforme) per impostazione predefinita, Schmidt (equivalente) se `schmidt` è True. L'alto è l'asse c proiettato sulla figura (l'asse b se il centro è lungo c), indipendentemente dall'orientamento della finestra principale. Lo stesso calcolo dello strumento MCP `stereonet` |
+| `Dir.StereonetPosition(i1, i2, i3, isPlane, centerU, centerV, centerW, schmidt)` | Posizione del polo del piano (i1 i2 i3) (`isPlane` True, predefinito) o della direzione [i1 i2 i3] del cristallo corrente in una proiezione stereografica centrata sulla direzione [`centerU` `centerV` `centerW`] (predefinito [001]), come `[x, y, angolo dal centro, azimut, superiore]`. x e y sono sul cerchio unitario della proiezione (destra e alto positivi), angoli in gradi, azimut antiorario da destra (NaN al centro), superiore 1 (lato dell'osservatore) o 0 (lato opposto, nella posizione speculare). Wulff (conforme) per impostazione predefinita, Schmidt (equivalente) se `schmidt` è True. L'alto è l'asse c proiettato sulla figura (l'asse b se il centro è lungo c), indipendentemente dall'orientazione della finestra principale |
 
-Gli angoli di Eulero non sono unici nelle posizioni di blocco cardanico (θ = 0 o 180°): `GetEuler()` dopo `Euler()` riproduce lo stesso assetto, ma non necessariamente gli stessi numeri. Per salvare e ripristinare esattamente l'orientazione, usa `Dir.GetRotationMatrix()` / `Dir.SetRotationMatrix()`. La convenzione completa è descritta in [4. Geometria di rotazione](../4-rotation-geometry.md).
+Gli angoli di Eulero non sono unici per θ = 0 o 180°: `GetEuler()` può restituire numeri diversi da quelli dati a `Euler()`, per la stessa orientazione. Per salvare e ripristinare esattamente l'orientazione, usa `Dir.GetRotationMatrix()` / `Dir.SetRotationMatrix()`. La convenzione completa è descritta in [4. Geometria di rotazione](../4-rotation-geometry.md).
 
 ---
 
@@ -147,7 +143,7 @@ Gli angoli di Eulero non sono unici nelle posizioni di blocco cardanico (θ = 0 
 | `NumberOfDiffractedWaves` | int | Numero di onde di Bloch |
 | `CameraLength2` | double | Lunghezza di camera (mm) |
 | `ExcitationError` | double | Raggio degli spot (nm⁻¹): in modalità cinematica/di eccitazione, `SpotInfo()` esporta le riflessioni con \|Sg\| entro questo valore |
-| `SkipRendering` | bool | Efficace solo in modalità dinamica (`Calc_Dynamical()`): il calcolo a onde di Bloch viene comunque eseguito (quindi `SpotInfo()` resta valido), ma non viene disegnato alcuno spot — le immagini salvate nel frattempo non contengono spot. Nessun effetto in modalità cinematica/di eccitazione |
+| `SkipRendering` | bool | Efficace solo in modalità dinamica (`Calc_Dynamical()`): il calcolo viene comunque eseguito (`SpotInfo()` è valido), ma gli spot non vengono disegnati, né compaiono nelle immagini salvate nel frattempo |
 
 ### Modalità del fascio
 
@@ -172,30 +168,32 @@ Gli angoli di Eulero non sono unici nelle posizioni di blocco cardanico (θ = 0 
 |----------|-------------|
 | `Tau` / `TauInDeg` | Angolo di inclinazione del rivelatore τ (rad / gradi) |
 | `Phi` / `PhiInDeg` | Asse di rotazione del rivelatore φ (rad / gradi) |
-| `Foot(x, y)` | Posizione (mm) del piede della perpendicolare dal campione al rivelatore, misurata dal centro dell'immagine; il centro dell'immagine stesso si trova alle coordinate del rivelatore (−x, −y). `Foot(0, 0)` porta il piede al centro dell'immagine |
+| `Foot(x, y)` | Posizione (mm) del piede della perpendicolare dal campione al rivelatore, misurata dal centro dell'immagine; il centro dell'immagine stesso si trova alle coordinate del rivelatore (−x, −y) |
 
 ### Inclinazione del portacampioni e CBED
 
 | Funzione | Descrizione |
 |----------|-------------|
 | `SetHolderTiltsInDeg(tiltX, tiltY, tiltXDirection, tiltYPlus, linkOnly)` | Imposta le inclinazioni assolute X e Y in gradi e restituisce la coppia applicata. Direzione e polarità come in Dir.HolderTilts. Con `linkOnly=True` associa l’orientazione corrente a tali valori senza ruotare il cristallo. `tiltXDirection=-29`, `tiltYPlus=True`, `linkOnly=False` |
-| `SetHolderTilts(tiltX, tiltY, tiltXDirection, tiltYPlus, linkOnly)` | Stessa operazione con tutti gli angoli in radianti. `tiltXDirection=-29*math.pi/180` |
+| `SetHolderTilts(tiltX, tiltY, tiltXDirection, tiltYPlus, linkOnly)` | Come sopra, con tutti gli angoli in radianti. `tiltXDirection=-29*math.pi/180` |
 | `SetCBED(convergenceMrad, angularStepMrad, thicknessNm, beams, endNm, stepNm, threads, lacbed, guideCircles)` | Imposta il semiangolo di convergenza e il passo (mrad), lo spessore iniziale (nm) e il numero di fasci. Senza endNm si usa un solo spessore. Per una serie, stepNm deve dividere esattamente l’intervallo. `beams=64`, `stepNm=1`, `threads=1`, `lacbed=False`, `guideCircles=False` |
-| `SimulateCBED()` | Apre la finestra di diffrazione elettronica e attende il calcolo CBED. Restituisce il numero di spessori e mostra il primo. |
-| `SelectCBEDThickness(index)` | Mostra lo spessore all’indice indicato (da 0) e ne restituisce il valore in nm. |
+| `SimulateCBED()` | Apre la finestra di diffrazione elettronica e attende il calcolo CBED. Restituisce il numero di spessori e mostra il primo |
+| `SelectCBEDThickness(index)` | Mostra lo spessore all’indice indicato (da 0) e ne restituisce il valore in nm |
 
 CBED · `0 < convergenceMrad ≤ 100` · `0.001 ≤ angularStepMrad ≤ 100` · Pixel lungo il diametro del disco 2–600 · `thicknessNm`, `endNm`, `stepNm` 1–1000 nm · `beams` 1–2048 · `threads` 1–128
 
 ### Output
 
+Omettendo `filename` si apre una finestra di dialogo.
+
 | Funzione | Descrizione |
 |----------|-------------|
-| `SaveAsTif(filename)` | TIFF. Salva il diffrattogramma con le sovrapposizioni e i colori visualizzati. Senza nome file si apre una finestra di dialogo. |
-| `SaveAsEmf(filename)` | EMF. Salva il diffrattogramma con le sovrapposizioni e i colori visualizzati. Se il nome file termina con `.svg` o `.pdf`, salva in SVG o PDF. Senza nome file si apre una finestra di dialogo. |
-| `SaveAsPng(filename)` | Salva il pattern corrente come PNG; omettendo `filename` si apre una finestra di dialogo |
-| `SpotInfo()` | Ottieni i dati degli spot come stringa CSV. Nella SAED dinamica, φ è l’ampiezza complessa alla superficie di uscita. Nella PED, `φ_re` è la radice quadrata dell’intensità mediata sulle orientazioni e `φ_im` è zero. |
+| `SaveAsTif(filename)` | Salva il diffrattogramma con le sovrapposizioni e i colori visualizzati come immagine TIFF |
+| `SaveAsEmf(filename)` | Salva il diffrattogramma con le sovrapposizioni come enhanced metafile (SVG o PDF se il nome file termina con `.svg` o `.pdf`) |
+| `SaveAsPng(filename)` | Salva il pattern corrente come PNG |
+| `SpotInfo()` | Ottieni i dati degli spot come stringa CSV. Nella SAED dinamica, φ è l’ampiezza complessa alla superficie di uscita. Nella PED, `φ_re` è la radice quadrata dell’intensità mediata sulle orientazioni e `φ_im` è zero |
 
-Questo esempio salva un’immagine TIFF del cristallo corrente per ciascuno spessore di 10, 20 e 30 nm.
+Esempio: salvare immagini TIFF a 10, 20 e 30 nm per il cristallo corrente.
 
 ```python
 d = ReciPro.DifSim
@@ -211,7 +209,7 @@ for i in range(d.SimulateCBED()):
 
 ## Classe SpotID
 
-Pilota [Spot ID v2](../11-spot-id-v2.md) da una macro: caricare un'immagine o un elenco di spot, rilevare gli spot, cercare le orientazioni e rileggere i candidati, senza toccare la finestra. `FindSpots()` e `Identify()` tornano solo a lavoro concluso, quindi si possono concatenare direttamente.
+Pilota [Spot ID v2](../11-spot-id-v2.md) da una macro, senza toccare la finestra. `FindSpots()` e `Identify()` tornano solo a lavoro concluso.
 
 ### Controllo della finestra
 
@@ -231,7 +229,7 @@ Pilota [Spot ID v2](../11-spot-id-v2.md) da una macro: caricare un'immagine o un
 | `SpotID.CandidateList()` | Restituire l'elenco delle orientazioni candidate come testo CSV |
 | `SpotID.SpotList()` | Restituire gli spot osservati come testo CSV, con le stesse colonne del pulsante **Salva** di **Informazioni spot**. Insieme a `File.SaveText()` produce un file che `LoadFile()` sa rileggere |
 
-`CandidateList()` fornisce, per ciascun candidato: nome del cristallo, gli angoli di Eulero Z-X-Z (gradi), i nove elementi R11–R33 della matrice di rotazione (dal riferimento del cristallo a quello del laboratorio, applicata a vettori colonna), il residuo quadratico medio (nm⁻²) e l'assegnazione degli spot osservati agli indici *hkl*. I candidati sono ordinati per numero di spot assegnati (decrescente) e poi per residuo (crescente). I numeri sono scritti in invariant culture, quindi il separatore decimale è sempre il punto.
+`CandidateList()` fornisce, per ciascun candidato: nome del cristallo, gli angoli di Eulero Z-X-Z (gradi), i nove elementi R11–R33 della matrice di rotazione (dal riferimento del cristallo a quello del laboratorio, applicata a vettori colonna), il residuo quadratico medio (nm⁻²) e l'assegnazione degli spot osservati agli indici *hkl*. I candidati sono ordinati per numero di spot assegnati (decrescente) e poi per residuo (crescente). Il separatore decimale è sempre il punto.
 
 ### Proprietà
 
@@ -239,8 +237,8 @@ Pilota [Spot ID v2](../11-spot-id-v2.md) da una macro: caricare un'immagine o un
 |-----------|------|-------------|
 | `Energy` | double | Energia del fascio (keV per raggi X ed elettroni, meV per neutroni) |
 | `CameraLength` | double | Lunghezza di camera (mm) |
-| `PixelSizeInMM` | double | Dimensione del pixel (mm). Scriverla porta l'unità della dimensione del pixel a mm; leggerla restituisce il valore convertito in mm senza cambiare l'unità |
-| `PixelSizeInNMinv` | double | Dimensione del pixel (nm⁻¹). Scriverla porta l'unità a nm⁻¹; leggerla restituisce il valore convertito in nm⁻¹ senza cambiare l'unità |
+| `PixelSizeInMM` | double | Dimensione del pixel (mm). Scriverla porta l'unità della dimensione del pixel a mm; leggerla no |
+| `PixelSizeInNMinv` | double | Dimensione del pixel (nm⁻¹). Scriverla porta l'unità a nm⁻¹; leggerla no |
 | `MaxNumberOfSpots` | int | Numero massimo di spot che `FindSpots()` può rilevare |
 | `NearestNeighbor` | int | Distanza minima consentita tra spot rilevati (pixel) |
 | `FittingRange` | double | Raggio della regione attorno a ogni spot usata per il fit del picco (pixel) |
@@ -255,14 +253,14 @@ Pilota [Spot ID v2](../11-spot-id-v2.md) da una macro: caricare un'immagine o un
 
 ## Classe StructureViewer
 
-Pilota il visualizzatore di struttura da una macro. `SaveImage()` ed `Export3DModel()` aprono prima la finestra se necessario, perché il modello 3D viene costruito quando la finestra è mostrata.
+`SaveImage()` ed `Export3DModel()` aprono prima la finestra se necessario.
 
 | Funzione | Descrizione |
 |---|---|
 | `StructureViewer.Open()` | Aprire la finestra del visualizzatore di struttura |
 | `StructureViewer.Close()` | Chiudere la finestra del visualizzatore di struttura |
 | `StructureViewer.SaveImage(filename)` | Salvare la vista principale renderizzata come PNG, alla dimensione in pixel del campo **Dimensione (L×A)**; omettendo `filename` si apre una finestra di dialogo |
-| `StructureViewer.Export3DModel(filename, maxSizeInMM, fixedScaleInMMperNm, includeAtoms, includeBonds, includePolyhedra, polyhedraAsEdges, polyEdgeDiaInMM, includeCellEdges, cellEdgeDiaInMM, thickenBondsToMM)` | Esporta la struttura visualizzata come modello 3D, come il comando **Esporta modello 3D (3MF/STL/GLB)...** del menu File. L'estensione decide il formato (`.stl` monocolore / `.3mf` colorato per elemento / `.glb` per la visualizzazione a schermo). Il formato GLB conserva l'orientazione attuale e ignora l'ispessimento dei legami. Solo `filename` è obbligatorio. `maxSizeInMM=80, cellEdgeDiaInMM=2.4, polyEdgeDiaInMM=2.0, thickenBondsToMM=1.2`. La macro usa i valori di stampa. Per ottenere quelli della finestra GLB, specifica `cellEdgeDiaInMM=0.6, polyEdgeDiaInMM=0.6`. Con `fixedScaleInMMperNm` > 0 si costruiscono più modelli alla stessa scala. `filename` deve terminare con `.stl`, `.3mf` o `.glb` (non si apre alcuna finestra di dialogo); restituisce una stringa informativa con il numero di triangoli e le dimensioni del modello esportato |
+| `StructureViewer.Export3DModel(filename, maxSizeInMM, fixedScaleInMMperNm, includeAtoms, includeBonds, includePolyhedra, polyhedraAsEdges, polyEdgeDiaInMM, includeCellEdges, cellEdgeDiaInMM, thickenBondsToMM)` | Esporta la struttura visualizzata come modello 3D, come il comando **Esporta modello 3D (3MF/STL/GLB)...** del menu File. Solo `filename` è obbligatorio; la sua estensione decide il formato (`.stl` monocolore / `.3mf` colorato per elemento / `.glb` per la visualizzazione a schermo; non si apre alcuna finestra di dialogo). Il formato GLB conserva l'orientazione attuale e ignora l'ispessimento dei legami. `maxSizeInMM=80, cellEdgeDiaInMM=2.4, polyEdgeDiaInMM=2.0, thickenBondsToMM=1.2` (per tutti i formati; per ottenere i valori della finestra GLB, specifica `cellEdgeDiaInMM=0.6, polyEdgeDiaInMM=0.6`). Con `fixedScaleInMMperNm` > 0 si costruiscono più modelli alla stessa scala. Restituisce una stringa con il numero di triangoli e le dimensioni del modello esportato |
 
 ```python
 ReciPro.StructureViewer.Export3DModel('D:/print/NaCl_60mm.stl', maxSizeInMM=60)
@@ -273,11 +271,11 @@ ReciPro.StructureViewer.Export3DModel('D:/print/NaCl_edges.stl', maxSizeInMM=60,
 
 ## Classi HRTEM / STEM / Potential
 
-Queste tre classi di simulazione delle immagini condividono molti membri. Per evitare ripetizioni, le tabelle seguenti usano dei segnaposto:
+Queste classi condividono molti membri, quindi le tabelle seguenti usano dei segnaposto:
 
-- **`#`** : comune a **HRTEM**, **STEM** e **Potential**. Sostituisci `#` con `HRTEM`, `STEM` o `Potential` (ad es. `STEM.Simulate()`, `Potential.AccVol`).
-- **`$`** : comune solo a **HRTEM** e **STEM**. Sostituisci `$` con `HRTEM` o `STEM`.
-- I membri scritti con un nome di classe esplicito (`STEM.…` / `HRTEM.…`) appartengono solo a quella classe. La classe **Potential** non aggiunge membri propri; usa solo i membri `#`.
+- **`#`** : comune a **HRTEM**, **STEM** e **Potential**. Sostituisci `#` con il nome della classe (ad es. `STEM.Simulate()`, `Potential.AccVol`).
+- **`$`** : comune solo a **HRTEM** e **STEM**.
+- I membri scritti con un nome di classe esplicito (`STEM.…` / `HRTEM.…`) appartengono solo a quella classe. **Potential** non ha membri propri.
 
 ### Controllo finestra
 
@@ -312,16 +310,16 @@ Queste tre classi di simulazione delle immagini condividono molti membri. Per ev
 
 | Proprietà / Funzione | Descrizione |
 |---------------------|-------------|
-| `#.NumberOfDiffractedWaves` | Numero richiesto di onde diffratte (di Bloch) |
+| `#.NumberOfDiffractedWaves` | Numero richiesto di onde diffratte (di Bloch) (non usato da `"shared_matrix"` dello STEM) |
 | `#.ImageWidth` / `#.ImageHeight` | Dimensione dell'immagine (pixel) |
 | `#.ImageSize(width, height)` | Imposta la dimensione dell'immagine (pixel) |
 | `#.ImageResolution` | Risoluzione dell'immagine (nm/pixel) |
-| `STEM.AngularResolution` | Risoluzione angolare del fascio convergente (mrad). Con 0 (valore predefinito) la scelta è automatica: Matrice comune calcola solo direzioni di incidenza distanziate di un passo grossolano e interpola fra queste, e Per direzione usa 0,4 mrad (un passo più fine se il semiangolo di convergenza è piccolo). Con un valore positivo (0,001–1, e minore di `STEM.ConvergenceAngle`) Matrice comune calcola tutte le direzioni con questo passo (o uno leggermente più fine), senza interpolazione, e anche Per direzione usa questo passo |
+| `STEM.AngularResolution` | Risoluzione angolare del fascio convergente (mrad). 0 (valore predefinito) è automatico; un valore specificato deve essere 0,001–1 e minore di `STEM.ConvergenceAngle`. Per il significato di ciascuno vedi **Risoluzione angolare** in [Simulazione STEM](../9-hrtem-stem-simulator/2-stem-simulation.md) |
 | `STEM.SliceThickness` | Spessore della fetta per il calcolo TDS (nm); usato solo dal metodo Per direzione |
 | `STEM.Method` | Metodo di calcolo: `"auto"` (predefinito; usa `"shared_matrix"`, oppure `"per_direction"` se è impostata un'opzione disponibile solo in `"per_direction"`), `"shared_matrix"` (Matrice comune) o `"per_direction"` (Per direzione). Vedere [Metodi di calcolo](../9-hrtem-stem-simulator/2-stem-simulation.md#calculation-methods). Impostarlo per primo: riporta `TdsKernel` e `HolzBothSides` ai valori predefiniti quando il metodo non può usarli (sempre con `"auto"`) |
-| `STEM.HolzBothSides` | Solo per il metodo Per direzione. Include nella base di fasci le zone di Laue di ordine superiore su entrambi i lati dello strato zero (true/false; predefinito true). I fasci candidati sono chiusi rispetto a g → −g e ogni coppia (g, −g) è ordinata secondo la somma dell’importanza stimata dei suoi due fasci; questo ordinamento fissa il numero di fasci in ogni strato di Laue, fino a circa il numero richiesto. A parità di numero di fasci, il calcolo può richiedere più tempo che con la base su un solo lato. false = base su un solo lato (soprattutto il lato della sfera di Ewald), che nelle prove dava un TDS troppo basso di qualche percento anche con molti fasci. Non salvato |
+| `STEM.HolzBothSides` | Solo per il metodo Per direzione. Include nella base di fasci le zone di Laue di ordine superiore su entrambi i lati dello strato zero (true/false; predefinito true). Vedi [Selezione dei fasci con il metodo Per direzione](../9-hrtem-stem-simulator/2-stem-simulation.md#per-direction-basis). false = soprattutto il solo lato della sfera di Ewald, che nelle prove dava un TDS troppo basso di qualche percento anche con molti fasci. Non salvato |
 | `STEM.TdsKernel` | Solo per il metodo Per direzione. Nucleo del rivelatore del calcolo TDS: `"default"` (uguale a `"local"`), `"local"` (approssimazione locale; può dare un'intensità diffusa negativa in un rivelatore in campo chiaro stretto) o `"midpoint"` (sperimentale; l’anello del rivelatore è spostato dell’impulso medio di ogni coppia di fasci). Con parametri di spostamento anisotropi, `"local"` segue l'opzione **Usa il tensore di spostamento completo per l'assorbimento** e `"midpoint"` usa il valore B lungo ogni riflessione. Non salvato |
-| `STEM.Threads` | Numero massimo di thread del calcolo STEM (con il valore predefinito 0 il limite superiore è il numero di processori logici disponibili). Un valore positivo limita il lavoro in parallelo, ad esempio quando altri programmi pesanti girano contemporaneamente; il calcolo richiede più tempo, ma l’immagine non cambia (a meno degli errori di arrotondamento). Non salvato |
+| `STEM.Threads` | Numero massimo di thread del calcolo STEM (0, predefinito = numero di processori logici disponibili). Usa un valore positivo, ad esempio, quando altri programmi pesanti girano contemporaneamente; l’immagine non cambia (a meno degli errori di arrotondamento). Non salvato |
 | `HRTEM.Mode_LinearImage()` | Usa il modello a immagine lineare (quasi coerente) |
 | `HRTEM.Mode_TCC()` | Usa il modello TCC (transmission cross coefficient) |
 
@@ -348,11 +346,11 @@ Queste tre classi di simulazione delle immagini condividono molti membri. Per ev
 | `STEM.DisplayBoth()` | Mostra sia la componente elastica sia quella TDS |
 | `STEM.DisplayElastic()` | Mostra solo la componente elastica |
 | `STEM.DisplayTDS()` | Mostra solo la componente TDS (anelastica) |
-| `STEM.EdxEnabled` | Attiva le mappe EDX delle lacune create in ciascun livello interno. Per calcolare anche le mappe dei fotoni X caratteristici, seleziona **Serie di righe (Kα, Lα…)** nella finestra STEM. |
-| `STEM.GetImageValues(thicknessIndex, defocusIndex)` | Restituisce i valori grezzi del segnale STEM visualizzato (Both, Elastic, TDS o la mappa EDX selezionata) dell’ultimo calcolo in un array monodimensionale `double[]` ordinato per righe (larghezza × altezza elementi, riga 0 in alto), prima della normalizzazione e della sfocatura della visualizzazione. I segnali Both, Elastic e TDS esprimono la frazione di elettroni incidenti che raggiunge il rivelatore. `thicknessIndex` e `defocusIndex` (da 0) seguono l’ordine delle immagini seriali; ometterli per un’immagine singola |
-| `STEM.BasisSummary()` | Restituisce un riepilogo della base di fasci dell’ultimo calcolo STEM (l’immagine letta da `STEM.GetImageValues`): numero di fasci (e numero richiesto), asse di zona e sua deviazione dal fascio incidente, fasci di ogni strato l della zona di Laue con il loro intervallo nel piano, fasci elastici centrati nell’anello del rivelatore, anello HOLZ più basso nel rivelatore con il numero di fasci della sua banda nella base, e opzioni usate. Per Matrice comune: il numero e il periodo degli strati di atomi, il numero e la distanza delle direzioni di incidenza per cui sono state calcolate le onde nel cristallo, e gli atomi la cui vibrazione termica è stata limitata |
-| `HRTEM.GetImageValues(thicknessIndex, defocusIndex)` | Restituisce i valori grezzi dell'ultima immagine HRTEM in un array monodimensionale `double[]` ordinato per righe (larghezza × altezza elementi, riga 0 in alto), prima della normalizzazione di visualizzazione e della sfocatura: l'intensità con il fascio incidente = 1. `thicknessIndex` e `defocusIndex` (da 0) seguono l'ordine della serie di immagini; omettili per un'immagine singola; è l'ultima immagine HRTEM calcolata nel simulatore di immagini, e la chiamata non riesce se l'ultimo calcolo non era un'immagine HRTEM o non è terminato |
-| `STEM.RunInfo()`, `HRTEM.RunInfo()` | Restituisce come testo in inglese le condizioni dell'ultimo calcolo STEM o HRTEM: cristallo (con un identificatore della sua struttura), tensione, numero di fasci richiesto ed effettivo (non per Matrice comune), ottica, spessori e valori di defocus, orientazione del cristallo, modelli dei fattori di diffusione e di assorbimento, solutore e le impostazioni del modello diverse da quelle predefinite. Sono le condizioni usate in quel calcolo, non quelle attuali; la chiamata fallisce se l'ultimo calcolo era dell'altro tipo o non è terminato. |
+| `STEM.EdxEnabled` | Calcola le mappe EDX (lacune create in ciascun livello interno). Per calcolare anche le mappe dei fotoni X caratteristici, seleziona **Serie di righe (Kα, Lα…)** nella finestra STEM |
+| `STEM.GetImageValues(thicknessIndex, defocusIndex)` | Restituisce i valori del segnale STEM visualizzato (Both, Elastic, TDS o la mappa EDX selezionata) dell’ultimo calcolo in un array monodimensionale ordinato per righe (larghezza × altezza elementi, riga 0 in alto), prima della normalizzazione e della sfocatura della visualizzazione. I segnali Both, Elastic e TDS esprimono la frazione di elettroni incidenti che raggiunge il rivelatore. `thicknessIndex` e `defocusIndex` (da 0) seguono l’ordine delle immagini seriali; ometterli per un’immagine singola |
+| `STEM.BasisSummary()` | Restituisce un riepilogo della base di fasci dell’ultimo calcolo STEM. Per direzione: numero di fasci (richiesto ed effettivo), asse di zona e sua deviazione dal fascio incidente, fasci di ogni strato l della zona di Laue con il loro intervallo nel piano, fasci elastici centrati nell’anello del rivelatore, anello HOLZ più basso nel rivelatore con il numero dei suoi fasci nella base, e opzioni usate. Matrice comune: il numero e il periodo degli strati di atomi, il numero e la distanza delle direzioni di incidenza per cui sono state calcolate le onde nel cristallo, e gli atomi la cui vibrazione termica è stata limitata |
+| `HRTEM.GetImageValues(thicknessIndex, defocusIndex)` | Restituisce i valori dell'ultima immagine HRTEM (intensità con il fascio incidente = 1) nella stessa forma di `STEM.GetImageValues`. La chiamata non riesce se l'ultimo calcolo non era un'immagine HRTEM o non è terminato |
+| `STEM.RunInfo()`, `HRTEM.RunInfo()` | Restituisce come testo le condizioni usate nell'ultimo calcolo STEM o HRTEM (non le impostazioni attuali): cristallo (con un identificatore della sua struttura), tensione, numero di fasci richiesto ed effettivo (non per Matrice comune), ottica, spessori e valori di defocus, orientazione del cristallo, modelli dei fattori di diffusione e di assorbimento, solutore e le impostazioni del modello diverse da quelle predefinite. La chiamata fallisce se l'ultimo calcolo era dell'altro tipo o non è terminato |
 
 ### Salva immagine
 
@@ -360,7 +358,7 @@ Queste tre classi di simulazione delle immagini condividono molti membri. Per ev
 |---------------------|-------------|
 | `#.SaveImageAsPng(filename)` | Salva come PNG (finestra di dialogo se filename è omesso) |
 | `#.SaveImageAsTif(filename)` | Salva come TIFF (finestra di dialogo se filename è omesso) |
-| `#.SaveImageAsEmf(filename)` | Se specifichi il nome, salva in EMF. Aggiunge `.emf` se manca, anche dopo `.svg` o `.pdf`. Ometti il nome per scegliere EMF, SVG o PDF nella finestra di dialogo. |
+| `#.SaveImageAsEmf(filename)` | Un nome file esplicito salva sempre in EMF; se manca, viene aggiunto `.emf`, anche dopo `.svg` o `.pdf`. Ometti il nome per scegliere EMF, SVG o PDF nella finestra di dialogo |
 | `#.SaveIndividually` | In modalità seriale, salva ogni immagine separatamente (true/false) |
 | `#.OverprintSymbols` | Sovrastampa cella elementare / etichette / barra di scala sulle immagini salvate (true/false) |
 
@@ -370,8 +368,8 @@ Queste tre classi di simulazione delle immagini condividono molti membri. Per ev
 
 | Funzione | Descrizione |
 |----------|-------------|
-| `ReciPro.ApiVersion` | Versione dell’API delle macro (int). `ReciPro.ApiVersion >= 1` → `CrystalList.SelectByName`. `ReciPro.ApiVersion >= 2` → `DifSim.SimulateCBED`, TIFF, EMF. `ReciPro.ApiVersion >= 3` → `Dir.StereonetPosition`, `Crystal.ElectronTrajectoryStatistics` |
-| `ReciPro.Sleep(ms)` | Attendi il numero di millisecondi specificato. Si richiama come `ReciPro.Sleep(ms)` |
+| `ReciPro.ApiVersion` | Versione dell’API delle macro (int). `ReciPro.ApiVersion >= 1` → `CrystalList.SelectByName`. `ReciPro.ApiVersion >= 2` → `DifSim.SimulateCBED`, TIFF, EMF. `ReciPro.ApiVersion >= 3` → `Dir.StereonetPosition`, `Crystal.ElectronTrajectoryStatistics`. `ReciPro.ApiVersion >= 4` → rimossi `STEM.HolzLayers`, `STEM.ElasticLimit` e la scelta `"momentum"` di `STEM.TdsKernel` |
+| `ReciPro.Sleep(ms)` | Attendi il numero di millisecondi specificato. |
 
 ---
 

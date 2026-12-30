@@ -1,6 +1,6 @@
 # 附录 A1.1. 基本坐标系与晶体取向
 
-本页定义 ReciPro 的**基本（取向）坐标系**，它用于一切涉及晶体旋转的场合（主窗口、结构查看器、极射赤平投影、旋转几何以及衍射模拟），并说明如何表示晶体的初始取向和欧拉角旋转。在**衍射模拟器**中用于放置探测器的另一套坐标系，在 [A1.2. 衍射模拟的坐标系](2-diffraction.md) 中描述。
+本页定义 ReciPro 的**基本（取向）坐标系**，并说明如何表示晶体的初始取向和欧拉角旋转。在**衍射模拟器**中用于放置探测器的另一套坐标系，在 [A1.2. 衍射模拟的坐标系](2-diffraction.md) 中描述。
 
 ---
 
@@ -18,7 +18,7 @@ ReciPro 采用固定在显示器上的**右手坐标系**：
 
 **射束方向**对应于观察方向（朝显示器内看），即 <span class="rp-blue">$-Z$</span> 轴。
 
-ReciPro 中的大多数操作只涉及*方向*（以 3×3 旋转矩阵表示），并不需要明确的原点。唯一的例外是**衍射模拟器**功能，它需要一个明确的原点——参见 [A1.2. 衍射模拟的坐标系](2-diffraction.md)。
+ReciPro 中的大多数操作只涉及*方向*（以 3×3 旋转矩阵表示），并不需要明确的原点。唯一的例外是**衍射模拟器**。
 
 ## 晶体的初始取向
 
@@ -49,6 +49,6 @@ ReciPro 中的大多数操作只涉及*方向*（以 3×3 旋转矩阵表示）�
 
 ![欧拉角旋转轴 — Φ（黄）、θ（青）、Ψ（品红）— 在 0°（上）和 15°（下）时所示](../../../assets/references/Coordinates3.png){width=400px}
 
-这三个角度构成一个**层级**：<span class="rp-olive">$\Phi$</span> 是最高级的旋转，其次是 <span class="rp-cyan">$\theta$</span>，再次是 <span class="rp-magenta">$\Psi$</span>。较低级轴的方向取决于较高级旋转的状态。例如，当 <span class="rp-olive">$\Phi$</span> = <span class="rp-cyan">$\theta$</span> = <span class="rp-magenta">$\Psi$</span> = 15° 时，<span class="rp-olive">$\Phi$</span> 轴仍与 <span class="rp-blue">$Z$</span> 重合，但 <span class="rp-cyan">$\theta$</span> 轴和 <span class="rp-magenta">$\Psi$</span> 轴通常与 <span class="rp-red">$X$</span>、<span class="rp-green">$Y$</span>、<span class="rp-blue">$Z$</span> 中的任何一个都不一致。
+较低级轴的方向取决于较高级旋转的状态。例如，当 <span class="rp-olive">$\Phi$</span> = <span class="rp-cyan">$\theta$</span> = <span class="rp-magenta">$\Psi$</span> = 15° 时，<span class="rp-olive">$\Phi$</span> 轴仍与 <span class="rp-blue">$Z$</span> 重合，但 <span class="rp-cyan">$\theta$</span> 轴和 <span class="rp-magenta">$\Psi$</span> 轴通常与 <span class="rp-red">$X$</span>、<span class="rp-green">$Y$</span>、<span class="rp-blue">$Z$</span> 中的任何一个都不一致。
 
-> **旋转几何**窗口可以将此取向用任意的、特定于实验的欧拉角约定重新表示（例如，以匹配实验室的测角仪）。参见 [4. 旋转几何](../../4-rotation-geometry.md)。
+> **旋转几何**窗口可以用其他旋转轴和旋转顺序表示同一取向，例如与实验室的测角仪一致。参见 [4. 旋转几何](../../4-rotation-geometry.md)。

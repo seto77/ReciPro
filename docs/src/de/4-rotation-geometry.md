@@ -1,35 +1,32 @@
 # Rotationsgeometrie
 
-Dieses Fenster stellt den Rotationszustand eines Kristalls als 3×3-Matrix dar und rechnet zwischen verschiedenen Eulerschen Koordinatensystemen um.
+Das Fenster **Rotationsgeometrie** stellt den Rotationszustand eines Kristalls als 3×3-Matrix dar und rechnet zwischen Eulerwinkeln um, die für verschiedene Sätze von Drehachsen definiert sind.
 
 ![Rotationsgeometrie](../assets/cap-de-auto/FormRotationMatrix.png)
 
-ReciPro verwendet drei Eulerwinkel — **Ψ**, **Θ** und **Φ** — die in der Reihenfolge **Z–X–Z** angewendet werden. Diese Konvention stimmt jedoch nicht zwangsläufig mit den Goniometerachsen Ihres tatsächlichen Geräts überein. Das Fenster **Rotationsgeometrie** ermöglicht es Ihnen, die Eulerwinkel von ReciPro in Goniometerwinkel für die unterstützten Kombinationen der positiven X-, Y- und Z-Achsen des Laborsystems umzurechnen.
+ReciPro verwendet drei Eulerwinkel — **Ψ**, **Θ** und **Φ** — die in der Reihenfolge **Z–X–Z** angewendet werden; die Achsen Ihres Goniometers können jedoch abweichen. Wählen Sie die Drehachsen passend zum Goniometer, und dieses Fenster gibt die Goniometerwinkel an, die der Kristallorientierung in ReciPro entsprechen.
 
 ---
 
 ## Tastatur- & Maus-Kurzbefehle
 
-Alle sechs 3D-Ansichten (die Felder für ReciPro und für das experimentelle Goniometer / die Achsen / die Objekte) sind **verknüpft** — wird eine davon gedreht, drehen sich alle sechs gemeinsam. Sie teilen sich die Standard-[OpenGL-Ansichtsnavigation](21-shortcuts.md) von ReciPro.
+Das ReciPro- und das experimentelle Koordinatensystem haben jeweils drei 3D-Ansichten (Goniometer, Achsen und Objekte). Sie verwenden die Standard-[OpenGL-Ansichtsnavigation](21-shortcuts.md) von ReciPro.
 
 | Kurzbefehl | Aktion |
 |----------|--------|
 | <kbd>F1</kbd> | Diese Seite des Online-Handbuchs öffnen |
-| Linksziehen in einer Ansicht | Modell drehen (alle sechs Ansichten drehen sich gemeinsam) |
+| Linksziehen in einer Ansicht | Blickpunkt drehen (alle sechs Ansichten drehen sich gemeinsam; die Kristallorientierung ändert sich nicht) |
 | Mausrad oder Rechtsziehen nach oben/unten | Zoomen (die großen Goniometeransichten) |
 | <kbd>CTRL</kbd> + Rechtsziehen nach oben/unten | Kameraabstand ändern (nur im perspektivischen Modus) |
 | <kbd>CTRL</kbd> + Rechtsdoppelklick | Zwischen orthografischer und perspektivischer Projektion umschalten |
 
-In den kleinen Ansichten *Axes* und *Objects* sind Zoomen und Verschieben deaktiviert. Es gibt keine Tastenkürzel außer <kbd>F1</kbd>.
+In den kleinen Ansichten *Axes* und *Objects* sind Zoomen und Verschieben deaktiviert.
 
 ---
 
 ## ReciPro-Koordinatensystem (ZXZ)
 
-Die linke Hälfte des Fensters zeigt den Rotationszustand im "ReciPro-Koordinatensystem".
-
-- **Φ, Θ, Ψ** sind schreibgeschützte Felder, die die aktuelle Orientierung anzeigen (die Euler-Winkel des Hauptfensters). Rotationen, die bei geschlossenem Fenster vorgenommen werden, werden beim erneuten Öffnen angezeigt.
-- **Rotationsmatrix** zeigt die 3×3-Matrix an, die dem aktuellen Rotationszustand entspricht.
+Die linke Hälfte des Fensters („ReciPro-Koordinatensystem“) zeigt die Eulerwinkel der aktuellen Orientierung (dieselben wie im Hauptfenster) und die Rotationsmatrix. Beide sind **schreibgeschützt**. Um die Orientierung zu ändern, drehen Sie den Kristall im Hauptfenster, verwenden Sie **Aus Excel einfügen** oder bearbeiten Sie (bei aktiviertem **Verknüpfen**) die Winkel der experimentellen Achsen auf der rechten Seite. Jede Änderung wird an das Hauptfenster und alle verknüpften Simulatoren weitergegeben.
 
 ### Φ, Θ, Ψ (Z–X–Z-Eulerwinkel)
 
@@ -39,13 +36,11 @@ Die Kristallorientierung wird durch drei Rotationen parametrisiert. Im **körper
 2. **Θ** — Rotation um die **X**-Achse des einmal gedrehten Bezugssystems.
 3. **Ψ** — zweite Rotation um die **Z**-Achse des zweimal gedrehten Bezugssystems.
 
-Dieselbe Rotation, im **raumfesten Labor**-Bezugssystem betrachtet, ist die umgekehrte Abfolge (Ψ um $Z$, dann Θ um $X$, dann Φ um $Z$); diese Beschreibung wird in [Anhang A1.1](appendix/a1-coordinate-system/1-orientation.md) verwendet. Beide ergeben die identische Matrix $R$ unten; Φ ist einfach die äußerste (goniometerartige) Achse und Ψ die innerste.
-
-Die Felder Φ, Θ, Ψ und die neun Matrixfelder sind **schreibgeschützte** Anzeigen. Um die Orientierung zu ändern, drehen Sie den Kristall im Hauptfenster, verwenden Sie **Aus Excel einfügen** oder bearbeiten Sie (bei aktiviertem **Verknüpfen**) die Winkel der experimentellen Achsen auf der rechten Seite. Jede Änderung wird an das Hauptfenster und alle verknüpften Simulatoren weitergegeben.
+Dieselbe Rotation, im **raumfesten Labor**-Bezugssystem betrachtet, ist die umgekehrte Abfolge (Ψ um $Z$, dann Θ um $X$, dann Φ um $Z$); diese Beschreibung wird in [Anhang A1.1](appendix/a1-coordinate-system/1-orientation.md) verwendet. Beide ergeben die identische Matrix $R$ unten.
 
 ### Rotationsmatrix
 
-Die 3 × 3-Matrix, die aus dem aktuellen (Φ, Θ, Ψ) erzeugt wird. Verwenden Sie **Kopieren** / **Aus Excel einfügen**, um die Matrix über eine Tabellenkalkulation hin und zurück zu übertragen.
+Die 3 × 3-Matrix, die aus dem aktuellen (Φ, Θ, Ψ) erzeugt wird.
 
 Die Matrix folgt überall in ReciPro ein und derselben Konvention:
 
@@ -78,26 +73,24 @@ Dieselbe Matrix (\(R_{ij}\) = Zeile \(i\), Spalte \(j\)) erscheint als:
 
 ### OpenGL-Fenster
 
-Die 3D-Ansicht zeigt die aktuelle Rotation mithilfe von drei farbigen Tori (Donut-Formen):
+Drei farbige Tori zeigen Richtung und Drehwinkel jeder Goniometerachse:
 
 | Farbe | Eulerwinkel | Goniometerebene |
 |--------|------------|-----------------|
-| **Gelb** | Φ | 1. (obere) Achse |
+| **Gelb** | Φ | 1. (äußerste) Achse |
 | **Hellblau** | Θ | 2. (mittlere) Achse |
-| **Rosa** | Ψ | 3. (untere) Achse |
+| **Rosa** | Ψ | 3. (innerste) Achse |
 
-Die Pfeile in **Rot**, **Grün** und **Blau** stellen die X-, Y- und Z-Achse in kartesischen Realraumkoordinaten dar. Diese sind *nicht* identisch mit den im Hauptfenster gezeigten Kristallachsen.
+Die Pfeile in **Rot**, **Grün** und **Blau** stellen die X-, Y- und Z-Achse in kartesischen Realraumkoordinaten dar, *nicht* die im Hauptfenster gezeigten Kristallachsen.
 
 Die graue Kugel im Zentrum stellt die Probe dar. Die kleinen roten / grünen / blauen Kugeln (beschriftet mit **+a/−a**, **+b/−b**, **+c/−c**) markieren die Richtungen der normierten Kristallachsen *a*, *b*, *c* nach der Rotation (größere Kugel = +-Ende). Bei Φ = Θ = Ψ = 0 zeigen sie die Ausgangsorientierung des Kristalls (*c* ∥ +Z, *b* in der YZ-Ebene), sodass *a* und *b* nur bei orthogonalen Zellen mit +X und +Y zusammenfallen.
-
-> **Hinweis**: Das Ziehen im OpenGL-Fenster ändert nur die *Projektionsrichtung* dieser Ansicht, nicht die Kristallorientierung selbst. Um den Kristall zu drehen, verwenden Sie das Hauptfenster.
 
 ### Schaltflächen
 
 | Schaltfläche | Aktion |
 |--------|--------|
-| Kopieren | Die 3×3-Rotationsmatrix als tabulatorgetrennten Text kopieren, eine Zeile pro Matrixzeile; sie kann mit **Aus Excel einfügen** wieder eingefügt werden |
-| Aus Excel einfügen | Die Rotationsmatrix aus der Zwischenablage setzen (3×3, tabulatorgetrennt). Werte, die keine Rotationsmatrix sind (orthonormale Zeilen und Spalten, Determinante +1), werden mit einer Meldung abgewiesen; kleine Abweichungen wie Rundungen der Tabellenkalkulation (bis 10⁻³) werden zur nächstgelegenen Rotationsmatrix korrigiert |
+| Kopieren | Die 3×3-Rotationsmatrix als tabulatorgetrennten Text kopieren, eine Zeile pro Matrixzeile |
+| Aus Excel einfügen | Die Rotationsmatrix aus der Zwischenablage setzen (3×3, tabulatorgetrennt). Kleine Abweichungen wie Rundungen der Tabellenkalkulation (bis 10⁻³) werden zur nächstgelegenen Rotationsmatrix korrigiert; andere Werte, die keine Rotationsmatrix sind (orthonormale Zeilen und Spalten, Determinante +1), werden mit einer Meldung abgewiesen |
 | Ansicht entlang Strahl | An die Projektion des Hauptfensters anpassen (Z-Achse senkrecht zum Bildschirm) |
 | Isometrische Ansicht | Zur isometrischen Projektion wechseln |
 
@@ -105,13 +98,13 @@ Die graue Kugel im Zentrum stellt die Probe dar. Die kleinen roten / grünen / b
 
 ## Experimentelles Koordinatensystem
 
-Die rechte Fensterhälfte (**Experimentelles Koordinatensystem**) dient zum Ablesen und Einstellen der Goniometerwinkel. Wählen Sie für die Drehachsen der Eulerwinkel eine unterstützte Kombination der positiven X-, Y- und Z-Achsen des Laborsystems.
+Wählen Sie in der rechten Hälfte die Drehachsen des Goniometers und lesen oder setzen Sie den Winkel jeder Achse.
 
 ### 1., 2., 3. Achse
 
-Wählen Sie die Rotationsachse jeder Goniometerebene (1. = oben, 2. = Mitte, 3. = unten) aus **X**, **Y** oder **Z** (nur die positiven Richtungen des Laborsystems). Die 2. Achse darf nicht gleich der 1. sein und die 3. nicht gleich der 2. (das widersprechende Optionsfeld wird deaktiviert). Standard ist **X – Z – Y**. Die Grafik wird entsprechend aktualisiert.
+Wählen Sie die Rotationsachse jeder Goniometerebene (1. = äußerste, 2. = Mitte, 3. = innerste) aus **X**, **Y** oder **Z** (nur die positiven Richtungen des Laborsystems). Die 2. Achse darf nicht gleich der 1. sein und die 3. nicht gleich der 2. Standard ist **X – Z – Y**.
 
-Der Winkel jeder Achse wird im zugehörigen farbigen Feld (gelb, hellblau, rosa) angezeigt und kann direkt eingegeben werden (in Grad; Werte außerhalb von −180…180° werden umgebrochen). Die experimentelle Rotation wird auf dieselbe Weise zusammengesetzt wie ReciPros eigene Matrix, mit der 1. Achse als äußerster:
+Der Winkel jeder Achse wird im zugehörigen farbigen Feld (gelb, hellblau, rosa) angezeigt und kann direkt eingegeben werden (in Grad; Werte außerhalb von −180…180° werden umgebrochen). Wie im ReciPro-Koordinatensystem werden die Rotationen mit der 1. Achse als äußerster zusammengesetzt:
 
 $$
 R_{\mathrm{exp}} = R_{\mathbf{e}_1}(\omega_1)\,R_{\mathbf{e}_2}(\omega_2)\,R_{\mathbf{e}_3}(\omega_3)
@@ -125,28 +118,25 @@ $$
 | **Fest** | Diesen Winkel auf seinem aktuellen Wert halten, während Verknüpfen eine neue Orientierung in Goniometerwinkel zerlegt (siehe unten). |
 | **Winkel zurücksetzen** | Alle drei experimentellen Winkel auf 0 setzen. |
 
-
 ---
 
 ## Verknüpfen
 
-Wenn **Verknüpfen** aktiviert ist, sind das ReciPro-Koordinatensystem und das experimentelle Koordinatensystem gekoppelt: Ihre Eulerwinkel werden so angepasst, dass die Objektorientierung zwischen beiden Systemen konsistent bleibt.
-
-In dem Moment, in dem **Verknüpfen** aktiviert wird, wird der Versatz $R_{\mathrm{base}} = R_{\mathrm{exp}}^{-1} R$ zwischen beiden Systemen gespeichert, und von da an gilt $R = R_{\mathrm{exp}}\,R_{\mathrm{base}}$. Solange verknüpft ist:
+Wenn **Verknüpfen** aktiviert ist, sind die Kristallorientierung (ReciPro-Koordinatensystem) und die Goniometerwinkel (experimentelles Koordinatensystem) gekoppelt. Der Versatz $R_{\mathrm{base}} = R_{\mathrm{exp}}^{-1} R$ zwischen beiden Systemen in diesem Moment wird gespeichert, und von da an gilt $R = R_{\mathrm{exp}}\,R_{\mathrm{base}}$. Solange verknüpft ist:
 
 - dreht die Bearbeitung eines experimentellen Winkels den Kristall in jedem Fenster;
-- wird eine inkrementelle Rotation (Pfeilschaltflächen, CTRL+SHIFT+Pfeiltasten oder Ziehen im Hauptfenster bzw. in anderen Fenstern) numerisch in die aktivierten, nicht mit **Fest** fixierten Goniometerwinkel zerlegt, und der Kristall wird auf die **nächstgelegene Orientierung gesetzt, die das Goniometer erreichen kann** — bei fixierten oder deaktivierten Achsen folgt der Kristall daher den Einschränkungen des Goniometers statt exakt der Maus;
-- gelten die Kontrollkästchen **Fest** des Hauptfensters weiterhin: Ist eines davon aktiviert, erfolgt die inkrementelle Rotation um diese Zonenachse bzw. Ebenennormale, bevor sie zerlegt wird;
-- wird eine absolute Orientierung — Eingabe in die Felder **Euler-Winkel** des Hauptfensters (die Felder Φ, Θ, Ψ dieses Fensters sind schreibgeschützt), **Rotation rücksetzen**, **Blick entlang** ▸ **Achse** / **Ebene**, **Aus Excel einfügen** in diesem Fenster, die Auswahl eines Kristalls mit anderer Orientierung in der Kristallliste oder das Setzen der Orientierung aus einem anderen Fenster (z. B. durch Übernahme eines Indizierungsergebnisses) oder aus einem Makro — exakt übernommen und **Verknüpfen ausgeschaltet**; die Statusleiste des Hauptfensters meldet dies. Die Goniometerwinkel, die **Fest**-Einstellungen und die aktivierten Achsen bleiben erhalten. Aktivieren Sie **Verknüpfen** erneut, um bei der neuen Orientierung zu verknüpfen. Vorgänge, die die Orientierung nicht ändern (z. B. das Bearbeiten des Kristalls), lassen Verknüpfen eingeschaltet.
+- wird eine inkrementelle Rotation (Pfeilschaltflächen, CTRL+SHIFT+Pfeiltasten oder Ziehen im Hauptfenster bzw. in anderen Fenstern) in die aktivierten, nicht mit **Fest** fixierten Goniometerwinkel umgerechnet, und der Kristall wird auf die **nächstgelegene Orientierung gesetzt, die das Goniometer erreichen kann** — bei fixierten oder deaktivierten Achsen folgt der Kristall der Maus daher nicht exakt;
+- erfolgt die inkrementelle Rotation, wenn im Hauptfenster eine Zonenachse oder Ebenennormale mit **Fest** fixiert ist, um diese Richtung, bevor sie umgerechnet wird;
+- wird eine absolute Orientierung exakt übernommen und **Verknüpfen ausgeschaltet** (die Statusleiste des Hauptfensters meldet dies). Das betrifft: die Eingabe in die Felder **Euler-Winkel** des Hauptfensters, **Rotation rücksetzen**, **Blick entlang** ▸ **Achse** / **Ebene**, **Aus Excel einfügen** in diesem Fenster, die Auswahl eines Kristalls mit anderer Orientierung, die Übernahme eines Indizierungsergebnisses aus einem anderen Fenster und das Setzen der Orientierung aus einem Makro. Die Goniometerwinkel, die **Fest**-Einstellungen und die aktivierten Achsen bleiben erhalten. Aktivieren Sie **Verknüpfen** erneut, um bei der neuen Orientierung zu verknüpfen.
 
-Wird der Kristall gedreht, während dieses Fenster bei aktiviertem **Verknüpfen** geschlossen ist, setzt das erneute Öffnen die Verknüpfung auf die aktuelle Orientierung neu auf (als würde **Verknüpfen** erneut aktiviert), sodass weder die Kristallorientierung noch die Goniometerwinkel springen.
+Wird der Kristall gedreht, während dieses Fenster bei aktiviertem **Verknüpfen** geschlossen ist, setzt auch das erneute Öffnen die Verknüpfung auf die aktuelle Orientierung neu auf.
 
 ### Beispiel-Arbeitsablauf
 
 1. Stellen Sie im Labor ein Goniometer so ein, dass die *a*-Achse eines Kristalls mit der Einfallsrichtung der Röntgenstrahlung ausgerichtet ist und die *b*-Achse horizontal liegt.
-2. Geben Sie die Eulerwinkel des Labor-Goniometers im experimentellen Koordinatensystem ein.
+2. Geben Sie die Winkel des Labor-Goniometers im experimentellen Koordinatensystem ein.
 3. Drehen Sie den Kristall im Hauptfenster so, dass die *a*-Achse zur Bildschirmnormalen und die *b*-Achse horizontal weist.
-4. Aktivieren Sie **Verknüpfen**. Wenn Sie den Kristall im Hauptfenster durch Ziehen oder mit den Drehschaltflächen drehen, erscheinen automatisch die erforderlichen Goniometerwinkel.
+4. Aktivieren Sie **Verknüpfen**. Wenn Sie den Kristall im Hauptfenster drehen, erscheinen automatisch die erforderlichen Goniometerwinkel.
 
 ---
 

@@ -1,6 +1,6 @@
 # Formación de la imagen HRTEM
 
-La imagen HRTEM se forma a partir de la función de onda en la superficie de salida —los coeficientes de transmisión $T_{\mathbf g}$ obtenidos del [núcleo dinámico](calculation.md)— haciéndola pasar a través de la lente objetivo. ReciPro ofrece dos modelos: la rápida aproximación **cuasi-coherente** y el modelo del **coeficiente de transmisión cruzada (TCC)**, que conserva la interferencia entre todos los pares de haces. Véase también la página de la interfaz del [simulador HRTEM](../../9-hrtem-stem-simulator/1-hrtem-simulation.md).
+La imagen HRTEM se forma a partir de la función de onda en la superficie de salida —los coeficientes de transmisión $T_{\mathbf g}$ obtenidos del [núcleo dinámico](calculation.md)— haciéndola pasar a través de la lente objetivo. ReciPro ofrece dos modelos: la rápida aproximación **cuasi-coherente** y el modelo del **coeficiente de transmisión cruzada (TCC)**, que conserva la interferencia entre todos los pares de haces. Para los ajustes, consulte la página del [simulador HRTEM](../../9-hrtem-stem-simulator/1-hrtem-simulation.md).
 
 ---
 
@@ -33,7 +33,7 @@ $$A(\mathbf u) = \begin{cases} 1 & (\mathbf u\ \text{inside the objective apertu
 
 ## Modelo cuasi-coherente
 
-Una aproximación rápida: cada haz difractado se modula por la transferencia de la lente y se amortigua por las envolventes de coherencia, y luego se suma coherentemente.
+Cada haz difractado se modula por la transferencia de la lente y se amortigua por las envolventes de coherencia, y luego se suma coherentemente.
 
 $$I(\mathbf R) = |\psi(\mathbf R)|^2$$
 
@@ -59,31 +59,19 @@ $$E_c(\mathbf u, \mathbf u') = \exp\!\left[-\tfrac{1}{2}\left(\pi\lambda\Delta_0
 
 $$E_s(\mathbf u, \mathbf u') = \exp\!\left[-\pi^2\beta^2\left\{\Delta f(\mathbf u-\mathbf u') + \lambda^2 C_s\!\left(u^2\mathbf u - u'^2\mathbf u'\right)\right\}^2\right]$$
 
-Tomando $\mathbf u' = \mathbf 0$ (interferencia del haz $\mathbf u$ con el haz transmitido) se recuperan las envolventes de frecuencia única $E_c(\mathbf u)$ y $E_s(\mathbf u)$ del modelo cuasi-coherente anterior. El otro límite, $\mathbf u' \to \mathbf u$, da $E_c = E_s = 1$ y, por tanto, el término diagonal $\mathrm{TCC}(\mathbf u,\mathbf u) = A(\mathbf u)^2$ utilizado más abajo.
+Tomando $\mathbf u' = \mathbf 0$ (interferencia del haz $\mathbf u$ con el haz transmitido) se recuperan las envolventes $E_c(\mathbf u)$ y $E_s(\mathbf u)$ del modelo cuasi-coherente.
 
 ---
 
 ## Reducción del coste del modelo TCC
 
-La suma doble del modelo TCC evalúa $\mathrm{TCC}$ una vez por cada par de haces, por lo que resulta costosa. Como la intensidad de la imagen $I(\mathbf R)$ es real, el coste se puede reducir aproximadamente a la mitad.
-
-En primer lugar, los haces situados fuera del diafragma objetivo ($A(\mathbf K+\mathbf G)=0$) no contribuyen, de modo que basta con sumar **solo sobre los haces situados dentro del diafragma ($A=1$)**.
-
-En segundo lugar, el TCC es hermítico,
+Los haces situados fuera del diafragma objetivo ($A=0$) no contribuyen, de modo que se suma **solo sobre los haces situados dentro del diafragma ($A=1$)**. Además, el TCC es hermítico,
 
 $$\mathrm{TCC}(\mathbf u', \mathbf u) = \mathrm{TCC}(\mathbf u, \mathbf u')^{*}$$
 
-($A$ es real; $E_c, E_s$ son funciones reales, invariantes bajo $\mathbf u\leftrightarrow\mathbf u'$; el término de fase $\exp[-i\{\chi(\mathbf u)-\chi(\mathbf u')\}]$ se conjuga complejamente). Junto con $\exp[2\pi i(\mathbf H-\mathbf G)\cdot\mathbf R]=\bigl(\exp[2\pi i(\mathbf G-\mathbf H)\cdot\mathbf R]\bigr)^{*}$ y $T_{\mathbf h}T_{\mathbf g}^{*}=\bigl(T_{\mathbf g}T_{\mathbf h}^{*}\bigr)^{*}$, los términos $(\mathbf g,\mathbf h)$ y $(\mathbf h,\mathbf g)$ son complejos conjugados entre sí, de modo que su suma equivale al doble de la parte real:
-
-$$F(\mathbf g,\mathbf h) + F(\mathbf h,\mathbf g) = 2\,\mathrm{Re}\{F(\mathbf g,\mathbf h)\}, \qquad F(\mathbf g,\mathbf h) \equiv T_{\mathbf g}T_{\mathbf h}^{*}\,\exp[2\pi i(\mathbf G-\mathbf H)\cdot\mathbf R]\,\mathrm{TCC}(\mathbf K+\mathbf G,\ \mathbf K+\mathbf H)$$
-
-Por tanto, la suma doble se reduce a la diagonal más el triángulo superior (un solo lado, una vez asignado un orden arbitrario a los haces), reduciendo a la mitad el número de evaluaciones de $\mathrm{TCC}$:
+de modo que los términos $(\mathbf g,\mathbf h)$ y $(\mathbf h,\mathbf g)$ son complejos conjugados entre sí, y su suma equivale al doble de la parte real. Una vez asignado un orden arbitrario a los haces, la suma doble se reduce a los términos diagonales ($\mathrm{TCC}(\mathbf u,\mathbf u)=A(\mathbf u)^2$) más el triángulo superior, lo que reduce aproximadamente a la mitad el número de evaluaciones de $\mathrm{TCC}$:
 
 $$I(\mathbf R) = \sum_{\mathbf g} |T_{\mathbf g}|^2\,A(\mathbf K+\mathbf G)^2 \;+\; 2\sum_{\mathbf g}\sum_{\mathbf h > \mathbf g} \mathrm{Re}\!\left\{ T_{\mathbf g}T_{\mathbf h}^{*}\,\exp[2\pi i(\mathbf G-\mathbf H)\cdot\mathbf R]\,\mathrm{TCC}(\mathbf K+\mathbf G,\ \mathbf K+\mathbf H)\right\}$$
-
-Para el término diagonal se cumple $\mathrm{TCC}(\mathbf u,\mathbf u)=A(\mathbf u)^2$, es decir, $|T_{\mathbf g}|^2$ dentro del diafragma.
-
-Además, el factor de fase $\exp[2\pi i(\mathbf G-\mathbf H)\cdot\mathbf R]$ toma muchas veces el mismo valor dentro de esta suma. Almacenar y reutilizar estos valores acelera aún más el cálculo.
 
 ---
 

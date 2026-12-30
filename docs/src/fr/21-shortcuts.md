@@ -1,14 +1,12 @@
 # Raccourcis clavier et souris
 
-ReciPro associe de nombreuses fonctions à des **combinaisons de touches** et à des **boutons de souris combinés avec des touches de modification** — des éléments qui ne sont visibles ni sur un bouton ni dans un menu. Cette page les rassemble tous en un seul endroit. La page de chaque fenêtre reprend également ses raccourcis près du début.
-
-<kbd>F1</kbd> fonctionne dans **chaque** fenêtre et ouvre la page correspondante de ce manuel en ligne.
+Fonctions associées à des **combinaisons de touches** et à des **boutons de souris combinés avec des touches de modification**, qui ne sont visibles ni sur un bouton ni dans un menu. <kbd>F1</kbd> fonctionne dans **chaque** fenêtre et ouvre la page correspondante de ce manuel en ligne.
 
 ---
 
 ## Raccourcis de démarrage, de rotation du cristal et de capture de l'interface
 
-Les raccourcis de rotation du cristal définis par la [fenêtre principale](0-main-window.md) restent actifs lorsque le Visualiseur de structure, le Stéréonet, le Simulateur de diffraction ou Spot ID v1 a le focus.
+Les raccourcis de rotation du cristal fonctionnent dans la [fenêtre principale](0-main-window.md), le Visualiseur de structure, le Stéréonet, le Simulateur de diffraction et Spot ID v1.
 
 | Raccourci | Action |
 |----------|--------|
@@ -18,7 +16,7 @@ Les raccourcis de rotation du cristal définis par la [fenêtre principale](0-ma
 
 ### Champs de saisie numérique
 
-La plupart des champs numériques de toutes les fenêtres se comportent de la même manière.
+Communs à la plupart des fenêtres.
 
 | Raccourci | Action |
 |----------|--------|
@@ -30,7 +28,7 @@ La plupart des champs numériques de toutes les fenêtres se comportent de la m�
 
 ## Modèles d'interaction communs
 
-Presque toutes les vues interactives de ReciPro appartiennent à l'une de trois familles. Connaître la famille indique le comportement de glissement/zoom sans devoir mémoriser chaque fenêtre.
+Presque toutes les vues interactives de ReciPro appartiennent à l'une de trois familles, chacune avec les mêmes opérations de glissement et de zoom.
 
 ### Vues OpenGL 3-D { #3d }
 
@@ -59,7 +57,7 @@ Utilisées par la figure du [Simulateur de diffraction](7-diffraction-simulator/
 | Glisser un cadre avec le bouton droit | Zoomer sur la région sélectionnée |
 | Glisser avec le bouton du milieu | Déplacement |
 
-Sur la figure du Simulateur de diffraction, le Stéréonet et la figure de Kikuchi de l'EBSD, la molette permet de zoomer ou de dézoomer en recentrant normalement la vue sur le curseur. Dans le Simulateur de diffraction, le centre reste fixe si **Fixer** est coché. Les touches <kbd>+</kbd> et <kbd>-</kbd> ne permettent pas de zoomer.
+Dans le Simulateur de diffraction, le zoom conserve le centre si **Fixer** est coché.
 
 ### Vues d'image { #image }
 
@@ -98,7 +96,7 @@ Utilisées par les panneaux de résultat du [HRTEM/STEM](9-hrtem-stem-simulator/
 | Clic sur un élément dans le popup **Tableau périodique** | Faire défiler son filtre : *peut inclure ou non* → *doit inclure* → *doit exclure* |
 
 ### 2. Informations de symétrie · 3. Interaction du faisceau
-Les Informations de symétrie n'ont pas de combinaisons clavier/souris particulières. Dans l'Interaction du faisceau, outre <kbd>F1</kbd> et les boutons **Copier**, le curseur vertical du graphique **Facteurs de diffusion** peut être glissé pour lire la valeur de chaque élément.
+Les Informations de symétrie n'ont pas de combinaisons clavier/souris particulières. Dans l'Interaction du faisceau, le curseur vertical du graphique **Facteurs de diffusion** peut être glissé pour lire la valeur de chaque élément.
 [Symétrie →](2-symmetry-information.md) · [Interaction du faisceau →](3-beam-interaction.md)
 
 ### 4. Géométrie de rotation
@@ -127,7 +125,6 @@ Les Informations de symétrie n'ont pas de combinaisons clavier/souris particuli
 
 | Raccourci | Action |
 |----------|--------|
-| Molette de la souris vers le haut / bas | Zoomer (×2) / dézoomer (×1/2) en recentrant la vue sur la position du curseur (sur le centre fixe lorsque la case **Fixer** du centre est cochée) |
 | Double-clic gauche sur une tache | Afficher les détails de la réflexion (indice, *d*, facteur de structure, erreur d'excitation) |
 | <kbd>CTRL</kbd> + glisser avec le bouton du milieu | Déplacer le centre du détecteur (lorsque la zone du détecteur est affichée) |
 | Double-clic droit sur la barre d'état | Copier un résumé textuel des réglages actuels |
@@ -174,7 +171,7 @@ Les Informations de symétrie n'ont pas de combinaisons clavier/souris particuli
 | Raccourci | Action |
 |----------|--------|
 | Double-clic sur la figure de Kikuchi | Sélectionner la sous-cellule du détecteur sous le curseur et afficher ses statistiques |
-| Avec la sélection **Zone axis** activée : double-clic gauche / clic gauche / <kbd>CTRL</kbd> + clic droit sur la figure | Ajouter un point d'axe de zone / sélectionner le point situé à moins de 5 pixels écran / supprimer le point situé à moins de 5 pixels écran (mêmes combinaisons que l'édition des taches dans [Spot ID v2](#11-spot-id-v2)) |
+| Avec la sélection **Zone axis** activée : double-clic gauche / clic gauche / <kbd>CTRL</kbd> + clic droit sur la figure | Ajouter un point d'axe de zone / sélectionner / supprimer le point situé à moins de 5 pixels écran |
 
 ### 20. Macro
 [Ouvrir la page →](20-macro/index.md)

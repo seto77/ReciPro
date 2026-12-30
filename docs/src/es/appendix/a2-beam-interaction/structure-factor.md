@@ -1,6 +1,6 @@
 # Factor de estructura
 
-El factor de dispersión atómico describe un solo átomo; el **factor de estructura** describe cómo todos los átomos de la celda elemental dispersan *en conjunto*. Es la magnitud que tabula la pestaña **Reflexiones** (`F_real`, `F_inv`, $\lvert F\rvert$, $F^2$), y constituye el puente entre la física atómica de la página anterior y las intensidades difractadas.
+El **factor de estructura** es la suma de las ondas dispersadas por todos los átomos de la celda elemental, teniendo en cuenta sus fases. La pestaña **Reflexiones** muestra sus partes real e imaginaria, su módulo y el cuadrado del módulo (`F_real`, `F_inv`, $\lvert F\rvert$, $F^2$).
 
 === "X-ray"
     ![Reflexiones — X-ray](../../../assets/cap-es-auto/FormBeamInteraction-xray-reflections.png)
@@ -22,13 +22,12 @@ $$F_{\mathbf g} = \sum_{j} o_j\, f_j(s,E)\, T_j(\mathbf g)\, \exp\!\left(-2\pi i
 - $o_j$ : **ocupación** del sitio (fraccionaria, para ocupación parcial o mixta).
 - $f_j(s,E)$ : el factor de dispersión atómico del átomo $j$ para el haz actual — $f_0+f'-if''$ para rayos X en la [convención de fase](index.md#phase-convention) de ReciPro, $f_e$ para electrones, $b$ para neutrones.
 - $T_j(\mathbf g)$ : el factor de Debye–Waller (más abajo).
-- La fase $-2\pi i$ sigue la [convención](index.md#phase-convention) de ReciPro.
 
-La intensidad es el módulo al cuadrado,
+La intensidad cinemática es proporcional al módulo al cuadrado:
 
-$$I_{\mathbf g} \;\propto\; \lvert F_{\mathbf g}\rvert^2 = F_\text{real}^2 + F_\text{inv}^2 ,$$
+$$I_{\mathbf g} \;\propto\; \lvert F_{\mathbf g}\rvert^2 = F_\text{real}^2 + F_\text{inv}^2 .$$
 
-que es la columna $F^2$ de la tabla. `F_real` y `F_inv` son las partes real e imaginaria del factor de estructura complejo. Incluso con factores atómicos puramente reales, $F_{\mathbf g}$ es en general complejo para una estructura no centrosimétrica (o un origen desplazado); la dispersión anómala de rayos X (con $f$ complejo) y las longitudes de dispersión de neutrones complejas añaden una contribución imaginaria adicional. `F_inv` se anula para *todas* las reflexiones únicamente cuando la estructura es centrosimétrica con el origen en un centro de simetría y todos los factores son reales.
+Incluso con factores atómicos puramente reales, $F_{\mathbf g}$ es en general complejo para una estructura no centrosimétrica (o un origen desplazado); la dispersión anómala de rayos X (con $f$ complejo) y las longitudes de dispersión de neutrones complejas añaden una contribución imaginaria adicional. `F_inv` se anula para *todas* las reflexiones únicamente cuando la estructura es centrosimétrica con el origen en un centro de simetría y todos los factores son reales.
 
 ---
 
@@ -46,7 +45,7 @@ con $\mathbf U_j$ el tensor de desplazamiento y $\mathbf g$ el vector de la red 
 
 $$\langle u^2\rangle = \frac{3\hbar^2}{M k_B \Theta_D}\left[\frac14 + \left(\frac{T}{\Theta_D}\right)^2\!\int_0^{\Theta_D/T}\frac{x}{e^x-1}\,dx\right],$$
 
-de modo que $B$ aumenta con la temperatura y disminuye para los átomos pesados. ReciPro emplea directamente los $B_j$ tabulados o introducidos en lugar de calcularlos. Un $B_j$ negativo (un $U_\mathrm{iso}$ negativo, o un tensor anisótropo cuyo valor en la dirección del vector de dispersión es negativo; solo esa dirección, para cada sitio equivalente) se trata como 0, de modo que $T_j$ nunca supera 1 (cálculos cinemáticos y dinámicos, desde la v.4.955). Dado que $T_j$ multiplica al factor de dispersión, la pestaña **Factores de dispersión** puede aplicar el mismo amortiguamiento $e^{-Bs^2}$ a las curvas representadas. El amortiguamiento crece con la temperatura y con $s$, razón por la cual la dispersión térmica difusa (intensidad sustraída de los haces de Bragg coherentes y redistribuida en un fondo difuso) alimenta el potencial absortivo en la teoría dinámica ([Apéndice A3](../a3-bloch-wave/index.md)).
+de modo que $B$ aumenta con la temperatura y disminuye para los átomos pesados. ReciPro no calcula $B_j$ con esta fórmula; usa los valores tabulados o introducidos. Un $B_j$ o $U_\mathrm{iso}$ negativo se trata como 0. En un tensor anisótropo, solo se trata como 0 un valor negativo en la dirección del vector de dispersión, por separado para cada sitio equivalente. Por eso, $T_j$ nunca supera 1. La vibración térmica transfiere parte de la intensidad de Bragg a la dispersión térmica difusa; la teoría dinámica describe esta pérdida mediante el potencial absortivo ([Apéndice A3](../a3-bloch-wave/index.md)).
 
 ---
 
@@ -54,10 +53,10 @@ de modo que $B$ aumenta con la temperatura y disminuye para los átomos pesados.
 
 Una reflexión puede estar **ausente** por dos motivos distintos:
 
-- **Ausencias sistemáticas (de grupo espacial).** El centrado de la red y los elementos de simetría con una componente traslacional (ejes helicoidales, planos de deslizamiento) hacen desaparecer clases enteras de reflexiones de forma *exacta*, para todo cristal de ese grupo espacial, con independencia del contenido atómico. Estas son las reglas que subyacen a **Ocultar planos prohibidos**.
-- **Casi-extinciones accidentales.** Cuando las contribuciones atómicas se cancelan por casualidad para una estructura concreta, la intensidad es pequeña pero no está prohibida por simetría, y puede reaparecer si cambian la composición o las posiciones. Estas *no* se eliminan mediante las reglas de extinción.
+- **Ausencias sistemáticas (de grupo espacial).** El centrado de la red y los elementos de simetría con una componente traslacional (ejes helicoidales, planos de deslizamiento) hacen desaparecer clases enteras de reflexiones de forma *exacta*, con independencia de la clase y las posiciones de los átomos. Estas son las reglas que subyacen a **Ocultar planos prohibidos**.
+- **Casi-extinciones accidentales.** Las contribuciones atómicas se cancelan por casualidad para una estructura concreta. La intensidad es pequeña pero no está prohibida por simetría, por lo que puede reaparecer si cambian la composición o las posiciones, y las reglas de extinción *no* la eliminan.
 
-Una ausencia sistemática es una cancelación de fase entre las copias relacionadas por simetría de la celda. Para las traslaciones de centrado $\mathbf t_\alpha$, el factor de estructura lleva un factor común
+Una ausencia sistemática es una cancelación entre las ondas dispersadas por átomos relacionados por simetría. Para las traslaciones de centrado $\mathbf t_\alpha$, el factor de estructura lleva un factor común
 
 $$F_{\mathbf g} \propto \sum_\alpha e^{-2\pi i\,\mathbf g\cdot\mathbf t_\alpha},$$
 
@@ -76,7 +75,7 @@ Las ausencias sistemáticas más comunes son:
 | plano de deslizamiento $a$ $\perp b$ | $h$ impar | $h0l$ |
 | plano de deslizamiento $c$ $\perp b$ | $l$ impar | $h0l$ |
 
-Las condiciones de centrado se aplican a toda reflexión; las condiciones de ejes helicoidales y planos de deslizamiento se aplican únicamente a la fila axial o zona correspondiente, que es precisamente lo que las hace diagnósticas del grupo espacial.
+Las condiciones de centrado se aplican a toda reflexión; las condiciones de ejes helicoidales y planos de deslizamiento se aplican únicamente a la fila axial o zona correspondiente, lo que las hace diagnósticas del grupo espacial.
 
 ---
 
@@ -90,20 +89,18 @@ La difracción parece entonces centrosimétrica aunque el cristal no lo sea. **L
 
 $$\lvert F_{\mathbf g}\rvert^2 - \lvert F_{-\mathbf g}\rvert^2 = -4\,\operatorname{Im}\!\left(A_{\mathbf g}\, B_{\mathbf g}^{*}\right),$$
 
-que es distinta de cero si y solo si $A_{\mathbf g}$ y $B_{\mathbf g}$ son ambos distintos de cero y su diferencia de fase no es un múltiplo entero de $\pi$. Se anula si la estructura es centrosimétrica o si todos los factores de dispersión atómicos son múltiplos reales de un mismo número complejo. Las diferencias de Bijvoet permiten determinar la estructura absoluta de un cristal no centrosimétrico, incluso si es aquiral. Cerca de un borde de absorción, ReciPro puede dar valores de $\lvert F\rvert$ distintos para los miembros de un par de Friedel. Un valor de `F_inv` distinto de cero no implica por sí solo que exista una diferencia de Bijvoet.
+que es distinta de cero si y solo si $A_{\mathbf g}$ y $B_{\mathbf g}$ son ambos distintos de cero y su diferencia de fase no es un múltiplo entero de $\pi$. Se anula si la estructura es centrosimétrica o si todos los factores de dispersión atómicos son múltiplos reales de un mismo número complejo. Las diferencias de Bijvoet permiten determinar la estructura absoluta de un cristal no centrosimétrico. Un valor de `F_inv` distinto de cero no implica por sí solo que exista una diferencia de Bijvoet.
 
 ---
 
 ## Del factor de estructura a la intensidad de polvo
 
-Activar **Intensidades de difracción de polvo (óptica Bragg-Brentano)** convierte $\lvert F\rvert^2$ en una intensidad de polvo relativa al incorporar la geometría de un policristal orientado al azar:
+**Intensidades de difracción de polvo (óptica Bragg-Brentano)** convierte $\lvert F\rvert^2$ en una intensidad de polvo relativa, suponiendo un policristal orientado al azar:
 
 $$I_{hkl} \;\propto\; m_{hkl}\, \lvert F_{hkl}\rvert^2\, L p(\theta),$$
 
 - $m_{hkl}$ : **multiplicidad** — el número de planos equivalentes por simetría que se solapan al mismo $2\theta$ (la columna *Multi.* de la tabla).
-- $Lp(\theta)$ : el factor de **Lorentz–polarización** para la óptica Bragg–Brentano, $Lp = \dfrac{1+\cos^2 2\theta}{\sin^2\theta\,\cos\theta}$, que potencia fuertemente los picos a ángulos bajos.
-
-Dado que en este modo los planos equivalentes se fusionan en una sola línea, ReciPro fuerza además *Hide equivalent planes* y *Hide prohibited planes*.
+- $Lp(\theta)$ : el factor de **Lorentz–polarización** para la óptica Bragg–Brentano, $Lp = \dfrac{1+\cos^2 2\theta}{\sin^2\theta\,\cos\theta}$ (rayos X; para electrones y neutrones, solo el factor de Lorentz, con 1 en el numerador), que potencia fuertemente los picos a ángulos bajos.
 
 ---
 

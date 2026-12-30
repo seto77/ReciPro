@@ -1,6 +1,6 @@
 # Appendice A3. Diffrazione dinamica con il metodo delle onde di Bloch
 
-Questa appendice offre una panoramica della teoria della diffrazione elettronica dinamica utilizzata dal **Simulatore di diffrazione** (SAED, PED, CBED e ALCHEMI), dal **Simulatore HRTEM/STEM** e dal **Simulatore EBSD** di ReciPro. ReciPro segue la formulazione **Bethe / onde di Bloch**. Il calcolo passo per passo (potenziale ottico, coefficienti di trasmissione, intensità) è descritto in [Calcolo dinamico (nucleo comune)](calculation.md).
+Questa appendice offre una panoramica della teoria della diffrazione elettronica dinamica (formulazione **Bethe / onde di Bloch**) utilizzata dal **Simulatore di diffrazione** (SAED, PED, CBED e ALCHEMI), dal **Simulatore HRTEM/STEM** e dal **Simulatore EBSD** di ReciPro. Il calcolo passo per passo (potenziale ottico, coefficienti di trasmissione, intensità) è descritto in [Calcolo dinamico (nucleo comune)](calculation.md).
 
 ---
 
@@ -11,7 +11,7 @@ Un elettrone veloce che attraversa il potenziale elettrostatico periodico di un 
 $$\nabla^2 \Psi(\mathbf{r}) + 4\pi^2\left\{\, k_{vac}^2 + \sum_{\mathbf g} U_{\mathbf g}\, e^{2\pi i\,\mathbf g\cdot\mathbf r} \right\}\Psi(\mathbf{r}) = 0$$
 
 - $k_{vac}$ : numero d'onda dell'elettrone nel vuoto.
-- $U_{\mathbf g}$ : componente di Fourier del potenziale cristallino per il vettore del reticolo reciproco $\mathbf g$. Poiché il potenziale è periodico secondo il reticolo, viene scritto come serie di Fourier sul reticolo reciproco.
+- $U_{\mathbf g}$ : componente di Fourier del potenziale cristallino per il vettore del reticolo reciproco $\mathbf g$.
 
 ---
 
@@ -21,7 +21,7 @@ Poiché il potenziale possiede la periodicità del reticolo cristallino, le solu
 
 $$\Psi(\mathbf{r}) = b\!\left(\mathbf{k}^{(j)}, \mathbf{r}\right) = u(\mathbf{r})\exp\!\left(2\pi i\,\mathbf{k}^{(j)}\cdot\mathbf{r}\right)$$
 
-- $u(\mathbf r)$ : una funzione con la stessa periodicità del reticolo cristallino, così da poter essere essa stessa sviluppata sul reticolo reciproco: $u(\mathbf r)=\sum_{\mathbf g} C_{\mathbf g}^{(j)}\exp(2\pi i\,\mathbf g\cdot\mathbf r)$.
+- $u(\mathbf r)$ : una funzione con la periodicità del reticolo cristallino, sviluppata sul reticolo reciproco come $u(\mathbf r)=\sum_{\mathbf g} C_{\mathbf g}^{(j)}\exp(2\pi i\,\mathbf g\cdot\mathbf r)$.
 - $\mathbf{k}^{(j)}$ : il $j$-esimo vettore d'onda di Bloch.
 - $C_{\mathbf g}^{(j)}$ : l'ampiezza (componente dell'autovettore) del fascio $\mathbf g$ nella $j$-esima onda di Bloch.
 
@@ -34,7 +34,7 @@ La sostituzione dello sviluppo in onde di Bloch nell'equazione d'onda fornisce l
 $$\left[\,k^2 - \left(\mathbf{k}^{(j)} + \mathbf{g}\right)^2 + i\,U'_{g,g}\right]C_{\mathbf g}^{(j)} + \sum_{h \neq g}\left(U^C_{g-h} + i\,U'_{g,h}\right)C_{\mathbf h}^{(j)} = 0$$
 
 - $U^C_{\mathbf g}$ : potenziale cristallino per la diffusione **elastica**.
-- $U'_{\mathbf g}$ : potenziale immaginario (di **assorbimento**), che tiene conto della **diffusione termica diffusa** (TDS). Il modo in cui esso e il fattore di Debye–Waller intervengono è descritto in dettaglio nel [nucleo di calcolo](calculation.md).
+- $U'_{\mathbf g}$ : potenziale immaginario (di **assorbimento**), che tiene conto della **diffusione termica diffusa** (TDS); vedere il [nucleo di calcolo](calculation.md).
 
 ---
 
@@ -54,7 +54,7 @@ Dalla geometria,
 
 $$P_g = 2\,\hat{\mathbf n}\cdot(\mathbf k + \mathbf g), \qquad Q_g = |\mathbf k|^2 - |\mathbf k + \mathbf g|^2 = -\,\mathbf g\cdot(2\mathbf k + \mathbf g)$$
 
-e l'**errore di eccitazione** $S_g$ (la distanza con segno dal nodo del reticolo reciproco alla sfera di Ewald, misurata lungo la normale alla superficie del campione) insieme alla **funzione di valutazione** $R$ usata per ordinare le riflessioni ($R$ più piccolo = $\mathbf g$ corto e vicino alla sfera di Ewald, preso per primo) sono
+e l'**errore di eccitazione** $S_g$ (la distanza con segno dal nodo del reticolo reciproco alla sfera di Ewald, misurata lungo la normale alla superficie del campione) e la **funzione di valutazione** $R$ usata per ordinare le riflessioni (si prende per primo l'$R$ più piccolo) sono
 
 $$S_g = \frac{\sqrt{P_g^{\,2} + 4Q_g}\; -\; P_g}{2}, \qquad R = |\mathbf g|\,Q_g^{\,2}$$
 
@@ -103,9 +103,7 @@ C^{(1)}_h & C^{(2)}_h & C^{(3)}_h & \cdots \\
 \end{aligned}
 $$
 
-La diagonalizzazione di $\mathbf{A}$ fornisce **tutti** i vettori d'onda di Bloch e le ampiezze in una sola volta. Le ampiezze dei fasci diffratti — e quindi le intensità — seguono poi dalle condizioni al contorno sulle superfici di entrata e di uscita e dallo spessore del campione. Questi passaggi, il potenziale ottico (complesso), il fattore di Debye–Waller e i coefficienti di trasmissione $T_{\mathbf g}$ sono descritti in [Calcolo dinamico (nucleo comune)](calculation.md).
-
-> **Nota:** I valori $V_{\mathbf g}$ mostrati nella tabella **Dettagli riflessi** del simulatore di diffrazione sono i valori grezzi *prima* dell'applicazione del fattore di correzione relativistico.
+La diagonalizzazione di $\mathbf{A}$ fornisce **tutti** i vettori d'onda di Bloch e le ampiezze in una sola volta. Le ampiezze e le intensità dei fasci diffratti seguono poi dalle condizioni al contorno sulle superfici di entrata e di uscita e dallo spessore del campione, come descritto in [Calcolo dinamico (nucleo comune)](calculation.md).
 
 ---
 

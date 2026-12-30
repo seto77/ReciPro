@@ -1,6 +1,6 @@
 # Cálculo STEM
 
-O cálculo de imagens STEM parte da mesma representação de sonda convergente que o [CBED](cbed.md). A diferença está no observável: o CBED exibe a intensidade do disco no plano de difração, enquanto o STEM varre a posição da sonda e, em cada posição, integra a intensidade que entra no detector selecionado.
+O cálculo de imagens STEM parte da mesma representação de sonda convergente que o [CBED](cbed.md). O CBED exibe a intensidade do disco no plano de difração, enquanto o STEM varre a posição da sonda e, em cada posição, integra a intensidade que entra no detector selecionado.
 
 ---
 
@@ -12,26 +12,24 @@ $$I_{\mathrm{STEM}}^{\mathrm{ela}}(\mathbf R_0)=
 \int D(\mathbf Q)\,
 \left|\psi(\mathbf Q,t;\mathbf R_0)\right|^2\,d\mathbf Q$$
 
-BF, ABF, LAADF e HAADF correspondem a escolhas diferentes dos ângulos interno e externo em $D(\mathbf Q)$. Alterar o ângulo do detector STEM altera, portanto, a grandeza física que está sendo integrada; não se trata apenas de uma configuração de exibição.
+BF, ABF, LAADF e HAADF correspondem a escolhas diferentes dos ângulos interno e externo em $D(\mathbf Q)$.
 
 ---
 
 ## Aceleração por coeficientes de Fourier
 
-Uma implementação direta resolveria o problema dinâmico novamente para cada posição de sonda varrida $\mathbf R_0$. A expressão da sonda convergente tem uma estrutura útil: a dependência de $\mathbf R_0$ entra como o fator de fase
+Na expressão da sonda convergente, a dependência de $\mathbf R_0$ entra como o fator de fase
 
 $$\exp(-2\pi i\,\mathbf K\cdot\mathbf R_0)$$
 
-Isso permite que o ReciPro calcule primeiro os coeficientes de Fourier bidimensionais da imagem, em vez de calcular $I_{\mathrm{STEM}}(\mathbf R_0)$ ponto a ponto. Conceitualmente,
+Em vez de resolver o problema dinâmico novamente para cada posição da sonda, o ReciPro pode, portanto, calcular primeiro os coeficientes de Fourier bidimensionais da imagem. Conceitualmente,
 
 $$I_{\mathrm{STEM}}^{\mathrm{ela}}(\mathbf q)=
 \sum_{\mathbf g,\mathbf h}
 F_{\mathbf g,\mathbf h}(t)\,
 \delta(\mathbf q-\mathbf g+\mathbf h)$$
 
-de modo que, uma vez conhecidos os coeficientes $F_{\mathbf g,\mathbf h}(t)$, a imagem de varredura completa pode ser reconstruída de forma eficiente por uma transformada de Fourier inversa.
-
-Esta é a principal vantagem do STEM por ondas de Bloch para cristais perfeitos com células unitárias pequenas. Pode ser muito mais rápido do que repetir um cálculo multislice em cada posição da sonda.
+de modo que, uma vez conhecidos os coeficientes $F_{\mathbf g,\mathbf h}(t)$, a imagem de varredura completa é reconstruída por uma transformada de Fourier inversa. Para cristais perfeitos com células unitárias pequenas, isso pode ser muito mais rápido do que repetir um cálculo multislice em cada posição da sonda.
 
 ---
 
@@ -42,35 +40,32 @@ A imagem é recuperada a partir dos coeficientes por
 $$I(\mathbf r)=\sum_{\mathbf q}I(\mathbf q)\,\exp(2\pi i\,\mathbf q\cdot\mathbf r),
 \qquad \mathbf q=\mathbf g-\mathbf h$$
 
-Como $I(\mathbf r)$ é uma intensidade real, seus coeficientes devem satisfazer exatamente a simetria hermitiana,
+Como $I(\mathbf r)$ é uma intensidade real, seus coeficientes devem satisfazer a simetria hermitiana,
 
 $$I(-\mathbf q)=I(\mathbf q)^{*}$$
 
 e o conjunto de $\mathbf q$ gerado por todos os pares de feixes é fechado sob $\mathbf q\rightarrow-\mathbf q$. A soma é portanto real por construção, e **qualquer parte imaginária que sobreviva é erro numérico, não física**.
 
-Na prática uma pequena parte imaginária sobrevive, porque a amplitude em $\mathbf k+\mathbf q$ é obtida por interpolação bilinear na grade quadrada finita de direções de incidência (veja [Amostragem angular da sonda](#angular-sampling)). Isso faz com que $I(-\mathbf q)$ e $I(\mathbf q)^{*}$ difiram de uma quantidade da ordem de $h^{2}$, onde $h$ é o passo angular. Na grade alinhada com a rede recíproca (**Matriz comum**, e **Por direção** quando todas as reflexões utilizadas caem sobre ela), tanto $\mathbf k$ quanto $\mathbf k+\mathbf q$ são pontos da grade, portanto esse erro não ocorre.
+Uma parte imaginária sobrevive porque a amplitude em $\mathbf k+\mathbf q$ é obtida por interpolação bilinear na grade quadrada finita de direções de incidência (veja [Amostragem angular da sonda](#angular-sampling)). Isso faz com que $I(-\mathbf q)$ e $I(\mathbf q)^{*}$ difiram de uma quantidade da ordem de $h^{2}$, onde $h$ é o passo angular. Na grade alinhada com a rede recíproca, tanto $\mathbf k$ quanto $\mathbf k+\mathbf q$ são pontos da grade, portanto esse erro não ocorre.
 
-Escrevendo um pixel somado como $a+ib$, a maneira correta de reduzi-lo a uma imagem real é tomar a **parte real** $a$. Essa é a projeção ortogonal sobre o eixo real e é idêntica a simetrizar primeiro os coeficientes,
+Para um pixel somado $a+ib$, a intensidade da imagem é a **parte real** $a$. Essa é a projeção ortogonal sobre o eixo real e é idêntica a simetrizar primeiro os coeficientes,
 
 $$I_{\mathrm{sym}}(\mathbf q)=\tfrac12\left[I(\mathbf q)+I(-\mathbf q)^{*}\right]$$
 
-e somar em seguida. Usar o módulo $\sqrt{a^{2}+b^{2}}$ tem quatro desvantagens. Para $a>0$ e $|b|\ll a$, o módulo é aproximadamente $a+b^{2}/(2a)$.
+e somar em seguida. O módulo $\sqrt{a^{2}+b^{2}}$ não é usado por causa das seguintes desvantagens.
 
-- A diferença $\sqrt{a^2+b^2}-a$ é sempre não negativa. Como os erros têm o mesmo sinal, não se compensam e introduzem um viés.
-- Para um dado $|b|$, o erro relativo aumenta à medida que $a$ diminui, mantendo-se positivo. Os pixels **escuros** são particularmente sensíveis, o que afeta sobretudo o contraste da imagem.
-- A perda de linearidade faz com que a imagem combinada possa diferir da soma das imagens elástica e de TDS, pois em geral $\lvert z_1+z_2\rvert\neq\lvert z_1\rvert+\lvert z_2\rvert$.
-- O módulo oculta pixels negativos, que podem surgir do truncamento numérico ou da aproximação local do núcleo do detector para o TDS e que devem continuar visíveis como aviso.
+- Sua diferença em relação à parte real (cerca de $b^{2}/(2a)$ para $a>0$ e $|b|\ll a$) é sempre não negativa, de modo que erros de sinais opostos não se compensam. Isso introduz um **viés**.
+- Para um dado $|b|$, o erro relativo é maior nos pixels **escuros**, de modo que o **contraste** da imagem também é afetado.
+- Em geral $\lvert z_1+z_2\rvert\neq\lvert z_1\rvert+\lvert z_2\rvert$, de modo que a imagem combinada pode diferir da soma das imagens elástica e de TDS.
+- O módulo oculta pixels negativos, que podem surgir do truncamento numérico ou da aproximação local do núcleo do detector para o TDS.
 
-Por isso o ReciPro reconstrói as imagens elástica, TDS e STEM-EDX a partir da parte real e só limita a zero depois do borramento pelo tamanho da fonte, de modo que um pixel genuinamente negativo permanece detectável até esse ponto.
-
-!!! note
-    Até a versão 4.944, as imagens elástica e TDS eram somadas em módulo. Na grade angular padrão a diferença fica muito abaixo de qualquer nível perceptível (veja a tabela abaixo); ela só se torna mensurável em uma grade deliberadamente grosseira, e sempre como um leve clareamento dos pixels escuros.
+O ReciPro reconstrói as imagens elástica, TDS e STEM-EDX a partir da parte real e, depois do borramento pelo tamanho da fonte, zera os pixels negativos.
 
 ---
 
 ## Uma matriz de espalhamento para muitas direções de incidência {#shared-matrix}
 
-**Matriz comum**, nas opções de STEM, divide o cristal em camadas de átomos paralelas a um plano reticular. Esta seção descreve, nesta ordem, as ondas espalhadas elasticamente, o espalhamento térmico difuso (TDS) e a interpolação entre as direções de incidência.
+**Matriz comum**, nas opções de STEM, divide o cristal em camadas de átomos paralelas a um plano reticular.
 
 **Ondas espalhadas elasticamente.** Sejam $\mathbf g$ os vetores recíprocos da rede bidimensional das camadas e $\boldsymbol\kappa$ um ponto da primeira zona de Brillouin. As ondas com vetores de onda transversais $\boldsymbol\kappa+\mathbf g$ só se acoplam com ondas do mesmo $\boldsymbol\kappa$. Se $\mathsf T_n$ é o espalhamento pela camada $n$ e $\mathsf P_n$ a propagação livre até a camada seguinte, a matriz de espalhamento para a espessura $t$ é o produto deles na ordem das camadas:
 
@@ -99,7 +94,7 @@ $\mathsf D_n$ é a parte que entra no detector sem voltar a sofrer espalhamento 
 
 **Superfícies da amostra.** Supõe-se que as duas superfícies sejam perpendiculares ao feixe. Se o plano reticular paralelo às camadas não for perpendicular ao feixe, a profundidade do primeiro átomo abaixo da superfície será diferente nas colunas atômicas relacionadas por uma translação da rede. O ReciPro soma apenas os coeficientes de Fourier comuns a todas essas colunas. A imagem é então uma média sobre essas profundidades e quase não depende da escolha do plano reticular paralelo às camadas.
 
-Trabalhos anteriores usaram a simetria de translação dos cristais perfeitos com a mesma ideia. Findlay et al. (2003) descrevem a diagonalização em blocos da matriz de estrutura para uma sonda convergente. Watanabe et al. (2004) restringem as ondas incidentes de um cálculo STEM à primeira zona de Brillouin e usam também o grupo pontual bidimensional. Sinkler e Marks (2010) usam as colunas não centrais da matriz de espalhamento para a difração de elétrons em precessão.
+Os estudos a seguir usaram a simetria de translação dos cristais perfeitos com a mesma ideia. Findlay et al. (2003) descrevem a diagonalização em blocos da matriz de estrutura para uma sonda convergente. Watanabe et al. (2004) restringem as ondas incidentes de um cálculo STEM à primeira zona de Brillouin e usam também o grupo pontual bidimensional. Sinkler e Marks (2010) usam as colunas não centrais da matriz de espalhamento para a difração de elétrons em precessão.
 
 - S. D. Findlay, L. J. Allen, M. P. Oxley, C. J. Rossouw, *Ultramicroscopy* **96** (2003) 65–81. [doi:10.1016/S0304-3991(02)00381-9](https://doi.org/10.1016/S0304-3991(02)00381-9)
 - K. Watanabe, E. Asano, T. Yamazaki, Y. Kikuchi, I. Hashimoto, *Ultramicroscopy* **102** (2004) 13–21. [doi:10.1016/j.ultramic.2004.08.001](https://doi.org/10.1016/j.ultramic.2004.08.001)
@@ -111,15 +106,15 @@ Trabalhos anteriores usaram a simetria de translação dos cristais perfeitos co
 
 ## Amostragem angular da sonda {#angular-sampling}
 
-Esta seção descreve a grade quadrada, que **Por direção** usa quando o feixe não está ao longo de um eixo de zona normal à superfície da amostra, ou quando algumas das reflexões HOLZ utilizadas não caem sobre a grade alinhada. **Matriz comum**, e também **Por direção** nos demais casos, usam uma grade alinhada com a rede recíproca e incluem as bordas da abertura e do detector pela área (veja [acima](#shared-matrix)). Também ali, um passo fixo determina com que detalhe as direções de incidência da sonda convergente são amostradas. A tabela abaixo foi calculada na grade quadrada com uma versão anterior.
+**Por direção** usa a grade quadrada descrita aqui quando o feixe não está ao longo de um eixo de zona normal à superfície da amostra, ou quando algumas das reflexões HOLZ utilizadas não caem sobre a grade alinhada. **Matriz comum**, e também **Por direção** nos demais casos, usam uma grade alinhada com a rede recíproca e incluem as bordas da abertura e do detector pela área (veja [acima](#shared-matrix)).
 
 O cone incidente é amostrado em uma grade quadrada de direções com passo $\Delta\alpha$ (**Resolução angular** nas opções de STEM), cobrindo o semiângulo de convergência $\alpha$ com uma pequena margem. O número de divisões ao longo de um eixo é
 
 $$N=\left\lceil\frac{2\alpha\times1.05}{\Delta\alpha}\right\rceil$$
 
-de modo que o número de direções, e portanto de problemas de autovalores a resolver, cresce como $N^{2}$. Essa grade não tem relação com o número de pontos de varredura: ela discretiza as *direções dentro da sonda*, não as *posições da sonda*.
+de modo que o número de direções, e portanto de problemas de autovalores a resolver, cresce como $N^{2}$. Essa grade amostra as *direções dentro da sonda*, não as *posições da sonda* (pontos de varredura).
 
-A interpolação nessa grade é a principal fonte do resíduo hermitiano descrito acima. Por isso, o resíduo é um indicador útil da amostragem angular. Os valores a seguir vêm de simulações numéricas de SrTiO₃ [001] a 200 kV com $\alpha=25$ mrad, 128 feixes e 32×32 pontos de varredura, com um método anterior de seleção de feixes. O resíduo é $\max_{\mathbf q}\lvert I(\mathbf q)-I(-\mathbf q)^{*}\rvert$ em relação a $I(\mathbf 0)$. As duas últimas colunas estimam o viés relativo introduzido pelo uso do módulo. Mostram $\sqrt{1+r^2}-1$, em que $r=\max|b|/\max|a|$. Os dois máximos são determinados de forma independente.
+A interpolação nessa grade é a principal fonte do resíduo hermitiano. Por isso, o resíduo é um indicador útil da amostragem angular. Os valores a seguir foram calculados para SrTiO₃ [001] a 200 kV com $\alpha=25$ mrad, 128 feixes e 32×32 pontos de varredura (com o método de seleção de feixes de uma versão anterior). O resíduo é $\max_{\mathbf q}\lvert I(\mathbf q)-I(-\mathbf q)^{*}\rvert$ em relação a $I(\mathbf 0)$. As duas últimas colunas estimam o viés relativo introduzido pelo uso do módulo, $\sqrt{1+r^2}-1$ com $r=\max|b|/\max|a|$ (os dois máximos são determinados de forma independente).
 
 | $N$ | Pontos da grade | Resíduo elástico | Resíduo TDS | Viés de módulo, elástico | Viés de módulo, TDS |
 |----:|-----------:|-----------------:|-------------:|------------------------:|--------------------:|
@@ -134,7 +129,7 @@ Neste exemplo, a resolução angular automática de «Por direção», 0,4 mrad 
 
 ## TDS e absorção selecionada pelo detector
 
-No HAADF-STEM, a componente inelástica proveniente do espalhamento térmico difuso (TDS) é, muitas vezes, a principal fonte de contraste da imagem. **Por direção** trata o TDS como a quantidade de intensidade removida do canal elástico para uma faixa angular selecionada, representada por um potencial de absorção. As equações desta seção e da seguinte são as de «Por direção». Para «Matriz comum», veja [acima](#shared-matrix).
+No HAADF-STEM, a componente inelástica proveniente do espalhamento térmico difuso (TDS) é, muitas vezes, a principal fonte de contraste da imagem. **Por direção** trata o TDS como a quantidade de intensidade removida do canal elástico para uma faixa angular selecionada, representada por um potencial de absorção. As equações desta seção e da seguinte são as de «Por direção» (para «Matriz comum», veja [acima](#shared-matrix)).
 
 Para uma faixa angular do detector $\theta_1\leq\theta\leq\theta_2$, o fator de espalhamento de absorção selecionado pelo detector pode ser escrito conceitualmente como
 
@@ -143,7 +138,7 @@ $$f'_{\kappa}(\mathbf g;\theta_1,\theta_2)=
 \int_0^{2\pi}
 F_{\kappa}(\mathbf g,\theta,\phi)\,d\phi$$
 
-Aqui $F_{\kappa}$ é o integrando do fator de espalhamento de absorção do [Apêndice A3.1](calculation.md). A expressão depende apenas do vetor diferença $\mathbf g$ e é, portanto, a aproximação local. Escolher essa faixa de forma a corresponder a um detector BF, ADF ou HAADF avalia a contribuição de TDS que entra nesse detector.
+Aqui $F_{\kappa}$ é o integrando do fator de espalhamento de absorção do [Apêndice A3.1](calculation.md). A expressão depende apenas do vetor diferença $\mathbf g$ e é, portanto, a aproximação local.
 
 A intensidade STEM de TDS é a integral em espessura da absorção selecionada pelo detector:
 
@@ -174,17 +169,13 @@ O potencial de absorção descreve a atenuação da onda elástica, e o núcleo 
 
 O STEM por ondas de Bloch é rápido para cristais perfeitos e altamente periódicos e adequa-se bem a comparações sistemáticas de espessura, desfocagem e ângulos de detector. Para defeitos, supercélulas grandes ou estruturas não periódicas, métodos como o multislice de fônon congelado podem ser mais adequados, pois não se baseiam na mesma hipótese de célula periódica pequena.
 
-No ReciPro, o STEM é mais fácil de entender da seguinte forma: comece com a mesma onda convergente do CBED e, em seguida, substitua o observável do disco de difração por uma integração de detector sobre o plano de difração.
-
 ---
 
 ## Parâmetros práticos
 
-- **Ângulo do detector**: BF / ABF / ADF / HAADF são definições de $D(\mathbf Q)$ e $f'_{\kappa}(\mathbf g;\theta_1,\theta_2)$.
 - **Número de feixes**: Com «Por direção», as componentes de imagem de alta frequência e o channeling são sensíveis a **Ondas**. «Matriz comum» escolhe automaticamente a faixa de ondas.
 - **Passo de espessura** — Com «Por direção», reduza à metade a espessura da fatia e compare os resultados. «Matriz comum» escolhe automaticamente os passos em profundidade.
-- **Resolução angular**: Normalmente, use **Auto**. Um valor fixo define o passo entre as direções de incidência (veja [Amostragem angular da sonda](#angular-sampling)). O número de direções cresce com o inverso do quadrado do passo; por isso, no modo **Por direção**, esse é o principal parâmetro para controlar o tempo de cálculo.
-- **Modelo de TDS**: Para o contraste $Z$ em HAADF, o termo de TDS é tão importante quanto o termo elástico.
+- **Resolução angular**: Normalmente, use **Auto**. O número de direções cresce com o inverso do quadrado do passo; por isso, no modo **Por direção**, esse é o principal parâmetro para controlar o tempo de cálculo (veja [Amostragem angular da sonda](#angular-sampling)).
 
 ## Veja também
 

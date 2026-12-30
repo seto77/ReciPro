@@ -1,17 +1,18 @@
 # Trajectoires électroniques
 
-Le **Simulateur de trajectoires (méthode de Monte-Carlo)** calcule les trajectoires électroniques à l'intérieur d'un échantillon par la **méthode de Monte-Carlo** : les électrons incidents subissent une diffusion élastique et inélastique, et les distributions résultantes des électrons rétrodiffusés (BSE) — direction, énergie à l'échappement, profondeur de pénétration et étalement latéral — sont accumulées.
-La [12. Simulation EBSD](12-ebsd-simulation.md) utilise le même moteur de Monte-Carlo pour sa pondération angulaire/énergétique/en profondeur, mais l'exécute en interne avec ses propres réglages ; les résultats de cette fenêtre ne lui sont pas transmis.
+Le **Simulateur de trajectoires (méthode de Monte-Carlo)** calcule par la **méthode de Monte-Carlo** les trajectoires des électrons qui subissent des diffusions élastiques et inélastiques à l'intérieur d'un échantillon. Pour les électrons rétrodiffusés (BSE), il donne les distributions de direction, d'énergie à l'échappement, de profondeur de pénétration et d'étalement latéral.
+
+La [12. Simulation EBSD](12-ebsd-simulation.md) utilise le même moteur de Monte-Carlo, mais l'exécute avec ses propres réglages ; les résultats de cette fenêtre ne lui sont pas transmis.
 
 ![Electron Trajectory](../assets/cap-fr-auto/FormTrajectory.png)
 
-La fenêtre comporte trois colonnes : la **vue 3-D des trajectoires** à gauche, les **Statistiques** et le stéréonet de **Distribution directionnelle des BSE** au centre, et trois **histogrammes** à droite. La composition et la densité de l'échantillon proviennent du cristal sélectionné dans la fenêtre principale ; seuls l'énergie du faisceau, l'inclinaison de l'échantillon et le nombre de trajectoires se règlent ici.
+La fenêtre comporte trois colonnes : la **vue 3-D des trajectoires** à gauche, les **Statistiques** et le stéréonet de **Distribution directionnelle des BSE** au centre, et trois **histogrammes** à droite. La composition et la densité de l'échantillon proviennent du cristal sélectionné dans la fenêtre principale.
 
 ---
 
 ## Raccourcis clavier et souris
 
-Les trajectoires sont affichées dans une vue 3-D OpenGL. Elle utilise la [navigation de vue](21-shortcuts.md) standard de ReciPro, mais **le déplacement est désactivé** — utilisez les boutons de préréglage de vue pour passer aux orientations standard.
+La vue 3-D utilise la [navigation de vue](21-shortcuts.md) standard de ReciPro, mais **le déplacement est désactivé**.
 
 | Raccourci | Action |
 |----------|--------|
@@ -26,27 +27,25 @@ Les trajectoires sont affichées dans une vue 3-D OpenGL. Elle utilise la [navig
 
 ## Conditions de calcul
 
-Les commandes situées en haut de la fenêtre définissent le calcul :
-
-- **Simuler les trajectoires** : lance le calcul de Monte-Carlo. La barre d'état en bas de la fenêtre indique séparément le temps écoulé pour le calcul des trajectoires, le tracé des graphiques et le rendu 3-D.
-- **Number of trajectories** (100–1 000 000, 100 000 par défaut) : nombre d'électrons incidents à suivre. Davantage d'électrons réduisent le bruit statistique de toutes les distributions ci-dessous, au prix d'un temps d'exécution qui croît linéairement.
+- **Simuler les trajectoires** : lance le calcul de Monte-Carlo. La barre d'état indique le temps écoulé pour le calcul des trajectoires, le tracé des graphiques et le rendu 3-D.
+- **Number of trajectories** (100–1 000 000, 100 000 par défaut) : nombre d'électrons incidents à suivre. Davantage d'électrons réduisent le bruit statistique des distributions, au prix d'un temps d'exécution qui croît linéairement.
 - **Inclinaison de l'échantillon** (°, −90 à 0, 0 par défaut) : inclinaison de la surface de l'échantillon autour de l'axe *X*. Laissez 0 pour une incidence normale ; utilisez **−70°** pour reproduire la géométrie du [simulateur EBSD](12-ebsd-simulation.md), où la forte inclinaison augmente le rendement de rétrodiffusion.
-- **Énergie** (keV) / **Long. d'onde** / **Unit** indiquent l'énergie cinétique des électrons incidents et la longueur d'onde relativiste correspondante. Au cours du suivi, les paramètres de diffusion élastique et inélastique sont évalués à l'énergie instantanée de l'électron.
+- **Énergie** (keV) / **Long. d'onde** / **Unit** : l'énergie cinétique des électrons incidents et la longueur d'onde relativiste correspondante ; modifier l'une met l'autre à jour. Au cours du suivi, les paramètres de diffusion élastique et inélastique sont évalués à l'énergie instantanée de l'électron.
 
-Modifier **Inclinaison de l'échantillon** ou **Énergie** après un calcul ne change pas le résultat affiché : tant que **Simuler les trajectoires** n'est pas pressé de nouveau, chaque nouveau tracé (vue 3-D, stéréonet, histogrammes) utilise l'inclinaison et l'énergie avec lesquelles les trajectoires ont été calculées.
+Modifier **Inclinaison de l'échantillon** ou **Énergie** après un calcul ne change pas le résultat affiché tant que **Simuler les trajectoires** n'est pas pressé de nouveau.
 
-Un électron est suivi jusqu'à ce qu'il quitte l'échantillon ou que son énergie tombe à **2 keV** (seuil fixe). Les électrons qui sortent avec plus de 2 keV sont comptés comme électrons rétrodiffusés ; η (leur fraction parmi tous les électrons incidents), l'énergie BSE moyenne, le stéréonet et les histogrammes ci-dessous sont calculés à partir de ces électrons. La section efficace, le libre parcours moyen et le pouvoir d'arrêt affichés dans **Statistiques** sont des valeurs de modèle à l'énergie du faisceau.
+Un électron est suivi jusqu'à ce qu'il quitte l'échantillon ou que son énergie tombe à **2 keV** (seuil fixe). Les électrons qui sortent avec plus de 2 keV sont comptés comme électrons rétrodiffusés ; l'énergie BSE moyenne, le stéréonet et les histogrammes sont calculés à partir de ces seuls électrons.
 
-Les modèles de diffusion eux-mêmes ne sont pas sélectionnables par l'utilisateur : les sections efficaces élastiques proviennent de la table de Mott NIST fournie (avec repli sur la formule de Rutherford écrantée hors de son domaine), et le pouvoir d'arrêt de la formule relativiste de Bethe avec la correction de Joy–Luo. Le modèle effectivement utilisé est indiqué à côté de la section efficace et du pouvoir d'arrêt dans **Statistiques**. Voir [Atténuation et transport](appendix/a2-beam-interaction/attenuation-transport.md) pour la description de ces modèles.
+Les modèles de diffusion ne sont pas sélectionnables par l'utilisateur : les sections efficaces élastiques proviennent de la table de Mott NIST (formule de Rutherford écrantée hors de son domaine), et le pouvoir d'arrêt de la formule relativiste de Bethe avec la correction de Joy–Luo. Voir [Atténuation et transport](appendix/a2-beam-interaction/attenuation-transport.md) pour les formules et leurs domaines.
 
 ### Vue 3-D des trajectoires
 
-Les trajectoires des électrons rétrodiffusés sont tracées en **rouge**, celles des électrons dont le suivi s'arrête dans l'échantillon à 2 keV ou moins en **bleu** ; le long de chaque trajet, la couleur s'estompe vers le blanc/transparent en 16 paliers à mesure que l'électron perd de l'énergie. Le trajet après l'échappement (voir ci-dessous) est tracé sous forme d'un court segment **orange** dont la longueur est proportionnelle à l'énergie d'échappement. Les cercles de repère concentriques sont gradués en nm (ou µm), et **+X**, **+Y**, **+Z (=beam)** indiquent les axes.
+Les trajectoires des électrons rétrodiffusés sont tracées en **rouge**, celles des électrons dont le suivi s'arrête dans l'échantillon en **bleu** ; la couleur s'estompe vers le blanc/transparent en 16 paliers à mesure que l'électron perd de l'énergie. Le trajet après l'échappement est un court segment **orange** dont la longueur est proportionnelle à l'énergie d'échappement. Les cercles de repère concentriques sont gradués en nm (ou µm), et **+X**, **+Y**, **+Z (=beam)** indiquent les axes.
 
 - **Depuis l'axe Z (= direction du faisceau)** / **Depuis l'axe X (axe de rotation)** / **Normale de surface** : orientent la vue selon les directions standard.
-- **Nombre de trajectoires à tracer** (1–100 000, 500 par défaut) : nombre de trajectoires calculées à afficher (tracer chacune des 100 000 trajectoires serait illisible et lent). Les trajectoires sont retenues dans l'ordre du calcul. Si celles qui s'arrêtent dans l'échantillon sont masquées, seuls les électrons rétrodiffusés sont comptés.
+- **Nombre de trajectoires à tracer** (1–100 000, 500 par défaut) : nombre maximal de trajectoires affichées. De grands nombres sont lents à tracer et difficiles à lire. Les trajectoires sont retenues dans l'ordre du calcul. Si celles qui s'arrêtent dans l'échantillon sont masquées, seuls les électrons rétrodiffusés sont comptés.
 - **Tracer les axes** / **Cercles de repère** : les flèches des axes et l'échelle des distances.
-- **Tracer les trajectoires qui finissent dans l’échantillon** affiche aussi les trajectoires dont le suivi s’arrête dans l’échantillon lorsque l’énergie de l’électron tombe à 2 keV ou moins.
+- **Tracer les trajectoires qui finissent dans l’échantillon** trace aussi les électrons dont l’énergie tombe à 2 keV ou moins dans l’échantillon.
 - **Tracer le trajet après l'échappement** : continue à tracer le trajet d'un électron rétrodiffusé après qu'il a quitté la surface.
 
 ---
@@ -55,13 +54,13 @@ Les trajectoires des électrons rétrodiffusés sont tracées en **rouge**, cell
 
 ![Statistiques](../assets/cap-fr-auto/FormTrajectory.panel2.groupBoxStatistics.png)
 
-La section efficace, le libre parcours moyen élastique et le pouvoir d'arrêt se rapportent à l'énergie incidente du dernier calcul. Le coefficient de rétrodiffusion et l'énergie moyenne de sortie sont calculés à partir des trajectoires. La section efficace et le pouvoir d'arrêt portent entre crochets le nom du modèle qui les a produits.
+La section efficace, le libre parcours moyen élastique et le pouvoir d'arrêt sont des valeurs de modèle à l'énergie incidente du dernier calcul. La section efficace et le pouvoir d'arrêt portent entre crochets le nom du modèle utilisé.
 
 - **Section efficace élastique (σ_E)** (nm²) — section efficace élastique totale par atome.
 - **Libre parcours moyen élastique (λ)** (nm) — distance moyenne entre deux événements de diffusion élastique.
-- **Pouvoir d'arrêt (dE/ds)** (eV/nm, négatif) — variation algébrique de l'énergie de l'électron par unité de longueur de trajet.
-- **Coefficient de rétrodiffusion électronique, η** (%) — fraction des électrons incidents qui ressortent par la surface d'entrée avec une énergie strictement supérieure à 2 keV. C'est la grandeur sur laquelle repose le contraste de l'imagerie BSE.
-- **Énergie BSE moyenne** (keV) — énergie moyenne des électrons rétrodiffusés au moment de leur échappement. Affichée « - » lorsqu'aucun électron n'est rétrodiffusé (les histogrammes sont alors vides).
+- **Pouvoir d'arrêt (dE/ds)** (eV/nm, négatif) — variation de l'énergie de l'électron par unité de longueur de trajet.
+- **Coefficient de rétrodiffusion électronique, η** (%) — fraction des électrons incidents qui ressortent par la surface d'entrée avec une énergie strictement supérieure à 2 keV. Le contraste de l'imagerie BSE repose sur cette grandeur.
+- **Énergie BSE moyenne** (keV) — énergie moyenne des électrons rétrodiffusés au moment de leur échappement. Affichée « - » lorsqu'aucun électron n'est rétrodiffusé.
 
 ---
 
@@ -81,15 +80,15 @@ Distribution angulaire des électrons rétrodiffusés, tracée sur un stéréone
 
 ![Histogrammes](../assets/cap-fr-auto/FormTrajectory.flowLayoutPanelProfiles.png)
 
-Trois distributions des électrons rétrodiffusés. Chaque classe contient la fraction de tous les électrons rétrodiffusés qui y tombent (la somme des valeurs des classes vaut 1 ; elles ne sont pas divisées par la largeur de classe).
+Trois distributions des électrons rétrodiffusés. Chaque classe contient la fraction de tous les électrons rétrodiffusés qui y tombent (la somme des valeurs vaut 1 ; elles ne sont pas divisées par la largeur de classe).
 
 ### Distribution énergétique des BSE à l'échappement
 
-Histogramme de l'**énergie que les électrons rétrodiffusés possèdent encore lorsqu'ils quittent l'échantillon** (keV) — et non de leur perte d'énergie. Le simulateur EBSD pondère l'intégration en énergie du master pattern avec une distribution de ce type, issue de son propre calcul de Monte-Carlo.
+Histogramme de l'**énergie que les électrons rétrodiffusés possèdent encore lorsqu'ils quittent l'échantillon** (keV) — et non de leur perte d'énergie.
 
 ### Distance maximale des BSE parallèle à la surface
 
-Histogramme de la distance **latérale** maximale (nm) de chaque électron rétrodiffusé à son point d'entrée, mesurée sur la projection de sa trajectoire à la surface de l'échantillon. Cette distribution aide à évaluer l'étalement latéral des électrons et son effet sur la résolution spatiale en imagerie BSE et en EBSD.
+Histogramme de la distance **latérale** maximale (nm) de chaque électron rétrodiffusé à son point d'entrée, mesurée le long de la surface de l'échantillon. Il montre l'étalement latéral des électrons, qui influe sur la résolution spatiale en imagerie BSE et en EBSD.
 
 ### Profondeur de pénétration maximale des BSE
 
@@ -101,7 +100,7 @@ Histogramme de la profondeur maximale **perpendiculairement à la surface** (nm)
 
 - [Simulation EBSD](12-ebsd-simulation.md)
 - [Calcul EBSD](appendix/a3-bloch-wave/ebsd.md)
-- [Atténuation et transport](appendix/a2-beam-interaction/attenuation-transport.md) — les sections efficaces élastiques, le pouvoir d'arrêt et les parcours utilisés ici.
+- [Atténuation et transport](appendix/a2-beam-interaction/attenuation-transport.md)
 - [Diffraction dynamique (onde de Bloch)](appendix/a3-bloch-wave/index.md)
 - [Simulateur HRTEM/STEM](9-hrtem-stem-simulator/index.md)
 - [Simulateur de diffraction](7-diffraction-simulator/index.md)

@@ -1,18 +1,18 @@
 # Simulação de potencial
 
-A **simulação de potencial** calcula e exibe a distribuição 2D do potencial do cristal. Nenhum efeito de transferência de imagem (aberrações da lente, detector) é aplicado: ela visualiza o próprio potencial projetado do cristal.
+A **simulação de potencial** calcula e exibe a distribuição 2D do potencial projetado do cristal.
 
-![Potential mode of the simulator](../../assets/cap-pt-auto/FormImageSimulator-potential.png)
+![Modo de potencial do simulador](../../assets/cap-pt-auto/FormImageSimulator-potential.png)
 
-> Esta página aborda todas as configurações que aparecem no lado direito quando **Modo de imagem = Potential**. Para a exibição do resultado, o ajuste de brilho e os demais controles do lado esquerdo, consulte a [página de visão geral](index.md#display-settings).
+> Para os controles do lado esquerdo (exibição do resultado e brilho), consulte a [página de visão geral](index.md#display-settings).
 
 ---
 
 ## Visão geral
 
-Os elétrons dentro de um cristal são espalhados pelo potencial do cristal. Sua distribuição está na base de todos os fenômenos de difração e formação de imagem e é uma informação essencial para a compreensão da estrutura cristalina. Como este modo não inclui nem aberrações da lente nem efeitos dinâmicos dependentes da espessura, ele é bem adequado para inspecionar a própria estrutura.
+Como este modo não inclui aberrações da lente, efeitos do detector nem efeitos dinâmicos dependentes da espessura, ele é bem adequado para inspecionar a própria estrutura cristalina.
 
-> **No modo de potencial, os painéis de espessura da amostra, normalização de intensidade e "Modo único/série" não são exibidos.** Das condições do TEM, apenas a tensão de aceleração está ativa.
+> No modo de potencial, os painéis de espessura da amostra, normalização de intensidade e **Modo único/série** não são exibidos.
 
 ---
 
@@ -22,7 +22,7 @@ Os elétrons dentro de um cristal são espalhados pelo potencial do cristal. Sua
 
 - **Tensão de acel.** — tensão de aceleração (kV). Ela define o comprimento de onda do elétron e é usada para calcular os coeficientes de Fourier $U_g$ do potencial.
 
-> **Defocus, Cs, Cc, β, ΔV e a PCTF ficam inativos no modo de potencial** (nenhuma óptica de formação de imagem é aplicada) e aparecem esmaecidos.
+> **Defocus, Cs, Cc, β, ΔV e a CTF ficam inativos no modo de potencial** e aparecem esmaecidos.
 
 ---
 
@@ -63,7 +63,7 @@ $U_g$ e $U'_g$ podem ser exibidos ao mesmo tempo (um painel é adicionado para c
 
 ![Ondas](../../assets/cap-pt-auto/FormImageSimulator.splitContainer1.groupBoxSimulation.panelModeOptions.panelImageProperties.groupBoxDiffractedWaves.png)
 
-- Número solicitado de feixes difratados cujos coeficientes de Fourier do potencial entram na síntese (padrão 80). Valores maiores incluem frequências espaciais mais altas e reproduzem detalhes mais finos do potencial.
+- Número de feixes difratados usados na síntese de Fourier do potencial (padrão 80). Valores maiores incluem frequências espaciais mais altas e reproduzem detalhes mais finos do potencial.
 
 ---
 

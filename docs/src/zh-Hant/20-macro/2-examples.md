@@ -1,8 +1,6 @@
 # 巨集範例
 
-ReciPro 巨集的實用範例。開頭幾個是適合初學者的入門介紹；後面的範例展示批次處理操作。
-
-> **注**：ReciPro 巨集 API 以 `ReciPro.ClassName.Member` 的形式存取。自動完成彈出視窗總是插入完整的 `ReciPro.` 前綴，因此你幾乎不需要手動輸入它。
+巨集 API 以 `ReciPro.ClassName.Member` 的形式呼叫。編輯器請參閱 [20. 巨集](index.md)。
 
 ---
 
@@ -10,7 +8,7 @@ ReciPro 巨集的實用範例。開頭幾個是適合初學者的入門介紹；
 
 ### A. 基本迴圈
 
-要熟悉編輯器，最簡單的方法是用 **Step by step** 執行下列程式碼，在除錯面板中觀察 `i` 和 `sq` 的變化。巨集編輯器不會顯示 `print()` 的輸出，可用這個方式查看數值。
+請用 **Step by step** 執行下列程式碼，在除錯面板中觀察 `i` 和 `sq` 的變化（巨集編輯器不會顯示 `print()` 的輸出）。
 
 ```python
 # Loop 10 times and compute the squares.
@@ -20,7 +18,7 @@ for i in range(10):
 
 ### B. 使用 math 模組
 
-`math` 模組在啟動時自動匯入。可直接使用。
+`math` 模組無需 `import` 即可使用。
 
 ```python
 r = 5.0
@@ -74,8 +72,6 @@ ReciPro.Dir.ProjectAlongAxis(0, 0, 1)
 
 ### 1. 為所有晶體儲存繞射圖樣
 
-這個範例採用運動學繞射。`SkipRendering` 只在動力學繞射模式下才會略過繞射點的繪製。
-
 ```python
 folder = ReciPro.File.GetDirectoryPath()
 
@@ -83,7 +79,6 @@ ReciPro.DifSim.Open()
 ReciPro.DifSim.Source_Electron()
 ReciPro.DifSim.Energy = 200  # 200 keV
 ReciPro.DifSim.Calc_Kinematical()
-ReciPro.DifSim.SkipRendering = True
 
 for i in range(ReciPro.CrystalList.Count):  # 清單中的所有晶體
     ReciPro.CrystalList.SelectedIndex = i
@@ -92,8 +87,6 @@ for i in range(ReciPro.CrystalList.Count):  # 清單中的所有晶體
     ReciPro.DifSim.SaveAsPng(folder + name + "_001.png")
     ReciPro.Dir.ProjectAlongAxis(1, 1, 0)
     ReciPro.DifSim.SaveAsPng(folder + name + "_110.png")
-
-ReciPro.DifSim.SkipRendering = False
 ```
 
 ### 2. 旋轉並擷取快照
@@ -150,11 +143,8 @@ ReciPro.File.SaveText(info, "spot_info.csv")
 
 ## 提示
 
-- **檢視變數值**：巨集編輯器不會顯示 `print()` 的輸出，從外部執行時則可擷取。使用 **Step by step** 逐步執行時，除錯面板會列出每一行的區域變數。
-- **`math` 已預先匯入**：`math.sqrt(x)`、`math.sin(x)`、`math.pi`、`math.radians(deg)` 無需 `import math` 即可使用。
-- **批次處理加速**：`ReciPro.DifSim.SkipRendering = True` 僅在**動力學**模式下跳過繞射點的繪製（計算本身照常執行，因此適合 `SpotInfo()` 的批次處理；儲存的影像不含繞射點）。之後請將其重設為 `False`。在運動學／激發誤差模式下無作用。
-- **等待算繪**：當需要讓 GUI 跟上時，呼叫 `ReciPro.Sleep(ms)` 來暫停執行。
-- **自動完成**：彈出視窗顯示完整的 `ReciPro.Class.Member` 形式。輸入幾個字母，然後用 `Enter` 或 `Tab` 確認。
+- **批次處理加速**：`ReciPro.DifSim.SkipRendering = True` 僅在**動力學**模式下跳過繞射點的繪製。計算本身照常執行，因此適合 `SpotInfo()` 的批次處理（儲存的影像不含繞射點）。之後請將其重設為 `False`。
+- **等待算繪**：當需要讓 GUI 跟上時，呼叫 `ReciPro.Sleep(ms)`。
 
 ---
 

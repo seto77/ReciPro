@@ -24,37 +24,35 @@
 | Compreender os símbolos de grupos espaciais e as relações grupo–subgrupo | [2. Informação de simetria](2-symmetry-information.md) | [Apêndice A4. Simetria e grupos espaciais](appendix/a4-symmetry-space-groups/index.md), [Símbolos de grupos espaciais e diagramas](appendix/a4-symmetry-space-groups/symbols-and-diagrams.md), [Relações grupo–subgrupo](appendix/a4-symmetry-space-groups/group-subgroup-relations.md) |
 
 ## Recursos
-* **Interface gráfica** — use os menus e controles do ReciPro. Você também pode carregar arquivos de cristais arrastando-os e soltando-os na janela, executar macros e controlar o ReciPro a partir de outros programas.
-* **Lista de cristais** : Gerencie vários cristais ao mesmo tempo; não é necessário abrir uma janela separada para cada cristal.
-* **Banco de dados de grupos espaciais** : Banco de dados integrado abrangendo 230 grupos espaciais das International Tables Volume A, além de 530 símbolos de Hall, com elementos de simetria, posições de Wyckoff e regras de extinção. Elementos de simetria e posições gerais podem ser desenhados como diagramas esquemáticos no estilo das *International Tables* Vol. A (veja [2. Informação de simetria](2-symmetry-information.md)).
+* **Interface gráfica** : Opere o ReciPro com menus e controles. Arquivos de cristais também podem ser carregados por arrastar e soltar.
+* **Lista de cristais** : Gerencie vários cristais ao mesmo tempo.
+* **Banco de dados de grupos espaciais** : Os 230 grupos espaciais das International Tables Volume A e 530 símbolos de Hall, com elementos de simetria, posições de Wyckoff e regras de extinção. É possível desenhar diagramas esquemáticos dos elementos de simetria e das posições gerais (veja [2. Informação de simetria](2-symmetry-information.md)).
 * **Informação atômica** : Fatores de espalhamento (raios X, elétron, nêutron), energias de raios X característicos, razões isotópicas, etc. para os elementos H (1) – Cf (98).
-* **Rotação flexível do cristal** : Defina a orientação por índices de eixo de zona/plano cristalino ou arrastando o mouse. A notação de Miller-Bravais (4 índices *hkil*) está disponível para cristais hexagonais e cristais trigonais descritos em eixos hexagonais. O estado de rotação é sincronizado entre todas as janelas de simulação.
-* **Simulação de difração** : Difração eletrônica cinemática e dinâmica (método de ondas de Bloch), difração de raios X (incluindo câmeras de precessão e back-Laue), difração eletrônica de precessão (PED) e difração eletrônica de feixe convergente (CBED). Uma simulação de suporte TEM vincula o padrão de difração aos ângulos de inclinação do suporte.
-* **Simulação HRTEM / STEM** : Simulação de imagens TEM de alta resolução com modelos de coerência parcial; STEM com espalhamento térmico difuso.
-* **Simulação EBSD** : Padrões EBSD dinâmicos (ondas de Bloch) projetados a partir de um master pattern de toda a esfera e ponderados pelas distribuições de Monte Carlo dos elétrons retroespalhados; os master patterns podem ser salvos e recarregados. Padrões experimentais podem ser indexados por busca Radon ou por dicionário, com calibração automática da geometria do detector (veja [12. Simulação EBSD](12-ebsd-simulation.md)).
+* **Rotação flexível do cristal** : Defina a orientação por índices de eixo de zona/plano cristalino ou arrastando o mouse; todas as janelas de simulação a acompanham. A notação de Miller-Bravais (4 índices *hkil*) está disponível para cristais hexagonais e cristais trigonais descritos em eixos hexagonais.
+* **Simulação de difração** : Difração eletrônica cinemática e dinâmica (método de ondas de Bloch), difração de raios X (incluindo câmeras de precessão e back-Laue), difração eletrônica de precessão (PED) e difração eletrônica de feixe convergente (CBED). O padrão pode ser vinculado aos ângulos de inclinação do suporte TEM.
+* **Simulação HRTEM / STEM** : Imagens TEM de alta resolução com modelos de coerência parcial; imagens STEM com espalhamento térmico difuso.
+* **Simulação EBSD** : Um master pattern de toda a esfera (ondas de Bloch) é ponderado pelas distribuições de Monte Carlo dos elétrons retroespalhados e projetado no detector. Padrões experimentais podem ser indexados por busca Radon ou por dicionário, com calibração automática da geometria do detector (veja [12. Simulação EBSD](12-ebsd-simulation.md)).
 * **Trajetórias eletrônicas** : Simulação de Monte Carlo das trajetórias eletrônicas na amostra (veja [8. Trajetórias eletrônicas](8-electron-trajectory.md)).
-* **Indexação de reflexões** : O [Spot ID v2](11-spot-id-v2.md) detecta, ajusta e indexa as reflexões de difração em uma imagem experimental. O [Spot ID v1](10-spot-id.md) busca eixos de zona a partir das distâncias e dos ângulos entre reflexões que você digita.
+* **Indexação de reflexões** : Detecção e indexação das reflexões em uma imagem experimental ([Spot ID v2](11-spot-id-v2.md)) e busca de eixos de zona a partir das distâncias e dos ângulos entre reflexões que você digita ([Spot ID v1](10-spot-id.md)).
 * **Macro** : Macro com sintaxe Python para automatizar operações (veja [20. Macro](20-macro/index.md)).
-* **Tema claro / escuro** : A interface segue um modo de cor claro ou escuro selecionável.
+* **Tema claro / escuro**
 
 ## Requisitos do sistema
-
-Estes requisitos aplicam-se à v.4.952 e às versões posteriores. As versões mais antigas precisam de um .NET Desktop Runtime mais antigo: 10.0 para v.4.910–v.4.951 e 9.0 para v.4.895–v.4.909.
 
 | Item | Mínimo | Recomendado |
 |------|---------|-------------|
 | SO | Windows com [.NET Desktop Runtime 11.0](https://dotnet.microsoft.com/download/dotnet/11.0) (Windows on ARM64 suportado) | Windows 11 |
-| GPU | OpenGL 1.3 | GPU externa com OpenGL 4.3 |
+| GPU | OpenGL 1.3 | GPU dedicada com OpenGL 4.3 |
 | Memória | – | 16 GB ou mais |
 | CPU | – | 8+ núcleos (para cálculos dinâmicos) |
 
-**Windows on ARM (nativo, experimental)** : Um pacote portável ARM64 nativo experimental (`ReciPro-v.X_arm64.zip`, self-contained — sem necessidade de instalar o .NET Runtime) está disponível na [página de releases](https://github.com/seto77/ReciPro/releases/latest). Os pacotes x64 regulares também são executados no Windows ARM64 sob a emulação integrada. Veja [Solução de problemas](troubleshooting.md#windows-on-arm) para notas de configuração e limitações.
+**Windows on ARM** : Um pacote portável ARM64 nativo experimental (`ReciPro-v.X_arm64.zip`) está disponível na [página de releases](https://github.com/seto77/ReciPro/releases/latest). Os pacotes x64 regulares também são executados sob emulação. Veja [Solução de problemas](troubleshooting.md#windows-on-arm) para notas de configuração e limitações.
 
-**macOS (não oficial)** : O ReciPro oferece suporte oficial apenas ao Windows, mas há relatos de que o pacote ZIP portável **win-x64** é executado no macOS (Apple Silicon) usando o wrapper Wine Sikarugir combinado com o driver OpenGL Mesa3D. Um guia de configuração publicado por um usuário está disponível em <https://github.com/Ryo-fkushima/ReciPro_macOS_memo>. Observe que esse caminho não é oficialmente suportado e que alguns símbolos (Å, sobrescritos, setas) podem ser exibidos incorretamente. O ZIP ARM64 **não** é executado em macOS + Wine, e o caminho atual via x64 + Rosetta 2 deve deixar de funcionar a partir do macOS 28 (outono de 2027) — veja [Solução de problemas](troubleshooting.md#mac-linux) para detalhes.
+**macOS (não oficial)** : O ReciPro oferece suporte oficial apenas ao Windows, mas há relatos de que o ZIP portável **win-x64** é executado no macOS (Apple Silicon) com um wrapper Wine. Veja [Solução de problemas](troubleshooting.md#mac-linux) para o procedimento e as limitações.
 
 ## Como usar este manual
 
-Este manual no GitHub Pages é atualmente a fonte de verdade. Use a navegação à esquerda para navegar por capítulo ou use a busca no cabeçalho para encontrar o nome de uma função ou um rótulo da interface. Os antigos manuais em PDF são mantidos para referência de arquivo.
+Este manual no GitHub Pages é o atual. Use a navegação à esquerda para navegar por capítulo ou use a busca no cabeçalho para encontrar o nome de uma função ou um rótulo da interface. Os antigos manuais em PDF são mantidos para referência.
 
 * **PDF arquivado (inglês):** <https://raw.githubusercontent.com/seto77/ReciPro/master/ReciPro/doc/ReciProManual(en).pdf>
 * **PDF arquivado (japonês):** <https://raw.githubusercontent.com/seto77/ReciPro/master/ReciPro/doc/ReciProManual(ja).pdf>
@@ -71,4 +69,4 @@ Este manual no GitHub Pages é atualmente a fonte de verdade. Use a navegação 
 ## Licença
 O ReciPro é distribuído sob a [Licença MIT](https://github.com/seto77/ReciPro/blob/master/LICENSE.md).
 
-As tabelas de ionização de camada interna incluídas **não** são cobertas por essa licença: são uma forma reempacotada de um conjunto de dados publicado separadamente sob CC BY 4.0 ([DOI 10.5281/zenodo.22643468](https://doi.org/10.5281/zenodo.22643468)). As tabelas de fatores de espalhamento atômico incluídas, usadas pela fonte Temari da janela Interação do feixe, também **não** são cobertas por essa licença: são uma forma reempacotada de outro conjunto de dados publicado separadamente sob CC BY 4.0 ([DOI 10.5281/zenodo.22820415](https://doi.org/10.5281/zenodo.22820415)). A atribuição completa e os demais componentes incluídos estão em [THIRD-PARTY-NOTICES.md](https://github.com/seto77/ReciPro/blob/master/THIRD-PARTY-NOTICES.md).
+As tabelas de ionização de camada interna incluídas ([DOI 10.5281/zenodo.22643468](https://doi.org/10.5281/zenodo.22643468)) e as tabelas de fatores de espalhamento atômico da fonte Temari da janela Interação do feixe ([DOI 10.5281/zenodo.22820415](https://doi.org/10.5281/zenodo.22820415)) **não** são cobertas por essa licença: são formas reempacotadas de conjuntos de dados publicados sob CC BY 4.0. A atribuição completa e os demais componentes incluídos estão em [THIRD-PARTY-NOTICES.md](https://github.com/seto77/ReciPro/blob/master/THIRD-PARTY-NOTICES.md).

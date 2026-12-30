@@ -1,6 +1,6 @@
 # 附錄 A3. 布洛赫波法的動力學繞射
 
-本附錄概述 ReciPro 的 **繞射模擬器**（SAED、PED、CBED 與 ALCHEMI）、**HRTEM/STEM 模擬器** 與 **EBSD 模擬器** 所採用的動力學電子繞射理論。ReciPro 遵循 **Bethe / 布洛赫波** 的表述方式。逐步的計算流程（光學位能、透射係數、強度）在 [動力學計算（共用核心）](calculation.md) 中說明。
+本附錄概述 ReciPro 的 **繞射模擬器**（SAED、PED、CBED 與 ALCHEMI）、**HRTEM/STEM 模擬器** 與 **EBSD 模擬器** 所採用的動力學電子繞射理論（**Bethe / 布洛赫波** 的表述方式）。逐步的計算流程（光學位能、透射係數、強度）在 [動力學計算（共用核心）](calculation.md) 中說明。
 
 ---
 
@@ -11,7 +11,7 @@
 $$\nabla^2 \Psi(\mathbf{r}) + 4\pi^2\left\{\, k_{vac}^2 + \sum_{\mathbf g} U_{\mathbf g}\, e^{2\pi i\,\mathbf g\cdot\mathbf r} \right\}\Psi(\mathbf{r}) = 0$$
 
 - $k_{vac}$ : 電子在真空中的波數。
-- $U_{\mathbf g}$ : 對應倒易點陣向量 $\mathbf g$ 的晶體位能的傅立葉分量。由於位能具有點陣週期性，故將其寫為對倒易點陣的傅立葉級數。
+- $U_{\mathbf g}$ : 對應倒易點陣向量 $\mathbf g$ 的晶體位能的傅立葉分量。
 
 ---
 
@@ -21,7 +21,7 @@ $$\nabla^2 \Psi(\mathbf{r}) + 4\pi^2\left\{\, k_{vac}^2 + \sum_{\mathbf g} U_{\m
 
 $$\Psi(\mathbf{r}) = b\!\left(\mathbf{k}^{(j)}, \mathbf{r}\right) = u(\mathbf{r})\exp\!\left(2\pi i\,\mathbf{k}^{(j)}\cdot\mathbf{r}\right)$$
 
-- $u(\mathbf r)$ : 一個與晶體點陣具有相同週期性的函式，因此它本身也可在倒易點陣上展開：$u(\mathbf r)=\sum_{\mathbf g} C_{\mathbf g}^{(j)}\exp(2\pi i\,\mathbf g\cdot\mathbf r)$。
+- $u(\mathbf r)$ : 具有晶體點陣週期性的函數，在倒易點陣上展開為 $u(\mathbf r)=\sum_{\mathbf g} C_{\mathbf g}^{(j)}\exp(2\pi i\,\mathbf g\cdot\mathbf r)$。
 - $\mathbf{k}^{(j)}$ : 第 $j$ 個布洛赫波向量。
 - $C_{\mathbf g}^{(j)}$ : 第 $j$ 個布洛赫波中射束 $\mathbf g$ 的振幅（本徵向量分量）。
 
@@ -34,7 +34,7 @@ $$\Psi(\mathbf{r}) = b\!\left(\mathbf{k}^{(j)}, \mathbf{r}\right) = u(\mathbf{r}
 $$\left[\,k^2 - \left(\mathbf{k}^{(j)} + \mathbf{g}\right)^2 + i\,U'_{g,g}\right]C_{\mathbf g}^{(j)} + \sum_{h \neq g}\left(U^C_{g-h} + i\,U'_{g,h}\right)C_{\mathbf h}^{(j)} = 0$$
 
 - $U^C_{\mathbf g}$ : 對應 **彈性** 散射的晶體位能。
-- $U'_{\mathbf g}$ : 虛（**吸收**）位能，用以計入 **熱漫散射**（TDS）。它與德拜-沃勒因子如何進入計算，在 [計算核心](calculation.md) 中詳述。
+- $U'_{\mathbf g}$ : 虛（**吸收**）位能，用以計入 **熱漫散射**（TDS）；參見 [計算核心](calculation.md)。
 
 ---
 
@@ -54,7 +54,7 @@ $$\left[\,k^2 - \left(\mathbf{k}^{(j)} + \mathbf{g}\right)^2 + i\,U'_{g,g}\right
 
 $$P_g = 2\,\hat{\mathbf n}\cdot(\mathbf k + \mathbf g), \qquad Q_g = |\mathbf k|^2 - |\mathbf k + \mathbf g|^2 = -\,\mathbf g\cdot(2\mathbf k + \mathbf g)$$
 
-而 **激發誤差** $S_g$（沿試樣表面法線從倒晶格點量到厄瓦爾德球的帶正負號距離）以及用於對反射排序的 **評價函式** $R$（$R$ 越小，表示 $\mathbf g$ 越短且越接近厄瓦爾德球，越優先採用）為：
+而 **激發誤差** $S_g$（沿試樣表面法線從倒晶格點量到厄瓦爾德球的帶正負號距離）以及用於對反射排序的 **評價函數** $R$（$R$ 越小，越優先採用）為：
 
 $$S_g = \frac{\sqrt{P_g^{\,2} + 4Q_g}\; -\; P_g}{2}, \qquad R = |\mathbf g|\,Q_g^{\,2}$$
 
@@ -103,9 +103,7 @@ C^{(1)}_h & C^{(2)}_h & C^{(3)}_h & \cdots \\
 \end{aligned}
 $$
 
-將 $\mathbf{A}$ 對角化即可一次性得到 **所有** 布洛赫波向量與振幅。繞射束的振幅 —— 進而其強度 —— 隨後由入射面與出射面處的邊界條件以及試樣厚度確定。這些步驟、光學（複）位能、德拜-沃勒因子以及透射係數 $T_{\mathbf g}$ 均在 [動力學計算（共用核心）](calculation.md) 中說明。
-
-> **註:** 繞射模擬器的 **繞射點詳情** 表中所顯示的 $V_{\mathbf g}$ 值為套用相對論修正因子*之前*的原始值。
+將 $\mathbf{A}$ 對角化即可一次性得到 **所有** 布洛赫波向量與振幅。繞射束的振幅與強度隨後由入射面與出射面處的邊界條件以及試樣厚度確定，詳見 [動力學計算（共用核心）](calculation.md)。
 
 ---
 

@@ -24,22 +24,20 @@
 | 理解空间群符号与群-子群关系 | [2. 对称性信息](2-symmetry-information.md) | [附录 A4. 对称性与空间群](appendix/a4-symmetry-space-groups/index.md)、[空间群符号与对称性示意图](appendix/a4-symmetry-space-groups/symbols-and-diagrams.md)、[群-子群关系](appendix/a4-symmetry-space-groups/group-subgroup-relations.md) |
 
 ## 功能
-* **图形用户界面**：通过菜单和控件操作 ReciPro。也可以拖放载入晶体文件、运行宏，或通过外部程序控制 ReciPro。
-* **晶体列表** : 同时管理多个晶体；无需为每个晶体单独打开窗口。
-* **空间群数据库** : 内置数据库涵盖 International Tables Volume A 的 230 个空间群，以及 530 个 Hall 符号，包含对称元素、威科夫位置和消光规则。对称元素和一般位置可绘制为 *International Tables* Vol. A 风格的示意图（参见 [2. 对称性信息](2-symmetry-information.md)）。
+* **图形用户界面**：通过菜单和控件操作 ReciPro。也可以拖放载入晶体文件。
+* **晶体列表** : 同时管理多个晶体。
+* **空间群数据库** : International Tables Volume A 的 230 个空间群和 530 个 Hall 符号，包含对称元素、威科夫位置和消光规则。可绘制对称元素和一般位置的示意图（参见 [2. 对称性信息](2-symmetry-information.md)）。
 * **原子信息** : 包含元素 H (1) – Cf (98) 的散射因子（X 射线、电子、中子）、特征 X 射线能量、同位素比等。
-* **灵活的晶体旋转**：输入晶带轴或晶面指数，或用鼠标拖动来设置取向。六方晶系和采用六方轴的三方晶系均支持米勒–布拉维四指数记法（*hkil*）。所有模拟窗口同步更新晶体取向。
-* **衍射模拟** : 运动学和动力学（布洛赫波法）电子衍射、X 射线衍射（包括进动相机和后劳厄相机）、进动电子衍射 (PED) 以及会聚束电子衍射 (CBED)。TEM 样品台模拟将衍射图样与样品台倾斜角联系起来。
-* **HRTEM / STEM 模拟** : 采用部分相干模型的高分辨 TEM 图像模拟；含热漫散射的 STEM。
-* **EBSD 模拟** : 以动力学（Bloch 波）方法计算全球面的 master pattern，并用背散射电子的蒙特卡罗分布加权后投影到探测器上；master pattern 可以保存和读取。实验花样可通过 Radon 搜索或字典搜索进行标定，并可自动校准探测器几何（参见 [12. EBSD 模拟](12-ebsd-simulation.md)）。
+* **灵活的晶体旋转**：输入晶带轴或晶面指数，或用鼠标拖动来设置取向；所有模拟窗口随之更新。六方晶系和采用六方轴的三方晶系均支持米勒–布拉维四指数记法（*hkil*）。
+* **衍射模拟** : 运动学和动力学（布洛赫波法）电子衍射、X 射线衍射（包括进动相机和背反射劳厄相机）、进动电子衍射 (PED) 以及会聚束电子衍射 (CBED)。衍射图样可与 TEM 样品台的倾斜角联动。
+* **HRTEM / STEM 模拟** : 采用部分相干模型的高分辨 TEM 图像；含热漫散射的 STEM 图像。
+* **EBSD 模拟** : 用背散射电子的蒙特卡罗分布对全球面主花样（布洛赫波法）加权，并投影到探测器上。实验花样可通过 Radon 搜索或字典搜索进行标定，并可自动校准探测器几何（参见 [12. EBSD 模拟](12-ebsd-simulation.md)）。
 * **电子轨迹** : 样品中电子轨迹的蒙特卡罗模拟（参见 [8. 电子轨迹](8-electron-trajectory.md)）。
-* **斑点标定** : [Spot ID v2](11-spot-id-v2.md) 从实验图像中检测、拟合并标定衍射斑点。[Spot ID v1](10-spot-id.md) 根据手动输入的斑点间距离和角度搜索晶带轴。
+* **斑点标定** : 检测并标定实验图像中的斑点（[Spot ID v2](11-spot-id-v2.md)），以及根据手动输入的斑点间距离和角度搜索晶带轴（[Spot ID v1](10-spot-id.md)）。
 * **宏** : 用于自动化操作的 Python 语法宏（参见 [20. 宏](20-macro/index.md)）。
-* **浅色 / 深色主题** : 界面支持可选的浅色或深色配色模式。
+* **浅色 / 深色主题**
 
 ## 系统要求
-
-以下要求适用于 v.4.952 及更高版本。更早的版本需要较旧的 .NET Desktop Runtime：v.4.910–v.4.951 需要 10.0，v.4.895–v.4.909 需要 9.0。
 
 | 项目 | 最低要求 | 推荐配置 |
 |------|---------|-------------|
@@ -48,13 +46,13 @@
 | 内存 | - | 16 GB 或更多 |
 | CPU | - | 8 核以上（用于动力学计算） |
 
-**Windows on ARM（原生，实验性）** : 实验性的原生 ARM64 便携包（`ReciPro-v.X_arm64.zip`，自包含 — 无需安装 .NET Runtime）可在[发布页面](https://github.com/seto77/ReciPro/releases/latest)获取。常规的 x64 包也可在 ARM64 Windows 上通过内置仿真运行。安装说明与限制请参见[故障排除](troubleshooting.md#windows-on-arm)。
+**Windows on ARM** : 实验性的原生 ARM64 便携包（`ReciPro-v.X_arm64.zip`）可在[发布页面](https://github.com/seto77/ReciPro/releases/latest)获取。常规的 x64 包也可通过仿真运行。安装说明与限制请参见[故障排除](troubleshooting.md#windows-on-arm)。
 
-**macOS（非官方）** : ReciPro 官方仅支持 Windows，但据报告，**win-x64** 便携 ZIP 包可在 macOS（Apple Silicon）上通过 Sikarugir Wine 封装器结合 Mesa3D OpenGL 驱动运行。一份用户发布的安装指南位于 <https://github.com/Ryo-fkushima/ReciPro_macOS_memo>。请注意，此途径并非官方支持，且某些符号（Å、上标、箭头）可能显示不正确。ARM64 ZIP **无法**在 macOS + Wine 上运行，而当前的 x64 + Rosetta 2 途径预计自 macOS 28（2027 年秋季）起将停止工作 — 详情请参见[故障排除](troubleshooting.md#mac-linux)。
+**macOS（非官方）** : ReciPro 官方仅支持 Windows，但据报告，**win-x64** 便携 ZIP 包可在 macOS（Apple Silicon）上通过 Wine 封装器运行。步骤与限制请参见[故障排除](troubleshooting.md#mac-linux)。
 
 ## 如何使用本手册
 
-此 GitHub Pages 手册是当前的权威来源。可使用左侧导航按章节浏览，或使用页眉中的搜索来查找某个功能名称或 UI 标签。旧的 PDF 手册仅作存档参考保留。
+此 GitHub Pages 手册是当前版本。可使用左侧导航按章节浏览，或使用页眉中的搜索来查找某个功能名称或 UI 标签。旧的 PDF 手册仅作参考保留。
 
 * **存档 PDF（英文）：** <https://raw.githubusercontent.com/seto77/ReciPro/master/ReciPro/doc/ReciProManual(en).pdf>
 * **存档 PDF（日文）：** <https://raw.githubusercontent.com/seto77/ReciPro/master/ReciPro/doc/ReciProManual(ja).pdf>
@@ -71,4 +69,4 @@
 ## 许可证
 ReciPro 以 [MIT 许可证](https://github.com/seto77/ReciPro/blob/master/LICENSE.md) 分发。
 
-随附的内壳电离表**不**在该许可范围内：它是以 CC BY 4.0 单独发布的数据集（[DOI 10.5281/zenodo.22643468](https://doi.org/10.5281/zenodo.22643468)）的重新打包形式。射束相互作用窗口中来源 Temari 所用的随附原子散射因子表同样**不**在该许可范围内：它是以 CC BY 4.0 单独发布的另一个数据集（[DOI 10.5281/zenodo.22820415](https://doi.org/10.5281/zenodo.22820415)）的重新打包形式。完整的署名信息以及其他随附组件见 [THIRD-PARTY-NOTICES.md](https://github.com/seto77/ReciPro/blob/master/THIRD-PARTY-NOTICES.md)。
+随附的内壳电离表（[DOI 10.5281/zenodo.22643468](https://doi.org/10.5281/zenodo.22643468)）以及射束相互作用窗口中来源 Temari 所用的原子散射因子表（[DOI 10.5281/zenodo.22820415](https://doi.org/10.5281/zenodo.22820415)）**不**在该许可范围内：它们是以 CC BY 4.0 发布的数据集的重新打包形式。完整的署名信息以及其他随附组件见 [THIRD-PARTY-NOTICES.md](https://github.com/seto77/ReciPro/blob/master/THIRD-PARTY-NOTICES.md)。

@@ -6,22 +6,24 @@ ReciPro 巨集中可用的類別與函式完整參考。
 
 ## File 類別
 
+省略 `filename` 時會開啟對話方塊。
+
 | 函式 | 說明 |
 |----------|-------------|
 | `File.GetDirectoryPath(filename)` | 顯示資料夾選擇對話方塊，傳回所選路徑；傳入 `filename` 時改為傳回包含該檔案的資料夾 |
 | `File.GetFileName()` | 顯示檔案選擇對話方塊，傳回所選路徑 |
 | `File.GetFileNames()` | 顯示多檔案選擇對話方塊，傳回路徑清單 |
-| `File.ReadCrystalList(filename)` | 載入晶體清單檔 (*.xml)；省略 `filename` 則開啟對話方塊 |
-| `File.ReadCrystal(filename)` | 載入 CIF/AMC 晶體檔；省略 `filename` 則開啟對話方塊。若指定的檔案無法讀取，巨集會以錯誤停止，目前的晶體維持不變 |
-| `File.ExportAsCIF(filename)` | 將目前晶體匯出為 CIF；省略 `filename` 則開啟對話方塊 |
-| `File.ReadText(filename)` | 以 UTF-8 讀取文字檔並以字串傳回；省略 `filename` 則開啟對話方塊。與 `Crystal.LoadCifText()` / `SaveText()` 搭配使用 |
-| `File.SaveText(textData, filename)` | 將文字資料儲存到檔案；以 UTF-8 寫出 `textData`，省略 `filename` 則開啟儲存對話方塊 |
+| `File.ReadCrystalList(filename)` | 載入晶體清單檔 (*.xml) |
+| `File.ReadCrystal(filename)` | 載入 CIF/AMC 晶體檔。若指定的檔案無法讀取，巨集會以錯誤停止 |
+| `File.ExportAsCIF(filename)` | 將目前晶體匯出為 CIF |
+| `File.ReadText(filename)` | 以 UTF-8 讀取文字檔並以字串傳回 |
+| `File.SaveText(textData, filename)` | 將 `textData` 儲存到檔案（UTF-8） |
 
 ---
 
 ## Crystal 類別
 
-讀取目前選取的晶體，並透過 pending 草稿建立和編輯晶體。
+讀取目前選取的晶體，並建立和編輯晶體。
 
 ### 讀取
 
@@ -43,13 +45,13 @@ ReciPro 巨集中可用的類別與函式完整參考。
 | `Crystal.GetEquivalentPlanes(h, k, l)` / `Crystal.GetEquivalentAxes(u, v, w)` | 在勞厄群下等價的晶面 / 方向；個數即多重度 |
 | `Crystal.GetExtinctionRule(h, k, l)` | 禁止 (hkl) 的消光規則（允許時為 `''`） |
 | `Crystal.GetStructureFactor(h, k, l, source)` | 含位移參數的運動學結構因子 `[振幅, 相位（度）]`；`source` 為 `'electron'`（Å，預設）或 `'xray'`（電子數） |
-| `Crystal.FindZoneAxes(d1, d2, angle, dTolPercent, angleTolDeg, maxResults, d3, includeForbidden)` | 標定實測的斑點花樣：由兩個斑點的晶面間距（Å）及以透射斑為頂點的夾角（度），按吻合程度從好到差傳回候選晶帶軸，每列為 `[u, v, w, h1, k1, l1, h2, k2, l2, d1, d2, angle, score]`（計算值）。每個候選的各項誤差都在容差內，`score` 用於排序。預設 2 %、2°、10 個結果；`d3`（兩個斑點之間的距離換算成的晶面間距）是可省略的核對；除非 `includeForbidden`，否則排除禁止的斑點 |
-| `Crystal.GetPowderPeaks(radiation, wavelengthInAng, twoThetaMaxDeg, dMinInAng, anomalousDispersion)` | 目前晶體的粉末繞射峰，每個反射一列：`[peak, h, k, l, multiplicity, d, twoTheta, peakIntensity, reflectionIntensity]`（d 單位為 Å，2θ 單位為度，強度為以最強峰 = 100 的相對值），依 d 由大到小排列；d 相同的反射共用同一峰號。`radiation` 為 `'xray'`（預設）、`'neutron'` 或 `'electron'`；`wavelengthInAng` 為 0 時 X 射線用 Cu Kα1、電子用 200 kV（中子必須給出）；範圍為 2θ ≤ `twoThetaMaxDeg`（預設 120°）和 d ≥ `dMinInAng`（電子預設 0.8 Å）。強度為運動學強度，X 射線含勞倫茲-偏振因子；省略空間群禁止的反射 |
-| `Crystal.ElectronTrajectoryStatistics(voltageKv, tiltDeg, electrons)` | 對目前晶體的成分和密度的平整厚試樣，以加速電壓 `voltageKv`（5–30 kV，預設 20）、傾斜 `tiltDeg`（0–80°，預設 0）射入 `electrons` 個電子（100–20000，預設 5000）的蒙地卡羅統計（與電子軌跡視窗相同的模型），以 `[穿透深度 p50, p90, p95, 損失深度 p50, p90, p95, 損失半徑 p50, p90, p95, 背散射係數, 其 95% 區間下限, 上限, 背散射電子平均能量 (keV), Kanaya–Okayama 射程]`（長度單位 nm）傳回。穿透深度為每個電子的最深點；損失的 p90 為沉積在試樣中能量的 90% 所在的深度（半徑為距入射點的距離）。由於使用隨機抽樣，值每次略有不同。與 MCP 工具 `electron_trajectory` 的計算相同 |
+| `Crystal.FindZoneAxes(d1, d2, angle, dTolPercent, angleTolDeg, maxResults, d3, includeForbidden)` | 標定實測的斑點花樣：由兩個斑點的晶面間距（Å）及以透射斑為頂點的夾角（度），傳回容差內的候選晶帶軸，依 `score` 從好到差排列，每列為 `[u, v, w, h1, k1, l1, h2, k2, l2, d1, d2, angle, score]`（計算值）。預設 2 %、2°、10 個結果；`d3`（兩個斑點之間的距離換算成的晶面間距）是可省略的核對；除非 `includeForbidden`，否則排除禁止的斑點 |
+| `Crystal.GetPowderPeaks(radiation, wavelengthInAng, twoThetaMaxDeg, dMinInAng, anomalousDispersion)` | 粉末繞射峰，每個反射一列：`[peak, h, k, l, multiplicity, d, twoTheta, peakIntensity, reflectionIntensity]`（d 單位為 Å，2θ 單位為度，最強峰 = 100），依 d 由大到小排列；d 相同的反射共用同一峰號。`radiation` 為 `'xray'`（預設）、`'neutron'` 或 `'electron'`；`wavelengthInAng` 為 0 時 X 射線用 Cu Kα1、電子用 200 kV（中子必須給出）；範圍為 2θ ≤ `twoThetaMaxDeg`（預設 120°）和 d ≥ `dMinInAng`（電子預設 0.8 Å）。強度為運動學強度；X 射線含勞倫茲-偏振因子，若 `anomalousDispersion` 為 `True`（預設）則還包含 f′ 與 f″；省略空間群禁止的反射 |
+| `Crystal.ElectronTrajectoryStatistics(voltageKv, tiltDeg, electrons)` | 對目前晶體的成分和密度的平整厚試樣，以加速電壓 `voltageKv`（5–30 kV，預設 20）、傾斜 `tiltDeg`（0–80°，預設 0）射入 `electrons` 個電子（100–20000，預設 5000）的蒙地卡羅統計（與電子軌跡視窗相同的模型），以 `[穿透深度 p50, p90, p95, 損失深度 p50, p90, p95, 損失半徑 p50, p90, p95, 背散射係數, 其 95% 區間下限, 上限, 背散射電子平均能量 (keV), Kanaya–Okayama 射程]`（長度單位 nm，p50 等為百分位數）傳回。穿透深度為每個電子的最深點；損失的 p90 為沉積在試樣中能量的 90% 所在的深度（半徑為距入射點的距離）。值每次略有不同 |
 
 ### 建立與編輯（草稿 → Commit）
 
-晶體在 **pending 草稿**中組裝：先開始草稿，用 setter 填入數值，`Commit()` 會一次完成全部驗證 → 建構晶體 → 套用為目前晶體（與讀入 CIF 檔案時一樣，GUI 和所有開啟的模擬器都會更新）。`Commit()` 失敗時會把全部驗證錯誤彙總回報，不改變目前晶體，草稿也會保留，修正後即可再次 Commit。
+開始 **pending 草稿**，用 setter 填入數值，再呼叫 `Commit()`：它會完成全部驗證，並將草稿套用為目前晶體（主視窗和所有開啟的模擬器都會更新）。`Commit()` 失敗時會把全部驗證錯誤彙總回報，不做任何變更，草稿也會保留，修正後即可再次 Commit。
 
 | 函式 | 說明 |
 |---|---|
@@ -57,12 +59,12 @@ ReciPro 巨集中可用的類別與函式完整參考。
 | `Crystal.BeginEdit()` | 從目前晶體開始草稿（晶胞、空間群、原子、取向被繼承） |
 | `Crystal.LoadCifText(cifText)` | 從 CIF 文字（.cif 檔案的內容，而非路徑）開始草稿 |
 | `Crystal.SetName(name)` | 重新命名草稿 |
-| `Crystal.SetCellInAng(a, b, c, alpha, beta, gamma)` | 以 **Å 和度**設定晶胞參數。每次呼叫都重新指定整個晶胞；省略的引數由空間群約束導出（立方晶只需 `a`），與約束矛盾的明示值會報錯 |
+| `Crystal.SetCellInAng(a, b, c, alpha, beta, gamma)` | 以 **Å 和度**設定晶胞參數。省略的引數不會保留先前的值，而是由空間群約束導出（立方晶只需 `a`）；與約束矛盾的明示值會報錯 |
 | `Crystal.SetSpaceGroup(symbol)` | 按符號設定空間群（HM 短/全符號或 Hall；空格與 `_` 被忽略）。群有多個設定時附加設定（`'Fd-3m:2'`、`'R-3c:H'`、`'P21/c:b1'`）— 有歧義的符號會報錯並列出候選 |
 | `Crystal.SetSpaceGroupByNumber(itNumber, setting)` | 按 IT 編號（1–230）設定空間群；有多個設定時用 `setting`（`'1'`、`'2'`、`'H'`、`'R'`、`'b1'` 等）選擇 |
 | `Crystal.AddAtom(label, element, x, y, z, occ, bIso)` | 新增非對稱單元的原子：元素符號、分數座標、佔有率（0 < occ ≤ 1，預設 1）、等向性 B（Å²，預設 0）。等效位置、Wyckoff 符號與多重度自動導出 |
 | `Crystal.ClearAtoms()` | 刪除草稿中的全部原子 |
-| `Crystal.Commit()` | 驗證、建構並套用草稿 |
+| `Crystal.Commit()` | 驗證草稿並套用為目前晶體 |
 | `Crystal.Cancel()` | 捨棄草稿 |
 
 ```python
@@ -80,7 +82,7 @@ for k in range(-2, 3):
     ReciPro.Crystal.Commit()
 ```
 
-`Commit()` 成功後，下一次 `BeginEdit()` 以**更新後的**晶體為起點，因此變更會累積 — 以絕對值掃描時，請像上例那樣在迴圈前讀取基準值。要把 Commit 的晶體登錄到晶體清單，呼叫 `CrystalList.Add()`。
+下一次 `BeginEdit()` 以**更新後的**晶體為起點，因此變更會累積 — 以絕對值掃描時，請像上例那樣在迴圈前讀取基準值。要把 Commit 的晶體登錄到晶體清單，呼叫 `CrystalList.Add()`。
 
 ---
 
@@ -89,7 +91,7 @@ for k in range(-2, 3):
 | 函式 / 屬性 | 說明 |
 |---------------------|-------------|
 | `CrystalList.SelectedIndex` | 取得/設定所選晶體的索引 |
-| `CrystalList.SelectByName(name)` | 僅選取第一個名稱完全相符的晶體（區分大小寫），並傳回 True。名稱空白或找不到時，保留原選取狀態並傳回 False。 |
+| `CrystalList.SelectByName(name)` | 選取第一個名稱完全相符的晶體（區分大小寫），並傳回 True。名稱空白或找不到時，保留原選取狀態並傳回 False |
 | `CrystalList.Count` | 晶體清單中登錄的晶體數量 |
 | `CrystalList.Add()` | 將目前晶體附加到清單 |
 | `CrystalList.Replace()` | 取代所選晶體 |
@@ -104,26 +106,20 @@ for k in range(-2, 3):
 
 | 函式 | 說明 |
 |----------|-------------|
-| `Dir.Euler(phi, theta, psi)` | 以歐拉角設定取向（弧度） |
-| `Dir.EulerInDegree(phi, theta, psi)` | 以歐拉角設定取向（度） |
-| `Dir.EulerInDeg(phi, theta, psi)` | `EulerInDegree` 的別名 |
-| `Dir.Rotate(ax, ay, az, angle)` | 繞任意軸旋轉（弧度） |
-| `Dir.RotateInDeg(ax, ay, az, angle)` | 繞任意軸旋轉（度） |
-| `Dir.RotateAroundAxis(u, v, w, angle)` | 繞晶帶軸 [uvw] 旋轉（弧度） |
-| `Dir.RotateAroundAxisInDeg(u, v, w, angle)` | 繞晶帶軸 [uvw] 旋轉（度） |
-| `Dir.RotateAroundPlane(h, k, l, angle)` | 繞晶面法線 (hkl) 旋轉（弧度） |
-| `Dir.RotateAroundPlaneInDeg(h, k, l, angle)` | 繞晶面法線 (hkl) 旋轉（度） |
+| `Dir.Euler(phi, theta, psi)` / `Dir.EulerInDeg(phi, theta, psi)` | 以尤拉角設定取向（弧度／度）。`Dir.EulerInDegree` 與 `EulerInDeg` 相同 |
+| `Dir.Rotate(ax, ay, az, angle)` / `Dir.RotateInDeg(ax, ay, az, angle)` | 繞任意軸旋轉（弧度／度） |
+| `Dir.RotateAroundAxis(u, v, w, angle)` / `Dir.RotateAroundAxisInDeg(u, v, w, angle)` | 繞晶帶軸 [uvw] 旋轉（弧度／度） |
+| `Dir.RotateAroundPlane(h, k, l, angle)` / `Dir.RotateAroundPlaneInDeg(h, k, l, angle)` | 繞晶面法線 (hkl) 旋轉（弧度／度） |
 | `Dir.ProjectAlongPlane(h, k, l)` | 將晶面法線設為垂直於螢幕 |
 | `Dir.ProjectAlongAxis(u, v, w)` | 將晶帶軸設為垂直於螢幕 |
-| `Dir.GetEuler()` | 取得目前取向的 Z-X-Z 尤拉角 `[phi, theta, psi]`（弧度） |
-| `Dir.GetEulerInDeg()` | 取得目前取向的 Z-X-Z 尤拉角 `[phi, theta, psi]`（度） |
+| `Dir.GetEuler()` / `Dir.GetEulerInDeg()` | 取得目前取向的 Z-X-Z 尤拉角 `[phi, theta, psi]`（弧度／度） |
 | `Dir.GetRotationMatrix()` | 以 9 元素陣列 `[R11, R12, R13, R21, R22, R23, R31, R32, R33]` 取得目前旋轉矩陣（與 `SpotID.CandidateList()` 相同的約定） |
 | `Dir.SetRotationMatrix(r11, r12, r13, r21, r22, r23, r31, r32, r33)` | 由旋轉矩陣的 9 個元素設定取向（套用前經過驗證與再正交化） |
-| `Dir.HolderTilts(u, v, w, tiltX, tiltY, tiltXDirection, tiltYPlus, limitX, limitY, includeEquivalent)` | 雙傾試樣台的傾轉指引：把目前取向視為傾角 `tiltX`、`tiltY`（度）時的取向，傳回使晶帶軸 [uvw]（若 `includeEquivalent` 也包括含反演的等價軸）沿電子束的 Tilt X 和 Tilt Y，每列為 `[u, v, w, tiltX, tiltY, angle, reachable]`（角度單位為度，`reachable` 為 1 或 0），可到達的在前、近的在前。試樣台設定與 TEM 試樣台模擬視窗相同：`tiltXDirection` 是正的 傾斜X 使電子束在晶體上移動的螢幕方向（預設 −29°；轉軸與之成 90°），`tiltYPlus` 是 Tilt Y 的極性，限度預設為 ±30°（參考值） |
+| `Dir.HolderTilts(u, v, w, tiltX, tiltY, tiltXDirection, tiltYPlus, limitX, limitY, includeEquivalent)` | 把目前取向視為雙傾試樣台傾角 `tiltX`、`tiltY`（度）時的取向，傳回使晶帶軸 [uvw]（若 `includeEquivalent` 也包括含反演的等價軸）沿電子束的 Tilt X 和 Tilt Y，每列為 `[u, v, w, tiltX, tiltY, angle, reachable]`（角度單位為度，`reachable` 為 1 或 0），可到達的在前、近的在前。設定與 TEM 試樣台模擬視窗相同：`tiltXDirection` 是正的 傾斜X 使電子束在晶體上移動的螢幕方向（預設 −29°；轉軸與之成 90°），`tiltYPlus` 是 Tilt Y 的極性，限度預設為 ±30°（參考值） |
 | `Dir.ReachableZoneAxes(maxIndex, tiltX, tiltY, tiltXDirection, tiltYPlus, limitX, limitY, maxResults)` | 在傾角限度內可到達、指數不超過 `maxIndex`（1–6）的晶帶軸，按由近到遠，以與 `HolderTilts` 相同的列傳回（預設 20 個） |
-| `Dir.StereonetPosition(i1, i2, i3, isPlane, centerU, centerV, centerW, schmidt)` | 目前晶體的面 (i1 i2 i3) 的極點（`isPlane` 為 True，預設）或方向 [i1 i2 i3] 在以方向 [`centerU` `centerV` `centerW`]（預設 [001]）為中心的極射赤面投影中的位置，以 `[x, y, 與中心的夾角, 方位角, 上半球]` 傳回。x、y 以投影外圓為單位圓（向右、向上為正），角度單位為度，方位角從右側逆時針計（中心處為 NaN），上半球為 1（觀察者一側）或 0（另一側，畫在鏡像位置）。預設 Wulff（等角），`schmidt` 為 True 時為 Schmidt（等面積）。朝上為 c 軸在圖面上的投影（中心沿 c 軸時為 b 軸），與主視窗的取向無關。與 MCP 工具 `stereonet` 的計算相同 |
+| `Dir.StereonetPosition(i1, i2, i3, isPlane, centerU, centerV, centerW, schmidt)` | 目前晶體的面 (i1 i2 i3) 的極點（`isPlane` 為 True，預設）或方向 [i1 i2 i3] 在以方向 [`centerU` `centerV` `centerW`]（預設 [001]）為中心的極射赤面投影中的位置，以 `[x, y, 與中心的夾角, 方位角, 上半球]` 傳回。x、y 以投影外圓為單位圓（向右、向上為正），角度單位為度，方位角從右側逆時針計（中心處為 NaN），上半球為 1（觀察者一側）或 0（另一側，畫在鏡像位置）。預設 Wulff（等角），`schmidt` 為 True 時為 Schmidt（等面積）。朝上為 c 軸在圖面上的投影（中心沿 c 軸時為 b 軸），與主視窗的取向無關 |
 
-尤拉角在萬向節位置（θ = 0 或 180°）並不唯一：`Euler()` 之後的 `GetEuler()` 會重現相同的姿態，但不一定是相同的數值。要精確儲存與還原取向，請使用 `Dir.GetRotationMatrix()` / `Dir.SetRotationMatrix()`。完整約定見[4. 旋轉幾何](../4-rotation-geometry.md)。
+尤拉角在 θ = 0 或 180° 時並不唯一：對於相同的取向，`GetEuler()` 傳回的數值可能與給 `Euler()` 的不同。要精確儲存與還原取向，請使用 `Dir.GetRotationMatrix()` / `Dir.SetRotationMatrix()`。完整約定見[4. 旋轉幾何](../4-rotation-geometry.md)。
 
 ---
 
@@ -147,7 +143,7 @@ for k in range(-2, 3):
 | `NumberOfDiffractedWaves` | int | 布洛赫波的數目 |
 | `CameraLength2` | double | 相機長度 (mm) |
 | `ExcitationError` | double | 繞射點半徑 (nm⁻¹)：在運動學／激發誤差模式下，`SpotInfo()` 會匯出 \|Sg\| 在此值以內的反射 |
-| `SkipRendering` | bool | 僅在動力學模式（`Calc_Dynamical()`）下有效：布洛赫波計算照常執行（因此 `SpotInfo()` 仍有效），但不繪製繞射點——此期間儲存的影像不含繞射點。在運動學／激發誤差模式下無作用 |
+| `SkipRendering` | bool | 僅在動力學模式（`Calc_Dynamical()`）下有效：計算照常執行（`SpotInfo()` 仍有效），但不繪製繞射點，此期間儲存的影像也不含繞射點 |
 
 ### 束模式
 
@@ -172,30 +168,32 @@ for k in range(-2, 3):
 |----------|-------------|
 | `Tau` / `TauInDeg` | 偵測器傾斜角 τ（rad / deg） |
 | `Phi` / `PhiInDeg` | 偵測器旋轉軸 φ（rad / deg） |
-| `Foot(x, y)` | 由試樣向偵測器所作垂線之垂足（foot）的位置（mm），從影像中心起算；影像中心本身位於偵測器座標 (−x, −y)。`Foot(0, 0)` 使垂足位於影像中心 |
+| `Foot(x, y)` | 由試樣向偵測器所作垂線之垂足（foot）的位置（mm），從影像中心起算；影像中心本身位於偵測器座標 (−x, −y) |
 
 ### 樣品桿傾轉與 CBED
 
 | 函式 | 說明 |
 |----------|-------------|
 | `SetHolderTiltsInDeg(tiltX, tiltY, tiltXDirection, tiltYPlus, linkOnly)` | 設定 X、Y 的絕對傾角（度）並傳回實際角度對。方向和極性與 Dir.HolderTilts 相同。`linkOnly=True` 時，將目前取向與指定傾角連結，晶體保持不動。 `tiltXDirection=-29`, `tiltYPlus=True`, `linkOnly=False` |
-| `SetHolderTilts(tiltX, tiltY, tiltXDirection, tiltYPlus, linkOnly)` | 功能相同，所有角度均以弧度表示。 `tiltXDirection=-29*math.pi/180` |
+| `SetHolderTilts(tiltX, tiltY, tiltXDirection, tiltYPlus, linkOnly)` | 同上，所有角度均以弧度表示。 `tiltXDirection=-29*math.pi/180` |
 | `SetCBED(convergenceMrad, angularStepMrad, thicknessNm, beams, endNm, stepNm, threads, lacbed, guideCircles)` | 設定會聚半角及角度間距（mrad）、起始厚度（nm）和束數。省略 endNm 時僅計算一個厚度。計算序列時，stepNm 必須能整除厚度區間。 `beams=64`, `stepNm=1`, `threads=1`, `lacbed=False`, `guideCircles=False` |
-| `SimulateCBED()` | 開啟電子繞射視窗並等待 CBED 計算完成。傳回厚度點數並顯示第一個厚度。 |
-| `SelectCBEDThickness(index)` | 依從 0 開始的索引顯示厚度並傳回其值（nm）。 |
+| `SimulateCBED()` | 開啟電子繞射視窗並等待 CBED 計算完成。傳回厚度點數並顯示第一個厚度 |
+| `SelectCBEDThickness(index)` | 依從 0 開始的索引顯示厚度並傳回其值（nm） |
 
 CBED · `0 < convergenceMrad ≤ 100` · `0.001 ≤ angularStepMrad ≤ 100` · 圓盤直徑方向的像素數 2–600 · `thicknessNm`, `endNm`, `stepNm` 1–1000 nm · `beams` 1–2048 · `threads` 1–128
 
 ### 輸出
 
+省略 `filename` 時會開啟對話方塊。
+
 | 函式 | 說明 |
 |----------|-------------|
-| `SaveAsTif(filename)` | TIFF. 儲存包含疊加內容的顯示圖樣，像素值為顯示色彩。省略檔名時開啟對話方塊。 |
-| `SaveAsEmf(filename)` | EMF. 儲存包含疊加內容的顯示圖樣，像素值為顯示色彩。檔名以 `.svg` 或 `.pdf` 結尾時儲存為 SVG 或 PDF。省略檔名時開啟對話方塊。 |
-| `SaveAsPng(filename)` | 將目前圖樣儲存為 PNG；省略 `filename` 則開啟對話方塊 |
-| `SpotInfo()` | 以 CSV 字串取得繞射點資料。在動力學 SAED 計算中，φ 為出射面上的複振幅。在 PED 中，`φ_re` 為各取向平均強度的平方根，`φ_im` 為 0。 |
+| `SaveAsTif(filename)` | 將顯示的色彩與疊加內容儲存為 TIFF 影像 |
+| `SaveAsEmf(filename)` | 將顯示的圖樣與疊加內容儲存為增強型中繼檔（檔名以 `.svg` 或 `.pdf` 結尾時為 SVG 或 PDF） |
+| `SaveAsPng(filename)` | 將目前圖樣儲存為 PNG |
+| `SpotInfo()` | 以 CSV 字串取得繞射點資料。在動力學 SAED 計算中，φ 為出射面上的複振幅。在 PED 中，`φ_re` 為各取向平均強度的平方根，`φ_im` 為 0 |
 
-本例將目前晶體在厚度為 10、20、30 nm 時的顯示影像分別儲存為 TIFF 檔案。
+範例：將目前晶體在 10、20、30 nm 時的影像儲存為 TIFF。
 
 ```python
 d = ReciPro.DifSim
@@ -211,7 +209,7 @@ for i in range(d.SimulateCBED()):
 
 ## SpotID 類別
 
-從巨集驅動 [Spot ID v2](../11-spot-id-v2.md)：讀入影像或斑點清單 → 偵測斑點 → 標定取向 → 取回候選清單，全程無須操作視窗。`FindSpots()` 與 `Identify()` 會等處理結束後才返回，因此可以直接接續呼叫。
+從巨集驅動 [Spot ID v2](../11-spot-id-v2.md)，無須操作視窗。`FindSpots()` 與 `Identify()` 會等處理結束後才返回。
 
 ### 視窗操作
 
@@ -231,7 +229,7 @@ for i in range(d.SimulateCBED()):
 | `SpotID.CandidateList()` | 以 CSV 文字回傳候選取向清單 |
 | `SpotID.SpotList()` | 以 CSV 文字回傳觀測斑點清單（欄位與 **繞射點資訊** 的 **儲存** 按鈕相同）。與 `File.SaveText()` 搭配儲存後，可用 `LoadFile()` 再次讀入 |
 
-`CandidateList()` 對每個候選回傳：晶體名稱、Z-X-Z 尤拉角（度）、旋轉矩陣的九個元素 R11–R33（晶體座標系→實驗室座標系，作用於行向量）、殘差的均方（nm⁻²），以及觀測斑點與 *hkl* 指數的對應。候選依已指派斑點數遞減、其次依殘差遞增排列。數值以 invariant culture 寫出，因此小數點一律為句點。
+`CandidateList()` 對每個候選回傳：晶體名稱、Z-X-Z 尤拉角（度）、旋轉矩陣的九個元素 R11–R33（晶體座標系→實驗室座標系，作用於行向量）、殘差的均方（nm⁻²），以及觀測斑點與 *hkl* 指數的對應。候選依已指派斑點數遞減、其次依殘差遞增排列。小數點一律為句點。
 
 ### 屬性
 
@@ -239,8 +237,8 @@ for i in range(d.SimulateCBED()):
 |------|------|------|
 | `Energy` | double | 入射線能量（X 光與電子束為 keV，中子束為 meV） |
 | `CameraLength` | double | 相機長度（mm） |
-| `PixelSizeInMM` | double | 影像的像素尺寸（mm）。寫入時會把像素尺寸單位切換為 mm；讀取時則回傳換算為 mm 的值，不會變更單位 |
-| `PixelSizeInNMinv` | double | 影像的像素尺寸（nm⁻¹）。寫入時會把單位切換為 nm⁻¹；讀取時則回傳換算為 nm⁻¹ 的值，不會變更單位 |
+| `PixelSizeInMM` | double | 影像的像素尺寸（mm）。寫入時會把像素尺寸單位切換為 mm；讀取時不會切換 |
+| `PixelSizeInNMinv` | double | 影像的像素尺寸（nm⁻¹）。寫入時會把單位切換為 nm⁻¹；讀取時不會切換 |
 | `MaxNumberOfSpots` | int | `FindSpots()` 可偵測的斑點數上限 |
 | `NearestNeighbor` | int | 所偵測斑點之間允許的最小間隔（像素） |
 | `FittingRange` | double | 峰形擬合所用、每個斑點周圍區域的半徑（像素） |
@@ -255,14 +253,14 @@ for i in range(d.SimulateCBED()):
 
 ## StructureViewer 類別
 
-從巨集驅動結構檢視器。3D 模型在視窗顯示時建構，因此 `SaveImage()` 和 `Export3DModel()` 會在必要時先開啟視窗。
+`SaveImage()` 和 `Export3DModel()` 會在必要時先開啟視窗。
 
 | 函式 | 說明 |
 |---|---|
 | `StructureViewer.Open()` | 開啟結構檢視器視窗 |
 | `StructureViewer.Close()` | 關閉結構檢視器視窗 |
 | `StructureViewer.SaveImage(filename)` | 將主檢視的算繪影像儲存為 PNG（像素尺寸取視窗的 **尺寸 (寬×高)** 方塊）。省略 `filename` 則開啟儲存對話方塊 |
-| `StructureViewer.Export3DModel(filename, maxSizeInMM, fixedScaleInMMperNm, includeAtoms, includeBonds, includePolyhedra, polyhedraAsEdges, polyEdgeDiaInMM, includeCellEdges, cellEdgeDiaInMM, thickenBondsToMM)` | 將目前顯示的結構匯出為 3D 模型，與 **檔案** 選單的 **匯出 3D 模型 (3MF/STL/GLB)...** 相同。副檔名決定格式（`.stl` 為單色，`.3mf` 依元素著色，`.glb` 供螢幕檢視）。GLB 保留目前的取向，忽略鍵的加粗設定。只有 `filename` 為必填項目。 `maxSizeInMM=80, cellEdgeDiaInMM=2.4, polyEdgeDiaInMM=2.0, thickenBondsToMM=1.2`。 巨集使用列印預設值。若要與 GLB 對話方塊一致，請指定 `cellEdgeDiaInMM=0.6, polyEdgeDiaInMM=0.6`。傳入 `fixedScaleInMMperNm` > 0 可以同一比例製作多個模型。`filename` 必須以 `.stl`、`.3mf` 或 `.glb` 結尾（不會開啟對話方塊）；傳回含三角形數與輸出尺寸的資訊字串 |
+| `StructureViewer.Export3DModel(filename, maxSizeInMM, fixedScaleInMMperNm, includeAtoms, includeBonds, includePolyhedra, polyhedraAsEdges, polyEdgeDiaInMM, includeCellEdges, cellEdgeDiaInMM, thickenBondsToMM)` | 將目前顯示的結構匯出為 3D 模型，與 **檔案** 選單的 **匯出 3D 模型 (3MF/STL/GLB)...** 相同。只有 `filename` 為必填項目，其副檔名決定格式（`.stl` 為單色，`.3mf` 依元素著色，`.glb` 供螢幕檢視；不會開啟對話方塊）。GLB 保留目前的取向，忽略鍵的加粗設定。`maxSizeInMM=80, cellEdgeDiaInMM=2.4, polyEdgeDiaInMM=2.0, thickenBondsToMM=1.2`（各種格式皆同；若要與 GLB 對話方塊一致，請指定 `cellEdgeDiaInMM=0.6, polyEdgeDiaInMM=0.6`）。傳入 `fixedScaleInMMperNm` > 0 可以同一比例製作多個模型。傳回含三角形數與輸出尺寸的字串 |
 
 ```python
 ReciPro.StructureViewer.Export3DModel('D:/print/NaCl_60mm.stl', maxSizeInMM=60)
@@ -273,11 +271,11 @@ ReciPro.StructureViewer.Export3DModel('D:/print/NaCl_edges.stl', maxSizeInMM=60,
 
 ## HRTEM / STEM / Potential 類別
 
-這三個影像模擬類別共用許多成員。為避免重複，下表使用佔位符：
+這些類別共用許多成員，因此下表使用佔位符：
 
-- **`#`** ：**HRTEM**、**STEM** 與 **Potential** 共用。將 `#` 替換為 `HRTEM`、`STEM` 或 `Potential`（例如 `STEM.Simulate()`、`Potential.AccVol`）。
-- **`$`** ：僅 **HRTEM** 與 **STEM** 共用。將 `$` 替換為 `HRTEM` 或 `STEM`。
-- 以明確類別名稱書寫的成員（`STEM.…` / `HRTEM.…`）僅屬於該類別。**Potential** 類別不新增自有成員；它只使用 `#` 成員。
+- **`#`** ：**HRTEM**、**STEM** 與 **Potential** 共用。將 `#` 替換為類別名稱（例如 `STEM.Simulate()`、`Potential.AccVol`）。
+- **`$`** ：僅 **HRTEM** 與 **STEM** 共用。
+- 以明確類別名稱書寫的成員（`STEM.…` / `HRTEM.…`）僅屬於該類別。**Potential** 沒有自有成員。
 
 ### 視窗控制
 
@@ -293,18 +291,18 @@ ReciPro.StructureViewer.Export3DModel('D:/print/NaCl_edges.stl', maxSizeInMM=60,
 |---------------------|-------------|
 | `#.AccVol` | 加速電壓 (kV) |
 | `$.Thickness` | 試樣厚度 (nm) |
-| `$.Defocus` | 欠焦 (nm) |
+| `$.Defocus` | 散焦 (nm) |
 | `$.Cs` | 球面像差 Cs (mm) |
 | `$.Cc` | 色像差 Cc (mm) |
 | `$.DeltaV` | 能量展寬 ΔV，FWHM (eV) |
-| `$.Scherzer` | Scherzer 欠焦（nm，僅讀取） |
+| `$.Scherzer` | Scherzer 散焦（nm，僅讀取） |
 | `STEM.ConvergenceAngle` | 會聚半角 (mrad) |
 | `STEM.DetectorInnerAngle` / `STEM.DetectorOuterAngle` | 環形偵測器的內/外半角 (mrad) |
 | `STEM.EffectiveSourceSize` | 有效源尺寸，FWHM (pm) |
 | `HRTEM.Beta` | 照明半角 β（弧度） |
-| `HRTEM.ApertureSemiangle` | 物鏡光闌半角（弧度） |
-| `HRTEM.ApertureShiftX` / `HRTEM.ApertureShiftY` | 物鏡光闌位移（弧度） |
-| `HRTEM.OpenAperture` | 物鏡光闌開啟 (true/false) |
+| `HRTEM.ApertureSemiangle` | 物鏡光圈半角（弧度） |
+| `HRTEM.ApertureShiftX` / `HRTEM.ApertureShiftY` | 物鏡光圈位移（弧度） |
+| `HRTEM.OpenAperture` | 物鏡光圈全開 (true/false) |
 | `HRTEM.PointResolution` | 點解析度 0.66 \|Cs\|<sup>1/4</sup> λ<sup>3/4</sup>（nm，唯讀；Cs = 0 時為 NaN） |
 | `HRTEM.InformationLimit` | 資訊極限 √(πλΔ/2)，即時間相干包絡降到 e<sup>−2</sup> 處（nm，唯讀；Δ 是由 Cc 與 ΔV 得到的焦距展寬；其中之一為 0 時為 NaN） |
 
@@ -312,16 +310,16 @@ ReciPro.StructureViewer.Export3DModel('D:/print/NaCl_edges.stl', maxSizeInMM=60,
 
 | 屬性 / 函式 | 說明 |
 |---------------------|-------------|
-| `#.NumberOfDiffractedWaves` | 繞射（布洛赫）波的指定數目 |
+| `#.NumberOfDiffractedWaves` | 繞射（布洛赫）波的指定數目（STEM 的 `"shared_matrix"` 不使用） |
 | `#.ImageWidth` / `#.ImageHeight` | 影像尺寸（像素） |
 | `#.ImageSize(width, height)` | 設定影像尺寸（像素） |
 | `#.ImageResolution` | 影像解析度 (nm/pixel) |
-| `STEM.AngularResolution` | 會聚束的角解析度 (mrad)。0（預設）為自動：「共用矩陣」只計算以較粗步長排列的入射方向，並在其間內插；「逐入射方向」使用 0.4 mrad（會聚半角較小時更細）。設為正值（0.001–1，且小於 `STEM.ConvergenceAngle`）時，「共用矩陣」以該步長（或略細的步長）計算所有方向，不進行內插；「逐入射方向」也使用該步長 |
+| `STEM.AngularResolution` | 會聚束的角解析度 (mrad)。0（預設）為自動；指定數值時須為 0.001–1，且小於 `STEM.ConvergenceAngle`。各設定的作用請參閱 [STEM 模擬](../9-hrtem-stem-simulator/2-stem-simulation.md)的 **角解析度** |
 | `STEM.SliceThickness` | TDS 計算的切片厚度 (nm)；僅逐入射方向使用 |
 | `STEM.Method` | 計算方法：`"auto"`（預設；使用 `"shared_matrix"`，若設定了只有 `"per_direction"` 才有的選項，則使用 `"per_direction"`）、`"shared_matrix"`（共用矩陣）或 `"per_direction"`（逐入射方向）。參見[計算方法](../9-hrtem-stem-simulator/2-stem-simulation.md#calculation-methods)。請最先設定：當該方法無法使用 `TdsKernel` 與 `HolzBothSides` 的目前值時，會將其恢復為預設值（`"auto"` 時總是恢復） |
-| `STEM.HolzBothSides` | 僅逐入射方向使用。在繞射束基組中加入零層兩側的高階勞厄帶 (HOLZ)（true/false，預設 true）。候選束在 g → −g 下閉合並對每一對（g，−g）按兩束估計重要度之和排序，由此決定各勞厄層的束數，總數約為指定的數目。束數相同時，計算時間可能比單側基組更長。false 為單側基組（主要是厄瓦爾德球一側），在測試中，即使束數很多，TDS 強度也偏低百分之幾。不儲存 |
+| `STEM.HolzBothSides` | 僅逐入射方向使用。在繞射束基組中加入零層兩側的高階勞厄帶 (HOLZ)（true/false，預設 true）。請參閱[逐入射方向模式的選束方式](../9-hrtem-stem-simulator/2-stem-simulation.md#per-direction-basis)。false 為主要只取厄瓦爾德球一側，在測試中，即使束數很多，TDS 強度也偏低百分之幾。不儲存 |
 | `STEM.TdsKernel` | 僅逐入射方向使用。TDS 計算的偵測器核：`"default"`（與 `"local"` 相同）、`"local"`（局域近似；在窄明場偵測器中可能給出負的漫散射強度）或 `"midpoint"`（實驗性；將偵測器環按每對束的平均動量平移）。原子位移為異向性時，`"local"` 遵循選項 **吸收中直接使用原子位移張量**，`"midpoint"` 對每個反射使用其方向上的 B 值。不儲存 |
-| `STEM.Threads` | STEM 計算的執行緒數上限。設為 0（預設）時，以可用的邏輯處理器數目為上限。若同時執行其他耗用大量資源的程式，可設為正值來限制平行運算。計算時間會增加，但影像不變（容許捨入誤差）。此設定不會儲存 |
+| `STEM.Threads` | STEM 計算的執行緒數上限（0 為預設，即可用的邏輯處理器數目）。例如同時執行其他耗用大量資源的程式時，可設為正值；影像不變（容許捨入誤差）。不儲存 |
 | `HRTEM.Mode_LinearImage()` | 使用線性成像（準同調）模型 |
 | `HRTEM.Mode_TCC()` | 使用 TCC（透射交叉係數）模型 |
 
@@ -332,7 +330,7 @@ ReciPro.StructureViewer.Export3DModel('D:/print/NaCl_edges.stl', maxSizeInMM=60,
 | `$.SingleImageMode()` | 切換到單幅影像模式 |
 | `$.SerialImageMode(withThickness, withDefocus)` | 切換到系列影像模式 |
 | `$.SerialImageThicknessStart` / `Step` / `Num` | 系列厚度：起始 (nm) / 步長 (nm) / 數目 |
-| `$.SerialImageDefocusStart` / `Step` / `Num` | 系列欠焦：起始 (nm) / 步長 (nm) / 數目 |
+| `$.SerialImageDefocusStart` / `Step` / `Num` | 系列散焦：起始 (nm) / 步長 (nm) / 數目 |
 
 ### 影像屬性
 
@@ -348,11 +346,11 @@ ReciPro.StructureViewer.Export3DModel('D:/print/NaCl_edges.stl', maxSizeInMM=60,
 | `STEM.DisplayBoth()` | 同時顯示彈性與 TDS 分量 |
 | `STEM.DisplayElastic()` | 僅顯示彈性分量 |
 | `STEM.DisplayTDS()` | 僅顯示 TDS（非彈性）分量 |
-| `STEM.EdxEnabled` | 啟用 EDX 分布圖，計算各內殼層產生的空位數。在 STEM 視窗勾選 **譜線系 (Kα, Lα…)** 也可計算特性 X 射線光子數分布圖。 |
-| `STEM.GetImageValues(thicknessIndex, defocusIndex)` | 傳回上次計算中目前顯示的 STEM 訊號（兩者、彈性、TDS 或所選的 EDX 分布圖）在顯示正規化與模糊處理前的原始值。傳回值為一維 `double[]` 陣列，逐列排列，共寬 × 高個元素，第 0 列在最上方。「兩者」、「彈性」和 TDS 的數值表示入射電子中到達偵測器的比例。`thicknessIndex` 和 `defocusIndex` 依影像序列的順序從 0 起算，單張影像可省略 |
-| `STEM.BasisSummary()` | 傳回最近一次 STEM 計算（即 `STEM.GetImageValues` 讀取的像）所用繞射束基組的摘要：束數（及要求的束數）、晶帶軸及其與入射束的偏離角、各勞厄帶層 l 的束數及其面內範圍、中心落在偵測器環內的彈性束數、偵測器內最低的 HOLZ 環及其環帶在基組內的束數，以及所用選項。共用矩陣時：原子層的層數與週期、實際計算了晶體中的波的入射方向個數與間隔，以及熱振動受到限制的原子 |
-| `HRTEM.GetImageValues(thicknessIndex, defocusIndex)` | 傳回最近一次計算的 HRTEM 影像在顯示正規化與模糊處理前的原始強度，以入射束強度為 1。傳回值為一維 `double[]` 陣列，逐列排列，共寬 × 高個元素，第 0 列在最上方。`thicknessIndex` 和 `defocusIndex` 依影像序列的順序從 0 起算，單張影像可省略。若影像模擬器最近一次計算的不是 HRTEM 影像，或計算尚未完成，呼叫就會失敗 |
-| `STEM.RunInfo()`, `HRTEM.RunInfo()` | 以英文文字傳回最後一次 STEM 或 HRTEM 計算的條件：晶體（附結構識別值）、電壓、要求的束數與實際束數（共用矩陣時不列出）、光學條件、厚度與散焦值、晶體取向、散射因子與吸收模型、求解方法，以及不同於預設值的模型設定。這些是該次計算所用的條件，而非目前的條件；如果最後一次計算是另一種類型或未完成，則呼叫會失敗。 |
+| `STEM.EdxEnabled` | 計算 EDX 分布圖（各內殼層產生的空位數）。在 STEM 視窗勾選 **譜線系 (Kα, Lα…)** 也可計算特性 X 射線光子數分布圖 |
+| `STEM.GetImageValues(thicknessIndex, defocusIndex)` | 傳回上次計算中目前顯示的 STEM 訊號（兩者、彈性、TDS 或所選的 EDX 分布圖）在顯示正規化與模糊處理前的數值。傳回值為一維陣列，逐列排列，共寬 × 高個元素，第 0 列在最上方。「兩者」、「彈性」和 TDS 的數值表示入射電子中到達偵測器的比例。`thicknessIndex` 和 `defocusIndex` 依影像序列的順序從 0 起算，單張影像可省略 |
+| `STEM.BasisSummary()` | 傳回最近一次 STEM 計算所用繞射束基組的摘要。逐入射方向時：束數（要求的束數與實際束數）、晶帶軸及其與入射束的偏離角、各勞厄帶層 l 的束數及其面內範圍、中心落在偵測器環內的彈性束數、偵測器內最低的 HOLZ 環及其在基組內的束數，以及所用選項。共用矩陣時：原子層的層數與週期、實際計算了晶體中的波的入射方向個數與間隔，以及熱振動受到限制的原子 |
+| `HRTEM.GetImageValues(thicknessIndex, defocusIndex)` | 以與 `STEM.GetImageValues` 相同的形式，傳回最近一次 HRTEM 影像的數值（以入射束強度為 1）。若最近一次計算的不是 HRTEM 影像，或計算尚未完成，呼叫就會失敗 |
+| `STEM.RunInfo()`, `HRTEM.RunInfo()` | 以文字傳回最後一次 STEM 或 HRTEM 計算所用的條件（而非目前的設定）：晶體（附結構識別值）、電壓、要求的束數與實際束數（共用矩陣時不列出）、光學條件、厚度與散焦值、晶體取向、散射因子與吸收模型、求解方法，以及不同於預設值的模型設定。如果最後一次計算是另一種類型或未完成，則呼叫會失敗 |
 
 ### 儲存影像
 
@@ -360,7 +358,7 @@ ReciPro.StructureViewer.Export3DModel('D:/print/NaCl_edges.stl', maxSizeInMM=60,
 |---------------------|-------------|
 | `#.SaveImageAsPng(filename)` | 儲存為 PNG（省略 filename 時彈出對話方塊） |
 | `#.SaveImageAsTif(filename)` | 儲存為 TIFF（省略 filename 時彈出對話方塊） |
-| `#.SaveImageAsEmf(filename)` | 指定檔名時一律儲存為 EMF。若結尾沒有 `.emf`，即使以 `.svg` 或 `.pdf` 結尾也會附加 `.emf`。省略檔名可在對話方塊中選擇 EMF、SVG 或 PDF。 |
+| `#.SaveImageAsEmf(filename)` | 指定檔名時一律儲存為 EMF；若結尾沒有 `.emf`，即使以 `.svg` 或 `.pdf` 結尾也會附加。省略檔名可在對話方塊中選擇 EMF、SVG 或 PDF |
 | `#.SaveIndividually` | 在系列模式下，分別儲存每幅影像 (true/false) |
 | `#.OverprintSymbols` | 在儲存的影像上疊印晶胞 / 標籤 / 比例尺 (true/false) |
 
@@ -370,8 +368,8 @@ ReciPro.StructureViewer.Export3DModel('D:/print/NaCl_edges.stl', maxSizeInMM=60,
 
 | 函式 | 說明 |
 |----------|-------------|
-| `ReciPro.ApiVersion` | 巨集 API 版本號 (int). `ReciPro.ApiVersion >= 1` → `CrystalList.SelectByName`. `ReciPro.ApiVersion >= 2` → `DifSim.SimulateCBED`, TIFF, EMF. `ReciPro.ApiVersion >= 3` → `Dir.StereonetPosition`, `Crystal.ElectronTrajectoryStatistics` |
-| `ReciPro.Sleep(ms)` | 等待指定的毫秒數。以 `ReciPro.Sleep(ms)` 呼叫 |
+| `ReciPro.ApiVersion` | 巨集 API 版本號 (int). `ReciPro.ApiVersion >= 1` → `CrystalList.SelectByName`. `ReciPro.ApiVersion >= 2` → `DifSim.SimulateCBED`, TIFF, EMF. `ReciPro.ApiVersion >= 3` → `Dir.StereonetPosition`, `Crystal.ElectronTrajectoryStatistics`. `ReciPro.ApiVersion >= 4` → 移除了 `STEM.HolzLayers`、`STEM.ElasticLimit` 以及 `STEM.TdsKernel` 的 `"momentum"` 選項 |
+| `ReciPro.Sleep(ms)` | 等待指定的毫秒數 |
 
 ---
 

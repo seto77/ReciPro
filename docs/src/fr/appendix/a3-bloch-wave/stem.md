@@ -1,6 +1,6 @@
 # Calcul STEM
 
-Le calcul d'image STEM part de la même représentation de sonde convergente que [CBED](cbed.md). La différence réside dans l'observable : le CBED affiche l'intensité du disque dans le plan de diffraction, tandis que le STEM balaie la position de la sonde et intègre, à chaque position, l'intensité qui entre dans le détecteur sélectionné.
+Le calcul d'image STEM part de la même représentation de sonde convergente que [CBED](cbed.md). Le CBED affiche l'intensité du disque dans le plan de diffraction, tandis que le STEM balaie la position de la sonde et intègre, à chaque position, l'intensité qui entre dans le détecteur sélectionné.
 
 ---
 
@@ -12,26 +12,24 @@ $$I_{\mathrm{STEM}}^{\mathrm{ela}}(\mathbf R_0)=
 \int D(\mathbf Q)\,
 \left|\psi(\mathbf Q,t;\mathbf R_0)\right|^2\,d\mathbf Q$$
 
-BF, ABF, LAADF et HAADF correspondent à différents choix des angles interne et externe dans $D(\mathbf Q)$. Modifier l'angle du détecteur STEM change donc la grandeur physique intégrée ; il ne s'agit pas seulement d'un réglage d'affichage.
+BF, ABF, LAADF et HAADF correspondent à différents choix des angles interne et externe dans $D(\mathbf Q)$.
 
 ---
 
 ## Accélération par coefficients de Fourier
 
-Une implémentation directe résoudrait à nouveau le problème dynamique pour chaque position de sonde balayée $\mathbf R_0$. L'expression de la sonde convergente possède une structure utile : la dépendance en $\mathbf R_0$ apparaît comme facteur de phase
+Dans l'expression de la sonde convergente, la dépendance en $\mathbf R_0$ apparaît comme facteur de phase
 
 $$\exp(-2\pi i\,\mathbf K\cdot\mathbf R_0)$$
 
-Cela permet à ReciPro de calculer d'abord les coefficients de Fourier bidimensionnels de l'image, plutôt que de calculer $I_{\mathrm{STEM}}(\mathbf R_0)$ point par point. Conceptuellement,
+Au lieu de résoudre à nouveau le problème dynamique pour chaque position de la sonde, ReciPro peut donc calculer d'abord les coefficients de Fourier bidimensionnels de l'image. Conceptuellement,
 
 $$I_{\mathrm{STEM}}^{\mathrm{ela}}(\mathbf q)=
 \sum_{\mathbf g,\mathbf h}
 F_{\mathbf g,\mathbf h}(t)\,
 \delta(\mathbf q-\mathbf g+\mathbf h)$$
 
-de sorte qu'une fois les coefficients $F_{\mathbf g,\mathbf h}(t)$ connus, l'image de balayage complète peut être reconstruite efficacement par une transformée de Fourier inverse.
-
-C'est le principal avantage du STEM par ondes de Bloch pour les cristaux parfaits à petites mailles élémentaires. Cela peut être bien plus rapide que de répéter un calcul multislice à chaque position de sonde.
+de sorte qu'une fois les coefficients $F_{\mathbf g,\mathbf h}(t)$ connus, l'image de balayage complète est reconstruite par une transformée de Fourier inverse. Pour les cristaux parfaits à petites mailles élémentaires, cela peut être bien plus rapide que de répéter un calcul multislice à chaque position de sonde.
 
 ---
 
@@ -42,35 +40,32 @@ L'image est reconstruite à partir des coefficients par
 $$I(\mathbf r)=\sum_{\mathbf q}I(\mathbf q)\,\exp(2\pi i\,\mathbf q\cdot\mathbf r),
 \qquad \mathbf q=\mathbf g-\mathbf h$$
 
-Comme $I(\mathbf r)$ est une intensité réelle, ses coefficients doivent vérifier exactement la symétrie hermitienne,
+Comme $I(\mathbf r)$ est une intensité réelle, ses coefficients doivent vérifier la symétrie hermitienne,
 
 $$I(-\mathbf q)=I(\mathbf q)^{*}$$
 
 et l'ensemble des $\mathbf q$ engendrés par toutes les paires de faisceaux est stable par $\mathbf q\rightarrow-\mathbf q$. La somme est donc réelle par construction, et **toute partie imaginaire subsistante est une erreur numérique, non de la physique**.
 
-En pratique, une petite partie imaginaire subsiste, car l'amplitude en $\mathbf k+\mathbf q$ est obtenue par interpolation bilinéaire sur la grille carrée finie des directions d'incidence (voir [Échantillonnage angulaire de la sonde](#angular-sampling)). $I(-\mathbf q)$ et $I(\mathbf q)^{*}$ diffèrent alors d'une quantité d'ordre $h^{2}$, où $h$ est le pas angulaire. Sur la grille alignée sur le réseau réciproque (**Matrice commune**, et **Par direction** si toutes les réflexions utilisées tombent sur cette grille), $\mathbf k$ et $\mathbf k+\mathbf q$ sont tous deux des points de la grille, et cette erreur n'apparaît pas.
+Une partie imaginaire subsiste, car l'amplitude en $\mathbf k+\mathbf q$ est obtenue par interpolation bilinéaire sur la grille carrée finie des directions d'incidence (voir [Échantillonnage angulaire de la sonde](#angular-sampling)). $I(-\mathbf q)$ et $I(\mathbf q)^{*}$ diffèrent alors d'une quantité d'ordre $h^{2}$, où $h$ est le pas angulaire. Sur la grille alignée sur le réseau réciproque, $\mathbf k$ et $\mathbf k+\mathbf q$ sont tous deux des points de la grille, et cette erreur n'apparaît pas.
 
-En écrivant un pixel sommé sous la forme $a+ib$, la manière correcte de le ramener à une image réelle est de prendre la **partie réelle** $a$. C'est la projection orthogonale sur l'axe réel, et elle est identique à une symétrisation préalable des coefficients,
+Pour un pixel sommé $a+ib$, l'intensité de l'image est la **partie réelle** $a$. C'est la projection orthogonale sur l'axe réel, et elle est identique à une symétrisation préalable des coefficients,
 
 $$I_{\mathrm{sym}}(\mathbf q)=\tfrac12\left[I(\mathbf q)+I(-\mathbf q)^{*}\right]$$
 
-suivie de la sommation. Prendre le module $\sqrt{a^{2}+b^{2}}$ présente quatre inconvénients. Pour $a>0$ et $|b|\ll a$, ce module vaut approximativement $a+b^{2}/(2a)$.
+suivie de la sommation. Le module $\sqrt{a^{2}+b^{2}}$ n'est pas utilisé en raison des inconvénients suivants.
 
-- La différence $\sqrt{a^2+b^2}-a$ est toujours positive ou nulle. Les erreurs ne peuvent donc pas se compenser, ce qui introduit un biais.
-- À $|b|$ fixé, l'erreur relative augmente lorsque $a$ décroît en restant positif. Les pixels **sombres** y sont particulièrement sensibles, ce qui affecte surtout le contraste de l'image.
-- La linéarité est perdue. L'image combinée peut différer de la somme des images élastique et TDS, car en général $\lvert z_1+z_2\rvert\neq\lvert z_1\rvert+\lvert z_2\rvert$.
-- Le module masque les pixels négatifs, qui peuvent provenir de la troncature numérique ou de l'approximation locale du noyau du détecteur pour la TDS et qui doivent rester visibles comme avertissement.
+- Son écart à la partie réelle (environ $b^{2}/(2a)$ pour $a>0$ et $|b|\ll a$) est toujours positif ou nul. Les erreurs de signes opposés ne peuvent donc pas se compenser, ce qui introduit un **biais**.
+- À $|b|$ fixé, l'erreur relative est plus grande dans les pixels **sombres**, ce qui affecte aussi le **contraste** de l'image.
+- En général $\lvert z_1+z_2\rvert\neq\lvert z_1\rvert+\lvert z_2\rvert$, de sorte que l'image combinée peut différer de la somme des images élastique et TDS.
+- Il masque les pixels négatifs, qui peuvent provenir de la troncature numérique ou de l'approximation locale du noyau du détecteur pour la TDS.
 
-ReciPro reconstruit donc les images élastique, TDS et STEM-EDX à partir de la partie réelle, et n'écrête à zéro qu'après le flou dû à la taille de source, de sorte qu'un pixel réellement négatif reste détectable jusqu'à ce point.
-
-!!! note
-    Jusqu'à la version 4.944, les images élastique et TDS étaient sommées en module. Sur la grille angulaire par défaut, l'écart est très inférieur à tout seuil perceptible (voir le tableau ci-dessous) ; il ne devient mesurable que sur une grille volontairement grossière, et toujours sous la forme d'un léger éclaircissement des pixels sombres.
+ReciPro reconstruit les images élastique, TDS et STEM-EDX à partir de la partie réelle, et met à zéro les pixels négatifs après le flou dû à la taille de source.
 
 ---
 
 ## Une matrice de diffusion partagée entre les directions d'incidence {#shared-matrix}
 
-**Matrice commune**, dans les options STEM, divise le cristal en couches d'atomes parallèles à un plan réticulaire. Cette section décrit successivement les ondes diffusées élastiquement, la diffusion thermique diffuse (TDS) et l'interpolation entre les directions d'incidence.
+**Matrice commune**, dans les options STEM, divise le cristal en couches d'atomes parallèles à un plan réticulaire.
 
 **Ondes diffusées élastiquement.** Soient $\mathbf g$ les vecteurs réciproques du réseau bidimensionnel des couches et $\boldsymbol\kappa$ un point de la première zone de Brillouin. Les ondes de vecteurs d'onde transverses $\boldsymbol\kappa+\mathbf g$ ne se couplent qu'avec des ondes de même $\boldsymbol\kappa$. Si $\mathsf T_n$ est la diffusion par la couche $n$ et $\mathsf P_n$ la propagation libre jusqu'à la couche suivante, la matrice de diffusion pour l'épaisseur $t$ est leur produit dans l'ordre des couches :
 
@@ -99,7 +94,7 @@ $\mathsf D_n$ est la part qui entre dans le détecteur sans nouvelle diffusion t
 
 **Surfaces de l'échantillon.** On suppose que les deux surfaces sont perpendiculaires au faisceau. Si le plan réticulaire parallèle aux couches n'est pas perpendiculaire au faisceau, la profondeur du premier atome sous la surface diffère entre les colonnes atomiques reliées par une translation du réseau. ReciPro n'additionne que les coefficients de Fourier communs à toutes ces colonnes. L'image est alors une moyenne sur ces profondeurs et ne dépend guère du choix du plan réticulaire parallèle aux couches.
 
-Des travaux antérieurs ont utilisé dans le même esprit la symétrie de translation des cristaux parfaits. Findlay et al. (2003) décrivent la diagonalisation par blocs de la matrice de structure pour une sonde convergente. Watanabe et al. (2004) limitent les ondes incidentes d'un calcul STEM à la première zone de Brillouin et utilisent aussi le groupe ponctuel bidimensionnel. Sinkler et Marks (2010) utilisent les colonnes non centrales de la matrice de diffusion pour la diffraction électronique en précession.
+Les travaux suivants ont utilisé dans le même esprit la symétrie de translation des cristaux parfaits. Findlay et al. (2003) décrivent la diagonalisation par blocs de la matrice de structure pour une sonde convergente. Watanabe et al. (2004) limitent les ondes incidentes d'un calcul STEM à la première zone de Brillouin et utilisent aussi le groupe ponctuel bidimensionnel. Sinkler et Marks (2010) utilisent les colonnes non centrales de la matrice de diffusion pour la diffraction électronique en précession.
 
 - S. D. Findlay, L. J. Allen, M. P. Oxley, C. J. Rossouw, *Ultramicroscopy* **96** (2003) 65–81. [doi:10.1016/S0304-3991(02)00381-9](https://doi.org/10.1016/S0304-3991(02)00381-9)
 - K. Watanabe, E. Asano, T. Yamazaki, Y. Kikuchi, I. Hashimoto, *Ultramicroscopy* **102** (2004) 13–21. [doi:10.1016/j.ultramic.2004.08.001](https://doi.org/10.1016/j.ultramic.2004.08.001)
@@ -111,15 +106,15 @@ Des travaux antérieurs ont utilisé dans le même esprit la symétrie de transl
 
 ## Échantillonnage angulaire de la sonde {#angular-sampling}
 
-Cette section décrit la grille carrée que **Par direction** utilise lorsque le faisceau n'est pas parallèle à un axe de zone perpendiculaire à la surface de l'échantillon, ou lorsque certaines des réflexions HOLZ utilisées ne tombent pas sur la grille alignée. **Matrice commune**, ainsi que **Par direction** dans les autres cas, utilisent une grille alignée sur le réseau réciproque et prennent en compte les bords du diaphragme et du détecteur par leur aire (voir [plus haut](#shared-matrix)). Là aussi, un pas fixe détermine la finesse de l'échantillonnage des directions d'incidence de la sonde convergente. Le tableau ci-dessous a été calculé sur la grille carrée avec une version antérieure.
+**Par direction** utilise la grille carrée décrite ici lorsque le faisceau n'est pas parallèle à un axe de zone perpendiculaire à la surface de l'échantillon, ou lorsque certaines des réflexions HOLZ utilisées ne tombent pas sur la grille alignée. **Matrice commune**, ainsi que **Par direction** dans les autres cas, utilisent une grille alignée sur le réseau réciproque et prennent en compte les bords du diaphragme et du détecteur par leur aire (voir [plus haut](#shared-matrix)).
 
 Le cône incident est échantillonné sur une grille carrée de directions de pas $\Delta\alpha$ (**Résolution angulaire** dans les options STEM), couvrant le demi-angle de convergence $\alpha$ avec une petite marge. Le nombre de divisions le long d'un axe vaut
 
 $$N=\left\lceil\frac{2\alpha\times1.05}{\Delta\alpha}\right\rceil$$
 
-de sorte que le nombre de directions, et donc de problèmes aux valeurs propres à résoudre, croît comme $N^{2}$. Cette grille est sans rapport avec le nombre de points de balayage : elle discrétise les *directions à l'intérieur de la sonde*, et non les *positions de la sonde*.
+de sorte que le nombre de directions, et donc de problèmes aux valeurs propres à résoudre, croît comme $N^{2}$. Cette grille échantillonne les *directions à l'intérieur de la sonde*, et non les *positions de la sonde* (points de balayage).
 
-L'interpolation sur cette grille est la principale source du résidu hermitien décrit plus haut ; ce résidu est donc un indicateur commode de l'échantillonnage angulaire. Les valeurs suivantes proviennent de simulations numériques de SrTiO₃ [001] à 200 kV avec $\alpha=25$ mrad, 128 faisceaux et 32×32 points de balayage (avec une ancienne méthode de sélection des faisceaux). Le « résidu » est $\max_{\mathbf q}\lvert I(\mathbf q)-I(-\mathbf q)^{*}\rvert$ rapporté à $I(\mathbf 0)$, et les deux dernières colonnes estiment le biais relatif lié au calcul du module. Elles donnent $\sqrt{1+r^2}-1$, où $r=\max|b|/\max|a|$. Les deux maxima sont déterminés indépendamment.
+L'interpolation sur cette grille est la principale source du résidu hermitien ; ce résidu est donc un indicateur commode de l'échantillonnage angulaire. Les valeurs suivantes ont été calculées pour SrTiO₃ [001] à 200 kV avec $\alpha=25$ mrad, 128 faisceaux et 32×32 points de balayage (avec la méthode de sélection des faisceaux d'une version antérieure). Le « résidu » est $\max_{\mathbf q}\lvert I(\mathbf q)-I(-\mathbf q)^{*}\rvert$ rapporté à $I(\mathbf 0)$, et les deux dernières colonnes estiment le biais relatif lié au calcul du module, $\sqrt{1+r^2}-1$ avec $r=\max|b|/\max|a|$ (les deux maxima sont déterminés indépendamment).
 
 | $N$ | Points de grille | Résidu élastique | Résidu TDS | Biais de module, élastique | Biais de module, TDS |
 |----:|-----------:|-----------------:|-------------:|------------------------:|--------------------:|
@@ -134,7 +129,7 @@ Dans cet exemple, la résolution angulaire automatique de « Par direction », 0
 
 ## TDS et absorption sélectionnée par le détecteur
 
-En HAADF-STEM, la composante inélastique issue de la diffusion thermique diffuse (TDS) est souvent la principale source de contraste de l'image. **Par direction** traite la TDS comme la quantité d'intensité retirée du canal élastique vers une plage angulaire sélectionnée, représentée par un potentiel d'absorption. Les équations de cette section et de la suivante sont celles de « Par direction ». Pour « Matrice commune », voir [plus haut](#shared-matrix).
+En HAADF-STEM, la composante inélastique issue de la diffusion thermique diffuse (TDS) est souvent la principale source de contraste de l'image. **Par direction** traite la TDS comme la quantité d'intensité retirée du canal élastique vers une plage angulaire sélectionnée, représentée par un potentiel d'absorption. Les équations de cette section et de la suivante sont celles de « Par direction » (pour « Matrice commune », voir [plus haut](#shared-matrix)).
 
 Pour une plage angulaire de détecteur $\theta_1\leq\theta\leq\theta_2$, le facteur de diffusion absorptif sélectionné par le détecteur peut s'écrire conceptuellement
 
@@ -143,7 +138,7 @@ $$f'_{\kappa}(\mathbf g;\theta_1,\theta_2)=
 \int_0^{2\pi}
 F_{\kappa}(\mathbf g,\theta,\phi)\,d\phi$$
 
-Ici, $F_{\kappa}$ est l'intégrande du facteur de diffusion d'absorption de l'[annexe A3.1](calculation.md). L'expression ne dépend que du vecteur différence $\mathbf g$ ; c'est donc l'approximation locale. Choisir cette plage de manière à correspondre à un détecteur BF, ADF ou HAADF évalue la contribution TDS qui entre dans ce détecteur.
+Ici, $F_{\kappa}$ est l'intégrande du facteur de diffusion d'absorption de l'[annexe A3.1](calculation.md). L'expression ne dépend que du vecteur différence $\mathbf g$ ; c'est donc l'approximation locale.
 
 L'intensité TDS du STEM est l'intégrale sur l'épaisseur de l'absorption sélectionnée par le détecteur :
 
@@ -174,17 +169,13 @@ Le potentiel d'absorption décrit l'atténuation de l'onde élastique, et le noy
 
 Le STEM par ondes de Bloch est rapide pour les cristaux parfaits hautement périodiques et se prête bien aux comparaisons systématiques de l'épaisseur, de la défocalisation et des angles de détecteur. Pour les défauts, les grandes supermailles ou les structures non périodiques, des méthodes telles que le multislice à phonons gelés (frozen-phonon) peuvent être plus appropriées, car elles ne reposent pas sur la même hypothèse de petite maille périodique.
 
-Dans ReciPro, le STEM se comprend le plus simplement ainsi : on part de la même onde convergente que pour le CBED, puis on remplace l'observable du disque de diffraction par une intégration sur le détecteur dans le plan de diffraction.
-
 ---
 
 ## Paramètres pratiques
 
-- **Angle du détecteur** : BF / ABF / ADF / HAADF sont des définitions de $D(\mathbf Q)$ et $f'_{\kappa}(\mathbf g;\theta_1,\theta_2)$.
 - **Nombre de faisceaux** : Avec « Par direction », les composantes haute fréquence de l'image et la canalisation (channeling) sont sensibles à **Ondes**. « Matrice commune » choisit automatiquement la plage des ondes.
 - **Pas d'épaisseur** — Pour « Par direction », divisez par deux l’épaisseur des tranches et comparez les résultats. « Matrice commune » choisit automatiquement les pas en profondeur.
-- **Résolution angulaire** : Normalement, utilisez **Auto**. Une valeur fixe définit le pas entre les directions d'incidence (voir [Échantillonnage angulaire de la sonde](#angular-sampling)). Le nombre de directions croît comme l'inverse du carré du pas, ce qui en fait, en mode **Par direction**, le principal levier sur le temps de calcul.
-- **Modèle TDS** : Pour le contraste en $Z$ HAADF, le terme TDS est aussi important que le terme élastique.
+- **Résolution angulaire** : Normalement, utilisez **Auto**. Le nombre de directions croît comme l'inverse du carré du pas, ce qui en fait, en mode **Par direction**, le principal levier sur le temps de calcul (voir [Échantillonnage angulaire de la sonde](#angular-sampling)).
 
 ## Voir aussi
 

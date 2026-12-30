@@ -1,14 +1,12 @@
 # Atajos de teclado y ratón
 
-ReciPro asocia muchas funciones a **combinaciones de teclas** y a **botones del ratón combinados con teclas modificadoras** — cosas que no son visibles en un botón ni en un menú. Esta página las recopila todas en un solo lugar. La página de cada ventana también repite sus atajos cerca del principio.
-
-<kbd>F1</kbd> funciona en **cada** ventana y abre la página de esa ventana en este manual en línea.
+Funciones asignadas a **combinaciones de teclas** y a **botones del ratón combinados con teclas modificadoras**, que no son visibles en un botón ni en un menú. <kbd>F1</kbd> funciona en **cada** ventana y abre la página de esa ventana en este manual en línea.
 
 ---
 
 ## Atajos de inicio, rotación del cristal y captura de la interfaz
 
-Los atajos para girar el cristal se registran en la [ventana principal](0-main-window.md) y siguen activos cuando el foco está en el Visor de estructura, el Estereograma, el Simulador de difracción o Spot ID v1.
+Los atajos para girar el cristal funcionan en la [ventana principal](0-main-window.md), el Visor de estructura, el Estereograma, el Simulador de difracción y Spot ID v1.
 
 | Atajo | Acción |
 |----------|--------|
@@ -18,7 +16,7 @@ Los atajos para girar el cristal se registran en la [ventana principal](0-main-w
 
 ### Cuadros de entrada numérica
 
-La mayoría de los campos numéricos de todas las ventanas se comportan del mismo modo.
+Comunes a la mayoría de las ventanas.
 
 | Atajo | Acción |
 |----------|--------|
@@ -30,7 +28,7 @@ La mayoría de los campos numéricos de todas las ventanas se comportan del mism
 
 ## Modelos de interacción compartidos
 
-Casi toda vista interactiva en ReciPro pertenece a una de tres familias. Conocer la familia indica el comportamiento de arrastre/zoom sin tener que memorizar cada ventana.
+Casi toda vista interactiva en ReciPro pertenece a una de tres familias, cada una con las mismas operaciones de arrastre y zoom.
 
 ### Vistas 3-D de OpenGL { #3d }
 
@@ -59,7 +57,7 @@ Se usan en el patrón del [Simulador de difracción](7-diffraction-simulator/ind
 | Arrastrar un recuadro con el botón derecho | Acercar el zoom a la región seleccionada |
 | Arrastrar con el botón central | Desplazar |
 
-El patrón del Simulador de difracción, el Estereograma y el patrón de Kikuchi de EBSD se amplían o reducen con la rueda del ratón, normalmente con el centro en el cursor. En el Simulador de difracción, el centro permanece fijo si se marca **Fijar**. No hay zoom con las teclas <kbd>+</kbd> / <kbd>-</kbd>.
+En el Simulador de difracción, el zoom mantiene el centro si se marca **Fijar**.
 
 ### Vistas de imagen { #image }
 
@@ -70,7 +68,7 @@ Usadas por los paneles de resultados de [HRTEM/STEM](9-hrtem-stem-simulator/inde
 | Arrastrar con el botón izquierdo / central | Desplazar |
 | Rueda del ratón arriba / abajo | Acercar el zoom (×2) / alejarlo (×1/2) en el cursor |
 | Arrastrar un recuadro con el botón derecho | Acercar el zoom a la región seleccionada |
-| Clic derecho / doble clic derecho | Alejar el zoom (×1/1.2) |
+| Clic derecho / doble clic derecho | Alejar el zoom (×1/1.2; un doble clic cuenta dos veces) |
 
 ---
 
@@ -98,7 +96,7 @@ Usadas por los paneles de resultados de [HRTEM/STEM](9-hrtem-stem-simulator/inde
 | Clic en un elemento de la ventana emergente **Tabla periódica** | Recorrer su filtro: *puede incluir o no* → *debe incluir* → *debe excluir* |
 
 ### 2. Información de simetría · 3. Interacción del haz
-La Información de simetría no tiene combinaciones especiales de teclas/ratón. En la Interacción del haz, además de <kbd>F1</kbd> y los botones **Copiar**, el cursor vertical del gráfico **Factores de dispersión** se puede arrastrar para leer el valor de cada elemento.
+La Información de simetría no tiene combinaciones especiales de teclas/ratón. En la Interacción del haz, el cursor vertical del gráfico **Factores de dispersión** se puede arrastrar para leer el valor de cada elemento.
 [Simetría →](2-symmetry-information.md) · [Interacción del haz →](3-beam-interaction.md)
 
 ### 4. Geometría de rotación
@@ -127,7 +125,6 @@ La Información de simetría no tiene combinaciones especiales de teclas/ratón.
 
 | Atajo | Acción |
 |----------|--------|
-| Rueda del ratón arriba / abajo | Acercar (×2) / alejar (×1/2) el zoom, recentrando la vista en la posición del cursor (en el centro fijo cuando la casilla **Fijar** del centro está activada) |
 | Doble clic izquierdo en una reflexión | Mostrar los detalles de la reflexión (índice, *d*, factor de estructura, error de excitación) |
 | <kbd>CTRL</kbd> + arrastrar con el botón central | Mover el centro del detector (cuando se muestra el área del detector) |
 | Doble clic derecho en la barra de estado | Copiar un resumen de texto de los ajustes actuales |
@@ -165,7 +162,7 @@ La Información de simetría no tiene combinaciones especiales de teclas/ratón.
 | Clic izquierdo en un spot | Seleccionar el spot más cercano |
 | <kbd>CTRL</kbd> + clic derecho en un spot | Eliminar el spot más cercano |
 | <kbd>CTRL</kbd> + teclas de flecha | Desplazar el spot seleccionado un píxel de pantalla |
-| Mantener <kbd>SHIFT</kbd> y hacer clic izquierdo en tres spots sucesivamente | Medir el ángulo en la imagen (extremo → vértice → extremo); <kbd>ESC</kbd> lo borra |
+| Mantener <kbd>SHIFT</kbd> y hacer clic izquierdo en tres spots sucesivamente | Medir el ángulo en la imagen (extremo → vértice → extremo); <kbd>SHIFT</kbd> + clic lejos de los spots o <kbd>ESC</kbd> lo borra |
 | Doble clic en el encabezado de fila de un spot | Acercar el zoom a ese spot (×2) |
 
 ### 12. Simulación EBSD
@@ -174,7 +171,7 @@ La Información de simetría no tiene combinaciones especiales de teclas/ratón.
 | Atajo | Acción |
 |----------|--------|
 | Doble clic en el patrón de Kikuchi | Elegir la subcelda del detector bajo el cursor y mostrar sus estadísticas |
-| Con la selección **Zone axis** activada: doble clic izquierdo / clic izquierdo / <kbd>CTRL</kbd> + clic derecho sobre el patrón | Añadir un punto de eje de zona / seleccionar el punto situado a menos de 5 píxeles de pantalla / eliminar el punto situado a menos de 5 píxeles de pantalla (las mismas combinaciones que la edición de spots en [Spot ID v2](#11-spot-id-v2)) |
+| Con la selección **Zone axis** activada: doble clic izquierdo / clic izquierdo / <kbd>CTRL</kbd> + clic derecho sobre el patrón | Añadir un punto de eje de zona / seleccionarlo / eliminar el punto situado a menos de 5 píxeles de pantalla |
 
 ### 20. Macro
 [Abrir página →](20-macro/index.md)

@@ -8,8 +8,6 @@ Das **Stereonetz** stellt Kristallebenen und Achsenrichtungen mithilfe der stere
 
 ## Tastatur- & Maus-Kurzbefehle
 
-Das Stereonetz selbst ist eine 2-D-Projektion; eine optionale 3-D-Kugel kann mit **3D-Ansicht** eingeblendet werden.
-
 | Kurzbefehl | Aktion |
 |----------|--------|
 | <kbd>F1</kbd> | Diese Seite des Online-Handbuchs öffnen |
@@ -22,13 +20,11 @@ Das Stereonetz selbst ist eine 2-D-Projektion; eine optionale 3-D-Kugel kann mit
 | Mittelziehen | Verschieben |
 | Maus bewegen (ohne Taste) | Die (hkl)/[uvw] unter dem Cursor ablesen — nützlich zum Indizieren eines gemessenen Reflexes (auch auf der unteren Halbkugel) |
 
-Diese Kombinationen finden Sie auch im Menü **Tastenkürzel-Hinweise**.
+Linksziehen auf dem 2D-Netz dreht den **Kristall**; der Rotationszustand wird über alle Fenster hinweg geteilt. Auch <kbd>CTRL</kbd>+<kbd>SHIFT</kbd> + Pfeiltasten drehen den Kristall (siehe [Hauptfenster](0-main-window.md#keyboard-mouse-shortcuts)).
 
-Das Ziehen auf dem Netz dreht den **Kristall**; der Rotationszustand wird über alle Fenster hinweg geteilt.
+Die mit **3D-Ansicht** angezeigte Kugel verwendet ReciPros Standard-[OpenGL-Ansichtsnavigation](21-shortcuts.md), die nur den Blickpunkt ändert, nicht die Kristallorientierung.
 
-Das 3-D-Rendering verwendet ReciPros Standard-[OpenGL-Ansichtsnavigation](21-shortcuts.md) (Linksziehen drehen, Rechtsziehen / Mausrad zoomen, <kbd>CTRL</kbd> + Rechtsdoppelklick schaltet die Projektion um) und dreht nur die 3-D-Ansicht, nicht den Kristall selbst.
-
-Die Tastenkürzel mit <kbd>CTRL</kbd>+<kbd>SHIFT</kbd> zum Drehen des Kristalls aus dem [Hauptfenster](0-main-window.md#keyboard-mouse-shortcuts) funktionieren ebenfalls, während dieses Fenster den Fokus hat.
+Das Menü **Tastenkürzel-Hinweise** des Fensters führt diese Operationen ebenfalls auf.
 
 → Siehe **[21. Tastatur- & Maus-Kurzbefehle](21-shortcuts.md)** für jedes Fenster auf einen Blick.
 
@@ -42,11 +38,11 @@ Hier wird die Stereonetz-Projektion der Kristallebenen, Richtungsindizes und Kik
 
 ## Datei-Menü
 
-Speichern oder Kopieren als Rasterbild (PNG) oder als Vektor-Metadatei (EMF); beim Speichern stehen außerdem die Vektorformate SVG und PDF zur Wahl. Eine eingefügte Metadatei erlaubt das Bearbeiten von Schriftarten und Linienstärken in PowerPoint oder anderen Vektoreditoren.
+Speichert, kopiert oder druckt das Stereonetz. Eine eingefügte Metadatei (Vektorformat) erlaubt das Bearbeiten von Schriftarten und Linienstärken in PowerPoint oder anderen Vektoreditoren.
 
 | Menüeintrag | Beschreibung |
 |-------------|--------------|
-| Bild speichern ▸ Als Bild (PNG-Format) / Als Metadatei (EMF/SVG/PDF) | Das Stereonetz als PNG-Datei oder als Vektordatei (EMF, SVG oder PDF, gewählt über den Dateityp im Speichern-Dialog) speichern |
+| Bild speichern ▸ Als Bild (PNG-Format) / Als Metadatei (EMF/SVG/PDF) | Als Rasterbild (PNG) oder als Vektordatei (EMF, SVG oder PDF, gewählt über den Dateityp im Speichern-Dialog) speichern |
 | In Zwischenablage kopieren ▸ Als Bild / als Metadatei (EMF) | Das Stereonetz kopieren |
 | Video speichern ▸ Stereonetz / 3D | Ein Rotationsvideo (MP4) des Stereonetzes oder der 3-D-Ansicht speichern, mit demselben Dialog zur Filmeinstellung wie in der [Strukturansicht](5-structure-viewer.md#menü-datei) (nur Rotation) |
 | Seite einrichten / Druckvorschau / Drucken | Das Stereonetz drucken |
@@ -74,12 +70,11 @@ Wählen Sie aus, was auf das Netz projiziert werden soll.
 
 ### Hemisphäre
 
-Wählen Sie die **Obere** oder **Untere** Hemisphäre als Projektionsquelle — dies schaltet um, ob die sichtbare Seite der Kugel diejenige ist, die dem Betrachter am nächsten oder am weitesten von ihm entfernt liegt.
-Obere = die $+Z$-Seite (zum Betrachter hin, siehe [Anhang A1.1](appendix/a1-coordinate-system/1-orientation.md)); bei **Untere** wird die $Z$-Komponente jeder Richtung vor der Projektion umgekehrt, und die Punkte werden als **offene Kreise** statt als gefüllte gezeichnet.
+Wählen Sie mit **Obere** oder **Untere** die Hemisphäre, deren Richtungen projiziert werden. Obere ist die $+Z$-Seite (zum Betrachter hin, siehe [Anhang A1.1](appendix/a1-coordinate-system/1-orientation.md)). Bei **Untere** wird die $Z$-Komponente jeder Richtung vor der Projektion umgekehrt, und die Punkte werden als **offene Kreise** statt als gefüllte gezeichnet.
 
 ### Anzeigeoptionen
 
-- **Indexbeschriftung**: Indexbeschriftungen anzeigen.
+- **Indexbeschriftung**: Indexbeschriftungen ein-/ausblenden.
 - **Strukturfaktoren auf Intensität anwenden**: Wenn **Ebenen** oder **Kikuchi-Linienpaare** ausgewählt ist, wird jedes Element mit seinem Strukturfaktor gewichtet (Wellenquelle und Wellenlänge im [Wave-Tab](#wave) festlegen). Das Gewicht ist $I_{\mathrm{rel}} = |F_{hkl}|^2 / \max|F|^2$ über die angezeigte Menge: Im Modus **Ebenen** wird der Punktradius mit $\sqrt{I_{\mathrm{rel}}}$ multipliziert (d. h. $\propto |F_{hkl}|$); im Modus **Kikuchi-Linienpaare** ist die Deckkraft der Linien $I_{\mathrm{rel}}$.
 - **Anomale Dispersion**: bezieht die Terme $f'$, $f''$ der anomalen Röntgendispersion in die Strukturfaktoren ein. Nur für Röntgenstrahlen und im Modus **Ebenen** / **Kikuchi-Linienpaare** verfügbar.
 
@@ -95,21 +90,19 @@ Legt fest, welche Kristallebenen / Achsen gezeichnet werden.
 
 ### Bereichsmodus
 
-Geben Sie einen Bereich von \([uvw]\)- oder \((hkl)\)-Indizes an. ReciPro wählt innerhalb der Grenzen die irreduziblen Indizes aus und projiziert jeweils den gesamten Satz kristallographisch äquivalenter Indizes.
-
-Im Bereichsmodus sind die Grenzen $\pm$ die eingegebenen Werte; berücksichtigt werden nur teilerfremde Indizes, gruppiert in Sätze kristallographisch äquivalenter Indizes. Die Farbzuordnung hängt von der Einstellung **Farbe rotieren** ab.
+Geben Sie den Bereich jedes Index von \([uvw]\) oder \((hkl)\) als ±-Wert an; 2 umfasst zum Beispiel −2 bis 2. Projiziert werden nur Indizes, deren größter gemeinsamer Teiler 1 ist, gruppiert in Sätze kristallographisch äquivalenter Indizes.
 
 ### Strukturfaktor-Modus
 
-Nur für **Ebenen** und **Kikuchi-Linienpaare** verfügbar. Projiziert die Ebenen mit dem größten $|F_{hkl}|^2$ für die aktuelle Wellenquelle. **Max.** gibt die angestrebte Anzahl an. Äquivalente Ebenen zählen einzeln, werden aber stets als vollständige Gruppe hinzugefügt. Dadurch kann die tatsächliche Anzahl höher ausfallen. Im Modus **Ebenen** wird ein Reflex übersprungen, der zu einem stärkeren parallel ist — eine höhere oder niedrigere Ordnung davon, z. B. 222, wenn 111 stärker ist.
+Nur für **Ebenen** und **Kikuchi-Linienpaare** verfügbar. Projiziert die Ebenen mit dem größten $|F_{hkl}|^2$ für die aktuelle Wellenquelle. **Max.** gibt die angestrebte Anzahl an. Äquivalente Ebenen zählen einzeln, werden aber stets als vollständige Gruppe hinzugefügt. Dadurch kann die tatsächliche Anzahl höher ausfallen. Im Modus **Ebenen** wird nur der stärkste der Reflexe in derselben Richtung angezeigt (z. B. wird 222 übersprungen, wenn 111 stärker ist).
 
 ### Spezifizierter Modus
 
-Legt bestimmte Achsen oder Ebenen einzeln fest. Geben Sie einen Index ein, drücken Sie **Hinzufügen**, um ihn zu registrieren, oder **Entfernen**, um ihn zu löschen. Wenn **Äquivalente Indizes einschließen** aktiviert ist, werden auch alle kristallographisch äquivalenten Indizes gezeichnet.
+Legt bestimmte Achsen oder Ebenen einzeln fest. Geben Sie einen Index ein und drücken Sie **Hinzufügen**, um ihn zu registrieren, oder **Entfernen**, um ihn zu löschen. Wenn **Äquivalente Indizes einschließen** aktiviert ist, werden auch alle kristallographisch äquivalenten Indizes gezeichnet.
 
 ### Colour / Size
 
-Legen Sie **Farbe** und **Größe** der eingezeichneten Punkte fest. Aktivieren Sie **Farbe rotieren**, um jeden Satz äquivalenter Achsen/Ebenen unterschiedlich farblich zu codieren — nützlich, um Familien in einer Mehrindex-Darstellung zu unterscheiden.
+Legen Sie **Farbe** und **Größe** der eingezeichneten Punkte fest. Aktivieren Sie **Farbe rotieren**, um jeden Satz äquivalenter Achsen/Ebenen unterschiedlich farblich zu codieren.
 
 ---
 
@@ -117,7 +110,7 @@ Legen Sie **Farbe** und **Größe** der eingezeichneten Punkte fest. Aktivieren 
 
 ![3D Options](../assets/cap-de-auto/FormStereonet.panel3.panel3DOptions.png)
 
-Wird angezeigt, wenn **3D-Ansicht** aktiviert ist; die 3-D-Kugel erscheint in einem Bereich rechts neben dem Netz.
+Wird angezeigt, wenn **3D-Ansicht** aktiviert ist; die 3-D-Kugel erscheint rechts neben dem Netz.
 
 - **Startansicht**: setzt die 3-D-Ansicht auf die Standardrichtung und den Standardzoom zurück.
 - **Beschriftung**: zeichnet Indexbeschriftungen in 3-D. Richtungen werden als [uvw] beschriftet; die Vier-Index-Form (bei aktiviertem **Miller-Bravais-Index (hkil) verwenden**) wird nur für Ebenen und Kikuchi-Linien verwendet.
@@ -137,13 +130,13 @@ Wird angezeigt, wenn **3D-Ansicht** aktiviert ist; die 3-D-Kugel erscheint in ei
 
 #### Outline
 
-Der Umriss besteht aus dem Begrenzungskreis und einem optionalen Gitter aus Längen- und Breitenkreisen. Wählen Sie **Äquator** oder **Pol**. Sie können die **1°-Linien** ein- oder ausblenden, die Farbe für **Hintergrund** und die Gitterfarben **90° / 10° / 1°** wählen und mit dem Schieberegler die **Linienbreite** einstellen.
+Darstellung des Begrenzungskreises und des Gitters aus Längen- und Breitenkreisen. Wählen Sie **Äquator** oder **Pol**. Sie können die **1°-Linien** ein- oder ausblenden, die Farbe für **Hintergrund** und die Gitterfarben **90° / 10° / 1°** wählen und mit dem Schieberegler die **Linienbreite** einstellen.
 
 #### Index labels
 
-- **Size** — Größe der Indexbeschriftungen.
-- **Farbe wählen** — verwendet eine einzige feste Farbe für alle Indexbeschriftungen anstelle der punktbezogenen Farbe; nützlich, wenn die Punkte farblich codiert sind, Sie aber alle Beschriftungen zur besseren Lesbarkeit in einer einzigen Farbe wünschen.
-- **Trennzeichen** — Zeichen, das zwischen den Indizes jeder Beschriftung gesetzt wird: **Keine** (z. B. 100), **Leerzeichen** (1 0 0) oder **Komma** (1,0,0).
+- **Größe** : Größe der Indexbeschriftungen.
+- **Farbe** : verwendet eine einzige feste Farbe für alle Indexbeschriftungen anstelle der punktbezogenen Farbe.
+- **Trenner** : Zeichen, das zwischen den Indizes jeder Beschriftung gesetzt wird: **Kein** (z. B. 100), **Leer** (1 0 0) oder **Komma** (1,0,0).
 
 #### Kikuchi line mode
 
@@ -154,13 +147,13 @@ Der Umriss besteht aus dem Begrenzungskreis und einem optionalen Gitter aus Län
 
 ![Registerkarte Großkreis](../assets/cap-de-auto/FormStereonet.tabControl.tabPage2.png)
 
-Zeichnen Sie Großkreise (Kleinkreise werden nicht unterstützt). Geben Sie diese entweder über den **Zonenachsenindex** \([uvw]\) an (der Großkreis, der von der Zone dieser Achse gebildet wird) oder über **Zone aus zwei Ebenen** (das Kreuzprodukt der beiden Tripel von Miller-Indizes ergibt die Indizes der Zonenachse). Verwenden Sie **Hinzufügen** / **Entfernen**, um die Liste zu bearbeiten; das Abwählen eines Eintrags blendet diesen Kreis aus. Farbe und Linienstärke der Kreise sind ebenfalls konfigurierbar. Die Kreise folgen der unter [Mode](#mode) gewählten Projektionsmethode und Halbkugel (Wulff oder Schmidt, obere oder untere).
+Zeichnen Sie Großkreise (Kleinkreise werden nicht unterstützt). Ein Großkreis ist der geometrische Ort der Normalen der Ebenen einer Zone. Geben Sie ihn über den **Zonenachsenindex** \([uvw]\) oder über **Zone aus zwei Ebenen** an (das Kreuzprodukt der beiden Tripel von Miller-Indizes ergibt die Indizes der Zonenachse). Verwenden Sie **Hinzufügen** / **Entfernen**, um die Liste zu bearbeiten; das Abwählen eines Eintrags blendet diesen Kreis aus. Farbe und Linienstärke sind ebenfalls konfigurierbar. Projektionsmethode und Halbkugel folgen [Mode](#mode).
 
 ### Wave {#wave}
 
 ![Registerkarte Welle](../assets/cap-de-auto/FormStereonet.tabControl.tabPage4.png)
 
-Wird nur verwendet, wenn **Ebenen** oder **Kikuchi-Linienpaare** als Projektionsziel ausgewählt ist (im Modus **Kikuchi-Linienpaare** legt die Wellenlänge außerdem den Bragg-Winkel fest, d. h. den Abstand jedes Linienpaars). Legt die Wellenquelle (X-ray / electron / neutron) sowie die Wellenlänge oder Energie fest, die zur Berechnung der Kristallstrukturfaktoren benötigt werden, die von **Strukturfaktoren auf Intensität anwenden** in [Mode](#mode) verwendet werden.
+Legt die Wellenquelle (X-ray / electron / neutron) sowie die Wellenlänge oder Energie fest, mit denen die Kristallstrukturfaktoren berechnet werden (**Strukturfaktoren auf Intensität anwenden** in [Mode](#mode)). Wird nur verwendet, wenn **Ebenen** oder **Kikuchi-Linienpaare** das Projektionsziel ist. Im Modus **Kikuchi-Linienpaare** legt die Wellenlänge außerdem den Bragg-Winkel fest, d. h. den Abstand jedes Linienpaars.
 
 ---
 

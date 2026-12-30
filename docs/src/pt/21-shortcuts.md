@@ -1,14 +1,12 @@
 # Atalhos de teclado e mouse
 
-O ReciPro associa muitas funções a **combinações de teclas** e a **botões do mouse combinados com teclas modificadoras** — coisas que não ficam visíveis em um botão ou em um menu. Esta página reúne todas elas em um só lugar. A página de cada janela também repete seus atalhos perto do início.
-
-<kbd>F1</kbd> funciona em **todas** as janelas e abre a página correspondente deste manual on-line.
+Funções atribuídas a **combinações de teclas** e a **botões do mouse combinados com teclas modificadoras**, que não ficam visíveis em um botão ou em um menu. <kbd>F1</kbd> funciona em **todas** as janelas e abre a página correspondente deste manual on-line.
 
 ---
 
 ## Inicialização, rotação do cristal e captura da interface
 
-A [janela principal](0-main-window.md) registra os atalhos de rotação do cristal. Eles também funcionam quando o foco está no Visualizador de Estrutura, no Estereonete, no Simulador de Difração ou no Spot ID v1.
+Os atalhos de rotação do cristal funcionam na [janela principal](0-main-window.md), no Visualizador de Estrutura, no Estereonete, no Simulador de Difração e no Spot ID v1.
 
 | Atalho | Ação |
 |----------|--------|
@@ -18,7 +16,7 @@ A [janela principal](0-main-window.md) registra os atalhos de rotação do crist
 
 ### Caixas de entrada numérica
 
-A maioria dos campos numéricos de todas as janelas se comporta da mesma maneira.
+Comum à maioria das janelas.
 
 | Atalho | Ação |
 |----------|--------|
@@ -30,7 +28,7 @@ A maioria dos campos numéricos de todas as janelas se comporta da mesma maneira
 
 ## Modelos de interação compartilhados
 
-Quase toda visualização interativa no ReciPro pertence a uma de três famílias. Conhecer a família já indica o comportamento de arrastar/zoom sem precisar memorizar cada janela.
+Quase toda visualização interativa no ReciPro pertence a uma de três famílias, cada uma com as mesmas operações de arrastar e de zoom.
 
 ### Visualizações 3-D OpenGL { #3d }
 
@@ -59,7 +57,7 @@ Esses controles se aplicam ao padrão do [Simulador de Difração](7-diffraction
 | Arrastar uma caixa com o botão direito | Ampliar o zoom na região selecionada |
 | Arrastar com o botão do meio | Deslocar |
 
-O padrão do Simulador de Difração, o Estereonete e o padrão de Kikuchi do EBSD permitem aplicar zoom com a roda do mouse. Em geral, o centro passa para a posição do cursor. No Simulador de Difração, o centro permanece fixo se **Fixar** estiver marcada. As teclas <kbd>+</kbd> e <kbd>-</kbd> não controlam o zoom.
+No Simulador de Difração, o zoom mantém o centro se **Fixar** estiver marcada.
 
 ### Visualizações de imagem { #image }
 
@@ -70,7 +68,7 @@ Usadas pelos painéis de resultado do [HRTEM/STEM](9-hrtem-stem-simulator/index.
 | Arrastar com o botão esquerdo / Arrastar com o botão do meio | Deslocar |
 | Roda do mouse para cima / baixo | Ampliar (×2) / reduzir (×1/2) o zoom no cursor |
 | Arrastar uma caixa com o botão direito | Ampliar o zoom na região selecionada |
-| Clique direito / clique duplo direito | Reduzir o zoom (×1/1.2) |
+| Clique direito / clique duplo direito | Reduzir o zoom (×1/1.2; um clique duplo conta como dois) |
 
 ---
 
@@ -98,7 +96,7 @@ Usadas pelos painéis de resultado do [HRTEM/STEM](9-hrtem-stem-simulator/index.
 | Clique em um elemento no pop-up **Tabela periódica** | Percorrer seu filtro: *pode ou não incluir* → *deve incluir* → *deve excluir* |
 
 ### 2. Informação de simetria · 3. Interação do feixe
-A Informação de simetria não tem combinações especiais de tecla/mouse. Na Interação do feixe, além de <kbd>F1</kbd> e dos botões **Copiar**, o cursor vertical no gráfico **Fatores de dispersão** pode ser arrastado para ler o valor de cada elemento.
+A Informação de simetria não tem combinações especiais de tecla/mouse. Na Interação do feixe, o cursor vertical no gráfico **Fatores de dispersão** pode ser arrastado para ler o valor de cada elemento.
 [Simetria →](2-symmetry-information.md) · [Interação do feixe →](3-beam-interaction.md)
 
 ### 4. Geometria de rotação
@@ -127,7 +125,6 @@ A Informação de simetria não tem combinações especiais de tecla/mouse. Na I
 
 | Atalho | Ação |
 |----------|--------|
-| Roda do mouse para cima / baixo | Ampliar (×2) / reduzir (×1/2) o zoom, recentrando a visualização na posição do cursor (no centro fixo quando a caixa **Fixar** do centro está marcada) |
 | Clique duplo esquerdo em um ponto | Mostrar detalhes da reflexão (índice, *d*, fator de estrutura, erro de excitação) |
 | <kbd>CTRL</kbd> + arrastar com o botão do meio | Mover o centro do detector (quando a área do detector é exibida) |
 | Clique duplo direito na barra de status | Copiar um resumo em texto das configurações atuais |
@@ -174,7 +171,7 @@ A Informação de simetria não tem combinações especiais de tecla/mouse. Na I
 | Atalho | Ação |
 |----------|--------|
 | Clique duplo no padrão de Kikuchi | Selecionar a subcélula do detector sob o cursor e mostrar suas estatísticas |
-| Com a seleção **Zone axis** ativada: clique duplo esquerdo / clique esquerdo / <kbd>CTRL</kbd> + clique direito no padrão | Adicionar um ponto de eixo de zona / selecionar o ponto a até 5 pixels de tela / remover o ponto a até 5 pixels de tela (as mesmas combinações da edição de pontos no [Spot ID v2](#11-spot-id-v2)) |
+| Com a seleção **Zone axis** ativada: clique duplo esquerdo / clique esquerdo / <kbd>CTRL</kbd> + clique direito no padrão | Adicionar um ponto de eixo de zona / selecionar / remover o ponto a até 5 pixels de tela |
 
 ### 20. Macro
 [Abrir página →](20-macro/index.md)

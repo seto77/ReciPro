@@ -1,18 +1,18 @@
 # Potentialsimulation
 
-Die **Potentialsimulation** berechnet und zeigt die 2D-Verteilung des Kristallpotentials. Es werden keine Bildübertragungseffekte (Linsenfehler, Detektor) angewendet: Sie visualisiert das projizierte Kristallpotential selbst.
+Die **Potentialsimulation** berechnet und zeigt die 2D-Verteilung des projizierten Kristallpotentials.
 
 ![Potential mode of the simulator](../../assets/cap-de-auto/FormImageSimulator-potential.png)
 
-> Diese Seite behandelt alle Einstellungen, die auf der rechten Seite erscheinen, wenn **Image mode = Potential**. Zur Ergebnisdarstellung, Helligkeitsanpassung und den übrigen Bedienelementen auf der linken Seite siehe die [Übersichtsseite](index.md#display-settings).
+> Für die Steuerelemente links (Ergebnisanzeige und Helligkeit) siehe die [Übersichtsseite](index.md#display-settings).
 
 ---
 
 ## Übersicht
 
-Elektronen innerhalb eines Kristalls werden am Kristallpotential gestreut. Seine Verteilung liegt allen Beugungs- und Abbildungsphänomenen zugrunde und ist eine Schlüsselinformation zum Verständnis der Kristallstruktur. Da dieser Modus weder Linsenfehler noch dickenabhängige dynamische Effekte enthält, eignet er sich gut zur Untersuchung der Struktur selbst.
+Da dieser Modus weder Linsenfehler noch Detektoreffekte noch dickenabhängige dynamische Effekte enthält, eignet er sich gut zur Untersuchung der Kristallstruktur selbst.
 
-> **Im Potentialmodus werden die Panels für Probendicke, Intensitätsnormierung und **Einzel-/Serienmodus** nicht angezeigt.** Von den TEM-Bedingungen ist nur die Beschleunigungsspannung aktiv.
+> Im Potentialmodus werden die Panels für Probendicke, Intensitätsnormierung und **Einzel-/Serienmodus** nicht angezeigt.
 
 ---
 
@@ -22,7 +22,7 @@ Elektronen innerhalb eines Kristalls werden am Kristallpotential gestreut. Seine
 
 - **Beschl.-Spannung** — Beschleunigungsspannung (kV). Sie legt die Elektronenwellenlänge fest und wird zur Berechnung der Fourier-Koeffizienten $U_g$ des Potentials verwendet.
 
-> **Defokus, Cs, Cc, β, ΔV und die PCTF sind im Potentialmodus inaktiv** (es wird keine bildgebende Optik angewendet) und erscheinen ausgegraut.
+> **Defokus, Cs, Cc, β, ΔV und die CTF sind im Potentialmodus inaktiv** und erscheinen ausgegraut.
 
 ---
 
@@ -55,7 +55,7 @@ $U_g$ und $U'_g$ können gleichzeitig angezeigt werden (für jedes angekreuzte w
 ![Bildeigenschaften](../../assets/cap-de-auto/FormImageSimulator.splitContainer1.groupBoxSimulation.panelModeOptions.panelImageProperties.groupBoxImageProperty.png)
 
 - **Größe (B×H)** — Pixelabmessungen des erzeugten Bildes (Standard 512×512).
-- **Resolution** — Abtastauflösung (pm/px).
+- **Auflösung** — Abtastauflösung (pm/px).
 
 ---
 
@@ -63,7 +63,7 @@ $U_g$ und $U'_g$ können gleichzeitig angezeigt werden (für jedes angekreuzte w
 
 ![Wellen](../../assets/cap-de-auto/FormImageSimulator.splitContainer1.groupBoxSimulation.panelModeOptions.panelImageProperties.groupBoxDiffractedWaves.png)
 
-- Gewünschte Zahl gebeugter Strahlen, deren zugehörige Fourier-Koeffizienten in die Synthese des Potentials eingehen (Standard 80). Größere Werte beziehen höhere Raumfrequenzen ein und geben feinere Details des Potentials wieder.
+- Zahl der gebeugten Strahlen, die in der Fourier-Synthese des Potentials verwendet werden (Standard 80). Größere Werte beziehen höhere Raumfrequenzen ein und geben feinere Details des Potentials wieder.
 
 ---
 

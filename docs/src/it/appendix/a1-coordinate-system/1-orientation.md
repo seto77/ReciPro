@@ -1,6 +1,6 @@
 # Appendice A1.1. Sistema di coordinate di base e orientazione del cristallo
 
-Questa pagina definisce il **sistema di coordinate di base (di orientazione)** di ReciPro, utilizzato ovunque sia coinvolta una rotazione del cristallo (Finestra principale, Visualizzatore struttura, Stereogramma, Geometria di rotazione e simulazione di diffrazione), insieme al modo in cui vengono espresse l'orientazione iniziale di un cristallo e la rotazione con angoli di Eulero. Il sistema separato usato per posizionare il rivelatore nel **Simulatore di diffrazione** è descritto in [A1.2. Sistema di coordinate per la simulazione di diffrazione](2-diffraction.md).
+Questa pagina definisce il **sistema di coordinate di base (di orientazione)** di ReciPro e il modo in cui vengono espresse l'orientazione iniziale di un cristallo e la rotazione con angoli di Eulero. Il sistema separato usato per posizionare il rivelatore nel **Simulatore di diffrazione** è descritto in [A1.2. Sistema di coordinate per la simulazione di diffrazione](2-diffraction.md).
 
 ---
 
@@ -18,7 +18,7 @@ ReciPro utilizza un **sistema di coordinate destrorso** fissato al monitor:
 
 La **direzione del fascio** corrisponde alla direzione di osservazione (guardando dentro il monitor), cioè all'asse <span class="rp-blue">$-Z$</span>.
 
-La maggior parte delle operazioni in ReciPro coinvolge solo *direzioni* (espresse come matrici di rotazione 3×3) e non richiede un'origine esplicita. L'unica eccezione è la funzione **Simulatore di diffrazione**, che necessita di un'origine esplicita — vedere [A1.2. Sistema di coordinate per la simulazione di diffrazione](2-diffraction.md).
+La maggior parte delle operazioni in ReciPro coinvolge solo *direzioni* (espresse come matrici di rotazione 3×3) e non richiede un'origine esplicita. L'unica eccezione è la funzione **Simulatore di diffrazione**.
 
 ## Direzione iniziale del cristallo
 
@@ -49,6 +49,6 @@ L'orientazione del cristallo è espressa con tre angoli di Eulero <span class="r
 
 ![Assi di rotazione degli angoli di Eulero — Φ (giallo), θ (ciano), Ψ (magenta) — mostrati a 0° (in alto) e a 15° (in basso)](../../../assets/references/Coordinates3.png){width=400px}
 
-I tre angoli formano una **gerarchia**: <span class="rp-olive">$\Phi$</span> è la rotazione più alta, seguita da <span class="rp-cyan">$\theta$</span>, poi <span class="rp-magenta">$\Psi$</span>. La direzione di un asse inferiore dipende dallo stato delle rotazioni superiori. Per esempio, quando <span class="rp-olive">$\Phi$</span> = <span class="rp-cyan">$\theta$</span> = <span class="rp-magenta">$\Psi$</span> = 15°, l'asse <span class="rp-olive">$\Phi$</span> coincide ancora con <span class="rp-blue">$Z$</span>, ma gli assi <span class="rp-cyan">$\theta$</span> e <span class="rp-magenta">$\Psi$</span> in generale non si allineano con nessuno degli assi <span class="rp-red">$X$</span>, <span class="rp-green">$Y$</span> o <span class="rp-blue">$Z$</span>.
+La direzione di un asse inferiore dipende dallo stato delle rotazioni superiori. Per esempio, quando <span class="rp-olive">$\Phi$</span> = <span class="rp-cyan">$\theta$</span> = <span class="rp-magenta">$\Psi$</span> = 15°, l'asse <span class="rp-olive">$\Phi$</span> coincide ancora con <span class="rp-blue">$Z$</span>, ma gli assi <span class="rp-cyan">$\theta$</span> e <span class="rp-magenta">$\Psi$</span> in generale non si allineano con nessuno degli assi <span class="rp-red">$X$</span>, <span class="rp-green">$Y$</span> o <span class="rp-blue">$Z$</span>.
 
-> La finestra **Geometria di rotazione** può riesprimere questa orientazione in una convenzione di angoli di Eulero arbitraria e specifica per l'esperimento (ad esempio per adattarla a un goniometro di laboratorio). Vedere [4. Geometria di rotazione](../../4-rotation-geometry.md).
+> La finestra **Geometria di rotazione** può esprimere la stessa orientazione con altri assi e ordini di rotazione, ad esempio per adattarla a un goniometro di laboratorio. Vedere [4. Geometria di rotazione](../../4-rotation-geometry.md).

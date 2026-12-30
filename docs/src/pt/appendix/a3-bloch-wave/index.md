@@ -1,6 +1,6 @@
 # Apêndice A3. Difração dinâmica pelo método de ondas de Bloch
 
-Este apêndice apresenta uma visão geral da teoria da difração eletrônica dinâmica usada pelo **Simulador de difração** (SAED, PED, CBED e ALCHEMI), pelo **Simulador HRTEM/STEM** e pelo **Simulador EBSD** do ReciPro. O ReciPro segue a formulação **Bethe / ondas de Bloch**. O cálculo passo a passo (potencial óptico, coeficientes de transmissão, intensidades) é descrito em [Cálculo dinâmico (núcleo comum)](calculation.md).
+Este apêndice apresenta uma visão geral da teoria da difração eletrônica dinâmica (a formulação **Bethe / ondas de Bloch**) usada pelo **Simulador de difração** (SAED, PED, CBED e ALCHEMI), pelo **Simulador HRTEM/STEM** e pelo **Simulador EBSD** do ReciPro. O cálculo passo a passo (potencial óptico, coeficientes de transmissão, intensidades) é descrito em [Cálculo dinâmico (núcleo comum)](calculation.md).
 
 ---
 
@@ -11,7 +11,7 @@ Um elétron rápido que atravessa o potencial eletrostático periódico de um cr
 $$\nabla^2 \Psi(\mathbf{r}) + 4\pi^2\left\{\, k_{vac}^2 + \sum_{\mathbf g} U_{\mathbf g}\, e^{2\pi i\,\mathbf g\cdot\mathbf r} \right\}\Psi(\mathbf{r}) = 0$$
 
 - $k_{vac}$ : número de onda do elétron no vácuo.
-- $U_{\mathbf g}$ : componente de Fourier do potencial do cristal para o vetor da rede recíproca $\mathbf g$. Como o potencial é periódico na rede, ele é escrito como uma série de Fourier sobre a rede recíproca.
+- $U_{\mathbf g}$ : componente de Fourier do potencial do cristal para o vetor da rede recíproca $\mathbf g$.
 
 ---
 
@@ -21,7 +21,7 @@ Como o potencial possui a periodicidade da rede cristalina, as soluções são *
 
 $$\Psi(\mathbf{r}) = b\!\left(\mathbf{k}^{(j)}, \mathbf{r}\right) = u(\mathbf{r})\exp\!\left(2\pi i\,\mathbf{k}^{(j)}\cdot\mathbf{r}\right)$$
 
-- $u(\mathbf r)$ : uma função com a mesma periodicidade da rede cristalina, de modo que ela própria pode ser expandida sobre a rede recíproca: $u(\mathbf r)=\sum_{\mathbf g} C_{\mathbf g}^{(j)}\exp(2\pi i\,\mathbf g\cdot\mathbf r)$.
+- $u(\mathbf r)$ : uma função com a periodicidade da rede cristalina, expandida sobre a rede recíproca como $u(\mathbf r)=\sum_{\mathbf g} C_{\mathbf g}^{(j)}\exp(2\pi i\,\mathbf g\cdot\mathbf r)$.
 - $\mathbf{k}^{(j)}$ : o $j$-ésimo vetor de onda de Bloch.
 - $C_{\mathbf g}^{(j)}$ : a amplitude (componente do autovetor) do feixe $\mathbf g$ na $j$-ésima onda de Bloch.
 
@@ -34,7 +34,7 @@ A substituição da expansão em ondas de Bloch na equação de onda fornece a *
 $$\left[\,k^2 - \left(\mathbf{k}^{(j)} + \mathbf{g}\right)^2 + i\,U'_{g,g}\right]C_{\mathbf g}^{(j)} + \sum_{h \neq g}\left(U^C_{g-h} + i\,U'_{g,h}\right)C_{\mathbf h}^{(j)} = 0$$
 
 - $U^C_{\mathbf g}$ : potencial do cristal para o espalhamento **elástico**.
-- $U'_{\mathbf g}$ : potencial imaginário (de **absorção**), que leva em conta o **espalhamento térmico difuso** (TDS). Como ele e o fator de Debye–Waller entram é detalhado no [núcleo de cálculo](calculation.md).
+- $U'_{\mathbf g}$ : potencial imaginário (de **absorção**), que leva em conta o **espalhamento térmico difuso** (TDS); veja o [núcleo de cálculo](calculation.md).
 
 ---
 
@@ -54,7 +54,7 @@ A partir da geometria,
 
 $$P_g = 2\,\hat{\mathbf n}\cdot(\mathbf k + \mathbf g), \qquad Q_g = |\mathbf k|^2 - |\mathbf k + \mathbf g|^2 = -\,\mathbf g\cdot(2\mathbf k + \mathbf g)$$
 
-e o **erro de excitação** $S_g$ (a distância com sinal do ponto da rede recíproca à esfera de Ewald, medida ao longo da normal à superfície da amostra) juntamente com a **função de avaliação** $R$ usada para ordenar as reflexões ($R$ menor = $\mathbf g$ curto e próximo da esfera de Ewald, tomado primeiro) são
+e o **erro de excitação** $S_g$ (a distância com sinal do ponto da rede recíproca à esfera de Ewald, medida ao longo da normal à superfície da amostra) e a **função de avaliação** $R$ usada para ordenar as reflexões ($R$ menor é tomado primeiro) são
 
 $$S_g = \frac{\sqrt{P_g^{\,2} + 4Q_g}\; -\; P_g}{2}, \qquad R = |\mathbf g|\,Q_g^{\,2}$$
 
@@ -103,9 +103,7 @@ C^{(1)}_h & C^{(2)}_h & C^{(3)}_h & \cdots \\
 \end{aligned}
 $$
 
-A diagonalização de $\mathbf{A}$ fornece **todos** os vetores de onda de Bloch e as amplitudes de uma só vez. As amplitudes dos feixes difratados — e, portanto, as intensidades — seguem então das condições de contorno nas superfícies de entrada e de saída e da espessura da amostra. Essas etapas, o potencial óptico (complexo), o fator de Debye–Waller e os coeficientes de transmissão $T_{\mathbf g}$ são descritos em [Cálculo dinâmico (núcleo comum)](calculation.md).
-
-> **Nota:** Os valores $V_{\mathbf g}$ mostrados na tabela **Detalhes dos pontos** do simulador de difração são os valores brutos *antes* da aplicação do fator de correção relativística.
+A diagonalização de $\mathbf{A}$ fornece **todos** os vetores de onda de Bloch e as amplitudes de uma só vez. As amplitudes e as intensidades dos feixes difratados seguem então das condições de contorno nas superfícies de entrada e de saída e da espessura da amostra, como descrito em [Cálculo dinâmico (núcleo comum)](calculation.md).
 
 ---
 

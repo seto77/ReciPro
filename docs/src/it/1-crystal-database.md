@@ -1,11 +1,11 @@
 # Database dei cristalli
 
-Il **Database dei cristalli** offre funzioni per cercare e importare strutture cristalline da due sorgenti, selezionabili tramite le caselle di controllo **AMCSD** e **COD**:
+Il **Database dei cristalli** cerca e importa strutture cristalline da due sorgenti, selezionabili (anche insieme) tramite le caselle di controllo **AMCSD** e **COD**:
 
 - **AMCSD** : l'[American Mineralogist Crystal Structure Database](https://www.rruff.net/) incluso (più di 20.000 strutture).
-- **COD** : il [Crystallography Open Database](https://www.crystallography.net/cod/). Poiché il file è di grandi dimensioni, non viene incluso nel programma di installazione; il file del database viene scaricato automaticamente al primo utilizzo. Se il file sul server è più recente, viene scaricato di nuovo senza chiedere conferma.
+- **COD** : il [Crystallography Open Database](https://www.crystallography.net/cod/). Non è incluso nel programma di installazione; il file viene scaricato automaticamente al primo utilizzo e di nuovo ogni volta che il file sul server è più recente.
 
-Si prega di citare i seguenti riferimenti quando si utilizzano questi database.
+Si prega di citare i seguenti riferimenti quando si utilizzano.
 
 Quando si utilizza **AMCSD**:
 
@@ -23,14 +23,7 @@ Quando si utilizza **COD**:
 
 ## Scorciatoie da tastiera e mouse
 
-Questa finestra non ha combinazioni con tasti modificatori; è gestita tramite clic ordinari. Gli unici input non ovvi sono:
-
-| Scorciatoia | Azione |
-|----------|--------|
-| <kbd>F1</kbd> | Apre questa pagina del manuale online |
-| <kbd>ENTER</kbd> in un qualsiasi campo di ricerca | Esegue la ricerca nel database (equivale al pulsante **Cerca**) |
-| Clic su una riga della tabella dei risultati | Carica quel cristallo nella finestra principale |
-| Clic su un elemento nel popup **Tavola periodica** | Cambia il suo filtro: *può includere o meno* → *deve includere* → *deve escludere* |
+<kbd>F1</kbd> apre questa pagina. <kbd>ENTER</kbd> in un qualsiasi campo di ricerca esegue la ricerca, come il pulsante **Cerca**.
 
 → Vedi **[21. Scorciatoie da tastiera e mouse](21-shortcuts.md)** per una panoramica di ogni finestra.
 
@@ -40,7 +33,7 @@ Questa finestra non ha combinazioni con tasti modificatori; è gestita tramite c
 
 ![Tabella del Database dei cristalli](../assets/cap-it-auto/FormCrystalDatabase.crystalDatabaseControl.png)
 
-Mostra i cristalli che corrispondono ai criteri di ricerca. Seleziona un cristallo per trasferirlo nelle Informazioni sul cristallo della Finestra principale. Premi **↑ Aggiungi ↑** per inserire il cristallo in fondo all'elenco o **↑ Sostituisci ↑** per sovrascrivere la voce selezionata.
+Mostra i cristalli che corrispondono ai criteri di ricerca. Fai clic su una riga per caricare il cristallo nelle **Informazioni sul cristallo** della finestra principale. Lì premi **↑ Aggiungi ↑** per inserirlo in fondo all'**Elenco cristalli** o **↑ Sostituisci ↑** per sovrascrivere la voce selezionata.
 
 ---
 
@@ -48,33 +41,21 @@ Mostra i cristalli che corrispondono ai criteri di ricerca. Seleziona un cristal
 
 ![Opzioni di ricerca](../assets/cap-it-auto/FormCrystalDatabase.panelSearch.searchCrystalControl.png)
 
-Inserisci di seguito i criteri di ricerca e premi il pulsante **Cerca** o il tasto **Enter**.
-
-| Criterio | Descrizione |
-|-----------|-------------|
-| **Name** | Nome del cristallo |
-| **Elementi** | Selettore del sistema periodico (può/deve/non deve includere) |
-| **Riferimento** | Titolo, rivista, autore |
-| **Sistema cristallino** | Seleziona il sistema cristallino |
-| **Param. cella** | Costanti reticolari ed errore |
-| **Distanza interpl.** | Valori d delle riflessioni intense ed errore |
-| **Densità** | Densità ed errore |
+Inserisci i criteri e premi il pulsante **Cerca** o il tasto <kbd>ENTER</kbd>. Vengono elencati solo i cristalli che soddisfano tutti i criteri spuntati.
 
 ### Name
 
-Corrispondenza a testo libero rispetto al nome del cristallo. Sono ammesse corrispondenze parziali; maiuscole e minuscole non vengono distinte. Vengono applicati solo i criteri la cui casella è spuntata, combinati in AND.
+Corrispondenza a testo libero rispetto al nome del cristallo (parziale, senza distinzione tra maiuscole e minuscole).
 
 ### Elementi {#element}
 
-Premi il pulsante **Tavola periodica** per aprire il selettore degli elementi. Ogni pulsante di elemento alterna tra tre stati:
+Premi il pulsante **Tavola periodica** per aprire il selettore degli elementi. Ogni clic su un pulsante di elemento passa allo stato successivo:
 
 - **può includere o meno** (predefinito – giallo)
 - **deve includere** (blu)
 - **deve escludere** (rosso)
 
-Un cristallo deve contenere tutti gli elementi *deve includere* e nessuno degli elementi *deve escludere*; finché il criterio **Elementi** è attivo, le voci prive di dati atomici vengono escluse.
-
-I tre pulsanti in alto nella finestra reimpostano con un clic ogni elemento su uno dei tre stati.
+Un cristallo deve contenere tutti gli elementi *deve includere* e nessuno degli elementi *deve escludere*; finché il criterio **Elementi** è attivo, le voci prive di dati atomici vengono escluse. I tre pulsanti in alto impostano con un clic tutti gli elementi sullo stesso stato.
 
 ### Riferimento {#reference}
 
@@ -92,7 +73,7 @@ Inserisci le costanti reticolari desiderate *a*, *b*, *c* (Å) e *α*, *β*, *γ
 
 ### Distanza interpl. {#d-spacing}
 
-Inserisci fino a tre distanze interplanari *d* (Å; spunta ciascuna per usarla), ognuna con una tolleranza relativa (±%). Un cristallo corrisponde quando ogni valore immesso coincide con una delle sue riflessioni più intense memorizzate nel database (fino a 16, ordinate per intensità di diffrazione X da polveri a λ = 1.54 Å). Con **Ignora fattore di diffusione** spuntato, i valori vengono invece confrontati con tutte le distanze *d* geometricamente possibili calcolate dalla cella elementare (incluse le riflessioni sistematicamente estinte). Utile quando di un esperimento sono note solo le posizioni dei picchi di diffrazione.
+Inserisci fino a tre distanze interplanari *d* (Å; spunta ciascuna per usarla), ognuna con una tolleranza relativa (±%). Un cristallo corrisponde quando ogni valore immesso coincide con una delle sue riflessioni più intense (fino a 16, ordinate per intensità di diffrazione X da polveri a λ = 1.54 Å). Con **Ignora fattore di diffusione** spuntato, i valori vengono invece confrontati con tutte le distanze *d* geometricamente possibili della cella elementare (incluse le riflessioni sistematicamente estinte); è utile quando sono note solo le posizioni dei picchi.
 
 ### Densità {#density}
 

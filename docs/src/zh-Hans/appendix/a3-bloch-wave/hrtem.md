@@ -1,6 +1,6 @@
 # HRTEM 像的形成
 
-HRTEM 像由出射面波函数——即由[动力学核心](calculation.md)求得的透射系数 $T_{\mathbf g}$——通过物镜成像而形成。ReciPro 提供两种模型：快速的**准相干**近似，以及保留所有束对之间干涉的**透射交叉系数（TCC）**模型。另请参阅 GUI 说明页面 [HRTEM 模拟器](../../9-hrtem-stem-simulator/1-hrtem-simulation.md)。
+HRTEM 像由出射面波函数——即由[动力学核心](calculation.md)求得的透射系数 $T_{\mathbf g}$——通过物镜成像而形成。ReciPro 提供两种模型：快速的**准相干**近似，以及保留所有束对之间干涉的**透射交叉系数（TCC）**模型。设置请参见 [HRTEM 模拟器](../../9-hrtem-stem-simulator/1-hrtem-simulation.md) 页面。
 
 ---
 
@@ -33,7 +33,7 @@ $$A(\mathbf u) = \begin{cases} 1 & (\mathbf u\ \text{inside the objective apertu
 
 ## 准相干模型
 
-一种快速近似：每个衍射束都被透镜传递函数调制，并被相干包络衰减，然后相干叠加。
+每个衍射束都被透镜传递函数调制，并被相干包络衰减，然后相干叠加。
 
 $$I(\mathbf R) = |\psi(\mathbf R)|^2$$
 
@@ -59,31 +59,19 @@ $$E_c(\mathbf u, \mathbf u') = \exp\!\left[-\tfrac{1}{2}\left(\pi\lambda\Delta_0
 
 $$E_s(\mathbf u, \mathbf u') = \exp\!\left[-\pi^2\beta^2\left\{\Delta f(\mathbf u-\mathbf u') + \lambda^2 C_s\!\left(u^2\mathbf u - u'^2\mathbf u'\right)\right\}^2\right]$$
 
-令 $\mathbf u' = \mathbf 0$——即束 $\mathbf u$ 与透射束之间的干涉——即可还原上述准相干模型的单频包络 $E_c(\mathbf u)$ 和 $E_s(\mathbf u)$。另一个极限 $\mathbf u' \to \mathbf u$ 给出 $E_c = E_s = 1$，从而得到下文所用的对角项 $\mathrm{TCC}(\mathbf u,\mathbf u) = A(\mathbf u)^2$。
+令 $\mathbf u' = \mathbf 0$——即束 $\mathbf u$ 与透射束之间的干涉——即可还原准相干模型的包络 $E_c(\mathbf u)$ 和 $E_s(\mathbf u)$。
 
 ---
 
 ## 降低 TCC 模型的计算量
 
-TCC 模型的双重求和对每一对束都要计算一次 $\mathrm{TCC}$，因此计算量很大。由于像强度 $I(\mathbf R)$ 为实数，计算量可以大致减半。
-
-首先，物镜光阑之外（$A(\mathbf K+\mathbf G)=0$）的束没有贡献，因此只需**仅对光阑内的束（$A=1$）**求和即可。
-
-其次，TCC 满足厄米对称性，
+物镜光阑之外（$A=0$）的束没有贡献，因此**仅对光阑内的束（$A=1$）**求和。此外，TCC 满足厄米对称性，
 
 $$\mathrm{TCC}(\mathbf u', \mathbf u) = \mathrm{TCC}(\mathbf u, \mathbf u')^{*}$$
 
-（$A$ 为实数；$E_c, E_s$ 是在 $\mathbf u\leftrightarrow\mathbf u'$ 互换下不变的实函数；相位项 $\exp[-i\{\chi(\mathbf u)-\chi(\mathbf u')\}]$ 取复共轭）。再结合 $\exp[2\pi i(\mathbf H-\mathbf G)\cdot\mathbf R]=\bigl(\exp[2\pi i(\mathbf G-\mathbf H)\cdot\mathbf R]\bigr)^{*}$ 与 $T_{\mathbf h}T_{\mathbf g}^{*}=\bigl(T_{\mathbf g}T_{\mathbf h}^{*}\bigr)^{*}$，可知 $(\mathbf g,\mathbf h)$ 项与 $(\mathbf h,\mathbf g)$ 项互为复共轭，因此它们之和等于实部的两倍：
-
-$$F(\mathbf g,\mathbf h) + F(\mathbf h,\mathbf g) = 2\,\mathrm{Re}\{F(\mathbf g,\mathbf h)\}, \qquad F(\mathbf g,\mathbf h) \equiv T_{\mathbf g}T_{\mathbf h}^{*}\,\exp[2\pi i(\mathbf G-\mathbf H)\cdot\mathbf R]\,\mathrm{TCC}(\mathbf K+\mathbf G,\ \mathbf K+\mathbf H)$$
-
-因此双重求和可化简为对角项加上三角部分（在给束指定任意次序后取其中一侧），使 $\mathrm{TCC}$ 的计算次数减半：
+因此 $(\mathbf g,\mathbf h)$ 项与 $(\mathbf h,\mathbf g)$ 项互为复共轭，它们之和等于实部的两倍。给束指定任意次序后，双重求和可化简为对角项（$\mathrm{TCC}(\mathbf u,\mathbf u)=A(\mathbf u)^2$）加上上三角部分，使 $\mathrm{TCC}$ 的计算次数大致减半：
 
 $$I(\mathbf R) = \sum_{\mathbf g} |T_{\mathbf g}|^2\,A(\mathbf K+\mathbf G)^2 \;+\; 2\sum_{\mathbf g}\sum_{\mathbf h > \mathbf g} \mathrm{Re}\!\left\{ T_{\mathbf g}T_{\mathbf h}^{*}\,\exp[2\pi i(\mathbf G-\mathbf H)\cdot\mathbf R]\,\mathrm{TCC}(\mathbf K+\mathbf G,\ \mathbf K+\mathbf H)\right\}$$
-
-对角项满足 $\mathrm{TCC}(\mathbf u,\mathbf u)=A(\mathbf u)^2$，即在光阑内退化为 $|T_{\mathbf g}|^2$。
-
-此外，在该求和中相位因子 $\exp[2\pi i(\mathbf G-\mathbf H)\cdot\mathbf R]$ 会多次取到相同的值。存储并复用这些值可进一步加速计算。
 
 ---
 

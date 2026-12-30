@@ -1,6 +1,6 @@
 # Apéndice A3. Difracción dinámica por el método de ondas de Bloch
 
-Este apéndice ofrece una visión general de la teoría de la difracción dinámica de electrones empleada por el **Simulador de difracción** (SAED, PED, CBED y ALCHEMI), el **Simulador HRTEM/STEM** y el **Simulador EBSD** de ReciPro. ReciPro sigue la formulación de **Bethe / ondas de Bloch**. El cálculo paso a paso (potencial óptico, coeficientes de transmisión, intensidades) se describe en [Cálculo dinámico (núcleo común)](calculation.md).
+Este apéndice ofrece una visión general de la teoría de la difracción dinámica de electrones (la formulación de **Bethe / ondas de Bloch**) empleada por el **Simulador de difracción** (SAED, PED, CBED y ALCHEMI), el **Simulador HRTEM/STEM** y el **Simulador EBSD** de ReciPro. El cálculo paso a paso (potencial óptico, coeficientes de transmisión, intensidades) se describe en [Cálculo dinámico (núcleo común)](calculation.md).
 
 ---
 
@@ -11,7 +11,7 @@ Un electrón rápido que se desplaza a través del potencial electrostático per
 $$\nabla^2 \Psi(\mathbf{r}) + 4\pi^2\left\{\, k_{vac}^2 + \sum_{\mathbf g} U_{\mathbf g}\, e^{2\pi i\,\mathbf g\cdot\mathbf r} \right\}\Psi(\mathbf{r}) = 0$$
 
 - $k_{vac}$ : número de onda del electrón en el vacío.
-- $U_{\mathbf g}$ : componente de Fourier del potencial del cristal para el vector de la red recíproca $\mathbf g$. Como el potencial es periódico con la red, se escribe como una serie de Fourier sobre la red recíproca.
+- $U_{\mathbf g}$ : componente de Fourier del potencial del cristal para el vector de la red recíproca $\mathbf g$.
 
 ---
 
@@ -21,7 +21,7 @@ Dado que el potencial posee la periodicidad de la red cristalina, las soluciones
 
 $$\Psi(\mathbf{r}) = b\!\left(\mathbf{k}^{(j)}, \mathbf{r}\right) = u(\mathbf{r})\exp\!\left(2\pi i\,\mathbf{k}^{(j)}\cdot\mathbf{r}\right)$$
 
-- $u(\mathbf r)$ : una función con la misma periodicidad que la red cristalina, de modo que ella misma puede desarrollarse sobre la red recíproca: $u(\mathbf r)=\sum_{\mathbf g} C_{\mathbf g}^{(j)}\exp(2\pi i\,\mathbf g\cdot\mathbf r)$.
+- $u(\mathbf r)$ : una función con la periodicidad de la red cristalina, desarrollada sobre la red recíproca como $u(\mathbf r)=\sum_{\mathbf g} C_{\mathbf g}^{(j)}\exp(2\pi i\,\mathbf g\cdot\mathbf r)$.
 - $\mathbf{k}^{(j)}$ : el $j$-ésimo vector de onda de Bloch.
 - $C_{\mathbf g}^{(j)}$ : la amplitud (componente del vector propio) del haz $\mathbf g$ en la $j$-ésima onda de Bloch.
 
@@ -34,7 +34,7 @@ Sustituir el desarrollo en ondas de Bloch en la ecuación de onda da lugar a la 
 $$\left[\,k^2 - \left(\mathbf{k}^{(j)} + \mathbf{g}\right)^2 + i\,U'_{g,g}\right]C_{\mathbf g}^{(j)} + \sum_{h \neq g}\left(U^C_{g-h} + i\,U'_{g,h}\right)C_{\mathbf h}^{(j)} = 0$$
 
 - $U^C_{\mathbf g}$ : potencial del cristal para la dispersión **elástica**.
-- $U'_{\mathbf g}$ : potencial imaginario (de **absorción**), que tiene en cuenta la **dispersión térmica difusa** (TDS). Cómo entran este y el factor de Debye–Waller se detalla en [el núcleo de cálculo](calculation.md).
+- $U'_{\mathbf g}$ : potencial imaginario (de **absorción**), que tiene en cuenta la **dispersión térmica difusa** (TDS); véase [el núcleo de cálculo](calculation.md).
 
 ---
 
@@ -54,7 +54,7 @@ A partir de la geometría,
 
 $$P_g = 2\,\hat{\mathbf n}\cdot(\mathbf k + \mathbf g), \qquad Q_g = |\mathbf k|^2 - |\mathbf k + \mathbf g|^2 = -\,\mathbf g\cdot(2\mathbf k + \mathbf g)$$
 
-y el **error de excitación** $S_g$ (la distancia con signo del nodo de la red recíproca a la esfera de Ewald, medida a lo largo de la normal a la superficie de la muestra) junto con la **función de evaluación** $R$ utilizada para ordenar las reflexiones ($R$ menor = $\mathbf g$ corto y cerca de la esfera de Ewald, que se toma primero) son
+y el **error de excitación** $S_g$ (la distancia con signo del nodo de la red recíproca a la esfera de Ewald, medida a lo largo de la normal a la superficie de la muestra) y la **función de evaluación** $R$ utilizada para ordenar las reflexiones (las de $R$ menor se toman primero) son
 
 $$S_g = \frac{\sqrt{P_g^{\,2} + 4Q_g}\; -\; P_g}{2}, \qquad R = |\mathbf g|\,Q_g^{\,2}$$
 
@@ -103,9 +103,7 @@ C^{(1)}_h & C^{(2)}_h & C^{(3)}_h & \cdots \\
 \end{aligned}
 $$
 
-La diagonalización de $\mathbf{A}$ proporciona **todos** los vectores de onda de Bloch y las amplitudes de una sola vez. Las amplitudes de los haces difractados — y, por tanto, las intensidades — se obtienen entonces a partir de las condiciones de contorno en las superficies de entrada y de salida y del espesor de la muestra. Esos pasos, el potencial óptico (complejo), el factor de Debye–Waller y los coeficientes de transmisión $T_{\mathbf g}$ se describen en [Cálculo dinámico (núcleo común)](calculation.md).
-
-> **Nota:** Los valores de $V_{\mathbf g}$ mostrados en la tabla **Detalles del punto** del simulador de difracción son los valores en bruto *antes* de aplicar el factor de corrección relativista.
+La diagonalización de $\mathbf{A}$ proporciona **todos** los vectores de onda de Bloch y las amplitudes de una sola vez. Las amplitudes y las intensidades de los haces difractados se obtienen entonces a partir de las condiciones de contorno en las superficies de entrada y de salida y del espesor de la muestra, como se describe en [Cálculo dinámico (núcleo común)](calculation.md).
 
 ---
 

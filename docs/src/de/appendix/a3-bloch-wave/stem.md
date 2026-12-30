@@ -1,6 +1,6 @@
 # STEM-Berechnung
 
-Die STEM-Bildberechnung geht von derselben Darstellung der konvergenten Sonde aus wie [CBED](cbed.md). Der Unterschied liegt in der Observablen: CBED zeigt die Scheibenintensität in der Beugungsebene, während STEM die Sondenposition abtastet und an jeder Position die Intensität integriert, die in den gewählten Detektor gelangt.
+Die STEM-Bildberechnung geht von derselben Darstellung der konvergenten Sonde aus wie [CBED](cbed.md). CBED zeigt die Scheibenintensität in der Beugungsebene, während STEM die Sondenposition abtastet und an jeder Position die Intensität integriert, die in den gewählten Detektor gelangt.
 
 ---
 
@@ -12,26 +12,24 @@ $$I_{\mathrm{STEM}}^{\mathrm{ela}}(\mathbf R_0)=
 \int D(\mathbf Q)\,
 \left|\psi(\mathbf Q,t;\mathbf R_0)\right|^2\,d\mathbf Q$$
 
-BF, ABF, LAADF und HAADF entsprechen unterschiedlichen Wahlen der inneren und äußeren Winkel in $D(\mathbf Q)$. Eine Änderung des STEM-Detektorwinkels ändert daher die integrierte physikalische Größe; es ist nicht nur eine Anzeigeeinstellung.
+BF, ABF, LAADF und HAADF entsprechen unterschiedlichen Wahlen der inneren und äußeren Winkel in $D(\mathbf Q)$.
 
 ---
 
 ## Beschleunigung über Fourier-Koeffizienten
 
-Eine direkte Implementierung würde das dynamische Problem für jede abgetastete Sondenposition $\mathbf R_0$ erneut lösen. Der Ausdruck für die konvergente Sonde hat eine nützliche Struktur: die Abhängigkeit von $\mathbf R_0$ tritt als Phasenfaktor auf
+Im Ausdruck für die konvergente Sonde tritt die Abhängigkeit von $\mathbf R_0$ als Phasenfaktor auf
 
 $$\exp(-2\pi i\,\mathbf K\cdot\mathbf R_0)$$
 
-Dies erlaubt es ReciPro, zuerst die zweidimensionalen Fourier-Koeffizienten des Bildes zu berechnen, anstatt $I_{\mathrm{STEM}}(\mathbf R_0)$ Punkt für Punkt zu berechnen. Konzeptionell gilt
+Anstatt das dynamische Problem für jede Sondenposition erneut zu lösen, kann ReciPro daher zuerst die zweidimensionalen Fourier-Koeffizienten des Bildes berechnen. Konzeptionell gilt
 
 $$I_{\mathrm{STEM}}^{\mathrm{ela}}(\mathbf q)=
 \sum_{\mathbf g,\mathbf h}
 F_{\mathbf g,\mathbf h}(t)\,
 \delta(\mathbf q-\mathbf g+\mathbf h)$$
 
-sodass sich nach Kenntnis der Koeffizienten $F_{\mathbf g,\mathbf h}(t)$ das vollständige Rasterbild effizient durch eine inverse Fourier-Transformation rekonstruieren lässt.
-
-Dies ist der Hauptvorteil von Bloch-Wellen-STEM für perfekte Kristalle mit kleinen Elementarzellen. Es kann viel schneller sein als die Wiederholung einer Multislice-Berechnung an jeder Sondenposition.
+sodass sich nach Kenntnis der Koeffizienten $F_{\mathbf g,\mathbf h}(t)$ das vollständige Rasterbild durch eine inverse Fourier-Transformation rekonstruieren lässt. Für perfekte Kristalle mit kleinen Elementarzellen kann dies viel schneller sein als die Wiederholung einer Multislice-Berechnung an jeder Sondenposition.
 
 ---
 
@@ -42,35 +40,32 @@ Das Bild wird aus den Koeffizienten zurückgewonnen durch
 $$I(\mathbf r)=\sum_{\mathbf q}I(\mathbf q)\,\exp(2\pi i\,\mathbf q\cdot\mathbf r),
 \qquad \mathbf q=\mathbf g-\mathbf h$$
 
-Da $I(\mathbf r)$ eine reelle Intensität ist, müssen ihre Koeffizienten die hermitesche Symmetrie exakt erfüllen,
+Da $I(\mathbf r)$ eine reelle Intensität ist, müssen ihre Koeffizienten die hermitesche Symmetrie erfüllen,
 
 $$I(-\mathbf q)=I(\mathbf q)^{*}$$
 
 und die Menge der von allen Strahlpaaren erzeugten $\mathbf q$ ist unter $\mathbf q\rightarrow-\mathbf q$ abgeschlossen. Die Summe ist daher konstruktionsbedingt reell, und **jeder verbleibende Imaginärteil ist numerischer Fehler, keine Physik**.
 
-In der Praxis bleibt ein kleiner Imaginärteil übrig, weil die Amplitude bei $\mathbf k+\mathbf q$ durch bilineare Interpolation auf dem endlichen quadratischen Gitter der Einfallsrichtungen gewonnen wird (siehe [Winkelabtastung der Sonde](#angular-sampling)). Dadurch unterscheiden sich $I(-\mathbf q)$ und $I(\mathbf q)^{*}$ um einen Betrag der Ordnung $h^{2}$, wobei $h$ der Winkelschritt ist. Auf dem am reziproken Gitter ausgerichteten Raster (**Gemeinsame Matrix** sowie **Je Richtung**, wenn alle verwendeten Reflexe darauf liegen) sind sowohl $\mathbf k$ als auch $\mathbf k+\mathbf q$ Rasterpunkte, sodass dieser Fehler nicht auftritt.
+Ein Imaginärteil bleibt übrig, weil die Amplitude bei $\mathbf k+\mathbf q$ durch bilineare Interpolation auf dem endlichen quadratischen Gitter der Einfallsrichtungen gewonnen wird (siehe [Winkelabtastung der Sonde](#angular-sampling)). Dadurch unterscheiden sich $I(-\mathbf q)$ und $I(\mathbf q)^{*}$ um einen Betrag der Ordnung $h^{2}$, wobei $h$ der Winkelschritt ist. Auf dem am reziproken Gitter ausgerichteten Raster sind sowohl $\mathbf k$ als auch $\mathbf k+\mathbf q$ Rasterpunkte, sodass dieser Fehler nicht auftritt.
 
-Schreibt man ein summiertes Pixel als $a+ib$, so besteht der korrekte Weg zum reellen Bild darin, den **Realteil** $a$ zu nehmen. Das ist die orthogonale Projektion auf die reelle Achse und identisch damit, zuerst die Koeffizienten zu symmetrisieren,
+Für ein summiertes Pixel $a+ib$ ist die Bildintensität der **Realteil** $a$. Das ist die orthogonale Projektion auf die reelle Achse und identisch damit, zuerst die Koeffizienten zu symmetrisieren,
 
 $$I_{\mathrm{sym}}(\mathbf q)=\tfrac12\left[I(\mathbf q)+I(-\mathbf q)^{*}\right]$$
 
-und erst danach zu summieren. Die Verwendung des Betrags $\sqrt{a^{2}+b^{2}}$ hat vier Nachteile. Für $a>0$ und $|b|\ll a$ beträgt er näherungsweise $a+b^{2}/(2a)$.
+und erst danach zu summieren. Der Betrag $\sqrt{a^{2}+b^{2}}$ wird wegen der folgenden Nachteile nicht verwendet.
 
-- Die Differenz $\sqrt{a^2+b^2}-a$ ist immer größer oder gleich null. Die Fehler können sich daher nicht durch entgegengesetzte Vorzeichen aufheben. Es entsteht eine systematische Abweichung.
-- Bei festem $|b|$ wächst der relative Fehler mit abnehmendem positivem $a$. Besonders empfindlich sind **dunkle** Pixel. Der Fehler wirkt sich daher vor allem auf den Bildkontrast und weniger auf das Gesamtniveau aus.
-- Die Betragsbildung hebt die Linearität auf. Das Gesamtbild kann von der Summe des elastischen Bildes und des TDS-Bildes abweichen, da im Allgemeinen $\lvert z_1+z_2\rvert\neq\lvert z_1\rvert+\lvert z_2\rvert$ gilt.
-- Die Betragsbildung verdeckt negative Pixelwerte, die durch numerische Abschneidefehler oder durch die lokale Näherung des TDS-Detektorkerns entstehen können und als Warnung sichtbar bleiben sollten.
+- Seine Differenz zum Realteil (etwa $b^{2}/(2a)$ für $a>0$ und $|b|\ll a$) ist nie negativ. Die Fehler können sich daher nicht durch entgegengesetzte Vorzeichen aufheben. Es entsteht eine **systematische Abweichung**.
+- Bei gegebenem $|b|$ ist der relative Fehler in **dunklen** Pixeln größer, sodass auch der **Bildkontrast** betroffen ist.
+- Im Allgemeinen gilt $\lvert z_1+z_2\rvert\neq\lvert z_1\rvert+\lvert z_2\rvert$; das Gesamtbild kann daher von der Summe des elastischen Bildes und des TDS-Bildes abweichen.
+- Er verdeckt negative Pixelwerte, die durch numerische Abschneidefehler oder durch die lokale Näherung des TDS-Detektorkerns entstehen können.
 
-ReciPro rekonstruiert daher die elastischen, TDS- und STEM-EDX-Bilder aus dem Realteil und begrenzt erst nach der Unschärfe durch die Quellgröße auf null, sodass ein tatsächlich negatives Pixel bis dahin nachweisbar bleibt.
-
-!!! note
-    Bis Version 4.944 wurden die elastischen und TDS-Bilder über den Betrag summiert. Auf dem voreingestellten Winkelgitter liegt der Unterschied weit unterhalb jeder wahrnehmbaren Schwelle (siehe Tabelle unten); messbar wird er nur auf einem bewusst groben Gitter, und stets als geringfügige Aufhellung der dunklen Pixel.
+ReciPro rekonstruiert die elastischen, TDS- und STEM-EDX-Bilder aus dem Realteil und setzt negative Pixel nach der Unschärfe durch die Quellgröße auf null.
 
 ---
 
 ## Eine Streumatrix für mehrere Einfallsrichtungen {#shared-matrix}
 
-Bei der STEM-Methode **Gemeinsame Matrix** wird der Kristall in Atomschichten parallel zu einer Netzebene zerlegt. Dieser Abschnitt beschreibt nacheinander die elastisch gestreuten Wellen, die thermisch diffuse Streuung (TDS) und die Interpolation zwischen den Einfallsrichtungen.
+Bei der STEM-Methode **Gemeinsame Matrix** wird der Kristall in Atomschichten parallel zu einer Netzebene zerlegt.
 
 **Elastisch gestreute Wellen.** Es seien $\mathbf g$ die reziproken Gittervektoren des zweidimensionalen Gitters der Schichten und $\boldsymbol\kappa$ ein Punkt in der ersten Brillouin-Zone. Die Wellen mit den transversalen Wellenvektoren $\boldsymbol\kappa+\mathbf g$ koppeln nur mit Wellen desselben $\boldsymbol\kappa$. Ist $\mathsf T_n$ die Streuung an der Schicht $n$ und $\mathsf P_n$ die freie Ausbreitung bis zur nächsten Schicht, so ist die Streumatrix für die Dicke $t$ deren Produkt in der Reihenfolge der Schichten:
 
@@ -99,7 +94,7 @@ $\mathsf D_n$ ist der Anteil, der ohne weitere thermische Streuung in den Detekt
 
 **Probenoberflächen.** Beide Oberflächen werden als senkrecht zum Strahl angenommen. Steht die Netzebene parallel zu den Schichten nicht senkrecht zum Strahl, liegt das erste Atom in Atomsäulen, die durch eine Gittertranslation auseinander hervorgehen, verschieden tief unter der Oberfläche. ReciPro summiert nur die Fourier-Koeffizienten, die allen diesen Säulen gemeinsam sind. Das Bild ist dann ein Mittel über diese Tiefen und hängt kaum davon ab, welche Netzebene parallel zu den Schichten gewählt wird.
 
-Schon frühere Arbeiten haben die Translationssymmetrie perfekter Kristalle in diesem Sinn genutzt. Findlay et al. (2003) beschreiben die Blockdiagonalisierung der Strukturmatrix für eine konvergente Sonde. Watanabe et al. (2004) beschränken die einfallenden Wellen einer STEM-Rechnung auf die erste Brillouin-Zone und nutzen außerdem die zweidimensionale Punktgruppe. Sinkler und Marks (2010) verwenden die nicht zentralen Spalten der Streumatrix für die Präzessions-Elektronenbeugung.
+Die folgenden Arbeiten haben die Translationssymmetrie perfekter Kristalle in diesem Sinn genutzt. Findlay et al. (2003) beschreiben die Blockdiagonalisierung der Strukturmatrix für eine konvergente Sonde. Watanabe et al. (2004) beschränken die einfallenden Wellen einer STEM-Rechnung auf die erste Brillouin-Zone und nutzen außerdem die zweidimensionale Punktgruppe. Sinkler und Marks (2010) verwenden die nicht zentralen Spalten der Streumatrix für die Präzessions-Elektronenbeugung.
 
 - S. D. Findlay, L. J. Allen, M. P. Oxley, C. J. Rossouw, *Ultramicroscopy* **96** (2003) 65–81. [doi:10.1016/S0304-3991(02)00381-9](https://doi.org/10.1016/S0304-3991(02)00381-9)
 - K. Watanabe, E. Asano, T. Yamazaki, Y. Kikuchi, I. Hashimoto, *Ultramicroscopy* **102** (2004) 13–21. [doi:10.1016/j.ultramic.2004.08.001](https://doi.org/10.1016/j.ultramic.2004.08.001)
@@ -111,15 +106,15 @@ Schon frühere Arbeiten haben die Translationssymmetrie perfekter Kristalle in d
 
 ## Winkelabtastung der Sonde {#angular-sampling}
 
-Dieser Abschnitt beschreibt das quadratische Raster, das **Je Richtung** verwendet, wenn der Strahl nicht entlang einer Zonenachse senkrecht zur Probenoberfläche einfällt oder wenn einige der verwendeten HOLZ-Reflexe nicht auf dem ausgerichteten Raster liegen. **Gemeinsame Matrix** und in allen anderen Fällen auch **Je Richtung** verwenden ein am reziproken Gitter ausgerichtetes Raster, bei dem die Ränder der Blende und des Detektors nach ihrer Fläche eingehen (siehe [oben](#shared-matrix)). Auch dort bestimmt eine feste Schrittweite, wie fein die Einfallsrichtungen der konvergenten Sonde abgetastet werden. Die Tabelle unten wurde mit einer früheren Version auf dem quadratischen Raster berechnet.
+**Je Richtung** verwendet das hier beschriebene quadratische Raster, wenn der Strahl nicht entlang einer Zonenachse senkrecht zur Probenoberfläche einfällt oder wenn einige der verwendeten HOLZ-Reflexe nicht auf dem ausgerichteten Raster liegen. **Gemeinsame Matrix** und in allen anderen Fällen auch **Je Richtung** verwenden ein am reziproken Gitter ausgerichtetes Raster, bei dem die Ränder der Blende und des Detektors nach ihrer Fläche eingehen (siehe [oben](#shared-matrix)).
 
 Der einfallende Kegel wird auf einem quadratischen Richtungsgitter mit Schrittweite $\Delta\alpha$ (**Winkelauflösung** in den STEM-Optionen) abgetastet und überdeckt den Konvergenz-Halbwinkel $\alpha$ mit einem kleinen Rand. Die Zahl der Unterteilungen entlang einer Achse ist
 
 $$N=\left\lceil\frac{2\alpha\times1.05}{\Delta\alpha}\right\rceil$$
 
-sodass die Zahl der Richtungen — und damit der zu lösenden Eigenwertprobleme — wie $N^{2}$ wächst. Dieses Gitter hat nichts mit der Zahl der Rasterpunkte zu tun: es diskretisiert die *Richtungen innerhalb der Sonde*, nicht die *Positionen der Sonde*.
+sodass die Zahl der Richtungen — und damit der zu lösenden Eigenwertprobleme — wie $N^{2}$ wächst. Dieses Gitter tastet die *Richtungen innerhalb der Sonde* ab, nicht die *Positionen der Sonde* (Rasterpunkte).
 
-Die Interpolation auf diesem Gitter ist die Hauptquelle des oben beschriebenen hermiteschen Residuums. Das Residuum eignet sich daher als Indikator für die Winkelabtastung. Die folgenden Werte stammen aus numerischen Simulationen für SrTiO₃ [001] bei 200 kV mit $\alpha=25$ mrad, 128 Strahlen und 32×32 Rasterpunkten nach einem früheren Verfahren zur Strahlauswahl. „Residuum“ bezeichnet $\max_{\mathbf q}\lvert I(\mathbf q)-I(-\mathbf q)^{*}\rvert$ bezogen auf $I(\mathbf 0)$. Die letzten beiden Spalten schätzen die relative systematische Abweichung durch die Betragsbildung ab. Angegeben ist $\sqrt{1+r^2}-1$ mit $r=\max|b|/\max|a|$. Die beiden Maxima werden unabhängig voneinander bestimmt.
+Die Interpolation auf diesem Gitter ist die Hauptquelle des hermiteschen Residuums. Das Residuum eignet sich daher als Indikator für die Winkelabtastung. Die folgenden Werte wurden für SrTiO₃ [001] bei 200 kV mit $\alpha=25$ mrad, 128 Strahlen und 32×32 Rasterpunkten berechnet (mit dem Verfahren zur Strahlauswahl einer früheren Version). „Residuum“ bezeichnet $\max_{\mathbf q}\lvert I(\mathbf q)-I(-\mathbf q)^{*}\rvert$ bezogen auf $I(\mathbf 0)$. Die letzten beiden Spalten schätzen die relative systematische Abweichung durch die Betragsbildung ab. Angegeben ist $\sqrt{1+r^2}-1$ mit $r=\max|b|/\max|a|$ (die beiden Maxima werden unabhängig voneinander bestimmt).
 
 | $N$ | Gitterpunkte | Elastisches Residuum | TDS-Residuum | Betragsfehler, elastisch | Betragsfehler, TDS |
 |----:|-----------:|-----------------:|-------------:|------------------------:|--------------------:|
@@ -128,13 +123,13 @@ Die Interpolation auf diesem Gitter ist die Hauptquelle des oben beschriebenen h
 | 64  | 4096   | 5.6×10⁻⁵ | 7.2×10⁻⁴ | 5.8×10⁻⁸ | 4.3×10⁻⁷ |
 | 132 | 17424  | 3.8×10⁻⁵ | 1.1×10⁻⁴ | 4.2×10⁻⁸ | 3.6×10⁻⁸ |
 
-In diesem Beispiel ergibt die automatische Winkelauflösung von „Je Richtung“, 0,4 mrad ($N=132$), ein kleines Residuum. Das Residuum ist ein Maximum über alle $\mathbf q$ und fällt daher nicht völlig glatt ab. Ein kleines Residuum allein zeigt nicht, dass die Strahlbasis, die Abtastung der Detektorränder oder das TDS-Modell ausreicht; prüfe diese getrennt.
+In diesem Beispiel ergibt die automatische Winkelauflösung von „Je Richtung“, 0,4 mrad ($N=132$), ein kleines Residuum. Das Residuum ist ein Maximum über alle $\mathbf q$ und fällt daher nicht völlig glatt ab. Ein kleines Residuum allein zeigt nicht, dass die Strahlbasis, die Abtastung der Detektorränder oder das TDS-Modell ausreicht; prüfen Sie diese getrennt.
 
 ---
 
 ## TDS und detektorselektierte Absorption
 
-Bei HAADF-STEM ist die inelastische Komponente aus der thermisch diffusen Streuung (TDS) oft die Hauptquelle des Bildkontrasts. **Je Richtung** behandelt TDS als die Menge an Intensität, die aus dem elastischen Kanal in einen gewählten Winkelbereich entfernt wird, dargestellt durch ein Absorptionspotential. Die Gleichungen dieses und des nächsten Abschnitts gelten für „Je Richtung“. Zu „Gemeinsame Matrix“ siehe [oben](#shared-matrix).
+Bei HAADF-STEM ist die inelastische Komponente aus der thermisch diffusen Streuung (TDS) oft die Hauptquelle des Bildkontrasts. **Je Richtung** behandelt TDS als die Menge an Intensität, die aus dem elastischen Kanal in einen gewählten Winkelbereich entfernt wird, dargestellt durch ein Absorptionspotential. Die Gleichungen dieses und des nächsten Abschnitts gelten für „Je Richtung“ (zu „Gemeinsame Matrix“ siehe [oben](#shared-matrix)).
 
 Für einen Detektor-Winkelbereich $\theta_1\leq\theta\leq\theta_2$ lässt sich der detektorselektierte Absorptions-Streufaktor konzeptionell schreiben als
 
@@ -143,7 +138,7 @@ $$f'_{\kappa}(\mathbf g;\theta_1,\theta_2)=
 \int_0^{2\pi}
 F_{\kappa}(\mathbf g,\theta,\phi)\,d\phi$$
 
-Hier ist $F_{\kappa}$ der Integrand des absorptiven Streufaktors in [Anhang A3.1](calculation.md). Der Ausdruck hängt nur vom Differenzvektor $\mathbf g$ ab und ist daher die lokale Näherung. Wählt man diesen Bereich passend zu einem BF-, ADF- oder HAADF-Detektor, so wird der TDS-Beitrag ausgewertet, der in diesen Detektor gelangt.
+Hier ist $F_{\kappa}$ der Integrand des absorptiven Streufaktors in [Anhang A3.1](calculation.md). Der Ausdruck hängt nur vom Differenzvektor $\mathbf g$ ab und ist daher die lokale Näherung.
 
 Die STEM-TDS-Intensität ist das Dickenintegral der detektorselektierten Absorption:
 
@@ -174,17 +169,13 @@ Das Absorptionspotential beschreibt die Schwächung der elastischen Welle, der D
 
 Bloch-Wellen-STEM ist schnell für hochperiodische, perfekte Kristalle und eignet sich gut für systematische Vergleiche von Dicke, Defokus und Detektorwinkeln. Für Defekte, große Superzellen oder nichtperiodische Strukturen können Methoden wie Frozen-Phonon-Multislice geeigneter sein, da sie nicht auf derselben Annahme einer kleinen periodischen Zelle beruhen.
 
-In ReciPro versteht man STEM am einfachsten wie folgt: man beginnt mit derselben konvergenten Welle wie bei CBED und ersetzt dann die Beugungsscheiben-Observable durch eine Detektorintegration über die Beugungsebene.
-
 ---
 
 ## Praktische Parameter
 
-- **Detektorwinkel**: BF / ABF / ADF / HAADF sind Definitionen von $D(\mathbf Q)$ und $f'_{\kappa}(\mathbf g;\theta_1,\theta_2)$.
 - **Strahlzahl**: Bei „Je Richtung“ reagieren hochfrequente Bildanteile und Channeling empfindlich auf **Wellen**. „Gemeinsame Matrix“ wählt den Bereich der Wellen automatisch.
 - **Dickenschritt** — Bei „Je Richtung“ die Schichtdicke halbieren und die Ergebnisse vergleichen. „Gemeinsame Matrix“ wählt die Tiefenschritte automatisch.
-- **Winkelauflösung**: Normalerweise **Auto** verwenden. Ein fester Wert legt die Schrittweite zwischen den Einfallsrichtungen fest (siehe [Winkelabtastung der Sonde](#angular-sampling)). Die Anzahl der Richtungen wächst umgekehrt proportional zum Quadrat der Schrittweite; bei **Je Richtung** hat diese Einstellung daher den größten Einfluss auf die Rechenzeit.
-- **TDS-Modell**: Für HAADF-$Z$-Kontrast ist der TDS-Term ebenso wichtig wie der elastische Term.
+- **Winkelauflösung**: Normalerweise **Auto** verwenden. Die Anzahl der Richtungen wächst umgekehrt proportional zum Quadrat der Schrittweite; bei **Je Richtung** hat diese Einstellung daher den größten Einfluss auf die Rechenzeit (siehe [Winkelabtastung der Sonde](#angular-sampling)).
 
 ## Siehe auch
 

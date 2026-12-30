@@ -4,13 +4,13 @@ La simulazione **HRTEM (High-Resolution Transmission Electron Microscopy)** calc
 
 ![Simulatore in modalità HRTEM](../../assets/cap-it-auto/FormImageSimulator-hrtem.png)
 
-> Questa pagina descrive tutte le impostazioni che compaiono sul lato destro quando **Modalità immagine = HRTEM**. Per i controlli sul lato sinistro — visualizzazione del risultato e regolazione della luminosità — vedere la [pagina panoramica](index.md#display-settings).
+> Per i controlli sul lato sinistro (visualizzazione del risultato e luminosità), vedere la [pagina panoramica](index.md#display-settings).
 
 ---
 
 ## Panoramica
 
-Un'immagine HRTEM si forma quando l'onda elettronica trasmessa attraverso il campione viene riprodotta sotto l'influenza delle aberrazioni della lente obiettivo. ReciPro calcola la propagazione dell'onda elettronica all'interno del campione con il metodo delle onde di Bloch (calcolo dinamico) e genera l'immagine HRTEM con l'approssimazione quasi coerente, usando una funzione di trasferimento complessa della lente, oppure con il metodo del coefficiente di trasmissione incrociata (TCC).
+Un'immagine HRTEM si forma quando l'onda elettronica trasmessa attraverso il campione viene riprodotta sotto l'influenza delle aberrazioni della lente obiettivo.
 
 ### Flusso di calcolo
 
@@ -46,13 +46,13 @@ Imposta le condizioni di imaging della lente obiettivo.
 | **β** | Semiangolo di illuminazione (mrad). Rappresenta l'effetto della dimensione finita della sorgente (coerenza spaziale) | 0 mrad (predefinito); 0.1–1.0 mrad |
 | **ΔV** | Larghezza a metà altezza della dispersione in energia degli elettroni (eV). Insieme a Cc determina la dispersione del fuoco dovuta all'aberrazione cromatica | 0.8 eV (predefinito); 0.5–2.0 eV |
 
-I valori predefiniti indicati sopra valgono solo al primo avvio; successivamente vengono ripristinati gli ultimi valori utilizzati. Internamente ΔV (FWHM) viene convertito in una deviazione standard $\sigma_V = \Delta V / (2\sqrt{2\ln 2})$ e la dispersione del fuoco è $\delta = C_c\,\sigma_V / V$. La funzione di aberrazione è
+I valori predefiniti indicati sopra valgono solo al primo avvio; successivamente vengono ripristinati gli ultimi valori utilizzati. ΔV (FWHM) viene convertito in una deviazione standard $\sigma_V = \Delta V / (2\sqrt{2\ln 2})$ e la dispersione del fuoco è $\delta = C_c\,\sigma_V / V$. La funzione di aberrazione è
 
 $$\chi(u) = \pi\lambda\,\Delta f\,u^2 + \tfrac{\pi}{2}\,C_s\lambda^3 u^4 ,$$
 
 e ciascuna onda diffratta viene moltiplicata per $\exp[-i\chi(u)]$, quindi **un Δf negativo corrisponde a sottofocalizzazione** (la convenzione in cui il defocus di Scherzer è negativo).
 
-> **Menu contestuale**: sul pannello Condizioni TEM si possono applicare con un solo clic **Imposta defocus a 0 nm** / **Imposta defocus al valore di Scherzer** / **Condizioni ideali (Cs, Cc, β, ΔV, Δf = 0)** (quest'ultima porta a 0 Cs, Cc, β, ΔV **e anche il defocus**). Lo stesso menu contiene quattro preimpostazioni di microscopio — *300kV Cold-FEG senza Cs (Cs 0, Cc 2.8, ΔV 0.3) ARM300F*, *200kV Schottky-FEG UHR (Cs 0.5, Cc 1.1, ΔV 0.8) 2100F*, *200kV Schottky-FEG HR (Cs 1.0, Cc 1.4, ΔV 0.8) 2100F* e *200kV Lab6 HR (Cs 1.0 , Cc 1.4, ΔV 2.0) 2100* — che impostano la tensione di accelerazione, Cs, Cc e ΔV come indicato nella voce e poi portano il defocus al valore di Scherzer (β resta invariato). La casella **Preimpostazioni** in basso a destra apre la finestra che memorizza le proprie condizioni (vedere [Elenco dei preset](index.md#preset-list)).
+> **Menu contestuale**: sul pannello Condizioni TEM si possono applicare con un solo clic **Imposta defocus a 0 nm** / **Imposta defocus al valore di Scherzer** / **Condizioni ideali (Cs, Cc, β, ΔV, Δf = 0)**. Lo stesso menu contiene quattro preimpostazioni di microscopio — *300kV Cold-FEG senza Cs (Cs 0, Cc 2.8, ΔV 0.3) ARM300F*, *200kV Schottky-FEG UHR (Cs 0.5, Cc 1.1, ΔV 0.8) 2100F*, *200kV Schottky-FEG HR (Cs 1.0, Cc 1.4, ΔV 0.8) 2100F* e *200kV Lab6 HR (Cs 1.0 , Cc 1.4, ΔV 2.0) 2100* — che impostano la tensione di accelerazione, Cs, Cc e ΔV come indicato nella voce e poi portano il defocus al valore di Scherzer (β resta invariato). La casella **Preimpostazioni** in basso a destra apre la finestra che memorizza le proprie condizioni (vedere [Elenco dei preset](index.md#preset-list)).
 
 ### Defocus di Scherzer
 
@@ -60,7 +60,7 @@ Il valore di defocus in prossimità del quale il contrasto di fase è ottimale, 
 
 $$\Delta f_{\text{Scherzer}} = -\sqrt{\tfrac{4}{3}\,C_s \lambda}\quad\left(\approx -1.155\,\sqrt{C_s \lambda}\right)$$
 
-Per un'aberrazione sferica positiva e un oggetto di fase debole, a questo defocus la PCTF è negativa su un ampio intervallo di frequenze spaziali, e le posizioni atomiche appaiono in genere scure. ReciPro adotta questo valore di Scherzer originale (ricavato ponendo il minimo della fase di aberrazione $\chi$ a $-2\pi/3$), e il valore mostrato nella GUI segue questa formula. Si noti che alcuni riferimenti utilizzano invece il valore di *Scherzer esteso* $-1.2\sqrt{C_s\lambda}$, che allarga ulteriormente la banda di trasferimento.
+Per un'aberrazione sferica positiva e un oggetto di fase debole, a questo defocus la PCTF è negativa su un ampio intervallo di frequenze spaziali, e le posizioni atomiche appaiono in genere scure. La formula è il valore di Scherzer originale (il minimo della fase di aberrazione $\chi$ è $-2\pi/3$). Alcuni riferimenti utilizzano invece il valore di *Scherzer esteso* $-1.2\sqrt{C_s\lambda}$, che allarga ulteriormente la banda di trasferimento.
 
 ---
 
@@ -86,7 +86,7 @@ $$E_\text{s}(u)=\exp\!\left[-\pi^2\beta^2u^2\left(\Delta f+C_s\lambda^2u^2\right
 
 ![Apertura obiettivo (opzione HRTEM)](../../assets/cap-it-auto/FormImageSimulator.splitContainer1.groupBoxOpticalProperty.groupBoxHREMoption1.png)
 
-Limita le onde diffratte che attraversano l'apertura obiettivo. Il calcolo delle onde di Bloch usa i fasci selezionati prendendo come obiettivo il numero indicato in **Onde**. L'apertura seleziona poi quali di questi fasci contribuiscono all'immagine (un fascio passa quando $|\mathbf{g}-\mathbf{c}| < 2\sin(\alpha_\text{obj}/2)/\lambda$, dove $\mathbf{c}$ è il centro dell'apertura). Se passano meno di due fasci, il calcolo si interrompe con un messaggio che chiede di allargare l'apertura.
+Limita le onde diffratte che attraversano l'apertura obiettivo. Tra i fasci selezionati prendendo come obiettivo il numero indicato in **Onde**, contribuiscono all'immagine quelli con $|\mathbf{g}-\mathbf{c}| < 2\sin(\alpha_\text{obj}/2)/\lambda$ ($\mathbf{c}$: centro dell'apertura). Se passano meno di due fasci, il calcolo si interrompe con un messaggio che chiede di allargare l'apertura.
 
 - **Dimensione** : semiangolo dell'apertura obiettivo (mrad, predefinito 12). Più è piccola, più onde diffratte ad alto angolo vengono tagliate e più i dettagli ad alta risoluzione risultano smussati. Viene mostrato il raggio equivalente nello spazio reciproco $\sin\theta/\lambda$ (nm⁻¹).
 - **Scost. X** / **Y** : spostamento del centro dell'apertura obiettivo (mrad). Usato per l'imaging in campo scuro con apertura decentrata; l'illuminazione in sé non viene inclinata.
@@ -104,10 +104,10 @@ Limita le onde diffratte che attraversano l'apertura obiettivo. Il calcolo delle
 
 Seleziona come viene inclusa la coerenza parziale (β e la dispersione del fuoco δ). L'onda uscente è calcolata per un'unica direzione di incidenza (l'asse del fascio); la divergenza dell'illuminazione e la dispersione in energia intervengono solo attraverso le funzioni di inviluppo indicate sotto.
 
-- **Immagine lineare** (modello quasi coerente) : calcolo poco costoso. Ciascuna onda diffratta $\psi_g$ dell'onda uscente dinamica viene moltiplicata per $\exp[-i\chi(g)]\,E_\text{s}(g)\,E_\text{c}(g)$ e le onde vengono sommate in modo coerente: $I(\mathbf{r}) = \left|\sum_g \psi_g\,e^{-i\chi(g)}\,E_\text{s}(g)\,E_\text{c}(g)\,e^{2\pi i\,\mathbf{g}\cdot\mathbf{r}}\right|^2$. È accurato quando l'immagine è dominata dall'interferenza con il fascio trasmesso (campioni sottili).
-- **Coef. trasmiss. incr.** (coefficiente di trasmissione incrociato) : calcolo costoso ma più accurato. Ogni coppia di fasci $(g,h)$ viene sommata con l'inviluppo mutuo; è il modello da usare per diffusori forti che eccitano molte onde diffratte intense. Il costo cresce come il quadrato del numero di fasci all'interno dell'apertura.
+- **Immagine lineare** (modello quasi coerente) : calcolo poco costoso. Ciascuna onda diffratta $\psi_g$ dell'onda uscente dinamica viene moltiplicata per $\exp[-i\chi(g)]\,E_\text{s}(g)\,E_\text{c}(g)$ e le onde vengono sommate in modo coerente. È accurato quando l'immagine è dominata dall'interferenza con il fascio trasmesso (campioni sottili).
+- **Coef. trasmiss. incr.** (coefficiente di trasmissione incrociato, TCC) : ogni coppia di fasci $(g,h)$ viene sommata con l'inviluppo mutuo. Il costo cresce come il quadrato del numero di fasci all'interno dell'apertura, ma l'interferenza tra le onde diffratte è trattata in modo più accurato; da usare per diffusori forti che eccitano molte onde diffratte intense.
 
-Per i dettagli, vedere [Appendice A3.2 — Formazione dell'immagine HRTEM](../appendix/a3-bloch-wave/hrtem.md).
+Per le equazioni, vedere [Appendice A3.2 — Formazione dell'immagine HRTEM](../appendix/a3-bloch-wave/hrtem.md).
 
 ---
 
@@ -135,7 +135,7 @@ Facendo variare sia lo spessore sia il defocus si ottiene una matrice di immagin
 ![Proprietà dell'immagine](../../assets/cap-it-auto/FormImageSimulator.splitContainer1.groupBoxSimulation.panelModeOptions.panelImageProperties.groupBoxImageProperty.png)
 
 - **Dimensione (L×A)** : numero di pixel dell'immagine simulata (512×512 per impostazione predefinita).
-- **Risoluzione** : risoluzione di campionamento (pm/px, predefinito 2). Il campo visivo è Dimensione × Risoluzione, quindi un valore più piccolo campiona le frange più finemente su un'area più piccola. L'immagine è sintetizzata con una somma di Fourier diretta sui fasci in ogni pixel (senza FFT), per cui il tempo di calcolo dipende dal numero di pixel e dal numero di fasci, non da questo valore.
+- **Risoluzione** : risoluzione di campionamento (pm/px, predefinito 2). Il campo visivo è Dimensione × Risoluzione, quindi un valore più piccolo campiona le frange più finemente su un'area più piccola. Il tempo di calcolo dipende dal numero di pixel e dal numero di fasci, non da questo valore.
 
 ---
 

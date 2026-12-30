@@ -14,8 +14,7 @@ A janela é dividida em duas metades. O **lado esquerdo** exibe o resultado da s
 
 ## Esta página e as páginas de cada modo
 
-- **Esta página (visão geral)**: as operações comuns a todos os modos, junto com os **controles de exibição e ajuste do resultado no lado esquerdo**.
-- **Páginas de cada modo**: todas as configurações que aparecem no **lado direito** naquele modo, descritas de modo que cada página seja autossuficiente (por isso algumas configurações aparecem em mais de uma página).
+Esta página cobre as operações comuns a todos os modos e os **controles de exibição e ajuste do resultado no lado esquerdo**. Para as configurações que aparecem no **lado direito**, consulte a página de cada modo.
 
 | Modo | Conteúdo | Página |
 |------|----------|------|
@@ -27,7 +26,7 @@ A janela é dividida em duas metades. O **lado esquerdo** exibe o resultado da s
 
 ## Atalhos de teclado e mouse
 
-Os resultados são exibidos como um ou mais painéis de imagem. Eles usam a [navegação de visualização de imagem](../21-shortcuts.md) padrão do ReciPro, e todos os painéis se deslocam e dão zoom em conjunto.
+Os resultados são exibidos como um ou mais painéis de imagem, que se deslocam e dão zoom em conjunto.
 
 | Atalho | Ação |
 |----------|--------|
@@ -36,7 +35,7 @@ Os resultados são exibidos como um ou mais painéis de imagem. Eles usam a [nav
 | Arrastar com o botão esquerdo / arrastar com o botão do meio | Deslocar a imagem (todos os painéis se movem em conjunto) |
 | Roda do mouse para cima / para baixo | Aproximar (×2) / afastar (×1/2) na posição do cursor |
 | Arrastar uma caixa com o botão direito | Aproximar na região selecionada |
-| Clique direito / clique duplo direito | Afastar (×1/1.2) |
+| Clique direito / clique duplo direito | Afastar (×1/1.2; um clique duplo conta como dois) |
 | <kbd>CTRL</kbd> + arrastar uma caixa com o botão direito | Selecionar uma área retangular |
 | Clique duplo esquerdo em um painel | Maximizar esse painel / restaurar a grade (layouts com vários painéis) |
 | Mover o mouse (sem botão) | Ler a posição (pm) e o valor do pixel na posição do cursor |
@@ -75,23 +74,19 @@ Essas combinações também aparecem no menu **Dicas de atalhos** da janela.
 
 O **Modo de imagem** no canto superior direito seleciona o tipo de cálculo. Os painéis à direita (**Propriedades ópticas** e **Configurações de simulação**) mudam de acordo com o modo escolhido.<div style="clear: both;"></div>
 
-- **HRTEM** — imagens de franjas de rede de TEM de alta resolução → [Simulação HRTEM](1-hrtem-simulation.md)
-- **STEM** — imagens de microscopia eletrônica de transmissão por varredura → [Simulação STEM](2-stem-simulation.md)
-- **Potential** — potencial cristalino projetado → [Simulação de potencial](3-potential-simulation.md)
-
 ---
 
 ## Área da imagem (lado esquerdo)
 
 A metade esquerda da janela mostra a imagem simulada. A barra de status na parte superior informa a posição do cursor (**X:**, **Y:**) e o **Valor:** da imagem (intensidade) sob o cursor, ao lado de uma escala de intensidade **Baixo → Alto** que reflete o mapa de cores e a faixa de brilho atuais.
 
-Quando várias imagens são produzidas (uma imagem em série, ou a magnitude/fase de um potencial), elas são dispostas em grade, e todos os painéis dão zoom e se deslocam em conjunto.
+Quando várias imagens são produzidas (uma imagem em série, ou a magnitude/fase de um potencial), elas são dispostas em grade.
 
 ---
 
 ## Exibição e ajuste dos resultados (painel esquerdo) {#display-settings}
 
-O painel no canto inferior esquerdo ajusta a aparência do resultado — brilho, cor, normalização e sobreposições. Essas opções valem para todos os modos e têm efeito sem recalcular.
+O painel no canto inferior esquerdo ajusta a aparência do resultado. As configurações valem para todos os modos e têm efeito sem recalcular.
 
 ### Ajustar
 
@@ -99,7 +94,7 @@ O painel no canto inferior esquerdo ajusta a aparência do resultado — brilho,
 
 - **Min** / **Max** : extremos inferior (preto) e superior (branco) da faixa de intensidade exibida. Use as barras deslizantes para ajustar o contraste.
 - **Cor** : escala de cores da imagem — **Gray scale** (tons de cinza) ou **Cold-warm** (do azul ao vermelho).
-- **Desfoque gaussiano (FWHM)** : quando marcado, aplica um desfoque gaussiano com a largura a meia altura (pm) indicada à direita, aproximando uma resolução finita (função de espalhamento pontual). Enquanto estiver marcado, as imagens recém-calculadas também são desfocadas. A FWHM é convertida em pixels com a **Resolução** (pm/px) com que cada imagem foi calculada.
+- **Desfoque gaussiano (FWHM)** : quando marcado, aplica um desfoque gaussiano com a largura a meia altura (pm) indicada à direita, aproximando uma resolução finita (função de espalhamento pontual). As imagens recém-calculadas também são desfocadas. A FWHM é convertida em pixels com a **Resolução** (pm/px) com que cada imagem foi calculada.
 
 ### Normalização
 
@@ -107,14 +102,14 @@ O painel no canto inferior esquerdo ajusta a aparência do resultado — brilho,
 
 - **Por imagem** : quando marcado, normaliza cada imagem separadamente (quando desmarcado, toda a série compartilha uma escala comum).
 - **Min** / **Max** : fixa o extremo inferior / superior da normalização no valor indicado à direita, em vez do mínimo / máximo da imagem.
-- **EDX comum** : exibido apenas enquanto um [mapa EDX](2-stem-simulation.md#stem-edx) é mostrado e a execução produziu mais de um canal; coloca todos os canais da mesma grandeza numa mesma faixa de exibição. Os mapas EDX nunca são reescalados por **Min** / **Max**: o seu extremo inferior é fixo em 0 e apenas o extremo superior segue **Por imagem** / **EDX comum**.
+- **EDX comum** : exibido apenas enquanto um [mapa EDX](2-stem-simulation.md#stem-edx) é mostrado e a execução produziu mais de um canal. Coloca os canais da mesma grandeza (vacâncias de camada interna ou fótons de raios X) numa mesma faixa de exibição. O extremo inferior da faixa de exibição dos mapas EDX é sempre 0, e o extremo superior segue **Por imagem** / **EDX comum** (**Min** / **Max** não se aplicam).
 - Este grupo fica oculto no modo Potencial.
 
 ### Imagem STEM
 
 ![Imagem STEM](../../assets/cap-pt-auto/FormImageSimulator.splitContainer1.panelDisplaySettings.groupBoxSTEMoption3.png)
 
-Exibido apenas no modo STEM. Seleciona qual componente de espalhamento da imagem STEM calculada é exibido (**Elástico**, **TDS** ou **Elástico & TDS**). Se a mesma execução também calculou [mapas STEM-EDX](2-stem-simulation.md#stem-edx), **EDX** fica disponível como quarta opção. Por ser específico do STEM, também é descrito na página [Simulação STEM](2-stem-simulation.md).
+Exibido apenas no modo STEM. Seleciona qual componente de espalhamento da imagem STEM calculada é exibido (**Elástico**, **TDS** ou **Elástico & TDS**, e **EDX** quando a execução também calculou [mapas STEM-EDX](2-stem-simulation.md#stem-edx)). Para detalhes, consulte [Simulação STEM](2-stem-simulation.md#stem-display-target).
 
 ### Exibição
 
@@ -122,7 +117,7 @@ Exibido apenas no modo STEM. Seleciona qual componente de espalhamento da imagem
 
 Define os elementos sobrepostos à imagem.
 
-- **Célula** : sobrepõe o contorno da célula unitária projetada, para relacionar o contraste da imagem com a rede cristalina. As arestas paralelas a **a**, **b** e **c** são desenhadas em vermelho, verde e azul, centradas no centro da imagem.
+- **Célula** : sobrepõe o contorno da célula unitária projetada no centro da imagem. As arestas paralelas a **a**, **b** e **c** são desenhadas em vermelho, verde e azul.
 - **Texto** : sobrepõe o rótulo de cada painel — a espessura `t=` e o desfoco `f=` (nm) em HRTEM / STEM, ou o nome do painel (por exemplo *Ug magnitude*) no modo Potencial. É possível especificar **Tam.** (tamanho da fonte) e **Cor**.
 - **Escala** : sobrepõe uma barra de escala. É possível especificar **Compr.** (nm) e **Cor**.
 
@@ -135,19 +130,24 @@ Define os elementos sobrepostos à imagem.
 - **Simular** : executa o cálculo com o cristal, as condições do microscópio, a espessura, o desfoco e as configurações de exibição atuais.
 - **Parar** : interrompe o cálculo em andamento (exibido apenas durante o cálculo).
 - **Tempo real** : quando marcado, recalcula imediatamente à medida que o cristal é girado (oculto no modo STEM).
-- **Predefinições** : mostra/oculta a janela de predefinições, que armazena e recupera condições de imagem TEM (veja [Lista de predefinições](#preset-list) abaixo).
+- **Predefinições** : mostra ou oculta a janela [Lista de predefinições](#preset-list).
 
 ### Lista de predefinições {#preset-list}
 
-A janela **Lista de predefinições** guarda instantâneos nomeados das configurações do simulador. Um instantâneo armazena o modo de imagem, a tensão de aceleração, Cs, Cc, ΔV, o desfoco, β, a abertura da objetiva (tamanho e deslocamento), o modelo de coerência parcial do HRTEM, a espessura, o modo único/série, quais grandezas uma série varre (espessura / desfoco) com o seu **Início / Passo / Núm**, as listas de espessura / desfoco em série, o tamanho e a resolução da imagem, o número de feixes difratados e as configurações STEM (método de cálculo, ângulo de convergência, ângulos do detector, tamanho da fonte, espessura das fatias, resolução angular (**Auto** ou um valor), **Calcular mapas EDX** e **Séries de linhas (Kα, Lα…)**). A lista é salva com as configurações do ReciPro e persiste após reiniciar. As predefinições salvas por versões anteriores não guardam as configurações de modo único/série; aplicá-las deixa essas configurações inalteradas.
+Esta janela guarda instantâneos nomeados das configurações do simulador. A lista é salva com as configurações do ReciPro e persiste após reiniciar. Um instantâneo armazena:
 
-Ao carregar predefinições nomeadas ou arquivos `.rpis` salvos na v.4.957 ou anteriores, a resolução angular do STEM passa para **Auto**. Além disso, os arquivos da v.4.956 ou anteriores mantêm o método STEM atual. Confira esses dois ajustes antes de comparar resultados. Outros campos ausentes do arquivo recebem os valores iniciais da janela.
+- o modo de imagem, a tensão de aceleração, Cs, Cc, ΔV, o desfoco, β, a abertura da objetiva (tamanho e deslocamento), o modelo de coerência parcial do HRTEM, a espessura, o tamanho e a resolução da imagem e o número de ondas de Bloch
+- o modo único/série, as grandezas que uma série varre (espessura / desfoco), o seu **Início / Passo / Núm** e as listas de valores
+- para imagens de potencial, as opções de exibição (**Ug** / **U′g**, magnitude e fase ou partes real e imaginária, e quais delas são mostradas)
+- para STEM, o ângulo de convergência, os ângulos do detector, o tamanho da fonte, a espessura das fatias, a resolução angular (**Auto** ou um valor), o método de cálculo, **Calcular mapas EDX** e **Séries de linhas (Kα, Lα…)**
+
+Ao carregar predefinições ou arquivos `.rpis` salvos na v.4.957 ou anteriores, a resolução angular do STEM passa para **Auto**; os arquivos da v.4.956 ou anteriores também mantêm o método STEM atual. Confira esses dois ajustes antes de comparar resultados. Os arquivos da v.4.957 ou anteriores também deixam inalteradas as opções de exibição do potencial. As predefinições sem as configurações de modo único/série deixam as atuais inalteradas. Outros campos ausentes recebem os valores iniciais da janela.
 
 - Clicar numa entrada a aplica imediatamente.
 - **OK** fecha a janela e mantém as configurações atuais; **Cancelar** (ou <kbd>Esc</kbd>) fecha-a e restaura as configurações que estavam em vigor quando a janela foi aberta.
-- **Gerenciar a lista de predefinições** : quando marcado, clicar numa entrada apenas a seleciona (sem aplicá-la) e aparecem a caixa **Nome** e os botões **Adicionar** / **Substituir** / **Renomear** / **Excluir**. **Adicionar** acrescenta as configurações atuais com o nome indicado, **Substituir** sobrescreve no próprio lugar a entrada selecionada com as configurações atuais e o nome da caixa **Nome**, e **Renomear** altera apenas o seu nome.
+- **Gerenciar a lista de predefinições** : quando marcado, clicar numa entrada apenas a seleciona (sem aplicá-la) e aparecem a caixa **Nome** e os botões **Adicionar** / **Substituir** / **Renomear** / **Excluir**. **Adicionar** acrescenta as configurações atuais com o nome indicado, **Substituir** sobrescreve a entrada selecionada com as configurações atuais e o nome da caixa **Nome**, e **Renomear** altera apenas o seu nome.
 
-As predefinições de microscópio (ARM300F, 2100F, …) não estão nesta lista; elas ficam no menu de clique direito de **Condições TEM** (veja [Simulação HRTEM](1-hrtem-simulation.md#tem-conditions)).
+As predefinições de microscópio (ARM300F, 2100F, …) ficam no menu de clique direito de **Condições TEM** (veja [Simulação HRTEM](1-hrtem-simulation.md#tem-conditions)).
 
 ---
 
@@ -155,10 +155,13 @@ As predefinições de microscópio (ARM300F, 2100F, …) não estão nesta lista
 
 ![Menu Arquivo](../../assets/cap-pt-auto/FormImageSimulator.menuStrip1.fileToolStripMenuItem.png)
 
-- **Salvar imagem** : salva **Como imagem (formato PNG)...**, **Como imagem (formato TIFF)...** ou **Como metarquivo (EMF/SVG/PDF)...**. PNG e o metarquivo (EMF, SVG ou PDF, conforme o tipo de arquivo escolhido na caixa de diálogo de salvamento) salvam o que é exibido (faixa de exibição e escala de cores); **Salvar individualmente no modo de imagem em série** (ativado por padrão) grava cada painel em seu próprio arquivo, em vez de uma única imagem em mosaico. O TIFF sempre grava um arquivo de ponto flutuante por painel, sem sobreposições. Ele armazena os valores de pixel após a **Normalização** (e após o **Desfoque gaussiano (FWHM)**, se aplicado), e não a faixa de exibição de **Ajustar**. Com os valores padrão (**Min** 0, **Max** 1, **Por imagem**), a escala de cada imagem é ajustada para 0–1, exceto nos mapas EDX. Para exportar os valores originais do cálculo, desative **Min**, **Max** e **Desfoque gaussiano (FWHM)**. Quando ativado, o desfoque também se aplica aos mapas EDX. A etiqueta TIFF *ImageDescription* indica em inglês o que representam os valores dos pixels (grandeza, se foram escalados para exibição, desfoque), além da espessura, do desfoco e do tamanho do pixel. Nas imagens STEM e HRTEM, ela também registra as condições do cálculo (cristal, número de feixes, óptica, modelos, configurações diferentes do padrão) e a versão do ReciPro; as funções de macro `STEM.RunInfo()` e `HRTEM.RunInfo()` retornam essas condições como texto.
+- **Salvar imagem** : salva **Como imagem (formato PNG)...**, **Como imagem (formato TIFF)...** ou **Como metarquivo (EMF/SVG/PDF)...**. **Salvar individualmente no modo de imagem em série** (ativado por padrão) grava cada painel em seu próprio arquivo, em vez de uma única imagem em mosaico.
+    - PNG e o metarquivo (EMF, SVG ou PDF, conforme o tipo de arquivo escolhido na caixa de diálogo de salvamento) salvam o que é exibido (faixa de exibição e escala de cores).
+    - O TIFF sempre grava um arquivo de ponto flutuante por painel. Os valores de pixel refletem a **Normalização** e o **Desfoque gaussiano (FWHM)**, mas não a faixa de exibição de **Ajustar**; com os valores padrão (**Min** 0, **Max** 1, **Por imagem**), a escala de cada imagem é ajustada para 0–1, exceto nos mapas EDX. Para exportar os valores originais do cálculo, desative **Min**, **Max** e **Desfoque gaussiano (FWHM)**.
+    - A etiqueta TIFF *ImageDescription* indica o que representam os valores dos pixels (grandeza, se foram escalados para exibição, desfoque), além da espessura, do desfoco e do tamanho do pixel. Nas imagens STEM e HRTEM, ela também registra as condições do cálculo e a versão do ReciPro; as funções de macro `STEM.RunInfo()` e `HRTEM.RunInfo()` retornam essas condições como texto.
 - **Copiar imagem** : copia para a área de transferência **como imagem** ou **como metarquivo (EMF)**.
-- **Sobrepor símbolos** (ativado por padrão) — Sobrepõe a célula unitária, os rótulos e a barra de escala nos arquivos PNG, EMF, SVG e PDF e nas imagens da área de transferência (bitmap ou EMF). O TIFF mantém os valores sem sobreposições. SVG e PDF só podem ser salvos em arquivos.
-- **Carregar parâmetros TEM...** / **Salvar parâmetros TEM...** : leem ou gravam as configurações do simulador num arquivo XML (`*.rpis`). O arquivo contém os mesmos itens de uma [predefinição](#preset-list) — modo de imagem, tensão de aceleração, aberrações, desfoco, abertura da objetiva, espessura e as configurações de modo único/série, tamanho e resolução da imagem, configurações STEM etc. —, de modo que as condições podem ser guardadas ou compartilhadas entre computadores. Os itens desconhecidos são ignorados; um arquivo que não pode ser lido é informado com uma mensagem. Carregar não recalcula a imagem.
+- **Sobrepor símbolos** (ativado por padrão) — Sobrepõe a célula unitária, os rótulos e a barra de escala nos arquivos PNG, EMF, SVG e PDF e nas imagens da área de transferência. O TIFF mantém os valores sem sobreposições.
+- **Carregar parâmetros TEM...** / **Salvar parâmetros TEM...** : leem ou gravam os mesmos itens de uma [predefinição](#preset-list) num arquivo XML (`*.rpis`), de modo que as condições podem ser guardadas ou compartilhadas entre computadores. Os itens desconhecidos são ignorados. Carregar não recalcula a imagem.
 
 ## Menu Ajuda
 
@@ -166,7 +169,7 @@ As predefinições de microscópio (ARM300F, 2100F, …) não estão nesta lista
 
 - **Conceito básico da simulação HRTEM** : abre a explicação da formação da imagem HRTEM ([Apêndice A3.2](../appendix/a3-bloch-wave/hrtem.md)).
 
-A biblioteca de cálculo já não é escolhida nesta janela: a síntese da imagem HRTEM usa automaticamente a biblioteca nativa (C++/Eigen) quando ela está disponível. Para deixar de usá-la, ative **Opções ▸ Desativar biblioteca Crystallography.Native (requer reinício)** na [janela principal](../0-main-window.md).
+A síntese da imagem HRTEM usa automaticamente a biblioteca nativa (C++/Eigen) quando ela está disponível. Para deixar de usá-la, ative **Opções ▸ Desativar biblioteca Crystallography.Native (requer reinício)** na [janela principal](../0-main-window.md).
 
 ---
 

@@ -24,37 +24,35 @@
 | Comprendre les symboles des groupes d'espace et les relations groupe–sous-groupe | [2. Informations de symétrie](2-symmetry-information.md) | [Annexe A4. Symétrie et groupes d'espace](appendix/a4-symmetry-space-groups/index.md), [Symboles des groupes d'espace et diagrammes](appendix/a4-symmetry-space-groups/symbols-and-diagrams.md), [Relations groupe–sous-groupe](appendix/a4-symmetry-space-groups/group-subgroup-relations.md) |
 
 ## Fonctionnalités
-* **Interface graphique complète**. Pilotez ReciPro à l'aide des menus et des commandes à l'écran. Vous pouvez aussi charger des fichiers de cristaux par glisser-déposer, exécuter des macros et commander ReciPro depuis des programmes externes.
-* **Liste des cristaux** : Gérer plusieurs cristaux à la fois ; pas besoin d'ouvrir une fenêtre distincte pour chaque cristal.
-* **Base de données de groupes d'espace** : Base de données intégrée couvrant les 230 groupes d'espace des International Tables Volume A, plus 530 symboles de Hall, avec éléments de symétrie, positions de Wyckoff et règles d'extinction. Les éléments de symétrie et les positions générales peuvent être dessinés sous forme de diagrammes schématiques dans le style des *International Tables* Vol. A (voir [2. Informations de symétrie](2-symmetry-information.md)).
+* **Interface graphique complète** : Pilotez ReciPro à l'aide des menus et des commandes à l'écran. Les fichiers de cristaux peuvent aussi être chargés par glisser-déposer.
+* **Liste des cristaux** : Gérer plusieurs cristaux à la fois.
+* **Base de données de groupes d'espace** : Les 230 groupes d'espace des International Tables Volume A et 530 symboles de Hall, avec éléments de symétrie, positions de Wyckoff et règles d'extinction. Des diagrammes schématiques des éléments de symétrie et des positions générales peuvent être dessinés (voir [2. Informations de symétrie](2-symmetry-information.md)).
 * **Informations atomiques** : Facteurs de diffusion (rayons X, électron, neutron), énergies de rayons X caractéristiques, rapports isotopiques, etc. pour les éléments H (1) – Cf (98).
-* **Rotation flexible du cristal** : Définir l'orientation par indices d'axe de zone / de plan cristallin ou par glissement de la souris. La notation de Miller-Bravais (4 indices *hkil*) est prise en charge pour les cristaux hexagonaux et les cristaux trigonaux décrits en axes hexagonaux. L'état de rotation est synchronisé entre toutes les fenêtres de simulation.
-* **Simulation de diffraction** : Diffraction électronique cinématique et dynamique (méthode des ondes de Bloch), diffraction des rayons X (y compris caméras à précession et back-Laue), diffraction électronique en précession (PED) et diffraction électronique à faisceau convergent (CBED). Une simulation de porte-objet MET relie le cliché de diffraction aux angles d'inclinaison du porte-objet.
-* **Simulation HRTEM / STEM** : Simulation d'image TEM haute résolution avec modèles de cohérence partielle ; STEM avec diffusion thermique diffuse.
-* **Simulation EBSD** : Clichés EBSD dynamiques (ondes de Bloch) projetés à partir d'un master pattern sur toute la sphère, pondérés par les distributions Monte-Carlo des électrons rétrodiffusés ; les master patterns peuvent être enregistrés et rechargés. Les clichés expérimentaux peuvent être indexés par recherche Radon ou par dictionnaire, avec calibration automatique de la géométrie du détecteur (voir [12. Simulation EBSD](12-ebsd-simulation.md)).
+* **Rotation flexible du cristal** : Définir l'orientation par indices d'axe de zone / de plan cristallin ou par glissement de la souris ; toutes les fenêtres de simulation la suivent. La notation de Miller-Bravais (4 indices *hkil*) est prise en charge pour les cristaux hexagonaux et les cristaux trigonaux décrits en axes hexagonaux.
+* **Simulation de diffraction** : Diffraction électronique cinématique et dynamique (méthode des ondes de Bloch), diffraction des rayons X (y compris caméras à précession et back-Laue), diffraction électronique en précession (PED) et diffraction électronique à faisceau convergent (CBED). Le cliché peut être relié aux angles d'inclinaison du porte-objet MET.
+* **Simulation HRTEM / STEM** : Images TEM haute résolution avec modèles de cohérence partielle ; images STEM avec diffusion thermique diffuse.
+* **Simulation EBSD** : Un master pattern sur toute la sphère (ondes de Bloch) est pondéré par les distributions Monte-Carlo des électrons rétrodiffusés et projeté sur le détecteur. Les clichés expérimentaux peuvent être indexés par recherche Radon ou par dictionnaire, avec calibration automatique de la géométrie du détecteur (voir [12. Simulation EBSD](12-ebsd-simulation.md)).
 * **Trajectoires électroniques** : Simulation Monte-Carlo des trajectoires électroniques dans l'échantillon (voir [8. Trajectoires électroniques](8-electron-trajectory.md)).
-* **Indexation des taches** : [Spot ID v2](11-spot-id-v2.md) détecte, ajuste et indexe les taches de diffraction sur une image expérimentale. [Spot ID v1](10-spot-id.md) recherche des axes de zone à partir des distances et des angles entre taches que vous saisissez.
+* **Indexation des taches** : Détection et indexation des taches d'une image expérimentale ([Spot ID v2](11-spot-id-v2.md)), et recherche d'axes de zone à partir des distances et des angles entre taches que vous saisissez ([Spot ID v1](10-spot-id.md)).
 * **Macro** : Macro à syntaxe Python pour automatiser les opérations (voir [20. Macro](20-macro/index.md)).
-* **Thème clair / sombre** : L'interface suit un mode de couleur clair ou sombre sélectionnable.
+* **Thème clair / sombre**
 
 ## Configuration requise
-
-Ces exigences s'appliquent à la v.4.952 et aux versions ultérieures. Les versions plus anciennes nécessitent un .NET Desktop Runtime plus ancien : 10.0 pour v.4.910–v.4.951 et 9.0 pour v.4.895–v.4.909.
 
 | Élément | Minimum | Recommandé |
 |------|---------|-------------|
 | Système d'exploitation | Windows avec [.NET Desktop Runtime 11.0](https://dotnet.microsoft.com/download/dotnet/11.0) (Windows on ARM64 pris en charge) | Windows 11 |
-| GPU | OpenGL 1.3 | GPU externe avec OpenGL 4.3 |
+| GPU | OpenGL 1.3 | GPU dédié avec OpenGL 4.3 |
 | Mémoire | – | 16 Go ou plus |
 | CPU | – | 8 cœurs ou plus (pour les calculs dynamiques) |
 
-**Windows on ARM (natif, expérimental)** : Un package portable ARM64 natif expérimental (`ReciPro-v.X_arm64.zip`, self-contained — aucune installation du .NET Runtime requise) est disponible sur la [page des releases](https://github.com/seto77/ReciPro/releases/latest). Les packages x64 ordinaires s'exécutent également sous Windows ARM64 grâce à l'émulation intégrée. Consultez la section [Dépannage](troubleshooting.md#windows-on-arm) pour les notes de configuration et les limitations.
+**Windows on ARM** : Un package portable ARM64 natif expérimental (`ReciPro-v.X_arm64.zip`) est disponible sur la [page des releases](https://github.com/seto77/ReciPro/releases/latest). Les packages x64 ordinaires s'exécutent également grâce à l'émulation. Consultez la section [Dépannage](troubleshooting.md#windows-on-arm) pour les notes de configuration et les limitations.
 
-**macOS (non officiel)** : ReciPro ne prend officiellement en charge que Windows, mais il a été rapporté que le package ZIP portable **win-x64** fonctionne sur macOS (Apple Silicon) à l'aide du wrapper Wine Sikarugir combiné au pilote OpenGL Mesa3D. Un guide de configuration publié par un utilisateur est disponible à l'adresse <https://github.com/Ryo-fkushima/ReciPro_macOS_memo>. Notez que cette voie n'est pas officiellement prise en charge et que certains symboles (Å, exposants, flèches) peuvent s'afficher incorrectement. Le ZIP ARM64 ne fonctionne **pas** sous macOS + Wine, et la voie actuelle x64 + Rosetta 2 devrait cesser de fonctionner à partir de macOS 28 (automne 2027) — voir [Dépannage](troubleshooting.md#mac-linux) pour les détails.
+**macOS (non officiel)** : ReciPro ne prend officiellement en charge que Windows, mais il a été rapporté que le ZIP portable **win-x64** fonctionne sur macOS (Apple Silicon) avec un wrapper Wine. Voir [Dépannage](troubleshooting.md#mac-linux) pour la procédure et les limitations.
 
 ## Comment utiliser ce manuel
 
-Ce manuel sur GitHub Pages constitue la référence actuelle. Utilisez la navigation à gauche pour parcourir par chapitre, ou la recherche dans l'en-tête pour trouver un nom de fonction ou un libellé d'interface. Les anciens manuels PDF sont conservés à des fins d'archivage.
+Ce manuel sur GitHub Pages est la version actuelle. Utilisez la navigation à gauche pour parcourir par chapitre, ou la recherche dans l'en-tête pour trouver un nom de fonction ou un libellé d'interface. Les anciens manuels PDF sont conservés à titre de référence.
 
 * **PDF archivé (anglais) :** <https://raw.githubusercontent.com/seto77/ReciPro/master/ReciPro/doc/ReciProManual(en).pdf>
 * **PDF archivé (japonais) :** <https://raw.githubusercontent.com/seto77/ReciPro/master/ReciPro/doc/ReciProManual(ja).pdf>
@@ -71,4 +69,4 @@ Ce manuel sur GitHub Pages constitue la référence actuelle. Utilisez la naviga
 ## Licence
 ReciPro est distribué sous la [licence MIT](https://github.com/seto77/ReciPro/blob/master/LICENSE.md).
 
-Les tables d'ionisation de couche interne fournies ne sont **pas** couvertes par cette licence : elles constituent une forme reconditionnée d'un jeu de données publié séparément sous CC BY 4.0 ([DOI 10.5281/zenodo.22643468](https://doi.org/10.5281/zenodo.22643468)). Les tables de facteurs de diffusion atomique fournies, utilisées par la source Temari de la fenêtre Interaction du faisceau, ne sont **pas** non plus couvertes par cette licence : elles constituent une forme reconditionnée d'un autre jeu de données publié séparément sous CC BY 4.0 ([DOI 10.5281/zenodo.22820415](https://doi.org/10.5281/zenodo.22820415)). L'attribution complète et les autres composants fournis figurent dans [THIRD-PARTY-NOTICES.md](https://github.com/seto77/ReciPro/blob/master/THIRD-PARTY-NOTICES.md).
+Les tables d'ionisation de couche interne fournies ([DOI 10.5281/zenodo.22643468](https://doi.org/10.5281/zenodo.22643468)) et les tables de facteurs de diffusion atomique de la source Temari de la fenêtre Interaction du faisceau ([DOI 10.5281/zenodo.22820415](https://doi.org/10.5281/zenodo.22820415)) ne sont **pas** couvertes par cette licence : elles constituent des formes reconditionnées de jeux de données publiés sous CC BY 4.0. L'attribution complète et les autres composants fournis figurent dans [THIRD-PARTY-NOTICES.md](https://github.com/seto77/ReciPro/blob/master/THIRD-PARTY-NOTICES.md).

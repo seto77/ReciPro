@@ -1,6 +1,6 @@
 # CBED-Berechnung
 
-CBED (konvergente Elektronenbeugung) wendet den [dynamischen Kern](calculation.md) auf viele Einfallsrichtungen des Strahls an und ordnet die Ergebnisse anschließend in Beugungsscheiben ein. SAED hat eine Einfallsrichtung; CBED behandelt jeden Punkt innerhalb der sondenformenden (Kondensor-)Blende als **partielle einfallende ebene Welle** und löst das Bloch-Wellen-Problem für jeden einzelnen davon.
+CBED (konvergente Elektronenbeugung) behandelt jeden Punkt innerhalb der sondenformenden (Kondensor-)Blende als **partielle einfallende ebene Welle**, führt die [dynamische Berechnung](calculation.md) für jede Einfallsrichtung durch und ordnet die resultierenden Intensitäten an den entsprechenden Positionen in den Beugungsscheiben an.
 
 ---
 
@@ -25,19 +25,17 @@ Eine repräsentative Linsenphase, mit Defokus $\Delta f$ und sphärischer Aberra
 
 $$\chi(\mathbf K)=\pi\lambda|\mathbf K|^2\Delta f+\frac{\pi}{2}C_s\lambda^3|\mathbf K|^4+\cdots$$
 
-In ReciPro wird dieser Ausdruck durch die Einstellungen für Aberration, Blende und Konvergenzwinkel gesteuert.
+Davon verwendet die CBED-Simulation von ReciPro nur den halben Konvergenzwinkel; Aberrationen sind nicht enthalten.
 
 ---
 
 ## Dynamische Berechnung für jede Richtung
 
-Bei CBED wird jedes $\mathbf K$ innerhalb der Blende als ein paralleler einfallender Strahl behandelt. Der konzeptionelle Ablauf ist:
+Jedes $\mathbf K$ innerhalb der Blende wird als ein paralleler einfallender Strahl behandelt:
 
 1. Bestimmen Sie den gebrochenen Referenzwellenvektor $\mathbf k_0(\mathbf K)$ aus $\mathbf K$ und der Probenoberflächennormalen.
 2. Wählen Sie die reflektierten Strahlen mit der Reihungsgröße $R_{\mathbf g}=|\mathbf g|Q_{\mathbf g}^2$ aus.
 3. Bauen Sie die Strukturmatrix $\mathbf A$ auf und berechnen Sie die Transmissionskoeffizienten $T_{\mathbf g}(t;\mathbf K)$ bei der Dicke $t$.
-
-Dies ist die Berechnung der Transmissionskoeffizienten aus dem [dynamischen Kern](calculation.md), wiederholt für jede abgetastete Einfallsrichtung. Bei der Eigenwertmethode lässt sich für eine Dickenreihe die Eigenlösung einer gegebenen Richtung wiederverwenden, und nur die Ausbreitungsfaktoren müssen aktualisiert werden.
 
 ---
 
@@ -49,19 +47,15 @@ $$I_{\mathrm{CBED}}(\mathbf Q)=
 \sum_{\mathbf K\in\mathrm{aperture}}
 \left|\psi_{\mathbf K}(\mathbf Q,t)\right|^2$$
 
-Interferieren überlappende gebeugte Wellen kohärent, müssen ihre Amplituden vor der Bildung des Betragsquadrats summiert werden. Im LACBED-Modus gibt ReciPro nur die Scheibe des durchgehenden Strahls (000) aus und lässt Beiträge überlappender Nachbarscheiben weg.
+ReciPro addiert auch dort Intensitäten, wo sich Scheiben überlappen; die Interferenz zwischen Scheiben wird nicht berechnet. Im LACBED-Modus gibt ReciPro nur die Scheibe des durchgehenden Strahls (000) aus und lässt Beiträge überlappender Nachbarscheiben weg.
 
 ---
 
 ## Was CBED zeigt
 
-CBED macht die Dickenabhängigkeit der Bloch-Wellen-Lösung als Intensitätsstruktur innerhalb der Beugungsscheiben sichtbar.
-
 - Eine Änderung der Dicke verändert die Oszillationen im Scheibeninneren, die HOLZ-Linien und die Kossel–Möllenstedt-Streifen.
 - Eine Änderung der Einfallsorientierung verändert, welche Reflexe stark angeregt werden.
 - Eine Vergrößerung des Konvergenzwinkels verbreitert die Scheiben und kann Überlappungen sowie Informationen aus Laue-Zonen höherer Ordnung sichtbar machen.
-
-CBED ist daher der direkteste Weg, das Bloch-Wellen-Ergebnis als Scheibenmuster in der Beugungsebene zu betrachten. In ReciPro versteht man es am besten als Kombination aus Diskretisierung des konvergenten Strahls, einer dynamischen Lösung pro Richtung und der Anordnung in Scheibenfeldern.
 
 ---
 
@@ -69,8 +63,6 @@ CBED ist daher der direkteste Weg, das Bloch-Wellen-Ergebnis als Scheibenmuster 
 
 - **Strahlzahl**: Starke Zonenachsenbedingungen und HOLZ-Linien-Details erfordern viele reflektierte Strahlen. Prüfen Sie, wie sich das Scheibeninnere ändert, wenn die maximale Bloch-Wellen-Zahl erhöht wird.
 - **Winkelabtastung**: Ist die $\mathbf K$-Abtastung innerhalb der Blende zu grob, wird die Scheibenintensität körnig. Größere Konvergenzwinkel erfordern eine feinere Abtastung.
-- **Dicke**: Bei äquidistanten Dicken verwendet **Auto** die Matrix-Exponential-Methode und wiederholt die Ausbreitung um jeweils einen Dickenschritt. Bei ungleichmäßigen Abständen wechselt **Auto** zur Eigenwertmethode, die eine einzige Eigenlösung für alle Dicken wiederverwendet.
-- **Kohärenz**: Unterscheiden Sie Bedingungen, bei denen eine inkohärente Intensitätssumme ausreicht, von solchen, bei denen eine kohärente Amplitudensummation erforderlich ist.
 
 ## Siehe auch
 

@@ -1,6 +1,6 @@
 # HRTEM-Bildentstehung
 
-Das HRTEM-Bild entsteht aus der Wellenfunktion an der Austrittsfläche — den Transmissionskoeffizienten $T_{\mathbf g}$ aus dem [dynamischen Kern](calculation.md) —, indem diese durch die Objektivlinse geführt wird. ReciPro bietet zwei Modelle: die schnelle **quasi-kohärente** Näherung und das Modell des **Transmissions-Kreuzkoeffizienten (TCC)**, das die Interferenz zwischen allen Strahlenpaaren beibehält. Siehe auch die GUI-Seite [HRTEM-Simulator](../../9-hrtem-stem-simulator/1-hrtem-simulation.md).
+Das HRTEM-Bild entsteht aus der Wellenfunktion an der Austrittsfläche — den Transmissionskoeffizienten $T_{\mathbf g}$ aus dem [dynamischen Kern](calculation.md) —, indem diese durch die Objektivlinse geführt wird. ReciPro bietet zwei Modelle: die schnelle **quasi-kohärente** Näherung und das Modell des **Transmissions-Kreuzkoeffizienten (TCC)**, das die Interferenz zwischen allen Strahlenpaaren beibehält. Zu den Einstellungen siehe die Seite [HRTEM-Simulator](../../9-hrtem-stem-simulator/1-hrtem-simulation.md).
 
 ---
 
@@ -33,7 +33,7 @@ $$A(\mathbf u) = \begin{cases} 1 & (\mathbf u\ \text{inside the objective apertu
 
 ## Quasi-kohärentes Modell
 
-Eine schnelle Näherung: jeder gebeugte Strahl wird durch die Linsenübertragung moduliert und durch Kohärenz-Einhüllende gedämpft, dann kohärent aufsummiert.
+Jeder gebeugte Strahl wird durch die Linsenübertragung moduliert und durch Kohärenz-Einhüllende gedämpft, dann kohärent aufsummiert.
 
 $$I(\mathbf R) = |\psi(\mathbf R)|^2$$
 
@@ -59,31 +59,19 @@ $$E_c(\mathbf u, \mathbf u') = \exp\!\left[-\tfrac{1}{2}\left(\pi\lambda\Delta_0
 
 $$E_s(\mathbf u, \mathbf u') = \exp\!\left[-\pi^2\beta^2\left\{\Delta f(\mathbf u-\mathbf u') + \lambda^2 C_s\!\left(u^2\mathbf u - u'^2\mathbf u'\right)\right\}^2\right]$$
 
-Setzt man $\mathbf u' = \mathbf 0$ — Interferenz des Strahls $\mathbf u$ mit dem transmittierten Strahl —, erhält man die Einzelfrequenz-Einhüllenden $E_c(\mathbf u)$ und $E_s(\mathbf u)$ des obigen quasi-kohärenten Modells zurück. Der andere Grenzfall, $\mathbf u' \to \mathbf u$, ergibt $E_c = E_s = 1$ und damit den unten verwendeten Diagonalterm $\mathrm{TCC}(\mathbf u,\mathbf u) = A(\mathbf u)^2$.
+Setzt man $\mathbf u' = \mathbf 0$ — Interferenz des Strahls $\mathbf u$ mit dem transmittierten Strahl —, erhält man die Einhüllenden $E_c(\mathbf u)$ und $E_s(\mathbf u)$ des quasi-kohärenten Modells zurück.
 
 ---
 
 ## Senkung des Rechenaufwands des TCC-Modells
 
-Die Doppelsumme des TCC-Modells wertet $\mathrm{TCC}$ einmal pro Strahlenpaar aus und ist daher aufwendig. Da die Bildintensität $I(\mathbf R)$ reell ist, lässt sich der Aufwand etwa halbieren.
-
-Erstens tragen Strahlen außerhalb der Objektivblende ($A(\mathbf K+\mathbf G)=0$) nicht bei, sodass es genügt, **nur über die Strahlen innerhalb der Blende ($A=1$)** zu summieren.
-
-Zweitens ist der TCC hermitesch,
+Strahlen außerhalb der Objektivblende ($A=0$) tragen nicht bei, sodass die Summe **nur über die Strahlen innerhalb der Blende ($A=1$)** läuft. Außerdem ist der TCC hermitesch,
 
 $$\mathrm{TCC}(\mathbf u', \mathbf u) = \mathrm{TCC}(\mathbf u, \mathbf u')^{*}$$
 
-($A$ ist reell; $E_c, E_s$ sind reelle Funktionen, invariant unter $\mathbf u\leftrightarrow\mathbf u'$; der Phasenterm $\exp[-i\{\chi(\mathbf u)-\chi(\mathbf u')\}]$ wird komplex konjugiert). Zusammen mit $\exp[2\pi i(\mathbf H-\mathbf G)\cdot\mathbf R]=\bigl(\exp[2\pi i(\mathbf G-\mathbf H)\cdot\mathbf R]\bigr)^{*}$ und $T_{\mathbf h}T_{\mathbf g}^{*}=\bigl(T_{\mathbf g}T_{\mathbf h}^{*}\bigr)^{*}$ sind die Terme $(\mathbf g,\mathbf h)$ und $(\mathbf h,\mathbf g)$ zueinander komplex konjugiert, sodass ihre Summe dem Doppelten des Realteils entspricht:
-
-$$F(\mathbf g,\mathbf h) + F(\mathbf h,\mathbf g) = 2\,\mathrm{Re}\{F(\mathbf g,\mathbf h)\}, \qquad F(\mathbf g,\mathbf h) \equiv T_{\mathbf g}T_{\mathbf h}^{*}\,\exp[2\pi i(\mathbf G-\mathbf H)\cdot\mathbf R]\,\mathrm{TCC}(\mathbf K+\mathbf G,\ \mathbf K+\mathbf H)$$
-
-Die Doppelsumme reduziert sich daher auf die Diagonale plus das obere Dreieck (eine Seite, sobald den Strahlen eine beliebige Ordnung zugewiesen ist) und halbiert die Zahl der $\mathrm{TCC}$-Auswertungen:
+sodass die Terme $(\mathbf g,\mathbf h)$ und $(\mathbf h,\mathbf g)$ zueinander komplex konjugiert sind und ihre Summe dem Doppelten des Realteils entspricht. Sobald den Strahlen eine beliebige Ordnung zugewiesen ist, reduziert sich die Doppelsumme auf die Diagonalterme ($\mathrm{TCC}(\mathbf u,\mathbf u)=A(\mathbf u)^2$) plus das obere Dreieck, was die Zahl der $\mathrm{TCC}$-Auswertungen etwa halbiert:
 
 $$I(\mathbf R) = \sum_{\mathbf g} |T_{\mathbf g}|^2\,A(\mathbf K+\mathbf G)^2 \;+\; 2\sum_{\mathbf g}\sum_{\mathbf h > \mathbf g} \mathrm{Re}\!\left\{ T_{\mathbf g}T_{\mathbf h}^{*}\,\exp[2\pi i(\mathbf G-\mathbf H)\cdot\mathbf R]\,\mathrm{TCC}(\mathbf K+\mathbf G,\ \mathbf K+\mathbf H)\right\}$$
-
-Für den Diagonalterm gilt $\mathrm{TCC}(\mathbf u,\mathbf u)=A(\mathbf u)^2$, d. h. $|T_{\mathbf g}|^2$ innerhalb der Blende.
-
-Darüber hinaus nimmt der Phasenfaktor $\exp[2\pi i(\mathbf G-\mathbf H)\cdot\mathbf R]$ innerhalb dieser Summe vielfach denselben Wert an. Das Speichern und Wiederverwenden dieser Werte beschleunigt die Berechnung weiter.
 
 ---
 

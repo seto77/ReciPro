@@ -4,13 +4,13 @@ A simulação **HRTEM (High-Resolution Transmission Electron Microscopy)** calcu
 
 ![Simulador no modo HRTEM](../../assets/cap-pt-auto/FormImageSimulator-hrtem.png)
 
-> Esta página aborda todas as configurações que aparecem no lado direito quando **Modo de imagem = HRTEM**. Para os controles do lado esquerdo — exibição do resultado e ajuste do brilho — consulte a [página de visão geral](index.md#display-settings).
+> Para os controles do lado esquerdo (exibição do resultado e brilho), consulte a [página de visão geral](index.md#display-settings).
 
 ---
 
 ## Visão geral
 
-Uma imagem HRTEM se forma quando a onda eletrônica transmitida pela amostra é projetada sob a influência das aberrações da lente objetiva. O ReciPro calcula a propagação da onda eletrônica dentro da amostra pelo método de ondas de Bloch (cálculo dinâmico) e gera a imagem HRTEM pela aproximação quase coerente com uma função complexa da lente ou pelo método dos coeficientes cruzados de transmissão (TCC).
+Uma imagem HRTEM se forma quando a onda eletrônica transmitida pela amostra é projetada sob a influência das aberrações da lente objetiva.
 
 ### Fluxo de cálculo
 
@@ -46,13 +46,13 @@ Define as condições de imagem da lente objetiva.
 | **β** | Semiângulo de iluminação (mrad). Representa o efeito do tamanho finito da fonte (coerência espacial) | 0 mrad (padrão); 0.1–1.0 mrad |
 | **ΔV** | Largura a meia altura da dispersão de energia dos elétrons (eV). Junto com Cc, determina a dispersão de foco devida à aberração cromática | 0.8 eV (padrão); 0.5–2.0 eV |
 
-Os padrões acima valem apenas na primeira execução; depois disso, os últimos valores usados são restaurados. Internamente, ΔV (FWHM) é convertido num desvio padrão $\sigma_V = \Delta V / (2\sqrt{2\ln 2})$ e a dispersão de foco é $\delta = C_c\,\sigma_V / V$. A função de aberração é
+Os padrões acima valem apenas na primeira execução; depois disso, os últimos valores usados são restaurados. ΔV (FWHM) é convertido em um desvio padrão $\sigma_V = \Delta V / (2\sqrt{2\ln 2})$, e a dispersão de foco é $\delta = C_c\,\sigma_V / V$. A função de aberração é
 
 $$\chi(u) = \pi\lambda\,\Delta f\,u^2 + \tfrac{\pi}{2}\,C_s\lambda^3 u^4 ,$$
 
 e cada onda difratada é multiplicada por $\exp[-i\chi(u)]$, de modo que **Δf negativo é subfoco** (a convenção em que o desfoco de Scherzer é negativo).
 
-> **Menu de clique direito**: no painel Condições TEM é possível aplicar com um único clique **Definir desfoco como 0 nm** / **Definir desfoco com o valor de Scherzer** / **Condições ideais (Cs, Cc, β, ΔV, Δf = 0)** (este último define Cs, Cc, β, ΔV **e o desfoco** como 0). O mesmo menu contém quatro predefinições de microscópio — *300kV Cold-FEG sem Cs (Cs 0, Cc 2.8, ΔV 0.3) ARM300F*, *200kV Schottky-FEG UHR (Cs 0.5, Cc 1.1, ΔV 0.8) 2100F*, *200kV Schottky-FEG HR (Cs 1.0, Cc 1.4, ΔV 0.8) 2100F* e *200kV Lab6 HR (Cs 1.0 , Cc 1.4, ΔV 2.0) 2100* — que definem a tensão de aceleração, Cs, Cc e ΔV conforme escrito no item e, em seguida, definem o desfoco com o valor de Scherzer (β não é alterado). A caixa de seleção **Predefinições**, no canto inferior direito, abre a janela que armazena as suas próprias condições (veja [Lista de predefinições](index.md#preset-list)).
+> **Menu de clique direito**: no painel Condições TEM é possível aplicar com um único clique **Definir desfoco como 0 nm** / **Definir desfoco com o valor de Scherzer** / **Condições ideais (Cs, Cc, β, ΔV, Δf = 0)**. O mesmo menu contém quatro predefinições de microscópio — *300kV Cold-FEG sem Cs (Cs 0, Cc 2.8, ΔV 0.3) ARM300F*, *200kV Schottky-FEG UHR (Cs 0.5, Cc 1.1, ΔV 0.8) 2100F*, *200kV Schottky-FEG HR (Cs 1.0, Cc 1.4, ΔV 0.8) 2100F* e *200kV Lab6 HR (Cs 1.0 , Cc 1.4, ΔV 2.0) 2100* — que definem a tensão de aceleração, Cs, Cc e ΔV conforme escrito no item e, em seguida, definem o desfoco com o valor de Scherzer (β não é alterado). A caixa de seleção **Predefinições**, no canto inferior direito, abre a janela que armazena as suas próprias condições (veja [Lista de predefinições](index.md#preset-list)).
 
 ### Desfoco de Scherzer
 
@@ -60,7 +60,7 @@ O valor de desfoco próximo do qual o contraste de fase é ótimo, calculado a p
 
 $$\Delta f_{\text{Scherzer}} = -\sqrt{\tfrac{4}{3}\,C_s \lambda}\quad\left(\approx -1.155\,\sqrt{C_s \lambda}\right)$$
 
-Com aberração esférica positiva e um objeto de fase fraca, a PCTF nesse foco é negativa em uma ampla faixa de frequências espaciais e as posições atômicas geralmente aparecem escuras. O ReciPro adota este valor original de Scherzer (derivado ao fixar o mínimo da fase de aberração $\chi$ em $-2\pi/3$), e o valor exibido na GUI segue esta fórmula. Observe que algumas referências usam, em vez disso, o valor de *Scherzer estendido* $-1.2\sqrt{C_s\lambda}$, que alarga ainda mais a banda de transferência.
+Com aberração esférica positiva e um objeto de fase fraca, a PCTF nesse foco é negativa em uma ampla faixa de frequências espaciais e as posições atômicas geralmente aparecem escuras. A fórmula é o valor original de Scherzer (o mínimo da fase de aberração $\chi$ é $-2\pi/3$). Algumas referências usam, em vez disso, o valor de *Scherzer estendido* $-1.2\sqrt{C_s\lambda}$, que alarga ainda mais a banda de transferência.
 
 ---
 
@@ -86,7 +86,7 @@ $$E_\text{s}(u)=\exp\!\left[-\pi^2\beta^2u^2\left(\Delta f+C_s\lambda^2u^2\right
 
 ![Abertura da objetiva (opção HRTEM)](../../assets/cap-pt-auto/FormImageSimulator.splitContainer1.groupBoxOpticalProperty.groupBoxHREMoption1.png)
 
-Restringe as ondas difratadas que passam pela abertura da objetiva. O próprio cálculo de ondas de Bloch usa os feixes selecionados tendo como meta o número definido em **Ondas**. A abertura seleciona então quais desses feixes contribuem para a imagem (um feixe passa quando $|\mathbf{g}-\mathbf{c}| < 2\sin(\alpha_\text{obj}/2)/\lambda$, sendo $\mathbf{c}$ o centro da abertura). Se menos de dois feixes passarem, o cálculo é interrompido com uma mensagem pedindo que você aumente a abertura.
+Restringe as ondas difratadas que passam pela abertura da objetiva. Entre os feixes selecionados tendo como meta o número definido em **Ondas**, contribuem para a imagem os que satisfazem $|\mathbf{g}-\mathbf{c}| < 2\sin(\alpha_\text{obj}/2)/\lambda$ ($\mathbf{c}$: centro da abertura). Se menos de dois feixes passarem, o cálculo é interrompido com uma mensagem pedindo que você aumente a abertura.
 
 - **Tamanho** : semiângulo da abertura da objetiva (mrad, padrão 12). Quanto menor, mais ondas difratadas de alto ângulo são cortadas e mais suaves ficam os detalhes de alta resolução. O raio equivalente no espaço recíproco $\sin\theta/\lambda$ (nm⁻¹) é exibido.
 - **Deslocamento X** / **Y** : deslocamento do centro da abertura da objetiva (mrad). Usado para imagens de campo escuro com abertura deslocada; a iluminação em si não é inclinada.
@@ -104,10 +104,10 @@ Restringe as ondas difratadas que passam pela abertura da objetiva. O próprio c
 
 Seleciona como a coerência parcial (β e a dispersão de foco δ) é incluída. A onda de saída é calculada para uma única direção incidente (o eixo do feixe); a dispersão da iluminação e a dispersão de energia entram apenas por meio das funções envelope abaixo.
 
-- **Imagem linear** (modelo quase coerente) : computacionalmente barato. Cada onda difratada $\psi_g$ da onda de saída dinâmica é multiplicada por $\exp[-i\chi(g)]\,E_\text{s}(g)\,E_\text{c}(g)$ e as ondas são somadas coerentemente: $I(\mathbf{r}) = \left|\sum_g \psi_g\,e^{-i\chi(g)}\,E_\text{s}(g)\,E_\text{c}(g)\,e^{2\pi i\,\mathbf{g}\cdot\mathbf{r}}\right|^2$. Preciso quando a imagem é dominada pela interferência com o feixe transmitido (amostras finas).
-- **Coef. cruz. de transm.** (coeficiente de transmissão cruzada) : computacionalmente caro, porém mais preciso. Cada par de feixes $(g,h)$ é somado com o envelope mútuo, e é o modelo a usar para espalhadores fortes que excitam muitas ondas difratadas intensas. O custo cresce com o quadrado do número de feixes dentro da abertura.
+- **Imagem linear** (modelo quase coerente) : computacionalmente barato. Cada onda difratada $\psi_g$ da onda de saída dinâmica é multiplicada por $\exp[-i\chi(g)]\,E_\text{s}(g)\,E_\text{c}(g)$ e as ondas são somadas coerentemente. Preciso quando a imagem é dominada pela interferência com o feixe transmitido (amostras finas).
+- **Coef. cruz. de transm.** (coeficiente de transmissão cruzada, TCC) : cada par de feixes $(g,h)$ é somado com o envelope mútuo. O custo cresce com o quadrado do número de feixes dentro da abertura, mas a interferência entre as ondas difratadas é tratada com mais precisão; use-o para espalhadores fortes que excitam muitas ondas difratadas intensas.
 
-Para mais detalhes, consulte o [Apêndice A3.2 — Formação da imagem HRTEM](../appendix/a3-bloch-wave/hrtem.md).
+Para as equações, consulte o [Apêndice A3.2 — Formação da imagem HRTEM](../appendix/a3-bloch-wave/hrtem.md).
 
 ---
 
@@ -135,7 +135,7 @@ Varrer espessura e desfoco produz uma matriz de imagens linhas × colunas. O cam
 ![Propriedades da imagem](../../assets/cap-pt-auto/FormImageSimulator.splitContainer1.groupBoxSimulation.panelModeOptions.panelImageProperties.groupBoxImageProperty.png)
 
 - **Tamanho (L×A)** : número de pixels da imagem simulada (512×512 por padrão).
-- **Resolução** : resolução de amostragem (pm/px, padrão 2). O campo de visão é Tamanho × Resolução, de modo que um valor menor amostra as franjas com mais detalhe numa área menor. A imagem é sintetizada por uma soma de Fourier direta sobre os feixes em cada pixel (sem FFT), portanto o tempo de cálculo depende do número de pixels e do número de feixes, e não deste valor.
+- **Resolução** : resolução de amostragem (pm/px, padrão 2). O campo de visão é Tamanho × Resolução, de modo que um valor menor amostra as franjas com mais detalhe numa área menor. O tempo de cálculo depende do número de pixels e do número de feixes, e não deste valor.
 
 ---
 

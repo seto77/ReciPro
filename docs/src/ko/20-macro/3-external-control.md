@@ -4,7 +4,7 @@ title: 외부 제어 (명령줄 및 명명된 파이프)
 
 # 외부 제어 (명령줄 및 명명된 파이프)
 
-ReciPro 매크로는 내장 편집기뿐 아니라 **애플리케이션 외부에서도** 실행할 수 있습니다. 두 가지 방식이 있습니다.
+ReciPro 매크로는 **애플리케이션 외부에서도** 실행할 수 있습니다. 두 가지 방식이 있습니다.
 
 | 방식 | 형태 | 주요 용도 |
 |-----------|-------|-------------|
@@ -27,7 +27,7 @@ ReciPro.exe /m <macro.mcr> [/o <result.txt>] [/x]
 | `/o <file>` | *Quiet* 모드에서는 매크로 오류 대화 상자를 표시하지 않고 `print()` 출력과 오류 추적 정보를 `<file>`에 UTF-8로 기록합니다. 실패하면 프로세스 종료 코드는 **1**입니다. |
 | `/x` | 매크로가 끝나면 ReciPro를 닫습니다(일괄 처리 시 권장 — 종료 코드는 프로세스가 끝나야 호출자에게 전달됩니다). |
 
-`/o` 가 없으면 오류가 일반 대화 상자로 표시됩니다(매크로 개발 중에 유용). `/o`를 사용해 무인 실행할 때는 파일이나 폴더 선택 대화 상자를 여는 매크로 호출을 피하세요. 구문 오류·실행 시 오류·매크로 파일 없음·결과 파일 쓰기 실패 모두 종료 코드 1로 끝납니다.
+`/o` 가 없으면 오류가 일반 대화 상자로 표시됩니다. 무인 실행할 때는 파일이나 폴더 선택 대화 상자를 여는 매크로 호출을 피하세요. 매크로 파일이 없거나 결과 파일을 쓰지 못한 경우에도 종료 코드 1로 끝납니다.
 
 ### 예: 배치 파일
 
@@ -50,7 +50,7 @@ if ($p.ExitCode -ne 0) { Get-Content C:\work\result.txt }
 
 ## 명명된 파이프 리스너
 
-ReciPro가 실행 중일 때, Windows 명명된 파이프 **`\\.\pipe\ReciPro.Macro.v1`** 를 통해 다른 프로그램의 매크로를 받을 수 있습니다. 클라이언트가 매크로를 쓰면 ReciPro가 실행하고 클라이언트가 결과를 되읽는, 단순한 요청/응답 방식이며 Python·PowerShell·C# 등 파일을 열 수 있는 무엇에서든 사용할 수 있습니다.
+다른 프로그램은 Windows 명명된 파이프 **`\\.\pipe\ReciPro.Macro.v1`** 를 통해 실행 중인 ReciPro에 매크로를 보내고, 같은 파이프에서 결과를 되읽을 수 있습니다. Python·PowerShell·C# 등 파일을 열 수 있는 무엇에서든 사용할 수 있습니다.
 
 ### 활성화
 
@@ -76,11 +76,11 @@ ReciPro가 실행 중일 때, Windows 명명된 파이프 **`\\.\pipe\ReciPro.Ma
 | 상태 | Python 스코프는 **매크로 편집기와 공유되며 명령 사이에 유지**됩니다 — 한 명령에서 정의한 변수를 다음 명령에서 볼 수 있습니다. |
 | 인스턴스 | ReciPro 프로세스가 여러 개 실행 중이면 첫 번째 프로세스만 대기합니다. |
 
-응답은 매크로가 **끝난 뒤** 전송되므로, 오래 걸리는 시뮬레이션은 클라이언트에서 그만큼 기다리기만 하면 됩니다 — 완료 감지는 자동입니다.
+응답은 매크로가 **끝난 뒤** 전송됩니다. 실행 시간에는 제한이 없습니다.
 
 ### Python: 최소 예제
 
-클라이언트 쪽은 평범한 CPython입니다 — `numpy`, `pandas`, Jupyter 무엇이든 쓸 수 있습니다. 파이프 자체에는 추가 패키지가 필요 없습니다.
+클라이언트 쪽은 평범한 CPython이므로 `numpy`, `pandas`, Jupyter를 쓸 수 있습니다. 파이프 자체에는 추가 패키지가 필요 없습니다.
 
 ```python
 with open(r'\\.\pipe\ReciPro.Macro.v1', 'r+b', buffering=0) as f:
@@ -137,16 +137,6 @@ ReciPro.DifSim.SaveAsPng(r"{png}")
     print('done:', cif)
 ```
 
-### Python: 경사 시리즈
-
-```python
-for i in range(10):
-    recipro(f'''
-ReciPro.Dir.RotateAroundAxisInDeg(1, 0, 0, 1)
-ReciPro.DifSim.SaveAsPng(r"C:\\data\\tilt_{i:02d}.png")
-''')
-```
-
 ### Python: 스폿 데이터를 pandas로
 
 `ReciPro.DifSim.SpotInfo()` 는 CSV 문자열을 반환하므로 `print()` 한 뒤 클라이언트에서 파싱합니다.
@@ -157,13 +147,6 @@ import io, pandas as pd
 csv_text = recipro('print(ReciPro.DifSim.SpotInfo())')
 df = pd.read_csv(io.StringIO(csv_text))
 print(df.head())
-```
-
-### Python: 명령 사이에 상태가 유지됨
-
-```python
-recipro('n = ReciPro.CrystalList.Count')   # 변수를 정의해 두면...
-print(recipro('print(n * 2)'))             # ...이후 명령에서 사용할 수 있음
 ```
 
 ### PowerShell
@@ -222,10 +205,10 @@ Console.WriteLine(ReciPro("print(ReciPro.CrystalList.Count)"));
 
 ### 주의점 및 제한
 
-- 요청을 읽는 시간과 응답을 쓰는 시간에는 각각 30초의 제한이 있습니다. 매크로 실행에는 이 제한이 적용되지 않습니다. 실행이 끝나면 응답을 보냅니다.
-- JSON 응답의 비 ASCII 문자는 `\uXXXX` 로 이스케이프됩니다(JSON 표준). JSON 파서를 거치면 원래대로 복원됩니다.
-- ReciPro가 실행 중이 아니거나 리스너가 꺼져 있으면 클라이언트의 연결이 실패하거나 시간 초과됩니다 — 먼저 ReciPro를 실행하세요.
-- 서버는 한 번에 연결 하나만 받습니다. 다른 스크립트에서 오래 걸리는 명령을 실행 중이면 새 연결이 실패하거나 시간 초과가 발생할 수 있습니다. 실행이 끝날 때까지 기다리거나 다시 연결하세요.
+- 응답을 쓰는 시간에도 요청을 읽는 시간과 마찬가지로 30초의 제한이 있습니다.
+- JSON 응답의 비 ASCII 문자는 `\uXXXX` 로 이스케이프됩니다. JSON 파서를 거치면 원래대로 복원됩니다.
+- ReciPro가 실행 중이 아니거나 리스너가 꺼져 있으면 클라이언트의 연결이 실패하거나 시간 초과됩니다.
+- 서버는 한 번에 연결 하나만 받습니다. 다른 스크립트에서 오래 걸리는 명령을 실행 중이면 새 연결이 실패하거나 시간 초과가 발생할 수 있습니다. 끝날 때까지 기다리거나 다시 시도하세요. 매크로 창에서 매크로가 실행 중일 때는 요청이 실행되지 않으며 `error` 는 `Another macro is running.` 이 됩니다.
 
 ---
 

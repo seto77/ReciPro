@@ -1,18 +1,18 @@
 # Simulazione del potenziale
 
-La **simulazione del potenziale** calcola e visualizza la distribuzione 2D del potenziale del cristallo. Non viene applicato alcun effetto di trasferimento dell'immagine (aberrazioni delle lenti, rivelatore): visualizza il potenziale proiettato del cristallo stesso.
+La **simulazione del potenziale** calcola e visualizza la distribuzione 2D del potenziale proiettato del cristallo.
 
 ![Potential mode of the simulator](../../assets/cap-it-auto/FormImageSimulator-potential.png)
 
-> Questa pagina copre tutte le impostazioni che compaiono sul lato destro quando **Modalità immagine = Potential**. Per la visualizzazione del risultato, la regolazione della luminosità e gli altri controlli sul lato sinistro, vedere la [pagina panoramica](index.md#display-settings).
+> Per i controlli sul lato sinistro (visualizzazione del risultato e luminosità), vedere la [pagina panoramica](index.md#display-settings).
 
 ---
 
 ## Panoramica
 
-Gli elettroni all'interno di un cristallo vengono diffusi dal potenziale del cristallo. La sua distribuzione è alla base di tutti i fenomeni di diffrazione e di formazione dell'immagine ed è un'informazione chiave per comprendere la struttura del cristallo. Poiché questa modalità non include né aberrazioni delle lenti né effetti dinamici dipendenti dallo spessore, è particolarmente adatta all'esame della struttura stessa.
+Poiché questa modalità non include né aberrazioni delle lenti, né effetti del rivelatore, né effetti dinamici dipendenti dallo spessore, è particolarmente adatta all'esame della struttura cristallina stessa.
 
-> **In modalità potenziale i pannelli per lo spessore del campione, la normalizzazione dell'intensità e la modalità singola/seriale non vengono visualizzati.** Tra le condizioni TEM è attiva solo la tensione di accelerazione.
+> In modalità potenziale i pannelli per lo spessore del campione, la normalizzazione dell'intensità e la **Modalità singola/seriale** non vengono visualizzati.
 
 ---
 
@@ -22,7 +22,7 @@ Gli elettroni all'interno di un cristallo vengono diffusi dal potenziale del cri
 
 - **Tensione di accel.** — tensione di accelerazione (kV). Determina la lunghezza d'onda dell'elettrone ed è usata per calcolare i coefficienti di Fourier $U_g$ del potenziale.
 
-> **Defocus, Cs, Cc, β, ΔV e la PCTF sono inattivi in modalità potenziale** (non viene applicata alcuna ottica di formazione dell'immagine) e appaiono in grigio.
+> **Defocus, Cs, Cc, β, ΔV e la CTF sono inattivi in modalità potenziale** e appaiono in grigio.
 
 ---
 
@@ -63,7 +63,7 @@ $U_g$ e $U'_g$ possono essere mostrati contemporaneamente (per ciascuno selezion
 
 ![Onde](../../assets/cap-it-auto/FormImageSimulator.splitContainer1.groupBoxSimulation.panelModeOptions.panelImageProperties.groupBoxDiffractedWaves.png)
 
-- Numero richiesto di fasci diffratti i cui coefficienti di Fourier del potenziale entrano nella sintesi di Fourier (predefinito 80). Valori più grandi includono frequenze spaziali più elevate e riproducono dettagli più fini del potenziale.
+- Numero di fasci diffratti usati nella sintesi di Fourier del potenziale (predefinito 80). Valori più grandi includono frequenze spaziali più elevate e riproducono dettagli più fini del potenziale.
 
 ---
 

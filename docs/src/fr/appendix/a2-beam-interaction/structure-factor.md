@@ -1,6 +1,6 @@
 # Facteur de structure
 
-Le facteur de diffusion atomique décrit un seul atome ; le **facteur de structure** décrit comment tous les atomes de la maille diffusent *ensemble*. C'est la grandeur que l'onglet **Réflexions** tabule (`F_real`, `F_inv`, $\lvert F\rvert$, $F^2$), et il constitue le lien entre la physique atomique de la page précédente et les intensités diffractées.
+Le **facteur de structure** est la somme des ondes diffusées par tous les atomes de la maille, compte tenu de leurs phases. L'onglet **Réflexions** en liste les parties réelle et imaginaire, le module et le module au carré (`F_real`, `F_inv`, $\lvert F\rvert$, $F^2$).
 
 === "X-ray"
     ![Réflexions — X-ray](../../../assets/cap-fr-auto/FormBeamInteraction-xray-reflections.png)
@@ -22,13 +22,12 @@ $$F_{\mathbf g} = \sum_{j} o_j\, f_j(s,E)\, T_j(\mathbf g)\, \exp\!\left(-2\pi i
 - $o_j$ : **occupancy** du site (taux d'occupation, fractionnaire, pour une occupation partielle ou mixte).
 - $f_j(s,E)$ : le facteur de diffusion atomique de l'atome $j$ pour le faisceau courant — $f_0+f'-if''$ pour les rayons X dans la [convention de phase](index.md#phase-convention) de ReciPro, $f_e$ pour les électrons, $b$ pour les neutrons.
 - $T_j(\mathbf g)$ : le facteur de Debye–Waller (ci-dessous).
-- La phase $-2\pi i$ suit la [convention](index.md#phase-convention) de ReciPro.
 
-L'intensité est le module au carré,
+L'intensité cinématique est proportionnelle au module au carré :
 
-$$I_{\mathbf g} \;\propto\; \lvert F_{\mathbf g}\rvert^2 = F_\text{real}^2 + F_\text{inv}^2 ,$$
+$$I_{\mathbf g} \;\propto\; \lvert F_{\mathbf g}\rvert^2 = F_\text{real}^2 + F_\text{inv}^2 .$$
 
-ce qui correspond à la colonne $F^2$ du tableau. `F_real` et `F_inv` sont les parties réelle et imaginaire du facteur de structure complexe. Même avec des facteurs atomiques purement réels, $F_{\mathbf g}$ est en général complexe pour une structure non centrosymétrique (ou pour une origine décalée) ; la dispersion anomale des rayons X ($f$ complexe) et les longueurs de diffusion neutronique complexes ajoutent une contribution imaginaire supplémentaire. `F_inv` ne s'annule pour *toutes* les réflexions que lorsque la structure est centrosymétrique avec l'origine en un centre de symétrie et que tous les facteurs sont réels.
+Même avec des facteurs atomiques purement réels, $F_{\mathbf g}$ est en général complexe pour une structure non centrosymétrique (ou pour une origine décalée) ; la dispersion anomale des rayons X ($f$ complexe) et les longueurs de diffusion neutronique complexes ajoutent une contribution imaginaire supplémentaire. `F_inv` ne s'annule pour *toutes* les réflexions que lorsque la structure est centrosymétrique avec l'origine en un centre de symétrie et que tous les facteurs sont réels.
 
 ---
 
@@ -46,7 +45,7 @@ avec $\mathbf U_j$ le tenseur de déplacement et $\mathbf g$ le vecteur du rése
 
 $$\langle u^2\rangle = \frac{3\hbar^2}{M k_B \Theta_D}\left[\frac14 + \left(\frac{T}{\Theta_D}\right)^2\!\int_0^{\Theta_D/T}\frac{x}{e^x-1}\,dx\right],$$
 
-de sorte que $B$ croît avec la température et décroît pour les atomes lourds. ReciPro utilise directement les valeurs $B_j$ tabulées ou saisies. Depuis la v.4.955, dans les calculs cinématiques et dynamiques, il ramène à 0 tout $B_j$ négatif. Cette correction s'applique si $U_\mathrm{iso}$ est négatif ou si le tenseur anisotrope donne une valeur négative dans la direction du vecteur de diffusion. Dans ce dernier cas, elle ne s'applique que dans cette direction, pour chaque site équivalent. Ainsi, $T_j$ ne dépasse jamais 1. Comme $T_j$ multiplie le facteur de diffusion, l'onglet **Facteurs de diffusion** peut appliquer le même amortissement $e^{-Bs^2}$ aux courbes tracées. L'amortissement croît avec la température et avec $s$, ce qui explique pourquoi la diffusion thermique diffuse (intensité retirée des faisceaux de Bragg cohérents et redistribuée dans un fond diffus) alimente le potentiel absorptif dans la théorie dynamique ([Annexe A3](../a3-bloch-wave/index.md)).
+de sorte que $B$ croît avec la température et décroît pour les atomes lourds. ReciPro ne calcule pas $B_j$ à partir de cette formule ; il utilise les valeurs tabulées ou saisies. Un $B_j$ ou un $U_\mathrm{iso}$ négatif est ramené à 0. Pour un tenseur anisotrope, seule une valeur négative dans la direction du vecteur de diffusion est ramenée à 0, séparément pour chaque site équivalent. Ainsi, $T_j$ ne dépasse jamais 1. L'agitation thermique transfère une partie de l'intensité de Bragg vers la diffusion thermique diffuse ; la théorie dynamique décrit cette perte par le potentiel absorptif ([Annexe A3](../a3-bloch-wave/index.md)).
 
 ---
 
@@ -54,10 +53,10 @@ de sorte que $B$ croît avec la température et décroît pour les atomes lourds
 
 Une réflexion peut être **absente** pour deux raisons distinctes :
 
-- **Extinctions systématiques (liées au groupe d'espace).** Le centrage du réseau et les éléments de symétrie possédant une composante de translation (axes hélicoïdaux, plans de glissement) font disparaître *exactement* des classes entières de réflexions, pour chaque cristal de ce groupe d'espace, indépendamment du contenu atomique. Ce sont les règles qui sous-tendent **Masquer les plans interdits**.
-- **Quasi-extinctions accidentelles.** Lorsque les contributions atomiques s'annulent par hasard pour une structure particulière, l'intensité est faible mais non interdite par la symétrie, et elle peut réapparaître si la composition ou les positions changent. Celles-ci ne sont *pas* supprimées par les règles d'extinction.
+- **Extinctions systématiques (liées au groupe d'espace).** Le centrage du réseau et les éléments de symétrie possédant une composante de translation (axes hélicoïdaux, plans de glissement) font disparaître *exactement* des classes entières de réflexions, indépendamment de la nature et des positions des atomes. Ce sont les règles qui sous-tendent **Masquer les plans interdits**.
+- **Quasi-extinctions accidentelles.** Les contributions atomiques s'annulent par hasard pour une structure particulière. L'intensité est faible mais non interdite par la symétrie ; elle peut donc réapparaître si la composition ou les positions changent, et les règles d'extinction ne la suppriment *pas*.
 
-Une extinction systématique est une annulation de phase entre les copies de la maille reliées par symétrie. Pour des translations de centrage $\mathbf t_\alpha$, le facteur de structure porte un facteur commun
+Une extinction systématique est une annulation entre les ondes diffusées par les atomes reliés par symétrie. Pour des translations de centrage $\mathbf t_\alpha$, le facteur de structure porte un facteur commun
 
 $$F_{\mathbf g} \propto \sum_\alpha e^{-2\pi i\,\mathbf g\cdot\mathbf t_\alpha},$$
 
@@ -76,7 +75,7 @@ Les extinctions systématiques les plus courantes sont :
 | plan de glissement $a$ $\perp b$ | $h$ impair | $h0l$ |
 | plan de glissement $c$ $\perp b$ | $l$ impair | $h0l$ |
 
-Les conditions de centrage s'appliquent à chaque réflexion ; les conditions d'axe hélicoïdal et de plan de glissement ne s'appliquent qu'à la rangée axiale ou à la zone correspondante, ce qui est précisément ce qui les rend diagnostiques du groupe d'espace.
+Les conditions de centrage s'appliquent à chaque réflexion ; les conditions d'axe hélicoïdal et de plan de glissement ne s'appliquent qu'à la rangée axiale ou à la zone correspondante, ce qui les rend diagnostiques du groupe d'espace.
 
 ---
 
@@ -90,20 +89,18 @@ La figure de diffraction paraît alors centrosymétrique même si le cristal ne 
 
 $$\lvert F_{\mathbf g}\rvert^2 - \lvert F_{-\mathbf g}\rvert^2 = -4\,\operatorname{Im}\!\left(A_{\mathbf g}\, B_{\mathbf g}^{*}\right),$$
 
-qui est non nulle si et seulement si $A_{\mathbf g}$ et $B_{\mathbf g}$ sont tous deux non nuls et que leur déphasage n'est pas un multiple entier de $\pi$. La différence s'annule si la structure est centrosymétrique ou si tous les facteurs de diffusion atomiques sont des multiples réels d'un même nombre complexe. Les différences de Bijvoet permettent de déterminer la structure absolue d'un cristal non centrosymétrique, même achiral. Près d'un seuil d'absorption, ReciPro peut donner des valeurs de $\lvert F\rvert$ différentes pour les deux réflexions d'une paire de Friedel. Une valeur non nulle de `F_inv` ne suffit pas à établir l'existence d'une différence de Bijvoet.
+qui est non nulle si et seulement si $A_{\mathbf g}$ et $B_{\mathbf g}$ sont tous deux non nuls et que leur déphasage n'est pas un multiple entier de $\pi$. La différence s'annule si la structure est centrosymétrique ou si tous les facteurs de diffusion atomiques sont des multiples réels d'un même nombre complexe. Les différences de Bijvoet permettent de déterminer la structure absolue d'un cristal non centrosymétrique. Une valeur non nulle de `F_inv` ne suffit pas à établir l'existence d'une différence de Bijvoet.
 
 ---
 
 ## Du facteur de structure à l'intensité sur poudre
 
-Activer **Intensités de diffraction des poudres (optique de Bragg-Brentano)** convertit $\lvert F\rvert^2$ en une intensité relative sur poudre en intégrant la géométrie d'un polycristal orienté aléatoirement :
+**Intensités de diffraction des poudres (optique de Bragg-Brentano)** convertit $\lvert F\rvert^2$ en une intensité relative sur poudre, en supposant un polycristal orienté aléatoirement :
 
 $$I_{hkl} \;\propto\; m_{hkl}\, \lvert F_{hkl}\rvert^2\, L p(\theta),$$
 
 - $m_{hkl}$ : **multiplicité** — le nombre de plans équivalents par symétrie qui se superposent au même $2\theta$ (la colonne *Multi.* du tableau).
-- $Lp(\theta)$ : le facteur de **Lorentz–polarisation** pour l'optique Bragg–Brentano, $Lp = \dfrac{1+\cos^2 2\theta}{\sin^2\theta\,\cos\theta}$, qui rehausse fortement les pics aux petits angles.
-
-Comme les plans équivalents sont fusionnés en une seule raie dans ce mode, ReciPro force également *Masquer les plans équivalents* et *Masquer les plans interdits*.
+- $Lp(\theta)$ : le facteur de **Lorentz–polarisation** pour l'optique Bragg–Brentano, $Lp = \dfrac{1+\cos^2 2\theta}{\sin^2\theta\,\cos\theta}$ (rayons X ; pour les électrons et les neutrons, seul le facteur de Lorentz s'applique, avec 1 au numérateur), qui rehausse fortement les pics aux petits angles.
 
 ---
 

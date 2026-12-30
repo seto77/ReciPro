@@ -8,8 +8,6 @@ El **Estereograma** muestra las direcciones de los planos cristalinos y de los e
 
 ## Atajos de teclado y ratón
 
-El estereograma en sí es una proyección 2-D; opcionalmente se puede mostrar una esfera 3-D con **Vista 3D**.
-
 | Atajo | Acción |
 |----------|--------|
 | <kbd>F1</kbd> | Abrir esta página del manual en línea |
@@ -22,13 +20,11 @@ El estereograma en sí es una proyección 2-D; opcionalmente se puede mostrar un
 | Arrastrar con el botón central | Desplazar |
 | Mover el ratón (sin botón) | Leer los índices (hkl)/[uvw] bajo el cursor — útil para indexar un reflejo medido (también en el hemisferio inferior) |
 
-Arrastrar sobre la red rota el **cristal**; el estado de rotación se comparte entre todas las ventanas.
+Arrastrar con el botón izquierdo sobre la red 2-D rota el **cristal**; el estado de rotación se comparte entre todas las ventanas. <kbd>CTRL</kbd>+<kbd>SHIFT</kbd> + teclas de flecha también giran el cristal (véase la [ventana principal](0-main-window.md#keyboard-mouse-shortcuts)).
 
-El renderizado 3-D utiliza la [navegación de vista OpenGL](21-shortcuts.md) estándar de ReciPro (arrastrar con el botón izquierdo para rotar, arrastrar con el botón derecho / rueda para hacer zoom, <kbd>CTRL</kbd> + doble clic derecho alterna la proyección) y rota únicamente la vista 3-D, no el cristal en sí.
+La esfera que se muestra con **Vista 3D** utiliza la [navegación de vista OpenGL](21-shortcuts.md) estándar de ReciPro, que cambia solo el punto de vista, no la orientación del cristal.
 
-Los atajos <kbd>CTRL</kbd>+<kbd>SHIFT</kbd> de la [ventana principal](0-main-window.md#keyboard-mouse-shortcuts) para girar el cristal también funcionan mientras esta ventana tiene el foco.
-
-El menú **Atajos de teclado** de esta ventana también muestra estas combinaciones.
+El menú **Atajos de teclado** de la ventana también muestra estas operaciones.
 
 → Consulte **[21. Atajos de teclado y ratón](21-shortcuts.md)** para ver todas las ventanas de un vistazo.
 
@@ -42,11 +38,11 @@ Aquí se muestra la proyección en estereograma de los planos cristalinos, los �
 
 ## Menú Archivo
 
-Guardar o copiar como imagen ráster (PNG) o como metarchivo vectorial (EMF); al guardar también se pueden elegir los formatos vectoriales SVG y PDF. Un metarchivo pegado permite editar las fuentes y los grosores de línea en PowerPoint u otros editores vectoriales.
+Guarda, copia o imprime el estereograma. Un metarchivo pegado (formato vectorial) permite editar las fuentes y los grosores de línea en PowerPoint u otros editores vectoriales.
 
 | Elemento de menú | Descripción |
 |-----------|-------------|
-| Guardar imagen ▸ Como imagen (formato PNG) / Como metarchivo (EMF/SVG/PDF) | Guardar el estereograma como archivo PNG o como archivo vectorial (EMF, SVG o PDF, según el tipo de archivo elegido en el cuadro de diálogo de guardado) |
+| Guardar imagen ▸ Como imagen (formato PNG) / Como metarchivo (EMF/SVG/PDF) | Guardar como imagen ráster (PNG) o como archivo vectorial (EMF, SVG o PDF, según el tipo de archivo elegido en el cuadro de diálogo de guardado) |
 | Copiar al portapapeles ▸ Como imagen / como metarchivo (EMF) | Copiar el estereograma |
 | Guardar vídeo ▸ Estereograma / 3D | Guardar un vídeo de rotación (MP4) del estereograma o de la vista 3-D, con el mismo cuadro de diálogo de configuración de vídeo que el [Visor de estructura](5-structure-viewer.md#menú-archivo) (solo rotación) |
 | Configurar página / Vista previa de impresión / Imprimir | Imprimir el estereograma |
@@ -74,12 +70,11 @@ Seleccione qué se proyecta sobre la red.
 
 ### Hemisferio
 
-Elija el hemisferio **Superior** o **Inferior** (cuadro **Esfera**) como fuente de proyección — esto alterna si la cara visible de la esfera es la más cercana o la más alejada del observador.
-Superior = el lado $+Z$ (hacia el observador, véase el [Apéndice A1.1](appendix/a1-coordinate-system/1-orientation.md)); con **Inferior** se invierte la componente $Z$ de cada dirección antes de la proyección, y los puntos se dibujan como **círculos vacíos** en lugar de rellenos.
+Elija si se proyectan las direcciones del hemisferio **Superior** o del **Inferior**. Superior es el lado $+Z$ (hacia el observador, véase el [Apéndice A1.1](appendix/a1-coordinate-system/1-orientation.md)). Con **Inferior** se invierte la componente $Z$ de cada dirección antes de la proyección, y los puntos se dibujan como **círculos vacíos** en lugar de rellenos.
 
 ### Opciones de visualización
 
-- **Etiquetas de índices**: muestra las etiquetas de índices.
+- **Etiquetas de índices**: muestra u oculta las etiquetas de índices.
 - **Factores de estructura en la intensidad**: cuando se selecciona **Planos** o **Pares de Kikuchi**, pondera cada elemento con su factor de estructura (establezca la fuente de onda y la longitud de onda en la [pestaña Onda](#wave)). El peso es $I_{\mathrm{rel}} = |F_{hkl}|^2 / \max|F|^2$ sobre el conjunto mostrado: en el modo **Planos**, el radio del punto se multiplica por $\sqrt{I_{\mathrm{rel}}}$ (es decir, $\propto |F_{hkl}|$); en el modo **Pares de Kikuchi**, la opacidad de la línea es $I_{\mathrm{rel}}$.
 - **Dispersión anómala**: incluye en los factores de estructura los términos de dispersión anómala de rayos X $f'$, $f''$. Solo está habilitada para rayos X y en los modos **Planos** / **Pares de Kikuchi**.
 
@@ -95,21 +90,19 @@ Establece qué planos cristalinos / ejes se dibujan.
 
 ### Modo Intervalo
 
-Especifique un intervalo de índices \([uvw]\) o \((hkl)\). ReciPro selecciona los índices irreducibles dentro del intervalo y proyecta los conjuntos de índices cristalográficamente equivalentes.
-
-En el modo **Intervalo**, los límites son $\pm$ los valores introducidos. Solo se toman índices irreducibles, agrupados en conjuntos de índices cristalográficamente equivalentes (la asignación de colores depende del ajuste **Rotar color**).
+Especifique el intervalo de cada índice de \([uvw]\) o \((hkl)\) como un valor ±; por ejemplo, 2 abarca de −2 a 2. Solo se proyectan los índices cuyo máximo común divisor es 1, agrupados en conjuntos de índices cristalográficamente equivalentes.
 
 ### Modo Factor de estructura
 
-Solo disponible para **Planos** y **Pares de Kikuchi**. Proyecta los planos con mayor $|F_{hkl}|^2$ para la fuente de onda actual. **Máx.** fija el número deseado de planos. Los planos equivalentes se cuentan por separado, pero se añaden en grupos completos, por lo que el total puede superar ese número. En el modo **Planos** se omite una reflexión paralela a otra más intensa —un orden superior o inferior de ella, p. ej. 222 cuando 111 es más intensa—.
+Solo disponible para **Planos** y **Pares de Kikuchi**. Proyecta los planos con mayor $|F_{hkl}|^2$ para la fuente de onda actual. **Máx.** fija el número deseado de planos. Los planos equivalentes se cuentan por separado, pero se añaden en grupos completos, por lo que el total puede superar ese número. En el modo **Planos** solo se muestra la más intensa de las reflexiones en la misma dirección (por ejemplo, 222 se omite cuando 111 es más intensa).
 
 ### Modo Especificado
 
-Especifica ejes o planos concretos de forma individual. Escriba un índice, pulse **Añadir** para registrarlo o **Quitar** para eliminarlo. Cuando **Incluir índices equivalentes** está marcado, también se dibujan todos los índices cristalográficamente equivalentes.
+Especifica ejes o planos concretos de forma individual. Escriba un índice y pulse **Añadir** para registrarlo, o **Quitar** para eliminarlo. Cuando **Incluir índices equivalentes** está marcado, también se dibujan todos los índices cristalográficamente equivalentes.
 
 ### Color / Tamaño
 
-Establezca el **Color** y el **Tamaño** de los puntos representados. Marque **Rotar color** para codificar por color de forma diferente cada conjunto de ejes/planos equivalentes — útil para distinguir familias en una representación de múltiples índices.
+Establezca el **Color** y el **Tamaño** de los puntos representados. Marque **Rotar color** para codificar por color de forma diferente cada conjunto de ejes/planos equivalentes.
 
 ---
 
@@ -117,7 +110,7 @@ Establezca el **Color** y el **Tamaño** de los puntos representados. Marque **R
 
 ![3D Options](../assets/cap-es-auto/FormStereonet.panel3.panel3DOptions.png)
 
-Se muestran cuando **Vista 3D** está marcado; la esfera 3-D aparece en un panel a la derecha de la red.
+Se muestran cuando **Vista 3D** está marcado; la esfera 3-D aparece a la derecha de la red.
 
 - **Restab. vista**: devuelve la vista 3-D a la dirección y el zoom predeterminados.
 - **Etiqueta**: dibuja las etiquetas de índices en 3-D. Las direcciones se etiquetan [uvw]; la forma de cuatro índices (con **Usar índices de Miller-Bravais (hkil)** activado) solo se usa para planos y líneas de Kikuchi.
@@ -137,12 +130,12 @@ Se muestran cuando **Vista 3D** está marcado; la esfera 3-D aparece en un panel
 
 #### Contorno
 
-El contorno del estereograma comprende el círculo exterior y, si se desea, la malla de latitudes y longitudes. Elija **Ecuador** o **Polo**, active o desactive **Líneas de 1°**, elija el color de **Fondo** y los colores de la malla de **90° / 10° / 1°** y ajuste la **Anchura de línea** con el control deslizante.
+Cómo se dibujan el círculo exterior y la malla de latitudes y longitudes. Elija **Ecuador** o **Polo**, active o desactive **Líneas de 1°**, elija el color de **Fondo** y los colores de la malla de **90° / 10° / 1°** y ajuste la **Anchura de línea** con el control deslizante.
 
 #### Etiquetas de índices
 
 - **Tamaño** — tamaño de las etiquetas de índices.
-- **Color** — utiliza un único color fijo para todas las etiquetas de índices en lugar del color de cada punto; útil cuando los puntos están codificados por color pero usted desea todas las etiquetas en un solo color para mejorar la legibilidad.
+- **Color** — utiliza un único color fijo para todas las etiquetas de índices en lugar del color de cada punto.
 - **Separ.** — carácter que se coloca entre los índices de cada etiqueta: **Nada** (p. ej. 100), **Espacio** (1 0 0) o **Coma** (1,0,0).
 
 #### Modo de líneas de Kikuchi
@@ -154,13 +147,13 @@ El contorno del estereograma comprende el círculo exterior y, si se desea, la m
 
 ![Pestaña Círculo máximo](../assets/cap-es-auto/FormStereonet.tabControl.tabPage2.png)
 
-Dibuje círculos máximos (los círculos menores no están disponibles). Especifíquelos mediante el **Índice del eje de zona** \([uvw]\) (el círculo máximo formado por la zona de ese eje) o mediante **Zona definida por dos planos** (el producto vectorial de las dos ternas de índices de Miller da los índices del eje de zona). Use **Añadir** / **Quitar** para editar la lista. Al desmarcar una entrada se oculta ese círculo. El color y el grosor de línea de los círculos también se pueden configurar. Los círculos siguen el tipo de proyección y el hemisferio elegidos en [Modo](#mode) (Wulff o Schmidt, superior o inferior).
+Dibuje círculos máximos (los círculos menores no están disponibles). Un círculo máximo es el lugar geométrico de las normales de los planos de una zona. Especifíquelo mediante el **Índice del eje de zona** \([uvw]\) o mediante **Zona definida por dos planos** (el producto vectorial de las dos ternas de índices de Miller da los índices del eje de zona). Use **Añadir** / **Quitar** para editar la lista. Al desmarcar una entrada se oculta ese círculo. El color y el grosor de línea también se pueden configurar. El tipo de proyección y el hemisferio siguen [Modo](#mode).
 
 ### Onda {#wave}
 
 ![Pestaña Onda](../assets/cap-es-auto/FormStereonet.tabControl.tabPage4.png)
 
-Solo se usa cuando se selecciona **Planos** o **Pares de Kikuchi** como objeto de proyección (en el modo **Pares de Kikuchi** la longitud de onda fija además el ángulo de Bragg, es decir, la separación de cada par de líneas). Establece la fuente de onda (Rayos X / Electrones / Neutrones) y la longitud de onda o energía necesarias para calcular los factores de estructura cristalina que usa **Factores de estructura en la intensidad** en [Modo](#mode).
+Establece la fuente de onda (Rayos X / Electrones / Neutrones) y la longitud de onda o energía con las que se calculan los factores de estructura cristalina (**Factores de estructura en la intensidad** en [Modo](#mode)). Solo se usa cuando se selecciona **Planos** o **Pares de Kikuchi** como objeto de proyección. En el modo **Pares de Kikuchi**, la longitud de onda fija además el ángulo de Bragg, es decir, la separación de cada par de líneas.
 
 ---
 

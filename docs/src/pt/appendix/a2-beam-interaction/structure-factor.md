@@ -1,6 +1,6 @@
 # Fator de estrutura
 
-O fator de espalhamento atômico descreve um único átomo; o **fator de estrutura** descreve como todos os átomos da célula unitária espalham *em conjunto*. É a grandeza que a aba **Reflexões** tabula (`F_real`, `F_inv`, $\lvert F\rvert$, $F^2$), e é a ponte entre a física atômica da página anterior e as intensidades difratadas.
+O **fator de estrutura** é a soma das ondas espalhadas por todos os átomos da célula unitária, levando em conta as suas fases. A aba **Reflexões** lista suas partes real e imaginária, seu módulo e seu módulo ao quadrado (`F_real`, `F_inv`, $\lvert F\rvert$, $F^2$).
 
 === "X-ray"
     ![Reflexões — X-ray](../../../assets/cap-pt-auto/FormBeamInteraction-xray-reflections.png)
@@ -22,13 +22,12 @@ $$F_{\mathbf g} = \sum_{j} o_j\, f_j(s,E)\, T_j(\mathbf g)\, \exp\!\left(-2\pi i
 - $o_j$ : **ocupação** do sítio (fracionária, para ocupação parcial ou mista).
 - $f_j(s,E)$ : o fator de espalhamento atômico do átomo $j$ para o feixe atual — $f_0+f'-if''$ para raios X na [convenção de fase](index.md#phase-convention) do ReciPro, $f_e$ para elétrons, $b$ para nêutrons.
 - $T_j(\mathbf g)$ : o fator de Debye–Waller (abaixo).
-- A fase $-2\pi i$ segue a [convenção](index.md#phase-convention) do ReciPro.
 
-A intensidade é o módulo ao quadrado,
+A intensidade cinemática é proporcional ao módulo ao quadrado:
 
-$$I_{\mathbf g} \;\propto\; \lvert F_{\mathbf g}\rvert^2 = F_\text{real}^2 + F_\text{inv}^2 ,$$
+$$I_{\mathbf g} \;\propto\; \lvert F_{\mathbf g}\rvert^2 = F_\text{real}^2 + F_\text{inv}^2 .$$
 
-que é a coluna $F^2$ da tabela. `F_real` e `F_inv` são as partes real e imaginária do fator de estrutura complexo. Mesmo com fatores atômicos puramente reais, $F_{\mathbf g}$ é geralmente complexo para uma estrutura não centrossimétrica (ou com origem deslocada); a dispersão anômala de raios X (com $f$ complexo) e os comprimentos de espalhamento de nêutrons complexos acrescentam uma contribuição imaginária adicional. `F_inv` se anula para *todas* as reflexões somente quando a estrutura é centrossimétrica com a origem em um centro de simetria e todos os fatores são reais.
+Mesmo com fatores atômicos puramente reais, $F_{\mathbf g}$ é geralmente complexo para uma estrutura não centrossimétrica (ou com origem deslocada); a dispersão anômala de raios X (com $f$ complexo) e os comprimentos de espalhamento de nêutrons complexos acrescentam uma contribuição imaginária adicional. `F_inv` se anula para *todas* as reflexões somente quando a estrutura é centrossimétrica com a origem em um centro de simetria e todos os fatores são reais.
 
 ---
 
@@ -46,7 +45,7 @@ com $\mathbf U_j$ o tensor de deslocamento e $\mathbf g$ o vetor da rede recípr
 
 $$\langle u^2\rangle = \frac{3\hbar^2}{M k_B \Theta_D}\left[\frac14 + \left(\frac{T}{\Theta_D}\right)^2\!\int_0^{\Theta_D/T}\frac{x}{e^x-1}\,dx\right],$$
 
-de modo que $B$ aumenta com a temperatura e diminui para átomos pesados. O ReciPro usa diretamente os $B_j$ tabulados ou informados, em vez de calculá-los. Um $B_j$ negativo (um $U_\mathrm{iso}$ negativo, ou um tensor anisotrópico cujo valor na direção do vetor de espalhamento é negativo; apenas essa direção, para cada sítio equivalente) é tratado como 0, de modo que $T_j$ nunca ultrapassa 1 (cálculos cinemáticos e dinâmicos, a partir da v.4.955). Como $T_j$ multiplica o fator de espalhamento, a aba **Fatores de dispersão** pode aplicar o mesmo amortecimento $e^{-Bs^2}$ às curvas plotadas. O amortecimento cresce com a temperatura e com $s$, razão pela qual o espalhamento térmico difuso (intensidade retirada dos feixes de Bragg coerentes e redistribuída em um fundo difuso) alimenta o potencial absortivo na teoria dinâmica ([Apêndice A3](../a3-bloch-wave/index.md)).
+de modo que $B$ aumenta com a temperatura e diminui para átomos pesados. O ReciPro não calcula $B_j$ com esta fórmula; usa os valores tabulados ou informados. Um $B_j$ ou $U_\mathrm{iso}$ negativo é tratado como 0. Para um tensor anisotrópico, apenas um valor negativo na direção do vetor de espalhamento é tratado como 0, separadamente para cada sítio equivalente. Assim, $T_j$ nunca ultrapassa 1. A vibração térmica transfere parte da intensidade de Bragg para o espalhamento térmico difuso; a teoria dinâmica descreve essa perda pelo potencial absortivo ([Apêndice A3](../a3-bloch-wave/index.md)).
 
 ---
 
@@ -54,10 +53,10 @@ de modo que $B$ aumenta com a temperatura e diminui para átomos pesados. O Reci
 
 Uma reflexão pode estar **ausente** por dois motivos distintos:
 
-- **Ausências sistemáticas (do grupo espacial).** A centragem da rede e os elementos de simetria com componente translacional (eixos helicoidais, planos de deslizamento) fazem com que classes inteiras de reflexões se anulem *exatamente*, para todo cristal daquele grupo espacial, independentemente do conteúdo atômico. Essas são as regras por trás de **Ocultar planos proibidos**.
-- **Quase-extinções acidentais.** Quando as contribuições atômicas se cancelam por acaso para uma estrutura particular, a intensidade é pequena, mas não proibida por simetria, e pode reaparecer se a composição ou as posições mudarem. Essas *não* são removidas pelas regras de extinção.
+- **Ausências sistemáticas (do grupo espacial).** A centragem da rede e os elementos de simetria com componente translacional (eixos helicoidais, planos de deslizamento) fazem com que classes inteiras de reflexões se anulem *exatamente*, independentemente dos tipos e das posições dos átomos. Essas são as regras por trás de **Ocultar planos proibidos**.
+- **Quase-extinções acidentais.** As contribuições atômicas se cancelam por acaso para uma estrutura particular. A intensidade é pequena, mas não proibida por simetria; por isso, pode reaparecer se a composição ou as posições mudarem, e as regras de extinção *não* a removem.
 
-Uma ausência sistemática é um cancelamento de fase entre as cópias da célula relacionadas por simetria. Para translações de centragem $\mathbf t_\alpha$, o fator de estrutura carrega um fator comum
+Uma ausência sistemática é um cancelamento entre as ondas espalhadas por átomos relacionados por simetria. Para translações de centragem $\mathbf t_\alpha$, o fator de estrutura carrega um fator comum
 
 $$F_{\mathbf g} \propto \sum_\alpha e^{-2\pi i\,\mathbf g\cdot\mathbf t_\alpha},$$
 
@@ -76,7 +75,7 @@ As ausências sistemáticas mais comuns são:
 | deslizamento $a$ $\perp b$ | $h$ ímpar | $h0l$ |
 | deslizamento $c$ $\perp b$ | $l$ ímpar | $h0l$ |
 
-As condições de centragem aplicam-se a toda reflexão; as condições de eixo helicoidal e de deslizamento aplicam-se apenas à fileira axial ou à zona correspondente, o que é exatamente o que as torna diagnósticas do grupo espacial.
+As condições de centragem aplicam-se a toda reflexão; as condições de eixo helicoidal e de deslizamento aplicam-se apenas à fileira axial ou à zona correspondente, o que as torna diagnósticas do grupo espacial.
 
 ---
 
@@ -90,20 +89,18 @@ Nesse caso, a difração parece centrossimétrica mesmo que o cristal não seja.
 
 $$\lvert F_{\mathbf g}\rvert^2 - \lvert F_{-\mathbf g}\rvert^2 = -4\,\operatorname{Im}\!\left(A_{\mathbf g}\, B_{\mathbf g}^{*}\right),$$
 
-e é diferente de zero se e somente se $A_{\mathbf g}$ e $B_{\mathbf g}$ forem ambos não nulos e a diferença de fase entre eles não for um múltiplo inteiro de $\pi$. A diferença se anula em uma estrutura centrossimétrica ou quando todos os fatores de espalhamento atômico são múltiplos reais de um mesmo número complexo. As diferenças de Bijvoet permitem determinar a estrutura absoluta de um cristal não centrossimétrico, mesmo que seja aquiral. Perto de uma borda de absorção, o ReciPro pode fornecer valores distintos de $\lvert F\rvert$ para um par de Friedel. Um valor de `F_inv` diferente de zero, por si só, não implica uma diferença de Bijvoet.
+e é diferente de zero se e somente se $A_{\mathbf g}$ e $B_{\mathbf g}$ forem ambos não nulos e a diferença de fase entre eles não for um múltiplo inteiro de $\pi$. A diferença se anula em uma estrutura centrossimétrica ou quando todos os fatores de espalhamento atômico são múltiplos reais de um mesmo número complexo. As diferenças de Bijvoet permitem determinar a estrutura absoluta de um cristal não centrossimétrico. Um valor de `F_inv` diferente de zero, por si só, não implica uma diferença de Bijvoet.
 
 ---
 
 ## Do fator de estrutura à intensidade de pó
 
-Ativar **Intensidades de difração de pó (óptica Bragg-Brentano)** converte $\lvert F\rvert^2$ em uma intensidade de pó relativa ao incorporar a geometria de um policristal orientado aleatoriamente:
+**Intensidades de difração de pó (óptica Bragg-Brentano)** converte $\lvert F\rvert^2$ em uma intensidade de pó relativa, supondo um policristal orientado aleatoriamente:
 
 $$I_{hkl} \;\propto\; m_{hkl}\, \lvert F_{hkl}\rvert^2\, L p(\theta),$$
 
 - $m_{hkl}$ : **multiplicidade** — o número de planos equivalentes por simetria que se sobrepõem no mesmo $2\theta$ (a coluna *Multi.* da tabela).
-- $Lp(\theta)$ : o fator de **Lorentz–polarização** para a óptica de Bragg–Brentano, $Lp = \dfrac{1+\cos^2 2\theta}{\sin^2\theta\,\cos\theta}$, que reforça fortemente os picos a baixos ângulos.
-
-Como os planos equivalentes são mesclados em uma única linha nesse modo, o ReciPro também força a ativação de *Ocultar planos equivalentes* e *Ocultar planos proibidos*.
+- $Lp(\theta)$ : o fator de **Lorentz–polarização** para a óptica de Bragg–Brentano, $Lp = \dfrac{1+\cos^2 2\theta}{\sin^2\theta\,\cos\theta}$ (raios X; para elétrons e nêutrons, apenas o fator de Lorentz, com 1 no numerador), que reforça fortemente os picos a baixos ângulos.
 
 ---
 

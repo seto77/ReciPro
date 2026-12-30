@@ -1,12 +1,12 @@
 # A4.1. Símbolos de grupos espaciais e diagramas de simetria
 
-Esta página explica tudo o que é mostrado na metade superior de [Informação de simetria](../../2-symmetry-information.md) (o painel de identidade do grupo espacial e as abas **Operações**/**Propriedades**/**Configurações**) e os dois diagramas esquemáticos na parte inferior da janela. Toda a notação segue as *International Tables for Crystallography* (ITA), Vol. A.
+Esta página explica como ler o painel de identidade do grupo espacial, as abas **Operações**/**Propriedades**/**Configurações** e os dois diagramas na parte inferior de [Informação de simetria](../../2-symmetry-information.md). Toda a notação segue as *International Tables for Crystallography* (ITA), Vol. A.
 
 ---
 
 ## Símbolos de Hermann–Mauguin (HM)
 
-Um símbolo de Hermann–Mauguin tem duas camadas: o **símbolo do grupo pontual** (caixa superior, *Grupo pontual*) descreve apenas a simetria macroscópica do cristal, e o **símbolo do grupo espacial** (caixa inferior, *Grupo espacial*) acrescenta a centragem da rede e as eventuais componentes de parafuso/deslizamento.
+O **símbolo do grupo pontual** (caixa superior, *Grupo pontual*) descreve apenas a simetria macroscópica do cristal; o **símbolo do grupo espacial** (caixa inferior, *Grupo espacial*) acrescenta a centragem da rede e as eventuais componentes de parafuso/deslizamento.
 
 ### Letra de rede
 
@@ -22,7 +22,7 @@ O símbolo do grupo espacial começa com uma das sete letras de rede padrão:
 
 ### Direções de simetria
 
-Depois da letra de rede, cada posição restante do símbolo corresponde a uma **direção de simetria** — uma direção do cristal ao longo da qual se situa um eixo de rotação/parafuso e/ou perpendicular à qual se situa um plano de espelho/deslizamento. A quais direções físicas essas posições se referem, e em que ordem, é fixado pelo sistema cristalino:
+Depois da letra de rede, cada posição do símbolo corresponde a uma **direção de simetria**, fixada pelo sistema cristalino: a direção de um eixo de rotação/parafuso ou a normal de um plano de espelho/deslizamento.
 
 | Sistema cristalino | 1ª posição | 2ª posição | 3ª posição |
 |---|---|---|---|
@@ -36,26 +36,26 @@ Depois da letra de rede, cada posição restante do símbolo corresponde a uma *
 Cada posição é preenchida de acordo com estas regras:
 
 - Um número simples $n$ ($n=1,2,3,4,6$) : um eixo de **rotação** de ordem $n$ ao longo dessa direção.
-- Um eixo de parafuso $n_p$ (p. ex. $2_1$, $4_2$, $6_3$) : uma rotação de $360°/n$ *combinada com* uma translação de $p/n$ da repetição da rede ao longo do eixo. Por exemplo, $2_1$ (um "parafuso de ordem dois") significa girar $180°$ **e** deslocar meia aresta da célula ao longo do eixo; $6_3$ significa girar $60°$ e deslocar meia aresta da célula ao longo de $c$.
+- Um eixo de parafuso $n_p$ (p. ex. $2_1$, $4_2$, $6_3$) : uma rotação de $360°/n$ *combinada com* uma translação de $p/n$ da repetição da rede ao longo do eixo. Por exemplo, $6_3$ significa girar $60°$ e deslocar meia aresta da célula ao longo de $c$.
 - Uma letra isolada ($m,a,b,c,n,d,e$), sem número de rotação precedente : um **plano de reflexão ou de deslizamento** perpendicular a essa direção (o significado da letra é o mesmo dos diagramas, abaixo).
-- $n/m$ ou $n_p/m$ : um eixo de rotação/parafuso **com** um espelho perpendicular a ele (os dois elementos compartilham a mesma direção, um ao longo do eixo e outro transversal a ele).
+- $n/m$ ou $n_p/m$ : um eixo de rotação/parafuso **com** um espelho perpendicular a ele.
 - $-n$ (p. ex. $-1,-3,-4,-6$) : um eixo de **rotoinversão** (girar $360°/n$ e, em seguida, inverter através de um ponto sobre o eixo). $-1$ isolado denota um centro de inversão puro. A rotoinversão de ordem dois ($-2$) equivale a uma reflexão e é representada por $m$ na notação de Hermann–Mauguin.
 
 ### Símbolo curto vs. completo
 
-O símbolo HM **curto** (o normalmente citado) omite elementos de simetria que já estão implícitos nos que foram escritos; o símbolo **completo** explicita todas as direções. Por exemplo, o grupo espacial No. 62 é $Pnma$ na forma curta e $P\,2_1/n\,2_1/m\,2_1/a$ na forma completa — os três eixos de parafuso $2_1$ estão implícitos nos três planos de deslizamento/espelho junto com o grupo pontual $mmm$ do grupo espacial, então o símbolo curto os omite. Os campos *Símbolo HM (curto)* e *Símbolo HM (completo)* do ReciPro mostram ambos; para a maioria dos grupos espaciais eles coincidem.
+O símbolo **curto** (o normalmente citado) omite elementos de simetria que estão implícitos nos demais; o símbolo **completo** explicita todas as direções (os campos *Símbolo HM (curto)* e *Símbolo HM (completo)*). Por exemplo, o grupo espacial No. 62 é $Pnma$ na forma curta e $P\,2_1/n\,2_1/m\,2_1/a$ na forma completa: os três eixos de parafuso $2_1$ estão implícitos nos três planos de deslizamento/espelho e no grupo pontual $mmm$, então o símbolo curto os omite. Para a maioria dos grupos espaciais, os dois coincidem.
 
 ### Símbolos de Schoenflies (SF) e de Hall
 
-O **símbolo de Schoenflies** (p. ex. $D_{2h}^{16}$) nomeia o tipo de grupo pontual ($D_{2h}$) e acrescenta um sobrescrito que simplesmente enumera *qual* grupo espacial dessa família de grupo pontual este é — ao contrário do símbolo HM, o sobrescrito não carrega, por si só, nenhum significado geométrico direto; é preciso consultá-lo em uma tabela. O ReciPro mostra o símbolo de Schoenflies tanto para o grupo pontual quanto para o grupo espacial.
+O **símbolo de Schoenflies** de um grupo espacial (p. ex. $D_{2h}^{16}$) é o símbolo do grupo pontual ($D_{2h}$) com um sobrescrito que é apenas um número de série dentro desse grupo pontual; ele não tem significado geométrico.
 
-O **símbolo Hall** é uma notação diferente, baseada em geradores e projetada para processamento computacional sem ambiguidade: ele lista um conjunto mínimo de operações geradoras junto com uma origem explícita, de modo que um programa pode reconstruir o conjunto exato de coordenadas sem consultar uma tabela para saber "qual escolha de configuração/origem este símbolo HM implica". Um símbolo Hall não é a *única* maneira possível de codificar um dado conjunto de operações (escolhas diferentes de geradores dão símbolos Hall diferentes e igualmente válidos para o mesmo grupo), mas cada um deles é totalmente explícito e reversível por si só. O ReciPro mostra um símbolo Hall gerado sistematicamente para a configuração atual; a aba **Configurações** (abaixo) lista todas as escolhas tabuladas de origem/configuração que compartilham o número do grupo espacial atual, cada uma com seus próprios símbolos HM e Hall.
+O **símbolo Hall** é uma notação projetada para computadores: ele fornece o tipo de rede, as operações geradoras e, se necessário, um deslocamento de origem. O símbolo por si só define o conjunto exato de operações, sem uma tabela de configurações e escolhas de origem. Escolhas diferentes de geradores dão símbolos Hall diferentes e igualmente válidos para o mesmo grupo.
 
 ---
 
 ## Operações de simetria (aba Operações)
 
-A aba **Operações** lista todas as operações de simetria da posição geral para a configuração atual (com as translações de centragem da rede já expandidas), em três notações paralelas:
+A aba **Operações** lista todas as operações de simetria da posição geral para a configuração atual (incluindo as geradas pelas translações de centragem da rede), em três notações:
 
 | Coluna | Exemplo | Significado |
 |---|---|---|
@@ -63,38 +63,36 @@ A aba **Operações** lista todas as operações de simetria da posição geral 
 | Seitz | `3+ [111]` | Um símbolo compacto: ordem e sentido da rotação/parafuso (`3+`), direção do eixo (`[111]`) e — se presente — a translação da operação, p. ex. `2₁ [001] 0,0,1/2`. Um espelho puro é `m`, a identidade é `1`, a inversão é `-1`. |
 | Tipo | `3-fold rotation (3+) [111]` | Uma classificação da operação em linguagem simples: `Identity` (identidade), `Inversion centre at …` (centro de inversão em …), rotação de ordem `n`, eixo de parafuso `nₚ`, plano de espelho `m`, plano de deslizamento `a/b/c/n/d` ou rotoinversão de ordem `n`, cada uma com sua direção (e, no caso do centro de inversão, sua posição). |
 
-O botão **Copiar (CIF)** coloca a lista completa de operações na área de transferência como um loop CIF `_space_group_symop_operation_xyz`. Esse vocabulário — símbolo de Seitz e tipo geométrico — reaparece ao longo de [A4.2](group-subgroup-relations.md), onde cada gerador mantido/perdido de uma relação de subgrupo é descrito da mesma forma.
-
 ---
 
 ## Classificação segundo a teoria de grupos (aba Propriedades)
 
-A aba **Propriedades** informa um conjunto de classificações padrão do grupo espacial atual. Algumas delas — centrossimétrico, Sohncke e polar (e, a partir dessas, as permissões de propriedades físicas abaixo) — decorrem diretamente da **parte matricial** $R$ de cada operação (a parte linear, de rotação ou de reflexão). A centrossimetria exige uma operação com $R=-I$. A parte de translação dessa operação determina a posição do centro de inversão. As demais — simórfico, par enantiomorfo, família cristalina/sistema reticular/tipo de Bravais, classe cristalina aritmética e simetria de Patterson — são propriedades do *tipo* de grupo espacial como um todo (seu número IT, tipo de rede e classe de Laue), e não de nenhuma operação individual. Nada disso requer uma métrica (a forma da célula unitária) — depende apenas do conteúdo abstrato de simetria e da classificação do tipo de grupo espacial.
+A aba **Propriedades** informa classificações padrão do grupo espacial atual. Nenhuma delas requer uma métrica (a forma da célula unitária); elas dependem apenas da simetria do tipo de grupo espacial.
 
-**Centrossimétrico** — o conjunto de operações contém alguma operação da forma $\{-I \mid t\}$ (uma inversão através do ponto $t/2$, que não precisa ser a origem). As propriedades Sohncke e polar (abaixo) são mutuamente exclusivas com esta: um centro de inversão inverte todas as direções, de modo que um grupo centrossimétrico nunca pode ser polar, e $-I$ tem determinante $-1$, de modo que um grupo centrossimétrico nunca pode ser Sohncke.
+**Centrossimétrico** — o grupo contém uma operação da forma $\{-I \mid t\}$ (uma inversão através do ponto $t/2$, que não precisa ser a origem). Um centro de inversão inverte todas as direções, de modo que um grupo centrossimétrico nunca pode ser polar, e $-I$ tem determinante $-1$, de modo que ele nunca pode ser Sohncke.
 
-**Grupo de Sohncke (que preserva a orientação)** — a parte matricial de *todas* as operações tem $\det R=+1$: o grupo contém apenas a identidade, translações, rotações próprias e rotações helicoidais, nunca um espelho, um deslizamento, uma inversão ou uma rotoinversão. 65 dos 230 tipos de grupos espaciais são grupos de Sohncke. Ser um grupo de Sohncke é a condição de simetria para que uma estrutura seja compatível com objetos de quiralidade definida (moléculas quirais, proteínas, quartzo, …) sem conter também as suas imagens especulares. Isso é mais amplo do que ser um dos membros de um *par* genuinamente distinto de tipos de grupo espacial em imagem especular — veja **Par enantiomorfo**, a seguir.
+**Grupo de Sohncke (que preserva a orientação)** — a parte matricial $R$ de *todas* as operações tem $\det R=+1$: o grupo contém apenas a identidade, translações, rotações próprias e rotações helicoidais, nunca um espelho, um deslizamento, uma inversão ou uma rotoinversão. 65 dos 230 tipos de grupos espaciais são grupos de Sohncke. Um cristal de um único enantiômero, ou uma estrutura cristalina quiral como a do quartzo, deve ter um grupo de Sohncke.
 
-**Par enantiomorfo** — entre os 65 tipos de Sohncke, 11 pares (22 tipos) relacionam-se entre si *apenas* por uma transformação que inverte a orientação, e por nenhuma transformação própria (que preserva a orientação): aplicar um espelho a um cristal em um desses grupos espaciais o transforma no outro membro do par, e nunca de volta em si mesmo sob qualquer reetiquetagem dos eixos. Os 11 pares são os construídos sobre eixos de parafuso de quiralidade oposta:
+**Par enantiomorfo** — entre os 65 tipos de Sohncke, 11 pares (22 tipos) relacionam-se entre si *apenas* por uma transformação que inverte a orientação: um espelho transforma um membro do par no outro, e nenhuma reetiquetagem de eixos dextrogiros o traz de volta. Os 11 pares são construídos sobre eixos de parafuso de quiralidade oposta:
 
 $$P4_1 / P4_3,\ \ P4_122 / P4_322,\ \ P4_12_12 / P4_32_12,\ \ P3_1/P3_2,\ \ P3_112/P3_212,\ \ P3_121/P3_221,$$
 $$P6_1/P6_5,\ \ P6_2/P6_4,\ \ P6_122/P6_522,\ \ P6_222/P6_422,\ \ P4_332/P4_132.$$
 
 Os $65-22=43$ tipos de Sohncke restantes são a sua própria imagem especular (aquirais *enquanto tipos de grupo espacial*, ainda que cada estrutura individual neles continue sendo quiral).
 
-**Simórfico** — um dos 73 tipos de grupo espacial para os quais se pode escolher uma origem comum e um representante de cada classe lateral módulo as translações da rede de modo que todos os representantes escolhidos tenham parte de translação nula. Isso equivale a existir um ponto na célula cujo grupo de simetria de sítio é isomorfo ao grupo pontual completo. As translações de centragem permanecem. A classificação como simórfico diz respeito às partes não primitivas das operações do grupo *pontual*. Com essa escolha de origem, bastam o grupo pontual e a rede para gerar o grupo espacial simórfico, sem necessidade de eixos helicoidais nem planos de deslizamento. É essa a origem tabelada nas ITA para um tipo simórfico, de modo que os símbolos padrão, curto e completo, dispensam esses elementos. Mudar a origem pode alterar a parte de translação de uma operação na representação por coordenadas, mas a componente intrínseca de translação helicoidal ou de deslizamento permanece invariante. A combinação de operações com translações da rede pode produzir operações helicoidais ou de deslizamento mesmo em um grupo simórfico.
+**Simórfico** — com uma origem comum adequada, os representantes de todas as operações módulo as translações da rede (incluindo as translações de centragem) podem ter parte de translação nula. 73 dos 230 tipos de grupos espaciais são simórficos. De forma equivalente, algum ponto da célula tem um grupo de simetria de sítio isomorfo ao grupo pontual completo. O símbolo HM padrão não contém letras de parafuso nem de deslizamento. Mudar a origem pode introduzir partes de translação nas coordenadas, e a combinação com translações da rede pode produzir operações helicoidais ou de deslizamento, mas a classificação não muda.
 
-**Polar** — se alguma direção é deixada invariante, $Rv=v$, pela parte matricial de *todas* as operações (não $\pm v$: uma direção polar verdadeira deve ser preservada exatamente, e não meramente invertida ou deixada como um eixo de ordem dois). As condições relevantes são: **nenhuma** (nenhuma direção assim) &nbsp;/&nbsp; um único eixo $[uvw]$ &nbsp;/&nbsp; um plano inteiro (qualquer direção nele) &nbsp;/&nbsp; **qualquer** direção (apenas para o grupo pontual $1$). Um eixo polar é a direção ao longo da qual uma polarização elétrica espontânea é permitida pela simetria (veja a tabela de propriedades físicas abaixo).
+**Polar** — se alguma direção $v$ satisfaz $Rv=v$ para a parte matricial de *todas* as operações (uma direção invertida para $-v$ não conta). O resultado é **nenhuma** (nenhuma direção assim), um único eixo $[uvw]$, qualquer direção em um dado plano ou **qualquer** direção (apenas para o grupo pontual $1$). Um eixo polar é a direção ao longo da qual uma polarização elétrica espontânea é permitida pela simetria.
 
-**Família cristalina, sistema reticular, tipo de Bravais** — as classificações da IUCr para a simetria dos cristais e as redes: 6 **famílias cristalinas**, 7 **sistemas cristalinos**, 7 **sistemas reticulares** e 14 **tipos de rede de Bravais** no total. A sutileza está na **família cristalina hexagonal**: como **sistemas cristalinos** ela se divide em *trigonal* e *hexagonal*, mas como **sistemas reticulares** ela se divide de outra forma, em *hexagonal* e *romboédrico* — um grupo espacial trigonal se enquadra no sistema reticular hexagonal se sua rede é do tipo $P$, ou no sistema reticular romboédrico se ela é centrada em $R$. Todos os grupos espaciais do sistema cristalino hexagonal pertencem ao sistema reticular hexagonal. Quando o símbolo de rede da configuração difere do tipo de Bravais padrão, ambos são exibidos, p. ex. `oS (oA)`, `mS (mI)`, `aP (aC)`.
+**Família cristalina, sistema reticular, tipo de Bravais** — as classificações da IUCr para a simetria dos cristais e as redes: 6 **famílias cristalinas**, 7 **sistemas cristalinos**, 7 **sistemas reticulares** e 14 **tipos de rede de Bravais**. A sutileza está na **família cristalina hexagonal**: como **sistemas cristalinos** ela se divide em *trigonal* e *hexagonal*, mas como **sistemas reticulares**, em *hexagonal* e *romboédrico*. Um grupo espacial trigonal pertence ao sistema reticular hexagonal se sua rede é do tipo $P$, ou ao sistema reticular romboédrico se ela é centrada em $R$. Todos os grupos espaciais do sistema cristalino hexagonal pertencem ao sistema reticular hexagonal. Quando o símbolo de rede da configuração difere do tipo de Bravais padrão, ambos são exibidos, p. ex. `oS (oA)`, `mS (mI)`, `aP (aC)`.
 
-**Classe cristalina aritmética** — o emparelhamento de um símbolo de grupo pontual (possivelmente resolvido por direção) com uma letra de rede de Bravais, p. ex. `4mmP`; há 73 classes cristalinas aritméticas no total. Como alguns símbolos de grupo pontual (`3m1` vs. `31m`, para as duas maneiras não equivalentes de um grupo pontual $3m$ se posicionar em relação a uma rede hexagonal) já codificam a sua orientação em relação à rede, citar o símbolo de grupo pontual orientado junto com a letra de rede basta para nomear a classe sem ambiguidade.
+**Classe cristalina aritmética** — o emparelhamento de um símbolo de grupo pontual, orientado em relação à rede, com uma letra de rede de Bravais, p. ex. `4mmP`; há 73 no total. `3m1` e `31m` são as duas maneiras não equivalentes de um grupo pontual $3m$ se posicionar em relação a uma rede hexagonal.
 
-**Simetria de Patterson** — o tipo de rede junto com a *classe de Laue* (o grupo pontual centrossimétrico obtido acrescentando $-1$ ao grupo pontual do próprio grupo espacial), com toda a informação de parafuso/deslizamento removida, p. ex. `Pmmm` para qualquer um dos 30 grupos espaciais ortorrômbicos de rede $P$, independentemente de quais deles tenham planos de deslizamento. Esta é a simetria da função de Patterson calculada a partir das *intensidades* de difração $|F|^2$ na aproximação cinemática, porque $|F|^2$ é insensível ao deslocamento de fase que uma translação de deslizamento/parafuso introduz (embora as ausências sistemáticas que ela causa, e os picos de Harker no mapa de Patterson, ainda possam trair indiretamente a sua presença). Para a difração dinâmica de elétrons, essa imagem cinemática não vale exatamente; veja o [Apêndice A3](../a3-bloch-wave/index.md).
+**Simetria de Patterson** — o tipo de rede junto com a *classe de Laue* (o grupo pontual centrossimétrico obtido acrescentando $-1$ ao grupo pontual do próprio grupo espacial), sem nenhuma translação de parafuso/deslizamento, p. ex. `Pmmm` para todos os 30 grupos espaciais ortorrômbicos de rede $P$. Esta é a simetria da função de Patterson calculada a partir das *intensidades* de difração $|F|^2$ na aproximação cinemática: uma translação de deslizamento/parafuso muda a fase do fator de estrutura, mas não $|F|^2$ (as ausências sistemáticas e os picos de Harker no mapa de Patterson ainda podem indicá-la). Para a difração dinâmica de elétrons, isso não vale exatamente; veja o [Apêndice A3](../a3-bloch-wave/index.md).
 
 ### Propriedades físicas permitidas pela simetria
 
-As últimas linhas da aba Propriedades informam se uma dada propriedade física macroscópica é **permitida pela simetria** para o grupo pontual atual — uma condição necessária, não uma garantia de que o efeito seja grande, ou sequer presente, em um cristal real (a convenção do "Physical Properties of Crystals" de Nye):
+As últimas linhas da aba Propriedades informam se uma propriedade física macroscópica é **permitida pela simetria** para o grupo pontual atual (segundo Nye, "Physical Properties of Crystals"). Esta é apenas uma condição necessária: se um cristal real exibe o efeito (por exemplo, uma polarização comutável, isto é, ferroeletricidade verdadeira), e com que magnitude, depende de sua química e de sua estrutura.
 
 | Propriedade | Condição de simetria | Grupos pontuais |
 |---|---|---|
@@ -103,14 +101,11 @@ As últimas linhas da aba Propriedades informam se uma dada propriedade física 
 | Geração de segundo harmónico ($\chi^{(2)}$ de dipolo elétrico de volume) | Mesma condição da piezoeletricidade (um tensor polar de posto 3) | os mesmos 20 grupos pontuais |
 | Atividade óptica (girotropia natural) | Os 11 grupos pontuais que contêm apenas rotações próprias, mais quatro que permitem atividade óptica apesar de conterem reflexões ou rotoinversões | $1,2,3,4,6,222,32,422,622,23,432$ e $m,mm2,\bar4,\bar42m$ — 15 grupos pontuais no total |
 
-$432$ é o único grupo pontual não centrossimétrico que proíbe tanto a piezoeletricidade quanto a geração de segundo harmônico (SHG) por dipolo elétrico no volume do cristal. Sua simetria de rotação obriga os tensores de terceira ordem correspondentes, simétricos nos dois últimos índices, a serem nulos.
-
-!!! note "Permitido pela simetria, não necessariamente observado"
-    Estas linhas dizem o que o grupo pontual *permite*. Se um cristal real de fato comuta a sua polarização (ferroeletricidade verdadeira), ou exibe uma resposta piezoelétrica ou de SHG praticamente útil, depende de detalhes de química e de estrutura que vão além da simetria.
+$432$ é o único grupo pontual não centrossimétrico que proíbe tanto a piezoeletricidade quanto a geração de segundo harmônico (SHG): sua simetria de rotação obriga os tensores polares de terceira ordem correspondentes a serem nulos.
 
 ### Aba Configurações
 
-Lista todas as escolhas tabuladas de origem/configuração de eixos que compartilham o número IT do grupo espacial atual (p. ex. as duas escolhas de origem de $Fd\bar 3m$, ou as diferentes escolhas de célula de um grupo monoclínico), cada uma com seus símbolos HM e Hall; a linha da configuração exibida no momento é marcada. Esta aba serve apenas para consultar as alternativas — selecionar uma linha não altera o cristal.
+Lista todas as escolhas tabuladas de origem/configuração de eixos que compartilham o número IT do grupo espacial atual (p. ex. as duas escolhas de origem de $Fd\bar 3m$, ou as diferentes escolhas de célula de um grupo monoclínico), cada uma com seus símbolos HM e Hall.
 
 ---
 
@@ -118,9 +113,9 @@ Lista todas as escolhas tabuladas de origem/configuração de eixos que comparti
 
 ![Diagramas dos elementos de simetria e das posições gerais](../../../assets/cap-pt-auto/FormSymmetryInformation.splitContainer1.tableLayoutPanel1.png)
 
-O diagrama da esquerda reproduz o diagrama esquemático de simetria das ITA Vol. A para a configuração atual, projetado ao longo do eixo escolhido com o controle **Direção** (`a`/`b`/`c`).
+O diagrama da esquerda é o diagrama de simetria no estilo das ITA Vol. A para a configuração atual, projetado ao longo do eixo escolhido com o controle **Direção** (`a`/`b`/`c`).
 
-**Eixos perpendiculares à página** são desenhados como símbolos pontuais preenchidos cuja forma codifica a ordem da rotação, com pequenas caudas ("aletas") adicionadas para um eixo de parafuso (o número e o arranjo delas codificam tanto a translação axial ($p/n$ do período da rede para $n_p$) quanto a sua quiralidade; assim, p. ex., $3_1$ e $3_2$ — parafusos de mesma ordem e sentidos opostos — são desenhados como padrões de caudas em imagem especular, e não apenas com um número diferente de caudas):
+**Eixos perpendiculares à página** são desenhados como símbolos pontuais preenchidos cuja forma indica a ordem da rotação. O número e o arranjo das pequenas caudas ("aletas") de um eixo de parafuso indicam sua translação e sua quiralidade; $3_1$ e $3_2$, por exemplo, são imagens especulares um do outro.
 
 | Símbolo | Elemento |
 |---|---|
@@ -137,7 +132,7 @@ O diagrama da esquerda reproduz o diagrama esquemático de simetria das ITA Vol.
 
 As setas e os símbolos associados indicam a direção e o tipo dos eixos inclinados em relação ao plano da página ou contidos nele. No sistema cúbico, são exemplos os eixos ao longo das diagonais do corpo $\langle 111\rangle$ e das diagonais das faces $\langle 110\rangle$.
 
-Os **planos perpendiculares à página** seguem os estilos de linha da tabela abaixo. Símbolos nos cantos indicam os planos paralelos à página. Para planos de deslizamento, a letra indica a direção do vetor de deslizamento na rede ou assinala uma translação diagonal ou de um quarto de célula. O eixo de projeção escolhido determina se essa translação fica no plano da página ou tem componente fora dele.
+Os **planos perpendiculares à página** seguem os estilos de linha da tabela abaixo; símbolos nos cantos indicam os planos paralelos à página. A letra de um plano de deslizamento indica a direção e o comprimento do vetor de deslizamento. Se esse vetor fica ou não no plano da página depende do eixo de projeção.
 
 | Estilo de linha | Plano |
 |---|---|
@@ -146,27 +141,27 @@ Os **planos perpendiculares à página** seguem os estilos de linha da tabela ab
 | Linha pontilhada | Deslizamento axial com translação ao longo do eixo de projeção ($c$ para projeção ao longo de $c$) |
 | Linha traço-ponto | Deslizamento diagonal $n$ |
 | Linha traço-ponto com seta | Deslizamento diamante $d$ (uma translação de um quarto de célula; ocorre apenas em células centradas) |
-| Linha traço-ponto-ponto | Deslizamento duplo $e$ — dois vetores de deslizamento axial mutuamente perpendiculares no mesmo plano. Só ocorre em células centradas, nas quais o deslizamento e seu equivalente por translação de centragem têm o mesmo plano. |
+| Linha traço-ponto-ponto | Deslizamento duplo $e$ — dois vetores de deslizamento axial mutuamente perpendiculares no mesmo plano (só ocorre em células centradas) |
 
 Um rótulo de altura fracionário (p. ex. `1/4`) ao lado de um símbolo dá a sua coordenada ao longo do eixo de projeção sempre que o elemento não está no plano de altura 0.
 
 !!! note "Grupos cúbicos de rede F: apenas parte da célula é desenhada"
-    Para os grupos espaciais cúbicos centrados em $F$, o ReciPro desenha apenas o quarto superior esquerdo da célula projetada (caso contrário, o diagrama seria denso demais para ser legível); o restante da célula o repete pelas translações de centragem e pelos próprios elementos de simetria desenhados. Os mesmos elementos de simetria também podem ser sobrepostos diretamente ao modelo 3D no [Visualizador de estrutura](../../5-structure-viewer.md).
+    Para os grupos espaciais cúbicos centrados em $F$, desenha-se apenas o quarto superior esquerdo da célula projetada, porque, caso contrário, o diagrama seria denso demais para ser legível. O restante decorre das translações de centragem e dos elementos de simetria desenhados.
 
 ---
 
 ## Diagrama das posições gerais
 
-O diagrama da direita plota as posições gerais equivalentes — a órbita de um ponto genérico $(x,y,z)$ sob todas as operações do grupo espacial — novamente no estilo das ITA:
+O diagrama da direita plota as posições gerais equivalentes, isto é, a órbita de um ponto genérico $(x,y,z)$ sob todas as operações do grupo espacial, no estilo das ITA:
 
 - Cada **círculo** marca a posição projetada de um ou mais pontos equivalentes por simetria.
-- Uma **vírgula** dentro de um círculo marca uma cópia gerada por uma operação *de segunda espécie* (um espelho, um deslizamento, uma inversão ou uma rotoinversão) — ela tem a quiralidade oposta à de um objeto de teste quiral colocado no ponto original, exatamente como os pares de mãos, espelhada e comum, usados nas próprias ITA.
+- Uma **vírgula** dentro de um círculo marca uma cópia gerada por uma operação *de segunda espécie* (um espelho, um deslizamento, uma inversão ou uma rotoinversão); sua quiralidade é oposta à do ponto original.
 - Um **círculo dividido** (metade lisa, metade com vírgula) marca uma posição em que uma cópia por operação própria e uma cópia por operação imprópria se projetam sobre o mesmo ponto.
-- O rótulo de altura ao lado de um círculo (`+`, `−`, `½+`, …) expressa a coordenada fracionária ao longo do eixo de projeção em função das coordenadas do ponto original. Por exemplo, na projeção ao longo de $c$, `+` indica $z$, `−` indica $-z$ e `½+` indica $z+\tfrac12$.
+- O rótulo de altura ao lado de um círculo (`+`, `−`, `½+`, …) dá a coordenada fracionária ao longo do eixo de projeção. Por exemplo, na projeção ao longo de $c$, `+` indica $z$, `−` indica $-z$ e `½+` indica $z+\tfrac12$.
 - (Apenas nos grupos espaciais cúbicos) linhas auxiliares finas conectam três círculos relacionados por um eixo de ordem 3 ao longo da diagonal de corpo $\langle111\rangle$.
-- Quando vários pontos equivalentes de mesma quiralidade coincidem na projeção, um círculo ou metade de um círculo dividido pode ter vários rótulos de altura. Para redes cúbicas de faces centradas, mostra-se apenas o quadrante superior esquerdo da célula projetada. A contagem de círculos por si só não dá a **multiplicidade**. Consulte a aba [Posições de Wyckoff](../../2-symmetry-information.md).
+- Quando vários pontos equivalentes de mesma quiralidade coincidem na projeção, um círculo ou metade de um círculo dividido tem vários rótulos de altura. Para redes cúbicas de faces centradas, mostra-se apenas o quadrante superior esquerdo da célula projetada. Por isso, a contagem de círculos por si só não dá a **multiplicidade** da posição geral; consulte a aba [Posições de Wyckoff](../../2-symmetry-information.md).
 
-As três caixas rotuladas **a** / **b** / **c** ao lado do botão **Copiar** das posições gerais ($x$, $y$, $z$ fracionários; intervalo de −1 a 1) permitem afastar o ponto de teste $(x,y,z)$ da posição padrão do grupo pontual, o que às vezes é útil para desobstruir um diagrama em que vários círculos coincidiriam.
+Se os círculos se sobrepõem e o diagrama fica difícil de ler, altere as coordenadas fracionárias do ponto $(x,y,z)$ nas caixas **a** / **b** / **c** ao lado do botão **Copiar** das posições gerais.
 
 ---
 

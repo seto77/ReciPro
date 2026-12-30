@@ -8,7 +8,7 @@
 
 ## Brief introduction
 * ReciPro is MIT-licensed free software that provides a variety of crystallographic calculations and electron microscopy simulations.
-* ReciPro has been downloaded more than 37,000 times in total since its release on github (Mar 2020) and is used by many crystallographers and electron microscopists.
+* ReciPro has been downloaded more than 37,000 times in total since its release on GitHub (Mar 2020) and is used by many crystallographers and electron microscopists.
 
 ## Find by Goal
 
@@ -42,7 +42,7 @@
 | Item | Minimum | Recommended |
 |------|---------|-------------|
 | OS | Windows with [.NET Desktop Runtime 11.0](https://dotnet.microsoft.com/download/dotnet/11.0) (Windows on ARM64 supported) | Windows 11 |
-| GPU | OpenGL 1.3 | External GPU with OpenGL 4.3 |
+| GPU | OpenGL 1.3 | Discrete GPU with OpenGL 4.3 |
 | Memory | - | 16 GB or more |
 | CPU | - | 8+ cores (for dynamical calculations) |
 

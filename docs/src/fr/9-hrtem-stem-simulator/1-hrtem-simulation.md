@@ -4,13 +4,13 @@ La simulation **HRTEM (High-Resolution Transmission Electron Microscopy)** calcu
 
 ![Simulateur en mode HRTEM](../../assets/cap-fr-auto/FormImageSimulator-hrtem.png)
 
-> Cette page décrit tous les réglages qui apparaissent à droite lorsque **Mode image = HRTEM**. Pour les commandes situées à gauche — affichage du résultat et réglage de sa luminosité — voir la [page de présentation](index.md#display-settings).
+> Pour les commandes situées à gauche (affichage du résultat et luminosité), voir la [page de présentation](index.md#display-settings).
 
 ---
 
 ## Présentation
 
-En HRTEM, l'objectif forme l'image à partir de l'onde électronique transmise par l'échantillon. Ses aberrations influent sur l'image. ReciPro calcule la propagation de l'onde dans l'échantillon par la méthode des ondes de Bloch (calcul dynamique), puis forme l'image soit dans l'approximation quasi cohérente avec une fonction de transfert complexe de l'objectif, soit par la méthode des coefficients de transmission croisée (TCC).
+En HRTEM, l'objectif forme l'image à partir de l'onde électronique transmise par l'échantillon. Ses aberrations influent sur l'image.
 
 ### Déroulement du calcul
 
@@ -46,13 +46,13 @@ Définit les conditions d'imagerie de la lentille objectif.
 | **β** | Demi-angle d'illumination (mrad). Représente l'effet de taille finie de la source (cohérence spatiale) | 0 mrad (par défaut) ; 0.1–1.0 mrad |
 | **ΔV** | Largeur à mi-hauteur de la dispersion en énergie des électrons (eV). Avec Cc, elle détermine l'étalement de focalisation dû à l'aberration chromatique | 0.8 eV (par défaut) ; 0.5–2.0 eV |
 
-Les valeurs par défaut ci-dessus ne s'appliquent qu'au premier démarrage ; ensuite, les dernières valeurs utilisées sont restaurées. En interne, ΔV (FWHM) est converti en écart-type $\sigma_V = \Delta V / (2\sqrt{2\ln 2})$ et l'étalement de focalisation vaut $\delta = C_c\,\sigma_V / V$. La fonction d'aberration est
+Les valeurs par défaut ci-dessus ne s'appliquent qu'au premier démarrage ; ensuite, les dernières valeurs utilisées sont restaurées. ΔV (FWHM) est converti en écart-type $\sigma_V = \Delta V / (2\sqrt{2\ln 2})$ et l'étalement de focalisation vaut $\delta = C_c\,\sigma_V / V$. La fonction d'aberration est
 
 $$\chi(u) = \pi\lambda\,\Delta f\,u^2 + \tfrac{\pi}{2}\,C_s\lambda^3 u^4 ,$$
 
 et chaque onde diffractée est multipliée par $\exp[-i\chi(u)]$ ; une **Δf négative correspond donc à une sous-focalisation** (convention dans laquelle la défocalisation de Scherzer est négative).
 
-> **Menu contextuel** : sur le panneau Conditions TEM, vous pouvez appliquer en un clic **Régler la défocalisation à 0 nm** / **Régler la défocalisation à la valeur de Scherzer** / **Conditions idéales (Cs, Cc, β, ΔV, Δf = 0)** (cette dernière met Cs, Cc, β, ΔV **et la défocalisation** à 0). Le même menu contient quatre préréglages de microscope — *300kV Cold-FEG Cs-free (Cs 0, Cc 2.8, ΔV 0.3) ARM300F*, *200kV Schottky-FEG UHR (Cs 0.5, Cc 1.1, ΔV 0.8) 2100F*, *200kV Schottky-FEG HR (Cs 1.0, Cc 1.4, ΔV 0.8) 2100F* et *200kV Lab6 HR (Cs 1.0 , Cc 1.4, ΔV 2.0) 2100* — qui règlent la tension d'accélération, Cs, Cc et ΔV comme indiqué dans l'élément, puis règlent la défocalisation à la valeur de Scherzer (β n'est pas modifié). La case **Préréglages** en bas à droite ouvre la fenêtre qui enregistre vos propres conditions (voir [Liste des préréglages](index.md#preset-list)).
+> **Menu contextuel** : sur le panneau Conditions TEM, vous pouvez appliquer en un clic **Régler la défocalisation à 0 nm** / **Régler la défocalisation à la valeur de Scherzer** / **Conditions idéales (Cs, Cc, β, ΔV, Δf = 0)**. Le même menu contient quatre préréglages de microscope — *300kV Cold-FEG Cs-free (Cs 0, Cc 2.8, ΔV 0.3) ARM300F*, *200kV Schottky-FEG UHR (Cs 0.5, Cc 1.1, ΔV 0.8) 2100F*, *200kV Schottky-FEG HR (Cs 1.0, Cc 1.4, ΔV 0.8) 2100F* et *200kV Lab6 HR (Cs 1.0 , Cc 1.4, ΔV 2.0) 2100* — qui règlent la tension d'accélération, Cs, Cc et ΔV comme indiqué dans l'élément, puis règlent la défocalisation à la valeur de Scherzer (β n'est pas modifié). La case **Préréglages** en bas à droite ouvre la fenêtre qui enregistre vos propres conditions (voir [Liste des préréglages](index.md#preset-list)).
 
 ### Défocalisation de Scherzer
 
@@ -60,7 +60,7 @@ La valeur de défocalisation au voisinage de laquelle le contraste de phase est 
 
 $$\Delta f_{\text{Scherzer}} = -\sqrt{\tfrac{4}{3}\,C_s \lambda}\quad\left(\approx -1.155\,\sqrt{C_s \lambda}\right)$$
 
-Pour une aberration sphérique positive et un objet de phase faible, la fonction de transfert du contraste de phase (PCTF) est négative sur une large plage de fréquences spatiales à cette défocalisation. Les positions atomiques apparaissent généralement sombres. ReciPro adopte cette valeur de Scherzer originale (obtenue en fixant le minimum de la phase d'aberration $\chi$ à $-2\pi/3$), et la valeur affichée dans l'interface suit cette formule. Notez que certaines références utilisent plutôt la valeur de *Scherzer étendue* $-1.2\sqrt{C_s\lambda}$, qui élargit davantage la bande de transfert.
+Pour une aberration sphérique positive et un objet de phase faible, la fonction de transfert du contraste de phase (PCTF) est négative sur une large plage de fréquences spatiales à cette défocalisation. Les positions atomiques apparaissent généralement sombres. La formule est la valeur de Scherzer originale (le minimum de la phase d'aberration $\chi$ vaut $-2\pi/3$). Certaines références utilisent plutôt la valeur de *Scherzer étendue* $-1.2\sqrt{C_s\lambda}$, qui élargit davantage la bande de transfert.
 
 ---
 
@@ -86,7 +86,7 @@ $$E_\text{s}(u)=\exp\!\left[-\pi^2\beta^2u^2\left(\Delta f+C_s\lambda^2u^2\right
 
 ![Diaphragme objectif (option HRTEM)](../../assets/cap-fr-auto/FormImageSimulator.splitContainer1.groupBoxOpticalProperty.groupBoxHREMoption1.png)
 
-Limite les ondes diffractées qui traversent le diaphragme objectif. Le calcul par ondes de Bloch sélectionne les faisceaux en visant le nombre indiqué dans **Ondes**. Le diaphragme détermine ensuite ceux qui contribuent à l'image (un faisceau passe lorsque $|\mathbf{g}-\mathbf{c}| < 2\sin(\alpha_\text{obj}/2)/\lambda$, où $\mathbf{c}$ est le centre du diaphragme). Si moins de deux faisceaux passent, le calcul s'arrête avec un message vous invitant à agrandir le diaphragme.
+Limite les ondes diffractées qui traversent le diaphragme objectif. Parmi les faisceaux sélectionnés en visant le nombre indiqué dans **Ondes**, ceux qui vérifient $|\mathbf{g}-\mathbf{c}| < 2\sin(\alpha_\text{obj}/2)/\lambda$ ($\mathbf{c}$ : centre du diaphragme) contribuent à l'image. Si moins de deux faisceaux passent, le calcul s'arrête avec un message vous invitant à agrandir le diaphragme.
 
 - **Taille** : demi-angle du diaphragme objectif (mrad, 12 par défaut). Plus il est petit, plus les ondes diffractées aux grands angles sont coupées, et plus les détails haute résolution sont lissés. Le rayon équivalent dans l'espace réciproque $\sin\theta/\lambda$ (nm⁻¹) est affiché.
 - **Décal. X** / **Y** : décalage du centre du diaphragme objectif (mrad). Utilisé pour l'imagerie en champ sombre à diaphragme décentré ; l'illumination elle-même n'est pas inclinée.
@@ -104,10 +104,10 @@ Limite les ondes diffractées qui traversent le diaphragme objectif. Le calcul p
 
 Sélectionne la manière dont la cohérence partielle (β et l'étalement de focalisation δ) est prise en compte. L'onde de sortie est calculée pour une seule direction incidente (l'axe du faisceau) ; la divergence de l'illumination et la dispersion en énergie n'interviennent qu'à travers les fonctions enveloppes ci-dessous.
 
-- **Image linéaire** (modèle quasi cohérent) : peu coûteux en calcul. Chaque onde diffractée $\psi_g$ de l'onde de sortie dynamique est multipliée par $\exp[-i\chi(g)]\,E_\text{s}(g)\,E_\text{c}(g)$ et les ondes sont sommées de façon cohérente : $I(\mathbf{r}) = \left|\sum_g \psi_g\,e^{-i\chi(g)}\,E_\text{s}(g)\,E_\text{c}(g)\,e^{2\pi i\,\mathbf{g}\cdot\mathbf{r}}\right|^2$. Précis lorsque l'image est dominée par l'interférence avec le faisceau transmis (échantillons minces).
-- **Coef. transm. croisée** : coûteux en calcul mais plus précis. Chaque paire de faisceaux $(g,h)$ est sommée avec l'enveloppe mutuelle ; c'est le modèle à utiliser pour les diffuseurs forts qui excitent de nombreuses ondes diffractées intenses. Le coût croît comme le carré du nombre de faisceaux à l'intérieur du diaphragme.
+- **Image linéaire** (modèle quasi cohérent) : peu coûteux en calcul. Chaque onde diffractée $\psi_g$ de l'onde de sortie dynamique est multipliée par $\exp[-i\chi(g)]\,E_\text{s}(g)\,E_\text{c}(g)$ et les ondes sont sommées de façon cohérente. Précis lorsque l'image est dominée par l'interférence avec le faisceau transmis (échantillons minces).
+- **Coef. transm. croisée** (TCC) : chaque paire de faisceaux $(g,h)$ est sommée avec l'enveloppe mutuelle. Le coût croît comme le carré du nombre de faisceaux à l'intérieur du diaphragme, mais l'interférence entre les ondes diffractées est traitée avec plus de précision ; à utiliser pour les diffuseurs forts qui excitent de nombreuses ondes diffractées intenses.
 
-Pour plus de détails, voir l'[Annexe A3.2 — Formation de l'image HRTEM](../appendix/a3-bloch-wave/hrtem.md).
+Pour les équations, voir l'[Annexe A3.2 — Formation de l'image HRTEM](../appendix/a3-bloch-wave/hrtem.md).
 
 ---
 
@@ -135,7 +135,7 @@ Faire varier à la fois l'épaisseur et la défocalisation produit une matrice d
 ![Propriétés de l'image](../../assets/cap-fr-auto/FormImageSimulator.splitContainer1.groupBoxSimulation.panelModeOptions.panelImageProperties.groupBoxImageProperty.png)
 
 - **Taille (L×H)** : nombre de pixels de l'image simulée (512×512 par défaut).
-- **Résolution** : résolution d'échantillonnage (pm/px, 2 par défaut). Le champ de vue vaut Taille × Résolution ; une valeur plus petite échantillonne donc les franges plus finement sur une zone plus petite. L'image est synthétisée par une somme de Fourier directe sur les faisceaux en chaque pixel (sans FFT), de sorte que le temps de calcul dépend du nombre de pixels et du nombre de faisceaux, et non de cette valeur.
+- **Résolution** : résolution d'échantillonnage (pm/px, 2 par défaut). Le champ de vue vaut Taille × Résolution ; une valeur plus petite échantillonne donc les franges plus finement sur une zone plus petite. Le temps de calcul dépend du nombre de pixels et du nombre de faisceaux, et non de cette valeur.
 
 ---
 

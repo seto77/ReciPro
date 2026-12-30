@@ -1,6 +1,6 @@
 # Fattore di struttura
 
-Il fattore di diffusione atomico descrive un singolo atomo; il **fattore di struttura** descrive come tutti gli atomi della cella elementare diffondono *insieme*. È la grandezza che la scheda **Riflessioni** riporta in tabella (`F_real`, `F_inv`, $\lvert F\rvert$, $F^2$), ed è il collegamento tra la fisica atomica della pagina precedente e le intensità diffratte.
+Il **fattore di struttura** è la somma delle onde diffuse da tutti gli atomi della cella elementare, tenendo conto delle loro fasi. La scheda **Riflessioni** ne elenca la parte reale, la parte immaginaria, il modulo e il modulo quadro (`F_real`, `F_inv`, $\lvert F\rvert$, $F^2$).
 
 === "X-ray"
     ![Riflessioni — X-ray](../../../assets/cap-it-auto/FormBeamInteraction-xray-reflections.png)
@@ -22,13 +22,12 @@ $$F_{\mathbf g} = \sum_{j} o_j\, f_j(s,E)\, T_j(\mathbf g)\, \exp\!\left(-2\pi i
 - $o_j$ : occupazione del sito (**occupancy**, frazionaria, per occupazione parziale o mista).
 - $f_j(s,E)$ : il fattore di diffusione atomico dell'atomo $j$ per il fascio corrente — $f_0+f'-if''$ per i raggi X nella [convenzione di fase](index.md#phase-convention) di ReciPro, $f_e$ per gli elettroni, $b$ per i neutroni.
 - $T_j(\mathbf g)$ : il fattore di Debye–Waller (vedi sotto).
-- La fase $-2\pi i$ segue la [convenzione](index.md#phase-convention) di ReciPro.
 
-L'intensità è il modulo quadro,
+L'intensità cinematica è proporzionale al modulo quadro:
 
-$$I_{\mathbf g} \;\propto\; \lvert F_{\mathbf g}\rvert^2 = F_\text{real}^2 + F_\text{inv}^2 ,$$
+$$I_{\mathbf g} \;\propto\; \lvert F_{\mathbf g}\rvert^2 = F_\text{real}^2 + F_\text{inv}^2 .$$
 
-che corrisponde alla colonna $F^2$ della tabella. `F_real` e `F_inv` sono la parte reale e la parte immaginaria del fattore di struttura complesso. Anche con fattori di diffusione atomici puramente reali, $F_{\mathbf g}$ è in generale complesso per una struttura non centrosimmetrica (o con origine spostata); la dispersione anomala dei raggi X ($f$ complesso) e le lunghezze di diffusione neutroniche complesse aggiungono un ulteriore contributo immaginario. `F_inv` si annulla per *ogni* riflessione soltanto quando la struttura è centrosimmetrica con l'origine in un centro di simmetria e tutti i fattori sono reali.
+Anche con fattori di diffusione atomici puramente reali, $F_{\mathbf g}$ è in generale complesso per una struttura non centrosimmetrica (o con origine spostata); la dispersione anomala dei raggi X ($f$ complesso) e le lunghezze di diffusione neutroniche complesse aggiungono un ulteriore contributo immaginario. `F_inv` si annulla per *ogni* riflessione soltanto quando la struttura è centrosimmetrica con l'origine in un centro di simmetria e tutti i fattori sono reali.
 
 ---
 
@@ -46,7 +45,7 @@ con $\mathbf U_j$ il tensore di spostamento e $\mathbf g$ il vettore del reticol
 
 $$\langle u^2\rangle = \frac{3\hbar^2}{M k_B \Theta_D}\left[\frac14 + \left(\frac{T}{\Theta_D}\right)^2\!\int_0^{\Theta_D/T}\frac{x}{e^x-1}\,dx\right],$$
 
-cosicché $B$ cresce con la temperatura e diminuisce per gli atomi pesanti. ReciPro utilizza direttamente i $B_j$ tabulati o inseriti, anziché calcolarli. Un $B_j$ negativo (un $U_\mathrm{iso}$ negativo, o un tensore anisotropo il cui valore lungo il vettore di diffusione è negativo; solo quella direzione, per ciascun sito equivalente) è trattato come 0, cosicché $T_j$ non supera mai 1 (calcoli cinematici e dinamici, dalla v.4.955). Poiché $T_j$ moltiplica il fattore di diffusione, la scheda **Fattori di diffusione** può applicare lo stesso smorzamento $e^{-Bs^2}$ alle curve tracciate. Lo smorzamento cresce con la temperatura e con $s$, ed è per questo che la diffusione termica diffusa (intensità sottratta ai fasci di Bragg coerenti e ridistribuita in un fondo diffuso) alimenta il potenziale assorbitivo nella teoria dinamica ([Appendice A3](../a3-bloch-wave/index.md)).
+cosicché $B$ cresce con la temperatura e diminuisce per gli atomi pesanti. ReciPro non calcola $B_j$ con questa formula, ma usa i valori tabulati o inseriti. Un $B_j$ o un $U_\mathrm{iso}$ negativo è trattato come 0. Per un tensore anisotropo è trattato come 0 solo un valore negativo lungo il vettore di diffusione, separatamente per ciascun sito equivalente. $T_j$ non supera quindi mai 1. La vibrazione termica trasferisce parte dell'intensità di Bragg nella diffusione termica diffusa; la teoria dinamica descrive questa perdita con il potenziale assorbitivo ([Appendice A3](../a3-bloch-wave/index.md)).
 
 ---
 
@@ -54,10 +53,10 @@ cosicché $B$ cresce con la temperatura e diminuisce per gli atomi pesanti. Reci
 
 Una riflessione può essere **assente** per due motivi distinti:
 
-- **Estinzioni sistematiche (dovute al gruppo spaziale).** La centratura del reticolo e gli elementi di simmetria con una componente traslazionale (assi elicogiri, piani di scorrimento) fanno svanire *esattamente* intere classi di riflessioni, per ogni cristallo di quel gruppo spaziale, indipendentemente dal contenuto atomico. Sono queste le regole alla base di **Nascondi piani proibiti**.
-- **Quasi-estinzioni accidentali.** Quando i contributi atomici si cancellano per caso in una particolare struttura, l'intensità è piccola ma non vietata dalla simmetria, e può ricomparire se la composizione o le posizioni cambiano. Queste *non* vengono rimosse dalle regole di estinzione.
+- **Estinzioni sistematiche (dovute al gruppo spaziale).** La centratura del reticolo e gli elementi di simmetria con una componente traslazionale (assi elicogiri, piani di scorrimento) fanno svanire *esattamente* intere classi di riflessioni, indipendentemente dal tipo e dalla posizione degli atomi. Sono queste le regole alla base di **Nascondi piani proibiti**.
+- **Quasi-estinzioni accidentali.** I contributi atomici si cancellano per caso in una particolare struttura. L'intensità è piccola ma non vietata dalla simmetria, quindi può ricomparire se la composizione o le posizioni cambiano, e le regole di estinzione *non* la rimuovono.
 
-Un'estinzione sistematica è una cancellazione di fase tra le copie della cella legate dalla simmetria. Per le traslazioni di centratura $\mathbf t_\alpha$ il fattore di struttura porta un fattore comune
+Un'estinzione sistematica è una cancellazione tra le onde diffuse da atomi legati dalla simmetria. Per le traslazioni di centratura $\mathbf t_\alpha$ il fattore di struttura porta un fattore comune
 
 $$F_{\mathbf g} \propto \sum_\alpha e^{-2\pi i\,\mathbf g\cdot\mathbf t_\alpha},$$
 
@@ -76,7 +75,7 @@ Le estinzioni sistematiche più comuni sono:
 | piano di scorrimento $a$ $\perp b$ | $h$ dispari | $h0l$ |
 | piano di scorrimento $c$ $\perp b$ | $l$ dispari | $h0l$ |
 
-Le condizioni di centratura si applicano a ogni riflessione; le condizioni di asse elicogiro e di piano di scorrimento si applicano solo alla corrispondente fila assiale o zona, ed è proprio questo che le rende diagnostiche del gruppo spaziale.
+Le condizioni di centratura si applicano a ogni riflessione; le condizioni di asse elicogiro e di piano di scorrimento si applicano solo alla corrispondente fila assiale o zona, il che le rende diagnostiche del gruppo spaziale.
 
 ---
 
@@ -90,20 +89,18 @@ La diffrazione appare quindi centrosimmetrica anche quando il cristallo non lo �
 
 $$\lvert F_{\mathbf g}\rvert^2 - \lvert F_{-\mathbf g}\rvert^2 = -4\,\operatorname{Im}\!\left(A_{\mathbf g}\, B_{\mathbf g}^{*}\right),$$
 
-ed è diversa da zero se e solo se $A_{\mathbf g}$ e $B_{\mathbf g}$ sono entrambi non nulli e la loro differenza di fase non è un multiplo intero di $\pi$. La differenza si annulla per una struttura centrosimmetrica o quando tutti i fattori di diffusione atomici sono multipli reali di uno stesso numero complesso. Le differenze di Bijvoet permettono di determinare la struttura assoluta di un cristallo non centrosimmetrico, anche se achirale. In prossimità di una soglia di assorbimento, ReciPro può dare valori di $\lvert F\rvert$ diversi per i due membri di una coppia di Friedel. Un valore non nullo di `F_inv` da solo non implica una differenza di Bijvoet.
+ed è diversa da zero se e solo se $A_{\mathbf g}$ e $B_{\mathbf g}$ sono entrambi non nulli e la loro differenza di fase non è un multiplo intero di $\pi$. La differenza si annulla per una struttura centrosimmetrica o quando tutti i fattori di diffusione atomici sono multipli reali di uno stesso numero complesso. Le differenze di Bijvoet permettono di determinare la struttura assoluta di un cristallo non centrosimmetrico. Un valore non nullo di `F_inv` da solo non implica una differenza di Bijvoet.
 
 ---
 
 ## Dal fattore di struttura all'intensità su polveri
 
-Attivando **Intensità di diffrazione da polveri (ottica Bragg-Brentano)** si converte $\lvert F\rvert^2$ in un'intensità relativa su polveri tenendo conto della geometria di un policristallo orientato casualmente:
+**Intensità di diffrazione da polveri (ottica Bragg-Brentano)** converte $\lvert F\rvert^2$ in un'intensità relativa su polveri, assumendo un policristallo orientato casualmente:
 
 $$I_{hkl} \;\propto\; m_{hkl}\, \lvert F_{hkl}\rvert^2\, L p(\theta),$$
 
 - $m_{hkl}$ : **molteplicità** — il numero di piani simmetricamente equivalenti che si sovrappongono allo stesso $2\theta$ (la colonna *Multi.* della tabella).
-- $Lp(\theta)$ : il fattore di **Lorentz-polarizzazione** per l'ottica Bragg–Brentano, $Lp = \dfrac{1+\cos^2 2\theta}{\sin^2\theta\,\cos\theta}$, che esalta fortemente i picchi a piccoli angoli.
-
-Poiché in questa modalità i piani equivalenti vengono fusi in un'unica linea, ReciPro forza inoltre l'attivazione di *Hide equivalent planes* e *Hide prohibited planes*.
+- $Lp(\theta)$ : il fattore di **Lorentz-polarizzazione** per l'ottica Bragg–Brentano, $Lp = \dfrac{1+\cos^2 2\theta}{\sin^2\theta\,\cos\theta}$ (raggi X; per elettroni e neutroni solo il fattore di Lorentz, con 1 al numeratore), che esalta fortemente i picchi a piccoli angoli.
 
 ---
 

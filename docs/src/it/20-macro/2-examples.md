@@ -1,8 +1,6 @@
 # Esempi di macro
 
-Esempi pratici per le macro di ReciPro. I primi sono introduzioni adatte ai principianti; gli esempi successivi mostrano operazioni in batch.
-
-> **Nota**: l'API delle macro di ReciPro viene richiamata come `ReciPro.ClassName.Member`. Il popup di completamento automatico inserisce sempre il prefisso completo `ReciPro.`, quindi raramente è necessario digitarlo a mano.
+L'API delle macro viene richiamata come `ReciPro.ClassName.Member`. Per l'editor, vedi [20. Macro](index.md).
 
 ---
 
@@ -10,7 +8,7 @@ Esempi pratici per le macro di ReciPro. I primi sono introduzioni adatte ai prin
 
 ### A. Ciclo di base
 
-Per prendere confidenza con l'editor, esegui questo codice con **Step by step** e osserva come cambiano `i` e `sq` nel pannello di debug. L'editor delle macro non mostra l'output di `print()`.
+Esegui questo codice con **Step by step** e osserva come cambiano `i` e `sq` nel pannello di debug (l'editor delle macro non mostra l'output di `print()`).
 
 ```python
 # Loop 10 times and compute the squares.
@@ -20,7 +18,7 @@ for i in range(10):
 
 ### B. Usare il modulo math
 
-Il modulo `math` viene importato automaticamente all'avvio. Usalo direttamente.
+Il modulo `math` è disponibile senza `import`.
 
 ```python
 r = 5.0
@@ -74,8 +72,6 @@ ReciPro.Dir.ProjectAlongAxis(0, 0, 1)
 
 ### 1. Salvare i pattern di diffrazione per tutti i cristalli
 
-Questo esempio usa la teoria cinematica della diffrazione. `SkipRendering` disattiva il disegno degli spot solo in modalità dinamica.
-
 ```python
 folder = ReciPro.File.GetDirectoryPath()
 
@@ -83,7 +79,6 @@ ReciPro.DifSim.Open()
 ReciPro.DifSim.Source_Electron()
 ReciPro.DifSim.Energy = 200  # 200 keV
 ReciPro.DifSim.Calc_Kinematical()
-ReciPro.DifSim.SkipRendering = True
 
 for i in range(ReciPro.CrystalList.Count):  # tutti i cristalli della lista
     ReciPro.CrystalList.SelectedIndex = i
@@ -92,8 +87,6 @@ for i in range(ReciPro.CrystalList.Count):  # tutti i cristalli della lista
     ReciPro.DifSim.SaveAsPng(folder + name + "_001.png")
     ReciPro.Dir.ProjectAlongAxis(1, 1, 0)
     ReciPro.DifSim.SaveAsPng(folder + name + "_110.png")
-
-ReciPro.DifSim.SkipRendering = False
 ```
 
 ### 2. Ruotare e catturare istantanee
@@ -150,11 +143,8 @@ ReciPro.File.SaveText(info, "spot_info.csv")
 
 ## Suggerimenti
 
-- **Per esaminare i valori**, usa **Step by step** e osserva il pannello di debug, che elenca le variabili locali a ogni riga. L'editor delle macro non visualizza l'output di `print()`. Puoi acquisirlo eseguendo la macro dall'esterno.
-- **`math` è preimportato**: `math.sqrt(x)`, `math.sin(x)`, `math.pi`, `math.radians(deg)` sono disponibili senza `import math`.
-- **Accelerazione in batch**: `ReciPro.DifSim.SkipRendering = True` salta il disegno degli spot solo in modalità **dinamica** (il calcolo in sé viene comunque eseguito, quindi è adatto ai batch con `SpotInfo()`; le immagini salvate non conterranno spot). Riportalo a `False` al termine. Non ha effetto in modalità cinematica/di eccitazione.
-- **Attendere il rendering**: chiama `ReciPro.Sleep(ms)` per mettere in pausa l'esecuzione quando la GUI deve mettersi al passo.
-- **Completamento automatico**: il popup mostra la forma completa `ReciPro.Class.Member`. Digita alcune lettere e conferma con `Enter` o `Tab`.
+- **Accelerazione in batch**: `ReciPro.DifSim.SkipRendering = True` salta il disegno degli spot solo in modalità **dinamica**. Il calcolo viene comunque eseguito, quindi è adatto ai batch con `SpotInfo()` (le immagini salvate non conterranno spot). Riportalo a `False` al termine.
+- **Attendere il rendering**: chiama `ReciPro.Sleep(ms)` quando la GUI deve mettersi al passo.
 
 ---
 

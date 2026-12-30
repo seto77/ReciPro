@@ -1,29 +1,29 @@
 # Apéndice A2. Interacción del haz (fundamentos de física del estado sólido)
 
-El capítulo de la ventana principal [3. Beam interaction](../../3-beam-interaction.md) es una guía de la GUI: indica qué botones pulsar y qué significa cada columna. Este apéndice reúne la **física del estado sólido y de la dispersión** que hay detrás de esos números — por qué un átomo dispersa los rayos X, los electrones y los neutrones de forma tan distinta, de dónde provienen el factor de estructura y su parte imaginaria, cómo se atenúa y se frena un haz dentro de un sólido, y qué representa y qué no representa la previsualización de fluorescencia.
+Este apéndice explica la **física del estado sólido y de la dispersión** que hay detrás de los números mostrados en [3. Interacción del haz](../../3-beam-interaction.md). Para el manejo de la ventana, consulte ese capítulo.
 
 ![Beam Interaction window](../../../assets/cap-es-auto/FormBeamInteraction.png)
 
-La ventana tiene cuatro pestañas, y la teoría se lee mejor en el orden en que una magnitud alimenta a la siguiente:
+La teoría de las cuatro pestañas de la ventana se trata en este orden:
 
-1. **[Atomic scattering factors](scattering-factor.md)** — cómo un *único átomo* dispersa cada tipo de haz.
-2. **[Structure factor](structure-factor.md)** — cómo interfieren los átomos de una *celda elemental*, incluyendo el factor de Debye–Waller y las reglas de extinción.
-3. **[Attenuation & transport](attenuation-transport.md)** — cómo el haz es *eliminado y frenado* a medida que atraviesa el material.
+1. **[Factores de dispersión atómica](scattering-factor.md)** — cómo un *único átomo* dispersa cada tipo de haz.
+2. **[Factor de estructura](structure-factor.md)** — cómo interfieren los átomos de una *celda elemental*, incluyendo el factor de Debye–Waller y las reglas de extinción.
+3. **[Atenuación y transporte](attenuation-transport.md)** — cómo el haz es *eliminado y frenado* a medida que atraviesa el material.
 4. **[Fluorescencia](fluorescence.md)** — la emisión de rayos X característicos que sigue a la ionización de una capa interna.
 
 ---
 
 ## Geometría de dispersión y la variable $s$
 
-Toda magnitud de dispersión en esta ventana es función de cuánto cambia la dirección del haz. Escribiendo $\mathbf k_i$ y $\mathbf k_s$ para los vectores de onda incidente y dispersado (elástico, así que $|\mathbf k_i|=|\mathbf k_s|=1/\lambda$), el **vector de dispersión** y su módulo son
+Escribiendo $\mathbf k_i$ y $\mathbf k_s$ para los vectores de onda incidente y dispersado (elástico, así que $|\mathbf k_i|=|\mathbf k_s|=1/\lambda$), el **vector de dispersión** y su módulo son
 
 $$\mathbf Q = 2\pi(\mathbf k_s - \mathbf k_i), \qquad Q = |\mathbf Q| = \frac{4\pi\sin\theta}{\lambda} = 4\pi s .$$
 
 - $\theta$ : el ángulo de Bragg — *la mitad* del ángulo de dispersión total. La tabla de reflexiones indica el ángulo completo $2\theta$.
-- $s = \dfrac{\sin\theta}{\lambda}$ (Å⁻¹) : la variable frente a la que se representa la pestaña **Factores de dispersión**. Es el argumento natural de todo factor de forma atómico.
+- $s = \dfrac{\sin\theta}{\lambda}$ (Å⁻¹) : el eje horizontal de la pestaña **Factores de dispersión**.
 - $d$ : el espaciado interplanar. En la condición de Bragg $\lambda = 2d\sin\theta$, de modo que $s = \dfrac{1}{2d} = \dfrac{|\mathbf g|}{2}$, donde $\mathbf g$ es el vector de la red recíproca con $|\mathbf g| = 1/d$.
 
-Estas tres convenciones describen la misma geometría; solo difiere la escala. Conviene tener clara la correspondencia, porque la ventana utiliza más de una de ellas:
+Las magnitudes que aparecen en la ventana se relacionan así:
 
 | En la ventana | Símbolo | Relación |
 |---|---|---|
@@ -33,11 +33,11 @@ Estas tres convenciones describen la misma geometría; solo difiere la escala. C
 | Gráfico de picos de difracción | $Q = 4\pi\sin\theta/\lambda$ | $Q = q = 4\pi s$ |
 
 !!! note "Unidades"
-    Las parametrizaciones publicadas de los factores de forma usan $s$ en Å⁻¹ (por lo que $s^2$ en Å⁻²), mientras que ReciPro maneja $s^2$ internamente en nm⁻². Ambas difieren en un factor $100$ en $s^2$; las curvas y las tablas se presentan en las unidades indicadas en el encabezado de cada tabla. Un modelo — **Kirkland** — está tabulado frente a $q_K = 2s = 1/d$ en lugar de frente a $s$; véase [Atomic scattering factors](scattering-factor.md). Tenga en cuenta que este $q_K$ **no** es el $q = 2\pi/d$ de la tabla de reflexiones anterior: ambos difieren en un factor $2\pi$.
+    La variable del modelo de electrones de **Kirkland** es $q_K = 2s = 1/d$, no $s$; véase [Factores de dispersión atómica](scattering-factor.md). Este $q_K$ **no** es el $q = 2\pi/d$ de la tabla de reflexiones anterior: ambos difieren en un factor $2\pi$.
 
 ### Bragg, Laue y la esfera de Ewald
 
-La condición de Bragg expresa un requisito geométrico. Para que haya interferencia constructiva (**condición de Laue**), la diferencia de vectores de onda $\mathbf k_s-\mathbf k_i$ debe coincidir con un vector de la red recíproca,
+Para que haya interferencia constructiva (**condición de Laue**), la diferencia de vectores de onda $\mathbf k_s-\mathbf k_i$ debe coincidir con un vector de la red recíproca,
 
 $$\mathbf k_s = \mathbf k_i + \mathbf g, \qquad |\mathbf k_i + \mathbf g|^2 = |\mathbf k_i|^2 ,$$
 
@@ -55,21 +55,21 @@ ReciPro construye los factores de estructura con la convención de fase cristalo
 
 $$F_{\mathbf g} = \sum_j \dots \exp\!\left(-2\pi i\,\mathbf g\cdot\mathbf r_j\right),$$
 
-es decir, con un signo **menos** en el exponente. Esta elección fija el signo de la parte imaginaria del factor de estructura (`F_inv` en la tabla de reflexiones) y la relación entre los pares de Friedel una vez que se activa la dispersión anómala. Se establece aquí una sola vez y se da por supuesta a lo largo del apéndice; las consecuencias se desarrollan en [Structure factor](structure-factor.md).
+es decir, con un signo **menos** en el exponente. Esta elección fija el signo de la parte imaginaria del factor de estructura (`F_inv` en la tabla de reflexiones) y la relación entre los pares de Friedel una vez que se activa la dispersión anómala (véase [Factor de estructura](structure-factor.md)).
 
 ---
 
 ## Dispersión cinemática frente a dinámica
 
-Este apéndice trata la **dispersión simple (cinemática)**: el haz incidente se dispersa una vez, y la amplitud difractada es proporcional al factor de estructura descrito en la página siguiente. Esa es la imagen correcta cuando la interacción es débil — rayos X y neutrones en polvos, cristales imperfectos y muestras delgadas, y electrones en especímenes *muy delgados*. (Incluso los rayos X se vuelven dinámicos en un cristal grande y casi perfecto, donde la extinción primaria debilita las reflexiones más intensas).
+Este apéndice trata la **dispersión simple (cinemática)**: el haz incidente se dispersa una vez, y la amplitud difractada es proporcional al factor de estructura. Esto es válido cuando la dispersión múltiple es débil — rayos X y neutrones en polvos, cristales imperfectos y muestras delgadas, y electrones en especímenes *muy delgados*. (Incluso los rayos X se vuelven dinámicos en un cristal grande y casi perfecto, donde la extinción primaria debilita las reflexiones más intensas).
 
-Cuando la interacción es fuerte — electrones en cualquier cristal salvo los más delgados — el haz se dispersa muchas veces antes de salir, la intensidad se redistribuye entre las reflexiones, y $\lvert F\rvert^2$ ya no proporciona la intensidad medida. Ese régimen requiere la teoría **dinámica** del [Appendix A3](../a3-bloch-wave/index.md). Los factores de dispersión y los factores de estructura aquí deducidos son la *entrada* de ambas imágenes.
+Los electrones, en cualquier cristal salvo los más delgados, se dispersan muchas veces antes de salir. La intensidad se redistribuye entre las reflexiones, $\lvert F\rvert^2$ ya no proporciona la intensidad medida y se necesita la teoría **dinámica** del [Apéndice A3](../a3-bloch-wave/index.md). Los factores de dispersión y los factores de estructura descritos aquí se usan en ambos casos.
 
 Incluso en el límite cinemático la amplitud difractada no es únicamente el factor de estructura: sumar la onda dispersada a través de una lámina de espesor $t$ da
 
 $$A_{\mathbf g}(t) \;\propto\; F_{\mathbf g}\int_0^t e^{\,2\pi i S_{\mathbf g} z}\,dz = F_{\mathbf g}\, t\, e^{\,\pi i S_{\mathbf g} t}\,\operatorname{sinc}(\pi S_{\mathbf g} t),$$
 
-donde $S_{\mathbf g}$ es el **error de excitación**, la distancia del nodo de la red recíproca a la esfera de Ewald. Para un espesor fijo, la intensidad es máxima en $S_{\mathbf g}=0$. En esa condición es proporcional a $t^2$. Si el error de excitación es distinto de cero, la intensidad oscila con el espesor y da lugar a las franjas de espesor. La teoría dinámica del [apéndice A3](../a3-bloch-wave/index.md) sustituye este resultado para un solo haz por una descripción con haces acoplados.
+donde $S_{\mathbf g}$ es el **error de excitación**, la distancia del nodo de la red recíproca a la esfera de Ewald. Para un espesor fijo, la intensidad es máxima en $S_{\mathbf g}=0$. Si el error de excitación es distinto de cero, la intensidad oscila con el espesor y da lugar a las franjas de espesor.
 
 ---
 
@@ -83,13 +83,11 @@ donde $S_{\mathbf g}$ es el **error de excitación**, la distancia del nodo de l
 | ¿Dispersión simple válida? | casi siempre | solo láminas delgadas | casi siempre |
 | Sensibilidad a átomos ligeros | pobre ($\propto Z$) | moderada | a menudo excelente |
 
-Estos contrastes reaparecen a lo largo de las páginas siguientes, cada uno rastreable hasta el mecanismo de dispersión de [Atomic scattering factors](scattering-factor.md).
-
 ---
 
 ## Véase también
 
-- [3. Beam interaction](../../3-beam-interaction.md) — la GUI que explica este apéndice.
-- [Atomic scattering factors](scattering-factor.md) · [Structure factor](structure-factor.md) · [Attenuation & transport](attenuation-transport.md) · [Fluorescencia](fluorescence.md)
-- [Appendix A1. Coordinate systems](../a1-coordinate-system/1-orientation.md)
-- [Appendix A3. Dynamical diffraction (Bloch-wave method)](../a3-bloch-wave/index.md) — la teoría de dispersión múltiple que utiliza estos factores de dispersión.
+- [3. Interacción del haz](../../3-beam-interaction.md) — la GUI que explica este apéndice.
+- [Factores de dispersión atómica](scattering-factor.md) · [Factor de estructura](structure-factor.md) · [Atenuación y transporte](attenuation-transport.md) · [Fluorescencia](fluorescence.md)
+- [Apéndice A1. Sistemas de coordenadas](../a1-coordinate-system/1-orientation.md)
+- [Apéndice A3. Difracción dinámica (método de ondas de Bloch)](../a3-bloch-wave/index.md) — la teoría de dispersión múltiple que utiliza estos factores de dispersión.

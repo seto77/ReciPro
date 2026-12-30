@@ -1,18 +1,18 @@
 # 位能模擬
 
-**位能模擬**會計算並顯示晶體位能的二維分布。其中不套用任何影像傳遞效果（透鏡像差、偵測器）：它將投影後的晶體位能本身視覺化。
+**位能模擬**會計算並顯示投影晶體位能的二維分布。
 
 ![Potential mode of the simulator](../../assets/cap-zh-Hant-auto/FormImageSimulator-potential.png)
 
-> 本頁說明當 **Image mode = Potential** 時，右側出現的所有設定。關於結果顯示、亮度調整及左側的其他控制項，請參閱[總覽頁面](index.md#display-settings)。
+> 左側的控制項（結果顯示與亮度調整）請參閱[總覽頁面](index.md#display-settings)。
 
 ---
 
 ## 總覽
 
-晶體內部的電子會被晶體位能散射。其分布是所有繞射與成像現象的基礎，也是理解晶體結構的關鍵資訊。由於此模式既不包含透鏡像差，也不包含與厚度相關的動力學效應，因此非常適合用來檢視結構本身。
+由於此模式既不包含透鏡像差與偵測器的影響，也不包含與厚度相關的動力學效應，因此非常適合用來檢視晶體結構本身。
 
-> **在位能模式下，試樣厚度、強度正規化以及「單張/序列模式」面板不會顯示。** 在 TEM 條件中，只有加速電壓是作用中的。
+> 在位能模式下，試樣厚度、強度正規化以及 **單張/序列模式** 面板不會顯示。
 
 ---
 
@@ -22,7 +22,7 @@
 
 - **加速電壓** — 加速電壓 (kV)。它決定電子波長，並用於計算位能的傅立葉係數 $U_g$。
 
-> **Defocus、Cs、Cc、β、ΔV 與 PCTF 在位能模式下為非作用狀態**（不套用任何成像光學），並顯示為灰色。
+> **Defocus、Cs、Cc、β、ΔV 與 CTF 在位能模式下為非作用狀態**，並顯示為灰色。
 
 ---
 
@@ -55,7 +55,7 @@ $U_g$ 與 $U'_g$ 可同時顯示（每勾選一個就會增加一個顯示窗格
 ![影像屬性](../../assets/cap-zh-Hant-auto/FormImageSimulator.splitContainer1.groupBoxSimulation.panelModeOptions.panelImageProperties.groupBoxImageProperty.png)
 
 - **尺寸 (寬×高)** — 產生影像的像素尺寸（預設 512×512）。
-- **Resolution** — 取樣解析度（pm/px）。
+- **解析度** — 取樣解析度（pm/px）。
 
 ---
 
@@ -63,7 +63,7 @@ $U_g$ 與 $U'_g$ 可同時顯示（每勾選一個就會增加一個顯示窗格
 
 ![繞射波](../../assets/cap-zh-Hant-auto/FormImageSimulator.splitContainer1.groupBoxSimulation.panelModeOptions.panelImageProperties.groupBoxDiffractedWaves.png)
 
-- 指定繞射束數，將各束對應的位能傅立葉係數納入位能合成（預設 80）。增加束數可納入更高的空間頻率，呈現更細緻的位能分布。
+- 用於位能傅立葉合成的繞射束數（預設 80）。增加束數可納入更高的空間頻率，呈現更細緻的位能分布。
 
 ---
 

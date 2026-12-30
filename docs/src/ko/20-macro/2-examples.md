@@ -1,8 +1,6 @@
 # 매크로 예제
 
-ReciPro 매크로의 실용 예제입니다. 처음 몇 개는 초보자를 위한 입문용이고, 이후 예제는 일괄 처리를 보여줍니다.
-
-> **참고**: ReciPro 매크로 API는 `ReciPro.ClassName.Member` 형식으로 접근합니다. 자동 완성 팝업은 항상 전체 `ReciPro.` 접두사를 삽입하므로, 직접 입력할 일은 거의 없습니다.
+매크로 API는 `ReciPro.ClassName.Member` 형식으로 호출합니다. 편집기에 대해서는 [20. 매크로](index.md)를 참조하세요.
 
 ---
 
@@ -10,7 +8,7 @@ ReciPro 매크로의 실용 예제입니다. 처음 몇 개는 초보자를 위�
 
 ### A. 기본 루프
 
-편집기 사용법을 익히기 좋은 예제입니다. **Step by step**으로 한 줄씩 실행하면서 디버그 패널에서 `i`와 `sq`의 변화를 확인하세요. 매크로 편집기에는 `print()` 출력이 표시되지 않습니다.
+**Step by step**으로 한 줄씩 실행하면서 디버그 패널에서 `i`와 `sq`의 변화를 확인하세요 (매크로 편집기에는 `print()` 출력이 표시되지 않습니다).
 
 ```python
 # Loop 10 times and compute the squares.
@@ -20,7 +18,7 @@ for i in range(10):
 
 ### B. math 모듈 사용하기
 
-`math` 모듈은 시작 시 자동으로 임포트됩니다. 바로 사용하세요.
+`math` 모듈은 `import` 없이 사용할 수 있습니다.
 
 ```python
 r = 5.0
@@ -74,8 +72,6 @@ ReciPro.Dir.ProjectAlongAxis(0, 0, 1)
 
 ### 1. 모든 결정의 회절 패턴 저장하기
 
-이 예제는 운동학적 회절을 사용합니다. `SkipRendering`은 동역학적 회절 모드에서만 스폿 그리기를 생략합니다.
-
 ```python
 folder = ReciPro.File.GetDirectoryPath()
 
@@ -83,7 +79,6 @@ ReciPro.DifSim.Open()
 ReciPro.DifSim.Source_Electron()
 ReciPro.DifSim.Energy = 200  # 200 keV
 ReciPro.DifSim.Calc_Kinematical()
-ReciPro.DifSim.SkipRendering = True
 
 for i in range(ReciPro.CrystalList.Count):  # 목록의 모든 결정
     ReciPro.CrystalList.SelectedIndex = i
@@ -92,8 +87,6 @@ for i in range(ReciPro.CrystalList.Count):  # 목록의 모든 결정
     ReciPro.DifSim.SaveAsPng(folder + name + "_001.png")
     ReciPro.Dir.ProjectAlongAxis(1, 1, 0)
     ReciPro.DifSim.SaveAsPng(folder + name + "_110.png")
-
-ReciPro.DifSim.SkipRendering = False
 ```
 
 ### 2. 회전하며 스냅샷 캡처하기
@@ -150,11 +143,8 @@ ReciPro.File.SaveText(info, "spot_info.csv")
 
 ## 팁
 
-- **값 확인하기** — 매크로 편집기에는 `print()` 출력이 표시되지 않습니다. 외부에서 실행하면 출력을 받을 수 있습니다. 편집기에서는 **Step by step**으로 한 줄씩 실행하면서 디버그 패널에서 지역 변수를 확인하세요.
-- **`math`는 미리 임포트됨**: `math.sqrt(x)`, `math.sin(x)`, `math.pi`, `math.radians(deg)`는 `import math` 없이 사용할 수 있습니다.
-- **일괄 처리 가속**: `ReciPro.DifSim.SkipRendering = True`는 **동역학** 모드에서만 반사점 그리기를 건너뜁니다 (계산 자체는 그대로 실행되므로 `SpotInfo()` 일괄 처리에 적합하며, 그동안 저장한 이미지에는 반사점이 없습니다). 이후에 `False`로 되돌리세요. 운동학/여기 오차 모드에서는 효과가 없습니다.
-- **렌더링 대기**: GUI가 따라잡아야 할 때는 `ReciPro.Sleep(ms)`를 호출하여 실행을 일시 정지하세요.
-- **자동 완성**: 팝업은 전체 `ReciPro.Class.Member` 형식을 표시합니다. 몇 글자를 입력하고 `Enter` 또는 `Tab`으로 확정하세요.
+- **일괄 처리 가속**: `ReciPro.DifSim.SkipRendering = True`는 **동역학** 모드에서만 반사점 그리기를 건너뜁니다. 계산은 그대로 실행되므로 `SpotInfo()` 일괄 처리에 적합합니다 (저장한 이미지에는 반사점이 없습니다). 이후에 `False`로 되돌리세요.
+- **렌더링 대기**: GUI가 따라잡아야 할 때는 `ReciPro.Sleep(ms)`를 호출하세요.
 
 ---
 

@@ -1,6 +1,6 @@
 # Anhang A3. Dynamische Beugung mit der Bloch-Wellen-Methode
 
-Dieser Anhang gibt einen Überblick über die Theorie der dynamischen Elektronenbeugung, die ReciPros **Beugungssimulator** (SAED, PED, CBED und ALCHEMI), **HRTEM/STEM-Simulator** und **EBSD-Simulator** verwenden. ReciPro folgt der **Bethe-/Bloch-Wellen**-Formulierung. Die schrittweise Berechnung (optisches Potential, Transmissionskoeffizienten, Intensitäten) ist unter [Dynamische Berechnung (gemeinsamer Kern)](calculation.md) beschrieben.
+Dieser Anhang gibt einen Überblick über die Theorie der dynamischen Elektronenbeugung (**Bethe-/Bloch-Wellen**-Formulierung), die ReciPros **Beugungssimulator** (SAED, PED, CBED und ALCHEMI), **HRTEM/STEM-Simulator** und **EBSD-Simulator** verwenden. Die schrittweise Berechnung (optisches Potential, Transmissionskoeffizienten, Intensitäten) ist unter [Dynamische Berechnung (gemeinsamer Kern)](calculation.md) beschrieben.
 
 ---
 
@@ -11,7 +11,7 @@ Ein schnelles Elektron, das sich durch das periodische elektrostatische Potentia
 $$\nabla^2 \Psi(\mathbf{r}) + 4\pi^2\left\{\, k_{vac}^2 + \sum_{\mathbf g} U_{\mathbf g}\, e^{2\pi i\,\mathbf g\cdot\mathbf r} \right\}\Psi(\mathbf{r}) = 0$$
 
 - $k_{vac}$ : Wellenzahl des Elektrons im Vakuum.
-- $U_{\mathbf g}$ : Fourier-Komponente des Kristallpotentials für den reziproken Gittervektor $\mathbf g$. Da das Potential gitterperiodisch ist, wird es als Fourier-Reihe über das reziproke Gitter geschrieben.
+- $U_{\mathbf g}$ : Fourier-Komponente des Kristallpotentials für den reziproken Gittervektor $\mathbf g$.
 
 ---
 
@@ -21,7 +21,7 @@ Da das Potential die Periodizität des Kristallgitters besitzt, sind die Lösung
 
 $$\Psi(\mathbf{r}) = b\!\left(\mathbf{k}^{(j)}, \mathbf{r}\right) = u(\mathbf{r})\exp\!\left(2\pi i\,\mathbf{k}^{(j)}\cdot\mathbf{r}\right)$$
 
-- $u(\mathbf r)$ : eine Funktion mit derselben Periodizität wie das Kristallgitter, sodass sie selbst über das reziproke Gitter entwickelt werden kann: $u(\mathbf r)=\sum_{\mathbf g} C_{\mathbf g}^{(j)}\exp(2\pi i\,\mathbf g\cdot\mathbf r)$.
+- $u(\mathbf r)$ : eine Funktion mit der Periodizität des Kristallgitters, über das reziproke Gitter entwickelt als $u(\mathbf r)=\sum_{\mathbf g} C_{\mathbf g}^{(j)}\exp(2\pi i\,\mathbf g\cdot\mathbf r)$.
 - $\mathbf{k}^{(j)}$ : der $j$-te Bloch-Wellenvektor.
 - $C_{\mathbf g}^{(j)}$ : die Amplitude (Eigenvektor-Komponente) des Strahls $\mathbf g$ in der $j$-ten Bloch-Welle.
 
@@ -34,7 +34,7 @@ Das Einsetzen der Bloch-Wellen-Entwicklung in die Wellengleichung liefert **Beth
 $$\left[\,k^2 - \left(\mathbf{k}^{(j)} + \mathbf{g}\right)^2 + i\,U'_{g,g}\right]C_{\mathbf g}^{(j)} + \sum_{h \neq g}\left(U^C_{g-h} + i\,U'_{g,h}\right)C_{\mathbf h}^{(j)} = 0$$
 
 - $U^C_{\mathbf g}$ : Kristallpotential für die **elastische** Streuung.
-- $U'_{\mathbf g}$ : imaginäres (**Absorptions-**)Potential, das die **thermisch diffuse Streuung** (TDS) berücksichtigt. Wie es und der Debye–Waller-Faktor eingehen, wird im [Berechnungskern](calculation.md) ausführlich beschrieben.
+- $U'_{\mathbf g}$ : imaginäres (**Absorptions-**)Potential, das die **thermisch diffuse Streuung** (TDS) berücksichtigt; siehe [Berechnungskern](calculation.md).
 
 ---
 
@@ -54,7 +54,7 @@ Aus der Geometrie folgt:
 
 $$P_g = 2\,\hat{\mathbf n}\cdot(\mathbf k + \mathbf g), \qquad Q_g = |\mathbf k|^2 - |\mathbf k + \mathbf g|^2 = -\,\mathbf g\cdot(2\mathbf k + \mathbf g)$$
 
-und der **Anregungsfehler** $S_g$ (der entlang der Probenoberflächennormalen gemessene Abstand mit Vorzeichen vom reziproken Gitterpunkt zur Ewald-Kugel) sowie die zur Reihung der Reflexe verwendete **Bewertungsfunktion** $R$ (kleineres $R$ = kurzes $\mathbf g$ und nahe an der Ewald-Kugel, wird zuerst berücksichtigt) lauten:
+und der **Anregungsfehler** $S_g$ (der entlang der Probenoberflächennormalen gemessene Abstand mit Vorzeichen vom reziproken Gitterpunkt zur Ewald-Kugel) sowie die zur Reihung der Reflexe verwendete **Bewertungsfunktion** $R$ (kleineres $R$ wird zuerst berücksichtigt) lauten:
 
 $$S_g = \frac{\sqrt{P_g^{\,2} + 4Q_g}\; -\; P_g}{2}, \qquad R = |\mathbf g|\,Q_g^{\,2}$$
 
@@ -103,9 +103,7 @@ C^{(1)}_h & C^{(2)}_h & C^{(3)}_h & \cdots \\
 \end{aligned}
 $$
 
-Die Diagonalisierung von $\mathbf{A}$ liefert **alle** Bloch-Wellenvektoren und Amplituden auf einmal. Die Amplituden der gebeugten Strahlen — und damit die Intensitäten — folgen dann aus den Randbedingungen an der Eintritts- und Austrittsfläche sowie aus der Probendicke. Diese Schritte, das optische (komplexe) Potential, der Debye–Waller-Faktor und die Transmissionskoeffizienten $T_{\mathbf g}$ sind unter [Dynamische Berechnung (gemeinsamer Kern)](calculation.md) beschrieben.
-
-> **Hinweis:** Die in der Tabelle **Reflexdetails** des Beugungssimulators angezeigten $V_{\mathbf g}$-Werte sind die Rohwerte *vor* Anwendung des relativistischen Korrekturfaktors.
+Die Diagonalisierung von $\mathbf{A}$ liefert **alle** Bloch-Wellenvektoren und Amplituden auf einmal. Die Amplituden und Intensitäten der gebeugten Strahlen folgen dann aus den Randbedingungen an der Eintritts- und Austrittsfläche sowie aus der Probendicke, wie unter [Dynamische Berechnung (gemeinsamer Kern)](calculation.md) beschrieben.
 
 ---
 

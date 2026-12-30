@@ -4,7 +4,7 @@ title: 外部控制（命令列與具名管道）
 
 # 外部控制（命令列與具名管道）
 
-ReciPro 的巨集不僅可以在內建編輯器中執行，也可以**從應用程式外部**執行。共有兩種機制：
+ReciPro 的巨集也可以**從應用程式外部**執行。共有兩種機制：
 
 | 機制 | 形式 | 典型用途 |
 |-----------|-------|-------------|
@@ -27,7 +27,7 @@ ReciPro.exe /m <macro.mcr> [/o <result.txt>] [/x]
 | `/o <file>` | *靜默*模式不會顯示巨集錯誤對話方塊。巨集的 `print()` 輸出和錯誤追蹤資訊會寫入 `<file>`（UTF-8）。若執行失敗，處理程序的結束碼為 **1**。 |
 | `/x` | 巨集結束後關閉 ReciPro（批次使用時建議——結束碼要等處理程序結束才會回傳給呼叫端）。 |
 
-未使用 `/o` 時，錯誤會以一般對話方塊顯示，方便開發巨集。若使用 `/o` 讓巨集在無人操作時執行，請避免呼叫會開啟檔案或資料夾選擇對話方塊的函式。語法錯誤、執行階段錯誤、找不到巨集檔，甚至寫入結果檔失敗，結束碼都是 1。
+未使用 `/o` 時，錯誤會以一般對話方塊顯示。在無人操作的情況下執行時，請避免呼叫會開啟檔案或資料夾選擇對話方塊的函式。找不到巨集檔或寫入結果檔失敗時，結束碼也是 1。
 
 ### 範例：批次檔
 
@@ -50,7 +50,7 @@ if ($p.ExitCode -ne 0) { Get-Content C:\work\result.txt }
 
 ## 具名管道接聽器
 
-ReciPro 執行期間，可透過 Windows 具名管道 **`\\.\pipe\ReciPro.Macro.v1`** 接受其他程式送來的巨集。用戶端寫入巨集，ReciPro 執行後用戶端讀回結果——這是簡單的要求／回應流程，可從 Python、PowerShell、C# 或任何能開啟檔案的語言使用。
+其他程式可透過 Windows 具名管道 **`\\.\pipe\ReciPro.Macro.v1`** 將巨集送給執行中的 ReciPro，並從同一管道讀回結果。可從 Python、PowerShell、C# 或任何能開啟檔案的語言使用。
 
 ### 啟用
 
@@ -76,11 +76,11 @@ ReciPro 執行期間，可透過 Windows 具名管道 **`\\.\pipe\ReciPro.Macro.
 | 狀態 | Python 範圍**與巨集編輯器共用，並在命令之間持續保留**——在某個命令中定義的變數，下一個命令仍看得到。 |
 | 執行個體 | 若同時執行多個 ReciPro 處理程序，只有第一個會接聽。 |
 
-回應會在巨集**執行完畢後**才送出，因此耗時的模擬只是讓用戶端多等一會兒——完成偵測是自動的。
+回應會在巨集**執行完畢後**才送出。執行時間沒有限制。
 
 ### Python：最小範例
 
-用戶端就是一般的 CPython——`numpy`、`pandas`、Jupyter 都能使用。管道本身不需要任何額外套件：
+用戶端就是一般的 CPython，因此 `numpy`、`pandas`、Jupyter 都能使用。管道本身不需要任何額外套件：
 
 ```python
 with open(r'\\.\pipe\ReciPro.Macro.v1', 'r+b', buffering=0) as f:
@@ -137,16 +137,6 @@ ReciPro.DifSim.SaveAsPng(r"{png}")
     print('done:', cif)
 ```
 
-### Python：傾斜序列
-
-```python
-for i in range(10):
-    recipro(f'''
-ReciPro.Dir.RotateAroundAxisInDeg(1, 0, 0, 1)
-ReciPro.DifSim.SaveAsPng(r"C:\\data\\tilt_{i:02d}.png")
-''')
-```
-
 ### Python：將繞射斑資料匯入 pandas
 
 `ReciPro.DifSim.SpotInfo()` 會回傳 CSV 字串；以 `print()` 輸出後在用戶端解析：
@@ -157,13 +147,6 @@ import io, pandas as pd
 csv_text = recipro('print(ReciPro.DifSim.SpotInfo())')
 df = pd.read_csv(io.StringIO(csv_text))
 print(df.head())
-```
-
-### Python：狀態在命令之間持續保留
-
-```python
-recipro('n = ReciPro.CrystalList.Count')   # 先定義一個變數...
-print(recipro('print(n * 2)'))             # ...之後的命令即可使用
 ```
 
 ### PowerShell
@@ -222,10 +205,10 @@ Console.WriteLine(ReciPro("print(ReciPro.CrystalList.Count)"));
 
 ### 注意事項與限制
 
-- 讀取要求與寫入回應各有 30 秒的時限，分開計時。巨集執行不受此時限約束，執行完畢後才送出回應。
-- JSON 回應中的非 ASCII 字元會逸出為 `\uXXXX`（JSON 標準）；任何 JSON 剖析器都能還原。
-- 若 ReciPro 未執行（或接聽器已停用），用戶端的連線會失敗或逾時——請先啟動 ReciPro。
-- 伺服器一次只接受一個連線。若另一個指令碼正在執行耗時的命令，新連線可能失敗或逾時。請等候命令完成或重新連線。
+- 寫入回應與讀取要求一樣，也有 30 秒的時限。
+- JSON 回應中的非 ASCII 字元會逸出為 `\uXXXX`；任何 JSON 剖析器都能還原。
+- 若 ReciPro 未執行（或接聽器已停用），用戶端的連線會失敗或逾時。
+- 伺服器一次只接受一個連線。若另一個指令碼正在執行耗時的命令，新連線可能失敗或逾時：請等候命令完成或重新連線。巨集視窗中有巨集正在執行時，要求不會執行，`error` 為 `Another macro is running.`
 
 ---
 

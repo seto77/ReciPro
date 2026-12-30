@@ -8,7 +8,7 @@ Il **Visualizzatore struttura** disegna la struttura del cristallo selezionato c
 
 ## Scorciatoie da tastiera e mouse
 
-La finestra dispone di una vista 3D principale più due piccoli gizmo — il riquadro degli **assi cristallografici** (in basso a sinistra) e il riquadro della **direzione della luce** (in alto a sinistra) — e ciascuno risponde in modo diverso al trascinamento con il tasto sinistro. La vista principale utilizza la [navigazione della vista OpenGL](21-shortcuts.md) standard di ReciPro.
+La vista 3D principale utilizza la [navigazione della vista OpenGL](21-shortcuts.md) standard di ReciPro. Il trascinamento con il tasto sinistro agisce in modo diverso sui due piccoli gizmo: il riquadro degli **assi cristallografici** (in basso a sinistra) e il riquadro della **direzione della luce** (in alto a sinistra).
 
 | Scorciatoia | Azione |
 |----------|--------|
@@ -23,9 +23,7 @@ La finestra dispone di una vista 3D principale più due piccoli gizmo — il riq
 | Trascinamento con il tasto sinistro sul gizmo degli **assi cristallografici** | Ruota il modello (senza rotazione nel piano) |
 | Trascinamento con il tasto sinistro sul gizmo della **luce** | Cambia la direzione dell'illuminazione |
 
-Il menu **Suggerimenti scorciatoie** della finestra elenca anche queste combinazioni.
-
-Le scorciatoie <kbd>CTRL</kbd>+<kbd>SHIFT</kbd> della [finestra principale](0-main-window.md#keyboard-mouse-shortcuts) per ruotare il cristallo funzionano anche quando questa finestra è attiva.
+Anche <kbd>CTRL</kbd>+<kbd>SHIFT</kbd> + tasti freccia ruotano il cristallo (vedi la [finestra principale](0-main-window.md#keyboard-mouse-shortcuts)).
 
 → Vedi **[21. Scorciatoie da tastiera e mouse](21-shortcuts.md)** per una panoramica di tutte le finestre.
 
@@ -33,9 +31,10 @@ Le scorciatoie <kbd>CTRL</kbd>+<kbd>SHIFT</kbd> della [finestra principale](0-ma
 
 ## Area principale
 
-La struttura cristallina 3-D, disegnata insieme al gizmo della direzione della luce, al gizmo degli assi cristallografici e alla legenda degli atomi. La posizione e la dimensione della finestra vengono mantenute al prossimo avvio.
-> Il riquadro **Dimensione (L×A)** in alto a destra nella finestra imposta la dimensione in pixel della vista 3-D (la finestra viene ridimensionata di conseguenza); le immagini salvate e copiate hanno questa dimensione.
-> Il riquadro **ProjWidth** accanto ad esso mostra la larghezza della vista proiettata in nm. Modifica il valore per zoomare numericamente — resta sincronizzato con lo zoom tramite trascinamento con il tasto destro / rotellina sulla vista.
+La struttura cristallina 3-D, disegnata insieme al gizmo della direzione della luce (in alto a sinistra), al gizmo degli assi cristallografici (in basso a sinistra) e alla legenda degli atomi (a destra).
+
+- **Dimensione (L×A)** (in alto a destra nella finestra): la dimensione in pixel della vista 3-D. La finestra viene ridimensionata di conseguenza; le immagini salvate e copiate hanno questa dimensione.
+- **ProjWidth**: la larghezza della vista proiettata in nm. Un valore più piccolo ingrandisce; resta sincronizzato con lo zoom tramite trascinamento con il tasto destro / rotellina.
 
 ---
 
@@ -54,49 +53,49 @@ La struttura cristallina 3-D, disegnata insieme al gizmo della direzione della l
 
 Menu **Strumenti**: **Mi piace VESTA** (equivale al pulsante *Come Vesta* della barra degli strumenti) ed **Enable DDP** (mostra/nasconde la voce *Dual Depth Peeling* in [Modalità di trasparenza](#modalità-di-trasparenza)).
 
-**Suggerimenti scorciatoie** (un menu di primo livello a sé) elenca le scorciatoie da tastiera.
+Menu **Suggerimenti scorciatoie**: un elenco delle scorciatoie da tastiera e mouse.
 
 **Salva video** apre la finestra di dialogo delle impostazioni del filmato mostrata sotto. Un filmato può ruotare la vista, traslare il centro di proiezione o fare entrambe le cose contemporaneamente — seleziona **Rotazione** e/o **Traslazione**:
 
-- **Rotazione**: ruota la vista alla **Velocità** (°/s; i valori negativi invertono il senso di rotazione) attorno all'asse scelto sotto — **Proiezione corrente** (direzione di inclinazione scelta con i pulsanti freccia), un **Indice di direzione** [uvw] o la normale di un **Piano reticolare** (hkl). L'asse viene ricavato dall'orientazione del cristallo nel momento in cui si preme **OK**. Con gli indici di Miller-Bravais attivi, i quattro indici compaiono solo per **Piano reticolare**; un **Indice di direzione** è sempre il [uvw] a tre indici.
-- **Traslazione**: sposta il centro di proiezione lungo l'indice di direzione [uvw] alla **Velocità** (periodi reticolari al secondo). Questa opzione compare solo quando la finestra di dialogo viene aperta dal Visualizzatore struttura e, finché è attiva, **Indice di direzione** è l'unica modalità di direzione disponibile.
+- **Rotazione**: ruota la vista alla **Velocità** (°/s; i valori negativi invertono il senso di rotazione) attorno alla **Proiezione corrente** (direzione di inclinazione scelta con i pulsanti freccia), a un **Indice di direzione** [uvw] o alla normale di un **Piano reticolare** (hkl). L'asse viene ricavato dall'orientazione del cristallo nel momento in cui si preme **OK**. Con gli indici di Miller-Bravais attivi, i quattro indici si usano solo per **Piano reticolare**.
+- **Traslazione**: sposta il centro di proiezione lungo l'**Indice di direzione** [uvw] alla **Velocità** (periodi reticolari al secondo). Compare solo quando la finestra di dialogo viene aperta dal Visualizzatore struttura e, finché è attiva, **Indice di direzione** è l'unica modalità di direzione disponibile.
 
-Imposta la lunghezza del filmato (**Durata**), la frequenza dei fotogrammi (**FPS**, 1–120) e la qualità di codifica (**Qualità**, 1–100; valori più alti usano un bitrate maggiore e producono un file più grande), scegli il codec (**H264** / **H265**) e premi **OK** per generare un file MP4. **Includi ultimo fotogramma** aggiunge un fotogramma extra a t = Durata, così il filmato termina esattamente nell'orientamento/posizione finale. (L'elenco della velocità di codifica serve ormai solo come etichetta nella visualizzazione dell'avanzamento e non influisce più sulla codifica effettiva.)
+Imposta la lunghezza del filmato (**Durata**), la frequenza dei fotogrammi (**FPS**, 1–120), la qualità di codifica (**Qualità**, 1–100; valori più alti producono un file più grande) e il codec (**H264** / **H265**), quindi premi **OK** per generare un file MP4. **Includi ultimo fotogramma** aggiunge un fotogramma extra a t = Durata. L'elenco della velocità di codifica attualmente non influisce sulla codifica.
 
 ![Finestra di dialogo delle impostazioni del filmato](../assets/cap-it-auto/FormMovie.png)
 
 #### Esporta modello 3D (3MF/STL/GLB)
 
-**Esporta modello 3D (3MF/STL/GLB)...** esporta la struttura visualizzata per la stampa 3D (3MF o STL) o per la visualizzazione a schermo (GLB). Si possono esportare solo solidi chiusi: atomi (sfere ed ellissoidi), legami (cilindri) e poliedri di coordinazione. Le etichette degli atomi, i piani di delimitazione, i piani reticolari e i simboli degli elementi di simmetria non vengono esportati. Il telaio della cella elementare è fatto di segmenti, quindi viene sostituito da cilindri (con sfere ai vertici) solo se selezioni l'opzione corrispondente. **Ritaglia oggetti ai piani di delimitazione** non si applica all'output: gli oggetti che attraversano i piani di delimitazione vengono esportati per intero (la finestra di dialogo lo segnala).
+Esporta la struttura visualizzata per la stampa 3D (3MF o STL) o per la visualizzazione a schermo (GLB). Vengono esportati solo solidi chiusi: atomi (sfere ed ellissoidi), legami (cilindri) e poliedri di coordinazione. Le etichette degli atomi, i piani di delimitazione, i piani reticolari e i simboli degli elementi di simmetria non vengono esportati. Il telaio della cella elementare viene esportato come cilindri (con sfere ai vertici) solo se selezioni l'opzione qui sotto. **Ritaglia oggetti ai piani di delimitazione** non viene applicato: gli oggetti che attraversano i piani di delimitazione vengono esportati per intero.
 
 ![Finestra di dialogo Esporta modello 3D](../assets/cap-it-auto/FormExport3DModel.png)
 
-In alto nella finestra di dialogo sono riportati il numero di oggetti e di triangoli coinvolti e la dimensione reale del modello (**Dimensioni modello**, nm).
+In alto nella finestra di dialogo sono riportati il numero di oggetti e di triangoli e la dimensione reale del modello (**Dimensioni modello**, nm).
 
 **Scala** : come si stabilisce la dimensione di uscita
 
-- **Dimensione max.** : scala il modello automaticamente in modo che il suo spigolo più lungo raggiunga la lunghezza indicata (5–500 mm, 80 mm per impostazione predefinita). È incluso lo spessore dei cilindri che sostituiscono il telaio della cella elementare e i telai degli spigoli dei poliedri.
-- **Scala fissa** : indica direttamente la scala (mm/nm). Serve per costruire più cristalli alla stessa scala e affiancarli. Passando a questa opzione si parte dalla scala in vigore un attimo prima.
-- La riga sottostante mostra la scala risultante e le dimensioni stampate (**Dim. output**, mm), anch'esse comprensive di tale spessore dei cilindri.
+- **Dimensione max.** : scala il modello automaticamente in modo che il suo spigolo più lungo (compresi i cilindri dei telai della cella elementare e dei poliedri) raggiunga la lunghezza indicata (5–500 mm, 80 mm per impostazione predefinita).
+- **Scala fissa** : indica direttamente la scala (mm/nm). Serve per costruire più cristalli alla stessa scala e affiancarli.
+- La riga sottostante mostra la scala risultante e le dimensioni dell'output (**Dim. output**, mm).
 
 **Includi** permette di scegliere gli elementi da includere nel modello esportato.
 
-- **Atomi** / **Legami** / **Poliedri** : si possono selezionare solo i tipi attualmente visualizzati; togliendo la spunta a uno di essi resta a schermo ma esce dalla stampa.
-- **Poliedri: facce** / **spigoli, Ø** : esporta i poliedri di coordinazione come corpi pieni con facce oppure come telaio di spigoli (cilindri più sfere ai vertici, 2.0 mm (3MF/STL) per impostazione predefinita). Il telaio lascia visibili gli atomi all'interno.
-- **griglia traforata: Ø barra / passo** : il telaio di spigoli più una griglia di barre sottili su ciascuna faccia (diametro della barra 0.8–5.0 mm, 1.2 mm per impostazione predefinita; passo 1.5–20 mm, 5.0 mm per impostazione predefinita). Da lontano le facce sembrano piene, ma l'interno resta visibile.
+- **Atomi** / **Legami** / **Poliedri** : si possono selezionare solo i tipi attualmente visualizzati; un tipo senza spunta è escluso dall'esportazione ma resta a schermo.
+- **Poliedri: facce** / **spigoli, Ø** : esporta i poliedri di coordinazione come corpi pieni con facce oppure come telaio di spigoli (cilindri più sfere ai vertici, 2.0 mm (3MF/STL) per impostazione predefinita) che lascia visibili gli atomi all'interno.
+- **griglia traforata: Ø barra / passo** : il telaio di spigoli più una griglia di barre sottili su ciascuna faccia (diametro della barra 0.8–5.0 mm, 1.2 mm per impostazione predefinita; passo 1.5–20 mm, 5.0 mm per impostazione predefinita).
 - **Spigoli di cella (cil.), Ø** : include il telaio della cella elementare, sostituito da cilindri del diametro indicato (2.4 mm (3MF/STL) per impostazione predefinita). Questa casella è selezionata per impostazione predefinita ogni volta che il telaio della cella è visualizzato.
 
 **Stampabilità** : idoneità alla stampa
 
-- **Ispessisci legami sotto** : i legami il cui diametro stampato scenderebbe sotto il valore indicato (1.2 mm per impostazione predefinita) vengono ricostruiti con quel diametro a partire dalla primitiva originale, così i legami sottili non si spezzano. Se lasci l'opzione disattivata mentre un legame è troppo sottile, compare un avviso in rosso.
+- **Ispessisci legami sotto** : i legami che nell'output sarebbero più sottili del diametro indicato (1.2 mm per impostazione predefinita) vengono ispessiti fino a quel diametro, così non si spezzano. Se l'opzione è disattivata e un legame è troppo sottile, compare un avviso in rosso.
 
 **Formato** : formato del file
 
 - **STL (colore unico)** : un STL binario a colore singolo.
 - **3MF (colorato per elemento)** : 3MF con le parti colorate per elemento; i nomi dei colori riportano i nomi degli elementi.
-- **GLB** — modello glTF con colori e trasparenza, esportato nell'orientazione corrente per PowerPoint, il web o la realtà aumentata (AR). Le opzioni di **Stampabilità** sono disabilitate. Scegliendo GLB, i diametri predefiniti degli spigoli della cella e dei poliedri passano entrambi a 0,6 mm. Gli altri valori impostati restano invariati.
+- **GLB** : modello glTF con colori e trasparenza, esportato nell'orientazione corrente per PowerPoint, il web o la realtà aumentata (AR). Le opzioni di **Stampabilità** sono disabilitate. Scegliendo GLB, i diametri predefiniti degli spigoli della cella e dei poliedri passano entrambi a 0.6 mm; i valori inseriti da te vengono mantenuti.
 
-**Salva...** chiede il nome del file. A esportazione conclusa, il numero di triangoli, le dimensioni del modello esportato e la scala vengono registrati nel riquadro delle informazioni in basso a sinistra.
+**Salva...** chiede il nome del file. Dopo l'esportazione, il numero di triangoli, le dimensioni dell'output e la scala vengono registrati nel riquadro delle informazioni in basso a sinistra.
 
 ---
 
@@ -104,27 +103,27 @@ In alto nella finestra di dialogo sono riportati il numero di oggetti e di trian
 
 ### Limiti definiti dalla cella
 
-Specifica l'intervallo di disegno del cristallo. Sono disponibili due modalità, commutate con i pulsanti di opzione in alto.
+Specifica l'intervallo di disegno del cristallo. I pulsanti di opzione in alto commutano tra due modalità.
 
 ![Scheda Limiti](../assets/cap-it-auto/FormStructureViewer.splitContainer1.tabControl.tabPageBounds.png)
 
-In questa modalità gli assi *a*, *b*, *c* della cella elementare sono l'unità dell'intervallo di disegno.
+L'intervallo di disegno è espresso in coordinate frazionarie lungo *a*, *b* e *c* (1 = una cella elementare).
 
-- **Centro**: scostamento del centro dell'intervallo di disegno dal [Centro di proiezione](#centro-di-proiezione), in coordinate frazionarie (i valori positivi lo spostano verso +*a*, +*b*, +*c*). L'intervallo disegnato è (centro di proiezione + Centro) ± Intervallo.
-- **Intervallo (±)** imposta la semiampiezza della regione da disegnare lungo ciascuno degli assi *a*, *b* e *c*, misurata dal centro in entrambi i versi.
+- **Centro**: scostamento del centro dell'intervallo di disegno dal [Centro di proiezione](#centro-di-proiezione) (i valori positivi lo spostano verso +*a*, +*b*, +*c*). L'intervallo disegnato è (centro di proiezione + Centro) ± Intervallo.
+- **Intervallo (±)**: semiampiezza dell'intervallo di disegno. Ad esempio, 0.5 disegna una cella elementare lungo quell'asse.
 - **Pulsanti preimpostati** a destra forniscono valori usati di frequente (ad esempio, cella 1×1×1, cella 2×2×2).
 
 ### Limiti definiti dai piani cristallini
 
 ![Limiti dai piani cristallini](../assets/cap-it-auto/FormStructureViewer.splitContainer1.tabControl.tabPageBounds.tabControlBoundOption.tabPageBoundPlane.png)
 
-In questa modalità l'area di disegno è delimitata da un insieme di piani cristallini. Se i piani non definiscono una regione spazialmente chiusa, ReciPro aggiunge, per chiuderla, un poliedro quasi sferico di raggio **Dist. max (c. proiez.)** (Å, misurata dal [centro di proiezione](#centro-di-proiezione)).
+L'area di disegno è delimitata da un insieme di piani cristallini. Se i piani non definiscono una regione chiusa, ReciPro aggiunge, per chiuderla, un poliedro quasi sferico centrato sul [centro di proiezione](#centro-di-proiezione).
 
 #### Elenco dei limiti
 
-Tutti i piani di delimitazione registrati per il cristallo corrente. Usa **Aggiungi / Sostituisci / Elimina** per gestire l'elenco; la casella di controllo più a sinistra disabilita temporaneamente un piano senza eliminarlo.
+Tutti i piani di delimitazione registrati per il cristallo corrente. Usa **Aggiungi / Sostituisci / Elimina** per gestire l'elenco; la casella di controllo più a sinistra disabilita temporaneamente un piano.
 
-> Per salvare le modifiche in modo permanente, devi anche premere **Aggiungi** o **Sostituisci** nella **Finestra principale**. Altrimenti le modifiche andranno perse la prossima volta che cambierai la selezione nell'elenco principale dei cristalli.
+> Per salvare le modifiche nell'elenco cristalli, devi anche premere **Aggiungi** o **Sostituisci** nella **Finestra principale**. Altrimenti vanno perse quando selezioni di nuovo un cristallo nella finestra principale. Lo stesso vale per le modifiche ad atomi e legami.
 
 #### Indici H k l
 
@@ -132,37 +131,33 @@ Imposta il piano di delimitazione tramite il suo indice di Miller. La casella di
 
 #### Distanza dal centro di proiez.
 
-La distanza dal [centro di proiezione](#centro-di-proiezione) (non dall'origine della cella) al piano di delimitazione, inserita come multiplo della distanza interplanare *d* di (*hkl*) selezionato (casella **d×**) oppure in Å (la casella tra parentesi). Le due caselle sono collegate: la modifica di una aggiorna l'altra.
+La distanza dal [centro di proiezione](#centro-di-proiezione) (non dall'origine della cella) al piano di delimitazione, inserita come multiplo della distanza interplanare *d* di (*hkl*) selezionato (casella **d×**) oppure in Å (la casella tra parentesi); le due caselle sono collegate. Ogni piano si trova dal lato +**g** del centro di proiezione (nel verso della normale di (*hkl*)), e viene disegnato il lato che contiene il centro.
 
-Ogni piano si trova dal lato +**g** del centro di proiezione (nel verso della normale di (*hkl*)), e viene disegnato il lato che contiene il centro. Con un solo piano, la regione disegnata è il semispazio che, rispetto a quel piano, sta dal lato del centro.
-
-- **Traslazione** (Å): sposta l'intera regione delimitata dai piani di questa quantità lungo la normale del (*hkl*) indicato; i valori positivi la spostano verso +**g**, cioè nel verso della normale di (*hkl*). Funziona con qualsiasi numero di piani, anche con un solo piano senza **Piani equivalenti**.
-- **Dist. max (c. proiez.)** (Å): distanza massima dal centro di proiezione, cioè il raggio del poliedro di chiusura usato quando i piani non racchiudono una regione (vedi sopra).
+- **Traslazione** (Å): sposta l'intera regione delimitata dai piani di questa quantità lungo la normale del (*hkl*) indicato (valori positivi verso +**g**). Funziona anche con un solo piano.
+- **Dist. max (c. proiez.)** (Å): raggio del poliedro aggiunto quando i piani non racchiudono una regione (vedi sopra).
 - **Aggiorna subito**: applica le modifiche al piano selezionato senza premere **Sostituisci**.
 
 #### Mostra piani di delimitazione / Opacità
 
-Mostra o nasconde i piani di delimitazione stessi. Quando sono mostrati, **Opacità** imposta la trasparenza (0 = trasparente, 1 = opaco).
+Mostra o nasconde i piani di delimitazione stessi e ne imposta l'**Opacità** da 0 (completamente trasparente) a 1 (completamente opaco).
 
 #### Ritaglia oggetti ai piani di delimitazione
 
-Se selezionato, viene renderizzata solo la regione interna definita dai limiti; gli atomi, i legami e i poliedri che intersecano i limiti vengono tagliati.
+Se selezionato, viene renderizzata solo la parte interna ai limiti; gli atomi, i legami e i poliedri che intersecano i limiti vengono tagliati.
 
 #### Nascondere gli atomi
 
-Nella scheda Limiti non c'è una casella di controllo per questo. Disattiva invece il pulsante **Atomi** della barra degli strumenti: non viene generato alcun atomo, quindi spariscono anche i legami e i poliedri — utile quando occorre visualizzare solo la cella o i piani reticolari.
+Disattiva il pulsante **Atomi** della barra degli strumenti. Spariscono anche i legami e i poliedri, il che è utile quando occorre mostrare solo la cella o i piani reticolari.
 
 ### Atomi
 
 ![Scheda Atomi](../assets/cap-it-auto/FormStructureViewer.splitContainer1.tabControl.tabPageAtom.png)
 
-Imposta la specie, la posizione e l'occupazione di ciascun atomo, e il modo in cui ciascuno viene disegnato (raggio, colore, materiale).
+Imposta gli atomi e il modo in cui vengono disegnati.
 
 #### Elenco degli atomi
 
-L'elenco degli atomi nel cristallo. Usa **Aggiungi / Sostituisci / Elimina** per gestire l'elenco; la casella di controllo più a sinistra nasconde temporaneamente un atomo.
-
-> Per salvare le modifiche in modo permanente, fai clic su **Aggiungi** o **Sostituisci** anche nella **Finestra principale**.
+L'elenco degli atomi nel cristallo. Usa **Aggiungi / Sostituisci / Elimina** per gestire l'elenco; la casella di controllo più a sinistra nasconde temporaneamente un atomo. Salva le modifiche come descritto in [Elenco dei limiti](#elenco-dei-limiti).
 
 #### Elemento e posizione
 
@@ -175,7 +170,7 @@ L'elenco degli atomi nel cristallo. Usa **Aggiungi / Sostituisci / Elimina** per
 
 ![Traslazione origine](../assets/cap-it-auto/FormStructureViewer.splitContainer1.tabControl.tabPageAtom.atomControl.tabControl.tabPageOriginShift.png)
 
-Sposta ogni atomo dello stesso scostamento frazionario. Premi un pulsante preimpostato (ad esempio, per scambiare la scelta dell'origine 1 / 2 per lo stesso gruppo spaziale), oppure inserisci un (Δx, Δy, Δz) personalizzato e premi **Applica traslazione personalizzata**.
+Sposta ogni atomo dello stesso scostamento frazionario. Premi un pulsante preimpostato (ad esempio, per scambiare la scelta dell'origine 1 / 2 per lo stesso gruppo spaziale), oppure inserisci (Δx, Δy, Δz) e premi **Applica traslazione personalizzata**.
 
 #### Aspetto
 
@@ -192,17 +187,17 @@ Raggio, colore e materiale per ciascun atomo.
 
 ![Scheda Legami](../assets/cap-it-auto/FormStructureViewer.splitContainer1.tabControl.tabPageBond.png)
 
-Definisce quali coppie di atomi sono legate (per specie e intervallo di distanza) e come vengono disegnati i legami e i poliedri di coordinazione risultanti.
+Definisce i legami e i poliedri di coordinazione.
 
 #### Elenco dei legami
 
-Tutte le regole di legame/poliedro registrate per il cristallo. Usa **Aggiungi / Sostituisci / Elimina**; la casella di controllo più a sinistra disabilita temporaneamente una voce. Come per gli atomi e i limiti, è necessario **Aggiungi** / **Sostituisci** nella **Finestra principale** per rendere permanente la modifica.
+Tutte le regole di legame/poliedro registrate per il cristallo. Usa **Aggiungi / Sostituisci / Elimina**; la casella di controllo più a sinistra disabilita temporaneamente una voce. Salva le modifiche come descritto in [Elenco dei limiti](#elenco-dei-limiti).
 
 #### Proprietà del legame
 
 - **Mostra legami**: disegna i legami di questa regola (la casella di controllo sopra le impostazioni del legame).
-- **Atomi del legame** **(centro)** - **(vertice)**: specie elementare usata come atomo centrale del legame / poliedro e come vertice (l'altra estremità).
-- **Lunghezza tra** … **-** … (Å): soglie di distanza inferiore e superiore. Le coppie di atomi al di fuori di questo intervallo non vengono disegnate.
+- **Atomi del legame** **(centro)** - **(vertice)**: specie elementari alle due estremità del legame; per un poliedro, l'atomo centrale e gli atomi ai vertici.
+- **Lunghezza tra** … **-** … (Å): limiti inferiore e superiore della lunghezza del legame.
 - **Radius** (Å): spessore disegnato del legame (raggio del cilindro).
 - **Opacità**: opacità del legame (0 = trasparente, 1 = opaco).
 
@@ -215,116 +210,110 @@ Tutte le regole di legame/poliedro registrate per il cristallo. Usa **Aggiungi /
 - **Opacità**: opacità delle facce (0 = trasparente, 1 = opaco).
 - **Mostra spigoli**: disegna gli spigoli che collegano i vertici.
 - **Larghezza**: spessore della linea degli spigoli in pixel (1–5). I valori inferiori a 1 salvati da versioni precedenti vengono disegnati con 1 px.
-- In questa scheda non ci sono caselle di colore: i legami assumono i colori degli atomi alle due estremità e i poliedri il colore del loro atomo centrale (i colori degli atomi si impostano nella scheda [Atomi](#atomi)).
+- I legami assumono i colori degli atomi alle due estremità e i poliedri il colore del loro atomo centrale (i colori degli atomi si impostano nella scheda [Atomi](#atomi)).
 
 ### Cella elementare
 
 ![Scheda Cella elementare](../assets/cap-it-auto/FormStructureViewer.splitContainer1.tabControl.tabPageUnitCell.png)
 
-Imposta la posizione della cella elementare disegnata e se mostrarne le facce e gli spigoli.
-
 #### Traslazione
 
-Per spostare l'origine della cella elementare disegnata rispetto all'origine del cristallo, imposta la traslazione lungo *a*, *b* e *c*.
-
-La traslazione è legata al [Centro di proiezione](#centro-di-proiezione): impostare il centro di proiezione a $(x, y, z)$ imposta la traslazione a $(x-0.5,\ y-0.5,\ z-0.5)$. Una traslazione positiva sposta la cella disegnata verso +*a*, +*b*, +*c*.
+Sposta l'origine della cella elementare disegnata rispetto all'origine del cristallo, in coordinate frazionarie; i valori positivi la spostano verso +*a*, +*b*, +*c*. Impostare il [Centro di proiezione](#centro-di-proiezione) a $(x, y, z)$ imposta la traslazione a $(x-0.5,\ y-0.5,\ z-0.5)$.
 
 #### Mostra piano della cella
 
-Scegli se disegnare le sei facce che delimitano la cella elementare. Se le visualizzi, puoi impostarne il colore e l'opacità.
+Disegna le sei facce che delimitano la cella elementare.
 
 #### Mostra spigoli
 
-Se disegnare gli spigoli della cella elementare. Il colore degli spigoli è configurabile.
+Disegna gli spigoli della cella elementare.
 
-La casella principale **Mostra cella elementare** (= il pulsante *Cella elementare* della barra degli strumenti) attiva/disattiva l'intera cella. I colori delle facce e degli spigoli si possono impostare per **Tutti i piani** / **Tutti gli spigoli** in una volta sola oppure per **Ogni piano** / **Ogni spigolo** (*a*, *b*, *c* separatamente); **Larghezza spigolo** imposta lo spessore della linea e **Opacità** l'opacità delle facce.
+**Mostra cella elementare** (= il pulsante *Cella elementare* della barra degli strumenti) attiva/disattiva l'intera cella. I colori delle facce e degli spigoli si possono impostare per **Tutti i piani** / **Tutti gli spigoli** in una volta sola oppure per **Ogni piano** / **Ogni spigolo** (*a*, *b*, *c* separatamente); **Larghezza spigolo** imposta lo spessore della linea e **Opacità** l'opacità delle facce.
 
 #### Mostra sottocella
 
-**Mostra sottocella** disegna linee di griglia che dividono la cella nel numero di parti indicato nelle caselle **a**, **b**, **c** (1–10 ciascuna; le caselle sono utilizzabili solo mentre l'opzione è selezionata), sulle facce e all'interno della cella. Le linee che coincidono con gli spigoli della cella non vengono disegnate. Le linee assumono il colore degli spigoli (**Tutti gli spigoli** / **Ogni spigolo**), metà della larghezza degli spigoli (almeno 1 px) e opacità 0.5, e vengono mostrate indipendentemente da **Mostra spigolo cella**. Non sono incluse nell'esportazione del modello 3D.
+Disegna linee di griglia che dividono la cella nel numero di parti indicato nelle caselle **a**, **b**, **c** (1–10 ciascuna), sulle facce e all'interno della cella. Le linee assumono il colore degli spigoli, metà della larghezza degli spigoli (almeno 1 px) e opacità 0.5, e vengono mostrate indipendentemente da **Mostra spigolo cella**. Non sono incluse nell'esportazione del modello 3D.
 
 ### Piani reticolari
 
 ![Scheda Piano reticolare](../assets/cap-it-auto/FormStructureViewer.splitContainer1.tabControl.tabPageLatticePlane.png)
 
-Disegna piani reticolari dati dal loro indice di Miller, includendo facoltativamente i piani cristallograficamente equivalenti.
+Disegna piani reticolari dati dal loro indice di Miller.
 
 #### Indici H k l
 
-Specifica il piano reticolare tramite il suo indice di Miller. La casella di controllo include facoltativamente i piani cristallograficamente equivalenti generati a partire da (*hkl*).
+Specifica il piano reticolare tramite il suo indice di Miller. La casella di controllo include i piani cristallograficamente equivalenti.
 
 #### Traslazione
 
-Sposta i piani reticolari disegnati lungo la loro normale di una frazione della distanza interplanare *d* (**× d**, da −0.5 a 0.5); i valori positivi li spostano lungo la normale unitaria +**g** (i piani si trovano a **g**·**r** = (*m* + T)*d*). I valori salvati negli elenchi dei cristalli da versioni precedenti vengono quindi disegnati dal lato opposto (0 e ±0.5 appaiono uguali). Viene disegnato ogni piano della famiglia che attraversa l'intervallo di disegno, uno per ogni *d*. I piani sono fissati al reticolo cristallino: a 0 passano per i punti reticolari e si spostano con la struttura quando cambia il [Centro di proiezione](#centro-di-proiezione).
+Sposta i piani reticolari disegnati lungo la loro normale di una frazione della distanza interplanare *d* (**× d**, da −0.5 a 0.5); i valori positivi li spostano lungo la normale unitaria **g** (i piani si trovano a **g**·**r** = (*m* + T)*d*). I valori salvati negli elenchi dei cristalli da versioni precedenti vengono disegnati dal lato opposto (0 e ±0.5 appaiono uguali). Entro l'intervallo di disegno viene disegnato un piano per ogni *d*. I piani sono fissati al reticolo cristallino: a 0 passano per i punti reticolari e si spostano con la struttura quando cambia il [Centro di proiezione](#centro-di-proiezione).
 
 ### Coordinazione
 
 ![Scheda Coordinazione](../assets/cap-it-auto/FormStructureViewer.splitContainer1.tabControl.tabPageCoordinateInformation.png)
 
-Elenca e rappresenta graficamente gli atomi che coordinano un atomo bersaglio scelto.
+Mostra gli atomi che coordinano un atomo scelto.
 
 #### Tabella (lato sinistro)
 
-Elenca quali atomi circondano l'atomo bersaglio selezionato e a quale distanza. L'atomo bersaglio viene selezionato dal menu a discesa sopra la tabella.
+La specie e la distanza degli atomi attorno all'atomo bersaglio, che si seleziona dal menu a discesa sopra la tabella.
 
 #### Grafico (lato destro)
 
-Istogramma del numero di vicini in funzione della distanza, derivato dagli stessi dati della tabella. Regola **Semilarghezza** (la semilarghezza *w* di ciascuna barra, che copre *d* ± *w*) finché le barre non separano chiaramente i gusci di coordinazione — questo fornisce una stima visiva del numero di coordinazione.
+Istogramma dei dati della tabella. Regola **Semilarghezza** (la semilarghezza *w* di ciascuna barra, che copre *d* ± *w*) finché le barre non separano i gusci di coordinazione; questo fornisce una stima visiva del numero di coordinazione.
 
 ### Informazioni
 
 ![Scheda Informazioni](../assets/cap-it-auto/FormStructureViewer.splitContainer1.tabControl.tabPageInformation.png)
 
-Registro di rendering (tempo per fotogramma, informazioni sulla GPU) e informazioni di base sull'atomo selezionato. In costruzione — i campi potrebbero aumentare nel tempo.
+Registro di rendering (tempo per fotogramma, informazioni sulla GPU) e informazioni di base sull'atomo selezionato.
 
 ### Proiezione
 
 ![Scheda Proiezione](../assets/cap-it-auto/FormStructureViewer.splitContainer1.tabControl.tabPageProjection.png)
 
-Imposta la modalità di proiezione (ortografica / prospettica), la dissolvenza in profondità, il centro di proiezione, la qualità di rendering e l'algoritmo di trasparenza.
-
 #### Proiezione
 
-- **Orthographic**: proiezione parallela perfetta (punto di vista all'infinito).
-- **Perspective**: proiezione prospettica dalla distanza del punto di vista impostata con il cursore.
+- **Orthographic**: proiezione parallela (punto di vista all'infinito).
+- **Perspective**: la distanza del punto di vista si imposta con il cursore.
 
 #### Dissolvenza in profondità
 
-Dissolve gli oggetti distanti nella direzione della profondità (**Dissolvenza profondità**). Il colore viene sfumato linearmente verso il **colore di sfondo**: gli oggetti più vicini di **Vicino** mantengono il proprio colore, quelli più lontani di **Lontano** assumono il colore di sfondo e quelli intermedi vengono interpolati. (L'opacità in sé non cambia.) **Vicino** e **Lontano** sono espressi in Å.
+Dissolve gli oggetti distanti verso il **colore di sfondo** (**Dissolvenza profondità**). Gli oggetti più vicini di **Vicino** mantengono il proprio colore, quelli più lontani di **Lontano** assumono il colore di sfondo e quelli intermedi vengono interpolati linearmente (l'opacità non cambia). **Vicino** e **Lontano** sono espressi in Å.
 
 #### Centro di proiezione
 
-Imposta il centro della proiezione sulle coordinate specificate. Attiva **Personalizzato** per inserire coordinate arbitrarie. I valori digitati (da −1 a 1) vengono usati così come sono. Un filmato **Traslazione** (vedi il [Menu File](#menu-file)) controlla automaticamente questi valori e, durante lo spostamento, riconduce ogni coordinata all'intervallo da −0.5 a +0.5 (un periodo reticolare).
+Imposta il centro della proiezione sulle coordinate specificate. Attiva **Personalizzato** per inserire coordinate arbitrarie (da −1 a 1). Un filmato **Traslazione** (vedi il [Menu File](#menu-file)) controlla automaticamente questi valori e riconduce ogni coordinata all'intervallo da −0.5 a +0.5.
 
 #### Qualità di rendering
 
-Qualità del disegno (suddivisione della mesh, anti-aliasing). Una qualità più alta è più lenta — scegli l'impostazione adatta alla tua GPU.
+Suddivisione della mesh e anti-aliasing. Una qualità più alta è più lenta.
 
 #### Modalità di trasparenza
 
 Algoritmo usato per gli atomi e i poliedri traslucidi.
 
 - **Approximate (Z depth sorting, OpenGL 4.1+)**: veloce ma può essere impreciso quando molti oggetti traslucidi si sovrappongono.
-- **High quality (dual depth peeling, OpenGL 4.1+)**: trasparenza indipendente dall'ordine mediante depth peeling. Compare solo quando **Strumenti ▸ Enable DDP** è attivo (attivo per impostazione predefinita quando PPLL non è disponibile). Il numero di passate di peeling segue l'impostazione di [Qualità di rendering](#qualità-di-rendering).
-- **High quality (per-pixel linked list, OpenGL 4.3+)**: trasparenza esatta indipendente dall'ordine; compare solo quando la GPU supporta OpenGL 4.3. Accurata ma lenta; richiede di fatto una GPU dedicata.
+- **High quality (dual depth peeling, OpenGL 4.1+)**: trasparenza indipendente dall'ordine. Compare solo quando **Strumenti ▸ Enable DDP** è attivo (attivo per impostazione predefinita quando PPLL non è disponibile). Il numero di passate di peeling segue l'impostazione di [Qualità di rendering](#qualità-di-rendering).
+- **High quality (per-pixel linked list, OpenGL 4.3+)**: trasparenza esatta indipendente dall'ordine, calcolata per ogni pixel. Compare solo quando la GPU supporta OpenGL 4.3. Lenta; si consiglia una GPU dedicata.
 
 ### Elementi di simmetria
 
-La scheda **Elem. sim.** disegna gli operatori di simmetria del gruppo spaziale direttamente sul modello 3D (attivabile con il pulsante **Elem. sim.** della barra degli strumenti). Ogni classe di elementi può essere mostrata/nascosta in modo indipendente:
+Disegna gli elementi di simmetria del gruppo spaziale sul modello 3D. Ogni classe può essere mostrata/nascosta in modo indipendente:
 
 - **Assi di simmetria**: **Rotazioni**, **Eliche**, **Rotoinversioni**
 - **Piani**: **Specchi**, **Scorrimenti**
 - **Centri di inversione**
 
-L'interruttore principale è **Mostra elementi di simmetria**. Per ciascun gruppo puoi regolare la dimensione del simbolo (%) e il colore e, per gli assi e i piani, anche lo spessore della linea.
+**Mostra elementi di simmetria** (= il pulsante **Elem. sim.** della barra degli strumenti) li attiva/disattiva tutti. Per ciascun gruppo puoi regolare la dimensione del simbolo (%) e il colore e, per gli assi e i piani, anche lo spessore della linea.
 
 ### Varie
 
 ![Scheda Varie](../assets/cap-it-auto/FormStructureViewer.splitContainer1.tabControl.tabPageMisc.png)
 
-- **Controlli accessori**: imposta le dimensioni di visualizzazione (sfera della luce, assi, legenda). **Raggruppa per elemento** commuta la visualizzazione della legenda.
-- **Atomi legati**: **Mostra atomi legati anche se sono fuori dai limiti** continua a disegnare gli atomi legati ad atomi interni all'intervallo di disegno, anche quando ricadono al di fuori di esso.
-- **Etichetta**: impostazioni delle etichette degli atomi nella vista 3D (non della legenda) — **Mostra etichetta**, **Dim. carattere**, **Bordo bianco** e il colore delle etichette (**Usa colore materiale** o **Usa colore fisso**). Facendo clic su una voce della legenda degli atomi si attivano/disattivano singolarmente le etichette di quell'atomo (o elemento, con **Raggruppa per elemento**).
+- **Controlli accessori**: le dimensioni di visualizzazione della sfera della luce, degli assi e della legenda. **Raggruppa per elemento** commuta la visualizzazione della legenda.
+- **Atomi legati**: **Mostra atomi legati anche se sono fuori dai limiti** disegna anche gli atomi esterni all'intervallo di disegno quando sono legati ad atomi al suo interno.
+- **Etichetta**: impostazioni delle etichette degli atomi nella vista 3D — **Mostra etichetta**, **Dim. carattere**, **Bordo bianco** e il colore delle etichette (**Usa colore materiale** o **Usa colore fisso**). Facendo clic su una voce della legenda degli atomi si attivano/disattivano singolarmente le etichette di quell'atomo (o elemento, con **Raggruppa per elemento**).
 
 ---
 
@@ -337,10 +326,10 @@ L'interruttore principale è **Mostra elementi di simmetria**. Per ciascun grupp
 | Assi | Mostra l'orientamento degli assi (dimensione = costante reticolare) |
 | Luce | Imposta la direzione della luce |
 | Legenda | Legenda degli atomi |
-| Atomi | Mostra/nasconde gli atomi; legami, poliedri ed etichette sono costruiti sugli atomi, quindi vengono nascosti anch'essi |
+| Atomi | Mostra/nasconde gli atomi; nascondendoli si nascondono anche legami, poliedri ed etichette |
 | Etichette | Commuta le etichette degli atomi |
 | Cella elementare | Mostra o nasconde l'intera cella elementare, comprese facce, spigoli e sottocelle |
-| Elem. sim. | Commuta la sovrapposizione degli elementi di simmetria (vedi sopra) |
+| Elem. sim. | Mostra/nasconde gli elementi di simmetria |
 | Reimposta rotazione | Torna all'orientamento iniziale |
 | Come Vesta | Passa a un aspetto in stile VESTA: i colori e i raggi degli atomi vengono reimpostati e l'elenco dei legami viene **sostituito** dai legami predefiniti |
 

@@ -1,6 +1,6 @@
 # Apéndice A1.1. Sistema de coordenadas básico y orientación del cristal
 
-Esta página define el **sistema de coordenadas básico (de orientación)** de ReciPro, que se utiliza en todos los lugares donde interviene una rotación del cristal (Ventana principal, Visor de estructura, Estereograma, Geometría de rotación y simulación de difracción), junto con la forma en que se expresan la orientación inicial de un cristal y la rotación mediante ángulos de Euler. El sistema independiente que se usa para situar el detector en el **Simulador de difracción** se describe en [A1.2. Sistema de coordenadas para la simulación de difracción](2-diffraction.md).
+Esta página define el **sistema de coordenadas básico (de orientación)** de ReciPro y la forma en que se expresan la orientación inicial de un cristal y la rotación mediante ángulos de Euler. El sistema independiente que se usa para situar el detector en el **Simulador de difracción** se describe en [A1.2. Sistema de coordenadas para la simulación de difracción](2-diffraction.md).
 
 ---
 
@@ -18,7 +18,7 @@ ReciPro emplea un **sistema de coordenadas dextrógiro** fijado al monitor:
 
 La **dirección del haz** corresponde a la dirección de observación (mirando hacia dentro del monitor), es decir, el eje <span class="rp-blue">$-Z$</span>.
 
-La mayoría de las operaciones en ReciPro implican únicamente *direcciones* (expresadas como matrices de rotación 3×3) y no requieren un origen explícito. La única excepción es la función **Simulador de difracción**, que necesita un origen explícito — véase [A1.2. Sistema de coordenadas para la simulación de difracción](2-diffraction.md).
+La mayoría de las operaciones en ReciPro implican únicamente *direcciones* (expresadas como matrices de rotación 3×3) y no requieren un origen explícito. La única excepción es el **Simulador de difracción**.
 
 ## Dirección inicial del cristal
 
@@ -49,6 +49,6 @@ La orientación del cristal se expresa con tres ángulos de Euler <span class="r
 
 ![Ejes de rotación de los ángulos de Euler — Φ (amarillo), θ (cian), Ψ (magenta) — a 0° (arriba) y a 15° (abajo)](../../../assets/references/Coordinates3.png){width=400px}
 
-Los tres ángulos forman una **jerarquía**: <span class="rp-olive">$\Phi$</span> es la rotación de mayor rango, seguida de <span class="rp-cyan">$\theta$</span>, y luego <span class="rp-magenta">$\Psi$</span>. La dirección de un eje de menor rango depende del estado de las rotaciones de mayor rango. Por ejemplo, cuando <span class="rp-olive">$\Phi$</span> = <span class="rp-cyan">$\theta$</span> = <span class="rp-magenta">$\Psi$</span> = 15°, el eje <span class="rp-olive">$\Phi$</span> sigue coincidiendo con <span class="rp-blue">$Z$</span>, pero los ejes <span class="rp-cyan">$\theta$</span> y <span class="rp-magenta">$\Psi$</span> en general no coinciden con ninguno de los ejes <span class="rp-red">$X$</span>, <span class="rp-green">$Y$</span> o <span class="rp-blue">$Z$</span>.
+La dirección de un eje de menor rango depende del estado de las rotaciones de mayor rango. Por ejemplo, cuando <span class="rp-olive">$\Phi$</span> = <span class="rp-cyan">$\theta$</span> = <span class="rp-magenta">$\Psi$</span> = 15°, el eje <span class="rp-olive">$\Phi$</span> sigue coincidiendo con <span class="rp-blue">$Z$</span>, pero los ejes <span class="rp-cyan">$\theta$</span> y <span class="rp-magenta">$\Psi$</span> en general no coinciden con ninguno de los ejes <span class="rp-red">$X$</span>, <span class="rp-green">$Y$</span> o <span class="rp-blue">$Z$</span>.
 
-> La ventana **Geometría de rotación** puede reexpresar esta orientación en una convención de ángulos de Euler arbitraria y específica del experimento (p. ej., para ajustarse a un goniómetro de laboratorio). Véase [4. Geometría de rotación](../../4-rotation-geometry.md).
+> La ventana **Geometría de rotación** puede expresar la misma orientación con otros ejes de rotación y en otro orden, p. ej., para ajustarse a un goniómetro de laboratorio. Véase [4. Geometría de rotación](../../4-rotation-geometry.md).

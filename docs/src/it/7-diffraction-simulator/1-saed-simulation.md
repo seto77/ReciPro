@@ -2,7 +2,7 @@
 
 La simulazione **SAED (Selected Area Electron Diffraction)** calcola i pattern di diffrazione elettronica di un monocristallo prodotti da un fascio elettronico parallelo. Questa è la modalità predefinita del [simulatore di diffrazione](index.md).
 
-> Questa pagina elenca ogni impostazione che compare nel pannello **Impostazioni di simulazione** a destra quando si scelgono **Sorgente d'onda = Elettroni** e **Ottica = Fascio parallelo**. Per le operazioni a livello di finestra, come il disegno e il salvataggio, vedere la [pagina panoramica](index.md).
+> Per le operazioni comuni a tutte le modalità, come i menu, le informazioni sul rivelatore, la visualizzazione dello spazio reciproco, le linee di Kikuchi e il salvataggio, vedere la [pagina panoramica](index.md).
 
 Condizioni GUI: Sorgente d'onda = Elettroni, Ottica = Fascio parallelo, Calcolo intensità = Solo errore di ecc. / Cinematica & err. ecc. / Teoria dinamica.
 
@@ -12,7 +12,7 @@ Condizioni GUI: Sorgente d'onda = Elettroni, Ottica = Fascio parallelo, Calcolo 
 
 ## Panoramica
 
-Simula il pattern di diffrazione prodotto quando un fascio elettronico parallelo attraversa un campione sottile. Le posizioni degli spot sono fissate dalla relazione geometrica tra la sfera di Ewald e i punti del reticolo reciproco, e la luminosità di ciascuno spot è calcolata secondo la modalità di calcolo dell'intensità selezionata.
+Le posizioni degli spot derivano dalla relazione geometrica tra la sfera di Ewald e i punti del reticolo reciproco, e la luminosità è calcolata secondo la modalità di calcolo dell'intensità selezionata.
 
 ---
 
@@ -20,7 +20,7 @@ Simula il pattern di diffrazione prodotto quando un fascio elettronico parallelo
 
 ![Sorgente d'onda](../../assets/cap-it-auto/FormDiffractionSimulator.groupBoxSpotProperty.panelSimulationOptions.flowLayoutPanelWaveLength.png)
 
-Impostare la sorgente di radiazione su **Elettroni**. Inserire l'**Energia** (keV) o la **Lungh. d'onda** (Å o nm, commutabile; predefinito Å) e ReciPro calcola l'altra grandezza con la relazione relativistica fra energia e lunghezza d'onda. Il valore iniziale è 200 keV; il menu **Preimpostazioni** imposta 300 / 200 / 120 kV con un clic. Per le sorgenti a raggi X e a neutroni, vedere [Simulazione di diffrazione a raggi X](5-x-ray-neutron-diffraction.md).
+Impostare la sorgente di radiazione su **Elettroni**. Inserire l'**Energia** (keV) o la **Lungh. d'onda** (Å o nm, commutabile; predefinito Å) e ReciPro calcola l'altra grandezza con la relazione relativistica fra energia e lunghezza d'onda. Il valore iniziale è 200 keV.
 
 ---
 
@@ -28,9 +28,7 @@ Impostare la sorgente di radiazione su **Elettroni**. Inserire l'**Energia** (ke
 
 ![Ottica](../../assets/cap-it-auto/FormDiffractionSimulator.groupBoxSpotProperty.panelSimulationOptions.flowLayoutPanelBeamMode.png)
 
-Impostare **Ottica** (la geometria del fascio incidente) su **Fascio parallelo**. Questa è la geometria standard a onda piana usata per SAED e per la diffrazione a raggi X.
-
-> **Nota**: Per gli elettroni è possibile scegliere **Fascio parallelo / Precessione (elettroni) / Convergenza (elettroni)**. La scelta di **Precessione (elettroni)** dà una [simulazione PED](2-ped-simulation.md) e la scelta di **Convergenza (elettroni)** dà una [simulazione CBED](3-cbed-simulation.md); in entrambi i casi il calcolo dell'intensità passa automaticamente a **Teoria dinamica**.
+Impostare **Ottica** (la geometria del fascio incidente) su **Fascio parallelo**. Per le altre scelte, vedere il [Riferimento rapido alle modalità](index.md#riferimento-rapido-alle-modalità).
 
 ---
 
@@ -42,7 +40,7 @@ Seleziona come vengono calcolate le intensità degli spot.
 
 ### Solo errore di eccitazione
 
-Di norma la dimensione o la luminosità dello spot diminuisce all'aumentare della distanza radiale del punto del reticolo reciproco dalla sfera di Ewald. Con **Sfera piena** si omettono gli spot a distanza maggiore o uguale a **Raggio riflesso**. Con **Gaussiana** la soglia di esclusione è tre volte **Raggio riflesso**. Questa modalità trascura il fattore di struttura del cristallo. È la più rapida ed è adatta a verificare le posizioni degli spot.
+La dimensione o la luminosità dello spot dipende dalla distanza radiale del punto del reticolo reciproco dalla sfera di Ewald. Con **Sfera piena** si omettono gli spot a distanza maggiore o uguale a **Raggio riflesso**. Con **Gaussiana** la soglia di esclusione è tre volte **Raggio riflesso**. Questa modalità trascura il fattore di struttura del cristallo. È la più rapida ed è adatta a verificare le posizioni degli spot.
 
 Solo in questa modalità compaiono le seguenti opzioni:
 
@@ -60,9 +58,7 @@ Oltre all'errore di eccitazione, nel calcolo dell'intensità viene incluso il qu
 
 ### Dinamica (metodo delle onde di Bloch, solo elettroni)
 
-Il metodo delle onde di Bloch (metodo di Bethe) tiene conto della diffusione multipla e della variazione dell'intensità con lo spessore. È utile per campioni spessi o riflessioni fortemente eccitate. È disponibile solo con **Elettroni**. Per la teoria, vedere [Appendice A3. Metodo delle onde di Bloch](../appendix/a3-bloch-wave/calculation.md).
-
-> **Nota**: Quando è selezionato **Teoria dinamica**, sotto compare un pannello **Impostazioni onde di Bloch**.
+Il metodo delle onde di Bloch (metodo di Bethe) tiene conto della diffusione multipla. È utile per campioni spessi o riflessioni fortemente eccitate. Per la teoria, vedere [Appendice A3. Metodo delle onde di Bloch](../appendix/a3-bloch-wave/calculation.md).
 
 ---
 
@@ -70,7 +66,7 @@ Il metodo delle onde di Bloch (metodo di Bethe) tiene conto della diffusione mul
 
 ![Impostazioni onde di Bloch](../../assets/cap-it-auto/FormDiffractionSimulator.groupBoxSpotProperty.panelSimulationOptions.flowLayoutPanelBethe.png)
 
-Attivo solo quando **Calcolo intensità = Teoria dinamica**.
+Mostrato solo quando **Calcolo intensità = Teoria dinamica**.
 
 | Parametro | Descrizione |
 |-----------|-------------|
@@ -83,11 +79,11 @@ Attivo solo quando **Calcolo intensità = Teoria dinamica**.
 
 ![Aspetto](../../assets/cap-it-auto/FormDiffractionSimulator.groupBoxSpotProperty.panelSimulationOptions.flowLayoutPanelAppearance.png)
 
-Controlla come viene rappresentato ciascuno spot di diffrazione (gruppo **Aspetto**).
-
-- **Sfera piena / Gaussiana** : il modello geometrico del punto del reticolo reciproco (predefinito **Sfera piena**). **Sfera piena** disegna la sezione (un cerchio) tra una sfera e la sfera di Ewald: il raggio della sfera è $R\,I^{1/3}$ per **Cinematica & err. ecc.** (volume della sfera ∝ intensità) ed $R$ per **Solo errore di ecc.**; per **Teoria dinamica** viene disegnato un disco di raggio $R\,I_\text{dyn}^{1/2}$ (area ∝ intensità) senza il taglio con la sfera di Ewald. **Gaussiana** disegna una gaussiana bidimensionale con $\sigma = R$. Nelle modalità **Solo errore di ecc.** e **Cinematica & err. ecc.** rappresenta una sezione di una gaussiana tridimensionale. In modalità dinamica, su scala lineare, il suo integrale è proporzionale all'intensità di diffrazione.
-- **Opacità** regola l'opacità degli spot da 0 a 100 %. Con **Sfera piena**, 0 % indica uno spot trasparente e 100 % uno opaco. Con **Gaussiana**, il cursore modifica l'opacità, che dipende dall'intensità, solo se la scala dei colori è **Gray**.
-- **Raggio riflesso (R)** : raggio virtuale del punto del reticolo reciproco (nm⁻¹; 0.01–1, predefinito 0.2). La dimensione dello spot è fissata dalla combinazione tra la modalità di **Aspetto** e il **Calcolo intensità** (vedere sopra).
+- **Sfera piena / Gaussiana** : il modello geometrico del punto del reticolo reciproco (predefinito **Sfera piena**).
+    - **Sfera piena** : disegna la sezione (un cerchio) tra una sfera e la sfera di Ewald. Il raggio della sfera è $R\,I^{1/3}$ per **Cinematica & err. ecc.** (volume della sfera ∝ intensità) ed $R$ per **Solo errore di ecc.**. Per **Teoria dinamica** viene disegnato un disco di raggio $R\,I_\text{dyn}^{1/2}$ (area ∝ intensità) senza il taglio con la sfera di Ewald.
+    - **Gaussiana** : disegna una gaussiana bidimensionale con $\sigma = R$. Nelle modalità **Solo errore di ecc.** e **Cinematica & err. ecc.** è una sezione di una gaussiana tridimensionale. In modalità dinamica, su scala lineare, il suo integrale è proporzionale all'intensità di diffrazione.
+- **Opacità** : opacità degli spot (0–100 %; 100 % è opaco). Con **Gaussiana**, il cursore modifica l'opacità, che dipende dall'intensità, solo se la scala dei colori è **Gray**.
+- **Raggio riflesso (R)** : raggio virtuale del punto del reticolo reciproco (nm⁻¹; 0.01–1, predefinito 0.2).
 - **Luminosità**, **Scala colori**, **Scala log** : mostrati solo in modalità **Gaussiana**. **Luminosità** scala l'intensità integrata della gaussiana disegnata; **Scala colori** è **Gray** (spot nei colori degli spot indicati sotto), **Cold-warm**, **Spectrum** o **Fire**; **Scala log** visualizza le intensità su scala logaritmica (utile per pattern con grande contrasto di intensità).
 - **Colore riflesso** : mostrato finché la **Scala colori** è **Gray** (impostazione iniziale). **Spot generali**, **Spot estinti (vite/slitt.)** e **Spot estinti (centratura)** impostano i colori delle riflessioni permesse e proibite.
 - **Colore per cristallo** : se selezionato, gli spot vengono disegnati nel colore assegnato a ciascun cristallo (anche con un solo cristallo).
@@ -96,30 +92,25 @@ Controlla come viene rappresentato ciascuno spot di diffrazione (gruppo **Aspett
 
 ## Etichette degli spot {#spot-labels}
 
-Le etichette sovrapposte agli spot vengono selezionate dalla [barra degli strumenti](index.md#toolbar).
+Le etichette sovrapposte agli spot vengono selezionate dalla [barra degli strumenti](index.md#toolbar). Le unità di $d$, $1/d$ e dell'errore di eccitazione seguono l'unità di lunghezza della finestra principale (Å o nm).
 
 | Etichetta | Contenuto |
 |-------|---------|
 | **Index** | indici di Miller $(hkl)$; quattro indici $(hkil)$ quando nella finestra principale è attiva **Opzioni ▸ Usa indici di Miller-Bravais (hkil)** e il cristallo usa assi esagonali (le etichette delle linee di Kikuchi, degli anelli di Debye e della vista 3D seguono la stessa impostazione) |
-| **d** | distanza interplanare $d$, in Å o nm secondo l'unità di lunghezza della finestra principale |
-| **1/d** | reciproco della distanza interplanare $1/d$, in nm⁻¹ o Å⁻¹ secondo l'unità di lunghezza della finestra principale |
-| **Distanza** | distanza sul rivelatore tra lo spot e lo spot trasmesso (diretto) (mm), misurata tra le posizioni disegnate, quindi valida anche per un rivelatore inclinato, per la camera di precessione a raggi X e per Back Laue (misurata dal foro del fascio); non viene mostrata quando il fascio trasmesso non cade sul rivelatore |
-| **2θ** | angolo di diffusione $2\theta$ (stessa definizione dei cerchi concentrici della scala 2θ) |
-| **χ** | angolo azimutale $\chi$, misurato dalla direzione verso l'alto (ore 12), positivo in senso orario (stessa definizione delle linee radiali della scala azimutale) |
-| **Err. eccit.** | errore di eccitazione $S_g$ in modalità dinamica o scostamento radiale con segno dalla sfera di Ewald nelle altre modalità, in nm⁻¹ o Å⁻¹ secondo l'unità di lunghezza della finestra principale |
+| **d** | distanza interplanare $d$ |
+| **1/d** | reciproco della distanza interplanare $1/d$ |
+| **Distanza** | distanza sul rivelatore tra lo spot e lo spot trasmesso (diretto) (mm). Vale anche per un rivelatore inclinato e per la camera di precessione a raggi X. In Back Laue è misurata dal foro del fascio. Non viene mostrata quando il fascio trasmesso non cade sul rivelatore |
+| **2θ** | angolo di diffusione $2\theta$ |
+| **χ** | angolo azimutale $\chi$, misurato dalla direzione verso l'alto (ore 12), positivo in senso orario |
+| **Err. eccit.** | errore di eccitazione $S_g$ in modalità dinamica o scostamento radiale con segno dalla sfera di Ewald nelle altre modalità |
 | **Intensità** | intensità relativa (%) in modalità **Cinematica & err. ecc.**; in modalità **Teoria dinamica** l'intensità relativa (% del fascio diffratto più intenso, escluso 000) e l'ampiezza complessa sulla superficie di uscita. Con **Solo errore di ecc.** non viene mostrato nulla |
-
----
-
-## Operazioni condivise
-
-Le informazioni sul rivelatore, il ribaltamento, la visualizzazione dello spazio reciproco, le linee di Kikuchi, gli anelli di Debye, le linee di scala, le impostazioni dei colori, il salvataggio e simili sono comuni a tutte le modalità. Vedere la [pagina panoramica](index.md). I dettagli per riflessione ottenuti dal calcolo dinamico possono essere consultati in [informazioni sugli spot di diffrazione](index.md#diffraction-spot-information).
 
 ---
 
 ## Vedere anche
 
 - [Simulatore di diffrazione (panoramica)](index.md)
+- [Informazioni sui riflessi di diffrazione](index.md#diffraction-spot-information) — elenco dei valori per riflessione ottenuti dal calcolo dinamico
 - [Calcolo SAED con fascio parallelo](../appendix/a3-bloch-wave/calculation.md#parallel-beam-saed)
 - [Simulazione di diffrazione a raggi X](5-x-ray-neutron-diffraction.md)
 - [Simulazione della diffrazione elettronica per precessione (PED)](2-ped-simulation.md)

@@ -4,7 +4,7 @@ title: Externe Steuerung (Kommandozeile & Named Pipe)
 
 # Externe Steuerung (Kommandozeile & Named Pipe)
 
-ReciPro-Makros lassen sich nicht nur aus dem eingebauten Editor ausführen, sondern auch **von außerhalb der Anwendung**. Dafür gibt es zwei Mechanismen:
+ReciPro-Makros lassen sich auch **von außerhalb der Anwendung** ausführen. Dafür gibt es zwei Mechanismen:
 
 | Mechanismus | Stil | Typischer Einsatz |
 |-----------|-------|-------------|
@@ -27,7 +27,7 @@ ReciPro.exe /m <macro.mcr> [/o <result.txt>] [/x]
 | `/o <Datei>` | *Quiet*-Modus: Fehlerdialoge des Makros werden unterdrückt. Die `print()`-Ausgabe des Makros und ein etwaiger Fehler-Traceback werden in `<Datei>` geschrieben (UTF-8). Im Fehlerfall wird der Exit-Code des Prozesses auf **1** gesetzt. |
 | `/x` | Schließt ReciPro nach dem Ende des Makros (für den Stapelbetrieb empfohlen — der Exit-Code wird dem Aufrufer erst zurückgegeben, wenn der Prozess endet). |
 
-Ohne `/o` erscheinen Fehler als gewöhnliche Dialogfenster (nützlich beim Entwickeln des Makros). Vermeiden Sie beim unbeaufsichtigten Betrieb mit `/o` Makroaufrufe, die einen Dialog zur Datei- oder Ordnerauswahl öffnen. Syntaxfehler, Laufzeitfehler, eine fehlende Makrodatei und sogar ein Fehlschlag beim Schreiben der Ergebnisdatei enden mit Exit-Code 1.
+Ohne `/o` erscheinen Fehler als gewöhnliche Dialogfenster. Vermeiden Sie beim unbeaufsichtigten Betrieb Makroaufrufe, die einen Dialog zur Datei- oder Ordnerauswahl öffnen. Auch eine fehlende Makrodatei und ein Fehlschlag beim Schreiben der Ergebnisdatei enden mit Exit-Code 1.
 
 ### Beispiel: Batchdatei
 
@@ -50,7 +50,7 @@ if ($p.ExitCode -ne 0) { Get-Content C:\work\result.txt }
 
 ## Named-Pipe-Listener
 
-Während ReciPro läuft, kann es über die Windows-Named-Pipe **`\\.\pipe\ReciPro.Macro.v1`** Makros von anderen Programmen entgegennehmen. Ein Client schreibt ein Makro, ReciPro führt es aus, und der Client liest das Ergebnis zurück — ein einfacher Request/Response-Zyklus, der aus Python, PowerShell, C# oder allem funktioniert, was eine Datei öffnen kann.
+Andere Programme können einem laufenden ReciPro über die Windows-Named-Pipe **`\\.\pipe\ReciPro.Macro.v1`** Makros senden und die Ergebnisse aus derselben Pipe zurücklesen. Das funktioniert aus Python, PowerShell, C# oder allem, was eine Datei öffnen kann.
 
 ### Aktivieren
 
@@ -76,11 +76,11 @@ Die Einstellung bleibt über Sitzungen hinweg erhalten.
 | Zustand | Der Python-Namensraum wird **mit dem Makro-Editor geteilt und bleibt zwischen Befehlen erhalten** — in einem Befehl definierte Variablen sind im nächsten sichtbar. |
 | Instanzen | Laufen mehrere ReciPro-Prozesse, lauscht nur der erste. |
 
-Die Antwort wird gesendet, **nachdem** das Makro fertig ist; eine lange Simulation bedeutet daher lediglich eine lange Wartezeit auf Client-Seite — die Fertigstellung wird automatisch erkannt.
+Die Antwort wird gesendet, **nachdem** das Makro fertig ist. Die Ausführungszeit ist nicht begrenzt.
 
 ### Python: minimales Beispiel
 
-Die Client-Seite ist ganz normales CPython — `numpy`, `pandas`, Jupyter, alles ist möglich. Für die Pipe selbst sind keine Pakete nötig:
+Die Client-Seite ist ganz normales CPython, sodass `numpy`, `pandas` und Jupyter verwendet werden können. Für die Pipe selbst sind keine Pakete nötig:
 
 ```python
 with open(r'\\.\pipe\ReciPro.Macro.v1', 'r+b', buffering=0) as f:
@@ -137,16 +137,6 @@ ReciPro.DifSim.SaveAsPng(r"{png}")
     print('done:', cif)
 ```
 
-### Python: Kippserie
-
-```python
-for i in range(10):
-    recipro(f'''
-ReciPro.Dir.RotateAroundAxisInDeg(1, 0, 0, 1)
-ReciPro.DifSim.SaveAsPng(r"C:\\data\\tilt_{i:02d}.png")
-''')
-```
-
 ### Python: Reflexdaten nach pandas
 
 `ReciPro.DifSim.SpotInfo()` liefert eine CSV-Zeichenkette; geben Sie sie mit `print()` aus und parsen Sie sie auf der Client-Seite:
@@ -157,13 +147,6 @@ import io, pandas as pd
 csv_text = recipro('print(ReciPro.DifSim.SpotInfo())')
 df = pd.read_csv(io.StringIO(csv_text))
 print(df.head())
-```
-
-### Python: der Zustand bleibt zwischen Befehlen erhalten
-
-```python
-recipro('n = ReciPro.CrystalList.Count')   # eine Variable definieren...
-print(recipro('print(n * 2)'))             # ...und in einem späteren Befehl verwenden
 ```
 
 ### PowerShell
@@ -222,10 +205,10 @@ Protokollverstöße werden auf dieselbe Weise gemeldet (`error` beginnt mit `Pro
 
 ### Hinweise & Einschränkungen
 
-- Für das Lesen der Anfrage und das Schreiben der Antwort gilt jeweils eine eigene Frist von 30 Sekunden. Die Frist gilt nicht für die Ausführung des Makros. Die Antwort wird nach Abschluss der Ausführung gesendet.
-- Nicht-ASCII-Zeichen in der JSON-Antwort werden als `\uXXXX` maskiert (JSON-Standard); jeder JSON-Parser stellt sie wieder her.
-- Läuft ReciPro nicht (oder ist der Listener deaktiviert), schlägt der Verbindungsaufbau des Clients fehl oder läuft in einen Timeout — starten Sie zuerst ReciPro.
-- Der Server nimmt jeweils nur eine Verbindung an. Führt ein anderes Skript gerade einen langwierigen Befehl aus, kann der Verbindungsaufbau fehlschlagen oder die Wartezeit ablaufen. Warten Sie das Ende der Ausführung ab oder versuchen Sie erneut, die Verbindung herzustellen.
+- Auch für das Schreiben der Antwort gilt eine Frist von 30 Sekunden, wie für das Lesen der Anfrage.
+- Nicht-ASCII-Zeichen in der JSON-Antwort werden als `\uXXXX` maskiert; jeder JSON-Parser stellt sie wieder her.
+- Läuft ReciPro nicht (oder ist der Listener deaktiviert), schlägt der Verbindungsaufbau des Clients fehl oder läuft in einen Timeout.
+- Der Server nimmt jeweils nur eine Verbindung an. Führt ein anderes Skript gerade einen langwierigen Befehl aus, kann ein neuer Verbindungsaufbau fehlschlagen oder in einen Timeout laufen: Warten Sie das Ende ab oder versuchen Sie es erneut. Läuft gerade ein Makro im Makrofenster, wird eine Anfrage nicht ausgeführt, und `error` lautet `Another macro is running.`
 
 ---
 

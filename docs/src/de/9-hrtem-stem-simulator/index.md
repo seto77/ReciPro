@@ -14,8 +14,7 @@ Das Fenster ist in zwei Hälften geteilt. Die **linke Seite** zeigt das Simulati
 
 ## Diese Seite und die Modusseiten
 
-- **Diese Seite (Übersicht)**: die Bedienvorgänge, die allen Modi gemeinsam sind, zusammen mit den **Steuerelementen zur Anzeige und Anpassung des Ergebnisses auf der linken Seite**.
-- **Modusseiten**: alle Einstellungen, die im jeweiligen Modus auf der **rechten Seite** erscheinen, so beschrieben, dass jede Seite für sich allein verständlich ist (einige Einstellungen erscheinen daher auf mehreren Seiten).
+Diese Seite behandelt die Bedienvorgänge, die allen Modi gemeinsam sind, und die **Steuerelemente zur Anzeige und Anpassung des Ergebnisses auf der linken Seite**. Die Einstellungen auf der **rechten Seite** finden Sie auf der Seite des jeweiligen Modus.
 
 | Modus | Inhalt | Seite |
 |------|----------|------|
@@ -27,7 +26,7 @@ Das Fenster ist in zwei Hälften geteilt. Die **linke Seite** zeigt das Simulati
 
 ## Tastatur- & Maus-Kurzbefehle
 
-Die Ergebnisse werden als ein oder mehrere Bildbereiche angezeigt. Sie verwenden die Standard-[Bildansicht-Navigation](../21-shortcuts.md) von ReciPro, und alle Bereiche werden gemeinsam verschoben und gezoomt.
+Die Ergebnisse werden als ein oder mehrere Bildbereiche angezeigt, die gemeinsam verschoben und gezoomt werden.
 
 | Kurzbefehl | Aktion |
 |----------|--------|
@@ -75,23 +74,19 @@ Diese Kombinationen finden Sie auch im Menü **Tastenkürzel-Hinweise**.
 
 Der **Bildmodus** oben rechts wählt die Art der Berechnung. Die Bereiche auf der rechten Seite (**Optische Eigenschaften** und **Simulationseinstellungen**) passen sich dem gewählten Modus an.<div style="clear: both;"></div>
 
-- **HRTEM** — hochauflösende TEM-Gitterstreifenbilder → [HRTEM-Simulation](1-hrtem-simulation.md)
-- **STEM** — Bilder der Raster-Transmissionselektronenmikroskopie → [STEM-Simulation](2-stem-simulation.md)
-- **Potential** — projiziertes Kristallpotential → [Potential-Simulation](3-potential-simulation.md)
-
 ---
 
 ## Bildbereich (linke Seite)
 
 Die linke Hälfte des Fensters zeigt das simulierte Bild. Die Statusleiste am oberen Rand meldet die Cursorposition (**X:**, **Y:**) und den Bildwert **Wert:** (Intensität) unter dem Cursor, neben einer Intensitätsskala **Niedrig → Hoch**, die die aktuelle Farbskala und den Helligkeitsbereich widerspiegelt.
 
-Werden mehrere Bilder erzeugt (ein Serienbild oder Betrag/Phase eines Potentials), werden sie in einem Raster angeordnet, und alle Bereiche werden gemeinsam gezoomt und verschoben.
+Werden mehrere Bilder erzeugt (ein Serienbild oder Betrag/Phase eines Potentials), werden sie in einem Raster angeordnet.
 
 ---
 
 ## Anzeige und Anpassung der Ergebnisse (linker Bereich) {#display-settings}
 
-Der Bereich unten links passt die Darstellung des Ergebnisses an — Helligkeit, Farbe, Normierung und Überlagerungen. Diese Einstellungen gelten für alle Modi und wirken ohne Neuberechnung.
+Der Bereich unten links passt die Darstellung des Ergebnisses an. Die Einstellungen gelten für alle Modi und wirken ohne Neuberechnung.
 
 ### Anpassen
 
@@ -99,7 +94,7 @@ Der Bereich unten links passt die Darstellung des Ergebnisses an — Helligkeit,
 
 - **Min** / **Max** : unteres (schwarzes) und oberes (weißes) Ende des angezeigten Intensitätsbereichs. Mit den Schiebereglern wird der Kontrast eingestellt.
 - **Farbe** : Farbskala des Bildes — **Gray scale** (Graustufen) oder **Cold-warm** (blau bis rot).
-- **Gauß-Unschärfe (FWHM)** : wenn aktiviert, wird eine Gaußsche Unschärfe mit der rechts angegebenen Halbwertsbreite (pm) angewendet, die eine endliche Auflösung (Punktspreizfunktion) nachbildet. Solange es aktiviert ist, werden auch neu berechnete Bilder verwischt. Die Halbwertsbreite wird mit der **Auflösung** (pm/px), mit der das jeweilige Bild berechnet wurde, in Pixel umgerechnet.
+- **Gauß-Unschärfe (FWHM)** : wenn aktiviert, wird eine Gaußsche Unschärfe mit der rechts angegebenen Halbwertsbreite (pm) angewendet, die eine endliche Auflösung (Punktspreizfunktion) nachbildet. Auch neu berechnete Bilder werden verwischt. Die Halbwertsbreite wird mit der **Auflösung** (pm/px), mit der das jeweilige Bild berechnet wurde, in Pixel umgerechnet.
 
 ### Normierung
 
@@ -107,14 +102,14 @@ Der Bereich unten links passt die Darstellung des Ergebnisses an — Helligkeit,
 
 - **Für jedes Bild** : wenn aktiviert, wird jedes Bild einzeln normiert (wenn deaktiviert, teilt sich die gesamte Serie eine gemeinsame Skala).
 - **Min** / **Max** : legt das untere / obere Ende der Normierung auf den rechts angegebenen Wert fest, statt auf das Minimum / Maximum des Bildes.
-- **EDX gemeinsam** : nur sichtbar, solange eine [EDX-Karte](2-stem-simulation.md#stem-edx) angezeigt wird und der Lauf mehr als einen Kanal erzeugt hat; legt alle Kanäle derselben Größe auf einen gemeinsamen Anzeigebereich. EDX-Karten werden nie durch **Min** / **Max** umskaliert: Ihr unteres Ende ist auf 0 festgelegt, und nur das obere Ende folgt **Für jedes Bild** / **EDX gemeinsam**.
+- **EDX gemeinsam** : nur sichtbar, solange eine [EDX-Karte](2-stem-simulation.md#stem-edx) angezeigt wird und der Lauf mehr als einen Kanal erzeugt hat. Legt die Kanäle derselben Größe (Innerschalen-Vakanzen oder Röntgenphotonen) auf einen gemeinsamen Anzeigebereich. Das untere Ende des Anzeigebereichs von EDX-Karten ist immer 0, und das obere Ende folgt **Für jedes Bild** / **EDX gemeinsam** (**Min** / **Max** gelten nicht).
 - Diese Gruppe ist im Potential-Modus ausgeblendet.
 
 ### STEM-Bild
 
 ![STEM-Bild](../../assets/cap-de-auto/FormImageSimulator.splitContainer1.panelDisplaySettings.groupBoxSTEMoption3.png)
 
-Nur im STEM-Modus sichtbar. Wählt, welche Streukomponente des berechneten STEM-Bildes angezeigt wird (**Elast.**, **TDS** oder **Elast. &TDS**). Wurden im selben Lauf auch [STEM-EDX-Elementverteilungen](2-stem-simulation.md#stem-edx) berechnet, steht **EDX** als vierte Option zur Verfügung. Da diese Einstellung STEM-spezifisch ist, wird sie auch auf der Seite [STEM-Simulation](2-stem-simulation.md) beschrieben.
+Nur im STEM-Modus sichtbar. Wählt, welche Streukomponente des berechneten STEM-Bildes angezeigt wird (**Elast.**, **TDS** oder **Elast. &TDS** sowie **EDX**, wenn im selben Lauf auch [STEM-EDX-Elementverteilungen](2-stem-simulation.md#stem-edx) berechnet wurden). Einzelheiten siehe [STEM-Simulation](2-stem-simulation.md#stem-display-target).
 
 ### Anzeige
 
@@ -122,7 +117,7 @@ Nur im STEM-Modus sichtbar. Wählt, welche Streukomponente des berechneten STEM-
 
 Legt fest, welche Elemente über das Bild gelegt werden.
 
-- **Zelle** : blendet den Umriss der projizierten Elementarzelle ein, sodass sich der Bildkontrast dem Kristallgitter zuordnen lässt. Die Kanten parallel zu **a**, **b** und **c** werden rot, grün und blau gezeichnet, zentriert auf die Bildmitte.
+- **Zelle** : blendet den Umriss der projizierten Elementarzelle in der Bildmitte ein. Die Kanten parallel zu **a**, **b** und **c** werden rot, grün und blau gezeichnet.
 - **Text** : blendet die Beschriftung jedes Bildfelds ein — Dicke `t=` und Defokus `f=` (nm) bei HRTEM / STEM bzw. den Namen des Bildfelds (z. B. *Ug magnitude*) im Potential-Modus. **Größe** (Schriftgröße) und **Farbe** lassen sich festlegen.
 - **Maßstab** : blendet einen Maßstabsbalken ein. **Länge** (nm) und **Farbe** lassen sich festlegen.
 
@@ -135,19 +130,24 @@ Legt fest, welche Elemente über das Bild gelegt werden.
 - **Simulieren** : führt die Berechnung mit dem aktuellen Kristall, den Mikroskopbedingungen, der Dicke, dem Defokus und den Anzeigeeinstellungen aus.
 - **Stopp** : bricht die laufende Berechnung ab (nur während der Berechnung sichtbar).
 - **Echtzeit-Simulation** : wenn aktiviert, wird beim Drehen des Kristalls sofort neu berechnet (im STEM-Modus ausgeblendet).
-- **Voreinstellungen** : blendet das Voreinstellungsfenster ein oder aus, in dem TEM-Abbildungsbedingungen gespeichert und wieder aufgerufen werden (siehe [Voreinstellungsliste](#preset-list) unten).
+- **Voreinstellungen** : blendet das Fenster [Voreinstellungsliste](#preset-list) ein oder aus.
 
 ### Voreinstellungsliste {#preset-list}
 
-Das Fenster **Voreinstellungsliste** bewahrt benannte Momentaufnahmen der Simulatoreinstellungen auf. Eine Momentaufnahme speichert Bildmodus, Beschleunigungsspannung, Cs, Cc, ΔV, Defokus, β, Objektivblende (Größe und Versatz), das HRTEM-Teilkohärenzmodell, die Dicke, den Einzel-/Serienmodus, welche Größen eine Serie variiert (Dicke / Defokus) mit ihren Werten **Start / Schritt / Anz**, die Dicken-/Defokuslisten der Serie, Bildgröße und Auflösung, die Anzahl der Bloch-Wellen und die STEM-Einstellungen (Konvergenzwinkel, Detektorwinkel, Quellgröße, Schichtdicke, Winkelauflösung (**Auto** oder ein Wert), Berechnungsmethode, **EDX-Karten berechnen** und **Linienserien (Kα, Lα…)**). Die Liste wird mit den Einstellungen von ReciPro gespeichert und bleibt über einen Neustart hinweg erhalten. Von früheren Versionen gespeicherte Voreinstellungen enthalten die Einzel-/Serien-Einstellungen nicht; ihre Anwendung lässt diese Einstellungen unverändert.
+Dieses Fenster bewahrt benannte Momentaufnahmen der Simulatoreinstellungen auf. Die Liste wird mit den Einstellungen von ReciPro gespeichert und bleibt über einen Neustart hinweg erhalten. Eine Momentaufnahme speichert:
 
-Beim Laden benannter Voreinstellungen oder `.rpis`-Dateien aus v.4.957 oder älter wird die STEM-Winkelauflösung auf **Auto** gesetzt. Dateien aus v.4.956 oder älter lassen außerdem die aktuelle STEM-Methode unverändert. Prüfen Sie diese beiden Einstellungen vor einem Vergleich. Für andere fehlende Dateieinträge gelten die Anfangswerte des Fensters.
+- Bildmodus, Beschleunigungsspannung, Cs, Cc, ΔV, Defokus, β, Objektivblende (Größe und Versatz), HRTEM-Teilkohärenzmodell, Dicke, Bildgröße, Auflösung und Anzahl der Bloch-Wellen
+- den Einzel-/Serienmodus, die von einer Serie variierten Größen (Dicke / Defokus), deren Werte **Start / Schritt / Anz** und die Wertelisten
+- für Potentialbilder die Anzeigeoptionen (**Ug** / **U′g**, Betrag und Phase oder Real- und Imaginärteil sowie welche davon angezeigt werden)
+- für STEM Konvergenzwinkel, Detektorwinkel, Quellgröße, Schichtdicke, Winkelauflösung (**Auto** oder ein Wert), Berechnungsmethode, **EDX-Karten berechnen** und **Linienserien (Kα, Lα…)**
+
+Beim Laden von Voreinstellungen oder `.rpis`-Dateien aus v.4.957 oder älter wird die STEM-Winkelauflösung auf **Auto** gesetzt; Dateien aus v.4.956 oder älter lassen außerdem die aktuelle STEM-Methode unverändert. Prüfen Sie diese beiden Einstellungen vor einem Vergleich. Dateien aus v.4.957 oder älter lassen auch die Anzeigeoptionen des Potentials unverändert. Voreinstellungen ohne die Einzel-/Serien-Einstellungen lassen die aktuellen unverändert. Für andere fehlende Einträge gelten die Anfangswerte des Fensters.
 
 - Ein Klick auf einen Eintrag wendet ihn sofort an.
 - **OK** schließt das Fenster und behält die aktuellen Einstellungen; **Abbrechen** (oder <kbd>Esc</kbd>) schließt es und stellt die Einstellungen wieder her, die beim Öffnen des Fensters galten.
-- **Voreinstellungsliste verwalten** : wenn aktiviert, wählt ein Klick einen Eintrag nur aus (er wird nicht angewendet), und das Feld **Name** mit **Hinzufügen** / **Ersetzen** / **Umbenennen** / **Löschen** erscheint. **Hinzufügen** hängt die aktuellen Einstellungen unter dem angegebenen Namen an, **Ersetzen** überschreibt den ausgewählten Eintrag an Ort und Stelle mit den aktuellen Einstellungen und dem Namen im Feld **Name**, **Umbenennen** ändert nur seinen Namen.
+- **Voreinstellungsliste verwalten** : wenn aktiviert, wählt ein Klick einen Eintrag nur aus (er wird nicht angewendet), und das Feld **Name** mit **Hinzufügen** / **Ersetzen** / **Umbenennen** / **Löschen** erscheint. **Hinzufügen** hängt die aktuellen Einstellungen unter dem angegebenen Namen an, **Ersetzen** überschreibt den ausgewählten Eintrag mit den aktuellen Einstellungen und dem Namen im Feld **Name**, und **Umbenennen** ändert nur seinen Namen.
 
-Die Mikroskop-Voreinstellungen (ARM300F, 2100F, …) sind nicht in dieser Liste; sie befinden sich im Rechtsklickmenü von **TEM-Bedingungen** (siehe [HRTEM-Simulation](1-hrtem-simulation.md#tem-conditions)).
+Die Mikroskop-Voreinstellungen (ARM300F, 2100F, …) befinden sich im Rechtsklickmenü von **TEM-Bedingungen** (siehe [HRTEM-Simulation](1-hrtem-simulation.md#tem-conditions)).
 
 ---
 
@@ -155,17 +155,21 @@ Die Mikroskop-Voreinstellungen (ARM300F, 2100F, …) sind nicht in dieser Liste;
 
 ![Menü Datei](../../assets/cap-de-auto/FormImageSimulator.menuStrip1.fileToolStripMenuItem.png)
 
-- **Bild speichern** : speichert **Als Bild (PNG-Format)...**, **Als Bild (TIFF-Format)...** oder **Als Metadatei (EMF/SVG/PDF)...**. PNG und die Metadatei (EMF, SVG oder PDF, gewählt über den Dateityp im Speichern-Dialog) speichern das Angezeigte (Anzeigebereich und Farbskala); **Einzeln speichern im Serienbildmodus** (standardmäßig an) schreibt jedes Bildfeld in eine eigene Datei statt in ein gekacheltes Gesamtbild. TIFF schreibt stets eine Gleitkommadatei pro Bildfeld, ohne Overlays. Es speichert die Pixelwerte nach der **Normierung** (und nach einer etwaigen **Gauß-Unschärfe (FWHM)**), nicht den Anzeigebereich von **Anpassen**; mit den Standardwerten (**Min** 0, **Max** 1, **Für jedes Bild**) werden alle Bilder außer EDX-Karten auf 0–1 skaliert. Deaktivieren Sie **Min**, **Max** und **Gauß-Unschärfe (FWHM)**, um die ursprünglichen Rechenwerte zu exportieren. Eine aktivierte Gauß-Unschärfe wirkt auch auf EDX-Karten. Das TIFF-Tag *ImageDescription* gibt auf Englisch an, was die Pixelwerte bedeuten (Größe, ob für die Anzeige skaliert, Unschärfe), sowie Dicke, Defokus und Pixelgröße. Bei STEM- und HRTEM-Bildern enthält es außerdem die Bedingungen der Berechnung (Kristall, Anzahl der Strahlen, Optik, Modelle, vom Standard abweichende Einstellungen) und die ReciPro-Version; die Makrofunktionen `STEM.RunInfo()` und `HRTEM.RunInfo()` geben diese Bedingungen als Text zurück.
+- **Bild speichern** : wählen Sie **Als Bild (PNG-Format)...**, **Als Bild (TIFF-Format)...** oder **Als Metadatei (EMF/SVG/PDF)...**. **Einzeln speichern im Serienbildmodus** (standardmäßig an) schreibt jedes Bildfeld in eine eigene Datei statt in ein gekacheltes Gesamtbild.
+    - PNG und die Metadatei (EMF, SVG oder PDF, gewählt über den Dateityp im Speichern-Dialog) speichern das Angezeigte (Anzeigebereich und Farbskala).
+    - TIFF schreibt stets eine Gleitkommadatei pro Bildfeld. Die Pixelwerte enthalten **Normierung** und **Gauß-Unschärfe (FWHM)**, nicht aber den Anzeigebereich von **Anpassen**; mit den Standardwerten (**Min** 0, **Max** 1, **Für jedes Bild**) werden alle Bilder außer EDX-Karten auf 0–1 skaliert. Deaktivieren Sie **Min**, **Max** und **Gauß-Unschärfe (FWHM)**, um die ursprünglichen Rechenwerte zu exportieren.
+    - Das TIFF-Tag *ImageDescription* gibt an, was die Pixelwerte bedeuten (Größe, ob für die Anzeige skaliert, Unschärfe), sowie Dicke, Defokus und Pixelgröße. Bei STEM- und HRTEM-Bildern enthält es außerdem die Bedingungen der Berechnung und die ReciPro-Version; die Makrofunktionen `STEM.RunInfo()` und `HRTEM.RunInfo()` geben diese Bedingungen als Text zurück.
 - **Bild kopieren** : kopiert in die Zwischenablage **als Bild** oder **als Metadatei (EMF)**.
-- **Symbole überdrucken** (standardmäßig an) — Fügt Zellrahmen, Beschriftungen und Maßstab in PNG-, EMF-, SVG- und PDF-Dateien sowie in die Zwischenablage (Bitmap oder EMF) ein. TIFF enthält die Zahlenwerte ohne Einblendungen. SVG und PDF sind nur als Dateien verfügbar.
-- **TEM-Parameter laden...** / **TEM-Parameter speichern...** : lesen oder schreiben die Simulatoreinstellungen als XML-Datei (`*.rpis`). Die Datei enthält dieselben Einträge wie eine [Voreinstellung](#preset-list) — Bildmodus, Beschleunigungsspannung, Aberrationen, Defokus, Objektivblende, Dicke und die Einzel-/Serien-Einstellungen, Bildgröße und Auflösung, STEM-Einstellungen usw. —, sodass Bedingungen aufbewahrt oder zwischen Rechnern ausgetauscht werden können. Unbekannte Einträge werden ignoriert; eine nicht lesbare Datei wird mit einer Meldung gemeldet. Das Laden berechnet das Bild nicht neu.
+- **Symbole überdrucken** (standardmäßig an) — Fügt Zellrahmen, Beschriftungen und Maßstab in PNG-, EMF-, SVG- und PDF-Dateien sowie in Bilder für die Zwischenablage ein. TIFF enthält die Zahlenwerte ohne Einblendungen.
+- **TEM-Parameter laden...** / **TEM-Parameter speichern...** : lesen oder schreiben dieselben Einträge wie eine [Voreinstellung](#preset-list) als XML-Datei (`*.rpis`), sodass Bedingungen aufbewahrt oder zwischen Rechnern ausgetauscht werden können. Unbekannte Einträge werden ignoriert. Das Laden berechnet das Bild nicht neu.
 
 ## Menü Hilfe
 
 ![Menü Hilfe](../../assets/cap-de-auto/FormImageSimulator.menuStrip1.helpToolStripMenuItem.png)
 
 - **Grundkonzept der HRTEM-Simulation** : öffnet die Erläuterung der HRTEM-Bildentstehung ([Anhang A3.2](../appendix/a3-bloch-wave/hrtem.md)).
-Die Berechnungsbibliothek wird in diesem Fenster nicht mehr gewählt: Die HRTEM-Bildsynthese verwendet automatisch die native Bibliothek (C++/Eigen), sofern sie verfügbar ist. Um sie nicht zu verwenden, aktivieren Sie im [Hauptfenster](../0-main-window.md) **Optionen ▸ Crystallography.Native-Bibliothek deaktivieren (Neustart erforderlich)**.
+
+Die HRTEM-Bildsynthese verwendet automatisch die native Bibliothek (C++/Eigen), sofern sie verfügbar ist. Um sie nicht zu verwenden, aktivieren Sie im [Hauptfenster](../0-main-window.md) **Optionen ▸ Crystallography.Native-Bibliothek deaktivieren (Neustart erforderlich)**.
 
 ---
 

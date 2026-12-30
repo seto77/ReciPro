@@ -1,14 +1,12 @@
 # Tastatur- & Maus-Kurzbefehle
 
-ReciPro verknüpft viele Funktionen mit **Tastenkombinationen** und mit **Maustasten in Verbindung mit Modifikatortasten** — Dinge, die auf einer Schaltfläche oder in einem Menü nicht sichtbar sind. Diese Seite fasst sie alle an einem Ort zusammen. Die Seite jedes Fensters wiederholt seine Kurzbefehle zusätzlich nahe dem Anfang.
-
-<kbd>F1</kbd> funktioniert in **jedem** Fenster und öffnet die zugehörige Seite dieses Online-Handbuchs.
+Funktionen, die **Tastenkombinationen** und **Maustasten in Verbindung mit Modifikatortasten** zugeordnet und auf keiner Schaltfläche und in keinem Menü sichtbar sind. <kbd>F1</kbd> funktioniert in **jedem** Fenster und öffnet die zugehörige Seite dieses Online-Handbuchs.
 
 ---
 
 ## Programmstart, Kristalldrehung und Screenshots der Benutzeroberfläche
 
-Das [Hauptfenster](0-main-window.md) registriert die Tastenkürzel zum Drehen des Kristalls. Sie gelten auch, wenn die Strukturansicht, das Stereonetz, der Beugungssimulator oder Spot ID v1 den Fokus hat.
+Die Tastenkürzel zum Drehen des Kristalls funktionieren im [Hauptfenster](0-main-window.md), in der Strukturansicht, im Stereonetz, im Beugungssimulator und in Spot ID v1.
 
 | Kurzbefehl | Aktion |
 |----------|--------|
@@ -18,7 +16,7 @@ Das [Hauptfenster](0-main-window.md) registriert die Tastenkürzel zum Drehen de
 
 ### Numerische Eingabefelder
 
-Die meisten Zahlenfelder verhalten sich in allen Fenstern gleich.
+Gilt für die meisten Fenster.
 
 | Kurzbefehl | Aktion |
 |----------|--------|
@@ -30,7 +28,7 @@ Die meisten Zahlenfelder verhalten sich in allen Fenstern gleich.
 
 ## Gemeinsame Interaktionsmodelle
 
-Fast jede interaktive Ansicht in ReciPro gehört zu einer von drei Familien. Wenn Sie die Familie kennen, kennen Sie das Drag-/Zoom-Verhalten, ohne sich jedes Fenster zu merken.
+Fast jede interaktive Ansicht in ReciPro gehört zu einer von drei Familien mit jeweils denselben Zieh- und Zoom-Operationen.
 
 ### 3-D-OpenGL-Ansichten { #3d }
 
@@ -59,7 +57,7 @@ Verwendet vom Muster des [Beugungssimulators](7-diffraction-simulator/index.md),
 | Rechtsziehen eines Rahmens | In den gewählten Bereich hineinzoomen |
 | Mittelziehen | Verschieben |
 
-Im Beugungssimulator, im Stereonetz und im EBSD-Kikuchi-Muster können Sie auch mit dem Mausrad zoomen. Dabei rückt der Punkt unter dem Mauszeiger normalerweise in die Bildmitte. Ist im Beugungssimulator **Fest** aktiviert, bleibt das Zentrum unverändert. Mit den Tasten <kbd>+</kbd> und <kbd>-</kbd> lässt sich die Ansicht nicht zoomen.
+Im Beugungssimulator bleibt das Zentrum beim Zoomen erhalten, wenn **Fest** aktiviert ist.
 
 ### Bildansichten { #image }
 
@@ -98,7 +96,7 @@ Verwendet von den Ergebnisbereichen von [HRTEM/STEM](9-hrtem-stem-simulator/inde
 | Klick auf ein Element im Popup **Periodensystem** | Seinen Filter durchschalten: *kann enthalten oder nicht* → *muss enthalten* → *muss ausschließen* |
 
 ### 2. Symmetrieinformationen · 3. Strahl-Wechselwirkung
-Symmetrieinformationen haben keine besonderen Tasten-/Mauskombinationen. In der Strahl-Wechselwirkung lässt sich neben <kbd>F1</kbd> und den **Kopieren**-Schaltflächen der vertikale Cursor im Diagramm **Streufaktoren** ziehen, um den Wert jedes Elements abzulesen.
+Symmetrieinformationen haben keine besonderen Tasten-/Mauskombinationen. In der Strahl-Wechselwirkung lässt sich der vertikale Cursor im Diagramm **Streufaktoren** ziehen, um den Wert jedes Elements abzulesen.
 [Symmetrie →](2-symmetry-information.md) · [Strahl-Wechselwirkung →](3-beam-interaction.md)
 
 ### 4. Rotationsgeometrie
@@ -127,7 +125,6 @@ Symmetrieinformationen haben keine besonderen Tasten-/Mauskombinationen. In der 
 
 | Kurzbefehl | Aktion |
 |----------|--------|
-| Mausrad auf / ab | Hineinzoomen (×2) / Herauszoomen (×1/2), wobei die Ansicht auf die Cursorposition zentriert wird (auf das feste Zentrum, wenn das Kontrollkästchen **Fest** des Zentrums aktiviert ist) |
 | Links-Doppelklick auf einen Reflex | Reflexdetails anzeigen (Index, *d*, Strukturfaktor, Anregungsfehler) |
 | <kbd>CTRL</kbd> + Mittelziehen | Das Detektorzentrum verschieben (wenn der Detektorbereich angezeigt wird) |
 | Rechts-Doppelklick auf die Statusleiste | Eine Textzusammenfassung der aktuellen Einstellungen kopieren |
@@ -174,7 +171,7 @@ Symmetrieinformationen haben keine besonderen Tasten-/Mauskombinationen. In der 
 | Kurzbefehl | Aktion |
 |----------|--------|
 | Doppelklick auf das Kikuchi-Muster | Die Detektor-Teilzelle unter dem Cursor auswählen und ihre Statistik anzeigen |
-| Bei eingeschalteter Auswahl **Zone axis**: linker Doppelklick / Linksklick / <kbd>CTRL</kbd> + Rechtsklick auf das Muster | Einen Zonenachsenpunkt hinzufügen / den Punkt im Umkreis von 5 Bildschirmpixeln auswählen / den Punkt im Umkreis von 5 Bildschirmpixeln entfernen (dieselben Kombinationen wie beim Bearbeiten von Reflexen in [Spot ID v2](#11-spot-id-v2)) |
+| Bei eingeschalteter Auswahl **Zone axis**: linker Doppelklick / Linksklick / <kbd>CTRL</kbd> + Rechtsklick auf das Muster | Einen Zonenachsenpunkt hinzufügen / auswählen / den Punkt im Umkreis von 5 Bildschirmpixeln entfernen |
 
 ### 20. Makro
 [Seite öffnen →](20-macro/index.md)

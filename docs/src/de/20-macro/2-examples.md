@@ -1,8 +1,6 @@
 # Makro-Beispiele
 
-Praktische Beispiele für ReciPro-Makros. Die ersten paar sind einsteigerfreundliche Einführungen; spätere Beispiele zeigen Stapeloperationen.
-
-> **Hinweis**: Die ReciPro-Makro-API wird als `ReciPro.ClassName.Member` angesprochen. Das Autovervollständigungs-Popup fügt immer das vollständige Präfix `ReciPro.` ein, sodass Sie es selten von Hand eintippen müssen.
+Die Makro-API wird als `ReciPro.ClassName.Member` aufgerufen. Zum Editor siehe [20. Makro](index.md).
 
 ---
 
@@ -10,7 +8,7 @@ Praktische Beispiele für ReciPro-Makros. Die ersten paar sind einsteigerfreundl
 
 ### A. Grundlegende Schleife
 
-Führen Sie das Beispiel mit **Step by step** aus und beobachten Sie im Debug-Panel, wie sich `i` und `sq` ändern. So können Sie im Makro-Editor Werte prüfen. Die Ausgabe von `print()` zeigt der Editor nicht an.
+Führen Sie das Beispiel mit **Step by step** aus und beobachten Sie im Debug-Panel, wie sich `i` und `sq` ändern (der Makro-Editor zeigt die Ausgabe von `print()` nicht an).
 
 ```python
 # Loop 10 times and compute the squares.
@@ -20,7 +18,7 @@ for i in range(10):
 
 ### B. Das math-Modul verwenden
 
-Das `math`-Modul wird beim Start automatisch importiert. Verwenden Sie es direkt.
+Das `math`-Modul ist ohne `import` verfügbar.
 
 ```python
 r = 5.0
@@ -74,8 +72,6 @@ ReciPro.Dir.ProjectAlongAxis(0, 0, 1)
 
 ### 1. Beugungsmuster für alle Kristalle speichern
 
-Dieses Beispiel verwendet die kinematische Beugung. `SkipRendering` unterdrückt das Zeichnen der Reflexe nur bei dynamischer Beugung.
-
 ```python
 folder = ReciPro.File.GetDirectoryPath()
 
@@ -83,7 +79,6 @@ ReciPro.DifSim.Open()
 ReciPro.DifSim.Source_Electron()
 ReciPro.DifSim.Energy = 200  # 200 keV
 ReciPro.DifSim.Calc_Kinematical()
-ReciPro.DifSim.SkipRendering = True
 
 for i in range(ReciPro.CrystalList.Count):  # alle Kristalle in der Liste
     ReciPro.CrystalList.SelectedIndex = i
@@ -92,8 +87,6 @@ for i in range(ReciPro.CrystalList.Count):  # alle Kristalle in der Liste
     ReciPro.DifSim.SaveAsPng(folder + name + "_001.png")
     ReciPro.Dir.ProjectAlongAxis(1, 1, 0)
     ReciPro.DifSim.SaveAsPng(folder + name + "_110.png")
-
-ReciPro.DifSim.SkipRendering = False
 ```
 
 ### 2. Drehen und Schnappschüsse aufnehmen
@@ -150,11 +143,8 @@ ReciPro.File.SaveText(info, "spot_info.csv")
 
 ## Tipps
 
-- **Werte prüfen** – Der Makro-Editor zeigt die Ausgabe von `print()` nicht an. Bei externer Ausführung lässt sie sich erfassen. Mit **Step by step** sehen Sie die lokalen Variablen für jede Zeile im Debug-Panel.
-- **`math` ist vorab importiert**: `math.sqrt(x)`, `math.sin(x)`, `math.pi`, `math.radians(deg)` sind ohne `import math` verfügbar.
-- **Stapel-Beschleunigung**: `ReciPro.DifSim.SkipRendering = True` überspringt das Zeichnen der Reflexe nur im **dynamischen** Modus (die Rechnung selbst läuft weiter, daher eignet es sich für `SpotInfo()`-Stapel; gespeicherte Bilder enthalten keine Reflexe). Setzen Sie es danach auf `False` zurück. Im kinematischen/Anregungsmodus hat es keine Wirkung.
-- **Auf das Rendering warten**: Rufen Sie `ReciPro.Sleep(ms)` auf, um die Ausführung anzuhalten, wenn die GUI nachkommen muss.
-- **Autovervollständigung**: Das Popup zeigt die vollständige Form `ReciPro.Class.Member`. Tippen Sie ein paar Buchstaben und bestätigen Sie mit `Enter` oder `Tab`.
+- **Stapel-Beschleunigung**: `ReciPro.DifSim.SkipRendering = True` überspringt das Zeichnen der Reflexe nur im **dynamischen** Modus. Die Rechnung läuft weiter, daher eignet es sich für `SpotInfo()`-Stapel (gespeicherte Bilder enthalten keine Reflexe). Setzen Sie es danach auf `False` zurück.
+- **Auf das Rendering warten**: Rufen Sie `ReciPro.Sleep(ms)` auf, wenn die GUI nachkommen muss.
 
 ---
 

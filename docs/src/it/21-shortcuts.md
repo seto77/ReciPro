@@ -1,14 +1,12 @@
 # Scorciatoie da tastiera e mouse
 
-ReciPro associa molte funzioni a **combinazioni di tasti** e a **pulsanti del mouse combinati con tasti modificatori** — elementi che non sono visibili su un pulsante o in un menu. Questa pagina li raccoglie tutti in un unico posto. Anche la pagina di ciascuna finestra ripete le proprie scorciatoie vicino all'inizio.
-
-<kbd>F1</kbd> funziona in **ogni** finestra e apre la pagina corrispondente di questo manuale online.
+Funzioni assegnate a **combinazioni di tasti** e a **pulsanti del mouse combinati con tasti modificatori**, che non sono visibili su un pulsante o in un menu. <kbd>F1</kbd> funziona in **ogni** finestra e apre la pagina corrispondente di questo manuale online.
 
 ---
 
 ## Avvio, rotazione del cristallo e cattura dell'interfaccia
 
-Le scorciatoie per ruotare il cristallo sono registrate dalla [finestra principale](0-main-window.md). Funzionano anche quando è attiva una delle finestre Visualizzatore struttura, Stereogramma, Simulatore di diffrazione o Spot ID v1.
+Le scorciatoie per ruotare il cristallo funzionano nella [finestra principale](0-main-window.md), nel Visualizzatore struttura, nello Stereogramma, nel Simulatore di diffrazione e in Spot ID v1.
 
 | Scorciatoia | Azione |
 |----------|--------|
@@ -18,7 +16,7 @@ Le scorciatoie per ruotare il cristallo sono registrate dalla [finestra principa
 
 ### Caselle di immissione numerica
 
-La maggior parte dei campi numerici di tutte le finestre si comporta allo stesso modo.
+Comuni alla maggior parte delle finestre.
 
 | Scorciatoia | Azione |
 |----------|--------|
@@ -30,7 +28,7 @@ La maggior parte dei campi numerici di tutte le finestre si comporta allo stesso
 
 ## Modelli di interazione condivisi
 
-Quasi ogni vista interattiva in ReciPro appartiene a una di tre famiglie. Conoscere la famiglia indica il comportamento di trascinamento/zoom senza dover memorizzare ogni finestra.
+Quasi ogni vista interattiva in ReciPro appartiene a una di tre famiglie, ciascuna con le stesse operazioni di trascinamento e zoom.
 
 ### Viste 3-D OpenGL { #3d }
 
@@ -59,7 +57,7 @@ Utilizzate dalla figura del [Simulatore di diffrazione](7-diffraction-simulator/
 | Trascinamento destro di un riquadro | Ingrandisci la regione selezionata |
 | Trascinamento centrale | Spostamento |
 
-La figura del Simulatore di diffrazione, lo Stereogramma e la figura di Kikuchi di EBSD si ingrandiscono tutti anche con la rotellina del mouse (di norma ricentrando sul cursore). Nel Simulatore di diffrazione il centro resta fisso se è selezionato **Fissa**. Non esiste lo zoom con i tasti <kbd>+</kbd> / <kbd>-</kbd>.
+Nel Simulatore di diffrazione, lo zoom mantiene il centro se è selezionato **Fissa**.
 
 ### Viste immagine { #image }
 
@@ -70,7 +68,7 @@ Utilizzate dai pannelli dei risultati di [HRTEM/STEM](9-hrtem-stem-simulator/ind
 | Trascinamento sinistro / Trascinamento centrale | Spostamento |
 | Rotellina del mouse su / giù | Ingrandisci (×2) / Riduci (×1/2) in corrispondenza del cursore |
 | Trascinamento destro di un riquadro | Ingrandisci la regione selezionata |
-| Clic destro / Doppio clic destro | Riduci lo zoom (×1/1.2) |
+| Clic destro / Doppio clic destro | Riduci lo zoom (×1/1.2; il doppio clic vale due clic) |
 
 ---
 
@@ -98,7 +96,7 @@ Utilizzate dai pannelli dei risultati di [HRTEM/STEM](9-hrtem-stem-simulator/ind
 | Clic su un elemento nel popup **Tavola periodica** | Scorri il suo filtro: *può includere o meno* → *deve includere* → *deve escludere* |
 
 ### 2. Informazioni di simmetria · 3. Interazione del fascio
-Le Informazioni di simmetria non hanno combinazioni speciali di tasti/mouse. Nell'Interazione del fascio, oltre a <kbd>F1</kbd> e ai pulsanti **Copia**, il cursore verticale sul grafico **Fattori di diffusione** può essere trascinato per leggere il valore di ciascun elemento.
+Le Informazioni di simmetria non hanno combinazioni speciali di tasti/mouse. Nell'Interazione del fascio il cursore verticale sul grafico **Fattori di diffusione** può essere trascinato per leggere il valore di ciascun elemento.
 [Simmetria →](2-symmetry-information.md) · [Interazione del fascio →](3-beam-interaction.md)
 
 ### 4. Geometria di rotazione
@@ -127,7 +125,6 @@ Le Informazioni di simmetria non hanno combinazioni speciali di tasti/mouse. Nel
 
 | Scorciatoia | Azione |
 |----------|--------|
-| Rotellina del mouse su / giù | Ingrandisci (×2) / Riduci (×1/2), ricentrando la vista sulla posizione del cursore (sul centro fisso quando la casella **Fissa** del centro è attiva) |
 | Doppio clic sinistro su una riflessione | Mostra i dettagli della riflessione (indice, *d*, fattore di struttura, errore di eccitazione) |
 | <kbd>CTRL</kbd> + Trascinamento centrale | Sposta il centro del rivelatore (quando l'area del rivelatore è visualizzata) |
 | Doppio clic destro sulla barra di stato | Copia un riepilogo testuale delle impostazioni correnti |
@@ -174,7 +171,7 @@ Le Informazioni di simmetria non hanno combinazioni speciali di tasti/mouse. Nel
 | Scorciatoia | Azione |
 |----------|--------|
 | Doppio clic sulla figura di Kikuchi | Seleziona la sotto-cella del rivelatore sotto il cursore e mostra le sue statistiche |
-| Con la selezione **Zone axis** attiva: doppio clic sinistro / clic sinistro / <kbd>CTRL</kbd> + clic destro sulla figura | Aggiungi un punto di asse di zona / seleziona il punto entro 5 pixel dello schermo / rimuovi il punto entro 5 pixel dello schermo (le stesse combinazioni della modifica delle riflessioni in [Spot ID v2](#11-spot-id-v2)) |
+| Con la selezione **Zone axis** attiva: doppio clic sinistro / clic sinistro / <kbd>CTRL</kbd> + clic destro sulla figura | Aggiungi un punto di asse di zona / seleziona / rimuovi il punto entro 5 pixel dello schermo |
 
 ### 20. Macro
 [Apri pagina →](20-macro/index.md)

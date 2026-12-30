@@ -1,8 +1,6 @@
 # 宏示例
 
-ReciPro 宏的实用示例。开头几个是面向初学者的入门介绍；后面的示例展示批处理操作。
-
-> **说明**: ReciPro 宏 API 以 `ReciPro.ClassName.Member` 的形式访问。自动补全弹出框总是插入完整的 `ReciPro.` 前缀，因此你几乎不需要手动输入它。
+宏 API 以 `ReciPro.ClassName.Member` 的形式调用。关于编辑器，参见 [20. 宏](index.md)。
 
 ---
 
@@ -10,7 +8,7 @@ ReciPro 宏的实用示例。开头几个是面向初学者的入门介绍；后
 
 ### A. 基本循环
 
-熟悉编辑器最简单的方式。用 **Step by step** 运行下面的代码，并在调试面板中观察 `i` 和 `sq` 的变化 —— 这就是 ReciPro 中“输出”值的方式（宏编辑器不显示 `print()` 的输出）。
+用 **Step by step** 运行下面的代码，并在调试面板中观察 `i` 和 `sq` 的变化（宏编辑器不显示 `print()` 的输出）。
 
 ```python
 # Loop 10 times and compute the squares.
@@ -20,7 +18,7 @@ for i in range(10):
 
 ### B. 使用 math 模块
 
-`math` 模块在启动时自动导入。可直接使用。
+`math` 模块无需 `import` 即可使用。
 
 ```python
 r = 5.0
@@ -74,8 +72,6 @@ ReciPro.Dir.ProjectAlongAxis(0, 0, 1)
 
 ### 1. 为所有晶体保存衍射图样
 
-本例采用运动学衍射。`SkipRendering` 仅在动力学衍射模式下才会跳过斑点绘制。
-
 ```python
 folder = ReciPro.File.GetDirectoryPath()
 
@@ -83,7 +79,6 @@ ReciPro.DifSim.Open()
 ReciPro.DifSim.Source_Electron()
 ReciPro.DifSim.Energy = 200  # 200 keV
 ReciPro.DifSim.Calc_Kinematical()
-ReciPro.DifSim.SkipRendering = True
 
 for i in range(ReciPro.CrystalList.Count):  # 列表中的所有晶体
     ReciPro.CrystalList.SelectedIndex = i
@@ -92,8 +87,6 @@ for i in range(ReciPro.CrystalList.Count):  # 列表中的所有晶体
     ReciPro.DifSim.SaveAsPng(folder + name + "_001.png")
     ReciPro.Dir.ProjectAlongAxis(1, 1, 0)
     ReciPro.DifSim.SaveAsPng(folder + name + "_110.png")
-
-ReciPro.DifSim.SkipRendering = False
 ```
 
 ### 2. 旋转并捕获快照
@@ -150,11 +143,8 @@ ReciPro.File.SaveText(info, "spot_info.csv")
 
 ## 提示
 
-- **查看变量值**：宏编辑器不显示 `print()` 的输出。从外部运行宏时可捕获该输出。在编辑器中，请用 **Step by step** 逐行执行，在调试面板中查看每一行的局部变量。
-- **`math` 已预先导入**：`math.sqrt(x)`、`math.sin(x)`、`math.pi`、`math.radians(deg)` 无需 `import math` 即可使用。
-- **批处理加速**：`ReciPro.DifSim.SkipRendering = True` 仅在**动力学**模式下跳过衍射斑点的绘制（计算本身照常进行，因此适合批量调用 `SpotInfo()`；保存的图像中将没有斑点）。之后请将其重置为 `False`。在运动学/仅激发误差模式下无效。
-- **等待渲染**：当需要让 GUI 跟上时，调用 `ReciPro.Sleep(ms)` 来暂停执行。
-- **自动补全**：弹出框显示完整的 `ReciPro.Class.Member` 形式。输入几个字母，然后用 `Enter` 或 `Tab` 确认。
+- **批处理加速**：`ReciPro.DifSim.SkipRendering = True` 仅在**动力学**模式下跳过衍射斑点的绘制。计算照常进行，因此适合批量调用 `SpotInfo()`（保存的图像中将没有斑点）。之后请将其重置为 `False`。
+- **等待渲染**：当需要让 GUI 跟上时，调用 `ReciPro.Sleep(ms)`。
 
 ---
 

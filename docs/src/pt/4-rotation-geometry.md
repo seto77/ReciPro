@@ -1,35 +1,32 @@
 # Geometria de rotação
 
-Esta janela representa o estado de rotação de um cristal como uma matriz 3×3 e converte entre diferentes sistemas de coordenadas eulerianos.
+A janela **Geometria de rotação** representa o estado de rotação de um cristal como uma matriz 3×3 e converte entre ângulos de Euler definidos para diferentes conjuntos de eixos de rotação.
 
 ![Geometria de rotação](../assets/cap-pt-auto/FormRotationMatrix.png)
 
-O ReciPro usa três ângulos de Euler — **Ψ**, **Θ** e **Φ** — aplicados na ordem **Z–X–Z**. No entanto, essa convenção não corresponde necessariamente aos eixos do goniômetro do seu instrumento real. A janela **Geometria de rotação** permite converter os ângulos de Euler do ReciPro em ângulos do goniômetro para as combinações compatíveis dos eixos positivos X, Y e Z do laboratório.
+O ReciPro usa três ângulos de Euler — **Ψ**, **Θ** e **Φ** — aplicados na ordem **Z–X–Z**, mas os eixos do seu goniômetro podem ser diferentes. Escolha os eixos de rotação de acordo com o goniômetro, e esta janela fornece os ângulos do goniômetro que correspondem à orientação do cristal no ReciPro.
 
 ---
 
 ## Atalhos de teclado e mouse
 
-Todas as seis visualizações 3D (os painéis do ReciPro e do goniômetro experimental / eixos / objetos) estão **vinculadas** — girar qualquer uma gira todas as seis em conjunto. Elas compartilham a [navegação de visualização OpenGL](21-shortcuts.md) padrão do ReciPro.
+Os sistemas de coordenadas do ReciPro e experimental têm três visualizações 3D cada um (goniômetro, eixos e objetos). Elas usam a [navegação de visualização OpenGL](21-shortcuts.md) padrão do ReciPro.
 
 | Atalho | Ação |
 |----------|--------|
 | <kbd>F1</kbd> | Abrir esta página do manual on-line |
-| Arrastar com o botão esquerdo em uma visualização | Girar o modelo (todas as seis visualizações giram juntas) |
+| Arrastar com o botão esquerdo em uma visualização | Girar o ponto de vista (todas as seis visualizações giram juntas; a orientação do cristal não muda) |
 | Roda do mouse, ou arrastar com o botão direito para cima/baixo | Zoom (as visualizações grandes do goniômetro) |
 | <kbd>CTRL</kbd> + arrastar com o botão direito para cima/baixo | Alterar a distância da câmera (apenas no modo de perspectiva) |
 | <kbd>CTRL</kbd> + clique duplo com o botão direito | Alternar entre projeção ortográfica e em perspectiva |
 
-As pequenas visualizações *Axes* e *Objects* têm zoom e deslocamento desativados. Não há atalhos de teclado além de <kbd>F1</kbd>.
+As pequenas visualizações *Axes* e *Objects* têm zoom e deslocamento desativados.
 
 ---
 
 ## Sistema de coordenadas do ReciPro (ZXZ)
 
-A metade esquerda da janela mostra o estado de rotação no "sistema de coordenadas do ReciPro".
-
-- **Φ, Θ, Ψ** são caixas somente leitura que mostram a orientação atual (os ângulos de Euler da Janela principal). As rotações feitas enquanto esta janela está fechada são exibidas quando ela é reaberta.
-- **Matriz de rotação** exibe a matriz 3×3 correspondente ao estado de rotação atual.
+A metade esquerda da janela ("sistema de coordenadas do ReciPro") mostra os ângulos de Euler da orientação atual (os mesmos da Janela principal) e a matriz de rotação. Ambos são **somente leitura**. Para alterar a orientação, gire o cristal na Janela principal, use **Colar do Excel** ou (com **Vincular** marcado) edite os ângulos dos eixos experimentais à direita; cada alteração é propagada para a Janela principal e para todos os simuladores vinculados.
 
 ### Φ, Θ, Ψ (ângulos de Euler Z–X–Z)
 
@@ -39,13 +36,11 @@ A orientação do cristal é parametrizada por três rotações. Descritas no re
 2. **Θ** — rotação em torno do eixo **X** do referencial girado uma vez.
 3. **Ψ** — segunda rotação em torno do eixo **Z** do referencial girado duas vezes.
 
-A mesma rotação vista no referencial **fixo do laboratório** é a sequência inversa — Ψ em torno de $Z$, depois Θ em torno de $X$, depois Φ em torno de $Z$ — que é a descrição usada no [Apêndice A1.1](appendix/a1-coordinate-system/1-orientation.md). Ambas fornecem a mesma matriz $R$ abaixo; Φ é simplesmente o eixo mais externo (como em um goniômetro) e Ψ o mais interno.
-
-As caixas Φ, Θ, Ψ e as nove caixas da matriz são exibições **somente leitura**. Para alterar a orientação, gire o cristal na Janela principal, use **Colar do Excel** ou (com **Vincular** marcado) edite os ângulos dos eixos experimentais à direita. Cada alteração é propagada para a Janela principal e para todos os simuladores vinculados.
+A mesma rotação vista no referencial **fixo do laboratório** é a sequência inversa — Ψ em torno de $Z$, depois Θ em torno de $X$, depois Φ em torno de $Z$ — que é a descrição usada no [Apêndice A1.1](appendix/a1-coordinate-system/1-orientation.md). Ambas fornecem a mesma matriz $R$ abaixo.
 
 ### Rotation matrix
 
-A matriz 3 × 3 produzida a partir dos valores atuais (Φ, Θ, Ψ). Use **Copiar** / **Colar do Excel** para transferir a matriz de ida e volta por meio de uma planilha.
+A matriz 3 × 3 produzida a partir dos valores atuais (Φ, Θ, Ψ).
 
 A matriz segue uma única convenção em todos os lugares em que aparece no ReciPro:
 
@@ -78,26 +73,24 @@ A mesma matriz (\(R_{ij}\) = linha \(i\), coluna \(j\)) aparece em:
 
 ### Janelas OpenGL
 
-A visualização 3D mostra a rotação atual usando três toros coloridos (rosquinhas):
+Três toros coloridos mostram a direção e o ângulo de rotação de cada eixo do goniômetro:
 
 | Cor | Ângulo de Euler | Nível do goniômetro |
 |--------|------------|-----------------|
-| **Amarelo** | Φ | 1º eixo (superior) |
+| **Amarelo** | Φ | 1º eixo (mais externo) |
 | **Azul claro** | Θ | 2º eixo (intermediário) |
-| **Rosa** | Ψ | 3º eixo (inferior) |
+| **Rosa** | Ψ | 3º eixo (mais interno) |
 
-As setas **vermelha**, **verde** e **azul** representam os eixos X, Y, Z em coordenadas cartesianas do espaço real. Estes *não* são os mesmos que os eixos cristalinos mostrados na Janela principal.
+As setas **vermelha**, **verde** e **azul** representam os eixos X, Y, Z em coordenadas cartesianas do espaço real, e *não* os eixos cristalinos mostrados na Janela principal.
 
 A esfera cinza no centro representa a amostra. As pequenas esferas vermelha / verde / azul (rotuladas **+a/−a**, **+b/−b**, **+c/−c**) marcam as direções dos eixos *a*, *b*, *c* normalizados do cristal após a rotação (esfera maior = extremidade +). Em Φ = Θ = Ψ = 0 elas mostram a orientação inicial do cristal (*c* ∥ +Z, *b* no plano YZ), de modo que *a* e *b* coincidem com +X e +Y apenas para células ortogonais.
-
-> **Nota**: Arrastar na janela OpenGL altera apenas a *direção de projeção* desta visualização, não a orientação do cristal em si. Para girar o cristal, use a Janela principal.
 
 ### Botões
 
 | Botão | Ação |
 |--------|--------|
-| Copiar | Copiar a matriz de rotação 3×3 como texto separado por tabulações, uma linha da matriz por linha de texto; ela pode ser colada de volta com **Colar do Excel** |
-| Colar do Excel | Definir a matriz de rotação a partir da área de transferência (3×3, separada por tabulações). Valores que não formam uma matriz de rotação (linhas e colunas ortonormais, determinante +1) são rejeitados com uma mensagem; pequenos desvios, como os arredondamentos de uma planilha (até 10⁻³), são corrigidos para a matriz de rotação mais próxima |
+| Copiar | Copiar a matriz de rotação 3×3 como texto separado por tabulações, uma linha da matriz por linha de texto |
+| Colar do Excel | Definir a matriz de rotação a partir da área de transferência (3×3, separada por tabulações). Pequenos desvios, como os arredondamentos de uma planilha (até 10⁻³), são corrigidos para a matriz de rotação mais próxima; outros valores que não formam uma matriz de rotação (linhas e colunas ortonormais, determinante +1) são rejeitados com uma mensagem |
 | Vista ao longo do feixe | Igualar à projeção da Janela principal (eixo Z perpendicular à tela) |
 | Vista isométrica | Mudar para projeção isométrica |
 
@@ -105,13 +98,13 @@ A esfera cinza no centro representa a amostra. As pequenas esferas vermelha / ve
 
 ## Sistema de coordenadas experimental
 
-Na metade direita, você pode definir os ângulos de Euler para eixos de rotação escolhidos entre os eixos positivos X, Y e Z do laboratório, além de ler e ajustar a posição do goniômetro. Essa área corresponde ao **Sistema de coordenadas experimental**.
+Na metade direita, escolha os eixos de rotação do goniômetro e leia ou defina o ângulo de cada eixo.
 
 ### 1º, 2º, 3º eixos
 
-Selecione o eixo de rotação de cada nível do goniômetro (1º = superior, 2º = intermediário, 3º = inferior) entre **X**, **Y** ou **Z** (apenas os sentidos positivos do referencial de laboratório). O 2º eixo não pode ser igual ao 1º, nem o 3º igual ao 2º (o botão de opção conflitante é desabilitado). O padrão é **X – Z – Y**. Os gráficos são atualizados de acordo.
+Selecione o eixo de rotação de cada nível do goniômetro (1º = mais externo, 2º = intermediário, 3º = mais interno) entre **X**, **Y** ou **Z** (apenas os sentidos positivos do referencial de laboratório). O 2º eixo não pode ser igual ao 1º, nem o 3º igual ao 2º. O padrão é **X – Z – Y**.
 
-O ângulo de cada eixo é exibido na caixa colorida correspondente (amarela, azul claro, rosa) e pode ser inserido diretamente (em graus; valores fora de −180…180° são reduzidos a esse intervalo). A rotação experimental é composta da mesma forma que a matriz do próprio ReciPro, com o 1º eixo como o mais externo:
+O ângulo de cada eixo é exibido na caixa colorida correspondente (amarela, azul claro, rosa) e pode ser inserido diretamente (em graus; valores fora de −180…180° são reduzidos a esse intervalo). Como no sistema de coordenadas do ReciPro, as rotações são compostas com o 1º eixo como o mais externo:
 
 $$
 R_{\mathrm{exp}} = R_{\mathbf{e}_1}(\omega_1)\,R_{\mathbf{e}_2}(\omega_2)\,R_{\mathbf{e}_3}(\omega_3)
@@ -125,28 +118,25 @@ $$
 | **Fixar** | Manter esse ângulo no valor atual enquanto **Vincular** decompõe uma nova orientação em ângulos do goniômetro (veja abaixo). |
 | **Redef. ângulos** | Definir os três ângulos experimentais como 0. |
 
-
 ---
 
 ## Vincular {#link}
 
-Quando **Vincular** está marcado, o sistema de coordenadas do ReciPro e o sistema de coordenadas experimental ficam acoplados: seus ângulos de Euler são ajustados de modo que a orientação do objeto permaneça consistente entre os dois sistemas.
-
-No momento em que **Vincular** é marcado, o desvio $R_{\mathrm{base}} = R_{\mathrm{exp}}^{-1} R$ entre os dois sistemas é armazenado e, a partir daí, $R = R_{\mathrm{exp}}\,R_{\mathrm{base}}$. Enquanto estiverem vinculados:
+Quando **Vincular** está marcado, a orientação do cristal (sistema de coordenadas do ReciPro) e os ângulos do goniômetro (sistema de coordenadas experimental) ficam acoplados. O desvio $R_{\mathrm{base}} = R_{\mathrm{exp}}^{-1} R$ entre os dois sistemas nesse momento é armazenado e, a partir daí, $R = R_{\mathrm{exp}}\,R_{\mathrm{base}}$. Enquanto estiverem vinculados:
 
 - editar um ângulo experimental gira o cristal em todas as janelas;
-- uma rotação incremental (botões de seta, CTRL+SHIFT+setas ou arrasto na Janela principal ou em outras janelas) é decomposta numericamente nos ângulos do goniômetro ativados e não marcados com **Fixar**, e o cristal é colocado na **orientação mais próxima que o goniômetro consegue alcançar** — assim, com eixos fixados ou desativados, o cristal segue as restrições do goniômetro, e não exatamente o mouse;
-- as caixas **Fixar** da Janela principal continuam valendo: com uma delas marcada, a rotação incremental é feita em torno desse eixo de zona ou dessa normal de plano antes de ser decomposta;
-- definir uma orientação absoluta — digitar nas caixas **Ângulos de Euler** da Janela principal (as caixas Φ, Θ, Ψ desta janela são somente leitura), **Redefinir rotação**, **Ver ao longo** ▸ **Eixo** / **Plano**, **Colar do Excel** nesta janela, selecionar na lista de cristais um cristal com outra orientação, ou definir a orientação a partir de outra janela (por exemplo, aplicando um resultado de indexação) ou de uma macro — aplica-a exatamente e **desmarca Vincular**; a barra de status da Janela principal o informa. Os ângulos do goniômetro, as configurações de **Fixar** e os eixos ativados são mantidos. Marque **Vincular** novamente para vincular na nova orientação. As operações que não alteram a orientação (por exemplo, editar o cristal) mantêm **Vincular** marcado.
+- uma rotação incremental (botões de seta, CTRL+SHIFT+setas ou arrasto na Janela principal ou em outras janelas) é convertida nos ângulos do goniômetro ativados e não marcados com **Fixar**, e o cristal é colocado na **orientação mais próxima que o goniômetro consegue alcançar** — assim, com eixos fixados ou desativados, o cristal não segue exatamente o mouse;
+- com um eixo de zona ou uma normal de plano marcados com **Fixar** na Janela principal, a rotação incremental é feita em torno dessa direção antes de ser convertida;
+- definir uma orientação absoluta aplica-a exatamente e **desmarca Vincular** (a barra de status da Janela principal o informa). Essas operações são: digitar nas caixas **Ângulos de Euler** da Janela principal, **Redefinir rotação**, **Ver ao longo** ▸ **Eixo** / **Plano**, **Colar do Excel** nesta janela, selecionar um cristal com outra orientação, aplicar um resultado de indexação de outra janela e definir a orientação a partir de uma macro. Os ângulos do goniômetro, as configurações de **Fixar** e os eixos ativados são mantidos. Marque **Vincular** novamente para vincular na nova orientação.
 
-Se o cristal for girado enquanto esta janela estiver fechada com **Vincular** marcado, reabrir a janela refaz a base do vínculo na orientação atual (como se **Vincular** fosse marcado de novo), de modo que nem a orientação do cristal nem os ângulos do goniômetro saltam.
+Se o cristal for girado enquanto esta janela estiver fechada com **Vincular** marcado, reabrir a janela também refaz a base do vínculo na orientação atual.
 
 ### Exemplo de fluxo de trabalho
 
 1. No laboratório, ajuste um goniômetro de modo que o eixo *a* de um cristal fique alinhado com a direção de incidência dos raios X e o eixo *b* fique horizontal.
-2. Insira os ângulos de Euler do goniômetro de laboratório no sistema de coordenadas experimental.
+2. Insira os ângulos do goniômetro de laboratório no sistema de coordenadas experimental.
 3. Na Janela principal, gire o cristal de modo que o eixo *a* aponte para a normal da tela e o eixo *b* fique horizontal.
-4. Marque **Vincular**. Quando você girar o cristal na janela principal arrastando o mouse ou usando os botões de rotação, os ângulos necessários do goniômetro aparecerão automaticamente.
+4. Marque **Vincular**. Quando você girar o cristal na janela principal, os ângulos necessários do goniômetro aparecerão automaticamente.
 
 ---
 

@@ -4,7 +4,7 @@ title: 外部控制（命令行与命名管道）
 
 # 外部控制（命令行与命名管道）
 
-ReciPro 的宏不仅可以在内置编辑器中运行，也可以**从应用程序外部**运行。共有两种机制：
+ReciPro 的宏也可以**从应用程序外部**运行。共有两种机制：
 
 | 机制 | 形式 | 典型用途 |
 |-----------|-------|-------------|
@@ -27,7 +27,7 @@ ReciPro.exe /m <macro.mcr> [/o <result.txt>] [/x]
 | `/o <file>` | *静默*模式：不显示宏的错误对话框；宏的 `print()` 输出和错误回溯写入 `<file>`（UTF-8）。失败时进程退出码为 **1**。 |
 | `/x` | 宏结束后关闭 ReciPro（批处理时推荐——退出码只有在进程结束后才会返回给调用方）。 |
 
-不使用 `/o` 时，错误会以普通对话框显示（便于开发宏）。用 `/o` 无人值守运行时，请避免调用会打开文件或文件夹选择对话框的宏函数。语法错误、运行时错误、找不到宏文件，甚至写入结果文件失败，都会以退出码 1 结束。
+不使用 `/o` 时，错误会以普通对话框显示。无人值守运行时，请避免调用会打开文件或文件夹选择对话框的宏函数。找不到宏文件以及写入结果文件失败时，也会以退出码 1 结束。
 
 ### 示例：批处理文件
 
@@ -50,7 +50,7 @@ if ($p.ExitCode -ne 0) { Get-Content C:\work\result.txt }
 
 ## 命名管道侦听器
 
-ReciPro 运行期间，可通过 Windows 命名管道 **`\\.\pipe\ReciPro.Macro.v1`** 接受来自其他程序的宏。客户端写入宏，ReciPro 执行后客户端读回结果——这是一个简单的请求/响应流程，可从 Python、PowerShell、C# 或任何能打开文件的语言使用。
+其他程序可以通过 Windows 命名管道 **`\\.\pipe\ReciPro.Macro.v1`** 向运行中的 ReciPro 发送宏，并从同一管道读回结果。可从 Python、PowerShell、C# 或任何能打开文件的语言使用。
 
 ### 启用
 
@@ -76,11 +76,11 @@ ReciPro 运行期间，可通过 Windows 命名管道 **`\\.\pipe\ReciPro.Macro.
 | 状态 | Python 作用域**与宏编辑器共享，并在命令之间保持**——在一条命令中定义的变量在下一条命令中仍然可见。 |
 | 实例 | 若同时运行多个 ReciPro 进程，只有第一个进程侦听。 |
 
-响应在宏**执行完毕后**才返回，因此长时间的模拟只是让客户端多等一会儿——完成检测是自动的。
+响应在宏**执行完毕后**才返回。执行时间没有限制。
 
 ### Python：最小示例
 
-客户端就是普通的 CPython——`numpy`、`pandas`、Jupyter 都可以使用。管道本身不需要任何额外的包：
+客户端就是普通的 CPython，因此 `numpy`、`pandas` 和 Jupyter 都可以使用。管道本身不需要任何额外的包：
 
 ```python
 with open(r'\\.\pipe\ReciPro.Macro.v1', 'r+b', buffering=0) as f:
@@ -137,16 +137,6 @@ ReciPro.DifSim.SaveAsPng(r"{png}")
     print('done:', cif)
 ```
 
-### Python：倾斜序列
-
-```python
-for i in range(10):
-    recipro(f'''
-ReciPro.Dir.RotateAroundAxisInDeg(1, 0, 0, 1)
-ReciPro.DifSim.SaveAsPng(r"C:\\data\\tilt_{i:02d}.png")
-''')
-```
-
 ### Python：将衍射斑数据导入 pandas
 
 `ReciPro.DifSim.SpotInfo()` 返回 CSV 字符串；用 `print()` 输出后在客户端解析：
@@ -157,13 +147,6 @@ import io, pandas as pd
 csv_text = recipro('print(ReciPro.DifSim.SpotInfo())')
 df = pd.read_csv(io.StringIO(csv_text))
 print(df.head())
-```
-
-### Python：状态在命令之间保持
-
-```python
-recipro('n = ReciPro.CrystalList.Count')   # 先定义一个变量...
-print(recipro('print(n * 2)'))             # ...随后的命令即可使用
 ```
 
 ### PowerShell
@@ -222,10 +205,10 @@ Console.WriteLine(ReciPro("print(ReciPro.CrystalList.Count)"));
 
 ### 注意事项与限制
 
-- 读取请求和写入响应各有独立的 30 秒时限。宏的执行时间不受此限制，执行完毕后才发送响应。
-- JSON 响应中的非 ASCII 字符会转义为 `\uXXXX`（JSON 标准）；任何 JSON 解析器都能还原。
-- 若 ReciPro 未运行（或侦听器已禁用），客户端的连接会失败或超时——请先启动 ReciPro。
-- 服务器一次只接受一个连接。若其他脚本正在执行耗时较长的命令，新连接可能失败或超时。请等待该命令执行完毕或重试连接。
+- 与读取请求一样，写入响应也有 30 秒的时限。
+- JSON 响应中的非 ASCII 字符会转义为 `\uXXXX`；任何 JSON 解析器都能还原。
+- 若 ReciPro 未运行（或侦听器已禁用），客户端的连接会失败或超时。
+- 服务器一次只接受一个连接。若其他脚本正在执行耗时较长的命令，新连接可能失败或超时：请等待该命令执行完毕或重试。宏窗口中有宏正在运行时，请求不会被执行，`error` 为 `Another macro is running.`
 
 ---
 

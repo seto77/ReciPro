@@ -4,20 +4,20 @@ title: Utiliser ReciPro avec un assistant IA (MCP)
 
 # Utiliser ReciPro avec un assistant IA (MCP) — Version préliminaire
 
-Enregistrez ReciPro auprès d’un **assistant IA** comme Claude ou ChatGPT. Vous pourrez alors lui demander dans la conversation de rechercher des cristaux ou de calculer des clichés de diffraction et des images de microscopie électronique. Vous n’avez aucune commande ni macro à apprendre. Voici un exemple de demande.
+[Enregistrez](#register) ReciPro auprès d’un **assistant IA** comme Claude ou ChatGPT. Vous pourrez alors lui demander simplement dans la conversation de rechercher des cristaux ou de calculer des clichés de diffraction et des images de microscopie électronique. Par exemple :
 
 > Utilise ReciPro pour calculer en théorie dynamique les clichés SAED du quartz suivant [0001] à 200 kV, pour des épaisseurs de 10 à 200 nm par pas de 10 nm. Montre-moi le cliché à 200 nm et l’évolution des intensités en fonction de l’épaisseur.
 
 ![Cliché SAED du quartz suivant [0001] pour une épaisseur de 200 nm](../../assets/mcp/quartz-0001-pattern.png){ width="420" }
 ![Intensités diffractées par le quartz en fonction de l’épaisseur](../../assets/mcp/quartz-0001-thickness-curves.png){ width="420" }
 
-Commencez par [enregistrer ReciPro](#register) auprès de l’assistant IA de votre choix. L’assistant lancera ensuite ReciPro en arrière-plan. Vous pouvez donc fermer ReciPro. Si une fenêtre de ReciPro est déjà ouverte, l’assistant ne reprend ni le cristal ni son orientation. Précisez le cristal et les conditions dans la conversation.
+L’assistant IA lance ReciPro en arrière-plan ; vous n’avez donc pas besoin de garder ReciPro ouvert. Le cristal et l’orientation d’une fenêtre de ReciPro ouverte ne sont pas repris. Précisez le cristal et les conditions dans la conversation.
 
 !!! warning "Si vous travaillez sur des données inédites"
-    Les calculs s’effectuent sur votre PC, mais vos messages et les réponses de ReciPro à l’assistant IA sont généralement envoyés dans le cloud. Par défaut, pour vos propres fichiers CIF, ReciPro ne transmet à l’assistant ni les coordonnées atomiques, ni les figures, ni les intensités. L’assistant peut toutefois y accéder en lisant directement vos fichiers ou par la sortie d’une macro que vous avez autorisée. Voir [Utiliser vos propres cristaux](#own-crystals).
+    Les calculs s’effectuent sur votre PC, mais vos messages et les réponses de ReciPro à l’assistant IA sont généralement envoyés dans le cloud. Par défaut, ReciPro ne transmet ni les coordonnées atomiques, ni les figures, ni les intensités de vos propres fichiers CIF. L’assistant peut toutefois y accéder en lisant directement vos fichiers ou par la sortie d’une macro que vous avez autorisée ([Utiliser vos propres cristaux](#own-crystals)).
 
 !!! note "Qu’est-ce que le MCP ?"
-    Le *Model Context Protocol* (MCP) est une norme ouverte qui permet aux assistants IA d’utiliser les fonctions d’autres logiciels. La prise en charge du MCP dans ReciPro est proposée en version préliminaire. Les fonctions et leur mode d’emploi peuvent évoluer.
+    Le *Model Context Protocol* (MCP) est une norme ouverte qui permet aux assistants IA d’utiliser les fonctions d’autres logiciels. La prise en charge dans ReciPro est proposée en version préliminaire. Les fonctions et leur mode d’emploi peuvent évoluer.
 
 ---
 
@@ -27,11 +27,11 @@ Vous pouvez utiliser les applications ci-dessous si elles sont installées sur l
 
 | Nom dans ReciPro | Applications |
 |------|----------|
-| **Claude Desktop/Code** | Claude Desktop et Claude Code (terminal et extension VS Code). Si ReciPro détecte les deux applications, il s’enregistre auprès des deux à la fois. |
+| **Claude Desktop/Code** | Claude Desktop et Claude Code (terminal et extension VS Code), enregistrés ensemble si les deux sont détectés. |
 | **ChatGPT/Codex** | L’application de bureau ChatGPT et Codex (terminal et extension pour environnement de développement). Dans l’application de bureau ChatGPT, sélectionnez **Codex**, puis **This computer** sous **Work in**. Une conversation ordinaire ne permet pas toujours d’appeler ReciPro. |
 | **Google Antigravity** | L’application Antigravity, son environnement de développement et sa version pour terminal. |
 
-Les assistants IA dans un navigateur web ou sur un smartphone ne peuvent pas utiliser ReciPro de cette façon. Si votre assistant peut lancer un serveur MCP sur votre PC, vous pouvez aussi [enregistrer ReciPro manuellement](#manual).
+Les assistants IA dans un navigateur web ou sur un smartphone ne peuvent pas utiliser ReciPro. Pour les autres assistants capables de lancer un serveur MCP sur votre PC, vous pouvez [enregistrer ReciPro manuellement](#manual).
 
 ---
 
@@ -46,21 +46,21 @@ Les assistants IA dans un navigateur web ou sur un smartphone ne peuvent pas uti
 
 ### Vérifier l’enregistrement
 
-Adressez la demande ci-dessous à l’assistant IA. S’il vous demande l’autorisation d’utiliser un outil, vérifiez que cet outil appartient bien à ReciPro avant de l’autoriser.
+Essayez la demande ci-dessous. Si l’autorisation d’utiliser un outil vous est demandée, vérifiez que cet outil appartient bien à ReciPro et autorisez-le.
 
 > Avec ReciPro, donne-moi la distance interréticulaire des plans (101) du quartz et le numéro AMCSD du cristal utilisé.
 
-Pour le quartz de référence, vous devriez obtenir une distance d’environ 3,34 Å et le numéro AMCSD 0006362. Si les appels d’outils apparaissent dans la conversation, vérifiez que les outils `resolve_crystal` et `crystal_geometry` de ReciPro ont bien été exécutés. L’assistant peut connaître les deux valeurs sans avoir consulté ReciPro.
+La distance interréticulaire est d’environ 3,34 Å et le numéro AMCSD est 0006362. L’assistant IA peut connaître les deux valeurs sans avoir consulté ReciPro. Si les appels d’outils apparaissent dans la conversation, vérifiez donc que `resolve_crystal` et `crystal_geometry` ont bien été exécutés.
 
 ??? info "Mise à jour, suppression et états affichés dans la fenêtre"
 
-    - **Après une mise à jour de ReciPro**, vous n’avez rien à faire si `ReciPro.exe` se trouve toujours au même endroit. Si vous avez déplacé le dossier de la version portable (ZIP) ou extrait une nouvelle version dans un autre dossier, ouvrez cette fenêtre depuis la version de ReciPro à utiliser. Quittez l’assistant IA, puis cliquez sur **Mettre à jour**. Relancez ensuite l’assistant.
+    - **Après une mise à jour de ReciPro** : si `ReciPro.exe` se trouve toujours au même endroit, un nouvel enregistrement est inutile. Si vous avez déplacé le dossier de la version portable (ZIP) ou l’avez extraite dans un autre dossier, quittez l’assistant IA, ouvrez cette fenêtre depuis la version de ReciPro à utiliser, cliquez sur **Mettre à jour**, puis relancez l’assistant.
     - **Pour supprimer l’enregistrement**, quittez l’assistant IA, puis cliquez sur **Supprimer**. Vos résultats, les cristaux importés et les autorisations accordées aux macros sont conservés.
     - **Paramètres introuvables**. Lancez une première fois l’assistant IA, puis rouvrez cette fenêtre.
-    - **Partiellement enregistré**. Une seule des deux applications (Claude Desktop et Claude Code) est configurée pour utiliser ReciPro. Le champ **Modifications** indique l’état de chacune.
-    - **Nom déjà utilisé**. Les paramètres de l’assistant IA contiennent déjà une autre entrée nommée `recipro`. Vérifiez cette entrée. ReciPro la laisse intacte.
-    - **Plusieurs fichiers de configuration**. ReciPro a trouvé plusieurs fichiers de configuration de Claude Desktop. Ouvrez celui que Claude Desktop utilise et [enregistrez ReciPro manuellement](#manual).
-    - **Impossible à modifier sans risque**. Vérifiez l’emplacement, le format et les droits d’accès du fichier de configuration. Dans cet état, ReciPro laisse les paramètres intacts.
+    - **Partiellement enregistré** : ReciPro n’est enregistré qu’auprès de l’une des deux applications, Claude Desktop ou Claude Code (voir le champ **Modifications**).
+    - **Nom déjà utilisé** : il existe une autre entrée nommée `recipro`. ReciPro ne l’écrase pas. Vérifiez les paramètres de l’assistant IA.
+    - **Plusieurs fichiers de configuration** : ReciPro a trouvé plusieurs fichiers de configuration de Claude Desktop. [Enregistrez ReciPro manuellement](#manual) dans celui qui est réellement utilisé.
+    - **Impossible à modifier sans risque** : vérifiez l’emplacement, le format et les droits d’accès du fichier de configuration. ReciPro laisse les paramètres intacts.
 
 ---
 
@@ -68,12 +68,10 @@ Pour le quartz de référence, vous devriez obtenir une distance d’environ 3,3
 
 | Objectif | Exemple de demande |
 |------|----------|
-| Rechercher un cristal | Trouve une structure de forstérite mesurée à température et pression ambiantes. Les paramètres de déplacement sont-ils renseignés ? |
-| | Combien de fiches de l’AMCSD contiennent des groupes CO₃ ? |
-| Distances interréticulaires, angles et facteurs de structure | Quelles sont les distances interréticulaires des plans (111) et (220) du silicium et quel angle forment les normales à ces plans ? |
-| | Compare les facteurs de structure des réflexions 111, 220 et 222 du silicium en diffraction électronique. |
+| Rechercher ou compter des cristaux | Trouve une structure de forstérite mesurée à température et pression ambiantes. / Combien de fiches de l’AMCSD contiennent des groupes CO₃ ? |
+| Distances interréticulaires, angles et facteurs de structure | Quels sont les distances interréticulaires et les facteurs de structure en diffraction électronique de (111) et (220) du silicium, et quel angle forment les normales à ces plans ? |
 | Indexer un cliché de diffraction expérimental | Sur un cliché de diffraction électronique du silicium, deux taches correspondent à des distances interréticulaires de 3,14 Å et 1,92 Å. Elles forment un angle de 90° au niveau de la tache du faisceau direct. Quels sont les axes de zone et les indices possibles ? |
-| Incliner le porte-objet | Simule d’abord un cliché SAED du silicium [001]. Prends cette orientation comme point de départ, les deux inclinaisons à 0°. Comment régler le porte-objet à double inclinaison pour aligner [103] sur le faisceau ? |
+| Incliner le porte-objet | Simule un cliché SAED du silicium [001]. Si les deux inclinaisons sont à 0° dans cette orientation, quelles inclinaisons du porte-objet à double inclinaison alignent [103] sur le faisceau ? |
 | Pics de diffraction sur poudre | Dresse la liste des pics de diffraction des rayons X du quartz en poudre (Cu Kα1) pour 2θ compris entre 20 et 60°. |
 | Tracer un stéréonet | Trace un stéréonet du silicium centré sur [001], avec les pôles des plans {111} et {110}. |
 | Tracer une carte de Kikuchi | Trace une carte de Kikuchi autour de [110] du silicium à 200 kV et indique les axes de zone voisins. |
@@ -88,24 +86,24 @@ Vous pouvez également utiliser [vos propres fichiers CIF](#own-crystals) et [vo
 
 ### Conditions de calcul
 
-- Précisez de préférence dès le départ les conditions importantes (tension d’accélération, épaisseur, demi-angle de convergence, etc.). Pour les autres, ReciPro utilise ses valeurs par défaut ou l’assistant IA choisit les valeurs.
-- ReciPro renvoie un résumé des conditions de calcul et des **notes** sur les valeurs par défaut et les limites du calcul. Lors de la recherche du cristal, vous pouvez aussi vérifier la fiche retenue. Si ces renseignements manquent dans la conversation, demandez « Montre-moi les réglages, la fiche du cristal et les notes de ce calcul. »
+- Précisez dès le départ les conditions importantes (tension d’accélération, épaisseur, demi-angle de convergence, etc.). Les autres prennent les valeurs par défaut de ReciPro ou des valeurs choisies par l’assistant IA.
+- ReciPro renvoie aussi les réglages utilisés et des **notes** sur les valeurs par défaut et les limites. S’ils manquent dans la conversation, demandez « Montre-moi les réglages et les notes de ce calcul. »
 - Vous disposez des cristaux de référence (quartz et silicium), d’environ 22 000 fiches de la base de structures cristallines **AMCSD** fournie et de vos propres fichiers CIF. Pour obtenir une structure précise, indiquez son numéro AMCSD, son groupe d’espace, la température ou la pression.
 
 ??? info "Choix de la fiche et paramètres de déplacement"
 
-    - Pour départager les fiches d’une même phase, ReciPro tient compte de l’origine de la structure (mesure ou modélisation), de la proximité des températures et pressions avec les valeurs demandées et de la présence de paramètres de déplacement. Par défaut, il recherche les conditions ambiantes. Pour le classement, il remplace les valeurs manquantes par 298 K et 0 GPa. Il propose par défaut jusqu’à cinq candidats. Un cristal de référence demandé par son nom est prioritaire.
+    - Les fiches d’une même phase sont classées selon l’origine de la structure (mesure ou modélisation), la proximité de la température et de la pression avec les valeurs demandées (conditions ambiantes par défaut) et la présence de paramètres de déplacement. Les valeurs manquantes sont remplacées par 298 K et 0 GPa. Jusqu’à cinq candidats sont proposés par défaut. Un cristal de référence demandé par son nom est prioritaire.
     - « Quartz » désigne le quartz droit (AMCSD 0006362). Pour l’autre forme, demandez du « quartz gauche ». Le silicium de référence associe la structure de la fiche AMCSD 0012843 au paramètre de déplacement isotrope B = 0,4691 Å² à 293 K de Flensburg et Stewart (1999). Si vous demandez directement la fiche AMCSD 0012843, cette valeur de B n’est pas ajoutée.
-    - Les paramètres de déplacement servent à calculer l’atténuation des intensités diffractées par les vibrations thermiques et la diffusion thermique diffuse. Pour les sites sans valeur, ReciPro prend B = 0 (0,5 Å² en EBSD) et le signale dans une note. Si aucun site occupé n’a de paramètre de déplacement positif, le calcul d’images STEM est impossible pour les détecteurs dont le demi-angle intérieur est supérieur ou égal au demi-angle de convergence, comme en HAADF. Pour un demi-angle intérieur plus petit, ReciPro calcule une image du réseau statique sans diffusion thermique diffuse.
+    - Les sites sans paramètre de déplacement sont calculés avec B = 0 (0,5 Å² en EBSD), et une note le signale. Si aucun site occupé n’a de paramètre de déplacement positif, le calcul d’images STEM est impossible pour les détecteurs dont le demi-angle intérieur est supérieur ou égal au demi-angle de convergence, comme en HAADF. Pour un demi-angle intérieur plus petit, ReciPro calcule une image du réseau statique sans diffusion thermique diffuse.
 
 ### Calculs longs
 
-Selon les conditions, les calculs STEM, CBED et EBSD peuvent prendre plusieurs minutes, voire davantage. Le `job_id` reçu au départ identifie le calcul soumis. Si le résultat ne s’affiche pas, demandez « Attends la fin de ce calcul et montre-moi les résultats et les notes. » Cet identifiant permet aussi de retrouver les résultats plus tard. Le calcul se poursuit même si vous fermez la conversation. Vous pourrez donc demander ensuite « Dresse la liste des calculs effectués aujourd’hui par ReciPro » ou « Annule ce calcul ». Un redémarrage du PC interrompt les calculs en cours.
+Selon les conditions, les calculs STEM, CBED et EBSD peuvent prendre plusieurs minutes, voire davantage. Si le résultat ne s’affiche pas, demandez « Attends la fin de ce calcul et montre-moi les résultats et les notes. » Le calcul se poursuit même si vous fermez la conversation, et vous pouvez demander plus tard « Dresse la liste des calculs effectués aujourd’hui par ReciPro » ou « Annule ce calcul ». Le `job_id` reçu au départ permet aussi de retrouver les résultats. Un redémarrage du PC interrompt les calculs en cours.
 
 ### Exploitation quantitative {#quantitative}
 
 - Les niveaux de gris et la taille des taches sont adaptés pour faciliter la lecture des figures. Pour comparer les intensités, utilisez les valeurs numériques (fichiers CSV et tableaux NumPy) du [dossier de résultats](#files).
-- Faites varier un seul réglage à la fois et vérifiez que les variations des intensités étudiées sont assez faibles pour votre application. En STEM, gardez la même méthode. Avec **Matrice commune**, comparez le résultat de la résolution angulaire automatique à celui d’une résolution angulaire fine. Avec **Par direction**, réduisez le pas angulaire et faites varier le nombre d’ondes diffractées (voir [Précision et limites du calcul STEM](../9-hrtem-stem-simulator/2-stem-simulation.md#method-accuracy)).
+- Faites varier un seul réglage à la fois et vérifiez que les variations des intensités étudiées sont assez faibles pour votre application. En STEM, gardez la même méthode et faites varier des réglages comme la résolution angulaire (voir [Précision et limites du calcul STEM](../9-hrtem-stem-simulator/2-stem-simulation.md#method-accuracy)).
 - Vérifiez que la structure cristalline et les paramètres de déplacement conviennent à votre échantillon.
 
 ??? info "Définition des intensités"
@@ -113,8 +111,8 @@ Selon les conditions, les calculs STEM, CBED et EBSD peuvent prendre plusieurs m
     | Calcul | Intensité |
     |------|------|
     | SAED (dynamique) | Intensité \|ψ~g~\|² de chaque onde diffractée à la surface de sortie pour une onde incidente d’amplitude 1. Les intensités ne sont pas renormalisées à chaque épaisseur. |
-    | SAED (cinématique) | Carré du module du facteur de structure en diffraction électronique, \|F~g~\|², et intensité relative à la réflexion la plus intense sur toute la plage de calcul, même si vous ne demandez qu’un sous-ensemble de réflexions. Le tableau indique l’erreur d’excitation. Ni celle-ci ni l’épaisseur n’interviennent dans la pondération des intensités. |
-    | CBED | Intensité diffractée pour chaque direction d’incidence, pour une onde incidente d’amplitude 1. Là où les disques se recouvrent, la figure montre la somme des intensités (les interférences ne sont pas calculées). |
+    | SAED (cinématique) | Carré du module du facteur de structure en diffraction électronique, \|F~g~\|², et intensité relative à la réflexion la plus intense sur toute la plage de calcul. Sans pondération par l’erreur d’excitation ni par l’épaisseur. |
+    | CBED | Intensité diffractée pour chaque direction d’incidence, pour une onde incidente d’amplitude 1. Dans la figure, les disques qui se recouvrent sont additionnés (les interférences ne sont pas calculées). |
     | STEM | Fraction calculée des électrons incidents qui atteignent le détecteur (somme de la diffusion élastique et de la diffusion thermique diffuse). Les parts élastique et thermique diffuse sont aussi renvoyées séparément. |
     | HRTEM | Intensité rapportée à l’intensité incidente sans échantillon ni diaphragme objectif. |
     | EBSD | Unités arbitraires. |
@@ -127,9 +125,9 @@ Indiquez le chemin complet d’un fichier CIF sur votre PC (dans l’Explorateur
 
 > Utilise ReciPro pour lire C:\Users\me\Desktop\sample.cif et calculer le cliché SAED suivant [110] à 200 kV pour une épaisseur de 50 nm.
 
-Avec le réglage par défaut, l’assistant reçoit notamment la formule chimique, le groupe d’espace et les paramètres de maille, mais **ni les coordonnées atomiques, ni les figures, ni les intensités**. Pour voir les figures enregistrées, demandez « Où se trouve le dossier de résultats ? » et ouvrez-le vous-même. En SAED, CBED, STEM et HRTEM, vous pouvez aussi demander « Ouvre le résultat dans ReciPro » pour transférer tout ou partie des réglages au simulateur et refaire le calcul.
+Avec le réglage par défaut, l’assistant reçoit notamment la formule chimique, le groupe d’espace et les paramètres de maille, mais **ni les coordonnées atomiques, ni les figures, ni les intensités**. Pour voir les figures enregistrées, ouvrez vous-même le [dossier de résultats](#files). En SAED, CBED, STEM et HRTEM, vous pouvez aussi demander « Ouvre le résultat dans ReciPro » pour transférer tout ou partie des réglages au simulateur et refaire le calcul.
 
-ReciPro conserve une copie de la structure sur votre PC pour vos prochaines conversations. Vous pouvez demander « Liste les cristaux importés » ou « Supprime la copie de ce cristal ». La suppression laisse intacts le fichier CIF d’origine et les dossiers de résultats. Ces dossiers peuvent contenir le chemin du fichier d’origine et un fichier `show_*.cif` créé pour ouvrir le calcul dans ReciPro. L’identifiant du cristal devient invalide. Pour utiliser `show_result` avec un calcul antérieur portant sur ce cristal, réimportez le même bloc de données du même fichier CIF.
+ReciPro conserve une copie de la structure sur votre PC pour vos prochaines conversations. Vous pouvez demander « Liste les cristaux importés » ou « Supprime la copie de ce cristal ». La suppression laisse intacts le fichier CIF d’origine et les dossiers de résultats (qui peuvent contenir le chemin du fichier d’origine et `show_*.cif`). Pour ouvrir avec `show_result` un calcul antérieur portant sur ce cristal, réimportez le même bloc de données du même fichier CIF.
 
 ??? info "Fichiers CIF acceptés"
 
@@ -141,7 +139,7 @@ ReciPro conserve une copie de la structure sur votre PC pour vos prochaines conv
 
 ### Choisir les informations transmises à l’assistant IA
 
-Pour afficher les figures dans la conversation ou limiter les informations transmises, créez un fichier de configuration. Cette étape est généralement inutile.
+Pour afficher les figures dans la conversation ou limiter les informations transmises, créez un fichier de configuration.
 
 | Réglage | Informations que l’assistant IA reçoit sur vos cristaux |
 |------|--------------|
@@ -150,11 +148,11 @@ Pour afficher les figures dans la conversation ou limiter les informations trans
 | `all` | Chaque outil peut renvoyer sa réponse complète, y compris, le cas échéant, les coordonnées atomiques, les facteurs de structure, les figures, les intensités et le chemin du fichier CIF d’origine. Pour les tableaux NumPy et `manifest.json`, `job_result` ne fournit que les chemins des fichiers. |
 
 !!! warning "Le réglage `all` s’applique aussi aux anciens résultats"
-    Le réglage vaut pour tous les assistants IA et toutes les conversations qui partagent les paramètres MCP de ReciPro du même utilisateur Windows. Il s’étend aux cristaux déjà importés et aux résultats antérieurs. Les résultats des cristaux de référence et des fiches AMCSD fournies restent accessibles même avec `strict`. Revenir au réglage précédent n’annule pas les envois déjà effectués.
+    Le réglage vaut pour tous les assistants IA et toutes les conversations du même utilisateur Windows, y compris les cristaux déjà importés et les résultats antérieurs. Les résultats des cristaux de référence et des fiches AMCSD fournies restent accessibles même avec `strict`. Revenir au réglage précédent n’annule pas les envois déjà effectués.
 
 ??? info "Créer le fichier de configuration"
 
-    Créez le fichier ci-dessous avec un éditeur de texte tel que le Bloc-notes. S’il existe déjà, conservez les autres lignes et modifiez uniquement la valeur de `return_policy`. Cet exemple limite au minimum les informations transmises. Pour autoriser l’affichage des figures dans la conversation, remplacez `"strict"` par `"all"`. Pour rétablir le réglage par défaut, utilisez `"by_origin"`. Vérifiez que le nom du fichier ne se termine pas par `.txt`. La modification prend effet au prochain appel d’un outil ReciPro.
+    Créez le fichier ci-dessous avec un éditeur de texte tel que le Bloc-notes (vérifiez que son nom ne se termine pas par `.txt`). S’il existe déjà, modifiez uniquement la valeur de `return_policy`. Choisissez l’une des trois valeurs du tableau ci-dessus (l’exemple utilise `strict`, qui transmet le moins d’informations). La modification prend effet au prochain appel d’un outil ReciPro.
 
     ```
     %LOCALAPPDATA%\ReciPro\Mcp\settings.json
@@ -166,34 +164,34 @@ Pour afficher les figures dans la conversation ou limiter les informations trans
 
     ReciPro utilise `by_origin` si le fichier est absent ou ne contient que `{}`. Si le fichier est illisible, si la clé `return_policy` est mal orthographiée ou si sa valeur est invalide, ReciPro utilise `strict` par précaution.
 
-Ce réglage ne porte que sur les réponses de ReciPro. Un assistant IA capable d’ouvrir des fichiers sur votre PC peut aussi lire directement le fichier CIF et les résultats. Tout chemin saisi dans la conversation est transmis tel quel à l’assistant. Vérifiez qu’il ne contient aucun nom d’utilisateur ou d’échantillon à garder confidentiel.
+Ce réglage ne porte que sur les réponses de ReciPro. Un assistant IA capable d’ouvrir des fichiers sur votre PC peut aussi lire directement le fichier CIF et les résultats. Les chemins de fichiers saisis dans la conversation sont transmis tels quels. Vérifiez qu’ils ne contiennent aucun nom d’utilisateur ou d’échantillon à garder confidentiel.
 
 ---
 
 ## Fichiers de résultats {#files}
 
-ReciPro enregistre les résultats des calculs SAED, CBED, STEM, HRTEM et EBSD et des macros sur votre PC, dans un sous-dossier distinct portant le `job_id` de chaque calcul. Collez le chemin ci-dessous dans la barre d’adresse de l’Explorateur de fichiers. Vous pouvez aussi demander « Où se trouve le dossier de résultats ? »
+Les résultats des calculs SAED, CBED, STEM, HRTEM et EBSD et des macros sont enregistrés dans des sous-dossiers portant le `job_id`, sous le dossier ci-dessous (collez le chemin dans la barre d’adresse de l’Explorateur de fichiers). Vous pouvez aussi demander « Où se trouve le dossier de résultats ? »
 
 ```
 %LOCALAPPDATA%\ReciPro\Mcp\jobs\
 ```
 
-ReciPro n’enregistre pas les stéréonets, les cartes de Kikuchi ni les tracés de trajectoires électroniques dans des fichiers. Avec `by_origin`, ces figures n’apparaissent pas non plus dans la conversation pour vos propres fichiers CIF. Pour les voir sur votre PC, utilisez le simulateur correspondant dans ReciPro.
+Les stéréonets, les cartes de Kikuchi et les tracés de trajectoires électroniques ne sont pas enregistrés dans des fichiers. Avec `by_origin`, ils n’apparaissent pas non plus dans la conversation pour vos propres fichiers CIF. Utilisez alors le simulateur correspondant dans ReciPro.
 
 ??? info "Contenu du dossier"
 
     | Fichier | Contenu |
     |----------|------|
     | `pattern.png` | Cliché SAED ou CBED. Pour une série d’épaisseurs, le cliché correspond à la dernière épaisseur. |
-    | `thickness_curves.png` | En SAED dynamique, intensité en fonction de l’épaisseur si la série comporte plusieurs épaisseurs et au moins un faisceau diffracté autre que le faisceau transmis. Jusqu’à cinq groupes de courbes, classés par intensité maximale sur la série. Une même courbe représente les réflexions dont les intensités évoluent presque à l’identique. La légende en indique le nombre (par exemple ×6). |
+    | `thickness_curves.png` | En SAED dynamique, intensité en fonction de l’épaisseur, pour plusieurs épaisseurs. Jusqu’à cinq groupes de courbes, classés par intensité maximale sur la série. Une même courbe représente les réflexions dont les intensités évoluent presque à l’identique. La légende en indique le nombre (par exemple ×6). |
     | `reflections.csv` | En SAED, indices, distance interréticulaire (nm), position dans l’espace réciproque (nm⁻¹) et intensité des réflexions (à chaque épaisseur en théorie dynamique). |
     | `bright_field.png` | En CBED, disque transmis (000, champ clair) à chaque épaisseur. |
-    | `disks.csv`, `disks.npy` | En CBED, tableau des intensités moyenne et maximale de chaque disque et intensités de tous les pixels des disques (tableau NumPy [épaisseur, disque, ligne, colonne]). Pour sélectionner un disque, utilisez `disk_index` dans le CSV (numérotation à partir de 0). Les pixels extérieurs au disque valent `NaN`. Les disques qui se recouvrent sont enregistrés séparément. |
-    | `haadf.png` (`bf.png`, `abf.png`, `laadf.png` ou `stem.png` pour des angles de détection personnalisés ou si le demi-angle de convergence change le classement du préréglage entre champ clair et champ sombre) | En STEM, images pour chaque épaisseur et chaque défocalisation, avec une échelle de gris commune à toute la figure. |
-    | `components.png` | En STEM, images du signal total, de la diffusion élastique et de la diffusion thermique diffuse (TDS) à la dernière épaisseur et à la défocalisation la plus proche de 0. Chaque image a sa propre échelle de gris. |
-    | `haadf.npy` (nom selon le détecteur), `series.csv` | En STEM, valeurs numériques des images (tableau NumPy [épaisseur, défocalisation, composante, ligne, colonne], avec dans l’ordre le signal total, la composante élastique et la TDS) et statistiques des images, dont la moyenne, le minimum et le maximum. `rms_contrast` est l’écart type de l’intensité totale divisé par sa moyenne. `tds_fraction` est l’intensité moyenne de la TDS divisée par l’intensité totale moyenne. Ces deux champs restent vides si l’intensité totale moyenne est nulle. |
-    | `hrtem.png`, `hrtem.npy`, `images.csv` | En HRTEM, images avec une échelle de gris propre à chaque vue. Si l’épaisseur et la défocalisation varient toutes deux, les lignes correspondent aux épaisseurs et les colonnes aux défocalisations. Sinon, lisez de gauche à droite puis de haut en bas. Le tableau NumPy a pour dimensions [épaisseur, défocalisation, ligne, colonne]. Le CSV donne la moyenne, le minimum, le maximum et le contraste, défini par (max − min)/(max + min) et fixé à zéro si le dénominateur est nul ou négatif. |
-    | `pattern.png`, `pattern_flattened.png` (pour plusieurs orientations, `pattern_1.png`, `pattern_1_flattened.png`, etc., ainsi que `overview.png` et `overview_flattened.png`. Pour plusieurs orientations, seules les vues d’ensemble sont renvoyées par défaut. Demandez chaque figure par son numéro d’orientation.) | En EBSD, figure calculée et figure après correction du fond. |
+    | `disks.csv`, `disks.npy` | En CBED, tableau des intensités moyenne et maximale de chaque disque et intensités de tous les pixels des disques (tableau NumPy [épaisseur, disque, ligne, colonne]). Pour sélectionner un disque, utilisez `disk_index` dans le CSV (numérotation à partir de 0). Les pixels extérieurs au disque valent `NaN`. |
+    | `haadf.png` (`bf.png`, `abf.png` ou `laadf.png` selon le détecteur ; `stem.png` par exemple pour des angles de détection personnalisés) | En STEM, images pour chaque épaisseur et chaque défocalisation, avec une échelle de gris commune à toute la figure. |
+    | `components.png` | En STEM, images du signal total, de la diffusion élastique et de la diffusion thermique diffuse (TDS) à la dernière épaisseur et à la défocalisation la plus proche de 0. Les échelles de gris sont indépendantes. |
+    | `haadf.npy` (nom selon le détecteur), `series.csv` | En STEM, valeurs numériques des images (tableau NumPy [épaisseur, défocalisation, composante, ligne, colonne], avec dans l’ordre le signal total, la composante élastique et la TDS) et statistiques des images, dont la moyenne, le minimum et le maximum. `rms_contrast` est l’écart type de l’intensité totale divisé par sa moyenne. `tds_fraction` est l’intensité moyenne de la TDS divisée par l’intensité totale moyenne. |
+    | `hrtem.png`, `hrtem.npy`, `images.csv` | En HRTEM, images avec des échelles de gris indépendantes (si l’épaisseur et la défocalisation varient toutes deux, les lignes correspondent aux épaisseurs et les colonnes aux défocalisations ; sinon, de gauche à droite puis de haut en bas), valeurs numériques des images (tableau NumPy [épaisseur, défocalisation, ligne, colonne]), et moyenne, minimum, maximum et contraste (max − min)/(max + min) de chaque image. |
+    | `pattern.png`, `pattern_flattened.png` (pour plusieurs orientations, `pattern_1.png`, `pattern_1_flattened.png`, etc., ainsi que `overview.png` et `overview_flattened.png`. Seules les vues d’ensemble sont renvoyées par défaut ; demandez chaque figure par son numéro d’orientation.) | En EBSD, figure calculée et figure après correction du fond. |
     | `patterns.npy`, `zone_axes.csv` | En EBSD, intensités avant correction du fond (tableau NumPy [orientation, ligne, colonne]) et positions des axes de zone dans chaque figure. |
     | `macro.mcr`, `macro_request.json`, `output.txt`, `stderr.txt`, `macro_error.txt`, `work\` | Macro exécutée, arguments, sortie de `print()`, messages d’erreur et fichiers enregistrés par la macro. |
     | `show_*.cif`, `show_*.mcr` | Cristal et macro utilisés pour ouvrir le résultat dans ReciPro. |
@@ -206,36 +204,36 @@ ReciPro n’enregistre pas les stéréonets, les cartes de Kikuchi ni les tracé
 
 | Problème | Points à vérifier |
 |------|----------|
-| L’assistant IA n’utilise pas ReciPro | Écrivez « Utilise ReciPro » dans votre demande. Si cela ne suffit pas, vérifiez que la [fenêtre d’intégration de l’IA](#register) indique **Enregistré**, puis quittez et relancez l’assistant. |
-| ReciPro est enregistré mais aucun calcul ne fonctionne | Vérifiez si `ReciPro.exe` a été déplacé. Si c’est le cas, quittez l’assistant IA, puis cliquez sur **Mettre à jour**. |
-| Aucune fenêtre de ReciPro ne s’ouvre | Les calculs se déroulent normalement en arrière-plan. En SAED, CBED, STEM et HRTEM, demandez « Ouvre le résultat dans ReciPro » pour réutiliser les réglages. Pour voir les figures enregistrées, ouvrez le [dossier de résultats](#files). |
-| Les figures de mon propre cristal n’apparaissent pas dans la conversation | Par défaut, ReciPro ne transmet pas ces figures à l’assistant IA. Voir [Utiliser vos propres cristaux](#own-crystals). |
-| Le calcul des images HAADF-STEM est impossible | Vérifiez qu’au moins un site occupé possède un paramètre de déplacement effectif positif. Sinon, recherchez une fiche appropriée ou ajoutez des valeurs documentées adaptées à votre échantillon et à sa température, puis réimportez le fichier CIF. |
-| Un calcul ne démarre pas | Vérifiez son état. Un calcul à l’état `queued` peut attendre la fin d’un autre calcul du même groupe (voir [Liste des outils](#tools)). Vous pouvez demander « Liste les calculs en attente » et « Annule ce calcul ». |
+| L’assistant IA n’utilise pas ReciPro | Écrivez « Utilise ReciPro » dans votre demande. Si cela ne suffit pas, vérifiez que la [fenêtre d’intégration de l’IA](#register) indique **Enregistré**, puis redémarrez l’assistant. |
+| ReciPro est enregistré mais aucun calcul ne fonctionne | Si `ReciPro.exe` a été déplacé, quittez l’assistant IA et cliquez sur **Mettre à jour**. |
+| Aucune fenêtre de ReciPro ne s’ouvre | C’est normal : les calculs se déroulent en arrière-plan. En SAED, CBED, STEM et HRTEM, demandez « Ouvre le résultat dans ReciPro » pour ouvrir le simulateur. |
+| Les figures de mon propre cristal n’apparaissent pas dans la conversation | Par défaut, ReciPro ne transmet pas ces figures à l’assistant IA ([Utiliser vos propres cristaux](#own-crystals)). |
+| Le calcul des images HAADF-STEM est impossible | Au moins un site occupé doit avoir un paramètre de déplacement positif. Recherchez une autre fiche adaptée à vos conditions, ou ajoutez des valeurs documentées au fichier CIF et réimportez-le. |
+| Un calcul ne démarre pas | Il attend peut-être (`queued`) la fin d’un autre calcul du même groupe ([Liste des outils](#tools)). Vous pouvez demander « Liste les calculs en attente » et « Annule ce calcul ». |
 | La première recherche est lente ou échoue | Si la version portable se trouve dans OneDrive (sur le Bureau, par exemple), faites un clic droit sur son dossier et choisissez **Toujours conserver sur cet appareil**. |
 | Le bouton **Enregistrer** est indisponible (version portable) | Extrayez l’intégralité du ZIP dans un dossier permanent et lancez ReciPro depuis ce dossier. |
 | La mise à jour de ReciPro échoue (fichier en cours d’utilisation) | Attendez la fin des calculs, quittez l’assistant IA, puis lancez la mise à jour. |
-| La cause reste incertaine | Si le dossier de résultats contient un fichier `error.json`, celui-ci décrit l’erreur. Le journal MCP de l’assistant IA contient également les messages de ReciPro. |
+| La cause reste incertaine | Consultez `error.json` dans le dossier de résultats, s’il existe, et le journal MCP de l’assistant IA. |
 
 ---
 
 ## Autoriser l’assistant IA à exécuter vos macros {#own-macros}
 
-L’assistant IA peut aussi exécuter les macros que vous avez enregistrées dans l’[éditeur de macros](index.md). C’est utile pour travailler sur votre liste de cristaux ou répéter une opération. Vous devez autoriser chaque macro avant que l’assistant puisse l’exécuter.
+L’assistant IA peut aussi exécuter les macros que vous avez enregistrées dans l’[éditeur de macros](index.md). Une macro ne peut pas être exécutée tant que vous ne l’avez pas autorisée.
 
 !!! warning "Avant d’autoriser une macro"
     - Une macro s’exécute avec vos droits et peut lire, modifier et supprimer des fichiers. N’autorisez que les macros dont vous comprenez le fonctionnement et qui restent sûres quels que soient les arguments fournis par l’assistant IA.
-    - Même avec `strict`, l’assistant peut obtenir les noms et descriptions des macros autorisées ainsi que les noms, types, valeurs par défaut et descriptions de leurs arguments. Une macro qui déclare `# mcp-return: output` peut aussi transmettre la sortie de `print()` avec `by_origin` ou `all`, y compris des informations sur vos propres cristaux. Veillez à exclure toute information confidentielle de ces champs et de ces sorties.
+    - Même avec `strict`, l’assistant peut obtenir les noms et descriptions des macros autorisées ainsi que les noms, types, valeurs par défaut et descriptions de leurs arguments. Une macro qui déclare `# mcp-return: output` transmet aussi la sortie de `print()` avec `by_origin` ou `all`, y compris des informations sur vos propres cristaux. Veillez à n’y faire figurer aucune information confidentielle.
 
 1. Dans ReciPro, ouvrez l’éditeur de macros par **Macro → Editor**. Comme dans l’exemple ci-dessous, indiquez en tête de la macro sa description et, au besoin, ses arguments. Saisissez un nom unique de 200 caractères au maximum et cliquez sur **Add** (ou **Replace** pour modifier une macro déjà présente dans la liste).
 2. Ouvrez **Options → Intégration de l’IA (MCP)…** et cliquez sur **Macros…**.
-3. Sélectionnez une macro dans la liste, lisez son contenu et cochez-la. Cochez ensuite **Autoriser l’IA à exécuter les macros cochées ci-dessous**. Votre choix est enregistré immédiatement. Il est inutile de relancer l’assistant IA.
+3. Sélectionnez une macro dans la liste, lisez son contenu et cochez-la. Cochez ensuite **Autoriser l’IA à exécuter les macros cochées ci-dessous**. Il est inutile de relancer l’assistant IA.
 
-Chaque autorisation vaut pour tous les assistants IA auprès desquels vous avez enregistré ReciPro. Si vous modifiez le nom ou le contenu d’une macro, autorisez-la de nouveau. Pour révoquer une autorisation, décochez la case correspondante. La révocation n’interrompt pas une macro en cours. Au besoin, demandez aussi à l’assistant de l’annuler.
+Chaque autorisation vaut pour tous les assistants IA auprès desquels vous avez enregistré ReciPro. Si vous modifiez le nom ou le contenu d’une macro, autorisez-la de nouveau. Pour révoquer une autorisation, décochez la case correspondante (une macro en cours continue ; demandez séparément à l’assistant de l’annuler).
 
 ??? example "Rechercher dans la liste les cristaux présentant une distance interréticulaire donnée"
 
-    Pour chaque cristal, la macro recherche, parmi les plans d’indices compris entre −3 et 3, celui dont la distance interréticulaire est la plus proche de la valeur demandée. Elle ignore les réflexions interdites par le groupe d’espace et ne calcule pas les intensités. **Avec `by_origin` ou `all`, l’assistant reçoit les noms des cristaux, les indices des plans et les écarts par rapport à la distance demandée.**
+    Pour chaque cristal, la macro recherche le plan (indices compris entre −3 et 3) dont la distance interréticulaire est la plus proche de la valeur demandée. Elle ignore les réflexions interdites par le groupe d’espace et ne calcule pas les intensités. **Avec `by_origin` ou `all`, l’assistant reçoit les noms des cristaux, les indices des plans et les écarts par rapport à la distance demandée.**
 
     ```python
     # mcp: Finds the crystals in my crystal list that have a plane (indices between -3 and 3) with a given d-spacing
@@ -267,31 +265,24 @@ Chaque autorisation vaut pour tous les assistants IA auprès desquels vous avez 
 
 ??? info "Lignes à placer en tête de la macro"
 
-    Placez les lignes qui commencent par `# mcp` en tête de la macro, avant toute autre instruction.
+    Placez les lignes qui commencent par `# mcp` avant toute autre instruction.
 
     | Ligne | Rôle |
     |----|------|
-    | `# mcp: description` | Décrit la fonction de la macro. Cette ligne est obligatoire. Vous pouvez poursuivre la description sur d’autres lignes `# mcp:`. |
-    | `# mcp-arg: name type default description` | Une ligne par argument. Dans la macro, lisez sa valeur avec `mcp_args["name"]`. Le nom comporte au plus 40 caractères (lettres ASCII, chiffres ou traits de soulignement). Il doit commencer par une lettre ASCII ou un trait de soulignement. Vous pouvez déclarer jusqu’à 32 arguments. La description est facultative. |
-    | `# mcp-return: output` | Autorise l’assistant à recevoir la sortie de `print()`. En l’absence de cette ligne ou avec `strict`, la sortie reste sur votre PC. L’assistant peut toujours vérifier l’état du calcul et savoir si la macro a réussi. |
+    | `# mcp: description` | Décrit la fonction de la macro (obligatoire). D’autres lignes `# mcp:` poursuivent la description. |
+    | `# mcp-arg: name type default description` | Une ligne par argument. Dans la macro, lisez sa valeur avec `mcp_args["name"]`. Le nom comporte au plus 40 caractères (lettres ASCII, chiffres ou traits de soulignement) et ne commence pas par un chiffre. Jusqu’à 32 arguments. La description est facultative. |
+    | `# mcp-return: output` | Autorise l’assistant à recevoir la sortie de `print()`. En l’absence de cette ligne ou avec `strict`, l’assistant sait seulement l’état du calcul et si la macro a réussi. |
 
-    Le tableau suivant donne les types d’arguments et la syntaxe des valeurs par défaut.
-
-    | Type | Contenu | Exemple de valeur par défaut |
-    |----|------|------|
-    | `number` | Nombre | `3.34` |
-    | `integer` | Entier | `5` |
-    | `boolean` | Vrai ou faux | `true` |
-    | `string` | Texte | `"Quartz"` |
+    Types d’arguments, avec un exemple de valeur par défaut : `number` `3.34`, `integer` `5`, `boolean` `true`, `string` (texte) `"Quartz"`
 
 ??? info "Exécution des macros et informations transmises"
 
     - **Liste des cristaux et réglages**. La macro s’exécute dans une nouvelle instance de ReciPro avec la liste des cristaux et les réglages de la dernière fermeture du logiciel. Les modifications que la macro y apporte ne sont pas enregistrées.
-    - **Essai de la macro**. Vous pouvez d’abord l’exécuter dans l’éditeur de macros. Les arguments prennent alors leur valeur par défaut et la sortie de `print()` ne s’affiche pas.
-    - **Volume de la sortie**. ReciPro enregistre sur votre PC jusqu’à 1 000 000 de caractères à partir du début de la sortie de `print()`. Il en renvoie au plus les 20 000 premiers si la macro a réussi, déclare `# mcp-return: output` et reste autorisée sous le même nom et avec le même contenu au moment de la récupération du résultat. Avec `strict`, la sortie n’est pas transmise. Les réglages en vigueur lors de la récupération s’appliquent aussi aux exécutions antérieures.
-    - **Erreurs**. Si une erreur interrompt la macro, le message est enregistré sur votre PC et n’est pas transmis à l’assistant IA.
+    - **Essai de la macro** : vous pouvez d’abord l’exécuter dans l’éditeur de macros (les arguments prennent leur valeur par défaut et la sortie de `print()` ne s’affiche pas).
+    - **Volume de la sortie** : jusqu’à 1 000 000 de caractères à partir du début de la sortie de `print()` sont enregistrés sur votre PC. Si une macro qui déclare `# mcp-return: output` réussit, au plus les 20 000 premiers caractères sont transmis à l’assistant IA. Leur transmission dépend, y compris pour les exécutions antérieures, de l’autorisation de la macro et de la valeur de `return_policy` au moment de la récupération du résultat.
+    - **Erreurs** : les messages d’erreur sont enregistrés sur votre PC et ne sont pas transmis à l’assistant IA.
     - **Enregistrement de fichiers**. Sans chemin complet, les fichiers sont enregistrés dans `work`, dans le dossier de résultats. Indiquez toujours un nom de fichier, comme dans `ReciPro.File.SaveText(text, "result.txt")`. Si une boîte de sélection de fichier s’ouvre, la macro attend indéfiniment une réponse.
-    - **Durée maximale**. Par défaut, la limite est de 10 minutes à compter du démarrage du processus ReciPro qui exécute la macro. À la soumission du calcul, l’assistant peut fixer `timeout_minutes` entre 0,1 et 60. Ce délai ne peut pas être prolongé en cours d’exécution. Une macro interrompue peut déjà avoir modifié des fichiers.
+    - **Durée maximale** : la macro est arrêtée 10 minutes (par défaut) après le démarrage du processus ReciPro qui l’exécute. À la soumission du calcul, l’assistant peut fixer `timeout_minutes` entre 0,1 et 60, mais ne peut pas prolonger ce délai en cours d’exécution. Une macro interrompue peut déjà avoir modifié des fichiers.
     - **Après révocation d’une autorisation**, le nom des macros déjà exécutées reste dans l’historique des calculs.
 
 ---
@@ -322,7 +313,7 @@ En général, il suffit d’[enregistrer ReciPro depuis l’application](#regist
 
     **Claude Desktop et Google Antigravity** (modification du fichier de configuration)
 
-    Pour Claude Desktop, ouvrez `claude_desktop_config.json` avec **Settings → Developer → Edit Config**. Pour Antigravity, modifiez `%USERPROFILE%\.gemini\config\mcp_config.json`. L’exemple ci-dessous correspond à un nouveau fichier. Si votre fichier contient déjà `mcpServers`, conservez les autres entrées et ajoutez-y `recipro`. Remplacez `<you>` par votre nom d’utilisateur. En JSON, écrivez deux fois le caractère `\`.
+    Pour Claude Desktop, ouvrez `claude_desktop_config.json` avec **Settings → Developer → Edit Config**. Pour Antigravity, modifiez `%USERPROFILE%\.gemini\config\mcp_config.json`. L’exemple ci-dessous correspond à un nouveau fichier. Si votre fichier contient déjà `mcpServers`, ajoutez-y l’entrée `recipro`. Remplacez `<you>` par votre nom d’utilisateur. En JSON, écrivez deux fois le caractère `\`.
 
     ```json
     {
@@ -341,52 +332,51 @@ En général, il suffit d’[enregistrer ReciPro depuis l’application](#regist
 
 ## Liste des outils {#tools}
 
-Voici les outils de ReciPro utilisés par l’assistant IA. Vous n’avez généralement pas besoin de connaître leur nom. Cette liste vous permet de vérifier les valeurs par défaut et les plages admises.
+Les outils de ReciPro utilisés par l’assistant IA, avec leurs valeurs par défaut et leurs plages. Vous n’avez généralement pas besoin de connaître leur nom.
 
 ??? info "Recherche de cristaux, analyse et tracé"
 
     | Outil | Fonction |
     |------|----------|
     | `resolve_crystal` | Recherche un cristal par nom, formule chimique ou numéro AMCSD (par exemple "amcsd:0000501") et renvoie le `crystal_id` utilisé par les autres outils. Les noms japonais sont reconnus pour certains cristaux, dont le quartz et le silicium. Si plusieurs phases ont la même formule (par exemple SiO₂), l’outil propose des candidats pour chaque phase. |
-    | `search_crystals` | Filtre les fiches AMCSD par nom du minéral, éléments, groupe d’espace, paramètres de maille, masse volumique, température et pression, référence bibliographique, distances interréticulaires, etc. Renvoie le nombre total de résultats et une liste de fiches (50 par page par défaut, 500 au maximum). Pour obtenir seulement le nombre, fixez `limit` à 0. L’outil peut aussi sélectionner les structures selon la présence de groupes comme CO₃ ou de tétraèdres SiO₄, ou selon la classe de silicates. Il détermine ces caractéristiques à partir des coordonnées atomiques. |
-    | `import_input` | Lit un fichier CIF sur votre PC et renvoie un `crystal_id`. |
-    | `list_imported_crystals` | Renvoie la liste des cristaux importés. |
-    | `forget_imported_crystal` | Supprime la copie importée et les fichiers écrits par `crystal_structure`, sauf les fichiers modifiés ou en cours d’utilisation. Les fichiers des dossiers de calcul, y compris `show_*.cif`, restent sur votre PC. |
-    | `crystal_structure` | Examine la maille, le groupe d’espace et les sites atomiques (coordonnées, taux d’occupation, lettre de Wyckoff, symétrie du site et paramètres de déplacement). Enregistre `structure.cif` et `atoms.csv` dans un dossier propre au cristal sous `%LOCALAPPDATA%\ReciPro\Mcp\structures\`. Pour vos propres cristaux, l’assistant ne reçoit le tableau des atomes qu’avec `all`. |
-    | `crystal_geometry` | Renvoie pour les plans (hkl) la distance interréticulaire, l’angle de Bragg, la règle d’extinction, les plans équivalents et les facteurs de structure (électrons et rayons X), et pour les directions [uvw] la période et les directions équivalentes. Donne aussi les angles entre plans et directions ainsi que les axes de zone. |
-    | `index_spot_pattern` | Propose des axes de zone et des indices pour huit cristaux candidats au maximum. Donnez les distances interréticulaires (Å) de deux taches d’une même zone de Laue d’ordre zéro et l’angle (en degrés) qu’elles forment au niveau de la tache du faisceau direct. Si vous indiquez plusieurs cristaux, l’outil les classe selon leur accord avec les mesures. |
-    | `holder_tilt` | Donne les réglages Inclinaison X et Inclinaison Y qui alignent l’axe de zone visé sur le faisceau avec un porte-objet à double inclinaison. Indiquez l’orientation actuelle à partir d’un cliché calculé ou donnez les directions de deux taches d’indices connus (0° vers la droite de l’écran, sens antihoraire) et les inclinaisons actuelles. Le calcul est le même que dans la [simulation du porte-objet MET](../7-diffraction-simulator/index.md). Par défaut, les candidats incluent les axes équivalents au sens de Laue, y compris la direction opposée. Pour viser uniquement la direction indiquée, réglez `include_equivalent` sur `false`. L’angle `tilt_x_direction_deg` indique la direction du déplacement du faisceau sur le cristal lorsque la valeur d’Inclinaison X augmente. Cette direction fait 90° avec l’axe de rotation. Avant d’utiliser le résultat, vérifiez les plages et les sens d’inclinaison de votre porte-objet ainsi que les éventuelles rotations ou inversions du cliché. |
-    | `powder_pattern` | Renvoie les positions, distances interréticulaires, intensités relatives et multiplicités des pics de diffraction sur poudre (rayons X, neutrons ou électrons). Les intensités sont cinématiques. Pour les rayons X, ReciPro tient compte du facteur de Lorentz-polarisation et, par défaut, de la dispersion anomale. Si la bibliothèque requise est indisponible, il omet la dispersion anomale et le signale dans une note. Pour vos propres cristaux, `by_origin` exclut les intensités. |
+    | `search_crystals` | Filtre les fiches AMCSD par nom du minéral, éléments, groupe d’espace, paramètres de maille, masse volumique, température et pression, référence bibliographique, distances interréticulaires et structure déterminée à partir des coordonnées atomiques (groupes comme CO₃ ou tétraèdres SiO₄, classe de silicates), et renvoie le nombre de résultats et une liste. La liste compte 50 fiches par défaut, 500 au maximum (`limit` à 0 pour le nombre seulement). |
+    | `import_input` | Lit un fichier CIF sur votre PC et renvoie un `crystal_id`. `list_imported_crystals` donne la liste des cristaux importés. |
+    | `forget_imported_crystal` | Supprime la copie importée et les fichiers écrits par `crystal_structure`, sauf les fichiers modifiés ou en cours d’utilisation. |
+    | `crystal_structure` | Renvoie la maille, le groupe d’espace et les sites atomiques (coordonnées, taux d’occupation, lettre de Wyckoff, symétrie du site et paramètres de déplacement), et enregistre `structure.cif` et `atoms.csv` sous `%LOCALAPPDATA%\ReciPro\Mcp\structures\`. |
+    | `crystal_geometry` | Distance interréticulaire, angle de Bragg, règle d’extinction, plans équivalents et facteurs de structure (électrons et rayons X) des plans (hkl), période et directions équivalentes des directions [uvw], angles entre plans et directions, et axes de zone. |
+    | `index_spot_pattern` | Propose des axes de zone et des indices pour les cristaux indiqués (huit au maximum), à partir des distances interréticulaires (Å) de deux taches d’une même zone de Laue d’ordre zéro et de l’angle (en degrés) qu’elles forment au niveau de la tache du faisceau direct. Plusieurs cristaux sont classés selon leur accord avec les mesures. |
+    | `holder_tilt` | Donne les réglages Inclinaison X et Inclinaison Y qui alignent l’axe de zone visé sur le faisceau avec un porte-objet à double inclinaison. Indiquez l’orientation actuelle à partir d’un cliché calculé ou donnez les directions de deux taches d’indices connus (0° vers la droite de l’écran, sens antihoraire) et les inclinaisons actuelles. Le calcul est le même que dans la [simulation du porte-objet MET](../7-diffraction-simulator/index.md). Les candidats incluent les axes équivalents au sens de Laue et la direction opposée (réglez `include_equivalent` sur `false` pour la direction indiquée seulement). `tilt_x_direction_deg` est la direction du déplacement du faisceau sur le cristal lorsque la valeur d’Inclinaison X augmente, à 90° de l’axe de rotation. Avant d’utiliser le résultat, vérifiez les plages et les sens d’inclinaison de votre porte-objet ainsi que les éventuelles rotations ou inversions du cliché. |
+    | `powder_pattern` | Positions, distances interréticulaires, intensités relatives et multiplicités des pics de diffraction sur poudre (rayons X, neutrons ou électrons). Les intensités sont cinématiques. Pour les rayons X, elles incluent le facteur de Lorentz-polarisation et, par défaut, la dispersion anomale (si elle ne peut pas être calculée, elle est omise et une note le signale). |
     | `stereonet` | Trace un stéréonet des pôles de plans et des directions (canevas de Wulff à angles égaux ou de Schmidt à aires égales). Vous pouvez préciser le centre et la direction verticale ascendante et ajouter les plans équivalents et les cercles de zone. |
-    | `kikuchi_map` | Trace les bandes de Kikuchi autour d’un axe de zone et indique la position des axes voisins. La teinte plus ou moins sombre des lignes dépend des facteurs de structure. Le contraste réel des bandes n’est pas calculé. Une fois ajustée au cliché expérimental, l’orientation peut être transmise à `holder_tilt`. |
-    | `electron_trajectory` | Simule les trajectoires électroniques dans un échantillon au MEB (méthode de Monte-Carlo, 5–30 kV). Renvoie les 50e, 90e et 95e centiles des distributions de la profondeur maximale de pénétration, de la profondeur et de l’étalement latéral des pertes d’énergie et de la profondeur atteinte par les électrons rétrodiffusés, ainsi que le coefficient de rétrodiffusion et un tracé des trajectoires. L’échantillon est supposé plan, homogène et épais, sans canalisation. Le suivi s’arrête à 2 keV. L’énergie résiduelle est exclue des distributions de pertes d’énergie. La profondeur maximale atteinte par les électrons rétrodiffusés diffère de la profondeur d’information en EBSD. L’emploi de nombres aléatoires entraîne de légères variations d’une simulation à l’autre. |
+    | `kikuchi_map` | Trace les bandes de Kikuchi autour d’un axe de zone et indique la position des axes voisins. La teinte plus ou moins sombre des lignes dépend des facteurs de structure, et non du contraste réel des bandes. Une fois ajustée au cliché expérimental, l’orientation peut être transmise à `holder_tilt`. |
+    | `electron_trajectory` | Simule les trajectoires électroniques dans un échantillon au MEB (méthode de Monte-Carlo, 5–30 kV). Renvoie les 50e, 90e et 95e centiles des distributions de la profondeur maximale de pénétration, de la profondeur et de l’étalement latéral des pertes d’énergie et de la profondeur atteinte par les électrons rétrodiffusés, ainsi que le coefficient de rétrodiffusion et un tracé des trajectoires. L’échantillon est supposé plan, homogène et épais, sans canalisation. Le suivi s’arrête à 2 keV, et l’énergie résiduelle est exclue des distributions de pertes d’énergie. La profondeur maximale atteinte par les électrons rétrodiffusés diffère de la profondeur d’information en EBSD. Les valeurs varient légèrement d’une exécution à l’autre. |
 
 ??? info "Calculs en arrière-plan"
 
-    Indiquez l’épaisseur et la défocalisation en nm, sous forme d’une valeur unique ou d’une série définie par un début, une fin et un pas positif. Les deux bornes sont incluses et leur différence doit être un multiple entier du pas. Une défocalisation négative correspond à une sous-focalisation. Les images STEM et HRTEM sont carrées, de 8 à 512 pixels de côté, dans la limite de 4 194 304 pixels pour toute la série. La mémoire et les autres ressources disponibles peuvent imposer de réduire la taille du calcul.
+    Indiquez l’épaisseur et la défocalisation (nm ; une défocalisation négative correspond à une sous-focalisation) sous forme d’une valeur unique ou d’un début, d’une fin et d’un pas positif. Les deux bornes sont incluses et leur différence doit être un multiple entier du pas. Les images STEM et HRTEM sont carrées, de 8 à 512 pixels de côté, dans la limite de 4 194 304 pixels pour toute la série.
 
     | Outil | Calcul | Principaux réglages par défaut et plages admises |
     |------|----------|----------|
-    | `simulate_saed` | Cliché SAED et intensités en fonction de l’épaisseur (méthode des ondes de Bloch). Avec `kinematical`, cliché cinématique obtenu à partir des facteurs de structure de la zone de Laue d’ordre zéro | 200 kV. En théorie dynamique, 240 faisceaux (`beams` de 8 à 1000), épaisseur de 50 nm, jusqu’à 1001 épaisseurs. Le modèle cinématique ignore le nombre de faisceaux et l’épaisseur. La norme maximale des vecteurs du réseau réciproque vaut alors 10 nm⁻¹ par défaut (`g_max_nm_inv` de 1 à 50). Avec `reflections`, sélectionnez jusqu’à 64 réflexions pour le tableau et les courbes sans modifier le cliché complet. |
+    | `simulate_saed` | Cliché SAED et intensités en fonction de l’épaisseur (méthode des ondes de Bloch). Avec `kinematical`, cliché cinématique obtenu à partir des facteurs de structure de la zone de Laue d’ordre zéro | 200 kV. En théorie dynamique, 240 faisceaux (`beams` de 8 à 1000), épaisseur de 50 nm, jusqu’à 1001 épaisseurs. Le modèle cinématique ignore le nombre de faisceaux et l’épaisseur. La norme maximale des vecteurs du réseau réciproque vaut alors 10 nm⁻¹ par défaut (`g_max_nm_inv` de 1 à 50). Avec `reflections`, sélectionnez jusqu’à 64 réflexions pour le tableau et les courbes. |
     | `simulate_cbed` | Cliché CBED et intensité de chaque disque (méthode des ondes de Bloch) | 200 kV, demi-angle de convergence de 6 mrad, résolution des disques de 0,1 mrad/px, 64 faisceaux (8–1000), épaisseur de 50 nm. Jusqu’à 41 épaisseurs, de 2 à 600 pixels sur le diamètre d’un disque et taille estimée du tableau des amplitudes limitée à 2 Gio. Consultez `direction_spacing_mrad` pour connaître le pas réel entre les directions incidentes. |
-    | `simulate_stem` | Images STEM (diffusion élastique et diffusion thermique diffuse), un détecteur à la fois | 200 kV, HAADF, demi-angle de convergence de 25 mrad, résolution angulaire automatique, sans aberrations, épaisseur de 20 nm, champ de 2 nm, pixel de 0,01 nm. Détecteurs BF (0–5 mrad), ABF (12–24 mrad), LAADF (26–60 mrad), HAADF (80–250 mrad) ou angles personnalisés avec `detector_mrad` (0 ≤ angle intérieur < angle extérieur ≤ 1000 mrad). Indiquez soit `detector`, soit `detector_mrad`. Le paramètre `method` définit la [méthode de calcul](../9-hrtem-stem-simulator/2-stem-simulation.md#calculation-methods) (`auto` par défaut). Pour `per_direction`, vous pouvez aussi indiquer `beams` (80 par défaut, de 8 à 1000). Jusqu’à 21 épaisseurs et 21 défocalisations, dans la limite de 64 images au total. Pour les cartes EDX, utilisez la fenêtre STEM ou une macro. |
+    | `simulate_stem` | Images STEM (diffusion élastique et diffusion thermique diffuse), un détecteur à la fois | 200 kV, HAADF, demi-angle de convergence de 25 mrad, résolution angulaire automatique, sans aberrations, épaisseur de 20 nm, champ de 2 nm, pixel de 0,01 nm. Indiquez soit `detector`, BF (0–5 mrad), ABF (12–24 mrad), LAADF (26–60 mrad) ou HAADF (80–250 mrad), soit `detector_mrad` avec des angles personnalisés (0 ≤ angle intérieur < angle extérieur ≤ 1000 mrad). Le paramètre `method` définit la [méthode de calcul](../9-hrtem-stem-simulator/2-stem-simulation.md#calculation-methods) (`auto` par défaut). `per_direction` accepte aussi `beams` (80 par défaut, de 8 à 1000). Jusqu’à 21 épaisseurs et 21 défocalisations, dans la limite de 64 images au total. Pour les cartes EDX, utilisez la fenêtre STEM ou une macro. |
     | `simulate_hrtem` | Images HRTEM. Renvoie aussi la résolution ponctuelle et la limite d’information | 200 kV, Cs de 1 mm, Cc de 1,4 mm, dispersion en énergie de 0,8 eV, diaphragme objectif de 12 mrad, défocalisation de Scherzer, 80 faisceaux (8–1000), épaisseur de 20 nm, champ de 2 nm, pixel de 0,01 nm. Le modèle d’image linéaire est utilisé par défaut (`coherence_model` accepte `linear` ou `tcc`). Jusqu’à 21 épaisseurs et 21 défocalisations, dans la limite de 64 images au total. |
     | `simulate_ebsd` | Figures EBSD (même méthode que dans le [simulateur EBSD](../12-ebsd-simulation.md)). Définissez chaque orientation par le plan parallèle à la surface de l’échantillon et la direction qui pointe vers le bas de la pente | 20 kV, inclinaison de l’échantillon de −70° (même convention de signe que dans le simulateur EBSD, soit +70° dans `electron_trajectory`), 32 faisceaux par direction dans le master pattern (16–128), master pattern de 256 × 256 points (128, 256, 384 ou 512 ; 384 dans le simulateur EBSD), détecteur de 400 × 400 pixels, 2 millions d’électrons incidents. Jusqu’à 12 orientations à la fois. |
-    | `run_saved_macro` | Exécute une [macro que vous avez autorisée](#own-macros) (liste fournie par `list_saved_macros`) | Durée maximale de 10 minutes par défaut, réglable de 0,1 à 60 minutes à la soumission du calcul. |
+    | `run_saved_macro` | Exécute une [macro que vous avez autorisée](#own-macros) (liste fournie par `list_saved_macros`) | Durée maximale de 10 minutes (`timeout_minutes` de 0,1 à 60) |
 
-    ReciPro traite séparément les calculs SAED et HRTEM (groupe 1), les calculs CBED, STEM et EBSD (groupe 2) et les macros (groupe 3). Les calculs d’un même groupe se succèdent et ceux de groupes différents s’exécutent en parallèle. Au plus 32 calculs peuvent être en attente ou en cours d’exécution au total. Les simulations s’exécutent à basse priorité. Le processus ReciPro qui exécute une macro a une priorité normale.
+    Les calculs s’exécutent un par un dans chacun des trois groupes : (1) SAED et HRTEM, (2) CBED, STEM et EBSD, et (3) macros. Les groupes s’exécutent en parallèle. Au plus 32 calculs peuvent être en attente ou en cours d’exécution.
 
 ??? info "Gestion des calculs"
 
     | Outil | Fonction |
     |------|----------|
-    | `job_status` | Renvoie l’état d’avancement d’un calcul. Par défaut, l’outil attend jusqu’à 10 secondes la fin du calcul. Réglez `wait_s` entre 0 et 50 secondes, avec 0 pour une réponse immédiate. |
-    | `job_result` | Renvoie le résumé, les figures et le tableau d’un calcul terminé, selon les éléments disponibles. Les tableaux sont transmis par pages de 200 lignes par défaut, avec un maximum de 1000 lignes par appel. Utilisez `offset` pour les pages suivantes et `artifact_id` pour demander une figure précise. La réponse dépend de la valeur de `return_policy` au moment de l’appel. |
-    | `job_list` | Liste les calculs enregistrés sur ce PC, du plus récent au plus ancien (20 par défaut, 100 au maximum par appel). Réglez `state` sur `active` pour ne voir que les calculs en attente, en cours d’exécution ou en cours d’annulation. |
-    | `job_cancel` | Demande l’annulation. L’état `cancelling` indique que la demande est acceptée. L’état `cancelled` confirme l’arrêt du calcul. |
-    | `show_result` | Ouvre un simulateur de ReciPro avec le cristal et les conditions d’un calcul terminé (SAED, CBED, STEM ou HRTEM). Le simulateur refait le calcul et ses résultats peuvent donc différer des figures enregistrées. En SAED dynamique, il utilise la dernière épaisseur de la série. En HRTEM, le calcul démarre automatiquement si les réglages peuvent être transférés fidèlement. En STEM, cliquez sur **Simuler**. En CBED, seuls le cristal, l’orientation et la tension d’accélération sont transférés. Le simulateur s’ouvre en faisceau parallèle. Passez en faisceau convergent et saisissez de nouveau les réglages CBED. À la fermeture, cette instance de ReciPro ne sauvegarde ni ses réglages ni sa liste de cristaux. Les macros que vous modifiez sont enregistrées. |
+    | `job_status` | État d’avancement d’un calcul. Par défaut, l’outil attend jusqu’à 10 secondes la fin du calcul (`wait_s` de 0 à 50 secondes). |
+    | `job_result` | Résumé, figures et tableau d’un calcul terminé. Les tableaux comptent 200 lignes par défaut, 1000 au maximum par appel (`offset` pour la suite). Utilisez `artifact_id` pour demander une figure précise. |
+    | `job_list` | Calculs enregistrés sur ce PC, du plus récent au plus ancien (20 par défaut, 100 au maximum). Réglez `state` sur `active` pour ne voir que les calculs non terminés. |
+    | `job_cancel` | Annule un calcul. `cancelling` indique que la demande est acceptée, `cancelled` que le calcul est arrêté. |
+    | `show_result` | Ouvre un simulateur de ReciPro avec le cristal et les conditions d’un calcul terminé (SAED, CBED, STEM ou HRTEM). Le calcul est refait et les résultats peuvent donc différer de ceux enregistrés. En SAED dynamique, le simulateur utilise la dernière épaisseur de la série. En HRTEM, le calcul démarre automatiquement si les réglages peuvent être transférés fidèlement. En STEM, cliquez sur **Simuler**. En CBED, seuls le cristal, l’orientation et la tension d’accélération sont transférés : passez en faisceau convergent et saisissez de nouveau les réglages. À la fermeture, cette instance de ReciPro ne sauvegarde ni ses réglages ni sa liste de cristaux (les macros que vous modifiez sont enregistrées). |
 
-En SAED, CBED, STEM et HRTEM, `zone` vaut [001] par défaut. L’axe de zone indiqué pointe vers l’observateur (+Z) et les électrons se propagent suivant −Z. Pour les cristaux décrits en axes hexagonaux (a = b, α = β = 90°, γ = 120°), vous pouvez aussi spécifier l’axe de zone par quatre indices [UVTW] avec U + V + T = 0, par exemple [0001]. Utilisez trois indices pour `up_hkl` et pour `reflections` en SAED.
+En SAED, CBED, STEM et HRTEM, `zone` vaut [001] par défaut. L’axe de zone pointe vers l’observateur (+Z) et les électrons se propagent suivant −Z. Pour les cristaux en axes hexagonaux (a = b, α = β = 90°, γ = 120°), vous pouvez aussi utiliser quatre indices [UVTW] avec U + V + T = 0, par exemple [0001]. Utilisez trois indices pour `up_hkl` et pour `reflections` en SAED.
 
 ---
 

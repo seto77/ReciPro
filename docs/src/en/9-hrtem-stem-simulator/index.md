@@ -143,7 +143,7 @@ This window keeps named snapshots of the simulator settings. The list is saved w
 - for potential images, the display choices (**Ug** / **U′g**, magnitude and phase or real and imaginary parts, and which of them are shown)
 - for STEM, the convergence angle, detector angles, source size, slice thickness, angular resolution (**Auto** or a value), calculation method, **Calculate EDX maps** and **Line series (Kα, Lα…)**
 
-When you load presets or `.rpis` files saved in v.4.957 or earlier, the STEM angular resolution becomes **Auto**; files from v.4.956 or earlier also leave the current STEM method unchanged. Check these two settings before comparing results. Files from v.4.957 or earlier also leave the potential display choices unchanged. Presets without the single/serial settings leave the current ones unchanged. Other missing fields take the window’s initial values.
+When you load presets or `.rpis` files saved in v.4.957 or earlier, the STEM angular resolution becomes **Auto**; files from v.4.956 or earlier also leave the current STEM method unchanged. Check these two settings before comparing results. Files from v.4.957 or earlier also leave the potential display choices unchanged. Presets without the single/serial settings leave the current ones unchanged. Other missing fields take the window's initial values.
 
 - Clicking an entry applies it immediately.
 - **OK** closes the window and keeps the current settings; **Cancel** (or <kbd>Esc</kbd>) closes it and restores the settings that were in effect when the window was opened.

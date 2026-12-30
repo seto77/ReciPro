@@ -4,13 +4,13 @@ La simulación **HRTEM (microscopía electrónica de transmisión de alta resolu
 
 ![Simulador en modo HRTEM](../../assets/cap-es-auto/FormImageSimulator-hrtem.png)
 
-> Esta página describe todos los ajustes que aparecen en el lado derecho cuando **Modo de imagen = HRTEM**. Para los controles del lado izquierdo (visualización del resultado y ajuste de su brillo), consulte la [página de introducción](index.md#display-settings).
+> Para los controles del lado izquierdo (visualización del resultado y brillo), consulte la [página de introducción](index.md#display-settings).
 
 ---
 
 ## Introducción
 
-La imagen HRTEM se forma al proyectar la onda electrónica transmitida por la muestra a través de la lente objetivo, cuyas aberraciones influyen en la imagen. ReciPro calcula la propagación de la onda dentro de la muestra por el método de las ondas de Bloch (cálculo dinámico). Para formar la imagen usa la aproximación cuasicoherente con una función de transferencia compleja de la lente o el método del coeficiente de transmisión cruzada (TCC).
+La imagen HRTEM se forma al proyectar la onda electrónica transmitida por la muestra a través de la lente objetivo, cuyas aberraciones influyen en la imagen.
 
 ### Flujo de cálculo
 
@@ -46,13 +46,13 @@ Establece las condiciones de formación de imagen de la lente objetivo.
 | **β** | Semiángulo de iluminación (mrad). Representa el efecto del tamaño finito de la fuente (coherencia espacial) | 0 mrad (por defecto); 0.1–1.0 mrad |
 | **ΔV** | Anchura a media altura de la dispersión de energía de los electrones (eV). Junto con Cc determina la dispersión del foco debida a la aberración cromática | 0.8 eV (por defecto); 0.5–2.0 eV |
 
-Los valores por defecto anteriores se aplican solo en el primer inicio; después se restauran los últimos valores utilizados. Internamente, ΔV (FWHM) se convierte en una desviación estándar $\sigma_V = \Delta V / (2\sqrt{2\ln 2})$ y la dispersión del foco es $\delta = C_c\,\sigma_V / V$. La función de aberración es
+Los valores por defecto anteriores se aplican solo en el primer inicio; después se restauran los últimos valores utilizados. ΔV (FWHM) se convierte en una desviación estándar $\sigma_V = \Delta V / (2\sqrt{2\ln 2})$ y la dispersión del foco es $\delta = C_c\,\sigma_V / V$. La función de aberración es
 
 $$\chi(u) = \pi\lambda\,\Delta f\,u^2 + \tfrac{\pi}{2}\,C_s\lambda^3 u^4 ,$$
 
 y cada onda difractada se multiplica por $\exp[-i\chi(u)]$, de modo que **un Δf negativo corresponde a subenfoque** (el convenio en el que el desenfoque de Scherzer es negativo).
 
-> **Menú contextual**: en el panel de condiciones TEM puede aplicar con un solo clic **Ajustar desenfoque a 0 nm** / **Ajustar desenfoque al valor de Scherzer** / **Condiciones ideales (Cs, Cc, β, ΔV, Δf = 0)** (este último pone a 0 Cs, Cc, β, ΔV **y también el desenfoque**). El mismo menú contiene cuatro ajustes predefinidos de microscopio — *300kV Cold-FEG sin Cs (Cs 0, Cc 2.8, ΔV 0.3) ARM300F*, *200kV Schottky-FEG UHR (Cs 0.5, Cc 1.1, ΔV 0.8) 2100F*, *200kV Schottky-FEG HR (Cs 1.0, Cc 1.4, ΔV 0.8) 2100F* y *200kV Lab6 HR (Cs 1.0 , Cc 1.4, ΔV 2.0) 2100* —, que fijan el voltaje de aceleración, Cs, Cc y ΔV indicados en el elemento y a continuación ajustan el desenfoque al valor de Scherzer (β no se modifica). La casilla **Predefinidos** de la parte inferior derecha abre la ventana que guarda sus propias condiciones (véase [Lista de preajustes](index.md#preset-list)).
+> **Menú contextual**: en el panel de condiciones TEM puede aplicar con un solo clic **Ajustar desenfoque a 0 nm** / **Ajustar desenfoque al valor de Scherzer** / **Condiciones ideales (Cs, Cc, β, ΔV, Δf = 0)**. El mismo menú contiene cuatro ajustes predefinidos de microscopio — *300kV Cold-FEG sin Cs (Cs 0, Cc 2.8, ΔV 0.3) ARM300F*, *200kV Schottky-FEG UHR (Cs 0.5, Cc 1.1, ΔV 0.8) 2100F*, *200kV Schottky-FEG HR (Cs 1.0, Cc 1.4, ΔV 0.8) 2100F* y *200kV Lab6 HR (Cs 1.0 , Cc 1.4, ΔV 2.0) 2100* —, que fijan el voltaje de aceleración, Cs, Cc y ΔV indicados en el elemento y a continuación ajustan el desenfoque al valor de Scherzer (β no se modifica). La casilla **Predefinidos** de la parte inferior derecha abre la ventana que guarda sus propias condiciones (véase [Lista de preajustes](index.md#preset-list)).
 
 ### Desenfoque de Scherzer
 
@@ -60,7 +60,7 @@ El valor de desenfoque en torno al cual el contraste de fase es óptimo, calcula
 
 $$\Delta f_{\text{Scherzer}} = -\sqrt{\tfrac{4}{3}\,C_s \lambda}\quad\left(\approx -1.155\,\sqrt{C_s \lambda}\right)$$
 
-Si la aberración esférica es positiva y el objeto es de fase débil, con este enfoque la PCTF es negativa en un amplio intervalo de frecuencias espaciales, y las posiciones atómicas suelen verse oscuras. ReciPro adopta este valor original de Scherzer (obtenido al fijar el mínimo de la fase de aberración $\chi$ en $-2\pi/3$), y el valor mostrado en la GUI sigue esta fórmula. Tenga en cuenta que algunas referencias utilizan en su lugar el valor de *Scherzer extendido* $-1.2\sqrt{C_s\lambda}$, que ensancha aún más la banda de transferencia.
+Si la aberración esférica es positiva y el objeto es de fase débil, con este enfoque la PCTF es negativa en un amplio intervalo de frecuencias espaciales, y las posiciones atómicas suelen verse oscuras. La fórmula es el valor original de Scherzer (el mínimo de la fase de aberración $\chi$ es $-2\pi/3$). Algunas referencias utilizan en su lugar el valor de *Scherzer extendido* $-1.2\sqrt{C_s\lambda}$, que ensancha aún más la banda de transferencia.
 
 ---
 
@@ -86,7 +86,7 @@ $$E_\text{s}(u)=\exp\!\left[-\pi^2\beta^2u^2\left(\Delta f+C_s\lambda^2u^2\right
 
 ![Apertura de objetivo (opción HRTEM)](../../assets/cap-es-auto/FormImageSimulator.splitContainer1.groupBoxOpticalProperty.groupBoxHREMoption1.png)
 
-Limita las ondas difractadas que atraviesan el diafragma objetivo. En el cálculo por ondas de Bloch se seleccionan los haces tomando como objetivo el número indicado en **Ondas**. El diafragma selecciona después cuáles de esos haces contribuyen a la imagen (un haz pasa cuando $|\mathbf{g}-\mathbf{c}| < 2\sin(\alpha_\text{obj}/2)/\lambda$, siendo $\mathbf{c}$ el centro del diafragma). Si pasan menos de dos haces, el cálculo se detiene con un mensaje que pide agrandar el diafragma.
+Limita las ondas difractadas que atraviesan el diafragma objetivo. De los haces seleccionados tomando como objetivo el número indicado en **Ondas**, contribuyen a la imagen los que cumplen $|\mathbf{g}-\mathbf{c}| < 2\sin(\alpha_\text{obj}/2)/\lambda$ ($\mathbf{c}$: centro del diafragma). Si pasan menos de dos haces, el cálculo se detiene con un mensaje que pide agrandar el diafragma.
 
 - **Tamaño** : semiángulo del diafragma objetivo (mrad, por defecto 12). Cuanto menor es, más ondas difractadas de ángulo alto se cortan y más se suavizan los detalles de alta resolución. Se muestra el radio equivalente en el espacio recíproco $\sin\theta/\lambda$ (nm⁻¹).
 - **Desplaz. X** / **Y** : desplazamiento del centro del diafragma objetivo (mrad). Se utiliza para imágenes de campo oscuro con diafragma desplazado; la iluminación en sí no se inclina.
@@ -104,10 +104,10 @@ Limita las ondas difractadas que atraviesan el diafragma objetivo. En el cálcul
 
 Selecciona cómo se incluye la coherencia parcial (β y la dispersión del foco δ). La onda de salida se calcula para una única dirección de incidencia (el eje del haz); la dispersión de la iluminación y la dispersión de energía solo intervienen a través de las funciones envolventes siguientes.
 
-- **Imagen lineal** (modelo cuasicoherente) : de bajo coste computacional. Cada onda difractada $\psi_g$ de la onda de salida dinámica se multiplica por $\exp[-i\chi(g)]\,E_\text{s}(g)\,E_\text{c}(g)$ y las ondas se suman coherentemente: $I(\mathbf{r}) = \left|\sum_g \psi_g\,e^{-i\chi(g)}\,E_\text{s}(g)\,E_\text{c}(g)\,e^{2\pi i\,\mathbf{g}\cdot\mathbf{r}}\right|^2$. Es precisa cuando la imagen está dominada por la interferencia con el haz transmitido (muestras delgadas).
-- **Coef. cruz. de transm.** (coeficiente de transmisión cruzada) : de alto coste computacional pero más preciso. Se suma cada par de haces $(g,h)$ con la envolvente mutua, y es el modelo que debe usarse con dispersores fuertes que excitan muchas ondas difractadas intensas. El coste crece con el cuadrado del número de haces dentro del diafragma.
+- **Imagen lineal** (modelo cuasicoherente) : de bajo coste computacional. Cada onda difractada $\psi_g$ de la onda de salida dinámica se multiplica por $\exp[-i\chi(g)]\,E_\text{s}(g)\,E_\text{c}(g)$ y las ondas se suman coherentemente. Es precisa cuando la imagen está dominada por la interferencia con el haz transmitido (muestras delgadas).
+- **Coef. cruz. de transm.** (coeficiente de transmisión cruzada, TCC) : se suma cada par de haces $(g,h)$ con la envolvente mutua. El coste crece con el cuadrado del número de haces dentro del diafragma, pero la interferencia entre ondas difractadas se trata con más precisión; úselo con dispersores fuertes que excitan muchas ondas difractadas intensas.
 
-Para más detalles, consulte el [Apéndice A3.2 — Formación de la imagen HRTEM](../appendix/a3-bloch-wave/hrtem.md).
+Para las ecuaciones, consulte el [Apéndice A3.2 — Formación de la imagen HRTEM](../appendix/a3-bloch-wave/hrtem.md).
 
 ---
 
@@ -135,7 +135,7 @@ Barrer a la vez el espesor y el desenfoque produce una matriz de imágenes de fi
 ![Propiedades de imagen](../../assets/cap-es-auto/FormImageSimulator.splitContainer1.groupBoxSimulation.panelModeOptions.panelImageProperties.groupBoxImageProperty.png)
 
 - **Tamaño (An×Al)** : número de píxeles de la imagen simulada (512×512 por defecto).
-- **Resolución** : resolución de muestreo (pm/px, por defecto 2). El campo de visión es Tamaño × Resolución, de modo que un valor menor muestrea las franjas con más finura sobre un área menor. La imagen se sintetiza mediante una suma de Fourier directa sobre los haces en cada píxel (sin FFT), por lo que el tiempo de cálculo depende del número de píxeles y del número de haces, no de este valor.
+- **Resolución** : resolución de muestreo (pm/px, por defecto 2). El campo de visión es Tamaño × Resolución, de modo que un valor menor muestrea las franjas con más finura sobre un área menor. El tiempo de cálculo depende del número de píxeles y del número de haces, no de este valor.
 
 ---
 

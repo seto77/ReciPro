@@ -1,6 +1,6 @@
 # Annexe A1.1. Système de coordonnées fondamental et orientation du cristal
 
-Cette page définit le **système de coordonnées fondamental (d'orientation)** de ReciPro, utilisé partout où une rotation du cristal intervient (Fenêtre principale, Visualiseur de structure, Stéréonet, Géométrie de rotation et simulation de diffraction), ainsi que la manière dont l'orientation initiale d'un cristal et la rotation par angles d'Euler sont exprimées. Le système distinct utilisé pour placer le détecteur dans le **Simulateur de diffraction** est décrit dans [A1.2. Système de coordonnées pour la simulation de diffraction](2-diffraction.md).
+Cette page définit le **système de coordonnées fondamental (d'orientation)** de ReciPro ainsi que la manière dont l'orientation initiale d'un cristal et la rotation par angles d'Euler sont exprimées. Le système distinct utilisé pour placer le détecteur dans le **Simulateur de diffraction** est décrit dans [A1.2. Système de coordonnées pour la simulation de diffraction](2-diffraction.md).
 
 ---
 
@@ -18,7 +18,7 @@ ReciPro utilise un **système de coordonnées dextrogyre** fixé au moniteur :
 
 La **direction du faisceau** correspond à la direction d'observation (en regardant dans le moniteur), c'est-à-dire l'axe <span class="rp-blue">$-Z$</span>.
 
-La plupart des opérations dans ReciPro ne concernent que des *directions* (exprimées sous forme de matrices de rotation 3×3) et ne nécessitent pas d'origine explicite. La seule exception est la fonction **Simulateur de diffraction**, qui nécessite une origine explicite — voir [A1.2. Système de coordonnées pour la simulation de diffraction](2-diffraction.md).
+La plupart des opérations dans ReciPro ne concernent que des *directions* (exprimées sous forme de matrices de rotation 3×3) et ne nécessitent pas d'origine explicite. La seule exception est le **Simulateur de diffraction**.
 
 ## Orientation initiale du cristal
 
@@ -49,6 +49,6 @@ L'orientation du cristal est exprimée à l'aide de trois angles d'Euler <span c
 
 ![Axes de rotation des angles d'Euler — Φ (jaune), θ (cyan), Ψ (magenta) — à 0° (haut) et à 15° (bas)](../../../assets/references/Coordinates3.png){width=400px}
 
-Les trois angles forment une **hiérarchie** : <span class="rp-olive">$\Phi$</span> est la rotation la plus élevée, suivie de <span class="rp-cyan">$\theta$</span>, puis de <span class="rp-magenta">$\Psi$</span>. La direction d'un axe inférieur dépend de l'état des rotations supérieures. Par exemple, lorsque <span class="rp-olive">$\Phi$</span> = <span class="rp-cyan">$\theta$</span> = <span class="rp-magenta">$\Psi$</span> = 15°, l'axe <span class="rp-olive">$\Phi$</span> coïncide encore avec <span class="rp-blue">$Z$</span>, mais les axes <span class="rp-cyan">$\theta$</span> et <span class="rp-magenta">$\Psi$</span> ne s'alignent en général avec aucun des axes <span class="rp-red">$X$</span>, <span class="rp-green">$Y$</span> ou <span class="rp-blue">$Z$</span>.
+La direction d'un axe inférieur dépend de l'état des rotations supérieures. Par exemple, lorsque <span class="rp-olive">$\Phi$</span> = <span class="rp-cyan">$\theta$</span> = <span class="rp-magenta">$\Psi$</span> = 15°, l'axe <span class="rp-olive">$\Phi$</span> coïncide encore avec <span class="rp-blue">$Z$</span>, mais les axes <span class="rp-cyan">$\theta$</span> et <span class="rp-magenta">$\Psi$</span> ne s'alignent en général avec aucun des axes <span class="rp-red">$X$</span>, <span class="rp-green">$Y$</span> ou <span class="rp-blue">$Z$</span>.
 
-> La fenêtre **Géométrie de rotation** peut réexprimer cette orientation dans une convention d'angles d'Euler arbitraire, spécifique à l'expérience (par exemple pour la faire correspondre à un goniomètre de laboratoire). Voir [4. Géométrie de rotation](../../4-rotation-geometry.md).
+> La fenêtre **Géométrie de rotation** peut exprimer la même orientation avec d'autres axes et un autre ordre de rotation, par exemple pour la faire correspondre à un goniomètre de laboratoire. Voir [4. Géométrie de rotation](../../4-rotation-geometry.md).

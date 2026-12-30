@@ -1,6 +1,6 @@
 # 附錄 A1.1. 基本座標系與晶體取向
 
-本頁定義 ReciPro 的**基本（取向）座標系**，它用於一切涉及晶體旋轉的場合（主視窗、結構檢視器、極網、旋轉幾何以及繞射模擬），並說明如何表示晶體的初始取向與歐拉角旋轉。在**繞射模擬器**中用於放置偵測器的另一套座標系，於 [A1.2. 繞射模擬的座標系](2-diffraction.md) 中描述。
+本頁定義 ReciPro 的**基本（取向）座標系**，並說明如何表示晶體的初始取向與歐拉角旋轉。在**繞射模擬器**中用於放置偵測器的另一套座標系，於 [A1.2. 繞射模擬的座標系](2-diffraction.md) 中描述。
 
 ---
 
@@ -18,7 +18,7 @@ ReciPro 採用固定於顯示器上的**右手座標系**：
 
 **電子束方向**對應於觀察方向（朝顯示器內看），即 <span class="rp-blue">$-Z$</span> 軸。
 
-ReciPro 中的大多數操作只涉及*方向*（以 3×3 旋轉矩陣表示），並不需要明確的原點。唯一的例外是**繞射模擬器**功能，它需要一個明確的原點——參見 [A1.2. 繞射模擬的座標系](2-diffraction.md)。
+ReciPro 中的大多數操作只涉及*方向*（以 3×3 旋轉矩陣表示），並不需要明確的原點。唯一的例外是**繞射模擬器**。
 
 ## 晶體的初始取向
 
@@ -49,6 +49,6 @@ ReciPro 中的大多數操作只涉及*方向*（以 3×3 旋轉矩陣表示）�
 
 ![歐拉角旋轉軸 — Φ（黃）、θ（青）、Ψ（洋紅）— 在 0°（上）和 15°（下）時所示](../../../assets/references/Coordinates3.png){width=400px}
 
-這三個角度構成一個**層級**：<span class="rp-olive">$\Phi$</span> 是最高級的旋轉，其次是 <span class="rp-cyan">$\theta$</span>，再次是 <span class="rp-magenta">$\Psi$</span>。較低級軸的方向取決於較高級旋轉的狀態。例如，當 <span class="rp-olive">$\Phi$</span> = <span class="rp-cyan">$\theta$</span> = <span class="rp-magenta">$\Psi$</span> = 15° 時，<span class="rp-olive">$\Phi$</span> 軸仍與 <span class="rp-blue">$Z$</span> 重合，但 <span class="rp-cyan">$\theta$</span> 軸與 <span class="rp-magenta">$\Psi$</span> 軸通常與 <span class="rp-red">$X$</span>、<span class="rp-green">$Y$</span>、<span class="rp-blue">$Z$</span> 中的任何一個都不一致。
+較低級軸的方向取決於較高級旋轉的狀態。例如，當 <span class="rp-olive">$\Phi$</span> = <span class="rp-cyan">$\theta$</span> = <span class="rp-magenta">$\Psi$</span> = 15° 時，<span class="rp-olive">$\Phi$</span> 軸仍與 <span class="rp-blue">$Z$</span> 重合，但 <span class="rp-cyan">$\theta$</span> 軸與 <span class="rp-magenta">$\Psi$</span> 軸通常與 <span class="rp-red">$X$</span>、<span class="rp-green">$Y$</span>、<span class="rp-blue">$Z$</span> 中的任何一個都不一致。
 
-> **旋轉幾何**視窗可以將此取向用任意的、特定於實驗的歐拉角約定重新表示（例如，以匹配實驗室的測角儀）。參見 [4. 旋轉幾何](../../4-rotation-geometry.md)。
+> **旋轉幾何**視窗可以用其他旋轉軸與旋轉順序表示同一取向，例如用以匹配實驗室的測角儀。參見 [4. 旋轉幾何](../../4-rotation-geometry.md)。

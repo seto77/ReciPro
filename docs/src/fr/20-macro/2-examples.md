@@ -1,8 +1,6 @@
 # Exemples de macros
 
-Exemples pratiques pour les macros ReciPro. Les premiers sont des introductions accessibles aux débutants ; les exemples suivants montrent des opérations par lots.
-
-> **Note** : L'API de macro ReciPro est accessible sous la forme `ReciPro.ClassName.Member`. Le popup d'autocomplétion insère toujours le préfixe complet `ReciPro.`, de sorte que vous avez rarement besoin de le taper à la main.
+L'API de macro s'appelle sous la forme `ReciPro.ClassName.Member`. Pour l'éditeur, voir [20. Macro](index.md).
 
 ---
 
@@ -10,7 +8,7 @@ Exemples pratiques pour les macros ReciPro. Les premiers sont des introductions 
 
 ### A. Boucle de base
 
-Pour vous familiariser avec l'éditeur, exécutez cet exemple avec **Step by step** et observez l'évolution de `i` et de `sq` dans le panneau de débogage. L'éditeur de macros n'affiche pas la sortie de `print()`.
+Exécutez cet exemple avec **Step by step** et observez l'évolution de `i` et de `sq` dans le panneau de débogage (l'éditeur de macros n'affiche pas la sortie de `print()`).
 
 ```python
 # Loop 10 times and compute the squares.
@@ -20,7 +18,7 @@ for i in range(10):
 
 ### B. Utiliser le module math
 
-Le module `math` est importé automatiquement au démarrage. Utilisez-le directement.
+Le module `math` est disponible sans `import`.
 
 ```python
 r = 5.0
@@ -74,8 +72,6 @@ ReciPro.Dir.ProjectAlongAxis(0, 0, 1)
 
 ### 1. Enregistrer les clichés de diffraction de tous les cristaux
 
-Cet exemple utilise la diffraction cinématique. `SkipRendering` ne désactive le tracé des taches qu'en diffraction dynamique.
-
 ```python
 folder = ReciPro.File.GetDirectoryPath()
 
@@ -83,7 +79,6 @@ ReciPro.DifSim.Open()
 ReciPro.DifSim.Source_Electron()
 ReciPro.DifSim.Energy = 200  # 200 keV
 ReciPro.DifSim.Calc_Kinematical()
-ReciPro.DifSim.SkipRendering = True
 
 for i in range(ReciPro.CrystalList.Count):  # tous les cristaux de la liste
     ReciPro.CrystalList.SelectedIndex = i
@@ -92,8 +87,6 @@ for i in range(ReciPro.CrystalList.Count):  # tous les cristaux de la liste
     ReciPro.DifSim.SaveAsPng(folder + name + "_001.png")
     ReciPro.Dir.ProjectAlongAxis(1, 1, 0)
     ReciPro.DifSim.SaveAsPng(folder + name + "_110.png")
-
-ReciPro.DifSim.SkipRendering = False
 ```
 
 ### 2. Faire tourner et capturer des instantanés
@@ -150,11 +143,8 @@ ReciPro.File.SaveText(info, "spot_info.csv")
 
 ## Astuces
 
-- **Inspection des valeurs**. L'éditeur de macros n'affiche pas la sortie de `print()`. Une exécution externe permet de la récupérer. Dans l'éditeur, utilisez **Step by step** et observez le panneau de débogage qui affiche les variables locales à chaque ligne.
-- **`math` est pré-importé** : `math.sqrt(x)`, `math.sin(x)`, `math.pi`, `math.radians(deg)` sont disponibles sans `import math`.
-- **Accélération des lots** : `ReciPro.DifSim.SkipRendering = True` ne supprime le dessin des taches qu'en mode **dynamique** (le calcul lui-même s'exécute toujours, ce qui convient aux lots de `SpotInfo()` ; les images enregistrées n'auront pas de taches). Réinitialisez-le à `False` ensuite. Sans effet en mode cinématique / erreur d'excitation.
-- **Attendre le rendu** : appelez `ReciPro.Sleep(ms)` pour suspendre l'exécution lorsque l'interface graphique doit rattraper son retard.
-- **Autocomplétion** : le popup affiche la forme complète `ReciPro.Class.Member`. Tapez quelques lettres et confirmez avec `Enter` ou `Tab`.
+- **Accélération des lots** : `ReciPro.DifSim.SkipRendering = True` ne supprime le dessin des taches qu'en mode **dynamique**. Le calcul s'exécute toujours, ce qui convient aux lots de `SpotInfo()` (les images enregistrées n'auront pas de taches). Réinitialisez-le à `False` ensuite.
+- **Attendre le rendu** : appelez `ReciPro.Sleep(ms)` lorsque l'interface graphique doit rattraper son retard.
 
 ---
 

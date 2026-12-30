@@ -24,22 +24,20 @@
 | 理解空間群符號與群–子群關係 | [2. 對稱性資訊](2-symmetry-information.md) | [附錄 A4. 對稱性與空間群](appendix/a4-symmetry-space-groups/index.md)、[空間群符號與對稱性示意圖](appendix/a4-symmetry-space-groups/symbols-and-diagrams.md)、[群與子群的關係](appendix/a4-symmetry-space-groups/group-subgroup-relations.md) |
 
 ## 功能
-* **完整的圖形使用者介面**：可透過選單和控制項操作 ReciPro，也可拖放檔案載入晶體、執行巨集，或由外部程式控制 ReciPro。
-* **晶體清單** : 同時管理多個晶體；無需為每個晶體個別開啟視窗。
-* **空間群資料庫** : 內建資料庫涵蓋 International Tables Volume A 的 230 個空間群，以及 530 個 Hall 符號，並含對稱元素、維科夫位置與消光規則。對稱元素與一般位置可繪製為 *International Tables* Vol. A 風格的示意圖（參見 [2. 對稱性資訊](2-symmetry-information.md)）。
+* **完整的圖形使用者介面** : 以選單和控制項操作 ReciPro，也可拖放檔案載入晶體。
+* **晶體清單** : 同時管理多個晶體。
+* **空間群資料庫** : 收錄 International Tables Volume A 的 230 個空間群與 530 個 Hall 符號，含對稱元素、Wyckoff 位置與消光規則。可繪製對稱元素與一般位置的示意圖（參見 [2. 對稱性資訊](2-symmetry-information.md)）。
 * **原子資訊** : 包含元素 H (1) – Cf (98) 的散射因子（X 射線、電子、中子）、特徵 X 射線能量、同位素比等。
-* **靈活的晶體旋轉** : 可透過晶帶軸/晶面指數或滑鼠拖動來設定取向。六方晶系及採用六方軸的三方晶系支援米勒-布拉維（4 指數 *hkil*）記法。旋轉狀態會在所有模擬視窗之間同步。
-* **繞射模擬** : 運動學與動力學（布洛赫波法）電子繞射、X 射線繞射（包括進動相機與後勞厄相機）、進動電子繞射 (PED) 以及會聚束電子繞射 (CBED)。TEM 試樣台模擬將繞射圖樣與試樣台傾斜角聯繫起來。
-* **HRTEM / STEM 模擬** : 採用部分同調模型的高解析 TEM 影像模擬；含熱漫散射的 STEM。
-* **EBSD 模擬** : 以動力學（Bloch 波）方法計算全球面的 master pattern，並以背向散射電子的蒙地卡羅分布加權後投影到偵測器上；master pattern 可以儲存與讀取。實驗圖樣可透過 Radon 搜尋或字典搜尋進行標定，並可自動校準偵測器幾何（參見 [12. EBSD 模擬](12-ebsd-simulation.md)）。
+* **靈活的晶體旋轉** : 可透過晶帶軸/晶面指數或滑鼠拖動來設定取向，所有模擬視窗都會隨之更新。六方晶系及採用六方軸的三方晶系支援米勒-布拉維（4 指數 *hkil*）記法。
+* **繞射模擬** : 運動學與動力學（布洛赫波法）電子繞射、X 射線繞射（包括進動相機與背反射勞厄相機）、進動電子繞射 (PED) 以及會聚束電子繞射 (CBED)。圖樣可與 TEM 試樣台的傾斜角連動。
+* **HRTEM / STEM 模擬** : 採用部分同調模型的高解析 TEM 影像；含熱漫散射的 STEM 影像。
+* **EBSD 模擬** : 以背向散射電子的蒙地卡羅分布對全球面的主圖樣（布洛赫波法）加權，再投影到偵測器上。實驗圖樣可用 Radon 搜尋或字典搜尋標定，並可自動校準偵測器幾何（參見 [12. EBSD 模擬](12-ebsd-simulation.md)）。
 * **電子軌跡** : 試樣中電子軌跡的蒙地卡羅模擬（參見 [8. 電子軌跡](8-electron-trajectory.md)）。
-* **斑點標定** : [Spot ID v2](11-spot-id-v2.md) 自實驗影像中偵測、擬合並標定繞射斑點。[Spot ID v1](10-spot-id.md) 依手動輸入的斑點間距離與角度搜尋晶帶軸。
+* **斑點標定** : 偵測並標定實驗影像中的斑點（[Spot ID v2](11-spot-id-v2.md)），以及依手動輸入的斑點間距離與角度搜尋晶帶軸（[Spot ID v1](10-spot-id.md)）。
 * **巨集** : 用於自動化操作的 Python 語法巨集（參見 [20. 巨集](20-macro/index.md)）。
-* **淺色 / 深色佈景主題** : 介面支援可選的淺色或深色配色模式。
+* **淺色 / 深色佈景主題**
 
 ## 系統需求
-
-以下要求適用於 v.4.952 及更新版本。更早的版本需要較舊的 .NET Desktop Runtime：v.4.910–v.4.951 需要 10.0，v.4.895–v.4.909 需要 9.0。
 
 | 項目 | 最低需求 | 建議配置 |
 |------|---------|-------------|
@@ -48,20 +46,20 @@
 | 記憶體 | - | 16 GB 或更多 |
 | CPU | - | 8 核以上（用於動力學計算） |
 
-**Windows on ARM（原生，實驗性）** : 實驗性的原生 ARM64 可攜套件（`ReciPro-v.X_arm64.zip`，自包含 — 無需安裝 .NET Runtime）可在[發布頁面](https://github.com/seto77/ReciPro/releases/latest)取得。常規的 x64 套件也可在 ARM64 Windows 上透過內建模擬執行。安裝說明與限制請參見[疑難排解](troubleshooting.md#windows-on-arm)。
+**Windows on ARM** : 實驗性的原生 ARM64 可攜套件（`ReciPro-v.X_arm64.zip`）可在[發布頁面](https://github.com/seto77/ReciPro/releases/latest)取得。常規的 x64 套件也可透過模擬執行。安裝說明與限制請參見[疑難排解](troubleshooting.md#windows-on-arm)。
 
-**macOS（非官方）** : ReciPro 官方僅支援 Windows，但據回報，**win-x64** 可攜 ZIP 套件可在 macOS（Apple Silicon）上透過 Sikarugir Wine 封裝器結合 Mesa3D OpenGL 驅動程式執行。一份使用者發布的安裝指南位於 <https://github.com/Ryo-fkushima/ReciPro_macOS_memo>。請注意，此途徑並非官方支援，且某些符號（Å、上標、箭頭）可能顯示不正確。ARM64 ZIP **無法**在 macOS + Wine 上執行，而目前的 x64 + Rosetta 2 途徑預計自 macOS 28（2027 年秋季）起將停止運作 — 詳情請參見[疑難排解](troubleshooting.md#mac-linux)。
+**macOS（非官方）** : ReciPro 官方僅支援 Windows，但據回報，**win-x64** 可攜 ZIP 可透過 Wine 封裝器在 macOS（Apple Silicon）上執行。步驟與限制請參見[疑難排解](troubleshooting.md#mac-linux)。
 
 ## 如何使用本手冊
 
-此 GitHub Pages 手冊是目前的權威來源。可使用左側導覽依章節瀏覽，或使用頁首中的搜尋來查找某個功能名稱或 UI 標籤。舊版 PDF 手冊僅作存檔參考保留。
+此 GitHub Pages 手冊是目前的版本。可使用左側導覽依章節瀏覽，或使用頁首中的搜尋來查找某個功能名稱或 UI 標籤。舊版 PDF 手冊僅供參考。
 
 * **存檔 PDF（英文）：** <https://raw.githubusercontent.com/seto77/ReciPro/master/ReciPro/doc/ReciProManual(en).pdf>
 * **存檔 PDF（日文）：** <https://raw.githubusercontent.com/seto77/ReciPro/master/ReciPro/doc/ReciProManual(ja).pdf>
 
 ## 快速開始
 1. 從 [Releases](https://github.com/seto77/ReciPro/releases/latest) 下載並安裝。
-2. 從內建清單（66 個晶體）中選擇一個晶體。你也可以匯入 CIF 檔案或使用 [CSManager](https://github.com/seto77/CSManager)。
+2. 從內建清單（66 個晶體）中選擇一個晶體。您也可以匯入 CIF 檔案或使用 [CSManager](https://github.com/seto77/CSManager)。
 3. 從右側面板呼叫各項功能：結構檢視器、極網、繞射模擬器、HRTEM/STEM 模擬器等。
 4. 透過滑鼠拖動或輸入晶帶軸/晶面指數來旋轉晶體。
 
@@ -71,4 +69,4 @@
 ## 授權條款
 ReciPro 以 [MIT 授權條款](https://github.com/seto77/ReciPro/blob/master/LICENSE.md) 散布。
 
-隨附的內殼游離表**不**在該授權範圍內：它是以 CC BY 4.0 單獨發布的資料集（[DOI 10.5281/zenodo.22643468](https://doi.org/10.5281/zenodo.22643468)）的重新封裝形式。射束交互作用視窗中來源 Temari 所用的隨附原子散射因子表同樣**不**在該授權範圍內：它是以 CC BY 4.0 單獨發布的另一個資料集（[DOI 10.5281/zenodo.22820415](https://doi.org/10.5281/zenodo.22820415)）的重新封裝形式。完整的姓名標示以及其他隨附元件請見 [THIRD-PARTY-NOTICES.md](https://github.com/seto77/ReciPro/blob/master/THIRD-PARTY-NOTICES.md)。
+隨附的內殼游離表（[DOI 10.5281/zenodo.22643468](https://doi.org/10.5281/zenodo.22643468)）以及電子束交互作用視窗中來源 Temari 所用的原子散射因子表（[DOI 10.5281/zenodo.22820415](https://doi.org/10.5281/zenodo.22820415)）**不**在該授權範圍內：它們是以 CC BY 4.0 發布之資料集的重新封裝形式。完整的姓名標示以及其他隨附元件請見 [THIRD-PARTY-NOTICES.md](https://github.com/seto77/ReciPro/blob/master/THIRD-PARTY-NOTICES.md)。

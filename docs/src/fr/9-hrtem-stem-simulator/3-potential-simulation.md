@@ -1,18 +1,18 @@
 # Simulation du potentiel
 
-La **simulation du potentiel** calcule et affiche la distribution 2D du potentiel cristallin. Aucun effet de transfert d'image (aberrations de lentille, détecteur) n'est appliqué : elle visualise le potentiel cristallin projeté lui-même.
+La **simulation du potentiel** calcule et affiche la distribution 2D du potentiel cristallin projeté.
 
 ![Potential mode of the simulator](../../assets/cap-fr-auto/FormImageSimulator-potential.png)
 
-> Cette page couvre tous les réglages qui apparaissent du côté droit lorsque **Image mode = Potential**. Pour l'affichage des résultats, l'ajustement de la luminosité et les autres commandes situées à gauche, voir la [page de présentation](index.md#display-settings).
+> Pour les commandes situées à gauche (affichage du résultat et luminosité), voir la [page de présentation](index.md#display-settings).
 
 ---
 
 ## Présentation
 
-Les électrons à l'intérieur d'un cristal sont diffusés par le potentiel cristallin. Sa distribution sous-tend tous les phénomènes de diffraction et d'imagerie et constitue une information clé pour comprendre la structure cristalline. Comme ce mode n'inclut ni aberrations de lentille ni effets dynamiques dépendant de l'épaisseur, il convient bien à l'examen de la structure elle-même.
+Comme ce mode n'inclut ni aberrations de lentille, ni effets du détecteur, ni effets dynamiques dépendant de l'épaisseur, il convient bien à l'examen de la structure cristalline elle-même.
 
-> **En mode potentiel, les panneaux d'épaisseur de l'échantillon, de normalisation de l'intensité et « Mode unique/série » ne sont pas affichés.** Parmi les conditions MET, seule la tension d'accélération est active.
+> En mode potentiel, les panneaux d'épaisseur de l'échantillon, de normalisation de l'intensité et **Mode unique/série** ne sont pas affichés.
 
 ---
 
@@ -22,7 +22,7 @@ Les électrons à l'intérieur d'un cristal sont diffusés par le potentiel cris
 
 - **Tension d'accél.** — tension d'accélération (kV). Elle définit la longueur d'onde des électrons et sert à calculer les coefficients de Fourier $U_g$ du potentiel.
 
-> **Defocus, Cs, Cc, β, ΔV et la PCTF sont inactifs en mode potentiel** (aucune optique de formation de l'image n'est appliquée) et apparaissent grisés.
+> **Defocus, Cs, Cc, β, ΔV et la CTF sont inactifs en mode potentiel** et apparaissent grisés.
 
 ---
 
@@ -63,7 +63,7 @@ $U_g$ et $U'_g$ peuvent être affichés en même temps (un volet est ajouté pou
 
 ![Ondes](../../assets/cap-fr-auto/FormImageSimulator.splitContainer1.groupBoxSimulation.panelModeOptions.panelImageProperties.groupBoxDiffractedWaves.png)
 
-- Nombre demandé de faisceaux diffractés dont les coefficients de Fourier du potentiel entrent dans la synthèse (80 par défaut). Des valeurs plus grandes incluent des fréquences spatiales plus élevées et reproduisent des détails plus fins du potentiel.
+- Nombre de faisceaux diffractés utilisés dans la synthèse de Fourier du potentiel (80 par défaut). Des valeurs plus grandes incluent des fréquences spatiales plus élevées et reproduisent des détails plus fins du potentiel.
 
 ---
 

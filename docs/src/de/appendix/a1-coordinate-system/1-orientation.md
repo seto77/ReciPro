@@ -1,6 +1,6 @@
 # Anhang A1.1. Grundlegendes Koordinatensystem und Kristallorientierung
 
-Diese Seite definiert ReciPros **grundlegendes (Orientierungs-)Koordinatensystem**, das überall dort verwendet wird, wo eine Kristalldrehung beteiligt ist (Hauptfenster, Strukturansicht, Stereonetz, Rotationsgeometrie und Beugungssimulation), zusammen mit der Art und Weise, wie die Anfangsorientierung eines Kristalls und die Euler-Winkel-Drehung ausgedrückt werden. Das separate System, das zum Platzieren des Detektors im **Beugungssimulator** verwendet wird, ist in [A1.2. Koordinatensystem für die Beugungssimulation](2-diffraction.md) beschrieben.
+Diese Seite definiert ReciPros **grundlegendes (Orientierungs-)Koordinatensystem** und beschreibt, wie die Anfangsorientierung eines Kristalls und die Euler-Winkel-Drehung ausgedrückt werden. Das separate System, das zum Platzieren des Detektors im **Beugungssimulator** verwendet wird, ist in [A1.2. Koordinatensystem für die Beugungssimulation](2-diffraction.md) beschrieben.
 
 ---
 
@@ -18,7 +18,7 @@ ReciPro verwendet ein am Monitor fixiertes **rechtshändiges Koordinatensystem**
 
 Die **Strahlrichtung** entspricht der Blickrichtung (in den Monitor hinein), d. h. der <span class="rp-blue">$-Z$</span>-Achse.
 
-Die meisten Operationen in ReciPro betreffen nur *Richtungen* (ausgedrückt als 3×3-Rotationsmatrizen) und erfordern keinen expliziten Ursprung. Die einzige Ausnahme ist die Funktion **Beugungssimulator**, die einen expliziten Ursprung benötigt — siehe [A1.2. Koordinatensystem für die Beugungssimulation](2-diffraction.md).
+Die meisten Operationen in ReciPro betreffen nur *Richtungen* (ausgedrückt als 3×3-Rotationsmatrizen) und erfordern keinen expliziten Ursprung. Die einzige Ausnahme ist der **Beugungssimulator**.
 
 ## Anfängliche Kristallorientierung
 
@@ -49,6 +49,6 @@ Die Kristallorientierung wird mit drei Euler-Winkeln <span class="rp-olive">$\Ph
 
 ![Euler-Winkel-Rotationsachsen — Φ (gelb), θ (cyan), Ψ (magenta) — bei 0° (oben) und bei 15° (unten)](../../../assets/references/Coordinates3.png){width=400px}
 
-Die drei Winkel bilden eine **Hierarchie**: <span class="rp-olive">$\Phi$</span> ist die höchste Drehung, gefolgt von <span class="rp-cyan">$\theta$</span>, dann <span class="rp-magenta">$\Psi$</span>. Die Richtung einer niedrigeren Achse hängt vom Zustand der höheren Drehungen ab. Zum Beispiel fällt bei <span class="rp-olive">$\Phi$</span> = <span class="rp-cyan">$\theta$</span> = <span class="rp-magenta">$\Psi$</span> = 15° die <span class="rp-olive">$\Phi$</span>-Achse weiterhin mit <span class="rp-blue">$Z$</span> zusammen, doch die <span class="rp-cyan">$\theta$</span>- und <span class="rp-magenta">$\Psi$</span>-Achsen stimmen im Allgemeinen mit keiner der Achsen <span class="rp-red">$X$</span>, <span class="rp-green">$Y$</span> oder <span class="rp-blue">$Z$</span> überein.
+Die Richtung einer niedrigeren Achse hängt vom Zustand der höheren Drehungen ab. Zum Beispiel fällt bei <span class="rp-olive">$\Phi$</span> = <span class="rp-cyan">$\theta$</span> = <span class="rp-magenta">$\Psi$</span> = 15° die <span class="rp-olive">$\Phi$</span>-Achse weiterhin mit <span class="rp-blue">$Z$</span> zusammen, doch die <span class="rp-cyan">$\theta$</span>- und <span class="rp-magenta">$\Psi$</span>-Achsen stimmen im Allgemeinen mit keiner der Achsen <span class="rp-red">$X$</span>, <span class="rp-green">$Y$</span> oder <span class="rp-blue">$Z$</span> überein.
 
-> Das Fenster **Rotationsgeometrie** kann diese Orientierung in einer beliebigen, experimentspezifischen Euler-Winkel-Konvention neu ausdrücken (z. B. um sie an ein Labor-Goniometer anzupassen). Siehe [4. Rotationsgeometrie](../../4-rotation-geometry.md).
+> Das Fenster **Rotationsgeometrie** kann dieselbe Orientierung mit anderen Drehachsen und Drehreihenfolgen ausdrücken, z. B. passend zu einem Labor-Goniometer. Siehe [4. Rotationsgeometrie](../../4-rotation-geometry.md).
