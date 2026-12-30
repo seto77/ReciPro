@@ -51,7 +51,7 @@ Estrutura cristalina 3D com fonte de luz, eixos do cristal e legenda de átomos.
 | Salvar imagem ▸ Imagem principal / Legenda / Eixos cristalinos / Direção da luz | Salvar a visualização principal, a legenda de átomos ou um dos gizmos como PNG |
 | Copiar imagem para a área de transferência ▸ Imagem principal / Legenda / Eixos cristalinos / Direção da luz | Copiar a imagem (Ctrl+Shift+C copia a visualização principal) |
 | Salvar vídeo ▸ Imagem principal / Eixos cristalinos | Salvar em MP4 um vídeo de rotação/translação da visualização principal ou do gizmo dos eixos cristalinos (velocidade, duração, fps, qualidade e assim por diante) |
-| Export 3D model (3MF/STL/GLB)... | Exporta a estrutura exibida para impressão 3D ou visualização na tela. |
+| Exportar modelo 3D (3MF/STL/GLB)... | Exporta a estrutura exibida para impressão 3D ou visualização na tela. |
 
 Menu **Ferramentas**: **Eu gosto do VESTA** (o mesmo que o botão *Como Vesta* da barra de ferramentas) e **Enable DDP** (mostra/oculta a opção *Dual Depth Peeling* em [Modo de transparência](#modo-de-transparência)).
 
@@ -66,9 +66,9 @@ Defina a duração do filme (**Duração**), a taxa de quadros (**FPS**, 1–120
 
 ![Diálogo de configuração de filme](../assets/cap-pt-auto/FormMovie.png)
 
-#### Export 3D model (3MF/STL/GLB)
+#### Exportar modelo 3D (3MF/STL/GLB)
 
-**Export 3D model (3MF/STL/GLB)...** exporta a estrutura exibida para impressão 3D (3MF ou STL) ou visualização na tela (GLB). Só é possível exportar sólidos fechados: átomos (esferas e elipsoides), ligações (cilindros) e poliedros de coordenação. Os rótulos dos átomos, os planos de limite, os planos reticulares e os símbolos dos elementos de simetria não são exportados. A moldura da célula unitária é feita de segmentos de reta, por isso só é substituída por cilindros (com esferas nos vértices) quando você marca a opção correspondente. **Cortar objetos nos planos delimitadores** não é aplicado à saída: os objetos que atravessam os planos limitantes são exportados inteiros (o diálogo o indica).
+**Exportar modelo 3D (3MF/STL/GLB)...** exporta a estrutura exibida para impressão 3D (3MF ou STL) ou visualização na tela (GLB). Só é possível exportar sólidos fechados: átomos (esferas e elipsoides), ligações (cilindros) e poliedros de coordenação. Os rótulos dos átomos, os planos de limite, os planos reticulares e os símbolos dos elementos de simetria não são exportados. A moldura da célula unitária é feita de segmentos de reta, por isso só é substituída por cilindros (com esferas nos vértices) quando você marca a opção correspondente. **Cortar objetos nos planos delimitadores** não é aplicado à saída: os objetos que atravessam os planos limitantes são exportados inteiros (o diálogo o indica).
 
 ![Diálogo Exportar modelo 3D](../assets/cap-pt-auto/FormExport3DModel.png)
 

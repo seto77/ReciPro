@@ -51,7 +51,7 @@ La structure cristalline en 3D, dessinée avec le gizmo de direction de la lumi�
 | Enregistrer l'image ▸ Image principale / Légende / Axes cristallins / Direction de la lumière | Enregistrer la vue principale, la légende des atomes ou l'un des gizmos en PNG |
 | Copier l'image dans le presse-papiers ▸ Image principale / Légende / Axes cristallins / Direction de la lumière | Copier l'image (Ctrl+Shift+C copie la vue principale) |
 | Enregistrer la vidéo ▸ Image principale / Axes cristallins | Enregistrer en MP4 une vidéo de rotation/translation de la vue principale ou du gizmo des axes cristallins (vitesse, durée, fps, qualité, etc.) |
-| Export 3D model (3MF/STL/GLB)... | Exporter la structure affichée pour l'impression 3D ou la visualisation à l'écran |
+| Exporter le modèle 3D (3MF/STL/GLB)... | Exporter la structure affichée pour l'impression 3D ou la visualisation à l'écran |
 
 Menu **Outils** : **J'aime VESTA** (identique au bouton *Comme Vesta* de la barre d'outils) et **Enable DDP** (affiche/masque l'entrée *Dual Depth Peeling* du [Mode de transparence](#mode-de-transparence)).
 
@@ -66,9 +66,9 @@ Réglez la longueur du film (**Durée**), la fréquence d'images (**FPS**, 1–1
 
 ![Boîte de dialogue de réglage du film](../assets/cap-fr-auto/FormMovie.png)
 
-#### Export 3D model (3MF/STL/GLB)
+#### Exporter le modèle 3D (3MF/STL/GLB)
 
-**Export 3D model (3MF/STL/GLB)...** exporte la structure affichée pour l'impression 3D (3MF ou STL) ou la visualisation à l'écran (GLB). Seuls les solides fermés peuvent être exportés : atomes (sphères et ellipsoïdes), liaisons (cylindres) et polyèdres de coordination. Les étiquettes d'atomes, les plans de délimitation, les plans réticulaires et les symboles des éléments de symétrie ne sont pas exportés. Le cadre de la maille est constitué de segments : il n'est remplacé par des cylindres (avec des sphères aux sommets) que si vous cochez l'option correspondante. **Découper les objets aux plans limites** n'est pas appliqué à la sortie : les objets qui traversent les plans limites sont exportés entiers (la boîte de dialogue le signale).
+**Exporter le modèle 3D (3MF/STL/GLB)...** exporte la structure affichée pour l'impression 3D (3MF ou STL) ou la visualisation à l'écran (GLB). Seuls les solides fermés peuvent être exportés : atomes (sphères et ellipsoïdes), liaisons (cylindres) et polyèdres de coordination. Les étiquettes d'atomes, les plans de délimitation, les plans réticulaires et les symboles des éléments de symétrie ne sont pas exportés. Le cadre de la maille est constitué de segments : il n'est remplacé par des cylindres (avec des sphères aux sommets) que si vous cochez l'option correspondante. **Découper les objets aux plans limites** n'est pas appliqué à la sortie : les objets qui traversent les plans limites sont exportés entiers (la boîte de dialogue le signale).
 
 ![Boîte de dialogue Exporter le modèle 3D](../assets/cap-fr-auto/FormExport3DModel.png)
 

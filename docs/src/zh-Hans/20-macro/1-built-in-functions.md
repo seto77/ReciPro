@@ -262,7 +262,7 @@ for i in range(d.SimulateCBED()):
 | `StructureViewer.Open()` | 打开结构查看器窗口 |
 | `StructureViewer.Close()` | 关闭结构查看器窗口 |
 | `StructureViewer.SaveImage(filename)` | 将主视图渲染图像保存为 PNG（像素尺寸取窗口的 **尺寸 (宽×高)** 框）。省略 `filename` 则打开保存对话框 |
-| `StructureViewer.Export3DModel(filename, maxSizeInMM, fixedScaleInMMperNm, includeAtoms, includeBonds, includePolyhedra, polyhedraAsEdges, polyEdgeDiaInMM, includeCellEdges, cellEdgeDiaInMM, thickenBondsToMM)` | 将当前显示的结构导出为 3D 模型（与 **文件** 菜单的 **Export 3D model (3MF/STL/GLB)...** 相同）。格式由扩展名决定（`.stl` = 单色 / `.3mf` = 按元素着色 / `.glb` = 在屏幕上查看）。GLB 保留当前取向，忽略化学键增粗设置。仅 `filename` 为必需。 `maxSizeInMM=80, cellEdgeDiaInMM=2.4, polyEdgeDiaInMM=2.0, thickenBondsToMM=1.2`。 宏使用打印默认值。要与 GLB 对话框一致，请指定 `cellEdgeDiaInMM=0.6, polyEdgeDiaInMM=0.6`。传入 `fixedScaleInMMperNm` > 0 可按同一比例制作多个模型。`filename` 必须以 `.stl`、`.3mf` 或 `.glb` 结尾（不会打开对话框）；返回包含三角形数和输出尺寸的信息字符串 |
+| `StructureViewer.Export3DModel(filename, maxSizeInMM, fixedScaleInMMperNm, includeAtoms, includeBonds, includePolyhedra, polyhedraAsEdges, polyEdgeDiaInMM, includeCellEdges, cellEdgeDiaInMM, thickenBondsToMM)` | 将当前显示的结构导出为 3D 模型（与 **文件** 菜单的 **导出 3D 模型 (3MF/STL/GLB)...** 相同）。格式由扩展名决定（`.stl` = 单色 / `.3mf` = 按元素着色 / `.glb` = 在屏幕上查看）。GLB 保留当前取向，忽略化学键增粗设置。仅 `filename` 为必需。 `maxSizeInMM=80, cellEdgeDiaInMM=2.4, polyEdgeDiaInMM=2.0, thickenBondsToMM=1.2`。 宏使用打印默认值。要与 GLB 对话框一致，请指定 `cellEdgeDiaInMM=0.6, polyEdgeDiaInMM=0.6`。传入 `fixedScaleInMMperNm` > 0 可按同一比例制作多个模型。`filename` 必须以 `.stl`、`.3mf` 或 `.glb` 结尾（不会打开对话框）；返回包含三角形数和输出尺寸的信息字符串 |
 
 ```python
 ReciPro.StructureViewer.Export3DModel('D:/print/NaCl_60mm.stl', maxSizeInMM=60)

@@ -262,7 +262,7 @@ for i in range(d.SimulateCBED()):
 | `StructureViewer.Open()` | 開啟結構檢視器視窗 |
 | `StructureViewer.Close()` | 關閉結構檢視器視窗 |
 | `StructureViewer.SaveImage(filename)` | 將主檢視的算繪影像儲存為 PNG（像素尺寸取視窗的 **尺寸 (寬×高)** 方塊）。省略 `filename` 則開啟儲存對話方塊 |
-| `StructureViewer.Export3DModel(filename, maxSizeInMM, fixedScaleInMMperNm, includeAtoms, includeBonds, includePolyhedra, polyhedraAsEdges, polyEdgeDiaInMM, includeCellEdges, cellEdgeDiaInMM, thickenBondsToMM)` | 將目前顯示的結構匯出為 3D 模型，與 **檔案** 選單的 **Export 3D model (3MF/STL/GLB)...** 相同。副檔名決定格式（`.stl` 為單色，`.3mf` 依元素著色，`.glb` 供螢幕檢視）。GLB 保留目前的取向，忽略鍵的加粗設定。只有 `filename` 為必填項目。 `maxSizeInMM=80, cellEdgeDiaInMM=2.4, polyEdgeDiaInMM=2.0, thickenBondsToMM=1.2`。 巨集使用列印預設值。若要與 GLB 對話方塊一致，請指定 `cellEdgeDiaInMM=0.6, polyEdgeDiaInMM=0.6`。傳入 `fixedScaleInMMperNm` > 0 可以同一比例製作多個模型。`filename` 必須以 `.stl`、`.3mf` 或 `.glb` 結尾（不會開啟對話方塊）；傳回含三角形數與輸出尺寸的資訊字串 |
+| `StructureViewer.Export3DModel(filename, maxSizeInMM, fixedScaleInMMperNm, includeAtoms, includeBonds, includePolyhedra, polyhedraAsEdges, polyEdgeDiaInMM, includeCellEdges, cellEdgeDiaInMM, thickenBondsToMM)` | 將目前顯示的結構匯出為 3D 模型，與 **檔案** 選單的 **匯出 3D 模型 (3MF/STL/GLB)...** 相同。副檔名決定格式（`.stl` 為單色，`.3mf` 依元素著色，`.glb` 供螢幕檢視）。GLB 保留目前的取向，忽略鍵的加粗設定。只有 `filename` 為必填項目。 `maxSizeInMM=80, cellEdgeDiaInMM=2.4, polyEdgeDiaInMM=2.0, thickenBondsToMM=1.2`。 巨集使用列印預設值。若要與 GLB 對話方塊一致，請指定 `cellEdgeDiaInMM=0.6, polyEdgeDiaInMM=0.6`。傳入 `fixedScaleInMMperNm` > 0 可以同一比例製作多個模型。`filename` 必須以 `.stl`、`.3mf` 或 `.glb` 結尾（不會開啟對話方塊）；傳回含三角形數與輸出尺寸的資訊字串 |
 
 ```python
 ReciPro.StructureViewer.Export3DModel('D:/print/NaCl_60mm.stl', maxSizeInMM=60)

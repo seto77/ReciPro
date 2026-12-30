@@ -51,7 +51,7 @@ Die 3D-Kristallstruktur, dargestellt zusammen mit dem Lichtrichtungs-Gizmo, dem 
 | Bild speichern ▸ Hauptbild / Legende / Kristallachsen / Lichtrichtung | Die Hauptansicht, die Atomlegende oder eines der Gizmos als PNG speichern |
 | Bild in Zwischenablage kopieren ▸ Hauptbild / Legende / Kristallachsen / Lichtrichtung | Das Bild kopieren (Ctrl+Shift+C kopiert die Hauptansicht) |
 | Video speichern ▸ Hauptbild / Kristallachsen | Ein Rotations-/Translationsvideo der Hauptansicht oder des Kristallachsen-Gizmos als MP4 speichern (Geschwindigkeit, Dauer, fps, Qualität usw.) |
-| Export 3D model (3MF/STL/GLB)... | Die dargestellte Struktur für den 3D-Druck oder die Bildschirmdarstellung exportieren |
+| 3D-Modell exportieren (3MF/STL/GLB)... | Die dargestellte Struktur für den 3D-Druck oder die Bildschirmdarstellung exportieren |
 
 Menü **Werkzeuge**: **Ich mag VESTA** (wie die Symbolleisten-Schaltfläche *Wie Vesta*) und **Enable DDP** (blendet den Eintrag *Dual Depth Peeling* im [Transparenzmodus](#transparenzmodus) ein bzw. aus).
 
@@ -66,9 +66,9 @@ Legen Sie die Filmlänge (**Dauer**), die Bildrate (**FPS**, 1–120) und die En
 
 ![Dialog zur Filmeinstellung](../assets/cap-de-auto/FormMovie.png)
 
-#### Export 3D model (3MF/STL/GLB)...
+#### 3D-Modell exportieren (3MF/STL/GLB)...
 
-**Export 3D model (3MF/STL/GLB)...** exportiert die dargestellte Struktur für den 3D-Druck (3MF oder STL) oder die Bildschirmdarstellung (GLB). Exportiert werden können nur geschlossene Körper — Atome (Kugeln und Ellipsoide), Bindungen (Zylinder) und Koordinationspolyeder. Atombeschriftungen, Begrenzungsflächen, Gitterebenen und die Symbole der Symmetrieelemente werden nicht exportiert. Der Rahmen der Elementarzelle besteht aus Liniensegmenten und wird nur dann durch Zylinder (mit Kugeln an den Ecken) ersetzt, wenn Sie die entsprechende Option aktivieren. **Objekte an Begrenzungsebenen abschneiden** wird auf die Ausgabe nicht angewandt: Objekte, die die Begrenzungsebenen schneiden, werden vollständig exportiert (der Dialog weist darauf hin).
+**3D-Modell exportieren (3MF/STL/GLB)...** exportiert die dargestellte Struktur für den 3D-Druck (3MF oder STL) oder die Bildschirmdarstellung (GLB). Exportiert werden können nur geschlossene Körper — Atome (Kugeln und Ellipsoide), Bindungen (Zylinder) und Koordinationspolyeder. Atombeschriftungen, Begrenzungsflächen, Gitterebenen und die Symbole der Symmetrieelemente werden nicht exportiert. Der Rahmen der Elementarzelle besteht aus Liniensegmenten und wird nur dann durch Zylinder (mit Kugeln an den Ecken) ersetzt, wenn Sie die entsprechende Option aktivieren. **Objekte an Begrenzungsebenen abschneiden** wird auf die Ausgabe nicht angewandt: Objekte, die die Begrenzungsebenen schneiden, werden vollständig exportiert (der Dialog weist darauf hin).
 
 ![Dialog „3D-Modell exportieren“](../assets/cap-de-auto/FormExport3DModel.png)
 

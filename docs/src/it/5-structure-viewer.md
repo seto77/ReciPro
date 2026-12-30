@@ -50,7 +50,7 @@ La struttura cristallina 3-D, disegnata insieme al gizmo della direzione della l
 | Salva immagine ▸ Immagine principale / Legenda / Assi cristallini / Direzione luce | Salvare in PNG la vista principale, la legenda degli atomi o uno dei gizmo |
 | Copia immagine negli appunti ▸ Immagine principale / Legenda / Assi cristallini / Direzione luce | Copiare l'immagine (Ctrl+Shift+C copia la vista principale) |
 | Salva video ▸ Immagine principale / Assi cristallini | Salvare in MP4 un filmato di rotazione/traslazione della vista principale o del gizmo degli assi cristallini (velocità, durata, fps, qualità e così via) |
-| Export 3D model (3MF/STL/GLB)... | Esporta la struttura visualizzata per la stampa 3D o per la visualizzazione a schermo |
+| Esporta modello 3D (3MF/STL/GLB)... | Esporta la struttura visualizzata per la stampa 3D o per la visualizzazione a schermo |
 
 Menu **Strumenti**: **Mi piace VESTA** (equivale al pulsante *Come Vesta* della barra degli strumenti) ed **Enable DDP** (mostra/nasconde la voce *Dual Depth Peeling* in [Modalità di trasparenza](#modalità-di-trasparenza)).
 
@@ -65,9 +65,9 @@ Imposta la lunghezza del filmato (**Durata**), la frequenza dei fotogrammi (**FP
 
 ![Finestra di dialogo delle impostazioni del filmato](../assets/cap-it-auto/FormMovie.png)
 
-#### Export 3D model (3MF/STL/GLB)
+#### Esporta modello 3D (3MF/STL/GLB)
 
-**Export 3D model (3MF/STL/GLB)...** esporta la struttura visualizzata per la stampa 3D (3MF o STL) o per la visualizzazione a schermo (GLB). Si possono esportare solo solidi chiusi: atomi (sfere ed ellissoidi), legami (cilindri) e poliedri di coordinazione. Le etichette degli atomi, i piani di delimitazione, i piani reticolari e i simboli degli elementi di simmetria non vengono esportati. Il telaio della cella elementare è fatto di segmenti, quindi viene sostituito da cilindri (con sfere ai vertici) solo se selezioni l'opzione corrispondente. **Ritaglia oggetti ai piani di delimitazione** non si applica all'output: gli oggetti che attraversano i piani di delimitazione vengono esportati per intero (la finestra di dialogo lo segnala).
+**Esporta modello 3D (3MF/STL/GLB)...** esporta la struttura visualizzata per la stampa 3D (3MF o STL) o per la visualizzazione a schermo (GLB). Si possono esportare solo solidi chiusi: atomi (sfere ed ellissoidi), legami (cilindri) e poliedri di coordinazione. Le etichette degli atomi, i piani di delimitazione, i piani reticolari e i simboli degli elementi di simmetria non vengono esportati. Il telaio della cella elementare è fatto di segmenti, quindi viene sostituito da cilindri (con sfere ai vertici) solo se selezioni l'opzione corrispondente. **Ritaglia oggetti ai piani di delimitazione** non si applica all'output: gli oggetti che attraversano i piani di delimitazione vengono esportati per intero (la finestra di dialogo lo segnala).
 
 ![Finestra di dialogo Esporta modello 3D](../assets/cap-it-auto/FormExport3DModel.png)
 
