@@ -62,6 +62,12 @@ https://github.com/user-attachments/assets/6b0234dd-f2d6-49db-b146-bb74cf6021b6
 * **Windows показывает предупреждение?** SmartScreen или Smart App Control может предупреждать о программах, которые пока скачали немногие. Загружайте ReciPro только с [официальной страницы выпусков](https://github.com/seto77/ReciPro/releases/latest). Версии x64 имеют цифровую подпись; как её проверить, описано в [политике подписи кода](../../CODE_SIGNING.md).
 * **macOS** официально не поддерживается, но сообщалось, что портативный ZIP для x64 работает на Apple Silicon через Wine. См. [руководство](https://github.com/Ryo-fkushima/ReciPro_macOS_memo) Ryo Fukushima (JAMSTEC) и раздел [Устранение неполадок](https://seto77.github.io/ReciPro/ru/troubleshooting/).
 
+## Политика подписи кода
+
+[<img src="https://signpath.org/assets/favicon-50x50.png" alt="SignPath" height="20">](https://about.signpath.io/) Бесплатная подпись кода для Windows предоставлена [SignPath.io](https://about.signpath.io/), сертификат — [SignPath Foundation](https://signpath.org/).
+
+Начиная с версии 4.942 артефакты выпуска (установщик *ReciPro-setup.msi* и портативный *ReciPro.exe*) подписываются с помощью Windows Authenticode в рамках автоматизированного конвейера выпуска, а каждый запрос на подпись перед публикацией проверяется и вручную утверждается сопровождающим. Полная политика — включая область подписи, способ проверки установщика и порядок сообщения о подозрительных файлах — приведена в [CODE_SIGNING.md](../../CODE_SIGNING.md).
+
 ## Цитирование
 
 Если вы используете ReciPro в исследованиях, пожалуйста, цитируйте:
@@ -84,4 +90,3 @@ ReciPro работает на вашем компьютере. В програм
 * ReciPro распространяется по [лицензии MIT](../../LICENSE.md).
 * Таблицы ионизации и один из наборов атомных факторов рассеяния взяты из [Temari](https://github.com/seto77/Temari) и распространяются отдельно по лицензии CC BY 4.0 ([doi:10.5281/zenodo.22643468](https://doi.org/10.5281/zenodo.22643468), [doi:10.5281/zenodo.22820415](https://doi.org/10.5281/zenodo.22820415)). ReciPro содержит их изменённые (переупакованные и заново квантованные) копии. См. [уведомления о стороннем ПО](../../THIRD-PARTY-NOTICES.md).
 * Кристаллографические данные: AMCSD (Downs & Hall-Wallace, 2003, *Am. Mineral.* **88**, 247–250) и COD ([Gražulis et al., 2009](https://doi.org/10.1107/S0021889809016690); [2012](https://doi.org/10.1093/nar/gkr900)).
-* Бесплатную подпись кода для Windows предоставляет [SignPath.io](https://about.signpath.io/), сертификат — [SignPath Foundation](https://signpath.org/).

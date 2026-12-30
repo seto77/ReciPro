@@ -62,6 +62,12 @@ Tutte le modifiche sono elencate nelle [note di rilascio](https://seto77.github.
 * **Windows mostra un avviso?** SmartScreen o Smart App Control possono segnalare un software scaricato ancora da poche persone. Scarica ReciPro solo dalla [pagina ufficiale delle versioni](https://github.com/seto77/ReciPro/releases/latest). Le versioni x64 sono firmate digitalmente; la [politica di firma del codice](../../CODE_SIGNING.md) spiega come verificare la firma.
 * **macOS** non è supportato ufficialmente, ma è stato segnalato che lo ZIP portatile x64 funziona su Apple Silicon tramite Wine. Vedi la [guida](https://github.com/Ryo-fkushima/ReciPro_macOS_memo) di Ryo Fukushima (JAMSTEC) e la pagina [Risoluzione dei problemi](https://seto77.github.io/ReciPro/it/troubleshooting/).
 
+## Politica di firma del codice
+
+[<img src="https://signpath.org/assets/favicon-50x50.png" alt="SignPath" height="20">](https://about.signpath.io/) Firma del codice gratuita su Windows fornita da [SignPath.io](https://about.signpath.io/), certificato della [SignPath Foundation](https://signpath.org/).
+
+Dalla v.4.942 gli artefatti di rilascio (il programma di installazione *ReciPro-setup.msi* e l'eseguibile portatile *ReciPro.exe*) vengono firmati con Windows Authenticode nell'ambito della pipeline di rilascio automatizzata, e ogni richiesta di firma viene esaminata e approvata manualmente dal manutentore prima della pubblicazione. Consulta [CODE_SIGNING.md](../../CODE_SIGNING.md) per la politica completa, compresi l'ambito della firma, la verifica di un programma di installazione e la segnalazione di artefatti sospetti.
+
 ## Citazione
 
 Se usi ReciPro nella tua ricerca, cita:
@@ -84,4 +90,3 @@ L’integrazione IA resta inattiva finché non la registri. Quando la usi, ciò 
 * ReciPro è distribuito con [licenza MIT](../../LICENSE.md).
 * Le tabelle di ionizzazione e uno dei set di fattori di diffusione atomica provengono da [Temari](https://github.com/seto77/Temari) e sono distribuiti separatamente con licenza CC BY 4.0 ([doi:10.5281/zenodo.22643468](https://doi.org/10.5281/zenodo.22643468), [doi:10.5281/zenodo.22820415](https://doi.org/10.5281/zenodo.22820415)). ReciPro ne contiene copie modificate (riconfezionate e riquantizzate). Vedi le [note sulle terze parti](../../THIRD-PARTY-NOTICES.md).
 * Dati cristallografici: AMCSD (Downs & Hall-Wallace, 2003, *Am. Mineral.* **88**, 247–250) e COD ([Gražulis et al., 2009](https://doi.org/10.1107/S0021889809016690); [2012](https://doi.org/10.1093/nar/gkr900)).
-* La firma del codice gratuita per Windows è fornita da [SignPath.io](https://about.signpath.io/), con certificato della [SignPath Foundation](https://signpath.org/).

@@ -62,6 +62,12 @@ ReciPro가 처음이라면 [매뉴얼](https://seto77.github.io/ReciPro/ko/)부�
 * **Windows에서 경고가 표시되나요?** SmartScreen이나 Smart App Control은 아직 다운로드한 사람이 적은 소프트웨어에 경고를 표시할 수 있습니다. ReciPro는 반드시 [공식 릴리스 페이지](https://github.com/seto77/ReciPro/releases/latest)에서 다운로드하세요. x64 버전은 디지털 서명되어 있으며, 확인 방법은 [코드 서명 정책](../../CODE_SIGNING.md)에 있습니다.
 * **macOS**는 공식 지원 대상이 아니지만, x64 포터블 ZIP이 Wine을 통해 Apple Silicon에서 작동한다는 보고가 있습니다. Ryo Fukushima (JAMSTEC)의 [안내](https://github.com/Ryo-fkushima/ReciPro_macOS_memo)와 [문제 해결](https://seto77.github.io/ReciPro/ko/troubleshooting/)을 참조하세요.
 
+## 코드 서명 정책
+
+[<img src="https://signpath.org/assets/favicon-50x50.png" alt="SignPath" height="20">](https://about.signpath.io/) Windows용 무료 코드 서명은 [SignPath.io](https://about.signpath.io/)가 제공하며, 인증서는 [SignPath Foundation](https://signpath.org/)에서 발급합니다.
+
+v.4.942 부터 릴리스 산출물(*ReciPro-setup.msi* 설치 파일과 포터블 *ReciPro.exe*)은 자동화된 릴리스 파이프라인의 일부로 Windows Authenticode 서명이 적용되며, 각 서명 요청은 공개 전에 메인테이너가 검토하고 수동으로 승인합니다. 서명 범위, 설치 파일 검증 방법, 의심스러운 산출물 신고 방법을 포함한 전체 정책은 [CODE_SIGNING.md](../../CODE_SIGNING.md)를 참고하세요.
+
 ## 인용
 
 연구에 ReciPro를 사용했다면 다음 논문을 인용해 주세요.
@@ -84,4 +90,3 @@ AI 연동은 사용자가 등록하기 전까지 작동하지 않습니다. 사�
 * ReciPro는 [MIT 라이선스](../../LICENSE.md)로 배포됩니다.
 * 이온화 데이터 표와 원자 산란 인자 세트 중 하나는 [Temari](https://github.com/seto77/Temari)에서 가져온 것으로, 별도로 CC BY 4.0 라이선스를 따릅니다([doi:10.5281/zenodo.22643468](https://doi.org/10.5281/zenodo.22643468), [doi:10.5281/zenodo.22820415](https://doi.org/10.5281/zenodo.22820415)). ReciPro에는 수정한(다시 묶고 다시 양자화한) 사본이 들어 있습니다. [제3자 고지](../../THIRD-PARTY-NOTICES.md)를 참조하세요.
 * 결정 데이터: AMCSD (Downs & Hall-Wallace, 2003, *Am. Mineral.* **88**, 247–250), COD ([Gražulis et al., 2009](https://doi.org/10.1107/S0021889809016690); [2012](https://doi.org/10.1093/nar/gkr900)).
-* Windows용 무료 코드 서명은 [SignPath.io](https://about.signpath.io/)가, 인증서는 [SignPath Foundation](https://signpath.org/)이 제공합니다.

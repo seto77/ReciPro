@@ -62,6 +62,12 @@ Neu bei ReciPro? Beginnen Sie mit dem [Handbuch](https://seto77.github.io/ReciPr
 * **Windows zeigt eine Warnung?** SmartScreen oder Smart App Control warnt mitunter vor Software, die erst wenige heruntergeladen haben. Laden Sie ReciPro nur von der [offiziellen Releases-Seite](https://github.com/seto77/ReciPro/releases/latest) herunter. Die x64-Versionen sind digital signiert; wie Sie die Signatur prüfen, steht in der [Codesignatur-Richtlinie](../../CODE_SIGNING.md).
 * **macOS** wird nicht offiziell unterstützt. Das portable x64-ZIP läuft Berichten zufolge mit Wine auf Apple Silicon. Siehe die [Anleitung](https://github.com/Ryo-fkushima/ReciPro_macOS_memo) von Ryo Fukushima (JAMSTEC) und die [Fehlerbehebung](https://seto77.github.io/ReciPro/de/troubleshooting/).
 
+## Codesignatur-Richtlinie
+
+[<img src="https://signpath.org/assets/favicon-50x50.png" alt="SignPath" height="20">](https://about.signpath.io/) Kostenlose Codesignatur unter Windows bereitgestellt von [SignPath.io](https://about.signpath.io/), Zertifikat von der [SignPath Foundation](https://signpath.org/).
+
+Seit v.4.942 werden die Release-Artefakte (der Installer *ReciPro-setup.msi* und die portable *ReciPro.exe*) im Rahmen der automatisierten Release-Pipeline mit Windows Authenticode signiert; jede Signaturanforderung wird vor der Veröffentlichung vom Maintainer geprüft und manuell freigegeben. Die vollständige Richtlinie — einschließlich Signaturumfang, Überprüfung eines Installers und Meldung verdächtiger Artefakte — finden Sie in [CODE_SIGNING.md](../../CODE_SIGNING.md).
+
 ## Zitieren
 
 Wenn Sie ReciPro in Ihrer Forschung verwenden, zitieren Sie bitte:
@@ -84,4 +90,3 @@ Die KI-Anbindung ist inaktiv, bis Sie sie registrieren. Wenn Sie sie nutzen, wer
 * ReciPro steht unter der [MIT-Lizenz](../../LICENSE.md).
 * Die Ionisationstabellen und ein Satz der Atomformfaktoren stammen aus [Temari](https://github.com/seto77/Temari) und sind separat unter CC BY 4.0 lizenziert ([doi:10.5281/zenodo.22643468](https://doi.org/10.5281/zenodo.22643468), [doi:10.5281/zenodo.22820415](https://doi.org/10.5281/zenodo.22820415)). ReciPro enthält veränderte (umgepackte und neu quantisierte) Kopien. Siehe [Third-party notices](../../THIRD-PARTY-NOTICES.md).
 * Kristalldaten: AMCSD (Downs & Hall-Wallace, 2003, *Am. Mineral.* **88**, 247–250) und COD ([Gražulis et al., 2009](https://doi.org/10.1107/S0021889809016690); [2012](https://doi.org/10.1093/nar/gkr900)).
-* Die kostenlose Codesignatur für Windows wird von [SignPath.io](https://about.signpath.io/) bereitgestellt, das Zertifikat von der [SignPath Foundation](https://signpath.org/).
