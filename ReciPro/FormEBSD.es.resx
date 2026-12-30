@@ -1156,7 +1156,7 @@ de Monte Carlo.</value>
     <value>Clic derecho / arrastrar un rectángulo con el botón derecho sobre el patrón : Alejar el zoom (×1/1.2) / acercar al rectángulo</value>
   </data>
   <data name="shortcutHint05ToolStripMenuItem.Text" xml:space="preserve">
-    <value>Doble clic sobre el patrón : Seleccionar la subcelda del detector bajo el cursor y mostrar su estadística</value>
+    <value>Doble clic sobre el patrón : Seleccionar la subcelda del detector bajo el cursor y mostrar su estadística (fuera del detector : Anular la selección)</value>
   </data>
   <data name="shortcutHint06ToolStripMenuItem.Text" xml:space="preserve">
     <value>Arrastrar con el botón izquierdo una vista 3D : Rotarla</value>

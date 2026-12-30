@@ -248,8 +248,12 @@ public partial class FormDiffractionSimulatorDynamicCompression : FormBase
         var rotationAxis2019 = Vector3DBase.AngleBetVectors(slipPlane, compressedPlane) < Math.PI / 2 ?
             initialRot * Vector3DBase.VectorProduct(slipPlane, compressedPlane) :
             initialRot * Vector3DBase.VectorProduct(compressedPlane, slipPlane);
+        // 261231Cl 追加 (作者の決定): 外積の長さは sin(面の間の角) なので、下の Acos に渡す前に単位ベクトルにする。スリップ面が圧縮面に平行 (長さ 0) のときは軸が決まらず、以前と同じく (0,0,1) のまわり
+        rotationAxis2019 = rotationAxis2019.Length2 > 1E-20 ? rotationAxis2019.Normarize() : new Vector3DBase(0, 0, 1);
         //(0,0,1)方向をrotationAxis2019に向ける回転行列 (261230Cl 訂正)
-        var m2 = Matrix3D.Rot(Vector3DBase.VectorProduct(new Vector3DBase(0, 0, 1), rotationAxis2019), Math.Acos(rotationAxis2019.Z));
+        //var m2 = Matrix3D.Rot(Vector3DBase.VectorProduct(new Vector3DBase(0, 0, 1), rotationAxis2019), Math.Acos(rotationAxis2019.Z)); // 261231Cl 変更前: ちょうど (0,0,−1) のとき、外積が 0 で回らなかった
+        // 261231Cl 変更: (0,0,±1) のときは X 軸のまわりに回す
+        var m2 = Matrix3D.Rot(rotationAxis2019.X == 0 && rotationAxis2019.Y == 0 ? new Vector3DBase(1, 0, 0) : Vector3DBase.VectorProduct(new Vector3DBase(0, 0, 1), rotationAxis2019), Math.Acos(Math.Clamp(rotationAxis2019.Z, -1, 1)));
 
         //2018モデル。結晶は圧縮軸に垂直な方向を回転軸として回転すると仮定。その回転軸のリストを設定
         List<Vector3DBase> rotationAxes2018 = new List<Vector3DBase>();
@@ -306,7 +310,9 @@ public partial class FormDiffractionSimulatorDynamicCompression : FormBase
                 }
                 else//2019モデルの時
                 {
-                    double sigmaTheta = states[i].depth < back ? thetaC_A + thetaC_B * time1 : thetaC_A * time1 + thetaR_A + thetaR_B * time2, sigmaTheta2 = sigmaTheta * sigmaTheta;
+                    //double sigmaTheta = states[i].depth < back ? thetaC_A + thetaC_B * time1 : thetaC_A * time1 + thetaR_A + thetaR_B * time2, sigmaTheta2 = sigmaTheta * sigmaTheta; // 261231Cl 変更前
+                    // 261231Cl 変更 (作者の決定): 解放域の σ_θ は、圧縮域の a + b·t と解放域の a + b·t の和
+                    double sigmaTheta = thetaC_A + thetaC_B * time1 + (states[i].depth < back ? 0 : thetaR_A + thetaR_B * time2), sigmaTheta2 = sigmaTheta * sigmaTheta;
                     double sigmaOmega = sigmaOmegaC * time1 + sigmaOmegaR * time2, sigmaOmega2 = sigmaOmega * sigmaOmega;
 
                     double stepTheta = (range * sigmaTheta) / ((int)Math.Sqrt(div1) + 1);
@@ -414,8 +420,10 @@ public partial class FormDiffractionSimulatorDynamicCompression : FormBase
             }//ここまで
 
             //ここから揺動のループ
-            var effectiveThickness = states[i].thickness / (shockDirection * new Vector3DBase(0, 0, 1));
-            absorption *= Math.Exp(-numericBoxMassAbsorption.Value * FormDiffractionSimulator.formMain.Crystal.Density * effectiveThickness / 10000);
+            //var effectiveThickness = states[i].thickness / (shockDirection * new Vector3DBase(0, 0, 1)); // 261231Cl 変更前: 圧縮面の法線が −z 側を向くと厚さが負になり、吸収で強くなった
+            var effectiveThickness = states[i].thickness / Math.Abs(shockDirection * new Vector3DBase(0, 0, 1)); // 261231Cl 変更 (作者の決定)
+            if (numericBoxMassAbsorption.Value != 0) // 261231Cl 追加: 圧縮面が入射に平行だと厚さが ∞ で、吸収なし (0) の設定でも 0 × ∞ = NaN になった
+                absorption *= Math.Exp(-numericBoxMassAbsorption.Value * FormDiffractionSimulator.formMain.Crystal.Density * effectiveThickness / 10000);
             foreach (var (rot, weight) in rotationList)
             {
                 var temp = GetDiffractionSpots(rot * initialRot * corrRot, gVector, states[i].thickness * absorption * absorption * weight);//入射と出射で二回absorptionをかける

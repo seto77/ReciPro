@@ -1628,7 +1628,7 @@ E0 から、エネルギー損失の約 95 パーセンタイルを引いた値�
     <value>パターンを右クリック／右ドラッグで矩形 : ズームアウト（×1/1.2）／選択範囲にズームイン</value>
   </data>
   <data name="shortcutHint05ToolStripMenuItem.Text" xml:space="preserve">
-    <value>パターンをダブルクリック : カーソル位置の検出器セルを選択し統計を表示</value>
+    <value>パターンをダブルクリック : カーソル位置の検出器セルを選択し統計を表示（検出器の外 : 選択を解除）</value>
   </data>
   <data name="shortcutHint06ToolStripMenuItem.Text" xml:space="preserve">
     <value>3Dビュー（幾何／マスター球）を左ドラッグ : 回転</value>
