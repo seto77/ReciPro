@@ -191,7 +191,7 @@ CBED · `0 < convergenceMrad ≤ 100` · `0.001 ≤ angularStepMrad ≤ 100` · 
 | Función | Descripción |
 |----------|-------------|
 | `SaveAsTif(filename)` | TIFF. Guarda el patrón con las superposiciones y los colores de pantalla. Sin nombre de archivo se abre un diálogo. |
-| `SaveAsEmf(filename)` | EMF. Guarda el patrón con las superposiciones y los colores de pantalla. Si el nombre de archivo termina en `.svg` o `.pdf`, guarda en SVG o PDF. Sin nombre de archivo se abre un diálogo. <!-- 261219Cl SVG・PDF の保存 (4aef2b1a・88bb3ba1) --> |
+| `SaveAsEmf(filename)` | EMF. Guarda el patrón con las superposiciones y los colores de pantalla. Si el nombre de archivo termina en `.svg` o `.pdf`, guarda en SVG o PDF. Sin nombre de archivo se abre un diálogo. |
 | `SaveAsPng(filename)` | Guardar el patrón actual como PNG; omite `filename` para abrir un diálogo |
 | `SpotInfo()` | Obtener los datos de reflexiones como cadena CSV. En SAED dinámica, φ es la amplitud compleja en la superficie de salida. En PED, `φ_re` es la raíz cuadrada de la intensidad promediada sobre las orientaciones y `φ_im` es cero. |
 
@@ -226,7 +226,7 @@ Controla [Spot ID v2](../11-spot-id-v2.md) desde una macro: cargar una imagen o 
 | Función | Descripción |
 |---------|-------------|
 | `SpotID.LoadFile(filename)` | Cargar un archivo igual que **Archivo > Cargar**: `.csv` se lee como lista de puntos (antes debe haberse cargado una imagen) y cualquier otra extensión como imagen de patrón de difracción (dm3, dm4, mrc, ipa, tif y otros formatos admitidos). Omite `filename` para abrir un diálogo de archivo |
-| `SpotID.FindSpots()` | Detectar los puntos de la imagen cargada y ajustarlos, como hace el botón **Detectar & ajustar puntos** <!-- 261105Cl 監査: ボタン名を FormSpotIDV2.resx に合わせた --> |
+| `SpotID.FindSpots()` | Detectar los puntos de la imagen cargada y ajustarlos, como hace el botón **Detectar & ajustar puntos** |
 | `SpotID.Identify()` | Buscar orientaciones que expliquen los puntos detectados, como hace el botón **Identificar reflexiones**, y devolver el número de candidatos. Se prueban los cristales seleccionados en la lista de cristales de la ventana principal. Devuelve 0 sin buscar cuando no hay ninguna imagen cargada, hay menos de dos puntos registrados o no hay ningún cristal seleccionado |
 | `SpotID.CandidateList()` | Devolver la lista de orientaciones candidatas como texto CSV |
 | `SpotID.SpotList()` | Devolver los puntos observados como texto CSV, con las mismas columnas que el botón **Guardar** de **Información del punto**. Combínalo con `File.SaveText()` para escribir un archivo que `LoadFile()` pueda volver a leer |
@@ -239,13 +239,13 @@ Controla [Spot ID v2](../11-spot-id-v2.md) desde una macro: cargar una imagen o 
 |-----------|------|-------------|
 | `Energy` | double | Energía del haz (keV para rayos X y electrones, meV para neutrones) |
 | `CameraLength` | double | Longitud de cámara (mm) |
-| `PixelSizeInMM` | double | Tamaño de píxel (mm). Escribirlo cambia la unidad del tamaño de píxel a mm; leerlo devuelve el valor convertido a mm sin cambiar la unidad <!-- 261105Cl 監査: Macro.cs の Help 文 (I6) --> |
+| `PixelSizeInMM` | double | Tamaño de píxel (mm). Escribirlo cambia la unidad del tamaño de píxel a mm; leerlo devuelve el valor convertido a mm sin cambiar la unidad |
 | `PixelSizeInNMinv` | double | Tamaño de píxel (nm⁻¹). Escribirlo cambia la unidad a nm⁻¹; leerlo devuelve el valor convertido a nm⁻¹ sin cambiar la unidad |
 | `MaxNumberOfSpots` | int | Número máximo de puntos que `FindSpots()` puede detectar |
 | `NearestNeighbor` | int | Separación mínima permitida entre puntos detectados (píxeles) |
 | `FittingRange` | double | Radio de la región alrededor de cada punto empleada en el ajuste del pico (píxeles) |
 | `AcceptableError` | double | Tolerancia de la diferencia relativa de espaciado *d* al emparejar puntos con reflexiones (%) |
-| `IgnoreProhibitedReflections` | bool | Ignorar las reflexiones prohibidas cinemáticamente, que aun así pueden aparecer por difracción múltiple. Siempre `true` para rayos X y neutrones; un valor asignado entonces surte efecto cuando la fuente vuelve a ser de electrones <!-- 261106Cl 作者の決定 I4 --> |
+| `IgnoreProhibitedReflections` | bool | Ignorar las reflexiones prohibidas cinemáticamente, que aun así pueden aparecer por difracción múltiple. Siempre `true` para rayos X y neutrones; un valor asignado entonces surte efecto cuando la fuente vuelve a ser de electrones |
 | `MultiGrain` | bool | Buscar varios granos; `False` significa un solo grano |
 | `MaxNumberOfGrains` | int | Número máximo de orientaciones de grano buscadas cuando `MultiGrain` es `True` |
 | `NumberOfDetectedSpots` | int | Número de puntos detectados (solo lectura) |
@@ -371,7 +371,7 @@ Estas tres clases de simulación de imágenes comparten muchos miembros. Para ev
 | Función | Descripción |
 |----------|-------------|
 | `ReciPro.ApiVersion` | Versión de la API de macros (int). `ReciPro.ApiVersion >= 1` → `CrystalList.SelectByName`. `ReciPro.ApiVersion >= 2` → `DifSim.SimulateCBED`, TIFF, EMF. `ReciPro.ApiVersion >= 3` → `Dir.StereonetPosition`, `Crystal.ElectronTrajectoryStatistics` |
-| `ReciPro.Sleep(ms)` | Esperar el número de milisegundos especificado. Se llama como `ReciPro.Sleep(ms)` <!-- 261105Cl 監査: エディタの関数表にも出るようになった (41cb5a7b) --> |
+| `ReciPro.Sleep(ms)` | Esperar el número de milisegundos especificado. Se llama como `ReciPro.Sleep(ms)` |
 
 ---
 

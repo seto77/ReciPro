@@ -141,13 +141,13 @@ Euler angles are not unique at gimbal positions (θ = 0 or 180°): `GetEuler()` 
 
 | Property | Type | Description |
 |----------|------|-------------|
-| `Energy` | double | <!-- 261105Cl コードから起こした修正。別担当がコードと再照合済み (誤りは訂正) (根拠: Macro.cs:DifSimClass.Energy) --> Energy (keV for X-rays and electrons, meV for neutrons) |
-| `Wavelength` | double | <!-- 261105Cl コードから起こした修正。別担当がコードと再照合済み (誤りは訂正) (根拠: Macro.cs:DifSimClass.Wavelength / WaveLengthControl.cs:WaveLength) --> Wavelength (nm) |
+| `Energy` | double | Energy (keV for X-rays and electrons, meV for neutrons) |
+| `Wavelength` | double | Wavelength (nm) |
 | `Thickness` | double | Specimen thickness (nm) |
 | `NumberOfDiffractedWaves` | int | Number of Bloch waves |
 | `CameraLength2` | double | Camera length (mm) |
 | `ExcitationError` | double | Spot radius (nm⁻¹): in kinematical/excitation mode, `SpotInfo()` exports reflections with \|Sg\| within this value |
-| `SkipRendering` | bool | <!-- 261105Cl コードから起こした修正。別担当がコードと再照合済み (誤りは訂正) (根拠: FormDiffractionSimulator.cs:Draw (SkipRendering && bethe)) --> Effective only in dynamical mode (`Calc_Dynamical()`): the Bloch-wave calculation still runs (so `SpotInfo()` is valid), but no spots are drawn — images saved meanwhile contain no spots. No effect in kinematical/excitation mode |
+| `SkipRendering` | bool | Effective only in dynamical mode (`Calc_Dynamical()`): the Bloch-wave calculation still runs (so `SpotInfo()` is valid), but no spots are drawn — images saved meanwhile contain no spots. No effect in kinematical/excitation mode |
 
 ### Beam mode
 
@@ -172,7 +172,7 @@ Euler angles are not unique at gimbal positions (θ = 0 or 180°): `GetEuler()` 
 |----------|-------------|
 | `Tau` / `TauInDeg` | Detector tilt angle τ (rad / deg) |
 | `Phi` / `PhiInDeg` | Detector rotation axis φ (rad / deg) |
-| `Foot(x, y)` | <!-- 261105Cl コードから起こした修正。別担当がコードと再照合済み (誤りは訂正) (根拠: Macro.cs:DifSimClass.Foot / FormDiffractionSimulator.cs:Foot) --> Position (mm) of the foot of the perpendicular from the sample to the detector, measured from the image centre; the image centre itself is at detector coordinates (−x, −y). `Foot(0, 0)` puts the foot at the image centre |
+| `Foot(x, y)` | Position (mm) of the foot of the perpendicular from the sample to the detector, measured from the image centre; the image centre itself is at detector coordinates (−x, −y). `Foot(0, 0)` puts the foot at the image centre |
 
 ### Holder tilts and CBED
 
@@ -191,7 +191,7 @@ CBED · `0 < convergenceMrad ≤ 100` · `0.001 ≤ angularStepMrad ≤ 100` · 
 | Function | Description |
 |----------|-------------|
 | `SaveAsTif(filename)` | Save the displayed colors and overlays as a TIFF image. Omit filename for a dialog. |
-| `SaveAsEmf(filename)` | Save the rendered pattern and overlays as an enhanced metafile; a filename ending in `.svg` or `.pdf` saves SVG or PDF instead. Omit filename for a dialog. <!-- 261219Cl SVG・PDF の保存 (4aef2b1a・88bb3ba1) --> |
+| `SaveAsEmf(filename)` | Save the rendered pattern and overlays as an enhanced metafile; a filename ending in `.svg` or `.pdf` saves SVG or PDF instead. Omit filename for a dialog. |
 | `SaveAsPng(filename)` | Save current pattern as PNG; omit `filename` to open a dialog |
 | `SpotInfo()` | Get the spot data as a CSV string. In dynamical SAED, φ is the complex exit-surface amplitude. In PED, `φ_re` is the square root of the orientation-averaged intensity and `φ_im` is zero. |
 
@@ -226,7 +226,7 @@ Drives [Spot ID v2](../11-spot-id-v2.md) from a macro: load an image or a spot l
 | Function | Description |
 |----------|-------------|
 | `SpotID.LoadFile(filename)` | Load a file as **File > Load** does: `.csv` is read as a spot list (an image must be loaded first), any other extension as a diffraction pattern image (dm3, dm4, mrc, ipa, tif and other supported formats). Omit `filename` to open a file dialog |
-| `SpotID.FindSpots()` | Detect the spots in the loaded image and fit them, as the **Detect & fit spots** button does <!-- 261105Cl 監査: ボタン名を FormSpotIDV2.resx に合わせた --> |
+| `SpotID.FindSpots()` | Detect the spots in the loaded image and fit them, as the **Detect & fit spots** button does |
 | `SpotID.Identify()` | Search for orientations that explain the detected spots, as the **Identify spots** button does, and return the number of candidates. The crystals tested are those selected in the crystal list of the main window. Returns 0 without searching when no image is loaded, fewer than two spots are registered or no crystal is selected |
 | `SpotID.CandidateList()` | Return the candidate orientation list as CSV text |
 | `SpotID.SpotList()` | Return the observed spots as CSV text, with the same columns as the **Save** button of **Spot information**. Pair it with `File.SaveText()` to write a file that `LoadFile()` can read back |
@@ -239,13 +239,13 @@ Drives [Spot ID v2](../11-spot-id-v2.md) from a macro: load an image or a spot l
 |----------|------|-------------|
 | `Energy` | double | Beam energy (keV for X-rays and electrons, meV for neutrons) |
 | `CameraLength` | double | Camera length (mm) |
-| `PixelSizeInMM` | double | Pixel size (mm). Writing it switches the pixel-size unit to mm; reading it returns the value converted to mm without changing the unit <!-- 261105Cl 監査: Macro.cs の Help 文 (I6) --> |
+| `PixelSizeInMM` | double | Pixel size (mm). Writing it switches the pixel-size unit to mm; reading it returns the value converted to mm without changing the unit |
 | `PixelSizeInNMinv` | double | Pixel size (nm⁻¹). Writing it switches the unit to nm⁻¹; reading it returns the value converted to nm⁻¹ without changing the unit |
 | `MaxNumberOfSpots` | int | Maximum number of spots `FindSpots()` may detect |
 | `NearestNeighbor` | int | Minimum separation allowed between detected spots (pixels) |
 | `FittingRange` | double | Radius of the region around each spot used for peak fitting (pixels) |
 | `AcceptableError` | double | Tolerance of the relative *d*-spacing difference when matching spots to reflections (%) |
-| `IgnoreProhibitedReflections` | bool | Ignore kinematically forbidden reflections, which can still appear via multiple diffraction. Always `true` for X-rays and neutrons; a value set then takes effect when the source is set back to electrons <!-- 261106Cl 作者の決定 I4 --> |
+| `IgnoreProhibitedReflections` | bool | Ignore kinematically forbidden reflections, which can still appear via multiple diffraction. Always `true` for X-rays and neutrons; a value set then takes effect when the source is set back to electrons |
 | `MultiGrain` | bool | Search for several grains; `False` means a single grain |
 | `MaxNumberOfGrains` | int | Maximum number of grain orientations searched when `MultiGrain` is `True` |
 | `NumberOfDetectedSpots` | int | Number of detected spots (read-only) |
@@ -262,7 +262,7 @@ Drives the Structure Viewer window from a macro. `SaveImage()` and `Export3DMode
 | `StructureViewer.Open()` | Open the Structure Viewer window |
 | `StructureViewer.Close()` | Close the Structure Viewer window |
 | `StructureViewer.SaveImage(filename)` | Save the rendered main view as a PNG file, at the pixel size given by the **Size (W×H)** box; omit `filename` to open a dialog |
-| `StructureViewer.Export3DModel(filename, maxSizeInMM, fixedScaleInMMperNm, includeAtoms, includeBonds, includePolyhedra, polyhedraAsEdges, polyEdgeDiaInMM, includeCellEdges, cellEdgeDiaInMM, thickenBondsToMM)` | Export the displayed structure as a 3D model, like **Export 3D model (3MF/STL/GLB)...** in the File menu. The extension selects the format (`.stl` single color / `.3mf` colored by element / `.glb` for on-screen viewing). GLB preserves the current orientation and ignores bond thickening; only `filename` is required. `maxSizeInMM=80, cellEdgeDiaInMM=2.4, polyEdgeDiaInMM=2.0, thickenBondsToMM=1.2`. The macro uses the print defaults for every format. To match the GLB dialog, set `cellEdgeDiaInMM=0.6, polyEdgeDiaInMM=0.6`. Pass `fixedScaleInMMperNm` > 0 to build several models at the same scale. <!-- 261105Cl コードから起こした修正。別担当がコードと再照合済み (誤りは訂正) (根拠: Macro.cs:StructureViewerClass.Export3DModel) --> `filename` must end with `.stl`, `.3mf` or `.glb` (no dialog is opened); returns an information string with the triangle count and the output dimensions |
+| `StructureViewer.Export3DModel(filename, maxSizeInMM, fixedScaleInMMperNm, includeAtoms, includeBonds, includePolyhedra, polyhedraAsEdges, polyEdgeDiaInMM, includeCellEdges, cellEdgeDiaInMM, thickenBondsToMM)` | Export the displayed structure as a 3D model, like **Export 3D model (3MF/STL/GLB)...** in the File menu. The extension selects the format (`.stl` single color / `.3mf` colored by element / `.glb` for on-screen viewing). GLB preserves the current orientation and ignores bond thickening; only `filename` is required. `maxSizeInMM=80, cellEdgeDiaInMM=2.4, polyEdgeDiaInMM=2.0, thickenBondsToMM=1.2`. The macro uses the print defaults for every format. To match the GLB dialog, set `cellEdgeDiaInMM=0.6, polyEdgeDiaInMM=0.6`. Pass `fixedScaleInMMperNm` > 0 to build several models at the same scale. `filename` must end with `.stl`, `.3mf` or `.glb` (no dialog is opened); returns an information string with the triangle count and the output dimensions |
 
 ```python
 ReciPro.StructureViewer.Export3DModel('D:/print/NaCl_60mm.stl', maxSizeInMM=60)
@@ -371,7 +371,7 @@ These three image-simulation classes share many members. To avoid repetition, th
 | Function | Description |
 |----------|-------------|
 | `ReciPro.ApiVersion` | Macro API revision (int). `ReciPro.ApiVersion >= 1` → `CrystalList.SelectByName`. `ReciPro.ApiVersion >= 2` → `DifSim.SimulateCBED`, TIFF, EMF. `ReciPro.ApiVersion >= 3` → `Dir.StereonetPosition`, `Crystal.ElectronTrajectoryStatistics` |
-| `ReciPro.Sleep(ms)` | <!-- 261105Cl コードから起こした修正。別担当がコードと再照合済み (誤りは訂正) (根拠: Macro.cs:Macro.Sleep / Macro ctor (addHelp は子クラスのみ)) --> Wait for specified milliseconds. Called as `ReciPro.Sleep(ms)` <!-- 261105Cl 監査: エディタの関数表にも出るようになった (41cb5a7b) --> |
+| `ReciPro.Sleep(ms)` | Wait for specified milliseconds. Called as `ReciPro.Sleep(ms)` |
 
 ---
 

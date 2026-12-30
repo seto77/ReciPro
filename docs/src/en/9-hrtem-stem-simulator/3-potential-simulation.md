@@ -20,7 +20,7 @@ Electrons inside a crystal are scattered by the crystal potential. Its distribut
 
 ![TEM conditions](../../assets/cap-en-auto/FormImageSimulator.splitContainer1.groupBoxOpticalProperty.groupBoxTEMConditions.png)
 
-- **Acc. voltage** <!-- 261105Cl 監査: 見出しから (kV) を外した (numericBoxAccVol.HeaderText)。単位は欄の右に出る --> — accelerating voltage (kV). It sets the electron wavelength and is used to compute the Fourier coefficients $U_g$ of the potential.
+- **Acc. voltage** — accelerating voltage (kV). It sets the electron wavelength and is used to compute the Fourier coefficients $U_g$ of the potential.
 
 > **Defocus, Cs, Cc, β, ΔV and the PCTF are inactive in potential mode** (no image-formation optics is applied) and appear greyed out.
 
@@ -61,7 +61,6 @@ $U_g$ and $U'_g$ can be shown at the same time (one pane is added for each one t
 
 ## Diffracted waves
 
-<!-- 261105Cl コードから起こした修正。別担当がコードと再照合済み (誤りは訂正) (根拠: FormImageSimulator.resx:groupBoxDiffractedWaves.Text) -->
 ![Diffracted waves](../../assets/cap-en-auto/FormImageSimulator.splitContainer1.groupBoxSimulation.panelModeOptions.panelImageProperties.groupBoxDiffractedWaves.png)
 
 - Requested number of diffracted beams whose corresponding potential Fourier coefficients are included in the Fourier synthesis of the potential (default 80). Larger values include higher spatial frequencies and reproduce finer detail of the potential.

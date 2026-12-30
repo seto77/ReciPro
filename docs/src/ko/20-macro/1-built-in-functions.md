@@ -191,7 +191,7 @@ CBED · `0 < convergenceMrad ≤ 100` · `0.001 ≤ angularStepMrad ≤ 100` · 
 | 함수 | 설명 |
 |----------|-------------|
 | `SaveAsTif(filename)` | TIFF. 겹쳐 그린 요소와 화면 색상을 포함한 패턴을 저장합니다. 파일 이름을 생략하면 대화 상자가 열립니다. |
-| `SaveAsEmf(filename)` | EMF. 겹쳐 그린 요소와 화면 색상을 포함한 패턴을 저장합니다. 파일 이름이 `.svg` 또는 `.pdf`로 끝나면 SVG 또는 PDF로 저장합니다. 파일 이름을 생략하면 대화 상자가 열립니다. <!-- 261219Cl SVG・PDF の保存 (4aef2b1a・88bb3ba1) --> |
+| `SaveAsEmf(filename)` | EMF. 겹쳐 그린 요소와 화면 색상을 포함한 패턴을 저장합니다. 파일 이름이 `.svg` 또는 `.pdf`로 끝나면 SVG 또는 PDF로 저장합니다. 파일 이름을 생략하면 대화 상자가 열립니다. |
 | `SaveAsPng(filename)` | 현재 패턴을 PNG로 저장. `filename` 을 생략하면 대화 상자를 연다 |
 | `SpotInfo()` | 스폿 데이터를 CSV 문자열로 가져오기. 동역학적 SAED 계산에서 φ는 출사면의 복소 진폭입니다. PED에서 `φ_re`는 방위 평균 강도의 제곱근이고 `φ_im`은 0입니다. |
 
@@ -226,7 +226,7 @@ for i in range(d.SimulateCBED()):
 | 함수 | 설명 |
 |------|------|
 | `SpotID.LoadFile(filename)` | **파일 > 불러오기** 와 같은 방식으로 파일을 읽는다. `.csv` 는 스폿 목록으로(먼저 이미지를 읽어야 함), 그 밖의 확장자는 회절 도형 이미지로 읽는다(dm3, dm4, mrc, ipa, tif 등 지원 형식). `filename` 을 생략하면 파일 선택 대화 상자를 연다 |
-| `SpotID.FindSpots()` | 읽어들인 이미지에서 스폿을 검출하고 피팅한다(**스폿 검출 & 피팅** 버튼과 동일) <!-- 261105Cl 監査: ボタン名を FormSpotIDV2.resx に合わせた --> |
+| `SpotID.FindSpots()` | 읽어들인 이미지에서 스폿을 검출하고 피팅한다(**스폿 검출 & 피팅** 버튼과 동일) |
 | `SpotID.Identify()` | 검출된 스폿을 설명하는 방위를 탐색하고(**스폿 식별** 버튼과 동일) 후보 수를 반환한다. 대상 결정은 메인 창의 결정 목록에서 선택 중인 것. 이미지를 읽어들이지 않았거나, 등록된 스폿이 두 개 미만이거나, 결정을 선택하지 않았으면 탐색하지 않고 0 을 반환한다 |
 | `SpotID.CandidateList()` | 후보 방위 목록을 CSV 텍스트로 반환한다 |
 | `SpotID.SpotList()` | 관측 스폿 목록을 CSV 텍스트로 반환한다(열은 **스폿 정보** 의 **저장** 버튼과 동일). `File.SaveText()` 와 함께 저장하면 `LoadFile()` 로 다시 읽을 수 있다 |
@@ -239,13 +239,13 @@ for i in range(d.SimulateCBED()):
 |------|----|------|
 | `Energy` | double | 입사선의 에너지(X선·전자선은 keV, 중성자선은 meV) |
 | `CameraLength` | double | 카메라 길이(mm) |
-| `PixelSizeInMM` | double | 이미지의 픽셀 크기(mm). 쓰면 픽셀 크기 단위가 mm 로 전환되고, 읽으면 단위를 바꾸지 않고 mm 로 환산한 값을 반환한다 <!-- 261105Cl 監査: Macro.cs の Help 文 (I6) --> |
+| `PixelSizeInMM` | double | 이미지의 픽셀 크기(mm). 쓰면 픽셀 크기 단위가 mm 로 전환되고, 읽으면 단위를 바꾸지 않고 mm 로 환산한 값을 반환한다 |
 | `PixelSizeInNMinv` | double | 이미지의 픽셀 크기(nm⁻¹). 쓰면 단위가 nm⁻¹ 로 전환되고, 읽으면 단위를 바꾸지 않고 nm⁻¹ 로 환산한 값을 반환한다 |
 | `MaxNumberOfSpots` | int | `FindSpots()` 가 검출하는 스폿 수의 상한 |
 | `NearestNeighbor` | int | 검출되는 스폿 사이에 허용하는 최소 간격(픽셀) |
 | `FittingRange` | double | 피크 피팅에 사용하는 각 스폿 주위 영역의 반지름(픽셀) |
 | `AcceptableError` | double | 관측 스폿을 후보 반사에 대응시킬 때 허용하는 면간격의 상대차(%) |
-| `IgnoreProhibitedReflections` | bool | 다중 회절로 나타날 수 있는 소광칙 금지 반사를 무시할지 여부. X선과 중성자에서는 항상 `true` 이며, 그동안 설정한 값은 선원을 전자로 되돌렸을 때 적용된다 <!-- 261106Cl 作者の決定 I4 --> |
+| `IgnoreProhibitedReflections` | bool | 다중 회절로 나타날 수 있는 소광칙 금지 반사를 무시할지 여부. X선과 중성자에서는 항상 `true` 이며, 그동안 설정한 값은 선원을 전자로 되돌렸을 때 적용된다 |
 | `MultiGrain` | bool | 여러 결정립을 탐색할지 여부. `False` 이면 단결정 |
 | `MaxNumberOfGrains` | int | `MultiGrain` 이 `True` 일 때 탐색하는 결정립 방위의 최대 수 |
 | `NumberOfDetectedSpots` | int | 검출된 스폿 수(읽기 전용) |
@@ -371,7 +371,7 @@ ReciPro.StructureViewer.Export3DModel('D:/print/NaCl_edges.stl', maxSizeInMM=60,
 | 함수 | 설명 |
 |----------|-------------|
 | `ReciPro.ApiVersion` | 매크로 API 버전 (int). `ReciPro.ApiVersion >= 1` → `CrystalList.SelectByName`. `ReciPro.ApiVersion >= 2` → `DifSim.SimulateCBED`, TIFF, EMF. `ReciPro.ApiVersion >= 3` → `Dir.StereonetPosition`, `Crystal.ElectronTrajectoryStatistics` |
-| `ReciPro.Sleep(ms)` | 지정한 밀리초만큼 대기. `ReciPro.Sleep(ms)`로 호출한다 <!-- 261105Cl 監査: エディタの関数表にも出るようになった (41cb5a7b) --> |
+| `ReciPro.Sleep(ms)` | 지정한 밀리초만큼 대기. `ReciPro.Sleep(ms)`로 호출한다 |
 
 ---
 

@@ -20,7 +20,7 @@ Le stéréonet lui-même est une projection 2-D ; une sphère 3-D facultative pe
 | Clic droit | Dézoomer (×1/1.2) |
 | Glisser-droit d'un cadre | Zoomer sur la région sélectionnée |
 | Glisser-milieu | Déplacer |
-| Déplacer la souris (sans bouton) | Lire les (hkl)/[uvw] sous le curseur — utile pour indexer une tache mesurée (aussi dans l'hémisphère inférieur) <!-- 261105Cl 監査: 下半球の読み取り (268779a1) --> |
+| Déplacer la souris (sans bouton) | Lire les (hkl)/[uvw] sous le curseur — utile pour indexer une tache mesurée (aussi dans l'hémisphère inférieur) |
 
 Le menu **Aide raccourcis clavier** de la fenêtre répertorie aussi ces combinaisons.
 
@@ -46,7 +46,7 @@ Enregistrer ou copier en image matricielle (PNG) ou en métafichier vectoriel (E
 
 | Élément de menu | Description |
 |-----------------|-------------|
-| Enregistrer l'image ▸ Comme image (format PNG) / Comme métafichier (EMF/SVG/PDF) | Enregistrer le stéréonet dans un fichier PNG ou dans un fichier vectoriel (EMF, SVG ou PDF, selon le type de fichier choisi dans la boîte de dialogue d'enregistrement) <!-- 261105Cl 監査: as Metafile (EMF) の保存を配線 (FormStereonet.cs, 268779a1) --> <!-- 261219Cl SVG・PDF の保存 (4aef2b1a・88bb3ba1) --> |
+| Enregistrer l'image ▸ Comme image (format PNG) / Comme métafichier (EMF/SVG/PDF) | Enregistrer le stéréonet dans un fichier PNG ou dans un fichier vectoriel (EMF, SVG ou PDF, selon le type de fichier choisi dans la boîte de dialogue d'enregistrement) |
 | Copier dans le presse-papiers ▸ Comme image / comme métafichier (EMF) | Copier le stéréonet |
 | Enregistrer la vidéo ▸ Stéréonet / 3D | Enregistrer une vidéo de rotation (MP4) du stéréonet ou de la vue 3-D, avec la même boîte de dialogue de réglage du film que le [Visualiseur de structure](5-structure-viewer.md#menu-fichier) (rotation uniquement) |
 | Mise en page / Aperçu avant impression / Imprimer | Imprimer le stéréonet |
@@ -120,7 +120,7 @@ Définissez la **Couleur** et la **Taille** des points tracés. Cochez **Rotatio
 Affichées lorsque **Vue 3D** est coché ; la sphère 3-D apparaît dans un panneau à droite du net.
 
 - **Réinit. la vue** : ramène la vue 3-D à la direction et au zoom par défaut.
-- **Étiquette** : dessine les étiquettes d'indices en 3-D. Les directions sont étiquetées [uvw] ; la forme à quatre indices (avec **Utiliser l'indice de Miller-Bravais (hkil)** activé) n'est utilisée que pour les plans et les lignes de Kikuchi. <!-- 261105Cl 監査: 3D のラベル (FormStereonet.cs, 268779a1) -->
+- **Étiquette** : dessine les étiquettes d'indices en 3-D. Les directions sont étiquetées [uvw] ; la forme à quatre indices (avec **Utiliser l'indice de Miller-Bravais (hkil)** activé) n'est utilisée que pour les plans et les lignes de Kikuchi.
 - **Hémisphère** : ne dessine que les pôles de l'hémisphère supérieur ($Z>0$).
 - **Stéréonet** : dessine le plan de projection (le net) en 3-D, avec les points projetés des pôles de l'hémisphère supérieur.
 - **Contour de la sphère** : dessine la grille de latitude/longitude de la sphère.
@@ -154,7 +154,7 @@ Le contour du stéréonet comprend un cercle extérieur et, si vous le souhaitez
 
 ![Onglet Grand cercle](../assets/cap-fr-auto/FormStereonet.tabControl.tabPage2.png)
 
-Tracez des grands cercles (les petits cercles ne sont pas pris en charge). Spécifiez-les soit par **Indice d'axe de zone** \([uvw]\) (le grand cercle formé par la zone de cet axe), soit par **Zone définie par deux plans** (le produit vectoriel des deux triplets d'indices de Miller donne les indices de l'axe de zone). Utilisez **Ajouter** / **Supprimer** pour modifier la liste ; décocher une entrée masque ce cercle. La couleur et l'épaisseur des traits des cercles sont également configurables. Les cercles suivent la méthode de projection et l'hémisphère choisis dans [Mode](#mode) (Wulff ou Schmidt, supérieur ou inférieur). <!-- 261105Cl 監査: Schmidt・下半球の大円 (268779a1) -->
+Tracez des grands cercles (les petits cercles ne sont pas pris en charge). Spécifiez-les soit par **Indice d'axe de zone** \([uvw]\) (le grand cercle formé par la zone de cet axe), soit par **Zone définie par deux plans** (le produit vectoriel des deux triplets d'indices de Miller donne les indices de l'axe de zone). Utilisez **Ajouter** / **Supprimer** pour modifier la liste ; décocher une entrée masque ce cercle. La couleur et l'épaisseur des traits des cercles sont également configurables. Les cercles suivent la méthode de projection et l'hémisphère choisis dans [Mode](#mode) (Wulff ou Schmidt, supérieur ou inférieur).
 
 ### Onde {#wave}
 

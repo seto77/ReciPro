@@ -1,7 +1,5 @@
 # Annexe A1.1. Système de coordonnées fondamental et orientation du cristal
 
-<!-- 260526Cl: 図(Coordinates1-3)に合わせ座標記号を数式(MathJax)化・用語色を図に一致 (.rp-*: docs/src/assets/stylesheets/extra.css)。 -->
-
 Cette page définit le **système de coordonnées fondamental (d'orientation)** de ReciPro, utilisé partout où une rotation du cristal intervient (Fenêtre principale, Visualiseur de structure, Stéréonet, Géométrie de rotation et simulation de diffraction), ainsi que la manière dont l'orientation initiale d'un cristal et la rotation par angles d'Euler sont exprimées. Le système distinct utilisé pour placer le détecteur dans le **Simulateur de diffraction** est décrit dans [A1.2. Système de coordonnées pour la simulation de diffraction](2-diffraction.md).
 
 ---

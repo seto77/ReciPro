@@ -38,8 +38,8 @@ Enter two crystal planes \((h_1, k_1, l_1)\), \((h_2, k_2, l_2)\) or two directi
 
 - the d-spacing of each plane / the length of the lattice vector specified by each set of direction indices,
 - the angle between the two planes (or two axes),
-- the angle between the normal of plane 1 and axis 1, and between the normal of plane 2 and axis 2 (90° when the axis lies in the plane), <!-- 261105Cl コードから起こした修正。別担当がコードと再照合済み (誤りは訂正) (根拠: FormSymmetryInformation.cs:numericBox_ValueChanged) -->
-- **The axis parallel to both planes** (the zone axis [*uvw*] of the two planes) and **The plane containing both axes** (the plane (*hkl*) that contains the two axes). The signs follow [*uvw*] = (*h*₁*k*₁*l*₁) × (*h*₂*k*₂*l*₂) and (*hkl*) = [*u*₁*v*₁*w*₁] × [*u*₂*v*₂*w*₂]. <!-- 261106Cl 作者の決定 B16 --> <!-- 261105Cl 監査: 画面のラベル (FormSymmetryInformation.cs label40/label42) と面・軸の角度のツールチップ (numericBoxAnglePlaneAxis1/2.ToolTip) に合わせた。以前の「normal to」は逆 -->
+- the angle between the normal of plane 1 and axis 1, and between the normal of plane 2 and axis 2 (90° when the axis lies in the plane),
+- **The axis parallel to both planes** (the zone axis [*uvw*] of the two planes) and **The plane containing both axes** (the plane (*hkl*) that contains the two axes). The signs follow [*uvw*] = (*h*₁*k*₁*l*₁) × (*h*₂*k*₂*l*₂) and (*hkl*) = [*u*₁*v*₁*w*₁] × [*u*₂*v*₂*w*₂].
 
 These calculations respect the metric of the current unit cell. Lengths are shown in Å and angles in degrees.
 
@@ -49,8 +49,7 @@ These calculations respect the metric of the current unit cell. Lengths are show
 
 ![Wyckoff positions](../assets/cap-en-auto/FormSymmetryInformation.splitContainer1.panel2.tabControl.tabPageWyckoff.png)
 
-<!-- 261105Cl コードから起こした修正。別担当がコードと再照合済み (誤りは訂正) (根拠: FormSymmetryInformation.cs:SetupExtraTables/SetWyckoffPosition) -->
-Lists every Wyckoff position with its multiplicity (**Mult.**), Wyckoff letter (**Wyck. Let.**), site symmetry (**Site sym.**), and **Coordinates** (up to four per row; longer lists continue on the following rows). The first Wyckoff entry (highest multiplicity) is the general position. For centred lattices, the lattice translation vectors are shown in the header row; for R groups in hexagonal axes these are the three centring translations of the obverse setting, (0,0,0)+, (2/3,1/3,1/3)+ and (1/3,2/3,2/3)+. <!-- 261105Cl 監査: R 群の六方軸でも中心化の行が出る (FormSymmetryInformation.cs, Controls ead58e7) -->
+Lists every Wyckoff position with its multiplicity (**Mult.**), Wyckoff letter (**Wyck. Let.**), site symmetry (**Site sym.**), and **Coordinates** (up to four per row; longer lists continue on the following rows). The first Wyckoff entry (highest multiplicity) is the general position. For centred lattices, the lattice translation vectors are shown in the header row; for R groups in hexagonal axes these are the three centring translations of the obverse setting, (0,0,0)+, (2/3,1/3,1/3)+ and (1/3,2/3,2/3)+.
 
 ---
 
@@ -60,7 +59,6 @@ Lists every Wyckoff position with its multiplicity (**Mult.**), Wyckoff letter (
 
 The reflection conditions arising from the lattice centring and from the glide/screw symmetry operators.
 
-<!-- 261105Cl コードから起こした修正。別担当がコードと再照合済み (誤りは訂正) (根拠: FormSymmetryInformation.cs:SetupExtraTables/ChangeCrystal) -->
 Each row has three columns: **Indices** (the reflection class, e.g. $hkl$, $h0l$, $00l$), **Condition** (e.g. $h+k=2n$), and **Element** (the lattice centring or symmetry element responsible). *No Condition* is shown when there is none.
 
 ---
@@ -102,11 +100,10 @@ The two panels at the bottom reproduce the schematic symmetry diagrams of the sp
 - **Symmetry elements (left)**: rotation/screw axes, mirror/glide planes, and inversion centres/rotoinversion points are drawn with the conventional graphical symbols.
   - For the \(F\) lattice of the cubic system, only the upper-left quarter of the projected cell is shown (see [Appendix A4.1](appendix/a4-symmetry-space-groups/symbols-and-diagrams.md#symmetry-element-diagram)).
   - These symmetry elements can also be drawn directly onto the 3D model in the [Structure Viewer](5-structure-viewer.md).
-- **General positions (right)**: the general equivalent positions are plotted as circles (a comma denotes a mirror image), each annotated with its height along the projection axis (`+`, `−`, `½+`, …; see [Appendix A4.1](appendix/a4-symmetry-space-groups/symbols-and-diagrams.md)). <!-- 261105Cl コードから起こした修正。別担当がコードと再照合済み (誤りは訂正) (根拠: SymmetryDiagramPositions.cs:ComputeDepthLabel) -->
+- **General positions (right)**: the general equivalent positions are plotted as circles (a comma denotes a mirror image), each annotated with its height along the projection axis (`+`, `−`, `½+`, …; see [Appendix A4.1](appendix/a4-symmetry-space-groups/symbols-and-diagrams.md)).
   - The test point $(x,y,z)$ is set with the **a** / **b** / **c** boxes next to the general-position **Copy** button (range −1 to 1, step 0.01). It is reset to a default for the point group whenever the point group changes, and kept when only the space group changes within the same point group.
   - For the cubic system only, auxiliary lines connect the three circles related by a three-fold rotation axis.
 
-<!-- 261105Cl コードから起こした修正。別担当がコードと再照合済み (誤りは訂正) (根拠: FormSymmetryInformation.cs:ChangeCrystal, SymmetryDiagramCommon.cs:ResolveProjectionAxis) -->
 Controls (the **Options** panel at the bottom of the window, and the **Copy** button above each diagram):
 
 - **Direction** (`a` / `b` / `c`) : choose the crystal axis to project along. It is selectable only for orthorhombic space groups (default `c`); for monoclinic groups the unique axis is used automatically, and for all other crystal systems `c`.

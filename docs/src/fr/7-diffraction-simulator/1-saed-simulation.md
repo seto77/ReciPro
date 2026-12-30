@@ -100,10 +100,10 @@ Les étiquettes superposées aux taches sont sélectionnées dans la [barre d'ou
 
 | Label | Contenu |
 |-------|---------|
-| **Index** | indices de Miller $(hkl)$ ; quatre indices $(hkil)$ lorsque **Options ▸ Utiliser l'indice de Miller-Bravais (hkil)** est activé dans la fenêtre principale et que le cristal utilise des axes hexagonaux (les étiquettes des lignes de Kikuchi, des anneaux de Debye et de la vue 3-D suivent le même réglage) <!-- 261105Cl 監査: C23 --> |
-| **d** | distance interréticulaire $d$, en Å ou en nm selon l'unité de longueur de la fenêtre principale <!-- 261106Cl 作者の決定 C20 --> |
-| **1/d** | inverse de la distance interréticulaire $1/d$, en nm⁻¹ ou en Å⁻¹ selon l'unité de longueur de la fenêtre principale <!-- 261106Cl 作者の決定 C2 --> |
-| **Distance** | distance sur le détecteur entre la tache et la tache transmise (directe) (mm), mesurée entre les positions dessinées ; elle reste donc valable pour un détecteur incliné, la chambre de précession des rayons X et le Back Laue (mesurée depuis le trou du faisceau) ; non affichée lorsque le faisceau transmis manque le détecteur <!-- 261105Cl 監査: DrawDiffractionSpotsLabel (C15)。L2 tan2θ は傾けない平板の検出器だけ --> |
+| **Index** | indices de Miller $(hkl)$ ; quatre indices $(hkil)$ lorsque **Options ▸ Utiliser l'indice de Miller-Bravais (hkil)** est activé dans la fenêtre principale et que le cristal utilise des axes hexagonaux (les étiquettes des lignes de Kikuchi, des anneaux de Debye et de la vue 3-D suivent le même réglage) |
+| **d** | distance interréticulaire $d$, en Å ou en nm selon l'unité de longueur de la fenêtre principale |
+| **1/d** | inverse de la distance interréticulaire $1/d$, en nm⁻¹ ou en Å⁻¹ selon l'unité de longueur de la fenêtre principale |
+| **Distance** | distance sur le détecteur entre la tache et la tache transmise (directe) (mm), mesurée entre les positions dessinées ; elle reste donc valable pour un détecteur incliné, la chambre de précession des rayons X et le Back Laue (mesurée depuis le trou du faisceau) ; non affichée lorsque le faisceau transmis manque le détecteur |
 | **2θ** | angle de diffusion $2\theta$ (même définition que les cercles concentriques de l'échelle 2θ) |
 | **χ** | angle azimutal $\chi$, mesuré depuis la direction vers le haut (12 heures), positif dans le sens horaire (même définition que les lignes radiales de l'échelle azimutale) |
 | **Err. d'excit.** | erreur d'excitation $S_g$ en théorie dynamique ou écart radial signé à la sphère d'Ewald dans les autres modes, en nm⁻¹ ou en Å⁻¹ selon l'unité de longueur de la fenêtre principale |

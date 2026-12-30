@@ -6,7 +6,7 @@
 
 Open it from the **Options** menu of the [Diffraction Simulator](index.md) → **ALCHEMI simulator...**
 
-GUI conditions: Wave source = Electron (the crystal, accelerating voltage and orientation are taken from the parent diffraction simulator). With another source the window still opens, but the θ_B read-out and **Simulate** only show the notice *ALCHEMI is for electrons. Set the wave source of the diffraction simulator to Electron.* <!-- 261105Cl 監査: FormALCHEMI.cs NotElectronNotice (6ae7a85) -->
+GUI conditions: Wave source = Electron (the crystal, accelerating voltage and orientation are taken from the parent diffraction simulator). With another source the window still opens, but the θ_B read-out and **Simulate** only show the notice *ALCHEMI is for electrons. Set the wave source of the diffraction simulator to Electron.*
 
 ![ALCHEMI simulator](../../assets/cap-en-auto/FormALCHEMI.png)
 
@@ -15,9 +15,6 @@ The window has the **settings on the left** (scan, thickness, calculation, ioniz
 ---
 
 ## What is computed
-
-<!-- 261124Cl changed (author's decision 2026-11-24): the yield formulas were collected in theory appendix A3.6 (the formulas here differed from the
-     implementation in the conjugated index, the division by V_c and the flux weight P_g/P_0). -->
 
 For each incident orientation the wave field inside the crystal is solved with the Bloch-wave method, and for every pair of site and ionization channel the ionization yield per incident electron up to the thickness $t$ is integrated analytically. The yield is the sum of two components.
 
@@ -94,13 +91,13 @@ The list of atomic sites whose yield is computed separately, shown as `label ele
 
 ### Simulate / Stop
 
-**Simulate** starts the scan. The progress is reported in the status bar in five stages (resolving ionization data → building the union basis → building the ionization matrices → solving orientations → checking the expanded basis), and **Stop** aborts at any time. If the row **g** is parallel to the beam, the scan cannot tilt it through its Bragg conditions; **Simulate** then only reports this reason in the status bar. <!-- 261105Cl 監査: FormALCHEMI.cs BuildRequest (732813e) -->
+**Simulate** starts the scan. The progress is reported in the status bar in five stages (resolving ionization data → building the union basis → building the ionization matrices → solving orientations → checking the expanded basis), and **Stop** aborts at any time. If the row **g** is parallel to the beam, the scan cannot tilt it through its Bragg conditions; **Simulate** then only reports this reason in the status bar.
 
 ---
 
 ## Right pane: Curve tab
 
-When the calculation finishes, one curve is drawn per site × channel pair. The legend reads `site label / channel`. If the crystal or the accelerating voltage is changed afterwards (also while the window is closed), the curves, the diagnostics and the thickness choice are cleared and the status line says why. <!-- 261106Cl 作者の決定 ALCHEMI -->
+When the calculation finishes, one curve is drawn per site × channel pair. The legend reads `site label / channel`. If the crystal or the accelerating voltage is changed afterwards (also while the window is closed), the curves, the diagnostics and the thickness choice are cleared and the status line says why.
 
 | Item | Description |
 |------|-------------|
@@ -145,7 +142,7 @@ Further warnings are added as separate lines of the diagnostics box, each prefix
 
 ## CSV export
 
-**Export CSV** writes a long-format table preceded by a `# key: value` header (abridged below). The header is written so that the file alone states the conditions needed to reproduce it; `scan_origin_rotation_matrix` records the crystal orientation at the scan origin (tilt 0) as a row-major rotation matrix. <!-- 261105Cl 監査: FormALCHEMI.cs buttonExport_Click の Key("scan_origin_rotation_matrix", ...) -->
+**Export CSV** writes a long-format table preceded by a `# key: value` header (abridged below). The header is written so that the file alone states the conditions needed to reproduce it; `scan_origin_rotation_matrix` records the crystal orientation at the scan origin (tilt 0) as a row-major rotation matrix.
 
 ```text
 # generator: ReciPro ALCHEMI, ver 4.947 (2026-08-09)

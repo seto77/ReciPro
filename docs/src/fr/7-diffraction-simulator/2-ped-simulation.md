@@ -46,7 +46,7 @@ Définissez la forme et l'échantillonnage du cône de précession.
 
 | Paramètre | Description | Recommandé |
 |-----------|-------------|-------------|
-| **Angle préc.** | Angle de précession, c'est-à-dire le demi-angle au sommet du cône de précession (mrad ; 0.1–500, 50 par défaut) <!-- 261106Cl 仕上げ R3 D1: 欄名 Demi-angle → Angle préc. -->. La valeur par défaut de 50 mrad dépasse la plage recommandée ; saisissez l'angle de votre expérience | 10–40 mrad |
+| **Angle préc.** | Angle de précession, c'est-à-dire le demi-angle au sommet du cône de précession (mrad ; 0.1–500, 50 par défaut) . La valeur par défaut de 50 mrad dépasse la plage recommandée ; saisissez l'angle de votre expérience | 10–40 mrad |
 | **Pas** | Nombre de directions de faisceau parallèle échantillonnées sur le cône de précession (2–1080, 36 par défaut). Des valeurs plus grandes donnent une intégration plus lisse mais augmentent linéairement le temps de calcul. Les échantillons épais demandent plus de directions : dans des essais sur Si et GaAs à 200 kV et 17,5 mrad avec 64 et 128 ondes, passer de 32 à 64 directions changeait l'ensemble des intensités de moins de 0,05 % à 20 nm, mais de 7–8 % à 100 nm (différence L2 relative, faisceau direct compris) | 36–72 |
 
 ---

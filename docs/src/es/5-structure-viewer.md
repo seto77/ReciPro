@@ -15,7 +15,7 @@ La ventana tiene una vista 3D principal más dos pequeños gizmos — la caja de
 | <kbd>F1</kbd> | Abrir esta página del manual en línea |
 | <kbd>CTRL</kbd>+<kbd>SHIFT</kbd>+<kbd>C</kbd> | Copiar la imagen renderizada al portapapeles |
 | Arrastrar con el botón izquierdo en la vista principal | Rotar el modelo |
-| Doble clic izquierdo sobre un átomo | Mostrar las coordenadas del átomo pulsado y las distancias y ángulos de enlace de los vecinos que lo rodean (solo pueden seleccionarse los átomos mostrados) <!-- 261105Cl 監査: 近接原子はクリックした位置の周り (ca87b772, 8cc95680) --> |
+| Doble clic izquierdo sobre un átomo | Mostrar las coordenadas del átomo pulsado y las distancias y ángulos de enlace de los vecinos que lo rodean (solo pueden seleccionarse los átomos mostrados) |
 | Arrastrar con el botón derecho arriba/abajo, o rueda del ratón | Zoom |
 | Arrastrar con el botón central | Desplazamiento |
 | <kbd>CTRL</kbd> + arrastrar con el botón derecho arriba/abajo | Cambiar la distancia de la cámara (solo en modo perspectiva) |
@@ -31,7 +31,7 @@ Los atajos <kbd>CTRL</kbd>+<kbd>SHIFT</kbd> de la [ventana principal](0-main-win
 
 ## Área principal
 
-La estructura cristalina en 3D, dibujada junto con el indicador de dirección de la luz, el indicador de ejes cristalinos y la leyenda de átomos. La posición y el tamaño de la ventana se conservan para el próximo inicio. <!-- 261106Cl 作者の決定 H6 -->
+La estructura cristalina en 3D, dibujada junto con el indicador de dirección de la luz, el indicador de ejes cristalinos y la leyenda de átomos. La posición y el tamaño de la ventana se conservan para el próximo inicio.
 > La caja **Tamaño (An×Al)** en la parte superior derecha de la ventana establece el tamaño en píxeles de la vista 3D (la ventana se redimensiona en consecuencia); las imágenes guardadas y copiadas tienen ese tamaño.
 > La caja **ProjWidth** situada a su lado muestra el ancho de la vista proyectada en nm. Edite el valor para hacer zoom numéricamente — permanece sincronizado con el zoom por arrastre con el botón derecho / rueda del ratón sobre la vista.
 
@@ -47,7 +47,7 @@ La estructura cristalina en 3D, dibujada junto con el indicador de dirección de
 | Elemento de menú | Descripción |
 |------------------|-------------|
 | Guardar imagen ▸ Imagen principal / Leyenda / Ejes cristalinos / Dirección de la luz | Guardar como PNG la vista principal, la leyenda de átomos o uno de los indicadores |
-| Copiar imagen al portapapeles ▸ Imagen principal / Leyenda / Ejes cristalinos / Dirección de la luz <!-- 261105Cl 監査: copyToClipboardToolStripMenuItem.Text --> | Copiar la imagen (Ctrl+Shift+C copia la vista principal) |
+| Copiar imagen al portapapeles ▸ Imagen principal / Leyenda / Ejes cristalinos / Dirección de la luz | Copiar la imagen (Ctrl+Shift+C copia la vista principal) |
 | Guardar vídeo ▸ Imagen principal / Ejes cristalinos | Guardar como MP4 un vídeo de rotación/traslación de la vista principal o del indicador de ejes cristalinos (velocidad, duración, fps, calidad, etc.) |
 | Export 3D model (3MF/STL/GLB)... | Exportar la estructura mostrada para imprimirla en 3D o verla en pantalla |
 
@@ -57,7 +57,7 @@ Menú **Herramientas**: **Me gusta VESTA** (igual que el botón *Como Vesta* de 
 
 **Guardar vídeo** abre el cuadro de diálogo de configuración de película que se muestra a continuación. Una película puede rotar la vista, trasladar el centro de proyección o hacer ambas cosas a la vez — marque **Rotación** y/o **Traslación**:
 
-- **Rotación**: rota la vista a la velocidad **Velocidad** (°/s; los valores negativos invierten el sentido) alrededor del eje elegido debajo — **Proyección actual** (dirección de inclinación elegida con los botones de flecha), un **Índice de dirección** [uvw], o la normal de un **Plano reticular** (hkl). El eje se toma de la orientación del cristal en el momento de pulsar **OK**. Con los índices de Miller–Bravais activados, solo **Plano reticular** muestra cuatro índices; un **Índice de dirección** es siempre el [uvw] de tres índices. <!-- 261105Cl 監査: FormMovie.cs (OK の時点で回転軸を求め直す、4 指数は格子面だけ, 35fa72fc) -->
+- **Rotación**: rota la vista a la velocidad **Velocidad** (°/s; los valores negativos invierten el sentido) alrededor del eje elegido debajo — **Proyección actual** (dirección de inclinación elegida con los botones de flecha), un **Índice de dirección** [uvw], o la normal de un **Plano reticular** (hkl). El eje se toma de la orientación del cristal en el momento de pulsar **OK**. Con los índices de Miller–Bravais activados, solo **Plano reticular** muestra cuatro índices; un **Índice de dirección** es siempre el [uvw] de tres índices.
 - **Traslación**: mueve el centro de proyección a lo largo del índice de dirección [uvw] a la velocidad **Velocidad** (periodos de red por segundo). Esta opción solo aparece cuando el cuadro de diálogo se abre desde el Visor de estructura y, mientras está habilitada, **Índice de dirección** es el único modo de dirección disponible.
 
 Establezca la duración de la película (**Duración**), la frecuencia de fotogramas (**FPS**, 1–120) y la calidad del codificador (**Calidad**, 1–100; los valores más altos usan una tasa de bits mayor y producen un archivo más grande), elija el códec (**H264** / **H265**) y pulse **OK** para generar un archivo MP4. **Incluir fotograma final** añade un fotograma adicional en t = Duración para que la película termine exactamente en la orientación/posición final. (La lista de velocidad de codificación solo etiqueta la indicación de progreso y ya no afecta a la codificación real.)
@@ -66,7 +66,7 @@ Establezca la duración de la película (**Duración**), la frecuencia de fotogr
 
 #### Export 3D model (3MF/STL/GLB)
 
-**Export 3D model (3MF/STL/GLB)...** exporta la estructura mostrada para imprimirla en 3D (3MF o STL) o verla en pantalla (GLB). Solo se exportan sólidos cerrados, como átomos (esferas y elipsoides), enlaces (cilindros) y poliedros de coordinación. Las etiquetas de los átomos, los planos de límite, los planos reticulares y los símbolos de los elementos de simetría no se exportan. <!-- 261105Cl 監査: 配位多面体を出力し、対称要素は出さない (6c31fc0d) --> El armazón de la celda elemental está formado por segmentos, así que solo se sustituye por cilindros (con esferas en los vértices) si activa la opción correspondiente. **Recortar objetos en los planos límite** no se aplica al exportar. Los objetos que cruzan los planos límite se exportan enteros (el cuadro de diálogo lo indica). <!-- 261106Cl 作者の決定 H10 -->
+**Export 3D model (3MF/STL/GLB)...** exporta la estructura mostrada para imprimirla en 3D (3MF o STL) o verla en pantalla (GLB). Solo se exportan sólidos cerrados, como átomos (esferas y elipsoides), enlaces (cilindros) y poliedros de coordinación. Las etiquetas de los átomos, los planos de límite, los planos reticulares y los símbolos de los elementos de simetría no se exportan. El armazón de la celda elemental está formado por segmentos, así que solo se sustituye por cilindros (con esferas en los vértices) si activa la opción correspondiente. **Recortar objetos en los planos límite** no se aplica al exportar. Los objetos que cruzan los planos límite se exportan enteros (el cuadro de diálogo lo indica).
 
 ![Cuadro de diálogo Exportar modelo 3D](../assets/cap-es-auto/FormExport3DModel.png)
 
@@ -74,7 +74,7 @@ En la parte superior del cuadro de diálogo se indican el número de objetos y t
 
 **Escala** : cómo se decide el tamaño de salida
 
-- **Dimensión máxima** : escala el modelo automáticamente para que su arista más larga alcance la longitud indicada (5–500 mm, 80 mm de forma predeterminada). Se incluye el grosor de los cilindros que sustituyen al armazón de la celda y a los armazones de aristas de los poliedros. <!-- 261105Cl 監査: 円柱の太さを含めて合わせる (82e50b62) -->
+- **Dimensión máxima** : escala el modelo automáticamente para que su arista más larga alcance la longitud indicada (5–500 mm, 80 mm de forma predeterminada). Se incluye el grosor de los cilindros que sustituyen al armazón de la celda y a los armazones de aristas de los poliedros.
 - **Escala fija** : indica la escala (mm/nm) directamente. Sirve para construir varios cristales a la misma escala y poder colocarlos uno al lado del otro. Al cambiar a esta opción se parte de la escala que estaba en vigor justo antes.
 - La línea inferior muestra la escala resultante y las dimensiones del modelo exportado (**Tam. salida**, mm), incluido también ese grosor de los cilindros.
 
@@ -109,7 +109,7 @@ Especifica el intervalo de dibujo del cristal. Hay dos modos, que se cambian con
 
 En este modo, los ejes *a*, *b*, *c* de la celda elemental son la unidad del intervalo de dibujo.
 
-- **Centro**: desplazamiento del centro del intervalo de dibujo respecto al [Centro de proyección](#centro-de-proyección), en coordenadas fraccionarias (los valores positivos lo mueven hacia +*a*, +*b*, +*c*). El intervalo dibujado es (centro de proyección + Centro) ± Rango. <!-- 261106Cl 作者の決定 H3/H18, C4 -->
+- **Centro**: desplazamiento del centro del intervalo de dibujo respecto al [Centro de proyección](#centro-de-proyección), en coordenadas fraccionarias (los valores positivos lo mueven hacia +*a*, +*b*, +*c*). El intervalo dibujado es (centro de proyección + Centro) ± Rango.
 - **Rango (±)** indica la semianchura del intervalo de dibujo a lo largo de los ejes *a*, *b* y *c*, medida desde el centro en ambos sentidos.
 - Los **botones de preajuste** de la derecha proporcionan valores de uso frecuente (p. ej. celda 1×1×1, celda 2×2×2).
 
@@ -117,7 +117,7 @@ En este modo, los ejes *a*, *b*, *c* de la celda elemental son la unidad del int
 
 ![Límites por planos cristalinos](../assets/cap-es-auto/FormStructureViewer.splitContainer1.tabControl.tabPageBounds.tabControlBoundOption.tabPageBoundPlane.png)
 
-En este modo, el área de dibujo está delimitada por un conjunto de planos cristalinos. Si los planos no definen una región espacialmente cerrada, ReciPro añade un poliedro casi esférico de radio **Dist. máx. (centro proy.)** (Å, medida desde el [centro de proyección](#centro-de-proyección)) para cerrarla. <!-- 261106Cl 作者の決定 C4 -->
+En este modo, el área de dibujo está delimitada por un conjunto de planos cristalinos. Si los planos no definen una región espacialmente cerrada, ReciPro añade un poliedro casi esférico de radio **Dist. máx. (centro proy.)** (Å, medida desde el [centro de proyección](#centro-de-proyección)) para cerrarla.
 
 #### Lista de límites
 
@@ -131,9 +131,9 @@ Establece el plano límite mediante su índice de Miller. La casilla incluye los
 
 #### Distancia al centro de proy.
 
-La distancia desde el [centro de proyección](#centro-de-proyección) (no desde el origen de la celda) hasta el plano límite, introducida <!-- 261106Cl 作者の決定 C4 --> como múltiplo de la distancia interplanar *d* del (*hkl*) seleccionado (casilla **d×**) o en Å (la casilla entre paréntesis). Las dos casillas están vinculadas: al cambiar una se actualiza la otra. Cada plano se sitúa en el lado +**g** del centro de proyección (en el sentido de su normal (*hkl*)), y se dibuja el lado que contiene el centro; con un solo plano, la región es el semiespacio del lado del centro. <!-- 261106Cl 仕上げ R3 D5: Boundary.cs Bound.Reset (面は nᵢ·r ≤ D) -->
+La distancia desde el [centro de proyección](#centro-de-proyección) (no desde el origen de la celda) hasta el plano límite, introducida como múltiplo de la distancia interplanar *d* del (*hkl*) seleccionado (casilla **d×**) o en Å (la casilla entre paréntesis). Las dos casillas están vinculadas: al cambiar una se actualiza la otra. Cada plano se sitúa en el lado +**g** del centro de proyección (en el sentido de su normal (*hkl*)), y se dibuja el lado que contiene el centro; con un solo plano, la región es el semiespacio del lado del centro.
 
-- **Traslación** (Å): desplaza toda la región delimitada por los planos en esa cantidad a lo largo de la normal del (*hkl*) especificado; los valores positivos la mueven hacia +**g**, es decir, en el sentido de la normal de (*hkl*). Funciona con cualquier número de planos, incluido un único plano sin **Planos equivalentes**. <!-- 261106Cl 作者の決定 B11, C5 -->
+- **Traslación** (Å): desplaza toda la región delimitada por los planos en esa cantidad a lo largo de la normal del (*hkl*) especificado; los valores positivos la mueven hacia +**g**, es decir, en el sentido de la normal de (*hkl*). Funciona con cualquier número de planos, incluido un único plano sin **Planos equivalentes**.
 - **Dist. máx. (centro proy.)** (Å): radio del poliedro de cierre usado cuando los planos no encierran una región (véase arriba).
 - **Actualizar inmediatamente**: aplica las modificaciones del plano seleccionado sin pulsar **Reemplazar**.
 
@@ -208,11 +208,11 @@ Todas las reglas de enlace/poliedro registradas para el cristal. Use **Añadir /
 - **Mostrar poliedro**: cuando está marcado, se dibuja el poliedro definido por el enlace actual (solo si el conjunto centro/vértice es geométricamente válido).
 - **Mostrar enlaces internos**: con **Mostrar poliedro** activado, dibuja los enlaces del centro a los vértices (requieren también **Mostrar enlaces**).
 - **Mostrar átomo central**: muestra/oculta el átomo central.
-- **Mostrar átomos de vértice**: muestra/oculta los átomos de los vértices. Un átomo central o de vértice oculto se dibuja de todos modos cuando otro poliedro mostrado lo muestra, o cuando es el extremo de un enlace de una definición sin poliedro. <!-- 261105Cl 監査: 3 つのチェックが描画に効くようになった (7e198f9d) -->
+- **Mostrar átomos de vértice**: muestra/oculta los átomos de los vértices. Un átomo central o de vértice oculto se dibuja de todos modos cuando otro poliedro mostrado lo muestra, o cuando es el extremo de un enlace de una definición sin poliedro.
 - **Opacidad**: opacidad de las caras (0 = transparente, 1 = opaco).
 - **Mostrar aristas**: dibuja las aristas que conectan los vértices.
-- **Anchura**: ancho de línea de las aristas en píxeles (1–5). Los valores inferiores a 1 guardados por versiones anteriores se dibujan con 1 px. <!-- 261106Cl 作者の決定 H4 -->
-- Esta pestaña no tiene casillas de color: los enlaces toman los colores de los átomos de sus dos extremos, y los poliedros el color de su átomo central (los colores de los átomos se fijan en la pestaña [Átomos](#átomos)). <!-- 261105Cl 監査: BondControl の colorControlPolyhedron/Bond/Edges は Visible=False。色は原子の材質から (FormStructureViewer.cs) -->
+- **Anchura**: ancho de línea de las aristas en píxeles (1–5). Los valores inferiores a 1 guardados por versiones anteriores se dibujan con 1 px.
+- Esta pestaña no tiene casillas de color: los enlaces toman los colores de los átomos de sus dos extremos, y los poliedros el color de su átomo central (los colores de los átomos se fijan en la pestaña [Átomos](#átomos)).
 
 ### Celda elemental
 
@@ -224,7 +224,7 @@ Establece la posición de la celda unidad dibujada y si se muestran sus caras y 
 
 Para desplazar el origen de la celda dibujada respecto al origen del cristal, indique la traslación a lo largo de *a*, *b* y *c*.
 
-La traslación está ligada al [Centro de proyección](#centro-de-proyección): fijar el centro de proyección en $(x, y, z)$ fija la traslación en $(x-0.5,\ y-0.5,\ z-0.5)$. Una traslación positiva mueve la celda dibujada hacia +*a*, +*b*, +*c*. <!-- 261106Cl 作者の決定 H3/H18 -->
+La traslación está ligada al [Centro de proyección](#centro-de-proyección): fijar el centro de proyección en $(x, y, z)$ fija la traslación en $(x-0.5,\ y-0.5,\ z-0.5)$. Una traslación positiva mueve la celda dibujada hacia +*a*, +*b*, +*c*.
 
 #### Mostrar plano de celda
 
@@ -238,7 +238,7 @@ La casilla principal **Mostrar celda unidad** (= el botón *Celda unidad* de la 
 
 #### Mostrar subcelda
 
-**Mostrar subcelda** dibuja líneas de rejilla que dividen la celda en el número de partes indicado en las casillas **a**, **b**, **c** (de 1 a 10 cada una; las casillas solo pueden usarse mientras está marcada), sobre las caras y en el interior de la celda. No se dibujan las líneas que coinciden con aristas de la celda. Las líneas toman el color de las aristas (**Todas las aristas** / **Cada arista**), la mitad del ancho de arista (al menos 1 px) y una opacidad de 0,5, y se muestran con independencia de **Mostrar arista de celda**. No se incluyen en la exportación del modelo 3D. <!-- 261106Cl 作者の決定 H5 -->
+**Mostrar subcelda** dibuja líneas de rejilla que dividen la celda en el número de partes indicado en las casillas **a**, **b**, **c** (de 1 a 10 cada una; las casillas solo pueden usarse mientras está marcada), sobre las caras y en el interior de la celda. No se dibujan las líneas que coinciden con aristas de la celda. Las líneas toman el color de las aristas (**Todas las aristas** / **Cada arista**), la mitad del ancho de arista (al menos 1 px) y una opacidad de 0,5, y se muestran con independencia de **Mostrar arista de celda**. No se incluyen en la exportación del modelo 3D.
 
 ### Planos reticulares
 
@@ -252,7 +252,7 @@ Especifica el plano reticular mediante su índice de Miller. La casilla incluye 
 
 #### Traslación
 
-Desplaza los planos reticulares dibujados a lo largo de su normal en una fracción de la distancia interplanar *d* (**× d**, de −0,5 a 0,5); los valores positivos los desplazan en el sentido de la normal unitaria +**g** (los planos quedan en **g**·**r** = (*m* + T)*d*). Por ello, los valores guardados en listas de cristales por versiones anteriores se dibujan en el lado opuesto (0 y ±0,5 se ven igual). <!-- 261106Cl 作者の決定 C5 --> Se dibujan todos los planos de la familia que cruzan el intervalo de dibujo, uno por cada *d*. Los planos están fijados a la red cristalina: con 0 pasan por los puntos de la red, y se mueven con la estructura cuando cambia el [Centro de proyección](#centro-de-proyección). <!-- 261105Cl 監査: LatticePlaneControl numericBoxDistance (−0.5〜0.5, × d)、FormStructureViewer.cs:SetLatticePlanes (4fd9e8c3)。「d の整数倍」は誤り -->
+Desplaza los planos reticulares dibujados a lo largo de su normal en una fracción de la distancia interplanar *d* (**× d**, de −0,5 a 0,5); los valores positivos los desplazan en el sentido de la normal unitaria +**g** (los planos quedan en **g**·**r** = (*m* + T)*d*). Por ello, los valores guardados en listas de cristales por versiones anteriores se dibujan en el lado opuesto (0 y ±0,5 se ven igual). Se dibujan todos los planos de la familia que cruzan el intervalo de dibujo, uno por cada *d*. Los planos están fijados a la red cristalina: con 0 pasan por los puntos de la red, y se mueven con la estructura cuando cambia el [Centro de proyección](#centro-de-proyección).
 
 ### Coordinación
 
@@ -266,7 +266,7 @@ Enumera qué átomos rodean al átomo objetivo seleccionado y a qué distancia. 
 
 #### Gráfico (lado derecho)
 
-Histograma del número de vecinos en función de la distancia, derivado de los mismos datos que la tabla. Ajuste **Semianchura** (la semianchura *w* de cada barra, que cubre *d* ± *w*) hasta que las barras separen limpiamente las capas de coordinación <!-- 261106Cl 作者の決定 B18 --> — esto da una estimación visual del número de coordinación.
+Histograma del número de vecinos en función de la distancia, derivado de los mismos datos que la tabla. Ajuste **Semianchura** (la semianchura *w* de cada barra, que cubre *d* ± *w*) hasta que las barras separen limpiamente las capas de coordinación — esto da una estimación visual del número de coordinación.
 
 ### Información
 
@@ -291,7 +291,7 @@ Atenúa los objetos lejanos en la dirección de profundidad (**Atenuación por p
 
 #### Centro de proyección
 
-Establece el centro de proyección en las coordenadas especificadas. Active **Personalizado** para introducir coordenadas arbitrarias. Los valores escritos (de −1 a 1) se usan tal cual. Una película de **Traslación** (véase el [Menú Archivo](#menú-archivo)) controla estos valores automáticamente y pliega cada coordenada al intervalo de −0.5 a +0.5 (un periodo de red) a medida que avanza. <!-- 261105Cl 監査: 折り畳むのは SetProjectionCenter (動画の経路) だけ。マクロに投影中心の関数は無い -->
+Establece el centro de proyección en las coordenadas especificadas. Active **Personalizado** para introducir coordenadas arbitrarias. Los valores escritos (de −1 a 1) se usan tal cual. Una película de **Traslación** (véase el [Menú Archivo](#menú-archivo)) controla estos valores automáticamente y pliega cada coordenada al intervalo de −0.5 a +0.5 (un periodo de red) a medida que avanza.
 
 #### Calidad de renderizado
 
@@ -334,7 +334,7 @@ El interruptor general es **Mostrar elementos de simetría**. Para cada grupo pu
 | Ejes | Mostrar la orientación de los ejes (tamaño = constante de red) |
 | Luz | Establecer la dirección de la luz |
 | Leyenda | Leyenda de átomos |
-| Átomos | Mostrar/ocultar los átomos; los enlaces, los poliedros y las etiquetas se construyen sobre los átomos, así que también se ocultan <!-- 261105Cl 監査: toolStripButtonAtomObjects.ToolTipText (2028c4a1) --> |
+| Átomos | Mostrar/ocultar los átomos; los enlaces, los poliedros y las etiquetas se construyen sobre los átomos, así que también se ocultan |
 | Etiquetas | Alternar las etiquetas de los átomos |
 | Celda unidad | Mostrar u ocultar toda la celda unidad, incluidas las caras, las aristas y las subceldas |
 | Elem. sim. | Alternar la superposición de elementos de simetría (ver arriba) |

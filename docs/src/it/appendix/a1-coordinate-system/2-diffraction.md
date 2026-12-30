@@ -1,7 +1,5 @@
 # Appendice A1.2. Sistema di coordinate per la simulazione di diffrazione
 
-<!-- 260526Cl: 図(Coordinates4-5)に合わせ座標記号を数式(MathJax)化・用語色を図に一致 (.rp-*: docs/src/assets/stylesheets/extra.css)。 -->
-
 La funzione **Simulatore di diffrazione** simula il pattern di diffrazione registrato su un rivelatore. Il rivelatore è un piano finito di pixel posto a una distanza fissa dal campione e può essere inclinato rispetto al fascio incidente. Per riprodurre tutto ciò con precisione sono necessari la relazione geometrica tra il rivelatore e il campione, insieme alla dimensione dei pixel e al numero di pixel del rivelatore. Per il sistema di coordinate di base (di orientazione), vedere [A1.1. Sistema di coordinate di base e orientazione del cristallo](1-orientation.md).
 
 !!! note "Z e Y differiscono dal sistema di orientazione"
@@ -53,7 +51,6 @@ Una volta che il rivelatore è inclinato:
 | **Pixel size** | Lunghezza del lato di un pixel (quadrato) (mm); sono supportati solo pixel quadrati |
 | **Detector width / height** | Numero di pixel in orizzontale / verticale |
 
-<!-- 260813Cl: 清華大との交換スキーマレビューで混同が判明したため、2つの励起誤差定義の注記を追加。 -->
 ## Due definizioni dell'errore di eccitazione $S_g$
 
 ReciPro utilizza due definizioni dell'errore di eccitazione volutamente diverse, adattate ai rispettivi contesti:

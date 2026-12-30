@@ -2,8 +2,6 @@
 title: AI 어시스턴트로 ReciPro 사용하기 (MCP)
 ---
 
-<!-- 261211Cl 追加: MCP サーバー (ReciPro.exe --mcp) の説明 (設計 ReciPro_AI連携_MCP設計_261211 §9)。実装した道具だけを載せる -->
-
 
 # AI 어시스턴트로 ReciPro 사용하기 (MCP) — 미리 보기
 

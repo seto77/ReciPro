@@ -4,7 +4,7 @@ Dieses Fenster stellt den Rotationszustand eines Kristalls als 3×3-Matrix dar u
 
 ![Rotationsgeometrie](../assets/cap-de-auto/FormRotationMatrix.png)
 
-ReciPro verwendet drei Eulerwinkel — **Ψ**, **Θ** und **Φ** — die in der Reihenfolge **Z–X–Z** angewendet werden. Diese Konvention stimmt jedoch nicht zwangsläufig mit den Goniometerachsen Ihres tatsächlichen Geräts überein. Das Fenster **Rotationsgeometrie** ermöglicht es Ihnen, die Eulerwinkel von ReciPro in Goniometerwinkel für die unterstützten Kombinationen der positiven X-, Y- und Z-Achsen des Laborsystems umzurechnen. <!-- 261105Cl 監査: 画面の欄の見出し・ツールチップ (Φ, Θ, Ψ) に合わせ θ → Θ に統一 -->
+ReciPro verwendet drei Eulerwinkel — **Ψ**, **Θ** und **Φ** — die in der Reihenfolge **Z–X–Z** angewendet werden. Diese Konvention stimmt jedoch nicht zwangsläufig mit den Goniometerachsen Ihres tatsächlichen Geräts überein. Das Fenster **Rotationsgeometrie** ermöglicht es Ihnen, die Eulerwinkel von ReciPro in Goniometerwinkel für die unterstützten Kombinationen der positiven X-, Y- und Z-Achsen des Laborsystems umzurechnen.
 
 ---
 
@@ -28,7 +28,7 @@ In den kleinen Ansichten *Axes* und *Objects* sind Zoomen und Verschieben deakti
 
 Die linke Hälfte des Fensters zeigt den Rotationszustand im "ReciPro-Koordinatensystem".
 
-- **Φ, Θ, Ψ** sind schreibgeschützte Felder, die die aktuelle Orientierung anzeigen (die Euler-Winkel des Hauptfensters). Rotationen, die bei geschlossenem Fenster vorgenommen werden, werden beim erneuten Öffnen angezeigt. <!-- 261105Cl 監査: 読み取り専用の表示・開き直したときの反映 (FormRotation.cs) -->
+- **Φ, Θ, Ψ** sind schreibgeschützte Felder, die die aktuelle Orientierung anzeigen (die Euler-Winkel des Hauptfensters). Rotationen, die bei geschlossenem Fenster vorgenommen werden, werden beim erneuten Öffnen angezeigt.
 - **Rotationsmatrix** zeigt die 3×3-Matrix an, die dem aktuellen Rotationszustand entspricht.
 
 ### Φ, Θ, Ψ (Z–X–Z-Eulerwinkel)
@@ -97,7 +97,7 @@ Die graue Kugel im Zentrum stellt die Probe dar. Die kleinen roten / grünen / b
 | Schaltfläche | Aktion |
 |--------|--------|
 | Kopieren | Die 3×3-Rotationsmatrix als tabulatorgetrennten Text kopieren, eine Zeile pro Matrixzeile; sie kann mit **Aus Excel einfügen** wieder eingefügt werden |
-| Aus Excel einfügen | Die Rotationsmatrix aus der Zwischenablage setzen (3×3, tabulatorgetrennt). Werte, die keine Rotationsmatrix sind (orthonormale Zeilen und Spalten, Determinante +1), werden mit einer Meldung abgewiesen; kleine Abweichungen wie Rundungen der Tabellenkalkulation (bis 10⁻³) werden zur nächstgelegenen Rotationsmatrix korrigiert <!-- 261105Cl 監査: FormRotation.cs の Paste の検査 (RᵀR − I ≤ 1e-3, det > 0) と Copy の改行 (\r\n) --> |
+| Aus Excel einfügen | Die Rotationsmatrix aus der Zwischenablage setzen (3×3, tabulatorgetrennt). Werte, die keine Rotationsmatrix sind (orthonormale Zeilen und Spalten, Determinante +1), werden mit einer Meldung abgewiesen; kleine Abweichungen wie Rundungen der Tabellenkalkulation (bis 10⁻³) werden zur nächstgelegenen Rotationsmatrix korrigiert |
 | Ansicht entlang Strahl | An die Projektion des Hauptfensters anpassen (Z-Achse senkrecht zum Bildschirm) |
 | Isometrische Ansicht | Zur isometrischen Projektion wechseln |
 
@@ -136,10 +136,10 @@ In dem Moment, in dem **Verknüpfen** aktiviert wird, wird der Versatz $R_{\math
 
 - dreht die Bearbeitung eines experimentellen Winkels den Kristall in jedem Fenster;
 - wird eine inkrementelle Rotation (Pfeilschaltflächen, CTRL+SHIFT+Pfeiltasten oder Ziehen im Hauptfenster bzw. in anderen Fenstern) numerisch in die aktivierten, nicht mit **Fest** fixierten Goniometerwinkel zerlegt, und der Kristall wird auf die **nächstgelegene Orientierung gesetzt, die das Goniometer erreichen kann** — bei fixierten oder deaktivierten Achsen folgt der Kristall daher den Einschränkungen des Goniometers statt exakt der Maus;
-- gelten die Kontrollkästchen **Fest** des Hauptfensters weiterhin: Ist eines davon aktiviert, erfolgt die inkrementelle Rotation um diese Zonenachse bzw. Ebenennormale, bevor sie zerlegt wird; <!-- 261105Cl 監査: Link 中も主窓の Fix が効く (FormMain.cs, bc75fdc4) -->
-- wird eine absolute Orientierung — Eingabe in die Felder **Euler-Winkel** des Hauptfensters (die Felder Φ, Θ, Ψ dieses Fensters sind schreibgeschützt), **Rotation rücksetzen**, **Blick entlang** ▸ **Achse** / **Ebene**, **Aus Excel einfügen** in diesem Fenster, die Auswahl eines Kristalls mit anderer Orientierung in der Kristallliste oder das Setzen der Orientierung aus einem anderen Fenster (z. B. durch Übernahme eines Indizierungsergebnisses) oder aus einem Makro — exakt übernommen und **Verknüpfen ausgeschaltet**; die Statusleiste des Hauptfensters meldet dies. Die Goniometerwinkel, die **Fest**-Einstellungen und die aktivierten Achsen bleiben erhalten. Aktivieren Sie **Verknüpfen** erneut, um bei der neuen Orientierung zu verknüpfen. Vorgänge, die die Orientierung nicht ändern (z. B. das Bearbeiten des Kristalls), lassen Verknüpfen eingeschaltet. <!-- 261106Cl 作者の決定 G-13: FormRotation.cs SetRotation(bool) -->
+- gelten die Kontrollkästchen **Fest** des Hauptfensters weiterhin: Ist eines davon aktiviert, erfolgt die inkrementelle Rotation um diese Zonenachse bzw. Ebenennormale, bevor sie zerlegt wird;
+- wird eine absolute Orientierung — Eingabe in die Felder **Euler-Winkel** des Hauptfensters (die Felder Φ, Θ, Ψ dieses Fensters sind schreibgeschützt), **Rotation rücksetzen**, **Blick entlang** ▸ **Achse** / **Ebene**, **Aus Excel einfügen** in diesem Fenster, die Auswahl eines Kristalls mit anderer Orientierung in der Kristallliste oder das Setzen der Orientierung aus einem anderen Fenster (z. B. durch Übernahme eines Indizierungsergebnisses) oder aus einem Makro — exakt übernommen und **Verknüpfen ausgeschaltet**; die Statusleiste des Hauptfensters meldet dies. Die Goniometerwinkel, die **Fest**-Einstellungen und die aktivierten Achsen bleiben erhalten. Aktivieren Sie **Verknüpfen** erneut, um bei der neuen Orientierung zu verknüpfen. Vorgänge, die die Orientierung nicht ändern (z. B. das Bearbeiten des Kristalls), lassen Verknüpfen eingeschaltet.
 
-Wird der Kristall gedreht, während dieses Fenster bei aktiviertem **Verknüpfen** geschlossen ist, setzt das erneute Öffnen die Verknüpfung auf die aktuelle Orientierung neu auf (als würde **Verknüpfen** erneut aktiviert), sodass weder die Kristallorientierung noch die Goniometerwinkel springen. <!-- 261105Cl 監査: 開き直したときの Link の扱い (FormRotation.cs, ecdcec9a) -->
+Wird der Kristall gedreht, während dieses Fenster bei aktiviertem **Verknüpfen** geschlossen ist, setzt das erneute Öffnen die Verknüpfung auf die aktuelle Orientierung neu auf (als würde **Verknüpfen** erneut aktiviert), sodass weder die Kristallorientierung noch die Goniometerwinkel springen.
 
 ### Beispiel-Arbeitsablauf
 

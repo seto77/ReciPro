@@ -20,7 +20,7 @@ The stereonet itself is a 2-D projection; an optional 3-D sphere can be shown wi
 | Right-click | Zoom out (×1/1.2) |
 | Right-drag a box | Zoom in to the selected region |
 | Middle-drag | Pan |
-| Move the mouse (no button) | Read off the (hkl)/[uvw] under the cursor — useful for indexing a measured spot (also in the lower hemisphere) <!-- 261105Cl 監査: 下半球の読み取り (268779a1) --> |
+| Move the mouse (no button) | Read off the (hkl)/[uvw] under the cursor — useful for indexing a measured spot (also in the lower hemisphere) |
 
 These combinations are also listed in the window's **Shortcut hints** menu.
 
@@ -44,10 +44,9 @@ The stereonet projection of the selected crystal's crystal planes, direction ind
 
 Save or copy as a raster image (PNG) or a vector metafile (EMF); saving can also write the vector formats SVG and PDF. A pasted metafile lets you edit fonts and line widths in PowerPoint or other vector editors.
 
-<!-- 261105Cl コードから起こした修正。別担当がコードと再照合済み (誤りは訂正) (根拠: FormStereonet.Designer.cs:fileToolStripMenuItem; FormStereonet.cs:toolStripMenuItemSaveMovieStereonet_Click/toolStripMenuItemSaveMovie3D_Click) -->
 | Menu item | Description |
 |-----------|-------------|
-| Save image ▸ As image (PNG format) / As metafile (EMF/SVG/PDF) | Save the stereonet as a PNG file or as a vector file (EMF, SVG or PDF, chosen with the file type in the save dialog) <!-- 261105Cl 監査: as Metafile (EMF) の保存を配線 (FormStereonet.cs, 268779a1) --> <!-- 261219Cl SVG・PDF の保存 (4aef2b1a・88bb3ba1) --> |
+| Save image ▸ As image (PNG format) / As metafile (EMF/SVG/PDF) | Save the stereonet as a PNG file or as a vector file (EMF, SVG or PDF, chosen with the file type in the save dialog) |
 | Copy to clipboard ▸ As image / as metafile (EMF) | Copy the stereonet |
 | Save movie ▸ Stereonet / 3D | Save a rotation movie (MP4) of the stereonet or of the 3-D view, using the same Movie setting dialog as the [Structure Viewer](5-structure-viewer.md#file-menu) (rotation only) |
 | Page setup / Print preview / Print | Print the stereonet |
@@ -76,13 +75,13 @@ Select what to project onto the net.
 ### Hemisphere
 
 Choose **Upper** or **Lower** hemisphere as the projection source — switches whether the visible face of the sphere is the one closest to or farthest from the observer.
-<!-- 261105Cl コードから起こした修正。別担当がコードと再照合済み (誤りは訂正) (根拠: FormStereonet.cs:DrawStereoNet) -->
+
 Upper = the $+Z$ side (toward the viewer, see [Appendix A1.1](appendix/a1-coordinate-system/1-orientation.md)); with **Lower** the $Z$ component of every direction is inverted before projection, and the points are drawn as **open circles** instead of filled ones.
 
 ### Display options
 
 - **Draw index labels**: show index labels.
-- **Apply structure factors to intensity**: when **Planes** or **Kikuchi line pairs** is selected, weight each item by its structure factor (set the wave source and wavelength in the [Wave tab](#wave)). The weight is $I_{\mathrm{rel}} = |F_{hkl}|^2 / \max|F|^2$ over the displayed set: in **Planes** mode the point radius is multiplied by $\sqrt{I_{\mathrm{rel}}}$ (i.e. $\propto |F_{hkl}|$); in **Kikuchi line pairs** mode the line opacity is $I_{\mathrm{rel}}$. <!-- 261105Cl コードから起こした修正。別担当がコードと再照合済み (誤りは訂正) (根拠: FormStereonet.cs:setVector, DrawStereoNet) -->
+- **Apply structure factors to intensity**: when **Planes** or **Kikuchi line pairs** is selected, weight each item by its structure factor (set the wave source and wavelength in the [Wave tab](#wave)). The weight is $I_{\mathrm{rel}} = |F_{hkl}|^2 / \max|F|^2$ over the displayed set: in **Planes** mode the point radius is multiplied by $\sqrt{I_{\mathrm{rel}}}$ (i.e. $\propto |F_{hkl}|$); in **Kikuchi line pairs** mode the line opacity is $I_{\mathrm{rel}}$.
 - **Anomalous dispersion**: include the X-ray anomalous-dispersion terms $f'$, $f''$ in the structure factors. Enabled only for X-rays and in **Planes** / **Kikuchi line pairs** mode.
 
 > For hexagonal crystals and trigonal crystals in hexagonal axes, Miller–Bravais (4-index) notation can be enabled from **Options ▸ Use Miller-Bravais (hkil) index** in the main window.
@@ -99,7 +98,6 @@ Sets which crystal planes / axes are drawn.
 
 Specify a range of \([uvw]\) or \((hkl)\) indices. ReciPro selects irreducible indices within the limits and projects their crystallographically equivalent sets.
 
-<!-- 261105Cl コードから起こした修正。別担当がコードと再照合済み (誤りは訂正) (根拠: FormStereonet.cs:setVector, radioButtonRange_CheckedChanged) -->
 In Range mode the limits are $\pm$ the entered values; only irreducible indices are taken, grouped into sets of crystallographically equivalent indices (colour assignment depends on the **Rotate color** setting).
 
 ### Structure factor mode
@@ -112,7 +110,6 @@ Specifies particular axes or planes individually. Type an index, press **Add** t
 
 ### Colour / Size
 
-<!-- 261105Cl コードから起こした修正。別担当がコードと再照合済み (誤りは訂正) (根拠: FormStereonet.resx:checkBoxRotateColor.Text) -->
 Set the **colour** and **size** of the plotted points. Tick **Rotate color** to colour-code each set of equivalent axes/planes differently — useful for distinguishing families on a multi-index plot.
 
 ---
@@ -121,11 +118,10 @@ Set the **colour** and **size** of the plotted points. Tick **Rotate color** to 
 
 ![3D Options](../assets/cap-en-auto/FormStereonet.panel3.panel3DOptions.png)
 
-<!-- 261105Cl コードから起こした修正。別担当がコードと再照合済み (誤りは訂正) (根拠: FormStereonet.resx:checkBox3dOption*/button3D_reset/label29; FormStereonet.cs:button3D_reset_Click, Draw3D) -->
 Shown when **3D view** is ticked; the 3-D sphere appears in a pane to the right of the net.
 
 - **Reset view**: return the 3-D view to the default direction and zoom.
-- **Label**: draw index labels in 3-D. Directions are labelled [uvw]; the four-index form (with **Use Miller-Bravais (hkil) index** on) is used only for planes and Kikuchi lines. <!-- 261105Cl 監査: 3D のラベル (FormStereonet.cs, 268779a1) -->
+- **Label**: draw index labels in 3-D. Directions are labelled [uvw]; the four-index form (with **Use Miller-Bravais (hkil) index** on) is used only for planes and Kikuchi lines.
 - **Hemisphere**: draw only the poles on the upper ($Z>0$) hemisphere.
 - **Stereonet**: draw the projection plane (net) in 3-D, with the projected points of the upper-hemisphere poles.
 - **Sphere outline**: draw the latitude/longitude grid of the sphere.
@@ -159,14 +155,12 @@ How the stereonet outline is drawn — the bounding circle and the optional lati
 
 ![Great circle tab](../assets/cap-en-auto/FormStereonet.tabControl.tabPage2.png)
 
-<!-- 261105Cl コードから起こした修正。別担当がコードと再照合済み (誤りは訂正) (根拠: FormStereonet.cs:buttonAddCircle_Click, DrawCircles) -->
-Draw great circles (small circles are not supported). Specify either by **Zone axis index** \([uvw]\) (the great circle formed by the zone of that axis) or by **Zone defined by two planes** (the cross product of the two Miller-index triples gives the zone-axis indices). Use **Add** / **Remove** to edit the list; unticking an entry hides that circle. The colour and line width of the circles are also configurable. The circles follow the projection method and hemisphere chosen in [Mode](#mode) (Wulff or Schmidt, upper or lower). <!-- 261105Cl 監査: Schmidt・下半球の大円 (268779a1) -->
+Draw great circles (small circles are not supported). Specify either by **Zone axis index** \([uvw]\) (the great circle formed by the zone of that axis) or by **Zone defined by two planes** (the cross product of the two Miller-index triples gives the zone-axis indices). Use **Add** / **Remove** to edit the list; unticking an entry hides that circle. The colour and line width of the circles are also configurable. The circles follow the projection method and hemisphere chosen in [Mode](#mode) (Wulff or Schmidt, upper or lower).
 
 ### Wave {#wave}
 
 ![Wave tab](../assets/cap-en-auto/FormStereonet.tabControl.tabPage4.png)
 
-<!-- 261105Cl コードから起こした修正。別担当がコードと再照合済み (誤りは訂正) (根拠: FormStereonet.cs:setVector, DrawStereoNet) -->
 Used only when **Planes** or **Kikuchi line pairs** is selected as the projection target (in **Kikuchi line pairs** mode the wavelength also sets the Bragg angle, i.e. the separation of each line pair). Sets the wave source (X-ray / electron / neutron) and the wavelength or energy required to compute the crystal structure factors used by **Apply structure factors to intensity** in [Mode](#mode).
 
 ---

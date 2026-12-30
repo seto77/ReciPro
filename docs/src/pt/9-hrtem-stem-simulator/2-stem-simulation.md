@@ -59,7 +59,7 @@ Consulte o [Apêndice A3.4 — Cálculo STEM](../appendix/a3-bloch-wave/stem.md)
 
 | Parâmetro | Descrição | Padrão / típico |
 |-----------|-------------|-------------------|
-| **Tensão de acel.** <!-- 261105Cl 監査: 見出しから (kV) を外した (numericBoxAccVol.HeaderText)。単位は欄の右に出る --> | Tensão de aceleração (kV). O comprimento de onda do elétron corrigido relativisticamente é exibido ao lado | 200 kV |
+| **Tensão de acel.** | Tensão de aceleração (kV). O comprimento de onda do elétron corrigido relativisticamente é exibido ao lado | 200 kV |
 | **Desfoco Δf** | Desfocagem da lente objetiva (formadora da sonda) (nm) | −57.8 nm |
 | **Cs** | Coeficiente de aberração esférica (mm). Afeta o tamanho da sonda | 0.5–1.0 mm |
 | **Cc** | Coeficiente de aberração cromática (mm) | 1.0–2.0 mm |
@@ -80,7 +80,7 @@ Defina a geometria da sonda convergente e do detector anular. Cada ângulo tamb�
 | **Semiâng. conv. α** | Semiângulo de convergência da sonda (mrad). Quando as aberrações são pequenas, valores maiores produzem uma sonda mais fina. Mudar o ângulo também altera o contraste de difração. Veja [Semiângulo de convergência recomendado](#recommended-alpha). | 10 mrad (padrão), cerca de 10 mrad sem corretor de aberrações (Cs ≈ 1 mm), 20–30 mrad com corretor |
 | **Detector anular — Interno** | Semiângulo interno de coleta do detector anular (mrad). O sinal dentro desse ângulo é excluído | 80 (padrão, HAADF); BF: 0 |
 | **Detector anular — Externo** | Semiângulo externo de coleta do detector anular (mrad). O detector exclui os sinais em ângulos iguais ou superiores a esse valor | 250 (padrão, HAADF); BF: 5 |
-| **Tamanho efetivo da fonte (FWHM)** <!-- 261105Cl 監査: 見出しを numericBoxSTEM_EffectiveSourceSize.HeaderText に合わせた --> | Tamanho efetivo da fonte de elétrons (pm). Cada imagem de espalhamento elástico, TDS ou EDX passa por uma convolução com uma gaussiana dessa largura, mesmo quando ela é menor que um pixel. Valores maiores borram a imagem e reduzem o contraste de detalhes finos | 20 pm (padrão) |
+| **Tamanho efetivo da fonte (FWHM)** | Tamanho efetivo da fonte de elétrons (pm). Cada imagem de espalhamento elástico, TDS ou EDX passa por uma convolução com uma gaussiana dessa largura, mesmo quando ela é menor que um pixel. Valores maiores borram a imagem e reduzem o contraste de detalhes finos | 20 pm (padrão) |
 
 Os ângulos do detector se aplicam apenas à imagem STEM de referência (Elástico / TDS / Elástico & TDS); os mapas STEM-EDX não os usam. Os padrões valem apenas na primeira execução; depois disso, os últimos valores usados são restaurados. Em um microscópio, os ângulos interno e externo de um detector anular não podem ser alterados de forma independente: ambos mudam com o comprimento de câmera, e a razão entre eles é fixada pelo detector. Informe o par de ângulos correspondente ao comprimento de câmera usado no experimento.
 
@@ -159,8 +159,6 @@ Normalmente, deixe **Método** em **Auto**, que calcula com «Matriz comum». Us
 
 - **Tratamento do espalhamento térmico difuso.** A difração posterior dos elétrons espalhados e os seus novos espalhamentos térmicos difusos não são calculados, e o núcleo do detector usa uma aproximação local. O número de ondas difratadas também é limitado. Por isso, as intensidades das imagens de campo escuro podem diferir em dezenas de por cento das obtidas com «Matriz comum», e aumentar o número de ondas difratadas não elimina a diferença. A tabela mostra o intervalo da diferença relativa da média da imagem em relação a «Matriz comum» (ao longo de [001], 200 kV, α = 10 mrad, $B$ = 0,5 Å² (0,6 Å² para Au), 10–40 nm, 80–400 ondas difratadas). Não compare intensidades absolutas entre imagens calculadas com métodos diferentes.
 
-    <!-- 261226Cl 測り直し: 新しい行列共有を基準にした、入射方向別 ÷ 行列共有 − 1 の範囲 (cmp3/man1.txt) -->
-
     | Detector (mrad) | Si | SrTiO₃ | TiO₂ (rutilo) | Au |
     |---|---|---|---|---|
     | HAADF (80–250) | −5 – −1 % | −37 – −8 % | −33 – −4 % | −44 – −20 % |
@@ -182,8 +180,6 @@ Normalmente, deixe **Método** em **Auto**, que calcula com «Matriz comum». Us
 
 ### Seleção de feixes no modo Por direção {#per-direction-basis}
 
-<!-- 261210Cl 追加 (作者の判断 (1)): 使った基底の 2 行 (根拠: FormImageSimulator.cs:RenewStemBasisLabels、IonizationChannel.cs:StemBasisSummary) -->
-<!-- 261211Cl 追加 (作者の判断 12-11「開示を先に」、codex2 の査読 12-11): 3 行目 = 検出器に届く最も低い HOLZ の環 (出口の角の範囲) と、その帯が基底に入る数 (根拠: IonizationChannel.cs:StemBasisSummary.HolzRing・FindHolzRing、閾 0.5 と目安の数は results_261209.md (ar) の較正) -->
 - **Base usada** e **Feixes elásticos no anel** descrevem os feixes usados no cálculo da imagem STEM exibida. Antes do primeiro cálculo, os campos mostram “—”. A primeira linha informa o número de feixes e, para incidência ao longo de um eixo de zona, o índice *l* de cada zona de Laue e o número de feixes por zona. A camada `l=0` corresponde à zona de Laue de ordem zero e *l* positivo indica o lado da esfera de Ewald, onde aparece o anel HOLZ (por exemplo, `Base usada: 305 feixes (l=-1/0/1: 92/121/92)`). Para outras orientações, aparece “fora do eixo de zona”. A segunda linha indica quantos feixes elásticos têm o centro do disco no anel do detector e quantos desses feixes são HOLZ.
 
 - **Anel HOLZ** aparece na terceira linha quando o feixe está alinhado com um eixo de zona e um anel HOLZ se sobrepõe à faixa angular do detector. A linha identifica o anel de menor ordem que atende a esse critério e informa quantos feixes da faixa estão na base (por exemplo, `Anel HOLZ 111–114 mrad (l=1): 44 de 228 feixes da faixa`). A faixa reúne os feixes dessa camada com fator de estrutura elástico não desprezível que podem satisfazer a condição de Bragg para alguma direção do cone de convergência ($|Q| \le 2|g_{xy}|\,k\sin\alpha$, estimativa paraxial). Eles saem entre os dois ângulos indicados (do centro à borda do cone, para incidência exata no eixo de zona). A intensidade elástica do anel só chega à imagem por meio desses feixes. Se todas as reflexões de uma camada tiverem fator de estrutura nulo (por exemplo, *l* = 2 no Si ao longo de [111]), o programa pula essa camada, embora o espalhamento múltiplo ainda possa lhe conferir alguma intensidade. Para células unitárias grandes, a faixa é estimada por amostragem e marcada com “~”. A segunda e a terceira linhas ficam laranja quando menos da metade dos feixes candidatos entra no cálculo. Nesse caso, repita o cálculo com mais feixes. A cor, por si só, não indica a precisão nem a convergência do resultado.
@@ -200,7 +196,6 @@ Os feixes HOLZ (*l* ≠ 0) são selecionados aos pares (g, −g) e só entram se
 
 ## Modo único/série
 
-<!-- 261105Cl 監査: 見出しを画面 (groupBoxSerialImage.Text) と HRTEM のページに合わせた -->
 ![Modo único/série](../../assets/cap-pt-auto/FormImageSimulator.splitContainer1.groupBoxSimulation.panelModeOptions.groupBoxSerialImage.png)
 
 - **Imagem única** : calcula uma imagem STEM na espessura atual.
@@ -221,7 +216,7 @@ Os feixes HOLZ (*l* ≠ 0) são selecionados aos pares (g, −g) e só entram se
 
 ![Ondas](../../assets/cap-pt-auto/FormImageSimulator.splitContainer1.groupBoxSimulation.panelModeOptions.panelImageProperties.groupBoxDiffractedWaves.png)
 
-- **Usado apenas no modo Por direção**. O campo fica oculto em Matriz comum. Número de feixes difratados solicitado para o método de Bethe (padrão 80). O custo do problema de autovalores cresce com o cubo desse número. **O valor padrão serve para uma visão rápida; verifique o resultado aumentando o número.** A tabela mostra a diferença da média da imagem (TDS e total, a maior entre 20 e 80 nm) em relação a um cálculo de referência com 600–2000 feixes, a 200 kV com semiângulo de convergência de 25 mrad, detector de 80–200 mrad e $B$ = 0,5 Å². Pixels individuais podem diferir mais (33 % do máximo da imagem para SrTiO₃ com 80 feixes). A própria referência tem incerteza de cerca de 1 % para Fe₃O₄. As diferenças nem sempre diminuem de forma constante; portanto, compare mais de dois números. Cristais com célula unitária grande (p. ex., ortopiroxênio) podem precisar de 1000 ou mais. Em imagens BF e ABF (0–10 e 11–22 mrad), os maiores erros por pixel foram de 1–2 % para Si e 6–11 % para SrTiO₃ com 300 feixes, e de 1 % e 2–4 % com 600. Em mapas EDX de SrTiO₃ (até 39 nm de espessura), foram de 3–6 % com 128 feixes e de cerca de 1 % com 300. <!-- 261212Cl 変更: 12-12 に替わった既定の基底 (両側・重要度の順) で測り直した値にした。旧い値 (261111Cl) は |g| の順のビームの測定。200 kV・収束半角 25 mrad・80–200 mrad・B 0.5 Å²・20〜80 nm・16×16 画素・方向 64²、参照 N1000〜2000 (Si [111] は旧い規則の N600) -->
+- **Usado apenas no modo Por direção**. O campo fica oculto em Matriz comum. Número de feixes difratados solicitado para o método de Bethe (padrão 80). O custo do problema de autovalores cresce com o cubo desse número. **O valor padrão serve para uma visão rápida; verifique o resultado aumentando o número.** A tabela mostra a diferença da média da imagem (TDS e total, a maior entre 20 e 80 nm) em relação a um cálculo de referência com 600–2000 feixes, a 200 kV com semiângulo de convergência de 25 mrad, detector de 80–200 mrad e $B$ = 0,5 Å². Pixels individuais podem diferir mais (33 % do máximo da imagem para SrTiO₃ com 80 feixes). A própria referência tem incerteza de cerca de 1 % para Fe₃O₄. As diferenças nem sempre diminuem de forma constante; portanto, compare mais de dois números. Cristais com célula unitária grande (p. ex., ortopiroxênio) podem precisar de 1000 ou mais. Em imagens BF e ABF (0–10 e 11–22 mrad), os maiores erros por pixel foram de 1–2 % para Si e 6–11 % para SrTiO₃ com 300 feixes, e de 1 % e 2–4 % com 600. Em mapas EDX de SrTiO₃ (até 39 nm de espessura), foram de 3–6 % com 128 feixes e de cerca de 1 % com 300.
 
     | Cristal e direção | 80 | 200 | 300 | 600 |
     |---|---|---|---|---|
@@ -359,7 +354,7 @@ Os mapas STEM-EDX do ReciPro também foram comparados com os do [py_multislice](
 
 ![Comparação de simulações STEM-EDX: py_multislice vs ReciPro](../../assets/references/STEM_EDX_pyms_comparison.png)
 
-Para amostras muito finas, as distribuições de intensidade nos mapas normalizados de Ti-K e Sr-L diferem em 1–2 %. Os **totais** diferem em ±10–17 % porque os dois códigos obtêm as seções de choque de ionização de fontes diferentes (Bote–Salvat no ReciPro, tabelas do grupo Allen no py_multislice). Nesta figura (v4.945), a razão ReciPro / py_multislice também cai com a espessura, porque essa versão não contava a ionização pelos elétrons espalhados termicamente. As versões posteriores a incluem. Sem aberrações e com «Matriz comum», a razão dos totais entre 3,91 e 62,48 nm é 1,10–1,09 para O-K, 0,97–0,94 para Ti-K e 1,00–0,99 para Sr-L (sem essa ionização, 1,09–0,90, 0,94–0,71 e 0,93–0,69). A razão Ti-K / O-K em 62,48 nm é 0,86 vez a do py_multislice. Para Au [001] com 20 nm (200 kV, 15 mrad, $B$ = 0,6 Å²), Au-L é 1,02 vez o valor de um cálculo com fônons congelados. <!-- 261226Cl 測り直し: 新しい行列共有 -->
+Para amostras muito finas, as distribuições de intensidade nos mapas normalizados de Ti-K e Sr-L diferem em 1–2 %. Os **totais** diferem em ±10–17 % porque os dois códigos obtêm as seções de choque de ionização de fontes diferentes (Bote–Salvat no ReciPro, tabelas do grupo Allen no py_multislice). Nesta figura (v4.945), a razão ReciPro / py_multislice também cai com a espessura, porque essa versão não contava a ionização pelos elétrons espalhados termicamente. As versões posteriores a incluem. Sem aberrações e com «Matriz comum», a razão dos totais entre 3,91 e 62,48 nm é 1,10–1,09 para O-K, 0,97–0,94 para Ti-K e 1,00–0,99 para Sr-L (sem essa ionização, 1,09–0,90, 0,94–0,71 e 0,93–0,69). A razão Ti-K / O-K em 62,48 nm é 0,86 vez a do py_multislice. Para Au [001] com 20 nm (200 kV, 15 mrad, $B$ = 0,6 Å²), Au-L é 1,02 vez o valor de um cálculo com fônons congelados.
 
 O relatório completo, com as curvas quantitativas e a análise em frequência espacial, está disponível em PDF: [Comparação de simulações STEM-EDX por py_multislice e ReciPro (v4.945, conjunto de dados de ionização v3.0.0)](../../assets/references/STEM_EDX_pyms_comparison.pdf).
 

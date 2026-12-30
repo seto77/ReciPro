@@ -20,7 +20,7 @@
 
 ![TEM 條件](../../assets/cap-zh-Hant-auto/FormImageSimulator.splitContainer1.groupBoxOpticalProperty.groupBoxTEMConditions.png)
 
-- **加速電壓** <!-- 261105Cl 監査: 見出しから (kV) を外した (numericBoxAccVol.HeaderText)。単位は欄の右に出る --> — 加速電壓 (kV)。它決定電子波長，並用於計算位能的傅立葉係數 $U_g$。
+- **加速電壓** — 加速電壓 (kV)。它決定電子波長，並用於計算位能的傅立葉係數 $U_g$。
 
 > **Defocus、Cs、Cc、β、ΔV 與 PCTF 在位能模式下為非作用狀態**（不套用任何成像光學），並顯示為灰色。
 

@@ -51,7 +51,7 @@ L'onde plane standard. Un faisceau incident parallèle utilisé pour la SAED et 
 
 ### Précession (rayons X, ZOLZ) — chambre de précession {#precession-x-ray--precession-camera}
 
-Simule une chambre de précession de rayons X. Il s'agit d'un cliché de précession qui capture une seule couche du réseau réciproque. Les anneaux de Debye sont dessinés comme des cercles de rayon $2L_2\sin\theta$ ($L_2$ = longueur de caméra 2), comme les cercles de l'échelle 2θ. <!-- 261105Cl 監査: DrawDebyeRing (C6) -->
+Simule une chambre de précession de rayons X. Il s'agit d'un cliché de précession qui capture une seule couche du réseau réciproque. Les anneaux de Debye sont dessinés comme des cercles de rayon $2L_2\sin\theta$ ($L_2$ = longueur de caméra 2), comme les cercles de l'échelle 2θ.
 
 ### Laue en retour (rayons X) — Laue en réflexion {#back-laue-back-reflection-laue}
 
@@ -60,8 +60,8 @@ Simule une figure de Laue en réflexion avec des rayons X blancs (polychromatiqu
 - Le spectre blanc est coupé à **50 keV** : les réflexions sont collectées jusqu'à $d = \lambda(50\ \text{keV})/2$, et aucune pondération spectrale n'est appliquée.
 - Les harmoniques $n\mathbf{g}$ situées sur une même droite passant par l'origine tombent sur la même tache ; leurs $\lvert F\rvert^2$ sont additionnés sur la réflexion d'ordre le plus bas et les intensités des taches sont normalisées à la tache la plus intense.
 - **Dispersion anomale (f', f'')** est désactivée (l'énergie n'est pas unique), et le **Rayon de tache** n'a pas d'unité dans ce mode.
-- 2θ (position de la souris, étiquettes des taches et échelle 2θ) est l'angle de diffusion : 180° au trou du faisceau au centre, décroissant vers l'extérieur. <!-- 261105Cl 監査: Back Laue の 2θ (C13) -->
-- Tous les cristaux sélectionnés sont dessinés ; avec plusieurs cristaux (ou avec **Couleur par cristal** activé), les taches de chaque cristal prennent la couleur de ce cristal. <!-- 261105Cl 監査: Back Laue の複数結晶 -->
+- 2θ (position de la souris, étiquettes des taches et échelle 2θ) est l'angle de diffusion : 180° au trou du faisceau au centre, décroissant vers l'extérieur.
+- Tous les cristaux sélectionnés sont dessinés ; avec plusieurs cristaux (ou avec **Couleur par cristal** activé), les taches de chaque cristal prennent la couleur de ce cristal.
 
 > **Note** : Les options d'**Optique** suivent la source d'onde. **Précession (électrons)** et **Convergence (électrons)** n'apparaissent que lorsque **Électrons** est sélectionné, tandis que les options **Précession (rayons X, ZOLZ)** et **Laue en retour (rayons X)** ci-dessus n'apparaissent que lorsque **Rayons X** est sélectionné. Pour les neutrons, seul **Faisceau parallèle** est disponible. Selon l'état au moment de la capture, la capture d'écran peut ne pas afficher les options spécifiques aux rayons X.
 
@@ -114,7 +114,7 @@ Contrôle la manière dont chaque tache de diffraction est rendue.
 Les anneaux de Debye d'un échantillon polycristallin peuvent être affichés. Activez **Anneaux de Debye** dans la barre d'outils (voir [Barre d'outils](index.md#toolbar)).
 
 - **Ignorer l'intensité de diffraction** : dessine tous les anneaux avec la même couleur et la même intensité (utilisé pour une comparaison purement géométrique qui ignore le facteur de structure).
-- **Afficher les étiquettes d'indices** : affiche les indices {*hkl*} près de chaque anneau (quatre indices {*hkil*} avec **Options ▸ Utiliser l'indice de Miller-Bravais (hkil)** activé, pour les axes hexagonaux). <!-- 261105Cl 監査: DrawDebyeRing (C23) -->
+- **Afficher les étiquettes d'indices** : affiche les indices {*hkl*} près de chaque anneau (quatre indices {*hkil*} avec **Options ▸ Utiliser l'indice de Miller-Bravais (hkil)** activé, pour les axes hexagonaux).
 
 Les réglages détaillés se trouvent dans l'onglet Anneaux de Debye du [menu à onglets](index.md#drawing-overlay-tabs).
 

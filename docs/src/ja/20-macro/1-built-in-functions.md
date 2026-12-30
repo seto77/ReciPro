@@ -156,13 +156,13 @@ for k in range(-2, 3):
 
 | プロパティ | 型 | 説明 |
 |-----------|-----|------|
-| `DifSim.Energy` | double | <!-- 261105Cl コードから起こした修正。別担当がコードと再照合済み (誤りは訂正) (根拠: Macro.cs:DifSimClass.Energy) --> エネルギー（X線・電子線は keV、中性子線は meV） |
-| `DifSim.Wavelength` | double | <!-- 261105Cl コードから起こした修正。別担当がコードと再照合済み (誤りは訂正) (根拠: Macro.cs:DifSimClass.Wavelength / WaveLengthControl.cs:WaveLength) --> 波長 (nm) |
+| `DifSim.Energy` | double | エネルギー（X線・電子線は keV、中性子線は meV） |
+| `DifSim.Wavelength` | double | 波長 (nm) |
 | `DifSim.Thickness` | double | 試料厚さ (nm) |
 | `DifSim.NumberOfDiffractedWaves` | int | ブロッホ波の数 |
 | `DifSim.CameraLength2` | double | カメラ長 (mm) |
 | `DifSim.ExcitationError` | double | スポット半径 (nm⁻¹)。運動学/励起誤差モードの `SpotInfo()` は \|Sg\| がこの値以内の反射を出力する |
-| `DifSim.SkipRendering` | bool | <!-- 261105Cl コードから起こした修正。別担当がコードと再照合済み (誤りは訂正) (根拠: FormDiffractionSimulator.cs:Draw (SkipRendering && bethe)) --> 動力学モード (`Calc_Dynamical()`) でのみ有効: ブロッホ波計算は実行される（`SpotInfo()` は有効）が、スポットは描画されない（この間に保存した画像にはスポットが写らない）。運動学/励起誤差モードでは効果なし |
+| `DifSim.SkipRendering` | bool | 動力学モード (`Calc_Dynamical()`) でのみ有効: ブロッホ波計算は実行される（`SpotInfo()` は有効）が、スポットは描画されない（この間に保存した画像にはスポットが写らない）。運動学/励起誤差モードでは効果なし |
 
 ### 入射ビームモード
 
@@ -196,7 +196,7 @@ for k in range(-2, 3):
 |-----------|------|
 | `DifSim.Tau` / `TauInDeg` | 検出器傾斜角 τ（ラジアン/度） |
 | `DifSim.Phi` / `PhiInDeg` | 検出器回転軸方向 φ（ラジアン/度） |
-| `DifSim.Foot(x, y)` | <!-- 261105Cl コードから起こした修正。別担当がコードと再照合済み (誤りは訂正) (根拠: Macro.cs:DifSimClass.Foot / FormDiffractionSimulator.cs:Foot) --> 試料から検出器に下ろした垂線の足 (Foot) の、画像中心から見た位置 (mm)。画像中心そのものは検出器座標の (−x, −y) にある。`Foot(0, 0)` で垂線の足が画像中心に来る |
+| `DifSim.Foot(x, y)` | 試料から検出器に下ろした垂線の足 (Foot) の、画像中心から見た位置 (mm)。画像中心そのものは検出器座標の (−x, −y) にある。`Foot(0, 0)` で垂線の足が画像中心に来る |
 
 ### ホルダー傾斜と CBED
 
@@ -215,7 +215,7 @@ CBED · `0 < convergenceMrad ≤ 100` · `0.001 ≤ angularStepMrad ≤ 100` · 
 | 関数 | 説明 |
 |------|------|
 | `DifSim.SaveAsTif(filename)` | 重ね描きを含む表示像を TIFF で保存します。保存されるピクセル値は、画面に表示されている色を表します。ファイル名を省略するとダイアログを開きます。 |
-| `DifSim.SaveAsEmf(filename)` | 重ね描きを含む表示像を拡張メタファイル（EMF）で保存します。ファイル名が `.svg`・`.pdf` で終わるときは SVG・PDF で保存します。ファイル名を省略するとダイアログを開きます。 <!-- 261219Cl SVG・PDF の保存 (4aef2b1a・88bb3ba1) --> |
+| `DifSim.SaveAsEmf(filename)` | 重ね描きを含む表示像を拡張メタファイル（EMF）で保存します。ファイル名が `.svg`・`.pdf` で終わるときは SVG・PDF で保存します。ファイル名を省略するとダイアログを開きます。 |
 | `DifSim.SaveAsPng(filename)` | 現在の回折パターンをPNGファイルとして保存。`filename` を省略するとダイアログを開く |
 | `DifSim.SpotInfo()` | スポット情報を CSV 形式で取得します。SAED の動力学計算では φ は出射面での回折波の複素振幅。PED では `φ_re` は方位平均した強度の平方根、`φ_im` は 0。 |
 
@@ -250,7 +250,7 @@ for i in range(d.SimulateCBED()):
 | 関数 | 説明 |
 |------|------|
 | `SpotID.LoadFile(filename)` | **ファイル > 開く** と同じ動作でファイルを読み込む。`.csv` はスポット一覧として（先に画像の読み込みが必要）、それ以外の拡張子は回折図形の画像として読む（dm3、dm4、mrc、ipa、tif ほか対応形式）。`filename` を省略するとファイル選択ダイアログを開く |
-| `SpotID.FindSpots()` | 読み込んだ画像からスポットを検出してフィッティングする（**スポット検出** ボタンと同じ） <!-- 261105Cl 監査: ボタン名・メニュー名を FormSpotIDV2.ja.resx に合わせた --> |
+| `SpotID.FindSpots()` | 読み込んだ画像からスポットを検出してフィッティングする（**スポット検出** ボタンと同じ） |
 | `SpotID.Identify()` | 検出したスポットを説明する方位を探索し（**スポット同定** ボタンと同じ）、候補数を返す。対象となる結晶はメインウィンドウの結晶リストで選択中のもの。画像が無い・スポットが 2 個未満・結晶が選ばれていないときは探索せずに 0 を返す |
 | `SpotID.CandidateList()` | 候補方位の一覧を CSV テキストで返す |
 | `SpotID.SpotList()` | 観測スポットの一覧を CSV テキストで返す（列は **スポット情報** の **保存** ボタンと同じ）。`File.SaveText()` と組み合わせて保存すれば `LoadFile()` で読み戻せる |
@@ -263,13 +263,13 @@ for i in range(d.SimulateCBED()):
 |-----------|---|------|
 | `Energy` | double | 入射線のエネルギー（X線・電子線は keV、中性子線は meV） |
 | `CameraLength` | double | カメラ長（mm） |
-| `PixelSizeInMM` | double | 画像のピクセルサイズ（mm）。書き込むとピクセルサイズの単位が mm に切り替わる。読むだけでは単位は変わらず、mm に換算した値を返す <!-- 261105Cl 監査: Macro.cs の Help 文 (I6) --> |
+| `PixelSizeInMM` | double | 画像のピクセルサイズ（mm）。書き込むとピクセルサイズの単位が mm に切り替わる。読むだけでは単位は変わらず、mm に換算した値を返す |
 | `PixelSizeInNMinv` | double | 画像のピクセルサイズ（nm⁻¹）。書き込むと単位が nm⁻¹ に切り替わる。読むだけでは単位は変わらず、nm⁻¹ に換算した値を返す |
 | `MaxNumberOfSpots` | int | `FindSpots()` が検出するスポット数の上限 |
 | `NearestNeighbor` | int | 検出するスポット同士に許す最小間隔（ピクセル） |
 | `FittingRange` | double | ピークフィッティングに使う、各スポット周囲の領域の半径（ピクセル） |
 | `AcceptableError` | double | 観測スポットを候補反射に対応づけるときに許す面間隔の相対差（%） |
-| `IgnoreProhibitedReflections` | bool | 消滅則による禁制反射のうち、多重回折で現れる可能性があるものを無視するか。X 線・中性子線では常に `true`。X 線・中性子線の選択中に設定した値は、線源を電子線に切り替えたときに適用される <!-- 261106Cl 作者の決定 I4 --> |
+| `IgnoreProhibitedReflections` | bool | 消滅則による禁制反射のうち、多重回折で現れる可能性があるものを無視するか。X 線・中性子線では常に `true`。X 線・中性子線の選択中に設定した値は、線源を電子線に切り替えたときに適用される |
 | `MultiGrain` | bool | 複数の結晶粒を探索するか。`False` なら単結晶 |
 | `MaxNumberOfGrains` | int | `MultiGrain` が `True` のときに探索する粒方位の最大数 |
 | `NumberOfDetectedSpots` | int | 検出されたスポット数（読み取り専用） |
@@ -286,7 +286,7 @@ for i in range(d.SimulateCBED()):
 | `StructureViewer.Open()` | 結晶構造ビューアのウィンドウを開く |
 | `StructureViewer.Close()` | 結晶構造ビューアのウィンドウを閉じる |
 | `StructureViewer.SaveImage(filename)` | メインビューの描画画像を PNG 保存（画像の幅と高さはウィンドウの **サイズ (W×H)** 欄で指定したピクセル数）。`filename` 省略で保存ダイアログ |
-| `StructureViewer.Export3DModel(filename, maxSizeInMM, fixedScaleInMMperNm, includeAtoms, includeBonds, includePolyhedra, polyhedraAsEdges, polyEdgeDiaInMM, includeCellEdges, cellEdgeDiaInMM, thickenBondsToMM)` | 表示中の構造を 3D モデルとして出力（ファイルメニューの **3D モデルを書き出し (3MF/STL/GLB)...** と同じ）。形式は拡張子で決まる（`.stl` = 単色 / `.3mf` = 元素色分け / `.glb` = 画面表示用）。GLB では表示中の向きを反映し、細い結合を太らせる設定は無効。必須は `filename` のみ。 `maxSizeInMM=80, cellEdgeDiaInMM=2.4, polyEdgeDiaInMM=2.0, thickenBondsToMM=1.2`。 マクロでは全形式で印刷用の既定値を使います。GLB の画面と同じ太さにする指定は `cellEdgeDiaInMM=0.6, polyEdgeDiaInMM=0.6` です。`fixedScaleInMMperNm` > 0 を渡すと複数の 3D モデルを同じ縮尺で出力できる。<!-- 261105Cl コードから起こした修正。別担当がコードと再照合済み (誤りは訂正) (根拠: Macro.cs:StructureViewerClass.Export3DModel) --> `filename` は `.stl`、`.3mf`、`.glb` のいずれか で終わる必要がある（ダイアログは開かない）。戻り値は三角形数と出力サイズを含む情報文字列 |
+| `StructureViewer.Export3DModel(filename, maxSizeInMM, fixedScaleInMMperNm, includeAtoms, includeBonds, includePolyhedra, polyhedraAsEdges, polyEdgeDiaInMM, includeCellEdges, cellEdgeDiaInMM, thickenBondsToMM)` | 表示中の構造を 3D モデルとして出力（ファイルメニューの **3D モデルを書き出し (3MF/STL/GLB)...** と同じ）。形式は拡張子で決まる（`.stl` = 単色 / `.3mf` = 元素色分け / `.glb` = 画面表示用）。GLB では表示中の向きを反映し、細い結合を太らせる設定は無効。必須は `filename` のみ。 `maxSizeInMM=80, cellEdgeDiaInMM=2.4, polyEdgeDiaInMM=2.0, thickenBondsToMM=1.2`。 マクロでは全形式で印刷用の既定値を使います。GLB の画面と同じ太さにする指定は `cellEdgeDiaInMM=0.6, polyEdgeDiaInMM=0.6` です。`fixedScaleInMMperNm` > 0 を渡すと複数の 3D モデルを同じ縮尺で出力できる。 `filename` は `.stl`、`.3mf`、`.glb` のいずれか で終わる必要がある（ダイアログは開かない）。戻り値は三角形数と出力サイズを含む情報文字列 |
 
 ```python
 ReciPro.StructureViewer.Export3DModel('D:/print/NaCl_60mm.stl', maxSizeInMM=60)
@@ -395,7 +395,7 @@ ReciPro.StructureViewer.Export3DModel('D:/print/NaCl_edges.stl', maxSizeInMM=60,
 | 関数 | 説明 |
 |------|------|
 | `ReciPro.ApiVersion` | マクロ API のバージョン番号 (int). `ReciPro.ApiVersion >= 1` → `CrystalList.SelectByName`. `ReciPro.ApiVersion >= 2` → `DifSim.SimulateCBED`, TIFF, EMF. `ReciPro.ApiVersion >= 3` → `Dir.StereonetPosition`, `Crystal.ElectronTrajectoryStatistics` |
-| `ReciPro.Sleep(ms)` | <!-- 261105Cl コードから起こした修正。別担当がコードと再照合済み (誤りは訂正) (根拠: Macro.cs:Macro.Sleep / Macro ctor (addHelp は子クラスのみ)) --> 指定ミリ秒だけ待機。`ReciPro.Sleep(ms)` の形で呼ぶ <!-- 261105Cl 監査: エディタの関数表にも出るようになった (41cb5a7b) --> |
+| `ReciPro.Sleep(ms)` | 指定ミリ秒だけ待機。`ReciPro.Sleep(ms)` の形で呼ぶ |
 
 ---
 

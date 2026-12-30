@@ -59,7 +59,7 @@ Utilizzate dalla figura del [Simulatore di diffrazione](7-diffraction-simulator/
 | Trascinamento destro di un riquadro | Ingrandisci la regione selezionata |
 | Trascinamento centrale | Spostamento |
 
-<!-- 261124Cl 作者の決定: ステレオネットと EBSD の菊池パターンにもホイールズームを付け、右クリックの縮小率を全表示で 1/1.2 に揃えた -->La figura del Simulatore di diffrazione, lo Stereogramma e la figura di Kikuchi di EBSD si ingrandiscono tutti anche con la rotellina del mouse (di norma ricentrando sul cursore). Nel Simulatore di diffrazione il centro resta fisso se è selezionato **Fissa**. Non esiste lo zoom con i tasti <kbd>+</kbd> / <kbd>-</kbd>.
+La figura del Simulatore di diffrazione, lo Stereogramma e la figura di Kikuchi di EBSD si ingrandiscono tutti anche con la rotellina del mouse (di norma ricentrando sul cursore). Nel Simulatore di diffrazione il centro resta fisso se è selezionato **Fissa**. Non esiste lo zoom con i tasti <kbd>+</kbd> / <kbd>-</kbd>.
 
 ### Viste immagine { #image }
 
@@ -86,7 +86,7 @@ Utilizzate dai pannelli dei risultati di [HRTEM/STEM](9-hrtem-stem-simulator/ind
 | Clic singolo / doppio clic su un pulsante di funzione | Attiva/disattiva quella finestra / forzala in primo piano |
 | Clic destro su un cristallo nell'elenco | Menu contestuale (Rinomina / Esporta come CIF / Duplica / Elimina) |
 | Doppio clic sull'etichetta dell'indice dell'asse di zona (`[u v w]`) | Mostra / nascondi la casella max-UVW |
-| Rilascia un file | Carica un elenco di cristalli (`.xml`, `.out`) o un cristallo (`.cif`, `.amc`) <!-- 261105Cl 監査: .cdb2 を外した (ドロップを受け付けない) --> |
+| Rilascia un file | Carica un elenco di cristalli (`.xml`, `.out`) o un cristallo (`.cif`, `.amc`) |
 
 ### 1. Database dei cristalli
 [Apri pagina →](1-crystal-database.md)
@@ -133,7 +133,7 @@ Le Informazioni di simmetria non hanno combinazioni speciali di tasti/mouse. Nel
 | Doppio clic destro sulla barra di stato | Copia un riepilogo testuale delle impostazioni correnti |
 | Doppio clic destro su un pulsante di livello attivo (Spots / Kikuchi / Debye / Scale) | Fai lampeggiare quel livello |
 | Doppio clic sinistro sullo stereogramma — finestra **Simulazione portacampioni TEM** | Imposta l'inclinazione del portacampioni su quel punto |
-| Tasti freccia — finestra **Simulazione portacampioni TEM** | Modifica l'inclinazione del portacampioni a passi (seleziona prima **Abilita tasti freccia**; solo mentre la finestra del portacampioni è attiva) <!-- 261106Cl 作者の決定 D25 --> |
+| Tasti freccia — finestra **Simulazione portacampioni TEM** | Modifica l'inclinazione del portacampioni a passi (seleziona prima **Abilita tasti freccia**; solo mentre la finestra del portacampioni è attiva) |
 | Rilascia `.prm` / immagine — **Geometria del rivelatore**, oppure `.txt` — **Compressione dinamica** | Carica quei dati |
 
 ### 8. Traiettorie elettroniche
@@ -174,7 +174,7 @@ Le Informazioni di simmetria non hanno combinazioni speciali di tasti/mouse. Nel
 | Scorciatoia | Azione |
 |----------|--------|
 | Doppio clic sulla figura di Kikuchi | Seleziona la sotto-cella del rivelatore sotto il cursore e mostra le sue statistiche |
-| Con la selezione **Zone axis** attiva: doppio clic sinistro / clic sinistro / <kbd>CTRL</kbd> + clic destro sulla figura | Aggiungi un punto di asse di zona / seleziona il punto entro 5 pixel dello schermo / rimuovi il punto entro 5 pixel dello schermo (le stesse combinazioni della modifica delle riflessioni in [Spot ID v2](#11-spot-id-v2)) | <!-- 261124Cl 作者の決定で変更 (旧: CTRL + 左ダブルクリックで削除、SHIFT + 左ダブルクリックで選択) -->
+| Con la selezione **Zone axis** attiva: doppio clic sinistro / clic sinistro / <kbd>CTRL</kbd> + clic destro sulla figura | Aggiungi un punto di asse di zona / seleziona il punto entro 5 pixel dello schermo / rimuovi il punto entro 5 pixel dello schermo (le stesse combinazioni della modifica delle riflessioni in [Spot ID v2](#11-spot-id-v2)) |
 
 ### 20. Macro
 [Apri pagina →](20-macro/index.md)

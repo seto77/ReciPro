@@ -59,7 +59,7 @@ Verwendet vom Muster des [Beugungssimulators](7-diffraction-simulator/index.md),
 | Rechtsziehen eines Rahmens | In den gewählten Bereich hineinzoomen |
 | Mittelziehen | Verschieben |
 
-<!-- 261124Cl 作者の決定: ステレオネットと EBSD の菊池パターンにもホイールズームを付け、右クリックの縮小率を全表示で 1/1.2 に揃えた -->Im Beugungssimulator, im Stereonetz und im EBSD-Kikuchi-Muster können Sie auch mit dem Mausrad zoomen. Dabei rückt der Punkt unter dem Mauszeiger normalerweise in die Bildmitte. Ist im Beugungssimulator **Fest** aktiviert, bleibt das Zentrum unverändert. Mit den Tasten <kbd>+</kbd> und <kbd>-</kbd> lässt sich die Ansicht nicht zoomen.
+Im Beugungssimulator, im Stereonetz und im EBSD-Kikuchi-Muster können Sie auch mit dem Mausrad zoomen. Dabei rückt der Punkt unter dem Mauszeiger normalerweise in die Bildmitte. Ist im Beugungssimulator **Fest** aktiviert, bleibt das Zentrum unverändert. Mit den Tasten <kbd>+</kbd> und <kbd>-</kbd> lässt sich die Ansicht nicht zoomen.
 
 ### Bildansichten { #image }
 
@@ -86,7 +86,7 @@ Verwendet von den Ergebnisbereichen von [HRTEM/STEM](9-hrtem-stem-simulator/inde
 | Einfachklick / Doppelklick auf eine Funktionsschaltfläche | Dieses Fenster ein-/ausschalten / in den Vordergrund zwingen |
 | Rechtsklick auf einen Kristall in der Liste | Kontextmenü (Umbenennen / Als CIF exportieren / Duplizieren / Löschen) |
 | Doppelklick auf die Beschriftung des Zonenachsenindex (`[u v w]`) | Das Max-UVW-Feld ein-/ausblenden |
-| Eine Datei ablegen | Eine Kristallliste (`.xml`, `.out`) oder einen Kristall (`.cif`, `.amc`) laden <!-- 261105Cl 監査: .cdb2 を外した (ドロップを受け付けない) --> |
+| Eine Datei ablegen | Eine Kristallliste (`.xml`, `.out`) oder einen Kristall (`.cif`, `.amc`) laden |
 
 ### 1. Kristalldatenbank
 [Seite öffnen →](1-crystal-database.md)
@@ -133,7 +133,7 @@ Symmetrieinformationen haben keine besonderen Tasten-/Mauskombinationen. In der 
 | Rechts-Doppelklick auf die Statusleiste | Eine Textzusammenfassung der aktuellen Einstellungen kopieren |
 | Rechts-Doppelklick auf eine aktive Ebenen-Schaltfläche (Spots / Kikuchi / Debye / Scale) | Diese Ebene blinken lassen |
 | Links-Doppelklick auf das Stereonetz — Fenster **TEM-Halter** | Die Halterkippung auf diesen Punkt setzen |
-| Pfeiltasten — Fenster **TEM-Halter** | Die Halterkippung schrittweise ändern (zuvor **Pfeiltasten aktivieren** anhaken; nur solange das Halterfenster aktiv ist) <!-- 261106Cl 作者の決定 D25 --> |
+| Pfeiltasten — Fenster **TEM-Halter** | Die Halterkippung schrittweise ändern (zuvor **Pfeiltasten aktivieren** anhaken; nur solange das Halterfenster aktiv ist) |
 | `.prm`/Bild ablegen — **Detektorgeometrie**, oder `.txt` — **Dynamische Kompression** | Diese Daten laden |
 
 ### 8. Elektronenbahnen
@@ -174,7 +174,7 @@ Symmetrieinformationen haben keine besonderen Tasten-/Mauskombinationen. In der 
 | Kurzbefehl | Aktion |
 |----------|--------|
 | Doppelklick auf das Kikuchi-Muster | Die Detektor-Teilzelle unter dem Cursor auswählen und ihre Statistik anzeigen |
-| Bei eingeschalteter Auswahl **Zone axis**: linker Doppelklick / Linksklick / <kbd>CTRL</kbd> + Rechtsklick auf das Muster | Einen Zonenachsenpunkt hinzufügen / den Punkt im Umkreis von 5 Bildschirmpixeln auswählen / den Punkt im Umkreis von 5 Bildschirmpixeln entfernen (dieselben Kombinationen wie beim Bearbeiten von Reflexen in [Spot ID v2](#11-spot-id-v2)) | <!-- 261124Cl 作者の決定で変更 (旧: CTRL + 左ダブルクリックで削除、SHIFT + 左ダブルクリックで選択) -->
+| Bei eingeschalteter Auswahl **Zone axis**: linker Doppelklick / Linksklick / <kbd>CTRL</kbd> + Rechtsklick auf das Muster | Einen Zonenachsenpunkt hinzufügen / den Punkt im Umkreis von 5 Bildschirmpixeln auswählen / den Punkt im Umkreis von 5 Bildschirmpixeln entfernen (dieselben Kombinationen wie beim Bearbeiten von Reflexen in [Spot ID v2](#11-spot-id-v2)) |
 
 ### 20. Makro
 [Seite öffnen →](20-macro/index.md)

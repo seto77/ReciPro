@@ -20,7 +20,7 @@
 
 ![TEMの条件](../../assets/cap-ja-auto/FormImageSimulator.splitContainer1.groupBoxOpticalProperty.groupBoxTEMConditions.png)
 
-- **加速電圧** <!-- 261105Cl 監査: 見出しから (kV) を外した (numericBoxAccVol.HeaderText)。単位は欄の右に出る --> : 加速電圧 (kV)。電子波長を決め、ポテンシャルのフーリエ係数 $U_g$ の計算に用いられます。
+- **加速電圧** : 加速電圧 (kV)。電子波長を決め、ポテンシャルのフーリエ係数 $U_g$ の計算に用いられます。
 
 > **デフォーカス・Cs・Cc・β・ΔV・CTF はポテンシャルモードでは無効**です（レンズによる像形成を計算しないため）。グレーアウト表示になります。
 

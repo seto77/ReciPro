@@ -191,7 +191,7 @@ CBED · `0 < convergenceMrad ≤ 100` · `0.001 ≤ angularStepMrad ≤ 100` · 
 | Funktion | Beschreibung |
 |----------|-------------|
 | `SaveAsTif(filename)` | TIFF. Speichert das angezeigte Muster mit Überlagerungen in Anzeigefarben. Ohne Dateinamen öffnet sich ein Dialog. |
-| `SaveAsEmf(filename)` | EMF. Speichert das angezeigte Muster mit Überlagerungen in Anzeigefarben. Endet der Dateiname auf `.svg` oder `.pdf`, wird SVG bzw. PDF gespeichert. Ohne Dateinamen öffnet sich ein Dialog. <!-- 261219Cl SVG・PDF の保存 (4aef2b1a・88bb3ba1) --> |
+| `SaveAsEmf(filename)` | EMF. Speichert das angezeigte Muster mit Überlagerungen in Anzeigefarben. Endet der Dateiname auf `.svg` oder `.pdf`, wird SVG bzw. PDF gespeichert. Ohne Dateinamen öffnet sich ein Dialog. |
 | `SaveAsPng(filename)` | Aktuelles Muster als PNG speichern; ohne `filename` öffnet sich ein Dialog |
 | `SpotInfo()` | Reflexdaten als CSV-String abrufen. Bei dynamischer SAED ist φ die komplexe Amplitude an der Austrittsfläche. Bei PED ist `φ_re` die Quadratwurzel der über die Orientierungen gemittelten Intensität und `φ_im` ist null. |
 
@@ -226,7 +226,7 @@ Steuert [Spot ID v2](../11-spot-id-v2.md) aus einem Makro heraus: ein Bild oder 
 | Funktion | Beschreibung |
 |----------|--------------|
 | `SpotID.LoadFile(filename)` | Lädt eine Datei wie über **Datei → Laden...**. `.csv` wird als Reflexliste gelesen (ein Bild muss zuvor geladen sein), jede andere Endung als Beugungsbild (dm3, dm4, mrc, ipa, tif und weitere unterstützte Formate). Ohne `filename` öffnet sich ein Dateidialog |
-| `SpotID.FindSpots()` | Die Reflexe im geladenen Bild detektieren und anpassen, wie es die Schaltfläche **Reflexe finden & anpassen** tut <!-- 261105Cl 監査: ボタン名を FormSpotIDV2.resx に合わせた --> |
+| `SpotID.FindSpots()` | Die Reflexe im geladenen Bild detektieren und anpassen, wie es die Schaltfläche **Reflexe finden & anpassen** tut |
 | `SpotID.Identify()` | Nach Orientierungen suchen, die die detektierten Reflexe erklären, wie es die Schaltfläche **Reflexe identifizieren** tut, und die Anzahl der Kandidaten zurückgeben. Geprüft werden die in der Kristallliste des Hauptfensters ausgewählten Kristalle. Gibt ohne Suche 0 zurück, wenn kein Bild geladen ist, weniger als zwei Reflexe registriert sind oder kein Kristall ausgewählt ist |
 | `SpotID.CandidateList()` | Die Liste der Orientierungskandidaten als CSV-Text zurückgeben |
 | `SpotID.SpotList()` | Die beobachteten Reflexe als CSV-Text zurückgeben, mit denselben Spalten wie die Schaltfläche **Speichern** der **Reflexinformation**. Zusammen mit `File.SaveText()` entsteht eine Datei, die `LoadFile()` wieder einlesen kann |
@@ -239,13 +239,13 @@ Steuert [Spot ID v2](../11-spot-id-v2.md) aus einem Makro heraus: ein Bild oder 
 |-------------|-----|--------------|
 | `Energy` | double | Strahlenergie (keV für Röntgen und Elektronen, meV für Neutronen) |
 | `CameraLength` | double | Kameralänge (mm) |
-| `PixelSizeInMM` | double | Pixelgröße (mm). Schreiben stellt die Einheit der Pixelgröße auf mm um; Lesen liefert den in mm umgerechneten Wert, ohne die Einheit zu ändern <!-- 261105Cl 監査: Macro.cs の Help 文 (I6) --> |
+| `PixelSizeInMM` | double | Pixelgröße (mm). Schreiben stellt die Einheit der Pixelgröße auf mm um; Lesen liefert den in mm umgerechneten Wert, ohne die Einheit zu ändern |
 | `PixelSizeInNMinv` | double | Pixelgröße (nm⁻¹). Schreiben stellt die Einheit auf nm⁻¹ um; Lesen liefert den in nm⁻¹ umgerechneten Wert, ohne die Einheit zu ändern |
 | `MaxNumberOfSpots` | int | Höchstzahl der Reflexe, die `FindSpots()` detektieren darf |
 | `NearestNeighbor` | int | Kleinster zwischen detektierten Reflexen erlaubter Abstand (Pixel) |
 | `FittingRange` | double | Radius des Bereichs um jeden Reflex, der zur Peak-Anpassung dient (Pixel) |
 | `AcceptableError` | double | Toleranz der relativen Netzebenenabstandsdifferenz beim Zuordnen von Reflexen (%) |
-| `IgnoreProhibitedReflections` | bool | Kinematisch verbotene Reflexe ignorieren, die über Mehrfachbeugung dennoch auftreten können. Für Röntgenstrahlen und Neutronen immer `true`; ein gesetzter Wert wird wirksam, wenn die Quelle wieder auf Elektronen gestellt wird <!-- 261106Cl 作者の決定 I4 --> |
+| `IgnoreProhibitedReflections` | bool | Kinematisch verbotene Reflexe ignorieren, die über Mehrfachbeugung dennoch auftreten können. Für Röntgenstrahlen und Neutronen immer `true`; ein gesetzter Wert wird wirksam, wenn die Quelle wieder auf Elektronen gestellt wird |
 | `MultiGrain` | bool | Nach mehreren Körnern suchen; `False` bedeutet ein einzelnes Korn |
 | `MaxNumberOfGrains` | int | Höchstzahl der gesuchten Kornorientierungen, wenn `MultiGrain` `True` ist |
 | `NumberOfDetectedSpots` | int | Anzahl der detektierten Reflexe (nur lesend) |
@@ -371,7 +371,7 @@ Diese drei Bildsimulationsklassen teilen sich viele Mitglieder. Um Wiederholunge
 | Funktion | Beschreibung |
 |----------|-------------|
 | `ReciPro.ApiVersion` | Version der Makro-API (int). `ReciPro.ApiVersion >= 1` → `CrystalList.SelectByName`. `ReciPro.ApiVersion >= 2` → `DifSim.SimulateCBED`, TIFF, EMF. `ReciPro.ApiVersion >= 3` → `Dir.StereonetPosition`, `Crystal.ElectronTrajectoryStatistics` |
-| `ReciPro.Sleep(ms)` | Die angegebene Anzahl Millisekunden warten. Aufruf als `ReciPro.Sleep(ms)` <!-- 261105Cl 監査: エディタの関数表にも出るようになった (41cb5a7b) --> |
+| `ReciPro.Sleep(ms)` | Die angegebene Anzahl Millisekunden warten. Aufruf als `ReciPro.Sleep(ms)` |
 
 ---
 

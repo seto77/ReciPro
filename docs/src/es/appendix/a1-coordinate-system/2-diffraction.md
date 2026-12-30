@@ -1,7 +1,5 @@
 # Apéndice A1.2. Sistema de coordenadas para la simulación de difracción
 
-<!-- 260526Cl: 図(Coordinates4-5)に合わせ座標記号を数式(MathJax)化・用語色を図に一致 (.rp-*: docs/src/assets/stylesheets/extra.css)。 -->
-
 La función **Simulador de difracción** simula el patrón de difracción registrado en un detector. El detector es un plano finito de píxeles situado a una distancia fija de la muestra y puede estar inclinado respecto al haz incidente. Para reproducir esto con precisión se necesita la relación geométrica entre el detector y la muestra, junto con el tamaño de píxel y el número de píxeles del detector. Para el sistema de coordenadas básico (de orientación), véase [A1.1. Sistema de coordenadas básico y orientación del cristal](1-orientation.md).
 
 !!! note "Z y Y difieren del sistema de orientación"
@@ -53,7 +51,6 @@ Una vez inclinado el detector:
 | **Tamaño de píxel** | Longitud del lado del píxel (mm). Solo se admiten píxeles cuadrados |
 | **Ancho y alto del detector** | Número de píxeles en horizontal y en vertical |
 
-<!-- 260813Cl: 清華大との交換スキーマレビューで混同が判明したため、2つの励起誤差定義の注記を追加。 -->
 ## Dos definiciones del error de excitación $S_g$
 
 ReciPro utiliza deliberadamente dos definiciones distintas del error de excitación, adaptadas a su contexto:

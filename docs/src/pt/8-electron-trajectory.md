@@ -33,7 +33,7 @@ Os controles na parte superior da janela definem a execução:
 - **Inclinação da amostra** (°, −90 a 0, padrão 0) : inclinação da superfície da amostra em torno do eixo *X*. Deixe em 0 para incidência normal; use **−70°** para reproduzir a geometria do [simulador EBSD](12-ebsd-simulation.md), em que a grande inclinação aumenta o rendimento de retroespalhamento.
 - **Energia** (keV) / **Compr. de onda** / **Unit** — energia cinética dos elétrons incidentes e comprimento de onda relativístico correspondente. Ao longo da trajetória, os parâmetros de espalhamento elástico e inelástico são avaliados para a energia do elétron naquele instante.
 
-Alterar **Inclinação da amostra** ou **Energia** depois de uma execução não altera o resultado exibido: até que **Simular trajetórias** seja pressionado novamente, cada redesenho (vista 3D, estereonete, histogramas) usa a inclinação e a energia com que as trajetórias foram calculadas. <!-- 261105Cl 監査: FormTrajectory.cs calcTilt/calcEnergy (9890ced0) -->
+Alterar **Inclinação da amostra** ou **Energia** depois de uma execução não altera o resultado exibido: até que **Simular trajetórias** seja pressionado novamente, cada redesenho (vista 3D, estereonete, histogramas) usa a inclinação e a energia com que as trajetórias foram calculadas.
 
 Um elétron é rastreado até deixar a amostra ou até sua energia cair para **2 keV** (limiar fixo). Os elétrons que saem com mais de 2 keV são contados como elétrons retroespalhados; η (sua fração em relação a todos os elétrons incidentes), a energia média de BSE, a estereonete e os histogramas abaixo são calculados a partir desses elétrons. A seção de choque, o livre caminho médio e o poder de freamento em **Estatísticas** são valores do modelo na energia do feixe.
 
@@ -61,7 +61,7 @@ A seção de choque, o livre caminho médio elástico e o poder de freamento se 
 - **Livre caminho médio elástico (λ)** (nm) — distância média entre eventos de espalhamento elástico.
 - **Poder de freamento (dE/ds)** (eV/nm, negativo) — variação da energia do elétron, com sinal, por unidade de comprimento de trajetória.
 - **Coeficiente de elétrons retroespalhados, η** (%) — a fração dos elétrons incidentes que escapam pela superfície de entrada com energia superior a 2 keV. É a grandeza na qual se baseia o contraste das imagens BSE.
-- **Energia média de BSE** (keV) — energia média dos elétrons retroespalhados no momento em que escapam. Exibida como “-” quando nenhum elétron é retroespalhado (os histogramas ficam então vazios). <!-- 261105Cl 監査: FormTrajectory.cs DrawStatistics (count == 0) -->
+- **Energia média de BSE** (keV) — energia média dos elétrons retroespalhados no momento em que escapam. Exibida como “-” quando nenhum elétron é retroespalhado (os histogramas ficam então vazios).
 
 ---
 

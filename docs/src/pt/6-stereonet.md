@@ -20,7 +20,7 @@ A estereonete em si é uma projeção 2-D; uma esfera 3-D opcional pode ser exib
 | Clique direito | Diminuir o zoom (×1/1.2) |
 | Arrastar com o botão direito uma caixa | Aumentar o zoom na região selecionada |
 | Arrastar com o botão do meio | Deslocar |
-| Mover o mouse (sem botão) | Ler o (hkl)/[uvw] sob o cursor — útil para indexar um reflexo medido (também no hemisfério inferior) <!-- 261105Cl 監査: 下半球の読み取り (268779a1) --> |
+| Mover o mouse (sem botão) | Ler o (hkl)/[uvw] sob o cursor — útil para indexar um reflexo medido (também no hemisfério inferior) |
 
 Essas combinações também aparecem no menu **Dicas de atalhos** da janela.
 
@@ -46,7 +46,7 @@ Salvar ou copiar como imagem raster (PNG) ou como metarquivo vetorial (EMF); ao 
 
 | Item de menu | Descrição |
 |-----------|-------------|
-| Salvar imagem ▸ Como imagem (formato PNG) / Como metarquivo (EMF/SVG/PDF) | Salvar a estereonete como arquivo PNG ou como arquivo vetorial (EMF, SVG ou PDF, conforme o tipo de arquivo escolhido na caixa de diálogo de salvamento) <!-- 261105Cl 監査: as Metafile (EMF) の保存を配線 (FormStereonet.cs, 268779a1) --> <!-- 261219Cl SVG・PDF の保存 (4aef2b1a・88bb3ba1) --> |
+| Salvar imagem ▸ Como imagem (formato PNG) / Como metarquivo (EMF/SVG/PDF) | Salvar a estereonete como arquivo PNG ou como arquivo vetorial (EMF, SVG ou PDF, conforme o tipo de arquivo escolhido na caixa de diálogo de salvamento) |
 | Copiar para a área de transferência ▸ Como imagem / como metarquivo (EMF) | Copiar a estereonete |
 | Salvar vídeo ▸ Estereonete / 3D | Salvar um vídeo de rotação (MP4) da estereonete ou da vista 3-D, com o mesmo diálogo de configuração de filme do [Visualizador de estrutura](5-structure-viewer.md#menu-arquivo) (apenas rotação) |
 | Configurar página / Visualizar impressão / Imprimir | Imprimir a estereonete |
@@ -120,7 +120,7 @@ Defina a **Cor** e o **Tamanho** dos pontos plotados. Marque **Alternar cor** pa
 Exibido quando **Vista 3D** está marcado; a esfera 3-D aparece num painel à direita da rede.
 
 - **Redefinir vista**: retorna a vista 3-D à direção e ao zoom padrão.
-- **Rótulo**: desenha os rótulos de índice em 3-D. As direções são rotuladas [uvw]; a forma de quatro índices (com **Usar índice de Miller-Bravais (hkil)** ativado) é usada apenas para os planos e as linhas de Kikuchi. <!-- 261105Cl 監査: 3D のラベル (FormStereonet.cs, 268779a1) -->
+- **Rótulo**: desenha os rótulos de índice em 3-D. As direções são rotuladas [uvw]; a forma de quatro índices (com **Usar índice de Miller-Bravais (hkil)** ativado) é usada apenas para os planos e as linhas de Kikuchi.
 - **Hemisfério**: desenha apenas os polos do hemisfério superior ($Z>0$).
 - **Estereonete**: desenha o plano de projeção (a rede) em 3-D, com os pontos projetados dos polos do hemisfério superior.
 - **Contorno da esfera**: desenha a grade de latitude/longitude da esfera.
@@ -154,7 +154,7 @@ O contorno do estereonete inclui o círculo delimitador e uma grade opcional de 
 
 ![Aba Círculo máximo](../assets/cap-pt-auto/FormStereonet.tabControl.tabPage2.png)
 
-Desenhe círculos máximos (círculos menores não são suportados). Especifique-os pelo **Índice do eixo de zona** \([uvw]\) (o círculo máximo formado pela zona desse eixo) ou por **Zona definida por dois planos** (o produto vetorial das duas trincas de índices de Miller dá os índices do eixo de zona). Use **Adicionar** / **Remover** para editar a lista; desmarcar uma entrada oculta esse círculo. A cor e a espessura de linha dos círculos também são configuráveis. Os círculos seguem o método de projeção e o hemisfério escolhidos em [Modo](#mode) (Wulff ou Schmidt, superior ou inferior). <!-- 261105Cl 監査: Schmidt・下半球の大円 (268779a1) -->
+Desenhe círculos máximos (círculos menores não são suportados). Especifique-os pelo **Índice do eixo de zona** \([uvw]\) (o círculo máximo formado pela zona desse eixo) ou por **Zona definida por dois planos** (o produto vetorial das duas trincas de índices de Miller dá os índices do eixo de zona). Use **Adicionar** / **Remover** para editar a lista; desmarcar uma entrada oculta esse círculo. A cor e a espessura de linha dos círculos também são configuráveis. Os círculos seguem o método de projeção e o hemisfério escolhidos em [Modo](#mode) (Wulff ou Schmidt, superior ou inferior).
 
 ### Onda {#wave}
 

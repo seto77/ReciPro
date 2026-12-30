@@ -32,7 +32,7 @@ La banda superior es un **Wave Length Control** compartido con los demás simula
 - Para **Rayos X**, elegir el **Element** (material del ánodo) y la línea característica (Kα, etc.) fija automáticamente la longitud de onda de ese rayo X característico.
 - **Energía** (keV para rayos X y electrones, meV para neutrones) y **Long. de onda** (Å o nm) están vinculadas. Al modificar una se actualiza la otra. Si selecciona una línea característica de rayos X, se fijan ambos valores. En la tabla **Reflexiones**, 2θ se calcula a partir de la longitud de onda.
 - **Unit (Å / nm)** cambia la unidad de longitud usada para los espaciados d y magnitudes similares.
-- Al cambiar de fuente se restablece la energía usada por última vez con esa fuente (para rayos X, también el elemento y la línea). Una fuente que aún no se ha usado empieza en Cu Kα para rayos X, 200 keV para electrones y 25,3 meV (neutrones térmicos). Estos valores no se conservan al cerrar ReciPro. <!-- 261106Cl 作者の決定 J18 -->
+- Al cambiar de fuente se restablece la energía usada por última vez con esa fuente (para rayos X, también el elemento y la línea). Una fuente que aún no se ha usado empieza en Cu Kα para rayos X, 200 keV para electrones y 25,3 meV (neutrones térmicos). Estos valores no se conservan al cerrar ReciPro.
 
 El haz elegido también decide qué pestañas y curvas tienen sentido:
 
@@ -61,10 +61,10 @@ Enumera las reflexiones permitidas del cristal e indica el **factor de estructur
 
 **Opciones**
 
-- **Intensidades de difracción de polvo (óptica Bragg-Brentano)** : calcula la intensidad relativa como una intensidad de difracción de polvo (Bragg–Brentano), $I \propto m\,\lvert F\rvert^2 / V^2 \times L$, donde $m$ es la multiplicidad, $V$ el volumen de la celda y $L = (1+\cos^2 2\theta)/(\sin 2\theta\,\sin\theta)$ (factor de Lorentz–polarización) para rayos X o $L = 1/(\sin 2\theta\,\sin\theta)$ (solo factor de Lorentz, sin término de polarización) para electrones y neutrones. Las reflexiones que el haz no puede alcanzar (d < λ/2, 2θ mostrado como ∞) reciben una intensidad de 0. <!-- 261105Cl 監査: J25 届かない反射の BB 強度は 0 --> Cuando está desactivado, muestra la intensidad del factor de estructura $\lvert F\rvert^2$. Activarlo también fuerza *Ocultar planos equivalentes* y *Ocultar planos prohibidos* y los deja atenuados (no editables). <!-- 261106Cl 数式中の \r・\t が制御文字に化けて行が割れていたのを en に合わせて直した -->
+- **Intensidades de difracción de polvo (óptica Bragg-Brentano)** : calcula la intensidad relativa como una intensidad de difracción de polvo (Bragg–Brentano), $I \propto m\,\lvert F\rvert^2 / V^2 \times L$, donde $m$ es la multiplicidad, $V$ el volumen de la celda y $L = (1+\cos^2 2\theta)/(\sin 2\theta\,\sin\theta)$ (factor de Lorentz–polarización) para rayos X o $L = 1/(\sin 2\theta\,\sin\theta)$ (solo factor de Lorentz, sin término de polarización) para electrones y neutrones. Las reflexiones que el haz no puede alcanzar (d < λ/2, 2θ mostrado como ∞) reciben una intensidad de 0. Cuando está desactivado, muestra la intensidad del factor de estructura $\lvert F\rvert^2$. Activarlo también fuerza *Ocultar planos equivalentes* y *Ocultar planos prohibidos* y los deja atenuados (no editables).
 - **Ocultar planos equivalentes** (activado por defecto) : agrupa los planos cristalográficamente equivalentes en una sola entrada. La columna **Mult.** solo se muestra mientras está activado.
 - **Ocultar planos prohibidos** (activado por defecto) : excluye los planos sistemáticamente ausentes según las reglas de extinción. Mientras está desactivado, una columna **Condición** muestra la(s) condición(es) de reflexión que prohíben cada plano ausente.
-- **Corte distancia interplanar >** (por defecto 1 Å) : excluye las reflexiones con un espaciado d menor que este valor (la unidad de longitud sigue la selección de **Unit**). El valor mínimo que admite es (a + b + c)/20 de la celda actual, en la misma unidad. <!-- 261105Cl 監査: J8 numericBoxCutoffD.Minimum を表示単位に合わせた -->
+- **Corte distancia interplanar >** (por defecto 1 Å) : excluye las reflexiones con un espaciado d menor que este valor (la unidad de longitud sigue la selección de **Unit**). El valor mínimo que admite es (a + b + c)/20 de la celda actual, en la misma unidad.
 
 Cada fila es una reflexión (o un grupo de planos equivalentes por simetría):
 
@@ -81,7 +81,7 @@ Cada fila es una reflexión (o un grupo de planos equivalentes por simetría):
 | **F^2** | intensidad del factor de estructura ($\lvert F\rvert^2$) |
 | **Rel. Int. (%)** | intensidad relativa, con la reflexión más intensa fijada en 100 |
 | **Condición** | condiciones de reflexión que no cumple la reflexión indicada (solo se muestra cuando *Ocultar planos prohibidos* está desactivado) |
-| **i** | el índice de Miller–Bravais redundante $i=-(h+k)$ (solo se muestra cuando **Opciones ▸ Usar índices de Miller-Bravais (hkil)** de la ventana principal está activado y el cristal usa ejes hexagonales: hexagonal, o trigonal que no esté en una configuración de ejes romboédricos); **Copiar** lo escribe tal como se muestra <!-- 261105Cl 監査: J9 i 列は表示している値をコピー --> |
+| **i** | el índice de Miller–Bravais redundante $i=-(h+k)$ (solo se muestra cuando **Opciones ▸ Usar índices de Miller-Bravais (hkil)** de la ventana principal está activado y el cristal usa ejes hexagonales: hexagonal, o trigonal que no esté en una configuración de ejes romboédricos); **Copiar** lo escribe tal como se muestra |
 
 **Gráfica de picos de difracción.** Bajo la tabla, las mismas reflexiones se dibujan como un patrón de barras, con los picos más intensos etiquetados por su *hkl*.
 
@@ -106,7 +106,7 @@ Hasta qué profundidad penetra el haz en el material y cómo pierde energía. El
 
 ### X-ray
 
-Los botones de opción eligen el coeficiente representado frente a la energía del fotón (calculado en 1–60 keV sobre un eje de energía lineal; el eje vertical es logarítmico para µ/ρ y µ y lineal para T %; si la energía actual está fuera de este intervalo, el título del gráfico lo indica, p. ej. *(0,5 keV actuales fuera de rango)*): <!-- 261106Cl 作者の決定 J5 -->
+Los botones de opción eligen el coeficiente representado frente a la energía del fotón (calculado en 1–60 keV sobre un eje de energía lineal; el eje vertical es logarítmico para µ/ρ y µ y lineal para T %; si la energía actual está fuera de este intervalo, el título del gráfico lo indica, p. ej. *(0,5 keV actuales fuera de rango)*):
 
 - **µ/ρ** es el coeficiente de atenuación **másico** (cm²/g). Se obtiene dividiendo el coeficiente de atenuación lineal por la densidad y es el valor que figura en las tablas de referencia. La gráfica muestra el **total** y sus componentes **photo**, **Rayleigh** y **Compton**.
 - **µ** es el coeficiente de atenuación **lineal** $\mu = (\mu/\rho)\cdot\rho$ (cm⁻¹). Determina cómo se atenúa exponencialmente la intensidad con la distancia recorrida en el material. La intensidad transmitida sigue $I = I_0\,e^{-\mu t}$, y $1/\mu$ es la distancia en la que la intensidad cae a aproximadamente el 37 % (1/e).
@@ -116,7 +116,7 @@ La línea vertical marca la energía actual. La tabla escalar de la izquierda en
 
 ### Electron
 
-El selector de magnitud elige qué se representa frente a la energía del haz (calculado en 1–50 keV; la vista inicial muestra 0–20 keV; una energía fuera de este intervalo se indica en el título del gráfico, p. ej. *(200 keV actuales fuera de rango)*): <!-- 261106Cl 作者の決定 J5 -->
+El selector de magnitud elige qué se representa frente a la energía del haz (calculado en 1–50 keV; la vista inicial muestra 0–20 keV; una energía fuera de este intervalo se indica en el título del gráfico, p. ej. *(200 keV actuales fuera de rango)*):
 
 - **Todo (normalizado)** — superpone las tres curvas siguientes, cada una reescalada a su propio máximo para que las formas puedan compararse en una sola gráfica (lea los valores absolutos en la tabla).
 - **σ elástica (nm²)** — sección eficaz de dispersión elástica: la probabilidad de que un solo átomo desvíe el electrón.
@@ -147,7 +147,7 @@ El factor de dispersión atómica de cada elemento constituyente, representado f
     ![Factores de dispersión — neutron](../assets/cap-es-auto/FormBeamInteraction-neutron-scattering.png)
 
 - **Rayos X** ofrece dos modos de **Modelo**: **f(s)** representa el factor de dispersión atómica de rayos X convencional (en unidades de electrón); **F(q)+S(q)** representa el factor de forma **coherente** de Rayleigh $F(q)$ junto con la función de dispersión **incoherente** de Compton $S(q)$ (de xraylib). La tabla también enumera los términos de dispersión anómala **f'(E)** y **f''(E)** a la energía actual, y una columna **modelo** que indica de qué fuente procede la columna f(s). Cuando se selecciona **f(s)**, una segunda fila de botones de opción elige **de dónde procede la curva**: **Waasmaier–Kirfel** (el ajuste predeterminado, que también cubre iones en Z = 1–98) o **Temari**. Queda atenuada mientras se muestra **F(q)+S(q)**, porque esas dos curvas provienen de xraylib y no admiten elección de fuente.
-- **Electrones** ofrece cuatro fuentes para el factor de dispersión electrónico: **Peng**, **Kirkland**, **8-Gaussians** y **Temari**. La tabla muestra $f_e(s)$ (nm) y qué **modelo** lo produjo. **Kirkland** y **8-Gaussians** no tienen parámetros para iones, así que para los iones se omiten sus curvas y sus celdas quedan en blanco (**Peng** da valores de iones). <!-- 261106Cl 作者の決定 J12 -->
+- **Electrones** ofrece cuatro fuentes para el factor de dispersión electrónico: **Peng**, **Kirkland**, **8-Gaussians** y **Temari**. La tabla muestra $f_e(s)$ (nm) y qué **modelo** lo produjo. **Kirkland** y **8-Gaussians** no tienen parámetros para iones, así que para los iones se omiten sus curvas y sus celdas quedan en blanco (**Peng** da valores de iones).
 - Las longitudes de dispersión de **Neutrones** no dependen de $s$, por lo que no se dibuja ninguna curva; la tabla enumera, para cada elemento, la longitud de dispersión coherente **b_coh** y sus secciones eficaces coherente / incoherente.
 - **Temari** no es un ajuste sino una tabla calculada (Temari dataset-factors v2.0.0, CC-BY-4.0, a partir de un cálculo de campo autoconsistente de Dirac completo). Cubre **solo átomos neutros Z = 1–86**: los iones y Z = 87–98 no tienen entrada, así que se omiten sus curvas y sus celdas quedan en blanco en lugar de rellenarse con valores de átomo neutro.
 - **Desplazamiento (B)** multiplica cada factor por la amortiguación térmica $e^{-B s^2}$ usando el parámetro de desplazamiento isótropo de cada átomo.
@@ -160,7 +160,7 @@ Para un haz de rayos X, la emisión de **fluorescencia** característica de la m
 
 ![Fluorescencia (X-ray)](../assets/cap-es-auto/FormBeamInteraction-xray-fluorescence.png)
 
-La gráfica **Líneas de emisión EDX (lista de referencia; sin considerar la excitación)** dibuja las líneas características (Kα1, Kα2, Kβ1, Lα1, Lα2, Lβ1) de cada elemento como barras a sus energías de fotón, con una altura proporcional al producto de la fracción atómica, la relación de ramificación de la transición radiativa y el rendimiento de fluorescencia. La gráfica sirve de referencia cualitativa. No se modelan la sección eficaz de excitación ni la eficiencia del detector, así que la «línea más intensa» no tiene por qué ser la más intensa en un espectro medido. <!-- 261106Cl 作者の決定 J6 --> La tabla inferior enumera, por línea, el elemento, el nombre de la línea, la energía **E keV**, la intensidad relativa **Rel.I** (la proporción de esta línea entre las transiciones radiativas que llenan una vacante de su capa, en %) y el rendimiento de fluorescencia **ω**. La tabla escalar indica el rendimiento de la capa K **ω_K** de cada elemento, la **línea más intensa (excit. ignorada)** del espectro y la **fuente** de los valores: *xraylib (E, I, ω)* cuando xraylib está disponible (las energías de las líneas, las intensidades relativas y los rendimientos proceden todos de xraylib) y, en caso contrario, *internal (E only)*. <!-- 261105Cl 監査: FormBeamInteraction.cs (Rel.I = LineRadRate × 100、出典の行, Controls c6d62ed) -->
+La gráfica **Líneas de emisión EDX (lista de referencia; sin considerar la excitación)** dibuja las líneas características (Kα1, Kα2, Kβ1, Lα1, Lα2, Lβ1) de cada elemento como barras a sus energías de fotón, con una altura proporcional al producto de la fracción atómica, la relación de ramificación de la transición radiativa y el rendimiento de fluorescencia. La gráfica sirve de referencia cualitativa. No se modelan la sección eficaz de excitación ni la eficiencia del detector, así que la «línea más intensa» no tiene por qué ser la más intensa en un espectro medido. La tabla inferior enumera, por línea, el elemento, el nombre de la línea, la energía **E keV**, la intensidad relativa **Rel.I** (la proporción de esta línea entre las transiciones radiativas que llenan una vacante de su capa, en %) y el rendimiento de fluorescencia **ω**. La tabla escalar indica el rendimiento de la capa K **ω_K** de cada elemento, la **línea más intensa (excit. ignorada)** del espectro y la **fuente** de los valores: *xraylib (E, I, ω)* cuando xraylib está disponible (las energías de las líneas, las intensidades relativas y los rendimientos proceden todos de xraylib) y, en caso contrario, *internal (E only)*.
 
 ---
 

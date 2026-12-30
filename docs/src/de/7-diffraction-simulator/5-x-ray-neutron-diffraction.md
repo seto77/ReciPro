@@ -51,7 +51,7 @@ Die normale ebene Welle. Ein paralleler einfallender Strahl, der für SAED und E
 
 ### Präzession (Röntgen, ZOLZ) — Präzessionskamera {#precession-x-ray--precession-camera}
 
-Simuliert eine Röntgen-Präzessionskamera. Dies ist eine Präzessionsaufnahme, die eine einzelne Schicht des reziproken Gitters erfasst. Debye-Ringe werden als Kreise mit dem Radius $2L_2\sin\theta$ gezeichnet ($L_2$ = Kameralänge 2), wie die 2θ-Skalenkreise. <!-- 261105Cl 監査: DrawDebyeRing (C6) -->
+Simuliert eine Röntgen-Präzessionskamera. Dies ist eine Präzessionsaufnahme, die eine einzelne Schicht des reziproken Gitters erfasst. Debye-Ringe werden als Kreise mit dem Radius $2L_2\sin\theta$ gezeichnet ($L_2$ = Kameralänge 2), wie die 2θ-Skalenkreise.
 
 ### Rück-Laue (Röntgen) — Rückstrahl-Laue {#back-laue-back-reflection-laue}
 
@@ -60,8 +60,8 @@ Simuliert ein Rückstrahl-Laue-Muster mit weißer (polychromatischer) Röntgenst
 - Das weiße Spektrum wird bei **50 keV** abgeschnitten: Reflexe werden bis $d = \lambda(50\ \text{keV})/2$ gesammelt, und es wird keine spektrale Gewichtung angewendet.
 - Harmonische $n\mathbf{g}$, die auf derselben Geraden durch den Ursprung liegen, fallen auf denselben Spot; ihre $\lvert F\rvert^2$ werden auf den Reflex niedrigster Ordnung aufsummiert, und die Spot-Intensitäten werden auf den stärksten Spot normiert.
 - **Anomale Dispersion (f', f'')** ist deaktiviert (die Energie ist nicht eindeutig), und **Reflexradius** hat in diesem Modus keine Einheit.
-- 2θ (Mausposition, Reflexbeschriftungen und 2θ-Skala) ist der Streuwinkel: 180° am Strahlloch in der Mitte, nach außen abnehmend. <!-- 261105Cl 監査: Back Laue の 2θ (C13) -->
-- Jeder ausgewählte Kristall wird gezeichnet; bei mehr als einem Kristall (oder mit aktivierter **Farbe je Kristall**) erhalten die Reflexe jedes Kristalls dessen Farbe. <!-- 261105Cl 監査: Back Laue の複数結晶 -->
+- 2θ (Mausposition, Reflexbeschriftungen und 2θ-Skala) ist der Streuwinkel: 180° am Strahlloch in der Mitte, nach außen abnehmend.
+- Jeder ausgewählte Kristall wird gezeichnet; bei mehr als einem Kristall (oder mit aktivierter **Farbe je Kristall**) erhalten die Reflexe jedes Kristalls dessen Farbe.
 
 > **Hinweis**: Die Optionen unter **Optik** richten sich nach der Wellenquelle. **Präzession (Elektron)** und **Konvergenz (Elektron)** erscheinen nur, wenn **Elektron** gewählt ist, während die obigen Optionen **Präzession (Röntgen, ZOLZ)** und **Rück-Laue (Röntgen)** nur erscheinen, wenn **Röntgen** gewählt ist. Für Neutronen ist nur **Paralleler Strahl** verfügbar. Je nach Zustand zum Zeitpunkt der Aufnahme zeigt der Screenshot die röntgenspezifischen Optionen möglicherweise nicht.
 
@@ -114,7 +114,7 @@ Steuert, wie jeder Beugungsspot gerendert wird.
 Debye-Ringe einer polykristallinen Probe können angezeigt werden. Aktivieren Sie **Debye-Ringe** in der Symbolleiste (siehe [Symbolleiste](index.md#toolbar)).
 
 - **Beugungsintensität ignorieren** : zeichnet alle Ringe in derselben Farbe und Intensität (verwendet für einen rein geometrischen Vergleich, der den Strukturfaktor ignoriert).
-- **Index-Beschriftungen anzeigen** : zeigt die Indizes {*hkl*} neben jedem Ring an (vier Indizes {*hkil*}, wenn **Optionen ▸ Miller-Bravais-Index (hkil) verwenden** aktiv ist, bei hexagonalen Achsen). <!-- 261105Cl 監査: DrawDebyeRing (C23) -->
+- **Index-Beschriftungen anzeigen** : zeigt die Indizes {*hkl*} neben jedem Ring an (vier Indizes {*hkil*}, wenn **Optionen ▸ Miller-Bravais-Index (hkil) verwenden** aktiv ist, bei hexagonalen Achsen).
 
 Die einzelnen Einstellungen finden Sie auf der Registerkarte **Debye** im [Registerkartenmenü](index.md#drawing-overlay-tabs).
 

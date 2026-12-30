@@ -33,7 +33,7 @@ Los controles de la parte superior de la ventana configuran la ejecución:
 - **Inclinación de la muestra** (°, de −90 a 0, por defecto 0) : inclinación de la superficie de la muestra alrededor del eje *X*. Déjela en 0 para incidencia normal; utilice **−70°** para reproducir la geometría del [simulador EBSD](12-ebsd-simulation.md), donde la gran inclinación aumenta el rendimiento de retrodispersión.
 - **Energía** (keV) / **Long. de onda** / **Unit** : energía cinética del electrón incidente y longitud de onda relativista correspondiente. Durante el seguimiento, los parámetros de dispersión elástica e inelástica se evalúan con la energía que tiene el electrón en cada momento.
 
-Cambiar **Inclinación de la muestra** o **Energía** después de una ejecución no cambia el resultado mostrado: hasta que se vuelva a pulsar **Simular trayectorias**, cada redibujado (vista 3-D, estereograma, histogramas) usa la inclinación y la energía con las que se calcularon las trayectorias. <!-- 261105Cl 監査: FormTrajectory.cs calcTilt/calcEnergy (9890ced0) -->
+Cambiar **Inclinación de la muestra** o **Energía** después de una ejecución no cambia el resultado mostrado: hasta que se vuelva a pulsar **Simular trayectorias**, cada redibujado (vista 3-D, estereograma, histogramas) usa la inclinación y la energía con las que se calcularon las trayectorias.
 
 Cada electrón se sigue hasta que abandona la muestra o su energía cae a **2 keV** (umbral fijo). Los electrones que salen con más de 2 keV se cuentan como electrones retrodispersados; η (su fracción respecto de todos los electrones incidentes), la energía media de BSE, el estereograma y los histogramas descritos más abajo se calculan a partir de estos electrones. La sección eficaz, el recorrido libre medio y el poder de frenado de **Estadísticas** son valores del modelo a la energía del haz.
 
@@ -61,7 +61,7 @@ La sección eficaz, el recorrido libre medio elástico y el poder de frenado cor
 - **Recorrido libre medio elástico (λ)** (nm): distancia media entre eventos de dispersión elástica.
 - **Poder de frenado (dE/ds)** (eV/nm, negativo): variación con signo de la energía del electrón por unidad de longitud de trayectoria.
 - **Coeficiente de retrodispersión electrónica, η** (%): fracción de electrones incidentes que vuelven a salir por la superficie de entrada con una energía superior a 2 keV. Es la magnitud en la que se basa el contraste de las imágenes de BSE.
-- **Energía media de BSE** (keV): energía media de los electrones retrodispersados en el momento en que escapan. Se muestra como «-» cuando no se retrodispersa ningún electrón (los histogramas quedan entonces vacíos). <!-- 261105Cl 監査: FormTrajectory.cs DrawStatistics (count == 0) -->
+- **Energía media de BSE** (keV): energía media de los electrones retrodispersados en el momento en que escapan. Se muestra como «-» cuando no se retrodispersa ningún electrón (los histogramas quedan entonces vacíos).
 
 ---
 

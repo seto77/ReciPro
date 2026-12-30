@@ -39,7 +39,7 @@ Legt die Abbildungsbedingungen der Objektivlinse fest.
 
 | Parameter | Beschreibung | Standard / typisch |
 |-----------|-------------|-------------------|
-| **Beschl.-Spannung** <!-- 261105Cl 監査: 見出しから (kV) を外した (numericBoxAccVol.HeaderText)。単位は欄の右に出る --> | Beschleunigungsspannung (kV). Die relativistisch korrigierte Elektronenwellenlänge wird rechts daneben angezeigt | 200 kV |
+| **Beschl.-Spannung** | Beschleunigungsspannung (kV). Die relativistisch korrigierte Elektronenwellenlänge wird rechts daneben angezeigt | 200 kV |
 | **Defokus Δf** | Defokus der Objektivlinse (nm). Der Referenzwert des **Scherzer-Defokus** wird darunter angezeigt | −57.8 nm |
 | **Cs** | Sphärischer Aberrationskoeffizient (mm). Beeinflusst die CTF und den Scherzer-Defokus. Negative Werte (−20 bis 20 mm) sind zulässig | 1.0 mm (Standard); 0.5–1.0 (konventionell), < 0.01 (Cs-korrigiert) |
 | **Cc** | Chromatischer Aberrationskoeffizient (mm). Bestimmt die durch die Energiebreite verursachte Bildunschärfe | 1.4 mm (Standard); 1.0–2.0 mm |
@@ -52,7 +52,7 @@ $$\chi(u) = \pi\lambda\,\Delta f\,u^2 + \tfrac{\pi}{2}\,C_s\lambda^3 u^4 ,$$
 
 und jede gebeugte Welle wird mit $\exp[-i\chi(u)]$ multipliziert, sodass **negatives Δf Unterfokus** bedeutet (die Konvention, in der der Scherzer-Defokus negativ ist).
 
-> **Kontextmenü (Rechtsklick)**: Im Bereich TEM-Bedingungen lassen sich **Defokus auf 0 nm setzen** / **Defokus auf Scherzer-Wert setzen** / **Ideale Bedingungen (Cs, Cc, β, ΔV, Δf = 0)** mit einem Klick anwenden (Letzteres setzt Cs, Cc, β, ΔV **und den Defokus** auf 0). <!-- 261106Cl 作者の決定 E19: 表示名を理想条件に --> Dasselbe Menü enthält vier Mikroskop-Voreinstellungen — *300kV Cold-FEG Cs-frei (Cs 0, Cc 2.8, ΔV 0.3) ARM300F*, *200kV Schottky-FEG UHR (Cs 0.5, Cc 1.1, ΔV 0.8) 2100F*, *200kV Schottky-FEG HR (Cs 1.0, Cc 1.4, ΔV 0.8) 2100F* und *200kV Lab6 HR (Cs 1.0 , Cc 1.4, ΔV 2.0) 2100* —, die Beschleunigungsspannung, Cs, Cc und ΔV wie im Eintrag angegeben setzen und anschließend den Defokus auf den Scherzer-Wert setzen (β bleibt unverändert). Das Kontrollkästchen **Voreinstellungen** unten rechts öffnet das Fenster, in dem Sie eigene Bedingungen speichern (siehe [Voreinstellungsliste](index.md#preset-list)). <!-- 261105Cl 監査: プリセット名は ΔV (FormImageSimulator.resx presets1〜4ToolStripMenuItem.Text) -->
+> **Kontextmenü (Rechtsklick)**: Im Bereich TEM-Bedingungen lassen sich **Defokus auf 0 nm setzen** / **Defokus auf Scherzer-Wert setzen** / **Ideale Bedingungen (Cs, Cc, β, ΔV, Δf = 0)** mit einem Klick anwenden (Letzteres setzt Cs, Cc, β, ΔV **und den Defokus** auf 0). Dasselbe Menü enthält vier Mikroskop-Voreinstellungen — *300kV Cold-FEG Cs-frei (Cs 0, Cc 2.8, ΔV 0.3) ARM300F*, *200kV Schottky-FEG UHR (Cs 0.5, Cc 1.1, ΔV 0.8) 2100F*, *200kV Schottky-FEG HR (Cs 1.0, Cc 1.4, ΔV 0.8) 2100F* und *200kV Lab6 HR (Cs 1.0 , Cc 1.4, ΔV 2.0) 2100* —, die Beschleunigungsspannung, Cs, Cc und ΔV wie im Eintrag angegeben setzen und anschließend den Defokus auf den Scherzer-Wert setzen (β bleibt unverändert). Das Kontrollkästchen **Voreinstellungen** unten rechts öffnet das Fenster, in dem Sie eigene Bedingungen speichern (siehe [Voreinstellungsliste](index.md#preset-list)).
 
 ### Scherzer-Defokus
 

@@ -1,6 +1,5 @@
 # Spot ID v1
 
-<!-- 261105Cl コードから起こした修正。別担当がコードと再照合済み (誤りは訂正) (根拠: FormSpotIDv1.Designer.cs (画像・スポット検出のコントロール無し)) -->
 **Spot ID v1** (the former **TEM ID**) searches for candidate zone axes from a numerically entered spot geometry of one to three diffraction patterns. Spot detection, fitting and indexing on an image are done in [Spot ID v2](11-spot-id-v2.md).
 
 ![Spot ID v1](../assets/cap-en-auto/FormSpotIDv1.png)
@@ -9,7 +8,6 @@
 
 ## Keyboard & mouse shortcuts
 
-<!-- 261105Cl コードから起こした修正。別担当がコードと再照合済み (誤りは訂正) (根拠: FormSpotIDv1.Designer.cs) -->
 Spot ID v1 takes spot geometry as **numeric input** (the former *TEM ID* workflow); it has no image view (image loading, mouse zoom, spot detection and manual spot picking belong to [Spot ID v2](11-spot-id-v2.md)). F1 opens Help in both the input and results windows. The results window also supports the double-click action below.
 
 | Shortcut | Action |
@@ -27,7 +25,6 @@ When you do not have an image to load, you can still search for candidate zone a
 
 ### TEM condition
 
-<!-- 261105Cl コードから起こした修正。別担当がコードと再照合済み (誤りは訂正) (根拠: FormSpotIDv1.Designer.cs: numericBoxAccVol / numericBoxCamaraLength / textBoxWaveLength) -->
 Enter **Acc. voltage** (kV, default 200) and **Camera length** (mm, default 1000). **Wavelength** (nm) is computed from the voltage and shown read-only.
 
 ### Photo 1, 2, 3
@@ -41,11 +38,10 @@ Enter the geometry of the diffraction spots.
 
 **Two sides and an angle mode** : Enter the lengths of two sides (including the direct spot) and the angle between them.
 
-<!-- 261105Cl コードから起こした修正。別担当がコードと再照合済み (誤りは訂正) (根拠: FormSpotIDv1.cs: textBox_TextChanged / buttonSearch_Click / buttonSearchAll_Click / checkBoxEquivalent*_CheckedChanged、FormSpotIDv1.resx の ToolTip) -->
 - Tolerances (the **±** boxes) : each length has a tolerance in % (0–50, default 5) and θ in degrees (0–30, default 3). The value not entered (θ in three-sides mode, l3 in two-sides mode) is computed and shown, and a sketch of the resulting pattern is drawn beside the inputs.
 - **Holder conditions** : **Tilt 1** / **Tilt 2** (°) of the goniometer holder at which the photo was taken, each with a tolerance (0–10°, default 3°). The angles between the holder settings of the photos are computed and shown.
 - **Photo 2** / **Photo 3** : enable the second and third photos. The checkboxes between the photos copy the l1 (or l2) length from the preceding photo to the next and lock the corresponding input. The search does not require the reflections to have identical indices.
-- **Find zone axis** searches one photo; **Search zone axes from two patterns** / **from three patterns** searches combinations consistent with the photos and the holder-tilt angles between them; photo 3 is used only when **Photo 3** is checked and all its values are entered, otherwise two photos are used. In the result table of a single photo (**Find zone axis**), g1, d1, g2 and d2 are always shown, plus g3 and d3 in three-sides mode or θ in two-sides-and-angle mode. <!-- 261105Cl 監査: buttonSearchAll_Click (afd65e0)、FormSpotIDv1Results.SetDataSet (46d91db) --> The search runs over every crystal selected in the main-window list (multiple selection is enabled while Spot ID v1 is open). If more than 1000 candidates are found, nothing is listed and you are asked to narrow the conditions. The results window opens for 1–1000 candidates. If there are none, a message is shown. Double-click a row to select the crystal and rotate it to that orientation. The sign of each candidate zone axis follows the textbook convention **g**₁ × **g**₂, so it is reversed compared with versions before 2026-11 (the orientation is the same). <!-- 261106Cl 作者の決定 B16 -->
+- **Find zone axis** searches one photo; **Search zone axes from two patterns** / **from three patterns** searches combinations consistent with the photos and the holder-tilt angles between them; photo 3 is used only when **Photo 3** is checked and all its values are entered, otherwise two photos are used. In the result table of a single photo (**Find zone axis**), g1, d1, g2 and d2 are always shown, plus g3 and d3 in three-sides mode or θ in two-sides-and-angle mode. The search runs over every crystal selected in the main-window list (multiple selection is enabled while Spot ID v1 is open). If more than 1000 candidates are found, nothing is listed and you are asked to narrow the conditions. The results window opens for 1–1000 candidates. If there are none, a message is shown. Double-click a row to select the crystal and rotate it to that orientation. The sign of each candidate zone axis follows the textbook convention **g**₁ × **g**₂, so it is reversed compared with versions before 2026-11 (the orientation is the same).
 
 ---
 

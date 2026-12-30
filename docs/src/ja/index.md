@@ -1,6 +1,5 @@
 # ReciPro マニュアル
 
-<!-- 260623Ch: Shared demo movie for all localized top pages. -->
 <div class="rp-demo-video" markdown="0">
   <video controls autoplay muted playsinline preload="metadata" aria-label="ReciPro demo movie">
     <source src="../assets/Recipro_Demo.mp4" type="video/mp4">
@@ -62,8 +61,8 @@
 
 ## クイックスタート
 1. [Releases](https://github.com/seto77/ReciPro/releases/latest) からダウンロード・インストール。
-2. <!-- 261105Cl コードから起こした修正。別担当がコードと再照合済み (誤りは訂正) (根拠: ReciPro/initial.xml (Crystal 66 件)) -->内蔵の結晶リスト（66 結晶）から結晶を選択。CIFファイルのインポートや [CSManager](https://github.com/seto77/CSManager) も利用可能。
-3. 右側の機能パネルから、結晶構造ビューア、ステレオネット、回折シミュレータ、HRTEM/STEM シミュレータなどを開く。 <!-- 261105Cl コードから起こした修正。別担当がコードと再照合済み (誤りは訂正) (根拠: FormMain.ja.resx toolStripButton*.Text) -->
+2. 内蔵の結晶リスト（66 結晶）から結晶を選択。CIFファイルのインポートや [CSManager](https://github.com/seto77/CSManager) も利用可能。
+3. 右側の機能パネルから、結晶構造ビューア、ステレオネット、回折シミュレータ、HRTEM/STEM シミュレータなどを開く。
 4. マウスドラッグや晶帯軸・面指数の入力で結晶を回転。
 
 ## 引用文献

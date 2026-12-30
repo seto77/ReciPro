@@ -46,7 +46,7 @@ Legen Sie die Form und die Abtastung des Präzessionskegels fest.
 
 | Parameter | Beschreibung | Empfohlen |
 |-----------|-------------|-------------|
-| **Präz.-Winkel** | Präzessionswinkel, d. h. der halbe Öffnungswinkel des Präzessionskegels (mrad; 0,1–500, Standard 50) <!-- 261106Cl 仕上げ R3 D1: 欄名 Halbwinkel → Präz.-Winkel -->. Der Standardwert von 50 mrad liegt über dem empfohlenen Bereich; gib den Winkel deines Experiments ein | 10–40 mrad |
+| **Präz.-Winkel** | Präzessionswinkel, d. h. der halbe Öffnungswinkel des Präzessionskegels (mrad; 0,1–500, Standard 50) . Der Standardwert von 50 mrad liegt über dem empfohlenen Bereich; gib den Winkel deines Experiments ein | 10–40 mrad |
 | **Schritt** | Anzahl der auf dem Präzessionskegel abgetasteten Parallelstrahl-Richtungen (2–1080, Standard 36). Größere Werte ergeben eine glattere Integration, erhöhen aber die Rechenzeit linear. Dicke Proben brauchen mehr Richtungen: In Tests an Si und GaAs bei 200 kV und 17,5 mrad mit 64 und 128 Wellen änderte der Übergang von 32 auf 64 Richtungen den Satz der Intensitäten bei 20 nm um weniger als 0,05 %, bei 100 nm aber um 7–8 % (relative L2-Differenz einschließlich des Direktstrahls) | 36–72 |
 
 ---

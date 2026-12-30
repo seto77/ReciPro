@@ -8,7 +8,6 @@ ReciPro wires many functions to **key combinations** and to **mouse buttons comb
 
 ## Startup, crystal rotation and GUI capture shortcuts
 
-<!-- 261105Cl コードから起こした修正。別担当がコードと再照合済み (誤りは訂正) (根拠: FormMain.cs:FormMain_Load (KeyDown += FormMain_KeyDown), FormCaptureGUI.cs:InstallShortcutFilter, NumericBox.cs:ProcessCmdKey/tryStepByArrowKey/textBox_KeyDown) -->
 The crystal rotation shortcuts are registered by the [main window](0-main-window.md) but stay active while the Structure Viewer, Stereonet, Diffraction Simulator, and Spot ID v1 windows are focused.
 
 | Shortcut | Action |
@@ -60,8 +59,7 @@ Used by the [Diffraction Simulator](7-diffraction-simulator/index.md) pattern, t
 | Right-drag a box | Zoom in to the selected region |
 | Middle-drag | Pan |
 
-<!-- 261105Cl コードから起こした修正。別担当がコードと再照合済み (誤りは訂正) (根拠: FormDiffractionSimulator.cs:graphicsBox_MouseWheel (MouseWheelZoom=true は回折シミュレータのみ), GraphicsBox.cs:OnMouseWheel) -->
-<!-- 261124Cl 作者の決定: ステレオネットと EBSD の菊池パターンにもホイールズームを付け、右クリックの縮小率を全表示で 1/1.2 に揃えた -->The Diffraction Simulator pattern, the Stereonet and the EBSD Kikuchi pattern all zoom with the mouse wheel, normally re-centring on the cursor. In the Diffraction Simulator, the centre stays fixed when **Fix** is checked. There is no <kbd>+</kbd> / <kbd>-</kbd> key zoom.
+The Diffraction Simulator pattern, the Stereonet and the EBSD Kikuchi pattern all zoom with the mouse wheel, normally re-centring on the cursor. In the Diffraction Simulator, the centre stays fixed when **Fix** is checked. There is no <kbd>+</kbd> / <kbd>-</kbd> key zoom.
 
 ### Image views { #image }
 
@@ -88,7 +86,7 @@ Used by the [HRTEM/STEM](9-hrtem-stem-simulator/index.md) result panes, the [Spo
 | Single-click / double-click a function button | Toggle that window / force it to the front |
 | Right-click a crystal in the list | Context menu (Rename / Export as CIF / Duplicate / Delete) |
 | Double-click the zone-axis index label (`[u v w]`) | Show / hide the max-UVW box |
-| Drop a file | Load a crystal list (`.xml`, `.out`) or a crystal (`.cif`, `.amc`) <!-- 261105Cl 監査: .cdb2 を外した (ドロップを受け付けない) --> <!-- 261105Cl コードから起こした修正。別担当がコードと再照合済み (誤りは訂正) (根拠: FormMain.cs:FormMain_DragDrop, contextMenuStripListBox) --> |
+| Drop a file | Load a crystal list (`.xml`, `.out`) or a crystal (`.cif`, `.amc`) |
 
 ### 1. Crystal database
 [Open page →](1-crystal-database.md)
@@ -129,13 +127,13 @@ Symmetry information has no special key/mouse combinations. In Beam Interaction,
 
 | Shortcut | Action |
 |----------|--------|
-| Mouse wheel up / down | Zoom in (×2) / out (×1/2), re-centring the view on the cursor position (on the fixed centre when the centre **Fix** box is on) <!-- 261105Cl コードから起こした修正。別担当がコードと再照合済み (誤りは訂正) (根拠: FormDiffractionSimulator.cs:graphicsBox_MouseWheel) --> |
+| Mouse wheel up / down | Zoom in (×2) / out (×1/2), re-centring the view on the cursor position (on the fixed centre when the centre **Fix** box is on) |
 | Left double-click a spot | Show reflection details (index, *d*, structure factor, excitation error) |
 | <kbd>CTRL</kbd> + Middle-drag | Move the detector centre (when the detector area is shown) |
 | Right double-click the status bar | Copy a text summary of the current settings |
 | Right double-click a lit layer button (Spots / Kikuchi / Debye / Scale) | Blink that layer on and off |
 | Left double-click the stereonet — **TEM holder** window | Set the holder tilt to that point |
-| Arrow keys — **TEM holder** window | Step the holder tilt (tick **Enable arrow keys** first; only while the holder window is active) <!-- 261106Cl 作者の決定 D25 --> |
+| Arrow keys — **TEM holder** window | Step the holder tilt (tick **Enable arrow keys** first; only while the holder window is active) |
 | Drop `.prm` / image — **Detector geometry**, or `.txt` — **Dynamic compression** | Load that data |
 
 ### 8. Electron trajectory
@@ -176,7 +174,7 @@ Symmetry information has no special key/mouse combinations. In Beam Interaction,
 | Shortcut | Action |
 |----------|--------|
 | Double-click the Kikuchi pattern | Pick the detector sub-cell under the cursor and show its statistics |
-| With **Zone axis** picking on: left double-click / left-click / <kbd>CTRL</kbd> + right-click the pattern | Add a zone-axis point / select the point within 5 screen pixels / remove the point within 5 screen pixels (the same combinations as spot editing in [Spot ID v2](#11-spot-id-v2)) <!-- 261124Cl 作者の決定で変更 (旧: CTRL + 左ダブルクリックで削除、SHIFT + 左ダブルクリックで選択) --> <!-- 261105Cl コードから起こした修正。別担当がコードと再照合済み (誤りは訂正) (根拠: FormEBSD.cs:HandleZoneAxisDoubleClick) --> |
+| With **Zone axis** picking on: left double-click / left-click / <kbd>CTRL</kbd> + right-click the pattern | Add a zone-axis point / select the point within 5 screen pixels / remove the point within 5 screen pixels (the same combinations as spot editing in [Spot ID v2](#11-spot-id-v2)) |
 
 ### 20. Macro
 [Open page →](20-macro/index.md)

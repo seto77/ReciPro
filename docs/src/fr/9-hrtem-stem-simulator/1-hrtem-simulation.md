@@ -39,7 +39,7 @@ Définit les conditions d'imagerie de la lentille objectif.
 
 | Paramètre | Description | Par défaut / typique |
 |-----------|-------------|-------------------|
-| **Tension d'accél.** <!-- 261105Cl 監査: 見出しから (kV) を外した (numericBoxAccVol.HeaderText)。単位は欄の右に出る --> | Tension d'accélération (kV). La longueur d'onde des électrons corrigée relativistiquement est affichée à droite | 200 kV |
+| **Tension d'accél.** | Tension d'accélération (kV). La longueur d'onde des électrons corrigée relativistiquement est affichée à droite | 200 kV |
 | **Défocalisation Δf** | Défocalisation de la lentille objectif (nm). La valeur de référence de la **défocalisation de Scherzer** est affichée en dessous | −57.8 nm |
 | **Cs** | Coefficient d'aberration sphérique (mm). Affecte la CTF et la défocalisation de Scherzer. Les valeurs négatives (−20 à 20 mm) sont acceptées | 1.0 mm (par défaut) ; 0.5–1.0 (conventionnel), < 0.01 (corrigé Cs) |
 | **Cc** | Coefficient d'aberration chromatique (mm). Détermine le flou de l'image dû à la dispersion en énergie | 1.4 mm (par défaut) ; 1.0–2.0 mm |
@@ -52,7 +52,7 @@ $$\chi(u) = \pi\lambda\,\Delta f\,u^2 + \tfrac{\pi}{2}\,C_s\lambda^3 u^4 ,$$
 
 et chaque onde diffractée est multipliée par $\exp[-i\chi(u)]$ ; une **Δf négative correspond donc à une sous-focalisation** (convention dans laquelle la défocalisation de Scherzer est négative).
 
-> **Menu contextuel** : sur le panneau Conditions TEM, vous pouvez appliquer en un clic **Régler la défocalisation à 0 nm** / **Régler la défocalisation à la valeur de Scherzer** / **Conditions idéales (Cs, Cc, β, ΔV, Δf = 0)** (cette dernière met Cs, Cc, β, ΔV **et la défocalisation** à 0). <!-- 261106Cl 作者の決定 E19: 表示名を理想条件に --> Le même menu contient quatre préréglages de microscope — *300kV Cold-FEG Cs-free (Cs 0, Cc 2.8, ΔV 0.3) ARM300F*, *200kV Schottky-FEG UHR (Cs 0.5, Cc 1.1, ΔV 0.8) 2100F*, *200kV Schottky-FEG HR (Cs 1.0, Cc 1.4, ΔV 0.8) 2100F* et *200kV Lab6 HR (Cs 1.0 , Cc 1.4, ΔV 2.0) 2100* — qui règlent la tension d'accélération, Cs, Cc et ΔV comme indiqué dans l'élément, puis règlent la défocalisation à la valeur de Scherzer (β n'est pas modifié). La case **Préréglages** en bas à droite ouvre la fenêtre qui enregistre vos propres conditions (voir [Liste des préréglages](index.md#preset-list)). <!-- 261105Cl 監査: プリセット名は ΔV (FormImageSimulator.resx presets1〜4ToolStripMenuItem.Text) -->
+> **Menu contextuel** : sur le panneau Conditions TEM, vous pouvez appliquer en un clic **Régler la défocalisation à 0 nm** / **Régler la défocalisation à la valeur de Scherzer** / **Conditions idéales (Cs, Cc, β, ΔV, Δf = 0)** (cette dernière met Cs, Cc, β, ΔV **et la défocalisation** à 0). Le même menu contient quatre préréglages de microscope — *300kV Cold-FEG Cs-free (Cs 0, Cc 2.8, ΔV 0.3) ARM300F*, *200kV Schottky-FEG UHR (Cs 0.5, Cc 1.1, ΔV 0.8) 2100F*, *200kV Schottky-FEG HR (Cs 1.0, Cc 1.4, ΔV 0.8) 2100F* et *200kV Lab6 HR (Cs 1.0 , Cc 1.4, ΔV 2.0) 2100* — qui règlent la tension d'accélération, Cs, Cc et ΔV comme indiqué dans l'élément, puis règlent la défocalisation à la valeur de Scherzer (β n'est pas modifié). La case **Préréglages** en bas à droite ouvre la fenêtre qui enregistre vos propres conditions (voir [Liste des préréglages](index.md#preset-list)).
 
 ### Défocalisation de Scherzer
 

@@ -1,7 +1,5 @@
 # Anhang A1.2. Koordinatensystem für die Beugungssimulation
 
-<!-- 260526Cl: 図(Coordinates4-5)に合わせ座標記号を数式(MathJax)化・用語色を図に一致 (.rp-*: docs/src/assets/stylesheets/extra.css)。 -->
-
 Die Funktion **Beugungssimulator** simuliert das auf einem Detektor aufgezeichnete Beugungsmuster. Der Detektor ist eine endliche Ebene aus Pixeln, die in einem festen Abstand zur Probe angeordnet ist und gegenüber dem einfallenden Strahl gekippt sein kann. Um dies genau zu reproduzieren, sind die geometrische Beziehung zwischen Detektor und Probe sowie die Pixelgröße und Pixelanzahl des Detektors erforderlich. Zum grundlegenden (Orientierungs-)Koordinatensystem siehe [A1.1. Grundlegendes Koordinatensystem und Kristallorientierung](1-orientation.md).
 
 !!! note "Z und Y unterscheiden sich vom Orientierungssystem"
@@ -53,7 +51,6 @@ Sobald der Detektor gekippt ist:
 | **Pixel size** | Seitenlänge eines (quadratischen) Pixels (mm); es werden nur quadratische Pixel unterstützt |
 | **Detector width / height** | Anzahl der Pixel horizontal / vertikal |
 
-<!-- 260813Cl: 清華大との交換スキーマレビューで混同が判明したため、2つの励起誤差定義の注記を追加。 -->
 ## Zwei Definitionen des Anregungsfehlers $S_g$
 
 ReciPro verwendet bewusst zwei unterschiedliche Definitionen des Anregungsfehlers, die jeweils auf ihren Kontext abgestimmt sind:

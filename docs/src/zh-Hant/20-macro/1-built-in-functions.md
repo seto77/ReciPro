@@ -191,7 +191,7 @@ CBED · `0 < convergenceMrad ≤ 100` · `0.001 ≤ angularStepMrad ≤ 100` · 
 | 函式 | 說明 |
 |----------|-------------|
 | `SaveAsTif(filename)` | TIFF. 儲存包含疊加內容的顯示圖樣，像素值為顯示色彩。省略檔名時開啟對話方塊。 |
-| `SaveAsEmf(filename)` | EMF. 儲存包含疊加內容的顯示圖樣，像素值為顯示色彩。檔名以 `.svg` 或 `.pdf` 結尾時儲存為 SVG 或 PDF。省略檔名時開啟對話方塊。 <!-- 261219Cl SVG・PDF の保存 (4aef2b1a・88bb3ba1) --> |
+| `SaveAsEmf(filename)` | EMF. 儲存包含疊加內容的顯示圖樣，像素值為顯示色彩。檔名以 `.svg` 或 `.pdf` 結尾時儲存為 SVG 或 PDF。省略檔名時開啟對話方塊。 |
 | `SaveAsPng(filename)` | 將目前圖樣儲存為 PNG；省略 `filename` 則開啟對話方塊 |
 | `SpotInfo()` | 以 CSV 字串取得繞射點資料。在動力學 SAED 計算中，φ 為出射面上的複振幅。在 PED 中，`φ_re` 為各取向平均強度的平方根，`φ_im` 為 0。 |
 
@@ -226,7 +226,7 @@ for i in range(d.SimulateCBED()):
 | 函式 | 說明 |
 |------|------|
 | `SpotID.LoadFile(filename)` | 以 **檔案 > 載入** 的方式讀入檔案：`.csv` 視為斑點清單讀取（須先讀入影像），其他副檔名則視為繞射圖樣影像讀取（dm3、dm4、mrc、ipa、tif 等支援格式）。省略 `filename` 則開啟檔案選擇對話方塊 |
-| `SpotID.FindSpots()` | 在讀入的影像中偵測斑點並擬合（等同 **偵測 & 擬合繞射點** 按鈕） <!-- 261105Cl 監査: ボタン名を FormSpotIDV2.resx に合わせた --> |
+| `SpotID.FindSpots()` | 在讀入的影像中偵測斑點並擬合（等同 **偵測 & 擬合繞射點** 按鈕） |
 | `SpotID.Identify()` | 搜尋能解釋所偵測斑點的取向（等同 **辨識繞射點** 按鈕），並回傳候選數。參與檢驗的晶體為主視窗晶體清單中選取的那些。若未載入影像、登錄的斑點少於兩個或未選取任何晶體，則不進行搜尋並回傳 0 |
 | `SpotID.CandidateList()` | 以 CSV 文字回傳候選取向清單 |
 | `SpotID.SpotList()` | 以 CSV 文字回傳觀測斑點清單（欄位與 **繞射點資訊** 的 **儲存** 按鈕相同）。與 `File.SaveText()` 搭配儲存後，可用 `LoadFile()` 再次讀入 |
@@ -239,13 +239,13 @@ for i in range(d.SimulateCBED()):
 |------|------|------|
 | `Energy` | double | 入射線能量（X 光與電子束為 keV，中子束為 meV） |
 | `CameraLength` | double | 相機長度（mm） |
-| `PixelSizeInMM` | double | 影像的像素尺寸（mm）。寫入時會把像素尺寸單位切換為 mm；讀取時則回傳換算為 mm 的值，不會變更單位 <!-- 261105Cl 監査: Macro.cs の Help 文 (I6) --> |
+| `PixelSizeInMM` | double | 影像的像素尺寸（mm）。寫入時會把像素尺寸單位切換為 mm；讀取時則回傳換算為 mm 的值，不會變更單位 |
 | `PixelSizeInNMinv` | double | 影像的像素尺寸（nm⁻¹）。寫入時會把單位切換為 nm⁻¹；讀取時則回傳換算為 nm⁻¹ 的值，不會變更單位 |
 | `MaxNumberOfSpots` | int | `FindSpots()` 可偵測的斑點數上限 |
 | `NearestNeighbor` | int | 所偵測斑點之間允許的最小間隔（像素） |
 | `FittingRange` | double | 峰形擬合所用、每個斑點周圍區域的半徑（像素） |
 | `AcceptableError` | double | 將觀測斑點對應到候選繞射時允許的面間距相對差（%） |
-| `IgnoreProhibitedReflections` | bool | 是否忽略運動學消光但可經多重繞射出現的繞射。對 X 光與中子一律為 `true`；此時設定的值會在入射源切回電子時生效 <!-- 261106Cl 作者の決定 I4 --> |
+| `IgnoreProhibitedReflections` | bool | 是否忽略運動學消光但可經多重繞射出現的繞射。對 X 光與中子一律為 `true`；此時設定的值會在入射源切回電子時生效 |
 | `MultiGrain` | bool | 是否搜尋多個晶粒；`False` 表示單晶 |
 | `MaxNumberOfGrains` | int | `MultiGrain` 為 `True` 時搜尋的晶粒取向數上限 |
 | `NumberOfDetectedSpots` | int | 已偵測的斑點數（唯讀） |
@@ -371,7 +371,7 @@ ReciPro.StructureViewer.Export3DModel('D:/print/NaCl_edges.stl', maxSizeInMM=60,
 | 函式 | 說明 |
 |----------|-------------|
 | `ReciPro.ApiVersion` | 巨集 API 版本號 (int). `ReciPro.ApiVersion >= 1` → `CrystalList.SelectByName`. `ReciPro.ApiVersion >= 2` → `DifSim.SimulateCBED`, TIFF, EMF. `ReciPro.ApiVersion >= 3` → `Dir.StereonetPosition`, `Crystal.ElectronTrajectoryStatistics` |
-| `ReciPro.Sleep(ms)` | 等待指定的毫秒數。以 `ReciPro.Sleep(ms)` 呼叫 <!-- 261105Cl 監査: エディタの関数表にも出るようになった (41cb5a7b) --> |
+| `ReciPro.Sleep(ms)` | 等待指定的毫秒數。以 `ReciPro.Sleep(ms)` 呼叫 |
 
 ---
 

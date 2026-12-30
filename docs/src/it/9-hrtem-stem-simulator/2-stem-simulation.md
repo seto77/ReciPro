@@ -59,7 +59,7 @@ Vedere [Appendice A3.4 — Calcolo STEM](../appendix/a3-bloch-wave/stem.md) per 
 
 | Parametro | Descrizione | Predefinito / tipico |
 |-----------|-------------|-------------------|
-| **Tensione di accel.** <!-- 261105Cl 監査: 見出しから (kV) を外した (numericBoxAccVol.HeaderText)。単位は欄の右に出る --> | Tensione di accelerazione (kV). La lunghezza d'onda dell'elettrone corretta relativisticamente è mostrata accanto | 200 kV |
+| **Tensione di accel.** | Tensione di accelerazione (kV). La lunghezza d'onda dell'elettrone corretta relativisticamente è mostrata accanto | 200 kV |
 | **Defocus Δf** | Defocalizzazione della lente obiettivo (che forma la sonda) (nm) | −57.8 nm |
 | **Cs** | Coefficiente di aberrazione sferica (mm). Influenza la dimensione della sonda | 0.5–1.0 mm |
 | **Cc** | Coefficiente di aberrazione cromatica (mm) | 1.0–2.0 mm |
@@ -80,7 +80,7 @@ Imposta la geometria della sonda convergente e del rivelatore anulare. Ogni ango
 | **Semiang. conv. α** | Semiangolo della sonda convergente (mrad). Se le aberrazioni sono piccole, un semiangolo maggiore rende la sonda più fine. Variare l'angolo modifica anche il contrasto di diffrazione. Vedere [Semiangolo di convergenza consigliato](#recommended-alpha) | 10 mrad (predefinito); circa 10 mrad senza correttore di aberrazioni (Cs ≈ 1 mm), 20–30 mrad con correttore |
 | **Rivelatore anulare — Interno** | Semiangolo di raccolta interno del rivelatore anulare (mrad). Il segnale all'interno di questo angolo è escluso | 80 (predefinito, HAADF); BF: 0 |
 | **Rivelatore anulare — Esterno** | Semiangolo di raccolta esterno del rivelatore anulare (mrad). Sono esclusi i segnali ad angoli pari o superiori a questo valore | 250 (predefinito, HAADF); BF: 5 |
-| **Dim. efficace della sorgente (FWHM)** <!-- 261105Cl 監査: 見出しを numericBoxSTEM_EffectiveSourceSize.HeaderText に合わせた --> | Dimensione effettiva della sorgente di elettroni (pm). Ogni immagine elastica, TDS o EDX viene convoluta con una gaussiana di questa larghezza, anche se inferiore a un pixel. Valori maggiori sfocano l'immagine e riducono il contrasto dei dettagli fini | 20 pm (predefinito) |
+| **Dim. efficace della sorgente (FWHM)** | Dimensione effettiva della sorgente di elettroni (pm). Ogni immagine elastica, TDS o EDX viene convoluta con una gaussiana di questa larghezza, anche se inferiore a un pixel. Valori maggiori sfocano l'immagine e riducono il contrasto dei dettagli fini | 20 pm (predefinito) |
 
 Gli angoli del rivelatore si applicano solo all'immagine STEM di riferimento (Elastico / TDS / Elastico &TDS); le mappe STEM-EDX non li utilizzano. I valori predefiniti valgono solo al primo avvio; successivamente vengono ripristinati gli ultimi valori utilizzati. In un microscopio, gli angoli interno ed esterno di un rivelatore anulare non si possono cambiare in modo indipendente: entrambi variano con la lunghezza di camera, e il loro rapporto è fissato dal rivelatore. Inserire la coppia di angoli corrispondente alla lunghezza di camera usata nell'esperimento.
 
@@ -159,8 +159,6 @@ Normalmente lasciare **Metodo** su **Auto**: ReciPro calcola allora con «Matric
 
 - **Trattamento della diffusione termica diffusa.** La diffrazione successiva degli elettroni diffusi e le loro ulteriori diffusioni termiche diffuse non sono calcolate, e il nucleo del rivelatore usa un'approssimazione locale. Anche il numero di onde diffratte è limitato. Le intensità delle immagini in campo scuro possono quindi differire di alcune decine di punti percentuali da quelle di «Matrice comune», e aumentare le onde diffratte non elimina la differenza. La tabella riporta l'intervallo della differenza relativa della media dell'immagine rispetto a «Matrice comune» (lungo [001], 200 kV, α = 10 mrad, $B$ = 0,5 Å² (0,6 Å² per Au), 10–40 nm, 80–400 onde diffratte). Non confrontare le intensità assolute di immagini calcolate con metodi diversi.
 
-    <!-- 261226Cl 測り直し: 新しい行列共有を基準にした、入射方向別 ÷ 行列共有 − 1 の範囲 (cmp3/man1.txt) -->
-
     | Rivelatore (mrad) | Si | SrTiO₃ | TiO₂ (rutilo) | Au |
     |---|---|---|---|---|
     | HAADF (80–250) | −5 – −1 % | −37 – −8 % | −33 – −4 % | −44 – −20 % |
@@ -182,8 +180,6 @@ Normalmente lasciare **Metodo** su **Auto**: ReciPro calcola allora con «Matric
 
 ### Selezione dei fasci con il metodo Per direzione {#per-direction-basis}
 
-<!-- 261210Cl 追加 (作者の判断 (1)): 使った基底の 2 行 (根拠: FormImageSimulator.cs:RenewStemBasisLabels、IonizationChannel.cs:StemBasisSummary) -->
-<!-- 261211Cl 追加 (作者の判断 12-11「開示を先に」、codex2 の査読 12-11): 3 行目 = 検出器に届く最も低い HOLZ の環 (出口の角の範囲) と、その帯が基底に入る数 (根拠: IonizationChannel.cs:StemBasisSummary.HolzRing・FindHolzRing、閾 0.5 と目安の数は results_261209.md (ar) の較正) -->
 - **Base usata** e **Fasci elastici nell'anello** descrivono i fasci usati per calcolare l'immagine STEM visualizzata. Prima del primo calcolo mostrano «—». La prima riga indica il numero di fasci e, per incidenza lungo un asse di zona, il numero in ciascuno strato di Laue *l*. `l=0` è la zona di Laue di ordine zero. I valori positivi di *l* corrispondono al lato della sfera di Ewald, dove compare l'anello HOLZ (per esempio `Base usata: 305 fasci (l=-1/0/1: 92/121/92)`). Per le altre orientazioni compare «fuori asse di zona». La seconda riga conta i fasci elastici il cui centro cade nell'anello del rivelatore e indica quanti di questi sono fasci HOLZ.
 
 - **Anello HOLZ** compare su una terza riga quando il fascio è allineato con un asse di zona e un anello HOLZ interseca l'intervallo angolare del rivelatore. La riga identifica l'anello di ordine più basso che soddisfa questa condizione e indica quanti dei fasci candidati sono inclusi nel calcolo (per esempio `Anello HOLZ a 111–114 mrad (l=1): 44/228 fasci della banda`). La banda comprende i fasci di quello strato con fattore di struttura elastico non trascurabile che possono soddisfare la condizione di Bragg per almeno una direzione nel cono di convergenza ($|Q| \le 2|g_{xy}|\,k\sin\alpha$, stima parassiale). Gli angoli di uscita sono compresi fra i due valori indicati (dal centro al bordo del cono, per incidenza esattamente lungo l'asse di zona). Solo questi fasci portano nell'immagine l'intensità elastica dell'anello. Si salta uno strato se tutte le sue riflessioni hanno fattore di struttura nullo (per esempio *l* = 2 lungo Si [111]), anche se la diffusione multipla può comunque conferirgli una certa intensità. Per celle elementari grandi la banda è stimata per campionamento e contrassegnata da «~». La seconda e la terza riga diventano arancioni se il calcolo include meno della metà dei fasci candidati. Il colore invita a ripetere il calcolo con più fasci. Da solo non permette di giudicare l'accuratezza o la convergenza del risultato.
@@ -200,7 +196,6 @@ I fasci HOLZ (*l* ≠ 0) sono selezionati a coppie (g, −g) solo se la coppia h
 
 ## Modalità singola/seriale
 
-<!-- 261105Cl 監査: 見出しを画面 (groupBoxSerialImage.Text) と HRTEM のページに合わせた -->
 ![Modalità singola/seriale](../../assets/cap-it-auto/FormImageSimulator.splitContainer1.groupBoxSimulation.panelModeOptions.groupBoxSerialImage.png)
 
 - **Immagine singola** : calcola una sola immagine STEM allo spessore corrente.
@@ -221,7 +216,7 @@ I fasci HOLZ (*l* ≠ 0) sono selezionati a coppie (g, −g) solo se la coppia h
 
 ![Onde](../../assets/cap-it-auto/FormImageSimulator.splitContainer1.groupBoxSimulation.panelModeOptions.panelImageProperties.groupBoxDiffractedWaves.png)
 
-- **Usato solo da Per direzione**; il campo è nascosto quando si applica Matrice comune. Numero di onde di Bloch richiesto per il metodo di Bethe (predefinito 80). Il costo del problema agli autovalori cresce con il cubo di questo numero. **Il valore predefinito serve per uno sguardo rapido; verificare il risultato aumentando il numero.** La tabella riporta lo scarto della media dell'immagine (TDS e totale, il maggiore tra 20 e 80 nm) rispetto a un calcolo di riferimento con 600–2000 fasci, a 200 kV con semiangolo di convergenza di 25 mrad, rivelatore di 80–200 mrad e $B$ = 0,5 Å². I singoli pixel possono scostarsi di più (33 % del massimo dell'immagine per SrTiO₃ con 80 fasci). Il riferimento stesso è incerto di circa l'1 % per Fe₃O₄. Gli scarti non diminuiscono sempre in modo regolare, quindi confrontare più di due numeri. I cristalli con cella elementare grande (ad es. ortopirosseno) possono richiederne 1000 o più. Per le immagini BF e ABF (0–10 e 11–22 mrad), i massimi errori sui pixel erano dell'1–2 % per Si e del 6–11 % per SrTiO₃ con 300 fasci, e dell'1 % e del 2–4 % con 600. Per le mappe EDX di SrTiO₃ (fino a 39 nm di spessore) erano del 3–6 % con 128 fasci e di circa l'1 % con 300. <!-- 261212Cl 変更: 12-12 に替わった既定の基底 (両側・重要度の順) で測り直した値にした。旧い値 (261111Cl) は |g| の順のビームの測定。200 kV・収束半角 25 mrad・80–200 mrad・B 0.5 Å²・20〜80 nm・16×16 画素・方向 64²、参照 N1000〜2000 (Si [111] は旧い規則の N600) -->
+- **Usato solo da Per direzione**; il campo è nascosto quando si applica Matrice comune. Numero di onde di Bloch richiesto per il metodo di Bethe (predefinito 80). Il costo del problema agli autovalori cresce con il cubo di questo numero. **Il valore predefinito serve per uno sguardo rapido; verificare il risultato aumentando il numero.** La tabella riporta lo scarto della media dell'immagine (TDS e totale, il maggiore tra 20 e 80 nm) rispetto a un calcolo di riferimento con 600–2000 fasci, a 200 kV con semiangolo di convergenza di 25 mrad, rivelatore di 80–200 mrad e $B$ = 0,5 Å². I singoli pixel possono scostarsi di più (33 % del massimo dell'immagine per SrTiO₃ con 80 fasci). Il riferimento stesso è incerto di circa l'1 % per Fe₃O₄. Gli scarti non diminuiscono sempre in modo regolare, quindi confrontare più di due numeri. I cristalli con cella elementare grande (ad es. ortopirosseno) possono richiederne 1000 o più. Per le immagini BF e ABF (0–10 e 11–22 mrad), i massimi errori sui pixel erano dell'1–2 % per Si e del 6–11 % per SrTiO₃ con 300 fasci, e dell'1 % e del 2–4 % con 600. Per le mappe EDX di SrTiO₃ (fino a 39 nm di spessore) erano del 3–6 % con 128 fasci e di circa l'1 % con 300.
 
     | Cristallo e direzione | 80 | 200 | 300 | 600 |
     |---|---|---|---|---|
@@ -241,8 +236,6 @@ La casella **Funzione di trasferimento del contrasto (CTF)** in **Condizioni TEM
 
 - **Imaging coerente** : traccia $\sin\chi$, $\cos\chi$, $E_\text{s}$, $E_\text{c}$, PCTF e ACTF come in HRTEM, ma $E_\text{s}(u)=\exp(-2\pi^2\sigma_s^2u^2)$ è ricavata dalla dimensione effettiva della sorgente ($\sigma_s$ = FWHM / $2\sqrt{2\ln2}$), e PCTF / ACTF sono troncate all'angolo di convergenza.
 - **Imaging incoerente** : traccia la funzione di trasferimento incoerente, calcolata integrando la funzione della lente sulla sovrapposizione di due aperture formatrici della sonda (campionamento dell'apertura 192 × 192) e moltiplicando per $\exp(-2\pi^2\sigma_s^2u^2)$.
-
-<!-- screenshot: FormCTF in STEM mode, Incoherent imaging selected -->
 
 ---
 
@@ -361,7 +354,7 @@ Le mappe STEM-EDX di ReciPro sono state verificate anche con [py_multislice](htt
 
 ![Confronto di simulazioni STEM-EDX: py_multislice vs ReciPro](../../assets/references/STEM_EDX_pyms_comparison.png)
 
-Le forme normalizzate delle mappe concordano entro 1–2 % per Ti-K e Sr-L nel limite sottile. I **totali** differiscono del ±10–17 % perché i due codici prendono le sezioni d'urto di ionizzazione da fonti diverse (Bote–Salvat in ReciPro, tabelle del gruppo Allen in py_multislice). In questa figura (v4.945) il rapporto ReciPro / py_multislice cala inoltre con lo spessore, perché quella versione non contava la ionizzazione dovuta agli elettroni diffusi termicamente. Le versioni successive la includono. Senza aberrazioni e con «Matrice comune», il rapporto dei totali tra 3,91 e 62,48 nm è 1,10–1,09 per O-K, 0,97–0,94 per Ti-K e 1,00–0,99 per Sr-L (senza questa ionizzazione 1,09–0,90, 0,94–0,71 e 0,93–0,69). A 62,48 nm il rapporto Ti-K / O-K è 0,86 volte quello di py_multislice. Per Au [001] a 20 nm (200 kV, 15 mrad, $B$ = 0,6 Å²), Au-L è 1,02 volte il valore di un calcolo a fononi congelati. <!-- 261226Cl 測り直し: 新しい行列共有 -->
+Le forme normalizzate delle mappe concordano entro 1–2 % per Ti-K e Sr-L nel limite sottile. I **totali** differiscono del ±10–17 % perché i due codici prendono le sezioni d'urto di ionizzazione da fonti diverse (Bote–Salvat in ReciPro, tabelle del gruppo Allen in py_multislice). In questa figura (v4.945) il rapporto ReciPro / py_multislice cala inoltre con lo spessore, perché quella versione non contava la ionizzazione dovuta agli elettroni diffusi termicamente. Le versioni successive la includono. Senza aberrazioni e con «Matrice comune», il rapporto dei totali tra 3,91 e 62,48 nm è 1,10–1,09 per O-K, 0,97–0,94 per Ti-K e 1,00–0,99 per Sr-L (senza questa ionizzazione 1,09–0,90, 0,94–0,71 e 0,93–0,69). A 62,48 nm il rapporto Ti-K / O-K è 0,86 volte quello di py_multislice. Per Au [001] a 20 nm (200 kV, 15 mrad, $B$ = 0,6 Å²), Au-L è 1,02 volte il valore di un calcolo a fononi congelati.
 
 Il rapporto completo, con le curve quantitative e l'analisi in frequenza spaziale, è disponibile in PDF: [Confronto di simulazioni STEM-EDX con py_multislice e ReciPro (v4.945, set di dati di ionizzazione v3.0.0)](../../assets/references/STEM_EDX_pyms_comparison.pdf).
 

@@ -32,7 +32,7 @@ Das obere Band ist ein **Wave Length Control**, das mit den anderen Simulatoren 
 - Bei **Röntgen** legt die Wahl des **Element** (Anodenmaterial) und der charakteristischen Linie (Kα usw.) automatisch die Wellenlänge dieser charakteristischen Röntgenstrahlung fest.
 - **Energie** (keV für Röntgenstrahlung und Elektronen, meV für Neutronen) und **Wellenlänge** (Å oder nm) sind gekoppelt. Ändern Sie einen Wert, wird der andere aktualisiert. Die Wahl einer charakteristischen Röntgenlinie legt beide Werte fest. In der Tabelle **Reflexe** wird 2θ aus der Wellenlänge berechnet.
 - **Unit (Å / nm)** schaltet die Längeneinheit um, die für d-Abstände und ähnliche Größen verwendet wird.
-- Beim Umschalten der Quelle wird die zuletzt mit dieser Quelle verwendete Energie wiederhergestellt (bei Röntgenstrahlen auch Element und Linie). Eine noch nicht verwendete Quelle beginnt bei Cu Kα für Röntgenstrahlen, 200 keV für Elektronen und 25,3 meV (thermische Neutronen). Diese Werte werden nach dem Beenden von ReciPro nicht beibehalten. <!-- 261106Cl 作者の決定 J18 -->
+- Beim Umschalten der Quelle wird die zuletzt mit dieser Quelle verwendete Energie wiederhergestellt (bei Röntgenstrahlen auch Element und Linie). Eine noch nicht verwendete Quelle beginnt bei Cu Kα für Röntgenstrahlen, 200 keV für Elektronen und 25,3 meV (thermische Neutronen). Diese Werte werden nach dem Beenden von ReciPro nicht beibehalten.
 
 Der gewählte Strahl entscheidet auch, welche Registerkarten und Kurven sinnvoll sind:
 
@@ -61,10 +61,10 @@ Listet die erlaubten Reflexe des Kristalls mit **Strukturfaktor** und Beugungsin
 
 **Optionen**
 
-- **Pulverbeugungsintensitäten (Bragg-Brentano-Optik)** : berechnet die relative Intensität als Pulverbeugungs-Intensität (Bragg–Brentano), $I \propto m\,\lvert F\rvert^2 / V^2 \times L$, wobei $m$ die Multiplizität, $V$ das Zellvolumen und $L = (1+\cos^2 2\theta)/(\sin 2\theta\,\sin\theta)$ (Lorentz–Polarisations-Faktor) für Röntgenstrahlen bzw. $L = 1/(\sin 2\theta\,\sin\theta)$ (nur Lorentz-Faktor, ohne Polarisationsterm) für Elektronen und Neutronen ist. Reflexe, die der Strahl nicht erreichen kann (d < λ/2, 2θ als ∞ angezeigt), erhalten die Intensität 0. <!-- 261105Cl 監査: J25 届かない反射の BB 強度は 0 --> Wenn deaktiviert, wird die Strukturfaktor-Intensität $\lvert F\rvert^2$ angezeigt. Das Aktivieren erzwingt zudem *Äquivalente Ebenen ausblenden* und *Verbotene Ebenen ausblenden* und graut beide aus.
+- **Pulverbeugungsintensitäten (Bragg-Brentano-Optik)** : berechnet die relative Intensität als Pulverbeugungs-Intensität (Bragg–Brentano), $I \propto m\,\lvert F\rvert^2 / V^2 \times L$, wobei $m$ die Multiplizität, $V$ das Zellvolumen und $L = (1+\cos^2 2\theta)/(\sin 2\theta\,\sin\theta)$ (Lorentz–Polarisations-Faktor) für Röntgenstrahlen bzw. $L = 1/(\sin 2\theta\,\sin\theta)$ (nur Lorentz-Faktor, ohne Polarisationsterm) für Elektronen und Neutronen ist. Reflexe, die der Strahl nicht erreichen kann (d < λ/2, 2θ als ∞ angezeigt), erhalten die Intensität 0. Wenn deaktiviert, wird die Strukturfaktor-Intensität $\lvert F\rvert^2$ angezeigt. Das Aktivieren erzwingt zudem *Äquivalente Ebenen ausblenden* und *Verbotene Ebenen ausblenden* und graut beide aus.
 - **Äquivalente Ebenen ausblenden** (standardmäßig an) : fasst kristallographisch äquivalente Ebenen zu einem einzelnen Eintrag zusammen. Die Spalte **Mult.** wird nur angezeigt, solange diese Option aktiv ist.
 - **Verbotene Ebenen ausblenden** (standardmäßig an) : schließt Ebenen aus, die nach den Auslöschungsregeln systematisch ausgelöscht sind. Ist die Option deaktiviert, zeigt eine Spalte **Bedingung** die Reflexionsbedingung(en), die die jeweilige ausgelöschte Ebene verbieten.
-- **d-Wert-Untergrenze >** (Standard 1 Å) : schließt Reflexe mit einem d-Abstand kleiner als dieser Wert aus (die Längeneinheit folgt der Auswahl unter **Unit**). Der kleinste zulässige Wert ist (a + b + c)/20 der aktuellen Zelle, in derselben Einheit. <!-- 261105Cl 監査: J8 numericBoxCutoffD.Minimum を表示単位に合わせた -->
+- **d-Wert-Untergrenze >** (Standard 1 Å) : schließt Reflexe mit einem d-Abstand kleiner als dieser Wert aus (die Längeneinheit folgt der Auswahl unter **Unit**). Der kleinste zulässige Wert ist (a + b + c)/20 der aktuellen Zelle, in derselben Einheit.
 
 Jede Zeile ist ein Reflex (oder eine Gruppe symmetrieäquivalenter Ebenen):
 
@@ -81,7 +81,7 @@ Jede Zeile ist ein Reflex (oder eine Gruppe symmetrieäquivalenter Ebenen):
 | **F^2** | Strukturfaktor-Intensität ($\lvert F\rvert^2$) |
 | **Rel. Int. (%)** | relative Intensität, wobei der stärkste Reflex auf 100 gesetzt ist |
 | **Bedingung** | Reflexionsbedingungen, die der Reflex nicht erfüllt (nur angezeigt, wenn *Verbotene Ebenen ausblenden* deaktiviert ist) |
-| **i** | der redundante Miller-Bravais-Index $i=-(h+k)$ (nur angezeigt, wenn im Hauptfenster **Optionen ▸ Miller-Bravais-Index (hkil) verwenden** aktiv ist und der Kristall hexagonale Achsen verwendet — hexagonal oder trigonal, nicht in rhomboedrischer Achsenaufstellung); **Kopieren** schreibt ihn so, wie er angezeigt wird <!-- 261105Cl 監査: J9 i 列は表示している値をコピー --> |
+| **i** | der redundante Miller-Bravais-Index $i=-(h+k)$ (nur angezeigt, wenn im Hauptfenster **Optionen ▸ Miller-Bravais-Index (hkil) verwenden** aktiv ist und der Kristall hexagonale Achsen verwendet — hexagonal oder trigonal, nicht in rhomboedrischer Achsenaufstellung); **Kopieren** schreibt ihn so, wie er angezeigt wird |
 
 **Beugungspeak-Diagramm.** Unter der Tabelle werden dieselben Reflexe als Strichmuster gezeichnet, wobei die stärksten Peaks durch ihr *hkl* beschriftet sind.
 
@@ -106,7 +106,7 @@ Wie tief der Strahl in das Material eindringt und wie er Energie verliert. Der I
 
 ### X-ray
 
-Die Optionsfelder wählen den dargestellten Koeffizienten gegen die Photonenenergie (berechnet über 1–60 keV auf einer linearen Energieachse; die vertikale Achse ist für µ/ρ und µ logarithmisch und für T % linear; liegt die aktuelle Energie außerhalb dieses Bereichs, vermerkt dies der Diagrammtitel, z. B. *(aktuelle 0.5 keV außerhalb des Bereichs)*): <!-- 261106Cl 作者の決定 J5 -->
+Die Optionsfelder wählen den dargestellten Koeffizienten gegen die Photonenenergie (berechnet über 1–60 keV auf einer linearen Energieachse; die vertikale Achse ist für µ/ρ und µ logarithmisch und für T % linear; liegt die aktuelle Energie außerhalb dieses Bereichs, vermerkt dies der Diagrammtitel, z. B. *(aktuelle 0.5 keV außerhalb des Bereichs)*):
 
 - **µ/ρ** — der **Massenschwächungskoeffizient** (cm²/g) ist der lineare Schwächungskoeffizient geteilt durch die Dichte. Diesen Wert finden Sie in Referenztabellen. Das Diagramm zeigt den **total**-Wert zusammen mit seinen Komponenten **photo**, **Rayleigh** und **Compton**.
 - **µ** — der **lineare** Schwächungskoeffizient $\mu = (\mu/\rho)\cdot\rho$ (cm⁻¹) beschreibt die exponentielle Abschwächung mit der im Material zurückgelegten Strecke. Die transmittierte Intensität folgt $I = I_0\,e^{-\mu t}$, und $1/\mu$ ist die Strecke, über die die Intensität auf etwa 37 % (1/e) abfällt.
@@ -116,7 +116,7 @@ Die vertikale Linie markiert die aktuelle Energie. Die Skalartabelle links liste
 
 ### Electron
 
-Die Größenauswahl bestimmt, was gegen die Strahlenergie dargestellt wird (berechnet über 1–50 keV; die Anfangsansicht zeigt 0–20 keV; eine Energie außerhalb dieses Bereichs wird im Diagrammtitel vermerkt, z. B. *(aktuelle 200 keV außerhalb des Bereichs)*): <!-- 261106Cl 作者の決定 J5 -->
+Die Größenauswahl bestimmt, was gegen die Strahlenergie dargestellt wird (berechnet über 1–50 keV; die Anfangsansicht zeigt 0–20 keV; eine Energie außerhalb dieses Bereichs wird im Diagrammtitel vermerkt, z. B. *(aktuelle 200 keV außerhalb des Bereichs)*):
 
 - **Alle (normiert)** — überlagert die drei untenstehenden Kurven, jeweils auf ihr eigenes Maximum neu skaliert, sodass die Formen in einem Diagramm verglichen werden können (Absolutwerte aus der Tabelle ablesen).
 - **σ elastisch (nm²)** — elastischer Streuquerschnitt: wie wahrscheinlich ein einzelnes Atom das Elektron ablenkt.
@@ -147,7 +147,7 @@ Der Atomformfaktor jedes beteiligten Elements, dargestellt gegen $s = \sin\theta
     ![Streufaktoren — neutron](../assets/cap-de-auto/FormBeamInteraction-neutron-scattering.png)
 
 - **Röntgen** bietet zwei **Modell**-Modi: **f(s)** stellt den konventionellen Röntgen-Atomformfaktor dar (in Elektroneneinheiten); **F(q)+S(q)** stellt den Rayleigh-**kohärenten** Formfaktor $F(q)$ zusammen mit der Compton-**inkohärenten** Streufunktion $S(q)$ dar (aus xraylib). Die Tabelle listet außerdem die anomalen Dispersionsterme **f'(E)** und **f''(E)** bei der aktuellen Energie auf sowie eine Spalte **Modell**, die angibt, aus welcher Quelle die Spalte f(s) stammt. Ist **f(s)** gewählt, erscheint eine zweite Reihe von Optionsfeldern, die bestimmt, **woher die Kurve stammt** — **Waasmaier–Kirfel** (die voreingestellte Anpassung, die auch Ionen über Z = 1–98 abdeckt) oder **Temari**. Während **F(q)+S(q)** angezeigt wird, ist sie ausgegraut, da diese beiden Kurven aus xraylib stammen und keine Quellenwahl haben.
-- **Elektron** bietet vier Quellen für den Elektronen-Streufaktor: **Peng**, **Kirkland**, **8-Gaussians** und **Temari**. Die Tabelle zeigt $f_e(s)$ (nm) und welches **Modell** ihn erzeugt hat. **Kirkland** und **8-Gaussians** haben keine Parameter für Ionen; für Ionen entfallen daher ihre Kurven, und ihre Tabellenzellen bleiben leer (**Peng** liefert Werte für Ionen). <!-- 261106Cl 作者の決定 J12 -->
+- **Elektron** bietet vier Quellen für den Elektronen-Streufaktor: **Peng**, **Kirkland**, **8-Gaussians** und **Temari**. Die Tabelle zeigt $f_e(s)$ (nm) und welches **Modell** ihn erzeugt hat. **Kirkland** und **8-Gaussians** haben keine Parameter für Ionen; für Ionen entfallen daher ihre Kurven, und ihre Tabellenzellen bleiben leer (**Peng** liefert Werte für Ionen).
 - **Neutron**-Streulängen hängen nicht von $s$ ab, daher wird keine Kurve gezeichnet; die Tabelle listet für jedes Element die kohärente Streulänge **b_coh** und dessen kohärente / inkohärente Wirkungsquerschnitte auf.
 - **Temari** ist keine Anpassung, sondern eine berechnete Tabelle (Temari dataset-factors v2.0.0, CC-BY-4.0, aus einer vollständigen Dirac-SCF-Rechnung). Sie deckt **nur neutrale Atome Z = 1–86** ab: Ionen und Z = 87–98 haben keinen Eintrag, ihre Kurven entfallen und ihre Tabellenzellen bleiben leer, statt mit Werten neutraler Atome gefüllt zu werden.
 - **Auslenkung (B)** multipliziert jeden Faktor mit der thermischen Dämpfung $e^{-B s^2}$ unter Verwendung des isotropen Auslenkungsparameters jedes Atoms.
@@ -160,7 +160,7 @@ Für einen Röntgenstrahl die charakteristische **Fluoreszenz**-Emission der Pro
 
 ![Fluoreszenz (X-ray)](../assets/cap-de-auto/FormBeamInteraction-xray-fluorescence.png)
 
-Das Diagramm **EDX-Emissionslinien (Referenzliste; Anregung nicht berücksichtigt)** zeichnet die charakteristischen Linien (Kα1, Kα2, Kβ1, Lα1, Lα2, Lβ1) jedes Elements als Striche bei ihren Photonenenergien, wobei die Höhe proportional zu Atomanteil × Verzweigungsverhältnis der Strahlungsübergänge × Fluoreszenzausbeute ist (eine qualitative Vorschau im EDX-Stil und eine Referenzliste: Anregungsquerschnitt und Detektoreffizienz werden nicht modelliert, daher muss die „stärkste Linie“ in einem gemessenen Spektrum nicht die stärkste sein). <!-- 261106Cl 作者の決定 J6 --> Die untere Tabelle listet pro Linie das Element, den Liniennamen, die Energie **E keV**, die relative Intensität **Rel.I** (der Anteil dieser Linie an den Strahlungsübergängen, die eine Leerstelle in ihrer Schale füllen, in %) und die Fluoreszenzausbeute **ω** auf. Die Skalartabelle gibt die K-Schalen-Ausbeute **ω_K** jedes Elements, die **stärkste Linie (Anregung ignoriert)** im Spektrum und die **Quelle** der Werte an: *xraylib (E, I, ω)*, wenn xraylib verfügbar ist (Linienenergien, relative Intensitäten und Ausbeuten stammen dann alle aus xraylib), andernfalls *internal (E only)*. <!-- 261105Cl 監査: FormBeamInteraction.cs (Rel.I = LineRadRate × 100、出典の行, Controls c6d62ed) -->
+Das Diagramm **EDX-Emissionslinien (Referenzliste; Anregung nicht berücksichtigt)** zeichnet die charakteristischen Linien (Kα1, Kα2, Kβ1, Lα1, Lα2, Lβ1) jedes Elements als Striche bei ihren Photonenenergien, wobei die Höhe proportional zu Atomanteil × Verzweigungsverhältnis der Strahlungsübergänge × Fluoreszenzausbeute ist (eine qualitative Vorschau im EDX-Stil und eine Referenzliste: Anregungsquerschnitt und Detektoreffizienz werden nicht modelliert, daher muss die „stärkste Linie“ in einem gemessenen Spektrum nicht die stärkste sein). Die untere Tabelle listet pro Linie das Element, den Liniennamen, die Energie **E keV**, die relative Intensität **Rel.I** (der Anteil dieser Linie an den Strahlungsübergängen, die eine Leerstelle in ihrer Schale füllen, in %) und die Fluoreszenzausbeute **ω** auf. Die Skalartabelle gibt die K-Schalen-Ausbeute **ω_K** jedes Elements, die **stärkste Linie (Anregung ignoriert)** im Spektrum und die **Quelle** der Werte an: *xraylib (E, I, ω)*, wenn xraylib verfügbar ist (Linienenergien, relative Intensitäten und Ausbeuten stammen dann alle aus xraylib), andernfalls *internal (E only)*.
 
 ---
 

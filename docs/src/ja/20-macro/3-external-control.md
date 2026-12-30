@@ -56,7 +56,6 @@ if ($p.ExitCode -ne 0) { Get-Content C:\work\result.txt }
 
 リスナーは**既定で OFF** です。メインウィンドウのメニューから有効化します:
 
-<!-- 261105Cl コードから起こした修正。別担当がコードと再照合済み (誤りは訂正) (根拠: FormMain.ja.resx:optionToolStripMenuItem.Text) -->
 **オプション → 外部からのマクロ命令を受け付ける (Named Pipe)**
 
 設定は次回起動時も保持されます。

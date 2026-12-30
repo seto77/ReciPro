@@ -100,10 +100,10 @@ Die über den Spots eingeblendeten Beschriftungen werden in der [Symbolleiste](i
 
 | Label | Inhalt |
 |-------|---------|
-| **Index** | Miller-Indizes $(hkl)$; vier Indizes $(hkil)$, wenn im Hauptfenster **Optionen ▸ Miller-Bravais-Index (hkil) verwenden** aktiv ist und der Kristall hexagonale Achsen verwendet (die Beschriftungen der Kikuchi-Linien, der Debye-Ringe und der 3-D-Ansicht folgen derselben Einstellung) <!-- 261105Cl 監査: C23 --> |
-| **d** | Netzebenenabstand $d$, in Å oder nm entsprechend der Längeneinheit des Hauptfensters <!-- 261106Cl 作者の決定 C20 --> |
-| **1/d** | Kehrwert des Netzebenenabstands $1/d$, in nm⁻¹ oder Å⁻¹ entsprechend der Längeneinheit des Hauptfensters <!-- 261106Cl 作者の決定 C2 --> |
-| **Abstand** | Abstand auf dem Detektor vom Spot zum durchgehenden (Primärstrahl-)Reflex (mm), gemessen zwischen den gezeichneten Positionen; er gilt daher auch für einen gekippten Detektor, die Röntgen-Präzessionskamera und Rück-Laue (gemessen vom Strahlloch); nicht angezeigt, wenn der durchgehende Strahl den Detektor verfehlt <!-- 261105Cl 監査: DrawDiffractionSpotsLabel (C15)。L2 tan2θ は傾けない平板の検出器だけ --> |
+| **Index** | Miller-Indizes $(hkl)$; vier Indizes $(hkil)$, wenn im Hauptfenster **Optionen ▸ Miller-Bravais-Index (hkil) verwenden** aktiv ist und der Kristall hexagonale Achsen verwendet (die Beschriftungen der Kikuchi-Linien, der Debye-Ringe und der 3-D-Ansicht folgen derselben Einstellung) |
+| **d** | Netzebenenabstand $d$, in Å oder nm entsprechend der Längeneinheit des Hauptfensters |
+| **1/d** | Kehrwert des Netzebenenabstands $1/d$, in nm⁻¹ oder Å⁻¹ entsprechend der Längeneinheit des Hauptfensters |
+| **Abstand** | Abstand auf dem Detektor vom Spot zum durchgehenden (Primärstrahl-)Reflex (mm), gemessen zwischen den gezeichneten Positionen; er gilt daher auch für einen gekippten Detektor, die Röntgen-Präzessionskamera und Rück-Laue (gemessen vom Strahlloch); nicht angezeigt, wenn der durchgehende Strahl den Detektor verfehlt |
 | **2θ** | Streuwinkel $2\theta$ (gleiche Definition wie die konzentrischen 2θ-Skalenkreise) |
 | **χ** | Azimutwinkel $\chi$, von der 12-Uhr-Richtung aus gemessen, positiv im Uhrzeigersinn (gleiche Definition wie die radialen Azimut-Skalenlinien) |
 | **Anr.-Fehler** | Bei dynamischer Berechnung der Anregungsfehler $S_g$, in den anderen Modi die radiale Abweichung von der Ewald-Kugel mit Vorzeichen, jeweils in nm⁻¹ oder Å⁻¹ entsprechend der Längeneinheit des Hauptfensters |

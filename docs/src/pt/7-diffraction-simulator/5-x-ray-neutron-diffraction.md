@@ -51,7 +51,7 @@ A onda plana padrão. Um feixe incidente paralelo, usado para SAED e difração 
 
 ### Precessão (raios X, ZOLZ) — câmera de precessão {#precession-x-ray--precession-camera}
 
-Simula uma câmera de precessão de raios X. Trata-se de uma fotografia de precessão que captura uma única camada da rede recíproca. Os anéis de Debye são desenhados como círculos de raio $2L_2\sin\theta$ ($L_2$ = comprimento de câmera 2), iguais aos círculos da escala 2θ. <!-- 261105Cl 監査: DrawDebyeRing (C6) -->
+Simula uma câmera de precessão de raios X. Trata-se de uma fotografia de precessão que captura uma única camada da rede recíproca. Os anéis de Debye são desenhados como círculos de raio $2L_2\sin\theta$ ($L_2$ = comprimento de câmera 2), iguais aos círculos da escala 2θ.
 
 ### Retro-Laue (raios X) — Laue de retrorreflexão {#back-laue-back-reflection-laue}
 
@@ -60,8 +60,8 @@ Simula um padrão de Laue de retrorreflexão com raios X brancos (policromático
 - O espectro branco é cortado em **50 keV**: os reflexos são coletados até $d = \lambda(50\ \text{keV})/2$, e nenhuma ponderação espectral é aplicada.
 - Os harmônicos $n\mathbf{g}$ situados na mesma reta que passa pela origem caem no mesmo spot; seus $\lvert F\rvert^2$ são somados no reflexo de menor ordem, e as intensidades dos spots são normalizadas pelo spot mais intenso.
 - **Dispersão anômala (f', f'')** é desativada (a energia não tem um valor único), e o **Raio do ponto** não tem unidade neste modo.
-- 2θ (posição do mouse, rótulos dos spots e escala 2θ) é o ângulo de espalhamento: 180° no orifício do feixe, no centro, diminuindo para fora. <!-- 261105Cl 監査: Back Laue の 2θ (C13) -->
-- Todos os cristais selecionados são desenhados; com mais de um cristal (ou com **Cor por cristal** ativado), os spots de cada cristal assumem a cor desse cristal. <!-- 261105Cl 監査: Back Laue の複数結晶 -->
+- 2θ (posição do mouse, rótulos dos spots e escala 2θ) é o ângulo de espalhamento: 180° no orifício do feixe, no centro, diminuindo para fora.
+- Todos os cristais selecionados são desenhados; com mais de um cristal (ou com **Cor por cristal** ativado), os spots de cada cristal assumem a cor desse cristal.
 
 > **Nota**: As opções de **Óptica** acompanham a fonte de ondas. **Precessão (elétrons)** e **Convergência (elétrons)** aparecem somente quando **Elétrons** está selecionado, enquanto as opções **Precessão (raios X, ZOLZ)** e **Retro-Laue (raios X)** acima aparecem somente quando **Raios X** está selecionado. Para nêutrons, apenas **Feixe paralelo** está disponível. Dependendo do estado no momento da captura, a captura de tela pode não mostrar as opções específicas de raios X.
 
@@ -114,7 +114,7 @@ Controla como cada spot de difração é renderizado.
 Os anéis de Debye de uma amostra policristalina podem ser exibidos. Ative **Anéis de Debye** na barra de ferramentas (consulte [Barra de ferramentas](index.md#toolbar)).
 
 - **Ignorar intensidade de difração** : desenha todos os anéis com a mesma cor e intensidade (usado para uma comparação puramente geométrica que ignora o fator de estrutura).
-- **Mostrar rótulos de índices** : exibe os índices {*hkl*} próximo a cada anel (quatro índices {*hkil*} com **Opções ▸ Usar índice de Miller-Bravais (hkil)** ativado para eixos hexagonais). <!-- 261105Cl 監査: DrawDebyeRing (C23) -->
+- **Mostrar rótulos de índices** : exibe os índices {*hkl*} próximo a cada anel (quatro índices {*hkil*} com **Opções ▸ Usar índice de Miller-Bravais (hkil)** ativado para eixos hexagonais).
 
 As configurações detalhadas estão na aba **Anéis de Debye** do [menu de abas](index.md#drawing-overlay-tabs).
 

@@ -59,13 +59,13 @@ See [Appendix A3.4 — STEM calculation](../appendix/a3-bloch-wave/stem.md) for 
 
 | Parameter | Description | Default / typical |
 |-----------|-------------|-------------------|
-| **Acc. voltage** <!-- 261105Cl 監査: 見出しから (kV) を外した (numericBoxAccVol.HeaderText)。単位は欄の右に出る --> | Accelerating voltage (kV). The relativistically corrected electron wavelength is shown alongside | 200 kV |
+| **Acc. voltage** | Accelerating voltage (kV). The relativistically corrected electron wavelength is shown alongside | 200 kV |
 | **Defocus Δf** | Defocus of the objective (probe-forming) lens (nm) | −57.8 nm |
 | **Cs** | Spherical aberration coefficient (mm). Affects the probe size | 0.5–1.0 mm |
 | **Cc** | Chromatic aberration coefficient (mm) | 1.0–2.0 mm |
 | **ΔV** | Full width at half maximum of the electron energy spread (eV) | 0.5–2.0 eV |
 
-> **β (illumination semi-angle) is disabled in STEM mode**, because the convergence angle α takes its role. <!-- 261105Cl コードから起こした修正。別担当がコードと再照合済み (誤りは訂正) (根拠: BetheMethod.cs:RunSTEM Lenz) --> Defocus and Cs enter the probe through the same aberration function $\chi$ as in HRTEM (negative Δf = underfocus; see [HRTEM simulation](1-hrtem-simulation.md#tem-conditions)). The right-click menu of **TEM conditions** (zero aberrations, Scherzer defocus, microscope presets) works here too.
+> **β (illumination semi-angle) is disabled in STEM mode**, because the convergence angle α takes its role. Defocus and Cs enter the probe through the same aberration function $\chi$ as in HRTEM (negative Δf = underfocus; see [HRTEM simulation](1-hrtem-simulation.md#tem-conditions)). The right-click menu of **TEM conditions** (zero aberrations, Scherzer defocus, microscope presets) works here too.
 
 ---
 
@@ -77,10 +77,10 @@ Set the geometry of the convergent probe and the annular detector. Each angle is
 
 | Parameter | Description | Default / typical |
 |-----------|-------------|-------------------|
-| **Conv. semi-angle α** | Semi-angle of the convergent probe (mrad). Larger values give a finer probe when aberrations are small. Changing the angle also changes the diffraction contrast. See [Recommended convergence semi-angle](#recommended-alpha) | 10 mrad (default); about 10 mrad without an aberration corrector (Cs ≈ 1 mm), 20–30 mrad with one <!-- 261105Cl コードから起こした修正。別担当がコードと再照合済み (誤りは訂正) (根拠: FormImageSimulator.resx:numericBoxSTEM_*.HeaderText/FooterText/ToolTip, BetheMethod.cs:RunSTEM) --> |
+| **Conv. semi-angle α** | Semi-angle of the convergent probe (mrad). Larger values give a finer probe when aberrations are small. Changing the angle also changes the diffraction contrast. See [Recommended convergence semi-angle](#recommended-alpha) | 10 mrad (default); about 10 mrad without an aberration corrector (Cs ≈ 1 mm), 20–30 mrad with one |
 | **Annular detector — Inner radius** | Inner collection semi-angle of the annular detector (mrad). Signal inside this angle is excluded | 80 (default, HAADF); BF: 0 |
 | **Annular detector — Outer radius** | Outer collection semi-angle of the annular detector (mrad). Signal at or beyond this angle is excluded | 250 (default, HAADF); BF: 5 |
-| **Effective source size (FWHM)** <!-- 261105Cl 監査: 見出しを numericBoxSTEM_EffectiveSourceSize.HeaderText に合わせた --> | Effective electron source size (pm). Every Elastic / TDS / EDX image is convolved with a Gaussian of this width, even when it is smaller than a pixel. Larger values blur the image and reduce fine-detail contrast | 20 pm (default) |
+| **Effective source size (FWHM)** | Effective electron source size (pm). Every Elastic / TDS / EDX image is convolved with a Gaussian of this width, even when it is smaller than a pixel. Larger values blur the image and reduce fine-detail contrast | 20 pm (default) |
 
 The detector angles apply only to the STEM reference image (Elastic / TDS / Elastic &TDS); STEM-EDX maps do not use them. The defaults apply on first start only; afterwards the last-used values are restored. In a microscope, the inner and outer angles of an annular detector cannot be changed independently: both change with the camera length, and their ratio is fixed by the detector. Enter the pair of angles for the camera length used in the experiment.
 
@@ -110,7 +110,6 @@ Each cell gives α_opt (mrad) / Δf_opt (nm; negative: underfocus).
 
 ![STEM options (simulation)](../../assets/cap-en-auto/FormImageSimulator.splitContainer1.groupBoxSimulation.panelModeOptions.groupBoxSTEMoption2.png)
 
-<!-- 261105Cl コードから起こした修正。別担当がコードと再照合済み (誤りは訂正) (根拠: FormImageSimulator.cs:StemProbeDivision / RenewProbeGridLabel, FormImageSimulator.resx:numericBoxSTEM_SliceThicknessForInelastic.HeaderText) -->
 - **Method** : how the image is calculated: **Auto** (default), **Shared matrix** or **Per direction**. **Auto** uses Shared matrix, unless a macro has set an option that only Per direction has (such as `STEM.HolzBothSides` or `STEM.TdsKernel`). The line below shows the method for the current conditions, and boxes that the method does not use are hidden. Shared matrix does not use **Diffracted waves** or **Slice thickness (TDS)**. See [Calculation methods](#calculation-methods).
 - **Angular resolution** : step between the incident directions in the probe (mrad). Choose **Auto** (default) or enter a value.
     - **Auto** : Shared matrix chooses the steps from the lens aberrations, the specimen thickness and the crystal. The waves in the crystal are calculated only for incident directions at a coarse step and interpolated between them (where interpolation would not save time, every direction is calculated). The lens aberrations and the aperture are included at a fine step. The steps are chosen during the calculation, so the box shows “—”; after the calculation, the **Solved** line shows the coarse step. Per direction uses 0.4 mrad, or a finer step for a small convergence semi-angle.
@@ -160,8 +159,6 @@ Normally, leave **Method** on **Auto**, which calculates with Shared matrix. Use
 
 - **Treatment of thermal diffuse scattering.** The later diffraction and further thermal diffuse scattering of scattered electrons are not calculated, and the detector kernel uses a local approximation. The number of diffracted waves is limited as well. The intensities of dark-field images can therefore differ from those of Shared matrix by tens of percent, and more diffracted waves do not remove the difference. The table gives the range of the relative difference of the image mean from Shared matrix (along [001], 200 kV, α = 10 mrad, $B$ = 0.5 Å² (0.6 Å² for Au), 10–40 nm, 80–400 diffracted waves). Do not compare absolute intensities between images calculated with different methods.
 
-    <!-- 261226Cl 測り直し: 新しい行列共有を基準にした、入射方向別 ÷ 行列共有 − 1 の範囲 (cmp3/man1.txt) -->
-
     | Detector (mrad) | Si | SrTiO₃ | TiO₂ (rutile) | Au |
     |---|---|---|---|---|
     | HAADF (80–250) | −5 – −1 % | −37 – −8 % | −33 – −4 % | −44 – −20 % |
@@ -183,8 +180,6 @@ Normally, leave **Method** on **Auto**, which calculates with Shared matrix. Use
 
 ### Beam selection in Per direction mode {#per-direction-basis}
 
-<!-- 261210Cl 追加 (作者の判断 (1)): 使った基底の 2 行 (根拠: FormImageSimulator.cs:RenewStemBasisLabels、IonizationChannel.cs:StemBasisSummary) -->
-<!-- 261211Cl 追加 (作者の判断 12-11「開示を先に」、codex2 の査読 12-11): 3 行目 = 検出器に届く最も低い HOLZ の環 (出口の角の範囲) と、その帯が基底に入る数 (根拠: IonizationChannel.cs:StemBasisSummary.HolzRing・FindHolzRing、閾 0.5 と目安の数は results_261209.md (ar) の較正) -->
 - **Basis used** / **Elastic beams in the ring** describe the beams used to calculate the displayed STEM image. The fields show “—” before the first calculation. The first line gives the number of beams and, on a zone axis, the number in each Laue-zone layer *l*: `l=0` is the zero-order Laue zone, and positive *l* is the Ewald-sphere side, where the HOLZ ring appears (for example `Basis used: 305 beams (l=-1/0/1: 92/121/92)`); away from a zone axis it shows “off zone axis” instead. The second line counts the elastic beams whose centers fall inside the detector ring, and how many of them are HOLZ beams. 
 
 - **HOLZ ring** appears on a third line when the beam is aligned with a zone axis and a HOLZ ring overlaps the detector’s angular range. It identifies the lowest-order qualifying ring and shows how many of its candidate beams are included in the calculation (for example `HOLZ ring 111–114 mrad (l=1): 44 of 228 band beams`). The band consists of beams in that layer with a non-negligible elastic structure factor that can satisfy the Bragg condition for some direction within the convergence cone ($|Q| \le 2|g_{xy}|\,k\sin\alpha$, a paraxial estimate); they leave between the two angles shown (from the center to the edge of the cone, for the exact zone axis), so the elastic intensity of the ring reaches the image only through them. A layer whose reflections all have zero structure factor (for example *l* = 2 along Si [111]) is skipped, although multiple scattering can still give it some intensity; for large unit cells the band is estimated from a sample and marked with “~”. The second and third lines turn orange when the calculation includes fewer than half of the candidate beams. This is a reminder to repeat the calculation with more beams. The color alone cannot establish the accuracy or convergence of the result. 
@@ -201,7 +196,6 @@ HOLZ beams (*l* ≠ 0) are selected in pairs (g, −g), and enter only when the 
 
 ## Single/serial mode
 
-<!-- 261105Cl 監査: 見出しを画面 (groupBoxSerialImage.Text) と HRTEM のページに合わせた -->
 ![Single/serial mode](../../assets/cap-en-auto/FormImageSimulator.splitContainer1.groupBoxSimulation.panelModeOptions.groupBoxSerialImage.png)
 
 - **Single image** : compute one STEM image at the current thickness.
@@ -213,7 +207,6 @@ HOLZ beams (*l* ≠ 0) are selected in pairs (g, −g), and enter only when the 
 
 ![Image property](../../assets/cap-en-auto/FormImageSimulator.splitContainer1.groupBoxSimulation.panelModeOptions.panelImageProperties.groupBoxImageProperty.png)
 
-<!-- 261105Cl コードから起こした修正。別担当がコードと再照合済み (誤りは訂正) (根拠: BetheMethod.cs:RunSTEM (imageSize は I(Q) 計算後の実空間合成でのみ使用)) -->
 - **Size (W×H)** : number of pixels in the scanned image (default 512×512). With **Per direction**, the eigen-solution and the $I(Q)$ calculation (Stages 1–4 in the status bar) do not depend on it; it only enters the final synthesis of the real-space image from the $I(Q)$ coefficients, whose cost is proportional to pixels × number of $Q$ vectors.
 - **Resolution** : sampling resolution (pm/px).
 
@@ -221,10 +214,9 @@ HOLZ beams (*l* ≠ 0) are selected in pairs (g, −g), and enter only when the 
 
 ## Diffracted waves
 
-<!-- 261105Cl コードから起こした修正。別担当がコードと再照合済み (誤りは訂正) (根拠: FormImageSimulator.resx:groupBoxDiffractedWaves.Text) -->
 ![Diffracted waves](../../assets/cap-en-auto/FormImageSimulator.splitContainer1.groupBoxSimulation.panelModeOptions.panelImageProperties.groupBoxDiffractedWaves.png)
 
-- **Used by Per direction only**; the box is hidden when Shared matrix applies. Number of Bloch waves requested for the Bethe method (default 80). The cost of the eigenvalue problem scales as the cube of this number. **The default is for a quick look; check a result by raising the number.** The table gives the difference of the image mean (TDS and total, largest over 20–80 nm) from a reference calculation with 600–2000 beams, at 200 kV with a 25 mrad probe, an 80–200 mrad detector and $B$ = 0.5 Å². Single pixels can differ more (33 % of the image maximum for SrTiO₃ with 80 beams). The reference itself is uncertain by about 1 % for Fe₃O₄. The differences do not always fall steadily, so compare more than two numbers. Crystals with large unit cells (e.g. orthopyroxene) may need 1000 or more. For BF and ABF images (0–10 and 11–22 mrad), 300 beams gave largest pixel errors of 1–2 % for Si and 6–11 % for SrTiO₃, and 600 beams 1 % and 2–4 %. For EDX maps of SrTiO₃ (up to 39 nm thick) they were 3–6 % with 128 beams and about 1 % with 300. <!-- 261212Cl 変更: 12-12 に替わった既定の基底 (両側・重要度の順) で測り直した値にした。旧い値 (261111Cl) は |g| の順のビームの測定。200 kV・収束半角 25 mrad・80–200 mrad・B 0.5 Å²・20〜80 nm・16×16 画素・方向 64²、参照 N1000〜2000 (Si [111] は旧い規則の N600) -->
+- **Used by Per direction only**; the box is hidden when Shared matrix applies. Number of Bloch waves requested for the Bethe method (default 80). The cost of the eigenvalue problem scales as the cube of this number. **The default is for a quick look; check a result by raising the number.** The table gives the difference of the image mean (TDS and total, largest over 20–80 nm) from a reference calculation with 600–2000 beams, at 200 kV with a 25 mrad probe, an 80–200 mrad detector and $B$ = 0.5 Å². Single pixels can differ more (33 % of the image maximum for SrTiO₃ with 80 beams). The reference itself is uncertain by about 1 % for Fe₃O₄. The differences do not always fall steadily, so compare more than two numbers. Crystals with large unit cells (e.g. orthopyroxene) may need 1000 or more. For BF and ABF images (0–10 and 11–22 mrad), 300 beams gave largest pixel errors of 1–2 % for Si and 6–11 % for SrTiO₃, and 600 beams 1 % and 2–4 %. For EDX maps of SrTiO₃ (up to 39 nm thick) they were 3–6 % with 128 beams and about 1 % with 300.
 
     | Crystal and direction | 80 | 200 | 300 | 600 |
     |---|---|---|---|---|
@@ -238,7 +230,6 @@ HOLZ beams (*l* ≠ 0) are selected in pairs (g, −g), and enter only when the 
 
 ---
 
-<!-- 261105Cl コードから起こした修正。別担当がコードと再照合済み (誤りは訂正) (根拠: FormCTF.cs:Renew / SetControl) -->
 ## Contrast Transfer Function (STEM) {#ctf-stem}
 
 The **Contrast transfer function (CTF)** checkbox in **TEM conditions** opens the same CTF window as in HRTEM mode. In STEM mode it has two choices:
@@ -279,7 +270,6 @@ Tick **Calculate EDX maps** to compute characteristic X-ray maps alongside the S
 
 There is no element selector. When the checkbox is on, **every element/shell channel that can be calculated for this crystal at this accelerating voltage** is computed, and the line under the checkbox lists them (for example `3 map(s): O-K, Mg-K, Al-K`). A channel is available when the accelerating voltage is within 30–400 kV (the range of the shipped table), the ionisation edge lies below it and the shell is covered by the shipped data — K: C–Sn (Z = 6–50), L1–L3: Ca–Rn (Z = 20–86), M1–M3: Zn–Rn (Z = 30–86), M4–M5: As–Rn (Z = 33–86); the L and M channels add up the subshells that are present. The shipped table stores fully relativistic ionisation form factors for every channel out to a scattering vector of 16 Å⁻¹, or less at low accelerating voltages. Nothing is extrapolated: where the calculation needs a larger scattering vector than a row covers, the form factor is set to zero and the channel is marked ⚠ in the EDX combo box. If nothing is available the run is refused with an explanatory message rather than producing an empty map.
 
-<!-- 261105Cl コードから起こした修正。別担当がコードと再照合済み (誤りは訂正) (根拠: FormImageSimulator.Designer.cs:flowLayoutPanel11 (labelEdxProbeGrid), FormImageSimulator.cs:RenewProbeGridLabel) -->
 With Shared matrix, you do not need to consider the division of the grid. With Per direction, the number of incident directions and their step are shown under **Angular resolution** in *STEM options (simulation)* if every reflection, including the HOLZ reflections, can fall on the aligned grid. Otherwise, the division of the square grid is shown; while **Calculate EDX maps** is ticked, the recommended division is added, for example `Grid: 132² (recommended: ≥48²)`. This grid is set by **Angular resolution** and the convergence angle; see [Angular sampling of the probe](../appendix/a3-bloch-wave/stem.md#angular-sampling). Below the recommended division the ±q Hermitian residual can exceed the tolerance and abort the run, so the value turns orange and a confirmation dialog appears before the calculation starts.
 
 !!! warning "What the values are"
@@ -333,7 +323,7 @@ STEM simulation is computationally expensive, so set the following parameters ap
 | **Thickness** (Shared matrix) | Thicker → the waves are propagated over a longer distance → longer |
 | **EDX maps** | More element and shell channels → longer time and more memory |
 | **Angular resolution** | With Shared matrix, **Auto** is usually fastest. With a fixed step, the number of incident directions grows as the inverse square of the step |
-| **Image pixels (Size)** | <!-- 261105Cl コードから起こした修正。別担当がコードと再照合済み (誤りは訂正) (根拠: BetheMethod.cs:RunSTEM) --> For **Per direction**, only the final real-space synthesis (pixels × number of $Q$ vectors); Stages 1–4 do not depend on it |
+| **Image pixels (Size)** | For **Per direction**, only the final real-space synthesis (pixels × number of $Q$ vectors); Stages 1–4 do not depend on it |
 
 ---
 
@@ -366,7 +356,7 @@ ReciPro's STEM-EDX maps have also been checked against [py_multislice](https://g
 
 ![STEM-EDX simulation comparison: py_multislice vs ReciPro](../../assets/references/STEM_EDX_pyms_comparison.png)
 
-The normalised map shapes agree to 1–2 % for Ti-K and Sr-L in the thin limit. The **totals** differ by ±10–17 % because the two codes take their ionization cross-sections from different sources (Bote–Salvat in ReciPro, the Allen-group tables in py_multislice). The ReciPro / py_multislice ratio also falls with thickness in this figure (v4.945), because that version did not count the ionization by thermally scattered electrons. Later versions count it. With Shared matrix and no aberrations, the ratio of the totals between 3.91 and 62.48 nm is 1.10–1.09 for O-K, 0.97–0.94 for Ti-K and 1.00–0.99 for Sr-L (1.09–0.90, 0.94–0.71 and 0.93–0.69 without this ionization). The Ti-K / O-K ratio at 62.48 nm is 0.86 of the py_multislice ratio. For Au [001] at 20 nm (200 kV, 15 mrad, $B$ = 0.6 Å²), Au-L is 1.02 of a frozen-phonon calculation. <!-- 261226Cl 測り直し: 新しい行列共有 -->
+The normalised map shapes agree to 1–2 % for Ti-K and Sr-L in the thin limit. The **totals** differ by ±10–17 % because the two codes take their ionization cross-sections from different sources (Bote–Salvat in ReciPro, the Allen-group tables in py_multislice). The ReciPro / py_multislice ratio also falls with thickness in this figure (v4.945), because that version did not count the ionization by thermally scattered electrons. Later versions count it. With Shared matrix and no aberrations, the ratio of the totals between 3.91 and 62.48 nm is 1.10–1.09 for O-K, 0.97–0.94 for Ti-K and 1.00–0.99 for Sr-L (1.09–0.90, 0.94–0.71 and 0.93–0.69 without this ionization). The Ti-K / O-K ratio at 62.48 nm is 0.86 of the py_multislice ratio. For Au [001] at 20 nm (200 kV, 15 mrad, $B$ = 0.6 Å²), Au-L is 1.02 of a frozen-phonon calculation.
 
 The full report, including the quantitative curves and the spatial-frequency analysis, is available as a PDF: [Comparison of STEM-EDX simulations by py_multislice and ReciPro (v4.945, ionisation dataset v3.0.0)](../../assets/references/STEM_EDX_pyms_comparison.pdf).
 

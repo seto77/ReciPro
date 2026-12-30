@@ -29,7 +29,7 @@ Les raccourcis de rotation du cristal fonctionnent dans la fenêtre principale, 
 | Double-clic sur un bouton de fonction | Forcer l'affichage de la fenêtre et la mettre au premier plan |
 | Clic droit sur un cristal dans la liste | Menu contextuel (Renommer / Exporter en CIF / Dupliquer / Supprimer) |
 | Double-clic sur l'étiquette d'indice d'axe de zone (`[u v w]`, sous *Orientation actuelle*) | Afficher / masquer la zone max-UVW |
-| Déposer un fichier sur la fenêtre | Charger une liste de cristaux (`.xml`, `.out` ; une question demande s'il faut remplacer la liste ou y ajouter) ou un cristal (`.cif`, `.amc`) <!-- 261105Cl 監査: .cdb2 はドロップで読めないので外した (FormMain.cs:FormMain_DragDrop) --> |
+| Déposer un fichier sur la fenêtre | Charger une liste de cristaux (`.xml`, `.out` ; une question demande s'il faut remplacer la liste ou y ajouter) ou un cristal (`.cif`, `.amc`) |
 | <kbd>CTRL</kbd>+<kbd>SHIFT</kbd>+<kbd>ALT</kbd>+<kbd>C</kbd> | Ouvrir l'outil (expérimental) de capture de l'interface pour la fenêtre active |
 
 → Voir **[21. Raccourcis clavier et souris](21-shortcuts.md)** pour chaque fenêtre en un coup d'œil.
@@ -68,7 +68,7 @@ Si vous débutez avec ReciPro, suivez les étapes ci-dessous :
 
 | Élément de menu | Description |
 |-----------|-------------|
-| Afficher les info-bulles | Afficher ou masquer les info-bulles dans toutes les fenêtres — celles des contrôles, des éléments de barre d'outils et de menu, des cellules de tableau et des onglets ; le réglage est conservé pour le prochain démarrage <!-- 261106Cl 作者の決定 C9 --> <!-- 261106Cl 作者の決定 A20 --> |
+| Afficher les info-bulles | Afficher ou masquer les info-bulles dans toutes les fenêtres — celles des contrôles, des éléments de barre d'outils et de menu, des cellules de tableau et des onglets ; le réglage est conservé pour le prochain démarrage |
 | Mode sombre | Passer du thème clair au thème sombre ou inversement. Enregistrez votre travail avant de confirmer le redémarrage nécessaire. |
 | Utiliser l'indice de Miller-Bravais (hkil) | Utiliser dans toute l'application la notation à 4 indices pour les cristaux hexagonaux et les cristaux trigonaux décrits en axes hexagonaux |
 | Utiliser les facteurs de diffusion ioniques | Utiliser les facteurs de diffusion électronique ioniques (Peng) des ions attribués aux atomes dans les calculs électroniques dynamiques (ondes de Bloch), y compris les profils de Kikuchi ; le terme monopolaire à $g \neq 0$ n'est ajouté qu'aux coefficients élastiques $U_g$ (l'absorption TDS et les sources TDS des calculs de Kikuchi et EBSD utilisent toujours les facteurs des atomes neutres). Option décochée, les facteurs des atomes neutres sont utilisés. Si la maille n'est pas électriquement neutre ($\Sigma q \neq 0$), le terme monopolaire est abandonné et seule la partie finie (ion écranté) est utilisée ; un avertissement s'affiche à l'activation de l'option |
@@ -218,7 +218,6 @@ Définissez l'espèce, la position, le facteur de température et le facteur de 
 | X, Y, Z | Coordonnées fractionnaires (0–1). Des fractions telles que 1/2 ou 2/3 peuvent être saisies. |
 | Occ | Taux d'occupation (0–1). |
 
-<!-- 261226Cl 追加: 英語版 (261225Cl) の訳 (根拠: WyckoffPosition.SnapToSpecialPosition, Crystal2.ToCrystal, Crystal.GetOverfilledSites, OverfilledSites.cs) -->
 **Coordonnées proches d'une position spéciale** : à cause des arrondis, les coordonnées d'une base de données, d'un fichier CIF ou d'une liste enregistrée peuvent s'écarter légèrement d'une position spéciale (par exemple x, 2x, z écrit .098, .197, .238). À la lecture du cristal, ReciPro ramène alors l'atome sur la position spéciale, afin de ne pas compter le même atome deux ou trois fois. Il le fait aussi lorsque des atomes équivalents se superposeraient avec une occupation totale supérieure à 1 et que le déplacement ne dépasse pas 0,05 Å. Les sites dédoublés (occupation totale inférieure ou égale à 1) et les coordonnées que vous saisissez ne sont pas modifiés.
 
 **Atomes superposés** : certaines entrées des bases de données placent deux éléments d'occupation 1 sur le même site. Lorsque des atomes sont à moins de 0,5 Å les uns des autres et que la somme de leurs occupations dépasse 1,1 (un peu plus que 1, pour tenir compte des arrondis), ReciPro en affiche la liste et demande s'il faut continuer avant de lancer un calcul HRTEM, STEM, de potentiel, CBED, ALCHEMI ou de master pattern EBSD. Pour les diagrammes SAED et PED dynamiques, un avertissement s'affiche à la place dans la barre d'état. Les atomes d'hydrogène ne sont pas comptés, car de nombreuses entrées placent le H de l'eau ou de OH à la position de l'O.
@@ -240,7 +239,7 @@ Faites un clic droit sur une ligne d'atome et choisissez **Afficher les position
 | Rayonnement | Source / réglage |
 |-----------|------|
 | Rayons X | Facteurs de diffusion incluant la valence ionique (International Tables for Crystallography, Vol. C). |
-| Électrons | Facteurs de diffusion électronique — atomes neutres d'après Kirkland (2010), *Advanced Computing in Electron Microscopy*, 2nd ed. (Springer), Appendix C (par défaut depuis v.4.955 ; auparavant Peng, Ren, Dudarev & Whelan (1996), *Acta Cryst.* **A52**, 257–276, l'ajustement pour s ≤ 2 Å⁻¹) ; ions d'après Peng (1998), *Acta Cryst.* **A54**, 481–485. Dans les calculs dynamiques, les atomes auxquels un état de charge ionique est attribué sont traités comme neutres tant que **Utiliser les facteurs de diffusion ioniques** n'est pas activé. <!-- 261129Cl Kirkland の既定化 (物理の版 261128) に合わせた --> |
+| Électrons | Facteurs de diffusion électronique — atomes neutres d'après Kirkland (2010), *Advanced Computing in Electron Microscopy*, 2nd ed. (Springer), Appendix C (par défaut depuis v.4.955 ; auparavant Peng, Ren, Dudarev & Whelan (1996), *Acta Cryst.* **A52**, 257–276, l'ajustement pour s ≤ 2 Å⁻¹) ; ions d'après Peng (1998), *Acta Cryst.* **A54**, 481–485. Dans les calculs dynamiques, les atomes auxquels un état de charge ionique est attribué sont traités comme neutres tant que **Utiliser les facteurs de diffusion ioniques** n'est pas activé. |
 | Neutrons | Longueurs de diffusion des neutrons. Choisissez **Natural isotope abundance** ou **Custom isotope abundance** (une composition isotopique arbitraire). |
 
 ### Onglet Réf. {#reference-tab}

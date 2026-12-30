@@ -18,7 +18,6 @@ ReciProを起動すると、メインウィンドウが表示されます。こ�
 
 ## キーボード・マウスショートカット
 
-<!-- 261105Cl コードから起こした修正。別担当がコードと再照合済み (誤りは訂正) (根拠: FormMain.cs:FormMain_Load (KeyDown += FormMain_KeyDown は StructureViewer/Stereonet/DiffractionSimulator/SpotIDv1 のみ), FormMain_DragDrop, labelCurrentIndex_DoubleClick, contextMenuStripListBox, toolStripButtons_MouseDown; Crystallography.Controls/FormCaptureGUI.cs:InstallShortcutFilter) -->
 結晶を回転するショートカットは、メインウィンドウのほか、結晶構造ビューア、ステレオネット、回折シミュレータ、Spot ID v1 の各ウィンドウでも使えます。
 
 | ショートカット | 動作 |
@@ -32,7 +31,7 @@ ReciProを起動すると、メインウィンドウが表示されます。こ�
 | 機能ボタンをダブルクリック | ウィンドウが閉じていれば開き、最前面に表示 |
 | 結晶リストを右クリック | コンテキストメニュー（名前の変更／CIF として書き出し／複製／削除） |
 | 晶帯軸指数のラベル（*現在の結晶方位* の下の `[u v w]`）をダブルクリック | 晶帯軸指数の絶対値の和の上限を指定する入力欄の表示/非表示 |
-| ウィンドウにファイルをドロップ | 結晶リスト（`.xml`, `.out`。置換か追加かを確認）または結晶（`.cif`, `.amc`）を読込 <!-- 261105Cl 監査: .cdb2 はドロップで読めないので外した (FormMain.cs:FormMain_DragDrop) --> |
+| ウィンドウにファイルをドロップ | 結晶リスト（`.xml`, `.out`。置換か追加かを確認）または結晶（`.cif`, `.amc`）を読込 |
 | <kbd>CTRL</kbd>+<kbd>SHIFT</kbd>+<kbd>ALT</kbd>+<kbd>C</kbd> | アクティブなウィンドウの GUI キャプチャツール（試験的機能）を開く |
 
 → ウィンドウ別のショートカット一覧は **[21. キーボード・マウスショートカット](21-shortcuts.md)** を参照。
@@ -45,7 +44,7 @@ ReciProを起動すると、メインウィンドウが表示されます。こ�
 
 1. **結晶リスト**で計算対象の結晶を選択する。CIF/AMC ファイルを使う場合は **結晶情報** 領域へドラッグ＆ドロップします。
 2. 格子定数・原子位置を編集した場合は、**リストへ追加** または **選択中の結晶を置換** で変更を結晶リストへ反映する。
-3. **結晶方位の表示・設定**で晶帯軸、結晶面、オイラー角、またはマウスドラッグにより結晶方位を決める。 <!-- 261105Cl コードから起こした修正。別担当がコードと再照合済み (誤りは訂正) (根拠: FormMain.ja.resx label8.Text / toolStripLabel1.Text) -->
+3. **結晶方位の表示・設定**で晶帯軸、結晶面、オイラー角、またはマウスドラッグにより結晶方位を決める。
 4. 右側の **機能** から目的の機能を開く。回折、HRTEM/STEM、EBSD などの計算ウィンドウは、現在選択中の結晶と方位を引き継ぎます。
 
 ---
@@ -57,13 +56,13 @@ ReciProを起動すると、メインウィンドウが表示されます。こ�
 
 | メニュー項目 | 説明 |
 |-------------|------|
-| 結晶リストを読込 (現在のリストを消去)... | 結晶リストファイル(`*.xml`, `*.out`)を開き、ダイアログで読み込む結晶を選択。現在のリストを選択した結晶のリストに置き換える <!-- 261105Cl コードから起こした修正。別担当がコードと再照合済み (誤りは訂正) (根拠: FormMain.cs:ReadCrystalList (showSelectionDialog=true → FormCrystalSelection), SaveCrystalDataToolStripMenuItem_Click) --> |
+| 結晶リストを読込 (現在のリストを消去)... | 結晶リストファイル(`*.xml`, `*.out`)を開き、ダイアログで読み込む結晶を選択。現在のリストを選択した結晶のリストに置き換える |
 | 結晶リストを読込 (現在のリストに追加)... | 結晶リストを読み込み、現在のリストに追加（同じ選択ダイアログが開く） |
 | 結晶リストを初期状態に戻す | ReciPro に同梱の結晶リストを再読込 |
 | CIF・AMC ファイルから結晶を取り込み... | CIF / AMC ファイルから結晶を1つ読み込み |
 | 結晶リストを保存... | 現在の結晶リストを保存（書き出す結晶を選ぶダイアログが開く） |
 | 選択した結晶を CIF として書き出し... | 選択中の結晶をCIFフォーマットで保存 |
-| すべての結晶を削除 | すべての結晶をリストから削除 <!-- 261105Cl 監査 (組 K): メニューとボタンの名前を揃えた (FormMain.ja.resx toolStripMenuItem1 / buttonClearAllCrystals) --> |
+| すべての結晶を削除 | すべての結晶をリストから削除 |
 | 閉じる | アプリケーションを終了 |
 
 ### オプション
@@ -71,10 +70,10 @@ ReciProを起動すると、メインウィンドウが表示されます。こ�
 
 | メニュー項目 | 説明 |
 |-------------|------|
-| ツールチップを表示 | すべてのウィンドウで、ボタンや入力欄、ツールバー、メニュー項目、表のセル、タブの見出しのツールチップを表示するかどうかを設定します。この設定は次回起動時にも引き継がれます <!-- 261106Cl 作者の決定 C9 --> <!-- 261106Cl 作者の決定 A20 --> |
+| ツールチップを表示 | すべてのウィンドウで、ボタンや入力欄、ツールバー、メニュー項目、表のセル、タブの見出しのツールチップを表示するかどうかを設定します。この設定は次回起動時にも引き継がれます |
 | ダークモード | ライト／ダークのカラーテーマを切り替え。再起動が必要です。未保存の作業は再起動前に保存してください |
-| ミラー・ブラベー指数 (hkil) を使う <!-- 261105Cl 監査 (組 K): FormMain.ja.resx toolStripMenuItemUseMillerBravais ほかを訳した --> | 六方晶系および六方軸を採用した三方晶系で、各ウィンドウの面指数を4指数  \((hkil)\) 表記にする |
-| イオン散乱因子を使用 | Bloch 波法による電子回折の動力学計算（菊池線の強度プロファイルの計算を含む）で、各原子に指定したイオンの電子散乱因子（Peng）を使う。$g \neq 0$ の単極子項は、弾性散乱ポテンシャルのフーリエ係数 $U_g$ にだけ加える。熱散漫散乱（TDS）による吸収と、菊池線・EBSD の計算に用いる TDS の散乱源には、いつも中性原子の散乱因子を使う。オフのときは中性原子の散乱因子。単位胞全体の電荷が 0 でない（$\Sigma q \neq 0$）場合は、単極子項を除外し、散乱因子の有限部分（遮蔽イオンの散乱因子）だけを使う。この場合、オプションをオンにすると通知が表示される <!-- 261105Cl コードから起こした修正。別担当がコードと再照合済み (誤りは訂正) (根拠: FormMain.cs:toolStripMenuItemIonicScattering_CheckedChanged, BetheMethod.cs:ElasticIonModel) --> |
+| ミラー・ブラベー指数 (hkil) を使う | 六方晶系および六方軸を採用した三方晶系で、各ウィンドウの面指数を4指数  \((hkil)\) 表記にする |
+| イオン散乱因子を使用 | Bloch 波法による電子回折の動力学計算（菊池線の強度プロファイルの計算を含む）で、各原子に指定したイオンの電子散乱因子（Peng）を使う。$g \neq 0$ の単極子項は、弾性散乱ポテンシャルのフーリエ係数 $U_g$ にだけ加える。熱散漫散乱（TDS）による吸収と、菊池線・EBSD の計算に用いる TDS の散乱源には、いつも中性原子の散乱因子を使う。オフのときは中性原子の散乱因子。単位胞全体の電荷が 0 でない（$\Sigma q \neq 0$）場合は、単極子項を除外し、散乱因子の有限部分（遮蔽イオンの散乱因子）だけを使う。この場合、オプションをオンにすると通知が表示される |
 | 吸収に原子変位テンソルをそのまま使う (SAED・HRTEM・PED・CBED・STEM) | 原子変位が異方性の場合に、原子変位テンソルを使って熱散漫散乱による吸収を計算する（既定でオン）。対象は SAED、HRTEM、PED、CBED、STEM の計算。CBED を利用する LACBED と Spot ID の動力学回折による精密化にも適用される。オフのときは、反射ごとに散乱ベクトルの方向に対応する B を使って吸収を計算する。SAED・HRTEM・PED では v.4.954 以前、CBED・STEM では v.4.955 以前と同じ方法である。この方法では、吸収行列に物理的に不適切な負の固有値が現れることがある。STEM では、プローブの伝播の計算方法と、方法が **入射方向別** のときの、環状検出器での TDS 強度を求める検出カーネルが変わる。EDX の電離カーネルは変わらないが、プローブの伝播が変わるため、EDX の像にも影響する。EBSD の計算結果には影響しない。また、すべての原子の変位パラメータが等方性の場合も、計算結果は変わらない。設定を変更した場合は、HRTEM 像、CBED パターン、STEM 像、ポテンシャル像を再計算してください。式は [動力学計算](appendix/a3-bloch-wave/calculation.md) を参照 |
 | 外部からのマクロ命令を受け付ける (Named Pipe) | Named Pipe `ReciPro.Macro.v1` で待ち受け、外部プログラムから送られたマクロを実行 — [外部制御](20-macro/3-external-control.md) を参照 |
 | AI 連携の設定 (MCP)… | [AI アシスタントと ReciPro の連携](20-macro/4-ai-mcp.md)を設定 |
@@ -97,7 +96,7 @@ ReciProを起動すると、メインウィンドウが表示されます。こ�
 | バグ報告・機能の要望 | GitHub Issuesを開く |
 | 使い方 (WEB) | オンラインマニュアル (GitHub Pages 版) を、UI 言語に合わせて開きます。 |
 
-UI 言語の切り替えは別の **言語** メニューで行います（要再起動）。 <!-- 261105Cl 監査 (組 K): languageToolStripMenuItem を訳した -->
+UI 言語の切り替えは別の **言語** メニューで行います（要再起動）。
 
 ### 言語
 
@@ -105,7 +104,6 @@ UI 言語を切り替えます。English・日本語・Deutsch・Français・Esp
 
 ### マクロ
 
-<!-- 261105Cl コードから起こした修正。別担当がコードと再照合済み (誤りは訂正) (根拠: FormMain.cs:editorToolStripMenuItem_Click, SetMacroToMenu, macroMenuItem_Click) -->
 **編集** で [マクロ](20-macro/index.md) ウィンドウを開き、Python構文のスクリプトで ReciPro の操作を自動化します。マクロウィンドウに登録したマクロは **編集** の下にも並び、選ぶとそのまま実行されます。よく使う処理を繰り返す場合は、[組み込み関数一覧](20-macro/1-built-in-functions.md) と [マクロの使用例](20-macro/2-examples.md) を参照してください。
 
 
@@ -130,7 +128,6 @@ UI 言語を切り替えます。English・日本語・Deutsch・Français・Esp
 結晶方位を**初期状態**にリセットします。初期状態では、*c*軸は画面に垂直で手前を向き、*b*軸は画面に投影すると上向きになります。
 
 ### 晶帯軸
-<!-- 261105Cl コードから起こした修正。別担当がコードと再照合済み (誤りは訂正) (根拠: FormMain.cs:numericBoxMaxUVW_ValueChanged, labelCurrentIndex_DoubleClick; FormMain.Designer.cs numericBoxMaxUVW (1–100, 既定 30)) -->
 スクリーンに垂直な方向に最も近い晶帯軸指数 [*uvw*] を表示します。候補は、3つの指数の最大公約数が 1 で、$|u|+|v|+|w| \le$ 入力欄の設定値を満たすものに限ります。指数の絶対値の和の上限は 1〜100 の範囲で指定できます（既定 30）。晶帯軸指数のラベルをダブルクリックすると、上限の入力欄の表示と非表示が切り替わります。
 
 ### オイラー角
@@ -145,7 +142,6 @@ UI 言語を切り替えます。English・日本語・Deutsch・Français・Esp
 
 ![回転](../assets/cap-ja-auto/FormMain.toolStripContainer1.panel1.groupBoxArrows.png)
 
-<!-- 261105Cl コードから起こした修正。別担当がコードと再照合済み (誤りは訂正) (根拠: FormMain.cs:ButtonDirection_Click, CheckBoxAnimation_CheckedChanged, Timer_Tick; FormMain.Designer.cs numericBoxStep (既定 10°)) -->
 矢印ボタンを押すと、**ステップ** で指定した角度（既定 10°）だけ、その方向に結晶が回転します。↺ / ↻ はスクリーン法線まわりの回転です。**アニメーション**をチェックすると連続回転し、ステップは回転速度（°/s）になります。
 
 ### 軸/面投影
@@ -154,7 +150,6 @@ UI 言語を切り替えます。English・日本語・Deutsch・Français・Esp
 
 指定した晶帯軸または結晶面の法線が画面に垂直になるように、結晶方位を設定します。
 
-<!-- 261105Cl コードから起こした修正。別担当がコードと再照合済み (誤りは訂正) (根拠: FormMain.cs:buttonSetVector_Click, Rotate(Vector3DBase,double), checkBoxFixAxis_CheckedChanged/checkBoxFixPlane_CheckedChanged) -->
 - **固定**: チェックすると、以後の回転（矢印・マウスドラッグ）はすべて指定した晶帯軸または面法線のまわりの回転になり、その方向が固定されます。2 つの **固定** は同時にはオンにできず、指数が 0 0 0 のときはチェックできません。
 - **方向指数**: 指定した晶帯軸 \([uvw]\) を画面に垂直で手前を向く方向に設定します。**面指数**も設定されていて軸がその面内にある（$uh+vk+wl=0$）ときは、その面法線が画面上向きになります。そうでなければ上向きの方向は自動で決まります。
 - **面指数**: 指定した結晶面 \((hkl)\) の法線を画面に垂直で手前を向く方向に設定します。**方向指数** も指定してあり、その晶帯軸が指定した結晶面内にある（$uh+vk+wl=0$）ときは、晶帯軸が画面の上を向きます。そうでなければ上向きの方向は自動で決まります。
@@ -177,7 +172,6 @@ UI 言語を切り替えます。English・日本語・Deutsch・Français・Esp
 
 ![結晶リスト](../assets/cap-ja-auto/FormMain.toolStripContainer1.splitContainer.groupBoxCrystalList.png)
 
-<!-- 261105Cl コードから起こした修正。別担当がコードと再照合済み (誤りは訂正) (根拠: ReciPro/initial.xml (Crystal 66 件), FormMain.ja.resx exportAsCIFFormatToolStripMenuItem.Text) -->
 読み込まれた結晶を表示（初期状態で 66 結晶）。結晶を選択すると **結晶情報** に詳細が表示され、計算対象に設定されます。**結晶リストを右クリック**するとコンテキストメニュー（*名前の変更*・*CIF として書き出し*・*複製*・*削除*）が表示されます。
 
 ![結晶編集ボタン](../assets/cap-ja-auto/FormMain.toolStripContainer1.splitContainer.flowLayoutPanelCrystalEdit.png)
@@ -199,7 +193,6 @@ UI 言語を切り替えます。English・日本語・Deutsch・Français・Esp
 
 ![結晶コントロール](../assets/cap-ja-auto/FormMain.toolStripContainer1.splitContainer.groupBoxCrystalInformation.crystalControl.png)
 
-<!-- 261105Cl コードから起こした修正。別担当がコードと再照合済み (誤りは訂正) (根拠: CrystalControl.ja.resx colorControl.HeaderText/ToolTip) -->
 上部には**結晶名**・**化学組成**（原子情報から自動算出）・**Z数**（単位胞中の化学式単位数）・**描画色**（3D 構造表示と回折プロファイル曲線で使うこの結晶の表示色）が常に表示されます。**対称性情報**・**ビーム相互作用** ボタンは、対応する詳細ウィンドウ（[対称性情報](2-symmetry-information.md)・[ビーム相互作用](3-beam-interaction.md)）を開きます。 重量%・原子%や酸化物に換算した組成を確認するには、この領域を右クリックして [化学組成の詳細](#chemical-composition) を選びます。
 
 ### 格子/対称性 タブ
@@ -212,7 +205,7 @@ UI 言語を切り替えます。English・日本語・Deutsch・Français・Esp
 |------|------|
 | 格子定数 | 格子定数 a, b, c（**長さの単位**で Å（10⁻¹⁰ m）または nm を選択。選んだ単位は次の起動でも残ります）と α, β, γ。対称性を指定すると拘束条件（例: 立方晶では a=b=c, α=β=γ=90°）に従って自動調整されます。 |
 | 対称性 | **結晶系**・**点群**・**空間群**を選択します。**検索**ボックスに文字列を入力すると候補が一覧表示されます（大文字・小文字を区別）。 |
-| 単位胞体積 / 単位胞質量 | 単位胞の体積・質量。体積は**長さの単位**に応じて Å³ / nm³ で、質量は 10⁻²⁴ g 単位で表示されます。 <!-- 261105Cl コードから起こした修正。別担当がコードと再照合済み (誤りは訂正) (根拠: CrystalControl.resx numericBox*.FooterText/HeaderText, SymmetryControl.ja.resx checkBoxShowError, CrystalControl.cs:buttonChangeAxesOriginSetting_Click) --> |
+| 単位胞体積 / 単位胞質量 | 単位胞の体積・質量。体積は**長さの単位**に応じて Å³ / nm³ で、質量は 10⁻²⁴ g 単位で表示されます。 |
 | モル体積 / モル質量 / 密度 | モル体積（cm³/mol、化学式単位あたり）・モル質量（g/mol）・密度（g/cm³）。これらは**原子情報が入力されているときのみ**表示されます。 |
 | 平均Z (個数) / 平均Z (質量) / 平均A | 原子数で重み付けした平均原子番号、質量で重み付けした平均原子番号、原子 1 mol あたりの平均質量（g/mol）。計算には各サイトの占有率も考慮します。 |
 | 誤差表示 | 格子定数の誤差（±）欄を表示します。 |
@@ -223,27 +216,23 @@ UI 言語を切り替えます。English・日本語・Deutsch・Français・Esp
 
 ![原子情報](../assets/cap-ja-auto/FormMain.toolStripContainer1.splitContainer.groupBoxCrystalInformation.crystalControl.tabControl.tabPageAtom.png)
 
-<!-- 261105Cl コードから起こした修正。別担当がコードと再照合済み (誤りは訂正) (根拠: AtomControl.resx multi/wyckLet/siteSymDataGridViewTextBoxColumn.HeaderText) -->
 原子の種類・位置・原子変位パラメータ・散乱因子を設定します。原子リストは **追加**・**更新**（選択行を置換）・**上へ移動/下へ移動**（並べ替え）・**削除** で編集します。原子リストには各サイトの**多重度**・**ワイコフ記号**・**サイト対称性**も表示されます。各原子の項目は次の通りです。
 
 | 項目 | 説明 |
 |------|------|
-| ラベル | 原子のラベル（任意の識別名）。 <!-- 261105Cl コードから起こした修正。別担当がコードと再照合済み (誤りは訂正) (根拠: AtomControl.ja.resx *DataGridViewTextBoxColumn.HeaderText) --> |
+| ラベル | 原子のラベル（任意の識別名）。 |
 | 元素 | 元素（イオン価数を含む）。 |
 | X, Y, Z | 分率座標（0–1）。1/2 や 2/3 などの分数表記でも入力できます。 |
 | 占有率 | 占有率（0–1）。 |
 
-<!-- 261225Cl 追加 (根拠: WyckoffPosition.SnapToSpecialPosition, Crystal2.ToCrystal, Crystal.GetOverfilledSites, OverfilledSites.cs) -->
 **特殊位置に近い座標**: データベース・CIF ファイル・保存した結晶リストの座標は、桁の丸めのために特殊位置からわずかに外れていることがあります（例: x, 2x, z の座標が .098, .197, .238 と書かれている）。ReciPro は結晶を読み込むときに、このような原子を特殊位置に移し、同じ原子を 2 回、3 回と数えないようにします。等価な原子どうしが重なって占有率の和が 1 を超え、移動距離が 0.05 Å 以下で済む場合も、同じように移します。占有率の和が 1 以下の分裂サイトと、画面で入力した座標は変更しません。
 
 **原子の重なり**: データベースには、2 つの元素が同じサイトに占有率 1 で入っている記録があります。0.5 Å 以内にある原子の占有率の和が 1.1 を超えるときは（丸めの誤差を見込んで、1 より少し大きくしてあります）、HRTEM・STEM・ポテンシャル・CBED・ALCHEMI・EBSD マスターパターンの計算を始める前に、該当する原子の一覧を表示し、続行するかどうかを確認します。動力学計算による SAED と PED では、確認の代わりにステータスバーに警告を表示します。水や OH の H を O と同じ座標に書いた記録が多いため、H は数えません。
 
 原子リストの行を右クリックして **等価な原子位置を表示** を選ぶと、空間群の対称操作で生成される全ての等価位置を一覧する小ウィンドウが開きます。**コピー** ボタンで一覧をタブ区切りテキストとしてコピーできます（表計算ソフトへの貼り付けなどに便利です）。
 
-<!-- 261105Cl コードから起こした修正。別担当がコードと再照合済み (誤りは訂正) (根拠: AtomControl.resx: radioButtonOriginShiftPlus/Minus, buttonOriginShift1–9, buttonOriginShiftCustom) -->
 **原点シフト**: すべての原子の分率座標に、同じシフト量を加えます。**+** / **-** で符号を選び、プリセットのベクトル — (⅛ ⅛ ⅛)、(¼ ¼ ¼)、(0 ¼ ⅛)、(¼ 0 ¼)、(0 ¼ ¼)、(¼ ¼ 0)、(¼ -¼ 0)、(¼ -¼ ¼)、(0 ¼ -⅛) — のボタンを押します。それ以外の量は、成分を符号つきで入力して **カスタムシフトを適用** を押します (**+** / **-** の選択は使いません)。
 
-<!-- 261105Cl コードから起こした修正。別担当がコードと再照合済み (誤りは訂正) (根拠: AtomControl.ja.resx buttonAddAtom/buttonChange/buttonAtomUp/buttonAtomDown/buttonDeleteAtom, tabPageDebyeWaller, label3, label13, radioButtonIsotoropy/Anisotropy, tabPageScatteringFactor, label4-6) -->
 **原子変位 (B)**（原子変位パラメータ。デバイ–ワラー因子・温度因子とも呼ぶ）:
 
 | 項目 | 説明 |
@@ -257,14 +246,13 @@ UI 言語を切り替えます。English・日本語・Deutsch・Français・Esp
 | 波 | 出典・設定 |
 |----|-----------|
 | X線 | イオン価数を含む散乱因子（International Tables for Crystallography, Vol. C）。 |
-| 電子線 | 電子線用散乱因子。中性原子には、v.4.955 から Kirkland (2010), *Advanced Computing in Electron Microscopy*, 2nd ed. (Springer), Appendix C のパラメータを既定で使用します。それ以前のバージョンでは、Peng, Ren, Dudarev & Whelan (1996), *Acta Cryst.* **A52**, 257–276 の s ≤ 2 Å⁻¹ の範囲に対するフィッティングパラメータを使用していました。イオンには Peng (1998), *Acta Cryst.* **A54**, 481–485 のパラメータを使用します。動力学計算では、**イオン散乱因子を使用** がオフのとき、イオンを割り当てた原子も中性原子として計算します。 <!-- 261129Cl Kirkland の既定化 (物理の版 261128) に合わせた --> |
+| 電子線 | 電子線用散乱因子。中性原子には、v.4.955 から Kirkland (2010), *Advanced Computing in Electron Microscopy*, 2nd ed. (Springer), Appendix C のパラメータを既定で使用します。それ以前のバージョンでは、Peng, Ren, Dudarev & Whelan (1996), *Acta Cryst.* **A52**, 257–276 の s ≤ 2 Å⁻¹ の範囲に対するフィッティングパラメータを使用していました。イオンには Peng (1998), *Acta Cryst.* **A54**, 481–485 のパラメータを使用します。動力学計算では、**イオン散乱因子を使用** がオフのとき、イオンを割り当てた原子も中性原子として計算します。 |
 | 中性子線 | 中性子散乱長。**Natural isotope abundance**（天然同位体存在比）または **Custom isotope abundance**（任意の同位体組成）を選択。 |
 
 ### 引用文献 タブ
 
 ![引用文献](../assets/cap-ja-auto/FormMain.toolStripContainer1.splitContainer.groupBoxCrystalInformation.crystalControl.tabControl.tabPageReference.png)
 
-<!-- 261105Cl コードから起こした修正。別担当がコードと再照合済み (誤りは訂正) (根拠: CrystalControl.ja.resx groupBoxAuthors/groupBoxJournal/groupBoxTitle) -->
 結晶構造の出典を記録します：**Note**（メモ）・**著者**・**雑誌名**・**タイトル**（論文タイトル）。
 
 ### コンテキストメニュー（右クリック）
@@ -278,7 +266,7 @@ UI 言語を切り替えます。English・日本語・Deutsch・Français・Esp
 | 対称性情報 | [対称性情報](2-symmetry-information.md) ウィンドウを開く。 |
 | CIF・AMC ファイルから取り込み... | CIF / AMC ファイルから結晶を読み込む。 |
 | CIF として書き出し... | 現在の結晶を CIF 形式で書き出す。 |
-| 読込時の格子定数に戻す | 格子定数を最初に読み込んだ値に戻す。 <!-- 261105Cl 監査: メニュー名を CrystalControl.ja.resx revertCellConstantsToolStripMenuItem.Text に合わせた --> |
+| 読込時の格子定数に戻す | 格子定数を最初に読み込んだ値に戻す。 |
 | P1に変換 | 対称操作で等価な原子位置をすべて生成し、空間群を P1 に変更する。 |
 | 超構造に変換 | a, b, c を整数倍した超構造に変換する（サイズ指定ダイアログ）。 |
 | 結晶軸・原点の設定を変更 | 同じ空間群について、結晶軸の取り方や原点の位置が異なる設定に変換する。 |

@@ -16,7 +16,6 @@ When ReciPro launches, the main window appears. From this window you select the 
 
 ## Keyboard & mouse shortcuts {#keyboard-mouse-shortcuts}
 
-<!-- 261105Cl コードから起こした修正。別担当がコードと再照合済み (誤りは訂正) (根拠: FormMain.cs:FormMain_Load (KeyDown += FormMain_KeyDown は StructureViewer/Stereonet/DiffractionSimulator/SpotIDv1 のみ), FormMain_DragDrop, labelCurrentIndex_DoubleClick, contextMenuStripListBox, toolStripButtons_MouseDown; Crystallography.Controls/FormCaptureGUI.cs:InstallShortcutFilter) -->
 The crystal rotation shortcuts work in the main window, Structure Viewer, Stereonet, Diffraction Simulator and Spot ID v1. The GUI capture shortcut works in any window.
 
 | Shortcut | Action |
@@ -30,7 +29,7 @@ The crystal rotation shortcuts work in the main window, Structure Viewer, Stereo
 | Double-click a function button | Force the window visible and bring it to the front |
 | Right-click a crystal in the list | Context menu (Rename / Export as CIF / Duplicate / Delete) |
 | Double-click the zone-axis index label (`[u v w]`, under *Current orientation*) | Show / hide the max-UVW box |
-| Drop a file on the window | Load a crystal list (`.xml`, `.out`; asks whether to replace or append) or a crystal (`.cif`, `.amc`) <!-- 261105Cl 監査: .cdb2 はドロップで読めないので外した (FormMain.cs:FormMain_DragDrop) --> |
+| Drop a file on the window | Load a crystal list (`.xml`, `.out`; asks whether to replace or append) or a crystal (`.cif`, `.amc`) |
 | <kbd>CTRL</kbd>+<kbd>SHIFT</kbd>+<kbd>ALT</kbd>+<kbd>C</kbd> | Open the (experimental) GUI-capture tool for the active window |
 
 → See **[21. Keyboard & mouse shortcuts](21-shortcuts.md)** for every window at a glance.
@@ -55,7 +54,7 @@ If you are new to ReciPro, refer to the following steps:
 
 | Menu item | Description |
 |-----------|-------------|
-| Load crystal list (replace current list)... | Load a crystal-list file (`*.xml`, `*.out`), replacing the current list; a dialog lets you choose which crystals to load <!-- 261105Cl コードから起こした修正。別担当がコードと再照合済み (誤りは訂正) (根拠: FormMain.cs:ReadCrystalList (showSelectionDialog=true → FormCrystalSelection), SaveCrystalDataToolStripMenuItem_Click) --> |
+| Load crystal list (replace current list)... | Load a crystal-list file (`*.xml`, `*.out`), replacing the current list; a dialog lets you choose which crystals to load |
 | Load crystal list (add to current list)... | Load a crystal-list file and append it to the current list (with the same selection dialog) |
 | Reset to initial crystal list | Reload the crystal list ReciPro ships with |
 | Import crystal from CIF or AMC... | Load a single crystal from a CIF / AMC file |
@@ -69,10 +68,10 @@ If you are new to ReciPro, refer to the following steps:
 
 | Menu item | Description |
 |-----------|-------------|
-| Show tooltips | Show or hide the tooltips in every window — those of controls, toolbar and menu items, table cells and tabs; the setting is kept for the next start <!-- 261106Cl 作者の決定 C9 --> <!-- 261106Cl 作者の決定 A20 --> |
+| Show tooltips | Show or hide the tooltips in every window — those of controls, toolbar and menu items, table cells and tabs; the setting is kept for the next start |
 | Dark mode | Switch between light and dark colour themes. Save your work before confirming the required restart |
 | Use Miller-Bravais (hkil) index | Use 4-index notation for hexagonal crystals and trigonal crystals in hexagonal axes throughout the app |
-| Use ionic scattering factors | Use ionic electron scattering factors (Peng) for the atoms' assigned ions in the dynamical (Bloch-wave) electron calculations, including Kikuchi profiles; the $g \neq 0$ monopole term is added only to the elastic coefficients $U_g$ (TDS absorption and the TDS sources of Kikuchi and EBSD calculations always use neutral-atom factors). When unchecked, neutral-atom factors are used. If the unit cell is not charge-neutral ($\Sigma q \neq 0$), the monopole term is dropped and only the finite (screened-ion) part is used; a notice is shown when the option is switched on <!-- 261105Cl コードから起こした修正。別担当がコードと再照合済み (誤りは訂正) (根拠: FormMain.cs:toolStripMenuItemIonicScattering_CheckedChanged, BetheMethod.cs:ElasticIonModel) --> |
+| Use ionic scattering factors | Use ionic electron scattering factors (Peng) for the atoms' assigned ions in the dynamical (Bloch-wave) electron calculations, including Kikuchi profiles; the $g \neq 0$ monopole term is added only to the elastic coefficients $U_g$ (TDS absorption and the TDS sources of Kikuchi and EBSD calculations always use neutral-atom factors). When unchecked, neutral-atom factors are used. If the unit cell is not charge-neutral ($\Sigma q \neq 0$), the monopole term is dropped and only the finite (screened-ion) part is used; a notice is shown when the option is switched on |
 | Use the full displacement tensor for absorption (SAED, HRTEM, PED, CBED, STEM) | For atoms with anisotropic displacement parameters, the absorption by thermal diffuse scattering in the parallel-beam (SAED), HRTEM, precession (PED), CBED (including LACBED and the dynamical refinement of Spot ID) and STEM simulations is calculated from the full displacement tensor (on by default). When unchecked, the earlier absorption method is used (the B value along each reflection, as in v.4.954 and earlier for SAED, HRTEM and PED, and in v.4.955 and earlier for CBED and STEM); the absorption matrix can then have unphysical negative eigenvalues. In STEM the option affects the probe propagation and, with the **Per direction** method, the detector kernel of the annular TDS signal. The EDX ionization kernel does not depend on it, but the EDX maps reflect the changed propagation. The EBSD simulation and crystals with only isotropic displacement parameters do not change. Calculate HRTEM, CBED, STEM and potential images again after switching. See [Dynamical calculation](appendix/a3-bloch-wave/calculation.md) |
 | Accept external macro commands (named pipe) | Listen on the named pipe `ReciPro.Macro.v1` and run macros sent by external programs — see [External control](20-macro/3-external-control.md) |
 | AI integration (MCP)… | Set up [AI assistant integration](20-macro/4-ai-mcp.md) |
@@ -102,7 +101,6 @@ Switch the UI language. Eleven languages are available — English, 日本語 (J
 
 ### Macro
 
-<!-- 261105Cl コードから起こした修正。別担当がコードと再照合済み (誤りは訂正) (根拠: FormMain.cs:editorToolStripMenuItem_Click, SetMacroToMenu, macroMenuItem_Click) -->
 **Editor** opens the [Macro](20-macro/index.md) window to automate ReciPro operations with Python-style scripts. The macros registered in that window are also listed below **Editor**; choosing one runs it directly. For repeated workflows, see the [built-in functions](20-macro/1-built-in-functions.md) and [macro examples](20-macro/2-examples.md).
 
 
@@ -122,7 +120,6 @@ Shows crystal orientation. Drag to rotate. Axes: red = *a*, green = *b*, blue = 
 Resets to initial: *c*-axis perpendicular to screen, projection of the *b*-axis on the screen pointing upward.
 
 ### Zone axis
-<!-- 261105Cl コードから起こした修正。別担当がコードと再照合済み (誤りは訂正) (根拠: FormMain.cs:numericBoxMaxUVW_ValueChanged, labelCurrentIndex_DoubleClick; FormMain.Designer.cs numericBoxMaxUVW (1–100, 既定 30)) -->
 Shows the zone axis [*uvw*] closest to the screen normal. The candidates are the irreducible indices (gcd = 1) with $|u|+|v|+|w| \le$ the limit in the max-UVW box (1–100, default 30); double-click the index label to show or hide that box.
 
 ### Euler angles (Z-X-Z)
@@ -138,7 +135,6 @@ The rotations are applied in the order \(\Psi \to \Theta \to \Phi\). See [Rotati
 
 ![Arrows](../assets/cap-en-auto/FormMain.toolStripContainer1.panel1.groupBoxArrows.png)
 
-<!-- 261105Cl コードから起こした修正。別担当がコードと再照合済み (誤りは訂正) (根拠: FormMain.cs:ButtonDirection_Click, CheckBoxAnimation_CheckedChanged, Timer_Tick; FormMain.Designer.cs numericBoxStep (既定 10°)) -->
 Rotate by angle Step (default 10°). ↺ / ↻ rotate about the screen normal. Check Animation for continuous rotation; Step is then a rate in °/s.
 
 ### View along
@@ -147,7 +143,6 @@ Rotate by angle Step (default 10°). ↺ / ↻ rotate about the screen normal. C
 
 Point a zone axis [*uvw*] or the normal of a crystal plane (*hkl*) along the viewing direction (the plane then lies parallel to the screen).
 
-<!-- 261105Cl コードから起こした修正。別担当がコードと再照合済み (誤りは訂正) (根拠: FormMain.cs:buttonSetVector_Click, Rotate(Vector3DBase,double), checkBoxFixAxis_CheckedChanged/checkBoxFixPlane_CheckedChanged) -->
 - **Fix**: when checked, subsequent rotations (arrows, mouse drag) are all performed about the specified zone axis or plane normal, so that direction stays fixed. Only one of the two **Fix** boxes can be on, and it cannot be checked while the index is 0 0 0.
 - **Axis**: places the entered zone axis \([uvw]\) perpendicular to the screen. If **Plane** is also set and the axis lies in that plane ($uh+vk+wl=0$), the plane normal is pointed upward on the screen; otherwise an upward direction is chosen automatically.
 - **Plane**: places the normal of the entered crystal plane \((hkl)\) perpendicular to the screen. If **Axis** is also set and lies in the plane ($uh+vk+wl=0$), that axis is pointed upward on the screen; otherwise an upward direction is chosen automatically.
@@ -170,7 +165,6 @@ See [Rotation Geometry](4-rotation-geometry.md) and [Appendix A1. Coordinate sys
 
 ![Crystal list](../assets/cap-en-auto/FormMain.toolStripContainer1.splitContainer.groupBoxCrystalList.png)
 
-<!-- 261105Cl コードから起こした修正。別担当がコードと再照合済み (誤りは訂正) (根拠: ReciPro/initial.xml (Crystal 66 件)) -->
 66 crystals in the default installation. Select to view details and set for calculations. **Right-click a crystal** in the Crystal list for a context menu: *Rename*, *Export as CIF*, *Duplicate*, *Delete*.
 
 ![Crystal edit buttons](../assets/cap-en-auto/FormMain.toolStripContainer1.splitContainer.flowLayoutPanelCrystalEdit.png)
@@ -179,7 +173,7 @@ See [Rotation Geometry](4-rotation-geometry.md) and [Appendix A1. Coordinate sys
 |--------|--------|
 | Up / Down | Reorder |
 | Duplicate | Copy the selected crystal |
-| Delete / Clear all crystals | Remove the selected crystal / every crystal <!-- 261105Cl コードから起こした修正。別担当がコードと再照合済み (誤りは訂正) (根拠: FormMain.resx buttonClearAllCrystals.Text) --> |
+| Delete / Clear all crystals | Remove the selected crystal / every crystal |
 | Add / Replace | Add to list or replace the selected entry |
 
 ---
@@ -192,7 +186,6 @@ Edit lattice parameters, symmetry, and atoms; drag & drop CIF/AMC files to load 
 
 ![Crystal Control](../assets/cap-en-auto/FormMain.toolStripContainer1.splitContainer.groupBoxCrystalInformation.crystalControl.png)
 
-<!-- 261105Cl コードから起こした修正。別担当がコードと再照合済み (誤りは訂正) (根拠: CrystalControl.resx colorControl.HeaderText/ToolTip) -->
 The top of the panel always shows **Name** (crystal name), **Formula** (chemical formula, computed from the atom list), **Z** (number of formula units per unit cell), and **Color** (the crystal's display colour, used in the 3D structure view and in diffraction-profile curves). The **Symmetry info.** and **Beam interaction** buttons open the [Symmetry Information](2-symmetry-information.md) and [Beam Interaction](3-beam-interaction.md) windows. Right-click the panel and choose [Details of the chemical composition](#chemical-composition) for wt%, at% and conversion to oxides.
 
 ### Basic info. tab {#basic-info-tab}
@@ -205,7 +198,7 @@ Lattice parameters, symmetry, and quantities derived from them.
 |------|------|
 | Cell constants | Lattice parameters a, b, c (**Unit**: Å = 10⁻¹⁰ m or nm; the unit is kept for the next start) and α, β, γ. Choosing a symmetry constrains them automatically (e.g. a=b=c, α=β=γ=90° for cubic). |
 | Symmetry | Choose the **Crystal system**, **Point group**, and **Space group**. Type in the **Search** box to list matching candidates (case-sensitive). |
-| Cell volume / Cell mass | Volume and mass of the unit cell. The volume is shown in Å³ / nm³ following the **Unit** selection; the mass is in 10⁻²⁴ g. <!-- 261105Cl コードから起こした修正。別担当がコードと再照合済み (誤りは訂正) (根拠: CrystalControl.resx numericBox*.FooterText/HeaderText, SymmetryControl.resx checkBoxShowError, CrystalControl.cs:buttonChangeAxesOriginSetting_Click) --> |
+| Cell volume / Cell mass | Volume and mass of the unit cell. The volume is shown in Å³ / nm³ following the **Unit** selection; the mass is in 10⁻²⁴ g. |
 | Molar volume / Molar mass / Density | Molar volume (cm³/mol, per formula unit), molar mass (g/mol), and density (g/cm³). Shown **only when atoms have been entered**. |
 | Mean Z (number) / Mean Z (mass) / Mean A | Number- and mass-averaged atomic number, and the mean molar mass per mole of atoms (g/mol). Occupancies are included. |
 | Show errors | Show the error (±) fields of the cell constants. |
@@ -216,7 +209,6 @@ Lattice parameters, symmetry, and quantities derived from them.
 
 ![Atom info.](../assets/cap-en-auto/FormMain.toolStripContainer1.splitContainer.groupBoxCrystalInformation.crystalControl.tabControl.tabPageAtom.png)
 
-<!-- 261105Cl コードから起こした修正。別担当がコードと再照合済み (誤りは訂正) (根拠: AtomControl.resx multi/wyckLet/siteSymDataGridViewTextBoxColumn.HeaderText) -->
 Set the species, position, temperature factor, and scattering factor of each atom. Edit the atom list with **Add**, **Replace** (replace the selected row), **Up/Down** (reorder), and **Delete**. The atom list also shows, for each site, its multiplicity (**Multi.**), Wyckoff letter (**Wyck. Let.**) and site symmetry (**Site sym.**). Each atom has:
 
 | Item | Description |
@@ -226,14 +218,12 @@ Set the species, position, temperature factor, and scattering factor of each ato
 | X, Y, Z | Fractional coordinates (0–1). Fractions such as 1/2 or 2/3 may be entered. |
 | Occ | Occupancy (0–1). |
 
-<!-- 261225Cl 追加 (根拠: WyckoffPosition.SnapToSpecialPosition, Crystal2.ToCrystal, Crystal.GetOverfilledSites, OverfilledSites.cs) -->
 **Coordinates close to a special position**: coordinates in a database, a CIF file or a saved list can miss a special position because of rounding (for example, x, 2x, z written as .098, .197, .238). ReciPro then moves the atom onto the special position when it reads the crystal, so that the same atom is not counted two or three times. It also does so when equivalent atoms would overlap with a total occupancy above 1 and the shift is 0.05 Å or less. Split sites (total occupancy up to 1) and coordinates that you type in are left as they are.
 
 **Overlapping atoms**: some database records place two fully occupied elements on one site. When atoms lie within 0.5 Å of each other and their occupancies add up to more than 1.1 (a little above 1, to allow for rounding), ReciPro lists them and asks whether to continue before it starts an HRTEM, STEM, potential, CBED, ALCHEMI or EBSD master pattern calculation. Dynamical SAED and PED patterns show a warning in the status bar instead. Hydrogen atoms are not counted, because many records write the H of water or OH at the position of the O.
 
 Right-click an atom row and choose **Show equivalent atom positions** to open a small window listing all positions generated by the space-group symmetry operations; its **Copy** button copies the list as tab-separated text (e.g. for pasting into a spreadsheet).
 
-<!-- 261105Cl コードから起こした修正。別担当がコードと再照合済み (誤りは訂正) (根拠: AtomControl.resx: radioButtonOriginShiftPlus/Minus, buttonOriginShift1–9, buttonOriginShiftCustom) -->
 **Origin shift**: adds the specified shift to the fractional coordinates of every atom. Choose the sign with **+** / **-**, then press one of the preset vectors: (⅛ ⅛ ⅛), (¼ ¼ ¼), (0 ¼ ⅛), (¼ 0 ¼), (0 ¼ ¼), (¼ ¼ 0), (¼ -¼ 0), (¼ -¼ ¼), (0 ¼ -⅛). For any other shift, enter the components with their signs and press **Apply custom shift** (the **+** / **-** choice does not apply).
 
 **Atomic displacement (B)** (Debye–Waller / temperature factor):
@@ -249,7 +239,7 @@ Right-click an atom row and choose **Show equivalent atom positions** to open a 
 | Radiation | Source / setting |
 |-----------|------|
 | X-ray | Scattering factors including ionic valence (International Tables for Crystallography, Vol. C). |
-| Electron | Electron scattering factors — neutral atoms from Kirkland (2010), *Advanced Computing in Electron Microscopy*, 2nd ed. (Springer), Appendix C (default from v.4.955; before that Peng, Ren, Dudarev & Whelan (1996), *Acta Cryst.* **A52**, 257–276, the fit for s ≤ 2 Å⁻¹); ions from Peng (1998), *Acta Cryst.* **A54**, 481–485. In dynamical calculations, atoms assigned an ionic charge state are treated as neutral unless **Use ionic scattering factors** is on. <!-- 261129Cl Kirkland の既定化 (物理の版 261128) に合わせた --> |
+| Electron | Electron scattering factors — neutral atoms from Kirkland (2010), *Advanced Computing in Electron Microscopy*, 2nd ed. (Springer), Appendix C (default from v.4.955; before that Peng, Ren, Dudarev & Whelan (1996), *Acta Cryst.* **A52**, 257–276, the fit for s ≤ 2 Å⁻¹); ions from Peng (1998), *Acta Cryst.* **A54**, 481–485. In dynamical calculations, atoms assigned an ionic charge state are treated as neutral unless **Use ionic scattering factors** is on. |
 | Neutron | Neutron scattering lengths. Choose **Natural isotope abundance** or **Custom isotope abundance** (an arbitrary isotope composition). |
 
 ### Ref. tab {#reference-tab}

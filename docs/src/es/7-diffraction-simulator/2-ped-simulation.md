@@ -46,7 +46,7 @@ Defina la forma y el muestreo del cono de precesión.
 
 | Parámetro | Descripción | Recomendado |
 |-----------|-------------|-------------|
-| **Áng. prec.** | Ángulo de precesión, es decir, el semiángulo del vértice del cono de precesión (mrad; 0.1–500, por defecto 50) <!-- 261106Cl 仕上げ R3 D1: 欄名 Semiángulo → Áng. prec. -->. El valor por defecto de 50 mrad está por encima del intervalo recomendado; introduzca el ángulo de su experimento | 10–40 mrad |
+| **Áng. prec.** | Ángulo de precesión, es decir, el semiángulo del vértice del cono de precesión (mrad; 0.1–500, por defecto 50) . El valor por defecto de 50 mrad está por encima del intervalo recomendado; introduzca el ángulo de su experimento | 10–40 mrad |
 | **Paso** | Número de direcciones de haz paralelo muestreadas sobre el cono de precesión (2–1080, por defecto 36). Los valores mayores producen una integración más suave, pero aumentan el tiempo de cálculo linealmente. Las muestras gruesas necesitan más direcciones: en pruebas con Si y GaAs a 200 kV y 17,5 mrad con 64 y 128 ondas, pasar de 32 a 64 direcciones cambió el conjunto de intensidades menos de un 0,05 % a 20 nm, pero un 7–8 % a 100 nm (diferencia L2 relativa, incluido el haz directo) | 36–72 |
 
 ---

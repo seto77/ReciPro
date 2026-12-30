@@ -51,7 +51,7 @@ L'onda piana standard. Un fascio incidente parallelo utilizzato per SAED e per l
 
 ### Precessione (raggi X, ZOLZ) — camera di precessione {#precession-x-ray--precession-camera}
 
-Simula una camera di precessione a raggi X. Si tratta di una fotografia di precessione che cattura un singolo strato del reticolo reciproco. Gli anelli di Debye sono disegnati come cerchi di raggio $2L_2\sin\theta$ ($L_2$ = lunghezza di camera 2), come i cerchi della scala 2θ. <!-- 261105Cl 監査: DrawDebyeRing (C6) -->
+Simula una camera di precessione a raggi X. Si tratta di una fotografia di precessione che cattura un singolo strato del reticolo reciproco. Gli anelli di Debye sono disegnati come cerchi di raggio $2L_2\sin\theta$ ($L_2$ = lunghezza di camera 2), come i cerchi della scala 2θ.
 
 ### Back Laue (raggi X) — Laue in retroriflessione {#back-laue-back-reflection-laue}
 
@@ -60,8 +60,8 @@ Simula un pattern di Laue in retroriflessione con raggi X bianchi (policromatici
 - Lo spettro bianco è troncato a **50 keV**: le riflessioni vengono raccolte fino a $d = \lambda(50\ \text{keV})/2$ e non si applica alcuna pesatura spettrale.
 - Le armoniche $n\mathbf{g}$ che giacciono sulla stessa retta passante per l'origine cadono sullo stesso spot; i loro $\lvert F\rvert^2$ vengono sommati sulla riflessione di ordine più basso e le intensità degli spot sono normalizzate allo spot più intenso.
 - **Dispersione anomala (f', f'')** è disabilitata (l'energia non ha un valore unico) e **Raggio riflesso** non ha unità in questa modalità.
-- 2θ (posizione del mouse, etichette degli spot e scala 2θ) è l'angolo di diffusione: 180° in corrispondenza del foro del fascio al centro, decrescente verso l'esterno. <!-- 261105Cl 監査: Back Laue の 2θ (C13) -->
-- Vengono disegnati tutti i cristalli selezionati; con più di un cristallo (o con **Colore per cristallo** attivo) gli spot di ciascun cristallo assumono il colore di quel cristallo. <!-- 261105Cl 監査: Back Laue の複数結晶 -->
+- 2θ (posizione del mouse, etichette degli spot e scala 2θ) è l'angolo di diffusione: 180° in corrispondenza del foro del fascio al centro, decrescente verso l'esterno.
+- Vengono disegnati tutti i cristalli selezionati; con più di un cristallo (o con **Colore per cristallo** attivo) gli spot di ciascun cristallo assumono il colore di quel cristallo.
 
 > **Nota**: Le opzioni di **Ottica** seguono la sorgente d'onda. **Precessione (elettroni)** e **Convergenza (elettroni)** compaiono solo quando è selezionato **Elettroni**, mentre le opzioni **Precessione (raggi X, ZOLZ)** e **Back Laue (raggi X)** sopra indicate compaiono solo quando è selezionato **Raggi X**. Per i neutroni è disponibile solo **Fascio parallelo**. A seconda dello stato al momento dell'acquisizione, lo screenshot potrebbe non mostrare le opzioni specifiche dei raggi X.
 
@@ -114,7 +114,7 @@ Controlla come viene reso ciascuno spot di diffrazione.
 È possibile visualizzare gli anelli di Debye di un campione policristallino. Abilitare **Anelli di Debye** sulla barra degli strumenti (vedere [Barra degli strumenti](index.md#toolbar)).
 
 - **Ignora intensità di diffrazione** : disegna tutti gli anelli con lo stesso colore e la stessa intensità (utilizzato per un confronto puramente geometrico che ignora il fattore di struttura).
-- **Mostra etichette indici** : visualizza gli indici {*hkl*} accanto a ciascun anello (quattro indici {*hkil*} con **Opzioni ▸ Usa indici di Miller-Bravais (hkil)** attivo per gli assi esagonali). <!-- 261105Cl 監査: DrawDebyeRing (C23) -->
+- **Mostra etichette indici** : visualizza gli indici {*hkl*} accanto a ciascun anello (quattro indici {*hkil*} con **Opzioni ▸ Usa indici di Miller-Bravais (hkil)** attivo per gli assi esagonali).
 
 Le impostazioni dettagliate si trovano nella scheda Anelli di Debye del [menu a schede](index.md#drawing-overlay-tabs).
 

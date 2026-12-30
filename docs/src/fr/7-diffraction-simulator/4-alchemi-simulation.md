@@ -6,7 +6,7 @@
 
 Ouvrez-le depuis le menu **Options** du [Simulateur de diffraction](index.md) → **Simulateur ALCHEMI...**
 
-Conditions GUI : Source d'onde = Électrons (le cristal, la tension d'accélération et l'orientation proviennent du simulateur de diffraction parent). Avec une autre source, la fenêtre s'ouvre quand même, mais l'affichage de θ_B et **Simuler** ne montrent que l'avis *ALCHEMI est réservé aux électrons. Réglez la source du simulateur de diffraction sur Électron.* <!-- 261105Cl 監査: FormALCHEMI.cs NotElectronNotice (6ae7a85) -->
+Conditions GUI : Source d'onde = Électrons (le cristal, la tension d'accélération et l'orientation proviennent du simulateur de diffraction parent). Avec une autre source, la fenêtre s'ouvre quand même, mais l'affichage de θ_B et **Simuler** ne montrent que l'avis *ALCHEMI est réservé aux électrons. Réglez la source du simulateur de diffraction sur Électron.*
 
 ![Simulateur ALCHEMI](../../assets/cap-fr-auto/FormALCHEMI.png)
 
@@ -91,13 +91,13 @@ Liste des sites atomiques dont le rendement est calculé séparément, affichés
 
 ### Simuler / Arrêter
 
-**Simuler** lance le balayage. La progression est indiquée dans la barre d'état en cinq étapes (résolution des données d'ionisation → construction de la base union → construction des matrices d'ionisation → résolution des orientations → vérification de la base élargie) ; **Arrêter** interrompt à tout moment. Si la rangée **g** est parallèle au faisceau, le balayage ne peut pas la faire passer par ses conditions de Bragg ; **Simuler** se contente alors d'indiquer cette raison dans la barre d'état. <!-- 261105Cl 監査: FormALCHEMI.cs BuildRequest (732813e) -->
+**Simuler** lance le balayage. La progression est indiquée dans la barre d'état en cinq étapes (résolution des données d'ionisation → construction de la base union → construction des matrices d'ionisation → résolution des orientations → vérification de la base élargie) ; **Arrêter** interrompt à tout moment. Si la rangée **g** est parallèle au faisceau, le balayage ne peut pas la faire passer par ses conditions de Bragg ; **Simuler** se contente alors d'indiquer cette raison dans la barre d'état.
 
 ---
 
 ## Volet droit : onglet Courbe
 
-Une fois le calcul terminé, une courbe est tracée par couple site × canal. La légende se lit `étiquette de site / canal`. Si le cristal ou la tension d'accélération est modifié ensuite (y compris pendant que la fenêtre est fermée), les courbes, les diagnostics et le choix d'épaisseur sont effacés et la ligne d'état en indique la raison. <!-- 261106Cl 作者の決定 ALCHEMI -->
+Une fois le calcul terminé, une courbe est tracée par couple site × canal. La légende se lit `étiquette de site / canal`. Si le cristal ou la tension d'accélération est modifié ensuite (y compris pendant que la fenêtre est fermée), les courbes, les diagnostics et le choix d'épaisseur sont effacés et la ligne d'état en indique la raison.
 
 | Élément | Description |
 |---------|-------------|
@@ -142,7 +142,7 @@ D'autres avertissements sont ajoutés sous forme de lignes séparées (chacune p
 
 ## Export CSV {#export-csv}
 
-**Exporter en CSV** écrit un tableau au format long précédé d'un en-tête au format `# key: value` (abrégé ci-dessous). L'en-tête est conçu pour que le fichier seul énonce les conditions nécessaires à sa reproduction ; `scan_origin_rotation_matrix` consigne l'orientation du cristal à l'origine du balayage (inclinaison 0) sous forme de matrice de rotation stockée ligne par ligne. <!-- 261105Cl 監査: FormALCHEMI.cs buttonExport_Click の Key("scan_origin_rotation_matrix", ...) -->
+**Exporter en CSV** écrit un tableau au format long précédé d'un en-tête au format `# key: value` (abrégé ci-dessous). L'en-tête est conçu pour que le fichier seul énonce les conditions nécessaires à sa reproduction ; `scan_origin_rotation_matrix` consigne l'orientation du cristal à l'origine du balayage (inclinaison 0) sous forme de matrice de rotation stockée ligne par ligne.
 
 ```text
 # generator: ReciPro ALCHEMI, ver 4.947 (2026-08-09)

@@ -64,14 +64,12 @@
 
 ### 名前
 
-<!-- 261105Cl コードから起こした修正。別担当がコードと再照合済み (誤りは訂正) (根拠: SearchCrystalControl.cs:backgroundWorkerSearch_DoWork) -->
 結晶名のテキスト検索。部分一致可、大文字・小文字は区別しません。チェックした検索条件をすべて満たす結晶が検索結果に表示されます。
 
 ### 元素
 
 **周期表**ボタンで元素選択ウィンドウを開きます。各元素ボタンは押すたびに以下の3状態を切り替えます。
 
-<!-- 261105Cl コードから起こした修正。別担当がコードと再照合済み (誤りは訂正) (根拠: FormPeriodicTable.cs: NeutralColor=LightYellow, IncludeColor=LightBlue, ExcludeColor=LightCoral, button_Click) -->
 - **含んでも含まなくてもよい**（デフォルト・黄）
 - **含める**（青）
 - **除外する**（赤）
@@ -92,12 +90,10 @@
 
 ![格子定数検索](../assets/cap-ja-auto/FormCrystalDatabase.panelSearch.searchCrystalControl.flowLayoutPanel1.groupBoxCellParameter.png)
 
-<!-- 261105Cl コードから起こした修正。別担当がコードと再照合済み (誤りは訂正) (根拠: SearchCrystalControl.cs:buttonSearch_Click/backgroundWorkerSearch_DoWork, SearchCrystalControl.resx numericBoxCell*.ToolTip/FooterText) -->
 目標の格子定数 *a*, *b*, *c*（Å）、*α*, *β*, *γ*（°）と許容誤差を入力します。許容誤差は *a*, *b*, *c* に共通の相対値（±%）と、角度に共通の絶対値（±°）です。値が 0 のパラメータは無視されます。
 
 ### d値
 
-<!-- 261105Cl コードから起こした修正。別担当がコードと再照合済み (誤りは訂正) (根拠: SearchCrystalControl.cs:backgroundWorkerSearch_DoWork/calcDlist, CrystalMinimum.cs:d (強度上位 最大 16 本の d 値。Crystal.cs:GetDspacingList bestNum = 16)) -->
 検索に使う欄にチェックを入れ、最大 3 つの *d* 値（Å）と、それぞれの相対許容誤差（±%）を入力します。通常は、各結晶の X 線粉末回折パターン（λ = 1.54 Å）で強度の大きい順に最大 16 本の回折線を比較対象とします。入力した *d* 値のすべてに対して、許容誤差の範囲内に対応する回折線があれば、その結晶が検索結果に表示されます。**散乱因子を無視** をチェックすると、単位胞から計算した幾何学的に可能なすべての *d* 値（消滅則で消える反射も含む）と比較します。実験で回折ピーク位置のみが分かっている場合に有用。
 
 ### 密度

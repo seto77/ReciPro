@@ -39,7 +39,7 @@
 
 | 參數 | 說明 | 預設 / 典型值 |
 |-----------|-------------|-------------------|
-| **加速電壓** <!-- 261105Cl 監査: 見出しから (kV) を外した (numericBoxAccVol.HeaderText)。単位は欄の右に出る --> | 加速電壓 (kV)。經相對論修正的電子波長顯示於右側 | 200 kV |
+| **加速電壓** | 加速電壓 (kV)。經相對論修正的電子波長顯示於右側 | 200 kV |
 | **散焦 Δf** | 物鏡的散焦 (nm)。下方顯示參考用的 **Scherzer 散焦** 值 | −57.8 nm |
 | **Cs** | 球面像差係數 (mm)。影響 CTF 與 Scherzer 散焦。也可輸入負值（−20 至 20 mm） | 1.0 mm（預設）；0.5–1.0（傳統）、< 0.01（Cs 校正） |
 | **Cc** | 色像差係數 (mm)。決定能量擴展所造成的影像模糊 | 1.4 mm（預設）；1.0–2.0 mm |
@@ -52,7 +52,7 @@ $$\chi(u) = \pi\lambda\,\Delta f\,u^2 + \tfrac{\pi}{2}\,C_s\lambda^3 u^4 ,$$
 
 每個繞射波都乘上 $\exp[-i\chi(u)]$，因此**負的 Δf 為欠焦**（在此慣例下 Scherzer 散焦為負值）。
 
-> **右鍵選單**：在 TEM 條件面板上，可一鍵套用 **將散焦設為 0 nm** / **將散焦設為 Scherzer 值** / **理想條件 (Cs, Cc, β, ΔV, Δf = 0)**（最後一項會將 Cs、Cc、β、ΔV **以及散焦**都設為 0）。 <!-- 261106Cl 作者の決定 E19: 表示名を理想条件に -->同一選單中還有四個顯微鏡預設組——*300kV Cold-FEG Cs-free (Cs 0, Cc 2.8, ΔV 0.3) ARM300F*、*200kV Schottky-FEG UHR (Cs 0.5, Cc 1.1, ΔV 0.8) 2100F*、*200kV Schottky-FEG HR (Cs 1.0, Cc 1.4, ΔV 0.8) 2100F* 與 *200kV Lab6 HR (Cs 1.0 , Cc 1.4, ΔV 2.0) 2100*——會依項目所寫的值設定加速電壓、Cs、Cc 與 ΔV，然後將散焦設為 Scherzer 值（β 保持不變）。右下方的 **預設設定** 核取方塊會開啟儲存您自訂條件的視窗（請參閱[預設清單](index.md#preset-list)）。 <!-- 261105Cl 監査: プリセット名は ΔV (FormImageSimulator.resx presets1〜4ToolStripMenuItem.Text) -->
+> **右鍵選單**：在 TEM 條件面板上，可一鍵套用 **將散焦設為 0 nm** / **將散焦設為 Scherzer 值** / **理想條件 (Cs, Cc, β, ΔV, Δf = 0)**（最後一項會將 Cs、Cc、β、ΔV **以及散焦**都設為 0）。 同一選單中還有四個顯微鏡預設組——*300kV Cold-FEG Cs-free (Cs 0, Cc 2.8, ΔV 0.3) ARM300F*、*200kV Schottky-FEG UHR (Cs 0.5, Cc 1.1, ΔV 0.8) 2100F*、*200kV Schottky-FEG HR (Cs 1.0, Cc 1.4, ΔV 0.8) 2100F* 與 *200kV Lab6 HR (Cs 1.0 , Cc 1.4, ΔV 2.0) 2100*——會依項目所寫的值設定加速電壓、Cs、Cc 與 ΔV，然後將散焦設為 Scherzer 值（β 保持不變）。右下方的 **預設設定** 核取方塊會開啟儲存您自訂條件的視窗（請參閱[預設清單](index.md#preset-list)）。
 
 ### Scherzer 散焦
 

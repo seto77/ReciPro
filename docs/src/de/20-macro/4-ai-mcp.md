@@ -2,8 +2,6 @@
 title: ReciPro mit KI-Assistenten nutzen (MCP)
 ---
 
-<!-- 261211Cl 追加: MCP サーバー (ReciPro.exe --mcp) の説明 (設計 ReciPro_AI連携_MCP設計_261211 §9)。実装した道具だけを載せる -->
-
 # ReciPro mit KI-Assistenten nutzen (MCP) — Vorschau
 
 Wenn Sie ReciPro bei einem **KI-Assistenten** wie Claude oder ChatGPT registrieren, können Sie im Chat nach Kristallen suchen und Beugungsmuster oder elektronenmikroskopische Bilder berechnen lassen. Sie brauchen dafür weder Befehle noch Makros zu lernen. Probieren Sie es zum Beispiel mit dieser Anfrage.

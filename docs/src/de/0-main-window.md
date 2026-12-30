@@ -29,7 +29,7 @@ Die Tastenkürzel zum Drehen des Kristalls funktionieren im Hauptfenster, in der
 | Doppelklick auf eine Funktionsschaltfläche | Das Fenster sichtbar erzwingen und in den Vordergrund holen |
 | Rechtsklick auf einen Kristall in der Liste | Kontextmenü (Umbenennen / Als CIF exportieren / Duplizieren / Löschen) |
 | Doppelklick auf die Beschriftung des Zonenachsenindex (`[u v w]`, unter *Orientierung*) | Das max-UVW-Feld ein-/ausblenden |
-| Eine Datei auf das Fenster ablegen | Eine Kristallliste (`.xml`, `.out`; es wird gefragt, ob die Liste ersetzt oder ergänzt werden soll) oder einen Kristall (`.cif`, `.amc`) laden <!-- 261105Cl 監査: .cdb2 はドロップで読めないので外した (FormMain.cs:FormMain_DragDrop) --> |
+| Eine Datei auf das Fenster ablegen | Eine Kristallliste (`.xml`, `.out`; es wird gefragt, ob die Liste ersetzt oder ergänzt werden soll) oder einen Kristall (`.cif`, `.amc`) laden |
 | <kbd>CTRL</kbd>+<kbd>SHIFT</kbd>+<kbd>ALT</kbd>+<kbd>C</kbd> | Das (experimentelle) GUI-Erfassungswerkzeug für das aktive Fenster öffnen |
 
 → Siehe **[21. Tastatur- & Maus-Kurzbefehle](21-shortcuts.md)** für jedes Fenster auf einen Blick.
@@ -68,7 +68,7 @@ Wenn Sie ReciPro zum ersten Mal verwenden, folgen Sie diesen Schritten:
 
 | Menüpunkt | Beschreibung |
 |-----------|-------------|
-| Tooltips anzeigen | Die Tooltips in allen Fenstern ein- oder ausblenden — die der Steuerelemente, der Symbolleisten- und Menüeinträge, der Tabellenzellen und der Registerkarten; die Einstellung bleibt für den nächsten Start erhalten <!-- 261106Cl 作者の決定 C9 --> <!-- 261106Cl 作者の決定 A20 --> |
+| Tooltips anzeigen | Die Tooltips in allen Fenstern ein- oder ausblenden — die der Steuerelemente, der Symbolleisten- und Menüeinträge, der Tabellenzellen und der Registerkarten; die Einstellung bleibt für den nächsten Start erhalten |
 | Dunkler Modus | Zwischen hellem und dunklem Farbdesign umschalten. Speichern Sie Ihre Arbeit, bevor Sie den erforderlichen Neustart bestätigen. |
 | Miller-Bravais-Index (hkil) verwenden | In der gesamten Anwendung die Vierindexschreibweise für hexagonale Kristalle und für trigonale Kristalle in hexagonaler Aufstellung verwenden |
 | Ionische Streufaktoren verwenden | In den dynamischen Elektronenrechnungen (Bloch-Wellen-Methode), einschließlich der Kikuchi-Profile, ionische Elektronen-Streufaktoren (Peng) für die den Atomen zugeordneten Ionen verwenden; der Monopolterm für $g \neq 0$ wird nur zu den elastischen Koeffizienten $U_g$ addiert (die TDS-Absorption und die TDS-Quellen der Kikuchi- und EBSD-Rechnungen verwenden immer Streufaktoren neutraler Atome). Ohne Häkchen werden Streufaktoren neutraler Atome verwendet. Ist die Elementarzelle nicht ladungsneutral ($\Sigma q \neq 0$), entfällt der Monopolterm und nur der endliche Anteil (abgeschirmtes Ion) wird verwendet; beim Einschalten der Option erscheint ein Hinweis |
@@ -218,7 +218,6 @@ Legen Sie Spezies, Position, Temperaturfaktor und Streufaktor jedes Atoms fest. 
 | X, Y, Z | Fraktionelle Koordinaten (0–1). Brüche wie 1/2 oder 2/3 können eingegeben werden. |
 | Occ | Besetzung (0–1). |
 
-<!-- 261226Cl 追加: 英語版 (261225Cl) の訳 (根拠: WyckoffPosition.SnapToSpecialPosition, Crystal2.ToCrystal, Crystal.GetOverfilledSites, OverfilledSites.cs) -->
 **Koordinaten nahe einer speziellen Lage**: Koordinaten aus einer Datenbank, einer CIF-Datei oder einer gespeicherten Kristallliste können durch Rundung knapp neben einer speziellen Lage liegen (zum Beispiel x, 2x, z als .098, .197, .238). ReciPro verschiebt das Atom beim Einlesen des Kristalls dann auf die spezielle Lage, damit dasselbe Atom nicht zwei- oder dreimal gezählt wird. Das geschieht auch, wenn sich äquivalente Atome mit einer Gesamtbesetzung über 1 überlappen würden und die Verschiebung höchstens 0,05 Å beträgt. Aufgespaltene Lagen (Gesamtbesetzung bis 1) und von Hand eingegebene Koordinaten bleiben unverändert.
 
 **Überlappende Atome**: Einige Datenbankeinträge enthalten zwei voll besetzte Elemente auf derselben Lage. Liegen Atome weniger als 0,5 Å voneinander entfernt und ist die Summe ihrer Besetzungen größer als 1,1 (wegen der Rundung etwas mehr als 1), listet ReciPro sie auf und fragt vor dem Start einer Berechnung für HRTEM, STEM, Potential, CBED, ALCHEMI oder ein EBSD-Master-Pattern, ob Sie fortfahren möchten. Bei dynamisch berechneten SAED- und PED-Mustern erscheint stattdessen eine Warnung in der Statusleiste. Wasserstoffatome werden nicht mitgezählt, weil viele Einträge das H von Wasser oder OH an der Position des O angeben.
@@ -240,7 +239,7 @@ Mit **Ursprungsverschiebung** addieren Sie denselben Verschiebungsvektor zu den 
 | Strahlung | Quelle / Einstellung |
 |-----------|------|
 | X-ray | Streufaktoren einschließlich Ionenwertigkeit (International Tables for Crystallography, Vol. C). |
-| Electron | Elektronen-Streufaktoren — neutrale Atome nach Kirkland (2010), *Advanced Computing in Electron Microscopy*, 2nd ed. (Springer), Appendix C (Standard ab v.4.955; davor Peng, Ren, Dudarev & Whelan (1996), *Acta Cryst.* **A52**, 257–276, die Anpassung für s ≤ 2 Å⁻¹); Ionen nach Peng (1998), *Acta Cryst.* **A54**, 481–485. In dynamischen Rechnungen werden Atome mit zugewiesenem Ionenladungszustand als neutral behandelt, solange **Ionische Streufaktoren verwenden** nicht aktiviert ist. <!-- 261129Cl Kirkland の既定化 (物理の版 261128) に合わせた --> |
+| Electron | Elektronen-Streufaktoren — neutrale Atome nach Kirkland (2010), *Advanced Computing in Electron Microscopy*, 2nd ed. (Springer), Appendix C (Standard ab v.4.955; davor Peng, Ren, Dudarev & Whelan (1996), *Acta Cryst.* **A52**, 257–276, die Anpassung für s ≤ 2 Å⁻¹); Ionen nach Peng (1998), *Acta Cryst.* **A54**, 481–485. In dynamischen Rechnungen werden Atome mit zugewiesenem Ionenladungszustand als neutral behandelt, solange **Ionische Streufaktoren verwenden** nicht aktiviert ist. |
 | Neutron | Neutronen-Streulängen. Wählen Sie **Natural isotope abundance** oder **Custom isotope abundance** (eine beliebige Isotopenzusammensetzung). |
 
 ### Registerkarte Lit. {#reference-tab}

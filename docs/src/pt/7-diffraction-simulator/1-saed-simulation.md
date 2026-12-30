@@ -101,10 +101,10 @@ Os rótulos sobrepostos aos spots são selecionados na [barra de ferramentas](in
 
 | Rótulo | Conteúdo |
 |-------|---------|
-| **Index** | índices de Miller $(hkl)$; quatro índices $(hkil)$ quando **Opções ▸ Usar índice de Miller-Bravais (hkil)** da janela principal está ativado e o cristal usa eixos hexagonais (os rótulos das linhas de Kikuchi, dos anéis de Debye e da vista 3-D seguem a mesma configuração) <!-- 261105Cl 監査: C23 --> |
-| **d** | distância interplanar $d$, em Å ou nm conforme a unidade de comprimento da janela principal <!-- 261106Cl 作者の決定 C20 --> |
-| **1/d** | inverso da distância interplanar $1/d$, em nm⁻¹ ou Å⁻¹ conforme a unidade de comprimento da janela principal <!-- 261106Cl 作者の決定 C2 --> |
-| **Distância** | distância no detector entre o spot e o spot transmitido (direto) (mm), medida entre as posições desenhadas; por isso vale também para um detector inclinado, para a câmera de precessão de raios X e para o Retro-Laue (medida a partir do orifício do feixe); não é exibida quando o feixe transmitido não atinge o detector <!-- 261105Cl 監査: DrawDiffractionSpotsLabel (C15)。L2 tan2θ は傾けない平板の検出器だけ --> |
+| **Index** | índices de Miller $(hkl)$; quatro índices $(hkil)$ quando **Opções ▸ Usar índice de Miller-Bravais (hkil)** da janela principal está ativado e o cristal usa eixos hexagonais (os rótulos das linhas de Kikuchi, dos anéis de Debye e da vista 3-D seguem a mesma configuração) |
+| **d** | distância interplanar $d$, em Å ou nm conforme a unidade de comprimento da janela principal |
+| **1/d** | inverso da distância interplanar $1/d$, em nm⁻¹ ou Å⁻¹ conforme a unidade de comprimento da janela principal |
+| **Distância** | distância no detector entre o spot e o spot transmitido (direto) (mm), medida entre as posições desenhadas; por isso vale também para um detector inclinado, para a câmera de precessão de raios X e para o Retro-Laue (medida a partir do orifício do feixe); não é exibida quando o feixe transmitido não atinge o detector |
 | **2θ** | ângulo de espalhamento $2\theta$ (mesma definição dos círculos concêntricos da escala 2θ) |
 | **χ** | ângulo azimutal $\chi$, medido a partir da direção para cima (12 horas), positivo no sentido horário (mesma definição das linhas radiais da escala azimutal) |
 | **Erro excit.** | Erro de excitação $S_g$ no modo dinâmico ou desvio radial com sinal em relação à esfera de Ewald nos demais modos, em nm⁻¹ ou Å⁻¹ conforme a unidade de comprimento da janela principal. |

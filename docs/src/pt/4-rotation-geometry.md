@@ -4,7 +4,7 @@ Esta janela representa o estado de rotação de um cristal como uma matriz 3×3 
 
 ![Geometria de rotação](../assets/cap-pt-auto/FormRotationMatrix.png)
 
-O ReciPro usa três ângulos de Euler — **Ψ**, **Θ** e **Φ** — aplicados na ordem **Z–X–Z**. No entanto, essa convenção não corresponde necessariamente aos eixos do goniômetro do seu instrumento real. A janela **Geometria de rotação** permite converter os ângulos de Euler do ReciPro em ângulos do goniômetro para as combinações compatíveis dos eixos positivos X, Y e Z do laboratório. <!-- 261105Cl 監査: 画面の欄の見出し・ツールチップ (Φ, Θ, Ψ) に合わせ θ → Θ に統一 -->
+O ReciPro usa três ângulos de Euler — **Ψ**, **Θ** e **Φ** — aplicados na ordem **Z–X–Z**. No entanto, essa convenção não corresponde necessariamente aos eixos do goniômetro do seu instrumento real. A janela **Geometria de rotação** permite converter os ângulos de Euler do ReciPro em ângulos do goniômetro para as combinações compatíveis dos eixos positivos X, Y e Z do laboratório.
 
 ---
 
@@ -28,7 +28,7 @@ As pequenas visualizações *Axes* e *Objects* têm zoom e deslocamento desativa
 
 A metade esquerda da janela mostra o estado de rotação no "sistema de coordenadas do ReciPro".
 
-- **Φ, Θ, Ψ** são caixas somente leitura que mostram a orientação atual (os ângulos de Euler da Janela principal). As rotações feitas enquanto esta janela está fechada são exibidas quando ela é reaberta. <!-- 261105Cl 監査: 読み取り専用の表示・開き直したときの反映 (FormRotation.cs) -->
+- **Φ, Θ, Ψ** são caixas somente leitura que mostram a orientação atual (os ângulos de Euler da Janela principal). As rotações feitas enquanto esta janela está fechada são exibidas quando ela é reaberta.
 - **Matriz de rotação** exibe a matriz 3×3 correspondente ao estado de rotação atual.
 
 ### Φ, Θ, Ψ (ângulos de Euler Z–X–Z)
@@ -97,7 +97,7 @@ A esfera cinza no centro representa a amostra. As pequenas esferas vermelha / ve
 | Botão | Ação |
 |--------|--------|
 | Copiar | Copiar a matriz de rotação 3×3 como texto separado por tabulações, uma linha da matriz por linha de texto; ela pode ser colada de volta com **Colar do Excel** |
-| Colar do Excel | Definir a matriz de rotação a partir da área de transferência (3×3, separada por tabulações). Valores que não formam uma matriz de rotação (linhas e colunas ortonormais, determinante +1) são rejeitados com uma mensagem; pequenos desvios, como os arredondamentos de uma planilha (até 10⁻³), são corrigidos para a matriz de rotação mais próxima <!-- 261105Cl 監査: FormRotation.cs の Paste の検査 (RᵀR − I ≤ 1e-3, det > 0) と Copy の改行 (\r\n) --> |
+| Colar do Excel | Definir a matriz de rotação a partir da área de transferência (3×3, separada por tabulações). Valores que não formam uma matriz de rotação (linhas e colunas ortonormais, determinante +1) são rejeitados com uma mensagem; pequenos desvios, como os arredondamentos de uma planilha (até 10⁻³), são corrigidos para a matriz de rotação mais próxima |
 | Vista ao longo do feixe | Igualar à projeção da Janela principal (eixo Z perpendicular à tela) |
 | Vista isométrica | Mudar para projeção isométrica |
 
@@ -136,10 +136,10 @@ No momento em que **Vincular** é marcado, o desvio $R_{\mathrm{base}} = R_{\mat
 
 - editar um ângulo experimental gira o cristal em todas as janelas;
 - uma rotação incremental (botões de seta, CTRL+SHIFT+setas ou arrasto na Janela principal ou em outras janelas) é decomposta numericamente nos ângulos do goniômetro ativados e não marcados com **Fixar**, e o cristal é colocado na **orientação mais próxima que o goniômetro consegue alcançar** — assim, com eixos fixados ou desativados, o cristal segue as restrições do goniômetro, e não exatamente o mouse;
-- as caixas **Fixar** da Janela principal continuam valendo: com uma delas marcada, a rotação incremental é feita em torno desse eixo de zona ou dessa normal de plano antes de ser decomposta; <!-- 261105Cl 監査: Link 中も主窓の Fix が効く (FormMain.cs, bc75fdc4) -->
-- definir uma orientação absoluta — digitar nas caixas **Ângulos de Euler** da Janela principal (as caixas Φ, Θ, Ψ desta janela são somente leitura), **Redefinir rotação**, **Ver ao longo** ▸ **Eixo** / **Plano**, **Colar do Excel** nesta janela, selecionar na lista de cristais um cristal com outra orientação, ou definir a orientação a partir de outra janela (por exemplo, aplicando um resultado de indexação) ou de uma macro — aplica-a exatamente e **desmarca Vincular**; a barra de status da Janela principal o informa. Os ângulos do goniômetro, as configurações de **Fixar** e os eixos ativados são mantidos. Marque **Vincular** novamente para vincular na nova orientação. As operações que não alteram a orientação (por exemplo, editar o cristal) mantêm **Vincular** marcado. <!-- 261106Cl 作者の決定 G-13: FormRotation.cs SetRotation(bool) -->
+- as caixas **Fixar** da Janela principal continuam valendo: com uma delas marcada, a rotação incremental é feita em torno desse eixo de zona ou dessa normal de plano antes de ser decomposta;
+- definir uma orientação absoluta — digitar nas caixas **Ângulos de Euler** da Janela principal (as caixas Φ, Θ, Ψ desta janela são somente leitura), **Redefinir rotação**, **Ver ao longo** ▸ **Eixo** / **Plano**, **Colar do Excel** nesta janela, selecionar na lista de cristais um cristal com outra orientação, ou definir a orientação a partir de outra janela (por exemplo, aplicando um resultado de indexação) ou de uma macro — aplica-a exatamente e **desmarca Vincular**; a barra de status da Janela principal o informa. Os ângulos do goniômetro, as configurações de **Fixar** e os eixos ativados são mantidos. Marque **Vincular** novamente para vincular na nova orientação. As operações que não alteram a orientação (por exemplo, editar o cristal) mantêm **Vincular** marcado.
 
-Se o cristal for girado enquanto esta janela estiver fechada com **Vincular** marcado, reabrir a janela refaz a base do vínculo na orientação atual (como se **Vincular** fosse marcado de novo), de modo que nem a orientação do cristal nem os ângulos do goniômetro saltam. <!-- 261105Cl 監査: 開き直したときの Link の扱い (FormRotation.cs, ecdcec9a) -->
+Se o cristal for girado enquanto esta janela estiver fechada com **Vincular** marcado, reabrir a janela refaz a base do vínculo na orientação atual (como se **Vincular** fosse marcado de novo), de modo que nem a orientação do cristal nem os ângulos do goniômetro saltam.
 
 ### Exemplo de fluxo de trabalho
 

@@ -2,9 +2,6 @@
 title: Utiliser ReciPro avec un assistant IA (MCP)
 ---
 
-<!-- 261211Cl 追加: MCP サーバー (ReciPro.exe --mcp) の説明 (設計 ReciPro_AI連携_MCP設計_261211 §9)。実装した道具だけを載せる -->
-<!-- 261220Cl 全面改稿: 日本語版 (作者の指示と codex2 の査読 a35) と同じ構成に。アプリからの登録を主にし、手動の登録とツールの一覧は後ろへ -->
-
 # Utiliser ReciPro avec un assistant IA (MCP) — Version préliminaire
 
 Enregistrez ReciPro auprès d’un **assistant IA** comme Claude ou ChatGPT. Vous pourrez alors lui demander dans la conversation de rechercher des cristaux ou de calculer des clichés de diffraction et des images de microscopie électronique. Vous n’avez aucune commande ni macro à apprendre. Voici un exemple de demande.

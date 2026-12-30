@@ -59,7 +59,7 @@ Siehe [Anhang A3.4 — STEM-Berechnung](../appendix/a3-bloch-wave/stem.md) für 
 
 | Parameter | Beschreibung | Standard / typisch |
 |-----------|-------------|-------------------|
-| **Beschl.-Spannung** <!-- 261105Cl 監査: 見出しから (kV) を外した (numericBoxAccVol.HeaderText)。単位は欄の右に出る --> | Beschleunigungsspannung (kV). Die relativistisch korrigierte Elektronenwellenlänge wird daneben angezeigt | 200 kV |
+| **Beschl.-Spannung** | Beschleunigungsspannung (kV). Die relativistisch korrigierte Elektronenwellenlänge wird daneben angezeigt | 200 kV |
 | **Defokus Δf** | Defokus der Objektivlinse (sondenformenden Linse) (nm) | −57.8 nm |
 | **Cs** | Sphärischer Aberrationskoeffizient (mm). Beeinflusst die Sondengröße | 0.5–1.0 mm |
 | **Cc** | Chromatischer Aberrationskoeffizient (mm) | 1.0–2.0 mm |
@@ -80,7 +80,7 @@ Legen Sie die Geometrie der konvergenten Sonde und des Ringdetektors fest. Jeder
 | **Konv.-Halbwinkel α** | Halbwinkel der konvergenten Sonde (mrad). Bei kleinen Aberrationen ergibt ein größerer Winkel eine feinere Sonde. Eine Winkeländerung verändert auch den Beugungskontrast. Siehe [Empfohlener Konvergenzhalbwinkel](#recommended-alpha) | 10 mrad (Standard); etwa 10 mrad ohne Aberrationskorrektor (Cs ≈ 1 mm), 20–30 mrad mit Korrektor |
 | **Ringdetektor — Innen** | Innerer Erfassungs-Halbwinkel des Ringdetektors (mrad). Signal innerhalb dieses Winkels wird ausgeschlossen | 80 (Standard, HAADF); BF: 0 |
 | **Ringdetektor — Außen** | Äußerer Erfassungshalbwinkel des Ringdetektors (mrad). Signale bei diesem und bei größeren Winkeln bleiben unberücksichtigt | 250 (Standard, HAADF); BF: 5 |
-| **Effektive Quellgröße (FWHM)** <!-- 261105Cl 監査: 見出しを numericBoxSTEM_EffectiveSourceSize.HeaderText に合わせた --> | Effektive Größe der Elektronenquelle (pm). Jedes Bild der elastischen Streuung, der TDS und der EDX-Verteilung wird mit einer Gaußfunktion dieser Halbwertsbreite gefaltet, auch wenn sie kleiner als ein Pixel ist. Größere Werte machen das Bild unschärfer und verringern den Kontrast feiner Details | 20 pm (Standard) |
+| **Effektive Quellgröße (FWHM)** | Effektive Größe der Elektronenquelle (pm). Jedes Bild der elastischen Streuung, der TDS und der EDX-Verteilung wird mit einer Gaußfunktion dieser Halbwertsbreite gefaltet, auch wenn sie kleiner als ein Pixel ist. Größere Werte machen das Bild unschärfer und verringern den Kontrast feiner Details | 20 pm (Standard) |
 
 Die Detektorwinkel gelten nur für das STEM-Referenzbild (Elast. / TDS / Elast. &TDS); STEM-EDX-Karten verwenden sie nicht. Die Standardwerte gelten nur beim ersten Start; danach werden die zuletzt verwendeten Werte wiederhergestellt. Am Mikroskop lassen sich Innen- und Außenwinkel eines Ringdetektors nicht unabhängig ändern: Beide ändern sich mit der Kameralänge, und ihr Verhältnis ist durch den Detektor festgelegt. Geben Sie das Winkelpaar für die im Experiment verwendete Kameralänge ein.
 
@@ -159,8 +159,6 @@ Belassen Sie **Methode** normalerweise auf **Auto**; ReciPro rechnet dann mit �
 
 - **Behandlung der thermisch diffusen Streuung.** Die spätere Beugung und weitere thermisch diffuse Streuung der gestreuten Elektronen werden nicht berechnet, und für den Detektorkern gilt eine lokale Näherung. Auch die Zahl der gebeugten Wellen ist begrenzt. Die Intensitäten von Dunkelfeldbildern können deshalb um einige zehn Prozent von denen der Methode „Gemeinsame Matrix“ abweichen, und mehr gebeugte Wellen beseitigen die Abweichung nicht. Die Tabelle zeigt den Bereich der relativen Abweichung des Bildmittelwerts von „Gemeinsame Matrix“ (entlang [001], 200 kV, α = 10 mrad, $B$ = 0,5 Å² (Au: 0,6 Å²), 10–40 nm, 80–400 gebeugte Wellen). Vergleichen Sie keine absoluten Intensitäten zwischen Bildern, die mit verschiedenen Methoden berechnet wurden.
 
-    <!-- 261226Cl 測り直し: 新しい行列共有を基準にした、入射方向別 ÷ 行列共有 − 1 の範囲 (cmp3/man1.txt) -->
-
     | Detektor (mrad) | Si | SrTiO₃ | TiO₂ (Rutil) | Au |
     |---|---|---|---|---|
     | HAADF (80–250) | −5 – −1 % | −37 – −8 % | −33 – −4 % | −44 – −20 % |
@@ -182,8 +180,6 @@ Belassen Sie **Methode** normalerweise auf **Auto**; ReciPro rechnet dann mit �
 
 ### Strahlauswahl bei „Je Richtung“ {#per-direction-basis}
 
-<!-- 261210Cl 追加 (作者の判断 (1)): 使った基底の 2 行 (根拠: FormImageSimulator.cs:RenewStemBasisLabels、IonizationChannel.cs:StemBasisSummary) -->
-<!-- 261211Cl 追加 (作者の判断 12-11「開示を先に」、codex2 の査読 12-11): 3 行目 = 検出器に届く最も低い HOLZ の環 (出口の角の範囲) と、その帯が基底に入る数 (根拠: IonizationChannel.cs:StemBasisSummary.HolzRing・FindHolzRing、閾 0.5 と目安の数は results_261209.md (ar) の較正) -->
 - **Verwendete Basis** / **Elastische Strahlen im Ring** : Diese Zeilen beschreiben die Strahlbasis des angezeigten STEM-Bildes. Bis zur ersten Berechnung zeigen sie „—“. Die erste Zeile gibt die Anzahl der Strahlen an und, bei Einfall entlang einer Zonenachse, die Anzahl je Laue-Zone mit dem Index *l*: `l=0` ist die Laue-Zone nullter Ordnung, positives *l* die Seite der Ewald-Kugel, auf der der HOLZ-Ring erscheint (z. B. `Verwendete Basis: 305 Strahlen (l=-1/0/1: 92/121/92)`); abseits einer Zonenachse steht stattdessen „abseits der Zonenachse“. Die zweite Zeile gibt an, bei wie vielen elastisch gebeugten Strahlen der Mittelpunkt der Beugungsscheibe im Detektorring liegt und wie viele davon HOLZ-Strahlen sind.
 
 - **HOLZ-Ring** erscheint in einer dritten Zeile, wenn der Strahl entlang einer Zonenachse verläuft und sich ein HOLZ-Ring mit dem Winkelbereich des Detektors überschneidet. Die Zeile nennt den Ring niedrigster Ordnung, der diese Bedingung erfüllt, und die Anzahl seiner in die Berechnung einbezogenen Kandidatenstrahlen (zum Beispiel `HOLZ-Ring 111–114 mrad (l=1): 44 von 228 Strahlen`). Zum Band gehören die Strahlen dieser Schicht mit nicht vernachlässigbarem elastischem Strukturfaktor, die für mindestens eine Einfallsrichtung im Konvergenzkegel die Bragg-Bedingung erfüllen können ($|Q| \le 2|g_{xy}|\,k\sin\alpha$, eine paraxiale Abschätzung); sie treten zwischen den beiden angegebenen Winkeln aus (von der Mitte bis zum Rand des Kegels, für die exakte Zonenachse), sodass die elastische Intensität des Rings nur über sie ins Bild gelangt. Eine Schicht, deren Reflexe alle den Strukturfaktor null haben (etwa *l* = 2 entlang Si [111]), wird übersprungen, obwohl Mehrfachstreuung ihr noch etwas Intensität geben kann; bei großen Elementarzellen wird das Band aus einer Stichprobe geschätzt und mit „~“ markiert. Solange weniger als die Hälfte des Bandes enthalten ist, sind die zweite und dritte Zeile orange. Wiederholen Sie dann die Berechnung mit mehr Strahlen. Aus der Farbe allein lässt sich weder die Genauigkeit noch die Konvergenz beurteilen.
@@ -200,7 +196,6 @@ HOLZ-Strahlen (*l* ≠ 0) werden paarweise (g, −g) gewählt und kommen nur hin
 
 ## Einzel-/Serienmodus
 
-<!-- 261105Cl 監査: 見出しを画面 (groupBoxSerialImage.Text) と HRTEM のページに合わせた -->
 ![Einzel-/Serienmodus](../../assets/cap-de-auto/FormImageSimulator.splitContainer1.groupBoxSimulation.panelModeOptions.groupBoxSerialImage.png)
 
 - **Einzelbild** : berechnet ein STEM-Bild bei der aktuellen Dicke.
@@ -221,7 +216,7 @@ HOLZ-Strahlen (*l* ≠ 0) werden paarweise (g, −g) gewählt und kommen nur hin
 
 ![Wellen](../../assets/cap-de-auto/FormImageSimulator.splitContainer1.groupBoxSimulation.panelModeOptions.panelImageProperties.groupBoxDiffractedWaves.png)
 
-- **Nur bei „Je Richtung“** legen Sie die gewünschte Anzahl der Bloch-Wellen für die Bethe-Methode fest (Standard 80). Bei „Gemeinsame Matrix“ ist das Feld ausgeblendet. Der Aufwand des Eigenwertproblems wächst mit der dritten Potenz dieser Zahl. **Der Standardwert dient einem schnellen Überblick. Prüfen Sie das Ergebnis durch Erhöhen der Strahlzahl.** Die Tabelle zeigt die Abweichung des Bildmittelwerts (TDS und Gesamtintensität, größter Wert über 20–80 nm) von einer Referenzrechnung mit 600–2000 Strahlen, bei 200 kV, 25 mrad Konvergenzhalbwinkel, einem Detektor von 80–200 mrad und $B$ = 0,5 Å². Einzelne Pixel können stärker abweichen (33 % des Bildmaximums für SrTiO₃ mit 80 Strahlen). Die Referenz selbst ist bei Fe₃O₄ auf etwa 1 % unsicher. Die Abweichungen nehmen nicht immer stetig ab. Vergleichen Sie daher mehr als zwei Strahlzahlen. Kristalle mit großen Elementarzellen (z. B. Orthopyroxen) können 1000 oder mehr benötigen. Bei BF- und ABF-Bildern (0–10 und 11–22 mrad) ergaben 300 Strahlen maximale Pixelfehler von 1–2 % für Si und 6–11 % für SrTiO₃, 600 Strahlen 1 % und 2–4 %. Bei EDX-Karten von SrTiO₃ (bis 39 nm Dicke) waren es 3–6 % mit 128 Strahlen und etwa 1 % mit 300. <!-- 261212Cl 変更: 12-12 に替わった既定の基底 (両側・重要度の順) で測り直した値にした。旧い値 (261111Cl) は |g| の順のビームの測定。200 kV・収束半角 25 mrad・80–200 mrad・B 0.5 Å²・20〜80 nm・16×16 画素・方向 64²、参照 N1000〜2000 (Si [111] は旧い規則の N600) -->
+- **Nur bei „Je Richtung“** legen Sie die gewünschte Anzahl der Bloch-Wellen für die Bethe-Methode fest (Standard 80). Bei „Gemeinsame Matrix“ ist das Feld ausgeblendet. Der Aufwand des Eigenwertproblems wächst mit der dritten Potenz dieser Zahl. **Der Standardwert dient einem schnellen Überblick. Prüfen Sie das Ergebnis durch Erhöhen der Strahlzahl.** Die Tabelle zeigt die Abweichung des Bildmittelwerts (TDS und Gesamtintensität, größter Wert über 20–80 nm) von einer Referenzrechnung mit 600–2000 Strahlen, bei 200 kV, 25 mrad Konvergenzhalbwinkel, einem Detektor von 80–200 mrad und $B$ = 0,5 Å². Einzelne Pixel können stärker abweichen (33 % des Bildmaximums für SrTiO₃ mit 80 Strahlen). Die Referenz selbst ist bei Fe₃O₄ auf etwa 1 % unsicher. Die Abweichungen nehmen nicht immer stetig ab. Vergleichen Sie daher mehr als zwei Strahlzahlen. Kristalle mit großen Elementarzellen (z. B. Orthopyroxen) können 1000 oder mehr benötigen. Bei BF- und ABF-Bildern (0–10 und 11–22 mrad) ergaben 300 Strahlen maximale Pixelfehler von 1–2 % für Si und 6–11 % für SrTiO₃, 600 Strahlen 1 % und 2–4 %. Bei EDX-Karten von SrTiO₃ (bis 39 nm Dicke) waren es 3–6 % mit 128 Strahlen und etwa 1 % mit 300.
 
     | Kristall und Richtung | 80 | 200 | 300 | 600 |
     |---|---|---|---|---|
@@ -241,8 +236,6 @@ Das Kontrollkästchen **Kontrastübertragungsfunktion (CTF)** unter **TEM-Beding
 
 - **Kohärente Abbildung** : stellt $\sin\chi$, $\cos\chi$, $E_\text{s}$, $E_\text{c}$, PCTF und ACTF wie bei HRTEM dar, jedoch wird $E_\text{s}(u)=\exp(-2\pi^2\sigma_s^2u^2)$ aus der effektiven Quellgröße gebildet ($\sigma_s$ = FWHM / $2\sqrt{2\ln2}$), und PCTF / ACTF werden beim Konvergenzwinkel abgeschnitten.
 - **Inkohärente Abbildung** : stellt die inkohärente Übertragungsfunktion dar, berechnet durch Integration der Linsenfunktion über den Überlapp zweier sondenformender Blenden (192 × 192 Abtastpunkte der Blende) und Multiplikation mit $\exp(-2\pi^2\sigma_s^2u^2)$.
-
-<!-- screenshot: FormCTF in STEM mode, Incoherent imaging selected -->
 
 ---
 
@@ -361,7 +354,7 @@ Die STEM-EDX-Karten von ReciPro wurden außerdem gegen [py_multislice](https://g
 
 ![STEM-EDX-Simulationsvergleich: py_multislice vs. ReciPro](../../assets/references/STEM_EDX_pyms_comparison.png)
 
-Die normierten Kartenformen stimmen im dünnen Grenzfall für Ti-K und Sr-L auf 1–2 % überein. Die **Summen** unterscheiden sich um ±10–17 %, weil beide Codes ihre Ionisationsquerschnitte aus verschiedenen Quellen beziehen (Bote–Salvat in ReciPro, Allen-Gruppen-Tabellen in py_multislice). In dieser Abbildung (v4.945) fällt das Verhältnis ReciPro / py_multislice zudem mit der Dicke, weil diese Version die Ionisation durch thermisch gestreute Elektronen nicht berücksichtigte. Spätere Versionen berücksichtigen sie. Ohne Aberrationen und mit „Gemeinsame Matrix“ beträgt das Verhältnis der Summen zwischen 3,91 und 62,48 nm 1,10–1,09 für O-K, 0,97–0,94 für Ti-K und 1,00–0,99 für Sr-L (ohne diese Ionisation 1,09–0,90, 0,94–0,71 und 0,93–0,69). Das Verhältnis Ti-K / O-K ist bei 62,48 nm das 0,86-Fache des Verhältnisses von py_multislice. Für Au [001] bei 20 nm (200 kV, 15 mrad, $B$ = 0,6 Å²) erreicht Au-L das 1,02-Fache einer Frozen-Phonon-Rechnung. <!-- 261226Cl 測り直し: 新しい行列共有 -->
+Die normierten Kartenformen stimmen im dünnen Grenzfall für Ti-K und Sr-L auf 1–2 % überein. Die **Summen** unterscheiden sich um ±10–17 %, weil beide Codes ihre Ionisationsquerschnitte aus verschiedenen Quellen beziehen (Bote–Salvat in ReciPro, Allen-Gruppen-Tabellen in py_multislice). In dieser Abbildung (v4.945) fällt das Verhältnis ReciPro / py_multislice zudem mit der Dicke, weil diese Version die Ionisation durch thermisch gestreute Elektronen nicht berücksichtigte. Spätere Versionen berücksichtigen sie. Ohne Aberrationen und mit „Gemeinsame Matrix“ beträgt das Verhältnis der Summen zwischen 3,91 und 62,48 nm 1,10–1,09 für O-K, 0,97–0,94 für Ti-K und 1,00–0,99 für Sr-L (ohne diese Ionisation 1,09–0,90, 0,94–0,71 und 0,93–0,69). Das Verhältnis Ti-K / O-K ist bei 62,48 nm das 0,86-Fache des Verhältnisses von py_multislice. Für Au [001] bei 20 nm (200 kV, 15 mrad, $B$ = 0,6 Å²) erreicht Au-L das 1,02-Fache einer Frozen-Phonon-Rechnung.
 
 Der vollständige Bericht mit den quantitativen Kurven und der Ortsfrequenzanalyse steht als PDF bereit: [Vergleich von STEM-EDX-Simulationen mit py_multislice und ReciPro (v4.945, Ionisationsdatensatz v3.0.0)](../../assets/references/STEM_EDX_pyms_comparison.pdf).
 

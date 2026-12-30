@@ -4,7 +4,7 @@ Cette fenêtre représente l'état de rotation d'un cristal sous la forme d'une 
 
 ![Géométrie de rotation](../assets/cap-fr-auto/FormRotationMatrix.png)
 
-ReciPro utilise trois angles d'Euler — **Ψ**, **Θ** et **Φ** — appliqués dans l'ordre **Z–X–Z**. Cependant, cette convention ne correspond pas nécessairement aux axes du goniomètre de votre instrument réel. La fenêtre **Géométrie de rotation** vous permet de convertir les angles d'Euler de ReciPro en angles du goniomètre pour les combinaisons prises en charge des axes positifs X, Y et Z du laboratoire, afin de faciliter le réglage de l'instrument. <!-- 261105Cl 監査: 画面の欄の見出し・ツールチップ (Φ, Θ, Ψ) に合わせ θ → Θ に統一 -->
+ReciPro utilise trois angles d'Euler — **Ψ**, **Θ** et **Φ** — appliqués dans l'ordre **Z–X–Z**. Cependant, cette convention ne correspond pas nécessairement aux axes du goniomètre de votre instrument réel. La fenêtre **Géométrie de rotation** vous permet de convertir les angles d'Euler de ReciPro en angles du goniomètre pour les combinaisons prises en charge des axes positifs X, Y et Z du laboratoire, afin de faciliter le réglage de l'instrument.
 
 ---
 
@@ -28,7 +28,7 @@ Dans les petites vues *Axes* et *Objects*, le zoom et le déplacement sont désa
 
 La moitié gauche de la fenêtre affiche l'état de rotation dans le cadre **Système de coordonnées ReciPro (ZXZ)**.
 
-- **Φ, Θ, Ψ** sont des champs en lecture seule qui affichent l'orientation actuelle (les angles d'Euler de la Fenêtre principale). Les rotations effectuées pendant que cette fenêtre est fermée sont affichées à sa réouverture. <!-- 261105Cl 監査: 読み取り専用の表示・開き直したときの反映 (FormRotation.cs) -->
+- **Φ, Θ, Ψ** sont des champs en lecture seule qui affichent l'orientation actuelle (les angles d'Euler de la Fenêtre principale). Les rotations effectuées pendant que cette fenêtre est fermée sont affichées à sa réouverture.
 - **Matrice de rotation** affiche la matrice 3×3 correspondant à l'état de rotation actuel.
 
 ### Φ, Θ, Ψ (angles d'Euler Z–X–Z)
@@ -97,7 +97,7 @@ La sphère grise au centre représente l'échantillon. Les petites sphères roug
 | Bouton | Action |
 |--------|--------|
 | Copier vers Excel | Copier la matrice de rotation 3×3 sous forme de texte séparé par des tabulations, une ligne par rangée ; elle peut être recollée avec **Coller depuis Excel** |
-| Coller depuis Excel | Définir la matrice de rotation à partir du presse-papiers (3×3, séparée par des tabulations). Les valeurs qui ne forment pas une matrice de rotation (lignes et colonnes orthonormées, déterminant +1) sont refusées avec un message ; les petits écarts tels que les arrondis d'un tableur (jusqu'à 10⁻³) sont corrigés vers la matrice de rotation la plus proche <!-- 261105Cl 監査: FormRotation.cs の Paste の検査 (RᵀR − I ≤ 1e-3, det > 0) と Copy の改行 (\r\n) --> |
+| Coller depuis Excel | Définir la matrice de rotation à partir du presse-papiers (3×3, séparée par des tabulations). Les valeurs qui ne forment pas une matrice de rotation (lignes et colonnes orthonormées, déterminant +1) sont refusées avec un message ; les petits écarts tels que les arrondis d'un tableur (jusqu'à 10⁻³) sont corrigés vers la matrice de rotation la plus proche |
 | Vue selon le faisceau | Faire correspondre à la projection de la Fenêtre principale (axe Z perpendiculaire à l'écran) |
 | Vue isométrique | Basculer vers la projection isométrique |
 
@@ -136,10 +136,10 @@ Au moment où **Lier** est coché, le décalage $R_{\mathrm{base}} = R_{\mathrm{
 
 - modifier un angle expérimental fait pivoter le cristal dans toutes les fenêtres ;
 - une rotation incrémentale (boutons fléchés, CTRL+SHIFT+flèches, ou glisser dans la Fenêtre principale ou d'autres fenêtres) est décomposée numériquement en angles des axes du goniomètre activés dont la case **Fixer** n'est pas cochée, et le cristal est placé dans l'**orientation la plus proche que le goniomètre peut atteindre** — avec des axes fixés ou désactivés, le cristal suit donc les contraintes du goniomètre plutôt que la souris exactement ;
-- les cases **Fixer** de la Fenêtre principale continuent de s'appliquer : si l'une d'elles est cochée, la rotation incrémentale est effectuée autour de cet axe de zone ou de cette normale au plan avant d'être décomposée ; <!-- 261105Cl 監査: Link 中も主窓の Fix が効く (FormMain.cs, bc75fdc4) -->
-- définir une orientation absolue — saisie dans les champs **Angles d'Euler** de la Fenêtre principale (les champs Φ, Θ, Ψ de cette fenêtre sont en lecture seule), **Réinit. la rotation**, **Vue selon** ▸ **Axe** / **Plan**, **Coller depuis Excel** dans cette fenêtre, sélection dans la liste des cristaux d'un cristal ayant une autre orientation, ou orientation définie depuis une autre fenêtre (par exemple en appliquant un résultat d'indexation) ou depuis une macro — l'applique exactement et **désactive Lier** ; la barre d'état de la Fenêtre principale l'indique. Les angles du goniomètre, les réglages **Fixer** et les axes activés sont conservés. Cochez de nouveau **Lier** pour lier à la nouvelle orientation. Les opérations qui ne changent pas l'orientation (par exemple la modification du cristal) laissent Lier activé. <!-- 261106Cl 作者の決定 G-13: FormRotation.cs SetRotation(bool) -->
+- les cases **Fixer** de la Fenêtre principale continuent de s'appliquer : si l'une d'elles est cochée, la rotation incrémentale est effectuée autour de cet axe de zone ou de cette normale au plan avant d'être décomposée ;
+- définir une orientation absolue — saisie dans les champs **Angles d'Euler** de la Fenêtre principale (les champs Φ, Θ, Ψ de cette fenêtre sont en lecture seule), **Réinit. la rotation**, **Vue selon** ▸ **Axe** / **Plan**, **Coller depuis Excel** dans cette fenêtre, sélection dans la liste des cristaux d'un cristal ayant une autre orientation, ou orientation définie depuis une autre fenêtre (par exemple en appliquant un résultat d'indexation) ou depuis une macro — l'applique exactement et **désactive Lier** ; la barre d'état de la Fenêtre principale l'indique. Les angles du goniomètre, les réglages **Fixer** et les axes activés sont conservés. Cochez de nouveau **Lier** pour lier à la nouvelle orientation. Les opérations qui ne changent pas l'orientation (par exemple la modification du cristal) laissent Lier activé.
 
-Si le cristal est tourné pendant que cette fenêtre est fermée avec **Lier** coché, la réouverture de la fenêtre recale la liaison sur l'orientation actuelle (comme si **Lier** était coché de nouveau), de sorte que ni l'orientation du cristal ni les angles du goniomètre ne sautent. <!-- 261105Cl 監査: 開き直したときの Link の扱い (FormRotation.cs, ecdcec9a) -->
+Si le cristal est tourné pendant que cette fenêtre est fermée avec **Lier** coché, la réouverture de la fenêtre recale la liaison sur l'orientation actuelle (comme si **Lier** était coché de nouveau), de sorte que ni l'orientation du cristal ni les angles du goniomètre ne sautent.
 
 ### Exemple de procédure
 

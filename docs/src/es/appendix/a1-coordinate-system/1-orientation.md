@@ -1,7 +1,5 @@
 # Apéndice A1.1. Sistema de coordenadas básico y orientación del cristal
 
-<!-- 260526Cl: 図(Coordinates1-3)に合わせ座標記号を数式(MathJax)化・用語色を図に一致 (.rp-*: docs/src/assets/stylesheets/extra.css)。 -->
-
 Esta página define el **sistema de coordenadas básico (de orientación)** de ReciPro, que se utiliza en todos los lugares donde interviene una rotación del cristal (Ventana principal, Visor de estructura, Estereograma, Geometría de rotación y simulación de difracción), junto con la forma en que se expresan la orientación inicial de un cristal y la rotación mediante ángulos de Euler. El sistema independiente que se usa para situar el detector en el **Simulador de difracción** se describe en [A1.2. Sistema de coordenadas para la simulación de difracción](2-diffraction.md).
 
 ---

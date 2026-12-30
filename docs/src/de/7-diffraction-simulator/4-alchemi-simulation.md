@@ -6,7 +6,7 @@
 
 Öffnen über das Menü **Optionen** des [Beugungssimulators](index.md) → **ALCHEMI-Simulator...**
 
-GUI-Bedingungen: Wellenquelle = Elektron (Kristall, Beschleunigungsspannung und Orientierung werden vom übergeordneten Beugungssimulator übernommen). Bei einer anderen Quelle öffnet sich das Fenster zwar, aber die Anzeige θ_B und **Simulieren** zeigen nur den Hinweis *ALCHEMI ist nur für Elektronen. Stellen Sie die Strahlungsquelle des Beugungssimulators auf Elektronen.* <!-- 261105Cl 監査: FormALCHEMI.cs NotElectronNotice (6ae7a85) -->
+GUI-Bedingungen: Wellenquelle = Elektron (Kristall, Beschleunigungsspannung und Orientierung werden vom übergeordneten Beugungssimulator übernommen). Bei einer anderen Quelle öffnet sich das Fenster zwar, aber die Anzeige θ_B und **Simulieren** zeigen nur den Hinweis *ALCHEMI ist nur für Elektronen. Stellen Sie die Strahlungsquelle des Beugungssimulators auf Elektronen.*
 
 ![ALCHEMI-Simulator](../../assets/cap-de-auto/FormALCHEMI.png)
 
@@ -91,13 +91,13 @@ Die Liste der Atomplätze, deren Ausbeute getrennt berechnet wird, dargestellt a
 
 ### Simulieren / Stopp
 
-**Simulieren** startet den Scan. Der Fortschritt wird in der Statusleiste in fünf Stufen gemeldet (Ionisationsdaten werden aufgelöst → Vereinigungsbasis wird aufgebaut → Ionisationsmatrizen werden aufgebaut → Orientierungen werden gelöst → erweiterte Basis wird geprüft); **Stopp** bricht jederzeit ab. Ist die Reihe **g** parallel zum Strahl, kann der Scan sie nicht durch ihre Bragg-Bedingungen kippen; **Simulieren** meldet dann nur diesen Grund in der Statusleiste. <!-- 261105Cl 監査: FormALCHEMI.cs BuildRequest (732813e) -->
+**Simulieren** startet den Scan. Der Fortschritt wird in der Statusleiste in fünf Stufen gemeldet (Ionisationsdaten werden aufgelöst → Vereinigungsbasis wird aufgebaut → Ionisationsmatrizen werden aufgebaut → Orientierungen werden gelöst → erweiterte Basis wird geprüft); **Stopp** bricht jederzeit ab. Ist die Reihe **g** parallel zum Strahl, kann der Scan sie nicht durch ihre Bragg-Bedingungen kippen; **Simulieren** meldet dann nur diesen Grund in der Statusleiste.
 
 ---
 
 ## Rechter Bereich: Registerkarte Kurve
 
-Nach Abschluss der Rechnung wird pro Paar aus Platz × Kanal eine Kurve gezeichnet. Die Legende lautet `Platzbezeichnung / Kanal`. Werden danach der Kristall oder die Beschleunigungsspannung geändert (auch bei geschlossenem Fenster), werden die Kurven, die Diagnose und die Dickenauswahl gelöscht, und die Statuszeile nennt den Grund. <!-- 261106Cl 作者の決定 ALCHEMI -->
+Nach Abschluss der Rechnung wird pro Paar aus Platz × Kanal eine Kurve gezeichnet. Die Legende lautet `Platzbezeichnung / Kanal`. Werden danach der Kristall oder die Beschleunigungsspannung geändert (auch bei geschlossenem Fenster), werden die Kurven, die Diagnose und die Dickenauswahl gelöscht, und die Statuszeile nennt den Grund.
 
 | Eintrag | Beschreibung |
 |---------|--------------|
@@ -142,7 +142,7 @@ In den folgenden Situationen werden weitere Warnungen als eigene Zeilen (jeweils
 
 ## CSV-Export {#csv-export}
 
-**CSV exportieren** schreibt eine Tabelle im Long-Format, der ein Kopf im Format `# key: value` vorangestellt ist (unten gekürzt). Der Kopf ist so gestaltet, dass die Datei allein die zur Reproduktion nötigen Bedingungen nennt; `scan_origin_rotation_matrix` hält die Kristallorientierung am Scan-Ursprung (Kippung 0) als zeilenweise geschriebene Rotationsmatrix fest. <!-- 261105Cl 監査: FormALCHEMI.cs buttonExport_Click の Key("scan_origin_rotation_matrix", ...) -->
+**CSV exportieren** schreibt eine Tabelle im Long-Format, der ein Kopf im Format `# key: value` vorangestellt ist (unten gekürzt). Der Kopf ist so gestaltet, dass die Datei allein die zur Reproduktion nötigen Bedingungen nennt; `scan_origin_rotation_matrix` hält die Kristallorientierung am Scan-Ursprung (Kippung 0) als zeilenweise geschriebene Rotationsmatrix fest.
 
 ```text
 # generator: ReciPro ALCHEMI, ver 4.947 (2026-08-09)

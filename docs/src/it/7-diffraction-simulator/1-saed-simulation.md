@@ -100,10 +100,10 @@ Le etichette sovrapposte agli spot vengono selezionate dalla [barra degli strume
 
 | Etichetta | Contenuto |
 |-------|---------|
-| **Index** | indici di Miller $(hkl)$; quattro indici $(hkil)$ quando nella finestra principale è attiva **Opzioni ▸ Usa indici di Miller-Bravais (hkil)** e il cristallo usa assi esagonali (le etichette delle linee di Kikuchi, degli anelli di Debye e della vista 3D seguono la stessa impostazione) <!-- 261105Cl 監査: C23 --> |
-| **d** | distanza interplanare $d$, in Å o nm secondo l'unità di lunghezza della finestra principale <!-- 261106Cl 作者の決定 C20 --> |
-| **1/d** | reciproco della distanza interplanare $1/d$, in nm⁻¹ o Å⁻¹ secondo l'unità di lunghezza della finestra principale <!-- 261106Cl 作者の決定 C2 --> |
-| **Distanza** | distanza sul rivelatore tra lo spot e lo spot trasmesso (diretto) (mm), misurata tra le posizioni disegnate, quindi valida anche per un rivelatore inclinato, per la camera di precessione a raggi X e per Back Laue (misurata dal foro del fascio); non viene mostrata quando il fascio trasmesso non cade sul rivelatore <!-- 261105Cl 監査: DrawDiffractionSpotsLabel (C15)。L2 tan2θ は傾けない平板の検出器だけ --> |
+| **Index** | indici di Miller $(hkl)$; quattro indici $(hkil)$ quando nella finestra principale è attiva **Opzioni ▸ Usa indici di Miller-Bravais (hkil)** e il cristallo usa assi esagonali (le etichette delle linee di Kikuchi, degli anelli di Debye e della vista 3D seguono la stessa impostazione) |
+| **d** | distanza interplanare $d$, in Å o nm secondo l'unità di lunghezza della finestra principale |
+| **1/d** | reciproco della distanza interplanare $1/d$, in nm⁻¹ o Å⁻¹ secondo l'unità di lunghezza della finestra principale |
+| **Distanza** | distanza sul rivelatore tra lo spot e lo spot trasmesso (diretto) (mm), misurata tra le posizioni disegnate, quindi valida anche per un rivelatore inclinato, per la camera di precessione a raggi X e per Back Laue (misurata dal foro del fascio); non viene mostrata quando il fascio trasmesso non cade sul rivelatore |
 | **2θ** | angolo di diffusione $2\theta$ (stessa definizione dei cerchi concentrici della scala 2θ) |
 | **χ** | angolo azimutale $\chi$, misurato dalla direzione verso l'alto (ore 12), positivo in senso orario (stessa definizione delle linee radiali della scala azimutale) |
 | **Err. eccit.** | errore di eccitazione $S_g$ in modalità dinamica o scostamento radiale con segno dalla sfera di Ewald nelle altre modalità, in nm⁻¹ o Å⁻¹ secondo l'unità di lunghezza della finestra principale |

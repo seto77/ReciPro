@@ -191,7 +191,7 @@ CBED · `0 < convergenceMrad ≤ 100` · `0.001 ≤ angularStepMrad ≤ 100` · 
 | Fonction | Description |
 |----------|-------------|
 | `SaveAsTif(filename)` | TIFF. Enregistre le cliché avec les superpositions et les couleurs affichées. Sans nom de fichier, ouvre une boîte de dialogue. |
-| `SaveAsEmf(filename)` | EMF. Enregistre le cliché avec les superpositions et les couleurs affichées. Si le nom de fichier se termine par `.svg` ou `.pdf`, enregistre en SVG ou en PDF. Sans nom de fichier, ouvre une boîte de dialogue. <!-- 261219Cl SVG・PDF の保存 (4aef2b1a・88bb3ba1) --> |
+| `SaveAsEmf(filename)` | EMF. Enregistre le cliché avec les superpositions et les couleurs affichées. Si le nom de fichier se termine par `.svg` ou `.pdf`, enregistre en SVG ou en PDF. Sans nom de fichier, ouvre une boîte de dialogue. |
 | `SaveAsPng(filename)` | Enregistrer le diagramme actuel au format PNG ; sans `filename`, une boîte de dialogue s'ouvre |
 | `SpotInfo()` | Obtenir les données des taches sous forme de chaîne CSV. En SAED dynamique, φ est l’amplitude complexe à la sortie. En PED, `φ_re` est la racine carrée de l’intensité moyennée sur les orientations et `φ_im` est nul. |
 
@@ -226,7 +226,7 @@ Pilote [Spot ID v2](../11-spot-id-v2.md) depuis une macro : charger une image ou
 | Fonction | Description |
 |----------|-------------|
 | `SpotID.LoadFile(filename)` | Charger un fichier comme le fait **File > Load** : un `.csv` est lu comme liste de taches (une image doit avoir été chargée au préalable), toute autre extension comme image de cliché de diffraction (dm3, dm4, mrc, ipa, tif et autres formats pris en charge). Sans `filename`, une boîte de dialogue s'ouvre |
-| `SpotID.FindSpots()` | Détecter les taches de l'image chargée et les ajuster, comme le fait le bouton **Détecter & ajuster les taches** <!-- 261105Cl 監査: ボタン名を FormSpotIDV2.resx に合わせた --> |
+| `SpotID.FindSpots()` | Détecter les taches de l'image chargée et les ajuster, comme le fait le bouton **Détecter & ajuster les taches** |
 | `SpotID.Identify()` | Chercher les orientations qui expliquent les taches détectées, comme le fait le bouton **Identifier les taches**, et renvoyer le nombre de candidats. Les cristaux testés sont ceux sélectionnés dans la liste de cristaux de la fenêtre principale. Renvoie 0 sans chercher si aucune image n'est chargée, si moins de deux taches sont enregistrées ou si aucun cristal n'est sélectionné |
 | `SpotID.CandidateList()` | Renvoyer la liste des orientations candidates sous forme de texte CSV |
 | `SpotID.SpotList()` | Renvoyer les taches observées sous forme de texte CSV, avec les mêmes colonnes que le bouton **Enregistrer** de **Informations sur la tache**. Associé à `File.SaveText()`, il produit un fichier que `LoadFile()` sait relire |
@@ -239,13 +239,13 @@ Pilote [Spot ID v2](../11-spot-id-v2.md) depuis une macro : charger une image ou
 |-----------|------|-------------|
 | `Energy` | double | Énergie du faisceau (keV pour les rayons X et les électrons, meV pour les neutrons) |
 | `CameraLength` | double | Longueur de caméra (mm) |
-| `PixelSizeInMM` | double | Taille de pixel (mm). L'écrire bascule l'unité de taille de pixel en mm ; la lire renvoie la valeur convertie en mm sans changer l'unité <!-- 261105Cl 監査: Macro.cs の Help 文 (I6) --> |
+| `PixelSizeInMM` | double | Taille de pixel (mm). L'écrire bascule l'unité de taille de pixel en mm ; la lire renvoie la valeur convertie en mm sans changer l'unité |
 | `PixelSizeInNMinv` | double | Taille de pixel (nm⁻¹). L'écrire bascule l'unité en nm⁻¹ ; la lire renvoie la valeur convertie en nm⁻¹ sans changer l'unité |
 | `MaxNumberOfSpots` | int | Nombre maximal de taches que `FindSpots()` peut détecter |
 | `NearestNeighbor` | int | Écart minimal autorisé entre taches détectées (pixels) |
 | `FittingRange` | double | Rayon de la région autour de chaque tache servant à l'ajustement du pic (pixels) |
 | `AcceptableError` | double | Tolérance sur l'écart relatif de distance *d* lors de l'appariement des taches aux réflexions (%) |
-| `IgnoreProhibitedReflections` | bool | Ignorer les réflexions cinématiquement interdites, qui peuvent tout de même apparaître par diffraction multiple. Toujours `true` pour les rayons X et les neutrons ; une valeur définie prend alors effet lorsque la source repasse aux électrons <!-- 261106Cl 作者の決定 I4 --> |
+| `IgnoreProhibitedReflections` | bool | Ignorer les réflexions cinématiquement interdites, qui peuvent tout de même apparaître par diffraction multiple. Toujours `true` pour les rayons X et les neutrons ; une valeur définie prend alors effet lorsque la source repasse aux électrons |
 | `MultiGrain` | bool | Chercher plusieurs grains ; `False` signifie un grain unique |
 | `MaxNumberOfGrains` | int | Nombre maximal d'orientations de grains recherchées lorsque `MultiGrain` vaut `True` |
 | `NumberOfDetectedSpots` | int | Nombre de taches détectées (lecture seule) |
@@ -371,7 +371,7 @@ Ces trois classes de simulation d'image partagent de nombreux membres. Pour évi
 | Fonction | Description |
 |----------|-------------|
 | `ReciPro.ApiVersion` | Version de l’API des macros (int). `ReciPro.ApiVersion >= 1` → `CrystalList.SelectByName`. `ReciPro.ApiVersion >= 2` → `DifSim.SimulateCBED`, TIFF, EMF. `ReciPro.ApiVersion >= 3` → `Dir.StereonetPosition`, `Crystal.ElectronTrajectoryStatistics` |
-| `ReciPro.Sleep(ms)` | Attendre le nombre de millisecondes spécifié. S'appelle sous la forme `ReciPro.Sleep(ms)` <!-- 261105Cl 監査: エディタの関数表にも出るようになった (41cb5a7b) --> |
+| `ReciPro.Sleep(ms)` | Attendre le nombre de millisecondes spécifié. S'appelle sous la forme `ReciPro.Sleep(ms)` |
 
 ---
 

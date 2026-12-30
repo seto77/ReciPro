@@ -1,8 +1,5 @@
 # ALCHEMI の計算
 
-<!-- 261124Cl 追加 (作者の決定 2026-11-24 = ALCHEMI の式を理論の付録に集める)。7.4 の操作の頁にあった収量の式は、共役側の添字・単位胞体積 V_c での割り算・
-     流束の重み P_g/P_0 が実装 (Crystallography/Diffraction/Alchemi/AlchemiReduction.cs) と違っていた (codex2 査読 M1-22・M1-23)。式はこの頁だけに置く。 -->
-
 [7.4. ALCHEMI シミュレーション](../../7-diffraction-simulator/4-alchemi-simulation.md) が計算する量の定義です。結晶内の波動場は [動力学計算（共通コア）](calculation.md) と同じブロッホ波法で求めます。
 
 ## 波動場

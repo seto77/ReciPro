@@ -2,8 +2,6 @@
 title: 通过 AI 助手使用 ReciPro（MCP）
 ---
 
-<!-- 261211Cl 追加: MCP サーバー (ReciPro.exe --mcp) の説明 (設計 ReciPro_AI連携_MCP設計_261211 §9)。実装した道具だけを載せる -->
-
 # 通过 AI 助手使用 ReciPro（MCP）— 预览版
 
 将 ReciPro 注册到 Claude、ChatGPT 等 **AI 助手** 后，直接在对话中提出要求，就能查找晶体、计算衍射花样和电子显微像，无需学习命令或宏。例如，可以这样说：

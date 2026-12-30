@@ -1,9 +1,5 @@
 # ALCHEMI Calculation
 
-<!-- 261124Cl added (author's decision 2026-11-24: collect the ALCHEMI formulas in the theory appendix). The yield formulas on the 7.4 operation page
-     differed from the implementation (Crystallography/Diffraction/Alchemi/AlchemiReduction.cs) in the conjugated index, the division by the unit-cell
-     volume V_c and the flux weight P_g/P_0 (codex2 review M2-14, M2-15). The formulas live only on this page. -->
-
 This page defines the quantities computed by [7.4. ALCHEMI simulation](../../7-diffraction-simulator/4-alchemi-simulation.md). The wave field in the crystal is obtained with the same Bloch-wave method as the [dynamical core](calculation.md).
 
 ## Wave field

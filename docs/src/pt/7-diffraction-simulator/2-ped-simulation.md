@@ -46,7 +46,7 @@ Defina a forma e a amostragem do cone de precessão.
 
 | Parâmetro | Descrição | Recomendado |
 |-----------|-------------|-------------|
-| **Âng. prec.** | Ângulo de precessão, isto é, o semiângulo de abertura do cone de precessão (mrad; 0.1–500, padrão 50) <!-- 261106Cl 仕上げ R3 D1: 欄名 Semiângulo → Âng. prec. -->. O padrão de 50 mrad está acima da faixa recomendada; insira o ângulo do seu experimento | 10–40 mrad |
+| **Âng. prec.** | Ângulo de precessão, isto é, o semiângulo de abertura do cone de precessão (mrad; 0.1–500, padrão 50) . O padrão de 50 mrad está acima da faixa recomendada; insira o ângulo do seu experimento | 10–40 mrad |
 | **Passo** | Número de direções de feixe paralelo amostradas sobre o cone de precessão (2–1080, padrão 36). Valores maiores produzem uma integração mais suave, mas aumentam o tempo de cálculo linearmente. Amostras espessas precisam de mais direções: em testes com Si e GaAs a 200 kV e 17,5 mrad com 64 e 128 ondas, passar de 32 para 64 direções mudou o conjunto de intensidades em menos de 0,05 % a 20 nm, mas em 7–8 % a 100 nm (diferença L2 relativa, incluindo o feixe direto) | 36–72 |
 
 ---

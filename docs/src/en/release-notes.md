@@ -1,10 +1,5 @@
 # Release notes
 
-<!-- 261005Cl 新設: GitHub の Release ページには 1 行の要約とダウンロードの表だけを載せ、各版の詳細はこの頁に書く (作者指示)。
-     v.4.919 以降の節は History の 1 行と git の履歴 (root と submodule の commit の題) から書いた。
-     「Earlier versions」は ReciPro/Version.cs の History (Help ▸ Version History と同じ文) から機械で写した。
-     ver4.00 以前の日本語の 89 項目は、この英語の頁でだけ英訳に置き換えた (日本語の頁と Version.cs は原文のまま)。 -->
-
 This page describes what changed in each version of ReciPro. The [release page on GitHub](https://github.com/seto77/ReciPro/releases) gives only a one-line summary and the download links for each version; the details are written here. Versions from v.4.919 on have a section of their own; older versions are listed with their one-line summary.
 
 ## v.4.957 (2026-12-21)

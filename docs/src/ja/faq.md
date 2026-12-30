@@ -1,9 +1,5 @@
 # Q&A（よくある質問）
 
-<!-- 261124Cl 追加: GitHub Issue とメールでのお問い合わせから、ユーザーが迷いやすい点・勘違いしやすい点を集めた頁。
-     起動しない・表示が崩れるなどの不具合は troubleshooting.md が受け持つ (ここでは重複させない)。
-     各回答は codex2 (第 2 回) が現行のコード・resx と 1 問ずつ照合した (.project-guidance/reports/codex2_261124_review/manual_r02_out.md の C)。 -->
-
 ReciPro について寄せられた質問のうち、使い方で迷いやすい点や勘違いしやすい点をまとめました。多くは [GitHub の Issue](https://github.com/seto77/ReciPro/issues) とメールでのお問い合わせに基づきます。
 
 !!! tip "起動しない・表示がおかしいとき"
@@ -32,10 +28,6 @@ ReciPro について寄せられた質問のうち、使い方で迷いやすい
 **A.** CIF は結晶情報の領域へのドラッグ&ドロップか、メインウィンドウの **ファイル ▸ CIF・AMC ファイルから結晶を取り込み...** で取り込めます。取り込んだ結晶を Spot ID v2 の候補にするには、**↑ リストへ追加 ↑** を押して結晶リストに加え、そこで選んでください。(Issue [#19](https://github.com/seto77/ReciPro/issues/19), [#51](https://github.com/seto77/ReciPro/issues/51))
 
 複数の CIF をまとめて取り込む・書き出すときは [マクロ](20-macro/index.md) を使います（関数の一覧は [20.1. 組み込み関数一覧](20-macro/1-built-in-functions.md)）。(Issue [#41](https://github.com/seto77/ReciPro/issues/41), [#45](https://github.com/seto77/ReciPro/issues/45))
-
-### Q. 手で入力した結晶を結晶構造ビューアで表示すると、すべての原子が同じ色・大きさになります
-
-**A.** 結晶構造ビューアのツールバーの **VESTA 風** を押すと、元素ごとの色と大きさで描き直します。このボタンは結合の設定も作り直すので、自分で結合を設定していた場合は設定し直してください。(Issue [#44](https://github.com/seto77/ReciPro/issues/44))
 
 ---
 

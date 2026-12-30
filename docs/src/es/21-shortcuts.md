@@ -59,7 +59,7 @@ Se usan en el patrón del [Simulador de difracción](7-diffraction-simulator/ind
 | Arrastrar un recuadro con el botón derecho | Acercar el zoom a la región seleccionada |
 | Arrastrar con el botón central | Desplazar |
 
-<!-- 261124Cl 作者の決定: ステレオネットと EBSD の菊池パターンにもホイールズームを付け、右クリックの縮小率を全表示で 1/1.2 に揃えた -->El patrón del Simulador de difracción, el Estereograma y el patrón de Kikuchi de EBSD se amplían o reducen con la rueda del ratón, normalmente con el centro en el cursor. En el Simulador de difracción, el centro permanece fijo si se marca **Fijar**. No hay zoom con las teclas <kbd>+</kbd> / <kbd>-</kbd>.
+El patrón del Simulador de difracción, el Estereograma y el patrón de Kikuchi de EBSD se amplían o reducen con la rueda del ratón, normalmente con el centro en el cursor. En el Simulador de difracción, el centro permanece fijo si se marca **Fijar**. No hay zoom con las teclas <kbd>+</kbd> / <kbd>-</kbd>.
 
 ### Vistas de imagen { #image }
 
@@ -86,7 +86,7 @@ Usadas por los paneles de resultados de [HRTEM/STEM](9-hrtem-stem-simulator/inde
 | Un clic / doble clic en un botón de función | Activar/desactivar esa ventana / forzarla al primer plano |
 | Clic derecho en un cristal de la lista | Menú contextual (Cambiar nombre / Exportar como CIF / Duplicar / Eliminar) |
 | Doble clic en la etiqueta del índice de eje de zona (`[u v w]`) | Mostrar / ocultar el cuadro max-UVW |
-| Soltar un archivo | Cargar una lista de cristales (`.xml`, `.out`) o un cristal (`.cif`, `.amc`) <!-- 261105Cl 監査: .cdb2 を外した (ドロップを受け付けない) --> |
+| Soltar un archivo | Cargar una lista de cristales (`.xml`, `.out`) o un cristal (`.cif`, `.amc`) |
 
 ### 1. Base de datos de cristales
 [Abrir página →](1-crystal-database.md)
@@ -133,7 +133,7 @@ La Información de simetría no tiene combinaciones especiales de teclas/ratón.
 | Doble clic derecho en la barra de estado | Copiar un resumen de texto de los ajustes actuales |
 | Doble clic derecho en un botón de capa activa (Puntos / Líneas de Kikuchi / Anillos de Debye / Escala) | Hacer parpadear esa capa |
 | Doble clic izquierdo en el estereograma — ventana **Simulación de portamuestras TEM** | Fijar la inclinación del portamuestras en ese punto |
-| Teclas de flecha — ventana **Simulación de portamuestras TEM** | Avanzar la inclinación del portamuestras por pasos (marque primero **Activar teclas de flecha**; solo mientras la ventana del portamuestras está activa) <!-- 261106Cl 作者の決定 D25 --> |
+| Teclas de flecha — ventana **Simulación de portamuestras TEM** | Avanzar la inclinación del portamuestras por pasos (marque primero **Activar teclas de flecha**; solo mientras la ventana del portamuestras está activa) |
 | Soltar `.prm` / imagen — **Geometría del detector**, o `.txt` — **Compresión dinámica** | Cargar esos datos |
 
 ### 8. Trayectorias electrónicas
@@ -174,7 +174,7 @@ La Información de simetría no tiene combinaciones especiales de teclas/ratón.
 | Atajo | Acción |
 |----------|--------|
 | Doble clic en el patrón de Kikuchi | Elegir la subcelda del detector bajo el cursor y mostrar sus estadísticas |
-| Con la selección **Zone axis** activada: doble clic izquierdo / clic izquierdo / <kbd>CTRL</kbd> + clic derecho sobre el patrón | Añadir un punto de eje de zona / seleccionar el punto situado a menos de 5 píxeles de pantalla / eliminar el punto situado a menos de 5 píxeles de pantalla (las mismas combinaciones que la edición de spots en [Spot ID v2](#11-spot-id-v2)) | <!-- 261124Cl 作者の決定で変更 (旧: CTRL + 左ダブルクリックで削除、SHIFT + 左ダブルクリックで選択) -->
+| Con la selección **Zone axis** activada: doble clic izquierdo / clic izquierdo / <kbd>CTRL</kbd> + clic derecho sobre el patrón | Añadir un punto de eje de zona / seleccionar el punto situado a menos de 5 píxeles de pantalla / eliminar el punto situado a menos de 5 píxeles de pantalla (las mismas combinaciones que la edición de spots en [Spot ID v2](#11-spot-id-v2)) |
 
 ### 20. Macro
 [Abrir página →](20-macro/index.md)

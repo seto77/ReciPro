@@ -29,7 +29,7 @@ Os atalhos de rotação do cristal funcionam na janela principal, no Visualizado
 | Clique duplo em um botão de função | Forçar a janela a ficar visível e trazê-la para a frente |
 | Clique direito em um cristal na lista | Menu de contexto (Renomear / Exportar como CIF / Duplicar / Excluir) |
 | Clique duplo no rótulo do índice do eixo de zona (`[u v w]`, abaixo de *Orientação atual*) | Mostrar / ocultar a caixa max-UVW |
-| Soltar um arquivo sobre a janela | Carregar uma lista de cristais (`.xml`, `.out`; pergunta se deve substituir ou anexar) ou um cristal (`.cif`, `.amc`) <!-- 261105Cl 監査: .cdb2 はドロップで読めないので外した (FormMain.cs:FormMain_DragDrop) --> |
+| Soltar um arquivo sobre a janela | Carregar uma lista de cristais (`.xml`, `.out`; pergunta se deve substituir ou anexar) ou um cristal (`.cif`, `.amc`) |
 | <kbd>CTRL</kbd>+<kbd>SHIFT</kbd>+<kbd>ALT</kbd>+<kbd>C</kbd> | Abrir a ferramenta (experimental) de captura da GUI para a janela ativa |
 
 → Consulte **[21. Atalhos de teclado e mouse](21-shortcuts.md)** para ver todas as janelas de relance.
@@ -68,7 +68,7 @@ Se você é novo no ReciPro, siga estes passos:
 
 | Item de menu | Descrição |
 |-----------|-------------|
-| Mostrar dicas | Mostrar ou ocultar as dicas de ferramenta em todas as janelas — as dos controles, dos itens da barra de ferramentas e dos menus, das células das tabelas e das abas; a configuração é mantida para a próxima inicialização <!-- 261106Cl 作者の決定 C9 --> <!-- 261106Cl 作者の決定 A20 --> |
+| Mostrar dicas | Mostrar ou ocultar as dicas de ferramenta em todas as janelas — as dos controles, dos itens da barra de ferramentas e dos menus, das células das tabelas e das abas; a configuração é mantida para a próxima inicialização |
 | Modo escuro | Alterna entre os temas claro e escuro. Salve seu trabalho antes de confirmar a reinicialização necessária. |
 | Usar índice de Miller-Bravais (hkil) | Usa a notação de 4 índices em todo o aplicativo para cristais hexagonais e cristais trigonais descritos em eixos hexagonais. |
 | Usar fatores de dispersão iônicos | Usar os fatores de espalhamento de elétrons iônicos (Peng) para os íons atribuídos aos átomos nos cálculos dinâmicos de elétrons (ondas de Bloch), incluindo os perfis de Kikuchi; o termo de monopolo $g \neq 0$ é somado apenas aos coeficientes elásticos $U_g$ (a absorção TDS e as fontes TDS dos cálculos de Kikuchi e EBSD usam sempre os fatores de átomos neutros). Quando desmarcado, são usados os fatores de átomos neutros. Se a célula unitária não for eletricamente neutra ($\Sigma q \neq 0$), o termo de monopolo é descartado e apenas a parte finita (íon blindado) é usada; um aviso é exibido quando a opção é ativada |
@@ -218,7 +218,6 @@ Defina a espécie, a posição, o fator de temperatura e o fator de espalhamento
 | X, Y, Z | Coordenadas fracionárias (0–1). Frações como 1/2 ou 2/3 podem ser inseridas. |
 | Occ | Ocupação (0–1). |
 
-<!-- 261226Cl 追加: 英語版 (261225Cl) の訳 (根拠: WyckoffPosition.SnapToSpecialPosition, Crystal2.ToCrystal, Crystal.GetOverfilledSites, OverfilledSites.cs) -->
 **Coordenadas próximas de uma posição especial**: por causa do arredondamento, as coordenadas de um banco de dados, de um arquivo CIF ou de uma lista salva podem ficar ligeiramente fora de uma posição especial (por exemplo, x, 2x, z escrito como .098, .197, .238). Nesse caso, ao ler o cristal, o ReciPro move o átomo para a posição especial, para que o mesmo átomo não seja contado duas ou três vezes. Ele também faz isso quando átomos equivalentes ficariam sobrepostos com ocupação total acima de 1 e o deslocamento é de no máximo 0,05 Å. Sítios divididos (ocupação total de até 1) e coordenadas que você digita não são alterados.
 
 **Átomos sobrepostos**: alguns registros dos bancos de dados colocam dois elementos com ocupação completa no mesmo sítio. Quando há átomos a menos de 0,5 Å entre si e a soma de suas ocupações passa de 1,1 (um pouco acima de 1, para levar em conta os arredondamentos), o ReciPro lista esses átomos e pergunta se você deseja continuar antes de iniciar um cálculo de HRTEM, STEM, potencial, CBED, ALCHEMI ou master pattern de EBSD. Nos padrões SAED e PED dinâmicos, aparece em vez disso um aviso na barra de status. Os átomos de hidrogênio não são contados, porque muitos registros colocam o H da água ou do OH na posição do O.
@@ -240,7 +239,7 @@ Clique com o botão direito em uma linha de átomo e escolha **Mostrar posiçõe
 | Radiação | Fonte / configuração |
 |-----------|------|
 | Raios X | Fatores de espalhamento incluindo a valência iônica (International Tables for Crystallography, Vol. C). |
-| Elétrons | Fatores de espalhamento de elétrons — átomos neutros de Kirkland (2010), *Advanced Computing in Electron Microscopy*, 2nd ed. (Springer), Appendix C (padrão a partir da v.4.955; antes, Peng, Ren, Dudarev & Whelan (1996), *Acta Cryst.* **A52**, 257–276, o ajuste para s ≤ 2 Å⁻¹); íons de Peng (1998), *Acta Cryst.* **A54**, 481–485. Nos cálculos dinâmicos, átomos com um estado de carga iônico atribuído são tratados como neutros a menos que **Usar fatores de dispersão iônicos** esteja ativado. <!-- 261129Cl Kirkland の既定化 (物理の版 261128) に合わせた --> |
+| Elétrons | Fatores de espalhamento de elétrons — átomos neutros de Kirkland (2010), *Advanced Computing in Electron Microscopy*, 2nd ed. (Springer), Appendix C (padrão a partir da v.4.955; antes, Peng, Ren, Dudarev & Whelan (1996), *Acta Cryst.* **A52**, 257–276, o ajuste para s ≤ 2 Å⁻¹); íons de Peng (1998), *Acta Cryst.* **A54**, 481–485. Nos cálculos dinâmicos, átomos com um estado de carga iônico atribuído são tratados como neutros a menos que **Usar fatores de dispersão iônicos** esteja ativado. |
 | Nêutrons | Comprimentos de espalhamento de nêutrons. Escolha **Natural isotope abundance** ou **Custom isotope abundance** (uma composição isotópica arbitrária). |
 
 ### Aba Ref. {#reference-tab}

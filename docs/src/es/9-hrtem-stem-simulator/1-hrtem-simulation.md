@@ -39,7 +39,7 @@ Establece las condiciones de formación de imagen de la lente objetivo.
 
 | Parámetro | Descripción | Valor por defecto / típico |
 |-----------|-------------|-------------------|
-| **Voltaje de acel.** <!-- 261105Cl 監査: 見出しから (kV) を外した (numericBoxAccVol.HeaderText)。単位は欄の右に出る --> | Voltaje de aceleración (kV). A la derecha se muestra la longitud de onda del electrón con corrección relativista | 200 kV |
+| **Voltaje de acel.** | Voltaje de aceleración (kV). A la derecha se muestra la longitud de onda del electrón con corrección relativista | 200 kV |
 | **Desenfoque Δf** | Desenfoque de la lente objetivo (nm). Debajo se muestra como referencia el valor del **desenfoque de Scherzer** | −57.8 nm |
 | **Cs** | Coeficiente de aberración esférica (mm). Afecta a la CTF y al desenfoque de Scherzer. Se admiten valores negativos (−20 a 20 mm) | 1.0 mm (por defecto); 0.5–1.0 (convencional), < 0.01 (corregida en Cs) |
 | **Cc** | Coeficiente de aberración cromática (mm). Determina el emborronamiento de la imagen causado por la dispersión de energía | 1.4 mm (por defecto); 1.0–2.0 mm |
@@ -52,7 +52,7 @@ $$\chi(u) = \pi\lambda\,\Delta f\,u^2 + \tfrac{\pi}{2}\,C_s\lambda^3 u^4 ,$$
 
 y cada onda difractada se multiplica por $\exp[-i\chi(u)]$, de modo que **un Δf negativo corresponde a subenfoque** (el convenio en el que el desenfoque de Scherzer es negativo).
 
-> **Menú contextual**: en el panel de condiciones TEM puede aplicar con un solo clic **Ajustar desenfoque a 0 nm** / **Ajustar desenfoque al valor de Scherzer** / **Condiciones ideales (Cs, Cc, β, ΔV, Δf = 0)** (este último pone a 0 Cs, Cc, β, ΔV **y también el desenfoque**). <!-- 261106Cl 作者の決定 E19: 表示名を理想条件に --> El mismo menú contiene cuatro ajustes predefinidos de microscopio — *300kV Cold-FEG sin Cs (Cs 0, Cc 2.8, ΔV 0.3) ARM300F*, *200kV Schottky-FEG UHR (Cs 0.5, Cc 1.1, ΔV 0.8) 2100F*, *200kV Schottky-FEG HR (Cs 1.0, Cc 1.4, ΔV 0.8) 2100F* y *200kV Lab6 HR (Cs 1.0 , Cc 1.4, ΔV 2.0) 2100* —, que fijan el voltaje de aceleración, Cs, Cc y ΔV indicados en el elemento y a continuación ajustan el desenfoque al valor de Scherzer (β no se modifica). La casilla **Predefinidos** de la parte inferior derecha abre la ventana que guarda sus propias condiciones (véase [Lista de preajustes](index.md#preset-list)). <!-- 261105Cl 監査: プリセット名は ΔV (FormImageSimulator.resx presets1〜4ToolStripMenuItem.Text) -->
+> **Menú contextual**: en el panel de condiciones TEM puede aplicar con un solo clic **Ajustar desenfoque a 0 nm** / **Ajustar desenfoque al valor de Scherzer** / **Condiciones ideales (Cs, Cc, β, ΔV, Δf = 0)** (este último pone a 0 Cs, Cc, β, ΔV **y también el desenfoque**). El mismo menú contiene cuatro ajustes predefinidos de microscopio — *300kV Cold-FEG sin Cs (Cs 0, Cc 2.8, ΔV 0.3) ARM300F*, *200kV Schottky-FEG UHR (Cs 0.5, Cc 1.1, ΔV 0.8) 2100F*, *200kV Schottky-FEG HR (Cs 1.0, Cc 1.4, ΔV 0.8) 2100F* y *200kV Lab6 HR (Cs 1.0 , Cc 1.4, ΔV 2.0) 2100* —, que fijan el voltaje de aceleración, Cs, Cc y ΔV indicados en el elemento y a continuación ajustan el desenfoque al valor de Scherzer (β no se modifica). La casilla **Predefinidos** de la parte inferior derecha abre la ventana que guarda sus propias condiciones (véase [Lista de preajustes](index.md#preset-list)).
 
 ### Desenfoque de Scherzer
 

@@ -4,7 +4,7 @@ Questa finestra rappresenta lo stato di rotazione di un cristallo come matrice 3
 
 ![Geometria di rotazione](../assets/cap-it-auto/FormRotationMatrix.png)
 
-ReciPro utilizza tre angoli di Eulero — **Ψ**, **Θ** e **Φ** — applicati nell'ordine **Z–X–Z**. Tuttavia, questa convenzione non corrisponde necessariamente agli assi del goniometro del vostro strumento reale. La finestra **Geometria di rotazione** consente di convertire gli angoli di Eulero di ReciPro negli angoli del goniometro per le combinazioni supportate degli assi positivi X, Y e Z del laboratorio. <!-- 261105Cl 監査: 画面の欄の見出し・ツールチップ (Φ, Θ, Ψ) に合わせ θ → Θ に統一 -->
+ReciPro utilizza tre angoli di Eulero — **Ψ**, **Θ** e **Φ** — applicati nell'ordine **Z–X–Z**. Tuttavia, questa convenzione non corrisponde necessariamente agli assi del goniometro del vostro strumento reale. La finestra **Geometria di rotazione** consente di convertire gli angoli di Eulero di ReciPro negli angoli del goniometro per le combinazioni supportate degli assi positivi X, Y e Z del laboratorio.
 
 ---
 
@@ -28,7 +28,7 @@ Nelle piccole viste *Axes* e *Objects* lo zoom e lo spostamento sono disabilitat
 
 La metà sinistra della finestra mostra lo stato di rotazione nel "sistema di coordinate ReciPro".
 
-- **Φ, Θ, Ψ** sono caselle di sola lettura che mostrano l'orientazione corrente (gli angoli di Eulero della Finestra principale). Le rotazioni effettuate mentre questa finestra è chiusa vengono mostrate quando la si riapre. <!-- 261105Cl 監査: 読み取り専用の表示・開き直したときの反映 (FormRotation.cs) -->
+- **Φ, Θ, Ψ** sono caselle di sola lettura che mostrano l'orientazione corrente (gli angoli di Eulero della Finestra principale). Le rotazioni effettuate mentre questa finestra è chiusa vengono mostrate quando la si riapre.
 - **Matrice di rotazione** mostra la matrice 3×3 corrispondente allo stato di rotazione corrente.
 
 ### Φ, Θ, Ψ (angoli di Eulero Z–X–Z)
@@ -97,7 +97,7 @@ La sfera grigia al centro rappresenta il campione. Le piccole sfere rosse / verd
 | Pulsante | Azione |
 |--------|--------|
 | Copia in Excel | Copia la matrice di rotazione 3×3 come testo separato da tabulazioni, una riga per linea; può essere reincollata con **Incolla da Excel** |
-| Incolla da Excel | Imposta la matrice di rotazione dagli appunti (3×3, separata da tabulazioni). I valori che non formano una matrice di rotazione (righe e colonne ortonormali, determinante +1) vengono rifiutati con un messaggio; piccole deviazioni come gli arrotondamenti di un foglio di calcolo (fino a 10⁻³) vengono corrette alla matrice di rotazione più vicina <!-- 261105Cl 監査: FormRotation.cs の Paste の検査 (RᵀR − I ≤ 1e-3, det > 0) と Copy の改行 (\r\n) --> |
+| Incolla da Excel | Imposta la matrice di rotazione dagli appunti (3×3, separata da tabulazioni). I valori che non formano una matrice di rotazione (righe e colonne ortonormali, determinante +1) vengono rifiutati con un messaggio; piccole deviazioni come gli arrotondamenti di un foglio di calcolo (fino a 10⁻³) vengono corrette alla matrice di rotazione più vicina |
 | Vista lungo il fascio | Adatta alla proiezione della Finestra principale (asse Z perpendicolare allo schermo) |
 | Vista isometrica | Passa alla proiezione isometrica |
 
@@ -136,10 +136,10 @@ Nel momento in cui si attiva **Collega**, viene memorizzato lo scarto $R_{\mathr
 
 - la modifica di un angolo sperimentale ruota il cristallo in tutte le finestre;
 - una rotazione incrementale (pulsanti freccia, CTRL+SHIFT+frecce, o trascinamento nella Finestra principale o in altre finestre) viene scomposta numericamente negli angoli del goniometro abilitati e non **Fissa**ti, e il cristallo viene portato all'**orientazione più vicina raggiungibile dal goniometro** — quindi, con assi fissati o disabilitati, il cristallo segue i vincoli del goniometro anziché esattamente il mouse;
-- le caselle **Fissa** della Finestra principale restano valide: se una di esse è attiva, la rotazione incrementale viene eseguita attorno a quell'asse di zona o a quella normale al piano prima di essere scomposta; <!-- 261105Cl 監査: Link 中も主窓の Fix が効く (FormMain.cs, bc75fdc4) -->
-- l'impostazione di un'orientazione assoluta — digitando nelle caselle **Angoli di Eulero** della Finestra principale (le caselle Φ, Θ, Ψ di questa finestra sono di sola lettura), **Reimposta rotazione**, **Vista lungo** ▸ **Asse** / **Piano**, **Incolla da Excel** in questa finestra, selezionando nell'elenco cristalli un cristallo con un'orientazione diversa, oppure impostando l'orientazione da un'altra finestra (ad esempio applicando un risultato di indicizzazione) o da una macro — viene applicata esattamente e **disattiva Collega**; la barra di stato della Finestra principale lo segnala. Gli angoli del goniometro, le impostazioni **Fissa** e gli assi abilitati vengono mantenuti. Spuntate di nuovo **Collega** per collegare alla nuova orientazione. Le operazioni che lasciano invariata l'orientazione (ad esempio la modifica del cristallo) mantengono Collega attivo. <!-- 261106Cl 作者の決定 G-13: FormRotation.cs SetRotation(bool) -->
+- le caselle **Fissa** della Finestra principale restano valide: se una di esse è attiva, la rotazione incrementale viene eseguita attorno a quell'asse di zona o a quella normale al piano prima di essere scomposta;
+- l'impostazione di un'orientazione assoluta — digitando nelle caselle **Angoli di Eulero** della Finestra principale (le caselle Φ, Θ, Ψ di questa finestra sono di sola lettura), **Reimposta rotazione**, **Vista lungo** ▸ **Asse** / **Piano**, **Incolla da Excel** in questa finestra, selezionando nell'elenco cristalli un cristallo con un'orientazione diversa, oppure impostando l'orientazione da un'altra finestra (ad esempio applicando un risultato di indicizzazione) o da una macro — viene applicata esattamente e **disattiva Collega**; la barra di stato della Finestra principale lo segnala. Gli angoli del goniometro, le impostazioni **Fissa** e gli assi abilitati vengono mantenuti. Spuntate di nuovo **Collega** per collegare alla nuova orientazione. Le operazioni che lasciano invariata l'orientazione (ad esempio la modifica del cristallo) mantengono Collega attivo.
 
-Se il cristallo viene ruotato mentre questa finestra è chiusa con **Collega** attivo, alla riapertura della finestra il collegamento viene ribasato sull'orientazione corrente (come se **Collega** fosse stato spuntato di nuovo), così né l'orientazione del cristallo né gli angoli del goniometro saltano. <!-- 261105Cl 監査: 開き直したときの Link の扱い (FormRotation.cs, ecdcec9a) -->
+Se il cristallo viene ruotato mentre questa finestra è chiusa con **Collega** attivo, alla riapertura della finestra il collegamento viene ribasato sull'orientazione corrente (come se **Collega** fosse stato spuntato di nuovo), così né l'orientazione del cristallo né gli angoli del goniometro saltano.
 
 ### Esempio di flusso di lavoro
 

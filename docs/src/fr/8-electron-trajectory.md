@@ -33,7 +33,7 @@ Les commandes situées en haut de la fenêtre définissent le calcul :
 - **Inclinaison de l'échantillon** (°, −90 à 0, 0 par défaut) : inclinaison de la surface de l'échantillon autour de l'axe *X*. Laissez 0 pour une incidence normale ; utilisez **−70°** pour reproduire la géométrie du [simulateur EBSD](12-ebsd-simulation.md), où la forte inclinaison augmente le rendement de rétrodiffusion.
 - **Énergie** (keV) / **Long. d'onde** / **Unit** indiquent l'énergie cinétique des électrons incidents et la longueur d'onde relativiste correspondante. Au cours du suivi, les paramètres de diffusion élastique et inélastique sont évalués à l'énergie instantanée de l'électron.
 
-Modifier **Inclinaison de l'échantillon** ou **Énergie** après un calcul ne change pas le résultat affiché : tant que **Simuler les trajectoires** n'est pas pressé de nouveau, chaque nouveau tracé (vue 3-D, stéréonet, histogrammes) utilise l'inclinaison et l'énergie avec lesquelles les trajectoires ont été calculées. <!-- 261105Cl 監査: FormTrajectory.cs calcTilt/calcEnergy (9890ced0) -->
+Modifier **Inclinaison de l'échantillon** ou **Énergie** après un calcul ne change pas le résultat affiché : tant que **Simuler les trajectoires** n'est pas pressé de nouveau, chaque nouveau tracé (vue 3-D, stéréonet, histogrammes) utilise l'inclinaison et l'énergie avec lesquelles les trajectoires ont été calculées.
 
 Un électron est suivi jusqu'à ce qu'il quitte l'échantillon ou que son énergie tombe à **2 keV** (seuil fixe). Les électrons qui sortent avec plus de 2 keV sont comptés comme électrons rétrodiffusés ; η (leur fraction parmi tous les électrons incidents), l'énergie BSE moyenne, le stéréonet et les histogrammes ci-dessous sont calculés à partir de ces électrons. La section efficace, le libre parcours moyen et le pouvoir d'arrêt affichés dans **Statistiques** sont des valeurs de modèle à l'énergie du faisceau.
 
@@ -61,7 +61,7 @@ La section efficace, le libre parcours moyen élastique et le pouvoir d'arrêt s
 - **Libre parcours moyen élastique (λ)** (nm) — distance moyenne entre deux événements de diffusion élastique.
 - **Pouvoir d'arrêt (dE/ds)** (eV/nm, négatif) — variation algébrique de l'énergie de l'électron par unité de longueur de trajet.
 - **Coefficient de rétrodiffusion électronique, η** (%) — fraction des électrons incidents qui ressortent par la surface d'entrée avec une énergie strictement supérieure à 2 keV. C'est la grandeur sur laquelle repose le contraste de l'imagerie BSE.
-- **Énergie BSE moyenne** (keV) — énergie moyenne des électrons rétrodiffusés au moment de leur échappement. Affichée « - » lorsqu'aucun électron n'est rétrodiffusé (les histogrammes sont alors vides). <!-- 261105Cl 監査: FormTrajectory.cs DrawStatistics (count == 0) -->
+- **Énergie BSE moyenne** (keV) — énergie moyenne des électrons rétrodiffusés au moment de leur échappement. Affichée « - » lorsqu'aucun électron n'est rétrodiffusé (les histogrammes sont alors vides).
 
 ---
 

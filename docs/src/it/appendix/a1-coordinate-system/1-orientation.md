@@ -1,7 +1,5 @@
 # Appendice A1.1. Sistema di coordinate di base e orientazione del cristallo
 
-<!-- 260526Cl: 図(Coordinates1-3)に合わせ座標記号を数式(MathJax)化・用語色を図に一致 (.rp-*: docs/src/assets/stylesheets/extra.css)。 -->
-
 Questa pagina definisce il **sistema di coordinate di base (di orientazione)** di ReciPro, utilizzato ovunque sia coinvolta una rotazione del cristallo (Finestra principale, Visualizzatore struttura, Stereogramma, Geometria di rotazione e simulazione di diffrazione), insieme al modo in cui vengono espresse l'orientazione iniziale di un cristallo e la rotazione con angoli di Eulero. Il sistema separato usato per posizionare il rivelatore nel **Simulatore di diffrazione** è descritto in [A1.2. Sistema di coordinate per la simulazione di diffrazione](2-diffraction.md).
 
 ---

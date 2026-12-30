@@ -1,7 +1,5 @@
 # Apêndice A1.2. Sistema de coordenadas para a simulação de difração
 
-<!-- 260526Cl: 図(Coordinates4-5)に合わせ座標記号を数式(MathJax)化・用語色を図に一致 (.rp-*: docs/src/assets/stylesheets/extra.css)。 -->
-
 A função **Simulador de difração** simula o padrão de difração registrado em um detector. O detector é um plano finito de pixels posicionado a uma distância fixa da amostra e pode estar inclinado em relação ao feixe incidente. Para reproduzir isso com precisão, são necessárias a relação geométrica entre o detector e a amostra, bem como o tamanho do pixel e a quantidade de pixels do detector. Para o sistema de coordenadas básico (de orientação), veja [A1.1. Sistema de coordenadas básico e orientação do cristal](1-orientation.md).
 
 !!! note "Z e Y diferem do sistema de orientação"
@@ -53,7 +51,6 @@ Uma vez que o detector esteja inclinado:
 | **Pixel size** | Comprimento do lado de um pixel (quadrado) (mm); apenas pixels quadrados são suportados |
 | **Detector width / height** | Número de pixels na horizontal / vertical |
 
-<!-- 260813Cl: 清華大との交換スキーマレビューで混同が判明したため、2つの励起誤差定義の注記を追加。 -->
 ## Duas definições do erro de excitação $S_g$
 
 O ReciPro usa duas definições deliberadamente diferentes do erro de excitação, adequadas a cada contexto:

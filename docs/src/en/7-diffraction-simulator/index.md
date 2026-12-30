@@ -30,7 +30,7 @@ The window has a diffraction-pattern drawing area on the **left** and, on the **
 |------|------|------|
 | **ALCHEMI simulator** | Site-resolved ionization rocking curves (channelling-enhanced microanalysis) | [ALCHEMI Simulation](4-alchemi-simulation.md) |
 
-Hiding the Diffraction Simulator also hides all of its child windows (spot information, detector geometry, CBED, dynamic compression, TEM holder simulation and the ALCHEMI simulator). When the simulator is shown again, only the CBED window (in convergence mode) reopens by itself. <!-- 261105Cl 監査: FormElectronDiffraction_VisibleChanged (f98bc0d) -->
+Hiding the Diffraction Simulator also hides all of its child windows (spot information, detector geometry, CBED, dynamic compression, TEM holder simulation and the ALCHEMI simulator). When the simulator is shown again, only the CBED window (in convergence mode) reopens by itself.
 
 ---
 
@@ -48,14 +48,12 @@ Look up the page you need from the combination of **Wave source** and **Optics**
 | X-ray | Back Laue (X-ray) | Back-reflection Laue | [X-ray Diffraction Simulation](5-x-ray-neutron-diffraction.md) |
 | Neutron | Parallel beam | Neutron diffraction | [neutron section of X-ray Diffraction Simulation](5-x-ray-neutron-diffraction.md) |
 
-<!-- 261105Cl コードから起こした修正。別担当がコードと再照合済み (誤りは訂正) (根拠: FormDiffractionSimulator.cs:WaveLengthControl_WaveSourceChanged, radioButtonBeamParallel_CheckedChanged; FormDiffractionSimulator.resx) -->
 > **Note**: The incident-beam (**Optics**) choices depend on the radiation type. For electrons: **Parallel beam, Precession (electron), Convergence (electron)**; for X-rays: **Parallel beam, Precession (X-ray, ZOLZ), Back Laue (X-ray)**; for neutrons: **Parallel beam** only. Changing the wave source always resets the optics to **Parallel beam**. Selecting **Precession (electron)** or **Convergence (electron)** automatically switches the intensity calculation to **Dynamical theory**; **Dynamical theory** is offered only for electrons (selecting X-ray or neutron falls back to **Kinematical & exc. error**). Back Laue uses a white (polychromatic) beam.
 
 ---
 
 ## Keyboard & mouse shortcuts
 
-<!-- 261105Cl コードから起こした修正。別担当がコードと再照合済み (誤りは訂正) (根拠: FormDiffractionSimulator.cs:graphicsBox_MouseWheel / graphicsBox_MouseUp; GraphicsBox.cs:GetWheelZoomFactor) -->
 These apply to the diffraction-pattern window shared by the X-ray, SAED, and PED simulations. Dragging on the pattern rotates the **crystal**. Zoom with the mouse wheel or with right-click / right-drag.
 
 | Shortcut | Action |
@@ -69,7 +67,7 @@ These apply to the diffraction-pattern window shared by the X-ray, SAED, and PED
 | Mouse wheel | Zoom in / out by ×2 per notch; the point under the cursor is brought to the centre of the view (with **Fix** ticked, the fixed centre is kept instead) |
 | Right-click | Zoom out (×1/1.2) |
 | Right-drag a box | Zoom in to the selected region |
-| Right double-click the status bar | Copy a text summary of the current settings: crystal and Euler angles, source, energy, wavelength, optics, spot shape, intensity calculation (for **Dynamical** also the thickness, the number of diffracted waves and, for PED, the precession angle) and the detector geometry <!-- 261105Cl 監査: statusStrip1_MouseDown (C24) --> |
+| Right double-click the status bar | Copy a text summary of the current settings: crystal and Euler angles, source, energy, wavelength, optics, spot shape, intensity calculation (for **Dynamical** also the thickness, the number of diffracted waves and, for PED, the precession angle) and the detector geometry |
 | Right double-click a lit layer button (**Spots** / **Kikuchi lines** / **Debye rings** / **Scale**) | Blink that layer on and off |
 
 These combinations are also listed in the window's **Shortcut hints** menu.
@@ -79,7 +77,7 @@ The auxiliary windows opened from here add a few more:
 | Shortcut | Action |
 |----------|--------|
 | Left double-click the stereonet — **TEM holder** | Set the holder tilt to that point |
-| Arrow keys — **TEM holder** | Step the holder tilt (tick **Enable arrow keys** first; only while the holder window is active) <!-- 261106Cl 作者の決定 D25 --> |
+| Arrow keys — **TEM holder** | Step the holder tilt (tick **Enable arrow keys** first; only while the holder window is active) |
 | Drop a `.prm` file or an image — **Detector geometry** | Load detector geometry / overlay image |
 | Drop a `.txt` profile — **Dynamic compression** | Load position/time/pressure profiles (choose the time with the **Time** slider; drag the vertical lines in the graph to set front/back) |
 
@@ -112,8 +110,7 @@ See "Keyboard & mouse shortcuts" at the top of this page.
 
 ### Mouse position
 
-<!-- 261105Cl コードから起こした修正。別担当がコードと再照合済み (誤りは訂正) (根拠: FormDiffractionSimulator.cs:graphicsBox_MouseMove, checkBoxMousePositionDetailes_CheckedChanged) -->
-The **Mouse position:** line above the pattern shows, for the cursor position, *d* and *d*⁻¹ (in nm and nm⁻¹ or Å and Å⁻¹, following the main window's length unit) and 2θ <!-- 261106Cl 作者の決定 C2 --> (in degrees and in rad, or mrad below 0.1 rad). Ticking **Details** adds three coordinate read-outs: the detector coordinates (mm, origin = foot of the perpendicular from the sample), the real-space coordinates (mm, origin = crystal), and the reciprocal-space coordinates (nm⁻¹). In Back Laue mode the *d* and reciprocal-space values are shown as "-", and 2θ is the scattering angle, i.e. 180° minus the angle from the beam axis (180° at the beam hole in the centre). <!-- 261105Cl 監査: Back Laue の 2θ (C13) -->
+The **Mouse position:** line above the pattern shows, for the cursor position, *d* and *d*⁻¹ (in nm and nm⁻¹ or Å and Å⁻¹, following the main window's length unit) and 2θ (in degrees and in rad, or mrad below 0.1 rad). Ticking **Details** adds three coordinate read-outs: the detector coordinates (mm, origin = foot of the perpendicular from the sample), the real-space coordinates (mm, origin = crystal), and the reciprocal-space coordinates (nm⁻¹). In Back Laue mode the *d* and reciprocal-space values are shown as "-", and 2θ is the scattering angle, i.e. 180° minus the angle from the beam axis (180° at the beam hole in the centre).
 
 ---
 
@@ -121,11 +118,10 @@ The **Mouse position:** line above the pattern shows, for the cursor position, *
 
 ![File menu](../../assets/cap-en-auto/FormDiffractionSimulator.toolStripContainer1.menuStrip1.fileToolStripMenuItem.png)
 
-<!-- 261105Cl コードから起こした修正。別担当がコードと再照合済み (誤りは訂正) (根拠: FormDiffractionSimulator.Designer.cs:fileToolStripMenuItem; FormDiffractionSimulator.cs:radioButtonIntensityCalculationMethod_CheckedChanged, FormDiffractionSimulatorCBED.cs:FormDiffractionSimulatorCBED_VisibleChanged) -->
 | Menu item | Description |
 |-----------|-------------|
-| **Save image** | Save the displayed diffraction pattern, **As image (PNG format)** or **As metafile (EMF/SVG/PDF)**. For a metafile, the file type in the save dialog chooses EMF, SVG or PDF; all three keep the spots, indices and labels as vectors. SVG and PDF normally preserve text. PDF embeds fonts where permitted and can convert text to outlines. <!-- 261219Cl SVG・PDF の保存 (4aef2b1a・88bb3ba1) --> |
-| **Save detector area** | Save only the detector-area crop (PNG / EMF / SVG / PDF) on the detector's pixel grid. Shown only while the detector area is displayed. You are asked whether to include the overlapped image only when one is loaded. <!-- 261105Cl 監査: SaveOrCopyDetector (C18) --> |
+| **Save image** | Save the displayed diffraction pattern, **As image (PNG format)** or **As metafile (EMF/SVG/PDF)**. For a metafile, the file type in the save dialog chooses EMF, SVG or PDF; all three keep the spots, indices and labels as vectors. SVG and PDF normally preserve text. PDF embeds fonts where permitted and can convert text to outlines. |
+| **Save detector area** | Save only the detector-area crop (PNG / EMF / SVG / PDF) on the detector's pixel grid. Shown only while the detector area is displayed. You are asked whether to include the overlapped image only when one is loaded. |
 | **Save CBED disks** | CBED mode only: save the computed disks **As individual images (PNG / TIFF format)** or **as collective image (PNG / Tiff format)**. Always the CBED disks, also while the detector area is displayed. |
 | **Copy** | Copy the displayed image to the clipboard (**as image** / **as metafile (EMF)**). |
 | **Copy detector area** | Copy only the detector-area crop on the detector's pixel grid. Shown only while the detector area is displayed. You are asked whether to include the overlapped image only when one is loaded. |
@@ -137,7 +133,6 @@ The **Mouse position:** line above the pattern shows, for the cursor position, *
 
 ![Preset menu](../../assets/cap-en-auto/FormDiffractionSimulator.toolStripContainer1.menuStrip1.presetToolStripMenuItem.png)
 
-<!-- 261105Cl コードから起こした修正。別担当がコードと再照合済み (誤りは訂正) (根拠: FormDiffractionSimulator.cs:presetToolStripMenuItem_Click; FormDiffractionSimulator.Designer.cs:presetToolStripMenuItem) -->
 Fixed wave-source presets that only set the radiation and its energy: **Electron 300 kV**, **Electron 200 kV**, **Electron 120 kV**, **X-ray 30 keV**, **X-ray 20 keV**, **X-ray 17.48 keV (MoKα₁)** and **X-ray 8.048 keV (CuKα₁)** (the last two select the Mo and Cu Kα₁ lines, respectively). The presets do not store detector geometry, tab settings or spot properties. Changing the wave source resets **Optics** to **Parallel beam**.
 
 ### Options and Help menus
@@ -160,7 +155,7 @@ Fixed wave-source presets that only set the radiation and its energy: **Electron
 | Kikuchi | Show / hide the Kikuchi-line layer |
 | Debye | Show / hide the Debye-ring layer |
 | Scale | Show / hide the scale-line layer |
-| Index / d / 1/d / Distance / 2θ / χ / Excitation error / Intens. <!-- 261106Cl 作者の決定 C11, C1 --> | Choice of label attached to each spot |
+| Index / d / 1/d / Distance / 2θ / χ / Excitation error / Intens. | Choice of label attached to each spot |
 
 ---
 
@@ -170,20 +165,19 @@ Fixed wave-source presets that only set the radiation and its energy: **Electron
 
 ![Screen](../../assets/cap-en-auto/FormDiffractionSimulator.toolStripContainer1.flowLayoutPanel6.groupBoxMonitor.png)
 
-<!-- 261105Cl コードから起こした修正。別担当がコードと再照合済み (誤りは訂正) (根拠: FormDiffractionSimulator.Designer.cs:numericBoxResolution, comboBoxCenter; FormDiffractionSimulator.cs:FixedCenter, radioButtonResoUnit_CheckedChanged) -->
 | Item | Description |
 |------|-------------|
 | **Resolution** | The size of one screen pixel, in **mm/px** (on the detector plane) or **nm⁻¹/px** (selectable; default 0.08 mm/px). It need not be the actual detector pixel size; it is treated as a display scale and is updated automatically when you zoom with the mouse. |
 | **Size (W×H)** | Pixel width and height of the drawing area. Depending on your display resolution, very large values may not be settable. |
 | **Set the center to / Fix** | Puts the centre of the drawing area on the **perpendicular foot**, the **direct spot**, or the **detector** centre (the last only when a detector area is defined). With **Fix** ticked (default) the centre stays there: mouse panning is disabled and zooming keeps that centre. |
-| **Horizontal flip / Vertical flip / Negative image** | Geometric flips (horizontal / vertical) and colour inversion of the pattern: **Negative image** inverts the background, spots, labels, Kikuchi lines, forbidden reflections, direct spot, perpendicular foot, Debye rings and scale lines (crystal colours, the colour scales of the Gaussian display, the 3-D view and an overlapped image are not inverted). <!-- 261105Cl 監査: checkBoxNegativeImage_CheckedChanged (C21) --> Use these to match the orientation or contrast of an experimental image. |
+| **Horizontal flip / Vertical flip / Negative image** | Geometric flips (horizontal / vertical) and colour inversion of the pattern: **Negative image** inverts the background, spots, labels, Kikuchi lines, forbidden reflections, direct spot, perpendicular foot, Debye rings and scale lines (crystal colours, the colour scales of the Gaussian display, the 3-D view and an overlapped image are not inverted). Use these to match the orientation or contrast of an experimental image. |
 | **Reciprocal space** | Opens a 3-D view of the Ewald sphere and the reciprocal-lattice points beside the pattern, visualizing which reflections are excited. Its **Options** panel sets the colours (spots near / away from the Ewald sphere, Ewald sphere, origin, direction guide), the 3-D spot radius (nm⁻¹), the relative-intensity threshold (%), transparency of spots away from the Ewald sphere, labels, and the view direction (arrow buttons with an angular **Step**, **Reset view**). |
 
 ### Detector (camera length)
 
 ![Detector (camera length)](../../assets/cap-en-auto/FormDiffractionSimulator.toolStripContainer1.flowLayoutPanel6.panelDetectorAndMisc.groupBoxDetectorGeometry.png)
 
-- **Camera length 2** : Distance (mm) from the sample to the foot of the perpendicular dropped on the detector plane (default 1000 mm). It equals the usual camera length when the detector is not tilted (τ = 0). <!-- 261105Cl コードから起こした修正。別担当がコードと再照合済み (誤りは訂正) (根拠: FormDiffractionSimulator.cs:CameraLength2, DetectorRotation; FormDiffractionSimulator.Designer.cs:numericBoxCameraLength2) -->
+- **Camera length 2** : Distance (mm) from the sample to the foot of the perpendicular dropped on the detector plane (default 1000 mm). It equals the usual camera length when the detector is not tilted (τ = 0).
 - **Details** : Opens the detector-geometry settings window (see [Detector geometry](#detector-geometry) below).
 
 ### Misc
@@ -199,8 +193,7 @@ Fixed wave-source presets that only set the radiation and its energy: **Electron
 
 ![TEM holder simulation](../../assets/cap-en-auto/FormDiffractionSimulatorHolder.png)
 
-<!-- 261105Cl コードから起こした修正。別担当がコードと再照合済み (誤りは訂正) (根拠: FormDiffractionSimulatorHolder.cs:tiltByArrowKey, buttonLink_Click; FormDiffractionSimulatorHolder.Designer.cs) -->
-Opens a window that links the diffraction pattern to a double-tilt **TEM holder** (**Tilt X** = primary, **Tilt Y** = secondary rotation). Setting the holder tilt angles updates the pattern and the crystal orientation, and the reachable orientations can be shown on a stereonet (added in v4.914). **Link to current direction** takes the current crystal orientation as the holder's reference (at the given Tilt X / Tilt Y); **TEM-specific settings** give the screen direction toward which a positive Tilt X moves the beam over the crystal (default −29°; the Tilt X rotation axis lies 90° from it) and the polarity of Tilt Y (+: a positive Tilt Y moves the beam 90° counterclockwise from that direction), and **↻ rotate 180°** turns the crystal by 180° about the beam (always about the beam axis, even when an axis or plane is fixed in the main window). Left double-click on the stereonet sets the holder tilt to that point, and ticking **Enable arrow keys** lets ←/→ step Tilt X and ↑/↓ step Tilt Y (step 0.1–2°, default 0.2°). The arrow keys tilt the holder only while this window is active. <!-- 261106Cl 作者の決定 D25 --> When the window is shown again after being hidden (with the simulator), or when Tilt X / Tilt Y is changed, a rotation or a change of crystal made in the meantime is taken as the new reference: the current orientation is treated as the orientation at the present tilt, and the zone-axis list is rebuilt for the current crystal. <!-- 261105Cl 監査: FormDiffractionSimulatorHolder.cs OnVisibleChanged / numericBoxTilt_ValueChanged (54e23f0) -->
+Opens a window that links the diffraction pattern to a double-tilt **TEM holder** (**Tilt X** = primary, **Tilt Y** = secondary rotation). Setting the holder tilt angles updates the pattern and the crystal orientation, and the reachable orientations can be shown on a stereonet (added in v4.914). **Link to current direction** takes the current crystal orientation as the holder's reference (at the given Tilt X / Tilt Y); **TEM-specific settings** give the screen direction toward which a positive Tilt X moves the beam over the crystal (default −29°; the Tilt X rotation axis lies 90° from it) and the polarity of Tilt Y (+: a positive Tilt Y moves the beam 90° counterclockwise from that direction), and **↻ rotate 180°** turns the crystal by 180° about the beam (always about the beam axis, even when an axis or plane is fixed in the main window). Left double-click on the stereonet sets the holder tilt to that point, and ticking **Enable arrow keys** lets ←/→ step Tilt X and ↑/↓ step Tilt Y (step 0.1–2°, default 0.2°). The arrow keys tilt the holder only while this window is active. When the window is shown again after being hidden (with the simulator), or when Tilt X / Tilt Y is changed, a rotation or a change of crystal made in the meantime is taken as the new reference: the current orientation is treated as the orientation at the present tilt, and the zone-axis list is rebuilt for the current crystal.
 
 ---
 
@@ -210,7 +203,6 @@ Opens a window that links the diffraction pattern to a double-tilt **TEM holder*
 
 ![General tab](../../assets/cap-en-auto/FormDiffractionSimulator.toolStripContainer1.panelMain.tabControl.tabPageGeneral.png)
 
-<!-- 261105Cl コードから起こした修正。別担当がコードと再照合済み (誤りは訂正) (根拠: FormDiffractionSimulator.Designer.cs:tabPageGeneral (groupBoxStringSize, groupBoxColor)) -->
 Sets the label **Text size**, and the colours of the label **Text**, the **Foot of the perpendicular from the sample** marker, the **Direct position** marker and the **Background** (the two markers can each be switched off). Spot colours are set in **Appearance** (see the mode pages); Kikuchi-line, Debye-ring and scale-line colours in their own tabs. The settings here apply to all rendering modes.
 
 ### Kikuchi lines
@@ -221,11 +213,11 @@ Sets the label **Text size**, and the colours of the label **Text**, the **Foot 
 
 Active when Kikuchi lines are enabled on the toolbar.
 
-- **Reflection selection** : Choose which reflections generate the Kikuchi lines. Either **Structure factor** (the **Top** *N* reflections by $\lvert F_{hkl}\rvert$, including any consecutive symmetry-equivalent reflections at the cutoff; 1–1000, default 100) or **1/d cutoff** (all reflections whose 1/d is below the threshold; 0–100 nm⁻¹, default 10). <!-- 261105Cl コードから起こした修正。別担当がコードと再照合済み (誤りは訂正) (根拠: FormDiffractionSimulator.Designer.cs:numericBoxKikuchiThresholdOfStructureFactor/OfLength; FormDiffractionSimulator.cs:コンストラクタ (comboBoxKikuchiMode/Quality/Scale.SelectedIndex)) -->
+- **Reflection selection** : Choose which reflections generate the Kikuchi lines. Either **Structure factor** (the **Top** *N* reflections by $\lvert F_{hkl}\rvert$, including any consecutive symmetry-equivalent reflections at the cutoff; 1–1000, default 100) or **1/d cutoff** (all reflections whose 1/d is below the threshold; 0–100 nm⁻¹, default 10).
 - **Mode** : How the Kikuchi lines are drawn (default **Kinematical**). The settings below the combo box change with the mode.
     - **Geometric** : all selected lines in a single fixed colour.
     - **Kinematical** : line darkness follows the kinematical relative intensity of each reflection.
-    - **Dynamical** : two-beam dynamical excess/deficient band profiles fed by a thermal-diffuse-scattering source, computed in a background thread. Excess bands appear on the high-angle side and deficient features toward the direct beam; the specimen thickness is shared with the intensity settings. Geometric lines are drawn as a fallback while the computation runs. Dynamical bands are computed for an **Electron** beam only; for X-rays and neutrons the lines are drawn as geometric lines and the notice reads *Electron beam only: drawn as lines*. Only the relative profile shapes are meaningful; treat the excess/deficient asymmetry of weak bands as a guide only. <!-- 261105Cl 監査: DrawKikuchiLine / UpdateKikuchiNotice -->
+    - **Dynamical** : two-beam dynamical excess/deficient band profiles fed by a thermal-diffuse-scattering source, computed in a background thread. Excess bands appear on the high-angle side and deficient features toward the direct beam; the specimen thickness is shared with the intensity settings. Geometric lines are drawn as a fallback while the computation runs. Dynamical bands are computed for an **Electron** beam only; for X-rays and neutrons the lines are drawn as geometric lines and the notice reads *Electron beam only: drawn as lines*. Only the relative profile shapes are meaningful; treat the excess/deficient asymmetry of weak bands as a guide only.
 - **Geometric / Kinematical settings** : **Kikuchi line color** and **Line width**.
 - **Dynamical settings** :
     - **Excess** / **Deficient** : Colours of the bright (positive contrast) and dark (negative contrast) sides of the bands.
@@ -235,7 +227,7 @@ Active when Kikuchi lines are enabled on the toolbar.
     - **Scale** : Brightness-compression curve (Linear / Log / Tanh; default Tanh). These are visualization transforms, not physical camera responses.
     - **Lock brightness** : Freezes the brightness normalization, e.g. to compare different orientations or thicknesses.
     - The grey notice line reports the source/loss mismatch tag, the number of bands drawn, and diagnostics. *B→0.5 Å²* means that for atoms whose *B* is unset or practically zero, *B* = 0.5 Å² is used in both the diffuse source and the absorption during propagation. The crystal itself is not changed.
-- (The former separate **Threshold** parameter no longer exists; reflections are limited only by the selection above.) <!-- 261105Cl コードから起こした修正。別担当がコードと再照合済み (誤りは訂正) (根拠: FormDiffractionSimulator.Designer.cs:tabPageKikuchi (旧 Threshold コントロールは存在しない)) -->
+- (The former separate **Threshold** parameter no longer exists; reflections are limited only by the selection above.)
 
 ### Debye rings
 
@@ -244,7 +236,7 @@ Active when Kikuchi lines are enabled on the toolbar.
 Active when Debye rings are enabled on the toolbar.
 
 - **Ignore diffraction intensity** : If checked, all Debye rings are drawn with the same colour and intensity (ignoring the crystal structure factor). Use it for a purely geometric comparison.
-- **Show index labels** : If checked, the indices {*hkl*} appear near each ring (four indices {*hkil*} when the main window's **Options ▸ Use Miller-Bravais (hkil) index** is on and the crystal uses hexagonal axes). <!-- 261105Cl 監査: DrawDebyeRing (C23)。ラベルは波かっこ -->
+- **Show index labels** : If checked, the indices {*hkl*} appear near each ring (four indices {*hkil*} when the main window's **Options ▸ Use Miller-Bravais (hkil) index** is on and the crystal uses hexagonal axes).
 
 ### Scale
 
@@ -254,18 +246,16 @@ Active when the scale lines are enabled on the toolbar.
 
 - **2θ / Azimuth scale lines** : **2θ** represents constant scattering angle (concentric circles), **Azimuth** represents constant azimuth angle (radial lines from the centre). The colours are independently configurable. In Back Laue mode the 2θ labels are scattering angles, so the centre is 180°.
 - **Line width** : Thickness of the scale lines.
-- **Division** : Density of the scale lines, **Fine** / **Medium** (default) / **Coarse**. <!-- 261105Cl コードから起こした修正。別担当がコードと再照合済み (誤りは訂正) (根拠: FormDiffractionSimulator.Designer.cs:radioButtonScaleDivisionFine/Medium/Coarse) -->
+- **Division** : Density of the scale lines, **Fine** / **Medium** (default) / **Coarse**.
 - **Show scale labels** : Whether to draw numeric labels on the scale lines.
 
-<!-- 261105Cl コードから起こした修正。別担当がコードと再照合済み (誤りは訂正) (根拠: FormDiffractionSimulator.Designer.cs:tabControl (タブは General/Kikuchi/Debye/Scale の 4 枚のみ)) -->
 (There is no separate *Misc* tab; the mouse **Rotation sensitivity** is in the **Misc** group of the right-hand panel, see [Misc](#misc) above.)
 
 ---
 
 ## Diffraction spot information {#diffraction-spot-information}
 
-<!-- 261105Cl コードから起こした修正。別担当がコードと再照合済み (誤りは訂正) (根拠: FormDiffractionSimulator.cs:ButtonDetailsOfSpots_Click; FormDiffractionSpotInfo.cs:SetTable(double, Crystal)) -->
-Lists the calculated quantities for each reflection. Open it with the **Spot details** button in the intensity-calculation panel. For electrons, the table includes the crystal potentials and $P_g$, $Q_g$. The Φ, intensity and cumulative intensity columns are meaningful in dynamical SAED and PED. In CBED, the selected thickness appears above the table. The amplitudes and intensities within the disks are not listed. For X-rays and neutrons, $S_g$, $P_g$ and $Q_g$ are computed with the actual wavelength (no refraction correction), the potential columns and the potential-unit selector are hidden, and the accelerating voltage, $m/m_0$ and $v/c$ are shown as "-". <!-- 261105Cl 監査: FormDiffractionSpotInfo.cs SetTable (C 組) -->
+Lists the calculated quantities for each reflection. Open it with the **Spot details** button in the intensity-calculation panel. For electrons, the table includes the crystal potentials and $P_g$, $Q_g$. The Φ, intensity and cumulative intensity columns are meaningful in dynamical SAED and PED. In CBED, the selected thickness appears above the table. The amplitudes and intensities within the disks are not listed. For X-rays and neutrons, $S_g$, $P_g$ and $Q_g$ are computed with the actual wavelength (no refraction correction), the potential columns and the potential-unit selector are hidden, and the accelerating voltage, $m/m_0$ and $v/c$ are shown as "-".
 
 ![Diffraction spot information](../../assets/cap-en-auto/FormDiffractionSpotInfo.png)
 
@@ -298,10 +288,10 @@ The schematic (top left) shows the vectors on the Ewald sphere and defines the q
 
 ### Potential units and other controls
 
-- **Unit of potential** : Switches the displayed potential between **Vg [eV]** (electron potential energy, eV) and **Ug [nm⁻²]** (the scaled quantity $U_g = (2 m_0/h^2)\, V_g$ that enters the Bloch-wave equations). The column headers change accordingly between *Vg / V'g* and *Ug / U'g*. Shown for electrons only. <!-- 261106Cl 作者の決定 C5 -->
+- **Unit of potential** : Switches the displayed potential between **Vg [eV]** (electron potential energy, eV) and **Ug [nm⁻²]** (the scaled quantity $U_g = (2 m_0/h^2)\, V_g$ that enters the Bloch-wave equations). The column headers change accordingly between *Vg / V'g* and *Ug / U'g*. Shown for electrons only.
 - Above the table, the accelerating voltage, wavelength ($\lambda = 1/k_\text{vac}$), relativistic mass ratio $m/m_0$, speed ratio $v/c$, lattice volume, sample thickness, and (in CBED mode) the convergence semi-angle α are shown. The thickness appears only for a **Dynamical** calculation (in CBED mode, the thickness of the CBED window) and the semi-angle only in CBED mode; otherwise they read "-".
 - **Note 1:** the unit of length is **nm**, not Å. **Note 2:** the unit of wavenumber is **1/nm**, not 2π/nm.
-- **Effective digit** : number of significant digits shown in the table (1–16, default 4). **Auto-fit column widths** : adjusts the column widths to the contents. **Copy to clipboard** : exports the table as text that can be pasted into a spreadsheet. **Save as CSV** : writes the same table (the visible columns) to a CSV file; the decimal separator is always a period, so the file stays valid in comma-decimal locales. **Copy to clipboard** and **Save as CSV** work even when the table has a single row. Both start with `# key: value` lines giving the conditions (source, accelerating voltage or energy, wavelength, thickness, convergence semi-angle in CBED, crystal, Euler angles, calculation mode), and the column headers carry units, e.g. `d (nm)`, `Sg (nm⁻¹)`, `Qg (nm⁻²)`. Copy keeps the indices in one cell. CSV uses separate columns for h, k, l (h, k, i, l for four indices). <!-- 261106Cl 作者の決定 C22 -->
+- **Effective digit** : number of significant digits shown in the table (1–16, default 4). **Auto-fit column widths** : adjusts the column widths to the contents. **Copy to clipboard** : exports the table as text that can be pasted into a spreadsheet. **Save as CSV** : writes the same table (the visible columns) to a CSV file; the decimal separator is always a period, so the file stays valid in comma-decimal locales. **Copy to clipboard** and **Save as CSV** work even when the table has a single row. Both start with `# key: value` lines giving the conditions (source, accelerating voltage or energy, wavelength, thickness, convergence semi-angle in CBED, crystal, Euler angles, calculation mode), and the column headers carry units, e.g. `d (nm)`, `Sg (nm⁻¹)`, `Qg (nm⁻²)`. Copy keeps the indices in one cell. CSV uses separate columns for h, k, l (h, k, i, l for four indices).
 
 ---
 
@@ -315,14 +305,13 @@ A window for the detailed setup of the detector geometry (camera length, tilt, r
 
 ![Detector geometry settings](../../assets/cap-en-auto/FormDiffractionSimulatorGeometry.panelDetectorGeometry.png)
 
-<!-- 261105Cl コードから起こした修正。別担当がコードと再照合済み (誤りは訂正) (根拠: FormDiffractionSimulatorGeometry.Designer.cs; FormDiffractionSimulatorGeometry.cs:FormDiffractionSimulatorGeometry_DragDrop) -->
-Specify the reflection geometry: **Camera length 2** (mm, 1–10000, default 1000), and the detector tilt **τ** (−200 to 200°) about an in-plane axis at azimuth **φ**. For Back Laue (back-reflection Laue) only **Camera length 2** is used: the pattern is always projected onto a detector perpendicular to the beam on the source side, and τ / φ are not applied to that projection. Dropping a `.prm` file loads the items stored in it — the source (X-ray element and line, electron or neutron) with its wavelength, camera length 2, τ, φ, foot position, pixel size and detector size — and turns on the detector area; items not in the file are left unchanged. <!-- 261105Cl 監査: FormDiffractionSimulatorGeometry_DragDrop (952b457)。以前の「常に X 線・任意波長」は誤り -->
+Specify the reflection geometry: **Camera length 2** (mm, 1–10000, default 1000), and the detector tilt **τ** (−200 to 200°) about an in-plane axis at azimuth **φ**. For Back Laue (back-reflection Laue) only **Camera length 2** is used: the pattern is always projected onto a detector perpendicular to the beam on the source side, and τ / φ are not applied to that projection. Dropping a `.prm` file loads the items stored in it — the source (X-ray element and line, electron or neutron) with its wavelength, camera length 2, τ, φ, foot position, pixel size and detector size — and turns on the detector area; items not in the file are left unchanged.
 
 ### Detector area and overlapped image
 
 ![Detector area and overlapped image](../../assets/cap-en-auto/FormDiffractionSimulatorGeometry.panelDetectorAreaAndOverlappedImage.png)
 
-Tick **Set detector area & overlapped image.** to specify the detector: size in pixels (default 1024 × 1024), **Pixel size** (mm, default 0.1) and the **Foot** position **fx, fy** (px, default 512, 512) — the foot of the perpendicular from the sample to the detector plane, which coincides with the direct-beam position only when the detector is not tilted (τ = 0). <!-- 261105Cl 監査: numericBoxFootX/Y.ToolTip, convertDetectorToReal --> An experimental image can be loaded (**Load** or drop) and overlaid with **Opacity**, **Gradient** (positive/negative film), **Scale 1** (log/linear), **Scale 2** (Gray / Cold-warm / Spectrum / Fire), **Max/Min int.**, **Rot 90°** and **Clear**. Loading an `.ipa` image sets τ = 0 (the file carries no tilt), puts the foot at the image centre and sets camera length 2 to the film distance. A file that cannot be read as a `.prm` file or an image is reported with a message. <!-- 261105Cl 監査: ReadImage / showCannotRead (4dc847a) --> **Schematic diagram** shows a sketch of the geometry. Use this to overlay the simulated pattern and an experimental image and fine-tune the detector geometry.
+Tick **Set detector area & overlapped image.** to specify the detector: size in pixels (default 1024 × 1024), **Pixel size** (mm, default 0.1) and the **Foot** position **fx, fy** (px, default 512, 512) — the foot of the perpendicular from the sample to the detector plane, which coincides with the direct-beam position only when the detector is not tilted (τ = 0). An experimental image can be loaded (**Load** or drop) and overlaid with **Opacity**, **Gradient** (positive/negative film), **Scale 1** (log/linear), **Scale 2** (Gray / Cold-warm / Spectrum / Fire), **Max/Min int.**, **Rot 90°** and **Clear**. Loading an `.ipa` image sets τ = 0 (the file carries no tilt), puts the foot at the image centre and sets camera length 2 to the film distance. A file that cannot be read as a `.prm` file or an image is reported with a message. **Schematic diagram** shows a sketch of the geometry. Use this to overlay the simulated pattern and an experimental image and fine-tune the detector geometry.
 
 See also [Detector coordinate system](../appendix/a1-coordinate-system/2-diffraction.md) for the coordinate-system definitions.
 
@@ -332,8 +321,7 @@ See also [Detector coordinate system](../appendix/a1-coordinate-system/2-diffrac
 
 ![Dynamic compression](../../assets/cap-en-auto/FormDiffractionSimulatorDynamicCompression.png)
 
-<!-- 261105Cl コードから起こした修正。別担当がコードと再照合済み (誤りは訂正) (根拠: FormDiffractionSimulatorDynamicCompression.cs:FormDiffractionSimulatorDynamicCompression_DragDrop, buttonPaste_Click, graphControl1_LinePositionChanged) -->
-A window for simulating diffraction from a shock-compressed (dynamic-compression) sample. Drop a tab-separated `.txt` file with three columns (depth in µm, time in ns, pressure in MBar) to load pressure profiles for each time; the horizontal axis of the graph is the depth (µm); the **Time** slider (ns) selects the profile shown in the graph. The two vertical lines in the graph (**Front** / **Back**) can be dragged to set the compression front and back. The window also holds the compression model (**2018 model** or **2019 model**), shock-wave speed **Us** and release-wave speed **Ur** (km/s), **EOS** (K0, K'0), **Shocked plane** / **Slip plane**, rotation distributions of the compressed and released areas, the mass absorption coefficient, the Ω stepping and **Save patterns** (`#.tif`), and runs with **Simulate**. With a rotation width σ of 0 (or **Angle divisions** set to 0), only one rotation angle is calculated for each rotation axis. Whether the run succeeds or fails, the crystal and its orientation are restored afterwards. <!-- 261105Cl 監査: FormDiffractionSimulatorDynamicCompression.cs execute / buttonSimulate_Click (fb26838, 4a21154, 8461e90) -->
+A window for simulating diffraction from a shock-compressed (dynamic-compression) sample. Drop a tab-separated `.txt` file with three columns (depth in µm, time in ns, pressure in MBar) to load pressure profiles for each time; the horizontal axis of the graph is the depth (µm); the **Time** slider (ns) selects the profile shown in the graph. The two vertical lines in the graph (**Front** / **Back**) can be dragged to set the compression front and back. The window also holds the compression model (**2018 model** or **2019 model**), shock-wave speed **Us** and release-wave speed **Ur** (km/s), **EOS** (K0, K'0), **Shocked plane** / **Slip plane**, rotation distributions of the compressed and released areas, the mass absorption coefficient, the Ω stepping and **Save patterns** (`#.tif`), and runs with **Simulate**. With a rotation width σ of 0 (or **Angle divisions** set to 0), only one rotation angle is calculated for each rotation axis. Whether the run succeeds or fails, the crystal and its orientation are restored afterwards.
 
 ---
 

@@ -4,7 +4,7 @@ This window represents the rotational state of a crystal as a 3×3 matrix and co
 
 ![Rotation Geometry](../assets/cap-en-auto/FormRotationMatrix.png)
 
-ReciPro uses three Euler angles — **Ψ**, **Θ**, and **Φ** — applied in **Z–X–Z** order. However, this convention does not necessarily match the goniometer axes of your actual instrument. The **Rotation Geometry** window lets you convert ReciPro's Euler angles to goniometer angles for supported combinations of the positive laboratory X, Y and Z axes, supporting goniometer adjustment in the laboratory. <!-- 261105Cl 監査: 画面の欄の見出し・ツールチップ (Φ, Θ, Ψ) に合わせ θ → Θ に統一 -->
+ReciPro uses three Euler angles — **Ψ**, **Θ**, and **Φ** — applied in **Z–X–Z** order. However, this convention does not necessarily match the goniometer axes of your actual instrument. The **Rotation Geometry** window lets you convert ReciPro's Euler angles to goniometer angles for supported combinations of the positive laboratory X, Y and Z axes, supporting goniometer adjustment in the laboratory.
 
 ---
 
@@ -28,7 +28,7 @@ The small *Axes* and *Objects* views have zoom and pan disabled. There are no ke
 
 The left half of the window shows the rotation state in the "ReciPro coordinate system".
 
-- **Φ, Θ, Ψ** are read-only boxes that show the current orientation (the Euler angles of the Main window). Rotations made while this window is closed are shown when it is reopened. <!-- 261105Cl 監査: 読み取り専用の表示・開き直したときの反映 (FormRotation.cs) -->
+- **Φ, Θ, Ψ** are read-only boxes that show the current orientation (the Euler angles of the Main window). Rotations made while this window is closed are shown when it is reopened.
 - **Rotation matrix** displays the 3×3 matrix corresponding to the current rotation state.
 
 ### Φ, Θ, Ψ (Z–X–Z Euler angles)
@@ -41,7 +41,6 @@ The crystal orientation is parametrised by three rotations. Described in the **b
 
 The same rotation seen in the **fixed laboratory** frame is the reverse sequence — Ψ about $Z$, then Θ about $X$, then Φ about $Z$ — which is the description used in [Appendix A1.1](appendix/a1-coordinate-system/1-orientation.md). Both give the identical matrix $R$ below; Φ is simply the outermost (goniometer-like) axis and Ψ the innermost.
 
-<!-- 261105Cl コードから起こした修正。別担当がコードと再照合済み (誤りは訂正) (根拠: FormRotation.Designer.cs:numericBoxPhi/Theta/Psi, numericBox11–33 ReadOnly=true) -->
 The Φ, Θ, Ψ boxes and the nine matrix boxes are **read-only** displays. To change the orientation, rotate the crystal in the Main window, use **Paste from Excel**, or (with **Link** on) edit the experimental-axis angles on the right; every change is propagated to the Main window and all linked simulators.
 
 ### Rotation matrix
@@ -89,7 +88,6 @@ The 3D view shows the current rotation using three coloured tori (doughnut shape
 
 The **red**, **green**, and **blue** arrows represent the X, Y, Z axes in real-space Cartesian coordinates. These are *not* the same as the crystal axes shown in the Main window.
 
-<!-- 261105Cl コードから起こした修正。別担当がコードと再照合済み (誤りは訂正) (根拠: FormRotation.cs:createObject) -->
 The grey sphere at the centre represents the sample. The small red / green / blue spheres (labelled **+a/−a**, **+b/−b**, **+c/−c**) mark the directions of the crystal's normalised *a*, *b*, *c* axes after the rotation (larger sphere = + end). At Φ = Θ = Ψ = 0 they show the initial crystal orientation (*c* ∥ +Z, *b* in the YZ plane), so *a* and *b* coincide with +X and +Y only for orthogonal cells.
 
 > **Note**: Dragging in the OpenGL window changes only the *projection direction* of this view, not the crystal orientation itself. To rotate the crystal, use the Main window.
@@ -99,7 +97,7 @@ The grey sphere at the centre represents the sample. The small red / green / blu
 | Button | Action |
 |--------|--------|
 | Copy to Excel | Copy the 3×3 rotation matrix as tab-separated text, one row per line; it can be pasted back with **Paste from Excel** |
-| Paste from Excel | Set the rotation matrix from the clipboard (3×3, tab-separated). Values that are not a rotation matrix (orthonormal rows and columns, determinant +1) are rejected with a message; small deviations such as spreadsheet rounding (up to 10⁻³) are corrected to the nearest rotation matrix <!-- 261105Cl 監査: FormRotation.cs の Paste の検査 (RᵀR − I ≤ 1e-3, det > 0) と Copy の改行 (\r\n) --> |
+| Paste from Excel | Set the rotation matrix from the clipboard (3×3, tab-separated). Values that are not a rotation matrix (orthonormal rows and columns, determinant +1) are rejected with a message; small deviations such as spreadsheet rounding (up to 10⁻³) are corrected to the nearest rotation matrix |
 | View along beam | Match the Main window projection (Z-axis perpendicular to screen) |
 | View isometric | Switch to isometric projection |
 
@@ -111,7 +109,6 @@ The right half defines Euler angles for rotation axes chosen from the positive l
 
 ### 1st, 2nd, 3rd axes
 
-<!-- 261105Cl コードから起こした修正。別担当がコードと再照合済み (誤りは訂正) (根拠: FormRotation.cs:getExpDirections, RadioButton_CheckedChanged, checkBox1st_CheckedChanged, NumericBoxExp_ValueChanged, RotExp; FormRotation.Designer.cs) -->
 Select the rotation axis of each goniometer level (1st = upper, 2nd = middle, 3rd = lower) from **X**, **Y** or **Z** (positive directions of the laboratory frame only). The 2nd axis cannot be the same as the 1st, nor the 3rd the same as the 2nd (the conflicting radio button is disabled). The default is **X – Z – Y**. The graphics update accordingly.
 
 The angle of each axis is shown in the corresponding coloured box (yellow, light blue, pink) and can be entered directly (degrees; values outside −180…180° are wrapped). The experimental rotation is composed in the same way as ReciPro's own matrix, with the 1st axis outermost:
@@ -135,15 +132,14 @@ $$
 
 When **Link** is checked, the ReciPro coordinate system and the Experimental coordinate system are coupled: their Euler angles are adjusted so that the object orientation is consistent between the two systems.
 
-<!-- 261105Cl コードから起こした修正。別担当がコードと再照合済み (誤りは訂正) (根拠: FormRotation.cs:CheckBoxLink_CheckedChanged, SetRotation(Matrix3D), NumericBoxExp_ValueChanged; FormMain.cs:Rotate) -->
 At the moment **Link** is checked, the offset $R_{\mathrm{base}} = R_{\mathrm{exp}}^{-1} R$ between the two systems is stored, and from then on $R = R_{\mathrm{exp}}\,R_{\mathrm{base}}$. While linked:
 
 - editing an experimental angle rotates the crystal in every window;
 - an incremental rotation (arrow buttons, CTRL+SHIFT+arrows, or dragging in the Main window or other windows) is decomposed numerically into the enabled, non-**Fix**ed goniometer angles, and the crystal is set to the **nearest orientation the goniometer can reach** — so with fixed or disabled axes the crystal follows the goniometer's constraints rather than the mouse exactly;
-- the Main window's **Fix** check boxes still apply: with one of them on, the incremental rotation is made about that zone axis or plane normal before it is decomposed; <!-- 261105Cl 監査: Link 中も主窓の Fix が効く (FormMain.cs, bc75fdc4) -->
-- setting an absolute orientation — typing into the Main window's **Euler angles** boxes (the Φ, Θ, Ψ boxes of this window are read-only), **Reset rotation**, **View along** ▸ **Axis** / **Plane**, **Paste from Excel** in this window, selecting a crystal with a different orientation in the crystal list, or setting the orientation from another window (for example applying an indexing result) or from a macro — applies it exactly and **turns Link off**; the status bar of the Main window says so. The goniometer angles, the **Fix** settings and the enabled axes are kept. Tick **Link** again to link at the new orientation. Operations that leave the orientation unchanged (for example editing the crystal) keep Link on. <!-- 261106Cl 作者の決定 G-13: FormRotation.cs SetRotation(bool) -->
+- the Main window's **Fix** check boxes still apply: with one of them on, the incremental rotation is made about that zone axis or plane normal before it is decomposed;
+- setting an absolute orientation — typing into the Main window's **Euler angles** boxes (the Φ, Θ, Ψ boxes of this window are read-only), **Reset rotation**, **View along** ▸ **Axis** / **Plane**, **Paste from Excel** in this window, selecting a crystal with a different orientation in the crystal list, or setting the orientation from another window (for example applying an indexing result) or from a macro — applies it exactly and **turns Link off**; the status bar of the Main window says so. The goniometer angles, the **Fix** settings and the enabled axes are kept. Tick **Link** again to link at the new orientation. Operations that leave the orientation unchanged (for example editing the crystal) keep Link on.
 
-If the crystal is rotated while this window is closed with **Link** on, reopening the window re-bases the link on the current orientation (as if **Link** were ticked again), so neither the crystal orientation nor the goniometer angles jump. <!-- 261105Cl 監査: 開き直したときの Link の扱い (FormRotation.cs, ecdcec9a) -->
+If the crystal is rotated while this window is closed with **Link** on, reopening the window re-bases the link on the current orientation (as if **Link** were ticked again), so neither the crystal orientation nor the goniometer angles jump.
 
 ### Example workflow
 

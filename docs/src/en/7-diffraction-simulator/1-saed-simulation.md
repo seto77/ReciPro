@@ -20,7 +20,7 @@ Simulates the diffraction pattern produced when a parallel electron beam passes 
 
 ![Wave source](../../assets/cap-en-auto/FormDiffractionSimulator.groupBoxSpotProperty.panelSimulationOptions.flowLayoutPanelWaveLength.png)
 
-Set the radiation source to **Electron**. Enter the energy (keV) or wavelength (Å or nm, switchable; default Å) and the other quantity is calculated using the relativistic energy–wavelength relation. <!-- 261105Cl コードから起こした修正。別担当がコードと再照合済み (誤りは訂正) (根拠: FormDiffractionSimulator.Designer.cs:waveLengthControl, presetToolStripMenuItem) --> The initial value is 200 keV; the **Presets** menu sets 300 / 200 / 120 kV in one click. For X-ray and neutron sources, see [X-ray diffraction simulation](5-x-ray-neutron-diffraction.md).
+Set the radiation source to **Electron**. Enter the energy (keV) or wavelength (Å or nm, switchable; default Å) and the other quantity is calculated using the relativistic energy–wavelength relation. The initial value is 200 keV; the **Presets** menu sets 300 / 200 / 120 kV in one click. For X-ray and neutron sources, see [X-ray diffraction simulation](5-x-ray-neutron-diffraction.md).
 
 ---
 
@@ -44,7 +44,6 @@ Selects how spot intensities are computed.
 
 Spot size or brightness normally decreases with the radial distance of the reciprocal-lattice point from the Ewald sphere. Spots are omitted at distances of **Spot radius** or more for **Solid sphere**, and three times **Spot radius** or more for **Gaussian**. Because the crystal structure factor is ignored, this is the fastest mode and is suited to checking diffraction-spot positions.
 
-<!-- 261105Cl コードから起こした修正。別担当がコードと再照合済み (誤りは訂正) (根拠: FormDiffractionSimulator.cs:radioButtonIntensityCalculationMethod_CheckedChanged, CheckBoxExtinctionAll_CheckedChanged; FormDiffractionSimulator.Designer.cs:checkBoxExtinctionAll/Lattice, checkBoxDrawSameSize) -->
 Only in this mode, the following options appear:
 
 | Option | Description |
@@ -73,7 +72,6 @@ The Bloch-wave method (Bethe method) accounts for multiple scattering and the va
 
 Active only when **Intensity calculation = Dynamical**.
 
-<!-- 261105Cl コードから起こした修正。別担当がコードと再照合済み (誤りは訂正) (根拠: FormDiffractionSimulator.Designer.cs:numericBoxNumOfBlochWave, numericBoxThickness) -->
 | Parameter | Description |
 |-----------|-------------|
 | **Diffracted waves** | Requested number of diffracted beams (8–1000, default 240). Ties at the cutoff can increase the actual count. Check convergence by increasing the count. The cost of the eigenvalue calculation grows as $O(N^3)$ |
@@ -86,8 +84,6 @@ Active only when **Intensity calculation = Dynamical**.
 ![Appearance](../../assets/cap-en-auto/FormDiffractionSimulator.groupBoxSpotProperty.panelSimulationOptions.flowLayoutPanelAppearance.png)
 
 Controls how each diffraction spot is rendered.
-
-<!-- 261105Cl コードから起こした修正。別担当がコードと再照合済み (誤りは訂正) (根拠: FormDiffractionSimulator.cs:DrawDiffractionSpots, radioButtonPointSpread_CheckedChanged, comboBoxScaleColorScale_SelectedIndexChanged; FormDiffractionSimulator.Designer.cs:flowLayoutPanelAppearance) -->
 
 - **Solid sphere / Gaussian** : the geometric model of the reciprocal-lattice point (default **Solid sphere**). **Solid sphere** draws the cross-section (a circle) between a sphere and the Ewald sphere: the sphere radius is $R\,I^{1/3}$ for **Kinematical & exc. error** (sphere volume ∝ intensity) and $R$ for **Only excitation error**; for **Dynamical theory** a disc of radius $R\,I_\text{dyn}^{1/2}$ (area ∝ intensity) is drawn without the Ewald-sphere cut. **Gaussian** draws a 2-D Gaussian with $\sigma = R$. In the excitation-error and kinematical modes it represents a section of a 3-D Gaussian. In dynamical mode its integral is proportional to the diffraction intensity on a linear scale.
 - **Opacity** : spot opacity, from 0 to 100 %. For **Solid sphere**, 0 % is transparent and 100 % is opaque. For **Gaussian**, this setting scales the intensity-dependent opacity only with the **Gray** colour scale.
@@ -102,13 +98,12 @@ Controls how each diffraction spot is rendered.
 
 The labels overlaid on the spots are selected from the [toolbar](index.md#toolbar).
 
-<!-- 261105Cl コードから起こした修正。別担当がコードと再照合済み (誤りは訂正) (根拠: FormDiffractionSimulator.cs:DrawDiffractionSpotsLabel) -->
 | Label | Content |
 |-------|---------|
-| **Index** | Miller indices $(hkl)$; four indices $(hkil)$ when the main window's **Options ▸ Use Miller-Bravais (hkil) index** is on and the crystal uses hexagonal axes (the Kikuchi-line, Debye-ring and 3-D labels follow the same setting) <!-- 261105Cl 監査: C23 --> |
-| **d** | interplanar spacing $d$, in Å or nm following the main window's length unit <!-- 261106Cl 作者の決定 C20 --> |
-| **1/d** | reciprocal of the interplanar spacing $1/d$, in nm⁻¹ or Å⁻¹ following the main window's length unit <!-- 261106Cl 作者の決定 C2 --> |
-| **Distance** | distance on the detector from the spot to the transmitted (direct) spot (mm), measured between the drawn positions, so it also holds for a tilted detector, the X-ray precession camera and Back Laue (measured from the beam hole); not shown when the transmitted beam misses the detector <!-- 261105Cl 監査: DrawDiffractionSpotsLabel (C15)。L2 tan2θ は傾けない平板の検出器だけ --> |
+| **Index** | Miller indices $(hkl)$; four indices $(hkil)$ when the main window's **Options ▸ Use Miller-Bravais (hkil) index** is on and the crystal uses hexagonal axes (the Kikuchi-line, Debye-ring and 3-D labels follow the same setting) |
+| **d** | interplanar spacing $d$, in Å or nm following the main window's length unit |
+| **1/d** | reciprocal of the interplanar spacing $1/d$, in nm⁻¹ or Å⁻¹ following the main window's length unit |
+| **Distance** | distance on the detector from the spot to the transmitted (direct) spot (mm), measured between the drawn positions, so it also holds for a tilted detector, the X-ray precession camera and Back Laue (measured from the beam hole); not shown when the transmitted beam misses the detector |
 | **2θ** | scattering angle $2\theta$ (same definition as the concentric 2θ scale circles) |
 | **χ** | azimuth angle $\chi$, measured from the upward (12 o'clock) direction, positive clockwise (same definition as the radial azimuth scale lines) |
 | **Excit. err.** | excitation error $S_g$ in dynamical mode, or the signed radial deviation from the Ewald sphere in the other modes, in nm⁻¹ or Å⁻¹ following the main window's length unit |

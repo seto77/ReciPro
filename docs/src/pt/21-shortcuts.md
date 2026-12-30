@@ -59,7 +59,7 @@ Esses controles se aplicam ao padrão do [Simulador de Difração](7-diffraction
 | Arrastar uma caixa com o botão direito | Ampliar o zoom na região selecionada |
 | Arrastar com o botão do meio | Deslocar |
 
-<!-- 261124Cl 作者の決定: ステレオネットと EBSD の菊池パターンにもホイールズームを付け、右クリックの縮小率を全表示で 1/1.2 に揃えた -->O padrão do Simulador de Difração, o Estereonete e o padrão de Kikuchi do EBSD permitem aplicar zoom com a roda do mouse. Em geral, o centro passa para a posição do cursor. No Simulador de Difração, o centro permanece fixo se **Fixar** estiver marcada. As teclas <kbd>+</kbd> e <kbd>-</kbd> não controlam o zoom.
+O padrão do Simulador de Difração, o Estereonete e o padrão de Kikuchi do EBSD permitem aplicar zoom com a roda do mouse. Em geral, o centro passa para a posição do cursor. No Simulador de Difração, o centro permanece fixo se **Fixar** estiver marcada. As teclas <kbd>+</kbd> e <kbd>-</kbd> não controlam o zoom.
 
 ### Visualizações de imagem { #image }
 
@@ -86,7 +86,7 @@ Usadas pelos painéis de resultado do [HRTEM/STEM](9-hrtem-stem-simulator/index.
 | Clique único / clique duplo em um botão de função | Alternar essa janela / forçá-la para a frente |
 | Clique direito em um cristal na lista | Menu de contexto (Renomear / Exportar como CIF / Duplicar / Excluir) |
 | Clique duplo no rótulo do índice do eixo de zona (`[u v w]`) | Mostrar / ocultar a caixa de max-UVW |
-| Soltar um arquivo | Carregar uma lista de cristais (`.xml`, `.out`) ou um cristal (`.cif`, `.amc`) <!-- 261105Cl 監査: .cdb2 を外した (ドロップを受け付けない) --> |
+| Soltar um arquivo | Carregar uma lista de cristais (`.xml`, `.out`) ou um cristal (`.cif`, `.amc`) |
 
 ### 1. Banco de dados de cristais
 [Abrir página →](1-crystal-database.md)
@@ -133,7 +133,7 @@ A Informação de simetria não tem combinações especiais de tecla/mouse. Na I
 | Clique duplo direito na barra de status | Copiar um resumo em texto das configurações atuais |
 | Clique duplo direito em um botão de camada ativo (Spots / Kikuchi / Debye / Scale) | Fazer essa camada piscar |
 | Clique duplo esquerdo na estereonete — janela **Simulação de suporte TEM** | Definir a inclinação do suporte para esse ponto |
-| Teclas de seta — janela **Simulação de suporte TEM** | Avançar a inclinação do suporte em passos (marque **Ativar teclas de seta** antes; funciona somente enquanto a janela do suporte estiver ativa) <!-- 261106Cl 作者の決定 D25 --> |
+| Teclas de seta — janela **Simulação de suporte TEM** | Avançar a inclinação do suporte em passos (marque **Ativar teclas de seta** antes; funciona somente enquanto a janela do suporte estiver ativa) |
 | Soltar `.prm` / imagem — **Geometria do detector**, ou `.txt` — **Compressão dinâmica** | Carregar esses dados |
 
 ### 8. Trajetórias eletrônicas
@@ -174,7 +174,7 @@ A Informação de simetria não tem combinações especiais de tecla/mouse. Na I
 | Atalho | Ação |
 |----------|--------|
 | Clique duplo no padrão de Kikuchi | Selecionar a subcélula do detector sob o cursor e mostrar suas estatísticas |
-| Com a seleção **Zone axis** ativada: clique duplo esquerdo / clique esquerdo / <kbd>CTRL</kbd> + clique direito no padrão | Adicionar um ponto de eixo de zona / selecionar o ponto a até 5 pixels de tela / remover o ponto a até 5 pixels de tela (as mesmas combinações da edição de pontos no [Spot ID v2](#11-spot-id-v2)) | <!-- 261124Cl 作者の決定で変更 (旧: CTRL + 左ダブルクリックで削除、SHIFT + 左ダブルクリックで選択) -->
+| Com a seleção **Zone axis** ativada: clique duplo esquerdo / clique esquerdo / <kbd>CTRL</kbd> + clique direito no padrão | Adicionar um ponto de eixo de zona / selecionar o ponto a até 5 pixels de tela / remover o ponto a até 5 pixels de tela (as mesmas combinações da edição de pontos no [Spot ID v2](#11-spot-id-v2)) |
 
 ### 20. Macro
 [Abrir página →](20-macro/index.md)

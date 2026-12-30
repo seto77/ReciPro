@@ -29,7 +29,7 @@ Le scorciatoie per ruotare il cristallo funzionano nella finestra principale, ne
 | Doppio clic su un pulsante di funzione | Forza la visibilità della finestra e la porta in primo piano |
 | Clic destro su un cristallo nell'elenco | Menu contestuale (Rinomina / Esporta come CIF / Duplica / Elimina) |
 | Doppio clic sull'etichetta dell'indice dell'asse di zona (`[u v w]`, sotto *Orientazione attuale*) | Mostra / nasconde il riquadro max-UVW |
-| Trascina un file sulla finestra | Carica un elenco cristalli (`.xml`, `.out`; chiede se sostituire l'elenco o aggiungere) o un cristallo (`.cif`, `.amc`) <!-- 261105Cl 監査: .cdb2 はドロップで読めないので外した (FormMain.cs:FormMain_DragDrop) --> |
+| Trascina un file sulla finestra | Carica un elenco cristalli (`.xml`, `.out`; chiede se sostituire l'elenco o aggiungere) o un cristallo (`.cif`, `.amc`) |
 | <kbd>CTRL</kbd>+<kbd>SHIFT</kbd>+<kbd>ALT</kbd>+<kbd>C</kbd> | Apre lo strumento (sperimentale) di cattura della GUI per la finestra attiva |
 
 → Vedi **[21. Scorciatoie da tastiera e mouse](21-shortcuts.md)** per uno sguardo d'insieme su ogni finestra.
@@ -68,7 +68,7 @@ Se è la prima volta che usi ReciPro, segui questi passaggi:
 
 | Voce di menu | Descrizione |
 |-----------|-------------|
-| Mostra suggerimenti | Mostra o nasconde i suggerimenti in tutte le finestre — quelli dei controlli, delle voci della barra degli strumenti e dei menu, delle celle delle tabelle e delle schede; l'impostazione viene mantenuta al prossimo avvio <!-- 261106Cl 作者の決定 C9 --> <!-- 261106Cl 作者の決定 A20 --> |
+| Mostra suggerimenti | Mostra o nasconde i suggerimenti in tutte le finestre — quelli dei controlli, delle voci della barra degli strumenti e dei menu, delle celle delle tabelle e delle schede; l'impostazione viene mantenuta al prossimo avvio |
 | Modalità scura | Passa dal tema chiaro a quello scuro o viceversa. Salva il lavoro prima di confermare il riavvio necessario |
 | Usa indici di Miller-Bravais (hkil) | Usa la notazione a 4 indici per i cristalli esagonali e per quelli trigonali descritti in assi esagonali in tutta l'applicazione |
 | Usa fattori di diffusione ionici | Usa i fattori di diffusione elettronica ionici (Peng) per gli ioni assegnati agli atomi nei calcoli elettronici dinamici (onde di Bloch), inclusi i profili di Kikuchi; il termine di monopolo per $g \neq 0$ viene aggiunto solo ai coefficienti elastici $U_g$ (l'assorbimento TDS e le sorgenti TDS dei calcoli di Kikuchi ed EBSD usano sempre i fattori degli atomi neutri). Se non è spuntata, si usano i fattori degli atomi neutri. Se la cella elementare non è elettricamente neutra ($\Sigma q \neq 0$), il termine di monopolo viene omesso e si usa solo la parte finita (ione schermato); all'attivazione dell'opzione viene mostrato un avviso |
@@ -218,7 +218,6 @@ Imposta la specie, la posizione, il fattore di temperatura e il fattore di diffu
 | X, Y, Z | Coordinate frazionarie (0–1). Si possono immettere frazioni come 1/2 o 2/3. |
 | Occ | Occupazione (0–1). |
 
-<!-- 261226Cl 追加: 英語版 (261225Cl) の訳 (根拠: WyckoffPosition.SnapToSpecialPosition, Crystal2.ToCrystal, Crystal.GetOverfilledSites, OverfilledSites.cs) -->
 **Coordinate vicine a una posizione speciale**: a causa degli arrotondamenti, le coordinate di un database, di un file CIF o di un elenco salvato possono risultare leggermente fuori da una posizione speciale (per esempio x, 2x, z scritto come .098, .197, .238). In questo caso, quando legge il cristallo, ReciPro sposta l'atomo sulla posizione speciale, così da non contare lo stesso atomo due o tre volte. Lo fa anche quando atomi equivalenti si sovrapporrebbero con un'occupazione totale superiore a 1 e lo spostamento non supera 0,05 Å. I siti sdoppiati (occupazione totale fino a 1) e le coordinate che immetti non vengono modificati.
 
 **Atomi sovrapposti**: alcuni record dei database collocano due elementi con occupazione completa sullo stesso sito. Se alcuni atomi distano meno di 0,5 Å tra loro e la somma delle loro occupazioni supera 1,1 (poco più di 1, per tenere conto degli arrotondamenti), ReciPro li elenca e chiede se continuare prima di avviare un calcolo HRTEM, STEM, del potenziale, CBED, ALCHEMI o del master pattern EBSD. Per i pattern SAED e PED dinamici compare invece un avviso nella barra di stato. Gli atomi di idrogeno non vengono contati, perché molti record riportano l'H dell'acqua o dell'OH nella posizione dell'O.
@@ -240,7 +239,7 @@ Fai clic con il tasto destro su una riga di atomo e scegli **Mostra posizioni at
 | Radiazione | Sorgente / impostazione |
 |-----------|------|
 | Raggi X | Fattori di diffusione inclusa la valenza ionica (International Tables for Crystallography, Vol. C). |
-| Elettroni | Fattori di diffusione elettronica — atomi neutri da Kirkland (2010), *Advanced Computing in Electron Microscopy*, 2nd ed. (Springer), Appendix C (predefinito da v.4.955; prima Peng, Ren, Dudarev & Whelan (1996), *Acta Cryst.* **A52**, 257–276, il fit per s ≤ 2 Å⁻¹); ioni da Peng (1998), *Acta Cryst.* **A54**, 481–485. Nei calcoli dinamici gli atomi con uno stato di carica ionico assegnato sono trattati come neutri finché **Usa fattori di diffusione ionici** non è attivo. <!-- 261129Cl Kirkland の既定化 (物理の版 261128) に合わせた --> |
+| Elettroni | Fattori di diffusione elettronica — atomi neutri da Kirkland (2010), *Advanced Computing in Electron Microscopy*, 2nd ed. (Springer), Appendix C (predefinito da v.4.955; prima Peng, Ren, Dudarev & Whelan (1996), *Acta Cryst.* **A52**, 257–276, il fit per s ≤ 2 Å⁻¹); ioni da Peng (1998), *Acta Cryst.* **A54**, 481–485. Nei calcoli dinamici gli atomi con uno stato di carica ionico assegnato sono trattati come neutri finché **Usa fattori di diffusione ionici** non è attivo. |
 | Neutroni | Lunghezze di diffusione neutronica. Scegli **Natural isotope abundance** o **Custom isotope abundance** (una composizione isotopica arbitraria). |
 
 ### Scheda Rif. {#reference-tab}

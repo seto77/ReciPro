@@ -20,7 +20,7 @@ Das Stereonetz selbst ist eine 2-D-Projektion; eine optionale 3-D-Kugel kann mit
 | Rechtsklick | Herauszoomen (×1/1,2) |
 | Rechtsziehen eines Rahmens | In den ausgewählten Bereich hineinzoomen |
 | Mittelziehen | Verschieben |
-| Maus bewegen (ohne Taste) | Die (hkl)/[uvw] unter dem Cursor ablesen — nützlich zum Indizieren eines gemessenen Reflexes (auch auf der unteren Halbkugel) <!-- 261105Cl 監査: 下半球の読み取り (268779a1) --> |
+| Maus bewegen (ohne Taste) | Die (hkl)/[uvw] unter dem Cursor ablesen — nützlich zum Indizieren eines gemessenen Reflexes (auch auf der unteren Halbkugel) |
 
 Diese Kombinationen finden Sie auch im Menü **Tastenkürzel-Hinweise**.
 
@@ -46,7 +46,7 @@ Speichern oder Kopieren als Rasterbild (PNG) oder als Vektor-Metadatei (EMF); be
 
 | Menüeintrag | Beschreibung |
 |-------------|--------------|
-| Bild speichern ▸ Als Bild (PNG-Format) / Als Metadatei (EMF/SVG/PDF) | Das Stereonetz als PNG-Datei oder als Vektordatei (EMF, SVG oder PDF, gewählt über den Dateityp im Speichern-Dialog) speichern <!-- 261105Cl 監査: as Metafile (EMF) の保存を配線 (FormStereonet.cs, 268779a1) --> <!-- 261219Cl SVG・PDF の保存 (4aef2b1a・88bb3ba1) --> |
+| Bild speichern ▸ Als Bild (PNG-Format) / Als Metadatei (EMF/SVG/PDF) | Das Stereonetz als PNG-Datei oder als Vektordatei (EMF, SVG oder PDF, gewählt über den Dateityp im Speichern-Dialog) speichern |
 | In Zwischenablage kopieren ▸ Als Bild / als Metadatei (EMF) | Das Stereonetz kopieren |
 | Video speichern ▸ Stereonetz / 3D | Ein Rotationsvideo (MP4) des Stereonetzes oder der 3-D-Ansicht speichern, mit demselben Dialog zur Filmeinstellung wie in der [Strukturansicht](5-structure-viewer.md#menü-datei) (nur Rotation) |
 | Seite einrichten / Druckvorschau / Drucken | Das Stereonetz drucken |
@@ -120,7 +120,7 @@ Legen Sie **Farbe** und **Größe** der eingezeichneten Punkte fest. Aktivieren 
 Wird angezeigt, wenn **3D-Ansicht** aktiviert ist; die 3-D-Kugel erscheint in einem Bereich rechts neben dem Netz.
 
 - **Startansicht**: setzt die 3-D-Ansicht auf die Standardrichtung und den Standardzoom zurück.
-- **Beschriftung**: zeichnet Indexbeschriftungen in 3-D. Richtungen werden als [uvw] beschriftet; die Vier-Index-Form (bei aktiviertem **Miller-Bravais-Index (hkil) verwenden**) wird nur für Ebenen und Kikuchi-Linien verwendet. <!-- 261105Cl 監査: 3D のラベル (FormStereonet.cs, 268779a1) -->
+- **Beschriftung**: zeichnet Indexbeschriftungen in 3-D. Richtungen werden als [uvw] beschriftet; die Vier-Index-Form (bei aktiviertem **Miller-Bravais-Index (hkil) verwenden**) wird nur für Ebenen und Kikuchi-Linien verwendet.
 - **Halbkugel**: zeichnet nur die Pole auf der oberen ($Z>0$) Halbkugel.
 - **Stereonetz**: zeichnet die Projektionsebene (das Netz) in 3-D, mit den projizierten Punkten der Pole der oberen Halbkugel.
 - **Kugel-Umriss**: zeichnet das Breiten-/Längengradgitter der Kugel.
@@ -154,7 +154,7 @@ Der Umriss besteht aus dem Begrenzungskreis und einem optionalen Gitter aus Län
 
 ![Registerkarte Großkreis](../assets/cap-de-auto/FormStereonet.tabControl.tabPage2.png)
 
-Zeichnen Sie Großkreise (Kleinkreise werden nicht unterstützt). Geben Sie diese entweder über den **Zonenachsenindex** \([uvw]\) an (der Großkreis, der von der Zone dieser Achse gebildet wird) oder über **Zone aus zwei Ebenen** (das Kreuzprodukt der beiden Tripel von Miller-Indizes ergibt die Indizes der Zonenachse). Verwenden Sie **Hinzufügen** / **Entfernen**, um die Liste zu bearbeiten; das Abwählen eines Eintrags blendet diesen Kreis aus. Farbe und Linienstärke der Kreise sind ebenfalls konfigurierbar. Die Kreise folgen der unter [Mode](#mode) gewählten Projektionsmethode und Halbkugel (Wulff oder Schmidt, obere oder untere). <!-- 261105Cl 監査: Schmidt・下半球の大円 (268779a1) -->
+Zeichnen Sie Großkreise (Kleinkreise werden nicht unterstützt). Geben Sie diese entweder über den **Zonenachsenindex** \([uvw]\) an (der Großkreis, der von der Zone dieser Achse gebildet wird) oder über **Zone aus zwei Ebenen** (das Kreuzprodukt der beiden Tripel von Miller-Indizes ergibt die Indizes der Zonenachse). Verwenden Sie **Hinzufügen** / **Entfernen**, um die Liste zu bearbeiten; das Abwählen eines Eintrags blendet diesen Kreis aus. Farbe und Linienstärke der Kreise sind ebenfalls konfigurierbar. Die Kreise folgen der unter [Mode](#mode) gewählten Projektionsmethode und Halbkugel (Wulff oder Schmidt, obere oder untere).
 
 ### Wave {#wave}
 

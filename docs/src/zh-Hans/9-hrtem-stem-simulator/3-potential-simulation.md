@@ -20,7 +20,7 @@
 
 ![TEM 条件](../../assets/cap-zh-Hans-auto/FormImageSimulator.splitContainer1.groupBoxOpticalProperty.groupBoxTEMConditions.png)
 
-- **加速电压** <!-- 261105Cl 監査: 見出しから (kV) を外した (numericBoxAccVol.HeaderText)。単位は欄の右に出る --> — 加速电压 (kV)。它确定电子波长，并用于计算势的傅里叶系数 $U_g$。
+- **加速电压** — 加速电压 (kV)。它确定电子波长，并用于计算势的傅里叶系数 $U_g$。
 
 > **Defocus、Cs、Cc、β、ΔV 和 PCTF 在势模式下不激活**（不施加成像光学），并显示为灰色。
 

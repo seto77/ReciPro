@@ -1,7 +1,5 @@
 # Anhang A1.1. Grundlegendes Koordinatensystem und Kristallorientierung
 
-<!-- 260526Cl: 図(Coordinates1-3)に合わせ座標記号を数式(MathJax)化・用語色を図に一致 (.rp-*: docs/src/assets/stylesheets/extra.css)。 -->
-
 Diese Seite definiert ReciPros **grundlegendes (Orientierungs-)Koordinatensystem**, das überall dort verwendet wird, wo eine Kristalldrehung beteiligt ist (Hauptfenster, Strukturansicht, Stereonetz, Rotationsgeometrie und Beugungssimulation), zusammen mit der Art und Weise, wie die Anfangsorientierung eines Kristalls und die Euler-Winkel-Drehung ausgedrückt werden. Das separate System, das zum Platzieren des Detektors im **Beugungssimulator** verwendet wird, ist in [A1.2. Koordinatensystem für die Beugungssimulation](2-diffraction.md) beschrieben.
 
 ---

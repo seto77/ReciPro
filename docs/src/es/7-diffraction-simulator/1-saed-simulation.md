@@ -100,10 +100,10 @@ Las etiquetas superpuestas sobre los spots se seleccionan desde la [barra de her
 
 | Etiqueta | Contenido |
 |-------|---------|
-| **Index** | índices de Miller $(hkl)$; cuatro índices $(hkil)$ cuando **Opciones ▸ Usar índices de Miller-Bravais (hkil)** de la ventana principal está activado y el cristal usa ejes hexagonales (las etiquetas de las líneas de Kikuchi, de los anillos de Debye y de la vista 3D siguen el mismo ajuste) <!-- 261105Cl 監査: C23 --> |
-| **d** | distancia interplanar $d$, en Å o nm según la unidad de longitud de la ventana principal <!-- 261106Cl 作者の決定 C20 --> |
-| **1/d** | inverso de la distancia interplanar $1/d$, en nm⁻¹ o Å⁻¹ según la unidad de longitud de la ventana principal <!-- 261106Cl 作者の決定 C2 --> |
-| **Distancia** | distancia en el detector desde el spot hasta el haz transmitido (directo) (mm), medida entre las posiciones dibujadas, por lo que también es válida para un detector inclinado, la cámara de precesión de rayos X y Back Laue (medida desde el orificio del haz); no se muestra cuando el haz transmitido no cae en el detector <!-- 261105Cl 監査: DrawDiffractionSpotsLabel (C15)。L2 tan2θ は傾けない平板の検出器だけ --> |
+| **Index** | índices de Miller $(hkl)$; cuatro índices $(hkil)$ cuando **Opciones ▸ Usar índices de Miller-Bravais (hkil)** de la ventana principal está activado y el cristal usa ejes hexagonales (las etiquetas de las líneas de Kikuchi, de los anillos de Debye y de la vista 3D siguen el mismo ajuste) |
+| **d** | distancia interplanar $d$, en Å o nm según la unidad de longitud de la ventana principal |
+| **1/d** | inverso de la distancia interplanar $1/d$, en nm⁻¹ o Å⁻¹ según la unidad de longitud de la ventana principal |
+| **Distancia** | distancia en el detector desde el spot hasta el haz transmitido (directo) (mm), medida entre las posiciones dibujadas, por lo que también es válida para un detector inclinado, la cámara de precesión de rayos X y Back Laue (medida desde el orificio del haz); no se muestra cuando el haz transmitido no cae en el detector |
 | **2θ** | ángulo de dispersión $2\theta$ (misma definición que los círculos concéntricos de la escala 2θ) |
 | **χ** | ángulo azimutal $\chi$, medido desde la dirección hacia arriba (las 12 en punto), positivo en sentido horario (misma definición que las líneas radiales de la escala azimutal) |
 | **Err. excit.** | Error de excitación $S_g$ en modo dinámico o desviación radial con signo respecto a la esfera de Ewald en los demás modos, en nm⁻¹ o Å⁻¹ según la unidad de longitud de la ventana principal |

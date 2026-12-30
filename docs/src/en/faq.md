@@ -1,9 +1,5 @@
 # Q&A
 
-<!-- 261124Cl added: points users often get stuck on or misread, collected from GitHub issues and e-mail inquiries.
-     Start-up failures and broken layouts belong to troubleshooting.md (not duplicated here).
-     Each answer was checked against the current code and resx by codex2 (round 2; .project-guidance/reports/codex2_261124_review/manual_r02_out.md, part C). -->
-
 This page collects questions about ReciPro that come up repeatedly: points where users get stuck and things that are easy to misread. Most of them come from [GitHub issues](https://github.com/seto77/ReciPro/issues) and e-mail inquiries.
 
 !!! tip "If ReciPro does not start or looks wrong"
@@ -32,10 +28,6 @@ See [0. Main window](0-main-window.md) for details of the input fields.
 **A.** Drag and drop the CIF onto the crystal information area, or use **File ▸ Import crystal from CIF or AMC...** in the main window. To use the imported crystal as a candidate in Spot ID v2, press **↑ Add ↑** to add it to the crystal list and select it there. (Issues [#19](https://github.com/seto77/ReciPro/issues/19), [#51](https://github.com/seto77/ReciPro/issues/51))
 
 To import or export many CIF files at once, use a [macro](20-macro/index.md) (see [20.1. Built-in functions](20-macro/1-built-in-functions.md) for the list of functions). (Issues [#41](https://github.com/seto77/ReciPro/issues/41), [#45](https://github.com/seto77/ReciPro/issues/45))
-
-### Q. A crystal I entered by hand shows all atoms with the same color and size in the Structure Viewer
-
-**A.** Press **Like Vesta** on the Structure Viewer toolbar to redraw the atoms with element-specific colors and sizes. This button also rebuilds the bond settings, so set your own bonds again if you had defined them. (Issue [#44](https://github.com/seto77/ReciPro/issues/44))
 
 ---
 

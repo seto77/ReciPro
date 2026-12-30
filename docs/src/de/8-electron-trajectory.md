@@ -33,7 +33,7 @@ Die Bedienelemente am oberen Fensterrand legen den Lauf fest:
 - **Probenkippung** (°, −90 bis 0, Standard 0) : Kippung der Probenoberfläche um die *X*-Achse. Für senkrechten Einfall bei 0 belassen; mit **−70°** lässt sich die Geometrie des [EBSD-Simulators](12-ebsd-simulation.md) nachbilden, bei der die starke Kippung die Rückstreuausbeute erhöht.
 - **Energie** (keV) / **Wellenlänge** / **Unit** – kinetische Energie der einfallenden Elektronen und zugehörige relativistische Wellenlänge. Bei der Bahnverfolgung werden die Parameter der elastischen und inelastischen Streuung für die jeweils aktuelle Elektronenenergie bestimmt.
 
-Eine Änderung von **Probenkippung** oder **Energie** nach einem Lauf ändert das angezeigte Ergebnis nicht: Bis **Trajektorien simulieren** erneut gedrückt wird, verwendet jedes Neuzeichnen (3-D-Ansicht, Stereonetz, Histogramme) die Kippung und Energie, mit denen die Trajektorien berechnet wurden. <!-- 261105Cl 監査: FormTrajectory.cs calcTilt/calcEnergy (9890ced0) -->
+Eine Änderung von **Probenkippung** oder **Energie** nach einem Lauf ändert das angezeigte Ergebnis nicht: Bis **Trajektorien simulieren** erneut gedrückt wird, verwendet jedes Neuzeichnen (3-D-Ansicht, Stereonetz, Histogramme) die Kippung und Energie, mit denen die Trajektorien berechnet wurden.
 
 Ein Elektron wird verfolgt, bis es die Probe verlässt oder seine Energie auf **2 keV** fällt (fester Schwellenwert). Elektronen, die mit mehr als 2 keV austreten, werden als rückgestreute Elektronen gezählt; η (ihr Anteil an allen einfallenden Elektronen), die mittlere BSE-Energie, das Stereonetz und die Histogramme unten werden aus diesen Elektronen berechnet. Wirkungsquerschnitt, mittlere freie Weglänge und Bremsvermögen in der **Statistik** sind Modellwerte bei der Strahlenergie.
 
@@ -61,7 +61,7 @@ Wirkungsquerschnitt, mittlere freie Weglänge für elastische Streuung und Brems
 - **Elastische mittlere freie Weglänge (λ)** (nm) — mittlere Strecke zwischen elastischen Streuereignissen.
 - **Bremsvermögen (dE/ds)** (eV/nm, negativ) — Änderung der Elektronenenergie pro Weglängeneinheit mit Vorzeichen.
 - **Rückstreukoeffizient, η** (%) — der Anteil der einfallenden Elektronen, die die Probe mit einer Energie über 2 keV durch die Eintrittsfläche verlassen. Auf dieser Größe beruht der BSE-Bildkontrast.
-- **Mittlere BSE-Energie** (keV) — mittlere Energie der rückgestreuten Elektronen im Moment ihres Austritts. Wird als „-“ angezeigt, wenn kein Elektron rückgestreut wird (die Histogramme sind dann leer). <!-- 261105Cl 監査: FormTrajectory.cs DrawStatistics (count == 0) -->
+- **Mittlere BSE-Energie** (keV) — mittlere Energie der rückgestreuten Elektronen im Moment ihres Austritts. Wird als „-“ angezeigt, wenn kein Elektron rückgestreut wird (die Histogramme sind dann leer).
 
 ---
 

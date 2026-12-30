@@ -6,7 +6,7 @@
 
 Se abre desde el menú **Opciones** del [Simulador de difracción](index.md) → **Simulador ALCHEMI...**
 
-Condiciones de la GUI: Fuente de ondas = Electrones (el cristal, la tensión de aceleración y la orientación se toman del simulador de difracción principal). Con otra fuente la ventana se abre igualmente, pero la lectura de θ_B y **Simular** solo muestran el aviso *ALCHEMI es solo para electrones. Ajuste la fuente del simulador de difracción a Electrón.* <!-- 261105Cl 監査: FormALCHEMI.cs NotElectronNotice (6ae7a85) -->
+Condiciones de la GUI: Fuente de ondas = Electrones (el cristal, la tensión de aceleración y la orientación se toman del simulador de difracción principal). Con otra fuente la ventana se abre igualmente, pero la lectura de θ_B y **Simular** solo muestran el aviso *ALCHEMI es solo para electrones. Ajuste la fuente del simulador de difracción a Electrón.*
 
 ![Simulador ALCHEMI](../../assets/cap-es-auto/FormALCHEMI.png)
 
@@ -91,13 +91,13 @@ Lista de sitios atómicos cuyo rendimiento se calcula por separado, mostrados co
 
 ### Simular / Detener
 
-**Simular** inicia el barrido. El progreso se muestra en la barra de estado en cinco etapas (resolviendo datos de ionización → construyendo la base unión → construyendo las matrices de ionización → resolviendo orientaciones → verificando la base ampliada), y **Detener** aborta en cualquier momento. Si la fila **g** es paralela al haz, el barrido no puede inclinarla a través de sus condiciones de Bragg; **Simular** solo indica entonces este motivo en la barra de estado. <!-- 261105Cl 監査: FormALCHEMI.cs BuildRequest (732813e) -->
+**Simular** inicia el barrido. El progreso se muestra en la barra de estado en cinco etapas (resolviendo datos de ionización → construyendo la base unión → construyendo las matrices de ionización → resolviendo orientaciones → verificando la base ampliada), y **Detener** aborta en cualquier momento. Si la fila **g** es paralela al haz, el barrido no puede inclinarla a través de sus condiciones de Bragg; **Simular** solo indica entonces este motivo en la barra de estado.
 
 ---
 
 ## Panel derecho: pestaña Curva
 
-Al terminar el cálculo se dibuja una curva por cada par sitio × canal. La leyenda se lee `etiqueta de sitio / canal`. Si después se cambia el cristal o la tensión de aceleración (también con la ventana cerrada), se borran las curvas, los diagnósticos y la elección de espesor, y la línea de estado indica el motivo. <!-- 261106Cl 作者の決定 ALCHEMI -->
+Al terminar el cálculo se dibuja una curva por cada par sitio × canal. La leyenda se lee `etiqueta de sitio / canal`. Si después se cambia el cristal o la tensión de aceleración (también con la ventana cerrada), se borran las curvas, los diagnósticos y la elección de espesor, y la línea de estado indica el motivo.
 
 | Elemento | Descripción |
 |----------|-------------|
@@ -142,7 +142,7 @@ En las siguientes situaciones se añaden más advertencias como líneas independ
 
 ## Exportación CSV {#exportación-csv}
 
-**Exportar CSV** escribe una tabla en formato largo precedida por una cabecera con el formato `# key: value` (abreviada abajo). La cabecera está pensada para que el propio archivo indique las condiciones necesarias para reproducirlo; `scan_origin_rotation_matrix` registra la orientación del cristal en el origen del barrido (inclinación 0) como una matriz de rotación por filas. <!-- 261105Cl 監査: FormALCHEMI.cs buttonExport_Click の Key("scan_origin_rotation_matrix", ...) -->
+**Exportar CSV** escribe una tabla en formato largo precedida por una cabecera con el formato `# key: value` (abreviada abajo). La cabecera está pensada para que el propio archivo indique las condiciones necesarias para reproducirlo; `scan_origin_rotation_matrix` registra la orientación del cristal en el origen del barrido (inclinación 0) como una matriz de rotación por filas.
 
 ```text
 # generator: ReciPro ALCHEMI, ver 4.947 (2026-08-09)

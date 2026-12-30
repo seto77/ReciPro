@@ -15,7 +15,7 @@ Das Fenster besitzt eine große 3-D-Ansicht sowie zwei kleine Gizmos — die **K
 | <kbd>F1</kbd> | Diese Seite des Online-Handbuchs öffnen |
 | <kbd>CTRL</kbd>+<kbd>SHIFT</kbd>+<kbd>C</kbd> | Das gerenderte Bild in die Zwischenablage kopieren |
 | Linksziehen in der Hauptansicht | Das Modell drehen |
-| Linker Doppelklick auf ein Atom | Die Koordinaten des angeklickten Atoms sowie die Abstände und Bindungswinkel der Nachbarn um es herum anzeigen (nur dargestellte Atome lassen sich auswählen) <!-- 261105Cl 監査: 近接原子はクリックした位置の周り (ca87b772, 8cc95680) --> |
+| Linker Doppelklick auf ein Atom | Die Koordinaten des angeklickten Atoms sowie die Abstände und Bindungswinkel der Nachbarn um es herum anzeigen (nur dargestellte Atome lassen sich auswählen) |
 | Rechtsziehen nach oben/unten oder Mausrad | Zoomen |
 | Mittelziehen | Verschieben |
 | <kbd>CTRL</kbd> + Rechtsziehen nach oben/unten | Den Kameraabstand ändern (nur im Perspektivmodus) |
@@ -33,7 +33,7 @@ Wenn dieses Fenster aktiv ist, können Sie den Kristall auch mit den Tastenkürz
 
 ## Hauptbereich
 
-Die 3D-Kristallstruktur, dargestellt zusammen mit dem Lichtrichtungs-Gizmo, dem Kristallachsen-Gizmo und der Atomlegende. Position und Größe des Fensters bleiben für den nächsten Start erhalten. <!-- 261106Cl 作者の決定 H6 -->
+Die 3D-Kristallstruktur, dargestellt zusammen mit dem Lichtrichtungs-Gizmo, dem Kristallachsen-Gizmo und der Atomlegende. Position und Größe des Fensters bleiben für den nächsten Start erhalten.
 > Die Box **Größe (B×H)** oben rechts im Fenster legt die Pixelgröße der 3D-Ansicht fest (das Fenster wird entsprechend angepasst); gespeicherte und kopierte Bilder haben diese Größe.
 > Die Box **ProjWidth** daneben zeigt die Breite der projizierten Ansicht in nm an. Bearbeiten Sie den Wert, um numerisch zu zoomen — er bleibt mit dem Zoomen per Rechtsziehen / Mausrad in der Ansicht synchronisiert.
 
@@ -49,7 +49,7 @@ Die 3D-Kristallstruktur, dargestellt zusammen mit dem Lichtrichtungs-Gizmo, dem 
 | Menüeintrag | Beschreibung |
 |-------------|--------------|
 | Bild speichern ▸ Hauptbild / Legende / Kristallachsen / Lichtrichtung | Die Hauptansicht, die Atomlegende oder eines der Gizmos als PNG speichern |
-| Bild in Zwischenablage kopieren ▸ Hauptbild / Legende / Kristallachsen / Lichtrichtung <!-- 261105Cl 監査: copyToClipboardToolStripMenuItem.Text --> | Das Bild kopieren (Ctrl+Shift+C kopiert die Hauptansicht) |
+| Bild in Zwischenablage kopieren ▸ Hauptbild / Legende / Kristallachsen / Lichtrichtung | Das Bild kopieren (Ctrl+Shift+C kopiert die Hauptansicht) |
 | Video speichern ▸ Hauptbild / Kristallachsen | Ein Rotations-/Translationsvideo der Hauptansicht oder des Kristallachsen-Gizmos als MP4 speichern (Geschwindigkeit, Dauer, fps, Qualität usw.) |
 | Export 3D model (3MF/STL/GLB)... | Die dargestellte Struktur für den 3D-Druck oder die Bildschirmdarstellung exportieren |
 
@@ -59,7 +59,7 @@ Menü **Werkzeuge**: **Ich mag VESTA** (wie die Symbolleisten-Schaltfläche *Wie
 
 **Video speichern** öffnet den unten gezeigten Dialog zur Filmeinstellung. Ein Film kann die Ansicht drehen, das Projektionszentrum verschieben oder beides gleichzeitig tun — aktivieren Sie **Rotation** und/oder **Translation**:
 
-- **Rotation**: dreht die Ansicht mit **Geschwindigkeit** (°/s; negative Werte kehren die Richtung um) um die darunter gewählte Achse — **Aktuelle Projektion** (Kipprichtung, mit den Pfeil-Schaltflächen gewählt), ein **Richtungsindex** [uvw] oder die Normale einer **Gitterebene** (hkl). Die Achse wird aus der Kristallorientierung zum Zeitpunkt des Drückens von **OK** bestimmt. Bei eingeschalteten Miller-Bravais-Indizes werden vier Indizes nur für **Gitterebene** angezeigt; ein **Richtungsindex** ist immer das dreistellige [uvw]. <!-- 261105Cl 監査: FormMovie.cs (OK の時点で回転軸を求め直す、4 指数は格子面だけ, 35fa72fc) -->
+- **Rotation**: dreht die Ansicht mit **Geschwindigkeit** (°/s; negative Werte kehren die Richtung um) um die darunter gewählte Achse — **Aktuelle Projektion** (Kipprichtung, mit den Pfeil-Schaltflächen gewählt), ein **Richtungsindex** [uvw] oder die Normale einer **Gitterebene** (hkl). Die Achse wird aus der Kristallorientierung zum Zeitpunkt des Drückens von **OK** bestimmt. Bei eingeschalteten Miller-Bravais-Indizes werden vier Indizes nur für **Gitterebene** angezeigt; ein **Richtungsindex** ist immer das dreistellige [uvw].
 - **Translation**: verschiebt das Projektionszentrum entlang des Richtungsindex [uvw] mit **Geschwindigkeit** (Gitterperioden pro Sekunde). Diese Option erscheint nur, wenn der Dialog aus der Strukturansicht geöffnet wurde, und solange sie aktiviert ist, ist **Richtungsindex** der einzige Richtungsmodus.
 
 Legen Sie die Filmlänge (**Dauer**), die Bildrate (**FPS**, 1–120) und die Encoder-Qualität (**Qualität**, 1–100; höhere Werte verwenden eine höhere Bitrate und ergeben eine größere Datei) fest, wählen Sie den Codec (**H264** / **H265**) und drücken Sie **OK**, um eine MP4-Datei zu erzeugen. **Endbild einschließen** hängt einen zusätzlichen Frame bei t = Dauer an, sodass der Film exakt mit der endgültigen Orientierung/Position endet. (Die Liste der Encodiergeschwindigkeit beschriftet nur noch die Fortschrittsanzeige und beeinflusst die eigentliche Encodierung nicht mehr.)
@@ -68,7 +68,7 @@ Legen Sie die Filmlänge (**Dauer**), die Bildrate (**FPS**, 1–120) und die En
 
 #### Export 3D model (3MF/STL/GLB)...
 
-**Export 3D model (3MF/STL/GLB)...** exportiert die dargestellte Struktur für den 3D-Druck (3MF oder STL) oder die Bildschirmdarstellung (GLB). Exportiert werden können nur geschlossene Körper — Atome (Kugeln und Ellipsoide), Bindungen (Zylinder) und Koordinationspolyeder. Atombeschriftungen, Begrenzungsflächen, Gitterebenen und die Symbole der Symmetrieelemente werden nicht exportiert. <!-- 261105Cl 監査: 配位多面体を出力し、対称要素は出さない (6c31fc0d) --> Der Rahmen der Elementarzelle besteht aus Liniensegmenten und wird nur dann durch Zylinder (mit Kugeln an den Ecken) ersetzt, wenn Sie die entsprechende Option aktivieren. **Objekte an Begrenzungsebenen abschneiden** wird auf die Ausgabe nicht angewandt: Objekte, die die Begrenzungsebenen schneiden, werden vollständig exportiert (der Dialog weist darauf hin). <!-- 261106Cl 作者の決定 H10 -->
+**Export 3D model (3MF/STL/GLB)...** exportiert die dargestellte Struktur für den 3D-Druck (3MF oder STL) oder die Bildschirmdarstellung (GLB). Exportiert werden können nur geschlossene Körper — Atome (Kugeln und Ellipsoide), Bindungen (Zylinder) und Koordinationspolyeder. Atombeschriftungen, Begrenzungsflächen, Gitterebenen und die Symbole der Symmetrieelemente werden nicht exportiert. Der Rahmen der Elementarzelle besteht aus Liniensegmenten und wird nur dann durch Zylinder (mit Kugeln an den Ecken) ersetzt, wenn Sie die entsprechende Option aktivieren. **Objekte an Begrenzungsebenen abschneiden** wird auf die Ausgabe nicht angewandt: Objekte, die die Begrenzungsebenen schneiden, werden vollständig exportiert (der Dialog weist darauf hin).
 
 ![Dialog „3D-Modell exportieren“](../assets/cap-de-auto/FormExport3DModel.png)
 
@@ -76,7 +76,7 @@ Oben im Dialog stehen die Anzahl der beteiligten Objekte und Dreiecke sowie die 
 
 **Maßstab** : wie die Ausgabegröße bestimmt wird
 
-- **Größte Abmessung** : skaliert das Modell automatisch so, dass seine längste Kante die angegebene Länge erreicht (5–500 mm, standardmäßig 80 mm). Die Dicke der Zylinder, die den Rahmen der Elementarzelle und die Kantengerüste der Polyeder ersetzen, wird mit einbezogen. <!-- 261105Cl 監査: 円柱の太さを含めて合わせる (82e50b62) -->
+- **Größte Abmessung** : skaliert das Modell automatisch so, dass seine längste Kante die angegebene Länge erreicht (5–500 mm, standardmäßig 80 mm). Die Dicke der Zylinder, die den Rahmen der Elementarzelle und die Kantengerüste der Polyeder ersetzen, wird mit einbezogen.
 - **Fester Maßstab** : den Maßstab (mm/nm) direkt angeben. Damit lassen sich mehrere Kristalle im selben Maßstab bauen und nebeneinanderstellen. Beim Umschalten wird der zuvor wirksame Maßstab als Startwert übernommen.
 - Die Zeile darunter zeigt den resultierenden Maßstab und die Abmessungen der Ausgabe (**Ausgabegröße**, mm), ebenfalls einschließlich dieser Zylinderdicke.
 
@@ -111,7 +111,7 @@ Legt den Zeichenbereich des Kristalls fest. Es gibt zwei Modi, die mit den Optio
 
 In diesem Modus sind die Achsen *a*, *b*, *c* der Elementarzelle die Einheit des Zeichenbereichs.
 
-- **Zentrum**: Versatz des Zentrums des Zeichenbereichs gegenüber dem [Projektionszentrum](#projektionszentrum), in fraktionellen Koordinaten (positive Werte verschieben ihn in Richtung +*a*, +*b*, +*c*). Der gezeichnete Bereich ist (Projektionszentrum + Zentrum) ± Bereich. <!-- 261106Cl 作者の決定 H3/H18, C4 -->
+- **Zentrum**: Versatz des Zentrums des Zeichenbereichs gegenüber dem [Projektionszentrum](#projektionszentrum), in fraktionellen Koordinaten (positive Werte verschieben ihn in Richtung +*a*, +*b*, +*c*). Der gezeichnete Bereich ist (Projektionszentrum + Zentrum) ± Bereich.
 - **Bereich (±)** gibt die halbe Breite des Zeichenbereichs entlang der Achsen *a*, *b* und *c* an, jeweils vom Zentrum aus in beide Richtungen gemessen.
 - **Voreinstellungs-Schaltflächen** rechts liefern häufig verwendete Werte (z. B. 1×1×1-Zelle, 2×2×2-Zelle).
 
@@ -119,7 +119,7 @@ In diesem Modus sind die Achsen *a*, *b*, *c* der Elementarzelle die Einheit des
 
 ![Grenzen durch Kristallebenen](../assets/cap-de-auto/FormStructureViewer.splitContainer1.tabControl.tabPageBounds.tabControlBoundOption.tabPageBoundPlane.png)
 
-In diesem Modus wird der Zeichenbereich durch eine Reihe von Kristallebenen begrenzt. Wenn die Ebenen keinen räumlich abgeschlossenen Bereich definieren, fügt ReciPro ein nahezu kugelförmiges Polyeder mit dem Radius **Max. Abst. (Proj.-Zentr.)** (Å, gemessen vom [Projektionszentrum](#projektionszentrum)) hinzu, um ihn abzuschließen. <!-- 261106Cl 作者の決定 C4 -->
+In diesem Modus wird der Zeichenbereich durch eine Reihe von Kristallebenen begrenzt. Wenn die Ebenen keinen räumlich abgeschlossenen Bereich definieren, fügt ReciPro ein nahezu kugelförmiges Polyeder mit dem Radius **Max. Abst. (Proj.-Zentr.)** (Å, gemessen vom [Projektionszentrum](#projektionszentrum)) hinzu, um ihn abzuschließen.
 
 #### Grenzenliste
 
@@ -133,9 +133,9 @@ Legt die Begrenzungsebene über ihren Miller-Index fest. Das Kontrollkästchen s
 
 #### Abstand vom Proj.-Zentrum
 
-Der Abstand vom [Projektionszentrum](#projektionszentrum) (nicht vom Ursprung der Zelle) zur Begrenzungsebene, eingegeben entweder <!-- 261106Cl 作者の決定 C4 --> als Vielfaches des *d*-Werts (Netzebenenabstand) des ausgewählten (*hkl*) (Feld **d×**) oder in Å (das Feld in Klammern). Die beiden Felder sind gekoppelt: Eine Änderung des einen aktualisiert das andere. Jede Ebene liegt auf der +**g**-Seite des Projektionszentrums (in Richtung ihrer (*hkl*)-Normalen), und gezeichnet wird die Seite, die das Zentrum enthält; bei einer einzigen Ebene ist der Bereich der Halbraum auf der Zentrumsseite dieser Ebene. <!-- 261106Cl 仕上げ R3 D5: Boundary.cs Bound.Reset (面は nᵢ·r ≤ D) -->
+Der Abstand vom [Projektionszentrum](#projektionszentrum) (nicht vom Ursprung der Zelle) zur Begrenzungsebene, eingegeben entweder als Vielfaches des *d*-Werts (Netzebenenabstand) des ausgewählten (*hkl*) (Feld **d×**) oder in Å (das Feld in Klammern). Die beiden Felder sind gekoppelt: Eine Änderung des einen aktualisiert das andere. Jede Ebene liegt auf der +**g**-Seite des Projektionszentrums (in Richtung ihrer (*hkl*)-Normalen), und gezeichnet wird die Seite, die das Zentrum enthält; bei einer einzigen Ebene ist der Bereich der Halbraum auf der Zentrumsseite dieser Ebene.
 
-- **Verschiebung** (Å): verschiebt den gesamten von den Ebenen begrenzten Bereich um diesen Betrag entlang der Normalen des angegebenen (*hkl*); positive Werte verschieben ihn in Richtung +**g**, d. h. in Richtung der (*hkl*)-Normalen. Dies funktioniert für jede Anzahl von Ebenen, auch für eine einzelne Ebene ohne **Äquivalente Ebenen**. <!-- 261106Cl 作者の決定 B11, C5 -->
+- **Verschiebung** (Å): verschiebt den gesamten von den Ebenen begrenzten Bereich um diesen Betrag entlang der Normalen des angegebenen (*hkl*); positive Werte verschieben ihn in Richtung +**g**, d. h. in Richtung der (*hkl*)-Normalen. Dies funktioniert für jede Anzahl von Ebenen, auch für eine einzelne Ebene ohne **Äquivalente Ebenen**.
 - **Max. Abst. (Proj.-Zentr.)** (Å): Radius des abschließenden Polyeders, das verwendet wird, wenn die Ebenen keinen Bereich einschließen (siehe oben).
 - **Sofort aktualisieren**: Änderungen an der ausgewählten Ebene übernehmen, ohne **Ersetzen** zu drücken.
 
@@ -210,11 +210,11 @@ Alle für den Kristall registrierten Bindungs-/Polyederregeln. Verwenden Sie **A
 - **Polyeder anzeigen**: wenn aktiviert, wird das durch die aktuelle Bindung definierte Polyeder gezeichnet (nur wenn der Zentrum/Eckpunkt-Satz geometrisch gültig ist).
 - **Innere Bindungen anzeigen**: zeichnet bei aktiviertem **Polyeder anzeigen** die Bindungen vom Zentrum zu den Ecken (dafür ist auch **Bindungen anzeigen** nötig).
 - **Zentralatom anzeigen**: blendet das Zentralatom ein/aus.
-- **Eckatome anzeigen**: blendet die Eckatome ein/aus. Ein ausgeblendetes Zentral- oder Eckatom wird dennoch gezeichnet, wenn ein anderes angezeigtes Polyeder es zeigt oder wenn es eine Bindung einer Definition ohne Polyeder abschließt. <!-- 261105Cl 監査: 3 つのチェックが描画に効くようになった (7e198f9d) -->
+- **Eckatome anzeigen**: blendet die Eckatome ein/aus. Ein ausgeblendetes Zentral- oder Eckatom wird dennoch gezeichnet, wenn ein anderes angezeigtes Polyeder es zeigt oder wenn es eine Bindung einer Definition ohne Polyeder abschließt.
 - **Deckkraft**: Deckkraft der Flächen (0 = transparent, 1 = undurchsichtig).
 - **Kanten anzeigen**: zeichnet die Kanten, die die Eckpunkte verbinden.
-- **Breite**: Linienbreite der Kanten in Pixeln (1–5). Von älteren Versionen gespeicherte Werte unter 1 werden als 1 px gezeichnet. <!-- 261106Cl 作者の決定 H4 -->
-- In diesem Tab gibt es keine Farbfelder: Bindungen erhalten die Farben der Atome an ihren beiden Enden und Polyeder die Farbe ihres Zentralatoms (die Atomfarben werden im Tab [Atome](#atome) eingestellt). <!-- 261105Cl 監査: BondControl の colorControlPolyhedron/Bond/Edges は Visible=False。色は原子の材質から (FormStructureViewer.cs) -->
+- **Breite**: Linienbreite der Kanten in Pixeln (1–5). Von älteren Versionen gespeicherte Werte unter 1 werden als 1 px gezeichnet.
+- In diesem Tab gibt es keine Farbfelder: Bindungen erhalten die Farben der Atome an ihren beiden Enden und Polyeder die Farbe ihres Zentralatoms (die Atomfarben werden im Tab [Atome](#atome) eingestellt).
 
 ### Elementarzelle
 
@@ -226,7 +226,7 @@ Legt die Position der gezeichneten Elementarzelle fest und ob ihre Flächen und 
 
 Mit der Translation entlang *a*, *b* und *c* verschieben Sie den Ursprung der gezeichneten Elementarzelle relativ zum Kristallursprung.
 
-Die Translation ist an das [Projektionszentrum](#projektionszentrum) gekoppelt: Wird das Projektionszentrum auf $(x, y, z)$ gesetzt, wird die Translation auf $(x-0.5,\ y-0.5,\ z-0.5)$ gesetzt. Eine positive Translation verschiebt die gezeichnete Zelle in Richtung +*a*, +*b*, +*c*. <!-- 261106Cl 作者の決定 H3/H18 -->
+Die Translation ist an das [Projektionszentrum](#projektionszentrum) gekoppelt: Wird das Projektionszentrum auf $(x, y, z)$ gesetzt, wird die Translation auf $(x-0.5,\ y-0.5,\ z-0.5)$ gesetzt. Eine positive Translation verschiebt die gezeichnete Zelle in Richtung +*a*, +*b*, +*c*.
 
 #### Zellebene anzeigen
 
@@ -240,7 +240,7 @@ Das Hauptkontrollkästchen **Elementarzelle anzeigen** (= die Symbolleisten-Scha
 
 #### Subzelle anzeigen
 
-**Subzelle anzeigen** zeichnet Gitterlinien, die die Zelle in die in den Feldern **a**, **b**, **c** angegebene Anzahl von Teilen teilen (jeweils 1–10; die Felder sind nur bei aktiviertem Kontrollkästchen bedienbar), auf den Flächen und im Inneren der Zelle. Linien, die mit Zellkanten zusammenfallen, werden nicht gezeichnet. Die Linien übernehmen die Kantenfarbe (**Alle Kanten** / **Jede Kante**), die halbe Kantenbreite (mindestens 1 px) und die Deckkraft 0,5 und werden unabhängig von **Zellkante anzeigen** dargestellt. Sie werden beim Export des 3D-Modells nicht berücksichtigt. <!-- 261106Cl 作者の決定 H5 -->
+**Subzelle anzeigen** zeichnet Gitterlinien, die die Zelle in die in den Feldern **a**, **b**, **c** angegebene Anzahl von Teilen teilen (jeweils 1–10; die Felder sind nur bei aktiviertem Kontrollkästchen bedienbar), auf den Flächen und im Inneren der Zelle. Linien, die mit Zellkanten zusammenfallen, werden nicht gezeichnet. Die Linien übernehmen die Kantenfarbe (**Alle Kanten** / **Jede Kante**), die halbe Kantenbreite (mindestens 1 px) und die Deckkraft 0,5 und werden unabhängig von **Zellkante anzeigen** dargestellt. Sie werden beim Export des 3D-Modells nicht berücksichtigt.
 
 ### Gitterebenen
 
@@ -254,7 +254,7 @@ Legt die Netzebene über ihren Miller-Index fest. Das Kontrollkästchen schließ
 
 #### Verschiebung
 
-Verschiebt die gezeichneten Netzebenen entlang ihrer Normalen um einen Bruchteil des *d*-Werts (**× d**, −0,5 bis 0,5); positive Werte verschieben sie entlang der Einheitsnormalen +**g** (die Ebenen liegen bei **g**·**r** = (*m* + T)*d*). Von früheren Versionen in Kristalllisten gespeicherte Werte werden daher auf der Gegenseite gezeichnet (0 und ±0,5 sehen gleich aus). <!-- 261106Cl 作者の決定 C5 --> Jede Ebene der Schar, die den Zeichenbereich schneidet, wird gezeichnet, eine pro *d*. Die Ebenen sind fest mit dem Kristallgitter verbunden: Bei 0 gehen sie durch die Gitterpunkte, und sie bewegen sich mit der Struktur, wenn sich das [Projektionszentrum](#projektionszentrum) ändert. <!-- 261105Cl 監査: LatticePlaneControl numericBoxDistance (−0.5〜0.5, × d)、FormStructureViewer.cs:SetLatticePlanes (4fd9e8c3)。「d の整数倍」は誤り -->
+Verschiebt die gezeichneten Netzebenen entlang ihrer Normalen um einen Bruchteil des *d*-Werts (**× d**, −0,5 bis 0,5); positive Werte verschieben sie entlang der Einheitsnormalen +**g** (die Ebenen liegen bei **g**·**r** = (*m* + T)*d*). Von früheren Versionen in Kristalllisten gespeicherte Werte werden daher auf der Gegenseite gezeichnet (0 und ±0,5 sehen gleich aus). Jede Ebene der Schar, die den Zeichenbereich schneidet, wird gezeichnet, eine pro *d*. Die Ebenen sind fest mit dem Kristallgitter verbunden: Bei 0 gehen sie durch die Gitterpunkte, und sie bewegen sich mit der Struktur, wenn sich das [Projektionszentrum](#projektionszentrum) ändert.
 
 ### Koordination
 
@@ -268,7 +268,7 @@ Listet auf, welche Atome das ausgewählte Zielatom umgeben und in welchem Abstan
 
 #### Graph (rechte Seite)
 
-Histogramm der Nachbaranzahl in Abhängigkeit vom Abstand, abgeleitet aus denselben Daten wie die Tabelle. Passen Sie **Halbbreite** an (die halbe Breite *w* jedes Balkens, der *d* ± *w* abdeckt), bis sich die Balken sauber in die Koordinationsschalen trennen <!-- 261106Cl 作者の決定 B18 --> — dies liefert eine visuelle Abschätzung der Koordinationszahl.
+Histogramm der Nachbaranzahl in Abhängigkeit vom Abstand, abgeleitet aus denselben Daten wie die Tabelle. Passen Sie **Halbbreite** an (die halbe Breite *w* jedes Balkens, der *d* ± *w* abdeckt), bis sich die Balken sauber in die Koordinationsschalen trennen — dies liefert eine visuelle Abschätzung der Koordinationszahl.
 
 ### Information
 
@@ -293,7 +293,7 @@ Blendet entfernte Objekte in der Tiefenrichtung aus (**Tiefenabblendung**). Die 
 
 #### Projektionszentrum
 
-Setzt das Zentrum der Projektion auf die angegebenen Koordinaten. Aktivieren Sie **Benutzerdefiniert**, um beliebige Koordinaten einzugeben. Eingegebene Werte (−1 bis 1) werden unverändert verwendet. Ein **Translation**-Film (siehe [Menü „Datei“](#menü-datei)) steuert diese Werte automatisch an und faltet dabei jede Koordinate in den Bereich −0,5 bis +0,5 (eine Gitterperiode) zurück. <!-- 261105Cl 監査: 折り畳むのは SetProjectionCenter (動画の経路) だけ。マクロに投影中心の関数は無い -->
+Setzt das Zentrum der Projektion auf die angegebenen Koordinaten. Aktivieren Sie **Benutzerdefiniert**, um beliebige Koordinaten einzugeben. Eingegebene Werte (−1 bis 1) werden unverändert verwendet. Ein **Translation**-Film (siehe [Menü „Datei“](#menü-datei)) steuert diese Werte automatisch an und faltet dabei jede Koordinate in den Bereich −0,5 bis +0,5 (eine Gitterperiode) zurück.
 
 #### Renderqualität
 
@@ -336,7 +336,7 @@ Der Hauptschalter ist **Symmetrieelemente anzeigen**. Für jede Gruppe können S
 | Achsen | Achsenorientierung anzeigen (Größe = Gitterkonstante) |
 | Licht | Lichtrichtung einstellen |
 | Legende | Atomlegende |
-| Atome | Die Atome ein-/ausblenden; Bindungen, Polyeder und Beschriftungen bauen auf den Atomen auf und werden daher ebenfalls ausgeblendet <!-- 261105Cl 監査: toolStripButtonAtomObjects.ToolTipText (2028c4a1) --> |
+| Atome | Die Atome ein-/ausblenden; Bindungen, Polyeder und Beschriftungen bauen auf den Atomen auf und werden daher ebenfalls ausgeblendet |
 | Beschriftungen | Atombeschriftungen umschalten |
 | Elementarzelle | Die gesamte Elementarzelle einschließlich Flächen, Kanten und Subzellen ein- oder ausblenden |
 | Sym.-Elem. | Überlagerung der Symmetrieelemente umschalten (siehe oben) |

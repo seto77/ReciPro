@@ -20,7 +20,7 @@ El estereograma en sí es una proyección 2-D; opcionalmente se puede mostrar un
 | Clic derecho | Alejar el zoom (×1/1.2) |
 | Arrastrar un recuadro con el botón derecho | Acercar el zoom a la región seleccionada |
 | Arrastrar con el botón central | Desplazar |
-| Mover el ratón (sin botón) | Leer los índices (hkl)/[uvw] bajo el cursor — útil para indexar un reflejo medido (también en el hemisferio inferior) <!-- 261105Cl 監査: 下半球の読み取り (268779a1) --> |
+| Mover el ratón (sin botón) | Leer los índices (hkl)/[uvw] bajo el cursor — útil para indexar un reflejo medido (también en el hemisferio inferior) |
 
 Arrastrar sobre la red rota el **cristal**; el estado de rotación se comparte entre todas las ventanas.
 
@@ -46,7 +46,7 @@ Guardar o copiar como imagen ráster (PNG) o como metarchivo vectorial (EMF); al
 
 | Elemento de menú | Descripción |
 |-----------|-------------|
-| Guardar imagen ▸ Como imagen (formato PNG) / Como metarchivo (EMF/SVG/PDF) | Guardar el estereograma como archivo PNG o como archivo vectorial (EMF, SVG o PDF, según el tipo de archivo elegido en el cuadro de diálogo de guardado) <!-- 261105Cl 監査: as Metafile (EMF) の保存を配線 (FormStereonet.cs, 268779a1) --> <!-- 261219Cl SVG・PDF の保存 (4aef2b1a・88bb3ba1) --> |
+| Guardar imagen ▸ Como imagen (formato PNG) / Como metarchivo (EMF/SVG/PDF) | Guardar el estereograma como archivo PNG o como archivo vectorial (EMF, SVG o PDF, según el tipo de archivo elegido en el cuadro de diálogo de guardado) |
 | Copiar al portapapeles ▸ Como imagen / como metarchivo (EMF) | Copiar el estereograma |
 | Guardar vídeo ▸ Estereograma / 3D | Guardar un vídeo de rotación (MP4) del estereograma o de la vista 3-D, con el mismo cuadro de diálogo de configuración de vídeo que el [Visor de estructura](5-structure-viewer.md#menú-archivo) (solo rotación) |
 | Configurar página / Vista previa de impresión / Imprimir | Imprimir el estereograma |
@@ -120,7 +120,7 @@ Establezca el **Color** y el **Tamaño** de los puntos representados. Marque **R
 Se muestran cuando **Vista 3D** está marcado; la esfera 3-D aparece en un panel a la derecha de la red.
 
 - **Restab. vista**: devuelve la vista 3-D a la dirección y el zoom predeterminados.
-- **Etiqueta**: dibuja las etiquetas de índices en 3-D. Las direcciones se etiquetan [uvw]; la forma de cuatro índices (con **Usar índices de Miller-Bravais (hkil)** activado) solo se usa para planos y líneas de Kikuchi. <!-- 261105Cl 監査: 3D のラベル (FormStereonet.cs, 268779a1) -->
+- **Etiqueta**: dibuja las etiquetas de índices en 3-D. Las direcciones se etiquetan [uvw]; la forma de cuatro índices (con **Usar índices de Miller-Bravais (hkil)** activado) solo se usa para planos y líneas de Kikuchi.
 - **Hemisferio**: dibuja solo los polos del hemisferio superior ($Z>0$).
 - **Estereograma**: dibuja en 3-D el plano de proyección (la red), con los puntos proyectados de los polos del hemisferio superior.
 - **Contorno de esfera**: dibuja la malla de latitud/longitud de la esfera.
@@ -154,7 +154,7 @@ El contorno del estereograma comprende el círculo exterior y, si se desea, la m
 
 ![Pestaña Círculo máximo](../assets/cap-es-auto/FormStereonet.tabControl.tabPage2.png)
 
-Dibuje círculos máximos (los círculos menores no están disponibles). Especifíquelos mediante el **Índice del eje de zona** \([uvw]\) (el círculo máximo formado por la zona de ese eje) o mediante **Zona definida por dos planos** (el producto vectorial de las dos ternas de índices de Miller da los índices del eje de zona). Use **Añadir** / **Quitar** para editar la lista. Al desmarcar una entrada se oculta ese círculo. El color y el grosor de línea de los círculos también se pueden configurar. Los círculos siguen el tipo de proyección y el hemisferio elegidos en [Modo](#mode) (Wulff o Schmidt, superior o inferior). <!-- 261105Cl 監査: Schmidt・下半球の大円 (268779a1) -->
+Dibuje círculos máximos (los círculos menores no están disponibles). Especifíquelos mediante el **Índice del eje de zona** \([uvw]\) (el círculo máximo formado por la zona de ese eje) o mediante **Zona definida por dos planos** (el producto vectorial de las dos ternas de índices de Miller da los índices del eje de zona). Use **Añadir** / **Quitar** para editar la lista. Al desmarcar una entrada se oculta ese círculo. El color y el grosor de línea de los círculos también se pueden configurar. Los círculos siguen el tipo de proyección y el hemisferio elegidos en [Modo](#mode) (Wulff o Schmidt, superior o inferior).
 
 ### Onda {#wave}
 

@@ -39,7 +39,7 @@ Define as condições de imagem da lente objetiva.
 
 | Parâmetro | Descrição | Padrão / típico |
 |-----------|-------------|-------------------|
-| **Tensão de acel.** <!-- 261105Cl 監査: 見出しから (kV) を外した (numericBoxAccVol.HeaderText)。単位は欄の右に出る --> | Tensão de aceleração (kV). O comprimento de onda do elétron corrigido relativisticamente é exibido à direita | 200 kV |
+| **Tensão de acel.** | Tensão de aceleração (kV). O comprimento de onda do elétron corrigido relativisticamente é exibido à direita | 200 kV |
 | **Desfoco Δf** | Desfoco da lente objetiva (nm). O valor de referência do **Desfoco de Scherzer** é exibido abaixo | −57.8 nm |
 | **Cs** | Coeficiente de aberração esférica (mm). Afeta a CTF e o desfoco de Scherzer. Valores negativos (−20 a 20 mm) são aceitos | 1.0 mm (padrão); 0.5–1.0 (convencional), < 0.01 (corrigido por Cs) |
 | **Cc** | Coeficiente de aberração cromática (mm). Determina o borramento da imagem causado pela dispersão de energia | 1.4 mm (padrão); 1.0–2.0 mm |
@@ -52,7 +52,7 @@ $$\chi(u) = \pi\lambda\,\Delta f\,u^2 + \tfrac{\pi}{2}\,C_s\lambda^3 u^4 ,$$
 
 e cada onda difratada é multiplicada por $\exp[-i\chi(u)]$, de modo que **Δf negativo é subfoco** (a convenção em que o desfoco de Scherzer é negativo).
 
-> **Menu de clique direito**: no painel Condições TEM é possível aplicar com um único clique **Definir desfoco como 0 nm** / **Definir desfoco com o valor de Scherzer** / **Condições ideais (Cs, Cc, β, ΔV, Δf = 0)** (este último define Cs, Cc, β, ΔV **e o desfoco** como 0). <!-- 261106Cl 作者の決定 E19: 表示名を理想条件に --> O mesmo menu contém quatro predefinições de microscópio — *300kV Cold-FEG sem Cs (Cs 0, Cc 2.8, ΔV 0.3) ARM300F*, *200kV Schottky-FEG UHR (Cs 0.5, Cc 1.1, ΔV 0.8) 2100F*, *200kV Schottky-FEG HR (Cs 1.0, Cc 1.4, ΔV 0.8) 2100F* e *200kV Lab6 HR (Cs 1.0 , Cc 1.4, ΔV 2.0) 2100* — que definem a tensão de aceleração, Cs, Cc e ΔV conforme escrito no item e, em seguida, definem o desfoco com o valor de Scherzer (β não é alterado). A caixa de seleção **Predefinições**, no canto inferior direito, abre a janela que armazena as suas próprias condições (veja [Lista de predefinições](index.md#preset-list)). <!-- 261105Cl 監査: プリセット名は ΔV (FormImageSimulator.resx presets1〜4ToolStripMenuItem.Text) -->
+> **Menu de clique direito**: no painel Condições TEM é possível aplicar com um único clique **Definir desfoco como 0 nm** / **Definir desfoco com o valor de Scherzer** / **Condições ideais (Cs, Cc, β, ΔV, Δf = 0)** (este último define Cs, Cc, β, ΔV **e o desfoco** como 0). O mesmo menu contém quatro predefinições de microscópio — *300kV Cold-FEG sem Cs (Cs 0, Cc 2.8, ΔV 0.3) ARM300F*, *200kV Schottky-FEG UHR (Cs 0.5, Cc 1.1, ΔV 0.8) 2100F*, *200kV Schottky-FEG HR (Cs 1.0, Cc 1.4, ΔV 0.8) 2100F* e *200kV Lab6 HR (Cs 1.0 , Cc 1.4, ΔV 2.0) 2100* — que definem a tensão de aceleração, Cs, Cc e ΔV conforme escrito no item e, em seguida, definem o desfoco com o valor de Scherzer (β não é alterado). A caixa de seleção **Predefinições**, no canto inferior direito, abre a janela que armazena as suas próprias condições (veja [Lista de predefinições](index.md#preset-list)).
 
 ### Desfoco de Scherzer
 

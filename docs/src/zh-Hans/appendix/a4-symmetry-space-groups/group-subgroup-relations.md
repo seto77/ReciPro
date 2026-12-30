@@ -49,7 +49,7 @@
 显示母群设置与子群设置之间的基变换与原点移动，采用 ITA 约定：新基矢为 $(\mathbf a',\mathbf b',\mathbf c')=(\mathbf a,\mathbf b,\mathbf c)\cdot P$，某点在母群设置下的坐标为 $\mathbf x_{\text{parent}} = P\,\mathbf x_{\text{child}} + \mathbf p$。$3\times3$ 矩阵 $P$ 与原点移动 $\mathbf p$ 以分数形式打印。
 
 - 当你从 **极大子群** 进入该关系时，直接显示 $P$ 与 $\mathbf p$（母群 → 子群方向），标题为 *"Transformation to subgroup basis (a',b',c')=(a,b,c)P"*，表头为 $P=$ 和 $p=$。
-- 当你从 **极小超群** 进入时，选项卡改为显示逆变换：标题为 *"Transformation to supergroup basis (a',b',c')=(a,b,c)P⁻¹"*，矩阵与原点移动的表头为 $P^{-1}=$ 和 $-P^{-1}p=$，并以正在浏览的设定（例如 $P2_1/n$）的轴而非标准设定表示 <!-- 261106Cl 作者の決定 B14 --> <!-- 261105Cl 監査: FormGroupRelations.cs BuildTransformationLatex / BuildMatrixLatex(inverse) --> — 浏览器始终以较大群的视角存储关系并按需取逆，而不是维护两份独立副本。
+- 当你从 **极小超群** 进入时，选项卡改为显示逆变换：标题为 *"Transformation to supergroup basis (a',b',c')=(a,b,c)P⁻¹"*，矩阵与原点移动的表头为 $P^{-1}=$ 和 $-P^{-1}p=$，并以正在浏览的设定（例如 $P2_1/n$）的轴而非标准设定表示 — 浏览器始终以较大群的视角存储关系并按需取逆，而不是维护两份独立副本。
 - 树中显示**共轭子群数**。若一个共轭类包含 $n$ 个子群且 $n>1$，指数后会显示 `×n`。
 - 生成元表列出每个陪集代表元，标记为 **保持**（仍存在于 $H$ 中）或 **消失**（存在于 $G$ 而不在 $H$ 中 — 正是这些操作造成了对称性破缺），并附 [A4.1](symbols-and-diagrams.md#对称操作对称操作选项卡) 中的 Seitz 符号与几何类型描述。
 - 若某候选关系的目标空间群类型无法对照 ReciPro 的目录识别出来，选项卡会坦率说明而不是妄加猜测，并且只显示点群符号。

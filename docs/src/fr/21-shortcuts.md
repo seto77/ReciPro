@@ -59,7 +59,7 @@ Utilisées par la figure du [Simulateur de diffraction](7-diffraction-simulator/
 | Glisser un cadre avec le bouton droit | Zoomer sur la région sélectionnée |
 | Glisser avec le bouton du milieu | Déplacement |
 
-<!-- 261124Cl 作者の決定: ステレオネットと EBSD の菊池パターンにもホイールズームを付け、右クリックの縮小率を全表示で 1/1.2 に揃えた -->Sur la figure du Simulateur de diffraction, le Stéréonet et la figure de Kikuchi de l'EBSD, la molette permet de zoomer ou de dézoomer en recentrant normalement la vue sur le curseur. Dans le Simulateur de diffraction, le centre reste fixe si **Fixer** est coché. Les touches <kbd>+</kbd> et <kbd>-</kbd> ne permettent pas de zoomer.
+Sur la figure du Simulateur de diffraction, le Stéréonet et la figure de Kikuchi de l'EBSD, la molette permet de zoomer ou de dézoomer en recentrant normalement la vue sur le curseur. Dans le Simulateur de diffraction, le centre reste fixe si **Fixer** est coché. Les touches <kbd>+</kbd> et <kbd>-</kbd> ne permettent pas de zoomer.
 
 ### Vues d'image { #image }
 
@@ -86,7 +86,7 @@ Utilisées par les panneaux de résultat du [HRTEM/STEM](9-hrtem-stem-simulator/
 | Simple clic / double-clic sur un bouton de fonction | Activer/désactiver cette fenêtre / la forcer au premier plan |
 | Clic droit sur un cristal dans la liste | Menu contextuel (Renommer / Exporter en CIF / Dupliquer / Supprimer) |
 | Double-clic sur l'étiquette d'indice d'axe de zone (`[u v w]`) | Afficher/masquer le champ max-UVW |
-| Déposer un fichier | Charger une liste de cristaux (`.xml`, `.out`) ou un cristal (`.cif`, `.amc`) <!-- 261105Cl 監査: .cdb2 を外した (ドロップを受け付けない) --> |
+| Déposer un fichier | Charger une liste de cristaux (`.xml`, `.out`) ou un cristal (`.cif`, `.amc`) |
 
 ### 1. Base de données de cristaux
 [Ouvrir la page →](1-crystal-database.md)
@@ -133,7 +133,7 @@ Les Informations de symétrie n'ont pas de combinaisons clavier/souris particuli
 | Double-clic droit sur la barre d'état | Copier un résumé textuel des réglages actuels |
 | Double-clic droit sur un bouton de couche actif (Taches / Lignes de Kikuchi / Anneaux de Debye / Échelle) | Faire clignoter cette couche |
 | Double-clic gauche sur le stéréonet — fenêtre **Simulation du porte-objet MET** | Régler l'inclinaison du porte-objet sur ce point |
-| Touches fléchées — fenêtre **Simulation du porte-objet MET** | Modifier l'inclinaison du porte-objet par pas (cochez d'abord **Activer les touches fléchées** ; seulement lorsque la fenêtre du porte-objet est active) <!-- 261106Cl 作者の決定 D25 --> |
+| Touches fléchées — fenêtre **Simulation du porte-objet MET** | Modifier l'inclinaison du porte-objet par pas (cochez d'abord **Activer les touches fléchées** ; seulement lorsque la fenêtre du porte-objet est active) |
 | Déposer `.prm` / une image — **Géométrie du détecteur**, ou `.txt` — **Compression dynamique** | Charger ces données |
 
 ### 8. Trajectoires électroniques
@@ -174,7 +174,7 @@ Les Informations de symétrie n'ont pas de combinaisons clavier/souris particuli
 | Raccourci | Action |
 |----------|--------|
 | Double-clic sur la figure de Kikuchi | Sélectionner la sous-cellule du détecteur sous le curseur et afficher ses statistiques |
-| Avec la sélection **Zone axis** activée : double-clic gauche / clic gauche / <kbd>CTRL</kbd> + clic droit sur la figure | Ajouter un point d'axe de zone / sélectionner le point situé à moins de 5 pixels écran / supprimer le point situé à moins de 5 pixels écran (mêmes combinaisons que l'édition des taches dans [Spot ID v2](#11-spot-id-v2)) | <!-- 261124Cl 作者の決定で変更 (旧: CTRL + 左ダブルクリックで削除、SHIFT + 左ダブルクリックで選択) -->
+| Avec la sélection **Zone axis** activée : double-clic gauche / clic gauche / <kbd>CTRL</kbd> + clic droit sur la figure | Ajouter un point d'axe de zone / sélectionner le point situé à moins de 5 pixels écran / supprimer le point situé à moins de 5 pixels écran (mêmes combinaisons que l'édition des taches dans [Spot ID v2](#11-spot-id-v2)) |
 
 ### 20. Macro
 [Ouvrir la page →](20-macro/index.md)

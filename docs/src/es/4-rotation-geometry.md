@@ -4,7 +4,7 @@ Esta ventana representa el estado de rotación de un cristal como una matriz 3×
 
 ![Geometría de rotación](../assets/cap-es-auto/FormRotationMatrix.png)
 
-ReciPro utiliza tres ángulos de Euler — **Ψ**, **Θ** y **Φ** — aplicados en el orden **Z–X–Z**. Sin embargo, esta convención no coincide necesariamente con los ejes del goniómetro del instrumento. La ventana **Geometría de rotación** le permite convertir los ángulos de Euler de ReciPro en ángulos del goniómetro para las combinaciones admitidas de los ejes positivos X, Y y Z del laboratorio. Así podrá ajustar el goniómetro del instrumento. <!-- 261105Cl 監査: 画面の欄の見出し・ツールチップ (Φ, Θ, Ψ) に合わせ θ → Θ に統一 -->
+ReciPro utiliza tres ángulos de Euler — **Ψ**, **Θ** y **Φ** — aplicados en el orden **Z–X–Z**. Sin embargo, esta convención no coincide necesariamente con los ejes del goniómetro del instrumento. La ventana **Geometría de rotación** le permite convertir los ángulos de Euler de ReciPro en ángulos del goniómetro para las combinaciones admitidas de los ejes positivos X, Y y Z del laboratorio. Así podrá ajustar el goniómetro del instrumento.
 
 ---
 
@@ -28,7 +28,7 @@ Las vistas pequeñas *Axes* y *Objects* tienen el zoom y el desplazamiento desac
 
 La mitad izquierda de la ventana muestra el estado de rotación en el **Sistema de coordenadas ReciPro (ZXZ)**.
 
-- **Φ, Θ, Ψ** son casillas de solo lectura que muestran la orientación actual (los ángulos de Euler de la Ventana principal). Las rotaciones hechas mientras esta ventana está cerrada se muestran al volver a abrirla. <!-- 261105Cl 監査: 読み取り専用の表示・開き直したときの反映 (FormRotation.cs) -->
+- **Φ, Θ, Ψ** son casillas de solo lectura que muestran la orientación actual (los ángulos de Euler de la Ventana principal). Las rotaciones hechas mientras esta ventana está cerrada se muestran al volver a abrirla.
 - **Matriz de rotación** muestra la matriz 3×3 que corresponde al estado de rotación actual.
 
 ### Φ, Θ, Ψ (ángulos de Euler Z–X–Z)
@@ -97,7 +97,7 @@ La esfera gris del centro representa la muestra. Las pequeñas esferas roja / ve
 | Botón | Acción |
 |--------|--------|
 | Copiar a Excel | Copiar la matriz de rotación 3×3 como texto separado por tabulaciones, una fila por línea; puede volver a pegarse con **Pegar desde Excel** |
-| Pegar desde Excel | Definir la matriz de rotación a partir del portapapeles (3×3, separada por tabulaciones). Los valores que no forman una matriz de rotación (filas y columnas ortonormales, determinante +1) se rechazan con un mensaje; las pequeñas desviaciones, como el redondeo de una hoja de cálculo (hasta 10⁻³), se corrigen a la matriz de rotación más cercana <!-- 261105Cl 監査: FormRotation.cs の Paste の検査 (RᵀR − I ≤ 1e-3, det > 0) と Copy の改行 (\r\n) --> |
+| Pegar desde Excel | Definir la matriz de rotación a partir del portapapeles (3×3, separada por tabulaciones). Los valores que no forman una matriz de rotación (filas y columnas ortonormales, determinante +1) se rechazan con un mensaje; las pequeñas desviaciones, como el redondeo de una hoja de cálculo (hasta 10⁻³), se corrigen a la matriz de rotación más cercana |
 | Vista a lo largo del haz | Ajustar a la proyección de la Ventana principal (eje Z perpendicular a la pantalla) |
 | Vista isométrica | Cambiar a proyección isométrica |
 
@@ -136,10 +136,10 @@ En el momento en que se activa **Enlazar**, se guarda el desfase $R_{\mathrm{bas
 
 - editar un ángulo experimental rota el cristal en todas las ventanas;
 - una rotación incremental (botones de flecha, CTRL+SHIFT+flechas, o arrastrar en la Ventana principal u otras ventanas) se descompone numéricamente en los ángulos del goniómetro activados y no fijados (**Fijar**), y el cristal se lleva a la **orientación más cercana que el goniómetro puede alcanzar**; así, con ejes fijados o desactivados, el cristal sigue las restricciones del goniómetro en lugar de seguir exactamente al ratón;
-- las casillas **Fijar** de la Ventana principal siguen aplicándose: con una de ellas activada, la rotación incremental se hace en torno a ese eje de zona o normal de plano antes de descomponerse; <!-- 261105Cl 監査: Link 中も主窓の Fix が効く (FormMain.cs, bc75fdc4) -->
-- establecer una orientación absoluta —escribir en las casillas **Ángulos de Euler** de la Ventana principal (las casillas Φ, Θ, Ψ de esta ventana son de solo lectura), **Restablecer rotación**, **Ver según** ▸ **Eje** / **Plano**, **Pegar desde Excel** en esta ventana, seleccionar en la lista de cristales un cristal con otra orientación, o fijar la orientación desde otra ventana (por ejemplo, al aplicar un resultado de indexación) o desde una macro— la aplica exactamente y **desactiva Enlazar**; la barra de estado de la Ventana principal lo indica. Se conservan los ángulos del goniómetro, los ajustes **Fijar** y los ejes activados. Vuelva a marcar **Enlazar** para enlazar en la nueva orientación. Las operaciones que no cambian la orientación (por ejemplo, editar el cristal) mantienen Enlazar activado. <!-- 261106Cl 作者の決定 G-13: FormRotation.cs SetRotation(bool) -->
+- las casillas **Fijar** de la Ventana principal siguen aplicándose: con una de ellas activada, la rotación incremental se hace en torno a ese eje de zona o normal de plano antes de descomponerse;
+- establecer una orientación absoluta —escribir en las casillas **Ángulos de Euler** de la Ventana principal (las casillas Φ, Θ, Ψ de esta ventana son de solo lectura), **Restablecer rotación**, **Ver según** ▸ **Eje** / **Plano**, **Pegar desde Excel** en esta ventana, seleccionar en la lista de cristales un cristal con otra orientación, o fijar la orientación desde otra ventana (por ejemplo, al aplicar un resultado de indexación) o desde una macro— la aplica exactamente y **desactiva Enlazar**; la barra de estado de la Ventana principal lo indica. Se conservan los ángulos del goniómetro, los ajustes **Fijar** y los ejes activados. Vuelva a marcar **Enlazar** para enlazar en la nueva orientación. Las operaciones que no cambian la orientación (por ejemplo, editar el cristal) mantienen Enlazar activado.
 
-Si el cristal se rota mientras esta ventana está cerrada con **Enlazar** activado, al volver a abrirla el enlace se rebasa en la orientación actual (como si se volviera a marcar **Enlazar**), de modo que ni la orientación del cristal ni los ángulos del goniómetro saltan. <!-- 261105Cl 監査: 開き直したときの Link の扱い (FormRotation.cs, ecdcec9a) -->
+Si el cristal se rota mientras esta ventana está cerrada con **Enlazar** activado, al volver a abrirla el enlace se rebasa en la orientación actual (como si se volviera a marcar **Enlazar**), de modo que ni la orientación del cristal ni los ángulos del goniómetro saltan.
 
 ### Flujo de trabajo de ejemplo
 

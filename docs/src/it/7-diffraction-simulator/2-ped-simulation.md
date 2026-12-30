@@ -46,7 +46,7 @@ Impostare la forma e il campionamento del cono di precessione (gruppo **Propriet
 
 | Parametro | Descrizione | Consigliato |
 |-----------|-------------|-------------|
-| **Ang. prec.** | Angolo di precessione = semiapertura del cono di precessione (mrad; 0.1–500, predefinito 50) <!-- 261106Cl 作者の決定 D1 -->. Il valore predefinito di 50 mrad è superiore all'intervallo consigliato; inserire l'angolo del proprio esperimento | 10–40 mrad |
+| **Ang. prec.** | Angolo di precessione = semiapertura del cono di precessione (mrad; 0.1–500, predefinito 50) . Il valore predefinito di 50 mrad è superiore all'intervallo consigliato; inserire l'angolo del proprio esperimento | 10–40 mrad |
 | **Passo** | Numero di direzioni di fascio parallelo campionate sul cono di precessione (2–1080, predefinito 36). Valori maggiori danno un'integrazione più regolare ma aumentano linearmente il tempo di calcolo. I campioni spessi richiedono più direzioni: in prove su Si e GaAs a 200 kV e 17,5 mrad con 64 e 128 onde, passare da 32 a 64 direzioni ha cambiato l'insieme delle intensità di meno dello 0,05 % a 20 nm, ma del 7–8 % a 100 nm (differenza L2 relativa, fascio diretto incluso) | 36–72 |
 
 ---

@@ -1,7 +1,5 @@
 # Annexe A1.2. Système de coordonnées pour la simulation de diffraction
 
-<!-- 260526Cl: 図(Coordinates4-5)に合わせ座標記号を数式(MathJax)化・用語色を図に一致 (.rp-*: docs/src/assets/stylesheets/extra.css)。 -->
-
 La fonction **Simulateur de diffraction** simule le cliché de diffraction enregistré sur un détecteur. Le détecteur est un plan fini de pixels placé à une distance fixe de l'échantillon, et il peut être incliné par rapport au faisceau incident. Pour reproduire cela avec précision, il faut connaître la relation géométrique entre le détecteur et l'échantillon, ainsi que la taille des pixels et leur nombre. Pour le système de coordonnées de base (orientation), voir [A1.1. Système de coordonnées de base et orientation du cristal](1-orientation.md).
 
 !!! note "Z et Y diffèrent du système d'orientation"
@@ -53,7 +51,6 @@ Une fois le détecteur incliné :
 | **Pixel size** | Longueur du côté d'un pixel (carré) (mm) ; seuls les pixels carrés sont pris en charge |
 | **Detector width / height** | Nombre de pixels horizontalement / verticalement |
 
-<!-- 260813Cl: 清華大との交換スキーマレビューで混同が判明したため、2つの励起誤差定義の注記を追加。 -->
 ## Deux définitions de l'erreur d'excitation $S_g$
 
 ReciPro utilise délibérément deux définitions différentes de l'erreur d'excitation, adaptées à leur contexte :

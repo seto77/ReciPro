@@ -15,7 +15,7 @@ La fenêtre comporte une grande vue 3D ainsi que deux petits gizmos — la boît
 | <kbd>F1</kbd> | Ouvrir cette page du manuel en ligne |
 | <kbd>CTRL</kbd>+<kbd>SHIFT</kbd>+<kbd>C</kbd> | Copier l'image rendue dans le presse-papiers |
 | Glisser-gauche dans la vue principale | Faire pivoter le modèle |
-| Double-clic gauche sur un atome | Afficher les coordonnées de l'atome cliqué ainsi que les distances et les angles de liaison des voisins qui l'entourent (seuls les atomes affichés peuvent être sélectionnés) <!-- 261105Cl 監査: 近接原子はクリックした位置の周り (ca87b772, 8cc95680) --> |
+| Double-clic gauche sur un atome | Afficher les coordonnées de l'atome cliqué ainsi que les distances et les angles de liaison des voisins qui l'entourent (seuls les atomes affichés peuvent être sélectionnés) |
 | Glisser-droite vers le haut/bas, ou molette de la souris | Zoomer |
 | Glisser-milieu | Déplacer |
 | <kbd>CTRL</kbd> + glisser-droite vers le haut/bas | Modifier la distance de la caméra (mode perspective uniquement) |
@@ -33,7 +33,7 @@ Les raccourcis <kbd>CTRL</kbd>+<kbd>SHIFT</kbd> de rotation du cristal, issus de
 
 ## Zone principale
 
-La structure cristalline en 3D, dessinée avec le gizmo de direction de la lumière, le gizmo des axes cristallins et la légende des atomes. La position et la taille de la fenêtre sont conservées pour le prochain démarrage. <!-- 261106Cl 作者の決定 H6 -->
+La structure cristalline en 3D, dessinée avec le gizmo de direction de la lumière, le gizmo des axes cristallins et la légende des atomes. La position et la taille de la fenêtre sont conservées pour le prochain démarrage.
 > La boîte **Taille (L×H)** en haut à droite de la fenêtre définit la taille en pixels de la vue 3D (la fenêtre est redimensionnée en conséquence) ; les images enregistrées et copiées ont cette taille.
 > La boîte **ProjWidth** juste à côté affiche la largeur de la vue projetée en nm. Modifiez la valeur pour zoomer numériquement — elle reste synchronisée avec le zoom par glisser-droite / molette dans la vue.
 
@@ -49,7 +49,7 @@ La structure cristalline en 3D, dessinée avec le gizmo de direction de la lumi�
 | Élément de menu | Description |
 |-----------------|-------------|
 | Enregistrer l'image ▸ Image principale / Légende / Axes cristallins / Direction de la lumière | Enregistrer la vue principale, la légende des atomes ou l'un des gizmos en PNG |
-| Copier l'image dans le presse-papiers ▸ Image principale / Légende / Axes cristallins / Direction de la lumière <!-- 261105Cl 監査: copyToClipboardToolStripMenuItem.Text --> | Copier l'image (Ctrl+Shift+C copie la vue principale) |
+| Copier l'image dans le presse-papiers ▸ Image principale / Légende / Axes cristallins / Direction de la lumière | Copier l'image (Ctrl+Shift+C copie la vue principale) |
 | Enregistrer la vidéo ▸ Image principale / Axes cristallins | Enregistrer en MP4 une vidéo de rotation/translation de la vue principale ou du gizmo des axes cristallins (vitesse, durée, fps, qualité, etc.) |
 | Export 3D model (3MF/STL/GLB)... | Exporter la structure affichée pour l'impression 3D ou la visualisation à l'écran |
 
@@ -59,7 +59,7 @@ Menu **Outils** : **J'aime VESTA** (identique au bouton *Comme Vesta* de la barr
 
 **Enregistrer la vidéo** ouvre la boîte de dialogue de réglage du film ci-dessous. Un film peut faire pivoter la vue, translater le centre de projection, ou faire les deux à la fois — cochez **Rotation** et/ou **Translation** :
 
-- **Rotation** : fait pivoter la vue à la vitesse **Vitesse** (°/s ; les valeurs négatives inversent le sens) autour de l'axe choisi en dessous — **Projection actuelle** (direction d'inclinaison choisie avec les boutons fléchés), un **Indice de direction** [uvw], ou la normale d'un **Plan réticulaire** (hkl). L'axe est déterminé à partir de l'orientation du cristal au moment où l'on appuie sur **OK**. Avec les indices de Miller–Bravais activés, quatre indices ne sont affichés que pour **Plan réticulaire** ; un **Indice de direction** est toujours le [uvw] à trois indices. <!-- 261105Cl 監査: FormMovie.cs (OK の時点で回転軸を求め直す、4 指数は格子面だけ, 35fa72fc) -->
+- **Rotation** : fait pivoter la vue à la vitesse **Vitesse** (°/s ; les valeurs négatives inversent le sens) autour de l'axe choisi en dessous — **Projection actuelle** (direction d'inclinaison choisie avec les boutons fléchés), un **Indice de direction** [uvw], ou la normale d'un **Plan réticulaire** (hkl). L'axe est déterminé à partir de l'orientation du cristal au moment où l'on appuie sur **OK**. Avec les indices de Miller–Bravais activés, quatre indices ne sont affichés que pour **Plan réticulaire** ; un **Indice de direction** est toujours le [uvw] à trois indices.
 - **Translation** : déplace le centre de projection le long de l'indice de direction [uvw] à la vitesse **Vitesse** (périodes du réseau par seconde). Cette option n'apparaît que lorsque la boîte de dialogue est ouverte depuis le Visualiseur de structure, et tant qu'elle est activée, **Indice de direction** est le seul mode de direction disponible.
 
 Réglez la longueur du film (**Durée**), la fréquence d'images (**FPS**, 1–120) et la qualité d'encodage (**Qualité**, 1–100 ; des valeurs plus élevées utilisent un débit plus élevé et donnent un fichier plus volumineux), choisissez le codec (**H264** / **H265**), puis appuyez sur **OK** pour générer un fichier MP4. **Inclure l'image finale** ajoute une image supplémentaire à t = **Durée** afin que le film se termine exactement à l'orientation/position finale. (La liste de vitesse d'encodage ne sert plus qu'à étiqueter l'affichage de la progression et n'affecte plus l'encodage réel.)
@@ -68,7 +68,7 @@ Réglez la longueur du film (**Durée**), la fréquence d'images (**FPS**, 1–1
 
 #### Export 3D model (3MF/STL/GLB)
 
-**Export 3D model (3MF/STL/GLB)...** exporte la structure affichée pour l'impression 3D (3MF ou STL) ou la visualisation à l'écran (GLB). Seuls les solides fermés peuvent être exportés : atomes (sphères et ellipsoïdes), liaisons (cylindres) et polyèdres de coordination. Les étiquettes d'atomes, les plans de délimitation, les plans réticulaires et les symboles des éléments de symétrie ne sont pas exportés. <!-- 261105Cl 監査: 配位多面体を出力し、対称要素は出さない (6c31fc0d) --> Le cadre de la maille est constitué de segments : il n'est remplacé par des cylindres (avec des sphères aux sommets) que si vous cochez l'option correspondante. **Découper les objets aux plans limites** n'est pas appliqué à la sortie : les objets qui traversent les plans limites sont exportés entiers (la boîte de dialogue le signale). <!-- 261106Cl 作者の決定 H10 -->
+**Export 3D model (3MF/STL/GLB)...** exporte la structure affichée pour l'impression 3D (3MF ou STL) ou la visualisation à l'écran (GLB). Seuls les solides fermés peuvent être exportés : atomes (sphères et ellipsoïdes), liaisons (cylindres) et polyèdres de coordination. Les étiquettes d'atomes, les plans de délimitation, les plans réticulaires et les symboles des éléments de symétrie ne sont pas exportés. Le cadre de la maille est constitué de segments : il n'est remplacé par des cylindres (avec des sphères aux sommets) que si vous cochez l'option correspondante. **Découper les objets aux plans limites** n'est pas appliqué à la sortie : les objets qui traversent les plans limites sont exportés entiers (la boîte de dialogue le signale).
 
 ![Boîte de dialogue Exporter le modèle 3D](../assets/cap-fr-auto/FormExport3DModel.png)
 
@@ -76,7 +76,7 @@ Le haut de la boîte de dialogue indique le nombre d'objets et de triangles conc
 
 **Échelle** : comment la taille de sortie est déterminée
 
-- **Plus grande dim.** : met le modèle à l'échelle automatiquement pour que sa plus grande arête atteigne la longueur indiquée (5–500 mm, 80 mm par défaut). L'épaisseur des cylindres qui remplacent le cadre de la maille et les armatures d'arêtes des polyèdres est prise en compte. <!-- 261105Cl 監査: 円柱の太さを含めて合わせる (82e50b62) -->
+- **Plus grande dim.** : met le modèle à l'échelle automatiquement pour que sa plus grande arête atteigne la longueur indiquée (5–500 mm, 80 mm par défaut). L'épaisseur des cylindres qui remplacent le cadre de la maille et les armatures d'arêtes des polyèdres est prise en compte.
 - **Échelle fixe** : donne l'échelle (mm/nm) directement. Utile pour construire plusieurs cristaux à la même échelle et les placer côte à côte. En basculant sur cette option, l'échelle en vigueur juste avant sert de valeur de départ.
 - La ligne du dessous affiche l'échelle obtenue et les dimensions du modèle exporté (**Taille de sortie**, mm), épaisseur de ces cylindres comprise.
 
@@ -111,7 +111,7 @@ Spécifie la plage de dessin du cristal. Il existe deux modes, commutés à l'ai
 
 Dans ce mode, les axes *a*, *b*, *c* de la maille sont l'unité de la plage de dessin.
 
-- **Centre** : décalage du centre de la plage de dessin par rapport au [Centre de projection](#centre-de-projection), en coordonnées fractionnaires (les valeurs positives le déplacent vers +*a*, +*b*, +*c*). La plage dessinée est (centre de projection + Centre) ± Plage. <!-- 261106Cl 作者の決定 H3/H18, C4 -->
+- **Centre** : décalage du centre de la plage de dessin par rapport au [Centre de projection](#centre-de-projection), en coordonnées fractionnaires (les valeurs positives le déplacent vers +*a*, +*b*, +*c*). La plage dessinée est (centre de projection + Centre) ± Plage.
 - **Plage (±)** définit la demi-largeur de la zone de dessin sur chacun des axes *a*, *b* et *c*, mesurée dans les deux sens à partir du centre.
 - Les **boutons prédéfinis** à droite fournissent des valeurs fréquemment utilisées (par exemple, maille 1×1×1, maille 2×2×2).
 
@@ -119,7 +119,7 @@ Dans ce mode, les axes *a*, *b*, *c* de la maille sont l'unité de la plage de d
 
 ![Limites par plans cristallins](../assets/cap-fr-auto/FormStructureViewer.splitContainer1.tabControl.tabPageBounds.tabControlBoundOption.tabPageBoundPlane.png)
 
-Dans ce mode, la zone de dessin est délimitée par un ensemble de plans cristallins. Si les plans ne définissent pas une région spatialement fermée, ReciPro ajoute, pour la fermer, un polyèdre quasi sphérique de rayon **Dist. max (centre proj.)** (Å, mesurée depuis le [centre de projection](#centre-de-projection)). <!-- 261106Cl 作者の決定 C4 -->
+Dans ce mode, la zone de dessin est délimitée par un ensemble de plans cristallins. Si les plans ne définissent pas une région spatialement fermée, ReciPro ajoute, pour la fermer, un polyèdre quasi sphérique de rayon **Dist. max (centre proj.)** (Å, mesurée depuis le [centre de projection](#centre-de-projection)).
 
 #### Liste des limites
 
@@ -133,9 +133,9 @@ Définit le plan limite par son indice de Miller. La case à cocher inclut les p
 
 #### Distance au centre de proj.
 
-La distance du [centre de projection](#centre-de-projection) (et non de l'origine de la maille) au plan limite, saisie soit <!-- 261106Cl 作者の決定 C4 --> comme multiple de la distance interréticulaire *d* du (*hkl*) sélectionné (champ **d×**), soit en Å (le champ entre parenthèses). Les deux champs sont liés : modifier l'un met l'autre à jour. Chaque plan est placé du côté +**g** du centre de projection (dans le sens de sa normale (*hkl*)), et c'est le côté contenant le centre qui est dessiné ; avec un seul plan, la région est le demi-espace situé du côté du centre. <!-- 261106Cl 仕上げ R3 D5: Boundary.cs Bound.Reset (面は nᵢ·r ≤ D) -->
+La distance du [centre de projection](#centre-de-projection) (et non de l'origine de la maille) au plan limite, saisie soit comme multiple de la distance interréticulaire *d* du (*hkl*) sélectionné (champ **d×**), soit en Å (le champ entre parenthèses). Les deux champs sont liés : modifier l'un met l'autre à jour. Chaque plan est placé du côté +**g** du centre de projection (dans le sens de sa normale (*hkl*)), et c'est le côté contenant le centre qui est dessiné ; avec un seul plan, la région est le demi-espace situé du côté du centre.
 
-- **Translation** (Å) : déplace toute la région délimitée par les plans de cette valeur le long de la normale du (*hkl*) spécifié ; les valeurs positives la déplacent vers +**g**, c'est-à-dire dans le sens de la normale du (*hkl*). Fonctionne quel que soit le nombre de plans, y compris un plan unique sans **Plans équivalents**. <!-- 261106Cl 作者の決定 B11, C5 -->
+- **Translation** (Å) : déplace toute la région délimitée par les plans de cette valeur le long de la normale du (*hkl*) spécifié ; les valeurs positives la déplacent vers +**g**, c'est-à-dire dans le sens de la normale du (*hkl*). Fonctionne quel que soit le nombre de plans, y compris un plan unique sans **Plans équivalents**.
 - **Dist. max (centre proj.)** (Å) : rayon du polyèdre de fermeture utilisé lorsque les plans n'enferment pas de région (voir ci-dessus).
 - **Mise à jour immédiate** : applique les modifications du plan sélectionné sans appuyer sur **Remplacer**.
 
@@ -210,11 +210,11 @@ Toutes les règles de liaison/polyèdre enregistrées pour le cristal. Utilisez 
 - **Afficher le polyèdre** : lorsqu'elle est cochée, le polyèdre défini par la liaison actuelle est dessiné (uniquement si l'ensemble centre/sommet est géométriquement valide).
 - **Afficher les liaisons internes** : avec **Afficher le polyèdre** activé, dessine les liaisons du centre vers les sommets (il faut aussi **Afficher les liaisons**).
 - **Afficher l'atome central** : affiche/masque l'atome central.
-- **Afficher les atomes des sommets** : affiche/masque les atomes sommets. Un atome central ou sommet masqué est tout de même dessiné lorsqu'un autre polyèdre affiché le montre, ou lorsqu'il termine une liaison d'une définition sans polyèdre. <!-- 261105Cl 監査: 3 つのチェックが描画に効くようになった (7e198f9d) -->
+- **Afficher les atomes des sommets** : affiche/masque les atomes sommets. Un atome central ou sommet masqué est tout de même dessiné lorsqu'un autre polyèdre affiché le montre, ou lorsqu'il termine une liaison d'une définition sans polyèdre.
 - **Opacité** : opacité des faces (0 = transparent, 1 = opaque).
 - **Afficher les arêtes** : dessine les arêtes reliant les sommets.
-- **Largeur** : épaisseur de ligne des arêtes en pixels (1–5). Les valeurs inférieures à 1 enregistrées par des versions antérieures sont dessinées à 1 px. <!-- 261106Cl 作者の決定 H4 -->
-- Cet onglet n'a pas de cases de couleur : les liaisons prennent les couleurs des atomes à leurs deux extrémités, et les polyèdres la couleur de leur atome central (les couleurs des atomes se règlent dans l'onglet [Atomes](#atomes)). <!-- 261105Cl 監査: BondControl の colorControlPolyhedron/Bond/Edges は Visible=False。色は原子の材質から (FormStructureViewer.cs) -->
+- **Largeur** : épaisseur de ligne des arêtes en pixels (1–5). Les valeurs inférieures à 1 enregistrées par des versions antérieures sont dessinées à 1 px.
+- Cet onglet n'a pas de cases de couleur : les liaisons prennent les couleurs des atomes à leurs deux extrémités, et les polyèdres la couleur de leur atome central (les couleurs des atomes se règlent dans l'onglet [Atomes](#atomes)).
 
 ### Maille
 
@@ -226,7 +226,7 @@ Définit la position de la maille dessinée et l'affichage ou non de ses faces e
 
 Pour décaler l'origine de la maille dessinée par rapport à celle du cristal, réglez les composantes de la translation suivant *a*, *b* et *c*.
 
-La translation est liée au [Centre de projection](#centre-de-projection) : régler le centre de projection sur $(x, y, z)$ règle la translation sur $(x-0.5,\ y-0.5,\ z-0.5)$. Une translation positive déplace la maille dessinée vers +*a*, +*b*, +*c*. <!-- 261106Cl 作者の決定 H3/H18 -->
+La translation est liée au [Centre de projection](#centre-de-projection) : régler le centre de projection sur $(x, y, z)$ règle la translation sur $(x-0.5,\ y-0.5,\ z-0.5)$. Une translation positive déplace la maille dessinée vers +*a*, +*b*, +*c*.
 
 #### Afficher le plan de maille
 
@@ -240,7 +240,7 @@ La case maîtresse **Afficher la maille élémentaire** (= le bouton *Maille él
 
 #### Afficher la sous-maille
 
-**Afficher la sous-maille** dessine des lignes de grille qui divisent la maille en autant de parties que l'indiquent les champs **a**, **b**, **c** (1–10 chacun ; ces champs ne sont utilisables que lorsque la case est cochée), sur les faces et à l'intérieur de la maille. Les lignes qui coïncident avec les arêtes de la maille ne sont pas dessinées. Les lignes prennent la couleur des arêtes (**Toutes les arêtes** / **Chaque arête**), la moitié de la largeur d'arête (au moins 1 px) et une opacité de 0.5, et s'affichent indépendamment de **Afficher l'arête de maille**. Elles ne sont pas incluses dans l'export du modèle 3D. <!-- 261106Cl 作者の決定 H5 -->
+**Afficher la sous-maille** dessine des lignes de grille qui divisent la maille en autant de parties que l'indiquent les champs **a**, **b**, **c** (1–10 chacun ; ces champs ne sont utilisables que lorsque la case est cochée), sur les faces et à l'intérieur de la maille. Les lignes qui coïncident avec les arêtes de la maille ne sont pas dessinées. Les lignes prennent la couleur des arêtes (**Toutes les arêtes** / **Chaque arête**), la moitié de la largeur d'arête (au moins 1 px) et une opacité de 0.5, et s'affichent indépendamment de **Afficher l'arête de maille**. Elles ne sont pas incluses dans l'export du modèle 3D.
 
 ### Plans réticulaires
 
@@ -254,7 +254,7 @@ Spécifie le plan réticulaire par son indice de Miller. La case à cocher inclu
 
 #### Translation
 
-Décale les plans réticulaires dessinés le long de leur normale d'une fraction de la distance interréticulaire *d* (**× d**, −0.5 à 0.5) ; les valeurs positives les déplacent dans le sens de la normale unitaire +**g** (les plans se trouvent en **g**·**r** = (*m* + T)*d*). Les valeurs enregistrées dans les listes de cristaux par des versions antérieures sont donc dessinées du côté opposé (0 et ±0.5 donnent le même résultat). <!-- 261106Cl 作者の決定 C5 --> Tous les plans de la famille qui traversent la plage de dessin sont dessinés, un par *d*. Les plans sont fixés au réseau cristallin : à 0, ils passent par les nœuds du réseau, et ils se déplacent avec la structure lorsque le [Centre de projection](#centre-de-projection) change. <!-- 261105Cl 監査: LatticePlaneControl numericBoxDistance (−0.5〜0.5, × d)、FormStructureViewer.cs:SetLatticePlanes (4fd9e8c3)。「d の整数倍」は誤り -->
+Décale les plans réticulaires dessinés le long de leur normale d'une fraction de la distance interréticulaire *d* (**× d**, −0.5 à 0.5) ; les valeurs positives les déplacent dans le sens de la normale unitaire +**g** (les plans se trouvent en **g**·**r** = (*m* + T)*d*). Les valeurs enregistrées dans les listes de cristaux par des versions antérieures sont donc dessinées du côté opposé (0 et ±0.5 donnent le même résultat). Tous les plans de la famille qui traversent la plage de dessin sont dessinés, un par *d*. Les plans sont fixés au réseau cristallin : à 0, ils passent par les nœuds du réseau, et ils se déplacent avec la structure lorsque le [Centre de projection](#centre-de-projection) change.
 
 ### Coordination
 
@@ -268,7 +268,7 @@ Liste les atomes qui entourent l'atome cible sélectionné et à quelle distance
 
 #### Graphe (côté droit)
 
-Histogramme du nombre de voisins en fonction de la distance, dérivé des mêmes données que le tableau. Ajustez **Demi-largeur** (la demi-largeur *w* de chaque barre, qui couvre *d* ± *w*) jusqu'à ce que les barres séparent nettement les sphères de coordination <!-- 261106Cl 作者の決定 B18 --> — cela donne une estimation visuelle du nombre de coordination.
+Histogramme du nombre de voisins en fonction de la distance, dérivé des mêmes données que le tableau. Ajustez **Demi-largeur** (la demi-largeur *w* de chaque barre, qui couvre *d* ± *w*) jusqu'à ce que les barres séparent nettement les sphères de coordination — cela donne une estimation visuelle du nombre de coordination.
 
 ### Information
 
@@ -293,7 +293,7 @@ Atténue les objets éloignés dans la direction de la profondeur (**Fondu en pr
 
 #### Centre de projection
 
-Définit le centre de projection sur les coordonnées spécifiées. Activez **Personnalisé** pour saisir des coordonnées arbitraires. Les valeurs saisies (−1 à 1) sont utilisées telles quelles. Un film **Translation** (voir le [menu Fichier](#menu-fichier)) pilote ces valeurs automatiquement et replie chaque coordonnée dans l'intervalle −0.5 à +0.5 (une période du réseau) au fil du déplacement. <!-- 261105Cl 監査: 折り畳むのは SetProjectionCenter (動画の経路) だけ。マクロに投影中心の関数は無い -->
+Définit le centre de projection sur les coordonnées spécifiées. Activez **Personnalisé** pour saisir des coordonnées arbitraires. Les valeurs saisies (−1 à 1) sont utilisées telles quelles. Un film **Translation** (voir le [menu Fichier](#menu-fichier)) pilote ces valeurs automatiquement et replie chaque coordonnée dans l'intervalle −0.5 à +0.5 (une période du réseau) au fil du déplacement.
 
 #### Qualité de rendu
 
@@ -336,7 +336,7 @@ L'interrupteur principal est **Afficher les éléments de symétrie**. Pour chaq
 | Axes | Afficher l'orientation des axes (taille = constante de réseau) |
 | Lumière | Régler la direction de la lumière |
 | Légende | Légende des atomes |
-| Atomes | Afficher/masquer les atomes ; les liaisons, polyèdres et étiquettes étant construits sur les atomes, ils sont également masqués <!-- 261105Cl 監査: toolStripButtonAtomObjects.ToolTipText (2028c4a1) --> |
+| Atomes | Afficher/masquer les atomes ; les liaisons, polyèdres et étiquettes étant construits sur les atomes, ils sont également masqués |
 | Étiquettes | Basculer les étiquettes des atomes |
 | Maille élémentaire | Afficher ou masquer la maille entière, y compris les faces, les arêtes et les sous-mailles |
 | Élém. sym. | Basculer la superposition des éléments de symétrie (voir ci-dessus) |
