@@ -162,7 +162,6 @@ public partial class FormDiffractionSimulatorHolder : FormBase, IMessageFilter
     }
 
     /// <summary>ステレオネットの輪郭を描く</summary>
-    /// <param name="g"></param>
     private void DrawOutline(Graphics g)
     {
         var (sin, cos) = Math.SinCos(PrimaryAxisDirection);
@@ -219,7 +218,6 @@ public partial class FormDiffractionSimulatorHolder : FormBase, IMessageFilter
     }
 
     /// <summary>ステレオネットに晶帯軸を描く</summary>
-    /// <param name="g"></param>
     private void DrawStereoNet(Graphics g)
     {
         if (ZoneAxes.Count == 0)

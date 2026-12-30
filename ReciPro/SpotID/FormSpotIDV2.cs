@@ -141,7 +141,6 @@ public partial class FormSpotIDV2 : FormBase
     #region 画像読み込み関連
 
     /// <summary>画像読み込み</summary>
-    /// <param name="fileName"></param>
     private void readImage(string fileName)
     {
         // 261105Cl 変更 (監査 I15): 先に画像を読み、読めたときだけ表を消して続ける。旧は表を消してから読み、読めないと
@@ -226,8 +225,6 @@ public partial class FormSpotIDV2 : FormBase
     }
 
     /// <summary>ScalablePictureBoxAdvancedのフィルターが変更されたとき</summary>
-    /// <param name="sender"></param>
-    /// <param name="e"></param>
     private void ScalablePictureBoxAdvanced_FilterChanged(object sender, EventArgs e)
     {
         if (FormSpotDetails.Visible)
@@ -539,8 +536,6 @@ public partial class FormSpotIDV2 : FormBase
     }
 
     /// <summary>スポットをフィッティングする。スポット位置のみが指定された場合。</summary>
-    /// <param name="pt"></param>
-    /// <returns></returns>
     private (double[] PrmsPv, double[] PrmsBg, double R) fit(PointD pt, double radius = 0)//260718Cl: 実質効果のない AggressiveInlining を除去
     {
         //画像が読み込まれているか、チェック。
@@ -612,8 +607,6 @@ public partial class FormSpotIDV2 : FormBase
     }
 
     /// <summary>スポットをフィッティングする。初期値を指定。</summary>
-    /// <param name="pt"></param>
-    /// <returns></returns>
     private (double X0, double Y0, double H1, double H2, double T, double Eta, double A, double B0, double Bx, double By, double R)
         fit((double[] x, double y, double w)[] pixels, double x0, double y0, double h1, double h2, double t, double eta, double a, double b0, double bx, double by,
         MQ.Precision precision = MQ.Precision.Medium)
@@ -907,8 +900,6 @@ public partial class FormSpotIDV2 : FormBase
     #region スポット情報テーブルに関連するメソッド
 
     /// <summary>スポット情報テーブルの内容が変更したとき</summary>
-    /// <param name="sender"></param>
-    /// <param name="e"></param>
     private void bindingSourceObsSpots_ListChanged(object sender, ListChangedEventArgs e)
     {
         if (skipEvent) return;
@@ -957,8 +948,6 @@ public partial class FormSpotIDV2 : FormBase
 
 
     /// <summary>スポット情報テーブルのカレントが変更したとき</summary>
-    /// <param name="sender"></param>
-    /// <param name="e"></param>
     private void bindingSourceSpot_CurrentChanged(object sender, EventArgs e)
     {
         if (skipEvent) return;
@@ -987,8 +976,6 @@ public partial class FormSpotIDV2 : FormBase
     }
 
     /// <summary>セルコンテンツがクリックされたとき</summary>
-    /// <param name="sender"></param>
-    /// <param name="e"></param>
     private void dataGridViewSpots_CellContentClick(object sender, DataGridViewCellEventArgs e)
     {
         if (dataSet.DataTableSpot.Rows.Count > 0 && e.RowIndex >= 0)
@@ -1028,8 +1015,6 @@ public partial class FormSpotIDV2 : FormBase
     }
 
     /// <summary>行のヘッダーがダブルクリックされたとき画像を拡大</summary>
-    /// <param name="sender"></param>
-    /// <param name="e"></param>
 
     private void DataGridViewSpots_RowHeaderMouseDoubleClick(object sender, DataGridViewCellMouseEventArgs e)
     {
@@ -1711,9 +1696,6 @@ public partial class FormSpotIDV2 : FormBase
     }
 
     /// <summary>観察されたスポットの内、2つのスポットを説明しうる回転を探索し、その回転行列リストを返す。</summary>
-    /// <param name="gVectors"></param>
-    /// <param name="obsSpotsReciprocal"></param>
-    /// <returns></returns>
     //private List<Grain> getRotationCandidatesFrom2Spots2(Vector3D[] vectorOfG, Vector3DBase[] obsSpotsReciprocal, int[] exceptedIndices = null) // 261105Cl 変更前
     // 261105Cl 変更 (監査 I8): symmetry (vectorOfG の結晶の対称性) を追加。旧は下の代表指数の判定に常に主窓の結晶 (FormMain.Crystal) の対称性を使っていたので、
     //  複数の結晶で同定すると 2 番目以降の結晶も 1 番目 (主窓) の点群で代表指数を選び、点群が違うと探索する組み合わせが欠けたり余ったりした
@@ -2046,8 +2028,6 @@ public partial class FormSpotIDV2 : FormBase
     #region 各種イベント
 
     /// <summary>シンボル、ラベルの表示のチェックボックスイベント</summary>
-    /// <param name="sender"></param>
-    /// <param name="e"></param>
     private void checkBoxShowObsSpots_CheckedChanged(object sender, EventArgs e)
     {
         checkBoxShowObsSpotLabel.Enabled = checkBoxShowObsSpotSymbol.Checked;

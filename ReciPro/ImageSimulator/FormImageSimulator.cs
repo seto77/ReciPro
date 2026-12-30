@@ -1251,8 +1251,6 @@ public partial class FormImageSimulator : FormBase
     }
 
     /// <summary>このフォームのVisibleが変更されたとき。</summary>
-    /// <param name="sender"></param>
-    /// <param name="e"></param>
     private void FormImageSimulator_VisibleChanged(object sender, EventArgs e)
     {
         if (this.Visible)
@@ -1301,8 +1299,6 @@ public partial class FormImageSimulator : FormBase
 
     #region Simulateボタン
     /// <summary>Simulateボタンが押されたとき</summary>
-    /// <param name="sender"></param>
-    /// <param name="e"></param>
     public void ButtonSimulate_Click(object sender, EventArgs e)
     {
         Simulate();
@@ -2394,13 +2390,9 @@ public partial class FormImageSimulator : FormBase
     #region 電子顕微鏡の各種光学パラメータや試料パラメータのイベント
 
     /// <summary>電子顕微鏡の各種光学パラメータが変更されたとき。レンズ関数を描画</summary>
-    /// <param name="sender"></param>
-    /// <param name="e"></param>
     private void NumericBoxTEMproperty_ValueChanged(object sender, EventArgs e) => FormCTF.Renew();
 
     /// <summary>加速電圧が変更されたとき。波長を変更、シェルツァーフォーカス変更、レンズ関数描画、ビームの個数計算</summary>
-    /// <param name="sender"></param>
-    /// <param name="e"></param>
     private void NumericBoxAccVol_ValueChanged(object sender, EventArgs e)
     {
         textBoxScherzer.Text = Scherzer.ToString("f2");
@@ -2413,8 +2405,6 @@ public partial class FormImageSimulator : FormBase
             RenewEdxChannelList();
     }
     /// <summary>球面収差が変更されたとき。シェルツァーフォーカス変更、レンズ関数描画</summary>
-    /// <param name="sender"></param>
-    /// <param name="e"></param>
     private void NumericBoxCs_ValueChanged(object sender, EventArgs e)
     {
         textBoxScherzer.Text = Scherzer.ToString("f2");
@@ -2422,8 +2412,6 @@ public partial class FormImageSimulator : FormBase
     }
 
     /// <summary>STEMの収束角、検出器範囲が変更されたとき、半径(nm^-1)の換算値を変更</summary>
-    /// <param name="sender"></param>
-    /// <param name="e"></param>
     private void numericBoxSTEM_ConvergenceAngle_ValueChanged(object sender, EventArgs e)
     {
         textBoxConvRadius.Text = (Sin(STEM_ConvergenceAngle) / Lambda).ToString("f3");
@@ -2440,16 +2428,12 @@ public partial class FormImageSimulator : FormBase
 
 
     /// <summary>デフォーカスが変更されたとき。シリアルモードのデフォーカス開始値変更、レンズ関数描画</summary>
-    /// <param name="sender"></param>
-    /// <param name="e"></param>
     private void NumericBoxDefocus_ValueChanged(object sender, EventArgs e)
     {
         numericBoxDefocusStart.Value = numericBoxDefocus.Value;
         FormCTF.Renew();
     }
     /// <summary>試料厚みが変更されたとき。シリアルモードの試料厚み開始値変更</summary>
-    /// <param name="sender"></param>
-    /// <param name="e"></param>
     // private void NumericBoxThickness_ValueChanged(object sender, EventArgs e) => numericBoxThicknessStart.Value = numericBoxThickness.Value; // 261212Cl 変更前
     private void NumericBoxThickness_ValueChanged(object sender, EventArgs e)
     {
@@ -2459,8 +2443,6 @@ public partial class FormImageSimulator : FormBase
     }
 
     /// <summary>対物絞りの半径やシフトが変更されたとき。絞り半径のnm^-1換算値を設定、内側ビームの個数計算</summary>
-    /// <param name="sender"></param>
-    /// <param name="e"></param>
     private void NumericBoxObjAperRadius_ValueChanged(object sender, EventArgs e)
     {
         FormCTF.Renew();
@@ -2473,8 +2455,6 @@ public partial class FormImageSimulator : FormBase
     }
 
     /// <summary>シリアルモードの試料厚み、ステップ、個数が変更されたとき。厚みリストを変更</summary>
-    /// <param name="sender"></param>
-    /// <param name="e"></param>
     private void NumericBoxThicknessSerial_ValueChanged(object sender, EventArgs e)
     {
         //textBoxThicknessList.Text = numericBoxThicknessStart.Value.ToString(); // 261111Cl 変更前
@@ -2489,8 +2469,6 @@ public partial class FormImageSimulator : FormBase
         textBoxThicknessList.Text = string.Join("\r\n", lines);
     }
     /// <summary>シリアルモードのデフォーカス、ステップ、個数が変更されたとき。デフォーカスリストを変更</summary>
-    /// <param name="sender"></param>
-    /// <param name="e"></param>
     private void NumericBoxDefocusSerial_ValueChanged(object sender, EventArgs e)
     {
         //textBoxDefocusList.Text = numericBoxDefocusStart.Value.ToString(); // 261111Cl 変更前
@@ -2505,8 +2483,6 @@ public partial class FormImageSimulator : FormBase
         textBoxDefocusList.Text = string.Join("\r\n", lines);
     }
     /// <summary>ブロッホ波の個数が変更されたとき。FormDiffractionSimulator中のブロッホ波個数を変更、スポット情報更新</summary>
-    /// <param name="sender"></param>
-    /// <param name="e"></param>
     private void NumericBoxNumOfBlochWave_ValueChanged(object sender, EventArgs e)
     {
         if (FormMain.FormDiffractionSimulator.Visible)
@@ -2608,8 +2584,6 @@ public partial class FormImageSimulator : FormBase
 
     #region スポット情報ボタン
     /// <summary>スポット情報ボタン</summary>
-    /// <param name="sender"></param>
-    /// <param name="e"></param>
     private void ButtonDetailsOfSpots_Click(object sender, EventArgs e)
     {
         // FormDiffractionSpotInfo.SetTable(AccVol, BeamsInside); // 261212Cl 変更前: BeamsInside が未求解のことがあった
@@ -2621,8 +2595,6 @@ public partial class FormImageSimulator : FormBase
     #region チェックボックス On/Offやボタン押下イベントに伴うパネル類のEnabled, visible設定
 
     /// <summary>連続画像モード関連のチェックボックス</summary>
-    /// <param name="sender"></param>
-    /// <param name="e"></param>
     private void CheckBoxSerialDefocus_CheckedChanged(object sender, EventArgs e)
     {
         panelSerial.Enabled = radioButtonSerialMode.Checked;

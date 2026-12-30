@@ -1161,13 +1161,6 @@ public partial class DiffractionPatternControl : UserControlBase
     private double lpo_residual;
 
     /// <summary>指定された</summary>
-    /// <param name="addCrystals"></param>
-    /// <param name="removeCrystals"></param>
-    /// <param name="resetIndex"></param>
-    /// <param name="renewRvector"></param>
-    /// <param name="renewGvector"></param>
-    /// <param name="doFilter"></param>
-    /// <returns></returns>
     public double PartialDensity(int CrystalIndex, int[] densityIndex, double[] densityValue, double lpo_ratio, bool useBeforeParam = false)
     {
         if (!useBeforeParam)
@@ -1229,9 +1222,6 @@ public partial class DiffractionPatternControl : UserControlBase
     private double[] blur = Array.Empty<double>();
 
     /// <summary>画像を指定したfilmBlur量でにじませる</summary>
-    /// <param name="pixels"></param>
-    /// <param name="filmBlur"></param>
-    /// <returns></returns>
     private double[] convoluteInstrumentsFunction(double[] pixels, double filmBlur)
     {
         double filmBlurPixel = filmBlur / Resolution / 1000;//ピクセル単位でのフィルムにじみ半値幅
@@ -1373,7 +1363,6 @@ public partial class DiffractionPatternControl : UserControlBase
     }
 
     /// <summary>現在のシミュレーション画像と生画像の残差を得る</summary>
-    /// <returns></returns>
     public double Residual()
     {
         double[] residual = new double[ImageHeight];
@@ -1396,7 +1385,6 @@ public partial class DiffractionPatternControl : UserControlBase
     }
 
     /// <summary>生画像の二乗和を得る</summary>
-    /// <returns></returns>
     public double InitialResidual()
     {
         double residual = 0;
@@ -1411,7 +1399,6 @@ public partial class DiffractionPatternControl : UserControlBase
     }
 
     /// <summary>バックグラウンド範囲を抽出する</summary>
-    /// <returns></returns>
     public void SetBackgroundArea()
     {
         if (Crystals.Count == 0) return;
@@ -1466,8 +1453,6 @@ public partial class DiffractionPatternControl : UserControlBase
     public double RefineBackGround() => RefineBackGround(beforeParameter);
 
     /// <summary>バックグラウンドパラメータとスケールファクターを最適化し、最適化後の残差を返す</summary>
-    /// <param name="prm"></param>
-    /// <returns></returns>
     public double RefineBackGround(BackGroundParameter prm)
     {
         #region
@@ -1672,7 +1657,6 @@ public partial class DiffractionPatternControl : UserControlBase
     public double filmBlurStep = 5;
 
     /// <summary>FilmBlurを最適化し、最適化後の残差を返す</summary>
-    /// <returns></returns>
     public double RefineFilmBlur()
     {
         double[] src = GetDiffractionPixels(false, false, false);
@@ -1707,7 +1691,6 @@ public partial class DiffractionPatternControl : UserControlBase
     public int offsetSearchRange = 2;//
 
     /// <summary>CenterOffsetを最適化し、最適化後の残差を返す. ScaleFactorも同時に直す</summary>
-    /// <returns></returns>
     public double RefineCenterOffset()
     {
         double residualMinimul = double.MaxValue;
@@ -2003,8 +1986,6 @@ public partial class DiffractionPatternControl : UserControlBase
     }
 
     /// <summary>画像保存ボタンを押したときの動作</summary>
-    /// <param name="sender"></param>
-    /// <param name="e"></param>
     private void buttonSaveImage_Click(object sender, EventArgs e)
     {
         var dlg = new SaveFileDialog { Filter = "*.ipa|*.ipa" };

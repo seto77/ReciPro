@@ -943,9 +943,6 @@ public partial class FormDiffractionSimulator : FormBase
     }
 
     /// <summary>与えられた点集合 pts の中から、もっとも指定した方向に近い点を返す. deg 0 : 右, deg 90: 下, deg 180: 左, deg -90:上</summary>
-    /// <param name="list"></param>
-    /// <param name="origin"></param>
-    /// <returns></returns>
     private static PointD getLabelPosition(IEnumerable<PointD> list, PointD origin, double deg)
     {
         var residual = double.PositiveInfinity;
@@ -2275,8 +2272,6 @@ public partial class FormDiffractionSimulator : FormBase
     }
 
     /// <summary>画像サイズのnumericBoxが変更されたとき</summary>
-    /// <param name="sender"></param>
-    /// <param name="e"></param>
     // 260521Cl: NumericBoxClientSize_ValueChanged → sizeControl1_ValueChanged へ改名 (numericBoxClientWidth/Height を sizeControl1 に置換)
     private void sizeControl1_ValueChanged(object sender, EventArgs e)
     {
@@ -2291,8 +2286,6 @@ public partial class FormDiffractionSimulator : FormBase
     }
 
     /// <summary>カメラ長2がこのフォームから変更されたとき</summary>
-    /// <param name="sender"></param>
-    /// <param name="e"></param>
     private void numericBoxCamaraLength2_ValueChanged(object sender, EventArgs e)
     {
         if (!FormDiffractionSimulatorGeometry.Visible)
@@ -2565,9 +2558,6 @@ public partial class FormDiffractionSimulator : FormBase
     }
 
     /// <summary>座標変換 画面(Screen)上の点(pixel)を検出器(Detector)上の位置 (mm)に変換</summary>
-    /// <param name="x"></param>
-    /// <param name="y"></param>
-    /// <returns></returns>
     private PointD convertScreenToDetector(int x, int y)
     {
         if (FlipHorizontally) x = graphicsBox.ClientSize.Width - x;
@@ -2578,16 +2568,11 @@ public partial class FormDiffractionSimulator : FormBase
     }
 
     /// <summary>座標変換 画面(Screen)上の点(pixel)を検出器(Detector)上の位置 (mm)に変換</summary>
-    /// <param name="p"></param>
-    /// <returns></returns>
     private PointD convertScreenToDetector(in Point p) => convertScreenToDetector(p.X, p.Y);
 
 
 
     /// <summary>座標変換 画面(Screen)上の点(pixel) を 実空間座標(mm, ３次元座標)に変換</summary>
-    /// <param name="x"></param>
-    /// <param name="y"></param>
-    /// <returns></returns>
     private Vector3DBase convertScreenToReal(in int x, in int y)
     {
         var p = convertScreenToDetector(x, y);//まずフィルム上の位置を取得
@@ -2595,16 +2580,10 @@ public partial class FormDiffractionSimulator : FormBase
     }
 
     /// <summary>座標系変換 画面(Client)上の点(pixel) を 逆空間上の点(mm^-1)に変換 　回転している場合はOriginal座標系に戻して変換。</summary>
-    /// <param name="x"></param>
-    /// <param name="y"></param>
-    /// <returns></returns>
     private Vector3DBase convertScreenToReciprocal(int x, int y, bool originalCoordinate)
         => convertRealToReciprocal(convertScreenToReal(x, y), originalCoordinate);
 
     /// <summary>フィルム(Src)上の位置 (mm)を座標系変換 画面(Client)上の点(pixel)に変換</summary>
-    /// <param name="x"></param>
-    /// <param name="y"></param>
-    /// <returns></returns>
     private PointD convertDetectorToScreen(in double x, in double y)
     {
         double px = (x + Foot.X) / Resolution + graphicsBox.ClientSize.Width / 2.0;
@@ -2616,14 +2595,9 @@ public partial class FormDiffractionSimulator : FormBase
     }
 
     /// <summary>検出器(Detector)上の位置 (mm)を画面(Screen)上の点(pixel)に変換</summary>
-    /// <param name="pt"></param>
-    /// <returns></returns>
     private PointD convertDetectorToScreen(in PointD pt) => convertDetectorToScreen(pt.X, pt.Y);
 
     /// <summary>座標変換 検出器(Detector)上の点(Foot中心, mm単位) を 実空間座標(mm単位, ３次元座標)に変換</summary>
-    /// <param name="x"></param>
-    /// <param name="y"></param>
-    /// <returns></returns>
     private Vector3DBase convertDetectorToReal(in double x, in double y) =>
     #region 座標変換の計算式
             // (CosPhi, SinPhi, 0) の周りに Tau回転する行列は、
@@ -2637,9 +2611,6 @@ public partial class FormDiffractionSimulator : FormBase
     private Vector3DBase convertDetectorToReal(in PointD pt) => convertDetectorToReal(pt.X, pt.Y);
 
     /// <summary>実空間座標(mm単位, ３次元座標)を逆空間座標に変換</summary>
-    /// <param name="v"></param>
-    /// <param name="originalCoordinate"></param>
-    /// <returns></returns>
     private Vector3DBase convertRealToReciprocal(Vector3DBase v, bool originalCoordinate)
     {
         if (radioButtonBeamPrecessionXray.Checked)
@@ -2663,16 +2634,12 @@ public partial class FormDiffractionSimulator : FormBase
     }
 
     /// <summary>逆空間座標を実空間座標に変換。　 逆空間座標のy,zの符号を反転することに注意</summary>
-    /// <param name="g"></param>
-    /// <returns></returns>
     public Vector3DBase ConvertReciprocalToReal(Vector3DBase g)
         => Geometry.GetCrossPoint(SinPhi * SinTau, -CosPhi * SinTau, CosTau, CameraLength2, new Vector3DBase(g.X, -g.Y, EwaldRadius - g.Z));
 
     // return p * d / (a * p.X + b * p.Y + c * p.Z);
 
     /// <summary>逆空間座標を検出器座標(mm, Foot原点)に変換。　 逆空間座標のy,zの符号を反転することに注意</summary>
-    /// <param name="g"></param>
-    /// <returns></returns>
     //private PointD convertReciprocalToDetector(Vector3DBase g) // 260723Cl 旧シグネチャ (マクロ SpotInfo から検出器座標を出力するため public 化)
     public PointD ConvertReciprocalToDetector(Vector3DBase g)
     {
@@ -2708,8 +2675,6 @@ public partial class FormDiffractionSimulator : FormBase
     }
 
     /// <summary>検出器座標で与えられた座標ptが、画面内に含まれるかどうかを返す</summary>
-    /// <param name="pt"></param>
-    /// <returns></returns>
     private bool IsScreenArea(in PointD pt, int margin = 0)
     {
         var clientPt = convertDetectorToScreen(pt);
@@ -2973,8 +2938,6 @@ public partial class FormDiffractionSimulator : FormBase
 
     #region その他メニューアイテム
     /// <summary>ダイナミックコンプレッション</summary>
-    /// <param name="sender"></param>
-    /// <param name="e"></param>
     private void dynamicCompressionToolStripMenuItem_Click(object sender, EventArgs e)
     {
         FormDiffractionSimulatorGeometry.Visible = true;
@@ -2985,8 +2948,6 @@ public partial class FormDiffractionSimulator : FormBase
     private void alchemiToolStripMenuItem_Click(object sender, EventArgs e) => FormALCHEMI.Visible = true;
 
     /// <summary>ベーテ法(動力学回折)の解説をオンライン付録で開く</summary> // 260604Cl PDF同梱を廃止しGitHub Pages付録へ誘導
-    /// <param name="sender"></param>
-    /// <param name="e"></param>
     private void basicConceptOfBethesMethodToolStripMenuItem_Click(object sender, EventArgs e)
     {
         // 260604Cl bethe.pdf の同梱・表示を廃止。GitHub Pages の動力学回折(Bloch波法)付録を既定ブラウザで開く。
@@ -3000,8 +2961,6 @@ public partial class FormDiffractionSimulator : FormBase
     }
 
     /// <summary>プリセットメニュー</summary>
-    /// <param name="sender"></param>
-    /// <param name="e"></param>
     private void presetToolStripMenuItem_Click(object sender, EventArgs e)
     {
         // 261105Cl 変更 (監査 #36・C3): 翻訳後のメニュー文字列 ("Elektron 300 kV" など) を "Electron"/"X-ray" と比べていたため、
@@ -3337,8 +3296,6 @@ public partial class FormDiffractionSimulator : FormBase
     #endregion
 
     /// <summary>カラースケールの変更</summary>
-    /// <param name="sender"></param>
-    /// <param name="e"></param>
     private void comboBoxScaleColorScale_SelectedIndexChanged(object sender, EventArgs e)
     {
         flowLayoutPanelSpotColor.Visible = comboBoxScaleColorScale.SelectedIndex == 0;
@@ -3352,8 +3309,6 @@ public partial class FormDiffractionSimulator : FormBase
     }
 
     /// <summary>Gaussian / Solid sphereの切り替え</summary>
-    /// <param name="sender"></param>
-    /// <param name="e"></param>
     private void radioButtonPointSpread_CheckedChanged(object sender, EventArgs e)
     {
         flowLayoutPanelGaussianOption.Visible = radioButtonPointSpread.Checked;
@@ -3365,8 +3320,6 @@ public partial class FormDiffractionSimulator : FormBase
     }
 
     /// <summary>Optics (平行、歳差(電子)、歳差(X線)、収束)が変更されたとき</summary>
-    /// <param name="sender"></param>
-    /// <param name="e"></param>
     private void radioButtonBeamParallel_CheckedChanged(object sender, EventArgs e)
     {
         if (radioButtonBeamParallel.Checked)//平行
@@ -3453,8 +3406,6 @@ public partial class FormDiffractionSimulator : FormBase
 
 
     /// <summary>計算方法 (励起誤差、運動学、動力学)のラジオボタンが変更されたとき</summary>
-    /// <param name="sender"></param>
-    /// <param name="e"></param>
     private void radioButtonIntensityCalculationMethod_CheckedChanged(object sender, EventArgs e)
     {
         //ファイルメニューアイテムの変更
@@ -3515,8 +3466,6 @@ public partial class FormDiffractionSimulator : FormBase
 
 
     /// <summary>ビーム詳細情報がクリックされたとき</summary>
-    /// <param name="sender"></param>
-    /// <param name="e"></param>
     private void ButtonDetailsOfSpots_Click(object sender, EventArgs e)
     {
         FormDiffractionBeamTable.Visible = true;
@@ -3714,8 +3663,6 @@ public partial class FormDiffractionSimulator : FormBase
     }
 
     /// <summary>Collective image, TIFF</summary>
-    /// <param name="sender"></param>
-    /// <param name="e"></param>
     private void AsCollectiveImageTiffFormatToolStripMenuItem_Click(object sender, EventArgs e)
     {
         // if (!FormDiffractionSimulatorCBED.Visible || FormDiffractionSimulatorCBED.Disks == null) return;

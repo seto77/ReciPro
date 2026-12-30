@@ -1819,8 +1819,6 @@ public class Macro : MacroBase
 
     #region STEMとHRTEMの親クラスであり、ImageSimulatorの子クラス。
     /// <summary>STEMとHRTEMの親クラスであり、ImageSimulatorの子クラス。</summary>
-    /// <param name="_p"></param>
-    /// <param name="mode"></param>
     public class STEMandHRTEM_class(Macro _p, FormImageSimulator.ImageModes mode) : ImageSimulationClass(_p, mode)
     {
         // (260414Ch) Help text revised and corrected where the public API exposed different units than the old text claimed.

@@ -57,8 +57,6 @@ public partial class FormRotationMatrix : FormBase
     #region コンストラクタ、ロード、クローズ、Visible
 
     /// <summary>起動時</summary>
-    /// <param name="sender"></param>
-    /// <param name="e"></param>
     private void FormRotationMatrix_Load(object sender, EventArgs e)
     {
         #region glControlの追加 (デザイナが壊れるため)
@@ -357,7 +355,6 @@ public partial class FormRotationMatrix : FormBase
     /// Link状態の時、FormMainから呼ばれる。rotにもっとも近い回転行列をExperimetal coordinatesの
     /// オイラー角で表現する。その後、この回転行列で他のウィンドウに回転命令を出す。
     /// </summary>
-    /// <param name="rot"></param>
     public void SetRotation(Matrix3D rot)
     {
         var settings = new List<(V3 Vec, double Angle, bool Variable)>();
@@ -467,7 +464,6 @@ public partial class FormRotationMatrix : FormBase
     #region OpenGL
 
     /// <summary>軸オブジェクトを生成</summary>
-    /// <param name="gl"></param>
     private static void setAxes(GLControlAlpha gl)
     {
         gl.DeleteAllObjects();
@@ -500,9 +496,6 @@ public partial class FormRotationMatrix : FormBase
     }
 
     /// <summary>ゴニオオブジェクトを生成</summary>
-    /// <param name="gl"></param>
-    /// <param name="dir"></param>
-    /// <param name="angle"></param>
     private void setGonio(GLControlAlpha gl, V3[] dir, double[] angle)
     {
         gl.DeleteAllObjects();
@@ -628,8 +621,6 @@ public partial class FormRotationMatrix : FormBase
 
 
     /// <summary>ラジオボタンのチェック状態</summary>
-    /// <param name="sender"></param>
-    /// <param name="e"></param>
     private void RadioButton_CheckedChanged(object sender, EventArgs e)
     {
 

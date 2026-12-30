@@ -586,8 +586,6 @@ public partial class FormPolycrystallineDiffractionSimulator : FormBase
     private List<long> beforeSeconds = new List<long>();
 
     /// <summary>backGroundWorkerから途中経過報告を受ける</summary>
-    /// <param name="sender"></param>
-    /// <param name="e"></param>
     private void backgroundWorkerMain_ProgressChanged(object sender, ProgressChangedEventArgs e)
     {
         long currentSecond = (long)((object[])e.UserState)[0];

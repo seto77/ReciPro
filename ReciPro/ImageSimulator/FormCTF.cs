@@ -168,8 +168,6 @@ public partial class FormCTF : FormBase
     }
 
     /// <summary>グラフのコピーボタン。エクセルに張り付けられるように</summary>
-    /// <param name="sender"></param>
-    /// <param name="e"></param>
     private void ButtonCopyGraph_Click(object sender, EventArgs e)
     {
         var p = graphControl.ProfileList;

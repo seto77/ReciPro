@@ -1425,8 +1425,6 @@ public partial class FormStructureViewer : FormBase
     //Point animatitonStartPt, animationEndPt;
 
     /// <summary>マウスドラッグで回転</summary>
-    /// <param name="sender"></param>
-    /// <param name="e"></param>
     private void glControlMain_MouseMove(object sender, MouseEventArgs e)
     {
         if (e.X > tabControl.Width || e.Y > tabControl.Height - 20)
@@ -1488,8 +1486,6 @@ public partial class FormStructureViewer : FormBase
     }
 
     /// <summary>ピクチャーボックスをクリックしたとき原子の配位環境などを表示する</summary>
-    /// <param name="sender"></param>
-    /// <param name="e"></param>
     private void glControlMain_MouseDown(object sender, MouseEventArgs e)
     {
         if (e.Button == MouseButtons.Left && e.Clicks == 2)
@@ -1967,8 +1963,6 @@ public partial class FormStructureViewer : FormBase
     }
 
     /// <summary>境界面のコントロールに変化があったとき</summary>
-    /// <param name="sender"></param>
-    /// <param name="e"></param>
     private void BoundControl_BoundsChanged(object sender, EventArgs e)
     {
         if (SkipEvent)
@@ -2471,8 +2465,6 @@ public partial class FormStructureViewer : FormBase
     }
 
     /// <summary>角度をリセットする</summary>
-    /// <param name="sender"></param>
-    /// <param name="e"></param>
     private void toolStripButtonResetRotation_Click(object sender, EventArgs e) => formMain.SetRotation(new Matrix3D());
 
     private void FormStructureViewer_ResizeBegin(object sender, EventArgs e)

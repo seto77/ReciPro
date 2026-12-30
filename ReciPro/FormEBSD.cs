@@ -1229,8 +1229,6 @@ public partial class FormEBSD : FormBase
     private bool skipDetectorGeometryEvent = false;
 
     /// <summary>サンプルや検出器の幾何学条件が変更されたとき</summary>
-    /// <param name="sender"></param>
-    /// <param name="e"></param>
     // private void numericBoxDetRadius_ValueChanged(object sender, EventArgs e) // 260723Cl 旧名: numericBoxDetRadius 廃止に伴い改名
     private void numericBoxDetectorGeometry_ValueChanged(object sender, EventArgs e)
     {
@@ -1939,8 +1937,6 @@ public partial class FormEBSD : FormBase
 
     #region DrawOverlay() 補助図形をGraphicBoxに描画
 
-    /// <summary></summary>
-    /// <param name="graphics"></param>
     //260725Cl シグネチャ変更 (suppressDetectorOutline 追加: Detector 範囲コピー時は黄色い検出器外枠がコピー縁と一致するため描かない。作者指示)。
     //旧: private void DrawOverlays(Graphics graphics = null, int i = -1, int j = -1)
     private void DrawOverlays(Graphics graphics = null, int i = -1, int j = -1, bool suppressDetectorOutline = false)
@@ -2216,8 +2212,6 @@ public partial class FormEBSD : FormBase
     #region 座標変換
 
     /// <summary>検出器座標で与えられた座標ptが、画面内に含まれるかどうかを返す</summary>
-    /// <param name="pt"></param>
-    /// <returns></returns>
     private bool IsScreenArea(in PointD pt, int margin = 0)
     {
         var clientPt = convertDetectorToScreen(pt);
@@ -2229,9 +2223,6 @@ public partial class FormEBSD : FormBase
     }
 
     /// <summary>フィルム(Src)上の位置 (mm)を座標系変換 画面(Client)上の点(pixel)に変換</summary>
-    /// <param name="x"></param>
-    /// <param name="y"></param>
-    /// <returns></returns>
     private PointD convertDetectorToScreen(in double x, in double y)
     {
         // 260723Cl 変更: +Foot 固定 → ViewCenter (ズーム・パン対応。SetProjection の Transform と同一の変換)
@@ -2245,8 +2236,6 @@ public partial class FormEBSD : FormBase
     }
 
     /// <summary>検出器(Detector)上の位置 (mm)を画面(Screen)上の点(pixel)に変換</summary>
-    /// <param name="pt"></param>
-    /// <returns></returns>
     private PointD convertDetectorToScreen(in PointD pt) => convertDetectorToScreen(pt.X, pt.Y);
 
     /// <summary>画面(Screen)上の点(pixel)を表示パターン座標 (mm) に変換 (convertDetectorToScreen の逆変換)。260723Cl 追加</summary>
@@ -2748,7 +2737,6 @@ public partial class FormEBSD : FormBase
 
     #region 菊池線を初期化。最後にDraw()も呼び出す。
     /// <summary>菊池線を初期化。最後にDraw()も呼び出す。</summary>
-    /// <param name="renewCrystal"></param>
     public void SetVector(bool renewCrystal = false)
     {
         if (FormMain == null) return;
@@ -2790,8 +2778,6 @@ public partial class FormEBSD : FormBase
     //260726Cl 移設: RunBackscatterMonteCarlo (大量電子の並列 MC 実行と脱出電子の収集) は GUI 非依存の計算なので
     //Crystallography/EBSD/EbsdBackscatterSimulator.cs へ移した。呼び出しは EbsdBackscatterSimulator.Run。
     /// <summary>モンテカルロによる飛程シミュレーション</summary>
-    /// <param name="sender"></param>
-    /// <param name="e"></param>
     private async void buttonBSE_Click(object sender, EventArgs e)
     {
         if (masterPatternFileBusy) return; // 261124Cl 追加 (codex2 査読 2 往復目 高 1): マスターパターンの保存・読み込みの最中は MC を始めない (読み込みの結晶の切り替えと取り合う)

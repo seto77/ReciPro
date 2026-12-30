@@ -28,8 +28,6 @@ public partial class FormDiffractionSimulatorDynamicCompression : FormBase
     private void FormDiffractionSimulatorDynamicCompression_Load(object sender, EventArgs e) => CrystalControl = FormDiffractionSimulator.formMain.crystalControl;
 
     /// <summary>Pasteボタンを押したときの動作</summary>
-    /// <param name="sender"></param>
-    /// <param name="e"></param>
     private void buttonPaste_Click(object sender, EventArgs e)
     {
         //260717Cl 変更: Clipboard.GetDataObject() の二重呼び出しを一次受け (null 応答にも防御)
@@ -144,8 +142,6 @@ public partial class FormDiffractionSimulatorDynamicCompression : FormBase
     private readonly Stopwatch sw = new();
 
     /// <summary>実行ボタン</summary>
-    /// <param name="sender"></param>
-    /// <param name="e"></param>
     private void buttonSimulate_Click(object sender, EventArgs e)
     {
         if (graphControl.Profile == null)
@@ -701,8 +697,6 @@ public partial class FormDiffractionSimulatorDynamicCompression : FormBase
     private PointD startArea = new PointD(double.NaN, double.NaN), endArea;
 
     /// <summary>フィルム座標で与えられたptが、検出器内に含まれるかどうかを返す。OverlapPivture機能がOFFの場合は、常に検出器設定が</summary>
-    /// <param name="pt"></param>
-    /// <returns></returns>
     public bool IsDetectorArea(PointD pt)
     {
         if (startArea.IsNaN)

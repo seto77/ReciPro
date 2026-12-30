@@ -365,8 +365,6 @@ public partial class FormMain : FormBase
     }
 
     /// <summary>フォームロード時</summary>
-    /// <param name="sender"></param>
-    /// <param name="e"></param>
     private void FormMain_Load(object sender, EventArgs e)
     {
         if (DesignMode) return;
@@ -788,8 +786,6 @@ public partial class FormMain : FormBase
     }
 
     /// <summary>クローズ時</summary>
-    /// <param name="sender"></param>
-    /// <param name="e"></param>
     /// <summary>261124Cl 追加 (作者の決定 2026-11-24 = 計算中は編集を止める、codex2 査読 C1-07): EBSD のマスターパターンの構築 (前段の MC を含む) の間は、
     /// 結晶の編集欄と結晶リストを使えなくする。EBSD の窓を閉じていても計算は続くので、窓の表示ではなく計算中かどうかで決める。
     /// 構築の終わり方 (完了・取り消し・失敗) がいくつもあるので、始まりと終わりの両方に手を入れる代わりに、アイドルのたびに今の状態に合わせる</summary>
@@ -1153,15 +1149,11 @@ public partial class FormMain : FormBase
     #region 回転操作
 
     /// <summary>回転量と回転角度を指定して、全フォームに回転命令を出す</summary>
-    /// <param name="axis"></param>
-    /// <param name="angle"></param>
     /// <param name="ignoreFixedAxis">261105Cl 追加: true なら「軸/面を固定」を無視して axis のまわりに回す (試料ホルダーの「180° 回転」)</param>
     //public void Rotate((double X, double Y, double Z) axis, double angle) => Rotate(new Vector3DBase(axis.X, axis.Y, axis.Z), angle); // 261105Cl 変更前
     public void Rotate((double X, double Y, double Z) axis, double angle, bool ignoreFixedAxis = false) => Rotate(new Vector3DBase(axis.X, axis.Y, axis.Z), angle, ignoreFixedAxis); // 261105Cl
 
     /// <summary>回転量と回転角度を指定して、全フォームに回転命令を出す</summary>
-    /// <param name="axis"></param>
-    /// <param name="angle"></param>
     /// <param name="ignoreFixedAxis">261105Cl 追加: true なら「軸/面を固定」を無視して axis のまわりに回す (試料ホルダーの「180° 回転」)</param>
     //public void Rotate(Vector3DBase axis, double angle) // 261105Cl 変更前
     public void Rotate(Vector3DBase axis, double angle, bool ignoreFixedAxis = false) // 261105Cl
@@ -1218,7 +1210,6 @@ public partial class FormMain : FormBase
     }
 
     /// <summary>回転行列を指定して、全フォームの回転状態をセットする</summary>
-    /// <param name="mat"></param>
     public void SetRotation(Matrix3D mat)
     {
         if (InvokeRequired)//別スレッドから呼び出されたとき Invokeして呼びなおす
@@ -1427,8 +1418,6 @@ public partial class FormMain : FormBase
     public bool SkipEulerChange = false;
 
     /// <summary>オイラー角の入力ボックスからの変更イベント</summary>
-    /// <param name="sender"></param>
-    /// <param name="e"></param>
     // 260519Cl 変更: NumericUpDown → NumericBox (旧シグネチャ: numericUpDownEulerAngle_ValueChanged)
     private void numericBoxEulerAngle_ValueChanged(object sender, EventArgs e)
     {
@@ -1489,8 +1478,6 @@ public partial class FormMain : FormBase
     private void CrystalControl_SymmetryInformation_VisibleChanged(object sender, EventArgs e) => toolStripButtonSymmetryInformation.Checked = crystalControl.FormSymmetryInformation.Visible;
 
     /// <summary>ToolStripボタンを押されたら、各機能を起動/終了する</summary>
-    /// <param name="sender"></param>
-    /// <param name="e"></param>
     public void toolStripButtons_MouseDown(object sender, MouseEventArgs e)
     {
         var button = (ToolStripButton)sender;
@@ -1840,8 +1827,6 @@ public partial class FormMain : FormBase
     private int ContextTargetIndex => (uint)contextMenuTargetIndex < (uint)listBox.Items.Count ? contextMenuTargetIndex : listBox.SelectedIndex;
 
     /// <summary>選択結晶をCIF形式で保存</summary>
-    /// <param name="sender"></param>
-    /// <param name="e"></param>
     //private void exportAsCIFFormatToolStripMenuItem_Click(object sender, EventArgs e) => ExportCIF(); // 261105Cl 変更前 (3 行)
     //private void duplicateToolStripMenuItem_Click(object sender, EventArgs e) => DuplicateCrystal();
     //private void deleteToolStripMenuItem_Click(object sender, EventArgs e) => DeleteCrystal();

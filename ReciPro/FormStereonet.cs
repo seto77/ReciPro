@@ -355,7 +355,6 @@ public partial class FormStereonet : FormBase
     private readonly List<double> tan = new(360);
 
     /// <summary>ステレオネットの輪郭を描く</summary>
-    /// <param name="g"></param>
     private void DrawOutline(Graphics g)
     {
         if (sin.Count == 0)
@@ -480,7 +479,6 @@ public partial class FormStereonet : FormBase
     }
 
     /// <summary>ステレオネット中の点を描く</summary>
-    /// <param name="g"></param>
     private void DrawStereoNet(Graphics g)
     {
         if (formMain == null || formMain.Crystal == null || formMain.Crystal.A * formMain.Crystal.B * formMain.Crystal.C == 0)
@@ -676,7 +674,6 @@ public partial class FormStereonet : FormBase
     }
 
     /// <summary>大円描画</summary>
-    /// <param name="g"></param>
     private void DrawCircles(Graphics g)
     {
         float width;
@@ -1365,8 +1362,6 @@ public partial class FormStereonet : FormBase
     }
 
     /// <summary>指数リストボックスの項目描画</summary>
-    /// <param name="sender"></param>
-    /// <param name="e"></param>
     private void listBoxSpecifiedIndices_DrawItem(object sender, DrawItemEventArgs e)
     {
         e.Graphics.SmoothingMode = SmoothingMode.AntiAlias;

@@ -127,24 +127,10 @@ namespace ReciPro
             }
 
             /// <summary>スポット追加</summary>
-            /// <param name="direct"></param>
-            /// <param name="range"></param>
-            /// <param name="prmsPv"></param>
-            /// <param name="prmsBg"></param>
-            /// <param name="r"></param>
             public void Add(bool direct, double range, double[] prmsPv, double[] prmsBg, double r)
                 => Add(direct, range, prmsPv[0], prmsPv[1], prmsPv[2], prmsPv[3], prmsPv[4], prmsPv[5], prmsPv[6], prmsBg[0], prmsBg[1], prmsBg[2], r);
 
             /// <summary>スポット追加</summary>
-            /// <param name="direct"></param>
-            /// <param name="x0"></param>
-            /// <param name="y0"></param>
-            /// <param name="h1"></param>
-            /// <param name="h2"></param>
-            /// <param name="theta"></param>
-            /// <param name="eta"></param>
-            /// <param name="a"></param>
-            /// <param name="r"></param>
             public void Add(bool direct, double range, double x0, double y0, double h1, double h2, double theta, double eta, double a, double b0, double bx, double by, double r)
             {
                 if (direct && AreaDetector != null)
@@ -163,7 +149,6 @@ namespace ReciPro
             }
 
             /// <summary>スポット削除</summary>
-            /// <param name="pt"></param>
             public void Remove(int index)
             {
                 Rows.RemoveAt(index);
@@ -180,16 +165,6 @@ namespace ReciPro
             }
 
             /// <summary>DaraRowに変換するメソッド. Addから呼ばれる</summary>
-            /// <param name="direct"></param>
-            /// <param name="x0"></param>
-            /// <param name="y0"></param>
-            /// <param name="h1"></param>
-            /// <param name="h2"></param>
-            /// <param name="theta"></param>
-            /// <param name="eta"></param>
-            /// <param name="a"></param>
-            /// <param name="r"></param>
-            /// <returns></returns>
             private DataRow convertToDataRow(bool direct, double range, double x0, double y0, double h1, double h2, double theta, double eta, double a, double b0, double bx, double by, double r)
             {
                 var dr = NewDataTableSpotRow();
@@ -200,8 +175,6 @@ namespace ReciPro
             }
 
             /// <summary>indexで指定されたスポットの情報を変更する</summary>
-            /// <param name="index"></param>
-            /// <returns></returns>
             public void SetPrms(int index, double range, double[] prmsPv, double[] prmsBg, double r)
             {
                 //if (index < 0 || index > Rows.Count) // 261230Cl 変更前: index == Rows.Count を通して例外になる
@@ -211,8 +184,6 @@ namespace ReciPro
             }
 
             /// <summary>indexで指定されたスポットの情報を返す</summary>
-            /// <param name="index"></param>
-            /// <returns></returns>
             public (bool Direct, int No, double Range, double X0, double Y0, double H1, double H2, double Theta, double Eta, double A, double B0, double Bx, double By, double R) GetPrms(int index)
             {
                 //if (index < 0 || index > Rows.Count || Rows[index].RowState == DataRowState.Detached) // 261230Cl 変更前: 空の表の GetPrms(0) などで例外になる
@@ -290,7 +261,6 @@ namespace ReciPro
             }
 
             /// <summary>ダイレクトスポットを、引数の番号indexで指定する。d値の再計算も行われる</summary>
-            /// <param name="index"></param>
             public void SetDirectNo(int index)
             {
                 if ((uint)index < (uint)Rows.Count)
