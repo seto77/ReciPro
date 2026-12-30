@@ -40,11 +40,11 @@ F_{jj'}(t) = \int_0^t e^{\lambda z}\,dz = \frac{e^{\lambda t}-1}{\lambda},
 \qquad \lambda = 2\pi i\,\bigl(\gamma_j - \overline{\gamma_{j'}}\bigr)
 $$
 
-です。$V_c$ は単位胞の体積で、$\mu$ (面積の次元) を単位胞あたりの量から入射電子 1 個あたりの収量へ換算します。縮退の極限 $\lambda \to 0$ では $F_{jj'}(t) \to t$ です。行列要素の行の添字 $j'$ は複素共役をとる側のブロッホ波を、列の添字 $j$ はもう一方のブロッホ波を表します。
+です。$V_c$ は単位胞の体積で、$\mu$ (面積の次元) を単位胞あたりの量から入射電子 1 個あたりの収量へ換算します。縮退の極限 $\lambda \to 0$ では $F_{jj'}(t) \to t$ です。行の添字 $j'$ は複素共役をとる側のブロッホ波を、列の添字 $j$ はもう一方のブロッホ波を表します。
 
 ## 非チャネリング成分
 
-熱散漫散乱によってコヒーレントなブロッホ波から外れた電子も、その後の試料中でイオン化を起こします。ここでは、これらの電子の進行方向がランダムになったと仮定します。
+熱散漫散乱によってコヒーレントなブロッホ波から外れた電子も、その後の試料中でイオン化を起こします。これらの電子の進行方向はランダムと仮定します。
 
 $$
 Y_\text{dech}(t) = \frac{\mu_{00}}{V_c}\,\bigl(t - L_\text{coh}(t)\bigr),
@@ -52,9 +52,9 @@ Y_\text{dech}(t) = \frac{\mu_{00}}{V_c}\,\bigl(t - L_\text{coh}(t)\bigr),
 L_\text{coh}(t) = \int_0^t \sum_{\mathbf g} \frac{P_{\mathbf g}}{P_0}\,\bigl\lvert\psi_{\mathbf g}(z)\bigr\rvert^2\,dz
 $$
 
-$\mu_{00} = \sum_a \mathrm{Occ}_a\,\sigma_c$ は $\mu$ の対角成分です。$P_{\mathbf g}$ は反射 $\mathbf g$ の波数ベクトルの表面法線方向成分の2倍（$P_0$ は入射波についての値） で、$\sum_{\mathbf g}(P_{\mathbf g}/P_0)\lvert\psi_{\mathbf g}\rvert^2$ は表面法線方向のコヒーレントな電子の流束を、入射電子の流束で規格化した値です。吸収が無ければこの量は厳密に 1 で、$L_\text{coh}(t) = t$、非チャネリング成分は 0 になります ($\sum_{\mathbf g}\lvert\psi_{\mathbf g}\rvert^2$ が 1 になるのは $P_{\mathbf g} \approx P_0$ のときだけです)。$L_\text{coh}$ は $\mu = \mathrm{diag}(P_{\mathbf g}/P_0)$ と置き、イオン化収量と同じ手順で行列積と和を計算します。
+$\mu_{00} = \sum_a \mathrm{Occ}_a\,\sigma_c$ は $\mu$ の対角成分です。$P_{\mathbf g}$ は反射 $\mathbf g$ の波数ベクトルの表面法線方向成分の2倍（$P_0$ は入射波についての値） で、$\sum_{\mathbf g}(P_{\mathbf g}/P_0)\lvert\psi_{\mathbf g}\rvert^2$ は表面法線方向のコヒーレントな電子の流束を、入射電子の流束で規格化した値です。吸収が無ければこの量は厳密に 1 で、$L_\text{coh}(t) = t$、非チャネリング成分は 0 になります ($\sum_{\mathbf g}\lvert\psi_{\mathbf g}\rvert^2$ が 1 になるのは $P_{\mathbf g} \approx P_0$ のときだけです)。
 
-全収量は $Y = Y_\text{dyn} + Y_\text{dech}$ です。$t - L_\text{coh}(t)$ には、吸収によって失われたコヒーレントな電子の流束の寄与がすべて含まれます。この寄与を非チャネリング成分として加えられるのは、吸収が熱散漫散乱だけに由来する場合です。ほかの吸収過程が含まれていると、ReciPro は計算を停止してメッセージを表示します。
+全収量は $Y = Y_\text{dyn} + Y_\text{dech}$ です。$t - L_\text{coh}(t)$ は吸収で失われた流束をすべて含むので、非チャネリング成分として加えられるのは、吸収が熱散漫散乱だけに由来する場合です。ほかの吸収過程が含まれていると、ReciPro は計算を停止してメッセージを表示します。
 
 ## 関連項目
 

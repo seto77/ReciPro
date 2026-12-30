@@ -7,7 +7,7 @@
 </div>
 
 ## 概要
-* ReciProは、MITライセンスで配布されている無料のソフトウェアです。様々な結晶学的計算や電子顕微鏡シミュレーション機能を提供します。
+* ReciProは、様々な結晶学的計算や電子顕微鏡シミュレーションの機能を提供する、MITライセンスの無料ソフトウェアです。
 * 2020年3月のGitHub公開以来、累計37,000回以上ダウンロードされ、多くの結晶学者・電子顕微鏡研究者に利用されています。
 
 ## 目的別に探す
@@ -24,22 +24,20 @@
 | 空間群記号や群・部分群の関係を理解したい | [2. 対称性情報](2-symmetry-information.md) | [Appendix A4. 対称性と空間群](appendix/a4-symmetry-space-groups/index.md)、[空間群記号と模式図](appendix/a4-symmetry-space-groups/symbols-and-diagrams.md)、[群・部分群の関係](appendix/a4-symmetry-space-groups/group-subgroup-relations.md) |
 
 ## 主な機能
-* **Full GUI** : 画面上のボタンやメニューから各機能を利用できます。結晶データはファイルをドラッグ＆ドロップして読み込むこともできます。
-* **結晶リスト** : 複数の結晶をまとめて管理。結晶ごとにウィンドウを開く必要はありません。
-* **空間群データベース** : *International Tables for Crystallography* Vol. A に掲載されている230の空間群と、軸や原点の設定の違いを含む530のHall記号を収録。対称要素、ワイコフ位置、消滅則を含みます。対称要素と一般位置を *International Tables* Vol. A 様式の模式図として描画できます（[対称性情報](2-symmetry-information.md) 参照）。
+* **Full GUI** : 画面上のボタンやメニューから各機能を利用できます。結晶データはファイルのドラッグ＆ドロップでも読み込めます。
+* **結晶リスト** : 複数の結晶をまとめて管理。
+* **空間群データベース** : *International Tables for Crystallography* Vol. A の230の空間群と、軸や原点の設定の違いを含む530のHall記号について、対称要素、ワイコフ位置、消滅則を収録。対称要素と一般位置の模式図も描画できます（[対称性情報](2-symmetry-information.md)）。
 * **原子情報** : H (1) 〜 Cf (98) の元素について、散乱因子（X線・電子線・中性子）、特性X線エネルギー、同位体比などを内蔵。
-* **フレキシブルな結晶回転** : 晶帯軸の方向指数や結晶面の面指数を指定して結晶方位を設定できます。マウスのドラッグで自由に回転させることもできます。六方晶系と六方軸を採用した三方晶系ではミラー・ブラベー指数（4指数 *hkil*）表記に対応。結晶方位の変更は、各シミュレーションウィンドウに反映されます。
-* **回折シミュレーション** : 運動学的・動力学的（ブロッホ波法）電子回折、X線回折（歳差カメラ・後方ラウエカメラを含む）、歳差電子回折(PED)、収束電子線回折(CBED)。TEMホルダーシミュレーションで回折図形とホルダー傾斜角を連動。
-* **HRTEM / STEMシミュレーション** : 部分コヒーレンスモデルを含む高分解能TEM像シミュレーション、熱散漫散乱を含むSTEMシミュレーション。
-* **EBSDシミュレーション** : ブロッホ波法による動力学計算で、全方位のマスターパターンを求めます。これをモンテカルロ法で求めた後方散乱電子の分布に基づいて重み付けし、検出器面に投影します。マスターパターンは保存・読込できます。実測パターンは Radon 探索または辞書探索で指数付けでき、検出器配置の自動較正にも対応します（[EBSDシミュレーション](12-ebsd-simulation.md) 参照）。
-* **電子飛程** : モンテカルロ法による試料内の電子の軌跡のシミュレーション（[電子飛程](8-electron-trajectory.md) 参照）。
-* **スポット指数付け** : [Spot ID v2](11-spot-id-v2.md) は、実測した回折像からスポットを検出・フィッティングし、指数を付けます。[Spot ID v1](10-spot-id.md) は、入力したスポットの間隔と角度から晶帯軸の候補を探します。
-* **マクロ** : Python構文のマクロによる操作の自動化（[マクロ](20-macro/index.md) 参照）。
-* **ライト／ダークテーマ** : UIはライト／ダークのカラーモードを選択できます。
+* **フレキシブルな結晶回転** : 晶帯軸・結晶面の指数やマウスドラッグで結晶方位を設定でき、各シミュレーションウィンドウに反映されます。六方晶系と六方軸の三方晶系では、ミラー・ブラベー指数（4指数 *hkil*）表記に対応。
+* **回折シミュレーション** : 運動学的・動力学的（ブロッホ波法）電子回折、X線回折（歳差カメラ・後方ラウエカメラを含む）、歳差電子回折(PED)、収束電子線回折(CBED)。回折図形とTEMホルダーの傾斜角の連動。
+* **HRTEM / STEMシミュレーション** : 部分コヒーレンスモデルを含む高分解能TEM像、熱散漫散乱を含むSTEM像。
+* **EBSDシミュレーション** : ブロッホ波法による全方位のマスターパターンを、モンテカルロ法で求めた後方散乱電子の分布で重み付けし、検出器面に投影します。実測パターンの指数付け（Radon 探索・辞書探索）と検出器配置の自動較正にも対応します（[EBSDシミュレーション](12-ebsd-simulation.md)）。
+* **電子飛程** : モンテカルロ法による試料内の電子の軌跡（[電子飛程](8-electron-trajectory.md)）。
+* **スポット指数付け** : 実測した回折像からのスポットの検出・指数付け（[Spot ID v2](11-spot-id-v2.md)）と、入力したスポットの間隔と角度からの晶帯軸の検索（[Spot ID v1](10-spot-id.md)）。
+* **マクロ** : Python構文のマクロによる操作の自動化（[マクロ](20-macro/index.md)）。
+* **ライト／ダークテーマ**
 
 ## 動作環境
-
-以下は、v.4.952 以降の ReciPro の動作要件です。それより古い版では、必要な .NET Desktop Runtime が違います（v.4.910〜v.4.951 は 10.0、v.4.895〜v.4.909 は 9.0）。
 
 | 項目 | 最低要件 | 推奨環境 |
 |------|---------|---------|
@@ -48,13 +46,13 @@
 | メモリ | — | 16 GB以上 |
 | CPU | — | 8コア以上（動力学計算時） |
 
-**Windows on ARM（ネイティブ・試験的）** : ネイティブARM64ビルドのポータブル版（`ReciPro-v.X_arm64.zip`、.NET ランタイムを同梱しているため、別途インストールする必要はありません）を[リリースページ](https://github.com/seto77/ReciPro/releases/latest)で試験的に公開しています。通常のx64版もARM64版Windows内蔵のエミュレーションで動作します。導入手順と制限は[トラブルシューティング](troubleshooting.md#windows-on-arm)を参照してください。
+**Windows on ARM** : ネイティブARM64ビルドのポータブル版（`ReciPro-v.X_arm64.zip`）を[リリースページ](https://github.com/seto77/ReciPro/releases/latest)で試験的に公開しています。通常のx64版もエミュレーションで動作します。導入手順と制限は[トラブルシューティング](troubleshooting.md#windows-on-arm)を参照してください。
 
-**macOS（非公式）** : ReciProの公式サポートはWindowsのみですが、**win-x64版**ポータブルZIPをWineラッパーの Sikarugir と OpenGL互換ドライバ Mesa3D と組み合わせることで、macOS（Apple Silicon）上で動作したという報告があります。ユーザーによる導入手順が <https://github.com/Ryo-fkushima/ReciPro_macOS_memo> で公開されています。なお、この方法は公式サポート外で、一部の記号（Å・上付き文字・矢印など）が文字化けする既知の問題があります。ARM64版ZIPは macOS + Wine では**動作しません**。また、現行の「x64版 + Rosetta 2」方式は macOS 28（2027年秋）以降は動作しなくなる見込みです — 詳細は[トラブルシューティング](troubleshooting.md#mac-linux)を参照してください。
+**macOS（非公式）** : 公式サポートはWindowsのみですが、**win-x64版**ポータブルZIPがWineラッパーを使って macOS（Apple Silicon）上で動作したという報告があります。手順と制約は[トラブルシューティング](troubleshooting.md#mac-linux)を参照してください。
 
 ## マニュアルの読み方
 
-この GitHub Pages 版が最新のマニュアルです。画面左のナビゲーションから章を選ぶか、右上の検索で機能名やUIラベルを検索してください。以前のバージョンの ReciPro については、旧PDF版を参照できます。
+この GitHub Pages 版が最新のマニュアルです。画面左のナビゲーションから章を選ぶか、右上の検索で機能名やUIラベルを検索してください。旧PDF版も参照できます。
 
 * **旧PDF（英語）:** <https://raw.githubusercontent.com/seto77/ReciPro/master/ReciPro/doc/ReciProManual(en).pdf>
 * **旧PDF（日本語）:** <https://raw.githubusercontent.com/seto77/ReciPro/master/ReciPro/doc/ReciProManual(ja).pdf>
@@ -71,4 +69,4 @@
 ## ライセンス
 ReciProは [MITライセンス](https://github.com/seto77/ReciPro/blob/master/LICENSE.md) の下で配布されています。
 
-同梱の内殻イオン化テーブルは**このライセンスの対象外**です。CC BY 4.0 で公開されているデータセット ([DOI 10.5281/zenodo.22643468](https://doi.org/10.5281/zenodo.22643468)) を ReciPro 用の形式に変換したものです。ビーム相互作用ウィンドウで Temari を選択したときに使う原子散乱因子テーブルも、**このライセンスの対象外**です。このテーブルは、CC BY 4.0 で公開されている別のデータセット ([DOI 10.5281/zenodo.22820415](https://doi.org/10.5281/zenodo.22820415)) を ReciPro 用の形式に変換したものです。帰属表示の全文と他の同梱物は [THIRD-PARTY-NOTICES.md](https://github.com/seto77/ReciPro/blob/master/THIRD-PARTY-NOTICES.md) にあります。
+同梱の内殻イオン化テーブル ([DOI 10.5281/zenodo.22643468](https://doi.org/10.5281/zenodo.22643468)) と、ビーム相互作用ウィンドウの Temari の原子散乱因子テーブル ([DOI 10.5281/zenodo.22820415](https://doi.org/10.5281/zenodo.22820415)) は、**このライセンスの対象外**です。どちらも、CC BY 4.0 で公開されているデータセットを ReciPro 用の形式に変換したものです。帰属表示の全文と他の同梱物は [THIRD-PARTY-NOTICES.md](https://github.com/seto77/ReciPro/blob/master/THIRD-PARTY-NOTICES.md) にあります。

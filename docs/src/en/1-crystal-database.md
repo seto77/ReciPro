@@ -1,11 +1,11 @@
 # Crystal Database
 
-The **Crystal Database** provides functions to search and import crystal structures from two sources, selectable with the **AMCSD** and **COD** check boxes:
+The **Crystal Database** searches and imports crystal structures from two sources, selectable (also together) with the **AMCSD** and **COD** check boxes:
 
 - **AMCSD** : the bundled [American Mineralogist Crystal Structure Database](https://www.rruff.net/) (more than 20,000 structures).
-- **COD** : the [Crystallography Open Database](https://www.crystallography.net/cod/). Because the file is large it is not bundled with the installer; the database file is downloaded automatically on first use. When the file on the server is newer, it is downloaded again without asking.
+- **COD** : the [Crystallography Open Database](https://www.crystallography.net/cod/). It is not bundled with the installer; the file is downloaded automatically on first use, and again whenever the file on the server is newer.
 
-Please cite the following references when using these databases.
+Please cite the following references when using them.
 
 When using **AMCSD**:
 
@@ -23,14 +23,7 @@ When using **COD**:
 
 ## Keyboard & mouse shortcuts
 
-This window has no modifier-key combinations; it is driven by ordinary clicks. The only non-obvious inputs are:
-
-| Shortcut | Action |
-|----------|--------|
-| <kbd>F1</kbd> | Open this page of the online manual |
-| <kbd>ENTER</kbd> in any search field | Run the database search (same as the **Search** button) |
-| Click a row in the result table | Load that crystal into the main window |
-| Click an element in the **Periodic table** popup | Cycle its filter: *may or not include* → *must include* → *must exclude* |
+<kbd>F1</kbd> opens this page. <kbd>ENTER</kbd> in any search field runs the search, like the **Search** button.
 
 → See **[21. Keyboard & mouse shortcuts](21-shortcuts.md)** for every window at a glance.
 
@@ -40,7 +33,7 @@ This window has no modifier-key combinations; it is driven by ordinary clicks. T
 
 ![Crystal Database Table](../assets/cap-en-auto/FormCrystalDatabase.crystalDatabaseControl.png)
 
-Displays crystals matching search criteria. Select a crystal to transfer it to **Crystal information** in the main window. Press **Add** to append the crystal to the **Crystal list** or **Replace** to overwrite the selected entry.
+Displays the crystals matching the search criteria. Click a row to load the crystal into **Crystal information** in the main window. Press **Add** there to append it to the **Crystal list**, or **Replace** to overwrite the selected entry.
 
 ---
 
@@ -48,33 +41,21 @@ Displays crystals matching search criteria. Select a crystal to transfer it to *
 
 ![Search options](../assets/cap-en-auto/FormCrystalDatabase.panelSearch.searchCrystalControl.png)
 
-Enter the search criteria below and press the **Search** button or the **Enter** key.
-
-| Criterion | Description |
-|-----------|-------------|
-| **Name** | Crystal name |
-| **Elements** | Periodic table selector (may/must/must-not include) |
-| **Reference** | Title, journal, author |
-| **Crystal system** | Select crystal system |
-| **Cell params** | Lattice constants and error |
-| **d-spacing** | Strong-reflection d-values and error |
-| **Density** | Density and error |
+Enter the criteria and press the **Search** button or the <kbd>ENTER</kbd> key. Only crystals that satisfy all the ticked criteria are listed.
 
 ### Name
 
-Free-text match against the crystal name. Partial matches are allowed; case is ignored. Only the criteria whose check boxes are ticked are applied, and they are combined with AND.
+Free-text match against the crystal name (partial, case-insensitive).
 
 ### Elements {#element}
 
-Press the **Periodic table** button to open the element selector. Each element button cycles between three states:
+Press the **Periodic table** button to open the element selector. Each click on an element button moves to the next state:
 
 - **may or not include** (default — yellow)
 - **must include** (blue)
 - **must exclude** (red)
 
-A crystal must contain every *must include* element and none of the *must exclude* elements; entries without atom data are excluded while the **Elements** criterion is on.
-
-The three buttons at the top of the window reset every element to one of the three states in one click.
+A crystal must contain every *must include* element and none of the *must exclude* elements; entries without atom data are excluded while the **Elements** criterion is on. The three buttons at the top set every element to the same state in one click.
 
 ### Reference
 
@@ -92,7 +73,7 @@ Enter target lattice constants *a*, *b*, *c* (Å) and *α*, *β*, *γ* (°) and 
 
 ### d-spacing
 
-Enter up to three *d*-spacings (Å; tick each one to use it), each with a relative tolerance (±%). A crystal matches when every entered value agrees with one of its strongest reflections stored in the database (up to 16, ranked by X-ray powder intensity at λ = 1.54 Å). With **Ignore scattering factor** checked, the values are instead compared with all geometrically possible *d*-spacings computed from the unit cell (including systematically absent reflections). Useful when only the diffraction peak positions are known from an experiment.
+Enter up to three *d*-spacings (Å; tick each one to use it), each with a relative tolerance (±%). A crystal matches when every entered value agrees with one of its strongest reflections (up to 16, ranked by X-ray powder intensity at λ = 1.54 Å). With **Ignore scattering factor** checked, the values are instead compared with all geometrically possible *d*-spacings of the unit cell (including systematically absent reflections); this is useful when only the peak positions are known.
 
 ### Density
 

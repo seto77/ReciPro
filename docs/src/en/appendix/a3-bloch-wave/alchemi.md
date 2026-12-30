@@ -44,7 +44,7 @@ $V_c$ is the unit-cell volume, which converts $\mu$ (an area) per unit cell into
 
 ## Dechannelled component
 
-Electrons removed from the coherent Bloch field by thermal-diffuse absorption travel the remaining thickness as randomly directed electrons and ionize there as well:
+Electrons removed from the coherent Bloch field by thermal diffuse scattering also ionize in the remaining thickness. They are assumed to travel in random directions:
 
 $$
 Y_\text{dech}(t) = \frac{\mu_{00}}{V_c}\,\bigl(t - L_\text{coh}(t)\bigr),
@@ -52,9 +52,9 @@ Y_\text{dech}(t) = \frac{\mu_{00}}{V_c}\,\bigl(t - L_\text{coh}(t)\bigr),
 L_\text{coh}(t) = \int_0^t \sum_{\mathbf g} \frac{P_{\mathbf g}}{P_0}\,\bigl\lvert\psi_{\mathbf g}(z)\bigr\rvert^2\,dz.
 $$
 
-$\mu_{00} = \sum_a \mathrm{Occ}_a\,\sigma_c$ is the diagonal of $\mu$. $P_{\mathbf g}$ is twice the component of the wave vector of wave $\mathbf g$ along the surface normal ($P_0$ for the incident wave), so $\sum_{\mathbf g}(P_{\mathbf g}/P_0)\lvert\psi_{\mathbf g}\rvert^2$ is the coherent current along the surface normal, normalised to the incident current. Without absorption this quantity is exactly 1, $L_\text{coh}(t) = t$ and the dechannelled component vanishes ($\sum_{\mathbf g}\lvert\psi_{\mathbf g}\rvert^2$ equals 1 only when $P_{\mathbf g} \approx P_0$). $L_\text{coh}$ is computed with the same contraction, using $\mu = \mathrm{diag}(P_{\mathbf g}/P_0)$.
+$\mu_{00} = \sum_a \mathrm{Occ}_a\,\sigma_c$ is the diagonal of $\mu$. $P_{\mathbf g}$ is twice the component of the wave vector of wave $\mathbf g$ along the surface normal ($P_0$ for the incident wave), so $\sum_{\mathbf g}(P_{\mathbf g}/P_0)\lvert\psi_{\mathbf g}\rvert^2$ is the coherent current along the surface normal, normalised to the incident current. Without absorption this quantity is exactly 1, $L_\text{coh}(t) = t$ and the dechannelled component vanishes ($\sum_{\mathbf g}\lvert\psi_{\mathbf g}\rvert^2$ equals 1 only when $P_{\mathbf g} \approx P_0$).
 
-The total yield is $Y = Y_\text{dyn} + Y_\text{dech}$. Because $t - L_\text{coh}(t)$ collects all current lost to absorption, only thermal-diffuse absorption may be re-injected (when other absorption is mixed in, ReciPro stops the calculation and reports it).
+The total yield is $Y = Y_\text{dyn} + Y_\text{dech}$. Because $t - L_\text{coh}(t)$ collects all current lost to absorption, it can be added as the dechannelled component only when the absorption is purely thermal diffuse. When other absorption is mixed in, ReciPro stops the calculation and reports it.
 
 ## See also
 

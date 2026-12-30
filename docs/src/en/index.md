@@ -24,22 +24,20 @@
 | Understand space-group symbols and group–subgroup relations | [2. Symmetry information](2-symmetry-information.md) | [Appendix A4. Symmetry and Space Groups](appendix/a4-symmetry-space-groups/index.md), [Space-group symbols and diagrams](appendix/a4-symmetry-space-groups/symbols-and-diagrams.md), [Group–subgroup relations](appendix/a4-symmetry-space-groups/group-subgroup-relations.md) |
 
 ## Features
-* **Full GUI** : Use the menus and controls to operate ReciPro. You can also load crystal files by drag and drop, run macros and control ReciPro from external programs.
-* **Crystal list** : Handle multiple crystals at once; no need to open separate windows for each crystal.
-* **Space group database** : Built-in database covering 230 space groups from International Tables Volume A, plus 530 Hall symbols, with symmetry elements, Wyckoff positions, and extinction rules. Symmetry elements and general positions can be drawn as *International Tables* Vol. A-style schematic diagrams (see [2. Symmetry information](2-symmetry-information.md)).
+* **Full GUI** : Operate ReciPro with menus and controls. Crystal files can also be loaded by drag and drop.
+* **Crystal list** : Handle multiple crystals at once.
+* **Space group database** : The 230 space groups of International Tables Volume A and 530 Hall symbols, with symmetry elements, Wyckoff positions, and extinction rules. Schematic diagrams of the symmetry elements and general positions can be drawn (see [2. Symmetry information](2-symmetry-information.md)).
 * **Atomic information** : Scattering factors (X-ray, electron, neutron), characteristic X-ray energies, isotope ratios, etc. for elements H (1) - Cf (98).
-* **Flexible crystal rotation** : Set orientation by zone-axis/crystal-plane indices or by mouse drag. Miller–Bravais (4-index *hkil*) notation is supported for hexagonal crystals and trigonal crystals in hexagonal axes. Rotation state is synchronised across all simulation windows.
-* **Diffraction simulation** : Kinematical and dynamical (Bloch wave) electron diffraction, X-ray diffraction (including precession and back-Laue cameras), precession electron diffraction (PED), and convergent-beam electron diffraction (CBED). A TEM-holder simulation links the diffraction pattern to holder tilt angles.
-* **HRTEM / STEM simulation** : High-resolution TEM image simulation with partial-coherence models; STEM with thermal diffuse scattering.
-* **EBSD simulation** : Dynamical (Bloch wave) EBSD patterns projected from a full-sphere master pattern, weighted by Monte-Carlo distributions of the backscattered electrons; master patterns can be saved and reloaded. Experimental patterns can be indexed by Radon or dictionary search, with automatic calibration of the detector geometry (see [12. EBSD simulation](12-ebsd-simulation.md)).
+* **Flexible crystal rotation** : Set the orientation by zone-axis/crystal-plane indices or by mouse drag; all simulation windows follow it. Miller–Bravais (4-index *hkil*) notation is supported for hexagonal crystals and trigonal crystals in hexagonal axes.
+* **Diffraction simulation** : Kinematical and dynamical (Bloch wave) electron diffraction, X-ray diffraction (including precession and back-Laue cameras), precession electron diffraction (PED), and convergent-beam electron diffraction (CBED). The pattern can be linked to TEM-holder tilt angles.
+* **HRTEM / STEM simulation** : High-resolution TEM images with partial-coherence models; STEM images with thermal diffuse scattering.
+* **EBSD simulation** : A full-sphere master pattern (Bloch wave) is weighted by Monte-Carlo distributions of the backscattered electrons and projected onto the detector. Experimental patterns can be indexed by Radon or dictionary search, with automatic calibration of the detector geometry (see [12. EBSD simulation](12-ebsd-simulation.md)).
 * **Electron trajectory** : Monte-Carlo simulation of electron trajectories in the sample (see [8. Electron trajectory](8-electron-trajectory.md)).
-* **Spot indexing** : [Spot ID v2](11-spot-id-v2.md) detects, fits, and indexes the diffraction spots in an experimental image. [Spot ID v1](10-spot-id.md) searches for zone axes from spot distances and angles that you type in.
+* **Spot indexing** : Detection and indexing of the spots in an experimental image ([Spot ID v2](11-spot-id-v2.md)), and zone-axis search from spot distances and angles that you type in ([Spot ID v1](10-spot-id.md)).
 * **Macro** : Python-syntax macro for automating operations (see [20. Macro](20-macro/index.md)).
-* **Light / dark theme** : The interface follows a selectable light or dark colour mode.
+* **Light / dark theme**
 
 ## System requirements
-
-These requirements apply to v.4.952 and later. Older versions need an older .NET Desktop Runtime: 10.0 for v.4.910–v.4.951, and 9.0 for v.4.895–v.4.909.
 
 | Item | Minimum | Recommended |
 |------|---------|-------------|
@@ -48,13 +46,13 @@ These requirements apply to v.4.952 and later. Older versions need an older .NET
 | Memory | - | 16 GB or more |
 | CPU | - | 8+ cores (for dynamical calculations) |
 
-**Windows on ARM (native, experimental)** : An experimental native ARM64 portable package (`ReciPro-v.X_arm64.zip`, self-contained — no .NET Runtime installation required) is available on the [releases page](https://github.com/seto77/ReciPro/releases/latest). The regular x64 packages also run on ARM64 Windows under the built-in emulation. See [Troubleshooting](troubleshooting.md#windows-on-arm) for setup notes and limitations.
+**Windows on ARM** : An experimental native ARM64 portable package (`ReciPro-v.X_arm64.zip`) is available on the [releases page](https://github.com/seto77/ReciPro/releases/latest). The regular x64 packages also run under emulation. See [Troubleshooting](troubleshooting.md#windows-on-arm) for setup notes and limitations.
 
-**macOS (unofficial)** : ReciPro officially supports Windows only, but the **win-x64** portable ZIP package has been reported to run on macOS (Apple Silicon) using the Sikarugir Wine wrapper combined with the Mesa3D OpenGL driver. A user-published setup guide is available at <https://github.com/Ryo-fkushima/ReciPro_macOS_memo>. Note that this route is not officially supported, and some symbols (Å, superscripts, arrows) may be displayed incorrectly. The ARM64 ZIP does **not** run on macOS + Wine, and the current x64 + Rosetta 2 route is expected to stop working from macOS 28 (autumn 2027) — see [Troubleshooting](troubleshooting.md#mac-linux) for details.
+**macOS (unofficial)** : ReciPro officially supports Windows only, but the **win-x64** portable ZIP has been reported to run on macOS (Apple Silicon) with a Wine wrapper. See [Troubleshooting](troubleshooting.md#mac-linux) for the procedure and limitations.
 
 ## How to Use This Manual
 
-This GitHub Pages manual is the current source of truth. Use the left navigation to browse by chapter, or use search in the header to find a function name or UI label. The old PDF manuals are kept for archival reference.
+This GitHub Pages manual is the current one. Use the left navigation to browse by chapter, or use search in the header to find a function name or UI label. The old PDF manuals are kept for reference.
 
 * **Archived PDF (English):** <https://raw.githubusercontent.com/seto77/ReciPro/master/ReciPro/doc/ReciProManual(en).pdf>
 * **Archived PDF (Japanese):** <https://raw.githubusercontent.com/seto77/ReciPro/master/ReciPro/doc/ReciProManual(ja).pdf>
@@ -71,4 +69,4 @@ This GitHub Pages manual is the current source of truth. Use the left navigation
 ## License
 ReciPro is distributed under the [MIT License](https://github.com/seto77/ReciPro/blob/master/LICENSE.md).
 
-The bundled inner-shell ionization tables are **not** covered by that licence: they are a repacked form of a dataset published separately under CC BY 4.0 ([DOI 10.5281/zenodo.22643468](https://doi.org/10.5281/zenodo.22643468)). The bundled atomic scattering factor tables of the Temari source in the Beam Interaction window are **not** covered by that licence either: they are a repacked form of another dataset published separately under CC BY 4.0 ([DOI 10.5281/zenodo.22820415](https://doi.org/10.5281/zenodo.22820415)). The full attribution, and the other bundled components, are listed in [THIRD-PARTY-NOTICES.md](https://github.com/seto77/ReciPro/blob/master/THIRD-PARTY-NOTICES.md).
+The bundled inner-shell ionization tables ([DOI 10.5281/zenodo.22643468](https://doi.org/10.5281/zenodo.22643468)) and the atomic scattering factor tables of the Temari source in the Beam Interaction window ([DOI 10.5281/zenodo.22820415](https://doi.org/10.5281/zenodo.22820415)) are **not** covered by that licence: they are repacked forms of datasets published under CC BY 4.0. The full attribution, and the other bundled components, are listed in [THIRD-PARTY-NOTICES.md](https://github.com/seto77/ReciPro/blob/master/THIRD-PARTY-NOTICES.md).

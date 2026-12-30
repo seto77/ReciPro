@@ -1,6 +1,6 @@
 # 付録 A1.1. 基本座標系と結晶方位の定義
 
-このページでは、結晶の回転を扱うすべての場面（メインウィンドウ、結晶構造ビューア、ステレオネット、回転ジオメトリ、回折シミュレータ）で使われる ReciPro の **基本（方位）座標系** と、結晶の初期方位・オイラー角による回転の表し方を定義します。**回折シミュレータ** で検出器を配置する際に使う別の座標系は [A1.2. 回折シミュレーションにおける座標系の定義](2-diffraction.md) を参照してください。
+このページでは、ReciPro の **基本（方位）座標系** と、結晶の初期方位・オイラー角による回転の表し方を定義します。**回折シミュレータ** で検出器を配置する際に使う別の座標系は [A1.2. 回折シミュレーションにおける座標系の定義](2-diffraction.md) を参照してください。
 
 ---
 
@@ -18,7 +18,7 @@ ReciProはモニターに固定した**右手座標系**を採用しています
 
 **ビーム方向**は視線方向（モニターを見つめる方向）に対応し、<span class="rp-blue">$-Z$</span>軸方向です。
 
-ReciPro のほとんどの計算では、結晶方位を表す 3×3 の回転行列があればよく、座標系の原点の位置を指定する必要はありません。唯一の例外が **回折シミュレータ** で、ここでは原点位置を明示的に考慮する必要があります（[A1.2. 回折シミュレーションにおける座標系の定義](2-diffraction.md) を参照）。
+ReciPro のほとんどの計算では、結晶方位を表す 3×3 の回転行列があればよく、原点の位置を指定する必要はありません。唯一の例外が **回折シミュレータ** です。
 
 ## 結晶の初期方位
 
@@ -49,6 +49,6 @@ ReciPro のほとんどの計算では、結晶方位を表す 3×3 の回転行
 
 ![オイラー角の回転軸 — Φ（黄）・θ（水色）・Ψ（マゼンタ）。上が 0°、下が 15° の状態](../../../assets/references/Coordinates3.png){width=400px}
 
-3つの回転軸には階層があります。<span class="rp-olive">$\Phi$</span>が最上位、次に<span class="rp-cyan">$\theta$</span>、最下位が<span class="rp-magenta">$\Psi$</span>です。下位の回転軸の方向は、上位の回転の状態によって変化します。例えば <span class="rp-olive">$\Phi$</span> = <span class="rp-cyan">$\theta$</span> = <span class="rp-magenta">$\Psi$</span> = 15° のとき、<span class="rp-olive">$\Phi$</span>の回転軸は<span class="rp-blue">$Z$</span>軸と一致しますが、<span class="rp-cyan">$\theta$</span>と<span class="rp-magenta">$\Psi$</span>の回転軸は一般に<span class="rp-red">$X$</span>, <span class="rp-green">$Y$</span>, <span class="rp-blue">$Z$</span>のいずれとも一致しません。
+下位の回転軸の方向は、上位の回転の状態によって変化します。例えば <span class="rp-olive">$\Phi$</span> = <span class="rp-cyan">$\theta$</span> = <span class="rp-magenta">$\Psi$</span> = 15° のとき、<span class="rp-olive">$\Phi$</span>の回転軸は<span class="rp-blue">$Z$</span>軸と一致しますが、<span class="rp-cyan">$\theta$</span>と<span class="rp-magenta">$\Psi$</span>の回転軸は一般に<span class="rp-red">$X$</span>, <span class="rp-green">$Y$</span>, <span class="rp-blue">$Z$</span>のいずれとも一致しません。
 
-> **回転ジオメトリ** ウィンドウを使うと、同じ結晶方位を、実験装置に合わせて指定した回転軸と回転順序で表せます（例: 実験室のゴニオメーターに合わせる）。詳しくは [4. 回転ジオメトリ](../../4-rotation-geometry.md) を参照してください。
+> **回転ジオメトリ** ウィンドウを使うと、同じ結晶方位を、実験室のゴニオメーターなどに合わせて指定した回転軸と回転順序で表せます。詳しくは [4. 回転ジオメトリ](../../4-rotation-geometry.md) を参照してください。

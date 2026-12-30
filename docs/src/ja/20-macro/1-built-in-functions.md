@@ -6,24 +6,24 @@ ReciProマクロで使用可能な組み込みクラスと関数の一覧です�
 
 ## File クラス
 
-ファイルの読み書きを行います。
+`filename` を省略すると、ダイアログを開きます。
 
 | 関数 | 説明 |
 |------|------|
-| `File.GetDirectoryPath(filename)` | フォルダ選択ダイアログを表示し、選択されたフォルダのパスを返す。`filename` を渡すと、そのファイルを含むフォルダを返す |
-| `File.GetFileName()` | ファイル選択ダイアログを表示し、選択されたファイルのパスを返す |
-| `File.GetFileNames()` | 複数ファイル選択ダイアログを表示し、選択されたファイルパスのリストを返す |
-| `File.ReadCrystalList(filename)` | 結晶リストファイル (*.xml) を読み込み。`filename` を省略するとダイアログを開く |
-| `File.ReadCrystal(filename)` | CIF/AMC形式の結晶ファイルを読み込み。`filename` を省略するとダイアログを開く。指定したファイルを読めなければ、エラーでマクロを止める (今の結晶はそのまま) |
-| `File.ExportAsCIF(filename)` | 現在選択中の結晶をCIF形式で保存。`filename` を省略するとダイアログを開く |
-| `File.ReadText(filename)` | テキストファイルを UTF-8 で読み、文字列として返す。`filename` 省略でダイアログを開く。`Crystal.LoadCifText()` / `SaveText()` と組で使う |
-| `File.SaveText(textData, filename)` | テキストデータをファイルに保存。`textData` を UTF-8 で書き出す。`filename` を省略すると保存ダイアログを開く |
+| `File.GetDirectoryPath(filename)` | フォルダ選択ダイアログで選んだフォルダのパスを返す。`filename` を渡すと、そのファイルを含むフォルダを返す |
+| `File.GetFileName()` | ファイル選択ダイアログで選んだファイルのパスを返す |
+| `File.GetFileNames()` | 複数ファイル選択ダイアログで選んだファイルパスのリストを返す |
+| `File.ReadCrystalList(filename)` | 結晶リストファイル (*.xml) を読み込み |
+| `File.ReadCrystal(filename)` | CIF/AMC形式の結晶ファイルを読み込み。指定したファイルを読めなければ、エラーでマクロを止める |
+| `File.ExportAsCIF(filename)` | 現在選択中の結晶をCIF形式で保存 |
+| `File.ReadText(filename)` | テキストファイルを UTF-8 で読み、文字列として返す |
+| `File.SaveText(textData, filename)` | `textData` を UTF-8 でファイルに保存 |
 
 ---
 
 ## Crystal クラス
 
-現在選択中の結晶の情報を取得したり、結晶を新規作成・編集したりできます。変更内容は編集用データに保持され、確定するまで現在の結晶には反映されません。
+現在選択中の結晶の情報を読み取り、結晶を作成・編集します。
 
 ### 読み取り
 
@@ -45,13 +45,13 @@ ReciProマクロで使用可能な組み込みクラスと関数の一覧です�
 | `Crystal.GetEquivalentPlanes(h, k, l)` / `Crystal.GetEquivalentAxes(u, v, w)` | ラウエ群の対称操作で等価な面または方向の一覧（その個数が多重度） |
 | `Crystal.GetExtinctionRule(h, k, l)` | (hkl) を禁制にする消滅則 (許されれば `''`) |
 | `Crystal.GetStructureFactor(h, k, l, source)` | 変位パラメータを含む運動学の構造因子 `[振幅, 位相 (度)]`。`source` は `'electron'` (Å、既定) か `'xray'` (電子の数) |
-| `Crystal.FindZoneAxes(d1, d2, angle, dTolPercent, angleTolDeg, maxResults, d3, includeForbidden)` | 実測した回折図形の指数付けを行います。2 つの回折スポットに対応する面間隔 (Å) と、透過スポットを頂点として 2 つのスポットがなす角 (度) を指定します。晶帯軸の候補を適合度の高い順に、1 候補につき 1 行の `[u, v, w, h1, k1, l1, h2, k2, l2, d1, d2, angle, score]` で返します。面間隔と角度は計算値です。各誤差が許容範囲内の候補だけを返し、`score` で順位を決めます。既定の許容誤差は面間隔が 2 %、角度が 2° で、候補数の上限は 10 件です。`d3` に 2 つのスポット間の距離から換算した面間隔を指定すると、追加の照合ができます。省略も可能です。`includeForbidden` が True の場合に限り、禁制反射も候補に含めます |
-| `Crystal.GetPowderPeaks(radiation, wavelengthInAng, twoThetaMaxDeg, dMinInAng, anomalousDispersion)` | 選んだ結晶の粉末回折のピークを、反射ごとの行 `[peak, h, k, l, multiplicity, d, twoTheta, peakIntensity, reflectionIntensity]` (d は Å、2θ は度、強度は最強のピークを 100 とした相対値) で、d の大きい順に返します。面間隔 d が等しい反射には同じピーク番号を割り当てます。`radiation` には `'xray'` (既定)・`'neutron'`・`'electron'` のいずれかを指定します。`wavelengthInAng` が 0 の場合、X 線では Cu Kα1 線、電子線では加速電圧 200 kV に対応する波長を使います。中性子線では波長の指定が必要です。計算範囲は 2θ ≤ `twoThetaMaxDeg` (既定 120°) かつ d ≥ `dMinInAng` (電子線の既定値は 0.8 Å) です。強度は運動学回折理論で計算し、X 線ではローレンツ・偏光因子を考慮します。空間群で禁制の反射は除きます |
-| `Crystal.ElectronTrajectoryStatistics(voltageKv, tiltDeg, electrons)` | 選択中の結晶と同じ組成・密度をもつ、表面が平坦で十分に厚い試料を仮定します。電子飛程シミュレータと同じモデルでモンテカルロ計算を行います。加速電圧 `voltageKv` (5〜30 kV、既定 20)、試料の傾斜角 `tiltDeg` (0〜80°、既定 0)、入射電子数 `electrons` (100〜20000 個、既定 5000) を指定します。戻り値は `[侵入深さ p50, p90, p95, 損失の深さ p50, p90, p95, 損失の半径 p50, p90, p95, 後方散乱係数, その 95% 区間の下, 上, 後方散乱電子の平均エネルギー (keV), Kanaya–Okayama の到達範囲]` です。長さの単位は nm です。侵入深さは、各電子が到達した最大深さです。p50、p90、p95 はそれぞれ 50、90、95 パーセンタイルを表します。例えば、エネルギー損失の深さの p90 は、試料に付与されたエネルギーの 90 % が含まれる深さです。半径は、入射点から試料表面に平行な方向に測った距離です。乱数を使うので値は実行ごとに少し揺れます。MCP の `electron_trajectory` と同じ計算です |
+| `Crystal.FindZoneAxes(d1, d2, angle, dTolPercent, angleTolDeg, maxResults, d3, includeForbidden)` | 実測した回折図形の指数付け。2 つの回折スポットの面間隔 (Å) と、透過スポットを頂点とするなす角 (度) から、許容誤差内の晶帯軸の候補を `score` のよい順に、行 `[u, v, w, h1, k1, l1, h2, k2, l2, d1, d2, angle, score]` (面間隔と角度は計算値) で返す。既定は許容誤差 2 % と 2°、最大 10 件。`d3` (2 つのスポット間の距離を面間隔に換算した値) を指定すると、照合に加える。禁制反射は `includeForbidden` が True のときだけ含める |
+| `Crystal.GetPowderPeaks(radiation, wavelengthInAng, twoThetaMaxDeg, dMinInAng, anomalousDispersion)` | 粉末回折のピークを、反射ごとの行 `[peak, h, k, l, multiplicity, d, twoTheta, peakIntensity, reflectionIntensity]` (d は Å、2θ は度、強度は最強のピークを 100 とした相対値) で、d の大きい順に返す。d が等しい反射は同じピーク番号になる。`radiation` は `'xray'` (既定)・`'neutron'`・`'electron'`。`wavelengthInAng` が 0 なら、X 線は Cu Kα1、電子線は 200 kV の波長を使う (中性子線では指定が必要)。範囲は 2θ ≤ `twoThetaMaxDeg` (既定 120°) かつ d ≥ `dMinInAng` (電子線の既定は 0.8 Å)。強度は運動学的で、X 線ではローレンツ・偏光因子と、`anomalousDispersion` が `True` (既定) なら f′・f″ を含む。空間群で禁制の反射は除く |
+| `Crystal.ElectronTrajectoryStatistics(voltageKv, tiltDeg, electrons)` | 選択中の結晶の組成・密度をもつ、平坦で十分に厚い試料での電子飛程のモンテカルロ計算 (電子飛程シミュレータと同じモデル)。加速電圧 `voltageKv` (5〜30 kV、既定 20)、試料の傾斜角 `tiltDeg` (0〜80°、既定 0)、入射電子数 `electrons` (100〜20000、既定 5000) を指定する。戻り値は `[侵入深さ p50, p90, p95, 損失の深さ p50, p90, p95, 損失の半径 p50, p90, p95, 後方散乱係数, その 95% 区間の下, 上, 後方散乱電子の平均エネルギー (keV), Kanaya–Okayama の到達範囲]` (長さは nm、p50 などはパーセンタイル)。侵入深さは各電子が到達した最大深さ。損失の p90 は、試料に付与されたエネルギーの 90 % が含まれる深さ、または入射点からの半径。値は実行ごとに少し揺れる |
 
 ### 結晶の作成・編集（Commit で確定）
 
-結晶を作成・編集するときは、まず編集用データを作成し、各設定関数で値を指定します。`Commit()` を呼ぶと、入力内容をまとめて検証し、作成した結晶を現在の結晶として適用します。CIF ファイルの読み込み時と同様に、メインウィンドウと表示中のすべてのシミュレータが更新されます。`Commit()` に失敗すると、検出されたエラーがまとめて表示されます。現在の結晶は変更されず、編集用データも保持されるので、値を修正して再度 `Commit()` を呼び出せます。
+編集用データを作成し、各設定関数で値を指定してから `Commit()` を呼ぶと、内容を検証し、現在の結晶として適用します (メインウィンドウと表示中のシミュレータも更新されます)。`Commit()` に失敗すると、検出されたエラーがまとめて表示されます。現在の結晶は変更されず、編集用データも残るので、値を修正して再度 `Commit()` を呼び出せます。
 
 | 関数 | 説明 |
 |---|---|
@@ -59,13 +59,13 @@ ReciProマクロで使用可能な組み込みクラスと関数の一覧です�
 | `Crystal.BeginEdit()` | 現在の結晶の格子定数・空間群・原子・方位を引き継いで編集用データを作成 |
 | `Crystal.LoadCifText(cifText)` | CIF テキスト（.cif ファイルの中身。パスではない）から編集用データを作成 |
 | `Crystal.SetName(name)` | 編集用データの結晶名を変更 |
-| `Crystal.SetCellInAng(a, b, c, alpha, beta, gamma)` | 格子定数を **Å・度**で設定。呼び出すたびに格子定数全体を設定し直すため、省略した引数に以前の値は引き継がれません。省略した引数は空間群の制約から導出され（立方晶なら `a` だけでよい）、明示値が制約と矛盾するとエラー |
-| `Crystal.SetSpaceGroup(symbol)` | 空間群を記号で設定（Hermann–Mauguin 記号の短縮形・完全形、または Hall 記号。空白と `_` は無視）。複数の設定がある空間群では、記号の末尾に設定を指定する（`'Fd-3m:2'`、`'R-3c:H'`、`'P21/c:b1'`）。設定を一意に決められない場合は、候補の一覧を含むエラーメッセージが表示される |
+| `Crystal.SetCellInAng(a, b, c, alpha, beta, gamma)` | 格子定数を **Å・度**で設定。省略した引数は、以前の値を引き継がず、空間群の制約から導出される（立方晶なら `a` だけでよい）。明示値が制約と矛盾するとエラー |
+| `Crystal.SetSpaceGroup(symbol)` | 空間群を記号で設定（Hermann–Mauguin 記号の短縮形・完全形、または Hall 記号。空白と `_` は無視）。複数の設定がある空間群では、記号の末尾に設定を指定する（`'Fd-3m:2'`、`'R-3c:H'`、`'P21/c:b1'`）。一意に決められない場合は、候補の一覧を示すエラーになる |
 | `Crystal.SetSpaceGroupByNumber(itNumber, setting)` | 空間群を IT 番号（1–230）で設定。複数設定がある場合は `setting`（`'1'`、`'2'`、`'H'`、`'R'`、`'b1'` など）で選ぶ |
 | `Crystal.AddAtom(label, element, x, y, z, occ, bIso)` | 非対称単位の原子を追加: 元素記号・分率座標・占有率（0 < occ ≤ 1、既定 1）・等方性 B（Å²、既定 0）。等価位置・Wyckoff 記号・多重度は自動導出 |
 | `Crystal.ClearAtoms()` | 編集用データからすべての原子を削除 |
-| `Crystal.Commit()` | 編集用データを検証し、作成した結晶を現在の結晶として適用 |
-| `Crystal.Cancel()` | 編集用データを破棄し、変更を取り消す |
+| `Crystal.Commit()` | 編集用データを検証し、現在の結晶として適用 |
+| `Crystal.Cancel()` | 編集用データを破棄 |
 
 ```python
 ReciPro.Crystal.BeginCreate('NaCl')
@@ -82,18 +82,16 @@ for k in range(-2, 3):
     ReciPro.Crystal.Commit()
 ```
 
-`Commit()` に成功すると、次の `BeginEdit()` では**更新後の**結晶が編集対象になります。毎回、直前の値を基準に変更すると、その変更が累積します。常に同じ初期値を基準に格子定数を変化させる場合は、上の例のようにループを開始する前に基準値を取得してください。確定した結晶を結晶リストに登録するには `CrystalList.Add()` を呼びます。
+次の `BeginEdit()` は**更新後の**結晶から始まるので、変更は累積します。同じ値を基準に変化させるときは、上の例のようにループの前に基準値を取得してください。確定した結晶を結晶リストに登録するには `CrystalList.Add()` を呼びます。
 
 ---
 
 ## CrystalList クラス
 
-結晶リストの管理を行います。
-
 | 関数/プロパティ | 説明 |
 |----------------|------|
 | `CrystalList.SelectedIndex` | 選択中の結晶のインデックス（取得/設定） |
-| `CrystalList.SelectByName(name)` | 大文字・小文字を区別して完全一致する先頭の 1 件だけを選び、True を返します。空白だけ、空文字、または該当なしの場合は選択を変えずに False を返します。 |
+| `CrystalList.SelectByName(name)` | 名前が完全一致する（大文字・小文字も区別）先頭の 1 件を選び、True を返す。該当しない名前や空の名前では、選択を変えずに False を返す |
 | `CrystalList.Count` | 結晶リストに登録されている結晶の数 |
 | `CrystalList.Add()` | 現在の結晶をリスト末尾に追加 |
 | `CrystalList.Replace()` | 選択中の結晶を現在の結晶で置換 |
@@ -106,51 +104,34 @@ for k in range(-2, 3):
 
 ## Dir クラス
 
-結晶方位の設定・回転を行います。関数によって角度の単位が異なります。ラジアンと度のどちらを使うか確認してください。
-
 | 関数 | 説明 |
 |------|------|
-| `Dir.Euler(phi, theta, psi)` | オイラー角で方位を設定（ラジアン） |
-| `Dir.EulerInDegree(phi, theta, psi)` | オイラー角で方位を設定（度） |
-| `Dir.EulerInDeg(phi, theta, psi)` | `EulerInDegree` の別名 |
-| `Dir.Rotate(axis_x, axis_y, axis_z, angle)` | 任意軸周りに回転（ラジアン） |
-| `Dir.RotateInDeg(axis_x, axis_y, axis_z, angle)` | 任意軸周りに回転（度） |
-| `Dir.RotateAroundAxis(u, v, w, angle)` | 晶帯軸 [uvw] 周りに回転（ラジアン） |
-| `Dir.RotateAroundAxisInDeg(u, v, w, angle)` | 晶帯軸 [uvw] 周りに回転（度） |
-| `Dir.RotateAroundPlane(h, k, l, angle)` | 結晶面 (hkl) 法線周りに回転（ラジアン） |
-| `Dir.RotateAroundPlaneInDeg(h, k, l, angle)` | 結晶面 (hkl) 法線周りに回転（度） |
+| `Dir.Euler(phi, theta, psi)` / `Dir.EulerInDeg(phi, theta, psi)` | オイラー角で方位を設定（ラジアン / 度）。`Dir.EulerInDegree` は `EulerInDeg` と同じ |
+| `Dir.Rotate(axis_x, axis_y, axis_z, angle)` / `Dir.RotateInDeg(axis_x, axis_y, axis_z, angle)` | 任意軸周りに回転（ラジアン / 度） |
+| `Dir.RotateAroundAxis(u, v, w, angle)` / `Dir.RotateAroundAxisInDeg(u, v, w, angle)` | 晶帯軸 [uvw] 周りに回転（ラジアン / 度） |
+| `Dir.RotateAroundPlane(h, k, l, angle)` / `Dir.RotateAroundPlaneInDeg(h, k, l, angle)` | 結晶面 (hkl) 法線周りに回転（ラジアン / 度） |
 | `Dir.ProjectAlongPlane(h, k, l)` | 結晶面 (hkl) の法線をスクリーン垂直方向に設定 |
 | `Dir.ProjectAlongAxis(u, v, w)` | 晶帯軸 [uvw] をスクリーン垂直方向に設定 |
-| `Dir.GetEuler()` | 現在の方位を Z-X-Z オイラー角 `[phi, theta, psi]`（ラジアン）で取得 |
-| `Dir.GetEulerInDeg()` | 現在の方位を Z-X-Z オイラー角 `[phi, theta, psi]`（度）で取得 |
+| `Dir.GetEuler()` / `Dir.GetEulerInDeg()` | 現在の方位を Z-X-Z オイラー角 `[phi, theta, psi]`（ラジアン / 度）で取得 |
 | `Dir.GetRotationMatrix()` | 現在の回転行列を 9 要素配列 `[R11, R12, R13, R21, R22, R23, R31, R32, R33]` で取得（`SpotID.CandidateList()` と同じ規約） |
 | `Dir.SetRotationMatrix(r11, r12, r13, r21, r22, r23, r31, r32, r33)` | 回転行列の 9 要素から方位を設定（検証と再直交化を経て適用） |
-| `Dir.HolderTilts(u, v, w, tiltX, tiltY, tiltXDirection, tiltYPlus, limitX, limitY, includeEquivalent)` | 二軸傾斜ホルダーで、晶帯軸 [uvw] を入射ビームに平行にするための Tilt X と Tilt Y を求めます。現在の結晶方位は、ホルダーの傾斜角が `tiltX`・`tiltY` (度) のときの方位とします。`includeEquivalent` が True の場合は、反転を含む等価な晶帯軸も調べます。戻り値は 1 候補につき 1 行の `[u, v, w, tiltX, tiltY, angle, reachable]` です。角度の単位は度で、`reachable` は傾斜範囲内なら 1、範囲外なら 0 です。傾斜範囲内の候補を優先し、現在の入射方向との角度が小さい順に並べます。ホルダーの設定は TEMホルダーシミュレーションと同じで、`tiltXDirection` はTilt X を正方向に変えたとき、結晶に対するビームの向きが画面上で変化する方向 (既定 −29°。回転の軸はそこから 90°)、`tiltYPlus` は Tilt Y の極性、限界は既定で ±30° (目安) です |
-| `Dir.ReachableZoneAxes(maxIndex, tiltX, tiltY, tiltXDirection, tiltYPlus, limitX, limitY, maxResults)` | 各指数の絶対値が `maxIndex` (1〜6) 以下で、ホルダーの傾斜範囲内で入射ビームに平行にできる晶帯軸を求めます。現在の入射方向との角度が小さい順に、`HolderTilts` と同じ形式で返します（既定の上限は 20 件） |
-| `Dir.StereonetPosition(i1, i2, i3, isPlane, centerU, centerV, centerW, schmidt)` | 選択中の結晶について、指定した面の極または結晶方向のステレオ投影上の位置を求めます。`isPlane` が True（既定）なら面 (i1 i2 i3) の極、False なら方向 [i1 i2 i3] を投影します。投影の中心は方向 [`centerU` `centerV` `centerW`]（既定 [001]）です。戻り値は `[x, y, 中心からの角度, 方位角, 上半球]` です。x・y は投影の外周を単位円とする座標 (右・上が正)、角度は度、方位角は右から反時計回り (中心では NaN)、上半球は 1 (観察者側の半球) か 0 (反対側の半球。投影面に対して鏡映した位置に表示) です。既定は Wulff (等角)、`schmidt` が True なら Schmidt (等積)。上は c 軸を図の面に射影した向き (中心が c 軸なら b 軸) で、メインウィンドウの方位にはよりません。MCP の `stereonet` と同じ計算です |
+| `Dir.HolderTilts(u, v, w, tiltX, tiltY, tiltXDirection, tiltYPlus, limitX, limitY, includeEquivalent)` | 二軸傾斜ホルダーで、晶帯軸 [uvw] を入射ビームに平行にする Tilt X と Tilt Y を求める。現在の方位を、傾斜角 `tiltX`・`tiltY` (度) のときの方位とみなす。`includeEquivalent` が True なら、反転を含む等価な晶帯軸も調べる。戻り値は行 `[u, v, w, tiltX, tiltY, angle, reachable]` (角度は度、`reachable` は傾斜範囲内なら 1、範囲外なら 0) で、範囲内の候補を先に、現在の入射方向に近い順に並べる。設定は TEMホルダーシミュレーションと同じで、`tiltXDirection` は Tilt X を正方向に変えたとき、結晶に対するビームの向きが画面上で変化する方向 (既定 −29°。回転の軸はそこから 90°)、`tiltYPlus` は Tilt Y の極性、限界は既定で ±30° (目安) |
+| `Dir.ReachableZoneAxes(maxIndex, tiltX, tiltY, tiltXDirection, tiltYPlus, limitX, limitY, maxResults)` | 指数の絶対値が `maxIndex` (1〜6) 以下で、傾斜範囲内で入射ビームに平行にできる晶帯軸を、現在の入射方向に近い順に `HolderTilts` と同じ形式で返す（既定の上限は 20 件） |
+| `Dir.StereonetPosition(i1, i2, i3, isPlane, centerU, centerV, centerW, schmidt)` | 選択中の結晶の面 (i1 i2 i3) の極（`isPlane` が True、既定）または方向 [i1 i2 i3]（False）の、方向 [`centerU` `centerV` `centerW`]（既定 [001]）を中心とするステレオ投影上の位置を求める。戻り値は `[x, y, 中心からの角度, 方位角, 上半球]`。x・y は投影の外周を単位円とする座標 (右・上が正)、角度は度、方位角は右から反時計回り (中心では NaN)、上半球は 1 (観察者側の半球) か 0 (反対側の半球。投影面に対して鏡映した位置に表示)。既定は Wulff (等角)、`schmidt` が True なら Schmidt (等積)。上は c 軸を図の面に射影した向き (中心が c 軸なら b 軸) で、メインウィンドウの方位にはよらない |
 
-θ = 0° または 180° では、同じ結晶方位を表すオイラー角の組が複数あります（ジンバルロック）。このため、`Euler()` で設定した方位を `GetEuler()` で取得すると、同じ方位でも入力した角度とは異なる値が返ることがあります。方位を正確に保存・復元するには `Dir.GetRotationMatrix()` / `Dir.SetRotationMatrix()` を使ってください。 規約の詳細は[回転ジオメトリ](../4-rotation-geometry.md)を参照してください。
+θ = 0° または 180° では、同じ方位を表すオイラー角の組が複数あるので、`GetEuler()` は `Euler()` で入力した角度とは異なる値を返すことがあります。方位を正確に保存・復元するには `Dir.GetRotationMatrix()` / `Dir.SetRotationMatrix()` を使ってください。規約の詳細は[回転ジオメトリ](../4-rotation-geometry.md)を参照してください。
 
 ---
 
 ## DifSim クラス
 
-回折シミュレータを操作します。
-
 ### ウィンドウ制御
 
-| 関数 | 説明 |
-|------|------|
-| `DifSim.Open()` | 回折シミュレータウィンドウを開く |
-| `DifSim.Close()` | 回折シミュレータウィンドウを閉じる |
+`DifSim.Open()` / `DifSim.Close()`
 
 ### 波源の設定
 
-| 関数 | 説明 |
-|------|------|
-| `DifSim.Source_Xray()` | X線源に設定 |
-| `DifSim.Source_Electron()` | 電子線源に設定 |
-| `DifSim.Source_Neutron()` | 中性子線源に設定 |
+`DifSim.Source_Xray()` / `DifSim.Source_Electron()` / `DifSim.Source_Neutron()`
 
 ### プロパティ
 
@@ -162,24 +143,15 @@ for k in range(-2, 3):
 | `DifSim.NumberOfDiffractedWaves` | int | ブロッホ波の数 |
 | `DifSim.CameraLength2` | double | カメラ長 (mm) |
 | `DifSim.ExcitationError` | double | スポット半径 (nm⁻¹)。運動学/励起誤差モードの `SpotInfo()` は \|Sg\| がこの値以内の反射を出力する |
-| `DifSim.SkipRendering` | bool | 動力学モード (`Calc_Dynamical()`) でのみ有効: ブロッホ波計算は実行される（`SpotInfo()` は有効）が、スポットは描画されない（この間に保存した画像にはスポットが写らない）。運動学/励起誤差モードでは効果なし |
+| `DifSim.SkipRendering` | bool | 動力学モード (`Calc_Dynamical()`) でのみ有効。計算は行うが（`SpotInfo()` は使える）、スポットは描画しない（この間に保存した画像にも写らない） |
 
 ### 入射ビームモード
 
-| 関数 | 説明 |
-|------|------|
-| `DifSim.Beam_Parallel()` | 平行ビーム |
-| `DifSim.Beam_PrecessionXray()` | X線歳差 |
-| `DifSim.Beam_PrecessionElectron()` | 電子線歳差 (PED) |
-| `DifSim.Beam_Convergence()` | 収束ビーム (CBED) |
+`DifSim.Beam_Parallel()`（平行） / `DifSim.Beam_PrecessionXray()`（X線歳差） / `DifSim.Beam_PrecessionElectron()`（電子線歳差、PED） / `DifSim.Beam_Convergence()`（収束、CBED）
 
 ### 計算モード
 
-| 関数 | 説明 |
-|------|------|
-| `DifSim.Calc_Excitation()` | 励起誤差のみ |
-| `DifSim.Calc_Kinematical()` | 運動学的理論 |
-| `DifSim.Calc_Dynamical()` | 動力学的理論 |
+`DifSim.Calc_Excitation()`（励起誤差のみ） / `DifSim.Calc_Kinematical()`（運動学的） / `DifSim.Calc_Dynamical()`（動力学的）
 
 ### 画像設定
 
@@ -196,30 +168,32 @@ for k in range(-2, 3):
 |-----------|------|
 | `DifSim.Tau` / `TauInDeg` | 検出器傾斜角 τ（ラジアン/度） |
 | `DifSim.Phi` / `PhiInDeg` | 検出器回転軸方向 φ（ラジアン/度） |
-| `DifSim.Foot(x, y)` | 試料から検出器に下ろした垂線の足 (Foot) の、画像中心から見た位置 (mm)。画像中心そのものは検出器座標の (−x, −y) にある。`Foot(0, 0)` で垂線の足が画像中心に来る |
+| `DifSim.Foot(x, y)` | 試料から検出器に下ろした垂線の足 (Foot) の、画像中心から見た位置 (mm)。画像中心そのものは検出器座標の (−x, −y) にある |
 
 ### ホルダー傾斜と CBED
 
 | 関数 | 説明 |
 |------|------|
-| `DifSim.SetHolderTiltsInDeg(tiltX, tiltY, tiltXDirection, tiltYPlus, linkOnly)` | X・Y の絶対傾斜角（度）を設定し、適用した角度の組を返します。方向と極性は Dir.HolderTilts と共通です。`linkOnly=True` では結晶を回さず、現在の方位を指定した傾斜に対応付けます。 `tiltXDirection=-29`, `tiltYPlus=True`, `linkOnly=False` |
-| `DifSim.SetHolderTilts(tiltX, tiltY, tiltXDirection, tiltYPlus, linkOnly)` | 入出力の角度をすべてラジアンで扱います。 `tiltXDirection=-29*math.pi/180` |
-| `DifSim.SetCBED(convergenceMrad, angularStepMrad, thicknessNm, beams, endNm, stepNm, threads, lacbed, guideCircles)` | 収束半角と角度刻み（mrad）、最初の厚さ（nm）、ビーム数を設定します。endNm を省略すると、指定した厚さだけで計算します。厚さシリーズを計算する場合は、開始値から終了値までを等分できる刻み幅を stepNm に指定します。 `beams=64`, `stepNm=1`, `threads=1`, `lacbed=False`, `guideCircles=False` |
-| `DifSim.SimulateCBED()` | 回折シミュレータを開いて CBED を計算し、計算が完了すると、計算した厚さの個数を返します。画面には最初の厚さに対応する回折図形が表示されます。 |
-| `DifSim.SelectCBEDThickness(index)` | 0 から始まる番号で表示する厚さを選び、その値（nm）を返します。 |
+| `DifSim.SetHolderTiltsInDeg(tiltX, tiltY, tiltXDirection, tiltYPlus, linkOnly)` | X・Y の絶対傾斜角（度）を設定し、適用した角度の組を返す。方向と極性は Dir.HolderTilts と共通。`linkOnly=True` では結晶を回さず、現在の方位を指定した傾斜に対応付ける。`tiltXDirection=-29`, `tiltYPlus=True`, `linkOnly=False` |
+| `DifSim.SetHolderTilts(tiltX, tiltY, tiltXDirection, tiltYPlus, linkOnly)` | 同じ操作で、角度をすべてラジアンで扱う。`tiltXDirection=-29*math.pi/180` |
+| `DifSim.SetCBED(convergenceMrad, angularStepMrad, thicknessNm, beams, endNm, stepNm, threads, lacbed, guideCircles)` | 収束半角と角度刻み（mrad）、最初の厚さ（nm）、ビーム数を設定する。endNm を省略すると、厚さは 1 つだけ。厚さシリーズでは、範囲を等分できる刻み幅を stepNm に指定する。`beams=64`, `stepNm=1`, `threads=1`, `lacbed=False`, `guideCircles=False` |
+| `DifSim.SimulateCBED()` | 回折シミュレータを開いて CBED を計算し、完了すると厚さの個数を返す。画面には最初の厚さの図形を表示する |
+| `DifSim.SelectCBEDThickness(index)` | 0 から始まる番号で表示する厚さを選び、その値（nm）を返す |
 
 CBED · `0 < convergenceMrad ≤ 100` · `0.001 ≤ angularStepMrad ≤ 100` · CBED ディスクの直径に相当するピクセル数 2–600 · `thicknessNm`, `endNm`, `stepNm` 1–1000 nm · `beams` 1–2048 · `threads` 1–128
 
 ### 出力
 
+`filename` を省略すると、ダイアログを開きます。
+
 | 関数 | 説明 |
 |------|------|
-| `DifSim.SaveAsTif(filename)` | 重ね描きを含む表示像を TIFF で保存します。保存されるピクセル値は、画面に表示されている色を表します。ファイル名を省略するとダイアログを開きます。 |
-| `DifSim.SaveAsEmf(filename)` | 重ね描きを含む表示像を拡張メタファイル（EMF）で保存します。ファイル名が `.svg`・`.pdf` で終わるときは SVG・PDF で保存します。ファイル名を省略するとダイアログを開きます。 |
-| `DifSim.SaveAsPng(filename)` | 現在の回折パターンをPNGファイルとして保存。`filename` を省略するとダイアログを開く |
-| `DifSim.SpotInfo()` | スポット情報を CSV 形式で取得します。SAED の動力学計算では φ は出射面での回折波の複素振幅。PED では `φ_re` は方位平均した強度の平方根、`φ_im` は 0。 |
+| `DifSim.SaveAsTif(filename)` | 重ね描きを含む表示像を、画面の色のまま TIFF で保存 |
+| `DifSim.SaveAsEmf(filename)` | 重ね描きを含む表示像を拡張メタファイル（EMF）で保存（`.svg`・`.pdf` で終わる名前なら SVG・PDF） |
+| `DifSim.SaveAsPng(filename)` | 現在の回折パターンを PNG で保存 |
+| `DifSim.SpotInfo()` | スポット情報を CSV 形式の文字列で取得。SAED の動力学計算では φ は出射面での回折波の複素振幅。PED では `φ_re` は方位平均した強度の平方根、`φ_im` は 0 |
 
-この例では現在の結晶について、厚さ 10、20、30 nm の表示像を TIFF で 1 枚ずつ保存します。
+現在の結晶について、厚さ 10、20、30 nm の表示像を TIFF で保存する例:
 
 ```python
 d = ReciPro.DifSim
@@ -235,7 +209,7 @@ for i in range(d.SimulateCBED()):
 
 ## SpotID クラス
 
-[Spot ID v2](../11-spot-id-v2.md) をマクロから操作します。画像またはスポット一覧の読み込み → スポット検出 → 方位同定 → 候補リストの取得までを、ウィンドウを操作せずに実行できます。`FindSpots()` と `Identify()` は処理の完了を待って戻るので、そのまま続けて呼べます。
+[Spot ID v2](../11-spot-id-v2.md) を、ウィンドウを操作せずにマクロから実行します。`FindSpots()` と `Identify()` は、処理が完了してから戻ります。
 
 ### ウィンドウ操作
 
@@ -255,7 +229,7 @@ for i in range(d.SimulateCBED()):
 | `SpotID.CandidateList()` | 候補方位の一覧を CSV テキストで返す |
 | `SpotID.SpotList()` | 観測スポットの一覧を CSV テキストで返す（列は **スポット情報** の **保存** ボタンと同じ）。`File.SaveText()` と組み合わせて保存すれば `LoadFile()` で読み戻せる |
 
-`CandidateList()` は候補ごとに、結晶名・Z-X-Z オイラー角（度）・回転行列の 9 成分 R11〜R33（結晶座標系→実験室座標系、列ベクトルに作用）・残差の平均二乗（nm⁻²）・観測スポットと *hkl* 指数の対応を返します。候補は割り当てられたスポット数の降順、次いで残差の昇順に並びます。Windows の地域設定にかかわらず、小数点には常にピリオドを使用します。
+`CandidateList()` は候補ごとに、結晶名・Z-X-Z オイラー角（度）・回転行列の 9 成分 R11〜R33（結晶座標系→実験室座標系、列ベクトルに作用）・残差の平均二乗（nm⁻²）・観測スポットと *hkl* 指数の対応を返します。候補は割り当てられたスポット数の降順、次いで残差の昇順に並びます。小数点は常にピリオドです。
 
 ### プロパティ
 
@@ -263,13 +237,13 @@ for i in range(d.SimulateCBED()):
 |-----------|---|------|
 | `Energy` | double | 入射線のエネルギー（X線・電子線は keV、中性子線は meV） |
 | `CameraLength` | double | カメラ長（mm） |
-| `PixelSizeInMM` | double | 画像のピクセルサイズ（mm）。書き込むとピクセルサイズの単位が mm に切り替わる。読むだけでは単位は変わらず、mm に換算した値を返す |
-| `PixelSizeInNMinv` | double | 画像のピクセルサイズ（nm⁻¹）。書き込むと単位が nm⁻¹ に切り替わる。読むだけでは単位は変わらず、nm⁻¹ に換算した値を返す |
+| `PixelSizeInMM` | double | 画像のピクセルサイズ（mm）。書き込むと単位が mm に切り替わる（読むだけでは変わらない） |
+| `PixelSizeInNMinv` | double | 画像のピクセルサイズ（nm⁻¹）。書き込むと単位が nm⁻¹ に切り替わる（読むだけでは変わらない） |
 | `MaxNumberOfSpots` | int | `FindSpots()` が検出するスポット数の上限 |
 | `NearestNeighbor` | int | 検出するスポット同士に許す最小間隔（ピクセル） |
 | `FittingRange` | double | ピークフィッティングに使う、各スポット周囲の領域の半径（ピクセル） |
 | `AcceptableError` | double | 観測スポットを候補反射に対応づけるときに許す面間隔の相対差（%） |
-| `IgnoreProhibitedReflections` | bool | 消滅則による禁制反射のうち、多重回折で現れる可能性があるものを無視するか。X 線・中性子線では常に `true`。X 線・中性子線の選択中に設定した値は、線源を電子線に切り替えたときに適用される |
+| `IgnoreProhibitedReflections` | bool | 禁制反射のうち、多重回折で現れる可能性があるものを無視するか。X 線・中性子線では常に `true` で、このとき設定した値は、線源を電子線に切り替えたときに適用される |
 | `MultiGrain` | bool | 複数の結晶粒を探索するか。`False` なら単結晶 |
 | `MaxNumberOfGrains` | int | `MultiGrain` が `True` のときに探索する粒方位の最大数 |
 | `NumberOfDetectedSpots` | int | 検出されたスポット数（読み取り専用） |
@@ -279,14 +253,14 @@ for i in range(d.SimulateCBED()):
 
 ## StructureViewer クラス
 
-結晶構造ビューアをマクロから操作します。3D モデルはウィンドウ表示時に構築されるため、`SaveImage()` と `Export3DModel()` は必要なら先にウィンドウを開きます。
+`SaveImage()` と `Export3DModel()` は、必要なら先にウィンドウを開きます。
 
 | 関数 | 説明 |
 |---|---|
 | `StructureViewer.Open()` | 結晶構造ビューアのウィンドウを開く |
 | `StructureViewer.Close()` | 結晶構造ビューアのウィンドウを閉じる |
 | `StructureViewer.SaveImage(filename)` | メインビューの描画画像を PNG 保存（画像の幅と高さはウィンドウの **サイズ (W×H)** 欄で指定したピクセル数）。`filename` 省略で保存ダイアログ |
-| `StructureViewer.Export3DModel(filename, maxSizeInMM, fixedScaleInMMperNm, includeAtoms, includeBonds, includePolyhedra, polyhedraAsEdges, polyEdgeDiaInMM, includeCellEdges, cellEdgeDiaInMM, thickenBondsToMM)` | 表示中の構造を 3D モデルとして出力（ファイルメニューの **3D モデルを書き出し (3MF/STL/GLB)...** と同じ）。形式は拡張子で決まる（`.stl` = 単色 / `.3mf` = 元素色分け / `.glb` = 画面表示用）。GLB では表示中の向きを反映し、細い結合を太らせる設定は無効。必須は `filename` のみ。 `maxSizeInMM=80, cellEdgeDiaInMM=2.4, polyEdgeDiaInMM=2.0, thickenBondsToMM=1.2`。 マクロでは全形式で印刷用の既定値を使います。GLB の画面と同じ太さにする指定は `cellEdgeDiaInMM=0.6, polyEdgeDiaInMM=0.6` です。`fixedScaleInMMperNm` > 0 を渡すと複数の 3D モデルを同じ縮尺で出力できる。 `filename` は `.stl`、`.3mf`、`.glb` のいずれか で終わる必要がある（ダイアログは開かない）。戻り値は三角形数と出力サイズを含む情報文字列 |
+| `StructureViewer.Export3DModel(filename, maxSizeInMM, fixedScaleInMMperNm, includeAtoms, includeBonds, includePolyhedra, polyhedraAsEdges, polyEdgeDiaInMM, includeCellEdges, cellEdgeDiaInMM, thickenBondsToMM)` | 表示中の構造を 3D モデルとして出力（ファイルメニューの **3D モデルを書き出し (3MF/STL/GLB)...** と同じ）。必須は `filename` のみで、形式は拡張子で決まる（`.stl` = 単色 / `.3mf` = 元素色分け / `.glb` = 画面表示用。ダイアログは開かない）。GLB では表示中の向きを反映し、細い結合を太らせる設定は無効。`maxSizeInMM=80, cellEdgeDiaInMM=2.4, polyEdgeDiaInMM=2.0, thickenBondsToMM=1.2`（全形式共通。GLB の画面の既定と同じ太さは `cellEdgeDiaInMM=0.6, polyEdgeDiaInMM=0.6`）。`fixedScaleInMMperNm` > 0 を渡すと、複数の 3D モデルを同じ縮尺で出力できる。戻り値は三角形数と出力サイズを含む文字列 |
 
 ```python
 ReciPro.StructureViewer.Export3DModel('D:/print/NaCl_60mm.stl', maxSizeInMM=60)
@@ -297,11 +271,11 @@ ReciPro.StructureViewer.Export3DModel('D:/print/NaCl_edges.stl', maxSizeInMM=60,
 
 ## HRTEM / STEM / Potential クラス
 
-この3つの画像シミュレーションクラスは多くのメンバーを共有します。重複を避けるため、下表ではプレースホルダを使います。
+3 つのクラスは多くのメンバーを共有するので、下表では次の記号を使います。
 
-- **`#`** : **HRTEM**・**STEM**・**Potential** に共通。`#` を `HRTEM` / `STEM` / `Potential` に置き換えて使います（例: `STEM.Simulate()`、`Potential.AccVol`）。
-- **`$`** : **HRTEM** と **STEM** にのみ共通。`$` を `HRTEM` または `STEM` に置き換えます。
-- クラス名を明示したメンバー（`STEM.…` / `HRTEM.…`）はそのクラス専用です。**Potential** クラスは固有メンバーを持たず、`#` のメンバーのみを使います。
+- **`#`** : **HRTEM**・**STEM**・**Potential** に共通。`#` をクラス名に置き換えて使います（例: `STEM.Simulate()`、`Potential.AccVol`）。
+- **`$`** : **HRTEM** と **STEM** にのみ共通。
+- クラス名を明示したメンバー（`STEM.…` / `HRTEM.…`）はそのクラス専用です。**Potential** に専用のメンバーはありません。
 
 ### ウィンドウ制御
 
@@ -309,7 +283,7 @@ ReciPro.StructureViewer.Export3DModel('D:/print/NaCl_edges.stl', maxSizeInMM=60,
 |------|------|
 | `#.Open()` | 画像シミュレータウィンドウを開く |
 | `#.Close()` | 画像シミュレータウィンドウを閉じる |
-| `#.Simulate()` | 現在の設定でシミュレーションを実行。STEM の計算中に呼び出すとエラーになり、新たな計算は開始されない |
+| `#.Simulate()` | 現在の設定でシミュレーションを実行。STEM の計算中に呼び出すとエラーになる |
 
 ### 顕微鏡・光学条件
 
@@ -340,12 +314,12 @@ ReciPro.StructureViewer.Export3DModel('D:/print/NaCl_edges.stl', maxSizeInMM=60,
 | `#.ImageWidth` / `#.ImageHeight` | 画像サイズ (pixel) |
 | `#.ImageSize(width, height)` | 画像サイズを設定 (pixel) |
 | `#.ImageResolution` | 画像解像度 (nm/pixel) |
-| `STEM.AngularResolution` | 収束ビームの角度分解能 (mrad)。0 (既定) は自動。行列共有では、粗い間隔の入射方向だけを計算して補間し、入射方向別では 0.4 mrad を使う (収束半角が小さいときは、もっと細かくする)。正の値 (0.001〜1 で、`STEM.ConvergenceAngle` より小さい値) を指定すると、行列共有は、その間隔 (またはわずかに細かい間隔) のすべての方向を補間せずに計算する。入射方向別も、その間隔を使う |
+| `STEM.AngularResolution` | 収束ビームの角度分解能 (mrad)。0 (既定) は自動。値を指定するときは 0.001〜1 で、`STEM.ConvergenceAngle` より小さくする。それぞれの動作は [STEM シミュレーション](../9-hrtem-stem-simulator/2-stem-simulation.md)の **角度分解能** を参照 |
 | `STEM.SliceThickness` | TDS計算用のスライス厚さ (nm)。入射方向別だけで使う |
-| `STEM.Method` | 計算方法: `"auto"` (既定。`"shared_matrix"` を使う。`"per_direction"` だけにある設定が指定されているときは `"per_direction"`)、`"shared_matrix"` (行列共有)、`"per_direction"` (入射方向別)。[計算方法](../9-hrtem-stem-simulator/2-stem-simulation.md#calculation-methods)を参照。計算方法を変更すると、選んだ方法で使用できない `TdsKernel` と `HolzBothSides` の設定が既定値に戻る。`"auto"` を指定すると両方とも既定値に戻るため、計算方法を先に設定する |
-| `STEM.HolzBothSides` | 入射方向別だけで使う。0 次ラウエ帯の両側の高次ラウエ帯 (HOLZ) を計算の基底に含めるかを指定する (true/false、既定は true)。true の場合、候補のビームを g と −g の対にし、各対の推定重要度の合計が大きい順に順位を付ける。ビームの総数が指定した本数に近くなるように、各ラウエ帯のビーム数を決める。同じビーム数でも、片側だけを使う場合より計算時間が長くなることがある。false の場合は、主にエワルド球側の高次ラウエ帯を使う。試験では、ビーム数を増やしても TDS 強度が数 % 過小評価された。この設定は保存されない |
-| `STEM.TdsKernel` | 入射方向別だけで使う。TDS 強度の計算に使う検出器の応答を表す積分核を指定する。`"default"` は `"local"` と同じ。`"local"` は局所近似を使う。検出角範囲の狭い明視野像では、散漫散乱強度の計算値が負になることがある。`"midpoint"` は試験的な設定で、ビーム対ごとの平均運動量に応じて検出器の積分範囲をずらす。原子変位が異方性の場合、`"local"` は **吸収に原子変位テンソルをそのまま使う** の設定に従い、`"midpoint"` は反射ごとに散乱ベクトルの方向の B を使う。この設定は保存されない |
-| `STEM.Threads` | STEM 計算に使用するスレッド数の上限。0（既定）では利用可能な論理プロセッサ数を上限とする。ほかの計算と同時に実行するときなどは、正の整数を指定してスレッド数を制限できる。計算時間は長くなることがあるが、得られる像の差は丸め誤差の範囲内。この設定は保存されない |
+| `STEM.Method` | 計算方法: `"auto"` (既定。`"shared_matrix"` を使う。`"per_direction"` だけにある設定が指定されているときは `"per_direction"`)、`"shared_matrix"` (行列共有)、`"per_direction"` (入射方向別)。[計算方法](../9-hrtem-stem-simulator/2-stem-simulation.md#calculation-methods)を参照。設定すると、選んだ方法で使えない `TdsKernel` と `HolzBothSides` は既定値に戻る (`"auto"` では両方とも) ので、計算方法を先に設定する |
+| `STEM.HolzBothSides` | 入射方向別だけで使う。0 次ラウエ帯の両側の高次ラウエ帯 (HOLZ) を計算の基底に含めるか (true/false、既定は true)。[入射方向別のビーム](../9-hrtem-stem-simulator/2-stem-simulation.md#per-direction-basis)を参照。false では主にエワルド球側だけを使い、試験では、ビーム数を増やしても TDS 強度が数 % 過小評価された。保存されない |
+| `STEM.TdsKernel` | 入射方向別だけで使う。TDS 強度の計算に使う検出器の積分核。`"default"` は `"local"` と同じ。`"local"` は局所近似で、検出角範囲の狭い明視野像では散漫散乱強度が負になることがある。`"midpoint"` は試験的な設定で、ビーム対ごとの平均運動量に応じて検出器の積分範囲をずらす。原子変位が異方性の場合、`"local"` は **吸収に原子変位テンソルをそのまま使う** の設定に従い、`"midpoint"` は反射ごとに散乱ベクトルの方向の B を使う。保存されない |
+| `STEM.Threads` | STEM 計算に使用するスレッド数の上限。0（既定）では利用可能な論理プロセッサ数。ほかの計算と同時に実行するときなどに、正の整数で制限できる（像は丸め誤差の範囲で同じ）。保存されない |
 | `HRTEM.Mode_LinearImage()` | 線形像（準コヒーレント）モデルを使用 |
 | `HRTEM.Mode_TCC()` | TCC（透過交差係数）モデルを使用 |
 
@@ -372,11 +346,11 @@ ReciPro.StructureViewer.Export3DModel('D:/print/NaCl_edges.stl', maxSizeInMM=60,
 | `STEM.DisplayBoth()` | 弾性 + TDS を表示 |
 | `STEM.DisplayElastic()` | 弾性のみ表示 |
 | `STEM.DisplayTDS()` | TDS（非弾性）のみ表示 |
-| `STEM.EdxEnabled` | EDX マップを計算するかどうかを指定します。内殻ごとに生成した空孔の数を計算します。STEM ウィンドウで **特性 X 線 (Kα, Lα…)** をオンにすると、発生する X 線の光子数も計算します。 |
-| `STEM.GetImageValues(thicknessIndex, defocusIndex)` | 直前の STEM 計算で得た信号のうち、現在表示している信号（Both・Elastic・TDS・選択中の EDX マップ）のピクセル値を返す。値は表示用の規格化とぼかしを適用する前のもので、画像の各行を順に連結した 1 次元配列（要素数は幅 × 高さ）になっている。Both・Elastic・TDS は検出器に届く入射電子の割合。`thicknessIndex`・`defocusIndex` は、厚さとデフォーカスの各リストでの位置を 0 から始まる番号で指定する。単一画像の場合は省略できる |
-| `STEM.BasisSummary()` | 直前の STEM 計算（`STEM.GetImageValues` で取得できる像の計算）に使用した基底の情報を返す。入射方向別では、ビーム数の指定値と実際の本数、晶帯軸と入射方向のずれ角、ラウエ帯の次数 l ごとのビーム数と面内の範囲、回折ディスクの中心が検出範囲内にある弾性散乱ビーム数、使用したオプションが分かる。検出範囲にかかる最も低次の HOLZ リングと、それに対応するビームのうち基底に含めた本数も分かる。行列共有では、原子の層の数と周期、結晶の中の波を計算した入射方向の数と間隔、熱振動を抑えて計算した原子が分かる |
-| `HRTEM.GetImageValues(thicknessIndex, defocusIndex)` | 直前に計算した HRTEM 像のピクセル値を、最上行から順に連結した 1 次元配列（要素数は幅 × 高さ）で返す。値は入射強度を 1 とした強度で、表示用の規格化とぼかしを適用する前のもの。`thicknessIndex` と `defocusIndex` は、厚さとデフォーカスの各リストでの位置を 0 から始まる番号で指定する。単一画像の場合は省略できる。HRTEM/STEM シミュレータでの直前の計算が HRTEM 以外の場合や、計算が完了しなかった場合はエラーになる |
-| `STEM.RunInfo()`, `HRTEM.RunInfo()` | 直前の STEM または HRTEM の計算条件を英語の文字列で返す。結晶（構造の識別情報を含む）、加速電圧、指定したビーム数と実際のビーム数、光学条件、厚さ、デフォーカス、結晶方位、散乱因子と吸収のモデル、計算方法、既定値から変更したモデルの設定が含まれる。行列共有では、ビーム数は含まれない。計算後に画面の設定を変更しても、返されるのは計算時の条件である。直前の計算の種類が呼び出した関数と一致しない場合や、計算が完了していない場合はエラーになる。 |
+| `STEM.EdxEnabled` | EDX マップ（内殻ごとに生成した空孔の数）を計算するかどうか。STEM ウィンドウで **特性 X 線 (Kα, Lα…)** をオンにすると、発生する X 線の光子数も計算する |
+| `STEM.GetImageValues(thicknessIndex, defocusIndex)` | 直前の STEM 計算で得た信号のうち、現在表示している信号（Both・Elastic・TDS・選択中の EDX マップ）のピクセル値を、最上行から順に連結した 1 次元配列（要素数は幅 × 高さ）で返す。表示用の規格化とぼかしを適用する前の値で、Both・Elastic・TDS は検出器に届く入射電子の割合。`thicknessIndex`・`defocusIndex` は、シリーズの中の位置を 0 から始まる番号で指定する（単一画像では省略できる） |
+| `STEM.BasisSummary()` | 直前の STEM 計算に使用した基底の情報を返す。入射方向別では、ビーム数の指定値と実際の本数、晶帯軸と入射方向のずれ角、ラウエ帯の次数 l ごとのビーム数と面内の範囲、検出範囲内にある弾性散乱ビーム数、検出範囲にかかる最も低次の HOLZ リングとそのビームのうち基底に含めた本数、使用したオプション。行列共有では、原子の層の数と周期、結晶の中の波を計算した入射方向の数と間隔、熱振動を抑えて計算した原子 |
+| `HRTEM.GetImageValues(thicknessIndex, defocusIndex)` | 直前に計算した HRTEM 像のピクセル値（入射強度を 1 とした強度）を、`STEM.GetImageValues` と同じ形式で返す。直前の計算が HRTEM 以外の場合や、完了しなかった場合はエラーになる |
+| `STEM.RunInfo()`, `HRTEM.RunInfo()` | 直前の STEM または HRTEM の計算に使った条件（画面の現在の設定ではない）を英語の文字列で返す。結晶（構造の識別情報を含む）、加速電圧、指定したビーム数と実際のビーム数（行列共有を除く）、光学条件、厚さ、デフォーカス、結晶方位、散乱因子と吸収のモデル、計算方法、既定値から変更したモデルの設定。直前の計算の種類が違う場合や、完了していない場合はエラーになる |
 
 ### 画像の保存
 
@@ -384,7 +358,7 @@ ReciPro.StructureViewer.Export3DModel('D:/print/NaCl_edges.stl', maxSizeInMM=60,
 |----------------|------|
 | `#.SaveImageAsPng(filename)` | PNG 形式で保存（filename 省略時はダイアログ） |
 | `#.SaveImageAsTif(filename)` | TIFF 形式で保存（filename 省略時はダイアログ） |
-| `#.SaveImageAsEmf(filename)` | ファイル名を指定すると EMF で保存します。末尾が `.emf` でなければ、`.svg` や `.pdf` の後にも `.emf` を付けます。ファイル名を省略すると、ダイアログで EMF・SVG・PDF を選べます。 |
+| `#.SaveImageAsEmf(filename)` | ファイル名を指定すると常に EMF で保存し、`.emf` で終わらなければ付け足す（`.svg` や `.pdf` の後にも）。省略すると、ダイアログで EMF・SVG・PDF を選べる |
 | `#.SaveIndividually` | シリーズモード時に各画像を個別保存 (true/false) |
 | `#.OverprintSymbols` | 保存画像に単位胞・ラベル・スケールバーを焼き込む (true/false) |
 
@@ -394,8 +368,8 @@ ReciPro.StructureViewer.Export3DModel('D:/print/NaCl_edges.stl', maxSizeInMM=60,
 
 | 関数 | 説明 |
 |------|------|
-| `ReciPro.ApiVersion` | マクロ API のバージョン番号 (int). `ReciPro.ApiVersion >= 1` → `CrystalList.SelectByName`. `ReciPro.ApiVersion >= 2` → `DifSim.SimulateCBED`, TIFF, EMF. `ReciPro.ApiVersion >= 3` → `Dir.StereonetPosition`, `Crystal.ElectronTrajectoryStatistics` |
-| `ReciPro.Sleep(ms)` | 指定ミリ秒だけ待機。`ReciPro.Sleep(ms)` の形で呼ぶ |
+| `ReciPro.ApiVersion` | マクロ API のバージョン番号 (int). `ReciPro.ApiVersion >= 1` → `CrystalList.SelectByName`. `ReciPro.ApiVersion >= 2` → `DifSim.SimulateCBED`, TIFF, EMF. `ReciPro.ApiVersion >= 3` → `Dir.StereonetPosition`, `Crystal.ElectronTrajectoryStatistics`. `ReciPro.ApiVersion >= 4` → `STEM.HolzLayers`、`STEM.ElasticLimit`、`STEM.TdsKernel` の `"momentum"` を廃止 |
+| `ReciPro.Sleep(ms)` | 指定ミリ秒だけ待機 |
 
 ---
 

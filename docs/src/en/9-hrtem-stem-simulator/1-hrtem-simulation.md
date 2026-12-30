@@ -4,13 +4,13 @@
 
 ![Simulator in HRTEM mode](../../assets/cap-en-auto/FormImageSimulator-hrtem.png)
 
-> This page covers every setting that appears on the right side when **Image mode = HRTEM**. For the controls on the left side — displaying the result and adjusting its brightness — see the [overview page](index.md#display-settings).
+> For the controls on the left (result display and brightness), see the [overview page](index.md#display-settings).
 
 ---
 
 ## Overview
 
-An HRTEM image is formed when the electron wave transmitted through the specimen is imaged under the influence of the objective-lens aberrations. ReciPro computes the propagation of the electron wave inside the specimen with the Bloch-wave method (dynamical calculation) and generates the HRTEM image using either the quasi-coherent approximation with a complex lens function or the transmission cross coefficient (TCC) method.
+An HRTEM image is formed when the electron wave transmitted through the specimen is imaged under the influence of the objective-lens aberrations.
 
 ### Calculation flow
 
@@ -46,13 +46,13 @@ Sets the imaging conditions of the objective lens.
 | **β** | Illumination semi-angle (mrad). Represents the finite-source-size effect (spatial coherence) | 0 mrad (default); 0.1–1.0 mrad |
 | **ΔV** | Full width at half maximum of the electron energy spread (eV). Together with Cc it determines the focus spread due to chromatic aberration | 0.8 eV (default); 0.5–2.0 eV |
 
-The defaults above apply on first start only; afterwards the last-used values are restored. Internally ΔV (FWHM) is converted to a standard deviation $\sigma_V = \Delta V / (2\sqrt{2\ln 2})$ and the focus spread is $\delta = C_c\,\sigma_V / V$. The aberration function is
+The defaults above apply on first start only; afterwards the last-used values are restored. ΔV (FWHM) is converted to a standard deviation $\sigma_V = \Delta V / (2\sqrt{2\ln 2})$, and the focus spread is $\delta = C_c\,\sigma_V / V$. The aberration function is
 
 $$\chi(u) = \pi\lambda\,\Delta f\,u^2 + \tfrac{\pi}{2}\,C_s\lambda^3 u^4 ,$$
 
 and each diffracted wave is multiplied by $\exp[-i\chi(u)]$, so **negative Δf is underfocus** (the convention in which the Scherzer defocus is negative).
 
-> **Right-click menu**: on the TEM conditions panel you can apply **Set defocus to 0 nm** / **Set defocus to Scherzer value** / **Ideal conditions (Cs, Cc, β, ΔV, Δf = 0)** with a single click (the last one sets Cs, Cc, β, ΔV **and the defocus** to 0). The same menu holds four microscope presets — *300kV Cold-FEG Cs-free (Cs 0, Cc 2.8, ΔV 0.3) ARM300F*, *200kV Schottky-FEG UHR (Cs 0.5, Cc 1.1, ΔV 0.8) 2100F*, *200kV Schottky-FEG HR (Cs 1.0, Cc 1.4, ΔV 0.8) 2100F* and *200kV Lab6 HR (Cs 1.0 , Cc 1.4, ΔV 2.0) 2100* — which set the accelerating voltage, Cs, Cc and ΔV as written in the item and then set the defocus to the Scherzer value (β is left unchanged). The **Preset settings** checkbox at the lower right opens the window that stores your own conditions (see [Preset list](index.md#preset-list)).
+> **Right-click menu**: on the TEM conditions panel you can apply **Set defocus to 0 nm** / **Set defocus to Scherzer value** / **Ideal conditions (Cs, Cc, β, ΔV, Δf = 0)** with a single click. The same menu holds four microscope presets — *300kV Cold-FEG Cs-free (Cs 0, Cc 2.8, ΔV 0.3) ARM300F*, *200kV Schottky-FEG UHR (Cs 0.5, Cc 1.1, ΔV 0.8) 2100F*, *200kV Schottky-FEG HR (Cs 1.0, Cc 1.4, ΔV 0.8) 2100F* and *200kV Lab6 HR (Cs 1.0 , Cc 1.4, ΔV 2.0) 2100* — which set the accelerating voltage, Cs, Cc and ΔV as written in the item and then set the defocus to the Scherzer value (β is left unchanged). The **Preset settings** checkbox at the lower right opens the window that stores your own conditions (see [Preset list](index.md#preset-list)).
 
 ### Scherzer defocus
 
@@ -60,7 +60,7 @@ The defocus value near which the phase contrast is optimal, calculated from the 
 
 $$\Delta f_{\text{Scherzer}} = -\sqrt{\tfrac{4}{3}\,C_s \lambda}\quad\left(\approx -1.155\,\sqrt{C_s \lambda}\right)$$
 
-For positive spherical aberration and a weak phase object, the PCTF is negative over a wide range of spatial frequencies at this focus, and atomic positions generally appear dark. ReciPro adopts this original Scherzer value (derived by setting the minimum of the aberration phase $\chi$ to $-2\pi/3$), and the value shown in the GUI follows this formula. Note that some references instead use the *extended Scherzer* value $-1.2\sqrt{C_s\lambda}$, which broadens the transfer band further.
+For positive spherical aberration and a weak phase object, the PCTF is negative over a wide range of spatial frequencies at this focus, and atomic positions generally appear dark. The formula is the original Scherzer value (the minimum of the aberration phase $\chi$ is $-2\pi/3$). Some references instead use the *extended Scherzer* value $-1.2\sqrt{C_s\lambda}$, which broadens the transfer band further.
 
 ---
 
@@ -86,7 +86,7 @@ $$E_\text{s}(u)=\exp\!\left[-\pi^2\beta^2u^2\left(\Delta f+C_s\lambda^2u^2\right
 
 ![Objective aperture (HRTEM option)](../../assets/cap-en-auto/FormImageSimulator.splitContainer1.groupBoxOpticalProperty.groupBoxHREMoption1.png)
 
-Restricts the diffracted waves that pass through the objective aperture. The Bloch-wave calculation itself uses beams selected with **Diffracted waves** as the target count; the aperture then selects which of those beams contribute to the image (a beam passes when $|\mathbf{g}-\mathbf{c}| < 2\sin(\alpha_\text{obj}/2)/\lambda$, with $\mathbf{c}$ the aperture centre). If fewer than two beams pass, the calculation stops with a message asking you to enlarge the aperture.
+Restricts the diffracted waves that pass through the objective aperture. Of the beams selected with **Diffracted waves** as the target count, those with $|\mathbf{g}-\mathbf{c}| < 2\sin(\alpha_\text{obj}/2)/\lambda$ ($\mathbf{c}$: the aperture centre) contribute to the image. If fewer than two beams pass, the calculation stops with a message asking you to enlarge the aperture.
 
 - **Size** : semi-angle of the objective aperture (mrad, default 12). The smaller it is, the more high-angle diffracted waves are cut, and the smoother the high-resolution detail becomes. The equivalent reciprocal-space radius $\sin\theta/\lambda$ (nm⁻¹) is displayed.
 - **Shift X** / **Y** : shift of the objective-aperture center (mrad). Used for displaced-aperture dark-field imaging; the illumination itself is not tilted.
@@ -104,10 +104,10 @@ Restricts the diffracted waves that pass through the objective aperture. The Blo
 
 Selects how partial coherence (β and the focus spread δ) is included. The exit wave is computed for a single incident direction (the beam axis); the illumination spread and energy spread enter only through the envelope functions below.
 
-- **Linear image** (quasi-coherent model) : computationally cheap. Each diffracted wave $\psi_g$ of the dynamical exit wave is multiplied by $\exp[-i\chi(g)]\,E_\text{s}(g)\,E_\text{c}(g)$ and the waves are summed coherently: $I(\mathbf{r}) = \left|\sum_g \psi_g\,e^{-i\chi(g)}\,E_\text{s}(g)\,E_\text{c}(g)\,e^{2\pi i\,\mathbf{g}\cdot\mathbf{r}}\right|^2$. Accurate when the image is dominated by interference with the transmitted beam (thin specimens).
-- **Transmission cross coefficient** : computationally expensive but more accurate. Every beam pair $(g,h)$ is summed with the mutual envelope, and is the model to use for strong scatterers that excite many strong diffracted waves. The cost grows as the square of the number of beams inside the aperture.
+- **Linear image** (quasi-coherent model) : computationally cheap. Each diffracted wave $\psi_g$ of the dynamical exit wave is multiplied by $\exp[-i\chi(g)]\,E_\text{s}(g)\,E_\text{c}(g)$ and the waves are summed coherently. Accurate when the image is dominated by interference with the transmitted beam (thin specimens).
+- **Transmission cross coefficient** (TCC) : every beam pair $(g,h)$ is summed with the mutual envelope. The cost grows as the square of the number of beams inside the aperture, but the interference between diffracted waves is treated more accurately; use it for strong scatterers that excite many strong diffracted waves.
 
-For details, see [Appendix A3.2 — HRTEM image formation](../appendix/a3-bloch-wave/hrtem.md).
+For the equations, see [Appendix A3.2 — HRTEM image formation](../appendix/a3-bloch-wave/hrtem.md).
 
 ---
 
@@ -135,7 +135,7 @@ Sweeping both thickness and defocus produces a row × column matrix of images. T
 ![Image properties](../../assets/cap-en-auto/FormImageSimulator.splitContainer1.groupBoxSimulation.panelModeOptions.panelImageProperties.groupBoxImageProperty.png)
 
 - **Size (W×H)** : number of pixels of the simulated image (512×512 by default).
-- **Resolution** : sampling resolution (pm/px, default 2). The field of view is Size × Resolution, so a smaller value samples the fringes more finely over a smaller area. The image is synthesised by a direct Fourier sum over the beams at every pixel (no FFT), so the computing time depends on the pixel count and the number of beams, not on this value.
+- **Resolution** : sampling resolution (pm/px, default 2). The field of view is Size × Resolution, so a smaller value samples the fringes more finely over a smaller area. The computing time depends on the pixel count and the number of beams, not on this value.
 
 ---
 

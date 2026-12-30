@@ -1,14 +1,12 @@
 # Keyboard & Mouse Shortcuts
 
-ReciPro wires many functions to **key combinations** and to **mouse buttons combined with modifier keys** — things that are not visible on a button or a menu. This page collects them all in one place. Each window's own page also repeats its shortcuts near the top.
-
-<kbd>F1</kbd> works in **every** window and opens that window's page of this online manual.
+Functions assigned to **key combinations** and to **mouse buttons combined with modifier keys**, which are not visible on a button or a menu. <kbd>F1</kbd> works in **every** window and opens that window's page of this online manual.
 
 ---
 
 ## Startup, crystal rotation and GUI capture shortcuts
 
-The crystal rotation shortcuts are registered by the [main window](0-main-window.md) but stay active while the Structure Viewer, Stereonet, Diffraction Simulator, and Spot ID v1 windows are focused.
+The crystal rotation shortcuts work in the [main window](0-main-window.md), Structure Viewer, Stereonet, Diffraction Simulator, and Spot ID v1.
 
 | Shortcut | Action |
 |----------|--------|
@@ -18,7 +16,7 @@ The crystal rotation shortcuts are registered by the [main window](0-main-window
 
 ### Numeric input boxes
 
-Most numeric fields in every window behave the same way.
+Common to most windows.
 
 | Shortcut | Action |
 |----------|--------|
@@ -30,7 +28,7 @@ Most numeric fields in every window behave the same way.
 
 ## Shared interaction models
 
-Almost every interactive view in ReciPro belongs to one of three families. Knowing the family tells you the drag/zoom behaviour without memorising each window.
+Almost every interactive view in ReciPro belongs to one of three families, each with the same drag and zoom operations.
 
 ### 3-D OpenGL views { #3d }
 
@@ -59,7 +57,7 @@ Used by the [Diffraction Simulator](7-diffraction-simulator/index.md) pattern, t
 | Right-drag a box | Zoom in to the selected region |
 | Middle-drag | Pan |
 
-The Diffraction Simulator pattern, the Stereonet and the EBSD Kikuchi pattern all zoom with the mouse wheel, normally re-centring on the cursor. In the Diffraction Simulator, the centre stays fixed when **Fix** is checked. There is no <kbd>+</kbd> / <kbd>-</kbd> key zoom.
+In the Diffraction Simulator, zooming keeps the centre when **Fix** is checked.
 
 ### Image views { #image }
 
@@ -98,7 +96,7 @@ Used by the [HRTEM/STEM](9-hrtem-stem-simulator/index.md) result panes, the [Spo
 | Click an element in the **Periodic table** popup | Cycle its filter: *may or not include* → *must include* → *must exclude* |
 
 ### 2. Symmetry information · 3. Beam interaction
-Symmetry information has no special key/mouse combinations. In Beam Interaction, besides <kbd>F1</kbd> and the **Copy** buttons, the vertical cursor on the **Scattering factors** graph can be dragged to read off each element's value.
+Symmetry information has no special key/mouse combinations. In Beam Interaction, the vertical cursor on the **Scattering factors** graph can be dragged to read off each element's value.
 [Symmetry →](2-symmetry-information.md) · [Beam interaction →](3-beam-interaction.md)
 
 ### 4. Rotation geometry
@@ -127,7 +125,6 @@ Symmetry information has no special key/mouse combinations. In Beam Interaction,
 
 | Shortcut | Action |
 |----------|--------|
-| Mouse wheel up / down | Zoom in (×2) / out (×1/2), re-centring the view on the cursor position (on the fixed centre when the centre **Fix** box is on) |
 | Left double-click a spot | Show reflection details (index, *d*, structure factor, excitation error) |
 | <kbd>CTRL</kbd> + Middle-drag | Move the detector centre (when the detector area is shown) |
 | Right double-click the status bar | Copy a text summary of the current settings |
@@ -174,7 +171,7 @@ Symmetry information has no special key/mouse combinations. In Beam Interaction,
 | Shortcut | Action |
 |----------|--------|
 | Double-click the Kikuchi pattern | Pick the detector sub-cell under the cursor and show its statistics |
-| With **Zone axis** picking on: left double-click / left-click / <kbd>CTRL</kbd> + right-click the pattern | Add a zone-axis point / select the point within 5 screen pixels / remove the point within 5 screen pixels (the same combinations as spot editing in [Spot ID v2](#11-spot-id-v2)) |
+| With **Zone axis** picking on: left double-click / left-click / <kbd>CTRL</kbd> + right-click the pattern | Add a zone-axis point / select / remove the point within 5 screen pixels |
 
 ### 20. Macro
 [Open page →](20-macro/index.md)

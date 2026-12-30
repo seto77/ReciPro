@@ -1,6 +1,6 @@
 # HRTEM Image Formation
 
-The HRTEM image is formed from the exit-surface wavefunction — the transmission coefficients $T_{\mathbf g}$ obtained from the [dynamical core](calculation.md) — by passing it through the objective lens. ReciPro offers two models: the fast **quasi-coherent** approximation and the **transmission cross coefficient (TCC)** model, which keeps the interference between all pairs of beams. See also the [HRTEM simulator](../../9-hrtem-stem-simulator/1-hrtem-simulation.md) GUI page.
+The HRTEM image is formed from the exit-surface wavefunction — the transmission coefficients $T_{\mathbf g}$ obtained from the [dynamical core](calculation.md) — by passing it through the objective lens. ReciPro offers two models: the fast **quasi-coherent** approximation and the **transmission cross coefficient (TCC)** model, which keeps the interference between all pairs of beams. For the settings, see the [HRTEM simulator](../../9-hrtem-stem-simulator/1-hrtem-simulation.md) page.
 
 ---
 
@@ -33,7 +33,7 @@ $$A(\mathbf u) = \begin{cases} 1 & (\mathbf u\ \text{inside the objective apertu
 
 ## Quasi-coherent model
 
-A fast approximation: each diffracted beam is modulated by the lens transfer and damped by coherence envelopes, then summed coherently.
+Each diffracted beam is modulated by the lens transfer and damped by coherence envelopes, then summed coherently.
 
 $$I(\mathbf R) = |\psi(\mathbf R)|^2$$
 
@@ -59,31 +59,19 @@ $$E_c(\mathbf u, \mathbf u') = \exp\!\left[-\tfrac{1}{2}\left(\pi\lambda\Delta_0
 
 $$E_s(\mathbf u, \mathbf u') = \exp\!\left[-\pi^2\beta^2\left\{\Delta f(\mathbf u-\mathbf u') + \lambda^2 C_s\!\left(u^2\mathbf u - u'^2\mathbf u'\right)\right\}^2\right]$$
 
-Setting $\mathbf u' = \mathbf 0$ — interference of the beam $\mathbf u$ with the transmitted beam — recovers the single-frequency envelopes $E_c(\mathbf u)$ and $E_s(\mathbf u)$ of the quasi-coherent model above. The other limit, $\mathbf u' \to \mathbf u$, gives $E_c = E_s = 1$ and hence the diagonal term $\mathrm{TCC}(\mathbf u,\mathbf u) = A(\mathbf u)^2$ used below.
+Setting $\mathbf u' = \mathbf 0$ — interference of the beam $\mathbf u$ with the transmitted beam — recovers the envelopes $E_c(\mathbf u)$ and $E_s(\mathbf u)$ of the quasi-coherent model.
 
 ---
 
 ## Reducing the cost of the TCC model
 
-The double sum of the TCC model evaluates $\mathrm{TCC}$ once per pair of beams, so it is expensive. Because the image intensity $I(\mathbf R)$ is real, the cost can be roughly halved.
-
-First, beams outside the objective aperture ($A(\mathbf K+\mathbf G)=0$) do not contribute, so it is sufficient to sum **only over the beams inside the aperture ($A=1$)**.
-
-Next, the TCC is Hermitian,
+Beams outside the objective aperture ($A=0$) do not contribute, so the sum runs **only over the beams inside the aperture ($A=1$)**. In addition, the TCC is Hermitian,
 
 $$\mathrm{TCC}(\mathbf u', \mathbf u) = \mathrm{TCC}(\mathbf u, \mathbf u')^{*}$$
 
-($A$ is real; $E_c, E_s$ are real functions invariant under $\mathbf u\leftrightarrow\mathbf u'$; the phase term $\exp[-i\{\chi(\mathbf u)-\chi(\mathbf u')\}]$ is complex-conjugated). Together with $\exp[2\pi i(\mathbf H-\mathbf G)\cdot\mathbf R]=\bigl(\exp[2\pi i(\mathbf G-\mathbf H)\cdot\mathbf R]\bigr)^{*}$ and $T_{\mathbf h}T_{\mathbf g}^{*}=\bigl(T_{\mathbf g}T_{\mathbf h}^{*}\bigr)^{*}$, the $(\mathbf g,\mathbf h)$ and $(\mathbf h,\mathbf g)$ terms are complex conjugates of each other, so their sum equals twice the real part:
-
-$$F(\mathbf g,\mathbf h) + F(\mathbf h,\mathbf g) = 2\,\mathrm{Re}\{F(\mathbf g,\mathbf h)\}, \qquad F(\mathbf g,\mathbf h) \equiv T_{\mathbf g}T_{\mathbf h}^{*}\,\exp[2\pi i(\mathbf G-\mathbf H)\cdot\mathbf R]\,\mathrm{TCC}(\mathbf K+\mathbf G,\ \mathbf K+\mathbf H)$$
-
-The double sum therefore reduces to the diagonal plus the upper triangle (one side, once an arbitrary ordering is assigned to the beams), halving the number of $\mathrm{TCC}$ evaluations:
+so the $(\mathbf g,\mathbf h)$ and $(\mathbf h,\mathbf g)$ terms are complex conjugates of each other, and their sum equals twice the real part. Once an arbitrary ordering is assigned to the beams, the double sum reduces to the diagonal terms ($\mathrm{TCC}(\mathbf u,\mathbf u)=A(\mathbf u)^2$) plus the upper triangle, roughly halving the number of $\mathrm{TCC}$ evaluations:
 
 $$I(\mathbf R) = \sum_{\mathbf g} |T_{\mathbf g}|^2\,A(\mathbf K+\mathbf G)^2 \;+\; 2\sum_{\mathbf g}\sum_{\mathbf h > \mathbf g} \mathrm{Re}\!\left\{ T_{\mathbf g}T_{\mathbf h}^{*}\,\exp[2\pi i(\mathbf G-\mathbf H)\cdot\mathbf R]\,\mathrm{TCC}(\mathbf K+\mathbf G,\ \mathbf K+\mathbf H)\right\}$$
-
-For the diagonal term $\mathrm{TCC}(\mathbf u,\mathbf u)=A(\mathbf u)^2$, i.e. $|T_{\mathbf g}|^2$ inside the aperture.
-
-Furthermore, the phase factor $\exp[2\pi i(\mathbf G-\mathbf H)\cdot\mathbf R]$ takes the same value many times within this sum. Storing and reusing these values accelerates the computation further.
 
 ---
 

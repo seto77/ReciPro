@@ -1,18 +1,18 @@
 # Potential Simulation
 
-**Potential simulation** calculates and displays the 2D distribution of the crystal potential. No image-transfer effects (lens aberrations, detector) are applied: it visualises the projected crystal potential itself.
+**Potential simulation** calculates and displays the 2D distribution of the projected crystal potential.
 
 ![Potential mode of the simulator](../../assets/cap-en-auto/FormImageSimulator-potential.png)
 
-> This page covers every setting that appears on the right-hand side when **Image mode = Potential**. For result display, brightness adjustment and the other controls on the left, see the [overview page](index.md#display-settings).
+> For the controls on the left (result display and brightness), see the [overview page](index.md#display-settings).
 
 ---
 
 ## Overview
 
-Electrons inside a crystal are scattered by the crystal potential. Its distribution underlies all diffraction and imaging phenomena and is key information for understanding crystal structure. Because this mode includes neither lens aberrations nor thickness-dependent dynamical effects, it is well suited to inspecting the structure itself.
+Because this mode includes neither lens aberrations, detector effects nor thickness-dependent dynamical effects, it is well suited to inspecting the crystal structure itself.
 
-> **In potential mode the specimen-thickness, intensity-normalisation and Single/serial mode panels are not shown.** Of the TEM conditions, only the accelerating voltage is active.
+> In potential mode the specimen-thickness, intensity-normalisation and **Single/serial mode** panels are not shown.
 
 ---
 
@@ -22,7 +22,7 @@ Electrons inside a crystal are scattered by the crystal potential. Its distribut
 
 - **Acc. voltage** — accelerating voltage (kV). It sets the electron wavelength and is used to compute the Fourier coefficients $U_g$ of the potential.
 
-> **Defocus, Cs, Cc, β, ΔV and the PCTF are inactive in potential mode** (no image-formation optics is applied) and appear greyed out.
+> **Defocus, Cs, Cc, β, ΔV and the CTF are inactive in potential mode** and appear greyed out.
 
 ---
 
@@ -63,7 +63,7 @@ $U_g$ and $U'_g$ can be shown at the same time (one pane is added for each one t
 
 ![Diffracted waves](../../assets/cap-en-auto/FormImageSimulator.splitContainer1.groupBoxSimulation.panelModeOptions.panelImageProperties.groupBoxDiffractedWaves.png)
 
-- Requested number of diffracted beams whose corresponding potential Fourier coefficients are included in the Fourier synthesis of the potential (default 80). Larger values include higher spatial frequencies and reproduce finer detail of the potential.
+- Number of diffracted beams used in the Fourier synthesis of the potential (default 80). Larger values include higher spatial frequencies and reproduce finer detail of the potential.
 
 ---
 

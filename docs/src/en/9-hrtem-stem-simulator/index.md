@@ -14,8 +14,7 @@ The window is split into two halves. The **left side** displays the simulation r
 
 ## This page and the mode pages
 
-- **This page (overview)**: the operations common to every mode, together with the **result display and adjustment controls on the left side**.
-- **Mode pages**: every setting that appears on the **right side** for that mode, covered so that each page is self-contained (some settings therefore appear on more than one page).
+This page covers the operations common to every mode and the **result display and adjustment controls on the left side**. For the settings that appear on the **right side**, see the page of each mode.
 
 | Mode | Contents | Page |
 |------|----------|------|
@@ -27,7 +26,7 @@ The window is split into two halves. The **left side** displays the simulation r
 
 ## Keyboard & mouse shortcuts
 
-Results are shown as one or more image panes. They use ReciPro's standard [image-view navigation](../21-shortcuts.md), and all panes pan and zoom together.
+Results are shown as one or more image panes, which pan and zoom together.
 
 | Shortcut | Action |
 |----------|--------|
@@ -75,23 +74,19 @@ These combinations are also listed in the window's **Shortcut hints** menu.
 
 **Image mode** at the top right selects the kind of calculation. The panels on the right (**Optical properties** and **Simulation settings**) change to match the mode you choose.<div style="clear: both;"></div>
 
-- **HRTEM** — high-resolution TEM lattice-fringe images → [HRTEM simulation](1-hrtem-simulation.md)
-- **STEM** — scanning transmission electron microscope images → [STEM simulation](2-stem-simulation.md)
-- **Potential** — projected crystal potential → [Potential simulation](3-potential-simulation.md)
-
 ---
 
 ## Image area (left side)
 
 The left half of the window shows the simulated image. The status bar across the top reports the cursor position (**X:**, **Y:**) and the image **Value:** (intensity) under the cursor, next to a **Low → High** intensity scale that reflects the current color map and brightness range.
 
-When several images are produced (a serial image, or the magnitude/phase of a potential) they are tiled in a grid, and all panes zoom and pan together.
+When several images are produced (a serial image, or the magnitude/phase of a potential), they are tiled in a grid.
 
 ---
 
 ## Displaying and adjusting results (left panel) {#display-settings}
 
-The panel at the lower left adjusts how the result looks — brightness, color, normalization, and overlays. These apply to every mode and take effect without recalculating.
+The panel at the lower left adjusts how the result looks. The settings apply to every mode and take effect without recalculating.
 
 ### Adjust
 
@@ -99,7 +94,7 @@ The panel at the lower left adjusts how the result looks — brightness, color, 
 
 - **Min** / **Max** : lower (black) and upper (white) ends of the displayed intensity range. Use the trackbars to adjust the contrast.
 - **Color** : color scale of the image — **Gray scale** or **Cold-warm** (blue to red).
-- **Gaussian blur (FWHM)** : when checked, applies a Gaussian blur with the full width at half maximum (pm) given on the right, approximating a finite resolution (point-spread function). While it is checked, newly calculated images are blurred as well. The FWHM is converted to pixels with the **Resolution** (pm/px) each image was calculated with.
+- **Gaussian blur (FWHM)** : when checked, applies a Gaussian blur with the full width at half maximum (pm) given on the right, approximating a finite resolution (point-spread function). Newly calculated images are blurred as well. The FWHM is converted to pixels with the **Resolution** (pm/px) each image was calculated with.
 
 ### Normalization
 
@@ -107,14 +102,14 @@ The panel at the lower left adjusts how the result looks — brightness, color, 
 
 - **For each image** : when checked, normalizes each image separately (when unchecked, the whole series shares a common scale).
 - **Min** / **Max** : fixes the lower / upper end of the normalization to the value given on the right instead of the minimum / maximum of the image.
-- **EDX: common** : shown only while an [EDX map](2-stem-simulation.md#stem-edx) is displayed and the run produced more than one channel; puts all channels of the same quantity on one display range. EDX maps are never rescaled by **Min** / **Max**: their lower end is fixed at 0 and only the upper end follows **For each image** / **EDX: common**.
+- **EDX: common** : shown only while an [EDX map](2-stem-simulation.md#stem-edx) is displayed and the run produced more than one channel. It puts the channels of the same quantity (inner-shell vacancies or X-ray photons) on one display range. The lower end of the display range of EDX maps is always 0, and the upper end follows **For each image** / **EDX: common** (**Min** / **Max** do not apply).
 - This group is hidden in Potential mode.
 
 ### STEM image
 
 ![STEM image](../../assets/cap-en-auto/FormImageSimulator.splitContainer1.panelDisplaySettings.groupBoxSTEMoption3.png)
 
-Shown in STEM mode only. Selects which scattering component of the calculated STEM image is displayed (**Elastic**, **TDS**, or **Elastic &TDS**). When the run also computed [STEM-EDX maps](2-stem-simulation.md#stem-edx), **EDX** is available as a fourth choice. Because it is specific to STEM, it is also described on the [STEM simulation](2-stem-simulation.md) page.
+Shown in STEM mode only. Selects which scattering component of the calculated STEM image is displayed (**Elastic**, **TDS** or **Elastic &TDS**, and **EDX** when the run also computed [STEM-EDX maps](2-stem-simulation.md#stem-edx)). For details, see [STEM simulation](2-stem-simulation.md#stem-display-target).
 
 ### Display
 
@@ -122,7 +117,7 @@ Shown in STEM mode only. Selects which scattering component of the calculated ST
 
 Sets the items overlaid on the image.
 
-- **Unit cell** : overlays the outline of the projected unit cell, so you can relate the image contrast to the crystal lattice. The edges parallel to **a**, **b** and **c** are drawn in red, green and blue, centred on the image centre.
+- **Unit cell** : overlays the outline of the projected unit cell at the image centre. The edges parallel to **a**, **b** and **c** are drawn in red, green and blue.
 - **Label** : overlays the label of each pane — the thickness `t=` and defocus `f=` (nm) in HRTEM / STEM, or the pane name (for example *Ug magnitude*) in Potential mode. **Size** (font size) and **Color** can be specified.
 - **Scale bar** : overlays a scale bar. **Length** (nm) and **Color** can be specified.
 
@@ -135,21 +130,26 @@ Sets the items overlaid on the image.
 - **Simulate** : runs the calculation with the current crystal, microscope conditions, thickness, defocus, and display settings.
 - **Stop** : aborts the running calculation (shown only while calculating).
 - **Real-time simulation** : when checked, recalculates immediately as the crystal is rotated (hidden in STEM mode).
-- **Preset settings** : toggles the preset window, which stores and recalls TEM imaging conditions (see [Preset list](#preset-list) below).
+- **Preset settings** : shows or hides the [Preset list](#preset-list) window.
 
 ### Preset list {#preset-list}
 
 <!-- screenshot: Preset list window (FormPresets) with a few entries -->
 
-The **Preset list** window keeps named snapshots of the simulator settings. A snapshot stores the image mode, accelerating voltage, Cs, Cc, ΔV, defocus, β, objective aperture (size and shift), HRTEM partial-coherence model, thickness, the single/serial mode, which quantities a series sweeps (thickness / defocus) with their **Start / Step / Num**, the serial thickness / defocus lists, image size and resolution, number of Bloch waves, and the STEM settings (convergence angle, detector angles, source size, slice thickness, angular resolution (**Auto** or a value), calculation method, **Calculate EDX maps** and **Line series (Kα, Lα…)**). The list is saved with ReciPro's settings and survives a restart. Presets saved by earlier versions do not hold the single/serial settings; applying them leaves those settings unchanged.
+This window keeps named snapshots of the simulator settings. The list is saved with ReciPro's settings and survives a restart. A snapshot stores:
 
-When you load named presets or `.rpis` files saved in v.4.957 or earlier, the STEM angular resolution becomes **Auto**. Files from v.4.956 or earlier also leave the current STEM method unchanged. Check these two settings before comparing results. Other missing fields in a file take the window’s initial values.
+- image mode, accelerating voltage, Cs, Cc, ΔV, defocus, β, objective aperture (size and shift), HRTEM partial-coherence model, thickness, image size, resolution and number of Bloch waves
+- the single/serial mode, the quantities a series sweeps (thickness / defocus), their **Start / Step / Num** and the lists of values
+- for potential images, the display choices (**Ug** / **U′g**, magnitude and phase or real and imaginary parts, and which of them are shown)
+- for STEM, the convergence angle, detector angles, source size, slice thickness, angular resolution (**Auto** or a value), calculation method, **Calculate EDX maps** and **Line series (Kα, Lα…)**
+
+When you load presets or `.rpis` files saved in v.4.957 or earlier, the STEM angular resolution becomes **Auto**; files from v.4.956 or earlier also leave the current STEM method unchanged. Check these two settings before comparing results. Files from v.4.957 or earlier also leave the potential display choices unchanged. Presets without the single/serial settings leave the current ones unchanged. Other missing fields take the window’s initial values.
 
 - Clicking an entry applies it immediately.
 - **OK** closes the window and keeps the current settings; **Cancel** (or <kbd>Esc</kbd>) closes it and restores the settings that were in effect when the window was opened.
-- **Manage the preset list** : when checked, clicking an entry only selects it (it is not applied) and the **Name** box with **Add** / **Replace** / **Rename** / **Delete** appears. **Add** appends the current settings under the given name, **Replace** overwrites the selected entry in place with the current settings and the name in the **Name** box, **Rename** changes only its name.
+- **Manage the preset list** : when checked, clicking an entry only selects it (it is not applied) and the **Name** box with **Add** / **Replace** / **Rename** / **Delete** appears. **Add** appends the current settings under the given name, **Replace** overwrites the selected entry with the current settings and the name in the **Name** box, and **Rename** changes only its name.
 
-The microscope presets (ARM300F, 2100F, …) are not in this list; they are in the right-click menu of **TEM conditions** (see [HRTEM simulation](1-hrtem-simulation.md#tem-conditions)).
+The microscope presets (ARM300F, 2100F, …) are in the right-click menu of **TEM conditions** (see [HRTEM simulation](1-hrtem-simulation.md#tem-conditions)).
 
 ---
 
@@ -157,10 +157,13 @@ The microscope presets (ARM300F, 2100F, …) are not in this list; they are in t
 
 ![File menu](../../assets/cap-en-auto/FormImageSimulator.menuStrip1.fileToolStripMenuItem.png)
 
-- **Save image** : choose **As image (PNG format)**, **As image (TIFF format)**, or **As metafile (EMF/SVG/PDF)**. PNG and the metafile (EMF, SVG or PDF, chosen with the file type in the save dialog) save what is displayed (display range and color scale); **Save individually for serial image mode** (on by default) writes each pane to its own file instead of one tiled image. TIFF always writes one floating-point file per pane, without overlays. It stores the pixel values after **Normalization** (and after **Gaussian blur (FWHM)** if applied), not the **Adjust** display range; the defaults (**Min** 0, **Max** 1, **For each image**) scale each image except EDX maps to 0–1. To export the original calculated values, turn off **Min**, **Max** and **Gaussian blur (FWHM)**. EDX maps also receive the blur when it is enabled. The TIFF tag *ImageDescription* states what the pixel values are (quantity, whether they were rescaled for display, blur), with the thickness, defocus and pixel size. For STEM and HRTEM images it also records the conditions of the calculation (crystal, number of beams, optics, models, settings that differ from the default) and the ReciPro version; the macro functions `STEM.RunInfo()` and `HRTEM.RunInfo()` return these conditions as text.
+- **Save image** : choose **As image (PNG format)**, **As image (TIFF format)**, or **As metafile (EMF/SVG/PDF)**. **Save individually for serial image mode** (on by default) writes each pane to its own file instead of one tiled image.
+    - PNG and the metafile (EMF, SVG or PDF, chosen with the file type in the save dialog) save what is displayed (display range and color scale).
+    - TIFF always writes one floating-point file per pane. The pixel values reflect **Normalization** and **Gaussian blur (FWHM)**, but not the **Adjust** display range; the defaults (**Min** 0, **Max** 1, **For each image**) scale each image except EDX maps to 0–1. To export the original calculated values, turn off **Min**, **Max** and **Gaussian blur (FWHM)**.
+    - The TIFF tag *ImageDescription* states what the pixel values are (quantity, whether they were rescaled for display, blur), with the thickness, defocus and pixel size. For STEM and HRTEM images it also records the conditions of the calculation and the ReciPro version; the macro functions `STEM.RunInfo()` and `HRTEM.RunInfo()` return these conditions as text.
 - **Copy image** : copy to the clipboard **as image** or **as metafile (EMF)**.
-- **Overprint symbols** (on by default) — Adds the unit cell, labels and scale bar to saved PNG, EMF, SVG and PDF files and to clipboard images (bitmap or EMF). TIFF keeps the numerical values without overlays. SVG and PDF are file formats only.
-- **Load TEM parameters...** / **Save TEM parameters...** : read or write the simulator settings as an XML file (`*.rpis`). The file holds the same items as a [preset](#preset-list) — image mode, accelerating voltage, aberrations, defocus, objective aperture, thickness and the single/serial settings, image size and resolution, STEM settings and so on — so conditions can be kept or shared between computers. Unknown items are ignored; a file that cannot be read is reported with a message. Loading does not recalculate the image.
+- **Overprint symbols** (on by default) — Adds the unit cell, labels and scale bar to saved PNG, EMF, SVG and PDF files and to clipboard images. TIFF keeps the numerical values without overlays.
+- **Load TEM parameters...** / **Save TEM parameters...** : read or write the same items as a [preset](#preset-list) as an XML file (`*.rpis`), so conditions can be kept or shared between computers. Unknown items are ignored. Loading does not recalculate the image.
 
 ## Help menu
 
@@ -168,7 +171,7 @@ The microscope presets (ARM300F, 2100F, …) are not in this list; they are in t
 
 - **Basic concept of HRTEM simulation** : opens the explanation of HRTEM image formation ([Appendix A3.2](../appendix/a3-bloch-wave/hrtem.md)).
 
-The calculation library is no longer chosen in this window: the HRTEM image synthesis uses the native library (C++/Eigen) automatically when it is available. To stop using it, turn on **Options ▸ Disable Crystallography.Native library (requires restart)** in the [main window](../0-main-window.md).
+The HRTEM image synthesis uses the native library (C++/Eigen) automatically when it is available. To stop using it, turn on **Options ▸ Disable Crystallography.Native library (requires restart)** in the [main window](../0-main-window.md).
 
 ---
 

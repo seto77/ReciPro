@@ -1,6 +1,6 @@
 # Appendix A1.1. Basic coordinate system and crystal orientation
 
-This page defines ReciPro's **basic (orientation) coordinate system**, used everywhere crystal rotation is involved (Main window, Structure Viewer, Stereonet, Rotation Geometry, and diffraction simulation), together with how a crystal's initial orientation and Euler-angle rotation are expressed. The separate system used to place the detector in the **Diffraction Simulator** is described in [A1.2. Coordinate system for diffraction simulation](2-diffraction.md).
+This page defines ReciPro's **basic (orientation) coordinate system** and how a crystal's initial orientation and Euler-angle rotation are expressed. The separate system used to place the detector in the **Diffraction Simulator** is described in [A1.2. Coordinate system for diffraction simulation](2-diffraction.md).
 
 ---
 
@@ -18,7 +18,7 @@ ReciPro uses a **right-handed coordinate system** fixed to the monitor:
 
 The **beam direction** corresponds to the viewing direction (looking into the monitor), i.e. the <span class="rp-blue">$-Z$</span> axis.
 
-Most operations in ReciPro involve only *directions* (expressed as 3×3 rotation matrices) and do not require an explicit origin. The one exception is the **Diffraction Simulator**, which needs an explicit origin — see [A1.2. Coordinate system for diffraction simulation](2-diffraction.md).
+Most operations in ReciPro involve only *directions* (expressed as 3×3 rotation matrices) and do not require an explicit origin. The one exception is the **Diffraction Simulator**.
 
 ## Initial crystal direction
 
@@ -49,6 +49,6 @@ Crystal orientation is expressed with three Euler angles <span class="rp-olive">
 
 ![Euler-angle rotation axes — Φ (yellow), θ (cyan), Ψ (magenta) — shown at 0° (top) and at 15° (bottom)](../../../assets/references/Coordinates3.png){width=400px}
 
-The three angles form a **hierarchy**: <span class="rp-olive">$\Phi$</span> is the highest rotation, followed by <span class="rp-cyan">$\theta$</span>, then <span class="rp-magenta">$\Psi$</span>. The direction of a lower axis depends on the state of the higher rotations. For example, when <span class="rp-olive">$\Phi$</span> = <span class="rp-cyan">$\theta$</span> = <span class="rp-magenta">$\Psi$</span> = 15°, the <span class="rp-olive">$\Phi$</span> axis still coincides with <span class="rp-blue">$Z$</span>, but the <span class="rp-cyan">$\theta$</span> and <span class="rp-magenta">$\Psi$</span> axes generally align with none of <span class="rp-red">$X$</span>, <span class="rp-green">$Y$</span>, or <span class="rp-blue">$Z$</span>.
+The direction of a lower axis depends on the state of the higher rotations. For example, when <span class="rp-olive">$\Phi$</span> = <span class="rp-cyan">$\theta$</span> = <span class="rp-magenta">$\Psi$</span> = 15°, the <span class="rp-olive">$\Phi$</span> axis still coincides with <span class="rp-blue">$Z$</span>, but the <span class="rp-cyan">$\theta$</span> and <span class="rp-magenta">$\Psi$</span> axes generally align with none of <span class="rp-red">$X$</span>, <span class="rp-green">$Y$</span>, or <span class="rp-blue">$Z$</span>.
 
-> The **Rotation Geometry** window can re-express this orientation in an arbitrary, experiment-specific Euler-angle convention (e.g. to match a laboratory goniometer). See [4. Rotation Geometry](../../4-rotation-geometry.md).
+> The **Rotation Geometry** window can express the same orientation with other rotation axes and orders, e.g. to match a laboratory goniometer. See [4. Rotation Geometry](../../4-rotation-geometry.md).

@@ -1,8 +1,6 @@
 # マクロの使用例
 
-ReciPro マクロの具体的な使用例を紹介します。最初のいくつかは Python 初心者向けの導入例で、後半はバッチ処理の例です。
-
-> **補足**: ReciPro マクロ API は `ReciPro.クラス名.メンバ名` の形でアクセスします。入力候補を選ぶと、先頭の `ReciPro.` を含む名前全体が挿入されるので、通常は `ReciPro.` を自分で入力する必要はありません。
+マクロ API は `ReciPro.クラス名.メンバ名` の形で呼びます。エディタの使い方は[マクロ](index.md)を参照してください。
 
 ---
 
@@ -10,7 +8,7 @@ ReciPro マクロの具体的な使用例を紹介します。最初のいくつ
 
 ### A. 基本のループ
 
-エディタの使い方を学ぶのに一番簡単な例です。**Step by step** で実行し、デバッグパネルで `i` と `sq` の値がどのように変化するか確認してください。マクロエディタでは `print()` の出力は表示されません。
+**Step by step** で実行し、デバッグパネルで `i` と `sq` の値の変化を確認してください (マクロエディタでは `print()` の出力は表示されません)。
 
 ```python
 # 10 回ループして二乗を計算
@@ -20,7 +18,7 @@ for i in range(10):
 
 ### B. math モジュールを使う
 
-`math` モジュールは ReciPro の起動時に自動的にインポートされるので、そのまま使えます。
+`math` モジュールは、`import` なしで使えます。
 
 ```python
 r = 5.0
@@ -73,8 +71,6 @@ ReciPro.Dir.ProjectAlongAxis(0, 0, 1)
 
 ### 1. 結晶リストの全結晶の回折パターンを保存
 
-この例は運動学回折計算です。`SkipRendering` で回折スポットの描画を省略できるのは動力学回折計算の場合だけです。
-
 ```python
 folder = ReciPro.File.GetDirectoryPath()
 
@@ -82,7 +78,6 @@ ReciPro.DifSim.Open()
 ReciPro.DifSim.Source_Electron()
 ReciPro.DifSim.Energy = 200  # 200 keV
 ReciPro.DifSim.Calc_Kinematical()
-ReciPro.DifSim.SkipRendering = True  # バッチ処理中は描画をスキップ
 
 for i in range(ReciPro.CrystalList.Count):  # 結晶リストの全結晶
     ReciPro.CrystalList.SelectedIndex = i
@@ -91,8 +86,6 @@ for i in range(ReciPro.CrystalList.Count):  # 結晶リストの全結晶
     ReciPro.DifSim.SaveAsPng(folder + name + "_001.png")
     ReciPro.Dir.ProjectAlongAxis(1, 1, 0)  # [110] に投影
     ReciPro.DifSim.SaveAsPng(folder + name + "_110.png")
-
-ReciPro.DifSim.SkipRendering = False
 ```
 
 ### 2. 結晶を段階的に回転しながらスナップショット
@@ -156,11 +149,8 @@ ReciPro.File.SaveText(info, "spot_info.csv")
 
 ## ヒント
 
-- **値の確認方法**: マクロエディタでは `print()` の出力は表示されません。**Step by step** で実行すると、デバッグパネルで各行の実行前のローカル変数の値を確認できます。
-- **`math` は自動的にインポートされます**: `math.sqrt(x)`、`math.sin(x)`、`math.pi`、`math.radians(deg)` が `import math` なしで使えます。
-- **バッチ処理の高速化**: `ReciPro.DifSim.SkipRendering = True` は**動力学**モードでのみスポットの描画を省略します (計算自体は行われるので `SpotInfo()` の一括取得向き。保存画像にはスポットが写りません)。処理後は `False` に戻してください。運動学/励起誤差モードでは効果がありません。
-- **描画待ち**: `ReciPro.Sleep(ms)` でスクリプトを一時停止できます。GUI の描画が間に合わない場合に有用です。
-- **入力候補**: 入力候補には `ReciPro.クラス.メンバ` のように、クラス名を含む名前全体が表示されます。数文字打って `Enter` か `Tab` で確定。
+- **バッチ処理の高速化**: `ReciPro.DifSim.SkipRendering = True` は、**動力学**モードでのみスポットの描画を省略します。計算は行われるので、`SpotInfo()` をまとめて取得するときに使います (保存画像にはスポットが写りません)。処理後は `False` に戻してください。
+- **描画待ち**: GUI の描画が間に合わない場合は、`ReciPro.Sleep(ms)` でスクリプトを一時停止できます。
 
 ---
 

@@ -4,7 +4,7 @@ title: External control (command line & named pipe)
 
 # External control (command line & named pipe)
 
-ReciPro macros can be executed not only from the built-in editor but also **from outside the application**. Two mechanisms are available:
+ReciPro macros can also be executed **from outside the application**. Two mechanisms are available:
 
 | Mechanism | Style | Typical use |
 |-----------|-------|-------------|
@@ -27,7 +27,7 @@ ReciPro.exe /m <macro.mcr> [/o <result.txt>] [/x]
 | `/o <file>` | *Quiet* mode: macro error dialogs are suppressed and the macro's `print()` output and any error traceback are written to `<file>` (UTF-8). On failure the process exit code is set to **1**. |
 | `/x` | Close ReciPro after the macro finishes (recommended for batch use — the exit code is only returned to the caller when the process ends). |
 
-Without `/o`, errors appear as ordinary dialog boxes (useful while developing the macro). For unattended use with `/o`, avoid macro calls that open file or folder selection dialogs. Syntax errors, runtime errors, a missing macro file, and even a failure to write the result file all end with exit code 1.
+Without `/o`, errors appear as ordinary dialog boxes. For unattended use, avoid macro calls that open file or folder selection dialogs. A missing macro file and a failure to write the result file also end with exit code 1.
 
 ### Example: batch file
 
@@ -50,7 +50,7 @@ if ($p.ExitCode -ne 0) { Get-Content C:\work\result.txt }
 
 ## Named-pipe listener
 
-While ReciPro is running, it can accept macros from other programs through the Windows named pipe **`\\.\pipe\ReciPro.Macro.v1`**. A client writes a macro, ReciPro executes it, and the client reads back the result — a simple request/response cycle that works from Python, PowerShell, C#, or anything that can open a file.
+Other programs can send macros to a running ReciPro through the Windows named pipe **`\\.\pipe\ReciPro.Macro.v1`** and read back the results from the same pipe. This works from Python, PowerShell, C#, or anything that can open a file.
 
 ### Enabling
 
@@ -76,11 +76,11 @@ The setting is remembered across sessions.
 | State | The Python scope is **shared with the macro editor and persists between commands** — variables defined in one command are visible in the next. |
 | Instances | If several ReciPro processes are running, only the first one listens. |
 
-The response is sent after the macro **finishes**, so a long simulation simply means a long wait on the client side — completion detection is automatic.
+The response is sent after the macro **finishes**. There is no limit on the execution time.
 
 ### Python: minimal example
 
-The client side is ordinary CPython — `numpy`, `pandas`, Jupyter, anything goes. No packages are needed for the pipe itself:
+The client side is ordinary CPython, so `numpy`, `pandas` and Jupyter can be used. No packages are needed for the pipe itself:
 
 ```python
 with open(r'\\.\pipe\ReciPro.Macro.v1', 'r+b', buffering=0) as f:
@@ -137,16 +137,6 @@ ReciPro.DifSim.SaveAsPng(r"{png}")
     print('done:', cif)
 ```
 
-### Python: tilt series
-
-```python
-for i in range(10):
-    recipro(f'''
-ReciPro.Dir.RotateAroundAxisInDeg(1, 0, 0, 1)
-ReciPro.DifSim.SaveAsPng(r"C:\\data\\tilt_{i:02d}.png")
-''')
-```
-
 ### Python: spot data into pandas
 
 `ReciPro.DifSim.SpotInfo()` returns a CSV string; `print()` it and parse on the client:
@@ -157,13 +147,6 @@ import io, pandas as pd
 csv_text = recipro('print(ReciPro.DifSim.SpotInfo())')
 df = pd.read_csv(io.StringIO(csv_text))
 print(df.head())
-```
-
-### Python: state persists between commands
-
-```python
-recipro('n = ReciPro.CrystalList.Count')   # define a variable...
-print(recipro('print(n * 2)'))             # ...and use it in a later command
 ```
 
 ### PowerShell
@@ -222,10 +205,10 @@ Protocol violations are reported the same way (`error` starts with `Protocol err
 
 ### Notes & limitations
 
-- Reading the request and writing the response each have a separate 30-second deadline. The deadline does not apply to macro execution. The response is sent when execution finishes.
-- Non-ASCII characters in the JSON response are escaped as `\uXXXX` (standard JSON); any JSON parser restores them.
-- If ReciPro is not running (or the listener is disabled), the client's connect/open call fails or times out — start ReciPro first.
-- The server accepts one connection at a time. While another script is running a long command, a new connection may fail or time out. Wait for completion or retry the connection.
+- Writing the response also has a 30-second deadline, like reading the request.
+- Non-ASCII characters in the JSON response are escaped as `\uXXXX`; any JSON parser restores them.
+- If ReciPro is not running (or the listener is disabled), the client's connect/open call fails or times out.
+- The server accepts one connection at a time. While another script is running a long command, a new connection may fail or time out: wait for completion or retry. While a macro is running in the macro window, a request is not executed and `error` is `Another macro is running.`
 
 ---
 
