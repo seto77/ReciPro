@@ -98,7 +98,8 @@ try {
     if ($native.enabled) { # native が無いと TDS の行列の積ができず、この方法は使えない (-ExpectNative なら上で失敗にしている)
     $si = (Invoke-Tool 'resolve_crystal' @{ query = 'Si' }).structuredContent.candidates[0].crystal_id
     $sw.Restart()
-    $job = (Invoke-Tool 'simulate_stem' @{ crystal_id = $si; zone = @(0, 0, 1); detector = 'abf'; method = 'shared_matrix'; holz_layers = 0; angular_step_mrad = 3; thickness_nm = 5; field_nm = 0.5; pixel_nm = 0.025 }).structuredContent.job_id
+    # 261231Cl 変更: holz_layers は 261225 に引数から外した (渡すと UNKNOWN_ARGUMENT で止まる)。旧: … method = 'shared_matrix'; holz_layers = 0; angular_step_mrad = 3; …
+    $job = (Invoke-Tool 'simulate_stem' @{ crystal_id = $si; zone = @(0, 0, 1); detector = 'abf'; method = 'shared_matrix'; angular_step_mrad = 3; thickness_nm = 5; field_nm = 0.5; pixel_nm = 0.025 }).structuredContent.job_id
     do {
         Start-Sleep -Milliseconds 200
         $st = (Invoke-Tool 'job_status' @{ job_id = $job }).structuredContent
