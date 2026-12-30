@@ -73,9 +73,20 @@ public partial class FormMain : FormBase
                         //  今の結晶はそのままにし、状態欄に知らせる
                         Crystal received = null;
                         try { received = Crystal2.GetCrystal(c2); } catch { received = null; }
+                        //if (received != null) // 261230Cl 変更前 (3 行)
+                        //    crystalControl.Crystal = received;
+                        //else
+                        // 261230Cl 変更: 画面に反映する途中の例外 (この版の表に無い散乱因子の番号を持つ原子など) も受ける。以前は内部の結晶だけが替わったままになり、
+                        //  下の、次のアプリへの知らせも止まっていた。元の結晶に戻し、読めなかったときと同じく状態欄に知らせる
+                        var current = crystalControl.Crystal;
                         if (received != null)
-                            crystalControl.Crystal = received;
-                        else
+                            try { crystalControl.Crystal = received; }
+                            catch
+                            {
+                                received = null;
+                                try { crystalControl.Crystal = current; } catch { }
+                            }
+                        if (received == null)
                             toolStripStatusLabel.Text = "Could not read the crystal sent from another application (a different version?). The current crystal is unchanged.";
                     }
                 }
@@ -793,6 +804,14 @@ public partial class FormMain : FormBase
     {
         e.Cancel = false;
         windowsShutDown = e.CloseReason == CloseReason.WindowsShutDown; // 261220Cl 追加
+        // 261230Cl 追加: 編集中で保存していないマクロがあれば聞き、キャンセルなら終了をやめる (以前は確認なしで消えていた)。
+        //  Windows・タスクマネージャーによる終了と、マクロを保存しない起動 (MCP のマクロ・受入試験) では、窓を出して止めない
+        if ((!Program.NoSave || Program.McpShow) && e.CloseReason is not (CloseReason.WindowsShutDown or CloseReason.TaskManagerClosing)
+            && FormMacro?.ConfirmSaveDirty(closing: true) == false)
+        {
+            e.Cancel = true;
+            return;
+        }
         Application.Idle -= lockCrystalEditingDuringEbsdBuild; // 261124Cl 追加
         // 260723Cl 追加: Named Pipe リスナー停止 (Join しないのでデッドロックしない)。
         // 設定保存より前に止め、終了処理中に新しいリクエストを受け付けない (codex 指摘)
@@ -2212,7 +2231,9 @@ public partial class FormMain : FormBase
             en: $"Switching the display language to \"{culture.NativeName}\" requires restarting ReciPro.\nUnsaved work will be lost. Restart now?",
             ja: $"表示言語を「{culture.NativeName}」に切り替えるには ReciPro の再起動が必要です。\n保存していない作業は失われます。今すぐ再起動しますか？");
         if (MessageBox.Show(this, msg, Crystallography.Localization.Loc(en: "Change language", ja: "言語の変更"),
-                MessageBoxButtons.YesNo, MessageBoxIcon.Question) != DialogResult.Yes)
+                //MessageBoxButtons.YesNo, MessageBoxIcon.Question) != DialogResult.Yes) // 261230Cl 変更前
+                MessageBoxButtons.YesNo, MessageBoxIcon.Question) != DialogResult.Yes
+            || !FormMacro.ConfirmSaveDirty(closing: true)) // 261230Cl 変更: 新しい ReciPro を起動する前に、編集中のマクロを確かめる (起動した後の終了の確認でキャンセルすると 2 つになる)
         {
             // キャンセル: メニューのチェックを現在の言語へ戻す (新言語に先走ってチェックされたままにしない)。
             UpdateLanguageMenuChecks(Crystallography.SupportedCultures.Current.Name);
@@ -2362,7 +2383,9 @@ public partial class FormMain : FormBase
         var msg = Crystallography.Localization.Loc(
             en: $"Switching to {(DarkMode ? "dark" : "light")} mode requires restarting ReciPro.\nUnsaved work will be lost. Restart now?",
             ja: $"{(DarkMode ? "ダーク" : "ライト")}モードへの切り替えには ReciPro の再起動が必要です。\n保存していない作業は失われます。今すぐ再起動しますか？");
-        if (MessageBox.Show(this, msg, caption, MessageBoxButtons.YesNo, MessageBoxIcon.Question) != DialogResult.Yes)
+        //if (MessageBox.Show(this, msg, caption, MessageBoxButtons.YesNo, MessageBoxIcon.Question) != DialogResult.Yes) // 261230Cl 変更前
+        if (MessageBox.Show(this, msg, caption, MessageBoxButtons.YesNo, MessageBoxIcon.Question) != DialogResult.Yes
+            || !FormMacro.ConfirmSaveDirty(closing: true)) // 261230Cl 変更: 言語の変更と同じ
         {
             toolStripMenuItemDarkMode.CheckedChanged -= toolStripMenuItemDarkMode_CheckedChanged;
             DarkMode = !DarkMode;
@@ -2458,7 +2481,12 @@ public partial class FormMain : FormBase
             macroToolStripMenuItem.DropDownItems.Add(item);
         }
     }
-    void macroMenuItem_Click(object sender, EventArgs e) => FormMacro.RunMacroName(((ToolStripMenuItem)sender).Name, false);
+    //void macroMenuItem_Click(object sender, EventArgs e) => FormMacro.RunMacroName(((ToolStripMenuItem)sender).Name, false); // 261230Cl 変更前
+    void macroMenuItem_Click(object sender, EventArgs e)
+    {
+        if (!FormMacro.WarnIfRunning()) // 261230Cl 変更: マクロの実行中 (ステップの待ち・計算の途中) は、別のマクロを始めない
+            FormMacro.RunMacroName(((ToolStripMenuItem)sender).Name, false);
+    }
 
     #endregion
 
@@ -2504,6 +2532,23 @@ public partial class FormMain : FormBase
             else if (ext.Equals(".cif", StringComparison.OrdinalIgnoreCase) || ext.Equals(".amc", StringComparison.OrdinalIgnoreCase))
             {
                 crystalControl.FormCrystal_DragDrop(sender, e);
+            }
+            else // 261230Cl 追加: ほかの種類のファイルは黙って捨てていたので、読める形式を知らせる
+            {
+                var name = Path.GetFileName(fileName[0]);
+                MessageBox.Show(this, Crystallography.Localization.Loc(
+                    en: $"{name} cannot be read here. Drop a CIF file (.cif), an AMC file (.amc) or a crystal list (.xml, .out).",
+                    ja: $"{name} は読み込めません。CIF (.cif)、AMC (.amc)、結晶リスト (.xml、.out) のファイルをドロップしてください。",
+                    de: $"{name} kann hier nicht gelesen werden. Legen Sie eine CIF-Datei (.cif), eine AMC-Datei (.amc) oder eine Kristallliste (.xml, .out) ab.",
+                    fr: $"Impossible de lire {name} ici. Déposez un fichier CIF (.cif), un fichier AMC (.amc) ou une liste de cristaux (.xml, .out).",
+                    es: $"{name} no se puede leer aquí. Suelte un archivo CIF (.cif), un archivo AMC (.amc) o una lista de cristales (.xml, .out).",
+                    pt: $"{name} não pode ser lido aqui. Solte um arquivo CIF (.cif), um arquivo AMC (.amc) ou uma lista de cristais (.xml, .out).",
+                    it: $"Impossibile leggere {name} qui. Trascinare un file CIF (.cif), un file AMC (.amc) o un elenco di cristalli (.xml, .out).",
+                    ru: $"Здесь нельзя прочитать {name}. Перетащите файл CIF (.cif), файл AMC (.amc) или список кристаллов (.xml, .out).",
+                    zhHans: $"无法在此读取 {name}。请拖入 CIF 文件 (.cif)、AMC 文件 (.amc) 或晶体列表 (.xml、.out)。",
+                    zhHant: $"無法在此讀取 {name}。請拖放 CIF 檔案 (.cif)、AMC 檔案 (.amc) 或晶體清單 (.xml、.out)。",
+                    ko: $"{name}은(는) 여기에서 읽을 수 없습니다. CIF 파일(.cif), AMC 파일(.amc) 또는 결정 목록(.xml, .out)을 끌어 놓으십시오."),
+                    Application.ProductName, MessageBoxButtons.OK, MessageBoxIcon.Information);
             }
         }
     }
@@ -2558,6 +2603,7 @@ public partial class FormMain : FormBase
             {
                 var progress = new Progress<(long Current, long Total, long ElapsedMilliseconds, string Message)>(p => ip.Report(p));
                 await ProgramUpdates.DownloadFileWithProgressAsync(URL, Path, progress, swDownload);
+                if (!FormMacro.ConfirmSaveDirty(closing: true)) return; // 261230Cl 追加: インストーラを起動する前に、編集中のマクロを確かめる
                 if (ProgramUpdates.Execute(Path))
                     Close();
                 else

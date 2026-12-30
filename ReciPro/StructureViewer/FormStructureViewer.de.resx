@@ -358,6 +358,9 @@ der Grenzen liegen</value>
   <data name="saveMovieToolStripMenuItem.Text" xml:space="preserve">
     <value>Video speichern</value>
   </data>
+  <data name="exportModelToolStripMenuItem.Text" xml:space="preserve">
+    <value>3D-Modell exportieren (3MF/STL/GLB)...</value>
+  </data>
   <data name="saveImageToolStripMenuItem.Text" xml:space="preserve">
     <value>Datei</value>
   </data>

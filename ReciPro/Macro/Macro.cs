@@ -80,12 +80,16 @@ public class Macro : MacroBase
     // 261212Ch 追加。マクロ API の拡張時に整数を増やす。
     // [Help("Gets the macro API revision as an integer. Revision 1 includes CrystalList.SelectByName. Revision 2 adds DifSim holder tilts, CBED, TIFF and EMF.")] // 261218Cl 変更前
     // public int ApiVersion => 2;
-    [Help("Gets the macro API revision as an integer. Revision 1 includes CrystalList.SelectByName. Revision 2 adds DifSim holder tilts, CBED, TIFF and EMF. Revision 3 adds Dir.StereonetPosition and Crystal.ElectronTrajectoryStatistics.")]
-    public int ApiVersion => 3; // 261218Cl 変更: ステレオ投影の位置と電子の軌跡の統計を足した
+    // [Help("Gets the macro API revision as an integer. Revision 1 includes CrystalList.SelectByName. Revision 2 adds DifSim holder tilts, CBED, TIFF and EMF. Revision 3 adds Dir.StereonetPosition and Crystal.ElectronTrajectoryStatistics.")] // 261230Cl 変更前
+    // public int ApiVersion => 3; // 261218Cl 変更: ステレオ投影の位置と電子の軌跡の統計を足した
+    [Help("Gets the macro API revision as an integer. Revision 1 includes CrystalList.SelectByName. Revision 2 adds DifSim holder tilts, CBED, TIFF and EMF. Revision 3 adds Dir.StereonetPosition and Crystal.ElectronTrajectoryStatistics. Revision 4 removes STEM.HolzLayers, STEM.ElasticLimit and the \"momentum\" value of STEM.TdsKernel, and allows 0 (automatic) for STEM.AngularResolution.")]
+    public int ApiVersion => 4; // 261230Cl 変更: 4 = STEM の HolzLayers・ElasticLimit・TdsKernel の "momentum" を消し、AngularResolution の 0 (自動) を足した (261225Cl の変更。番号 3 は v.4.957 まで)
 
     #region マクロサンプル集
     // 260415Cl 改修 英語/日本語を隣接ペア配置、1-2行の短いサンプルを統合、行幅を約1.5倍に拡大 (旧: 並列2配列・15件)
     // 260415Cl 言語判定は ReciPro 全体と統一して FormMain.Language を使用 (旧: 個別の CultureInfo 判定)
+    // 261230Cl 変更: 01 の「print() は使えない」を「出力は表示されない」に (使うサンプル 09 がある。旧: "print() is not available here"・「print() は使えません」)、
+    //  07-01〜07-03 の「08 のバリエーション」を 07 に (08 はスポット情報)
     public override (string name, string body)[] SampleMacros => FormMain.Language == Languages.Japanese ? _sampleMacrosJa : _sampleMacrosEn;
 
     // マスター配列: 各要素で英語版 (nameEn, bodyEn) と日本語版 (nameJa, bodyJa) を並べて定義することで、
@@ -97,7 +101,7 @@ public class Macro : MacroBase
             """
             # Loop 10 times computing the squares. Inside the loop, an if/else classifies 'i' as "even" or "odd"
             # and an if adds a "big" flag once 'sq' exceeds 25. Run with "Step by step" mode and watch
-            # 'i', 'sq', 'kind', 'big' change in the debug panel (print() is not available here).
+            # 'i', 'sq', 'kind', 'big' change in the debug panel (the macro editor does not show print() output).
             for i in range(10):
                 sq = i * i
                 if i % 2 == 0:
@@ -110,7 +114,7 @@ public class Macro : MacroBase
             """
             # 10 回ループして二乗を計算し、ループ内の if/else で 'i' を "even" / "odd" に分類しつつ、
             # 'sq' が 25 を超えたら 'big' フラグを立てます。「Step by step」モードで実行すると、デバッグ
-            # パネルで i・sq・kind・big の値の変化を確認できます (print() は使えません)。
+            # パネルで i・sq・kind・big の値の変化を確認できます (マクロエディタでは print() の出力は表示されません)。
             for i in range(10):
                 sq = i * i
                 if i % 2 == 0:
@@ -273,7 +277,7 @@ public class Macro : MacroBase
         (
             "07-01. Tilt series (rotate + save)",
             """
-            # Variation of 08: rotate around the c-axis in 10° steps and save a PNG at each orientation.
+            # Variation of 07: rotate around the c-axis in 10° steps and save a PNG at each orientation.
             dir_path = ReciPro.File.GetDirectoryPath()
             ReciPro.DifSim.Open()
             ReciPro.DifSim.Source_Electron()
@@ -285,7 +289,7 @@ public class Macro : MacroBase
             """,
             "07-01. 傾斜シリーズ (回転 + 保存)",
             """
-            # 08 のバリエーション: c軸周りに 10° ずつ回転しながら各方位の PNG を連続保存します。
+            # 07 のバリエーション: c軸周りに 10° ずつ回転しながら各方位の PNG を連続保存します。
             dir_path = ReciPro.File.GetDirectoryPath()
             ReciPro.DifSim.Open()
             ReciPro.DifSim.Source_Electron()
@@ -299,7 +303,7 @@ public class Macro : MacroBase
         (
             "07-02. Multi-step rotation loop",
             """
-            # Variation of 08: iterate b-axis rotations in Step mode to observe each orientation change.
+            # Variation of 07: iterate b-axis rotations in Step mode to observe each orientation change.
             ReciPro.Dir.ProjectAlongAxis(0, 0, 1)
             for step in range(18):
                 ReciPro.Dir.RotateAroundAxisInDeg(0, 1, 0, 5)
@@ -307,7 +311,7 @@ public class Macro : MacroBase
             """,
             "07-02. 複数ステップ回転ループ",
             """
-            # 08 のバリエーション: b軸周りの回転を Step モードで観察します。
+            # 07 のバリエーション: b軸周りの回転を Step モードで観察します。
             ReciPro.Dir.ProjectAlongAxis(0, 0, 1)
             for step in range(18):
                 ReciPro.Dir.RotateAroundAxisInDeg(0, 1, 0, 5)
@@ -317,7 +321,7 @@ public class Macro : MacroBase
         (
             "07-03. Energy series",
             """
-            # Variation of 08: save a PNG for each electron energy from 100 to 300 keV in 50 keV steps.
+            # Variation of 07: save a PNG for each electron energy from 100 to 300 keV in 50 keV steps.
             dir_path = ReciPro.File.GetDirectoryPath()
             ReciPro.DifSim.Open()
             ReciPro.DifSim.Source_Electron()
@@ -329,7 +333,7 @@ public class Macro : MacroBase
             """,
             "07-03. 加速電圧シリーズ",
             """
-            # 08 のバリエーション: 加速電圧 100〜300 keV を 50 keV 刻みで変えながら PNG を連続保存します。
+            # 07 のバリエーション: 加速電圧 100〜300 keV を 50 keV 刻みで変えながら PNG を連続保存します。
             dir_path = ReciPro.File.GetDirectoryPath()
             ReciPro.DifSim.Open()
             ReciPro.DifSim.Source_Electron()
@@ -372,6 +376,7 @@ public class Macro : MacroBase
             # Build NaCl from scratch (space group, cell in angstroms, atoms in fractional coordinates),
             # then scan the lattice parameter by +-2 %. BeginEdit() starts from the current crystal,
             # so absolute values are set each iteration from the base cell read before the loop.
+            # The macro editor does not show print() output; run ReciPro with the options /m and /o to save it to a file.
             ReciPro.Crystal.BeginCreate('NaCl')
             ReciPro.Crystal.SetSpaceGroup('Fm-3m')
             ReciPro.Crystal.SetCellInAng(5.6402)
@@ -391,6 +396,7 @@ public class Macro : MacroBase
             """
             # NaCl をゼロから作り (空間群、Å 単位のセル定数、分率座標の原子)、格子定数を ±2 % スキャンします。
             # BeginEdit() は「現在の結晶」を起点にするので、ループ前に読んだ基準セルから毎回絶対値を設定します。
+            # マクロエディタでは print() の出力は表示されません。ReciPro をオプション /m と /o で実行すると、ファイルに保存できます。
             ReciPro.Crystal.BeginCreate('NaCl')
             ReciPro.Crystal.SetSpaceGroup('Fm-3m')
             ReciPro.Crystal.SetCellInAng(5.6402)

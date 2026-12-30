@@ -248,6 +248,8 @@ internal static class JobWorker
         catch (Exception e) // 死んだワーカーは次の照会時に WORKER_EXITED になる。261220Cl 変更: 理由を残す
         {
             if (current != null) Classify(e, current.Directory);
+            else // 261230Cl 追加: ジョブを読む前 (要求の受け取り・記録の読み込み) の失敗も残す。親が片付けてフォルダーが無いときは書かない
+                try { File.WriteAllText(Path.Combine(ResultStore.JobDirectory(id), "exception.txt"), $"{Version.VersionAndDate}\r\n{e}\r\n{log}"); } catch (Exception io) when (io is IOException or UnauthorizedAccessException) { }
             return 1;
         }
     }
@@ -258,6 +260,7 @@ internal static class JobWorker
     /// <summary>261220Cl 追加 (codex2 a43 #8・a46 #8・#11): 計算の例外を、返す誤りに写す。予想外のものは型だけを返し、詳しい内容 (利用者のデータを含みうる) はこの PC のジョブのフォルダーだけに残す</summary>
     internal static McpError Classify(Exception e, string directory)
     {
+        var thrown = e; // 261230Cl 追加: exception.txt には、選んだ 1 件でなく元の例外を書く (並列のループで同時に出たほかの例外も残る)
         if (e is AggregateException a) // 並列のループの中の例外。原因の分かるものを選ぶ
         {
             var inner = a.Flatten().InnerExceptions;
@@ -274,7 +277,8 @@ internal static class JobWorker
                 return new McpError("TOO_LARGE", e is InsufficientMemoryException ? e.Message : "The calculation ran out of memory.", Suggestion: "Close other programs, or make the calculation smaller.");
         }
         var kept = " Details are in exception.txt in the folder of the job on this computer.";
-        try { File.WriteAllText(Path.Combine(directory, "exception.txt"), $"{Version.VersionAndDate}\r\n{e}\r\n{log}"); } catch (Exception io) when (io is IOException or UnauthorizedAccessException) { kept = ""; }
+        // try { File.WriteAllText(Path.Combine(directory, "exception.txt"), $"{Version.VersionAndDate}\r\n{e}\r\n{log}"); } catch (Exception io) when (io is IOException or UnauthorizedAccessException) { kept = ""; } // 261230Cl 変更前
+        try { File.WriteAllText(Path.Combine(directory, "exception.txt"), $"{Version.VersionAndDate}\r\n{thrown}\r\n{log}"); } catch (Exception io) when (io is IOException or UnauthorizedAccessException) { kept = ""; } // 261230Cl 変更
         return new McpError("INTERNAL_ERROR", $"The calculation could not be completed ({e.GetType().Name}).{kept}");
     }
 

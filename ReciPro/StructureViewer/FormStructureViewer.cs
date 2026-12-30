@@ -730,9 +730,11 @@ public partial class FormStructureViewer : FormBase
     {
         sw.Restart();
         static bool within(double d, double max, double min) => d < max && d > min;
-        var dic1 = new Dictionary<string, bondVertex[]>();
+        //var dic1 = new Dictionary<string, bondVertex[]>(); // 261230Cl 変更前: 鍵が元素だけなので、同じ元素を含む 2 つ目以降の定義にも、最初の定義の透明度の材質が使われた
+        var dic1 = new Dictionary<(string Element, float BondTrans, float PolyTrans), bondVertex[]>(); // 261230Cl 変更: 材質も入っているので、透明度も鍵に入れる
         //var dicMaterial = new ConcurrentDictionary<int, Material>(); // 261105Cl 変更前: 多面体の材質の鍵を Index + 1000 としていたので、原子サイトが 1000 を超えると結合の材質の鍵と衝突した
-        var dicMaterial = new ConcurrentDictionary<(int Index, bool Poly), Material>(); // 261105Cl 変更
+        //var dicMaterial = new ConcurrentDictionary<(int Index, bool Poly), Material>(); // 261105Cl 変更 // 261230Cl 変更前
+        var dicMaterial = new ConcurrentDictionary<(int Index, bool Poly, float Trans), Material>(); // 261230Cl 変更: 透明度の違う材質を分ける
         //260731Cl 追加: 中心原子(Serial)ごとに多面体頂点と付随ボンド(円柱)を全ボンド定義にわたって統合するための辞書 (例: Cu-O と Cu-Cl の両定義から一つの多面体を生成)
         //構成原子(中心+頂点)がすべて描画範囲外の多面体は付随ボンドごと描かない (判定と原子の Rendered 設定は一括生成ループ側で行う)
         var polyDic = new Dictionary<int, (bondVertex c, List<bondVertex> vertices, List<GLObject> bondObjs, DrawingMode mode)>();
@@ -756,9 +758,12 @@ public partial class FormStructureViewer : FormBase
             var showCylinder = bond.ShowBond && (!bond.ShowPolyhedron || bond.ShowInnerBonds); // 261105Cl 追加: 多面体の定義では「Show Inner Bonds」(中心と頂点を結ぶ結合) も見る
 
             //最初に、中心と頂点をdic1に格納する. こうしておけば、2回目に出てきたとき、再検索しなくて済む.
-            foreach (var element in (new[] { bond.Element1, bond.Element2 }).Where(element => !dic1.ContainsKey(element)))
+            //foreach (var element in (new[] { bond.Element1, bond.Element2 }).Where(element => !dic1.ContainsKey(element))) // 261230Cl 変更前 (3 行)
+            //{
+            //    dic1.Add(element,
+            foreach (var element in (new[] { bond.Element1, bond.Element2 }).Where(element => !dic1.ContainsKey((element, bondTrans, polyTrans)))) // 261230Cl 変更
             {
-                dic1.Add(element,
+                dic1.Add((element, bondTrans, polyTrans),
                     [
                         .. GLObjectsP.Select((GLObject Obj, int ObjIndex) => (Obj, ObjIndex))
                         .Where(e => e.Obj.Tag is atomID id && enabledAtoms[id.Index].ElementName == element).Select(e =>
@@ -766,18 +771,22 @@ public partial class FormStructureViewer : FormBase
                             var s = e.Obj as Sphere;
                             var id = s.Tag as atomID;
                             //if (!dicMaterial.TryGetValue(id.Index, out var bondMat)) // 261105Cl 変更前 (鍵 id.Index / id.Index + 1000)
-                            if (!dicMaterial.TryGetValue((id.Index, false), out var bondMat)) // 261105Cl 変更
+                            //if (!dicMaterial.TryGetValue((id.Index, false), out var bondMat)) // 261105Cl 変更 // 261230Cl 変更前
+                            if (!dicMaterial.TryGetValue((id.Index, false, bondTrans), out var bondMat)) // 261230Cl 変更
                             {
                                 bondMat = new Material(s.Material.Color, bondTrans);
                                 //dicMaterial.TryAdd(id.Index, bondMat); // 261105Cl 変更前
-                                dicMaterial.TryAdd((id.Index, false), bondMat); // 261105Cl 変更
+                                //dicMaterial.TryAdd((id.Index, false), bondMat); // 261105Cl 変更 // 261230Cl 変更前
+                                dicMaterial.TryAdd((id.Index, false, bondTrans), bondMat); // 261230Cl 変更
                             }
                             //if (!dicMaterial.TryGetValue(id.Index + 1000, out var polyMat)) // 261105Cl 変更前
-                            if (!dicMaterial.TryGetValue((id.Index, true), out var polyMat)) // 261105Cl 変更
+                            //if (!dicMaterial.TryGetValue((id.Index, true), out var polyMat)) // 261105Cl 変更 // 261230Cl 変更前
+                            if (!dicMaterial.TryGetValue((id.Index, true, polyTrans), out var polyMat)) // 261230Cl 変更
                             {
                                 polyMat = new Material(s.Material.Color, polyTrans);
                                 //dicMaterial.TryAdd(id.Index + 1000, polyMat); // 261105Cl 変更前
-                                dicMaterial.TryAdd((id.Index, true), polyMat); // 261105Cl 変更
+                                //dicMaterial.TryAdd((id.Index, true), polyMat); // 261105Cl 変更 // 261230Cl 変更前
+                                dicMaterial.TryAdd((id.Index, true, polyTrans), polyMat); // 261230Cl 変更
                             }
                             //return new bondVertex(e.ObjIndex, id.Index, id.CellKey, s.Origin, s.SerialNumber, s.Radius, bondMat, polyMat);
                             return new bondVertex(e.ObjIndex, id.Index, id.CellKey, s.Origin, s.SerialNumber, s.Radius, bondMat, polyMat, id.IsInside);//260731Cl 変更: IsInsideを追加
@@ -788,8 +797,10 @@ public partial class FormStructureViewer : FormBase
             //中心頂点に対する、頂点のリストを一気に作成
             var dic2 = new Dictionary<int, int[]>();//中心に対する頂点リストのDictionary
             var coord = new Dictionary<int, int>(); //原子番号と配位数を保存するDictionary
-            var cArray = dic1[bond.Element1];
-            var vArray = dic1[bond.Element2];
+            //var cArray = dic1[bond.Element1]; // 261230Cl 変更前 (2 行)
+            //var vArray = dic1[bond.Element2];
+            var cArray = dic1[(bond.Element1, bondTrans, polyTrans)]; // 261230Cl 変更
+            var vArray = dic1[(bond.Element2, bondTrans, polyTrans)]; // 261230Cl 変更
 
             //260403Cl key→(Start,End)の辞書を事前構築 (FindIndex/FindLastIndexの線形検索を置換)
             var vRanges = new Dictionary<int, (int Start, int End)>();

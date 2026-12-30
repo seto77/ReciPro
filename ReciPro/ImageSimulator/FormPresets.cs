@@ -246,6 +246,12 @@ public partial struct ImageSimulatorSetting
     public double StemElasticLimit;
     /// <summary>261225Cl 追加: 角度分解能を手で指定しているか。false = 自動。**末尾に追加** (上の MemoryPack の注意)。前の版で保存した設定も false になり、行列共有の新しい計算では自動の刻みを使う (前の版の AngularResolution は、ほとんどが既定の 0.4 mrad のままなので)</summary>
     public bool StemAngleManual;
+
+    /// <summary>261230Cl 追加: ポテンシャル像の Ug・U'g の選択、振幅・位相 (true) か実部・虚部 (false) か、それぞれの組で表示する成分。**末尾に追加** (上の MemoryPack の注意)。
+    /// PotentialUg が null = この版より前に保存した設定 (適用しても、今の画面の選択を変えない)</summary>
+    public bool? PotentialUg;
+    public bool PotentialUgPrime, PotentialMagAndPhase;
+    public PotentialComponent PotentialMagPhaseShow, PotentialRealImagShow;
     #endregion
 
     public override readonly string ToString() => Name;
@@ -306,6 +312,7 @@ public partial struct ImageSimulatorSetting
         EdxLineSeries = f.EdxLineSeries;//260925Cl 追加
         // (StemMethod, StemHolzLayers, StemElasticLimit) = (f.STEM_Method, f.STEM_HolzLayers, f.STEM_ElasticLimit); // 261225Cl 変更前
         (StemMethod, StemHolzLayers, StemAngleManual) = (f.STEM_Method, -1, AngularResolution > 0); // 261225Cl 変更
+        (PotentialUg, PotentialUgPrime, PotentialMagAndPhase, PotentialMagPhaseShow, PotentialRealImagShow) = f.PotentialDisplay; // 261230Cl 追加
     }
 
     public readonly void Apply(FormImageSimulator f)
@@ -365,6 +372,7 @@ public partial struct ImageSimulatorSetting
         f.EdxLineSeries = EdxLineSeries;//260925Cl 追加: 候補一覧を作る EdxEnabled より前に (同じ条件で 1 回だけ列挙する)
         f.EdxEnabled = EdxEnabled;
         //260802Cl: EdxChannels は未使用 (常に全チャネル計算) なので適用しない
+        if (PotentialUg is { } ug) f.PotentialDisplay = (ug, PotentialUgPrime, PotentialMagAndPhase, PotentialMagPhaseShow, PotentialRealImagShow); // 261230Cl 追加: 前の版の設定では今の選択のまま
     }
 
     #region TEM パラメータのファイル (XML) の読み書き 261105Cl 追加 (監査 E7: メニューの Load/Save TEM parameters)
@@ -407,6 +415,7 @@ public partial struct ImageSimulatorSetting
         // 261220Ch: 旧版で保存していない方法は Apply で現在の選択を残す。起動値で補わない。
         if (file.Element(nameof(StemHolzLayers)) == null) setting.StemHolzLayers = null;
         if (file.Element(nameof(StemAngleManual)) == null) setting.StemAngleManual = false; // 261225Cl 追加: 前の版のファイルは自動の刻みにする
+        if (file.Element(nameof(PotentialUg)) == null) setting.PotentialUg = null; // 261230Cl 追加: 前の版のファイルでは、ポテンシャル像の表示の選択を変えない
         return setting;
     }
     #endregion

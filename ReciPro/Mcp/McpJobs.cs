@@ -165,7 +165,8 @@ internal static class McpJobs
             // 261220Cl 追加: 待つ手段が無いと、AI は自分で sleep して何度も問い合わせる (試用で確かめた)。待っても他の呼び出しは止まらない
             var wait = args.Number("wait_s", 0, 50, 10);
             var clock = Stopwatch.StartNew(); // 記録が使用中で待つ時間も wait_s に含める (codex2 a46 #7)
-            int patience() => (int)Math.Clamp(wait * 1000 - clock.ElapsedMilliseconds, 500, 5000);
+            // int patience() => (int)Math.Clamp(wait * 1000 - clock.ElapsedMilliseconds, 500, 5000); // 261230Cl 変更前
+            int patience() => (int)Math.Clamp(wait * 1000 - clock.ElapsedMilliseconds, wait == 0 ? 50 : 500, 5000); // 261230Cl 変更: wait_s = 0 では、使用中の記録をほとんど待たない (マニュアルの約束)。計算の側が 0.25 秒ごとに書く数ミリ秒に重なっただけで JOB_BUSY を返さないよう、50 ミリ秒だけ待つ
             var j = Get(args, patience());
             for (; j.State is "queued" or "running" or "cancelling" && clock.Elapsed.TotalSeconds < wait && !McpHost.InputEnded; j = Get(args, patience()))
                 await Task.Delay(Math.Clamp((int)(wait * 1000 - clock.ElapsedMilliseconds), 1, 300), ct).ConfigureAwait(false);
@@ -215,7 +216,12 @@ internal static class McpJobs
             }
             catch (McpToolException e) when (e.Error.Code is "UNKNOWN_JOB_ID" or "INVALID_ARGUMENT") { } // 始まる途中の仕事・記録を残す前の版の失敗のフォルダー・仕事でないフォルダーは数えない
             catch (McpToolException e) when (e.Error.Code == "JOB_BUSY") { unreadable++; busy?.Add(d.Name); } // 261220Cl 追加
-            catch (Exception) { unreadable++; } // 1 件が開けなくても、残りは返す
+            // catch (Exception) { unreadable++; } // 1 件が開けなくても、残りは返す // 261230Cl 変更前
+            catch (Exception e) // 1 件が開けなくても、残りは返す
+            {
+                unreadable++;
+                if (e is not McpToolException) busy?.Add(d.Name); // 261230Cl 追加: 記録の鍵を開けないときも、動いているかもしれないので上限の数に入れる。中身の壊れた記録 (RESULT_INVALID) は、入れると枠を永久にふさぐので数えない
+            }
         }
         return found;
     }

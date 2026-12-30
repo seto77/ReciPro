@@ -25,10 +25,16 @@ namespace ReciPro
 
         }
 
+        // 261230Cl 追加: 候補の件数の表示 (1 枚の結果と 2〜3 枚の結果で共用)
+        private static string CandidateCountFormat => Localization.Loc(en: "{0} candidates are found.", ja: "候補 {0} 件", de: "{0} Kandidaten gefunden",
+            fr: "{0} candidats trouvés", es: "{0} candidatos encontrados", pt: "{0} candidatos encontrados", it: "{0} candidati trovati",
+            ru: "Найдено кандидатов: {0}", zhHans: "找到 {0} 个候选", zhHant: "找到 {0} 個候選", ko: "후보 {0}개");
+
         public void SetDataSet(PhotoInformation photo, List<ZoneAxis> zoneaxis)
         {
             dataGridView2.Visible = false;
-            label1.Text = zoneaxis.Count.ToString() + " candidates are found.";
+            //label1.Text = zoneaxis.Count.ToString() + " candidates are found."; // 261230Cl 変更前
+            label1.Text = string.Format(CandidateCountFormat, zoneaxis.Count); // 261230Cl 変更: 11 言語化
             this.zoneAxis = zoneaxis;
 
             //260425Cl Miller-Bravais 判定はループ外で一度だけ取得
@@ -58,7 +64,8 @@ namespace ReciPro
         public void SetDataSet(double[] obsAngle, List<ZoneAxes> zoneaxes)
         {
             dataGridView1.Visible = false;
-            label1.Text = zoneaxes.Count.ToString() + " candidates are found.";
+            //label1.Text = zoneaxes.Count.ToString() + " candidates are found."; // 261230Cl 変更前
+            label1.Text = string.Format(CandidateCountFormat, zoneaxes.Count); // 261230Cl 変更: 11 言語化
             this.zoneAxes = zoneaxes;
             for (int i = 0; i < zoneaxes.Count; i++)
                 dataSet.Tables[1].Rows.Add(GetTableRows(i, obsAngle, zoneaxes[i]));
@@ -131,6 +138,8 @@ namespace ReciPro
         //旧: if ((Crystal)formTEMID.formMain.listBox.Items[j] == zoneAxis[i].Phase)   ← 2 箇所とも zoneAxis は null
         private void dataGridView2_CellDoubleClick(object sender, DataGridViewCellEventArgs e)
         {
+            if (e.RowIndex < 0) return; // 261230Cl 追加: 見出しのダブルクリックでは結晶を回さない (dataGridView1 と同じ)
+
             int i = (int)((DataRowView)bindingSource2.Current).Row[0];
 
             //260801Cl 変更: 二重になっていた相の選択ループを 1 つにまとめた (旧は if/else の両方に同じループを持っていた)

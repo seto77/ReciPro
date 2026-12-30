@@ -54,7 +54,9 @@ public partial class FormSpotIDv2Details : FormBase
                 scalablePictureBoxAdvanced.PseudoBitmap = mainPb; // グレー値未ロード時のみ共有 (自前生成しない)
         }
 
-        baseTitle ??= Text; // 261126Cl 追加 (codex2 の査読 s5): 題は表が空でも更新する (旧い表の最後の行を消した後に警告を残さない)
+        //baseTitle ??= Text; // 261126Cl 追加 (codex2 の査読 s5): 題は表が空でも更新する (旧い表の最後の行を消した後に警告を残さない) // 261230Cl 変更前
+        // 261230Cl 変更: 画像を読むと窓を開く前にもここを通り、訳を当てる前の Designer の題 (旧クラス名) を控えて、開いた後もそれに戻していた。訳の表の題を直接使う
+        baseTitle ??= Localization.Get(nameof(FormSpotIDv2Details))?.FirstOrDefault(t => t.Ctrl == "this")?.Resolve() ?? Text;
         if (!FormSpotID.spotTableHasLegacyIntensity) Text = baseTitle; // 261126Cl 追加
         if (FormSpotID.bindingSourceObsSpots.Current == null)
             return;

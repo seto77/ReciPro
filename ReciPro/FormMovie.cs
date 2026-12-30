@@ -233,11 +233,17 @@ public partial class FormMovie : FormBase
                     //         旧: Format24bppRgb で stride 付きデータを収集していた
                     var rect = new Rectangle(0, 0, bmp.Width, bmp.Height);
                     var bits = bmp.LockBits(rect, ImageLockMode.ReadOnly, PixelFormat.Format32bppRgb);
-                    var data = new byte[bmp.Width * 4 * bmp.Height]; // 32bpp は stride==width*4 でパディングなし
-                    System.Runtime.InteropServices.Marshal.Copy(bits.Scan0, data, 0, data.Length);
-                    bmp.UnlockBits(bits);
-                    bmp.Dispose(); // 260530Cl 収集後にビットマップを解放 (毎フレームのリーク防止)
-                    frames.Add(data);
+                    try // 261230Cl 追加: メモリ不足などで失敗しても、ロックの解除とビットマップの解放をする
+                    {
+                        var data = new byte[bmp.Width * 4 * bmp.Height]; // 32bpp は stride==width*4 でパディングなし
+                        System.Runtime.InteropServices.Marshal.Copy(bits.Scan0, data, 0, data.Length);
+                        frames.Add(data); // 261230Cl 移動 (旧: bmp.Dispose() の後)
+                    }
+                    finally // 261230Cl 追加
+                    {
+                        bmp.UnlockBits(bits);
+                        bmp.Dispose(); // 260530Cl 収集後にビットマップを解放 (毎フレームのリーク防止)
+                    }
 
                     //FormMain.Rotate(Direction, Speed * Math.PI / framerate / 180.0); // (260628Ch) 変更前: 動画は常に回転のみ
                     // (260629Ch) キャプチャ後に次フレーム用の姿勢へ進める。1枚目は現在の開始姿勢そのものになる
@@ -306,6 +312,7 @@ public partial class FormMovie : FormBase
             progressForm.Text = $"{codecName} / Q{quality} / {speed} - 0.0% - 00:00:00 / --:--:--"; // (260629Ch)
             progressForm.Controls.Add(progressBar);
 
+            Exception encodeError = null; // 261230Cl 追加
             try // 260530Cl 例外時もフォーム再有効化・progressForm 破棄・encoding 解除を保証する
             {
                 progressForm.Show(this);
@@ -334,12 +341,21 @@ public partial class FormMovie : FormBase
                     encoder.Finish();
                 });
             }
+            catch (Exception ex) { encodeError = ex; } // 261230Cl 追加: 書き込めない場所・使用中のファイル・コーデックの失敗などが、未処理の例外の窓になっていた
             finally
             {
                 progressForm.Dispose(); // 260530Cl 非モーダル Form は Close では破棄されないため Dispose
                 encoding = false; //260405Cl
                 FormMain.Enabled = Caller.Enabled = true;
             }
+            if (encodeError != null) // 261230Cl 追加: 進捗の窓を閉じ、画面を操作できる状態に戻してから知らせる
+                MessageBox.Show(Caller, Localization.Loc(
+                    en: "Failed to save the movie: ", ja: "動画の保存に失敗しました: ", de: "Video konnte nicht gespeichert werden: ",
+                    fr: "Échec de l'enregistrement de la vidéo : ", es: "No se pudo guardar el vídeo: ", pt: "Falha ao salvar o vídeo: ",
+                    it: "Salvataggio del video non riuscito: ", ru: "Не удалось сохранить видео: ", zhHans: "保存视频失败：",
+                    zhHant: "儲存影片失敗：", ko: "동영상을 저장하지 못했습니다: ") + encodeError.Message,
+                    Localization.Loc(en: "Error", ja: "エラー", de: "Fehler", fr: "Erreur", es: "Error", pt: "Erro", it: "Errore", ru: "Ошибка", zhHans: "错误", zhHant: "錯誤", ko: "오류"),
+                    MessageBoxButtons.OK, MessageBoxIcon.Error);
         }
     }
 

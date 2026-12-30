@@ -910,6 +910,11 @@ public partial class FormDiffractionSimulator : FormBase
         LastDrawStatus = new(true, null, layerFailures.Count == 0 ? null : string.Join("; ", layerFailures)); // 261118Cl 追加 (codex2 第 11 回)
 
         toolStripStatusLabelTimeForDrawing.Text = $"Time for drawing objects: {StatusBarHelper.FormatElapsed(sw.Elapsed)}.  ";// 260520Cl 時間表記を統一
+        if (betheStatusText is { } betheStatus) // 261230Cl 追加: DrawDiffractionSpots が控えた動力学の計算の文を、g を使い終えたここで書く
+        {
+            betheStatusText = null;
+            toolStripStatusLabelTimeForBethe.Text = betheStatus;
+        }
 
         if (FormDiffractionBeamTable.Visible)
         {
@@ -995,6 +1000,10 @@ public partial class FormDiffractionSimulator : FormBase
             BetheMethod.ElasticFactorTable, // 261128Cl 追加: 弾性の散乱因子の表も計算結果の鍵に
             BetheMethod.AnisotropicAbsorption, c.StructureVersion)); // 261201Cl 追加 (B1): 異方性の原子の吸収の形と、結晶の構造の版 (その場の編集の後、描き直す前の反射を今の結果として返さない)
     }
+
+    /// <summary>261230Cl 追加: 動力学の計算について状態の欄に出す文 (null = 変えない)。描画の途中で状態の欄を書き換えると、レイアウトが済んでいない画面では
+    /// graphicsBox の大きさが変わって描画中の Graphics が破棄されうる (v.4.952 の起動時の異常終了と同じ形) ので、Draw が描き終えてから書く</summary>
+    private string betheStatusText;
 
     /// <summary>回折スポットおよび指数ラベルの描画</summary>
     /// <param name="graphics">描画対象のグラフィックオブジェクト</param>
@@ -1267,7 +1276,8 @@ public partial class FormDiffractionSimulator : FormBase
                     if (ReferenceEquals(crystal, formMain.Crystal)) mainCrystalBeams = gPED; // 261118Cl 追加 (codex2 第 11 回)
 
                     if (eigenValues == null || eigenValues[0] != crystal.Bethe.EigenValuesPED[0])
-                        toolStripStatusLabelTimeForBethe.Text = $"Time for solving dynamic effects (PED): {StatusBarHelper.FormatElapsed(sw.Elapsed)}.  {OverfilledSites.StatusText(crystal)}";// 260520Cl 時間表記を統一
+                        //toolStripStatusLabelTimeForBethe.Text = $"Time for solving dynamic effects (PED): {StatusBarHelper.FormatElapsed(sw.Elapsed)}.  {OverfilledSites.StatusText(crystal)}";// 260520Cl 時間表記を統一 // 261230Cl 変更前
+                        betheStatusText = $"Time for solving dynamic effects (PED): {StatusBarHelper.FormatElapsed(sw.Elapsed)}.  {OverfilledSites.StatusText(crystal)}"; // 261230Cl 変更: 描き終えてから Draw が状態の欄へ書く
                 }
                 else//パラレルかCBEDの場合
                 {
@@ -1278,7 +1288,8 @@ public partial class FormDiffractionSimulator : FormBase
                     if (ReferenceEquals(crystal, formMain.Crystal)) mainCrystalBeams = gBethe; // 261118Cl 追加 (codex2 第 11 回)
 
                     if (eigenValues != crystal.Bethe.EigenValues)
-                        toolStripStatusLabelTimeForBethe.Text = $"Time for solving dynamic effects: {StatusBarHelper.FormatElapsed(sw.Elapsed)}.  {OverfilledSites.StatusText(crystal)}";// 260520Cl 時間表記を統一
+                        //toolStripStatusLabelTimeForBethe.Text = $"Time for solving dynamic effects: {StatusBarHelper.FormatElapsed(sw.Elapsed)}.  {OverfilledSites.StatusText(crystal)}";// 260520Cl 時間表記を統一 // 261230Cl 変更前
+                        betheStatusText = $"Time for solving dynamic effects: {StatusBarHelper.FormatElapsed(sw.Elapsed)}.  {OverfilledSites.StatusText(crystal)}"; // 261230Cl 変更: 同上
                 }
                 }
                 catch (NumericFailureException ex) // 261118Cl 追加
@@ -1438,7 +1449,8 @@ public partial class FormDiffractionSimulator : FormBase
             }
         }
         if (betheFailure != null) // 261118Cl 追加: 数値の失敗があれば状態の欄に残す
-            toolStripStatusLabelTimeForBethe.Text = betheFailure;
+            //toolStripStatusLabelTimeForBethe.Text = betheFailure; // 261230Cl 変更前
+            betheStatusText = betheFailure; // 261230Cl 変更: 描き終えてから Draw が状態の欄へ書く
         (LastDynamicalFailure, MainCrystalDynamicalFailure) = (betheFailure, mainCrystalFailure); // 261118Cl 追加 (codex2 第 10 回)
         // 261118Cl 追加 (codex2 第 11 回): 主の結晶の反射を写して残す (同じ所有元で像の画面が計算し直すと Psi が書き換わるので、参照でなく写し)
         MainCrystalDynamicalBeams = mainCrystalFailure == null && mainCrystalBeams != null

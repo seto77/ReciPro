@@ -358,6 +358,9 @@ dai limiti</value>
   <data name="saveMovieToolStripMenuItem.Text" xml:space="preserve">
     <value>Salva video</value>
   </data>
+  <data name="exportModelToolStripMenuItem.Text" xml:space="preserve">
+    <value>Esporta modello 3D (3MF/STL/GLB)...</value>
+  </data>
   <data name="iLikeVESTAToolStripMenuItem.Text" xml:space="preserve">
     <value>Mi piace VESTA</value>
   </data>

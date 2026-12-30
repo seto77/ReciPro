@@ -204,7 +204,8 @@ namespace ReciPro
             /// <returns></returns>
             public void SetPrms(int index, double range, double[] prmsPv, double[] prmsBg, double r)
             {
-                if (index < 0 || index > Rows.Count)
+                //if (index < 0 || index > Rows.Count) // 261230Cl 変更前: index == Rows.Count を通して例外になる
+                if (index < 0 || index >= Rows.Count) // 261230Cl 変更: SetHKL と同じ境界
                     return;
                 setRow((DataTableSpotRow)Rows[index], null, range, prmsPv, prmsBg, r);
             }
@@ -214,7 +215,8 @@ namespace ReciPro
             /// <returns></returns>
             public (bool Direct, int No, double Range, double X0, double Y0, double H1, double H2, double Theta, double Eta, double A, double B0, double Bx, double By, double R) GetPrms(int index)
             {
-                if (index < 0 || index > Rows.Count || Rows[index].RowState == DataRowState.Detached)
+                //if (index < 0 || index > Rows.Count || Rows[index].RowState == DataRowState.Detached) // 261230Cl 変更前: 空の表の GetPrms(0) などで例外になる
+                if (index < 0 || index >= Rows.Count || Rows[index].RowState == DataRowState.Detached) // 261230Cl 変更: SetHKL と同じ境界
                     return (false, -1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
 
                 var r = (DataTableSpotRow)Rows[index];

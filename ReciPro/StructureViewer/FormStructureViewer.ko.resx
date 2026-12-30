@@ -358,6 +358,9 @@
   <data name="saveMovieToolStripMenuItem.Text" xml:space="preserve">
     <value>동영상 저장</value>
   </data>
+  <data name="exportModelToolStripMenuItem.Text" xml:space="preserve">
+    <value>3D 모델 내보내기 (3MF/STL/GLB)...</value>
+  </data>
   <data name="saveImageToolStripMenuItem.Text" xml:space="preserve">
     <value>파일</value>
   </data>

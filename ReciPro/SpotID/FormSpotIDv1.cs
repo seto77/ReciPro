@@ -298,6 +298,17 @@ public partial class FormSpotIDv1 : FormBase
         numericBoxAccVol_ValueChanged(new object(), new EventArgs());
     }
 
+    // 261230Cl 追加: 探索の結果の知らせ (1 枚の探索と 2〜3 枚の探索で共用)
+    private static string TooManyCandidatesMessage => Localization.Loc(en: "Number of candidates is over 1000. Set more limited conditions.",
+        ja: "候補が 1000 件を超えました。条件を絞ってください。", de: "Mehr als 1000 Kandidaten gefunden. Legen Sie engere Bedingungen fest.",
+        fr: "Plus de 1000 candidats trouvés. Définissez des conditions plus restrictives.", es: "Se encontraron más de 1000 candidatos. Establezca condiciones más restrictivas.",
+        pt: "Mais de 1000 candidatos encontrados. Defina condições mais restritivas.", it: "Trovati più di 1000 candidati. Impostare condizioni più restrittive.",
+        ru: "Найдено более 1000 кандидатов. Задайте более строгие условия.", zhHans: "候选超过 1000 个。请设置更严格的条件。",
+        zhHant: "候選超過 1000 個。請設定更嚴格的條件。", ko: "후보가 1000개를 넘었습니다. 조건을 더 엄격하게 설정하세요.");
+    private static string NoCandidateMessage => Localization.Loc(en: "No candidate is found", ja: "候補が見つかりませんでした。", // 261230Cl 追加
+        de: "Keine Kandidaten gefunden.", fr: "Aucun candidat trouvé.", es: "No se encontraron candidatos.", pt: "Nenhum candidato encontrado.",
+        it: "Nessun candidato trovato.", ru: "Кандидаты не найдены.", zhHans: "未找到候选。", zhHant: "找不到候選。", ko: "후보를 찾을 수 없습니다.");
+
     private void buttonSearch_Click(object sender, EventArgs e)
     {
         if (formMain.Crystal == null || formMain.Crystal.A * formMain.Crystal.B * formMain.Crystal.C == 0) return;
@@ -314,7 +325,8 @@ public partial class FormSpotIDv1 : FormBase
             za.AddRange(FindZoneAxis.GetZoneAxis(formMain.Crystals[i], photo, true));
 
         if (za.Count > 1000)
-            MessageBox.Show("Number of candidates are over 1000. Set more limeted conditions.");
+            //MessageBox.Show("Number of candidates are over 1000. Set more limeted conditions."); // 261230Cl 変更前
+            MessageBox.Show(TooManyCandidatesMessage); // 261230Cl 変更: 綴りの直しと 11 言語化
         else if (za.Count > 0)
         {
             formTEMIDResults?.Close();
@@ -324,7 +336,8 @@ public partial class FormSpotIDv1 : FormBase
         }
         else
         {
-            MessageBox.Show("No candidate is found");
+            //MessageBox.Show("No candidate is found"); // 261230Cl 変更前
+            MessageBox.Show(NoCandidateMessage); // 261230Cl 変更: 11 言語化
         }
     }
 
@@ -380,7 +393,8 @@ public partial class FormSpotIDv1 : FormBase
         }
 
         if (candidate.Count > 1000)
-            MessageBox.Show("Number of candidates are over 1000. Set more limeted conditions.");
+            //MessageBox.Show("Number of candidates are over 1000. Set more limeted conditions."); // 261230Cl 変更前
+            MessageBox.Show(TooManyCandidatesMessage); // 261230Cl 変更: 綴りの直しと 11 言語化
         else if (candidate.Count > 0)
         {
             double[] obsAngle = new double[]{
@@ -395,7 +409,8 @@ public partial class FormSpotIDv1 : FormBase
         }
         else
         {
-            MessageBox.Show("No candidate is found");
+            //MessageBox.Show("No candidate is found"); // 261230Cl 変更前
+            MessageBox.Show(NoCandidateMessage); // 261230Cl 変更: 11 言語化
         }
     }
 }

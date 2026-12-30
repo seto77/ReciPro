@@ -48,6 +48,25 @@ public partial class FormImageSimulator : FormBase
         }
     }
 
+    /// <summary>261230Cl 追加: ポテンシャル像の Ug・U'g の選択、振幅・位相 (true) か実部・虚部 (false) か、それぞれの組で表示する成分 (プリセットが保存・適用する)。
+    /// 設定しても、ほかの項目と同じく像はそのまま (次の Simulate から効く)</summary>
+    public (bool Ug, bool UgPrime, bool MagAndPhase, PotentialComponent MagPhase, PotentialComponent RealImag) PotentialDisplay
+    {
+        get => (checkBoxPotentialUg.Checked, checkBoxPotentialUgPrime.Checked, radioButtonPotentialModeMagAndPhase.Checked,
+            radioButtonPotentialShowMag.Checked ? PotentialComponent.MagnitudeOrReal : radioButtonPotentialShowPhase.Checked ? PotentialComponent.PhaseOrImaginary : PotentialComponent.Both,
+            radioButtonPotentialShowReal.Checked ? PotentialComponent.MagnitudeOrReal : radioButtonPotentialShowImag.Checked ? PotentialComponent.PhaseOrImaginary : PotentialComponent.Both);
+        set
+        {
+            SkipEvent = true;//DisplaySelection_Changed で描き直さない
+            checkBoxPotentialUg.Checked = value.Ug;
+            checkBoxPotentialUgPrime.Checked = value.UgPrime;
+            (value.MagAndPhase ? radioButtonPotentialModeMagAndPhase : radioButtonPotentialModeRealAndImag).Checked = true;
+            (value.MagPhase switch { PotentialComponent.MagnitudeOrReal => radioButtonPotentialShowMag, PotentialComponent.PhaseOrImaginary => radioButtonPotentialShowPhase, _ => radioButtonPotentialShowMagAndPhase }).Checked = true;
+            (value.RealImag switch { PotentialComponent.MagnitudeOrReal => radioButtonPotentialShowReal, PotentialComponent.PhaseOrImaginary => radioButtonPotentialShowImag, _ => radioButtonPotentialShowRealAndImag }).Checked = true;
+            SkipEvent = false;
+        }
+    }
+
     /// <summary>Bloch波の数</summary>
     public int BlochNum { get => numericBoxNumOfBlochWave.ValueInteger; set => numericBoxNumOfBlochWave.Value = value; }
 
@@ -936,6 +955,8 @@ public partial class FormImageSimulator : FormBase
 
     /// <summary>261212Cl 追加 (束 S1.4): 最後に計算した STEM・HRTEM の像の、状態の欄のツールチップ。像の差し替え (SetPseudoBitamap) のときに、表示する種類のものに替える</summary>
     private string stemStatusTip = "", hrtemStatusTip = "";
+    /// <summary>261230Cl 追加: 同じく、状態の欄の文 (計算時間など)</summary>
+    private string stemStatusText = "", hrtemStatusText = "";
 
     /// <summary>261212Cl 追加 (束 S1.4): 最後に計算した STEM・HRTEM の像の条件の全文 (英語、複数行)。マクロ STEM.RunInfo()・HRTEM.RunInfo() の口。
     /// GetStemImageValues・GetHrtemImageValues が読む像と同じ計算のもの</summary>
@@ -1124,6 +1145,9 @@ public partial class FormImageSimulator : FormBase
     private PseudoBitmap scaleImage;
     public enum ImageModes { HRTEM, POTENTIAL, STEM }
 
+    /// <summary>261230Cl 追加: ポテンシャル像で表示する成分 (振幅・位相の組と、実部・虚部の組で共用)。プリセットに保存するので並べ替えない</summary>
+    public enum PotentialComponent { Both, MagnitudeOrReal, PhaseOrImaginary }
+
     /// <summary>260802Cl 追加: 画像の表示上の役割。輝度レンジ・カラースケールをどの操作系が支配するかを決める。
     /// 既存の <see cref="ImageInfo.LockIntensity"/> (ポテンシャルの位相像) とは別概念 — あちらは「一切変えない」で、
     /// EDX は「参照像とは別の操作系に属する」。ぼかしは両方に効かせる (同じ実空間座標の表示フィルタなので)。</summary>
@@ -1139,6 +1163,7 @@ public partial class FormImageSimulator : FormBase
     public FormImageSimulator()
     {
         InitializeComponent();
+        valueLabel = labelMousePositionValue.Text; // 261230Cl 追加
         // 261210Cl 追加 (査読 12-10、FormEBSD の issue #68 と同じ): 状態の欄 (AutoSize=False + Spring) の幅を小さく戻す。この幅が「本来ほしい幅」になり、
         //   入らないと欄が丸ごと隠れる。VS デザイナで保存し直すと resx の Size にレイアウト後の幅が書かれるので、ここで毎回戻す
         toolStripStatusLabel1.Size = new Size(1, toolStripStatusLabel1.Height);
@@ -1640,7 +1665,8 @@ public partial class FormImageSimulator : FormBase
                 // 261221Ch 追加: 前の像は保持する。今回の結果でないことをダイアログを閉じた後も残し、同期マクロにも同じ失敗理由を渡す。
                 if (e.Error is StemEdxResidualException residual)
                 {
-                    toolStripStatusLabel1.Text = residual.Summary;
+                    // toolStripStatusLabel1.Text = residual.Summary; // 261230Cl 変更前
+                    toolStripStatusLabel1.Text = stemStatusText = residual.Summary; // 261230Cl 変更: 下のツールチップと同じく控える
                     toolStripStatusLabel1.ToolTipText = stemStatusTip = LastSimulationFailure = residual.Message;
                     notifyRun(residual.Message, "STEM-EDX");
                     return;
@@ -1774,6 +1800,7 @@ public partial class FormImageSimulator : FormBase
                 tips.Insert(0, toolStripStatusLabel1.Text.Trim()); // 261210Cl 追加 (査読 12-10): 欄の全文 (Spring の欄は右端で切れるので)
                 // toolStripStatusLabel1.ToolTipText = string.Join(Environment.NewLine + Environment.NewLine, tips); // 261212Cl 変更前
                 toolStripStatusLabel1.ToolTipText = stemStatusTip = string.Join(Environment.NewLine + Environment.NewLine, tips); // 261212Cl 変更
+                stemStatusText = toolStripStatusLabel1.Text; // 261230Cl 追加
                 RenewStemBasisLabels();
 
             }
@@ -1863,7 +1890,8 @@ public partial class FormImageSimulator : FormBase
         //toolStripStatusLabel1.Text += $"Generation of HRTEM images: {sw1.ElapsedMilliseconds} ms,   "; // 261105Cl 変更前
         //261105Cl 変更: 追記でなく代入 (リアルタイム計算の RotationChanged → SimulateHRTEM(true) は Simulate() を通らず欄を空にしないので、
         //回転のたびに文字列が伸び続けていた。ポテンシャル像と同じ書き方)
-        toolStripStatusLabel1.Text = $"Generation of HRTEM images: {sw1.ElapsedMilliseconds} ms,   ";
+        // toolStripStatusLabel1.Text = $"Generation of HRTEM images: {sw1.ElapsedMilliseconds} ms,   "; // 261230Cl 変更前
+        toolStripStatusLabel1.Text = hrtemStatusText = $"Generation of HRTEM images: {sw1.ElapsedMilliseconds} ms,   "; // 261230Cl 変更: 下の描画 (SetPseudoBitamap) が前の計算の文に戻さないように、先に控える
 
         // displayedHrtemImages = FormMain.Crystal.Bethe.ResultHRTEM.Image; // 261211Cl 追加 (マクロ HRTEM.GetImageValues が読む) // 261212Cl 変更前
         var r = FormMain.Crystal.Bethe.ResultHRTEM; // 261212Cl 変更: 描き直しとマクロが読む 1 組
@@ -1877,6 +1905,7 @@ public partial class FormImageSimulator : FormBase
             if (run.ShortText != "") toolStripStatusLabel1.Text += "  " + run.ShortText;
             toolStripStatusLabel1.ToolTipText = hrtemStatusTip = toolStripStatusLabel1.Text.Trim() + "\r\n\r\n" + run.DetailText;
         }
+        hrtemStatusText = toolStripStatusLabel1.Text; // 261230Cl 追加
         LastSimulationCompleted = true; // 261118Cl 追加 (codex2 第 11 回): 今回の像を作り終えた
         LastCompletedImageMode = ImageModes.HRTEM; // 261118Cl 追加 (codex2 第 13 回)
     }
@@ -2218,7 +2247,8 @@ public partial class FormImageSimulator : FormBase
         double destMin = normalizeMin ? numericBoxIntensityMin.Value : min;
         double destMax = normalizeMax ? numericBoxIntensityMax.Value : max;
 
-        return image.Select(d => (d - min) / (max - min) * (destMax - destMin) + destMin).ToArray();
+        // return image.Select(d => (d - min) / (max - min) * (destMax - destMin) + destMin).ToArray(); // 261230Cl 変更前
+        return image.Select(d => max == min ? destMin : (d - min) / (max - min) * (destMax - destMin) + destMin).ToArray(); // 261230Cl 変更: 全画素が同じ値の像 (熱振動 0 の結晶の TDS 像など) は 0/0 で NaN になるので、下端の値にする
     }
 
     public double[][][] Normalize(double[][][] image, bool normalizeMin, bool normalizeMax)
@@ -2234,7 +2264,8 @@ public partial class FormImageSimulator : FormBase
             _image[i] = new double[image[i].Length][];
             for (int j = 0; j < image[i].Length; j++)
                 if (normalizeMin || normalizeMax)
-                    _image[i][j] = image[i][j].Select(d => (d - min) / (max - min) * (destMax - destMin) + destMin).ToArray();
+                    // _image[i][j] = image[i][j].Select(d => (d - min) / (max - min) * (destMax - destMin) + destMin).ToArray(); // 261230Cl 変更前
+                    _image[i][j] = image[i][j].Select(d => max == min ? destMin : (d - min) / (max - min) * (destMax - destMin) + destMin).ToArray(); // 261230Cl 変更: 上と同じ
                 else
                     _image[i][j] = [.. image[i][j]];
         }
@@ -2246,6 +2277,9 @@ public partial class FormImageSimulator : FormBase
     //セル数・折返しが変わったときだけ作り直す。折返しで空くセル (null) も許容する。
     private void SetPseudoBitamap(PseudoBitmap[,] image)
     {
+        // 261230Cl 追加: STEM → HRTEM → STEM などと切り替えて前の像を描き直したとき、欄の文 (計算時間など) も表示する像のものに戻す (旧: 別の計算の時間が残った)。ポテンシャルは呼び出し側が毎回書く
+        if (DisplayedImageMode != ImageMode && ImageMode != ImageModes.POTENTIAL)
+            toolStripStatusLabel1.Text = ImageMode == ImageModes.STEM ? stemStatusText : hrtemStatusText;
         DisplayedImageMode = ImageMode; // 261212Cl 追加 (束 S1.4)
         toolStripStatusLabel1.ToolTipText = ImageMode switch { ImageModes.STEM => stemStatusTip, ImageModes.HRTEM => hrtemStatusTip, _ => "" }; // 261212Cl 追加 (束 S1.4): 表示する像と別の計算の条件を残さない
         var row = image.GetLength(0);
@@ -2264,8 +2298,12 @@ public partial class FormImageSimulator : FormBase
         else
         {
             tableLayoutPanel.SuspendLayout();
+            var oldBoxes = pictureBoxes; // 261230Cl 追加
             pictureBoxes = new ScalablePictureBox[row, col];
             tableLayoutPanel.Controls.Clear();
+            // 261230Cl 追加: Clear は外すだけなので、古い部品を破棄する (旧: 枚数を変えるたびにウィンドウのハンドルと描画先のメモリがたまった)。
+            //  部品と一緒に破棄される PseudoBitmap は、このグリッドのためだけに作った前の像 (BuildPseudoGrid・simulatePotentialCore)
+            foreach (var box in oldBoxes) box?.Dispose();
             tableLayoutPanel.RowCount = row;
             tableLayoutPanel.ColumnCount = col;
             //260802Cl 追加: RowCount/ColumnCount を増やしても Row/ColumnStyles は自動では増えない。
@@ -2306,6 +2344,9 @@ public partial class FormImageSimulator : FormBase
 
     #region マウス操作
 
+    /// <summary>261230Cl 追加: 値の欄の見出し (「値: 」など、11 言語の resx の初めの文字)</summary>
+    private readonly string valueLabel;
+
     private bool FormImageSimulator_MouseMove2(object sender, MouseEventArgs e, PointD pt)
     {
         var pseud = (sender as ScalablePictureBox).PseudoBitmap;
@@ -2314,8 +2355,10 @@ public partial class FormImageSimulator : FormBase
         labelMousePositionY.Text = $"Y: {(-pt.Y + info.Height / 2.0) * info.Resolution * 1000:f2} pm";
         //260802Cl 変更: EDX は「モデル上の生成空孔量」であって実測 X 線カウントではないので、値だけ出すと誤読される
         labelMousePositionValue.Text = info.Role == ImageRole.EdxSignal
-            ? $"Value: {pseud.GetPixelRawValue(pt):g6} (model)"
-            : $"Value: {pseud.GetPixelRawValue(pt):g6}";
+            // ? $"Value: {pseud.GetPixelRawValue(pt):g6} (model)" // 261230Cl 変更前 (下の行も)
+            // : $"Value: {pseud.GetPixelRawValue(pt):g6}";
+            ? $"{valueLabel}{pseud.GetPixelRawValue(pt):g6} (model)" // 261230Cl 変更: マウスを動かすと、どの言語でも見出しが英語の "Value:" に変わっていた
+            : $"{valueLabel}{pseud.GetPixelRawValue(pt):g6}";
         return false;
     }
     private bool FormImageSimulator_MouseDown2(object sender, MouseEventArgs e, PointD pt)
@@ -2519,7 +2562,8 @@ public partial class FormImageSimulator : FormBase
                 // FormDiffractionSpotInfo.SetTable(AccVol, BeamsInside); // 261212Cl 変更前
                 // 261212Cl 変更: 表には写しを渡す。Bethe は同じ Beam の Psi を厚さごとに書き換えるので、別の厚さの計算 (連続膜厚の像・回折シミュレータ) の後に
                 //  表の単位 (Vg/Ug) を切り替えると、その厚さの Φ に入れ替わっていた
-                FormDiffractionSpotInfo.SetTable(AccVol, [.. BeamsInside.Select(b => new BetheMethod.Beam(b.Index, b.Vec, (b.Ureal, b.Uimag), (b.Q, b.P)) { Psi = b.Psi })]);
+                // FormDiffractionSpotInfo.SetTable(AccVol, [.. BeamsInside.Select(b => new BetheMethod.Beam(b.Index, b.Vec, (b.Ureal, b.Uimag), (b.Q, b.P)) { Psi = b.Psi })]); // 261230Cl 変更前
+                FormDiffractionSpotInfo.SetTable(AccVol, [.. BeamsInside.Select(b => new BetheMethod.Beam(b.Index, b.Vec, (b.Ureal, b.Uimag), (b.Q, b.P)) { Psi = b.Psi })], thickness: thicknesses[0]); // 261230Cl 変更: 厚さも渡す (旧: 表の厚さの欄がいつも "-")
             }
             else
                 FormDiffractionSpotInfo.SetTable(AccVol, [], "The thickness list is empty or invalid.");
@@ -3076,6 +3120,7 @@ public partial class FormImageSimulator : FormBase
     /// (量が変わるときだけ計算し直す)、HRTEM/STEM は保持している結果から作り直す。</summary>
     private void DisplaySelection_Changed(object sender, EventArgs e)
     {
+        if (SkipEvent) return; // 261230Cl 追加: プリセットの適用 (PotentialDisplay) では描き直さない
         if (sender is RadioButton { Checked: false }) return;//RadioButton の CheckedChanged は外れた側でも来るので捨てる
         if (ImageMode == ImageModes.POTENTIAL)
         {

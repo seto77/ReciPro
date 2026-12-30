@@ -343,6 +343,9 @@ des limites</value>
   <data name="saveMovieToolStripMenuItem.Text" xml:space="preserve">
     <value>Enregistrer la vidéo</value>
   </data>
+  <data name="exportModelToolStripMenuItem.Text" xml:space="preserve">
+    <value>Exporter le modèle 3D (3MF/STL/GLB)...</value>
+  </data>
   <data name="saveImageToolStripMenuItem.Text" xml:space="preserve">
     <value>Fichier</value>
   </data>

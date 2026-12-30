@@ -358,6 +358,9 @@
   <data name="saveMovieToolStripMenuItem.Text" xml:space="preserve">
     <value>Сохранить видео</value>
   </data>
+  <data name="exportModelToolStripMenuItem.Text" xml:space="preserve">
+    <value>Экспортировать 3D-модель (3MF/STL/GLB)...</value>
+  </data>
   <data name="saveImageToolStripMenuItem.Text" xml:space="preserve">
     <value>Файл</value>
   </data>

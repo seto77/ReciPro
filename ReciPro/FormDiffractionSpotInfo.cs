@@ -71,9 +71,14 @@ public partial class FormDiffractionSpotInfo : FormBase
     /// <summary>261212Cl 追加: 今の表 (Beams) が空である理由。null = 正常</summary>
     private string currentFailure;
 
+    /// <summary>261230Cl 追加: 今の表 (Beams の Φ) を計算した厚さ (nm)。像シミュレータから開いた表だけで使う。null = 無し</summary>
+    private double? currentThickness;
+
     // public void SetTable(double acc = 0, BetheMethod.Beam[] beams = null) // 261118Cl 変更前
+    // public void SetTable(double acc = 0, BetheMethod.Beam[] beams = null, string failureMessage = null) // 261230Cl 変更前
     /// <param name="failureMessage">261118Cl 追加 (codex2 第 10 回): 動力学の計算が失敗したときの文 (状態の欄に出す。表は呼び出し側が空にして渡す)</param>
-    public void SetTable(double acc = 0, BetheMethod.Beam[] beams = null, string failureMessage = null)
+    /// <param name="thickness">261230Cl 追加: 像シミュレータが beams の計算に使った厚さ (nm)。厚さの欄と CSV の条件の行に出す</param>
+    public void SetTable(double acc = 0, BetheMethod.Beam[] beams = null, string failureMessage = null, double? thickness = null)
     {
         var sw = new Stopwatch();
         sw.Start();
@@ -81,7 +86,8 @@ public partial class FormDiffractionSpotInfo : FormBase
         if (acc != 0)
             AccVol = acc;
         if (beams != null)
-            (Beams, currentFailure) = (beams, failureMessage); // 261212Cl 変更: 理由も表と一緒に持つ (旧: Beams = beams;)
+            // (Beams, currentFailure) = (beams, failureMessage); // 261212Cl 変更: 理由も表と一緒に持つ (旧: Beams = beams;) // 261230Cl 変更前
+            (Beams, currentFailure, currentThickness) = (beams, failureMessage, thickness); // 261230Cl 変更: 厚さも一緒に持つ (単位の切り替えで呼ばれたときも残す)
         if (Beams == null)
             return;
         var electron = (FormDiffractionSimulator?.Source ?? WaveSource.Electron) == WaveSource.Electron; // 261105Cl 追加 (監査 C5)
@@ -122,6 +128,8 @@ public partial class FormDiffractionSpotInfo : FormBase
                     textBoxThickness.Text = FormDiffractionSimulator.numericBoxThickness.Value.ToString();
             }
         }
+        else if (currentThickness is { } nm) // 261230Cl 追加: 像シミュレータから開いた表では、厚さがいつも "-" だった (平行な入射の計算なので、収束半角は "-" のまま)
+            textBoxThickness.Text = nm.ToString();
 
         double coeff = 1 / gamma;
         //260421Cl i 列追加により Ug 系列 index が +1 ずれる (9→10, 10→11, 11→12, 12→13)
