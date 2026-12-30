@@ -944,6 +944,9 @@ jobs:
             ""
             "Details of this and earlier versions: [Release notes](https://seto77.github.io/ReciPro/release-notes/)"
             ""
+            # 261231Cl 追加: SignPath の掲載条件 (https://signpath.org/terms.html) は、リリースのページにも "Code signing policy" の語を求める。消さない
+            "The x64 releases are digitally signed. See the [Code signing policy](https://github.com/seto77/ReciPro/blob/master/CODE_SIGNING.md)."
+            ""
             "| Download | Description |"
             "|---|---|"
             "| **[ReciPro-setup.msi](https://github.com/seto77/ReciPro/releases/download/v.$ver/ReciPro-setup.msi)** | **Recommended.** Installer for ordinary (x64) Windows PCs. |"
