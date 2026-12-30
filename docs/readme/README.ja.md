@@ -62,6 +62,12 @@ https://github.com/user-attachments/assets/6b0234dd-f2d6-49db-b146-bb74cf6021b6
 * **Windows の警告が出たとき**：ダウンロード数の少ない新しいソフトウェアには、SmartScreen や Smart App Control が警告を出すことがあります。ReciPro は [公式のリリースページ](https://github.com/seto77/ReciPro/releases/latest) からだけ入手してください。x64 版にはデジタル署名があります。署名の確かめ方は [コード署名の方針](../../CODE_SIGNING.md) にあります。
 * **macOS** は公式には対応していませんが、Apple Silicon の Mac で、x64 のポータブル版が Wine を使って動いたという報告があります。福島良氏（JAMSTEC）の [設定ガイド](https://github.com/Ryo-fkushima/ReciPro_macOS_memo) と [トラブルシューティング](https://seto77.github.io/ReciPro/ja/troubleshooting/) をご覧ください。
 
+## コード署名ポリシー
+
+[<img src="https://signpath.org/assets/favicon-50x50.png" alt="SignPath" height="20">](https://about.signpath.io/) Windows向けの無償のコード署名は [SignPath.io](https://about.signpath.io/) により、証明書は [SignPath Foundation](https://signpath.org/) により提供されています。
+
+v.4.942以降、リリース成果物（*ReciPro-setup.msi* インストーラとポータブル版 *ReciPro.exe*）は、自動リリースパイプラインの一部としてWindows Authenticodeで署名されています。各署名リクエストは公開前にメンテナが確認し、手動で承認しています。署名の範囲、インストーラの検証方法、不審な成果物の報告方法を含む完全なポリシーは [CODE_SIGNING.md](../../CODE_SIGNING.md) をご覧ください。
+
 ## 引用
 
 研究で ReciPro を使った場合は、次の論文を引用してください。
@@ -84,4 +90,3 @@ AI 連携は、登録するまで動きません。利用すると、チャッ�
 * ReciPro は [MIT ライセンス](../../LICENSE.md) で配布しています。
 * イオン化テーブルと、原子散乱因子の 1 種類は [Temari](https://github.com/seto77/Temari) のデータです。ソフトウェアとは別に CC BY 4.0 で公開されています（[doi:10.5281/zenodo.22643468](https://doi.org/10.5281/zenodo.22643468)、[doi:10.5281/zenodo.22820415](https://doi.org/10.5281/zenodo.22820415)）。ReciPro には、詰め直しと再量子化をしたものを同梱しています。[第三者の著作物の表示](../../THIRD-PARTY-NOTICES.md) をご覧ください。
 * 結晶データ：AMCSD（Downs & Hall-Wallace, 2003, *Am. Mineral.* **88**, 247–250）、COD（[Gražulis et al., 2009](https://doi.org/10.1107/S0021889809016690)、[2012](https://doi.org/10.1093/nar/gkr900)）。
-* Windows 用のコード署名は [SignPath.io](https://about.signpath.io/) が無償で提供し、証明書は [SignPath Foundation](https://signpath.org/) が発行しています。

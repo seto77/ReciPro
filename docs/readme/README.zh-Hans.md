@@ -62,6 +62,12 @@ https://github.com/user-attachments/assets/6b0234dd-f2d6-49db-b146-bb74cf6021b6
 * **Windows 显示警告？** 对于下载人数还不多的软件，SmartScreen 或 Smart App Control 可能会发出警告。请只从[官方发布页面](https://github.com/seto77/ReciPro/releases/latest)下载 ReciPro。x64 版带有数字签名，验证方法见[代码签名策略](../../CODE_SIGNING.md)。
 * **macOS** 不在正式支持范围内，但有用户报告 x64 便携版 ZIP 可通过 Wine 在 Apple Silicon 上运行。请参阅 Ryo Fukushima (JAMSTEC) 的[指南](https://github.com/Ryo-fkushima/ReciPro_macOS_memo)和[故障排除](https://seto77.github.io/ReciPro/zh-Hans/troubleshooting/)。
 
+## 代码签名策略
+
+[<img src="https://signpath.org/assets/favicon-50x50.png" alt="SignPath" height="20">](https://about.signpath.io/) Windows 平台的免费代码签名由 [SignPath.io](https://about.signpath.io/) 提供，证书由 [SignPath Foundation](https://signpath.org/) 颁发。
+
+自 v.4.942 起，发布产物（*ReciPro-setup.msi* 安装程序与便携版 *ReciPro.exe*）会在自动化发布流程中使用 Windows Authenticode 签名，且每次签名请求都由维护者在发布前审核并手动批准。完整策略（包括签名范围、如何验证安装程序以及如何报告可疑产物）请参阅 [CODE_SIGNING.md](../../CODE_SIGNING.md)。
+
 ## 引用
 
 如果您在研究中使用 ReciPro，请引用：
@@ -84,4 +90,3 @@ AI 集成在您注册之前不会启用。使用时，您的聊天内容和 Reci
 * ReciPro 以 [MIT 许可证](../../LICENSE.md)发布。
 * 电离数据表和其中一套原子散射因子来自 [Temari](https://github.com/seto77/Temari)，单独以 CC BY 4.0 许可发布 ([doi:10.5281/zenodo.22643468](https://doi.org/10.5281/zenodo.22643468), [doi:10.5281/zenodo.22820415](https://doi.org/10.5281/zenodo.22820415))。ReciPro 收录的是经过修改（重新打包和重新量化）的副本。请参阅[第三方声明](../../THIRD-PARTY-NOTICES.md)。
 * 晶体数据：AMCSD (Downs & Hall-Wallace, 2003, *Am. Mineral.* **88**, 247–250) 和 COD ([Gražulis et al., 2009](https://doi.org/10.1107/S0021889809016690); [2012](https://doi.org/10.1093/nar/gkr900))。
-* Windows 版的免费代码签名由 [SignPath.io](https://about.signpath.io/) 提供，证书由 [SignPath Foundation](https://signpath.org/) 提供。
