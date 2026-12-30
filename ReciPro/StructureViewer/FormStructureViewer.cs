@@ -259,7 +259,6 @@ public partial class FormStructureViewer : FormBase
 
         glControlMain = glControlMainZsort;
 
-        // splitContainer1.Panel1にglControlを追加
         splitContainer1.SuspendLayout();
         splitContainer1.Panel1.Controls.Add(glControlAxes);
         splitContainer1.Panel1.Controls.Add(glControlLight);
@@ -493,7 +492,6 @@ public partial class FormStructureViewer : FormBase
     #endregion
 
     #region Bounds (境界面)を初期化
-    /// <summary>境界面を初期化</summary>
     private void initBounds()
     {
         sw.Restart();
@@ -563,13 +561,11 @@ public partial class FormStructureViewer : FormBase
 
     #region Bounds (境界面) の GLObjects の生成
 
-    /// <summary>境界面オブジェクトを生成</summary>
     private void setBoundPlanes()
     {
         sw.Restart();
         if (bounds == null)
             return;
-        //境界面を追加
         if (checkBoxShowBoundPlanes.Checked)
         {
             var boundsArray = bounds.Select(b => b.prm.ToArray()).ToArray();
@@ -607,7 +603,6 @@ public partial class FormStructureViewer : FormBase
 
     #region 原子 GLObjectsの生成
 
-    /// <summary>原子オブジェクトを生成</summary>
     public void setAtoms()
     {
         sw.Restart();
@@ -699,7 +694,7 @@ public partial class FormStructureViewer : FormBase
             if (enabledAtoms.Where((b, j) => i != j && a.X == b.X && a.Y == b.Y && a.Z == b.Z && (a.Occ < b.Occ || (a.Occ <= b.Occ && i > j))).Any() == false)
             {
                 var mat = new Material(a.Argb, a.Texture);
-                var radius = a.Radius * 0.1;//nmをAに変換
+                var radius = a.Radius * 0.1;//Åをnmに変換 (261230Cl 訂正)
                 foreach (var pos in a.Atom.Select(v => new V3(v.X, v.Y, v.Z)))
                     list.Add((i, pos, mat, radius));
             }
@@ -725,7 +720,6 @@ public partial class FormStructureViewer : FormBase
         public readonly bool IsInside = isInside;//260731Cl 追加
     }
 
-    /// <summary>結合(Bonds)と配位多面体(Polyhera)オブジェクトを生成</summary>
     private void setBondsAndPolyhedra()
     {
         sw.Restart();
@@ -796,7 +790,7 @@ public partial class FormStructureViewer : FormBase
 
             //中心頂点に対する、頂点のリストを一気に作成
             var dic2 = new Dictionary<int, int[]>();//中心に対する頂点リストのDictionary
-            var coord = new Dictionary<int, int>(); //原子番号と配位数を保存するDictionary
+            var coord = new Dictionary<int, int>(); //原子サイトの番号 (AtomIndex) と配位数を保存するDictionary (261230Cl 訂正)
             //var cArray = dic1[bond.Element1]; // 261230Cl 変更前 (2 行)
             //var vArray = dic1[bond.Element2];
             var cArray = dic1[(bond.Element1, bondTrans, polyTrans)]; // 261230Cl 変更
@@ -841,9 +835,9 @@ public partial class FormStructureViewer : FormBase
                     if (m > 0)
                         lock (lockObj2)
                         {
-                            if (!checkBoxShowBondedAtoms.Checked)
+                            if (!checkBoxShowBondedAtoms.Checked)//範囲外の結合している原子を描画しない場合 (261230Cl 訂正: 下の行のコメントから移した)
                                 dic2.Add(i, vIndices);
-                            else if (!coord.TryGetValue(index, out int n))//まだcoordに何も追加されていない場合か、範囲外の結合している原子を描画しない場合
+                            else if (!coord.TryGetValue(index, out int n))//この原子サイトの配位数がまだ無い場合
                             {
                                 dic2.Add(i, vIndices);
                                 coord.Add(index, m);
@@ -1020,7 +1014,7 @@ public partial class FormStructureViewer : FormBase
         sw.Restart();
         //ボンドを構成する原子だが、描画範囲外のため孤立してしまった原子を削除
 
-        //ボンドを構成するvertex側の原子のシリアル番号を取得
+        //ボンドの両端の原子のシリアル番号を取得 (261230Cl 訂正)
         //var vertexSerials = GLObjectsP //260403Cl ToHashSetに変更 (線形検索→O(1)ルックアップ)
         //    .Where(obj => obj is Cylinder)
         //    .SelectMany(obj => new[] { (obj.Tag as bondID).SerialNumber1, (obj.Tag as bondID).SerialNumber2 })
@@ -1116,7 +1110,6 @@ public partial class FormStructureViewer : FormBase
     #endregion
 
     #region GLObjectsをシェーダに転送
-    /// <summary>GLObjectsを転送する</summary>
     private void transferGLObjects()
     {
         glControlMain.MakeCurrent();
@@ -1130,7 +1123,6 @@ public partial class FormStructureViewer : FormBase
     #endregion
 
     #region 単位格子面オブジェクトを生成
-    /// <summary>単位格子面オブジェクトを生成</summary>
     private void setUnitCellPlanes()
     {
         sw.Restart();
@@ -1239,7 +1231,6 @@ public partial class FormStructureViewer : FormBase
 
     #region 結晶格子面 GLObjectsの生成
 
-    /// <summary>格子面オブジェクトを生成</summary>
     public void SetLatticePlanes()
     {
         sw.Restart();
@@ -1289,7 +1280,7 @@ public partial class FormStructureViewer : FormBase
 
                     plane.Tag = edge.Tag = new latticeID();
 
-                    // ZSortの時は、order = 3で64分割
+                    // ZSortの時は、order = 3で72n個の三角形 (nは面の頂点の数) に分割 (261230Cl 訂正)
                     // (260319Cl) ZSORT モードのみ Decompose; PPLL では元の Polygon (TriangleFan) をそのまま使う
                     // var planesSub = plane.Decompose(glControlMain.FragShader == GLControlAlpha.FragShaders.ZSORT ? 3 : 0);
                     Polygon[] planesSub = glControlMain.FragShader == GLControlAlpha.FragShaders.ZSORT
@@ -1313,7 +1304,6 @@ public partial class FormStructureViewer : FormBase
 
     #region 結晶格子軸を生成
 
-    /// <summary>格子軸GLControlを生成</summary>
     private void setAxesControl()
     {
         sw.Restart();
@@ -1341,7 +1331,7 @@ public partial class FormStructureViewer : FormBase
     #region 結晶構造をセッティング (SetGLObjects)
 
     /// <summary>結晶構造をセッティング</summary>
-    /// <param name="_crystal">nullでない場合は、Bounds と Lattice planes に関するコントロールがリセットされる</param>
+    /// <param name="_crystal">nullでない場合は、原子座標の表・凡例・表示する原子のリスト・ラベルのチェックも更新する (261230Cl 訂正)</param>
     public void SetGLObjects(Crystal _crystal = null)
     {
         if (skipSetCrystal) return;
@@ -1359,17 +1349,17 @@ public partial class FormStructureViewer : FormBase
             textBoxCalcInformation.AppendText($"Calculate coordinates table: {sw.ElapsedMilliseconds} ms.\r\n");
         }
 
-        GLObjects.Clear(); //GLObjectsを初期化
+        GLObjects.Clear();
 
-        initAxesMatrix(); //結晶軸マトリックスを初期化
+        initAxesMatrix();
 
-        setUnitCellPlanes();//単位格子面の描画
+        setUnitCellPlanes();
 
-        initBounds();//境界条件を初期化;
+        initBounds();
 
-        SetLatticePlanes();//格子面オブジェクトを生成
+        SetLatticePlanes();
 
-        setBoundPlanes();//境界面オブジェクトを生成
+        setBoundPlanes();
 
         if (_crystal != null)
         {
@@ -1378,11 +1368,11 @@ public partial class FormStructureViewer : FormBase
             setCheckBoxShowLabelState();
         }
 
-        setAtoms();//原子オブジェクトを生成
+        setAtoms();
 
-        setBondsAndPolyhedra();//結合と多面体オブジェクトを生成
+        setBondsAndPolyhedra();
 
-        setLabel();//ラベルを生成
+        setLabel();
 
         removeObjects();//余計な原子を削除
 
@@ -1390,16 +1380,15 @@ public partial class FormStructureViewer : FormBase
 
         toolStripStatusLabelInitialization.Text = GLObjects.Count + " objects were created (" + StatusBarHelper.FormatElapsed(sw.Elapsed) + ")";// 260520Cl 時間表記を統一
 
-        transferGLObjects(); //
+        transferGLObjects();
 
-        setAxesControl();//結晶軸を表示するGLControl
+        setAxesControl();
 
         Draw();
     }
     #endregion
 
     #region Draw
-    /// <summary>OpenGLによる描画を行う。</summary>
     public void Draw()
     {
         var sw = new Stopwatch();
@@ -1469,23 +1458,31 @@ public partial class FormStructureViewer : FormBase
     private static V4 getRotation(MouseEventArgs e, Size size, Point lastPos, bool ignoreZRotation)
     {
         double dx = e.X - lastPos.X, dy = lastPos.Y - e.Y;
-        if (ignoreZRotation)
+        // 261230Cl 変更前
+        //if (ignoreZRotation)
+        //    return new V4(-dy, dx, 0, Math.Sqrt(dx * dx + dy * dy) / 360 * Math.PI);
+        //else
+        //{
+        //    double x = e.X - size.Width / 2.0, y = e.Y - size.Height / 2.0, r = Math.Min(size.Width / 2.0, size.Height / 2.0);
+        //    if (r * r * 0.7 > x * x + y * y)
+        //        return new V4(-dy, dx, 0, Math.Sqrt(dx * dx + dy * dy) / 360 * Math.PI);
+        //    else
+        //    {
+        //        double lastx = lastPos.X - size.Width / 2.0, lasty = lastPos.Y - size.Height / 2.0;
+        //        var angle = Math.Atan2(x, y) - Math.Atan2(lastx, lasty);
+        //        return new V4(0, 0, 1, angle);
+        //    }
+        //}
+        // 261230Cl 変更: 同じ式を返す 2 つの分岐をまとめ、入れ子をなくした
+        double x = e.X - size.Width / 2.0, y = e.Y - size.Height / 2.0, r = Math.Min(size.Width / 2.0, size.Height / 2.0);
+        if (ignoreZRotation || r * r * 0.7 > x * x + y * y)
             return new V4(-dy, dx, 0, Math.Sqrt(dx * dx + dy * dy) / 360 * Math.PI);
-        else
-        {
-            double x = e.X - size.Width / 2.0, y = e.Y - size.Height / 2.0, r = Math.Min(size.Width / 2.0, size.Height / 2.0);
-            if (r * r * 0.7 > x * x + y * y)
-                return new V4(-dy, dx, 0, Math.Sqrt(dx * dx + dy * dy) / 360 * Math.PI);
-            else
-            {
-                double lastx = lastPos.X - size.Width / 2.0, lasty = lastPos.Y - size.Height / 2.0;
-                var angle = Math.Atan2(x, y) - Math.Atan2(lastx, lasty);
-                return new V4(0, 0, 1, angle);
-            }
-        }
+
+        double lastx = lastPos.X - size.Width / 2.0, lasty = lastPos.Y - size.Height / 2.0;
+        return new V4(0, 0, 1, Math.Atan2(x, y) - Math.Atan2(lastx, lasty));
     }
 
-    /// <summary>ピクチャーボックスをクリックしたとき原子の配位環境などを表示する</summary>
+    /// <summary>原子を左ダブルクリックしたとき、その配位環境などを表示する (261230Cl 訂正)</summary>
     private void glControlMain_MouseDown(object sender, MouseEventArgs e)
     {
         if (e.Button == MouseButtons.Left && e.Clicks == 2)
@@ -1613,7 +1610,6 @@ public partial class FormStructureViewer : FormBase
 
     #region イメージ保存orコピー
 
-    // イメージを保存する
     private void saveImageToolStripMenuItem_Click(object sender, EventArgs e)
     {
         Bitmap bmp = null;
@@ -1668,7 +1664,7 @@ public partial class FormStructureViewer : FormBase
 
     //260803Cl 追加: 表示中の構造モデルを 3D プリント用に書き出す (Phase 0: バイナリSTL / Phase 1: 3MF色分け)。
     //表示メッシュ (原子=Sphere, 結合=Cylinder, 配位多面体=Polyhedron など閉じた立体) をそのまま出力する。
-    //単位胞枠 (Lines)・ラベル (TextObject)・境界面/格子面 (Polygon) は印刷できないため対象外。
+    //ラベル (TextObject)・境界面/格子面 (Polygon) は印刷できないため対象外。単位胞枠 (Lines) は円柱に変換して含められる (261230Cl 訂正)。
     //260804Cl 変更: オプション選択フォーム全面化 (要素選択/多面体スタイル/細結合の増径/形式選択)。旧実装は commit 811e8396 参照
     private void exportModelToolStripMenuItem_Click(object sender, EventArgs e)
     {
@@ -1909,21 +1905,22 @@ public partial class FormStructureViewer : FormBase
         */
     }
 
-    private void pageSetupToolStripMenuItem_Click(object sender, EventArgs e)
-    {
-        if (pageSetupDialog1.ShowDialog() == DialogResult.OK)
-            printDocument1.PrinterSettings = pageSetupDialog1.PrinterSettings;
-    }
-
-    private void printPerviewToolStripMenuItem_Click(object sender, EventArgs e) =>
-        // 印刷プレビューを表示
-        printPreviewDialog1.ShowDialog();
-
-    private void printToolStripMenuItem_Click(object sender, EventArgs e)
-    {
-        if (printDialog1.ShowDialog() == DialogResult.OK)
-            printDocument1.Print();
-    }
+    // 261230Cl 変更前: 下の 3 つは、対応するメニュー項目が Designer に無く、どこからも呼ばれない
+    //private void pageSetupToolStripMenuItem_Click(object sender, EventArgs e)
+    //{
+    //    if (pageSetupDialog1.ShowDialog() == DialogResult.OK)
+    //        printDocument1.PrinterSettings = pageSetupDialog1.PrinterSettings;
+    //}
+    //
+    //private void printPerviewToolStripMenuItem_Click(object sender, EventArgs e) =>
+    //    // 印刷プレビューを表示
+    //    printPreviewDialog1.ShowDialog();
+    //
+    //private void printToolStripMenuItem_Click(object sender, EventArgs e)
+    //{
+    //    if (printDialog1.ShowDialog() == DialogResult.OK)
+    //        printDocument1.Print();
+    //}
 
     #endregion 印刷関連
 
@@ -1962,7 +1959,6 @@ public partial class FormStructureViewer : FormBase
         SetGLObjects(null);
     }
 
-    /// <summary>境界面のコントロールに変化があったとき</summary>
     private void BoundControl_BoundsChanged(object sender, EventArgs e)
     {
         if (SkipEvent)
@@ -2044,7 +2040,6 @@ public partial class FormStructureViewer : FormBase
     #endregion
 
     #region 凡例の描画
-    /// <summary>凡例部分の描画</summary>
     private void SetLegend()
     {
         sw.Restart();
@@ -2085,7 +2080,6 @@ public partial class FormStructureViewer : FormBase
             if (legendControls.Count < atoms.Count)
                 for (int i = legendControls.Count; i < atoms.Count; i++)
                 {
-                    //GLControlAlpha作成
                     legendControls.Add(new GLControlAlpha
                     {
                         AllowMouseRotation = false,
@@ -2100,15 +2094,11 @@ public partial class FormStructureViewer : FormBase
                     legendControls[i].SkipRendering = true;
                     legendControls[i].MouseDown += legendControl_MouseClick;
 
-                    //Label作成
                     legendLabels.Add(new Label { Font = Font, AutoSize = true });
-                    //FlowLayoutPanel作成
-
                     legendPanels.Add(new FlowLayoutPanel { AutoSize = true, AutoSizeMode = AutoSizeMode.GrowAndShrink, FlowDirection = FlowDirection.TopDown, Margin = new Padding(1, 1, 1, 8), });
                     legendPanels[i].Controls.AddRange([legendControls[i], legendLabels[i]]);
 
                 }
-            //追加ここまで
 
             glControlMain.SkipRendering = true;
             flowLayoutPanelLegend.SuspendLayout();
@@ -2208,30 +2198,42 @@ public partial class FormStructureViewer : FormBase
     #region 描画品質を決定
     private void comboBoxRenderingQuality_SelectedIndexChanged(object sender, EventArgs e)
     {
-        if (comboBoxRenderingQuality.SelectedIndex == 0)
+        // 261230Cl 変更前
+        //if (comboBoxRenderingQuality.SelectedIndex == 0)
+        //{
+        //    Cone.Default = (1, 16);
+        //    Cylinder.Default = (1, 16);
+        //    Sphere.DefaultSlices = 3;
+        //    if (glControlMainDDP != null)
+        //        glControlMainDDP.DualDepthPeelingPasses = 24; // (260319Ch) 軽量設定でも前後 48 層までは peel できるようにする
+        //}
+        //else if (comboBoxRenderingQuality.SelectedIndex == 1)
+        //{
+        //    Cone.Default = (1, 24);
+        //    Cylinder.Default = (1, 24);
+        //    Sphere.DefaultSlices = 4;
+        //    if (glControlMainDDP != null)
+        //        glControlMainDDP.DualDepthPeelingPasses = 48; // (260319Ch) 標準設定では前後 96 層まで peel して色破綻を減らす
+        //}
+        //else
+        //{
+        //    Cone.Default = (1, 48);
+        //    Cylinder.Default = (1, 48);
+        //    Sphere.DefaultSlices = 6;
+        //    if (glControlMainDDP != null)
+        //        glControlMainDDP.DualDepthPeelingPasses = 96; // (260319Ch) 高品質設定では前後 192 層相当まで peel して重なりの深い場面に対応する
+        //}
+        // 261230Cl 変更: 同じ形の 3 つの分岐を、値の表にした
+        var (stacks, sphereSlices, peelPasses) = comboBoxRenderingQuality.SelectedIndex switch
         {
-            Cone.Default = (1, 16);
-            Cylinder.Default = (1, 16);
-            Sphere.DefaultSlices = 3;
-            if (glControlMainDDP != null)
-                glControlMainDDP.DualDepthPeelingPasses = 24; // (260319Ch) 軽量設定でも前後 48 層までは peel できるようにする
-        }
-        else if (comboBoxRenderingQuality.SelectedIndex == 1)
-        {
-            Cone.Default = (1, 24);
-            Cylinder.Default = (1, 24);
-            Sphere.DefaultSlices = 4;
-            if (glControlMainDDP != null)
-                glControlMainDDP.DualDepthPeelingPasses = 48; // (260319Ch) 標準設定では前後 96 層まで peel して色破綻を減らす
-        }
-        else
-        {
-            Cone.Default = (1, 48);
-            Cylinder.Default = (1, 48);
-            Sphere.DefaultSlices = 6;
-            if (glControlMainDDP != null)
-                glControlMainDDP.DualDepthPeelingPasses = 96; // (260319Ch) 高品質設定では前後 192 層相当まで peel して重なりの深い場面に対応する
-        }
+            0 => (16, 3, 24), // (260319Ch) 軽量設定でも前後 48 層までは peel できるようにする
+            1 => (24, 4, 48), // (260319Ch) 標準設定では前後 96 層まで peel して色破綻を減らす
+            _ => (48, 6, 96), // (260319Ch) 高品質設定では前後 192 層相当まで peel して重なりの深い場面に対応する
+        };
+        Cone.Default = (1, stacks);
+        Cylinder.Default = (1, stacks);
+        Sphere.DefaultSlices = sphereSlices;
+        glControlMainDDP?.DualDepthPeelingPasses = peelPasses;
         if (atomControl != null)
             SetGLObjects(formMain.crystalControl.Crystal);
     }
@@ -2464,7 +2466,6 @@ public partial class FormStructureViewer : FormBase
             Clipboard.SetDataObject(glControlMain.GenerateBitmap(true)); // 261105Cl 変更: 描き直してから読む
     }
 
-    /// <summary>角度をリセットする</summary>
     private void toolStripButtonResetRotation_Click(object sender, EventArgs e) => formMain.SetRotation(new Matrix3D());
 
     private void FormStructureViewer_ResizeBegin(object sender, EventArgs e)
@@ -2483,10 +2484,10 @@ public partial class FormStructureViewer : FormBase
         sizeControl1.Value = glControlMain.ClientSize;
         SkipEvent = false;
     }
-    private void splitContainer1_Panel1_ClientSizeChanged(object sender, EventArgs e)
-    {
-
-    }
+    //private void splitContainer1_Panel1_ClientSizeChanged(object sender, EventArgs e) // 261230Cl 変更前: 中身が空で、どこからも結ばれていない
+    //{
+    //
+    //}
 
     // 260521Cl: numericBoxClientWidth_ValueChanged → sizeControl1_ValueChanged へ改名 (numericBoxClientWidth/Height を sizeControl1 に置換したため)
     private void sizeControl1_ValueChanged(object sender, EventArgs e)

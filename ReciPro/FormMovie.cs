@@ -14,7 +14,7 @@ namespace ReciPro;
 public partial class FormMovie : FormBase
 {
     public FormMain FormMain;
-    public Form Caller;//呼び出し元
+    public Form Caller;
 
     public Control Target;
 

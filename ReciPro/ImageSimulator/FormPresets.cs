@@ -90,10 +90,12 @@ public partial class FormPresets : FormBase
             listBox.Items.RemoveAt(index);
             if (listBox.Items.Count != 0)
             {
-                if (index == 0)
-                    listBox.SelectedIndex = 0;
-                else
-                    listBox.SelectedIndex = index - 1;
+                // 261230Cl 変更前
+                //if (index == 0)
+                //    listBox.SelectedIndex = 0;
+                //else
+                //    listBox.SelectedIndex = index - 1;
+                listBox.SelectedIndex = Math.Max(0, index - 1); // 261230Cl 変更
             }
         }
     }
@@ -146,12 +148,19 @@ public partial class FormPresets : FormBase
 
     private void listBox_SelectedIndexChanged(object sender, EventArgs e)
     {
-        if (listBox.SelectedItem != null)
+        // 261230Cl 変更前
+        //if (listBox.SelectedItem != null)
+        //{
+        //    PresetName = ((ImageSimulatorSetting)listBox.SelectedItem).Name;
+        //
+        //    if (!checkBoxManageList.Checked)
+        //        ((ImageSimulatorSetting)listBox.SelectedItem).Apply(FormImageSimulator);
+        //}
+        if (listBox.SelectedItem is ImageSimulatorSetting setting) // 261230Cl 変更
         {
-            PresetName = ((ImageSimulatorSetting)listBox.SelectedItem).Name;
-
+            PresetName = setting.Name;
             if (!checkBoxManageList.Checked)
-                ((ImageSimulatorSetting)listBox.SelectedItem).Apply(FormImageSimulator);
+                setting.Apply(FormImageSimulator);
         }
     }
 }
@@ -259,7 +268,6 @@ public partial struct ImageSimulatorSetting
     [MemoryPackConstructor]
     public ImageSimulatorSetting() { }
 
-    //コンストラクタ
     public ImageSimulatorSetting(string name, FormImageSimulator f)
     {
         Name = name;
@@ -365,7 +373,7 @@ public partial struct ImageSimulatorSetting
         f.STEM_SliceThickness = SliceThicknessForInelastic;
 
         //STEM probe sampling と STEM-EDX (260802Cl 追加)。順序に意味がある:
-        //角度分解能 → EdxEnabled (候補一覧を作る) → チャネル復元 (積集合のみ)。
+        //角度分解能 → EdxEnabled (候補一覧を作る)。チャネル復元 (積集合のみ) は、EdxChannels が未使用になったので今は行わない (261230Cl 訂正)
         // if (AngularResolution > 0) f.STEM_AngularResolution = AngularResolution; // 261225Cl 変更前
         f.STEM_AngularResolution = StemAngleManual ? AngularResolution : 0; // 261225Cl 変更: 0 = 自動
         if (StemHolzLayers != null) f.STEM_Method = StemMethod; // 261219Cl 追加 // 261225Cl 変更: HOLZ の層と弾性散乱角の上限をやめた
@@ -377,7 +385,7 @@ public partial struct ImageSimulatorSetting
 
     #region TEM パラメータのファイル (XML) の読み書き 261105Cl 追加 (監査 E7: メニューの Load/Save TEM parameters)
     //人が読めて、別の PC・共同研究者と共有できるよう XML にする (プリセット・起動時の復元は従来どおりレジストリの MemoryPack blob)。
-    //書くのはこの構造体の公開フィールドのうち [XmlIgnore] (未使用の Native・EdxChannels) 以外のすべて。
+    //書くのはこの構造体の公開フィールドのうち [XmlIgnore] (未使用の Native・EdxChannels・StemElasticLimit) 以外のすべて。 (261230Cl 訂正)
     //フィールドを足せば自動的にファイルにも入る。読むときは、ファイルに無い項目 (古い版のファイル) を defaults の値にし、
     //知らない項目 (新しい版のファイル) は無視する。
 

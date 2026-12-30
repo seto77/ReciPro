@@ -509,7 +509,7 @@ public class McpServerTests
             Assert.Contains(Directory.GetFiles((string)r["result_directory"], "show_*.mcr"), f => File.ReadAllText(f).Contains("_set(s, 'AngularResolution', 0)"));
             File.WriteAllText(oldManifest, saved);
         }
-        // 値の誤りと、使えない方法の指定は、仕事を始める前に断る
+        // 無くなった引数は、仕事を始める前に断る (261230Cl 訂正)
         foreach (var gone in new[] { "elastic_limit_mrad", "holz_layers" }) // 261225Cl 変更: 行列共有の以前の設定は無くなった
             Assert.NotNull(s.Call("simulate_stem", new JsonObject { ["crystal_id"] = si, [gone] = 1 })["structuredContent"]!["error"]);
 
@@ -671,7 +671,7 @@ public class McpServerTests
             Assert.Equal(policy != "strict", listing["content"].ToJsonString().Contains("reflections"));
         }
 
-        // 注記: by_origin では計算で選んだ指数・間隔を書かない。strict は符号だけ。要約の欄は strict で ID と経過の秒だけ
+        // 注記: by_origin では計算で選んだ指数・間隔を書かない。strict は許した符号だけで、ほかは NOTES_WITHHELD にまとめる。要約の欄は strict で ID と経過の秒だけ (261230Cl 訂正)
         foreach (var policy in new[] { null, "strict", "all" })
         {
             Policy(policy);
@@ -732,8 +732,10 @@ public class McpServerTests
         Assert.NotNull(Structure()["formula"]);
 
         // 261220Cl 追加 (codex2 a32 §1-1): その場で答える道具も、by_origin では私有の名前・ラベル・ファイル名を、本文と構造化データのどちらにも書かない
-        JsonArray Ref(int[] hkl, double deg) => [new JsonObject { ["hkl"] = A(hkl), ["angle_deg"] = deg }];
-        var spots = Ref([2, 0, 0], 0); spots.Add(Ref([0, 2, 0], 90)[0]!.DeepClone());
+        // 261230Cl 変更前
+        // JsonArray Ref(int[] hkl, double deg) => [new JsonObject { ["hkl"] = A(hkl), ["angle_deg"] = deg }];
+        // var spots = Ref([2, 0, 0], 0); spots.Add(Ref([0, 2, 0], 90)[0]!.DeepClone());
+        JsonArray spots = [new JsonObject { ["hkl"] = A(2, 0, 0), ["angle_deg"] = 0 }, new JsonObject { ["hkl"] = A(0, 2, 0), ["angle_deg"] = 90 }]; // 261230Cl 変更
         foreach (var (tool, args) in new (string, JsonObject)[]
         {
             ("crystal_structure", new() { ["crystal_id"] = id }),
@@ -1077,7 +1079,9 @@ public class McpServerTests
         // 並べ方と絞り込み
         var si2 = s.CallOk("powder_pattern", new JsonObject { ["crystal_id"] = si, ["sort_by"] = "intensity", ["min_relative_intensity"] = 15, ["max_peaks"] = 3 });
         Assert.Equal(3, (int)si2["returned_peaks"]!);
-        Assert.True(si2["peaks"]!.AsArray().Select(x => (double)x!["relative_intensity"]!).Zip(si2["peaks"]!.AsArray().Skip(1).Select(x => (double)x!["relative_intensity"]!)).All(t => t.First >= t.Second));
+        // Assert.True(si2["peaks"]!.AsArray().Select(x => (double)x!["relative_intensity"]!).Zip(si2["peaks"]!.AsArray().Skip(1).Select(x => (double)x!["relative_intensity"]!)).All(t => t.First >= t.Second)); // 261230Cl 変更前
+        double[] sorted = [.. si2["peaks"]!.AsArray().Select(x => (double)x!["relative_intensity"]!)]; // 261230Cl 変更
+        Assert.True(sorted.Zip(sorted.Skip(1)).All(t => t.First >= t.Second));
 
         // 石英: 4 指数で、d の等しい (1 0 -1 1) と (0 1 -1 1) (Laue 群 -3m1 で非等価) を 1 本に、最強
         var q = s.CallOk("powder_pattern", new JsonObject { ["crystal_id"] = s.ResolveId("石英"), ["two_theta_max_deg"] = 30 })["peaks"]!.AsArray();
@@ -1300,7 +1304,6 @@ public class McpServerTests
         Assert.Equal("INVALID_ARGUMENT", (string)st["error"]!["code"]);
     }
 
-    /// <summary>261211Cl 追加: 数の配列を許容幅で比べる</summary>
     /// <summary>261211Cl 追加 (機能 6 使い勝手): 読み込んだ結晶を接続をまたいで覚える (写しから読み直す・一覧・忘れる)、show_result のマクロ (ReciPro は起こさない)</summary>
     [Fact]
     public void KeepCrystalsAndShowResult()
@@ -1438,6 +1441,7 @@ public class McpServerTests
         Assert.Equal(227, (int)s4.CallOk("crystal_structure", new JsonObject { ["crystal_id"] = (string)r4["crystal_id"] })["space_group_number"]!);
     }
 
+    /// <summary>261211Cl 追加: 数の配列を許容幅で比べる (261230Cl 訂正)</summary>
     sealed class Tol(double eps) : IEqualityComparer<double>
     {
         public bool Equals(double x, double y) => Math.Abs(x - y) <= eps;

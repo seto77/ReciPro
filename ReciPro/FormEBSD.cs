@@ -397,7 +397,7 @@ public partial class FormEBSD : FormBase
     /// <summary>expPbmp.GetImage() が返す表示用 Bitmap への借用参照 (内部キャッシュ destBmp。Dispose 禁止)。260724Cl 追加</summary>
     private Bitmap expImage = null;
 
-    /// <summary>輝度 (Max intensity) トラックバー値→実強度の対数変換係数。260724Cl 追加 (FormDiffractionSimulatorGeometry と同形)</summary>
+    // <summary>輝度 (Max intensity) トラックバー値→実強度の対数変換係数。260724Cl 追加 (FormDiffractionSimulatorGeometry と同形) (261230Cl 訂正)</summary>
     // private double expTrackbarConstantA = 0, expTrackbarConstantB = 1; // 260920Cl 変更前: 実測画像の輝度トラックバーは対数スケールだった
     /// <summary>260920Cl 変更: 実測画像の実レンジ (平坦化後の値で測る)。輝度トラックバーはこのレンジに対するリニアな % で動く</summary>
     private double expImageMin = 0, expImageMax = 1;
@@ -413,7 +413,7 @@ public partial class FormEBSD : FormBase
     /// 実測画像を読み込み直すと全部消える (作者指示)</summary>
     private readonly List<EbsdZoneAxisPick> zoneAxisPicks = [];
 
-    /// <summary>Shift + 左ダブルクリックで選択中の点 (indexControlZoneAxis の編集対象)。-1 で未選択</summary>
+    /// <summary>左クリックで選択中の点 (indexControlZoneAxis の編集対象)。-1 で未選択 (261230Cl 訂正)</summary>
     private int selectedZoneAxisPick = -1;
 
     /// <summary>直近の晶帯軸探索の解。候補行を選んだときに幾何も適用するために保持する</summary>
@@ -889,9 +889,11 @@ public partial class FormEBSD : FormBase
             int defaultIndex = comboBoxMasterPatternGrid.FindStringExact("384"); // 261223Cl 変更 (作者の決定): 256 では点の間隔 (約 0.6°) が粗く、細い線と帯の縁がぼける
             comboBoxMasterPatternGrid.SelectedIndex = defaultIndex >= 0 ? defaultIndex : 0;
         }
-        if (comboBoxMonteCarloDepthMode != null && comboBoxMonteCarloDepthMode.SelectedIndex < 0 && comboBoxMonteCarloDepthMode.Items.Count > 0)
+        //if (comboBoxMonteCarloDepthMode != null && comboBoxMonteCarloDepthMode.SelectedIndex < 0 && comboBoxMonteCarloDepthMode.Items.Count > 0) // 261230Cl 変更前
+        if (comboBoxMonteCarloDepthMode is { SelectedIndex: < 0, Items.Count: > 0 }) // 261230Cl 変更
             comboBoxMonteCarloDepthMode.SelectedIndex = (int)monteCarloDistributionDepthMode; // 260919Cl 追加: 既定 = 最後の非弾性散乱 (従来動作)
-        if (comboBoxMasterPattern2DHemisphere != null && comboBoxMasterPattern2DHemisphere.SelectedIndex < 0 && comboBoxMasterPattern2DHemisphere.Items.Count > 0)
+        //if (comboBoxMasterPattern2DHemisphere != null && comboBoxMasterPattern2DHemisphere.SelectedIndex < 0 && comboBoxMasterPattern2DHemisphere.Items.Count > 0) // 261230Cl 変更前
+        if (comboBoxMasterPattern2DHemisphere is { SelectedIndex: < 0, Items.Count: > 0 }) // 261230Cl 変更
             comboBoxMasterPattern2DHemisphere.SelectedIndex = 0; // (260322Ch) MasterPattern2D の初期表示半球を +Z にそろえる
         #region MasterPattern3D control // (260322Ch)
         if (glControlMasterPattern3D == null && panelMasterPattern3D != null)
@@ -982,7 +984,7 @@ public partial class FormEBSD : FormBase
         glObjects.Add(sample);
 
         //検出器の傾き
-        var (sinDetTilt, cosDetTilt) = Math.SinCos(DetTilt);
+        // var (sinDetTilt, cosDetTilt) = Math.SinCos(DetTilt); // 261230Cl 未使用 (すぐ下の旧コードだけが使う)
         // var detector = new Cylinder(new V3(0, -DetY, -DetZ), new V3(0, sinDetTilt, -cosDetTilt), DetR, new Material(C4.GreenYellow, 0.7), DrawingMode.Surfaces, true, 2, 180); // 260723Cl 変更前: 円盤 (半径 DetR)
         // 260723Cl 変更: 矩形検出器 (halfW×halfH) を薄い直方体で描画。面内基底は縁描画と同じ RotX(-DetTilt) を使う
         double halfW = DetHalfWidth, halfH = DetHalfHeight;
@@ -1228,7 +1230,7 @@ public partial class FormEBSD : FormBase
     /// <summary>実測画像読み込みで DetWidth/DetHeight を連続設定する際の再入抑止。260724Cl 追加</summary>
     private bool skipDetectorGeometryEvent = false;
 
-    /// <summary>サンプルや検出器の幾何学条件が変更されたとき</summary>
+    /// <summary>検出器の幾何学条件が変更されたとき (試料傾斜は numericBoxSampleTilt_ValueChanged) (261230Cl 訂正)</summary>
     // private void numericBoxDetRadius_ValueChanged(object sender, EventArgs e) // 260723Cl 旧名: numericBoxDetRadius 廃止に伴い改名
     private void numericBoxDetectorGeometry_ValueChanged(object sender, EventArgs e)
     {
@@ -1353,8 +1355,9 @@ public partial class FormEBSD : FormBase
         Draw();
     }
 
-    /// <summary>表面非晶質層の厚さ変更。BSE は保持しているので MC を再実行せずに再ビニングして再描画する。260919Cl 追加</summary>
     private readonly System.Windows.Forms.Timer amorphousLayerDebounce = new() { Interval = 200 }; // 260919Cl 追加 (codex 助言): 上下ボタン連打で毎回 全 BSE を再ビニングしない
+
+    /// <summary>表面非晶質層の厚さ変更。BSE は保持しているので MC を再実行せずに再ビニングして再描画する。260919Cl 追加</summary>
     private void NumericBoxAmorphousLayer_ValueChanged(object sender, EventArgs e)
     {
         if (BSEs == null || BSEs.Length == 0) return;
@@ -1625,10 +1628,11 @@ public partial class FormEBSD : FormBase
     /// <summary>DetTilt/SmpTilt から回転係数を再計算する。260325Cl 追加 (260726Cl: 本体は EbsdPatternComposer へ移設)</summary>
     private void UpdateEbsdTiltCoeffs() => patternComposer.UpdateTiltCoefficients(DetTilt, SmpTilt, DetY, DetZ);
 
+    private const int MaxPatternRasterSize = 2048;
+
     /// <summary>EBSD パターン計算に使うラスターサイズ。260723Cl 追加
     /// 260724Cl 変更: 検出器ピクセル数 → graphicsBox の画面ピクセル数 (パターンを検出器矩形でなく視野全体に描くため)。
     /// メモリ・速度保護のため最大辺 MaxPatternRasterSize にアスペクト比を保ってクランプする。</summary>
-    private const int MaxPatternRasterSize = 2048;
     private (int Width, int Height) PatternRasterSize
     {
         get
@@ -1836,7 +1840,6 @@ public partial class FormEBSD : FormBase
 
         #region 画像のコントラストやスケールを設定
         var colorScale = comboBoxScale.SelectedIndex;
-        //GrayかColorか
         if (colorScale == 0)
             Pbmp.SetScaleGray();
         else if (colorScale == 1)
@@ -1846,7 +1849,6 @@ public partial class FormEBSD : FormBase
         else
             Pbmp.SetScaleFire();
 
-        //Negativeかどうか
         Pbmp.IsNegative = comboBoxGradient.SelectedIndex == 1;
 
         // var maxRatio = (double)trackBarIntensityBrightnessMax.Value / trackBarIntensityBrightnessMax.Maximum; // 260920Cl 変更前
@@ -1913,7 +1915,6 @@ public partial class FormEBSD : FormBase
     #endregion
 
     #region プロジェクション行列の設定
-    /// <summary>プロジェクション行列の設定を行う。</summary>
     public bool SetProjection(Graphics g = null)
     {
         // if (g != null && graphicsBox.ClientSize.Width != 0 && graphicsBox.ClientSize.Height != 0) // 260725Cl 変更前
@@ -2214,7 +2215,8 @@ public partial class FormEBSD : FormBase
     /// <summary>検出器座標で与えられた座標ptが、画面内に含まれるかどうかを返す</summary>
     private bool IsScreenArea(in PointD pt, int margin = 0)
     {
-        var clientPt = convertDetectorToScreen(pt);
+        //var clientPt = convertDetectorToScreen(pt); // 261230Cl 変更前
+        var clientPt = convertDetectorToScreen(pt.X, pt.Y); // 261230Cl 変更
         return clientPt.X > margin && clientPt.Y > margin
             //&& clientPt.X < graphicsBox.ClientRectangle.Width - margin // 260725Cl 変更前
             //&& clientPt.Y < graphicsBox.ClientRectangle.Height - margin;
@@ -2235,8 +2237,9 @@ public partial class FormEBSD : FormBase
         return new(px, py);
     }
 
-    /// <summary>検出器(Detector)上の位置 (mm)を画面(Screen)上の点(pixel)に変換</summary>
-    private PointD convertDetectorToScreen(in PointD pt) => convertDetectorToScreen(pt.X, pt.Y);
+    // 261230Cl 変更前 (唯一の呼び出し元 IsScreenArea へ展開)
+    // <summary>検出器(Detector)上の位置 (mm)を画面(Screen)上の点(pixel)に変換</summary>
+    //private PointD convertDetectorToScreen(in PointD pt) => convertDetectorToScreen(pt.X, pt.Y);
 
     /// <summary>画面(Screen)上の点(pixel)を表示パターン座標 (mm) に変換 (convertDetectorToScreen の逆変換)。260723Cl 追加</summary>
     // 260725Cl 変更: 基準を graphicsBox.ClientSize → CanvasSize へ (順変換 convertDetectorToScreen 側だけがオフスクリーン対応になり規約が割れていた。
@@ -2344,7 +2347,7 @@ public partial class FormEBSD : FormBase
             mouseRangeEnd = e.Location;
             int dx = Math.Abs(mouseRangeStart.X - mouseRangeEnd.X), dy = Math.Abs(mouseRangeStart.Y - mouseRangeEnd.Y);
             if (dx < 3 && dy < 3)
-                //縮小: クリック点を新しい画面中心にして表示解像度 (mm/px) を 2 倍
+                //縮小: クリック点を新しい画面中心にして表示解像度 (mm/px) を 1.2 倍 (GraphicsBox.ClickZoomOutFactor) (261230Cl 訂正)
                 //SetView(convertScreenToDetector(new PointD(e.X, e.Y)), Resolution * 2); // 261124Cl 変更前
                 SetView(convertScreenToDetector(new PointD(e.X, e.Y)), Resolution * GraphicsBox.ClickZoomOutFactor); // 261124Cl 変更 (作者指示): 縮小率を回折シミュレーターと同じ 1/1.2 にする
             else if (dx > 10 && dy > 10)
@@ -2450,8 +2453,12 @@ public partial class FormEBSD : FormBase
         {
             double xm = DetectorXMirror; // 260724Cl 追加: 左右反転表示 (Flip L-R) 時はドラッグ X 成分と回転向きも反転しないと操作が逆になる
             var center = new PointD(graphicsBox.ClientSize.Width / 2.0, graphicsBox.ClientSize.Height / 2.0);
-            if ((e.X - graphicsBox.ClientSize.Width / 2) * (e.X - graphicsBox.ClientSize.Width / 2) + (e.Y - graphicsBox.ClientSize.Height / 2) * (e.Y - graphicsBox.ClientSize.Height / 2)
-                < Math.Min(graphicsBox.ClientSize.Width, graphicsBox.ClientSize.Height) * Math.Min(graphicsBox.ClientSize.Width, graphicsBox.ClientSize.Height) * 0.18)
+            // 261230Cl 変更前
+            //if ((e.X - graphicsBox.ClientSize.Width / 2) * (e.X - graphicsBox.ClientSize.Width / 2) + (e.Y - graphicsBox.ClientSize.Height / 2) * (e.Y - graphicsBox.ClientSize.Height / 2)
+            //    < Math.Min(graphicsBox.ClientSize.Width, graphicsBox.ClientSize.Height) * Math.Min(graphicsBox.ClientSize.Width, graphicsBox.ClientSize.Height) * 0.18)
+            int w = graphicsBox.ClientSize.Width, h = graphicsBox.ClientSize.Height; // 261230Cl 変更
+            int dx = e.X - w / 2, dy = e.Y - h / 2, side = Math.Min(w, h);
+            if (dx * dx + dy * dy < side * side * 0.18)
             {
                 if (mousePos != lastMousePos)
                 {
@@ -2706,8 +2713,8 @@ public partial class FormEBSD : FormBase
     }
 
     /// <summary>260920Cl 追加: 下側 / 上側パーセンタイル。1 回のソートで両端を返す (ボタン操作なので素直に複製して並べ替える)。
-    /// ⚠260920Cl (/simplify) 注記: 同ファイルに補間する ComputeQuantile があるが、無関係な入れ子型の private メンバーで外から呼べない。
-    ///   2 % / 98 % を 140 万点から採るだけなので、最近傍で採るこちらとの差は無視できる。共通化するなら ComputeQuantile を先に外へ出すこと</summary>
+    /// ⚠260920Cl (/simplify) 注記: 同ファイルに補間する ComputeQuantile があるが、お蔵入りのブロック (コメントアウト) の中なので呼べない。
+    ///   2 % / 98 % を 140 万点から採るだけなので、最近傍で採るこちらとの差は無視できる。共通化するなら ComputeQuantile を先に外へ出すこと (261230Cl 訂正)</summary>
     private static (double Lo, double Hi) Percentiles(double[] values, double lowerPercent, double upperPercent)
     {
         var sorted = (double[])values.Clone();
@@ -2740,8 +2747,8 @@ public partial class FormEBSD : FormBase
     public void SetVector(bool renewCrystal = false)
     {
         if (FormMain == null) return;
-        var sw = new Stopwatch();
-        sw.Start();
+        //var sw = new Stopwatch(); // 261230Cl 未使用
+        //sw.Start();
 
         var crystal = FormMain.Crystal;
         buttonFillMissingB.Visible = crystal.Atoms.Any(a => DiffuseScatteringFactor.IsMissing(a.Dsf)); // 261212Cl 追加 (Q3): B 未設定の席があるときだけ出す。ここは結晶の変更と、窓を開いたときの両方で通る
@@ -2760,13 +2767,16 @@ public partial class FormEBSD : FormBase
         {
             var list = Crystal.VectorOfG.OrderByDescending(g => g.RelativeIntensity).ToList();
             var max = Math.Min(numericBoxKikuchiThresholdOfStructureFactor.ValueInteger, Crystal.VectorOfG.Length);
-            while (max + 1 < FormMain.Crystal.VectorOfG.Length)
-            {
-                if (SymmetryStatic.CheckEquivalentPlanes(list[max - 1].Index, list[max].Index, Crystal.Symmetry))
-                    max++;
-                else
-                    break;
-            }
+            // 261230Cl 変更前
+            //while (max + 1 < FormMain.Crystal.VectorOfG.Length)
+            //{
+            //    if (SymmetryStatic.CheckEquivalentPlanes(list[max - 1].Index, list[max].Index, Crystal.Symmetry))
+            //        max++;
+            //    else
+            //        break;
+            //}
+            while (max + 1 < FormMain.Crystal.VectorOfG.Length && SymmetryStatic.CheckEquivalentPlanes(list[max - 1].Index, list[max].Index, Crystal.Symmetry)) // 261230Cl 変更: 等価な面の途中で切らない
+                max++;
             Crystal.VectorOfG_KikuchiLine = list[0..max];
             Crystal.VectorOfG_KikuchiLine.Reverse();
         }
@@ -2833,7 +2843,7 @@ public partial class FormEBSD : FormBase
             double energy = waveLengthControl.Energy;
 
             M3 smpRot = M3.CreateRotationX(SmpTilt), detRot = M3.CreateRotationX(-DetTilt);
-            double cosTilt = Math.Cos(SmpTilt), sinTilt = Math.Sin(SmpTilt);
+            //double cosTilt = Math.Cos(SmpTilt), sinTilt = Math.Sin(SmpTilt); // 261230Cl 未使用
 
             #region 検出器の範囲内におさまるbseを抽出し、変数bseに格納
             PointD[] area = [];
@@ -2841,7 +2851,7 @@ public partial class FormEBSD : FormBase
             // 260723Cl 変更: DetR*(x,y,0) → (halfW·x, halfH·y, 0) + 中心 X オフセット (DetX)。DrawGeometry の f1 と同じ矩形検出器写像
             var f = new Func<double, double, PointD>((x, y)
                 => Stereonet.ConvertVectorToSchmidt(smpRot * (detRot * new V3(DetHalfWidth * x, DetHalfHeight * y, 0) + new V3(DetX, -DetY, -DetZ))));
-            if ((uint)i < (uint)DetectorDivision && (uint)j < (uint)DetectorDivision)//
+            if ((uint)i < (uint)DetectorDivision && (uint)j < (uint)DetectorDivision)
             {
                 var div = DetectorDivision;
                 // var r1 = ValueEnumerable.Range(0, areaStep).Select(n => (double)n / areaStep); // 261111Cl 変更前
@@ -2859,7 +2869,6 @@ public partial class FormEBSD : FormBase
                 // area = [.. ValueEnumerable.Range(0, areaStep).Select(n => 4.0 * n / areaStep).Select(t => { var (x, y) = RectPerimeter(t); return f(x, y); })]; // 260723Cl 変更: 矩形周 // 261111Cl 変更前
                 area = [.. Enumerable.Range(0, areaStep).Select(n => 4.0 * n / areaStep).Select(t => { var (x, y) = RectPerimeter(t); return f(x, y); })]; // 260723Cl 変更: 矩形周 // 261111Cl 変更: ZLinq を外したので標準 LINQ
 
-            //ある立体角に収まるbseだけを抽出
             var bse2 = BSEs.AsParallel().Where(e =>
             Geometry.InsidePolygonalArea(area, e.Position)).ToArray();
             #endregion
@@ -3272,7 +3281,7 @@ public partial class FormEBSD : FormBase
 
         //⚠ 260812Cl: 数値はすべて InvariantCulture で書く。既定の CurrentCulture だと、小数点が `,` のロケール
         //  (独・仏・露・西・伊・葡 = 本アプリが対応している言語) で "0,0123" と書かれ、**区切りの `,` と衝突して
-        //  csv が壊れる**。同ファイルの BSE ベンチ出力 (403 行付近) も同じ理由で Invariant を明示している。
+        //  csv が壊れる**。同ファイルの BSE ベンチ出力 (WriteElasticSamplerBenchmarkSummaryCsv。今はお蔵入り) も同じ理由で Invariant を明示している。(261230Cl 訂正)
         var inv = CultureInfo.InvariantCulture;
         // using var sw = new StreamWriter(filename);
         if (!XYFile.SaveReplacing(filename, fs => // 261220Ch
@@ -3414,7 +3423,6 @@ public partial class FormEBSD : FormBase
     #endregion
 
     #region MasterPattern
-    /// <summary>MasterPattern build 用に追加した進捗イベントを解除する。</summary>
     private void DetachMasterPatternBuildEvents()
     {
         masterPatternEbsd.MasterPatternProgressChanged -= MasterPattern_EBSD_ProgressChanged;
@@ -4108,12 +4116,12 @@ public partial class FormEBSD : FormBase
             TimeSpan.FromSeconds(totalSec));
     }
 
-    /// <summary>261110Cl 追加: ビーム選択の新方式 (着衣つきの裾) では N は固定 (E1 の基準 300 本) なので、最大の Bloch 波の数の欄を使えない見た目にする</summary>
     // 261110Cl 追加 (作者の判断 2026-11-10「欄を使えるようにする」): 「回折波の数」の欄は、従来の方式では最大の Bloch 波の数、新方式では E1 の基準の本数 N (既定 300)。
     //   方式を切り替えたら、それぞれの値を覚えて入れ替える (従来の既定 32 のまま新方式で解かない)。どちらの値もレジストリには保存しない (従来どおり)
     // 261115Cl 追加 (作者の決定 2026-11-15): v.4.952 では checkBoxDressedTail・checkBoxDressedTailLight を隠す (FormEBSD.resx の .Visible = False)。チェックが入らないので下の 2 つのハンドラは走らず、方式は常に従来。
     //   v.4.953 で戻すときは、resx のその 2 項目を消し、numericBoxMaxNumOfG.ToolTip (11 言語) に新方式の説明を戻す
     int legacyMaxNumOfG = -1, dressedTailMaxNumOfG = BetheMethod.DressedTailDefaults.N;
+    /// <summary>261110Cl 追加: ビーム選択の新方式 (着衣つきの裾) の軽量では N は固定 (32 本) なので、そのあいだだけ最大の Bloch 波の数の欄を使えない見た目にする (261230Cl 訂正)</summary>
     private void checkBoxDressedTail_CheckedChanged(object sender, EventArgs e)
     {
         // numericBoxMaxNumOfG.Enabled = !checkBoxDressedTail.Checked; // 261110Cl 変更前 (新方式では欄を無効にしていた)
@@ -4432,7 +4440,8 @@ public partial class FormEBSD : FormBase
             // 261127Cl 追加 (codex2 の査読 e6 中): 版が同じでも、記録した列挙 ("Quadratic/…" = C、裸の Legacy・Shell = B) が今のプロセスと違えば知らせる
             //   (RECIPRO_BEAM_ENUMERATION=B で作ったファイルを既定の C で読んだときなど。"" (着衣の裾・記録なし) と診断・研究用は判定しない)
             + (info.PhysicsVersion == MasterPatternFile.PhysicsVersion
-                && (info.BeamCandidateCut is "Legacy" or "Shell" ? false : info.BeamCandidateCut?.StartsWith("Quadratic/") == true ? true : (bool?)null) is bool fileC
+                //&& (info.BeamCandidateCut is "Legacy" or "Shell" ? false : info.BeamCandidateCut?.StartsWith("Quadratic/") == true ? true : (bool?)null) is bool fileC // 261230Cl 変更前
+                && (info.BeamCandidateCut switch { "Legacy" or "Shell" => false, { } cut when cut.StartsWith("Quadratic/") => true, _ => (bool?)null }) is bool fileC // 261230Cl 変更
                 && fileC != BetheMethod.QuadraticBeamEnumeration
                     ? $" | NOTE: made with the {(fileC ? "quadratic (C)" : "breadth-first (B)")} beam-candidate enumeration; this session uses the {(BetheMethod.QuadraticBeamEnumeration ? "quadratic (C)" : "breadth-first (B)")} one. Rebuild with matching settings for quantitative comparison."
                     : ""),
@@ -4487,7 +4496,7 @@ public partial class FormEBSD : FormBase
     }
 
     /// <summary>261124Cl 追加 (作者指示 11-24): 「読み込み」ボタン。.rpmp を読み込み、構築の完了と同じ状態にする (<see cref="LoadMasterPatternFromAsync"/>)。
-    /// 本体 (約 1 GB) を読む前に見出しだけで今の結晶・加速電圧と照合し、合わなければ理由を示して読まない (別の結晶・電圧のパターンは使わない)</summary>
+    /// 本体 (約 1 GB) を読む前に見出しだけで今の結晶・加速電圧と照合し、合わなければ、ファイルの結晶・電圧へ切り替えるかを尋ね、切り替えられないときは理由を示して読まない (別の結晶・電圧のパターンは使わない) (261230Cl 訂正)</summary>
     private async void buttonLoadMasterPattern_Click(object sender, EventArgs e)
     {
         if (masterPatternFileBusy) return; // 261124Cl 追加 (codex2 査読 高 5): 読み込み・保存の最中 (メニューからも入れる)
@@ -4653,7 +4662,6 @@ public partial class FormEBSD : FormBase
         UpdateMasterPatternSliceSelectorText(); // (260321Ch) trackbar と表示テキストを同期する
     }
 
-    /// <summary>UI の grid selector から、MasterPattern の分割数を取得する。</summary>
     private int GetSelectedMasterPatternGridSize()
     {
         if (comboBoxMasterPatternGrid?.SelectedItem is object selectedItem
@@ -4670,9 +4678,10 @@ public partial class FormEBSD : FormBase
         return 384; // 261223Cl 変更: 既定の分割数に合わせる
     }
 
-    /// <summary>UI の hemisphere selector から、対応する enum 値を取得する。</summary>
-    private MasterPattern.Hemisphere GetSelectedMasterPattern2DHemisphere()
-        => comboBoxMasterPattern2DHemisphere.SelectedIndex == 1 ? MasterPattern.Hemisphere.NegativeZ : MasterPattern.Hemisphere.PositiveZ;
+    // 261230Cl 変更前: 呼び出しが 1 か所なので DrawMasterPattern2D へ展開
+    ///// <summary>UI の hemisphere selector から、対応する enum 値を取得する。</summary>
+    //private MasterPattern.Hemisphere GetSelectedMasterPattern2DHemisphere()
+    //    => comboBoxMasterPattern2DHemisphere.SelectedIndex == 1 ? MasterPattern.Hemisphere.NegativeZ : MasterPattern.Hemisphere.PositiveZ;
 
     /// <summary>現在の energy / depth trackbar の値を、表示用テキストへ反映する。</summary>
     private void UpdateMasterPatternSliceSelectorText()
@@ -4689,16 +4698,16 @@ public partial class FormEBSD : FormBase
             ? MasterPattern.Depths[trackBarMasterPatternDepth.Value] : 0; // (260321Ch)
     }
 
-    /// <summary>hemisphere enum を UI 表示用の文字列へ変換する。</summary>
-    private static string GetHemisphereText(MasterPattern.Hemisphere hemisphere)
-        => hemisphere == MasterPattern.Hemisphere.PositiveZ ? "+Z hemisphere" : "-Z hemisphere";
+    // 261230Cl 変更前: 呼び出しが 1 か所なので DrawMasterPattern2D へ展開
+    ///// <summary>hemisphere enum を UI 表示用の文字列へ変換する。</summary>
+    //private static string GetHemisphereText(MasterPattern.Hemisphere hemisphere)
+    //    => hemisphere == MasterPattern.Hemisphere.PositiveZ ? "+Z hemisphere" : "-Z hemisphere";
 
     #endregion
 
     #region MasterPatternの二次元描画と3Dレンダリング
     #region MasterPattern2D
 
-    /// <summary>preview 条件の selector が変化したときに表示を更新する。</summary>
     private void MasterPatternSelectionChanged(object sender, EventArgs e) // (260322Ch) 旧名: MasterPatternPreviewSelectionChanged
     {
         UpdateMasterPatternSliceSelectorText(); // (260321Ch) energy / depth の数値表示を先に更新する
@@ -4724,21 +4733,26 @@ public partial class FormEBSD : FormBase
             return;
         }
 
-        var selectedHemisphere = GetSelectedMasterPattern2DHemisphere();
+        //var selectedHemisphere = GetSelectedMasterPattern2DHemisphere(); // 261230Cl 変更前
+        var selectedHemisphere = comboBoxMasterPattern2DHemisphere.SelectedIndex == 1 ? MasterPattern.Hemisphere.NegativeZ : MasterPattern.Hemisphere.PositiveZ; // 261230Cl 変更
         int selectedEnergyIndex = trackBarMasterPatternEnergy.Enabled ? trackBarMasterPatternEnergy.Value : -1,
             selectedDepthIndex = trackBarMasterPatternDepth.Enabled ? trackBarMasterPatternDepth.Value : -1;
-        if (selectedEnergyIndex < 0 || selectedDepthIndex < 0)
-        {
-            int gridSize = MasterPattern.GridSize; // (260322Ch)
-            ResetMasterPattern3DCache(); // (260321Ch) selector 未選択時は古い 3D preview を残さない
-            SetMasterPattern2DBitmap(new double[gridSize * gridSize], gridSize); // (260322Ch)
-            ClearMesh(); // (260321Ch)
-            return;
-        }
+        // 261230Cl 変更前 (選択が無いときと plane が無いときで、同じ後始末を 2 度書いていた)
+        //if (selectedEnergyIndex < 0 || selectedDepthIndex < 0)
+        //{
+        //    int gridSize = MasterPattern.GridSize; // (260322Ch)
+        //    ResetMasterPattern3DCache(); // (260321Ch) selector 未選択時は古い 3D preview を残さない
+        //    SetMasterPattern2DBitmap(new double[gridSize * gridSize], gridSize); // (260322Ch)
+        //    ClearMesh(); // (260321Ch)
+        //    return;
+        //}
 
         // var plane = MasterPattern.GetPlane(comboBoxMasterPatternEnergy.SelectedIndex, comboBoxMasterPatternDepth.SelectedIndex); // (260321Ch) 旧案: 単一半球前提の取得
-        var plane = MasterPattern.GetPlane(selectedHemisphere, selectedEnergyIndex, selectedDepthIndex);
-        if (plane == null || plane.Length == 0)
+        //var plane = MasterPattern.GetPlane(selectedHemisphere, selectedEnergyIndex, selectedDepthIndex);
+        //if (plane == null || plane.Length == 0)
+        var plane = selectedEnergyIndex < 0 || selectedDepthIndex < 0 ? null
+            : MasterPattern.GetPlane(selectedHemisphere, selectedEnergyIndex, selectedDepthIndex); // 261230Cl 変更: selector 未選択のときも null にして、下の後始末にまとめる
+        if (plane is not { Length: > 0 }) // 261230Cl 変更
         {
             int gridSize = MasterPattern.GridSize; // (260322Ch)
             ResetMasterPattern3DCache(); // (260321Ch) plane が存在しないときは cached slice を破棄する
@@ -4762,7 +4776,8 @@ public partial class FormEBSD : FormBase
         toolStripStatusLabelSummary.Text = "MasterPattern preview";
         // toolStripStatusLabelDetail.Text = $"{GetHemisphereText(selectedHemisphere)}, E = {energy:g} keV, depth = {depth:g} nm"; // 260520Cl: kV→keV (エネルギー単位) // 260919Cl 変更前
         // toolStripStatusLabelDetail.Text = $"{GetHemisphereText(selectedHemisphere)}, E = {energy:g} keV, depth = {depth:g} nm" + masterPatternBWarning; // 260919Cl 変更: B=0 警告を preview 行にも残す // 261104Cl 変更前
-        toolStripStatusLabelDetail.Text = masterPatternBWarning + $"{GetHemisphereText(selectedHemisphere)}, E = {energy:g} keV, depth = {depth:g} nm"; // 261104Cl 変更: B=0 警告を文頭へ
+        //toolStripStatusLabelDetail.Text = masterPatternBWarning + $"{GetHemisphereText(selectedHemisphere)}, E = {energy:g} keV, depth = {depth:g} nm"; // 261104Cl 変更: B=0 警告を文頭へ // 261230Cl 変更前
+        toolStripStatusLabelDetail.Text = masterPatternBWarning + $"{(selectedHemisphere == MasterPattern.Hemisphere.PositiveZ ? "+Z" : "-Z")} hemisphere, E = {energy:g} keV, depth = {depth:g} nm"; // 261104Cl 変更: B=0 警告を文頭へ // 261230Cl 変更
         masterPattern2DValues = displayValues; // 260331Cl 2D 表示キャッシュ (六方格子座標)
         masterPattern3DValuesPositive = positiveDisplayValues; // 260331Cl 3D 球面キャッシュ
         masterPattern3DValuesNegative = negativeDisplayValues; // 260331Cl 3D 球面キャッシュ
@@ -4838,9 +4853,12 @@ public partial class FormEBSD : FormBase
         var previousIsNegative = previousPreviewBitmap?.IsNegative ?? false; // (260322Ch)
         var previousLowerIntensity = previousPreviewBitmap?.MinValue ?? min; // (260322Ch)
         var previousUpperIntensity = previousPreviewBitmap?.MaxValue ?? max; // (260322Ch)
-        var preserveZoomAndCenter = scalablePictureBoxAdvancedMasterPattern2D.PseudoBitmap != null
-            && scalablePictureBoxAdvancedMasterPattern2D.PseudoBitmap.Width == gridSize
-            && scalablePictureBoxAdvancedMasterPattern2D.PseudoBitmap.Height == gridSize; // (260322Ch) energy / depth 切替時は表示領域を維持する
+        // 261230Cl 変更前
+        //var preserveZoomAndCenter = scalablePictureBoxAdvancedMasterPattern2D.PseudoBitmap != null
+        //    && scalablePictureBoxAdvancedMasterPattern2D.PseudoBitmap.Width == gridSize
+        //    && scalablePictureBoxAdvancedMasterPattern2D.PseudoBitmap.Height == gridSize; // (260322Ch) energy / depth 切替時は表示領域を維持する
+        var preserveZoomAndCenter = scalablePictureBoxAdvancedMasterPattern2D.PseudoBitmap is { } shown
+            && shown.Width == gridSize && shown.Height == gridSize; // (260322Ch) energy / depth 切替時は表示領域を維持する // 261230Cl 変更
         var previousZoomAndCenter = preserveZoomAndCenter
             ? scalablePictureBoxAdvancedMasterPattern2D.ZoomAndCenter
             : default; // (260322Ch)
@@ -4905,21 +4923,31 @@ public partial class FormEBSD : FormBase
         }
 
         var glObjects = new List<GLObject>();
-        if (positiveValues != null && positiveValues.Length == gridSize * gridSize)
+        // 261230Cl 変更前 (+Z と -Z で同じ処理を 2 度書いていた)
+        //if (positiveValues != null && positiveValues.Length == gridSize * gridSize)
+        //{
+        //    var positiveObject = gridType == MasterPattern.Types.Hexagonal
+        //        ? CreateMesh_Hex(positiveValues, gridSize, MasterPattern.Hemisphere.PositiveZ, referenceBitmap)
+        //        : CreateMesh_Square(positiveValues, gridSize, MasterPattern.Hemisphere.PositiveZ, referenceBitmap);
+        //    if (positiveObject != null)
+        //        glObjects.Add(positiveObject);
+        //}
+        //if (negativeValues != null && negativeValues.Length == gridSize * gridSize)
+        //{
+        //    var negativeObject = gridType == MasterPattern.Types.Hexagonal
+        //        ? CreateMesh_Hex(negativeValues, gridSize, MasterPattern.Hemisphere.NegativeZ, referenceBitmap)
+        //        : CreateMesh_Square(negativeValues, gridSize, MasterPattern.Hemisphere.NegativeZ, referenceBitmap);
+        //    if (negativeObject != null)
+        //        glObjects.Add(negativeObject);
+        //}
+        // 261230Cl 変更
+        foreach (var (values, hemisphere) in new[] { (positiveValues, MasterPattern.Hemisphere.PositiveZ), (negativeValues, MasterPattern.Hemisphere.NegativeZ) })
         {
-            var positiveObject = gridType == MasterPattern.Types.Hexagonal
-                ? CreateMesh_Hex(positiveValues, gridSize, MasterPattern.Hemisphere.PositiveZ, referenceBitmap)
-                : CreateMesh_Square(positiveValues, gridSize, MasterPattern.Hemisphere.PositiveZ, referenceBitmap);
-            if (positiveObject != null)
-                glObjects.Add(positiveObject);
-        }
-        if (negativeValues != null && negativeValues.Length == gridSize * gridSize)
-        {
-            var negativeObject = gridType == MasterPattern.Types.Hexagonal
-                ? CreateMesh_Hex(negativeValues, gridSize, MasterPattern.Hemisphere.NegativeZ, referenceBitmap)
-                : CreateMesh_Square(negativeValues, gridSize, MasterPattern.Hemisphere.NegativeZ, referenceBitmap);
-            if (negativeObject != null)
-                glObjects.Add(negativeObject);
+            if (values == null || values.Length != gridSize * gridSize) continue;
+            var mesh = gridType == MasterPattern.Types.Hexagonal
+                ? CreateMesh_Hex(values, gridSize, hemisphere, referenceBitmap)
+                : CreateMesh_Square(values, gridSize, hemisphere, referenceBitmap);
+            if (mesh != null) glObjects.Add(mesh);
         }
         glObjects.AddRange(CreateMasterPattern3DAxisLabelObjects()); // (260322Ch) 3D preview 上に a / b / c 軸ラベルを重ねる
         if (glObjects.Count > 0)
@@ -5130,8 +5158,8 @@ public partial class FormEBSD : FormBase
         DrawEBSD(); DrawOverlays(); // 260723Cl 変更: DrawEBSD は patternBitmap 更新のみになったため、画面反映に DrawOverlays が必要
     }
 
-    /// <summary>260718Cl 追加: 検出器を背面から見た左右反転の X 符号。未チェック(既定)=+1=現状(試料側から見た図)、チェック=-1=左右反転。
-    /// パターン(EbsdPatternComposer.BuildLookupTable の ax)・輝度(detNormX)・オーバーレイ(ゾーン軸 detX・菊池線 pt.X)の全 X 投影へ一貫して掛ける。</summary>
+    /// <summary>260718Cl 追加: 検出器を背面から見た左右反転の X 符号。未チェック(既定)=-1=検出器から試料を見た向き、チェック=+1=左右反転(試料側から見た図)。
+    /// パターン(EbsdPatternComposer.BuildLookupTable の ax)・輝度(同 CreateExitRay)・オーバーレイ(ゾーン軸 detX・菊池線 pt.X)の全 X 投影へ一貫して掛ける。(261230Cl 訂正)</summary>
     //260724Cl 定義反転 (作者指示): 未チェック (既定) = 検出器から試料を見る視線ベクトル (自然なカメラ画像) = 旧チェック状態 (xm=−1) と等価。
     //チェック時のみ左右反転 (試料側から見た向き、xm=+1)。⚠レジストリに旧定義のチェック状態が保存されている場合は意味が逆になるので一度チェックを外すこと。
     //旧: private double DetectorXMirror => checkBoxFlipDetectorLeftRight.Checked ? -1.0 : 1.0;
@@ -5813,12 +5841,6 @@ public partial class FormEBSD : FormBase
 
     //260724Cl 廃止: buttonOptimizeOrientation_Click (Find orientation candidates の ZNCC 自動連結へ統合。作者指示)
 
-    /// <summary>
-    /// 検出器のパターンセンター (PC) と検出器距離 (DD) を較正する (方位も交互に微調整)。DetTilt は固定。260724Cl 追加
-    /// 単一パターンでは DetTilt と方位 X 回転がゲージ自由度になるため Tilt は較正しない (設計正本 §7.2 / Codex 裁定)。
-    /// 最適化の中身 (交互法 → 方位仕上げ → 6 変数同時最適化 × 多点開始) は EbsdGeometryCalibrator を参照。
-    /// 結果は DetX/DetY/DetZ へ逆変換して書き戻す。
-    /// </summary>
     //260920Cl (/simplify2): ハーネス 3 本は buttonCalibrateGeometry_Click の doc block の直前に挿し込まれてしまい、
     //  その doc が FindOrientationForHarness に付いてしまっていた。doc の帰属を直す
     /// <summary>260920Cl 追加: 外部ハーネスから方位探索を走らせ、完了を待って最良候補を適用する (較正の精度評価には正しい方位が要る)</summary>
@@ -5852,6 +5874,12 @@ public partial class FormEBSD : FormBase
     }
     private System.Threading.Tasks.TaskCompletionSource calibrationDoneForHarness; // 260920Cl 追加
 
+    /// <summary>
+    /// 検出器のパターンセンター (PC) と検出器距離 (DD) を較正する (方位も交互に微調整)。DetTilt は固定。260724Cl 追加
+    /// 単一パターンでは DetTilt と方位 X 回転がゲージ自由度になるため Tilt は較正しない (設計正本 §7.2 / Codex 裁定)。
+    /// 最適化の中身 (交互法 → 方位仕上げ → 6 変数同時最適化 × 多点開始) は EbsdGeometryCalibrator を参照。
+    /// 結果は DetX/DetY/DetZ へ逆変換して書き戻す。 (261230Cl 訂正)
+    /// </summary>
     private async void buttonCalibrateGeometry_Click(object sender, EventArgs e)
     {
         if (!CheckMatchingPrerequisites("Calibrate detector geometry")) return;

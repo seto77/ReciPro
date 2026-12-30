@@ -16,7 +16,7 @@ using System.Threading.Tasks;
 namespace ReciPro.Mcp;
 
 /// <summary>261211Cl 追加: simulate_cbed (収束電子回折、Bloch 波法)。画面 (FormDiffractionSimulatorCBED) と同じ入射の方向の格子 (一辺 ceil(2α/刻み) の正方格子の円の中) と
-/// 従来のビームの選び方で <see cref="BetheMethod.RunCBED"/> を呼び、終わりを仕事の糸で待つ。晶帯軸の対称は使う (結果は丸めの範囲で同じ、画面は使わない)</summary>
+/// 従来のビームの選び方で <see cref="BetheMethod.RunCBED"/> を呼び、終わりを仕事の糸で待つ。晶帯軸の対称は使う (結果は丸めの範囲で同じ、画面も使う) (261230Cl 訂正)</summary>
 internal static class CbedCalculation
 {
     const double DefaultVoltageKv = 200, DefaultThicknessNm = 50, DefaultConvergenceMrad = 6, DefaultStepMrad = 0.1;
@@ -106,7 +106,7 @@ internal static class CbedCalculation
         {
             var t = args.Raw("thickness_nm");
             // thicknesses = t.ValueKind == JsonValueKind.Object ? SaedCalculation.ThicknessSeries(t, MaxThicknessPoints) : [McpArgs.NumberOf(t, "thickness_nm", 0, 10000)]; // 261211Cl 変更前 (codex2 査読 #3)
-            // 261211Cl 変更: 厚さは正 (核は先頭の厚さの振幅が 0 の画素を円盤の外と見て重なりを足さない。厚さ 0 では回折の円盤が全部 0)
+            // 261211Cl 変更: 厚さは正 (当時の核は先頭の厚さの振幅が 0 の画素を円盤の外と見て重なりを足さなかった。厚さ 0 では回折の円盤が全部 0) (261230Cl 訂正)
             thicknesses = t.ValueKind == JsonValueKind.Object ? SaedCalculation.ThicknessSeries(t, MaxThicknessPoints, 10000, positive: true) : [McpArgs.NumberOf(t, "thickness_nm", 0, 10000, minExclusive: true, expected: SaedCalculation.NumberOrSeries)];
         }
 

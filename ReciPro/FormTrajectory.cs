@@ -24,7 +24,7 @@ public partial class FormTrajectory : FormBase
 
     private GLControlAlpha glControlTrajectory;
 
-    private readonly Lock lockObj = new();
+    //private readonly Lock lockObj = new(); // 261230Cl 変更前: 未使用
 
     List<(V3 p, double e)>[] Trajectories = [];
     private double calcTilt = 0, calcEnergy = 0; // 261105Cl 追加 (監査 G-11): Trajectories を計算したときの試料傾斜 (rad) と入射エネルギー (keV)。描き直しは画面の現在値でなくこの値で行う
@@ -104,7 +104,7 @@ public partial class FormTrajectory : FormBase
 
     #endregion
 
-    #region 指定した条件でモンテカルロ法による飛程計算をおこなう。結果はList<(V3 p, double e)[]> Trajectories に格納される
+    #region 指定した条件でモンテカルロ法による飛程計算をおこなう。結果はList<(V3 p, double e)>[] Trajectories に格納される (261230Cl 訂正)
     public void CalcMonteCarlo()
     {
         var cry = FormMain.Crystal;
@@ -128,7 +128,8 @@ public partial class FormTrajectory : FormBase
         double energy = waveLengthControl.Energy;
 
         //サンプルの傾き
-        double tilt = numericBoxSampleTilt.RadianValue, cosTilt = Math.Cos(tilt), sinTilt = Math.Sin(tilt);
+        //double tilt = numericBoxSampleTilt.RadianValue, cosTilt = Math.Cos(tilt), sinTilt = Math.Sin(tilt); // 261230Cl 変更前: cosTilt・sinTilt は未使用
+        double tilt = numericBoxSampleTilt.RadianValue; // 261230Cl 変更
         var monte = new MonteCarlo(Z, A, ρ, energy, tilt,2,
             // MonteCarlo.StoppingPowerModels.JablonskiModified2008, // 261106Cl 変更前
             MonteCarlo.StoppingPowerModels.BetheRelativisticJoyLuo, // 261106Cl 既定の阻止能へ
@@ -342,12 +343,14 @@ public partial class FormTrajectory : FormBase
         double tilt = calcTilt, cosTilt = Math.Cos(tilt), sinTilt = Math.Sin(tilt); // 261105Cl 変更 (監査 G-11): 軌跡を計算したときの傾斜
         double energy = calcEnergy; // 261105Cl 変更 (監査 G-11): 軌跡を計算したときの入射エネルギー
 
-        var list = new List<List<(V3 p, double e)>>();
-        for (int i = 0; i < Trajectories.Length && list.Count < numericBoxDrawNum.ValueInteger; i++)
-        {
-            if (checkBoxDrawAbsorved.Checked || Trajectories[i][^1].e > EnergyThreshold)
-                list.Add(Trajectories[i]);
-        }
+        // 261230Cl 変更前
+        //var list = new List<List<(V3 p, double e)>>();
+        //for (int i = 0; i < Trajectories.Length && list.Count < numericBoxDrawNum.ValueInteger; i++)
+        //{
+        //    if (checkBoxDrawAbsorved.Checked || Trajectories[i][^1].e > EnergyThreshold)
+        //        list.Add(Trajectories[i]);
+        //}
+        var list = Trajectories.Where(t => checkBoxDrawAbsorved.Checked || t[^1].e > EnergyThreshold).Take(numericBoxDrawNum.ValueInteger).ToList(); // 261230Cl 変更
 
         if (list.Count == 0) // 261105Cl 追加 (監査 #35): Simulate 前、または BSE が 0 個で吸収電子を描かない設定のときは何も描かない (旧: 下の Max() が空列で例外)
         {
@@ -368,13 +371,16 @@ public partial class FormTrajectory : FormBase
         foreach (var trajectory in CollectionsMarshal.AsSpan(list))
         {
             int start = 0, end = 0;
-            var mat = new Material(Color4.Black);
+            //var mat = new Material(Color4.Black); // 261230Cl 変更前: ループの中で必ず入れ直すので、この値は使われない
             for (int j = colorDiv; j >= 1 && end < trajectory.Count; j--)
             {
-                if (trajectory[^1].e > EnergyThreshold)
-                    mat = new Material(new Color4(255, (byte)(255 * (colorDiv - j) / colorDiv), (byte)(255 * (colorDiv - j) / colorDiv), (byte)(255 * j / colorDiv)));
-                else
-                    mat = new Material(new Color4((byte)(255 * (colorDiv - j) / colorDiv), (byte)(255 * (colorDiv - j) / colorDiv), 255, (byte)(255 * j / colorDiv)));
+                // 261230Cl 変更前
+                //if (trajectory[^1].e > EnergyThreshold)
+                //    mat = new Material(new Color4(255, (byte)(255 * (colorDiv - j) / colorDiv), (byte)(255 * (colorDiv - j) / colorDiv), (byte)(255 * j / colorDiv)));
+                //else
+                //    mat = new Material(new Color4((byte)(255 * (colorDiv - j) / colorDiv), (byte)(255 * (colorDiv - j) / colorDiv), 255, (byte)(255 * j / colorDiv)));
+                byte fade = (byte)(255 * (colorDiv - j) / colorDiv), alpha = (byte)(255 * j / colorDiv); // 261230Cl 変更
+                var mat = new Material(trajectory[^1].e > EnergyThreshold ? new Color4(255, fade, fade, alpha) : new Color4(fade, fade, 255, alpha)); // 261230Cl 変更: 脱出した電子は赤、吸収された電子は青
                 end = trajectory.FindIndex(t => t.e < (double)(j - 1) / colorDiv * energy);
                 if (end == -1)
                     end = trajectory.Count;
@@ -406,10 +412,13 @@ public partial class FormTrajectory : FormBase
                 glObjects.Add(new Lines(circleArray.Select(e => e * i * scaleStep).ToArray(), i % 5 == 0 ? 2f : 1f, new Material(Color4.LightGray)));
                 if (i % 10 == 0)
                 {
-                    if(maxLength<1000)
-                        glObjects.Add(new TextObject($"{i * scaleStep:0.0} nm", 10f, new V3(0, cosTilt, sinTilt) * i * scaleStep, 1000, true, new Material(Color4.Black), glControlTrajectory));
-                    else
-                        glObjects.Add(new TextObject($"{i * scaleStep/1000.0:0.0} μm", 10f, new V3(0, cosTilt, sinTilt) * i * scaleStep, 1000, true, new Material(Color4.Black), glControlTrajectory));
+                    // 261230Cl 変更前
+                    //if(maxLength<1000)
+                    //    glObjects.Add(new TextObject($"{i * scaleStep:0.0} nm", 10f, new V3(0, cosTilt, sinTilt) * i * scaleStep, 1000, true, new Material(Color4.Black), glControlTrajectory));
+                    //else
+                    //    glObjects.Add(new TextObject($"{i * scaleStep/1000.0:0.0} μm", 10f, new V3(0, cosTilt, sinTilt) * i * scaleStep, 1000, true, new Material(Color4.Black), glControlTrajectory));
+                    var label = maxLength < 1000 ? $"{i * scaleStep:0.0} nm" : $"{i * scaleStep / 1000.0:0.0} μm"; // 261230Cl 変更
+                    glObjects.Add(new TextObject(label, 10f, new V3(0, cosTilt, sinTilt) * i * scaleStep, 1000, true, new Material(Color4.Black), glControlTrajectory));
                 }
             }
         }

@@ -27,42 +27,43 @@ public partial class FormDiffractionSimulatorDynamicCompression : FormBase
 
     private void FormDiffractionSimulatorDynamicCompression_Load(object sender, EventArgs e) => CrystalControl = FormDiffractionSimulator.formMain.crystalControl;
 
-    /// <summary>Pasteボタンを押したときの動作</summary>
-    private void buttonPaste_Click(object sender, EventArgs e)
-    {
-        //260717Cl 変更: Clipboard.GetDataObject() の二重呼び出しを一次受け (null 応答にも防御)
-        if (Clipboard.GetDataObject() is { } dataObj && dataObj.GetDataPresent(typeof(string)))
-        {
-            try
-            {
-                graphControl.Profile = new Profile();
-                graphControl.VerticalLines = null;
-
-                var str1 = (string)dataObj.GetData(typeof(string));
-
-                var str2 = str1.Split(new[] { "\r\n" }, StringSplitOptions.RemoveEmptyEntries);
-
-                var profile = new Profile();
-                for (int i = 0; i < str2.Length; i++)
-                {
-                    var str3 = str2[i].Split(new[] { '\t' });
-                    profile.Pt.Add(new Crystallography.PointD(Convert.ToDouble(str3[0]), Convert.ToDouble(str3[1])));
-                }
-                graphControl.VerticalLines = new PointD[] { new PointD(trackBarAdvancedFront.Value, double.NaN), new PointD(trackBarAdvancedBack.Value, double.NaN) };
-
-                graphControl.Profile = profile;
-
-                trackBarAdvancedFront.Minimum = profile.Pt[0].X;
-                trackBarAdvancedBack.Minimum = profile.Pt[0].X;
-                trackBarAdvancedFront.Maximum = profile.Pt[^1].X;
-                trackBarAdvancedBack.Maximum = profile.Pt[^1].X;
-            }
-            catch
-            {
-                return;
-            }
-        }
-    }
+    // 261230Cl 変更前: 貼り付けのボタンは画面に無く、どこからも呼ばれていない
+    ///// <summary>Pasteボタンを押したときの動作</summary>
+    //private void buttonPaste_Click(object sender, EventArgs e)
+    //{
+    //    //260717Cl 変更: Clipboard.GetDataObject() の二重呼び出しを一次受け (null 応答にも防御)
+    //    if (Clipboard.GetDataObject() is { } dataObj && dataObj.GetDataPresent(typeof(string)))
+    //    {
+    //        try
+    //        {
+    //            graphControl.Profile = new Profile();
+    //            graphControl.VerticalLines = null;
+    //
+    //            var str1 = (string)dataObj.GetData(typeof(string));
+    //
+    //            var str2 = str1.Split(new[] { "\r\n" }, StringSplitOptions.RemoveEmptyEntries);
+    //
+    //            var profile = new Profile();
+    //            for (int i = 0; i < str2.Length; i++)
+    //            {
+    //                var str3 = str2[i].Split(new[] { '\t' });
+    //                profile.Pt.Add(new Crystallography.PointD(Convert.ToDouble(str3[0]), Convert.ToDouble(str3[1])));
+    //            }
+    //            graphControl.VerticalLines = new PointD[] { new PointD(trackBarAdvancedFront.Value, double.NaN), new PointD(trackBarAdvancedBack.Value, double.NaN) };
+    //
+    //            graphControl.Profile = profile;
+    //
+    //            trackBarAdvancedFront.Minimum = profile.Pt[0].X;
+    //            trackBarAdvancedBack.Minimum = profile.Pt[0].X;
+    //            trackBarAdvancedFront.Maximum = profile.Pt[^1].X;
+    //            trackBarAdvancedBack.Maximum = profile.Pt[^1].X;
+    //        }
+    //        catch
+    //        {
+    //            return;
+    //        }
+    //    }
+    //}
 
     private bool skipEvent = false;
 
@@ -141,12 +142,10 @@ public partial class FormDiffractionSimulatorDynamicCompression : FormBase
 
     private readonly Stopwatch sw = new();
 
-    /// <summary>実行ボタン</summary>
     private void buttonSimulate_Click(object sender, EventArgs e)
     {
         if (graphControl.Profile == null)
             return;
-        //各種パラメータをセット
         setParameter();
         //まず、初期状態の結晶の軸ベクトルなどをセット
         SetCrystal();
@@ -223,15 +222,16 @@ public partial class FormDiffractionSimulatorDynamicCompression : FormBase
         //無回転の時の圧縮面の法線ベクトル
         int cH = numericBoxShockedPlaneH.ValueInteger, cK = numericBoxShockedPlaneK.ValueInteger, cL = numericBoxShockedPlaneL.ValueInteger;
         var compressedPlane = (cH * OriginalCrystal.A_Star + cK * OriginalCrystal.B_Star + cL * OriginalCrystal.C_Star).Normarize();
-        //無回転の時の圧縮面の法線ベクトルを(1,0,0)方向に向ける回転ベクトル
+        //無回転の時の圧縮面の法線ベクトルを(1,0,0)方向に向ける回転行列 (261230Cl 訂正)
         var m1 = Matrix3D.Rot(Vector3DBase.VectorProduct(compressedPlane, new Vector3DBase(1, 0, 0)), Math.Acos(compressedPlane.X));
-        //無回転時の圧縮面と平行なベクトル
-        (int h, int k, int l, Vector3DBase vec) v1 = (-cK, cH, 0, (-cK * OriginalCrystal.A_Axis + cH * OriginalCrystal.B_Axis).Normarize());
-        (int h, int k, int l, Vector3DBase vec) v2 = (0, -cL, cK, (-cL * OriginalCrystal.B_Axis + cK * OriginalCrystal.C_Axis).Normarize());
-        if (v1.vec.Length2 < 0.1)
-            v1 = (-cL, 0, cH, (-cL * OriginalCrystal.A_Axis + cH * OriginalCrystal.C_Axis).Normarize());
-        if (v2.vec.Length2 < 0.1)
-            v2 = (-cL, 0, cH, (-cL * OriginalCrystal.A_Axis + cH * OriginalCrystal.C_Axis).Normarize());
+        // 261230Cl 変更前: v1・v2 はこの後どこでも使われていない
+        ////無回転時の圧縮面と平行なベクトル
+        //(int h, int k, int l, Vector3DBase vec) v1 = (-cK, cH, 0, (-cK * OriginalCrystal.A_Axis + cH * OriginalCrystal.B_Axis).Normarize());
+        //(int h, int k, int l, Vector3DBase vec) v2 = (0, -cL, cK, (-cL * OriginalCrystal.B_Axis + cK * OriginalCrystal.C_Axis).Normarize());
+        //if (v1.vec.Length2 < 0.1)
+        //    v1 = (-cL, 0, cH, (-cL * OriginalCrystal.A_Axis + cH * OriginalCrystal.C_Axis).Normarize());
+        //if (v2.vec.Length2 < 0.1)
+        //    v2 = (-cL, 0, cH, (-cL * OriginalCrystal.A_Axis + cH * OriginalCrystal.C_Axis).Normarize());
 
         //回転状態の圧縮面の法線ベクトル
         var shockDirection = initialRot * compressedPlane;
@@ -242,7 +242,7 @@ public partial class FormDiffractionSimulatorDynamicCompression : FormBase
         var rotationAxis2019 = Vector3DBase.AngleBetVectors(slipPlane, compressedPlane) < Math.PI / 2 ?
             initialRot * Vector3DBase.VectorProduct(slipPlane, compressedPlane) :
             initialRot * Vector3DBase.VectorProduct(compressedPlane, slipPlane);
-        //(0,0,1)方向をrotationAxis2019に向ける回転ベクトル
+        //(0,0,1)方向をrotationAxis2019に向ける回転行列 (261230Cl 訂正)
         var m2 = Matrix3D.Rot(Vector3DBase.VectorProduct(new Vector3DBase(0, 0, 1), rotationAxis2019), Math.Acos(rotationAxis2019.Z));
 
         //2018モデル。結晶は圧縮軸に垂直な方向を回転軸として回転すると仮定。その回転軸のリストを設定
@@ -453,7 +453,6 @@ public partial class FormDiffractionSimulatorDynamicCompression : FormBase
 
     private double[] getImageData(List<SpotInformation> spots)
     {
-        //配列作成
         var fdsg = FormDiffractionSimulator.FormDiffractionSimulatorGeometry;
         //Src (mm)をピクセル座標に変換
         var convSrcToPixelInt = new Func<PointD, Point>(p => new Point((int)(p.X / fdsg.DetectorPixelSize + fdsg.FootX + 0.5), (int)(p.Y / fdsg.DetectorPixelSize + fdsg.FootY + 0.5)));
@@ -473,7 +472,7 @@ public partial class FormDiffractionSimulatorDynamicCompression : FormBase
 
         foreach (var s in spots)
         {
-            var center = new PointD(s.X, s.Y);//ピクセル位置
+            var center = new PointD(s.X, s.Y);//検出器上の位置 (mm) (261230Cl 訂正)
             var centerPix = convSrcToPixelInt(center);
             int centerX = centerPix.X, centerY = centerPix.Y;
             int yMin = Math.Max(0, centerY - range), yMax = Math.Min(height, centerY + range + 1);
@@ -550,7 +549,8 @@ public partial class FormDiffractionSimulatorDynamicCompression : FormBase
     private double excitationError, ewaldRadius, cameraLength2, waveLength; // 261105Cl 変更: cosTau・sinTau (φ = 0 の式) は detectorRotationInv に置き換えた
     /// <summary>261105Cl 追加 (監査 #17): 親の検出器の回転 (τ, φ) の逆行列 (<see cref="FormDiffractionSimulator.DetectorRotationInv"/>)。setParameter で控える</summary>
     private Matrix3D detectorRotationInv = new();
-    private double spotRadiusOnDetector, error2, error3;
+    //private double spotRadiusOnDetector, error2, error3; // 261230Cl 変更前: error3 は使われていない
+    private double spotRadiusOnDetector, error2; // 261230Cl 変更
     static readonly double sqrt2PI = Math.Sqrt(2 * Math.PI);
 
     private void buttonSetFolder_Click(object sender, EventArgs e) => folderBrowserDialog.ShowDialog();
@@ -645,13 +645,10 @@ public partial class FormDiffractionSimulatorDynamicCompression : FormBase
         startArea = new PointD(double.NaN, double.NaN); // 261105Cl 追加 (監査 D13): 検出器の範囲は IsDetectorArea が初回に控えたまま二度と作り直さず、Geometry 窓で検出器の大きさ・Foot・画素サイズを変えても 1 回目の範囲で判定していた。実行のたびに作り直す
         spotRadiusOnDetector = cameraLength2 * Math.Tan(2 * Math.Asin(waveLength * excitationError / 2));
         error2 = excitationError * excitationError;
-        error3 = excitationError * excitationError * excitationError;
+        //error3 = excitationError * excitationError * excitationError; // 261230Cl 変更前
     }
 
-    /// <summary>回折スポットおよび指数ラベルの描画</summary>
-    /// <param name="graphics">描画対象のグラフィックオブジェクト</param>
-    /// <param name="drawLabel">ラベルを描画するかどうか</param>
-    /// <param name="outputOnlySpotInformation">このフラグがTrueの場合は、画面描画は行わずにspotの情報だけを返す</param>
+    /// <summary>回折スポットの検出器上の位置・強度・σ を計算して返す (描画はしない) (261230Cl 訂正)</summary>
     public List<SpotInformation> GetDiffractionSpots(Matrix3D rotation, IEnumerable<Vector3D> gVector, double coeff)
     {
         var spotInformation = new List<SpotInformation>();
@@ -696,7 +693,7 @@ public partial class FormDiffractionSimulatorDynamicCompression : FormBase
 
     private PointD startArea = new PointD(double.NaN, double.NaN), endArea;
 
-    /// <summary>フィルム座標で与えられたptが、検出器内に含まれるかどうかを返す。OverlapPivture機能がOFFの場合は、常に検出器設定が</summary>
+    /// <summary>フィルム座標で与えられたptが、検出器内に含まれるかどうかを返す (261230Cl 訂正)</summary>
     public bool IsDetectorArea(PointD pt)
     {
         if (startArea.IsNaN)

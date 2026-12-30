@@ -51,12 +51,11 @@ public partial class FormRotationMatrix : FormBase
     private GLControlAlpha glControlExpAxes;
     private GLControlAlpha glControlReciProGonio;
     private GLControlAlpha glControlExpGonio;
-    private static readonly string[] separator = new[] { "\r\n" };
+    //private static readonly string[] separator = new[] { "\r\n" }; // 261230Cl 変更前: 未使用 (261105Cl に buttonPaste_Click が使わなくなった)
     #endregion
 
     #region コンストラクタ、ロード、クローズ、Visible
 
-    /// <summary>起動時</summary>
     private void FormRotationMatrix_Load(object sender, EventArgs e)
     {
         #region glControlの追加 (デザイナが壊れるため)
@@ -226,9 +225,9 @@ public partial class FormRotationMatrix : FormBase
     }
 
     /// <summary>
-    /// 260524Cl 追加: --capture 用。Show しただけでは OpenGL のトーラス/軸/球が描かれない (VisibleChanged は描画しない) ため、
+    /// 260524Cl 追加: --capture 用。Show しただけでは OpenGL のトーラス/軸/球が描かれなかったため (今は Load と VisibleChanged でも描く)、
     /// SetRotation() を呼んで現在の Euler 角に対応する GL オブジェクトを生成・描画する。
-    /// 通常操作には影響させず、呼び出し元は GuiCapture に限定する。
+    /// 通常操作には影響させず、呼び出し元は GuiCapture に限定する。 (261230Cl 訂正)
     /// </summary>
     internal void PrepareCaptureForGuiAudit()
     {
@@ -377,7 +376,7 @@ public partial class FormRotationMatrix : FormBase
     }
 
     /// <summary>角度をセット.</summary>
-    /// <param name="fromExp">trueの時は、Experimental coordinatesの制限を解除して、オイラー角を更新する。</param>
+    /// <param name="renewExpEuler">trueの時は、Link中に方位がLinkの関係 (R = R_exp R_base) から変わっていれば、Linkを外す。ゴニオの角度と制約は変えない。 (261230Cl 訂正)</param>
     public void SetRotation(bool renewExpEuler = true)
     {
         if (skip) return;
@@ -463,7 +462,6 @@ public partial class FormRotationMatrix : FormBase
 
     #region OpenGL
 
-    /// <summary>軸オブジェクトを生成</summary>
     private static void setAxes(GLControlAlpha gl)
     {
         gl.DeleteAllObjects();
@@ -495,7 +493,6 @@ public partial class FormRotationMatrix : FormBase
 
     }
 
-    /// <summary>ゴニオオブジェクトを生成</summary>
     private void setGonio(GLControlAlpha gl, V3[] dir, double[] angle)
     {
         gl.DeleteAllObjects();
@@ -620,7 +617,6 @@ public partial class FormRotationMatrix : FormBase
         => glControlReciProGonio.WorldMatrix = Matrix4d.Identity;
 
 
-    /// <summary>ラジオボタンのチェック状態</summary>
     private void RadioButton_CheckedChanged(object sender, EventArgs e)
     {
 

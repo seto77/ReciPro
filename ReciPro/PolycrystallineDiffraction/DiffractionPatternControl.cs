@@ -61,15 +61,18 @@ public partial class DiffractionPatternControl : UserControlBase
             waveLengthControl.XrayWaveSourceLine = value.XrayLine;
             waveLengthControl.WaveLength = value.WaveLength;
 
-            if (value.Convergence != 0)
-                Convergence = value.Convergence;
-            else
-                Convergence = Math.PI / 180.0 * 0.05;
-
-            if (value.Monochromaticity != 0)
-                Monochromaticity = value.Monochromaticity;
-            else
-                Monochromaticity = 0.0001;
+            // 261230Cl 変更前
+            //if (value.Convergence != 0)
+            //    Convergence = value.Convergence;
+            //else
+            //    Convergence = Math.PI / 180.0 * 0.05;
+            //
+            //if (value.Monochromaticity != 0)
+            //    Monochromaticity = value.Monochromaticity;
+            //else
+            //    Monochromaticity = 0.0001;
+            Convergence = value.Convergence != 0 ? value.Convergence : Math.PI / 180.0 * 0.05; // 261230Cl 変更
+            Monochromaticity = value.Monochromaticity != 0 ? value.Monochromaticity : 0.0001; // 261230Cl 変更
         }
     }
 
@@ -363,7 +366,6 @@ public partial class DiffractionPatternControl : UserControlBase
 
     private readonly Lock lockObj = new();
 
-    /// <summary>Frequencyを計算</summary>
     private Profile setFrequencyProfile(double[] pixels)
     {
         if (pixels == null || pixels.Length == 0) return null;
@@ -431,8 +433,10 @@ public partial class DiffractionPatternControl : UserControlBase
                 frequency[key] = frequency.GetValueOrDefault(key) + total[k];
             }
         Profile p = new Profile();
-        for (int i = 0; i < frequency.Count; i++)
-            p.Pt.Add(new PointD(frequency.Keys[i], frequency[frequency.Keys[i]]));
+        //for (int i = 0; i < frequency.Count; i++) // 261230Cl 変更前 (2 行)
+        //    p.Pt.Add(new PointD(frequency.Keys[i], frequency[frequency.Keys[i]]));
+        foreach (var (value, count) in frequency) // 261230Cl 変更
+            p.Pt.Add(new PointD(value, count));
         return p;
     }
 
@@ -522,62 +526,84 @@ public partial class DiffractionPatternControl : UserControlBase
 
     private void comboBoxRectangleDirection_SelectedIndexChanged(object sender, EventArgs e)
     {
-        switch ((string)comboBoxRectangleDirection.SelectedItem)
+        // 261230Cl 変更前
+        //switch ((string)comboBoxRectangleDirection.SelectedItem)
+        //{
+        //    case "Top":
+        //        numericBoxRectangleAngle.Enabled = false;
+        //        numericBoxRectangleBand.Enabled = true;
+        //        checkBoxRectangleIsBothSide.Enabled = false;
+        //        checkBoxRectangleIsBothSide.Checked = false;
+        //        numericBoxRectangleAngle.Value = 270;
+        //        break;
+        //
+        //    case "Bottom":
+        //        numericBoxRectangleAngle.Enabled = false;
+        //        numericBoxRectangleBand.Enabled = true;
+        //        checkBoxRectangleIsBothSide.Enabled = false;
+        //        checkBoxRectangleIsBothSide.Checked = false;
+        //        numericBoxRectangleAngle.Value = 90;
+        //        break;
+        //
+        //    case "Right":
+        //        numericBoxRectangleAngle.Enabled = false;
+        //        numericBoxRectangleBand.Enabled = true;
+        //        checkBoxRectangleIsBothSide.Enabled = false;
+        //        checkBoxRectangleIsBothSide.Checked = false;
+        //        numericBoxRectangleAngle.Value = 0;
+        //        break;
+        //
+        //    case "Left":
+        //        numericBoxRectangleAngle.Enabled = false;
+        //        numericBoxRectangleBand.Enabled = true;
+        //        checkBoxRectangleIsBothSide.Enabled = false;
+        //        checkBoxRectangleIsBothSide.Checked = false;
+        //        numericBoxRectangleAngle.Value = 180;
+        //        break;
+        //
+        //    case "Vertical":
+        //        numericBoxRectangleAngle.Enabled = false;
+        //        numericBoxRectangleBand.Enabled = true;
+        //        checkBoxRectangleIsBothSide.Enabled = false;
+        //        checkBoxRectangleIsBothSide.Checked = true;
+        //        numericBoxRectangleAngle.Value = 90;
+        //        break;
+        //
+        //    case "Horizontal":
+        //        numericBoxRectangleAngle.Enabled = false;
+        //        numericBoxRectangleBand.Enabled = true;
+        //        checkBoxRectangleIsBothSide.Enabled = false;
+        //        checkBoxRectangleIsBothSide.Checked = true;
+        //        numericBoxRectangleAngle.Value = 0;
+        //        break;
+        //
+        //    case "Free":
+        //        numericBoxRectangleAngle.Enabled = true;
+        //        numericBoxRectangleBand.Enabled = true;
+        //        checkBoxRectangleIsBothSide.Enabled = true;
+        //        numericBoxRectangleAngle.Value = 0;
+        //        break;
+        //}
+        // 261230Cl 変更: 向きごとの (角度, 両側か) の表に。"Free" だけは角度と両側を利用者が選べる (両側のチェックは今のまま = null)
+        (double Angle, bool? BothSide)? preset = (string)comboBoxRectangleDirection.SelectedItem switch
         {
-            case "Top":
-                numericBoxRectangleAngle.Enabled = false;
-                numericBoxRectangleBand.Enabled = true;
-                checkBoxRectangleIsBothSide.Enabled = false;
-                checkBoxRectangleIsBothSide.Checked = false;
-                numericBoxRectangleAngle.Value = 270;
-                break;
-
-            case "Bottom":
-                numericBoxRectangleAngle.Enabled = false;
-                numericBoxRectangleBand.Enabled = true;
-                checkBoxRectangleIsBothSide.Enabled = false;
-                checkBoxRectangleIsBothSide.Checked = false;
-                numericBoxRectangleAngle.Value = 90;
-                break;
-
-            case "Right":
-                numericBoxRectangleAngle.Enabled = false;
-                numericBoxRectangleBand.Enabled = true;
-                checkBoxRectangleIsBothSide.Enabled = false;
-                checkBoxRectangleIsBothSide.Checked = false;
-                numericBoxRectangleAngle.Value = 0;
-                break;
-
-            case "Left":
-                numericBoxRectangleAngle.Enabled = false;
-                numericBoxRectangleBand.Enabled = true;
-                checkBoxRectangleIsBothSide.Enabled = false;
-                checkBoxRectangleIsBothSide.Checked = false;
-                numericBoxRectangleAngle.Value = 180;
-                break;
-
-            case "Vertical":
-                numericBoxRectangleAngle.Enabled = false;
-                numericBoxRectangleBand.Enabled = true;
-                checkBoxRectangleIsBothSide.Enabled = false;
-                checkBoxRectangleIsBothSide.Checked = true;
-                numericBoxRectangleAngle.Value = 90;
-                break;
-
-            case "Horizontal":
-                numericBoxRectangleAngle.Enabled = false;
-                numericBoxRectangleBand.Enabled = true;
-                checkBoxRectangleIsBothSide.Enabled = false;
-                checkBoxRectangleIsBothSide.Checked = true;
-                numericBoxRectangleAngle.Value = 0;
-                break;
-
-            case "Free":
-                numericBoxRectangleAngle.Enabled = true;
-                numericBoxRectangleBand.Enabled = true;
-                checkBoxRectangleIsBothSide.Enabled = true;
-                numericBoxRectangleAngle.Value = 0;
-                break;
+            "Top" => (270, false),
+            "Bottom" => (90, false),
+            "Right" => (0, false),
+            "Left" => (180, false),
+            "Vertical" => (90, true),
+            "Horizontal" => (0, true),
+            "Free" => (0, null),
+            _ => null
+        };
+        if (preset is (var angle, var bothSide))
+        {
+            numericBoxRectangleAngle.Enabled = bothSide == null;
+            numericBoxRectangleBand.Enabled = true;
+            checkBoxRectangleIsBothSide.Enabled = bothSide == null;
+            if (bothSide is { } isBothSide)
+                checkBoxRectangleIsBothSide.Checked = isBothSide;
+            numericBoxRectangleAngle.Value = angle;
         }
         setRectangleMask();
     }
@@ -1160,7 +1186,6 @@ public partial class DiffractionPatternControl : UserControlBase
 
     private double lpo_residual;
 
-    /// <summary>指定された</summary>
     public double PartialDensity(int CrystalIndex, int[] densityIndex, double[] densityValue, double lpo_ratio, bool useBeforeParam = false)
     {
         if (!useBeforeParam)
@@ -1219,7 +1244,7 @@ public partial class DiffractionPatternControl : UserControlBase
         });
     }
 
-    private double[] blur = Array.Empty<double>();
+    //private double[] blur = Array.Empty<double>(); // 261230Cl 変更前: 261111Cl の変更の後は、書き込むだけで読む所が無い
 
     /// <summary>画像を指定したfilmBlur量でにじませる</summary>
     private double[] convoluteInstrumentsFunction(double[] pixels, double filmBlur)
@@ -1276,7 +1301,7 @@ public partial class DiffractionPatternControl : UserControlBase
             double sum = kernel.Sum();
             for (int i = 0; i < kernel.Length; i++)
                 kernel[i] /= sum;
-            blur = kernel;
+            //blur = kernel; // 261230Cl 変更前: 読む所の無いフィールドへの書き込み
 
             int width = ImageWidth, height = ImageHeight, nPix = width * height, vc = System.Numerics.Vector<double>.Count;
             var mid = System.Buffers.ArrayPool<double>.Shared.Rent(nPix);
@@ -1695,7 +1720,7 @@ public partial class DiffractionPatternControl : UserControlBase
     {
         double residualMinimul = double.MaxValue;
         PointD bestCenter = new PointD(Center.X, Center.Y);
-        PointD originalCenter = new PointD(Center.X, Center.Y);
+        //PointD originalCenter = new PointD(Center.X, Center.Y); // 261230Cl 変更前: 使われていない
 
         //一旦Originalをコピー
         DiffractionPixels = GetDiffractionPixels(false, false, false);
@@ -1797,7 +1822,7 @@ public partial class DiffractionPatternControl : UserControlBase
         setSimulatedPixels();
     }
 
-    private void radioButtonBackground_CheckedChanged(object sender, EventArgs e) => setSimulatedPixels();
+    //private void radioButtonBackground_CheckedChanged(object sender, EventArgs e) => setSimulatedPixels(); // 261230Cl 変更前: radioButtonBackground はもう無く、どこにも結ばれていない
 
     #endregion
 
@@ -1819,17 +1844,17 @@ public partial class DiffractionPatternControl : UserControlBase
         {
             var serializer = new XmlSerializer(typeof(BackGroundParameter));
             var fs = new System.IO.FileStream(dlg.FileName, System.IO.FileMode.Create);
-            serializer.Serialize(fs, beforeParameter);//シリアル化し、バイナリファイルに保存する
-            fs.Close();//閉じる
+            serializer.Serialize(fs, beforeParameter);//シリアル化し、XML ファイルに保存する (261230Cl 訂正)
+            fs.Close();
         }
     }
 
     private void readBgFile(string fileName)
     {
         var serializer = new XmlSerializer(typeof(BackGroundParameter));
-        var fs = new System.IO.FileStream(fileName, System.IO.FileMode.Open);//ファイルを開く
+        var fs = new System.IO.FileStream(fileName, System.IO.FileMode.Open);
         beforeParameter = (BackGroundParameter)serializer.Deserialize(fs);
-        fs.Close();//閉じる
+        fs.Close();
         for (int y = 0; y < ImageHeight; y++)
             for (int x = 0; x < ImageWidth; x++)
                 BackgroundPixels[y * ImageWidth + x] = beforeParameter.getBg(x, y);// +B3 / r;
@@ -1950,7 +1975,7 @@ public partial class DiffractionPatternControl : UserControlBase
 
         if (crystals == null || crystals.Count == 0) return;
 
-        double maxLength = Math.Sqrt(Math.Max(center.X * center.X, (ImageWidth - center.X) * (ImageWidth - center.X)) + Math.Max(center.Y * center.Y, (ImageHeight - center.Y) * (ImageHeight - center.Y)));
+        //double maxLength = Math.Sqrt(Math.Max(center.X * center.X, (ImageWidth - center.X) * (ImageWidth - center.X)) + Math.Max(center.Y * center.Y, (ImageHeight - center.Y) * (ImageHeight - center.Y))); // 261230Cl 変更前: 使うのは下のコメントアウトした所だけ
 
         //foreach (PolyCrystal p in polyCrystals)
         // {
@@ -1985,7 +2010,6 @@ public partial class DiffractionPatternControl : UserControlBase
     {
     }
 
-    /// <summary>画像保存ボタンを押したときの動作</summary>
     private void buttonSaveImage_Click(object sender, EventArgs e)
     {
         var dlg = new SaveFileDialog { Filter = "*.ipa|*.ipa" };

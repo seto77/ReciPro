@@ -45,7 +45,6 @@ internal static class Program
     /// <summary>261220Cl 追加: show_result が開いたウィンドウか。設定と結晶リストは保存しないが、利用者がこのウィンドウで登録したマクロは保存する (ほかのウィンドウの変更とは MacroList.Merge で合わせる)</summary>
     internal static bool McpShow { get; private set; }
 
-    /// <summary>アプリケーションのメイン エントリ ポイントです。</summary>
     // private static void Main() // 260521Cl 旧シグネチャ (--capture 引数対応のため string[] args を追加)
     [STAThread]
     private static void Main(string[] args)
@@ -108,7 +107,7 @@ internal static class Program
         // フォールバックする型のため、配布前検査として明示的に検査し、結果をファイルへ書き出す
         // (OutputType=WinExe のためコンソール出力は使えない)。GUI は一切起動しない。
         //   ReciPro.exe --smoke [出力ファイル]
-        // 終了コード: 0=native/xraylib とも有効、2=いずれか無効 (詳細は出力ファイル参照)
+        // 終了コード: 0=native・xraylib・glfw が有効で数値の自己検査も合格、2=どれかが不合格 (詳細は出力ファイル参照) (261230Cl 訂正)
         if (args.Length >= 1 && args[0] == SmokeArg)
             RunSmoke(args.Length >= 2 ? args[1] : "smoke-result.txt");
 

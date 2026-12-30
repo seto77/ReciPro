@@ -26,7 +26,7 @@ public partial class FormStereonet : FormBase
     private double mag;
     private Font labelFont; // 261111Cl 追加: DrawStereoNet の指数ラベル用。大きさが変わったときだけ作り直す
     private GLControlAlpha glControl;
-    private bool HexagonalLattice => (formMain.Crystal.Symmetry.CrystalSystemStr == "trigonal" || formMain.Crystal.Symmetry.CrystalSystemStr == "hexagonal") && formMain.Crystal.Alpha != formMain.Crystal.Gamma;
+    //private bool HexagonalLattice => (formMain.Crystal.Symmetry.CrystalSystemStr == "trigonal" || formMain.Crystal.Symmetry.CrystalSystemStr == "hexagonal") && formMain.Crystal.Alpha != formMain.Crystal.Gamma; // 261230Cl 変更前: 未使用
     public Matrix3D RotationMatrix => formMain.Crystal.RotationMatrix;
 
     private bool skipEvent = false;
@@ -83,7 +83,6 @@ public partial class FormStereonet : FormBase
         this.SetStyle(ControlStyles.AllPaintingInWmPaint, true);
     }
 
-    //フォームがロードされたとき
     private void FormStereonet_Load(object sender, EventArgs e)
     {
 
@@ -293,7 +292,7 @@ public partial class FormStereonet : FormBase
         #endregion
 
         # region 面、軸ベクトル
-        Vector3D[] vector = radioButtonAxes.Checked ? [.. formMain.Crystal.VectorOfAxis] : [.. formMain.Crystal.VectorOfPlane];
+        //Vector3D[] vector = radioButtonAxes.Checked ? [.. formMain.Crystal.VectorOfAxis] : [.. formMain.Crystal.VectorOfPlane]; // 261230Cl 変更前: 未使用 (下のコメントアウトした旧コードだけが使っていた)
         var radius = pointSize * 0.004;
         var matBase = radioButtonAxes.Checked ? formMain.Crystal.RotationMatrix * formMain.Crystal.MatrixReal : formMain.Crystal.RotationMatrix * formMain.Crystal.MatrixInverseTransposed;
         foreach (var obj in ProjectedObjects)
@@ -374,12 +373,14 @@ public partial class FormStereonet : FormBase
 
         if (this.radioButtonOutlineEquator.Checked)//赤道モードのとき
         {
-            var wList = new List<int>();
-            for (int i = 1; i < 90; i++)
-                if (i % 10 != 0)
-                    wList.Add(i);
-            for (int i = 10; i < 90; i += 10)
-                wList.Add(i);
+            // 261230Cl 変更前
+            //var wList = new List<int>();
+            //for (int i = 1; i < 90; i++)
+            //    if (i % 10 != 0)
+            //        wList.Add(i);
+            //for (int i = 10; i < 90; i += 10)
+            //    wList.Add(i);
+            var wList = Enumerable.Range(1, 89).OrderBy(i => i % 10 == 0).ToList(); // 261230Cl 変更: 10° ごとの線は後ろに回す (1° ごとの線の上に描く)
 
             if (radioButtonWulff.Checked)//Wulffネット
             {
@@ -431,12 +432,14 @@ public partial class FormStereonet : FormBase
         }
         else//極モードのとき
         {
-            var wList = new List<int>();
-            for (int i = 1; i < 180; i++)
-                if (i % 10 != 0)
-                    wList.Add(i);
-            for (int i = 10; i < 180; i += 10)
-                wList.Add(i);
+            // 261230Cl 変更前
+            //var wList = new List<int>();
+            //for (int i = 1; i < 180; i++)
+            //    if (i % 10 != 0)
+            //        wList.Add(i);
+            //for (int i = 10; i < 180; i += 10)
+            //    wList.Add(i);
+            var wList = Enumerable.Range(1, 179).OrderBy(i => i % 10 == 0).ToList(); // 261230Cl 変更: 赤道モードと同じく、10° ごとの線は後ろに回す
 
             if (radioButtonWulff.Checked)//Wulffネット
             {
@@ -630,10 +633,12 @@ public partial class FormStereonet : FormBase
                         { u = -u; v = -v; w = -w; }
 
                         //260317Cl 変更: ContainsKey+indexer → TryGetValue
-                        if (dic.TryGetValue((u, v, w), out var cnt))
-                            dic[(u, v, w)] = cnt + 1;
-                        else
-                            dic.Add((u, v, w), 1);
+                        // 261230Cl 変更前
+                        //if (dic.TryGetValue((u, v, w), out var cnt))
+                        //    dic[(u, v, w)] = cnt + 1;
+                        //else
+                        //    dic.Add((u, v, w), 1);
+                        dic[(u, v, w)] = dic.GetValueOrDefault((u, v, w)) + 1; // 261230Cl 変更
                     }
                 }
 
@@ -713,28 +718,42 @@ public partial class FormStereonet : FormBase
 
             if (Abs(vec.Z) > 0.9999)//大円が最外周とほぼ一致するときは
             {
-                if (vec.Z > 0)
-                {
-                    width = (float)(1 / vec.Z);
-                    g.DrawArc(pen, (float)((vec.X - 1) / vec.Z), (float)((-vec.Y - 1) / vec.Z), 2 * width, 2 * width, 0, 360);
-                }
-                else
-                {
+                // 261230Cl 変更前
+                //if (vec.Z > 0)
+                //{
+                //    width = (float)(1 / vec.Z);
+                //    g.DrawArc(pen, (float)((vec.X - 1) / vec.Z), (float)((-vec.Y - 1) / vec.Z), 2 * width, 2 * width, 0, 360);
+                //}
+                //else
+                //{
+                //    vec = -vec;
+                //    width = (float)(1 / vec.Z);
+                //    g.DrawArc(pen, (float)((vec.X - 1) / vec.Z), (float)((-vec.Y - 1) / vec.Z), 2 * width, 2 * width, 0, 360);
+                //}
+                if (vec.Z < 0) // 261230Cl 変更: 符号の違いだけで同じ描画が 2 つあったのをまとめる
                     vec = -vec;
-                    width = (float)(1 / vec.Z);
-                    g.DrawArc(pen, (float)((vec.X - 1) / vec.Z), (float)((-vec.Y - 1) / vec.Z), 2 * width, 2 * width, 0, 360);
-                }
-            }
-            else if (vec.Z > 0.00000000001)
-            {
-                width = (float)(1 / vec.Z);//これが正じゃないとだめ
-                g.DrawArc(pen, (float)((vec.X - 1) / vec.Z), (float)((-vec.Y - 1) / vec.Z), 2 * width, 2 * width,
-                    (float)((-Atan2(-vec.Y, -vec.X) - Asin(vec.Z)) / PI * 180), (float)(2 * Asin(vec.Z) / PI * 180));
-            }
-            else if (vec.Z < -0.00000000001)
-            {
-                vec = -vec;
                 width = (float)(1 / vec.Z);
+                g.DrawArc(pen, (float)((vec.X - 1) / vec.Z), (float)((-vec.Y - 1) / vec.Z), 2 * width, 2 * width, 0, 360);
+            }
+            // 261230Cl 変更前
+            //else if (vec.Z > 0.00000000001)
+            //{
+            //    width = (float)(1 / vec.Z);//これが正じゃないとだめ
+            //    g.DrawArc(pen, (float)((vec.X - 1) / vec.Z), (float)((-vec.Y - 1) / vec.Z), 2 * width, 2 * width,
+            //        (float)((-Atan2(-vec.Y, -vec.X) - Asin(vec.Z)) / PI * 180), (float)(2 * Asin(vec.Z) / PI * 180));
+            //}
+            //else if (vec.Z < -0.00000000001)
+            //{
+            //    vec = -vec;
+            //    width = (float)(1 / vec.Z);
+            //    g.DrawArc(pen, (float)((vec.X - 1) / vec.Z), (float)((-vec.Y - 1) / vec.Z), 2 * width, 2 * width,
+            //        (float)((-Atan2(-vec.Y, -vec.X) - Asin(vec.Z)) / PI * 180), (float)(2 * Asin(vec.Z) / PI * 180));
+            //}
+            else if (Abs(vec.Z) > 0.00000000001) // 261230Cl 変更: 上と同じく、向きをそろえて 1 つにまとめる
+            {
+                if (vec.Z < 0)
+                    vec = -vec;
+                width = (float)(1 / vec.Z);//これが正じゃないとだめ
                 g.DrawArc(pen, (float)((vec.X - 1) / vec.Z), (float)((-vec.Y - 1) / vec.Z), 2 * width, 2 * width,
                     (float)((-Atan2(-vec.Y, -vec.X) - Asin(vec.Z)) / PI * 180), (float)(2 * Asin(vec.Z) / PI * 180));
             }
@@ -752,8 +771,8 @@ public partial class FormStereonet : FormBase
     #region 座標変換
 
     //Src（単位なし）をClient(pixel)に変換
-    private PointF convertSrcToClient(PointD pt)
-        => new((float)(graphicsBox.ClientSize.Width / 2.0 + mag * (pt.X - centerPt.X)), (float)(graphicsBox.ClientSize.Height / 2.0 + mag * (pt.Y - centerPt.Y)));
+    //private PointF convertSrcToClient(PointD pt) // 261230Cl 変更前: 未使用
+    //    => new((float)(graphicsBox.ClientSize.Width / 2.0 + mag * (pt.X - centerPt.X)), (float)(graphicsBox.ClientSize.Height / 2.0 + mag * (pt.Y - centerPt.Y)));
 
     // private PointF convertSrcToClient(double x, double y) => convertSrcToClient(new PointD(x, y)); // (260322Ch) 旧実装: 未使用の短い overload helper
 
@@ -1142,7 +1161,6 @@ public partial class FormStereonet : FormBase
             printDocument1.PrinterSettings = pageSetupDialog1.PrinterSettings;
     }
 
-    // 印刷プレビューを表示
     private void printPreviewToolStripMenuItem_Click(object sender, EventArgs e) => printPreviewDialog1.ShowDialog();
 
     private void printToolStripMenuItem_Click(object sender, EventArgs e)
@@ -1154,14 +1172,15 @@ public partial class FormStereonet : FormBase
     private void printDocument1_PrintPage(object sender, System.Drawing.Printing.PrintPageEventArgs e)
     {
         System.Drawing.Printing.PageSettings ps = printDocument1.PrinterSettings.DefaultPageSettings;
-        //用紙サイズ取得 このサイズは1/100インチ
-        var height = (ps.PaperSize.Height - ps.Margins.Top - ps.Margins.Bottom) / 100f;
-        var width = (ps.PaperSize.Width - ps.Margins.Left - ps.Margins.Right) / 100f;
+        // 261230Cl 変更前: height・width は計算するだけで、どこにも使っていない
+        ////用紙サイズ取得 このサイズは1/100インチ
+        //var height = (ps.PaperSize.Height - ps.Margins.Top - ps.Margins.Bottom) / 100f;
+        //var width = (ps.PaperSize.Width - ps.Margins.Left - ps.Margins.Right) / 100f;
 
-        if (printDocument1.PrinterSettings.DefaultPageSettings.Landscape)
-        {//縦横を逆転
-            (height, width) = (width, height);
-        }
+        //if (printDocument1.PrinterSettings.DefaultPageSettings.Landscape)
+        //{//縦横を逆転
+        //    (height, width) = (width, height);
+        //}
         //解像度300dpiのときのイメージサイズは
         //glString.Font = new Font("Tahoma", trackBarStrSize.Value / 10f / 72f * 300f);
         // var bmp = (Bitmap)graphicsBox.Image; // (260322Ch) 旧 GraphicsBox では Image から現在表示を取れていた
@@ -1361,12 +1380,10 @@ public partial class FormStereonet : FormBase
         Draw();
     }
 
-    /// <summary>指数リストボックスの項目描画</summary>
     private void listBoxSpecifiedIndices_DrawItem(object sender, DrawItemEventArgs e)
     {
         e.Graphics.SmoothingMode = SmoothingMode.AntiAlias;
         e.Graphics.TextRenderingHint = System.Drawing.Text.TextRenderingHint.AntiAlias;
-        //背景を描画する
         //項目が選択されている時は強調表示される
         e.DrawBackground();
 
@@ -1380,7 +1397,6 @@ public partial class FormStereonet : FormBase
             //スポットの色を表示
             using var spotBrush = new SolidBrush(Color.FromArgb(row.ARGB));
             e.Graphics.FillRectangle(spotBrush, new Rectangle(e.Bounds.X + margin, e.Bounds.Y + margin, ih - margin, ih - margin));
-            //文字を描画する色の選択
             using var b = new SolidBrush(e.ForeColor);
 
             //文字列の描画
@@ -1393,7 +1409,6 @@ public partial class FormStereonet : FormBase
                 e.Graphics.DrawString(row.ToString(), e.Font, b, new Rectangle(e.Bounds.X + ih, e.Bounds.Y, e.Bounds.Width - ih, e.Bounds.Height));
         }
 
-        //フォーカスを示す四角形を描画
         e.DrawFocusRectangle();
     }
 
@@ -1635,8 +1650,6 @@ public partial class FormStereonet : FormBase
 
     #region フォーム全体のイベント
     private void FormStereonet_Paint(object sender, PaintEventArgs e) => Draw();
-
-    //フォームの大きさが変更されたとき
 
     private Size lastgraphicsBoxSize = new(0, 0);
 

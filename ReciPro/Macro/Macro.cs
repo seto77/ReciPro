@@ -1818,7 +1818,6 @@ public class Macro : MacroBase
     #endregion
 
     #region STEMとHRTEMの親クラスであり、ImageSimulatorの子クラス。
-    /// <summary>STEMとHRTEMの親クラスであり、ImageSimulatorの子クラス。</summary>
     public class STEMandHRTEM_class(Macro _p, FormImageSimulator.ImageModes mode) : ImageSimulationClass(_p, mode)
     {
         // (260414Ch) Help text revised and corrected where the public API exposed different units than the old text claimed.
@@ -2036,15 +2035,14 @@ public class Macro : MacroBase
     #endregion
 
     #region Potentialクラス
-    public class PotentialClass : ImageSimulationClass
-    {
-        public PotentialClass(Macro _p) : base(_p, FormImageSimulator.ImageModes.POTENTIAL)
-        {
-        }
-
-
-
-    }
+    // 261230Cl 変更前
+    //public class PotentialClass : ImageSimulationClass
+    //{
+    //    public PotentialClass(Macro _p) : base(_p, FormImageSimulator.ImageModes.POTENTIAL)
+    //    {
+    //    }
+    //}
+    public class PotentialClass(Macro _p) : ImageSimulationClass(_p, FormImageSimulator.ImageModes.POTENTIAL); // 261230Cl 変更: STEMClass・HRTEMClass と同じ書き方に
 
     #endregion
 

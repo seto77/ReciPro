@@ -14,7 +14,7 @@ public partial class FormPolycrystallineDiffractionSimulator : FormBase
 {
     public List<Crystal> Crystals;
 
-    private Stopwatch Sw = new();
+    //private Stopwatch Sw = new(); // 261230Cl 変更前: 使われていない (使うのは下の sw)
     public FormMain formMain;
 
     private (byte R, byte G, byte B)[] scale;
@@ -81,7 +81,7 @@ public partial class FormPolycrystallineDiffractionSimulator : FormBase
         get => toolStripProgressBar.Visible;
     }
 
-    private int processorCount = System.Environment.ProcessorCount;
+    //private int processorCount = System.Environment.ProcessorCount; // 261230Cl 変更前: 使われていない
 
     public FormPolycrystallineDiffractionSimulator()
     {
@@ -99,7 +99,6 @@ public partial class FormPolycrystallineDiffractionSimulator : FormBase
     }
 
     private void FormPolycrystallineDiffractionSimulator_Load(object sender, EventArgs e) =>
-        //formMainのlistBoxのselectedIndexの変更イベントを登録
         formMain.listBox.SelectedIndexChanged += listBox_SelectedIndexChanged;
 
     private List<CrystalControl> CrystalContlols = new();
@@ -169,28 +168,38 @@ public partial class FormPolycrystallineDiffractionSimulator : FormBase
         isNegative = comboBoxGradient.SelectedIndex == 1;
 
         //スケールをセット
-        if (comboBoxScale1.SelectedIndex == 0)//ログスケール
-            if (comboBoxScale2.SelectedIndex == 0)//グレー
-            {
-                scale = PseudoBitmap.ColorScaleGrayLog;
-                isGray = true;
-            }
-            else
-            {
-                scale = PseudoBitmap.ColorScaleColdWarmLog;
-                isGray = false;
-            }
-        else//リニア
-            if (comboBoxScale2.SelectedIndex == 0)//グレー
+        // 261230Cl 変更前
+        //if (comboBoxScale1.SelectedIndex == 0)//ログスケール
+        //    if (comboBoxScale2.SelectedIndex == 0)//グレー
+        //    {
+        //        scale = PseudoBitmap.ColorScaleGrayLog;
+        //        isGray = true;
+        //    }
+        //    else
+        //    {
+        //        scale = PseudoBitmap.ColorScaleColdWarmLog;
+        //        isGray = false;
+        //    }
+        //else//リニア
+        //    if (comboBoxScale2.SelectedIndex == 0)//グレー
+        //{
+        //    scale = PseudoBitmap.ColorScaleGrayLiner;
+        //    isGray = true;
+        //}
+        //else//color
+        //{
+        //    scale = PseudoBitmap.ColorScaleColdWarmLiner;
+        //    isGray = false;
+        //}
+        // 261230Cl 変更
+        isGray = comboBoxScale2.SelectedIndex == 0;
+        scale = (isLog: comboBoxScale1.SelectedIndex == 0, isGray) switch
         {
-            scale = PseudoBitmap.ColorScaleGrayLiner;
-            isGray = true;
-        }
-        else//color
-        {
-            scale = PseudoBitmap.ColorScaleColdWarmLiner;
-            isGray = false;
-        }
+            (true, true) => PseudoBitmap.ColorScaleGrayLog,
+            (true, false) => PseudoBitmap.ColorScaleColdWarmLog,
+            (false, true) => PseudoBitmap.ColorScaleGrayLiner,
+            (false, false) => PseudoBitmap.ColorScaleColdWarmLiner
+        };
         diffractionPatternControlSimulation.SetScale(scale, isNegative, isGray);
         for (int i = 0; i < diffractionPatternControl.Count; i++)
             diffractionPatternControl[i].SetScale(scale, isNegative, isGray);
@@ -211,7 +220,7 @@ public partial class FormPolycrystallineDiffractionSimulator : FormBase
     private void addRefferencePattern(string fileName)
     {
         var serializer = new XmlSerializer(typeof(ImageIO.IPAImage));
-        var fs = new FileStream(fileName, System.IO.FileMode.Open);//ファイルを開く
+        var fs = new FileStream(fileName, System.IO.FileMode.Open);
         var ipa = (ImageIO.IPAImage)serializer.Deserialize(fs);
 
         int n = 0;
@@ -639,11 +648,11 @@ public partial class FormPolycrystallineDiffractionSimulator : FormBase
 
         //加工率の調整
         double thresholdStep = 1 / numericBoxCrystalNumPerStep.Value * 200;
-        //前回の加工率を調整したステップから、1 / (double)numericUpDownCrystalNumPerStep.Value*200以上離れていること
+        //前回の加工率を調整したステップから、1 / numericBoxCrystalNumPerStep.Value*200以上離れていること (261230Cl 訂正)
         //0.5% だったら400ステップ, 0.1%だったら2000ステップ
         if (thresholdStep <= step - beforeParameterChangedStep)
         {
-            //前回と今回までを二等分して、Rwp値の変化率(傾き)が0.75以下の時はパラメータを変化させる
+            //前回と今回までを二等分して、Rwp値の変化率(傾き)の比 (後半/前半) が numericBoxChangeParameterThreshold (既定 0.6) 未満の時はパラメータを変化させる (261230Cl 訂正)
             PointD[] pt = graphControlResidual.Profile.Pt.Where(p => p.X >= beforeParameterChangedStep).ToArray();
             double slope1 = (pt[pt.Length - 1].Y - pt[pt.Length / 2].Y) / (pt[^1].X - pt[pt.Length / 2].X);//後半の傾き
             double slope2 = (pt[pt.Length / 2].Y - pt[0].Y) / (pt[pt.Length / 2].X - pt[0].X);//前半の傾き
@@ -687,36 +696,45 @@ public partial class FormPolycrystallineDiffractionSimulator : FormBase
 
     private void tabControl1_MouseDoubleClick(object sender, MouseEventArgs e)
     {
-        int imageWidth = 0, currentWitdh = 0;
-        int imageHeight = 0, currentHeight = 0;
+        // 261230Cl 変更前
+        //int imageWidth = 0, currentWitdh = 0;
+        //int imageHeight = 0, currentHeight = 0;
+        //
+        //if (tabControl1.SelectedIndex == 0 && diffractionPatternControlSimulation.ImageWidth != 0)
+        //{
+        //    imageWidth = diffractionPatternControlSimulation.ImageWidth;
+        //    imageHeight = diffractionPatternControlSimulation.ImageHeight;
+        //    currentWitdh = diffractionPatternControlSimulation.scalablePictureBox.Width;
+        //    currentHeight = diffractionPatternControlSimulation.scalablePictureBox.Height;
+        //}
+        //else if (tabControl1.SelectedIndex > 0 && diffractionPatternControl[tabControl1.SelectedIndex - 1].ImageWidth != 0)
+        //{
+        //    imageWidth = diffractionPatternControl[tabControl1.SelectedIndex - 1].ImageWidth;
+        //    imageHeight = diffractionPatternControl[tabControl1.SelectedIndex - 1].ImageHeight;
+        //    currentWitdh = diffractionPatternControl[tabControl1.SelectedIndex - 1].scalablePictureBox.Width;
+        //    currentHeight = diffractionPatternControl[tabControl1.SelectedIndex - 1].scalablePictureBox.Height;
+        //}
+        //
+        //if (imageWidth != 0 && imageHeight != 0)
+        //{
+        //    this.Size = new Size(this.Width + imageWidth - currentWitdh + 1, this.Height + imageHeight - currentHeight + 1);
+        //    Bitmap bmp;
+        //
+        //    if (tabControl1.SelectedIndex == 0 && diffractionPatternControlSimulation.ImageWidth != 0)
+        //        bmp = diffractionPatternControlSimulation.scalablePictureBox.GetBitmapImage();
+        //    else
+        //        bmp = diffractionPatternControl[tabControl1.SelectedIndex - 1].scalablePictureBox.GetBitmapImage();
+        //
+        //    Clipboard.SetData(DataFormats.Bitmap, bmp);
+        //}
+        // 261230Cl 変更
+        if (tabControl1.SelectedIndex < 0) return;
+        var dpc = tabControl1.SelectedIndex == 0 ? diffractionPatternControlSimulation : diffractionPatternControl[tabControl1.SelectedIndex - 1];
+        if (dpc.ImageWidth == 0 || dpc.ImageHeight == 0) return;
 
-        if (tabControl1.SelectedIndex == 0 && diffractionPatternControlSimulation.ImageWidth != 0)
-        {
-            imageWidth = diffractionPatternControlSimulation.ImageWidth;
-            imageHeight = diffractionPatternControlSimulation.ImageHeight;
-            currentWitdh = diffractionPatternControlSimulation.scalablePictureBox.Width;
-            currentHeight = diffractionPatternControlSimulation.scalablePictureBox.Height;
-        }
-        else if (tabControl1.SelectedIndex > 0 && diffractionPatternControl[tabControl1.SelectedIndex - 1].ImageWidth != 0)
-        {
-            imageWidth = diffractionPatternControl[tabControl1.SelectedIndex - 1].ImageWidth;
-            imageHeight = diffractionPatternControl[tabControl1.SelectedIndex - 1].ImageHeight;
-            currentWitdh = diffractionPatternControl[tabControl1.SelectedIndex - 1].scalablePictureBox.Width;
-            currentHeight = diffractionPatternControl[tabControl1.SelectedIndex - 1].scalablePictureBox.Height;
-        }
-
-        if (imageWidth != 0 && imageHeight != 0)
-        {
-            this.Size = new Size(this.Width + imageWidth - currentWitdh + 1, this.Height + imageHeight - currentHeight + 1);
-            Bitmap bmp;
-
-            if (tabControl1.SelectedIndex == 0 && diffractionPatternControlSimulation.ImageWidth != 0)
-                bmp = diffractionPatternControlSimulation.scalablePictureBox.GetBitmapImage();
-            else
-                bmp = diffractionPatternControl[tabControl1.SelectedIndex - 1].scalablePictureBox.GetBitmapImage();
-
-            Clipboard.SetData(DataFormats.Bitmap, bmp);
-        }
+        var box = dpc.scalablePictureBox;
+        this.Size = new Size(this.Width + dpc.ImageWidth - box.Width + 1, this.Height + dpc.ImageHeight - box.Height + 1);
+        Clipboard.SetData(DataFormats.Bitmap, box.GetBitmapImage());
     }
 
     private void buttonSaveCurrentSetting_Click(object sender, EventArgs e)
@@ -740,9 +758,10 @@ public partial class FormPolycrystallineDiffractionSimulator : FormBase
 
     private void setRefinmentSetting()
     {
-        AreaDetector[] detector = new AreaDetector[diffractionPatternControl.Count];
-        for (int i = 0; i < diffractionPatternControl.Count; i++)
-            detector[i] = diffractionPatternControl[i].DetectorProperty;
+        //AreaDetector[] detector = new AreaDetector[diffractionPatternControl.Count]; // 261230Cl 変更前 (3 行)
+        //for (int i = 0; i < diffractionPatternControl.Count; i++)
+        //    detector[i] = diffractionPatternControl[i].DetectorProperty;
+        AreaDetector[] detector = [.. diffractionPatternControl.Select(d => d.DetectorProperty)]; // 261230Cl 変更
         setting = new RefinmentSetting(
         Crystals.ToArray(), detector,
         numericBoxInheritabiliry.Value / 100,
@@ -757,23 +776,30 @@ public partial class FormPolycrystallineDiffractionSimulator : FormBase
     {
         string[] fileName = (string[])e.Data.GetData(DataFormats.FileDrop, false);
 
-        if (fileName.Count(str => str.EndsWith("ipa")) == 1)//ipaファイルが1つ含まれているとき
-        {
-            addRefferencePattern(fileName.First(str => str.EndsWith("ipa")));
-            if (fileName.Any(str => str.EndsWith("mas") || str.EndsWith("bg")))//さらにmasファイルかbgファイルが含まれているとき
-                diffractionPatternControl[tabControl1.SelectedIndex - 1].DiffractionPatternControl_DragDrop(sender, e);
-        }
-        else if (fileName.Count(str => str.EndsWith("ipa")) > 1)
-        {
-            foreach (string filename in fileName)
-                if (filename.EndsWith("ipa"))
-                    addRefferencePattern(filename);
-        }
-        else
-        {
-            if (fileName.Any(str => str.EndsWith("mas") || str.EndsWith("bg")))//さらにmasファイルかbgファイルが含まれているとき
-                diffractionPatternControl[tabControl1.SelectedIndex - 1].DiffractionPatternControl_DragDrop(sender, e);
-        }
+        // 261230Cl 変更前
+        //if (fileName.Count(str => str.EndsWith("ipa")) == 1)//ipaファイルが1つ含まれているとき
+        //{
+        //    addRefferencePattern(fileName.First(str => str.EndsWith("ipa")));
+        //    if (fileName.Any(str => str.EndsWith("mas") || str.EndsWith("bg")))//さらにmasファイルかbgファイルが含まれているとき
+        //        diffractionPatternControl[tabControl1.SelectedIndex - 1].DiffractionPatternControl_DragDrop(sender, e);
+        //}
+        //else if (fileName.Count(str => str.EndsWith("ipa")) > 1)
+        //{
+        //    foreach (string filename in fileName)
+        //        if (filename.EndsWith("ipa"))
+        //            addRefferencePattern(filename);
+        //}
+        //else
+        //{
+        //    if (fileName.Any(str => str.EndsWith("mas") || str.EndsWith("bg")))//さらにmasファイルかbgファイルが含まれているとき
+        //        diffractionPatternControl[tabControl1.SelectedIndex - 1].DiffractionPatternControl_DragDrop(sender, e);
+        //}
+        // 261230Cl 変更
+        var ipaFiles = fileName.Where(str => str.EndsWith("ipa")).ToArray();
+        foreach (var file in ipaFiles)
+            addRefferencePattern(file);
+        if (ipaFiles.Length <= 1 && fileName.Any(str => str.EndsWith("mas") || str.EndsWith("bg")))//ipaが1つ以下で、masファイルかbgファイルが含まれているとき
+            diffractionPatternControl[tabControl1.SelectedIndex - 1].DiffractionPatternControl_DragDrop(sender, e);
     }
 
     private void FormPolycrystallineDiffractionSimulator_DragEnter(object sender, DragEventArgs e) => e.Effect = (e.Data.GetData(DataFormats.FileDrop) != null) ? DragDropEffects.Copy : DragDropEffects.None;
@@ -786,23 +812,26 @@ public partial class FormPolycrystallineDiffractionSimulator : FormBase
 
     #endregion
 
-    private void listView1_DragDrop(object sender, DragEventArgs e)
-    {
-        Crystal c = (Crystal)e.Data.GetData(typeof(Crystal).ToString(), true);
-        if (c != null)
-        {
-        }
-    }
-
-    private void listView1_DragEnter(object sender, DragEventArgs e) => e.Effect = (e.Data.GetDataPresent(typeof(Crystal))) ? DragDropEffects.Copy : DragDropEffects.None;
+    // 261230Cl 変更前: listView1 はもう無く、どこにも結ばれていない
+    //private void listView1_DragDrop(object sender, DragEventArgs e)
+    //{
+    //    Crystal c = (Crystal)e.Data.GetData(typeof(Crystal).ToString(), true);
+    //    if (c != null)
+    //    {
+    //    }
+    //}
+    //
+    //private void listView1_DragEnter(object sender, DragEventArgs e) => e.Effect = (e.Data.GetDataPresent(typeof(Crystal))) ? DragDropEffects.Copy : DragDropEffects.None;
 
     private void buttonSimulateDebyeRing_Click(object sender, EventArgs e)
     {
-        DiffractionPatternControl dpc;
-        if (tabControl1.SelectedIndex == 0)
-            dpc = diffractionPatternControlSimulation;
-        else
-            dpc = diffractionPatternControl[tabControl1.SelectedIndex - 1];
+        // 261230Cl 変更前
+        //DiffractionPatternControl dpc;
+        //if (tabControl1.SelectedIndex == 0)
+        //    dpc = diffractionPatternControlSimulation;
+        //else
+        //    dpc = diffractionPatternControl[tabControl1.SelectedIndex - 1];
+        var dpc = tabControl1.SelectedIndex == 0 ? diffractionPatternControlSimulation : diffractionPatternControl[tabControl1.SelectedIndex - 1]; // 261230Cl 変更
         dpc.Crystals = this.Crystals;
 
         if (tabControlCrystals.TabPages.Count == 0 || dpc.Crystals == null || dpc.Crystals.Count == 0) return;
@@ -868,11 +897,13 @@ public partial class FormPolycrystallineDiffractionSimulator : FormBase
 
     private void button1_Click(object sender, EventArgs e)
     {
-        DiffractionPatternControl dpc;
-        if (tabControl1.SelectedIndex == 0)
-            dpc = diffractionPatternControlSimulation;
-        else
-            dpc = diffractionPatternControl[tabControl1.SelectedIndex - 1];
+        // 261230Cl 変更前
+        //DiffractionPatternControl dpc;
+        //if (tabControl1.SelectedIndex == 0)
+        //    dpc = diffractionPatternControlSimulation;
+        //else
+        //    dpc = diffractionPatternControl[tabControl1.SelectedIndex - 1];
+        var dpc = tabControl1.SelectedIndex == 0 ? diffractionPatternControlSimulation : diffractionPatternControl[tabControl1.SelectedIndex - 1]; // 261230Cl 変更
 
         if (tabControlCrystals.TabPages.Count == 0 || dpc.Crystals == null || dpc.Crystals.Count == 0) return;
 

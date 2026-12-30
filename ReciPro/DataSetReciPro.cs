@@ -64,7 +64,7 @@ namespace ReciPro
                 }
             }
 
-            /// <summary>プロパティ x,yがピクセル座標、zが積分強度を格納したタプル</summary>
+            /// <summary>プロパティ Noが番号、X,Yがピクセル座標、Aが積分強度のタプルのリスト (261230Cl 訂正)</summary>
             public List<(int No, double X, double Y, double A)> Spots
             {
                 get
@@ -126,11 +126,9 @@ namespace ReciPro
                 }
             }
 
-            /// <summary>スポット追加</summary>
             public void Add(bool direct, double range, double[] prmsPv, double[] prmsBg, double r)
                 => Add(direct, range, prmsPv[0], prmsPv[1], prmsPv[2], prmsPv[3], prmsPv[4], prmsPv[5], prmsPv[6], prmsBg[0], prmsBg[1], prmsBg[2], r);
 
-            /// <summary>スポット追加</summary>
             public void Add(bool direct, double range, double x0, double y0, double h1, double h2, double theta, double eta, double a, double b0, double bx, double by, double r)
             {
                 if (direct && AreaDetector != null)
@@ -148,7 +146,6 @@ namespace ReciPro
                     this.Rows[i]["No"] = i; // (260322Ch) 行番号の振り直しはその場で行う
             }
 
-            /// <summary>スポット削除</summary>
             public void Remove(int index)
             {
                 Rows.RemoveAt(index);
@@ -164,7 +161,6 @@ namespace ReciPro
                     this.Rows[i]["No"] = i; // (260322Ch)
             }
 
-            /// <summary>DaraRowに変換するメソッド. Addから呼ばれる</summary>
             private DataRow convertToDataRow(bool direct, double range, double x0, double y0, double h1, double h2, double theta, double eta, double a, double b0, double bx, double by, double r)
             {
                 var dr = NewDataTableSpotRow();
@@ -180,7 +176,8 @@ namespace ReciPro
                 //if (index < 0 || index > Rows.Count) // 261230Cl 変更前: index == Rows.Count を通して例外になる
                 if (index < 0 || index >= Rows.Count) // 261230Cl 変更: SetHKL と同じ境界
                     return;
-                setRow((DataTableSpotRow)Rows[index], null, range, prmsPv, prmsBg, r);
+                //setRow((DataTableSpotRow)Rows[index], null, range, prmsPv, prmsBg, r); // 261230Cl 変更前
+                setRow((DataTableSpotRow)Rows[index], null, range, prmsPv[0], prmsPv[1], prmsPv[2], prmsPv[3], prmsPv[4], prmsPv[5], prmsPv[6], prmsBg[0], prmsBg[1], prmsBg[2], r); // 261230Cl 変更: ここだけで使う配列版の setRow を展開 (上の Add と同じ書き方)
             }
 
             /// <summary>indexで指定されたスポットの情報を返す</summary>
@@ -200,8 +197,9 @@ namespace ReciPro
                 return (Direct, No, Range, X0, Y0, H1, H2, Theta, Eta, A, B0, Bx, By, R);
             }
 
-            private static void setRow(DataTableSpotRow dr, bool? direct, double range, double[] prms1, double[] prms2, double r)
-                => setRow(dr, direct, range, prms1[0], prms1[1], prms1[2], prms1[3], prms1[4], prms1[5], prms1[6], prms2[0], prms2[1], prms2[2], r);
+            // 261230Cl 変更前 (2 行): 利用が SetPrms の 1 か所だけだったので、呼び出し側に展開した
+            //private static void setRow(DataTableSpotRow dr, bool? direct, double range, double[] prms1, double[] prms2, double r)
+            //    => setRow(dr, direct, range, prms1[0], prms1[1], prms1[2], prms1[3], prms1[4], prms1[5], prms1[6], prms2[0], prms2[1], prms2[2], r);
 
             private static void setRow(DataTableSpotRow dr, bool? direct, double range, double x0, double y0, double h1, double h2, double theta, double eta, double a, double b0, double bx, double by, double r)
             {

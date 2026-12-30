@@ -216,12 +216,15 @@ internal static class HrtemCalculation
         for (int t = 0; t < nT; t++)
             for (int d = 0; d < nD; d++)
                 Array.Copy(r.Images[t][d], 0, cube, (long)(t * nD + d) * n * n, n * n);
-        static double contrast(double[] p) { var (mn, mx) = (p.Min(), p.Max()); return mx + mn > 0 ? (mx - mn) / (mx + mn) : 0; }
+        // static double contrast(double[] p) { var (mn, mx) = (p.Min(), p.Max()); return mx + mn > 0 ? (mx - mn) / (mx + mn) : 0; } // 261230Cl 変更前 (下の表に展開)
         var table = new McpTable(
             [("thickness", "number", "nm"), ("defocus", "number", "nm"), ("mean", "number", "incident = 1"), ("min", "number", "incident = 1"), ("max", "number", "incident = 1"), ("contrast", "number", "(max-min)/(max+min)")],
             [.. from t in Enumerable.Range(0, nT) from d in Enumerable.Range(0, nD)
                 let p = r.Images[t][d]
-                select new object[] { s.ThicknessesNm[t], s.DefocusesNm[d], p.Average(), p.Min(), p.Max(), contrast(p) }]);
+                // select new object[] { s.ThicknessesNm[t], s.DefocusesNm[d], p.Average(), p.Min(), p.Max(), contrast(p) }]); // 261230Cl 変更前
+                let min = p.Min()
+                let max = p.Max()
+                select new object[] { s.ThicknessesNm[t], s.DefocusesNm[d], p.Average(), min, max, max + min > 0 ? (max - min) / (max + min) : 0 }]); // 261230Cl 変更
 
         var lambda = UniversalConstants.Convert.EnergyToElectronWaveLength(s.VoltageKv);
         var focusSpread = HrtemImaging.FocusSpreadNm(s.CcNm, s.EnergySpreadFwhmKv, s.VoltageKv);

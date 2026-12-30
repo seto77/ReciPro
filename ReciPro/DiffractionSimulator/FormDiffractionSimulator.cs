@@ -47,7 +47,7 @@ public partial class FormDiffractionSimulator : FormBase
     //public int ClientHeight { get => numericBoxClientHeight.ValueInteger; set => numericBoxClientHeight.Value = value; }
     public int ClientWidth { get => sizeControl1.ImageWidth; set => sizeControl1.ImageWidth = value; }
     public int ClientHeight { get => sizeControl1.ImageHeight; set => sizeControl1.ImageHeight = value; }
-    private Size lastPanelSize { get; set; } = new Size(0, 0);
+    //private Size lastPanelSize { get; set; } = new Size(0, 0); // 261230Cl 変更前 (代入だけで、どこからも読まれていない)
     #endregion
 
     #region 計算モード
@@ -201,12 +201,14 @@ public partial class FormDiffractionSimulator : FormBase
                  value;
 
             skipDrawing = true;
-            if (val > numericBoxResolution.Maximum)
-                numericBoxResolution.Value = numericBoxResolution.Maximum;
-            else if (val < numericBoxResolution.Minimum)
-                numericBoxResolution.Value = numericBoxResolution.Minimum;
-            else
-                numericBoxResolution.Value = val;
+            // 261230Cl 変更前
+            //if (val > numericBoxResolution.Maximum)
+            //    numericBoxResolution.Value = numericBoxResolution.Maximum;
+            //else if (val < numericBoxResolution.Minimum)
+            //    numericBoxResolution.Value = numericBoxResolution.Minimum;
+            //else
+            //    numericBoxResolution.Value = val;
+            numericBoxResolution.Value = Math.Clamp(val, numericBoxResolution.Minimum, numericBoxResolution.Maximum); // 261230Cl 変更
             skipDrawing = false;
 
             //SetProjection();
@@ -217,7 +219,7 @@ public partial class FormDiffractionSimulator : FormBase
         {
             if (radioButtonResoUnitNanometerInv.Checked)//単位がnm^-1/pixの時はそのまま返す
                 return numericBoxResolution.Value;
-            else//GUI上での表示単位が nm^-1/pixの時
+            else//GUI上での表示単位が mm/pixの時 (261230Cl 訂正)
                 return 2.0 * Math.Sin(Math.Atan(numericBoxResolution.Value / CameraLength2) / 2.0) / WaveLength;
         }
 
@@ -232,12 +234,14 @@ public partial class FormDiffractionSimulator : FormBase
                  2.0 * Math.Sin(Math.Atan(value / CameraLength2) / 2.0) / WaveLength;
 
             skipDrawing = true;
-            if (val > numericBoxResolution.Maximum)
-                numericBoxResolution.Value = numericBoxResolution.Maximum;
-            else if (val < numericBoxResolution.Minimum)
-                numericBoxResolution.Value = numericBoxResolution.Minimum;
-            else
-                numericBoxResolution.Value = val;
+            // 261230Cl 変更前
+            //if (val > numericBoxResolution.Maximum)
+            //    numericBoxResolution.Value = numericBoxResolution.Maximum;
+            //else if (val < numericBoxResolution.Minimum)
+            //    numericBoxResolution.Value = numericBoxResolution.Minimum;
+            //else
+            //    numericBoxResolution.Value = val;
+            numericBoxResolution.Value = Math.Clamp(val, numericBoxResolution.Minimum, numericBoxResolution.Maximum); // 261230Cl 変更
             skipDrawing = false;
 
             //SetProjection();
@@ -380,16 +384,18 @@ public partial class FormDiffractionSimulator : FormBase
     /// 同じリストを上書きし合っていた</summary>
     private List<Vector3D> kikuchiLines = [];
 
-    public double MouseSpeedFactor
-    {
-        get
-        {
-            return
-                Source == WaveSource.Electron ?
-                trackBarRotationSpeed.Value * trackBarRotationSpeed.Value / 2.0 :
-                trackBarRotationSpeed.Value * trackBarRotationSpeed.Value / 100.0;
-        }
-    }
+    // 261230Cl 変更前
+    //public double MouseSpeedFactor
+    //{
+    //    get
+    //    {
+    //        return
+    //            Source == WaveSource.Electron ?
+    //            trackBarRotationSpeed.Value * trackBarRotationSpeed.Value / 2.0 :
+    //            trackBarRotationSpeed.Value * trackBarRotationSpeed.Value / 100.0;
+    //    }
+    //}
+    public double MouseSpeedFactor => trackBarRotationSpeed.Value * trackBarRotationSpeed.Value / (Source == WaveSource.Electron ? 2.0 : 100.0); // 261230Cl 変更
 
     #endregion
 
@@ -445,7 +451,7 @@ public partial class FormDiffractionSimulator : FormBase
 
         if (FormDiffractionSimulatorGeometry == null)
         {
-            lastPanelSize = graphicsBox.ClientSize;
+            //lastPanelSize = graphicsBox.ClientSize; // 261230Cl 変更前
 
             FormDiffractionSimulatorGeometry = new FormDiffractionSimulatorGeometry { FormDiffractionSimulator = this, Owner = this }; // 260521Cl Phase6: Owner統一(§2.7、兄弟 CBED/Holder に合わせる)
             FormDiffractionSimulatorGeometry.comboBoxGradient.SelectedIndex = 0;
@@ -479,7 +485,6 @@ public partial class FormDiffractionSimulator : FormBase
         timer.Start();
     }
 
-    //ロードされたとき
     public void FormElectronDiffraction_Load(object sender, EventArgs e)
     {
         comboBoxScaleColorScale.SelectedIndex = 0;
@@ -538,7 +543,6 @@ public partial class FormDiffractionSimulator : FormBase
             formMain.crystalControl.LengthUnitChanged += (s, ev) => { if (Visible && (toolStripButtonDspacing.Checked || toolStripButtonDspacingInv.Checked || toolStripButtonExcitationError.Checked)) Draw(); }; // 261106Cl
     }
 
-    //クローズ
     private void FormElectronDiffraction_FormClosing(object sender, FormClosingEventArgs e)
     {
         e.Cancel = true;
@@ -552,7 +556,6 @@ public partial class FormDiffractionSimulator : FormBase
     private void FormDiffractionSimulatorGeometry_VisibleChanged(object sender, EventArgs e)
         => numericBoxCameraLength2.Enabled = !FormDiffractionSimulatorGeometry.Visible;
 
-    //Visibleが変更されたとき
     private void FormElectronDiffraction_VisibleChanged(object sender, EventArgs e)
     {
         if (Visible)
@@ -617,7 +620,7 @@ public partial class FormDiffractionSimulator : FormBase
     /// <summary>
     /// 260807Cl 追加: --capture 用。菊池タブを Dynamical モードの「実際に使われる状態」にする。
     /// 単に comboBoxKikuchiMode を切り替えるだけでは足りない — 菊池レイヤーが OFF だと
-    /// SetVector が VectorOfG_KikuchiLine を作らず (:2013 の分岐)、Draw も DrawKikuchiLine を通らないため
+    /// SetVector が kikuchiLines を作らず (toolStripButtonKikuchiLines.Checked の分岐)、Draw も DrawKikuchiLine を通らないため (261230Cl 訂正)
     /// バンド計算が一度も走らず、注記ラベルにバンド数が出ない状態のスクショになる (260807Cl 実測)。
     /// レイヤー ON → 波長/入射ビームを電子線の代表状態へ → モードを Dynamical、の順で整える。
     /// 戻り値 = 呼び出し前の状態 (呼び出し元が finally で RestoreCaptureKikuchiState へ渡す)。
@@ -825,12 +828,12 @@ public partial class FormDiffractionSimulator : FormBase
         //画像の重ね合わせ
         if (drawOverlappedImage && fdsg.ShowDetectorArea && fdsg.OverlappedImage != null)
         {
-            var cm = new ColorMatrix();//ColorMatrixオブジェクトの作成
+            var cm = new ColorMatrix();
             cm.Matrix00 = cm.Matrix11 = cm.Matrix22 = cm.Matrix44 = 1;
             cm.Matrix33 = fdsg.ImageOpacity;
             //var ia = new ImageAttributes();//ImageAttributesオブジェクトの作成 // (260611Ch) 旧: ImageAttributes が未解放
             using var ia = new ImageAttributes();//ImageAttributesオブジェクトの作成 // (260611Ch)
-            ia.SetColorMatrix(cm);  //ColorMatrixを設定する
+            ia.SetColorMatrix(cm);
             var dest = new PointF[] { start.ToPointF(), new((float)end.X, (float)start.Y), new((float)start.X, (float)end.Y) };//左上、右上、左下の順番
             g.DrawImage(fdsg.OverlappedImage, dest, new RectangleF(0, 0, fdsg.OverlappedImage.Width, fdsg.OverlappedImage.Height), GraphicsUnit.Pixel, ia);
         }
@@ -942,7 +945,7 @@ public partial class FormDiffractionSimulator : FormBase
         return true;
     }
 
-    /// <summary>与えられた点集合 pts の中から、もっとも指定した方向に近い点を返す. deg 0 : 右, deg 90: 下, deg 180: 左, deg -90:上</summary>
+    /// <summary>与えられた点集合 list の中から、もっとも指定した方向に近い点を返す. deg 0 : 右, deg 90: 下, deg 180: 左, deg -90:上 (261230Cl 訂正)</summary>
     private static PointD getLabelPosition(IEnumerable<PointD> list, PointD origin, double deg)
     {
         var residual = double.PositiveInfinity;
@@ -1029,7 +1032,7 @@ public partial class FormDiffractionSimulator : FormBase
         double fillCircleSpread(Color c, PointD pt, double intensity, double sigma)
         {
             //計算する二次元ガウス関数は、 f(x,y) = intensity/ (2 pi sigma^2) *  e^{- (x^2+y^2) /2/sigma^2)
-            //intensityはスポットの積分強度、sは半値幅
+            //intensityはスポットの積分強度、sigmaは標準偏差 (261230Cl 訂正)
 
             double sigma2 = sigma * sigma, coeff1 = 1 / (2 * Math.PI * sigma2);
 
@@ -1041,7 +1044,7 @@ public partial class FormDiffractionSimulator : FormBase
             if (maxI > 1)//もし中心付近が飽和する場合(強度が1以上)は、強度が　1/gradiation ～ 1 の半径範囲をgradationで分割
                 minRadius = sigma * Math.Sqrt(-2 * Math.Log(2 * Math.PI * sigma2 / intensity));
 
-            var maxRadius = sigma * Math.Sqrt(-2 * Math.Log(1 / coeff1 / intensity * (1.0 / gradation))) * 1.5;//強度が　1/2*gradiation　になる半径を求める
+            var maxRadius = sigma * Math.Sqrt(-2 * Math.Log(1 / coeff1 / intensity * (1.0 / gradation))) * 1.5;//強度が　1/gradation　になる半径の 1.5 倍 (261230Cl 訂正)
 
             //minRからmaxRまで、円を描画
             for (int j = 0; j < gradation; j++)
@@ -1130,7 +1133,6 @@ public partial class FormDiffractionSimulator : FormBase
                 double minCosTheta = Math.Cos(max2Thta / 2), minCosTheta2 = minCosTheta * minCosTheta;
 
                 var maxEwaldR = 1 / UniversalConstants.Convert.EnergyToXrayWaveLength(50_000);
-                //Flag1がtrueのものだけを取り出し、
                 gVector = crystal.VectorOfG_P
                     .Where(g => g.Flag1)//Flag1がtrueのものだけを取り出し、
                     .Select(g => new Vector3D(crystal.RotationMatrix * g) { Index = g.Index, Flag1 = true, RelativeIntensity = g.RelativeIntensity, Text = g.Text })//回転させて新しいリストを作る
@@ -1371,7 +1373,8 @@ public partial class FormDiffractionSimulator : FormBase
                             //ダイナミックコンプレッションモードがONの時は、描画しないで強度と座標だけを格納する
                             else if (outputOnlySpotInformation && IsScreenArea(pt))
                             {
-                                double sigma = spotRadiusOnDetector, sigma2 = sigma * sigma;
+                                //double sigma = spotRadiusOnDetector, sigma2 = sigma * sigma; // 261230Cl 変更前 (sigma2 は使われていない)
+                                double sigma = spotRadiusOnDetector; // 261230Cl 変更
                                 var intensity = g.RelativeIntensity / (sigma * sqrtTwoPI) * Math.Exp(-dev2 / error2 / 2);
                                 if (intensity > 1E-10)
                                     spotInformation.Add((pt.X, pt.Y, intensity, sigma));
@@ -1392,7 +1395,8 @@ public partial class FormDiffractionSimulator : FormBase
                                         dev2 = 0;
                                     }
                                     //もしg.RelativeIntensity=1で、かつcoeff=1の時、sigmaの半分のところで強度が255になるように関数の形を調整
-                                    double sigma = spotRadiusOnDetector, sigma2 = sigma * sigma, intensity;
+                                    //double sigma = spotRadiusOnDetector, sigma2 = sigma * sigma, intensity; // 261230Cl 変更前 (sigma2 は使われていない)
+                                    double sigma = spotRadiusOnDetector, intensity; // 261230Cl 変更
                                     if (!logScale)
                                         intensity = bethe ?
                                             rInt * linearCoeff :
@@ -1610,8 +1614,9 @@ public partial class FormDiffractionSimulator : FormBase
 
             Vector3DBase vec1 = formMain.Crystal.RotationMatrix * g;
 
-            //bool excess は、excess の時に+1, そうでないときはfalse
-            int sign = Math.Abs(vec1.Z) < 1E-4 ? 0 : (vec1.Z > 0 ? 1 : -1);
+            // 261230Cl 変更前 (sign は使われていない)
+            ////bool excess は、excess の時に+1, そうでないときはfalse
+            //int sign = Math.Abs(vec1.Z) < 1E-4 ? 0 : (vec1.Z > 0 ? 1 : -1);
 
             //vec2は、検出器法線がZ軸と一致するようにX軸を回転軸に回転させたベクトル
             //var (sinPhi, cosPhi)=Math.SinCos(Phi);
@@ -1633,7 +1638,6 @@ public partial class FormDiffractionSimulator : FormBase
             double Q = P * (sin2Phi - sin2Theta) / sin2Theta, Qsqrt = Math.Sqrt(Q);
             double Y = CameraLength2 * sinPhi * cosPhi / (sin2Phi - sin2Theta);
 
-            //現在のMatrixを保存
             if (!double.IsNaN(Psqrt) && !double.IsNaN(Qsqrt))
             {
                 // y= sinh(x) の逆関数は x = log{y+ sqrt(y*y+1)}
@@ -1766,7 +1770,7 @@ public partial class FormDiffractionSimulator : FormBase
     /// <summary>
     /// 260806Cl /simplify: 計算条件を 1 つの値として比較する (旧: 6 入力が freshness 判定・debounce キー・worker 取込・
     /// 交換の 4 箇所に別々に列挙されドリフトし得た)。GList は参照同一性で比較する —
-    /// Crystal.SetVectorOfG_KikuchiLine は毎回新しい List を作るため、O(N) の指数ハッシュなしで内容変化を検知できる。
+    /// SetVector は候補が変わったときだけ kikuchiLines を新しい List に替えるため、O(N) の指数ハッシュなしで内容変化を検知できる。(261230Cl 訂正)
     /// </summary>
     private readonly record struct KikuchiRequestKey(
         (double E11, double E12, double E13, double E21, double E22, double E23, double E31, double E32, double E33) Rotation,
@@ -2163,7 +2167,7 @@ public partial class FormDiffractionSimulator : FormBase
         min2Theta *= 180 / Math.PI;
 
         //分割幅をきめる　ここから
-        //fineのときは20分割以上、mediumは10分割以上、coarseは5分割以上になるように調節
+        //fineのときは30分割以上、mediumは15分割以上、coarseは5分割以上になるように調節 (261230Cl 訂正)
         double dev = max2Theta - min2Theta;
         int thereshold = radioButtonScaleDivisionFine.Checked ? 30 : radioButtonScaleDivisionMedium.Checked ? 15 : 5;
         int stepInteger = 5, stepPow = 0;
@@ -2239,7 +2243,7 @@ public partial class FormDiffractionSimulator : FormBase
         sizeControl1.Value = graphicsBox.ClientSize;
         SkipEvent = false;
 
-        lastPanelSize = graphicsBox.ClientSize;
+        //lastPanelSize = graphicsBox.ClientSize; // 261230Cl 変更前
 
     }
 
@@ -2469,9 +2473,11 @@ public partial class FormDiffractionSimulator : FormBase
         {
             formMain.Crystal.SetPlanes(double.PositiveInfinity, minD, true, true, false, true, HorizontalAxis.d, 0.00000000, WaveLength);
             formMain.Crystal.SetPeakIntensity(Source, WaveColor.Monochrome, WaveLength, null, xrayEnergyKeV: Energy, anomalousDispersion: useAnomalousDispersion);//260606Cl Debye リングにも X線異常分散を反映
-            for (int j = 0; j < formMain.Crystal.Plane.Count; j++)
-                if (formMain.Crystal.Plane[j].Intensity < 1E-6)
-                    formMain.Crystal.Plane.RemoveAt(j--);
+            // 261230Cl 変更前
+            //for (int j = 0; j < formMain.Crystal.Plane.Count; j++)
+            //    if (formMain.Crystal.Plane[j].Intensity < 1E-6)
+            //        formMain.Crystal.Plane.RemoveAt(j--);
+            formMain.Crystal.Plane.RemoveAll(p => p.Intensity < 1E-6); // 261230Cl 変更
         }
 
         if (toolStripButtonKikuchiLines.Checked)
@@ -2579,7 +2585,7 @@ public partial class FormDiffractionSimulator : FormBase
         return convertDetectorToReal(p);//実空間の座標に変換
     }
 
-    /// <summary>座標系変換 画面(Client)上の点(pixel) を 逆空間上の点(mm^-1)に変換 　回転している場合はOriginal座標系に戻して変換。</summary>
+    /// <summary>座標系変換 画面(Client)上の点(pixel) を 逆空間上の点(nm^-1)に変換 　回転している場合はOriginal座標系に戻して変換。 (261230Cl 訂正)</summary>
     private Vector3DBase convertScreenToReciprocal(int x, int y, bool originalCoordinate)
         => convertRealToReciprocal(convertScreenToReal(x, y), originalCoordinate);
 
@@ -2686,7 +2692,6 @@ public partial class FormDiffractionSimulator : FormBase
     #endregion 座標変換
 
     #region formMainから結晶を設定されたとき
-    //formMainから結晶を設定されたとき
     internal void SetCrystal()
     {
         SetVector(true);
@@ -2751,11 +2756,13 @@ public partial class FormDiffractionSimulator : FormBase
                 if (gVector.Count == 0) return;
 
                 var dev = gVector[0] * v / gVector[0].Length;
-                var list = new List<Vector3D>();
-                for (int i = 0; i < gVector.Count; i++)
-                    if (dev - gVector[i] * v / gVector[i].Length < 1E-8)
-                        list.Add(gVector[i]);
-                list = [.. list.OrderBy(g => g.Length2)];
+                // 261230Cl 変更前
+                //var list = new List<Vector3D>();
+                //for (int i = 0; i < gVector.Count; i++)
+                //    if (dev - gVector[i] * v / gVector[i].Length < 1E-8)
+                //        list.Add(gVector[i]);
+                //list = [.. list.OrderBy(g => g.Length2)];
+                List<Vector3D> list = [.. gVector.Where(g => dev - g * v / g.Length < 1E-8).OrderBy(g => g.Length2)]; // 261230Cl 変更
 
                 //260421Cl Miller-Bravais 4 指数対応
                 var useMB = formMain.MillerBravaisActive;
@@ -2937,7 +2944,6 @@ public partial class FormDiffractionSimulator : FormBase
     #endregion graphicsBoxのイベント
 
     #region その他メニューアイテム
-    /// <summary>ダイナミックコンプレッション</summary>
     private void dynamicCompressionToolStripMenuItem_Click(object sender, EventArgs e)
     {
         FormDiffractionSimulatorGeometry.Visible = true;
@@ -2960,7 +2966,6 @@ public partial class FormDiffractionSimulator : FormBase
         //Process.Start(new ProcessStartInfo($"https://seto77.github.io/ReciPro/{lang}/appendix/a2-bloch-wave/") { UseShellExecute = true });
     }
 
-    /// <summary>プリセットメニュー</summary>
     private void presetToolStripMenuItem_Click(object sender, EventArgs e)
     {
         // 261105Cl 変更 (監査 #36・C3): 翻訳後のメニュー文字列 ("Elektron 300 kV" など) を "Electron"/"X-ray" と比べていたため、
@@ -3025,7 +3030,6 @@ public partial class FormDiffractionSimulator : FormBase
             printDocument1.PrinterSettings = pageSetupDialog1.PrinterSettings;
     }
 
-    // 印刷プレビューを表示
     private void printPreviewToolStripMenuItem_Click(object sender, EventArgs e) =>
         printPreviewDialog1.ShowDialog();
 
@@ -3198,7 +3202,6 @@ public partial class FormDiffractionSimulator : FormBase
     private void tabControl_DrawItem(object sender, DrawItemEventArgs e)
     {
         var tab = (TabControl)sender;
-        //タブページのテキストを取得
         var txt = tab.TabPages[e.Index].Text;
 
         //StringFormatを作成 //水平垂直方向の中央に表示する
@@ -3226,7 +3229,6 @@ public partial class FormDiffractionSimulator : FormBase
         //var brush = new SolidBrush(tabControl.ForeColor); if (disabledTab) brush = new SolidBrush(Color.Gray); // (260611Ch) 旧: 再代入時も含め SolidBrush が未解放
         using var brush = new SolidBrush(disabledTab ? Color.Gray : tabControl.ForeColor); // (260611Ch)
 
-        //Textの描画
         e.Graphics.DrawString(txt, tabControl.Font, brush, e.Bounds, sf);
 
     }
@@ -3261,34 +3263,34 @@ public partial class FormDiffractionSimulator : FormBase
 
         if (Source == WaveSource.Electron)//電子線が選択された場合
         {
-            radioButtonBeamConvergence.Visible = radioButtonBeamPrecessionElectron.Visible = true;//収束と歳差(電子)は表示
-            radioButtonBeamPrecessionXray.Visible = false;//歳差(X線)は非表示
-            radioButtonBeamBackLaue.Visible = false;//バックラウエは非表示
-            radioButtonIntensityDynamical.Visible = true;//動力学計算は表示
-            checkBoxAnomalousDispersion.Visible = false;//異常分散は非表示
+            radioButtonBeamConvergence.Visible = radioButtonBeamPrecessionElectron.Visible = true;
+            radioButtonBeamPrecessionXray.Visible = false;
+            radioButtonBeamBackLaue.Visible = false;
+            radioButtonIntensityDynamical.Visible = true;
+            checkBoxAnomalousDispersion.Visible = false;
         }
         else if (Source == WaveSource.Xray)//X線が選択された場合
         {
-            radioButtonBeamConvergence.Visible = radioButtonBeamPrecessionElectron.Visible = false;//収束と歳差(電子)は非表示
-            radioButtonBeamPrecessionXray.Visible = true;//歳差(X線)は表示
-            radioButtonBeamBackLaue.Visible = true;//バックラウエは表示
-            radioButtonIntensityDynamical.Visible = false;//動力学計算は非表示
+            radioButtonBeamConvergence.Visible = radioButtonBeamPrecessionElectron.Visible = false;
+            radioButtonBeamPrecessionXray.Visible = true;
+            radioButtonBeamBackLaue.Visible = true;
+            radioButtonIntensityDynamical.Visible = false;
 
             if (radioButtonIntensityDynamical.Checked)//動力学計算が選択されていた場合は運動学に変更
                 radioButtonIntensityKinematical.Checked = true;
 
-            checkBoxAnomalousDispersion.Visible = true;//異常分散は表示
+            checkBoxAnomalousDispersion.Visible = true;
 
         }
         else//中性子が選択された場合
         {
-            radioButtonBeamConvergence.Visible = radioButtonBeamPrecessionElectron.Visible = false;//収束と歳差(電子)は非表示
-            radioButtonBeamPrecessionXray.Visible = false;//歳差(X線)は非表示
-            radioButtonBeamBackLaue.Visible = false;//バックラウエは表示
-            radioButtonIntensityDynamical.Visible = false;//動力学計算は非表示
+            radioButtonBeamConvergence.Visible = radioButtonBeamPrecessionElectron.Visible = false;
+            radioButtonBeamPrecessionXray.Visible = false;
+            radioButtonBeamBackLaue.Visible = false;
+            radioButtonIntensityDynamical.Visible = false;
             if (radioButtonIntensityDynamical.Checked)//動力学計算が選択されていた場合は運動学に変更
                 radioButtonIntensityKinematical.Checked = true;
-            checkBoxAnomalousDispersion.Visible = false;//異常分散は非表示
+            checkBoxAnomalousDispersion.Visible = false;
 
         }
         UpdateKikuchiNotice(); // 261105Cl 追加 (監査 C9): 動力学バンドは電子線のみ。線源に合わせて注記を替える
@@ -3520,15 +3522,20 @@ public partial class FormDiffractionSimulator : FormBase
     {
         if (e.Clicks == 2 && e.Button == MouseButtons.Right && ((ToolStripButton)sender).Checked)
         {
-            System.Windows.Forms.Timer timer;
-            if ((ToolStripButton)sender == toolStripButtonDiffractionSpots)
-                timer = timerBlinkSpot;
-            else if ((ToolStripButton)sender == toolStripButtonKikuchiLines)
-                timer = timerBlinkKikuchiLine;
-            else if ((ToolStripButton)sender == toolStripButtonDebyeRing)
-                timer = timerBlinkDebyeRing;
-            else
-                timer = timerBlinkScale;
+            // 261230Cl 変更前
+            //System.Windows.Forms.Timer timer;
+            //if ((ToolStripButton)sender == toolStripButtonDiffractionSpots)
+            //    timer = timerBlinkSpot;
+            //else if ((ToolStripButton)sender == toolStripButtonKikuchiLines)
+            //    timer = timerBlinkKikuchiLine;
+            //else if ((ToolStripButton)sender == toolStripButtonDebyeRing)
+            //    timer = timerBlinkDebyeRing;
+            //else
+            //    timer = timerBlinkScale;
+            var timer = sender == toolStripButtonDiffractionSpots ? timerBlinkSpot // 261230Cl 変更
+                : sender == toolStripButtonKikuchiLines ? timerBlinkKikuchiLine
+                : sender == toolStripButtonDebyeRing ? timerBlinkDebyeRing
+                : timerBlinkScale;
 
             if (!timer.Enabled)
                 timer.Start();
@@ -3738,7 +3745,8 @@ public partial class FormDiffractionSimulator : FormBase
     //private void SaveCBEDasMetafileToolStripMenuItem_Click(object sender, EventArgs e) => SaveOrCopyDetector(true, false); // 261105Cl 変更前 (3 行): CBED のメニューも検出器範囲の分岐に入り得た
     //private void CopyCBEDasImageToolStripMenuItem_Click(object sender, EventArgs e) => SaveOrCopyDetector(false, true);
     // private void SaveCBEDasMetafileToolStripMenuItem_Click(object sender, EventArgs e) => SaveOrCopyDetector(true, false, cbed: true); // 261105Cl
-    private async void SaveCBEDasMetafileToolStripMenuItem_Click(object sender, EventArgs e) => await SaveOrCopyDetector(true, false, cbed: true); // 261105Cl // 261220Ch
+    // 261230Cl 変更前 (使われていない: このメニューの項目は Designer に無い)
+    //private async void SaveCBEDasMetafileToolStripMenuItem_Click(object sender, EventArgs e) => await SaveOrCopyDetector(true, false, cbed: true); // 261105Cl // 261220Ch
     // private void CopyCBEDasImageToolStripMenuItem_Click(object sender, EventArgs e) => SaveOrCopyDetector(false, true, cbed: true); // 261105Cl
     private async void CopyCBEDasImageToolStripMenuItem_Click(object sender, EventArgs e) => await SaveOrCopyDetector(false, true, cbed: true); // 261105Cl // 261220Ch
 
@@ -3749,7 +3757,7 @@ public partial class FormDiffractionSimulator : FormBase
 
     // public void SaveOrCopy(bool save, bool isImage, bool drawOverlappedImage, string filename = "") // 261118Cl 変更前
     /// <param name="failOnDynamicalFailure">261118Cl 追加 (codex2 第 10 回): true なら描いた結果に動力学の計算の失敗 (<see cref="LastDynamicalFailure"/>) があるとき、
-    /// 保存・コピーせずに <see cref="InvalidOperationException"/> を投げる (マクロ用。対話の操作は状態の欄に出して従来どおり保存する)</param>
+    /// 保存・コピーせずに <see cref="InvalidOperationException"/> を投げる (マクロ用。対話の操作では、保存は同じく止めて画面で知らせ、コピーは従来どおり行う) (261230Cl 訂正)</param>
     // public void SaveOrCopy(bool save, bool isImage, bool drawOverlappedImage, string filename = "", bool failOnDynamicalFailure = false) // 261212Ch 変更前
     public void SaveOrCopy(bool save, bool isImage, bool drawOverlappedImage, string filename = "", bool failOnDynamicalFailure = false, bool tiff = false)
     {
@@ -3885,12 +3893,14 @@ public partial class FormDiffractionSimulator : FormBase
                 Foot = new PointD((fdsg.FootX - fdsg.DetectorWidth / 2.0) * fdsg.DetectorPixelSize, (fdsg.FootY - fdsg.DetectorHeight / 2.0) * fdsg.DetectorPixelSize);
 
                 int strSize = (int)(originalResolution / Resolution * originalStringSize);
-                if (strSize > trackBarStrSize.Maximum)
-                    trackBarStrSize.Value = trackBarStrSize.Maximum;
-                else if (strSize < trackBarStrSize.Minimum)
-                    trackBarStrSize.Value = trackBarStrSize.Minimum;
-                else
-                    trackBarStrSize.Value = strSize;
+                // 261230Cl 変更前
+                //if (strSize > trackBarStrSize.Maximum)
+                //    trackBarStrSize.Value = trackBarStrSize.Maximum;
+                //else if (strSize < trackBarStrSize.Minimum)
+                //    trackBarStrSize.Value = trackBarStrSize.Minimum;
+                //else
+                //    trackBarStrSize.Value = strSize;
+                trackBarStrSize.Value = Math.Clamp(strSize, trackBarStrSize.Minimum, trackBarStrSize.Maximum); // 261230Cl 変更
 
                 SetVector();
                 // 261220Ch: 一時的な検出器の範囲で必要な反射が変わった場合は、保存する前にその範囲で計算する。
@@ -4128,7 +4138,7 @@ public partial class FormDiffractionSimulator : FormBase
             //260717Cl 変更: MaxDegreeOfParallelism=1 の Parallel.ForEach (実質逐次) を通常の foreach にし、不要になった lock と重複した BlendColor 判定を除去
             foreach (var g in gVector.Where(g => g.Length2 < maxG * maxG && (g.Flag1 || radioButtonIntensityExcitation.Checked)))
             {
-                var vec = formMain.Crystal.RotationMatrix * g;//ベーテ法で計算する際には、すでに回転後の座標になっている。
+                var vec = formMain.Crystal.RotationMatrix * g;
                 double dev = precession ? Math.Abs(vec.Z) : Math.Abs((vec - ewaldCenter).Length - r);
 
                 //スポット強度。励起誤差モードの時は、中心からの距離に比例。kinematicalモードの時は構造因子の二乗
@@ -4375,7 +4385,6 @@ public partial class FormDiffractionSimulator : FormBase
     }
 
     /// <summary>メインウィンドウから回転行列が変更されたときに呼び出される。</summary>
-    /// <exception cref="NotImplementedException"></exception>
     internal void RotationChanged()
     {
         Draw();

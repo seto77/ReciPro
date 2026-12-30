@@ -264,7 +264,7 @@ public partial class FormMain : FormBase
         }
     }
     public bool SkipProgressEvent { get; set; } = false;
-    private readonly IProgress<(long, long, long, string)> ip;//IReport
+    private readonly IProgress<(long, long, long, string)> ip;
     public bool YusaGonioMode { get; set; }
 
     private readonly Stopwatch sw = new();
@@ -283,7 +283,6 @@ public partial class FormMain : FormBase
 
     #region コンストラクト、ロード
 
-    /// <summary>コンストラクタ</summary>
     public FormMain()
     {
         //カルチャーを決めるため、レジストリ読込 (InitializeComponentの前に読み込む)
@@ -359,12 +358,11 @@ public partial class FormMain : FormBase
 
         sw.Restart();
 
-        ip = new Progress<(long, long, long, string)>(reportProgress);//IReport
+        ip = new Progress<(long, long, long, string)>(reportProgress);
 
         //SetStyle(ResizeRedraw/DoubleBuffer/UserPaint/AllPaintingInWmPaint) は 20250804 にコメントアウトの後、削除 (浜根氏の問題に対処)
     }
 
-    /// <summary>フォームロード時</summary>
     private void FormMain_Load(object sender, EventArgs e)
     {
         if (DesignMode) return;
@@ -598,7 +596,7 @@ public partial class FormMain : FormBase
         // 直後の initial.xml / AMCSD.cdb3 のコピーが失敗する。AppContext.BaseDirectory は single-file でも
         // 通常配置でも exe のフォルダを返す
         var appPath = AppContext.BaseDirectory;
-        //default.xmlをinitial.xmlとしてコピー
+        //実行フォルダのinitial.xmlをユーザーパスにコピー (261230Cl 訂正)
         // File.Copy(appPath + "initial.xml", UserAppDataPath + "initial.xml", true); // 261202Cl 変更前
         if (!Program.NoSave || !File.Exists(UserAppDataPath + "initial.xml")) // 261220Cl 追加: 保存しない起動では、無いときだけ写す
             try { File.Copy(appPath + "initial.xml", UserAppDataPath + "initial.xml", true); } // 261202Cl 変更 (作者の決定): 別の ReciPro が同時に写している・読んでいるときも起動を続ける (手元の写しを使う)
@@ -691,9 +689,10 @@ public partial class FormMain : FormBase
         // 260612Cl 変更: タイトルは一括で組み立てて 1 回だけ代入する (+= の 2 段階追記だと FormBase の "(F1: Help)" 案内が中間に残り二重付与される)
         // 260703Cl 変更: どの配布版が動いているか特定できるよう、タイトルにアーキテクチャ (x64/arm64) と配布形態 (msi/zip) を付記する。
         //   例: "ReciPro  ver4.942(2026/07/01, x64msi)"。配布形態は README-PORTABLE.txt の有無で判定
-        //   (portable ZIP のみ同梱・MSI staging は release.yml の leak 検査で排除済み。上の Check Updates 非表示判定と同じ方法)。
+        //   (portable ZIP のみ同梱・MSI staging は release.yml の leak 検査で排除済み。下の IsPortable と同じ判定)。 (261230Cl 訂正)
         var arch = RuntimeInformation.ProcessArchitecture.ToString().ToLowerInvariant(); // "x64" / "arm64"
-        var package = File.Exists(Path.Combine(AppContext.BaseDirectory, "README-PORTABLE.txt")) ? "zip" : "msi";
+        //var package = File.Exists(Path.Combine(AppContext.BaseDirectory, "README-PORTABLE.txt")) ? "zip" : "msi"; // 261230Cl 変更前
+        var package = IsPortable ? "zip" : "msi"; // 261230Cl 変更: 同じ判定をしている IsPortable を使う
         Text = "ReciPro  " + Version.VersionAndDate[..^1] + $", {arch}{package})" + (glControlAxes == null ? "  (3D rendering disable mode)" : "");
 
         commonDialog.Progress = ("Initializing has been finished successfully. You can close this window.", 1.0);
@@ -785,7 +784,6 @@ public partial class FormMain : FormBase
             Close();
     }
 
-    /// <summary>クローズ時</summary>
     /// <summary>261124Cl 追加 (作者の決定 2026-11-24 = 計算中は編集を止める、codex2 査読 C1-07): EBSD のマスターパターンの構築 (前段の MC を含む) の間は、
     /// 結晶の編集欄と結晶リストを使えなくする。EBSD の窓を閉じていても計算は続くので、窓の表示ではなく計算中かどうかで決める。
     /// 構築の終わり方 (完了・取り消し・失敗) がいくつもあるので、始まりと終わりの両方に手を入れる代わりに、アイドルのたびに今の状態に合わせる</summary>
@@ -903,8 +901,8 @@ public partial class FormMain : FormBase
 
             //260524Cl 追加: --capture の強制カルチャは Registry(Read) のたびにレジストリ値で上書きされてしまう
             //(直上の rw が CultureInfo.Name を読むため)。Read の直後に必ず強制カルチャへ戻すことで、
-            //ctor だけでなく FormMain_Load 内の Registry(Read) (行360) 後に生成される子フォーム
-            //(FormStructureViewer など) も強制カルチャで構築させる。これをしないと英語ページに日本語 GUI 等が出る。
+            //ctor だけでなく FormMain_Load 内の Registry(Read) 後に生成される子フォーム
+            //(FormStructureViewer など) も強制カルチャで構築させる。これをしないと英語ページに日本語 GUI 等が出る。 (261230Cl 訂正)
             if (mode == Reg.Mode.Read && GuiCapture.ForcedUICulture != null)
                 Thread.CurrentThread.CurrentUICulture = GuiCapture.ForcedUICulture;
 
@@ -1148,12 +1146,12 @@ public partial class FormMain : FormBase
 
     #region 回転操作
 
-    /// <summary>回転量と回転角度を指定して、全フォームに回転命令を出す</summary>
+    /// <summary>回転軸と回転角度を指定して、全フォームに回転命令を出す (261230Cl 訂正)</summary>
     /// <param name="ignoreFixedAxis">261105Cl 追加: true なら「軸/面を固定」を無視して axis のまわりに回す (試料ホルダーの「180° 回転」)</param>
     //public void Rotate((double X, double Y, double Z) axis, double angle) => Rotate(new Vector3DBase(axis.X, axis.Y, axis.Z), angle); // 261105Cl 変更前
     public void Rotate((double X, double Y, double Z) axis, double angle, bool ignoreFixedAxis = false) => Rotate(new Vector3DBase(axis.X, axis.Y, axis.Z), angle, ignoreFixedAxis); // 261105Cl
 
-    /// <summary>回転量と回転角度を指定して、全フォームに回転命令を出す</summary>
+    /// <summary>回転軸と回転角度を指定して、全フォームに回転命令を出す (261230Cl 訂正)</summary>
     /// <param name="ignoreFixedAxis">261105Cl 追加: true なら「軸/面を固定」を無視して axis のまわりに回す (試料ホルダーの「180° 回転」)</param>
     //public void Rotate(Vector3DBase axis, double angle) // 261105Cl 変更前
     public void Rotate(Vector3DBase axis, double angle, bool ignoreFixedAxis = false) // 261105Cl
@@ -1355,7 +1353,7 @@ public partial class FormMain : FormBase
         Vector3DBase aAxis = Crystal.A_Axis, bAxis = Crystal.B_Axis, cAxis = Crystal.C_Axis;
         var matrixInverse = Matrix3D.Inverse(new Matrix3D(aAxis, bAxis, cAxis));
         var aStar = new Vector3D(matrixInverse.E11, matrixInverse.E12, matrixInverse.E13);
-        var bStar = new Vector3D(matrixInverse.E21, matrixInverse.E22, matrixInverse.E23);
+        //var bStar = new Vector3D(matrixInverse.E21, matrixInverse.E22, matrixInverse.E23); // 261230Cl 変更前: 未使用 (下の zVector は Crystal.B_Star を使う)
         var cStar = new Vector3D(matrixInverse.E31, matrixInverse.E32, matrixInverse.E33);
         //軸を立てるとき
         if (((Button)sender).Name == "buttonSetAxis" && !(u == 0 && v == 0 && w == 0))
@@ -1386,7 +1384,7 @@ public partial class FormMain : FormBase
             zVector = h * aStar + k * Crystal.B_Star + l * cStar;
             zVector.NormarizeThis();
             //上向きのベクトルを決める
-            if (u * h + v * k + w * l != 0 || (u == 0 && v == 0 && w == 0))//正しく設定されていないときはhkl面を設定してやる
+            if (u * h + v * k + w * l != 0 || (u == 0 && v == 0 && w == 0))//正しく設定されていないときはuvw方向を設定してやる (261230Cl 訂正)
             {
                 if (h == 0 && k != 0 && l != 0) { u = 1; v = 0; w = 0; }
                 else if (h != 0 && k == 0 && l != 0) { u = 0; v = 1; w = 0; }
@@ -1423,20 +1421,28 @@ public partial class FormMain : FormBase
     {
         if (SkipEulerChange) return;
         SkipEulerChange = true;
-        if (numericBoxEulerPhi.Value > 180)
-            numericBoxEulerPhi.Value -= 360;
-        if (numericBoxEulerPhi.Value < -180)
-            numericBoxEulerPhi.Value += 360;
-
-        if (numericBoxEulerTheta.Value > 180)
-            numericBoxEulerTheta.Value -= 360;
-        if (numericBoxEulerTheta.Value < -180)
-            numericBoxEulerTheta.Value += 360;
-
-        if (numericBoxEulerPsi.Value > 180)
-            numericBoxEulerPsi.Value -= 360;
-        if (numericBoxEulerPsi.Value < -180)
-            numericBoxEulerPsi.Value += 360;
+        // 261230Cl 変更前: 3 つの角に同じ処理を並べていた
+        //if (numericBoxEulerPhi.Value > 180)
+        //    numericBoxEulerPhi.Value -= 360;
+        //if (numericBoxEulerPhi.Value < -180)
+        //    numericBoxEulerPhi.Value += 360;
+        //
+        //if (numericBoxEulerTheta.Value > 180)
+        //    numericBoxEulerTheta.Value -= 360;
+        //if (numericBoxEulerTheta.Value < -180)
+        //    numericBoxEulerTheta.Value += 360;
+        //
+        //if (numericBoxEulerPsi.Value > 180)
+        //    numericBoxEulerPsi.Value -= 360;
+        //if (numericBoxEulerPsi.Value < -180)
+        //    numericBoxEulerPsi.Value += 360;
+        foreach (var box in new[] { numericBoxEulerPhi, numericBoxEulerTheta, numericBoxEulerPsi }) // 261230Cl 変更
+        {
+            if (box.Value > 180)
+                box.Value -= 360;
+            if (box.Value < -180)
+                box.Value += 360;
+        }
 
         SetRotation(Matrix3D.Rot(numericBoxEulerPhi.RadianValue, numericBoxEulerTheta.RadianValue, numericBoxEulerPsi.RadianValue));
 
@@ -2281,8 +2287,8 @@ public partial class FormMain : FormBase
     //   Released=true の言語だけを各々の自言語表記 (NativeName) で並べ、Tag に CultureInfo 名を入れて
     //   既存の Tag 駆動の切替 (languageToolStripMenuItem_Click) / チェック更新 (UpdateLanguageMenuChecks) に乗せる。
     //   → 言語を増やすときは SupportedCultures.cs で Released=true にするだけでメニューに出る (Designer 編集不要)。
-    //   260623Cl: 切替は自動再起動方式になった (languageToolStripMenuItem_Click が確認の上 Application.Restart())。
-    //   そのため各項目は自言語表記のみにする (旧: "(requires restart)" 注記付き → 再起動の案内は確認ダイアログへ移譲)。
+    //   260623Cl: 切替は自動再起動方式になった (languageToolStripMenuItem_Click が確認の上 RestartApplication())。
+    //   そのため各項目は自言語表記のみにする (旧: "(requires restart)" 注記付き → 再起動の案内は確認ダイアログへ移譲)。 (261230Cl 訂正)
     private void PopulateLanguageMenu()
     {
         languageToolStripMenuItem.DropDownItems.Clear();
@@ -2359,7 +2365,7 @@ public partial class FormMain : FormBase
     // 260428Cl 追加: ダークモード切替ハンドラ。レジストリに保存し、再起動を促す。
     // Application.SetColorMode は Run 後にも呼べるが、既存コントロールの色は完全には更新されないため、再起動推奨。
     // 260731Cl 変更: 手動再起動 (促すのみ) から言語切替と同じ自動再起動方式へ。確認の上、値を保存して新プロセス起動→Close。
-    // キャンセル時はチェックを元へ戻す (イベントを外してから戻すのは Load 時の復元 (328行) と同じ流儀)。
+    // キャンセル時はチェックを元へ戻す (イベントを外してから戻すのは Load 時の復元と同じ流儀)。 (261230Cl 訂正)
     private void toolStripMenuItemDarkMode_CheckedChanged(object sender, EventArgs e)
     {
         //Program.WriteDarkMode(DarkMode); //260731Cl 変更前
@@ -2778,7 +2784,7 @@ public partial class FormMain : FormBase
     //260421Cl 追加: UseMillerBravais と晶系に応じて配下フォームの 4 指数表示を更新する。
     // Crystal 変更時 / メニューチェック変更時 などから呼ぶ。
     //260422Cl FormMain/FormMovie の Plane 入力は NumericBox ベースに revert したため、
-    // 現状 4 指数表示の切替対象は FormDiffractionSpotInfo の i 列のみ。
+    // 当時の 4 指数表示の切替対象は FormDiffractionSpotInfo の i 列のみ (今は FormMovie・crystalControl・indexControlPlane なども同期する)。 (261230Cl 訂正)
     //260425Cl FormStereonet / FormImageSimulator も同期対象に追加
     public void UpdatePlaneIndices()
     {

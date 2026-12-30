@@ -140,7 +140,6 @@ public partial class FormSpotIDV2 : FormBase
 
     #region 画像読み込み関連
 
-    /// <summary>画像読み込み</summary>
     private void readImage(string fileName)
     {
         // 261105Cl 変更 (監査 I15): 先に画像を読み、読めたときだけ表を消して続ける。旧は表を消してから読み、読めないと
@@ -420,7 +419,6 @@ public partial class FormSpotIDV2 : FormBase
 
     #region 画像からスポットを検索、クリア、フィッティング
 
-    // 260428Cl async 化: フィッティングループを Task.Run + IProgress<int> でバックグラウンドへ移行
     /// <summary>
     /// 260524Cl 追加: --capture 用。指定画像 (SrTiO3 SAD の dm3) を読み込み、スポット検出を起動した状態で撮らせる。
     /// スポット検出は非同期かつ画像処理を伴うため、完了判定は GuiCapture 側の画面安定待ち (5秒ごとの画面比較) に委ねる。
@@ -461,6 +459,7 @@ public partial class FormSpotIDV2 : FormBase
         FormSpotDetails.SetData();                            // 画像 + 4方向プロファイルグラフを確実に生成
     }
 
+    // 260428Cl async 化: フィッティングループを Task.Run + IProgress<int> でバックグラウンドへ移行 (261230Cl 訂正)
     private async void buttonFindSpots_Click(object sender, EventArgs e) => await findSpots(false); // 260801Cl 変更: 本体を findSpots() へ (同期実行をマクロから使えるようにするため)
 
     /// <summary>260801Cl 追加 (旧 buttonFindSpots_Click の本体): スポットを検出してフィッティングする。
@@ -539,13 +538,15 @@ public partial class FormSpotIDV2 : FormBase
     private (double[] PrmsPv, double[] PrmsBg, double R) fit(PointD pt, double radius = 0)//260718Cl: 実質効果のない AggressiveInlining を除去
     {
         //画像が読み込まれているか、チェック。
-        if (scalablePictureBoxAdvanced.PseudoBitmap == null || scalablePictureBoxAdvanced.PseudoBitmap.SrcValuesGray == null)
+        //if (scalablePictureBoxAdvanced.PseudoBitmap == null || scalablePictureBoxAdvanced.PseudoBitmap.SrcValuesGray == null) // 261230Cl 変更前
+        if (scalablePictureBoxAdvanced.PseudoBitmap is not { SrcValuesGray: { } srcValues } p) // 261230Cl 変更
             return (new[] { pt.X, pt.Y, 3, 3, 0, 0, 0 }, new[] { 0.0, 0, 0 }, double.PositiveInfinity);
 
         if (radius == 0)
             radius = numericBoxFittingRange.Value;
 
-        return fitCore(pt, radius, scalablePictureBoxAdvanced.PseudoBitmap.Width, scalablePictureBoxAdvanced.PseudoBitmap.Height, scalablePictureBoxAdvanced.PseudoBitmap.SrcValuesGray);
+        //return fitCore(pt, radius, scalablePictureBoxAdvanced.PseudoBitmap.Width, scalablePictureBoxAdvanced.PseudoBitmap.Height, scalablePictureBoxAdvanced.PseudoBitmap.SrcValuesGray); // 261230Cl 変更前
+        return fitCore(pt, radius, p.Width, p.Height, srcValues); // 261230Cl 変更
     }
 
     // 260428Cl 追加: UI 非依存の純粋計算版。Task.Run でバックグラウンドから呼べる。
@@ -606,18 +607,19 @@ public partial class FormSpotIDV2 : FormBase
         }).Where(p => p.w != 0).ToArray();
     }
 
-    /// <summary>スポットをフィッティングする。初期値を指定。</summary>
-    private (double X0, double Y0, double H1, double H2, double T, double Eta, double A, double B0, double Bx, double By, double R)
-        fit((double[] x, double y, double w)[] pixels, double x0, double y0, double h1, double h2, double t, double eta, double a, double b0, double bx, double by,
-        MQ.Precision precision = MQ.Precision.Medium)
-    {
-        var r = MQ.Solve(pixels, new[] { new MQ.Function(MQ.FuncType.PV2E, x0, y0, h1, h2, t, eta, a), new MQ.Function(MQ.FuncType.Plane, b0, bx, by) }, precision);
-
-        if (double.IsInfinity(r.R) || Math.Abs(x0 - r.Prms[0][0]) > 1000 || Math.Abs(y0 - r.Prms[0][1]) > 1000)
-            return (x0, y0, h1, h2, t, eta, a, b0, bx, by, double.PositiveInfinity);
-        else
-            return (r.Prms[0][0], r.Prms[0][1], r.Prms[0][2], r.Prms[0][3], r.Prms[0][4], r.Prms[0][5], r.Prms[0][6], r.Prms[1][0], r.Prms[1][1], r.Prms[1][2], r.R);
-    }
+    // 261230Cl 変更前: 未使用のためコメントアウト (呼び出しはすべて上の fit(PointD, double))
+    ///// <summary>スポットをフィッティングする。初期値を指定。</summary>
+    //private (double X0, double Y0, double H1, double H2, double T, double Eta, double A, double B0, double Bx, double By, double R)
+    //    fit((double[] x, double y, double w)[] pixels, double x0, double y0, double h1, double h2, double t, double eta, double a, double b0, double bx, double by,
+    //    MQ.Precision precision = MQ.Precision.Medium)
+    //{
+    //    var r = MQ.Solve(pixels, new[] { new MQ.Function(MQ.FuncType.PV2E, x0, y0, h1, h2, t, eta, a), new MQ.Function(MQ.FuncType.Plane, b0, bx, by) }, precision);
+    //
+    //    if (double.IsInfinity(r.R) || Math.Abs(x0 - r.Prms[0][0]) > 1000 || Math.Abs(y0 - r.Prms[0][1]) > 1000)
+    //        return (x0, y0, h1, h2, t, eta, a, b0, bx, by, double.PositiveInfinity);
+    //    else
+    //        return (r.Prms[0][0], r.Prms[0][1], r.Prms[0][2], r.Prms[0][3], r.Prms[0][4], r.Prms[0][5], r.Prms[0][6], r.Prms[1][0], r.Prms[1][1], r.Prms[1][2], r.R);
+    //}
 
     private void buttonClearSpots_Click(object sender, EventArgs e)
     {
@@ -921,12 +923,15 @@ public partial class FormSpotIDV2 : FormBase
             for (int i = 0; i < dataSet.DataTableSpot.Spots.Count; i++)
             {
                 var p = dataSet.DataTableSpot.GetPrms(i);
-                var symbol = !p.Direct ?
-                    new ScalablePictureBox.Symbol(i.ToString(), new PointD(p.X0, p.Y0), p.Range, Color.LightBlue, 5, Color.LightBlue, Color.DarkBlue) :
-                    new ScalablePictureBox.Symbol(i.ToString(), new PointD(p.X0, p.Y0), p.Range, Color.Pink, 5, Color.Pink, Color.DarkRed);
-                symbol.Tag = tagObsSpot;
-                symbol.Bold = i == current;
-                scalablePictureBoxAdvanced.Symbols.Add(symbol);
+                // 261230Cl 変更前
+                //var symbol = !p.Direct ?
+                //    new ScalablePictureBox.Symbol(i.ToString(), new PointD(p.X0, p.Y0), p.Range, Color.LightBlue, 5, Color.LightBlue, Color.DarkBlue) :
+                //    new ScalablePictureBox.Symbol(i.ToString(), new PointD(p.X0, p.Y0), p.Range, Color.Pink, 5, Color.Pink, Color.DarkRed);
+                //symbol.Tag = tagObsSpot;
+                //symbol.Bold = i == current;
+                //scalablePictureBoxAdvanced.Symbols.Add(symbol);
+                var (color, darkColor) = p.Direct ? (Color.Pink, Color.DarkRed) : (Color.LightBlue, Color.DarkBlue); // 261230Cl 変更: 違うのは色だけ
+                scalablePictureBoxAdvanced.Symbols.Add(new ScalablePictureBox.Symbol(i.ToString(), new PointD(p.X0, p.Y0), p.Range, color, 5, color, darkColor) { Tag = tagObsSpot, Bold = i == current }); // 261230Cl 変更
             }
 
             scalablePictureBoxAdvanced.Symbols?.RemoveAll(s => s.Tag == tagScale);
@@ -975,7 +980,6 @@ public partial class FormSpotIDV2 : FormBase
         }
     }
 
-    /// <summary>セルコンテンツがクリックされたとき</summary>
     private void dataGridViewSpots_CellContentClick(object sender, DataGridViewCellEventArgs e)
     {
         if (dataSet.DataTableSpot.Rows.Count > 0 && e.RowIndex >= 0)
@@ -1602,7 +1606,8 @@ public partial class FormSpotIDV2 : FormBase
         {
             var cand = func(i, dataSet.DataTableSpot.ReciprocalVectors, null);
             for (int j = 0; j < cand.Count; j++)
-                candidates.Add(new List<Grain>(new[] { cand[j] }));
+                //candidates.Add(new List<Grain>(new[] { cand[j] })); // 261230Cl 変更前
+                candidates.Add([cand[j]]); // 261230Cl 変更
         }
 
         if (radioButtonMultiGrain.Checked)
@@ -1616,22 +1621,27 @@ public partial class FormSpotIDV2 : FormBase
                 for (int i = 0; i < candidates.Count; i++)
                     for (int j = 0; j < crystalCount; j++)
                     {
-                        var exceptedIndices = new List<int>();
-                        foreach (Grain g in candidates[i])
-                            exceptedIndices.AddRange(g.Indices.Select(o => o.No).ToArray());
-
-                        var cand = func(j, dataSet.DataTableSpot.ReciprocalVectors, exceptedIndices.ToArray());
+                        // 261230Cl 変更前
+                        //var exceptedIndices = new List<int>();
+                        //foreach (Grain g in candidates[i])
+                        //    exceptedIndices.AddRange(g.Indices.Select(o => o.No).ToArray());
+                        //
+                        //var cand = func(j, dataSet.DataTableSpot.ReciprocalVectors, exceptedIndices.ToArray());
+                        int[] exceptedIndices = [.. candidates[i].SelectMany(g => g.Indices.Select(o => o.No))]; // 261230Cl 変更
+                        var cand = func(j, dataSet.DataTableSpot.ReciprocalVectors, exceptedIndices); // 261230Cl 変更
                         if (cand.Count == 0)
                         { candidates2.Add(candidates[i]); }
                         else
                             for (int k = 0; k < cand.Count; k++)
-                            {
-                                var temp = new List<Grain>();
-                                for (int l = 0; l < candidates[i].Count; l++)
-                                    temp.Add(candidates[i][l]);
-                                temp.Add(cand[k]);
-                                candidates2.Add(temp);
-                            }
+                            // 261230Cl 変更前
+                            //{
+                            //    var temp = new List<Grain>();
+                            //    for (int l = 0; l < candidates[i].Count; l++)
+                            //        temp.Add(candidates[i][l]);
+                            //    temp.Add(cand[k]);
+                            //    candidates2.Add(temp);
+                            //}
+                                candidates2.Add([.. candidates[i], cand[k]]); // 261230Cl 変更
                     }
                 candidates = candidates2;
             }
@@ -1702,7 +1712,7 @@ public partial class FormSpotIDV2 : FormBase
     private List<Grain> getRotationCandidatesFrom2Spots2(Vector3D[] vectorOfG, Vector3DBase[] obsSpotsReciprocal, int[] exceptedIndices = null, Symmetry? symmetry = null)
     {
         var sym = symmetry ?? FormMain.Crystal.Symmetry; // 261105Cl 追加 (省略時は従来どおり主窓の結晶。Symmetry は構造体)
-        //maxNum個数のobsSpotに対する候補となるgVectorsを定義しておく
+        //各obsSpotに対する候補となるgVectorsを定義しておく (261230Cl 訂正)
         var gVectors = new List<List<Vector3D>>();
         for (int i = 0; i < obsSpotsReciprocal.Length; i++)
         {
@@ -1876,7 +1886,7 @@ public partial class FormSpotIDV2 : FormBase
         public int ID;
         public string CrystalName;
 
-        /// <summary>261105Cl 追加: この粒を同定した結晶 (主窓の結晶リストの結晶オブジェクト)。粒の選択・精密化で、主窓の結晶と同じものかを確かめるのに使う</summary>
+        /// <summary>261105Cl 追加: この粒を同定した結晶 (同定に使った主窓の結晶。編集中の値で同定したときは編集中の結晶)。粒の選択・精密化で、主窓の結晶と同じものかを確かめるのに使う (261230Cl 訂正)</summary>
         public Crystal Crystal;
         /// <summary>261126Cl 追加: この粒を同定した相 (登録行・同定に使った結晶・格子と空間群)。主画面への書き戻しの照合に使う</summary>
         internal IdentificationPhase Phase;
@@ -1929,9 +1939,11 @@ public partial class FormSpotIDV2 : FormBase
             {
                 foreach (DataGridViewRow r in dataGridViewGrains.Rows)
                 {
-                    if (r.Selected && r.Cells != null && r.Cells.Count > 0 && r.Cells[0] != null && r.Cells[0].Value != null)
+                    //if (r.Selected && r.Cells != null && r.Cells.Count > 0 && r.Cells[0] != null && r.Cells[0].Value != null) // 261230Cl 変更前
+                    if (r.Selected && r.Cells is [{ Value: { } value }, ..]) // 261230Cl 変更
                     {
-                        var n = (int)r.Cells[0].Value;
+                        //var n = (int)r.Cells[0].Value; // 261230Cl 変更前
+                        var n = (int)value; // 261230Cl 変更
                         var g = (Grain)dataSet.DataTableGrain.Rows[n]["Grain"];
                         var name = (string)dataSet.DataTableGrain.Rows[n]["CrystalName"];
                         //シンボルを更新
@@ -2057,7 +2069,7 @@ public partial class FormSpotIDV2 : FormBase
     private void radioButtonSingleGrain_CheckedChanged(object sender, EventArgs e) => numericBoxMaxGrainNum.Enabled = radioButtonMultiGrain.Checked;
 
     /// <summary>261105Cl 追加 (監査 I4): 電子線のときの「禁制反射を無視」のチェックの状態。X 線・中性子では、同定は運動学的に扱うので
-    /// チェックによらず常に禁制反射を除く (identifySpotsCore)。そのときはチェックを付けて無効 (灰色) にし、ここに覚えた状態へ電子線で戻す</summary>
+    /// チェックによらず常に禁制反射を除く (identifySpots)。そのときはチェックを付けて無効 (灰色) にし、ここに覚えた状態へ電子線で戻す (261230Cl 訂正)</summary>
     private bool ignoreProhibitedForElectron;
 
     /// <summary>261105Cl 追加 (監査 I4): 「禁制反射を無視」を電子線以外のためにチェック済みの灰色に固定しているか
@@ -2118,7 +2130,7 @@ public partial class FormSpotIDV2 : FormBase
 
     /// <summary>261105Cl 追加 (監査 I10): 結晶ごとの面間隔の一覧 (Debye リングの元)。面の一覧の生成は重いので、格子定数・空間群 (Key) が変わらず、
     /// 一覧を作った d の下限 (DMin) より小さい d が要らない限り作り直さない (校正や直接スポットが変わっても、半径の計算だけをやり直す)。
-    /// 鍵は主窓の結晶リストの結晶オブジェクト。Crystal の Equals・GetHashCode は格子定数などの内容で比べる (格子定数を変えるとハッシュが変わる) ので、
+    /// 鍵は主窓で選んだ結晶のオブジェクト、編集中なら編集中の結晶 (261230Cl 訂正)。Crystal の Equals・GetHashCode は格子定数などの内容で比べる (格子定数を変えるとハッシュが変わる) ので、
     /// 参照の同一性で引く。D は d の大きい順</summary>
     private readonly Dictionary<Crystal, (string Key, double DMin, double[] D)> debyeRingCache = new(ReferenceEqualityComparer.Instance);
 

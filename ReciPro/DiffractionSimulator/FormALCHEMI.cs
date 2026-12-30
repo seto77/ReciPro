@@ -780,7 +780,7 @@ public partial class FormALCHEMI : FormBase
 
         //Bragg 位置 = 掃いた反射列の整数倍 (θ = n·θ_B)。実曲線でいちばん効いた表示要素。
         //260809Cl 修正: VerticalLines の setter は**再描画しない** (呼び出し側が AddProfiles/Draw で一括描画する規約。
-        //GraphControl.cs:434 と FormBeamInteraction.cs:1179 の注記) ので、AddProfiles より**前**に設定する。
+        //GraphControl.Annotations と FormBeamInteraction.DrawElectronTransportGraph の注記) ので、AddProfiles より**前**に設定する (261230Cl 訂正)。
         //旧: AddProfiles の後に代入していたため縦線が 1 回も描かれていなかった
         graphControl.VerticalLines = checkBoxShowBragg.Checked && !double.IsNaN(thetaB)
             ? [.. BraggPositions(thetaB, inThetaB)] : [];
@@ -929,7 +929,7 @@ public partial class FormALCHEMI : FormBase
         var hit = new List<string>();
         foreach (var d in result.ChannelData)
         {
-            //BetheMethod.cs が StemSignalMap へ配線しているのと同じ場合分け
+            //BetheMethod.ShapeFlags (BetheMethod.StemCosetRun.cs) が StemSignalMap へ配線しているのと同じ場合分け (261230Cl 訂正)
             var (truncated, eps) = d.Shape switch
             {
                 IonizationTableShape ts => (ts.TruncatedBeyondSMax, ts.TruncationBound),

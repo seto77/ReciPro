@@ -646,7 +646,6 @@ public partial class FormDiffractionSimulatorCBED : FormBase
                 Disks[i].PBitmap.SetScaleSpectrum();
             else
                 Disks[i].PBitmap.SetScaleFire();
-            //Negativeかどうか
             Disks[i].PBitmap.IsNegative = negative;
             Disks[i].Bitmap = Disks[i].PBitmap.GetImage();
         }

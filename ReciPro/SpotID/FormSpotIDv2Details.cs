@@ -110,47 +110,67 @@ public partial class FormSpotIDv2Details : FormBase
         var sqrt2 = Math.Sqrt(2);
         scalablePictureBoxAdvanced.Symbols = new List<ScalablePictureBox.Symbol>(FormSpotID.scalablePictureBoxAdvanced.Symbols);
 
-        PointD pt1, pt2;
-        Profile obsProfile, calcProfile, bgProfile;
-        //SW - NE
-        pt1 = new PointD(X0 - Range / sqrt2, Y0 + Range / sqrt2);
-        pt2 = new PointD(X0 + Range / sqrt2, Y0 - Range / sqrt2);
-        scalablePictureBoxAdvanced.Symbols.Add(new ScalablePictureBox.Symbol("", pt1, pt2, Color.OrangeRed));
-        obsProfile = new Profile(ImageProcess.GetLineProfile(src, pt1, pt2, 1, 1), Color.Blue);
-        calcProfile = new Profile(ImageProcess.GetLineProfile(calc, pt1, pt2, 1, 1), Color.Red);
-        bgProfile = new Profile(ImageProcess.GetLineProfile(bg, pt1, pt2, 1, 1), Color.Pink);
-        graphControlSWtoNE.ClearProfile();
-        graphControlSWtoNE.AddProfiles(new[] { obsProfile, calcProfile, bgProfile });
-
-        //NW-SE
-        pt1 = new PointD(X0 - Range / sqrt2, Y0 - Range / sqrt2);
-        pt2 = new PointD(X0 + Range / sqrt2, Y0 + Range / sqrt2);
-        scalablePictureBoxAdvanced.Symbols.Add(new ScalablePictureBox.Symbol("", pt1, pt2, Color.Purple));
-        obsProfile = new Profile(ImageProcess.GetLineProfile(src, pt1, pt2, 1, 1), Color.Blue);
-        calcProfile = new Profile(ImageProcess.GetLineProfile(calc, pt1, pt2, 1, 1), Color.Red);
-        bgProfile = new Profile(ImageProcess.GetLineProfile(bg, pt1, pt2, 1, 1), Color.Pink);
-        graphControlNWtoSE.ClearProfile();
-        graphControlNWtoSE.AddProfiles(new[] { obsProfile, calcProfile, bgProfile });
-
-        //N-S
-        pt1 = new PointD(X0, Y0 - Range);
-        pt2 = new PointD(X0, Y0 + Range);
-        scalablePictureBoxAdvanced.Symbols.Add(new ScalablePictureBox.Symbol("", pt1, pt2, Color.Red));
-        obsProfile = new Profile(ImageProcess.GetLineProfile(src, pt1, pt2, 1, 1), Color.Blue);
-        calcProfile = new Profile(ImageProcess.GetLineProfile(calc, pt1, pt2, 1, 1), Color.Red);
-        bgProfile = new Profile(ImageProcess.GetLineProfile(bg, pt1, pt2, 1, 1), Color.Pink);
-        graphControlNtoS.ClearProfile();
-        graphControlNtoS.AddProfiles(new[] { obsProfile, calcProfile, bgProfile });
-
-        //W-E
-        pt1 = new PointD(X0 - Range, Y0);
-        pt2 = new PointD(X0 + Range, Y0);
-        scalablePictureBoxAdvanced.Symbols.Add(new ScalablePictureBox.Symbol("", pt1, pt2, Color.Orange));
-        obsProfile = new Profile(ImageProcess.GetLineProfile(src, pt1, pt2, 1, 1), Color.Blue);
-        calcProfile = new Profile(ImageProcess.GetLineProfile(calc, pt1, pt2, 1, 1), Color.Red);
-        bgProfile = new Profile(ImageProcess.GetLineProfile(bg, pt1, pt2, 1, 1), Color.Pink);
-        graphControlWtoE.ClearProfile();
-        graphControlWtoE.AddProfiles(new[] { obsProfile, calcProfile, bgProfile });
+        // 261230Cl 変更前
+        //PointD pt1, pt2;
+        //Profile obsProfile, calcProfile, bgProfile;
+        ////SW - NE
+        //pt1 = new PointD(X0 - Range / sqrt2, Y0 + Range / sqrt2);
+        //pt2 = new PointD(X0 + Range / sqrt2, Y0 - Range / sqrt2);
+        //scalablePictureBoxAdvanced.Symbols.Add(new ScalablePictureBox.Symbol("", pt1, pt2, Color.OrangeRed));
+        //obsProfile = new Profile(ImageProcess.GetLineProfile(src, pt1, pt2, 1, 1), Color.Blue);
+        //calcProfile = new Profile(ImageProcess.GetLineProfile(calc, pt1, pt2, 1, 1), Color.Red);
+        //bgProfile = new Profile(ImageProcess.GetLineProfile(bg, pt1, pt2, 1, 1), Color.Pink);
+        //graphControlSWtoNE.ClearProfile();
+        //graphControlSWtoNE.AddProfiles(new[] { obsProfile, calcProfile, bgProfile });
+        //
+        ////NW-SE
+        //pt1 = new PointD(X0 - Range / sqrt2, Y0 - Range / sqrt2);
+        //pt2 = new PointD(X0 + Range / sqrt2, Y0 + Range / sqrt2);
+        //scalablePictureBoxAdvanced.Symbols.Add(new ScalablePictureBox.Symbol("", pt1, pt2, Color.Purple));
+        //obsProfile = new Profile(ImageProcess.GetLineProfile(src, pt1, pt2, 1, 1), Color.Blue);
+        //calcProfile = new Profile(ImageProcess.GetLineProfile(calc, pt1, pt2, 1, 1), Color.Red);
+        //bgProfile = new Profile(ImageProcess.GetLineProfile(bg, pt1, pt2, 1, 1), Color.Pink);
+        //graphControlNWtoSE.ClearProfile();
+        //graphControlNWtoSE.AddProfiles(new[] { obsProfile, calcProfile, bgProfile });
+        //
+        ////N-S
+        //pt1 = new PointD(X0, Y0 - Range);
+        //pt2 = new PointD(X0, Y0 + Range);
+        //scalablePictureBoxAdvanced.Symbols.Add(new ScalablePictureBox.Symbol("", pt1, pt2, Color.Red));
+        //obsProfile = new Profile(ImageProcess.GetLineProfile(src, pt1, pt2, 1, 1), Color.Blue);
+        //calcProfile = new Profile(ImageProcess.GetLineProfile(calc, pt1, pt2, 1, 1), Color.Red);
+        //bgProfile = new Profile(ImageProcess.GetLineProfile(bg, pt1, pt2, 1, 1), Color.Pink);
+        //graphControlNtoS.ClearProfile();
+        //graphControlNtoS.AddProfiles(new[] { obsProfile, calcProfile, bgProfile });
+        //
+        ////W-E
+        //pt1 = new PointD(X0 - Range, Y0);
+        //pt2 = new PointD(X0 + Range, Y0);
+        //scalablePictureBoxAdvanced.Symbols.Add(new ScalablePictureBox.Symbol("", pt1, pt2, Color.Orange));
+        //obsProfile = new Profile(ImageProcess.GetLineProfile(src, pt1, pt2, 1, 1), Color.Blue);
+        //calcProfile = new Profile(ImageProcess.GetLineProfile(calc, pt1, pt2, 1, 1), Color.Red);
+        //bgProfile = new Profile(ImageProcess.GetLineProfile(bg, pt1, pt2, 1, 1), Color.Pink);
+        //graphControlWtoE.ClearProfile();
+        //graphControlWtoE.AddProfiles(new[] { obsProfile, calcProfile, bgProfile });
+        // 261230Cl 変更: 4 方向の同じ処理を表とループに
+        foreach (var (pt1, pt2, color, graph) in new[]
+            {
+                (new PointD(X0 - Range / sqrt2, Y0 + Range / sqrt2), new PointD(X0 + Range / sqrt2, Y0 - Range / sqrt2), Color.OrangeRed, graphControlSWtoNE), //SW - NE
+                (new PointD(X0 - Range / sqrt2, Y0 - Range / sqrt2), new PointD(X0 + Range / sqrt2, Y0 + Range / sqrt2), Color.Purple, graphControlNWtoSE), //NW-SE
+                (new PointD(X0, Y0 - Range), new PointD(X0, Y0 + Range), Color.Red, graphControlNtoS), //N-S
+                (new PointD(X0 - Range, Y0), new PointD(X0 + Range, Y0), Color.Orange, graphControlWtoE), //W-E
+            })
+        {
+            scalablePictureBoxAdvanced.Symbols.Add(new ScalablePictureBox.Symbol("", pt1, pt2, color));
+            Profile[] profiles =
+            [
+                new(ImageProcess.GetLineProfile(src, pt1, pt2, 1, 1), Color.Blue),
+                new(ImageProcess.GetLineProfile(calc, pt1, pt2, 1, 1), Color.Red),
+                new(ImageProcess.GetLineProfile(bg, pt1, pt2, 1, 1), Color.Pink),
+            ];
+            graph.ClearProfile();
+            graph.AddProfiles(profiles);
+        }
 
         //中心位置や倍率を設定
         scalablePictureBoxAdvanced.ZoomAndCenter = (BoxWide / Range / 4, new PointD(X0, Y0));

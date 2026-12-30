@@ -21,7 +21,6 @@ public partial class FormSpotIDv1 : FormBase
         numericBoxP1Theta.ReadOnly = numericBoxP2Theta.ReadOnly = numericBoxP3Theta.ReadOnly = true;
     }
 
-    //フォームクローズ時
     private void FormTEMID_FormClosing(object sender, FormClosingEventArgs e)
     {
         e.Cancel = true;
@@ -94,8 +93,10 @@ public partial class FormSpotIDv1 : FormBase
         buttonSearchPhoto3.Enabled = photo3.Paintable;
 
         //二つ以上がPanitableなときAllボタンをEnableにする
-        buttonSearchAll.Enabled = (photo1.Paintable && photo2.Paintable && checkBoxPhoto2.Checked)
-            || (photo1.Paintable && photo2.Paintable && checkBoxPhoto2.Checked && checkBoxPhoto3.Checked && photo3.Paintable);
+        // 261230Cl 変更前
+        //buttonSearchAll.Enabled = (photo1.Paintable && photo2.Paintable && checkBoxPhoto2.Checked)
+        //    || (photo1.Paintable && photo2.Paintable && checkBoxPhoto2.Checked && checkBoxPhoto3.Checked && photo3.Paintable);
+        buttonSearchAll.Enabled = photo1.Paintable && photo2.Paintable && checkBoxPhoto2.Checked; // 261230Cl 変更: 3 枚の条件は 2 枚の条件に含まれる
 
         // 261105Cl 変更: 英語の直書きで resx の訳 (ja ほか) を毎回上書きしていたので、11 言語の Localization.Loc にする (英語の文言は従来どおり)
         //if (photo1.Paintable && photo2.Paintable && checkBoxPhoto3.Checked && photo3.Paintable)
@@ -113,7 +114,7 @@ public partial class FormSpotIDv1 : FormBase
                 pt: "Encontrar eixos de zona de dois padrões", it: "Trova assi di zona da due pattern", ru: "Найти оси зон по двум картинам", // 261106Cl pt を resx と同じ sentence case に (旧 "Encontrar Eixos de Zona de Dois Padrões")
                 zhHans: "从两张图样查找晶带轴", zhHant: "由兩張圖樣尋找晶帶軸", ko: "두 패턴에서 정대축 찾기");
 
-        //最大の長さを調べて、その値で50を割ったときの値がmagになる
+        //最大の長さを調べて、その値で40を割ったときの値がmagになる (261230Cl 訂正)
         double maxlength = double.NegativeInfinity;
 
         if (photo1.Paintable) maxlength = Math.Max(photo1.L1, photo1.L2);

@@ -74,7 +74,7 @@ internal static class ShowResult
 
         var inv = CultureInfo.InvariantCulture;
         string f(double x) => x.ToString("R", inv);
-        string lit(string s) => "'" + s.Replace("\\", "\\\\").Replace("'", "\\'") + "'"; // マクロ (Python) の文字列
+        // string lit(string s) => "'" + s.Replace("\\", "\\\\").Replace("'", "\\'") + "'"; // マクロ (Python) の文字列 // 261230Cl 変更前: 呼び出しが 1 か所なので下へ展開した
         double[] arr(string k) => eff[k] is JsonArray a ? [.. a.Select(x => (double)x)] : [];
         var rot = arr("rotation_row_major");
         if (rot.Length != 9) throw Fail("UNKNOWN_JOB_ID", $"The job '{jobId}' has no orientation in its record.");
@@ -91,7 +91,8 @@ internal static class ShowResult
         sb.Append("    if not (got == got) or abs(got - value) > 1e-9 * max(1.0, abs(value)):\n        _bad.append('%s: %s -> %s' % (name, repr(value), repr(got)))\n");
         var stem = $"show_{DateTime.UtcNow:yyyyMMdd'T'HHmmss}_{Convert.ToHexStringLower(System.Security.Cryptography.RandomNumberGenerator.GetBytes(3))}"; // 呼ぶたびに別の名 (同じ仕事を続けて開いても上書きしない)
         var cifPath = Path.Combine(dir, stem + ".cif");
-        sb.Append("ReciPro.File.ReadCrystal(").Append(lit(cifPath)).Append(")\n");
+        // sb.Append("ReciPro.File.ReadCrystal(").Append(lit(cifPath)).Append(")\n"); // 261230Cl 変更前
+        sb.Append("ReciPro.File.ReadCrystal('").Append(cifPath.Replace("\\", "\\\\").Replace("'", "\\'")).Append("')\n"); // 261230Cl 変更: パスをマクロ (Python) の文字列に
         sb.Append("ReciPro.Dir.SetRotationMatrix(").AppendJoin(", ", rot.Select(f)).Append(")\n");
 
         // 厚さ・焦点外れの系列 (start, step, count)。MCP の系列は等間隔
@@ -111,7 +112,8 @@ internal static class ShowResult
             sb.Append($"if {v}.ImageWidth != {(int)px[0]} or {v}.ImageHeight != {(int)px[1]}: _bad.append('ImageSize: {(int)px[0]} x {(int)px[1]} -> %d x %d' % ({v}.ImageWidth, {v}.ImageHeight))\n");
             sb.Append($"_set({v}, 'ImageResolution', {f((double)eff["pixel_nm"])})\n");
         }
-        string window, last;
+        // string window, last; // 261230Cl 変更前
+        string window, last, compute = ""; // 261230Cl 変更: 窓を開く行 (last) と HRTEM の計算の行 (compute) を分けた (旧: 1 つの文字列にして、後で行に割っていた)
         switch (tool)
         {
             case "simulate_saed":
@@ -142,7 +144,8 @@ internal static class ShowResult
                 sb.Append(ts.Length == 1 && ds.Length == 1 ? "h.SingleImageMode()\n" : $"h.SerialImageMode({(ts.Length > 1 ? "True" : "False")}, {(ds.Length > 1 ? "True" : "False")})\n");
                 series("h", "Thickness", ts);
                 series("h", "Defocus", ds);
-                (last, window) = ("h.Open()\nh.Simulate()\n", "the image simulator (HRTEM), computed with the job's conditions");
+                // (last, window) = ("h.Open()\nh.Simulate()\n", "the image simulator (HRTEM), computed with the job's conditions"); // 261230Cl 変更前
+                (last, compute, window) = ("h.Open()\n", "h.Simulate()\n", "the image simulator (HRTEM), computed with the job's conditions"); // 261230Cl 変更
                 break;
             }
             default: // simulate_stem (261218Cl。旧名 simulate_haadf の仕事は defocus_nm が 1 つの数、Cc・エネルギーの幅が無い = 焦点ぶれ 0)
@@ -178,12 +181,14 @@ internal static class ShowResult
                 break;
             }
         }
-        sb.Append(last.Split('\n')[0]).Append('\n'); // 窓を開いてから知らせる
-        var compute = last.Split('\n').Skip(1).Where(x => x.Length > 0).ToArray(); // HRTEM の計算。合わない値があれば計算せず、直してから押してもらう
+        // sb.Append(last.Split('\n')[0]).Append('\n'); // 窓を開いてから知らせる // 261230Cl 変更前 (2 行)
+        // var compute = last.Split('\n').Skip(1).Where(x => x.Length > 0).ToArray(); // HRTEM の計算。合わない値があれば計算せず、直してから押してもらう
+        sb.Append(last); // 窓を開いてから知らせる // 261230Cl 変更
         sb.Append("if _bad:\n    import clr\n    clr.AddReference('System.Windows.Forms')\n    from System.Windows.Forms import MessageBox\n");
         sb.Append($"    MessageBox.Show('The window could not take these conditions of the job {jobId} exactly:\\n\\n' + '\\n'.join(_bad) + '\\n\\n" +
             (compute.Length > 0 ? "Nothing was computed. Check the values and press Simulate." : "Results computed in the window can differ from the job.") + "', 'ReciPro - show_result')\n");
-        if (compute.Length > 0) sb.Append("else:\n").Append(string.Join("", compute.Select(x => "    " + x + "\n")));
+        // if (compute.Length > 0) sb.Append("else:\n").Append(string.Join("", compute.Select(x => "    " + x + "\n"))); // 261230Cl 変更前
+        if (compute.Length > 0) sb.Append("else:\n    ").Append(compute); // 261230Cl 変更: HRTEM の計算。合わない値があれば計算せず、直してから押してもらう
 
         // 結晶 (CIF。画面で CIF を開いたのと同じ経路で今の結晶が置き換わり、結晶の一覧は変えない) とマクロを書いてから起こす。書けなければパスを含めずに返す
         var macroPath = Path.Combine(dir, stem + ".mcr");

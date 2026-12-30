@@ -153,7 +153,6 @@ public partial class FormDiffractionSimulatorGeometry : FormBase
 
 
             var linear = comboBoxScale1.SelectedIndex == 1;
-            //スケールをセット
             if (comboBoxScale2.SelectedIndex == 0)//グレー
                 pseudBitmap.SetScaleGray(linear);
             else if (comboBoxScale2.SelectedIndex == 1)

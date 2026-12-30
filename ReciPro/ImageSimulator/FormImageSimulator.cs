@@ -113,7 +113,6 @@ public partial class FormImageSimulator : FormBase
     /// <summary>イメージの解像度 (nm/pix)</summary>
     public double ImageResolution { get => numericBoxResolution.Value / 1000.0; set => numericBoxResolution.Value = value * 1000.0; }
 
-    /// <summary>イメージサイズ</summary>
     // 260521Cl: numericBoxWidth/Height → sizeControl1 へ置換 (Value は Size なので 1:1)
     //public Size ImageSize { get => new(numericBoxWidth.ValueInteger, numericBoxHeight.ValueInteger); set { numericBoxWidth.Value = value.Width; numericBoxHeight.Value = value.Height; } }
     public Size ImageSize { get => sizeControl1.Value; set => sizeControl1.Value = value; }
@@ -314,7 +313,6 @@ public partial class FormImageSimulator : FormBase
     /// <summary>対物絞りの中心位置Y (rad)</summary>
     public double HRTEM_ObjAperY { get => numericBoxHRTEM_ObjAperY.Value / 1000; set => numericBoxHRTEM_ObjAperY.Value = value * 1000; }
 
-    /// <summary>絞りの開放状態</summary>
     public bool HRTEM_OpenObjAper { get => checkBoxOpenAperture.Checked; set => checkBoxOpenAperture.Checked = value; }
 
     /// <summary>β (illumination semiangle) (rad)</summary>
@@ -936,16 +934,18 @@ public partial class FormImageSimulator : FormBase
     /// <summary>表示する EDX 信号 = ComboBox で選んでいる特性 X 線 (EDX 結果が無ければ null)。
     /// **チェック状態ではなく公開済み結果から**引く (未計算チャネルや旧 run を誤表示しない契約、§5.9.1-5)。
     /// 260802Cl 変更: 参照元を表示中 snapshot へ (旧: 都度 FormMain.Crystal.Bethe.ResultStem を見ていた)。</summary>
-    private StemSignalMap SelectedEdxSignal
-    {
-        get
-        {
-            var signals = displayedStemResult?.EdxSignals;
-            if (signals is null || signals.Length == 0) return null;
-            var i = comboBoxEdxDisplay.SelectedIndex;
-            return i >= 0 && i < signals.Length ? signals[i] : null;
-        }
-    }
+    // 261230Cl 変更前
+    //private StemSignalMap SelectedEdxSignal
+    //{
+    //    get
+    //    {
+    //        var signals = displayedStemResult?.EdxSignals;
+    //        if (signals is null || signals.Length == 0) return null;
+    //        var i = comboBoxEdxDisplay.SelectedIndex;
+    //        return i >= 0 && i < signals.Length ? signals[i] : null;
+    //    }
+    //}
+    private StemSignalMap SelectedEdxSignal => displayedStemResult?.EdxSignals?.ElementAtOrDefault(comboBoxEdxDisplay.SelectedIndex); // 261230Cl 変更: 番号が範囲の外 (選択なしの −1 も) なら null
 
     /// <summary>261211Cl 追加: この画面で最後に計算し終えた HRTEM の像 ([厚さ][デフォーカス][画素])。結晶を切り替えても、その結晶の古い像を読まない (codex 査読)</summary>
     // private double[][][] displayedHrtemImages; // 261212Cl 変更前
@@ -1250,7 +1250,6 @@ public partial class FormImageSimulator : FormBase
         NumericBoxAccVol_ValueChanged(sender, e);
     }
 
-    /// <summary>このフォームのVisibleが変更されたとき。</summary>
     private void FormImageSimulator_VisibleChanged(object sender, EventArgs e)
     {
         if (this.Visible)
@@ -1298,7 +1297,6 @@ public partial class FormImageSimulator : FormBase
     #endregion PseudoBitmapに格納する情報
 
     #region Simulateボタン
-    /// <summary>Simulateボタンが押されたとき</summary>
     public void ButtonSimulate_Click(object sender, EventArgs e)
     {
         Simulate();
@@ -1364,7 +1362,7 @@ public partial class FormImageSimulator : FormBase
 
     /// <summary>
     /// 260524Cl 追加: --capture 用。Show しただけでは画像が無いため、現在のモードの Simulate を起動するだけ。
-    /// 計算完了の判定は凝ったことをせず、GuiCapture 側が「画面が変化しなくなったら完了」と見なす (5秒ごとの画面比較)。
+    /// 計算完了の判定は凝ったことをせず、GuiCapture 側が「画面が変化しなくなったら完了」と見なす (5秒ごとの画面比較)。STEM だけは、ここで計算の終わりまで待つ (261230Cl 訂正)
     /// 通常操作には影響させず、呼び出し元は GuiCapture に限定する。
     /// </summary>
     internal void PrepareCaptureForGuiAudit()
@@ -1404,7 +1402,7 @@ public partial class FormImageSimulator : FormBase
             return;
         }
 
-        //ローテーション配列を作る //一辺が2.の正方形の中に一辺1/Nのピクセルを詰め込み、中心ピクセルが、円の中心とちょうど一致するような問題を考える
+        //入射方向の配列を作る //一辺が2.の正方形の中に一辺1/Nのピクセルを詰め込み、中心ピクセルが、円の中心とちょうど一致するような問題を考える (261230Cl 訂正)
         //260718Cl 変更: List+spread を固定長配列に、円内ピクセル数 (stemDirectionTotal) も同じループで数える (旧: inside ローカル関数で全 index を再走査)
         //260802Cl 変更: 式を StemProbeDivision() へ (旧: ここに直書き。EDX の警告表示が同じ式を別に持っていて、
         //片方だけ編集すると「警告に出る分割数」と「実際に走る分割数」が食い違い得た)
@@ -1552,7 +1550,7 @@ public partial class FormImageSimulator : FormBase
         //260802Cl 変更: 残り時間の基準を「表示している %」と分けた。Stage5 の sw5 は全チャネル通算で進むので、
         //チャネル内 Fraction で割ると 2 本目以降の残り時間が大幅な過大評価になる (codex 22巡)
         double etaFrac = current;
-        string Remaining(double sec) => etaFrac > 0 ? $"wait for more {sec * (1 - etaFrac) / etaFrac:f1} s" : "estimating…";
+        //string Remaining(double sec) => etaFrac > 0 ? $"wait for more {sec * (1 - etaFrac) / etaFrac:f1} s" : "estimating…"; // 261230Cl 変更前 (使う所は 1 か所なので、下へ展開した)
 
         //ステージ表示・進捗バー・残り時間の組み立ては全ステージ共通なので、分岐では「どの時計を動かすか」と
         //「バーの位置」と「ステージ文」だけを決める
@@ -1625,7 +1623,9 @@ public partial class FormImageSimulator : FormBase
         }
         toolStripProgressBar.Value = (int)(bar * toolStripProgressBar.Maximum);
         toolStripStatusLabel1.Text = $"Elapsed time : {totalsec:f1} s  {stage}";
-        toolStripStatusLabel2.Text = $"{current * 100:f1} % completed,  {Remaining(sec)}";
+        //toolStripStatusLabel2.Text = $"{current * 100:f1} % completed,  {Remaining(sec)}"; // 261230Cl 変更前
+        var remaining = etaFrac > 0 ? $"wait for more {sec * (1 - etaFrac) / etaFrac:f1} s" : "estimating…"; // 261230Cl 変更
+        toolStripStatusLabel2.Text = $"{current * 100:f1} % completed,  {remaining}";
         // 260428Cl Application.DoEvents() を削除 (BackgroundWorker の ProgressChanged は UI スレッドで動作するため不要)
         }
         finally { skipProgressChangedEvent = false; }
@@ -1960,18 +1960,22 @@ public partial class FormImageSimulator : FormBase
         double min = radioButtonPotentialModeMagAndPhase.Checked ? 0 : -max;
 
         //トラックバー設定
-        SkipEvent = true;
-        trackBarAdvancedMax.Value = trackBarAdvancedMin.Maximum = trackBarAdvancedMax.Maximum = max;
-        trackBarAdvancedMin.Value = trackBarAdvancedMin.Minimum = trackBarAdvancedMax.Minimum = min;
-        trackBarAdvancedMax.UpDown_Increment = trackBarAdvancedMin.UpDown_Increment = (max - min) / 100.0;
-        SkipEvent = false;
+        // 261230Cl 変更前
+        //SkipEvent = true;
+        //trackBarAdvancedMax.Value = trackBarAdvancedMin.Maximum = trackBarAdvancedMax.Maximum = max;
+        //trackBarAdvancedMin.Value = trackBarAdvancedMin.Minimum = trackBarAdvancedMax.Minimum = min;
+        //trackBarAdvancedMax.UpDown_Increment = trackBarAdvancedMin.UpDown_Increment = (max - min) / 100.0;
+        //SkipEvent = false;
+        SetAdjustRange(min, max); // 261230Cl 変更: 同じ 5 行が SetAdjustRange にある
 
         //作成したイメージをPseudoBitmapに変換
         //var mat = FormMain.Crystal.RotationMatrix * FormMain.Crystal.MatrixReal; // 261105Cl 変更前 (mat は potentialResult から)
         //int width = ImageSize.Width, height = ImageSize.Height; // 261105Cl 変更前
         int width = size.Width, height = size.Height; // 261105Cl 変更
-        var range = Enumerable.Range(0, 2).ToList();
-        var pseudo = range.Select(_ => range.Select(_ => new PseudoBitmap()).ToList()).ToList();
+        // 261230Cl 変更前
+        //var range = Enumerable.Range(0, 2).ToList();
+        //var pseudo = range.Select(_ => range.Select(_ => new PseudoBitmap()).ToList()).ToList();
+        List<List<PseudoBitmap>> pseudo = [[null, null], [null, null]]; // 261230Cl 変更: 下でどちらのモードでも 4 つとも入れるので、枠だけ作る
 
         //振幅と位相モードの時
         if (radioButtonPotentialModeMagAndPhase.Checked)
@@ -2583,7 +2587,6 @@ public partial class FormImageSimulator : FormBase
     #endregion
 
     #region スポット情報ボタン
-    /// <summary>スポット情報ボタン</summary>
     private void ButtonDetailsOfSpots_Click(object sender, EventArgs e)
     {
         // FormDiffractionSpotInfo.SetTable(AccVol, BeamsInside); // 261212Cl 変更前: BeamsInside が未求解のことがあった
@@ -2711,12 +2714,15 @@ public partial class FormImageSimulator : FormBase
     private void PictureBox_Paint2(object sender, PaintEventArgs e)
     {
         var box = sender as ScalablePictureBox;
-        if (box.PseudoBitmap != null && box.PseudoBitmap.Tag != null && box.PseudoBitmap.Tag is ImageInfo info)
-        {
-            var conv = new Func<PointD, PointD>(src => box.ConvertToClientPt(src));
-            var zoom = box.Zoom;
-            drawSymbols(e.Graphics, conv, zoom, info);
-        }
+        // 261230Cl 変更前
+        //if (box.PseudoBitmap != null && box.PseudoBitmap.Tag != null && box.PseudoBitmap.Tag is ImageInfo info)
+        //{
+        //    var conv = new Func<PointD, PointD>(src => box.ConvertToClientPt(src));
+        //    var zoom = box.Zoom;
+        //    drawSymbols(e.Graphics, conv, zoom, info);
+        //}
+        if (box.PseudoBitmap?.Tag is ImageInfo info) // 261230Cl 変更
+            drawSymbols(e.Graphics, box.ConvertToClientPt, box.Zoom, info);
     }
 
     private void drawSymbols(Graphics g, Func<PointD, PointD> conv, double zoom, ImageInfo imageInfo, bool merge = false)
@@ -2845,7 +2851,6 @@ public partial class FormImageSimulator : FormBase
             else
                 return;
         }
-        //
         if (action == ActionEnum.Save)
         {
             if (string.IsNullOrWhiteSpace(filename))
@@ -2872,7 +2877,6 @@ public partial class FormImageSimulator : FormBase
         var individually = action == ActionEnum.Save && cells.Length > 1 && toolStripMenuItemSaveIndividually.Checked;
         var (dir, stem) = (Path.GetDirectoryName(filename ?? ""), Path.GetFileNameWithoutExtension(filename ?? "")); // 260716Cl ループ不変のパス演算を巻き上げ
 
-        //メタファイル形式の時
         if (format == FormatEnum.Meta)
         {
             if (individually)
@@ -2882,7 +2886,6 @@ public partial class FormImageSimulator : FormBase
             else//全体保存 or 全体コピー
                 actionForMetafile(null, action == ActionEnum.Save ? filename : "");//filename を "" にすると、コピー
         }
-        //Png形式の時
         else if (format == FormatEnum.PNG)
         {
             if (individually)

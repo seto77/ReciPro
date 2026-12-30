@@ -441,12 +441,13 @@ public static class ModelExporter
     public static int ExportGlb(string path, List<MeshSnapshot> snaps, double scale, string title, Dictionary<int, string> colorNames = null, Matrix3D rotation = null)
     {
         var mPerNm = scale / 1000;
-        V3 rot(V3 p) => Rotate(rotation, p);
+        //V3 rot(V3 p) => Rotate(rotation, p); // 261230Cl 変更前: 呼び出し側 (2 か所) に展開した
         var (min, max) = GetBounds(snaps, rotation);
         if (min.X > max.X)
             throw new InvalidOperationException("ExportGlb: nothing to export.");
         var center = (min + max) / 2;
-        V3 world(V3 p) => (rot(p) - center) * mPerNm;
+        //V3 world(V3 p) => (rot(p) - center) * mPerNm; // 261230Cl 変更前
+        V3 world(V3 p) => (Rotate(rotation, p) - center) * mPerNm; // 261230Cl 変更
         var extent = (max - min) * mPerNm;
         var weldEps = Math.Max(Math.Max(extent.X, Math.Max(extent.Y, extent.Z)), 1E-12) * 1E-7;//頂点を同じとみなす距離 (模型の大きさの 1e-7)
 
@@ -475,7 +476,8 @@ public static class ModelExporter
             var onSphere = true;
             for (int i = 0; i < unit.Length && onSphere; i++)
             {
-                unit[i] = rot((s.Triangles[i] - s.SphereCenter) / s.SphereRadius);
+                //unit[i] = rot((s.Triangles[i] - s.SphereCenter) / s.SphereRadius); // 261230Cl 変更前
+                unit[i] = Rotate(rotation, (s.Triangles[i] - s.SphereCenter) / s.SphereRadius); // 261230Cl 変更
                 onSphere = Math.Abs(unit[i].Length - 1) < 1E-3;
             }
             if (!onSphere)//中心と半径から単位球に戻らない (想定外) ものは、ほかの立体と同じくまとめて書く

@@ -54,13 +54,14 @@ internal static class SavedMacroTools
         return Read().FirstOrDefault(m => m.Name == name && approvals.Allows(m));
     }
 
-    /// <summary>名前で引く。許可していないマクロがあることは知らせない (無いものと同じ答え)</summary>
-    static McpMacro Allowed(string name)
-    {
-        return Find(name)
-            ?? throw new McpToolException(new McpError("MACRO_NOT_ALLOWED", "No saved macro of this name is allowed for AI clients.", "/name",
-                Suggestion: "Call list_saved_macros for the allowed ones. A macro that was edited after it was allowed must be allowed again. " + HowToAllow));
-    }
+    // 261230Cl 変更前: 呼び出しが 1 か所なので RunTool の中へ展開した
+    // /// <summary>名前で引く。許可していないマクロがあることは知らせない (無いものと同じ答え)</summary>
+    // static McpMacro Allowed(string name)
+    // {
+    //     return Find(name)
+    //         ?? throw new McpToolException(new McpError("MACRO_NOT_ALLOWED", "No saved macro of this name is allowed for AI clients.", "/name",
+    //             Suggestion: "Call list_saved_macros for the allowed ones. A macro that was edited after it was allowed must be allowed again. " + HowToAllow));
+    // }
     #endregion
 
     #region 道具
@@ -109,7 +110,11 @@ internal static class SavedMacroTools
         (args, ct) =>
         {
             // ワーカーも、順番が来てからここを通る (JobWorker.Compute)。待っている間に許可が取り消された・本文が変わったときは、そこで断られる
-            var macro = Allowed(args.String("name", 1, 200, required: true));
+            // var macro = Allowed(args.String("name", 1, 200, required: true)); // 261230Cl 変更前
+            // 許可していないマクロがあることは知らせない (無いものと同じ答え)
+            var macro = Find(args.String("name", 1, 200, required: true)) // 261230Cl 変更
+                ?? throw new McpToolException(new McpError("MACRO_NOT_ALLOWED", "No saved macro of this name is allowed for AI clients.", "/name",
+                    Suggestion: "Call list_saved_macros for the allowed ones. A macro that was edited after it was allowed must be allowed again. " + HowToAllow));
             if (JobWorker.MacroSha != null && JobWorker.MacroSha != macro.Sha256) // 待っている間に編集して、許可し直した: 頼まれたときと中身が違うので走らせない
                 throw Failed("MACRO_CHANGED", "The macro was edited while this job was waiting, so it was not run. Call list_saved_macros for its present description and arguments, then run it again if it still fits.");
             var minutes = args.Number("timeout_minutes", 0.1, 60, 10);

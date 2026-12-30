@@ -54,7 +54,7 @@ internal static class SymmetryDiagram
     // --- 線幅 ------------------------------------------------------------
     private const float AxisLineWidth = 2.0f;               // 軸線 / 軸シンボル輪郭・フィン
     private const float PlaneLineWidth = 2.0f;              // 軸対称面 bracket
-    private const float ObliqueLineWidth = 2.2f;            // oblique 鏡映 bracket・glide shaft
+    //private const float ObliqueLineWidth = 2.2f;            // oblique 鏡映 bracket・glide shaft // 261230Cl 変更前: 使われていない (260513Cl に、UI の線幅 lineWidth へ差し替え済み)
 
     // --- マテリアル設定 ---------------------------------------------------
     // 全シンボル共通の基本マテリアル (黒・グレー・白で色のみ差し替え)。
@@ -181,12 +181,14 @@ internal static class SymmetryDiagram
             //   Order < 0 → 回反軸 (-4 のみ。-3/-6 は PrincipalSymmetryAxes から除外済み)
             //   Screw    → らせん軸
             //   それ以外 → 純粋な回転軸
-            bool isRoto = ax.Order < 0;
-            bool isScrew = !isRoto && ax.Screw;
-            bool isRotation = !isRoto && !ax.Screw;
-            if (isRoto && !showRotoinversion) continue;
-            if (isScrew && !showScrew) continue;
-            if (isRotation && !showRotation) continue;
+            // 261230Cl 変更前
+            //bool isRoto = ax.Order < 0;
+            //bool isScrew = !isRoto && ax.Screw;
+            //bool isRotation = !isRoto && !ax.Screw;
+            //if (isRoto && !showRotoinversion) continue;
+            //if (isScrew && !showScrew) continue;
+            //if (isRotation && !showRotation) continue;
+            if (!(ax.Order < 0 ? showRotoinversion : ax.Screw ? showScrew : showRotation)) continue; // 261230Cl 変更
             if (!TryNormalize(axes * new V3(ax.Direction.U, ax.Direction.V, ax.Direction.W), out var axisDir)) continue;
 
             // 260513Cl: 巡回ルールで (u, v) を 1 軸あたり 1 回だけ計算する。タイは Column0 > Column1 > Column2 (a > b > c) で先頭優先。
@@ -210,7 +212,8 @@ internal static class SymmetryDiagram
 
                 bool lineNew = drawn.Add(SegmentKey(lineStart, lineEnd));
                 if (lineNew)
-                    AddLine(objects, lineStart, lineEnd, lineWidth, axisMat); // 260513Cl: 軸線も axisMat、太さは UI 値。
+                    //AddLine(objects, lineStart, lineEnd, lineWidth, axisMat); // 260513Cl: 軸線も axisMat、太さは UI 値。 // 261230Cl 変更前
+                    objects.Add(new Lines([lineStart, lineEnd], lineWidth, axisMat)); // 261230Cl 変更
 
                 if (ax.Order == -4)
                 {
@@ -725,7 +728,6 @@ internal static class SymmetryDiagram
         return new V3(r * cos, r * sin, 0);
     }
 
-    /// <summary>正 n 角形。</summary>
     private static V3[] BuildRegularPolygon(int n, double r) =>
         // [.. ValueEnumerable.Range(0, n).Select(i => PolygonVertex(n, i, r))]; // 261111Cl 変更前
         [.. Enumerable.Range(0, n).Select(i => PolygonVertex(n, i, r))]; // 261111Cl 変更: ZLinq を外したので標準 LINQ
@@ -751,16 +753,18 @@ internal static class SymmetryDiagram
 
     #region GLObject 構築ヘルパー
 
-    /// <summary>2 点間の直線を Lines として追加。</summary>
-    private static void AddLine(List<GLObject> objects, V3 start, V3 end, float width, Material mat)
-        => objects.Add(new Lines([start, end], width, mat));
+    // 261230Cl 変更前 (呼び出し側の 2 か所に展開した)
+    // /// <summary>2 点間の直線を Lines として追加。</summary>
+    //private static void AddLine(List<GLObject> objects, V3 start, V3 end, float width, Material mat)
+    //    => objects.Add(new Lines([start, end], width, mat));
 
     /// <summary>2 点間の直線を、描画上同一なら 1 本だけ Lines として追加。</summary>
     private static void AddLineDedup(List<GLObject> objects, HashSet<LineSegmentKey> drawnLines,
                                      V3 start, V3 end, float width, Material mat)
     {
         if (drawnLines.Add(SegmentKey(start, end)))
-            AddLine(objects, start, end, width, mat); // 260514Ch
+            //AddLine(objects, start, end, width, mat); // 260514Ch // 261230Cl 変更前
+            objects.Add(new Lines([start, end], width, mat)); // 261230Cl 変更
     }
 
     // 260509Cl 追加: 点が全 half-space bounds の内側 (b·p + w ≥ -InsideTol) にあるかを判定する。

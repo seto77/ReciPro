@@ -309,14 +309,15 @@ internal static class SaedCalculation
         var groups = new List<List<int>>();
         const double curveTolerance = 1e-3;
         var tol = curveTolerance * Math.Max(1e-300, Enumerable.Range(0, hkl.Length).Where(j => hkl[j] != (0, 0, 0)).Select(j => maxOf[j]).DefaultIfEmpty(0).Max());
-        foreach (var j in Enumerable.Range(0, hkl.Length).Where(j => selected.Contains(j) && hkl[j] != (0, 0, 0)).OrderByDescending(j => maxOf[j]).ThenBy(j => hkl[j]))
+        // foreach (var j in Enumerable.Range(0, hkl.Length).Where(j => selected.Contains(j) && hkl[j] != (0, 0, 0)).OrderByDescending(j => maxOf[j]).ThenBy(j => hkl[j])) // 261230Cl 変更前
+        foreach (var j in order.Where(j => hkl[j] != (0, 0, 0))) // 261230Cl 変更: 上の order と同じ並び (最大の強度の順、同じなら h,k,l)
         {
             var g = groups.FirstOrDefault(g => Enumerable.Range(0, nT).All(i => Math.Abs(intensity[g[0]][i] - intensity[j][i]) <= tol));
             if (g != null) g.Add(j);
             else if (groups.Count < 5) groups.Add([j]);
             else if (maxOf[j] < maxOf[groups[^1][0]] - tol) break;
         }
-        var top5 = groups.Select(g => g[0]).ToArray();
+        // var top5 = groups.Select(g => g[0]).ToArray(); // 261230Cl 変更前 (有無を見るだけだった)
 
         var table = new McpTable(
             [("h", "integer", ""), ("k", "integer", ""), ("l", "integer", ""), ("d", "number", "nm"), ("g_x", "number", "1/nm"), ("g_y", "number", "1/nm"),
@@ -336,7 +337,8 @@ internal static class SaedCalculation
             DrawPattern(hkl, gxy, intensity.Select(x => x[patternThicknessIndex]).ToArray(), label, x => x.H * q.Axis.U + x.K * q.Axis.V + x.L * q.Axis.W == 0,
                 $"{name}  {zoneText}  {q.VoltageKv:0.###} kV  t = {q.Thicknesses[patternThicknessIndex]:0.###} nm"),
             new JsonObject { ["thickness_nm"] = q.Thicknesses[patternThicknessIndex], ["description"] = "Diffraction pattern; spot area proportional to intensity^0.5, labels on the strongest spots." }));
-        if (nT > 1 && top5.Length > 0)
+        // if (nT > 1 && top5.Length > 0) // 261230Cl 変更前
+        if (nT > 1 && groups.Count > 0) // 261230Cl 変更
             artifacts.Add(ResultStore.Write(dir, "curves", "figure", "image/png", "thickness_curves.png",
                 DrawCurves(q.Thicknesses, [.. groups.Select(g => (label(hkl[g[0]]) + (g.Count > 1 ? $") ×{g.Count}" : ")"), intensity[g[0]]))], $"{name}  {zoneText}  {q.VoltageKv:0.###} kV"),
                 new JsonObject { ["description"] = "Intensity versus thickness of the five strongest non-transmitted reflections; reflections with the same curve (such as symmetry equivalents) share one line, marked ×n." }));
@@ -658,7 +660,7 @@ internal static class SaedCalculation
             g.DrawString(text, fontSmall, ink2, rect.X, rect.Y);
             labeled++;
         }
-        // 目盛り (5 1/nm または近い切りのよい長さ)
+        // 目盛り (図の幅の 1/3 に収まる、いちばん長い切りのよい値) (261230Cl 訂正)
         var bar = new[] { 1, 2, 5, 10, 20, 50 }.Select(v => (double)v).LastOrDefault(v => v * k < size / 3, 1);
         using (var axisPen = new Pen(Ink2, 1)) g.DrawLine(axisPen, 12, top + size - 6, 12 + (float)(bar * k), top + size - 6);
         g.DrawString($"{bar} nm⁻¹", fontSmall, ink2, 12, top + size - 18);
@@ -699,7 +701,7 @@ internal static class SaedCalculation
             g.DrawString(s, fontSmall, ink2, x - g.MeasureString(s, fontSmall).Width / 2, H - bottom + 4);
         }
         g.DrawString("thickness (nm)", fontSmall, ink2, (left + W - right) / 2 - 24, H - 14);
-        // 線 (2 px)、端に名前 (重ならないよう縦にずらす)
+        // 線 (論理の座標で太さ 1.5)、端に名前 (重ならないよう縦にずらす) (261230Cl 訂正)
         var ends = new List<(float Y, int S)>();
         for (int s = 0; s < series.Length; s++)
         {

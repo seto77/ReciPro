@@ -80,10 +80,13 @@ internal static class StereonetTool
     /// <summary>{"direction": [...]} か {"plane": [...]} の 1 つ</summary>
     static (Kind Kind, (int, int, int) Index) Ref(JsonElement x, string field, bool hex)
     {
-        if (x.ValueKind != JsonValueKind.Object || x.EnumerateObject().Count() != 1)
-            throw new McpToolException(new McpError("INVALID_ARGUMENT", "Give one of {\"direction\": [u, v, w]} or {\"plane\": [h, k, l]}.", field));
-        var p = x.EnumerateObject().First();
-        if (p.Name is not ("direction" or "plane"))
+        // 261230Cl 変更前
+        // if (x.ValueKind != JsonValueKind.Object || x.EnumerateObject().Count() != 1)
+        //     throw new McpToolException(new McpError("INVALID_ARGUMENT", "Give one of {\"direction\": [u, v, w]} or {\"plane\": [h, k, l]}.", field));
+        // var p = x.EnumerateObject().First();
+        // if (p.Name is not ("direction" or "plane"))
+        //     throw new McpToolException(new McpError("INVALID_ARGUMENT", "Give one of {\"direction\": [u, v, w]} or {\"plane\": [h, k, l]}.", field));
+        if (x.ValueKind != JsonValueKind.Object || x.EnumerateObject().ToArray() is not [{ Name: "direction" or "plane" } p]) // 261230Cl 変更
             throw new McpToolException(new McpError("INVALID_ARGUMENT", "Give one of {\"direction\": [u, v, w]} or {\"plane\": [h, k, l]}.", field));
         var plane = p.Name == "plane";
         return (plane ? Kind.Plane : Kind.Direction, Index(p.Value, $"{field}/{p.Name}", plane, hex));
@@ -188,7 +191,9 @@ internal static class StereonetTool
         var poles = StereonetProjection.Collect(c, requested, equivalent, maxIndex, fill);
         if (poles.Count > MaxPoles)
             throw new McpToolException(new McpError("TOO_MANY_POLES", $"{poles.Count} poles exceed the limit of {MaxPoles}.", "/max_index", Suggestion: "Lower max_index or plot fewer planes and directions."));
-        var projected = poles.Select(p => (Pole: p, Vec: StereonetProjection.Vector(c, p.Kind, p.Index), Pt: StereonetProjection.Project(frame, StereonetProjection.Vector(c, p.Kind, p.Index), schmidt))).ToList();
+        // var projected = poles.Select(p => (Pole: p, Vec: StereonetProjection.Vector(c, p.Kind, p.Index), Pt: StereonetProjection.Project(frame, StereonetProjection.Vector(c, p.Kind, p.Index), schmidt))).ToList(); // 261230Cl 変更前
+        var projected = poles.Select(p => (Pole: p, Vec: StereonetProjection.Vector(c, p.Kind, p.Index)))
+            .Select(x => (x.Pole, x.Vec, Pt: StereonetProjection.Project(frame, x.Vec, schmidt))).ToList(); // 261230Cl 変更: 同じベクトルを 2 度作らない
         var omitted = projected.Where(x => !x.Pt.Upper && x.Pole.Explicit).ToList();
         var shown = both ? projected : [.. projected.Where(x => x.Pt.Upper)];
         if (!both && omitted.Count > 0)
@@ -196,7 +201,7 @@ internal static class StereonetTool
                 $"指定した極のうち {omitted.Count} 個は表示対象と反対側の半球にあるため、省略しました: {string.Join("、", omitted.Take(8).Select(x => label(x.Pole.Kind, x.Pole.Index)))}{(omitted.Count > 8 ? "、…" : "")}。hemisphere に \"both\" を指定すると、反対側の半球の極も白抜きで表示します。"));
         var circleVecs = circles.Select(x => StereonetProjection.Vector(c, x.Kind, x.Index)).ToList();
         // 大円の法線: 方向 [uvw] の晶帯の大円は [uvw] に垂直、面 (hkl) の跡は g に垂直
-        JsonArray onCircles(Vector3DBase v) => [.. circleVecs.Select((n, i) => (n, i)).Where(x => StereonetProjection.OnGreatCircle(v, x.n)).Select(x => (JsonNode)x.i)];
+        // JsonArray onCircles(Vector3DBase v) => [.. circleVecs.Select((n, i) => (n, i)).Where(x => StereonetProjection.OnGreatCircle(v, x.n)).Select(x => (JsonNode)x.i)]; // 261230Cl 変更前: 呼び出しが 1 か所なので下へ展開した
 
         // 出力
         var poleJson = new JsonArray();
@@ -208,7 +213,8 @@ internal static class StereonetTool
             o["azimuth_deg"] = pt.AzimuthDeg is { } az ? Math.Round(az, 4) : null;
             o["hemisphere"] = Math.Abs(pt.AngleFromCenterDeg - 90) <= StereonetProjection.EquatorToleranceDeg ? "equator" : pt.Upper ? "upper" : "lower";
             if (p.Explicit) o["requested"] = new JsonArray([.. p.Requested.Select(q => (JsonNode)Arr(out4(p.Kind, q)))]);
-            var on = onCircles(v);
+            // var on = onCircles(v); // 261230Cl 変更前
+            JsonArray on = [.. circleVecs.Select((n, i) => (n, i)).Where(x => StereonetProjection.OnGreatCircle(v, x.n)).Select(x => (JsonNode)x.i)]; // 261230Cl 変更: この極が載る大円の番号
             if (on.Count > 0) o["on_great_circles"] = on;
             poleJson.Add(o);
         }

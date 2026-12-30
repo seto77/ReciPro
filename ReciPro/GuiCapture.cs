@@ -310,10 +310,10 @@ internal sealed class GuiCapture : GuiCaptureHarness
 
     /// <summary>
     /// 260602Cl 追加: FormDiffractionSimulator の「全体フォーム画像」をモードごとに撮る。
-    /// SAED (電子線・平行) / X線 (X線・平行) / PED (電子線・歳差) を順に設定し、各モードで Draw → 画面安定待ち →
+    /// SAED (電子線・平行) / PED (電子線・歳差) / X線 (X線・平行) を順に設定し、各モードで Draw → 画面安定待ち →
     /// ウィンドウ全体を撮影し、<c>FormDiffractionSimulator-{saed|xray|ped}.png</c> として保存する。
     /// コントロール単体クロップは <see cref="RenderHiddenControl"/> によりモード非依存で全 flowLayoutPanel 分すでに撮れているため
-    /// ここでは追加しない。PED は歳差の動力学計算で重いので最後に回し、完了判定は <see cref="WaitUntilScreenStable"/> に委ねる。
+    /// ここでは追加しない。PED は歳差の動力学計算で重いので、完了判定は <see cref="WaitUntilScreenStable"/> に委ねる。 (261230Cl 訂正)
     /// 既存の <c>FormDiffractionSimulator.png</c> (既定モードの全体画像) はそのまま残す (index 等の既存参照を壊さない)。
     /// </summary>
     private void CaptureDiffractionSimulatorModeShots(FormDiffractionSimulator sim, string baseName, string outDir, Action<string> trace)

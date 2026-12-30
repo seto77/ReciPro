@@ -173,7 +173,7 @@ internal static class ElectronTrajectoryTool
         return Color.FromArgb(150, (int)(a.R + (b.R - a.R) * t), (int)(a.G + (b.G - a.G) * t), (int)(a.B + (b.B - a.B) * t));
     }
 
-    /// <summary>入射面への軌跡の投影 (論理 420×360、縦横同じ縮尺)。色は電子のエネルギー、破線は損失の 90% の深さ、点線は侵入深さの 90%</summary>
+    /// <summary>入射面への軌跡の投影 (論理 幅 420・高さ 360 まで、縦横同じ縮尺) (261230Cl 訂正)。色は電子のエネルギー、破線は損失の 90% の深さ、点線は侵入深さの 90%</summary>
     static byte[] Draw(Stats.Result s, string title)
     {
         const float W = 420, left = 46, right = 14, top = 58, bottom = 40, maxPh = 262;

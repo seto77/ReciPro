@@ -94,7 +94,7 @@ try {
     Write-Host $r.content[0].text
 
     # 261219Cl 追加 (codex2 a26 §4): STEM の行列共有の方法を小さな条件で 1 本。方法を名指しする (auto では、入射方向別に切り替わっても通ってしまう)
-    #   石英のレコードは異方性の変位パラメータでこの方法が使えないので、等方性のケイ素で
+    #   等方性のケイ素で (261219Cl の時点では、石英のレコードは異方性の変位パラメータでこの方法が使えなかった) (261230Cl 訂正)
     if ($native.enabled) { # native が無いと TDS の行列の積ができず、この方法は使えない (-ExpectNative なら上で失敗にしている)
     $si = (Invoke-Tool 'resolve_crystal' @{ query = 'Si' }).structuredContent.candidates[0].crystal_id
     $sw.Restart()

@@ -175,16 +175,19 @@ public partial class FormDiffractionSimulatorHolder : FormBase, IMessageFilter
         using var pen10 = new Pen(colorControl10DegLine.Color, (float)(2 / mag)); // (260611Ch)
         using var pen90 = new Pen(colorControl90DegLine.Color, (float)(3 / mag)); // (260611Ch)
 
-        var wList = new List<int>();
-        for (int i = 1; i < 90; i++)
-            if (i % 10 != 0)
-                wList.Add(i);
-        for (int i = 10; i < 90; i += 10)
-            wList.Add(i);
-
-        for (int n = 0; n < wList.Count; n++)
+        // 261230Cl 変更前
+        //var wList = new List<int>();
+        //for (int i = 1; i < 90; i++)
+        //    if (i % 10 != 0)
+        //        wList.Add(i);
+        //for (int i = 10; i < 90; i += 10)
+        //    wList.Add(i);
+        //
+        //for (int n = 0; n < wList.Count; n++)
+        //{
+        //    int w = wList[n];
+        foreach (var w in Enumerable.Range(1, 89).OrderBy(i => i % 10 == 0)) // 261230Cl 変更: 10° ごとの線は、1° ごとの線の後に描く
         {
-            int w = wList[n];
             var pen = w % 10 == 0 ? pen10 : pen1;
             if (checkBox1DegLine.Checked || w % 10 == 0)
             {
@@ -263,17 +266,19 @@ public partial class FormDiffractionSimulatorHolder : FormBase, IMessageFilter
     #endregion
 
     #region 座標変換
-    private PointF convertSrcToClient(PointD pt)
- => new((float)(boxWidth / 2.0 + mag * (pt.X - centerPt.X)), (float)(boxHeight / 2.0 + mag * (pt.Y - centerPt.Y)));
-
-    private PointF convertSrcToClient(double x, double y) => convertSrcToClient(new PointD(x, y));
+    // 261230Cl 変更前: どちらもどこからも使われていない
+    //private PointF convertSrcToClient(PointD pt)
+    // => new((float)(boxWidth / 2.0 + mag * (pt.X - centerPt.X)), (float)(boxHeight / 2.0 + mag * (pt.Y - centerPt.Y)));
+    //
+    //private PointF convertSrcToClient(double x, double y) => convertSrcToClient(new PointD(x, y));
 
     private PointD convertClientToSrc(Point pt)
         => new(centerPt.X + (pt.X - boxWidth / 2) / mag, centerPt.Y + (boxHeight / 2 - pt.Y) / mag);
 
-    private PointD convertClientToSrc(int x, int y) => convertClientToSrc(new Point(x, y));
-
-    private Vector3DBase convertSrcToVector(PointD pt) => Vector3D.SphereVector(pt);
+    // 261230Cl 変更前: どちらもどこからも使われていない
+    //private PointD convertClientToSrc(int x, int y) => convertClientToSrc(new Point(x, y));
+    //
+    //private Vector3DBase convertSrcToVector(PointD pt) => Vector3D.SphereVector(pt);
 
     private (double TiltX, double TiltY) convertSrcToHolder(PointD pt)
     {

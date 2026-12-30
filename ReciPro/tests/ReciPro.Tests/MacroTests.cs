@@ -41,7 +41,6 @@ public class MacroTests
         finally { dir.Delete(true); }
     }
 
-    // 261212Ch 追加。恒等方位から X 方向への 30° 傾斜、2 厚さの計算、保存時の古い結果の拒否。
     [Fact]
     // 261220Ch 追加
     public void DetectorKikuchi() => Run("""
@@ -97,6 +96,7 @@ public class MacroTests
         Assert.Equal(192, System.Buffers.Binary.BinaryPrimitives.ReadInt32BigEndian(png.AsSpan(20)));
     });
 
+    // 261212Ch 追加。恒等方位から X 方向への 30° 傾斜、2 厚さの計算、保存時の古い結果の拒否。 (261230Cl 訂正)
     [Fact] // 261220Ch
     public void Diffraction() => Run("""
         assert ReciPro.ApiVersion >= 2
@@ -237,7 +237,6 @@ public class MacroTests
         reject(lambda: c.ElectronTrajectoryStatistics(20, 85, 1000))
         reject(lambda: c.ElectronTrajectoryStatistics(20, 0, 50))
         """);
-    // 261219Cl 追加 (codex2 a18 §D-1): 同じ窓で STEM の計算の方法・核・HOLZ の層・弾性の上限・結晶を替えても、前の隠れた設定が次の計算に残らない
     // 261221Ch 追加: 表示中の像があっても、EDX の検査で止まった後は今回の結果として読めず保存もできない。
     [NativeExeFact]
     public void StemEdxResidualReportsFailureAndRejectsPreviousImage() => Run("""
@@ -270,6 +269,7 @@ public class MacroTests
                 raise AssertionError("The failed STEM-EDX run was treated as a success")
         """, dir => Assert.False(File.Exists(Path.Combine(dir, "stale.png"))));
 
+    // 261219Cl 追加 (codex2 a18 §D-1): 同じ窓で STEM の計算の方法・核・HOLZ の片側と両側・EDX・角度の刻みを替えても、前の隠れた設定が次の計算に残らない (HOLZ の層の数と弾性の上限は 261225Cl に無くなった) (261230Cl 訂正)
     // [Fact] // 261220Cl 変更前: native の無い CI で落ちた
     [NativeExeFact] // 261220Cl
     public void StemMethodSwitching() => Run("""

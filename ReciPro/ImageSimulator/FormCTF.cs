@@ -228,50 +228,64 @@ public partial class FormCTF : FormBase
     public void SetControl()
     {
         SuspendLayout();
-        if (ImageMode == FormImageSimulator.ImageModes.HRTEM)
+        // 261230Cl 変更前
+        //if (ImageMode == FormImageSimulator.ImageModes.HRTEM)
+        //{
+        //    flowLayoutPanelSTEM.Visible = false;
+        //
+        //    pictureBoxSTEM_CTFI.Visible = false;
+        //
+        //    checkBoxEc.Visible = checkBoxSinW.Visible = checkBoxCosW.Visible = checkBoxPCTF.Visible = checkBoxACTF.Visible = true;
+        //
+        //    checkBoxEs_STEM.Visible = false;
+        //    checkBoxEs_HRTEM.Visible = true;
+        //
+        //    pictureBoxA_STEM.Visible = false;
+        //    pictureBoxA_HRTEM.Visible = true;
+        //}
+        //else if (ImageMode == FormImageSimulator.ImageModes.STEM)
+        //{
+        //    flowLayoutPanelSTEM.Visible = true;
+        //
+        //    if (radioButtonCTF_coherent.Checked)
+        //    {
+        //
+        //        pictureBoxSTEM_CTFI.Visible = false;
+        //
+        //        checkBoxEc.Visible = checkBoxSinW.Visible = checkBoxCosW.Visible = checkBoxPCTF.Visible = checkBoxACTF.Visible = true;
+        //
+        //        checkBoxEs_STEM.Visible = true;
+        //        checkBoxEs_HRTEM.Visible = false;
+        //
+        //        pictureBoxA_STEM.Visible = true;
+        //        pictureBoxA_HRTEM.Visible = false;
+        //
+        //    }
+        //    else
+        //    {
+        //        pictureBoxSTEM_CTFI.Visible = true;
+        //
+        //        checkBoxEc.Visible = checkBoxSinW.Visible = checkBoxCosW.Visible = checkBoxPCTF.Visible = checkBoxACTF.Visible = false;
+        //
+        //        checkBoxEs_STEM.Visible = false;
+        //        checkBoxEs_HRTEM.Visible = false;
+        //
+        //        pictureBoxA_STEM.Visible = false;
+        //        pictureBoxA_HRTEM.Visible = false;
+        //    }
+        //}
+        // 261230Cl 変更: 3 つの場合 (HRTEM・STEM のコヒーレント・STEM のインコヒーレント) の分岐を、部品ごとの条件の式にまとめた (代入の順は変更前と同じ)
+        bool hrtem = ImageMode == FormImageSimulator.ImageModes.HRTEM, stem = ImageMode == FormImageSimulator.ImageModes.STEM;
+        if (hrtem || stem)
         {
-            flowLayoutPanelSTEM.Visible = false;
-
-            pictureBoxSTEM_CTFI.Visible = false;
-
-            checkBoxEc.Visible = checkBoxSinW.Visible = checkBoxCosW.Visible = checkBoxPCTF.Visible = checkBoxACTF.Visible = true;
-
-            checkBoxEs_STEM.Visible = false;
-            checkBoxEs_HRTEM.Visible = true;
-
-            pictureBoxA_STEM.Visible = false;
-            pictureBoxA_HRTEM.Visible = true;
-        }
-        else if (ImageMode == FormImageSimulator.ImageModes.STEM)
-        {
-            flowLayoutPanelSTEM.Visible = true;
-
-            if (radioButtonCTF_coherent.Checked)
-            {
-
-                pictureBoxSTEM_CTFI.Visible = false;
-
-                checkBoxEc.Visible = checkBoxSinW.Visible = checkBoxCosW.Visible = checkBoxPCTF.Visible = checkBoxACTF.Visible = true;
-
-                checkBoxEs_STEM.Visible = true;
-                checkBoxEs_HRTEM.Visible = false;
-
-                pictureBoxA_STEM.Visible = true;
-                pictureBoxA_HRTEM.Visible = false;
-
-            }
-            else
-            {
-                pictureBoxSTEM_CTFI.Visible = true;
-
-                checkBoxEc.Visible = checkBoxSinW.Visible = checkBoxCosW.Visible = checkBoxPCTF.Visible = checkBoxACTF.Visible = false;
-
-                checkBoxEs_STEM.Visible = false;
-                checkBoxEs_HRTEM.Visible = false;
-
-                pictureBoxA_STEM.Visible = false;
-                pictureBoxA_HRTEM.Visible = false;
-            }
+            var coherent = hrtem || radioButtonCTF_coherent.Checked;
+            flowLayoutPanelSTEM.Visible = stem;
+            pictureBoxSTEM_CTFI.Visible = !coherent;
+            checkBoxEc.Visible = checkBoxSinW.Visible = checkBoxCosW.Visible = checkBoxPCTF.Visible = checkBoxACTF.Visible = coherent;
+            checkBoxEs_STEM.Visible = stem && coherent;
+            checkBoxEs_HRTEM.Visible = hrtem;
+            pictureBoxA_STEM.Visible = stem && coherent;
+            pictureBoxA_HRTEM.Visible = hrtem;
         }
         ResumeLayout(true);
     }

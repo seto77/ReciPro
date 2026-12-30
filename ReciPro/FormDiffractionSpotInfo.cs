@@ -40,10 +40,8 @@ public partial class FormDiffractionSpotInfo : FormBase
         // 261105Cl 変更 (監査 C5): X 線・中性子でも電子線として (keV を kV とみなした電子の波数と U0 で) 計算していた。
         //  X 線・中性子は実際の波長 (屈折なし) で Sg・Pg・Qg を求め、電子線の結晶ポテンシャルは計算しない (列は SetTable で隠す)。
         var electron = (FormDiffractionSimulator?.Source ?? WaveSource.Electron) == WaveSource.Electron; // 261105Cl
-        //波数を計算
         //var kvac = UniversalConstants.Convert.EnergyToElectronWaveNumber(acc); // 261105Cl 変更前
         var kvac = electron ? UniversalConstants.Convert.EnergyToElectronWaveNumber(acc) : 1 / FormDiffractionSimulator.WaveLength; // 261105Cl
-        //U0を計算
         //var u0 = crystal.Bethe.getU(acc).Real.Real; // 261105Cl 変更前
         var u0 = electron ? crystal.Bethe.getU(acc).Real.Real : 0; // 261105Cl
 
@@ -431,7 +429,7 @@ public partial class FormDiffractionSpotInfo : FormBase
 
             sb.Append($"{thickness}\t");
 
-            //260421Cl i 列追加により σ|Φ|² 列 index が 18 → 19 にずれる
+            //260421Cl i 列追加により |Φ|² 列 index が 18 → 19 にずれる (261230Cl 訂正)
             for (int j = 0; j < dataGridView.Rows.Count; j++)
                 sb.Append($"{dataGridView[19, j].Value}\t");
 
