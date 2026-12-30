@@ -1,6 +1,6 @@
 # 附录 A3. 布洛赫波法的动力学衍射
 
-本附录概述 ReciPro 的 **衍射模拟器**、**CBED** 与 **HRTEM/STEM** 模拟器所采用的动力学电子衍射理论。ReciPro 遵循 **Bethe / 布洛赫波** 的表述方式。逐步的计算流程（光学势、透射系数、强度）在 [动力学计算（公共内核）](calculation.md) 中说明。
+本附录概述 ReciPro 的 **衍射模拟器**（SAED、PED、CBED 和 ALCHEMI）、**HRTEM/STEM 模拟器** 与 **EBSD 模拟器** 所采用的动力学电子衍射理论。ReciPro 遵循 **Bethe / 布洛赫波** 的表述方式。逐步的计算流程（光学势、透射系数、强度）在 [动力学计算（公共内核）](calculation.md) 中说明。
 
 ---
 

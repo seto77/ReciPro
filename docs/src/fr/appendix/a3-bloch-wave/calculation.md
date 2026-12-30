@@ -171,12 +171,12 @@ Dans les calculs pratiques, il est important de vérifier dans quelle mesure l'i
 
 Une fois l'ensemble fini de faisceaux choisi, ReciPro utilise principalement deux voies équivalentes pour obtenir les coefficients de transmission.
 
-| Méthode | Caractéristique | Usage typique |
+| Méthode | Caractéristique | Utilisation |
 |--------|---------|-------------|
-| Méthode des valeurs propres | Diagonalise la matrice de structure $\mathbf A$ et obtient les valeurs propres $\lambda^{(j)}$ et les vecteurs propres $C_{\mathbf g}^{(j)}$. La dépendance en épaisseur est ensuite évaluée via $e^{2\pi i\lambda^{(j)}t}$. | Séries en épaisseur, ainsi que calculs CBED et EBSD qui balaient de nombreuses profondeurs ou énergies |
-| Méthode de l'exponentielle de matrice | Évalue directement la matrice de diffusion $\exp(2\pi i\mathbf A t)$ sans recourir explicitement à une décomposition propre. | Calculs STEM à épaisseur unique et calculs intégrés tranche par tranche |
+| Méthode des valeurs propres | Diagonalise la matrice de structure $\mathbf A$ et obtient les valeurs propres $\lambda^{(j)}$ et les vecteurs propres $C_{\mathbf g}^{(j)}$. La dépendance en épaisseur est ensuite évaluée via $e^{2\pi i\lambda^{(j)}t}$. | SAED, PED, HRTEM, ALCHEMI et EBSD ; STEM avec **Par direction** ; CBED avec **Solveur** réglé sur **Eigenproblem** |
+| Méthode de l'exponentielle de matrice | Évalue directement la matrice de diffusion $\exp(2\pi i\mathbf A t)$ sans recourir explicitement à une décomposition propre. | CBED avec **Solveur** réglé sur **Auto** (par défaut) ou **Matrix exponential** |
 
-Les deux méthodes résolvent la même équation de Bethe. Dans l'implémentation, le code choisit entre la méthode des valeurs propres, la méthode de l'exponentielle de matrice, les routines managées .NET et la bibliothèque native Eigen selon le nombre de faisceaux, le tableau d'épaisseurs et la disponibilité de la bibliothèque native.
+Les deux méthodes résolvent la même équation de Bethe. La méthode employée dépend du type de calcul ; seul le CBED permet de la choisir, avec **Solveur**. La bibliothèque native est utilisée lorsqu'elle est disponible, sinon des routines managées .NET ; dans ce cas, **Auto** utilise la méthode des valeurs propres pour le CBED. En STEM, **Matrice commune** (par défaut) n'utilise aucune de ces deux méthodes : les ondes traversent les couches d'atomes l'une après l'autre (voir [Méthodes de calcul](../../9-hrtem-stem-simulator/2-stem-simulation.md#calculation-methods)).
 
 ---
 

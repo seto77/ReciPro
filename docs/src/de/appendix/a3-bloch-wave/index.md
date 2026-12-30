@@ -1,6 +1,6 @@
 # Anhang A3. Dynamische Beugung mit der Bloch-Wellen-Methode
 
-Dieser Anhang gibt einen Überblick über die Theorie der dynamischen Elektronenbeugung, die ReciPros Simulatoren **Beugungssimulator**, **CBED** und **HRTEM/STEM** verwenden. ReciPro folgt der **Bethe-/Bloch-Wellen**-Formulierung. Die schrittweise Berechnung (optisches Potential, Transmissionskoeffizienten, Intensitäten) ist unter [Dynamische Berechnung (gemeinsamer Kern)](calculation.md) beschrieben.
+Dieser Anhang gibt einen Überblick über die Theorie der dynamischen Elektronenbeugung, die ReciPros **Beugungssimulator** (SAED, PED, CBED und ALCHEMI), **HRTEM/STEM-Simulator** und **EBSD-Simulator** verwenden. ReciPro folgt der **Bethe-/Bloch-Wellen**-Formulierung. Die schrittweise Berechnung (optisches Potential, Transmissionskoeffizienten, Intensitäten) ist unter [Dynamische Berechnung (gemeinsamer Kern)](calculation.md) beschrieben.
 
 ---
 

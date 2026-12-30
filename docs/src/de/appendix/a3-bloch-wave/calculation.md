@@ -171,12 +171,12 @@ In praktischen Berechnungen ist es wichtig zu prüfen, wie stark sich die Intens
 
 Nachdem die endliche Strahlmenge gewählt wurde, verwendet ReciPro hauptsächlich zwei gleichwertige Wege, um die Transmissionskoeffizienten zu erhalten.
 
-| Methode | Merkmal | Typische Verwendung |
+| Methode | Merkmal | Verwendung |
 |--------|---------|-------------|
-| Eigenwertmethode | Diagonalisiert die Strukturmatrix $\mathbf A$ und erhält die Eigenwerte $\lambda^{(j)}$ und Eigenvektoren $C_{\mathbf g}^{(j)}$. Die Dickenabhängigkeit wird anschließend über $e^{2\pi i\lambda^{(j)}t}$ ausgewertet. | Dickenreihen sowie CBED- und EBSD-Berechnungen, die viele Tiefen oder Energien abtasten |
-| Matrix-Exponential-Methode | Wertet direkt die Streumatrix $\exp(2\pi i\mathbf A t)$ aus, ohne explizit eine Eigenzerlegung zu verwenden. | STEM-Berechnungen für eine einzelne Dicke und schichtweise integrierte Berechnungen |
+| Eigenwertmethode | Diagonalisiert die Strukturmatrix $\mathbf A$ und erhält die Eigenwerte $\lambda^{(j)}$ und Eigenvektoren $C_{\mathbf g}^{(j)}$. Die Dickenabhängigkeit wird anschließend über $e^{2\pi i\lambda^{(j)}t}$ ausgewertet. | SAED, PED, HRTEM, ALCHEMI und EBSD; STEM mit **Je Richtung**; CBED mit der Einstellung **Eigenproblem** unter **Löser** |
+| Matrix-Exponential-Methode | Wertet direkt die Streumatrix $\exp(2\pi i\mathbf A t)$ aus, ohne explizit eine Eigenzerlegung zu verwenden. | CBED mit der Einstellung **Auto** (Standard) oder **Matrix exponential** unter **Löser** |
 
-Beide Methoden lösen dieselbe Bethe-Gleichung. In der Implementierung wählt der Code je nach Strahlzahl, Dickenfeld und Verfügbarkeit der nativen Bibliothek zwischen der Eigenwertmethode, der Matrix-Exponential-Methode, verwalteten .NET-Routinen und der nativen Eigen-Bibliothek.
+Beide Methoden lösen dieselbe Bethe-Gleichung. Welche verwendet wird, hängt von der Art der Berechnung ab; nur bei CBED lässt sie sich unter **Löser** wählen. Die native Bibliothek wird verwendet, wenn sie verfügbar ist, andernfalls verwaltete .NET-Routinen; in diesem Fall verwendet **Auto** bei CBED die Eigenwertmethode. STEM mit **Gemeinsame Matrix** (Standard) verwendet keine der beiden Methoden: Die Wellen durchlaufen die Atomschichten nacheinander (siehe [Berechnungsmethoden](../../9-hrtem-stem-simulator/2-stem-simulation.md#calculation-methods)).
 
 ---
 

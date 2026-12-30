@@ -68,9 +68,9 @@ Finché OpenGL è disattivato, i pulsanti **Visualizzatore struttura** e **Geome
 
 ### Sintomo: l'applicazione non si avvia
 
-Questi requisiti si applicano alle build .NET 11 di questo codice sorgente. Per le versioni pubblicate, seguire i requisiti del runtime indicati per quella versione.
+Questa sezione riguarda ReciPro v.4.952 e le versioni successive. Le versioni precedenti richiedono un .NET Desktop Runtime meno recente (vedere **Causa** più sotto).
 
-**Causa**: il .NET Desktop Runtime richiesto non è installato. Le attuali distribuzioni MSI standard richiedono il **.NET Desktop Runtime 11.0** (build più vecchie: v4.895–v4.91x richiedevano la 9.0; vedere la issue [#43](https://github.com/seto77/ReciPro/issues/43)).
+**Causa**: il .NET Desktop Runtime richiesto non è installato. A partire dalla v.4.952, ReciPro installato con l'MSI richiede il **.NET Desktop Runtime 11.0** (versioni precedenti: v.4.910–v.4.951 richiedono la 10.0 e v.4.895–v.4.909 la 9.0; vedere la issue [#43](https://github.com/seto77/ReciPro/issues/43)).
 
 **Soluzione**: scaricarlo e installarlo da <https://dotnet.microsoft.com/download/dotnet/11.0> (scegliere il **Desktop Runtime**, x64 per la maggior parte dei PC).
 
@@ -92,15 +92,15 @@ Questi requisiti si applicano alle build .NET 11 di questo codice sorgente. Per 
 
 ### Sintomo: pulsanti o pannelli sono tagliati / nascosti, oppure il layout appare rovinato
 
-Ad esempio, il pulsante **Identifica spot** in Spot ID v2 è nascosto, oppure la pagina Informazioni e altre finestre sono disallineati nelle versioni recenti. (Issue [#56](https://github.com/seto77/ReciPro/issues/56), [#59](https://github.com/seto77/ReciPro/issues/59))
+Ad esempio, il pulsante **Identifica spot** in Spot ID v2 è nascosto, oppure la pagina Informazioni e altre finestre sono disallineate, in alcune versioni meno recenti. (Issue [#56](https://github.com/seto77/ReciPro/issues/56), [#59](https://github.com/seto77/ReciPro/issues/59))
 
-**Causa**: una regressione di scalatura DPI / font dell'interfaccia introdotta in alcune build recenti.
+**Causa**: un problema di scalatura dello schermo e di font in alcune versioni della prima metà del 2026.
 
 **Soluzione**:
 
 - Impostare la **scalatura dello schermo di Windows al 100%** (di solito questo ripristina il layout).
 - Come soluzione temporanea rapida, **ridimensionare la finestra** (ad es. restringendola verticalmente) per far comparire i controlli nascosti.
-- Aggiornare alla versione più recente — i layout vengono corretti progressivamente. Se una build recente appare peggiore, tornare a una versione leggermente più vecchia (ad es. v4.915) è un'opzione temporanea. Si prega di segnalare eventuali form ancora difettosi.
+- Aggiornare alla versione più recente. Se una finestra appare ancora rovinata, segnalare il problema nelle [Issues](https://github.com/seto77/ReciPro/issues), indicando il nome della finestra e la scalatura dello schermo.
 
 ---
 

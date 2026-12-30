@@ -1,6 +1,6 @@
 # Annexe A3. Diffraction dynamique par la méthode des ondes de Bloch
 
-Cette annexe donne un aperçu de la théorie de la diffraction électronique dynamique utilisée par les simulateurs **Simulateur de diffraction**, **CBED** et **HRTEM/STEM** de ReciPro. ReciPro suit la formulation **Bethe / ondes de Bloch**. Le calcul pas à pas (potentiel optique, coefficients de transmission, intensités) est décrit dans [Calcul dynamique (cœur commun)](calculation.md).
+Cette annexe donne un aperçu de la théorie de la diffraction électronique dynamique utilisée par le **Simulateur de diffraction** (SAED, PED, CBED et ALCHEMI), le **Simulateur HRTEM/STEM** et le **Simulateur EBSD** de ReciPro. ReciPro suit la formulation **Bethe / ondes de Bloch**. Le calcul pas à pas (potentiel optique, coefficients de transmission, intensités) est décrit dans [Calcul dynamique (cœur commun)](calculation.md).
 
 ---
 

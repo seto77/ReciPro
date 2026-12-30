@@ -34,12 +34,12 @@
 * **HRTEM-/STEM-Simulation** : Hochauflösende TEM-Bildsimulation mit Modellen partieller Kohärenz; STEM mit thermisch diffuser Streuung.
 * **EBSD-Simulation** : Dynamische (Bloch-Wellen-)EBSD-Muster, aus einem Master-Muster über die gesamte Kugel projiziert und mit Monte-Carlo-Verteilungen der rückgestreuten Elektronen gewichtet; Master-Muster lassen sich speichern und wieder laden. Experimentelle Muster können per Radon- oder Dictionary-Suche indiziert werden, mit automatischer Kalibrierung der Detektorgeometrie (siehe [12. EBSD-Simulation](12-ebsd-simulation.md)).
 * **Elektronenbahnen** : Monte-Carlo-Simulation der Elektronenbahnen in der Probe (siehe [8. Elektronenbahnen](8-electron-trajectory.md)).
-* **Reflex-Indizierung** : Automatische Erkennung, Anpassung und Indizierung von Beugungsreflexen aus experimentellen Bildern (Spot ID v1/v2).
+* **Reflex-Indizierung** : [Spot ID v2](11-spot-id-v2.md) erkennt, fittet und indiziert die Beugungsreflexe auf einem experimentellen Bild. [Spot ID v1](10-spot-id.md) sucht Zonenachsen anhand von Reflexabständen und Winkeln, die Sie eingeben.
 * **Makro** : Makro in Python-Syntax zur Automatisierung von Operationen (siehe [20. Makro](20-macro/index.md)).
 * **Helles / dunkles Design** : Die Oberfläche folgt einem wählbaren hellen oder dunklen Farbmodus.
 
 ## Systemanforderungen
-Diese Anforderungen gelten für .NET-11-Builds aus diesem Quellstand. Beachten Sie bei veröffentlichten Versionen die jeweils angegebene Laufzeitanforderung.
+Diese Anforderungen gelten für v.4.952 und neuer. Ältere Versionen benötigen eine ältere .NET Desktop Runtime: 10.0 für v.4.910–v.4.951 und 9.0 für v.4.895–v.4.909.
 
 | Element | Minimum | Empfohlen |
 |------|---------|-------------|

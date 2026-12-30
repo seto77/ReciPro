@@ -68,9 +68,9 @@ Tant qu'OpenGL est désactivé, les boutons **Visualiseur de structure** et **G�
 
 ### Symptôme : L'application ne démarre pas
 
-Ces exigences concernent les builds .NET 11 issus de ces sources. Pour les versions publiées, suivez les exigences de runtime indiquées pour la version concernée.
+Cette section s'applique à ReciPro v.4.952 et aux versions ultérieures. Les versions plus anciennes nécessitent un .NET Desktop Runtime plus ancien (voir **Cause** ci-dessous).
 
-**Cause** : Le .NET Desktop Runtime requis n'est pas installé. Les versions standard actuelles distribuées au format MSI requièrent le **.NET Desktop Runtime 11.0** (anciens builds : v4.895–v4.91x requéraient 9.0 ; voir l'issue [#43](https://github.com/seto77/ReciPro/issues/43)).
+**Cause** : Le .NET Desktop Runtime requis n'est pas installé. ReciPro v.4.952 et les versions ultérieures (installées avec le MSI) requièrent le **.NET Desktop Runtime 11.0** (versions plus anciennes : v.4.910–v.4.951 requièrent 10.0 et v.4.895–v.4.909 requièrent 9.0 ; voir l'issue [#43](https://github.com/seto77/ReciPro/issues/43)).
 
 **Solution** : Téléchargez-le et installez-le depuis <https://dotnet.microsoft.com/download/dotnet/11.0> (choisissez le **Desktop Runtime**, x64 pour la plupart des PC).
 
@@ -92,15 +92,15 @@ Ces exigences concernent les builds .NET 11 issus de ces sources. Pour les versi
 
 ### Symptôme : Des boutons ou des panneaux sont coupés / masqués, ou la mise en page semble cassée
 
-Dans les versions récentes, par exemple, le bouton **Identifier les taches** peut être masqué dans Spot ID v2, ou les éléments de la page À propos et d'autres fenêtres peuvent être mal alignés. (Signalements [#56](https://github.com/seto77/ReciPro/issues/56), [#59](https://github.com/seto77/ReciPro/issues/59))
+Dans certaines versions plus anciennes, par exemple, le bouton **Identifier les taches** peut être masqué dans Spot ID v2, ou les éléments de la page À propos et d'autres fenêtres peuvent être mal alignés. (Signalements [#56](https://github.com/seto77/ReciPro/issues/56), [#59](https://github.com/seto77/ReciPro/issues/59))
 
-**Cause** : Une régression de mise à l'échelle DPI / de police d'interface introduite dans certains builds récents.
+**Cause** : Un problème de mise à l'échelle de l'affichage et de police dans certaines versions du premier semestre 2026.
 
 **Solution** :
 
 - Réglez la **mise à l'échelle de l'affichage** Windows **sur 100 %** (cela restaure généralement la mise en page).
 - Comme solution de contournement rapide, **redimensionnez la fenêtre** (par ex. réduisez-la verticalement) pour révéler les contrôles masqués.
-- Mettez à jour vers la dernière version — les mises en page sont corrigées progressivement. Si un build récent semble pire, revenir à une version légèrement plus ancienne (par ex. v4.915) est une option temporaire. Veuillez signaler tout formulaire encore cassé.
+- Mettez à jour vers la dernière version. Si une fenêtre s'y affiche encore mal, signalez-le dans les [Issues](https://github.com/seto77/ReciPro/issues) en indiquant le nom de la fenêtre et la mise à l'échelle de votre affichage.
 
 ---
 

@@ -17,7 +17,7 @@
 - <span class="rp-brown">**검출기 좌표** ($X'$, $Y'$)</span> : <span class="rp-brown">**foot**</span>을 원점으로 하는 검출기 평면상의 mm 단위 2D 좌표. <span class="rp-brown">$X'$ / $Y'$</span>는 검출기에서 오른쪽 / 아래쪽을 가리키며 <span class="rp-cyan">$X''$ / $Y''$</span>에 평행합니다.
 - <span class="rp-cyan">**픽셀 좌표** ($X''$, $Y''$)</span> : 검출기의 <span class="rp-cyan">**좌측 상단 모서리**</span>를 원점으로 하여 검출기의 픽셀 행과 열을 따르는 픽셀 단위의 2D 좌표.
 
-검출기가 빔에 수직일 때 <span class="rp-brown">**foot**</span>과 <span class="rp-red">**direct spot**</span>은 일치하며, <span class="rp-red">**Camera length 1**</span>은 <span class="rp-brown">**Camera length 2**</span>와 같습니다.
+검출기가 빔에 수직일 때 <span class="rp-brown">**foot**</span>과 <span class="rp-red">**direct spot**</span>은 일치하며, <span class="rp-red">**카메라 길이 1**</span>은 <span class="rp-brown">**카메라 길이 2**</span>와 같습니다.
 
 ## 회전 후 (기울어진 검출기)
 
@@ -33,8 +33,8 @@
 검출기가 일단 기울어지면:
 
 - <span class="rp-red">**direct spot**</span>과 <span class="rp-brown">**foot**</span>은 더 이상 일치하지 않습니다.
-- <span class="rp-red">**Camera length 1** ($C_1$)</span> = <span class="rp-steel">시료</span>로부터 <span class="rp-red">direct spot</span>까지의 거리.
-- <span class="rp-brown">**Camera length 2** ($C_2$)</span> = <span class="rp-steel">시료</span>로부터 <span class="rp-brown">foot</span>까지의 거리.
+- <span class="rp-red">**카메라 길이 1** (Camera length 1, $C_1$)</span> = <span class="rp-steel">시료</span>로부터 <span class="rp-red">direct spot</span>까지의 거리.
+- <span class="rp-brown">**카메라 길이 2** (Camera length 2, $C_2$)</span> = <span class="rp-steel">시료</span>로부터 <span class="rp-brown">foot</span>까지의 거리.
 - <span class="rp-brown">**검출기 좌표**</span>의 원점은 <span class="rp-brown">**foot**</span>에 유지되고, <span class="rp-cyan">**픽셀 좌표**</span>의 원점은 <span class="rp-cyan">**좌측 상단 모서리**</span>에 유지됩니다.
 - <span class="rp-steel">$X$ / $Y$</span> 방향은 일반적으로 <span class="rp-brown">$X'$ / $Y'$</span>와 일치하지 않습니다.
 
@@ -48,9 +48,9 @@
 | <span class="rp-brown">**Foot**</span> | 시료로부터 검출기 평면에 내린 수선의 발; 검출기 좌표의 원점. 검출기가 빔에 수직일 때만 direct spot과 일치합니다. 오버레이 이미지 모드에서는 foot의 위치를 픽셀 좌표로 설정합니다 |
 | <span class="rp-brown">**검출기 좌표** ($X'$, $Y'$)</span> | 검출기 평면상의 2D 좌표 (mm); 원점은 foot |
 | <span class="rp-cyan">**픽셀 좌표** ($X''$, $Y''$)</span> | 검출기 평면상의 2D 좌표 (픽셀); 원점은 좌측 상단 모서리 |
-| <span class="rp-red">**Camera length 1** ($C_1$)</span> | 시료로부터 direct spot까지의 거리 (mm) |
-| <span class="rp-brown">**Camera length 2** ($C_2$)</span> | 시료로부터 foot까지의 거리 (mm) |
-| **Pixel size** | 정사각형 픽셀 하나의 한 변 길이 (mm); 정사각형 픽셀만 지원됩니다 |
+| <span class="rp-red">**카메라 길이 1** (Camera length 1, $C_1$)</span> | 시료로부터 direct spot까지의 거리 (mm) |
+| <span class="rp-brown">**카메라 길이 2** (Camera length 2, $C_2$)</span> | 시료로부터 foot까지의 거리 (mm) |
+| **픽셀 크기** (Pixel size) | 정사각형 픽셀 하나의 한 변 길이 (mm); 정사각형 픽셀만 지원됩니다 |
 | **Detector width / height** | 가로 / 세로 방향의 픽셀 수 |
 
 <!-- 260813Cl: 清華大との交換スキーマレビューで混同が判明したため、2つの励起誤差定義の注記を追加。 -->

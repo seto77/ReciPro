@@ -68,9 +68,9 @@ Enquanto o OpenGL estiver desativado, os botões **Visualizador de Estrutura** e
 
 ### Sintoma: O aplicativo não inicia
 
-Estes requisitos aplicam-se às compilações .NET 11 deste código-fonte. Para versões publicadas, siga os requisitos de runtime indicados para a versão correspondente.
+Esta seção aplica-se ao ReciPro v.4.952 e às versões posteriores. As versões mais antigas precisam de um .NET Desktop Runtime mais antigo (consulte **Causa** abaixo).
 
-**Causa**: O .NET Desktop Runtime necessário não está instalado. As versões atuais distribuídas pelo instalador MSI padrão exigem o **.NET Desktop Runtime 11.0** (builds antigos: v4.895–v4.91x exigiam 9.0; consulte o issue [#43](https://github.com/seto77/ReciPro/issues/43)).
+**Causa**: O .NET Desktop Runtime necessário não está instalado. A partir da v.4.952, o ReciPro instalado com o MSI exige o **.NET Desktop Runtime 11.0** (versões mais antigas: v.4.910–v.4.951 exigem 10.0 e v.4.895–v.4.909 exigem 9.0; consulte o issue [#43](https://github.com/seto77/ReciPro/issues/43)).
 
 **Solução**: Baixe e instale a partir de <https://dotnet.microsoft.com/download/dotnet/11.0> (escolha o **Desktop Runtime**, x64 para a maioria dos PCs).
 
@@ -92,15 +92,15 @@ Estes requisitos aplicam-se às compilações .NET 11 deste código-fonte. Para 
 
 ### Sintoma: Botões ou painéis estão cortados / ocultos, ou o layout parece quebrado
 
-Por exemplo, o botão **Identificar spots** no Spot ID v2 está oculto, ou a página Sobre e outros formulários estão desalinhados nas versões recentes. (Issues [#56](https://github.com/seto77/ReciPro/issues/56), [#59](https://github.com/seto77/ReciPro/issues/59))
+Por exemplo, o botão **Identificar spots** no Spot ID v2 está oculto, ou a página Sobre e outros formulários estão desalinhados, em algumas versões mais antigas. (Issues [#56](https://github.com/seto77/ReciPro/issues/56), [#59](https://github.com/seto77/ReciPro/issues/59))
 
-**Causa**: Uma regressão de escala DPI / fonte da interface introduzida em alguns builds recentes.
+**Causa**: Um problema de escala de exibição e de fonte em algumas versões do primeiro semestre de 2026.
 
 **Solução**:
 
 - Defina a **escala de exibição do Windows para 100%** (isso geralmente restaura o layout).
 - Como solução rápida, **redimensione a janela** (por exemplo, reduza-a verticalmente) para revelar os controles ocultos.
-- Atualize para a versão mais recente — os layouts estão sendo corrigidos progressivamente. Se um build recente parecer pior, reverter para uma versão um pouco mais antiga (por exemplo, v4.915) é uma opção temporária. Por favor, relate quaisquer formulários ainda quebrados.
+- Atualize para a versão mais recente. Se alguma janela ainda aparecer quebrada, relate o problema em [Issues](https://github.com/seto77/ReciPro/issues), informando o nome da janela e a escala de exibição.
 
 ---
 

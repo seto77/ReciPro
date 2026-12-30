@@ -2,7 +2,7 @@
 
 <!-- 260526Cl: 図(Coordinates1-3)に合わせ座標記号を数式(MathJax)化・用語色を図に一致 (.rp-*: docs/src/assets/stylesheets/extra.css)。 -->
 
-This page defines ReciPro's **basic (orientation) coordinate system**, used everywhere crystal rotation is involved (Main window, Structure Viewer, Stereonet, Rotation Geometry, and diffraction simulation), together with how a crystal's initial orientation and Euler-angle rotation are expressed. The separate system used to place the detector in **Crystal Diffraction** is described in [A1.2. Coordinate system for diffraction simulation](2-diffraction.md).
+This page defines ReciPro's **basic (orientation) coordinate system**, used everywhere crystal rotation is involved (Main window, Structure Viewer, Stereonet, Rotation Geometry, and diffraction simulation), together with how a crystal's initial orientation and Euler-angle rotation are expressed. The separate system used to place the detector in the **Diffraction Simulator** is described in [A1.2. Coordinate system for diffraction simulation](2-diffraction.md).
 
 ---
 
@@ -20,7 +20,7 @@ ReciPro uses a **right-handed coordinate system** fixed to the monitor:
 
 The **beam direction** corresponds to the viewing direction (looking into the monitor), i.e. the <span class="rp-blue">$-Z$</span> axis.
 
-Most operations in ReciPro involve only *directions* (expressed as 3×3 rotation matrices) and do not require an explicit origin. The one exception is the **Crystal Diffraction** function, which needs an explicit origin — see [A1.2. Coordinate system for diffraction simulation](2-diffraction.md).
+Most operations in ReciPro involve only *directions* (expressed as 3×3 rotation matrices) and do not require an explicit origin. The one exception is the **Diffraction Simulator**, which needs an explicit origin — see [A1.2. Coordinate system for diffraction simulation](2-diffraction.md).
 
 ## Initial crystal direction
 

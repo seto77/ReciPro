@@ -69,7 +69,7 @@ Seleziona ciò che deve essere proiettato sulla rete.
 
 | Metodo | Descrizione |
 |--------|-------------|
-| **Equiangolare** (Wulff / stereografico) | Preserva gli angoli locali nei punti di intersezione delle curve proiettate, ma non l'angolo solido. Utilizzato dai cristallografi classici per leggere gli angoli tra assi o tra piani. |
+| **Equiangolare** (Wulff / stereografico) | Preserva gli angoli locali nei punti di intersezione delle curve proiettate, ma non l'angolo solido. Utilizzato per leggere gli angoli tra assi o tra piani: l'angolo tra due poli si legge sulla rete di Wulff, lungo il cerchio massimo che passa per entrambi. |
 | **Equiareale** (Schmidt / equiareale / Lambert) | Preserva l'angolo solido (l'area) di ciascuna regione, ma distorce gli angoli. Preferito per le figure polari statistiche, in cui conta la densità relativa. |
 
 ### Emisfero

@@ -171,12 +171,12 @@ In practical calculations, it is important to check how much the intensity or im
 
 After the finite beam set is chosen, ReciPro mainly uses two equivalent ways to obtain the transmission coefficients.
 
-| Method | Feature | Typical use |
-|--------|---------|-------------|
-| Eigenvalue method | Diagonalises the structure matrix $\mathbf A$ and obtains the eigenvalues $\lambda^{(j)}$ and eigenvectors $C_{\mathbf g}^{(j)}$. Thickness dependence is then evaluated through $e^{2\pi i\lambda^{(j)}t}$. | Thickness series, CBED, and EBSD calculations that scan many depths or energies |
-| Matrix-exponential method | Directly evaluates the scattering matrix $\exp(2\pi i\mathbf A t)$ without explicitly using an eigendecomposition. | Single-thickness STEM calculations and slice-integrated calculations |
+| Method | Feature | Used for |
+|--------|---------|----------|
+| Eigenvalue method | Diagonalises the structure matrix $\mathbf A$ and obtains the eigenvalues $\lambda^{(j)}$ and eigenvectors $C_{\mathbf g}^{(j)}$. Thickness dependence is then evaluated through $e^{2\pi i\lambda^{(j)}t}$. | SAED, PED, HRTEM, ALCHEMI, and EBSD; STEM with **Per direction**; CBED with **Solver** set to **Eigenproblem** |
+| Matrix-exponential method | Directly evaluates the scattering matrix $\exp(2\pi i\mathbf A t)$ without explicitly using an eigendecomposition. | CBED with **Solver** set to **Auto** (the default) or **Matrix exponential** |
 
-Both methods solve the same Bethe equation. In the implementation, the code chooses among the eigenvalue method, the matrix-exponential method, managed .NET routines, and the native Eigen library according to the number of beams, the thickness array, and whether the native library is available.
+Both methods solve the same Bethe equation. The type of calculation determines which one is used, except in CBED, where you can choose with **Solver**. The native library is used when it is available, and managed .NET routines otherwise; in that case, **Auto** in CBED uses the eigenvalue method. STEM with **Shared matrix** (the default) uses neither method: the waves pass through the layers of atoms one after another (see [Calculation methods](../../9-hrtem-stem-simulator/2-stem-simulation.md#calculation-methods)).
 
 ---
 

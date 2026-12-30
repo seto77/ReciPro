@@ -37,7 +37,7 @@ Nella CBED, ogni $\mathbf K$ all'interno dell'apertura viene trattato come un fa
 2. Selezionare i fasci riflessi mediante la grandezza di ordinamento $R_{\mathbf g}=|\mathbf g|Q_{\mathbf g}^2$.
 3. Costruire la matrice di struttura $\mathbf A$ e calcolare i coefficienti di trasmissione $T_{\mathbf g}(t;\mathbf K)$ allo spessore $t$.
 
-Questo è il calcolo dei coefficienti di trasmissione del [nucleo dinamico](calculation.md), ripetuto per ogni direzione di incidenza campionata. Per una serie di spessori, la soluzione agli autovalori per una data direzione può essere riutilizzata e devono essere aggiornati soltanto i fattori di propagazione.
+Questo è il calcolo dei coefficienti di trasmissione del [nucleo dinamico](calculation.md), ripetuto per ogni direzione di incidenza campionata. Con il metodo agli autovalori, la soluzione per una data direzione può essere riutilizzata per una serie di spessori e devono essere aggiornati soltanto i fattori di propagazione.
 
 ---
 
@@ -69,7 +69,7 @@ La CBED è quindi il modo più diretto per osservare il risultato delle onde di 
 
 - **Numero di fasci**: Condizioni di forte asse di zona e i dettagli delle linee HOLZ richiedono molti fasci riflessi. Verificare come cambia l'interno dei dischi all'aumentare del numero massimo di onde di Bloch.
 - **Campionamento angolare**: Se il campionamento di $\mathbf K$ all'interno dell'apertura è troppo grossolano, l'intensità dei dischi diventa granulosa. Angoli di convergenza maggiori richiedono un campionamento più fine.
-- **Spessore**: Le serie di spessori traggono vantaggio dal metodo degli autovalori, poiché una sola soluzione agli autovalori può essere riutilizzata per molti spessori.
+- **Spessore**: Per spessori equispaziati, **Auto** usa l'esponenziale di matrice e ripete la propagazione di un passo. Se la spaziatura non è uniforme, passa al metodo agli autovalori, che riutilizza una sola soluzione agli autovalori per tutti gli spessori.
 - **Coerenza**: Distinguere le condizioni in cui è sufficiente una somma di intensità incoerente da quelle in cui è necessaria una somma coerente delle ampiezze.
 
 ## Vedi anche

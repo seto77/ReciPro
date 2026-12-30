@@ -68,9 +68,9 @@ While OpenGL is disabled, the **Structure Viewer** and **Rotation Geometry** but
 
 ### Symptom: Application won't start
 
-These requirements apply to .NET 11 builds from this source tree. For published releases, follow the runtime requirement stated for that release.
+This section applies to ReciPro v.4.952 and later. Older versions need an older .NET Desktop Runtime (see **Cause** below).
 
-**Cause**: The required .NET Desktop Runtime is not installed. The current standard MSI builds require **.NET Desktop Runtime 11.0** (older builds: v4.895–v4.91x required 9.0; see issue [#43](https://github.com/seto77/ReciPro/issues/43)).
+**Cause**: The required .NET Desktop Runtime is not installed. ReciPro v.4.952 and later (installed with the MSI) requires **.NET Desktop Runtime 11.0** (older versions: v.4.910–v.4.951 require 10.0, and v.4.895–v.4.909 require 9.0; see issue [#43](https://github.com/seto77/ReciPro/issues/43)).
 
 **Solution**: Download and install from <https://dotnet.microsoft.com/download/dotnet/11.0> (choose the **Desktop Runtime**, x64 for most PCs).
 
@@ -92,15 +92,15 @@ These requirements apply to .NET 11 builds from this source tree. For published 
 
 ### Symptom: Buttons or panels are cut off / hidden, or the layout looks broken
 
-For example, the **Identify spots** button in Spot ID v2 is hidden, or the About page and other forms are misaligned, on recent versions. (Issues [#56](https://github.com/seto77/ReciPro/issues/56), [#59](https://github.com/seto77/ReciPro/issues/59))
+For example, the **Identify spots** button in Spot ID v2 is hidden, or the About page and other forms are misaligned, in some older versions. (Issues [#56](https://github.com/seto77/ReciPro/issues/56), [#59](https://github.com/seto77/ReciPro/issues/59))
 
-**Cause**: A DPI-scaling / UI-font regression introduced in some recent builds.
+**Cause**: A display-scaling and font problem in some versions of the first half of 2026.
 
 **Solution**:
 
 - Set your Windows **display scaling to 100%** (this usually restores the layout).
 - As a quick workaround, **resize the window** (e.g. shrink it vertically) to reveal hidden controls.
-- Update to the latest version — layouts are being fixed progressively. If a recent build looks worse, rolling back to a slightly older version (e.g. v4.915) is a temporary option. Please report any remaining broken forms.
+- Update to the latest version. If a window is still broken there, please report it in [Issues](https://github.com/seto77/ReciPro/issues) with the name of the window and your display scaling.
 
 ---
 

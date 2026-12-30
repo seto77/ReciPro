@@ -34,13 +34,13 @@
 * **Simulation HRTEM / STEM** : Simulation d'image TEM haute résolution avec modèles de cohérence partielle ; STEM avec diffusion thermique diffuse.
 * **Simulation EBSD** : Clichés EBSD dynamiques (ondes de Bloch) projetés à partir d'un master pattern sur toute la sphère, pondérés par les distributions Monte-Carlo des électrons rétrodiffusés ; les master patterns peuvent être enregistrés et rechargés. Les clichés expérimentaux peuvent être indexés par recherche Radon ou par dictionnaire, avec calibration automatique de la géométrie du détecteur (voir [12. Simulation EBSD](12-ebsd-simulation.md)).
 * **Trajectoires électroniques** : Simulation Monte-Carlo des trajectoires électroniques dans l'échantillon (voir [8. Trajectoires électroniques](8-electron-trajectory.md)).
-* **Indexation des taches** : Détection, ajustement et indexation automatiques des taches de diffraction à partir d'images expérimentales (Spot ID v1/v2).
+* **Indexation des taches** : [Spot ID v2](11-spot-id-v2.md) détecte, ajuste et indexe les taches de diffraction sur une image expérimentale. [Spot ID v1](10-spot-id.md) recherche des axes de zone à partir des distances et des angles entre taches que vous saisissez.
 * **Macro** : Macro à syntaxe Python pour automatiser les opérations (voir [20. Macro](20-macro/index.md)).
 * **Thème clair / sombre** : L'interface suit un mode de couleur clair ou sombre sélectionnable.
 
 ## Configuration requise
 
-Ces exigences concernent les builds .NET 11 issus de ces sources. Pour les versions publiées, suivez les exigences de runtime indiquées pour la version concernée.
+Ces exigences s'appliquent à la v.4.952 et aux versions ultérieures. Les versions plus anciennes nécessitent un .NET Desktop Runtime plus ancien : 10.0 pour v.4.910–v.4.951 et 9.0 pour v.4.895–v.4.909.
 
 | Élément | Minimum | Recommandé |
 |------|---------|-------------|

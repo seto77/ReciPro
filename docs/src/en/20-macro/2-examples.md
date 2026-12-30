@@ -46,7 +46,7 @@ ReciPro.Dir.ProjectAlongAxis(0, 0, 1)
 
 ### E. Loop through the first few crystals
 
-This example requires at least five entries in the Crystal List.
+This example requires at least five entries in the **Crystal list**.
 
 ```python
 # Collect the names of the first 5 crystals in the list.

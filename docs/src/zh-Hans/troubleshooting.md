@@ -68,9 +68,9 @@ ReciPro 已启动（在任务管理器中可见），但其窗口始终不在屏
 
 ### 症状：应用程序无法启动
 
-以下要求适用于由此源代码构建的 .NET 11 版本。对于已发布的版本，请遵循该版本注明的运行时要求。
+本节适用于 ReciPro v.4.952 及更高版本。更早的版本需要较旧的 .NET Desktop Runtime（参见下文的“原因”）。
 
-**原因**：未安装所需的 .NET Desktop Runtime。当前的标准 MSI 安装版需要 **.NET Desktop Runtime 11.0**（v4.895–v4.91x 需要 9.0；参见 issue [#43](https://github.com/seto77/ReciPro/issues/43)）。
+**原因**：未安装所需的 .NET Desktop Runtime。通过 MSI 安装的 ReciPro v.4.952 及更高版本需要 **.NET Desktop Runtime 11.0**（更早的版本：v.4.910–v.4.951 需要 10.0，v.4.895–v.4.909 需要 9.0；参见 issue [#43](https://github.com/seto77/ReciPro/issues/43)）。
 
 **解决方法**：从 <https://dotnet.microsoft.com/download/dotnet/11.0> 下载并安装（选择 **Desktop Runtime**，大多数 PC 选 x64）。
 
@@ -92,15 +92,15 @@ ReciPro 已启动（在任务管理器中可见），但其窗口始终不在屏
 
 ### 症状：按钮或面板被裁切 / 隐藏，或布局看起来已损坏
 
-例如，在较新的版本中，Spot ID v2 中的 **识别衍射点** 按钮被隐藏，或者“关于”页面及其他窗体未对齐。（Issues [#56](https://github.com/seto77/ReciPro/issues/56)、[#59](https://github.com/seto77/ReciPro/issues/59)）
+例如，在某些较旧的版本中，Spot ID v2 中的 **识别衍射点** 按钮被隐藏，或者“关于”页面及其他窗体未对齐。（Issues [#56](https://github.com/seto77/ReciPro/issues/56)、[#59](https://github.com/seto77/ReciPro/issues/59)）
 
-**原因**：在某些较新的构建中引入的 DPI 缩放 / UI 字体回归问题。
+**原因**：2026 年上半年的部分版本存在显示缩放和字体方面的问题。
 
 **解决方法**：
 
 - 将 Windows **显示缩放设置为 100%**（这通常可恢复布局）。
 - 作为快速变通办法，**调整窗口大小**（例如在垂直方向缩小），以显示被隐藏的控件。
-- 更新到最新版本——布局正在逐步修复。如果某个较新的构建看起来更糟，回退到稍旧的版本（例如 v4.915）是一种临时选择。如有仍然损坏的窗体，请报告。
+- 更新到最新版本。如果最新版本中仍有布局异常的窗口，请在 [Issues](https://github.com/seto77/ReciPro/issues) 中报告，并注明窗口名称和显示缩放比例。
 
 ---
 

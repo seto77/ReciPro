@@ -34,13 +34,13 @@
 * **Simulazione HRTEM / STEM** : Simulazione di immagini TEM ad alta risoluzione con modelli di coerenza parziale; STEM con diffusione termica diffusa.
 * **Simulazione EBSD** : Pattern EBSD dinamici (onde di Bloch) proiettati da un master pattern sull'intera sfera e pesati con le distribuzioni Monte Carlo degli elettroni retrodiffusi; i master pattern possono essere salvati e ricaricati. I pattern sperimentali possono essere indicizzati con ricerca Radon o a dizionario, con calibrazione automatica della geometria del rivelatore (vedi [12. Simulazione EBSD](12-ebsd-simulation.md)).
 * **Traiettorie elettroniche** : Simulazione Monte Carlo delle traiettorie elettroniche nel campione (vedi [8. Traiettorie elettroniche](8-electron-trajectory.md)).
-* **Indicizzazione degli spot** : Rilevamento, fitting e indicizzazione automatici degli spot di diffrazione da immagini sperimentali (Spot ID v1/v2).
+* **Indicizzazione degli spot** : [Spot ID v2](11-spot-id-v2.md) rileva gli spot di diffrazione in un'immagine sperimentale, ne esegue il fitting e li indicizza. [Spot ID v1](10-spot-id.md) cerca gli assi di zona a partire da distanze e angoli tra gli spot, inseriti a mano.
 * **Macro** : Macro in sintassi Python per automatizzare le operazioni (vedi [20. Macro](20-macro/index.md)).
 * **Tema chiaro / scuro** : L'interfaccia segue una modalità colore chiara o scura selezionabile.
 
 ## Requisiti di sistema
 
-Questi requisiti si applicano alle build .NET 11 di questo codice sorgente. Per le versioni pubblicate, seguire i requisiti del runtime indicati per quella versione.
+Questi requisiti valgono per la v.4.952 e le versioni successive. Le versioni precedenti richiedono un .NET Desktop Runtime meno recente: 10.0 per v.4.910–v.4.951 e 9.0 per v.4.895–v.4.909.
 
 | Voce | Minimo | Consigliato |
 |------|---------|-------------|

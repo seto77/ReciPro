@@ -37,7 +37,7 @@ Bei CBED wird jedes $\mathbf K$ innerhalb der Blende als ein paralleler einfalle
 2. Wählen Sie die reflektierten Strahlen mit der Reihungsgröße $R_{\mathbf g}=|\mathbf g|Q_{\mathbf g}^2$ aus.
 3. Bauen Sie die Strukturmatrix $\mathbf A$ auf und berechnen Sie die Transmissionskoeffizienten $T_{\mathbf g}(t;\mathbf K)$ bei der Dicke $t$.
 
-Dies ist die Berechnung der Transmissionskoeffizienten aus dem [dynamischen Kern](calculation.md), wiederholt für jede abgetastete Einfallsrichtung. Bei einer Dickenreihe lässt sich die Eigenlösung für eine gegebene Richtung wiederverwenden, und nur die Ausbreitungsfaktoren müssen aktualisiert werden.
+Dies ist die Berechnung der Transmissionskoeffizienten aus dem [dynamischen Kern](calculation.md), wiederholt für jede abgetastete Einfallsrichtung. Bei der Eigenwertmethode lässt sich für eine Dickenreihe die Eigenlösung einer gegebenen Richtung wiederverwenden, und nur die Ausbreitungsfaktoren müssen aktualisiert werden.
 
 ---
 
@@ -69,7 +69,7 @@ CBED ist daher der direkteste Weg, das Bloch-Wellen-Ergebnis als Scheibenmuster 
 
 - **Strahlzahl**: Starke Zonenachsenbedingungen und HOLZ-Linien-Details erfordern viele reflektierte Strahlen. Prüfen Sie, wie sich das Scheibeninnere ändert, wenn die maximale Bloch-Wellen-Zahl erhöht wird.
 - **Winkelabtastung**: Ist die $\mathbf K$-Abtastung innerhalb der Blende zu grob, wird die Scheibenintensität körnig. Größere Konvergenzwinkel erfordern eine feinere Abtastung.
-- **Dicke**: Dickenreihen profitieren von der Eigenwertmethode, da eine Eigenlösung für viele Dicken wiederverwendet werden kann.
+- **Dicke**: Bei äquidistanten Dicken verwendet **Auto** die Matrix-Exponential-Methode und wiederholt die Ausbreitung um jeweils einen Dickenschritt. Bei ungleichmäßigen Abständen wechselt **Auto** zur Eigenwertmethode, die eine einzige Eigenlösung für alle Dicken wiederverwendet.
 - **Kohärenz**: Unterscheiden Sie Bedingungen, bei denen eine inkohärente Intensitätssumme ausreicht, von solchen, bei denen eine kohärente Amplitudensummation erforderlich ist.
 
 ## Siehe auch

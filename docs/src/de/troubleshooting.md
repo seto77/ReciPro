@@ -68,9 +68,9 @@ Solange OpenGL deaktiviert ist, sind die Schaltflächen **Struktur-Ansicht** und
 
 ### Symptom: Anwendung startet nicht
 
-Diese Anforderungen gelten für .NET-11-Builds aus diesem Quellstand. Beachten Sie bei veröffentlichten Versionen die jeweils angegebene Laufzeitanforderung.
+Dieser Abschnitt gilt für ReciPro v.4.952 und neuer. Ältere Versionen benötigen eine ältere .NET Desktop Runtime (siehe **Ursache** unten).
 
-**Ursache**: Die erforderliche .NET Desktop Runtime ist nicht installiert. Die aktuellen Standard-MSI-Pakete erfordern die **.NET Desktop Runtime 11.0** (ältere Builds: v4.895–v4.91x erforderten 9.0; siehe Issue [#43](https://github.com/seto77/ReciPro/issues/43)).
+**Ursache**: Die erforderliche .NET Desktop Runtime ist nicht installiert. ReciPro ab v.4.952 (mit dem MSI-Paket installiert) erfordert die **.NET Desktop Runtime 11.0** (ältere Versionen: v.4.910–v.4.951 erfordern 10.0, v.4.895–v.4.909 erfordern 9.0; siehe Issue [#43](https://github.com/seto77/ReciPro/issues/43)).
 
 **Lösung**: Laden Sie sie herunter und installieren Sie sie von <https://dotnet.microsoft.com/download/dotnet/11.0> (wählen Sie die **Desktop Runtime**, x64 für die meisten PCs).
 
@@ -92,15 +92,15 @@ Diese Anforderungen gelten für .NET-11-Builds aus diesem Quellstand. Beachten S
 
 ### Symptom: Schaltflächen oder Bereiche sind abgeschnitten / verdeckt, oder das Layout wirkt zerstört
 
-Beispielsweise ist in Spot ID v2 die Schaltfläche **Reflexe identifizieren** verdeckt oder das Infofenster und andere Dialoge sind in neueren Versionen falsch ausgerichtet. (Issues [#56](https://github.com/seto77/ReciPro/issues/56), [#59](https://github.com/seto77/ReciPro/issues/59))
+In einigen älteren Versionen ist beispielsweise in Spot ID v2 die Schaltfläche **Reflexe identifizieren** verdeckt, oder das Infofenster und andere Dialoge sind falsch ausgerichtet. (Issues [#56](https://github.com/seto77/ReciPro/issues/56), [#59](https://github.com/seto77/ReciPro/issues/59))
 
-**Ursache**: Eine Regression bei DPI-Skalierung / UI-Schriftart, die in einigen neueren Builds eingeführt wurde.
+**Ursache**: Ein Problem mit Anzeigeskalierung und Schriftart in einigen Versionen aus der ersten Hälfte des Jahres 2026.
 
 **Lösung**:
 
 - Stellen Sie die Windows-**Anzeigeskalierung auf 100 %** (dies stellt das Layout meist wieder her).
 - Als schnelle Behelfslösung **ändern Sie die Fenstergröße** (z. B. verkleinern Sie es vertikal), um verdeckte Steuerelemente sichtbar zu machen.
-- Aktualisieren Sie auf die neueste Version – Layouts werden schrittweise korrigiert. Sieht ein neuerer Build schlechter aus, ist ein Zurücksetzen auf eine etwas ältere Version (z. B. v4.915) eine vorübergehende Option. Bitte melden Sie verbleibende defekte Formulare.
+- Aktualisieren Sie auf die neueste Version. Wird ein Fenster auch dort noch fehlerhaft angezeigt, melden Sie es bitte unter [Issues](https://github.com/seto77/ReciPro/issues) und geben Sie dabei den Namen des Fensters und Ihre Anzeigeskalierung an.
 
 ---
 

@@ -34,13 +34,13 @@
 * **Simulación HRTEM / STEM** : Simulación de imágenes TEM de alta resolución con modelos de coherencia parcial; STEM con dispersión térmica difusa.
 * **Simulación EBSD** : Patrones EBSD dinámicos (ondas de Bloch) proyectados desde un patrón maestro de toda la esfera y ponderados con las distribuciones Monte-Carlo de los electrones retrodispersados; los patrones maestros pueden guardarse y volver a cargarse. Los patrones experimentales pueden indexarse mediante búsqueda Radon o por diccionario, con calibración automática de la geometría del detector (véase [12. Simulación EBSD](12-ebsd-simulation.md)).
 * **Trayectorias electrónicas** : Simulación Monte-Carlo de las trayectorias electrónicas en la muestra (véase [8. Trayectorias electrónicas](8-electron-trajectory.md)).
-* **Indexación de reflexiones** : Detección, ajuste e indexación automáticos de reflexiones de difracción a partir de imágenes experimentales (Spot ID v1/v2).
+* **Indexación de reflexiones** : [Spot ID v2](11-spot-id-v2.md) detecta, ajusta e indexa las reflexiones de difracción de una imagen experimental. [Spot ID v1](10-spot-id.md) busca ejes de zona a partir de las distancias y los ángulos entre reflexiones que usted introduce.
 * **Macro** : Macro con sintaxis de Python para automatizar operaciones (véase [20. Macro](20-macro/index.md)).
 * **Tema claro / oscuro** : La interfaz sigue un modo de color claro u oscuro seleccionable.
 
 ## Requisitos del sistema
 
-Estos requisitos se aplican a las compilaciones .NET 11 de este código fuente. Para las versiones publicadas, siga los requisitos de runtime indicados para esa versión.
+Estos requisitos se aplican a la v.4.952 y posteriores. Las versiones anteriores necesitan un .NET Desktop Runtime más antiguo: 10.0 para v.4.910–v.4.951 y 9.0 para v.4.895–v.4.909.
 
 | Elemento | Mínimo | Recomendado |
 |------|---------|-------------|

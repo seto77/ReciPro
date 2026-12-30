@@ -171,12 +171,12 @@ Em cálculos práticos, é importante verificar quanto a intensidade ou a imagem
 
 Depois que o conjunto finito de feixes é escolhido, o ReciPro usa principalmente duas maneiras equivalentes de obter os coeficientes de transmissão.
 
-| Método | Característica | Uso típico |
+| Método | Característica | Usado em |
 |--------|---------|-------------|
-| Método de autovalores | Diagonaliza a matriz de estrutura $\mathbf A$ e obtém os autovalores $\lambda^{(j)}$ e os autovetores $C_{\mathbf g}^{(j)}$. A dependência da espessura é então avaliada por meio de $e^{2\pi i\lambda^{(j)}t}$. | Séries de espessura, e cálculos de CBED e EBSD que varrem muitas profundidades ou energias |
-| Método da exponencial de matriz | Avalia diretamente a matriz de espalhamento $\exp(2\pi i\mathbf A t)$ sem usar explicitamente uma decomposição em autovalores. | Cálculos STEM de espessura única e cálculos integrados por fatias |
+| Método de autovalores | Diagonaliza a matriz de estrutura $\mathbf A$ e obtém os autovalores $\lambda^{(j)}$ e os autovetores $C_{\mathbf g}^{(j)}$. A dependência da espessura é então avaliada por meio de $e^{2\pi i\lambda^{(j)}t}$. | SAED, PED, HRTEM, ALCHEMI e EBSD; STEM com **Por direção**; CBED com **Solucionador** definido como **Eigenproblem** |
+| Método da exponencial de matriz | Avalia diretamente a matriz de espalhamento $\exp(2\pi i\mathbf A t)$ sem usar explicitamente uma decomposição em autovalores. | CBED com **Solucionador** definido como **Auto** (padrão) ou **Matrix exponential** |
 
-Ambos os métodos resolvem a mesma equação de Bethe. Na implementação, o código escolhe entre o método de autovalores, o método da exponencial de matriz, rotinas gerenciadas .NET e a biblioteca nativa Eigen de acordo com o número de feixes, o vetor de espessuras e a disponibilidade da biblioteca nativa.
+Ambos os métodos resolvem a mesma equação de Bethe. O método usado depende do tipo de cálculo; só no CBED é possível escolhê-lo, em **Solucionador**. A biblioteca nativa é usada quando está disponível; caso contrário, usam-se rotinas gerenciadas .NET e, nesse caso, **Auto** usa no CBED o método de autovalores. O STEM com **Matriz comum** (padrão) não usa nenhum dos dois métodos: as ondas passam pelas camadas de átomos, uma após a outra (veja [Métodos de cálculo](../../9-hrtem-stem-simulator/2-stem-simulation.md#calculation-methods)).
 
 ---
 

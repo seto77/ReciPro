@@ -37,7 +37,7 @@ No CBED, cada $\mathbf K$ dentro da abertura é tratado como um feixe incidente 
 2. Selecione os feixes refletidos usando a grandeza de classificação $R_{\mathbf g}=|\mathbf g|Q_{\mathbf g}^2$.
 3. Construa a matriz de estrutura $\mathbf A$ e calcule os coeficientes de transmissão $T_{\mathbf g}(t;\mathbf K)$ na espessura $t$.
 
-Este é o cálculo dos coeficientes de transmissão do [núcleo dinâmico](calculation.md), repetido para cada direção de incidência amostrada. Para uma série de espessuras, a autossolução para uma dada direção pode ser reutilizada e apenas os fatores de propagação precisam ser atualizados.
+Este é o cálculo dos coeficientes de transmissão do [núcleo dinâmico](calculation.md), repetido para cada direção de incidência amostrada. Com o método de autovalores, a autossolução para uma dada direção pode ser reutilizada em uma série de espessuras e apenas os fatores de propagação precisam ser atualizados.
 
 ---
 
@@ -69,7 +69,7 @@ O CBED é, portanto, a maneira mais direta de visualizar o resultado das ondas d
 
 - **Número de feixes**: Condições fortes de eixo de zona e detalhes das linhas HOLZ exigem muitos feixes refletidos. Verifique como o interior dos discos muda à medida que o número máximo de ondas de Bloch é aumentado.
 - **Amostragem angular**: Se a amostragem de $\mathbf K$ dentro da abertura for muito grosseira, a intensidade dos discos torna-se granulada. Ângulos de convergência maiores exigem amostragem mais fina.
-- **Espessura**: As séries de espessuras se beneficiam do método de autovalores, pois uma autossolução pode ser reutilizada para muitas espessuras.
+- **Espessura**: Para espessuras igualmente espaçadas, **Auto** usa a exponencial de matriz e repete a propagação de um passo. Se o espaçamento não for uniforme, passa para o método de autovalores, que reutiliza uma única autossolução para todas as espessuras.
 - **Coerência**: Distinga as condições em que uma soma incoerente de intensidades é suficiente daquelas em que é necessária uma soma coerente de amplitudes.
 
 ## Veja também

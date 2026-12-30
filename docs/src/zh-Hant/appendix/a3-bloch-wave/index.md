@@ -1,6 +1,6 @@
 # 附錄 A3. 布洛赫波法的動力學繞射
 
-本附錄概述 ReciPro 的 **繞射模擬器**、**CBED** 與 **HRTEM/STEM** 模擬器所採用的動力學電子繞射理論。ReciPro 遵循 **Bethe / 布洛赫波** 的表述方式。逐步的計算流程（光學位能、透射係數、強度）在 [動力學計算（共用核心）](calculation.md) 中說明。
+本附錄概述 ReciPro 的 **繞射模擬器**（SAED、PED、CBED 與 ALCHEMI）、**HRTEM/STEM 模擬器** 與 **EBSD 模擬器** 所採用的動力學電子繞射理論。ReciPro 遵循 **Bethe / 布洛赫波** 的表述方式。逐步的計算流程（光學位能、透射係數、強度）在 [動力學計算（共用核心）](calculation.md) 中說明。
 
 ---
 

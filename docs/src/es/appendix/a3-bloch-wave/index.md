@@ -1,6 +1,6 @@
 # Apéndice A3. Difracción dinámica por el método de ondas de Bloch
 
-Este apéndice ofrece una visión general de la teoría de la difracción dinámica de electrones empleada por los simuladores **Simulador de difracción**, **CBED** y **HRTEM/STEM** de ReciPro. ReciPro sigue la formulación de **Bethe / ondas de Bloch**. El cálculo paso a paso (potencial óptico, coeficientes de transmisión, intensidades) se describe en [Cálculo dinámico (núcleo común)](calculation.md).
+Este apéndice ofrece una visión general de la teoría de la difracción dinámica de electrones empleada por el **Simulador de difracción** (SAED, PED, CBED y ALCHEMI), el **Simulador HRTEM/STEM** y el **Simulador EBSD** de ReciPro. ReciPro sigue la formulación de **Bethe / ondas de Bloch**. El cálculo paso a paso (potencial óptico, coeficientes de transmisión, intensidades) se describe en [Cálculo dinámico (núcleo común)](calculation.md).
 
 ---
 

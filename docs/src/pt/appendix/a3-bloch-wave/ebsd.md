@@ -101,13 +101,13 @@ A matriz de profundidades automática termina no 99,9º percentil do comprimento
 
 ## Modelos da fonte de retroespalhamento e de absorção
 
-Ativar **Fonte não local** (`IncludeTDSBackground`) substitui a fonte local descrita acima por uma fonte não local. Para cada par de feixes, o ReciPro integra a contribuição de TDS sobre o hemisfério de retroespalhamento,
+Ativar **Fonte não local** no simulador EBSD substitui a fonte local descrita acima por uma fonte não local. Para cada par de feixes, o ReciPro integra a contribuição de TDS sobre o hemisfério de retroespalhamento,
 
 $$\pi/2\leq\theta\leq\pi$$
 
 para formar a matriz $U'_{\mathrm{back}}$. Se $\boldsymbol\psi$ é o vetor das amplitudes dos feixes da onda recíproca, a intensidade por unidade de comprimento do trajeto é $(2\pi/k_{vac})\,\boldsymbol\psi^\dagger U'_{\mathrm{back}}\boldsymbol\psi$. A integral dessa intensidade ao longo do trajeto fornece o master pattern.
 
-Quando `UseNonLocalAbsorption` está habilitado, o potencial de absorção é tratado não apenas como $U'_{\mathbf g-\mathbf h}$, mas como uma forma não local que depende da direção e dos pares de feixes. Isso pode melhorar a precisão, mas também exige a reconstrução da matriz de absorção para as direções da grade do master pattern, podendo, portanto, aumentar substancialmente o tempo de cálculo.
+Quando **Absorção não local** está ativada no simulador EBSD, o potencial de absorção é tratado não apenas como $U'_{\mathbf g-\mathbf h}$, mas como uma forma não local que depende da direção e dos pares de feixes. Isso pode melhorar a precisão, mas também exige a reconstrução da matriz de absorção para as direções da grade do master pattern, podendo, portanto, aumentar substancialmente o tempo de cálculo.
 
 ---
 

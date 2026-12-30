@@ -171,12 +171,12 @@ Nei calcoli pratici, è importante verificare quanto cambia l'intensità o l'imm
 
 Dopo aver scelto l'insieme finito di fasci, ReciPro utilizza principalmente due modi equivalenti per ottenere i coefficienti di trasmissione.
 
-| Metodo | Caratteristica | Uso tipico |
+| Metodo | Caratteristica | Usato per |
 |--------|---------|-------------|
-| Metodo agli autovalori | Diagonalizza la matrice di struttura $\mathbf A$ e ottiene gli autovalori $\lambda^{(j)}$ e gli autovettori $C_{\mathbf g}^{(j)}$. La dipendenza dallo spessore viene poi valutata tramite $e^{2\pi i\lambda^{(j)}t}$. | Serie di spessori e calcoli CBED ed EBSD che esplorano molte profondità o energie |
-| Metodo dell'esponenziale di matrice | Valuta direttamente la matrice di diffusione $\exp(2\pi i\mathbf A t)$ senza usare esplicitamente una decomposizione agli autovalori. | Calcoli STEM a spessore singolo e calcoli integrati per fette |
+| Metodo agli autovalori | Diagonalizza la matrice di struttura $\mathbf A$ e ottiene gli autovalori $\lambda^{(j)}$ e gli autovettori $C_{\mathbf g}^{(j)}$. La dipendenza dallo spessore viene poi valutata tramite $e^{2\pi i\lambda^{(j)}t}$. | SAED, PED, HRTEM, ALCHEMI ed EBSD; STEM con **Per direzione**; CBED con **Risolutore** impostato su **Eigenproblem** |
+| Metodo dell'esponenziale di matrice | Valuta direttamente la matrice di diffusione $\exp(2\pi i\mathbf A t)$ senza usare esplicitamente una decomposizione agli autovalori. | CBED con **Risolutore** impostato su **Auto** (predefinito) o **Matrix exponential** |
 
-Entrambi i metodi risolvono la stessa equazione di Bethe. Nell'implementazione, il codice sceglie tra il metodo agli autovalori, il metodo dell'esponenziale di matrice, le routine gestite .NET e la libreria nativa Eigen a seconda del numero di fasci, dell'array degli spessori e della disponibilità della libreria nativa.
+Entrambi i metodi risolvono la stessa equazione di Bethe. Il metodo usato dipende dal tipo di calcolo; solo per la CBED lo si può scegliere con **Risolutore**. Si usa la libreria nativa quando è disponibile, altrimenti le routine gestite .NET; in quest'ultimo caso **Auto** usa per la CBED il metodo agli autovalori. STEM con **Matrice comune** (predefinito) non usa nessuno dei due metodi: le onde attraversano gli strati di atomi uno dopo l'altro (vedere [Metodi di calcolo](../../9-hrtem-stem-simulator/2-stem-simulation.md#calculation-methods)).
 
 ---
 

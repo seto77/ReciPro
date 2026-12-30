@@ -2,9 +2,9 @@
 title: Diffraction Simulator
 ---
 
-# Crystal Diffraction (Simulateur de diffraction)
+# Simulateur de diffraction
 
-**Crystal Diffraction (Simulateur de diffraction)** simule les diagrammes de diffraction des rayons X, des neutrons et des électrons d'un monocristal.
+Le **Simulateur de diffraction** simule les diagrammes de diffraction des rayons X, des neutrons et des électrons d'un monocristal.
 
 ![Simulateur de diffraction](../../assets/cap-fr-auto/FormDiffractionSimulator.png)
 

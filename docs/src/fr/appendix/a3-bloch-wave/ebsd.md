@@ -101,13 +101,13 @@ Le tableau de profondeurs automatique s'arrête au 99,9e centile de la longueur 
 
 ## Modèles de source de rétrodiffusion et d'absorption
 
-L'option **Source non locale** (`IncludeTDSBackground`) remplace la source locale décrite ci-dessus par une source non locale. Pour chaque paire de faisceaux, ReciPro intègre la contribution de la TDS sur l'hémisphère arrière,
+L'option **Source non locale** du simulateur EBSD remplace la source locale décrite ci-dessus par une source non locale. Pour chaque paire de faisceaux, ReciPro intègre la contribution de la TDS sur l'hémisphère arrière,
 
 $$\pi/2\leq\theta\leq\pi$$
 
 pour former la matrice $U'_{\mathrm{back}}$. Si $\boldsymbol\psi$ est le vecteur des amplitudes des faisceaux de l'onde réciproque, l'intensité par unité de longueur de trajet vaut $(2\pi/k_{vac})\,\boldsymbol\psi^\dagger U'_{\mathrm{back}}\boldsymbol\psi$. L'intégration de cette intensité le long du trajet donne le master pattern.
 
-Lorsque `UseNonLocalAbsorption` est activé, le potentiel absorbant n'est pas traité simplement comme $U'_{\mathbf g-\mathbf h}$, mais sous une forme non locale qui dépend de la direction et des paires de faisceaux. Cela peut améliorer la précision, mais nécessite aussi de reconstruire la matrice d'absorption pour les directions de la grille du master pattern, ce qui peut augmenter considérablement le temps de calcul.
+Lorsque l'option **Absorption non locale** du simulateur EBSD est activée, le potentiel absorbant n'est pas traité simplement comme $U'_{\mathbf g-\mathbf h}$, mais sous une forme non locale qui dépend de la direction et des paires de faisceaux. Cela peut améliorer la précision, mais nécessite aussi de reconstruire la matrice d'absorption pour les directions de la grille du master pattern, ce qui peut augmenter considérablement le temps de calcul.
 
 ---
 

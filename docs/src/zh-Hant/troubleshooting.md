@@ -68,9 +68,9 @@ ReciPro 已啟動（在工作管理員中可見），但其視窗始終不在螢
 
 ### 症狀：應用程式無法啟動
 
-以下要求適用於由此原始碼建置的 .NET 11 版本。對於已發布的版本，請遵循該版本註明的執行階段要求。
+本節適用於 ReciPro v.4.952 及更新版本。更早的版本需要較舊的 .NET Desktop Runtime（參見下文的「原因」）。
 
-**原因**：未安裝所需的 .NET Desktop Runtime。目前的標準 MSI 安裝版需要 **.NET Desktop Runtime 11.0**（較舊的組建：v4.895–v4.91x 需要 9.0；參見 issue [#43](https://github.com/seto77/ReciPro/issues/43)）。
+**原因**：未安裝所需的 .NET Desktop Runtime。以 MSI 安裝的 ReciPro v.4.952 及更新版本需要 **.NET Desktop Runtime 11.0**（更早的版本：v.4.910–v.4.951 需要 10.0，v.4.895–v.4.909 需要 9.0；參見 issue [#43](https://github.com/seto77/ReciPro/issues/43)）。
 
 **解決方法**：從 <https://dotnet.microsoft.com/download/dotnet/11.0> 下載並安裝（選擇 **Desktop Runtime**，大多數 PC 選 x64）。
 
@@ -92,15 +92,15 @@ ReciPro 已啟動（在工作管理員中可見），但其視窗始終不在螢
 
 ### 症狀：按鈕或面板被裁切 / 隱藏，或版面配置看起來已損壞
 
-例如，在較新的版本中，Spot ID v2 中的 **辨識繞射點** 按鈕被隱藏，或者「關於」頁面及其他表單未對齊。（Issues [#56](https://github.com/seto77/ReciPro/issues/56)、[#59](https://github.com/seto77/ReciPro/issues/59)）
+例如，在某些較舊的版本中，Spot ID v2 中的 **辨識繞射點** 按鈕被隱藏，或者「關於」頁面及其他表單未對齊。（Issues [#56](https://github.com/seto77/ReciPro/issues/56)、[#59](https://github.com/seto77/ReciPro/issues/59)）
 
-**原因**：在某些較新的組建中引入的 DPI 縮放 / UI 字型回歸問題。
+**原因**：2026 年上半年的部分版本存在顯示縮放與字型方面的問題。
 
 **解決方法**：
 
 - 將 Windows **顯示縮放設定為 100%**（這通常可恢復版面配置）。
 - 作為快速權宜方法，**調整視窗大小**（例如在垂直方向縮小），以顯示被隱藏的控制項。
-- 更新到最新版本——版面配置正在逐步修復。如果某個較新的組建看起來更糟，回復到稍舊的版本（例如 v4.915）是一種暫時選擇。如有仍然損壞的表單，請回報。
+- 更新到最新版本。如果最新版本中仍有版面配置異常的視窗，請在 [Issues](https://github.com/seto77/ReciPro/issues) 中回報，並註明視窗名稱與顯示縮放比例。
 
 ---
 

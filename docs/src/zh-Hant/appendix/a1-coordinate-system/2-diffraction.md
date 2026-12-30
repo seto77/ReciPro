@@ -17,7 +17,7 @@
 - <span class="rp-brown">**偵測器座標** ($X'$, $Y'$)</span> ：偵測器平面上以 mm 為單位的二維座標，以 <span class="rp-brown">**垂足**（foot）</span> 為原點。<span class="rp-brown">$X'$ / $Y'$</span> 在偵測器上分別指向右 / 下，並平行於 <span class="rp-cyan">$X''$ / $Y''$</span>。
 - <span class="rp-cyan">**像素座標** ($X''$, $Y''$)</span> ：以像素為單位的二維座標，以偵測器的<span class="rp-cyan">**左上角**</span>為原點，沿偵測器的像素行列排布。
 
-當偵測器垂直於束流時，<span class="rp-brown">**foot**</span> 與<span class="rp-red">**direct spot**</span>重合，且 <span class="rp-red">**Camera length 1**</span> 等於 <span class="rp-brown">**Camera length 2**</span>。
+當偵測器垂直於束流時，<span class="rp-brown">**foot**</span> 與<span class="rp-red">**direct spot**</span>重合，且 <span class="rp-red">**相機長度 1**</span> 等於 <span class="rp-brown">**相機長度 2**</span>。
 
 ## 旋轉後（偵測器傾斜）
 
@@ -33,8 +33,8 @@
 一旦偵測器發生傾斜：
 
 - <span class="rp-red">**direct spot**</span> 與 <span class="rp-brown">**foot**</span> 不再重合。
-- <span class="rp-red">**Camera length 1** ($C_1$)</span> = 從<span class="rp-steel">試樣</span>到 <span class="rp-red">direct spot</span> 的距離。
-- <span class="rp-brown">**Camera length 2** ($C_2$)</span> = 從<span class="rp-steel">試樣</span>到 <span class="rp-brown">foot</span> 的距離。
+- <span class="rp-red">**相機長度 1** (Camera length 1, $C_1$)</span> = 從<span class="rp-steel">試樣</span>到 <span class="rp-red">direct spot</span> 的距離。
+- <span class="rp-brown">**相機長度 2** (Camera length 2, $C_2$)</span> = 從<span class="rp-steel">試樣</span>到 <span class="rp-brown">foot</span> 的距離。
 - <span class="rp-brown">**偵測器座標**</span>的原點始終位於 <span class="rp-brown">**foot**</span>；<span class="rp-cyan">**像素座標**</span>的原點始終位於<span class="rp-cyan">**左上角**</span>。
 - <span class="rp-steel">$X$ / $Y$</span> 方向通常不再與 <span class="rp-brown">$X'$ / $Y'$</span> 重合。
 
@@ -48,9 +48,9 @@
 | <span class="rp-brown">**Foot**</span> | 從試樣向偵測器平面所作垂線的垂足；偵測器座標的原點。僅當偵測器垂直於束流時才與 direct spot 重合。在疊加影像模式下，foot 的位置以像素座標設定 |
 | <span class="rp-brown">**偵測器座標** ($X'$, $Y'$)</span> | 偵測器平面上的二維座標 (mm)；原點位於 foot |
 | <span class="rp-cyan">**像素座標** ($X''$, $Y''$)</span> | 偵測器平面上的二維座標（像素）；原點位於左上角 |
-| <span class="rp-red">**Camera length 1** ($C_1$)</span> | 從試樣到 direct spot 的距離 (mm) |
-| <span class="rp-brown">**Camera length 2** ($C_2$)</span> | 從試樣到 foot 的距離 (mm) |
-| **Pixel size** | 單個（正方形）像素的邊長 (mm)；僅支援正方形像素 |
+| <span class="rp-red">**相機長度 1** (Camera length 1, $C_1$)</span> | 從試樣到 direct spot 的距離 (mm) |
+| <span class="rp-brown">**相機長度 2** (Camera length 2, $C_2$)</span> | 從試樣到 foot 的距離 (mm) |
+| **像素大小** (Pixel size) | 單個（正方形）像素的邊長 (mm)；僅支援正方形像素 |
 | **Detector width / height** | 水平 / 垂直方向的像素數 |
 
 <!-- 260813Cl: 清華大との交換スキーマレビューで混同が判明したため、2つの励起誤差定義の注記を追加。 -->

@@ -69,7 +69,7 @@ Wählen Sie aus, was auf das Netz projiziert werden soll.
 
 | Methode | Beschreibung |
 |--------|-------------|
-| **Winkeltreu** (Wulff / stereografisch) | Erhält die lokalen Winkel an den Schnittpunkten projizierter Kurven. Raumwinkel bleiben nicht erhalten. In der klassischen Kristallographie dient das Netz zum Ablesen von Winkeln zwischen Achsen oder Ebenen. |
+| **Winkeltreu** (Wulff / stereografisch) | Erhält die lokalen Winkel an den Schnittpunkten projizierter Kurven. Raumwinkel bleiben nicht erhalten. Dient zum Ablesen von Winkeln zwischen Achsen oder Ebenen: Den Winkel zwischen zwei Polen liest man auf dem Wulff-Netz entlang des Großkreises ab, der durch beide Pole verläuft. |
 | **Flächentreu** (Schmidt / flächentreu / Lambert) | Erhält den Raumwinkel (die Fläche) jeder Region, verzerrt aber die Winkel. Bevorzugt für statistische Polfiguren, bei denen die relative Dichte von Bedeutung ist. |
 
 ### Hemisphäre

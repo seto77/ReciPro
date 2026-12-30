@@ -101,13 +101,13 @@ ReciPro 以指數分布 $\propto e^{-z/\lambda_z(E)}$ 擬合各出射方向區�
 
 ## 背向散射源與吸收模型
 
-啟用 **非局域背向散射源**（`IncludeTDSBackground`）時，程式以非局域源取代上述局域源。ReciPro 會將每對繞射束的 TDS 貢獻在後半球積分，角度範圍為
+在 EBSD 模擬器中勾選 **非局域背向散射源** 時，程式以非局域源取代上述局域源。ReciPro 會將每對繞射束的 TDS 貢獻在後半球積分，角度範圍為
 
 $$\pi/2\leq\theta\leq\pi$$
 
 由此得到矩陣 $U'_{\mathrm{back}}$。若 $\boldsymbol\psi$ 為互易波各束的振幅向量，則每單位路徑長度的強度為 $(2\pi/k_{vac})\,\boldsymbol\psi^\dagger U'_{\mathrm{back}}\boldsymbol\psi$。將此強度沿路徑長度積分，即得主圖樣。
 
-當啟用 `UseNonLocalAbsorption` 時，吸收位能不再僅作為 $U'_{\mathbf g-\mathbf h}$ 處理，而是作為依賴於方向和束對的非局域形式處理。這可以提高精度，但同時也需要為主圖樣網格中的各個方向重建吸收矩陣，因此可能顯著增加計算時間。
+在 EBSD 模擬器中勾選 **使用非局域吸收模型** 時，吸收位能不再僅作為 $U'_{\mathbf g-\mathbf h}$ 處理，而是作為依賴於方向和束對的非局域形式處理。這可以提高精度，但同時也需要為主圖樣網格中的各個方向重建吸收矩陣，因此可能顯著增加計算時間。
 
 ---
 

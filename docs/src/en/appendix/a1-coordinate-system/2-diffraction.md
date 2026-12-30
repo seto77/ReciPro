@@ -2,7 +2,7 @@
 
 <!-- 260526Cl: 図(Coordinates4-5)に合わせ座標記号を数式(MathJax)化・用語色を図に一致 (.rp-*: docs/src/assets/stylesheets/extra.css)。 -->
 
-The **Crystal Diffraction** function simulates the diffraction pattern recorded on a detector. The detector is a finite plane of pixels placed at a fixed distance from the sample, and it may be tilted with respect to the incident beam. Reproducing this accurately requires the geometric relationship between the detector and the sample, together with the detector's pixel size and pixel count. For the basic (orientation) coordinate system, see [A1.1. Basic coordinate system and crystal orientation](1-orientation.md).
+The **Diffraction Simulator** simulates the diffraction pattern recorded on a detector. The detector is a finite plane of pixels placed at a fixed distance from the sample, and it may be tilted with respect to the incident beam. Reproducing this accurately requires the geometric relationship between the detector and the sample, together with the detector's pixel size and pixel count. For the basic (orientation) coordinate system, see [A1.1. Basic coordinate system and crystal orientation](1-orientation.md).
 
 !!! note "Z and Y differ from the orientation system"
     In the real coordinate system centred on the sample, <span class="rp-steel">$Z$</span> is parallel to the beam and <span class="rp-steel">$Y$</span> points downward. This differs from the orientation coordinate system, where the beam is along <span class="rp-blue">$-Z$</span> and <span class="rp-green">$Y$</span> points up. Pixel coordinates have their origin at the upper-left corner, with <span class="rp-cyan">$Y''$</span> increasing downward. The origin of the detector coordinates is the foot of the perpendicular from the sample to the detector plane.

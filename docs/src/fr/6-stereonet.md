@@ -69,7 +69,7 @@ Sélectionnez ce qui doit être projeté sur le net.
 
 | Méthode | Description |
 |--------|-------------|
-| **Équiangle** (Wulff / stéréographique) | Conserve les angles locaux aux intersections des courbes projetées, mais pas l'angle solide. Utilisée par les cristallographes classiques pour lire les angles entre axes ou entre plans. |
+| **Équiangle** (Wulff / stéréographique) | Conserve les angles locaux aux intersections des courbes projetées, mais pas l'angle solide. Sert à lire les angles entre axes ou entre plans : l'angle entre deux pôles se lit sur le canevas de Wulff, le long du grand cercle qui passe par ces deux pôles. |
 | **Équiaire** (Schmidt / à aires égales / Lambert) | Conserve l'angle solide (l'aire) de chaque région, mais déforme les angles. Préférée pour les figures de pôles statistiques où la densité relative importe. |
 
 ### Hémisphère

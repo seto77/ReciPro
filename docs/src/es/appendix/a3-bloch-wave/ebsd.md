@@ -101,13 +101,13 @@ La matriz de profundidades automática termina en el percentil 99,9 de la longit
 
 ## Modelos de fuente de retrodispersión y de absorción
 
-Al activar **Fuente no local** (`IncludeTDSBackground`), se sustituye la fuente local descrita antes por una fuente no local. Para cada par de haces, ReciPro integra la contribución de la TDS sobre el hemisferio posterior,
+Al activar **Fuente no local** en el simulador EBSD, se sustituye la fuente local descrita antes por una fuente no local. Para cada par de haces, ReciPro integra la contribución de la TDS sobre el hemisferio posterior,
 
 $$\pi/2\leq\theta\leq\pi$$
 
 para formar la matriz $U'_{\mathrm{back}}$. Si $\boldsymbol\psi$ es el vector de amplitudes de los haces de la onda recíproca, la intensidad por unidad de longitud de trayectoria es $(2\pi/k_{vac})\,\boldsymbol\psi^\dagger U'_{\mathrm{back}}\boldsymbol\psi$. Al integrar esta intensidad a lo largo de la trayectoria se obtiene el patrón maestro.
 
-Cuando `UseNonLocalAbsorption` está activado, el potencial absorptivo no se trata solo como $U'_{\mathbf g-\mathbf h}$, sino como una forma no local que depende de la dirección y de los pares de haces. Esto puede mejorar la precisión, pero también requiere reconstruir la matriz de absorción para las direcciones de la malla del patrón maestro, por lo que puede aumentar considerablemente el tiempo de cálculo.
+Cuando **Absorción no local** está activada en el simulador EBSD, el potencial absorptivo no se trata solo como $U'_{\mathbf g-\mathbf h}$, sino como una forma no local que depende de la dirección y de los pares de haces. Esto puede mejorar la precisión, pero también requiere reconstruir la matriz de absorción para las direcciones de la malla del patrón maestro, por lo que puede aumentar considerablemente el tiempo de cálculo.
 
 ---
 

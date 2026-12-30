@@ -171,12 +171,12 @@ En los cálculos prácticos, es importante comprobar cuánto cambia la intensida
 
 Una vez elegido el conjunto finito de haces, ReciPro emplea principalmente dos vías equivalentes para obtener los coeficientes de transmisión.
 
-| Método | Característica | Uso típico |
+| Método | Característica | Uso |
 |--------|---------|-------------|
-| Método de valores propios | Diagonaliza la matriz de estructura $\mathbf A$ y obtiene los valores propios $\lambda^{(j)}$ y los vectores propios $C_{\mathbf g}^{(j)}$. La dependencia del espesor se evalúa después mediante $e^{2\pi i\lambda^{(j)}t}$. | Series de espesores, y cálculos CBED y EBSD que recorren muchas profundidades o energías |
-| Método de la exponencial de matriz | Evalúa directamente la matriz de dispersión $\exp(2\pi i\mathbf A t)$ sin usar explícitamente una descomposición propia. | Cálculos STEM de un único espesor y cálculos integrados por láminas |
+| Método de valores propios | Diagonaliza la matriz de estructura $\mathbf A$ y obtiene los valores propios $\lambda^{(j)}$ y los vectores propios $C_{\mathbf g}^{(j)}$. La dependencia del espesor se evalúa después mediante $e^{2\pi i\lambda^{(j)}t}$. | SAED, PED, HRTEM, ALCHEMI y EBSD; STEM con **Por dirección**; CBED con **Solver** en **Eigenproblem** |
+| Método de la exponencial de matriz | Evalúa directamente la matriz de dispersión $\exp(2\pi i\mathbf A t)$ sin usar explícitamente una descomposición propia. | CBED con **Solver** en **Auto** (por defecto) o **Matrix exponential** |
 
-Ambos métodos resuelven la misma ecuación de Bethe. En la implementación, el código elige entre el método de valores propios, el método de la exponencial de matriz, las rutinas gestionadas de .NET y la biblioteca nativa Eigen según el número de haces, el conjunto de espesores y la disponibilidad de la biblioteca nativa.
+Ambos métodos resuelven la misma ecuación de Bethe. El método empleado depende del tipo de cálculo; solo en CBED se puede elegir, con **Solver**. Se usa la biblioteca nativa cuando está disponible y, si no, rutinas gestionadas de .NET; en ese caso, **Auto** usa en CBED el método de valores propios. En STEM, **Matriz común** (por defecto) no usa ninguno de los dos métodos: las ondas atraviesan las capas de átomos una tras otra (véase [Métodos de cálculo](../../9-hrtem-stem-simulator/2-stem-simulation.md#calculation-methods)).
 
 ---
 

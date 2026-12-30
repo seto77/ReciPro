@@ -2,9 +2,9 @@
 title: Diffraction Simulator
 ---
 
-# Crystal Diffraction (회절 시뮬레이터)
+# 회절 시뮬레이터
 
-**Crystal Diffraction (회절 시뮬레이터)**는 단결정 X선, 중성자, 전자 회절 패턴을 시뮬레이션합니다.
+**회절 시뮬레이터**는 단결정 X선, 중성자, 전자 회절 패턴을 시뮬레이션합니다.
 
 ![회절 시뮬레이터](../../assets/cap-ko-auto/FormDiffractionSimulator.png)
 

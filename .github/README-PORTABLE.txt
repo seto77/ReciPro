@@ -57,9 +57,10 @@ Notes for managed PCs
 - Help > Check for updates checks for a newer version. If one is available,
   choose Yes to open the latest release page. Download and extract the
   portable ZIP for your processor. Keep README-PORTABLE.txt beside ReciPro.exe.
-- If you move ReciPro.exe after registering it with an AI assistant, open
-  Options > AI integration (MCP)… and choose Update, then Apply. Check the
-  working directory and whether the server is enabled in the client.
+- If you move ReciPro.exe after registering it with an AI assistant, quit the
+  assistant, open Options > AI integration (MCP)… and press Update, then start
+  the assistant again. Check the working directory and whether the server is
+  enabled in the client.
 - Windows Defender SmartScreen or institutional security software may still
   warn about newly downloaded software. Download ReciPro
   only from the official GitHub Releases page:

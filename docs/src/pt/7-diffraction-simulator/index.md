@@ -2,9 +2,9 @@
 title: Diffraction Simulator
 ---
 
-# Crystal Diffraction (Simulador de difração)
+# Simulador de difração
 
-**Crystal Diffraction (Simulador de difração)** simula padrões de difração de raios X, de nêutrons e de elétrons de monocristal.
+O **Simulador de difração** simula padrões de difração de raios X, de nêutrons e de elétrons de monocristal.
 
 ![Simulador de difração](../../assets/cap-pt-auto/FormDiffractionSimulator.png)
 

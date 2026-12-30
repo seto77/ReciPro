@@ -7,7 +7,7 @@ The main-window chapter [2. Symmetry information](../../2-symmetry-information.m
 Two windows are covered, and the theory is best read in this order:
 
 1. **[A4.1. Space-group symbols and symmetry diagrams](symbols-and-diagrams.md)** — the Hermann–Mauguin, Schoenflies, and Hall symbols; the group-theoretical classification shown on the **Properties** tab (centrosymmetric, Sohncke, symmorphic, polar, arithmetic crystal class, Patterson symmetry, …); the coordinate-triplet/Seitz/geometric-type description of each symmetry operation on the **Operations** tab; and the graphical conventions of the symmetry-element and general-position diagrams at the bottom of the [Symmetry Information](../../2-symmetry-information.md) window.
-2. **[A4.2. Group–subgroup relations](group-subgroup-relations.md)** — what a *maximal subgroup* / *minimal supergroup* is, Hermann's *t*-/*k*- distinction, and how to read every tab of the **Group relations…** browser (Diagram, Matrix, Orbit splitting, Domains & Twins, New reflections) opened from the **Options** panel of Symmetry Information.
+2. **[A4.2. Group–subgroup relations](group-subgroup-relations.md)** — what a *maximal subgroup* / *minimal supergroup* is, Hermann's *t*-/*k*- distinction, and how to read every tab of the **Group relations…** browser (Diagram, Matrix, Orbit splitting, Domains & twins, New reflections) opened from the **Options** panel of Symmetry Information.
 
 A4.1 comes first because A4.2 constantly refers back to it: every subgroup/supergroup relation is itself labelled with the very same Hermann–Mauguin symbols, Seitz symbols, and geometric-type phrases (*"3-fold rotation"*, *"c-glide plane"*, *"screw axis"*, …) introduced there.
 

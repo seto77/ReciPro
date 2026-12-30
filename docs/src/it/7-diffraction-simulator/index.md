@@ -2,9 +2,9 @@
 title: Diffraction Simulator
 ---
 
-# Crystal Diffraction (Simulatore di diffrazione)
+# Simulatore di diffrazione
 
-**Crystal Diffraction (Simulatore di diffrazione)** simula i pattern di diffrazione di raggi X, neutroni ed elettroni da cristallo singolo.
+Il **Simulatore di diffrazione** simula i pattern di diffrazione di raggi X, neutroni ed elettroni da cristallo singolo.
 
 ![Simulatore di diffrazione](../../assets/cap-it-auto/FormDiffractionSimulator.png)
 

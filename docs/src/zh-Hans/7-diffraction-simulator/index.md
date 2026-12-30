@@ -2,9 +2,9 @@
 title: Diffraction Simulator
 ---
 
-# Crystal Diffraction (衍射模拟器)
+# 衍射模拟器
 
-**Crystal Diffraction (衍射模拟器)** 模拟单晶 X 射线、中子和电子衍射图样。
+**衍射模拟器** 模拟单晶 X 射线、中子和电子衍射图样。
 
 ![衍射模拟器](../../assets/cap-zh-Hans-auto/FormDiffractionSimulator.png)
 

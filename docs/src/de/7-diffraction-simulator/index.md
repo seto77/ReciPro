@@ -2,9 +2,9 @@
 title: Diffraction Simulator
 ---
 
-# Crystal Diffraction (Beugungssimulator)
+# Beugungssimulator
 
-**Crystal Diffraction (Beugungssimulator)** simuliert Einkristall-Röntgen-, Neutronen- und Elektronenbeugungsmuster.
+Der **Beugungssimulator** simuliert Einkristall-Röntgen-, Neutronen- und Elektronenbeugungsmuster.
 
 ![Beugungssimulator](../../assets/cap-de-auto/FormDiffractionSimulator.png)
 

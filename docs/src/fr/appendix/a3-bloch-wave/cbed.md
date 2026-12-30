@@ -37,7 +37,7 @@ Pour le CBED, chaque $\mathbf K$ à l'intérieur du diaphragme est traité comme
 2. Sélectionnez les faisceaux réfléchis à l'aide de la grandeur de classement $R_{\mathbf g}=|\mathbf g|Q_{\mathbf g}^2$.
 3. Construisez la matrice de structure $\mathbf A$ et calculez les coefficients de transmission $T_{\mathbf g}(t;\mathbf K)$ à l'épaisseur $t$.
 
-Il s'agit du calcul des coefficients de transmission issu du [cœur dynamique](calculation.md), répété pour chaque direction d'incidence échantillonnée. Pour une série d'épaisseurs, la solution propre d'une direction donnée peut être réutilisée et seuls les facteurs de propagation doivent être mis à jour.
+Il s'agit du calcul des coefficients de transmission issu du [cœur dynamique](calculation.md), répété pour chaque direction d'incidence échantillonnée. Avec la méthode des valeurs propres, la solution propre d'une direction donnée peut être réutilisée pour une série d'épaisseurs et seuls les facteurs de propagation doivent être mis à jour.
 
 ---
 
@@ -69,7 +69,7 @@ Le CBED est donc le moyen le plus direct de visualiser le résultat des ondes de
 
 - **Nombre de faisceaux** : Les conditions d'axe de zone fortes et le détail des lignes HOLZ exigent de nombreux faisceaux réfléchis. Vérifiez comment l'intérieur des disques évolue lorsque le nombre maximal d'ondes de Bloch est augmenté.
 - **Échantillonnage angulaire** : Si l'échantillonnage de $\mathbf K$ à l'intérieur du diaphragme est trop grossier, l'intensité des disques devient granuleuse. Des angles de convergence plus grands exigent un échantillonnage plus fin.
-- **Épaisseur** : Les séries d'épaisseurs bénéficient de la méthode des valeurs propres, car une seule solution propre peut être réutilisée pour de nombreuses épaisseurs.
+- **Épaisseur** : Pour des épaisseurs régulièrement espacées, **Auto** utilise la méthode de l'exponentielle de matrice et répète la propagation sur un pas d'épaisseur. Si l'espacement est irrégulier, **Auto** passe à la méthode des valeurs propres, qui réutilise une seule solution propre pour toutes les épaisseurs.
 - **Cohérence** : Distinguez les conditions où une somme d'intensités incohérente suffit de celles où une sommation cohérente des amplitudes est nécessaire.
 
 ## Voir aussi

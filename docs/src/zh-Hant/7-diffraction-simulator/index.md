@@ -2,9 +2,9 @@
 title: Diffraction Simulator
 ---
 
-# Crystal Diffraction (繞射模擬器)
+# 繞射模擬器
 
-**Crystal Diffraction (繞射模擬器)** 可模擬單晶 X 光、中子與電子繞射圖樣。
+**繞射模擬器** 可模擬單晶 X 光、中子與電子繞射圖樣。
 
 ![繞射模擬器](../../assets/cap-zh-Hant-auto/FormDiffractionSimulator.png)
 

@@ -37,7 +37,7 @@ For CBED, each $\mathbf K$ inside the aperture is treated as one parallel incide
 2. Select the reflected beams using the ranking quantity $R_{\mathbf g}=|\mathbf g|Q_{\mathbf g}^2$.
 3. Build the structure matrix $\mathbf A$ and calculate the transmission coefficients $T_{\mathbf g}(t;\mathbf K)$ at thickness $t$.
 
-This is the transmission-coefficient calculation from the [dynamical core](calculation.md), repeated for every sampled incident direction. For a thickness series, the eigensolution for a given direction can be reused and only the propagation factors need to be updated.
+This is the transmission-coefficient calculation from the [dynamical core](calculation.md), repeated for every sampled incident direction. With the eigenvalue method, the eigensolution for a given direction can be reused for a thickness series, and only the propagation factors need to be updated.
 
 ---
 
@@ -69,7 +69,7 @@ CBED is therefore the most direct way to view the Bloch-wave result as a disk pa
 
 - **Beam count**: Strong zone-axis conditions and HOLZ-line detail require many reflected beams. Check how the disk interiors change as the maximum Bloch-wave count is increased.
 - **Angular sampling**: If the $\mathbf K$ sampling inside the aperture is too coarse, the disk intensity becomes granular. Larger convergence angles require finer sampling.
-- **Thickness**: Thickness series benefit from the eigenvalue method because one eigensolution can be reused for many thicknesses.
+- **Thickness**: For evenly spaced thicknesses, **Auto** uses the matrix exponential and repeats the propagation over one step. For uneven spacing it switches to the eigenvalue method, which reuses one eigensolution for every thickness.
 - **Coherence**: Distinguish conditions where an incoherent intensity sum is sufficient from those where coherent amplitude summation is needed.
 
 ## See also

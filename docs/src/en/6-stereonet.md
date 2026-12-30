@@ -70,7 +70,7 @@ Select what to project onto the net.
 
 | Method | Description |
 |--------|-------------|
-| **Equal-angle** (Wulff / stereographic) | Preserves local angles at the intersections of projected curves but not solid angle. Used by classical crystallographers when reading inter-axis or inter-plane angles. |
+| **Equal-angle** (Wulff / stereographic) | Preserves local angles at the intersections of projected curves but not solid angle. Used to read the angles between axes or planes: read the angle between two poles on the Wulff net, along the great circle through both of them. |
 | **Equiarea** (Schmidt / equal-area / Lambert) | Preserves the solid-angle (area) of each region but distorts angles. Preferred for statistical pole figures where relative density matters. |
 
 ### Hemisphere

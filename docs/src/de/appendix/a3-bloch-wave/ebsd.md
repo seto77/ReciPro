@@ -101,13 +101,13 @@ Das automatisch gewählte Tiefenfeld endet beim 99,9. Perzentil der Weglänge $z
 
 ## Modelle für Rückstreuquelle und Absorption
 
-Mit **Nichtlokale Quelle** (`IncludeTDSBackground`) ersetzen Sie die oben beschriebene lokale Quelle durch eine nichtlokale. ReciPro integriert für jedes Strahlpaar den TDS-Beitrag über die rückwärtige Halbkugel
+Mit **Nichtlokale Quelle** im EBSD-Simulator ersetzen Sie die oben beschriebene lokale Quelle durch eine nichtlokale. ReciPro integriert für jedes Strahlpaar den TDS-Beitrag über die rückwärtige Halbkugel
 
 $$\pi/2\leq\theta\leq\pi$$
 
 und erhält so die Matrix $U'_{\mathrm{back}}$. Ist $\boldsymbol\psi$ der Vektor der Strahlamplituden der reziproken Welle, so beträgt die Intensität je Weglängeneinheit $(2\pi/k_{vac})\,\boldsymbol\psi^\dagger U'_{\mathrm{back}}\boldsymbol\psi$. Die Integration dieser Intensität über die Weglänge ergibt das Master-Pattern.
 
-Wenn `UseNonLocalAbsorption` aktiviert ist, wird das Absorptionspotential nicht nur als $U'_{\mathbf g-\mathbf h}$, sondern als nichtlokale Form behandelt, die von Richtung und Strahlpaaren abhängt. Dies kann die Genauigkeit verbessern, erfordert aber auch den Neuaufbau der Absorptionsmatrix für die Richtungen im Master-Pattern-Gitter und kann daher die Rechenzeit erheblich erhöhen.
+Wenn **Nicht-lokale Absorption** im EBSD-Simulator aktiviert ist, wird das Absorptionspotential nicht nur als $U'_{\mathbf g-\mathbf h}$, sondern als nichtlokale Form behandelt, die von Richtung und Strahlpaaren abhängt. Dies kann die Genauigkeit verbessern, erfordert aber auch den Neuaufbau der Absorptionsmatrix für die Richtungen im Master-Pattern-Gitter und kann daher die Rechenzeit erheblich erhöhen.
 
 ---
 

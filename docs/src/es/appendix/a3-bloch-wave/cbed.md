@@ -37,7 +37,7 @@ En CBED, cada $\mathbf K$ dentro del diafragma se trata como un haz incidente pa
 2. Seleccionar los haces reflejados mediante la magnitud de ordenación $R_{\mathbf g}=|\mathbf g|Q_{\mathbf g}^2$.
 3. Construir la matriz de estructura $\mathbf A$ y calcular los coeficientes de transmisión $T_{\mathbf g}(t;\mathbf K)$ al espesor $t$.
 
-Este es el cálculo de coeficientes de transmisión del [núcleo dinámico](calculation.md), repetido para cada dirección incidente muestreada. Para una serie de espesores, la solución propia de una dirección dada puede reutilizarse y solo es necesario actualizar los factores de propagación.
+Este es el cálculo de coeficientes de transmisión del [núcleo dinámico](calculation.md), repetido para cada dirección incidente muestreada. Con el método de valores propios, la solución propia de una dirección dada puede reutilizarse para una serie de espesores y solo es necesario actualizar los factores de propagación.
 
 ---
 
@@ -69,7 +69,7 @@ CBED es, por tanto, la forma más directa de visualizar el resultado de ondas de
 
 - **Número de haces**: Las condiciones de fuerte eje de zona y el detalle de las líneas HOLZ requieren muchos haces reflejados. Compruebe cómo cambia el interior de los discos al aumentar el número máximo de ondas de Bloch.
 - **Muestreo angular**: Si el muestreo de $\mathbf K$ dentro del diafragma es demasiado grueso, la intensidad de los discos se vuelve granular. Los ángulos de convergencia mayores requieren un muestreo más fino.
-- **Espesor**: Las series de espesores se benefician del método de valores propios, ya que una solución propia puede reutilizarse para muchos espesores.
+- **Espesor**: Con espesores equiespaciados, **Auto** usa el método de la exponencial de matriz y repite la propagación a lo largo de un paso de espesor. Si el espaciado es desigual, **Auto** pasa al método de valores propios, que reutiliza una sola solución propia para todos los espesores.
 - **Coherencia**: Distinga las condiciones en las que basta una suma incoherente de intensidades de aquellas en las que se necesita una suma coherente de amplitudes.
 
 ## Véase también

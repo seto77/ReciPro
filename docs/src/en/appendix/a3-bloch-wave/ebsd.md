@@ -101,13 +101,13 @@ The automatic depth array ends at the 99.9th percentile of the path length $z/\m
 
 ## Backscatter Source and Absorption Models
 
-Enabling **Non-local source** (`IncludeTDSBackground`) replaces the local source described above with a non-local source. ReciPro integrates the TDS contribution for each beam pair over the backward hemisphere,
+Turning on **Non-local source** in the EBSD simulator replaces the local source described above with a non-local source. ReciPro integrates the TDS contribution for each beam pair over the backward hemisphere,
 
 $$\pi/2\leq\theta\leq\pi$$
 
 to form the matrix $U'_{\mathrm{back}}$. If $\boldsymbol\psi$ is the vector of reciprocal-wave beam amplitudes, the intensity per unit path length is $(2\pi/k_{vac})\,\boldsymbol\psi^\dagger U'_{\mathrm{back}}\boldsymbol\psi$. Integrating this intensity over the path length gives the master pattern.
 
-When `UseNonLocalAbsorption` is enabled, the absorptive potential is treated not just as $U'_{\mathbf g-\mathbf h}$ but as a nonlocal form that depends on direction and beam pairs. This can improve accuracy, but it also requires rebuilding the absorption matrix for directions in the master-pattern grid, so it can substantially increase calculation time.
+When **Use non-local absorption model** is on in the EBSD simulator, the absorptive potential is treated not just as $U'_{\mathbf g-\mathbf h}$ but as a nonlocal form that depends on direction and beam pairs. This can improve accuracy, but it also requires rebuilding the absorption matrix for directions in the master-pattern grid, so it can substantially increase calculation time.
 
 ---
 

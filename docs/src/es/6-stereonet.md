@@ -69,7 +69,7 @@ Seleccione qué se proyecta sobre la red.
 
 | Método | Descripción |
 |--------|-------------|
-| **Equiangular** (Wulff / estereográfica) | Conserva los ángulos locales en las intersecciones de las curvas proyectadas, pero no el ángulo sólido. La emplean los cristalógrafos clásicos al leer ángulos entre ejes o entre planos. |
+| **Equiangular** (Wulff / estereográfica) | Conserva los ángulos locales en las intersecciones de las curvas proyectadas, pero no el ángulo sólido. Se usa para leer ángulos entre ejes o entre planos: el ángulo entre dos polos se lee en la red de Wulff, a lo largo del círculo máximo que pasa por ambos. |
 | **Equiárea** (Schmidt / de igual área / Lambert) | Conserva el ángulo sólido (el área) de cada región, pero distorsiona los ángulos. Preferida para figuras de polos estadísticas en las que importa la densidad relativa. |
 
 ### Hemisferio

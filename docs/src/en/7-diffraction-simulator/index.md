@@ -2,9 +2,9 @@
 title: Diffraction Simulator
 ---
 
-# Crystal Diffraction (Diffraction Simulator)
+# Diffraction Simulator
 
-**Crystal Diffraction (Diffraction Simulator)** simulates single-crystal X-ray, neutron, and electron diffraction patterns.
+**Diffraction Simulator** simulates single-crystal X-ray, neutron, and electron diffraction patterns.
 
 ![Diffraction Simulator](../../assets/cap-en-auto/FormDiffractionSimulator.png)
 

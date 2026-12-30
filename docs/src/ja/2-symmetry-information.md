@@ -114,7 +114,7 @@
 
 - **投影方向**（`a` / `b` / `c`） : どの結晶軸に沿って投影するかを選択します。選択できるのは直方晶（斜方晶）の空間群のみです（既定 `c`）。単斜晶系では単斜軸（unique axis）が自動的に選ばれます。直方晶系と単斜晶系以外では `c` 軸が使われます。
 - **コピー** : 各模式図を、**コピー形式** で選択した形式（ベクタ形式（EMF）／ビットマップ形式（BMP））でクリップボードにコピーします。emf は PowerPoint でグループ解除して編集できます。
-- **群の関係...**（Group Relations...） : 現在の空間群と、その極大部分群・極小超群との関係を調べるウィンドウを開きます。読み方は [Appendix A4.2](appendix/a4-symmetry-space-groups/group-subgroup-relations.md) を参照してください。
+- **群の関係...**（Group relations...） : 現在の空間群と、その極大部分群・極小超群との関係を調べるウィンドウを開きます。読み方は [Appendix A4.2](appendix/a4-symmetry-space-groups/group-subgroup-relations.md) を参照してください。
 
 ---
 

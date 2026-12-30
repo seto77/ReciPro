@@ -34,13 +34,13 @@
 * **HRTEM / STEM simulation** : High-resolution TEM image simulation with partial-coherence models; STEM with thermal diffuse scattering.
 * **EBSD simulation** : Dynamical (Bloch wave) EBSD patterns projected from a full-sphere master pattern, weighted by Monte-Carlo distributions of the backscattered electrons; master patterns can be saved and reloaded. Experimental patterns can be indexed by Radon or dictionary search, with automatic calibration of the detector geometry (see [12. EBSD simulation](12-ebsd-simulation.md)).
 * **Electron trajectory** : Monte-Carlo simulation of electron trajectories in the sample (see [8. Electron trajectory](8-electron-trajectory.md)).
-* **Spot indexing** : Automatic detection, fitting, and indexing of diffraction spots from experimental images (Spot ID v1/v2).
+* **Spot indexing** : [Spot ID v2](11-spot-id-v2.md) detects, fits, and indexes the diffraction spots in an experimental image. [Spot ID v1](10-spot-id.md) searches for zone axes from spot distances and angles that you type in.
 * **Macro** : Python-syntax macro for automating operations (see [20. Macro](20-macro/index.md)).
 * **Light / dark theme** : The interface follows a selectable light or dark colour mode.
 
 ## System requirements
 
-These requirements apply to .NET 11 builds from this source tree. For published releases, follow the runtime requirement stated for that release.
+These requirements apply to v.4.952 and later. Older versions need an older .NET Desktop Runtime: 10.0 for v.4.910–v.4.951, and 9.0 for v.4.895–v.4.909.
 
 | Item | Minimum | Recommended |
 |------|---------|-------------|

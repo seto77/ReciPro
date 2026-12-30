@@ -1,6 +1,6 @@
 # Appendice A3. Diffrazione dinamica con il metodo delle onde di Bloch
 
-Questa appendice offre una panoramica della teoria della diffrazione elettronica dinamica utilizzata dai simulatori **Simulatore di diffrazione**, **CBED** e **HRTEM/STEM** di ReciPro. ReciPro segue la formulazione **Bethe / onde di Bloch**. Il calcolo passo per passo (potenziale ottico, coefficienti di trasmissione, intensità) è descritto in [Calcolo dinamico (nucleo comune)](calculation.md).
+Questa appendice offre una panoramica della teoria della diffrazione elettronica dinamica utilizzata dal **Simulatore di diffrazione** (SAED, PED, CBED e ALCHEMI), dal **Simulatore HRTEM/STEM** e dal **Simulatore EBSD** di ReciPro. ReciPro segue la formulazione **Bethe / onde di Bloch**. Il calcolo passo per passo (potenziale ottico, coefficienti di trasmissione, intensità) è descritto in [Calcolo dinamico (nucleo comune)](calculation.md).
 
 ---
 
