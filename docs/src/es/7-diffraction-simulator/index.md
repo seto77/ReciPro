@@ -280,7 +280,7 @@ Una ventana para simular la difracción de una muestra comprimida por choque (co
 1. Suelte un archivo `.txt` separado por tabulaciones con tres columnas (profundidad en µm, tiempo en ns, presión en MBar). El deslizador **Tiempo** (ns) selecciona el perfil que se muestra en el gráfico (eje horizontal: profundidad).
 2. Arrastre las dos líneas verticales del gráfico (**Frente** / **Atrás**) para fijar el frente y la parte posterior de la compresión.
 3. Fije el modelo de compresión (**2018 model** o **2019 model**), la velocidad de la onda de choque **Us** y la de la onda de descarga **Ur** (km/s), la **EOS** (K0, K'0), el **Plano de choque** / **Plano deslizam.**, las distribuciones de rotación de las áreas comprimida y liberada y el coeficiente de absorción másico. Si la anchura de rotación σ (o **Div. del ángulo**) es 0, se calcula un solo ángulo de rotación para ese eje.
-4. Si es necesario, fije el incremento de Ω y **Guardar patrones** (`#.tif`), y pulse **Simular**. El cristal y su orientación se restauran después.
+4. Si es necesario, fije el incremento de Ω y **Guardar** (`#.tif`), y pulse **Simular**. El cristal y su orientación se restauran después.
 
 ---
 

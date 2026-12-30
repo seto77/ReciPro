@@ -95,13 +95,13 @@ with $E$ in eV, $\lambda_\text{in}$ in Å, $E_p$ the **plasmon energy**, and the
 
 ### Two kinds of range
 
-- **CSDA range** — the total path length travelled as the electron slows down, from the reciprocal of the stopping power integrated over energy (continuous-slowing-down approximation):
+- **CSDA range** : the total path length travelled as the electron slows down, from the reciprocal of the stopping power integrated over energy (continuous-slowing-down approximation):
 
 $$R_\text{CSDA} = \int_{E_\text{cut}}^{E_0} \frac{dE}{S(E)}.$$
 
 (Below the low-energy cutoff $E_\text{cut}$, the Bethe form above no longer holds.)
 
-- **Kanaya–Okayama range** — an empirical estimate of the **penetration depth** (not the path length) that accounts for the changes of direction by scattering:
+- **Kanaya–Okayama range** : an empirical estimate of the **penetration depth** (not the path length) that accounts for the changes of direction by scattering:
 
 $$R_\text{KO}\,[\mu\text{m}] = 0.0276\,\frac{A\,E_0^{1.67}}{\rho\,Z^{0.89}}, \qquad (E_0\ \text{in keV}).$$
 

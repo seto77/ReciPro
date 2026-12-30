@@ -20,7 +20,7 @@ Da dieser Modus weder Linsenfehler noch Detektoreffekte noch dickenabhängige dy
 
 ![TEM-Bedingungen](../../assets/cap-de-auto/FormImageSimulator.splitContainer1.groupBoxOpticalProperty.groupBoxTEMConditions.png)
 
-- **Beschl.-Spannung** — Beschleunigungsspannung (kV). Sie legt die Elektronenwellenlänge fest und wird zur Berechnung der Fourier-Koeffizienten $U_g$ des Potentials verwendet.
+- **Beschl.-Spannung** : Beschleunigungsspannung (kV). Sie legt die Elektronenwellenlänge fest und wird zur Berechnung der Fourier-Koeffizienten $U_g$ des Potentials verwendet.
 
 > **Defokus, Cs, Cc, β, ΔV und die CTF sind im Potentialmodus inaktiv** und erscheinen ausgegraut.
 
@@ -54,8 +54,8 @@ $U_g$ und $U'_g$ können gleichzeitig angezeigt werden (für jedes angekreuzte w
 
 ![Bildeigenschaften](../../assets/cap-de-auto/FormImageSimulator.splitContainer1.groupBoxSimulation.panelModeOptions.panelImageProperties.groupBoxImageProperty.png)
 
-- **Größe (B×H)** — Pixelabmessungen des erzeugten Bildes (Standard 512×512).
-- **Auflösung** — Abtastauflösung (pm/px).
+- **Größe (B×H)** : Pixelabmessungen des erzeugten Bildes (Standard 512×512).
+- **Auflösung** : Abtastauflösung (pm/px).
 
 ---
 

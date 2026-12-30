@@ -20,7 +20,7 @@ Because this mode includes neither lens aberrations, detector effects nor thickn
 
 ![TEM conditions](../../assets/cap-en-auto/FormImageSimulator.splitContainer1.groupBoxOpticalProperty.groupBoxTEMConditions.png)
 
-- **Acc. voltage** — accelerating voltage (kV). It sets the electron wavelength and is used to compute the Fourier coefficients $U_g$ of the potential.
+- **Acc. voltage** : accelerating voltage (kV). It sets the electron wavelength and is used to compute the Fourier coefficients $U_g$ of the potential.
 
 > **Defocus, Cs, Cc, β, ΔV and the CTF are inactive in potential mode** and appear greyed out.
 
@@ -54,8 +54,8 @@ $U_g$ and $U'_g$ can be shown at the same time (one pane is added for each one t
 
 ![Image property](../../assets/cap-en-auto/FormImageSimulator.splitContainer1.groupBoxSimulation.panelModeOptions.panelImageProperties.groupBoxImageProperty.png)
 
-- **Size (W×H)** — pixel dimensions of the generated image (default 512×512).
-- **Resolution** — sampling resolution (pm/px).
+- **Size (W×H)** : pixel dimensions of the generated image (default 512×512).
+- **Resolution** : sampling resolution (pm/px).
 
 ---
 

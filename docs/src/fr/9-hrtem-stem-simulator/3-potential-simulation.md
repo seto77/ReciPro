@@ -20,7 +20,7 @@ Comme ce mode n'inclut ni aberrations de lentille, ni effets du détecteur, ni e
 
 ![Conditions TEM](../../assets/cap-fr-auto/FormImageSimulator.splitContainer1.groupBoxOpticalProperty.groupBoxTEMConditions.png)
 
-- **Tension d'accél.** — tension d'accélération (kV). Elle définit la longueur d'onde des électrons et sert à calculer les coefficients de Fourier $U_g$ du potentiel.
+- **Tension d'accél.** : tension d'accélération (kV). Elle définit la longueur d'onde des électrons et sert à calculer les coefficients de Fourier $U_g$ du potentiel.
 
 > **Defocus, Cs, Cc, β, ΔV et la CTF sont inactifs en mode potentiel** et apparaissent grisés.
 
@@ -54,8 +54,8 @@ $U_g$ et $U'_g$ peuvent être affichés en même temps (un volet est ajouté pou
 
 ![Propriétés de l'image](../../assets/cap-fr-auto/FormImageSimulator.splitContainer1.groupBoxSimulation.panelModeOptions.panelImageProperties.groupBoxImageProperty.png)
 
-- **Taille (L×H)** — dimensions en pixels de l'image générée (512×512 par défaut).
-- **Résolution** — résolution d'échantillonnage (pm/px).
+- **Taille (L×H)** : dimensions en pixels de l'image générée (512×512 par défaut).
+- **Résolution** : résolution d'échantillonnage (pm/px).
 
 ---
 

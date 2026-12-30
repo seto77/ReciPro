@@ -174,7 +174,7 @@ Bloch-Wellen-STEM ist schnell für hochperiodische, perfekte Kristalle und eigne
 ## Praktische Parameter
 
 - **Strahlzahl**: Bei „Je Richtung“ reagieren hochfrequente Bildanteile und Channeling empfindlich auf **Wellen**. „Gemeinsame Matrix“ wählt den Bereich der Wellen automatisch.
-- **Dickenschritt** — Bei „Je Richtung“ die Schichtdicke halbieren und die Ergebnisse vergleichen. „Gemeinsame Matrix“ wählt die Tiefenschritte automatisch.
+- **Dickenschritt** : Bei „Je Richtung“ die Schichtdicke halbieren und die Ergebnisse vergleichen. „Gemeinsame Matrix“ wählt die Tiefenschritte automatisch.
 - **Winkelauflösung**: Normalerweise **Auto** verwenden. Die Anzahl der Richtungen wächst umgekehrt proportional zum Quadrat der Schrittweite; bei **Je Richtung** hat diese Einstellung daher den größten Einfluss auf die Rechenzeit (siehe [Winkelabtastung der Sonde](#angular-sampling)).
 
 ## Siehe auch

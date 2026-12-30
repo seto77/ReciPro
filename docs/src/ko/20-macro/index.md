@@ -92,7 +92,7 @@ ReciPro에는 스크립트를 통해 결정 연산, 회절 시뮬레이션, 이�
 
 ### 사용 불가
 
-- **`input()`** — 표준 입력이 없습니다.
+- **`input()`** : 표준 입력이 없습니다.
 - **C 확장 패키지**: `numpy`, `scipy`, `pandas`, `matplotlib` — IronPython과 호환되지 않습니다.
 
 ---

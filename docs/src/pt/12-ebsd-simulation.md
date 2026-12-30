@@ -96,7 +96,7 @@ A vista 3D mostra essa geometria. A placa cinza é a amostra, a placa retangular
 
 As distribuições dos elétrons retroespalhados obtidas por Monte Carlo. **Simular** as recalcula. Enquanto um Monte Carlo estiver em execução (incluindo a primeira etapa de **Criar master pattern**), não é possível iniciar outro; aguarde ou pressione **Parar**.
 
-- **Estereograma** — histograma das direções de saída dos elétrons retroespalhados. O centro corresponde à normal à superfície. O contorno amarelo delimita a região coberta pelo detector. **Desenhar eixos** sobrepõe os eixos cristalinos ao gráfico. Use **Min**, **Max** e **Cor** para ajustar a escala de cores. **Resolução** define a resolução angular nominal do histograma. O raio da projeção de área igual é dividido em partes iguais, por isso a largura angular varia com a posição.
+- **Estereograma** : histograma das direções de saída dos elétrons retroespalhados. O centro corresponde à normal à superfície. O contorno amarelo delimita a região coberta pelo detector. **Desenhar eixos** sobrepõe os eixos cristalinos ao gráfico. Use **Min**, **Max** e **Cor** para ajustar a escala de cores. **Resolução** define a resolução angular nominal do histograma. O raio da projeção de área igual é dividido em partes iguais, por isso a largura angular varia com a posição.
 - **ΔE (keV)** : distribuição da perda de energia dos elétrons retroespalhados.
 - **Profundidade (nm)** : distribuição da profundidade da fonte dos elétrons retroespalhados detectados, conforme definida por **Profundidade da fonte (MC)** (padrão: o último evento de espalhamento inelástico). A mesma definição pondera o master pattern.
 

@@ -95,13 +95,13 @@ $$\lambda_\text{in}(E) = \frac{E}{E_p^2\left[\beta_\text{T}\ln(\gamma_\text{T} E
 
 ### 两种射程
 
-- **CSDA 射程** —— 电子减速过程中经过的总路径长度，由阻止本领的倒数按能量积分得到（连续减速近似，continuous-slowing-down approximation）：
+- **CSDA 射程**：电子减速过程中经过的总路径长度，由阻止本领的倒数按能量积分得到（连续减速近似，continuous-slowing-down approximation）：
 
 $$R_\text{CSDA} = \int_{E_\text{cut}}^{E_0} \frac{dE}{S(E)}.$$
 
 （低于低能量截断 $E_\text{cut}$ 时，上文的 Bethe 形式不再成立。）
 
-- **Kanaya–Okayama 射程** —— **穿透深度**（而非路径长度）的经验估计，考虑了散射引起的方向改变：
+- **Kanaya–Okayama 射程**：**穿透深度**（而非路径长度）的经验估计，考虑了散射引起的方向改变：
 
 $$R_\text{KO}\,[\mu\text{m}] = 0.0276\,\frac{A\,E_0^{1.67}}{\rho\,Z^{0.89}}, \qquad (E_0\ \text{in keV}).$$
 

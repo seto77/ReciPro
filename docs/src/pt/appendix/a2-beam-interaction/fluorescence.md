@@ -14,8 +14,8 @@ $$E_\gamma = E_B(\text{inner shell}) - E_B(\text{outer shell}),$$
 
 e é, portanto, característica do elemento:
 
-- **Linhas K** — vacância na camada $K$ preenchida a partir de $L$ ($K\alpha$) ou $M$ ($K\beta$).
-- **Linhas L** — vacância na camada $L$ preenchida a partir de $M$/$N$ ($L\alpha$, $L\beta$, …).
+- **Linhas K** : vacância na camada $K$ preenchida a partir de $L$ ($K\alpha$) ou $M$ ($K\beta$).
+- **Linhas L** : vacância na camada $L$ preenchida a partir de $M$/$N$ ($L\alpha$, $L\beta$, …).
 
 As regras de seleção determinam quais transições são permitidas por dipolo elétrico (linhas proibidas, multipolares e satélites mais fracas também existem). As energias das linhas seguem a **lei de Moseley**; na aproximação hidrogenoide blindada,
 

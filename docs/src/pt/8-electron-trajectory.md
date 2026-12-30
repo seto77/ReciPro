@@ -56,11 +56,11 @@ As trajetórias dos elétrons retroespalhados são desenhadas em **vermelho**, e
 
 A seção de choque, o livre caminho médio elástico e o poder de freamento são valores do modelo na energia incidente do último cálculo. A seção de choque e o poder de freamento trazem entre colchetes o nome do modelo usado.
 
-- **Seção de choque elástica (σ_E)** (nm²) — seção de choque elástica total por átomo.
-- **Livre caminho médio elástico (λ)** (nm) — distância média entre eventos de espalhamento elástico.
-- **Poder de freamento (dE/ds)** (eV/nm, negativo) — variação da energia do elétron por unidade de comprimento de trajetória.
-- **Coeficiente de elétrons retroespalhados, η** (%) — a fração dos elétrons incidentes que escapam pela superfície de entrada com energia superior a 2 keV. O contraste das imagens BSE se baseia nessa grandeza.
-- **Energia média de BSE** (keV) — energia média dos elétrons retroespalhados no momento em que escapam. Exibida como “-” quando nenhum elétron é retroespalhado.
+- **Seção de choque elástica (σ_E)** (nm²) : seção de choque elástica total por átomo.
+- **Livre caminho médio elástico (λ)** (nm) : distância média entre eventos de espalhamento elástico.
+- **Poder de freamento (dE/ds)** (eV/nm, negativo) : variação da energia do elétron por unidade de comprimento de trajetória.
+- **Coeficiente de elétrons retroespalhados, η** (%) : a fração dos elétrons incidentes que escapam pela superfície de entrada com energia superior a 2 keV. O contraste das imagens BSE se baseia nessa grandeza.
+- **Energia média de BSE** (keV) : energia média dos elétrons retroespalhados no momento em que escapam. Exibida como “-” quando nenhum elétron é retroespalhado.
 
 ---
 

@@ -56,11 +56,11 @@ Les trajectoires des électrons rétrodiffusés sont tracées en **rouge**, cell
 
 La section efficace, le libre parcours moyen élastique et le pouvoir d'arrêt sont des valeurs de modèle à l'énergie incidente du dernier calcul. La section efficace et le pouvoir d'arrêt portent entre crochets le nom du modèle utilisé.
 
-- **Section efficace élastique (σ_E)** (nm²) — section efficace élastique totale par atome.
-- **Libre parcours moyen élastique (λ)** (nm) — distance moyenne entre deux événements de diffusion élastique.
-- **Pouvoir d'arrêt (dE/ds)** (eV/nm, négatif) — variation de l'énergie de l'électron par unité de longueur de trajet.
-- **Coefficient de rétrodiffusion électronique, η** (%) — fraction des électrons incidents qui ressortent par la surface d'entrée avec une énergie strictement supérieure à 2 keV. Le contraste de l'imagerie BSE repose sur cette grandeur.
-- **Énergie BSE moyenne** (keV) — énergie moyenne des électrons rétrodiffusés au moment de leur échappement. Affichée « - » lorsqu'aucun électron n'est rétrodiffusé.
+- **Section efficace élastique (σ_E)** (nm²) : section efficace élastique totale par atome.
+- **Libre parcours moyen élastique (λ)** (nm) : distance moyenne entre deux événements de diffusion élastique.
+- **Pouvoir d'arrêt (dE/ds)** (eV/nm, négatif) : variation de l'énergie de l'électron par unité de longueur de trajet.
+- **Coefficient de rétrodiffusion électronique, η** (%) : fraction des électrons incidents qui ressortent par la surface d'entrée avec une énergie strictement supérieure à 2 keV. Le contraste de l'imagerie BSE repose sur cette grandeur.
+- **Énergie BSE moyenne** (keV) : énergie moyenne des électrons rétrodiffusés au moment de leur échappement. Affichée « - » lorsqu'aucun électron n'est rétrodiffusé.
 
 ---
 

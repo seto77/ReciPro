@@ -174,7 +174,7 @@ Le STEM par ondes de Bloch est rapide pour les cristaux parfaits hautement péri
 ## Paramètres pratiques
 
 - **Nombre de faisceaux** : Avec « Par direction », les composantes haute fréquence de l'image et la canalisation (channeling) sont sensibles à **Ondes**. « Matrice commune » choisit automatiquement la plage des ondes.
-- **Pas d'épaisseur** — Pour « Par direction », divisez par deux l’épaisseur des tranches et comparez les résultats. « Matrice commune » choisit automatiquement les pas en profondeur.
+- **Pas d'épaisseur** : Pour « Par direction », divisez par deux l’épaisseur des tranches et comparez les résultats. « Matrice commune » choisit automatiquement les pas en profondeur.
 - **Résolution angulaire** : Normalement, utilisez **Auto**. Le nombre de directions croît comme l'inverse du carré du pas, ce qui en fait, en mode **Par direction**, le principal levier sur le temps de calcul (voir [Échantillonnage angulaire de la sonde](#angular-sampling)).
 
 ## Voir aussi

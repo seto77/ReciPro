@@ -104,7 +104,7 @@ Los botones de opción eligen la magnitud representada frente a la energía del 
 
 - **µ/ρ** es el coeficiente de atenuación **másico** (cm²/g), mostrado como el **total** y sus componentes **photo**, **Rayleigh** y **Compton**.
 - **µ** es el coeficiente de atenuación **lineal** $\mu = (\mu/\rho)\cdot\rho$ (cm⁻¹). La intensidad transmitida sigue $I = I_0\,e^{-\mu t}$.
-- **T %** — la **transmisión** $T = e^{-\mu t}$ en porcentaje para el espesor de muestra **t** fijado en el campo **Espesor t** (µm, por defecto 100 µm); úselo para juzgar un espesor de muestra razonable.
+- **T %** : la **transmisión** $T = e^{-\mu t}$ en porcentaje para el espesor de muestra **t** fijado en el campo **Espesor t** (µm, por defecto 100 µm); úselo para juzgar un espesor de muestra razonable.
 
 La tabla escalar de la izquierda enumera, a la energía actual: **µ/ρ (total)**, **µ (lineal)**, **Longitud de atenuación** ($1/\mu$), **HVL** (capa hemirreductora, $\ln 2/\mu$), **Transmisión** al espesor *t*, **µ_en/ρ** (coeficiente de absorción de energía másico), **δ** y **β** del índice de refracción complejo ($n = 1-\delta+i\beta$), el ángulo **θc (crítico)** de reflexión externa total y la **SLD de rayos X (Re)** (densidad de longitud de dispersión). La tabla inferior enumera, para cada elemento, las energías de los bordes de absorción **K** y **L3** (columna **Borde**) y sus relaciones de salto (columna **Salto**).
 
@@ -112,12 +112,12 @@ La tabla escalar de la izquierda enumera, a la energía actual: **µ/ρ (total)*
 
 Los botones de opción eligen la magnitud representada frente a la energía del haz (1–50 keV; la vista inicial muestra 0–20 keV). Una energía fuera de este intervalo se indica en el título del gráfico, p. ej. *(200 keV actuales fuera de rango)*.
 
-- **Todo (normalizado)** — superpone la sección eficaz elástica, el recorrido libre medio elástico y el poder de frenado, cada uno reescalado a su propio máximo.
-- **σ elástica (nm²)** — sección eficaz de dispersión elástica: la probabilidad de que un solo átomo disperse elásticamente el electrón.
-- **MFP elástico (nm)** — recorrido libre medio elástico: la distancia media entre sucesos de dispersión elástica.
-- **|dE/ds| (keV/nm)** — magnitud del poder de frenado: la energía perdida por nanómetro de recorrido.
-- **IMFP (nm)** — recorrido libre medio inelástico: la distancia media entre sucesos de dispersión inelástica.
-- **Alcance CSDA (µm)** — la longitud de la trayectoria hasta 0,2 keV en la aproximación de frenado continuo.
+- **Todo (normalizado)** : superpone la sección eficaz elástica, el recorrido libre medio elástico y el poder de frenado, cada uno reescalado a su propio máximo.
+- **σ elástica (nm²)** : sección eficaz de dispersión elástica — la probabilidad de que un solo átomo disperse elásticamente el electrón.
+- **MFP elástico (nm)** : recorrido libre medio elástico — la distancia media entre sucesos de dispersión elástica.
+- **|dE/ds| (keV/nm)** : magnitud del poder de frenado — la energía perdida por nanómetro de recorrido.
+- **IMFP (nm)** : recorrido libre medio inelástico — la distancia media entre sucesos de dispersión inelástica.
+- **Alcance CSDA (µm)** : la longitud de la trayectoria hasta 0,2 keV en la aproximación de frenado continuo.
 
 La tabla escalar enumera estos valores a la energía actual, junto con la longitud de onda **λ (electrón)**, la energía del plasma **E de plasma** y la energía media de excitación **J**, los valores medios **Z, A** y el **alcance** de Kanaya–Okayama (una estimación de la profundidad de penetración). La tabla por elemento da la fracción atómica de cada elemento y la sección eficaz elástica σ. Las secciones eficaces elásticas usan los datos **NIST Mott** (50 eV–36 keV) y recurren a **screened Rutherford** por encima de 36 keV.
 

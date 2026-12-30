@@ -376,6 +376,7 @@ Gli strumenti di ReciPro usati dall’assistente IA, con i valori predefiniti e 
     | `job_list` | Calcoli salvati sul PC, dal più recente (20 per impostazione predefinita, fino a 100). Imposta `state` su `active` per vedere solo quelli non terminati. |
     | `job_cancel` | Annulla un calcolo. `cancelling` indica che la richiesta è stata accettata, `cancelled` che il calcolo si è arrestato. |
     | `show_result` | Apre un simulatore di ReciPro con il cristallo e le condizioni di un calcolo terminato (SAED, CBED, STEM, HRTEM). Il calcolo viene ripetuto, quindi i risultati possono differire da quelli salvati. Per la SAED dinamica usa l’ultimo spessore della serie. Il calcolo HRTEM parte automaticamente se le impostazioni si possono trasferire fedelmente. Per lo STEM premi **Simula**. Per la CBED si trasferiscono solo il cristallo, l’orientazione e la tensione di accelerazione: passa al fascio convergente e inserisci di nuovo le impostazioni. Alla chiusura questa istanza di ReciPro non salva le impostazioni e l’elenco dei cristalli. Le macro modificate vengono salvate. |
+    | `check_for_updates` | Indica se è disponibile una versione più recente di ReciPro. Non la scarica e non la installa. |
 
 Per SAED, CBED, STEM e HRTEM il valore predefinito di `zone` è [001]. L’asse di zona punta verso l’osservatore (+Z) e gli elettroni viaggiano lungo −Z. Per i cristalli in assi esagonali (a = b, α = β = 90°, γ = 120°) puoi anche usare quattro indici [UVTW], dove U + V + T = 0, per esempio [0001]. Usa tre indici per `up_hkl` e per `reflections` della SAED.
 

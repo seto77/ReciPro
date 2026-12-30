@@ -14,8 +14,8 @@ $$E_\gamma = E_B(\text{inner shell}) - E_B(\text{outer shell}),$$
 
 und somit charakteristisch für das Element:
 
-- **K-Linien** — Leerstelle in der $K$-Schale, aufgefüllt aus $L$ ($K\alpha$) oder $M$ ($K\beta$).
-- **L-Linien** — Leerstelle in der $L$-Schale, aufgefüllt aus $M$/$N$ ($L\alpha$, $L\beta$, …).
+- **K-Linien** : Leerstelle in der $K$-Schale, aufgefüllt aus $L$ ($K\alpha$) oder $M$ ($K\beta$).
+- **L-Linien** : Leerstelle in der $L$-Schale, aufgefüllt aus $M$/$N$ ($L\alpha$, $L\beta$, …).
 
 Die Auswahlregeln bestimmen, welche Übergänge als elektrische Dipolübergänge erlaubt sind (daneben gibt es schwächere verbotene Linien, Multipol- und Satellitenlinien). Die Linienenergien folgen dem **Moseley-Gesetz**; in der abgeschirmt-wasserstoffartigen Näherung,
 

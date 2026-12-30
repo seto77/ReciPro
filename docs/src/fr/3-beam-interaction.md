@@ -102,9 +102,9 @@ Le tableau donne les réflexions du cristal, avec leur **facteur de structure** 
 
 Les boutons radio choisissent la grandeur tracée en fonction de l'énergie des photons (1–60 keV). La ligne verticale marque l'énergie actuelle ; si elle est hors de cette plage, le titre du graphique l'indique, p. ex. *(0,5 keV actuels hors plage)*.
 
-- **µ/ρ** — le coefficient d'atténuation **massique** (cm²/g) : la valeur **totale** avec ses composantes **photo**, **Rayleigh** et **Compton**.
-- **µ** — le coefficient d'atténuation **linéaire** $\mu = (\mu/\rho)\cdot\rho$ (cm⁻¹). L'intensité transmise suit $I = I_0\,e^{-\mu t}$.
-- **T %** — la **transmission** $T = e^{-\mu t}$ en pourcentage pour l'épaisseur d'échantillon **t** réglée dans le champ **Épaisseur t** (µm, 100 µm par défaut) ; utile pour juger d'une épaisseur d'échantillon raisonnable.
+- **µ/ρ** : le coefficient d'atténuation **massique** (cm²/g) — la valeur **totale** avec ses composantes **photo**, **Rayleigh** et **Compton**.
+- **µ** : le coefficient d'atténuation **linéaire** $\mu = (\mu/\rho)\cdot\rho$ (cm⁻¹). L'intensité transmise suit $I = I_0\,e^{-\mu t}$.
+- **T %** : la **transmission** $T = e^{-\mu t}$ en pourcentage pour l'épaisseur d'échantillon **t** réglée dans le champ **Épaisseur t** (µm, 100 µm par défaut) ; utile pour juger d'une épaisseur d'échantillon raisonnable.
 
 Le tableau scalaire à gauche liste, à l'énergie actuelle : **µ/ρ (total)**, **µ (linéaire)**, **Longueur d'atténuation** ($1/\mu$), **HVL** (couche de demi-atténuation, $\ln 2/\mu$), **Transmission** à l'épaisseur *t*, **µ_en/ρ** (coefficient d'absorption d'énergie massique), **δ** et **β** de l'indice de réfraction complexe ($n = 1-\delta+i\beta$), l'angle **θc (critique)** de réflexion totale externe et la partie réelle de la densité de longueur de diffusion (**SLD rayons X (Re)**). Le tableau inférieur liste les énergies de **seuil** d'absorption **K** et **L3** ainsi que leurs rapports de **Saut** pour chaque élément.
 
@@ -112,12 +112,12 @@ Le tableau scalaire à gauche liste, à l'énergie actuelle : **µ/ρ (total)**,
 
 Les boutons radio choisissent la grandeur tracée en fonction de l'énergie du faisceau (1–50 keV ; la vue initiale montre 0–20 keV). Une énergie hors de cette plage est signalée dans le titre du graphique, p. ex. *(200 keV actuels hors plage)*.
 
-- **Tous (normalisés)** — superpose la section efficace élastique, le libre parcours moyen élastique et le pouvoir d'arrêt, chacun remis à l'échelle de son propre maximum.
-- **σ élastique (nm²)** — section efficace de diffusion élastique : la probabilité qu'un seul atome diffuse élastiquement l'électron.
-- **MFP élastique (nm)** — libre parcours moyen élastique : la distance moyenne entre deux événements de diffusion élastique.
-- **|dE/ds| (keV/nm)** — norme du pouvoir d'arrêt : l'énergie perdue par nanomètre parcouru.
-- **IMFP (nm)** — libre parcours moyen inélastique : la distance moyenne entre deux événements de diffusion inélastique.
-- **Portée CSDA (µm)** — longueur du trajet jusqu'à 0,2 keV dans l'approximation du ralentissement continu.
+- **Tous (normalisés)** : superpose la section efficace élastique, le libre parcours moyen élastique et le pouvoir d'arrêt, chacun remis à l'échelle de son propre maximum.
+- **σ élastique (nm²)** : section efficace de diffusion élastique — la probabilité qu'un seul atome diffuse élastiquement l'électron.
+- **MFP élastique (nm)** : libre parcours moyen élastique — la distance moyenne entre deux événements de diffusion élastique.
+- **|dE/ds| (keV/nm)** : norme du pouvoir d'arrêt — l'énergie perdue par nanomètre parcouru.
+- **IMFP (nm)** : libre parcours moyen inélastique — la distance moyenne entre deux événements de diffusion inélastique.
+- **Portée CSDA (µm)** : longueur du trajet jusqu'à 0,2 keV dans l'approximation du ralentissement continu.
 
 Le tableau scalaire liste ces valeurs à l'énergie actuelle, ainsi que la longueur d’onde **λ (électron)**, l’énergie du plasma **E plasma** et l'énergie d'excitation moyenne **J**, les **Z, A** moyens et la **portée** de Kanaya–Okayama (une estimation de la profondeur de pénétration). Le tableau par élément donne, pour chaque élément, la fraction atomique et la section efficace élastique σ. Les sections efficaces élastiques utilisent les données **NIST Mott** (50 eV–36 keV) et se rabattent sur le **screened Rutherford** au-dessus de 36 keV.
 

@@ -102,9 +102,9 @@ Wie tief der Strahl in das Material eindringt und wie er Energie verliert. Zu de
 
 Die Optionsfelder wählen die gegen die Photonenenergie (1–60 keV) dargestellte Größe. Die vertikale Linie markiert die aktuelle Energie; liegt diese außerhalb des Bereichs, vermerkt dies der Diagrammtitel, z. B. *(aktuelle 0.5 keV außerhalb des Bereichs)*.
 
-- **µ/ρ** — der **Massenschwächungskoeffizient** (cm²/g), dargestellt als **total** zusammen mit seinen Komponenten **photo**, **Rayleigh** und **Compton**.
-- **µ** — der **lineare** Schwächungskoeffizient $\mu = (\mu/\rho)\cdot\rho$ (cm⁻¹). Die transmittierte Intensität folgt $I = I_0\,e^{-\mu t}$.
-- **T %** — die **Transmission** $T = e^{-\mu t}$ in Prozent für die Probendicke **t**, die im Feld **Dicke t** (µm, Standard 100 µm) eingestellt ist; verwenden Sie dies, um eine sinnvolle Probendicke zu beurteilen.
+- **µ/ρ** : der **Massenschwächungskoeffizient** (cm²/g), dargestellt als **total** zusammen mit seinen Komponenten **photo**, **Rayleigh** und **Compton**.
+- **µ** : der **lineare** Schwächungskoeffizient $\mu = (\mu/\rho)\cdot\rho$ (cm⁻¹). Die transmittierte Intensität folgt $I = I_0\,e^{-\mu t}$.
+- **T %** : die **Transmission** $T = e^{-\mu t}$ in Prozent für die Probendicke **t**, die im Feld **Dicke t** (µm, Standard 100 µm) eingestellt ist; verwenden Sie dies, um eine sinnvolle Probendicke zu beurteilen.
 
 Die Skalartabelle links listet bei der aktuellen Energie auf: **µ/ρ (gesamt)**, **µ (linear)**, **Schwächungslänge** ($1/\mu$), **HVL** (Halbwertsschichtdicke, $\ln 2/\mu$), **Transmission** bei Dicke *t*, **µ_en/ρ** (Massen-Energieabsorptionskoeffizient), **δ** und **β** des komplexen Brechungsindex ($n = 1-\delta+i\beta$), den Grenzwinkel **θc (kritisch)** für Totalreflexion an der Außenfläche sowie den Realteil der Streulängendichte **Röntgen-SLD (Re)**. Die untere Tabelle listet für jedes Element die Energien der Absorptionskanten (**Kante**) **K** und **L3** sowie deren Sprungverhältnisse (**Sprung**) auf.
 
@@ -112,11 +112,11 @@ Die Skalartabelle links listet bei der aktuellen Energie auf: **µ/ρ (gesamt)**
 
 Die Optionsfelder wählen die gegen die Strahlenergie dargestellte Größe (1–50 keV; die Anfangsansicht zeigt 0–20 keV). Eine Energie außerhalb dieses Bereichs wird im Diagrammtitel vermerkt, z. B. *(aktuelle 200 keV außerhalb des Bereichs)*.
 
-- **Alle (normiert)** — überlagert den elastischen Streuquerschnitt, die elastische mittlere freie Weglänge und das Bremsvermögen, jeweils auf ihr eigenes Maximum skaliert.
-- **σ elastisch (nm²)** — elastischer Streuquerschnitt: wie wahrscheinlich ein einzelnes Atom das Elektron elastisch streut.
-- **Elastische MFP (nm)** — elastische mittlere freie Weglänge: die durchschnittliche Strecke zwischen elastischen Streuereignissen.
-- **|dE/ds| (keV/nm)** — Betrag des Bremsvermögens: der Energieverlust pro Nanometer Weg.
-- **IMFP (nm)** — inelastische mittlere freie Weglänge: die durchschnittliche Strecke zwischen inelastischen Streuereignissen.
+- **Alle (normiert)** : überlagert den elastischen Streuquerschnitt, die elastische mittlere freie Weglänge und das Bremsvermögen, jeweils auf ihr eigenes Maximum skaliert.
+- **σ elastisch (nm²)** : elastischer Streuquerschnitt — wie wahrscheinlich ein einzelnes Atom das Elektron elastisch streut.
+- **Elastische MFP (nm)** : elastische mittlere freie Weglänge — die durchschnittliche Strecke zwischen elastischen Streuereignissen.
+- **|dE/ds| (keV/nm)** : Betrag des Bremsvermögens — der Energieverlust pro Nanometer Weg.
+- **IMFP (nm)** : inelastische mittlere freie Weglänge — die durchschnittliche Strecke zwischen inelastischen Streuereignissen.
 - **Reichweite CSDA (µm)** – die Weglänge bis hinab zu 0,2 keV in der Näherung kontinuierlicher Abbremsung.
 
 Die Skalartabelle listet diese Werte bei der aktuellen Energie auf, zusammen mit der Wellenlänge **λ (Elektron)**, der Plasmaenergie **Plasma-E** und der mittleren Anregungsenergie **J**, dem mittleren **Z, A** und der Kanaya–Okayama-**Reichweite** (einer Schätzung der Eindringtiefe). Die Tabelle pro Element gibt für jedes Element den Atomanteil und den elastischen Streuquerschnitt σ an. Die elastischen Streuquerschnitte verwenden die **NIST Mott**-Daten (50 eV–36 keV) und greifen oberhalb von 36 keV auf **screened Rutherford** zurück.

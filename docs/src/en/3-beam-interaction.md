@@ -102,9 +102,9 @@ How far the beam penetrates the material and how it loses energy. For the defini
 
 The radio buttons choose the quantity plotted against photon energy (1–60 keV). The vertical line marks the current energy; if it is outside this range, the graph title says so, e.g. *(current 0.5 keV is out of range)*.
 
-- **µ/ρ** — the **mass** attenuation coefficient (cm²/g), shown as the **total** together with its **photo**, **Rayleigh**, and **Compton** components.
-- **µ** — the **linear** attenuation coefficient $\mu = (\mu/\rho)\cdot\rho$ (cm⁻¹). The transmitted intensity follows $I = I_0\,e^{-\mu t}$.
-- **T %** — the **transmission** $T = e^{-\mu t}$ in percent for the sample thickness **t** set in the **Thickness t** box (µm, default 100 µm); use this to judge a sensible sample thickness.
+- **µ/ρ** : the **mass** attenuation coefficient (cm²/g), shown as the **total** together with its **photo**, **Rayleigh**, and **Compton** components.
+- **µ** : the **linear** attenuation coefficient $\mu = (\mu/\rho)\cdot\rho$ (cm⁻¹). The transmitted intensity follows $I = I_0\,e^{-\mu t}$.
+- **T %** : the **transmission** $T = e^{-\mu t}$ in percent for the sample thickness **t** set in the **Thickness t** box (µm, default 100 µm); use this to judge a sensible sample thickness.
 
 The scalar table on the left lists, at the current energy: **µ/ρ (total)**, **µ (linear)**, **Attenuation length** ($1/\mu$), **HVL** (half-value layer, $\ln 2/\mu$), **Transmission** at thickness *t*, **µ_en/ρ** (mass energy-absorption coefficient), **δ** and **β** of the complex refractive index ($n = 1-\delta+i\beta$), the **θc (critical)** angle for total external reflection, and the real **X-ray SLD** (scattering-length density). The lower table lists the **K** and **L3** absorption **edge** energies and their **Jump** ratios for each element.
 
@@ -112,12 +112,12 @@ The scalar table on the left lists, at the current energy: **µ/ρ (total)**, **
 
 The radio buttons choose the quantity plotted against beam energy (1–50 keV; the initial view shows 0–20 keV). An energy outside this range is noted in the graph title, e.g. *(current 200 keV is out of range)*.
 
-- **All (normalized)** — overlays the elastic cross section, the elastic mean free path and the stopping power, each rescaled to its own maximum.
-- **σ elastic (nm²)** — elastic scattering cross section: how likely a single atom is to scatter the electron elastically.
-- **Elastic MFP (nm)** — elastic mean free path: the average distance between elastic scattering events.
-- **|dE/ds| (keV/nm)** — stopping power magnitude: the energy lost per nanometre of travel.
-- **IMFP (nm)** — inelastic mean free path: the average distance between inelastic scattering events.
-- **Range CSDA (µm)** — the path length down to 0.2 keV in the continuous slowing-down approximation.
+- **All (normalized)** : overlays the elastic cross section, the elastic mean free path and the stopping power, each rescaled to its own maximum.
+- **σ elastic (nm²)** : elastic scattering cross section — how likely a single atom is to scatter the electron elastically.
+- **Elastic MFP (nm)** : elastic mean free path — the average distance between elastic scattering events.
+- **|dE/ds| (keV/nm)** : stopping power magnitude — the energy lost per nanometre of travel.
+- **IMFP (nm)** : inelastic mean free path — the average distance between inelastic scattering events.
+- **Range CSDA (µm)** : the path length down to 0.2 keV in the continuous slowing-down approximation.
 
 The scalar table lists these values at the current energy, together with the **wavelength**, the **Plasma E** and mean excitation energy **J**, the mean **Z, A**, and the Kanaya–Okayama **range** (an estimate of the penetration depth). The per-element table gives each element's atomic fraction and elastic cross section σ. The elastic cross sections use the **NIST Mott** data (50 eV–36 keV) and fall back to **screened Rutherford** above 36 keV.
 

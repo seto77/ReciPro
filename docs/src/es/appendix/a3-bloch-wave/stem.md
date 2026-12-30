@@ -174,7 +174,7 @@ El STEM por ondas de Bloch es rápido para cristales altamente periódicos y per
 ## Parámetros prácticos
 
 - **Número de haces**: Con «Por dirección», las componentes de alta frecuencia de la imagen y la canalización de los electrones son sensibles a **Ondas**. «Matriz común» elige automáticamente el intervalo de ondas.
-- **Paso de espesor** — Con «Por dirección», reduzca a la mitad el espesor de capa y compare los resultados. «Matriz común» elige automáticamente los pasos en profundidad.
+- **Paso de espesor** : Con «Por dirección», reduzca a la mitad el espesor de capa y compare los resultados. «Matriz común» elige automáticamente los pasos en profundidad.
 - **Resolución angular**: Normalmente, use **Auto**. El número de direcciones crece con el inverso del cuadrado del paso, por lo que en el modo **Por dirección** es el ajuste que más influye en el tiempo de cálculo (véase [Muestreo angular de la sonda](#angular-sampling)).
 
 ## Véase también

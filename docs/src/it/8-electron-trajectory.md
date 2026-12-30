@@ -56,11 +56,11 @@ Le traiettorie degli elettroni retrodiffusi sono disegnate in **rosso**, quelle 
 
 La sezione d'urto, il libero cammino medio elastico e il potere frenante sono valori del modello all'energia incidente dell'ultimo calcolo. La sezione d'urto e il potere frenante riportano tra parentesi il nome del modello usato.
 
-- **Sezione d'urto elastica (σ_E)** (nm²) — sezione d'urto elastica totale per atomo.
-- **Libero cammino medio elastico (λ)** (nm) — distanza media tra eventi di diffusione elastica.
-- **Potere frenante (dE/ds)** (eV/nm, negativo) — variazione dell'energia dell'elettrone per unità di cammino.
-- **Coefficiente di elettroni retrodiffusi, η** (%) — la frazione di elettroni incidenti che escono dalla superficie di ingresso con energia superiore a 2 keV. Su questa grandezza si basa il contrasto delle immagini BSE.
-- **Energia media BSE** (keV) — energia media degli elettroni retrodiffusi nel momento in cui escono. Viene mostrato «-» quando nessun elettrone è retrodiffuso.
+- **Sezione d'urto elastica (σ_E)** (nm²) : sezione d'urto elastica totale per atomo.
+- **Libero cammino medio elastico (λ)** (nm) : distanza media tra eventi di diffusione elastica.
+- **Potere frenante (dE/ds)** (eV/nm, negativo) : variazione dell'energia dell'elettrone per unità di cammino.
+- **Coefficiente di elettroni retrodiffusi, η** (%) : la frazione di elettroni incidenti che escono dalla superficie di ingresso con energia superiore a 2 keV. Su questa grandezza si basa il contrasto delle immagini BSE.
+- **Energia media BSE** (keV) : energia media degli elettroni retrodiffusi nel momento in cui escono. Viene mostrato «-» quando nessun elettrone è retrodiffuso.
 
 ---
 

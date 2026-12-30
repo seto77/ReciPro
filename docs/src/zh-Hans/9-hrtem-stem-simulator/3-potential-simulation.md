@@ -20,7 +20,7 @@
 
 ![TEM 条件](../../assets/cap-zh-Hans-auto/FormImageSimulator.splitContainer1.groupBoxOpticalProperty.groupBoxTEMConditions.png)
 
-- **加速电压** — 加速电压 (kV)。它确定电子波长，并用于计算势的傅里叶系数 $U_g$。
+- **加速电压**：加速电压 (kV)。它确定电子波长，并用于计算势的傅里叶系数 $U_g$。
 
 > **Defocus、Cs、Cc、β、ΔV 和 CTF 在势模式下不激活**，并显示为灰色。
 
@@ -54,8 +54,8 @@ $U_g$ 与 $U'_g$ 可以同时显示（每勾选一项就会增加一个窗格）
 
 ![图像属性](../../assets/cap-zh-Hans-auto/FormImageSimulator.splitContainer1.groupBoxSimulation.panelModeOptions.panelImageProperties.groupBoxImageProperty.png)
 
-- **尺寸 (宽×高)** — 生成图像的像素尺寸（默认 512×512）。
-- **分辨率** — 采样分辨率（pm/px）。
+- **尺寸 (宽×高)**：生成图像的像素尺寸（默认 512×512）。
+- **分辨率**：采样分辨率（pm/px）。
 
 ---
 

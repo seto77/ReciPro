@@ -40,8 +40,8 @@ $$\left(\frac{\mu}{\rho}\right)_\text{mix} = \sum_i w_i\left(\frac{\mu}{\rho}\ri
 con $w_i$ las fracciones de masa y $n_i$ las densidades numéricas. Las tres componentes son:
 
 - **Fotoabsorción** $\tau$ — un fotón se absorbe y expulsa un electrón ligado. Domina a baja energía y decae aproximadamente como $\tau/\rho \propto Z^{3\!-\!4}/E^{3}$ entre bordes. La expulsión de un electrón de capa interna puede dar lugar a [fluorescencia](fluorescence.md).
-- **Dispersión Rayleigh (coherente)** — dispersión elástica por electrones ligados, relacionada con el factor de forma coherente $F(q)$.
-- **Dispersión Compton (incoherente)** — dispersión inelástica por electrones débilmente ligados, relacionada con la función incoherente $S(q)$; su parte en la atenuación crece con la energía del fotón. El fotón dispersado se desplaza en longitud de onda en
+- **Dispersión Rayleigh (coherente)** : dispersión elástica por electrones ligados, relacionada con el factor de forma coherente $F(q)$.
+- **Dispersión Compton (incoherente)** : dispersión inelástica por electrones débilmente ligados, relacionada con la función incoherente $S(q)$; su parte en la atenuación crece con la energía del fotón. El fotón dispersado se desplaza en longitud de onda en
 
 $$\Delta\lambda = \lambda' - \lambda = \frac{h}{m_e c}\,(1-\cos\varphi).$$
 
@@ -95,13 +95,13 @@ con $E$ en eV, $\lambda_\text{in}$ en Å, $E_p$ la **energía de plasmón**, y l
 
 ### Dos tipos de alcance
 
-- **Alcance CSDA** — la longitud total de la trayectoria del electrón mientras se frena, obtenida al integrar el inverso del poder de frenado respecto a la energía (aproximación de frenado continuo):
+- **Alcance CSDA** : la longitud total de la trayectoria del electrón mientras se frena, obtenida al integrar el inverso del poder de frenado respecto a la energía (aproximación de frenado continuo):
 
 $$R_\text{CSDA} = \int_{E_\text{cut}}^{E_0} \frac{dE}{S(E)}.$$
 
 (Por debajo del valor de corte de baja energía $E_\text{cut}$, la forma de Bethe anterior ya no se cumple.)
 
-- **Alcance de Kanaya–Okayama** — una estimación empírica de la **profundidad de penetración** (no de la longitud de recorrido) que tiene en cuenta los cambios de dirección por la dispersión:
+- **Alcance de Kanaya–Okayama** : una estimación empírica de la **profundidad de penetración** (no de la longitud de recorrido) que tiene en cuenta los cambios de dirección por la dispersión:
 
 $$R_\text{KO}\,[\mu\text{m}] = 0.0276\,\frac{A\,E_0^{1.67}}{\rho\,Z^{0.89}}, \qquad (E_0\ \text{in keV}).$$
 

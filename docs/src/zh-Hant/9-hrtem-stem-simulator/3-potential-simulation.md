@@ -20,7 +20,7 @@
 
 ![TEM 條件](../../assets/cap-zh-Hant-auto/FormImageSimulator.splitContainer1.groupBoxOpticalProperty.groupBoxTEMConditions.png)
 
-- **加速電壓** — 加速電壓 (kV)。它決定電子波長，並用於計算位能的傅立葉係數 $U_g$。
+- **加速電壓**：加速電壓 (kV)。它決定電子波長，並用於計算位能的傅立葉係數 $U_g$。
 
 > **Defocus、Cs、Cc、β、ΔV 與 CTF 在位能模式下為非作用狀態**，並顯示為灰色。
 
@@ -54,8 +54,8 @@ $U_g$ 與 $U'_g$ 可同時顯示（每勾選一個就會增加一個顯示窗格
 
 ![影像屬性](../../assets/cap-zh-Hant-auto/FormImageSimulator.splitContainer1.groupBoxSimulation.panelModeOptions.panelImageProperties.groupBoxImageProperty.png)
 
-- **尺寸 (寬×高)** — 產生影像的像素尺寸（預設 512×512）。
-- **解析度** — 取樣解析度（pm/px）。
+- **尺寸 (寬×高)**：產生影像的像素尺寸（預設 512×512）。
+- **解析度**：取樣解析度（pm/px）。
 
 ---
 

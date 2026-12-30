@@ -49,7 +49,7 @@
 
 ![시료 파라미터](../../assets/cap-ko-auto/FormImageSimulator.splitContainer1.flowLayoutPanelModeSelection.groupBoxSampleProperty.png)
 
-- **두께** — 시료 두께(nm)입니다. **연속 이미지** 모드에서 **두께 (nm)**를 선택했을 때만 이 값을 무시합니다.
+- **두께** : 시료 두께(nm)입니다. **연속 이미지** 모드에서 **두께 (nm)**를 선택했을 때만 이 값을 무시합니다.
 
 ---
 

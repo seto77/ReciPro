@@ -57,9 +57,9 @@ Salva, copia o stampa lo stereogramma. Un metafile incollato (formato vettoriale
 
 Seleziona ciò che deve essere proiettato sulla rete.
 
-- **Assi** — proietta gli indici di direzione \([uvw]\).
-- **Piani** — proietta le normali dei piani cristallini \((hkl)\).
-- **Coppie di Kikuchi** — proietta le coppie di linee di Kikuchi.
+- **Assi** : proietta gli indici di direzione \([uvw]\).
+- **Piani** : proietta le normali dei piani cristallini \((hkl)\).
+- **Coppie di Kikuchi** : proietta le coppie di linee di Kikuchi.
 
 ### Metodo di proiezione
 
@@ -134,13 +134,13 @@ Come vengono disegnati il cerchio esterno e la griglia di latitudine e longitudi
 
 #### Etichette indici {#index-labels}
 
-- **Dim.** — dimensione delle etichette degli indici.
-- **Colore** — usa un unico colore fisso per tutte le etichette degli indici anziché il colore specifico di ciascun punto.
-- **Separat.** — carattere posto tra gli indici di ciascuna etichetta: **Nessuno** (es. 100), **Spazio** (1 0 0) o **Virgola** (1,0,0).
+- **Dim.** : dimensione delle etichette degli indici.
+- **Colore** : usa un unico colore fisso per tutte le etichette degli indici anziché il colore specifico di ciascun punto.
+- **Separat.** : carattere posto tra gli indici di ciascuna etichetta: **Nessuno** (es. 100), **Spazio** (1 0 0) o **Virgola** (1,0,0).
 
 #### Modalità linee di Kikuchi {#kikuchi-line-mode}
 
-- **Dimensione punto** — dimensione dei punti tracciati.
+- **Dimensione punto** : dimensione dei punti tracciati.
 - **Punto** / **Etichetta** — colori dei punti e delle relative etichette.
 
 ### Cerchio massimo {#great-circle}

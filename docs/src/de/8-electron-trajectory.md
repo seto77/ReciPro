@@ -56,11 +56,11 @@ Trajektorien rückgestreuter Elektronen werden **rot** gezeichnet, **blau** die 
 
 Wirkungsquerschnitt, mittlere freie Weglänge für elastische Streuung und Bremsvermögen sind Modellwerte bei der Einfallsenergie der letzten Berechnung. Beim Wirkungsquerschnitt und beim Bremsvermögen ist das verwendete Modell in Klammern angegeben.
 
-- **Elastischer Streuquerschnitt (σ_E)** (nm²) — gesamter elastischer Wirkungsquerschnitt pro Atom.
-- **Elastische mittlere freie Weglänge (λ)** (nm) — mittlere Strecke zwischen elastischen Streuereignissen.
-- **Bremsvermögen (dE/ds)** (eV/nm, negativ) — Änderung der Elektronenenergie pro Weglängeneinheit.
-- **Rückstreukoeffizient, η** (%) — der Anteil der einfallenden Elektronen, die die Probe mit einer Energie über 2 keV durch die Eintrittsfläche verlassen. Auf dieser Größe beruht der BSE-Bildkontrast.
-- **Mittlere BSE-Energie** (keV) — mittlere Energie der rückgestreuten Elektronen im Moment ihres Austritts. Wird als „-“ angezeigt, wenn kein Elektron rückgestreut wird.
+- **Elastischer Streuquerschnitt (σ_E)** (nm²) : gesamter elastischer Wirkungsquerschnitt pro Atom.
+- **Elastische mittlere freie Weglänge (λ)** (nm) : mittlere Strecke zwischen elastischen Streuereignissen.
+- **Bremsvermögen (dE/ds)** (eV/nm, negativ) : Änderung der Elektronenenergie pro Weglängeneinheit.
+- **Rückstreukoeffizient, η** (%) : der Anteil der einfallenden Elektronen, die die Probe mit einer Energie über 2 keV durch die Eintrittsfläche verlassen. Auf dieser Größe beruht der BSE-Bildkontrast.
+- **Mittlere BSE-Energie** (keV) : mittlere Energie der rückgestreuten Elektronen im Moment ihres Austritts. Wird als „-“ angezeigt, wenn kein Elektron rückgestreut wird.
 
 ---
 

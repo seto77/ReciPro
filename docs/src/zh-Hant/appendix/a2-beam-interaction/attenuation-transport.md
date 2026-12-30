@@ -101,7 +101,7 @@ $$R_\text{CSDA} = \int_{E_\text{cut}}^{E_0} \frac{dE}{S(E)}.$$
 
 （在低能量截止值 $E_\text{cut}$ 以下，上述 Bethe 形式不再成立。）
 
-- **Kanaya–Okayama 射程**——**穿透深度**（而非路徑長度）的經驗估計值，考慮了散射造成的方向改變：
+- **Kanaya–Okayama 射程**：**穿透深度**（而非路徑長度）的經驗估計值，考慮了散射造成的方向改變：
 
 $$R_\text{KO}\,[\mu\text{m}] = 0.0276\,\frac{A\,E_0^{1.67}}{\rho\,Z^{0.89}}, \qquad (E_0\ \text{in keV}).$$
 

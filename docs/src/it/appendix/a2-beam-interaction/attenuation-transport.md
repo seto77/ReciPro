@@ -40,8 +40,8 @@ $$\left(\frac{\mu}{\rho}\right)_\text{mix} = \sum_i w_i\left(\frac{\mu}{\rho}\ri
 con $w_i$ le frazioni in massa e $n_i$ le densità numeriche. Le tre componenti sono:
 
 - **Fotoassorbimento** $\tau$ — un fotone viene assorbito ed espelle un elettrone legato. Domina alle basse energie, decrescendo all'incirca come $\tau/\rho \propto Z^{3\!-\!4}/E^{3}$ tra le soglie. L'espulsione di un elettrone di guscio interno può dare origine alla [fluorescenza](fluorescence.md).
-- **Diffusione Rayleigh (coerente)** — diffusione elastica sugli elettroni legati, legata al fattore di forma coerente $F(q)$.
-- **Diffusione Compton (incoerente)** — diffusione anelastica sugli elettroni debolmente legati, legata alla funzione incoerente $S(q)$; la sua quota dell'attenuazione cresce con l'energia dei fotoni. Il fotone diffuso subisce uno spostamento in lunghezza d'onda pari a
+- **Diffusione Rayleigh (coerente)** : diffusione elastica sugli elettroni legati, legata al fattore di forma coerente $F(q)$.
+- **Diffusione Compton (incoerente)** : diffusione anelastica sugli elettroni debolmente legati, legata alla funzione incoerente $S(q)$; la sua quota dell'attenuazione cresce con l'energia dei fotoni. Il fotone diffuso subisce uno spostamento in lunghezza d'onda pari a
 
 $$\Delta\lambda = \lambda' - \lambda = \frac{h}{m_e c}\,(1-\cos\varphi).$$
 
@@ -95,13 +95,13 @@ con $E$ in eV, $\lambda_\text{in}$ in Å, $E_p$ l'**energia del plasmone** e i p
 
 ### Due tipi di portata
 
-- **Percorso CSDA** — la lunghezza totale del cammino percorso dall'elettrone durante il rallentamento, ottenuta integrando il reciproco del potere frenante rispetto all'energia (approssimazione del rallentamento continuo):
+- **Percorso CSDA** : la lunghezza totale del cammino percorso dall'elettrone durante il rallentamento, ottenuta integrando il reciproco del potere frenante rispetto all'energia (approssimazione del rallentamento continuo):
 
 $$R_\text{CSDA} = \int_{E_\text{cut}}^{E_0} \frac{dE}{S(E)}.$$
 
 (Al di sotto del valore di taglio a bassa energia $E_\text{cut}$, la formula di Bethe riportata sopra non vale più.)
 
-- **Portata di Kanaya–Okayama** — una stima empirica della **profondità di penetrazione** (non della lunghezza del cammino) che tiene conto dei cambi di direzione dovuti alla diffusione:
+- **Portata di Kanaya–Okayama** : una stima empirica della **profondità di penetrazione** (non della lunghezza del cammino) che tiene conto dei cambi di direzione dovuti alla diffusione:
 
 $$R_\text{KO}\,[\mu\text{m}] = 0.0276\,\frac{A\,E_0^{1.67}}{\rho\,Z^{0.89}}, \qquad (E_0\ \text{in keV}).$$
 

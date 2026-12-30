@@ -57,9 +57,9 @@ Salva, copia ou imprime a estereonete. Um metarquivo colado (formato vetorial) p
 
 Selecione o que projetar na rede.
 
-- **Eixos** — projeta os índices de direção \([uvw]\).
-- **Planos** — projeta as normais dos planos cristalinos \((hkl)\).
-- **Pares de Kikuchi** — projeta pares de linhas de Kikuchi.
+- **Eixos** : projeta os índices de direção \([uvw]\).
+- **Planos** : projeta as normais dos planos cristalinos \((hkl)\).
+- **Pares de Kikuchi** : projeta pares de linhas de Kikuchi.
 
 ### Método de projeção
 
@@ -134,13 +134,13 @@ Como são desenhados o círculo delimitador e a grade de latitude e longitude. E
 
 #### Rótulos de índices {#index-labels}
 
-- **Tamanho** — tamanho dos rótulos de índice.
-- **Cor** — usa uma única cor fixa para todos os rótulos de índice em vez da cor por ponto.
-- **Separ.** — caractere colocado entre os índices em cada rótulo: **Nada** (por exemplo, 100), **Espaço** (1 0 0) ou **Vírgula** (1,0,0).
+- **Tamanho** : tamanho dos rótulos de índice.
+- **Cor** : usa uma única cor fixa para todos os rótulos de índice em vez da cor por ponto.
+- **Separ.** : caractere colocado entre os índices em cada rótulo: **Nada** (por exemplo, 100), **Espaço** (1 0 0) ou **Vírgula** (1,0,0).
 
 #### Modo de linhas de Kikuchi {#kikuchi-line-mode}
 
-- **Tamanho do ponto** — tamanho dos pontos plotados.
+- **Tamanho do ponto** : tamanho dos pontos plotados.
 - **Ponto** / **Rótulo** — cores dos pontos e de seus rótulos.
 
 ### Círculo máximo {#great-circle}

@@ -14,8 +14,8 @@ $$E_\gamma = E_B(\text{inner shell}) - E_B(\text{outer shell}),$$
 
 ed è quindi caratteristica dell'elemento:
 
-- **Linee K** — lacuna nella shell $K$ riempita da $L$ ($K\alpha$) o $M$ ($K\beta$).
-- **Linee L** — lacuna nella shell $L$ riempita da $M$/$N$ ($L\alpha$, $L\beta$, …).
+- **Linee K** : lacuna nella shell $K$ riempita da $L$ ($K\alpha$) o $M$ ($K\beta$).
+- **Linee L** : lacuna nella shell $L$ riempita da $M$/$N$ ($L\alpha$, $L\beta$, …).
 
 Le regole di selezione stabiliscono quali transizioni sono consentite per dipolo elettrico (esistono comunque linee proibite, multipolari e satelliti più deboli). Le energie delle linee seguono la **legge di Moseley**; nell'approssimazione idrogenoide schermata,
 

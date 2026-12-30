@@ -20,7 +20,7 @@ Como este modo não inclui aberrações da lente, efeitos do detector nem efeito
 
 ![Condições TEM](../../assets/cap-pt-auto/FormImageSimulator.splitContainer1.groupBoxOpticalProperty.groupBoxTEMConditions.png)
 
-- **Tensão de acel.** — tensão de aceleração (kV). Ela define o comprimento de onda do elétron e é usada para calcular os coeficientes de Fourier $U_g$ do potencial.
+- **Tensão de acel.** : tensão de aceleração (kV). Ela define o comprimento de onda do elétron e é usada para calcular os coeficientes de Fourier $U_g$ do potencial.
 
 > **Defocus, Cs, Cc, β, ΔV e a CTF ficam inativos no modo de potencial** e aparecem esmaecidos.
 
@@ -54,8 +54,8 @@ $U_g$ e $U'_g$ podem ser exibidos ao mesmo tempo (um painel é adicionado para c
 
 ![Propriedades da imagem](../../assets/cap-pt-auto/FormImageSimulator.splitContainer1.groupBoxSimulation.panelModeOptions.panelImageProperties.groupBoxImageProperty.png)
 
-- **Tamanho (L×A)** — dimensões em pixels da imagem gerada (padrão 512×512).
-- **Resolução** — resolução de amostragem (pm/px).
+- **Tamanho (L×A)** : dimensões em pixels da imagem gerada (padrão 512×512).
+- **Resolução** : resolução de amostragem (pm/px).
 
 ---
 
