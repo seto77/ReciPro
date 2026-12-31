@@ -1915,13 +1915,13 @@ c-axis (used when 'Each plane' is selected).</value>
     <value>6</value>
   </data>
   <data name="flowLayoutPanelCellPlaneColors.Location" type="System.Drawing.Point, System.Drawing">
-    <value>127, 65</value>
+    <value>199, 65</value>
   </data>
   <data name="flowLayoutPanelCellPlaneColors.Margin" type="System.Windows.Forms.Padding, System.Windows.Forms">
     <value>1, 1, 1, 1</value>
   </data>
   <data name="flowLayoutPanelCellPlaneColors.Size" type="System.Drawing.Size, System.Drawing">
-    <value>346, 48</value>
+    <value>400, 48</value>
   </data>
   <data name="flowLayoutPanelCellPlaneColors.TabIndex" type="System.Int32, mscorlib">
     <value>9</value>
@@ -2293,13 +2293,13 @@ c-axis (used when 'Each edge' is selected).</value>
     <value>6</value>
   </data>
   <data name="flowLayoutPanelCellEdgeColors.Location" type="System.Drawing.Point, System.Drawing">
-    <value>124, 121</value>
+    <value>196, 121</value>
   </data>
   <data name="flowLayoutPanelCellEdgeColors.Margin" type="System.Windows.Forms.Padding, System.Windows.Forms">
     <value>1, 1, 1, 1</value>
   </data>
   <data name="flowLayoutPanelCellEdgeColors.Size" type="System.Drawing.Size, System.Drawing">
-    <value>349, 49</value>
+    <value>403, 49</value>
   </data>
   <data name="flowLayoutPanelCellEdgeColors.TabIndex" type="System.Int32, mscorlib">
     <value>9</value>
@@ -2326,7 +2326,7 @@ c-axis (used when 'Each edge' is selected).</value>
     <value>c</value>
   </data>
   <data name="numericBoxCellTranslationC.Location" type="System.Drawing.Point, System.Drawing">
-    <value>239, 26</value>
+    <value>303, 26</value>
   </data>
   <data name="numericBoxCellTranslationC.Margin" type="System.Windows.Forms.Padding, System.Windows.Forms">
     <value>0, 0, 0, 0</value>
@@ -2371,7 +2371,7 @@ c-axis (used when 'Each edge' is selected).</value>
     <value>b</value>
   </data>
   <data name="numericBoxCellTranslationB.Location" type="System.Drawing.Point, System.Drawing">
-    <value>169, 26</value>
+    <value>233, 26</value>
   </data>
   <data name="numericBoxCellTranslationB.Margin" type="System.Windows.Forms.Padding, System.Windows.Forms">
     <value>0, 0, 0, 0</value>
@@ -2416,7 +2416,7 @@ c-axis (used when 'Each edge' is selected).</value>
     <value>a</value>
   </data>
   <data name="numericBoxCellTranslationA.Location" type="System.Drawing.Point, System.Drawing">
-    <value>97, 26</value>
+    <value>161, 26</value>
   </data>
   <data name="numericBoxCellTranslationA.Margin" type="System.Windows.Forms.Padding, System.Windows.Forms">
     <value>0, 0, 0, 0</value>
@@ -2542,7 +2542,7 @@ c-axis (used when 'Each edge' is selected).</value>
     <value>b</value>
   </data>
   <data name="numericBoxSubCellB.Location" type="System.Drawing.Point, System.Drawing">
-    <value>190, 183</value>
+    <value>254, 183</value>
   </data>
   <data name="numericBoxSubCellB.Margin" type="System.Windows.Forms.Padding, System.Windows.Forms">
     <value>2, 2, 2, 2</value>
@@ -2665,7 +2665,7 @@ a, b, c axes (fractional coordinates).</value>
     <value>c</value>
   </data>
   <data name="numericBoxSubCellC.Location" type="System.Drawing.Point, System.Drawing">
-    <value>249, 183</value>
+    <value>313, 183</value>
   </data>
   <data name="numericBoxSubCellC.Margin" type="System.Windows.Forms.Padding, System.Windows.Forms">
     <value>2, 2, 2, 2</value>
@@ -2712,7 +2712,7 @@ grid shown when 'Show subcell' is enabled.</value>
     <value>a</value>
   </data>
   <data name="numericBoxSubCellA.Location" type="System.Drawing.Point, System.Drawing">
-    <value>134, 184</value>
+    <value>198, 184</value>
   </data>
   <data name="numericBoxSubCellA.Margin" type="System.Windows.Forms.Padding, System.Windows.Forms">
     <value>2, 2, 2, 2</value>

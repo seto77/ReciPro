@@ -466,9 +466,9 @@
             // flowLayoutPanel9
             // 
             flowLayoutPanel9.Controls.Add(label7);
-            flowLayoutPanel9.Controls.Add(trackBarIntensityBrightnessMin);
-            flowLayoutPanel9.Controls.Add(label8);
             flowLayoutPanel9.Controls.Add(trackBarIntensityBrightnessMax);
+            flowLayoutPanel9.Controls.Add(label8);
+            flowLayoutPanel9.Controls.Add(trackBarIntensityBrightnessMin);
             resources.ApplyResources(flowLayoutPanel9, "flowLayoutPanel9");
             flowLayoutPanel9.Name = "flowLayoutPanel9";
             // 

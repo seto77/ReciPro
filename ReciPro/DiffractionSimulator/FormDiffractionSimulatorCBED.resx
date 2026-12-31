@@ -1653,7 +1653,7 @@ is displayed as the maximum value.</value>
     <value>flowLayoutPanel9</value>
   </data>
   <data name="&gt;&gt;trackBarIntensityBrightnessMin.ZOrder" xml:space="preserve">
-    <value>1</value>
+    <value>3</value>
   </data>
   <data name="&gt;&gt;label8.Name" xml:space="preserve">
     <value>label8</value>
@@ -1677,7 +1677,7 @@ is displayed as the maximum value.</value>
     <value>flowLayoutPanel9</value>
   </data>
   <data name="&gt;&gt;trackBarIntensityBrightnessMax.ZOrder" xml:space="preserve">
-    <value>3</value>
+    <value>1</value>
   </data>
   <data name="flowLayoutPanel9.Location" type="System.Drawing.Point, System.Drawing">
     <value>81, 2</value>
@@ -1723,13 +1723,13 @@ is displayed as the maximum value.</value>
     <value>NoControl</value>
   </data>
   <data name="trackBarIntensityBrightnessMin.Location" type="System.Drawing.Point, System.Drawing">
-    <value>42, 3</value>
+    <value>39, 25</value>
   </data>
   <data name="trackBarIntensityBrightnessMin.Size" type="System.Drawing.Size, System.Drawing">
-    <value>230, 16</value>
+    <value>222, 16</value>
   </data>
   <data name="trackBarIntensityBrightnessMin.TabIndex" type="System.Int32, mscorlib">
-    <value>3</value>
+    <value>4</value>
   </data>
   <data name="trackBarIntensityBrightnessMin.ToolTip" xml:space="preserve">
     <value>Set an intensity at which the
@@ -1767,13 +1767,13 @@ brightness is displayed as zero.</value>
     <value>NoControl</value>
   </data>
   <data name="trackBarIntensityBrightnessMax.Location" type="System.Drawing.Point, System.Drawing">
-    <value>39, 25</value>
+    <value>42, 3</value>
   </data>
   <data name="trackBarIntensityBrightnessMax.Size" type="System.Drawing.Size, System.Drawing">
-    <value>230, 16</value>
+    <value>222, 16</value>
   </data>
   <data name="trackBarIntensityBrightnessMax.TabIndex" type="System.Int32, mscorlib">
-    <value>4</value>
+    <value>3</value>
   </data>
   <data name="trackBarIntensityBrightnessMax.ToolTip" xml:space="preserve">
     <value>Set an intensity at which the brightness
