@@ -1362,7 +1362,8 @@ public partial class FormSpotIDV2 : FormBase
         //backgroundWorkerSpotID.RunWorkerAsync(FormMain.listBox.SelectedItems.Cast<Crystal>().ToList()); // 261105Cl 変更前
         //backgroundWorkerSpotID.RunWorkerAsync(crystals); // 261105Cl 変更 (上で集めた一覧を渡す) // 261126Cl 変更前
         identifyRemovalVersion = spotTableRemovalVersion; // 261126Cl 追加
-        backgroundWorkerSpotID.RunWorkerAsync(phases); // 261126Cl
+        //backgroundWorkerSpotID.RunWorkerAsync(phases); // 261126Cl // 261231Cl 変更前
+        backgroundWorkerSpotID.RunWorkerAsync(captureIdentificationInput(phases)); // 261231Cl 変更
     }
 
     private void buttonStop_Click(object sender, EventArgs e)
@@ -1376,7 +1377,8 @@ public partial class FormSpotIDV2 : FormBase
     private void backgroundWorkerSpotID_DoWork(object sender, DoWorkEventArgs e)
     {
         //e.Result = identifySpots((List<Crystal>)(e.Argument)); // 261126Cl 変更前
-        e.Result = identifySpots((List<IdentificationPhase>)e.Argument); // 261126Cl
+        //e.Result = identifySpots((List<IdentificationPhase>)e.Argument); // 261126Cl // 261231Cl 変更前
+        e.Result = identifySpots((IdentificationInput)e.Argument); // 261231Cl 変更
         if (backgroundWorkerSpotID.CancellationPending) e.Cancel = true; // 261124Cl 追加
     }
 
@@ -1522,6 +1524,21 @@ public partial class FormSpotIDV2 : FormBase
         return phases;
     }
 
+    /// <summary>261231Cl 追加: 同定の条件。計算は別スレッドで行うので、始めるときに UI スレッドで画面の欄とスポットの表から取っておく
+    /// (以前は計算の途中で読んでいたので、途中で欄や表を変えると、違う条件が混ざった)</summary>
+    private sealed record IdentificationInput(List<IdentificationPhase> Phases, AreaDetector Detector, Vector3DBase[] Spots, double[] D,
+        double ToleranceLength, double ToleranceAngle, bool IgnoreProhibited, int MaxGrains);
+
+    /// <summary>261231Cl 追加: 今の画面の値で同定の条件を作る。UI スレッドで呼ぶ。画像とスポット 2 個以上があること</summary>
+    private IdentificationInput captureIdentificationInput(List<IdentificationPhase> phases)
+    {
+        var p = scalablePictureBoxAdvanced.PseudoBitmap;
+        var detector = new AreaDetector(p.Width, p.Height, PixelSize, dataSet.DataTableSpot.DirectSpotPosition, waveLengthControl1.Property, CameraLength);
+        detector.setMaxReciprocalZ();
+        return new(phases, detector, [.. dataSet.DataTableSpot.ReciprocalVectors], [.. dataSet.DataTableSpot.Dscacing], ToleranceLength, ToleranceAngle,
+            checkBoxIgnoreMultipleDiffraction.Checked, radioButtonMultiGrain.Checked ? numericBoxMaxGrainNum.ValueInteger : 1);
+    }
+
     /* 261126Cl 変更前: 主画面の結晶そのものを書き換え、終わったら戻していた。編集中の結晶を渡すと、表示中の回折シミュレータが同じ結晶の VectorOfG を
      * 作り直す割り込みと競合しうる (codex2 の相談 n2 §2) ので、同定は相ごとの作業用の結晶 (格子と空間群だけ) で行う
     /// <summary>261105Cl 追加 (監査 I7): 同定 (identifySpotsCore) は主窓の結晶リストの結晶オブジェクトそのものの AngleResolution (180°)・GrainSize (6 nm)・
@@ -1546,14 +1563,18 @@ public partial class FormSpotIDV2 : FormBase
 
     //private List<List<Grain>> identifySpots(List<Crystal> crystals) // 261105Cl 変更前
     //private List<List<Grain>> identifySpotsCore(List<Crystal> crystals) // 261105Cl 変更: 本体はそのまま。上の identifySpots から呼ぶ // 261126Cl 変更前
-    private List<List<Grain>> identifySpots(List<IdentificationPhase> phases) // 261126Cl 変更
+    //private List<List<Grain>> identifySpots(List<IdentificationPhase> phases) // 261126Cl 変更 // 261231Cl 変更前
+    private List<List<Grain>> identifySpots(IdentificationInput input) // 261231Cl 変更: 計算中 (別スレッド) に画面の欄と表を読まない
     {
+        var phases = input.Phases; // 261231Cl 追加
         // 261126Cl 追加: 位置の同定は格子と空間群だけで足りる (反射は WaveSource.None で作り、消滅則は空間群から。構造因子は使わない)。
         //  相ごとの作業用の結晶なので、主画面の結晶の AngleResolution・Crystallites・VectorOfG には触らない (旧の退避・復元は不要)
         var crystals = phases.Select(phase => new Crystal(phase.Cell, phase.Series, phase.Name, Color.FromArgb(phase.Argb))).ToList();
-        var p = scalablePictureBoxAdvanced.PseudoBitmap;
-        var Detector = new AreaDetector(p.Width, p.Height, PixelSize, dataSet.DataTableSpot.DirectSpotPosition, waveLengthControl1.Property, CameraLength);
-        Detector.setMaxReciprocalZ();
+        //var p = scalablePictureBoxAdvanced.PseudoBitmap; // 261231Cl 変更前 (3 行。captureIdentificationInput へ)
+        //var Detector = new AreaDetector(p.Width, p.Height, PixelSize, dataSet.DataTableSpot.DirectSpotPosition, waveLengthControl1.Property, CameraLength);
+        //Detector.setMaxReciprocalZ();
+        var Detector = input.Detector; // 261231Cl 変更
+        var source = Detector.WaveSource; // 261231Cl 追加
 
         var crystalCount = crystals.Count;
         var vec = new List<List<Vector3D>>();
@@ -1565,21 +1586,25 @@ public partial class FormSpotIDV2 : FormBase
             c.Crystallites.SpotShapesAngleDivision = 1;
 
             Detector.WaveSource = WaveSource.None;//SetGvectorの中で強度計算させないようにNoneにしておく
-            if (waveLengthControl1.Property.Source == WaveSource.Electron)
+            //if (waveLengthControl1.Property.Source == WaveSource.Electron) // 261231Cl 変更前
+            if (source == WaveSource.Electron) // 261231Cl 変更
             {
                 c.GrainSize = 6;
-                c.Crystallites.SetGVector(Detector, false, checkBoxIgnoreMultipleDiffraction.Checked, false);
+                //c.Crystallites.SetGVector(Detector, false, checkBoxIgnoreMultipleDiffraction.Checked, false); // 261231Cl 変更前
+                c.Crystallites.SetGVector(Detector, false, input.IgnoreProhibited, false); // 261231Cl 変更
             }
             //else if (waveLengthControl1.Property.Source == WaveSource.Xray) // 261105Cl 変更前
             // 261105Cl 変更 (監査 #31): 中性子の分岐が無く、SetGVector を呼ばないまま古い (別の波長・d の下限で作った) VectorOfG と未作成の Crystallites.G で探索して、
             //   候補ができると GetSpotPosition で例外になっていた。中性子も X 線と同じく運動学的に扱い (多重回折による禁制反射は考えない)、消滅則で消える反射を除く。
             //   ここでは強度を計算しない (Detector.WaveSource = None) ので、X 線の散乱因子と中性子の散乱長の違いは効かず、位置は波長だけで決まる
-            else if (waveLengthControl1.Property.Source is WaveSource.Xray or WaveSource.Neutron)
+            //else if (waveLengthControl1.Property.Source is WaveSource.Xray or WaveSource.Neutron) // 261231Cl 変更前
+            else if (source is WaveSource.Xray or WaveSource.Neutron) // 261231Cl 変更
             {
                 c.GrainSize = 6;
                 c.Crystallites.SetGVector(Detector, false, true, false);
             }
-            Detector.WaveSource = waveLengthControl1.Property.Source;//Noneから元に戻す
+            //Detector.WaveSource = waveLengthControl1.Property.Source;//Noneから元に戻す // 261231Cl 変更前
+            Detector.WaveSource = source; // Noneから元に戻す // 261231Cl 変更
 
             vec.Add(new List<Vector3D>());
             for (int i = 0; i < c.VectorOfG.Length; i++)
@@ -1588,22 +1613,26 @@ public partial class FormSpotIDV2 : FormBase
                 //  探索で読むのは X/Y/Z・d・Index だけで、どれも値型 (複製後に書き換えない)。共有になる参照型メンバー (Tag・Operation) は探索では読まない
                 vec[j].Add((Vector3D)c.VectorOfG[i].Clone());
         }
-        var obsSpots = dataSet.DataTableSpot.Spots;
+        //var obsSpots = dataSet.DataTableSpot.Spots; // 261231Cl 変更前 (使っていなかった)
+        // 261231Cl 追加: 相ごとの、結晶を自分自身に重ねる回転 (恒等を含む)
+        List<Matrix3D[]> rotations = [.. crystals.Select(c => (Matrix3D[])[Matrix3D.IdentityMatrix, .. EbsdDictionaryIndexer.GetProperRotations(c) ?? []])];
 
         var candidates = new List<List<Grain>>();
 
-        var func = new Func<int, List<Vector3DBase>, int[], List<Grain>>((id, v2, exceptedIndices) =>
+        //var func = new Func<int, List<Vector3DBase>, int[], List<Grain>>((id, v2, exceptedIndices) => // 261231Cl 変更前
+        var func = new Func<int, int[], List<Grain>>((id, exceptedIndices) => // 261231Cl 変更
             {
                 // 260801Cl 変更: 探索は並列実行のため列挙順が実行ごとに変わり、割当スポット数だけを鍵にすると
                 // 同数の候補の順序、ひいては直後の近接方位の間引きでどの代表が残るかまで揺らいでいた。
                 // 完全同点まで解決する全順序 (compareGrain) で並べ替えて再現性を確保する。
                 // 旧: var cand = getRotationCandidatesFrom2Spots2(...).OrderByDescending(c => c.Indices.Length).ToList();
                 //var cand = getRotationCandidatesFrom2Spots2(vec[id].ToArray(), v2.ToArray(), exceptedIndices); // 261105Cl 変更前
-                var cand = getRotationCandidatesFrom2Spots2(vec[id].ToArray(), v2.ToArray(), exceptedIndices, crystals[id].Symmetry); // 261105Cl 変更 (監査 I8): その結晶の対称性で代表指数を選ぶ
+                //var cand = getRotationCandidatesFrom2Spots2(vec[id].ToArray(), v2.ToArray(), exceptedIndices, crystals[id].Symmetry); // 261105Cl 変更 (監査 I8): その結晶の対称性で代表指数を選ぶ // 261231Cl 変更前
+                var cand = getRotationCandidatesFrom2Spots2(vec[id].ToArray(), input, exceptedIndices, rotations[id]); // 261231Cl 変更
                 if (cand == null)//260801Cl 追加: Stop 押下時は null が返る (旧実装はここで NullReferenceException になっていた)
                     return [];
                 cand.Sort(compareGrain);
-                var cosTolerance = Math.Cos(ToleranceAngle); // 261111Cl 追加: ループ不変 (ToleranceAngle は数値欄を読む)。対ごとに求めていた
+                var cosTolerance = Math.Cos(input.ToleranceAngle); // 261111Cl 追加: ループ不変。対ごとに求めていた // 261231Cl 変更: ToleranceAngle → input.ToleranceAngle
                 for (int j = 0; j < cand.Count; j++)
                 {
                     //for (int k = j + 1; k < cand.Count; k++) // 261111Cl 変更前
@@ -1641,18 +1670,21 @@ public partial class FormSpotIDV2 : FormBase
         //まず、最初の1回チャレンジ
         for (int i = 0; i < crystalCount; i++)
         {
-            var cand = func(i, dataSet.DataTableSpot.ReciprocalVectors, null);
+            //var cand = func(i, dataSet.DataTableSpot.ReciprocalVectors, null); // 261231Cl 変更前
+            var cand = func(i, null); // 261231Cl 変更
             for (int j = 0; j < cand.Count; j++)
                 //candidates.Add(new List<Grain>(new[] { cand[j] })); // 261230Cl 変更前
                 candidates.Add([cand[j]]); // 261230Cl 変更
         }
 
-        if (radioButtonMultiGrain.Checked)
+        //if (radioButtonMultiGrain.Checked) // 261231Cl 変更前
+        if (input.MaxGrains > 1) // 261231Cl 変更
         {
             candidates.Sort(compareCandidate); // 261124Cl 追加: 相ごとに並べた候補を相の順に連結したまま先頭 5 件へ切っていたので、2 番目以降の相の最良候補から始める枝が消えていた (codex2 第 2 回 C2-02)
             if (candidates.Count > 5)
                 candidates.RemoveRange(5, candidates.Count - 5);
-            for (int n = 1; n < numericBoxMaxGrainNum.Value; n++)
+            //for (int n = 1; n < numericBoxMaxGrainNum.Value; n++) // 261231Cl 変更前
+            for (int n = 1; n < input.MaxGrains; n++) // 261231Cl 変更
             {
                 var candidates2 = new List<List<Grain>>();
                 for (int i = 0; i < candidates.Count; i++)
@@ -1665,7 +1697,8 @@ public partial class FormSpotIDV2 : FormBase
                         //
                         //var cand = func(j, dataSet.DataTableSpot.ReciprocalVectors, exceptedIndices.ToArray());
                         int[] exceptedIndices = [.. candidates[i].SelectMany(g => g.Indices.Select(o => o.No))]; // 261230Cl 変更
-                        var cand = func(j, dataSet.DataTableSpot.ReciprocalVectors, exceptedIndices); // 261230Cl 変更
+                        //var cand = func(j, dataSet.DataTableSpot.ReciprocalVectors, exceptedIndices); // 261230Cl 変更 // 261231Cl 変更前
+                        var cand = func(j, exceptedIndices); // 261231Cl 変更
                         if (cand.Count == 0)
                         { candidates2.Add(candidates[i]); }
                         else
@@ -1683,7 +1716,7 @@ public partial class FormSpotIDV2 : FormBase
                 candidates = candidates2;
             }
         }
-        // 260801Cl 変更: 決定論的な並べ替えに変更 (①割当スポット数の合計 降順 → ②平均二乗残差 昇順 → ③回転行列の辞書順)。
+        // 260801Cl 変更: 決定論的な並べ替えに変更 (①説明するスポットの数 降順 → ②平均二乗残差 昇順 → ③回転行列の辞書順)。
         // 旧実装は割当スポット数の合計だけを鍵にしていたため、同数の候補どうしの順序が実行ごとに再現せず、
         // 外部ツールとの突き合わせ (ベンチマーク) で候補番号が一致しなかった。
         //旧:
@@ -1722,13 +1755,19 @@ public partial class FormSpotIDV2 : FormBase
         return m.E33.CompareTo(n.E33);
     }
 
-    /// <summary>260801Cl 追加: 候補 (= grain のリスト) の決定論的な比較。①割当スポット数の合計 降順 →
+    /// <summary>261231Cl 追加: 候補 (= grain のリスト) が説明するスポットの数。2 つの grain に共通のスポットは 1 個と数える
+    /// (以前は合計で、ほぼ同じスポットを説明する 2 つの方位の組が、別々のスポットを説明する正しい組より上に来た)</summary>
+    internal static int CountAssignedSpots(List<Grain> candidate)
+        => candidate.Count == 1 ? candidate[0].Indices.Length : candidate.SelectMany(g => g.Indices.Select(o => o.No)).Distinct().Count();
+
+    /// <summary>260801Cl 追加: 候補 (= grain のリスト) の決定論的な比較。①説明するスポットの数 降順 (261231Cl 変更前: 割当スポット数の合計) →
     /// ②候補全体の平均二乗残差 (grain 毎の残差を割当スポット数で重み付けした平均) 昇順 → ③grain 毎の compareGrain。
     /// grain が 1 個だけの候補では ② はその grain の残差そのものになる。</summary>
     private static int compareCandidate(List<Grain> a, List<Grain> b)
     {
         int nA = a.Sum(g => g.Indices.Length), nB = b.Sum(g => g.Indices.Length);
-        int c = nB.CompareTo(nA);//割当スポット数の合計は降順
+        //int c = nB.CompareTo(nA);//割当スポット数の合計は降順 // 261231Cl 変更前
+        int c = CountAssignedSpots(b).CompareTo(CountAssignedSpots(a)); // 261231Cl 変更
         if (c != 0) return c;
 
         c = (a.Sum(g => g.Residual * g.Indices.Length) / nA).CompareTo(b.Sum(g => g.Residual * g.Indices.Length) / nB);
@@ -1746,17 +1785,33 @@ public partial class FormSpotIDV2 : FormBase
     //private List<Grain> getRotationCandidatesFrom2Spots2(Vector3D[] vectorOfG, Vector3DBase[] obsSpotsReciprocal, int[] exceptedIndices = null) // 261105Cl 変更前
     // 261105Cl 変更 (監査 I8): symmetry (vectorOfG の結晶の対称性) を追加。旧は下の代表指数の判定に常に主窓の結晶 (FormMain.Crystal) の対称性を使っていたので、
     //  複数の結晶で同定すると 2 番目以降の結晶も 1 番目 (主窓) の点群で代表指数を選び、点群が違うと探索する組み合わせが欠けたり余ったりした
-    private List<Grain> getRotationCandidatesFrom2Spots2(Vector3D[] vectorOfG, Vector3DBase[] obsSpotsReciprocal, int[] exceptedIndices = null, Symmetry? symmetry = null)
+    //private List<Grain> getRotationCandidatesFrom2Spots2(Vector3D[] vectorOfG, Vector3DBase[] obsSpotsReciprocal, int[] exceptedIndices = null, Symmetry? symmetry = null) // 261231Cl 変更前
+    // 261231Cl 変更: symmetry を rotations (結晶を自分自身に重ねる回転) に替えた。代表指数の判定は反転・鏡映で重なる面も同じとみなすが、方位は回転だけなので、
+    //  回転で重ならない面 (三斜晶の g と -g など) の一方が試されず、正しい方位に届かないことがあった
+    private List<Grain> getRotationCandidatesFrom2Spots2(Vector3D[] vectorOfG, IdentificationInput input, int[] exceptedIndices, Matrix3D[] rotations)
     {
-        var sym = symmetry ?? FormMain.Crystal.Symmetry; // 261105Cl 追加 (省略時は従来どおり主窓の結晶。Symmetry は構造体)
+        var (obsSpotsReciprocal, toleranceLength, toleranceAngle) = (input.Spots, input.ToleranceLength, input.ToleranceAngle); // 261231Cl 追加
+        //var sym = symmetry ?? FormMain.Crystal.Symmetry; // 261105Cl 追加 (省略時は従来どおり主窓の結晶。Symmetry は構造体) // 261231Cl 変更前
+        // 261231Cl 追加: 回転で重なる g のうちの代表 (成分を X・Y・Z の順に比べて最大のもの) か
+        bool isRepresentative(Vector3D g)
+        {
+            double eps = 1E-6 * g.Length;
+            return !rotations.Any(s =>
+            {
+                var d = s * g - g;
+                return Math.Abs(d.X) > eps ? d.X > 0 : Math.Abs(d.Y) > eps ? d.Y > 0 : d.Z > eps;
+            });
+        }
         //各obsSpotに対する候補となるgVectorsを定義しておく (261230Cl 訂正)
         var gVectors = new List<List<Vector3D>>();
         for (int i = 0; i < obsSpotsReciprocal.Length; i++)
         {
             gVectors.Add(new List<Vector3D>());
             //indexで指定されたd_spacingに近いg_vectorを探す
-            var d = dataSet.DataTableSpot.Dscacing[i];
-            gVectors[i].AddRange(vectorOfG.Where(g => g.d > d * (1 - ToleranceLength) && g.d < d * (1 + ToleranceLength)).ToArray());
+            //var d = dataSet.DataTableSpot.Dscacing[i]; // 261231Cl 変更前 (2 行)
+            //gVectors[i].AddRange(vectorOfG.Where(g => g.d > d * (1 - ToleranceLength) && g.d < d * (1 + ToleranceLength)).ToArray());
+            var d = input.D[i]; // 261231Cl 変更
+            gVectors[i].AddRange(vectorOfG.Where(g => g.d > d * (1 - toleranceLength) && g.d < d * (1 + toleranceLength)));
         }
 
         exceptedIndices ??= Array.Empty<int>();
@@ -1775,7 +1830,8 @@ public partial class FormSpotIDV2 : FormBase
             for (int i = 0; i < max; i++)
             {
                 //foreach (var vec1 in gVectors2[i].Where(g => FormMain.Crystal.Symmetry.IsPlaneRootIndex(g.Index))) // 261105Cl 変更前
-                foreach (var vec1 in gVectors2[i].Where(g => sym.IsPlaneRootIndex(g.Index))) // 261105Cl
+                //foreach (var vec1 in gVectors2[i].Where(g => sym.IsPlaneRootIndex(g.Index))) // 261105Cl // 261231Cl 変更前
+                foreach (var vec1 in gVectors2[i].Where(isRepresentative)) // 261231Cl 変更
                 {
                     var angle = Vector3DBase.AngleBetVectors(obsSpotsReciprocal2[i], obsSpotsReciprocal2[max]);//i番目のスポットと、j番目のスポットのなす角度
                     if (angle > 30.0 / 180.0 * Math.PI && angle < 150.0 / 180.0 * Math.PI)
@@ -1783,7 +1839,7 @@ public partial class FormSpotIDV2 : FormBase
                         var vX1 = Vector3DBase.VectorProduct(obsSpotsReciprocal2[i], obsSpotsReciprocal2[max]).Normarize();
                         var vY1 = (obsSpotsReciprocal2[i].Normarize() + obsSpotsReciprocal2[max].Normarize()).Normarize();
                         var m1 = new Matrix3D(vX1, vY1, Vector3DBase.VectorProduct(vX1, vY1));
-                        foreach (Vector3D vec2 in gVectors2[max].Where(g => Math.Abs(angle - Vector3D.AngleBetVectors(g, vec1)) < ToleranceAngle))
+                        foreach (Vector3D vec2 in gVectors2[max].Where(g => Math.Abs(angle - Vector3D.AngleBetVectors(g, vec1)) < toleranceAngle)) // 261231Cl 変更: ToleranceAngle → toleranceAngle
                         {
                             var vX2 = Vector3DBase.VectorProduct(vec1, vec2).Normarize();
                             var vY2 = (vec1.Normarize() + vec2.Normarize()).Normarize();
@@ -1837,7 +1893,7 @@ public partial class FormSpotIDV2 : FormBase
                             }
                         }
 
-                        if (v2 != null && Vector3DBase.AngleBetVectors(obsV, v2) < ToleranceAngle * 2)//許容角度であれば、リストに追加
+                        if (v2 != null && Vector3DBase.AngleBetVectors(obsV, v2) < toleranceAngle * 2)//許容角度であれば、リストに追加 // 261231Cl 変更: ToleranceAngle → toleranceAngle
                         {
                             found.Add((k, v2.Index.h, v2.Index.k, v2.Index.l)); // 261231Cl 変更: indices → found
                             obsList.Add(obsSpotsReciprocal[k]);
@@ -2701,7 +2757,8 @@ public partial class FormSpotIDV2 : FormBase
         sw.Restart();
         clearStatusLabel();
         //var candidates = identifySpots(crystals); // 261126Cl 変更前
-        var candidates = identifySpots(phases); // 261126Cl
+        //var candidates = identifySpots(phases); // 261126Cl // 261231Cl 変更前
+        var candidates = identifySpots(captureIdentificationInput(phases)); // 261231Cl 変更
         if (candidates == null)
             return 0;
         setCandidates(candidates);

@@ -31,7 +31,7 @@ namespace ReciPro
                 DataRow dr = NewDataTableCandidateRow();
                 dr["Candidate"] = candidate;
                 dr["No"] = num.ToString();
-                dr["AssignedSpots"] = candidate.Sum(g => g.Indices.Length); ;
+                dr["AssignedSpots"] = FormSpotIDV2.CountAssignedSpots(candidate); // 261231Cl 変更前: candidate.Sum(g => g.Indices.Length)
                 this.Rows.Add(dr);
             }
         }
