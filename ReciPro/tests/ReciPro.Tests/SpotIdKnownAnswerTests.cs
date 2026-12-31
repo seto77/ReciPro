@@ -21,12 +21,13 @@ public class SpotIdKnownAnswerTests
                 import clr, math
                 for name in ("System.Windows.Forms", "System.Drawing", "Crystallography", "Crystallography.Controls"):
                     clr.AddReference(name)
-                from System import Random, ValueTuple
+                from System import Array, DateTime, Int32, Random, ValueTuple
+                from System.Collections.Generic import List
                 from System.Drawing import Bitmap, Color, Graphics, SolidBrush
                 from System.Drawing.Drawing2D import PixelOffsetMode, SmoothingMode
                 from System.Reflection import BindingFlags
-                from System.Windows.Forms import Application
-                from Crystallography import Crystal, SymmetryStatic
+                from System.Windows.Forms import Application, SelectionMode
+                from Crystallography import Crystal, Matrix3D, SymmetryStatic
                 main = next(w for w in Application.OpenForms if w.GetType().Name == "FormMain")
                 v2 = main.FormSpotIDv2
                 table = v2.GetType().GetField("dataSet", BindingFlags.Instance | BindingFlags.NonPublic | BindingFlags.Public).GetValue(v2).DataTableSpot
@@ -50,7 +51,7 @@ public class SpotIdKnownAnswerTests
                 s.Source_Electron(); s.Energy = 200; s.CameraLength = L; s.PixelSizeInMM = pixel; s.AcceptableError = 2; s.IgnoreProhibitedReflections = False
 
                 class Phase:
-                    def __init__(self, name, cell, number, smax):
+                    def __init__(self, name, cell, number, smax, H=14, gmax=10):
                         series = next(i for i in range(SymmetryStatic.Symmetries.Length) if SymmetryStatic.Symmetries[i].SpaceGroupNumber == number)
                         c = Crystal(ValueTuple.Create(*(cell[:3] + tuple(math.radians(x) for x in cell[3:]))), series, name, Color.Red)
                         self.name, self.crystal, self.smax = name, c, smax
@@ -61,8 +62,8 @@ public class SpotIdKnownAnswerTests
                         self.ops = {2: [rot((0, 0, 1), 0)], 10: [rot((0, 0, 1), 0), two((0, 1, 0))]}.get(number)
                         if number == 225: # 立方晶の 24 個の回転
                             self.ops = [mul(mul(p, q), r) for p in (rot((0, 0, 1), 0), three, mul(three, three)) for q in (rot((0, 0, 1), 0), two((1, 0, 0)), two((0, 1, 0)), two((0, 0, 1))) for r in (rot((0, 0, 1), 0), two((1, 1, 0)))]
-                        n = range(-14, 15)
-                        self.g = [g for g in (vec(star, (h, k, l)) for h in n for k in n for l in n if (h, k, l) != (0, 0, 0) and (number != 225 or h % 2 == k % 2 == l % 2)) if norm(g) < 10]
+                        n = range(-H, H + 1)
+                        self.g = [g for g in (vec(star, (h, k, l)) for h in n for k in n for l in n if (h, k, l) != (0, 0, 0) and (number != 225 or h % 2 == k % 2 == l % 2)) if norm(g) < gmax]
                     def near_zone(self): # 晶帯軸を入射線に合わせてから、少し傾ける
                         d = vec(self.real, [(1,0,0), (0,1,0), (0,0,1), (1,1,0), (1,0,1), (0,1,1), (1,1,1)][rnd.Next(7)])
                         up = rot((d[1], -d[0], 0) if math.hypot(d[0], d[1]) > 1e-9 else (1, 0, 0), math.degrees(math.acos(max(-1, min(1, d[2] / norm(d))))))
@@ -126,6 +127,36 @@ public class SpotIdKnownAnswerTests
                     assert any(all(any(phase.deviation(R, g[0]) < 3 for g in c) for R in (R1, R2)) for c in found[:10]), (case, len(found)) # 180° 回した粒との組が同点で並ぶ
                     explained = [len(set(n for g in c for n in g[1])) for c in found]
                     assert explained == sorted(explained, reverse=True) and explained[0] >= 0.8 * len(first + second), explained[:10]
+
+                # 大きな単位胞 (15 nm³): 外側まで散らばったスポットからも、短い時間で見つかる (反射は 25000 個より多く、スポットの組に合う方位は数百万になる)
+                big = Phase("large", (2.1, 2.5, 2.9, 95, 103, 98), 2, 0.02, 32, 12)
+                R = general(); spots = big.spots(R, 100000); spots = spots[::len(spots) // 40][:40]
+                assert math.hypot(spots[-1][0] - 511.5, spots[-1][1] - 511.5) > 250
+                s.MultiGrain = False; t0 = DateTime.Now
+                found = identify(big, spots)
+                assert big.deviation(R, found[0][0][0]) < 3 and len(found[0][0][1]) >= 36, (len(found), len(found[0][0][1]))
+                assert (DateTime.Now - t0).TotalSeconds < 60
+
+                # 5 つの相・最大 10 粒: 足せる粒が無くても、同じ候補が増えない
+                box = main.listBox; mode, row = box.SelectionMode, max(box.SelectedIndex, 0); box.SelectionMode = SelectionMode.MultiExtended; box.ClearSelected()
+                for i in range(5): box.SetSelected(i, True)
+                s.MultiGrain = True; s.MaxNumberOfGrains = 10; s.AcceptableError = 5
+                table.Clear(); table.Add(True, 5.0, 511.5, 511.5, 3.0, 3.0, 0.0, 0.5, 1e4, 0.0, 0.0, 0.0, 0.01)
+                for x, y in ((121, 0), (0, 121), (-121, 0), (0, -121)): table.Add(False, 5.0, 511.5 + x, 511.5 + y, 3.0, 3.0, 0.0, 0.5, 1e4, 0.0, 0.0, 0.0, 0.01)
+                count = s.Identify()
+                assert 2 <= count <= 5, count
+                box.ClearSelected(); box.SelectionMode = mode; box.SetSelected(row, True); s.AcceptableError = 2
+
+                # 順位と表の数は、異なるスポットの数で決まる (2 つの粒に共通のスポットは 1 個)。割り当ての合計なら順位が逆になる例
+                owner = v2.GetType(); Grain = type(v2).Grain; hidden = BindingFlags.Static | BindingFlags.NonPublic
+                def pair(*spots):
+                    result = List[Grain]()
+                    for x in spots: result.Add(Grain(Matrix3D(), 0.001, Array[ValueTuple[Int32, Int32, Int32, Int32]]([ValueTuple[Int32, Int32, Int32, Int32](n, 1, 0, 0) for n in x]), 0))
+                    return result
+                shared, separate = pair((1, 2, 3, 4), (1, 2, 3, 5)), pair((1, 2, 3), (4, 5, 6))
+                call = lambda name, *a: owner.GetMethod(name, hidden).Invoke(None, Array[object](a))
+                assert (call("CountAssignedSpots", shared), call("CountAssignedSpots", separate)) == (5, 6)
+                assert call("compareCandidate", separate, shared) < 0 < call("compareCandidate", shared, separate)
 
                 # 画像から: スポットを見つけるところから通す
                 phase, R = phases[0], mul(rot((0.3, 1, 0), 1.0), rot((0, 0, 1), 17)) # [001] から 1° 傾ける
