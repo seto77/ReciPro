@@ -273,7 +273,9 @@ PCHIP補間で圧縮し、生成ソースを出力します。</value>
 ベクトル）の本数 (1-2048) を設定します。多い
 ほど一般に精度は上がりますが計算は遅くなり
 ます。パターンの個々の場所の強度は本数で上
-下することがあります。</value>
+下することがあります。
+弱い回折波の補正を使うときは、基準の本数です
+(既定 300)。</value>
   </data>
   <data name="checkBoxNonLocalAbsorption.Text" xml:space="preserve">
     <value>非局所吸収モデル</value>
@@ -292,32 +294,6 @@ PCHIP補間で圧縮し、生成ソースを出力します。</value>
 モデルの切り替えです。 これは後方散乱の源の項です。隣の
 「非局所吸収モデル」は波を減衰させる吸収ポテンシャル
 U' (熱散漫散乱、TDS) の側で、両者は独立です。</value>
-  </data>
-  <data name="checkBoxDressedTailLight.Text" xml:space="preserve">
-    <value>軽量 (N32・半径 40)</value>
-  </data>
-  <data name="checkBoxDressedTailLight.ToolTip" xml:space="preserve">
-    <value>弱い回折波の補正を短時間で試すための設定です。直接計算するビーム
-数の基準値は 32 本で、候補は 40 nm⁻¹ 以内です(芯 31 nm⁻¹)。手
-早く確かめる用途向けで、時間は従来の N32 の約20〜25 倍、Si では
-約 10 倍正確です (誤差 約 3 %、従来 約 27 %)。散乱の強い結晶
-(MnAl など) では最大 約 13 % が残るので、定量の当てはめには使わ
-ないでください。オフにすると、直接計算するビーム数の基準値を「回
-折波の数」欄で指定できます。</value>
-  </data>
-  <data name="checkBoxDressedTail.Text" xml:space="preserve">
-    <value>弱い回折波の補正 (新方式)</value>
-  </data>
-  <data name="checkBoxDressedTail.ToolTip" xml:space="preserve">
-    <value>マスターパターンの計算で弱い回折波の影響を補正するビーム選択方式
-(Dressed tail)です。強いビーム約 300 本と Ewald 球に近い反射を直
-接計算し、残りの弱いビーム約 2 万本を捨てずに静的な応答として補
-正に取り入れます。Si では従来の選択より約 30 倍正確 (誤差 約 0.3
-%、従来 約 10 %) で、時間は約 3〜4 倍です。非局所後方散乱源が必
-要です。このとき「回折波の数」は、直接計算するビーム数の基準値で
-す (既定 300。MnAlなど散乱の強い結晶では増やすと正確になり、時間
-はほぼ本数に比例)。メモリに収まらない大きな単位胞は
-従来の方式に戻ります (理由はステータスバーに出ます)。</value>
   </data>
   <data name="numericBoxThicknessStart.HeaderText" xml:space="preserve">
     <value>深さ範囲</value>
@@ -1396,12 +1372,6 @@ E0 から、エネルギー損失の約 95 パーセンタイルを引いた値�
   <data name="checkBoxTDSBackground.Font" type="System.Drawing.Font, System.Drawing">
     <value>Yu Gothic UI, 9.75pt</value>
   </data>
-  <data name="checkBoxDressedTail.Font" type="System.Drawing.Font, System.Drawing">
-    <value>Yu Gothic UI, 9.75pt</value>
-  </data>
-  <data name="checkBoxDressedTailLight.Font" type="System.Drawing.Font, System.Drawing">
-    <value>Yu Gothic UI, 9.75pt</value>
-  </data>
   <data name="checkBoxRangesFromMonteCarlo.Font" type="System.Drawing.Font, System.Drawing">
     <value>Yu Gothic UI, 9.75pt</value>
   </data>
@@ -1662,5 +1632,45 @@ E0 から、エネルギー損失の約 95 パーセンタイルを引いた値�
   </data>
   <data name="shortcutHint13ToolStripMenuItem.Text" xml:space="preserve">
     <value>F5／Shift + F5 : 計算を開始／停止</value>
+  </data>
+  <data name="labelWeakBeamCorrection.Text" xml:space="preserve">
+    <value>弱い回折波の補正</value>
+  </data>
+  <data name="labelWeakBeamCorrection.ToolTip" xml:space="preserve">
+    <value>通常の計算では捨てる弱い回折波の影響を取り入れます (研究用)。
+軽量: 基準の本数は 32。手早く試すための設定です。Si では、誤差が
+約 27 % から約 3 % に減り、時間は約 25 倍です。
+詳細: 基準の本数は 300 (変更できます)。Si では、誤差は約 0.3 %、
+時間は数百倍です。
+散乱の強い結晶では、本数を増やしてください (MnAl で約 600)。
+「非局所吸収モデル」がオンのときと「非局所後方散乱源」がオフの
+ときは使えません。単位胞が大きくてメモリが足りないときは、通常の
+計算をします (ステータスバーに表示)。</value>
+  </data>
+  <data name="comboBoxWeakBeamCorrection.Items" xml:space="preserve">
+    <value>なし</value>
+  </data>
+  <data name="comboBoxWeakBeamCorrection.Items1" xml:space="preserve">
+    <value>軽量</value>
+  </data>
+  <data name="comboBoxWeakBeamCorrection.Items2" xml:space="preserve">
+    <value>詳細</value>
+  </data>
+  <data name="comboBoxWeakBeamCorrection.ToolTip" xml:space="preserve">
+    <value>通常の計算では捨てる弱い回折波の影響を取り入れます (研究用)。
+軽量: 基準の本数は 32。手早く試すための設定です。Si では、誤差が
+約 27 % から約 3 % に減り、時間は約 25 倍です。
+詳細: 基準の本数は 300 (変更できます)。Si では、誤差は約 0.3 %、
+時間は数百倍です。
+散乱の強い結晶では、本数を増やしてください (MnAl で約 600)。
+「非局所吸収モデル」がオンのときと「非局所後方散乱源」がオフの
+ときは使えません。単位胞が大きくてメモリが足りないときは、通常の
+計算をします (ステータスバーに表示)。</value>
+  </data>
+  <data name="labelWeakBeamCorrection.Font" type="System.Drawing.Font, System.Drawing">
+    <value>Yu Gothic UI, 9.75pt</value>
+  </data>
+  <data name="comboBoxWeakBeamCorrection.Font" type="System.Drawing.Font, System.Drawing">
+    <value>Yu Gothic UI, 9.75pt</value>
   </data>
 </root>

@@ -113,6 +113,8 @@ public partial class FormDiffractionSimulatorCBED : FormBase
     private BetheMethod.CBED_Disk[][] completedDisks;
     /// <summary>261118Cl 追加 (codex2 第 6 回): 表示中の完了した CBED の結果のビーム (回折波の詳細の表に出す反射)。CBED は所有元の Beams (SAED の結果) を書かなくなったので、表はこれから作る</summary>
     public BetheMethod.Beam[] CompletedBeams { get; private set; }
+    /// <summary>270101Cl 追加: 表示中の結果の弱い回折波の補正 (on・off・not used と理由)。まだ計算していなければ空</summary>
+    public string WeakBeamCorrection { get; private set; } = "";
     /// <summary>261118Cl 追加 (codex2 第 11 回): 最後の計算の失敗の文 (成功で null)。失敗の後も前の円盤を表示し続けるので、回折の画面のマクロの保存はこれを見る。
     /// 261118Cl 変更 (codex2 第 12 回): 最後の要求が成功で終わっていなければ理由 (計算中・取消・入力の拒否・失敗)。完了の通知では描画を再開する前に確定する</summary>
     public string LastRunFailure { get; private set; }
@@ -485,9 +487,12 @@ public partial class FormDiffractionSimulatorCBED : FormBase
             // 261110Cl 追加: ビーム選択の方式 (新方式を要求して従来へ戻ったら理由も)。内訳はステータスの説明に
             // 261118Cl 変更 (単位 5): 方式・ビーム数・理由・内訳・対称はこの run の結果から (旧は所有元の bethe.* を読んだ。以下 5 行の変更前は bethe.CbedBeamSelectionUsed・bethe.Beams.Length・bethe.CbedBeamSelection・bethe.CbedBeamSelectionFallbackReason・bethe.CbedBeamSelectionDetail・bethe.CbedSymmetryDetail)
             if (result.Used == BetheMethod.CbedBeamSelectionMethod.DressedTail)
-                toolStripStatusLabel1.Text += $".   Beam selection: dressed tail ({result.Beams.Length} disks)";
+                toolStripStatusLabel1.Text += $".   Weak-beam correction: on ({result.Beams.Length} disks)"; // 270101Cl 変更: 画面の名前にそろえる (旧 "Beam selection: dressed tail")
             else if (result.Requested == BetheMethod.CbedBeamSelectionMethod.DressedTail)
-                toolStripStatusLabel1.Text += $".   Beam selection: conventional (the dressed-tail method was not used: {result.FallbackReason})";
+                toolStripStatusLabel1.Text += $".   Weak-beam correction: not used ({result.FallbackReason})"; // 270101Cl 変更
+            // 270101Cl 追加: 表の CSV・コピーに残す
+            WeakBeamCorrection = result.Used == BetheMethod.CbedBeamSelectionMethod.DressedTail ? $"on ({BetheMethod.CbedDressedTailSettings.Version})"
+                : result.Requested == BetheMethod.CbedBeamSelectionMethod.DressedTail ? $"not used ({result.FallbackReason})" : "off";
             toolStripStatusLabel1.ToolTipText = result.Used == BetheMethod.CbedBeamSelectionMethod.DressedTail ? result.Detail : "";
             // 261221Ch 変更前
             // if (!string.IsNullOrEmpty(result.SymmetryDetail)) toolStripStatusLabel1.Text += $".   Zone-axis {result.SymmetryDetail}"; // 261111Cl 追加: 晶帯軸の対称で代表の方向だけを解いたとき
@@ -742,8 +747,7 @@ public partial class FormDiffractionSimulatorCBED : FormBase
 
     /// <summary>261110Cl 追加: 新方式 (着衣つきの裾) の切り替え。「回折波の数」の欄は新方式では E1 の基準の本数 N (既定 300)、従来では最大の Bloch 波の数 (既定 64)。
     /// 切り替えのたびに両方の値を覚えて入れ替える (FormEBSD と同じ)</summary>
-    // 261115Cl 追加 (作者の決定 2026-11-15): v.4.952 では checkBoxDressedTail を隠す (FormDiffractionSimulatorCBED.resx の .Visible = False)。チェックが入らないので下のハンドラは走らず、方式は常に従来。
-    //   v.4.953 で戻すときは、resx のその項目を消し、numericBoxMaxNumOfG.ToolTip (11 言語) に新方式の説明を戻す
+    // 261231Cl 変更 (作者の決定 2026-12-31): 11-15 から隠していたチェックボックスを、研究用に出す。既定はオフ (従来の方式)
     int legacyMaxNumOfG = -1, dressedTailMaxNumOfG = BetheMethod.CbedDressedTailDefaults.N;
     private void checkBoxDressedTail_CheckedChanged(object sender, EventArgs e)
     {

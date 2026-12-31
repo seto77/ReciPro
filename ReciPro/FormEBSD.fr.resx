@@ -341,7 +341,9 @@ pas égaux.</value>
     <value>Nombre de faisceaux diffractés (vecteurs g) inclus
 dans le calcul dynamique en ondes de Bloch (1-2048) ;
 plus de faisceaux améliore en général la précision mais ralentit le calcul.
-L'intensité en un point donné du diagramme peut augmenter ou diminuer selon ce nombre.</value>
+L'intensité en un point donné du diagramme peut augmenter ou diminuer selon ce nombre.
+Avec la correction des faisceaux faibles, c'est le nombre
+de faisceaux de base (300 par défaut).</value>
   </data>
   <data name="numericBoxThicknessStart.ToolTip" xml:space="preserve">
     <value>Profondeur de la première tranche du master pattern (nm).
@@ -503,35 +505,6 @@ Ce réglage agit sur la source de rétrodiffusion.
 La case voisine « Absorption non locale » agit sur le
 potentiel d’absorption U' (diffusion thermique diffuse, TDS)
 qui atténue l’onde. Les deux réglages sont indépendants.</value>
-  </data>
-  <data name="checkBoxDressedTailLight.Text" xml:space="preserve">
-    <value>Léger (N32, rayon 40)</value>
-  </data>
-  <data name="checkBoxDressedTailLight.ToolTip" xml:space="preserve">
-    <value>Réglage léger de la méthode dressed-tail : 32 faisceaux explicites de
-base et candidats jusqu'à 40 nm⁻¹ (cœur 31 nm⁻¹), pour un aperçu
-rapide. Environ 20 à 25 fois le temps du N32 conventionnel et environ
-10 fois plus précis pour Si (erreur ~3 % au lieu de ~27 %). Les
-cristaux très diffusants (p. ex. MnAl) gardent jusqu'à ~13 % ; ne pas
-l'utiliser pour les ajustements quantitatifs. Décoché, le nombre de
-faisceaux explicites est fixé par le nombre d'ondes diffractées.</value>
-  </data>
-  <data name="checkBoxDressedTail.Text" xml:space="preserve">
-    <value>Sélection de faisceaux dressed-tail (nouvelle)</value>
-  </data>
-  <data name="checkBoxDressedTail.ToolTip" xml:space="preserve">
-    <value>Sélection des faisceaux pour le motif maître : méthode dressed-tail (nouvelle).
-Environ 300 faisceaux forts et les réflexions proches de la sphère
-d'Ewald sont résolus explicitement ; les ~20 000 faisceaux faibles
-restants ne sont pas écartés mais couplés comme réponse statique. Pour
-Si, environ 30 fois plus précis que la sélection conventionnelle (erreur
-~0,3 % au lieu de ~10 %) et environ 3 à 4 fois plus lent. Nécessite la
-source non locale ; le nombre d'ondes diffractées fixe alors le nombre
-de base de faisceaux explicites (300 par défaut ; l'augmenter pour les
-cristaux fortement diffusants comme MnAl, le temps croît à peu près
-proportionnellement). Les mailles trop grandes pour la mémoire
-reviennent à la méthode conventionnelle (raison affichée dans la barre
-d'état).</value>
   </data>
   <data name="checkBoxWithBSEDistribution.ToolTip" xml:space="preserve">
     <value>Rend le diagramme EBSD pondéré par la distribution simulée
@@ -1248,5 +1221,45 @@ Les résultats apparaissent dans la liste des candidats à droite.</value>
 abandonne la liste des candidats de la dernière recherche par
 axes de zone. Le chargement d'une nouvelle image expérimentale
 a le même effet. Cette action est irréversible.</value>
+  </data>
+  <data name="labelWeakBeamCorrection.Text" xml:space="preserve">
+    <value>Correction des faisceaux faibles</value>
+  </data>
+  <data name="labelWeakBeamCorrection.ToolTip" xml:space="preserve">
+    <value>Prend en compte les faisceaux diffractés faibles que le calcul
+classique néglige (pour la recherche).
+Légère : 32 faisceaux de base, pour un aperçu rapide. Pour Si, l'erreur
+est d'environ 3 % au lieu d'environ 27 %, en environ 25 fois plus de temps.
+Détaillée : 300 faisceaux de base (modifiable). Pour Si, l'erreur est
+d'environ 0,3 %, en plusieurs centaines de fois plus de temps.
+Les cristaux très diffusants demandent plus de faisceaux (environ 600
+pour MnAl).
+Indisponible si « Absorption non locale » est activé ou
+si « Source non locale » est désactivé. Si la mémoire
+ne suffit pas pour une grande maille, le calcul classique est utilisé
+(indiqué dans la barre d'état).</value>
+  </data>
+  <data name="comboBoxWeakBeamCorrection.Items" xml:space="preserve">
+    <value>Aucune</value>
+  </data>
+  <data name="comboBoxWeakBeamCorrection.Items1" xml:space="preserve">
+    <value>Légère</value>
+  </data>
+  <data name="comboBoxWeakBeamCorrection.Items2" xml:space="preserve">
+    <value>Détaillée</value>
+  </data>
+  <data name="comboBoxWeakBeamCorrection.ToolTip" xml:space="preserve">
+    <value>Prend en compte les faisceaux diffractés faibles que le calcul
+classique néglige (pour la recherche).
+Légère : 32 faisceaux de base, pour un aperçu rapide. Pour Si, l'erreur
+est d'environ 3 % au lieu d'environ 27 %, en environ 25 fois plus de temps.
+Détaillée : 300 faisceaux de base (modifiable). Pour Si, l'erreur est
+d'environ 0,3 %, en plusieurs centaines de fois plus de temps.
+Les cristaux très diffusants demandent plus de faisceaux (environ 600
+pour MnAl).
+Indisponible si « Absorption non locale » est activé ou
+si « Source non locale » est désactivé. Si la mémoire
+ne suffit pas pour une grande maille, le calcul classique est utilisé
+(indiqué dans la barre d'état).</value>
   </data>
 </root>

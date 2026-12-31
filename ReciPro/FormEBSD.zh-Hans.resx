@@ -333,7 +333,8 @@
     <value>布洛赫波动力学计算中包含的衍射波（g 矢量）
 数目 (1-2048)；衍射波越多精度一般越高，
 但计算越慢。花样中个别位置的强度
-可能随数目增减而升降。</value>
+可能随数目增减而升降。
+使用弱衍射束修正时，此值为基准束数（默认 300）。</value>
   </data>
   <data name="numericBoxThicknessStart.ToolTip" xml:space="preserve">
     <value>主花样深度切片的第一个（最浅）值，单位为 nm。
@@ -475,32 +476,6 @@ a、b、c 轴标签文字。</value>
 截面，因此这是模型切换，而不是叠加背景。
 这是背散射源项；相邻的“使用非局域吸收模型”控制
 使波衰减的吸收势 U' (热漫散射，TDS)，两者相互独立。</value>
-  </data>
-  <data name="checkBoxDressedTailLight.Text" xml:space="preserve">
-    <value>轻量 (N32，半径 40)</value>
-  </data>
-  <data name="checkBoxDressedTailLight.ToolTip" xml:space="preserve">
-    <value>Dressed-tail 法的轻量设置，适合快速预览。显式求解的基准衍射束数
-为 32，候选反射限于 40 nm⁻¹ 以内（核心区半径为 31 nm⁻¹）。
-耗时约为传统 N32 的 20–25 倍。对 Si，精度约为传统 N32 的
-10 倍（误差约为 3%，传统 N32 约为 27%）。对 MnAl 等强散射晶体，
-误差仍可达约 13%，请勿用于定量拟合。取消勾选后，可在“衍射波数”
-中指定显式求解的衍射束数。</value>
-  </data>
-  <data name="checkBoxDressedTail.Text" xml:space="preserve">
-    <value>Dressed-tail 选束法（新）</value>
-  </data>
-  <data name="checkBoxDressedTail.ToolTip" xml:space="preserve">
-    <value>用 Dressed-tail 法（新）选择计算主花样时计入的衍射束。
-显式求解约 300 个强衍射束和靠近埃瓦尔德球的反射，
-其余约 2 万个弱衍射束的影响以静态修正项计入。
-对 Si，误差约为 0.3%（传统选束法约为 10%），
-精度约为传统方法的 30 倍，耗时约为其 3–4 倍。
-此方法需启用“非局域背散射源”。用“衍射波数”设置
-显式求解的基准衍射束数（默认 300）。对 MnAl 等强散射晶体，
-建议增加束数，耗时大致随束数成比例增加。
-若晶胞过大导致内存不足，程序会改用传统方法，
-并在状态栏说明原因。</value>
   </data>
   <data name="checkBoxWithBSEDistribution.ToolTip" xml:space="preserve">
     <value>以模拟的 BSE（背散射电子）能量和深度分布
@@ -1115,5 +1090,35 @@ E0 减去能量损失的第 95 百分位数。深度上限为出射路径长度�
 并丢弃上一次晶带轴搜索的候选列表。
 载入新的实验图像时也会执行同样的操作。
 此操作无法撤销。</value>
+  </data>
+  <data name="labelWeakBeamCorrection.Text" xml:space="preserve">
+    <value>弱衍射束修正</value>
+  </data>
+  <data name="labelWeakBeamCorrection.ToolTip" xml:space="preserve">
+    <value>计入常规计算中舍弃的弱衍射束的影响（供研究使用）。
+轻量：基准束数为 32，适合快速查看。对 Si，误差由约 27% 降至约 3%，
+耗时约为 25 倍。
+详细：基准束数为 300（可更改）。对 Si，误差约为 0.3%，耗时为数百倍。
+散射强的晶体需要更多束数（MnAl 约需 600）。
+开启“使用非局域吸收模型”或关闭“非局域背散射源”时不可用。
+晶胞较大而内存不足时，改用常规计算（显示在状态栏中）。</value>
+  </data>
+  <data name="comboBoxWeakBeamCorrection.Items" xml:space="preserve">
+    <value>无</value>
+  </data>
+  <data name="comboBoxWeakBeamCorrection.Items1" xml:space="preserve">
+    <value>轻量</value>
+  </data>
+  <data name="comboBoxWeakBeamCorrection.Items2" xml:space="preserve">
+    <value>详细</value>
+  </data>
+  <data name="comboBoxWeakBeamCorrection.ToolTip" xml:space="preserve">
+    <value>计入常规计算中舍弃的弱衍射束的影响（供研究使用）。
+轻量：基准束数为 32，适合快速查看。对 Si，误差由约 27% 降至约 3%，
+耗时约为 25 倍。
+详细：基准束数为 300（可更改）。对 Si，误差约为 0.3%，耗时为数百倍。
+散射强的晶体需要更多束数（MnAl 约需 600）。
+开启“使用非局域吸收模型”或关闭“非局域背散射源”时不可用。
+晶胞较大而内存不足时，改用常规计算（显示在状态栏中）。</value>
   </data>
 </root>

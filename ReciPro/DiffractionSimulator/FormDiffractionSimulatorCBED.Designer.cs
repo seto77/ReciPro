@@ -182,6 +182,7 @@
             resources.ApplyResources(flowLayoutPanel6, "flowLayoutPanel6");
             flowLayoutPanel6.Controls.Add(flowLayoutPanel5);
             flowLayoutPanel6.Controls.Add(flowLayoutPanel4);
+            flowLayoutPanel6.Controls.Add(checkBoxDressedTail);
             flowLayoutPanel6.Controls.Add(flowLayoutPanel3);
             flowLayoutPanel6.Controls.Add(flowLayoutPanel2);
             flowLayoutPanel6.Name = "flowLayoutPanel6";
@@ -192,7 +193,6 @@
             flowLayoutPanel5.Controls.Add(radioButtonCBED);
             flowLayoutPanel5.Controls.Add(radioButtonLACBED);
             flowLayoutPanel5.Controls.Add(checkBoxDrawGuideCircles);
-            flowLayoutPanel5.Controls.Add(checkBoxDressedTail);
             flowLayoutPanel5.Name = "flowLayoutPanel5";
             // 
             // radioButtonCBED

@@ -340,7 +340,9 @@ passos iguais.</value>
     <value>Número de feixes difratados (vetores g) incluídos
 no cálculo dinâmico de ondas de Bloch (1-2048);
 mais feixes em geral melhoram a precisão mas tornam o cálculo mais lento.
-A intensidade em pontos individuais do padrão pode subir ou descer conforme o número.</value>
+A intensidade em pontos individuais do padrão pode subir ou descer conforme o número.
+Com a correção de feixes fracos, é o número de feixes
+de base (padrão 300).</value>
   </data>
   <data name="numericBoxThicknessStart.ToolTip" xml:space="preserve">
     <value>Primeira fatia de profundidade (a mais rasa) do master pattern,
@@ -505,34 +507,6 @@ Este é o termo de fonte de retroespalhamento; o
 vizinho «modelo de absorção não local» controla o
 potencial absortivo U' (espalhamento térmico difuso,
 TDS) que atenua a onda, e os dois são independentes.</value>
-  </data>
-  <data name="checkBoxDressedTailLight.Text" xml:space="preserve">
-    <value>Leve (N32, raio 40)</value>
-  </data>
-  <data name="checkBoxDressedTailLight.ToolTip" xml:space="preserve">
-    <value>Configuração leve do método dressed-tail: 32 feixes explícitos de
-base e candidatos até 40 nm⁻¹ (núcleo 31 nm⁻¹), para uma visão
-rápida. Cerca de 20–25 vezes o tempo do N32 convencional e cerca de
-10 vezes mais preciso para Si (erro ~3 % em vez de ~27 %). Cristais
-que espalham fortemente (p. ex. MnAl) mantêm até ~13 %; não use para
-ajustes quantitativos. Desmarcado, o número de feixes explícitos é
-definido pelo número de ondas difratadas.</value>
-  </data>
-  <data name="checkBoxDressedTail.Text" xml:space="preserve">
-    <value>Seleção de feixes dressed-tail (nova)</value>
-  </data>
-  <data name="checkBoxDressedTail.ToolTip" xml:space="preserve">
-    <value>Seleção de feixes para o padrão mestre: método dressed-tail (novo).
-Cerca de 300 feixes fortes e as reflexões próximas da esfera de Ewald
-são resolvidos explicitamente; os ~20 000 feixes fracos restantes não
-são descartados, mas acoplados como resposta estática. Para Si é cerca
-de 30 vezes mais preciso que a seleção convencional (erro ~0,3 % em vez
-de ~10 %) e cerca de 3 a 4 vezes mais lento. Requer a fonte não local; o
-número de ondas difratadas define então o número base de feixes
-explícitos (padrão 300; aumente-o para cristais que espalham fortemente
-como MnAl, o tempo cresce quase proporcionalmente). Células grandes
-demais para a memória voltam ao método convencional (motivo na barra de
-estado).</value>
   </data>
   <data name="checkBoxWithBSEDistribution.ToolTip" xml:space="preserve">
     <value>Renderiza o padrão EBSD ponderado pela distribuição
@@ -1230,5 +1204,45 @@ Os resultados aparecem na lista de candidatos à direita.</value>
 digitados, e descarta a lista de candidatos da última busca por
 eixos de zona. Carregar uma nova imagem experimental tem o
 mesmo efeito. Não é possível desfazer.</value>
+  </data>
+  <data name="labelWeakBeamCorrection.Text" xml:space="preserve">
+    <value>Correção de feixes fracos</value>
+  </data>
+  <data name="labelWeakBeamCorrection.ToolTip" xml:space="preserve">
+    <value>Inclui o efeito dos feixes difratados fracos que o cálculo
+convencional descarta (para pesquisa).
+Leve: 32 feixes de base, para uma verificação rápida. Para Si, o erro é
+de cerca de 3 % em vez de cerca de 27 %, em cerca de 25 vezes o tempo.
+Detalhada: 300 feixes de base (pode ser alterado). Para Si, o erro é de
+cerca de 0,3 %, em várias centenas de vezes o tempo.
+Cristais que espalham fortemente precisam de mais feixes (cerca de 600
+para MnAl).
+Indisponível com "Absorção não local" ativado ou com
+"Fonte não local" desativado. Se a memória não for
+suficiente para uma célula grande, o cálculo convencional é usado
+(indicado na barra de status).</value>
+  </data>
+  <data name="comboBoxWeakBeamCorrection.Items" xml:space="preserve">
+    <value>Nenhuma</value>
+  </data>
+  <data name="comboBoxWeakBeamCorrection.Items1" xml:space="preserve">
+    <value>Leve</value>
+  </data>
+  <data name="comboBoxWeakBeamCorrection.Items2" xml:space="preserve">
+    <value>Detalhada</value>
+  </data>
+  <data name="comboBoxWeakBeamCorrection.ToolTip" xml:space="preserve">
+    <value>Inclui o efeito dos feixes difratados fracos que o cálculo
+convencional descarta (para pesquisa).
+Leve: 32 feixes de base, para uma verificação rápida. Para Si, o erro é
+de cerca de 3 % em vez de cerca de 27 %, em cerca de 25 vezes o tempo.
+Detalhada: 300 feixes de base (pode ser alterado). Para Si, o erro é de
+cerca de 0,3 %, em várias centenas de vezes o tempo.
+Cristais que espalham fortemente precisam de mais feixes (cerca de 600
+para MnAl).
+Indisponível com "Absorção não local" ativado ou com
+"Fonte não local" desativado. Se a memória não for
+suficiente para uma célula grande, o cálculo convencional é usado
+(indicado na barra de status).</value>
   </data>
 </root>

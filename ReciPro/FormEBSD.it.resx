@@ -340,7 +340,9 @@ uguali.</value>
     <value>Numero di fasci diffratti (vettori g) inclusi
 nel calcolo dinamico a onde di Bloch (1-2048);
 più fasci in genere migliorano l'accuratezza ma rallentano il calcolo.
-L'intensità in singoli punti del pattern può salire o scendere con il numero.</value>
+L'intensità in singoli punti del pattern può salire o scendere con il numero.
+Con la correzione dei fasci deboli, è il numero di fasci
+di base (predefinito 300).</value>
   </data>
   <data name="numericBoxThicknessStart.ToolTip" xml:space="preserve">
     <value>Prima sezione di profondità (la meno profonda) del master
@@ -506,34 +508,6 @@ di retrodiffusione; il vicino «modello di
 assorbimento non locale» riguarda il potenziale
 assorbente U' (diffusione termica diffusa, TDS) che
 attenua l'onda, e i due sono indipendenti.</value>
-  </data>
-  <data name="checkBoxDressedTailLight.Text" xml:space="preserve">
-    <value>Leggero (N32, raggio 40)</value>
-  </data>
-  <data name="checkBoxDressedTailLight.ToolTip" xml:space="preserve">
-    <value>Impostazione leggera del metodo dressed-tail: 32 fasci espliciti di
-base e candidati fino a 40 nm⁻¹ (nucleo 31 nm⁻¹), per una verifica
-rapida. Circa 20–25 volte il tempo del N32 convenzionale e circa
-10 volte più preciso per Si (errore ~3 % invece di ~27 %). I cristalli
-fortemente diffondenti (es. MnAl) mantengono fino a ~13 %; non usarlo
-per adattamenti quantitativi. Se non selezionato, il numero di fasci
-espliciti si imposta con il numero di onde diffratte.</value>
-  </data>
-  <data name="checkBoxDressedTail.Text" xml:space="preserve">
-    <value>Selezione dei fasci dressed-tail (nuova)</value>
-  </data>
-  <data name="checkBoxDressedTail.ToolTip" xml:space="preserve">
-    <value>Selezione dei fasci per il master pattern: metodo dressed-tail (nuovo).
-Circa 300 fasci forti e le riflessioni vicine alla sfera di Ewald sono
-risolti esplicitamente; i ~20 000 fasci deboli restanti non vengono
-scartati ma accoppiati come risposta statica. Per Si è circa 30 volte
-più preciso della selezione convenzionale (errore ~0,3 % invece di ~10
-%) e circa 3-4 volte più lento. Richiede la sorgente non locale; il
-numero di onde diffratte fissa allora il numero base di fasci espliciti
-(predefinito 300; aumentarlo per cristalli che diffondono fortemente
-come MnAl, il tempo cresce circa in proporzione). Le celle troppo grandi
-per la memoria tornano al metodo convenzionale (motivo nella barra di
-stato).</value>
   </data>
   <data name="checkBoxWithBSEDistribution.ToolTip" xml:space="preserve">
     <value>Genera il pattern EBSD pesato in base alla distribuzione di energia
@@ -1240,5 +1214,45 @@ I risultati compaiono nell'elenco dei candidati a destra.</value>
 scarta l'elenco dei candidati dell'ultima ricerca per assi di
 zona. Caricare una nuova immagine sperimentale ha lo stesso
 effetto. L'operazione non si può annullare.</value>
+  </data>
+  <data name="labelWeakBeamCorrection.Text" xml:space="preserve">
+    <value>Correzione dei fasci deboli</value>
+  </data>
+  <data name="labelWeakBeamCorrection.ToolTip" xml:space="preserve">
+    <value>Include l'effetto dei fasci diffratti deboli che il calcolo
+convenzionale scarta (per la ricerca).
+Leggera: 32 fasci di base, per un'occhiata rapida. Per Si l'errore è
+circa 3 % invece di circa 27 %, in circa 25 volte il tempo.
+Dettagliata: 300 fasci di base (modificabile). Per Si l'errore è circa
+0.3 %, in alcune centinaia di volte il tempo.
+I cristalli che diffondono fortemente richiedono più fasci (circa 600
+per MnAl).
+Non disponibile con "Assorbimento non locale" attivo o con
+"Sorgente non locale" disattivato. Se la memoria non
+basta per una cella grande, si usa il calcolo convenzionale (indicato
+nella barra di stato).</value>
+  </data>
+  <data name="comboBoxWeakBeamCorrection.Items" xml:space="preserve">
+    <value>Nessuna</value>
+  </data>
+  <data name="comboBoxWeakBeamCorrection.Items1" xml:space="preserve">
+    <value>Leggera</value>
+  </data>
+  <data name="comboBoxWeakBeamCorrection.Items2" xml:space="preserve">
+    <value>Dettagliata</value>
+  </data>
+  <data name="comboBoxWeakBeamCorrection.ToolTip" xml:space="preserve">
+    <value>Include l'effetto dei fasci diffratti deboli che il calcolo
+convenzionale scarta (per la ricerca).
+Leggera: 32 fasci di base, per un'occhiata rapida. Per Si l'errore è
+circa 3 % invece di circa 27 %, in circa 25 volte il tempo.
+Dettagliata: 300 fasci di base (modificabile). Per Si l'errore è circa
+0.3 %, in alcune centinaia di volte il tempo.
+I cristalli che diffondono fortemente richiedono più fasci (circa 600
+per MnAl).
+Non disponibile con "Assorbimento non locale" attivo o con
+"Sorgente non locale" disattivato. Se la memoria non
+basta per una cella grande, si usa il calcolo convenzionale (indicato
+nella barra di stato).</value>
   </data>
 </root>

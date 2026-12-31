@@ -213,7 +213,8 @@ public partial class FormEBSD : FormBase
         (double, double, double, double, double, int, int, double) Detector,
         (MonteCarloDistributionDepthMode, double, double, double, bool) Distribution,
         (bool, double, double, double, double, double, double) Ranges,
-        (int, int, bool, bool, bool, bool) Master);
+        // (int, int, bool, bool, bool, bool) Master); // 261231Cl 変更前
+        (int, int, bool, bool, int) Master);
 
     // 261221Ch 追加: UI スレッドで写しを取る。記録済みの全履歴を別の源深さで使えるよう、常に補完後の B を含める。
     private EbsdInputs CaptureEbsdInputs(Crystal prepared = null)
@@ -228,7 +229,8 @@ public partial class FormEBSD : FormBase
             (monteCarloDistributionDepthMode, AmorphousLayerThicknessNm, McEnergyWeightDeadKeV, McEnergyFilterMinKeV, EnergyHistogram),
             (RangesFromMonteCarlo, EnergyRangeStartKeV, EnergyRangeEndKeV, EnergyRangeStepKeV, DepthRangeStartNm, DepthRangeEndNm, DepthRangeStepNm),
             (MaxNumOfBloch, GetSelectedMasterPatternGridSize(), checkBoxNonLocalAbsorption.Checked, checkBoxTDSBackground.Checked,
-                checkBoxDressedTail.Checked, checkBoxDressedTailLight.Checked));
+                // checkBoxDressedTail.Checked, checkBoxDressedTailLight.Checked)); // 261231Cl 変更前
+                weakBeamMode)); // 261231Cl 変更
     }
 
     // 261221Ch 追加: 状態欄の先頭にも残し、経過時間の表示で流れないようにする。
@@ -905,6 +907,7 @@ public partial class FormEBSD : FormBase
             comboBoxMasterPatternGrid.SelectedIndex = defaultIndex >= 0 ? defaultIndex : 0;
         }
         //if (comboBoxMonteCarloDepthMode != null && comboBoxMonteCarloDepthMode.SelectedIndex < 0 && comboBoxMonteCarloDepthMode.Items.Count > 0) // 261230Cl 変更前
+        if (comboBoxWeakBeamCorrection.SelectedIndex < 0) comboBoxWeakBeamCorrection.SelectedIndex = 0; // 261231Cl 追加
         if (comboBoxMonteCarloDepthMode is { SelectedIndex: < 0, Items.Count: > 0 }) // 261230Cl 変更
             comboBoxMonteCarloDepthMode.SelectedIndex = (int)monteCarloDistributionDepthMode; // 260919Cl 追加: 既定 = 最後の非弾性散乱 (従来動作)
         //if (comboBoxMasterPattern2DHemisphere != null && comboBoxMasterPattern2DHemisphere.SelectedIndex < 0 && comboBoxMasterPattern2DHemisphere.Items.Count > 0) // 261230Cl 変更前
@@ -3921,8 +3924,11 @@ public partial class FormEBSD : FormBase
                 //旧: checkBoxAbsorbedFluxBackground.Checked);
                 // false); // 260919Cl 追加 / 260920Cl GUI 廃止に伴い固定 // 261110Cl 変更前
                 false, // 260919Cl 追加 / 260920Cl GUI 廃止に伴い固定
-                checkBoxDressedTail.Checked ? BetheMethod.EbsdBeamSelectionMethod.DressedTail : BetheMethod.EbsdBeamSelectionMethod.Legacy, // 261110Cl 追加: ビーム選択の方式
-                checkBoxDressedTail.Checked && checkBoxDressedTailLight.Checked ? BetheMethod.DressedTailLight : null); // 261110Cl 追加 (作者の判断「3 択」): 軽量なら軽量の設定、詳細なら null (本数の欄の N)
+                // checkBoxDressedTail.Checked ? BetheMethod.EbsdBeamSelectionMethod.DressedTail : BetheMethod.EbsdBeamSelectionMethod.Legacy, // 261110Cl 追加: ビーム選択の方式 // 261231Cl 変更前 (2 行)
+                // checkBoxDressedTail.Checked && checkBoxDressedTailLight.Checked ? BetheMethod.DressedTailLight : null); // 261110Cl 追加 (作者の判断「3 択」)
+                weakBeamMode != 0 ? BetheMethod.EbsdBeamSelectionMethod.DressedTail : BetheMethod.EbsdBeamSelectionMethod.Legacy, // 261231Cl 変更
+                weakBeamMode == 1 ? BetheMethod.DressedTailLight : null, // 軽量なら軽量の設定、詳細なら null (本数の欄の N)
+                weakBeamMode != 0 ? legacyMaxNumOfG : 0); // 261231Cl 追加: 従来へ戻ったときの本数
             // 261221Ch 変更: 射出電子を取得し、範囲とフィッティングを決定
             // if (!await RunMonteCarloAndSetRangesAsync(cancellationToken: monteCarloCts.Token)) // 260406Cl cancellationToken 追加 // 261221Ch 変更前
             if (!await RunMonteCarloAndSetRangesAsync(cancellationToken: monteCarloCts.Token, reusePrevious: true)) // 261221Ch 変更
@@ -4196,9 +4202,9 @@ public partial class FormEBSD : FormBase
         masterPatternInfo = MasterPatternFileInfo.FromBuildRequest(e.Request, Voltage, $"ReciPro {Application.ProductVersion}", e.MasterPattern);
         // 261110Cl 追加: ビーム選択の方式 (新方式を要求して従来へ戻ったら理由も) を状態の行に出す
         string beamSelectionNote = e.MasterPattern.BeamSelectionUsed == nameof(BetheMethod.EbsdBeamSelectionMethod.DressedTail)
-            ? $", beam selection: dressed tail ({e.MasterPattern.BeamSelectionSettingsVersion})"
+            ? $", weak-beam correction: {(e.MasterPattern.BeamSelectionSettingsVersion.EndsWith("-light", StringComparison.Ordinal) ? "light" : "detailed")} ({e.MasterPattern.BeamSelectionSettingsVersion})" // 270101Cl 変更: 画面の名前にそろえる (旧 "beam selection: dressed tail")
             : e.MasterPattern.BeamSelectionRequested == nameof(BetheMethod.EbsdBeamSelectionMethod.DressedTail)
-                ? $", beam selection: conventional (the dressed-tail method was not used: {e.MasterPattern.BeamSelectionFallbackReason})" : "";
+                ? $", weak-beam correction: not used ({e.MasterPattern.BeamSelectionFallbackReason})" : ""; // 270101Cl 変更
         var totalSec = sw2.ElapsedMilliseconds / 1000.0;
         var monteCarloSec = masterPatternMonteCarloElapsedMilliseconds / 1000.0;
         //260921Cl 変更: 「画面を使える状態にする」部分を ActivateMasterPattern へ切り出し、ファイルからの読み込みと共有する (処理と順序は同一)
@@ -4212,33 +4218,39 @@ public partial class FormEBSD : FormBase
 
     // 261110Cl 追加 (作者の判断 2026-11-10「欄を使えるようにする」): 「回折波の数」の欄は、従来の方式では最大の Bloch 波の数、新方式では E1 の基準の本数 N (既定 300)。
     //   方式を切り替えたら、それぞれの値を覚えて入れ替える (従来の既定 32 のまま新方式で解かない)。どちらの値もレジストリには保存しない (従来どおり)
-    // 261115Cl 追加 (作者の決定 2026-11-15): v.4.952 では checkBoxDressedTail・checkBoxDressedTailLight を隠す (FormEBSD.resx の .Visible = False)。チェックが入らないので下の 2 つのハンドラは走らず、方式は常に従来。
-    //   v.4.953 で戻すときは、resx のその 2 項目を消し、numericBoxMaxNumOfG.ToolTip (11 言語) に新方式の説明を戻す
+    // 261231Cl 変更 (作者の決定 2026-12-31): 11-15 から隠していた 2 つのチェックボックスを、1 つの選択欄 (なし / 軽量 / 詳細) にして研究用に出す。既定は「なし」(従来の方式)
+    //   非局所吸収と、非局所の後方散乱源を使わない計算には対応しないので、その間は欄を使えなくして「なし」として扱う
     int legacyMaxNumOfG = -1, dressedTailMaxNumOfG = BetheMethod.DressedTailDefaults.N;
-    /// <summary>261110Cl 追加: ビーム選択の新方式 (着衣つきの裾) の軽量では N は固定 (32 本) なので、そのあいだだけ最大の Bloch 波の数の欄を使えない見た目にする (261230Cl 訂正)</summary>
-    private void checkBoxDressedTail_CheckedChanged(object sender, EventArgs e)
-    {
-        // numericBoxMaxNumOfG.Enabled = !checkBoxDressedTail.Checked; // 261110Cl 変更前 (新方式では欄を無効にしていた)
-        // if (checkBoxDressedTail.Checked) { legacyMaxNumOfG = numericBoxMaxNumOfG.ValueInteger; numericBoxMaxNumOfG.Value = dressedTailMaxNumOfG; } // 261110Cl 追加 // 261110Cl 変更前 (2 行)
-        // else { dressedTailMaxNumOfG = numericBoxMaxNumOfG.ValueInteger; if (legacyMaxNumOfG > 0) numericBoxMaxNumOfG.Value = legacyMaxNumOfG; } // 261110Cl 追加
-        // 261110Cl 変更 (作者の判断「3 択」): 軽量は新方式のときだけ選べる。軽量のあいだは本数の欄を 32 に固定して見せる (詳細のときの値は覚えて戻す)
-        if (checkBoxDressedTail.Checked) { legacyMaxNumOfG = numericBoxMaxNumOfG.ValueInteger; numericBoxMaxNumOfG.Value = checkBoxDressedTailLight.Checked ? BetheMethod.DressedTailLight.N : dressedTailMaxNumOfG; }
-        else { if (!checkBoxDressedTailLight.Checked) dressedTailMaxNumOfG = numericBoxMaxNumOfG.ValueInteger; if (legacyMaxNumOfG > 0) numericBoxMaxNumOfG.Value = legacyMaxNumOfG; }
-        checkBoxDressedTailLight.Enabled = checkBoxDressedTail.Checked;
-        numericBoxMaxNumOfG.Enabled = !(checkBoxDressedTail.Checked && checkBoxDressedTailLight.Checked);
-        // 261110Cl 追加 (codex2 第 32 回): 表示中のマスターパターンが別の方式で作られていれば、作り直すまで切り替えが効かないことを知らせる
-        string want = checkBoxDressedTail.Checked ? nameof(BetheMethod.EbsdBeamSelectionMethod.DressedTail) : nameof(BetheMethod.EbsdBeamSelectionMethod.Legacy);
-        if (MasterPattern != null && MasterPattern.BeamSelectionUsed != want)
-            toolStripStatusLabelDetail.Text = $"The shown master pattern was built with the {(MasterPattern.BeamSelectionUsed == nameof(BetheMethod.EbsdBeamSelectionMethod.DressedTail) ? "dressed-tail" : "conventional")} beam selection. Build the master pattern again to apply the change.";
-    }
+    /// <summary>261231Cl 追加: いま効いている弱い回折波の補正 (0 = なし、1 = 軽量、2 = 詳細)</summary>
+    private int weakBeamMode;
 
-    /// <summary>261110Cl 追加 (作者の判断「3 択」): 新方式の軽量 (N32・候補 40) と詳細 (本数の欄) の切り替え。新方式が選ばれているときだけ効く</summary>
-    private void checkBoxDressedTailLight_CheckedChanged(object sender, EventArgs e)
+    /// <summary>261231Cl 追加: 弱い回折波の補正を切り替え、本数の欄を入れ替える (軽量では 32 に固定)</summary>
+    private void comboBoxWeakBeamCorrection_SelectedIndexChanged(object sender, EventArgs e)
     {
-        if (!checkBoxDressedTail.Checked) return;
-        if (checkBoxDressedTailLight.Checked) { dressedTailMaxNumOfG = numericBoxMaxNumOfG.ValueInteger; numericBoxMaxNumOfG.Value = BetheMethod.DressedTailLight.N; }
-        else numericBoxMaxNumOfG.Value = dressedTailMaxNumOfG;
-        numericBoxMaxNumOfG.Enabled = !checkBoxDressedTailLight.Checked;
+        bool available = !checkBoxNonLocalAbsorption.Checked && checkBoxTDSBackground.Checked;
+        comboBoxWeakBeamCorrection.Enabled = available;
+        int mode = available ? Math.Max(0, comboBoxWeakBeamCorrection.SelectedIndex) : 0;
+        if (mode == weakBeamMode) return;
+        if (weakBeamMode == 0) legacyMaxNumOfG = numericBoxMaxNumOfG.ValueInteger;
+        else if (weakBeamMode == 2) dressedTailMaxNumOfG = numericBoxMaxNumOfG.ValueInteger;
+        weakBeamMode = mode;
+        numericBoxMaxNumOfG.Value = mode switch { 0 => legacyMaxNumOfG, 1 => BetheMethod.DressedTailLight.N, _ => dressedTailMaxNumOfG };
+        numericBoxMaxNumOfG.Enabled = mode != 1;
+        // 261110Cl 追加 (codex2 第 32 回): 表示中のマスターパターンが別の方式で作られていれば、作り直すまで切り替えが効かないことを知らせる
+        string want = mode != 0 ? nameof(BetheMethod.EbsdBeamSelectionMethod.DressedTail) : nameof(BetheMethod.EbsdBeamSelectionMethod.Legacy);
+        if (MasterPattern != null && MasterPattern.BeamSelectionUsed != want)
+            toolStripStatusLabelDetail.Text = Localization.Loc( // 261231Cl 変更: 11 言語に
+                en: "The displayed master pattern was built with a different weak-beam correction. Build it again to apply the change.",
+                ja: "表示中のマスターパターンは、弱い回折波の補正が違います。変更を反映するには、もう一度構築してください。",
+                de: "Das angezeigte Master-Pattern wurde mit einer anderen Korrektur schwacher Strahlen erstellt. Zum Übernehmen neu erstellen.",
+                fr: "Le master pattern affiché a été construit avec une autre correction des faisceaux faibles. Reconstruisez-le pour appliquer la modification.",
+                es: "El patrón maestro mostrado se construyó con otra corrección de haces débiles. Constrúyalo de nuevo para aplicar el cambio.",
+                pt: "O padrão mestre exibido foi construído com outra correção de feixes fracos. Construa-o novamente para aplicar a alteração.",
+                it: "Il master pattern visualizzato è stato costruito con un'altra correzione dei fasci deboli. Ricostruirlo per applicare la modifica.",
+                ru: "Показанный мастер-паттерн построен с другим учётом слабых пучков. Постройте его заново, чтобы применить изменение.",
+                zhHans: "当前显示的主花样是用不同的弱衍射束修正构建的。请重新构建以应用更改。",
+                zhHant: "目前顯示的主圖樣是以不同的弱繞射束修正建立的。請重新建立以套用變更。",
+                ko: "표시 중인 마스터 패턴은 다른 약한 회절파 보정으로 만든 것입니다. 변경을 적용하려면 다시 만드십시오.");
     }
 
     /// <summary>260921Cl 追加 (MasterPattern_EBSD_Completed から切り出し): 新しい MasterPattern を画面で使える状態にする (構築完了・ファイル読み込みの共通部)。</summary>

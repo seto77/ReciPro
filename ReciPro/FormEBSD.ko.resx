@@ -336,7 +336,9 @@
     <value>블로흐파 동역학적 계산에 포함되는 회절파(g 벡터)의
 개수(1-2048)입니다.
 많을수록 대체로 정밀도는 높아지지만 계산은 느려집니다.
-패턴의 개별 위치의 강도는 개수에 따라 오르내릴 수 있습니다.</value>
+패턴의 개별 위치의 강도는 개수에 따라 오르내릴 수 있습니다.
+약한 회절파 보정을 사용할 때는 기준 파 수입니다
+(기본값 300).</value>
   </data>
   <data name="numericBoxThicknessStart.ToolTip" xml:space="preserve">
     <value>마스터 패턴 깊이 슬라이스의 첫(가장 얕은) 값(nm)입니다.
@@ -490,31 +492,6 @@ a축(빨강)·b축(초록)·c축(파랑)을 ± 양방향
 것입니다. 이것은 후방산란 소스 항입니다. 옆의
 ‘비국소 흡수 모델’은 파를 감쇠시키는 흡수 퍼텐셜
 U'(열확산 산란, TDS) 쪽이며 둘은 독립적입니다.</value>
-  </data>
-  <data name="checkBoxDressedTailLight.Text" xml:space="preserve">
-    <value>경량 (N32, 반경 40)</value>
-  </data>
-  <data name="checkBoxDressedTailLight.ToolTip" xml:space="preserve">
-    <value>드레스드 테일 방식의 경량 설정입니다. 명시적 기준 빔 32개, 후보는
-40 nm⁻¹ 이내 (코어 31 nm⁻¹). 빠른 확인용으로, 시간은 기존 N32의
-약 20~25배이며 Si에서는 약 10배 정확합니다 (오차 약 3 %, 기존 약 27 %).
-산란이 강한 결정 (MnAl 등)에서는 최대 약 13 %가 남으므로 정량
-피팅에는 사용하지 마십시오. 해제하면 명시적 빔 수를 회절파 수
-칸에서 지정할 수 있습니다.</value>
-  </data>
-  <data name="checkBoxDressedTail.Text" xml:space="preserve">
-    <value>드레스드 테일 빔 선택 (신규)</value>
-  </data>
-  <data name="checkBoxDressedTail.ToolTip" xml:space="preserve">
-    <value>마스터 패턴의 빔 선택: 드레스드 테일 방식 (신규).
-강한 빔 약 300개와 Ewald 구에 가까운 반사를 명시적으로 풀고,
-나머지 약 2만 개의 약한 빔은 버리지 않고 정적 응답으로 결합합니다.
-Si에서는 기존 선택보다 약 30배 정확하며 (오차 약 0.3 %, 기존 약
-10 %), 시간은 약 3~4배입니다. 비국소 후방산란원이 필요하며, 이때
-회절파 수는 명시적으로 푸는 빔의 기준 개수입니다 (기본 300. MnAl 등
-산란이 강한 결정에서는 늘리면 정확해지고 시간은 거의 비례해 늘어남).
-메모리에 들어가지 않는 큰 단위
-세포는 기존 방식으로 돌아갑니다 (이유는 상태 표시줄에 표시).</value>
   </data>
   <data name="checkBoxWithBSEDistribution.ToolTip" xml:space="preserve">
     <value>단일 에너지/깊이 슬라이스를 표시하는 대신, 시뮬레이션한
@@ -1165,5 +1142,39 @@ Ctrl + 오른쪽 클릭으로 점을 제거합니다.
 마지막 정대축 탐색의 후보 목록도 버립니다.
 새 실험 이미지를 불러와도 마찬가지입니다.
 실행 취소는 할 수 없습니다.</value>
+  </data>
+  <data name="labelWeakBeamCorrection.Text" xml:space="preserve">
+    <value>약한 회절파 보정</value>
+  </data>
+  <data name="labelWeakBeamCorrection.ToolTip" xml:space="preserve">
+    <value>일반 계산에서 버리는 약한 회절파의 영향을 포함합니다(연구용).
+경량: 기준 파 수는 32. 빠르게 확인하기 위한 설정입니다. Si에서는
+오차가 약 27 %에서 약 3 %로 줄고, 시간은 약 25배입니다.
+상세: 기준 파 수는 300(변경 가능). Si에서는 오차가 약 0.3 %이고,
+시간은 수백 배입니다.
+산란이 강한 결정에서는 파 수를 늘리십시오(MnAl은 약 600).
+"비국소 흡수 모델 사용"이 켜져 있거나 "비국소 후방산란 소스"가
+꺼져 있으면 사용할 수 없습니다. 단위포가 커서 메모리가 부족하면
+일반 계산을 합니다(상태 표시줄에 표시).</value>
+  </data>
+  <data name="comboBoxWeakBeamCorrection.Items" xml:space="preserve">
+    <value>없음</value>
+  </data>
+  <data name="comboBoxWeakBeamCorrection.Items1" xml:space="preserve">
+    <value>경량</value>
+  </data>
+  <data name="comboBoxWeakBeamCorrection.Items2" xml:space="preserve">
+    <value>상세</value>
+  </data>
+  <data name="comboBoxWeakBeamCorrection.ToolTip" xml:space="preserve">
+    <value>일반 계산에서 버리는 약한 회절파의 영향을 포함합니다(연구용).
+경량: 기준 파 수는 32. 빠르게 확인하기 위한 설정입니다. Si에서는
+오차가 약 27 %에서 약 3 %로 줄고, 시간은 약 25배입니다.
+상세: 기준 파 수는 300(변경 가능). Si에서는 오차가 약 0.3 %이고,
+시간은 수백 배입니다.
+산란이 강한 결정에서는 파 수를 늘리십시오(MnAl은 약 600).
+"비국소 흡수 모델 사용"이 켜져 있거나 "비국소 후방산란 소스"가
+꺼져 있으면 사용할 수 없습니다. 단위포가 커서 메모리가 부족하면
+일반 계산을 합니다(상태 표시줄에 표시).</value>
   </data>
 </root>

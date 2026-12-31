@@ -344,7 +344,9 @@ Feldes ergibt gleiche Abstände.</value>
     <value>Anzahl der gebeugten Strahlen (g-Vektoren), die in die
 dynamische Bloch-Wellen-Rechnung einbezogen werden (1-2048);
 mehr Strahlen erhöhen meist die Genauigkeit, verlangsamen aber die Rechnung.
-Die Intensität an einzelnen Stellen des Musters kann mit der Anzahl steigen oder fallen.</value>
+Die Intensität an einzelnen Stellen des Musters kann mit der Anzahl steigen oder fallen.
+Mit der Korrektur schwacher Strahlen ist dies die
+Basiszahl der Strahlen (Standard 300).</value>
   </data>
   <data name="numericBoxThicknessStart.ToolTip" xml:space="preserve">
     <value>Erste (flachste) Tiefenscheibe des Master-Patterns, in nm.
@@ -511,34 +513,6 @@ der Rückstreu-Quellterm; das benachbarte
 „nichtlokale Absorptionsmodell“ betrifft das
 absorptive Potential U' (thermisch-diffuse Streuung,
 TDS), das die Welle dämpft – beide sind unabhängig.</value>
-  </data>
-  <data name="checkBoxDressedTailLight.Text" xml:space="preserve">
-    <value>Leicht (N32, Radius 40)</value>
-  </data>
-  <data name="checkBoxDressedTailLight.ToolTip" xml:space="preserve">
-    <value>Leichte Einstellung der Dressed-Tail-Methode: 32 explizite Basisstrahlen,
-Kandidaten bis 40 nm⁻¹ (Kern 31 nm⁻¹), für einen schnellen Blick.
-Etwa 20–25-mal die Zeit des herkömmlichen N32, für Si etwa 10-mal
-genauer (Fehler etwa 3 % statt etwa 27 %). Stark streuende Kristalle
-(z. B. MnAl) behalten bis zu etwa 13 %; nicht für quantitative
-Anpassungen verwenden. Ohne Haken wird die Zahl der expliziten
-Strahlen über die Zahl der gebeugten Wellen festgelegt.</value>
-  </data>
-  <data name="checkBoxDressedTail.Text" xml:space="preserve">
-    <value>Dressed-Tail-Strahlauswahl (neu)</value>
-  </data>
-  <data name="checkBoxDressedTail.ToolTip" xml:space="preserve">
-    <value>Strahlauswahl für das Master-Pattern: die Dressed-Tail-Methode (neu).
-Etwa 300 starke Strahlen und die Reflexe nahe der Ewald-Kugel werden
-explizit gelöst; die übrigen ca. 20 000 schwachen Strahlen werden nicht
-verworfen, sondern als statische Antwort angekoppelt. Für Si etwa 30-mal
-genauer als die herkömmliche Auswahl (Fehler ca. 0,3 % statt ca. 10 %)
-und etwa 3- bis 4-mal langsamer. Erfordert die nichtlokale Quelle; die
-Zahl der gebeugten Wellen gibt dann die Basisanzahl der explizit
-gelösten Strahlen an (Standard 300; für stark streuende Kristalle wie
-MnAl erhöhen, die Zeit wächst etwa proportional). Zu große
-Einheitszellen fallen auf die herkömmliche Methode zurück (Grund in der
-Statusleiste).</value>
   </data>
   <data name="checkBoxWithBSEDistribution.ToolTip" xml:space="preserve">
     <value>Stellt das EBSD-Muster gewichtet mit der simulierten
@@ -1244,5 +1218,43 @@ Die Ergebnisse erscheinen rechts in der Kandidatenliste.</value>
 [u v w] und verwirft die Kandidatenliste der letzten
 Zonenachsensuche. Das Laden eines neuen Messbilds bewirkt
 dasselbe. Dies lässt sich nicht rückgängig machen.</value>
+  </data>
+  <data name="labelWeakBeamCorrection.Text" xml:space="preserve">
+    <value>Korrektur schwacher Strahlen</value>
+  </data>
+  <data name="labelWeakBeamCorrection.ToolTip" xml:space="preserve">
+    <value>Berücksichtigt den Einfluss der schwachen gebeugten Strahlen, die die
+herkömmliche Rechnung weglässt (für die Forschung).
+Leicht: 32 Basisstrahlen, für einen schnellen Blick. Für Si beträgt der
+Fehler etwa 3 % statt etwa 27 %, bei etwa 25-facher Rechenzeit.
+Detailliert: 300 Basisstrahlen (änderbar). Für Si beträgt der Fehler
+etwa 0,3 %, bei mehreren hundertfacher Rechenzeit.
+Stark streuende Kristalle brauchen mehr Strahlen (etwa 600 für MnAl).
+Nicht verfügbar, wenn „Nicht-lokale Absorption“ ein-
+oder „Nichtlokale Quelle“ ausgeschaltet ist. Reicht der
+Speicher für eine große Elementarzelle nicht aus, wird herkömmlich
+gerechnet (Anzeige in der Statusleiste).</value>
+  </data>
+  <data name="comboBoxWeakBeamCorrection.Items" xml:space="preserve">
+    <value>Keine</value>
+  </data>
+  <data name="comboBoxWeakBeamCorrection.Items1" xml:space="preserve">
+    <value>Leicht</value>
+  </data>
+  <data name="comboBoxWeakBeamCorrection.Items2" xml:space="preserve">
+    <value>Detailliert</value>
+  </data>
+  <data name="comboBoxWeakBeamCorrection.ToolTip" xml:space="preserve">
+    <value>Berücksichtigt den Einfluss der schwachen gebeugten Strahlen, die die
+herkömmliche Rechnung weglässt (für die Forschung).
+Leicht: 32 Basisstrahlen, für einen schnellen Blick. Für Si beträgt der
+Fehler etwa 3 % statt etwa 27 %, bei etwa 25-facher Rechenzeit.
+Detailliert: 300 Basisstrahlen (änderbar). Für Si beträgt der Fehler
+etwa 0,3 %, bei mehreren hundertfacher Rechenzeit.
+Stark streuende Kristalle brauchen mehr Strahlen (etwa 600 für MnAl).
+Nicht verfügbar, wenn „Nicht-lokale Absorption“ ein-
+oder „Nichtlokale Quelle“ ausgeschaltet ist. Reicht der
+Speicher für eine große Elementarzelle nicht aus, wird herkömmlich
+gerechnet (Anzeige in der Statusleiste).</value>
   </data>
 </root>

@@ -727,6 +727,7 @@ extra:
       - 11-spot-id-v2.md
       - 12-ebsd-simulation.md
       - 7-diffraction-simulator/2-ped-simulation.md
+      - 7-diffraction-simulator/3-cbed-simulation.md
       - 9-hrtem-stem-simulator/2-stem-simulation.md
       - appendix/a3-bloch-wave/calculation.md
       - appendix/a3-bloch-wave/ebsd.md

@@ -167,7 +167,9 @@ ensancha el semiángulo en sí.</value>
 incluidos en el cálculo dinámico de dispersión
 múltiple, 1-2048. Más ondas suelen mejorar la
 precisión pero ralentizan el cálculo. La intensidad
-de cada reflexión puede subir o bajar según el número.</value>
+de cada reflexión puede subir o bajar según el número.
+Con la corrección de haces débiles, es el número de
+haces de base (300 por defecto).</value>
   </data>
   <data name="numericBoxAlphaMax.ToolTip" xml:space="preserve">
     <value>Semiángulo de convergencia máximo (mrad)</value>
@@ -285,25 +287,16 @@ más brillante aparecerá el disco exterior.</value>
 (Positive o Negative / invertido).</value>
   </data>
   <data name="checkBoxDressedTail.Text" xml:space="preserve">
-    <value>Dressed-tail</value>
+    <value>Corrección de haces débiles</value>
   </data>
   <data name="checkBoxDressedTail.ToolTip" xml:space="preserve">
-    <value>Selección de haces para los discos CBED: el método dressed-tail
-(nuevo). Unos 300 haces fuertes y las reflexiones cercanas a la esfera
-de Ewald (incluidas las reflexiones HOLZ hasta 60 nm⁻¹) se resuelven
-explícitamente, y los haces débiles restantes se conservan como un
-revestimiento estático en lugar de descartarse. El disco se divide en
-regiones de 2 mrad de radio que comparten el revestimiento de su
-centro, y solo se propagan las ondas de Bloch excitadas. En un eje de
-zona, las direcciones relacionadas por la simetría del cristal se
-resuelven una sola vez. Para Si, las intensidades de los discos son
-unas 200 a 600 veces más precisas que con los 64 haces convencionales,
-pero el cálculo tarda de varias a decenas de veces más según las condiciones (unas
-20 a 40 veces en mediciones sin simetría).
-El número de ondas difractadas pasa a ser el número
-base de haces (300 por defecto). No admite la absorción no local; en
-ese caso, o si la memoria no basta, se usa el método convencional (el
-motivo se muestra en la barra de estado).</value>
+    <value>Incluye el efecto de los haces difractados débiles que el cálculo
+convencional descarta y las reflexiones HOLZ hasta 60 nm⁻¹ (para
+investigación). Para Si, las intensidades de los discos son unas 200 a
+600 veces más precisas que con 64 haces en el cálculo convencional,
+con entre varias y unas 40 veces más tiempo.
+Con absorción no local o si la memoria no basta, se usa el cálculo
+convencional (se indica en la barra de estado).</value>
   </data>
   <data name="label7.Text" xml:space="preserve">
     <value>Máx</value>

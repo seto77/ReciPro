@@ -118,8 +118,9 @@
             numericBoxMaxNumOfG = new NumericBox();
             checkBoxNonLocalAbsorption = new System.Windows.Forms.CheckBox();
             checkBoxTDSBackground = new System.Windows.Forms.CheckBox();
-            checkBoxDressedTail = new System.Windows.Forms.CheckBox();
-            checkBoxDressedTailLight = new System.Windows.Forms.CheckBox();
+            flowLayoutPanelWeakBeamCorrection = new System.Windows.Forms.FlowLayoutPanel();
+            labelWeakBeamCorrection = new System.Windows.Forms.Label();
+            comboBoxWeakBeamCorrection = new System.Windows.Forms.ComboBox();
             numericBoxThicknessStart = new NumericBox();
             numericBoxThicknessEnd = new NumericBox();
             buttonStop = new System.Windows.Forms.Button();
@@ -362,6 +363,7 @@
             flowLayoutPanelEnergyRange.SuspendLayout();
             flowLayoutPanelThicknessRange.SuspendLayout();
             flowLayoutPanelAbsorptionOptions.SuspendLayout();
+            flowLayoutPanelWeakBeamCorrection.SuspendLayout();
             statusStripMain.SuspendLayout();
             menuStripEBSD.SuspendLayout();
             flowLayoutPanelMasterPatternSelectors.SuspendLayout();
@@ -709,6 +711,7 @@
             checkBoxNonLocalAbsorption.Name = "checkBoxNonLocalAbsorption";
             toolTip.SetToolTip(checkBoxNonLocalAbsorption, resources.GetString("checkBoxNonLocalAbsorption.ToolTip"));
             checkBoxNonLocalAbsorption.UseVisualStyleBackColor = true;
+            checkBoxNonLocalAbsorption.CheckedChanged += comboBoxWeakBeamCorrection_SelectedIndexChanged; // 261231Cl 追加
             // 
             // checkBoxTDSBackground
             // 
@@ -718,22 +721,30 @@
             checkBoxTDSBackground.Name = "checkBoxTDSBackground";
             toolTip.SetToolTip(checkBoxTDSBackground, resources.GetString("checkBoxTDSBackground.ToolTip"));
             checkBoxTDSBackground.UseVisualStyleBackColor = true;
+            checkBoxTDSBackground.CheckedChanged += comboBoxWeakBeamCorrection_SelectedIndexChanged; // 261231Cl 追加
             //
-            // checkBoxDressedTail
+            // flowLayoutPanelWeakBeamCorrection (261231Cl 追加: checkBoxDressedTail・checkBoxDressedTailLight を 1 つの選択欄に)
             //
-            resources.ApplyResources(checkBoxDressedTail, "checkBoxDressedTail");
-            checkBoxDressedTail.Name = "checkBoxDressedTail";
-            toolTip.SetToolTip(checkBoxDressedTail, resources.GetString("checkBoxDressedTail.ToolTip"));
-            checkBoxDressedTail.UseVisualStyleBackColor = true;
-            checkBoxDressedTail.CheckedChanged += checkBoxDressedTail_CheckedChanged;
+            resources.ApplyResources(flowLayoutPanelWeakBeamCorrection, "flowLayoutPanelWeakBeamCorrection");
+            flowLayoutPanelWeakBeamCorrection.Controls.Add(labelWeakBeamCorrection);
+            flowLayoutPanelWeakBeamCorrection.Controls.Add(comboBoxWeakBeamCorrection);
+            flowLayoutPanelWeakBeamCorrection.Name = "flowLayoutPanelWeakBeamCorrection";
             //
-            // checkBoxDressedTailLight
+            // labelWeakBeamCorrection
             //
-            resources.ApplyResources(checkBoxDressedTailLight, "checkBoxDressedTailLight");
-            checkBoxDressedTailLight.Name = "checkBoxDressedTailLight";
-            toolTip.SetToolTip(checkBoxDressedTailLight, resources.GetString("checkBoxDressedTailLight.ToolTip"));
-            checkBoxDressedTailLight.UseVisualStyleBackColor = true;
-            checkBoxDressedTailLight.CheckedChanged += checkBoxDressedTailLight_CheckedChanged;
+            resources.ApplyResources(labelWeakBeamCorrection, "labelWeakBeamCorrection");
+            labelWeakBeamCorrection.Name = "labelWeakBeamCorrection";
+            toolTip.SetToolTip(labelWeakBeamCorrection, resources.GetString("labelWeakBeamCorrection.ToolTip"));
+            //
+            // comboBoxWeakBeamCorrection
+            //
+            comboBoxWeakBeamCorrection.DropDownStyle = System.Windows.Forms.ComboBoxStyle.DropDownList;
+            resources.ApplyResources(comboBoxWeakBeamCorrection, "comboBoxWeakBeamCorrection");
+            comboBoxWeakBeamCorrection.FormattingEnabled = true;
+            comboBoxWeakBeamCorrection.Items.AddRange(new object[] { resources.GetString("comboBoxWeakBeamCorrection.Items"), resources.GetString("comboBoxWeakBeamCorrection.Items1"), resources.GetString("comboBoxWeakBeamCorrection.Items2") });
+            comboBoxWeakBeamCorrection.Name = "comboBoxWeakBeamCorrection";
+            toolTip.SetToolTip(comboBoxWeakBeamCorrection, resources.GetString("comboBoxWeakBeamCorrection.ToolTip"));
+            comboBoxWeakBeamCorrection.SelectedIndexChanged += comboBoxWeakBeamCorrection_SelectedIndexChanged;
             // 
             // numericBoxThicknessStart
             // 
@@ -1987,6 +1998,7 @@
             flowLayoutPanelSimulationParameters.Controls.Add(flowLayoutPanelEnergyRange);
             flowLayoutPanelSimulationParameters.Controls.Add(flowLayoutPanelThicknessRange);
             flowLayoutPanelSimulationParameters.Controls.Add(flowLayoutPanelAbsorptionOptions);
+            flowLayoutPanelSimulationParameters.Controls.Add(flowLayoutPanelWeakBeamCorrection); // 261231Cl 追加
             flowLayoutPanelSimulationParameters.Name = "flowLayoutPanelSimulationParameters";
             // 
             // flowLayoutPanelMaxNumOfGAndGrid
@@ -2018,8 +2030,6 @@
             resources.ApplyResources(flowLayoutPanelAbsorptionOptions, "flowLayoutPanelAbsorptionOptions");
             flowLayoutPanelAbsorptionOptions.Controls.Add(checkBoxNonLocalAbsorption);
             flowLayoutPanelAbsorptionOptions.Controls.Add(checkBoxTDSBackground);
-            flowLayoutPanelAbsorptionOptions.Controls.Add(checkBoxDressedTail);
-            flowLayoutPanelAbsorptionOptions.Controls.Add(checkBoxDressedTailLight);
             flowLayoutPanelAbsorptionOptions.Name = "flowLayoutPanelAbsorptionOptions";
             // 
             // statusStripMain
@@ -2572,6 +2582,8 @@
             flowLayoutPanelThicknessRange.PerformLayout();
             flowLayoutPanelAbsorptionOptions.ResumeLayout(false);
             flowLayoutPanelAbsorptionOptions.PerformLayout();
+            flowLayoutPanelWeakBeamCorrection.ResumeLayout(false);
+            flowLayoutPanelWeakBeamCorrection.PerformLayout();
             statusStripMain.ResumeLayout(false);
             statusStripMain.PerformLayout();
             flowLayoutPanelMasterPatternSelectors.ResumeLayout(false);
@@ -2737,8 +2749,9 @@
         private System.Windows.Forms.ToolStripProgressBar toolStripProgressBar;
         private System.Windows.Forms.CheckBox checkBoxNonLocalAbsorption;
         private System.Windows.Forms.CheckBox checkBoxTDSBackground;
-        private System.Windows.Forms.CheckBox checkBoxDressedTail; // 261110Cl 追加: EBSD のビーム選択の新方式 (着衣つきの裾)
-        private System.Windows.Forms.CheckBox checkBoxDressedTailLight; // 261110Cl 追加: 新方式の軽量の設定 (作者の判断「3 択」: 従来 / 軽量 / 詳細)
+        private System.Windows.Forms.FlowLayoutPanel flowLayoutPanelWeakBeamCorrection; // 261231Cl 追加
+        private System.Windows.Forms.Label labelWeakBeamCorrection; // 261231Cl 追加
+        private System.Windows.Forms.ComboBox comboBoxWeakBeamCorrection; // 261231Cl 追加: 弱い回折波の補正 (着衣つきの裾)。なし / 軽量 / 詳細 (作者の判断「3 択」)
         private System.Windows.Forms.CheckBox checkBoxWithBSEDistribution;
         private System.Windows.Forms.CheckBox checkBoxFlipDetectorLeftRight; // 260718Cl 追加: 検出器を背面から見た左右反転
         private System.Windows.Forms.GroupBox groupBoxLatticePlanes;

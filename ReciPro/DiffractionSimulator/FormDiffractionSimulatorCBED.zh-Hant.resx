@@ -166,7 +166,8 @@
     <value>納入動力學多重散射計算的繞射波
 （布洛赫波）數目，1-2048。波數越多
 精度一般越高，但計算越慢。個別反射
-的強度可能隨數目增減而升降。</value>
+的強度可能隨數目增減而升降。
+使用弱繞射束修正時，此值為基準束數（預設 300）。</value>
   </data>
   <data name="numericBoxAlphaMax.ToolTip" xml:space="preserve">
     <value>最大半會聚角（mrad）</value>
@@ -281,19 +282,13 @@ Positive 表示亮為強；Negative
 （Positive 或 Negative／反轉）。</value>
   </data>
   <data name="checkBoxDressedTail.Text" xml:space="preserve">
-    <value>修飾尾部</value>
+    <value>弱繞射束修正</value>
   </data>
   <data name="checkBoxDressedTail.ToolTip" xml:space="preserve">
-    <value>CBED 繞射盤的光束選擇新方法（修飾尾部）。
-約 300 條強光束和靠近 Ewald 球的反射（包括 60 nm⁻¹ 以內的
-HOLZ 反射）被顯式求解，其餘弱光束不被捨棄，而是作為靜態
-響應加以修飾。繞射盤被劃分為半徑 2 mrad 的區塊，區塊內共用
-其中心的修飾，並且只傳播被激發的布洛赫波。在晶帶軸上，由晶體
-對稱性相互關聯的方向只求解一次。對於 Si，繞射盤強度比傳統方法
-（64 條）精確約 200～600 倍，但計算時間視條件為傳統方法的數倍至數十倍
-（不使用對稱性的量測例中約 20～40 倍）。
-此時繞射波數目為基準光束數（預設 300）。不支援非局域吸收；
-此時或記憶體不足時將使用傳統方法（原因顯示在狀態列中）。</value>
+    <value>計入一般計算中捨棄的弱繞射束以及 60 nm⁻¹ 以內的 HOLZ 反射的影響
+（供研究使用）。對 Si，繞射盤強度的準確度約為一般計算（64 束）的
+200–600 倍，耗時為數倍至約 40 倍。
+使用非局域吸收或記憶體不足時，改用一般計算（顯示於狀態列）。</value>
   </data>
   <data name="label7.Text" xml:space="preserve">
     <value>最大</value>

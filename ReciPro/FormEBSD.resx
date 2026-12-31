@@ -1235,7 +1235,9 @@ and the first interval. Editing a box makes the steps equal.</value>
     <value>Number of diffracted beams (g-vectors) included
 in the Bloch-wave dynamical calculation (1-2048);
 more beams generally improve accuracy but slow calculation.
-Intensities at individual points of the pattern can rise or fall with the number.</value>
+Intensities at individual points of the pattern can rise or fall with the number.
+With the weak-beam correction, this is the base number
+of beams (default 300).</value>
   </data>
   <data name="&gt;&gt;numericBoxMaxNumOfG.Name" xml:space="preserve">
     <value>numericBoxMaxNumOfG</value>
@@ -1324,97 +1326,6 @@ damps the wave, and the two are independent.</value>
   </data>
   <data name="&gt;&gt;checkBoxTDSBackground.ZOrder" xml:space="preserve">
     <value>1</value>
-  </data>
-  <data name="checkBoxDressedTail.AutoSize" type="System.Boolean, mscorlib">
-    <value>True</value>
-  </data>
-  <data name="checkBoxDressedTail.Font" type="System.Drawing.Font, System.Drawing">
-    <value>Segoe UI, 9.75pt</value>
-  </data>
-  <data name="checkBoxDressedTail.Location" type="System.Drawing.Point, System.Drawing">
-    <value>358, 3</value>
-  </data>
-  <data name="checkBoxDressedTail.Size" type="System.Drawing.Size, System.Drawing">
-    <value>232, 21</value>
-  </data>
-  <data name="checkBoxDressedTail.TabIndex" type="System.Int32, mscorlib">
-    <value>147</value>
-  </data>
-  <data name="checkBoxDressedTail.Text" xml:space="preserve">
-    <value>Dressed-tail beam selection (new)</value>
-  </data>
-  <data name="checkBoxDressedTail.ToolTip" xml:space="preserve">
-    <value>Beam selection for the master pattern: the dressed-tail method (new).
-About 300 strong beams and the reflections close to the Ewald sphere
-are solved explicitly, and the remaining ~20,000 weak beams are kept
-as a static dressing instead of being discarded. For Si it is about
-30 times more accurate than the conventional selection (error about
-0.3 % instead of about 10 %) and about 3 to 4 times slower.
-Requires the non-local source; the number of diffracted waves then
-sets the base number of explicit beams (default 300; raise it for
-strongly scattering crystals such as MnAl, the time grows roughly in
-proportion). Unit cells too large for the memory fall back to the
-conventional method (the reason is shown in the status bar).</value>
-  </data>
-  <data name="checkBoxDressedTail.Visible" type="System.Boolean, mscorlib">
-    <value>False</value>
-  </data>
-  <data name="&gt;&gt;checkBoxDressedTail.Name" xml:space="preserve">
-    <value>checkBoxDressedTail</value>
-  </data>
-  <data name="&gt;&gt;checkBoxDressedTail.Type" xml:space="preserve">
-    <value>System.Windows.Forms.CheckBox, System.Windows.Forms, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
-  </data>
-  <data name="&gt;&gt;checkBoxDressedTail.Parent" xml:space="preserve">
-    <value>flowLayoutPanelAbsorptionOptions</value>
-  </data>
-  <data name="&gt;&gt;checkBoxDressedTail.ZOrder" xml:space="preserve">
-    <value>2</value>
-  </data>
-  <data name="checkBoxDressedTailLight.AutoSize" type="System.Boolean, mscorlib">
-    <value>True</value>
-  </data>
-  <data name="checkBoxDressedTailLight.Enabled" type="System.Boolean, mscorlib">
-    <value>False</value>
-  </data>
-  <data name="checkBoxDressedTailLight.Font" type="System.Drawing.Font, System.Drawing">
-    <value>Segoe UI, 9.75pt</value>
-  </data>
-  <data name="checkBoxDressedTailLight.Location" type="System.Drawing.Point, System.Drawing">
-    <value>596, 3</value>
-  </data>
-  <data name="checkBoxDressedTailLight.Size" type="System.Drawing.Size, System.Drawing">
-    <value>160, 21</value>
-  </data>
-  <data name="checkBoxDressedTailLight.TabIndex" type="System.Int32, mscorlib">
-    <value>148</value>
-  </data>
-  <data name="checkBoxDressedTailLight.Text" xml:space="preserve">
-    <value>Light (N32, radius 40)</value>
-  </data>
-  <data name="checkBoxDressedTailLight.ToolTip" xml:space="preserve">
-    <value>Light setting of the dressed-tail method: 32 base explicit beams and
-candidates within 40 nm⁻¹ (core 31 nm⁻¹), for a quick look. It takes
-about 20–25 times the time of the conventional N32 and is about
-10 times more accurate for Si (error about 3 % instead of about 27 %).
-Strongly scattering crystals (e.g. MnAl) keep up to about 13 %;
-do not use it for quantitative fits. Uncheck it to set the number
-of explicit beams in the number of diffracted waves.</value>
-  </data>
-  <data name="checkBoxDressedTailLight.Visible" type="System.Boolean, mscorlib">
-    <value>False</value>
-  </data>
-  <data name="&gt;&gt;checkBoxDressedTailLight.Name" xml:space="preserve">
-    <value>checkBoxDressedTailLight</value>
-  </data>
-  <data name="&gt;&gt;checkBoxDressedTailLight.Type" xml:space="preserve">
-    <value>System.Windows.Forms.CheckBox, System.Windows.Forms, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
-  </data>
-  <data name="&gt;&gt;checkBoxDressedTailLight.Parent" xml:space="preserve">
-    <value>flowLayoutPanelAbsorptionOptions</value>
-  </data>
-  <data name="&gt;&gt;checkBoxDressedTailLight.ZOrder" xml:space="preserve">
-    <value>3</value>
   </data>
   <data name="checkBoxRangesFromMonteCarlo.AutoSize" type="System.Boolean, mscorlib">
     <value>True</value>
@@ -8371,5 +8282,133 @@ does the same. There is no undo.</value>
   </data>
   <data name="&gt;&gt;shortcutHint13ToolStripMenuItem.Type" xml:space="preserve">
     <value>System.Windows.Forms.ToolStripMenuItem, System.Windows.Forms, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </data>
+  <data name="labelWeakBeamCorrection.Text" xml:space="preserve">
+    <value>Weak-beam correction</value>
+  </data>
+  <data name="labelWeakBeamCorrection.ToolTip" xml:space="preserve">
+    <value>Includes the effect of the weak diffracted beams that the
+conventional calculation leaves out (for research).
+Light: 32 base beams, for a quick look. For Si, the error is about
+3 % instead of about 27 %, in about 25 times the time.
+Detailed: 300 base beams (can be changed). For Si, the error is
+about 0.3 %, in several hundred times the time.
+Strongly scattering crystals need more beams (about 600 for MnAl).
+Not available with "Use non-local absorption model" on or
+"Non-local source" off. If the memory is not enough
+for a large unit cell, the conventional calculation is used
+(shown in the status bar).</value>
+  </data>
+  <data name="comboBoxWeakBeamCorrection.Items" xml:space="preserve">
+    <value>None</value>
+  </data>
+  <data name="comboBoxWeakBeamCorrection.Items1" xml:space="preserve">
+    <value>Light</value>
+  </data>
+  <data name="comboBoxWeakBeamCorrection.Items2" xml:space="preserve">
+    <value>Detailed</value>
+  </data>
+  <data name="comboBoxWeakBeamCorrection.ToolTip" xml:space="preserve">
+    <value>Includes the effect of the weak diffracted beams that the
+conventional calculation leaves out (for research).
+Light: 32 base beams, for a quick look. For Si, the error is about
+3 % instead of about 27 %, in about 25 times the time.
+Detailed: 300 base beams (can be changed). For Si, the error is
+about 0.3 %, in several hundred times the time.
+Strongly scattering crystals need more beams (about 600 for MnAl).
+Not available with "Use non-local absorption model" on or
+"Non-local source" off. If the memory is not enough
+for a large unit cell, the conventional calculation is used
+(shown in the status bar).</value>
+  </data>
+  <data name="flowLayoutPanelWeakBeamCorrection.AutoSize" type="System.Boolean, mscorlib">
+    <value>True</value>
+  </data>
+  <data name="flowLayoutPanelWeakBeamCorrection.AutoSizeMode" type="System.Windows.Forms.AutoSizeMode, System.Windows.Forms">
+    <value>GrowAndShrink</value>
+  </data>
+  <data name="flowLayoutPanelWeakBeamCorrection.Location" type="System.Drawing.Point, System.Drawing">
+    <value>3, 140</value>
+  </data>
+  <data name="flowLayoutPanelWeakBeamCorrection.Margin" type="System.Windows.Forms.Padding, System.Windows.Forms">
+    <value>3, 0, 3, 3</value>
+  </data>
+  <data name="flowLayoutPanelWeakBeamCorrection.Size" type="System.Drawing.Size, System.Drawing">
+    <value>254, 27</value>
+  </data>
+  <data name="flowLayoutPanelWeakBeamCorrection.TabIndex" type="System.Int32, mscorlib">
+    <value>151</value>
+  </data>
+  <data name="flowLayoutPanelWeakBeamCorrection.WrapContents" type="System.Boolean, mscorlib">
+    <value>False</value>
+  </data>
+  <data name="&gt;&gt;flowLayoutPanelWeakBeamCorrection.Name" xml:space="preserve">
+    <value>flowLayoutPanelWeakBeamCorrection</value>
+  </data>
+  <data name="&gt;&gt;flowLayoutPanelWeakBeamCorrection.Type" xml:space="preserve">
+    <value>System.Windows.Forms.FlowLayoutPanel, System.Windows.Forms, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </data>
+  <data name="&gt;&gt;flowLayoutPanelWeakBeamCorrection.Parent" xml:space="preserve">
+    <value>flowLayoutPanelSimulationParameters</value>
+  </data>
+  <data name="&gt;&gt;flowLayoutPanelWeakBeamCorrection.ZOrder" xml:space="preserve">
+    <value>5</value>
+  </data>
+  <data name="labelWeakBeamCorrection.AutoSize" type="System.Boolean, mscorlib">
+    <value>True</value>
+  </data>
+  <data name="labelWeakBeamCorrection.Font" type="System.Drawing.Font, System.Drawing">
+    <value>Segoe UI, 9.75pt</value>
+  </data>
+  <data name="labelWeakBeamCorrection.Location" type="System.Drawing.Point, System.Drawing">
+    <value>3, 5</value>
+  </data>
+  <data name="labelWeakBeamCorrection.Margin" type="System.Windows.Forms.Padding, System.Windows.Forms">
+    <value>3, 5, 3, 0</value>
+  </data>
+  <data name="labelWeakBeamCorrection.Size" type="System.Drawing.Size, System.Drawing">
+    <value>138, 17</value>
+  </data>
+  <data name="labelWeakBeamCorrection.TabIndex" type="System.Int32, mscorlib">
+    <value>0</value>
+  </data>
+  <data name="&gt;&gt;labelWeakBeamCorrection.Name" xml:space="preserve">
+    <value>labelWeakBeamCorrection</value>
+  </data>
+  <data name="&gt;&gt;labelWeakBeamCorrection.Type" xml:space="preserve">
+    <value>System.Windows.Forms.Label, System.Windows.Forms, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </data>
+  <data name="&gt;&gt;labelWeakBeamCorrection.Parent" xml:space="preserve">
+    <value>flowLayoutPanelWeakBeamCorrection</value>
+  </data>
+  <data name="&gt;&gt;labelWeakBeamCorrection.ZOrder" xml:space="preserve">
+    <value>0</value>
+  </data>
+  <data name="comboBoxWeakBeamCorrection.Font" type="System.Drawing.Font, System.Drawing">
+    <value>Segoe UI, 9.75pt</value>
+  </data>
+  <data name="comboBoxWeakBeamCorrection.Location" type="System.Drawing.Point, System.Drawing">
+    <value>144, 2</value>
+  </data>
+  <data name="comboBoxWeakBeamCorrection.Margin" type="System.Windows.Forms.Padding, System.Windows.Forms">
+    <value>0, 2, 0, 0</value>
+  </data>
+  <data name="comboBoxWeakBeamCorrection.Size" type="System.Drawing.Size, System.Drawing">
+    <value>110, 25</value>
+  </data>
+  <data name="comboBoxWeakBeamCorrection.TabIndex" type="System.Int32, mscorlib">
+    <value>1</value>
+  </data>
+  <data name="&gt;&gt;comboBoxWeakBeamCorrection.Name" xml:space="preserve">
+    <value>comboBoxWeakBeamCorrection</value>
+  </data>
+  <data name="&gt;&gt;comboBoxWeakBeamCorrection.Type" xml:space="preserve">
+    <value>System.Windows.Forms.ComboBox, System.Windows.Forms, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </data>
+  <data name="&gt;&gt;comboBoxWeakBeamCorrection.Parent" xml:space="preserve">
+    <value>flowLayoutPanelWeakBeamCorrection</value>
+  </data>
+  <data name="&gt;&gt;comboBoxWeakBeamCorrection.ZOrder" xml:space="preserve">
+    <value>1</value>
   </data>
 </root>
