@@ -38,6 +38,8 @@ public class AuthorDecisions261231Tests
                 box = field(ebsd, "graphicsBox")
                 for name in ("checkBoxShowOverlays", "checkBoxDrawDetectorOutline", "checkBoxShowMesh"): field(ebsd, name).Checked = True
                 field(ebsd, "checkBoxShowDyanmicalEBSD").Checked = False
+                from System.Drawing import Size # 261231Cl 追加
+                field(ebsd, "sizeControl").Value = Size(294, 279) # 261231Cl 追加: 画面の広さによらず、CI の小さな画面での大きさにそろえる
                 def at(cx, cy):
                     # 検出器の幅・高さを 1、中心を 0 とした座標 → 画面の画素
                     o, u = call(ebsd, "convertScreenToDetector", PointD(0, 0)), call(ebsd, "convertScreenToDetector", PointD(100, 100))
@@ -61,6 +63,8 @@ public class AuthorDecisions261231Tests
                 for flip in (False, True):
                     ebsd.FlipDetectorLeftRight = flip
                     ebsd.Draw()
+                    # 261231Cl 追加: 検出器の全体と、枠の外の点が見える倍率にする (小さな画面では、はみ出していた)
+                    call(ebsd, "SetView", prop(ebsd, "DetectorCenterView"), 2.5 * max(ebsd.DetHalfWidth / box.ClientSize.Width, ebsd.DetHalfHeight / box.ClientSize.Height), True)
                     points = [at((i + 0.37) / 5.0 - 0.5, (j + 0.41) / 5.0 - 0.5) for j in range(5) for i in range(5)] # 5 x 5 のセルの中の、線に重ならない点
                     assert all(0 <= x < box.ClientSize.Width and 0 <= y < box.ClientSize.Height for x, y in points), (points, box.ClientSize)
                     outside = at(0.55, 0)
