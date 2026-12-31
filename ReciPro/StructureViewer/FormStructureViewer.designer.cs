@@ -643,7 +643,7 @@
             toolTip.SetToolTip(numericBoxBoundPlanesOpacity, resources.GetString("numericBoxBoundPlanesOpacity.ToolTip"));
             numericBoxBoundPlanesOpacity.UpDown_Increment = 0.1D;
             numericBoxBoundPlanesOpacity.Value = 0.7D;
-            numericBoxBoundPlanesOpacity.ValueChanged += checkBoxShowBoundPlanes_CheckedChanged;
+            numericBoxBoundPlanesOpacity.ValueChanged += numericBoxLatticePlaneOpacity_ValueChanged;
             // 
             // checkBoxClipObjects
             // 

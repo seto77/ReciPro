@@ -1982,11 +1982,16 @@ public partial class FormStructureViewer : FormBase
         SetGLObjects(null);
     }
 
+    /// <summary>格子面・境界面の不透明度が変わったとき。261231Cl 変更: 図形は変わらないので、面の材質だけを差し替える (以前は原子・結合・ラベルまで全部を作り直した)</summary>
     private void numericBoxLatticePlaneOpacity_ValueChanged(object sender, EventArgs e)
     {
         if (SkipEvent)
             return;
-        SetGLObjects(null);
+        //SetGLObjects(null); // 261231Cl 変更前
+        foreach (var o in GLObjects)
+            if (o.Tag is latticeID or boundsID)
+                o.Material = new Material(o.Material.Argb, (o.Tag is latticeID ? numericBoxLatticePlaneOpacity : numericBoxBoundPlanesOpacity).Value);
+        Draw();
     }
 
     #endregion
