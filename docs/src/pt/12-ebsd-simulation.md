@@ -124,7 +124,7 @@ Configura as anotações desenhadas sobre o padrão EBSD.
 
 ![Master pattern](../assets/cap-pt-auto/FormEBSD.splitContainer1.groupBoxMasterPattern.png)
 
-O master pattern é a intensidade da difração retroespalhada em todas as direções, calculada antecipadamente com **Criar master pattern** (**Parar** interrompe o cálculo e mantém o master pattern anterior).
+O master pattern é a intensidade da difração retroespalhada em todas as direções, calculada antecipadamente com **Criar master pattern** (**Parar** interrompe o cálculo e mantém o master pattern anterior, exceto se a memória não for suficiente para ambos).
 
 Se algum sítio atômico não tiver parâmetro de deslocamento atômico (B não definido ou praticamente nulo), o cálculo de Monte Carlo e o master pattern usam para esse sítio um B isotrópico de 0,5 Å² (sítios com parâmetros anisotrópicos (Bij) não são alterados). Com B = 0, esses sítios não contribuiriam para a absorção por espalhamento térmico difuso e, se todos os sítios tivessem B = 0, o master pattern com **Fonte não local** ficaria vazio. O cristal em si não é alterado. A barra de status mostra uma nota como *B = 0.5 Å² assumed at 2 of 3 atom sites (B not set)*, e os nomes dos sítios ficam registrados no arquivo de master pattern salvo. Se você souber os valores reais, insira-os na janela principal.
 

@@ -124,7 +124,7 @@ Configura las anotaciones dibujadas sobre el patrón EBSD.
 
 ![Patrón maestro](../assets/cap-es-auto/FormEBSD.splitContainer1.groupBoxMasterPattern.png)
 
-El patrón maestro es la intensidad de difracción de retrodispersión sobre todas las direcciones, calculada de antemano con **Crear patrón maestro** (**Detener** interrumpe el cálculo y conserva el patrón maestro anterior).
+El patrón maestro es la intensidad de difracción de retrodispersión sobre todas las direcciones, calculada de antemano con **Crear patrón maestro** (**Detener** interrumpe el cálculo y conserva el patrón maestro anterior, salvo que la memoria no alcance para ambos).
 
 Si algún sitio atómico no tiene parámetro de desplazamiento atómico (B sin definir o prácticamente nulo), el cálculo de Monte Carlo y el patrón maestro usan para ese sitio un B isótropo de 0,5 Å² (los sitios con parámetros anisótropos (Bij) no se modifican). Con B = 0 esos sitios no contribuirían a la absorción por dispersión térmica difusa, y si todos los sitios tuvieran B = 0 el patrón maestro con **Fuente no local** quedaría vacío. El cristal no se modifica. La barra de estado muestra una nota como *B = 0.5 Å² assumed at 2 of 3 atom sites (B not set)*, y los nombres de los sitios se guardan en el archivo del patrón maestro. Si conoce los valores reales, introdúzcalos en la ventana principal.
 

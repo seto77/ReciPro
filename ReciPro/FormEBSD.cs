@@ -1384,6 +1384,7 @@ public partial class FormEBSD : FormBase
                 ko: "그래프를 더블클릭하면 값을 텍스트(x와 y, 탭 구분)로\n클립보드에 복사합니다."));
         if (BSEs == null || BSEs.Length == 0) return;
         RebinMcDistribution();
+        if (MasterPattern != null) InvalidateIndexingResults(); // 261231Cl 追加: CoherenceLoss_Changed と同じ理由
         CalcStatistics();
         Draw();
     }
@@ -1427,6 +1428,7 @@ public partial class FormEBSD : FormBase
         if (sender == numericBoxCoherenceLossDecay && !applyingDistributionCoherenceLossDefault)
             coherenceLossDecayManuallyEdited = true; // (260928Ch) ユーザーが E_c を編集した後は分布切替で上書きしない
         composedPatternCache = default; //ZNCC 照合用の合成も作り直す
+        if (MasterPattern != null) InvalidateIndexingResults(); // 261231Cl 追加: 前の重みで照合した候補と、実行中の探索・較正の結果を残さない
         if (MasterPattern != null) Draw();
     }
 
@@ -1440,7 +1442,8 @@ public partial class FormEBSD : FormBase
     {
         amorphousLayerDebounce.Stop();
         if (BSEs == null || BSEs.Length == 0) return;
-        RebinMcDistribution();
+        RebinMcDistribution(); // ここだけで失効させる (RebinMcDistribution の中に置くと、探索の開始時の再ビニングで、その探索が取り消される)
+        if (MasterPattern != null) InvalidateIndexingResults(); // 261231Cl 追加: CoherenceLoss_Changed と同じ理由
         Draw();
     }
 
@@ -4127,9 +4130,12 @@ public partial class FormEBSD : FormBase
     /// パターンだけを描き直す (前段の MC で BSE の分布が新しくなっている)</summary>
     private void RedrawAfterUnfinishedBuild()
     {
-        if (MasterPattern != null) { Draw(); return; }
-        UpdateMasterPatternSelectors();
-        DrawMasterPattern2D();
+        if (MasterPattern == null)
+        {
+            UpdateMasterPatternSelectors();
+            DrawMasterPattern2D();
+        }
+        Draw(); // マスターパターンが無ければ、主画面に残っている前のパターンの画像を消す (メモリが足りず、開始時に手放したとき)
     }
 
     /// <summary>Crystallography.EBSD 側の build 完了通知を受け、selector と preview を更新する。</summary>
@@ -4529,6 +4535,8 @@ public partial class FormEBSD : FormBase
                         + " and anisotropic displacement parameters, build again before quantitative comparison." : "")
                       + (MasterPatternFile.FingerprintIncludesIonModel(info) ? "" : " Files of this version do not record the elastic ion model (Neutral or ion); build again if it may differ from the current one.") // 261125Cl 追加: 旧い指紋はイオン模型を含まない (今の模型が中性でも出す。codex2 の査読 L2 §1)
                     : $" | WARNING: made with physics version {(string.IsNullOrEmpty(info.PhysicsVersion) ? "(not recorded)" : info.PhysicsVersion)}, now {MasterPatternFile.PhysicsVersion}. Build again for the current physics.")
+            + (info.UseNonLocalAbsorption && string.IsNullOrEmpty(info.NonLocalAbsorptionAxis) // 261231Cl 追加
+                ? " | WARNING: the non-local absorption of this file was calculated with a wrong beam direction. Build again." : "")
             // 261127Cl 追加 (codex2 の査読 e6 中): 版が同じでも、記録した列挙 ("Quadratic/…" = C、裸の Legacy・Shell = B) が今のプロセスと違えば知らせる
             //   (RECIPRO_BEAM_ENUMERATION=B で作ったファイルを既定の C で読んだときなど。"" (着衣の裾・記録なし) と診断・研究用は判定しない)
             + (info.PhysicsVersion == MasterPatternFile.PhysicsVersion

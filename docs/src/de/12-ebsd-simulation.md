@@ -124,7 +124,7 @@ Legt die auf dem EBSD-Muster gezeichneten Beschriftungen fest.
 
 ![Master-Pattern](../assets/cap-de-auto/FormEBSD.splitContainer1.groupBoxMasterPattern.png)
 
-Das Master-Pattern ist die Rückstreubeugungsintensität über alle Richtungen, im Voraus mit **Master-Pattern erstellen** berechnet (**Stopp** bricht die Berechnung ab; das bisherige Master-Pattern bleibt erhalten).
+Das Master-Pattern ist die Rückstreubeugungsintensität über alle Richtungen, im Voraus mit **Master-Pattern erstellen** berechnet (**Stopp** bricht die Berechnung ab; das bisherige Master-Pattern bleibt erhalten, sofern der Speicher für beide ausreicht).
 
 Hat ein Atomplatz keinen Auslenkungsparameter (B nicht gesetzt oder praktisch null), verwenden die Monte-Carlo-Rechnung und das Master-Pattern für diesen Platz ein isotropes B = 0,5 Å² (Plätze mit anisotropen Parametern (Bij) bleiben unverändert). Mit B = 0 würden diese Plätze nicht zur Absorption durch thermisch diffuse Streuung beitragen, und hätten alle Plätze B = 0, wäre das Master-Pattern mit **Nichtlokale Quelle** leer. Der Kristall selbst bleibt unverändert. Die Statusleiste zeigt einen Hinweis wie *B = 0.5 Å² assumed at 2 of 3 atom sites (B not set)*, und die Namen der Plätze werden in der gespeicherten Master-Pattern-Datei festgehalten. Sind die tatsächlichen Werte bekannt, geben Sie sie im Hauptfenster ein.
 

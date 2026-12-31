@@ -124,7 +124,7 @@ Règle les annotations dessinées sur la figure EBSD.
 
 ![Master pattern](../assets/cap-fr-auto/FormEBSD.splitContainer1.groupBoxMasterPattern.png)
 
-Le master pattern est l'intensité de diffraction rétrodiffusée sur toutes les directions, calculée à l'avance avec **Créer le master pattern** (**Arrêter** interrompt le calcul et conserve le master pattern précédent).
+Le master pattern est l'intensité de diffraction rétrodiffusée sur toutes les directions, calculée à l'avance avec **Créer le master pattern** (**Arrêter** interrompt le calcul et conserve le master pattern précédent, sauf si la mémoire ne suffit pas pour les deux).
 
 Si un site atomique n'a pas de paramètre de déplacement atomique (B non défini ou pratiquement nul), le calcul Monte-Carlo et le master pattern utilisent pour ce site un B isotrope de 0,5 Å² (les sites dotés de paramètres anisotropes (Bij) restent inchangés). Avec B = 0, ces sites ne produiraient aucune absorption due à la diffusion thermique diffuse, et si tous les sites avaient B = 0, le master pattern avec **Source non locale** serait vide. Le cristal lui-même n'est pas modifié. La barre d'état affiche une note telle que *B = 0.5 Å² assumed at 2 of 3 atom sites (B not set)*, et les noms des sites sont conservés dans le fichier de master pattern enregistré. Si vous connaissez les valeurs réelles, saisissez-les dans la fenêtre principale.
 

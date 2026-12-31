@@ -124,7 +124,7 @@ Sets the annotations drawn on the EBSD pattern.
 
 ![Master pattern](../assets/cap-en-auto/FormEBSD.splitContainer1.groupBoxMasterPattern.png)
 
-The master pattern is the backscatter diffraction intensity over all directions, computed in advance with **Build master pattern** (**Stop** interrupts the calculation and keeps the previous master pattern).
+The master pattern is the backscatter diffraction intensity over all directions, computed in advance with **Build master pattern** (**Stop** interrupts the calculation and keeps the previous master pattern, unless memory was too short to hold both).
 
 If any atom site has no atomic displacement parameter (B is unset or practically zero), the Monte Carlo and the master pattern use an isotropic B = 0.5 Å² for those sites (sites with anisotropic parameters (Bij) are left as they are). With B = 0 these sites would contribute no absorption from thermal diffuse scattering, and a master pattern with **Non-local source** would be blank if every site had B = 0. The crystal itself is not changed. The status bar shows a note such as *B = 0.5 Å² assumed at 2 of 3 atom sites (B not set)*, and the site names are stored in the saved master-pattern file. If you know the actual values, enter them in the main window.
 
