@@ -37,7 +37,7 @@ La barra di stato in basso mostra l'avanzamento del calcolo e un riepilogo del r
 | Trascinare con il tasto sinistro l'area esterna del pattern | Ruota il cristallo |
 | Rotellina del mouse su / giù sulla figura | Ingrandisci (×2) / Riduci (×1/2) in corrispondenza del cursore |
 | Clic destro / trascinamento di un rettangolo con il tasto destro sulla figura | Riduci lo zoom (×1/1.2) / ingrandisci il rettangolo |
-| Doppio clic sul pattern | Seleziona la sottocella del rivelatore sotto il cursore e mostra le sue statistiche (quando la selezione **Zone axis** è attiva: aggiunge un asse di zona; vedi [Selezione degli assi di zona](#selezione-degli-assi-di-zona)) |
+| Doppio clic sul pattern | Seleziona la sottocella del rivelatore sotto il cursore e mostra le sue statistiche (fuori dal rivelatore: annulla la selezione; quando la selezione **Zone axis** è attiva: aggiunge un asse di zona; vedi [Selezione degli assi di zona](#selezione-degli-assi-di-zona)) |
 | Trascinare un file immagine sulla finestra o premere <kbd>CTRL</kbd>+<kbd>O</kbd> | Carica l'immagine EBSD sperimentale |
 | <kbd>CTRL</kbd>+<kbd>S</kbd> | Salva il pattern EBSD. Equivale a premere **Salva** sopra il pattern |
 | Trascinare con il tasto sinistro una vista 3D (geometria / sfera master) | Ruotala |
@@ -124,7 +124,7 @@ Imposta le annotazioni disegnate sul pattern EBSD.
 
 ![Master pattern](../assets/cap-it-auto/FormEBSD.splitContainer1.groupBoxMasterPattern.png)
 
-Il master pattern è l'intensità di diffrazione retrodiffusa su tutte le direzioni, calcolata in anticipo con **Crea master pattern** (**Arresta** interrompe il calcolo).
+Il master pattern è l'intensità di diffrazione retrodiffusa su tutte le direzioni, calcolata in anticipo con **Crea master pattern** (**Arresta** interrompe il calcolo e mantiene il master pattern precedente).
 
 Se un sito atomico non ha il parametro di spostamento atomico (B non impostato o praticamente nullo), il calcolo Monte Carlo e il master pattern usano per quel sito un B isotropo di 0,5 Å² (i siti con parametri anisotropi (Bij) restano invariati). Con B = 0 questi siti non contribuirebbero all'assorbimento dovuto alla diffusione termica diffusa e, se tutti i siti avessero B = 0, il master pattern con **Sorgente non locale** sarebbe vuoto. Il cristallo non viene modificato. La barra di stato mostra una nota come *B = 0.5 Å² assumed at 2 of 3 atom sites (B not set)*, e i nomi dei siti vengono conservati nel file di master pattern salvato. Se si conoscono i valori reali, inserirli nella finestra principale.
 

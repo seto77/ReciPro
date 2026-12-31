@@ -37,7 +37,7 @@ La barra de estado inferior muestra el progreso del cálculo en curso y un resum
 | Arrastrar con el botón izquierdo la zona exterior del patrón | Girar el cristal |
 | Rueda del ratón arriba / abajo sobre el patrón | Acercar (×2) / alejar (×1/2) el zoom en el cursor |
 | Clic derecho / arrastrar un rectángulo con el botón derecho sobre el patrón | Alejar el zoom (×1/1.2) / acercar al rectángulo |
-| Doble clic sobre el patrón | Seleccionar la subcelda del detector bajo el cursor y mostrar su estadística (con la selección **Zone axis** activada: añade un eje de zona; véase [Selección manual de ejes de zona](#zone-axis-picking)) |
+| Doble clic sobre el patrón | Seleccionar la subcelda del detector bajo el cursor y mostrar su estadística (fuera del detector: anular la selección; con la selección **Zone axis** activada: añade un eje de zona; véase [Selección manual de ejes de zona](#zone-axis-picking)) |
 | Soltar un archivo de imagen sobre la ventana o pulsar <kbd>CTRL</kbd>+<kbd>O</kbd> | Cargarlo como imagen EBSD experimental |
 | <kbd>CTRL</kbd>+<kbd>S</kbd> | Guardar el patrón EBSD (equivale a **Guardar** sobre el patrón) |
 | Arrastrar con el botón izquierdo una vista 3D (geometría / esfera maestra) | Rotarla |
@@ -124,7 +124,7 @@ Configura las anotaciones dibujadas sobre el patrón EBSD.
 
 ![Patrón maestro](../assets/cap-es-auto/FormEBSD.splitContainer1.groupBoxMasterPattern.png)
 
-El patrón maestro es la intensidad de difracción de retrodispersión sobre todas las direcciones, calculada de antemano con **Crear patrón maestro** (**Detener** interrumpe el cálculo).
+El patrón maestro es la intensidad de difracción de retrodispersión sobre todas las direcciones, calculada de antemano con **Crear patrón maestro** (**Detener** interrumpe el cálculo y conserva el patrón maestro anterior).
 
 Si algún sitio atómico no tiene parámetro de desplazamiento atómico (B sin definir o prácticamente nulo), el cálculo de Monte Carlo y el patrón maestro usan para ese sitio un B isótropo de 0,5 Å² (los sitios con parámetros anisótropos (Bij) no se modifican). Con B = 0 esos sitios no contribuirían a la absorción por dispersión térmica difusa, y si todos los sitios tuvieran B = 0 el patrón maestro con **Fuente no local** quedaría vacío. El cristal no se modifica. La barra de estado muestra una nota como *B = 0.5 Å² assumed at 2 of 3 atom sites (B not set)*, y los nombres de los sitios se guardan en el archivo del patrón maestro. Si conoce los valores reales, introdúzcalos en la ventana principal.
 

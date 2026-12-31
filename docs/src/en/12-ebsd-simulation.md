@@ -37,7 +37,7 @@ The status bar at the bottom shows the progress of the calculation and a summary
 | Left-drag the pattern's outer area | Spin the crystal |
 | Mouse wheel up / down on the pattern | Zoom in (×2) / out (×1/2) at the cursor |
 | Right-click / right-drag a box on the pattern | Zoom out (×1/1.2) / zoom in to the box |
-| Double-click the pattern | Pick the detector sub-cell under the cursor and show its statistics (while **Zone axis** picking is on: add a zone axis; see [Zone-axis picking](#zone-axis-picking)) |
+| Double-click the pattern | Pick the detector sub-cell under the cursor and show its statistics (outside the detector: clear the selection; while **Zone axis** picking is on: add a zone axis; see [Zone-axis picking](#zone-axis-picking)) |
 | Drop an image file on the window, or <kbd>CTRL</kbd>+<kbd>O</kbd> | Load it as the experimental EBSD image |
 | <kbd>CTRL</kbd>+<kbd>S</kbd> | Save the EBSD pattern (the same as **Save** above the pattern) |
 | Left-drag a 3-D view (geometry / master sphere) | Rotate it |
@@ -124,7 +124,7 @@ Sets the annotations drawn on the EBSD pattern.
 
 ![Master pattern](../assets/cap-en-auto/FormEBSD.splitContainer1.groupBoxMasterPattern.png)
 
-The master pattern is the backscatter diffraction intensity over all directions, computed in advance with **Build master pattern** (**Stop** interrupts the calculation).
+The master pattern is the backscatter diffraction intensity over all directions, computed in advance with **Build master pattern** (**Stop** interrupts the calculation and keeps the previous master pattern).
 
 If any atom site has no atomic displacement parameter (B is unset or practically zero), the Monte Carlo and the master pattern use an isotropic B = 0.5 Å² for those sites (sites with anisotropic parameters (Bij) are left as they are). With B = 0 these sites would contribute no absorption from thermal diffuse scattering, and a master pattern with **Non-local source** would be blank if every site had B = 0. The crystal itself is not changed. The status bar shows a note such as *B = 0.5 Å² assumed at 2 of 3 atom sites (B not set)*, and the site names are stored in the saved master-pattern file. If you know the actual values, enter them in the main window.
 

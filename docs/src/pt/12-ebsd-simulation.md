@@ -37,7 +37,7 @@ A barra de status na parte inferior mostra o andamento do cálculo e um resumo d
 | Arrastar com o botão esquerdo a área externa do padrão | Girar o cristal |
 | Roda do mouse para cima / baixo no padrão | Ampliar (×2) / reduzir (×1/2) o zoom no cursor |
 | Clique direito / arrastar uma caixa com o botão direito no padrão | Reduzir o zoom (×1/1.2) / ampliar a caixa |
-| Clique duplo no padrão | Selecionar a subcélula do detector sob o cursor e mostrar suas estatísticas (enquanto a seleção **Zone axis** estiver ativada: adicionar um eixo de zona; veja [Seleção de eixos de zona](#zone-axis-picking)) |
+| Clique duplo no padrão | Selecionar a subcélula do detector sob o cursor e mostrar suas estatísticas (fora do detector: cancelar a seleção; enquanto a seleção **Zone axis** estiver ativada: adicionar um eixo de zona; veja [Seleção de eixos de zona](#zone-axis-picking)) |
 | Soltar um arquivo de imagem na janela ou usar <kbd>CTRL</kbd>+<kbd>O</kbd> | Carregar a imagem experimental de EBSD |
 | <kbd>CTRL</kbd>+<kbd>S</kbd> | Salvar o padrão de EBSD (equivale a **Salvar** acima do padrão) |
 | Arrastar com o botão esquerdo uma vista 3D (geometria / esfera master) | Rotacionar |
@@ -124,7 +124,7 @@ Configura as anotações desenhadas sobre o padrão EBSD.
 
 ![Master pattern](../assets/cap-pt-auto/FormEBSD.splitContainer1.groupBoxMasterPattern.png)
 
-O master pattern é a intensidade da difração retroespalhada em todas as direções, calculada antecipadamente com **Criar master pattern** (**Parar** interrompe o cálculo).
+O master pattern é a intensidade da difração retroespalhada em todas as direções, calculada antecipadamente com **Criar master pattern** (**Parar** interrompe o cálculo e mantém o master pattern anterior).
 
 Se algum sítio atômico não tiver parâmetro de deslocamento atômico (B não definido ou praticamente nulo), o cálculo de Monte Carlo e o master pattern usam para esse sítio um B isotrópico de 0,5 Å² (sítios com parâmetros anisotrópicos (Bij) não são alterados). Com B = 0, esses sítios não contribuiriam para a absorção por espalhamento térmico difuso e, se todos os sítios tivessem B = 0, o master pattern com **Fonte não local** ficaria vazio. O cristal em si não é alterado. A barra de status mostra uma nota como *B = 0.5 Å² assumed at 2 of 3 atom sites (B not set)*, e os nomes dos sítios ficam registrados no arquivo de master pattern salvo. Se você souber os valores reais, insira-os na janela principal.
 
