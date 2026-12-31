@@ -14,8 +14,8 @@ $$E_\gamma = E_B(\text{inner shell}) - E_B(\text{outer shell}),$$
 
 et elle est donc caractéristique de l'élément :
 
-- **Raies K** — lacune dans la couche $K$ comblée depuis $L$ ($K\alpha$) ou $M$ ($K\beta$).
-- **Raies L** — lacune dans la couche $L$ comblée depuis $M$/$N$ ($L\alpha$, $L\beta$, …).
+- **Raies K** : lacune dans la couche $K$ comblée depuis $L$ ($K\alpha$) ou $M$ ($K\beta$).
+- **Raies L** : lacune dans la couche $L$ comblée depuis $M$/$N$ ($L\alpha$, $L\beta$, …).
 
 Les règles de sélection déterminent quelles transitions sont permises dans l'approximation dipolaire électrique (des raies interdites, multipolaires et satellites plus faibles existent néanmoins). Les énergies des raies suivent la **loi de Moseley** ; dans l'approximation hydrogénoïde écrantée,
 

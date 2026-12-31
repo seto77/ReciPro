@@ -57,9 +57,9 @@ Guarda, copia o imprime el estereograma. Un metarchivo pegado (formato vectorial
 
 Seleccione qué se proyecta sobre la red.
 
-- **Ejes** — proyecta los índices de dirección \([uvw]\).
-- **Planos** — proyecta las normales a los planos cristalinos \((hkl)\).
-- **Pares de Kikuchi** — proyecta los pares de líneas de Kikuchi.
+- **Ejes** : proyecta los índices de dirección \([uvw]\).
+- **Planos** : proyecta las normales a los planos cristalinos \((hkl)\).
+- **Pares de Kikuchi** : proyecta los pares de líneas de Kikuchi.
 
 ### Tipo de proyección
 
@@ -134,13 +134,13 @@ Cómo se dibujan el círculo exterior y la malla de latitudes y longitudes. Elij
 
 #### Etiquetas de índices
 
-- **Tamaño** — tamaño de las etiquetas de índices.
-- **Color** — utiliza un único color fijo para todas las etiquetas de índices en lugar del color de cada punto.
-- **Separ.** — carácter que se coloca entre los índices de cada etiqueta: **Nada** (p. ej. 100), **Espacio** (1 0 0) o **Coma** (1,0,0).
+- **Tamaño** : tamaño de las etiquetas de índices.
+- **Color** : utiliza un único color fijo para todas las etiquetas de índices en lugar del color de cada punto.
+- **Separ.** : carácter que se coloca entre los índices de cada etiqueta: **Nada** (p. ej. 100), **Espacio** (1 0 0) o **Coma** (1,0,0).
 
 #### Modo de líneas de Kikuchi
 
-- **Tamaño de punto** — tamaño de los puntos representados.
+- **Tamaño de punto** : tamaño de los puntos representados.
 - **Punto** / **Etiqueta** — colores de los puntos y de sus etiquetas.
 
 ### Círculo máximo

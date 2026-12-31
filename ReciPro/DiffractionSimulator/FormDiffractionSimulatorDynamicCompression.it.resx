@@ -182,10 +182,10 @@ normale al piano di shock nella regione rilasciata.</value>
   </data>
   <data name="numericBoxOmegaStep.ToolTip" xml:space="preserve">
     <value>Incremento dell'angolo Ω (°) applicato per
-ogni ripetizione quando 'Increment Ω' è abilitato.</value>
+ogni ripetizione quando 'Incremento Ω' è abilitato.</value>
   </data>
   <data name="numericBoxOmegaTimes.ToolTip" xml:space="preserve">
-    <value>Numero di ripetizioni quando 'Increment Ω' è abilitato.</value>
+    <value>Numero di ripetizioni quando 'Incremento Ω' è abilitato.</value>
   </data>
   <data name="radioButton2018Model.ToolTip" xml:space="preserve">
     <value>Usa il modello di rotazione 2018 (assi di rotazione

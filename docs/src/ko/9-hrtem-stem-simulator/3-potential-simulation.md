@@ -20,7 +20,7 @@
 
 ![TEM 조건](../../assets/cap-ko-auto/FormImageSimulator.splitContainer1.groupBoxOpticalProperty.groupBoxTEMConditions.png)
 
-- **가속 전압** — 가속 전압 (kV). 전자 파장을 결정하며, 퍼텐셜의 푸리에 계수 $U_g$를 계산하는 데 사용됩니다.
+- **가속 전압** : 가속 전압 (kV). 전자 파장을 결정하며, 퍼텐셜의 푸리에 계수 $U_g$를 계산하는 데 사용됩니다.
 
 > **디포커스, Cs, Cc, β, ΔV 및 CTF는 퍼텐셜 모드에서 비활성화되며** 흐리게 표시됩니다.
 
@@ -54,8 +54,8 @@ $U_g$와 $U'_g$는 동시에 표시할 수 있습니다(체크된 각 항목마�
 
 ![이미지 속성](../../assets/cap-ko-auto/FormImageSimulator.splitContainer1.groupBoxSimulation.panelModeOptions.panelImageProperties.groupBoxImageProperty.png)
 
-- **크기 (W×H)** — 생성되는 이미지의 픽셀 크기(기본값 512×512).
-- **해상도** — 샘플링 해상도(pm/px).
+- **크기 (W×H)** : 생성되는 이미지의 픽셀 크기(기본값 512×512).
+- **해상도** : 샘플링 해상도(pm/px).
 
 ---
 

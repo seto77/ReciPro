@@ -181,7 +181,7 @@ Per-atom radius, colour, and material.
 - **Radius**: drawn atomic radius.
 - **Color**: surface colour.
 - **Material**: texture / material properties used by the OpenGL shader.
-- **Apply to same element** — copies the current radius, colour, material and label visibility to all atoms of the same element.
+- **Apply to same element** : copies the current radius, colour, material and label visibility to all atoms of the same element.
 
 ### Bonds & Polyhedra
 

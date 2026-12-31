@@ -280,7 +280,7 @@ Une fenêtre pour simuler la diffraction d'un échantillon soumis à un choc (co
 1. Déposez un fichier `.txt` séparé par des tabulations à trois colonnes (profondeur en µm, temps en ns, pression en MBar). Le curseur **Temps** (ns) sélectionne le profil affiché dans le graphique (axe horizontal : profondeur).
 2. Faites glisser les deux lignes verticales du graphique (**Avant** / **Arrière**) pour régler l'avant et l'arrière de la compression.
 3. Réglez le modèle de compression (**2018 model** ou **2019 model**), la vitesse de l'onde de choc **Us** et celle de l'onde de détente **Ur** (km/s), l'**EOS** (K0, K'0), le **Plan choqué** / **Plan de glissement**, les distributions de rotation des zones comprimée et détendue et le coefficient d'absorption massique. Si la largeur σ de la distribution des angles de rotation (ou **Div. de l’angle**) vaut 0, un seul angle de rotation est calculé pour cet axe.
-4. Si nécessaire, réglez l'incrémentation de Ω et **Enregistrer les motifs** (`#.tif`), puis appuyez sur **Simuler**. Le cristal et son orientation sont ensuite restaurés.
+4. Si nécessaire, réglez l'incrémentation de Ω et **Enregistrer** (`#.tif`), puis appuyez sur **Simuler**. Le cristal et son orientation sont ensuite restaurés.
 
 ---
 

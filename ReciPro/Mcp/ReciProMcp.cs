@@ -18,7 +18,7 @@ internal static class ReciProMcp
         "TEM: simulate_saed (dynamical or kinematical), simulate_cbed, simulate_hrtem, simulate_stem (BF, ABF, LAADF, HAADF or any angles; thickness and defocus series), index_spot_pattern (index a measured pattern or identify the phase), " +
         "kikuchi_map (nearby zone axes and the bands to tilt along), holder_tilt (double-tilt holder angles to a zone axis).\n" +
         "SEM: simulate_ebsd (backscattered Kikuchi patterns; all orientations of interest in one job), electron_trajectory (depth, interaction volume, backscattering).\n" +
-        "Others: stereonet, powder_pattern (X-rays, neutrons, electrons), show_result (opens a finished job in ReciPro's own window), list_saved_macros and run_saved_macro (macros that the user saved and allowed; only when the user asks).\n" +
+        "Others: stereonet, powder_pattern (X-rays, neutrons, electrons), show_result (opens a finished job in ReciPro's own window), list_saved_macros and run_saved_macro (macros that the user saved and allowed; only when the user asks), check_for_updates (is there a newer ReciPro).\n" + // 261231Cl check_for_updates を追加
         "Jobs go on after a disconnection; job_list finds those of earlier sessions. Crystals imported from files are kept too: list_imported_crystals, forget_imported_crystal.";
 
     /// <summary>道具の表 (261218Cl 変更: 静的な配列から関数に。stdout を守った後に作る)</summary>
@@ -50,6 +50,7 @@ internal static class ReciProMcp
         ShowResult.Tool, // 261211Cl 追加 (機能 6: 終わった仕事を ReciPro の画面で開く)
         SavedMacroTools.ListTool, // 261220Cl 追加 (利用者が許可した登録マクロ)
         SavedMacroTools.RunTool, // 261220Cl 追加
+        CheckForUpdates.Tool, // 261231Cl 追加 (新しい版の有無)
     ];
 
     /// <summary>261218Cl 移動: by_origin でも文面をそのまま返してよい ReciPro 固有の注記 (旧 InputImport.plainNoteCodes の一部。共通の符号は Disclosure)</summary>
@@ -78,16 +79,17 @@ internal static class ReciProMcp
             "対物絞りを通過する回折波が、現在のピクセルサイズでは表せない細かな格子縞をつくることがあり、実際とは異なる周期の縞が現れることがあります (エイリアシング)。pixel_nm を小さくしてください。"),
         ["NEGATIVE_PIXELS_CLAMPED"] = ("Large negative intensities appeared in the elastic or TDS part and were set to 0; treat the quantitative values of that part with caution.", // 261218Cl 追加 (simulate_stem。値は像から出るので定型の文に。codex2 a3 §G-6 の文)
             "弾性散乱成分または TDS 成分に無視できない大きさの負の強度が生じたため、0 に補正しました。その成分の定量評価には注意してください。"),
-        ["ELASTIC_ANGLE_LIMIT"] = ("Part or all of the detector lies beyond the elastic scattering limit of the calculation; elastic scattering there is omitted, so tds_fraction is not evidence of how much of the real signal is diffuse. Raise elastic_limit_mrad to include it.", // 261219Cl 追加
-            "検出器の一部または全部が、弾性散乱角の上限を超えた範囲にあります。この範囲の弾性散乱は計算に含まれないため、tds_fraction は実際の信号に占める TDS の割合を正しく表していないことがあります。弾性散乱も含めるには、elastic_limit_mrad を大きくしてください。"),
-        ["FOLZ_NOT_INCLUDED"] = ("The ring of a low-order Laue zone is not, or only partly, included although its estimated thermal damping is weak, so bright-field intensities of thick specimens can be several percent too high.", // 261219Cl 追加。261220Cl 変更: 帯の番号を言わない
-            "熱振動による散乱の減衰が小さいと見積もられる低次ラウエ帯のリングが、計算に十分に含まれていません。厚い試料では、明視野像の強度を数 % 過大評価することがあります。"),
-        ["FAINT_FOLZ_NOT_INCLUDED"] = ("The ring of a Laue zone lies within the detector but was treated as weak and is not included, so the intensity can be several percent too low. Compare with a larger holz_layers and a higher elastic_limit_mrad for quantitative work.", // 261222Cl 追加
-            "検出器の範囲内にあるラウエ帯のリングを、弱いとみなして計算に含めていません。そのため、強度を数 % 以上過小評価することがあります。定量的に使うときは、holz_layers と elastic_limit_mrad を大きくした結果と比較してください。"),
-        ["FEW_HOLZ_LAYERS"] = ("The total elastic intensity is not fully conserved with this number of HOLZ layers, which shows a limitation of the finite set of layers. Compare with a larger holz_layers (if below 8) before using the intensities quantitatively.", // 261220Cl 追加
-            "現在の HOLZ の層の数では、弾性散乱の全強度が十分に保存されていません (計算に含めた層の数が有限であるため)。定量的に使う前に、(8 未満なら) holz_layers を増やした結果と比較してください。"),
-        ["PER_DIRECTION_METHOD_USED"] = ("The per-direction method was used because the shared-matrix method was not available. The result depends on the number of beams and on the angular step; check the convergence for quantitative work.", // 261219Cl 追加
-            "行列共有を使用できないため、入射方向別で計算しました。定量的に使うときは、回折波の数と角度分解能を変えて、結果が収束していることを確かめてください。"),
+        // 261231Cl 変更: 今の STEM の計算が出さない 5 つの注記を外した (廃止した引数 holz_layers・elastic_limit_mrad を大きくするよう勧めていた)
+        // ["ELASTIC_ANGLE_LIMIT"] = ("Part or all of the detector lies beyond the elastic scattering limit of the calculation; elastic scattering there is omitted, so tds_fraction is not evidence of how much of the real signal is diffuse. Raise elastic_limit_mrad to include it.", // 261219Cl 追加
+        //     "検出器の一部または全部が、弾性散乱角の上限を超えた範囲にあります。この範囲の弾性散乱は計算に含まれないため、tds_fraction は実際の信号に占める TDS の割合を正しく表していないことがあります。弾性散乱も含めるには、elastic_limit_mrad を大きくしてください。"),
+        // ["FOLZ_NOT_INCLUDED"] = ("The ring of a low-order Laue zone is not, or only partly, included although its estimated thermal damping is weak, so bright-field intensities of thick specimens can be several percent too high.", // 261219Cl 追加。261220Cl 変更: 帯の番号を言わない
+        //     "熱振動による散乱の減衰が小さいと見積もられる低次ラウエ帯のリングが、計算に十分に含まれていません。厚い試料では、明視野像の強度を数 % 過大評価することがあります。"),
+        // ["FAINT_FOLZ_NOT_INCLUDED"] = ("The ring of a Laue zone lies within the detector but was treated as weak and is not included, so the intensity can be several percent too low. Compare with a larger holz_layers and a higher elastic_limit_mrad for quantitative work.", // 261222Cl 追加
+        //     "検出器の範囲内にあるラウエ帯のリングを、弱いとみなして計算に含めていません。そのため、強度を数 % 以上過小評価することがあります。定量的に使うときは、holz_layers と elastic_limit_mrad を大きくした結果と比較してください。"),
+        // ["FEW_HOLZ_LAYERS"] = ("The total elastic intensity is not fully conserved with this number of HOLZ layers, which shows a limitation of the finite set of layers. Compare with a larger holz_layers (if below 8) before using the intensities quantitatively.", // 261220Cl 追加
+        //     "現在の HOLZ の層の数では、弾性散乱の全強度が十分に保存されていません (計算に含めた層の数が有限であるため)。定量的に使う前に、(8 未満なら) holz_layers を増やした結果と比較してください。"),
+        // ["PER_DIRECTION_METHOD_USED"] = ("The per-direction method was used because the shared-matrix method was not available. The result depends on the number of beams and on the angular step; check the convergence for quantitative work.", // 261219Cl 追加
+        //     "行列共有を使用できないため、入射方向別で計算しました。定量的に使うときは、回折波の数と角度分解能を変えて、結果が収束していることを確かめてください。"),
         ["EBSD_ADP_ASSUMED"] = ("An isotropic B = 0.5 Å² is assumed for the atom sites without effective atomic displacement parameters (Debye–Waller factors), as in ReciPro's EBSD window. It affects the contrast of the bands.", // 261220Cl 追加 (席の数は結晶の中身なので返さない)
             "有効な原子変位パラメータがない原子サイトには、EBSD シミュレータと同様に、等方性の B = 0.5 Å² を仮定しました。菊池バンドのコントラストに影響することがあります。"),
         ["HOLZ_RING_UNDERCOVERED"] = ("Few beams of the HOLZ ring reaching the detector are in the basis; the elastic and TDS parts can both be off. Raise beams until the result stops changing.",

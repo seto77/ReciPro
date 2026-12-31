@@ -57,9 +57,9 @@ Speichert, kopiert oder druckt das Stereonetz. Eine eingefügte Metadatei (Vekto
 
 Wählen Sie aus, was auf das Netz projiziert werden soll.
 
-- **Achsen** — projiziert die Richtungsindizes \([uvw]\).
-- **Ebenen** — projiziert die Kristallebenennormalen \((hkl)\).
-- **Kikuchi-Linienpaare** — projiziert Kikuchi-Linienpaare.
+- **Achsen** : projiziert die Richtungsindizes \([uvw]\).
+- **Ebenen** : projiziert die Kristallebenennormalen \((hkl)\).
+- **Kikuchi-Linienpaare** : projiziert Kikuchi-Linienpaare.
 
 ### Projektionsmethode
 
@@ -140,7 +140,7 @@ Darstellung des Begrenzungskreises und des Gitters aus Längen- und Breitenkreis
 
 #### Kikuchi line mode
 
-- **Punktgröße** — Größe der eingezeichneten Punkte.
+- **Punktgröße** : Größe der eingezeichneten Punkte.
 - **Punkt** / **Beschriftung** — Farben der Punkte und ihrer Beschriftungen.
 
 ### Großkreis

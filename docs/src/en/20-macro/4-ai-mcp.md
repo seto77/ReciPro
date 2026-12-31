@@ -375,6 +375,7 @@ The ReciPro tools that the AI assistant uses, with their default values and rang
     | `job_list` | Calculations stored on this PC, newest first (20 by default, up to 100). Set `state` to `active` to list only unfinished ones. |
     | `job_cancel` | Cancels a calculation. `cancelling` means that the request was accepted, `cancelled` that the job has stopped. |
     | `show_result` | Opens a simulator of ReciPro with the crystal and the conditions of a finished calculation (SAED, CBED, STEM, HRTEM). The calculation is repeated, so the results may differ from the saved ones. Dynamical SAED uses the last thickness in the series. HRTEM runs automatically if the settings can be transferred accurately. For STEM, press **Simulate**. For CBED, only the crystal, orientation and accelerating voltage are transferred: switch to convergent illumination and enter the settings again. This ReciPro does not save its settings and crystal list when you close it (macros that you edit are saved). |
+    | `check_for_updates` | Tells whether a newer version of ReciPro has been released. It does not download or install it. |
 
 For SAED, CBED, STEM and HRTEM, `zone` defaults to [001]. The zone axis points toward the viewer (+Z), and electrons travel along −Z. For crystals on hexagonal axes (a = b, α = β = 90°, γ = 120°), you can also use four indices [UVTW], where U + V + T = 0, for example [0001]. Use three indices for `up_hkl` and for SAED `reflections`.
 

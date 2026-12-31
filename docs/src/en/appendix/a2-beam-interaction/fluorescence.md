@@ -14,8 +14,8 @@ $$E_\gamma = E_B(\text{inner shell}) - E_B(\text{outer shell}),$$
 
 and is therefore characteristic of the element:
 
-- **K lines** — vacancy in the $K$ shell filled from $L$ ($K\alpha$) or $M$ ($K\beta$).
-- **L lines** — vacancy in the $L$ shell filled from $M$/$N$ ($L\alpha$, $L\beta$, …).
+- **K lines** : vacancy in the $K$ shell filled from $L$ ($K\alpha$) or $M$ ($K\beta$).
+- **L lines** : vacancy in the $L$ shell filled from $M$/$N$ ($L\alpha$, $L\beta$, …).
 
 The selection rules determine which transitions are allowed as electric-dipole transitions (weaker forbidden, multipole and satellite lines do exist). The line energies follow **Moseley's law**; in the screened-hydrogenic approximation,
 

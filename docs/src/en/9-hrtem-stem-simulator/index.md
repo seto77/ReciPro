@@ -162,7 +162,7 @@ The microscope presets (ARM300F, 2100F, …) are in the right-click menu of **TE
     - TIFF always writes one floating-point file per pane. The pixel values reflect **Normalization** and **Gaussian blur (FWHM)**, but not the **Adjust** display range; the defaults (**Min** 0, **Max** 1, **For each image**) scale each image except EDX maps to 0–1. To export the original calculated values, turn off **Min**, **Max** and **Gaussian blur (FWHM)**.
     - The TIFF tag *ImageDescription* states what the pixel values are (quantity, whether they were rescaled for display, blur), with the thickness, defocus and pixel size. For STEM and HRTEM images it also records the conditions of the calculation and the ReciPro version; the macro functions `STEM.RunInfo()` and `HRTEM.RunInfo()` return these conditions as text.
 - **Copy image** : copy to the clipboard **as image** or **as metafile (EMF)**.
-- **Overprint symbols** (on by default) — Adds the unit cell, labels and scale bar to saved PNG, EMF, SVG and PDF files and to clipboard images. TIFF keeps the numerical values without overlays.
+- **Overprint symbols** (on by default) : Adds the unit cell, labels and scale bar to saved PNG, EMF, SVG and PDF files and to clipboard images. TIFF keeps the numerical values without overlays.
 - **Load TEM parameters...** / **Save TEM parameters...** : read or write the same items as a [preset](#preset-list) as an XML file (`*.rpis`), so conditions can be kept or shared between computers. Unknown items are ignored. Loading does not recalculate the image.
 
 ## Help menu

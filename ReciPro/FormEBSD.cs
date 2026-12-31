@@ -4269,7 +4269,10 @@ public partial class FormEBSD : FormBase
             Creator = $"ReciPro {Application.ProductVersion}", Note = "Build conditions were not recorded.",
         };
         // 261124Cl 追加 (形式 v2): 結晶を同梱する。構築したパターンは構築時に入っている。v1 から読んだパターンは入っていないので、指紋が今の結晶と同じときだけ今の結晶を入れる
-        if (string.IsNullOrEmpty(info.CrystalData) && Crystal != null && info.CrystalFingerprint == MasterPatternFile.CrystalFingerprint(Crystal))
+        // if (string.IsNullOrEmpty(info.CrystalData) && Crystal != null && info.CrystalFingerprint == MasterPatternFile.CrystalFingerprint(Crystal)) // 261231Cl 変更前
+        // 261231Cl 変更: 指紋の形が今と違う旧いファイルも、読み込みと同じ照合で比べる (旧: 開いて保存し直しても、結晶と電子が入らなかった。下の withElectrons も)
+        bool matches = Crystal != null && MasterPatternFile.CheckCompatibility(info, Crystal, Voltage) == null;
+        if (string.IsNullOrEmpty(info.CrystalData) && matches)
             info.CrystalData = Convert.ToBase64String(Crystal2.Serialize(Crystal.ToCrystal2()));
         var sw = Stopwatch.StartNew();
         try
@@ -4286,13 +4289,14 @@ public partial class FormEBSD : FormBase
             // if (withElectrons) { info.McSampleTiltRad = bsesSampleTilt; info.McEnergyThresholdKeV = bsesMcConditions.EnergyThresholdKeV; info.McIncidentCount = bsesMcConditions.IncidentCount; } // 261221Ch 変更前
             // 261221Ch 変更: 保存時の画面の値を電子の来歴に転記しない。電子と条件を必ず同じ組で保存。
             bool withElectrons = lastSample != null && lastSample.Key == CaptureEbsdInputs().Transport
-                && bsesBasis == (info.CrystalFingerprint, info.BeamEnergyKeV);
+                // && bsesBasis == (info.CrystalFingerprint, info.BeamEnergyKeV); // 261231Cl 変更前
+                && matches && bsesBasis == masterPatternBasis; // 261231Cl 変更
             info.McTransport = withElectrons ? lastSample.Key : null;
             if (withElectrons) { info.McSampleTiltRad = bsesSampleTilt; info.McEnergyThresholdKeV = lastSample.Key.CutoffKeV; info.McIncidentCount = lastSample.Completed; }
             else { info.McSampleTiltRad = double.NaN; info.McEnergyThresholdKeV = double.NaN; info.McIncidentCount = 0; } // 電子を入れないときは来歴も空に (読み込んだファイルの来歴を残さない)
             MasterPatternFile.Save(MasterPattern, path, info, withElectrons ? BSEs : null);
             toolStripStatusLabelSummary.Text = "MasterPattern saved";
-            toolStripStatusLabelDetail.Text = $"{path} ({new System.IO.FileInfo(path).Length / 1048576.0:f0} MB, {StatusBarHelper.FormatElapsed(sw.Elapsed)})";
+            toolStripStatusLabelDetail.Text = $"{path} ({new System.IO.FileInfo(path).Length / 1048576.0:f0} MB, {StatusBarHelper.FormatElapsed(sw.Elapsed)}{(withElectrons ? "" : ", without the Monte Carlo electrons")})"; // 261231Cl 電子を入れなかったことを追加
             return true;
         }
         catch (Exception ex) //書けない場所・容量不足でアプリを落とさない
@@ -4626,6 +4630,7 @@ public partial class FormEBSD : FormBase
                 }
                 // if (masterPatternEbsd.IsBuilding || monteCarloCts != null || (MasterPatternFile.CrystalFingerprint(Crystal), Voltage) != askedBasis // 261221Ch 変更前
                 if (masterPatternEbsd.IsBuilding || monteCarloCts != null || Crystal == null || CaptureEbsdInputs() != askedInputs // 261221Ch 変更
+                    || MasterPatternFile.CheckCompatibility(preloaded.Info, crystalDiffers ? fileCrystal : Crystal, head.BeamEnergyKeV) != null // 261231Cl 追加: 読み込みと同じ照合を、切り替える前に済ませる
                     || preloaded.Info.CrystalFingerprint != head.CrystalFingerprint || !(preloaded.Info.BeamEnergyKeV == head.BeamEnergyKeV)) // 261124Cl (3 往復目 高): 同じファイルを 2 度読んだ値なので完全一致 (NaN は不一致)
                 {
                     toolStripStatusLabelSummary.Text = "MasterPattern not loaded";
@@ -4635,7 +4640,8 @@ public partial class FormEBSD : FormBase
                 if (crystalDiffers)
                 {
                     FormMain.listBox.Items.Add(fileCrystal);
-                    FormMain.listBox.SelectedIndex = FormMain.listBox.Items.Count - 1; // 主画面が今の結晶を替え、この窓の SetCrystal も呼ぶ
+                    // FormMain.listBox.SelectedIndex = FormMain.listBox.Items.Count - 1; // 主画面が今の結晶を替え、この窓の SetCrystal も呼ぶ // 261231Cl 変更前
+                    FormMain.SelectedCrystalIndex = FormMain.listBox.Items.Count - 1; // 主画面が今の結晶を替え、この窓の SetCrystal も呼ぶ // 261231Cl 変更: 複数選択のときも切り替わる
                 }
                 if (voltageDiffers) waveLengthControl.Energy = head.BeamEnergyKeV;
                 problem = MasterPatternFile.CheckCompatibility(head, Crystal, Voltage);

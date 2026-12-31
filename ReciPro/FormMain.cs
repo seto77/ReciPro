@@ -275,7 +275,18 @@ public partial class FormMain : FormBase
 
     public string CurrentZoneAxis { get; set; } = "";
 
-    public int SelectedCrystalIndex { get => listBox.SelectedIndex; set => listBox.SelectedIndex = value; }
+    // public int SelectedCrystalIndex { get => listBox.SelectedIndex; set => listBox.SelectedIndex = value; } // 261231Cl 変更前
+    // 261231Cl 変更: 複数選択のとき (回折シミュレータなどを開いている間) は SelectedIndex への代入が選択を足すだけで、先頭の選択行の結晶が表示され続ける。ほかの選択を外してから選ぶ
+    public int SelectedCrystalIndex
+    {
+        get => listBox.SelectedIndex;
+        set
+        {
+            if (listBox.SelectionMode != SelectionMode.One && value < listBox.Items.Count && (listBox.SelectedIndex != value || listBox.SelectedIndices.Count > 1))
+                listBox.ClearSelected();
+            listBox.SelectedIndex = value;
+        }
+    }
     // 260415Cl 追加 結晶リストの全件数 (listBox.Items.Count の公開ラッパー)。マクロ API の CrystalList.Count から使用。
     public int CrystalCount => listBox.Items.Count;
 
@@ -1661,7 +1672,8 @@ public partial class FormMain : FormBase
         if (ReferenceEquals(previous, crystalControl.Crystal)) return;
         if (crystalControl.Crystal != null)
             listBox.Items.Add(crystalControl.Crystal);
-        listBox.SelectedIndex = listBox.Items.Count - 1;
+        // listBox.SelectedIndex = listBox.Items.Count - 1; // 261231Cl 変更前
+        SelectedCrystalIndex = listBox.Items.Count - 1; // 261231Cl 変更: 複数選択のときも、足した結晶を表示する
         // 260428Cl Application.DoEvents() を削除
     }
 
@@ -1690,7 +1702,8 @@ public partial class FormMain : FormBase
         //listBox.Items.Insert(listBox.SelectedIndex + 1, newCrystal); // 261105Cl 変更前 (2 行)
         //listBox.SelectedIndex++;
         listBox.Items.Insert(n + 1, newCrystal); // 261105Cl 変更: 複製元の行のすぐ下に入れて選ぶ
-        listBox.SelectedIndex = n + 1;
+        // listBox.SelectedIndex = n + 1; // 261231Cl 変更前
+        SelectedCrystalIndex = n + 1; // 261231Cl 変更: 複数選択のときも、複製した結晶を表示する
         // 260428Cl Application.DoEvents() を削除
     }
 
@@ -2562,6 +2575,11 @@ public partial class FormMain : FormBase
                     Application.ProductName, MessageBoxButtons.OK, MessageBoxIcon.Information);
             }
         }
+        else // 261231Cl 追加: 複数のファイルは黙って捨てていたので、1 つずつと知らせる
+            MessageBox.Show(this, Crystallography.Localization.Loc(en: "Drop one file at a time.", ja: "ファイルは 1 つずつドロップしてください。", de: "Legen Sie die Dateien einzeln ab.",
+                fr: "Déposez un seul fichier à la fois.", es: "Suelte los archivos de uno en uno.", pt: "Solte um arquivo de cada vez.", it: "Trascinare un file alla volta.",
+                ru: "Перетаскивайте файлы по одному.", zhHans: "请一次只拖入一个文件。", zhHant: "請一次只拖放一個檔案。", ko: "파일은 한 번에 하나씩 끌어 놓으십시오."),
+                Application.ProductName, MessageBoxButtons.OK, MessageBoxIcon.Information);
     }
 
     private void FormMain_DragEnter(object sender, DragEventArgs e)

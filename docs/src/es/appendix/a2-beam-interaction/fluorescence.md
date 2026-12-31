@@ -14,8 +14,8 @@ $$E_\gamma = E_B(\text{inner shell}) - E_B(\text{outer shell}),$$
 
 y, por lo tanto, es característica del elemento:
 
-- **Líneas K** — vacante en la capa $K$ rellenada desde $L$ ($K\alpha$) o $M$ ($K\beta$).
-- **Líneas L** — vacante en la capa $L$ rellenada desde $M$/$N$ ($L\alpha$, $L\beta$, …).
+- **Líneas K** : vacante en la capa $K$ rellenada desde $L$ ($K\alpha$) o $M$ ($K\beta$).
+- **Líneas L** : vacante en la capa $L$ rellenada desde $M$/$N$ ($L\alpha$, $L\beta$, …).
 
 Las reglas de selección determinan qué transiciones están permitidas en la aproximación de dipolo eléctrico (también existen líneas prohibidas, multipolares y satélite más débiles). Las energías de las líneas siguen la **ley de Moseley**; en la aproximación hidrogenoide apantallada,
 

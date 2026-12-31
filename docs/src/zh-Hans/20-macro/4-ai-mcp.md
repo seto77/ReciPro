@@ -375,6 +375,7 @@ AI 助手调用的 ReciPro 工具，以及它们的默认值和取值范围。�
     | `job_list` | 保存在这台电脑上的计算，按时间从新到旧排列（默认 20 项，最多 100 项）。将 `state` 设为 `active`，则只列出未完成的计算。 |
     | `job_cancel` | 取消计算。`cancelling` 表示请求已受理，`cancelled` 表示任务已停止。 |
     | `show_result` | 用已完成计算的晶体和条件打开 ReciPro 对应的模拟器（SAED、CBED、STEM、HRTEM）。会重新计算，结果可能与保存的不同。动力学 SAED 采用序列中的最后一个厚度。HRTEM 在设置可准确传递时自动运行。对于 STEM，请按 **模拟**。对于 CBED，只传递晶体、取向和加速电压：请切换到会聚束照明，重新输入条件。关闭这个 ReciPro 窗口时，不保存设置和晶体列表（您编辑的宏会保存）。 |
+    | `check_for_updates` | 检查 ReciPro 是否有新版本。不会下载或安装。 |
 
 对于 SAED、CBED、STEM 和 HRTEM，`zone` 默认为 [001]。晶带轴指向观察者（+Z），电子沿 −Z 方向传播。采用六方晶轴描述的晶体（a = b，α = β = 90°，γ = 120°）也可用四指数 [UVTW]，其中 U + V + T = 0，例如 [0001]。`up_hkl` 和 SAED 的 `reflections` 均使用三指数。
 

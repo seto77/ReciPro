@@ -20,7 +20,7 @@ Como este modo no incluye ni aberraciones de la lente, ni efectos del detector, 
 
 ![Condiciones TEM](../../assets/cap-es-auto/FormImageSimulator.splitContainer1.groupBoxOpticalProperty.groupBoxTEMConditions.png)
 
-- **Voltaje de acel.** — tensión de aceleración (kV). Determina la longitud de onda del electrón y se utiliza para calcular los coeficientes de Fourier $U_g$ del potencial.
+- **Voltaje de acel.** : tensión de aceleración (kV). Determina la longitud de onda del electrón y se utiliza para calcular los coeficientes de Fourier $U_g$ del potencial.
 
 > **Defocus, Cs, Cc, β, ΔV y la CTF están inactivos en el modo de potencial** y aparecen atenuados.
 
@@ -54,8 +54,8 @@ $U_g$ y $U'_g$ pueden mostrarse al mismo tiempo (se añade un panel por cada uno
 
 ![Propiedades de imagen](../../assets/cap-es-auto/FormImageSimulator.splitContainer1.groupBoxSimulation.panelModeOptions.panelImageProperties.groupBoxImageProperty.png)
 
-- **Tamaño (An×Al)** — dimensiones en píxeles de la imagen generada (predeterminado 512×512).
-- **Resolución** — resolución de muestreo (pm/px).
+- **Tamaño (An×Al)** : dimensiones en píxeles de la imagen generada (predeterminado 512×512).
+- **Resolución** : resolución de muestreo (pm/px).
 
 ---
 

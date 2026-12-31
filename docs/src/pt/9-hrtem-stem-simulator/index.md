@@ -160,7 +160,7 @@ As predefinições de microscópio (ARM300F, 2100F, …) ficam no menu de clique
     - O TIFF sempre grava um arquivo de ponto flutuante por painel. Os valores de pixel refletem a **Normalização** e o **Desfoque gaussiano (FWHM)**, mas não a faixa de exibição de **Ajustar**; com os valores padrão (**Min** 0, **Max** 1, **Por imagem**), a escala de cada imagem é ajustada para 0–1, exceto nos mapas EDX. Para exportar os valores originais do cálculo, desative **Min**, **Max** e **Desfoque gaussiano (FWHM)**.
     - A etiqueta TIFF *ImageDescription* indica o que representam os valores dos pixels (grandeza, se foram escalados para exibição, desfoque), além da espessura, do desfoco e do tamanho do pixel. Nas imagens STEM e HRTEM, ela também registra as condições do cálculo e a versão do ReciPro; as funções de macro `STEM.RunInfo()` e `HRTEM.RunInfo()` retornam essas condições como texto.
 - **Copiar imagem** : copia para a área de transferência **como imagem** ou **como metarquivo (EMF)**.
-- **Sobrepor símbolos** (ativado por padrão) — Sobrepõe a célula unitária, os rótulos e a barra de escala nos arquivos PNG, EMF, SVG e PDF e nas imagens da área de transferência. O TIFF mantém os valores sem sobreposições.
+- **Sobrepor símbolos** (ativado por padrão) : Sobrepõe a célula unitária, os rótulos e a barra de escala nos arquivos PNG, EMF, SVG e PDF e nas imagens da área de transferência. O TIFF mantém os valores sem sobreposições.
 - **Carregar parâmetros TEM...** / **Salvar parâmetros TEM...** : leem ou gravam os mesmos itens de uma [predefinição](#preset-list) num arquivo XML (`*.rpis`), de modo que as condições podem ser guardadas ou compartilhadas entre computadores. Os itens desconhecidos são ignorados. Carregar não recalcula a imagem.
 
 ## Menu Ajuda

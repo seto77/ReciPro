@@ -56,11 +56,11 @@ Trajectories of backscattered electrons are drawn in **red**, those of electrons
 
 The cross section, elastic mean free path and stopping power are model values at the incident energy of the last calculation. The cross section and the stopping power carry the name of the model used in brackets.
 
-- **Elastic cross-section (σ_E)** (nm²) — total elastic cross section per atom.
-- **Elastic mean free path (λ)** (nm) — average distance between elastic scattering events.
-- **Stopping power (dE/ds)** (eV/nm, negative) — change in electron energy per unit path length.
-- **Backscattered electron coefficient, η** (%) — the fraction of incident electrons that escape through the entrance surface with an energy above 2 keV. BSE imaging contrast is built on this quantity.
-- **Average BSE energy** (keV) — mean energy of the backscattered electrons at the moment they escape. Shown as “-” when no electron is backscattered.
+- **Elastic cross-section (σ_E)** (nm²) : total elastic cross section per atom.
+- **Elastic mean free path (λ)** (nm) : average distance between elastic scattering events.
+- **Stopping power (dE/ds)** (eV/nm, negative) : change in electron energy per unit path length.
+- **Backscattered electron coefficient, η** (%) : the fraction of incident electrons that escape through the entrance surface with an energy above 2 keV. BSE imaging contrast is built on this quantity.
+- **Average BSE energy** (keV) : mean energy of the backscattered electrons at the moment they escape. Shown as “-” when no electron is backscattered.
 
 ---
 

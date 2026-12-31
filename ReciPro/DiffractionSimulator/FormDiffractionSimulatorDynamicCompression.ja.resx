@@ -117,11 +117,11 @@
     <value>解放領域の格子へ、衝撃面法線に沿った一軸圧縮を適用します。</value>
   </data>
   <data name="numericBoxOmegaStep.ToolTip" xml:space="preserve">
-    <value>'Increment Ω' が有効なとき、繰り
+    <value>'Ω の刻み' が有効なとき、繰り
 返しごとに加える Ω 角の刻み(°)。</value>
   </data>
   <data name="numericBoxOmegaTimes.ToolTip" xml:space="preserve">
-    <value>'Increment Ω' が有効なときの繰り返し回数です。</value>
+    <value>'Ω の刻み' が有効なときの繰り返し回数です。</value>
   </data>
   <data name="radioButton2018Model.ToolTip" xml:space="preserve">
     <value>2018年回転モデルを使います(回転軸は圧縮軸に垂直)。</value>

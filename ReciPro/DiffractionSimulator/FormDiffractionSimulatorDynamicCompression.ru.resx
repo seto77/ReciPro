@@ -182,10 +182,10 @@
   </data>
   <data name="numericBoxOmegaStep.ToolTip" xml:space="preserve">
     <value>Шаг приращения угла Ω (°), применяемый при каждом
-повторе, когда включено 'Increment Ω'.</value>
+повторе, когда включено 'Шаг Ω'.</value>
   </data>
   <data name="numericBoxOmegaTimes.ToolTip" xml:space="preserve">
-    <value>Число повторов, когда включено 'Increment Ω'.</value>
+    <value>Число повторов, когда включено 'Шаг Ω'.</value>
   </data>
   <data name="radioButton2018Model.ToolTip" xml:space="preserve">
     <value>Использовать модель вращения 2018 г. (оси вращения

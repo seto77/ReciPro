@@ -280,7 +280,7 @@ Ein Fenster zur Simulation der Beugung an einer stoßkomprimierten Probe (dynami
 1. Legen Sie eine tabulatorgetrennte `.txt`-Datei mit drei Spalten (Tiefe in µm, Zeit in ns, Druck in MBar) ab. Der Schieberegler **Zeit** (ns) wählt das im Diagramm gezeigte Profil (horizontale Achse: Tiefe).
 2. Ziehen Sie die beiden senkrechten Linien im Diagramm (**Vorne** / **Hinten**), um Vorder- und Rückseite der Kompression festzulegen.
 3. Stellen Sie das Kompressionsmodell (**2018 model** oder **2019 model**), die Geschwindigkeit **Us** der Stoßwelle und **Ur** der Entlastungswelle (km/s), die **EOS** (K0, K'0), **Stoßwellenebene** / **Gleitebene**, die Rotationsverteilungen des komprimierten und des freigegebenen Bereichs und den Massenabsorptionskoeffizienten ein. Ist die Breite σ der Rotationsverteilung (oder **Winkelteilungen**) 0, wird für diese Drehachse nur ein Drehwinkel berechnet.
-4. Stellen Sie bei Bedarf die Ω-Schrittweite und **Muster speichern** (`#.tif`) ein und drücken Sie dann **Simulieren**. Kristall und Orientierung werden anschließend wiederhergestellt.
+4. Stellen Sie bei Bedarf die Ω-Schrittweite und **Speichern** (`#.tif`) ein und drücken Sie dann **Simulieren**. Kristall und Orientierung werden anschließend wiederhergestellt.
 
 ---
 

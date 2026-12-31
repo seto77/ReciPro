@@ -174,7 +174,7 @@ O STEM por ondas de Bloch é rápido para cristais perfeitos e altamente periód
 ## Parâmetros práticos
 
 - **Número de feixes**: Com «Por direção», as componentes de imagem de alta frequência e o channeling são sensíveis a **Ondas**. «Matriz comum» escolhe automaticamente a faixa de ondas.
-- **Passo de espessura** — Com «Por direção», reduza à metade a espessura da fatia e compare os resultados. «Matriz comum» escolhe automaticamente os passos em profundidade.
+- **Passo de espessura** : Com «Por direção», reduza à metade a espessura da fatia e compare os resultados. «Matriz comum» escolhe automaticamente os passos em profundidade.
 - **Resolução angular**: Normalmente, use **Auto**. O número de direções cresce com o inverso do quadrado do passo; por isso, no modo **Por direção**, esse é o principal parâmetro para controlar o tempo de cálculo (veja [Amostragem angular da sonda](#angular-sampling)).
 
 ## Veja também

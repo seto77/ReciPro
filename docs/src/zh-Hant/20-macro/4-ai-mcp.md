@@ -376,6 +376,7 @@ AI 助理也能執行您在[巨集編輯器](index.md)中儲存的巨集。只�
     | `job_list` | 本機儲存的計算，最新的排在最前面（預設 20 筆，最多 100 筆）。將 `state` 設為 `active` 可只列出未完成的計算。 |
     | `job_cancel` | 取消計算。`cancelling` 表示已受理要求，`cancelled` 表示工作已停止。 |
     | `show_result` | 以已完成計算（SAED、CBED、STEM、HRTEM）的晶體和條件開啟 ReciPro 模擬器。由於會重新計算，結果可能與已儲存的不同。動力學 SAED 採用序列中的最後一個厚度。若能準確轉移設定，HRTEM 會自動執行。STEM 請按 **模擬**。CBED 只會轉移晶體、取向與加速電壓，請切換至會聚束，重新輸入設定。以此方式啟動的 ReciPro 在關閉時不會儲存設定和晶體清單，但會儲存您編輯過的巨集。 |
+    | `check_for_updates` | 檢查 ReciPro 是否有新版本。不會下載或安裝。 |
 
 SAED、CBED、STEM 和 HRTEM 的 `zone` 預設為 [001]。晶帶軸指向觀察者（+Z），電子沿 −Z 前進。採用六方軸（a = b，α = β = 90°，γ = 120°）的晶體也可用四指數 [UVTW]，其中 U + V + T = 0，例如 [0001]。`up_hkl` 和 SAED 的 `reflections` 請使用三指數。
 

@@ -40,8 +40,8 @@ $$\left(\frac{\mu}{\rho}\right)_\text{mix} = \sum_i w_i\left(\frac{\mu}{\rho}\ri
 avec $w_i$ les fractions massiques et $n_i$ les densités numériques. Les trois composantes sont :
 
 - **Photoabsorption** $\tau$ — un photon est absorbé et éjecte un électron lié. Elle domine à basse énergie, diminuant approximativement comme $\tau/\rho \propto Z^{3\!-\!4}/E^{3}$ entre les seuils. L'éjection d'un électron de couche interne peut donner lieu à la [fluorescence](fluorescence.md).
-- **Diffusion Rayleigh (cohérente)** — diffusion élastique sur les électrons liés, liée au facteur de forme cohérent $F(q)$.
-- **Diffusion Compton (incohérente)** — diffusion inélastique sur les électrons faiblement liés, liée à la fonction incohérente $S(q)$ ; sa part dans l'atténuation croît avec l'énergie des photons. Le photon diffusé est décalé en longueur d'onde de
+- **Diffusion Rayleigh (cohérente)** : diffusion élastique sur les électrons liés, liée au facteur de forme cohérent $F(q)$.
+- **Diffusion Compton (incohérente)** : diffusion inélastique sur les électrons faiblement liés, liée à la fonction incohérente $S(q)$ ; sa part dans l'atténuation croît avec l'énergie des photons. Le photon diffusé est décalé en longueur d'onde de
 
 $$\Delta\lambda = \lambda' - \lambda = \frac{h}{m_e c}\,(1-\cos\varphi).$$
 
@@ -95,13 +95,13 @@ avec $E$ en eV, $\lambda_\text{in}$ en Å, $E_p$ l'**énergie de plasmon**, et l
 
 ### Deux types de portée
 
-- **Portée CSDA** — longueur totale du trajet de l'électron au cours de son ralentissement, obtenue en intégrant l'inverse du pouvoir d'arrêt par rapport à l'énergie (approximation du ralentissement continu) :
+- **Portée CSDA** : longueur totale du trajet de l'électron au cours de son ralentissement, obtenue en intégrant l'inverse du pouvoir d'arrêt par rapport à l'énergie (approximation du ralentissement continu) :
 
 $$R_\text{CSDA} = \int_{E_\text{cut}}^{E_0} \frac{dE}{S(E)}.$$
 
 (En dessous de la coupure de basse énergie $E_\text{cut}$, la forme de Bethe ci-dessus n'est plus valable.)
 
-- **Portée de Kanaya–Okayama** — une estimation empirique de la **profondeur de pénétration** (et non de la longueur de parcours), qui tient compte des changements de direction dus à la diffusion :
+- **Portée de Kanaya–Okayama** : une estimation empirique de la **profondeur de pénétration** (et non de la longueur de parcours), qui tient compte des changements de direction dus à la diffusion :
 
 $$R_\text{KO}\,[\mu\text{m}] = 0.0276\,\frac{A\,E_0^{1.67}}{\rho\,Z^{0.89}}, \qquad (E_0\ \text{in keV}).$$
 

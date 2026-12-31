@@ -174,7 +174,7 @@ Bloch-wave STEM is fast for highly periodic, perfect crystals and is well suited
 ## Practical Parameters
 
 - **Beam count**: With Per direction, high-frequency image components and channeling are sensitive to **Diffracted waves**. Shared matrix chooses the range of waves automatically.
-- **Thickness step** — For Per direction, halve the slice thickness and compare the results. Shared matrix chooses the depth steps automatically.
+- **Thickness step** : For Per direction, halve the slice thickness and compare the results. Shared matrix chooses the depth steps automatically.
 - **Angular resolution**: Normally, use **Auto**. The number of directions grows as the inverse square of the step, so in **Per direction** mode it is the main lever on calculation time (see [Angular sampling of the probe](#angular-sampling)).
 
 ## See also

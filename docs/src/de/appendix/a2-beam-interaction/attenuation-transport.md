@@ -40,8 +40,8 @@ $$\left(\frac{\mu}{\rho}\right)_\text{mix} = \sum_i w_i\left(\frac{\mu}{\rho}\ri
 mit $w_i$ den Massenanteilen und $n_i$ den Teilchendichten. Die drei Komponenten sind:
 
 - **Photoabsorption** $\tau$ — ein Photon wird absorbiert und schlägt ein gebundenes Elektron heraus. Sie dominiert bei niedriger Energie und fällt zwischen den Kanten ungefähr wie $\tau/\rho \propto Z^{3\!-\!4}/E^{3}$ ab. Wird ein Elektron einer inneren Schale herausgeschlagen, kann [Fluoreszenz](fluorescence.md) entstehen.
-- **Rayleigh-Streuung (kohärent)** — elastische Streuung an gebundenen Elektronen, verknüpft mit dem kohärenten Formfaktor $F(q)$.
-- **Compton-Streuung (inkohärent)** — inelastische Streuung an schwach gebundenen Elektronen, verknüpft mit der inkohärenten Funktion $S(q)$; ihr Anteil an der Schwächung wächst mit der Photonenenergie. Das gestreute Photon wird in der Wellenlänge verschoben um
+- **Rayleigh-Streuung (kohärent)** : elastische Streuung an gebundenen Elektronen, verknüpft mit dem kohärenten Formfaktor $F(q)$.
+- **Compton-Streuung (inkohärent)** : inelastische Streuung an schwach gebundenen Elektronen, verknüpft mit der inkohärenten Funktion $S(q)$; ihr Anteil an der Schwächung wächst mit der Photonenenergie. Das gestreute Photon wird in der Wellenlänge verschoben um
 
 $$\Delta\lambda = \lambda' - \lambda = \frac{h}{m_e c}\,(1-\cos\varphi).$$
 
@@ -95,13 +95,13 @@ mit $E$ in eV, $\lambda_\text{in}$ in Å, der **Plasmonenenergie** $E_p$ und den
 
 ### Zwei Arten von Reichweite
 
-- **CSDA-Reichweite** — die gesamte Weglänge, die das Elektron während der Abbremsung zurücklegt, berechnet durch Integration des Kehrwerts des Bremsvermögens über die Energie (Näherung kontinuierlicher Abbremsung, continuous slowing down approximation):
+- **CSDA-Reichweite** : die gesamte Weglänge, die das Elektron während der Abbremsung zurücklegt, berechnet durch Integration des Kehrwerts des Bremsvermögens über die Energie (Näherung kontinuierlicher Abbremsung, continuous slowing down approximation):
 
 $$R_\text{CSDA} = \int_{E_\text{cut}}^{E_0} \frac{dE}{S(E)}.$$
 
 (Unterhalb der niederenergetischen Abschneideenergie $E_\text{cut}$ gilt die obige Bethe-Formel nicht mehr.)
 
-- **Kanaya–Okayama-Reichweite** — eine empirische Abschätzung der **Eindringtiefe** (nicht der Weglänge), die die Richtungsänderungen durch Streuung berücksichtigt:
+- **Kanaya–Okayama-Reichweite** : eine empirische Abschätzung der **Eindringtiefe** (nicht der Weglänge), die die Richtungsänderungen durch Streuung berücksichtigt:
 
 $$R_\text{KO}\,[\mu\text{m}] = 0.0276\,\frac{A\,E_0^{1.67}}{\rho\,Z^{0.89}}, \qquad (E_0\ \text{in keV}).$$
 

@@ -116,7 +116,7 @@
   </data>
   <data name="checkBoxManageList.ToolTip" xml:space="preserve">
     <value>プリセット管理モードに切り替えます。
-追加/置換/名前変更/削除と名前欄を表示し、
+追加/更新/名前の変更/削除と名前欄を表示し、
 項目を選んでも設定は適用されません。</value>
   </data>
   <data name="listBox.ToolTip" xml:space="preserve">

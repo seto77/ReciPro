@@ -102,9 +102,9 @@ Quão profundamente o feixe penetra no material e como ele perde energia. Para a
 
 Os botões de opção escolhem a grandeza plotada em função da energia do fóton (1–60 keV). A linha vertical marca a energia atual; se ela estiver fora dessa faixa, o título do gráfico o indica, p. ex. *(0,5 keV atuais fora do intervalo)*.
 
-- **µ/ρ** — o coeficiente de atenuação de **massa** (cm²/g), mostrado como o **total** junto com seus componentes **photo**, **Rayleigh** e **Compton**.
-- **µ** — o coeficiente de atenuação **linear** $\mu = (\mu/\rho)\cdot\rho$ (cm⁻¹). A intensidade transmitida segue $I = I_0\,e^{-\mu t}$.
-- **T %** — a **transmissão** $T = e^{-\mu t}$ em porcentagem para a espessura da amostra **t** definida na caixa **Espessura t** (µm, padrão 100 µm); use isto para julgar uma espessura de amostra sensata.
+- **µ/ρ** : o coeficiente de atenuação de **massa** (cm²/g), mostrado como o **total** junto com seus componentes **photo**, **Rayleigh** e **Compton**.
+- **µ** : o coeficiente de atenuação **linear** $\mu = (\mu/\rho)\cdot\rho$ (cm⁻¹). A intensidade transmitida segue $I = I_0\,e^{-\mu t}$.
+- **T %** : a **transmissão** $T = e^{-\mu t}$ em porcentagem para a espessura da amostra **t** definida na caixa **Espessura t** (µm, padrão 100 µm); use isto para julgar uma espessura de amostra sensata.
 
 A tabela escalar à esquerda lista, na energia atual: **µ/ρ (total)**, **µ (linear)**, **Comprimento de atenuação** ($1/\mu$), **HVL** (camada semirredutora, $\ln 2/\mu$), **Transmissão** na espessura *t*, **µ_en/ρ** (coeficiente de absorção de energia de massa), **δ** e **β** do índice de refração complexo ($n = 1-\delta+i\beta$), o ângulo **θc (crítico)** para reflexão externa total e a **SLD de raios X (Re)** (densidade de comprimento de espalhamento). A tabela inferior lista as energias das **bordas** de absorção **K** e **L3** e suas razões **Salto** para cada elemento.
 
@@ -112,12 +112,12 @@ A tabela escalar à esquerda lista, na energia atual: **µ/ρ (total)**, **µ (l
 
 Os botões de opção escolhem a grandeza plotada em função da energia do feixe (1–50 keV; a visualização inicial mostra 0–20 keV). Uma energia fora dessa faixa é indicada no título do gráfico, p. ex. *(200 keV atuais fora do intervalo)*.
 
-- **Todos (normalizado)** — sobrepõe a seção de choque elástica, o livre caminho médio elástico e o poder de freamento, cada um reescalonado ao seu próprio máximo.
-- **σ elástica (nm²)** — seção de choque de espalhamento elástico: quão provável é que um único átomo espalhe o elétron elasticamente.
-- **MFP elástico (nm)** — livre caminho médio elástico: a distância média entre eventos de espalhamento elástico.
-- **|dE/ds| (keV/nm)** — módulo do poder de freamento: a energia perdida por nanômetro percorrido.
-- **IMFP (nm)** — livre caminho médio inelástico: a distância média entre eventos de espalhamento inelástico.
-- **Alcance CSDA (µm)** — o comprimento do trajeto até 0,2 keV na aproximação de desaceleração contínua.
+- **Todos (normalizado)** : sobrepõe a seção de choque elástica, o livre caminho médio elástico e o poder de freamento, cada um reescalonado ao seu próprio máximo.
+- **σ elástica (nm²)** : seção de choque de espalhamento elástico — quão provável é que um único átomo espalhe o elétron elasticamente.
+- **MFP elástico (nm)** : livre caminho médio elástico — a distância média entre eventos de espalhamento elástico.
+- **|dE/ds| (keV/nm)** : módulo do poder de freamento — a energia perdida por nanômetro percorrido.
+- **IMFP (nm)** : livre caminho médio inelástico — a distância média entre eventos de espalhamento inelástico.
+- **Alcance CSDA (µm)** : o comprimento do trajeto até 0,2 keV na aproximação de desaceleração contínua.
 
 A tabela escalar lista esses valores na energia atual, junto com o comprimento de onda **λ (elétron)**, a **E de plasma** e a energia média de excitação **J**, o **Z, A** médio e o **alcance** de Kanaya–Okayama (uma estimativa da profundidade de penetração). A tabela por elemento fornece a fração atômica e a seção de choque elástica σ de cada elemento. As seções de choque elásticas usam os dados **NIST Mott** (50 eV–36 keV) e recorrem ao **screened Rutherford** acima de 36 keV.
 

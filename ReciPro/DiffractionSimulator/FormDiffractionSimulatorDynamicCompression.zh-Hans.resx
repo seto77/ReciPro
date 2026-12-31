@@ -181,11 +181,11 @@ TIFF 文件保存到所选文件夹。</value>
 法线方向施加单轴压缩。</value>
   </data>
   <data name="numericBoxOmegaStep.ToolTip" xml:space="preserve">
-    <value>启用 'Increment Ω' 时，每次重复
+    <value>启用 '增量 Ω' 时，每次重复
 所施加的 Ω 角增量（°）。</value>
   </data>
   <data name="numericBoxOmegaTimes.ToolTip" xml:space="preserve">
-    <value>启用 'Increment Ω' 时的重复次数。</value>
+    <value>启用 '增量 Ω' 时的重复次数。</value>
   </data>
   <data name="radioButton2018Model.ToolTip" xml:space="preserve">
     <value>使用 2018 年旋转模型（旋转轴

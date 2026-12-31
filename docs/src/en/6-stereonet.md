@@ -57,9 +57,9 @@ Saves, copies or prints the stereonet. A pasted metafile (vector format) lets yo
 
 Select what to project onto the net.
 
-- **Axes** — projects direction indices \([uvw]\).
-- **Planes** — projects crystal-plane normals \((hkl)\).
-- **Kikuchi line pairs** — projects Kikuchi-line pairs.
+- **Axes** : projects direction indices \([uvw]\).
+- **Planes** : projects crystal-plane normals \((hkl)\).
+- **Kikuchi line pairs** : projects Kikuchi-line pairs.
 
 ### Projection scheme
 
@@ -140,7 +140,7 @@ How the bounding circle and the latitude/longitude grid are drawn. Pick **Equato
 
 #### Kikuchi line mode
 
-- **Point size** — size of the plotted points.
+- **Point size** : size of the plotted points.
 - **Point** / **Label** — colours of the points and their labels.
 
 ### Great circle

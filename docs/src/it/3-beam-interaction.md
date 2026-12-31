@@ -102,9 +102,9 @@ Quanto a fondo il fascio penetra nel materiale e come perde energia. Per le defi
 
 I pulsanti di opzione scelgono la grandezza rappresentata in funzione dell'energia dei fotoni (1–60 keV). La linea verticale indica l'energia corrente; se è fuori da questo intervallo, il titolo del grafico lo indica, ad es. *(0,5 keV attuali fuori intervallo)*.
 
-- **µ/ρ** — il coefficiente di attenuazione **massico** (cm²/g), mostrato come valore **total** insieme alle sue componenti **photo**, **Rayleigh** e **Compton**.
-- **µ** — il coefficiente di attenuazione **lineare** $\mu = (\mu/\rho)\cdot\rho$ (cm⁻¹). L'intensità trasmessa segue $I = I_0\,e^{-\mu t}$.
-- **T %** — la **trasmissione** $T = e^{-\mu t}$ in percentuale per lo spessore del campione **t** impostato nel campo **Spessore t** (µm, predefinito 100 µm); usala per valutare uno spessore di campione sensato.
+- **µ/ρ** : il coefficiente di attenuazione **massico** (cm²/g), mostrato come valore **total** insieme alle sue componenti **photo**, **Rayleigh** e **Compton**.
+- **µ** : il coefficiente di attenuazione **lineare** $\mu = (\mu/\rho)\cdot\rho$ (cm⁻¹). L'intensità trasmessa segue $I = I_0\,e^{-\mu t}$.
+- **T %** : la **trasmissione** $T = e^{-\mu t}$ in percentuale per lo spessore del campione **t** impostato nel campo **Spessore t** (µm, predefinito 100 µm); usala per valutare uno spessore di campione sensato.
 
 La tabella scalare a sinistra elenca, all'energia corrente: **µ/ρ (totale)**, **µ (lineare)**, **Lunghezza di attenuazione** ($1/\mu$), **HVL** (strato di dimezzamento, $\ln 2/\mu$), **Trasmissione** allo spessore *t*, **µ_en/ρ** (coefficiente di assorbimento di energia massico), **δ** e **β** dell'indice di rifrazione complesso ($n = 1-\delta+i\beta$), l'angolo **θc (critico)** per la riflessione esterna totale e la **SLD raggi X (Re)** (densità di lunghezza di diffusione). La tabella inferiore elenca le energie dei **bordi** di assorbimento **K** e **L3** e i loro rapporti di **Salto** per ciascun elemento.
 
@@ -112,12 +112,12 @@ La tabella scalare a sinistra elenca, all'energia corrente: **µ/ρ (totale)**, 
 
 I pulsanti di opzione scelgono la grandezza rappresentata in funzione dell'energia del fascio (1–50 keV; la vista iniziale mostra 0–20 keV). Un'energia fuori da questo intervallo è segnalata nel titolo del grafico, ad es. *(200 keV attuali fuori intervallo)*.
 
-- **Tutti (normalizzati)** — sovrappone la sezione d'urto elastica, il libero cammino medio elastico e il potere frenante, ciascuno riscalato al proprio massimo.
-- **σ elastica (nm²)** — sezione d'urto di diffusione elastica: quanto è probabile che un singolo atomo diffonda elasticamente l'elettrone.
-- **MFP elastico (nm)** — libero cammino medio elastico: la distanza media tra eventi di diffusione elastica.
-- **|dE/ds| (keV/nm)** — modulo del potere frenante: l'energia persa per nanometro di percorso.
-- **IMFP (nm)** — libero cammino medio anelastico: la distanza media tra eventi di diffusione anelastica.
-- **Percorso CSDA (µm)** — lunghezza del cammino fino a 0,2 keV nell'approssimazione del rallentamento continuo.
+- **Tutti (normalizzati)** : sovrappone la sezione d'urto elastica, il libero cammino medio elastico e il potere frenante, ciascuno riscalato al proprio massimo.
+- **σ elastica (nm²)** : sezione d'urto di diffusione elastica — quanto è probabile che un singolo atomo diffonda elasticamente l'elettrone.
+- **MFP elastico (nm)** : libero cammino medio elastico — la distanza media tra eventi di diffusione elastica.
+- **|dE/ds| (keV/nm)** : modulo del potere frenante — l'energia persa per nanometro di percorso.
+- **IMFP (nm)** : libero cammino medio anelastico — la distanza media tra eventi di diffusione anelastica.
+- **Percorso CSDA (µm)** : lunghezza del cammino fino a 0,2 keV nell'approssimazione del rallentamento continuo.
 
 La tabella scalare elenca questi valori all'energia corrente, insieme alla lunghezza d'onda **λ (elettrone)**, all'energia di plasma **E di plasma** e all'energia media di eccitazione **J**, al valore medio di **Z, A** e al **percorso** di Kanaya–Okayama (una stima della profondità di penetrazione). La tabella per elemento fornisce per ciascun elemento la frazione atomica e la sezione d'urto elastica σ. Le sezioni d'urto elastiche usano i dati **NIST Mott** (50 eV–36 keV) e ricorrono a **screened Rutherford** sopra i 36 keV.
 

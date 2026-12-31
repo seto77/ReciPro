@@ -40,8 +40,8 @@ $$\left(\frac{\mu}{\rho}\right)_\text{mix} = \sum_i w_i\left(\frac{\mu}{\rho}\ri
 com $w_i$ as frações mássicas e $n_i$ as densidades numéricas. As três componentes são:
 
 - **Fotoabsorção** $\tau$ — um fóton é absorvido e ejeta um elétron ligado. Ela domina em baixa energia, caindo aproximadamente como $\tau/\rho \propto Z^{3\!-\!4}/E^{3}$ entre as bordas. A ejeção de um elétron de camada interna pode levar à [fluorescência](fluorescence.md).
-- **Espalhamento Rayleigh (coerente)** — espalhamento elástico por elétrons ligados, relacionado ao fator de forma coerente $F(q)$.
-- **Espalhamento Compton (incoerente)** — espalhamento inelástico por elétrons fracamente ligados, relacionado à função incoerente $S(q)$; sua parcela na atenuação cresce com a energia do fóton. O fóton espalhado tem seu comprimento de onda deslocado em
+- **Espalhamento Rayleigh (coerente)** : espalhamento elástico por elétrons ligados, relacionado ao fator de forma coerente $F(q)$.
+- **Espalhamento Compton (incoerente)** : espalhamento inelástico por elétrons fracamente ligados, relacionado à função incoerente $S(q)$; sua parcela na atenuação cresce com a energia do fóton. O fóton espalhado tem seu comprimento de onda deslocado em
 
 $$\Delta\lambda = \lambda' - \lambda = \frac{h}{m_e c}\,(1-\cos\varphi).$$
 
@@ -95,13 +95,13 @@ com $E$ em eV, $\lambda_\text{in}$ em Å, $E_p$ a **energia de plasmon**, e os p
 
 ### Dois tipos de alcance
 
-- **Alcance CSDA** — o comprimento total do trajeto percorrido enquanto o elétron desacelera, obtido pela integral do inverso do poder de freamento em relação à energia (aproximação de desaceleração contínua):
+- **Alcance CSDA** : o comprimento total do trajeto percorrido enquanto o elétron desacelera, obtido pela integral do inverso do poder de freamento em relação à energia (aproximação de desaceleração contínua):
 
 $$R_\text{CSDA} = \int_{E_\text{cut}}^{E_0} \frac{dE}{S(E)}.$$
 
 (Abaixo do corte de baixa energia $E_\text{cut}$, a forma de Bethe acima não mais se aplica.)
 
-- **Alcance de Kanaya–Okayama** — uma estimativa empírica da **profundidade de penetração** (não do comprimento do caminho) que leva em conta as mudanças de direção causadas pelo espalhamento:
+- **Alcance de Kanaya–Okayama** : uma estimativa empírica da **profundidade de penetração** (não do comprimento do caminho) que leva em conta as mudanças de direção causadas pelo espalhamento:
 
 $$R_\text{KO}\,[\mu\text{m}] = 0.0276\,\frac{A\,E_0^{1.67}}{\rho\,Z^{0.89}}, \qquad (E_0\ \text{in keV}).$$
 

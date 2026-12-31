@@ -174,7 +174,7 @@ Lo STEM a onde di Bloch è veloce per cristalli perfetti e altamente periodici e
 ## Parametri pratici
 
 - **Numero di fasci**. Con «Per direzione», le componenti dell'immagine ad alta frequenza e il channeling sono sensibili a **Onde**. «Matrice comune» sceglie automaticamente l'intervallo delle onde.
-- **Passo di spessore** — Con «Per direzione» dimezza lo spessore della fetta e confronta i risultati. «Matrice comune» sceglie automaticamente i passi in profondità.
+- **Passo di spessore** : Con «Per direzione» dimezza lo spessore della fetta e confronta i risultati. «Matrice comune» sceglie automaticamente i passi in profondità.
 - **Risoluzione angolare**: normalmente usa **Auto**. Il numero di direzioni cresce con l'inverso del quadrato del passo, per cui in modalità **Per direzione** è la leva principale sul tempo di calcolo (vedi [Campionamento angolare della sonda](#angular-sampling)).
 
 ## Vedi anche

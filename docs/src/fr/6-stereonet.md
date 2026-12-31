@@ -57,9 +57,9 @@ Enregistre, copie ou imprime le stéréonet. Un métafichier collé (format vect
 
 Sélectionnez ce qui doit être projeté sur le net.
 
-- **Axes** — projette les indices de direction \([uvw]\).
-- **Plans** — projette les normales aux plans cristallins \((hkl)\).
-- **Paires de Kikuchi** — projette les paires de lignes de Kikuchi.
+- **Axes** : projette les indices de direction \([uvw]\).
+- **Plans** : projette les normales aux plans cristallins \((hkl)\).
+- **Paires de Kikuchi** : projette les paires de lignes de Kikuchi.
 
 ### Méthode de projection
 
@@ -134,13 +134,13 @@ Manière dont le cercle extérieur et la grille de latitude et de longitude sont
 
 #### Étiquettes d'indices
 
-- **Taille** — taille des étiquettes d'indices.
-- **Couleur** (case à cocher) — utilise une seule couleur fixe pour toutes les étiquettes d'indices au lieu de la couleur propre à chaque point.
-- **Sépar.** — caractère placé entre les indices de chaque étiquette : **Aucun** (p. ex. 100), **Espace** (1 0 0) ou **Virgule** (1,0,0).
+- **Taille** : taille des étiquettes d'indices.
+- **Couleur** (case à cocher) : utilise une seule couleur fixe pour toutes les étiquettes d'indices au lieu de la couleur propre à chaque point.
+- **Sépar.** : caractère placé entre les indices de chaque étiquette : **Aucun** (p. ex. 100), **Espace** (1 0 0) ou **Virgule** (1,0,0).
 
 #### Mode lignes de Kikuchi
 
-- **Taille des points** — taille des points tracés.
+- **Taille des points** : taille des points tracés.
 - **Point** / **Étiquette** — couleurs des points et de leurs étiquettes.
 
 ### Grand cercle
