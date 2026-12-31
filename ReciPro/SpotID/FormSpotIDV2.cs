@@ -1614,7 +1614,7 @@ public partial class FormSpotIDV2 : FormBase
                 vec[j].Add((Vector3D)c.VectorOfG[i].Clone());
         }
         //var obsSpots = dataSet.DataTableSpot.Spots; // 261231Cl 変更前 (使っていなかった)
-        // 261231Cl 追加: 相ごとの、結晶を自分自身に重ねる回転 (恒等を含む)
+        // 261231Cl 追加: 相ごとの、結晶を自分自身に重ねる回転 (恒等を含む。同じ方位の候補をまとめるのに使う)
         List<Matrix3D[]> rotations = [.. crystals.Select(c => (Matrix3D[])[Matrix3D.IdentityMatrix, .. EbsdDictionaryIndexer.GetProperRotations(c) ?? []])];
 
         var candidates = new List<List<Grain>>();
@@ -1641,15 +1641,27 @@ public partial class FormSpotIDV2 : FormBase
                     // 261111Cl 変更: 対ごとの Rk·Rj⁻¹ (行列 2 個の確保と一般逆行列) と RemoveAt (後ろの詰め直し) をやめる。
                     //  Rotation は Euler.ToMatrix の逆 (= 回転行列) なので Rj⁻¹ = Rjᵀ で、tr(Rk·Rjᵀ) = Σ Rk[a,b]·Rj[a,b]。
                     //  残すものを順序を保ったまま前へ詰め、最後に RemoveRange する (残る候補とその順序は旧と同じ。境界ちょうどの対は丸め誤差で入れ替わりうる)
-                    var rj = cand[j].Rotation;
+                    // 261231Cl 変更: まとめるのは、結晶の対称操作で同じになる方位だけ。以前は (trace - 1) / 2 の絶対値で比べ、約 180° 離れた別の方位も捨てていた
+                    //  (1 つの晶帯のスポットだけでは、晶帯軸のまわりに 180° 回した方位と区別できず、正しい方のほうが捨てられて一覧に出ないことがあった)
+                    //var rj = cand[j].Rotation;
+                    Matrix3D[] equivalents = [.. rotations[id].Select(s => cand[j].Rotation * s)];
                     int w = j + 1;
                     for (int k = j + 1; k < cand.Count; k++)
                     {
                         var rk = cand[k].Rotation;
-                        var trace = rk.E11 * rj.E11 + rk.E12 * rj.E12 + rk.E13 * rj.E13
-                                  + rk.E21 * rj.E21 + rk.E22 * rj.E22 + rk.E23 * rj.E23
-                                  + rk.E31 * rj.E31 + rk.E32 * rj.E32 + rk.E33 * rj.E33;
-                        if (!(cosTolerance < Math.Abs((trace - 1) / 2)))
+                        //var trace = rk.E11 * rj.E11 + rk.E12 * rj.E12 + rk.E13 * rj.E13
+                        //          + rk.E21 * rj.E21 + rk.E22 * rj.E22 + rk.E23 * rj.E23
+                        //          + rk.E31 * rj.E31 + rk.E32 * rj.E32 + rk.E33 * rj.E33;
+                        //if (!(cosTolerance < Math.Abs((trace - 1) / 2)))
+                        bool same = false;
+                        foreach (var rj in equivalents)
+                        {
+                            var trace = rk.E11 * rj.E11 + rk.E12 * rj.E12 + rk.E13 * rj.E13
+                                      + rk.E21 * rj.E21 + rk.E22 * rj.E22 + rk.E23 * rj.E23
+                                      + rk.E31 * rj.E31 + rk.E32 * rj.E32 + rk.E33 * rj.E33;
+                            if (same = cosTolerance < (trace - 1) / 2) break;
+                        }
+                        if (!same)
                             cand[w++] = cand[k];
                     }
                     cand.RemoveRange(w, cand.Count - w);
