@@ -989,6 +989,9 @@ der horizontalen Achse des Bildserien-Gitters variiert.</value>
   <data name="shortcutHint08ToolStripMenuItem.Text" xml:space="preserve">
     <value>Maus bewegen (ohne Taste) : Position (pm) und Pixelwert an der Cursorposition ablesen</value>
   </data>
+  <data name="shortcutHint09ToolStripMenuItem.Text" xml:space="preserve">
+    <value>F5 / Shift + F5 : Berechnung starten / stoppen</value>
+  </data>
   <data name="labelStemMethod.Text" xml:space="preserve">
     <value>Methode</value>
   </data>

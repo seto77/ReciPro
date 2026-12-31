@@ -8796,6 +8796,9 @@ Each series adds to the calculation time.</value>
   <data name="shortcutHint08ToolStripMenuItem.Text" xml:space="preserve">
     <value>Move the mouse (no button) : Read the position (pm) and pixel value at the cursor</value>
   </data>
+  <data name="shortcutHint09ToolStripMenuItem.Text" xml:space="preserve">
+    <value>F5 / Shift + F5 : Start / stop the calculation</value>
+  </data>
   <data name="shortcutHintsToolStripMenuItem.Size" type="System.Drawing.Size, System.Drawing">
     <value>113, 20</value>
   </data>
@@ -8892,13 +8895,25 @@ Each series adds to the calculation time.</value>
   <data name="shortcutHint08ToolStripMenuItem.Enabled" type="System.Boolean, mscorlib">
     <value>False</value>
   </data>
+  <data name="shortcutHint09ToolStripMenuItem.Enabled" type="System.Boolean, mscorlib">
+    <value>False</value>
+  </data>
   <data name="shortcutHint08ToolStripMenuItem.Size" type="System.Drawing.Size, System.Drawing">
+    <value>400, 22</value>
+  </data>
+  <data name="shortcutHint09ToolStripMenuItem.Size" type="System.Drawing.Size, System.Drawing">
     <value>400, 22</value>
   </data>
   <data name="&gt;&gt;shortcutHint08ToolStripMenuItem.Name" xml:space="preserve">
     <value>shortcutHint08ToolStripMenuItem</value>
   </data>
+  <data name="&gt;&gt;shortcutHint09ToolStripMenuItem.Name" xml:space="preserve">
+    <value>shortcutHint09ToolStripMenuItem</value>
+  </data>
   <data name="&gt;&gt;shortcutHint08ToolStripMenuItem.Type" xml:space="preserve">
+    <value>System.Windows.Forms.ToolStripMenuItem, System.Windows.Forms, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </data>
+  <data name="&gt;&gt;shortcutHint09ToolStripMenuItem.Type" xml:space="preserve">
     <value>System.Windows.Forms.ToolStripMenuItem, System.Windows.Forms, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
   </data>
   <data name="flowLayoutPanelStemAngle.AutoSize" type="System.Boolean, mscorlib">

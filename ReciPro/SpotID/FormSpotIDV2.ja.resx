@@ -546,4 +546,7 @@ X 線・中性子では常に無視します（運動学的に扱うため）。
   <data name="shortcutHint11ToolStripMenuItem.Text" xml:space="preserve">
     <value>スポット一覧の番号をダブルクリック : そのスポットへズーム（×2）</value>
   </data>
+  <data name="shortcutHint12ToolStripMenuItem.Text" xml:space="preserve">
+    <value>F5／Shift + F5 : 計算を開始／停止</value>
+  </data>
 </root>

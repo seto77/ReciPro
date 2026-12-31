@@ -980,6 +980,9 @@ Poiché il calcolo trascura l'autoassorbimento, l'angolo solido e l'efficienza d
   <data name="shortcutHint08ToolStripMenuItem.Text" xml:space="preserve">
     <value>Movimento del mouse (senza tasto) : Legge la posizione (pm) e il valore del pixel in corrispondenza del cursore</value>
   </data>
+  <data name="shortcutHint09ToolStripMenuItem.Text" xml:space="preserve">
+    <value>F5 / Shift + F5 : Avvia / arresta il calcolo</value>
+  </data>
   <data name="labelStemMethod.Text" xml:space="preserve">
     <value>Metodo</value>
   </data>

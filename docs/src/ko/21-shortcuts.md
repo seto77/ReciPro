@@ -24,6 +24,15 @@
 | <kbd>ENTER</kbd> | 입력한 값 확정 |
 | <kbd>SHIFT</kbd>+<kbd>ENTER</kbd> 또는 <kbd>CTRL</kbd>+<kbd>ENTER</kbd> | 입력한 산술식을 계산하여 그 결과로 바꿈 |
 
+### 계산의 시작과 정지
+
+[HRTEM/STEM](9-hrtem-stem-simulator/index.md), [Spot ID v1](10-spot-id.md), [Spot ID v2](11-spot-id-v2.md), [EBSD](12-ebsd-simulation.md), [전자 궤적](8-electron-trajectory.md)에서 사용할 수 있습니다. 창의 버튼을 누르는 것과 같습니다.
+
+| 단축키 | 동작 |
+|----------|--------|
+| <kbd>F5</kbd> | 계산 시작 (Spot ID: 정대축 찾기 또는 스폿 식별, EBSD: 마스터 패턴 생성) |
+| <kbd>SHIFT</kbd>+<kbd>F5</kbd> | 계산 정지 (HRTEM/STEM, Spot ID v2, EBSD) |
+
 ---
 
 ## 공통 상호작용 모델

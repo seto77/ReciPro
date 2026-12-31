@@ -271,6 +271,7 @@
             shortcutHint10ToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
             shortcutHint11ToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
             shortcutHint12ToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
+            shortcutHint13ToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
             openExperimentalImageToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
             toolStripSeparatorFile1 = new System.Windows.Forms.ToolStripSeparator();
             loadMasterPatternToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
@@ -2345,7 +2346,7 @@
             // 
             // shortcutHintsToolStripMenuItem
             // 
-            shortcutHintsToolStripMenuItem.DropDownItems.AddRange(new System.Windows.Forms.ToolStripItem[] { shortcutHint01ToolStripMenuItem, shortcutHint02ToolStripMenuItem, shortcutHint03ToolStripMenuItem, shortcutHint04ToolStripMenuItem, shortcutHint05ToolStripMenuItem, shortcutHint06ToolStripMenuItem, shortcutHint07ToolStripMenuItem, shortcutHint08ToolStripMenuItem, shortcutHint09ToolStripMenuItem, shortcutHint10ToolStripMenuItem, shortcutHint11ToolStripMenuItem, shortcutHint12ToolStripMenuItem });
+            shortcutHintsToolStripMenuItem.DropDownItems.AddRange(new System.Windows.Forms.ToolStripItem[] { shortcutHint13ToolStripMenuItem, shortcutHint01ToolStripMenuItem, shortcutHint02ToolStripMenuItem, shortcutHint03ToolStripMenuItem, shortcutHint04ToolStripMenuItem, shortcutHint05ToolStripMenuItem, shortcutHint06ToolStripMenuItem, shortcutHint07ToolStripMenuItem, shortcutHint08ToolStripMenuItem, shortcutHint09ToolStripMenuItem, shortcutHint10ToolStripMenuItem, shortcutHint11ToolStripMenuItem, shortcutHint12ToolStripMenuItem });
             shortcutHintsToolStripMenuItem.Name = "shortcutHintsToolStripMenuItem";
             resources.ApplyResources(shortcutHintsToolStripMenuItem, "shortcutHintsToolStripMenuItem");
             captureExtender.SetCapture(shortcutHintsToolStripMenuItem, true);
@@ -2409,6 +2410,11 @@
             // 
             resources.ApplyResources(shortcutHint12ToolStripMenuItem, "shortcutHint12ToolStripMenuItem");
             shortcutHint12ToolStripMenuItem.Name = "shortcutHint12ToolStripMenuItem";
+            // 
+            // shortcutHint13ToolStripMenuItem
+            // 
+            resources.ApplyResources(shortcutHint13ToolStripMenuItem, "shortcutHint13ToolStripMenuItem");
+            shortcutHint13ToolStripMenuItem.Name = "shortcutHint13ToolStripMenuItem";
             // 
             // fileToolStripMenuItem
             // 
@@ -2670,7 +2676,7 @@
         private NumericBox numericBoxMaxNumOfG;
         private NumericBox numericBoxThicknessStart;
         private NumericBox numericBoxThicknessEnd;
-        private System.Windows.Forms.Button buttonStop;
+        internal System.Windows.Forms.Button buttonStop;
         private System.Windows.Forms.Label labelPolarity;
         private System.Windows.Forms.Label labelColor;
         public System.Windows.Forms.ComboBox comboBoxGradient;
@@ -2715,6 +2721,7 @@
         private System.Windows.Forms.ToolStripMenuItem shortcutHint10ToolStripMenuItem; // 261124Cl 追加
         private System.Windows.Forms.ToolStripMenuItem shortcutHint11ToolStripMenuItem; // 261124Cl 追加
         private System.Windows.Forms.ToolStripMenuItem shortcutHint12ToolStripMenuItem; // 261124Cl 追加
+        private System.Windows.Forms.ToolStripMenuItem shortcutHint13ToolStripMenuItem; // 261231Cl 追加
         private System.Windows.Forms.ToolStripMenuItem openExperimentalImageToolStripMenuItem;
         private System.Windows.Forms.ToolStripSeparator toolStripSeparatorFile1;
         private System.Windows.Forms.ToolStripMenuItem loadMasterPatternToolStripMenuItem;
@@ -2744,7 +2751,7 @@
         private System.Windows.Forms.ComboBox comboBoxMasterPattern2DHemisphere;
         private System.Windows.Forms.TrackBar trackBarMasterPatternEnergy;
         private System.Windows.Forms.TrackBar trackBarMasterPatternDepth;
-        private System.Windows.Forms.Button buttonCreateMasterPattern;
+        internal System.Windows.Forms.Button buttonCreateMasterPattern;
         private System.Windows.Forms.Button buttonSaveMasterPattern;
         private System.Windows.Forms.Button buttonLoadMasterPattern;
         private System.Windows.Forms.Button buttonFillMissingB;

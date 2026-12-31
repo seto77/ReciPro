@@ -445,6 +445,9 @@ l'indexation (par défaut : électrons, 200 kV).</value>
   <data name="shortcutHint11ToolStripMenuItem.Text" xml:space="preserve">
     <value>Double-clic sur le numéro d'une tache dans le tableau : Zoomer sur cette tache (×2)</value>
   </data>
+  <data name="shortcutHint12ToolStripMenuItem.Text" xml:space="preserve">
+    <value>F5 / Shift + F5 : Lancer / arrêter le calcul</value>
+  </data>
   <data name="groupBoxIndex.Text" xml:space="preserve">
     <value>Indexation</value>
   </data>

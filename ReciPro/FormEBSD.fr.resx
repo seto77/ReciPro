@@ -1196,6 +1196,9 @@ recoupe pas la plage automatique correspondante.</value>
   <data name="shortcutHint12ToolStripMenuItem.Text" xml:space="preserve">
     <value>Ctrl + clic droit (Axe de zone activé) : Supprimer un point</value>
   </data>
+  <data name="shortcutHint13ToolStripMenuItem.Text" xml:space="preserve">
+    <value>F5 / Shift + F5 : Lancer / arrêter le calcul</value>
+  </data>
   <data name="checkBoxIndexingGeometry.Text" xml:space="preserve">
     <value>+ géométrie</value>
   </data>

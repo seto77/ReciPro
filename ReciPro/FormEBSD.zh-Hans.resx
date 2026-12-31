@@ -1067,6 +1067,9 @@ E0 减去能量损失的第 95 百分位数。深度上限为出射路径长度�
   <data name="shortcutHint12ToolStripMenuItem.Text" xml:space="preserve">
     <value>Ctrl + 右键单击（晶带轴 开启时） : 删除点</value>
   </data>
+  <data name="shortcutHint13ToolStripMenuItem.Text" xml:space="preserve">
+    <value>F5／Shift + F5 : 开始／停止计算</value>
+  </data>
   <data name="checkBoxIndexingGeometry.Text" xml:space="preserve">
     <value>+ 几何</value>
   </data>

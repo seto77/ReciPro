@@ -24,6 +24,15 @@ Gilt für die meisten Fenster.
 | <kbd>ENTER</kbd> | Den eingegebenen Wert übernehmen |
 | <kbd>SHIFT</kbd>+<kbd>ENTER</kbd> oder <kbd>CTRL</kbd>+<kbd>ENTER</kbd> | Den eingegebenen Rechenausdruck auswerten und durch das Ergebnis ersetzen |
 
+### Berechnung starten und stoppen
+
+In [HRTEM/STEM](9-hrtem-stem-simulator/index.md), [Spot ID v1](10-spot-id.md), [Spot ID v2](11-spot-id-v2.md), [EBSD](12-ebsd-simulation.md) und [Elektronenbahnen](8-electron-trajectory.md). Entspricht dem Klick auf die Schaltfläche im Fenster.
+
+| Kurzbefehl | Aktion |
+|----------|--------|
+| <kbd>F5</kbd> | Die Berechnung starten (Spot ID: Zonenachsen suchen oder Reflexe identifizieren; EBSD: Master-Pattern erstellen) |
+| <kbd>SHIFT</kbd>+<kbd>F5</kbd> | Die Berechnung stoppen (HRTEM/STEM, Spot ID v2, EBSD) |
+
 ---
 
 ## Gemeinsame Interaktionsmodelle

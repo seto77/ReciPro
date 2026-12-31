@@ -1000,6 +1000,9 @@ O cálculo ignora a autoabsorção na amostra, o ângulo sólido e a eficiência
   <data name="shortcutHint08ToolStripMenuItem.Text" xml:space="preserve">
     <value>Mover o mouse (sem botão) : Ler a posição (pm) e o valor do pixel na posição do cursor</value>
   </data>
+  <data name="shortcutHint09ToolStripMenuItem.Text" xml:space="preserve">
+    <value>F5 / Shift + F5 : Iniciar / parar o cálculo</value>
+  </data>
   <data name="labelStemMethod.Text" xml:space="preserve">
     <value>Método</value>
   </data>

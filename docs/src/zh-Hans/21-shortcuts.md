@@ -24,6 +24,15 @@
 | <kbd>ENTER</kbd> | 确定输入的数值 |
 | <kbd>SHIFT</kbd>+<kbd>ENTER</kbd> 或 <kbd>CTRL</kbd>+<kbd>ENTER</kbd> | 计算输入的算术表达式，并以结果替换它 |
 
+### 开始和停止计算
+
+适用于 [HRTEM/STEM](9-hrtem-stem-simulator/index.md)、[Spot ID v1](10-spot-id.md)、[Spot ID v2](11-spot-id-v2.md)、[EBSD](12-ebsd-simulation.md) 和[电子轨迹](8-electron-trajectory.md)，与单击窗口中的按钮相同。
+
+| 快捷键 | 操作 |
+|----------|--------|
+| <kbd>F5</kbd> | 开始计算（Spot ID：查找晶带轴或识别衍射点；EBSD：构建主花样） |
+| <kbd>SHIFT</kbd>+<kbd>F5</kbd> | 停止计算（HRTEM/STEM、Spot ID v2、EBSD） |
+
 ---
 
 ## 共用的交互模型

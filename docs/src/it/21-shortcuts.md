@@ -24,6 +24,15 @@ Comuni alla maggior parte delle finestre.
 | <kbd>ENTER</kbd> | Conferma il valore digitato |
 | <kbd>SHIFT</kbd>+<kbd>ENTER</kbd> oppure <kbd>CTRL</kbd>+<kbd>ENTER</kbd> | Valuta l'espressione aritmetica digitata e la sostituisce con il risultato |
 
+### Avviare e arrestare un calcolo
+
+In [HRTEM/STEM](9-hrtem-stem-simulator/index.md), [Spot ID v1](10-spot-id.md), [Spot ID v2](11-spot-id-v2.md), [EBSD](12-ebsd-simulation.md) e [Traiettorie elettroniche](8-electron-trajectory.md). Equivale a premere il pulsante nella finestra.
+
+| Scorciatoia | Azione |
+|----------|--------|
+| <kbd>F5</kbd> | Avvia il calcolo (Spot ID: ricerca degli assi di zona o identificazione degli spot; EBSD: creazione del master pattern) |
+| <kbd>SHIFT</kbd>+<kbd>F5</kbd> | Arresta il calcolo (HRTEM/STEM, Spot ID v2, EBSD) |
+
 ---
 
 ## Modelli di interazione condivisi

@@ -1063,6 +1063,9 @@ Y 則針對排名較前的候選進行調整。適用於偵測器位置可能
   <data name="shortcutHint12ToolStripMenuItem.Text" xml:space="preserve">
     <value>Ctrl + 右鍵點按（晶帶軸 開啟時） : 移除點</value>
   </data>
+  <data name="shortcutHint13ToolStripMenuItem.Text" xml:space="preserve">
+    <value>F5／Shift + F5 : 開始／停止計算</value>
+  </data>
   <data name="checkBoxIndexingGeometry.Text" xml:space="preserve">
     <value>+ 幾何</value>
   </data>

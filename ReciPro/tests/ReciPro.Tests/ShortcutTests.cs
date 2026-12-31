@@ -24,9 +24,9 @@ public class ShortcutTests
                 from System import Array, Boolean, Environment, Func, IntPtr, Object
                 from System.IO import File
                 from System.Reflection import BindingFlags
-                from System.Windows.Forms import Application, Control, DataGridView, Keys, Message, TextBox
+                from System.Windows.Forms import Application, Button, Control, DataGridView, Keys, Message, TextBox
                 from Crystallography import Matrix3D
-                from Crystallography.Controls import FormBase, ShortcutCommand, ShortcutRouter
+                from Crystallography.Controls import FormBase, NumericBox, ShortcutCommand, ShortcutRouter
                 main = next(w for w in Application.OpenForms if w.GetType().Name == "FormMain")
                 flags = BindingFlags.Instance | BindingFlags.NonPublic | BindingFlags.Public | BindingFlags.Static
                 shortcuts = main.GetType().Assembly.GetType("ReciPro.Shortcuts")
@@ -84,6 +84,7 @@ public class ShortcutTests
                 main.SetRotation(start); dialog.ShowDialog()
                 assert seen == [(True, False, True)], seen
 
+                find = lambda f, k: getattr(ShortcutRouter.Find(getattr(main, f).GetType(), k), "Id", None)
                 # 押し続けたときの繰り返しは Repeat の操作だけ。使えないとき (false) と、ほかの仕組みが受けるキーは、部品へ渡る
                 calls = []
                 def command(id, key, repeat, result, passive=False):
@@ -103,12 +104,42 @@ public class ShortcutTests
                     assert send(grid, Keys.F6) and len(calls) == 6, calls
                     ShortcutRouter.Commands = Array[ShortcutCommand]([])
                     assert not send(box2, Keys.F5)
+
+                    # F5・Shift+F5: 5 つの画面の開始・停止のボタンを 1 回だけ押す。計算はさせずに、ボタンを数えるだけのものに差し替えて見る
+                    ShortcutRouter.Commands = commands
+                    clicks = []
+                    def counter(name):
+                        b = Button(); b.Name = name; b.Click += lambda s, e: clicks.append(name); dialog2.Controls.Add(b)
+                        return b
+                    start_, stop_ = counter("start"), counter("stop")
+                    for form, first, last in (("FormImageSimulator", "buttonSimulate", "buttonStop"), ("FormSpotIDv1", "buttonSearchAll", None), ("FormSpotIDv2", "buttonIdentifySpots", "buttonStop"),
+                                              ("FormEBSD", "buttonCreateMasterPattern", "buttonStop"), ("FormTrajectory", "buttonSimulate", None)):
+                        w = getattr(main, form)
+                        fields = [(w.GetType().GetField(n, flags), b) for n, b in ((first, start_), (last, stop_)) if n]
+                        old = [f.GetValue(w) for f, b in fields]
+                        try:
+                            for f, b in fields: f.SetValue(w, b)
+                            for enabled, visible, expected in ((True, True, ["start"] + ["stop"] * (last is not None)), (False, True, []), (True, False, [])):
+                                for b in (start_, stop_): b.Enabled = enabled; b.Visible = visible
+                                del clicks[:]
+                                used = [send(w, k, repeat) for k in (Keys.F5, Keys.Shift | Keys.F5) for repeat in (False, True)]
+                                assert clicks == expected and used == [True, True] + [last is not None] * 2, (form, enabled, visible, clicks, used)
+                        finally:
+                            for (f, b), o in zip(fields, old): f.SetValue(w, o)
+                    assert find("FormStereonet", Keys.F5) is None and find("FormMacro", Keys.F5) is None
+                    # 書きかけの数値は、計算の前に確定する
+                    number = NumericBox(); dialog2.Controls.Add(number); number.Value = 1
+                    text = next(c for c in tree(number) if isinstance(c, TextBox)); text.Select(); text.Text = "25"
+                    for b in (start_, stop_): b.Enabled = b.Visible = True
+                    assert number.Value == 1
+                    values = []; start_.Click += lambda s, e: values.append(number.Value)
+                    shortcuts.GetMethod("click", flags).Invoke(None, Array[Object]([start_]))
+                    assert values == [25], values
                 finally: ShortcutRouter.Commands = commands; dialog2.Close()
 
                 # 入力欄の Ctrl+C は、像のコピーに取られない。Spot ID v2 の Ctrl+矢印はスポットの移動
                 hrtem = main.FormImageSimulator
                 assert not send(next(c for c in tree(hrtem) if isinstance(c, TextBox)), Keys.Control | Keys.C)
-                find = lambda f, k: getattr(ShortcutRouter.Find(getattr(main, f).GetType(), k), "Id", None)
                 assert find("FormSpotIDv2", Keys.Control | Keys.Up) == "spotid2.spot.move" and find("FormEBSD", Keys.Control | Keys.Up) is None
                 assert find("FormStructureViewer", CS | Keys.C) == "structure.image.copy" and find("FormStereonet", CS | Keys.C) is None
 

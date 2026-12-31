@@ -441,6 +441,9 @@ X 射線與中子一律忽略這些反射
   <data name="shortcutHint11ToolStripMenuItem.Text" xml:space="preserve">
     <value>雙擊表格中某個繞射點的編號 : 縮放到該繞射點（×2）</value>
   </data>
+  <data name="shortcutHint12ToolStripMenuItem.Text" xml:space="preserve">
+    <value>F5／Shift + F5 : 開始／停止計算</value>
+  </data>
   <data name="groupBoxIndex.Text" xml:space="preserve">
     <value>指標化</value>
   </data>

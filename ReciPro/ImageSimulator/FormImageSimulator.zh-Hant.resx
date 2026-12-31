@@ -984,6 +984,9 @@ sin(theta)/lambda (nm^-1) 表示；
   <data name="shortcutHint08ToolStripMenuItem.Text" xml:space="preserve">
     <value>移動滑鼠 (不按鍵) : 讀取游標處的位置 (pm) 與像素值</value>
   </data>
+  <data name="shortcutHint09ToolStripMenuItem.Text" xml:space="preserve">
+    <value>F5／Shift + F5 : 開始／停止計算</value>
+  </data>
   <data name="labelStemMethod.Text" xml:space="preserve">
     <value>計算方法</value>
   </data>

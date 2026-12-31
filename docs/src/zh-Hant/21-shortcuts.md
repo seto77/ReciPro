@@ -24,6 +24,15 @@
 | <kbd>ENTER</kbd> | 確定所輸入的值 |
 | <kbd>SHIFT</kbd>+<kbd>ENTER</kbd> 或 <kbd>CTRL</kbd>+<kbd>ENTER</kbd> | 計算所輸入的算式，並以結果取代 |
 
+### 開始與停止計算
+
+適用於 [HRTEM/STEM](9-hrtem-stem-simulator/index.md)、[Spot ID v1](10-spot-id.md)、[Spot ID v2](11-spot-id-v2.md)、[EBSD](12-ebsd-simulation.md) 與[電子軌跡](8-electron-trajectory.md)，與點按視窗中的按鈕相同。
+
+| 快速鍵 | 操作 |
+|----------|--------|
+| <kbd>F5</kbd> | 開始計算（Spot ID：尋找晶帶軸或辨識繞射點；EBSD：建立主圖樣） |
+| <kbd>SHIFT</kbd>+<kbd>F5</kbd> | 停止計算（HRTEM/STEM、Spot ID v2、EBSD） |
+
 ---
 
 ## 共用的互動模型

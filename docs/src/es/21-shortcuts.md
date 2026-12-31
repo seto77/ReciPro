@@ -24,6 +24,15 @@ Comunes a la mayoría de las ventanas.
 | <kbd>ENTER</kbd> | Confirmar el valor escrito |
 | <kbd>SHIFT</kbd>+<kbd>ENTER</kbd> o <kbd>CTRL</kbd>+<kbd>ENTER</kbd> | Evaluar la expresión aritmética escrita y sustituirla por el resultado |
 
+### Iniciar y detener un cálculo
+
+En [HRTEM/STEM](9-hrtem-stem-simulator/index.md), [Spot ID v1](10-spot-id.md), [Spot ID v2](11-spot-id-v2.md), [EBSD](12-ebsd-simulation.md) y [Trayectorias electrónicas](8-electron-trajectory.md). Equivale a pulsar el botón de la ventana.
+
+| Atajo | Acción |
+|----------|--------|
+| <kbd>F5</kbd> | Iniciar el cálculo (Spot ID: buscar ejes de zona o identificar las reflexiones; EBSD: crear el patrón maestro) |
+| <kbd>SHIFT</kbd>+<kbd>F5</kbd> | Detener el cálculo (HRTEM/STEM, Spot ID v2, EBSD) |
+
 ---
 
 ## Modelos de interacción compartidos

@@ -1251,6 +1251,9 @@ Auger 遷移によるカスケードは考慮していません (Mα は約 5 % 
   <data name="shortcutHint08ToolStripMenuItem.Text" xml:space="preserve">
     <value>マウス移動（ボタンなし） : カーソル位置の座標（pm）とピクセル値を表示</value>
   </data>
+  <data name="shortcutHint09ToolStripMenuItem.Text" xml:space="preserve">
+    <value>F5／Shift + F5 : 計算を開始／停止</value>
+  </data>
   <data name="checkBoxStemAngleAuto.Text" xml:space="preserve">
     <value>自動</value>
   </data>

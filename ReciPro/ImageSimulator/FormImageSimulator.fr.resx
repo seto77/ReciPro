@@ -993,6 +993,9 @@ Dans les deux cas, le calcul néglige l’auto-absorption, l’angle solide et l
   <data name="shortcutHint08ToolStripMenuItem.Text" xml:space="preserve">
     <value>Déplacer la souris (sans bouton) : Lire la position (pm) et la valeur du pixel à la position du curseur</value>
   </data>
+  <data name="shortcutHint09ToolStripMenuItem.Text" xml:space="preserve">
+    <value>F5 / Shift + F5 : Lancer / arrêter le calcul</value>
+  </data>
   <data name="labelStemMethod.Text" xml:space="preserve">
     <value>Méthode</value>
   </data>

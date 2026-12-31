@@ -24,6 +24,15 @@ Common to most windows.
 | <kbd>ENTER</kbd> | Commit the typed value |
 | <kbd>SHIFT</kbd>+<kbd>ENTER</kbd> or <kbd>CTRL</kbd>+<kbd>ENTER</kbd> | Evaluate the typed arithmetic expression and replace it with the result |
 
+### Starting and stopping a calculation
+
+In [HRTEM/STEM](9-hrtem-stem-simulator/index.md), [Spot ID v1](10-spot-id.md), [Spot ID v2](11-spot-id-v2.md), [EBSD](12-ebsd-simulation.md) and [Electron Trajectory](8-electron-trajectory.md). Same as clicking the button in the window.
+
+| Shortcut | Action |
+|----------|--------|
+| <kbd>F5</kbd> | Start the calculation (Spot ID: search for zone axes or identify the spots; EBSD: build the master pattern) |
+| <kbd>SHIFT</kbd>+<kbd>F5</kbd> | Stop the calculation (HRTEM/STEM, Spot ID v2, EBSD) |
+
 ---
 
 ## Shared interaction models

@@ -1192,6 +1192,9 @@ Simulation bestimmten Bereich überschneidet.</value>
   <data name="shortcutHint12ToolStripMenuItem.Text" xml:space="preserve">
     <value>Ctrl + Rechtsklick (Zonenachse ein) : Punkt entfernen</value>
   </data>
+  <data name="shortcutHint13ToolStripMenuItem.Text" xml:space="preserve">
+    <value>F5 / Shift + F5 : Berechnung starten / stoppen</value>
+  </data>
   <data name="checkBoxIndexingGeometry.Text" xml:space="preserve">
     <value>+ Geometrie</value>
   </data>

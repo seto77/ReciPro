@@ -973,6 +973,9 @@ code（高速 C++/Eigen 原生代码）或 Managed code
   <data name="shortcutHint08ToolStripMenuItem.Text" xml:space="preserve">
     <value>移动鼠标（不按键） : 读取光标处的位置 (pm) 和像素值</value>
   </data>
+  <data name="shortcutHint09ToolStripMenuItem.Text" xml:space="preserve">
+    <value>F5／Shift + F5 : 开始／停止计算</value>
+  </data>
   <data name="labelStemMethod.Text" xml:space="preserve">
     <value>计算方法</value>
   </data>

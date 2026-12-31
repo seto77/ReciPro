@@ -1180,6 +1180,9 @@ A(E) = exp(-(E0 - E) / E_c), в кэВ. Меньше означает, что к
   <data name="shortcutHint12ToolStripMenuItem.Text" xml:space="preserve">
     <value>Ctrl + щелчок правой кнопкой (Ось зоны вкл.) : Удалить точку</value>
   </data>
+  <data name="shortcutHint13ToolStripMenuItem.Text" xml:space="preserve">
+    <value>F5 / Shift + F5 : Запустить / остановить расчёт</value>
+  </data>
   <data name="checkBoxIndexingGeometry.Text" xml:space="preserve">
     <value>+ геометрия</value>
   </data>

@@ -24,6 +24,15 @@
 | <kbd>ENTER</kbd> | Подтвердить введённое значение |
 | <kbd>SHIFT</kbd>+<kbd>ENTER</kbd> или <kbd>CTRL</kbd>+<kbd>ENTER</kbd> | Вычислить введённое арифметическое выражение и заменить его результатом |
 
+### Запуск и остановка расчёта
+
+Действует в окнах [HRTEM/STEM](9-hrtem-stem-simulator/index.md), [Spot ID v1](10-spot-id.md), [Spot ID v2](11-spot-id-v2.md), [EBSD](12-ebsd-simulation.md) и [«Траектории электронов»](8-electron-trajectory.md). То же, что нажать кнопку в окне.
+
+| Сочетание | Действие |
+|----------|--------|
+| <kbd>F5</kbd> | Запустить расчёт (Spot ID: поиск осей зон или идентификация рефлексов; EBSD: создание мастер-картины) |
+| <kbd>SHIFT</kbd>+<kbd>F5</kbd> | Остановить расчёт (HRTEM/STEM, Spot ID v2, EBSD) |
+
 ---
 
 ## Общие модели взаимодействия

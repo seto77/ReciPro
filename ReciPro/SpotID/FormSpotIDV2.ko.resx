@@ -444,6 +444,9 @@ X선과 중성자에서는 항상 무시합니다
   <data name="shortcutHint11ToolStripMenuItem.Text" xml:space="preserve">
     <value>표에서 스폿 번호 더블 클릭 : 해당 스폿으로 확대 (×2)</value>
   </data>
+  <data name="shortcutHint12ToolStripMenuItem.Text" xml:space="preserve">
+    <value>F5 / Shift + F5 : 계산 시작 / 정지</value>
+  </data>
   <data name="groupBoxIndex.Text" xml:space="preserve">
     <value>지수 부여</value>
   </data>

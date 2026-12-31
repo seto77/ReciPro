@@ -441,6 +441,9 @@ X 射线和中子始终忽略这些反射
   <data name="shortcutHint11ToolStripMenuItem.Text" xml:space="preserve">
     <value>双击表格中某个衍射点的编号 : 缩放到该衍射点（×2）</value>
   </data>
+  <data name="shortcutHint12ToolStripMenuItem.Text" xml:space="preserve">
+    <value>F5／Shift + F5 : 开始／停止计算</value>
+  </data>
   <data name="groupBoxIndex.Text" xml:space="preserve">
     <value>标定</value>
   </data>

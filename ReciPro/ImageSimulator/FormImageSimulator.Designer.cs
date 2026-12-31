@@ -282,6 +282,7 @@ namespace ReciPro
             shortcutHint06ToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
             shortcutHint07ToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
             shortcutHint08ToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
+            shortcutHint09ToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
             toolStripMenuItemSave = new System.Windows.Forms.ToolStripMenuItem();
             toolStripMenuItemSavePNG = new System.Windows.Forms.ToolStripMenuItem();
             toolStripMenuItemSaveTIFF = new System.Windows.Forms.ToolStripMenuItem();
@@ -2396,7 +2397,7 @@ namespace ReciPro
             // 
             // shortcutHintsToolStripMenuItem
             // 
-            shortcutHintsToolStripMenuItem.DropDownItems.AddRange(new System.Windows.Forms.ToolStripItem[] { shortcutHint01ToolStripMenuItem, shortcutHint02ToolStripMenuItem, shortcutHint03ToolStripMenuItem, shortcutHint04ToolStripMenuItem, shortcutHint05ToolStripMenuItem, shortcutHint06ToolStripMenuItem, shortcutHint07ToolStripMenuItem, shortcutHint08ToolStripMenuItem });
+            shortcutHintsToolStripMenuItem.DropDownItems.AddRange(new System.Windows.Forms.ToolStripItem[] { shortcutHint09ToolStripMenuItem, shortcutHint01ToolStripMenuItem, shortcutHint02ToolStripMenuItem, shortcutHint03ToolStripMenuItem, shortcutHint04ToolStripMenuItem, shortcutHint05ToolStripMenuItem, shortcutHint06ToolStripMenuItem, shortcutHint07ToolStripMenuItem, shortcutHint08ToolStripMenuItem });
             shortcutHintsToolStripMenuItem.Name = "shortcutHintsToolStripMenuItem";
             resources.ApplyResources(shortcutHintsToolStripMenuItem, "shortcutHintsToolStripMenuItem");
             captureExtender.SetCapture(shortcutHintsToolStripMenuItem, true);
@@ -2440,6 +2441,11 @@ namespace ReciPro
             // 
             resources.ApplyResources(shortcutHint08ToolStripMenuItem, "shortcutHint08ToolStripMenuItem");
             shortcutHint08ToolStripMenuItem.Name = "shortcutHint08ToolStripMenuItem";
+            // 
+            // shortcutHint09ToolStripMenuItem
+            // 
+            resources.ApplyResources(shortcutHint09ToolStripMenuItem, "shortcutHint09ToolStripMenuItem");
+            shortcutHint09ToolStripMenuItem.Name = "shortcutHint09ToolStripMenuItem";
             // 
             // fileToolStripMenuItem
             // 
@@ -2749,7 +2755,7 @@ namespace ReciPro
         #endregion
         private Crystallography.Controls.NumericBox numericBoxNumOfBlochWave;
         private Crystallography.Controls.NumericBox numericBoxObjAperRadius;
-        private System.Windows.Forms.Button buttonSimulate;
+        internal System.Windows.Forms.Button buttonSimulate;
         private Crystallography.Controls.NumericBox numericBoxAccVol;
         private Crystallography.Controls.NumericBox numericBoxDefocus;
         private Crystallography.Controls.NumericBox numericBoxCs;
@@ -2786,6 +2792,7 @@ namespace ReciPro
         private System.Windows.Forms.ToolStripMenuItem shortcutHint06ToolStripMenuItem; // 261124Cl 追加
         private System.Windows.Forms.ToolStripMenuItem shortcutHint07ToolStripMenuItem; // 261124Cl 追加
         private System.Windows.Forms.ToolStripMenuItem shortcutHint08ToolStripMenuItem; // 261124Cl 追加
+        private System.Windows.Forms.ToolStripMenuItem shortcutHint09ToolStripMenuItem; // 261231Cl 追加
         private System.Windows.Forms.StatusStrip statusStrip1;
         private Crystallography.Controls.NumericBox numericBoxHRTEM_ObjAperY;
         private Crystallography.Controls.NumericBox numericBoxHRTEM_ObjAperX;
@@ -2903,7 +2910,7 @@ namespace ReciPro
         private NumericBox numericBoxSTEM_DetectorInnerAngle;
         private NumericBox numericBoxSTEM_AngleResolution;
         private System.Windows.Forms.GroupBox groupBoxSTEMoption2;
-        private System.Windows.Forms.Button buttonStop;
+        internal System.Windows.Forms.Button buttonStop;
         private System.Windows.Forms.CheckBox checkBoxCTF;
         private System.Windows.Forms.Label label4;
         private NumericBox numericBoxSTEM_SliceThicknessForInelastic;

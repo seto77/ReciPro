@@ -1114,6 +1114,9 @@ E_c를 수정한 뒤에는 분포를 바꿔도 입력값을 유지합니다.
   <data name="shortcutHint12ToolStripMenuItem.Text" xml:space="preserve">
     <value>Ctrl + 오른쪽 클릭 (정대축 켜짐) : 점 제거</value>
   </data>
+  <data name="shortcutHint13ToolStripMenuItem.Text" xml:space="preserve">
+    <value>F5 / Shift + F5 : 계산 시작 / 정지</value>
+  </data>
   <data name="checkBoxIndexingGeometry.Text" xml:space="preserve">
     <value>+ 기하구조</value>
   </data>

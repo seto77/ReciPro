@@ -446,6 +446,9 @@ festlegen (Standard: Elektronen, 200 kV).</value>
   <data name="shortcutHint11ToolStripMenuItem.Text" xml:space="preserve">
     <value>Doppelklick auf die Nummer eines Reflexes in der Tabelle : Zu diesem Reflex zoomen (×2)</value>
   </data>
+  <data name="shortcutHint12ToolStripMenuItem.Text" xml:space="preserve">
+    <value>F5 / Shift + F5 : Berechnung starten / stoppen</value>
+  </data>
   <data name="groupBoxIndex.Text" xml:space="preserve">
     <value>Indizierung</value>
   </data>

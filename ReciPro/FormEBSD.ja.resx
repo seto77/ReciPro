@@ -1660,4 +1660,7 @@ E0 から、エネルギー損失の約 95 パーセンタイルを引いた値�
   <data name="shortcutHint12ToolStripMenuItem.Text" xml:space="preserve">
     <value>Ctrl + 右クリック （晶帯軸がオン） : 点を削除</value>
   </data>
+  <data name="shortcutHint13ToolStripMenuItem.Text" xml:space="preserve">
+    <value>F5／Shift + F5 : 計算を開始／停止</value>
+  </data>
 </root>

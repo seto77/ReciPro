@@ -1654,7 +1654,7 @@
         private System.Windows.Forms.CheckBox checkBoxEquivalentPhoto1L1Photo2L1;
         private System.Windows.Forms.CheckBox checkBoxEquivalentPhoto2L1Photo3L1;
         private System.Windows.Forms.CheckBox checkBoxEquivalentPhoto2L2Photo3L2;
-        private System.Windows.Forms.Button buttonSearchAll;
+        internal System.Windows.Forms.Button buttonSearchAll;
         private System.Windows.Forms.Panel panel5;
         private System.Windows.Forms.CheckBox checkBoxEquivalentPhoto1L2Photo2L2;
         private System.Windows.Forms.Label label67;

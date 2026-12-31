@@ -982,6 +982,9 @@ a lo largo del eje horizontal de la cuadrícula de imágenes en serie.</value>
   <data name="shortcutHint08ToolStripMenuItem.Text" xml:space="preserve">
     <value>Mover el ratón (sin botón) : Leer la posición (pm) y el valor de píxel en la posición del cursor</value>
   </data>
+  <data name="shortcutHint09ToolStripMenuItem.Text" xml:space="preserve">
+    <value>F5 / Shift + F5 : Iniciar / detener el cálculo</value>
+  </data>
   <data name="labelStemMethod.Text" xml:space="preserve">
     <value>Método</value>
   </data>

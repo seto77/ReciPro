@@ -997,6 +997,9 @@ U'g) как изображения действительной и мнимой 
   <data name="shortcutHint08ToolStripMenuItem.Text" xml:space="preserve">
     <value>Движение мыши (без кнопки) : Прочитать положение (pm) и значение пикселя у курсора</value>
   </data>
+  <data name="shortcutHint09ToolStripMenuItem.Text" xml:space="preserve">
+    <value>F5 / Shift + F5 : Запустить / остановить расчёт</value>
+  </data>
   <data name="labelStemMethod.Text" xml:space="preserve">
     <value>Метод</value>
   </data>

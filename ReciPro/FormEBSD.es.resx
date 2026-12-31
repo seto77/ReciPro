@@ -1186,6 +1186,9 @@ de Monte Carlo.</value>
   <data name="shortcutHint12ToolStripMenuItem.Text" xml:space="preserve">
     <value>Ctrl + clic derecho (Eje de zona activado) : Eliminar un punto</value>
   </data>
+  <data name="shortcutHint13ToolStripMenuItem.Text" xml:space="preserve">
+    <value>F5 / Shift + F5 : Iniciar / detener el cálculo</value>
+  </data>
   <data name="checkBoxIndexingGeometry.Text" xml:space="preserve">
     <value>+ geometría</value>
   </data>

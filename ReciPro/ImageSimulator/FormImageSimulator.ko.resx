@@ -986,6 +986,9 @@ Step 및 Num과 조합하여 아래의
   <data name="shortcutHint08ToolStripMenuItem.Text" xml:space="preserve">
     <value>마우스 이동 (버튼 없음) : 커서 위치의 좌표(pm)와 픽셀 값 읽기</value>
   </data>
+  <data name="shortcutHint09ToolStripMenuItem.Text" xml:space="preserve">
+    <value>F5 / Shift + F5 : 계산 시작 / 정지</value>
+  </data>
   <data name="labelStemMethod.Text" xml:space="preserve">
     <value>계산 방법</value>
   </data>

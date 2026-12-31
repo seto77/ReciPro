@@ -589,7 +589,7 @@
 
         private WaveLengthControl waveLengthControl;
         private System.Windows.Forms.ToolTip toolTip; // 260531Cl
-        private System.Windows.Forms.Button buttonSimulate;
+        internal System.Windows.Forms.Button buttonSimulate;
         private NumericBox numericBoxSampleTilt;
         private System.Windows.Forms.Button buttonViewFromX;
         private System.Windows.Forms.Button buttonViewFromZ;

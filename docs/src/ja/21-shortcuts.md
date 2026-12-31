@@ -24,6 +24,15 @@
 | <kbd>ENTER</kbd> | 入力した値を確定 |
 | <kbd>SHIFT</kbd>+<kbd>ENTER</kbd> または <kbd>CTRL</kbd>+<kbd>ENTER</kbd> | 入力した式を計算し、入力欄の式を計算結果に置き換える |
 
+### 計算の開始と停止
+
+[HRTEM/STEM](9-hrtem-stem-simulator/index.md)、[Spot ID v1](10-spot-id.md)、[Spot ID v2](11-spot-id-v2.md)、[EBSD](12-ebsd-simulation.md)、[電子飛程](8-electron-trajectory.md)で使えます。ウィンドウのボタンを押すのと同じです。
+
+| ショートカット | 動作 |
+|----------------|------|
+| <kbd>F5</kbd> | 計算を開始（Spot ID では晶帯軸の検索またはスポットの同定、EBSD ではマスターパターンの構築） |
+| <kbd>SHIFT</kbd>+<kbd>F5</kbd> | 計算を停止（HRTEM/STEM、Spot ID v2、EBSD） |
+
 ---
 
 ## ビューの種類と共通のマウス操作

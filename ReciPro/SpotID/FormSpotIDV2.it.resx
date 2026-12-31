@@ -443,6 +443,9 @@ l'indicizzazione (predefinito: elettroni, 200 kV).</value>
   <data name="shortcutHint11ToolStripMenuItem.Text" xml:space="preserve">
     <value>Doppio clic sul numero di una riflessione nella tabella : Zoom su quella riflessione (×2)</value>
   </data>
+  <data name="shortcutHint12ToolStripMenuItem.Text" xml:space="preserve">
+    <value>F5 / Shift + F5 : Avvia / arresta il calcolo</value>
+  </data>
   <data name="groupBoxIndex.Text" xml:space="preserve">
     <value>Indicizzazione</value>
   </data>

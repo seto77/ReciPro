@@ -158,6 +158,7 @@ namespace ReciPro
             shortcutHint02ToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
             shortcutHint09ToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
             shortcutHint11ToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
+            shortcutHint12ToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
             doubleClickAddSpotToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
             toolStripMenuItem7 = new System.Windows.Forms.ToolStripMenuItem();
             toolStripMenuItem1 = new System.Windows.Forms.ToolStripMenuItem();
@@ -1238,9 +1239,14 @@ namespace ReciPro
             resources.ApplyResources(shortcutHint11ToolStripMenuItem, "shortcutHint11ToolStripMenuItem");
             shortcutHint11ToolStripMenuItem.Name = "shortcutHint11ToolStripMenuItem";
             // 
+            // shortcutHint12ToolStripMenuItem
+            // 
+            resources.ApplyResources(shortcutHint12ToolStripMenuItem, "shortcutHint12ToolStripMenuItem");
+            shortcutHint12ToolStripMenuItem.Name = "shortcutHint12ToolStripMenuItem";
+            // 
             // shortcutHintsToolStripMenuItem
             // 
-            shortcutHintsToolStripMenuItem.DropDownItems.AddRange(new System.Windows.Forms.ToolStripItem[] { doubleClickAddSpotToolStripMenuItem, shortcutHint02ToolStripMenuItem, toolStripMenuItem7, toolStripMenuItem1, toolStripMenuItem5, toolStripMenuItem4, toolStripMenuItem6, toolStripMenuItem3, shortcutHint09ToolStripMenuItem, toolStripMenuItemAngle, shortcutHint11ToolStripMenuItem });
+            shortcutHintsToolStripMenuItem.DropDownItems.AddRange(new System.Windows.Forms.ToolStripItem[] { shortcutHint12ToolStripMenuItem, doubleClickAddSpotToolStripMenuItem, shortcutHint02ToolStripMenuItem, toolStripMenuItem7, toolStripMenuItem1, toolStripMenuItem5, toolStripMenuItem4, toolStripMenuItem6, toolStripMenuItem3, shortcutHint09ToolStripMenuItem, toolStripMenuItemAngle, shortcutHint11ToolStripMenuItem });
             shortcutHintsToolStripMenuItem.Name = "shortcutHintsToolStripMenuItem";
             resources.ApplyResources(shortcutHintsToolStripMenuItem, "shortcutHintsToolStripMenuItem");
             captureExtender.SetCapture(shortcutHintsToolStripMenuItem, true);
@@ -1424,7 +1430,7 @@ namespace ReciPro
         private System.Windows.Forms.GroupBox groupBoxOptics;
         private NumericBox numericBoxCameraLength;
         private NumericBox numericBoxPixelSize;
-        private System.Windows.Forms.Button buttonIdentifySpots;
+        internal System.Windows.Forms.Button buttonIdentifySpots;
         private System.Windows.Forms.GroupBox groupBoxIndex;
         // private System.Windows.Forms.DataGridView dataGridViewCandidates; // 260518Ch 旧実装: DPI変更時に列幅が追従しない
         private Crystallography.Controls.DpiAwareDataGridView dataGridViewCandidates; // 260518Ch
@@ -1440,7 +1446,7 @@ namespace ReciPro
         private System.Windows.Forms.BindingSource bindingSourceGrains;
         private NumericBox numericBoxMaxGrainNum;
         private System.ComponentModel.BackgroundWorker backgroundWorkerSpotID;
-        private System.Windows.Forms.Button buttonStop;
+        internal System.Windows.Forms.Button buttonStop;
         private System.Windows.Forms.CheckBox checkBoxIgnoreMultipleDiffraction;
         private System.Windows.Forms.CheckBox checkBoxShowDebyeRing;
         private System.Windows.Forms.ToolStripStatusLabel toolStripStatusLabelIdentifySpot;
@@ -1452,6 +1458,7 @@ namespace ReciPro
         private System.Windows.Forms.ToolStripMenuItem shortcutHint02ToolStripMenuItem; // 261124Cl 追加
         private System.Windows.Forms.ToolStripMenuItem shortcutHint09ToolStripMenuItem; // 261124Cl 追加
         private System.Windows.Forms.ToolStripMenuItem shortcutHint11ToolStripMenuItem; // 261124Cl 追加
+        private System.Windows.Forms.ToolStripMenuItem shortcutHint12ToolStripMenuItem; // 261231Cl 追加
         private System.Windows.Forms.ToolStripMenuItem doubleClickAddSpotToolStripMenuItem;
         private System.Windows.Forms.ToolStripMenuItem toolStripMenuItem7;
         private System.Windows.Forms.ToolStripMenuItem toolStripMenuItem6;

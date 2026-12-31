@@ -445,6 +445,9 @@
   <data name="shortcutHint11ToolStripMenuItem.Text" xml:space="preserve">
     <value>Двойной щелчок по номеру рефлекса в таблице : Масштабировать к этому рефлексу (×2)</value>
   </data>
+  <data name="shortcutHint12ToolStripMenuItem.Text" xml:space="preserve">
+    <value>F5 / Shift + F5 : Запустить / остановить расчёт</value>
+  </data>
   <data name="groupBoxIndex.Text" xml:space="preserve">
     <value>Индицирование</value>
   </data>

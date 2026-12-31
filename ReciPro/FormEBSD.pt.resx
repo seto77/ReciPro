@@ -1178,6 +1178,9 @@ automáticas de Monte Carlo.</value>
   <data name="shortcutHint12ToolStripMenuItem.Text" xml:space="preserve">
     <value>Ctrl + clique direito (Eixo de zona ativado) : Remover um ponto</value>
   </data>
+  <data name="shortcutHint13ToolStripMenuItem.Text" xml:space="preserve">
+    <value>F5 / Shift + F5 : Iniciar / parar o cálculo</value>
+  </data>
   <data name="checkBoxIndexingGeometry.Text" xml:space="preserve">
     <value>+ geometria</value>
   </data>
