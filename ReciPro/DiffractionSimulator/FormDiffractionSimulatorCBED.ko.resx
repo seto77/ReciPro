@@ -301,4 +301,10 @@ Positive는 밝을수록 강하고, Negative는
 비국소 흡수는 지원하지 않습니다. 그 경우나 메모리가 부족한
 경우에는 기존 방식으로 돌아갑니다(이유는 상태 표시줄에 표시).</value>
   </data>
+  <data name="label7.Text" xml:space="preserve">
+    <value>최대</value>
+  </data>
+  <data name="label8.Text" xml:space="preserve">
+    <value>최소</value>
+  </data>
 </root>

@@ -279,4 +279,8 @@ de zone équivalents par symétrie pour chaque indice.</value>
   <data name="colorControlGeneralAxis.FooterText" xml:space="preserve">
     <value>Axes généraux</value>
   </data>
+  <data name="indexControl.ToolTip" xml:space="preserve">
+    <value>Limites supérieures des indices d'axe de zone [u v w] ;
+les axes de zone jusqu'à ces valeurs sont tracés sur le stéréogramme.</value>
+  </data>
 </root>

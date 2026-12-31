@@ -777,4 +777,7 @@
   <data name="shortcutHint08ToolStripMenuItem.Text" xml:space="preserve">
     <value>마우스 이동 (버튼 없음) : 커서 아래의 (hkl)/[uvw]를 읽습니다</value>
   </data>
+  <data name="buttonYusaModeStart.Text" xml:space="preserve">
+    <value>시작</value>
+  </data>
 </root>

@@ -20,7 +20,7 @@ title: HRTEM / STEM Simulator
 |------|----------|------|
 | **HRTEM** | 高解析 TEM 晶格條紋影像 | [HRTEM 模擬](1-hrtem-simulation.md) |
 | **STEM** | 掃描穿透式電子顯微鏡影像 (BF / ABF / LAADF / HAADF) | [STEM 模擬](2-stem-simulation.md) |
-| **Potential** | 投影晶體位能 ($U_g$ / $U'_g$) | [位能模擬](3-potential-simulation.md) |
+| **位能** | 投影晶體位能 ($U_g$ / $U'_g$) | [位能模擬](3-potential-simulation.md) |
 
 ---
 
@@ -52,7 +52,7 @@ title: HRTEM / STEM Simulator
 |------|------------|-----------|
 | 計算單張 HRTEM 影像 | 將 **影像模式** 設為 **HRTEM**，然後在 **TEM 條件** 中設定加速電壓與散焦 | [HRTEM 模擬](1-hrtem-simulation.md)、[HRTEM 成像](../appendix/a3-bloch-wave/hrtem.md) |
 | 計算 STEM 影像 | 將 **影像模式** 設為 **STEM**，然後在 **STEM 選項** 中設定會聚角與偵測器 | [STEM 模擬](2-stem-simulation.md)、[STEM 計算](../appendix/a3-bloch-wave/stem.md) |
-| 檢視投影位能 | 將 **影像模式** 設為 **Potential** | [位能模擬](3-potential-simulation.md) |
+| 檢視投影位能 | 將 **影像模式** 設為 **位能** | [位能模擬](3-potential-simulation.md) |
 | 產生厚度 / 散焦序列 | 在 HRTEM 模式中設定 **單張/序列模式** 與影像條件 | [HRTEM 模擬](1-hrtem-simulation.md) |
 | 搭配 TDS 使用 HAADF-STEM | 將原子溫度因子設為非零值，並將 STEM 偵測器移至 LAADF / HAADF | [STEM 計算](../appendix/a3-bloch-wave/stem.md) |
 
@@ -101,8 +101,8 @@ title: HRTEM / STEM Simulator
 ![正規化](../../assets/cap-zh-Hant-auto/FormImageSimulator.splitContainer1.panelDisplaySettings.groupBoxNormalization.png)
 
 - **每張影像** ：勾選時，各影像分別正規化（未勾選時，整個序列共用同一刻度）。
-- **Min** / **Max** ：將正規化的下限／上限固定為右側指定的值，而非影像的最小值／最大值。
-- **EDX 共用** ：僅在顯示 [EDX 分布圖](2-stem-simulation.md#stem-edx) 且該次計算產生多於一個通道時顯示。將同一量（內殼層空位或 X 射線光子）的通道置於同一顯示範圍。EDX 分布圖顯示範圍的下限一律為 0，上限依 **每張影像** / **EDX 共用** 而定（**Min** / **Max** 不適用）。
+- **最小** / **最大** ：將正規化的下限／上限固定為右側指定的值，而非影像的最小值／最大值。
+- **EDX 共用** ：僅在顯示 [EDX 分布圖](2-stem-simulation.md#stem-edx) 且該次計算產生多於一個通道時顯示。將同一量（內殼層空位或 X 射線光子）的通道置於同一顯示範圍。EDX 分布圖顯示範圍的下限一律為 0，上限依 **每張影像** / **EDX 共用** 而定（**最小** / **最大** 不適用）。
 - 此群組在 Potential 模式下隱藏。
 
 ### STEM 影像
@@ -157,7 +157,7 @@ title: HRTEM / STEM Simulator
 
 - **儲存影像** ：可儲存 **為影像 (PNG 格式)**、**為影像 (TIFF 格式)** 或 **為中繼檔 (EMF/SVG/PDF)**。**序列影像模式下個別儲存**（預設開啟）會將每個窗格寫成各自的檔案，而非一張拼接的影像。
     - PNG 與中繼檔（EMF、SVG 或 PDF，依儲存對話方塊中的檔案類型而定）會儲存所顯示的內容（顯示範圍與色階）。
-    - TIFF 一律為每個窗格寫出一個浮點數檔案。像素值反映 **正規化** 與 **高斯模糊 (FWHM)**，但不反映 **調整** 的顯示範圍；預設設定（**Min** 0、**Max** 1、**每張影像**）會將 EDX 分布圖以外的每張影像各自縮放至 0–1。若要匯出原始計算值，請同時取消勾選 **Min**、**Max** 和 **高斯模糊 (FWHM)**。
+    - TIFF 一律為每個窗格寫出一個浮點數檔案。像素值反映 **正規化** 與 **高斯模糊 (FWHM)**，但不反映 **調整** 的顯示範圍；預設設定（**最小** 0、**最大** 1、**每張影像**）會將 EDX 分布圖以外的每張影像各自縮放至 0–1。若要匯出原始計算值，請同時取消勾選 **最小**、**最大** 和 **高斯模糊 (FWHM)**。
     - TIFF 標籤 *ImageDescription* 寫明像素值的含義（物理量、是否為顯示而縮放、模糊），以及厚度、散焦和像素尺寸。對於 STEM 與 HRTEM 影像，其中也記錄計算條件與 ReciPro 的版本；巨集函式 `STEM.RunInfo()` 與 `HRTEM.RunInfo()` 會以文字傳回這些條件。
 - **複製影像** ：以 **為影像** 或 **為中繼檔 (EMF)** 複製到剪貼簿。
 - **疊印符號**（預設開啟）：在儲存的 PNG、EMF、SVG、PDF 檔案和剪貼簿影像上疊加晶胞、標籤和比例尺。TIFF 僅儲存數值，不含疊加。

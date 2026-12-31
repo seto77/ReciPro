@@ -279,4 +279,8 @@ equivalenti per simmetria per ciascun indice.</value>
   <data name="colorControlGeneralAxis.FooterText" xml:space="preserve">
     <value>Assi generali</value>
   </data>
+  <data name="indexControl.ToolTip" xml:space="preserve">
+    <value>Limiti superiori degli indici dell'asse di zona [u v w];
+sullo stereonet vengono disegnati gli assi di zona fino a questi valori.</value>
+  </data>
 </root>

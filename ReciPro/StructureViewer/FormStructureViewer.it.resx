@@ -916,4 +916,19 @@ con il tasto destro / rotellina del mouse sulla vista.</value>
   <data name="shortcutHint09ToolStripMenuItem.Text" xml:space="preserve">
     <value>Trascinamento con il tasto sinistro sul gizmo della luce : Cambia la direzione dell'illuminazione</value>
   </data>
+  <data name="label10.Text" xml:space="preserve">
+    <value>Traslazione</value>
+  </data>
+  <data name="tabPageInformation.Text" xml:space="preserve">
+    <value>Informazioni</value>
+  </data>
+  <data name="comboBoxTransparency.Items" xml:space="preserve">
+    <value>Approssimata (Z depth sorting, OpenGL 4.1+)</value>
+  </data>
+  <data name="comboBoxTransparency.Items1" xml:space="preserve">
+    <value>Alta qualità (dual depth peeling, OpenGL 4.1+)</value>
+  </data>
+  <data name="comboBoxTransparency.Items2" xml:space="preserve">
+    <value>Alta qualità (per-pixel linked list, OpenGL 4.3+)</value>
+  </data>
 </root>

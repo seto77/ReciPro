@@ -670,7 +670,7 @@
 Активно только когда Projection установлено в Perspective.</value>
   </data>
   <data name="comboBoxTransparency.ToolTip" xml:space="preserve">
-    <value>Режим отрисовки прозрачности: Approximate (быстрая
+    <value>Режим отрисовки прозрачности: Приближённо (быстрая
 сортировка по Z-глубине) или высококачественный
 метод, не зависящий от порядка (Dual Depth Peeling /
 Per-Pixel Linked List, требующие более нового OpenGL).</value>
@@ -918,5 +918,20 @@ Per-Pixel Linked List, требующие более нового OpenGL).</valu
   </data>
   <data name="shortcutHint09ToolStripMenuItem.Text" xml:space="preserve">
     <value>Перетаскивание левой кнопкой за гизмо света : Изменить направление освещения</value>
+  </data>
+  <data name="label10.Text" xml:space="preserve">
+    <value>Сдвиг</value>
+  </data>
+  <data name="tabPageInformation.Text" xml:space="preserve">
+    <value>Сведения</value>
+  </data>
+  <data name="comboBoxTransparency.Items" xml:space="preserve">
+    <value>Приближённо (Z depth sorting, OpenGL 4.1+)</value>
+  </data>
+  <data name="comboBoxTransparency.Items1" xml:space="preserve">
+    <value>Высокое качество (dual depth peeling, OpenGL 4.1+)</value>
+  </data>
+  <data name="comboBoxTransparency.Items2" xml:space="preserve">
+    <value>Высокое качество (per-pixel linked list, OpenGL 4.3+)</value>
   </data>
 </root>

@@ -1314,4 +1314,16 @@ com mais suavidade, ao custo de mais tempo de cálculo.</value>
   <data name="shortcutHint10ToolStripMenuItem.Text" xml:space="preserve">
     <value>Clique duplo direito em um botão de camada ativo : Piscar essa camada ligando e desligando</value>
   </data>
+  <data name="toolStripButtonIndexLabels.Text" xml:space="preserve">
+    <value>Índices</value>
+  </data>
+  <data name="checkBoxMousePositionDetailes.Text" xml:space="preserve">
+    <value>Detalhes</value>
+  </data>
+  <data name="comboBoxCenter.Items" xml:space="preserve">
+    <value>pé perpendicular</value>
+  </data>
+  <data name="comboBoxCenter.Items1" xml:space="preserve">
+    <value>ponto direto</value>
+  </data>
 </root>

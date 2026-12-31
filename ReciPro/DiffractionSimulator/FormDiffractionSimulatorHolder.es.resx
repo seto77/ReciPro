@@ -279,4 +279,8 @@ zona equivalentes por simetría para cada índice.</value>
   <data name="colorControlGeneralAxis.FooterText" xml:space="preserve">
     <value>Ejes generales</value>
   </data>
+  <data name="indexControl.ToolTip" xml:space="preserve">
+    <value>Límites superiores de los índices de eje de zona [u v w];
+en el estereograma se dibujan los ejes de zona hasta estos valores.</value>
+  </data>
 </root>

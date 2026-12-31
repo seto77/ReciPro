@@ -172,7 +172,7 @@
 关于原生 ARM64 软件包的说明：
 
 - 在具有代表性的验证案例中，动力学计算的结果在浮点容差范围内与 x64 版一致。
-- 3D 视图明显慢于配备原生 OpenGL 驱动程序的电脑，因为 Windows on ARM 仅通过 Direct3D 12 转换层提供 OpenGL。在结构查看器中，请将 **透明模式** 保持为默认的 **Approximate (Z depth sorting, OpenGL 4.1+)**；**High quality (per-pixel linked list, OpenGL 4.3+)** 尤其慢。
+- 3D 视图明显慢于配备原生 OpenGL 驱动程序的电脑，因为 Windows on ARM 仅通过 Direct3D 12 转换层提供 OpenGL。在结构查看器中，请将 **透明模式** 保持为默认的 **近似 (Z depth sorting, OpenGL 4.1+)**；**高质量 (per-pixel linked list, OpenGL 4.3+)** 尤其慢。
 - 若无法启动 3D 视图，请从 Microsoft Store 安装“OpenCL, OpenGL, and Vulkan Compatibility Pack”。
 
 ---

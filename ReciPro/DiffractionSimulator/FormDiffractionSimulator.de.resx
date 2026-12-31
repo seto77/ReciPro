@@ -1318,4 +1318,16 @@ Struktur glatter auf, kostet aber mehr Rechenzeit.</value>
   <data name="shortcutHint10ToolStripMenuItem.Text" xml:space="preserve">
     <value>Rechtsdoppelklick auf eine aktive Ebenen-Schaltfläche : Diese Ebene ein- und ausblinken lassen</value>
   </data>
+  <data name="toolStripButtonIndexLabels.Text" xml:space="preserve">
+    <value>Indizes</value>
+  </data>
+  <data name="comboBoxCenter.Items" xml:space="preserve">
+    <value>Lotfußpunkt</value>
+  </data>
+  <data name="comboBoxCenter.Items1" xml:space="preserve">
+    <value>direkter Reflex</value>
+  </data>
+  <data name="comboBoxCenter.Items2" xml:space="preserve">
+    <value>Detektor</value>
+  </data>
 </root>

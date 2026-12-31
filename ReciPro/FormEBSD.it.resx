@@ -1180,12 +1180,62 @@ intervalli automatici Monte Carlo.</value>
     <value>Trascinare / rotellina sul master pattern 2D : Sposta / zooma l'immagine</value>
   </data>
   <data name="shortcutHint10ToolStripMenuItem.Text" xml:space="preserve">
-    <value>Doppio clic sinistro (Zone axis attivo) : Aggiungi un punto</value>
+    <value>Doppio clic sinistro (Asse di zona attivo) : Aggiungi un punto</value>
   </data>
   <data name="shortcutHint11ToolStripMenuItem.Text" xml:space="preserve">
-    <value>Clic sinistro (Zone axis attivo) : Seleziona un punto</value>
+    <value>Clic sinistro (Asse di zona attivo) : Seleziona un punto</value>
   </data>
   <data name="shortcutHint12ToolStripMenuItem.Text" xml:space="preserve">
-    <value>Ctrl + clic destro (Zone axis attivo) : Rimuovi un punto</value>
+    <value>Ctrl + clic destro (Asse di zona attivo) : Rimuovi un punto</value>
+  </data>
+  <data name="checkBoxIndexingGeometry.Text" xml:space="preserve">
+    <value>+ geometria</value>
+  </data>
+  <data name="checkBoxZoneAxisRefineGeometry.Text" xml:space="preserve">
+    <value>+ geometria</value>
+  </data>
+  <data name="numericBoxEnergyFilter.HeaderText" xml:space="preserve">
+    <value>Filtro di energia  E &gt;</value>
+  </data>
+  <data name="checkBoxPickZoneAxis.Text" xml:space="preserve">
+    <value>Asse di zona</value>
+  </data>
+  <data name="buttonFindZoneAxis.Text" xml:space="preserve">
+    <value>Trova</value>
+  </data>
+  <data name="buttonClearZoneAxis.Text" xml:space="preserve">
+    <value>Cancella</value>
+  </data>
+  <data name="checkBoxPickZoneAxis.ToolTip" xml:space="preserve">
+    <value>Seleziona le intersezioni delle bande (assi di zona) sul
+pattern sperimentale. Il doppio clic sinistro aggiunge un punto,
+il clic sinistro seleziona quello entro 5 pixel dello schermo
+per digitarne [u v w], e Ctrl + clic destro lo rimuove.
+Se disattivato, il doppio clic seleziona una cella del
+rivelatore.</value>
+  </data>
+  <data name="indexControlZoneAxis.ToolTip" xml:space="preserve">
+    <value>Indici dell'asse di zona [u v w] del punto selezionato con un
+clic sinistro. Lasciare 0 0 0 perché sia la ricerca ad assegnare
+l'indice. Un indice digitato vincola la ricerca: è utile per
+cristalli a bassa simmetria e assi con indici alti.</value>
+  </data>
+  <data name="checkBoxZoneAxisRefineGeometry.ToolTip" xml:space="preserve">
+    <value>Ottimizza anche il centro del rivelatore (X, Y, Z, in mm) insieme
+all'orientazione, minimizzando il residuo in pixel tra le
+posizioni previste e quelle selezionate degli assi di zona.
+Richiede almeno 4 punti assegnati. Selezionando un candidato si
+applicano sia la geometria raffinata sia l'orientazione.</value>
+  </data>
+  <data name="buttonFindZoneAxis.ToolTip" xml:space="preserve">
+    <value>Cerca le orientazioni che spiegano gli assi di zona selezionati.
+Tre punti di solito bastano; con due c'è ambiguità.
+I risultati compaiono nell'elenco dei candidati a destra.</value>
+  </data>
+  <data name="buttonClearZoneAxis.ToolTip" xml:space="preserve">
+    <value>Rimuove tutti gli assi di zona selezionati e i [u v w] digitati, e
+scarta l'elenco dei candidati dell'ultima ricerca per assi di
+zona. Caricare una nuova immagine sperimentale ha lo stesso
+effetto. L'operazione non si può annullare.</value>
   </data>
 </root>

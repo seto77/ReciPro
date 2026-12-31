@@ -31,7 +31,7 @@ Apre un'immagine di diffrazione (anche trascinandola sulla finestra). Sono ammes
 
 **Salva** salva l'immagine visualizzata in formato PNG o Enhanced Metafile (EMF); **Copia** la inserisce negli appunti come bitmap o Enhanced Metafile.
 
-**Salva ▸ Candidate list (CSV)...** esporta i candidati di orientazione trovati dall'indicizzazione e **Copia ▸ Candidate list (TSV)** copia la stessa tabella negli appunti: una riga per candidato × grano, con il rango, l'indice del grano, il nome del cristallo, gli angoli di Eulero ZXZ (°), i nove elementi della matrice di rotazione, il residuo quadratico medio (nm⁻²), il numero di spot assegnati e le assegnazioni spot → (hkl). Il CSV usa sempre il punto come separatore decimale.
+**Salva ▸ Elenco dei candidati (CSV)...** esporta i candidati di orientazione trovati dall'indicizzazione e **Copia ▸ Elenco dei candidati (TSV)** copia la stessa tabella negli appunti: una riga per candidato × grano, con il rango, l'indice del grano, il nome del cristallo, gli angoli di Eulero ZXZ (°), i nove elementi della matrice di rotazione, il residuo quadratico medio (nm⁻²), il numero di spot assegnati e le assegnazioni spot → (hkl). Il CSV usa sempre il punto come separatore decimale.
 
 ---
 
@@ -75,7 +75,7 @@ La posizione della finestra e la calibrazione (sorgente, energia, lunghezza di c
 
 ---
 
-## Index
+## Indicizzazione
 
 ![Index](../assets/cap-it-auto/FormSpotIDV2.splitContainer1.groupBoxIndex.png)
 

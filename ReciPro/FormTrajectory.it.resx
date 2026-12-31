@@ -271,4 +271,7 @@ un'energia maggiore dà una penetrazione più profonda.</value>
     <value>Il centro della rete stereografica corrisponde alla
 direzione normale alla superficie.</value>
   </data>
+  <data name="numericBoxCalcNum.HeaderText" xml:space="preserve">
+    <value>Numero di traiettorie</value>
+  </data>
 </root>

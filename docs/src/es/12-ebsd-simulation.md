@@ -37,7 +37,7 @@ La barra de estado inferior muestra el progreso del cálculo en curso y un resum
 | Arrastrar con el botón izquierdo la zona exterior del patrón | Girar el cristal |
 | Rueda del ratón arriba / abajo sobre el patrón | Acercar (×2) / alejar (×1/2) el zoom en el cursor |
 | Clic derecho / arrastrar un rectángulo con el botón derecho sobre el patrón | Alejar el zoom (×1/1.2) / acercar al rectángulo |
-| Doble clic sobre el patrón | Seleccionar la subcelda del detector bajo el cursor y mostrar su estadística (fuera del detector: anular la selección; con la selección **Zone axis** activada: añade un eje de zona; véase [Selección manual de ejes de zona](#zone-axis-picking)) |
+| Doble clic sobre el patrón | Seleccionar la subcelda del detector bajo el cursor y mostrar su estadística (fuera del detector: anular la selección; con la selección **Eje de zona** activada: añade un eje de zona; véase [Selección manual de ejes de zona](#zone-axis-picking)) |
 | Soltar un archivo de imagen sobre la ventana o pulsar <kbd>CTRL</kbd>+<kbd>O</kbd> | Cargarlo como imagen EBSD experimental |
 | <kbd>CTRL</kbd>+<kbd>S</kbd> | Guardar el patrón EBSD (equivale a **Guardar** sobre el patrón) |
 | Arrastrar con el botón izquierdo una vista 3D (geometría / esfera maestra) | Rotarla |
@@ -160,7 +160,7 @@ Los archivos guardados con versiones anteriores se pueden seguir cargando, con e
     - El estado de la casilla se conserva para el próximo inicio, pero $E_c$ no.
 - **Capa amorfa superficial** : espesor (nm; 0 la desactiva) de una capa superficial no cristalina (óxido nativo, contaminación o daños por pulido o adelgazamiento iónico). Se supone que los electrones cuya fuente se encuentra en la capa no forman bandas de Kikuchi y añaden un fondo uniforme. La profundidad de las fuentes situadas bajo la capa se mide desde la interfaz entre el cristal y la capa. Para aproximar el transporte de electrones a través de la capa se usan la composición y la densidad del cristal.
 - **Ponderar por respuesta del fósforo** (activo por defecto, E_dead = 2 keV) : pondera cada electrón de la simulación de Monte Carlo por el rendimiento luminoso de una pantalla de fósforo, φ(E) = max(0, E − E_dead), en lugar de contar cada electrón una vez. Los electrones de mayor energía salen de la muestra inclinada más hacia adelante, por lo que la ponderación reduce el gradiente de intensidad de arriba abajo del patrón (para Si a 20 kV de unos 2,5 a 1,7 a lo largo del detector) y reduce ligeramente el brillo de los ejes de zona. Desactívela si usa un detector directo con recuento de electrones. E_dead es la energía umbral debida a la capa muerta del fósforo. En una pantalla P43 recubierta de aluminio, los valores típicos son de 0–3 keV.
-- **Energy filter  E >** (keV, desactivado por defecto con 0) : filtro ideal de paso alto situado delante del detector. Se excluyen los electrones cuya energía de salida es menor o igual que el umbral. Si el umbral alcanza o supera la energía incidente, el filtro se desactiva.
+- **Filtro de energía  E >** (keV, desactivado por defecto con 0) : filtro ideal de paso alto situado delante del detector. Se excluyen los electrones cuya energía de salida es menor o igual que el umbral. Si el umbral alcanza o supera la energía incidente, el filtro se desactiva.
 - **Distribución de energía desde histograma MC** (desactivado por defecto) : usa el histograma original de Monte Carlo de la energía de salida en cada intervalo angular. Con la opción desactivada se usa en su lugar una gaussiana asimétrica, que puede subestimar el pico próximo a la energía del haz en un factor de 2–3 y hacer que las bandas parezcan más anchas. Al activarla, A(E) de **El contraste cae con la pérdida de energía** se evalúa también a la energía de salida de cada electrón, y E_c pasa a 0,9 keV si no se ha editado.
 
 Los seis ajustes desde **Profundidad de la fuente (MC)** hasta **Distribución de energía desde histograma MC** se pueden cambiar sin repetir la simulación de Monte Carlo ni volver a crear el patrón maestro.
@@ -213,7 +213,7 @@ La orientación se puede buscar con uno de los dos motores.
 
 **Buscar candidatos de orientación** ejecuta el método seleccionado y muestra hasta 10 candidatos, del mejor al peor. Si hay un patrón maestro, se refina la orientación del mejor candidato por correlación de imágenes.
 
-Con **+ geometry** activado se busca también la posición del detector: X dentro de ±3 mm y Z dentro de ±12 mm; Y se ajusta en los mejores candidatos. Úselo cuando la posición del detector pueda tener un error de algunos mm. Requiere un patrón maestro y tarda mucho más. Al elegir un candidato se aplican su orientación y su posición del detector.
+Con **+ geometría** activado se busca también la posición del detector: X dentro de ±3 mm y Z dentro de ±12 mm; Y se ajusta en los mejores candidatos. Úselo cuando la posición del detector pueda tener un error de algunos mm. Requiere un patrón maestro y tarda mucho más. Al elegir un candidato se aplican su orientación y su posición del detector.
 
 | Columna | Significado |
 |---------|-------------|
@@ -229,11 +229,11 @@ Con **+ geometry** activado se busca también la posición del detector: X dentr
 
 La orientación también puede hallarse a partir de intersecciones de bandas (ejes de zona) seleccionadas a mano sobre la imagen experimental.
 
-- **Zone axis** : activa la selección. Un doble clic izquierdo sobre el patrón añade un punto. Un clic izquierdo selecciona, y <kbd>CTRL</kbd> + clic derecho elimina, el punto situado a menos de 5 píxeles de pantalla. El punto seleccionado se dibuja en amarillo y los demás en cian, todos numerados.
+- **Eje de zona** : activa la selección. Un doble clic izquierdo sobre el patrón añade un punto. Un clic izquierdo selecciona, y <kbd>CTRL</kbd> + clic derecho elimina, el punto situado a menos de 5 píxeles de pantalla. El punto seleccionado se dibuja en amarillo y los demás en cian, todos numerados.
 - **[u v w]** : el índice de eje de zona del punto seleccionado. Déjelo en 0 0 0 para que la búsqueda lo asigne; escribir un índice restringe la búsqueda (útil para cristales de baja simetría y ejes de índices altos).
-- **+ geometry** : optimiza el centro del detector (X, Y, Z, mm) junto con la orientación, minimizando el residuo en píxeles entre las posiciones predichas y seleccionadas de los ejes de zona. Necesita al menos 4 puntos asignados; al elegir un candidato se aplica también el centro del detector.
-- **Find** : busca las orientaciones que explican los ejes de zona seleccionados. Se necesitan al menos 2 puntos, pero con dos pueden quedar varios candidatos; tres suelen bastar. La tolerancia angular es de 2°, y se reintenta con 5° si no se encuentra nada. Se escriben hasta 10 candidatos en la misma tabla de candidatos.
-- **Clear** : elimina todos los puntos seleccionados, los índices escritos y los candidatos de la última búsqueda por ejes de zona (no se puede deshacer). Cargar una nueva imagen experimental tiene el mismo efecto.
+- **+ geometría** : optimiza el centro del detector (X, Y, Z, mm) junto con la orientación, minimizando el residuo en píxeles entre las posiciones predichas y seleccionadas de los ejes de zona. Necesita al menos 4 puntos asignados; al elegir un candidato se aplica también el centro del detector.
+- **Buscar** : busca las orientaciones que explican los ejes de zona seleccionados. Se necesitan al menos 2 puntos, pero con dos pueden quedar varios candidatos; tres suelen bastar. La tolerancia angular es de 2°, y se reintenta con 5° si no se encuentra nada. Se escriben hasta 10 candidatos en la misma tabla de candidatos.
+- **Borrar** : elimina todos los puntos seleccionados, los índices escritos y los candidatos de la última búsqueda por ejes de zona (no se puede deshacer). Cargar una nueva imagen experimental tiene el mismo efecto.
 
 **Calibrar geometría** refina la geometría del detector —centro del patrón (PC) y distancia del detector (DD)— alternándola con la orientación, maximizando la ZNCC entre los patrones simulado y experimental. Requiere el patrón maestro. Se conservan la inclinación del detector y el lado (+Y o −Y) en que está colocado, y el resultado se escribe en los campos **Coordenadas del centro del detector** X/Y/Z. Si el centro del patrón se desplaza lo bastante poco durante el barrido del haz del SEM, la calibración inicial del experimento puede servir para toda una serie de imágenes.
 

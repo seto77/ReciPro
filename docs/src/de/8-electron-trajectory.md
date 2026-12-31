@@ -28,7 +28,7 @@ Die 3-D-Ansicht verwendet die Standard-[Ansichtsnavigation](21-shortcuts.md) von
 ## Berechnungsbedingungen
 
 - **Trajektorien simulieren** : startet den Monte-Carlo-Lauf. Die Statusleiste meldet die verstrichenen Zeiten für die Trajektorienberechnung, das Zeichnen der Diagramme und das 3-D-Rendering.
-- **Number of trajectories** (100–1.000.000, Standard 100.000) : wie viele einfallende Elektronen verfolgt werden. Mehr Elektronen verringern das statistische Rauschen der Verteilungen; die Laufzeit wächst dabei linear.
+- **Anzahl der Trajektorien** (100–1.000.000, Standard 100.000) : wie viele einfallende Elektronen verfolgt werden. Mehr Elektronen verringern das statistische Rauschen der Verteilungen; die Laufzeit wächst dabei linear.
 - **Probenkippung** (°, −90 bis 0, Standard 0) : Kippung der Probenoberfläche um die *X*-Achse. Für senkrechten Einfall bei 0 belassen; mit **−70°** lässt sich die Geometrie des [EBSD-Simulators](12-ebsd-simulation.md) nachbilden, bei der die starke Kippung die Rückstreuausbeute erhöht.
 - **Energie** (keV) / **Wellenlänge** / **Unit** : kinetische Energie der einfallenden Elektronen und zugehörige relativistische Wellenlänge; eine Änderung der einen aktualisiert die andere. Bei der Bahnverfolgung werden die Parameter der elastischen und inelastischen Streuung für die jeweils aktuelle Elektronenenergie bestimmt.
 

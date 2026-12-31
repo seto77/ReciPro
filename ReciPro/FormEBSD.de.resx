@@ -1184,12 +1184,62 @@ Simulation bestimmten Bereich überschneidet.</value>
     <value>Ziehen / Mausrad auf dem 2D-Master-Muster : Bild verschieben / zoomen</value>
   </data>
   <data name="shortcutHint10ToolStripMenuItem.Text" xml:space="preserve">
-    <value>Linker Doppelklick (Zone axis ein) : Punkt hinzufügen</value>
+    <value>Linker Doppelklick (Zonenachse ein) : Punkt hinzufügen</value>
   </data>
   <data name="shortcutHint11ToolStripMenuItem.Text" xml:space="preserve">
-    <value>Linksklick (Zone axis ein) : Punkt auswählen</value>
+    <value>Linksklick (Zonenachse ein) : Punkt auswählen</value>
   </data>
   <data name="shortcutHint12ToolStripMenuItem.Text" xml:space="preserve">
-    <value>Ctrl + Rechtsklick (Zone axis ein) : Punkt entfernen</value>
+    <value>Ctrl + Rechtsklick (Zonenachse ein) : Punkt entfernen</value>
+  </data>
+  <data name="checkBoxIndexingGeometry.Text" xml:space="preserve">
+    <value>+ Geometrie</value>
+  </data>
+  <data name="checkBoxZoneAxisRefineGeometry.Text" xml:space="preserve">
+    <value>+ Geometrie</value>
+  </data>
+  <data name="numericBoxEnergyFilter.HeaderText" xml:space="preserve">
+    <value>Energiefilter  E &gt;</value>
+  </data>
+  <data name="checkBoxPickZoneAxis.Text" xml:space="preserve">
+    <value>Zonenachse</value>
+  </data>
+  <data name="buttonFindZoneAxis.Text" xml:space="preserve">
+    <value>Suchen</value>
+  </data>
+  <data name="buttonClearZoneAxis.Text" xml:space="preserve">
+    <value>Leeren</value>
+  </data>
+  <data name="checkBoxPickZoneAxis.ToolTip" xml:space="preserve">
+    <value>Wählt Bandschnittpunkte (Zonenachsen) im Messbild aus.
+Ein linker Doppelklick fügt einen Punkt hinzu, ein Linksklick
+wählt den Punkt im Umkreis von 5 Bildschirmpixeln aus, sodass
+sich [u v w] eingeben lässt, und Ctrl + Rechtsklick entfernt ihn.
+Ist die Option aus, wählt ein Doppelklick eine Detektorzelle.</value>
+  </data>
+  <data name="indexControlZoneAxis.ToolTip" xml:space="preserve">
+    <value>Zonenachsenindizes [u v w] des mit einem Linksklick
+ausgewählten Punktes. Bei 0 0 0 ordnet die Suche den Index zu.
+Ein eingegebener Index schränkt die Suche ein; das hilft bei
+Kristallen niedriger Symmetrie und hochindizierten Achsen.</value>
+  </data>
+  <data name="checkBoxZoneAxisRefineGeometry.ToolTip" xml:space="preserve">
+    <value>Optimiert zusammen mit der Orientierung auch das
+Detektorzentrum (X, Y, Z in mm), indem das Pixelresiduum
+zwischen vorhergesagten und ausgewählten Zonenachsen
+minimiert wird. Benötigt mindestens 4 zugeordnete Punkte.
+Die Auswahl eines Kandidaten übernimmt dann neben der
+Orientierung auch die verfeinerte Geometrie.</value>
+  </data>
+  <data name="buttonFindZoneAxis.ToolTip" xml:space="preserve">
+    <value>Sucht Orientierungen, die die ausgewählten Zonenachsen erklären.
+Drei Punkte genügen meist; zwei sind mehrdeutig.
+Die Ergebnisse erscheinen rechts in der Kandidatenliste.</value>
+  </data>
+  <data name="buttonClearZoneAxis.ToolTip" xml:space="preserve">
+    <value>Entfernt alle ausgewählten Zonenachsen samt den eingegebenen
+[u v w] und verwirft die Kandidatenliste der letzten
+Zonenachsensuche. Das Laden eines neuen Messbilds bewirkt
+dasselbe. Dies lässt sich nicht rückgängig machen.</value>
   </data>
 </root>

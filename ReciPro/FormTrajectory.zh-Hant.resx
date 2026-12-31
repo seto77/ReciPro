@@ -270,4 +270,7 @@ Z＝束方向（紫）的座標軸。</value>
   <data name="poleFigureControl.ToolTip" xml:space="preserve">
     <value>極網中心對應於表面法線方向。</value>
   </data>
+  <data name="numericBoxCalcNum.HeaderText" xml:space="preserve">
+    <value>軌跡數量</value>
+  </data>
 </root>

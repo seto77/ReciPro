@@ -64,7 +64,7 @@ Esta lista também aparece no menu **Dicas de atalhos** da janela. Os atalhos da
 
 ### Posição do mouse
 
-A linha **Posição do mouse:** acima do padrão mostra, para a posição do cursor, *d* e *d*⁻¹ (em nm e nm⁻¹ ou em Å e Å⁻¹, conforme a unidade de comprimento da janela principal) e 2θ (em graus e em rad, ou em mrad abaixo de 0.1 rad). Marcar **Details** adiciona as coordenadas do detector (mm, origem = pé da perpendicular a partir da amostra), as coordenadas no espaço real (mm, origem = cristal) e as coordenadas no espaço recíproco (nm⁻¹). No modo Retro-Laue, os valores de *d* e do espaço recíproco são exibidos como "-", e 2θ é o ângulo de espalhamento (180° no orifício do feixe, no centro, diminuindo para fora).
+A linha **Posição do mouse:** acima do padrão mostra, para a posição do cursor, *d* e *d*⁻¹ (em nm e nm⁻¹ ou em Å e Å⁻¹, conforme a unidade de comprimento da janela principal) e 2θ (em graus e em rad, ou em mrad abaixo de 0.1 rad). Marcar **Detalhes** adiciona as coordenadas do detector (mm, origem = pé da perpendicular a partir da amostra), as coordenadas no espaço real (mm, origem = cristal) e as coordenadas no espaço recíproco (nm⁻¹). No modo Retro-Laue, os valores de *d* e do espaço recíproco são exibidos como "-", e 2θ é o ângulo de espalhamento (180° no orifício do feixe, no centro, diminuindo para fora).
 
 ---
 
@@ -120,7 +120,7 @@ Define apenas a radiação e sua energia: **Elétrons 300 kV**, **Elétrons 200 
 |------|-------------|
 | **Resolução** | O tamanho de um pixel da tela, em **mm/px** (no plano do detector) ou **nm⁻¹/px** (selecionável; padrão 0.08 mm/px). É uma escala de exibição, portanto não precisa corresponder ao tamanho real do pixel do detector, e muda quando você aplica zoom com o mouse. |
 | **Tamanho (L×A)** | Largura e altura em pixels da área de desenho. O limite superior depende da resolução do seu monitor. |
-| **Definir o centro em / Fixar** | Coloca o centro da área de desenho no **perpendicular foot** (pé da perpendicular), no **direct spot** (reflexo direto) ou no centro do **detector** (este último apenas quando uma área de detector está definida). Com **Fixar** marcado (padrão), o centro permanece ali e o deslocamento com o mouse é desativado. |
+| **Definir o centro em / Fixar** | Coloca o centro da área de desenho no pé da perpendicular (**pé perpendicular**), no **ponto direto** ou no centro do **detector** (este último apenas quando uma área de detector está definida). Com **Fixar** marcado (padrão), o centro permanece ali e o deslocamento com o mouse é desativado. |
 | **Espelhar horizontal / Espelhar vertical / Imagem negativa** | Espelhamentos horizontal e vertical e inversão de cores, para corresponder à orientação ou ao contraste de uma imagem experimental. **Imagem negativa** não inverte as cores dos cristais, as escalas de cores da exibição gaussiana, a vista 3-D nem uma imagem sobreposta. |
 | **Espaço recíproco** | Abre, ao lado do padrão, uma vista 3D da esfera de Ewald e dos pontos da rede recíproca, mostrando quais reflexos estão excitados. Seu painel **Opções** define as cores (pontos perto / longe da esfera de Ewald, esfera de Ewald, origem, guia de direção), o raio 3D dos pontos (nm⁻¹), o limiar de intensidade relativa (%), a transparência dos pontos longe da esfera de Ewald, os rótulos e a direção de visualização (botões de seta com um **Passo** angular, **Redefinir vista**). |
 

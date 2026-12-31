@@ -92,7 +92,7 @@
 
 ### 巨集
 
-**Editor** 會開啟 [巨集](20-macro/index.md) 視窗，以類 Python 指令稿自動化 ReciPro 的操作（[內建函式](20-macro/1-built-in-functions.md)、[範例](20-macro/2-examples.md)）。登錄的巨集也會列在 **Editor** 下方；選取其中之一即可直接執行。
+**編輯器** 會開啟 [巨集](20-macro/index.md) 視窗，以類 Python 指令稿自動化 ReciPro 的操作（[內建函式](20-macro/1-built-in-functions.md)、[範例](20-macro/2-examples.md)）。登錄的巨集也會列在 **編輯器** 下方；選取其中之一即可直接執行。
 
 ---
 
@@ -157,7 +157,7 @@
 
 ![Crystal Control](../assets/cap-zh-Hant-auto/FormMain.toolStripContainer1.splitContainer.groupBoxCrystalInformation.crystalControl.png)
 
-面板頂端固定顯示 **Name**（晶體名稱）、**化學式**（由原子清單計算得出）、**Z**（每個晶胞的化學式單位數）與 **顏色**（3D 結構檢視與繞射輪廓曲線中的顯示顏色）。**對稱性資訊** 與 **電子束交互作用** 按鈕分別開啟[對稱性資訊](2-symmetry-information.md)與[電子束交互作用](3-beam-interaction.md)視窗。
+面板頂端固定顯示 **名稱**（晶體名稱）、**化學式**（由原子清單計算得出）、**Z**（每個晶胞的化學式單位數）與 **顏色**（3D 結構檢視與繞射輪廓曲線中的顯示顏色）。**對稱性資訊** 與 **電子束交互作用** 按鈕分別開啟[對稱性資訊](2-symmetry-information.md)與[電子束交互作用](3-beam-interaction.md)視窗。
 
 ### 基本資訊 索引標籤 {#basic-info-tab}
 
@@ -199,7 +199,7 @@
 
 | 項目 | 說明 |
 |------|------|
-| Notation | 使用 U 或 B 記法。切換時會換算顯示的數值（$B = 8\pi^2 U$）。 |
+| 標記法 | 使用 U 或 B 記法。切換時會換算顯示的數值（$B = 8\pi^2 U$）。 |
 | 模型 | 可選「等向性」或「異向性」。若某個原子只有異向性位移參數，切換至「等向性」時，程式會自動填入等效的等向性位移參數。 |
 | U##, β## | 非等向性情況下，輸入各分量：U 記法為 $U_{ij}$（Å²），B 記法為無因次的 $\beta_{ij} = 2\pi^2 a^*_i a^*_j U_{ij}$（與 AMCSD 檔案中的 B(i,j) 相同）。 |
 

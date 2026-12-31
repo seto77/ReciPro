@@ -37,7 +37,7 @@ Die Statusleiste am unteren Rand zeigt den Fortschritt der Berechnung und eine Z
 | Im äußeren Bereich des Musters links ziehen | Kristall drehen |
 | Mausrad auf / ab auf dem Muster | Hineinzoomen (×2) / Herauszoomen (×1/2) am Cursor |
 | Rechtsklick / Rechtsziehen eines Rahmens auf dem Muster | Herauszoomen (×1/1,2) / in den Rahmen hineinzoomen |
-| Doppelklick auf das Muster | Die Detektor-Teilzelle unter dem Cursor auswählen und ihre Statistik anzeigen (außerhalb des Detektors: Auswahl aufheben; bei eingeschalteter Auswahl **Zone axis**: eine Zonenachse hinzufügen; siehe [Zonenachsen-Auswahl](#zone-axis-picking)) |
+| Doppelklick auf das Muster | Die Detektor-Teilzelle unter dem Cursor auswählen und ihre Statistik anzeigen (außerhalb des Detektors: Auswahl aufheben; bei eingeschalteter Auswahl **Zonenachse**: eine Zonenachse hinzufügen; siehe [Zonenachsen-Auswahl](#zone-axis-picking)) |
 | Bilddatei auf das Fenster ziehen oder <kbd>CTRL</kbd>+<kbd>O</kbd> | Datei als experimentelles EBSD-Bild laden |
 | <kbd>CTRL</kbd>+<kbd>S</kbd> | EBSD-Muster speichern (wie **Speichern** über dem Muster) |
 | In einer 3D-Ansicht (Geometrie / Master-Kugel) links ziehen | Drehen |
@@ -160,7 +160,7 @@ Dateien älterer Versionen lassen sich weiterhin laden, mit folgenden Einschrän
     - Das Kontrollkästchen bleibt für den nächsten Start erhalten, $E_c$ jedoch nicht.
 - **Amorphe Oberflächenschicht** : Dicke (nm; 0 schaltet sie aus) einer nichtkristallinen Oberflächenschicht (natives Oxid, Kontamination, Polier- oder Ionenätzschäden). Für Elektronen, deren Quelle in der Schicht liegt, wird angenommen, dass sie keine Kikuchi-Bänder bilden und einen gleichförmigen Untergrund beitragen. Unter der Schicht wird die Quelltiefe ab der Grenzfläche zwischen Kristall und Schicht gemessen. Für den Elektronentransport durch die Schicht werden näherungsweise Zusammensetzung und Dichte des Kristalls angenommen.
 - **Nach Phosphorantwort gewichten** (Standard ein, E_dead = 2 keV) : gewichtet jedes Monte-Carlo-Elektron mit der Lichtausbeute eines Leuchtschirms, φ(E) = max(0, E − E_dead), statt jedes Elektron einmal zu zählen. Elektronen höherer Energie verlassen die gekippte Probe stärker nach vorn; die Gewichtung macht daher den Intensitätsgradienten von oben nach unten flacher (Si, 20 kV: von etwa 2,5 auf 1,7 über den Detektor) und die Zonenachsen etwas dunkler. Für einen direkt zählenden Elektronendetektor ausschalten. E_dead ist die Totschicht- (Schwellen-) Energie des Leuchtstoffs; typisch 0–3 keV für einen P43-Schirm mit Aluminiumbeschichtung.
-- **Energy filter  E >** (keV, Standard 0 = aus) wirkt als idealer Hochpass vor dem Detektor. Elektronen mit einer Austrittsenergie kleiner oder gleich dem Schwellenwert werden ausgeschlossen. Ab der Einfallsenergie ist der Filter ausgeschaltet.
+- **Energiefilter  E >** (keV, Standard 0 = aus) wirkt als idealer Hochpass vor dem Detektor. Elektronen mit einer Austrittsenergie kleiner oder gleich dem Schwellenwert werden ausgeschlossen. Ab der Einfallsenergie ist der Filter ausgeschaltet.
 - **Energieverteilung aus MC-Histogramm** (Standard aus) : verwendet das rohe Monte-Carlo-Histogramm der Austrittsenergie in jedem Richtungs-Bin. Ist die Option aus, wird stattdessen eine asymmetrische Gaußfunktion verwendet; sie kann den Peak nahe der Strahlenergie um den Faktor 2–3 unterschätzen und die Bänder dadurch breiter erscheinen lassen. Ist sie an, wird auch das A(E) von **Kontrast fällt mit Energieverlust** bei der Austrittsenergie jedes Elektrons ausgewertet, und E_c wechselt auf 0,9 keV, sofern Sie es nicht bearbeitet haben.
 
 Die sechs Einstellungen von **Quelltiefe (MC)** bis **Energieverteilung aus MC-Histogramm** lassen sich ändern, ohne die Monte-Carlo-Simulation zu wiederholen oder das Master-Pattern neu zu erstellen.
@@ -213,7 +213,7 @@ Für die Suche nach der Orientierung stehen zwei Verfahren zur Verfügung.
 
 **Orientierungskandidaten suchen** führt das gewählte Verfahren aus und listet bis zu 10 Kandidaten auf, den besten zuerst. Liegt ein Master-Pattern vor, wird die Orientierung des besten Kandidaten durch Bildkorrelation weiter verfeinert.
 
-Mit **+ geometry** wird auch die Detektorposition gesucht: X innerhalb ±3 mm und Z innerhalb ±12 mm; Y wird für die besten Kandidaten angepasst. Sinnvoll ist das, wenn die Detektorposition um einige mm abweichen kann. Ein Master-Pattern ist erforderlich, und die Suche dauert deutlich länger. Die Auswahl eines Kandidaten übernimmt neben der Orientierung auch dessen Detektorposition.
+Mit **+ Geometrie** wird auch die Detektorposition gesucht: X innerhalb ±3 mm und Z innerhalb ±12 mm; Y wird für die besten Kandidaten angepasst. Sinnvoll ist das, wenn die Detektorposition um einige mm abweichen kann. Ein Master-Pattern ist erforderlich, und die Suche dauert deutlich länger. Die Auswahl eines Kandidaten übernimmt neben der Orientierung auch dessen Detektorposition.
 
 | Spalte | Bedeutung |
 |--------|-----------|
@@ -231,11 +231,11 @@ Mit **+ geometry** wird auch die Detektorposition gesucht: X innerhalb ±3 mm un
 
 Die Orientierung lässt sich auch aus Bandschnittpunkten (Zonenachsen) bestimmen, die Sie von Hand auf dem experimentellen Bild auswählen.
 
-- **Zone axis** : schaltet die Auswahl ein. Ein linker Doppelklick auf das Muster fügt einen Punkt hinzu. Ein Linksklick wählt den Punkt im Umkreis von 5 Bildschirmpixeln aus, <kbd>CTRL</kbd> + Rechtsklick entfernt ihn. Der ausgewählte Punkt ist gelb, die übrigen sind cyan, und alle sind nummeriert.
+- **Zonenachse** : schaltet die Auswahl ein. Ein linker Doppelklick auf das Muster fügt einen Punkt hinzu. Ein Linksklick wählt den Punkt im Umkreis von 5 Bildschirmpixeln aus, <kbd>CTRL</kbd> + Rechtsklick entfernt ihn. Der ausgewählte Punkt ist gelb, die übrigen sind cyan, und alle sind nummeriert.
 - **[u v w]** : der Zonenachsenindex des ausgewählten Punktes. Lassen Sie 0 0 0 stehen, damit die Suche ihn zuordnet; ein eingegebener Index schränkt die Suche ein (nützlich bei Kristallen niedriger Symmetrie und hochindizierten Achsen).
-- **+ geometry** : optimiert zusammen mit der Orientierung das Detektorzentrum (X, Y, Z, mm), indem das Pixelresiduum zwischen vorhergesagten und ausgewählten Zonenachsenpositionen minimiert wird. Dafür sind mindestens 4 zugeordnete Punkte nötig; die Auswahl eines Kandidaten übernimmt dann auch das Detektorzentrum.
-- **Find** : sucht die Orientierungen, die die ausgewählten Zonenachsen erklären. Mindestens 2 Punkte sind nötig, wobei zwei mehrere Kandidaten übrig lassen können; drei genügen meist. Die Winkeltoleranz beträgt 2°; wird nichts gefunden, wird mit 5° erneut gesucht. Bis zu 10 Kandidaten werden in dieselbe Kandidatentabelle geschrieben.
-- **Clear** : entfernt alle ausgewählten Punkte, die eingegebenen Indizes und die Kandidaten der letzten Zonenachsensuche (kein Rückgängigmachen). Das Laden eines neuen experimentellen Bildes bewirkt dasselbe.
+- **+ Geometrie** : optimiert zusammen mit der Orientierung das Detektorzentrum (X, Y, Z, mm), indem das Pixelresiduum zwischen vorhergesagten und ausgewählten Zonenachsenpositionen minimiert wird. Dafür sind mindestens 4 zugeordnete Punkte nötig; die Auswahl eines Kandidaten übernimmt dann auch das Detektorzentrum.
+- **Suchen** : sucht die Orientierungen, die die ausgewählten Zonenachsen erklären. Mindestens 2 Punkte sind nötig, wobei zwei mehrere Kandidaten übrig lassen können; drei genügen meist. Die Winkeltoleranz beträgt 2°; wird nichts gefunden, wird mit 5° erneut gesucht. Bis zu 10 Kandidaten werden in dieselbe Kandidatentabelle geschrieben.
+- **Leeren** : entfernt alle ausgewählten Punkte, die eingegebenen Indizes und die Kandidaten der letzten Zonenachsensuche (kein Rückgängigmachen). Das Laden eines neuen experimentellen Bildes bewirkt dasselbe.
 
 **Geometrie kalibrieren** verfeinert die Detektorgeometrie — Musterzentrum (PC) und Detektorabstand (DD) — abwechselnd mit der Orientierung, indem die ZNCC zwischen simuliertem und experimentellem Muster maximiert wird. Es erfordert das Master-Pattern. Die Neigung und die Seite (+Y oder −Y) des Detektors bleiben erhalten, und das Ergebnis wird in die Felder **Koordinaten des Detektorzentrums** X/Y/Z geschrieben. Verschiebt sich das Musterzentrum beim Abrastern der Probe im REM nur hinreichend wenig, können Sie die Kalibrierung vom Beginn des Experiments für die gesamte Bildserie verwenden.
 

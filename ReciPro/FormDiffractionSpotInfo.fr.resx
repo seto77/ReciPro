@@ -204,4 +204,8 @@ seule.</value>
 de potentiel cristallin : Vg en unités d'énergie
 (eV) ou Ug en inverse de longueur au carré (nm⁻²).</value>
   </data>
+  <data name="buttonSaveAsFile.ToolTip" xml:space="preserve">
+    <value>Enregistrer l'ensemble du tableau des réflexions (colonnes
+visibles, séparées par des virgules) dans un fichier CSV.</value>
+  </data>
 </root>

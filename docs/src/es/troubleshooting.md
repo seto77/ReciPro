@@ -172,7 +172,7 @@ Sí, hay dos vías:
 Notas sobre el paquete nativo ARM64:
 
 - En casos de validación representativos, los cálculos dinámicos coincidieron con la compilación x64 dentro de la tolerancia de coma flotante.
-- Las vistas 3D son notablemente más lentas que en un PC con un controlador OpenGL nativo, porque Windows on ARM proporciona OpenGL solo a través de una capa de traducción a Direct3D 12. En el Visor de estructura, deje **Modo de transparencia** en la opción predeterminada **Approximate (Z depth sorting, OpenGL 4.1+)**; **High quality (per-pixel linked list, OpenGL 4.3+)** resulta especialmente lenta.
+- Las vistas 3D son notablemente más lentas que en un PC con un controlador OpenGL nativo, porque Windows on ARM proporciona OpenGL solo a través de una capa de traducción a Direct3D 12. En el Visor de estructura, deje **Modo de transparencia** en la opción predeterminada **Aproximado (Z depth sorting, OpenGL 4.1+)**; **Alta calidad (per-pixel linked list, OpenGL 4.3+)** resulta especialmente lenta.
 - Si las vistas 3D no se inician, instale el "OpenCL, OpenGL, and Vulkan Compatibility Pack" desde la Microsoft Store.
 
 ---

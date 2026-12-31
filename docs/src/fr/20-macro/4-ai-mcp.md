@@ -225,7 +225,7 @@ L’assistant IA peut aussi exécuter les macros que vous avez enregistrées dan
     - Une macro s’exécute avec vos droits et peut lire, modifier et supprimer des fichiers. N’autorisez que les macros dont vous comprenez le fonctionnement et qui restent sûres quels que soient les arguments fournis par l’assistant IA.
     - Même avec `strict`, l’assistant peut obtenir les noms et descriptions des macros autorisées ainsi que les noms, types, valeurs par défaut et descriptions de leurs arguments. Une macro qui déclare `# mcp-return: output` transmet aussi la sortie de `print()` avec `by_origin` ou `all`, y compris des informations sur vos propres cristaux. Veillez à n’y faire figurer aucune information confidentielle.
 
-1. Dans ReciPro, ouvrez l’éditeur de macros par **Macro → Editor**. Comme dans l’exemple ci-dessous, indiquez en tête de la macro sa description et, au besoin, ses arguments. Saisissez un nom unique de 200 caractères au maximum et cliquez sur **Add** (ou **Replace** pour modifier une macro déjà présente dans la liste).
+1. Dans ReciPro, ouvrez l’éditeur de macros par **Macro → Éditeur**. Comme dans l’exemple ci-dessous, indiquez en tête de la macro sa description et, au besoin, ses arguments. Saisissez un nom unique de 200 caractères au maximum et cliquez sur **Add** (ou **Replace** pour modifier une macro déjà présente dans la liste).
 2. Ouvrez **Options → Intégration de l’IA (MCP)…** et cliquez sur **Macros…**.
 3. Sélectionnez une macro dans la liste, lisez son contenu et cochez-la. Cochez ensuite **Autoriser l’IA à exécuter les macros cochées ci-dessous**. Il est inutile de relancer l’assistant IA.
 

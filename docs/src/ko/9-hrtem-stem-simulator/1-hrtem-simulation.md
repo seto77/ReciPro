@@ -78,7 +78,7 @@ $$\Delta f_{\text{Scherzer}} = -\sqrt{\tfrac{4}{3}\,C_s \lambda}\quad\left(\appr
 
 $$E_\text{s}(u)=\exp\!\left[-\pi^2\beta^2u^2\left(\Delta f+C_s\lambda^2u^2\right)^2\right],\qquad E_\text{c}(u)=\exp\!\left[-\tfrac{1}{2}\pi^2\lambda^2\delta^2u^4\right].$$
 
-**최대 u** (nm⁻¹, 기본값 6)는 가로축의 상한을 설정합니다. **복사**는 그려진 곡선을 탭 구분 텍스트로 클립보드에 넣습니다. 이 창은 STEM 모드에서도 사용할 수 있으며([STEM 시뮬레이션](2-stem-simulation.md#ctf-stem) 참조), Potential 모드에서는 비활성화됩니다.
+**최대 u** (nm⁻¹, 기본값 6)는 가로축의 상한을 설정합니다. **복사**는 그려진 곡선을 탭 구분 텍스트로 클립보드에 넣습니다. 이 창은 STEM 모드에서도 사용할 수 있으며([STEM 시뮬레이션](2-stem-simulation.md#ctf-stem) 참조), **퍼텐셜** 모드에서는 비활성화됩니다.
 
 ---
 

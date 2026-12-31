@@ -777,4 +777,7 @@ Ewald 球繞射列表的輻射源（電子/X射線等）
   <data name="shortcutHint08ToolStripMenuItem.Text" xml:space="preserve">
     <value>移動滑鼠（不按任何鍵） : 讀取游標下的 (hkl)/[uvw] — 對量測斑點的指標化很有用（下半球中亦可）</value>
   </data>
+  <data name="buttonYusaModeStart.Text" xml:space="preserve">
+    <value>開始</value>
+  </data>
 </root>

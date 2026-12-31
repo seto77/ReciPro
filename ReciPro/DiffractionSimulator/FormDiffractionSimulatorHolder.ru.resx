@@ -279,4 +279,8 @@ Tilt X/Y и использовать получившуюся
   <data name="colorControlGeneralAxis.FooterText" xml:space="preserve">
     <value>Общие оси</value>
   </data>
+  <data name="indexControl.ToolTip" xml:space="preserve">
+    <value>Верхние пределы индексов оси зоны [u v w];
+на стереонете рисуются оси зон с индексами до этих значений.</value>
+  </data>
 </root>

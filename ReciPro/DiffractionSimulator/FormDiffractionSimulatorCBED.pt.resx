@@ -305,4 +305,10 @@ O número de ondas difratadas passa a ser o número base de feixes
 memória não for suficiente, usa-se o método convencional (o motivo
 aparece na barra de status).</value>
   </data>
+  <data name="label7.Text" xml:space="preserve">
+    <value>Máx</value>
+  </data>
+  <data name="label8.Text" xml:space="preserve">
+    <value>Mín</value>
+  </data>
 </root>

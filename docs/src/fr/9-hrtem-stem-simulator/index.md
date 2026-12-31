@@ -20,7 +20,7 @@ Cette page décrit les opérations communes à tous les modes et les **commandes
 |------|---------|------|
 | **HRTEM** | Images de franges de réseau en MET haute résolution | [Simulation HRTEM](1-hrtem-simulation.md) |
 | **STEM** | Images de microscopie électronique en transmission à balayage (BF / ABF / LAADF / HAADF) | [Simulation STEM](2-stem-simulation.md) |
-| **Potential** | Potentiel cristallin projeté ($U_g$ / $U'_g$) | [Simulation du potentiel](3-potential-simulation.md) |
+| **Potentiel** | Potentiel cristallin projeté ($U_g$ / $U'_g$) | [Simulation du potentiel](3-potential-simulation.md) |
 
 ---
 
@@ -52,7 +52,7 @@ Le menu **Aide raccourcis clavier** de la fenêtre répertorie aussi ces combina
 |------|------------|-----------|
 | Calculer une image HRTEM | Régler **Mode image** sur **HRTEM**, puis définir la tension d'accélération et la défocalisation dans **Conditions TEM** | [Simulation HRTEM](1-hrtem-simulation.md), [Formation de l'image HRTEM](../appendix/a3-bloch-wave/hrtem.md) |
 | Calculer une image STEM | Régler **Mode image** sur **STEM**, puis définir l'angle de convergence et le détecteur dans **Options STEM** | [Simulation STEM](2-stem-simulation.md), [Calcul STEM](../appendix/a3-bloch-wave/stem.md) |
-| Visualiser le potentiel projeté | Régler **Mode image** sur **Potential** | [Simulation du potentiel](3-potential-simulation.md) |
+| Visualiser le potentiel projeté | Régler **Mode image** sur **Potentiel** | [Simulation du potentiel](3-potential-simulation.md) |
 | Générer une série en épaisseur / défocalisation | En HRTEM, configurer **Mode unique/série** et les conditions d'image | [Simulation HRTEM](1-hrtem-simulation.md) |
 | Utiliser HAADF-STEM avec TDS | Définir des facteurs de température atomiques non nuls et placer le détecteur STEM en LAADF / HAADF | [Calcul STEM](../appendix/a3-bloch-wave/stem.md) |
 

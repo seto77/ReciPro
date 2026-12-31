@@ -37,7 +37,7 @@ La barre d'état en bas affiche l'avancement du calcul et un résumé de son ré
 | Glisser-gauche dans la zone extérieure de la figure | Faire tourner le cristal |
 | Molette vers le haut / bas sur la figure | Zoomer (×2) / dézoomer (×1/2) au niveau du curseur |
 | Clic droit / glisser un rectangle avec le bouton droit sur la figure | Dézoomer (×1/1.2) / zoomer sur le rectangle |
-| Double-clic sur la figure | Sélectionner la sous-cellule du détecteur sous le curseur et afficher ses statistiques (hors du détecteur : annuler la sélection ; tant que la sélection **Zone axis** est activée : ajouter un axe de zone ; voir [Sélection des axes de zone](#zone-axis-picking)) |
+| Double-clic sur la figure | Sélectionner la sous-cellule du détecteur sous le curseur et afficher ses statistiques (hors du détecteur : annuler la sélection ; tant que la sélection **Axe de zone** est activée : ajouter un axe de zone ; voir [Sélection des axes de zone](#zone-axis-picking)) |
 | Déposer une image sur la fenêtre ou <kbd>CTRL</kbd>+<kbd>O</kbd> | Charger l'image EBSD expérimentale |
 | <kbd>CTRL</kbd>+<kbd>S</kbd> | Enregistrer la figure EBSD (même effet que **Enregistrer** au-dessus de la figure) |
 | Glisser-gauche dans une vue 3D (géométrie / sphère du master) | La faire pivoter |
@@ -160,7 +160,7 @@ Les fichiers enregistrés avec des versions antérieures restent lisibles, avec 
     - L'état de la case est conservé pour le prochain démarrage, mais pas $E_c$.
 - **Couche amorphe de surface** : épaisseur (nm ; 0 désactive l'option) d'une couche superficielle non cristalline (oxyde natif, contamination, dommages dus au polissage ou à l'amincissement ionique). Les électrons dont la source se situe dans cette couche sont supposés ne former aucune bande de Kikuchi et ajouter un fond uniforme. Sous la couche, les profondeurs de source sont mesurées à partir de l'interface entre le cristal et la couche. Le modèle de transport à travers la couche utilise par approximation la composition et la masse volumique du cristal.
 - **Pondérer par la réponse du luminophore** (activé par défaut, E_dead = 2 keV) pondère chaque électron simulé par le rendement lumineux du luminophore, φ(E) = max(0, E − E_dead). Sans pondération, chaque électron compte pour une unité. Les électrons les plus énergétiques quittent l'échantillon incliné de préférence vers l'avant. La pondération réduit donc le gradient d'intensité de haut en bas du cliché (pour Si à 20 kV, le rapport passe d'environ 2,5 à 1,7) et réduit légèrement la luminosité des axes de zone. Désactivez cette option pour un détecteur direct à comptage d'électrons. E_dead est le seuil en énergie dû à la couche morte du luminophore. Il est généralement compris entre 0 et 3 keV pour un écran P43 aluminisé.
-- **Energy filter  E >** (keV, 0 par défaut = désactivé) : filtre passe-haut idéal en énergie devant le détecteur. Les électrons dont l'énergie de sortie est inférieure ou égale au seuil sont exclus. Un seuil supérieur ou égal à l'énergie incidente désactive le filtre.
+- **Filtre en énergie  E >** (keV, 0 par défaut = désactivé) : filtre passe-haut idéal en énergie devant le détecteur. Les électrons dont l'énergie de sortie est inférieure ou égale au seuil sont exclus. Un seuil supérieur ou égal à l'énergie incidente désactive le filtre.
 - **Distribution d'énergie par histogramme MC** (désactivé par défaut) : utilise l'histogramme Monte-Carlo brut de l'énergie de sortie dans chaque classe de direction. Décochée, une gaussienne asymétrique est utilisée à la place ; elle peut sous-estimer le pic près de l'énergie du faisceau d'un facteur 2 à 3 et faire paraître les bandes plus larges. Cochée, le facteur A(E) de **Le contraste décroît avec la perte d'énergie** est aussi évalué à l'énergie de sortie de chaque électron, et E_c passe à 0,9 keV sauf si vous l'avez modifié.
 
 Les six réglages de **Profondeur de la source (MC)** à **Distribution d'énergie par histogramme MC** peuvent être modifiés sans relancer la simulation Monte-Carlo ni reconstruire le master pattern.
@@ -213,7 +213,7 @@ L'orientation peut être recherchée par l'un des deux moteurs.
 
 **Rechercher les orientations candidates** lance la méthode choisie et affiche jusqu'à 10 candidats, le meilleur en tête. Si un master pattern est disponible, l'orientation du premier candidat est ensuite affinée par corrélation d'images.
 
-Avec **+ geometry**, la recherche porte aussi sur la position du détecteur : X à ±3 mm et Z à ±12 mm près, Y étant ajusté pour les meilleurs candidats. À utiliser si la position du détecteur peut être fausse de quelques mm. Un master pattern est indispensable et la recherche dure beaucoup plus longtemps. La sélection d'un candidat applique alors aussi sa position du détecteur.
+Avec **+ géométrie**, la recherche porte aussi sur la position du détecteur : X à ±3 mm et Z à ±12 mm près, Y étant ajusté pour les meilleurs candidats. À utiliser si la position du détecteur peut être fausse de quelques mm. Un master pattern est indispensable et la recherche dure beaucoup plus longtemps. La sélection d'un candidat applique alors aussi sa position du détecteur.
 
 | Colonne | Signification |
 |---------|---------------|
@@ -229,11 +229,11 @@ Avec **+ geometry**, la recherche porte aussi sur la position du détecteur : X 
 
 L'orientation peut aussi être trouvée à partir d'intersections de bandes (axes de zone) pointées à la main sur l'image expérimentale.
 
-- **Zone axis** : active la sélection. Un double-clic gauche sur la figure ajoute un point. Un clic gauche sélectionne, et <kbd>CTRL</kbd> + clic droit supprime, le point situé à moins de 5 pixels écran. Le point sélectionné est en jaune, les autres sont en cyan, et tous sont numérotés.
+- **Axe de zone** : active la sélection. Un double-clic gauche sur la figure ajoute un point. Un clic gauche sélectionne, et <kbd>CTRL</kbd> + clic droit supprime, le point situé à moins de 5 pixels écran. Le point sélectionné est en jaune, les autres sont en cyan, et tous sont numérotés.
 - **[u v w]** : l'indice d'axe de zone du point sélectionné. Laissez 0 0 0 pour que la recherche l'attribue ; saisir un indice contraint la recherche (utile pour les cristaux de basse symétrie et les axes d'indices élevés).
-- **+ geometry** : optimise le centre du détecteur (X, Y, Z, mm) en même temps que l'orientation, en minimisant le résidu en pixels entre les positions prédites et pointées des axes de zone. Il faut au moins 4 points attribués ; la sélection d'un candidat applique alors aussi le centre du détecteur.
-- **Find** : recherche les orientations qui expliquent les axes de zone pointés. Il faut au moins 2 points, mais deux peuvent laisser plusieurs candidats ; trois suffisent généralement. La tolérance angulaire est de 2°, puis de 5° si rien n'est trouvé. Jusqu'à 10 candidats sont écrits dans le même tableau de candidats.
-- **Clear** : supprime tous les points pointés, les indices saisis et les candidats de la dernière recherche par axes de zone (sans annulation). Le chargement d'une nouvelle image expérimentale a le même effet.
+- **+ géométrie** : optimise le centre du détecteur (X, Y, Z, mm) en même temps que l'orientation, en minimisant le résidu en pixels entre les positions prédites et pointées des axes de zone. Il faut au moins 4 points attribués ; la sélection d'un candidat applique alors aussi le centre du détecteur.
+- **Rechercher** : recherche les orientations qui expliquent les axes de zone pointés. Il faut au moins 2 points, mais deux peuvent laisser plusieurs candidats ; trois suffisent généralement. La tolérance angulaire est de 2°, puis de 5° si rien n'est trouvé. Jusqu'à 10 candidats sont écrits dans le même tableau de candidats.
+- **Effacer** : supprime tous les points pointés, les indices saisis et les candidats de la dernière recherche par axes de zone (sans annulation). Le chargement d'une nouvelle image expérimentale a le même effet.
 
 **Calibrer la géométrie** affine la géométrie du détecteur — centre de la figure (PC) et distance du détecteur (DD) — en alternance avec l'orientation, en maximisant la ZNCC entre les figures simulée et expérimentale. Cette fonction exige le master pattern. L'inclinaison et le côté (+Y ou −Y) du détecteur sont conservés, et le résultat est écrit dans les champs **Coordonnées du centre détecteur** X/Y/Z. Si le déplacement du centre de la figure reste assez faible pendant le balayage du faisceau du MEB, l'étalonnage effectué au début de l'expérience peut servir pour toute une série d'images.
 

@@ -69,7 +69,7 @@
     <value>Пря- мой</value>
   </data>
   <data name="checkBoxIgnoreMultipleDiffraction.Text" xml:space="preserve">
-    <value>Игнорировать запрещённые рефлексы</value>
+    <value>Без запрещённых рефлексов</value>
   </data>
   <data name="groupBoxSpot.Text" xml:space="preserve">
     <value>Информация о рефлексе</value>
@@ -84,7 +84,7 @@
     <value>Диапазон углов поиска</value>
   </data>
   <data name="buttonRefineThicknessAndDirection.Text" xml:space="preserve">
-    <value>Уточнить толщину &amp;&amp; направление (только для SAED)</value>
+    <value>Уточнить толщину &amp;&amp; направление (SAED)</value>
   </data>
   <data name="numericBoxPixelSize.HeaderText" xml:space="preserve">
     <value>Размер пикселя</value>
@@ -135,7 +135,7 @@
     <value>Щелчок правой кнопкой / двойной щелчок правой кнопкой : Уменьшить масштаб (×1/1.2; двойной щелчок считается за два)</value>
   </data>
   <data name="numericBoxAcceptableError.HeaderText" xml:space="preserve">
-    <value>Допустимая ошибка</value>
+    <value>Допуск</value>
   </data>
   <data name="toolStripMenuItem7.Text" xml:space="preserve">
     <value>Перетаскивание правой кнопкой рамки : Увеличить масштаб до выбранной области</value>
@@ -147,7 +147,7 @@
     <value>Стоп</value>
   </data>
   <data name="checkBoxGuideCircles.Text" xml:space="preserve">
-    <value>Показать направляющие окружности</value>
+    <value>Направляющие окружности</value>
   </data>
   <data name="numericBoxNearestNeighbor.HeaderText" xml:space="preserve">
     <value>Ближайший сосед  &gt;</value>
@@ -210,7 +210,7 @@
     <value>Оптика</value>
   </data>
   <data name="checkBoxShowDebyeRing.Text" xml:space="preserve">
-    <value>Показать кольца Дебая</value>
+    <value>Кольца Дебая</value>
   </data>
   <data name="buttonDonut.Text" xml:space="preserve">
     <value>Donut</value>
@@ -444,5 +444,14 @@
   </data>
   <data name="shortcutHint11ToolStripMenuItem.Text" xml:space="preserve">
     <value>Двойной щелчок по номеру рефлекса в таблице : Масштабировать к этому рефлексу (×2)</value>
+  </data>
+  <data name="groupBoxIndex.Text" xml:space="preserve">
+    <value>Индицирование</value>
+  </data>
+  <data name="saveCandidateListToolStripMenuItem.Text" xml:space="preserve">
+    <value>Список кандидатов (CSV)...</value>
+  </data>
+  <data name="copyCandidateListToolStripMenuItem.Text" xml:space="preserve">
+    <value>Список кандидатов (TSV)</value>
   </data>
 </root>

@@ -28,7 +28,7 @@ La vista 3-D utiliza la [navegación de vista](21-shortcuts.md) estándar de Rec
 ## Condiciones de cálculo
 
 - **Simular trayectorias** : inicia la ejecución de Monte Carlo. La barra de estado muestra el tiempo empleado en el cálculo de trayectorias, en el dibujo de los gráficos y en la representación 3-D.
-- **Number of trajectories** (100–1 000 000, por defecto 100 000) : cuántos electrones incidentes se siguen. Más electrones reducen el ruido estadístico de las distribuciones, a costa de un tiempo de ejecución que crece linealmente.
+- **Número de trayectorias** (100–1 000 000, por defecto 100 000) : cuántos electrones incidentes se siguen. Más electrones reducen el ruido estadístico de las distribuciones, a costa de un tiempo de ejecución que crece linealmente.
 - **Inclinación de la muestra** (°, de −90 a 0, por defecto 0) : inclinación de la superficie de la muestra alrededor del eje *X*. Déjela en 0 para incidencia normal; utilice **−70°** para reproducir la geometría del [simulador EBSD](12-ebsd-simulation.md), donde la gran inclinación aumenta el rendimiento de retrodispersión.
 - **Energía** (keV) / **Long. de onda** / **Unit** : energía cinética del electrón incidente y longitud de onda relativista correspondiente; al cambiar una se actualiza la otra. Durante el seguimiento, los parámetros de dispersión elástica e inelástica se evalúan con la energía que tiene el electrón en cada momento.
 

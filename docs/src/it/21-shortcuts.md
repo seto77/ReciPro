@@ -171,7 +171,7 @@ Le Informazioni di simmetria non hanno combinazioni speciali di tasti/mouse. Nel
 | Scorciatoia | Azione |
 |----------|--------|
 | Doppio clic sulla figura di Kikuchi | Seleziona la sotto-cella del rivelatore sotto il cursore e mostra le sue statistiche |
-| Con la selezione **Zone axis** attiva: doppio clic sinistro / clic sinistro / <kbd>CTRL</kbd> + clic destro sulla figura | Aggiungi un punto di asse di zona / seleziona / rimuovi il punto entro 5 pixel dello schermo |
+| Con la selezione **Asse di zona** attiva: doppio clic sinistro / clic sinistro / <kbd>CTRL</kbd> + clic destro sulla figura | Aggiungi un punto di asse di zona / seleziona / rimuovi il punto entro 5 pixel dello schermo |
 
 ### 20. Macro
 [Apri pagina →](20-macro/index.md)

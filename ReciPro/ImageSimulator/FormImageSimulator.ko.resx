@@ -1032,4 +1032,13 @@ TDS를 포함하려면 메인 창의 '원자 정보' 탭에서 '원자 변위 (B
 자동: '행렬 공유'에서는 렌즈 수차, 시료 두께, 결정에 맞추어 간격을 정합니다. 시간이 절약되면 간격이 넓은 방향만 계산하고 그 사이를 보간합니다. '입사 방향별'에서는 0.4 mrad를 쓰고, 수렴각이 작으면 더 촘촘한 간격을 씁니다.
 '자동'을 해제하면 '행렬 공유'는 이 간격의 모든 방향을 보간 없이 계산합니다. '자동'의 결과를 확인할 때 사용합니다.</value>
   </data>
+  <data name="radioButtonProjectedPotential.Text" xml:space="preserve">
+    <value>퍼텐셜</value>
+  </data>
+  <data name="checkBoxIntensityMax.Text" xml:space="preserve">
+    <value>최대</value>
+  </data>
+  <data name="checkBoxIntensityMin.Text" xml:space="preserve">
+    <value>최소</value>
+  </data>
 </root>

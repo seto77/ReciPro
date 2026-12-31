@@ -20,7 +20,7 @@ Esta página cobre as operações comuns a todos os modos e os **controles de ex
 |------|----------|------|
 | **HRTEM** | Imagens de franjas de rede de TEM de alta resolução | [Simulação HRTEM](1-hrtem-simulation.md) |
 | **STEM** | Imagens de microscopia eletrônica de transmissão por varredura (BF / ABF / LAADF / HAADF) | [Simulação STEM](2-stem-simulation.md) |
-| **Potential** | Potencial cristalino projetado ($U_g$ / $U'_g$) | [Simulação de potencial](3-potential-simulation.md) |
+| **Potencial** | Potencial cristalino projetado ($U_g$ / $U'_g$) | [Simulação de potencial](3-potential-simulation.md) |
 
 ---
 
@@ -52,7 +52,7 @@ Essas combinações também aparecem no menu **Dicas de atalhos** da janela.
 |------|------------|-----------|
 | Calcular uma imagem HRTEM | Defina **Modo de imagem** como **HRTEM** e ajuste a tensão de aceleração e o desfoco em **Condições TEM** | [Simulação HRTEM](1-hrtem-simulation.md), [Formação da imagem HRTEM](../appendix/a3-bloch-wave/hrtem.md) |
 | Calcular uma imagem STEM | Defina **Modo de imagem** como **STEM** e ajuste o ângulo de convergência e o detector em **Opções STEM** | [Simulação STEM](2-stem-simulation.md), [Cálculo STEM](../appendix/a3-bloch-wave/stem.md) |
-| Visualizar o potencial projetado | Defina **Modo de imagem** como **Potential** | [Simulação de potencial](3-potential-simulation.md) |
+| Visualizar o potencial projetado | Defina **Modo de imagem** como **Potencial** | [Simulação de potencial](3-potential-simulation.md) |
 | Gerar uma série de espessura / desfoco | No HRTEM, configure **Modo único/série** e as condições de imagem | [Simulação HRTEM](1-hrtem-simulation.md) |
 | Usar HAADF-STEM com TDS | Defina fatores de temperatura atômica diferentes de zero e mova o detector STEM para LAADF / HAADF | [Cálculo STEM](../appendix/a3-bloch-wave/stem.md) |
 
@@ -101,8 +101,8 @@ O painel no canto inferior esquerdo ajusta a aparência do resultado. As configu
 ![Normalização](../../assets/cap-pt-auto/FormImageSimulator.splitContainer1.panelDisplaySettings.groupBoxNormalization.png)
 
 - **Por imagem** : quando marcado, normaliza cada imagem separadamente (quando desmarcado, toda a série compartilha uma escala comum).
-- **Min** / **Max** : fixa o extremo inferior / superior da normalização no valor indicado à direita, em vez do mínimo / máximo da imagem.
-- **EDX comum** : exibido apenas enquanto um [mapa EDX](2-stem-simulation.md#stem-edx) é mostrado e a execução produziu mais de um canal. Coloca os canais da mesma grandeza (vacâncias de camada interna ou fótons de raios X) numa mesma faixa de exibição. O extremo inferior da faixa de exibição dos mapas EDX é sempre 0, e o extremo superior segue **Por imagem** / **EDX comum** (**Min** / **Max** não se aplicam).
+- **Mín** / **Máx** : fixa o extremo inferior / superior da normalização no valor indicado à direita, em vez do mínimo / máximo da imagem.
+- **EDX comum** : exibido apenas enquanto um [mapa EDX](2-stem-simulation.md#stem-edx) é mostrado e a execução produziu mais de um canal. Coloca os canais da mesma grandeza (vacâncias de camada interna ou fótons de raios X) numa mesma faixa de exibição. O extremo inferior da faixa de exibição dos mapas EDX é sempre 0, e o extremo superior segue **Por imagem** / **EDX comum** (**Mín** / **Máx** não se aplicam).
 - Este grupo fica oculto no modo Potencial.
 
 ### Imagem STEM
@@ -157,7 +157,7 @@ As predefinições de microscópio (ARM300F, 2100F, …) ficam no menu de clique
 
 - **Salvar imagem** : salva **Como imagem (formato PNG)...**, **Como imagem (formato TIFF)...** ou **Como metarquivo (EMF/SVG/PDF)...**. **Salvar individualmente no modo de imagem em série** (ativado por padrão) grava cada painel em seu próprio arquivo, em vez de uma única imagem em mosaico.
     - PNG e o metarquivo (EMF, SVG ou PDF, conforme o tipo de arquivo escolhido na caixa de diálogo de salvamento) salvam o que é exibido (faixa de exibição e escala de cores).
-    - O TIFF sempre grava um arquivo de ponto flutuante por painel. Os valores de pixel refletem a **Normalização** e o **Desfoque gaussiano (FWHM)**, mas não a faixa de exibição de **Ajustar**; com os valores padrão (**Min** 0, **Max** 1, **Por imagem**), a escala de cada imagem é ajustada para 0–1, exceto nos mapas EDX. Para exportar os valores originais do cálculo, desative **Min**, **Max** e **Desfoque gaussiano (FWHM)**.
+    - O TIFF sempre grava um arquivo de ponto flutuante por painel. Os valores de pixel refletem a **Normalização** e o **Desfoque gaussiano (FWHM)**, mas não a faixa de exibição de **Ajustar**; com os valores padrão (**Mín** 0, **Máx** 1, **Por imagem**), a escala de cada imagem é ajustada para 0–1, exceto nos mapas EDX. Para exportar os valores originais do cálculo, desative **Mín**, **Máx** e **Desfoque gaussiano (FWHM)**.
     - A etiqueta TIFF *ImageDescription* indica o que representam os valores dos pixels (grandeza, se foram escalados para exibição, desfoque), além da espessura, do desfoco e do tamanho do pixel. Nas imagens STEM e HRTEM, ela também registra as condições do cálculo e a versão do ReciPro; as funções de macro `STEM.RunInfo()` e `HRTEM.RunInfo()` retornam essas condições como texto.
 - **Copiar imagem** : copia para a área de transferência **como imagem** ou **como metarquivo (EMF)**.
 - **Sobrepor símbolos** (ativado por padrão) : Sobrepõe a célula unitária, os rótulos e a barra de escala nos arquivos PNG, EMF, SVG e PDF e nas imagens da área de transferência. O TIFF mantém os valores sem sobreposições.

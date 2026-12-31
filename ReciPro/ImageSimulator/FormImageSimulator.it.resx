@@ -1026,4 +1026,7 @@ Per includerla, inserire i parametri nella finestra principale, in «Info atomi�
 «Auto»: con «Matrice comune» il passo è scelto in base alle aberrazioni della lente, allo spessore del campione e al cristallo. Se fa risparmiare tempo, si calcolano solo direzioni più distanziate e si interpola fra esse. «Per direzione» usa 0,4 mrad, o un passo più fine se l'angolo di convergenza è piccolo.
 Senza «Auto», «Matrice comune» calcola tutte le direzioni con questo passo, senza interpolazione. Usare questa impostazione per verificare il risultato di «Auto».</value>
   </data>
+  <data name="radioButtonProjectedPotential.Text" xml:space="preserve">
+    <value>Potenziale</value>
+  </data>
 </root>

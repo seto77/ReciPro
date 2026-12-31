@@ -293,9 +293,9 @@ Mesh-Unterteilung und Kantenglättung. Höhere Qualität ist langsamer.
 
 Algorithmus für durchscheinende Atome und Polyeder.
 
-- **Approximate (Z depth sorting, OpenGL 4.1+)**: schnell, kann aber ungenau sein, wenn sich viele durchscheinende Objekte überlappen.
-- **High quality (dual depth peeling, OpenGL 4.1+)**: reihenfolgeunabhängige Transparenz. Wird nur angezeigt, wenn **Werkzeuge ▸ Enable DDP** aktiviert ist (standardmäßig an, wenn PPLL nicht verfügbar ist). Die Anzahl der Peeling-Durchgänge folgt der Einstellung [Renderqualität](#renderqualität).
-- **High quality (per-pixel linked list, OpenGL 4.3+)**: exakte reihenfolgeunabhängige Transparenz, für jedes Pixel berechnet. Wird nur angezeigt, wenn die GPU OpenGL 4.3 unterstützt. Langsam; eine dedizierte GPU wird empfohlen.
+- **Näherung (Z depth sorting, OpenGL 4.1+)**: schnell, kann aber ungenau sein, wenn sich viele durchscheinende Objekte überlappen.
+- **Hohe Qualität (dual depth peeling, OpenGL 4.1+)**: reihenfolgeunabhängige Transparenz. Wird nur angezeigt, wenn **Werkzeuge ▸ Enable DDP** aktiviert ist (standardmäßig an, wenn PPLL nicht verfügbar ist). Die Anzahl der Peeling-Durchgänge folgt der Einstellung [Renderqualität](#renderqualität).
+- **Hohe Qualität (per-pixel linked list, OpenGL 4.3+)**: exakte reihenfolgeunabhängige Transparenz, für jedes Pixel berechnet. Wird nur angezeigt, wenn die GPU OpenGL 4.3 unterstützt. Langsam; eine dedizierte GPU wird empfohlen.
 
 ### Symmetrieelemente
 

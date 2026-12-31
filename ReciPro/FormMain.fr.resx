@@ -499,4 +499,12 @@ ci-dessus par le nouveau cristal ci-dessous.</value>
   <data name="toolStripMenuItemMcpSetup.ToolTipText" xml:space="preserve">
     <value>Gérer ReciPro dans les assistants IA</value>
   </data>
+  <data name="editorToolStripMenuItem.Text" xml:space="preserve">
+    <value>&amp;Éditeur</value>
+  </data>
+  <data name="toolStripMenuItemMacroPipeListener.ToolTipText" xml:space="preserve">
+    <value>Écoute sur le canal nommé 'ReciPro.Macro.v1' et exécute les macros IronPython envoyées par des programmes externes.
+Requête : texte de la macro en UTF-8 terminé par un octet NUL. Réponse : JSON {"output","error"} jusqu'à EOF.
+Remarque : si cette option est activée, tout processus du même utilisateur peut exécuter du code de macro dans ReciPro.</value>
+  </data>
 </root>

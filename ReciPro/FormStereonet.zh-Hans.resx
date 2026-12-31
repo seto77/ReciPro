@@ -772,4 +772,7 @@
   <data name="shortcutHint08ToolStripMenuItem.Text" xml:space="preserve">
     <value>移动鼠标（不按任何按键） : 读取光标下的 (hkl)/[uvw]——用于标定测得的衍射斑点（下半球也可）</value>
   </data>
+  <data name="buttonYusaModeStart.Text" xml:space="preserve">
+    <value>开始</value>
+  </data>
 </root>

@@ -274,4 +274,8 @@
   <data name="colorControlGeneralAxis.FooterText" xml:space="preserve">
     <value>일반 축</value>
   </data>
+  <data name="indexControl.ToolTip" xml:space="preserve">
+    <value>정대축 지수 [u v w]의 상한입니다.
+이 값까지의 정대축을 스테레오넷에 그립니다.</value>
+  </data>
 </root>

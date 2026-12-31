@@ -96,7 +96,7 @@ Les étiquettes superposées aux taches sont sélectionnées dans la [barre d'ou
 
 | Label | Contenu |
 |-------|---------|
-| **Index** | indices de Miller $(hkl)$ ; quatre indices $(hkil)$ lorsque **Options ▸ Utiliser l'indice de Miller-Bravais (hkil)** est activé dans la fenêtre principale et que le cristal utilise des axes hexagonaux (les étiquettes des lignes de Kikuchi, des anneaux de Debye et de la vue 3-D suivent le même réglage) |
+| **Indices** | indices de Miller $(hkl)$ ; quatre indices $(hkil)$ lorsque **Options ▸ Utiliser l'indice de Miller-Bravais (hkil)** est activé dans la fenêtre principale et que le cristal utilise des axes hexagonaux (les étiquettes des lignes de Kikuchi, des anneaux de Debye et de la vue 3-D suivent le même réglage) |
 | **d** | distance interréticulaire $d$ |
 | **1/d** | inverse de la distance interréticulaire $1/d$ |
 | **Distance** | distance sur le détecteur entre la tache et la tache transmise (directe) (mm). Elle reste valable pour un détecteur incliné et la chambre de précession des rayons X. En Back Laue, elle est mesurée depuis le trou du faisceau. Non affichée lorsque le faisceau transmis manque le détecteur |

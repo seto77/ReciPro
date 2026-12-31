@@ -171,7 +171,7 @@ A Informação de simetria não tem combinações especiais de tecla/mouse. Na I
 | Atalho | Ação |
 |----------|--------|
 | Clique duplo no padrão de Kikuchi | Selecionar a subcélula do detector sob o cursor e mostrar suas estatísticas |
-| Com a seleção **Zone axis** ativada: clique duplo esquerdo / clique esquerdo / <kbd>CTRL</kbd> + clique direito no padrão | Adicionar um ponto de eixo de zona / selecionar / remover o ponto a até 5 pixels de tela |
+| Com a seleção **Eixo de zona** ativada: clique duplo esquerdo / clique esquerdo / <kbd>CTRL</kbd> + clique direito no padrão | Adicionar um ponto de eixo de zona / selecionar / remover o ponto a até 5 pixels de tela |
 
 ### 20. Macro
 [Abrir página →](20-macro/index.md)

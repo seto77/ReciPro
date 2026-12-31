@@ -96,7 +96,7 @@ Os rótulos sobrepostos aos spots são selecionados na [barra de ferramentas](in
 
 | Rótulo | Conteúdo |
 |-------|---------|
-| **Index** | índices de Miller $(hkl)$; quatro índices $(hkil)$ quando **Opções ▸ Usar índice de Miller-Bravais (hkil)** da janela principal está ativado e o cristal usa eixos hexagonais (os rótulos das linhas de Kikuchi, dos anéis de Debye e da vista 3-D seguem a mesma configuração) |
+| **Índices** | índices de Miller $(hkl)$; quatro índices $(hkil)$ quando **Opções ▸ Usar índice de Miller-Bravais (hkil)** da janela principal está ativado e o cristal usa eixos hexagonais (os rótulos das linhas de Kikuchi, dos anéis de Debye e da vista 3-D seguem a mesma configuração) |
 | **d** | distância interplanar $d$ |
 | **1/d** | inverso da distância interplanar $1/d$ |
 | **Distância** | distância no detector entre o spot e o spot transmitido (direto) (mm). Vale também para um detector inclinado e para a câmera de precessão de raios X. No Retro-Laue, é medida a partir do orifício do feixe. Não é exibida quando o feixe transmitido não atinge o detector |

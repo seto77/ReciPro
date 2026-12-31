@@ -271,4 +271,7 @@ fest; höhere Energie ergibt tiefere Eindringtiefe.</value>
     <value>Das Zentrum des Stereonetzes entspricht der Richtung
 der Oberflächennormalen.</value>
   </data>
+  <data name="numericBoxCalcNum.HeaderText" xml:space="preserve">
+    <value>Anzahl der Trajektorien</value>
+  </data>
 </root>

@@ -205,4 +205,8 @@ korrigiert. Nur Anzeige.</value>
 Kristallpotential-Spalten: Vg in Energieeinheiten
 (eV) oder Ug in inverser Länge zum Quadrat (nm⁻²).</value>
   </data>
+  <data name="buttonSaveAsFile.ToolTip" xml:space="preserve">
+    <value>Die gesamte Reflextabelle (sichtbare Spalten,
+kommagetrennt) als CSV-Datei speichern.</value>
+  </data>
 </root>

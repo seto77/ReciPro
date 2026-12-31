@@ -78,7 +78,7 @@ Ogni curva ha la propria casella: $\sin\chi$, $\cos\chi$, $E_\text{s}$, $E_\text
 
 $$E_\text{s}(u)=\exp\!\left[-\pi^2\beta^2u^2\left(\Delta f+C_s\lambda^2u^2\right)^2\right],\qquad E_\text{c}(u)=\exp\!\left[-\tfrac{1}{2}\pi^2\lambda^2\delta^2u^4\right].$$
 
-**u max** (nm⁻¹, predefinito 6) imposta il limite superiore dell'asse orizzontale. **Copia** copia negli appunti le curve tracciate come testo separato da tabulazioni. La finestra è disponibile anche in modalità STEM (vedere [Simulazione STEM](2-stem-simulation.md#ctf-stem)); è disabilitata in modalità Potential.
+**u max** (nm⁻¹, predefinito 6) imposta il limite superiore dell'asse orizzontale. **Copia** copia negli appunti le curve tracciate come testo separato da tabulazioni. La finestra è disponibile anche in modalità STEM (vedere [Simulazione STEM](2-stem-simulation.md#ctf-stem)); è disabilitata in modalità **Potenziale**.
 
 ---
 

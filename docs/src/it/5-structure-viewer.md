@@ -162,7 +162,7 @@ L'elenco degli atomi nel cristallo. Usa **Aggiungi / Sostituisci / Elimina** per
 #### Elemento e posizione
 
 - **Etichetta**: etichetta a testo libero per l'atomo (usata nelle legende e nei tooltip).
-- **Element**: elemento chimico / stato di ionizzazione.
+- **Elemento**: elemento chimico / stato di ionizzazione.
 - **X, Y, Z**: coordinate frazionarie. Numeri reali in 0–1, oppure frazioni come `1/2` o `2/3`.
 - **Occ**: occupazione, un numero reale 0–1.
 
@@ -178,7 +178,7 @@ Sposta ogni atomo dello stesso scostamento frazionario. Premi un pulsante preimp
 
 Raggio, colore e materiale per ciascun atomo.
 
-- **Radius**: raggio atomico disegnato.
+- **Raggio**: raggio atomico disegnato.
 - **Colore**: colore della superficie.
 - **Material**: proprietà di texture / materiale usate dallo shader OpenGL.
 - **Applica allo stesso elemento** copia il raggio, il colore, il materiale e lo stato di visibilità dell'etichetta su tutti gli atomi dello stesso elemento.
@@ -198,7 +198,7 @@ Tutte le regole di legame/poliedro registrate per il cristallo. Usa **Aggiungi /
 - **Mostra legami**: disegna i legami di questa regola (la casella di controllo sopra le impostazioni del legame).
 - **Atomi del legame** **(centro)** - **(vertice)**: specie elementari alle due estremità del legame; per un poliedro, l'atomo centrale e gli atomi ai vertici.
 - **Lunghezza tra** … **-** … (Å): limiti inferiore e superiore della lunghezza del legame.
-- **Radius** (Å): spessore disegnato del legame (raggio del cilindro).
+- **Raggio** (Å): spessore disegnato del legame (raggio del cilindro).
 - **Opacità**: opacità del legame (0 = trasparente, 1 = opaco).
 
 #### Proprietà del poliedro
@@ -293,9 +293,9 @@ Suddivisione della mesh e anti-aliasing. Una qualità più alta è più lenta.
 
 Algoritmo usato per gli atomi e i poliedri traslucidi.
 
-- **Approximate (Z depth sorting, OpenGL 4.1+)**: veloce ma può essere impreciso quando molti oggetti traslucidi si sovrappongono.
-- **High quality (dual depth peeling, OpenGL 4.1+)**: trasparenza indipendente dall'ordine. Compare solo quando **Strumenti ▸ Enable DDP** è attivo (attivo per impostazione predefinita quando PPLL non è disponibile). Il numero di passate di peeling segue l'impostazione di [Qualità di rendering](#qualità-di-rendering).
-- **High quality (per-pixel linked list, OpenGL 4.3+)**: trasparenza esatta indipendente dall'ordine, calcolata per ogni pixel. Compare solo quando la GPU supporta OpenGL 4.3. Lenta; si consiglia una GPU dedicata.
+- **Approssimata (Z depth sorting, OpenGL 4.1+)**: veloce ma può essere impreciso quando molti oggetti traslucidi si sovrappongono.
+- **Alta qualità (dual depth peeling, OpenGL 4.1+)**: trasparenza indipendente dall'ordine. Compare solo quando **Strumenti ▸ Enable DDP** è attivo (attivo per impostazione predefinita quando PPLL non è disponibile). Il numero di passate di peeling segue l'impostazione di [Qualità di rendering](#qualità-di-rendering).
+- **Alta qualità (per-pixel linked list, OpenGL 4.3+)**: trasparenza esatta indipendente dall'ordine, calcolata per ogni pixel. Compare solo quando la GPU supporta OpenGL 4.3. Lenta; si consiglia una GPU dedicata.
 
 ### Elementi di simmetria
 

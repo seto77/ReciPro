@@ -171,7 +171,7 @@ La Información de simetría no tiene combinaciones especiales de teclas/ratón.
 | Atajo | Acción |
 |----------|--------|
 | Doble clic en el patrón de Kikuchi | Elegir la subcelda del detector bajo el cursor y mostrar sus estadísticas |
-| Con la selección **Zone axis** activada: doble clic izquierdo / clic izquierdo / <kbd>CTRL</kbd> + clic derecho sobre el patrón | Añadir un punto de eje de zona / seleccionarlo / eliminar el punto situado a menos de 5 píxeles de pantalla |
+| Con la selección **Eje de zona** activada: doble clic izquierdo / clic izquierdo / <kbd>CTRL</kbd> + clic derecho sobre el patrón | Añadir un punto de eje de zona / seleccionarlo / eliminar el punto situado a menos de 5 píxeles de pantalla |
 
 ### 20. Macro
 [Abrir página →](20-macro/index.md)

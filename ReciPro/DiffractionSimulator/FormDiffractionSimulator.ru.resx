@@ -1318,4 +1318,19 @@ B = 0,5 Å² (0,005 нм²) используется и в диффузном
   <data name="shortcutHint10ToolStripMenuItem.Text" xml:space="preserve">
     <value>Двойной щелчок правой кнопкой по активной кнопке слоя : Включить и выключить мигание этого слоя</value>
   </data>
+  <data name="toolStripButtonIndexLabels.Text" xml:space="preserve">
+    <value>Индексы</value>
+  </data>
+  <data name="checkBoxMousePositionDetailes.Text" xml:space="preserve">
+    <value>Детали</value>
+  </data>
+  <data name="comboBoxCenter.Items" xml:space="preserve">
+    <value>осн. перпенд.</value>
+  </data>
+  <data name="comboBoxCenter.Items1" xml:space="preserve">
+    <value>прямой рефлекс</value>
+  </data>
+  <data name="comboBoxCenter.Items2" xml:space="preserve">
+    <value>детектор</value>
+  </data>
 </root>

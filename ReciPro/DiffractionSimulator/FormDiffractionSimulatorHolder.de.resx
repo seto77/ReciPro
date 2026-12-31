@@ -279,4 +279,8 @@ symmetrieäquivalente Zonenachsen für jeden Index erzeugt.</value>
   <data name="colorControlGeneralAxis.FooterText" xml:space="preserve">
     <value>Allgemeine Achsen</value>
   </data>
+  <data name="indexControl.ToolTip" xml:space="preserve">
+    <value>Obergrenzen der Zonenachsenindizes [u v w];
+Zonenachsen bis zu diesen Werten werden im Stereonetz gezeichnet.</value>
+  </data>
 </root>

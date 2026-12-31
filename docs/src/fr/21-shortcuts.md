@@ -171,7 +171,7 @@ Les Informations de symétrie n'ont pas de combinaisons clavier/souris particuli
 | Raccourci | Action |
 |----------|--------|
 | Double-clic sur la figure de Kikuchi | Sélectionner la sous-cellule du détecteur sous le curseur et afficher ses statistiques |
-| Avec la sélection **Zone axis** activée : double-clic gauche / clic gauche / <kbd>CTRL</kbd> + clic droit sur la figure | Ajouter un point d'axe de zone / sélectionner / supprimer le point situé à moins de 5 pixels écran |
+| Avec la sélection **Axe de zone** activée : double-clic gauche / clic gauche / <kbd>CTRL</kbd> + clic droit sur la figure | Ajouter un point d'axe de zone / sélectionner / supprimer le point situé à moins de 5 pixels écran |
 
 ### 20. Macro
 [Ouvrir la page →](20-macro/index.md)

@@ -27,7 +27,7 @@ Cette fenêtre n'a pas de combinaison de touches particulière. <kbd>F1</kbd> ou
 ![Wave Length Control](../assets/cap-fr-auto/FormBeamInteraction.waveLengthControl.png)
 
 - **Rayons X / Électrons / Neutrons** : le type de faisceau incident.
-- Pour les **Rayons X**, le choix de l'**Element** (matériau de l'anode) et de la raie caractéristique (Kα, etc.) fixe la longueur d'onde de cette raie.
+- Pour les **Rayons X**, le choix de l'**Élément** (matériau de l'anode) et de la raie caractéristique (Kα, etc.) fixe la longueur d'onde de cette raie.
 - Les champs **Énergie** (keV pour les rayons X et les électrons, meV pour les neutrons) et **Long. d'onde** (Å ou nm) sont liés ; modifier l'un actualise l'autre.
 - **Unit (Å / nm)** change l'unité de longueur utilisée pour les distances d et les grandeurs similaires.
 - Changer de faisceau restaure les réglages utilisés en dernier avec ce faisceau. Les réglages initiaux sont Cu Kα pour les rayons X, 200 keV pour les électrons et 25,3 meV (neutrons thermiques). Ils ne sont pas conservés après la fermeture de ReciPro.
@@ -73,7 +73,7 @@ Le tableau donne les réflexions du cristal, avec leur **facteur de structure** 
 | **F_inv** | partie imaginaire du facteur de structure |
 | **\|F\|** | amplitude du facteur de structure ($= \sqrt{F_\text{real}^2 + F_\text{inv}^2}$) |
 | **F^2** | intensité du facteur de structure ($\lvert F\rvert^2$) |
-| **Rel. Int. (%)** | intensité relative, la réflexion la plus forte étant fixée à 100 |
+| **Int. rel. (%)** | intensité relative, la réflexion la plus forte étant fixée à 100 |
 | **Condition** | conditions de réflexion non satisfaites (colonne visible uniquement si *Masquer les plans interdits* est décoché) |
 | **i** | l'indice de Miller–Bravais redondant $i=-(h+k)$ (affiché seulement lorsque **Options ▸ Utiliser l'indice de Miller-Bravais (hkil)** est activé dans la fenêtre principale et que le cristal est hexagonal, ou trigonal en axes hexagonaux) |
 
@@ -157,7 +157,7 @@ L'émission de **fluorescence** caractéristique de l'échantillon (faisceau de 
 
 Le diagramme **Raies d'émission EDX (liste de référence ; excitation non prise en compte)** trace les raies caractéristiques (Kα1, Kα2, Kβ1, Lα1, Lα2, Lβ1) de chaque élément sous forme de bâtons à leurs énergies de photons, avec une hauteur proportionnelle au produit fraction atomique × rapport de branchement radiatif × rendement de fluorescence. La section efficace d'excitation et l'efficacité du détecteur ne sont pas modélisées, de sorte que la « raie la plus intense » n'est pas forcément la plus forte d'un spectre mesuré.
 
-Le tableau inférieur liste, par raie, l'élément, le nom de la raie, l'énergie **E keV**, l'intensité relative **Rel.I** (la part de cette raie parmi les transitions radiatives qui comblent une lacune de sa couche, en %) et le rendement de fluorescence **ω**. Le tableau scalaire indique le rendement de la couche K **ω_K** de chaque élément, la **raie la plus intense (excit. ignorée)** et la **source** des valeurs : *xraylib (E, I, ω)* lorsque toutes proviennent de xraylib, ou *internal (E only)* pour les énergies des raies issues de la table interne.
+Le tableau inférieur liste, par raie, l'élément, le nom de la raie, l'énergie **E keV**, l'intensité relative **I rel.** (la part de cette raie parmi les transitions radiatives qui comblent une lacune de sa couche, en %) et le rendement de fluorescence **ω**. Le tableau scalaire indique le rendement de la couche K **ω_K** de chaque élément, la **raie la plus intense (excit. ignorée)** et la **source** des valeurs : *xraylib (E, I, ω)* lorsque toutes proviennent de xraylib, ou *internal (E only)* pour les énergies des raies issues de la table interne.
 
 ---
 

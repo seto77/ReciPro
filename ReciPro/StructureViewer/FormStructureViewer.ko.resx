@@ -908,4 +908,19 @@
   <data name="shortcutHint09ToolStripMenuItem.Text" xml:space="preserve">
     <value>광원 기즈모 왼쪽 드래그 : 조명 방향 변경</value>
   </data>
+  <data name="label10.Text" xml:space="preserve">
+    <value>평행 이동</value>
+  </data>
+  <data name="tabPageInformation.Text" xml:space="preserve">
+    <value>정보</value>
+  </data>
+  <data name="comboBoxTransparency.Items" xml:space="preserve">
+    <value>근사 (Z depth sorting, OpenGL 4.1+)</value>
+  </data>
+  <data name="comboBoxTransparency.Items1" xml:space="preserve">
+    <value>고품질 (dual depth peeling, OpenGL 4.1+)</value>
+  </data>
+  <data name="comboBoxTransparency.Items2" xml:space="preserve">
+    <value>고품질 (per-pixel linked list, OpenGL 4.3+)</value>
+  </data>
 </root>

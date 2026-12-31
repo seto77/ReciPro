@@ -28,7 +28,7 @@ La vista 3-D utilizza la [navigazione della vista](21-shortcuts.md) standard di 
 ## Condizioni di calcolo
 
 - **Simula traiettorie** : avvia la simulazione Monte-Carlo. La barra di stato riporta i tempi trascorsi per il calcolo delle traiettorie, per il disegno dei grafici e per il rendering 3-D.
-- **Number of trajectories** (100–1.000.000, predefinito 100.000) : quanti elettroni incidenti seguire. Un numero maggiore di elettroni riduce il rumore statistico delle distribuzioni, con un tempo di esecuzione che cresce linearmente.
+- **Numero di traiettorie** (100–1.000.000, predefinito 100.000) : quanti elettroni incidenti seguire. Un numero maggiore di elettroni riduce il rumore statistico delle distribuzioni, con un tempo di esecuzione che cresce linearmente.
 - **Inclinazione campione** (°, da −90 a 0, predefinito 0) : inclinazione della superficie del campione attorno all'asse *X*. Lasciarla a 0 per l'incidenza normale; usare **−70°** per riprodurre la geometria del [simulatore EBSD](12-ebsd-simulation.md), dove la forte inclinazione aumenta la resa di retrodiffusione.
 - **Energia** (keV) / **Lungh. d'onda** / **Unit** : l'energia cinetica degli elettroni incidenti e la corrispondente lunghezza d'onda relativistica; modificando l'una si aggiorna l'altra. Durante il tracciamento, i parametri della diffusione elastica e anelastica sono valutati all'energia che l'elettrone ha in quel momento.
 

@@ -92,7 +92,7 @@ UI 언어를 선택합니다: English, 日本語, Deutsch, Français, Español, 
 
 ### Macro
 
-**Editor** 는 [매크로](20-macro/index.md) 창을 열어 Python 스타일 스크립트로 ReciPro 작업을 자동화합니다 ([내장 함수](20-macro/1-built-in-functions.md), [예제](20-macro/2-examples.md)). 등록된 매크로는 **Editor** 아래에도 나열되며, 선택하면 바로 실행됩니다.
+**에디터** 는 [매크로](20-macro/index.md) 창을 열어 Python 스타일 스크립트로 ReciPro 작업을 자동화합니다 ([내장 함수](20-macro/1-built-in-functions.md), [예제](20-macro/2-examples.md)). 등록된 매크로는 **에디터** 아래에도 나열되며, 선택하면 바로 실행됩니다.
 
 ---
 
@@ -157,7 +157,7 @@ UI 언어를 선택합니다: English, 日本語, Deutsch, Français, Español, 
 
 ![Crystal Control](../assets/cap-ko-auto/FormMain.toolStripContainer1.splitContainer.groupBoxCrystalInformation.crystalControl.png)
 
-패널 상단에는 항상 **Name** (결정 이름), **화학식** (원자 목록에서 계산), **Z** (단위 격자당 화학식 단위 수), **색** (3D 구조 뷰와 회절 프로파일 곡선의 표시 색)이 표시됩니다. **대칭 정보** · **빔 상호작용** 버튼은 각각 [대칭 정보](2-symmetry-information.md) · [빔 상호작용](3-beam-interaction.md) 창을 엽니다.
+패널 상단에는 항상 **이름** (결정 이름), **화학식** (원자 목록에서 계산), **Z** (단위 격자당 화학식 단위 수), **색** (3D 구조 뷰와 회절 프로파일 곡선의 표시 색)이 표시됩니다. **대칭 정보** · **빔 상호작용** 버튼은 각각 [대칭 정보](2-symmetry-information.md) · [빔 상호작용](3-beam-interaction.md) 창을 엽니다.
 
 ### 기본 정보 탭 {#basic-info-tab}
 
@@ -199,7 +199,7 @@ UI 언어를 선택합니다: English, 日本語, Deutsch, Français, Español, 
 
 | 항목 | 설명 |
 |------|------|
-| Notation | U 또는 B 표기법 사용. 표기를 바꾸면 표시된 값이 환산됩니다 ($B = 8\pi^2 U$). |
+| 표기 | U 또는 B 표기법 사용. 표기를 바꾸면 표시된 값이 환산됩니다 ($B = 8\pi^2 U$). |
 | 모델 | **등방성** 또는 **이방성**을 선택합니다. 이방성 변위 파라미터만 있는 원자의 모델을 **등방성**으로 바꾸면 등가 등방성 변위 파라미터가 자동으로 입력됩니다. |
 | U##, β## | 비등방성의 경우 각 성분을 입력: U 표기는 $U_{ij}$ (Å²), B 표기는 무차원 $\beta_{ij} = 2\pi^2 a^*_i a^*_j U_{ij}$ (AMCSD 파일의 B(i,j)와 같음). |
 

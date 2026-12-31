@@ -445,4 +445,13 @@ l'indexation (par défaut : électrons, 200 kV).</value>
   <data name="shortcutHint11ToolStripMenuItem.Text" xml:space="preserve">
     <value>Double-clic sur le numéro d'une tache dans le tableau : Zoomer sur cette tache (×2)</value>
   </data>
+  <data name="groupBoxIndex.Text" xml:space="preserve">
+    <value>Indexation</value>
+  </data>
+  <data name="saveCandidateListToolStripMenuItem.Text" xml:space="preserve">
+    <value>Liste des candidats (CSV)...</value>
+  </data>
+  <data name="copyCandidateListToolStripMenuItem.Text" xml:space="preserve">
+    <value>Liste des candidats (TSV)</value>
+  </data>
 </root>

@@ -92,7 +92,7 @@ ReciPro 启动时会打开此窗口。您可以在这里选择晶体、控制其
 
 ### 宏
 
-**Editor** 打开[宏](20-macro/index.md)窗口，使用 Python 风格的脚本自动化 ReciPro 操作（[内置函数](20-macro/1-built-in-functions.md)、[示例](20-macro/2-examples.md)）。已注册的宏也会列在 **Editor** 下方；选择其中一项即可直接运行。
+**编辑器(E)** 打开[宏](20-macro/index.md)窗口，使用 Python 风格的脚本自动化 ReciPro 操作（[内置函数](20-macro/1-built-in-functions.md)、[示例](20-macro/2-examples.md)）。已注册的宏也会列在 **编辑器(E)** 下方；选择其中一项即可直接运行。
 
 ---
 
@@ -157,7 +157,7 @@ ReciPro 启动时会打开此窗口。您可以在这里选择晶体、控制其
 
 ![Crystal Control](../assets/cap-zh-Hans-auto/FormMain.toolStripContainer1.splitContainer.groupBoxCrystalInformation.crystalControl.png)
 
-面板顶部始终显示 **Name**（晶体名称）、**化学式**（根据原子列表计算得出）、**Z**（每个晶胞中的化学式单位数）和 **颜色**（3D 结构视图和衍射轮廓曲线中的显示颜色）。**对称性信息** 和 **射束相互作用** 按钮分别打开[对称性信息](2-symmetry-information.md)和[射束相互作用](3-beam-interaction.md)窗口。
+面板顶部始终显示 **名称**（晶体名称）、**化学式**（根据原子列表计算得出）、**Z**（每个晶胞中的化学式单位数）和 **颜色**（3D 结构视图和衍射轮廓曲线中的显示颜色）。**对称性信息** 和 **射束相互作用** 按钮分别打开[对称性信息](2-symmetry-information.md)和[射束相互作用](3-beam-interaction.md)窗口。
 
 ### 基本信息选项卡 {#basic-info-tab}
 
@@ -199,7 +199,7 @@ ReciPro 启动时会打开此窗口。您可以在这里选择晶体、控制其
 
 | 项目 | 说明 |
 |------|------|
-| Notation | 使用 U 或 B 标记法。切换时会换算显示的数值（$B = 8\pi^2 U$）。 |
+| 记法 | 使用 U 或 B 标记法。切换时会换算显示的数值（$B = 8\pi^2 U$）。 |
 | 模型 | 可选 **各向同性** 或 **各向异性**。若某个原子只有各向异性位移参数，切换到 **各向同性** 时，程序会自动填入等效各向同性位移参数。 |
 | U##, β## | 对于各向异性情形，输入各个分量：U 标记法为 $U_{ij}$（Å²），B 标记法为无量纲的 $\beta_{ij} = 2\pi^2 a^*_i a^*_j U_{ij}$（与 AMCSD 文件中的 B(i,j) 相同）。 |
 

@@ -96,7 +96,7 @@ Die über den Spots eingeblendeten Beschriftungen werden in der [Symbolleiste](i
 
 | Label | Inhalt |
 |-------|---------|
-| **Index** | Miller-Indizes $(hkl)$; vier Indizes $(hkil)$, wenn im Hauptfenster **Optionen ▸ Miller-Bravais-Index (hkil) verwenden** aktiv ist und der Kristall hexagonale Achsen verwendet (die Beschriftungen der Kikuchi-Linien, der Debye-Ringe und der 3-D-Ansicht folgen derselben Einstellung) |
+| **Indizes** | Miller-Indizes $(hkl)$; vier Indizes $(hkil)$, wenn im Hauptfenster **Optionen ▸ Miller-Bravais-Index (hkil) verwenden** aktiv ist und der Kristall hexagonale Achsen verwendet (die Beschriftungen der Kikuchi-Linien, der Debye-Ringe und der 3-D-Ansicht folgen derselben Einstellung) |
 | **d** | Netzebenenabstand $d$ |
 | **1/d** | Kehrwert des Netzebenenabstands $1/d$ |
 | **Abstand** | Abstand auf dem Detektor vom Spot zum durchgehenden (Primärstrahl-)Reflex (mm). Er gilt auch für einen gekippten Detektor und die Röntgen-Präzessionskamera. Bei Rück-Laue wird er vom Strahlloch aus gemessen. Nicht angezeigt, wenn der durchgehende Strahl den Detektor verfehlt |

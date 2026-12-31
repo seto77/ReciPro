@@ -270,4 +270,7 @@ nm/µm 단위로 표시).</value>
   <data name="poleFigureControl.ToolTip" xml:space="preserve">
     <value>극점도의 중심은 표면 법선 방향에 해당합니다.</value>
   </data>
+  <data name="numericBoxCalcNum.HeaderText" xml:space="preserve">
+    <value>궤적 수</value>
+  </data>
 </root>

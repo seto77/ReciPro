@@ -1030,4 +1030,13 @@ sin(theta)/lambda (nm^-1) 表示；
 自動：「共用矩陣」依透鏡像差、試樣厚度和晶體決定步長。若能節省時間，則只求解間隔較大的方向，並在其間內插。「逐入射方向」使用 0.4 mrad，會聚角較小時使用更細的步長。
 取消「自動」後，「共用矩陣」以此步長求解所有方向，不進行內插。可用來檢查「自動」的結果。</value>
   </data>
+  <data name="radioButtonProjectedPotential.Text" xml:space="preserve">
+    <value>位能</value>
+  </data>
+  <data name="checkBoxIntensityMax.Text" xml:space="preserve">
+    <value>最大</value>
+  </data>
+  <data name="checkBoxIntensityMin.Text" xml:space="preserve">
+    <value>最小</value>
+  </data>
 </root>

@@ -305,4 +305,10 @@ base de haces (300 por defecto). No admite la absorción no local; en
 ese caso, o si la memoria no basta, se usa el método convencional (el
 motivo se muestra en la barra de estado).</value>
   </data>
+  <data name="label7.Text" xml:space="preserve">
+    <value>Máx</value>
+  </data>
+  <data name="label8.Text" xml:space="preserve">
+    <value>Mín</value>
+  </data>
 </root>

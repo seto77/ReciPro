@@ -198,4 +198,8 @@ Ug/U'g로 전환됩니다.</value>
 에너지 단위(eV)의 Vg 또는 역길이 제곱
 (nm⁻²)의 Ug 중에서 선택합니다.</value>
   </data>
+  <data name="buttonSaveAsFile.ToolTip" xml:space="preserve">
+    <value>전체 반사 표(표시 중인 열, 쉼표 구분)를
+CSV 파일로 저장합니다.</value>
+  </data>
 </root>

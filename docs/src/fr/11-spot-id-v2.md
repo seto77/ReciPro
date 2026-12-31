@@ -31,7 +31,7 @@ Ouvre une image de diffraction (le glisser-déposer fonctionne aussi). Les fichi
 
 **Enregistrer** sauvegarde l'image affichée au format PNG ou EMF (métafichier amélioré) ; **Copier** la place dans le presse-papiers sous forme de bitmap ou de métafichier amélioré.
 
-**Enregistrer ▸ Candidate list (CSV)...** exporte les orientations candidates trouvées par l'indexation, et **Copier ▸ Candidate list (TSV)** place le même tableau dans le presse-papiers : une ligne par candidat × grain, avec le rang, l'indice de grain, le nom du cristal, les angles d'Euler ZXZ (°), les neuf éléments de la matrice de rotation, le résidu quadratique moyen (nm⁻²), le nombre de taches attribuées et les attributions tache → (hkl). Le CSV utilise toujours le point comme séparateur décimal.
+**Enregistrer ▸ Liste des candidats (CSV)...** exporte les orientations candidates trouvées par l'indexation, et **Copier ▸ Liste des candidats (TSV)** place le même tableau dans le presse-papiers : une ligne par candidat × grain, avec le rang, l'indice de grain, le nom du cristal, les angles d'Euler ZXZ (°), les neuf éléments de la matrice de rotation, le résidu quadratique moyen (nm⁻²), le nombre de taches attribuées et les attributions tache → (hkl). Le CSV utilise toujours le point comme séparateur décimal.
 
 ---
 
@@ -75,7 +75,7 @@ La position de la fenêtre et l'étalonnage (source, énergie, longueur de camé
 
 ---
 
-## Index
+## Indexation
 
 ![Index](../assets/cap-fr-auto/FormSpotIDV2.splitContainer1.groupBoxIndex.png)
 

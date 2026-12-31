@@ -272,4 +272,7 @@ freamento; maior energia resulta em penetração mais profunda.</value>
     <value>O centro do estereograma corresponde à direção normal
 à superfície.</value>
   </data>
+  <data name="numericBoxCalcNum.HeaderText" xml:space="preserve">
+    <value>Número de trajetórias</value>
+  </data>
 </root>

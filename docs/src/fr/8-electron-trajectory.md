@@ -28,7 +28,7 @@ La vue 3-D utilise la [navigation de vue](21-shortcuts.md) standard de ReciPro, 
 ## Conditions de calcul
 
 - **Simuler les trajectoires** : lance le calcul de Monte-Carlo. La barre d'état indique le temps écoulé pour le calcul des trajectoires, le tracé des graphiques et le rendu 3-D.
-- **Number of trajectories** (100–1 000 000, 100 000 par défaut) : nombre d'électrons incidents à suivre. Davantage d'électrons réduisent le bruit statistique des distributions, au prix d'un temps d'exécution qui croît linéairement.
+- **Nombre de trajectoires** (100–1 000 000, 100 000 par défaut) : nombre d'électrons incidents à suivre. Davantage d'électrons réduisent le bruit statistique des distributions, au prix d'un temps d'exécution qui croît linéairement.
 - **Inclinaison de l'échantillon** (°, −90 à 0, 0 par défaut) : inclinaison de la surface de l'échantillon autour de l'axe *X*. Laissez 0 pour une incidence normale ; utilisez **−70°** pour reproduire la géométrie du [simulateur EBSD](12-ebsd-simulation.md), où la forte inclinaison augmente le rendement de rétrodiffusion.
 - **Énergie** (keV) / **Long. d'onde** / **Unit** : l'énergie cinétique des électrons incidents et la longueur d'onde relativiste correspondante ; modifier l'une met l'autre à jour. Au cours du suivi, les paramètres de diffusion élastique et inélastique sont évalués à l'énergie instantanée de l'électron.
 

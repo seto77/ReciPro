@@ -35,7 +35,7 @@ Le choix d'un **élément** et d'une **transition** fixe la longueur d'onde des 
 
 ### Rayonnement synchrotron
 
-Réglez **Element** sur **0: Custom** et entrez directement l'énergie (keV) ou la longueur d'onde (Å). Toute longueur d'onde peut être utilisée.
+Réglez **Élément** sur **0: Custom** et entrez directement l'énergie (keV) ou la longueur d'onde (Å). Toute longueur d'onde peut être utilisée.
 
 ---
 

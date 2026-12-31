@@ -670,7 +670,7 @@ verstärkt die Perspektive (Verkürzung).
 Nur aktiv, wenn die Projektion auf Perspektivisch gesetzt ist.</value>
   </data>
   <data name="comboBoxTransparency.ToolTip" xml:space="preserve">
-    <value>Modus für die Transparenzdarstellung: Näherungsweise (schnelle
+    <value>Modus für die Transparenzdarstellung: Näherung (schnelle
 Z-Tiefensortierung) oder eine hochwertige
 reihenfolgeunabhängige Methode (Dual Depth Peeling /
 Per-Pixel Linked List, die ein neueres OpenGL erfordern).</value>
@@ -918,5 +918,17 @@ der Ansicht (Ziehen mit rechter Maustaste/Mausrad).</value>
   </data>
   <data name="shortcutHint09ToolStripMenuItem.Text" xml:space="preserve">
     <value>Linksziehen am Licht-Gizmo : Die Beleuchtungsrichtung ändern</value>
+  </data>
+  <data name="label10.Text" xml:space="preserve">
+    <value>Verschiebung</value>
+  </data>
+  <data name="comboBoxTransparency.Items" xml:space="preserve">
+    <value>Näherung (Z depth sorting, OpenGL 4.1+)</value>
+  </data>
+  <data name="comboBoxTransparency.Items1" xml:space="preserve">
+    <value>Hohe Qualität (dual depth peeling, OpenGL 4.1+)</value>
+  </data>
+  <data name="comboBoxTransparency.Items2" xml:space="preserve">
+    <value>Hohe Qualität (per-pixel linked list, OpenGL 4.3+)</value>
   </data>
 </root>

@@ -272,4 +272,7 @@ pouvoir d'arrêt ; une énergie plus élevée donne une pénétration plus profo
     <value>Le centre de la projection stéréographique correspond
 à la direction normale à la surface.</value>
   </data>
+  <data name="numericBoxCalcNum.HeaderText" xml:space="preserve">
+    <value>Nombre de trajectoires</value>
+  </data>
 </root>

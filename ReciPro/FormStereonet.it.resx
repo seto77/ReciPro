@@ -774,4 +774,7 @@ più vicini alla posizione del cursore sulla proiezione stereografica.</value>
   <data name="shortcutHint08ToolStripMenuItem.Text" xml:space="preserve">
     <value>Muovi il mouse (senza pulsante) : Leggi i valori (hkl)/[uvw] sotto il cursore</value>
   </data>
+  <data name="buttonYusaModeStart.Text" xml:space="preserve">
+    <value>Avvia</value>
+  </data>
 </root>

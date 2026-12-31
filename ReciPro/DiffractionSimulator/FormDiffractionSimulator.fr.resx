@@ -1311,4 +1311,19 @@ calcul plus long.</value>
   <data name="shortcutHint10ToolStripMenuItem.Text" xml:space="preserve">
     <value>Double-clic droit sur un bouton de couche actif : Faire clignoter cette couche</value>
   </data>
+  <data name="toolStripButtonIndexLabels.Text" xml:space="preserve">
+    <value>Indices</value>
+  </data>
+  <data name="checkBoxMousePositionDetailes.Text" xml:space="preserve">
+    <value>Détails</value>
+  </data>
+  <data name="comboBoxCenter.Items" xml:space="preserve">
+    <value>pied de perpend.</value>
+  </data>
+  <data name="comboBoxCenter.Items1" xml:space="preserve">
+    <value>tache directe</value>
+  </data>
+  <data name="comboBoxCenter.Items2" xml:space="preserve">
+    <value>détecteur</value>
+  </data>
 </root>

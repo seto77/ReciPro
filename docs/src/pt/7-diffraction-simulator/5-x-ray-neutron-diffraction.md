@@ -35,7 +35,7 @@ A escolha de um **elemento** e de uma **transição** fixa o comprimento de onda
 
 ### Radiação síncrotron
 
-Defina **Element** como **0: Custom** e insira diretamente a energia (keV) ou o comprimento de onda (Å). Qualquer comprimento de onda pode ser usado.
+Defina **Elemento** como **0: Custom** e insira diretamente a energia (keV) ou o comprimento de onda (Å). Qualquer comprimento de onda pode ser usado.
 
 ---
 

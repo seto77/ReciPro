@@ -762,4 +762,7 @@ les plus proches de la position du curseur sur le canevas stéréographique.</va
   <data name="shortcutHint08ToolStripMenuItem.Text" xml:space="preserve">
     <value>Déplacer la souris (sans bouton) : Lire les (hkl)/[uvw] sous le curseur</value>
   </data>
+  <data name="buttonYusaModeStart.Text" xml:space="preserve">
+    <value>Démarrer</value>
+  </data>
 </root>

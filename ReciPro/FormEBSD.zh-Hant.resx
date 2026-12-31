@@ -1055,12 +1055,58 @@ Y 則針對排名較前的候選進行調整。適用於偵測器位置可能
     <value>在 2D master pattern 上拖曳／滾輪 : 平移／縮放影像</value>
   </data>
   <data name="shortcutHint10ToolStripMenuItem.Text" xml:space="preserve">
-    <value>左鍵雙擊（Zone axis 開啟時） : 新增點</value>
+    <value>左鍵雙擊（晶帶軸 開啟時） : 新增點</value>
   </data>
   <data name="shortcutHint11ToolStripMenuItem.Text" xml:space="preserve">
-    <value>左鍵點按（Zone axis 開啟時） : 選取點</value>
+    <value>左鍵點按（晶帶軸 開啟時） : 選取點</value>
   </data>
   <data name="shortcutHint12ToolStripMenuItem.Text" xml:space="preserve">
-    <value>Ctrl + 右鍵點按（Zone axis 開啟時） : 移除點</value>
+    <value>Ctrl + 右鍵點按（晶帶軸 開啟時） : 移除點</value>
+  </data>
+  <data name="checkBoxIndexingGeometry.Text" xml:space="preserve">
+    <value>+ 幾何</value>
+  </data>
+  <data name="checkBoxZoneAxisRefineGeometry.Text" xml:space="preserve">
+    <value>+ 幾何</value>
+  </data>
+  <data name="numericBoxEnergyFilter.HeaderText" xml:space="preserve">
+    <value>能量濾波  E &gt;</value>
+  </data>
+  <data name="checkBoxPickZoneAxis.Text" xml:space="preserve">
+    <value>晶帶軸</value>
+  </data>
+  <data name="buttonFindZoneAxis.Text" xml:space="preserve">
+    <value>搜尋</value>
+  </data>
+  <data name="buttonClearZoneAxis.Text" xml:space="preserve">
+    <value>清除</value>
+  </data>
+  <data name="checkBoxPickZoneAxis.ToolTip" xml:space="preserve">
+    <value>在實驗圖樣上選取菊池帶的交點（晶帶軸）。
+左鍵雙擊會新增點；左鍵點按會選取 5 個螢幕像素以內的點，
+即可輸入其 [u v w]；Ctrl + 右鍵點按會移除點。
+關閉時，雙擊用於選取偵測器單元。</value>
+  </data>
+  <data name="indexControlZoneAxis.ToolTip" xml:space="preserve">
+    <value>左鍵點按所選點的晶帶軸指數 [u v w]。
+保持 0 0 0 則由搜尋自行指派。
+輸入指數會限制搜尋，對低對稱晶體與高指數軸很有用。</value>
+  </data>
+  <data name="checkBoxZoneAxisRefineGeometry.ToolTip" xml:space="preserve">
+    <value>藉由使預測與選取的晶帶軸位置之間的像素殘差最小，
+將偵測器中心（X、Y、Z，mm）與取向一併最佳化。
+至少需要 4 個已指派的點。
+選取候選時，會同時套用精修後的幾何與取向。</value>
+  </data>
+  <data name="buttonFindZoneAxis.ToolTip" xml:space="preserve">
+    <value>搜尋能解釋所選晶帶軸的取向。
+通常三個點就足夠；兩個點時結果不唯一。
+結果會顯示在右側的候選清單中。</value>
+  </data>
+  <data name="buttonClearZoneAxis.ToolTip" xml:space="preserve">
+    <value>移除所有選取的晶帶軸及為其輸入的 [u v w]，
+並捨棄上一次晶帶軸搜尋的候選清單。
+載入新的實驗影像時也會執行相同的動作。
+此動作無法復原。</value>
   </data>
 </root>

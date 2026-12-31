@@ -204,4 +204,8 @@ corrección relativista. Solo lectura.</value>
 de potencial cristalino: Vg en unidades de energía
 (eV) o Ug en longitud recíproca al cuadrado (nm⁻²).</value>
   </data>
+  <data name="buttonSaveAsFile.ToolTip" xml:space="preserve">
+    <value>Guarda toda la tabla de reflexiones (columnas visibles,
+separadas por comas) en un archivo CSV.</value>
+  </data>
 </root>

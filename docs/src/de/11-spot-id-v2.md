@@ -31,7 +31,7 @@ Verschieben und Zoomen folgen der standardmäßigen [Bildansicht-Navigation](21-
 
 **Speichern** schreibt das angezeigte Bild als PNG oder Enhanced Metafile (EMF) in eine Datei; **Kopieren** legt es als Bitmap oder Enhanced Metafile in der Zwischenablage ab.
 
-**Speichern ▸ Candidate list (CSV)...** exportiert die durch die Indizierung gefundenen Orientierungskandidaten, **Kopieren ▸ Candidate list (TSV)** legt dieselbe Tabelle in die Zwischenablage: eine Zeile je Kandidat × Korn mit Rang, Kornindex, Kristallname, ZXZ-Eulerwinkeln (°), den neun Elementen der Rotationsmatrix, dem mittleren quadratischen Residuum (nm⁻²), der Zahl der zugeordneten Reflexe und den Zuordnungen Reflex → (hkl). Die CSV-Datei verwendet stets den Punkt als Dezimaltrennzeichen.
+**Speichern ▸ Kandidatenliste (CSV)...** exportiert die durch die Indizierung gefundenen Orientierungskandidaten, **Kopieren ▸ Kandidatenliste (TSV)** legt dieselbe Tabelle in die Zwischenablage: eine Zeile je Kandidat × Korn mit Rang, Kornindex, Kristallname, ZXZ-Eulerwinkeln (°), den neun Elementen der Rotationsmatrix, dem mittleren quadratischen Residuum (nm⁻²), der Zahl der zugeordneten Reflexe und den Zuordnungen Reflex → (hkl). Die CSV-Datei verwendet stets den Punkt als Dezimaltrennzeichen.
 
 ---
 
@@ -75,7 +75,7 @@ Die Fensterposition und die Kalibrierung (Strahlungsquelle, Energie, Kameraläng
 
 ---
 
-## Index
+## Indizierung
 
 ![Index](../assets/cap-de-auto/FormSpotIDV2.splitContainer1.groupBoxIndex.png)
 

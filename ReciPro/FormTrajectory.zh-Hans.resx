@@ -265,4 +265,7 @@ Z=束方向（紫）坐标轴。</value>
   <data name="poleFigureControl.ToolTip" xml:space="preserve">
     <value>极射网中心对应于表面法线方向。</value>
   </data>
+  <data name="numericBoxCalcNum.HeaderText" xml:space="preserve">
+    <value>轨迹数</value>
+  </data>
 </root>

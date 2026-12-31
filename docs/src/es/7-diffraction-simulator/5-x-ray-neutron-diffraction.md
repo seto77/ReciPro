@@ -35,7 +35,7 @@ Elegir un **elemento** y una **transición** fija la longitud de onda de los ray
 
 ### Radiación de sincrotrón
 
-Establezca **Element** en **0: Custom** e introduzca directamente la energía (keV) o la longitud de onda (Å). Puede utilizarse cualquier longitud de onda.
+Establezca **Elemento** en **0: Custom** e introduzca directamente la energía (keV) o la longitud de onda (Å). Puede utilizarse cualquier longitud de onda.
 
 ---
 

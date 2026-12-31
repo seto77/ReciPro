@@ -277,4 +277,8 @@
   <data name="colorControlGeneralAxis.FooterText" xml:space="preserve">
     <value>一般軸</value>
   </data>
+  <data name="indexControl.ToolTip" xml:space="preserve">
+    <value>晶帶軸指數 [u v w] 的上限；
+立體網上會繪製不超過這些值的晶帶軸。</value>
+  </data>
 </root>

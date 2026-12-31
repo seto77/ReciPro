@@ -774,4 +774,7 @@ más próximos a la posición del cursor en la proyección estereográfica.</val
   <data name="shortcutHint08ToolStripMenuItem.Text" xml:space="preserve">
     <value>Mover el ratón (sin botón) : Leer los índices (hkl)/[uvw] bajo el cursor</value>
   </data>
+  <data name="buttonYusaModeStart.Text" xml:space="preserve">
+    <value>Iniciar</value>
+  </data>
 </root>

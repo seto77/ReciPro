@@ -78,7 +78,7 @@ Cada curva tiene su propia casilla: $\sin\chi$, $\cos\chi$, $E_\text{s}$, $E_\te
 
 $$E_\text{s}(u)=\exp\!\left[-\pi^2\beta^2u^2\left(\Delta f+C_s\lambda^2u^2\right)^2\right],\qquad E_\text{c}(u)=\exp\!\left[-\tfrac{1}{2}\pi^2\lambda^2\delta^2u^4\right].$$
 
-**u máx.** (nm⁻¹, por defecto 6) fija el límite superior del eje horizontal. **Copiar** coloca las curvas representadas en el portapapeles como texto separado por tabulaciones. La ventana también está disponible en modo STEM (véase [Simulación STEM](2-stem-simulation.md#ctf-stem)); está desactivada en el modo Potential.
+**u máx.** (nm⁻¹, por defecto 6) fija el límite superior del eje horizontal. **Copiar** coloca las curvas representadas en el portapapeles como texto separado por tabulaciones. La ventana también está disponible en modo STEM (véase [Simulación STEM](2-stem-simulation.md#ctf-stem)); está desactivada en el modo **Potencial**.
 
 ---
 

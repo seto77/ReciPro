@@ -499,4 +499,15 @@ EBSD 模擬以及位移參數全部為各向同性的晶體不受影響。切換
   <data name="toolStripMenuItemMcpSetup.ToolTipText" xml:space="preserve">
     <value>管理 AI 助理中的 ReciPro 註冊</value>
   </data>
+  <data name="checkBoxAnimation.Text" xml:space="preserve">
+    <value>動畫</value>
+  </data>
+  <data name="editorToolStripMenuItem.Text" xml:space="preserve">
+    <value>編輯器(&amp;E)</value>
+  </data>
+  <data name="toolStripMenuItemMacroPipeListener.ToolTipText" xml:space="preserve">
+    <value>在具名管道 'ReciPro.Macro.v1' 上監聽，並執行外部程式傳送的 IronPython 巨集。
+要求：UTF-8 巨集文字，以 NUL 位元組結尾。回應：JSON {"output","error"}，直到 EOF。
+注意：啟用後，同一使用者的任何處理程序都可以在 ReciPro 中執行巨集程式碼。</value>
+  </data>
 </root>

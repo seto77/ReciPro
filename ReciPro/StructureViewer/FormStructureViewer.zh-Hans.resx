@@ -656,7 +656,7 @@
 仅当投影设为 Perspective 时有效。</value>
   </data>
   <data name="comboBoxTransparency.ToolTip" xml:space="preserve">
-    <value>透明渲染模式：Approximate（快速
+    <value>透明渲染模式：近似（快速
 Z 深度排序），或高质量的
 顺序无关方法（Dual Depth Peeling /
 Per-Pixel Linked List，需要较新的 OpenGL）。</value>
@@ -900,5 +900,20 @@ VESTA 风格的默认值（VESTA 是一款广泛使用的
   </data>
   <data name="shortcutHint09ToolStripMenuItem.Text" xml:space="preserve">
     <value>拖动 光源 小部件 : 更改照明方向</value>
+  </data>
+  <data name="label10.Text" xml:space="preserve">
+    <value>平移</value>
+  </data>
+  <data name="tabPageInformation.Text" xml:space="preserve">
+    <value>信息</value>
+  </data>
+  <data name="comboBoxTransparency.Items" xml:space="preserve">
+    <value>近似 (Z depth sorting, OpenGL 4.1+)</value>
+  </data>
+  <data name="comboBoxTransparency.Items1" xml:space="preserve">
+    <value>高质量 (dual depth peeling, OpenGL 4.1+)</value>
+  </data>
+  <data name="comboBoxTransparency.Items2" xml:space="preserve">
+    <value>高质量 (per-pixel linked list, OpenGL 4.3+)</value>
   </data>
 </root>

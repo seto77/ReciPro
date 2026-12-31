@@ -30,7 +30,7 @@ Dans la capture d'écran ci-dessus, l'option **Afficher les exemples** est activ
 
 - **Langage** : Python 3 (IronPython 3.4)
 - **Stockage** : Registre Windows (conservé d'une session à l'autre)
-- **Accès** : **Macro > Editor** dans le menu de la fenêtre principale ouvre l'éditeur de macros. Chaque macro de la liste est aussi un élément du menu **Macro** ; la choisir l'exécute directement
+- **Accès** : **Macro > Éditeur** dans le menu de la fenêtre principale ouvre l'éditeur de macros. Chaque macro de la liste est aussi un élément du menu **Macro** ; la choisir l'exécute directement
 
 ---
 

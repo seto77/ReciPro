@@ -162,7 +162,7 @@ La liste des atomes du cristal. Utilisez **Ajouter / Remplacer / Supprimer** pou
 #### Élément et position
 
 - **Étiquette** : étiquette en texte libre pour l'atome (utilisée dans les légendes et les info-bulles).
-- **Element** : élément chimique / état d'ionisation.
+- **Élément** : élément chimique / état d'ionisation.
 - **X, Y, Z** : coordonnées fractionnaires. Nombres réels entre 0 et 1, ou fractions telles que `1/2` ou `2/3`.
 - **Occ** : taux d'occupation, un nombre réel entre 0 et 1.
 
@@ -178,7 +178,7 @@ Décale chaque atome du même décalage fractionnaire. Appuyez sur un bouton pr�
 
 Rayon, couleur et matériau par atome.
 
-- **Radius** : rayon atomique dessiné.
+- **Rayon** : rayon atomique dessiné.
 - **Couleur** définit la couleur de la surface.
 - **Material** : propriétés de texture / matériau utilisées par le shader OpenGL.
 - **Appliquer au même élément** copie le rayon, la couleur, le matériau et l'état d'affichage de l'étiquette de l'atome sélectionné sur tous les atomes du même élément.
@@ -198,7 +198,7 @@ Toutes les règles de liaison/polyèdre enregistrées pour le cristal. Utilisez 
 - **Afficher les liaisons** : dessine les liaisons de cette règle (la case au-dessus des réglages de liaison).
 - **Atomes liés** **(centre)** - **(sommet)** : espèces d'éléments aux deux extrémités de la liaison ; pour un polyèdre, l'atome central et les atomes des sommets.
 - **Longueur entre** … **-** … (Å) : limites inférieure et supérieure de la longueur de liaison.
-- **Radius** (Å) : épaisseur de liaison dessinée (rayon du cylindre).
+- **Rayon** (Å) : épaisseur de liaison dessinée (rayon du cylindre).
 - **Opacité** : opacité de la liaison (0 = transparent, 1 = opaque).
 
 #### Propriété de polyèdre
@@ -262,7 +262,7 @@ Les espèces et les distances des atomes autour de l'atome cible, sélectionné 
 
 Histogramme des données du tableau. Ajustez **Demi-largeur** (la demi-largeur *w* de chaque barre, qui couvre *d* ± *w*) jusqu'à ce que les barres séparent les sphères de coordination ; cela donne une estimation visuelle du nombre de coordination.
 
-### Information
+### Informations
 
 ![Onglet Information](../assets/cap-fr-auto/FormStructureViewer.splitContainer1.tabControl.tabPageInformation.png)
 
@@ -293,9 +293,9 @@ Subdivision du maillage et anticrénelage. Une qualité supérieure est plus len
 
 Algorithme utilisé pour les atomes et polyèdres translucides.
 
-- **Approximate (Z depth sorting, OpenGL 4.1+)** : rapide mais peut être imprécis lorsque de nombreux objets translucides se chevauchent.
-- **High quality (dual depth peeling, OpenGL 4.1+)** : transparence indépendante de l'ordre. Affiché seulement lorsque **Outils ▸ Enable DDP** est activé (activé par défaut lorsque PPLL n'est pas disponible). Le nombre de passes de pelage suit le réglage [Qualité de rendu](#qualité-de-rendu).
-- **High quality (per-pixel linked list, OpenGL 4.3+)** : transparence exacte indépendante de l'ordre, calculée pour chaque pixel. Affiché seulement lorsque le GPU prend en charge OpenGL 4.3. Lent ; un GPU dédié est recommandé.
+- **Approximatif (Z depth sorting, OpenGL 4.1+)** : rapide mais peut être imprécis lorsque de nombreux objets translucides se chevauchent.
+- **Haute qualité (dual depth peeling, OpenGL 4.1+)** : transparence indépendante de l'ordre. Affiché seulement lorsque **Outils ▸ Enable DDP** est activé (activé par défaut lorsque PPLL n'est pas disponible). Le nombre de passes de pelage suit le réglage [Qualité de rendu](#qualité-de-rendu).
+- **Haute qualité (per-pixel linked list, OpenGL 4.3+)** : transparence exacte indépendante de l'ordre, calculée pour chaque pixel. Affiché seulement lorsque le GPU prend en charge OpenGL 4.3. Lent ; un GPU dédié est recommandé.
 
 ### Éléments de symétrie
 

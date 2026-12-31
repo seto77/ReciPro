@@ -505,4 +505,9 @@ Kristall durch den neuen Kristall unten.</value>
   <data name="toolStripMenuItemMcpSetup.ToolTipText" xml:space="preserve">
     <value>ReciPro für KI-Assistenten einrichten</value>
   </data>
+  <data name="toolStripMenuItemMacroPipeListener.ToolTipText" xml:space="preserve">
+    <value>Wartet an der Named Pipe 'ReciPro.Macro.v1' und führt IronPython-Makros aus, die externe Programme senden.
+Anfrage: Makrotext in UTF-8, abgeschlossen durch ein NUL-Byte. Antwort: JSON {"output","error"} bis EOF.
+Hinweis: Wenn aktiviert, kann jeder Prozess desselben Benutzers Makrocode in ReciPro ausführen.</value>
+  </data>
 </root>

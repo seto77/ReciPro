@@ -670,7 +670,7 @@ exagera a perspectiva (escorço).
 Ativa apenas quando Projection está definido como Perspective.</value>
   </data>
   <data name="comboBoxTransparency.ToolTip" xml:space="preserve">
-    <value>Modo de renderização de transparência: Approximate (ordenação
+    <value>Modo de renderização de transparência: Aproximado (ordenação
 rápida por profundidade Z) ou um método de alta qualidade
 independente da ordem (Dual Depth Peeling /
 Per-Pixel Linked List, que exigem OpenGL mais recente).</value>
@@ -918,5 +918,20 @@ ou usar a roda do mouse na vista.</value>
   </data>
   <data name="shortcutHint09ToolStripMenuItem.Text" xml:space="preserve">
     <value>Arraste com o botão esquerdo no gizmo de luz : Alterar a direção da iluminação</value>
+  </data>
+  <data name="label10.Text" xml:space="preserve">
+    <value>Translação</value>
+  </data>
+  <data name="tabPageInformation.Text" xml:space="preserve">
+    <value>Informações</value>
+  </data>
+  <data name="comboBoxTransparency.Items" xml:space="preserve">
+    <value>Aproximado (Z depth sorting, OpenGL 4.1+)</value>
+  </data>
+  <data name="comboBoxTransparency.Items1" xml:space="preserve">
+    <value>Alta qualidade (dual depth peeling, OpenGL 4.1+)</value>
+  </data>
+  <data name="comboBoxTransparency.Items2" xml:space="preserve">
+    <value>Alta qualidade (per-pixel linked list, OpenGL 4.3+)</value>
   </data>
 </root>

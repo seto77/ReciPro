@@ -504,4 +504,15 @@ EBSD(전자 후방산란 회절) 시뮬레이터를
   <data name="toolStripMenuItemMcpSetup.ToolTipText" xml:space="preserve">
     <value>AI 도우미에 ReciPro 등록 관리</value>
   </data>
+  <data name="checkBoxAnimation.Text" xml:space="preserve">
+    <value>애니메이션</value>
+  </data>
+  <data name="editorToolStripMenuItem.Text" xml:space="preserve">
+    <value>에디터(&amp;E)</value>
+  </data>
+  <data name="toolStripMenuItemMacroPipeListener.ToolTipText" xml:space="preserve">
+    <value>명명된 파이프 'ReciPro.Macro.v1'에서 대기하며 외부 프로그램이 보낸 IronPython 매크로를 실행합니다.
+요청: UTF-8 매크로 텍스트 + 끝의 NUL 바이트. 응답: JSON {"output","error"} (EOF까지).
+주의: 켜면 같은 사용자의 모든 프로세스가 ReciPro에서 매크로 코드를 실행할 수 있습니다.</value>
+  </data>
 </root>

@@ -278,4 +278,8 @@
   <data name="colorControlGeneralAxis.FooterText" xml:space="preserve">
     <value>一般轴</value>
   </data>
+  <data name="indexControl.ToolTip" xml:space="preserve">
+    <value>晶带轴指数 [u v w] 的上限；
+极网上绘制不超过这些值的晶带轴。</value>
+  </data>
 </root>

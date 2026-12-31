@@ -35,7 +35,7 @@ La scelta di un **elemento** e di una **transizione** fissa la lunghezza d'onda 
 
 ### Radiazione di sincrotrone
 
-Impostare **Element** su **0: Custom** e inserire direttamente l'energia (keV) o la lunghezza d'onda (Å). È possibile utilizzare qualsiasi lunghezza d'onda.
+Impostare **Elemento** su **0: Custom** e inserire direttamente l'energia (keV) o la lunghezza d'onda (Å). È possibile utilizzare qualsiasi lunghezza d'onda.
 
 ---
 

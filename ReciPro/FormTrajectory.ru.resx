@@ -272,4 +272,7 @@ keV. Задаёт энергию пучка, используемую для р�
     <value>Центр стереографической проекции соответствует
 направлению нормали к поверхности.</value>
   </data>
+  <data name="numericBoxCalcNum.HeaderText" xml:space="preserve">
+    <value>Число траекторий</value>
+  </data>
 </root>

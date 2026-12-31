@@ -1284,4 +1284,19 @@ I_ref)/I_ref 를 픽셀마다 합산한 뒤, 선택한 스케일 곡선
   <data name="shortcutHint10ToolStripMenuItem.Text" xml:space="preserve">
     <value>켜진 레이어 버튼을 오른쪽 더블 클릭 : 해당 레이어를 깜빡이며 켜고 끔</value>
   </data>
+  <data name="toolStripButtonIndexLabels.Text" xml:space="preserve">
+    <value>지수</value>
+  </data>
+  <data name="checkBoxMousePositionDetailes.Text" xml:space="preserve">
+    <value>상세</value>
+  </data>
+  <data name="comboBoxCenter.Items" xml:space="preserve">
+    <value>수선의 발</value>
+  </data>
+  <data name="comboBoxCenter.Items1" xml:space="preserve">
+    <value>투과 점</value>
+  </data>
+  <data name="comboBoxCenter.Items2" xml:space="preserve">
+    <value>검출기</value>
+  </data>
 </root>

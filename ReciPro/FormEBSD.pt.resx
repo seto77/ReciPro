@@ -1170,12 +1170,62 @@ automáticas de Monte Carlo.</value>
     <value>Arrastar / roda do mouse no master pattern 2D : Deslocar / aplicar zoom à imagem</value>
   </data>
   <data name="shortcutHint10ToolStripMenuItem.Text" xml:space="preserve">
-    <value>Clique duplo esquerdo (Zone axis ativado) : Adicionar um ponto</value>
+    <value>Clique duplo esquerdo (Eixo de zona ativado) : Adicionar um ponto</value>
   </data>
   <data name="shortcutHint11ToolStripMenuItem.Text" xml:space="preserve">
-    <value>Clique esquerdo (Zone axis ativado) : Selecionar um ponto</value>
+    <value>Clique esquerdo (Eixo de zona ativado) : Selecionar um ponto</value>
   </data>
   <data name="shortcutHint12ToolStripMenuItem.Text" xml:space="preserve">
-    <value>Ctrl + clique direito (Zone axis ativado) : Remover um ponto</value>
+    <value>Ctrl + clique direito (Eixo de zona ativado) : Remover um ponto</value>
+  </data>
+  <data name="checkBoxIndexingGeometry.Text" xml:space="preserve">
+    <value>+ geometria</value>
+  </data>
+  <data name="checkBoxZoneAxisRefineGeometry.Text" xml:space="preserve">
+    <value>+ geometria</value>
+  </data>
+  <data name="numericBoxEnergyFilter.HeaderText" xml:space="preserve">
+    <value>Filtro de energia  E &gt;</value>
+  </data>
+  <data name="checkBoxPickZoneAxis.Text" xml:space="preserve">
+    <value>Eixo de zona</value>
+  </data>
+  <data name="buttonFindZoneAxis.Text" xml:space="preserve">
+    <value>Procurar</value>
+  </data>
+  <data name="buttonClearZoneAxis.Text" xml:space="preserve">
+    <value>Limpar</value>
+  </data>
+  <data name="checkBoxPickZoneAxis.ToolTip" xml:space="preserve">
+    <value>Seleciona interseções de bandas (eixos de zona) no padrão
+experimental. O clique duplo esquerdo adiciona um ponto, o
+clique esquerdo seleciona o que estiver a até 5 pixels de tela
+para digitar seu [u v w], e Ctrl + clique direito o remove.
+Quando desativado, o clique duplo seleciona uma célula do
+detector.</value>
+  </data>
+  <data name="indexControlZoneAxis.ToolTip" xml:space="preserve">
+    <value>Índices de eixo de zona [u v w] do ponto selecionado com um
+clique esquerdo. Deixe 0 0 0 para que a busca atribua o
+índice. Digitar um índice restringe a busca, o que ajuda em
+cristais de baixa simetria e eixos de índices altos.</value>
+  </data>
+  <data name="checkBoxZoneAxisRefineGeometry.ToolTip" xml:space="preserve">
+    <value>Otimiza também o centro do detector (X, Y, Z, em mm) junto com
+a orientação, minimizando o resíduo em pixels entre as posições
+previstas e selecionadas dos eixos de zona.
+Requer pelo menos 4 pontos atribuídos. Ao selecionar um
+candidato, aplicam-se a geometria refinada e a orientação.</value>
+  </data>
+  <data name="buttonFindZoneAxis.ToolTip" xml:space="preserve">
+    <value>Busca as orientações que explicam os eixos de zona selecionados.
+Três pontos costumam bastar; com dois há ambiguidade.
+Os resultados aparecem na lista de candidatos à direita.</value>
+  </data>
+  <data name="buttonClearZoneAxis.ToolTip" xml:space="preserve">
+    <value>Remove todos os eixos de zona selecionados e os [u v w]
+digitados, e descarta a lista de candidatos da última busca por
+eixos de zona. Carregar uma nova imagem experimental tem o
+mesmo efeito. Não é possível desfazer.</value>
   </data>
 </root>

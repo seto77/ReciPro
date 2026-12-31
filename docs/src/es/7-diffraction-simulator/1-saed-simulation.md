@@ -96,7 +96,7 @@ Las etiquetas superpuestas sobre los spots se seleccionan desde la [barra de her
 
 | Etiqueta | Contenido |
 |-------|---------|
-| **Index** | índices de Miller $(hkl)$; cuatro índices $(hkil)$ cuando **Opciones ▸ Usar índices de Miller-Bravais (hkil)** de la ventana principal está activado y el cristal usa ejes hexagonales (las etiquetas de las líneas de Kikuchi, de los anillos de Debye y de la vista 3D siguen el mismo ajuste) |
+| **Índices** | índices de Miller $(hkl)$; cuatro índices $(hkil)$ cuando **Opciones ▸ Usar índices de Miller-Bravais (hkil)** de la ventana principal está activado y el cristal usa ejes hexagonales (las etiquetas de las líneas de Kikuchi, de los anillos de Debye y de la vista 3D siguen el mismo ajuste) |
 | **d** | distancia interplanar $d$ |
 | **1/d** | inverso de la distancia interplanar $1/d$ |
 | **Distancia** | distancia en el detector desde el spot hasta el haz transmitido (directo) (mm). También es válida para un detector inclinado y la cámara de precesión de rayos X. En Back Laue se mide desde el orificio del haz. No se muestra cuando el haz transmitido no cae en el detector |

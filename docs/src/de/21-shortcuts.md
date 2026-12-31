@@ -171,7 +171,7 @@ Symmetrieinformationen haben keine besonderen Tasten-/Mauskombinationen. In der 
 | Kurzbefehl | Aktion |
 |----------|--------|
 | Doppelklick auf das Kikuchi-Muster | Die Detektor-Teilzelle unter dem Cursor auswählen und ihre Statistik anzeigen |
-| Bei eingeschalteter Auswahl **Zone axis**: linker Doppelklick / Linksklick / <kbd>CTRL</kbd> + Rechtsklick auf das Muster | Einen Zonenachsenpunkt hinzufügen / auswählen / den Punkt im Umkreis von 5 Bildschirmpixeln entfernen |
+| Bei eingeschalteter Auswahl **Zonenachse**: linker Doppelklick / Linksklick / <kbd>CTRL</kbd> + Rechtsklick auf das Muster | Einen Zonenachsenpunkt hinzufügen / auswählen / den Punkt im Umkreis von 5 Bildschirmpixeln entfernen |
 
 ### 20. Makro
 [Seite öffnen →](20-macro/index.md)

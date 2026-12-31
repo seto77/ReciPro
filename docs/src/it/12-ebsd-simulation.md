@@ -37,7 +37,7 @@ La barra di stato in basso mostra l'avanzamento del calcolo e un riepilogo del r
 | Trascinare con il tasto sinistro l'area esterna del pattern | Ruota il cristallo |
 | Rotellina del mouse su / giù sulla figura | Ingrandisci (×2) / Riduci (×1/2) in corrispondenza del cursore |
 | Clic destro / trascinamento di un rettangolo con il tasto destro sulla figura | Riduci lo zoom (×1/1.2) / ingrandisci il rettangolo |
-| Doppio clic sul pattern | Seleziona la sottocella del rivelatore sotto il cursore e mostra le sue statistiche (fuori dal rivelatore: annulla la selezione; quando la selezione **Zone axis** è attiva: aggiunge un asse di zona; vedi [Selezione degli assi di zona](#selezione-degli-assi-di-zona)) |
+| Doppio clic sul pattern | Seleziona la sottocella del rivelatore sotto il cursore e mostra le sue statistiche (fuori dal rivelatore: annulla la selezione; quando la selezione **Asse di zona** è attiva: aggiunge un asse di zona; vedi [Selezione degli assi di zona](#selezione-degli-assi-di-zona)) |
 | Trascinare un file immagine sulla finestra o premere <kbd>CTRL</kbd>+<kbd>O</kbd> | Carica l'immagine EBSD sperimentale |
 | <kbd>CTRL</kbd>+<kbd>S</kbd> | Salva il pattern EBSD. Equivale a premere **Salva** sopra il pattern |
 | Trascinare con il tasto sinistro una vista 3D (geometria / sfera master) | Ruotala |
@@ -160,7 +160,7 @@ I file salvati con versioni precedenti si possono ancora caricare, con questi li
     - La casella viene mantenuta al prossimo avvio, il valore di $E_c$ no.
 - **Strato amorfo superficiale** : spessore (nm; 0 lo disattiva) di uno strato superficiale non cristallino (ossido nativo, contaminazione, danno da lucidatura o da assottigliamento ionico). Si assume che gli elettroni la cui sorgente si trova nello strato non formino bande di Kikuchi e aggiungano un fondo uniforme. La profondità delle sorgenti sotto lo strato si misura dall'interfaccia fra cristallo e strato. Per approssimare il trasporto degli elettroni attraverso lo strato si usano la composizione e la densità del cristallo.
 - **Pesare con la risposta del fosforo** (attivo per default, E_dead = 2 keV) : pesa ogni elettrone Monte Carlo con la resa luminosa di uno schermo al fosforo, φ(E) = max(0, E − E_dead), invece di contare ogni elettrone una volta. Gli elettroni di energia più alta lasciano il campione inclinato più in avanti, quindi la pesatura riduce il gradiente di intensità dall'alto in basso del pattern (per Si a 20 kV da circa 2,5 a 1,7 sul rivelatore) e attenua leggermente gli assi di zona. Disattivare per un rivelatore diretto che conta gli elettroni. E_dead è l'energia dello strato morto (soglia) del fosforo; valori tipici 0–3 keV per uno schermo P43 con rivestimento di alluminio.
-- **Energy filter  E >** (keV; predefinito 0 = disattivato) : un filtro passa-alto ideale davanti al rivelatore. Gli elettroni con energia di uscita minore o uguale alla soglia vengono esclusi. Una soglia pari o superiore all'energia incidente disattiva il filtro.
+- **Filtro di energia  E >** (keV; predefinito 0 = disattivato) : un filtro passa-alto ideale davanti al rivelatore. Gli elettroni con energia di uscita minore o uguale alla soglia vengono esclusi. Una soglia pari o superiore all'energia incidente disattiva il filtro.
 - **Distribuzione di energia da istogramma MC** (disattivato per impostazione predefinita) : usa l'istogramma Monte Carlo grezzo dell'energia di uscita in ogni bin di direzione. Se disattivato, si usa invece una gaussiana asimmetrica, che può sottostimare il picco vicino all'energia del fascio di un fattore 2–3 e far apparire le bande più larghe. Se attivato, anche l'A(E) di **Il contrasto cala con la perdita di energia** viene valutato all'energia di uscita di ciascun elettrone, ed E_c passa a 0,9 keV a meno che non sia stato modificato.
 
 Le sei impostazioni da **Profondità della sorgente (MC)** a **Distribuzione di energia da istogramma MC** si possono modificare senza ripetere il Monte Carlo né ricostruire il master pattern.
@@ -213,7 +213,7 @@ L'orientazione si può cercare con uno dei due motori.
 
 **Trova candidati di orientazione** avvia la ricerca con il metodo selezionato ed elenca fino a 10 candidati, a partire dal migliore. Se è disponibile un master pattern, l'orientazione del primo candidato viene ulteriormente affinata per correlazione tra immagini.
 
-Con **+ geometry** attivo si cerca anche la posizione del rivelatore: X entro ±3 mm e Z entro ±12 mm; Y viene regolata per i candidati migliori. È utile quando la posizione del rivelatore può essere errata di alcuni mm. Richiede un master pattern e dura molto di più. Selezionando un candidato si applica, oltre all'orientazione, anche la sua posizione del rivelatore.
+Con **+ geometria** attivo si cerca anche la posizione del rivelatore: X entro ±3 mm e Z entro ±12 mm; Y viene regolata per i candidati migliori. È utile quando la posizione del rivelatore può essere errata di alcuni mm. Richiede un master pattern e dura molto di più. Selezionando un candidato si applica, oltre all'orientazione, anche la sua posizione del rivelatore.
 
 | Colonna | Significato |
 |---------|-------------|
@@ -229,11 +229,11 @@ Con **+ geometry** attivo si cerca anche la posizione del rivelatore: X entro ±
 
 L'orientazione si può trovare anche dalle intersezioni di bande (assi di zona) selezionate a mano sull'immagine sperimentale.
 
-- **Zone axis** : attiva la selezione. Un doppio clic sinistro sul pattern aggiunge un punto. Un clic sinistro seleziona, e <kbd>CTRL</kbd> + clic destro rimuove, il punto entro 5 pixel dello schermo. Il punto selezionato è giallo, gli altri sono in ciano, e tutti sono numerati.
+- **Asse di zona** : attiva la selezione. Un doppio clic sinistro sul pattern aggiunge un punto. Un clic sinistro seleziona, e <kbd>CTRL</kbd> + clic destro rimuove, il punto entro 5 pixel dello schermo. Il punto selezionato è giallo, gli altri sono in ciano, e tutti sono numerati.
 - **[u v w]** : l'indice dell'asse di zona del punto selezionato. Lasciare 0 0 0 perché sia la ricerca ad assegnarlo; digitare un indice vincola la ricerca (utile per cristalli a bassa simmetria e assi ad alti indici).
-- **+ geometry** : ottimizza il centro del rivelatore (X, Y, Z, mm) insieme all'orientazione, minimizzando il residuo in pixel tra le posizioni previste e quelle selezionate degli assi di zona. Richiede almeno 4 punti assegnati; selezionando poi un candidato viene applicato anche il centro del rivelatore.
-- **Find** : cerca le orientazioni che spiegano gli assi di zona selezionati. Servono almeno 2 punti, ma due possono lasciare più candidati; tre di solito bastano. La tolleranza angolare è di 2°, riprovata a 5° se non si trova nulla. Fino a 10 candidati vengono scritti nella stessa tabella dei candidati.
-- **Clear** : rimuove tutti i punti selezionati, gli indici digitati e i candidati dell'ultima ricerca per assi di zona (senza annullamento). Caricare una nuova immagine sperimentale ha lo stesso effetto.
+- **+ geometria** : ottimizza il centro del rivelatore (X, Y, Z, mm) insieme all'orientazione, minimizzando il residuo in pixel tra le posizioni previste e quelle selezionate degli assi di zona. Richiede almeno 4 punti assegnati; selezionando poi un candidato viene applicato anche il centro del rivelatore.
+- **Trova** : cerca le orientazioni che spiegano gli assi di zona selezionati. Servono almeno 2 punti, ma due possono lasciare più candidati; tre di solito bastano. La tolleranza angolare è di 2°, riprovata a 5° se non si trova nulla. Fino a 10 candidati vengono scritti nella stessa tabella dei candidati.
+- **Cancella** : rimuove tutti i punti selezionati, gli indici digitati e i candidati dell'ultima ricerca per assi di zona (senza annullamento). Caricare una nuova immagine sperimentale ha lo stesso effetto.
 
 **Calibra geometria** raffina la geometria del rivelatore — centro del pattern (PC) e distanza del rivelatore (DD) — alternandola con l'orientazione, massimizzando la ZNCC tra pattern simulato e sperimentale. Richiede il master pattern. L'inclinazione e il lato (+Y o −Y) del rivelatore restano invariati e il risultato viene scritto nei campi **Coord. centro rivelatore** X/Y/Z. Se durante la scansione al SEM lo spostamento del centro del pattern è sufficientemente piccolo, si può usare per tutta la serie di immagini la calibrazione ottenuta all'inizio dell'esperimento.
 

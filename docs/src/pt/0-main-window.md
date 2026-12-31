@@ -157,7 +157,7 @@ Edite os parâmetros de rede, a simetria e os átomos; arraste e solte arquivos 
 
 ![Controle de cristal](../assets/cap-pt-auto/FormMain.toolStripContainer1.splitContainer.groupBoxCrystalInformation.crystalControl.png)
 
-A parte superior do painel sempre exibe **Name** (nome do cristal), **Fórmula** (fórmula química, calculada a partir da lista de átomos), **Z** (número de unidades de fórmula por célula unitária) e **Cor** (a cor de exibição na visualização 3D da estrutura e nas curvas de perfil de difração). Os botões **Info. de simetria** e **Interação do feixe** abrem as janelas [Informação de simetria](2-symmetry-information.md) e [Interação do feixe](3-beam-interaction.md).
+A parte superior do painel sempre exibe **Nome** (nome do cristal), **Fórmula** (fórmula química, calculada a partir da lista de átomos), **Z** (número de unidades de fórmula por célula unitária) e **Cor** (a cor de exibição na visualização 3D da estrutura e nas curvas de perfil de difração). Os botões **Info. de simetria** e **Interação do feixe** abrem as janelas [Informação de simetria](2-symmetry-information.md) e [Interação do feixe](3-beam-interaction.md).
 
 ### Aba Info. básica {#basic-info-tab}
 
@@ -199,7 +199,7 @@ Clique com o botão direito em uma linha de átomo e escolha **Mostrar posiçõe
 
 | Item | Descrição |
 |------|------|
-| Notation | Usar a notação U ou B. Ao trocar, os valores exibidos são convertidos ($B = 8\pi^2 U$). |
+| Notação | Usar a notação U ou B. Ao trocar, os valores exibidos são convertidos ($B = 8\pi^2 U$). |
 | Modelo | **Isotropia** ou **Anisotropia**. Se o átomo só tiver parâmetros anisotrópicos, o programa preenche o campo com o valor isotrópico equivalente quando você seleciona **Isotropia**. |
 | U##, β## | Para o caso anisotrópico, inserir cada componente: $U_{ij}$ em Å², ou na notação B os $\beta_{ij} = 2\pi^2 a^*_i a^*_j U_{ij}$ adimensionais (iguais a B(i,j) nos arquivos AMCSD). |
 

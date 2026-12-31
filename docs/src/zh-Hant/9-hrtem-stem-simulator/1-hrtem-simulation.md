@@ -78,7 +78,7 @@ $$\Delta f_{\text{Scherzer}} = -\sqrt{\tfrac{4}{3}\,C_s \lambda}\quad\left(\appr
 
 $$E_\text{s}(u)=\exp\!\left[-\pi^2\beta^2u^2\left(\Delta f+C_s\lambda^2u^2\right)^2\right],\qquad E_\text{c}(u)=\exp\!\left[-\tfrac{1}{2}\pi^2\lambda^2\delta^2u^4\right].$$
 
-**最大 u**（nm⁻¹，預設 6）設定橫軸的上限。**複製** 會將所繪曲線以 Tab 分隔的文字放到剪貼簿。此視窗在 STEM 模式下也可使用（請參閱 [STEM 模擬](2-stem-simulation.md#ctf-stem)）；在 Potential 模式下則停用。
+**最大 u**（nm⁻¹，預設 6）設定橫軸的上限。**複製** 會將所繪曲線以 Tab 分隔的文字放到剪貼簿。此視窗在 STEM 模式下也可使用（請參閱 [STEM 模擬](2-stem-simulation.md#ctf-stem)）；在 **位能** 模式下則停用。
 
 ---
 

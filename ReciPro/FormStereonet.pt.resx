@@ -777,4 +777,7 @@ mais próximos da posição do cursor na estereonete.</value>
   <data name="shortcutHint08ToolStripMenuItem.Text" xml:space="preserve">
     <value>Mover o mouse (sem botão) : Ler o (hkl)/[uvw] sob o cursor — útil para indexar um reflexo medido</value>
   </data>
+  <data name="buttonYusaModeStart.Text" xml:space="preserve">
+    <value>Iniciar</value>
+  </data>
 </root>

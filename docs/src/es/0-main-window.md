@@ -157,7 +157,7 @@ Edite los parámetros de red, la simetría y los átomos; arrastre y suelte arch
 
 ![Crystal Control](../assets/cap-es-auto/FormMain.toolStripContainer1.splitContainer.groupBoxCrystalInformation.crystalControl.png)
 
-La parte superior del panel siempre muestra **Name** (nombre del cristal), **Fórmula** (fórmula química, calculada a partir de la lista de átomos), **Z** (número de unidades fórmula por celda elemental) y **Color** (el color de visualización en la vista 3D de la estructura y en las curvas de perfiles de difracción). Los botones **Info. de simetría** e **Interacción del haz** abren las ventanas [Información de simetría](2-symmetry-information.md) e [Interacción del haz](3-beam-interaction.md).
+La parte superior del panel siempre muestra **Nombre** (nombre del cristal), **Fórmula** (fórmula química, calculada a partir de la lista de átomos), **Z** (número de unidades fórmula por celda elemental) y **Color** (el color de visualización en la vista 3D de la estructura y en las curvas de perfiles de difracción). Los botones **Info. de simetría** e **Interacción del haz** abren las ventanas [Información de simetría](2-symmetry-information.md) e [Interacción del haz](3-beam-interaction.md).
 
 ### Pestaña Info. básica {#basic-info-tab}
 
@@ -199,7 +199,7 @@ Haga clic con el botón derecho en una fila de átomo y elija **Mostrar posicion
 
 | Elemento | Descripción |
 |------|------|
-| Notation | Usar la notación U o B. Al cambiar, los valores mostrados se convierten ($B = 8\pi^2 U$). |
+| Notación | Usar la notación U o B. Al cambiar, los valores mostrados se convierten ($B = 8\pi^2 U$). |
 | Modelo | Isótropo (**Isotropía**) o anisótropo (**Anisotropía**). Si un átomo solo tiene parámetros anisótropos, al elegir **Isotropía** se introduce automáticamente el valor isótropo equivalente. |
 | U##, β## | Para el caso anisótropo, introduzca cada componente: $U_{ij}$ en Å², o en la notación B las $\beta_{ij} = 2\pi^2 a^*_i a^*_j U_{ij}$ adimensionales (igual que B(i,j) en los archivos de AMCSD). |
 

@@ -271,4 +271,7 @@ mayor energía produce mayor penetración.</value>
     <value>El centro de la proyección estereográfica corresponde
 a la dirección normal a la superficie.</value>
   </data>
+  <data name="numericBoxCalcNum.HeaderText" xml:space="preserve">
+    <value>Número de trayectorias</value>
+  </data>
 </root>

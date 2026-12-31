@@ -37,7 +37,7 @@ A barra de status na parte inferior mostra o andamento do cálculo e um resumo d
 | Arrastar com o botão esquerdo a área externa do padrão | Girar o cristal |
 | Roda do mouse para cima / baixo no padrão | Ampliar (×2) / reduzir (×1/2) o zoom no cursor |
 | Clique direito / arrastar uma caixa com o botão direito no padrão | Reduzir o zoom (×1/1.2) / ampliar a caixa |
-| Clique duplo no padrão | Selecionar a subcélula do detector sob o cursor e mostrar suas estatísticas (fora do detector: cancelar a seleção; enquanto a seleção **Zone axis** estiver ativada: adicionar um eixo de zona; veja [Seleção de eixos de zona](#zone-axis-picking)) |
+| Clique duplo no padrão | Selecionar a subcélula do detector sob o cursor e mostrar suas estatísticas (fora do detector: cancelar a seleção; enquanto a seleção **Eixo de zona** estiver ativada: adicionar um eixo de zona; veja [Seleção de eixos de zona](#zone-axis-picking)) |
 | Soltar um arquivo de imagem na janela ou usar <kbd>CTRL</kbd>+<kbd>O</kbd> | Carregar a imagem experimental de EBSD |
 | <kbd>CTRL</kbd>+<kbd>S</kbd> | Salvar o padrão de EBSD (equivale a **Salvar** acima do padrão) |
 | Arrastar com o botão esquerdo uma vista 3D (geometria / esfera master) | Rotacionar |
@@ -160,7 +160,7 @@ Os arquivos salvos por versões anteriores ainda podem ser carregados, com estas
     - A caixa de seleção é mantida na próxima inicialização, mas $E_c$ não.
 - **Camada amorfa superficial** : espessura (nm; 0 desativa a opção) de uma camada superficial não cristalina (óxido nativo, contaminação ou dano por polimento ou desbaste iônico). Supõe-se que os elétrons cuja fonte está na camada não formam bandas de Kikuchi e somam um fundo uniforme. A profundidade das fontes abaixo da camada é medida a partir da interface entre o cristal e a camada. O transporte de elétrons pela camada é aproximado com a composição e a densidade do cristal.
 - **Ponderar pela resposta do fósforo** (ativo por padrão, E_dead = 2 keV) : pondera cada elétron Monte Carlo pelo rendimento luminoso de uma tela de fósforo, φ(E) = max(0, E − E_dead), em vez de contar cada elétron uma vez. Elétrons de maior energia saem da amostra inclinada mais para a frente, de modo que a ponderação reduz o gradiente de intensidade de cima para baixo do padrão (para Si a 20 kV de cerca de 2,5 para 1,7 ao longo do detector) e enfraquece ligeiramente os eixos de zona. Desligue para um detector direto que conta elétrons. E_dead é a energia da camada morta (limiar) do fósforo; valores típicos 0–3 keV para uma tela P43 com revestimento de alumínio.
-- **Energy filter  E >** (keV, padrão 0 = desligado) : um filtro passa-alta de energia ideal em frente ao detector. Os elétrons com energia de saída menor ou igual ao limiar são excluídos. Um limiar maior ou igual à energia incidente desativa o filtro.
+- **Filtro de energia  E >** (keV, padrão 0 = desligado) : um filtro passa-alta de energia ideal em frente ao detector. Os elétrons com energia de saída menor ou igual ao limiar são excluídos. Um limiar maior ou igual à energia incidente desativa o filtro.
 - **Distribuição de energia por histograma MC** (desligado por padrão) : usa o histograma Monte Carlo bruto da energia de saída em cada bin de direção. Quando desligada, usa-se uma gaussiana assimétrica, que pode subestimar o pico perto da energia do feixe por um fator de 2–3 e fazer as bandas parecerem mais largas. Quando ligada, o A(E) de **O contraste cai com a perda de energia** também é avaliado na energia de saída de cada elétron, e E_c muda para 0,9 keV, a menos que você o tenha editado.
 
 As seis configurações de **Profundidade da fonte (MC)** a **Distribuição de energia por histograma MC** podem ser alteradas sem repetir o Monte Carlo nem reconstruir o master pattern.
@@ -213,7 +213,7 @@ A orientação pode ser procurada por um de dois mecanismos.
 
 **Procurar candidatos de orientação** executa o método selecionado e lista até 10 candidatos, do melhor para o pior. Se houver um master pattern, a orientação do melhor candidato é refinada adicionalmente por correlação de imagens.
 
-Com **+ geometry** ativado, a busca inclui também a posição do detector: X dentro de ±3 mm e Z dentro de ±12 mm; Y é ajustado nos melhores candidatos. Use quando a posição do detector puder estar errada em alguns mm. Requer um master pattern e demora muito mais. Ao selecionar um candidato, a posição do detector dele é aplicada junto com a orientação.
+Com **+ geometria** ativado, a busca inclui também a posição do detector: X dentro de ±3 mm e Z dentro de ±12 mm; Y é ajustado nos melhores candidatos. Use quando a posição do detector puder estar errada em alguns mm. Requer um master pattern e demora muito mais. Ao selecionar um candidato, a posição do detector dele é aplicada junto com a orientação.
 
 | Coluna | Significado |
 |--------|-------------|
@@ -231,11 +231,11 @@ Com **+ geometry** ativado, a busca inclui também a posição do detector: X de
 
 A orientação também pode ser determinada a partir de interseções de bandas (eixos de zona) selecionadas manualmente na imagem experimental.
 
-- **Zone axis** : ativa a seleção. Um clique duplo esquerdo no padrão adiciona um ponto. Um clique esquerdo seleciona, e <kbd>CTRL</kbd> + clique direito remove, o ponto a até 5 pixels de tela. O ponto selecionado fica em amarelo, os demais em ciano, e todos são numerados.
+- **Eixo de zona** : ativa a seleção. Um clique duplo esquerdo no padrão adiciona um ponto. Um clique esquerdo seleciona, e <kbd>CTRL</kbd> + clique direito remove, o ponto a até 5 pixels de tela. O ponto selecionado fica em amarelo, os demais em ciano, e todos são numerados.
 - **[u v w]** : o índice do eixo de zona do ponto selecionado. Deixe 0 0 0 para que a busca o atribua; digitar um índice restringe a busca (útil para cristais de baixa simetria e eixos de índices altos).
-- **+ geometry** : otimiza o centro do detector (X, Y, Z, mm) junto com a orientação, minimizando o resíduo em pixels entre as posições previstas e selecionadas dos eixos de zona. Requer pelo menos 4 pontos atribuídos; ao selecionar um candidato, o centro do detector também é aplicado.
-- **Find** : busca as orientações que explicam os eixos de zona selecionados. São necessários pelo menos 2 pontos, mas com dois podem restar vários candidatos; três costumam bastar. A tolerância angular é de 2°, com nova tentativa a 5° se nada for encontrado. Até 10 candidatos são escritos na mesma tabela de candidatos.
-- **Clear** : remove todos os pontos selecionados, os índices digitados e os candidatos da última busca por eixos de zona (sem desfazer). Carregar uma nova imagem experimental tem o mesmo efeito.
+- **+ geometria** : otimiza o centro do detector (X, Y, Z, mm) junto com a orientação, minimizando o resíduo em pixels entre as posições previstas e selecionadas dos eixos de zona. Requer pelo menos 4 pontos atribuídos; ao selecionar um candidato, o centro do detector também é aplicado.
+- **Procurar** : busca as orientações que explicam os eixos de zona selecionados. São necessários pelo menos 2 pontos, mas com dois podem restar vários candidatos; três costumam bastar. A tolerância angular é de 2°, com nova tentativa a 5° se nada for encontrado. Até 10 candidatos são escritos na mesma tabela de candidatos.
+- **Limpar** : remove todos os pontos selecionados, os índices digitados e os candidatos da última busca por eixos de zona (sem desfazer). Carregar uma nova imagem experimental tem o mesmo efeito.
 
 **Calibrar geometria** refina a geometria do detector — centro do padrão (PC) e distância do detector (DD) — alternadamente com a orientação, maximizando a ZNCC entre os padrões simulado e experimental. Requer o master pattern. A inclinação e o lado (+Y ou −Y) do detector são mantidos, e o resultado é gravado nos campos **Coordenadas do centro do detector** X/Y/Z. Se o deslocamento do centro do padrão durante a varredura do feixe no MEV for suficientemente pequeno, a calibração obtida no início do experimento pode ser usada em toda a série de imagens.
 

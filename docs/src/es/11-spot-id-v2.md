@@ -31,7 +31,7 @@ Abre una imagen de difracción (también se puede arrastrar y soltar). Se admite
 
 **Guardar** guarda la imagen mostrada en formato PNG o como metarchivo mejorado (EMF); **Copiar** la coloca en el portapapeles como mapa de bits o como metarchivo mejorado.
 
-**Guardar ▸ Candidate list (CSV)...** exporta los candidatos de orientación hallados por la indexación y **Copiar ▸ Candidate list (TSV)** coloca la misma tabla en el portapapeles: una fila por candidato × grano, con el rango, el índice del grano, el nombre del cristal, los ángulos de Euler ZXZ (°), los nueve elementos de la matriz de rotación, el residuo cuadrático medio (nm⁻²), el número de puntos asignados y las asignaciones punto → (hkl). El CSV usa siempre el punto como separador decimal.
+**Guardar ▸ Lista de candidatos (CSV)...** exporta los candidatos de orientación hallados por la indexación y **Copiar ▸ Lista de candidatos (TSV)** coloca la misma tabla en el portapapeles: una fila por candidato × grano, con el rango, el índice del grano, el nombre del cristal, los ángulos de Euler ZXZ (°), los nueve elementos de la matriz de rotación, el residuo cuadrático medio (nm⁻²), el número de puntos asignados y las asignaciones punto → (hkl). El CSV usa siempre el punto como separador decimal.
 
 ---
 
@@ -75,7 +75,7 @@ La posición de la ventana y la calibración (fuente, energía, longitud de cám
 
 ---
 
-## Index
+## Indexación
 
 ![Index](../assets/cap-es-auto/FormSpotIDV2.splitContainer1.groupBoxIndex.png)
 

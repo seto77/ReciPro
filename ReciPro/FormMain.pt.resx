@@ -502,4 +502,12 @@ acima pelo novo cristal abaixo.</value>
   <data name="toolStripMenuItemMcpSetup.ToolTipText" xml:space="preserve">
     <value>Configurar o ReciPro em assistentes de IA</value>
   </data>
+  <data name="checkBoxAnimation.Text" xml:space="preserve">
+    <value>Animação</value>
+  </data>
+  <data name="toolStripMenuItemMacroPipeListener.ToolTipText" xml:space="preserve">
+    <value>Escuta no pipe nomeado 'ReciPro.Macro.v1' e executa macros IronPython enviadas por programas externos.
+Requisição: texto da macro em UTF-8 terminado por um byte NUL. Resposta: JSON {"output","error"} até EOF.
+Observação: quando ativado, qualquer processo do mesmo usuário pode executar código de macro no ReciPro.</value>
+  </data>
 </root>

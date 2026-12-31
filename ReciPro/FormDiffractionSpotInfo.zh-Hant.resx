@@ -192,4 +192,8 @@ e₀E/m₀c²（無因次），由加速電壓
 以能量單位 (eV) 表示的 Vg，或以倒長度
 平方 (nm⁻²) 表示的 Ug。</value>
   </data>
+  <data name="buttonSaveAsFile.ToolTip" xml:space="preserve">
+    <value>將整個繞射表（顯示中的欄，
+以逗號分隔）儲存為 CSV 檔案。</value>
+  </data>
 </root>

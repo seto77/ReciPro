@@ -27,7 +27,7 @@ Esta janela não possui combinações de teclas especiais. <kbd>F1</kbd> abre es
 ![Controle do comprimento de onda](../assets/cap-pt-auto/FormBeamInteraction.waveLengthControl.png)
 
 - **Raios X / Elétrons / Nêutrons** : o tipo de feixe incidente.
-- Para **Raios X**, escolher o **Element** (material do anodo) e a linha característica (Kα, etc.) define o comprimento de onda dessa linha.
+- Para **Raios X**, escolher o **Elemento** (material do anodo) e a linha característica (Kα, etc.) define o comprimento de onda dessa linha.
 - Os campos **Energia** (keV para raios X e elétrons, meV para nêutrons) e **Compr. de onda** (Å ou nm) estão vinculados; editar um atualiza o outro.
 - **Unit (Å / nm)** alterna a unidade de comprimento usada para o espaçamento d e grandezas semelhantes.
 - Alternar o feixe restaura as configurações usadas por último com ele. As configurações iniciais são Cu Kα para raios X, 200 keV para elétrons e 25,3 meV (nêutrons térmicos). Elas não são mantidas depois que o ReciPro é fechado.
@@ -73,7 +73,7 @@ Lista as reflexões do cristal com o **fator de estrutura** e a intensidade de d
 | **F_inv** | Parte imaginária do fator de estrutura |
 | **\|F\|** | amplitude do fator de estrutura ($= \sqrt{F_\text{real}^2 + F_\text{inv}^2}$) |
 | **F^2** | intensidade do fator de estrutura ($\lvert F\rvert^2$) |
-| **Rel. Int. (%)** | intensidade relativa, com a reflexão mais forte definida como 100 |
+| **Int. rel. (%)** | intensidade relativa, com a reflexão mais forte definida como 100 |
 | **Condição** | Condições de reflexão que a reflexão não satisfaz (visível apenas com *Ocultar planos proibidos* desativada) |
 | **i** | o índice de Miller–Bravais redundante $i=-(h+k)$ (exibido apenas quando **Opções ▸ Usar índice de Miller-Bravais (hkil)** da janela principal está ativado e o cristal é hexagonal, ou trigonal em eixos hexagonais) |
 
@@ -157,7 +157,7 @@ A emissão de **fluorescência** característica da amostra (apenas para feixe d
 
 O gráfico **Linhas de emissão EDX (lista de referência; excitação não considerada)** mostra as linhas características (Kα1, Kα2, Kβ1, Lα1, Lα2, Lβ1) de cada elemento como traços verticais nas respectivas energias dos fótons, com altura proporcional à fração atômica × razão de ramificação radiativa × rendimento de fluorescência. Como o cálculo não leva em conta a seção de choque de excitação nem a eficiência do detector, a linha mais intensa do gráfico pode não ser a mais intensa no espectro medido.
 
-A tabela inferior mostra, para cada linha, o elemento (**Elem**), o nome da linha (**Linha**), a energia (**E keV**), a intensidade relativa **Rel.I** (a fração, em %, dessa linha entre as transições radiativas que preenchem uma vacância na camada correspondente) e o rendimento de fluorescência (**ω**). A tabela escalar mostra o rendimento de fluorescência da camada K (**ω_K**) de cada elemento, a **linha mais intensa (excit. ignorada)** e a **fonte** dos valores: *xraylib (E, I, ω)* quando todos vêm do xraylib, ou *internal (E only)* para as energias das linhas da tabela interna.
+A tabela inferior mostra, para cada linha, o elemento (**Elem**), o nome da linha (**Linha**), a energia (**E keV**), a intensidade relativa **I rel.** (a fração, em %, dessa linha entre as transições radiativas que preenchem uma vacância na camada correspondente) e o rendimento de fluorescência (**ω**). A tabela escalar mostra o rendimento de fluorescência da camada K (**ω_K**) de cada elemento, a **linha mais intensa (excit. ignorada)** e a **fonte** dos valores: *xraylib (E, I, ω)* quando todos vêm do xraylib, ou *internal (E only)* para as energias das linhas da tabela interna.
 
 ---
 

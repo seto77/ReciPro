@@ -505,4 +505,15 @@ STEM — сканирующая просвечивающая электронн�
   <data name="toolStripMenuItemMcpSetup.ToolTipText" xml:space="preserve">
     <value>Настроить ReciPro для ИИ-ассистентов</value>
   </data>
+  <data name="checkBoxAnimation.Text" xml:space="preserve">
+    <value>Анимация</value>
+  </data>
+  <data name="editorToolStripMenuItem.Text" xml:space="preserve">
+    <value>&amp;Редактор</value>
+  </data>
+  <data name="toolStripMenuItemMacroPipeListener.ToolTipText" xml:space="preserve">
+    <value>Ожидает подключений к именованному каналу 'ReciPro.Macro.v1' и выполняет макросы IronPython, присланные внешними программами.
+Запрос: текст макроса в UTF-8 с завершающим байтом NUL. Ответ: JSON {"output","error"} до EOF.
+Внимание: если включено, любой процесс того же пользователя может выполнять код макросов в ReciPro.</value>
+  </data>
 </root>

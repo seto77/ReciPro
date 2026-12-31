@@ -96,7 +96,7 @@ Le etichette sovrapposte agli spot vengono selezionate dalla [barra degli strume
 
 | Etichetta | Contenuto |
 |-------|---------|
-| **Index** | indici di Miller $(hkl)$; quattro indici $(hkil)$ quando nella finestra principale è attiva **Opzioni ▸ Usa indici di Miller-Bravais (hkil)** e il cristallo usa assi esagonali (le etichette delle linee di Kikuchi, degli anelli di Debye e della vista 3D seguono la stessa impostazione) |
+| **Indici** | indici di Miller $(hkl)$; quattro indici $(hkil)$ quando nella finestra principale è attiva **Opzioni ▸ Usa indici di Miller-Bravais (hkil)** e il cristallo usa assi esagonali (le etichette delle linee di Kikuchi, degli anelli di Debye e della vista 3D seguono la stessa impostazione) |
 | **d** | distanza interplanare $d$ |
 | **1/d** | reciproco della distanza interplanare $1/d$ |
 | **Distanza** | distanza sul rivelatore tra lo spot e lo spot trasmesso (diretto) (mm). Vale anche per un rivelatore inclinato e per la camera di precessione a raggi X. In Back Laue è misurata dal foro del fascio. Non viene mostrata quando il fascio trasmesso non cade sul rivelatore |

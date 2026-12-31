@@ -1172,12 +1172,61 @@ A(E) = exp(-(E0 - E) / E_c), в кэВ. Меньше означает, что к
     <value>Перетаскивание / колесо на 2D master pattern : Панорамирование / масштабирование изображения</value>
   </data>
   <data name="shortcutHint10ToolStripMenuItem.Text" xml:space="preserve">
-    <value>Двойной щелчок левой кнопкой (Zone axis вкл.) : Добавить точку</value>
+    <value>Двойной щелчок левой кнопкой (Ось зоны вкл.) : Добавить точку</value>
   </data>
   <data name="shortcutHint11ToolStripMenuItem.Text" xml:space="preserve">
-    <value>Щелчок левой кнопкой (Zone axis вкл.) : Выделить точку</value>
+    <value>Щелчок левой кнопкой (Ось зоны вкл.) : Выделить точку</value>
   </data>
   <data name="shortcutHint12ToolStripMenuItem.Text" xml:space="preserve">
-    <value>Ctrl + щелчок правой кнопкой (Zone axis вкл.) : Удалить точку</value>
+    <value>Ctrl + щелчок правой кнопкой (Ось зоны вкл.) : Удалить точку</value>
+  </data>
+  <data name="checkBoxIndexingGeometry.Text" xml:space="preserve">
+    <value>+ геометрия</value>
+  </data>
+  <data name="checkBoxZoneAxisRefineGeometry.Text" xml:space="preserve">
+    <value>+ геометрия</value>
+  </data>
+  <data name="numericBoxEnergyFilter.HeaderText" xml:space="preserve">
+    <value>Фильтр энергий  E &gt;</value>
+  </data>
+  <data name="checkBoxPickZoneAxis.Text" xml:space="preserve">
+    <value>Ось зоны</value>
+  </data>
+  <data name="buttonFindZoneAxis.Text" xml:space="preserve">
+    <value>Найти</value>
+  </data>
+  <data name="buttonClearZoneAxis.Text" xml:space="preserve">
+    <value>Очистить</value>
+  </data>
+  <data name="checkBoxPickZoneAxis.ToolTip" xml:space="preserve">
+    <value>Отмечает пересечения полос (оси зон) на экспериментальной
+картине. Двойной щелчок левой кнопкой добавляет точку, щелчок
+левой кнопкой выделяет точку в пределах 5 экранных пикселей
+для ввода её [u v w], Ctrl + щелчок правой кнопкой удаляет её.
+Если выключено, двойной щелчок выбирает ячейку детектора.</value>
+  </data>
+  <data name="indexControlZoneAxis.ToolTip" xml:space="preserve">
+    <value>Индексы оси зоны [u v w] точки, выделенной щелчком левой
+кнопки. Оставьте 0 0 0, чтобы поиск назначил индекс сам.
+Введённый индекс ограничивает поиск, что полезно для
+низкосимметричных кристаллов и осей с высокими индексами.</value>
+  </data>
+  <data name="checkBoxZoneAxisRefineGeometry.ToolTip" xml:space="preserve">
+    <value>Вместе с ориентацией оптимизирует и центр детектора
+(X, Y, Z, в мм), минимизируя пиксельную невязку между
+предсказанными и отмеченными положениями осей зон.
+Требуется не менее 4 назначенных точек. При выборе кандидата
+применяются и уточнённая геометрия, и ориентация.</value>
+  </data>
+  <data name="buttonFindZoneAxis.ToolTip" xml:space="preserve">
+    <value>Ищет ориентации, объясняющие отмеченные оси зон.
+Обычно достаточно трёх точек; две дают неоднозначность.
+Результаты появляются в списке кандидатов справа.</value>
+  </data>
+  <data name="buttonClearZoneAxis.ToolTip" xml:space="preserve">
+    <value>Удаляет все отмеченные оси зон и введённые для них [u v w],
+а также список кандидатов последнего поиска по осям зон.
+Загрузка нового экспериментального изображения делает
+то же самое. Отменить это действие нельзя.</value>
   </data>
 </root>

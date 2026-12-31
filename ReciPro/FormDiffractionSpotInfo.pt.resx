@@ -203,4 +203,8 @@ elétrons. Somente leitura.</value>
 de potencial cristalino: Vg em unidades de energia
 (eV) ou Ug em comprimento recíproco ao quadrado (nm⁻²).</value>
   </data>
+  <data name="buttonSaveAsFile.ToolTip" xml:space="preserve">
+    <value>Salva toda a tabela de reflexões (colunas visíveis,
+separadas por vírgulas) em um arquivo CSV.</value>
+  </data>
 </root>

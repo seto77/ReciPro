@@ -777,4 +777,7 @@
   <data name="shortcutHint08ToolStripMenuItem.Text" xml:space="preserve">
     <value>Перемещение мыши (без нажатой кнопки) : Считать (hkl)/[uvw] под курсором</value>
   </data>
+  <data name="buttonYusaModeStart.Text" xml:space="preserve">
+    <value>Старт</value>
+  </data>
 </root>

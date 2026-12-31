@@ -27,7 +27,7 @@ Esta ventana no tiene combinaciones de teclas especiales. <kbd>F1</kbd> abre est
 ![Wave Length Control](../assets/cap-es-auto/FormBeamInteraction.waveLengthControl.png)
 
 - **Rayos X / Electrones / Neutrones** : el tipo de haz incidente.
-- Para **Rayos X**, elegir el **Element** (material del ánodo) y la línea característica (Kα, etc.) fija automáticamente la longitud de onda de esa línea.
+- Para **Rayos X**, elegir el **Elemento** (material del ánodo) y la línea característica (Kα, etc.) fija automáticamente la longitud de onda de esa línea.
 - **Energía** (keV para rayos X y electrones, meV para neutrones) y **Long. de onda** (Å o nm) están vinculadas; al modificar una se actualiza la otra.
 - **Unit (Å / nm)** cambia la unidad de longitud usada para los espaciados d y magnitudes similares.
 - Al cambiar de haz se restablecen los ajustes usados por última vez con él. Los ajustes iniciales son Cu Kα para rayos X, 200 keV para electrones y 25,3 meV (neutrones térmicos). No se conservan al cerrar ReciPro.
@@ -73,7 +73,7 @@ Enumera las reflexiones del cristal con el **factor de estructura** y la intensi
 | **F_inv** | parte imaginaria del factor de estructura |
 | **\|F\|** | amplitud del factor de estructura ($= \sqrt{F_\text{real}^2 + F_\text{inv}^2}$) |
 | **F^2** | intensidad del factor de estructura ($\lvert F\rvert^2$) |
-| **Rel. Int. (%)** | intensidad relativa, con la reflexión más intensa fijada en 100 |
+| **Int. rel. (%)** | intensidad relativa, con la reflexión más intensa fijada en 100 |
 | **Condición** | condiciones de reflexión que no cumple la reflexión indicada (solo se muestra cuando *Ocultar planos prohibidos* está desactivado) |
 | **i** | el índice de Miller–Bravais redundante $i=-(h+k)$ (solo se muestra cuando **Opciones ▸ Usar índices de Miller-Bravais (hkil)** de la ventana principal está activado y el cristal es hexagonal, o trigonal en ejes hexagonales) |
 
@@ -157,7 +157,7 @@ La emisión de **fluorescencia** característica de la muestra (solo para el haz
 
 La gráfica **Líneas de emisión EDX (lista de referencia; sin considerar la excitación)** dibuja las líneas características (Kα1, Kα2, Kβ1, Lα1, Lα2, Lβ1) de cada elemento como barras a sus energías de fotón, con una altura proporcional al producto de la fracción atómica, la relación de ramificación de la transición radiativa y el rendimiento de fluorescencia. No se modelan la sección eficaz de excitación ni la eficiencia del detector, así que la «línea más intensa» no tiene por qué ser la más intensa en un espectro medido.
 
-La tabla inferior enumera, por línea, el elemento, el nombre de la línea, la energía **E keV**, la intensidad relativa **Rel.I** (la proporción de esta línea entre las transiciones radiativas que llenan una vacante de su capa, en %) y el rendimiento de fluorescencia **ω**. La tabla escalar indica el rendimiento de la capa K **ω_K** de cada elemento, la **línea más intensa (excit. ignorada)** y la **fuente** de los valores: *xraylib (E, I, ω)* cuando todos proceden de xraylib, o *internal (E only)* cuando las energías de las líneas proceden de la tabla interna.
+La tabla inferior enumera, por línea, el elemento, el nombre de la línea, la energía **E keV**, la intensidad relativa **I rel.** (la proporción de esta línea entre las transiciones radiativas que llenan una vacante de su capa, en %) y el rendimiento de fluorescencia **ω**. La tabla escalar indica el rendimiento de la capa K **ω_K** de cada elemento, la **línea más intensa (excit. ignorada)** y la **fuente** de los valores: *xraylib (E, I, ω)* cuando todos proceden de xraylib, o *internal (E only)* cuando las energías de las líneas proceden de la tabla interna.
 
 ---
 

@@ -443,4 +443,13 @@ l'indicizzazione (predefinito: elettroni, 200 kV).</value>
   <data name="shortcutHint11ToolStripMenuItem.Text" xml:space="preserve">
     <value>Doppio clic sul numero di una riflessione nella tabella : Zoom su quella riflessione (×2)</value>
   </data>
+  <data name="groupBoxIndex.Text" xml:space="preserve">
+    <value>Indicizzazione</value>
+  </data>
+  <data name="saveCandidateListToolStripMenuItem.Text" xml:space="preserve">
+    <value>Elenco dei candidati (CSV)...</value>
+  </data>
+  <data name="copyCandidateListToolStripMenuItem.Text" xml:space="preserve">
+    <value>Elenco dei candidati (TSV)</value>
+  </data>
 </root>

@@ -1266,4 +1266,19 @@ unbalanced”：本版本的吸收与漫散射源并非由同一散射核导出�
   <data name="shortcutHint10ToolStripMenuItem.Text" xml:space="preserve">
     <value>在已点亮的图层按钮上右键双击 : 让该图层闪烁开关</value>
   </data>
+  <data name="toolStripButtonIndexLabels.Text" xml:space="preserve">
+    <value>指数</value>
+  </data>
+  <data name="checkBoxMousePositionDetailes.Text" xml:space="preserve">
+    <value>详细</value>
+  </data>
+  <data name="comboBoxCenter.Items" xml:space="preserve">
+    <value>垂足</value>
+  </data>
+  <data name="comboBoxCenter.Items1" xml:space="preserve">
+    <value>透射斑点</value>
+  </data>
+  <data name="comboBoxCenter.Items2" xml:space="preserve">
+    <value>探测器</value>
+  </data>
 </root>

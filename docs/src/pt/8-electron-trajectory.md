@@ -28,7 +28,7 @@ A vista 3D usa a [navegação de vista](21-shortcuts.md) padrão do ReciPro, mas
 ## Condições de cálculo
 
 - **Simular trajetórias** : inicia a execução de Monte Carlo. A barra de status informa os tempos decorridos do cálculo das trajetórias, do desenho dos gráficos e da renderização 3D.
-- **Number of trajectories** (100–1 000 000, padrão 100 000) : quantos elétrons incidentes rastrear. Mais elétrons reduzem o ruído estatístico das distribuições, com um tempo de execução que cresce linearmente.
+- **Número de trajetórias** (100–1 000 000, padrão 100 000) : quantos elétrons incidentes rastrear. Mais elétrons reduzem o ruído estatístico das distribuições, com um tempo de execução que cresce linearmente.
 - **Inclinação da amostra** (°, −90 a 0, padrão 0) : inclinação da superfície da amostra em torno do eixo *X*. Deixe em 0 para incidência normal; use **−70°** para reproduzir a geometria do [simulador EBSD](12-ebsd-simulation.md), em que a grande inclinação aumenta o rendimento de retroespalhamento.
 - **Energia** (keV) / **Compr. de onda** / **Unit** : energia cinética dos elétrons incidentes e comprimento de onda relativístico correspondente; alterar um atualiza o outro. Ao longo da trajetória, os parâmetros de espalhamento elástico e inelástico são avaliados para a energia do elétron naquele instante.
 

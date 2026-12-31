@@ -307,4 +307,10 @@ Positive означает, что яркое — сильное; Negative
 нехватке памяти используется обычный метод (причина показывается
 в строке состояния).</value>
   </data>
+  <data name="label7.Text" xml:space="preserve">
+    <value>Макс</value>
+  </data>
+  <data name="label8.Text" xml:space="preserve">
+    <value>Мин</value>
+  </data>
 </root>

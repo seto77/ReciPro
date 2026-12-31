@@ -92,7 +92,7 @@ Choisissez la langue de l'interface : English, 日本語 (japonais), Deutsch, Fr
 
 ### Macro
 
-**Editor** ouvre la fenêtre [Macro](20-macro/index.md) pour automatiser les opérations de ReciPro avec des scripts de style Python ([fonctions intégrées](20-macro/1-built-in-functions.md), [exemples](20-macro/2-examples.md)). Les macros enregistrées sont aussi listées sous **Editor** ; en choisir une l'exécute directement.
+**Éditeur** ouvre la fenêtre [Macro](20-macro/index.md) pour automatiser les opérations de ReciPro avec des scripts de style Python ([fonctions intégrées](20-macro/1-built-in-functions.md), [exemples](20-macro/2-examples.md)). Les macros enregistrées sont aussi listées sous **Éditeur** ; en choisir une l'exécute directement.
 
 ---
 
@@ -157,7 +157,7 @@ Modifiez les paramètres de maille, la symétrie et les atomes ; glissez-dépose
 
 ![Crystal Control](../assets/cap-fr-auto/FormMain.toolStripContainer1.splitContainer.groupBoxCrystalInformation.crystalControl.png)
 
-Le haut du panneau affiche toujours **Name** (nom du cristal), **Formule chimique** (calculée à partir de la liste des atomes), **Z** (nombre d'unités formulaires par maille) et **Couleur** (couleur d'affichage dans la vue 3D de la structure et pour les courbes de profils de diffraction). Les boutons **Infos de symétrie** et **Interaction du faisceau** ouvrent les fenêtres [Informations de symétrie](2-symmetry-information.md) et [Interaction du faisceau](3-beam-interaction.md).
+Le haut du panneau affiche toujours **Nom** (nom du cristal), **Formule chimique** (calculée à partir de la liste des atomes), **Z** (nombre d'unités formulaires par maille) et **Couleur** (couleur d'affichage dans la vue 3D de la structure et pour les courbes de profils de diffraction). Les boutons **Infos de symétrie** et **Interaction du faisceau** ouvrent les fenêtres [Informations de symétrie](2-symmetry-information.md) et [Interaction du faisceau](3-beam-interaction.md).
 
 ### Onglet Infos de base {#basic-info-tab}
 

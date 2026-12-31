@@ -502,4 +502,15 @@ EBSD 模拟以及位移参数全部为各向同性的晶体不受影响。切换
   <data name="toolStripMenuItemMcpSetup.ToolTipText" xml:space="preserve">
     <value>管理 AI 助手中的 ReciPro 注册</value>
   </data>
+  <data name="checkBoxAnimation.Text" xml:space="preserve">
+    <value>动画</value>
+  </data>
+  <data name="editorToolStripMenuItem.Text" xml:space="preserve">
+    <value>编辑器(&amp;E)</value>
+  </data>
+  <data name="toolStripMenuItemMacroPipeListener.ToolTipText" xml:space="preserve">
+    <value>在命名管道 'ReciPro.Macro.v1' 上监听，并执行外部程序发送的 IronPython 宏。
+请求：UTF-8 宏文本，以 NUL 字节结尾。响应：JSON {"output","error"}，直至 EOF。
+注意：启用后，同一用户的任何进程都可以在 ReciPro 中执行宏代码。</value>
+  </data>
 </root>

@@ -904,4 +904,16 @@ ou à la molette sur la vue.</value>
   <data name="shortcutHint09ToolStripMenuItem.Text" xml:space="preserve">
     <value>Glisser-gauche sur le gizmo de lumière : Modifier la direction de l'éclairage</value>
   </data>
+  <data name="tabPageInformation.Text" xml:space="preserve">
+    <value>Informations</value>
+  </data>
+  <data name="comboBoxTransparency.Items" xml:space="preserve">
+    <value>Approximatif (Z depth sorting, OpenGL 4.1+)</value>
+  </data>
+  <data name="comboBoxTransparency.Items1" xml:space="preserve">
+    <value>Haute qualité (dual depth peeling, OpenGL 4.1+)</value>
+  </data>
+  <data name="comboBoxTransparency.Items2" xml:space="preserve">
+    <value>Haute qualité (per-pixel linked list, OpenGL 4.3+)</value>
+  </data>
 </root>

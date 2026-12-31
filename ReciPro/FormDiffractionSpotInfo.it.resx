@@ -205,4 +205,8 @@ Sola lettura.</value>
 del potenziale cristallino: Vg in unità di energia
 (eV) oppure Ug in lunghezza reciproca al quadrato (nm⁻²).</value>
   </data>
+  <data name="buttonSaveAsFile.ToolTip" xml:space="preserve">
+    <value>Salva l'intera tabella delle riflessioni (colonne
+visibili, separate da virgole) in un file CSV.</value>
+  </data>
 </root>

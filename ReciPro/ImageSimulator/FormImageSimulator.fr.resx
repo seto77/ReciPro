@@ -1039,4 +1039,7 @@ Pour en tenir compte, saisissez les paramètres dans la fenêtre principale, sou
 « Auto » : avec « Matrice commune », le pas est choisi d’après les aberrations de la lentille, l’épaisseur de l’échantillon et le cristal. Si cela fait gagner du temps, seules des directions espacées sont calculées, avec interpolation entre elles. « Par direction » utilise 0,4 mrad, ou un pas plus fin si l’angle de convergence est petit.
 Sans « Auto », « Matrice commune » calcule toutes les directions à ce pas, sans interpolation. Utilisez ce réglage pour vérifier le résultat de « Auto ».</value>
   </data>
+  <data name="radioButtonProjectedPotential.Text" xml:space="preserve">
+    <value>Potentiel</value>
+  </data>
 </root>

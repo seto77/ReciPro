@@ -1178,12 +1178,62 @@ de Monte Carlo.</value>
     <value>Arrastrar / rueda sobre el master pattern 2D : Desplazar / hacer zoom en la imagen</value>
   </data>
   <data name="shortcutHint10ToolStripMenuItem.Text" xml:space="preserve">
-    <value>Doble clic izquierdo (Zone axis activado) : Añadir un punto</value>
+    <value>Doble clic izquierdo (Eje de zona activado) : Añadir un punto</value>
   </data>
   <data name="shortcutHint11ToolStripMenuItem.Text" xml:space="preserve">
-    <value>Clic izquierdo (Zone axis activado) : Seleccionar un punto</value>
+    <value>Clic izquierdo (Eje de zona activado) : Seleccionar un punto</value>
   </data>
   <data name="shortcutHint12ToolStripMenuItem.Text" xml:space="preserve">
-    <value>Ctrl + clic derecho (Zone axis activado) : Eliminar un punto</value>
+    <value>Ctrl + clic derecho (Eje de zona activado) : Eliminar un punto</value>
+  </data>
+  <data name="checkBoxIndexingGeometry.Text" xml:space="preserve">
+    <value>+ geometría</value>
+  </data>
+  <data name="checkBoxZoneAxisRefineGeometry.Text" xml:space="preserve">
+    <value>+ geometría</value>
+  </data>
+  <data name="numericBoxEnergyFilter.HeaderText" xml:space="preserve">
+    <value>Filtro de energía  E &gt;</value>
+  </data>
+  <data name="checkBoxPickZoneAxis.Text" xml:space="preserve">
+    <value>Eje de zona</value>
+  </data>
+  <data name="buttonFindZoneAxis.Text" xml:space="preserve">
+    <value>Buscar</value>
+  </data>
+  <data name="buttonClearZoneAxis.Text" xml:space="preserve">
+    <value>Borrar</value>
+  </data>
+  <data name="checkBoxPickZoneAxis.ToolTip" xml:space="preserve">
+    <value>Selecciona intersecciones de bandas (ejes de zona) en el
+patrón experimental. El doble clic izquierdo añade un punto,
+el clic izquierdo selecciona el que esté a menos de 5 píxeles
+de pantalla para escribir su [u v w], y Ctrl + clic derecho
+lo elimina. Si está desactivado, el doble clic selecciona una
+celda del detector.</value>
+  </data>
+  <data name="indexControlZoneAxis.ToolTip" xml:space="preserve">
+    <value>Índices de eje de zona [u v w] del punto seleccionado con un
+clic izquierdo. Deje 0 0 0 para que la búsqueda asigne el
+índice. Un índice escrito restringe la búsqueda, lo que ayuda
+con cristales de baja simetría y ejes de índices altos.</value>
+  </data>
+  <data name="checkBoxZoneAxisRefineGeometry.ToolTip" xml:space="preserve">
+    <value>Optimiza también el centro del detector (X, Y, Z, en mm) junto
+con la orientación, minimizando el residuo en píxeles entre las
+posiciones predichas y seleccionadas de los ejes de zona.
+Necesita al menos 4 puntos asignados. Al elegir un candidato se
+aplican la geometría refinada y la orientación.</value>
+  </data>
+  <data name="buttonFindZoneAxis.ToolTip" xml:space="preserve">
+    <value>Busca las orientaciones que explican los ejes de zona seleccionados.
+Tres puntos suelen bastar; con dos hay ambigüedad.
+Los resultados aparecen en la lista de candidatos de la derecha.</value>
+  </data>
+  <data name="buttonClearZoneAxis.ToolTip" xml:space="preserve">
+    <value>Elimina todos los ejes de zona seleccionados y los [u v w]
+escritos, y descarta la lista de candidatos de la última búsqueda
+por ejes de zona. Cargar una nueva imagen experimental tiene el
+mismo efecto. No se puede deshacer.</value>
   </data>
 </root>

@@ -1048,4 +1048,13 @@ Por direção — calcula a difração dinâmica para cada direção de incidên
 Auto — em “Matriz comum”, o passo é escolhido a partir das aberrações da lente, da espessura da amostra e do cristal. Quando isso economiza tempo, só direções mais espaçadas são calculadas, com interpolação entre elas. “Por direção” usa 0,4 mrad, ou um passo mais fino se o ângulo de convergência for pequeno.
 Sem Auto, “Matriz comum” calcula todas as direções com este passo, sem interpolação. Use para verificar o resultado de Auto.</value>
   </data>
+  <data name="radioButtonProjectedPotential.Text" xml:space="preserve">
+    <value>Potencial</value>
+  </data>
+  <data name="checkBoxIntensityMax.Text" xml:space="preserve">
+    <value>Máx</value>
+  </data>
+  <data name="checkBoxIntensityMin.Text" xml:space="preserve">
+    <value>Mín</value>
+  </data>
 </root>

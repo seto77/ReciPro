@@ -157,7 +157,7 @@ Modifica i parametri reticolari, la simmetria e gli atomi; trascina e rilascia f
 
 ![Crystal Control](../assets/cap-it-auto/FormMain.toolStripContainer1.splitContainer.groupBoxCrystalInformation.crystalControl.png)
 
-La parte superiore del pannello mostra sempre **Name** (nome del cristallo), **Formula** (formula chimica, calcolata dall'elenco degli atomi), **Z** (numero di unità di formula per cella elementare) e **Colore** (il colore di visualizzazione nella vista 3D della struttura e nelle curve dei profili di diffrazione). I pulsanti **Info simmetria** e **Interazione del fascio** aprono le finestre [Informazioni di simmetria](2-symmetry-information.md) e [Interazione del fascio](3-beam-interaction.md).
+La parte superiore del pannello mostra sempre **Nome** (nome del cristallo), **Formula** (formula chimica, calcolata dall'elenco degli atomi), **Z** (numero di unità di formula per cella elementare) e **Colore** (il colore di visualizzazione nella vista 3D della struttura e nelle curve dei profili di diffrazione). I pulsanti **Info simmetria** e **Interazione del fascio** aprono le finestre [Informazioni di simmetria](2-symmetry-information.md) e [Interazione del fascio](3-beam-interaction.md).
 
 ### Scheda Info base {#basic-info-tab}
 
@@ -199,7 +199,7 @@ Fai clic con il tasto destro su una riga di atomo e scegli **Mostra posizioni at
 
 | Voce | Descrizione |
 |------|------|
-| Notation | Usa la notazione U o B. Cambiando notazione i valori mostrati vengono convertiti ($B = 8\pi^2 U$). |
+| Notazione | Usa la notazione U o B. Cambiando notazione i valori mostrati vengono convertiti ($B = 8\pi^2 U$). |
 | Modello | Isotropia o Anisotropia. Se passi a **Isotropia** per un atomo di cui sono noti solo i parametri anisotropi, ReciPro inserisce automaticamente il valore isotropo equivalente. |
 | U##, β## | Per il caso anisotropico, immetti ciascuna componente: $U_{ij}$ in Å², oppure nella notazione B i $\beta_{ij} = 2\pi^2 a^*_i a^*_j U_{ij}$ adimensionali (come B(i,j) nei file AMCSD). |
 

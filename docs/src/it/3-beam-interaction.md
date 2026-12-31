@@ -27,7 +27,7 @@ Questa finestra non ha combinazioni di tasti speciali. <kbd>F1</kbd> apre questa
 ![Wave Length Control](../assets/cap-it-auto/FormBeamInteraction.waveLengthControl.png)
 
 - **Raggi X / Elettroni / Neutroni** : il tipo di fascio incidente.
-- Per i **Raggi X**, la scelta dell'**Element** (materiale dell'anodo) e della riga caratteristica (Kα, ecc.) imposta la lunghezza d'onda di quella riga.
+- Per i **Raggi X**, la scelta dell'**Elemento** (materiale dell'anodo) e della riga caratteristica (Kα, ecc.) imposta la lunghezza d'onda di quella riga.
 - **Energia** (keV per raggi X ed elettroni, meV per neutroni) e **Lungh. d'onda** (Å o nm) sono collegate; modificando l'una si aggiorna l'altra.
 - **Unit (Å / nm)** cambia l'unità di lunghezza usata per le distanze interplanari e per grandezze simili.
 - Cambiando il fascio si ripristinano le impostazioni usate l'ultima volta con quel fascio. Le impostazioni iniziali sono Cu Kα per i raggi X, 200 keV per gli elettroni e 25,3 meV (neutroni termici). Non vengono mantenute dopo la chiusura di ReciPro.
@@ -73,7 +73,7 @@ Elenca le riflessioni del cristallo con il **fattore di struttura** e l'intensit
 | **F_inv** | parte immaginaria del fattore di struttura |
 | **\|F\|** | ampiezza del fattore di struttura ($= \sqrt{F_\text{real}^2 + F_\text{inv}^2}$) |
 | **F^2** | intensità del fattore di struttura ($\lvert F\rvert^2$) |
-| **Rel. Int. (%)** | intensità relativa, con la riflessione più forte posta a 100 |
+| **Int. rel. (%)** | intensità relativa, con la riflessione più forte posta a 100 |
 | **Condizione** | condizioni di riflessione non soddisfatte dalla riflessione considerata (mostrata solo quando *Nascondi piani proibiti* è disattivata) |
 | **i** | l'indice di Miller–Bravais ridondante $i=-(h+k)$ (mostrato solo quando nella finestra principale è attiva **Opzioni ▸ Usa indici di Miller-Bravais (hkil)** e il cristallo è esagonale, oppure trigonale in assi esagonali) |
 
@@ -157,7 +157,7 @@ L'emissione di **fluorescenza** caratteristica del campione (solo per un fascio 
 
 Il grafico **Righe di emissione EDX (elenco di riferimento; eccitazione non considerata)** disegna le righe caratteristiche (Kα1, Kα2, Kβ1, Lα1, Lα2, Lβ1) di ogni elemento come barre alle loro energie fotoniche, con l'altezza proporzionale a frazione atomica × rapporto di diramazione radiativa × resa di fluorescenza. La sezione d'urto di eccitazione e l'efficienza del rivelatore non sono modellate, quindi la riga più intensa nel grafico può non esserlo nello spettro misurato.
 
-La tabella inferiore elenca, per riga, l'elemento, il nome della riga, l'energia **E keV**, l'intensità relativa **Rel.I** (la quota di questa riga tra le transizioni radiative che riempiono una lacuna nel suo guscio, %) e la resa di fluorescenza **ω**. La tabella scalare riporta la resa di fluorescenza **ω_K** del guscio K di ciascun elemento, la **riga più intensa (eccit. ignorata)** e la **fonte** dei valori: *xraylib (E, I, ω)* quando provengono tutti da xraylib, oppure *internal (E only)* per le energie delle righe della tabella interna.
+La tabella inferiore elenca, per riga, l'elemento, il nome della riga, l'energia **E keV**, l'intensità relativa **I rel.** (la quota di questa riga tra le transizioni radiative che riempiono una lacuna nel suo guscio, %) e la resa di fluorescenza **ω**. La tabella scalare riporta la resa di fluorescenza **ω_K** del guscio K di ciascun elemento, la **riga più intensa (eccit. ignorata)** e la **fonte** dei valori: *xraylib (E, I, ω)* quando provengono tutti da xraylib, oppure *internal (E only)* per le energie delle righe della tabella interna.
 
 ---
 

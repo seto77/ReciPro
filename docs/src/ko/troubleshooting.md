@@ -172,7 +172,7 @@ OpenGL이 꺼져 있는 동안에는 **구조 뷰어**와 **회전 기하학** �
 네이티브 ARM64 패키지에 대한 참고 사항:
 
 - 대표적인 검증 사례에서 동역학적 계산은 부동 소수점 허용 오차 범위 내에서 x64 빌드와 일치했습니다.
-- Windows on ARM은 Direct3D 12 변환 계층을 통해서만 OpenGL을 제공하므로, 3D 보기는 네이티브 OpenGL 드라이버가 있는 PC에 비해 눈에 띄게 느립니다. 구조 뷰어의 **투명도 모드**는 기본값인 **Approximate (Z depth sorting, OpenGL 4.1+)**로 두세요. **High quality (per-pixel linked list, OpenGL 4.3+)**는 특히 느립니다.
+- Windows on ARM은 Direct3D 12 변환 계층을 통해서만 OpenGL을 제공하므로, 3D 보기는 네이티브 OpenGL 드라이버가 있는 PC에 비해 눈에 띄게 느립니다. 구조 뷰어의 **투명도 모드**는 기본값인 **근사 (Z depth sorting, OpenGL 4.1+)**로 두세요. **고품질 (per-pixel linked list, OpenGL 4.3+)**는 특히 느립니다.
 - 3D 보기가 시작되지 않으면 Microsoft Store에서 "OpenCL, OpenGL, and Vulkan Compatibility Pack"을 설치하세요.
 
 ---

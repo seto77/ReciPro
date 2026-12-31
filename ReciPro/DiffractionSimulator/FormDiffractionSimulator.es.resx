@@ -1315,4 +1315,16 @@ cálculo.</value>
   <data name="shortcutHint10ToolStripMenuItem.Text" xml:space="preserve">
     <value>Doble clic derecho en un botón de capa activa : Hacer parpadear esa capa para activarla y desactivarla</value>
   </data>
+  <data name="toolStripButtonIndexLabels.Text" xml:space="preserve">
+    <value>Índices</value>
+  </data>
+  <data name="checkBoxMousePositionDetailes.Text" xml:space="preserve">
+    <value>Detalles</value>
+  </data>
+  <data name="comboBoxCenter.Items" xml:space="preserve">
+    <value>pie perpendicular</value>
+  </data>
+  <data name="comboBoxCenter.Items1" xml:space="preserve">
+    <value>punto directo</value>
+  </data>
 </root>

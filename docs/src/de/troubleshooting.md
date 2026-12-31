@@ -172,7 +172,7 @@ Ja – es gibt zwei Wege:
 Hinweise zum nativen ARM64-Paket:
 
 - In repräsentativen Validierungsfällen stimmten die dynamischen Berechnungen innerhalb der Gleitkomma-Toleranz mit dem x64-Build überein.
-- 3D-Ansichten sind merklich langsamer als auf einem PC mit nativem OpenGL-Treiber, weil Windows on ARM OpenGL nur über eine Direct3D-12-Übersetzungsschicht bereitstellt. Belassen Sie in der Strukturansicht den **Transparenzmodus** auf der Standardeinstellung **Approximate (Z depth sorting, OpenGL 4.1+)**; **High quality (per-pixel linked list, OpenGL 4.3+)** ist besonders langsam.
+- 3D-Ansichten sind merklich langsamer als auf einem PC mit nativem OpenGL-Treiber, weil Windows on ARM OpenGL nur über eine Direct3D-12-Übersetzungsschicht bereitstellt. Belassen Sie in der Strukturansicht den **Transparenzmodus** auf der Standardeinstellung **Näherung (Z depth sorting, OpenGL 4.1+)**; **Hohe Qualität (per-pixel linked list, OpenGL 4.3+)** ist besonders langsam.
 - Falls 3D-Ansichten nicht starten, installieren Sie das "OpenCL, OpenGL, and Vulkan Compatibility Pack" aus dem Microsoft Store.
 
 ---

@@ -1059,12 +1059,58 @@ E0 减去能量损失的第 95 百分位数。深度上限为出射路径长度�
     <value>在 2D 主花样上拖动 / 滚动鼠标滚轮：平移 / 缩放图像</value>
   </data>
   <data name="shortcutHint10ToolStripMenuItem.Text" xml:space="preserve">
-    <value>左键双击（Zone axis 开启时） : 添加点</value>
+    <value>左键双击（晶带轴 开启时） : 添加点</value>
   </data>
   <data name="shortcutHint11ToolStripMenuItem.Text" xml:space="preserve">
-    <value>左键单击（Zone axis 开启时） : 选中点</value>
+    <value>左键单击（晶带轴 开启时） : 选中点</value>
   </data>
   <data name="shortcutHint12ToolStripMenuItem.Text" xml:space="preserve">
-    <value>Ctrl + 右键单击（Zone axis 开启时） : 删除点</value>
+    <value>Ctrl + 右键单击（晶带轴 开启时） : 删除点</value>
+  </data>
+  <data name="checkBoxIndexingGeometry.Text" xml:space="preserve">
+    <value>+ 几何</value>
+  </data>
+  <data name="checkBoxZoneAxisRefineGeometry.Text" xml:space="preserve">
+    <value>+ 几何</value>
+  </data>
+  <data name="numericBoxEnergyFilter.HeaderText" xml:space="preserve">
+    <value>能量过滤  E &gt;</value>
+  </data>
+  <data name="checkBoxPickZoneAxis.Text" xml:space="preserve">
+    <value>晶带轴</value>
+  </data>
+  <data name="buttonFindZoneAxis.Text" xml:space="preserve">
+    <value>搜索</value>
+  </data>
+  <data name="buttonClearZoneAxis.Text" xml:space="preserve">
+    <value>清除</value>
+  </data>
+  <data name="checkBoxPickZoneAxis.ToolTip" xml:space="preserve">
+    <value>在实验花样上拾取菊池带的交点（晶带轴）。
+左键双击添加点；左键单击选中 5 个屏幕像素以内的点，
+即可输入其 [u v w]；Ctrl + 右键单击删除点。
+关闭时，双击用于选择探测器单元。</value>
+  </data>
+  <data name="indexControlZoneAxis.ToolTip" xml:space="preserve">
+    <value>左键单击所选点的晶带轴指数 [u v w]。
+保持 0 0 0 则由搜索自动指定。
+输入指数会约束搜索，对低对称晶体和高指数轴很有用。</value>
+  </data>
+  <data name="checkBoxZoneAxisRefineGeometry.ToolTip" xml:space="preserve">
+    <value>通过使预测的晶带轴位置与拾取位置之间的像素残差最小化，
+同时优化探测器中心（X、Y、Z，mm）和取向。
+至少需要 4 个已指定指数的点。
+选择候选时，会同时应用精修后的几何和取向。</value>
+  </data>
+  <data name="buttonFindZoneAxis.ToolTip" xml:space="preserve">
+    <value>搜索能解释所拾取晶带轴的取向。
+通常 3 个点就足够；只有 2 个点时结果不唯一。
+结果显示在右侧的候选列表中。</value>
+  </data>
+  <data name="buttonClearZoneAxis.ToolTip" xml:space="preserve">
+    <value>删除所有拾取的晶带轴及为其输入的 [u v w]，
+并丢弃上一次晶带轴搜索的候选列表。
+载入新的实验图像时也会执行同样的操作。
+此操作无法撤销。</value>
   </data>
 </root>

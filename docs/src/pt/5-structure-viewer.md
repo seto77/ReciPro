@@ -162,7 +162,7 @@ A lista de átomos no cristal. Use **Adicionar / Substituir / Excluir** para man
 #### Elemento e posição
 
 - **Rótulo**: rótulo de texto livre para o átomo (usado em legendas e tooltips).
-- **Element**: elemento químico / estado de ionização.
+- **Elemento**: elemento químico / estado de ionização.
 - **X, Y, Z**: coordenadas fracionárias. Números reais entre 0 e 1, ou frações como `1/2` ou `2/3`.
 - **Occ**: ocupação, um número real entre 0 e 1.
 
@@ -178,7 +178,7 @@ Desloca cada átomo pelo mesmo deslocamento fracionário. Pressione um botão de
 
 Raio, cor e material por átomo.
 
-- **Radius**: raio atômico desenhado.
+- **Raio**: raio atômico desenhado.
 - **Cor**: cor da superfície.
 - **Material**: propriedades de textura / material usadas pelo shader OpenGL.
 - **Aplicar ao mesmo elemento** copia o raio, a cor, o material e a visibilidade do rótulo do átomo atual para todos os átomos do mesmo elemento.
@@ -198,7 +198,7 @@ Todas as regras de ligação/poliedro registradas para o cristal. Use **Adiciona
 - **Mostrar ligações**: desenha as ligações desta regra (a caixa de seleção acima das configurações da ligação).
 - **Átomos de ligação** **(centro)** - **(vértice)**: espécies de elemento nas duas extremidades da ligação; para um poliedro, o átomo central e os átomos dos vértices.
 - **Comprimento entre** … **-** … (Å): limites inferior e superior do comprimento de ligação.
-- **Radius** (Å): espessura desenhada da ligação (raio do cilindro).
+- **Raio** (Å): espessura desenhada da ligação (raio do cilindro).
 - **Opacidade**: opacidade da ligação (0 = transparente, 1 = opaco).
 
 #### Propriedade do poliedro
@@ -293,9 +293,9 @@ Subdivisão da malha e antisserrilhamento. Maior qualidade é mais lenta.
 
 Algoritmo usado para átomos e poliedros translúcidos.
 
-- **Approximate (Z depth sorting, OpenGL 4.1+)**: rápido, mas pode ser impreciso quando muitos objetos translúcidos se sobrepõem.
-- **High quality (dual depth peeling, OpenGL 4.1+)**: transparência independente da ordem. Exibido apenas quando **Ferramentas ▸ Enable DDP** está ativado (ativado por padrão quando o PPLL não está disponível). O número de passes de *peeling* segue a configuração de [Qualidade de renderização](#qualidade-de-renderização).
-- **High quality (per-pixel linked list, OpenGL 4.3+)**: transparência exata independente da ordem, calculada para cada pixel. Exibido apenas quando a GPU suporta OpenGL 4.3. Lenta; recomenda-se uma GPU dedicada.
+- **Aproximado (Z depth sorting, OpenGL 4.1+)**: rápido, mas pode ser impreciso quando muitos objetos translúcidos se sobrepõem.
+- **Alta qualidade (dual depth peeling, OpenGL 4.1+)**: transparência independente da ordem. Exibido apenas quando **Ferramentas ▸ Enable DDP** está ativado (ativado por padrão quando o PPLL não está disponível). O número de passes de *peeling* segue a configuração de [Qualidade de renderização](#qualidade-de-renderização).
+- **Alta qualidade (per-pixel linked list, OpenGL 4.3+)**: transparência exata independente da ordem, calculada para cada pixel. Exibido apenas quando a GPU suporta OpenGL 4.3. Lenta; recomenda-se uma GPU dedicada.
 
 ### Elementos de simetria
 

@@ -1106,12 +1106,61 @@ E_c를 수정한 뒤에는 분포를 바꿔도 입력값을 유지합니다.
     <value>2D master pattern에서 드래그 / 휠 : 이미지 이동 / 확대·축소</value>
   </data>
   <data name="shortcutHint10ToolStripMenuItem.Text" xml:space="preserve">
-    <value>왼쪽 더블 클릭 (Zone axis 켜짐) : 점 추가</value>
+    <value>왼쪽 더블 클릭 (정대축 켜짐) : 점 추가</value>
   </data>
   <data name="shortcutHint11ToolStripMenuItem.Text" xml:space="preserve">
-    <value>왼쪽 클릭 (Zone axis 켜짐) : 점 선택</value>
+    <value>왼쪽 클릭 (정대축 켜짐) : 점 선택</value>
   </data>
   <data name="shortcutHint12ToolStripMenuItem.Text" xml:space="preserve">
-    <value>Ctrl + 오른쪽 클릭 (Zone axis 켜짐) : 점 제거</value>
+    <value>Ctrl + 오른쪽 클릭 (정대축 켜짐) : 점 제거</value>
+  </data>
+  <data name="checkBoxIndexingGeometry.Text" xml:space="preserve">
+    <value>+ 기하구조</value>
+  </data>
+  <data name="checkBoxZoneAxisRefineGeometry.Text" xml:space="preserve">
+    <value>+ 기하구조</value>
+  </data>
+  <data name="numericBoxEnergyFilter.HeaderText" xml:space="preserve">
+    <value>에너지 필터  E &gt;</value>
+  </data>
+  <data name="checkBoxPickZoneAxis.Text" xml:space="preserve">
+    <value>정대축</value>
+  </data>
+  <data name="buttonFindZoneAxis.Text" xml:space="preserve">
+    <value>탐색</value>
+  </data>
+  <data name="buttonClearZoneAxis.Text" xml:space="preserve">
+    <value>지우기</value>
+  </data>
+  <data name="checkBoxPickZoneAxis.ToolTip" xml:space="preserve">
+    <value>실험 패턴에서 밴드 교점(정대축)을 고릅니다.
+왼쪽 더블 클릭으로 점을 추가하고, 왼쪽 클릭으로 화면상
+5픽셀 이내의 점을 선택해 [u v w]를 입력하며,
+Ctrl + 오른쪽 클릭으로 점을 제거합니다.
+꺼져 있으면 더블 클릭으로 검출기 셀을 선택합니다.</value>
+  </data>
+  <data name="indexControlZoneAxis.ToolTip" xml:space="preserve">
+    <value>왼쪽 클릭으로 선택한 점의 정대축 지수 [u v w]입니다.
+0 0 0으로 두면 탐색이 지수를 할당합니다.
+지수를 입력하면 탐색이 그 지수로 제약되며,
+저대칭 결정이나 고지수 축에 유용합니다.</value>
+  </data>
+  <data name="checkBoxZoneAxisRefineGeometry.ToolTip" xml:space="preserve">
+    <value>예측한 정대축 위치와 고른 위치 사이의 픽셀 잔차를
+최소화하여 방위와 함께 검출기 중심(X, Y, Z, mm)도
+최적화합니다. 지수가 할당된 점이 4개 이상 필요합니다.
+후보를 선택하면 방위와 함께 정밀화된 기하구조도
+적용됩니다.</value>
+  </data>
+  <data name="buttonFindZoneAxis.ToolTip" xml:space="preserve">
+    <value>고른 정대축을 설명하는 방위를 탐색합니다.
+보통 점 3개면 충분하며, 2개로는 하나로 정해지지 않습니다.
+결과는 오른쪽 후보 목록에 표시됩니다.</value>
+  </data>
+  <data name="buttonClearZoneAxis.ToolTip" xml:space="preserve">
+    <value>고른 정대축과 입력한 [u v w]를 모두 지우고,
+마지막 정대축 탐색의 후보 목록도 버립니다.
+새 실험 이미지를 불러와도 마찬가지입니다.
+실행 취소는 할 수 없습니다.</value>
   </data>
 </root>
