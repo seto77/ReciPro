@@ -1465,17 +1465,18 @@ public partial class FormSpotIDV2 : FormBase
     {
         //dataSet.DataTableCandidate.Clear(); // 261231Cl 変更前
         clearCandidates(); // 261231Cl 変更
-        candidateSpots = input.Spots; // 261231Cl 追加
         SearchIncomplete = result.Incomplete; // 261231Cl 追加
         var candidates = result.Candidates; // 261231Cl 追加
+        if (candidates.Count > 0) (candidateSpots, candidateRows) = (input.Spots, [.. dataSet.DataTableSpot.Rows.Cast<DataRow>().Take(input.Spots.Length)]); // 261231Cl 追加
         for (int i = 0; i < candidates.Count; i++)
             dataSet.DataTableCandidate.Add(i, candidates[i]);
         toolStripProgressBar.Value = toolStripProgressBar.Maximum;
         toolStripStatusLabelFindSpot.Text = $"Completed! Total time: {StatusBarHelper.FormatElapsed(sw.Elapsed)}";// 260520Cl 時間表記を統一
     }
 
-    /// <summary>261231Cl 追加: 今の候補を求めたときのスポットの逆格子ベクトル。候補が無ければ null</summary>
+    /// <summary>261231Cl 追加: 今の候補を求めたときのスポットの逆格子ベクトルと、その行。候補が無ければ null</summary>
     private Vector3DBase[] candidateSpots;
+    private DataRow[] candidateRows;
 
     /// <summary>261231Cl 追加: 候補を求めた後に、そのスポット・直接スポット・校正値のどれかが変わっていたら、候補を消す (スポットを足しただけなら残す)</summary>
     private void discardStaleCandidates()
@@ -1489,8 +1490,8 @@ public partial class FormSpotIDV2 : FormBase
     /// <summary>261231Cl 追加: 前の同定の結果 (候補・粒・予測スポットの図形・同定に使ったスポットの指数) を消す。同定の結果が無ければ、ファイルから読んだ指数は残る</summary>
     private void clearCandidates()
     {
-        int count = Math.Min(candidateSpots?.Length ?? 0, dataSet.DataTableSpot.Count);
-        candidateSpots = null;
+        var rows = candidateRows ?? [];
+        (candidateSpots, candidateRows) = (null, null);
         dataSet.DataTableCandidate.Clear();
         dataSet.DataTableGrain.Clear();
         scalablePictureBoxAdvanced.Symbols?.RemoveAll(s => s.Tag == tagCalcSpot);
@@ -1498,9 +1499,9 @@ public partial class FormSpotIDV2 : FormBase
         SearchIncomplete = false;
         var skip = skipEvent;
         skipEvent = true;
-        int direct = dataSet.DataTableSpot.DirectSpotNo;
-        for (int i = 0; i < count; i++)
-            dataSet.DataTableSpot.SetHKL(i, i == direct ? " 0 0 0" : "");
+        foreach (var row in rows)
+            if (row.RowState is not (DataRowState.Detached or DataRowState.Deleted))
+                row["HKL"] = (bool)row["Direct"] ? " 0 0 0" : "";
         skipEvent = skip;
         scalablePictureBoxAdvanced.Refresh();
     }

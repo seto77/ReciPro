@@ -178,6 +178,15 @@ public class SpotIdKnownAnswerTests
                 register(spots[:5]); table.SetHKL(2, "1 2 3")
                 raw("backgroundWorkerSpotID_RunWorkerCompleted", None, RunWorkerCompletedEventArgs(None, None, False))
                 assert indices()[2] == "1 2 3" and s.NumberOfCandidates == 0, indices()
+                # 候補が 0 件なら、もう一度同定しても、校正値を変えても残る
+                main.Crystal = simple("tiny", 0.1, 0.1, 0.1)
+                assert (s.Identify(), s.Identify()) == (0, 0); s.CameraLength = L * 1.001
+                assert indices()[2] == "1 2 3", indices(); s.CameraLength = L
+                # 同定の後に足した行の指数は、元の行を消しても残る
+                identify(big, spots); add(False, 100.0, 100.0); add(False, 120.0, 100.0)
+                for n in (1, 2): table.SetHKL(len(spots) + n, "%d 0 0" % n)
+                part("bindingSourceObsSpots").RemoveAt(3)
+                assert [t for t in indices() if t] == [" 0 0 0", "1 0 0", "2 0 0"], indices()
 
                 # 先に並ぶスポットの組だけで決めない: 2 点に合う方位が先に見つかっても、後ろの 4 点に合う方位を探す
                 main.Crystal = simple("cube", 1.0, 1.0, 1.0); s.CameraLength = 2000
