@@ -157,7 +157,7 @@ L'insieme finito di fasci $\{\mathbf g\}$ del calcolo a onde di Bloch è scelto 
 
 $$R_{\mathbf g}=|\mathbf g|\,Q_{\mathbf g}^{\,2}$$
 
-che favorisce i vettori del reticolo reciproco corti che siano anche vicini alla sfera di Ewald.
+che favorisce i vettori del reticolo reciproco corti che siano anche vicini alla sfera di Ewald. Le simulazioni STEM selezionano i fasci in modo diverso ([9.2. Simulazione STEM](../../9-hrtem-stem-simulator/2-stem-simulation.md)).
 
 I candidati sono al massimo circa $8N$ riflessioni che soddisfano un criterio di vicinanza alla sfera di Ewald, raccolte a partire dall'origine verso l'esterno. $N$ è il numero di fasci richiesto, compreso il fascio incidente. Per impostazione predefinita i fasci con punteggi uguali entro una certa tolleranza alla soglia di selezione vengono inclusi insieme, quindi il numero effettivo può superare $N$. Aumentare $N$ non allenta il criterio di vicinanza, per cui il confronto tra diversi $N$ non mostra l'effetto di tale criterio. Descrivere lo stesso cristallo con un'altra cella (ad esempio una cella F come P1) può cambiare l'insieme di fasci. STEM usa una regola diversa; vedere [9.2. Simulazione STEM](../../9-hrtem-stem-simulator/2-stem-simulation.md).
 

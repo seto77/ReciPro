@@ -157,7 +157,7 @@ El conjunto finito de haces $\{\mathbf g\}$ del cálculo de ondas de Bloch se el
 
 $$R_{\mathbf g}=|\mathbf g|\,Q_{\mathbf g}^{\,2}$$
 
-lo que favorece los vectores de la red recíproca cortos que, además, están cerca de la esfera de Ewald.
+lo que favorece los vectores de la red recíproca cortos que, además, están cerca de la esfera de Ewald. Las simulaciones STEM seleccionan los haces de otra manera ([9.2. Simulación STEM](../../9-hrtem-stem-simulator/2-stem-simulation.md)).
 
 Los candidatos son como máximo unas $8N$ reflexiones que cumplen una condición de cercanía a la esfera de Ewald, recogidas desde el origen hacia fuera. $N$ es el número solicitado de haces, incluido el haz incidente. Por defecto se incluyen juntos los haces cuyas puntuaciones empatan dentro de una tolerancia en el umbral de selección, por lo que el número puede superar $N$. Aumentar $N$ no relaja la condición de cercanía, de modo que comparar distintos $N$ no muestra el efecto de esa condición. Describir el mismo cristal con otra celda (por ejemplo, una celda F como P1) puede cambiar el conjunto de haces. STEM usa otra regla; véase [9.2. Simulación STEM](../../9-hrtem-stem-simulator/2-stem-simulation.md).
 

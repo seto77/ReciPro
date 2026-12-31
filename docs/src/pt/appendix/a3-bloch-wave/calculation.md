@@ -157,7 +157,7 @@ O conjunto finito de feixes $\{\mathbf g\}$ do cálculo de ondas de Bloch é esc
 
 $$R_{\mathbf g}=|\mathbf g|\,Q_{\mathbf g}^{\,2}$$
 
-o que favorece vetores da rede recíproca curtos que também estão próximos da esfera de Ewald.
+o que favorece vetores da rede recíproca curtos que também estão próximos da esfera de Ewald. As simulações STEM selecionam os feixes de outra forma ([9.2. Simulação STEM](../../9-hrtem-stem-simulator/2-stem-simulation.md)).
 
 Os candidatos são no máximo cerca de $8N$ reflexões que satisfazem um critério de proximidade à esfera de Ewald, coletadas a partir da origem para fora. $N$ é o número solicitado de feixes, incluindo o feixe incidente. Por padrão, os feixes cujas pontuações empatam dentro de uma tolerância no limite de seleção são incluídos em conjunto; assim, o número de feixes pode ultrapassar $N$. Aumentar $N$ não relaxa o critério de proximidade; por isso, comparar diferentes $N$ não mostra o efeito desse critério. Descrever o mesmo cristal com outra célula (por exemplo, uma célula F como P1) pode mudar o conjunto de feixes. O STEM usa outra regra; veja [9.2. Simulação STEM](../../9-hrtem-stem-simulator/2-stem-simulation.md).
 

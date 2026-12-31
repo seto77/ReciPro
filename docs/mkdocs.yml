@@ -724,6 +724,7 @@ extra:
     current: "4.957"
     pages:
       - 0-main-window.md
+      - 11-spot-id-v2.md
       - 12-ebsd-simulation.md
       - 9-hrtem-stem-simulator/2-stem-simulation.md
       - appendix/a3-bloch-wave/calculation.md

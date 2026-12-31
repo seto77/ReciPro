@@ -157,7 +157,7 @@ L'ensemble fini de faisceaux $\{\mathbf g\}$ du calcul par ondes de Bloch est ch
 
 $$R_{\mathbf g}=|\mathbf g|\,Q_{\mathbf g}^{\,2}$$
 
-ce qui privilégie les vecteurs du réseau réciproque courts et en même temps proches de la sphère d'Ewald.
+ce qui privilégie les vecteurs du réseau réciproque courts et en même temps proches de la sphère d'Ewald. Les simulations STEM sélectionnent les faisceaux autrement ([9.2. Simulation STEM](../../9-hrtem-stem-simulator/2-stem-simulation.md)).
 
 Les candidats sont au plus environ $8N$ réflexions qui satisfont un critère de proximité à la sphère d'Ewald, recueillies à partir de l'origine vers l'extérieur. $N$ est le nombre de faisceaux demandé, faisceau incident compris. Par défaut, les faisceaux dont les scores sont égaux à la tolérance près au seuil de sélection sont retenus ensemble ; le nombre réel peut donc dépasser $N$. Augmenter $N$ n'assouplit pas le critère de proximité ; comparer différents $N$ ne montre donc pas l'effet de ce critère. Décrire le même cristal avec une autre maille (par exemple une maille F en P1) peut changer l'ensemble de faisceaux. STEM utilise une autre règle ; voir [9.2. Simulation STEM](../../9-hrtem-stem-simulator/2-stem-simulation.md).
 

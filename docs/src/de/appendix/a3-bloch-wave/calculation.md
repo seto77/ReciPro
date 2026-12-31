@@ -157,7 +157,7 @@ Die endliche Strahlmenge $\{\mathbf g\}$ der Bloch-Wellen-Berechnung wird in auf
 
 $$R_{\mathbf g}=|\mathbf g|\,Q_{\mathbf g}^{\,2}$$
 
-was Strahlen mit kurzen reziproken Gittervektoren bevorzugt, die zugleich nahe an der Ewald-Kugel liegen.
+was Strahlen mit kurzen reziproken Gittervektoren bevorzugt, die zugleich nahe an der Ewald-Kugel liegen. Bei STEM-Simulationen werden die Strahlen anders ausgewählt ([9.2. STEM-Simulation](../../9-hrtem-stem-simulator/2-stem-simulation.md)).
 
 Kandidaten sind höchstens etwa $8N$ Reflexe, die ein Kriterium für die Nähe zur Ewald-Kugel erfüllen und vom Ursprung aus nach außen gesammelt werden. $N$ ist die angeforderte Zahl der Strahlen einschließlich des einfallenden Strahls. Standardmäßig werden an der Auswahlgrenze alle Strahlen gemeinsam aufgenommen, deren Bewertungen innerhalb einer Toleranz übereinstimmen. Daher kann die Zahl der Strahlen $N$ überschreiten. Ein größeres $N$ lockert das Kriterium für die Nähe zur Ewald-Kugel nicht; der Einfluss dieses Kriteriums lässt sich daher durch einen Vergleich verschiedener $N$ nicht erkennen. Wird derselbe Kristall mit einer anderen Zelle beschrieben (zum Beispiel eine F-Zelle als P1), kann sich die Strahlmenge ändern. STEM verwendet eine andere Regel; siehe [9.2. STEM-Simulation](../../9-hrtem-stem-simulator/2-stem-simulation.md).
 

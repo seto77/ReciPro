@@ -157,7 +157,7 @@ The finite beam set $\{\mathbf g\}$ of the Bloch-wave calculation is chosen in i
 
 $$R_{\mathbf g}=|\mathbf g|\,Q_{\mathbf g}^{\,2}$$
 
-which favours short reciprocal-lattice vectors that are also close to the Ewald sphere.
+which favours short reciprocal-lattice vectors that are also close to the Ewald sphere. STEM simulations select the beams differently ([9.2. STEM simulation](../../9-hrtem-stem-simulator/2-stem-simulation.md)).
 
 The candidates are at most about $8N$ reflections that pass a closeness test to the Ewald sphere, collected outward from the origin. $N$ is the requested number of beams, including the incident beam. By default, beams whose scores are tied within a tolerance at the selection boundary are included together, so the number can exceed $N$. Raising $N$ does not relax the closeness test, so comparing different $N$ does not show the effect of that test. Describing the same crystal with a different cell (for example an F cell as P1) can change the set of beams. STEM uses a different rule; see [9.2. STEM simulation](../../9-hrtem-stem-simulator/2-stem-simulation.md).
 
