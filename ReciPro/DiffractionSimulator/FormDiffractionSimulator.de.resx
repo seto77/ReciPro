@@ -365,6 +365,22 @@ simulation</value>
   <data name="numericBoxPED_Semiangle.HeaderText" xml:space="preserve">
     <value>Präz.-Winkel</value>
   </data>
+  <data name="checkBoxPED_AutoStep.Text" xml:space="preserve">
+    <value>Auto</value>
+  </data>
+  <data name="checkBoxPED_AutoStep.ToolTip" xml:space="preserve">
+    <value>Bestimmt die Anzahl der Unterteilungen aus
+Präzessionswinkel und Dicke. Solange eine
+Maustaste gedrückt ist, z. B. beim Drehen, wird
+das Muster mit 36 Unterteilungen gezeichnet.</value>
+  </data>
+  <data name="buttonPED_CompareSteps.Text" xml:space="preserve">
+    <value>Schritte vergleichen</value>
+  </data>
+  <data name="buttonPED_CompareSteps.ToolTip" xml:space="preserve">
+    <value>Öffnet ein Fenster zum Vergleich der Intensitäten
+bei verschiedenen Anzahlen von Unterteilungen.</value>
+  </data>
   <data name="numericBoxPED_Step.HeaderText" xml:space="preserve">
     <value>Schritt</value>
   </data>

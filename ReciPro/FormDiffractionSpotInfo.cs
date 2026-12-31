@@ -72,6 +72,9 @@ public partial class FormDiffractionSpotInfo : FormBase
     /// <summary>261230Cl 追加: 今の表 (Beams の Φ) を計算した厚さ (nm)。像シミュレータから開いた表だけで使う。null = 無し</summary>
     private double? currentThickness;
 
+    /// <summary>270101Cl 追加: 今の表を計算した歳差角 (mrad) と方位の数。null = 歳差 (電子) でない</summary>
+    private (double Angle, int Steps)? currentPrecession;
+
     // public void SetTable(double acc = 0, BetheMethod.Beam[] beams = null) // 261118Cl 変更前
     // public void SetTable(double acc = 0, BetheMethod.Beam[] beams = null, string failureMessage = null) // 261230Cl 変更前
     /// <param name="failureMessage">261118Cl 追加 (codex2 第 10 回): 動力学の計算が失敗したときの文 (状態の欄に出す。表は呼び出し側が空にして渡す)</param>
@@ -85,7 +88,10 @@ public partial class FormDiffractionSpotInfo : FormBase
             AccVol = acc;
         if (beams != null)
             // (Beams, currentFailure) = (beams, failureMessage); // 261212Cl 変更: 理由も表と一緒に持つ (旧: Beams = beams;) // 261230Cl 変更前
+        {
             (Beams, currentFailure, currentThickness) = (beams, failureMessage, thickness); // 261230Cl 変更: 厚さも一緒に持つ (単位の切り替えで呼ばれたときも残す)
+            currentPrecession = FormDiffractionSimulator is { IsBackLaue: false, BeamMode: FormDiffractionSimulator.BeamModes.PrecessionElectron } s ? (s.PrecessionAngle, s.PrecessionStepsUsed) : null; // 270101Cl 追加
+        }
         if (Beams == null)
             return;
         var electron = (FormDiffractionSimulator?.Source ?? WaveSource.Electron) == WaveSource.Electron; // 261105Cl 追加 (監査 C5)
@@ -316,6 +322,11 @@ public partial class FormDiffractionSpotInfo : FormBase
                 FormDiffractionSimulator.BeamModes.PrecessionXray => "Precession (X-ray)",
                 _ => "Convergent beam (CBED)",
             })); // 261105Cl
+        if (currentPrecession is { } precession) // 261231Cl 追加 // 270101Cl 変更: 表を計算したときの値
+        {
+            condition("precession_angle_mrad", number(precession.Angle));
+            condition("precession_steps", number(precession.Steps));
+        }
         // 261202Cl 追加 (B1 の続き、codex2 第 44 回): CBED では U'g は円盤の公称の中心の入射の向きの値 (変位テンソルの吸収では円盤の中で向きにより変わる)
         if (sim != null && sim.CalcMode == FormDiffractionSimulator.CalcModes.Dynamical && !sim.IsBackLaue && sim.BeamMode == FormDiffractionSimulator.BeamModes.Convergence)
             condition("U'g", "value at the disk-center beam direction (CBED)");

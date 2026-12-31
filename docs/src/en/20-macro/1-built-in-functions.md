@@ -141,6 +141,8 @@ Euler angles are not unique at θ = 0 or 180°: `GetEuler()` may return other nu
 | `Wavelength` | double | Wavelength (nm) |
 | `Thickness` | double | Specimen thickness (nm) |
 | `NumberOfDiffractedWaves` | int | Number of Bloch waves |
+| `PrecessionAngle` | double | Half-apex angle of the precession cone in precession (electron) mode (mrad) |
+| `PrecessionSteps` | int | Number of beam directions on the precession cone. 0 = automatic (default), set from the precession angle and the thickness |
 | `CameraLength2` | double | Camera length (mm) |
 | `ExcitationError` | double | Spot radius (nm⁻¹): in kinematical/excitation mode, `SpotInfo()` exports reflections with \|Sg\| within this value |
 | `SkipRendering` | bool | Effective only in dynamical mode (`Calc_Dynamical()`): the calculation still runs (`SpotInfo()` is valid), but no spots are drawn, nor do they appear in images saved meanwhile |
@@ -369,7 +371,7 @@ These classes share many members, so the tables below use placeholders:
 
 | Function | Description |
 |----------|-------------|
-| `ReciPro.ApiVersion` | Macro API revision (int). `ReciPro.ApiVersion >= 1` → `CrystalList.SelectByName`. `ReciPro.ApiVersion >= 2` → `DifSim.SimulateCBED`, TIFF, EMF. `ReciPro.ApiVersion >= 3` → `Dir.StereonetPosition`, `Crystal.ElectronTrajectoryStatistics`. `ReciPro.ApiVersion >= 4` → `STEM.HolzLayers`, `STEM.ElasticLimit` and the `"momentum"` choice of `STEM.TdsKernel` were removed; `SpotID.SearchIncomplete` was added |
+| `ReciPro.ApiVersion` | Macro API revision (int). `ReciPro.ApiVersion >= 1` → `CrystalList.SelectByName`. `ReciPro.ApiVersion >= 2` → `DifSim.SimulateCBED`, TIFF, EMF. `ReciPro.ApiVersion >= 3` → `Dir.StereonetPosition`, `Crystal.ElectronTrajectoryStatistics`. `ReciPro.ApiVersion >= 4` → `STEM.HolzLayers`, `STEM.ElasticLimit` and the `"momentum"` choice of `STEM.TdsKernel` were removed; `SpotID.SearchIncomplete`, `DifSim.PrecessionAngle` and `DifSim.PrecessionSteps` were added |
 | `ReciPro.Sleep(ms)` | Wait for specified milliseconds |
 
 ---

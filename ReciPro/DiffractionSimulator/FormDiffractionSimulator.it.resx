@@ -359,6 +359,22 @@ intensità relativa</value>
   <data name="numericBoxPED_Semiangle.HeaderText" xml:space="preserve">
     <value>Ang. prec.</value>
   </data>
+  <data name="checkBoxPED_AutoStep.Text" xml:space="preserve">
+    <value>Auto</value>
+  </data>
+  <data name="checkBoxPED_AutoStep.ToolTip" xml:space="preserve">
+    <value>Sceglie il numero di divisioni in base all'angolo di
+precessione e allo spessore. Finché un pulsante del
+mouse è premuto, ad esempio durante la rotazione,
+il pattern è disegnato con 36 divisioni.</value>
+  </data>
+  <data name="buttonPED_CompareSteps.Text" xml:space="preserve">
+    <value>Confronta passi</value>
+  </data>
+  <data name="buttonPED_CompareSteps.ToolTip" xml:space="preserve">
+    <value>Apre una finestra che confronta le intensità
+calcolate con diversi numeri di divisioni.</value>
+  </data>
   <data name="numericBoxPED_Step.HeaderText" xml:space="preserve">
     <value>Passo</value>
   </data>

@@ -365,6 +365,21 @@
   <data name="numericBoxPED_Semiangle.HeaderText" xml:space="preserve">
     <value>Угол прец.</value>
   </data>
+  <data name="checkBoxPED_AutoStep.Text" xml:space="preserve">
+    <value>Авто</value>
+  </data>
+  <data name="checkBoxPED_AutoStep.ToolTip" xml:space="preserve">
+    <value>Выбирает число делений по углу прецессии и
+толщине. Пока нажата кнопка мыши, например
+при вращении, картина рисуется с 36 делениями.</value>
+  </data>
+  <data name="buttonPED_CompareSteps.Text" xml:space="preserve">
+    <value>Сравнить шаги</value>
+  </data>
+  <data name="buttonPED_CompareSteps.ToolTip" xml:space="preserve">
+    <value>Открывает окно для сравнения интенсивностей,
+рассчитанных с разным числом делений.</value>
+  </data>
   <data name="numericBoxPED_Step.HeaderText" xml:space="preserve">
     <value>Шаг</value>
   </data>

@@ -141,6 +141,8 @@ for k in range(-2, 3):
 | `DifSim.Wavelength` | double | 波長 (nm) |
 | `DifSim.Thickness` | double | 試料厚さ (nm) |
 | `DifSim.NumberOfDiffractedWaves` | int | ブロッホ波の数 |
+| `DifSim.PrecessionAngle` | double | 歳差 (電子) の歳差コーンの半頂角 (mrad) |
+| `DifSim.PrecessionSteps` | int | 歳差コーン上のビームの方向の数。0 = 自動（既定。歳差角と試料厚さから決める） |
 | `DifSim.CameraLength2` | double | カメラ長 (mm) |
 | `DifSim.ExcitationError` | double | スポット半径 (nm⁻¹)。運動学/励起誤差モードの `SpotInfo()` は \|Sg\| がこの値以内の反射を出力する |
 | `DifSim.SkipRendering` | bool | 動力学モード (`Calc_Dynamical()`) でのみ有効。計算は行うが（`SpotInfo()` は使える）、スポットは描画しない（この間に保存した画像にも写らない） |
@@ -369,7 +371,7 @@ ReciPro.StructureViewer.Export3DModel('D:/print/NaCl_edges.stl', maxSizeInMM=60,
 
 | 関数 | 説明 |
 |------|------|
-| `ReciPro.ApiVersion` | マクロ API のバージョン番号 (int). `ReciPro.ApiVersion >= 1` → `CrystalList.SelectByName`. `ReciPro.ApiVersion >= 2` → `DifSim.SimulateCBED`, TIFF, EMF. `ReciPro.ApiVersion >= 3` → `Dir.StereonetPosition`, `Crystal.ElectronTrajectoryStatistics`. `ReciPro.ApiVersion >= 4` → `STEM.HolzLayers`、`STEM.ElasticLimit`、`STEM.TdsKernel` の `"momentum"` を廃止、`SpotID.SearchIncomplete` を追加 |
+| `ReciPro.ApiVersion` | マクロ API のバージョン番号 (int). `ReciPro.ApiVersion >= 1` → `CrystalList.SelectByName`. `ReciPro.ApiVersion >= 2` → `DifSim.SimulateCBED`, TIFF, EMF. `ReciPro.ApiVersion >= 3` → `Dir.StereonetPosition`, `Crystal.ElectronTrajectoryStatistics`. `ReciPro.ApiVersion >= 4` → `STEM.HolzLayers`、`STEM.ElasticLimit`、`STEM.TdsKernel` の `"momentum"` を廃止、`SpotID.SearchIncomplete`、`DifSim.PrecessionAngle`、`DifSim.PrecessionSteps` を追加 |
 | `ReciPro.Sleep(ms)` | 指定ミリ秒だけ待機 |
 
 ---

@@ -141,6 +141,8 @@ Eulerwinkel sind bei θ = 0 oder 180° nicht eindeutig: `GetEuler()` kann für d
 | `Wavelength` | double | Wellenlänge (nm) |
 | `Thickness` | double | Probendicke (nm) |
 | `NumberOfDiffractedWaves` | int | Anzahl der Bloch-Wellen |
+| `PrecessionAngle` | double | Halber Öffnungswinkel des Präzessionskegels im Modus Präzession (Elektron) (mrad) |
+| `PrecessionSteps` | int | Anzahl der Strahlrichtungen auf dem Präzessionskegel. 0 = automatisch (Standard), aus Präzessionswinkel und Dicke bestimmt |
 | `CameraLength2` | double | Kameralänge (mm) |
 | `ExcitationError` | double | Reflexradius (nm⁻¹): im kinematischen/Anregungsmodus exportiert `SpotInfo()` die Reflexe mit \|Sg\| innerhalb dieses Wertes |
 | `SkipRendering` | bool | Wirkt nur im dynamischen Modus (`Calc_Dynamical()`): Die Rechnung läuft weiterhin (`SpotInfo()` ist gültig), aber es werden keine Reflexe gezeichnet, auch nicht in den in der Zwischenzeit gespeicherten Bildern |
@@ -369,7 +371,7 @@ Diese Klassen teilen sich viele Mitglieder; daher verwenden die folgenden Tabell
 
 | Funktion | Beschreibung |
 |----------|-------------|
-| `ReciPro.ApiVersion` | Version der Makro-API (int). `ReciPro.ApiVersion >= 1` → `CrystalList.SelectByName`. `ReciPro.ApiVersion >= 2` → `DifSim.SimulateCBED`, TIFF, EMF. `ReciPro.ApiVersion >= 3` → `Dir.StereonetPosition`, `Crystal.ElectronTrajectoryStatistics`. `ReciPro.ApiVersion >= 4` → `STEM.HolzLayers`, `STEM.ElasticLimit` und die Auswahl `"momentum"` von `STEM.TdsKernel` wurden entfernt; `SpotID.SearchIncomplete` hinzugefügt |
+| `ReciPro.ApiVersion` | Version der Makro-API (int). `ReciPro.ApiVersion >= 1` → `CrystalList.SelectByName`. `ReciPro.ApiVersion >= 2` → `DifSim.SimulateCBED`, TIFF, EMF. `ReciPro.ApiVersion >= 3` → `Dir.StereonetPosition`, `Crystal.ElectronTrajectoryStatistics`. `ReciPro.ApiVersion >= 4` → `STEM.HolzLayers`, `STEM.ElasticLimit` und die Auswahl `"momentum"` von `STEM.TdsKernel` wurden entfernt; `SpotID.SearchIncomplete`, `DifSim.PrecessionAngle` und `DifSim.PrecessionSteps` hinzugefügt |
 | `ReciPro.Sleep(ms)` | Die angegebene Anzahl Millisekunden warten |
 
 ---

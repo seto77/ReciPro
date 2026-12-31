@@ -1301,6 +1301,13 @@ public class Macro : MacroBase
         [Help("Sets the beam mode to electron precession.")]
         public void Beam_PrecessionElectron() => difSim.BeamMode = FormDiffractionSimulator.BeamModes.PrecessionElectron;
 
+        // 261231Cl 追加 (2 つ)
+        [Help("Gets or sets the precession angle (the half-angle of the cone) in mrad for electron precession.")]
+        public double PrecessionAngle { get => difSim.PrecessionAngle; set => difSim.PrecessionAngle = value; }
+
+        [Help("Gets or sets the number of beam directions on the precession cone for electron precession. Set 0 for the automatic number (default), which increases with the precession angle and the thickness.")]
+        public int PrecessionSteps { get => difSim.PrecessionSteps; set => difSim.PrecessionSteps = value; }
+
         [Help("Sets the beam mode to a convergent electron beam.")]
         public void Beam_Convergence() => difSim.BeamMode = FormDiffractionSimulator.BeamModes.Convergence;
 
@@ -1450,6 +1457,7 @@ public class Macro : MacroBase
             {
                 // 261118Cl 追加 (codex2 第 10 回): 直前の描画で主の結晶の動力学の計算が失敗していたら、前の結果の Beams を今回のものとして返さない
                 // if (difSim.MainCrystalDynamicalFailure is { } failure) // 261118Cl 変更前 (codex2 第 14 回: 別の条件の失敗を今の条件の失敗として報告しえた)
+                difSim.RefinePrecession(); // 270101Cl 追加: 結晶を自動で回している間の 36 方位の強度を返さない
                 if (difSim.CurrentMainCrystalDynamicalFailure is { } failure)
                     throw new InvalidOperationException($"SpotInfo() has no result for the current conditions: {failure.Trim()}");
                 // 261118Cl 追加 (codex2 第 11 回): 斑点を計算したときの主の結晶の反射の写し (共有の Bethe.Beams は像の画面などが書き換える)。まだ描いていなければ従来どおり

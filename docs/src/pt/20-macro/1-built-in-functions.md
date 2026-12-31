@@ -141,6 +141,8 @@ Os ângulos de Euler não são únicos em θ = 0 ou 180°: `GetEuler()` pode ret
 | `Wavelength` | double | Comprimento de onda (nm) |
 | `Thickness` | double | Espessura da amostra (nm) |
 | `NumberOfDiffractedWaves` | int | Número de ondas de Bloch |
+| `PrecessionAngle` | double | Semiângulo de abertura do cone de precessão no modo de precessão (elétrons) (mrad) |
+| `PrecessionSteps` | int | Número de direções do feixe no cone de precessão. 0 = automático (padrão), definido pelo ângulo de precessão e pela espessura |
 | `CameraLength2` | double | Comprimento de câmera (mm) |
 | `ExcitationError` | double | Raio do spot (nm⁻¹): no modo cinemático/de erro de excitação, `SpotInfo()` exporta as reflexões com \|Sg\| dentro deste valor |
 | `SkipRendering` | bool | Efetivo apenas no modo dinâmico (`Calc_Dynamical()`): o cálculo continua sendo executado (`SpotInfo()` é válido), mas nenhum spot é desenhado nem aparece nas imagens salvas nesse período |
@@ -369,7 +371,7 @@ Essas classes compartilham muitos membros, por isso as tabelas abaixo usam marca
 
 | Função | Descrição |
 |----------|-------------|
-| `ReciPro.ApiVersion` | Versão da API de macros (int). `ReciPro.ApiVersion >= 1` → `CrystalList.SelectByName`. `ReciPro.ApiVersion >= 2` → `DifSim.SimulateCBED`, TIFF, EMF. `ReciPro.ApiVersion >= 3` → `Dir.StereonetPosition`, `Crystal.ElectronTrajectoryStatistics`. `ReciPro.ApiVersion >= 4` → `STEM.HolzLayers`, `STEM.ElasticLimit` e a opção `"momentum"` de `STEM.TdsKernel` foram removidos; `SpotID.SearchIncomplete` foi adicionado |
+| `ReciPro.ApiVersion` | Versão da API de macros (int). `ReciPro.ApiVersion >= 1` → `CrystalList.SelectByName`. `ReciPro.ApiVersion >= 2` → `DifSim.SimulateCBED`, TIFF, EMF. `ReciPro.ApiVersion >= 3` → `Dir.StereonetPosition`, `Crystal.ElectronTrajectoryStatistics`. `ReciPro.ApiVersion >= 4` → `STEM.HolzLayers`, `STEM.ElasticLimit` e a opção `"momentum"` de `STEM.TdsKernel` foram removidos; `SpotID.SearchIncomplete`, `DifSim.PrecessionAngle` e `DifSim.PrecessionSteps` foram adicionados |
 | `ReciPro.Sleep(ms)` | Aguardar o número de milissegundos especificado |
 
 ---

@@ -365,6 +365,22 @@ intensidade relativa</value>
   <data name="numericBoxPED_Semiangle.HeaderText" xml:space="preserve">
     <value>Âng. prec.</value>
   </data>
+  <data name="checkBoxPED_AutoStep.Text" xml:space="preserve">
+    <value>Auto</value>
+  </data>
+  <data name="checkBoxPED_AutoStep.ToolTip" xml:space="preserve">
+    <value>Escolhe o número de divisões a partir do ângulo de
+precessão e da espessura. Enquanto um botão do mouse
+está pressionado, por exemplo durante a rotação,
+o padrão é desenhado com 36 divisões.</value>
+  </data>
+  <data name="buttonPED_CompareSteps.Text" xml:space="preserve">
+    <value>Comparar passos</value>
+  </data>
+  <data name="buttonPED_CompareSteps.ToolTip" xml:space="preserve">
+    <value>Abre uma janela que compara as intensidades
+calculadas com diferentes números de divisões.</value>
+  </data>
   <data name="numericBoxPED_Step.HeaderText" xml:space="preserve">
     <value>Passo</value>
   </data>

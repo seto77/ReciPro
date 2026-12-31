@@ -365,8 +365,23 @@
   <data name="numericBoxPED_Semiangle.HeaderText" xml:space="preserve">
     <value>세차각</value>
   </data>
+  <data name="checkBoxPED_AutoStep.Text" xml:space="preserve">
+    <value>자동</value>
+  </data>
+  <data name="checkBoxPED_AutoStep.ToolTip" xml:space="preserve">
+    <value>세차 각과 두께에 따라 분할 수를 정합니다.
+마우스 버튼을 누르고 있는 동안(예: 회전 중)에는
+36분할로 그리고, 버튼을 놓으면 다시 그립니다.</value>
+  </data>
+  <data name="buttonPED_CompareSteps.Text" xml:space="preserve">
+    <value>단계 수 비교</value>
+  </data>
+  <data name="buttonPED_CompareSteps.ToolTip" xml:space="preserve">
+    <value>분할 수를 바꾸어 계산한 회절 강도를
+비교하는 창을 엽니다.</value>
+  </data>
   <data name="numericBoxPED_Step.HeaderText" xml:space="preserve">
-    <value>간격</value>
+    <value>단계 수</value>
   </data>
   <data name="label1.Text" xml:space="preserve">
     <value>블로흐파 설정</value>

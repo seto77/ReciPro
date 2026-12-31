@@ -39,7 +39,29 @@ Em **Óptica** (a geometria do feixe incidente), selecione **Precessão (elétro
 | Parâmetro | Descrição | Recomendado |
 |-----------|-------------|-------------|
 | **Âng. prec.** | Semiângulo de abertura do cone de precessão (mrad; 0.1–500, padrão 50). O padrão de 50 mrad está acima da faixa recomendada; insira o ângulo do seu experimento | 10–40 mrad |
-| **Passo** | Número de direções de feixe paralelo amostradas sobre o cone de precessão (2–1080, padrão 36). O tempo de cálculo cresce linearmente com esse número. Amostras espessas precisam de mais direções: em testes com Si e GaAs (200 kV, ângulo de precessão de 17,5 mrad), passar de 32 para 64 direções mudou as intensidades em menos de 0,05 % a 20 nm, mas em 7–8 % a 100 nm (diferença L2 relativa) | 36–72 |
+| **Passo** | Número de direções de feixe paralelo calculadas em intervalos iguais ao longo do cone de precessão (2–1080). O tempo de cálculo é proporcional a ele | **Auto** |
+| **Auto** | Define **Passo** a partir do ângulo de precessão e da espessura (ativado por padrão). Desative para digitar um número | Ativado |
+| **Comparar passos** | Abre uma janela que compara as intensidades calculadas com diferentes números de passos ([veja abaixo](#compare-steps)) | — |
+
+### Número de passos {#precession-steps}
+
+Quanto maior o ângulo de precessão e mais espessa a amostra, mais a intensidade varia ao longo do cone e mais direções são necessárias. **Auto** usa 0,16 × ângulo de precessão (mrad) × espessura (nm), arredondado para o múltiplo de 36 superior, com mínimo de 36 e máximo de 1080. Enquanto o cristal é girado (com o mouse ou pela rotação automática da janela principal), o padrão é desenhado com 36 passos; quando a rotação para, ele é redesenhado com o número automático.
+
+A tabela mostra a diferença das intensidades em relação a um cálculo com pelo menos quatro vezes mais passos que **Auto**: a soma das diferenças absolutas de todas as reflexões, exceto 000, dividida pela intensidade total (Si e GaAs, 200 kV, 240 ondas difratadas, a 0,5° de [001]).
+
+| Ângulo de precessão | Espessura | 36 passos | 72 passos | Auto |
+|---|---|---:|---:|---:|
+| 17,5 mrad | 20 nm | 0,05–0,13 % | 0,01–0,04 % | 0,01–0,04 % (72) |
+| 17,5 mrad | 50 nm | 6,9–11,0 % | 0,30–0,68 % | 0,02–0,05 % (144) |
+| 17,5 mrad | 100 nm | 20–26 % | 8,4–11,5 % | 0,04–0,08 % (288) |
+| 25 mrad | 50 nm | 24–28 % | 2,6–5,7 % | 0,03–0,05 % (216) |
+| 50 mrad | 50 nm | 70–74 % | 32–42 % | 0,04–0,09 % (432) |
+
+Essa diferença vem apenas do número de passos. Reflexões fracas e reflexões de zonas de Laue de ordem superior podem diferir mais; verifique com **Comparar passos** as reflexões que você usa.
+
+### Comparação dos passos de precessão {#compare-steps}
+
+A janela calcula uma vez com o número em **Máx. de passos** e lista, para cada reflexão, a intensidade obtida com 1/4, 1/2 e todos os passos, junto com as diferenças em relação ao máximo (ΔI, %). **Diferença total** é a grandeza definida acima. Mesmo que a diferença com 1/2 seja pequena, aumente **Máx. de passos** mais uma vez e verifique se as reflexões utilizadas não mudam. O cristal, a orientação, o ângulo de precessão, a espessura e o número de ondas difratadas são os do simulador de difração, cujo padrão não muda. A tabela pode ser salva em CSV ou copiada para a área de transferência.
 
 ---
 

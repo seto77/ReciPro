@@ -141,6 +141,8 @@ Los ángulos de Euler no son únicos en θ = 0 o 180°: `GetEuler()` puede devol
 | `Wavelength` | double | Longitud de onda (nm) |
 | `Thickness` | double | Espesor de la muestra (nm) |
 | `NumberOfDiffractedWaves` | int | Número de ondas de Bloch |
+| `PrecessionAngle` | double | Semiángulo del vértice del cono de precesión en el modo de precesión (electrones) (mrad) |
+| `PrecessionSteps` | int | Número de direcciones del haz sobre el cono de precesión. 0 = automático (por defecto), según el ángulo de precesión y el espesor |
 | `CameraLength2` | double | Longitud de cámara (mm) |
 | `ExcitationError` | double | Radio de las reflexiones (nm⁻¹): en modo cinemático/de error de excitación, `SpotInfo()` exporta las reflexiones con \|Sg\| dentro de este valor |
 | `SkipRendering` | bool | Solo tiene efecto en el modo dinámico (`Calc_Dynamical()`): el cálculo se sigue ejecutando (`SpotInfo()` es válido), pero no se dibuja ninguna reflexión, ni aparece en las imágenes guardadas mientras tanto |
@@ -369,7 +371,7 @@ Estas clases comparten muchos miembros, por lo que las tablas siguientes utiliza
 
 | Función | Descripción |
 |----------|-------------|
-| `ReciPro.ApiVersion` | Versión de la API de macros (int). `ReciPro.ApiVersion >= 1` → `CrystalList.SelectByName`. `ReciPro.ApiVersion >= 2` → `DifSim.SimulateCBED`, TIFF, EMF. `ReciPro.ApiVersion >= 3` → `Dir.StereonetPosition`, `Crystal.ElectronTrajectoryStatistics`. `ReciPro.ApiVersion >= 4` → se eliminaron `STEM.HolzLayers`, `STEM.ElasticLimit` y la opción `"momentum"` de `STEM.TdsKernel`; se añadió `SpotID.SearchIncomplete` |
+| `ReciPro.ApiVersion` | Versión de la API de macros (int). `ReciPro.ApiVersion >= 1` → `CrystalList.SelectByName`. `ReciPro.ApiVersion >= 2` → `DifSim.SimulateCBED`, TIFF, EMF. `ReciPro.ApiVersion >= 3` → `Dir.StereonetPosition`, `Crystal.ElectronTrajectoryStatistics`. `ReciPro.ApiVersion >= 4` → se eliminaron `STEM.HolzLayers`, `STEM.ElasticLimit` y la opción `"momentum"` de `STEM.TdsKernel`; se añadieron `SpotID.SearchIncomplete`, `DifSim.PrecessionAngle` y `DifSim.PrecessionSteps` |
 | `ReciPro.Sleep(ms)` | Esperar el número de milisegundos especificado |
 
 ---

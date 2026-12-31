@@ -261,6 +261,108 @@ public class MacroTests
         reject(lambda: c.ElectronTrajectoryStatistics(20, 0, 50))
         """);
     // 261221Ch 追加: 表示中の像があっても、EDX の検査で止まった後は今回の結果として読めず保存もできない。
+    // 261231Cl 追加: 歳差 (電子) の方位の数の「自動」と、方位の数を比べる画面
+    [Fact]
+    public void PrecessionSteps() => Run("""
+        import clr
+        for name in ("System.Windows.Forms", "Crystallography"): clr.AddReference(name)
+        from System import Array, Object
+        from System.Reflection import BindingFlags
+        from System.Diagnostics import Stopwatch
+        from System.Threading import Thread
+        from System.Windows.Forms import Application
+        from Crystallography import Vector3DBase
+        flags = BindingFlags.Instance | BindingFlags.NonPublic | BindingFlags.Public
+        def field(o, name): return o.GetType().GetField(name, flags).GetValue(o)
+        def wait(done):
+            sw = Stopwatch.StartNew()
+            while not done() and sw.ElapsedMilliseconds < 60000: Application.DoEvents(); Thread.CurrentThread.Join(5)
+            assert done()
+        main = next(w for w in Application.OpenForms if w.GetType().Name == "FormMain")
+        c = ReciPro.Crystal
+        c.BeginCreate("Si"); c.SetSpaceGroupByNumber(227, "1"); c.SetCellInAng(5.431); c.AddAtom("Si1", "Si", 0, 0, 0, 1, 0.5); c.Commit()
+        ReciPro.Dir.RotateInDeg(1, 0, 0, 0.5)
+        d = ReciPro.DifSim
+        d.Source_Electron(); d.Energy = 200; d.NumberOfDiffractedWaves = 24; d.Thickness = 50; d.PrecessionAngle = 25
+        d.Open(); d.Beam_PrecessionElectron()
+        win = main.FormDiffractionSimulator
+        box, auto = field(win, "numericBoxPED_Step"), field(win, "checkBoxPED_AutoStep")
+        solved = lambda: main.Crystal.Bethe.BeamsPED.Length
+
+        # 既定は自動: 歳差角 × 厚さで決まり、欄の表示・マクロ・計算が同じ数
+        assert auto.Checked and box.ReadOnly and (d.PrecessionSteps, box.Value, solved()) == (216, 216, 216), (d.PrecessionSteps, box.Value, solved())
+        d.Thickness = 20
+        assert (d.PrecessionSteps, box.Value, solved()) == (108, 108, 108), (d.PrecessionSteps, box.Value, solved())
+        d.PrecessionSteps = 40
+        assert not auto.Checked and not box.ReadOnly and (d.PrecessionSteps, box.Value, solved()) == (40, 40, 40)
+        d.Thickness = 50
+        assert solved() == 40
+        auto.Checked = True
+        assert solved() == 216
+        auto.Checked = False # 前に手で決めた数に戻る
+        assert (box.Value, solved()) == (40, 40)
+        d.PrecessionSteps = 0
+        assert auto.Checked and solved() == 216
+
+        # 自動で回している間は 36 方位、止めると自動の数で描き直す。表に出す反射は、いつも描いた図のもの
+        main.timer.Interval = 1000
+        main.GetType().GetMethod("StartAnimation", flags).Invoke(main, Array[Object]([Vector3DBase(1, 0, 0)]))
+        wait(lambda: solved() == 36)
+        assert win.CurrentMainCrystalDynamicalBeams is not None
+        # 回している間でも、マクロが取り出す強度は自動の数で解いたもの
+        text = d.SpotInfo()
+        assert solved() == 216, solved()
+        rows = [r.split(",") for r in text.split("\n")[1:] if r]
+        assert len(rows) == len(win.CurrentMainCrystalDynamicalBeams), len(rows)
+        wait(lambda: solved() == 36)
+        main.timer.Stop()
+        wait(lambda: solved() == 216)
+        assert win.CurrentMainCrystalDynamicalBeams is not None
+
+        # 比較の画面: 主画面の結果を書き換えず、最大の数の列は主画面の強度、間引いた列はその数で計算した強度と同じ
+        before = main.Crystal.Bethe.BeamsPED
+        field(win, "buttonPED_CompareSteps").PerformClick()
+        w = field(win, "formPrecessionStepComparison")
+        assert w.Visible and field(w, "numericBoxMaxSteps").Value == 216
+        field(w, "buttonCompute").PerformClick()
+        wait(lambda: field(w, "buttonCompute").Enabled)
+        assert Object.ReferenceEquals(before, main.Crystal.Bethe.BeamsPED)
+        grid = field(w, "dataGridView")
+        assert grid.RowCount > 20, grid.RowCount
+        for steps, column in ((216, 6), (108, 5), (54, 4)):
+            d.PrecessionSteps = steps
+            shown = dict(((b.Index.Item1, b.Index.Item2, b.Index.Item3), b.Psi.Real ** 2) for b in win.CurrentMainCrystalDynamicalBeams)
+            for row in grid.Rows:
+                h, k, l = (row.Cells[i].Value for i in (0, 1, 3))
+                assert abs(shown.get((h, k, l), 0) - row.Cells[column].Value) < 1e-12, (steps, h, k, l)
+        assert "# precession_steps: 54 108 216" in grid.ToCsv(["precession_steps: 54 108 216"]) and field(w, "conditions").Length > 6
+        # 開き直したとき、条件が同じなら前の表が残り、方位が違えば消える
+        d.PrecessionSteps = 0
+        w.Close()
+        field(win, "buttonPED_CompareSteps").PerformClick()
+        assert w.Visible and grid.RowCount > 20
+        w.Close()
+        ReciPro.Dir.RotateInDeg(1, 0, 0, 0.5)
+        field(win, "buttonPED_CompareSteps").PerformClick()
+        assert w.Visible and grid.RowCount == 0 and not field(w, "buttonSaveCsv").Enabled
+
+        # 画面の描画を省いていても、保存した画像には動力学の斑点がある
+        from System.IO import File, Path
+        path = Path.Combine(Path.GetTempPath(), Path.GetRandomFileName() + ".png")
+        try:
+            sizes = []
+            for skip in (False, True):
+                d.SkipRendering = skip
+                d.SaveAsPng(path)
+                sizes.append(File.ReadAllBytes(path))
+            assert len(sizes[0]) == len(sizes[1]) and all(a == b for a, b in zip(*sizes)), [len(s) for s in sizes]
+        finally:
+            d.SkipRendering = False
+            File.Delete(path)
+        d.Beam_Parallel()
+        assert not w.Visible
+        """);
+
     [NativeExeFact]
     public void StemEdxResidualReportsFailureAndRejectsPreviousImage() => Run("""
         c = ReciPro.Crystal

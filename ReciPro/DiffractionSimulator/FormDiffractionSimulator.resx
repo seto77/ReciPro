@@ -6809,6 +6809,121 @@ used to tilt and integrate the incident beam.</value>
   <data name="&gt;&gt;numericBoxPED_Semiangle.ZOrder" xml:space="preserve">
     <value>1</value>
   </data>
+  <data name="flowLayoutPanelPED_Step.AutoSize" type="System.Boolean, mscorlib">
+    <value>True</value>
+  </data>
+  <data name="flowLayoutPanelPED_Step.AutoSizeMode" type="System.Windows.Forms.AutoSizeMode, System.Windows.Forms">
+    <value>GrowAndShrink</value>
+  </data>
+  <data name="checkBoxPED_AutoStep.AutoSize" type="System.Boolean, mscorlib">
+    <value>True</value>
+  </data>
+  <data name="checkBoxPED_AutoStep.Font" type="System.Drawing.Font, System.Drawing">
+    <value>Segoe UI, 9pt</value>
+  </data>
+  <data name="checkBoxPED_AutoStep.ImeMode" type="System.Windows.Forms.ImeMode, System.Windows.Forms">
+    <value>NoControl</value>
+  </data>
+  <data name="checkBoxPED_AutoStep.Location" type="System.Drawing.Point, System.Drawing">
+    <value>93, 4</value>
+  </data>
+  <data name="checkBoxPED_AutoStep.Margin" type="System.Windows.Forms.Padding, System.Windows.Forms">
+    <value>6, 4, 0, 0</value>
+  </data>
+  <data name="checkBoxPED_AutoStep.Size" type="System.Drawing.Size, System.Drawing">
+    <value>54, 21</value>
+  </data>
+  <data name="checkBoxPED_AutoStep.TabIndex" type="System.Int32, mscorlib">
+    <value>3</value>
+  </data>
+  <data name="&gt;&gt;checkBoxPED_AutoStep.Name" xml:space="preserve">
+    <value>checkBoxPED_AutoStep</value>
+  </data>
+  <data name="&gt;&gt;checkBoxPED_AutoStep.Type" xml:space="preserve">
+    <value>System.Windows.Forms.CheckBox, System.Windows.Forms, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </data>
+  <data name="&gt;&gt;checkBoxPED_AutoStep.Parent" xml:space="preserve">
+    <value>flowLayoutPanelPED_Step</value>
+  </data>
+  <data name="&gt;&gt;checkBoxPED_AutoStep.ZOrder" xml:space="preserve">
+    <value>1</value>
+  </data>
+  <data name="checkBoxPED_AutoStep.Text" xml:space="preserve">
+    <value>Auto</value>
+  </data>
+  <data name="checkBoxPED_AutoStep.ToolTip" xml:space="preserve">
+    <value>Chooses the number of divisions from the
+precession angle and the thickness. While a
+mouse button is held down, for example during
+rotation, the pattern is drawn with 36 divisions.</value>
+  </data>
+  <data name="buttonPED_CompareSteps.Text" xml:space="preserve">
+    <value>Compare steps</value>
+  </data>
+  <data name="buttonPED_CompareSteps.ToolTip" xml:space="preserve">
+    <value>Opens a window that compares the intensities
+calculated with different numbers of divisions.</value>
+  </data>
+  <data name="buttonPED_CompareSteps.AutoSize" type="System.Boolean, mscorlib">
+    <value>True</value>
+  </data>
+  <data name="buttonPED_CompareSteps.Font" type="System.Drawing.Font, System.Drawing">
+    <value>Segoe UI, 9pt</value>
+  </data>
+  <data name="buttonPED_CompareSteps.ImeMode" type="System.Windows.Forms.ImeMode, System.Windows.Forms">
+    <value>NoControl</value>
+  </data>
+  <data name="buttonPED_CompareSteps.Location" type="System.Drawing.Point, System.Drawing">
+    <value>10, 77</value>
+  </data>
+  <data name="buttonPED_CompareSteps.Margin" type="System.Windows.Forms.Padding, System.Windows.Forms">
+    <value>10, 4, 0, 2</value>
+  </data>
+  <data name="buttonPED_CompareSteps.Size" type="System.Drawing.Size, System.Drawing">
+    <value>108, 27</value>
+  </data>
+  <data name="buttonPED_CompareSteps.TabIndex" type="System.Int32, mscorlib">
+    <value>3</value>
+  </data>
+  <data name="&gt;&gt;buttonPED_CompareSteps.Name" xml:space="preserve">
+    <value>buttonPED_CompareSteps</value>
+  </data>
+  <data name="&gt;&gt;buttonPED_CompareSteps.Type" xml:space="preserve">
+    <value>System.Windows.Forms.Button, System.Windows.Forms, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </data>
+  <data name="&gt;&gt;buttonPED_CompareSteps.Parent" xml:space="preserve">
+    <value>flowLayoutPanelPED</value>
+  </data>
+  <data name="&gt;&gt;buttonPED_CompareSteps.ZOrder" xml:space="preserve">
+    <value>3</value>
+  </data>
+  <data name="flowLayoutPanelPED_Step.Location" type="System.Drawing.Point, System.Drawing">
+    <value>10, 48</value>
+  </data>
+  <data name="flowLayoutPanelPED_Step.Margin" type="System.Windows.Forms.Padding, System.Windows.Forms">
+    <value>10, 2, 0, 0</value>
+  </data>
+  <data name="flowLayoutPanelPED_Step.Size" type="System.Drawing.Size, System.Drawing">
+    <value>147, 25</value>
+  </data>
+  <data name="flowLayoutPanelPED_Step.TabIndex" type="System.Int32, mscorlib">
+    <value>2</value>
+  </data>
+  <data name="flowLayoutPanelPED_Step.WrapContents" type="System.Boolean, mscorlib">
+    <value>False</value>
+  </data>
+  <data name="&gt;&gt;flowLayoutPanelPED_Step.Name" xml:space="preserve">
+    <value>flowLayoutPanelPED_Step</value>
+  </data>
+  <data name="&gt;&gt;flowLayoutPanelPED_Step.Type" xml:space="preserve">
+    <value>System.Windows.Forms.FlowLayoutPanel, System.Windows.Forms, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </data>
+  <data name="&gt;&gt;flowLayoutPanelPED_Step.Parent" xml:space="preserve">
+    <value>flowLayoutPanelPED</value>
+  </data>
+  <data name="&gt;&gt;flowLayoutPanelPED_Step.ZOrder" xml:space="preserve">
+    <value>2</value>
+  </data>
   <data name="numericBoxPED_Step.FooterPadding" type="System.Windows.Forms.Padding, System.Windows.Forms">
     <value>0, 4, 0, 0</value>
   </data>
@@ -6819,10 +6934,10 @@ used to tilt and integrate the incident beam.</value>
     <value>Step</value>
   </data>
   <data name="numericBoxPED_Step.Location" type="System.Drawing.Point, System.Drawing">
-    <value>10, 46</value>
+    <value>0, 0</value>
   </data>
   <data name="numericBoxPED_Step.Margin" type="System.Windows.Forms.Padding, System.Windows.Forms">
-    <value>10, 2, 0, 0</value>
+    <value>0, 0, 0, 0</value>
   </data>
   <data name="numericBoxPED_Step.MaximumSize" type="System.Drawing.Size, System.Drawing">
     <value>1000, 30</value>
@@ -6852,10 +6967,10 @@ the cone more smoothly but take longer.</value>
     <value>Crystallography.Controls.NumericBox, Crystallography.Controls, Culture=neutral, PublicKeyToken=null</value>
   </data>
   <data name="&gt;&gt;numericBoxPED_Step.Parent" xml:space="preserve">
-    <value>flowLayoutPanelPED</value>
+    <value>flowLayoutPanelPED_Step</value>
   </data>
   <data name="&gt;&gt;numericBoxPED_Step.ZOrder" xml:space="preserve">
-    <value>2</value>
+    <value>0</value>
   </data>
   <data name="flowLayoutPanelPED.Dock" type="System.Windows.Forms.DockStyle, System.Windows.Forms">
     <value>Top</value>
@@ -6867,7 +6982,7 @@ the cone more smoothly but take longer.</value>
     <value>0, 815</value>
   </data>
   <data name="flowLayoutPanelPED.Size" type="System.Drawing.Size, System.Drawing">
-    <value>192, 74</value>
+    <value>192, 110</value>
   </data>
   <data name="flowLayoutPanelPED.TabIndex" type="System.Int32, mscorlib">
     <value>50</value>

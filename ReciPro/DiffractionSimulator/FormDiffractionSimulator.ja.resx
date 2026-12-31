@@ -1017,6 +1017,27 @@ Beam/Top/Right の方向ガイド矢印を表示します。</value>
 の歳差角 (mrad) を設定します。
 入射ビームを傾けて積分する円錐の半頂角です。</value>
   </data>
+  <data name="checkBoxPED_AutoStep.Text" xml:space="preserve">
+    <value>自動</value>
+  </data>
+  <data name="checkBoxPED_AutoStep.ToolTip" xml:space="preserve">
+    <value>歳差角と試料厚さに応じて分割数を決めます。
+マウスで回している間は 36 分割で描き、
+ボタンを離すと描き直します。</value>
+  </data>
+  <data name="buttonPED_CompareSteps.Text" xml:space="preserve">
+    <value>分割数の比較</value>
+  </data>
+  <data name="buttonPED_CompareSteps.ToolTip" xml:space="preserve">
+    <value>分割数を変えたときの回折強度を
+比べる画面を開きます。</value>
+  </data>
+  <data name="checkBoxPED_AutoStep.Font" type="System.Drawing.Font, System.Drawing">
+    <value>Yu Gothic UI, 9pt</value>
+  </data>
+  <data name="buttonPED_CompareSteps.Font" type="System.Drawing.Font, System.Drawing">
+    <value>Yu Gothic UI, 9pt</value>
+  </data>
   <data name="numericBoxPED_Step.HeaderText" xml:space="preserve">
     <value>ステップ</value>
   </data>

@@ -141,6 +141,8 @@ for k in range(-2, 3):
 | `Wavelength` | double | 波长 (nm) |
 | `Thickness` | double | 样品厚度 (nm) |
 | `NumberOfDiffractedWaves` | int | 布洛赫波的数目 |
+| `PrecessionAngle` | double | 进动（电子）模式下进动锥的半顶角 (mrad) |
+| `PrecessionSteps` | int | 进动锥上的束方向数。0 = 自动（默认），由进动角和厚度确定 |
 | `CameraLength2` | double | 相机长度 (mm) |
 | `ExcitationError` | double | 斑点半径 (nm⁻¹)：在运动学/激发误差模式下，`SpotInfo()` 导出 \|Sg\| 在此值以内的反射 |
 | `SkipRendering` | bool | 仅在动力学模式（`Calc_Dynamical()`）下有效：计算照常进行（`SpotInfo()` 有效），但不绘制衍射斑点，在此期间保存的图像中也没有斑点 |
@@ -369,7 +371,7 @@ ReciPro.StructureViewer.Export3DModel('D:/print/NaCl_edges.stl', maxSizeInMM=60,
 
 | 函数 | 说明 |
 |----------|-------------|
-| `ReciPro.ApiVersion` | 宏 API 版本号 (int). `ReciPro.ApiVersion >= 1` → `CrystalList.SelectByName`. `ReciPro.ApiVersion >= 2` → `DifSim.SimulateCBED`, TIFF, EMF. `ReciPro.ApiVersion >= 3` → `Dir.StereonetPosition`, `Crystal.ElectronTrajectoryStatistics`. `ReciPro.ApiVersion >= 4` → 移除了 `STEM.HolzLayers`、`STEM.ElasticLimit` 以及 `STEM.TdsKernel` 的 `"momentum"` 选项，新增 `SpotID.SearchIncomplete` |
+| `ReciPro.ApiVersion` | 宏 API 版本号 (int). `ReciPro.ApiVersion >= 1` → `CrystalList.SelectByName`. `ReciPro.ApiVersion >= 2` → `DifSim.SimulateCBED`, TIFF, EMF. `ReciPro.ApiVersion >= 3` → `Dir.StereonetPosition`, `Crystal.ElectronTrajectoryStatistics`. `ReciPro.ApiVersion >= 4` → 移除了 `STEM.HolzLayers`、`STEM.ElasticLimit` 以及 `STEM.TdsKernel` 的 `"momentum"` 选项，新增 `SpotID.SearchIncomplete`、`DifSim.PrecessionAngle` 和 `DifSim.PrecessionSteps` |
 | `ReciPro.Sleep(ms)` | 等待指定的毫秒数 |
 
 ---

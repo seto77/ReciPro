@@ -141,6 +141,8 @@ for k in range(-2, 3):
 | `Wavelength` | double | 파장 (nm) |
 | `Thickness` | double | 시료 두께 (nm) |
 | `NumberOfDiffractedWaves` | int | 블로흐파의 수 |
+| `PrecessionAngle` | double | 세차(전자) 모드에서 세차 원뿔의 반정각 (mrad) |
+| `PrecessionSteps` | int | 세차 원뿔 위의 빔 방향 수. 0 = 자동(기본값), 세차각과 두께로 결정 |
 | `CameraLength2` | double | 카메라 길이 (mm) |
 | `ExcitationError` | double | 스폿 반지름 (nm⁻¹): 운동학/여기 오차 모드에서 `SpotInfo()`는 \|Sg\|가 이 값 이내인 반사를 내보냅니다 |
 | `SkipRendering` | bool | 동역학 모드(`Calc_Dynamical()`)에서만 유효: 계산은 그대로 실행되지만(`SpotInfo()`는 유효) 반사점은 그려지지 않으며, 그동안 저장한 이미지에도 나타나지 않습니다 |
@@ -369,7 +371,7 @@ ReciPro.StructureViewer.Export3DModel('D:/print/NaCl_edges.stl', maxSizeInMM=60,
 
 | 함수 | 설명 |
 |----------|-------------|
-| `ReciPro.ApiVersion` | 매크로 API 버전 (int). `ReciPro.ApiVersion >= 1` → `CrystalList.SelectByName`. `ReciPro.ApiVersion >= 2` → `DifSim.SimulateCBED`, TIFF, EMF. `ReciPro.ApiVersion >= 3` → `Dir.StereonetPosition`, `Crystal.ElectronTrajectoryStatistics`. `ReciPro.ApiVersion >= 4` → `STEM.HolzLayers`, `STEM.ElasticLimit`와 `STEM.TdsKernel`의 선택지 `"momentum"`을 삭제, `SpotID.SearchIncomplete` 추가 |
+| `ReciPro.ApiVersion` | 매크로 API 버전 (int). `ReciPro.ApiVersion >= 1` → `CrystalList.SelectByName`. `ReciPro.ApiVersion >= 2` → `DifSim.SimulateCBED`, TIFF, EMF. `ReciPro.ApiVersion >= 3` → `Dir.StereonetPosition`, `Crystal.ElectronTrajectoryStatistics`. `ReciPro.ApiVersion >= 4` → `STEM.HolzLayers`, `STEM.ElasticLimit`와 `STEM.TdsKernel`의 선택지 `"momentum"`을 삭제, `SpotID.SearchIncomplete`, `DifSim.PrecessionAngle`, `DifSim.PrecessionSteps` 추가 |
 | `ReciPro.Sleep(ms)` | 지정한 밀리초만큼 대기 |
 
 ---

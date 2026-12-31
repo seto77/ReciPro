@@ -303,7 +303,10 @@ namespace ReciPro
             flowLayoutPanelPED = new System.Windows.Forms.FlowLayoutPanel();
             label5 = new System.Windows.Forms.Label();
             numericBoxPED_Semiangle = new NumericBox();
+            flowLayoutPanelPED_Step = new System.Windows.Forms.FlowLayoutPanel(); // 261231Cl 追加 (3 つ)
             numericBoxPED_Step = new NumericBox();
+            checkBoxPED_AutoStep = new System.Windows.Forms.CheckBox();
+            buttonPED_CompareSteps = new System.Windows.Forms.Button();
             flowLayoutPanelBethe = new System.Windows.Forms.FlowLayoutPanel();
             label1 = new System.Windows.Forms.Label();
             numericBoxNumOfBlochWave = new NumericBox();
@@ -417,6 +420,7 @@ namespace ReciPro
             groupBoxSpotProperty.SuspendLayout();
             panelSimulationOptions.SuspendLayout();
             flowLayoutPanelPED.SuspendLayout();
+            flowLayoutPanelPED_Step.SuspendLayout(); // 261231Cl 追加
             flowLayoutPanelBethe.SuspendLayout();
             flowLayoutPanelAppearance.SuspendLayout();
             flowLayoutPanelSpotShape.SuspendLayout();
@@ -2375,7 +2379,9 @@ namespace ReciPro
             captureExtender.SetCapture(flowLayoutPanelPED, true);
             flowLayoutPanelPED.Controls.Add(label5);
             flowLayoutPanelPED.Controls.Add(numericBoxPED_Semiangle);
-            flowLayoutPanelPED.Controls.Add(numericBoxPED_Step);
+            //flowLayoutPanelPED.Controls.Add(numericBoxPED_Step); // 261231Cl 変更前
+            flowLayoutPanelPED.Controls.Add(flowLayoutPanelPED_Step); // 261231Cl 変更 (2 行): 「自動」を横に並べる
+            flowLayoutPanelPED.Controls.Add(buttonPED_CompareSteps);
             flowLayoutPanelPED.Name = "flowLayoutPanelPED";
             // 
             // label5
@@ -2399,6 +2405,31 @@ namespace ReciPro
             numericBoxPED_Semiangle.ValueBoxWidth = 40;
             numericBoxPED_Semiangle.ValueChanged += Draw;
             // 
+            // flowLayoutPanelPED_Step (261231Cl 追加)
+            // 
+            resources.ApplyResources(flowLayoutPanelPED_Step, "flowLayoutPanelPED_Step");
+            flowLayoutPanelPED_Step.Controls.Add(numericBoxPED_Step);
+            flowLayoutPanelPED_Step.Controls.Add(checkBoxPED_AutoStep);
+            flowLayoutPanelPED_Step.Name = "flowLayoutPanelPED_Step";
+            // 
+            // checkBoxPED_AutoStep (261231Cl 追加)
+            // 
+            resources.ApplyResources(checkBoxPED_AutoStep, "checkBoxPED_AutoStep");
+            checkBoxPED_AutoStep.Checked = true;
+            checkBoxPED_AutoStep.CheckState = System.Windows.Forms.CheckState.Checked;
+            checkBoxPED_AutoStep.Name = "checkBoxPED_AutoStep";
+            toolTip.SetToolTip(checkBoxPED_AutoStep, resources.GetString("checkBoxPED_AutoStep.ToolTip"));
+            checkBoxPED_AutoStep.UseVisualStyleBackColor = true;
+            checkBoxPED_AutoStep.CheckedChanged += checkBoxPED_AutoStep_CheckedChanged;
+            // 
+            // buttonPED_CompareSteps (261231Cl 追加)
+            // 
+            resources.ApplyResources(buttonPED_CompareSteps, "buttonPED_CompareSteps");
+            buttonPED_CompareSteps.Name = "buttonPED_CompareSteps";
+            toolTip.SetToolTip(buttonPED_CompareSteps, resources.GetString("buttonPED_CompareSteps.ToolTip"));
+            buttonPED_CompareSteps.UseVisualStyleBackColor = true;
+            buttonPED_CompareSteps.Click += buttonPED_CompareSteps_Click;
+            // 
             // numericBoxPED_Step
             // 
             numericBoxPED_Step.BackColor = System.Drawing.SystemColors.Control;
@@ -2407,13 +2438,15 @@ namespace ReciPro
             numericBoxPED_Step.Maximum = 1080D;
             numericBoxPED_Step.Minimum = 2D;
             numericBoxPED_Step.Name = "numericBoxPED_Step";
+            numericBoxPED_Step.ReadOnly = true; // 261231Cl 追加: 「自動」が既定
             numericBoxPED_Step.ShowUpDown = true;
             numericBoxPED_Step.SmartIncrement = true;
             numericBoxPED_Step.ThousandsSeparator = true; //260807Cl /simplify2 復元: VS 再シリアライズで消えていた (既定 false なので桁区切りが失われる)
             toolTip.SetToolTip(numericBoxPED_Step, resources.GetString("numericBoxPED_Step.ToolTip"));
             numericBoxPED_Step.Value = 36D;
             numericBoxPED_Step.ValueBoxWidth = 36;
-            numericBoxPED_Step.ValueChanged += Draw;
+            //numericBoxPED_Step.ValueChanged += Draw; // 261231Cl 変更前
+            numericBoxPED_Step.ValueChanged += numericBoxPED_Step_ValueChanged; // 261231Cl 変更
             // 
             // flowLayoutPanelBethe
             // 
@@ -2979,6 +3012,8 @@ namespace ReciPro
             groupBoxSpotProperty.ResumeLayout(false);
             panelSimulationOptions.ResumeLayout(false);
             panelSimulationOptions.PerformLayout();
+            flowLayoutPanelPED_Step.ResumeLayout(false); // 261231Cl 追加 (2 行)
+            flowLayoutPanelPED_Step.PerformLayout();
             flowLayoutPanelPED.ResumeLayout(false);
             flowLayoutPanelPED.PerformLayout();
             flowLayoutPanelBethe.ResumeLayout(false);
@@ -3125,6 +3160,9 @@ namespace ReciPro
         private NumericBox numericBoxAcc;
         private NumericBox numericBoxPED_Semiangle;
         private NumericBox numericBoxPED_Step;
+        private System.Windows.Forms.FlowLayoutPanel flowLayoutPanelPED_Step; // 261231Cl 追加 (3 つ)
+        private System.Windows.Forms.CheckBox checkBoxPED_AutoStep;
+        private System.Windows.Forms.Button buttonPED_CompareSteps;
         private System.Windows.Forms.FlowLayoutPanel flowLayoutPanelPED;
         private System.Windows.Forms.FlowLayoutPanel flowLayoutPanelBeamMode;
         private System.Windows.Forms.Label label13;

@@ -365,8 +365,23 @@
   <data name="numericBoxPED_Semiangle.HeaderText" xml:space="preserve">
     <value>进动角</value>
   </data>
+  <data name="checkBoxPED_AutoStep.Text" xml:space="preserve">
+    <value>自动</value>
+  </data>
+  <data name="checkBoxPED_AutoStep.ToolTip" xml:space="preserve">
+    <value>根据进动角和厚度确定分割数。
+按住鼠标按键期间（例如旋转时）
+以 36 分割绘制，松开后重新绘制。</value>
+  </data>
+  <data name="buttonPED_CompareSteps.Text" xml:space="preserve">
+    <value>比较步数</value>
+  </data>
+  <data name="buttonPED_CompareSteps.ToolTip" xml:space="preserve">
+    <value>打开窗口，比较不同分割数
+计算得到的衍射强度。</value>
+  </data>
   <data name="numericBoxPED_Step.HeaderText" xml:space="preserve">
-    <value>步长</value>
+    <value>步数</value>
   </data>
   <data name="label1.Text" xml:space="preserve">
     <value>布洛赫波设置</value>

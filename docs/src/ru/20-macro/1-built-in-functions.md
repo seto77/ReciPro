@@ -141,6 +141,8 @@ for k in range(-2, 3):
 | `Wavelength` | double | Длина волны (nm) |
 | `Thickness` | double | Толщина образца (nm) |
 | `NumberOfDiffractedWaves` | int | Число блоховских волн |
+| `PrecessionAngle` | double | Половинный угол раствора конуса прецессии в режиме прецессии (электроны) (mrad) |
+| `PrecessionSteps` | int | Число направлений пучка на конусе прецессии. 0 = автоматически (по умолчанию), по углу прецессии и толщине |
 | `CameraLength2` | double | Длина камеры (mm) |
 | `ExcitationError` | double | Радиус рефлекса (nm⁻¹): в кинематическом режиме / режиме ошибки возбуждения `SpotInfo()` экспортирует отражения с \|Sg\| в пределах этого значения |
 | `SkipRendering` | bool | Действует только в динамическом режиме (`Calc_Dynamical()`): расчёт всё равно выполняется (`SpotInfo()` остаётся корректным), но рефлексы не рисуются и не появляются на изображениях, сохранённых в это время |
@@ -369,7 +371,7 @@ ReciPro.StructureViewer.Export3DModel('D:/print/NaCl_edges.stl', maxSizeInMM=60,
 
 | Функция | Описание |
 |----------|-------------|
-| `ReciPro.ApiVersion` | Версия API макросов (int). `ReciPro.ApiVersion >= 1` → `CrystalList.SelectByName`. `ReciPro.ApiVersion >= 2` → `DifSim.SimulateCBED`, TIFF, EMF. `ReciPro.ApiVersion >= 3` → `Dir.StereonetPosition`, `Crystal.ElectronTrajectoryStatistics`. `ReciPro.ApiVersion >= 4` → удалены `STEM.HolzLayers`, `STEM.ElasticLimit` и вариант `"momentum"` для `STEM.TdsKernel`; добавлено `SpotID.SearchIncomplete` |
+| `ReciPro.ApiVersion` | Версия API макросов (int). `ReciPro.ApiVersion >= 1` → `CrystalList.SelectByName`. `ReciPro.ApiVersion >= 2` → `DifSim.SimulateCBED`, TIFF, EMF. `ReciPro.ApiVersion >= 3` → `Dir.StereonetPosition`, `Crystal.ElectronTrajectoryStatistics`. `ReciPro.ApiVersion >= 4` → удалены `STEM.HolzLayers`, `STEM.ElasticLimit` и вариант `"momentum"` для `STEM.TdsKernel`; добавлены `SpotID.SearchIncomplete`, `DifSim.PrecessionAngle` и `DifSim.PrecessionSteps` |
 | `ReciPro.Sleep(ms)` | Ожидать указанное число миллисекунд |
 
 ---

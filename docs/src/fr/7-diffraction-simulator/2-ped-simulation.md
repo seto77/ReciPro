@@ -39,7 +39,29 @@ Dans **Optique** (la géométrie du faisceau incident), sélectionnez **Précess
 | Paramètre | Description | Recommandé |
 |-----------|-------------|-------------|
 | **Angle préc.** | Demi-angle au sommet du cône de précession (mrad ; 0.1–500, 50 par défaut). La valeur par défaut de 50 mrad dépasse la plage recommandée ; saisissez l'angle de votre expérience | 10–40 mrad |
-| **Pas** | Nombre de directions de faisceau parallèle échantillonnées sur le cône de précession (2–1080, 36 par défaut). Le temps de calcul croît linéairement avec ce nombre. Les échantillons épais demandent plus de directions : dans des essais sur Si et GaAs (200 kV, angle de précession 17,5 mrad), passer de 32 à 64 directions changeait les intensités de moins de 0,05 % à 20 nm, mais de 7–8 % à 100 nm (différence L2 relative) | 36–72 |
+| **Pas** | Nombre de directions de faisceau parallèle calculées à intervalles égaux sur le cône de précession (2–1080). Le temps de calcul lui est proportionnel | **Auto** |
+| **Auto** | Fixe **Pas** d'après l'angle de précession et l'épaisseur (activé par défaut). Décochez pour saisir vous-même un nombre | Activé |
+| **Comparer les pas** | Ouvre une fenêtre qui compare les intensités calculées avec différents nombres de pas ([voir ci-dessous](#compare-steps)) | — |
+
+### Nombre de pas {#precession-steps}
+
+Plus l'angle de précession est grand et l'échantillon épais, plus l'intensité varie le long du cône et plus il faut de directions. **Auto** utilise 0,16 × angle de précession (mrad) × épaisseur (nm), arrondi au multiple de 36 supérieur, avec un minimum de 36 et un maximum de 1080. Pendant la rotation du cristal (à la souris ou par la rotation automatique de la fenêtre principale), le cliché est tracé avec 36 pas ; à l'arrêt, il est retracé avec le nombre automatique.
+
+Le tableau donne l'écart des intensités par rapport à un calcul comportant au moins quatre fois plus de pas que **Auto** : somme des écarts absolus sur toutes les réflexions sauf 000, divisée par l'intensité totale (Si et GaAs, 200 kV, 240 ondes diffractées, à 0,5° de [001]).
+
+| Angle de précession | Épaisseur | 36 pas | 72 pas | Auto |
+|---|---|---:|---:|---:|
+| 17,5 mrad | 20 nm | 0,05–0,13 % | 0,01–0,04 % | 0,01–0,04 % (72) |
+| 17,5 mrad | 50 nm | 6,9–11,0 % | 0,30–0,68 % | 0,02–0,05 % (144) |
+| 17,5 mrad | 100 nm | 20–26 % | 8,4–11,5 % | 0,04–0,08 % (288) |
+| 25 mrad | 50 nm | 24–28 % | 2,6–5,7 % | 0,03–0,05 % (216) |
+| 50 mrad | 50 nm | 70–74 % | 32–42 % | 0,04–0,09 % (432) |
+
+Cet écart ne vient que du nombre de pas. Les réflexions faibles et celles des zones de Laue d'ordre supérieur peuvent présenter un écart plus grand ; vérifiez les réflexions que vous utilisez avec **Comparer les pas**.
+
+### Comparaison des pas de précession {#compare-steps}
+
+La fenêtre effectue un seul calcul avec le nombre indiqué dans **Nombre max. de pas** et donne, pour chaque réflexion, l'intensité obtenue avec 1/4, 1/2 et la totalité des pas, ainsi que les écarts par rapport au maximum (ΔI, %). **Écart total** est la grandeur définie ci-dessus. Même si l'écart à 1/2 est petit, augmentez encore une fois **Nombre max. de pas** et vérifiez que les réflexions utilisées ne changent pas. Le cristal, l'orientation, l'angle de précession, l'épaisseur et le nombre d'ondes diffractées sont ceux du simulateur de diffraction, dont le cliché ne change pas. Le tableau peut être enregistré en CSV ou copié dans le presse-papiers.
 
 ---
 

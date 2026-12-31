@@ -131,6 +131,94 @@ public partial class FormDiffractionSimulator : FormBase
     public double Thickness { get => numericBoxThickness.Value; set => numericBoxThickness.Value = value; }
     #endregion
 
+    #region 歳差 (電子) の設定 // 261231Cl 追加
+    /// <summary>歳差角 (mrad)</summary>
+    public double PrecessionAngle { get => numericBoxPED_Semiangle.Value; set => numericBoxPED_Semiangle.Value = value; }
+
+    /// <summary>歳差の円錐を分ける方位の数 (「自動」なら歳差角と厚さから決めた数)。0 を入れると「自動」になる</summary>
+    public int PrecessionSteps
+    {
+        get => checkBoxPED_AutoStep.Checked ? BetheMethod.RecommendedPrecessionSteps(numericBoxPED_Semiangle.Value / 1000, numericBoxThickness.Value) : numericBoxPED_Step.ValueInteger;
+        set
+        {
+            if (value != 0) pedManualSteps = Math.Clamp(value, (int)numericBoxPED_Step.Minimum, (int)numericBoxPED_Step.Maximum);
+            if (checkBoxPED_AutoStep.Checked != (value == 0)) checkBoxPED_AutoStep.Checked = value == 0; // 切り替えの中で描き直す
+            else if (value != 0) numericBoxPED_Step.Value = pedManualSteps;
+        }
+    }
+    /// <summary>直前の描画で実際に使った方位の数</summary>
+    internal int PrecessionStepsUsed => pedCoarse && checkBoxPED_AutoStep.Checked ? PedCoarseSteps : PrecessionSteps;
+
+    /// <summary>「自動」で、マウスのボタンを押している間・主画面で自動で回している間に使う方位の数</summary>
+    private const int PedCoarseSteps = 36;
+    /// <summary>直前の描画が <see cref="PedCoarseSteps"/> で描いた途中の図か</summary>
+    private bool pedCoarse;
+    /// <summary>手で決めた方位の数 (「自動」を外したときに戻す)</summary>
+    private int pedManualSteps = PedCoarseSteps;
+    /// <summary>「自動」の数で最後に解いた条件 (厚さは固有解を使い回せるので入れない)。同じ条件なら、ボタンを押している間も粗くしない</summary>
+    private (Crystal Crystal, string Key)? pedSolved;
+    private readonly System.Windows.Forms.Timer timerPedRefine = new() { Interval = 150 };
+
+    private (Crystal, string) PedSolutionKey() => (formMain.Crystal,
+        FormattableString.Invariant($"{Energy}|{formMain.Crystal.RotationMatrix.Tuple}|{numericBoxPED_Semiangle.Value}|{numericBoxNumOfBlochWave.ValueInteger}|{PrecessionSteps}"));
+
+    /// <summary>描く前に、方位の数を決めて欄に出す。screen = 画面に描くとき (画像の保存・コピーでは粗くしない)</summary>
+    private void PreparePedSteps(bool screen)
+    {
+        if (!radioButtonBeamPrecessionElectron.Checked || !checkBoxPED_AutoStep.Checked) { pedCoarse = false; return; }
+        var steps = PrecessionSteps;
+        numericBoxPED_Step.Value = steps;
+        pedCoarse = screen && !pedRefining && steps > PedCoarseSteps && (MouseButtons != MouseButtons.None || formMain.timer.Enabled) && pedSolved != PedSolutionKey();
+        if (pedCoarse) timerPedRefine.Start();
+    }
+
+    /// <summary>直前の描画が途中の図なら、回している間でも自動の数で描き直す (マクロが強度を取り出す前)</summary>
+    internal void RefinePrecession()
+    {
+        if (!pedCoarse || !checkBoxPED_AutoStep.Checked) return;
+        pedRefining = true;
+        try { Draw(); }
+        finally { pedRefining = false; }
+    }
+    private bool pedRefining;
+    /// <summary>描いている先が画面か (false = 画像の保存・コピー・印刷・動画)</summary>
+    private bool drawingToScreen = true;
+    /// <summary>歳差の固有解を持っている結晶 (描かなくなったら手放す)</summary>
+    private readonly HashSet<Crystal> pedHolders = new(ReferenceEqualityComparer.Instance);
+
+    /// <summary>ボタンを離した・自動で回すのを止めたら、自動の数で描き直す</summary>
+    private void TimerPedRefine_Tick(object sender, EventArgs e)
+    {
+        if (MouseButtons != MouseButtons.None || formMain.timer.Enabled) return;
+        timerPedRefine.Stop();
+        if (Visible) Draw(); // 途中で画像を保存すると pedCoarse は戻っているので、見ない (固有解が残っていれば一瞬で終わる)
+    }
+
+    private void checkBoxPED_AutoStep_CheckedChanged(object sender, EventArgs e)
+    {
+        numericBoxPED_Step.ReadOnly = checkBoxPED_AutoStep.Checked;
+        if (!checkBoxPED_AutoStep.Checked && numericBoxPED_Step.ValueInteger != pedManualSteps)
+            numericBoxPED_Step.Value = pedManualSteps; // ここで描き直す
+        else
+            Draw();
+    }
+
+    private void numericBoxPED_Step_ValueChanged(object sender, EventArgs e)
+    {
+        if (checkBoxPED_AutoStep.Checked) return; // 自動の数は PreparePedSteps が描く前に入れる
+        pedManualSteps = numericBoxPED_Step.ValueInteger;
+        Draw();
+    }
+
+    private FormPrecessionStepComparison formPrecessionStepComparison;
+    private void buttonPED_CompareSteps_Click(object sender, EventArgs e)
+    {
+        formPrecessionStepComparison ??= new FormPrecessionStepComparison { FormDiffractionSimulator = this, Owner = this, Icon = Icon };
+        formPrecessionStepComparison.Visible = true;
+        formPrecessionStepComparison.BringToFront();
+    }
+    #endregion
+
     #region 動力学計算のプロパティ
     public int NumberOfDiffractedWaves { get => numericBoxNumOfBlochWave.ValueInteger; set => numericBoxNumOfBlochWave.Value = value; }
 
@@ -200,6 +288,7 @@ public partial class FormDiffractionSimulator : FormBase
             var val = radioButtonResoUnitMilliMeter.Checked ? CameraLength2 * Math.Tan(2 * Math.Asin(WaveLength * value / 2.0)) :
                  value;
 
+            var skip = skipDrawing; // 270101Cl 追加: 外側が止めている描画を、ここで再開しない
             skipDrawing = true;
             // 261230Cl 変更前
             //if (val > numericBoxResolution.Maximum)
@@ -209,7 +298,7 @@ public partial class FormDiffractionSimulator : FormBase
             //else
             //    numericBoxResolution.Value = val;
             numericBoxResolution.Value = Math.Clamp(val, numericBoxResolution.Minimum, numericBoxResolution.Maximum); // 261230Cl 変更
-            skipDrawing = false;
+            skipDrawing = skip; // 270101Cl 変更 (旧: false)
 
             //SetProjection();
             SetVector();
@@ -233,6 +322,7 @@ public partial class FormDiffractionSimulator : FormBase
             var val = radioButtonResoUnitMilliMeter.Checked ? value :
                  2.0 * Math.Sin(Math.Atan(value / CameraLength2) / 2.0) / WaveLength;
 
+            var skip = skipDrawing; // 270101Cl 追加: 外側が止めている描画を、ここで再開しない
             skipDrawing = true;
             // 261230Cl 変更前
             //if (val > numericBoxResolution.Maximum)
@@ -242,7 +332,7 @@ public partial class FormDiffractionSimulator : FormBase
             //else
             //    numericBoxResolution.Value = val;
             numericBoxResolution.Value = Math.Clamp(val, numericBoxResolution.Minimum, numericBoxResolution.Maximum); // 261230Cl 変更
-            skipDrawing = false;
+            skipDrawing = skip; // 270101Cl 変更 (旧: false)
 
             //SetProjection();
             SetVector();
@@ -448,6 +538,8 @@ public partial class FormDiffractionSimulator : FormBase
         comboBoxKikuchiScale.SelectedIndex = (int)KikuchiBandRenderer.ScaleMode.Tanh; //既定 = Tanh (設計 §4)
         timerKikuchiDebounce.Tick += TimerKikuchiDebounce_Tick;
         components.Add(timerKikuchiDebounce); //260806Cl /simplify2 (H1): 他の timer と同様に components へ登録し Dispose 経路に載せる
+        timerPedRefine.Tick += TimerPedRefine_Tick; // 261231Cl 追加
+        components.Add(timerPedRefine); // 261231Cl 追加
 
         if (FormDiffractionSimulatorGeometry == null)
         {
@@ -587,6 +679,7 @@ public partial class FormDiffractionSimulator : FormBase
             FormDiffractionSimulatorDynamicCompression.Visible = false; // 261105Cl 追加 (監査 C25): 本体を閉じても動的圧縮・試料ホルダー・ALCHEMI の窓が残っていた
             FormDiffractionSimulatorHolder.Visible = false; // 261105Cl
             FormALCHEMI.Visible = false; // 261105Cl
+            formPrecessionStepComparison?.Hide(); // 261231Cl 追加
         }
     }
 
@@ -790,6 +883,8 @@ public partial class FormDiffractionSimulator : FormBase
         if (toolStripButtonDiffractionSpots.Checked && formMain.Crystals.Any(c => !ownVectorOfG.TryGetValue(c, out var own) || !ReferenceEquals(own, c.VectorOfG))) // 261105Cl
             SetVector(); // 261105Cl
 
+        PreparePedSteps(g == null); // 261231Cl 追加: 欄の書き換えは g を取る前に
+        drawingToScreen = g == null; // 270101Cl 追加
         //グラフィックスボックスに描画する場合
         g ??= graphicsBox.Graphics;
 
@@ -992,7 +1087,8 @@ public partial class FormDiffractionSimulator : FormBase
         if (formMain.Crystal is not { } c) return null;
         var inv = System.Globalization.CultureInfo.InvariantCulture;
         return (c, string.Join("|", Energy.ToString("R", inv), numericBoxThickness.Value.ToString("R", inv),
-            c.RotationMatrix.Tuple.ToString(), radioButtonBeamPrecessionElectron.Checked, numericBoxPED_Semiangle.Value.ToString("R", inv), numericBoxPED_Step.ValueInteger,
+            // c.RotationMatrix.Tuple.ToString(), radioButtonBeamPrecessionElectron.Checked, numericBoxPED_Semiangle.Value.ToString("R", inv), numericBoxPED_Step.ValueInteger, // 261231Cl 変更前
+            c.RotationMatrix.Tuple.ToString(), radioButtonBeamPrecessionElectron.Checked, numericBoxPED_Semiangle.Value.ToString("R", inv), PrecessionStepsUsed, // 261231Cl 変更: 実際に使った方位の数
             FormDiffractionSimulatorCBED.Visible ? FormDiffractionSimulatorCBED.MaxNumOfBloch : numericBoxNumOfBlochWave.ValueInteger,
             // c.Bethe.Surface.Tuple.ToString(), BetheMethod.ElasticIonModel, BetheMethod.AbsorptionElasticModel, BetheMethod.BeamCandidateCut, BetheMethod.BeamCandidateMultiplier, BetheMethod.BeamBoundaryTieMode)); // 261128Cl 変更前
             c.Bethe.Surface.Tuple.ToString(), BetheMethod.ElasticIonModel, BetheMethod.AbsorptionElasticModel, BetheMethod.BeamCandidateCut, BetheMethod.BeamCandidateMultiplier, BetheMethod.BeamBoundaryTieMode,
@@ -1270,11 +1366,14 @@ public partial class FormDiffractionSimulator : FormBase
                     var eigenValues = crystal.Bethe.EigenValuesPED;
 
                     var gPED = crystal.Bethe.GetPrecessionElectronDiffraction(blochNum, Energy, crystal.RotationMatrix, numericBoxThickness.Value,
-                        numericBoxPED_Semiangle.Value / 1000, numericBoxPED_Step.ValueInteger);
+                        //numericBoxPED_Semiangle.Value / 1000, numericBoxPED_Step.ValueInteger); // 261231Cl 変更前
+                        numericBoxPED_Semiangle.Value / 1000, PrecessionStepsUsed); // 261231Cl 変更: 「自動」
                     gVector = [.. gPED.Select(g => g.ConvertToVector3D())];
                     if (ReferenceEquals(crystal, formMain.Crystal)) mainCrystalBeams = gPED; // 261118Cl 追加 (codex2 第 11 回)
+                    if (ReferenceEquals(crystal, formMain.Crystal)) pedSolved = !pedCoarse && crystal.Bethe.EigenVectorsPED.Any(v => v != null) ? PedSolutionKey() : null; // 261231Cl 追加 (null = 粗い解に置き換わった、または大きすぎて固有解を残していない)
+                    pedHolders.Add(crystal); // 270101Cl 追加
 
-                    if (eigenValues == null || eigenValues[0] != crystal.Bethe.EigenValuesPED[0])
+                    if (eigenValues == null || crystal.Bethe.EigenValuesPED[0] is not { } solved || eigenValues[0] != solved) // 270101Cl 変更: 固有解を残さないときは毎回解いている (旧: eigenValues[0] != crystal.Bethe.EigenValuesPED[0])
                         //toolStripStatusLabelTimeForBethe.Text = $"Time for solving dynamic effects (PED): {StatusBarHelper.FormatElapsed(sw.Elapsed)}.  {OverfilledSites.StatusText(crystal)}";// 260520Cl 時間表記を統一 // 261230Cl 変更前
                         betheStatusText = $"Time for solving dynamic effects (PED): {StatusBarHelper.FormatElapsed(sw.Elapsed)}.  {OverfilledSites.StatusText(crystal)}"; // 261230Cl 変更: 描き終えてから Draw が状態の欄へ書く
                 }
@@ -1324,7 +1423,8 @@ public partial class FormDiffractionSimulator : FormBase
                 gVector = [.. crystal.VectorOfG];
 
             //もしdyamicalな計算で、SkipRenderingがtrueの時はここでおしまい
-            if (SkipRendering && bethe)
+            // if (SkipRendering && bethe) // 270101Cl 変更前: 画像の保存・コピーでも斑点が抜けていた
+            if (SkipRendering && bethe && drawingToScreen)
                 gVector.Clear();
 
             if (gVector == null)
@@ -1448,6 +1548,12 @@ public partial class FormDiffractionSimulator : FormBase
                     }
                 }
             }
+        }
+        // 270101Cl 追加: 描かなくなった結晶の歳差の固有解 (既定の条件で約 400 MB) を手放す
+        foreach (var c in pedHolders.Where(c => !formMain.Crystals.Any(x => ReferenceEquals(x, c))).ToArray())
+        {
+            c.Bethe.ReleasePrecessionEigen();
+            pedHolders.Remove(c);
         }
         if (betheFailure != null) // 261118Cl 追加: 数値の失敗があれば状態の欄に残す
             //toolStripStatusLabelTimeForBethe.Text = betheFailure; // 261230Cl 変更前
@@ -3173,7 +3279,10 @@ public partial class FormDiffractionSimulator : FormBase
                 sb.AppendLine($"Number of diffracted waves:\t{NumberOfDiffractedWaves}"); // 261105Cl
                 if (BeamMode == BeamModes.PrecessionElectron) // 261105Cl
                     //sb.AppendLine($"Precession semi-angle:\t{numericBoxPED_Semiangle.Value} mrad"); // 261105Cl // 261106Cl 変更前
+                {
                     sb.AppendLine($"Precession angle:\t{numericBoxPED_Semiangle.Value} mrad"); // 261106Cl 変更 (作者決定 D1): 欄の名前を「歳差角 (Precession angle)」にしたのに合わせる
+                    sb.AppendLine($"Precession steps:\t{PrecessionStepsUsed}"); // 261231Cl 追加
+                }
             }
             sb.AppendLine($"Tau:\t{Tau / Math.PI * 180}");
             sb.AppendLine($"Image name:\t{fdsg.textBoxFileName.Text}");
@@ -3405,6 +3514,7 @@ public partial class FormDiffractionSimulator : FormBase
 
         //PEDラジオボタンのチェック状況によって、PED設定パネルの表示変更
         flowLayoutPanelPED.Visible = radioButtonBeamPrecessionElectron.Checked;
+        if (!radioButtonBeamPrecessionElectron.Checked) formPrecessionStepComparison?.Hide(); // 261231Cl 追加
 
         //ブロッホ波設定パネルの表示変更
         flowLayoutPanelBethe.Visible = radioButtonIntensityDynamical.Checked;
@@ -4355,6 +4465,7 @@ public partial class FormDiffractionSimulator : FormBase
     {
         if (sender is RadioButton a && a.Checked)
         {
+            var skip = skipDrawing; // 270101Cl 追加: 外側が止めている描画を、ここで再開しない
             skipDrawing = SkipEvent = true;
 
             var val = numericBoxResolution.Value;
@@ -4363,7 +4474,8 @@ public partial class FormDiffractionSimulator : FormBase
             else
                 numericBoxResolution.Value = 2.0 * Math.Sin(Math.Atan(val / CameraLength2) / 2.0) / WaveLength;
 
-            SkipEvent = skipDrawing = false;
+            // SkipEvent = skipDrawing = false; // 270101Cl 変更前
+            (SkipEvent, skipDrawing) = (false, skip); // 270101Cl 変更
         }
     }
     #endregion

@@ -39,7 +39,29 @@ In **Ottica** (la geometria del fascio incidente), selezionare **Precessione (el
 | Parametro | Descrizione | Consigliato |
 |-----------|-------------|-------------|
 | **Ang. prec.** | Semiapertura del cono di precessione (mrad; 0.1–500, predefinito 50). Il valore predefinito di 50 mrad è superiore all'intervallo consigliato; inserire l'angolo del proprio esperimento | 10–40 mrad |
-| **Passo** | Numero di direzioni di fascio parallelo campionate sul cono di precessione (2–1080, predefinito 36). Il tempo di calcolo cresce linearmente con esso. I campioni spessi richiedono più direzioni: in prove su Si e GaAs (200 kV, angolo di precessione 17.5 mrad), passare da 32 a 64 direzioni ha cambiato le intensità di meno dello 0.05 % a 20 nm, ma del 7–8 % a 100 nm (differenza L2 relativa) | 36–72 |
+| **Passo** | Numero di direzioni di fascio parallelo calcolate a intervalli uguali lungo il cono di precessione (2–1080). Il tempo di calcolo è proporzionale a esso | **Auto** |
+| **Auto** | Imposta **Passo** in base all'angolo di precessione e allo spessore (attivo per impostazione predefinita). Disattivarlo per immettere un numero | Attivo |
+| **Confronta passi** | Apre una finestra che confronta le intensità calcolate con numeri di passi diversi ([vedi sotto](#compare-steps)) | — |
+
+### Numero di passi {#precession-steps}
+
+Quanto più grande è l'angolo di precessione e più spesso il campione, tanto più l'intensità varia lungo il cono e tante più direzioni servono. **Auto** usa 0.16 × angolo di precessione (mrad) × spessore (nm), arrotondato al multiplo di 36 superiore, con un minimo di 36 e un massimo di 1080. Mentre il cristallo viene ruotato (con il mouse o con la rotazione automatica della finestra principale), il pattern è disegnato con 36 passi; quando la rotazione si ferma, viene ridisegnato con il numero automatico.
+
+La tabella mostra di quanto le intensità differiscono da un calcolo con almeno quattro volte i passi di **Auto**: la somma delle differenze assolute su tutte le riflessioni tranne 000, divisa per l'intensità totale (Si e GaAs, 200 kV, 240 onde diffratte, a 0.5° da [001]).
+
+| Angolo di precessione | Spessore | 36 passi | 72 passi | Auto |
+|---|---|---:|---:|---:|
+| 17.5 mrad | 20 nm | 0.05–0.13 % | 0.01–0.04 % | 0.01–0.04 % (72) |
+| 17.5 mrad | 50 nm | 6.9–11.0 % | 0.30–0.68 % | 0.02–0.05 % (144) |
+| 17.5 mrad | 100 nm | 20–26 % | 8.4–11.5 % | 0.04–0.08 % (288) |
+| 25 mrad | 50 nm | 24–28 % | 2.6–5.7 % | 0.03–0.05 % (216) |
+| 50 mrad | 50 nm | 70–74 % | 32–42 % | 0.04–0.09 % (432) |
+
+Questa differenza dipende solo dal numero di passi. Le riflessioni deboli e quelle delle zone di Laue di ordine superiore possono differire di più; verificare con **Confronta passi** le riflessioni che si usano.
+
+### Confronto dei passi di precessione {#compare-steps}
+
+La finestra calcola una sola volta con il numero in **N. max. di passi** ed elenca, per ciascuna riflessione, l'intensità ottenuta con 1/4, 1/2 e tutti i passi, insieme alle differenze rispetto al massimo (ΔI, %). **Differenza totale** è la grandezza definita sopra. Anche se la differenza con 1/2 è piccola, aumentare ancora una volta **N. max. di passi** e verificare che le riflessioni utilizzate non cambino. Cristallo, orientazione, angolo di precessione, spessore e numero di onde diffratte sono quelli del simulatore di diffrazione, il cui pattern non cambia. La tabella può essere salvata in CSV o copiata negli appunti.
 
 ---
 

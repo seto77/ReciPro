@@ -39,7 +39,29 @@ In **Optics** (the incident-beam geometry), select **Precession (electron)**. **
 | Parameter | Description | Recommended |
 |-----------|-------------|-------------|
 | **Prec. angle** | Half-apex angle of the precession cone (mrad; 0.1–500, default 50). The default of 50 mrad lies above the recommended range; enter the angle of your experiment | 10–40 mrad |
-| **Step** | Number of parallel-beam directions sampled on the precession cone (2–1080, default 36). The computation time grows linearly with it. Thick specimens need more directions: in tests on Si and GaAs (200 kV, precession angle 17.5 mrad), going from 32 to 64 directions changed the intensities by less than 0.05 % at 20 nm but by 7–8 % at 100 nm (relative L2 difference) | 36–72 |
+| **Step** | Number of parallel-beam directions calculated at equal intervals around the precession cone (2–1080). The computation time is proportional to it | **Auto** |
+| **Auto** | Sets **Step** from the precession angle and the thickness (on by default). Turn it off to enter a number yourself | On |
+| **Compare steps** | Opens a window that compares the intensities calculated with different numbers of steps ([see below](#compare-steps)) | — |
+
+### Number of steps {#precession-steps}
+
+The larger the precession angle and the thicker the specimen, the more the intensity varies along the cone, and the more directions are needed. **Auto** uses 0.16 × precession angle (mrad) × thickness (nm), rounded up to a multiple of 36, with a minimum of 36 and a maximum of 1080. While the crystal is being rotated (by dragging, or by the automatic rotation of the main window), the pattern is drawn with 36 steps; when the rotation stops, it is drawn again with the automatic number.
+
+The table shows how much the intensities differ from a calculation with at least four times as many steps as **Auto**: the sum of the absolute differences over all reflections except 000, divided by the total intensity (Si and GaAs, 200 kV, 240 diffracted waves, 0.5° from [001]).
+
+| Precession angle | Thickness | 36 steps | 72 steps | Auto |
+|---|---|---:|---:|---:|
+| 17.5 mrad | 20 nm | 0.05–0.13 % | 0.01–0.04 % | 0.01–0.04 % (72) |
+| 17.5 mrad | 50 nm | 6.9–11.0 % | 0.30–0.68 % | 0.02–0.05 % (144) |
+| 17.5 mrad | 100 nm | 20–26 % | 8.4–11.5 % | 0.04–0.08 % (288) |
+| 25 mrad | 50 nm | 24–28 % | 2.6–5.7 % | 0.03–0.05 % (216) |
+| 50 mrad | 50 nm | 70–74 % | 32–42 % | 0.04–0.09 % (432) |
+
+This difference comes only from the number of steps. Weak reflections and reflections of higher-order Laue zones can differ more, so check the reflections you use with **Compare steps**.
+
+### Comparison of precession steps {#compare-steps}
+
+The window calculates once with the number in **Maximum steps** and lists the intensity of each reflection obtained with 1/4, 1/2 and all of the steps, together with the differences from the maximum (ΔI, %). **Total difference** is the quantity defined above. Even if the difference at 1/2 is small, raise **Maximum steps** once more and check that the reflections you use do not change. The crystal, orientation, precession angle, thickness and number of diffracted waves are taken from the Diffraction simulator, whose pattern does not change. The table can be saved as a CSV file or copied to the clipboard.
 
 ---
 

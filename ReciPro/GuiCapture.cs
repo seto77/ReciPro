@@ -57,6 +57,8 @@ internal sealed class GuiCapture : GuiCaptureHarness
             holder.FormDiffractionSimulator = captureFormMain?.FormDiffractionSimulator; // 260524Cl: ステレオネット描画の配線
         else if (form is FormALCHEMI alchemi)
             alchemi.FormDiffractionSimulator = captureFormMain?.FormDiffractionSimulator; // 260809Cl: 結晶・加速電圧・方位の取得元
+        else if (form is FormPrecessionStepComparison comparison)
+            (comparison.FormDiffractionSimulator, comparison.Icon) = (captureFormMain?.FormDiffractionSimulator, captureFormMain?.Icon); // 261231Cl 追加
         else if (form is FormSpotIDV2 spotID)
             spotID.FormMain = captureFormMain; // 260524Cl: スポット同定が FormMain を参照
     }
@@ -182,6 +184,10 @@ internal sealed class GuiCapture : GuiCaptureHarness
                     alchemi.PrepareCaptureForGuiAudit();
                     Application.DoEvents();
                     trace($"{form.GetType().Name}\tINFO\tprepared ALCHEMI rocking curves");
+                    break;
+                case FormPrecessionStepComparison comparison: // 261231Cl 追加
+                    comparison.PrepareCaptureForGuiAudit();
+                    trace($"{form.GetType().Name}\tINFO\tprepared comparison of precession steps");
                     break;
                 case FormSpotIDV2 spotID:
                     // 260524Cl: SrTiO3 SAD の dm3 を読み込み、スポット検出を起動した代表状態で撮る。検出は非同期かつ重いので画面安定待ち。
