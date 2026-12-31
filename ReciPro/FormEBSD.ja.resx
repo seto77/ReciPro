@@ -705,6 +705,15 @@ EBSD カメラが記録する自然な画像です。実測画像の
 ZNCC で総当たり比較して方位を探索します。マスターパターンが必要
 です。探索の時間と結果は、計算条件や実測画像によって異なります。</value>
   </data>
+  <data name="checkBoxIndexingGeometry.Text" xml:space="preserve">
+    <value>検出器位置も最適化</value>
+  </data>
+  <data name="checkBoxIndexingGeometry.ToolTip" xml:space="preserve">
+    <value>検出器の位置も一緒に探します (X は ±3 mm、Z は ±12 mm の範囲。
+Y は上位の候補で合わせます)。検出器の位置が数 mm ずれている可能性が
+あるときに使います。マスターパターンが必要で、探索の時間は大幅に
+長くなります。候補を選ぶと、その検出器の位置も適用されます。</value>
+  </data>
   <data name="buttonFindOrientation.Text" xml:space="preserve">
     <value>方位候補を探索</value>
   </data>

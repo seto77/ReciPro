@@ -832,6 +832,14 @@ Nécessite un master pattern. La durée et les résultats de la
 recherche dépendent des réglages et de l'image
 expérimentale.</value>
   </data>
+  <data name="checkBoxIndexingGeometry.ToolTip" xml:space="preserve">
+    <value>Recherche aussi la position du détecteur : X à ±3 mm et Z à
+±12 mm près, Y étant ajusté pour les meilleurs candidats. À
+utiliser si la position du détecteur peut être fausse de
+quelques mm. Nécessite un master pattern et dure beaucoup plus
+longtemps. La sélection d'un candidat applique aussi sa
+position du détecteur.</value>
+  </data>
   <data name="radioButtonIndexingRadon.ToolTip" xml:space="preserve">
     <value>Recherche les orientations en comparant des gabarits
 cinématiques de bandes de Kikuchi à la carte de

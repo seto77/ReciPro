@@ -213,6 +213,8 @@ L'orientation peut être recherchée par l'un des deux moteurs.
 
 **Rechercher les orientations candidates** lance la méthode choisie et affiche jusqu'à 10 candidats, le meilleur en tête. Si un master pattern est disponible, l'orientation du premier candidat est ensuite affinée par corrélation d'images.
 
+Avec **+ geometry**, la recherche porte aussi sur la position du détecteur : X à ±3 mm et Z à ±12 mm près, Y étant ajusté pour les meilleurs candidats. À utiliser si la position du détecteur peut être fausse de quelques mm. Un master pattern est indispensable et la recherche dure beaucoup plus longtemps. La sélection d'un candidat applique alors aussi sa position du détecteur.
+
 | Colonne | Signification |
 |---------|---------------|
 | **#** | Rang (0 = le meilleur) |

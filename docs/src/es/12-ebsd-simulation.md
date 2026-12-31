@@ -213,6 +213,8 @@ La orientación se puede buscar con uno de los dos motores.
 
 **Buscar candidatos de orientación** ejecuta el método seleccionado y muestra hasta 10 candidatos, del mejor al peor. Si hay un patrón maestro, se refina la orientación del mejor candidato por correlación de imágenes.
 
+Con **+ geometry** activado se busca también la posición del detector: X dentro de ±3 mm y Z dentro de ±12 mm; Y se ajusta en los mejores candidatos. Úselo cuando la posición del detector pueda tener un error de algunos mm. Requiere un patrón maestro y tarda mucho más. Al elegir un candidato se aplican su orientación y su posición del detector.
+
 | Columna | Significado |
 |---------|-------------|
 | **#** | Rango (0 = el mejor) |

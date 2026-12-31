@@ -825,6 +825,13 @@ ZNCC robusta. Requer um master pattern.
 O tempo de busca e os resultados dependem das
 configurações e da imagem experimental.</value>
   </data>
+  <data name="checkBoxIndexingGeometry.ToolTip" xml:space="preserve">
+    <value>Procura também a posição do detector: X dentro de ±3 mm e Z
+dentro de ±12 mm; Y é ajustado nos melhores candidatos. Use
+quando a posição do detector puder estar errada em alguns mm.
+Requer um master pattern e demora muito mais. Ao selecionar um
+candidato, a posição do detector dele também é aplicada.</value>
+  </data>
   <data name="radioButtonIndexingRadon.ToolTip" xml:space="preserve">
     <value>Procura orientações comparando modelos cinemáticos
 de bandas de Kikuchi com o mapa de Radon (detecção

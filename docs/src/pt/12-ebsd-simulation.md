@@ -213,6 +213,8 @@ A orientação pode ser procurada por um de dois mecanismos.
 
 **Procurar candidatos de orientação** executa o método selecionado e lista até 10 candidatos, do melhor para o pior. Se houver um master pattern, a orientação do melhor candidato é refinada adicionalmente por correlação de imagens.
 
+Com **+ geometry** ativado, a busca inclui também a posição do detector: X dentro de ±3 mm e Z dentro de ±12 mm; Y é ajustado nos melhores candidatos. Use quando a posição do detector puder estar errada em alguns mm. Requer um master pattern e demora muito mais. Ao selecionar um candidato, a posição do detector dele é aplicada junto com a orientação.
+
 | Coluna | Significado |
 |--------|-------------|
 | **#** | Posição (0 = melhor) |

@@ -262,6 +262,20 @@ public partial class FormEBSD : FormBase
         zhHant: "記憶體不足，無法計算網格 {0}。請選擇較小的網格後重新計算。",
         ko: "격자 {0} 계산에 필요한 메모리가 부족합니다. 더 작은 격자를 선택한 후 다시 계산하십시오.");
 
+    // 261231Cl 追加: 構築の取り消し・失敗・条件の変更の後も、前のマスターパターンが残っているときに添える
+    private static string PreviousMasterPatternKeptText => Localization.Loc(
+        en: " The previous master pattern is kept.",
+        ja: " 前のマスターパターンを引き続き使います。",
+        de: " Das bisherige Master-Pattern bleibt erhalten.",
+        fr: " Le master pattern précédent est conservé.",
+        es: " Se conserva el patrón maestro anterior.",
+        pt: " O master pattern anterior foi mantido.",
+        it: " Il master pattern precedente viene mantenuto.",
+        ru: " Предыдущая мастер-картина сохранена.",
+        zhHans: " 保留之前的主花样。",
+        zhHant: " 保留先前的主圖樣。",
+        ko: " 이전 마스터 패턴을 계속 사용합니다.");
+
     // 261221Ch 追加
     private static string InputsChangedText => Localization.Loc(
         en: "The inputs changed. The results were discarded.",
@@ -3818,6 +3832,7 @@ public partial class FormEBSD : FormBase
         //}
         #endregion
 
+        if (!MasterPatternBasisIsCurrent) masterPatternEbsd.ClearMasterPattern(); // 261231Cl 追加: 構築の間も残すのは、今の結晶・電圧のものだけ
         masterPatternBasis = (MasterPatternFile.CrystalFingerprint(crystal), Voltage); // 261105Cl 追加 (監査 #15): この構築の結晶・電圧を控える (開き直し・完了時に照合)
         buttonCreateMasterPattern.Enabled = false; // (260327Ch) MC 前処理中の多重起動を防ぐ
         comboBoxMonteCarloDepthMode.Enabled = numericBoxAmorphousLayer.Enabled = flowLayoutPanelPhosphorWeight.Enabled = false; // 260919Cl 追加 (/simplify2): 構築中の再ビニングと結果の取り合いを防ぐ
@@ -3948,6 +3963,7 @@ public partial class FormEBSD : FormBase
                 comboBoxMonteCarloDepthMode.Enabled = numericBoxAmorphousLayer.Enabled = flowLayoutPanelPhosphorWeight.Enabled = true; // 260919Cl 追加
                 return;
             }
+            masterPatternBeforeBuild = MasterPattern; // 261231Cl 追加 (メモリが足りず、開始時に手放していれば null)
         }
         // catch // 261223Cl 変更前
         catch (Exception ex) // 261223Cl 変更
@@ -3963,7 +3979,8 @@ public partial class FormEBSD : FormBase
             throw;
         }
 
-        trackBarMasterPatternEnergy.Enabled = trackBarMasterPatternDepth.Enabled = false;
+        // trackBarMasterPatternEnergy.Enabled = trackBarMasterPatternDepth.Enabled = false; // 261231Cl 変更前
+        if (MasterPattern == null) trackBarMasterPatternEnergy.Enabled = trackBarMasterPatternDepth.Enabled = false; // 261231Cl 変更: 前のものが残っていれば、構築の間も断面を選べる
         // buttonStop.Visible = true; // 260406Cl 旧: MC 開始時から表示済みなのでここでは不要 (Bethe 開始時点で既に表示中)
         toolStripProgressBar.Value = 0;
         // toolStripStatusLabelSummary.Text = "MasterPattern: Starting Bethe calculation"; // 261221Ch 変更前
@@ -4041,8 +4058,9 @@ public partial class FormEBSD : FormBase
     private void ShowMasterPatternFailure(Exception error, int gridSize)
     {
         // 261223Cl 変更: 描き直しを先にする。DrawMasterPattern2D は空のとき "MasterPattern preview is empty." と書くので、後に呼ぶと失敗の見出しが消えていた
-        UpdateMasterPatternSelectors();
-        DrawMasterPattern2D();
+        // UpdateMasterPatternSelectors(); // 261231Cl 変更前 (2 行)
+        // DrawMasterPattern2D();
+        RedrawAfterUnfinishedBuild(); // 261231Cl 変更
         toolStripStatusLabelSummary.Text = "MasterPattern failed";
         toolStripProgressBar.Value = 0; // 261223Cl 追加: 開始時の失敗では、前段の MC の 100 % が残っていた
         toolStripStatusLabelProgress.Text = $"Failed after {StatusBarHelper.FormatElapsed(sw2.Elapsed)}";
@@ -4050,8 +4068,22 @@ public partial class FormEBSD : FormBase
         // 261118Cl 変更 (codex2 第 7 回・作者の判断「数値の失敗は明示」): 動力学計算の数値の失敗なら、どの電圧・方向・段で止まったかを出す
         // toolStripStatusLabelDetail.Text = e.Error is NumericFailureException numericFailure ? numericFailure.Message : ""; // 261223Cl 変更前
         // 261223Cl 変更: ほかの失敗でも理由を出す。メモリ不足なら、次にすることも書く
-        toolStripStatusLabelDetail.Text = IsOutOfMemory(error) ? string.Format(MasterPatternMemoryText, gridSize) : error.Message;
+        // toolStripStatusLabelDetail.Text = IsOutOfMemory(error) ? string.Format(MasterPatternMemoryText, gridSize) : error.Message; // 261231Cl 変更前
+        toolStripStatusLabelDetail.Text = (IsOutOfMemory(error) ? string.Format(MasterPatternMemoryText, gridSize) : error.Message)
+            + (MasterPattern != null ? PreviousMasterPatternKeptText : ""); // 261231Cl 変更
         // labelMasterPatternInfo.Text = "MasterPattern build failed."; // 260406Cl 廃止: Label2 "MasterPattern failed" で代替
+    }
+
+    /// <summary>261231Cl 追加: 構築の開始時にあったマスターパターン。構築の間に条件が変わって新しいものを捨てるときに戻す</summary>
+    private MasterPattern masterPatternBeforeBuild = null;
+
+    /// <summary>261231Cl 追加: 構築が取り消し・失敗・条件の変更で終わったときの描き直し。前のマスターパターンが残っていれば選んだ断面はそのままにし、
+    /// パターンだけを描き直す (前段の MC で BSE の分布が新しくなっている)</summary>
+    private void RedrawAfterUnfinishedBuild()
+    {
+        if (MasterPattern != null) { Draw(); return; }
+        UpdateMasterPatternSelectors();
+        DrawMasterPattern2D();
     }
 
     /// <summary>Crystallography.EBSD 側の build 完了通知を受け、selector と preview を更新する。</summary>
@@ -4062,6 +4094,8 @@ public partial class FormEBSD : FormBase
         comboBoxMonteCarloDepthMode.Enabled = numericBoxAmorphousLayer.Enabled = flowLayoutPanelPhosphorWeight.Enabled = true; // 260919Cl 追加
         buttonStop.Visible = false;
         var sec = sw1.ElapsedMilliseconds / 1000.0;
+        var previous = masterPatternBeforeBuild; // 261231Cl 追加 (次の行も)
+        masterPatternBeforeBuild = null;
 
         if (e.Error != null)
         {
@@ -4071,14 +4105,17 @@ public partial class FormEBSD : FormBase
 
         if (e.Cancelled || e.MasterPattern == null)
         {
-            UpdateMasterPatternSelectors(); // 261223Cl 変更: 失敗のときと同じ理由で、描き直しを先にする
-            DrawMasterPattern2D();
+            // UpdateMasterPatternSelectors(); // 261223Cl 変更: 失敗のときと同じ理由で、描き直しを先にする // 261231Cl 変更前 (2 行)
+            // DrawMasterPattern2D();
+            RedrawAfterUnfinishedBuild(); // 261231Cl 変更
             toolStripStatusLabelSummary.Text = "MasterPattern cancelled";
             toolStripProgressBar.Value = 0; // 261223Cl 追加
             toolStripStatusLabelProgress.Text = $"Stopped after {StatusBarHelper.FormatElapsed(sw2.Elapsed)}";
             // toolStripStatusLabelDetail.Text = ""; // 261105Cl 変更前
             // 261105Cl 変更 (監査 N5): 結晶・電圧の変更で止めた (SetCrystal・電圧の変更) ときは理由を出す
-            toolStripStatusLabelDetail.Text = MasterPatternBasisIsCurrent ? "" : "Stopped because the crystal or the accelerating voltage was changed. Build the master pattern again.";
+            // toolStripStatusLabelDetail.Text = MasterPatternBasisIsCurrent ? "" : "Stopped because the crystal or the accelerating voltage was changed. Build the master pattern again."; // 261231Cl 変更前
+            toolStripStatusLabelDetail.Text = MasterPattern != null ? PreviousMasterPatternKeptText.TrimStart() // 261231Cl 変更
+                : MasterPatternBasisIsCurrent ? "" : "Stopped because the crystal or the accelerating voltage was changed. Build the master pattern again.";
             // labelMasterPatternInfo.Text = "MasterPattern build was cancelled."; // 260406Cl 廃止: Label2 "MasterPattern cancelled" で代替
             return;
         }
@@ -4089,12 +4126,15 @@ public partial class FormEBSD : FormBase
         if (!MasterPatternBasisIsCurrent || runningInputs != CaptureEbsdInputs() || lastSample == null) // 261221Ch 変更
         {
             masterPatternEbsd.ClearMasterPattern();
-            UpdateMasterPatternSelectors();
-            DrawMasterPattern2D();
+            if (previous != null && MasterPatternBasisIsCurrent) masterPatternEbsd.SetMasterPattern(previous); // 261231Cl 追加: 結晶と電圧が同じなら、前のものへ戻す
+            // UpdateMasterPatternSelectors(); // 261231Cl 変更前 (2 行)
+            // DrawMasterPattern2D();
+            RedrawAfterUnfinishedBuild(); // 261231Cl 変更
             toolStripStatusLabelSummary.Text = "MasterPattern discarded";
             toolStripStatusLabelProgress.Text = $"Stopped after {StatusBarHelper.FormatElapsed(sw2.Elapsed)}";
             // toolStripStatusLabelDetail.Text = "The crystal or the accelerating voltage was changed during the build. Build the master pattern again."; // 261221Ch 変更前
-            toolStripStatusLabelDetail.Text = InputsChangedText; // 261221Ch 変更
+            // toolStripStatusLabelDetail.Text = InputsChangedText; // 261221Ch 変更 // 261231Cl 変更前
+            toolStripStatusLabelDetail.Text = InputsChangedText + (MasterPattern != null ? PreviousMasterPatternKeptText : ""); // 261231Cl 変更
             return;
         }
 
@@ -5579,7 +5619,7 @@ public partial class FormEBSD : FormBase
 
     #region 方位候補の探索 (Radon テンプレート照合 + ZNCC 自動精密化)
 
-    /// <summary>260922Cl 追加: 方位探索の調整パラメータ (検出器 Z の同時探索など)。GUI に出すかは作者判断待ち。既定 = 従来の動作</summary>
+    /// <summary>260922Cl 追加: 方位探索の調整パラメータ。既定 = 従来の動作。261231Cl: 「検出器位置も最適化」をオンにすると、代わりに <see cref="EbsdSearchOptions.GeometryRobust"/> を使う (作者の決定 2026-10-18)</summary>
     internal EbsdSearchOptions SearchOptions { get; set; } = EbsdSearchOptions.Default;
 
     private async void buttonFindOrientation_Click(object sender, EventArgs e)
@@ -5594,6 +5634,13 @@ public partial class FormEBSD : FormBase
         if (useDictionary && MasterPattern == null)
         {
             MessageBox.Show(this, "Dictionary search requires the dynamical master pattern. Build it first, or use Radon search.", "Find orientation", MessageBoxButtons.OK, MessageBoxIcon.Information);
+            return;
+        }
+        // 261231Cl 追加: 検出器の位置も探すときは、上位の候補をシミュレーションパターンとの相関で較正して並べ直すので、マスターパターンが必須
+        bool searchGeometry = checkBoxIndexingGeometry.Checked;
+        if (searchGeometry && MasterPattern == null)
+        {
+            MessageBox.Show(this, "Searching for the detector position requires the dynamical master pattern. Build it first, or clear this option.", "Find orientation", MessageBoxButtons.OK, MessageBoxIcon.Information);
             return;
         }
         if (!TryBeginIndexing()) return;
@@ -5635,7 +5682,8 @@ public partial class FormEBSD : FormBase
 
             void Report(double r) => ReportIndexingProgress(r, sw); //260725Cl: 粗探索から進捗と経過時間を受ける
             //260726Cl: 探索本体は Crystallography/EBSD/EbsdOrientationSearch.cs へ分離 (旧はこの Task.Run の中に直書きしていた)
-            var searchOptions = SearchOptions; //260922Cl 追加: UI スレッドで捕捉
+            //var searchOptions = SearchOptions; //260922Cl 追加: UI スレッドで捕捉 // 261231Cl 変更前
+            var searchOptions = searchGeometry ? EbsdSearchOptions.GeometryRobust : SearchOptions; // 261231Cl 変更
             var candidates = await Task.Run(() => EbsdOrientationSearch.Run(values, iw, ih, geom, reflections, wl, useDictionary, ctx,
                 //properSymmetries: properSyms, maxCandidates: 10, cancel: cancel, progress: Report), cancel); //260725Ch //260922Cl 変更前
                 properSymmetries: properSyms, maxCandidates: 10, cancel: cancel, progress: Report, options: searchOptions), cancel);
@@ -5648,6 +5696,8 @@ public partial class FormEBSD : FormBase
                 FinishIndexingProgress(sw, "Canceled"); //260725Cl
                 return;
             }
+            // 261231Cl 追加: 位置を動かさなかった候補にも元の位置を持たせる (無いままだと、動いた候補の次に選んだとき、前の候補の位置が残る)
+            if (searchGeometry) foreach (var c in candidates) c.Geometry ??= geom;
             orientationCandidates = candidates;
             zoneAxisSolutions = null; //260921Cl: 候補を差し替えたらオーバーレイのラベル元も失効させる (幾何は候補自身が持つので事故にはならない)
             FillCandidateGrid();
@@ -5655,7 +5705,9 @@ public partial class FormEBSD : FormBase
             //260724Cl: 使用モードを明示 (Codex 裁定)。旧: (refineByZncc ? " (ZNCC refined)" : "")
             toolStripStatusLabelSummary.Text = $"Orientation search: {candidates.Count} candidates" +
                 (useDictionary ? " (Dictionary + ZNCC combo)" : refineByZncc ? " (Radon + ZNCC combo)" : " (Radon only)"); //260724Cl: Dictionary モード表示追加
-            toolStripStatusLabelDetail.Text = $"{sw.Elapsed.TotalMilliseconds:f0} ms, {reflections.Length} reflections (d>{KikuchiDLimit * 10:0.#}A). Click a row to apply the orientation."; //260724Cl (/simplify): 表示値を定数から導出
+            //toolStripStatusLabelDetail.Text = $"{sw.Elapsed.TotalMilliseconds:f0} ms, {reflections.Length} reflections (d>{KikuchiDLimit * 10:0.#}A). Click a row to apply the orientation."; //260724Cl (/simplify): 表示値を定数から導出 // 261231Cl 変更前
+            toolStripStatusLabelDetail.Text = $"{sw.Elapsed.TotalMilliseconds:f0} ms, {reflections.Length} reflections (d>{KikuchiDLimit * 10:0.#}A)"
+                + (searchGeometry && candidates.Count > 0 ? $", detector centre moved {candidates[0].GeometryShiftMm:f2} mm (best candidate)" : "") + ". Click a row to apply the orientation."; // 261231Cl 変更: 検出器の位置も探したときは、最上位の候補の動いた距離も出す
         }
         catch (OperationCanceledException) //260725Ch: 入力変更による正常な中止を失敗表示にしない
         {

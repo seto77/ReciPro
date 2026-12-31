@@ -213,6 +213,8 @@ Für die Suche nach der Orientierung stehen zwei Verfahren zur Verfügung.
 
 **Orientierungskandidaten suchen** führt das gewählte Verfahren aus und listet bis zu 10 Kandidaten auf, den besten zuerst. Liegt ein Master-Pattern vor, wird die Orientierung des besten Kandidaten durch Bildkorrelation weiter verfeinert.
 
+Mit **+ geometry** wird auch die Detektorposition gesucht: X innerhalb ±3 mm und Z innerhalb ±12 mm; Y wird für die besten Kandidaten angepasst. Sinnvoll ist das, wenn die Detektorposition um einige mm abweichen kann. Ein Master-Pattern ist erforderlich, und die Suche dauert deutlich länger. Die Auswahl eines Kandidaten übernimmt neben der Orientierung auch dessen Detektorposition.
+
 | Spalte | Bedeutung |
 |--------|-----------|
 | **#** | Rang (0 = bester) |

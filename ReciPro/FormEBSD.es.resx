@@ -828,6 +828,13 @@ un patrón maestro. El tiempo de búsqueda y los
 resultados dependen de los ajustes y de la imagen
 experimental.</value>
   </data>
+  <data name="checkBoxIndexingGeometry.ToolTip" xml:space="preserve">
+    <value>Busca también la posición del detector: X dentro de ±3 mm y Z
+dentro de ±12 mm; Y se ajusta en los mejores candidatos. Úselo
+cuando la posición del detector pueda tener un error de
+algunos mm. Requiere un patrón maestro y tarda mucho más. Al
+elegir un candidato se aplica también su posición del detector.</value>
+  </data>
   <data name="radioButtonIndexingRadon.ToolTip" xml:space="preserve">
     <value>Busca orientaciones comparando plantillas
 cinemáticas de bandas de Kikuchi con el mapa de

@@ -177,6 +177,7 @@
             trackBarAdvancedExpOpacity = new TrackBarAdvanced();
             radioButtonIndexingRadon = new System.Windows.Forms.RadioButton();
             radioButtonIndexingDictionary = new System.Windows.Forms.RadioButton();
+            checkBoxIndexingGeometry = new System.Windows.Forms.CheckBox();
             buttonFindOrientation = new System.Windows.Forms.Button();
             dataGridViewEbsdCandidates = new System.Windows.Forms.DataGridView();
             buttonCalibrateGeometry = new System.Windows.Forms.Button();
@@ -1293,6 +1294,13 @@
             toolTip.SetToolTip(radioButtonIndexingDictionary, resources.GetString("radioButtonIndexingDictionary.ToolTip"));
             radioButtonIndexingDictionary.UseVisualStyleBackColor = true;
             // 
+            // checkBoxIndexingGeometry
+            // 
+            resources.ApplyResources(checkBoxIndexingGeometry, "checkBoxIndexingGeometry");
+            checkBoxIndexingGeometry.Name = "checkBoxIndexingGeometry";
+            toolTip.SetToolTip(checkBoxIndexingGeometry, resources.GetString("checkBoxIndexingGeometry.ToolTip"));
+            checkBoxIndexingGeometry.UseVisualStyleBackColor = true;
+            // 
             // buttonFindOrientation
             // 
             resources.ApplyResources(buttonFindOrientation, "buttonFindOrientation");
@@ -2212,6 +2220,7 @@
             flowLayoutPanelExperimentalImageTab.Controls.Add(flowLayoutPanelExperimentalImage);
             flowLayoutPanelExperimentalImageTab.Controls.Add(flowLayoutPanelExpFlatten);
             flowLayoutPanelExperimentalImageTab.Controls.Add(flowLayoutPanelIndexingButtons);
+            flowLayoutPanelExperimentalImageTab.Controls.Add(buttonFindOrientation);
             flowLayoutPanelExperimentalImageTab.Controls.Add(flowLayoutPanelZoneAxis);
             flowLayoutPanelExperimentalImageTab.Name = "flowLayoutPanelExperimentalImageTab";
             // 
@@ -2220,7 +2229,7 @@
             resources.ApplyResources(flowLayoutPanelIndexingButtons, "flowLayoutPanelIndexingButtons");
             flowLayoutPanelIndexingButtons.Controls.Add(radioButtonIndexingRadon);
             flowLayoutPanelIndexingButtons.Controls.Add(radioButtonIndexingDictionary);
-            flowLayoutPanelIndexingButtons.Controls.Add(buttonFindOrientation);
+            flowLayoutPanelIndexingButtons.Controls.Add(checkBoxIndexingGeometry);
             flowLayoutPanelIndexingButtons.Name = "flowLayoutPanelIndexingButtons";
             // 
             // flowLayoutPanelPatternBar
@@ -2839,6 +2848,7 @@
         private System.Windows.Forms.TabPage tabPageExperimentalImage;
         private System.Windows.Forms.RadioButton radioButtonIndexingRadon; //260724Cl 追加: 方位探索エンジン切替 (Radon template matching)
         private System.Windows.Forms.RadioButton radioButtonIndexingDictionary; //260724Cl 追加: 同 (Dictionary indexing)
+        private System.Windows.Forms.CheckBox checkBoxIndexingGeometry; // 261231Cl 追加: 検出器位置も探す (EbsdSearchOptions.GeometryRobust)
         private System.Windows.Forms.FlowLayoutPanel flowLayoutPanelIndexingButtons;
         private System.Windows.Forms.FlowLayoutPanel flowLayoutPanelExperimentalImageTab;
         private System.Windows.Forms.FlowLayoutPanel flowLayoutPanelCopy;

@@ -213,6 +213,8 @@ The orientation can be searched for with one of two engines.
 
 **Find orientation candidates** runs the selected engine and lists up to 10 candidates, best first. When a master pattern is available, the orientation of the top candidate is refined further using image correlation.
 
+With **+ geometry** on, the search also covers the detector position: X within ±3 mm and Z within ±12 mm, with Y adjusted for the best candidates. Use it when the detector position may be off by a few mm. It requires a master pattern and takes much longer. Selecting a candidate then applies its detector position together with the orientation.
+
 | Column | Meaning |
 |--------|---------|
 | **#** | Rank (0 = best) |

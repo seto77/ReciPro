@@ -830,6 +830,14 @@ con il pattern sperimentale mediante ZNCC robusta.
 Richiede un master pattern. Tempi e risultati dipendono
 dalle impostazioni e dall'immagine sperimentale.</value>
   </data>
+  <data name="checkBoxIndexingGeometry.ToolTip" xml:space="preserve">
+    <value>Cerca anche la posizione del rivelatore: X entro ±3 mm e Z
+entro ±12 mm; Y viene regolata per i candidati migliori. Da
+usare quando la posizione del rivelatore può essere errata di
+alcuni mm. Richiede un master pattern e dura molto di più.
+Selezionando un candidato si applica anche la sua posizione
+del rivelatore.</value>
+  </data>
   <data name="radioButtonIndexingRadon.ToolTip" xml:space="preserve">
     <value>Cerca le orientazioni confrontando modelli
 cinematici di bande di Kikuchi con la mappa di Radon

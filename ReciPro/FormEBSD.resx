@@ -3814,8 +3814,48 @@ image.</value>
   <data name="&gt;&gt;radioButtonIndexingDictionary.ZOrder" xml:space="preserve">
     <value>1</value>
   </data>
-  <data name="buttonFindOrientation.Anchor" type="System.Windows.Forms.AnchorStyles, System.Windows.Forms">
+  <data name="checkBoxIndexingGeometry.Anchor" type="System.Windows.Forms.AnchorStyles, System.Windows.Forms">
     <value>None</value>
+  </data>
+  <data name="checkBoxIndexingGeometry.AutoSize" type="System.Boolean, mscorlib">
+    <value>True</value>
+  </data>
+  <data name="checkBoxIndexingGeometry.Location" type="System.Drawing.Point, System.Drawing">
+    <value>238, 3</value>
+  </data>
+  <data name="checkBoxIndexingGeometry.Margin" type="System.Windows.Forms.Padding, System.Windows.Forms">
+    <value>6, 3, 0, 3</value>
+  </data>
+  <data name="checkBoxIndexingGeometry.Size" type="System.Drawing.Size, System.Drawing">
+    <value>96, 21</value>
+  </data>
+  <data name="checkBoxIndexingGeometry.TabIndex" type="System.Int32, mscorlib">
+    <value>143</value>
+  </data>
+  <data name="checkBoxIndexingGeometry.Text" xml:space="preserve">
+    <value>+ geometry</value>
+  </data>
+  <data name="checkBoxIndexingGeometry.ToolTip" xml:space="preserve">
+    <value>Also search for the detector position: X within ±3 mm and Z
+within ±12 mm, with Y adjusted for the best candidates. Use
+this when the detector position may be off by a few mm.
+Requires a master pattern and takes much longer. Selecting a
+candidate then applies its detector position as well.</value>
+  </data>
+  <data name="&gt;&gt;checkBoxIndexingGeometry.Name" xml:space="preserve">
+    <value>checkBoxIndexingGeometry</value>
+  </data>
+  <data name="&gt;&gt;checkBoxIndexingGeometry.Type" xml:space="preserve">
+    <value>System.Windows.Forms.CheckBox, System.Windows.Forms, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </data>
+  <data name="&gt;&gt;checkBoxIndexingGeometry.Parent" xml:space="preserve">
+    <value>flowLayoutPanelIndexingButtons</value>
+  </data>
+  <data name="&gt;&gt;checkBoxIndexingGeometry.ZOrder" xml:space="preserve">
+    <value>2</value>
+  </data>
+  <data name="buttonFindOrientation.Anchor" type="System.Windows.Forms.AnchorStyles, System.Windows.Forms">
+    <value>Top, Left</value>
   </data>
   <data name="buttonFindOrientation.AutoSize" type="System.Boolean, mscorlib">
     <value>True</value>
@@ -3824,16 +3864,16 @@ image.</value>
     <value>GrowAndShrink</value>
   </data>
   <data name="buttonFindOrientation.Location" type="System.Drawing.Point, System.Drawing">
-    <value>232, 0</value>
+    <value>3, 117</value>
   </data>
   <data name="buttonFindOrientation.Margin" type="System.Windows.Forms.Padding, System.Windows.Forms">
-    <value>0, 0, 0, 0</value>
+    <value>3, 0, 3, 0</value>
   </data>
   <data name="buttonFindOrientation.Size" type="System.Drawing.Size, System.Drawing">
     <value>176, 27</value>
   </data>
   <data name="buttonFindOrientation.TabIndex" type="System.Int32, mscorlib">
-    <value>139</value>
+    <value>144</value>
   </data>
   <data name="buttonFindOrientation.Text" xml:space="preserve">
     <value>Find orientation candidates</value>
@@ -3852,19 +3892,19 @@ correlation.</value>
     <value>System.Windows.Forms.Button, System.Windows.Forms, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
   </data>
   <data name="&gt;&gt;buttonFindOrientation.Parent" xml:space="preserve">
-    <value>flowLayoutPanelIndexingButtons</value>
+    <value>flowLayoutPanelExperimentalImageTab</value>
   </data>
   <data name="&gt;&gt;buttonFindOrientation.ZOrder" xml:space="preserve">
-    <value>2</value>
+    <value>3</value>
   </data>
   <data name="dataGridViewEbsdCandidates.Dock" type="System.Windows.Forms.DockStyle, System.Windows.Forms">
     <value>Fill</value>
   </data>
   <data name="dataGridViewEbsdCandidates.Location" type="System.Drawing.Point, System.Drawing">
-    <value>411, 3</value>
+    <value>407, 3</value>
   </data>
   <data name="dataGridViewEbsdCandidates.Size" type="System.Drawing.Size, System.Drawing">
-    <value>258, 164</value>
+    <value>262, 174</value>
   </data>
   <data name="dataGridViewEbsdCandidates.TabIndex" type="System.Int32, mscorlib">
     <value>140</value>
@@ -5412,7 +5452,7 @@ does the same. There is no undo.</value>
     <value>GrowAndShrink</value>
   </data>
   <data name="flowLayoutPanelZoneAxis.Location" type="System.Drawing.Point, System.Drawing">
-    <value>0, 117</value>
+    <value>0, 144</value>
   </data>
   <data name="flowLayoutPanelZoneAxis.Margin" type="System.Windows.Forms.Padding, System.Windows.Forms">
     <value>0, 0, 0, 0</value>
@@ -5436,7 +5476,7 @@ does the same. There is no undo.</value>
     <value>flowLayoutPanelExperimentalImageTab</value>
   </data>
   <data name="&gt;&gt;flowLayoutPanelZoneAxis.ZOrder" xml:space="preserve">
-    <value>3</value>
+    <value>4</value>
   </data>
   <data name="flowLayoutPanelMonteCarloDepthMode.AutoSize" type="System.Boolean, mscorlib">
     <value>True</value>
@@ -5700,7 +5740,7 @@ does the same. There is no undo.</value>
     <value>0, 0, 0, 0</value>
   </data>
   <data name="graphicsBox.Size" type="System.Drawing.Size, System.Drawing">
-    <value>680, 450</value>
+    <value>680, 440</value>
   </data>
   <data name="graphicsBox.TabIndex" type="System.Int32, mscorlib">
     <value>117</value>
@@ -7443,13 +7483,13 @@ does the same. There is no undo.</value>
     <value>Bottom</value>
   </data>
   <data name="tabControlPatternSettings.Location" type="System.Drawing.Point, System.Drawing">
-    <value>4, 531</value>
+    <value>4, 521</value>
   </data>
   <data name="tabControlPatternSettings.Margin" type="System.Windows.Forms.Padding, System.Windows.Forms">
     <value>3, 0, 3, 3</value>
   </data>
   <data name="tabControlPatternSettings.Size" type="System.Drawing.Size, System.Drawing">
-    <value>680, 200</value>
+    <value>680, 210</value>
   </data>
   <data name="tabControlPatternSettings.TabIndex" type="System.Int32, mscorlib">
     <value>142</value>
@@ -7491,7 +7531,7 @@ does the same. There is no undo.</value>
     <value>3, 3, 3, 3</value>
   </data>
   <data name="tabPageExperimentalImage.Size" type="System.Drawing.Size, System.Drawing">
-    <value>672, 170</value>
+    <value>672, 180</value>
   </data>
   <data name="tabPageExperimentalImage.TabIndex" type="System.Int32, mscorlib">
     <value>1</value>
@@ -7521,7 +7561,7 @@ does the same. There is no undo.</value>
     <value>3, 3</value>
   </data>
   <data name="flowLayoutPanelExperimentalImageTab.Size" type="System.Drawing.Size, System.Drawing">
-    <value>408, 164</value>
+    <value>404, 174</value>
   </data>
   <data name="flowLayoutPanelExperimentalImageTab.TabIndex" type="System.Int32, mscorlib">
     <value>141</value>
@@ -7539,7 +7579,7 @@ does the same. There is no undo.</value>
     <value>0, 0, 0, 0</value>
   </data>
   <data name="flowLayoutPanelIndexingButtons.Size" type="System.Drawing.Size, System.Drawing">
-    <value>408, 27</value>
+    <value>334, 27</value>
   </data>
   <data name="flowLayoutPanelIndexingButtons.TabIndex" type="System.Int32, mscorlib">
     <value>143</value>

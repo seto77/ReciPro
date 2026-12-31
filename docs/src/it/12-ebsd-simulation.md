@@ -213,6 +213,8 @@ L'orientazione si può cercare con uno dei due motori.
 
 **Trova candidati di orientazione** avvia la ricerca con il metodo selezionato ed elenca fino a 10 candidati, a partire dal migliore. Se è disponibile un master pattern, l'orientazione del primo candidato viene ulteriormente affinata per correlazione tra immagini.
 
+Con **+ geometry** attivo si cerca anche la posizione del rivelatore: X entro ±3 mm e Z entro ±12 mm; Y viene regolata per i candidati migliori. È utile quando la posizione del rivelatore può essere errata di alcuni mm. Richiede un master pattern e dura molto di più. Selezionando un candidato si applica, oltre all'orientazione, anche la sua posizione del rivelatore.
+
 | Colonna | Significato |
 |---------|-------------|
 | **#** | Posizione (0 = migliore) |

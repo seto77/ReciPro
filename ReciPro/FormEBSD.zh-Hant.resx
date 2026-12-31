@@ -757,6 +757,12 @@ Radon 帶證據的 z 值，ZNCC = 與模擬圖樣的相關
 必須先有主圖樣。搜尋所需時間與結果
 視設定及實驗影像而定。</value>
   </data>
+  <data name="checkBoxIndexingGeometry.ToolTip" xml:space="preserve">
+    <value>同時搜尋偵測器位置：X 在 ±3 mm、Z 在 ±12 mm 範圍內，
+Y 則針對排名較前的候選進行調整。適用於偵測器位置可能
+偏離數 mm 的情況。需要主圖樣，搜尋時間會大幅增加。
+選取候選時，也會一併套用其偵測器位置。</value>
+  </data>
   <data name="radioButtonIndexingRadon.ToolTip" xml:space="preserve">
     <value>將運動學菊池帶模板與實驗影像的 Radon 變換（直線檢測）
 圖進行比對以搜尋取向。無主圖樣時亦可運作；有主圖樣時會

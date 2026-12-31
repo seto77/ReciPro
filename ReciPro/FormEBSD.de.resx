@@ -830,6 +830,14 @@ Messbild. Ein Master-Pattern ist erforderlich.
 Suchdauer und Ergebnis hängen von den
 Einstellungen und vom Messbild ab.</value>
   </data>
+  <data name="checkBoxIndexingGeometry.ToolTip" xml:space="preserve">
+    <value>Sucht auch die Detektorposition: X innerhalb ±3 mm und Z
+innerhalb ±12 mm; Y wird für die besten Kandidaten angepasst.
+Sinnvoll, wenn die Detektorposition um einige mm abweichen
+kann. Benötigt ein Master-Pattern und dauert deutlich länger.
+Die Auswahl eines Kandidaten übernimmt auch dessen
+Detektorposition.</value>
+  </data>
   <data name="radioButtonIndexingRadon.ToolTip" xml:space="preserve">
     <value>Sucht Orientierungen, indem kinematische
 Kikuchi-Band-Vorlagen mit der Radon-Karte

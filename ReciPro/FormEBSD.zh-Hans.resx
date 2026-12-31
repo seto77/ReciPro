@@ -762,6 +762,12 @@ Radon 带证据的 z 值，ZNCC = 与模拟花样的相关
 搜索取向。需要先有主花样。搜索耗时和结果
 取决于参数设置和实验图像。</value>
   </data>
+  <data name="checkBoxIndexingGeometry.ToolTip" xml:space="preserve">
+    <value>同时搜索探测器位置：X 在 ±3 mm、Z 在 ±12 mm 范围内，
+Y 则针对排名靠前的候选进行调整。适用于探测器位置可能
+偏离数 mm 的情况。需要主花样，搜索时间会大幅增加。
+选择候选时，也会一并应用其探测器位置。</value>
+  </data>
   <data name="radioButtonIndexingRadon.ToolTip" xml:space="preserve">
     <value>将运动学菊池带模板与实验图像的 Radon 变换（直线检测）
 图进行匹配以搜索取向。无主花样时也可运行；有主花样时会
