@@ -96,6 +96,29 @@ public class MacroTests
         Assert.Equal(192, System.Buffers.Binary.BinaryPrimitives.ReadInt32BigEndian(png.AsSpan(20)));
     });
 
+    // 261231Cl 追加: 終了の途中で落ちない。隠したウィンドウは破棄され、閉じた後に終わった計算の続き (await) の投稿は例外にならない (Program.Main の最後)
+    [Fact]
+    public void NothingIsLeftWhenTheApplicationEnds() => Run("""
+        import clr
+        clr.AddReference("System.Windows.Forms")
+        from System import AppDomain
+        from System.IO import File
+        from System.Threading import SynchronizationContext
+        from System.Windows.Forms import Application
+        ui = SynchronizationContext.Current
+        d = ReciPro.DifSim
+        d.Open()
+        Application.DoEvents()
+        d.Close()
+        window = next(f for f in Application.OpenForms if f.GetType().Name == "FormDiffractionSimulator")
+        assert window.IsHandleCreated and not window.Visible
+        def exiting(sender, e):
+            try: ui.Post(lambda state: None, None); posted = "ok"
+            except Exception as ex: posted = str(ex)
+            File.WriteAllText(r"@DIR@\end.txt", "%s %s %s" % (Application.OpenForms.Count, window.IsDisposed, posted))
+        AppDomain.CurrentDomain.ProcessExit += exiting
+        """, dir => Assert.Equal("0 True ok", File.ReadAllText(Path.Combine(dir, "end.txt"))));
+
     // 261212Ch 追加。恒等方位から X 方向への 30° 傾斜、2 厚さの計算、保存時の古い結果の拒否。 (261230Cl 訂正)
     [Fact] // 261220Ch
     public void Diffraction() => Run("""
