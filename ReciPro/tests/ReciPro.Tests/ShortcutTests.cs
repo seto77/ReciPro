@@ -24,7 +24,7 @@ public class ShortcutTests
                 from System import Array, Boolean, Environment, Func, IntPtr, Object
                 from System.IO import File
                 from System.Reflection import BindingFlags
-                from System.Windows.Forms import Application, Control, Keys, Message, TextBox
+                from System.Windows.Forms import Application, Control, DataGridView, Keys, Message, TextBox
                 from Crystallography import Matrix3D
                 from Crystallography.Controls import FormBase, ShortcutCommand, ShortcutRouter
                 main = next(w for w in Application.OpenForms if w.GetType().Name == "FormMain")
@@ -96,6 +96,11 @@ public class ShortcutTests
                     got = [(send(box2, k), send(box2, k, True)) for k in (Keys.F5, Keys.F6, Keys.F7, Keys.F8)]
                     assert got == [(True, True), (True, True), (False, False), (False, False)], got
                     assert calls == [("once", True, True)] + [("again", True, True)] * 2 + [("no", True, True)] * 2, calls
+                    # 表のセルの編集中は、表が先にキーを使う (Esc で取り消し、矢印でカーソル移動)
+                    grid = DataGridView(); dialog2.Controls.Add(grid); grid.Columns.Add("a", "a"); grid.Rows.Add("1"); grid.CurrentCell = grid.Rows[0].Cells[0]
+                    assert grid.BeginEdit(True) and not send(grid.EditingControl, Keys.F6) and len(calls) == 5, calls
+                    grid.EndEdit()
+                    assert send(grid, Keys.F6) and len(calls) == 6, calls
                     ShortcutRouter.Commands = Array[ShortcutCommand]([])
                     assert not send(box2, Keys.F5)
                 finally: ShortcutRouter.Commands = commands; dialog2.Close()
