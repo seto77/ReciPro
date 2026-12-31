@@ -107,7 +107,7 @@ $$\pi/2\leq\theta\leq\pi$$
 
 und erhält so die Matrix $U'_{\mathrm{back}}$. Ist $\boldsymbol\psi$ der Vektor der Strahlamplituden der reziproken Welle, so beträgt die Intensität je Weglängeneinheit $(2\pi/k_{vac})\,\boldsymbol\psi^\dagger U'_{\mathrm{back}}\boldsymbol\psi$. Die Integration dieser Intensität über die Weglänge ergibt das Master-Pattern.
 
-Wenn **Nicht-lokale Absorption** aktiviert ist, wird das Absorptionspotential nicht nur als $U'_{\mathbf g-\mathbf h}$, sondern als nichtlokale Form behandelt, die von Richtung und Strahlpaaren abhängt. Dies kann die Genauigkeit verbessern, aber die Absorptionsmatrix wird für jede Richtung neu aufgebaut, sodass das Master-Pattern viel länger dauert.
+Wenn **Nicht-lokale Absorption** aktiviert ist, wird das Absorptionspotential nicht nur als $U'_{\mathbf g-\mathbf h}$, sondern als nichtlokale Form behandelt, die von Richtung und Strahlpaaren abhängt. Die Intensität des Master-Patterns weicht meist um höchstens 0,5 % von der lokalen Form ab. Da die Absorptionsmatrix für jede Richtung neu aufgebaut wird, dauert die Berechnung viel länger.
 
 ---
 

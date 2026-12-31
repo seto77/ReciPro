@@ -107,7 +107,7 @@ $$\pi/2\leq\theta\leq\pi$$
 
 to form the matrix $U'_{\mathrm{back}}$. If $\boldsymbol\psi$ is the vector of reciprocal-wave beam amplitudes, the intensity per unit path length is $(2\pi/k_{vac})\,\boldsymbol\psi^\dagger U'_{\mathrm{back}}\boldsymbol\psi$. Integrating this intensity over the path length gives the master pattern.
 
-When **Use non-local absorption model** is on, the absorptive potential is treated not just as $U'_{\mathbf g-\mathbf h}$ but as a nonlocal form that depends on direction and beam pairs. This can improve accuracy, but the absorption matrix is rebuilt for each direction, so the master pattern takes much longer.
+When **Use non-local absorption model** is on, the absorptive potential is treated not just as $U'_{\mathbf g-\mathbf h}$ but as a nonlocal form that depends on direction and beam pairs. The intensity of the master pattern usually differs from that of the local form by 0.5 % or less. Because the absorption matrix is rebuilt for each direction, the calculation takes much longer.
 
 ---
 

@@ -107,7 +107,7 @@ $$\pi/2\leq\theta\leq\pi$$
 
 per costruire la matrice $U'_{\mathrm{back}}$. Se $\boldsymbol\psi$ è il vettore delle ampiezze dei fasci dell'onda reciproca, l'intensità per unità di cammino è $(2\pi/k_{vac})\,\boldsymbol\psi^\dagger U'_{\mathrm{back}}\boldsymbol\psi$. Integrando questa intensità lungo il cammino si ottiene il master pattern.
 
-Quando **Assorbimento non locale** è attivo, il potenziale assorbente non viene trattato semplicemente come $U'_{\mathbf g-\mathbf h}$, ma come una forma non locale che dipende dalla direzione e dalle coppie di fasci. Questo può migliorare l'accuratezza, ma la matrice di assorbimento viene ricostruita per ogni direzione, quindi il calcolo del master pattern richiede molto più tempo.
+Quando **Assorbimento non locale** è attivo, il potenziale assorbente non viene trattato semplicemente come $U'_{\mathbf g-\mathbf h}$, ma come una forma non locale che dipende dalla direzione e dalle coppie di fasci. L'intensità del master pattern differisce di solito al massimo dello 0,5 % da quella ottenuta con la forma locale. Poiché la matrice di assorbimento viene ricostruita per ogni direzione, il calcolo richiede molto più tempo.
 
 ---
 

@@ -107,7 +107,7 @@ $$\pi/2\leq\theta\leq\pi$$
 
 para formar a matriz $U'_{\mathrm{back}}$. Se $\boldsymbol\psi$ é o vetor das amplitudes dos feixes da onda recíproca, a intensidade por unidade de comprimento do trajeto é $(2\pi/k_{vac})\,\boldsymbol\psi^\dagger U'_{\mathrm{back}}\boldsymbol\psi$. A integral dessa intensidade ao longo do trajeto fornece o master pattern.
 
-Quando **Absorção não local** está ativada, o potencial de absorção é tratado não apenas como $U'_{\mathbf g-\mathbf h}$, mas como uma forma não local que depende da direção e dos pares de feixes. Isso pode melhorar a precisão, mas a matriz de absorção é reconstruída para cada direção, de modo que o master pattern leva muito mais tempo.
+Quando **Absorção não local** está ativada, o potencial de absorção é tratado não apenas como $U'_{\mathbf g-\mathbf h}$, mas como uma forma não local que depende da direção e dos pares de feixes. A intensidade do master pattern geralmente difere no máximo 0,5 % da obtida com a forma local. Como a matriz de absorção é reconstruída para cada direção, o cálculo leva muito mais tempo.
 
 ---
 

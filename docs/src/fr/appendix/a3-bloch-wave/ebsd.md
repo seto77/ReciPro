@@ -107,7 +107,7 @@ $$\pi/2\leq\theta\leq\pi$$
 
 pour former la matrice $U'_{\mathrm{back}}$. Si $\boldsymbol\psi$ est le vecteur des amplitudes des faisceaux de l'onde réciproque, l'intensité par unité de longueur de trajet vaut $(2\pi/k_{vac})\,\boldsymbol\psi^\dagger U'_{\mathrm{back}}\boldsymbol\psi$. L'intégration de cette intensité le long du trajet donne le master pattern.
 
-Lorsque **Absorption non locale** est activée, le potentiel absorbant n'est pas traité simplement comme $U'_{\mathbf g-\mathbf h}$, mais sous une forme non locale qui dépend de la direction et des paires de faisceaux. Cela peut améliorer la précision, mais la matrice d'absorption est reconstruite pour chaque direction, et le calcul du master pattern est beaucoup plus long.
+Lorsque **Absorption non locale** est activée, le potentiel absorbant n'est pas traité simplement comme $U'_{\mathbf g-\mathbf h}$, mais sous une forme non locale qui dépend de la direction et des paires de faisceaux. L'intensité du master pattern ne s'écarte généralement pas de plus de 0,5 % de celle obtenue avec la forme locale. La matrice d'absorption étant reconstruite pour chaque direction, le calcul est beaucoup plus long.
 
 ---
 

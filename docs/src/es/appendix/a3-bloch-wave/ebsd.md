@@ -107,7 +107,7 @@ $$\pi/2\leq\theta\leq\pi$$
 
 para formar la matriz $U'_{\mathrm{back}}$. Si $\boldsymbol\psi$ es el vector de amplitudes de los haces de la onda recíproca, la intensidad por unidad de longitud de trayectoria es $(2\pi/k_{vac})\,\boldsymbol\psi^\dagger U'_{\mathrm{back}}\boldsymbol\psi$. Al integrar esta intensidad a lo largo de la trayectoria se obtiene el patrón maestro.
 
-Cuando **Absorción no local** está activada, el potencial absorptivo no se trata solo como $U'_{\mathbf g-\mathbf h}$, sino como una forma no local que depende de la dirección y de los pares de haces. Esto puede mejorar la precisión, pero la matriz de absorción se reconstruye para cada dirección, por lo que el patrón maestro tarda mucho más.
+Cuando **Absorción no local** está activada, el potencial absorptivo no se trata solo como $U'_{\mathbf g-\mathbf h}$, sino como una forma no local que depende de la dirección y de los pares de haces. La intensidad del patrón maestro suele diferir de la obtenida con la forma local en un 0,5 % como máximo. Como la matriz de absorción se reconstruye para cada dirección, el cálculo tarda mucho más.
 
 ---
 
