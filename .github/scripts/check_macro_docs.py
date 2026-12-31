@@ -168,7 +168,7 @@ def check(path):
         cell = re.match(r"\|\s*`.*?\s*\|", ln)
         for t in re.finditer(r"`([^`]+)`", ln):
             tok = t.group(1)
-            m = re.match(r"(?:(\w+|[#$])\.)?(\w+)(?:\((.*)\))?$", tok.strip())
+            m = re.match(r"(?:(\w+|[#$])\.)?(\w+)(?:\((.*)\))?$", re.sub(r"^ReciPro\.(?=\w+\.)", "", tok.strip()))
             if not m or m.group(2) in (KNOWN_OK if m.group(1) is None else REMOVED):
                 continue
             prefix, name, args = m.groups()

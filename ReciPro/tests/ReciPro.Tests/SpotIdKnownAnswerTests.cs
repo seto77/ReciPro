@@ -19,14 +19,15 @@ public class SpotIdKnownAnswerTests
             var output = Path.Combine(dir.FullName, "result.txt");
             File.WriteAllText(input, "folder = r'" + dir.FullName + "'\n" + """
                 import clr, math
-                for name in ("System.Windows.Forms", "System.Drawing", "Crystallography", "Crystallography.Controls"):
+                for name in ("System.Windows.Forms", "System.Drawing", "System.ComponentModel.EventBasedAsync", "Crystallography", "Crystallography.Controls"):
                     clr.AddReference(name)
                 from System import Array, DateTime, Int32, Random, ValueTuple
                 from System.Collections.Generic import List
                 from System.Drawing import Bitmap, Color, Graphics, SolidBrush
                 from System.Drawing.Drawing2D import PixelOffsetMode, SmoothingMode
                 from System.Reflection import BindingFlags
-                from System.Windows.Forms import Application, DataGridViewCellEventArgs, DataGridViewCellMouseEventArgs, MouseButtons, MouseEventArgs, SelectionMode
+                from System.ComponentModel import RunWorkerCompletedEventArgs
+                from System.Windows.Forms import Application, DataGridViewCellEventArgs, DataGridViewCellMouseEventArgs, KeyEventArgs, Keys, MouseButtons, MouseEventArgs, SelectionMode
                 from Crystallography import Crystal, Matrix3D, SymmetryStatic
                 main = next(w for w in Application.OpenForms if w.GetType().Name == "FormMain")
                 v2 = main.FormSpotIDv2
@@ -156,12 +157,41 @@ public class SpotIdKnownAnswerTests
                 turned = dict(((p.Index.Item1, p.Index.Item2, p.Index.Item3), (p.X, p.Y)) for p in grain.Spots)
                 assert all(math.hypot(turned[k][0] - 511.5 - (where[k][1] - 511.5), turned[k][1] - 511.5 + (where[k][0] - 511.5)) < 1e-3 for k in where if k in turned) and len(turned) > 0.9 * len(where)
 
-                # 直接スポットを替えると、前の候補も、表に残っていた指数も消える
+                # 校正値・スポットの位置・直接スポットを変えると、前の候補も、表に残っていた指数も消える。スポットを足しただけなら残る
                 indices = lambda: [str(row["HKL"]) for row in table.Rows]
-                assert len([t for t in indices() if t.strip()]) > 36
-                part("bindingSourceObsSpots").Position = 3
-                owner.GetMethod("dataGridViewSpots_CellContentClick", shown).Invoke(v2, Array[object]([part("dataGridViewSpots"), DataGridViewCellEventArgs(0, 3)]))
-                assert table.DirectSpotNo == 3 and s.NumberOfCandidates == 0 and [(n, t) for n, t in enumerate(indices()) if t] == [(3, " 0 0 0")], indices()
+                raw = lambda name, *a: owner.GetMethod(name, shown).Invoke(v2, Array[object](a))
+                def add(direct, x, y): table.Add(direct, 5.0, x, y, 3.0, 3.0, 0.0, 0.5, 1e4, 0.0, 0.0, 0.0, 0.01)
+                def camera(): s.CameraLength = L * 1.001
+                def click(column): return lambda: raw("dataGridViewSpots_CellContentClick", part("dataGridViewSpots"), DataGridViewCellEventArgs(column, 3))
+                def remove(): part("bindingSourceObsSpots").RemoveAt(3)
+                for name, change, direct in (("camera", camera, 0), ("move", lambda: raw("FormSpotIDV2_KeyDown", v2, KeyEventArgs(Keys.Control | Keys.Right)), 0),
+                                             ("remove", remove, 0), ("direct", click(0), 3), ("new direct", lambda: add(True, 500.0, 500.0), None)):
+                    s.CameraLength = L
+                    identify(big, spots); add(False, 100.0, 100.0)
+                    assert s.NumberOfCandidates > 0 and len([t for t in indices() if t.strip()]) > 36, name
+                    part("bindingSourceObsSpots").Position = 3; change()
+                    assert s.NumberOfCandidates == 0 and [(n, t) for n, t in enumerate(indices()) if t] == ([] if direct is None else [(direct, " 0 0 0")]), (name, s.NumberOfCandidates, indices())
+                s.CameraLength = L
+
+                # 同定の間に表が入れ替わったら、その結果は捨て、新しい表の指数 (ファイルから読んだもの) は残す
+                owner.GetField("identifyInput", shown).SetValue(v2, raw("captureIdentificationInput", raw("captureIdentificationPhases")))
+                register(spots[:5]); table.SetHKL(2, "1 2 3")
+                raw("backgroundWorkerSpotID_RunWorkerCompleted", None, RunWorkerCompletedEventArgs(None, None, False))
+                assert indices()[2] == "1 2 3" and s.NumberOfCandidates == 0, indices()
+
+                # 先に並ぶスポットの組だけで決めない: 2 点に合う方位が先に見つかっても、後ろの 4 点に合う方位を探す
+                main.Crystal = simple("cube", 1.0, 1.0, 1.0); s.CameraLength = 2000
+                register([polar(100.32, a) for a in (0, 90, 5, 10, 15, 20, 25, 30, 35, 40, 45, 135, 225, 315)])
+                found = candidates()
+                assert len(found[0][0][1]) == 4 and not s.SearchIncomplete, (found[0], s.SearchIncomplete)
+
+                # 予測スポットの数が上限を超えるときは、エワルド球から遠いものを除き、検出器の隅までは残す
+                main.Crystal = simple("cube", 2.5, 2.5, 2.5); s.CameraLength = 200
+                register([polar(200 * lam / 2.5 / pixel * k, a) for k in (4, 8) for a in (0, 90, 180, 270)])
+                assert s.Identify() > 0
+                grain = part("dataSet").DataTableCandidate.Rows[0]["Candidate"][0]
+                assert max(math.hypot(p.X - 511.5, p.Y - 511.5) for p in grain.Spots) > 700
+                s.CameraLength = L
 
                 # 方位の少なそうな組 (A と C) が 1 つも合わないときは、次の組 (B と C) へ進む
                 main.Crystal = simple("cube", 2.5, 2.5, 2.5); register([polar(10.03, 0), polar(250.85, 0), polar(250.85, 60)])
