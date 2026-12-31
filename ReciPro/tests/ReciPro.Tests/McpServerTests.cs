@@ -636,6 +636,12 @@ public class McpServerTests
         Assert.Equal("CELL_ADJUSTED", (string)cub["notes"]![0]!["code"]);
         Assert.Equal(5.64, (double)cub["cell_angstrom_degree"]![1]!, 6); // 計算に使う格子を返す
 
+        // 261231Cl 追加 (作者の決定): 対称操作を確かめられない・占有率が不明、を知らせる (既定の by_origin でも文をそのまま返す。書くのは個数だけ)
+        var unsure = s.CallOk("import_input", new JsonObject { ["file_ref"] = W("unsure.cif", nacl.Replace("_atom_site_U_iso_or_equiv\n", "_atom_site_U_iso_or_equiv\n_atom_site_occupancy\n")
+            .Replace("0 0 0 0.01", "0 0 0 0.01 1").Replace("0.5 0.5 0.5 0.01", "0.5 0.5 0.5 0.01 ?")) })["notes"]!.AsArray();
+        Assert.Contains("Only 0 of the 192 symmetry operations", (string)unsure.Single(n => (string)n!["code"] == "CIF_SYMMETRY_UNCONFIRMED")!["message"]);
+        Assert.Contains("1 of the 2 atom sites", (string)unsure.Single(n => (string)n!["code"] == "CIF_OCCUPANCY_UNKNOWN")!["message"]);
+
         // パス: 別のデータの流れ・フォルダー・8 MiB を超えるファイル
         Assert.Equal("INPUT_NOT_ALLOWED", Code(s.Call("import_input", new JsonObject { ["file_ref"] = mine + ":stream", ["kind"] = "cif" })));
         Assert.Equal("INPUT_READ_FAILED", Code(s.Call("import_input", new JsonObject { ["file_ref"] = work, ["kind"] = "cif" })));
