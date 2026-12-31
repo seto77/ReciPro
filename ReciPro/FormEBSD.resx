@@ -8181,7 +8181,7 @@ does the same. There is no undo.</value>
     <value>Right-click / right-drag a box on the pattern : Zoom out (×1/1.2) / zoom in to the box</value>
   </data>
   <data name="shortcutHint05ToolStripMenuItem.Text" xml:space="preserve">
-    <value>Double-click the pattern : Pick the detector sub-cell under the cursor and show its statistics</value>
+    <value>Double-click the pattern : Pick the detector sub-cell under the cursor and show its statistics (outside the detector : Clear the selection)</value>
   </data>
   <data name="shortcutHint06ToolStripMenuItem.Text" xml:space="preserve">
     <value>Left-drag a 3-D view : Rotate it</value>

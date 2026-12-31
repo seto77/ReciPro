@@ -1044,7 +1044,7 @@ E0 减去能量损失的第 95 百分位数。深度上限为出射路径长度�
     <value>在花样上右键单击 / 右键拖出矩形框 : 缩小（×1/1.2）/ 放大到矩形框</value>
   </data>
   <data name="shortcutHint05ToolStripMenuItem.Text" xml:space="preserve">
-    <value>双击花样 : 选取光标下的探测器子单元并显示其统计信息</value>
+    <value>双击花样 : 选取光标下的探测器子单元并显示其统计信息（探测器外 : 取消选取）</value>
   </data>
   <data name="shortcutHint06ToolStripMenuItem.Text" xml:space="preserve">
     <value>在 3D 视图中左键拖动 : 旋转视图</value>

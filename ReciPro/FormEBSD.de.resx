@@ -1169,7 +1169,7 @@ Simulation bestimmten Bereich überschneidet.</value>
     <value>Rechtsklick / Rechtsziehen eines Rahmens auf dem Muster : Herauszoomen (×1/1.2) / in den Rahmen hineinzoomen</value>
   </data>
   <data name="shortcutHint05ToolStripMenuItem.Text" xml:space="preserve">
-    <value>Doppelklick auf das Muster : Die Detektor-Teilzelle unter dem Cursor auswählen und ihre Statistik anzeigen</value>
+    <value>Doppelklick auf das Muster : Die Detektor-Teilzelle unter dem Cursor auswählen und ihre Statistik anzeigen (außerhalb des Detektors : Auswahl aufheben)</value>
   </data>
   <data name="shortcutHint06ToolStripMenuItem.Text" xml:space="preserve">
     <value>In einer 3D-Ansicht links ziehen : Drehen</value>

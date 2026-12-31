@@ -278,6 +278,10 @@ def build_md(repo, data):
             out.append("Archived rows retain the last observed count for assets no longer returned by GitHub.")
             out.append("")
             continue
+        if sec in ("Referrers", "Popular Paths"):  # 261231Cl 追加
+            out.append("Estimated counts: GitHub reports only 14-day totals here, so each daily run adds 1/14 of the total. "
+                       "Until 2026-12-31 each run added the whole total, so the counts in the rows for 2026 (up to 2026-W53) are about 14 times too large.")
+            out.append("")
         for sub in subs_for(sec):
             label = SUB_LABEL[sub]
             cols = COLUMNS[(sec, sub)]
@@ -339,13 +343,13 @@ def sort_rows(sec, sub, rows):
         d = row_date(sec, sub, r) or dt.date(1970, 1, 1)
         if sec == "Referrers":
             try:
-                cnt = int(r[2])
+                cnt = float(r[2])  # 261231Cl 変更: 小数になりうる
             except Exception:
                 cnt = 0
             return (d, cnt)
         if sec == "Popular Paths":
             try:
-                cnt = int(r[3])
+                cnt = float(r[3])  # 261231Cl 変更: 小数になりうる
             except Exception:
                 cnt = 0
             return (d, cnt)
@@ -396,15 +400,30 @@ def update_views_clones(section_data, api_resp, key_name):
     return len(added)
 
 
+# 261231Cl 追加: Referrers・Popular Paths の API は「直近 14 日の合計」を返すので、毎日そのまま足すと同じ閲覧を約 14 回数える。
+#   前回の収集からの日数 / 14 を掛けた値 (1 日あたりの推定) を足す
+def window_share(today, last_collected):
+    last = parse_ymd(last_collected)
+    return min(max((today - last).days, 1), 14) / 14 if last else 1 / 14
+
+
+def fmt_count(x):
+    """261231Cl 追加: 小数 2 桁まで (末尾の 0 は書かない)"""
+    return f"{x:.2f}".rstrip("0").rstrip(".")
+
+
 def update_referrers(section_data, api_resp, today, last_collected):
     if last_collected == today.isoformat():
         return 0
     section_data.pop(SUB_LABEL["Daily"], None)
     added_count = 0
+    share = window_share(today, last_collected)  # 261231Cl 追加
     for entry in api_resp or []:
         ref = entry.get("referrer", "")
-        count = int(entry.get("count", 0))
-        uniques = int(entry.get("uniques", 0))
+        # count = int(entry.get("count", 0))  # 261231Cl 変更前 (2 行)
+        # uniques = int(entry.get("uniques", 0))
+        count = int(entry.get("count", 0)) * share  # 261231Cl 変更
+        uniques = int(entry.get("uniques", 0)) * share
         added_count += 1
         for sub, keyfn in (("Weekly", iso_week), ("Monthly", iso_month), ("Yearly", iso_year)):
             label = SUB_LABEL[sub]
@@ -413,12 +432,13 @@ def update_referrers(section_data, api_resp, today, last_collected):
             found = next((r for r in rows if r and len(r) >= 4 and r[0] == period and r[1] == ref), None)
             if found:
                 try:
-                    found[2] = str(int(found[2]) + count)
-                    found[3] = str(int(found[3]) + uniques)
+                    # 261231Cl 変更: int → float、書式は fmt_count
+                    found[2] = fmt_count(float(found[2]) + count)
+                    found[3] = fmt_count(float(found[3]) + uniques)
                 except (ValueError, IndexError):
                     pass
             else:
-                rows.append([period, ref, str(count), str(uniques)])
+                rows.append([period, ref, fmt_count(count), fmt_count(uniques)])  # 261231Cl 変更
     return added_count
 
 
@@ -427,11 +447,12 @@ def update_paths(section_data, api_resp, today, last_collected):
         return 0
     section_data.pop(SUB_LABEL["Daily"], None)
     added_count = 0
+    share = window_share(today, last_collected)  # 261231Cl 追加
     for entry in api_resp or []:
         path = entry.get("path", "")
         title = entry.get("title", path)
-        count = int(entry.get("count", 0))
-        uniques = int(entry.get("uniques", 0))
+        count = int(entry.get("count", 0)) * share  # 261231Cl 変更: share を掛ける (update_referrers と同じ)
+        uniques = int(entry.get("uniques", 0)) * share
         added_count += 1
         for sub, keyfn in (("Weekly", iso_week), ("Monthly", iso_month), ("Yearly", iso_year)):
             label = SUB_LABEL[sub]
@@ -441,12 +462,12 @@ def update_paths(section_data, api_resp, today, last_collected):
             if found:
                 try:
                     found[2] = title
-                    found[3] = str(int(found[3]) + count)
-                    found[4] = str(int(found[4]) + uniques)
+                    found[3] = fmt_count(float(found[3]) + count)  # 261231Cl 変更
+                    found[4] = fmt_count(float(found[4]) + uniques)
                 except (ValueError, IndexError):
                     pass
             else:
-                rows.append([period, path, title, str(count), str(uniques)])
+                rows.append([period, path, title, fmt_count(count), fmt_count(uniques)])  # 261231Cl 変更
     return added_count
 
 

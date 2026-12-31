@@ -1165,7 +1165,7 @@ intervalli automatici Monte Carlo.</value>
     <value>Clic destro / trascinamento di un rettangolo con il tasto destro sulla figura : Riduci lo zoom (×1/1.2) / ingrandisci il rettangolo</value>
   </data>
   <data name="shortcutHint05ToolStripMenuItem.Text" xml:space="preserve">
-    <value>Doppio clic sul pattern : Seleziona la sotto-cella del rivelatore sotto il cursore e mostra le sue statistiche</value>
+    <value>Doppio clic sul pattern : Seleziona la sotto-cella del rivelatore sotto il cursore e mostra le sue statistiche (fuori dal rivelatore : Annulla la selezione)</value>
   </data>
   <data name="shortcutHint06ToolStripMenuItem.Text" xml:space="preserve">
     <value>Trascinare con il tasto sinistro una vista 3D : Ruotala</value>

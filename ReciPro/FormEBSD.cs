@@ -985,7 +985,8 @@ public partial class FormEBSD : FormBase
 
     #region DrawGeometry() OpenGLで入射電子、試料、検出器の幾何学を描画し、ステレオネット上に検出器の輪郭を描画
     /// <summary>試料と電子線が交差する位置は常に(0,0,0)</summary>
-    public void DrawGeometry(int i = -1, int j = -1)
+    //public void DrawGeometry(int i = -1, int j = -1) // 261231Cl シグネチャ変更前: 選んだセルは selectedCell で持つ
+    public void DrawGeometry()
     {
         // 260724Cl 追加: FormMain 未代入 (初期化中) や glControlGeo 生成前 (FormEBSD_Load 前) は描画しない
         if (FormMain == null || glControlGeo == null) return;
@@ -1094,7 +1095,8 @@ public partial class FormEBSD : FormBase
             lines.Add((range.Select(n => 1 - 2 * n / step).Select(x => f1(x, 2.0 * n / div - 1)).ToArray(), 1, Color.Orange));
         }
 
-        if ((uint)i < (uint)DetectorDivision && (uint)j < (uint)DetectorDivision)
+        //if ((uint)i < (uint)DetectorDivision && (uint)j < (uint)DetectorDivision) // 261231Cl 変更前
+        if (selectedCell is (int i, int j)) // 261231Cl 変更
         {
             var r1 = range.Select(n => n / step);
             lines.Add((
@@ -1257,6 +1259,22 @@ public partial class FormEBSD : FormBase
         InvalidateIndexingResults(); // 260724Cl 追加: 幾何が変わったら方位候補を失効させる (バンド検出廃止で引数レス化)
         // DrawGeometry(); // 260723Cl 削除: 直後の Draw() 内でも DrawGeometry() が呼ばれ二重描画だった
         Draw();
+        CalcStatisticsLater(); // 261231Cl 追加
+    }
+
+    private System.Windows.Forms.Timer statisticsTimer; // 261231Cl 追加
+
+    /// <summary>261231Cl 追加: 検出器の配置を変えたあと、エネルギー・深さのグラフを今の範囲で計算し直す。以前は前の範囲のまま残った。
+    /// 電子が多いと 1 回に時間がかかるので、値が 0.2 秒変わらなくなってから計算する</summary>
+    private void CalcStatisticsLater()
+    {
+        if (statisticsTimer == null)
+        {
+            statisticsTimer = new System.Windows.Forms.Timer(components) { Interval = 200 };
+            statisticsTimer.Tick += (_, _) => { statisticsTimer.Stop(); CalcStatistics(); };
+        }
+        statisticsTimer.Stop();
+        statisticsTimer.Start();
     }
 
     /// <summary>試料傾斜が変更されたとき。260723Cl 追加
@@ -1955,16 +1973,21 @@ public partial class FormEBSD : FormBase
 
     //260725Cl シグネチャ変更 (suppressDetectorOutline 追加: Detector 範囲コピー時は黄色い検出器外枠がコピー縁と一致するため描かない。作者指示)。
     //旧: private void DrawOverlays(Graphics graphics = null, int i = -1, int j = -1)
-    private void DrawOverlays(Graphics graphics = null, int i = -1, int j = -1, bool suppressDetectorOutline = false)
+    //private void DrawOverlays(Graphics graphics = null, int i = -1, int j = -1, bool suppressDetectorOutline = false) // 261231Cl シグネチャ変更前
+    // 261231Cl シグネチャ変更 (作者の決定): 選んだセル (selectedCell) の印は、画面 (graphics = null) に描くときはいつも出す。以前はダブルクリックの直後だけで、次の描き直しで消えた。
+    //   保存・コピーする画像 (graphics を渡すとき) には入れない
+    private void DrawOverlays(Graphics graphics = null, bool suppressDetectorOutline = false)
     {
         // 260724Cl 追加: InitializeComponent 中 (graphicsBox.Resize 発火時) は FormMain 未代入のため描画しない (Crystal => FormMain.Crystal が NRE)
         if (FormMain == null) return;
         if (InvokeRequired)//別スレッドから呼び出されたとき Invokeして呼びなおす
         {
-            Invoke(new Action(() => DrawOverlays(graphics, i, j, suppressDetectorOutline)), null); // 260725Cl: 引数を引き継ぐ
+            //Invoke(new Action(() => DrawOverlays(graphics, i, j, suppressDetectorOutline)), null); // 260725Cl: 引数を引き継ぐ // 261231Cl 変更前
+            Invoke(new Action(() => DrawOverlays(graphics, suppressDetectorOutline)), null); // 261231Cl 変更
             return;
         }
         //グラフィックスボックスに描画する場合
+        bool onScreen = graphics == null; // 261231Cl 追加
         graphics ??= graphicsBox.Graphics;
         if (!SetProjection(graphics))
             return;
@@ -2189,15 +2212,17 @@ public partial class FormEBSD : FormBase
                         graphics.DrawLine(meshPen, detCx - halfW, detCy + x * halfH, detCx + halfW, detCy + x * halfH); // 260723Cl
                         graphics.DrawLine(meshPen, detCx + x * halfW, detCy - halfH, detCx + x * halfW, detCy + halfH); // 260723Cl
                     }
-                    if ((uint)i < (uint)DetectorDivision && (uint)j < (uint)DetectorDivision)
-                    {
-                        double x = 2.0 * i / DetectorDivision - 1, y = 2.0 * j / DetectorDivision - 1;
-
-                        using var selectedCellBrush = new SolidBrush(Color.FromArgb(32, Color.Orange)); // (260611Ch)
-                        // graphics.FillRectangle(selectedCellBrush, DetR * x, DetR * y - Foot.Y, 2 * DetR / DetectorDivision, 2 * DetR / DetectorDivision); // 260723Cl 変更前
-                        graphics.FillRectangle(selectedCellBrush, detCx + halfW * x, detCy + halfH * y, 2 * halfW / DetectorDivision, 2 * halfH / DetectorDivision); // 260723Cl
-                    }
                 }
+            }
+            //if ((uint)i < (uint)DetectorDivision && (uint)j < (uint)DetectorDivision) // 261231Cl 変更前: 分割線・外枠を出しているときだけだった
+            if (onScreen && selectedCell is (int cellI, int j)) // 261231Cl 変更
+            {
+                int i = xm > 0 ? cellI : DetectorDivision - 1 - cellI; // 261231Cl 追加: 左右反転 (xm = -1) では、画面の上の番号が逆順になる
+                double x = 2.0 * i / DetectorDivision - 1, y = 2.0 * j / DetectorDivision - 1;
+
+                using var selectedCellBrush = new SolidBrush(Color.FromArgb(32, Color.Orange)); // (260611Ch)
+                // graphics.FillRectangle(selectedCellBrush, DetR * x, DetR * y - Foot.Y, 2 * DetR / DetectorDivision, 2 * DetR / DetectorDivision); // 260723Cl 変更前
+                graphics.FillRectangle(selectedCellBrush, detCx + halfW * x, detCy + halfH * y, 2 * halfW / DetectorDivision, 2 * halfH / DetectorDivision); // 260723Cl
             }
             #endregion
         }
@@ -2271,6 +2296,10 @@ public partial class FormEBSD : FormBase
     private Point mouseRangeStart, mouseRangeEnd;
     private Point panLastPoint;
 
+    /// <summary>261231Cl 追加 (作者の決定): パターンのダブルクリックで選んだ検出器のセル (検出器の座標での番号。画面の上の番号は、左右反転のとき I が逆順)。
+    /// null は検出器の全体。印 (画面のパターンとステレオネット) と、エネルギー・深さのグラフの範囲を決める</summary>
+    private (int I, int J)? selectedCell;
+
     private void graphicsBox_MouseDown(object sender, MouseEventArgs e)
     {
         // 261124Cl 追加 (codex2 査読): ホイールの再描画が保留中なら先に済ませる。視野だけ先に変わっていて、見えている点とクリックの判定がずれるため
@@ -2328,13 +2357,25 @@ public partial class FormEBSD : FormBase
             double halfW = DetHalfWidth, halfH = DetHalfHeight;
             var i = (int)Math.Floor((det.X - DetectorCenterView.X + halfW) / (2 * halfW) * DetectorDivision);
             var j = (int)Math.Floor((det.Y - DetectorCenterView.Y + halfH) / (2 * halfH) * DetectorDivision);
+            // 261231Cl 変更前 (8 行)
+            //if ((uint)i < (uint)DetectorDivision && (uint)j < (uint)DetectorDivision)
+            //{
+            //    // 260723Cl 追加: i は表示セル。左右反転 (xm=-1) 時、物理検出器 (DrawGeometry/CalcStatistics の f1 座標) では X が逆順になる
+            //    var iPhysical = DetectorXMirror > 0 ? i : DetectorDivision - 1 - i;
+            //    DrawOverlays(null, i, j);
+            //    DrawGeometry(iPhysical, j);
+            //    CalcStatistics(iPhysical, j);
+            //}
+            // 261231Cl 変更 (作者の決定): 選んだセルを覚え、選んでいる間は印を出し続ける。検出器の枠の外なら選択を解き、グラフを検出器の全体に戻す
+            (int I, int J)? cell = null;
             if ((uint)i < (uint)DetectorDivision && (uint)j < (uint)DetectorDivision)
+                cell = (DetectorXMirror > 0 ? i : DetectorDivision - 1 - i, j);
+            if (cell != null || selectedCell != null)
             {
-                // 260723Cl 追加: i は表示セル。左右反転 (xm=-1) 時、物理検出器 (DrawGeometry/CalcStatistics の f1 座標) では X が逆順になる
-                var iPhysical = DetectorXMirror > 0 ? i : DetectorDivision - 1 - i;
-                DrawOverlays(null, i, j);
-                DrawGeometry(iPhysical, j);
-                CalcStatistics(iPhysical, j);
+                selectedCell = cell;
+                DrawOverlays();
+                DrawGeometry();
+                CalcStatistics();
             }
         }
     }
@@ -2638,6 +2679,7 @@ public partial class FormEBSD : FormBase
         }
         finally { skipDetectorGeometryEvent = false; }
         // RebinMcDistribution(); //260921Cl 変更前: MC 分布は検出器に依存しなくなったので不要 (/simplify)
+        CalcStatisticsLater(); // 261231Cl 追加
         DrawGeometry();
 
         //検出器全体 (=画像全体) が graphicsBox に収まるように表示をフィットし、パターンも再計算する
@@ -2852,7 +2894,8 @@ public partial class FormEBSD : FormBase
     #endregion
 
     #region 統計情報を計算しグラフ化
-    public void CalcStatistics(int i = -1, int j = -1)
+    //public void CalcStatistics(int i = -1, int j = -1) // 261231Cl シグネチャ変更前: 選んだセルは selectedCell で持つ
+    public void CalcStatistics()
     {
         if (BSEs != null && BSEs.Length > 1 && poleFigureControl.Lines != null && poleFigureControl.Lines.Length > 0)
         {
@@ -2867,7 +2910,8 @@ public partial class FormEBSD : FormBase
             // 260723Cl 変更: DetR*(x,y,0) → (halfW·x, halfH·y, 0) + 中心 X オフセット (DetX)。DrawGeometry の f1 と同じ矩形検出器写像
             var f = new Func<double, double, PointD>((x, y)
                 => Stereonet.ConvertVectorToSchmidt(smpRot * (detRot * new V3(DetHalfWidth * x, DetHalfHeight * y, 0) + new V3(DetX, -DetY, -DetZ))));
-            if ((uint)i < (uint)DetectorDivision && (uint)j < (uint)DetectorDivision)
+            //if ((uint)i < (uint)DetectorDivision && (uint)j < (uint)DetectorDivision) // 261231Cl 変更前
+            if (selectedCell is (int i, int j)) // 261231Cl 変更
             {
                 var div = DetectorDivision;
                 // var r1 = ValueEnumerable.Range(0, areaStep).Select(n => (double)n / areaStep); // 261111Cl 変更前
@@ -3385,7 +3429,8 @@ public partial class FormEBSD : FormBase
             && centerView.X == ViewCenter.X && centerView.Y == ViewCenter.Y
             && (patternBitmap != null || !checkBoxShowDyanmicalEBSD.Checked)) //パターンを描かない設定なら未計算でもよい
         {
-            DrawOverlays(g, -1, -1, suppressDetectorOutline);
+            //DrawOverlays(g, -1, -1, suppressDetectorOutline); // 261231Cl 変更前
+            DrawOverlays(g, suppressDetectorOutline); // 261231Cl 変更
             return;
         }
 
@@ -3396,7 +3441,8 @@ public partial class FormEBSD : FormBase
         try
         {
             DrawEBSD(); //対象視野・解像度でパターンを再計算 (Pbmp/patternBitmap を一時的に上書き)
-            DrawOverlays(g, -1, -1, suppressDetectorOutline); //260725Cl: 外枠抑止はフィールドでなく引数で渡す
+            //DrawOverlays(g, -1, -1, suppressDetectorOutline); //260725Cl: 外枠抑止はフィールドでなく引数で渡す // 261231Cl 変更前
+            DrawOverlays(g, suppressDetectorOutline); // 261231Cl 変更
         }
         finally
         {
@@ -5812,6 +5858,7 @@ public partial class FormEBSD : FormBase
             }
             finally { skipDetectorGeometryEvent = false; }
             UpdateEbsdTiltCoeffs();
+            CalcStatisticsLater(); // 261231Cl 追加
             // 実行中の探索・較正は旧い幾何で計算しているので結果を捨てさせる (候補一覧そのものは消さない。InvalidateIndexingResults の前半だけ)
             if (indexingBusy) { indexingGeneration++; indexingCts?.Cancel(); }
         }
@@ -5986,6 +6033,7 @@ public partial class FormEBSD : FormBase
             }
             finally { skipDetectorGeometryEvent = false; }
             UpdateEbsdTiltCoeffs();
+            CalcStatisticsLater(); // 261231Cl 追加
             // RebinMcDistribution(); //260921Cl 変更前: MC 分布は検出器に依存しなくなったので不要 (/simplify)
             InvalidateIndexingResults(announceCancel: false); //260725Ch: 較正前の幾何で得た候補を残さず、実行世代も進める (260725Cl: これは自分の書き戻しなので "Canceling..." は出さない)
             FormMain.SetRotation(result.Rotation); //Draw は SetRotation → FormMain 経由で走る

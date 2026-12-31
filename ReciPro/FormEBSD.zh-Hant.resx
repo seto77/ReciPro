@@ -1040,7 +1040,7 @@ Y 則針對排名較前的候選進行調整。適用於偵測器位置可能
     <value>在圖樣上右鍵點按 / 以右鍵拖曳出方框 : 縮小（×1/1.2）/ 放大至方框</value>
   </data>
   <data name="shortcutHint05ToolStripMenuItem.Text" xml:space="preserve">
-    <value>雙擊圖樣 : 選取游標下的偵測器子格並顯示其統計資料</value>
+    <value>雙擊圖樣 : 選取游標下的偵測器子格並顯示其統計資料（偵測器外 : 取消選取）</value>
   </data>
   <data name="shortcutHint06ToolStripMenuItem.Text" xml:space="preserve">
     <value>在 3D 檢視（幾何／master 球面）左鍵拖曳 : 旋轉</value>

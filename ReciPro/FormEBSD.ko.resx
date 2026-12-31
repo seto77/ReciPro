@@ -1091,7 +1091,7 @@ E_c를 수정한 뒤에는 분포를 바꿔도 입력값을 유지합니다.
     <value>패턴에서 오른쪽 클릭 / 오른쪽 드래그로 사각형 : 축소 (×1/1.2) / 사각형 영역 확대</value>
   </data>
   <data name="shortcutHint05ToolStripMenuItem.Text" xml:space="preserve">
-    <value>패턴을 더블 클릭 : 커서 아래의 검출기 하위 셀을 선택하고 통계를 표시합니다</value>
+    <value>패턴을 더블 클릭 : 커서 아래의 검출기 하위 셀을 선택하고 통계를 표시합니다 (검출기 바깥 : 선택 해제)</value>
   </data>
   <data name="shortcutHint06ToolStripMenuItem.Text" xml:space="preserve">
     <value>3D 보기를 왼쪽 드래그 : 회전</value>

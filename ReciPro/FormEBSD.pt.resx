@@ -1155,7 +1155,7 @@ automáticas de Monte Carlo.</value>
     <value>Clique direito / arrastar uma caixa com o botão direito no padrão : Reduzir o zoom (×1/1.2) / ampliar a caixa</value>
   </data>
   <data name="shortcutHint05ToolStripMenuItem.Text" xml:space="preserve">
-    <value>Clique duplo no padrão : Selecionar a subcélula do detector sob o cursor e mostrar suas estatísticas</value>
+    <value>Clique duplo no padrão : Selecionar a subcélula do detector sob o cursor e mostrar suas estatísticas (fora do detector : Cancelar a seleção)</value>
   </data>
   <data name="shortcutHint06ToolStripMenuItem.Text" xml:space="preserve">
     <value>Arrastar com o botão esquerdo uma vista 3D : Rotacionar</value>

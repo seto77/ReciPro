@@ -1813,15 +1813,17 @@ public partial class FormSpotIDV2 : FormBase
 
                 var obsList = new List<Vector3DBase>();
                 var refList = new List<Vector3DBase>();
-                int beforeCount = 0;
-                indices = new List<(int No, int H, int K, int L)>();
+                //int beforeCount = 0; // 261231Cl 変更前: 毎回 0 に戻っていた。スポットの数でなく、組 (indices) が変わらなくなったら終わる
+                //indices = new List<(int No, int H, int K, int L)>(); // 261231Cl 変更前
+                var found = new List<(int No, int H, int K, int L)>(); // 261231Cl 変更
 
                 for (int k = 0; k < obsSpotsReciprocal.Length; k++)
                     if (gVectors[k].Any())
                     {
                         if (backgroundWorkerSpotID.CancellationPending) break;
 
-                        var obsV = rot * obsSpotsReciprocal[k];
+                        //var obsV = rot * obsSpotsReciprocal[k]; // 261231Cl 変更前: 精密化した方位を使わず、4 回とも同じスポットの組になっていた
+                        var obsV = result * obsSpotsReciprocal[k]; // 261231Cl 変更 (作者の決定)
                         //最も近いgVectorを探す
                         var min = double.PositiveInfinity;
                         Vector3D v2 = null;
@@ -1837,16 +1839,22 @@ public partial class FormSpotIDV2 : FormBase
 
                         if (v2 != null && Vector3DBase.AngleBetVectors(obsV, v2) < ToleranceAngle * 2)//許容角度であれば、リストに追加
                         {
-                            indices.Add((k, v2.Index.h, v2.Index.k, v2.Index.l));
+                            found.Add((k, v2.Index.h, v2.Index.k, v2.Index.l)); // 261231Cl 変更: indices → found
                             obsList.Add(obsSpotsReciprocal[k]);
                             refList.Add(v2);
                         }
                     }
+                if (found.Count < indices.Count) // 261231Cl 追加: 精密化でスポットが減ったら、前の回の方位と組を使う
+                    break;
+                bool same = found.SequenceEqual(indices); // 261231Cl 追加
+                indices = found; // 261231Cl 追加
                 if (indices.Count > 1)
                     (result, residual) = GetRotationMatrix2(obsList.ToArray(), refList.ToArray(), result);
-                if (obsList.Count == beforeCount)
+                //if (obsList.Count == beforeCount) // 261231Cl 変更前 (3 行)
+                //    break;
+                //beforeCount = obsList.Count;
+                if (same) // 261231Cl 変更
                     break;
-                beforeCount = obsList.Count;
             }
 
             lock (lockObj)

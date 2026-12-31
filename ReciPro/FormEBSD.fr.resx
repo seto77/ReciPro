@@ -1173,7 +1173,7 @@ recoupe pas la plage automatique correspondante.</value>
     <value>Clic droit / glisser un rectangle avec le bouton droit sur la figure : Dézoomer (×1/1.2) / zoomer sur le rectangle</value>
   </data>
   <data name="shortcutHint05ToolStripMenuItem.Text" xml:space="preserve">
-    <value>Double-clic sur la figure : Sélectionner la sous-cellule du détecteur sous le curseur et afficher ses statistiques</value>
+    <value>Double-clic sur la figure : Sélectionner la sous-cellule du détecteur sous le curseur et afficher ses statistiques (hors du détecteur : Annuler la sélection)</value>
   </data>
   <data name="shortcutHint06ToolStripMenuItem.Text" xml:space="preserve">
     <value>Glisser-gauche dans une vue 3D : La faire pivoter</value>
