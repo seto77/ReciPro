@@ -1,12 +1,13 @@
 # Traffic Data: ReciPro
 
-Last updated: 2026-12-30
+Last updated: 2026-12-31
 
 ## Views
 
 ### Daily (最大14日保持)
 | Date | Total Views | Unique Visitors |
 | ---- | ---- | ---- |
+| 2026-12-30 | 55 | 38 |
 | 2026-12-29 | 42 | 33 |
 | 2026-12-28 | 50 | 38 |
 | 2026-12-27 | 41 | 26 |
@@ -19,12 +20,11 @@ Last updated: 2026-12-30
 | 2026-12-20 | 26 | 16 |
 | 2026-12-19 | 23 | 19 |
 | 2026-12-18 | 70 | 38 |
-| 2026-12-17 | 49 | 30 |
 
 ### Weekly (最大14週保持)
 | Period | Total Views | Unique Visitors |
 | ---- | ---- | ---- |
-| 2026-W53 | 92 | 71 |
+| 2026-W53 | 147 | 109 |
 | 2026-W52 | 467 | 312 |
 | 2026-W51 | 430 | 236 |
 | 2026-W50 | 348 | 206 |
@@ -42,7 +42,7 @@ Last updated: 2026-12-30
 ### Monthly (最大12か月保持)
 | Period | Total Views | Unique Visitors |
 | ---- | ---- | ---- |
-| 2026-12 | 1635 | 1018 |
+| 2026-12 | 1690 | 1056 |
 | 2026-11 | 1621 | 795 |
 | 2026-10 | 1305 | 759 |
 | 2026-09 | 1710 | 780 |
@@ -56,13 +56,14 @@ Last updated: 2026-12-30
 ### Yearly (無制限)
 | Period | Total Views | Unique Visitors |
 | ---- | ---- | ---- |
-| 2026 | 13977 | 6928 |
+| 2026 | 14032 | 6966 |
 
 ## Clones
 
 ### Daily (最大14日保持)
 | Date | Total Clones | Unique Cloners |
 | ---- | ---- | ---- |
+| 2026-12-30 | 1308 | 27 |
 | 2026-12-29 | 63 | 29 |
 | 2026-12-28 | 110 | 16 |
 | 2026-12-27 | 66 | 30 |
@@ -75,12 +76,11 @@ Last updated: 2026-12-30
 | 2026-12-20 | 100 | 40 |
 | 2026-12-19 | 104 | 38 |
 | 2026-12-18 | 96 | 30 |
-| 2026-12-17 | 204 | 65 |
 
 ### Weekly (最大14週保持)
 | Period | Total Clones | Unique Cloners |
 | ---- | ---- | ---- |
-| 2026-W53 | 173 | 45 |
+| 2026-W53 | 1481 | 72 |
 | 2026-W52 | 1650 | 250 |
 | 2026-W51 | 634 | 222 |
 | 2026-W50 | 732 | 220 |
@@ -98,7 +98,7 @@ Last updated: 2026-12-30
 ### Monthly (最大12か月保持)
 | Period | Total Clones | Unique Cloners |
 | ---- | ---- | ---- |
-| 2026-12 | 3495 | 870 |
+| 2026-12 | 4803 | 897 |
 | 2026-11 | 19055 | 684 |
 | 2026-10 | 656 | 338 |
 | 2026-09 | 2087 | 280 |
@@ -112,24 +112,26 @@ Last updated: 2026-12-30
 ### Yearly (無制限)
 | Period | Total Clones | Unique Cloners |
 | ---- | ---- | ---- |
-| 2026 | 35926 | 8416 |
+| 2026 | 37234 | 8443 |
 
 ## Referrers
+
+Estimated counts: GitHub reports only 14-day totals here, so each daily run adds 1/14 of the total. Until 2026-12-31 each run added the whole total, so the counts in the rows for 2026 (up to 2026-W53) are about 14 times too large.
 
 ### Weekly (最大2週保持)
 | Period | Referrer | Total Count | Unique |
 | ---- | ---- | ---- | ---- |
-| 2026-W53 | yseto.net | 236 | 168 |
-| 2026-W53 | Google | 158 | 113 |
-| 2026-W53 | github.com | 64 | 38 |
-| 2026-W53 | seto77.github.io | 57 | 42 |
-| 2026-W53 | tooomm.github.io | 41 | 2 |
-| 2026-W53 | Bing | 20 | 20 |
-| 2026-W53 | chatgpt.com | 14 | 10 |
-| 2026-W53 | DuckDuckGo | 9 | 7 |
-| 2026-W53 | Baidu | 3 | 3 |
+| 2026-W53 | yseto.net | 243.21 | 173 |
+| 2026-W53 | Google | 163.36 | 117.07 |
+| 2026-W53 | github.com | 66.21 | 39.57 |
+| 2026-W53 | seto77.github.io | 58.57 | 43.21 |
+| 2026-W53 | tooomm.github.io | 42.5 | 2.07 |
+| 2026-W53 | Bing | 21 | 20.86 |
+| 2026-W53 | chatgpt.com | 14.43 | 10.29 |
+| 2026-W53 | DuckDuckGo | 9.21 | 7.14 |
+| 2026-W53 | Baidu | 3.14 | 3.14 |
 | 2026-W53 | signpath.org | 2 | 2 |
-| 2026-W53 | Yahoo | 1 | 1 |
+| 2026-W53 | Yahoo | 1.07 | 1.07 |
 | 2026-W52 | yseto.net | 784 | 574 |
 | 2026-W52 | Google | 746 | 485 |
 | 2026-W52 | github.com | 266 | 122 |
@@ -148,24 +150,24 @@ Last updated: 2026-12-30
 ### Monthly (最大3か月保持)
 | Period | Referrer | Total Count | Unique |
 | ---- | ---- | ---- | ---- |
-| 2026-12 | yseto.net | 3031 | 2216 |
-| 2026-12 | Google | 2757 | 2029 |
-| 2026-12 | seto77.github.io | 1153 | 869 |
-| 2026-12 | github.com | 854 | 473 |
-| 2026-12 | tooomm.github.io | 648 | 45 |
-| 2026-12 | Bing | 339 | 339 |
-| 2026-12 | chatgpt.com | 104 | 82 |
+| 2026-12 | yseto.net | 3038.21 | 2221 |
+| 2026-12 | Google | 2762.36 | 2033.07 |
+| 2026-12 | seto77.github.io | 1154.57 | 870.21 |
+| 2026-12 | github.com | 856.21 | 474.57 |
+| 2026-12 | tooomm.github.io | 649.5 | 45.07 |
+| 2026-12 | Bing | 340 | 339.86 |
+| 2026-12 | chatgpt.com | 104.43 | 82.29 |
 | 2026-12 | link.zhihu.com | 57 | 57 |
-| 2026-12 | DuckDuckGo | 49 | 42 |
+| 2026-12 | DuckDuckGo | 49.21 | 42.14 |
 | 2026-12 | doubao.com | 39 | 26 |
 | 2026-12 | kaiyuanbang.cn | 36 | 16 |
-| 2026-12 | Baidu | 35 | 35 |
+| 2026-12 | Baidu | 35.14 | 35.14 |
 | 2026-12 | teams.public.onecdn.static.microsoft | 24 | 24 |
 | 2026-12 | signpath.org | 12 | 12 |
 | 2026-12 | ecosia.org | 9 | 9 |
 | 2026-12 | yandex.ru | 4 | 4 |
+| 2026-12 | Yahoo | 2.07 | 2.07 |
 | 2026-12 | perplexity.ai | 2 | 2 |
-| 2026-12 | Yahoo | 2 | 2 |
 | 2026-11 | Google | 3023 | 2113 |
 | 2026-11 | yseto.net | 2466 | 1789 |
 | 2026-11 | seto77.github.io | 941 | 806 |
@@ -207,20 +209,20 @@ Last updated: 2026-12-30
 ### Yearly (無制限)
 | Period | Referrer | Total Count | Unique |
 | ---- | ---- | ---- | ---- |
-| 2026 | Google | 31283 | 16787 |
-| 2026 | yseto.net | 19692 | 12634 |
-| 2026 | github.com | 9376 | 3778 |
-| 2026 | Bing | 6164 | 3657 |
-| 2026 | seto77.github.io | 5934 | 4068 |
-| 2026 | tooomm.github.io | 3669 | 210 |
-| 2026 | chatgpt.com | 1241 | 769 |
+| 2026 | Google | 31288.36 | 16791.07 |
+| 2026 | yseto.net | 19699.21 | 12639 |
+| 2026 | github.com | 9378.21 | 3779.57 |
+| 2026 | Bing | 6165 | 3657.86 |
+| 2026 | seto77.github.io | 5935.57 | 4069.21 |
+| 2026 | tooomm.github.io | 3670.5 | 210.07 |
+| 2026 | chatgpt.com | 1241.43 | 769.29 |
 | 2026 | link.zhihu.com | 1138 | 969 |
 | 2026 | aocr.org | 696 | 696 |
-| 2026 | Baidu | 389 | 254 |
-| 2026 | DuckDuckGo | 334 | 192 |
+| 2026 | Baidu | 389.14 | 254.14 |
+| 2026 | DuckDuckGo | 334.21 | 192.14 |
 | 2026 | search.brave.com | 182 | 62 |
 | 2026 | doubao.com | 143 | 84 |
-| 2026 | Yahoo | 107 | 89 |
+| 2026 | Yahoo | 107.07 | 89.07 |
 | 2026 | yandex.ru | 93 | 58 |
 | 2026 | claude.ai | 77 | 29 |
 | 2026 | ekp.kims.re.kr | 66 | 24 |
@@ -248,21 +250,23 @@ Last updated: 2026-12-30
 
 ## Popular Paths
 
+Estimated counts: GitHub reports only 14-day totals here, so each daily run adds 1/14 of the total. Until 2026-12-31 each run added the whole total, so the counts in the rows for 2026 (up to 2026-W53) are about 14 times too large.
+
 ### Weekly (最大2週保持)
 | Period | Path | Title | Total Count | Unique |
 | ---- | ---- | ---- | ---- | ---- |
-| 2026-W53 | /seto77/ReciPro | Overview | 361 | 232 |
-| 2026-W53 | /seto77/ReciPro/releases/tag/v.4.957 | /releases/tag/v.4.957 | 271 | 169 |
-| 2026-W53 | /seto77/ReciPro/releases/tag/v.4.956 | /releases/tag/v.4.956 | 202 | 119 |
-| 2026-W53 | /seto77/ReciPro/releases | /releases | 86 | 70 |
-| 2026-W53 | /seto77/ReciPro/issues | /issues | 68 | 46 |
-| 2026-W53 | /seto77/ReciPro/blob/master/docs/readme/README.zh-Hans.md | /blob/master/docs/readme/README.zh-Hans.md | 52 | 44 |
+| 2026-W53 | /seto77/ReciPro | Overview | 373 | 240.29 |
+| 2026-W53 | /seto77/ReciPro/releases/tag/v.4.957 | /releases/tag/v.4.957 | 282.36 | 176.07 |
+| 2026-W53 | /seto77/ReciPro/releases/tag/v.4.956 | /releases/tag/v.4.956 | 205.86 | 121 |
+| 2026-W53 | /seto77/ReciPro/releases | /releases | 88.79 | 72.43 |
+| 2026-W53 | /seto77/ReciPro/issues | /issues | 69.79 | 47.36 |
+| 2026-W53 | /seto77/ReciPro/blob/master/docs/readme/README.zh-Hans.md | /blob/master/docs/readme/README.zh-Hans.md | 54.21 | 45.71 |
 | 2026-W53 | /seto77/ReciPro/blob/master/LICENSE.md | /blob/master/LICENSE.md | 24 | 4 |
-| 2026-W53 | /seto77/ReciPro/forks | /forks | 22 | 22 |
-| 2026-W53 | /seto77/ReciPro/blob/master/docs/readme/README.ja.md | /blob/master/docs/readme/README.ja.md | 12 | 8 |
-| 2026-W53 | /seto77/ReciPro/tree/master/ReciPro | /tree/master/ReciPro | 11 | 5 |
+| 2026-W53 | /seto77/ReciPro/forks | /forks | 22.79 | 22.79 |
+| 2026-W53 | /seto77/ReciPro/blob/master/docs/readme/README.ja.md | /blob/master/docs/readme/README.ja.md | 12.64 | 8.57 |
+| 2026-W53 | /seto77/ReciPro/tree/master/ReciPro | /tree/master/ReciPro | 11.79 | 5.36 |
 | 2026-W53 | /seto77/ReciPro/wiki | /wiki | 10 | 10 |
-| 2026-W53 | /seto77/ReciPro/blob/master/README.md | /blob/master/README.md | 9 | 9 |
+| 2026-W53 | /seto77/ReciPro/blob/master/README.md | /blob/master/README.md | 9.64 | 9.64 |
 | 2026-W52 | /seto77/ReciPro | Overview | 1442 | 901 |
 | 2026-W52 | /seto77/ReciPro/releases/tag/v.4.956 | /releases/tag/v.4.956 | 1125 | 706 |
 | 2026-W52 | /seto77/ReciPro/releases/tag/v.4.957 | /releases/tag/v.4.957 | 416 | 279 |
@@ -279,27 +283,27 @@ Last updated: 2026-12-30
 ### Monthly (最大3か月保持)
 | Period | Path | Title | Total Count | Unique |
 | ---- | ---- | ---- | ---- | ---- |
-| 2026-12 | /seto77/ReciPro | Overview | 5067 | 3536 |
-| 2026-12 | /seto77/ReciPro/releases/tag/v.4.956 | /releases/tag/v.4.956 | 2127 | 1404 |
+| 2026-12 | /seto77/ReciPro | Overview | 5079 | 3544.29 |
+| 2026-12 | /seto77/ReciPro/releases/tag/v.4.956 | /releases/tag/v.4.956 | 2130.86 | 1406 |
 | 2026-12 | /seto77/ReciPro/releases/tag/v.4.955 | /releases/tag/v.4.955 | 1740 | 1167 |
 | 2026-12 | /seto77/ReciPro/releases/tag/v.4.954 | /releases/tag/v.4.954 | 1404 | 916 |
-| 2026-12 | /seto77/ReciPro/releases | /releases | 1275 | 1011 |
-| 2026-12 | /seto77/ReciPro/issues | /issues | 978 | 469 |
-| 2026-12 | /seto77/ReciPro/releases/tag/v.4.957 | /releases/tag/v.4.957 | 687 | 448 |
-| 2026-12 | /seto77/ReciPro/tree/master/ReciPro | /tree/master/ReciPro | 474 | 334 |
-| 2026-12 | /seto77/ReciPro/blob/master/docs/readme/README.zh-Hans.md | /blob/master/docs/readme/README.zh-Hans.md | 366 | 292 |
+| 2026-12 | /seto77/ReciPro/releases | /releases | 1277.79 | 1013.43 |
+| 2026-12 | /seto77/ReciPro/issues | /issues | 979.79 | 470.36 |
+| 2026-12 | /seto77/ReciPro/releases/tag/v.4.957 | /releases/tag/v.4.957 | 698.36 | 455.07 |
+| 2026-12 | /seto77/ReciPro/tree/master/ReciPro | /tree/master/ReciPro | 474.79 | 334.36 |
+| 2026-12 | /seto77/ReciPro/blob/master/docs/readme/README.zh-Hans.md | /blob/master/docs/readme/README.zh-Hans.md | 368.21 | 293.71 |
 | 2026-12 | /seto77/ReciPro/releases/tag/v.4.953 | /releases/tag/v.4.953 | 325 | 231 |
-| 2026-12 | /seto77/ReciPro/blob/master/docs/readme/README.ja.md | /blob/master/docs/readme/README.ja.md | 226 | 161 |
+| 2026-12 | /seto77/ReciPro/blob/master/docs/readme/README.ja.md | /blob/master/docs/readme/README.ja.md | 226.64 | 161.57 |
 | 2026-12 | /seto77/ReciPro/releases/tag/v.4.952 | /releases/tag/v.4.952 | 209 | 152 |
 | 2026-12 | /seto77/ReciPro/blob/master/LICENSE.md | /blob/master/LICENSE.md | 188 | 50 |
 | 2026-12 | /seto77/ReciPro/pulls | /pulls | 183 | 168 |
 | 2026-12 | /seto77/ReciPro/blob/9c3377685bfd2b64c6b9f9b1db0ecdbfbf0fcc19/Crystallography/BetheMethod.cs | /blob/9c3377685bfd2b64c6b9f9b1db0ecdbfbf0fcc19/Crystallography/BetheMethod.cs | 72 | 48 |
-| 2026-12 | /seto77/ReciPro/forks | /forks | 63 | 63 |
+| 2026-12 | /seto77/ReciPro/forks | /forks | 63.79 | 63.79 |
 | 2026-12 | /seto77/ReciPro/releases/tag/v.4.951 | /releases/tag/v.4.951 | 34 | 22 |
 | 2026-12 | /seto77/ReciPro/tree/master | /tree/master | 26 | 17 |
 | 2026-12 | /seto77/ReciPro/issues/75 | /issues/75 | 24 | 12 |
 | 2026-12 | /seto77/ReciPro/wiki | /wiki | 10 | 10 |
-| 2026-12 | /seto77/ReciPro/blob/master/README.md | /blob/master/README.md | 9 | 9 |
+| 2026-12 | /seto77/ReciPro/blob/master/README.md | /blob/master/README.md | 9.64 | 9.64 |
 | 2026-11 | /seto77/ReciPro | Overview | 6123 | 4129 |
 | 2026-11 | /seto77/ReciPro/releases/tag/v.4.951 | /releases/tag/v.4.951 | 2341 | 1666 |
 | 2026-11 | /seto77/ReciPro/releases/tag/v.4.949 | /releases/tag/v.4.949 | 1874 | 1254 |
@@ -344,18 +348,18 @@ Last updated: 2026-12-30
 ### Yearly (無制限)
 | Period | Path | Title | Total Count | Unique |
 | ---- | ---- | ---- | ---- | ---- |
-| 2026 | /seto77/ReciPro | Overview | 47983 | 31073 |
-| 2026 | /seto77/ReciPro/releases | /releases | 10670 | 6039 |
+| 2026 | /seto77/ReciPro | Overview | 47995 | 31081.29 |
+| 2026 | /seto77/ReciPro/releases | /releases | 10672.79 | 6041.43 |
 | 2026 | /seto77/ReciPro/releases/tag/v.4.948 | /releases/tag/v.4.948 | 7967 | 4795 |
 | 2026 | /seto77/ReciPro/releases/tag/v.4.949 | /releases/tag/v.4.949 | 5185 | 3550 |
-| 2026 | /seto77/ReciPro/issues | /issues | 4912 | 2694 |
-| 2026 | /seto77/ReciPro/tree/master/ReciPro | /tree/master/ReciPro | 3756 | 2674 |
+| 2026 | /seto77/ReciPro/issues | /issues | 4913.79 | 2695.36 |
+| 2026 | /seto77/ReciPro/tree/master/ReciPro | /tree/master/ReciPro | 3756.79 | 2674.36 |
 | 2026 | /seto77/ReciPro/releases/tag/v.4.946 | /releases/tag/v.4.946 | 2838 | 1623 |
 | 2026 | /seto77/ReciPro/releases/tag/v.4.951 | /releases/tag/v.4.951 | 2375 | 1688 |
-| 2026 | /seto77/ReciPro/releases/tag/v.4.956 | /releases/tag/v.4.956 | 2127 | 1404 |
+| 2026 | /seto77/ReciPro/releases/tag/v.4.956 | /releases/tag/v.4.956 | 2130.86 | 1406 |
 | 2026 | /seto77/ReciPro/releases/tag/v.4.923 | /releases/tag/v.4.923 | 1948 | 1274 |
 | 2026 | /seto77/ReciPro/releases/tag/v.4.947 | /releases/tag/v.4.947 | 1928 | 1233 |
-| 2026 | /seto77/ReciPro/blob/master/docs/readme/README.zh-Hans.md | /blob/master/docs/readme/README.zh-Hans.md | 1805 | 1322 |
+| 2026 | /seto77/ReciPro/blob/master/docs/readme/README.zh-Hans.md | /blob/master/docs/readme/README.zh-Hans.md | 1807.21 | 1323.71 |
 | 2026 | /seto77/ReciPro/releases/tag/v.4.955 | /releases/tag/v.4.955 | 1740 | 1167 |
 | 2026 | /seto77/ReciPro/releases/tag/v.4.943 | /releases/tag/v.4.943 | 1631 | 986 |
 | 2026 | /seto77/ReciPro/releases/tag/v.4.944 | /releases/tag/v.4.944 | 1592 | 1044 |
@@ -372,10 +376,10 @@ Last updated: 2026-12-30
 | 2026 | /seto77/ReciPro/releases/tag/v.4.940 | /releases/tag/v.4.940 | 989 | 459 |
 | 2026 | /seto77/ReciPro/tree/master | /tree/master | 858 | 562 |
 | 2026 | /seto77/ReciPro/releases/tag/v.4.952 | /releases/tag/v.4.952 | 826 | 640 |
+| 2026 | /seto77/ReciPro/releases/tag/v.4.957 | /releases/tag/v.4.957 | 698.36 | 455.07 |
 | 2026 | /seto77/ReciPro/releases/tag/v.4.945 | /releases/tag/v.4.945 | 692 | 421 |
-| 2026 | /seto77/ReciPro/releases/tag/v.4.957 | /releases/tag/v.4.957 | 687 | 448 |
 | 2026 | /seto77/ReciPro/releases/tag/v.4.934 | /releases/tag/v.4.934 | 650 | 458 |
-| 2026 | /seto77/ReciPro/blob/master/docs/readme/README.ja.md | /blob/master/docs/readme/README.ja.md | 647 | 423 |
+| 2026 | /seto77/ReciPro/blob/master/docs/readme/README.ja.md | /blob/master/docs/readme/README.ja.md | 647.64 | 423.57 |
 | 2026 | /seto77/ReciPro/releases/tag/v.4.921 | /releases/tag/v.4.921 | 586 | 353 |
 | 2026 | /seto77/ReciPro/releases/tag/v.4.937 | /releases/tag/v.4.937 | 570 | 376 |
 | 2026 | /seto77/ReciPro/releases/tag/v.4.953 | /releases/tag/v.4.953 | 555 | 396 |
@@ -392,7 +396,7 @@ Last updated: 2026-12-30
 | 2026 | /seto77/ReciPro/blob/master/LICENSE.md | /blob/master/LICENSE.md | 235 | 81 |
 | 2026 | /seto77/ReciPro/stargazers | /stargazers | 231 | 24 |
 | 2026 | /seto77/ReciPro/releases/tag/v.4.895 | /releases/tag/v.4.895 | 224 | 126 |
-| 2026 | /seto77/ReciPro/blob/master/README.md | /blob/master/README.md | 188 | 154 |
+| 2026 | /seto77/ReciPro/blob/master/README.md | /blob/master/README.md | 188.64 | 154.64 |
 | 2026 | /seto77/ReciPro/blob/master/docs/src/ja/appendix/a3-bloch-wave/index.md | /blob/master/docs/src/ja/appendix/a3-bloch-wave/index.md | 183 | 12 |
 | 2026 | /seto77/ReciPro/releases/tag/v.4.939 | /releases/tag/v.4.939 | 178 | 160 |
 | 2026 | /seto77/ReciPro/issues/65 | /issues/65 | 113 | 79 |
@@ -404,7 +408,7 @@ Last updated: 2026-12-30
 | 2026 | /seto77/ReciPro/issues/36 | /issues/36 | 76 | 76 |
 | 2026 | /seto77/ReciPro/blob/9c3377685bfd2b64c6b9f9b1db0ecdbfbf0fcc19/Crystallography/BetheMethod.cs | /blob/9c3377685bfd2b64c6b9f9b1db0ecdbfbf0fcc19/Crystallography/BetheMethod.cs | 72 | 48 |
 | 2026 | /seto77/ReciPro/tags | /tags | 69 | 14 |
-| 2026 | /seto77/ReciPro/forks | /forks | 63 | 63 |
+| 2026 | /seto77/ReciPro/forks | /forks | 63.79 | 63.79 |
 | 2026 | /seto77/ReciPro/tree/master/ReciProSetup | /tree/master/ReciProSetup | 62 | 53 |
 | 2026 | /seto77/ReciPro/wiki/8.2.-STEM-simulation | /wiki/8.2.-STEM-simulation | 62 | 61 |
 | 2026 | /seto77/ReciPro/blob/master/docs/src/ja/appendix/a3-bloch-wave/calculation.md | /blob/master/docs/src/ja/appendix/a3-bloch-wave/calculation.md | 56 | 5 |
@@ -430,14 +434,14 @@ Last updated: 2026-12-30
 
 ## Downloads
 
-Release asset counts collected: 2026-12-30 (UTC)
+Release asset counts collected: 2026-12-31 (UTC)
 
 | Release Tag | Release Date | Asset Name | Download Count | Asset ID | Status |
 | ---- | ---- | ---- | ---- | ---- | ---- |
-| v.4.957 | 2026-12-21 | ReciPro-setup.msi | 227 | 913311881 | current |
-| v.4.957 | 2026-12-21 | ReciPro-setup_arm64.msi | 18 | 913311876 | current |
-| v.4.957 | 2026-12-21 | ReciPro-v.4.957.zip | 68 | 913311877 | current |
-| v.4.957 | 2026-12-21 | ReciPro-v.4.957_arm64.zip | 11 | 913311874 | current |
+| v.4.957 | 2026-12-21 | ReciPro-setup.msi | 242 | 913311881 | current |
+| v.4.957 | 2026-12-21 | ReciPro-setup_arm64.msi | 20 | 913311876 | current |
+| v.4.957 | 2026-12-21 | ReciPro-v.4.957.zip | 69 | 913311877 | current |
+| v.4.957 | 2026-12-21 | ReciPro-v.4.957_arm64.zip | 14 | 913311874 | current |
 | v.4.957 | 2026-12-21 | ReciProSetup.msi | 14 | 913311878 | current |
 | v.4.956 | 2026-12-09 | ReciPro-setup.msi | 372 | 854819779 | current |
 | v.4.956 | 2026-12-09 | ReciPro-setup_arm64.msi | 4 | 854819778 | current |
@@ -689,8 +693,8 @@ Release asset counts collected: 2026-12-30 (UTC)
 | v.4.760 | 2020-03-03 | ReciProSetup.msi | 76 | 18427189 | current |
 | v.4.754 | 2020-03-01 | ReciProSetup.msi | 49 | 18388683 | current |
 
-**TOTAL: 37669**
-**ReciPro packages (MSI/ZIP/EXE): 37639**
+**TOTAL: 37690**
+**ReciPro packages (MSI/ZIP/EXE): 37660**
 Archived rows retain the last observed count for assets no longer returned by GitHub.
 
 ## Stats
@@ -698,6 +702,7 @@ Archived rows retain the last observed count for assets no longer returned by Gi
 ### Daily (最大14日保持)
 | Date | Stars | Forks | Open Issues | Watchers |
 | ---- | ---- | ---- | ---- | ---- |
+| 2026-12-31 | 203 | 14 | 43 | 7 |
 | 2026-12-30 | 203 | 14 | 43 | 7 |
 | 2026-12-29 | 203 | 14 | 43 | 7 |
 | 2026-12-27 | 203 | 14 | 43 | 7 |
@@ -710,7 +715,6 @@ Archived rows retain the last observed count for assets no longer returned by Gi
 | 2026-12-20 | 202 | 14 | 43 | 7 |
 | 2026-12-19 | 201 | 14 | 43 | 7 |
 | 2026-12-18 | 201 | 14 | 43 | 7 |
-| 2026-12-17 | 201 | 14 | 43 | 7 |
 
 ### Weekly (最大14週保持)
 | Period | Stars | Forks | Open Issues | Watchers |
@@ -748,4 +752,4 @@ Archived rows retain the last observed count for assets no longer returned by Gi
 | ---- | ---- | ---- | ---- | ---- |
 | 2026 | 203 | 14 | 43 | 7 |
 
-<!-- meta: downloads_collected_date=2026-12-30 last_collected_paths=2026-12-30 last_collected_referrers=2026-12-30 -->
+<!-- meta: downloads_collected_date=2026-12-31 last_collected_paths=2026-12-31 last_collected_referrers=2026-12-31 -->
