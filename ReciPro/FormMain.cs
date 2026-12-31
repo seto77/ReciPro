@@ -28,8 +28,8 @@ public partial class FormMain : FormBase
     // 261111Cl 変更: [DllImport] (実行時に IL スタブを生成) を [LibraryImport] (コンパイル時にソース生成) へ。シグネチャ・呼ぶ関数は同じ
     //[DllImport("user32")] // 261111Cl 変更前
     //private static extern short GetAsyncKeyState(int nVirtKey);
-    [LibraryImport("user32")]
-    private static partial short GetAsyncKeyState(int nVirtKey);
+    //[LibraryImport("user32")] // 261231Cl 変更前: Shortcuts.cs へ移した
+    //private static partial short GetAsyncKeyState(int nVirtKey);
     #endregion
 
     #region クリップボード監視
@@ -316,6 +316,8 @@ public partial class FormMain : FormBase
         //    string.IsNullOrEmpty(f.HelpPage) ? HelpBaseUrl() : $"{HelpBaseUrl()}{f.HelpPage}/"; // 261105Cl 変更前
         // 261105Cl 変更: 化学組成フォームは CrystalControl が初めて使う時に作る (破棄されたら作り直す) ので、下の FormSymmetryInformation の
         // ように HelpPage を入れておけない。型で主画面の頁の節 (0-main-window.md の {#chemical-composition}、11 言語で同じ id) へ向ける
+        ShortcutRouter.Commands = Shortcuts.Create(this); // 261231Cl 追加: キー操作の一覧
+
         FormBase.HelpUrlResolver = f =>
             string.IsNullOrEmpty(f.HelpPage) ? (f is FormChemicalComposition ? $"{HelpBaseUrl()}0-main-window/#chemical-composition" : HelpBaseUrl())
             : $"{HelpBaseUrl()}{f.HelpPage}/";
@@ -545,18 +547,18 @@ public partial class FormMain : FormBase
 
         commonDialog.Progress = ("Now Loading...Initializing 'Structure Viewer' form.", 0.18);
         FormStructureViewer = new FormStructureViewer { formMain = this, Visible = false };
-        FormStructureViewer.KeyDown += FormMain_KeyDown;
+        //FormStructureViewer.KeyDown += FormMain_KeyDown; // 261231Cl 変更前: 回転のキーは Shortcuts の一覧から全ウィンドウへ届く (下の 3 つも同じ)
 
         commonDialog.Progress = ("Now Loading...Initializing 'Stereonet' form.", 0.25);
         FormStereonet = new FormStereonet { formMain = this, Visible = false };
-        FormStereonet.KeyDown += FormMain_KeyDown;
+        //FormStereonet.KeyDown += FormMain_KeyDown; // 261231Cl 変更前
 
         commonDialog.Progress = ("Now Loading...Initializing 'Crystal database' form.", 0.30);
         FormCrystalDatabase = new FormCrystalDatabase { FormMain = this, Visible = false };
 
         commonDialog.Progress = ("Now Loading...Initializing 'Crystal diffraction' form.", 0.35);
         FormDiffractionSimulator = new FormDiffractionSimulator { formMain = this, Visible = false };
-        FormDiffractionSimulator.KeyDown += FormMain_KeyDown;
+        //FormDiffractionSimulator.KeyDown += FormMain_KeyDown; // 261231Cl 変更前
         FormDiffractionSimulator.VisibleChanged += multiSelectionForms_VisibleChanged;
 
         commonDialog.Progress = ("Now Loading...Initializing 'HRTEM/STEM Image Simulator' form.", 0.40);
@@ -577,7 +579,7 @@ public partial class FormMain : FormBase
 
         commonDialog.Progress = ("Now Loading...Initializing 'TEM ID' form.", 0.6);
         FormSpotIDv1 = new FormSpotIDv1 { formMain = this, Visible = false };
-        FormSpotIDv1.KeyDown += FormMain_KeyDown;
+        //FormSpotIDv1.KeyDown += FormMain_KeyDown; // 261231Cl 変更前
         FormSpotIDv1.Visible = false;
         FormSpotIDv1.VisibleChanged += multiSelectionForms_VisibleChanged;
 
@@ -2454,37 +2456,36 @@ public partial class FormMain : FormBase
     //        toolStripButtonSpotIDv2.Checked = !toolStripButtonSpotIDv2.Checked;
     //    else if (e.Control)//Ctrlを素早く2回おすと計算機をだす。
     //        if (sw.IsRunning) { sw.Stop(); if (sw.ElapsedMilliseconds < 100) FormCalculator.Visible = !FormCalculator.Visible; sw.Reset(); }
-    private void FormMain_KeyDown(object sender, KeyEventArgs e)
+    // 261231Cl 変更: キーの割り当ては Shortcuts.cs の一覧へ移した。以前は KeyDown を主画面と 4 画面に配線していたので、ほかの画面では効かなかった
+    //private void FormMain_KeyDown(object sender, KeyEventArgs e)
+    //{
+    //    //方向キーの制御　　Left = 37,Up = 38,Right = 39,Down = 40,
+    //    if (e.Control && e.Shift)
+    //    {
+    /// <summary>261231Cl 追加 (FormMain_KeyDown から): いま押されている矢印キーの向きへ結晶を回す (2 つ同時なら斜め)</summary>
+    internal bool RotateByArrowKeys()
     {
-        //方向キーの制御　　Left = 37,Up = 38,Right = 39,Down = 40,
-        if (e.Control && e.Shift)
-        {
-            //260801Cl 変更: GetAsyncKeyState の戻り値は最上位ビットが「今押されているか」で、最下位ビットは
-            //「前回の呼び出し以降に押されたか」という履歴。旧 `!= 0` は履歴ビットまで拾うため、既に離した矢印で誤って回転していた。
-            //旧: bool left = GetAsyncKeyState(37) != 0; (up/right/down も同様)
-            static bool pressed(int vk) => (GetAsyncKeyState(vk) & 0x8000) != 0;
-            bool left = pressed(37), up = pressed(38), right = pressed(39), down = pressed(40);
+        //260801Cl 変更: GetAsyncKeyState の戻り値は最上位ビットが「今押されているか」で、最下位ビットは
+        //「前回の呼び出し以降に押されたか」という履歴。旧 `!= 0` は履歴ビットまで拾うため、既に離した矢印で誤って回転していた。
+        //旧: bool left = GetAsyncKeyState(37) != 0; (up/right/down も同様)
+        //static bool pressed(int vk) => (GetAsyncKeyState(vk) & 0x8000) != 0; // 261231Cl 変更前: Shortcuts.IsKeyDown へ
+        //bool left = pressed(37), up = pressed(38), right = pressed(39), down = pressed(40);
+        bool left = Shortcuts.IsKeyDown(Keys.Left), up = Shortcuts.IsKeyDown(Keys.Up), right = Shortcuts.IsKeyDown(Keys.Right), down = Shortcuts.IsKeyDown(Keys.Down); // 261231Cl
 
-            var button = (up, down, left, right) switch
-            {
-                (true, _, true, _) => buttonTopLeft,
-                (true, _, _, true) => buttonTopRight,
-                (_, true, true, _) => buttonBottomLeft,
-                (_, true, _, true) => buttonBottomRight,
-                (true, _, _, _) => buttonTop,
-                (_, true, _, _) => buttonBottom,
-                (_, _, _, true) => buttonRight,
-                (_, _, true, _) => buttonLeft,
-                _ => null,
-            };
-            if (button != null)
-            {
-                button.PerformClick();
-                //260801Cl 追加: 抑止しないと、結晶名のリネーム入力中などに同じ打鍵で文字選択の拡張が同時に起きる
-                e.SuppressKeyPress = true;
-                e.Handled = true;
-            }
-        }
+        var button = (up, down, left, right) switch
+        {
+            (true, _, true, _) => buttonTopLeft,
+            (true, _, _, true) => buttonTopRight,
+            (_, true, true, _) => buttonBottomLeft,
+            (_, true, _, true) => buttonBottomRight,
+            (true, _, _, _) => buttonTop,
+            (_, true, _, _) => buttonBottom,
+            (_, _, _, true) => buttonRight,
+            (_, _, true, _) => buttonLeft,
+            _ => null,
+        };
+        button?.PerformClick();
+        return true; //260801Cl: キーを止めないと、結晶名のリネーム入力中などに同じ打鍵で文字選択の拡張が同時に起きる (261231Cl: 戻り値に変更)
     }
     #endregion
 

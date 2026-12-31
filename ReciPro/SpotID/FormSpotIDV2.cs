@@ -2726,41 +2726,70 @@ public partial class FormSpotIDV2 : FormBase
         NumericBoxPixelSize_ValueChanged(sender, e); // 261105Cl 追加 (監査 I6): 単位を替えると同じ数値でも mm での値が変わるので、検出器と d を直す
     }
 
-    private void FormSpotIDV2_KeyDown(object sender, KeyEventArgs e)
+    // 261231Cl 変更: キーの割り当ては Shortcuts.cs の一覧へ移した (FormSpotIDV2_KeyDown を次の 2 つに分けた)。Ctrl+Shift+矢印は結晶の回転になった
+    //private void FormSpotIDV2_KeyDown(object sender, KeyEventArgs e)
+    //{
+    //    if (e.KeyCode == Keys.Escape && angleSpots.Count != 0) // 261124Cl 追加 (GitHub #74): Esc で角の測定を消す
+    //    {
+    //        angleSpots.Clear();
+    //        updateAngle();
+    //        scalablePictureBoxAdvanced.Refresh();
+    //        e.Handled = e.SuppressKeyPress = true;
+    //        return;
+    //    }
+
+    //    if (bindingSourceObsSpots.Current != null && bindingSourceObsSpots.Current is DataRowView view)
+    //    {
+    //        if (e.Control && (e.KeyCode == Keys.Up || e.KeyCode == Keys.Down || e.KeyCode == Keys.Right || e.KeyCode == Keys.Left))
+    //        {
+    //            var step = 1 / scalablePictureBoxAdvanced.ZoomAndCenter.Zoom;
+
+    //            try
+    //            {
+    //                if (e.KeyCode == Keys.Up)
+    //                    view.Row["Y0"] = (double)view.Row["Y0"] - step;
+    //                if (e.KeyCode == Keys.Down)
+    //                    view.Row["Y0"] = (double)view.Row["Y0"] + step;
+    //                if (e.KeyCode == Keys.Right)
+    //                    view.Row["X0"] = (double)view.Row["X0"] + step;
+    //                if (e.KeyCode == Keys.Left)
+    //                    view.Row["X0"] = (double)view.Row["X0"] - step;
+
+    //                dataSet.DataTableSpot.ResetDspacing();
+    //                bindingSourceObsSpots_ListChanged(sender, new ListChangedEventArgs(ListChangedType.ItemChanged, bindingSourceObsSpots.Position));
+    //            }
+    //            catch { }
+    //            e.SuppressKeyPress = true;
+    //        }
+    //    }
+    //}
+    /// <summary>261124Cl 追加 (GitHub #74): 角の測定を消す (キー操作用)。測定が無ければ false</summary>
+    internal bool ClearAngle()
     {
-        if (e.KeyCode == Keys.Escape && angleSpots.Count != 0) // 261124Cl 追加 (GitHub #74): Esc で角の測定を消す
+        if (angleSpots.Count == 0) return false;
+        angleSpots.Clear();
+        updateAngle();
+        scalablePictureBoxAdvanced.Refresh();
+        return true;
+    }
+
+    /// <summary>選んでいるスポットを、画面の 1 画素分だけ矢印の向きへ動かす (キー操作用)。選んでいなければ false</summary>
+    internal bool MoveCurrentSpot(Keys arrow)
+    {
+        if (bindingSourceObsSpots.Current is not DataRowView view) return false;
+        var step = 1 / scalablePictureBoxAdvanced.ZoomAndCenter.Zoom;
+        try
         {
-            angleSpots.Clear();
-            updateAngle();
-            scalablePictureBoxAdvanced.Refresh();
-            e.Handled = e.SuppressKeyPress = true;
-            return;
+            if (arrow is Keys.Up or Keys.Down)
+                view.Row["Y0"] = (double)view.Row["Y0"] + (arrow == Keys.Down ? step : -step);
+            else
+                view.Row["X0"] = (double)view.Row["X0"] + (arrow == Keys.Right ? step : -step);
+
+            dataSet.DataTableSpot.ResetDspacing();
+            bindingSourceObsSpots_ListChanged(this, new ListChangedEventArgs(ListChangedType.ItemChanged, bindingSourceObsSpots.Position));
         }
-
-        if (bindingSourceObsSpots.Current != null && bindingSourceObsSpots.Current is DataRowView view)
-        {
-            if (e.Control && (e.KeyCode == Keys.Up || e.KeyCode == Keys.Down || e.KeyCode == Keys.Right || e.KeyCode == Keys.Left))
-            {
-                var step = 1 / scalablePictureBoxAdvanced.ZoomAndCenter.Zoom;
-
-                try
-                {
-                    if (e.KeyCode == Keys.Up)
-                        view.Row["Y0"] = (double)view.Row["Y0"] - step;
-                    if (e.KeyCode == Keys.Down)
-                        view.Row["Y0"] = (double)view.Row["Y0"] + step;
-                    if (e.KeyCode == Keys.Right)
-                        view.Row["X0"] = (double)view.Row["X0"] + step;
-                    if (e.KeyCode == Keys.Left)
-                        view.Row["X0"] = (double)view.Row["X0"] - step;
-
-                    dataSet.DataTableSpot.ResetDspacing();
-                    bindingSourceObsSpots_ListChanged(sender, new ListChangedEventArgs(ListChangedType.ItemChanged, bindingSourceObsSpots.Position));
-                }
-                catch { }
-                e.SuppressKeyPress = true;
-            }
-        }
+        catch { }
+        return true;
     }
 
     /// <summary>261124Cl 追加 (GitHub #74): 選んだスポットの番号と、3 個そろえば画像上の角 ∠A–B–C (頂点 B、0〜180°) をステータスバーに出す。

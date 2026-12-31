@@ -2466,11 +2466,18 @@ public partial class FormStructureViewer : FormBase
     #region その他イベント
 
 
-    private void FormStructureViewer_KeyDown(object sender, KeyEventArgs e)
+    // 261231Cl 変更: キーの割り当ては Shortcuts.cs の一覧へ移し、メニューの「コピー」と同じ処理を呼ぶ
+    //private void FormStructureViewer_KeyDown(object sender, KeyEventArgs e)
+    //{
+    //    if (e.Control && e.Shift && e.KeyCode == Keys.C)
+    //        //Clipboard.SetDataObject(glControlMain.GenerateBitmap()); // 261105Cl 変更前
+    //        Clipboard.SetDataObject(glControlMain.GenerateBitmap(true)); // 261105Cl 変更: 描き直してから読む
+    //}
+    /// <summary>261231Cl 追加: 主ビューの画像をコピーする (キー操作用)</summary>
+    internal bool CopyMainImage()
     {
-        if (e.Control && e.Shift && e.KeyCode == Keys.C)
-            //Clipboard.SetDataObject(glControlMain.GenerateBitmap()); // 261105Cl 変更前
-            Clipboard.SetDataObject(glControlMain.GenerateBitmap(true)); // 261105Cl 変更: 描き直してから読む
+        saveImageToolStripMenuItem_Click(copyMainToolStripMenuItem, EventArgs.Empty);
+        return true;
     }
 
     private void toolStripButtonResetRotation_Click(object sender, EventArgs e) => formMain.SetRotation(new Matrix3D());

@@ -6,7 +6,7 @@ Funzioni assegnate a **combinazioni di tasti** e a **pulsanti del mouse combinat
 
 ## Avvio, rotazione del cristallo e cattura dell'interfaccia
 
-Le scorciatoie per ruotare il cristallo funzionano nella [finestra principale](0-main-window.md), nel Visualizzatore struttura, nello Stereogramma, nel Simulatore di diffrazione e in Spot ID v1.
+Le scorciatoie per ruotare il cristallo funzionano in tutte le finestre, tranne l'editor delle macro e le finestre di dialogo.
 
 | Scorciatoia | Azione |
 |----------|--------|

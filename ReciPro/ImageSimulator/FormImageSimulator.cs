@@ -2952,10 +2952,18 @@ public partial class FormImageSimulator : FormBase
 
     private void TableLayoutPanel_Leave(object sender, EventArgs e) => tableLayoutPanelFocused = false;
 
-    private void FormImageSimulator_KeyDown(object sender, KeyEventArgs e)
+    // 261231Cl 変更: キーの割り当ては Shortcuts.cs の一覧へ移した
+    //private void FormImageSimulator_KeyDown(object sender, KeyEventArgs e)
+    //{
+    //    if (tableLayoutPanelFocused && e.Control && e.KeyCode == Keys.C)
+    //        ToolStripMenuItemCopyMetafile_Click(sender, new EventArgs());
+    //}
+    /// <summary>261231Cl 追加: 像の並びにフォーカスがあれば、像をメタファイルでコピーする (キー操作用)。無ければ false (入力欄の文字のコピーに渡す)</summary>
+    internal bool CopyFocusedImage()
     {
-        if (tableLayoutPanelFocused && e.Control && e.KeyCode == Keys.C)
-            ToolStripMenuItemCopyMetafile_Click(sender, new EventArgs());
+        if (!tableLayoutPanelFocused) return false;
+        ToolStripMenuItemCopyMetafile_Click(this, EventArgs.Empty);
+        return true;
     }
     private void ToolStripMenuItemSavePNG_Click(object sender, EventArgs e) => Save(FormatEnum.PNG, ActionEnum.Save);
     private void ToolStripMenuItemSaveTIFF_Click(object sender, EventArgs e) => Save(FormatEnum.TIFF, ActionEnum.Save);

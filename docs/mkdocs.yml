@@ -735,6 +735,7 @@ extra:
       - 9-hrtem-stem-simulator/index.md
       - troubleshooting.md
       - faq.md
+      - 21-shortcuts.md
 
 nav:
   - Home: index.md

@@ -6,7 +6,7 @@ Funktionen, die **Tastenkombinationen** und **Maustasten in Verbindung mit Modif
 
 ## Programmstart, Kristalldrehung und Screenshots der Benutzeroberfläche
 
-Die Tastenkürzel zum Drehen des Kristalls funktionieren im [Hauptfenster](0-main-window.md), in der Strukturansicht, im Stereonetz, im Beugungssimulator und in Spot ID v1.
+Die Tastenkürzel zum Drehen des Kristalls funktionieren in allen Fenstern außer im Makro-Editor und in Dialogen.
 
 | Kurzbefehl | Aktion |
 |----------|--------|

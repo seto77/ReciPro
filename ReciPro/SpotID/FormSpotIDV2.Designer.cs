@@ -1355,7 +1355,6 @@ namespace ReciPro
             Load += FormSpotID_Load;
             DragDrop += FormSpotID_DragDrop;
             DragEnter += FormSpotID_DragEnter;
-            KeyDown += FormSpotIDV2_KeyDown;
             splitContainer1.Panel1.ResumeLayout(false);
             splitContainer1.Panel2.ResumeLayout(false);
             ((System.ComponentModel.ISupportInitialize)splitContainer1).EndInit();

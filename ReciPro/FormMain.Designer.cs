@@ -1309,7 +1309,6 @@
             Load += FormMain_Load;
             DragDrop += FormMain_DragDrop;
             DragEnter += FormMain_DragEnter;
-            KeyDown += FormMain_KeyDown;
             toolStripContainer1.BottomToolStripPanel.ResumeLayout(false);
             toolStripContainer1.BottomToolStripPanel.PerformLayout();
             toolStripContainer1.ContentPanel.ResumeLayout(false);

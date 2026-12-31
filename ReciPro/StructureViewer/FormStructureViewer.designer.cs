@@ -2124,7 +2124,6 @@
             ResizeBegin += FormStructureViewer_ResizeBegin;
             ResizeEnd += FormStructureViewer_ResizeEnd;
             VisibleChanged += FormStructureViewer_VisibleChanged;
-            KeyDown += FormStructureViewer_KeyDown;
             splitContainer2.Panel1.ResumeLayout(false);
             splitContainer2.Panel1.PerformLayout();
             splitContainer2.Panel2.ResumeLayout(false);

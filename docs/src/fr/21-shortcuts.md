@@ -6,7 +6,7 @@ Fonctions associées à des **combinaisons de touches** et à des **boutons de s
 
 ## Raccourcis de démarrage, de rotation du cristal et de capture de l'interface
 
-Les raccourcis de rotation du cristal fonctionnent dans la [fenêtre principale](0-main-window.md), le Visualiseur de structure, le Stéréonet, le Simulateur de diffraction et Spot ID v1.
+Les raccourcis de rotation du cristal fonctionnent dans toutes les fenêtres, sauf l'éditeur de macros et les boîtes de dialogue.
 
 | Raccourci | Action |
 |----------|--------|

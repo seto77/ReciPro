@@ -164,7 +164,7 @@ public class SpotIdKnownAnswerTests
                 def camera(): s.CameraLength = L * 1.001
                 def click(column): return lambda: raw("dataGridViewSpots_CellContentClick", part("dataGridViewSpots"), DataGridViewCellEventArgs(column, 3))
                 def remove(): part("bindingSourceObsSpots").RemoveAt(3)
-                for name, change, direct in (("camera", camera, 0), ("move", lambda: raw("FormSpotIDV2_KeyDown", v2, KeyEventArgs(Keys.Control | Keys.Right)), 0),
+                for name, change, direct in (("camera", camera, 0), ("move", lambda: raw("MoveCurrentSpot", Keys.Right), 0),
                                              ("remove", remove, 0), ("direct", click(0), 3), ("new direct", lambda: add(True, 500.0, 500.0), None)):
                     s.CameraLength = L
                     identify(big, spots); add(False, 100.0, 100.0)

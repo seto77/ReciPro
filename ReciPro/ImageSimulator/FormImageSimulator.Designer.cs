@@ -2618,7 +2618,6 @@ namespace ReciPro
             FormClosing += FormImageSimulator_FormClosing;
             Load += FormImageSimulator_Load;
             VisibleChanged += FormImageSimulator_VisibleChanged;
-            KeyDown += FormImageSimulator_KeyDown;
             splitContainer1.Panel1.ResumeLayout(false);
             splitContainer1.Panel2.ResumeLayout(false);
             splitContainer1.Panel2.PerformLayout();

@@ -6,7 +6,7 @@ Funciones asignadas a **combinaciones de teclas** y a **botones del ratón combi
 
 ## Atajos de inicio, rotación del cristal y captura de la interfaz
 
-Los atajos para girar el cristal funcionan en la [ventana principal](0-main-window.md), el Visor de estructura, el Estereograma, el Simulador de difracción y Spot ID v1.
+Los atajos para girar el cristal funcionan en todas las ventanas, excepto el editor de macros y los cuadros de diálogo.
 
 | Atajo | Acción |
 |----------|--------|

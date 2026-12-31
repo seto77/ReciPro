@@ -6,7 +6,7 @@ Functions assigned to **key combinations** and to **mouse buttons combined with 
 
 ## Startup, crystal rotation and GUI capture shortcuts
 
-The crystal rotation shortcuts work in the [main window](0-main-window.md), Structure Viewer, Stereonet, Diffraction Simulator, and Spot ID v1.
+The crystal rotation shortcuts work in every window except the macro editor and dialogs.
 
 | Shortcut | Action |
 |----------|--------|

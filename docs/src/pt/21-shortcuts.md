@@ -6,7 +6,7 @@ Funções atribuídas a **combinações de teclas** e a **botões do mouse combi
 
 ## Inicialização, rotação do cristal e captura da interface
 
-Os atalhos de rotação do cristal funcionam na [janela principal](0-main-window.md), no Visualizador de Estrutura, no Estereonete, no Simulador de Difração e no Spot ID v1.
+Os atalhos de rotação do cristal funcionam em todas as janelas, exceto no editor de macros e nas caixas de diálogo.
 
 | Atalho | Ação |
 |----------|--------|
