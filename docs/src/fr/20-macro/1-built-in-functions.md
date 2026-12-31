@@ -248,6 +248,7 @@ Pilote [Spot ID v2](../11-spot-id-v2.md) depuis une macro, sans toucher à la fe
 | `MaxNumberOfGrains` | int | Nombre maximal d'orientations de grains recherchées lorsque `MultiGrain` vaut `True` |
 | `NumberOfDetectedSpots` | int | Nombre de taches détectées (lecture seule) |
 | `NumberOfCandidates` | int | Nombre de candidats trouvés par le dernier `Identify()` (lecture seule) |
+| `SearchIncomplete` | bool | Indique si le dernier `Identify()` n'a examiné qu'une partie des orientations compatibles, trop nombreuses (grande maille ou `AcceptableError` élevé), de sorte que d'autres peuvent convenir tout aussi bien (lecture seule) |
 
 ---
 
@@ -368,7 +369,7 @@ Ces classes partagent de nombreux membres ; les tableaux ci-dessous utilisent do
 
 | Fonction | Description |
 |----------|-------------|
-| `ReciPro.ApiVersion` | Version de l’API des macros (int). `ReciPro.ApiVersion >= 1` → `CrystalList.SelectByName`. `ReciPro.ApiVersion >= 2` → `DifSim.SimulateCBED`, TIFF, EMF. `ReciPro.ApiVersion >= 3` → `Dir.StereonetPosition`, `Crystal.ElectronTrajectoryStatistics`. `ReciPro.ApiVersion >= 4` → `STEM.HolzLayers`, `STEM.ElasticLimit` et le choix `"momentum"` de `STEM.TdsKernel` ont été supprimés |
+| `ReciPro.ApiVersion` | Version de l’API des macros (int). `ReciPro.ApiVersion >= 1` → `CrystalList.SelectByName`. `ReciPro.ApiVersion >= 2` → `DifSim.SimulateCBED`, TIFF, EMF. `ReciPro.ApiVersion >= 3` → `Dir.StereonetPosition`, `Crystal.ElectronTrajectoryStatistics`. `ReciPro.ApiVersion >= 4` → `STEM.HolzLayers`, `STEM.ElasticLimit` et le choix `"momentum"` de `STEM.TdsKernel` ont été supprimés ; `SpotID.SearchIncomplete` a été ajouté |
 | `ReciPro.Sleep(ms)` | Attendre le nombre de millisecondes spécifié |
 
 ---

@@ -248,6 +248,7 @@ for i in range(d.SimulateCBED()):
 | `MaxNumberOfGrains` | int | `MultiGrain` 為 `True` 時搜尋的晶粒取向數上限 |
 | `NumberOfDetectedSpots` | int | 已偵測的斑點數（唯讀） |
 | `NumberOfCandidates` | int | 上次 `Identify()` 找到的候選數（唯讀） |
+| `SearchIncomplete` | bool | 上次 `Identify()` 是否因符合的取向過多（大晶胞或較大的 `AcceptableError`）而只檢查了一部分，因此可能還有同樣符合的其他取向（唯讀） |
 
 ---
 
@@ -368,7 +369,7 @@ ReciPro.StructureViewer.Export3DModel('D:/print/NaCl_edges.stl', maxSizeInMM=60,
 
 | 函式 | 說明 |
 |----------|-------------|
-| `ReciPro.ApiVersion` | 巨集 API 版本號 (int). `ReciPro.ApiVersion >= 1` → `CrystalList.SelectByName`. `ReciPro.ApiVersion >= 2` → `DifSim.SimulateCBED`, TIFF, EMF. `ReciPro.ApiVersion >= 3` → `Dir.StereonetPosition`, `Crystal.ElectronTrajectoryStatistics`. `ReciPro.ApiVersion >= 4` → 移除了 `STEM.HolzLayers`、`STEM.ElasticLimit` 以及 `STEM.TdsKernel` 的 `"momentum"` 選項 |
+| `ReciPro.ApiVersion` | 巨集 API 版本號 (int). `ReciPro.ApiVersion >= 1` → `CrystalList.SelectByName`. `ReciPro.ApiVersion >= 2` → `DifSim.SimulateCBED`, TIFF, EMF. `ReciPro.ApiVersion >= 3` → `Dir.StereonetPosition`, `Crystal.ElectronTrajectoryStatistics`. `ReciPro.ApiVersion >= 4` → 移除了 `STEM.HolzLayers`、`STEM.ElasticLimit` 以及 `STEM.TdsKernel` 的 `"momentum"` 選項，新增 `SpotID.SearchIncomplete` |
 | `ReciPro.Sleep(ms)` | 等待指定的毫秒數 |
 
 ---

@@ -1398,6 +1398,7 @@ public partial class FormEBSD : FormBase
         // RebinMcDistribution(); Draw(); // 260919Cl 変更前: 即時に再ビニング + 再描画
         amorphousLayerDebounce.Stop();
         amorphousLayerDebounce.Tick -= AmorphousLayerDebounce_Tick; amorphousLayerDebounce.Tick += AmorphousLayerDebounce_Tick; // 多重購読を避ける
+        if (MasterPattern != null) InvalidateIndexingResults(); // 261231Cl 追加: 前の重みで照合した候補は、再ビニングを待つ間も使わせない (CoherenceLoss_Changed と同じ理由)
         amorphousLayerDebounce.Start(); // 最後の変更から 200 ms 後に 1 回だけ再ビニング (構築開始時は AmorphousLayerThicknessNm を直接読むので保留値の取りこぼしは無い)
     }
 
@@ -1442,8 +1443,7 @@ public partial class FormEBSD : FormBase
     {
         amorphousLayerDebounce.Stop();
         if (BSEs == null || BSEs.Length == 0) return;
-        RebinMcDistribution(); // ここだけで失効させる (RebinMcDistribution の中に置くと、探索の開始時の再ビニングで、その探索が取り消される)
-        if (MasterPattern != null) InvalidateIndexingResults(); // 261231Cl 追加: CoherenceLoss_Changed と同じ理由
+        RebinMcDistribution();
         Draw();
     }
 
@@ -5697,6 +5697,7 @@ public partial class FormEBSD : FormBase
             MessageBox.Show(this, "Searching for the detector position requires the dynamical master pattern. Build it first, or clear this option.", "Find orientation", MessageBoxButtons.OK, MessageBoxIcon.Information);
             return;
         }
+        if (amorphousLayerDebounce.Enabled) AmorphousLayerDebounce_Tick(sender, e); // 261231Cl 追加: 待っている再ビニングを済ませ、今の重みで照合する
         if (!TryBeginIndexing()) return;
         int generation = indexingGeneration; // 260725Cl 追加: await 中に画像・幾何が変わったら結果を捨てる
         var cancel = indexingCts.Token; //260725Ch: 無効化時に実計算も停止する
@@ -5999,6 +6000,7 @@ public partial class FormEBSD : FormBase
     private async void buttonCalibrateGeometry_Click(object sender, EventArgs e)
     {
         if (!CheckMatchingPrerequisites("Calibrate detector geometry")) return;
+        if (amorphousLayerDebounce.Enabled) AmorphousLayerDebounce_Tick(sender, e); // 261231Cl 追加: 探索の開始と同じ
         if (!TryBeginIndexing()) return;
         int generation = indexingGeneration; // 260725Cl 追加: await 中に実測画像・幾何が変わったら較正結果を書き戻さない (旧画像に合わせた幾何の誤適用防止)
         var cancel = indexingCts.Token; //260725Ch

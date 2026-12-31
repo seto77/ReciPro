@@ -26,11 +26,13 @@ public class SpotIdKnownAnswerTests
                 from System.Drawing import Bitmap, Color, Graphics, SolidBrush
                 from System.Drawing.Drawing2D import PixelOffsetMode, SmoothingMode
                 from System.Reflection import BindingFlags
-                from System.Windows.Forms import Application, DataGridViewCellMouseEventArgs, MouseButtons, MouseEventArgs, SelectionMode
+                from System.Windows.Forms import Application, DataGridViewCellEventArgs, DataGridViewCellMouseEventArgs, MouseButtons, MouseEventArgs, SelectionMode
                 from Crystallography import Crystal, Matrix3D, SymmetryStatic
                 main = next(w for w in Application.OpenForms if w.GetType().Name == "FormMain")
                 v2 = main.FormSpotIDv2
-                table = v2.GetType().GetField("dataSet", BindingFlags.Instance | BindingFlags.NonPublic | BindingFlags.Public).GetValue(v2).DataTableSpot
+                owner, shown = v2.GetType(), BindingFlags.Instance | BindingFlags.NonPublic | BindingFlags.Public
+                def part(name): return owner.GetField(name, shown).GetValue(v2)
+                table = part("dataSet").DataTableSpot
                 s = ReciPro.SpotID
                 rnd = Random(20261231)
                 def uniform(a, b): return a + (b - a) * rnd.NextDouble()
@@ -95,11 +97,15 @@ public class SpotIdKnownAnswerTests
                         if int(x[0]) == len(result): result.append([])
                         result[-1].append(([[float(x[6 + 3 * i + j]) for j in range(3)] for i in range(3)], [int(t.split(":")[0]) for t in x[17].split(";")]))
                     return result
-                def identify(phase, spots):
-                    main.Crystal = phase.crystal
+                def register(spots):
                     table.Clear()
                     for k, t in enumerate([(511.5, 511.5)] + spots): table.Add(k == 0, 5.0, t[0], t[1], 3.0, 3.0, 0.0, 0.5, 1e4, 0.0, 0.0, 0.0, 0.01)
+                def identify(phase, spots):
+                    main.Crystal = phase.crystal
+                    register(spots)
                     return candidates()
+                def simple(name, a, b, c): return Crystal(ValueTuple.Create(a, b, c, math.pi / 2, math.pi / 2, math.pi / 2), 1, name, Color.Red)
+                def polar(r, deg): return 511.5 + r * math.cos(math.radians(deg)), 511.5 + r * math.sin(math.radians(deg))
 
                 phases = [Phase("cubic", (0.40786, 0.40786, 0.40786, 90, 90, 90), 225, 0.3), Phase("monoclinic", (0.95, 0.88, 0.52, 90, 106, 90), 10, 0.05), Phase("triclinic", (0.81, 1.28, 0.71, 94, 116, 88), 2, 0.05)]
                 s.LoadFile(blank); s.MultiGrain = False
@@ -111,6 +117,7 @@ public class SpotIdKnownAnswerTests
                         rank = next((k for k, c in enumerate(found) if phase.deviation(R, c[0][0]) < 3), None)
                         assert rank is not None and rank < 10, (phase.name, case, "rank", rank, "of", len(found))
                         assert len(found[rank][0][1]) >= 0.8 * len(spots), (phase.name, case, len(found[rank][0][1]), len(spots))
+                        assert not s.SearchIncomplete, (phase.name, case)
                         if zone and phase.name == "triclinic": # 180° 回した方位も一覧にある (晶帯軸は入射線から 2° 以内なので、入射線のまわりの回転で代える)
                             assert any(phase.deviation(mul(rot((0, 0, 1), 180), R), c[0][0]) < 6 for c in found), (phase.name, case)
                         for i, c in enumerate(found): # 結晶の対称で同じになる方位は、1 つにまとまっている
@@ -135,20 +142,51 @@ public class SpotIdKnownAnswerTests
                 s.MultiGrain = False; t0 = DateTime.Now
                 found = identify(big, spots)
                 assert big.deviation(R, found[0][0][0]) < 3 and len(found[0][0][1]) >= 36, (len(found), len(found[0][0][1]))
-                assert (DateTime.Now - t0).TotalSeconds < 60
+                assert (DateTime.Now - t0).TotalSeconds < 60 and not s.SearchIncomplete
+
+                # 予測スポットは検出器の隅まであり、割り当てた反射を含む。方位を変えると (精密化)、計算し直す
+                grain = part("dataSet").DataTableCandidate.Rows[0]["Candidate"][0]
+                where = dict(((p.Index.Item1, p.Index.Item2, p.Index.Item3), (p.X, p.Y)) for p in grain.Spots)
+                assert max(math.hypot(x - 511.5, y - 511.5) for x, y in where.values()) > 700, len(where)
+                for o in grain.Indices:
+                    x, y = where[(o.Item2, o.Item3, o.Item4)]
+                    assert math.hypot(x - spots[o.Item1 - 1][0], y - spots[o.Item1 - 1][1]) < 6, (o, x, y)
+                m = mul(rot((0, 0, 1), 90), [[getattr(grain.Rotation, "E%d%d" % (i, j)) for j in (1, 2, 3)] for i in (1, 2, 3)])
+                grain.Rotation = Matrix3D(*[m[i][j] for j in range(3) for i in range(3)])
+                turned = dict(((p.Index.Item1, p.Index.Item2, p.Index.Item3), (p.X, p.Y)) for p in grain.Spots)
+                assert all(math.hypot(turned[k][0] - 511.5 - (where[k][1] - 511.5), turned[k][1] - 511.5 + (where[k][0] - 511.5)) < 1e-3 for k in where if k in turned) and len(turned) > 0.9 * len(where)
+
+                # 直接スポットを替えると、前の候補も、表に残っていた指数も消える
+                indices = lambda: [str(row["HKL"]) for row in table.Rows]
+                assert len([t for t in indices() if t.strip()]) > 36
+                part("bindingSourceObsSpots").Position = 3
+                owner.GetMethod("dataGridViewSpots_CellContentClick", shown).Invoke(v2, Array[object]([part("dataGridViewSpots"), DataGridViewCellEventArgs(0, 3)]))
+                assert table.DirectSpotNo == 3 and s.NumberOfCandidates == 0 and [(n, t) for n, t in enumerate(indices()) if t] == [(3, " 0 0 0")], indices()
+
+                # 方位の少なそうな組 (A と C) が 1 つも合わないときは、次の組 (B と C) へ進む
+                main.Crystal = simple("cube", 2.5, 2.5, 2.5); register([polar(10.03, 0), polar(250.85, 0), polar(250.85, 60)])
+                assert s.Identify() > 0
+                # 合う方位が多すぎて、同じくらいよいものを捨てたことが分かる
+                register([polar(200, 0), polar(200, 90)])
+                assert s.Identify() > 0 and s.SearchIncomplete
 
                 # 5 つの相・最大 10 粒: 足せる粒が無くても、同じ候補が増えない
-                box = main.listBox; mode, row = box.SelectionMode, max(box.SelectedIndex, 0); box.SelectionMode = SelectionMode.MultiExtended; box.ClearSelected()
-                for i in range(5): box.SetSelected(i, True)
+                g = 2 / lam * math.sin(math.atan(121 * pixel / L) / 2)
+                box = main.listBox; first = box.Items.Count
+                for k in range(5):
+                    a = (1 + 0.01 * (k - 2)) / g
+                    main.Crystal = simple("phase%d" % k, a, a, a); ReciPro.CrystalList.Add()
+                assert box.Items.Count == first + 5
+                mode, row = box.SelectionMode, max(box.SelectedIndex, 0); box.SelectionMode = SelectionMode.MultiExtended; box.ClearSelected()
+                for i in range(5): box.SetSelected(first + i, True)
                 s.MultiGrain = True; s.MaxNumberOfGrains = 10; s.AcceptableError = 5
-                table.Clear(); table.Add(True, 5.0, 511.5, 511.5, 3.0, 3.0, 0.0, 0.5, 1e4, 0.0, 0.0, 0.0, 0.01)
-                for x, y in ((121, 0), (0, 121), (-121, 0), (0, -121)): table.Add(False, 5.0, 511.5 + x, 511.5 + y, 3.0, 3.0, 0.0, 0.5, 1e4, 0.0, 0.0, 0.0, 0.01)
+                register([polar(121, 90 * k) for k in range(4)])
                 count = s.Identify()
-                assert 2 <= count <= 5, count
+                assert count == 5 and len(s.CandidateList().strip().split("\r\n")) == 6, (count, s.CandidateList())
                 box.ClearSelected(); box.SelectionMode = mode; box.SetSelected(row, True); s.AcceptableError = 2
 
                 # 順位と表の数は、異なるスポットの数で決まる (2 つの粒に共通のスポットは 1 個)。割り当ての合計なら順位が逆になる例
-                owner = v2.GetType(); Grain = type(v2).Grain; hidden = BindingFlags.Static | BindingFlags.NonPublic
+                Grain = type(v2).Grain; hidden = BindingFlags.Static | BindingFlags.NonPublic
                 def pair(*spots):
                     result = List[Grain]()
                     for x in spots: result.Add(Grain(Matrix3D(), 0.001, Array[ValueTuple[Int32, Int32, Int32, Int32]]([ValueTuple[Int32, Int32, Int32, Int32](n, 1, 0, 0) for n in x]), 0))
@@ -173,10 +211,8 @@ public class SpotIdKnownAnswerTests
                 assert len(found) > 0 and phase.deviation(R, found[0][0][0]) < 3, (len(found), phase.deviation(R, found[0][0][0]) if found else None)
 
                 # スポット一覧の番号をダブルクリックすると、そのスポットへズームする (ほかの欄では動かない)
-                shown = BindingFlags.Instance | BindingFlags.NonPublic | BindingFlags.Public
-                grid, view = [owner.GetField(n, shown).GetValue(v2) for n in ("dataGridViewSpots", "scalablePictureBoxAdvanced")]
-                no = owner.GetField("noDataGridViewTextBoxColumn", shown).GetValue(v2).Index
-                owner.GetField("bindingSourceObsSpots", shown).GetValue(v2).Position = 3
+                grid, view, no = part("dataGridViewSpots"), part("scalablePictureBoxAdvanced"), part("noDataGridViewTextBoxColumn").Index
+                part("bindingSourceObsSpots").Position = 3
                 for column, factor in ((no + 2, 1), (no, 2)):
                     before = view.ZoomAndCenter.Item1
                     owner.GetMethod("DataGridViewSpots_CellMouseDoubleClick", shown).Invoke(v2, Array[object]([grid, DataGridViewCellMouseEventArgs(column, 3, 1, 1, MouseEventArgs(MouseButtons.Left, 2, 1, 1, 0))]))

@@ -82,7 +82,7 @@ public class Macro : MacroBase
     // public int ApiVersion => 2;
     // [Help("Gets the macro API revision as an integer. Revision 1 includes CrystalList.SelectByName. Revision 2 adds DifSim holder tilts, CBED, TIFF and EMF. Revision 3 adds Dir.StereonetPosition and Crystal.ElectronTrajectoryStatistics.")] // 261230Cl 変更前
     // public int ApiVersion => 3; // 261218Cl 変更: ステレオ投影の位置と電子の軌跡の統計を足した
-    [Help("Gets the macro API revision as an integer. Revision 1 includes CrystalList.SelectByName. Revision 2 adds DifSim holder tilts, CBED, TIFF and EMF. Revision 3 adds Dir.StereonetPosition and Crystal.ElectronTrajectoryStatistics. Revision 4 removes STEM.HolzLayers, STEM.ElasticLimit and the \"momentum\" value of STEM.TdsKernel, and allows 0 (automatic) for STEM.AngularResolution.")]
+    [Help("Gets the macro API revision as an integer. Revision 1 includes CrystalList.SelectByName. Revision 2 adds DifSim holder tilts, CBED, TIFF and EMF. Revision 3 adds Dir.StereonetPosition and Crystal.ElectronTrajectoryStatistics. Revision 4 removes STEM.HolzLayers, STEM.ElasticLimit and the \"momentum\" value of STEM.TdsKernel, allows 0 (automatic) for STEM.AngularResolution, and adds SpotID.SearchIncomplete.")] // 261231Cl SearchIncomplete 追加
     public int ApiVersion => 4; // 261230Cl 変更: 4 = STEM の HolzLayers・ElasticLimit・TdsKernel の "momentum" を消し、AngularResolution の 0 (自動) を足した (261225Cl の変更。番号 3 は v.4.957 まで)
 
     #region マクロサンプル集
@@ -1550,6 +1550,9 @@ public class Macro : MacroBase
 
         [Help("Gets the number of candidates found by the last Identify() call.")]
         public int NumberOfCandidates => spotID.NumberOfCandidates;
+
+        [Help("Gets whether the last Identify() call examined only part of the orientations that fit (large unit cells, or a wide acceptable error), so that other orientations may fit equally well.")] // 261231Cl 追加
+        public bool SearchIncomplete => spotID.SearchIncomplete;
 
         [Help("Sets the incident wave source to X-ray.")]
         public void Source_Xray() => spotID.Source = WaveSource.Xray;

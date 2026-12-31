@@ -248,6 +248,7 @@ for i in range(d.SimulateCBED()):
 | `MaxNumberOfGrains` | int | `MultiGrain` が `True` のときに探索する粒方位の最大数 |
 | `NumberOfDetectedSpots` | int | 検出されたスポット数（読み取り専用） |
 | `NumberOfCandidates` | int | 直前の `Identify()` が見つけた候補数（読み取り専用） |
+| `SearchIncomplete` | bool | 直前の `Identify()` で、合う方位が多すぎて一部しか調べられず（大きな単位胞、大きな `AcceptableError`）、ほかにも同じくらいよい方位がありうるか（読み取り専用） |
 
 ---
 
@@ -368,7 +369,7 @@ ReciPro.StructureViewer.Export3DModel('D:/print/NaCl_edges.stl', maxSizeInMM=60,
 
 | 関数 | 説明 |
 |------|------|
-| `ReciPro.ApiVersion` | マクロ API のバージョン番号 (int). `ReciPro.ApiVersion >= 1` → `CrystalList.SelectByName`. `ReciPro.ApiVersion >= 2` → `DifSim.SimulateCBED`, TIFF, EMF. `ReciPro.ApiVersion >= 3` → `Dir.StereonetPosition`, `Crystal.ElectronTrajectoryStatistics`. `ReciPro.ApiVersion >= 4` → `STEM.HolzLayers`、`STEM.ElasticLimit`、`STEM.TdsKernel` の `"momentum"` を廃止 |
+| `ReciPro.ApiVersion` | マクロ API のバージョン番号 (int). `ReciPro.ApiVersion >= 1` → `CrystalList.SelectByName`. `ReciPro.ApiVersion >= 2` → `DifSim.SimulateCBED`, TIFF, EMF. `ReciPro.ApiVersion >= 3` → `Dir.StereonetPosition`, `Crystal.ElectronTrajectoryStatistics`. `ReciPro.ApiVersion >= 4` → `STEM.HolzLayers`、`STEM.ElasticLimit`、`STEM.TdsKernel` の `"momentum"` を廃止、`SpotID.SearchIncomplete` を追加 |
 | `ReciPro.Sleep(ms)` | 指定ミリ秒だけ待機 |
 
 ---

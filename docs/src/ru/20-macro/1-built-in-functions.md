@@ -248,6 +248,7 @@ for i in range(d.SimulateCBED()):
 | `MaxNumberOfGrains` | int | Максимальное число ориентаций зёрен при `MultiGrain` = `True` |
 | `NumberOfDetectedSpots` | int | Число обнаруженных рефлексов (только чтение) |
 | `NumberOfCandidates` | int | Число кандидатов, найденных последним `Identify()` (только чтение) |
+| `SearchIncomplete` | bool | Проверил ли последний `Identify()` лишь часть подходящих ориентаций из-за их слишком большого числа (большие ячейки или большой `AcceptableError`), так что другие могут подходить не хуже (только чтение) |
 
 ---
 
@@ -368,7 +369,7 @@ ReciPro.StructureViewer.Export3DModel('D:/print/NaCl_edges.stl', maxSizeInMM=60,
 
 | Функция | Описание |
 |----------|-------------|
-| `ReciPro.ApiVersion` | Версия API макросов (int). `ReciPro.ApiVersion >= 1` → `CrystalList.SelectByName`. `ReciPro.ApiVersion >= 2` → `DifSim.SimulateCBED`, TIFF, EMF. `ReciPro.ApiVersion >= 3` → `Dir.StereonetPosition`, `Crystal.ElectronTrajectoryStatistics`. `ReciPro.ApiVersion >= 4` → удалены `STEM.HolzLayers`, `STEM.ElasticLimit` и вариант `"momentum"` для `STEM.TdsKernel` |
+| `ReciPro.ApiVersion` | Версия API макросов (int). `ReciPro.ApiVersion >= 1` → `CrystalList.SelectByName`. `ReciPro.ApiVersion >= 2` → `DifSim.SimulateCBED`, TIFF, EMF. `ReciPro.ApiVersion >= 3` → `Dir.StereonetPosition`, `Crystal.ElectronTrajectoryStatistics`. `ReciPro.ApiVersion >= 4` → удалены `STEM.HolzLayers`, `STEM.ElasticLimit` и вариант `"momentum"` для `STEM.TdsKernel`; добавлено `SpotID.SearchIncomplete` |
 | `ReciPro.Sleep(ms)` | Ожидать указанное число миллисекунд |
 
 ---

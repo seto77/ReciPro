@@ -1011,7 +1011,7 @@ public partial class FormSpotIDV2 : FormBase
                 {
                     skipEvent = true;
                     dataSet.DataTableSpot.SetDirectNo(currentIndex);
-                    dataSet.DataTableCandidate.Clear(); // 261231Cl 追加: 前の直接スポットで求めた候補は使えない
+                    clearCandidates(); // 261231Cl 追加: 前の直接スポットで求めた候補は使えない
                     bindingSourceObsSpots.Position = pos;
                     skipEvent = false;
                     bindingSourceObsSpots_ListChanged(sender, new ListChangedEventArgs(ListChangedType.ItemChanged, pos));
@@ -1413,17 +1413,21 @@ public partial class FormSpotIDV2 : FormBase
             //else if (identifyRemovalVersion != spotTableRemovalVersion) // 261126Cl 追加 (codex2 査読 s4 中): 同定中にスポットの行を消した → 番号が変わったので結果を捨てる // 261231Cl 変更前
             // 261231Cl 変更: 行を消したときだけでなく、直接スポット・位置・校正の値を変えたときも、結果 (古い条件の指数と予測位置) を捨てる
             else if (identifyRemovalVersion != spotTableRemovalVersion || !dataSet.DataTableSpot.ReciprocalVectors.Select(v => (v.X, v.Y, v.Z)).SequenceEqual(identifyInput.Spots.Select(v => (v.X, v.Y, v.Z))))
+            { // 261231Cl
+                clearCandidates(); // 261231Cl 追加: その前の結果も、今のスポットと校正には合わない
                 toolStripStatusLabelIdentifySpot.Text = Localization.Loc(en: "  The spots or the calibration changed during identification; identify again.", ja: "  同定中にスポットまたは校正値が変わったので、結果を捨てました。同定し直してください。",
                     de: "  Reflexe oder Kalibrierung wurden während der Identifizierung geändert; bitte erneut identifizieren.", fr: "  Les taches ou l'étalonnage ont changé pendant l'identification ; relancez-la.",
                     es: "  Las manchas o la calibración cambiaron durante la identificación; vuelva a identificar.", pt: "  Os pontos ou a calibração mudaram durante a identificação; identifique novamente.",
                     it: "  Gli spot o la calibrazione sono cambiati durante l'identificazione; ripeterla.", ru: "  Во время идентификации изменились рефлексы или калибровка; повторите идентификацию.",
                     zhHans: "  识别过程中斑点或校准值发生了变化，请重新识别。", zhHant: "  識別過程中斑點或校準值發生了變化，請重新識別。", ko: "  식별 중에 스폿 또는 보정값이 변경되었습니다. 다시 식별하세요.");
-            else if (e.Result is List<List<Grain>> candidates) // 261105Cl
+            } // 261231Cl
+            //else if (e.Result is List<List<Grain>> candidates) // 261105Cl // 261231Cl 変更前
+            else if (e.Result is IdentificationResult result) // 261231Cl 変更
             {
-                setCandidates(candidates); // 260801Cl 変更: 表への反映を setCandidates() へ (マクロの同期実行と共通化) // 261105Cl 字下げ
+                setCandidates(result); // 260801Cl 変更: 表への反映を setCandidates() へ (マクロの同期実行と共通化) // 261105Cl 字下げ
                 // MessageBox.Show(candidates.Count.ToString() + " candidates found."); // 261105Cl 字下げ // 261231Cl 変更前: 英語だけで、0 件のときに何を直せばよいか分からなかった
-                var n = candidates.Count; // 261231Cl 変更 (以下も): 11 言語にし、0 件のときは確かめる項目を画面の名前で示す
-                MessageBox.Show(this, (searchTruncated ? Localization.Loc( // 261231Cl 追加
+                var n = result.Candidates.Count; // 261231Cl 変更 (以下も): 11 言語にし、0 件のときは確かめる項目を画面の名前で示す
+                MessageBox.Show(this, (result.Incomplete ? Localization.Loc( // 261231Cl 追加
                         en: "Too many orientations fit; not all were tried. Add spots closer to the direct spot.", ja: "合う方位が多すぎるため、一部だけを調べました。ダイレクトスポットに近いスポットを加えてください。",
                         de: "Zu viele passende Orientierungen; nicht alle wurden geprüft. Fügen Sie Reflexe näher am Direktstrahl hinzu.", fr: "Trop d'orientations conviennent ; toutes n'ont pas été essayées. Ajoutez des taches plus proches de la tache directe.",
                         es: "Demasiadas orientaciones coinciden; no se probaron todas. Añada manchas más cercanas a la mancha directa.", pt: "Muitas orientações se ajustam; nem todas foram testadas. Adicione pontos mais próximos do ponto direto.",
@@ -1455,15 +1459,35 @@ public partial class FormSpotIDV2 : FormBase
 
     /// <summary>260801Cl 追加: 同定結果を候補テーブルへ反映する (GUI 実行とマクロ実行の共通処理)。
     /// 完了メッセージボックスは呼び出し側 (GUI のみ) が出す。</summary>
-    private void setCandidates(List<List<Grain>> candidates)
+    //private void setCandidates(List<List<Grain>> candidates) // 261231Cl 旧シグネチャ
+    private void setCandidates(IdentificationResult result) // 261231Cl 変更
     {
-        dataSet.DataTableCandidate.Clear();
+        //dataSet.DataTableCandidate.Clear(); // 261231Cl 変更前
+        clearCandidates(); // 261231Cl 変更
+        SearchIncomplete = result.Incomplete; // 261231Cl 追加
+        var candidates = result.Candidates; // 261231Cl 追加
         for (int i = 0; i < candidates.Count; i++)
             dataSet.DataTableCandidate.Add(i, candidates[i]);
         toolStripProgressBar.Value = toolStripProgressBar.Maximum;
         toolStripStatusLabelFindSpot.Text = $"Completed! Total time: {StatusBarHelper.FormatElapsed(sw.Elapsed)}";// 260520Cl 時間表記を統一
     }
 
+    /// <summary>261231Cl 追加: 前の同定の結果 (候補・粒・予測スポットの図形・スポットの表の指数) を消す</summary>
+    private void clearCandidates()
+    {
+        dataSet.DataTableCandidate.Clear();
+        dataSet.DataTableGrain.Clear();
+        scalablePictureBoxAdvanced.Symbols?.RemoveAll(s => s.Tag == tagCalcSpot);
+        scalablePictureBoxAdvanced.Title = default;
+        SearchIncomplete = false;
+        var skip = skipEvent;
+        skipEvent = true;
+        int direct = dataSet.DataTableSpot.DirectSpotNo;
+        for (int i = 0; i < dataSet.DataTableSpot.Count; i++)
+            dataSet.DataTableSpot.SetHKL(i, i == direct ? " 0 0 0" : "");
+        skipEvent = skip;
+        scalablePictureBoxAdvanced.Refresh();
+    }
 
     private void backgroundWorkerSpotID_ProgressChanged(object sender, ProgressChangedEventArgs e)
     {
@@ -1576,10 +1600,12 @@ public partial class FormSpotIDV2 : FormBase
     //private List<List<Grain>> identifySpots(List<Crystal> crystals) // 261105Cl 変更前
     //private List<List<Grain>> identifySpotsCore(List<Crystal> crystals) // 261105Cl 変更: 本体はそのまま。上の identifySpots から呼ぶ // 261126Cl 変更前
     //private List<List<Grain>> identifySpots(List<IdentificationPhase> phases) // 261126Cl 変更 // 261231Cl 変更前
-    // 261231Cl 追加: 予測スポットに使う反射の数の上限 (半空間)、試す方位の数の目安、精密化する方位の数の上限、相ごとに残す候補の数の上限
-    private const int MaxPredictedReflections = 200_000, MaxTrialOrientations = 300_000, MaxRefinedOrientations = 20_000, MaxCandidates = 1000;
-    private volatile bool searchTruncated; // 261231Cl 追加: 方位が多すぎて、全部は試せなかった
-    private List<List<Grain>> identifySpots(IdentificationInput input) // 261231Cl 変更: 計算中 (別スレッド) に画面の欄と表を読まない
+    // 261231Cl 追加: 相ごとに試す方位の数の目安、角度を比べる回数の上限、組にする反射の数の上限、精密化する方位の数の上限、残す候補の数の上限、1 つの粒の予測スポットの数の目安
+    private const int MaxTrialOrientations = 300_000, MaxComparisons = 2_000_000_000, MaxSeedReflections = 2_000_000, MaxRefinedOrientations = 20_000, MaxCandidates = 1000, MaxPredictedSpots = 50_000;
+    /// <summary>261231Cl 追加: 同定の結果。Incomplete は、合う方位が多すぎて一部しか調べられず、ほかにも同じくらいよい方位がありうること
+    /// (複数の粒を探すときに上位の候補だけに粒を足すのは、探し方そのものなので数えない)</summary>
+    private sealed record IdentificationResult(List<List<Grain>> Candidates, bool Incomplete);
+    private IdentificationResult identifySpots(IdentificationInput input) // 261231Cl 変更: 計算中 (別スレッド) に画面の欄と表を読まない
     {
         var phases = input.Phases; // 261231Cl 追加
         // 261126Cl 追加: 位置の同定は格子と空間群だけで足りる (反射は WaveSource.None で作り、消滅則は空間群から。構造因子は使わない)。
@@ -1591,51 +1617,29 @@ public partial class FormSpotIDV2 : FormBase
         var Detector = input.Detector; // 261231Cl 変更
         var source = Detector.WaveSource; // 261231Cl 追加
 
-        searchTruncated = false; // 261231Cl 追加
         var crystalCount = crystals.Count;
-        var vec = new List<List<Vector3D>>();
-        for (int j = 0; j < crystalCount; j++)
+        // 261231Cl 変更前: 相ごとに Crystallites.SetGVector で反射の表を作っていた (短いほうから 25000 個まで。大きな単位胞では外側のスポットに当たる反射が候補に無かった)
+        //var vec = new List<List<Vector3D>>();
+        //for (int j = 0; j < crystalCount; j++)
+        //{ … Detector.WaveSource = WaveSource.None; c.Crystallites.SetGVector(Detector, false, checkBoxIgnoreMultipleDiffraction.Checked, false); … vec[j].Add((Vector3D)c.VectorOfG[i].Clone()); }
+        // 261231Cl 変更: 表は、組にするための、どれかのスポットの長さに合う反射だけにする。割り当てる反射は逆格子から直接探す
+        foreach (var c in crystals)
         {
-            var c = crystals[j];
-            c.AngleResolution = 180;
+            (c.AngleResolution, c.GrainSize) = (180, 6);
             c.SetCrystallites();
             c.Crystallites.SpotShapesAngleDivision = 1;
-
-            Detector.WaveSource = WaveSource.None;//SetGvectorの中で強度計算させないようにNoneにしておく
-            //if (waveLengthControl1.Property.Source == WaveSource.Electron) // 261231Cl 変更前
-            if (source == WaveSource.Electron) // 261231Cl 変更
-            {
-                c.GrainSize = 6;
-                //c.Crystallites.SetGVector(Detector, false, checkBoxIgnoreMultipleDiffraction.Checked, false); // 261231Cl 変更前
-                c.Crystallites.SetGVector(Detector, false, input.IgnoreProhibited, false, MaxPredictedReflections); // 261231Cl 変更
-            }
-            //else if (waveLengthControl1.Property.Source == WaveSource.Xray) // 261105Cl 変更前
-            // 261105Cl 変更 (監査 #31): 中性子の分岐が無く、SetGVector を呼ばないまま古い (別の波長・d の下限で作った) VectorOfG と未作成の Crystallites.G で探索して、
-            //   候補ができると GetSpotPosition で例外になっていた。中性子も X 線と同じく運動学的に扱い (多重回折による禁制反射は考えない)、消滅則で消える反射を除く。
-            //   ここでは強度を計算しない (Detector.WaveSource = None) ので、X 線の散乱因子と中性子の散乱長の違いは効かず、位置は波長だけで決まる
-            //else if (waveLengthControl1.Property.Source is WaveSource.Xray or WaveSource.Neutron) // 261231Cl 変更前
-            else if (source is WaveSource.Xray or WaveSource.Neutron) // 261231Cl 変更
-            {
-                c.GrainSize = 6;
-                //c.Crystallites.SetGVector(Detector, false, true, false); // 261231Cl 変更前
-                c.Crystallites.SetGVector(Detector, false, true, false, MaxPredictedReflections); // 261231Cl 変更
-            }
-            //Detector.WaveSource = waveLengthControl1.Property.Source;//Noneから元に戻す // 261231Cl 変更前
-            Detector.WaveSource = source; // Noneから元に戻す // 261231Cl 変更
-
-            //vec.Add(new List<Vector3D>()); // 261231Cl 変更前 (6 行)。SetGVector の反射は短いほうから 25000 個までなので、大きな単位胞では外側のスポットに当たる反射が候補に無かった
-            //for (int i = 0; i < c.VectorOfG.Length; i++)
-            //    //vec[j].Add(Deep.Copy(c.VectorOfG[i])); // 261111Cl 変更前
-            //    // 261111Cl 変更: XmlSerializer の往復 (g 1 本ごとにシリアライザ生成 + XML 書き出し/読み戻し) を MemberwiseClone に。
-            //    //  探索で読むのは X/Y/Z・d・Index だけで、どれも値型 (複製後に書き換えない)。共有になる参照型メンバー (Tag・Operation) は探索では読まない
-            //    vec[j].Add((Vector3D)c.VectorOfG[i].Clone());
-            // 261231Cl 変更: 観測したスポットのうち最も外側のものまでの反射を、別の作業用の結晶で全部挙げ、どれかのスポットの長さに合うものだけを残す。消滅則の扱いは SetGVector と同じ
-            var searched = new Crystal(phases[j].Cell, phases[j].Series, phases[j].Name, Color.FromArgb(phases[j].Argb));
-            searched.SetVectorOfG(input.D.Where(d => d > 0).DefaultIfEmpty(double.NaN).Min() * (1 - input.ToleranceLength), WaveSource.None, 2_000_000);
-            bool removeAll = source != WaveSource.Electron || input.IgnoreProhibited;
-            vec.Add([.. searched.VectorOfG.Where(g => (g.ExtinctionRule is null || !removeAll && g.ExtinctionRule is not ("I" or "F" or "A" or "B" or "C" or "R"))
-                && input.D.Any(d => g.d > d * (1 - input.ToleranceLength) && g.d < d * (1 + input.ToleranceLength)))]);
         }
+        // 261105Cl (監査 #31): X 線と中性子は運動学的に扱い (多重回折による禁制反射は考えない)、消滅則で消える反射をすべて除く
+        List<ReciprocalLattice> lattices = [.. crystals.Select(c => new ReciprocalLattice(c, source != WaveSource.Electron || input.IgnoreProhibited))];
+        // スポットごとの、合う反射の長さの範囲 (ダイレクトスポットには無い)
+        (double Min, double Max)[] lengths = [.. input.D.Select(d => d > 0 && double.IsFinite(d) ? (1 / (d * (1 + input.ToleranceLength)), 1 / (d * (1 - input.ToleranceLength))) : (double.NaN, double.NaN))];
+        // 数が上限を超えるときは、短いほうの反射だけを使う (Listed までは全部ある)
+        List<(ReciprocalLattice.Point[] Points, double Listed)> reflections = [.. lattices.Select(lattice =>
+        {
+            var points = lattice.InShells(lengths, MaxSeedReflections, out bool limited);
+            return (points, limited ? points.Length == 0 ? 0 : points[^1].Length : double.PositiveInfinity);
+        })];
+        bool incomplete = false;
         //var obsSpots = dataSet.DataTableSpot.Spots; // 261231Cl 変更前 (使っていなかった)
         // 261231Cl 追加: 相ごとの、結晶を自分自身に重ねる回転 (恒等を含む。同じ方位の候補をまとめるのに使う)
         List<Matrix3D[]> rotations = [.. crystals.Select(c => (Matrix3D[])[Matrix3D.IdentityMatrix, .. EbsdDictionaryIndexer.GetProperRotations(c) ?? []])];
@@ -1651,10 +1655,13 @@ public partial class FormSpotIDV2 : FormBase
                 // 旧: var cand = getRotationCandidatesFrom2Spots2(...).OrderByDescending(c => c.Indices.Length).ToList();
                 //var cand = getRotationCandidatesFrom2Spots2(vec[id].ToArray(), v2.ToArray(), exceptedIndices); // 261105Cl 変更前
                 //var cand = getRotationCandidatesFrom2Spots2(vec[id].ToArray(), v2.ToArray(), exceptedIndices, crystals[id].Symmetry); // 261105Cl 変更 (監査 I8): その結晶の対称性で代表指数を選ぶ // 261231Cl 変更前
-                var cand = getRotationCandidatesFrom2Spots2(vec[id].ToArray(), input, exceptedIndices, rotations[id]); // 261231Cl 変更
+                var cand = getRotationCandidatesFrom2Spots2(lattices[id], reflections[id], lengths, input, exceptedIndices, rotations[id], ref incomplete); // 261231Cl 変更
                 if (cand == null)//260801Cl 追加: Stop 押下時は null が返る (旧実装はここで NullReferenceException になっていた)
                     return [];
-                cand.Sort(compareGrain);
+                //cand.Sort(compareGrain); // 261231Cl 変更前
+                // 261231Cl 変更: 足す粒は、まだ説明されていないスポットの多いものから
+                int added(Grain g) => exceptedIndices == null ? 0 : g.Indices.Count(o => !exceptedIndices.Contains(o.No));
+                cand.Sort((g1, g2) => added(g2).CompareTo(added(g1)) is int c && c != 0 ? c : compareGrain(g1, g2));
                 var cosTolerance = Math.Cos(input.ToleranceAngle); // 261111Cl 追加: ループ不変。対ごとに求めていた // 261231Cl 変更: ToleranceAngle → input.ToleranceAngle
                 for (int j = 0; j < cand.Count; j++)
                 {
@@ -1668,7 +1675,12 @@ public partial class FormSpotIDV2 : FormBase
                     //  (1 つの晶帯のスポットだけでは、晶帯軸のまわりに 180° 回した方位と区別できず、正しい方のほうが捨てられて一覧に出ないことがあった)
                     //var rj = cand[j].Rotation;
                     if (backgroundWorkerSpotID.CancellationPending) return []; // 261231Cl 追加
-                    if (j == MaxCandidates) { cand.RemoveRange(j, cand.Count - j); break; } // 261231Cl 追加
+                    if (j == MaxCandidates) // 261231Cl 追加
+                    {
+                        incomplete |= added(cand[j]) == added(cand[0]) && cand[j].Indices.Length == cand[0].Indices.Length; // 最良のものと同じ数のスポットに合う方位を捨てる
+                        cand.RemoveRange(j, cand.Count - j);
+                        break;
+                    }
                     Matrix3D[] equivalents = [.. rotations[id].Select(s => cand[j].Rotation * s)];
                     int w = j + 1;
                     for (int k = j + 1; k < cand.Count; k++)
@@ -1700,8 +1712,7 @@ public partial class FormSpotIDV2 : FormBase
                     cand[j].Crystal = phases[id].Effective; // 261126Cl 変更: 作業用ではなく、同定に使った主画面の結晶 (編集中の値なら編集中の結晶)
                     cand[j].CrystalName = crystals[id].Name; // 261105Cl
                     //cand[j].Spots = crystals[id].Crystallites.GetSpotPosition(Detector, cand[j].Rotation); // 261105Cl // 261231Cl 変更前
-                    var rotation = cand[j].Rotation; // 261231Cl 変更: 予測スポットは、表示するときに初めて計算する
-                    cand[j].PredictSpots = () => crystals[id].Crystallites.GetSpotPosition(Detector, rotation);
+                    cand[j].PredictSpots = g => predictSpots(crystals[id], lattices[id], Detector, g); // 261231Cl 変更: 予測スポットは、表示するときに初めて計算する
                 }
                 return cand;
             });
@@ -1757,7 +1768,7 @@ public partial class FormSpotIDV2 : FormBase
                                 candidates2.Add([.. candidates[i], cand[k]]); // 261230Cl 変更
                     }
                     if (candidates2.Count == before) finished.Add(candidates[i]); // 261231Cl 追加
-                    if (backgroundWorkerSpotID.CancellationPending) return []; // 261231Cl 追加
+                    if (backgroundWorkerSpotID.CancellationPending) return new([], false); // 261231Cl 追加
                 } // 261231Cl
                 candidates = candidates2;
             }
@@ -1776,7 +1787,24 @@ public partial class FormSpotIDV2 : FormBase
         //    return c1.Sum(g => g.Indices.Length);
         //}).ToList();
         candidates.Sort(compareCandidate);
-        return candidates;
+        //return candidates; // 261231Cl 変更前
+        return new(candidates, incomplete); // 261231Cl 変更
+    }
+
+    /// <summary>261231Cl 追加: 粒の方位で現れるスポットの位置。エワルド球の近くの反射だけを調べるので、大きな単位胞でも検出器の端まで求まる
+    /// (以前は短いほうから 25000 個までの反射だけを調べていた)。割り当てた反射は必ず調べる</summary>
+    private static Vector3D[] predictSpots(Crystal crystal, ReciprocalLattice lattice, AreaDetector detector, Grain grain)
+    {
+        double radius = 1 / detector.WaveLength;
+        double x = Math.Max(Math.Abs(detector.Center.X), Math.Abs(detector.ImageWidth - detector.Center.X)) * detector.Resolution;
+        double y = Math.Max(Math.Abs(detector.Center.Y), Math.Abs(detector.ImageHeight - detector.Center.Y)) * detector.Resolution;
+        double gMax = 2 * radius * Math.Sin(Math.Atan(Math.Sqrt(x * x + y * y) / detector.CameraLength) / 2); // 検出器の最も遠い隅
+        var m = grain.Rotation;
+        var reflections = lattice.NearSphere(radius * m.E31, radius * m.E32, radius * m.E33, 2 / crystal.GrainSize, gMax, MaxPredictedSpots)
+            .Select(g => new Vector3D(g.X, g.Y, g.Z, false) { Index = (g.H, g.K, g.L) })
+            .Concat(grain.Indices.Select(o => new Vector3D(o.H * crystal.A_Star + o.K * crystal.B_Star + o.L * crystal.C_Star) { Index = (o.H, o.K, o.L) })).DistinctBy(g => g.Index);
+        crystal.Crystallites.SetGVector(detector, false, true, false, [.. reflections]);
+        return crystal.Crystallites.GetSpotPosition(detector, m);
     }
 
     /// <summary>260801Cl 追加: Grain の決定論的な比較。①割当スポット数 降順 → ②平均二乗残差 昇順 →
@@ -1835,41 +1863,39 @@ public partial class FormSpotIDV2 : FormBase
     //private List<Grain> getRotationCandidatesFrom2Spots2(Vector3D[] vectorOfG, Vector3DBase[] obsSpotsReciprocal, int[] exceptedIndices = null, Symmetry? symmetry = null) // 261231Cl 変更前
     // 261231Cl 変更: symmetry を rotations (結晶を自分自身に重ねる回転) に替えた。代表指数の判定は反転・鏡映で重なる面も同じとみなすが、方位は回転だけなので、
     //  回転で重ならない面 (三斜晶の g と -g など) の一方が試されず、正しい方位に届かないことがあった
-    private List<Grain> getRotationCandidatesFrom2Spots2(Vector3D[] vectorOfG, IdentificationInput input, int[] exceptedIndices, Matrix3D[] rotations)
+    private List<Grain> getRotationCandidatesFrom2Spots2(ReciprocalLattice lattice, (ReciprocalLattice.Point[] Points, double Listed) reflections, (double Min, double Max)[] lengths,
+        IdentificationInput input, int[] exceptedIndices, Matrix3D[] rotations, ref bool incomplete)
     {
-        var (obsSpotsReciprocal, toleranceLength, toleranceAngle) = (input.Spots, input.ToleranceLength, input.ToleranceAngle); // 261231Cl 追加
+        var (points, listed) = reflections; // 261231Cl 追加
+        var (obsSpotsReciprocal, toleranceAngle) = (input.Spots, input.ToleranceAngle); // 261231Cl 追加
         //var sym = symmetry ?? FormMain.Crystal.Symmetry; // 261105Cl 追加 (省略時は従来どおり主窓の結晶。Symmetry は構造体) // 261231Cl 変更前
         // 261231Cl 追加: 回転で重なる g のうちの代表 (成分を X・Y・Z の順に比べて最大のもの) か
-        static bool isRepresentative(Vector3D g, Matrix3D[] group)
+        static bool isRepresentative(in ReciprocalLattice.Point g, Matrix3D[] group)
         {
             double eps = 1E-6 * g.Length;
-            return !group.Any(s =>
+            foreach (var s in group)
             {
-                var d = s * g - g;
-                return Math.Abs(d.X) > eps ? d.X > 0 : Math.Abs(d.Y) > eps ? d.Y > 0 : d.Z > eps;
-            });
-        }
-        //各obsSpotに対する候補となるgVectorsを定義しておく (261230Cl 訂正)
-        var gVectors = new List<List<Vector3D>>();
-        for (int i = 0; i < obsSpotsReciprocal.Length; i++)
-        {
-            gVectors.Add(new List<Vector3D>());
-            //indexで指定されたd_spacingに近いg_vectorを探す
-            //var d = dataSet.DataTableSpot.Dscacing[i]; // 261231Cl 変更前 (2 行)
-            //gVectors[i].AddRange(vectorOfG.Where(g => g.d > d * (1 - ToleranceLength) && g.d < d * (1 + ToleranceLength)).ToArray());
-            var d = input.D[i]; // 261231Cl 変更
-            gVectors[i].AddRange(vectorOfG.Where(g => g.d > d * (1 - toleranceLength) && g.d < d * (1 + toleranceLength)));
-        }
-
-        exceptedIndices ??= Array.Empty<int>();
-        var obsSpotsReciprocal2 = new List<Vector3DBase>();
-        var gVectors2 = new List<List<Vector3D>>();
-        for (int i = 0; i < obsSpotsReciprocal.Length; i++)
-            if (!exceptedIndices.Contains(i))
-            {
-                obsSpotsReciprocal2.Add(obsSpotsReciprocal[i]);
-                gVectors2.Add(gVectors[i]);
+                double dx = s.E11 * g.X + s.E12 * g.Y + s.E13 * g.Z - g.X, dy = s.E21 * g.X + s.E22 * g.Y + s.E23 * g.Z - g.Y, dz = s.E31 * g.X + s.E32 * g.Y + s.E33 * g.Z - g.Z;
+                if (Math.Abs(dx) > eps ? dx > 0 : Math.Abs(dy) > eps ? dy > 0 : dz > eps) return false;
             }
+            return true;
+        }
+        // 261231Cl 変更前: スポットごとに、長さの合う反射の一覧 (gVectors) を作り、使用済みのスポットを除いた一覧 (obsSpotsReciprocal2・gVectors2) を別に作っていた
+        // 261231Cl 変更: 反射は長さの順に並んでいるので、スポットごとに番号の範囲だけを持つ
+        int firstLonger(double length) // length より長い最初の反射の番号
+        {
+            int low = 0, high = points.Length;
+            while (low < high)
+            {
+                int mid = (low + high) / 2;
+                if (points[mid].Length > length) high = mid; else low = mid + 1;
+            }
+            return low;
+        }
+        (int Start, int End)[] range = [.. lengths.Select(l => l.Max > 0 ? (firstLonger(l.Min), firstLonger(l.Max)) : (0, 0))];
+        var explained = new bool[obsSpotsReciprocal.Length]; // ほかの粒がすでに説明しているスポット
+        foreach (var no in exceptedIndices ?? []) explained[no] = true;
+        int[] rest = [.. Enumerable.Range(0, obsSpotsReciprocal.Length).Where(k => !explained[k])];
 
         // 261231Cl 変更: 組にする 2 つのスポットを先に並べ、方位の数を見積もってから作る (以前は表の順に、最初の 12 個のスポットの全部の組を使っていた)
         //for (int max = 1; max < obsSpotsReciprocal2.Count; max++)
@@ -1879,66 +1905,78 @@ public partial class FormSpotIDV2 : FormBase
         //    if (max > 10 && mList.Any())
         //        break;
         //}
-        var pairs = new List<(int I, int Max, double Angle, double Count)>();
-        for (int max = 1; max < obsSpotsReciprocal2.Count; max++)
-            for (int i = 0; i < max; i++)
+        var pairs = new List<(int I, int J, int Max, double Angle, double Count, bool Partial)>(); // Partial: 反射の一部が一覧に無い
+        for (int max = 1; max < rest.Length; max++)
+            for (int n = 0; n < max; n++)
             {
-                var angle = Vector3DBase.AngleBetVectors(obsSpotsReciprocal2[i], obsSpotsReciprocal2[max]);//i番目のスポットと、j番目のスポットのなす角度
+                int i = rest[n], j = rest[max];
+                var angle = Vector3DBase.AngleBetVectors(obsSpotsReciprocal[i], obsSpotsReciprocal[j]);//2つのスポットのなす角度
                 if (angle > 30.0 / 180.0 * Math.PI && angle < 150.0 / 180.0 * Math.PI)
-                    pairs.Add((i, max, angle, (double)gVectors2[i].Count * gVectors2[max].Count * Math.Sin(angle) * toleranceAngle / rotations.Length));
+                    pairs.Add((i, j, max, angle, (double)(range[i].End - range[i].Start) * (range[j].End - range[j].Start) * Math.Sin(angle) * toleranceAngle / rotations.Length,
+                        lengths[i].Max > listed || lengths[j].Max > listed));
             }
-        // 大きな単位胞では外側のスポットの組が何百万もの方位に合うので、方位の少ない組から上限まで使う
+        // 大きな単位胞では外側のスポットの組が何百万もの方位に合うので、方位の少なそうな組から、作った方位の数が上限になるまで使う
         bool tooMany = pairs.Where(p => p.Max <= 11).Sum(p => p.Count) > MaxTrialOrientations;
-        if (tooMany)
-        {
-            double sum = 0;
-            pairs = [.. pairs.Where(p => p.Count > 0).OrderBy(p => p.Count).TakeWhile((p, n) => (sum += p.Count) <= MaxTrialOrientations || n == 0)];
-        }
+        if (tooMany) pairs = [.. pairs.Where(p => p.Count > 0).OrderBy(p => p.Partial).ThenBy(p => p.Count)];
 
         var mList = new List<Matrix3D>();
-        int previousMax = 0;
-        foreach (var (i, max, angle, _) in pairs)
+        int previousMax = 0, completed = 0;
+        long comparisons = 0;
+        bool cut = false;
+        double cosFixed = Math.Cos(1E-6);
+        foreach (var (i, j, max, angle, _, partial) in pairs)
         {
-            if (!tooMany && max > 11 && max != previousMax && mList.Count > 0) break; // 12 個目のスポットまでで方位が見つかれば終わる (以前と同じ)
+            // 12 個目のスポットまでで方位が見つかれば終わる (以前と同じ)
+            if (comparisons > MaxComparisons || (tooMany ? mList.Count >= MaxTrialOrientations : max > 11 && max != previousMax && mList.Count > 0)) break;
             previousMax = max;
-            var vX1 = Vector3DBase.VectorProduct(obsSpotsReciprocal2[i], obsSpotsReciprocal2[max]).Normarize();
-            var vY1 = (obsSpotsReciprocal2[i].Normarize() + obsSpotsReciprocal2[max].Normarize()).Normarize();
+            var vX1 = Vector3DBase.VectorProduct(obsSpotsReciprocal[i], obsSpotsReciprocal[j]).Normarize();
+            var vY1 = (obsSpotsReciprocal[i].Normarize() + obsSpotsReciprocal[j].Normarize()).Normarize();
             var m1Inverse = new Matrix3D(vX1, vY1, Vector3DBase.VectorProduct(vX1, vY1)).Inverse();
-            foreach (var vec1 in gVectors2[i].Where(g => isRepresentative(g, rotations)))
+            double cosMax = Math.Cos(angle - toleranceAngle), cosMin = Math.Cos(angle + toleranceAngle);
+            bool all = !partial;
+            for (int n1 = range[i].Start; n1 < range[i].End; n1++)
             {
                 if (backgroundWorkerSpotID.CancellationPending)
                     return null;
-                if (mList.Count > MaxTrialOrientations * 2) { searchTruncated = true; break; }
-                Matrix3D[] fixing = [.. rotations.Where(s => (s * vec1 - vec1).Length < 1E-6 * vec1.Length)]; // vec1 を動かさない回転。vec2 は、これで重なるものの 1 つだけでよい
-                foreach (Vector3D vec2 in gVectors2[max].Where(g => Math.Abs(angle - Vector3D.AngleBetVectors(g, vec1)) < toleranceAngle && (fixing.Length == 1 || isRepresentative(g, fixing))))
+                if (comparisons > MaxComparisons || mList.Count > MaxTrialOrientations * 2) { all = false; break; }
+                var g1 = points[n1];
+                if (!isRepresentative(g1, rotations)) continue;
+                comparisons += range[j].End - range[j].Start;
+                Matrix3D[] fixing = [.. rotations.Where(s => (s.E11 * g1.X + s.E12 * g1.Y + s.E13 * g1.Z) * g1.X + (s.E21 * g1.X + s.E22 * g1.Y + s.E23 * g1.Z) * g1.Y
+                    + (s.E31 * g1.X + s.E32 * g1.Y + s.E33 * g1.Z) * g1.Z > cosFixed * g1.Length * g1.Length)]; // g1 を動かさない回転。g2 は、これで重なるものの 1 つだけでよい
+                Vector3DBase vec1 = null;
+                for (int n2 = range[j].Start; n2 < range[j].End; n2++)
                 {
+                    ref readonly var g2 = ref points[n2];
+                    double dot = g1.X * g2.X + g1.Y * g2.Y + g1.Z * g2.Z, product = g1.Length * g2.Length;
+                    if (dot <= cosMin * product || dot >= cosMax * product || fixing.Length > 1 && !isRepresentative(g2, fixing)) continue;
+                    vec1 ??= new Vector3DBase(g1.X, g1.Y, g1.Z).Normarize();
+                    var vec2 = new Vector3DBase(g2.X, g2.Y, g2.Z);
                     var vX2 = Vector3DBase.VectorProduct(vec1, vec2).Normarize();
-                    var vY2 = (vec1.Normarize() + vec2.Normarize()).Normarize();
+                    var vY2 = (vec1 + vec2.Normarize()).Normarize();
                     mList.Add(new Matrix3D(vX2, vY2, Vector3DBase.VectorProduct(vX2, vY2)) * m1Inverse);
                 }
             }
+            if (all) completed++; else cut = true;
         }
+        // 方位の少なそうな組から使うときは、12 個のスポットの組の数 (66) だけ調べ終えていれば足りるとみなす
+        incomplete |= tooMany ? completed < Math.Min(pairs.Count, 66) : cut;
 
-        // 261231Cl 追加: 最も近い反射を探すための表。X の順に並べ、許容の角度・長さに入りうる距離 (Reach) の範囲だけを見る (それより遠い反射は、最も近くても採らない)
-        var nearby = gVectors.Select((list, k) =>
-        {
-            Vector3D[] sorted = [.. list.OrderBy(g => g.X)];
-            double q = obsSpotsReciprocal[k].Length, cos = Math.Cos(toleranceAngle * 2);
-            double reach = sorted.Length == 0 ? 0 : sorted.Max(g => Math.Sqrt(Math.Max(0, q * q + g.Length2 - 2 * q * g.Length * cos))) * (1 + 1E-9);
-            return (Sorted: sorted, X: sorted.Select(g => g.X).ToArray(), Y: sorted.Select(g => g.Y).ToArray(), Z: sorted.Select(g => g.Z).ToArray(), Reach: reach);
-        }).ToArray();
-
-        // 261231Cl 追加: 方位が多いときは、そのまま重ねて多くのスポットに合うもの (同数なら残差の小さいもの) だけを精密化する
+        // 261231Cl 追加: 方位が多いときは、そのまま重ねて多くのスポット (足す粒では、まだ説明されていないスポット) に合うもの、同数なら残差の小さいものだけを精密化する
+        double cosMatch = Math.Cos(toleranceAngle * 2);
         if (mList.Count > MaxRefinedOrientations)
         {
-            var score = new (int Count, double Deviation)[mList.Count];
+            var score = new (int New, int Count, double Deviation)[mList.Count];
             Parallel.For(0, mList.Count, (n, state) =>
             {
                 if (backgroundWorkerSpotID.CancellationPending) { state.Stop(); return; }
                 var (found, _, _, deviation) = match(mList[n]);
-                score[n] = (found.Count, deviation);
+                score[n] = (found.Count(o => !explained[o.No]), found.Count, deviation);
             });
-            mList = [.. Enumerable.Range(0, mList.Count).OrderByDescending(n => score[n].Count).ThenBy(n => score[n].Deviation).Take(MaxRefinedOrientations).Select(n => mList[n])];
+            int[] order = [.. Enumerable.Range(0, mList.Count).OrderByDescending(n => score[n].New).ThenByDescending(n => score[n].Count).ThenBy(n => score[n].Deviation)];
+            var (best, dropped) = (score[order[0]], score[order[MaxRefinedOrientations]]);
+            incomplete |= (dropped.New, dropped.Count) == (best.New, best.Count); // 最良のものと同じ数のスポットに合う方位を捨てる
+            mList = [.. order.Take(MaxRefinedOrientations).Select(n => mList[n])];
         }
 
         var candidates = new List<Grain>();
@@ -1969,7 +2007,8 @@ public partial class FormSpotIDV2 : FormBase
 
             lock (lockObj)
             {
-                if (indices.Count > 1)
+                //if (indices.Count > 1) // 261231Cl 変更前
+                if (indices.Count > 1 && indices.Exists(o => !explained[o.No])) // 261231Cl 変更: 足す粒は、まだ説明されていないスポットを含むものだけ
                     candidates.Add(new Grain(result.Inverse(), residual, indices.ToArray()));
                 // 260801Cl 変更: IsBusy 判定を追加。マクロからの同期実行では BackgroundWorker が走っていないため、
                 // ReportProgress は AsyncOperation を介さず呼び出しスレッド (並列ワーカー) 上で直接発火し、
@@ -1983,42 +2022,26 @@ public partial class FormSpotIDV2 : FormBase
 
         return candidates;
 
-        // 261231Cl 追加: 方位 m で、観測したスポットのそれぞれに最も近い反射を割り当てるローカル関数 (許容角度の 2 倍以内。1 つの反射は 1 回だけ使う)
+        // 261231Cl 追加: 方位 m で、観測したスポットのそれぞれに、長さと角度 (許容角度の 2 倍以内) の条件に合う最も近い反射を割り当てるローカル関数。1 つの反射は 1 回だけ使う
+        //  (以前は、角度を見ずに最も近い反射を選び、それが角度の条件に外れると、条件に合う次の反射があっても捨てていた)
         (List<(int No, int H, int K, int L)> Found, List<Vector3DBase> Observed, List<Vector3DBase> Reference, double Deviation) match(Matrix3D m)
         {
             var found = new List<(int No, int H, int K, int L)>();
             var obsList = new List<Vector3DBase>();
             var refList = new List<Vector3DBase>();
+            var used = new HashSet<(int H, int K, int L)>();
             double deviation = 0;
             for (int k = 0; k < obsSpotsReciprocal.Length; k++)
             {
-                var (sorted, gx, gy, gz, reach) = nearby[k];
-                if (sorted.Length == 0) continue;
+                if (!(lengths[k].Max > 0)) continue;
                 if (backgroundWorkerSpotID.CancellationPending) break;
                 var obsV = m * obsSpotsReciprocal[k];
-                double ox = obsV.X, oy = obsV.Y, oz = obsV.Z;
-                //最も近いgVectorを探す
-                var min = double.PositiveInfinity;
-                Vector3D v2 = null;
-                int l = Array.BinarySearch(gx, ox - reach);
-                if (l < 0) l = ~l;
-                while (l > 0 && gx[l - 1] >= ox - reach) l--; // 同じ X が並ぶとき
-                for (; l < gx.Length && gx[l] <= ox + reach; l++)
-                {
-                    double dx = gx[l] - ox, dy = gy[l] - oy, dz = gz[l] - oz, temp = dx * dx + dy * dy + dz * dz;
-                    if (min > temp && !refList.Contains(sorted[l]))
-                    {
-                        v2 = sorted[l];
-                        min = temp;
-                    }
-                }
-                if (v2 != null && Vector3DBase.AngleBetVectors(obsV, v2) < toleranceAngle * 2)//許容角度であれば、リストに追加
-                {
-                    found.Add((k, v2.Index.h, v2.Index.k, v2.Index.l));
-                    obsList.Add(obsSpotsReciprocal[k]);
-                    refList.Add(v2);
-                    deviation += min;
-                }
+                if (!lattice.TryFindNearest(obsV.X, obsV.Y, obsV.Z, lengths[k].Min, lengths[k].Max, cosMatch, used, out var g, out double distance2)) continue;
+                used.Add((g.H, g.K, g.L));
+                found.Add((k, g.H, g.K, g.L));
+                obsList.Add(obsSpotsReciprocal[k]);
+                refList.Add(new Vector3DBase(g.X, g.Y, g.Z));
+                deviation += distance2;
             }
             return (found, obsList, refList, deviation);
         }
@@ -2069,7 +2092,8 @@ public partial class FormSpotIDV2 : FormBase
     #region Grain クラス
     public class Grain // 260801Cl 変更: IComparable の実装を撤去 (下記コメント参照)。旧: public class Grain : IComparable
     {
-        public Matrix3D Rotation;
+        //public Matrix3D Rotation; // 261231Cl 変更前
+        public Matrix3D Rotation { get; set { field = value; spots = null; } } // 261231Cl 変更: 方位を変えたら (精密化)、予測スポットを計算し直す
         public double Residual;
 
         /// <summary>観測された回折スポット配列に対して、このGrainで説明可能であったindicesのリスト</summary>
@@ -2077,8 +2101,9 @@ public partial class FormSpotIDV2 : FormBase
 
         /// <summary>このGrainによって出現する全てのスポットの位置(x,y)と強度(z)</summary>
         //public Vector3D[] Spots; // 261231Cl 変更前
-        public Vector3D[] Spots => field ??= PredictSpots?.Invoke() ?? []; // 261231Cl 変更
-        internal Func<Vector3D[]> PredictSpots; // 261231Cl 追加
+        public Vector3D[] Spots => spots ??= PredictSpots?.Invoke(this) ?? []; // 261231Cl 変更
+        private Vector3D[] spots; // 261231Cl 追加
+        internal Func<Grain, Vector3D[]> PredictSpots; // 261231Cl 追加
 
         public int ID;
         public string CrystalName;
@@ -2124,40 +2149,10 @@ public partial class FormSpotIDV2 : FormBase
     {
         try
         {
-            scalablePictureBoxAdvanced.Symbols.RemoveAll(s => s.Tag == tagCalcSpot);//まず、全部削除
-
-            var calcSpots = new List<ScalablePictureBox.Symbol>();
-            //260422Cl Miller-Bravais 判定はループ外で一度だけ取得
-            //var useMB = FormMain.MillerBravaisActive; // 261126Cl 変更前: 主画面の結晶の晶系で決めていた (別の相の粒にも同じ表記)
-            // 261126Cl 変更: 4 指数にするかは粒の相の晶系で決める (主画面の結晶とは別の相の粒もある)
-            bool useMB(Grain grain) => grain?.Phase is { } ph ? FormMain.UseMillerBravais && SymmetryStatic.MillerBravaisCapable(ph.Series) : FormMain.MillerBravaisActive;
+            showPredictedSpots(); // 261231Cl 変更: 図形を作る所を下のメソッドへ分けた (精密化の後にも使う)
             string zoneAxis = null; // 261126Cl 追加: 主画面へ方位を書いたときだけ、その晶帯軸を題にする
-            if (dataGridViewGrains.SelectedRows.Count > 1)
-            {
-                foreach (DataGridViewRow r in dataGridViewGrains.Rows)
-                {
-                    //if (r.Selected && r.Cells != null && r.Cells.Count > 0 && r.Cells[0] != null && r.Cells[0].Value != null) // 261230Cl 変更前
-                    if (r.Selected && r.Cells is [{ Value: { } value }, ..]) // 261230Cl 変更
-                    {
-                        //var n = (int)r.Cells[0].Value; // 261230Cl 変更前
-                        var n = (int)value; // 261230Cl 変更
-                        var g = (Grain)dataSet.DataTableGrain.Rows[n]["Grain"];
-                        var name = (string)dataSet.DataTableGrain.Rows[n]["CrystalName"];
-                        //シンボルを更新
-                        foreach (var spot in g.Spots)
-                        {
-                            var s = new ScalablePictureBox.Symbol(
-                                $"{name}{n}: {FormMain.PlaneString(spot.Index.h, spot.Index.k, spot.Index.l, useMB(g))}", // 261126Cl useMB → useMB(g)
-                                new PointD(spot.X, spot.Y),
-                                Color.LightGreen, Color.DarkGreen, 5);
-                            s.Tag = tagCalcSpot;
-
-                            calcSpots.Add(s);
-                        }
-                    }
-                }
-            }
-            else if (bindingSourceGrains.Current != null)
+            //if (dataGridViewGrains.SelectedRows.Count > 1) { … } else // 261231Cl 変更前
+            if (dataGridViewGrains.SelectedRows.Count <= 1 && bindingSourceGrains.Current != null) // 261231Cl 変更
             {
                 var g = (Grain)((DataRowView)bindingSourceGrains.Current).Row["Grain"];
 
@@ -2172,17 +2167,6 @@ public partial class FormSpotIDV2 : FormBase
                 foreach (var (No, H, K, L) in g.Indices)
                     dataSet.DataTableSpot.SetHKL(No, $" {H} {K} {L}");
                 skipEvent = false;
-
-                //シンボルを更新
-                foreach (var spot in g.Spots)
-                {
-                    var s = new ScalablePictureBox.Symbol(
-                       FormMain.PlaneString(spot.Index.h, spot.Index.k, spot.Index.l, useMB(g)),                                                             // 260422Cl Miller-Bravais 4 指数対応 (useMB は呼出元で hoist) // 261126Cl useMB → useMB(g)
-                       new PointD(spot.X, spot.Y),
-                        Color.LightGreen, Color.DarkGreen, 5);
-                    s.Tag = tagCalcSpot;
-                    calcSpots.Add(s);
-                }
 
                 // 261105Cl 追加 (監査 I11): 複数の結晶で同定したとき、粒の結晶が主窓の結晶と違えば、主窓のリストでその結晶を選んでから方位を設定する
                 //  (FormSpotIDv1Results のダブルクリックと同じ選び方)。旧は別の結晶の粒の方位を主窓の結晶に設定し、晶帯軸の表示・精密化もその結晶で行っていた
@@ -2221,7 +2205,6 @@ public partial class FormSpotIDV2 : FormBase
                 }
             }
 
-            scalablePictureBoxAdvanced.Symbols.AddRange(calcSpots);
             //scalablePictureBoxAdvanced.Title = (FormMain.CurrentZoneAxis, new Font(WineCompat.Resolve("Arial"), 20f), Color.White, Color.Red); //260610Cl Wine時フォント切替 // 261126Cl 変更前
             // 261126Cl 変更: 主画面へ方位を書かなかった (別の相・複数の粒・同定の後に編集した) ときは、主画面の晶帯軸を題にしない
             scalablePictureBoxAdvanced.Title = zoneAxis is null ? default : (zoneAxis, new Font(WineCompat.Resolve("Arial"), 20f), Color.White, Color.Red);
@@ -2230,6 +2213,24 @@ public partial class FormSpotIDV2 : FormBase
             //scalablePictureBoxAdvanced.Refresh(); //上のイベントで呼ばれるので、コメントアウト
         }
         catch { }
+    }
+
+    /// <summary>261231Cl 追加: 選んでいる粒の予測スポットの図形を作り直す (bindingSourceGrains_CurrentChanged から分けた)。表示の有無は checkBoxShowObsSpots_CheckedChanged で決める</summary>
+    private void showPredictedSpots()
+    {
+        scalablePictureBoxAdvanced.Symbols.RemoveAll(s => s.Tag == tagCalcSpot);//まず、全部削除
+        // 粒と、図形の名札の前に付ける文字 (2 つ以上の粒を選んでいるときだけ、結晶の名前と番号)
+        IEnumerable<(Grain Grain, string Prefix)> selected = dataGridViewGrains.SelectedRows.Count > 1
+            ? dataGridViewGrains.Rows.Cast<DataGridViewRow>().Where(r => r.Selected && r.Cells is [{ Value: not null }, ..]).Select(r => (int)r.Cells[0].Value)
+                .Select(n => ((Grain)dataSet.DataTableGrain.Rows[n]["Grain"], $"{dataSet.DataTableGrain.Rows[n]["CrystalName"]}{n}: "))
+            : bindingSourceGrains.Current is DataRowView view ? [((Grain)view.Row["Grain"], "")] : [];
+        foreach (var (g, prefix) in selected.ToList())
+        {
+            // 261126Cl 変更: 4 指数にするかは粒の相の晶系で決める (主画面の結晶とは別の相の粒もある)
+            bool useMB = g.Phase is { } ph ? FormMain.UseMillerBravais && SymmetryStatic.MillerBravaisCapable(ph.Series) : FormMain.MillerBravaisActive;
+            scalablePictureBoxAdvanced.Symbols.AddRange(g.Spots.Select(spot => new ScalablePictureBox.Symbol(
+                prefix + FormMain.PlaneString(spot.Index.h, spot.Index.k, spot.Index.l, useMB), new PointD(spot.X, spot.Y), Color.LightGreen, Color.DarkGreen, 5) { Tag = tagCalcSpot }));
+        }
     }
 
     #endregion
@@ -2635,6 +2636,9 @@ public partial class FormSpotIDV2 : FormBase
             scalablePictureBoxAdvanced.Refresh(); // 261105Cl 追加 // 261105Cl 字下げ
         }
 
+        showPredictedSpots(); // 261231Cl 追加: 予測スポットの図形も、精密化した方位に合わせる
+        checkBoxShowObsSpots_CheckedChanged(this, EventArgs.Empty); // 261231Cl 追加
+
         // FormMain.FormDiffractionSimulator.Thickness = bestThickness; // 261118Cl 変更前: 主窓の結晶が替わっていても厚さを書いていた
         if (applied) FormMain.FormDiffractionSimulator.Thickness = bestThickness; // 261118Cl 変更 (codex2 第 6 回): 方位と同じ所属の判定
         toolStripProgressBar.Value = toolStripProgressBar.Maximum; // 261221Ch 追加: 途中の通知は数方向おき
@@ -2854,11 +2858,9 @@ public partial class FormSpotIDV2 : FormBase
         clearStatusLabel();
         //var candidates = identifySpots(crystals); // 261126Cl 変更前
         //var candidates = identifySpots(phases); // 261126Cl // 261231Cl 変更前
-        var candidates = identifySpots(captureIdentificationInput(phases)); // 261231Cl 変更
-        if (candidates == null)
-            return 0;
-        setCandidates(candidates);
-        return candidates.Count;
+        var result = identifySpots(captureIdentificationInput(phases)); // 261231Cl 変更
+        setCandidates(result); // 261231Cl 変更 (旧: candidates が null なら 0 を返し、setCandidates(candidates))
+        return result.Candidates.Count; // 261231Cl 変更
     }
 
     /// <summary>検出済みスポットの個数。</summary>
@@ -2866,6 +2868,9 @@ public partial class FormSpotIDV2 : FormBase
 
     /// <summary>同定された候補の個数。</summary>
     public int NumberOfCandidates => dataSet.DataTableCandidate.Rows.Count;
+
+    /// <summary>261231Cl 追加: 最後の同定で、合う方位が多すぎて一部しか調べられず、ほかにも同じくらいよい方位がありうるか</summary>
+    public bool SearchIncomplete { get; private set; }
 
     /// <summary>入射線のエネルギー。単位は X 線・電子線では keV、中性子線では meV。</summary>
     public double Energy { get => waveLengthControl1.Energy; set => waveLengthControl1.Energy = value; }

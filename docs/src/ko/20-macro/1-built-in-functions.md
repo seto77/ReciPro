@@ -248,6 +248,7 @@ for i in range(d.SimulateCBED()):
 | `MaxNumberOfGrains` | int | `MultiGrain` 이 `True` 일 때 탐색하는 결정립 방위의 최대 수 |
 | `NumberOfDetectedSpots` | int | 검출된 스폿 수(읽기 전용) |
 | `NumberOfCandidates` | int | 직전 `Identify()` 가 찾은 후보 수(읽기 전용) |
+| `SearchIncomplete` | bool | 직전 `Identify()` 에서 맞는 방위가 너무 많아(큰 단위 격자 또는 큰 `AcceptableError`) 일부만 조사했으며, 똑같이 잘 맞는 다른 방위가 있을 수 있는지(읽기 전용) |
 
 ---
 
@@ -368,7 +369,7 @@ ReciPro.StructureViewer.Export3DModel('D:/print/NaCl_edges.stl', maxSizeInMM=60,
 
 | 함수 | 설명 |
 |----------|-------------|
-| `ReciPro.ApiVersion` | 매크로 API 버전 (int). `ReciPro.ApiVersion >= 1` → `CrystalList.SelectByName`. `ReciPro.ApiVersion >= 2` → `DifSim.SimulateCBED`, TIFF, EMF. `ReciPro.ApiVersion >= 3` → `Dir.StereonetPosition`, `Crystal.ElectronTrajectoryStatistics`. `ReciPro.ApiVersion >= 4` → `STEM.HolzLayers`, `STEM.ElasticLimit`와 `STEM.TdsKernel`의 선택지 `"momentum"`을 삭제 |
+| `ReciPro.ApiVersion` | 매크로 API 버전 (int). `ReciPro.ApiVersion >= 1` → `CrystalList.SelectByName`. `ReciPro.ApiVersion >= 2` → `DifSim.SimulateCBED`, TIFF, EMF. `ReciPro.ApiVersion >= 3` → `Dir.StereonetPosition`, `Crystal.ElectronTrajectoryStatistics`. `ReciPro.ApiVersion >= 4` → `STEM.HolzLayers`, `STEM.ElasticLimit`와 `STEM.TdsKernel`의 선택지 `"momentum"`을 삭제, `SpotID.SearchIncomplete` 추가 |
 | `ReciPro.Sleep(ms)` | 지정한 밀리초만큼 대기 |
 
 ---

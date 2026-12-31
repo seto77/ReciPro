@@ -4,7 +4,7 @@
 #   (B) マニュアルにあり、実装に無い (綴りの誤り・改名の取り残し)
 #   (C) メソッドの引数の個数の食い違い (C# / [Help] / マニュアル)
 #   (D) ほかの言語の表が、英語版と違う関数を載せている (表のファイルが無い言語も)
-#   (E) 関数が、書いてあるクラスに無い
+#   (E) 関数が、書いてあるクラスに無い (クラスの名前の誤りも)
 # [Help] を解釈できないときも違反とする。
 # 説明の文に出る API でない語は KNOWN_OK に入れる。新しく出たら、中身を確かめてから足す。
 #
@@ -140,32 +140,13 @@ KNOWN_OK = {"#", "$", "ReciPro", "True", "False", "None", "Step", "Num", "filena
 # 説明の散文が参照する引数名は、実在するメソッドの引数なら可。戻り値の欄の名前と定数は明示で許す
 KNOWN_OK |= {a.split("=")[0].split()[-1] for mems in api.values() for _, _, cs in mems.values() for a in cs.split(",") if a.split("=")[0].split()}
 KNOWN_OK |= {"score", "reachable", "true"}
-KNOWN_OK |= {"HolzLayers", "ElasticLimit"}  # ApiVersion の欄が「版 4 で消した名前」として挙げる
+REMOVED = {"HolzLayers", "ElasticLimit"}  # ApiVersion の欄が「版 4 で消した名前」として挙げる
+KNOWN_OK |= REMOVED
 KNOWN_OK |= {"electron_trajectory", "stereonet", "pdf", "svg", "emf", "glb"}  # 説明の文が挙げる MCP のツール名と拡張子 (API の名前ではない)
 
 missing = sorted(f"{ns}.{n}" for ns, mems in api.items() for n in mems if n not in doc_names)
 extra = sorted({f"[{s}] `{t}`" for s, t, _ in toks
                 if re.fullmatch(r"[A-Za-z_]\w*", norm(t)) and norm(t) not in impl_names and norm(t) not in KNOWN_OK})
-
-argmap = {}
-for mems in api.values():
-    for n, (kind, help_args, cs_args) in mems.items():
-        if kind == "method":
-            argmap.setdefault(n, (help_args, cs_args))
-argbad = set()
-for s, t, _ in toks:
-    mm = re.match(r"^[#$]?\.?(?:\w+\.)?(\w+)\((.*)\)$", t.strip())
-    if not mm or mm.group(1) not in argmap:
-        continue
-    name, doc_args = mm.group(1), mm.group(2)
-    help_args, cs_args = argmap[name]
-    counts = [0 if a.strip() == "" else len(a.split(",")) for a in (help_args, cs_args, doc_args)]
-    # doc の散文では Fn() と引数省略で参照する慣例 → doc=0 かつ C#=Help の一致は許容
-    if counts[0] == counts[1] and counts[2] == 0:
-        continue
-    if len(set(counts)) != 1:
-        argbad.add(f"{name}:  C#=({cs_args})  [Help]=({help_args})  doc=({doc_args})")
-
 
 def report(title, items):
     print(f"\n--- {title}: {len(items)} 件 ---")
@@ -175,26 +156,39 @@ def report(title, items):
 
 report("(A) 実装にあり doc に名前が無い", missing)
 report("(B) doc にあり実装に無い", extra)
-report("(C) 引数個数の食い違い", argbad)
 
 
-def misplaced(path):
-    """前置き (DifSim. など) のクラスか、表の 1 列目で前置きが無ければ節のクラスに、その名前が無いもの。
+def check(path):
+    """(前置き (DifSim. など) のクラスか、表の 1 列目で前置きが無ければ節のクラスに、その名前が無いもの, 引数の個数がそのクラスのものと違うもの)。
     # は HRTEM・STEM・Potential のどれか、$ は HRTEM・STEM のどれか。"""
-    out, section = set(), []
+    wrong, argbad, section = set(), set(), []
     for ln in io.open(path, encoding="utf-8"):
         if ln.startswith("## "):
             section = [ns for ns in alias if re.search(rf"(?<![A-Za-z]){ns}(?![A-Za-z])", ln)]
         cell = re.match(r"\|\s*`.*?\s*\|", ln)
         for t in re.finditer(r"`([^`]+)`", ln):
             tok = t.group(1)
-            m = re.match(r"(?:(\w+|[#$])\.)?(\w+)(?:\(.*\))?$", tok.strip())
-            if not m or m.group(2) in KNOWN_OK or m.group(1) is None and not (cell and t.end() <= cell.end()):
+            m = re.match(r"(?:(\w+|[#$])\.)?(\w+)(?:\((.*)\))?$", tok.strip())
+            if not m or m.group(2) in (KNOWN_OK if m.group(1) is None else REMOVED):
                 continue
-            where = {None: section, "#": ["HRTEM", "STEM", "Potential"], "$": ["HRTEM", "STEM"]}.get(m.group(1), [m.group(1)] if m.group(1) in alias else [])
-            if where and not any(m.group(2) in api[ns] for ns in where):
-                out.add(f"`{tok}` ({' / '.join(where)} に無い)")
-    return out
+            prefix, name, args = m.groups()
+            if prefix is None:
+                where = section if cell and t.end() <= cell.end() else []
+            else:
+                where = {"#": ["HRTEM", "STEM", "Potential"], "$": ["HRTEM", "STEM"], "ReciPro": ["(global)"]}.get(prefix, [prefix])
+                if name in alias and prefix == "ReciPro":
+                    continue
+            if where and not any(name in api.get(ns, {}) for ns in where):
+                wrong.add(f"`{tok}` ({' / '.join(where)} に無い)")
+                continue
+            if args is None:
+                continue
+            counts = lambda x: len(x.split(",")) if x.strip() else 0
+            # 文の中では Fn() と引数を省いて書く慣例なので、マニュアルの 0 個は許す
+            found = [api[ns][name][1:] for ns in where or api if name in api[ns]]
+            if found and not any(counts(h) == counts(c) and counts(args) in (0, counts(c)) for h, c in found):
+                argbad.add(f"{tok}:  " + " / ".join(f"C#=({c}) [Help]=({h})" for h, c in found))
+    return wrong, argbad
 
 
 def table(path):
@@ -208,7 +202,7 @@ def table(path):
     return out
 
 
-en, langdiff, wrongcls = table(REF_MD), [], []
+en, langdiff, wrongcls, argbad = table(REF_MD), [], [], []
 for home in sorted(glob.glob(os.path.join(ROOT, "docs", "src", "*", "index.md"))): # 言語の一覧は、表紙のある場所から取る
     lang, p = os.path.basename(os.path.dirname(home)), os.path.join(os.path.dirname(home), "20-macro", "1-built-in-functions.md")
     if not os.path.exists(p):
@@ -216,7 +210,10 @@ for home in sorted(glob.glob(os.path.join(ROOT, "docs", "src", "*", "index.md"))
         continue
     t = table(p)
     langdiff += [f"{lang}: 無い {n} (引数 {c})" for n, c in en - t] + [f"{lang}: 余分 {n} (引数 {c})" for n, c in t - en]
-    wrongcls += [f"{lang}: {x}" for x in misplaced(p)]
+    wrong, bad = check(p)
+    wrongcls += [f"{lang}: {x}" for x in wrong]
+    argbad += [f"{lang}: {x}" for x in bad]
+report("(C) 引数の個数の食い違い", argbad)
 report("(D) 英語版と違う表", langdiff)
 report("(E) 書いてあるクラスに無い", wrongcls)
 
