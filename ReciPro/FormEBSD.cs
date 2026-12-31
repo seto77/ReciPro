@@ -3909,7 +3909,7 @@ public partial class FormEBSD : FormBase
                 manualDepths ?? [],
                 GetSelectedMasterPatternGridSize(),
                 BetheMethod.Solver.Eigen_Eigen,
-                32,
+                0, // 261231Cl 変更: 32 → 0 (全 CPU)
                 checkBoxNonLocalAbsorption.Checked,
                 checkBoxTDSBackground.Checked, // (260321Ch) UI 値をその場で request に束ねる
                 //260920Cl 変更 (作者指示): 吸収フラックス再注入を GUI から廃止したので常に false。
