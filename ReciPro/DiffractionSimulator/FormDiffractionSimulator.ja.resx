@@ -1039,7 +1039,7 @@ Beam/Top/Right の方向ガイド矢印を表示します。</value>
     <value>Yu Gothic UI, 9pt</value>
   </data>
   <data name="numericBoxPED_Step.HeaderText" xml:space="preserve">
-    <value>ステップ</value>
+    <value>分割数</value>
   </data>
   <data name="numericBoxPED_Step.ToolTip" xml:space="preserve">
     <value>歳差電子回折 (PED) シミュレーションで、
