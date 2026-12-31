@@ -3,7 +3,9 @@
 #   (A) 実装にあり、マニュアルに名前が無い
 #   (B) マニュアルにあり、実装に無い (綴りの誤り・改名の取り残し)
 #   (C) メソッドの引数の個数の食い違い (C# / [Help] / マニュアル)
-#   (D) ほかの言語の表が、英語版と違う関数を載せている
+#   (D) ほかの言語の表が、英語版と違う関数を載せている (表のファイルが無い言語も)
+#   (E) 関数が、書いてあるクラスに無い
+# [Help] を解釈できないときも違反とする。
 # 説明の文に出る API でない語は KNOWN_OK に入れる。新しく出たら、中身を確かめてから足す。
 #
 # usage: python .github/scripts/check_macro_docs.py   (リポの根で)
@@ -103,7 +105,7 @@ api["(global)"] = {mem[0]: mem[1:] for mem in own.get("Macro", [])}
 print(f"公開名: {sorted(api)}")
 print(f"[Help] 定義 {sum(len(v) for v in own.values())} 件 / 継承展開後の到達可能メンバー {sum(len(v) for v in api.values())} 件")
 for w in warns:
-    print(f"  [warn] {w}")
+    print(f"  [解釈できない] {w}")
 
 # ---- doc 側トークン ----
 def doc_tokens(path):
@@ -176,6 +178,25 @@ report("(B) doc にあり実装に無い", extra)
 report("(C) 引数個数の食い違い", argbad)
 
 
+def misplaced(path):
+    """前置き (DifSim. など) のクラスか、表の 1 列目で前置きが無ければ節のクラスに、その名前が無いもの。
+    # は HRTEM・STEM・Potential のどれか、$ は HRTEM・STEM のどれか。"""
+    out, section = set(), []
+    for ln in io.open(path, encoding="utf-8"):
+        if ln.startswith("## "):
+            section = [ns for ns in alias if re.search(rf"(?<![A-Za-z]){ns}(?![A-Za-z])", ln)]
+        cell = re.match(r"\|\s*`.*?\s*\|", ln)
+        for t in re.finditer(r"`([^`]+)`", ln):
+            tok = t.group(1)
+            m = re.match(r"(?:(\w+|[#$])\.)?(\w+)(?:\(.*\))?$", tok.strip())
+            if not m or m.group(2) in KNOWN_OK or m.group(1) is None and not (cell and t.end() <= cell.end()):
+                continue
+            where = {None: section, "#": ["HRTEM", "STEM", "Potential"], "$": ["HRTEM", "STEM"]}.get(m.group(1), [m.group(1)] if m.group(1) in alias else [])
+            if where and not any(m.group(2) in api[ns] for ns in where):
+                out.add(f"`{tok}` ({' / '.join(where)} に無い)")
+    return out
+
+
 def table(path):
     """表の 1 列目の (名前, 引数の個数)。前置き (DifSim. など) と引数の名前は言語で違ってよい。"""
     out = collections.Counter()
@@ -187,10 +208,16 @@ def table(path):
     return out
 
 
-en, langdiff = table(REF_MD), []
-for p in sorted(glob.glob(os.path.join(ROOT, "docs", "src", "*", "20-macro", "1-built-in-functions.md"))):
-    t, lang = table(p), os.path.relpath(p, os.path.join(ROOT, "docs", "src")).split(os.sep)[0]
+en, langdiff, wrongcls = table(REF_MD), [], []
+for home in sorted(glob.glob(os.path.join(ROOT, "docs", "src", "*", "index.md"))): # 言語の一覧は、表紙のある場所から取る
+    lang, p = os.path.basename(os.path.dirname(home)), os.path.join(os.path.dirname(home), "20-macro", "1-built-in-functions.md")
+    if not os.path.exists(p):
+        langdiff.append(f"{lang}: 表のファイルが無い")
+        continue
+    t = table(p)
     langdiff += [f"{lang}: 無い {n} (引数 {c})" for n, c in en - t] + [f"{lang}: 余分 {n} (引数 {c})" for n, c in t - en]
+    wrongcls += [f"{lang}: {x}" for x in misplaced(p)]
 report("(D) 英語版と違う表", langdiff)
+report("(E) 書いてあるクラスに無い", wrongcls)
 
-sys.exit(1 if (missing or extra or argbad or langdiff) else 0)
+sys.exit(1 if (warns or missing or extra or argbad or langdiff or wrongcls) else 0)
