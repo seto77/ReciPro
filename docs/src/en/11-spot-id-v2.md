@@ -19,7 +19,7 @@ Pan and zoom use ReciPro's standard [image-view navigation](21-shortcuts.md#imag
 | <kbd>CTRL</kbd> + Right-click a spot | Delete the nearest spot |
 | <kbd>CTRL</kbd> + arrow keys | Nudge the selected spot by one screen pixel |
 | Hold <kbd>SHIFT</kbd> and left-click three spots in turn | Measure the angle on the image: end → vertex → end (e.g. ∠6–0–8 = 89.73°). The value appears on the image and in the status bar. <kbd>SHIFT</kbd> + left-click away from every spot, or <kbd>ESC</kbd>, clears it |
-| Double-click a spot's row header (table) | Zoom to that spot (×2) |
+| Double-click a spot's number in the table | Zoom to that spot (×2) |
 
 → See **[21. Keyboard & mouse shortcuts](21-shortcuts.md)** for every window at a glance.
 

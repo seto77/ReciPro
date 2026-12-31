@@ -19,7 +19,7 @@ Spostamento e zoom usano la [navigazione standard della vista immagine](21-short
 | <kbd>CTRL</kbd> + clic destro su uno spot | Elimina lo spot più vicino |
 | <kbd>CTRL</kbd> + tasti freccia | Sposta lo spot selezionato di un pixel sullo schermo |
 | Tenere premuto <kbd>SHIFT</kbd> e fare clic sinistro su tre spot in sequenza | Misura l'angolo sull'immagine: estremo → vertice → estremo (ad es. ∠6–0–8 = 89.73°). Il valore compare sull'immagine e nella barra di stato. <kbd>SHIFT</kbd> + clic sinistro fuori dagli spot, oppure <kbd>ESC</kbd>, lo cancella |
-| Doppio clic sull'intestazione di riga di uno spot (tabella) | Zoom su quello spot (×2) |
+| Doppio clic sul numero di uno spot nella tabella | Zoom su quello spot (×2) |
 
 → Vedi **[21. Scorciatoie da tastiera e mouse](21-shortcuts.md)** per una panoramica di ogni finestra.
 

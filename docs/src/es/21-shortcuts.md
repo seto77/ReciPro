@@ -163,7 +163,7 @@ La Información de simetría no tiene combinaciones especiales de teclas/ratón.
 | <kbd>CTRL</kbd> + clic derecho en un spot | Eliminar el spot más cercano |
 | <kbd>CTRL</kbd> + teclas de flecha | Desplazar el spot seleccionado un píxel de pantalla |
 | Mantener <kbd>SHIFT</kbd> y hacer clic izquierdo en tres spots sucesivamente | Medir el ángulo en la imagen (extremo → vértice → extremo); <kbd>SHIFT</kbd> + clic lejos de los spots o <kbd>ESC</kbd> lo borra |
-| Doble clic en el encabezado de fila de un spot | Acercar el zoom a ese spot (×2) |
+| Doble clic en el número de un spot en la tabla | Acercar el zoom a ese spot (×2) |
 
 ### 12. Simulación EBSD
 [Abrir página →](12-ebsd-simulation.md) — el patrón de Kikuchi es una [vista de patrón de difracción](#pattern); las vistas 3-D son [vistas 3-D](#3d) (desplazamiento desactivado); el master pattern 2-D es una [vista de imagen](#image).

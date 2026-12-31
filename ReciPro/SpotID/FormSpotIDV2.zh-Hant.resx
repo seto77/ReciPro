@@ -439,6 +439,6 @@ X 射線與中子一律忽略這些反射
     <value>Ctrl + 方向鍵 : 將所選繞射點移動一個像素</value>
   </data>
   <data name="shortcutHint11ToolStripMenuItem.Text" xml:space="preserve">
-    <value>雙擊某個繞射點的列首 : 縮放到該繞射點（×2）</value>
+    <value>雙擊表格中某個繞射點的編號 : 縮放到該繞射點（×2）</value>
   </data>
 </root>

@@ -26,7 +26,7 @@ public class SpotIdKnownAnswerTests
                 from System.Drawing import Bitmap, Color, Graphics, SolidBrush
                 from System.Drawing.Drawing2D import PixelOffsetMode, SmoothingMode
                 from System.Reflection import BindingFlags
-                from System.Windows.Forms import Application, SelectionMode
+                from System.Windows.Forms import Application, DataGridViewCellMouseEventArgs, MouseButtons, MouseEventArgs, SelectionMode
                 from Crystallography import Crystal, Matrix3D, SymmetryStatic
                 main = next(w for w in Application.OpenForms if w.GetType().Name == "FormMain")
                 v2 = main.FormSpotIDv2
@@ -171,6 +171,16 @@ public class SpotIdKnownAnswerTests
                 assert s.NumberOfDetectedSpots == len(spots) + 1 > 10, (s.NumberOfDetectedSpots, len(spots))
                 found = candidates()
                 assert len(found) > 0 and phase.deviation(R, found[0][0][0]) < 3, (len(found), phase.deviation(R, found[0][0][0]) if found else None)
+
+                # スポット一覧の番号をダブルクリックすると、そのスポットへズームする (ほかの欄では動かない)
+                shown = BindingFlags.Instance | BindingFlags.NonPublic | BindingFlags.Public
+                grid, view = [owner.GetField(n, shown).GetValue(v2) for n in ("dataGridViewSpots", "scalablePictureBoxAdvanced")]
+                no = owner.GetField("noDataGridViewTextBoxColumn", shown).GetValue(v2).Index
+                owner.GetField("bindingSourceObsSpots", shown).GetValue(v2).Position = 3
+                for column, factor in ((no + 2, 1), (no, 2)):
+                    before = view.ZoomAndCenter.Item1
+                    owner.GetMethod("DataGridViewSpots_CellMouseDoubleClick", shown).Invoke(v2, Array[object]([grid, DataGridViewCellMouseEventArgs(column, 3, 1, 1, MouseEventArgs(MouseButtons.Left, 2, 1, 1, 0))]))
+                    assert abs(view.ZoomAndCenter.Item1 / before - factor) < 1e-6, (column, before, view.ZoomAndCenter.Item1)
                 """);
             var start = new ProcessStartInfo(McpServerProcess.ExePath)
             {

@@ -163,7 +163,7 @@ A Informação de simetria não tem combinações especiais de tecla/mouse. Na I
 | <kbd>CTRL</kbd> + clique direito em um ponto | Excluir o ponto mais próximo |
 | <kbd>CTRL</kbd> + teclas de seta | Deslocar o ponto selecionado em um pixel da tela |
 | Manter <kbd>SHIFT</kbd> pressionada e clicar com o botão esquerdo em três spots em sequência | Mede o ângulo na imagem (extremo → vértice → extremo). Para apagar a medição, mantenha <kbd>SHIFT</kbd> pressionada e clique fora dos spots ou pressione <kbd>ESC</kbd>. |
-| Clique duplo no cabeçalho da linha de um ponto | Dar zoom nesse ponto (×2) |
+| Clique duplo no número de um ponto na tabela | Dar zoom nesse ponto (×2) |
 
 ### 12. Simulação EBSD
 [Abrir página →](12-ebsd-simulation.md) — o padrão de Kikuchi é uma [visualização de padrão de difração](#pattern); as visualizações 3-D são [visualizações 3-D](#3d) (deslocamento desativado); o master pattern 2-D é uma [visualização de imagem](#image).

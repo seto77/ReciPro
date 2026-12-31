@@ -163,7 +163,7 @@ Le Informazioni di simmetria non hanno combinazioni speciali di tasti/mouse. Nel
 | <kbd>CTRL</kbd> + Clic destro su una riflessione | Elimina la riflessione più vicina |
 | <kbd>CTRL</kbd> + tasti freccia | Sposta la riflessione selezionata di un pixel sullo schermo |
 | Tenere premuto <kbd>SHIFT</kbd> e fare clic sinistro su tre riflessioni in sequenza | Misura l'angolo sull'immagine (estremo → vertice → estremo). Per cancellare la misura, usare <kbd>SHIFT</kbd> + clic fuori dagli spot oppure <kbd>ESC</kbd> |
-| Doppio clic sull'intestazione di riga di una riflessione | Zoom su quella riflessione (×2) |
+| Doppio clic sul numero di una riflessione nella tabella | Zoom su quella riflessione (×2) |
 
 ### 12. Simulazione EBSD
 [Apri pagina →](12-ebsd-simulation.md) — la figura di Kikuchi è una [vista a figura di diffrazione](#pattern); le viste 3-D sono [viste 3-D](#3d) (spostamento disattivato); il master pattern 2-D è una [vista immagine](#image).

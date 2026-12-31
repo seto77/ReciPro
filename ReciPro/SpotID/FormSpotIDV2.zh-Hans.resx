@@ -439,6 +439,6 @@ X 射线和中子始终忽略这些反射
     <value>Ctrl + 方向键 : 将所选衍射点移动一个像素</value>
   </data>
   <data name="shortcutHint11ToolStripMenuItem.Text" xml:space="preserve">
-    <value>双击某个衍射点的行标题 : 缩放到该衍射点（×2）</value>
+    <value>双击表格中某个衍射点的编号 : 缩放到该衍射点（×2）</value>
   </data>
 </root>

@@ -1037,11 +1037,13 @@ public partial class FormSpotIDV2 : FormBase
         }
     }
 
-    /// <summary>行のヘッダーがダブルクリックされたとき画像を拡大</summary>
+    /// <summary>番号の欄がダブルクリックされたとき画像を拡大</summary>
 
-    private void DataGridViewSpots_RowHeaderMouseDoubleClick(object sender, DataGridViewCellMouseEventArgs e)
+    //private void DataGridViewSpots_RowHeaderMouseDoubleClick(object sender, DataGridViewCellMouseEventArgs e) // 261231Cl 変更前: 行のヘッダーは表示していないので、働かなかった
+    private void DataGridViewSpots_CellMouseDoubleClick(object sender, DataGridViewCellMouseEventArgs e) // 261231Cl 変更
     {
-        if (dataSet.DataTableSpot.Rows.Count > 0 && e.RowIndex >= 0)
+        //if (dataSet.DataTableSpot.Rows.Count > 0 && e.RowIndex >= 0) // 261231Cl 変更前
+        if (dataSet.DataTableSpot.Rows.Count > 0 && e.RowIndex >= 0 && e.ColumnIndex == noDataGridViewTextBoxColumn.Index && e.Button == MouseButtons.Left) // 261231Cl 変更
         {
             var index = (int)((DataRowView)bindingSourceObsSpots.Current)["No"];
             var center = new PointD(dataSet.DataTableSpot.SpotPositions[index].X, dataSet.DataTableSpot.SpotPositions[index].Y);

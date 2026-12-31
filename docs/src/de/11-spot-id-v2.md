@@ -19,7 +19,7 @@ Verschieben und Zoomen folgen der standardmäßigen [Bildansicht-Navigation](21-
 | <kbd>CTRL</kbd> + Rechtsklick auf einen Reflex | Den nächstgelegenen Reflex löschen |
 | <kbd>CTRL</kbd> + Pfeiltasten | Den ausgewählten Reflex um ein Bildschirmpixel verschieben |
 | <kbd>SHIFT</kbd> gedrückt halten und nacheinander drei Reflexe links anklicken | Den Winkel im Bild messen: Ende → Scheitel → Ende (z. B. ∠6–0–8 = 89.73°). Der Wert erscheint im Bild und in der Statusleiste. Mit <kbd>SHIFT</kbd> + Linksklick abseits aller Reflexe oder mit <kbd>ESC</kbd> löschen Sie ihn |
-| Doppelklick auf den Zeilenkopf eines Reflexes (Tabelle) | Auf diesen Reflex zoomen (×2) |
+| Doppelklick auf die Nummer eines Reflexes in der Tabelle | Auf diesen Reflex zoomen (×2) |
 
 → Siehe **[21. Tastatur- & Maus-Kurzbefehle](21-shortcuts.md)** für jedes Fenster auf einen Blick.
 

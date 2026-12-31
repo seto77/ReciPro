@@ -163,7 +163,7 @@ Symmetrieinformationen haben keine besonderen Tasten-/Mauskombinationen. In der 
 | <kbd>CTRL</kbd> + Rechtsklick auf einen Reflex | Den nächstgelegenen Reflex löschen |
 | <kbd>CTRL</kbd> + Pfeiltasten | Den gewählten Reflex um ein Bildschirmpixel verschieben |
 | <kbd>SHIFT</kbd> gedrückt halten und nacheinander drei Reflexe links anklicken | Den Winkel im Bild messen (Ende → Scheitel → Ende). Mit <kbd>SHIFT</kbd> + Klick abseits der Reflexe oder mit <kbd>ESC</kbd> löschen Sie die Messung |
-| Doppelklick auf den Zeilenkopf eines Reflexes | Zu diesem Reflex zoomen (×2) |
+| Doppelklick auf die Nummer eines Reflexes in der Tabelle | Zu diesem Reflex zoomen (×2) |
 
 ### 12. EBSD-Simulation
 [Seite öffnen →](12-ebsd-simulation.md) — das Kikuchi-Muster ist eine [Beugungsmuster-Ansicht](#pattern); die 3-D-Ansichten sind [3-D-Ansichten](#3d) (Verschieben aus); das 2-D-Master-Pattern ist eine [Bildansicht](#image).

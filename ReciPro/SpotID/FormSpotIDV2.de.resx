@@ -444,6 +444,6 @@ festlegen (Standard: Elektronen, 200 kV).</value>
     <value>Ctrl + Pfeiltasten : Den gewählten Reflex um ein Pixel verschieben</value>
   </data>
   <data name="shortcutHint11ToolStripMenuItem.Text" xml:space="preserve">
-    <value>Doppelklick auf den Zeilenkopf eines Reflexes : Zu diesem Reflex zoomen (×2)</value>
+    <value>Doppelklick auf die Nummer eines Reflexes in der Tabelle : Zu diesem Reflex zoomen (×2)</value>
   </data>
 </root>

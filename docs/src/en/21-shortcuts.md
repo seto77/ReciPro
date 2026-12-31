@@ -163,7 +163,7 @@ Symmetry information has no special key/mouse combinations. In Beam Interaction,
 | <kbd>CTRL</kbd> + Right-click a spot | Delete the nearest spot |
 | <kbd>CTRL</kbd> + arrow keys | Nudge the selected spot by one screen pixel |
 | Hold <kbd>SHIFT</kbd> and left-click three spots in turn | Measure the angle on the image (end → vertex → end); <kbd>SHIFT</kbd> + click away from the spots or <kbd>ESC</kbd> clears it |
-| Double-click a spot's row header | Zoom to that spot (×2) |
+| Double-click a spot's number in the table | Zoom to that spot (×2) |
 
 ### 12. EBSD simulation
 [Open page →](12-ebsd-simulation.md) — the Kikuchi pattern is a [diffraction-pattern view](#pattern); the 3-D views are [3-D views](#3d) (pan off); the 2-D master pattern is an [image view](#image).

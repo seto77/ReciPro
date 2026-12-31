@@ -19,7 +19,7 @@ El desplazamiento y el zoom usan la [navegación de vista de imagen](21-shortcut
 | <kbd>CTRL</kbd> + clic derecho sobre una reflexión | Eliminar la reflexión más cercana |
 | <kbd>CTRL</kbd> + teclas de flecha | Desplazar la reflexión seleccionada un píxel de pantalla |
 | Mantener <kbd>SHIFT</kbd> y hacer clic izquierdo en tres reflexiones sucesivamente | Medir el ángulo en la imagen: extremo → vértice → extremo (p. ej. ∠6–0–8 = 89.73°). El valor aparece en la imagen y en la barra de estado. <kbd>SHIFT</kbd> + clic izquierdo lejos de toda reflexión, o <kbd>ESC</kbd>, lo borra |
-| Doble clic en el encabezado de fila de una reflexión (tabla) | Hacer zoom a esa reflexión (×2) |
+| Doble clic en el número de una reflexión en la tabla | Hacer zoom a esa reflexión (×2) |
 
 → Consulte **[21. Atajos de teclado y ratón](21-shortcuts.md)** para ver todas las ventanas de un vistazo.
 

@@ -19,7 +19,7 @@ Le déplacement et le zoom suivent la [navigation standard de la vue d'image](21
 | <kbd>CTRL</kbd> + clic droit sur une tache | Supprimer la tache la plus proche |
 | <kbd>CTRL</kbd> + touches fléchées | Déplacer la tache sélectionnée d'un pixel à l'écran |
 | <kbd>SHIFT</kbd> + clic gauche sur trois taches successives | Mesurer un angle sur l'image : extrémité → sommet → extrémité (par exemple ∠6–0–8 = 89,73°). La valeur s'affiche sur l'image et dans la barre d'état. <kbd>SHIFT</kbd> + clic gauche en dehors des taches, ou <kbd>ESC</kbd>, efface la mesure. |
-| Double-clic sur l'en-tête de ligne d'une tache (tableau) | Zoomer sur cette tache (×2) |
+| Double-clic sur le numéro d'une tache dans le tableau | Zoomer sur cette tache (×2) |
 
 → Voir **[21. Raccourcis clavier et souris](21-shortcuts.md)** pour un aperçu de chaque fenêtre.
 

@@ -443,6 +443,6 @@ l'indexation (par défaut : électrons, 200 kV).</value>
     <value>Ctrl + touches fléchées : Déplacer la tache sélectionnée d'un pixel</value>
   </data>
   <data name="shortcutHint11ToolStripMenuItem.Text" xml:space="preserve">
-    <value>Double-clic sur l'en-tête de ligne d'une tache : Zoomer sur cette tache (×2)</value>
+    <value>Double-clic sur le numéro d'une tache dans le tableau : Zoomer sur cette tache (×2)</value>
   </data>
 </root>

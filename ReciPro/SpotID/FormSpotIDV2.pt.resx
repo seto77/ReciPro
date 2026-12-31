@@ -441,6 +441,6 @@ indexação (padrão: elétrons, 200 kV).</value>
     <value>Ctrl + teclas de seta : Deslocar o ponto selecionado em um pixel</value>
   </data>
   <data name="shortcutHint11ToolStripMenuItem.Text" xml:space="preserve">
-    <value>Clique duplo no cabeçalho da linha de um ponto : Dar zoom nesse ponto (×2)</value>
+    <value>Clique duplo no número de um ponto na tabela : Dar zoom nesse ponto (×2)</value>
   </data>
 </root>

@@ -3342,7 +3342,7 @@ and assigns hkl indices to the observed spots.</value>
     <value>Ctrl + arrow keys : Nudge the selected spot by one pixel</value>
   </data>
   <data name="shortcutHint11ToolStripMenuItem.Text" xml:space="preserve">
-    <value>Double-click a spot's row header : Zoom to that spot (×2)</value>
+    <value>Double-click a spot's number in the table : Zoom to that spot (×2)</value>
   </data>
   <data name="shortcutHint02ToolStripMenuItem.Enabled" type="System.Boolean, mscorlib">
     <value>False</value>

@@ -442,6 +442,6 @@ X선과 중성자에서는 항상 무시합니다
     <value>Ctrl + 화살표 키 : 선택한 스폿을 1픽셀 이동</value>
   </data>
   <data name="shortcutHint11ToolStripMenuItem.Text" xml:space="preserve">
-    <value>스폿 행 머리글 더블 클릭 : 해당 스폿으로 확대 (×2)</value>
+    <value>표에서 스폿 번호 더블 클릭 : 해당 스폿으로 확대 (×2)</value>
   </data>
 </root>

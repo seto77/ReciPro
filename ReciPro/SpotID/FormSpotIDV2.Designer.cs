@@ -312,7 +312,7 @@ namespace ReciPro
             dataGridViewSpots.SelectionMode = System.Windows.Forms.DataGridViewSelectionMode.FullRowSelect;
             toolTip.SetToolTip(dataGridViewSpots, resources.GetString("dataGridViewSpots.ToolTip"));
             dataGridViewSpots.CellContentClick += dataGridViewSpots_CellContentClick;
-            dataGridViewSpots.RowHeaderMouseDoubleClick += DataGridViewSpots_RowHeaderMouseDoubleClick;
+            dataGridViewSpots.CellMouseDoubleClick += DataGridViewSpots_CellMouseDoubleClick;
             // 
             // Column2
             // 

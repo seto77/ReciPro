@@ -163,7 +163,7 @@ Les Informations de symétrie n'ont pas de combinaisons clavier/souris particuli
 | <kbd>CTRL</kbd> + clic droit sur une tache | Supprimer la tache la plus proche |
 | <kbd>CTRL</kbd> + touches fléchées | Déplacer la tache sélectionnée d'un pixel à l'écran |
 | <kbd>SHIFT</kbd> + clic gauche sur trois taches successives | Mesurer un angle sur l'image (extrémité → sommet → extrémité). Pour effacer la mesure, faites <kbd>SHIFT</kbd> + clic en dehors des taches ou appuyez sur <kbd>ESC</kbd>. |
-| Double-clic sur l'en-tête de ligne d'une tache | Zoomer sur cette tache (×2) |
+| Double-clic sur le numéro d'une tache dans le tableau | Zoomer sur cette tache (×2) |
 
 ### 12. Simulation EBSD
 [Ouvrir la page →](12-ebsd-simulation.md) — la figure de Kikuchi est une [vue de figure de diffraction](#pattern) ; les vues 3-D sont des [vues 3-D](#3d) (déplacement désactivé) ; le master pattern 2-D est une [vue d'image](#image).

@@ -19,7 +19,7 @@ O deslocamento e o zoom usam a [navegação de visualização de imagem](21-shor
 | <kbd>CTRL</kbd> + clique direito em um spot | Excluir o spot mais próximo |
 | <kbd>CTRL</kbd> + teclas de seta | Deslocar o spot selecionado em um pixel da tela |
 | Segurar <kbd>SHIFT</kbd> e clicar com o botão esquerdo em três spots em sequência | Medir o ângulo na imagem: extremo → vértice → extremo (p. ex. ∠6–0–8 = 89.73°). O valor aparece na imagem e na barra de status. Para apagar a medição, mantenha <kbd>SHIFT</kbd> pressionada e clique com o botão esquerdo fora dos spots ou pressione <kbd>ESC</kbd>. |
-| Clique duplo no cabeçalho da linha de um spot (tabela) | Aplicar zoom nesse spot (×2) |
+| Clique duplo no número de um spot na tabela | Aplicar zoom nesse spot (×2) |
 
 → Consulte **[21. Atalhos de teclado e mouse](21-shortcuts.md)** para ver cada janela de relance.
 

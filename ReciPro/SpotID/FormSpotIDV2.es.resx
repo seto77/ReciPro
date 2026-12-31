@@ -443,6 +443,6 @@ indexación (predeterminado: electrones, 200 kV).</value>
     <value>Ctrl + teclas de flecha : Desplazar el spot seleccionado un píxel</value>
   </data>
   <data name="shortcutHint11ToolStripMenuItem.Text" xml:space="preserve">
-    <value>Doble clic en el encabezado de fila de un spot : Acercar el zoom a ese spot (×2)</value>
+    <value>Doble clic en el número de un spot en la tabla : Acercar el zoom a ese spot (×2)</value>
   </data>
 </root>

@@ -544,6 +544,6 @@ X 線・中性子では常に無視します（運動学的に扱うため）。
     <value>Ctrl + 矢印キー : 選択中のスポットを1ピクセル移動</value>
   </data>
   <data name="shortcutHint11ToolStripMenuItem.Text" xml:space="preserve">
-    <value>スポット行のヘッダーをダブルクリック : そのスポットへズーム（×2）</value>
+    <value>スポット一覧の番号をダブルクリック : そのスポットへズーム（×2）</value>
   </data>
 </root>
