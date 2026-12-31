@@ -630,6 +630,7 @@ public class McpServerTests
             (nacl.Replace("SecretCl Cl", "Qq1 Qq"), "CIF_UNKNOWN_ELEMENT"),
             (nacl.Replace("SecretCl Cl 0.5 0.5 0.5", "SecretCl Cl ? 0.5 0.5"), "CIF_INVALID_SITE"),
             (nacl.Replace("_cell_angle_alpha 90", "_cell_angle_alpha 200"), "CIF_INVALID_CELL"),
+            (nacl.Replace("SecretCl Cl 0.5 0.5 0.5", "SecretCl 0.5 0.5 0.5"), "CIF_ATOM_TABLE_UNREADABLE"), // 261231Cl 追加: 値の数が列の数と合わない
         })
             Assert.Equal(code, Code(s.Call("import_input", new JsonObject { ["file_ref"] = W("bad.cif", text) })));
         var cub = s.CallOk("import_input", new JsonObject { ["file_ref"] = W("cub.cif", nacl.Replace("_cell_length_b 5.64", "_cell_length_b 5.70")) });
