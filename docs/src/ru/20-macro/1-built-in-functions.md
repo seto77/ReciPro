@@ -367,11 +367,60 @@ ReciPro.StructureViewer.Export3DModel('D:/print/NaCl_edges.stl', maxSizeInMM=60,
 
 ---
 
+## Класс EBSD
+
+Находит ориентацию текущего кристалла, которая лучше всего объясняет измеренную картину EBSD. Расчёт тот же, что в разделе [Ориентация по измеренной картине EBSD](4-ai-mcp.md#ebsd-image). Там описаны подходящие изображения, значение результатов и ошибки, которые не всегда видны по одной картине (фаза, наклоны, зеркальное отражение). Описанные там рисунки макрос не сохраняет.
+
+| Функция | Описание |
+|----------|-------------|
+| `EBSD.FitOrientation(filename, pixelSizeInMM, patternCenterX, patternCenterY, distanceInMM, voltageKv, sampleTiltDeg, detectorTiltDeg, flipLeftRight, refineDetector, maskRadius, maskColumn, maskRow)` | Возвращает ориентации, подходящие к картине. Аргументы, начиная с `voltageKv`, можно опустить. Если кристалл, напряжение или наклон образца отличаются от предыдущего вызова, сначала рассчитывается мастер-картина (одна-две минуты), поэтому при сравнении нескольких фаз на многих изображениях делайте цикл по фазам внешним |
+
+| Аргумент | Описание |
+|----------|-------------|
+| `filename` | Файл изображения картины |
+| `pixelSizeInMM` | Размер пикселя на детекторе (мм): ширина детектора ÷ ширина изображения. При биннинге он больше |
+| `patternCenterX`, `patternCenterY` | Центр картины от левого и **верхнего** краёв в долях ширины и высоты изображения. Если ваша программа EBSD отсчитывает от нижнего края, укажите 1 − y |
+| `distanceInMM` | Расстояние от образца до детектора (мм) |
+| `voltageKv` | Ускоряющее напряжение (кВ, по умолчанию 20) |
+| `sampleTiltDeg` | Наклон образца (градусы, по умолчанию −70). Обычный наклон на 70° к детектору — это −70 |
+| `detectorTiltDeg` | Наклон детектора от горизонтали (градусы, по умолчанию 90 = вертикально) |
+| `flipLeftRight` | `True`, если изображение отражено слева направо относительно вида со стороны детектора на образец (по умолчанию `False`) |
+| `refineDetector` | Уточнять также положение детектора (по умолчанию `True`). Это занимает примерно в десять раз больше времени: если несколько изображений сняты при одной геометрии, уточните положение по одному из них и передайте полученные значения остальным с `False` |
+| `maskRadius`, `maskColumn`, `maskRow` | Чтобы использовать только внутреннюю часть круга: его радиус и центр (пиксели; левый верхний пиксель — 0, 0). При радиусе 0 (по умолчанию) используется всё изображение. Если центр не указан, берётся центр изображения |
+
+| Результат | Описание |
+|----------|-------------|
+| `Status` | Результат: `"found"`, `"ambiguous"` или `"not_found"` |
+| `Warning` | Коды предупреждений одной строкой через `"; "` (пустая, если их нет): `"EBSD_ORIENTATION_AMBIGUOUS"` = другая ориентация подходит почти так же хорошо, `"EBSD_FIT_NOT_CLEAR"` = совпадение недостаточно чёткое, `"EBSD_DETECTOR_AT_LIMIT"` = положение детектора достигло границы диапазона, `"IMAGE_SATURATED"` = изображение, возможно, насыщено |
+| `Candidates` | Массив возможных ориентаций, лучшая первая (пустой при `"not_found"`). У каждой есть следующие значения |
+| `Rotation` | Девять элементов матрицы поворота (из системы кристалла в систему образца). Если передать их в `Dir.SetRotationMatrix()`, симулятор EBSD построит картину этой ориентации, если в нём рассчитана мастер-картина кристалла; задайте там тот же наклон образца и те же параметры детектора. В главном окне нормаль к поверхности образца при этом направлена к наблюдателю |
+| `Rmse`, `Correlation` | Невязка между измеренной и рассчитанной картинами (в уровнях серого изображения) и их коэффициент корреляции |
+| `PatternCenterX`, `PatternCenterY`, `DistanceInMM` | Центр картины и расстояние после уточнения, в том же виде, что и аргументы |
+| `DetectorX`, `DetectorY`, `DetectorZ` | Положение центра детектора после уточнения (мм): X, Y и Z симулятора EBSD |
+
+Следующий макрос подбирает ориентацию текущего кристалла для выбранных изображений и сохраняет результаты после каждого изображения.
+
+```python
+files = ReciPro.File.GetFileNames()
+csv = "file,status,warning,rmse,R11,R12,R13,R21,R22,R23,R31,R32,R33\n"
+for f in files:
+    r = ReciPro.EBSD.FitOrientation(f, pixelSizeInMM=0.05, patternCenterX=0.5, patternCenterY=0.3, distanceInMM=15)
+    row = ['"%s"' % f, r.Status, r.Warning]
+    if len(r.Candidates) > 0:
+        c = r.Candidates[0]
+        ReciPro.Dir.SetRotationMatrix(*c.Rotation)
+        row += [c.Rmse] + list(c.Rotation)
+    csv += ",".join(str(v) for v in row) + "\n"
+    ReciPro.File.SaveText(csv, files[0] + ".csv")
+```
+
+---
+
 ## Глобальные функции
 
 | Функция | Описание |
 |----------|-------------|
-| `ReciPro.ApiVersion` | Версия API макросов (int). `ReciPro.ApiVersion >= 1` → `CrystalList.SelectByName`. `ReciPro.ApiVersion >= 2` → `DifSim.SimulateCBED`, TIFF, EMF. `ReciPro.ApiVersion >= 3` → `Dir.StereonetPosition`, `Crystal.ElectronTrajectoryStatistics`. `ReciPro.ApiVersion >= 4` → удалены `STEM.HolzLayers`, `STEM.ElasticLimit` и вариант `"momentum"` для `STEM.TdsKernel`; добавлены `SpotID.SearchIncomplete`, `DifSim.PrecessionAngle` и `DifSim.PrecessionSteps` |
+| `ReciPro.ApiVersion` | Версия API макросов (int). `ReciPro.ApiVersion >= 1` → `CrystalList.SelectByName`. `ReciPro.ApiVersion >= 2` → `DifSim.SimulateCBED`, TIFF, EMF. `ReciPro.ApiVersion >= 3` → `Dir.StereonetPosition`, `Crystal.ElectronTrajectoryStatistics`. `ReciPro.ApiVersion >= 4` → удалены `STEM.HolzLayers`, `STEM.ElasticLimit` и вариант `"momentum"` для `STEM.TdsKernel`; добавлены `SpotID.SearchIncomplete`, `DifSim.PrecessionAngle`, `DifSim.PrecessionSteps` и `EBSD.FitOrientation` |
 | `ReciPro.Sleep(ms)` | Ожидать указанное число миллисекунд |
 
 ---

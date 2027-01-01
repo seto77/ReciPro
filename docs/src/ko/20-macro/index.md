@@ -112,6 +112,7 @@ ReciPro.StructureViewer.*  # 이미지 및 3D 모델 내보내기 (3MF, STL, GLB
 ReciPro.HRTEM.*        # HRTEM simulation
 ReciPro.STEM.*         # STEM simulation
 ReciPro.Potential.*    # Potential simulation
+ReciPro.EBSD.*         # 측정한 EBSD 패턴에서 방위 구하기
 ReciPro.ApiVersion     # 매크로 API 버전 (int)
 ReciPro.Sleep(ms)      # Pause execution (milliseconds)
 ```

@@ -367,11 +367,60 @@ Essas classes compartilham muitos membros, por isso as tabelas abaixo usam marca
 
 ---
 
+## Classe EBSD
+
+Encontra a orientação do cristal atual que melhor explica um padrão de EBSD medido. O cálculo é o mesmo de [Orientação a partir de um padrão de EBSD medido](4-ai-mcp.md#ebsd-image). Consulte ali as imagens que podem ser usadas, o significado dos resultados e os erros que um único padrão nem sempre revela (fase, inclinações, imagem espelhada). A macro não salva as figuras descritas ali.
+
+| Função | Descrição |
+|----------|-------------|
+| `EBSD.FitOrientation(filename, pixelSizeInMM, patternCenterX, patternCenterY, distanceInMM, voltageKv, sampleTiltDeg, detectorTiltDeg, flipLeftRight, refineDetector, maskRadius, maskColumn, maskRow)` | Retorna as orientações que se ajustam ao padrão. Os argumentos a partir de `voltageKv` podem ser omitidos. Se o cristal, a tensão ou a inclinação da amostra forem diferentes da chamada anterior, o master pattern é calculado primeiro (um a dois minutos); por isso, para comparar várias fases em muitas imagens, coloque o laço das fases por fora |
+
+| Argumento | Descrição |
+|----------|-------------|
+| `filename` | Arquivo de imagem do padrão |
+| `pixelSizeInMM` | Tamanho de um pixel no detector (mm): largura do detector ÷ largura da imagem. É maior em uma imagem com binning |
+| `patternCenterX`, `patternCenterY` | Centro do padrão a partir das bordas esquerda e **superior**, como fração da largura e da altura da imagem. Se o seu programa de EBSD conta a partir de baixo, informe 1 − y |
+| `distanceInMM` | Distância da amostra ao detector (mm) |
+| `voltageKv` | Tensão de aceleração (kV, padrão 20) |
+| `sampleTiltDeg` | Inclinação da amostra (graus, padrão −70). A inclinação usual de 70° em direção ao detector é −70 |
+| `detectorTiltDeg` | Inclinação do detector a partir da horizontal (graus, padrão 90 = vertical) |
+| `flipLeftRight` | `True` se a imagem estiver espelhada da esquerda para a direita em relação à vista do detector em direção à amostra (padrão `False`) |
+| `refineDetector` | Ajustar também a posição do detector (padrão `True`). Isso leva cerca de dez vezes mais tempo: para várias imagens com a mesma geometria, refine-a em uma imagem e use os valores obtidos nas demais com `False` |
+| `maskRadius`, `maskColumn`, `maskRow` | Para usar apenas o interior de um círculo: o raio e o centro (pixels; o pixel superior esquerdo é 0, 0). Raio 0 (padrão) usa a imagem inteira. Se o centro for omitido, é o da imagem |
+
+| Resultado | Descrição |
+|----------|-------------|
+| `Status` | Resultado: `"found"`, `"ambiguous"` ou `"not_found"` |
+| `Warning` | Códigos de aviso em uma única string, separados por `"; "` (vazia se não houver nenhum): `"EBSD_ORIENTATION_AMBIGUOUS"` = outra orientação se ajusta quase tão bem, `"EBSD_FIT_NOT_CLEAR"` = o ajuste não é claro o bastante, `"EBSD_DETECTOR_AT_LIMIT"` = a posição do detector chegou ao limite do intervalo, `"IMAGE_SATURATED"` = a imagem pode estar saturada |
+| `Candidates` | Array das orientações candidatas, a melhor primeiro (vazio com `"not_found"`). Cada candidata tem os valores a seguir |
+| `Rotation` | Nove elementos da matriz de rotação (do referencial do cristal ao da amostra). Se você os passar para `Dir.SetRotationMatrix()`, o simulador EBSD desenha o padrão dessa orientação, desde que um master pattern do cristal esteja calculado nele; use ali a mesma inclinação da amostra e as mesmas condições do detector. Na janela principal, a normal à superfície da amostra aponta então para o observador |
+| `Rmse`, `Correlation` | Desvio entre o padrão medido e o calculado (em níveis de cinza da imagem) e seu coeficiente de correlação |
+| `PatternCenterX`, `PatternCenterY`, `DistanceInMM` | Centro do padrão e distância após o ajuste, na mesma forma dos argumentos |
+| `DetectorX`, `DetectorY`, `DetectorZ` | Posição do centro do detector após o ajuste (mm): X, Y e Z do simulador EBSD |
+
+A macro a seguir ajusta o cristal atual às imagens selecionadas e salva os resultados após cada imagem.
+
+```python
+files = ReciPro.File.GetFileNames()
+csv = "file,status,warning,rmse,R11,R12,R13,R21,R22,R23,R31,R32,R33\n"
+for f in files:
+    r = ReciPro.EBSD.FitOrientation(f, pixelSizeInMM=0.05, patternCenterX=0.5, patternCenterY=0.3, distanceInMM=15)
+    row = ['"%s"' % f, r.Status, r.Warning]
+    if len(r.Candidates) > 0:
+        c = r.Candidates[0]
+        ReciPro.Dir.SetRotationMatrix(*c.Rotation)
+        row += [c.Rmse] + list(c.Rotation)
+    csv += ",".join(str(v) for v in row) + "\n"
+    ReciPro.File.SaveText(csv, files[0] + ".csv")
+```
+
+---
+
 ## Funções globais
 
 | Função | Descrição |
 |----------|-------------|
-| `ReciPro.ApiVersion` | Versão da API de macros (int). `ReciPro.ApiVersion >= 1` → `CrystalList.SelectByName`. `ReciPro.ApiVersion >= 2` → `DifSim.SimulateCBED`, TIFF, EMF. `ReciPro.ApiVersion >= 3` → `Dir.StereonetPosition`, `Crystal.ElectronTrajectoryStatistics`. `ReciPro.ApiVersion >= 4` → `STEM.HolzLayers`, `STEM.ElasticLimit` e a opção `"momentum"` de `STEM.TdsKernel` foram removidos; `SpotID.SearchIncomplete`, `DifSim.PrecessionAngle` e `DifSim.PrecessionSteps` foram adicionados |
+| `ReciPro.ApiVersion` | Versão da API de macros (int). `ReciPro.ApiVersion >= 1` → `CrystalList.SelectByName`. `ReciPro.ApiVersion >= 2` → `DifSim.SimulateCBED`, TIFF, EMF. `ReciPro.ApiVersion >= 3` → `Dir.StereonetPosition`, `Crystal.ElectronTrajectoryStatistics`. `ReciPro.ApiVersion >= 4` → `STEM.HolzLayers`, `STEM.ElasticLimit` e a opção `"momentum"` de `STEM.TdsKernel` foram removidos; `SpotID.SearchIncomplete`, `DifSim.PrecessionAngle`, `DifSim.PrecessionSteps` e `EBSD.FitOrientation` foram adicionados |
 | `ReciPro.Sleep(ms)` | Aguardar o número de milissegundos especificado |
 
 ---

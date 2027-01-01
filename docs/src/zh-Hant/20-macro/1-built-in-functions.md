@@ -367,11 +367,60 @@ ReciPro.StructureViewer.Export3DModel('D:/print/NaCl_edges.stl', maxSizeInMM=60,
 
 ---
 
+## EBSD 類別
+
+求出目前晶體與實測 EBSD 圖樣最吻合的取向。計算與[由實測 EBSD 圖樣求取向](4-ai-mcp.md#ebsd-image)相同。可用的影像、判定的意義，以及僅憑一張圖樣不一定能發現的錯誤（物相、傾角、左右翻轉），請參閱該處。巨集不會儲存該處所述的圖。
+
+| 函式 | 說明 |
+|----------|-------------|
+| `EBSD.FitOrientation(filename, pixelSizeInMM, patternCenterX, patternCenterY, distanceInMM, voltageKv, sampleTiltDeg, detectorTiltDeg, flipLeftRight, refineDetector, maskRadius, maskColumn, maskRow)` | 傳回與圖樣吻合的取向。`voltageKv` 及其後的引數可以省略。如果晶體、電壓或試樣傾角與上一次呼叫不同，會先計算主圖樣（1–2 分鐘）；因此以許多影像比較多種物相時，請把物相放在外層迴圈 |
+
+| 引數 | 說明 |
+|----------|-------------|
+| `filename` | 圖樣的影像檔案 |
+| `pixelSizeInMM` | 偵測器上每個像素的大小（mm）：偵測器寬度 ÷ 影像寬度。像素合併（binning）後的影像，此值較大 |
+| `patternCenterX`, `patternCenterY` | 圖樣中心。從影像左邊和**上邊**量起的位置，以占影像寬度和高度的比例表示。如果 EBSD 軟體從下邊量起，請給 1 − y |
+| `distanceInMM` | 試樣到偵測器的距離（mm） |
+| `voltageKv` | 加速電壓（kV，預設 20） |
+| `sampleTiltDeg` | 試樣傾角（度，預設 −70）。通常朝偵測器傾斜 70° 時為 −70 |
+| `detectorTiltDeg` | 偵測器相對於水平面的傾角（度，預設 90 = 垂直） |
+| `flipLeftRight` | 與從偵測器看向試樣的方向相比，影像左右翻轉時為 `True`（預設 `False`） |
+| `refineDetector` | 是否同時調整偵測器位置（預設 `True`）。此時耗時約為原來的 10 倍；若有多張在相同幾何條件下拍攝的影像，可先用一張影像求出偵測器位置，再將所得數值與 `False` 用於其餘影像 |
+| `maskRadius`, `maskColumn`, `maskRow` | 只使用圓內部分時，圓的半徑和中心（像素，左上角像素為 0, 0）。半徑為 0（預設）時使用整幅影像。省略中心時取影像中央 |
+
+| 傳回值的項目 | 說明 |
+|----------|-------------|
+| `Status` | 判定：`"found"`、`"ambiguous"` 或 `"not_found"` |
+| `Warning` | 表示注意事項的代碼，有多個時為以 `"; "` 分隔的一個字串（沒有時為空）：`"EBSD_ORIENTATION_AMBIGUOUS"` = 另有取向幾乎同樣吻合，`"EBSD_FIT_NOT_CLEAR"` = 吻合得不夠明顯，`"EBSD_DETECTOR_AT_LIMIT"` = 偵測器位置已達調整範圍的邊界，`"IMAGE_SATURATED"` = 影像可能已飽和 |
+| `Candidates` | 候選取向的陣列（依吻合程度由好到差排列；`"not_found"` 時為空）。每個候選包含下列項目 |
+| `Rotation` | 旋轉矩陣的 9 個元素（晶體座標系 → 試樣座標系）。傳給 `Dir.SetRotationMatrix()` 後，EBSD 模擬器會顯示該取向的圖樣（需先在其中計算該晶體的主圖樣，並設定相同的試樣傾角和偵測器條件）。此時在主視窗中，試樣表面法線指向觀察者 |
+| `Rmse`, `Correlation` | 實測圖樣與計算圖樣的殘差（以影像灰階為單位）和相關係數 |
+| `PatternCenterX`, `PatternCenterY`, `DistanceInMM` | 調整後的圖樣中心和距離（與引數的表示方式相同） |
+| `DetectorX`, `DetectorY`, `DetectorZ` | 調整後的偵測器中心位置（mm），即 EBSD 模擬器的 X、Y、Z |
+
+下面的巨集以目前晶體擬合所選影像，並在每張影像之後儲存結果。
+
+```python
+files = ReciPro.File.GetFileNames()
+csv = "file,status,warning,rmse,R11,R12,R13,R21,R22,R23,R31,R32,R33\n"
+for f in files:
+    r = ReciPro.EBSD.FitOrientation(f, pixelSizeInMM=0.05, patternCenterX=0.5, patternCenterY=0.3, distanceInMM=15)
+    row = ['"%s"' % f, r.Status, r.Warning]
+    if len(r.Candidates) > 0:
+        c = r.Candidates[0]
+        ReciPro.Dir.SetRotationMatrix(*c.Rotation)
+        row += [c.Rmse] + list(c.Rotation)
+    csv += ",".join(str(v) for v in row) + "\n"
+    ReciPro.File.SaveText(csv, files[0] + ".csv")
+```
+
+---
+
 ## 全域函式
 
 | 函式 | 說明 |
 |----------|-------------|
-| `ReciPro.ApiVersion` | 巨集 API 版本號 (int). `ReciPro.ApiVersion >= 1` → `CrystalList.SelectByName`. `ReciPro.ApiVersion >= 2` → `DifSim.SimulateCBED`, TIFF, EMF. `ReciPro.ApiVersion >= 3` → `Dir.StereonetPosition`, `Crystal.ElectronTrajectoryStatistics`. `ReciPro.ApiVersion >= 4` → 移除了 `STEM.HolzLayers`、`STEM.ElasticLimit` 以及 `STEM.TdsKernel` 的 `"momentum"` 選項，新增 `SpotID.SearchIncomplete`、`DifSim.PrecessionAngle` 與 `DifSim.PrecessionSteps` |
+| `ReciPro.ApiVersion` | 巨集 API 版本號 (int). `ReciPro.ApiVersion >= 1` → `CrystalList.SelectByName`. `ReciPro.ApiVersion >= 2` → `DifSim.SimulateCBED`, TIFF, EMF. `ReciPro.ApiVersion >= 3` → `Dir.StereonetPosition`, `Crystal.ElectronTrajectoryStatistics`. `ReciPro.ApiVersion >= 4` → 移除了 `STEM.HolzLayers`、`STEM.ElasticLimit` 以及 `STEM.TdsKernel` 的 `"momentum"` 選項，新增 `SpotID.SearchIncomplete`、`DifSim.PrecessionAngle`、`DifSim.PrecessionSteps` 與 `EBSD.FitOrientation` |
 | `ReciPro.Sleep(ms)` | 等待指定的毫秒數 |
 
 ---

@@ -9,6 +9,7 @@ using System.Linq;
 using System.Reflection;
 using System.Text;
 using System.Threading;
+using System.Threading.Tasks; // 270101Cl 追加: EBSDClass
 using System.Windows.Forms;
 using static System.FormattableString; // 260723Cl 追加: SpotInfo() の CSV をカルチャ非依存 (小数点=ピリオド) で出力するため
 namespace ReciPro;
@@ -28,6 +29,7 @@ public class Macro : MacroBase
     public STEMClass STEM;
     public HRTEMClass HRTEM;
     public PotentialClass Potential;
+    public EBSDClass EBSD; // 270101Cl 追加
 
     public Macro(FormMain _main) : base(_main, "ReciPro")
     {
@@ -67,6 +69,9 @@ public class Macro : MacroBase
         Potential = new PotentialClass(this);
         addHelp(Potential.GetType(), nameof(Potential));
 
+        EBSD = new EBSDClass(this); // 270101Cl 追加
+        addHelp(EBSD.GetType(), nameof(EBSD));
+
         // 261105Cl 追加 (監査 J15): root クラス自身の Help (ReciPro.Sleep) も一覧・補完に載せる。PDIndexer の Macro と同じく名前なしで呼ぶと "ReciPro.Sleep(int millisec)" になる。
         //  以前は root を GenerateHelpText に渡していなかったので、Sleep は使えるのに一覧にも補完にも出なかった
         addHelp(GetType(), null);
@@ -82,7 +87,7 @@ public class Macro : MacroBase
     // public int ApiVersion => 2;
     // [Help("Gets the macro API revision as an integer. Revision 1 includes CrystalList.SelectByName. Revision 2 adds DifSim holder tilts, CBED, TIFF and EMF. Revision 3 adds Dir.StereonetPosition and Crystal.ElectronTrajectoryStatistics.")] // 261230Cl 変更前
     // public int ApiVersion => 3; // 261218Cl 変更: ステレオ投影の位置と電子の軌跡の統計を足した
-    [Help("Gets the macro API revision as an integer. Revision 1 includes CrystalList.SelectByName. Revision 2 adds DifSim holder tilts, CBED, TIFF and EMF. Revision 3 adds Dir.StereonetPosition and Crystal.ElectronTrajectoryStatistics. Revision 4 removes STEM.HolzLayers, STEM.ElasticLimit and the \"momentum\" value of STEM.TdsKernel, allows 0 (automatic) for STEM.AngularResolution, and adds SpotID.SearchIncomplete.")] // 261231Cl SearchIncomplete 追加
+    [Help("Gets the macro API revision as an integer. Revision 1 includes CrystalList.SelectByName. Revision 2 adds DifSim holder tilts, CBED, TIFF and EMF. Revision 3 adds Dir.StereonetPosition and Crystal.ElectronTrajectoryStatistics. Revision 4 removes STEM.HolzLayers, STEM.ElasticLimit and the \"momentum\" value of STEM.TdsKernel, allows 0 (automatic) for STEM.AngularResolution, and adds SpotID.SearchIncomplete, DifSim.PrecessionAngle, DifSim.PrecessionSteps and EBSD.FitOrientation.")] // 261231Cl SearchIncomplete 追加、270101Cl EBSD.FitOrientation 追加
     public int ApiVersion => 4; // 261230Cl 変更: 4 = STEM の HolzLayers・ElasticLimit・TdsKernel の "momentum" を消し、AngularResolution の 0 (自動) を足した (261225Cl の変更。番号 3 は v.4.957 まで)
 
     #region マクロサンプル集
@@ -1172,8 +1177,10 @@ public class Macro : MacroBase
             double d31 = r31 * r11 + r32 * r12 + r33 * r13;
             double det = r11 * (r22 * r33 - r23 * r32) - r12 * (r21 * r33 - r23 * r31) + r13 * (r21 * r32 - r22 * r31);
             const double tol = 0.01;
-            if (Math.Abs(n1 - 1) > tol || Math.Abs(n2 - 1) > tol || Math.Abs(n3 - 1) > tol ||
-                Math.Abs(d12) > tol || Math.Abs(d23) > tol || Math.Abs(d31) > tol || Math.Abs(det - 1) > tol)
+            // if (Math.Abs(n1 - 1) > tol || Math.Abs(n2 - 1) > tol || Math.Abs(n3 - 1) > tol ||
+            //     Math.Abs(d12) > tol || Math.Abs(d23) > tol || Math.Abs(d31) > tol || Math.Abs(det - 1) > tol) // 270101Cl 変更前 (NaN が素通りし、方位が全部 NaN になった)
+            if (!(Math.Abs(n1 - 1) <= tol && Math.Abs(n2 - 1) <= tol && Math.Abs(n3 - 1) <= tol &&
+                Math.Abs(d12) <= tol && Math.Abs(d23) <= tol && Math.Abs(d31) <= tol && Math.Abs(det - 1) <= tol)) // 270101Cl 変更
                 throw new ArgumentException("SetRotationMatrix: the nine elements do not form a proper rotation matrix (orthonormal, determinant +1).");
 
             //Gram-Schmidt で再直交化してから適用する (入力の丸め誤差を回転状態に持ち込まない。第 3 行は外積で右手系を保証)
@@ -2064,6 +2071,121 @@ public class Macro : MacroBase
     //}
     public class PotentialClass(Macro _p) : ImageSimulationClass(_p, FormImageSimulator.ImageModes.POTENTIAL); // 261230Cl 変更: STEMClass・HRTEMClass と同じ書き方に
 
+    #endregion
+
+    #region EBSDクラス
+    // 270101Cl 追加: 実測の EBSD 像への方位の当てはめ。計算は EbsdOrientationFit、像の読み込みと検出器の換算は EbsdMeasuredPattern (どちらも MCP の fit_ebsd_orientation と同じ)
+    public class EBSDClass(Macro _p) : MacroSub(_p.main)
+    {
+        private FormMain main => _p.main;
+        private EbsdSimulationConditions conditions = new() { IncidentElectrons = 2_000_000 }; // MCP の fit_ebsd_orientation の既定と同じ。マクロの試験はここを小さくする
+        // マスターパターンと電子 (1 GB ほど) は、結晶・電圧・試料の傾斜が同じ間は使い回す
+        private EbsdSimulation simulation;
+        private string simulationKey;
+        private bool running;
+
+        /// <summary>方位の候補 1 つ。欄の意味は FitOrientation の Help</summary>
+        public sealed record Candidate(double[] Rotation, double Rmse, double Correlation, double PatternCenterX, double PatternCenterY, double DistanceInMM, double DetectorX, double DetectorY, double DetectorZ)
+        {
+            public override string ToString() => Invariant($"Rmse {Rmse:G5}, Correlation {Correlation:F3}, Rotation [{string.Join(", ", Rotation.Select(v => Invariant($"{v:F5}")))}], ") +
+                Invariant($"PatternCenter ({PatternCenterX:F4}, {PatternCenterY:F4}), DistanceInMM {DistanceInMM:F3}, Detector ({DetectorX:F3}, {DetectorY:F3}, {DetectorZ:F3})");
+        }
+
+        /// <summary>FitOrientation の結果</summary>
+        public sealed record FitResult(string Status, string Warning, Candidate[] Candidates)
+        {
+            public override string ToString() => string.Join("\n", Candidates.Select(c => c.ToString()).Prepend(Warning == "" ? Status : $"{Status} ({Warning})"));
+        }
+
+        [Help("Finds the orientation of the current crystal that best explains a measured EBSD pattern, with the same calculation as the MCP tool fit_ebsd_orientation. filename: the pattern of one grain as a grayscale image (TIFF, PNG, BMP or JPEG, 64 to 2048 pixels on each side); no background correction is needed. " +
+            "pixelSizeInMM: width of the detector / width of the image. patternCenterX, patternCenterY: pattern center from the left and the top edges, as fractions of the image width and height (if your value is counted from the bottom, give 1 - y). distanceInMM: from the beam spot to the detector. " +
+            "voltageKv: 5 to 30. sampleTiltDeg: -80 to 0; the usual tilt of 70 degrees toward the detector is -70. detectorTiltDeg: 90 is vertical. flipLeftRight: False for an image seen from the detector toward the specimen. refineDetector: also refines the detector position, which takes about ten times as long; for several images of the same geometry, refine it on one image and pass the result to the others with False. " +
+            "maskRadius, maskColumn, maskRow: only the pixels inside this circle are used (pixels; radius 0 = the whole image; the center is that of the image if omitted). " +
+            "voltageKv and the arguments after it can be omitted: 20, -70, 90, False, True and the whole image. " +
+            "Returns an object with Status (\"found\", \"ambiguous\" or \"not_found\"), Warning (codes; empty if there is none) and Candidates (best first; empty if not found). Each candidate has Rotation (nine elements from crystal to specimen frame, in the order of Dir.SetRotationMatrix), Rmse (gray levels), Correlation, " +
+            "PatternCenterX, PatternCenterY and DistanceInMM (refined, in the units of the arguments), and DetectorX, DetectorY and DetectorZ (mm, the detector center in the EBSD window). " +
+            "A wrong phase, tilt or flip can go unnoticed even if Status is \"found\". Atoms without a temperature factor are calculated with B = 0.5 angstrom^2. " +
+            "If the crystal, the voltage or the sample tilt differs from the previous call, the master pattern is calculated first (one or two minutes). Only the latest one is kept (about 1 GB of memory), so put a loop over phases outside a loop over images.",
+            "string filename, double pixelSizeInMM, double patternCenterX, double patternCenterY, double distanceInMM, double voltageKv, double sampleTiltDeg, double detectorTiltDeg, bool flipLeftRight, bool refineDetector, double maskRadius, double maskColumn, double maskRow")]
+        public FitResult FitOrientation(string filename, double pixelSizeInMM, double patternCenterX, double patternCenterY, double distanceInMM,
+            double voltageKv = 20, double sampleTiltDeg = -70, double detectorTiltDeg = 90, bool flipLeftRight = false, bool refineDetector = true,
+            double maskRadius = 0, double maskColumn = double.NaN, double maskRow = double.NaN) => Execute(() =>
+        {
+            static void check(bool ok, string message) { if (!ok) throw new ArgumentException("FitOrientation: " + message); }
+            check(pixelSizeInMM is > 0 and <= 10, "pixelSizeInMM must be greater than 0 and at most 10 (mm).");
+            check(patternCenterX is >= -5 and <= 6 && patternCenterY is >= -5 and <= 6, "patternCenterX and patternCenterY are fractions of the image width and height (0.5 = the center), not pixels or mm.");
+            check(distanceInMM >= pixelSizeInMM && distanceInMM <= 1000, "distanceInMM must be from pixelSizeInMM to 1000 (mm).");
+            check(voltageKv is >= 5 and <= 30, "voltageKv must be from 5 to 30.");
+            check(sampleTiltDeg is >= -80 and <= 0, "sampleTiltDeg must be from -80 to 0; the usual tilt of 70 degrees toward the detector is -70.");
+            check(detectorTiltDeg is >= 0 and <= 180, "detectorTiltDeg must be from 0 to 180; 90 is a vertical detector.");
+            check(maskRadius is >= 0 and <= 10000, "maskRadius must be from 0 (the whole image) to 10000 (pixels).");
+            check(maskRadius > 0 || double.IsNaN(maskColumn) && double.IsNaN(maskRow), "maskColumn and maskRow need maskRadius.");
+            check(main.Crystal is { Atoms.Length: > 0 }, "the current crystal has no atoms.");
+            if (running) throw new InvalidOperationException("FitOrientation: another calculation is in progress."); // 待つ間に Timer などから呼ばれた
+
+            var name = System.IO.Path.GetFileName(filename);
+            double[] image;
+            int width, height;
+            check(new System.IO.FileInfo(filename).Length <= EbsdMeasuredPattern.MaxBytes, $"{name}: the file is larger than {EbsdMeasuredPattern.MaxBytes >> 20} MB.");
+            try { (image, width, height) = EbsdMeasuredPattern.Decode(System.IO.File.ReadAllBytes(filename)); }
+            catch (EbsdImageException e) { throw new ArgumentException($"FitOrientation: {name}: {e.Message} {e.Suggestion}".TrimEnd(), e); }
+            var valid = maskRadius == 0 ? null : EbsdMeasuredPattern.Circle(width, height, double.IsNaN(maskColumn) ? (width - 1) / 2.0 : maskColumn, double.IsNaN(maskRow) ? (height - 1) / 2.0 : maskRow, maskRadius);
+            check(maskRadius == 0 || valid != null, $"{name}: less than a tenth of the image lies inside the circle.");
+            var (detX, detY, detZ) = EbsdMeasuredPattern.DetectorCenter(patternCenterX, patternCenterY, distanceInMM, pixelSizeInMM, width, height, detectorTiltDeg, flipLeftRight);
+            var detector = new EbsdDetectorGeometry(detectorTiltDeg * Math.PI / 180, detX, detY, detZ, pixelSizeInMM, width, height, flipLeftRight ? 1 : -1, sampleTiltDeg * Math.PI / 180);
+
+            var crystal = new Crystal(main.Crystal); // 計算の間に画面の結晶が変わっても影響しないように、写しで計算する
+            string key() => main.Crystal is not { } c ? "" : Invariant($"{MasterPatternFile.CrystalFingerprint(c, fullPrecision: true)} {voltageKv:R} {sampleTiltDeg:R}"); // イオン散乱因子の種類も入る
+            var wanted = key();
+            if (simulationKey != wanted) (simulation, simulationKey) = (null, null); // 次を作る前に手放す
+            var kept = simulation;
+            var changed = false;
+            using var cancel = new CancellationTokenSource();
+            var (list, editor, label) = (main.listBox.Enabled, main.crystalControl.Enabled, main.toolStripStatusLabel.Text);
+            var status = label;
+            void progress(string stage, int percent) => status = $"EBSD: {stage}, {percent} %"; // 計算の糸から呼ばれる
+            running = true;
+            EbsdOrientationFit fit;
+            try
+            {
+                var task = Task.Run(() =>
+                {
+                    // マスターパターンは検出器によらない。電子の集計の範囲だけが検出器の位置で少し変わるので、像の順番で結果が変わらないように、標準の位置で作る
+                    kept ??= EbsdSimulation.Run(crystal, conditions with { Detector = EbsdSimulationConditions.DefaultDetector(sampleTiltDeg), VoltageKeV = voltageKv }, progress: progress, cancellationToken: cancel.Token);
+                    return EbsdOrientationFit.Run(kept, crystal, image, valid, refineDetector, cancel.Token, progress, detector);
+                });
+                while (!task.IsCompleted) // STEM のマクロと同じ待ち方
+                {
+                    if (!main.IsDisposed) main.listBox.Enabled = main.crystalControl.Enabled = false; // EBSD の画面の計算中と同じ。計算中に別の画面を開くと FormMain が使えるように戻すので、毎回
+                    Application.DoEvents();
+                    if (!main.IsDisposed) changed |= key() != wanted; // 結晶はデータベースの画面やファイルのドロップでも替わる。そのまま返すと、方位が別の結晶に使われてしまう
+                    if (main.IsDisposed || changed) cancel.Cancel(); // IsDisposed = 計算の間に ReciPro が閉じられた
+                    else if (main.toolStripStatusLabel.Text != status) main.toolStripStatusLabel.Text = status;
+                    Thread.Sleep(50);
+                }
+                if (changed) throw new InvalidOperationException("FitOrientation: the current crystal or the kind of electron scattering factors was changed during the calculation.");
+                cancel.Token.ThrowIfCancellationRequested();
+                (simulation, simulationKey) = (kept, wanted);
+                fit = task.GetAwaiter().GetResult();
+            }
+            catch (ArgumentException e) when (e.ParamName is "measured" or "valid")
+            {
+                throw new ArgumentException($"FitOrientation: {name}: the image is uniform, or too few of its pixels can be used. Check the pattern center, the distance, the tilts and the circle.", e);
+            }
+            finally
+            {
+                running = false;
+                if (!main.IsDisposed) (main.listBox.Enabled, main.crystalControl.Enabled, main.toolStripStatusLabel.Text) = (list, editor, label);
+            }
+
+            if (fit.Status == EbsdOrientationFitStatus.NotFound) return new FitResult("not_found", string.Join("; ", EbsdMeasuredPattern.Warnings(fit, image)), []);
+            return new FitResult(fit.Status == EbsdOrientationFitStatus.Found ? "found" : "ambiguous", string.Join("; ", EbsdMeasuredPattern.Warnings(fit, image)), [.. fit.Candidates.Select(c =>
+            {
+                var (x, y, distance) = EbsdMeasuredPattern.PatternCenter(c.Detector);
+                return new Candidate(c.Rotation.ToArrayRowMajorOrder(), c.Residual.Rmse, c.Residual.Correlation, x, y, distance, c.Detector.DetX, c.Detector.DetY, c.Detector.DetZ);
+            })]);
+        });
+    }
     #endregion
 
 }

@@ -140,6 +140,7 @@ KNOWN_OK = {"#", "$", "ReciPro", "True", "False", "None", "Step", "Num", "filena
 # 説明の散文が参照する引数名は、実在するメソッドの引数なら可。戻り値の欄の名前と定数は明示で許す
 KNOWN_OK |= {a.split("=")[0].split()[-1] for mems in api.values() for _, _, cs in mems.values() for a in cs.split(",") if a.split("=")[0].split()}
 KNOWN_OK |= {"score", "reachable", "true"}
+KNOWN_OK |= {a.split()[-1] for m in re.finditer(r"^\s*public sealed record \w+\((.*?)\)", src, re.M) for a in m.group(1).split(",")}  # 270101Cl 追加: 関数が返す record の欄 (EBSD.FitOrientation)
 REMOVED = {"HolzLayers", "ElasticLimit"}  # ApiVersion の欄が「版 4 で消した名前」として挙げる
 KNOWN_OK |= REMOVED
 KNOWN_OK |= {"electron_trajectory", "stereonet", "pdf", "svg", "emf", "glb"}  # 説明の文が挙げる MCP のツール名と拡張子 (API の名前ではない)

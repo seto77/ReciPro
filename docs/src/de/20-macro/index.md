@@ -112,6 +112,7 @@ ReciPro.StructureViewer.*  # Bild- und 3D-Modellexport (3MF, STL, GLB)
 ReciPro.HRTEM.*        # HRTEM simulation
 ReciPro.STEM.*         # STEM simulation
 ReciPro.Potential.*    # Potential simulation
+ReciPro.EBSD.*         # Orientierung aus einem gemessenen EBSD-Muster
 ReciPro.ApiVersion     # Version der Makro-API (int)
 ReciPro.Sleep(ms)      # Pause execution (milliseconds)
 ```

@@ -260,6 +260,152 @@ public class MacroTests
         reject(lambda: c.ElectronTrajectoryStatistics(20, 85, 1000))
         reject(lambda: c.ElectronTrajectoryStatistics(20, 0, 50))
         """);
+
+    // 270101Cl 追加: 実測の EBSD 像への方位の当てはめ。合成の像 (計算したパターン + 背景 + 雑音) から、元の方位・パターン中心・距離が戻ること、左右を反転した像でも同じ方位になり、
+    //  マスターパターンを使い回すこと、模様の無い像では候補を返さないこと、入力の誤りを断ること。計算の条件は小さくする
+    [NativeExeFact]
+    public void EbsdFitOrientation() => Run(EbsdSetup + """
+        truth = EbsdDetectorGeometry(math.pi / 2, 2, -31, 9, pixel, W, H, -1, math.radians(-70)) # 鉛直の検出器: パターン中心は (0.5 + 2/40, 0.5 - 9/30)、距離 31 mm
+        sim = EbsdSimulation.Run(Crystal(main.Crystal), EbsdSimulationConditions(Beams=16, GridSize=128, IncidentElectrons=300000, Detector=truth), 0, None, "", CancellationToken())
+        pattern = list(sim.Pattern(main.Crystal.RotationMatrix))
+        image = [6000 + 30000 * p / max(pattern) + gauss(150) for p in pattern]
+        a = tiff("a.tif", image)
+        mirror = tiff("mirror.tif", [image[y * W + W - 1 - x] for y in range(H) for x in range(W)])
+        noise = tiff("noise.tif", [20000 + gauss(500) for p in pattern])
+        ReciPro.Dir.SetRotationMatrix(1, 0, 0, 0, 1, 0, 0, 0, 1)
+
+        fit = ReciPro.EBSD.FitOrientation
+        r = fit(a, pixel, 0.525, 0.2333, 30)
+        c = r.Candidates[0]
+        assert (r.Status, r.Warning) == ("found", ""), r
+        assert max(abs(x - y) for x, y in zip(c.Rotation, R)) < 0.01, r
+        assert abs(c.PatternCenterX - 0.55) < 0.01 and abs(c.PatternCenterY - 0.2) < 0.01 and abs(c.DistanceInMM - 31) < 0.3, r
+        assert abs(c.DetectorX - 2) < 0.4 and abs(c.DetectorY + 31) < 0.3 and abs(c.DetectorZ - 9) < 0.3, r
+        assert all(x.Rmse >= c.Rmse for x in r.Candidates) and "found" in str(r)
+        assert list(ReciPro.Dir.GetRotationMatrix()) == [1, 0, 0, 0, 1, 0, 0, 0, 1], "the orientation of the crystal was changed"
+        ReciPro.Dir.SetRotationMatrix(*c.Rotation)
+        assert max(abs(x - y) for x, y in zip(ReciPro.Dir.GetRotationMatrix(), c.Rotation)) < 1e-9
+
+        kept = field("simulation").GetValue(ReciPro.EBSD)
+        r = fit(mirror, pixel, 0.45, 0.2, 31, flipLeftRight=True, refineDetector=False, maskRadius=70)
+        c = r.Candidates[0]
+        assert r.Status == "found" and max(abs(x - y) for x, y in zip(c.Rotation, R)) < 0.01, r
+        assert (round(c.PatternCenterX, 9), round(c.PatternCenterY, 9), round(c.DistanceInMM, 9)) == (0.45, 0.2, 31), r
+        r = fit(noise, pixel, 0.55, 0.2, 31, refineDetector=False)
+        assert r.Status == "not_found" and len(r.Candidates) == 0, r
+        assert Object.ReferenceEquals(kept, field("simulation").GetValue(ReciPro.EBSD)), "the master pattern was not reused"
+        fit(noise, pixel, 0.55, 0.2, 31, voltageKv=15, refineDetector=False)
+        assert field("simulation").GetValue(ReciPro.EBSD).Conditions.VoltageKeV == 15
+        assert main.listBox.Enabled and main.crystalControl.Enabled
+
+        nan = float("nan")
+        def reject(text, *args, **more):
+            try: fit(*args, **more)
+            except ValueError as e: assert text in str(e), e
+            else: assert False, "accepted: " + text
+        reject("text.tif", tiff("text.tif", image, 3), pixel, 0.5, 0.2, 31) # 途中で切れた画像
+        reject("uniform", tiff("flat.tif", [100] * (W * H)), pixel, 0.5, 0.2, 31, refineDetector=False)
+        reject("pixelSizeInMM", a, 0, 0.5, 0.2, 31)
+        reject("fractions", a, pixel, 80, 24, 31)
+        reject("fractions", a, pixel, nan, 0.2, 31)
+        reject("distanceInMM", a, pixel, 0.5, 0.2, nan)
+        reject("-70", a, pixel, 0.5, 0.2, 31, sampleTiltDeg=70)
+        reject("circle", a, pixel, 0.5, 0.2, 31, maskRadius=5)
+        reject("maskRadius", a, pixel, 0.5, 0.2, 31, maskColumn=80)
+        reject("distanceInMM", a, pixel, 0.5, 0.2, 1e-13)
+        with open(r"@DIR@" + "/large.tif", "wb") as f: f.truncate((32 << 20) + 1)
+        reject("32 MB", r"@DIR@" + "/large.tif", pixel, 0.5, 0.2, 31)
+        try: ReciPro.Dir.SetRotationMatrix(nan, 0, 0, 0, 1, 0, 0, 0, 1)
+        except ValueError: pass
+        else: assert False, "NaN was accepted as an orientation"
+        """);
+
+    // 270101Cl 追加: 計算の間は結晶を変えられず、途中で ReciPro を閉じると計算をやめる
+    [NativeExeFact]
+    public void EbsdFitOrientation_StopsWhenReciProIsClosed() => Run(EbsdSetup + """
+        from System import OperationCanceledException
+        from System.Windows.Forms import Timer
+        field("conditions").SetValue(ReciPro.EBSD, EbsdSimulationConditions(IncidentElectrons=50000000)) # 閉じる前に終わらない量
+        state = []
+        timer = Timer(Interval=1000)
+        def close(sender, e):
+            timer.Stop()
+            state.append((main.listBox.Enabled, main.crystalControl.Enabled))
+            main.Close()
+        timer.Tick += close
+        timer.Start()
+        try: ReciPro.EBSD.FitOrientation(tiff("a.tif", [20000 + gauss(500) for i in range(W * H)]), pixel, 0.5, 0.2, 31)
+        except OperationCanceledException: state.append("cancelled")
+        assert state == [(False, False), "cancelled"], state
+        """);
+
+    // 270101Cl 追加: 計算の途中で結晶が替わると (データベースの画面やファイルのドロップで起きる)、元の結晶の方位を返さずに止まる。計算中にもう 1 つの計算は始められない
+    [NativeExeFact]
+    public void EbsdFitOrientation_StopsWhenTheCrystalChanges() => Run(EbsdSetup + """
+        from System import InvalidOperationException
+        from System.Windows.Forms import Timer
+        field("conditions").SetValue(ReciPro.EBSD, EbsdSimulationConditions(IncidentElectrons=50000000)) # 結晶を替える前に終わらない量
+        image = tiff("a.tif", [20000 + gauss(500) for i in range(W * H)])
+        state = []
+        def fit():
+            try: ReciPro.EBSD.FitOrientation(image, pixel, 0.5, 0.2, 31)
+            except InvalidOperationException as e: state.append(e.Message)
+        timer = Timer(Interval=1000)
+        def change(sender, e):
+            timer.Stop()
+            fit()
+            c.BeginCreate("other")
+            c.SetSpaceGroupByNumber(227, "1")
+            c.SetCellInAng(5.66)
+            c.AddAtom("Ge1", "Ge", 0, 0, 0, 1, 0.4)
+            c.Commit()
+        timer.Tick += change
+        timer.Start()
+        fit()
+        assert len(state) == 2 and "in progress" in state[0] and "was changed" in state[1], state
+        assert main.Crystal.Name == "other" and main.listBox.Enabled and main.crystalControl.Enabled
+        assert field("simulation").GetValue(ReciPro.EBSD) is None
+        """);
+
+    /// <summary>270101Cl 追加: EBSD の試験の共通の準備 (シリコン、小さい計算の条件、16 ビットの TIFF の書き出し)</summary>
+    const string EbsdSetup = """
+        import clr
+        clr.AddReference("System.Windows.Forms")
+        clr.AddReference("Crystallography")
+        from System import Object, Random, UInt16
+        from System.IO import File as IOFile, BinaryWriter
+        from System.Reflection import BindingFlags
+        from System.Threading import CancellationToken
+        from System.Windows.Forms import Application
+        from Crystallography import EbsdSimulation, EbsdSimulationConditions, EbsdDetectorGeometry, Crystal
+        random = Random(4)
+        def gauss(sigma): return sigma * math.sqrt(-2 * math.log(1 - random.NextDouble())) * math.cos(2 * math.pi * random.NextDouble())
+        main = next(f for f in Application.OpenForms if f.GetType().Name == "FormMain")
+        c = ReciPro.Crystal
+        c.BeginCreate("test")
+        c.SetSpaceGroupByNumber(227, "1")
+        c.SetCellInAng(5.43)
+        c.AddAtom("Si1", "Si", 0, 0, 0, 1, 0.4)
+        c.Commit()
+        R = [0.94400029, -0.26561084, 0.19574047, 0.28284152, 0.95692330, -0.06556271, -0.16989445, 0.11725475, 0.97846165]
+        ReciPro.Dir.SetRotationMatrix(*R)
+        def field(name): return ReciPro.EBSD.GetType().GetField(name, BindingFlags.Instance | BindingFlags.NonPublic)
+        field("conditions").SetValue(ReciPro.EBSD, EbsdSimulationConditions(Beams=16, GridSize=128, IncidentElectrons=300000))
+        W, H, pixel = 160, 120, 0.25 # 40 x 30 mm
+        def tiff(name, values, cut=1):
+            path = r"@DIR@" + "/" + name
+            w = BinaryWriter(IOFile.Create(path))
+            tags = [(256, W), (257, H), (258, 16), (259, 1), (262, 1), (273, 8 + 2 + 9 * 12 + 4), (277, 1), (278, H), (279, 2 * W * H)]
+            for v in (0x4949, 42, 8, 0, len(tags)): w.Write(UInt16(v))
+            for tag, v in tags:
+                w.Write(UInt16(tag)); w.Write(UInt16(4)); w.Write(1); w.Write(v)
+            w.Write(0)
+            for v in values[:len(values) // cut]: w.Write(UInt16(int(min(max(v, 0), 65535))))
+            w.Close()
+            return path
+
+        """;
+
     // 261221Ch 追加: 表示中の像があっても、EDX の検査で止まった後は今回の結果として読めず保存もできない。
     // 261231Cl 追加: 歳差 (電子) の方位の数の「自動」と、方位の数を比べる画面
     [Fact]

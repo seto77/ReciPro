@@ -367,11 +367,60 @@ Diese Klassen teilen sich viele Mitglieder; daher verwenden die folgenden Tabell
 
 ---
 
+## EBSD-Klasse
+
+Bestimmt die Orientierung des aktuellen Kristalls, die am besten zu einem gemessenen EBSD-Muster passt. Die Berechnung ist dieselbe wie unter [Orientierung aus einem gemessenen EBSD-Muster](4-ai-mcp.md#ebsd-image). Dort finden Sie die geeigneten Bilder, die Bedeutung der Ergebnisse und die Fehler, die sich an einem einzelnen Muster nicht immer erkennen lassen (Phase, Kippungen, seitenverkehrtes Bild). Die dort beschriebenen Abbildungen speichert das Makro nicht.
+
+| Funktion | Beschreibung |
+|----------|-------------|
+| `EBSD.FitOrientation(filename, pixelSizeInMM, patternCenterX, patternCenterY, distanceInMM, voltageKv, sampleTiltDeg, detectorTiltDeg, flipLeftRight, refineDetector, maskRadius, maskColumn, maskRow)` | Gibt die zum Muster passenden Orientierungen zurück. Die Argumente ab `voltageKv` können entfallen. Unterscheiden sich Kristall, Spannung oder Probenkippung vom vorherigen Aufruf, wird zuerst das Master-Pattern berechnet (ein bis zwei Minuten). Legen Sie daher beim Vergleich mehrerer Phasen an vielen Bildern die Schleife über die Phasen nach außen |
+
+| Argument | Beschreibung |
+|----------|-------------|
+| `filename` | Bilddatei des Musters |
+| `pixelSizeInMM` | Größe eines Pixels auf dem Detektor (mm): Detektorbreite ÷ Bildbreite. Bei gebinnten Bildern ist sie größer |
+| `patternCenterX`, `patternCenterY` | Musterzentrum vom linken und vom **oberen** Bildrand aus, als Bruchteil der Bildbreite und Bildhöhe. Zählt Ihr EBSD-Programm vom unteren Rand, geben Sie 1 − y an |
+| `distanceInMM` | Abstand zwischen Probe und Detektor (mm) |
+| `voltageKv` | Beschleunigungsspannung (kV, Standard 20) |
+| `sampleTiltDeg` | Probenkippung (Grad, Standard −70). Die übliche Kippung um 70° zum Detektor hin ist −70 |
+| `detectorTiltDeg` | Detektorneigung gegen die Waagerechte (Grad, Standard 90 = senkrecht) |
+| `flipLeftRight` | `True`, wenn das Bild gegenüber der Ansicht vom Detektor zur Probe seitenverkehrt ist (Standard `False`) |
+| `refineDetector` | Auch die Detektorposition anpassen (Standard `True`). Das dauert etwa zehnmal so lange: Bei mehreren Bildern mit derselben Geometrie passen Sie sie an einem Bild an und übergeben die Ergebnisse den übrigen mit `False` |
+| `maskRadius`, `maskColumn`, `maskRow` | Um nur das Innere eines Kreises zu verwenden: Radius und Mittelpunkt (Pixel; das Pixel oben links ist 0, 0). Radius 0 (Standard) verwendet das ganze Bild. Ohne Angabe liegt der Mittelpunkt in der Bildmitte |
+
+| Ergebnis | Beschreibung |
+|----------|-------------|
+| `Status` | Ergebnis: `"found"`, `"ambiguous"` oder `"not_found"` |
+| `Warning` | Warncodes als eine Zeichenkette, getrennt durch `"; "` (leer, wenn es keine gibt): `"EBSD_ORIENTATION_AMBIGUOUS"` = eine andere Orientierung passt fast ebenso gut, `"EBSD_FIT_NOT_CLEAR"` = die Übereinstimmung ist nicht deutlich genug, `"EBSD_DETECTOR_AT_LIMIT"` = die Detektorposition hat die Grenze ihres Bereichs erreicht, `"IMAGE_SATURATED"` = das Bild ist möglicherweise gesättigt |
+| `Candidates` | Array der möglichen Orientierungen, die beste zuerst (leer bei `"not_found"`). Jeder Eintrag enthält die folgenden Werte |
+| `Rotation` | Neun Elemente der Rotationsmatrix (Kristall- zu Probensystem). Übergeben Sie sie an `Dir.SetRotationMatrix()`, zeichnet der EBSD-Simulator das Muster dieser Orientierung, sofern dort ein Master-Pattern des Kristalls berechnet ist; stellen Sie dort dieselbe Probenkippung und denselben Detektor ein. Im Hauptfenster zeigt die Oberflächennormale der Probe dann zum Betrachter |
+| `Rmse`, `Correlation` | Abweichung zwischen gemessenem und berechnetem Muster (in Graustufen des Bildes) und ihr Korrelationskoeffizient |
+| `PatternCenterX`, `PatternCenterY`, `DistanceInMM` | Musterzentrum und Abstand nach der Anpassung, in derselben Form wie die Argumente |
+| `DetectorX`, `DetectorY`, `DetectorZ` | Position der Detektormitte nach der Anpassung (mm): X, Y und Z des EBSD-Simulators |
+
+Das folgende Makro passt den aktuellen Kristall an die ausgewählten Bilder an und speichert die Ergebnisse nach jedem Bild.
+
+```python
+files = ReciPro.File.GetFileNames()
+csv = "file,status,warning,rmse,R11,R12,R13,R21,R22,R23,R31,R32,R33\n"
+for f in files:
+    r = ReciPro.EBSD.FitOrientation(f, pixelSizeInMM=0.05, patternCenterX=0.5, patternCenterY=0.3, distanceInMM=15)
+    row = ['"%s"' % f, r.Status, r.Warning]
+    if len(r.Candidates) > 0:
+        c = r.Candidates[0]
+        ReciPro.Dir.SetRotationMatrix(*c.Rotation)
+        row += [c.Rmse] + list(c.Rotation)
+    csv += ",".join(str(v) for v in row) + "\n"
+    ReciPro.File.SaveText(csv, files[0] + ".csv")
+```
+
+---
+
 ## Globale Funktionen
 
 | Funktion | Beschreibung |
 |----------|-------------|
-| `ReciPro.ApiVersion` | Version der Makro-API (int). `ReciPro.ApiVersion >= 1` → `CrystalList.SelectByName`. `ReciPro.ApiVersion >= 2` → `DifSim.SimulateCBED`, TIFF, EMF. `ReciPro.ApiVersion >= 3` → `Dir.StereonetPosition`, `Crystal.ElectronTrajectoryStatistics`. `ReciPro.ApiVersion >= 4` → `STEM.HolzLayers`, `STEM.ElasticLimit` und die Auswahl `"momentum"` von `STEM.TdsKernel` wurden entfernt; `SpotID.SearchIncomplete`, `DifSim.PrecessionAngle` und `DifSim.PrecessionSteps` hinzugefügt |
+| `ReciPro.ApiVersion` | Version der Makro-API (int). `ReciPro.ApiVersion >= 1` → `CrystalList.SelectByName`. `ReciPro.ApiVersion >= 2` → `DifSim.SimulateCBED`, TIFF, EMF. `ReciPro.ApiVersion >= 3` → `Dir.StereonetPosition`, `Crystal.ElectronTrajectoryStatistics`. `ReciPro.ApiVersion >= 4` → `STEM.HolzLayers`, `STEM.ElasticLimit` und die Auswahl `"momentum"` von `STEM.TdsKernel` wurden entfernt; `SpotID.SearchIncomplete`, `DifSim.PrecessionAngle`, `DifSim.PrecessionSteps` und `EBSD.FitOrientation` hinzugefügt |
 | `ReciPro.Sleep(ms)` | Die angegebene Anzahl Millisekunden warten |
 
 ---

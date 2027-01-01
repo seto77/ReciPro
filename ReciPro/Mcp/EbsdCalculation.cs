@@ -295,9 +295,8 @@ internal static class EbsdCalculation
                 : throw Bad("/detector/pattern_center/" + name, "pattern_center needs x_fraction, y_fraction and distance_mm.");
             pixel = number("pixel_mm", 0, 10, 0.1, positive: true);
             (width, height) = image!.Value;
-            double u = (part("x_fraction", -5, 6) - 0.5) * width * pixel, v = (part("y_fraction", -5, 6) - 0.5) * height * pixel;
-            if (!(o.TryGetProperty("flip_left_right", out var mirrored) && mirrored.ValueKind == JsonValueKind.True)) u = -u; // 反転しない像は、検出器の側から見た左右 (EbsdDetectorGeometry.GetPatternCenter の逆)
-            (x, y, z) = EbsdDetectorGeometry.FromPatternCenter(u, v, part("distance_mm", 0, 1000, positive: true), tilt * Math.PI / 180);
+            (x, y, z) = EbsdMeasuredPattern.DetectorCenter(part("x_fraction", -5, 6), part("y_fraction", -5, 6), part("distance_mm", 0, 1000, positive: true), pixel, width, height, tilt,
+                o.TryGetProperty("flip_left_right", out var mirrored) && mirrored.ValueKind == JsonValueKind.True); // 270101Cl 変更: 換算の式は EbsdMeasuredPattern へ移した (マクロと共用)
         }
         else
         {

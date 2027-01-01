@@ -367,11 +367,60 @@ Ces classes partagent de nombreux membres ; les tableaux ci-dessous utilisent do
 
 ---
 
+## Classe EBSD
+
+Recherche l’orientation du cristal courant qui explique le mieux une figure EBSD mesurée. Le calcul est le même que dans [Orientation à partir d’une figure EBSD mesurée](4-ai-mcp.md#ebsd-image). Vous y trouverez les images utilisables, la signification des résultats et les erreurs qu’une seule figure ne permet pas toujours de déceler (phase, inclinaisons, inversion gauche-droite). La macro n’enregistre pas les figures qui y sont décrites.
+
+| Fonction | Description |
+|----------|-------------|
+| `EBSD.FitOrientation(filename, pixelSizeInMM, patternCenterX, patternCenterY, distanceInMM, voltageKv, sampleTiltDeg, detectorTiltDeg, flipLeftRight, refineDetector, maskRadius, maskColumn, maskRow)` | Renvoie les orientations qui s’ajustent à la figure. Les arguments à partir de `voltageKv` peuvent être omis. Si le cristal, la tension ou l’inclinaison de l’échantillon diffère de l’appel précédent, le master pattern est d’abord calculé (une à deux minutes) ; pour comparer plusieurs phases sur de nombreuses images, placez donc la boucle sur les phases à l’extérieur |
+
+| Argument | Description |
+|----------|-------------|
+| `filename` | Fichier image de la figure |
+| `pixelSizeInMM` | Taille d’un pixel sur le détecteur (mm) : largeur du détecteur ÷ largeur de l’image. Elle est plus grande pour une image acquise avec binning |
+| `patternCenterX`, `patternCenterY` | Centre de la figure depuis les bords gauche et **supérieur**, en fraction de la largeur et de la hauteur de l’image. Si votre logiciel EBSD compte depuis le bas, indiquez 1 − y |
+| `distanceInMM` | Distance entre l’échantillon et le détecteur (mm) |
+| `voltageKv` | Tension d’accélération (kV, 20 par défaut) |
+| `sampleTiltDeg` | Inclinaison de l’échantillon (degrés, −70 par défaut). L’inclinaison habituelle de 70° vers le détecteur vaut −70 |
+| `detectorTiltDeg` | Inclinaison du détecteur depuis l’horizontale (degrés, 90 par défaut = vertical) |
+| `flipLeftRight` | `True` si l’image est inversée de gauche à droite par rapport à la vue depuis le détecteur vers l’échantillon (`False` par défaut) |
+| `refineDetector` | Affiner aussi la position du détecteur (`True` par défaut). Le calcul dure alors environ dix fois plus longtemps : pour plusieurs images de même géométrie, affinez cette position sur une image, puis donnez les valeurs obtenues aux autres avec `False` |
+| `maskRadius`, `maskColumn`, `maskRow` | Pour n’utiliser que l’intérieur d’un cercle : son rayon et son centre (pixels ; le pixel en haut à gauche est 0, 0). Un rayon de 0 (par défaut) utilise toute l’image. Si le centre est omis, c’est celui de l’image |
+
+| Résultat | Description |
+|----------|-------------|
+| `Status` | Résultat : `"found"`, `"ambiguous"` ou `"not_found"` |
+| `Warning` | Codes d’avertissement en une seule chaîne, séparés par `"; "` (vide s’il n’y en a pas) : `"EBSD_ORIENTATION_AMBIGUOUS"` = une autre orientation s’ajuste presque aussi bien, `"EBSD_FIT_NOT_CLEAR"` = l’ajustement n’est pas assez net, `"EBSD_DETECTOR_AT_LIMIT"` = la position du détecteur a atteint la limite de son domaine, `"IMAGE_SATURATED"` = l’image est peut-être saturée |
+| `Candidates` | Tableau des orientations candidates, la meilleure en premier (vide pour `"not_found"`). Chaque candidate comporte les valeurs suivantes |
+| `Rotation` | Neuf éléments de la matrice de rotation (du repère du cristal à celui de l’échantillon). Si vous les passez à `Dir.SetRotationMatrix()`, le simulateur EBSD trace la figure de cette orientation, à condition qu’un master pattern du cristal y soit calculé ; donnez-lui la même inclinaison de l’échantillon et les mêmes réglages du détecteur. Dans la fenêtre principale, la normale à la surface de l’échantillon pointe alors vers l’observateur |
+| `Rmse`, `Correlation` | Écart entre la figure mesurée et la figure calculée (en niveaux de gris de l’image) et leur coefficient de corrélation |
+| `PatternCenterX`, `PatternCenterY`, `DistanceInMM` | Centre de la figure et distance après affinement, sous la même forme que les arguments |
+| `DetectorX`, `DetectorY`, `DetectorZ` | Position du centre du détecteur après affinement (mm) : X, Y et Z du simulateur EBSD |
+
+La macro suivante ajuste le cristal courant aux images choisies et enregistre les résultats après chaque image.
+
+```python
+files = ReciPro.File.GetFileNames()
+csv = "file,status,warning,rmse,R11,R12,R13,R21,R22,R23,R31,R32,R33\n"
+for f in files:
+    r = ReciPro.EBSD.FitOrientation(f, pixelSizeInMM=0.05, patternCenterX=0.5, patternCenterY=0.3, distanceInMM=15)
+    row = ['"%s"' % f, r.Status, r.Warning]
+    if len(r.Candidates) > 0:
+        c = r.Candidates[0]
+        ReciPro.Dir.SetRotationMatrix(*c.Rotation)
+        row += [c.Rmse] + list(c.Rotation)
+    csv += ",".join(str(v) for v in row) + "\n"
+    ReciPro.File.SaveText(csv, files[0] + ".csv")
+```
+
+---
+
 ## Fonctions globales
 
 | Fonction | Description |
 |----------|-------------|
-| `ReciPro.ApiVersion` | Version de l’API des macros (int). `ReciPro.ApiVersion >= 1` → `CrystalList.SelectByName`. `ReciPro.ApiVersion >= 2` → `DifSim.SimulateCBED`, TIFF, EMF. `ReciPro.ApiVersion >= 3` → `Dir.StereonetPosition`, `Crystal.ElectronTrajectoryStatistics`. `ReciPro.ApiVersion >= 4` → `STEM.HolzLayers`, `STEM.ElasticLimit` et le choix `"momentum"` de `STEM.TdsKernel` ont été supprimés ; `SpotID.SearchIncomplete`, `DifSim.PrecessionAngle` et `DifSim.PrecessionSteps` ont été ajoutés |
+| `ReciPro.ApiVersion` | Version de l’API des macros (int). `ReciPro.ApiVersion >= 1` → `CrystalList.SelectByName`. `ReciPro.ApiVersion >= 2` → `DifSim.SimulateCBED`, TIFF, EMF. `ReciPro.ApiVersion >= 3` → `Dir.StereonetPosition`, `Crystal.ElectronTrajectoryStatistics`. `ReciPro.ApiVersion >= 4` → `STEM.HolzLayers`, `STEM.ElasticLimit` et le choix `"momentum"` de `STEM.TdsKernel` ont été supprimés ; `SpotID.SearchIncomplete`, `DifSim.PrecessionAngle`, `DifSim.PrecessionSteps` et `EBSD.FitOrientation` ont été ajoutés |
 | `ReciPro.Sleep(ms)` | Attendre le nombre de millisecondes spécifié |
 
 ---

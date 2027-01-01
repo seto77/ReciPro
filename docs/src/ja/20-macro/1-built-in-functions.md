@@ -367,11 +367,60 @@ ReciPro.StructureViewer.Export3DModel('D:/print/NaCl_edges.stl', maxSizeInMM=60,
 
 ---
 
+## EBSD クラス
+
+実測の EBSD 像に最も合う、現在の結晶の方位を求めます。計算は [実測の EBSD 像から方位を求める](4-ai-mcp.md#ebsd-image) と同じです。使える画像、判定の意味、1 枚の像からは見分けられないことがある誤り (結晶相・傾斜・左右反転) は、そちらを参照してください。マクロでは、そこにある図は保存されません。
+
+| 関数 | 説明 |
+|----------|-------------|
+| `EBSD.FitOrientation(filename, pixelSizeInMM, patternCenterX, patternCenterY, distanceInMM, voltageKv, sampleTiltDeg, detectorTiltDeg, flipLeftRight, refineDetector, maskRadius, maskColumn, maskRow)` | 像に合う方位を返す。`voltageKv` 以降は省略できる。結晶・電圧・試料傾斜が前回の呼び出しと違うときは、先にマスターパターンを計算する (1〜2 分)。多くの像で複数の結晶相を比べるときは、結晶相を外側のループにする |
+
+| 引数 | 説明 |
+|----------|-------------|
+| `filename` | 画像ファイル |
+| `pixelSizeInMM` | 検出器の上での 1 ピクセルの大きさ (mm)。検出器の幅 ÷ 画像の幅。ビニングした画像では大きくなる |
+| `patternCenterX`, `patternCenterY` | パターン中心。画像の左端・**上端**からの位置を、画像の幅・高さに対する割合で指定する。下端から数えるソフトウェアの値は 1 − y にする |
+| `distanceInMM` | 試料から検出器までの距離 (mm) |
+| `voltageKv` | 加速電圧 (kV、既定 20) |
+| `sampleTiltDeg` | 試料傾斜 (°、既定 −70)。検出器側へ 70° 傾けた通常の配置が −70 |
+| `detectorTiltDeg` | 検出器の傾斜 (水平面からの角度 (°)、既定 90 = 鉛直) |
+| `flipLeftRight` | 検出器側から試料を見た向きと比べて、画像が左右反転していれば `True` (既定 `False`) |
+| `refineDetector` | 検出器の位置も同時に合わせるか (既定 `True`)。合わせると時間が 10 倍ほどかかる。同じ配置で撮った像が何枚もあるときは、1 枚で合わせ、得られた値と `False` を残りの像に使う |
+| `maskRadius`, `maskColumn`, `maskRow` | 円の内側だけを使うときの、円の半径と中心 (ピクセル。左上のピクセルが 0, 0)。半径 0 (既定) では画像全体を使う。中心を省略すると画像の中央になる |
+
+| 戻り値の項目 | 説明 |
+|----------|-------------|
+| `Status` | 判定: `"found"`、`"ambiguous"`、`"not_found"` |
+| `Warning` | 注意を示すコード。複数あるときは `"; "` で区切った 1 つの文字列 (なければ空)。`"EBSD_ORIENTATION_AMBIGUOUS"` = 同じくらい合う方位がほかにある、`"EBSD_FIT_NOT_CLEAR"` = 合い方がはっきりしない、`"EBSD_DETECTOR_AT_LIMIT"` = 検出器の位置が範囲の端に達した、`"IMAGE_SATURATED"` = 画像が飽和している可能性がある |
+| `Candidates` | 方位の候補の配列 (よく合う順。`"not_found"` では空)。各候補は次の項目をもつ |
+| `Rotation` | 回転行列の 9 要素 (結晶座標系 → 試料座標系)。`Dir.SetRotationMatrix()` に渡すと、EBSD シミュレータ (マスターパターンを計算し、試料傾斜と検出器の条件を同じにしておく) にその方位のパターンが表示される。このときメインウィンドウでは、試料表面の法線が手前を向く |
+| `Rmse`, `Correlation` | 実測と計算の残差 (画像の階調の単位) と相関係数 |
+| `PatternCenterX`, `PatternCenterY`, `DistanceInMM` | 合わせた後のパターン中心と距離 (引数と同じ表し方) |
+| `DetectorX`, `DetectorY`, `DetectorZ` | 合わせた後の検出器中心の位置 (mm)。EBSD シミュレータの X・Y・Z |
+
+次のマクロは、選んだ画像に現在の結晶の方位を合わせ、1 枚ごとに結果を保存します。
+
+```python
+files = ReciPro.File.GetFileNames()
+csv = "file,status,warning,rmse,R11,R12,R13,R21,R22,R23,R31,R32,R33\n"
+for f in files:
+    r = ReciPro.EBSD.FitOrientation(f, pixelSizeInMM=0.05, patternCenterX=0.5, patternCenterY=0.3, distanceInMM=15)
+    row = ['"%s"' % f, r.Status, r.Warning]
+    if len(r.Candidates) > 0:
+        c = r.Candidates[0]
+        ReciPro.Dir.SetRotationMatrix(*c.Rotation)
+        row += [c.Rmse] + list(c.Rotation)
+    csv += ",".join(str(v) for v in row) + "\n"
+    ReciPro.File.SaveText(csv, files[0] + ".csv")
+```
+
+---
+
 ## グローバル関数
 
 | 関数 | 説明 |
 |------|------|
-| `ReciPro.ApiVersion` | マクロ API のバージョン番号 (int). `ReciPro.ApiVersion >= 1` → `CrystalList.SelectByName`. `ReciPro.ApiVersion >= 2` → `DifSim.SimulateCBED`, TIFF, EMF. `ReciPro.ApiVersion >= 3` → `Dir.StereonetPosition`, `Crystal.ElectronTrajectoryStatistics`. `ReciPro.ApiVersion >= 4` → `STEM.HolzLayers`、`STEM.ElasticLimit`、`STEM.TdsKernel` の `"momentum"` を廃止、`SpotID.SearchIncomplete`、`DifSim.PrecessionAngle`、`DifSim.PrecessionSteps` を追加 |
+| `ReciPro.ApiVersion` | マクロ API のバージョン番号 (int). `ReciPro.ApiVersion >= 1` → `CrystalList.SelectByName`. `ReciPro.ApiVersion >= 2` → `DifSim.SimulateCBED`, TIFF, EMF. `ReciPro.ApiVersion >= 3` → `Dir.StereonetPosition`, `Crystal.ElectronTrajectoryStatistics`. `ReciPro.ApiVersion >= 4` → `STEM.HolzLayers`、`STEM.ElasticLimit`、`STEM.TdsKernel` の `"momentum"` を廃止、`SpotID.SearchIncomplete`、`DifSim.PrecessionAngle`、`DifSim.PrecessionSteps`、`EBSD.FitOrientation` を追加 |
 | `ReciPro.Sleep(ms)` | 指定ミリ秒だけ待機 |
 
 ---

@@ -112,6 +112,7 @@ ReciPro.StructureViewer.*  # 匯出影像和 3D 模型 (3MF, STL, GLB)
 ReciPro.HRTEM.*        # HRTEM simulation
 ReciPro.STEM.*         # STEM simulation
 ReciPro.Potential.*    # Potential simulation
+ReciPro.EBSD.*         # 由實測 EBSD 圖樣求取向
 ReciPro.ApiVersion     # 巨集 API 版本號 (int)
 ReciPro.Sleep(ms)      # Pause execution (milliseconds)
 ```

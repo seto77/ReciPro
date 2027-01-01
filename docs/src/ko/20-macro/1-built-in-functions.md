@@ -367,11 +367,60 @@ ReciPro.StructureViewer.Export3DModel('D:/print/NaCl_edges.stl', maxSizeInMM=60,
 
 ---
 
+## EBSD 클래스
+
+측정한 EBSD 패턴에 가장 잘 맞는 현재 결정의 방위를 구합니다. 계산은 [측정한 EBSD 패턴에서 방위 구하기](4-ai-mcp.md#ebsd-image)와 같습니다. 사용할 수 있는 이미지, 판정의 의미, 패턴 하나로는 알아내지 못할 수 있는 오류(결정상, 기울기, 좌우 반전)는 그곳을 참조하세요. 그곳에서 설명하는 그림은 매크로에서는 저장되지 않습니다.
+
+| 함수 | 설명 |
+|----------|-------------|
+| `EBSD.FitOrientation(filename, pixelSizeInMM, patternCenterX, patternCenterY, distanceInMM, voltageKv, sampleTiltDeg, detectorTiltDeg, flipLeftRight, refineDetector, maskRadius, maskColumn, maskRow)` | 패턴에 맞는 방위를 반환. `voltageKv` 이후의 인수는 생략할 수 있다. 결정, 전압, 시료 기울기가 이전 호출과 다르면 먼저 마스터 패턴을 계산한다(1~2분). 여러 결정상을 많은 이미지로 비교할 때는 결정상을 바깥쪽 루프에 둔다 |
+
+| 인수 | 설명 |
+|----------|-------------|
+| `filename` | 패턴의 이미지 파일 |
+| `pixelSizeInMM` | 검출기에서의 픽셀 크기(mm): 검출기 너비 ÷ 이미지 너비. 비닝한 이미지에서는 더 커진다 |
+| `patternCenterX`, `patternCenterY` | 패턴 중심. 이미지의 왼쪽과 **위쪽** 가장자리로부터의 위치를 이미지 너비와 높이에 대한 비율로 지정한다. EBSD 프로그램이 아래쪽부터 세면 1 − y 를 지정한다 |
+| `distanceInMM` | 시료에서 검출기까지의 거리(mm) |
+| `voltageKv` | 가속 전압(kV, 기본값 20) |
+| `sampleTiltDeg` | 시료 기울기(도, 기본값 −70). 검출기 쪽으로 70° 기울인 일반적인 배치가 −70 |
+| `detectorTiltDeg` | 수평면 기준 검출기 기울기(도, 기본값 90 = 수직) |
+| `flipLeftRight` | 검출기에서 시료를 바라본 방향과 비교해 이미지가 좌우 반전되었으면 `True` (기본값 `False`) |
+| `refineDetector` | 검출기 위치도 함께 맞출지 여부(기본값 `True`). 맞추면 시간이 약 10배 걸린다. 같은 배치로 찍은 이미지가 여러 장이면 한 장에서 맞춘 뒤, 얻은 값과 `False` 를 나머지 이미지에 사용한다 |
+| `maskRadius`, `maskColumn`, `maskRow` | 원의 안쪽만 사용할 때 원의 반지름과 중심(픽셀, 왼쪽 위 픽셀이 0, 0). 반지름 0(기본값)이면 이미지 전체를 사용한다. 중심을 생략하면 이미지의 중앙이 된다 |
+
+| 반환값의 항목 | 설명 |
+|----------|-------------|
+| `Status` | 판정: `"found"`, `"ambiguous"`, `"not_found"` |
+| `Warning` | 주의를 나타내는 코드. 여러 개이면 `"; "` 로 구분한 하나의 문자열(없으면 비어 있음): `"EBSD_ORIENTATION_AMBIGUOUS"` = 거의 똑같이 잘 맞는 방위가 더 있음, `"EBSD_FIT_NOT_CLEAR"` = 일치 정도가 뚜렷하지 않음, `"EBSD_DETECTOR_AT_LIMIT"` = 검출기 위치가 조정 범위의 끝에 도달함, `"IMAGE_SATURATED"` = 이미지가 포화되었을 수 있음 |
+| `Candidates` | 방위 후보의 배열(잘 맞는 순서. `"not_found"` 이면 비어 있음). 각 후보에는 다음 항목이 있다 |
+| `Rotation` | 회전 행렬의 9개 요소(결정 좌표계 → 시료 좌표계). `Dir.SetRotationMatrix()` 에 전달하면 EBSD 시뮬레이터(이 결정의 마스터 패턴을 계산하고 시료 기울기와 검출기 조건을 같게 해 둔다)가 그 방위의 패턴을 그린다. 이때 메인 창에서는 시료 표면의 법선이 보는 사람 쪽을 향한다 |
+| `Rmse`, `Correlation` | 측정한 패턴과 계산한 패턴의 잔차(이미지의 계조 단위)와 상관 계수 |
+| `PatternCenterX`, `PatternCenterY`, `DistanceInMM` | 맞춘 후의 패턴 중심과 거리(인수와 같은 형식) |
+| `DetectorX`, `DetectorY`, `DetectorZ` | 맞춘 후의 검출기 중심 위치(mm). EBSD 시뮬레이터의 X, Y, Z |
+
+다음 매크로는 선택한 이미지에 현재 결정의 방위를 맞추고, 이미지마다 결과를 저장합니다.
+
+```python
+files = ReciPro.File.GetFileNames()
+csv = "file,status,warning,rmse,R11,R12,R13,R21,R22,R23,R31,R32,R33\n"
+for f in files:
+    r = ReciPro.EBSD.FitOrientation(f, pixelSizeInMM=0.05, patternCenterX=0.5, patternCenterY=0.3, distanceInMM=15)
+    row = ['"%s"' % f, r.Status, r.Warning]
+    if len(r.Candidates) > 0:
+        c = r.Candidates[0]
+        ReciPro.Dir.SetRotationMatrix(*c.Rotation)
+        row += [c.Rmse] + list(c.Rotation)
+    csv += ",".join(str(v) for v in row) + "\n"
+    ReciPro.File.SaveText(csv, files[0] + ".csv")
+```
+
+---
+
 ## 전역 함수
 
 | 함수 | 설명 |
 |----------|-------------|
-| `ReciPro.ApiVersion` | 매크로 API 버전 (int). `ReciPro.ApiVersion >= 1` → `CrystalList.SelectByName`. `ReciPro.ApiVersion >= 2` → `DifSim.SimulateCBED`, TIFF, EMF. `ReciPro.ApiVersion >= 3` → `Dir.StereonetPosition`, `Crystal.ElectronTrajectoryStatistics`. `ReciPro.ApiVersion >= 4` → `STEM.HolzLayers`, `STEM.ElasticLimit`와 `STEM.TdsKernel`의 선택지 `"momentum"`을 삭제, `SpotID.SearchIncomplete`, `DifSim.PrecessionAngle`, `DifSim.PrecessionSteps` 추가 |
+| `ReciPro.ApiVersion` | 매크로 API 버전 (int). `ReciPro.ApiVersion >= 1` → `CrystalList.SelectByName`. `ReciPro.ApiVersion >= 2` → `DifSim.SimulateCBED`, TIFF, EMF. `ReciPro.ApiVersion >= 3` → `Dir.StereonetPosition`, `Crystal.ElectronTrajectoryStatistics`. `ReciPro.ApiVersion >= 4` → `STEM.HolzLayers`, `STEM.ElasticLimit`와 `STEM.TdsKernel`의 선택지 `"momentum"`을 삭제, `SpotID.SearchIncomplete`, `DifSim.PrecessionAngle`, `DifSim.PrecessionSteps`, `EBSD.FitOrientation` 추가 |
 | `ReciPro.Sleep(ms)` | 지정한 밀리초만큼 대기 |
 
 ---
