@@ -184,7 +184,7 @@ Use a grayscale image of a single grain: TIFF (8, 16 or 32 bits), PNG, BMP or JP
 | Result | Meaning |
 |------|----------|
 | `found` | One orientation fits clearly better than the others. |
-| `ambiguous` | The orientation is not settled. Another one fits almost as well (compare `comparison.png`, `comparison_2.png` and so on), the detector position reached the end of its range (check the pattern center, the distance and the pixel size), or the image shows too few bands (use a larger part of it, or check in `indexed.png` that the zone axes lie where the bands cross). |
+| `ambiguous` | The orientation is not settled. Another one fits almost as well (compare `comparison.png`, `comparison_2.png` and so on), the detector position reached the end of its range (check the pattern center, the distance and the pixel size), or the fit is not clear enough, for example because of noise, too few bands or a wrong phase (use a larger part of the image, compare with other possible phases, or check in `indexed.png` that the zone axes lie where the bands cross). |
 | `not_found` | No orientation fits clearly. Check the phase, the conditions and the image quality. If only a small part of the image is used, use a larger part. |
 
 !!! warning "Wrong conditions can also give `found`"

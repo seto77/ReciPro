@@ -184,7 +184,7 @@ Utilisez une image en niveaux de gris d’un seul grain, au format TIFF (8, 16 o
 | Résultat | Signification |
 |------|----------|
 | `found` | Une orientation s’ajuste nettement mieux que les autres. |
-| `ambiguous` | L’orientation n’est pas établie. Une autre s’ajuste presque aussi bien (comparez `comparison.png`, `comparison_2.png`, etc.), la position du détecteur a atteint la limite de son domaine (vérifiez le centre de la figure, la distance et la taille du pixel) ou l’image montre trop peu de bandes (utilisez une plus grande partie de l’image, ou vérifiez dans `indexed.png` que les axes de zone tombent sur les croisements des bandes). |
+| `ambiguous` | L’orientation n’est pas établie. Une autre s’ajuste presque aussi bien (comparez `comparison.png`, `comparison_2.png`, etc.), la position du détecteur a atteint la limite de son domaine (vérifiez le centre de la figure, la distance et la taille du pixel) ou l’ajustement n’est pas assez net, par exemple à cause du bruit, d’un nombre de bandes insuffisant ou d’une phase incorrecte (utilisez une plus grande partie de l’image, comparez avec d’autres phases possibles, ou vérifiez dans `indexed.png` que les axes de zone tombent sur les croisements des bandes). |
 | `not_found` | Aucune orientation ne s’ajuste nettement. Vérifiez la phase, les conditions et la qualité de l’image. Si seule une petite partie de l’image est utilisée, agrandissez-la. |
 
 !!! warning "Des conditions erronées peuvent aussi donner `found`"

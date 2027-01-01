@@ -184,7 +184,7 @@ Verwenden Sie ein Graustufenbild eines einzelnen Korns als TIFF (8, 16 oder 32 B
 | Ergebnis | Bedeutung |
 |------|----------|
 | `found` | Eine Orientierung passt deutlich besser als die anderen. |
-| `ambiguous` | Die Orientierung ist nicht gesichert. Eine andere passt fast ebenso gut (vergleichen Sie `comparison.png`, `comparison_2.png` usw.), die Detektorposition hat die Grenze ihres Bereichs erreicht (prüfen Sie Musterzentrum, Abstand und Pixelgröße), oder das Bild zeigt zu wenige Bänder (verwenden Sie einen größeren Bildausschnitt, oder prüfen Sie in `indexed.png`, ob die Zonenachsen auf den Kreuzungen der Bänder liegen). |
+| `ambiguous` | Die Orientierung ist nicht gesichert. Eine andere passt fast ebenso gut (vergleichen Sie `comparison.png`, `comparison_2.png` usw.), die Detektorposition hat die Grenze ihres Bereichs erreicht (prüfen Sie Musterzentrum, Abstand und Pixelgröße), oder die Übereinstimmung ist nicht deutlich genug, etwa wegen Rauschens, zu weniger Bänder oder einer falschen Phase (verwenden Sie einen größeren Bildausschnitt, vergleichen Sie mit anderen möglichen Phasen, oder prüfen Sie in `indexed.png`, ob die Zonenachsen auf den Kreuzungen der Bänder liegen). |
 | `not_found` | Keine Orientierung passt eindeutig. Prüfen Sie Phase, Messbedingungen und Bildqualität. Wird nur ein kleiner Teil des Bildes verwendet, vergrößern Sie ihn. |
 
 !!! warning "Auch falsche Bedingungen können `found` ergeben"

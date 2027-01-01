@@ -30,7 +30,7 @@ internal static class EbsdFitCalculation
             "One pattern may not reveal an error in them: with another phase (above all a similar one), a wrong tilt or a mirrored image the status can be found although the orientation is wrong. " +
             "Only the detector position is refined (within 4 mm sideways and in distance, 13 mm vertically). " +
             "Returns a job_id at once: call job_status until the job ends (a few minutes), then job_result. " +
-            "status: found (one of the orientations examined stands out), ambiguous (not settled: others, often related by a near-symmetry, fit almost as well, the detector position reached its limit, or the part of the image used is too small to confirm it), " +
+            "status: found (one of the orientations examined stands out), ambiguous (not settled: others, often related by a near-symmetry, fit almost as well, the detector position reached its limit, or the fit is not clear enough to confirm it), " +
             "not_found (wrong phase, geometry or flip, or too weak a pattern or too small a part of it). " +
             "To compare phases run the tool for each on the same image: the right one normally has the lowest rmse, even if only slightly lower; this is no proof. " +
             "Results: the rotation matrix, usable in simulate_ebsd; the indices of the surface normal and of the direction down the slope; rmse in gray levels; the refined detector position; figures (all but the first comparison only by artifact_id); and arrays to recompute the residual. " +
@@ -268,9 +268,9 @@ internal static class EbsdFitCalculation
         else if (fit.Lead < EbsdOrientationFit.MinLead)
             notes.Add(new McpNote("EBSD_ORIENTATION_AMBIGUOUS", "Other orientations fit the pattern almost as well as the best one, so the orientation is not settled. Compare the candidates with the user (figures comparison.png, comparison_2.png and so on in the folder of the results).",
                 "最もよく合う方位とほぼ同じくらい合う別の方位があるため、方位は 1 つに決まっていません。結果のフォルダーの図 (comparison.png、comparison_2.png など) で候補を見比べてください。"));
-        if (fit.Status != EbsdOrientationFitStatus.NotFound && fit.Significance <= EbsdOrientationFit.MinSignificance)
-            notes.Add(new McpNote("EBSD_TOO_FEW_BANDS", "The part of the image used shows too few bands of this crystal to confirm the orientation: a wrong orientation or phase can fit about as well as this. Use a larger part of the image (or a shorter detector distance), or check with the user that the zone axes in indexed.png lie on the crossings of the bands.",
-                "画像の使う範囲に写るこの結晶の菊池バンドが少なく、方位が正しいかを確かめられません (間違った方位や結晶相でも、同じくらい合うことがあります)。使う範囲を広げる (または検出器を近づけて撮る) か、図 indexed.png で晶帯軸が菊池バンドの交点に乗っているかを確かめてください。"));
+        if (fit.Status != EbsdOrientationFitStatus.NotFound && fit.Significance <= fit.RequiredSignificance)
+            notes.Add(new McpNote("EBSD_FIT_NOT_CLEAR", "The fit is not clear enough to confirm the orientation: a wrong orientation or another phase can fit about as well as this. Fit the other phases that are possible to the same image and compare the rmse, use a larger part of the image or one with less noise, or check with the user that the zone axes in indexed.png lie on the crossings of the bands.",
+                "合い方がはっきりしないので、方位が正しいかを確かめられません (間違った方位や別の結晶相でも、同じくらい合うことがあります)。ほかに考えられる結晶相でも同じ画像で求めて残差 (RMSE) を比べるか、使う範囲を広げるか雑音の少ない画像を使うか、図 indexed.png で晶帯軸が菊池バンドの交点に乗っているかを確かめてください。"));
         if (fit.Status != EbsdOrientationFitStatus.NotFound && fit.Candidates[0].AtLimit)
             notes.Add(new McpNote("EBSD_DETECTOR_AT_LIMIT", "The refined detector position reached the limit of the allowed range, so the given geometry is probably wrong. Check it before using the orientation.",
                 "検出器の位置が、動かしてよい範囲の端に達しました。入力した検出器の条件が正しくない可能性があります。方位を使う前に確かめてください。"));

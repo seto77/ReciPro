@@ -184,7 +184,7 @@ Use una imagen en escala de grises de un solo grano en formato TIFF (8, 16 o 32 
 | Resultado | Significado |
 |------|----------|
 | `found` | Una orientación se ajusta claramente mejor que las demás. |
-| `ambiguous` | La orientación no queda determinada. Otra se ajusta casi igual de bien (compare `comparison.png`, `comparison_2.png`, etc.), la posición del detector ha llegado al límite de su intervalo (compruebe el centro del patrón, la distancia y el tamaño de píxel) o la imagen muestra muy pocas bandas (use una parte mayor de la imagen o compruebe en `indexed.png` que los ejes de zona caen en los cruces de las bandas). |
+| `ambiguous` | La orientación no queda determinada. Otra se ajusta casi igual de bien (compare `comparison.png`, `comparison_2.png`, etc.), la posición del detector ha llegado al límite de su intervalo (compruebe el centro del patrón, la distancia y el tamaño de píxel) o el ajuste no es lo bastante claro, por ejemplo por el ruido, por haber muy pocas bandas o por una fase incorrecta (use una parte mayor de la imagen, compare con otras fases posibles o compruebe en `indexed.png` que los ejes de zona caen en los cruces de las bandas). |
 | `not_found` | Ninguna orientación se ajusta con claridad. Compruebe la fase, las condiciones y la calidad de la imagen. Si solo se usa una parte pequeña de la imagen, amplíela. |
 
 !!! warning "Unas condiciones erróneas también pueden dar `found`"

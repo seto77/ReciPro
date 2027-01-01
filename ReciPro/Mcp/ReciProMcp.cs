@@ -63,7 +63,7 @@ internal static class ReciProMcp
         "PIXEL_SIZE_COARSE", // 261220Cl 追加: 画素・電圧・収束角だけから決まる
         "CRYSTAL_REREAD", // 261220Cl 追加: show_result (決まった文だけ)
         "SPECIMEN_SHADOW", // 261220Cl 追加: simulate_ebsd (渡された幾何だけから決まる割合)
-        "EBSD_ORIENTATION_NOT_FOUND", "EBSD_ORIENTATION_AMBIGUOUS", "EBSD_DETECTOR_AT_LIMIT", "EBSD_TOO_FEW_BANDS", "IMAGE_SATURATED", // 270101Cl 追加: fit_ebsd_orientation (決まった文だけ。EBSD_* は結果の status と同じ事実、IMAGE_SATURATED は符号だけでも伝わる事実に直し方を添えたもの)
+        "EBSD_ORIENTATION_NOT_FOUND", "EBSD_ORIENTATION_AMBIGUOUS", "EBSD_DETECTOR_AT_LIMIT", "EBSD_FIT_NOT_CLEAR", "IMAGE_SATURATED", // 270101Cl 追加: fit_ebsd_orientation (決まった文だけ。EBSD_* は結果の status と同じ事実、IMAGE_SATURATED は符号だけでも伝わる事実に直し方を添えたもの)
         // "ANGULAR_SAMPLING_FOR_THICKNESS", "LOW_ANGLE_BEAM_CONVERGENCE"]; // 261219Cl LOW_ANGLE_BEAM_CONVERGENCE (入力の条件だけの一般の注意、codex2 a7 §6-2) も。 // 261218Cl 変更: simulate_stem の注記 (渡された条件と、ADP_MISSING と同じ事実だけを書く)。ANGULAR_SAMPLING_FOR_THICKNESS は電圧・厚さ・収束角・刻みだけから (codex2 a6 §2-2 A) // 261222Cl 変更前
         "ANGULAR_SAMPLING_FOR_THICKNESS", "LOW_ANGLE_BEAM_CONVERGENCE", // 261222Cl: ANGULAR_SAMPLING_FOR_THICKNESS は正方の格子で計算したときだけ出す (有無で分かるのは格子の種類だけで、summary.method と同じ程度。文面は渡された条件だけから)
         "PROBE_ALIASING"]; // 261222Cl 追加: simulate_stem の、方向の刻みによるプローブの折り返し (渡された Cs・デフォーカス・収束角・厚さ・刻みだけで決まる)

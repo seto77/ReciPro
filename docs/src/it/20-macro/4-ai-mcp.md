@@ -185,7 +185,7 @@ Usa un’immagine in scala di grigi di un solo grano in formato TIFF (8, 16 o 32
 | Risultato | Significato |
 |------|----------|
 | `found` | Un’orientazione si adatta nettamente meglio delle altre. |
-| `ambiguous` | L’orientazione non è accertata. Un’altra si adatta quasi altrettanto bene (confronta `comparison.png`, `comparison_2.png` ecc.), la posizione del rivelatore ha raggiunto il limite dell’intervallo (controlla il centro del pattern, la distanza e la dimensione del pixel) oppure l’immagine mostra troppo poche bande (usa una parte più ampia dell’immagine o controlla in `indexed.png` che gli assi di zona cadano sugli incroci delle bande). |
+| `ambiguous` | L’orientazione non è accertata. Un’altra si adatta quasi altrettanto bene (confronta `comparison.png`, `comparison_2.png` ecc.), la posizione del rivelatore ha raggiunto il limite dell’intervallo (controlla il centro del pattern, la distanza e la dimensione del pixel) oppure l’adattamento non è abbastanza netto, per esempio per il rumore, per le troppo poche bande o per una fase sbagliata (usa una parte più ampia dell’immagine, confronta con altre fasi possibili o controlla in `indexed.png` che gli assi di zona cadano sugli incroci delle bande). |
 | `not_found` | Nessuna orientazione si adatta in modo netto. Controlla la fase, le condizioni e la qualità dell’immagine. Se usi solo una piccola parte dell’immagine, ampliala. |
 
 !!! warning "Anche condizioni errate possono dare `found`"

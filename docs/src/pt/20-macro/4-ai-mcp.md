@@ -184,7 +184,7 @@ Use uma imagem em tons de cinza de um único grão em TIFF (8, 16 ou 32 bits), P
 | Resultado | Significado |
 |------|----------|
 | `found` | Uma orientação se ajusta claramente melhor que as demais. |
-| `ambiguous` | A orientação não está definida. Outra se ajusta quase tão bem (compare `comparison.png`, `comparison_2.png` etc.), a posição do detector chegou ao limite do intervalo (verifique o centro do padrão, a distância e o tamanho do pixel) ou a imagem mostra poucas bandas de Kikuchi (use uma parte maior da imagem ou verifique em `indexed.png` se os eixos de zona caem nos cruzamentos das bandas). |
+| `ambiguous` | A orientação não está definida. Outra se ajusta quase tão bem (compare `comparison.png`, `comparison_2.png` etc.), a posição do detector chegou ao limite do intervalo (verifique o centro do padrão, a distância e o tamanho do pixel) ou o ajuste não é claro o bastante, por exemplo por causa de ruído, de poucas bandas de Kikuchi ou de uma fase incorreta (use uma parte maior da imagem, compare com outras fases possíveis ou verifique em `indexed.png` se os eixos de zona caem nos cruzamentos das bandas). |
 | `not_found` | Nenhuma orientação se ajusta com clareza. Verifique a fase, as condições e a qualidade da imagem. Se apenas uma pequena parte da imagem for usada, amplie-a. |
 
 !!! warning "Condições erradas também podem dar `found`"
